@@ -47,7 +47,7 @@ Historia: Con double
         alimenta → programa/linea-1. La línea `s = a + b` la usa.
       [var-a/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-a/exponente] Exponente: `011 1111 1011`. Pone 1019. Se le quitan 1023 y queda −4: el número se multiplica por 2⁻⁴.
-        [var-a/exponente/bit-52] Bit 52: 1. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-a/exponente/bit-52] Bit 52: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-a/fraccion] Fracción: `1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1010`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1010 en binario.
         [var-a/fraccion/bit-0] Bit 0: 0. Pesa 2⁻⁵² en el significando, donde el 1 de delante pesa 1.
         [var-a/fraccion/bit-23] Bit 23: 1. Pesa 2⁻²⁹ en el significando, donde el 1 de delante pesa 1.
@@ -61,7 +61,7 @@ Historia: Con double
         alimenta → programa/linea-1. La línea `s = a + b` la usa.
       [var-b/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-b/exponente] Exponente: `011 1111 1100`. Pone 1020. Se le quitan 1023 y queda −3: el número se multiplica por 2⁻³.
-        [var-b/exponente/bit-52] Bit 52: 0. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-b/exponente/bit-52] Bit 52: 0. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-b/fraccion] Fracción: `1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1010`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1010 en binario.
         [var-b/fraccion/bit-0] Bit 0: 0. Pesa 2⁻⁵² en el significando, donde el 1 de delante pesa 1.
         [var-b/fraccion/bit-23] Bit 23: 1. Pesa 2⁻²⁹ en el significando, donde el 1 de delante pesa 1.
@@ -75,7 +75,7 @@ Historia: Con double
         alimenta → programa/linea-2. La línea `s == c` la usa.
       [var-c/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-c/exponente] Exponente: `011 1111 1101`. Pone 1021. Se le quitan 1023 y queda −2: el número se multiplica por 2⁻².
-        [var-c/exponente/bit-52] Bit 52: 1. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-c/exponente/bit-52] Bit 52: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-c/fraccion] Fracción: `0011 0011 0011 0011 0011 0011 0011 0011 0011 0011 0011 0011 0011`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0011 0011 0011 0011 0011 0011 0011 0011 0011 0011 0011 0011 0011 en binario.
         [var-c/fraccion/bit-0] Bit 0: 1. Pesa 2⁻⁵² en el significando, donde el 1 de delante pesa 1.
         [var-c/fraccion/bit-23] Bit 23: 0. Pesa 2⁻²⁹ en el significando, donde el 1 de delante pesa 1.
@@ -84,7 +84,7 @@ Historia: Con double
         alimenta → programa/linea-2. La línea `s == c` la usa.
       [var-s/signo] Signo: sin calcular. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-s/exponente] Exponente: sin calcular. Dice en qué ventana, entre dos potencias de dos, está el número.
-        [var-s/exponente/bit-52] Bit 52: sin calcular. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-s/exponente/bit-52] Bit 52: sin calcular. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-s/fraccion] Fracción: sin calcular. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
         [var-s/fraccion/bit-0] Bit 0: sin calcular. Pesa 2⁻⁵² en el significando, donde el 1 de delante pesa 1.
         [var-s/fraccion/bit-23] Bit 23: sin calcular. Pesa 2⁻²⁹ en el significando, donde el 1 de delante pesa 1.
@@ -172,7 +172,7 @@ Historia: Con double
         alimenta → programa/linea-2. La línea `s == c` la usa.
       [var-s/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-s/exponente] Exponente: `011 1111 1101`. Pone 1021. Se le quitan 1023 y queda −2: el número se multiplica por 2⁻².
-        [var-s/exponente/bit-52] Bit 52: 1. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-s/exponente/bit-52] Bit 52: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-s/fraccion] Fracción: `0011 0011 0011 0011 0011 0011 0011 0011 0011 0011 0011 0011 0100`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0011 0011 0011 0011 0011 0011 0011 0011 0011 0011 0011 0011 0100 en binario.
         [var-s/fraccion/bit-0] Bit 0: 0. Pesa 2⁻⁵² en el significando, donde el 1 de delante pesa 1.
         [var-s/fraccion/bit-23] Bit 23: 0. Pesa 2⁻²⁹ en el significando, donde el 1 de delante pesa 1.
@@ -202,7 +202,7 @@ Al lado: Con float
         alimenta → programa/linea-1. La línea `s = a + b` la usa.
       [var-a/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-a/exponente] Exponente: `0111 1011`. Pone 123. Se le quitan 127 y queda −4: el número se multiplica por 2⁻⁴.
-        [var-a/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-a/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-a/fraccion] Fracción: `100 1100 1100 1100 1100 1101`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,1001 1001 1001 1001 1001 101 en binario.
         [var-a/fraccion/bit-0] Bit 0: 1. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [var-b] Variable b: 0,2 = `0x3E4C CCCD`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
@@ -214,7 +214,7 @@ Al lado: Con float
         alimenta → programa/linea-1. La línea `s = a + b` la usa.
       [var-b/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-b/exponente] Exponente: `0111 1100`. Pone 124. Se le quitan 127 y queda −3: el número se multiplica por 2⁻³.
-        [var-b/exponente/bit-23] Bit 23: 0. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-b/exponente/bit-23] Bit 23: 0. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-b/fraccion] Fracción: `100 1100 1100 1100 1100 1101`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,1001 1001 1001 1001 1001 101 en binario.
         [var-b/fraccion/bit-0] Bit 0: 1. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [var-c] Variable c: 0,3 = `0x3E99 999A`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
@@ -226,14 +226,14 @@ Al lado: Con float
         alimenta → programa/linea-2. La línea `s == c` la usa.
       [var-c/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-c/exponente] Exponente: `0111 1101`. Pone 125. Se le quitan 127 y queda −2: el número se multiplica por 2⁻².
-        [var-c/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-c/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-c/fraccion] Fracción: `001 1001 1001 1001 1001 1010`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0011 0011 0011 0011 0011 010 en binario.
         [var-c/fraccion/bit-0] Bit 0: 0. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [var-s] Variable s: sin valor todavía. Ninguna línea ha guardado nada en ella todavía.
         alimenta → programa/linea-2. La línea `s == c` la usa.
       [var-s/signo] Signo: sin calcular. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-s/exponente] Exponente: sin calcular. Dice en qué ventana, entre dos potencias de dos, está el número.
-        [var-s/exponente/bit-23] Bit 23: sin calcular. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-s/exponente/bit-23] Bit 23: sin calcular. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-s/fraccion] Fracción: sin calcular. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
         [var-s/fraccion/bit-0] Bit 0: sin calcular. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [camino] Camino de la cuenta: sin empezar. Lo que hace el circuito: separar los campos, alinear, operar con enteros, normalizar, redondear y juntar.
@@ -319,7 +319,7 @@ Al lado: Con float
         alimenta → programa/linea-2. La línea `s == c` la usa.
       [var-s/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-s/exponente] Exponente: `0111 1101`. Pone 125. Se le quitan 127 y queda −2: el número se multiplica por 2⁻².
-        [var-s/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-s/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-s/fraccion] Fracción: `001 1001 1001 1001 1001 1010`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0011 0011 0011 0011 0011 010 en binario.
         [var-s/fraccion/bit-0] Bit 0: 0. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [camino] Camino de la cuenta: `s = a + b`: terminado. Lo que hace el circuito: separar los campos, alinear, operar con enteros, normalizar, redondear y juntar.
@@ -354,7 +354,7 @@ Historia: 16 777 216 + 1
         alimenta → programa/linea-1. La línea `s = x + 1` la usa.
       [var-x/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-x/exponente] Exponente: `1001 0111`. Pone 151. Se le quitan 127 y queda 24: el número se multiplica por 2²⁴.
-        [var-x/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-x/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-x/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0000 0000 0000 0000 0000 000 en binario.
         [var-x/fraccion/bit-0] Bit 0: 0. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [var-1] Variable 1: 1 = `0x3F80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
@@ -366,13 +366,13 @@ Historia: 16 777 216 + 1
         alimenta → programa/linea-1. La línea `s = x + 1` la usa.
       [var-1/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-1/exponente] Exponente: `0111 1111`. Pone 127. Se le quitan 127 y queda 0: el número se multiplica por 2⁰.
-        [var-1/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-1/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-1/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0000 0000 0000 0000 0000 000 en binario.
         [var-1/fraccion/bit-0] Bit 0: 0. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [var-s] Variable s: sin valor todavía. Ninguna línea ha guardado nada en ella todavía.
       [var-s/signo] Signo: sin calcular. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-s/exponente] Exponente: sin calcular. Dice en qué ventana, entre dos potencias de dos, está el número.
-        [var-s/exponente/bit-23] Bit 23: sin calcular. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-s/exponente/bit-23] Bit 23: sin calcular. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-s/fraccion] Fracción: sin calcular. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
         [var-s/fraccion/bit-0] Bit 0: sin calcular. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [camino] Camino de la cuenta: sin empezar. Lo que hace el circuito: separar los campos, alinear, operar con enteros, normalizar, redondear y juntar.
@@ -451,7 +451,7 @@ Historia: 16 777 216 + 1
         Hasta el siguiente número: 2
       [var-s/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-s/exponente] Exponente: `1001 0111`. Pone 151. Se le quitan 127 y queda 24: el número se multiplica por 2²⁴.
-        [var-s/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-s/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-s/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0000 0000 0000 0000 0000 000 en binario.
         [var-s/fraccion/bit-0] Bit 0: 0. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [camino] Camino de la cuenta: `s = x + 1`: terminado. Lo que hace el circuito: separar los campos, alinear, operar con enteros, normalizar, redondear y juntar.
@@ -476,7 +476,7 @@ Al lado: 16 777 218 + 1
         alimenta → programa/linea-1. La línea `s = x + 1` la usa.
       [var-x/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-x/exponente] Exponente: `1001 0111`. Pone 151. Se le quitan 127 y queda 24: el número se multiplica por 2²⁴.
-        [var-x/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-x/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-x/fraccion] Fracción: `000 0000 0000 0000 0000 0001`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0000 0000 0000 0000 0000 001 en binario.
         [var-x/fraccion/bit-0] Bit 0: 1. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [var-1] Variable 1: 1 = `0x3F80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
@@ -488,13 +488,13 @@ Al lado: 16 777 218 + 1
         alimenta → programa/linea-1. La línea `s = x + 1` la usa.
       [var-1/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-1/exponente] Exponente: `0111 1111`. Pone 127. Se le quitan 127 y queda 0: el número se multiplica por 2⁰.
-        [var-1/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-1/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-1/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0000 0000 0000 0000 0000 000 en binario.
         [var-1/fraccion/bit-0] Bit 0: 0. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [var-s] Variable s: sin valor todavía. Ninguna línea ha guardado nada en ella todavía.
       [var-s/signo] Signo: sin calcular. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-s/exponente] Exponente: sin calcular. Dice en qué ventana, entre dos potencias de dos, está el número.
-        [var-s/exponente/bit-23] Bit 23: sin calcular. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-s/exponente/bit-23] Bit 23: sin calcular. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-s/fraccion] Fracción: sin calcular. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
         [var-s/fraccion/bit-0] Bit 0: sin calcular. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [camino] Camino de la cuenta: sin empezar. Lo que hace el circuito: separar los campos, alinear, operar con enteros, normalizar, redondear y juntar.
@@ -573,7 +573,7 @@ Al lado: 16 777 218 + 1
         Hasta el siguiente número: 2
       [var-s/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-s/exponente] Exponente: `1001 0111`. Pone 151. Se le quitan 127 y queda 24: el número se multiplica por 2²⁴.
-        [var-s/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-s/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-s/fraccion] Fracción: `000 0000 0000 0000 0000 0010`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0000 0000 0000 0000 0000 010 en binario.
         [var-s/fraccion/bit-0] Bit 0: 0. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [camino] Camino de la cuenta: `s = x + 1`: terminado. Lo que hace el circuito: separar los campos, alinear, operar con enteros, normalizar, redondear y juntar.
@@ -983,7 +983,7 @@ Historia: Con subnormales
         alimenta → programa/linea-2. La línea `x == y` la usa.
       [var-x/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-x/exponente] Exponente: `0000 0001`. Pone 1. Se le quitan 127 y queda −126: el número se multiplica por 2⁻¹²⁶.
-        [var-x/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-x/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-x/fraccion] Fracción: `000 0010 1010 1011 0001 1110`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0000 0101 0101 0110 0011 110 en binario.
         [var-x/fraccion/bit-0] Bit 0: 0. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [var-y] Variable y: 1,18 × 10⁻³⁸ = `0x0080 7D99`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
@@ -996,7 +996,7 @@ Historia: Con subnormales
         alimenta → programa/linea-2. La línea `x == y` la usa.
       [var-y/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-y/exponente] Exponente: `0000 0001`. Pone 1. Se le quitan 127 y queda −126: el número se multiplica por 2⁻¹²⁶.
-        [var-y/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-y/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-y/fraccion] Fracción: `000 0000 0111 1101 1001 1001`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0000 0000 1111 1011 0011 001 en binario.
         [var-y/fraccion/bit-0] Bit 0: 1. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [var-0] Variable 0: 0 = `0x0000 0000`. Es un cero. Tiene signo, pero 0 y −0 son iguales al compararlos.
@@ -1008,14 +1008,14 @@ Historia: Con subnormales
         alimenta → programa/linea-3. La línea `d == 0` la usa.
       [var-0/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-0/exponente] Exponente: `0000 0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻¹²⁶.
-        [var-0/exponente/bit-23] Bit 23: 0. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-0/exponente/bit-23] Bit 23: 0. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-0/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
         [var-0/fraccion/bit-0] Bit 0: 0. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [var-d] Variable d: sin valor todavía. Ninguna línea ha guardado nada en ella todavía.
         alimenta → programa/linea-3. La línea `d == 0` la usa.
       [var-d/signo] Signo: sin calcular. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-d/exponente] Exponente: sin calcular. Dice en qué ventana, entre dos potencias de dos, está el número.
-        [var-d/exponente/bit-23] Bit 23: sin calcular. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-d/exponente/bit-23] Bit 23: sin calcular. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-d/fraccion] Fracción: sin calcular. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
         [var-d/fraccion/bit-0] Bit 0: sin calcular. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [camino] Camino de la cuenta: sin empezar. Lo que hace el circuito: separar los campos, alinear, operar con enteros, normalizar, redondear y juntar.
@@ -1050,7 +1050,7 @@ Historia: Con subnormales
   3. Operar con los significandos en `d = x - y`
      Se restan los significandos, el menor del mayor, y sale `0,0000 0100 0101 1011 0000 1010 00`.
   4. Dejar un solo 1 delante de la coma en `d = x - y`
-     El exponente no puede bajar de −126, y con él el número no llega a tener un 1 delante de la coma. Queda `0,0000 0100 0101 1011 0000 101 | 000` con exponente −126: es subnormal, y ha perdido bits de precisión.
+     El exponente no puede bajar de −126, y con él el número no llega a tener un 1 delante de la coma. Queda `0,0000 0100 0101 1011 0000 101 | 000` con exponente −126: es subnormal, y le quedan menos bits de precisión.
   Fotograma 4
       [programa/linea-1] Línea 1: `d = x - y`: a medias. Hace la cuenta exacta, la redondea a un número del formato y guarda ese número.
           describe → var-x. Lee el número que guarda `x`.
@@ -1095,7 +1095,7 @@ Historia: Con subnormales
         alimenta → programa/linea-3. La línea `d == 0` la usa.
       [var-d/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-d/exponente] Exponente: `0000 0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻¹²⁶.
-        [var-d/exponente/bit-23] Bit 23: 0. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-d/exponente/bit-23] Bit 23: 0. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-d/fraccion] Fracción: `000 0010 0010 1101 1000 0101`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,0000 0100 0101 1011 0000 101 en binario.
         [var-d/fraccion/bit-0] Bit 0: 1. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [camino] Camino de la cuenta: `d = x - y`: terminado. Lo que hace el circuito: separar los campos, alinear, operar con enteros, normalizar, redondear y juntar.
@@ -1139,7 +1139,7 @@ Al lado: Sin subnormales
         alimenta → programa/linea-2. La línea `x == y` la usa.
       [var-x/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-x/exponente] Exponente: `0000 0001`. Pone 1. Se le quitan 127 y queda −126: el número se multiplica por 2⁻¹²⁶.
-        [var-x/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-x/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-x/fraccion] Fracción: `000 0010 1010 1011 0001 1110`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0000 0101 0101 0110 0011 110 en binario.
         [var-x/fraccion/bit-0] Bit 0: 0. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [var-y] Variable y: 1,18 × 10⁻³⁸ = `0x0080 7D99`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
@@ -1152,7 +1152,7 @@ Al lado: Sin subnormales
         alimenta → programa/linea-2. La línea `x == y` la usa.
       [var-y/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-y/exponente] Exponente: `0000 0001`. Pone 1. Se le quitan 127 y queda −126: el número se multiplica por 2⁻¹²⁶.
-        [var-y/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-y/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-y/fraccion] Fracción: `000 0000 0111 1101 1001 1001`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0000 0000 1111 1011 0011 001 en binario.
         [var-y/fraccion/bit-0] Bit 0: 1. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [var-0] Variable 0: 0 = `0x0000 0000`. Es un cero. Tiene signo, pero 0 y −0 son iguales al compararlos.
@@ -1164,14 +1164,14 @@ Al lado: Sin subnormales
         alimenta → programa/linea-3. La línea `d == 0` la usa.
       [var-0/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-0/exponente] Exponente: `0000 0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻¹²⁶.
-        [var-0/exponente/bit-23] Bit 23: 0. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-0/exponente/bit-23] Bit 23: 0. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-0/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
         [var-0/fraccion/bit-0] Bit 0: 0. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [var-d] Variable d: sin valor todavía. Ninguna línea ha guardado nada en ella todavía.
         alimenta → programa/linea-3. La línea `d == 0` la usa.
       [var-d/signo] Signo: sin calcular. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-d/exponente] Exponente: sin calcular. Dice en qué ventana, entre dos potencias de dos, está el número.
-        [var-d/exponente/bit-23] Bit 23: sin calcular. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-d/exponente/bit-23] Bit 23: sin calcular. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-d/fraccion] Fracción: sin calcular. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
         [var-d/fraccion/bit-0] Bit 0: sin calcular. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [camino] Camino de la cuenta: sin empezar. Lo que hace el circuito: separar los campos, alinear, operar con enteros, normalizar, redondear y juntar.
@@ -1252,7 +1252,7 @@ Al lado: Sin subnormales
         alimenta → programa/linea-3. La línea `d == 0` la usa.
       [var-d/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-d/exponente] Exponente: `0000 0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻¹²⁶.
-        [var-d/exponente/bit-23] Bit 23: 0. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-d/exponente/bit-23] Bit 23: 0. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-d/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
         [var-d/fraccion/bit-0] Bit 0: 0. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [camino] Camino de la cuenta: `d = x - y`: terminado. Lo que hace el circuito: separar los campos, alinear, operar con enteros, normalizar, redondear y juntar.
@@ -1312,7 +1312,7 @@ Historia: 0 / 0
         alimenta → programa/linea-1. La línea `r = a / b` la usa.
       [var-a/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-a/exponente] Exponente: `0000 0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻¹²⁶.
-        [var-a/exponente/bit-23] Bit 23: 0. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-a/exponente/bit-23] Bit 23: 0. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-a/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
         [var-a/fraccion/bit-0] Bit 0: 0. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [var-b] Variable b: 0 = `0x0000 0000`. Es un cero. Tiene signo, pero 0 y −0 son iguales al compararlos.
@@ -1324,7 +1324,7 @@ Historia: 0 / 0
         alimenta → programa/linea-1. La línea `r = a / b` la usa.
       [var-b/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-b/exponente] Exponente: `0000 0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻¹²⁶.
-        [var-b/exponente/bit-23] Bit 23: 0. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-b/exponente/bit-23] Bit 23: 0. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-b/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
         [var-b/fraccion/bit-0] Bit 0: 0. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [var-1] Variable 1: 1 = `0x3F80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
@@ -1337,28 +1337,28 @@ Historia: 0 / 0
         alimenta → programa/linea-3. La línea `t = 1 / s` la usa.
       [var-1/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-1/exponente] Exponente: `0111 1111`. Pone 127. Se le quitan 127 y queda 0: el número se multiplica por 2⁰.
-        [var-1/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-1/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-1/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0000 0000 0000 0000 0000 000 en binario.
         [var-1/fraccion/bit-0] Bit 0: 0. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [var-r] Variable r: sin valor todavía. Ninguna línea ha guardado nada en ella todavía.
         alimenta → programa/linea-2. La línea `s = r + 1` la usa.
       [var-r/signo] Signo: sin calcular. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-r/exponente] Exponente: sin calcular. Dice en qué ventana, entre dos potencias de dos, está el número.
-        [var-r/exponente/bit-23] Bit 23: sin calcular. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-r/exponente/bit-23] Bit 23: sin calcular. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-r/fraccion] Fracción: sin calcular. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
         [var-r/fraccion/bit-0] Bit 0: sin calcular. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [var-s] Variable s: sin valor todavía. Ninguna línea ha guardado nada en ella todavía.
         alimenta → programa/linea-3. La línea `t = 1 / s` la usa.
       [var-s/signo] Signo: sin calcular. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-s/exponente] Exponente: sin calcular. Dice en qué ventana, entre dos potencias de dos, está el número.
-        [var-s/exponente/bit-23] Bit 23: sin calcular. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-s/exponente/bit-23] Bit 23: sin calcular. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-s/fraccion] Fracción: sin calcular. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
         [var-s/fraccion/bit-0] Bit 0: sin calcular. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [var-t] Variable t: sin valor todavía. Ninguna línea ha guardado nada en ella todavía.
         alimenta → programa/linea-4. La línea `t == t` la usa.
       [var-t/signo] Signo: sin calcular. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-t/exponente] Exponente: sin calcular. Dice en qué ventana, entre dos potencias de dos, está el número.
-        [var-t/exponente/bit-23] Bit 23: sin calcular. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-t/exponente/bit-23] Bit 23: sin calcular. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-t/fraccion] Fracción: sin calcular. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
         [var-t/fraccion/bit-0] Bit 0: sin calcular. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [camino] Camino de la cuenta: sin empezar. Lo que hace el circuito: separar los campos, alinear, operar con enteros, normalizar, redondear y juntar.
@@ -1418,7 +1418,7 @@ Historia: 0 / 0
         alimenta → programa/linea-2. La línea `s = r + 1` la usa.
       [var-r/signo] Signo: `1`, negativo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-r/exponente] Exponente: `1111 1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
-        [var-r/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-r/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-r/fraccion] Fracción: `100 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
         [var-r/fraccion/bit-0] Bit 0: 0. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [camino] Camino de la cuenta: `r = a / b`: resuelta con una regla. Lo que hace el circuito: separar los campos, alinear, operar con enteros, normalizar, redondear y juntar.
@@ -1475,7 +1475,7 @@ Al lado: 1 / −0
         alimenta → programa/linea-1. La línea `r = a / b` la usa.
       [var-a/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-a/exponente] Exponente: `0111 1111`. Pone 127. Se le quitan 127 y queda 0: el número se multiplica por 2⁰.
-        [var-a/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-a/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-a/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0000 0000 0000 0000 0000 000 en binario.
         [var-a/fraccion/bit-0] Bit 0: 0. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [var-b] Variable b: −0 = `0x8000 0000`. Es un cero. Tiene signo, pero 0 y −0 son iguales al compararlos.
@@ -1487,7 +1487,7 @@ Al lado: 1 / −0
         alimenta → programa/linea-1. La línea `r = a / b` la usa.
       [var-b/signo] Signo: `1`, negativo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-b/exponente] Exponente: `0000 0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻¹²⁶.
-        [var-b/exponente/bit-23] Bit 23: 0. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-b/exponente/bit-23] Bit 23: 0. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-b/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
         [var-b/fraccion/bit-0] Bit 0: 0. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [var-1] Variable 1: 1 = `0x3F80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
@@ -1500,28 +1500,28 @@ Al lado: 1 / −0
         alimenta → programa/linea-3. La línea `t = 1 / s` la usa.
       [var-1/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-1/exponente] Exponente: `0111 1111`. Pone 127. Se le quitan 127 y queda 0: el número se multiplica por 2⁰.
-        [var-1/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-1/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-1/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0000 0000 0000 0000 0000 000 en binario.
         [var-1/fraccion/bit-0] Bit 0: 0. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [var-r] Variable r: sin valor todavía. Ninguna línea ha guardado nada en ella todavía.
         alimenta → programa/linea-2. La línea `s = r + 1` la usa.
       [var-r/signo] Signo: sin calcular. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-r/exponente] Exponente: sin calcular. Dice en qué ventana, entre dos potencias de dos, está el número.
-        [var-r/exponente/bit-23] Bit 23: sin calcular. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-r/exponente/bit-23] Bit 23: sin calcular. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-r/fraccion] Fracción: sin calcular. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
         [var-r/fraccion/bit-0] Bit 0: sin calcular. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [var-s] Variable s: sin valor todavía. Ninguna línea ha guardado nada en ella todavía.
         alimenta → programa/linea-3. La línea `t = 1 / s` la usa.
       [var-s/signo] Signo: sin calcular. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-s/exponente] Exponente: sin calcular. Dice en qué ventana, entre dos potencias de dos, está el número.
-        [var-s/exponente/bit-23] Bit 23: sin calcular. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-s/exponente/bit-23] Bit 23: sin calcular. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-s/fraccion] Fracción: sin calcular. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
         [var-s/fraccion/bit-0] Bit 0: sin calcular. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [var-t] Variable t: sin valor todavía. Ninguna línea ha guardado nada en ella todavía.
         alimenta → programa/linea-4. La línea `t == t` la usa.
       [var-t/signo] Signo: sin calcular. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-t/exponente] Exponente: sin calcular. Dice en qué ventana, entre dos potencias de dos, está el número.
-        [var-t/exponente/bit-23] Bit 23: sin calcular. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-t/exponente/bit-23] Bit 23: sin calcular. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-t/fraccion] Fracción: sin calcular. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
         [var-t/fraccion/bit-0] Bit 0: sin calcular. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [camino] Camino de la cuenta: sin empezar. Lo que hace el circuito: separar los campos, alinear, operar con enteros, normalizar, redondear y juntar.
@@ -1581,7 +1581,7 @@ Al lado: 1 / −0
         alimenta → programa/linea-2. La línea `s = r + 1` la usa.
       [var-r/signo] Signo: `1`, negativo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-r/exponente] Exponente: `1111 1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
-        [var-r/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-r/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-r/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
         [var-r/fraccion/bit-0] Bit 0: 0. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [camino] Camino de la cuenta: `r = a / b`: resuelta con una regla. Lo que hace el circuito: separar los campos, alinear, operar con enteros, normalizar, redondear y juntar.
@@ -1643,7 +1643,7 @@ Historia: Restar al final
         alimenta → programa/linea-2. La línea `r = t - 1` la usa.
       [var-1/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-1/exponente] Exponente: `011 1111 1111`. Pone 1023. Se le quitan 1023 y queda 0: el número se multiplica por 2⁰.
-        [var-1/exponente/bit-52] Bit 52: 1. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-1/exponente/bit-52] Bit 52: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-1/fraccion] Fracción: `0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 en binario.
         [var-1/fraccion/bit-0] Bit 0: 0. Pesa 2⁻⁵² en el significando, donde el 1 de delante pesa 1.
         [var-1/fraccion/bit-23] Bit 23: 0. Pesa 2⁻²⁹ en el significando, donde el 1 de delante pesa 1.
@@ -1657,7 +1657,7 @@ Historia: Restar al final
         alimenta → programa/linea-1. La línea `t = 1 + x` la usa.
       [var-x/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-x/exponente] Exponente: `011 1100 1101`. Pone 973. Se le quitan 1023 y queda −50: el número se multiplica por 2⁻⁵⁰.
-        [var-x/exponente/bit-52] Bit 52: 1. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-x/exponente/bit-52] Bit 52: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-x/fraccion] Fracción: `0010 0000 0011 1010 1111 1001 1110 1110 0111 0101 0110 0001 0110`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0010 0000 0011 1010 1111 1001 1110 1110 0111 0101 0110 0001 0110 en binario.
         [var-x/fraccion/bit-0] Bit 0: 0. Pesa 2⁻⁵² en el significando, donde el 1 de delante pesa 1.
         [var-x/fraccion/bit-23] Bit 23: 1. Pesa 2⁻²⁹ en el significando, donde el 1 de delante pesa 1.
@@ -1666,7 +1666,7 @@ Historia: Restar al final
         alimenta → programa/linea-2. La línea `r = t - 1` la usa.
       [var-t/signo] Signo: sin calcular. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-t/exponente] Exponente: sin calcular. Dice en qué ventana, entre dos potencias de dos, está el número.
-        [var-t/exponente/bit-52] Bit 52: sin calcular. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-t/exponente/bit-52] Bit 52: sin calcular. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-t/fraccion] Fracción: sin calcular. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
         [var-t/fraccion/bit-0] Bit 0: sin calcular. Pesa 2⁻⁵² en el significando, donde el 1 de delante pesa 1.
         [var-t/fraccion/bit-23] Bit 23: sin calcular. Pesa 2⁻²⁹ en el significando, donde el 1 de delante pesa 1.
@@ -1674,7 +1674,7 @@ Historia: Restar al final
     [var-r] Variable r: sin valor todavía. Ninguna línea ha guardado nada en ella todavía.
       [var-r/signo] Signo: sin calcular. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-r/exponente] Exponente: sin calcular. Dice en qué ventana, entre dos potencias de dos, está el número.
-        [var-r/exponente/bit-52] Bit 52: sin calcular. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-r/exponente/bit-52] Bit 52: sin calcular. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-r/fraccion] Fracción: sin calcular. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
         [var-r/fraccion/bit-0] Bit 0: sin calcular. Pesa 2⁻⁵² en el significando, donde el 1 de delante pesa 1.
         [var-r/fraccion/bit-23] Bit 23: sin calcular. Pesa 2⁻²⁹ en el significando, donde el 1 de delante pesa 1.
@@ -1758,7 +1758,7 @@ Historia: Restar al final
         alimenta → programa/linea-2. La línea `r = t - 1` la usa.
       [var-t/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-t/exponente] Exponente: `011 1111 1111`. Pone 1023. Se le quitan 1023 y queda 0: el número se multiplica por 2⁰.
-        [var-t/exponente/bit-52] Bit 52: 1. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-t/exponente/bit-52] Bit 52: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-t/fraccion] Fracción: `0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0101`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0101 en binario.
         [var-t/fraccion/bit-0] Bit 0: 1. Pesa 2⁻⁵² en el significando, donde el 1 de delante pesa 1.
         [var-t/fraccion/bit-23] Bit 23: 0. Pesa 2⁻²⁹ en el significando, donde el 1 de delante pesa 1.
@@ -1794,7 +1794,7 @@ Historia: Restar al final
         Hasta el siguiente número: 1,97 × 10⁻³¹
       [var-r/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-r/exponente] Exponente: `011 1100 1101`. Pone 973. Se le quitan 1023 y queda −50: el número se multiplica por 2⁻⁵⁰.
-        [var-r/exponente/bit-52] Bit 52: 1. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-r/exponente/bit-52] Bit 52: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-r/fraccion] Fracción: `0100 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0100 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 en binario.
         [var-r/fraccion/bit-0] Bit 0: 0. Pesa 2⁻⁵² en el significando, donde el 1 de delante pesa 1.
         [var-r/fraccion/bit-23] Bit 23: 0. Pesa 2⁻²⁹ en el significando, donde el 1 de delante pesa 1.
@@ -1837,7 +1837,7 @@ Al lado: Restar antes
         alimenta → programa/linea-1. La línea `t = 1 - 1` la usa.
       [var-1/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-1/exponente] Exponente: `011 1111 1111`. Pone 1023. Se le quitan 1023 y queda 0: el número se multiplica por 2⁰.
-        [var-1/exponente/bit-52] Bit 52: 1. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-1/exponente/bit-52] Bit 52: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-1/fraccion] Fracción: `0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 en binario.
         [var-1/fraccion/bit-0] Bit 0: 0. Pesa 2⁻⁵² en el significando, donde el 1 de delante pesa 1.
         [var-1/fraccion/bit-23] Bit 23: 0. Pesa 2⁻²⁹ en el significando, donde el 1 de delante pesa 1.
@@ -1851,7 +1851,7 @@ Al lado: Restar antes
         alimenta → programa/linea-2. La línea `r = x + t` la usa.
       [var-x/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-x/exponente] Exponente: `011 1100 1101`. Pone 973. Se le quitan 1023 y queda −50: el número se multiplica por 2⁻⁵⁰.
-        [var-x/exponente/bit-52] Bit 52: 1. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-x/exponente/bit-52] Bit 52: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-x/fraccion] Fracción: `0010 0000 0011 1010 1111 1001 1110 1110 0111 0101 0110 0001 0110`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0010 0000 0011 1010 1111 1001 1110 1110 0111 0101 0110 0001 0110 en binario.
         [var-x/fraccion/bit-0] Bit 0: 0. Pesa 2⁻⁵² en el significando, donde el 1 de delante pesa 1.
         [var-x/fraccion/bit-23] Bit 23: 1. Pesa 2⁻²⁹ en el significando, donde el 1 de delante pesa 1.
@@ -1860,7 +1860,7 @@ Al lado: Restar antes
         alimenta → programa/linea-2. La línea `r = x + t` la usa.
       [var-t/signo] Signo: sin calcular. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-t/exponente] Exponente: sin calcular. Dice en qué ventana, entre dos potencias de dos, está el número.
-        [var-t/exponente/bit-52] Bit 52: sin calcular. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-t/exponente/bit-52] Bit 52: sin calcular. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-t/fraccion] Fracción: sin calcular. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
         [var-t/fraccion/bit-0] Bit 0: sin calcular. Pesa 2⁻⁵² en el significando, donde el 1 de delante pesa 1.
         [var-t/fraccion/bit-23] Bit 23: sin calcular. Pesa 2⁻²⁹ en el significando, donde el 1 de delante pesa 1.
@@ -1868,7 +1868,7 @@ Al lado: Restar antes
     [var-r] Variable r: sin valor todavía. Ninguna línea ha guardado nada en ella todavía.
       [var-r/signo] Signo: sin calcular. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-r/exponente] Exponente: sin calcular. Dice en qué ventana, entre dos potencias de dos, está el número.
-        [var-r/exponente/bit-52] Bit 52: sin calcular. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-r/exponente/bit-52] Bit 52: sin calcular. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-r/fraccion] Fracción: sin calcular. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
         [var-r/fraccion/bit-0] Bit 0: sin calcular. Pesa 2⁻⁵² en el significando, donde el 1 de delante pesa 1.
         [var-r/fraccion/bit-23] Bit 23: sin calcular. Pesa 2⁻²⁹ en el significando, donde el 1 de delante pesa 1.
@@ -1926,7 +1926,7 @@ Al lado: Restar antes
         alimenta → programa/linea-2. La línea `r = x + t` la usa.
       [var-t/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-t/exponente] Exponente: `000 0000 0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻¹⁰²².
-        [var-t/exponente/bit-52] Bit 52: 0. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-t/exponente/bit-52] Bit 52: 0. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-t/fraccion] Fracción: `0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 en binario.
         [var-t/fraccion/bit-0] Bit 0: 0. Pesa 2⁻⁵² en el significando, donde el 1 de delante pesa 1.
         [var-t/fraccion/bit-23] Bit 23: 0. Pesa 2⁻²⁹ en el significando, donde el 1 de delante pesa 1.
@@ -1955,7 +1955,7 @@ Al lado: Restar antes
         Hasta el siguiente número: 1,97 × 10⁻³¹
       [var-r/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-r/exponente] Exponente: `011 1100 1101`. Pone 973. Se le quitan 1023 y queda −50: el número se multiplica por 2⁻⁵⁰.
-        [var-r/exponente/bit-52] Bit 52: 1. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-r/exponente/bit-52] Bit 52: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-r/fraccion] Fracción: `0010 0000 0011 1010 1111 1001 1110 1110 0111 0101 0110 0001 0110`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0010 0000 0011 1010 1111 1001 1110 1110 0111 0101 0110 0001 0110 en binario.
         [var-r/fraccion/bit-0] Bit 0: 0. Pesa 2⁻⁵² en el significando, donde el 1 de delante pesa 1.
         [var-r/fraccion/bit-23] Bit 23: 1. Pesa 2⁻²⁹ en el significando, donde el 1 de delante pesa 1.
@@ -3357,7 +3357,7 @@ Historia
       [censo/de-uno-a-dos] Desde 1 hasta 2: 0. Una sola ventana. En cada una hay los mismos números: tantos como fracciones distintas.
       [censo/desde-dos] Desde 2: 0. Hasta el mayor número, cada vez más separados.
       [censo/infinito] Infinito: 0. Un solo patrón: el exponente a unos y la fracción a cero.
-      [censo/nan] `NaN`: 0. Los demás patrones con el exponente a unos. Todos quieren decir lo mismo.
+      [censo/nan] `NaN`: 0. Los demás patrones con el exponente a unos. Ninguno es un número.
       [censo/negativos] Con el signo a 1: 0. Los mismos otra vez, con el signo cambiado.
     [formato] Formato: el formato de 8 bits, 8 bits. 1 bit de signo, 4 de exponente y 3 de fracción. Con el 1 que no se guarda, 4 cifras binarias. Se redondea al más cercano, y en un empate al par.
         Mayor número: 240
@@ -3913,7 +3913,7 @@ Historia
       [var-x/fraccion] Fracción: `111`. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
     [censo] Recuento: 256 de 256 patrones vistos. Cuántos patrones han caído en cada zona de la regla.
       [censo/infinito] Infinito: 1. Un solo patrón: el exponente a unos y la fracción a cero.
-      [censo/nan] `NaN`: 7. Los demás patrones con el exponente a unos. Todos quieren decir lo mismo.
+      [censo/nan] `NaN`: 7. Los demás patrones con el exponente a unos. Ninguno es un número.
       [censo/negativos] Con el signo a 1: 128. Los mismos otra vez, con el signo cambiado.
 
 # A tu aire (libre)
@@ -3938,7 +3938,7 @@ Historia
         alimenta → programa/linea-1. La línea `s = a + b` la usa.
       [var-a/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-a/exponente] Exponente: `0111 1110`. Pone 126. Se le quitan 127 y queda −1: el número se multiplica por 2⁻¹.
-        [var-a/exponente/bit-23] Bit 23: 0. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-a/exponente/bit-23] Bit 23: 0. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-a/fraccion] Fracción: `011 0011 0011 0011 0011 0011`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0110 0110 0110 0110 0110 011 en binario.
         [var-a/fraccion/bit-0] Bit 0: 1. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [var-b] Variable b: 0,1 = `0x3DCC CCCD`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
@@ -3950,7 +3950,7 @@ Historia
         alimenta → programa/linea-1. La línea `s = a + b` la usa.
       [var-b/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-b/exponente] Exponente: `0111 1011`. Pone 123. Se le quitan 127 y queda −4: el número se multiplica por 2⁻⁴.
-        [var-b/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-b/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-b/fraccion] Fracción: `100 1100 1100 1100 1100 1101`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,1001 1001 1001 1001 1001 101 en binario.
         [var-b/fraccion/bit-0] Bit 0: 1. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [var-c] Variable c: 0,8 = `0x3F4C CCCD`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
@@ -3962,14 +3962,14 @@ Historia
         alimenta → programa/linea-2. La línea `s == c` la usa.
       [var-c/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-c/exponente] Exponente: `0111 1110`. Pone 126. Se le quitan 127 y queda −1: el número se multiplica por 2⁻¹.
-        [var-c/exponente/bit-23] Bit 23: 0. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-c/exponente/bit-23] Bit 23: 0. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-c/fraccion] Fracción: `100 1100 1100 1100 1100 1101`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,1001 1001 1001 1001 1001 101 en binario.
         [var-c/fraccion/bit-0] Bit 0: 1. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [var-s] Variable s: sin valor todavía. Ninguna línea ha guardado nada en ella todavía.
         alimenta → programa/linea-2. La línea `s == c` la usa.
       [var-s/signo] Signo: sin calcular. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-s/exponente] Exponente: sin calcular. Dice en qué ventana, entre dos potencias de dos, está el número.
-        [var-s/exponente/bit-23] Bit 23: sin calcular. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-s/exponente/bit-23] Bit 23: sin calcular. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-s/fraccion] Fracción: sin calcular. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
         [var-s/fraccion/bit-0] Bit 0: sin calcular. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [camino] Camino de la cuenta: sin empezar. Lo que hace el circuito: separar los campos, alinear, operar con enteros, normalizar, redondear y juntar.
@@ -4029,7 +4029,7 @@ Historia
         alimenta → programa/linea-2. La línea `s == c` la usa.
       [var-s/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-s/exponente] Exponente: `0111 1110`. Pone 126. Se le quitan 127 y queda −1: el número se multiplica por 2⁻¹.
-        [var-s/exponente/bit-23] Bit 23: 0. Pesa 1 en el exponente. Cambiarlo multiplica o divide el número por 2¹.
+        [var-s/exponente/bit-23] Bit 23: 0. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-s/fraccion] Fracción: `100 1100 1100 1100 1100 1101`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,1001 1001 1001 1001 1001 101 en binario.
         [var-s/fraccion/bit-0] Bit 0: 1. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [camino] Camino de la cuenta: `s = a + b`: terminado. Lo que hace el circuito: separar los campos, alinear, operar con enteros, normalizar, redondear y juntar.

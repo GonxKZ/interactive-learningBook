@@ -32,7 +32,7 @@ El turno 4 es el que hay que recordar. Se le da la vuelta a la flecha de la caja
 - **Guardar.** Cada ficha baja por su propio hilo a la casilla que le toca, una detrás de otra, cada 220 ms. En la máquina little-endian los hilos se cruzan todos. En la big-endian caen rectos.
 - **Copiar un texto.** Las letras bajan ya convertidas en fichas, sin cartón que las distinga, porque ninguna pesa más que otra.
 - **Leer con `memcpy`.** Las casillas se calcan con papel carbón y los calcos suben a la variable nueva. La tira se queda como estaba.
-- **Leer con un puntero.** No sube nada. Una lente con el nombre del tipo se posa encima de las casillas. Si el tipo no es el que se usó al escribir, o la dirección no es múltiplo del tamaño, el borde de la lente es de puntos y en la hoja de la norma se enciende la línea que lo dice.
+- **Leer con un puntero.** No sube nada. Una lente con el nombre del tipo se posa encima de las casillas. Si el tipo no es el que se usó al escribir, o la dirección no es múltiplo del tamaño, el borde de la lente es de puntos y en la hoja de la norma se enciende la línea que lo dice. Si son trozos de un número que empieza en otra casilla, la norma no lo aclara: solo la mitad del borde es de puntos, y en la hoja se lee «no está claro».
 - **Armar el número a mano.** Cada byte sube por una escalera con tantos peldaños como posiciones lo mueve la cuenta: 24, 16, 8 o ninguno. Arriba se juntan. La caja de la máquina no interviene, y se queda apagada.
 - **`htons`, `htonl` y `htobe64`.** Las fichas de la variable giran en corro, sin salir de ella. En una máquina big-endian no se mueven.
 - Al terminar de guardar y de leer queda dibujado el camino de cada byte, con su hilo. Comparar las dos máquinas es comparar dos trenzas.
@@ -43,7 +43,7 @@ El turno 4 es el que hay que recordar. Se le da la vuelta a la flecha de la caja
 |---|---|
 | Lo que hay en cada casilla y con qué tipo se escribió | `memoria`: `valor` y `huella` |
 | Las fichas que ya han llegado a una variable | `variables[…].llegados` |
-| A qué casilla va cada ficha | `pesoDelLugar(orden, lugar, cuantos)` |
+| A qué casilla va cada ficha | `pesoDelLugar(orden, cuantos, lugar)` |
 | Las lentes de leer | la pieza `lecturas` y sus partes |
 | La línea encendida en la hoja de la norma | `reglas` |
 

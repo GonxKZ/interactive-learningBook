@@ -10,7 +10,7 @@ import {
   type Orden,
   type VariableDeBytes,
 } from './estado.ts';
-import { reglaAlEscribir, reglaAlLeer, type Huella, type Regla } from './norma.ts';
+import { reglaAlEscribir, reglaAlLeer, tipoQueHabia, type Huella, type Regla } from './norma.ts';
 import { bitsDe, bytesDe, patronEscrito, type Tipo } from './tipos.ts';
 
 type LineaDe<Clase extends Linea['clase']> = Extract<Linea, { clase: Clase }>;
@@ -223,7 +223,7 @@ function leerByte(estado: EstadoDeBytes, linea: LineaDe<'lee'>, variable: Variab
           con: linea.como === 'puntero' ? linea.tipo : null,
           direccion,
           lee: true,
-          habia: huellas.find((huella) => huella !== null)?.tipo ?? null,
+          habia: tipoQueHabia(linea.tipo, linea.en, huellas),
         },
       ],
     }),

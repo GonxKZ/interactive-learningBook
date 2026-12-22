@@ -3,7 +3,7 @@ import { guionDeLaMesa } from '../comun/_pruebas/guion.ts';
 import type { Acceso, AccionDeBytes, AMano, EstadoDeBytes, Linea, Orden } from './estado.ts';
 import { mesaDeBytes } from './mesa.ts';
 import { motorDeBytes as motor } from './motor.ts';
-import { estaDefinido, reglaAlLeer, type Huella } from './norma.ts';
+import { estaDefinido, reglaAlLeer, tipoQueHabia, type Huella } from './norma.ts';
 import { darLaVuelta, juntar, pesoDelLugar } from './programa.ts';
 import {
   bytesDe,
@@ -186,6 +186,19 @@ describe('lo que dice C de leer con un puntero', () => {
     expect(reglaAlLeer('uint32_t', 0x1004, 4, huellas('uint32_t', 2, 4))).toBe('a-caballo');
   });
 
+  it('se nombra el tipo que da el problema', () => {
+    const mezcla: readonly Huella[] = [
+      null,
+      { tipo: 'int32_t', desde: 0 },
+      { tipo: 'uint32_t', desde: 2 },
+      { tipo: 'float', desde: 3 },
+    ];
+    expect(tipoQueHabia('uint32_t', 0, mezcla)).toBe('float');
+    expect(tipoQueHabia('uint32_t', 0, mezcla.slice(0, 3))).toBe('uint32_t');
+    expect(tipoQueHabia('uint32_t', 0, mezcla.slice(0, 2))).toBe('int32_t');
+    expect(tipoQueHabia('uint32_t', 0, [null])).toBeNull();
+  });
+
   it('las tres últimas no prometen nada', () => {
     const firmes = ['copia', 'byte-a-byte', 'su-tipo', 'sin-tipo'] as const;
     const sueltas = ['desalineado', 'otro-tipo', 'a-caballo'] as const;
@@ -210,6 +223,15 @@ describe('lo que dice C de leer con un puntero', () => {
     );
     expect(final(copia(0, 72, 79, 76, 65), lee('float', 0, 'puntero'))).toContain(
       'Ahí se había escrito un texto, un array de `char`, y no se puede leer con `float` a través de un puntero.',
+    );
+    // Con dos tipos en los mismos bytes se nombra el que estorba, aunque no sea el primero.
+    const u16: Linea = { clase: 'declara', nombre: 'z', tipo: 'uint16_t', texto: '1' };
+    const encima: Linea = { clase: 'guarda', nombre: 'z', en: 2, como: 'memcpy' };
+    expect(final(u32, u16, guarda(0), encima, lee('uint32_t', 0, 'puntero'))).toContain(
+      'Ahí se había escrito un `uint16_t`, y no se puede leer con `uint32_t` a través de un puntero.',
+    );
+    expect(final(x('int32_t', '7'), guarda(0), guarda(2), lee('uint32_t', 0, 'puntero'))).toContain(
+      'C no lo deja claro. Ahí hay trozos de un `int32_t` que empieza en otra dirección',
     );
     expect(final(lee('uint32_t', 0, 'puntero'))).toContain(
       'memoria pedida con `calloc` en la que nadie ha escrito todavía',

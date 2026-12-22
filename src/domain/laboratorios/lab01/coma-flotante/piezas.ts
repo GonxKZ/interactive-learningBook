@@ -325,7 +325,7 @@ function elBit(
 ): PiezaViva {
   const peso =
     campo === 'exponente'
-      ? `Pesa ${2 ** (posicion - f.bitsFraccion)} en el exponente. Cambiarlo multiplica o divide el número por ${potenciaDeDos(2 ** (posicion - f.bitsFraccion))}.`
+      ? `Pesa ${2 ** (posicion - f.bitsFraccion)} en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por ${potenciaDeDos(2 ** (posicion - f.bitsFraccion))}.`
       : `Pesa ${potenciaDeDos(posicion - f.bitsFraccion)} en el significando, donde el 1 de delante pesa 1.`;
   return pieza(
     id,
@@ -665,7 +665,7 @@ const ZONAS_CON_NOMBRE: Readonly<Record<Zona, readonly [string, string]>> = {
   ],
   'desde-dos': ['Desde 2', 'Hasta el mayor número, cada vez más separados.'],
   infinito: ['Infinito', 'Un solo patrón: el exponente a unos y la fracción a cero.'],
-  nan: ['`NaN`', 'Los demás patrones con el exponente a unos. Todos quieren decir lo mismo.'],
+  nan: ['`NaN`', 'Los demás patrones con el exponente a unos. Ninguno es un número.'],
   negativos: ['Con el signo a 1', 'Los mismos otra vez, con el signo cambiado.'],
 };
 

@@ -316,10 +316,23 @@ describe('lo que se cuenta', () => {
     await expect(guionDeLaMesa(mesaDeFlotante, { mostrar })).toMatchFileSnapshot('./_pruebas/guion.txt');
   });
 
+  it('un `NaN` que avisa no sale con los mismos bits, y se dice', () => {
+    const final = acabar(con('0x7F80 0001', 'sumar', '1'));
+    expect(bitsDe(final, 's')).toBe(0x7fc00001n);
+    const separado = hacer(con('0x7F80 0001', 'sumar', '1'), PASO);
+    expect(narracion(separado, PASO)).toContain(
+      'El resultado lleva los bits del de `a`, con ese primer bit a 1.',
+    );
+    const callado = hacer(con('0x7FC0 0001', 'sumar', '1'), PASO);
+    expect(narracion(callado, PASO)).toContain('con los mismos bits que el de `a`');
+  });
+
   it('todas las reglas, todos los modos y todos los finales tienen sus palabras', async () => {
     const casos: readonly (readonly [string, Operacion, string, Partial<ConfiguracionDeFlotante>?])[] = [
       ['NaN', 'sumar', '1'],
       ['1', 'multiplicar', 'NaN'],
+      ['0x7F80 0001', 'sumar', '1'],
+      ['NaN', 'sumar', '0xFF80 0001'],
       ['inf', 'restar', 'inf'],
       ['inf', 'sumar', '1'],
       ['1', 'restar', 'inf'],

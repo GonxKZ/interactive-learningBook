@@ -93,7 +93,9 @@ if (comprobado !== null) {
 }
 ```
 
-Las partículas se guardan en 32 bits, como en el modelo «P», y por eso el resultado lleva esas cifras.
+Las partículas se guardan en 32 bits, como en el modelo «P», y por eso el resultado lleva esas cifras. Las que entran se redondean también, antes de la primera regla.
+
+Si el programa falla al cargarse, por ejemplo en `sea a = 1 / 0;`, no tiene reglas que aplicar: `moverParticulas` deja las partículas donde estaban y `fallos` sale vacío. Ese fallo está en `programa.inicio.fallo`, así que míralo antes de mover nada.
 
 ### Leer el código de la máquina
 
@@ -145,7 +147,7 @@ Los motores de nombres y de tipos necesitan un árbol completo. Si el programa e
 
 ### Los dos que ejecutan
 
-Tienen cuatro acciones: `'paso'` hace lo más pequeño que se puede hacer, `'linea'` llega hasta otra línea del programa, `'volver'` sale de la función en la que está y `'final'` termina la llamada del anfitrión. Las tres últimas se paran también justo donde el programa falla.
+Tienen cuatro acciones: `'paso'` hace lo más pequeño que se puede hacer, `'linea'` llega hasta otra línea de la función en la que está, sin pararse dentro de las que llama, `'volver'` sale de la función en la que está y `'final'` termina la llamada del anfitrión. Las tres últimas se paran también justo donde el programa falla.
 
 Los dos aceptan la misma configuración:
 
@@ -162,6 +164,8 @@ const estado = motorDeMaquina.iniciar({
 Sin `encargo`, ejecutan `principal`. Con él, aplican las reglas a esa partícula y enseñan en qué se queda al guardarla.
 
 El estado guarda el programa entero sin compilar y la situación de la máquina en ese momento, así que se puede guardar uno de cada muchos para ir hacia atrás. Un paso cuesta una copia de la pila: para recorrer un millón de ellos usa `'final'` o `ejecutar`.
+
+`'linea'`, `'volver'` y `'final'` hacen todo su trabajo de una vez, y mientras tanto la página no responde. El presupuesto cuenta vueltas, llamadas y texto, no segundos: con un millón de vueltas vacías, `'final'` ha llegado a tardar 11 segundos en una máquina cargada, y si el cuerpo es largo tarda más. Si el lector puede escribir el programa, dale en `condiciones` un presupuesto menor o ejecútalo en un trabajador.
 
 ## Enseñar la gramática
 

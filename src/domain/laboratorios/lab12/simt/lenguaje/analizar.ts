@@ -179,7 +179,7 @@ class Analizador {
   private exige(texto: string): void {
     if (this.toma(texto)) return;
     const { clase, texto: suyo } = this.actual();
-    this.fallar(`Aquí va «${texto}» y ${clase === 'fin' ? 'el kernel se acaba' : `hay «${suyo}»`}.`);
+    this.fallar(`Aquí va \`${texto}\` y ${clase === 'fin' ? 'el kernel se acaba' : `hay \`${suyo}\``}.`);
   }
 
   private palabra(texto: string, porque: string): void {
@@ -190,21 +190,21 @@ class Analizador {
     const { clase, texto } = this.actual();
     if (clase !== 'palabra' || texto.includes('.')) this.fallar(`Falta ${paraQue}.`);
     if (RESERVADAS.has(texto))
-      this.fallar(`«${texto}» es una palabra del lenguaje y no puede ser un nombre.`);
+      this.fallar(`\`${texto}\` es una palabra del lenguaje y no puede ser un nombre.`);
     this.posicion += 1;
     return texto;
   }
 
   private apuntar(nombre: string, que: Nombre): void {
     const ambito = this.ambitos.at(-1);
-    if (ambito?.has(nombre) === true) this.fallar(`«${nombre}» ya está declarado en este bloque.`);
+    if (ambito?.has(nombre) === true) this.fallar(`\`${nombre}\` ya está declarado en este bloque.`);
     ambito?.set(nombre, que);
   }
 
   private buscar(nombre: string): Nombre {
     const encontrado = this.ambitos.findLast((ambito) => ambito.has(nombre))?.get(nombre);
     if (encontrado !== undefined) return encontrado;
-    throw new Fallo(this.anterior().linea, `No hay nada declarado que se llame «${nombre}».`);
+    throw new Fallo(this.anterior().linea, `No hay nada declarado que se llame \`${nombre}\`.`);
   }
 
   private parametros(): readonly Parametro[] {
@@ -291,7 +291,7 @@ class Analizador {
     const { clase, texto } = this.avanzar();
     const elementos = Number(texto);
     if (clase !== 'numero' || elementos < 1 || elementos > 1024) {
-      this.fallar(`«${nombre}» necesita un tamaño fijo, de 1 a 1024 elementos.`);
+      this.fallar(`\`${nombre}\` necesita un tamaño fijo, de 1 a 1024 elementos.`);
     }
     this.exige(']');
     this.apuntar(nombre, {
@@ -366,7 +366,7 @@ class Analizador {
     // Si la declaración empieza por `int`, el sitio que se señala lo incluye.
     const { linea, desde } = (this.piezas[this.posicion - 1] ?? this.actual()).lugar;
     const nombre = this.nombre('el nombre de la variable');
-    if (!this.toma('=')) this.fallar(`Dale un valor inicial a «${nombre}», aunque sea 0.`);
+    if (!this.toma('=')) this.fallar(`Dale un valor inicial a \`${nombre}\`, aunque sea 0.`);
     const valor = this.expresion();
     const sitio = this.variables.length;
     this.variables.push(nombre);
@@ -392,7 +392,7 @@ class Analizador {
     const quien = this.buscar(nombre);
     if (quien.clase === 'parametro' || quien.clase === 'constante') {
       this.fallar(
-        `«${nombre}» no se puede cambiar: es ${quien.clase === 'constante' ? '`const`' : 'un parámetro'}.`,
+        `\`${nombre}\` no se puede cambiar: es ${quien.clase === 'constante' ? '`const`' : 'un parámetro'}.`,
       );
     }
     const posicion = quien.clase === 'vector' ? this.entreCorchetes(nombre) : null;
@@ -403,7 +403,8 @@ class Analizador {
     else if (this.toma('--')) [operador, valor] = ['-', uno];
     else {
       const signo = ASIGNACIONES.get(this.actual().texto);
-      if (signo === undefined) this.fallar(`Después de «${nombre}» va una asignación, como «=» o «+=».`);
+      if (signo === undefined)
+        this.fallar(`Después de \`${nombre}\` va una asignación, como \`=\` o \`+=\`.`);
       this.posicion += 1;
       operador = signo;
       valor = this.expresion();
@@ -421,7 +422,7 @@ class Analizador {
   }
 
   private entreCorchetes(nombre: string): Expresion {
-    if (!this.hay('[')) this.fallar(`«${nombre}» es un vector: di qué elemento, como en «${nombre}[0]».`);
+    if (!this.hay('[')) this.fallar(`\`${nombre}\` es un vector: di qué elemento, como en \`${nombre}[0]\`.`);
     this.exige('[');
     const posicion = this.expresion();
     this.exige(']');
@@ -500,7 +501,7 @@ class Analizador {
       this.fallar(`\`${cual}\` trabaja sobre una dirección, como en \`${cual}(&v[0], 1)\`.`);
     const nombre = this.nombre('el vector');
     const quien = this.buscar(nombre);
-    if (quien.clase !== 'vector') this.fallar(`«${nombre}» no es un vector.`);
+    if (quien.clase !== 'vector') this.fallar(`\`${nombre}\` no es un vector.`);
     const posicion = this.entreCorchetes(nombre);
     return { tipo: 'atomica', cual, vector: quien.vector, posicion, argumentos: this.argumentos(cual, ',') };
   }

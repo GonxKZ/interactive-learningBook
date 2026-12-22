@@ -14,6 +14,12 @@ export type Lexico =
 const PIEZA =
   /(?<blanco>\s+|\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(?<palabra>[A-Za-z_]\w*(?:\s*\.\s*[xyz]\b)?)|(?<numero>0[xX][\dA-Fa-f]+|\d+)|(?<signo><<=|>>=|\+\+|--|&&|\|\||<<|>>|[-+*/%&|^<>=!]=|[-+*/%&|^<>=!~?:;,(){}[\]])/uy;
 
+/** El signo entre acentos graves, salvo que sea él mismo uno. */
+const nombrarSigno = (texto: string, desde: number): string => {
+  const signo = String.fromCodePoint(texto.codePointAt(desde) ?? 0);
+  return signo === '`' ? 'El acento grave' : `El signo \`${signo}\``;
+};
+
 const MAYOR_ENTERO = 2_147_483_647;
 
 export function partir(texto: string): Lexico {
@@ -24,14 +30,14 @@ export function partir(texto: string): Lexico {
   while (desde < texto.length) {
     PIEZA.lastIndex = desde;
     const grupos = PIEZA.exec(texto)?.groups;
-    if (grupos === undefined) return fallar(`El signo «${texto.charAt(desde)}» no es de este lenguaje.`);
+    if (grupos === undefined) return fallar(`${nombrarSigno(texto, desde)} no es de este lenguaje.`);
     const hasta = PIEZA.lastIndex;
     const suyo = texto.slice(desde, hasta);
     const lugar: Lugar = { linea, desde, hasta };
     if (grupos['palabra'] !== undefined) {
       piezas.push({ clase: 'palabra', texto: suyo.replaceAll(/\s/gu, ''), lugar });
     } else if (grupos['numero'] !== undefined) {
-      if (/^\w/u.test(texto.slice(hasta))) return fallar(`«${suyo}» no es un número entero.`);
+      if (/^\w/u.test(texto.slice(hasta))) return fallar(`\`${suyo}\` no es un número entero.`);
       if (Number(suyo) > MAYOR_ENTERO) return fallar(`El número ${suyo} no cabe en un \`int\`.`);
       piezas.push({ clase: 'numero', texto: suyo, lugar });
     } else if (grupos['signo'] !== undefined) piezas.push({ clase: 'signo', texto: suyo, lugar });

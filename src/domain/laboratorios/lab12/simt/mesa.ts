@@ -1,273 +1,296 @@
 /**
- * Mesa SIMT: de la rejilla al hilo, y qué pasa cuando los 32 carriles de un warp no quieren hacer lo
- * mismo.
+ * Mesa SIMT: cómo ejecuta una GPU el mismo kernel en muchos hilos, con una instrucción por warp y una
+ * máscara que dice qué carriles la siguen.
  */
 import { registrar } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Escenario, Final, Mesa } from '#dominio/laboratorios/nucleo/motor.ts';
 import { CARRILES } from '../comun/bancos.ts';
+import { KERNELS } from './kernels.ts';
+import type { IdKernel } from './kernels.ts';
 import { cicloDe, emitidasDe, ocupadasDe } from './maquina.ts';
-import { conKernel, motorSimt } from './motor.ts';
-import type { AccionSimt, ConfiguracionSimt, EstadoSimt, SucesoSimt } from './motor.ts';
+import { contar } from './mascara.ts';
+import { motorDeSimt } from './motor.ts';
+import type { AccionDeSimt, ConfiguracionDeSimt, EstadoDeSimt, SucesoDeSimt } from './motor.ts';
 
-type EscenaSimt = Escenario<ConfiguracionSimt, EstadoSimt, AccionSimt>;
+type EscenaDeSimt = Escenario<ConfiguracionDeSimt, EstadoDeSimt, AccionDeSimt>;
+type FinalDeSimt = Final<EstadoDeSimt>;
 
-const emitidas = ({ estado }: Final<EstadoSimt>): number => emitidasDe(estado.ejecucion);
+const SEMILLA = 12;
 
-const perdidas = ({ estado }: Final<EstadoSimt>): number =>
-  emitidasDe(estado.ejecucion) * CARRILES - ocupadasDe(estado.ejecucion);
+const con = (
+  kernel: IdKernel,
+  cambios: Partial<Omit<ConfiguracionDeSimt, 'fuente'>> = {},
+): ConfiguracionDeSimt => ({
+  fuente: KERNELS[kernel],
+  hilosPorBloque: CARRILES,
+  bloques: 1,
+  sms: 1,
+  planificacion: 'por-hilo',
+  latencia: 0,
+  datos: 'azar',
+  semilla: SEMILLA,
+  ...cambios,
+});
 
-const ciclos = ({ estado }: Final<EstadoSimt>): number => cicloDe(estado.ejecucion);
+const emitidas = ({ estado }: FinalDeSimt): number => emitidasDe(estado.ejecucion);
+const ciclos = ({ estado }: FinalDeSimt): number => cicloDe(estado.ejecucion);
+const aprovechado = ({ estado }: FinalDeSimt): number =>
+  Math.round((100 * ocupadasDe(estado.ejecucion)) / (emitidasDe(estado.ejecucion) * CARRILES));
+const seBloquea = ({ estado }: FinalDeSimt): boolean => estado.ejecucion.parada?.tipo === 'bloqueo';
 
-const warps = ({ estado }: Final<EstadoSimt>): number => estado.ejecucion.warps.length;
-
-/** Cuántas veces emitió el warp la única línea que contiene `texto`, y cuántos carriles la ejecutaron la última vez. */
-const vecesDe = ({ estado }: Final<EstadoSimt>, texto: string): number => {
-  const linea = estado.configuracion.fuente.split('\n').findIndex((una) => una.includes(texto)) + 1;
-  const cual = estado.ejecucion.programa.findIndex(({ lugar }) => lugar.linea === linea);
-  return estado.ejecucion.cuentas[cual]?.emitidas ?? 0;
-};
-
-const enCiclos = (cuantos: number): string => `${cuantos} ciclos`;
-
-const deLaRejillaAlHilo: EscenaSimt = {
+const deLaRejillaAlHilo: EscenaDeSimt = {
   id: 'de-la-rejilla-al-hilo',
   titulo: 'De la rejilla al hilo',
   invitacion:
-    'Tres bloques de 40 hilos hacen 120 hilos, y cada warp lleva 32. Cada hilo escribe su número. Mira en qué warp y en qué carril va cada uno.',
-  configuracion: conKernel('numerar', { bloques: 3, hilosPorBloque: 40, datos: { tipo: 'ceros' } }),
-  horizonte: 40,
-  fotogramas: [0, 1, 6, 12],
+    'El kernel pide 3 bloques de 40 hilos: 120 en total. Cada hilo calcula su número y lo guarda. Mira cómo se reparten los bloques entre los dos SM, y cada bloque en warps.',
+  configuracion: con('numerar', { hilosPorBloque: 40, bloques: 3, sms: 2, datos: 'ceros' }),
+  horizonte: 20,
+  fotogramas: [0, 4, 12],
   prediccion: {
-    pregunta: '¿Cuántos warps hacen falta para los tres bloques de 40 hilos?',
-    opciones: ['Cuatro', 'Seis', 'Ciento veinte'],
+    pregunta: '¿Cuántos warps hacen falta para esos 120 hilos?',
+    opciones: ['Cuatro, porque 4 × 32 son 128', 'Seis', 'Ciento veinte, uno por hilo'],
     segun: 'esta-historia',
-    correcta: ([final]) => {
-      if (warps(final) === 4) return 0;
-      return warps(final) === 6 ? 1 : 2;
+    correcta: ([{ estado }]) => {
+      const { length } = estado.ejecucion.warps;
+      if (length === 4) return 0;
+      return length < 120 ? 1 : 2;
     },
-    explicacion: ([final]) =>
-      `Cuatro bastarían si un warp pudiera llevar hilos de dos bloques, y no puede. Cada bloque llena un warp y le sobran 8 hilos, que ocupan otro casi vacío: ${warps(final)} warps en total. Esos 24 carriles sin hilo se pierden en todas las instrucciones, y al acabar son ${perdidas(final)} ranuras. Por eso los bloques se hacen de 32, 64 o 128 hilos.`,
+    explicacion: ([{ estado }]) => {
+      const { warps } = estado.ejecucion;
+      return `Un warp no mezcla hilos de dos bloques. Cada bloque de 40 llena un warp de 32 y le quedan ${contar(warps[1]?.hilos ?? 0)} hilos para otro, así que son ${warps.length} warps. En los tres que van a medias sobran 24 carriles, que no hacen nada en todo el kernel.`;
+    },
   },
 };
 
-const unaOrden: EscenaSimt = {
+const unaOrdenParaTreintaYDos: EscenaDeSimt = {
   id: 'una-orden-para-treinta-y-dos',
   titulo: 'Una orden para treinta y dos',
   invitacion:
-    'Los 32 hilos elevan al cuadrado su dato. El kernel tiene tres sentencias. Sigue una por una y fíjate en las variables de cada carril.',
-  configuracion: conKernel('cuadrados'),
+    'Cada hilo lee su número, lo eleva al cuadrado y lo guarda. El kernel tiene tres sentencias y lo ejecutan 32 hilos.',
+  configuracion: con('cuadrados'),
   horizonte: 10,
   fotogramas: [0, 1, 3],
   prediccion: {
-    pregunta: '¿Cuántas instrucciones emite el warp para que los 32 hilos acaben?',
+    pregunta: '¿Cuántas instrucciones emite el warp para que acaben los 32 hilos?',
     opciones: ['Tres', 'Treinta y dos', 'Noventa y seis'],
     segun: 'esta-historia',
     correcta: ([final]) => {
-      if (emitidas(final) < CARRILES) return 0;
-      return emitidas(final) === CARRILES ? 1 : 2;
+      if (emitidas(final) < 32) return 0;
+      return emitidas(final) < 96 ? 1 : 2;
     },
     explicacion: ([final]) =>
-      `El warp emite ${emitidas(final)}, una por sentencia, y cada una vale para sus 32 carriles. Los hilos hacen ${ocupadasDe(final.estado.ejecucion)} operaciones entre todos, con datos distintos, porque cada carril tiene sus propias variables.`,
+      `El warp emite ${emitidas(final)}, y cada una vale para los 32 carriles. Se hacen 96 operaciones, pero la GPU solo decide ${emitidas(final)} veces qué toca hacer. Cada carril usa sus propias variables: por eso la misma orden da 32 resultados distintos.`,
   },
 };
 
-const paresEImpares: EscenaSimt = {
+const paresEImpares: EscenaDeSimt = {
   id: 'pares-e-impares',
   titulo: 'Pares e impares',
   invitacion:
-    'En los dos kernels, la mitad de los hilos va por el `if` y la otra mitad por el `else`. En el primero se alternan dentro de cada warp. En el segundo, cada warp va entero por un lado.',
-  configuracion: conKernel('pares', { hilosPorBloque: 64 }),
+    'En las dos historias, la mitad de los hilos entra en el `if` y la otra mitad en el `else`. En una los separa el número del hilo, par o impar; en la otra, el warp en el que están.',
+  configuracion: con('pares', { hilosPorBloque: 64 }),
   comparar: {
-    rotulos: ['Alternados en cada warp', 'Un warp por cada lado'],
-    configuracion: conKernel('mitades', { hilosPorBloque: 64 }),
+    rotulos: ['Pares e impares', 'Un warp entero cada uno'],
+    configuracion: con('mitades', { hilosPorBloque: 64 }),
   },
-  horizonte: 40,
-  fotogramas: [0, 4, 8, 14],
+  horizonte: 30,
+  fotogramas: [0, 6, 14],
   prediccion: {
-    pregunta: '¿Qué kernel pierde ranuras?',
-    opciones: ['El que alterna dentro de cada warp', 'El que manda cada warp por un lado', 'Los dos igual'],
+    pregunta: '¿Qué kernel emite más instrucciones?',
+    opciones: ['El de pares e impares', 'El que separa warps enteros', 'Los dos las mismas'],
     segun: 'las-dos-historias',
-    correcta: ([alternados, enteros]) => {
-      if (perdidas(alternados) > perdidas(enteros)) return 0;
-      return perdidas(alternados) < perdidas(enteros) ? 1 : 2;
+    correcta: ([mezclados, enteros]) => {
+      if (emitidas(mezclados) === emitidas(enteros)) return 2;
+      return emitidas(mezclados) > emitidas(enteros) ? 0 : 1;
     },
-    explicacion: ([alternados, enteros]) =>
-      `Un warp solo emite una instrucción cada vez. Si sus carriles se reparten entre el \`if\` y el \`else\`, tiene que emitir los dos lados, y en cada uno va medio vacío: ${emitidas(alternados)} instrucciones y ${perdidas(alternados)} ranuras perdidas. Cuando cada warp va entero por un lado, ninguno emite lo que no le toca: ${emitidas(enteros)} instrucciones y ${perdidas(enteros)} perdidas. Lo que cuesta es que los 32 de un mismo warp no estén de acuerdo.`,
+    explicacion: ([mezclados, enteros]) =>
+      `Con pares e impares, cada warp pasa por el \`if\` y por el \`else\`, y en cada rama la mitad de los carriles mira: ${emitidas(mezclados)} instrucciones, con el ${aprovechado(mezclados)} % de las ranuras ocupadas. Si cada warp va entero por una rama, emite solo la suya: ${emitidas(enteros)}, y no se pierde ni una ranura. Un \`if\` cuesta cuando separa a los carriles de un mismo warp.`,
   },
 };
 
-const elBucleDelMasLento: EscenaSimt = {
+const elBucleDelMasLento: EscenaDeSimt = {
   id: 'el-bucle-del-mas-lento',
   titulo: 'El bucle del más lento',
   invitacion:
-    'Cada hilo da tantas vueltas como dice su dato: dos todos, menos el del carril 5, que da doce. Mira quién trabaja a partir de la tercera.',
-  configuracion: conKernel('vueltas', { datos: { tipo: 'uno-largo' } }),
+    'Cada hilo da tantas vueltas como dice su dato. A 31 les tocan 2, y al hilo 5 le tocan 12. Sigue la máscara vuelta a vuelta.',
+  configuracion: con('vueltas', { datos: 'uno-largo' }),
   horizonte: 60,
-  fotogramas: [0, 10, 14, 40],
+  fotogramas: [0, 12, 30],
   prediccion: {
-    pregunta: '¿Cuántas veces emite el warp el cuerpo del bucle?',
-    opciones: ['Dos, como casi todos', 'Doce, como el más lento', 'Setenta y cuatro, la suma de todos'],
+    pregunta: '¿Cuántas vueltas del bucle emite el warp?',
+    opciones: ['Dos, las de casi todos', 'Doce, las del más lento', 'Setenta y cuatro, las de todos sumadas'],
     segun: 'esta-historia',
-    correcta: ([final]) => {
-      const veces = vecesDe(final, 'suma +=');
-      if (veces === 2) return 0;
-      return veces === 12 ? 1 : 2;
+    correcta: ([{ estado }]) => {
+      const vueltas = vueltasDelBucle(estado);
+      if (vueltas === 2) return 0;
+      return vueltas < 74 ? 1 : 2;
     },
     explicacion: ([final]) =>
-      `El warp repite el cuerpo ${vecesDe(final, 'suma +=')} veces, y 31 carriles esperan durante diez de ellas a que salga el del carril 5. De ${emitidas(final) * CARRILES} ranuras se pierden ${perdidas(final)}. Un solo hilo largo basta para que su warp entero tarde lo que él.`,
+      `El warp no sale del bucle hasta que acaba el último: ${vueltasDelBucle(final.estado)} vueltas. Desde la tercera solo trabaja el carril 5, y los otros 31 esperan. En todo el kernel se aprovecha el ${aprovechado(final)} % de las ranuras.`,
   },
 };
 
-const juntarALosIguales: EscenaSimt = {
+/** Veces que se ha emitido el cuerpo del bucle de `vueltas`: la sentencia que acumula la suma. */
+function vueltasDelBucle({ ejecucion, encargo }: EstadoDeSimt): number {
+  const cuerpo = ejecucion.programa.findIndex(({ lugar }) =>
+    encargo.fuente.slice(lugar.desde, lugar.hasta).startsWith('suma +='),
+  );
+  return ejecucion.cuentas[cuerpo]?.emitidas ?? 0;
+}
+
+const juntarALosIguales: EscenaDeSimt = {
   id: 'juntar-a-los-iguales',
   titulo: 'Juntar a los iguales',
   invitacion:
-    'Son 128 hilos que dan de 0 a 15 vueltas cada uno. Las dos historias tienen los mismos números: en la primera están revueltos y en la segunda, ordenados de menor a mayor.',
-  configuracion: conKernel('vueltas', { hilosPorBloque: 128 }),
+    'Los mismos 64 datos, primero revueltos y después ordenados de menor a mayor. Cada hilo da las vueltas que dice su dato, y en total son las mismas.',
+  configuracion: con('vueltas', { hilosPorBloque: 64 }),
   comparar: {
     rotulos: ['Revueltos', 'Ordenados'],
-    configuracion: conKernel('vueltas', { hilosPorBloque: 128, datos: { tipo: 'ordenados', semilla: 12 } }),
+    configuracion: con('vueltas', { hilosPorBloque: 64, datos: 'ordenados' }),
   },
-  horizonte: 250,
-  fotogramas: [0, 40, 120],
+  horizonte: 110,
+  fotogramas: [0, 30, 80],
   prediccion: {
-    pregunta: '¿Qué cambia en las instrucciones emitidas al ordenar los datos?',
-    opciones: ['Nada: las vueltas son las mismas', 'Bajan', 'Suben'],
+    pregunta: '¿Se emiten menos instrucciones con los datos ordenados?',
+    opciones: ['Sí, menos', 'No, las mismas', 'No, más'],
     segun: 'las-dos-historias',
     correcta: ([revueltos, ordenados]) => {
-      if (emitidas(revueltos) === emitidas(ordenados)) return 0;
-      return emitidas(ordenados) < emitidas(revueltos) ? 1 : 2;
+      if (emitidas(ordenados) === emitidas(revueltos)) return 1;
+      return emitidas(ordenados) < emitidas(revueltos) ? 0 : 2;
     },
     explicacion: ([revueltos, ordenados]) =>
-      `Los hilos dan las mismas vueltas en total, pero cada warp dura lo que su hilo más largo. Con los datos revueltos, casi todos los warps llevan alguno muy largo: ${emitidas(revueltos)} instrucciones. Al ordenarlos, los cortos van con los cortos y sus warps acaban pronto: ${emitidas(ordenados)}. Ordenar también cuesta, así que compensa cuando el trabajo que se ahorra es mayor.`,
+      `Con los datos revueltos, en cada warp hay algún hilo de muchas vueltas y los demás lo esperan: ${emitidas(revueltos)} instrucciones y el ${aprovechado(revueltos)} % de las ranuras ocupadas. Al ordenar, los de pocas vueltas van juntos en un warp, que acaba pronto: ${emitidas(ordenados)} instrucciones y el ${aprovechado(ordenados)} %. El trabajo de los hilos es el mismo. En un programa de verdad hay que contar también lo que cuesta ordenar.`,
   },
 };
 
-const esperarseUnosAOtros: EscenaSimt = {
+const esperarseUnosAOtros: EscenaDeSimt = {
   id: 'esperarse-unos-a-otros',
   titulo: 'Esperarse unos a otros',
   invitacion:
-    'El hilo 0 da vueltas hasta que alguien ponga un 1 en `listo`. Los que tienen que ponerlo van en su mismo warp. Las dos historias ejecutan el mismo kernel.',
-  configuracion: conKernel('aviso', { datos: { tipo: 'ceros' }, planificacion: 'pila' }),
+    'El hilo 0 da vueltas hasta que otro le avise. Los que tienen que avisarle van en su mismo warp, por la otra rama del `if`.',
+  configuracion: con('aviso', { datos: 'ceros', planificacion: 'pila' }),
   comparar: {
-    rotulos: ['Con una pila por warp, hasta Pascal', 'Con un contador por hilo, desde Volta'],
-    configuracion: conKernel('aviso', { datos: { tipo: 'ceros' }, planificacion: 'por-hilo' }),
+    rotulos: ['Con pila, hasta Pascal', 'Por hilo, desde Volta'],
+    configuracion: con('aviso', { datos: 'ceros' }),
   },
-  horizonte: 20,
+  horizonte: 30,
   fotogramas: [0, 2, 4],
   prediccion: {
-    pregunta: '¿Acaba el kernel?',
-    opciones: ['En las dos', 'Solo desde Volta', 'En ninguna'],
+    pregunta: '¿En cuál de las dos GPU acaba el kernel?',
+    opciones: ['En las dos', 'Solo en la que planifica por hilo', 'En ninguna'],
     segun: 'las-dos-historias',
     correcta: ([pila, porHilo]) => {
-      const acaba = ({ estado }: Final<EstadoSimt>): boolean => estado.ejecucion.parada === null;
-      if (!acaba(porHilo)) return 2;
-      return acaba(pila) ? 0 : 1;
+      if (seBloquea(pila)) return seBloquea(porHilo) ? 2 : 1;
+      return 0;
     },
-    explicacion: () =>
-      'Con la pila, el warp sigue con el grupo del hilo 0 hasta que salga del bucle, y los que tienen que avisarle esperan debajo. Nadie avanza. Desde Volta cada hilo guarda por dónde va, y el warp deja pasar a los demás aunque el hilo 0 siga dando vueltas: uno escribe el 1 y el hilo 0 sale. El warp emite igual una sola instrucción cada vez, así que esperar de esta manera sigue siendo caro.',
+    explicacion: ([pila]) =>
+      `Con la pila, el warp tiene un solo contador de programa y no pasa a la otra rama hasta acabar esta. El hilo 0 espera un aviso que darían los otros 31, y los otros 31 esperan a que el hilo 0 acabe: el warp se queda ahí después de ${emitidas(pila)} instrucciones. Desde Volta cada hilo guarda su propio contador, y el warp puede dejar la rama que da vueltas y ejecutar la otra. En la RTX 4070 de la máquina del libro, este kernel acaba.`,
   },
 };
 
-const latenciaOculta: EscenaSimt = {
+const latenciaOculta: EscenaDeSimt = {
   id: 'latencia-oculta',
-  titulo: 'La espera que no se ve',
+  titulo: 'La espera que no se nota',
   invitacion:
-    'Cada hilo sigue una cadena de cuatro lecturas, y cada dato tarda 20 ciclos en llegar. En la primera historia el SM tiene un warp; en la segunda, ocho.',
-  configuracion: conKernel('cadena', { datos: { tipo: 'cadena' }, latencia: 20 }),
+    'Cada hilo sigue cuatro enlaces de una lista, y cada dato tarda 20 ciclos en llegar de la memoria global. Una historia lleva 32 hilos y la otra 128, en el mismo SM. Fíjate en los ciclos en los que no se emite nada.',
+  configuracion: con('cadena', { latencia: 20, datos: 'cadena' }),
   comparar: {
-    rotulos: ['Un warp', 'Ocho warps en dos bloques'],
-    configuracion: conKernel('cadena', {
-      datos: { tipo: 'cadena' },
-      latencia: 20,
-      bloques: 2,
-      hilosPorBloque: 128,
-    }),
+    rotulos: ['32 hilos', '128 hilos'],
+    configuracion: con('cadena', { latencia: 20, datos: 'cadena', hilosPorBloque: 64, bloques: 2 }),
   },
-  horizonte: 150,
-  fotogramas: [0, 4, 30],
+  horizonte: 80,
+  fotogramas: [0, 10, 30],
   prediccion: {
-    pregunta: '¿Cuánto más tarda la segunda historia, que hace ocho veces más trabajo?',
-    opciones: ['Ocho veces más', 'Cuatro veces más', 'Menos del doble'],
+    pregunta: '¿Cuánto más tarda la GPU en hacer cuatro veces más trabajo?',
+    opciones: ['Lo mismo, o casi', 'El doble', 'Cuatro veces más'],
     segun: 'las-dos-historias',
-    correcta: ([uno, ocho]) => {
-      const veces = ciclos(ocho) / ciclos(uno);
-      if (veces < 2) return 2;
-      return veces < 6 ? 1 : 0;
+    correcta: ([pocos, muchos]) => {
+      const veces = ciclos(muchos) / ciclos(pocos);
+      if (veces < 1.5) return 0;
+      return veces < 3 ? 1 : 2;
     },
-    explicacion: ([uno, ocho]) =>
-      `Con un warp, el SM pasa casi todo el tiempo esperando a la memoria: ${enCiclos(ciclos(uno))}. Con ocho warps, cuatro en cada SM, mientras uno espera emite otro: ${enCiclos(ciclos(ocho))}. Cada lectura tarda lo mismo que antes, pero la espera queda tapada por el trabajo de los demás. Por eso una GPU pide muchos más hilos de los que puede ejecutar a la vez.`,
+    explicacion: ([pocos, muchos]) =>
+      `Con un warp, el SM pasa casi todo el tiempo esperando: ${ciclos(pocos)} ciclos para ${emitidas(pocos)} instrucciones. Con cuatro, mientras uno espera su dato emite otro, y el mismo hueco se llena de trabajo: ${ciclos(muchos)} ciclos para ${emitidas(muchos)}. Cada lectura sigue tardando 20 ciclos. La GPU no la acorta: tiene otra cosa que hacer mientras llega.`,
   },
 };
 
-const arbolDeReduccion: EscenaSimt = {
+const arbolDeReduccion: EscenaDeSimt = {
   id: 'arbol-de-reduccion',
-  titulo: 'El árbol de la reducción',
+  titulo: 'El árbol que se queda sin hilos',
   invitacion:
-    'Los 32 hilos suman sus números por parejas en la memoria compartida. En cada vuelta queda la mitad de las sumas, y todos se esperan antes de la siguiente.',
-  configuracion: conKernel('sumar'),
-  horizonte: 60,
-  fotogramas: [0, 5, 14, 31],
+    'Los 32 hilos suman sus números por parejas en la memoria compartida. En cada vuelta queda la mitad, y la barrera los junta antes de la siguiente.',
+  configuracion: con('sumar'),
+  horizonte: 40,
+  fotogramas: [0, 6, 20],
   prediccion: {
-    pregunta: '¿Cuántas ranuras de cada 100 se aprovechan en la línea que suma?',
-    opciones: ['Casi 100', 'Unas 50', 'Unas 20'],
+    pregunta: '¿Cuántos carriles suman en la última vuelta?',
+    opciones: ['Uno', 'Dieciséis', 'Los 32'],
     segun: 'esta-historia',
     correcta: ([{ estado }]) => {
-      const cual = estado.ejecucion.programa.findIndex(({ lugar }) =>
-        estado.configuracion.fuente.slice(lugar.desde, lugar.hasta).startsWith('m[i] +='),
-      );
-      const { emitidas: veces, ocupadas } = estado.ejecucion.cuentas[cual] ?? { emitidas: 1, ocupadas: 0 };
-      const parte = ocupadas / (veces * CARRILES);
-      if (parte > 0.75) return 0;
-      return parte > 0.35 ? 1 : 2;
+      const ultima = Math.min(...sumanEnCadaVuelta(estado));
+      if (ultima === 1) return 0;
+      return ultima === 16 ? 1 : 2;
     },
-    explicacion: ([{ estado }]) =>
-      `Trabajan 16 carriles, luego 8, 4, 2 y 1: 31 sumas en 5 instrucciones, que tienen 160 ranuras. El total sale bien, ${estado.ejecucion.global[1]?.[0] ?? 0}, y se ha llegado en 5 pasos en lugar de 31. Pero más de la mitad del warp mira desde la primera suma. Por eso se suma primero un trozo largo en cada hilo y el árbol se deja para el final.`,
+    explicacion: ([final]) => {
+      const vueltas = sumanEnCadaVuelta(final.estado);
+      const sumas = vueltas.reduce((total, cuantos) => total + cuantos, 0);
+      return `En las ${vueltas.length} vueltas suman ${vueltas.slice(0, -1).join(', ')} y ${vueltas.at(-1) ?? 0} carriles: ${sumas} sumas para juntar 32 números. Las vueltas son pocas, pero todas cuestan lo mismo al warp, aunque en la última trabaje un solo carril. Se aprovecha el ${aprovechado(final)} % de las ranuras.`;
+    },
   },
 };
 
-const libre: EscenaSimt = {
+/** Carriles que suman en cada vuelta del árbol. Son los que cumplen `i < s`, con s = 16, 8, 4, 2 y 1. */
+function sumanEnCadaVuelta({ ejecucion, encargo }: EstadoDeSimt): readonly number[] {
+  const suma = ejecucion.programa.findIndex(({ lugar }) =>
+    encargo.fuente.slice(lugar.desde, lugar.hasta).startsWith('m[i] +='),
+  );
+  const { emitidas: vueltas = 0, ocupadas = 0 } = ejecucion.cuentas[suma] ?? {};
+  // Cada vuelta tiene la mitad que la anterior, así que el total y su número bastan para saberlas.
+  const primera = Math.round(ocupadas / (2 - 2 ** (1 - vueltas)));
+  return Array.from({ length: vueltas }, (_, vuelta) => primera / 2 ** vuelta);
+}
+
+const libre: EscenaDeSimt = {
   id: 'libre',
   titulo: 'Libre',
   invitacion:
-    'Elige un kernel o escribe el tuyo, cambia los datos y las dimensiones, y mira qué carriles trabajan en cada línea.',
-  configuracion: conKernel('collatz'),
-  horizonte: 150,
-  fotogramas: [0, 10, 40],
+    'Escribe tu propio kernel o cambia uno de los que hay: los bloques, los hilos, los datos, lo que tarda la memoria y la forma de planificar. Este cuenta los pasos que tarda cada número en llegar a 1 y tiene un `if` dentro de un `while`.',
+  configuracion: con('collatz'),
+  horizonte: 110,
+  fotogramas: [0, 20, 60],
 };
 
-export const mesaSimt: Mesa<ConfiguracionSimt, EstadoSimt, AccionSimt, SucesoSimt> = {
+export const mesaDeSimt: Mesa<ConfiguracionDeSimt, EstadoDeSimt, AccionDeSimt, SucesoDeSimt> = {
   ficha: {
     id: 'lab12/simt',
     titulo: 'Treinta y dos hilos que van juntos',
     resumen:
-      'Un warp emite una sola instrucción para 32 hilos. Aquí se ejecuta un kernel de verdad, sentencia a sentencia, y se ve qué carriles trabajan en cada una y cuáles van vacíos.',
+      'Un kernel se escribe para un hilo y lo ejecutan miles, de 32 en 32. Aquí se ejecuta instrucción a instrucción y se ve qué carriles trabajan en cada una y cuáles esperan.',
     representa: [
-      'La rejilla se reparte en bloques y cada bloque va entero a un SM. Sus hilos se agrupan de 32 en 32, por orden, en warps.',
-      'Cada instrucción lleva una máscara con los carriles que la ejecutan. Cuando un salto separa al warp, emite los dos caminos, uno detrás de otro.',
-      'Los carriles que se separan vuelven a ir juntos en el primer sitio por el que pasan todos los caminos, sin contar los que acaban en `return`.',
-      'Hasta Pascal, un warp acababa con un camino antes de empezar el otro. Desde Volta cada hilo tiene su contador de programa, y los caminos pueden alternarse.',
-      'Mientras un warp espera a la memoria, el SM emite instrucciones de otros warps.',
+      'Los hilos de un bloque se agrupan en warps de 32, y cada warp emite una sola instrucción para los carriles que están en ella.',
+      'Cuando una condición separa a los carriles, el warp recorre los dos caminos, uno detrás de otro, con la máscara de los que van por cada uno.',
+      'Los carriles que se separan se vuelven a juntar en el primer punto por el que pasan todos sus caminos, sin contar los que acaban en `return`.',
+      'Hasta Pascal, un warp tiene un solo contador de programa y acaba una rama antes de empezar la otra. Desde Volta cada hilo tiene el suyo, y el warp puede alternar.',
+      'Mientras un warp espera un dato de la memoria global, el SM emite instrucciones de otro.',
     ],
     omite: [
-      'Aquí se emite una sentencia cada vez. El compilador convierte cada una en varias instrucciones, y si un `if` es corto puede quitar el salto y ejecutar los dos lados con predicados.',
-      'Un SM de verdad tiene cuatro planificadores y emite hasta cuatro instrucciones por ciclo. El de la mesa emite una, y solo hay dos SM con sitio para dos bloques cada uno.',
-      'El orden en que se atiende a los warps y a los caminos de un salto no está documentado. La mesa reparte los warps por turno y empieza por el lado del `if`. Con una pila que empezara por el otro, el kernel de «Esperarse unos a otros» acabaría por casualidad.',
-      'La espera a la memoria es siempre la misma y se elige en cada escena. En una GPU son cientos de ciclos y depende de cuántos pidan a la vez.',
-      'Los enteros son de 32 bits, como en CUDA, pero la mesa se para cuando un hilo divide entre cero o se sale de un vector. Una GPU puede seguir con un resultado cualquiera.',
+      'Una sentencia del kernel no es una instrucción de la GPU: el compilador saca varias de cada una, quita otras y desenrolla bucles. Las máscaras no cambian, pero las cuentas de instrucciones de la mesa son de sentencias.',
+      'Un SM de verdad tiene cuatro planificadores, cada uno con sus warps, y puede emitir cuatro instrucciones por ciclo. El de la mesa emite una y admite dos bloques.',
+      'El orden de los turnos no está documentado: ni a qué warp le toca, ni qué rama va primero, ni cuándo se deja una por otra. La mesa empieza por la rama que cumple la condición y cambia de grupo en cada vuelta de un bucle.',
+      'La latencia es la misma para todas las lecturas, y la elige la escena. En la GPU depende de la caché y de lo ocupada que esté la memoria, y suele ser de cientos de ciclos.',
+      'La planificación con pila no la hemos podido medir, porque la máquina del libro no tiene una GPU anterior a Volta. Sale de lo que cuenta NVIDIA.',
+      'Si varios carriles escriben a la vez en el mismo elemento, aquí queda el del número más alto. En la GPU queda uno cualquiera.',
     ],
     fuentes: [
-      { recurso: '17-2008-lindholm-nvidia-tesla-ieee', lugar: '«SIMT architecture»' },
-      { recurso: '17-2017-nvidia-volta-v100-whitepaper', lugar: '«Independent Thread Scheduling», p. 31-34' },
       { recurso: '17-2026-nvidia-cuda-programming-guide-13-5', lugar: 'p. 25-27 y 169-170' },
-      { recurso: '17-2018-lin-warp-level-primitives', lugar: 'planificación independiente' },
-      { recurso: '17-2007-harris-reduction-cuda', lugar: 'reducción en árbol dentro de un bloque' },
+      { recurso: '17-2017-nvidia-volta-v100-whitepaper', lugar: 'p. 31-34' },
+      { recurso: '17-2007-harris-reduction-cuda', lugar: 'la reducción por parejas' },
     ],
   },
-  motor: motorSimt,
+  motor: motorDeSimt,
   escenarios: [
     deLaRejillaAlHilo,
-    unaOrden,
+    unaOrdenParaTreintaYDos,
     paresEImpares,
     elBucleDelMasLento,
     juntarALosIguales,
@@ -278,4 +301,4 @@ export const mesaSimt: Mesa<ConfiguracionSimt, EstadoSimt, AccionSimt, SucesoSim
   ],
 };
 
-export default registrar(mesaSimt);
+export default registrar(mesaDeSimt);

@@ -311,7 +311,7 @@ function EtiquetasDeSegmento({ estado, pieza, relacion, id }: DeTabla) {
               base <b data-valor>{numeroEscrito(zona.base)}</b>
             </span>{' '}
             <span>
-              límite <b data-valor>{numeroEscrito(zona.tamano)}</b>
+              límite <b>{numeroEscrito(zona.tamano)}</b>
             </span>
             <Gancho de={cual} zona={zona} relacion={relacion} />
           </>

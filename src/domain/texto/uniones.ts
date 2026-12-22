@@ -8,11 +8,24 @@ const DURO = '\u00A0';
 
 const UNIDADES = [
   // Tiempo y frecuencia
-  ...['ps', 'ns', 'µs', 'μs', 'ms', 's', 'min', 'h', 'ciclos?', '[kMG]?Hz'],
+  ...['fs', 'ps', 'ns', 'µs', 'μs', 'ms', 's', 'min', 'h', 'ciclos?', '[kMG]?Hz'],
   // Información, también por segundo
-  ...['bits?', 'bytes?', '[KMGTPE]i?B', 'kB', '[kMGT]b', '[MGT]T'],
+  ...['bits?', 'bytes?', '[KMGTPE]i?B', 'kB', '[kMGT]b(?:it)?', '[MGT]T'],
   // Lo demás que se mide en el libro
-  ...['%', '‰', 'px', '[nµμmck]?m', '[mµμ]A', '[km]?V', '[mµμkM]?W', '[pnµμmk]?J', '[pnf]F', 'k?Ω', '°C?'],
+  ...[
+    '%',
+    '‰',
+    'px',
+    '[nµμmck]?m[²³]?',
+    '[mk]?g',
+    '[mµμ]A',
+    '[km]?V',
+    '[mµμkM]?W',
+    '[pnµμmk]?J',
+    '[pnf]F',
+    'k?Ω',
+    '°C?',
+  ],
 ].join('|');
 
 /** Una cifra acaba en cifra: el punto de «el dibujo 2. A partir de ahí» es del final de la frase. */

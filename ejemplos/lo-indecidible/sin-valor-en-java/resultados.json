@@ -1,0 +1,42 @@
+{
+  "id": "lo-indecidible/sin-valor-en-java",
+  "huella": "ea1cd7de85d7ecabe44b5f94041e27e59c7efbc001964f5971c9fda511c851d9",
+  "huellas": {
+    "manifiesto": "4e9c47615aaf92af0c25098758ea732c4d4e371b6cf6e2636dd5db50efca6ad5",
+    "archivos": [
+      {
+        "nombre": "Abrigo.java",
+        "huella": "76e53ea82a75c9a2a78a27afa2248f89c88b29de4b34e0455678abed3823b085"
+      },
+      {
+        "nombre": "Fuente.java",
+        "huella": "eea78b67aafa08d986ae19a60c1af3790d4e5083561442825ca71b94e2f4eb6e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:38:07.529Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "abrigo",
+      "orden": "javac Abrigo.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Abrigo.java:8: error: variable capas might not have been initialized\n            return capas;\n                   ^\n1 error\n"
+    },
+    {
+      "id": "fuente",
+      "orden": "javac Fuente.java && java Fuente",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "litros(5) = 115\n",
+      "errores": ""
+    }
+  ]
+}

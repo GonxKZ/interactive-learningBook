@@ -1,0 +1,601 @@
+entra en estructura P { a: Ent, a: Num, b: Otro }
+  ERROR campo-repetido
+  ERROR tipo-sin-declarar
+  no [registro] estructura P { a: Ent, a: Num, b: Otro }
+      sí: `a` es `Ent`
+      no: `b` es `?`
+      no: ningún campo se repite
+      sí: no había otro tipo `P`
+entra en estructura P { c: Ent }
+  ERROR tipo-repetido
+  no [registro] estructura P { c: Ent }
+      sí: `c` es `Ent`
+      sí: ningún campo se repite
+      no: no había otro tipo `P`
+entra en fn vacia() {}
+  sí [funcion] fn vacia() {}: fn()
+      sí: no promete devolver nada
+  vacia: fn()
+entra en fn promete(n: Ent) -> Ent { si n > 0 { devuelve 1; } }
+  n: Ent
+entra en si n > 0 { devuelve 1; }
+entra en n > 0
+entra en n
+  sí [nombre] n: Ent
+      sí: `n` se declaró `Ent`
+entra en 0
+  sí [entero] 0: Ent
+  sí [orden] n > 0: Bool
+      sí: `n` es `Ent`
+      sí: `0` es `Ent`
+      sí: los dos lados son del mismo tipo
+entra en devuelve 1;
+entra en 1
+  sí [entero] 1: Ent
+  sí [devolucion] devuelve 1;
+      sí: la función devuelve `Ent`
+      sí: `1` es `Ent`
+  sí [condicion] si n > 0 { devuelve 1; }
+      sí: `n > 0` es `Bool`
+  ERROR falta-devuelve
+  no [funcion] fn promete(n: Ent) -> Ent { si n > 0 { devuelve 1; } }: fn(Ent) -> Ent
+      no: todos los caminos devuelven `Ent`
+  promete: fn(Ent) -> Ent
+entra en fn cruzadas() { devuelve 1; }
+entra en devuelve 1;
+entra en 1
+  sí [entero] 1: Ent
+  ERROR devuelve-de-mas
+  no [devolucion] devuelve 1;
+      no: la función no devuelve nada
+      no: `1` es `Ent`
+  sí [funcion] fn cruzadas() { devuelve 1; }: fn() -> ?
+      sí: no promete devolver nada
+  cruzadas: fn() -> ?
+entra en fn sin_valor() -> Ent { devuelve; }
+entra en devuelve;
+  ERROR devuelve-vacio
+  no [devolucion] devuelve;
+      no: la función devuelve `Ent`
+  sí [funcion] fn sin_valor() -> Ent { devuelve; }: fn() -> Ent
+      sí: todos los caminos devuelven `Ent`
+  sin_valor: fn() -> Ent
+entra en fn mal_valor() -> Ent { devuelve 1.0; }
+entra en devuelve 1.0;
+entra en 1.0
+  sí [real] 1.0: Num
+  ERROR no-coincide
+  no [devolucion] devuelve 1.0;
+      sí: la función devuelve `Ent`
+      no: `1.0` es `Num`, y aquí va `Ent`
+  sí [funcion] fn mal_valor() -> Ent { devuelve 1.0; }: fn() -> Ent
+      sí: todos los caminos devuelven `Ent`
+  mal_valor: fn() -> Ent
+entra en fn devuelve_nada() -> Ent { devuelve vacia(); }
+entra en devuelve vacia();
+entra en vacia()
+entra en vacia
+  sí [nombre] vacia: fn()
+      sí: `vacia` se declaró `fn()`
+  sí [llamada] vacia(): Nada
+      sí: `vacia` es `fn()`
+      sí: hay un argumento por parámetro
+  ERROR sin-valor
+  no [devolucion] devuelve vacia();
+      sí: la función devuelve `Ent`
+      no: `vacia()` es `Nada`, y aquí va `Ent`
+  sí [funcion] fn devuelve_nada() -> Ent { devuelve vacia(); }: fn() -> Ent
+      sí: todos los caminos devuelven `Ent`
+  devuelve_nada: fn() -> Ent
+entra en fn devuelve_nada_sin_prometer() { devuelve vacia(); }
+entra en devuelve vacia();
+entra en vacia()
+entra en vacia
+  sí [nombre] vacia: fn()
+      sí: `vacia` se declaró `fn()`
+  sí [llamada] vacia(): Nada
+      sí: `vacia` es `fn()`
+      sí: hay un argumento por parámetro
+  ERROR devuelve-nada
+  no [devolucion] devuelve vacia();
+      no: la función no devuelve nada
+      no: `vacia()` es `Nada`
+  sí [funcion] fn devuelve_nada_sin_prometer() { devuelve vacia(); }: fn()
+      sí: no promete devolver nada
+  devuelve_nada_sin_prometer: fn()
+entra en fn principal(n: Ent) -> Ent { var g = fn() {}; no_esta = 1; 
+  n: Ent
+entra en var g = fn() {};
+entra en fn() {}
+  sí [funcion] fn() {}: fn()
+      sí: no promete devolver nada
+  ERROR var-con-funcion
+  g: fn()
+  no [variable] var g = fn() {};
+      sí: `fn() {}` es `fn()`
+      no: `fn()` no guarda funciones
+entra en no_esta = 1;
+entra en 1
+  sí [entero] 1: Ent
+  no [asignacion] no_esta = 1;
+      no: `no_esta` no se conoce
+      sí: `1` es `Ent`
+entra en g = 2;
+entra en 2
+  sí [entero] 2: Ent
+  ERROR no-coincide
+  no [asignacion] g = 2;
+      sí: `g` es `fn()`
+      no: `2` es `Ent`, y aquí va `fn()`
+entra en si n { } sino { }
+entra en n
+  sí [nombre] n: Ent
+      sí: `n` se declaró `Ent`
+  ERROR no-coincide
+  no [condicion] si n { } sino { }
+      no: `n` es `Ent`, y aquí va `Bool`
+entra en para i en 0.5..n { }
+entra en 0.5
+  sí [real] 0.5: Num
+  ERROR no-coincide
+entra en n
+  sí [nombre] n: Ent
+      sí: `n` se declaró `Ent`
+  i: Ent
+  no [bucle] para i en 0.5..n { }
+      no: `0.5` es `Num`, y aquí va `Ent`
+      sí: `n` es `Ent`
+entra en sea a = n + 1.0;
+entra en n + 1.0
+entra en n
+  sí [nombre] n: Ent
+      sí: `n` se declaró `Ent`
+entra en 1.0
+  sí [real] 1.0: Num
+  ERROR mezcla-de-numeros
+  no [aritmetica] n + 1.0: ?
+      sí: `n` es `Ent`
+      sí: `1.0` es `Num`
+      no: los dos lados son del mismo tipo
+  a: ?
+  no [ligadura] sea a = n + 1.0;
+      no: `n + 1.0` ya tiene un error
+entra en sea b = a + 1;
+entra en a + 1
+entra en a
+  no [nombre] a: ?
+      no: `a` no tiene tipo
+entra en 1
+  sí [entero] 1: Ent
+  no [aritmetica] a + 1: ?
+      no: `a` ya tiene un error
+      sí: `1` es `Ent`
+      no: los dos lados son del mismo tipo
+  b: ?
+  no [ligadura] sea b = a + 1;
+      no: `a + 1` ya tiene un error
+entra en sea c = a == a;
+entra en a == a
+entra en a
+  no [nombre] a: ?
+      no: `a` no tiene tipo
+entra en a
+  no [nombre] a: ?
+      no: `a` no tiene tipo
+  no [igualdad] a == a: Bool
+      no: `a` ya tiene un error
+      no: `a` ya tiene un error
+      no: los dos lados son del mismo tipo
+  c: Bool
+  sí [ligadura] sea c = a == a;
+      sí: `a == a` es `Bool`
+entra en sea d = vacia == vacia;
+entra en vacia == vacia
+entra en vacia
+  sí [nombre] vacia: fn()
+      sí: `vacia` se declaró `fn()`
+entra en vacia
+  sí [nombre] vacia: fn()
+      sí: `vacia` se declaró `fn()`
+  ERROR no-se-compara
+  no [igualdad] vacia == vacia: Bool
+      no: `vacia` es `fn()`
+      no: `vacia` es `fn()`
+      sí: los dos lados son del mismo tipo
+  d: Bool
+  sí [ligadura] sea d = vacia == vacia;
+      sí: `vacia == vacia` es `Bool`
+entra en sea e = "a" ++ 1;
+entra en "a" ++ 1
+entra en "a"
+  sí [texto] "a": Texto
+entra en 1
+  sí [entero] 1: Ent
+  ERROR operando
+  no [union] "a" ++ 1: Texto
+      sí: `"a"` es `Texto`
+      no: `1` es `Ent`, y aquí va `Texto`
+  e: Texto
+  sí [ligadura] sea e = "a" ++ 1;
+      sí: `"a" ++ 1` es `Texto`
+entra en sea f = 1 y cierto;
+entra en 1 y cierto
+entra en 1
+  sí [entero] 1: Ent
+entra en cierto
+  sí [bool] cierto: Bool
+  ERROR operando
+  no [logica] 1 y cierto: Bool
+      no: `1` es `Ent`, y aquí va `Bool`
+      sí: `cierto` es `Bool`
+  f: Bool
+  sí [ligadura] sea f = 1 y cierto;
+      sí: `1 y cierto` es `Bool`
+entra en sea h = no n;
+entra en no n
+entra en n
+  sí [nombre] n: Ent
+      sí: `n` se declaró `Ent`
+  ERROR operando
+  no [negacion] no n: Bool
+      no: `n` es `Ent`, y aquí va `Bool`
+  h: Bool
+  sí [ligadura] sea h = no n;
+      sí: `no n` es `Bool`
+entra en sea i = -"a";
+entra en -"a"
+entra en "a"
+  sí [texto] "a": Texto
+  ERROR signo
+  no [signo] -"a": ?
+      no: `"a"` es `Texto`
+  i: ?
+  no [ligadura] sea i = -"a";
+      no: `-"a"` ya tiene un error
+entra en sea j = n(1, a);
+entra en n(1, a)
+entra en n
+  sí [nombre] n: Ent
+      sí: `n` se declaró `Ent`
+  ERROR no-es-funcion
+entra en 1
+  sí [entero] 1: Ent
+entra en a
+  no [nombre] a: ?
+      no: `a` no tiene tipo
+  no [llamada] n(1, a): ?
+      no: `n` es `Ent`
+      sí: `1` es `Ent`
+      no: `a` ya tiene un error
+  j: ?
+  no [ligadura] sea j = n(1, a);
+      no: `n(1, a)` ya tiene un error
+entra en sea k = a(1);
+entra en a(1)
+entra en a
+  no [nombre] a: ?
+      no: `a` no tiene tipo
+entra en 1
+  sí [entero] 1: Ent
+  no [llamada] a(1): ?
+      no: `a` ya tiene un error
+      sí: `1` es `Ent`
+  k: ?
+  no [ligadura] sea k = a(1);
+      no: `a(1)` ya tiene un error
+entra en sea l = promete(1, 2);
+entra en promete(1, 2)
+entra en promete
+  sí [nombre] promete: fn(Ent) -> Ent
+      sí: `promete` se declaró `fn(Ent) -> Ent`
+entra en 1
+  sí [entero] 1: Ent
+entra en 2
+  sí [entero] 2: Ent
+  ERROR numero-de-argumentos
+  no [llamada] promete(1, 2): Ent
+      sí: `promete` es `fn(Ent) -> Ent`
+      sí: `1` es `Ent`
+      sí: `2` es `Ent`
+      no: hay un argumento por parámetro
+  l: Ent
+  sí [ligadura] sea l = promete(1, 2);
+      sí: `promete(1, 2)` es `Ent`
+entra en sea m = promete(a);
+entra en promete(a)
+entra en promete
+  sí [nombre] promete: fn(Ent) -> Ent
+      sí: `promete` se declaró `fn(Ent) -> Ent`
+entra en a
+  no [nombre] a: ?
+      no: `a` no tiene tipo
+  no [llamada] promete(a): Ent
+      sí: `promete` es `fn(Ent) -> Ent`
+      no: `a` ya tiene un error
+      sí: hay un argumento por parámetro
+  m: Ent
+  sí [ligadura] sea m = promete(a);
+      sí: `promete(a)` es `Ent`
+entra en sea o = min(1);
+entra en min(1)
+entra en 1
+  sí [entero] 1: Ent
+  ERROR numero-de-argumentos
+  no [sobrecarga] min(1): ?
+      sí: `1` es `Ent`
+      no: ninguna versión de `min` admite eso
+  o: ?
+  no [ligadura] sea o = min(1);
+      no: `min(1)` ya tiene un error
+entra en sea q = min(1, 2.0);
+entra en min(1, 2.0)
+entra en 1
+  sí [entero] 1: Ent
+entra en 2.0
+  sí [real] 2.0: Num
+  ERROR sin-version
+  no [sobrecarga] min(1, 2.0): ?
+      sí: `1` es `Ent`
+      sí: `2.0` es `Num`
+      no: ninguna versión de `min` admite eso
+  q: ?
+  no [ligadura] sea q = min(1, 2.0);
+      no: `min(1, 2.0)` ya tiene un error
+entra en sea r = min(a, 1);
+entra en min(a, 1)
+entra en a
+  no [nombre] a: ?
+      no: `a` no tiene tipo
+entra en 1
+  sí [entero] 1: Ent
+  no [sobrecarga] min(a, 1): ?
+      no: `a` ya tiene un error
+      sí: `1` es `Ent`
+      no: ninguna versión de `min` admite eso
+  r: ?
+  no [ligadura] sea r = min(a, 1);
+      no: `min(a, 1)` ya tiene un error
+entra en sea s = min(1, a);
+entra en min(1, a)
+entra en 1
+  sí [entero] 1: Ent
+entra en a
+  no [nombre] a: ?
+      no: `a` no tiene tipo
+  no [sobrecarga] min(1, a): ?
+      sí: `1` es `Ent`
+      no: `a` ya tiene un error
+      no: ninguna versión de `min` admite eso
+  s: ?
+  no [ligadura] sea s = min(1, a);
+      no: `min(1, a)` ya tiene un error
+entra en sea t = texto(a);
+entra en texto(a)
+entra en a
+  no [nombre] a: ?
+      no: `a` no tiene tipo
+  no [sobrecarga] texto(a): Texto
+      no: `a` ya tiene un error
+      no: ninguna versión de `texto` admite eso
+  t: Texto
+  sí [ligadura] sea t = texto(a);
+      sí: `texto(a)` es `Texto`
+entra en sea u = texto(vacia);
+entra en texto(vacia)
+entra en vacia
+  sí [nombre] vacia: fn()
+      sí: `vacia` se declaró `fn()`
+  ERROR sin-version
+  no [sobrecarga] texto(vacia): Texto
+      sí: `vacia` es `fn()`
+      no: ninguna versión de `texto` admite eso
+  u: Texto
+  sí [ligadura] sea u = texto(vacia);
+      sí: `texto(vacia)` es `Texto`
+entra en sea v = n.x;
+entra en n.x
+entra en n
+  sí [nombre] n: Ent
+      sí: `n` se declaró `Ent`
+  ERROR sin-campos
+  no [campo] n.x: ?
+      no: `n` es `Ent`
+      no: no hay un campo `x`
+  v: ?
+  no [ligadura] sea v = n.x;
+      no: `n.x` ya tiene un error
+entra en sea w = a.x;
+entra en a.x
+entra en a
+  no [nombre] a: ?
+      no: `a` no tiene tipo
+  no [campo] a.x: ?
+      no: `a` ya tiene un error
+      no: no hay un campo `x`
+  w: ?
+  no [ligadura] sea w = a.x;
+      no: `a.x` ya tiene un error
+entra en sea x = P { a: 1 };
+entra en P { a: 1 }
+entra en 1
+  sí [entero] 1: Ent
+  ERROR faltan-campos
+  no [estructura] P { a: 1 }: P
+      sí: `1` es `Ent`
+      no: están todos los campos
+  x: P
+  sí [ligadura] sea x = P { a: 1 };
+      sí: `P { a: 1 }` es `P`
+entra en sea y = P { a: 1.0, z: 2, a: 1 };
+entra en P { a: 1.0, z: 2, a: 1 }
+entra en 1.0
+  sí [real] 1.0: Num
+  ERROR no-coincide
+entra en 2
+  sí [entero] 2: Ent
+  ERROR campo-desconocido
+entra en 1
+  sí [entero] 1: Ent
+  ERROR campo-repetido
+  ERROR faltan-campos
+  no [estructura] P { a: 1.0, z: 2, a: 1 }: P
+      no: `1.0` es `Num`, y aquí va `Ent`
+      no: no hay un campo `z`
+      sí: `1` es `Ent`
+      no: están todos los campos
+  y: P
+  sí [ligadura] sea y = P { a: 1.0, z: 2, a: 1 };
+      sí: `P { a: 1.0, z: 2, a: 1 }` es `P`
+entra en sea z = x.b;
+entra en x.b
+entra en x
+  sí [nombre] x: P
+      sí: `x` se declaró `P`
+  sí [campo] x.b: ?
+      sí: `x` es `P`
+      sí: su campo `b` es `?`
+  z: ?
+  no [ligadura] sea z = x.b;
+      no: `x.b` ya tiene un error
+entra en sea aa = x.zz;
+entra en x.zz
+entra en x
+  sí [nombre] x: P
+      sí: `x` se declaró `P`
+  ERROR campo-desconocido
+  no [campo] x.zz: ?
+      sí: `x` es `P`
+      no: no hay un campo `zz`
+  aa: ?
+  no [ligadura] sea aa = x.zz;
+      no: `x.zz` ya tiene un error
+entra en sea bb = Nadie { a: 1 };
+entra en Nadie { a: 1 }
+  ERROR estructura-sin-declarar
+entra en 1
+  sí [entero] 1: Ent
+  no [estructura] Nadie { a: 1 }: ?
+      sí: `1` es `Ent`
+      no: están todos los campos
+  bb: ?
+  no [ligadura] sea bb = Nadie { a: 1 };
+      no: `Nadie { a: 1 }` ya tiene un error
+entra en sea cc = n con { a: 1 };
+entra en n con { a: 1 }
+entra en n
+  sí [nombre] n: Ent
+      sí: `n` se declaró `Ent`
+  ERROR sin-campos
+entra en 1
+  sí [entero] 1: Ent
+  no [copia] n con { a: 1 }: ?
+      no: `n` es `Ent`
+      sí: `1` es `Ent`
+  cc: ?
+  no [ligadura] sea cc = n con { a: 1 };
+      no: `n con { a: 1 }` ya tiene un error
+entra en sea dd = a con { a: 1 };
+entra en a con { a: 1 }
+entra en a
+  no [nombre] a: ?
+      no: `a` no tiene tipo
+entra en 1
+  sí [entero] 1: Ent
+  no [copia] a con { a: 1 }: ?
+      no: `a` ya tiene un error
+      sí: `1` es `Ent`
+  dd: ?
+  no [ligadura] sea dd = a con { a: 1 };
+      no: `a con { a: 1 }` ya tiene un error
+entra en sea ee = x con { zz: 1 };
+entra en x con { zz: 1 }
+entra en x
+  sí [nombre] x: P
+      sí: `x` se declaró `P`
+entra en 1
+  sí [entero] 1: Ent
+  ERROR campo-desconocido
+  no [copia] x con { zz: 1 }: P
+      sí: `x` es `P`
+      no: no hay un campo `zz`
+  ee: P
+  sí [ligadura] sea ee = x con { zz: 1 };
+      sí: `x con { zz: 1 }` es `P`
+entra en sea ff: Num = 1;
+entra en 1
+  sí [entero] 1: Ent
+  ERROR no-coincide
+  ff: Num
+  no [ligadura] sea ff: Num = 1;
+      no: `1` es `Ent`, y aquí va `Num`
+entra en sea gg = texto;
+entra en texto
+  ERROR sobrecargada-suelta
+  no [nombre] texto: ?
+      no: `texto` no tiene tipo
+  gg: ?
+  no [ligadura] sea gg = texto;
+      no: `texto` ya tiene un error
+entra en sea hh = vacia();
+entra en vacia()
+entra en vacia
+  sí [nombre] vacia: fn()
+      sí: `vacia` se declaró `fn()`
+  sí [llamada] vacia(): Nada
+      sí: `vacia` es `fn()`
+      sí: hay un argumento por parámetro
+  ERROR sin-valor
+  hh: ?
+  no [ligadura] sea hh = vacia();
+      no: `vacia()` ya tiene un error
+entra en sea ii = fn(p: Nada) -> Ent { devuelve 1; };
+entra en fn(p: Nada) -> Ent { devuelve 1; }
+  ERROR nada-como-tipo
+  p: ?
+entra en devuelve 1;
+entra en 1
+  sí [entero] 1: Ent
+  sí [devolucion] devuelve 1;
+      sí: la función devuelve `Ent`
+      sí: `1` es `Ent`
+  sí [funcion] fn(p: Nada) -> Ent { devuelve 1; }: fn(?) -> Ent
+      sí: todos los caminos devuelven `Ent`
+  ii: fn(?) -> Ent
+  sí [ligadura] sea ii = fn(p: Nada) -> Ent { devuelve 1; };
+      sí: `fn(p: Nada) -> Ent { devuelve 1…` es `fn(?) -> Ent`
+entra en devuelve 2;
+entra en 2
+  sí [entero] 2: Ent
+  sí [devolucion] devuelve 2;
+      sí: la función devuelve `?`
+      sí: `2` es `Ent`
+  sí [funcion] fn principal(n: Ent) -> Ent { var g = fn() {}; no_esta = 1; : fn(Ent) -> ?
+      sí: todos los caminos devuelven `?`
+  principal: fn(Ent) -> ?
+  ERROR firma-de-principal
+entra en regla mala(p: Particula) -> Particula { devuelve p; }
+  p: Particula
+entra en devuelve p;
+entra en p
+  sí [nombre] p: Particula
+      sí: `p` se declaró `Particula`
+  sí [devolucion] devuelve p;
+      sí: la función devuelve `Particula`
+      sí: `p` es `Particula`
+  sí [funcion] regla mala(p: Particula) -> Particula { devuelve p; }: fn(Particula) -> Particula
+      sí: todos los caminos devuelven `Particula`
+  mala: fn(Particula) -> Particula
+  ERROR firma-de-regla
+entra en sea despues: Ultima = 1;
+entra en 1
+  sí [entero] 1: Ent
+  ERROR tipo-despues
+  despues: ?
+  sí [ligadura] sea despues: Ultima = 1;
+      sí: `1` es `Ent`
+entra en estructura Ultima { a: Ultima }
+  ERROR tipo-dentro-de-si
+  no [registro] estructura Ultima { a: Ultima }
+      no: `a` es `?`
+      sí: ningún campo se repite
+      sí: no había otro tipo `Ultima`

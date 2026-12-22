@@ -190,16 +190,21 @@
     text-decoration: none;
   }
 
-  /* La trama del volumen, de lado a lado de la hoja: es lo que se ve del capítulo con el libro cerrado. */
+  /*
+   * La trama del volumen, de lado a lado de la hoja: es lo que se ve del capítulo con el libro cerrado. Ocupa
+   * lo que le deja el texto, hasta un tope: con la ventana baja, la portadilla no pasa a otra página.
+   */
   .portadilla__trama {
-    block-size: clamp(2.5rem, 0.17 * var(--alto-hoja), 11rem);
+    flex: 1 0 1.5rem;
+    max-block-size: clamp(2.5rem, 0.17 * var(--alto-hoja), 11rem);
     margin: var(--renglon) calc(-1 * var(--blanco)) 0;
   }
 
   .portadilla__testigo {
     display: grid;
+    flex: 1 0 4rem;
     grid-auto-rows: 1fr;
-    block-size: clamp(6rem, 0.42 * var(--alto-hoja), 26rem);
+    max-block-size: clamp(6rem, 0.42 * var(--alto-hoja), 26rem);
     margin: var(--renglon) calc(-1 * var(--blanco)) calc(var(--renglon) * 1.5);
   }
 
@@ -348,7 +353,7 @@
 
   @media (max-width: 39.99rem) {
     .portadilla__trama {
-      block-size: 24svh;
+      max-block-size: 24svh;
     }
 
     .portadilla__numero {
@@ -357,6 +362,63 @@
 
     .portadilla__indice a {
       padding-block: 0.45em;
+    }
+  }
+
+  /* Con la ventana baja, más junto y con letra menor: la portadilla es una sola página. */
+  @media (max-height: 52rem) {
+    .portadilla__trama {
+      flex-basis: 1rem;
+      margin-block-start: calc(var(--renglon) / 2);
+    }
+
+    .portadilla__numero {
+      margin-block-start: calc(var(--renglon) * 0.75);
+      font-size: 2.4em;
+    }
+
+    .portadilla h1 {
+      font-size: clamp(1.6em, calc(0.09 * var(--caja-ancho)), 2.4em);
+    }
+
+    .portadilla__antes {
+      margin-block-start: calc(var(--renglon) * 0.6);
+    }
+  }
+
+  @media (max-height: 36rem) {
+    .portadilla__trama {
+      flex-basis: 0.5rem;
+    }
+
+    .portadilla__testigo {
+      flex-basis: 1.5rem;
+      margin-block: calc(var(--renglon) / 2);
+    }
+
+    .portadilla__numero {
+      margin-block-start: calc(var(--renglon) / 3);
+      font-size: 1.5em;
+    }
+
+    .portadilla h1 {
+      font-size: 1.45em;
+    }
+
+    .portadilla__pregunta {
+      margin-block-start: calc(var(--renglon) / 3);
+      font-size: 1.05em;
+    }
+
+    .portadilla__antes {
+      margin-block-start: calc(var(--renglon) / 3);
+      font-size: 0.8em;
+    }
+  }
+
+  @media (max-height: 24rem) {
+    .portadilla {
+      font-size: 0.86em;
     }
   }
 
@@ -399,7 +461,22 @@
   }
 
   /* — Los índices, que también son páginas ———————————————————————————————— */
-  .temario {
+  /* Qué trae un volumen, encima de sus capítulos. */
+  .presentacion {
+    margin-block-end: calc(1.5 * var(--renglon));
+  }
+
+  .presentacion p {
+    margin: 0;
+  }
+
+  .presentacion .presentacion__cuantos {
+    margin-block-start: calc(var(--renglon) / 2);
+    color: var(--tinta-secundaria);
+    font-size: 0.86em;
+  }
+
+  .paginas > .temario {
     margin: 0;
     padding: 0;
     list-style: none;
@@ -469,6 +546,15 @@
       break-after: auto;
     }
 
+    /* Aquí no hay alto que repartir. */
+    .portadilla__trama {
+      flex-basis: 5rem;
+    }
+
+    .portadilla__testigo {
+      flex-basis: 14rem;
+    }
+
     .guion {
       break-after: page;
     }
@@ -528,6 +614,11 @@
       .ed-comparativa-titulo,
       .ed-comparativa-diferencias
     ) {
+    break-after: avoid;
+  }
+
+  .paginas .lamina__cabecera {
+    break-inside: avoid;
     break-after: avoid;
   }
 
@@ -622,7 +713,63 @@
     clear: both;
   }
 
-  /* Una pregunta de libro: sus respuestas son a), b) y c), y se responde señalando una. */
+  /*
+   * Una solapa cerrada va entera en una página. Solo tapa el principio de lo que guarda, porque una respuesta
+   * larga dejaría páginas llenas de papel: el resto sale debajo al levantarla. El rótulo y ese principio van
+   * juntos también abierta, y así empieza en el mismo sitio y la página que se lee no se mueve.
+   */
+  @media not print {
+    .paginas .ed-solapa:is(:not([open]), [data-corta]) {
+      break-inside: avoid;
+    }
+
+    .paginas .ed-solapa:not([open]) .ed-tramo {
+      box-sizing: border-box;
+      max-block-size: calc(var(--caja-alto) - 3.5rem);
+    }
+
+    .paginas .ed-solapa:not([open]) .ed-tramo:nth-child(n + 2) {
+      display: none;
+    }
+
+    /* Con más debajo, el papel acaba en el primer tramo, y ahí lleva la esquina doblada. */
+    .paginas .ed-tramo:first-child:not(:last-child) .ed-pliegue:not(:has(.ed-pliegue))::before {
+      clip-path: polygon(
+        0 0,
+        100% 0,
+        100% calc(100% - var(--esquina)),
+        calc(100% - var(--esquina)) 100%,
+        0 100%
+      );
+    }
+
+    .paginas .ed-solapa:not([open]) .ed-tramo:first-child:not(:last-child) .ed-hoja::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0 auto;
+      inline-size: var(--esquina);
+      block-size: var(--esquina);
+      background: linear-gradient(
+        135deg,
+        color-mix(in oklch, var(--papel-de-solapa), var(--tinta) 4%),
+        color-mix(in oklch, var(--papel-de-solapa), var(--tinta) 22%) 50%
+      );
+      clip-path: polygon(0 0, 100% 0, 0 100%);
+    }
+
+    /* Lo que no cabía bajo el papel aparece mientras se levanta. */
+    @media (prefers-reduced-motion: no-preference) {
+      .paginas .ed-tramo:nth-child(n + 2) {
+        transition: opacity var(--levantar);
+
+        @starting-style {
+          opacity: 0;
+        }
+      }
+    }
+  }
+
+  /* Una pregunta de libro, sin caja alrededor. */
   .paginas .ed-predice {
     margin-block: var(--renglon);
     padding: 0;
@@ -632,75 +779,7 @@
 
   .paginas .ed-predice-rotulo {
     font: italic 0.92em / 1.3 var(--letra-prosa);
-  }
-
-  /* La respuesta puede empezar en la página siguiente. La pregunta y sus opciones van juntas. */
-  .paginas :is(.ed-predice-rotulo, .ed-predice-pregunta) {
     break-after: avoid;
-  }
-
-  .paginas :is(.ed-predice-pregunta, .ed-predice-opciones) {
-    break-inside: avoid;
-  }
-
-  .paginas .ed-predice-pregunta {
-    margin-block-end: calc(var(--renglon) / 3);
-    text-align: start;
-  }
-
-  .paginas .ed-predice-opciones {
-    gap: 0;
-    counter-reset: opcion;
-  }
-
-  .paginas .ed-predice-opciones > li {
-    counter-increment: opcion;
-  }
-
-  .paginas .ed-predice-opciones > li + li {
-    border-block-start: var(--trazo) solid var(--linea);
-  }
-
-  .paginas .ed-opcion {
-    gap: 0.5em;
-    padding: calc((2.75rem - 1lh) / 2) 0;
-    border: 0;
-    border-radius: 0;
-    background: none;
-    font: 0.94em / 1.4 var(--letra-prosa);
-  }
-
-  .paginas .ed-opcion::before {
-    inline-size: 1.2em;
-    color: var(--acento);
-    font-weight: 400;
-    text-align: start;
-  }
-
-  .paginas ed-predice:not([data-apostado]) .ed-opcion::before,
-  .paginas .ed-opcion:not([data-acierta='true'], [aria-pressed='true'])::before {
-    content: counter(opcion, lower-alpha) ')' / '';
-  }
-
-  .paginas .ed-opcion:not(:disabled, [aria-disabled='true']):hover {
-    background: none;
-    color: var(--acento);
-  }
-
-  .paginas ed-predice[data-apostado] .ed-opcion:is([aria-pressed='true'], [data-acierta='true']) {
-    background: none;
-    box-shadow: none;
-    font-weight: 600;
-  }
-
-  .paginas .ed-predice-respuesta > summary {
-    font: italic 0.94em / 2.75rem var(--letra-prosa);
-  }
-
-  .paginas :is(.ed-opcion, .ed-predice-pregunta, .ed-predice-respuesta) code {
-    padding: 0;
-    background: none;
-    font-size: 0.88em;
   }
 
   /* En una página ancha caben enteras. En un teléfono, la que no cabe se lleva con el dedo. */
@@ -723,6 +802,11 @@
     background: none;
     color: var(--acento);
     font: italic 0.94em var(--letra-prosa);
+  }
+
+  /* En una línea de texto, un botón no puede pedir que la tabla vaya con él. */
+  .paginas .ed-comparativa-diferencias:not([hidden]) {
+    display: block;
   }
 
   .paginas .ed-comparativa-diferencias[aria-pressed='true'] {

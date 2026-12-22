@@ -22,11 +22,16 @@ interface Props {
   readonly volumen?: Pick<PlanDeVolumen, 'numero' | 'nombre'>;
   /** El capítulo, si la página es de uno: su identificador queda en `data-capitulo`. */
   readonly capitulo?: string;
+  /**
+   * Los estilos de una página sin hojas, leídos con `?inline`: la que los trae se desplaza de arriba abajo y
+   * no carga los del libro. Las que llevan `Libro.astro` no los ponen.
+   */
+  readonly estilos?: readonly string[];
   /** Letras que la página usa además de las esenciales, como las de las fórmulas. */
   readonly letras?: readonly string[];
 }
 
-const { titulo, descripcion = '', volumen, capitulo, letras = [] } = Astro.props;
+const { titulo, descripcion = '', volumen, capitulo, estilos, letras = [] } = Astro.props;
 const raiz = import.meta.env.BASE_URL;
 ---
 
@@ -59,7 +64,10 @@ const raiz = import.meta.env.BASE_URL;
     {letras.map((ruta) => (
       <link rel="preload" href={ruta} as="font" type="font/woff2" crossorigin />
     ))}
-    <style is:inline set:html={[tokens, tramas, armazon, prosa, libro, composicion].join('\n')}></style>
+    <style
+      is:inline
+      set:html={[tokens, tramas, armazon, ...(estilos ?? [prosa, libro, composicion])].join('\n')}
+    ></style>
     {/* Sin JavaScript, la tira se para en cada página. Va aparte porque Vite aún no conoce `::column` y avisa. */}
     <noscript>
       <style is:inline>
@@ -70,6 +78,12 @@ const raiz = import.meta.env.BASE_URL;
     </noscript>
   </head>
   <body data-capitulo={capitulo}>
+    {estilos !== undefined && (
+      <nav class="volver" aria-label="Dónde estás">
+        <a href={raiz}>Estratos</a>
+        <a href={`${raiz}volumenes/`}>Índice general</a>
+      </nav>
+    )}
     <slot />
     <div class="solo-lectores" role="status" data-aviso></div>
     <script>

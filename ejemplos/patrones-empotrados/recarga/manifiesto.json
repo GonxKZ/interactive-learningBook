@@ -1,0 +1,21 @@
+{
+  "id": "patrones-empotrados/recarga",
+  "titulo": "La recarga, con volatile y sin él",
+  "archivos": [
+    "recarga.c"
+  ],
+  "pasos": [
+    {
+      "id": "desensamblar",
+      "titulo": "Lo que queda de cada una en un Cortex-M4",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Wno-self-assign -O2 -c recarga.c -o recarga.o && llvm-objdump -d --no-show-raw-insn recarga.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "<con_volatile>"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

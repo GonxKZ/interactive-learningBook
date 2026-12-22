@@ -113,6 +113,10 @@ const rectangulo = (x: number, z: number, ancho: number, alto: number): Puntos =
   [x - ancho / 2, z + alto / 2],
 ];
 
+/** Lo que se separa un bancal de los otros dos, y lo que suben de él sus carteles y los hilos que salen de ellos. */
+const seAparta = (nivel: number, sube = 0): V3 => [0, (1 - nivel) * 2.2 + sube, (nivel - 1) * 2];
+const SUBE_EL_CARTEL = 1.8;
+
 /** Un bancal de cinco capas de cartón, con el borde de delante cortado a mano, y su nombre en el suelo. */
 function bancal(terreno: Terreno, nivel: number): readonly Solido[] {
   const { alto, z, titulo } = BANCAL[terreno];
@@ -120,7 +124,6 @@ function bancal(terreno: Terreno, nivel: number): readonly Solido[] {
   const grueso = alto / capas;
   const borde = (x: number, capa: number): number =>
     0.22 * Math.sin(x * 0.9 + capa * 1.7) + (capas - 1 - capa) * 0.16;
-  const aparte: V3 = [0, (1 - nivel) * 4.5, (nivel - 1) * 3];
   return Array.from({ length: capas }, (_, capa): Solido => {
     const arriba = capa === capas - 1;
     return {
@@ -142,7 +145,7 @@ function bancal(terreno: Terreno, nivel: number): readonly Solido[] {
       grosor: grueso * 0.97,
       material: 'carton',
       tono: (arriba ? 0.3 : -0.25 + capa * 0.1) - nivel * 0.18,
-      aparte,
+      aparte: seAparta(nivel),
       turno: 0,
     };
   });
@@ -154,7 +157,7 @@ function cartel({ id, terreno, renglones, seConfirma }: Pregunta, { respuesta }:
   const [x, nivel] = [X[id] ?? 0, TERRENOS.indexOf(terreno)];
   const suelo: V3 = [x, alto + CARTEL.pata, z - 1.4];
   const total = CARTEL.alto + SOLAPA.alto + 0.4;
-  const aparte: V3 = [0, (1 - nivel) * 4.5 + 2.4, (nivel - 1) * 3];
+  const aparte = seAparta(nivel, SUBE_EL_CARTEL);
   return [
     {
       id,
@@ -175,7 +178,7 @@ function cartel({ id, terreno, renglones, seConfirma }: Pregunta, { respuesta }:
       },
       grosor: 0.12,
       material: 'papel',
-      tono: 0.2,
+      tono: 0.55,
       aparte,
       turno: 0.5,
     },
@@ -234,7 +237,8 @@ const HILOS: readonly Solido[] = lamina.relaciones
         radio: 0.08,
         material: 'papel',
         tono: -0.6,
-        turno: 1,
+        aparte: seAparta(bancalDe(desde), SUBE_EL_CARTEL),
+        turno: 0.5,
       },
     ];
   });

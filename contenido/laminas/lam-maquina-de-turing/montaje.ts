@@ -113,7 +113,7 @@ function cabeza({ cabeza: casilla, estado }: Ejecucion): readonly Solido[] {
     },
     grosor: 0.2,
     material: 'carton',
-    aparte: [0, 2.2, lado * 1.8],
+    aparte: [0, 1.4, lado * 1.8],
     turno: 0.2,
   });
   const rodillo = (lado: -1 | 1): Solido => ({
@@ -137,7 +137,7 @@ function cabeza({ cabeza: casilla, estado }: Ejecucion): readonly Solido[] {
       en: [x, alto, 0],
       mide: [ancho, 0.25, 5.8],
       material: 'carton',
-      aparte: [0, 3.2, 0],
+      aparte: [0, 2.2, 0],
       turno: 0.1,
     },
     rodillo(-1),
@@ -203,7 +203,7 @@ function cabeza({ cabeza: casilla, estado }: Ejecucion): readonly Solido[] {
       grosor: 0.12,
       material: 'papel',
       luz: 0.6,
-      aparte: [0, 4.2, 1],
+      aparte: [0, 2.8, 1],
       turno: 0,
     },
   ];
@@ -241,7 +241,7 @@ function tabla(ejecucion: Ejecucion): readonly Solido[] {
       },
       grosor: 0.2,
       material: 'carton',
-      aparte: [0, 3, -2.5],
+      aparte: [0, 4, -2.5],
       turno: 0.7,
     },
     ...ejecucion.maquina.tabla.map((orden, lugar): Solido => {
@@ -273,7 +273,7 @@ function tabla(ejecucion: Ejecucion): readonly Solido[] {
         material: 'papel',
         tono: 0.25,
         luz: orden === toca ? 1 : 0,
-        aparte: [0, 3, 0.5 + lugar * 0.4],
+        aparte: [0, 4, 0.5 + lugar * 0.4],
         turno: 0.6,
       };
     }),

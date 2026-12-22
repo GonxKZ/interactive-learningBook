@@ -1,0 +1,46 @@
+---
+/** Lo que hay que saber para llegar a una palabra, en orden, y las que descansan sobre ella. */
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import type { IdTermino } from '#dominio/compartido/identificadores.ts';
+import type { Red } from '#dominio/ontologia/red.ts';
+
+interface Props {
+  red: Red;
+  termino: IdTermino;
+}
+const { red, termino } = Astro.props;
+const raiz = import.meta.env.BASE_URL;
+const antes = red.antes(termino);
+const necesitan = red.necesitan(termino);
+const enlace = (id: IdTermino) => ({ href: direccionDe(`termino:${id}`, raiz), nombre: red.nombre(id) });
+---
+
+<section class="glo-camino" aria-label="Con qué otras palabras se sostiene">
+  {antes.length > 0 && (
+    <>
+      <h2>Lo que hay que saber antes, en orden</h2>
+      <ol>
+        {antes.map(enlace).map(({ href, nombre }) => (
+          <li>
+            <a href={href}>{nombre}</a>
+          </li>
+        ))}
+      </ol>
+    </>
+  )}
+  {necesitan.length > 0 && (
+    <>
+      <h2>Descansan sobre ella</h2>
+      <ul>
+        {necesitan.map(enlace).map(({ href, nombre }) => (
+          <li>
+            <a href={href}>{nombre}</a>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+  <p>
+    <a href={`${raiz}glosario/#palabra-${termino}`}>Su sitio entre todas las palabras</a>
+  </p>
+</section>

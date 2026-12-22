@@ -1,0 +1,86 @@
+---
+/**
+ * El vocabulario entero, impreso como un corte del terreno: abajo, las palabras que se entienden solas;
+ * encima de cada capa, las que descansan sobre ella. El tamaño dice cuántas se vendrían abajo sin esa
+ * palabra, y la tinta, en qué volumen se explica.
+ *
+ * Al tocar una, las demás se retiran y quedan ella, todo lo que la sostiene y todo lo que sostiene, unidas
+ * por hilos. Sin JavaScript es una lista de enlaces a la página de cada palabra.
+ */
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import { ROMANOS } from '#aplicacion/lectura/volumenes.ts';
+import type { PlanDeVolumen } from '#dominio/curriculo/capitulo.ts';
+import type { Red } from '#dominio/ontologia/red.ts';
+
+interface Props {
+  red: Red;
+  plan: readonly PlanDeVolumen[];
+}
+const { red, plan } = Astro.props;
+const volumenes = new Map(
+  plan.flatMap(({ numero, capitulos }) =>
+    capitulos.flatMap(({ terminos }) => terminos.map((id) => [id, numero])),
+  ),
+);
+const usados = new Set(red.palabras.map((id) => volumenes.get(id)));
+/** De arriba abajo, como se ve un corte: lo último, el suelo. */
+const estratos = [...Map.groupBy(red.palabras, red.estrato)].sort(([a], [b]) => b - a);
+
+/** De 1 a 1,75: crece deprisa con las primeras y casi nada con las últimas. */
+const cuerpo = (id: string): number =>
+  Math.round(100 * Math.min(1.75, 1 + 0.13 * Math.log2(1 + red.despues(id).length))) / 100;
+---
+
+<glo-estratos>
+  <div class="glo-pie" data-pie>
+    <p class="glo-leyenda" data-leyenda>
+      {plan
+        .filter(({ numero }) => usados.has(numero))
+        .map(({ numero, nombre }) => (
+          <span data-volumen={numero}>
+            <span data-trama aria-hidden="true" />
+            {ROMANOS[numero]} {nombre}
+          </span>
+        ))}
+    </p>
+    <p class="glo-aviso" role="status" data-aviso-de-red></p>
+    <p class="glo-vuelta" data-vuelta hidden>
+      <button type="button" data-todas>
+        Volver a todas las palabras
+      </button>
+    </p>
+  </div>
+  <div class="glo-corte" data-corte>
+    <svg class="glo-hilos" aria-hidden="true" data-hilos></svg>
+    {estratos.map(([altura, palabras], lugar) => (
+      <section
+        class="glo-estrato"
+        data-estrato
+        style={`--hondura: ${Math.round((100 * lugar) / Math.max(1, estratos.length - 1)) / 100}`}
+      >
+        <h2>
+          Estrato {altura + 1}
+          {altura === 0 && <span>Se entienden solas</span>}
+        </h2>
+        <ul>
+          {palabras.map((id) => (
+            <li data-volumen={volumenes.get(id)} style={`--cuerpo: ${cuerpo(id)}`}>
+              <a
+                id={`palabra-${id}`}
+                href={direccionDe(`termino:${id}`, import.meta.env.BASE_URL)}
+                data-palabra={id}
+                data-necesita={red.necesita(id).join(' ') || undefined}
+              >
+                {red.nombre(id)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</glo-estratos>
+
+<script>
+  import './cliente.ts';
+</script>

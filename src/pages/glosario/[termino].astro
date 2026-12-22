@@ -1,16 +1,18 @@
 ---
 /**
- * La página de un término, con su ficha y nada más: lo justo para que los enlaces del texto lleven a algún
- * sitio y el visor tenga de dónde sacar la ficha. El glosario de verdad llega con la rama
- * `feat/ejercicios-mitos-y-glosario`.
+ * La página de un término: su ficha, la misma que abre el texto, y las palabras con las que se sostiene. De
+ * aquí saca el visor las fichas que un capítulo no lleva dentro.
  */
 import { getCollection } from 'astro:content';
 import { capitulosDe } from '#dominio/curriculo/capitulo.ts';
+import { crearRed } from '#dominio/ontologia/red.ts';
 import Documento from '#ui/armazon/Documento.astro';
 import volumenesCss from '#ui/armazon/volumenes.css?inline';
 import { abrirLibro } from '#ui/composicion/libro.ts';
 import Editorial from '#ui/editorial/Editorial.astro';
 import Ficha from '#ui/editorial/fichas/Ficha.astro';
+import Camino from '#ui/glosario/Camino.astro';
+import glosarioCss from '#ui/glosario/glosario.css?inline';
 
 /** Los que tienen ficha y, para que ningún enlace se pierda, los que alguien nombra y aún no la tienen. */
 export async function getStaticPaths() {
@@ -26,10 +28,19 @@ export async function getStaticPaths() {
 
 const { termino } = Astro.params;
 const libro = await abrirLibro();
-const nombre = libro.contenido.terminos.get(termino)?.nombre ?? termino;
+const { terminos, plan } = libro.contenido;
+const nombre = terminos.get(termino)?.nombre ?? termino.replaceAll('-', ' ');
+const volumen = plan.find(({ capitulos }) =>
+  capitulos.some((capitulo) => capitulo.terminos.includes(termino)),
+);
 ---
 
-<Documento titulo={nombre} descripcion={`Qué quiere decir «${nombre}» en Estratos.`} estilos={[volumenesCss]}>
+<Documento
+  titulo={nombre}
+  descripcion={`Qué quiere decir «${nombre}» en Estratos.`}
+  estilos={[volumenesCss, glosarioCss]}
+  {...(volumen === undefined ? {} : { volumen })}
+>
   <main id="texto" class="hoja" tabindex="-1">
     <h1 class="solo-lectores">{nombre}</h1>
     <div class="termino">
@@ -37,5 +48,6 @@ const nombre = libro.contenido.terminos.get(termino)?.nombre ?? termino;
         <Ficha elemento={`termino:${termino}`} />
       </Editorial>
     </div>
+    {terminos.has(termino) && <Camino red={crearRed([...terminos.values()])} termino={termino} />}
   </main>
 </Documento>

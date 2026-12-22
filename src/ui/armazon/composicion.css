@@ -3,7 +3,8 @@
  * listados como en un libro impreso, las notas, las láminas y el índice.
  *
  * Reglas de quien compone: un título nunca se queda solo al final, un párrafo no deja una línea suelta a
- * ninguno de los dos lados, y un dibujo, una tabla corta o un listado corto no se parten.
+ * ninguno de los dos lados, y un dibujo, una tabla corta o un listado corto no se parten. Un listado de más
+ * de nueve líneas sí, con cuatro a cada lado como poco: entero, dejaría media página en blanco.
  */
 @layer armazon {
   .paginas {
@@ -53,7 +54,7 @@
   .paginas > :is(figure, blockquote, .ed-nota, ed-predice),
   .paginas li,
   .paginas tr,
-  .paginas > pre:not(:has(.line:nth-of-type(16))),
+  .paginas > pre:not(:has(.line:nth-of-type(10))),
   .paginas > .tabla:not(:has(tr:nth-of-type(8))) {
     break-inside: avoid;
   }
@@ -105,6 +106,8 @@
     line-height: 1.5;
     text-wrap: wrap;
     overflow-wrap: anywhere;
+    orphans: 4;
+    widows: 4;
   }
 
   /* Dentro de una frase, el código es solo otra letra. Sin alto propio: no separa el renglón de los demás. */
@@ -294,7 +297,7 @@
 
   @media (max-width: 39.99rem) {
     .portadilla__trama {
-      block-size: 2.5rem;
+      block-size: 24svh;
     }
 
     .portadilla__numero {
@@ -421,8 +424,20 @@
     --fondo: var(--papel);
   }
 
-  .paginas > :is(.codigo, .salida):not(:has(:is(.linea, .sl):nth-child(16))) {
+  .paginas > :is(.codigo, .salida):not(:has(:is(.linea, .sl):nth-child(10))) {
     break-inside: avoid;
+  }
+
+  .paginas :is(.linea, .sl, .argumento, .codigo-llamadas li) {
+    break-inside: avoid;
+  }
+
+  .paginas :is(.linea, .sl):nth-child(-n + 3) {
+    break-after: avoid;
+  }
+
+  .paginas :is(.linea, .sl):nth-last-child(-n + 3) {
+    break-before: avoid;
   }
 
   .paginas :is(.codigo-cabecera, .salida-cabecera, .evidencia-pie) {
@@ -454,6 +469,7 @@
   }
 
   .paginas .codigo-texto > code {
+    display: block;
     min-inline-size: 0;
   }
 
@@ -502,11 +518,83 @@
     }
   }
 
+  /* El texto que rodea una nota va sin justificar: en media columna, los huecos entre palabras se comen la línea. */
+  .paginas > [data-hueco='margen'] + p {
+    margin-block-start: 0;
+    text-align: start;
+    text-indent: 1.4em;
+  }
+
+  /* Una pregunta de libro: sus respuestas son a), b) y c), y se responde señalando una. */
   .paginas .ed-predice {
     margin-block: var(--renglon);
     padding: 0;
     border-radius: 0;
     background: none;
+  }
+
+  .paginas .ed-predice-rotulo {
+    font: italic 0.92em / 1.3 var(--letra-prosa);
+  }
+
+  .paginas .ed-predice-pregunta {
+    margin-block-end: calc(var(--renglon) / 3);
+    text-align: start;
+  }
+
+  .paginas .ed-predice-opciones {
+    gap: 0;
+    counter-reset: opcion;
+  }
+
+  .paginas .ed-predice-opciones > li {
+    counter-increment: opcion;
+  }
+
+  .paginas .ed-predice-opciones > li + li {
+    border-block-start: var(--trazo) solid var(--linea);
+  }
+
+  .paginas .ed-opcion {
+    gap: 0.5em;
+    padding: calc((2.75rem - 1lh) / 2) 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font: 0.94em / 1.4 var(--letra-prosa);
+  }
+
+  .paginas .ed-opcion::before {
+    inline-size: 1.2em;
+    color: var(--acento);
+    font-weight: 400;
+    text-align: start;
+  }
+
+  .paginas ed-predice:not([data-apostado]) .ed-opcion::before,
+  .paginas .ed-opcion:not([data-acierta='true'], [aria-pressed='true'])::before {
+    content: counter(opcion, lower-alpha) ')' / '';
+  }
+
+  .paginas .ed-opcion:not(:disabled, [aria-disabled='true']):hover {
+    background: none;
+    color: var(--acento);
+  }
+
+  .paginas ed-predice[data-apostado] .ed-opcion:is([aria-pressed='true'], [data-acierta='true']) {
+    background: none;
+    box-shadow: none;
+    font-weight: 600;
+  }
+
+  .paginas .ed-predice-respuesta > summary {
+    font: italic 0.94em / 2.75rem var(--letra-prosa);
+  }
+
+  .paginas :is(.ed-opcion, .ed-predice-pregunta, .ed-predice-respuesta) code {
+    padding: 0;
+    background: none;
+    font-size: 0.88em;
   }
 
   .paginas .ed-comparativa-marco {

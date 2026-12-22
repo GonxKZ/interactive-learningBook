@@ -1,0 +1,37 @@
+{
+  "id": "pedir-y-devolver-memoria/multiplicar",
+  "huella": "d6a4a263ba017a364a0d1b1342b0e3cf9d6cf0fb933645a594106ebdece82d6d",
+  "huellas": {
+    "manifiesto": "ae0b5189396ac328d886b23f15f1efa57caf9339e9e750cfc15d15819b2bda40",
+    "archivos": [
+      {
+        "nombre": "multiplicar.c",
+        "huella": "1bda4780a3c31d03f44a08fd9e7743f5724064da9d63b85586d6c5747f9d1e4e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:57:47.659Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cinco",
+      "orden": "gcc -std=c23 -Wall -Wextra multiplicar.c -o multiplicar && ./multiplicar 5",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "n * 8 = 40\nmalloc: da memoria\ncalloc: da memoria\n",
+      "errores": ""
+    },
+    {
+      "id": "enorme",
+      "orden": "./multiplicar 2305843009213693954",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "n * 8 = 16\nmalloc: da memoria\ncalloc: nulo\n",
+      "errores": ""
+    }
+  ]
+}

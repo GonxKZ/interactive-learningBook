@@ -1,0 +1,59 @@
+{
+  "id": "rx-llamada-tres-abi",
+  "titulo": "Una llamada con siete argumentos en tres ABI",
+  "archivo": "siete.c",
+  "capas": [
+    {
+      "id": "x86-64",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c23 -O2"
+    },
+    {
+      "id": "aarch64",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "aarch64",
+      "opciones": "-std=c23 -O2"
+    },
+    {
+      "id": "riscv",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "riscv64",
+      "opciones": "-std=c23 -march=rv64gc -O2"
+    },
+    {
+      "id": "bytes-x86-64",
+      "genera": "codigo-maquina",
+      "compilador": "clang",
+      "opciones": "-std=c23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86-64",
+      "de": "return 1 + junta(1, 2, 3, 4, 5, 6, 7);",
+      "contiene": "movq\t$7, (%rsp)",
+      "texto": "El séptimo argumento va a la cima de la pila."
+    },
+    {
+      "capa": "x86-64",
+      "de": "return 1 + junta(1, 2, 3, 4, 5, 6, 7);",
+      "contiene": "callq",
+      "texto": "Apila la dirección de vuelta encima del 7 y salta."
+    },
+    {
+      "capa": "aarch64",
+      "de": "return 1 + junta(1, 2, 3, 4, 5, 6, 7);",
+      "contiene": "w6, #7",
+      "texto": "El séptimo todavía cabe en un registro."
+    },
+    {
+      "capa": "riscv",
+      "de": "return 1 + junta(1, 2, 3, 4, 5, 6, 7);",
+      "contiene": "li\ta6, 7",
+      "texto": "El séptimo todavía cabe en un registro."
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "arenas-pools-y-slabs/cinco",
+  "titulo": "La misma lista para cinco asignadores",
+  "archivos": [
+    "cinco.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Memoria en el momento de más objetos vivos",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 cinco.c -o cinco && ./cinco",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^malloc de glibc"
+        }
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "ejecutar",
+    "pregunta": "¿Cuánta memoria gasta cada asignador con la misma lista?",
+    "magnitud": "memoria ocupada",
+    "unidad": "bytes",
+    "variable": "asignador",
+    "amenazas": [
+      "La lista la ha escrito un generador con seis tamaños y vidas casi siempre cortas. Con la de otro programa, el orden puede ser otro.",
+      "La arena no se vacía nunca, así que está fuera de su terreno a propósito.",
+      "La memoria se cuenta en páginas con marco dentro del terreno de cada uno. No entra la tabla que lleva el buddy aparte, con dos bytes por cada 16."
+    ]
+  }
+}

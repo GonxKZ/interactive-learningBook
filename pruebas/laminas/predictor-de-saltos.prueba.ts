@@ -5,7 +5,8 @@ import type { Estado } from '../../contenido/laminas/lam-predictor-de-saltos/mon
 import { indexarAnatomia } from '#dominio/anatomia/anatomia.ts';
 import { defectosDeAnatomia } from '#dominio/anatomia/defectos.ts';
 import { PREDICTORES } from '#dominio/instrumentos/ins-predictores-en-carrera/predictores.ts';
-import { camaraDe, proyectar } from '#dominio/montaje/camara.ts';
+import { anchoDeLetra, camaraDe, proyectar } from '#dominio/montaje/camara.ts';
+import type { Camara } from '#dominio/montaje/camara.ts';
 import type { Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 const RECORRIDOS = ['un-salto-conocido', 'una-llamada-y-su-vuelta', 'un-fallo'] as const;
@@ -37,6 +38,37 @@ function esquinas(solido: Solido, abierta: boolean): readonly V3[] {
   );
 }
 
+interface Punto {
+  readonly x: number;
+  readonly y: number;
+}
+interface Letrero {
+  readonly texto: string;
+  readonly puntas: readonly Punto[];
+}
+
+/** Dónde caen en la pantalla las cuatro puntas de cada letrero de un sólido. */
+function letreros(solido: Solido, abierta: boolean, camara: Camara): readonly Letrero[] {
+  if (!('mide' in solido)) return [];
+  const [dx, dy, dz] = abierta && solido.aparte !== undefined ? solido.aparte : [0, 0, 0];
+  const [x, y, z] = [solido.en[0] + dx, solido.en[1] + dy + solido.mide[1], solido.en[2] + dz];
+  return (solido.impresos ?? []).map(({ texto, en, cuerpo }): Letrero => {
+    const [ancho, fondo] = [anchoDeLetra(texto, cuerpo) / 2, cuerpo * 0.36];
+    const punta = (a: number, b: number): Punto =>
+      proyectar(camara, [x + en[0] + a * ancho, y, z + en[1] + b * fondo]);
+    return { texto, puntas: [punta(-1, -1), punta(1, -1), punta(1, 1), punta(-1, 1)] };
+  });
+}
+
+/** Un punto está dentro si se queda del mismo lado de los cuatro bordes. */
+const dentro = ({ puntas }: Letrero, { x, y }: Punto): boolean => {
+  const lados = puntas.map((a, i) => {
+    const b = puntas[(i + 1) % puntas.length] ?? a;
+    return (b.x - a.x) * (y - a.y) - (b.y - a.y) * (x - a.x) > 0;
+  });
+  return new Set(lados).size === 1;
+};
+
 describe('la lámina', () => {
   it('no tiene piezas sueltas ni relaciones rotas', () => {
     expect(defectosDeAnatomia(lamina)).toEqual([]);
@@ -59,7 +91,7 @@ describe('el montaje', () => {
   it.each(TODOS)('en %j cabe entera en el marco más estrecho, cerrada y abierta', (estado) => {
     const { pose, solidos } = montaje(estado);
     // En un marco más estrecho que 4:3 la cámara abre el campo, y en uno más ancho sobra sitio. Al levantarse del
-    // papel, el motor acerca la lámina un 5 % (`situar`, en src/ui/motor/motor.ts).
+    // papel, la lámina se acerca un 5 %.
     const cerca = { ...pose, distancia: pose.distancia * 0.95 };
     const camara = camaraDe(cerca, { ancho: 1200, alto: 900 });
     const seSale = (solido: Solido, abierta: boolean): boolean =>
@@ -69,6 +101,27 @@ describe('el montaje', () => {
       });
     for (const abierta of [false, true])
       expect(solidos.filter((solido) => seSale(solido, abierta)).map(({ id }) => id)).toEqual([]);
+  });
+
+  it.each(TODOS)('en %j ningún cable pasa por encima de un letrero', (estado) => {
+    const { pose, solidos } = montaje(estado);
+    const camara = camaraDe(pose, { ancho: 1200, alto: 900 });
+    for (const abierta of [false, true]) {
+      const escritos = solidos.flatMap((solido) => letreros(solido, abierta, camara));
+      const tapados = solidos.flatMap((cable) => {
+        if (cable.forma !== 'hilo') return [];
+        const { en: desde, hasta, arco = 0 } = cable;
+        const recorrido = Array.from({ length: 101 }, (_, i) => {
+          const t = i / 100;
+          const entre = (eje: 0 | 1 | 2): number => desde[eje] + (hasta[eje] - desde[eje]) * t;
+          return proyectar(camara, [entre(0), entre(1) + 4 * arco * t * (1 - t), entre(2)]);
+        });
+        return escritos
+          .filter((letrero) => recorrido.some((punto) => dentro(letrero, punto)))
+          .map(({ texto }) => `${cable.id} sobre «${texto}»`);
+      });
+      expect(tapados).toEqual([]);
+    }
   });
 
   it.each(TODOS)('en %j se ven todas las piezas', (estado) => {

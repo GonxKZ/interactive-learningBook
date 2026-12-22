@@ -156,11 +156,11 @@ const QUIETOS: readonly Solido[] = [
 function entrada({ direccion }: Momento): readonly Solido[] {
   const [texto, clase, destino] = direccion === 212 ? ['212', 'ret', '148'] : ['100', 'si/no', '88'];
   const campos = [
-    { nombre: 'sitio', texto, ancho: 4 },
-    { nombre: 'clase', texto: clase, ancho: 4.8 },
-    { nombre: 'destino', texto: destino, ancho: 4 },
+    { nombre: 'sitio', texto, ancho: 3.4 },
+    { nombre: 'clase', texto: clase, ancho: 4.6 },
+    { nombre: 'destino', texto: destino, ancho: 3.2 },
   ];
-  let borde = BTB[0] - 6.5;
+  let borde = BTB[0] - 7.4;
   return campos.map(({ nombre, texto: escrito, ancho }, lugar): Solido => {
     const centro = borde + ancho / 2;
     borde += ancho + 0.1;
@@ -247,10 +247,10 @@ const PUERTAS: readonly Solido[] = Array.from({ length: 4 }, (_, i): readonly So
       id: `hilo-de-direccion-${String(i)}`,
       pieza: 'direccion',
       forma: 'hilo',
-      en: [X_DE_LA_DIRECCION + 2.6 + i * 0.5, SUELO + 0.6, DELANTE - 2.1],
-      hasta: [x - 0.4, SUELO + 0.7, -6.3],
+      en: [X_DE_LA_DIRECCION + 3.5 + i * 0.3, SUELO + 0.6, DELANTE - 2.2],
+      hasta: [x - 0.85, SUELO + 0.5, -6.6],
       radio: 0.06,
-      arco: 5,
+      arco: 1.2,
       material: 'estaño',
     },
   ];
@@ -343,14 +343,18 @@ const pila = ({ apiladas }: Momento): readonly Solido[] => [
   })),
 ];
 
-/** Las cuatro vías llegan casi hasta el eje. La aguja, de oro, une el eje con la elegida. */
+/**
+ * Las cuatro vías llegan casi hasta el eje. La aguja, de oro, une el eje con la elegida. La de los indirectos baja
+ * antes por el pasillo que hay entre dos losas, para no pasar por encima de los contadores.
+ */
 const CAMBIO: V3 = [0, SUELO, 4.6];
 const ENTRADAS: Readonly<Record<Via, V3>> = {
-  btb: [-8.6, SUELO + 0.5, 1.6],
-  debajo: [-4.6, SUELO + 0.4, 5.4],
-  pila: [15, SUELO + 0.5, 2.4],
-  indirectos: [9.2, SUELO + 0.7, -5.6],
+  btb: [-11.3, SUELO + 0.3, 1.6],
+  debajo: [-4.3, SUELO + 0.3, 5.6],
+  pila: [15.2, SUELO + 0.5, 4.4],
+  indirectos: [7.1, SUELO + 0.5, 1.4],
 };
+const SALIDA_DE_LOS_INDIRECTOS: V3 = [9.2, SUELO + 0.7, -5.6];
 const entre = (desde: V3, hasta: V3, parte: number): V3 => [
   desde[0] + (hasta[0] - desde[0]) * parte,
   desde[1] + (hasta[1] - desde[1]) * parte,
@@ -373,10 +377,20 @@ const VIAS: readonly Solido[] = [
     en: ENTRADAS[via],
     hasta: finDe(via),
     radio: 0.13,
-    arco: via === 'indirectos' ? 1.6 : 0.3,
+    arco: 0.3,
     material: 'cobre',
     turno: 0.7,
   })),
+  {
+    id: 'bajada-de-los-indirectos',
+    pieza: 'eleccion',
+    forma: 'hilo',
+    en: SALIDA_DE_LOS_INDIRECTOS,
+    hasta: ENTRADAS.indirectos,
+    radio: 0.13,
+    material: 'cobre',
+    turno: 0.7,
+  },
   {
     id: 'bloque-de-debajo',
     pieza: 'eleccion',
@@ -467,10 +481,10 @@ const COMPROBACION: readonly Solido[] = [
     id: 'aviso-de-la-unidad',
     pieza: 'comprobacion',
     forma: 'hilo',
-    en: [X_DE_LA_UNIDAD - 1.6, SUELO + 1.2, DELANTE - 2.1],
-    hasta: [6.1, SUELO + 0.3, 0.6],
+    en: [X_DE_LA_UNIDAD - 3.2, SUELO + 0.8, DELANTE - 1.2],
+    hasta: [6.4, SUELO + 0.3, -0.4],
     radio: 0.08,
-    arco: 4.5,
+    arco: 1.5,
     material: 'estaño',
     turno: 0.9,
   },

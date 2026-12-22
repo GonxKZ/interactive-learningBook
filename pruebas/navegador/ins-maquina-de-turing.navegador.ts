@@ -2,7 +2,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
-import { altosDeLaHistoria, limitarElAlto, seVeEntero } from '../laboratorio/alto.ts';
 import { servirMuestra } from '../laboratorio/sitio.ts';
 import type { Sitio } from '../laboratorio/sitio.ts';
 
@@ -129,31 +128,22 @@ for (const tema of ['light', 'dark'] as const) {
   });
 }
 
-// Los huecos que deja una página: un teléfono pequeño, uno normal y media página de un libro abierto a 1366 × 768.
-for (const [ancho, alto] of [
-  [320, 280],
-  [390, 555],
-  [520, 278],
-] as const) {
-  test(`en ${ancho} píxeles no pasa de ${alto} de alto ni cambia al avanzar`, async ({ page }) => {
-    const mesa = await abrir(page, 'sumar-uno', ancho);
-    await limitarElAlto(page, alto);
-    const altos = await altosDeLaHistoria(page, mesa);
-    expect(altos).toHaveLength(1);
-    expect(altos[0]).toBeLessThanOrEqual(alto + 1);
-  });
-}
-
-test('si la tabla no cabe entera, la fila que se cuenta se ve', async ({ page }) => {
+test('en un teléfono se ve la fila que se cuenta, y la cabecera no se va con las demás', async ({ page }) => {
   const maquina = await abrir(page, 'sumar-uno', 320);
-  await limitarElAlto(page, 280);
+  const tabla = maquina.locator('.turing__tabla');
+  // El hueco que deja una página pequeña.
+  await tabla.evaluate((una) => {
+    una.style.maxBlockSize = '90px';
+  });
   await maquina.getByRole('slider').focus();
   await page.keyboard.press('End');
-  const tabla = maquina.locator('.turing__tabla');
-  expect(await tabla.evaluate((una) => una.scrollHeight > una.clientHeight)).toBe(true);
-  await seVeEntero(tabla, maquina.locator('.turing__fila[data-se-cuenta]'));
-  // La cabecera de la tabla no se va con las filas.
-  await seVeEntero(tabla, maquina.locator('.turing__cabecera').first());
+  const marco = await tabla.boundingBox();
+  const fila = await maquina.locator('.turing__fila[data-se-cuenta]').boundingBox();
+  const cabecera = await maquina.locator('.turing__cabecera').first().boundingBox();
+  if (marco === null || fila === null || cabecera === null) throw new Error('no se ve');
+  expect(Math.abs(cabecera.y - marco.y)).toBeLessThan(2);
+  expect(fila.y).toBeGreaterThanOrEqual(cabecera.y + cabecera.height - 1);
+  expect(fila.y + fila.height).toBeLessThanOrEqual(marco.y + marco.height + 1);
 });
 
 test('la cabeza y su estado se tocan por separado', async ({ page }) => {
@@ -166,11 +156,22 @@ test('la cabeza y su estado se tocan por separado', async ({ page }) => {
   await expect(maquina.locator('[data-pieza="cabeza/estado"]')).toHaveAttribute('data-elegida', '');
 });
 
-test('en un teléfono, en cada casilla cabe un dedo, y las que no se ven no reciben el foco', async ({
+test('la cinta se corre con la mano hasta lo que ya no se ve, y al dar un paso vuelve a la cabeza', async ({
   page,
 }) => {
   const maquina = await abrir(page, 'sumar-uno', 320);
-  const vistas = maquina.locator('.turing__casilla').filter({ visible: true });
-  await expect(vistas).toHaveCount(7);
-  expect((await vistas.first().boundingBox())?.width ?? 0).toBeGreaterThanOrEqual(24);
+  const ventana = maquina.locator('.turing__maquina');
+  const lejos = maquina.locator('.turing__casilla').first();
+  expect((await lejos.boundingBox())?.width ?? 0).toBeGreaterThanOrEqual(24);
+  await ventana.evaluate((una) => {
+    una.scrollLeft = 0;
+  });
+  await expect(lejos).toBeInViewport();
+  await maquina.getByRole('slider').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect
+    .poll(async () =>
+      Math.abs((await centro(maquina.locator('.turing__cabeza'))).x - (await centro(ventana)).x),
+    )
+    .toBeLessThan(2);
 });

@@ -7,50 +7,63 @@ import { ajustarNumero, mesaDeTuring } from '#dominio/instrumentos/ins-maquina-d
 import { BLANCO, mirar, SE_PARA } from '#dominio/instrumentos/ins-maquina-de-turing/maquina.ts';
 import type { Ejecucion, Orden } from '#dominio/instrumentos/ins-maquina-de-turing/maquina.ts';
 import {
-  ALREDEDOR,
+  aLaVista,
   filaQueToca,
   idDeCasilla,
   idDeFila,
 } from '#dominio/instrumentos/ins-maquina-de-turing/piezas.ts';
 import { registrarVista } from '../../laboratorio/vista.ts';
 import type { PropsDeVista } from '../../laboratorio/vista.ts';
-import { useAsomar } from '../comun/asomar.ts';
+import { useAsomar, useCentrar } from '../comun/asomar.ts';
 import { useLetras } from './letras.ts';
 
 type Props = PropsDeVista<typeof mesaDeTuring>;
-type Medidas = CSSProperties & Readonly<Record<'--columna', number>>;
+type Medidas<Nombre extends `--${string}`> = CSSProperties & Readonly<Record<Nombre, number>>;
+
+/** Las casillas que hay: todas las que ha pisado la cabeza y unas cuantas en blanco a cada lado. */
+function casillasDe(ejecucion: Ejecucion): readonly number[] {
+  const [primera, ultima] = aLaVista(ejecucion);
+  return Array.from({ length: ultima - primera + 1 }, (_, lugar) => primera + lugar);
+}
 
 /**
- * Las casillas que se dibujan, con la de la cabeza en medio. Las que no caben están detrás de la ranura, y cuántas son
- * lo dice la hoja de estilos: por eso cada una lleva lo lejos que está.
+ * La cinta entera, que corre por debajo de la ventana. La cabeza va sobre su casilla, y la tira se desplaza para que
+ * esté siempre en el centro: lo que se ve moverse es el papel. Con el dedo se puede correr hasta lo que ya se ha escrito.
  */
-const alrededorDe = (cabeza: number): readonly number[] =>
-  Array.from({ length: 2 * ALREDEDOR + 1 }, (_, lugar) => cabeza - ALREDEDOR + lugar);
-
-function Cinta({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
+function Maquina({ estado, pieza, medio }: Pick<Props, 'estado' | 'pieza' | 'medio'>) {
   const { cinta, cabeza } = estado;
+  const ventana = useCentrar<HTMLDivElement>('.turing__cabeza', cabeza);
+  const casillas = casillasDe(estado);
+  const rollo: Medidas<'--hay' | '--debajo'> = {
+    '--hay': casillas.length,
+    '--debajo': casillas.indexOf(cabeza),
+  };
+  const suya = <Cabeza estado={estado} pieza={pieza} />;
   return (
-    <div className="turing__ranura" {...pieza('cinta')}>
-      {alrededorDe(cabeza).map((casilla, lugar) => {
-        const sitio: Medidas = { '--columna': lugar - ALREDEDOR };
-        const simbolo = mirar(cinta, casilla);
-        return (
-          <div
-            key={casilla}
-            className="turing__casilla"
-            data-casilla={casilla}
-            data-lejos={Math.abs(lugar - ALREDEDOR)}
-            style={sitio}
-          >
-            <span className="turing__simbolo" data-valor>
-              {simbolo === BLANCO ? '\u00a0' : simbolo}
-            </span>
-            <span className="turing__numero turing__entera" {...pieza(idDeCasilla(casilla))}>
-              {casilla < 0 ? `−${-casilla}` : casilla}
-            </span>
-          </div>
-        );
-      })}
+    <div className="turing__maquina banco__desliza" data-medio={medio} ref={ventana}>
+      <div className="turing__rollo" style={rollo}>
+        <div className="turing__cinta" {...pieza('cinta')}>
+          {casillas.map((casilla) => {
+            const simbolo = mirar(cinta, casilla);
+            return (
+              <div
+                key={casilla}
+                className="turing__casilla"
+                data-casilla={casilla}
+                {...pieza(idDeCasilla(casilla))}
+              >
+                <span className="turing__simbolo" data-valor>
+                  {simbolo === BLANCO ? '\u00a0' : simbolo}
+                </span>
+                <span className="turing__numero">{casilla < 0 ? `−${-casilla}` : casilla}</span>
+                {/* En papel la cinta se parte en renglones, y la cabeza va en el de su casilla. */}
+                {medio === 'papel' && casilla === cabeza && suya}
+              </div>
+            );
+          })}
+        </div>
+        {medio === 'pantalla' && suya}
+      </div>
     </div>
   );
 }
@@ -77,7 +90,6 @@ const enTabla = (simbolo: string): string => (simbolo === BLANCO ? 'nada' : simb
 
 /** Con más filas, la tabla se dobla en dos columnas donde el papel es ancho y bajo. */
 const FILAS_SEGUIDAS = 6;
-type Lugar = CSSProperties & Readonly<Record<'--fila', number>>;
 
 function Fila({
   orden,
@@ -92,7 +104,7 @@ function Fila({
   /** Cuántas filas van en la primera columna si la tabla se dobla. */
   readonly mitad: number;
 }) {
-  const lugar: Lugar = { '--fila': ((numero - 1) % mitad) + 2 };
+  const lugar: Medidas<'--fila'> = { '--fila': ((numero - 1) % mitad) + 2 };
   return (
     <div
       className="turing__fila"
@@ -132,7 +144,12 @@ function Tabla({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   const doble = length > FILAS_SEGUIDAS;
   const mitad = doble ? Math.ceil(length / 2) : length;
   return (
-    <div className="turing__tabla" ref={lista} data-doble={doble ? '' : undefined} {...pieza('tabla')}>
+    <div
+      className="turing__tabla banco__desliza"
+      ref={lista}
+      data-doble={doble ? '' : undefined}
+      {...pieza('tabla')}
+    >
       <Cabecera mitad="primera" />
       {doble && <Cabecera mitad="segunda" />}
       {estado.maquina.tabla.map((orden, lugar) => (
@@ -149,7 +166,7 @@ function Tabla({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   );
 }
 
-function Vista({ estado, pieza, actuar }: Props) {
+function Vista({ estado, pieza, actuar, medio }: Props) {
   const simbolos = [...new Set(estado.maquina.tabla.flatMap(({ lee, escribe }) => [lee, escribe]))]
     .filter((simbolo) => simbolo !== BLANCO)
     .toSorted();
@@ -170,10 +187,7 @@ function Vista({ estado, pieza, actuar }: Props) {
   };
   return (
     <div className="turing" onKeyDown={alTeclear} {...mano}>
-      <div className="turing__maquina">
-        <Cinta estado={estado} pieza={pieza} />
-        <Cabeza estado={estado} pieza={pieza} />
-      </div>
+      <Maquina estado={estado} pieza={pieza} medio={medio} />
       {actuar !== null && (
         <div className="turing__cajetin">
           {simbolos.map((simbolo) => (

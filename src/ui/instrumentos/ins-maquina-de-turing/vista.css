@@ -9,7 +9,7 @@
     --paso: calc(100cqi / var(--cuantas));
     --alto: clamp(2.25rem, calc(var(--paso) * 1.2), 3.75rem);
     /* Lo que deja la página, con la tira del tiempo debajo. Si no cabe, se desplaza por dentro. */
-    --tope: max(var(--alto-de-dibujo, 100rem), min(calc(var(--caja-alto, 100rem) - 7.5rem), 14rem), 6rem);
+    --tope: var(--alto-de-dibujo, 100rem);
     display: grid;
     gap: var(--e2);
     grid-template: auto auto minmax(6rem, auto) / minmax(0, 1fr);
@@ -22,46 +22,47 @@
 
   /* — La cinta —————————————————————————————————————————————————————————— */
 
-  .turing__maquina {
+  /* La ventana. Por los lados el papel se pierde de vista, pero sigue. */
+  .turing .turing__maquina {
+    margin: 0;
+    overflow: auto hidden;
+    padding: 0;
+    scrollbar-width: none;
+    background: none;
+    mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  }
+
+  .turing__rollo {
     position: relative;
+    inline-size: calc(var(--hay) * var(--paso));
     padding-block-start: 2.125rem;
   }
 
-  .turing__ranura {
-    position: relative;
-    overflow: clip;
+  .turing__cinta {
+    display: grid;
+    grid-template-columns: repeat(var(--hay), var(--paso));
     block-size: calc(var(--alto) + 1.25rem);
     border-block: 1px solid var(--linea-firme);
+    padding-block-start: 0.25rem;
+    box-sizing: border-box;
     background: var(--papel-hundido);
     box-shadow: inset 0 3px 5px -2px var(--sombra-de-papel);
   }
 
   .turing__casilla {
-    position: absolute;
-    inset-block-start: 0.25rem;
-    inset-inline-start: calc(50% + (var(--columna) - 0.5) * var(--paso));
+    position: relative;
     display: grid;
     place-items: center;
-    inline-size: var(--paso);
     block-size: var(--alto);
     border-block: 1px solid var(--linea-firme);
+    box-sizing: border-box;
     background: var(--papel);
     box-shadow: inset 1px 0 0 var(--linea-firme);
-    /* La que se va acaba de salir antes de esconderse. */
-    transition: visibility 300ms;
-  }
-
-  .turing__casilla[data-lejos='7'] {
-    visibility: hidden;
   }
 
   @container vista (max-width: 26rem) {
     .turing {
       --cuantas: 9;
-    }
-
-    .turing__casilla:is([data-lejos='5'], [data-lejos='6']) {
-      visibility: hidden;
     }
   }
 
@@ -69,29 +70,17 @@
     .turing {
       --cuantas: 7;
     }
-
-    .turing__casilla[data-lejos='4'] {
-      visibility: hidden;
-    }
   }
 
   @container vista (max-width: 12rem) {
     .turing {
       --cuantas: 5;
     }
-
-    .turing__casilla[data-lejos='3'] {
-      visibility: hidden;
-    }
   }
 
   @container vista (max-width: 9rem) {
     .turing {
       --cuantas: 3;
-    }
-
-    .turing__casilla[data-lejos='2'] {
-      visibility: hidden;
     }
   }
 
@@ -113,15 +102,11 @@
     font: 0.6875rem / 1 var(--letra-codigo);
   }
 
-  /* Una casilla y una fila se tocan por cualquier sitio, aunque su nombre esté en una esquina. */
+  /* Una fila se toca por cualquier sitio, aunque su nombre esté en una esquina. */
   .turing__entera::after {
     content: '';
     position: absolute;
     inset: 0;
-  }
-
-  .turing__numero.turing__entera::after {
-    inset: calc(-1 * var(--alto)) calc(50% - var(--paso) / 2) -0.25rem;
   }
 
   .turing__entera:is([data-senalada], [data-elegida]) {
@@ -133,28 +118,17 @@
     outline-offset: -2px;
   }
 
-  /* Los extremos entran por los lados de la ranura: el papel sigue y no se ve. */
-  .turing__ranura::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      90deg,
-      var(--papel-hundido),
-      transparent 6%,
-      transparent 94%,
-      var(--papel-hundido)
-    );
-    pointer-events: none;
-  }
-
   /* — La cabeza ————————————————————————————————————————————————————————— */
 
   .turing__cabeza {
     position: absolute;
     inset-block: 0 -0.25rem;
-    inset-inline-start: calc(50% - var(--paso) * 0.62);
+    inset-inline-start: calc((var(--debajo) - 0.12) * var(--paso));
+    box-sizing: border-box;
     inline-size: calc(var(--paso) * 1.24);
+    /* La ventana empieza ya con la cabeza en el centro, antes de que haya nada que la mueva. */
+    scroll-initial-target: nearest;
+    scroll-margin-inline: 50cqi;
     border: 1.5px solid var(--tinta);
     border-block-start-width: 0;
     border-radius: 0 0 0.25rem 0.25rem;
@@ -244,14 +218,18 @@
 
   /* — La tabla —————————————————————————————————————————————————————————— */
 
-  .turing__tabla {
+  .turing .turing__tabla {
     position: relative;
+    margin: 0;
+    padding: 0;
     display: grid;
     grid-template-columns: repeat(5, auto);
     align-content: start;
     min-block-size: 0;
     overflow: hidden auto;
-    scrollbar-width: thin;
+    scrollbar-width: none;
+    /* Bajo la cabecera, que se queda arriba. */
+    scroll-padding-block-start: 1.5em;
     font-size: min(1rem, 7.6cqi);
     background: var(--papel);
     box-shadow:
@@ -315,7 +293,7 @@
       min-block-size: 1.45em;
     }
 
-    .turing__tabla[data-doble] {
+    .turing .turing__tabla[data-doble] {
       grid-template-columns: repeat(10, auto);
       column-gap: 0;
       font-size: min(1rem, 2.95cqi);
@@ -345,9 +323,37 @@
     }
   }
 
+  /* En papel la cinta no corre: se parte en renglones y sale entera. */
+  .turing__maquina[data-medio='papel'] {
+    overflow: visible;
+    mask-image: none;
+  }
+
+  [data-medio='papel'] > .turing__rollo {
+    inline-size: auto;
+    padding-block-start: 0;
+  }
+
+  [data-medio='papel'] .turing__cinta {
+    grid-template-columns: repeat(auto-fill, minmax(1.875rem, 1fr));
+    row-gap: 3.5rem;
+    block-size: auto;
+    border: 0;
+    padding-block: 2.125rem 1.25rem;
+    background: none;
+    box-shadow: none;
+  }
+
+  [data-medio='papel'] .turing__cabeza {
+    --paso: 1.875rem;
+    inset-block: -2.125rem -0.25rem;
+    inset-inline-start: -0.12em;
+    inline-size: calc(100% + 0.24em);
+  }
+
   @media print {
     .turing,
-    .turing__tabla {
+    .turing .turing__tabla {
       max-block-size: none;
       overflow: visible;
     }

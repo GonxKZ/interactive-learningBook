@@ -20,6 +20,8 @@ import type { Sentido } from '#dominio/conexiones/sentidos.ts';
 import { capitulosDe } from '#dominio/curriculo/capitulo.ts';
 import { crearJuez, duenos } from '#dominio/curriculo/destinos.ts';
 import { dependencias, revisarLectura } from '#dominio/curriculo/lectura.ts';
+import { palabrasCorrientes, titulosAjenos } from '#dominio/curriculo/titulos.ts';
+import type { Titulos } from '#dominio/curriculo/titulos.ts';
 import { crearVocabulario } from '#dominio/curriculo/vocabulario.ts';
 import type { NombresDeTermino } from '#dominio/curriculo/vocabulario.ts';
 import { defectosDeTerminos } from '#dominio/ontologia/vecindario.ts';
@@ -32,7 +34,8 @@ export interface Hallazgo {
    * `error`: un hilo suelto, que hay que atar para publicar el capítulo.
    * `por-hacer`: algo del propio capítulo que puede llegar en otra entrega.
    * `en-espera`: algo que tiene que hacer otro.
-   * `repasar`: un consejo. Quizá el lector no conozca una palabra, y eso solo lo sabe quien escribe.
+   * `repasar`: un consejo. Quizá el lector no conozca una palabra, o un capítulo ya no se llame así, y eso solo
+   * lo sabe quien escribe.
    */
   readonly clase: 'error' | 'por-hacer' | 'en-espera' | 'repasar';
   /** De qué capítulo es; `null` si no es de ninguno, como el plan de un volumen o un laboratorio. */
@@ -203,6 +206,45 @@ function escenasPerdidas({ apariciones }: CapituloLeido, registro: Registro): re
   });
 }
 
+/** Los enlaces que llaman a un capítulo por un título que no tiene. Es un consejo: podría ser un nombre propio. */
+function crearRevisorDeTitulos({
+  contenido,
+  capitulos,
+}: Lectura): (capitulo: CapituloLeido) => readonly SinCapitulo[] {
+  const planeados = capitulosDe(contenido.plan);
+  const titulos = new Map<IdCapitulo, Titulos>(
+    planeados.map(({ id, titulo }) => [id, { titulo, apartados: [] }]),
+  );
+  for (const { id, secciones } of capitulos) {
+    const suyos = titulos.get(id);
+    if (suyos !== undefined) {
+      titulos.set(id, { ...suyos, apartados: secciones.map(({ titulo }) => titulo) });
+    }
+  }
+  // El plan habla de todo el libro aunque haya pocos capítulos escritos.
+  const corrientes = palabrasCorrientes([
+    ...capitulos.flatMap(({ prosa }) => prosa.map(({ texto }) => texto)),
+    ...planeados.flatMap(({ pregunta, promesa, temas }) => [
+      pregunta,
+      promesa,
+      ...temas.map(({ compromiso }) => compromiso),
+    ]),
+  ]);
+  return ({ enlaces }) =>
+    titulosAjenos(
+      enlaces,
+      (id) => titulos.get(id) ?? null,
+      (palabra) => corrientes.has(palabra),
+    ).map(({ capitulo, texto, titulo, linea }) => ({
+      ...error(
+        linea,
+        `«${texto}» no es el título de ${capitulo}, que se llama «${titulo}»`,
+        `Escribe «${titulo}», o cuenta con tus palabras de qué va, en minúscula`,
+      ),
+      clase: 'repasar',
+    }));
+}
+
 /** Cada cita a una obra repetida en la biblioteca: la página está en la original. */
 function copiasCitadas(
   { copias }: Lectura,
@@ -340,6 +382,7 @@ export function revisarContenido(lectura: Lectura, { recursos }: Pick<Biblioteca
   );
 
   const deQuien = duenos(contenido.plan);
+  const revisarTitulos = crearRevisorDeTitulos(lectura);
   const hallazgos: Hallazgo[] = [
     ...defectos.map(({ archivo, linea, que, arreglo }) => ({
       ...error(linea, que, arreglo),
@@ -375,6 +418,7 @@ export function revisarContenido(lectura: Lectura, { recursos }: Pick<Biblioteca
             return [{ ...consejo, clase: 'repasar' }];
           }),
         ...escenasPerdidas(capitulo, registro),
+        ...revisarTitulos(capitulo),
         ...sinSalida(capitulo),
       ].map((uno) => ({ ...uno, archivo: capitulo.archivo, capitulo: capitulo.id })),
     ),

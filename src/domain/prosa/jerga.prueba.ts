@@ -132,6 +132,17 @@ describe('anglicismos', () => {
     ).toEqual([]);
   });
 
+  it('deja los nombres propios: van con mayúscula en medio de una frase', () => {
+    expect(
+      hallazgosDe(
+        anglicismo,
+        'Con el curso gratuito Performance Ninja lo practicas.',
+        'Lo hizo Feedback Ltd.',
+      ),
+    ).toEqual([]);
+    expect(fragmentosDe(anglicismo, 'Lo mide. Performance y memoria van juntas.')).toEqual(['Performance']);
+  });
+
   it('deja las palabras que presenta la ontología del libro', () => {
     const conOntologia = revisar(documento('Mide la performance.'), {
       reglas: [anglicismo],

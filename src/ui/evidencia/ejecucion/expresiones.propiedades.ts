@@ -35,7 +35,8 @@ const { arbol } = fc.letrec<{ arbol: Arbol; hoja: Arbol }>((atar) => ({
     atar('hoja'),
     fc.tuple(atar('arbol'), fc.constantFrom('+', '-', '*'), atar('arbol')).map(([x, signo, y]) => ({
       texto: `(${x.texto} ${signo} ${y.texto})`,
-      valor: signo === '+' ? x.valor + y.valor : signo === '-' ? x.valor - y.valor : x.valor * y.valor,
+      // Los enteros de C no tienen cero negativo, y `0 * -5` da uno en JavaScript: `+ 0` lo quita.
+      valor: signo === '+' ? x.valor + y.valor : signo === '-' ? x.valor - y.valor : x.valor * y.valor + 0,
     })),
   ),
 }));

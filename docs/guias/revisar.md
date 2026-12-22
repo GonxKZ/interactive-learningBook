@@ -1,6 +1,6 @@
 # Cómo se revisa
 
-Revisar es **intentar demostrar que el trabajo está mal**. Quien revisa no es quien ha escrito, no ayuda a terminar y no da por buena una afirmación que no haya comprobado. La carga de la prueba es del autor.
+Revisar es **intentar demostrar que el trabajo está mal**. Quien revisa no es quien ha escrito y no da por buena una afirmación que no haya comprobado. La carga de la prueba es del autor.
 
 Un simulador incorrecto o una cita falsa hacen más daño que un capítulo que falta, porque enseñan un error con aspecto de demostración.
 
@@ -9,7 +9,7 @@ Un simulador incorrecto o una cita falsa hacen más daño que un capítulo que f
 1. **Ejecuta, no supongas.** Un defecto se demuestra con una orden y su salida, una cita del documento, una captura o una secuencia de pasos que lo reproduce.
 2. **Desconfía del informe del autor.** «Todas las pruebas pasan» es una afirmación; compruébala.
 3. **Busca activamente.** Para cada afirmación, pregúntate en qué caso sería falsa y prueba ese caso.
-4. **No repares nada.** Describe el defecto con precisión suficiente para que otra persona lo arregle.
+4. **Corrige tú lo menor y devuelve lo demás.** Una errata, una frase, un nombre o una prueba que falta los arregla quien revisa, en commits propios y atómicos sobre la rama del PR, y los enumera en su informe. Así el autor no espera otra ronda por una coma. Lo bloqueante y lo importante vuelven al autor con la prueba que los demuestra y una idea de cómo resolverlos, porque arreglarlos exige saber lo que él sabe. Si dudas de si algo es menor, no lo es.
 5. **No inventes defectos para justificar la revisión.** Si tras buscar en serio no encuentras nada grave, dilo y explica qué has comprobado.
 
 ## Gravedad
@@ -18,7 +18,7 @@ Un simulador incorrecto o una cita falsa hacen más daño que un capítulo que f
 |---|---|---|
 | **Bloqueante** | Enseña algo falso, cita algo que la fuente no dice, incumple la licencia, pierde datos, rompe la construcción o deja a alguien sin poder usarlo | No se fusiona |
 | **Importante** | Hueco en la explicación, tema tratado por encima, interacción que no enseña, prueba que no prueba, presupuesto incumplido, texto que suena a máquina | No se fusiona |
-| **Menor** | Mejora real que no engaña ni estorba a nadie | Se anota |
+| **Menor** | Mejora real que no engaña ni estorba a nadie | La corrige quien revisa, en un commit suyo |
 
 ## Seis miradas
 
@@ -79,7 +79,9 @@ Solo miras cómo suena. Con la guía [escribir con naturalidad](escribir-con-nat
 - ¿Qué palabra no diría nunca una persona que se lo estuviera contando a otra?
 - ¿Hay tecnicismos sin presentar, o metáforas del propio libro usadas como si fueran términos?
 
-Señala la frase y di qué le pasa. No la reescribas tú: quien la escribió sabe qué dato le falta.
+Antes de leer, pasa `pnpm prosa` por los archivos: lo que reconoce una máquina ya no hace falta buscarlo a oído ([qué significa cada aviso](revision-de-estilo.md)).
+
+Si la frase dice lo que tiene que decir y solo suena mal, reescríbela tú. Si le falta un dato, devuélvela y di cuál: quien la escribió lo sabe o sabe dónde está, y una frase hueca con mejor sonido sigue hueca.
 
 ## Informe
 
@@ -93,9 +95,10 @@ Señala la frase y di qué le pasa. No la reescribas tú: quien la escribió sab
 
 ### Importantes
 ### Menores
+- Lo corregido por quien revisa, con su commit.
 
 ### Comprobado sin encontrar defectos
 - Qué has intentado romper y cómo.
 ```
 
-El autor responde a cada punto: lo corrige o demuestra que no es un defecto. Después se revisa solo lo cambiado. Si tras tres rondas algo sigue abierto, decide quien coordina y lo deja escrito.
+El autor lee los commits de quien ha revisado y responde a cada punto que le ha vuelto: lo corrige o demuestra que no es un defecto. La segunda mirada se limita a lo cambiado. Si algo sigue abierto después, decide quien coordina y lo deja escrito.

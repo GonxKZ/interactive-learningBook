@@ -13,7 +13,7 @@ const ecuacion: Ecuacion = {
       nombre: 'carga inicial',
       seLee: 'cu sub cero',
       queEs: 'Los electrones que hay en el condensador recién cargado.',
-      unidad: 'electrones',
+      unidad: ['electrón', 'electrones'],
       minimo: 1000,
       maximo: 100000,
       paso: 1000,
@@ -65,7 +65,7 @@ const ecuacion: Ecuacion = {
     tex: 'Q',
     nombre: 'carga que queda',
     seLee: 'cu',
-    unidad: 'electrones',
+    unidad: ['electrón', 'electrones'],
     queEs: 'Los electrones que siguen en el condensador al cabo de ese tiempo.',
   },
   // Un teraohmio por un femtofaradio es un milisegundo, así que R · C sale ya en milisegundos.

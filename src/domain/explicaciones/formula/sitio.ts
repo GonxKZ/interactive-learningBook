@@ -4,9 +4,10 @@
  */
 import type { Ecuacion } from '../ecuacion.ts';
 import { inicialesDe, perfilesDe } from './perfil.ts';
+import { pasoDe, valorDe } from './recorrido.ts';
 
 export interface Escritura {
-  readonly valor: (numero: number) => string;
+  readonly valor: (numero: number, id: string) => string;
   readonly resultado: (numero: number) => string;
 }
 
@@ -25,7 +26,7 @@ export const masLargo = (textos: readonly string[]): string =>
 
 /** Lo más largo que se va a escribir de cada símbolo y del resultado. */
 export function masLargosDe(
-  ecuacion: Pick<Ecuacion, 'simbolos' | 'calcular' | 'ejemplo'>,
+  ecuacion: Pick<Ecuacion, 'simbolos' | 'calcular'>,
   { valor, resultado }: Escritura,
 ): MasLargos {
   const iniciales = inicialesDe(ecuacion);
@@ -51,8 +52,15 @@ export function masLargosDe(
     ...perfiles.flatMap((perfil) => perfil.resultados),
     ...[...puntas, ...mezclas].map((valores) => ecuacion.calcular(valores)),
   ];
+  /** Si la curva se salta valores, también los de al lado: el más largo puede ser uno de los que se salta. */
+  const conVecinos = ecuacion.simbolos.map((simbolo, lugar) => ({
+    id: simbolo.id,
+    escritos: (perfiles[lugar]?.recorrido ?? []).flatMap((uno) =>
+      [0, 1, -1].map((mas) => valor(valorDe(simbolo, pasoDe(simbolo, uno) + mas), simbolo.id)),
+    ),
+  }));
   return {
-    valores: Object.fromEntries(perfiles.map(({ id, recorrido }) => [id, masLargo(recorrido.map(valor))])),
+    valores: Object.fromEntries(conVecinos.map(({ id, escritos }) => [id, masLargo(escritos)])),
     resultado: masLargo(resultados.map(resultado)),
   };
 }

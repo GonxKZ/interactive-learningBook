@@ -4,7 +4,16 @@ import { abrirBanco } from '../../../../pruebas/editorial/banco.ts';
 import type { Banco } from '../../../../pruebas/editorial/banco.ts';
 import { ecuacionesDePrueba, libroDeFormulas } from '../../../../pruebas/editorial/ecuaciones.ts';
 import type { Ecuacion } from '#dominio/explicaciones/ecuacion.ts';
-import { conUnidad, curvaDe, enFormula, junto } from './dibujo.ts';
+import {
+  conUnidad,
+  curvaDe,
+  deUnaPuntaAOtra,
+  enFormula,
+  junto,
+  loQueDiceUnaRaya,
+  rayasEnElDibujo,
+  valorConUnidad,
+} from './dibujo.ts';
 
 let banco: Banco;
 beforeAll(async () => {
@@ -82,6 +91,21 @@ describe('<Ecuacion>', () => {
     expect(html).toContain('aria-label="lo que tarda un fallo"');
   });
 
+  it('la flecha mueve un paso del símbolo, y debajo de la tira está entre qué valores se mueve', async () => {
+    const { html } = await dibujar('ec-prueba-signo-y-exponente');
+    const exponente = html.match(/<input[^>]*data-mando="e"[^>]*>/u)?.[0] ?? '';
+    expect(exponente).toMatch(/max="253"/u);
+    expect(exponente).toMatch(/step="1"/u);
+    expect(leido(html)).toMatch(/1 ?254/u);
+    expect(html.match(/class="ec-marcas"/gu)).toHaveLength(3);
+  });
+
+  it('en el caso resuelto se oye cada símbolo, y no solo su valor', async () => {
+    const { html } = await dibujar('ec-amdahl');
+    const caso = html.slice(html.indexOf('ec-caso'));
+    expect(caso).toMatch(/<math[^>]*>[\s\S]*?<mi>f<\/mi>/u);
+  });
+
   it('la hoja de KaTeX se pide una vez en cada página', async () => {
     const { html, una } = await dibujar('ec-amdahl');
     expect(html.match(/<link rel="stylesheet"/gu)).toHaveLength(1);
@@ -132,33 +156,73 @@ describe('lo que no casa se dice al construir', () => {
 });
 
 describe('lo que se vuelve a escribir al mover un símbolo', () => {
-  it('un valor lleva su unidad sin separarse de ella, y dentro de la fórmula, paréntesis si hacen falta', () => {
+  it('un valor lleva su unidad sin separarse de ella, en singular si es uno', () => {
     expect(conUnidad(1.5, 'ciclos')).toBe('1,5\u00a0ciclos');
+    expect([1, -1, 1.5, 0, 2].map((uno) => conUnidad(uno, ['página', 'páginas']))).toEqual([
+      '1\u00a0página',
+      '−1\u00a0página',
+      '1,5\u00a0páginas',
+      '0\u00a0páginas',
+      '2\u00a0páginas',
+    ]);
     expect(conUnidad(1.5, null)).toBe('1,5');
     expect(conUnidad(NaN, 'ciclos')).toBe('no se puede calcular');
     // Junto a la tira se puede partir por la unidad y entre dos grupos de cifras, y por ningún sitio más.
     expect(junto(65536, 'B')).toBe('65\u202F\u200B536 B');
-    expect([enFormula(2), enFormula(-2)]).toEqual(['2', '(−2)']);
-    expect(enFormula(1.5e-9)).toMatch(/^\(1,5.×.+\)$/u);
   });
 
-  it('una curva que mentiría entre parada y parada no se dibuja', () => {
-    const escala = { minimo: 0, maximo: 10, desde: null };
-    expect(curvaDe({ id: 'a', recorrido: [0, 1], resultados: [0, 10], seDibuja: false }, escala)).toEqual({
-      linea: '',
-      relleno: '',
-    });
+  it('el de un símbolo lleva todas sus cifras, para que quien rehaga la cuenta llegue al mismo número', () => {
+    expect(valorConUnidad(0.077625, { paso: 0.000001, unidad: null })).toBe('0,077625');
+    expect(valorConUnidad(0.077625, { paso: 0.001, unidad: 'V' })).toBe('0,078\u00a0V');
+  });
+
+  it('dentro de la fórmula va sin unidad, salvo que las unidades escondan un factor', () => {
+    const tension = { tex: 'V', paso: 0.05, unidad: 'V' };
+    const hilos = { tex: 'N', paso: 0.1, unidad: '× 10⁹' };
+    const sin = { tex: 'P = N \\cdot V^2' };
+    const dentro = { ...sin, unidadesDentro: true };
+    expect(enFormula(1.5, tension, sin)).toBe('1,5');
+    expect(enFormula(-2, { ...tension, unidad: null }, dentro)).toBe('(−2)');
+    // Lo que lleva un exponente va entero entre paréntesis, porque también se eleva la unidad.
+    expect(enFormula(1.5, tension, dentro)).toBe('(1,5\u00a0V)');
+    expect(enFormula(1.5, { ...tension, tex: 'U' }, dentro)).toBe('1,5\u00a0V');
+    expect(enFormula(28, hilos, dentro)).toBe('(28\u00a0× 10⁹)');
+  });
+
+  it('dice entre qué resultados lleva cada símbolo, y qué significa una raya', () => {
+    const de = (...resultados: readonly number[]) =>
+      deUnaPuntaAOtra({ id: 'a', recorrido: [], sitios: [], resultados, seDibuja: true }, 'W');
+    expect(de(4, 6, 7.75)).toBe('de 4 a 7,75\u00a0W');
+    expect(de(0, 127, -128, -1)).toBe('entre −128 y 127\u00a0W');
+    expect(de(3, 3)).toBe('siempre 3\u00a0W');
+    expect([1, 2, 20].map((ordenes) => loQueDiceUnaRaya({ ordenes, alturas: [] }))).toEqual([
+      'diez veces más',
+      'cien veces más',
+      '10²⁰ veces más',
+    ]);
+    expect(rayasEnElDibujo({ ordenes: 1, alturas: [0, 0.5] })).toBe('M0 100.00H100M0 50.00H100');
+    expect(rayasEnElDibujo(null)).toBe('');
+  });
+
+  const escala = { minimo: 0, maximo: 10, desde: null };
+  const curva = (sitios: readonly number[], resultados: readonly number[], seDibuja = true) =>
+    curvaDe({ id: 'a', recorrido: sitios, sitios, resultados, seDibuja }, escala);
+
+  it('una curva que mentiría entre un valor y el siguiente no se dibuja', () => {
+    expect(curva([0, 1], [0, 10], false)).toEqual({ linea: '', relleno: '' });
   });
 
   it('la curva se corta donde no hay resultado, y un punto suelto no se dibuja', () => {
-    const escala = { minimo: 0, maximo: 10, desde: null };
-    const curva = curvaDe(
-      { id: 'a', recorrido: [0, 1, 2, 3, 4], resultados: [0, 10, NaN, 5, NaN], seDibuja: true },
-      escala,
-    );
-    expect(curva).toEqual({
+    expect(curva([0, 0.25, 0.5, 0.75, 1], [0, 10, NaN, 5, NaN])).toEqual({
       linea: 'M0.00 100.00L25.00 0.00',
       relleno: 'M0.00 100L0.00 100.00L25.00 0.00L25.00 100Z',
     });
+  });
+
+  it('con dos o tres valores no hay camino de uno a otro, y se dibujan escalones', () => {
+    expect(curva([0, 1], [0, 10]).linea).toBe('M0.00 100.00L50.00 100.00L50.00 0.00L100.00 0.00');
+    expect(curva([0, 0.5, 1], [10, 0, 10]).linea).toBe(
+      'M0.00 0.00L25.00 0.00L25.00 100.00L75.00 100.00L75.00 0.00L100.00 0.00',
+    );
   });
 });

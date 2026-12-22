@@ -10,12 +10,23 @@ export const enSuperindice = (exponente: number): string =>
 /** Con cuatro cifras de verdad se ve lo que cambia sin llenar la línea de decimales. */
 const CIFRAS = 4;
 
+/** `toFixed` redondea lo que hay guardado, y 1,3225 está guardado como 1,32249999…: así se redondea lo que se lee. */
+function redondear(numero: number, decimales: number): string {
+  const [mantisa = '', exponente = '0'] = numero.toExponential(14).split('e');
+  const enteros = Math.round(Number(`${mantisa}e${String(Number(exponente) + decimales)}`));
+  return Number(`${String(enteros)}e-${String(decimales)}`).toFixed(decimales);
+}
+
 function conDecimales(numero: number, decimales: number): string {
-  const [entera = '', parte = ''] = Math.abs(numero).toFixed(decimales).split('.');
+  const [entera = '', parte = ''] = redondear(Math.abs(numero), decimales).split('.');
   const resto = parte.replace(/0+$/u, '');
   const signo = numero < 0 && (Number(entera) !== 0 || resto !== '') ? '−' : '';
   return `${signo}${numeroEscrito(BigInt(entera))}${resto === '' ? '' : `,${resto}`}`;
 }
+
+/** El valor de un símbolo, con todos los decimales de su paso: quien rehaga la cuenta tiene que llegar al mismo número. */
+export const enSusCifras = (numero: number, decimales: number): string =>
+  Number.isFinite(numero) ? conDecimales(numero, decimales) : enCifras(numero);
 
 /**
  * Los enteros salen enteros: en una dirección o en un número de bits importan todas las cifras. Los demás, con

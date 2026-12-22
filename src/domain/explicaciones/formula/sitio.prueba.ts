@@ -24,10 +24,7 @@ test('el más largo es el primero de los que más letras tienen', () => {
 
 describe('masLargosDe', () => {
   test('mira todo el recorrido de cada símbolo, y no solo el valor del principio', () => {
-    const { valores } = masLargosDe(
-      { simbolos: [simbolo('a', -5, 3, 1)], calcular: () => 0, ejemplo: { valores: {}, desarrollo: ['x'] } },
-      escribir,
-    );
+    const { valores } = masLargosDe({ simbolos: [simbolo('a', -5, 3, 1)], calcular: () => 0 }, escribir);
     expect(valores).toEqual({ a: '-5' });
   });
 
@@ -39,10 +36,7 @@ describe('masLargosDe', () => {
       simbolo('b', 0, 9, 1),
       simbolo('c', 0, 9, 1),
     ];
-    const { resultado } = masLargosDe(
-      { simbolos, calcular, ejemplo: { valores: {}, desarrollo: ['x'] } },
-      escribir,
-    );
+    const { resultado } = masLargosDe({ simbolos, calcular }, escribir);
     expect(resultado).toBe('1000000 B');
   });
 
@@ -51,7 +45,6 @@ describe('masLargosDe', () => {
       {
         simbolos: [simbolo('a', 0, 9, 1), simbolo('b', 0, 9, 1)],
         calcular: ({ a = 0, b = 0 }) => (a === 1 && b === 4 ? 12345 : 1),
-        ejemplo: { valores: {}, desarrollo: ['x'] },
       },
       escribir,
     );
@@ -63,10 +56,17 @@ describe('masLargosDe', () => {
       {
         simbolos: [simbolo('a', 0, 9, 1), simbolo('b', 0, 9, 1)],
         calcular: ({ a = 0, b = 0 }) => (a > 2 && a < 5 && b > 5 && b < 8 ? 12345 : 1),
-        ejemplo: { valores: {}, desarrollo: ['x'] },
       },
       escribir,
     );
     expect(resultado).toBe('12345 B');
+  });
+
+  test('el más largo puede ser uno de los que la curva se salta', () => {
+    const { valores } = masLargosDe(
+      { simbolos: [simbolo('a', 0, 1_000_000, 0)], calcular: () => 0 },
+      { ...escribir, valor: (numero) => (numero === 5001 ? 'larguísimo' : '1') },
+    );
+    expect(valores).toEqual({ a: 'larguísimo' });
   });
 });

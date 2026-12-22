@@ -227,18 +227,21 @@ export const diseccion: z.ZodType<Diseccion> = z.strictObject({
   fuentes: z.tuple([cita], cita),
 });
 
+const unidad = z.union([texto, z.tuple([texto, texto])]).nullable();
+const escala = z.enum(['lineal', 'logaritmica']);
+
 const simbolo: z.ZodType<Simbolo> = z.strictObject({
   id: texto,
   tex: texto,
   nombre: texto,
   seLee: texto,
   queEs: texto,
-  unidad: texto.nullable(),
+  unidad,
   minimo: z.number(),
   maximo: z.number(),
   paso: z.number(),
   inicial: z.number(),
-  escala: z.enum(['lineal', 'logaritmica']),
+  escala,
 });
 
 export const ecuacion: z.ZodType<Ecuacion> = z.strictObject({
@@ -251,9 +254,11 @@ export const ecuacion: z.ZodType<Ecuacion> = z.strictObject({
     tex: texto,
     nombre: texto,
     seLee: texto,
-    unidad: texto.nullable(),
+    unidad,
     queEs: texto,
+    escala: opcional(escala),
   }),
+  unidadesDentro: opcional(z.boolean()),
   calcular: z.custom<Ecuacion['calcular']>((valor) => typeof valor === 'function', 'debería ser una función'),
   ejemplo: z.strictObject({ valores: z.record(texto, z.number()), desarrollo: z.array(texto) }),
   limites: texto,

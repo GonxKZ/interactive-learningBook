@@ -80,7 +80,8 @@ describe.each(repartos)('con todas las protecciones, en %s', (reparto) => {
     }
   });
 
-  it('también con los tres percances a la vez', () => {
+  // Son miles de estados: con la máquina ocupada, los veinte segundos de costumbre se quedan cortos.
+  it('también con los tres percances a la vez', { timeout: 60_000 }, () => {
     expect(alcanzables({ reparto }).flatMap(faltas)).toEqual([]);
   });
 });

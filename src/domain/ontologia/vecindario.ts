@@ -5,7 +5,7 @@
  */
 import { esNombreEstable } from '../compartido/identificadores.ts';
 import type { IdRecurso, IdTermino } from '../compartido/identificadores.ts';
-import { analizarMarcado } from '../texto/marcado.ts';
+import { analizarMarcado, aTextoPlano } from '../texto/marcado.ts';
 import { LECTURAS_ENTRE_TERMINOS, LENGUAJES_COMPARADOS } from './termino.ts';
 import type { LenguajeComparado, Termino, VinculoEntreTerminos } from './termino.ts';
 
@@ -104,6 +104,14 @@ function defectosDe(
   }
   for (const [campo, falta] of VACIOS) {
     if (termino[campo].trim() === '') defectos.push(`${quien} ${falta}.`);
+  }
+  // El nombre sale también en títulos, en el buscador y en lo que dice un lector de pantalla.
+  for (const campo of ['nombre', 'ingles'] as const) {
+    if (analizarMarcado(termino[campo]).fragmentos.some(({ clase }) => clase !== 'texto')) {
+      defectos.push(
+        `${quien} lleva marcas en \`${campo}\`, que es texto llano: «${aTextoPlano(termino[campo], (id) => id)}».`,
+      );
+    }
   }
   const vistos = new Set<IdTermino>();
   for (const { termino: otro } of termino.vecinos) {

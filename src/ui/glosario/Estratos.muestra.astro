@@ -1,0 +1,25 @@
+---
+/** El corte del vocabulario con sesenta palabras inventadas, además de las del libro de prueba. */
+import { libroDePrueba } from '../../../pruebas/editorial/libro.ts';
+import { crearRed } from '#dominio/ontologia/red.ts';
+import Estratos from './Estratos.astro';
+
+const { terminos, plan } = libroDePrueba.contenido;
+/** Cada una descansa sobre dos de las anteriores: las primeras sostienen a casi todas. */
+const inventadas = Array.from({ length: 60 }, (_, i) => ({
+  id: `palabra-${i}`,
+  nombre: i % 7 === 0 ? `una palabra bastante larga, la ${i}` : `palabra ${i}`,
+  vecinos: [...new Set([Math.floor(i / 2), Math.floor(i / 3)])]
+    .filter((otra) => otra < i)
+    .map((otra) => ({
+      termino: `palabra-${otra}`,
+      vinculo: 'presupone' as const,
+      explicacion: 'Porque sí.',
+    })),
+}));
+const red = crearRed([...terminos.values(), ...inventadas]);
+---
+
+<section class="muestra-editorial" aria-label="El vocabulario en estratos">
+  <Estratos red={red} plan={plan} />
+</section>

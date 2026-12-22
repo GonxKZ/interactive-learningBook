@@ -1,0 +1,50 @@
+---
+/** Los mitos del libro, cada uno en su tira de papel. Los que el lector ya ha puesto a prueba están rasgados. */
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import Documento from '#ui/armazon/Documento.astro';
+import volumenesCss from '#ui/armazon/volumenes.css?inline';
+import { abrirLibro } from '#ui/composicion/libro.ts';
+import { nombrador } from '#ui/editorial/consultas.ts';
+import mitoCss from '#ui/editorial/mito.css?inline';
+import Tira from '#ui/editorial/papel/Tira.astro';
+import muroCss from '#ui/mitos/muro.css?inline';
+import { Marcado } from '#ui/texto/Marcado.tsx';
+
+const libro = await abrirLibro();
+const mitos = [...libro.contenido.mitos.values()].sort((a, b) => a.id - b.id);
+const nombrar = nombrador(libro);
+---
+
+<Documento
+  titulo="Mitos"
+  descripcion="Cosas que casi todo el mundo cree de un ordenador y que un programa desmiente."
+  estilos={[volumenesCss, mitoCss, muroCss]}
+>
+  <main id="texto" class="hoja" tabindex="-1">
+    <header class="portadilla">
+      <h1>Lo que casi todo el mundo cree</h1>
+      <p class="resumen">
+        Cada tira lleva escrita una creencia razonable: acierta en el caso que todos vemos primero. Detrás hay
+        un programa que la pone a prueba. Tú dices antes qué va a pasar, y la tira se rasga.
+      </p>
+    </header>
+    <mit-muro>
+      <ol class="mit-muro">
+        {mitos.map(({ id, creencia }) => (
+          <li value={id}>
+            <a href={direccionDe(`mito:${id}`, import.meta.env.BASE_URL)} data-mito={id}>
+              <span class="mit-numero">Mito {id}</span>
+              <Tira rasgable>
+                <Marcado texto={creencia} nombrar={nombrar} />
+              </Tira>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </mit-muro>
+  </main>
+</Documento>
+
+<script>
+  import '#ui/mitos/muro.ts';
+</script>

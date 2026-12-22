@@ -83,8 +83,8 @@ const tabla: TablaExplicada = {
         },
         {
           cuando: 'Se intenta subir el IOPL, que son los bits 12 y 13',
-          pasa: 'Según el manual, tampoco cambia ni avisa si no se está en el nivel 0. No lo hemos ejecutado.',
-          visto: null,
+          pasa: 'Siguen valiendo 0 y tampoco avisa nadie. Si se pudiera, `cli` dejaría de estar prohibida.',
+          visto: intento('popfq, bits 12 y 13 a uno    sigue, y los bits valen 0'),
         },
       ],
       relaciones: [
@@ -225,8 +225,8 @@ const tabla: TablaExplicada = {
         },
         {
           cuando: 'Usa una de sus hermanas: `sgdt`, `sldt`, `smsw` o `str`',
-          pasa: 'El mismo bit las prohíbe a todas. Qué contesta Linux a cada una no lo hemos ejecutado.',
-          visto: null,
+          pasa: 'El mismo bit las prohíbe a todas y Linux también contesta por ellas. A `sgdt` le da otra dirección inventada.',
+          visto: intento('sgdt                         sigue, y la tabla está en 0xfffffffffffe0000'),
         },
       ],
       relaciones: [

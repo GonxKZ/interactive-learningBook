@@ -1,0 +1,21 @@
+{
+  "id": "mover-datos/compensa",
+  "titulo": "Cuántas operaciones por byte hacen falta para que compense ir a la tarjeta gráfica",
+  "archivos": [
+    "compensa.cu"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Hacer la misma cuenta en un núcleo y en la tarjeta, con el viaje incluido",
+      "orden": "nvcc -O3 -std=c++20 -Xcompiler -march=native compensa.cu -o compensa && ./compensa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +128.0 "
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

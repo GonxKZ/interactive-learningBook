@@ -1,0 +1,21 @@
+{
+  "id": "mover-datos/primera-vez",
+  "titulo": "La primera copia paga las páginas que nadie había tocado",
+  "archivos": [
+    "primera-vez.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Copiar 1 GiB tres veces, contando los fallos de página",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 primera-vez.c -o primera-vez && ./primera-vez",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^copia 3: .* 0 fallos de página$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

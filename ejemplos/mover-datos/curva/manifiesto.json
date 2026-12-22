@@ -1,0 +1,21 @@
+{
+  "id": "mover-datos/curva",
+  "titulo": "La velocidad de memcpy según el tamaño del bloque",
+  "archivos": [
+    "curva.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Copiar bloques de 4 KiB a 1 GiB",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 curva.c -o curva && ./curva",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ 1048576 KiB "
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

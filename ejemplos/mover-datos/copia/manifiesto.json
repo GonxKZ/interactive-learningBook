@@ -1,0 +1,32 @@
+{
+  "id": "mover-datos/copia",
+  "titulo": "Leer, copiar y copiar sin pasar por la caché",
+  "archivos": [
+    "copia.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Leer y copiar 128 MiB, quedándose con la mejor de cien veces",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 -march=native copia.c -o copia && ./copia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^memcpy "
+        }
+      }
+    },
+    {
+      "id": "sin-umbral",
+      "titulo": "La misma copia, prohibiendo a la glibc las escrituras no temporales",
+      "orden": "GLIBC_TUNABLES=glibc.cpu.x86_non_temporal_threshold=0xfffffffffffffff ./copia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^memcpy "
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

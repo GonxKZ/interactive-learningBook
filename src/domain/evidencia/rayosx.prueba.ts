@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CAPAS_GENERABLES } from './evidencia.ts';
 import type { ManifiestoDeRayosX } from './evidencia.ts';
-import { defectosDeRayosX, LENGUAJES_DE_RAYOSX, lenguajeDeRayosX } from './rayosx.ts';
+import { compiladorDe, defectosDeRayosX, LENGUAJES_DE_RAYOSX, lenguajeDeRayosX } from './rayosx.ts';
 import type { CarpetaDeRayosX } from './rayosx.ts';
 
 const codigo = 'int suma(int a, int b) {\n  return a + b;\n}\n';
@@ -102,6 +102,36 @@ describe('defectos de unos rayos X', () => {
       'la capa «arbol» pide «arbol-clang» a GCC, pero solo lo da Clang: quita «compilador»',
     ]);
     expect(defectos({ capas: [{ id: 'o2', genera: 'ensamblador', compilador: 'clang' }] })).toEqual([]);
+  });
+
+  it('GCC solo compila para la máquina en la que está', () => {
+    expect(
+      defectos({ capas: [{ id: 'arm', genera: 'ensamblador', compilador: 'gcc', arquitectura: 'aarch64' }] }),
+    ).toEqual([
+      'la capa «arm» pide GCC para aarch64, y solo Clang sabe compilar para otra arquitectura: quita «compilador»',
+    ]);
+    expect(
+      defectos({ capas: [{ id: 'x86', genera: 'ensamblador', compilador: 'gcc', arquitectura: 'x86-64' }] }),
+    ).toEqual([]);
+  });
+
+  it('si no se dice quién compila, es GCC mientras pueda', () => {
+    expect(compiladorDe({ id: 'a', genera: 'ensamblador' })).toBe('gcc');
+    expect(compiladorDe({ id: 'a', genera: 'codigo-maquina', arquitectura: 'x86-64' })).toBe('gcc');
+    expect(compiladorDe({ id: 'a', genera: 'ensamblador', compilador: 'clang' })).toBe('clang');
+    expect(compiladorDe({ id: 'a', genera: 'ensamblador', arquitectura: 'riscv64' })).toBe('clang');
+    expect(compiladorDe({ id: 'a', genera: 'llvm-ir' })).toBe('clang');
+  });
+
+  it('qué se escribe y con cuánta depuración no va en las opciones', () => {
+    const conOpciones = (opciones: string): readonly string[] =>
+      defectos({ capas: [{ id: 'o2', genera: 'ensamblador', opciones }] });
+    expect(conOpciones('-O2 -g3 -S')).toEqual([
+      'la capa «o2» pasa -g3 y -S, y eso lo decide la herramienta según la capa: quítalo de «opciones»',
+    ]);
+    expect(conOpciones('--target=riscv64-linux-gnu')).toHaveLength(1);
+    expect(conOpciones('-emit-llvm -fsyntax-only -target arm -c -E -o x.o')).toHaveLength(1);
+    expect(conOpciones('-std=gnu23  -O2 -fno-omit-frame-pointer -march=x86-64-v3 -Og')).toEqual([]);
   });
 
   it('el compilador solo se elige en C y C++', () => {

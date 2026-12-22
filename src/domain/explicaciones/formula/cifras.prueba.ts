@@ -1,0 +1,40 @@
+import { describe, expect, test } from 'vitest';
+import { enCifras, enSuperindice } from './cifras.ts';
+
+describe('enCifras', () => {
+  test.each([
+    [0, '0'],
+    [-0, '0'],
+    [7, '7'],
+    [-3, '−3'],
+    [1024, '1.024'],
+    // Los enteros no se redondean: una dirección con una cifra menos es otra dirección.
+    [1048577, '1.048.577'],
+    [999999999999999, '999.999.999.999.999'],
+    [1e15, '1 × 10¹⁵'],
+    [2 ** 60, '1,153 × 10¹⁸'],
+    [0.5, '0,5'],
+    [1 / 3, '0,3333'],
+    [2 / 3, '0,6667'],
+    [-1.5, '−1,5'],
+    [12.3456, '12,35'],
+    [10666.666, '10.667'],
+    [123456789.5, '123.456.790'],
+    [1234567890.5, '1,235 × 10⁹'],
+    [0.0001, '0,0001'],
+    [0.000123456, '0,0001235'],
+    [0.00001, '1 × 10⁻⁵'],
+    [-1.6e-19, '−1,6 × 10⁻¹⁹'],
+    [Infinity, '∞'],
+    [-Infinity, '−∞'],
+    [NaN, 'no se puede calcular'],
+  ])('%d es «%s»', (numero, escrito) => {
+    expect(enCifras(numero)).toBe(escrito);
+  });
+});
+
+test('enSuperindice', () => {
+  expect(enSuperindice(1234567890)).toBe('¹²³⁴⁵⁶⁷⁸⁹⁰');
+  expect(enSuperindice(-19)).toBe('⁻¹⁹');
+  expect(enSuperindice(0)).toBe('⁰');
+});

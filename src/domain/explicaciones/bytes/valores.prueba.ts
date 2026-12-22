@@ -7,6 +7,8 @@ import {
   enMemoria,
   enEspanol,
   explicarBit,
+  notaAlGuardar,
+  patronDeBytes,
   leerPatron,
   mismaAnchura,
   mitadDe,
@@ -36,7 +38,8 @@ describe('patronDe', () => {
     ['uint8', '255', 'ff'],
     ['int8', '-2', 'fe'],
     ['int8', '-128', '80'],
-    ['uint16', '1.024', '0400'],
+    ['uint16', '1024', '0400'],
+    ['uint32', '65 536', '00010000'],
     ['int32', '-1', 'ffffffff'],
     ['uint64', '18446744073709551615', 'ffffffffffffffff'],
     ['int64', '-9223372036854775808', '8000000000000000'],
@@ -60,7 +63,7 @@ describe('patronDe', () => {
     ['uint8', '256', '256 no cabe en uint8, que va de 0 a 255.'],
     ['uint8', '-1', '−1 no cabe en uint8, que va de 0 a 255.'],
     ['int8', '128', '128 no cabe en int8, que va de −128 a 127.'],
-    ['int16', '-32769', '−32.769 no cabe en int16, que va de −32.768 a 32.767.'],
+    ['int16', '-32769', '−32\u202F769 no cabe en int16, que va de −32\u202F768 a 32\u202F767.'],
     ['uint8', '1,5', '«1,5» no es un número entero.'],
     ['float32', 'hola', '«hola» no es un número.'],
     ['float32', '', 'Falta el número.'],
@@ -165,7 +168,7 @@ describe('leerPatron, coma flotante', () => {
         clase: 'fraccion',
         texto: '1,60000002384…',
         nombre: 'fracción',
-        detalle: '1 + 5.033.165/2²³',
+        detalle: '1 + 5\u202F033\u202F165/2²³',
         mascara: 0x007fffffn,
       },
     ]);
@@ -200,7 +203,7 @@ describe('leerPatron, coma flotante', () => {
     expect(leer('float32', '0')).toMatchObject({
       valor: '0',
       exacto: null,
-      nota: 'Todos los bits están a 0.',
+      nota: 'Todos los bits están a 0. Un exponente a cero cuenta como un 1 y quita el 1 de delante de la fracción: queda 0 × 2⁻¹²⁶.',
     });
     expect(leer('float32', '-0')).toMatchObject({
       valor: '-0',
@@ -289,7 +292,9 @@ describe('leerPatron, texto', () => {
       mascara: 0xff00n,
     });
     expect(relleno).toBe(0n);
-    expect(nota).toBe('Hay bytes que no forman ningún carácter. Al leerlos se pone � en su lugar.');
+    expect(nota).toBe(
+      'Hay bytes que no forman ningún carácter, y al leerlos se pone � en su lugar. El primero es c3. Aquí empieza un carácter de 2 bytes y falta alguno de los de detrás.',
+    );
   });
 
   test('UTF-16', () => {
@@ -309,71 +314,116 @@ describe('leerPatron, texto', () => {
 
 describe('explicarBit', () => {
   test.each([
-    ['uint8', '2', 6, 'Bit 6. Pesa 64. Si fuera 1, el valor sería 66.'],
-    ['uint8', '2', 1, 'Bit 1. Pesa 2. Si fuera 0, el valor sería 0.'],
-    ['int8', '-2', 7, 'Bit 7, el del signo. Pesa −128. Si fuera 0, el valor sería 126.'],
-    ['uint32', '0', 31, 'Bit 31. Pesa 2.147.483.648. Si fuera 1, el valor sería 2.147.483.648.'],
+    ['uint8', '2', 6, 'Bit 6. Pesa 64, que es 2⁶. Si fuera 1, el valor sería 66.'],
+    ['uint8', '2', 1, 'Bit 1. Pesa 2, que es 2¹. Si fuera 0, el valor sería 0.'],
+    [
+      'int8',
+      '-2',
+      7,
+      'Bit 7, el del signo. Pesa −128, que es −2⁷: en un entero con signo, el primer bit resta. Si fuera 0, el valor sería 126.',
+    ],
+    [
+      'uint32',
+      '0',
+      31,
+      'Bit 31. Pesa 2\u202F147\u202F483\u202F648, que es 2³¹. Si fuera 1, el valor sería 2\u202F147\u202F483\u202F648.',
+    ],
     ['float32', '0.1', 31, 'Bit 31, el signo. Un 1 lo hace negativo. Si fuera 1, el valor sería −0,1.'],
-    ['float32', '0.5', 24, 'Bit 24, del exponente. Pesa 2. Si fuera 0, el valor sería 0,125.'],
-    ['float32', '1', 22, 'Bit 22, de la fracción. Pesa 1/2. Si fuera 1, el valor sería 1,5.'],
-    ['float32', '1', 13, 'Bit 13, de la fracción. Pesa 1/1.024. Si fuera 1, el valor sería 1,0009766.'],
+    ['float32', '0.5', 24, 'Bit 24, del exponente. Pesa 2, que es 2¹. Si fuera 0, el valor sería 0,125.'],
+    ['float32', '1', 22, 'Bit 22, de la fracción. Pesa 1/2, que es 2⁻¹. Si fuera 1, el valor sería 1,5.'],
+    [
+      'float32',
+      '1',
+      13,
+      'Bit 13, de la fracción. Pesa 1/1024, que es 2⁻¹⁰. Si fuera 1, el valor sería 1,0009766.',
+    ],
     ['float32', '1', 0, 'Bit 0, de la fracción. Pesa 2⁻²³. Si fuera 1, el valor sería 1,0000001.'],
-    ['float32', '1', 30, 'Bit 30, del exponente. Pesa 128. Si fuera 1, el valor sería infinito.'],
-    ['float32', '1.5', 30, 'Bit 30, del exponente. Pesa 128. Si fuera 1, el valor sería NaN.'],
-    ['float32', '-1', 30, 'Bit 30, del exponente. Pesa 128. Si fuera 1, el valor sería −infinito.'],
+    [
+      'float32',
+      '1',
+      30,
+      'Bit 30, del exponente. Pesa 128, que es 2⁷. Si fuera 1, el valor sería infinito. El exponente quedaría entero a unos, y eso está reservado para el infinito y para NaN.',
+    ],
+    [
+      'float32',
+      '1.5',
+      30,
+      'Bit 30, del exponente. Pesa 128, que es 2⁷. Si fuera 1, el valor sería NaN. El exponente quedaría entero a unos, y eso está reservado para el infinito y para NaN.',
+    ],
+    [
+      'float32',
+      '-1',
+      30,
+      'Bit 30, del exponente. Pesa 128, que es 2⁷. Si fuera 1, el valor sería −infinito. El exponente quedaría entero a unos, y eso está reservado para el infinito y para NaN.',
+    ],
+    ['float32', 'nan', 31, 'Bit 31, el signo. En NaN no cambia nada: no es ni positivo ni negativo.'],
+    ['float32', 'inf', 31, 'Bit 31, el signo. Un 1 lo hace negativo. Si fuera 1, el valor sería −infinito.'],
+    ['float32', 'inf', 30, 'Bit 30, del exponente. Pesa 128, que es 2⁷. Si fuera 0, el valor sería 1.'],
     [
       'utf8',
       'ñ',
       15,
-      'Bit 7 del byte 0, de marca. Los unos seguidos dicen que el carácter ocupa 2 bytes. Si fuera 0, se leería «C�».',
+      'Bit 7 del byte +0, de marca. Los unos seguidos dicen que el carácter ocupa 2 bytes. Si fuera 0, se leería «C�».',
     ],
     [
       'utf8',
       'ñ',
       13,
-      'Bit 5 del byte 0, de marca. Los unos seguidos dicen que el carácter ocupa 2 bytes. Si fuera 1, se leería «�».',
+      'Bit 5 del byte +0, de marca. Los unos seguidos dicen que el carácter ocupa 2 bytes. Si fuera 1, se leería «�».',
     ],
     [
       'utf8',
       'ñ',
       6,
-      'Bit 6 del byte 1, de marca. Un byte que empieza por 10 sigue al anterior. Si fuera 1, se leería «��».',
+      'Bit 6 del byte +1, de marca. Un byte que empieza por 10 sigue al anterior. Si fuera 1, se leería «��».',
     ],
-    ['utf8', 'ñ', 8, 'Bit 0 del byte 0, del código. Pesa 64 en U+00F1. Si fuera 0, se leería «±».'],
-    ['utf8', 'ñ', 4, 'Bit 4 del byte 1, del código. Pesa 16 en U+00F1. Si fuera 0, se leería «á».'],
+    ['utf8', 'ñ', 8, 'Bit 0 del byte +0, del código. Pesa 64 en U+00F1. Si fuera 0, se leería «±».'],
+    ['utf8', 'ñ', 4, 'Bit 4 del byte +1, del código. Pesa 16 en U+00F1. Si fuera 0, se leería «á».'],
     [
       'utf8',
       'A',
       7,
-      'Bit 7 del byte 0, de marca. Un 0 delante dice que el carácter ocupa un solo byte. Si fuera 1, se leería «�».',
+      'Bit 7, de marca. Un 0 delante dice que el carácter ocupa un solo byte. Si fuera 1, se leería «�».',
     ],
-    ['utf16', '€', 13, 'Bit 13 de la unidad 0, del código. Pesa 8.192 en U+20AC. Si fuera 0, se leería «¬».'],
+    ['utf16', '€', 13, 'Bit 13, del código. Pesa 8192 en U+20AC. Si fuera 0, se leería «¬».'],
     [
       'utf16',
       '😀',
       31,
-      'Bit 15 de la unidad 0, de marca. 110110 dice que es la primera de dos unidades. Si fuera 0, se leería «堽�».',
+      'Bit 15 de la unidad que empieza en +0, de marca. 110110 dice que es la primera de dos unidades. Si fuera 0, se leería «堽�».',
     ],
     [
       'utf16',
       '😀',
       10,
-      'Bit 10 de la unidad 1, de marca. 110111 dice que es la segunda de dos unidades. Si fuera 0, se leería «��».',
+      'Bit 10 de la unidad que empieza en +2, de marca. 110111 dice que es la segunda de dos unidades. Si fuera 0, se leería «��».',
     ],
     [
       'utf16',
       '😀',
       16,
-      'Bit 0 de la unidad 0, del código. Pesa 1.024 en U+1F600. Si fuera 0, se leería «🈀».',
+      'Bit 0 de la unidad que empieza en +0, del código. Pesa 1024 en U+1F600. A la suma de todos hay que añadirle 65\u202F536, que se restó antes de repartir los bits. Si fuera 0, se leería «🈀».',
     ],
   ] as const)('en %s %s, el bit %i', (tipo, escrito, posicion, explicado) => {
     expect(explicarBit(tipo, patron(tipo, escrito), posicion)).toBe(explicado);
   });
 
-  test('un byte suelto no pesa nada', () => {
-    expect(explicarBit('utf8', { bits: 0x80n, anchura: 8 }, 7)).toBe(
-      'Bit 7 del byte 0, suelto. Este byte no forma ningún carácter. Si fuera 0, se leería «␀».',
-    );
+  test.each([
+    ['utf8', '80', 'Empieza por 10, que es como sigue un carácter, y aquí no hay ninguno empezado.'],
+    ['utf8', 'c3', 'Aquí empieza un carácter de 2 bytes y falta alguno de los de detrás.'],
+    ['utf8', 'e282', 'Aquí empieza un carácter de 3 bytes y falta alguno de los de detrás.'],
+    ['utf8', 'f09f98', 'Aquí empieza un carácter de 4 bytes y falta alguno de los de detrás.'],
+    ['utf8', 'c0ae', 'Daría una forma más larga de lo necesario, y UTF-8 solo admite la más corta.'],
+    ['utf8', 'eda080', 'Daría media pareja de UTF-16, que no es ningún carácter.'],
+    ['utf8', 'f4908080', 'Daría un número mayor que U+10FFFF, el último de Unicode.'],
+    ['utf8', 'ff', 'En UTF-8, ningún carácter lleva este byte.'],
+    ['utf16', 'de00', 'Es la segunda unidad de una pareja, y delante no está la primera.'],
+    ['utf16', 'd83d', 'Es la primera unidad de una pareja, y detrás no está la segunda.'],
+  ] as const)('en %s, por qué %s no es un carácter', (tipo, bytes, motivo) => {
+    const roto = patronDeBytes(tipo, bytes);
+    if ('error' in roto) throw new Error(roto.error);
+    expect(explicarBit(tipo, roto, roto.anchura - 1)).toContain(`, suelto. ${motivo} Si fuera 0,`);
+    expect(leerPatron(tipo, roto).nota).toContain(motivo);
   });
 });
 
@@ -477,19 +527,76 @@ describe('regla', () => {
   });
 });
 
+describe('lo que se dice de un número que no cabe', () => {
+  test.each([
+    ['float32', '1e-50', '10⁻⁵⁰ es demasiado pequeño para float32: el más cercano que tiene es el 0.'],
+    ['float16', '70000', '70\u202F000 es demasiado grande para float16 y se guarda como infinito.'],
+    ['float32', '0', null],
+    ['float32', '0,1', null],
+    ['float32', 'inf', null],
+    ['uint8', '0', null],
+  ] as const)('%s, %s', (tipo, escrito, nota) => {
+    expect(notaAlGuardar(tipo, patron(tipo, escrito), escrito)).toBe(nota);
+  });
+
+  test('sin nada escrito no hay nada que decir', () => {
+    expect(notaAlGuardar('float32', patron('float32', '0'), null)).toBeNull();
+  });
+});
+
+describe('el número de al lado', () => {
+  test.each([
+    ['float32', '1', 'De aquí al siguiente float32 hay 1,19… ×\u00a010⁻⁷.'],
+    // Al subir desde una potencia de dos negativa, los huecos ya son la mitad.
+    ['float32', '-1', 'De aquí al siguiente float32 hay 5,96… ×\u00a010⁻⁸.'],
+    ['float16', '65504', 'Es el mayor que cabe en float16. El siguiente patrón ya es infinito.'],
+    ['float16', '-65504', 'Es el menor que cabe en float16. El patrón anterior ya es −infinito.'],
+  ] as const)('en %s, el de %s', (tipo, escrito, nota) => {
+    expect(leer(tipo, escrito).nota).toBe(nota);
+  });
+
+  test('un entero de coma flotante se escribe con todas sus cifras', () => {
+    expect(leer('float16', '65504')).toMatchObject({ valor: '65504', exacto: null });
+    expect(leer('float32', '-16777216').valor).toBe('-16777216');
+    expect(leer('float32', '2.5').valor).toBe('2.5');
+    expect(leer('float32', '3.4028235e38').valor).toBe('3.4028235e+38');
+  });
+});
+
+describe('patronDeBytes', () => {
+  test('lee los bytes en el orden en el que se escriben', () => {
+    expect(patronDeBytes('utf8', 'c0 AE')).toEqual({ bits: 0xc0aen, anchura: 16 });
+    expect(patronDeBytes('utf16', 'd83d')).toEqual({ bits: 0xd83dn, anchura: 16 });
+  });
+
+  test.each([
+    ['utf8', 'c0 a', '«c0 a» no son bytes en hexadecimal.'],
+    ['utf8', '', '«» no son bytes en hexadecimal.'],
+    ['utf8', 'xx', '«xx» no son bytes en hexadecimal.'],
+    ['utf8', '00'.repeat(17), 'Son 17 bytes y aquí caben 16.'],
+    ['utf16', 'd8', 'En UTF-16 los bytes van de dos en dos.'],
+  ] as const)('%s no admite «%s»', (tipo, escrito, error) => {
+    expect(patronDeBytes(tipo, escrito)).toEqual({ error });
+  });
+});
+
 describe('bienEscrito', () => {
   test.each([
-    ['1024', '1.024'],
+    ['1024', '1024'],
+    ['65536', '65\u202F536'],
+    ['65 536', '65\u202F536'],
     ['-2', '−2'],
     ['−2', '−2'],
     ['1e-45', '10⁻⁴⁵'],
     ['1e−45', '10⁻⁴⁵'],
     ['1.5E3', '1,5 ×\u00a010³'],
     ['0.1', '0,1'],
-    ['1234567,5', '1.234.567,5'],
-    // Ya van como se escriben en el libro, o no son decimales.
-    ['1.024', '1.024'],
-    ['18.446.744.073.709.551.615', '18.446.744.073.709.551.615'],
+    ['3.125', '3,125'],
+    ['1234567,5', '1\u202F234\u202F567,5'],
+    ['nan', 'NaN'],
+    ['-inf', '−infinito'],
+    ['∞', 'infinito'],
+    // Lo que no es decimal se queda igual.
     ['0xDEADBEEF', '0xDEADBEEF'],
     ['NaN', 'NaN'],
     ['año', 'año'],
@@ -518,7 +625,7 @@ describe('doblar un entero por la mitad', () => {
     ]);
   });
 
-  test('se quedan los bits de abajo: 1.024 en un byte es 0, y 200 con signo, −56', () => {
+  test('se quedan los bits de abajo: 1024 en un byte es 0, y 200 con signo, −56', () => {
     expect(mitadDeAbajo(patron('uint16', '1024'))).toEqual({ bits: 0n, anchura: 8 });
     expect(leerPatron('int8', mitadDeAbajo(patron('int16', '200'))).valor).toBe('-56');
   });
@@ -528,8 +635,10 @@ describe('enEspanol', () => {
   test.each([
     ['0.1', '0,1'],
     ['-2', '−2'],
-    ['65535', '65.535'],
-    ['1234567.25', '1.234.567,25'],
+    ['4096', '4096'],
+    ['65535', '65\u202F535'],
+    ['-65535', '−65\u202F535'],
+    ['1234567.25', '1\u202F234\u202F567,25'],
     ['0.0001234', '0,0001234'],
     ['1.4e-45', '1,4 ×\u00a010⁻⁴⁵'],
     ['1e+21', '10²¹'],

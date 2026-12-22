@@ -56,7 +56,12 @@ describe('<Ecuacion>', () => {
 
   it('los valores van también en los exponentes, que se escriben más pequeños', async () => {
     const { html } = await dibujar('ec-prueba-signo-y-exponente');
-    expect(Object.fromEntries(valores(html))).toEqual({ s: '0', e: '129', f: '5.242.880', resultado: '6,5' });
+    expect(Object.fromEntries(valores(html))).toEqual({
+      s: '0',
+      e: '129',
+      f: '5\u202F242\u202F880',
+      resultado: '6,5',
+    });
   });
 
   it('dice qué es cada símbolo, cómo se lee, un caso resuelto, los límites y de dónde sale', async () => {

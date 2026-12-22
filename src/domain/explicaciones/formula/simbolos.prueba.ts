@@ -102,6 +102,15 @@ describe('lo que ocupa una fórmula, a ojo', () => {
     expect(ancho('\\left(a\\right)')).toBeCloseTo(1.8);
   });
 
+  test('la pieza más ancha es la que no se puede partir', () => {
+    const pieza = (tex: string) => medirAOjo(tex).pieza;
+    expect(pieza('a = bcdef')).toBeCloseTo(0.25 + 3);
+    expect(pieza('a = -bcd')).toBeCloseTo(0.25 + 1.4 + 1.8);
+    expect(pieza('a = \\left(b + c\\right)')).toBeCloseTo(ancho('\\left(b + c\\right)') + 0.25);
+    expect(pieza('\\frac{a + b}{c}')).toBeCloseTo(ancho('\\frac{a + b}{c}'));
+    expect(pieza('')).toBe(0);
+  });
+
   test('dice dónde cae cada símbolo y por qué lado tiene sitio su nombre', () => {
     const { sitios } = medirAOjo('A = \\frac{b}{c + d}', marcasDe('A', 'b', 'c'));
     expect(sitios.get('A')).toEqual({ x: 0.3, abajo: true, arriba: true });

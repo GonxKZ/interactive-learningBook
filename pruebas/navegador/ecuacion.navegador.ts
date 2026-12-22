@@ -7,35 +7,43 @@ import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { stripTypeScriptTypes } from 'node:module';
-import { fileURLToPath } from 'node:url';
 import { escaparate } from '../editorial/escaparate.ts';
 import { abrirConModulos } from './modulos.ts';
 
 const RAIZ = new URL('../../', import.meta.url);
 const CARGAR = /\/ecuacion\/cargar\.ts$/u;
 
+/** La hoja de KaTeX con sus letras dentro: sin ellas las medidas serían otras. */
+async function hojaDeKatex(): Promise<string> {
+  const hoja = await readFile(new URL('node_modules/katex/dist/katex.min.css', RAIZ), 'utf8');
+  const letras = new Map<string, string>();
+  for (const [, letra = ''] of hoja.matchAll(/url\(fonts\/([\w-]+\.woff2)\)/gu))
+    letras.set(letra, await readFile(new URL(`node_modules/katex/dist/fonts/${letra}`, RAIZ), 'base64'));
+  return hoja.replace(
+    /url\(fonts\/([\w-]+\.woff2)\)/gu,
+    (_, letra: string) => `url(data:font/woff2;base64,${letras.get(letra) ?? ''})`,
+  );
+}
+
 test.describe.configure({ mode: 'serial' });
 let cuerpo = '';
 test.beforeAll(async () => {
   test.setTimeout(180_000);
-  const katex = await readFile(new URL('node_modules/katex/dist/katex.min.css', RAIZ), 'utf8');
+  const katex = await hojaDeKatex();
   const muestra = await escaparate('/src/ui/editorial/Ecuacion.muestra.astro');
   cuerpo = `<style>@layer base, armazon, componentes; @layer componentes { ${katex} }</style>${muestra.replace(/<link\b[^>]*>/gu, '')}`;
 });
 
-/** Lo que resuelve Vite al construir, resuelto aquí a mano: las fórmulas de la muestra y las letras de KaTeX. */
+/** Lo que resuelve Vite al construir, resuelto aquí a mano: dónde está cada fórmula de la muestra. */
 async function abrir(pagina: Page, ancho = 480): Promise<Locator> {
   await pagina.setViewportSize({ width: ancho, height: 900 });
-  await pagina.route(/libro\.prueba\/(?:contenido|pruebas|fonts)\//u, async (peticion) => {
+  await abrirConModulos(pagina, cuerpo);
+  // Detrás de `abrirConModulos`: de dos rutas que valen, Playwright usa la última. Las fórmulas se piden al acercarse.
+  await pagina.route(/libro\.prueba\/(?:contenido|pruebas)\//u, async (peticion) => {
     const { pathname } = new URL(peticion.request().url());
-    if (pathname.startsWith('/fonts/')) {
-      await peticion.fulfill({ path: fileURLToPath(new URL(`node_modules/katex/dist${pathname}`, RAIZ)) });
-      return;
-    }
     const fuente = await readFile(new URL(pathname.slice(1), RAIZ), 'utf8');
     await peticion.fulfill({ contentType: 'text/javascript', body: stripTypeScriptTypes(fuente) });
   });
-  await abrirConModulos(pagina, cuerpo);
   await pagina.route(CARGAR, (peticion) =>
     peticion.fulfill({
       contentType: 'text/javascript',
@@ -72,9 +80,9 @@ test('se tira de un símbolo de la fórmula y se mueve el resultado', async ({ p
   await page.mouse.down();
   await page.mouse.move(caja.x + 600, caja.y, { steps: 4 });
   await page.mouse.up();
-  // Con 1.024 procesadores y una décima parte sin repartir no se llega ni a diez veces.
+  // Con 1024 procesadores y una décima parte sin repartir no se llega ni a diez veces.
   await expect(salida(figura)).toHaveText(/^9,91/u);
-  await expect(figura.locator('.ec-numeros [data-vale="n"] .ec-vale')).toHaveText('1.024');
+  await expect(figura.locator('.ec-numeros [data-vale="n"] .ec-vale')).toHaveText('1024');
 });
 
 test('con el teclado se mueve una tira y se oye su valor', async ({ page }) => {
@@ -111,9 +119,10 @@ test('en todos los anchos cada símbolo tiene su nombre, y nada se sale ni se pi
         const sueltos = figura.querySelectorAll('.ec-tira[data-suelto]').length;
         if (sueltos > 0 || rotulos.length !== figura.querySelectorAll('[data-nombre]').length)
           malos.push(`${id}: faltan nombres`);
-        const cajas = [...rotulos, ...figura.querySelectorAll('.ec-formula .base, .ec-numeros .base')].map(
-          (pieza) => ({ que: pieza.textContent, caja: pieza.getBoundingClientRect() }),
-        );
+        const cajas = [
+          ...rotulos,
+          ...figura.querySelectorAll('.ec-formula .katex-base, .ec-numeros .katex-base'),
+        ].map((pieza) => ({ que: pieza.textContent, caja: pieza.getBoundingClientRect() }));
         cajas.forEach(({ que, caja }, uno) => {
           if (caja.left < hoja.left - 1 || caja.right > hoja.right + 1) malos.push(`${id}: se sale «${que}»`);
           for (const otra of cajas.slice(uno + 1)) {
@@ -130,20 +139,41 @@ test('en todos los anchos cada símbolo tiene su nombre, y nada se sale ni se pi
 });
 
 test('mover un símbolo de punta a punta no cambia nada de sitio', async ({ page }) => {
-  const figuras = await abrir(page, 320);
-  for (const figura of await figuras.all()) {
-    await figura.getByRole('slider').first().focus();
-    await expect(dicho(figura)).toBeVisible();
-    const alto = await figura.evaluate((una) => una.scrollHeight);
-    for (const mando of await figura.getByRole('slider').all()) {
-      await mando.focus();
-      for (const tecla of ['Home', 'End']) {
-        await page.keyboard.press(tecla);
-        const { ahora, sobra } = await figura.evaluate((una) => ({
-          ahora: una.scrollHeight,
-          sobra: document.documentElement.scrollWidth - innerWidth,
-        }));
-        expect({ ahora, sobra }).toEqual({ ahora: alto, sobra: 0 });
+  test.setTimeout(120_000);
+  /** Dónde está cada parte, cuánto mide la letra de los números y cuántos trozos se salen de la hoja. */
+  const medir = (figura: Locator) =>
+    figura.evaluate((una) => {
+      const hoja = una.getBoundingClientRect();
+      const partes = una.querySelectorAll(
+        '.ec-cuenta, .ec-dicho, .ec-tira, .ec-resultado, .ec-letra-pequena',
+      );
+      const cuenta = una.querySelector('.ec-numeros');
+      return {
+        sitios: [...partes].map((parte) => Math.round(parte.getBoundingClientRect().top - hoja.top)),
+        letra: cuenta === null ? 0 : parseFloat(getComputedStyle(cuenta).fontSize),
+        fuera: [...una.querySelectorAll('.ec-numeros .katex-base, .ec-valor > *')].filter((trozo) => {
+          const { left, right } = trozo.getBoundingClientRect();
+          return left < hoja.left - 1 || right > hoja.right + 1;
+        }).length,
+        sobra: document.documentElement.scrollWidth - innerWidth,
+      };
+    });
+  for (const ancho of [320, 480]) {
+    const figuras = await abrir(page, ancho);
+    for (const figura of await figuras.all()) {
+      await figura.getByRole('slider').first().focus();
+      await expect(dicho(figura)).toBeVisible();
+      const antes = await medir(figura);
+      expect(antes).toMatchObject({ fuera: 0, sobra: 0 });
+      expect(antes.letra).toBeGreaterThanOrEqual(12);
+      for (const mando of await figura.getByRole('slider').all()) {
+        await mando.focus();
+        for (const tecla of ['Home', 'End']) {
+          await page.keyboard.press(tecla);
+          expect(await medir(figura), `${(await mando.getAttribute('aria-label')) ?? ''}, ${tecla}`).toEqual(
+            antes,
+          );
+        }
       }
     }
   }

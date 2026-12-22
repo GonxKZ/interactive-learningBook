@@ -2,7 +2,7 @@
 
 Todo lo que se puede usar dentro de un `.mdx` sin importarlo. Los ejemplos de esta página se compilan en las pruebas (`pnpm pruebas:construccion`), así que se pueden copiar tal cual.
 
-> **Qué se comprueba hoy.** La construcción se detiene con una fórmula mal escrita o con un enlace dentro, con unos dólares que no forman una fórmula clara, con una barra que parte la celda de una tabla, con una fórmula en un titular, con una marca sin cerrar en la pregunta de una predicción, con un capítulo fuera de su carpeta o guardado como `.md`, y con dos que se llaman igual. Que los identificadores existan y que no falte ninguna propiedad lo hará `pnpm contenido:comprobar`, que se está escribiendo en otra rama. Hasta que llegue, un identificador inventado se publica sin avisar.
+> **Qué se comprueba hoy.** La construcción se detiene con una fórmula mal escrita o con un enlace dentro, con unos dólares que no forman una fórmula clara, con una barra que parte la celda de una tabla, con una fórmula en un titular, con una marca sin cerrar en la pregunta de una predicción, con un capítulo fuera de su carpeta o guardado como `.md`, y con dos que se llaman igual. También con un identificador que no existe o una propiedad que falta: eso lo mira [`pnpm contenido:comprobar`](../comprobar-el-contenido.md), que puedes pasar mientras escribes.
 
 Los componentes que enseñan algo leen sus datos de un archivo con tipos, y en el texto solo se escribe el identificador. Así el contenido se comprueba, se reutiliza y se conecta con el resto del libro.
 
@@ -142,13 +142,14 @@ Cada participante tiene su línea, el tiempo baja y cada mensaje es una flecha. 
 - Con `unidadDeTiempo`, cada momento lleva escrito su valor en el margen. Las distancias del dibujo no son proporcionales al tiempo.
 - Un paso que habla de alguien que no participa, que acaba antes de empezar o que repite un `id` detiene la construcción.
 
-### `<Bytes valor tipo orden? editable?>`
+### `<Bytes valor|bytes tipo orden? editable?>`
 
 Un valor y su representación, bit a bit. `tipo`: `uint8`, `int8`, `uint16`, `int16`, `uint32`, `int32`, `uint64`, `int64`, `float16`, `bfloat16`, `float32`, `float64`, `utf8`, `utf16`. Con `editable`, el lector cambia el valor o cualquier bit y ve el otro lado. Va en su propio párrafo.
 
 Se dibuja como una tira de papel cuadriculado con una casilla por bit. Debajo van la dirección de cada byte en la memoria, la cuenta que devuelve el valor y, en coma flotante, los números de al lado. Los demás tipos que miden lo mismo asoman por el borde, y un entero se dobla por la mitad para ver qué queda al guardarlo en uno más pequeño.
 
-- `valor` se escribe como en el libro (`"0,1"`, `"18.446.744.073.709.551.615"`) o como en C (`"1e-45"` y, en los enteros, `"0xdeadbeef"`). Los enteros de más de 2⁵³ van entre comillas: sin ellas ya llegan redondeados, y la construcción se detiene.
+- `valor` se escribe como en el libro (`"0,1"`, `"65 536"`) o como en C (`"1e-45"` y, en los enteros, `"0xdeadbeef"`). Los enteros de más de 2⁵³ van entre comillas: sin ellas ya llegan redondeados, y la construcción se detiene.
+- `bytes`, en lugar de `valor`, pone los bytes de un texto en hexadecimal: `bytes="c0 ae"`. Sirve para empezar por unos que no forman ningún carácter, y la pieza dice por qué no lo forman.
 - `orden` es `little` si no se dice nada, o `big`. En `utf8` no cambia nada.
 - Un texto ocupa como mucho 16 bytes. Lo que no cabe en su tipo detiene la construcción.
 
@@ -185,7 +186,7 @@ Una línea temporal pequeña con los hitos indicados y lo que pasó entre ellos.
 
 ## Código y evidencia
 
-### `<Codigo ejemplo archivo region? resalta?>` y `<Salida ejemplo paso?>`
+### `<Codigo ejemplo archivo region? resalta? sinDesenlace?>` y `<Salida ejemplo paso?>`
 
 Código de `ejemplos/` y lo que produjo al ejecutarlo. Las regiones se marcan en el código con comentarios `// region: nombre` y `// endregion`.
 

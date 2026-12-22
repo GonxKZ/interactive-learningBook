@@ -3,9 +3,9 @@ import { enCifras } from '#dominio/explicaciones/formula/cifras.ts';
 import { alturaDe } from '#dominio/explicaciones/formula/perfil.ts';
 import type { Escala, Perfil } from '#dominio/explicaciones/formula/perfil.ts';
 
-/** Un valor con su unidad. */
+/** Un valor con su unidad, si es que hay valor. */
 export const conUnidad = (numero: number, unidad: string | null): string =>
-  unidad === null ? enCifras(numero) : `${enCifras(numero)}\u00a0${unidad}`;
+  unidad === null || Number.isNaN(numero) ? enCifras(numero) : `${enCifras(numero)}\u00a0${unidad}`;
 
 /** Al lado de una tira hay poco sitio: si no caben los dos, la unidad baja de renglón. */
 export const junto = (numero: number, unidad: string | null): string =>

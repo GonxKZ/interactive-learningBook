@@ -11,19 +11,18 @@ export interface Decimal {
 }
 
 /**
- * Los millares van separados por puntos, como en el libro, o por espacios. Un solo punto es la coma de quien
- * programa: «1.024» es uno y pico, salvo que después haya una coma o más puntos.
+ * Los millares van separados por espacios, como en el libro. El punto es siempre la coma de quien programa: «1.024» es
+ * uno y pico.
  */
-const DECIMAL =
-  /^([+-]?)(\d{1,3}(?:\.\d{3}){2,}(?!\.)|\d{1,3}(?:\.\d{3})+(?=,)|\d{1,3}(?: \d{3})+|\d*)(?:[.,](\d*))?(?:e([+-]?\d+))?$/iu;
-const ENTERO = /^([+-]?)(\d{1,3}(?:\.\d{3})+|\d[\d _]*|0x[\da-f][\da-f _]*|0b[01][01 _]*)$/iu;
+const DECIMAL = /^([+-]?)(\d{1,3}(?: \d{3})+|\d*)(?:[.,](\d*))?(?:e([+-]?\d+))?$/iu;
+const ENTERO = /^([+-]?)(\d[\d _]*|0x[\da-f][\da-f _]*|0b[01][01 _]*)$/iu;
 
 const limpiar = (texto: string) => texto.trim().replace(/\s/gu, ' ').replace('−', '-');
 
 /** Un número con coma o con punto, con exponente si hace falta: «0,1», «1.4e-45». `null` si no lo es. */
 export function leerDecimal(texto: string): Decimal | null {
   const [, signo, enteras = '', decimales = '', exponente = '0'] = DECIMAL.exec(limpiar(texto)) ?? [];
-  const cifras = enteras.replace(/[. ]/gu, '') + decimales;
+  const cifras = enteras.replaceAll(' ', '') + decimales;
   if (cifras === '') return null;
   return { negativo: signo === '-', cifras: BigInt(cifras), escala: Number(exponente) - decimales.length };
 }
@@ -32,6 +31,6 @@ export function leerDecimal(texto: string): Decimal | null {
 export function leerEntero(texto: string): bigint | null {
   const [, signo, cuerpo] = ENTERO.exec(limpiar(texto)) ?? [];
   if (cuerpo === undefined) return null;
-  const valor = BigInt(cuerpo.replace(/[. _]/gu, ''));
+  const valor = BigInt(cuerpo.replace(/[ _]/gu, ''));
   return signo === '-' ? -valor : valor;
 }

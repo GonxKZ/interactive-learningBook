@@ -1,0 +1,24 @@
+{
+  "id": "rtos-por-dentro/de-bolsillo",
+  "titulo": "Un núcleo de tareas que cabe en una pantalla",
+  "archivos": [
+    "aparato.c",
+    "bolsillo.h",
+    "bolsillo.c",
+    "cambiar.s"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Un LED y un sensor durante doce tics",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 aparato.c bolsillo.c cambiar.s -o aparato && ./aparato",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10  sensor: lectura 3"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

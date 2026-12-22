@@ -1,0 +1,42 @@
+{
+  "id": "rtos-por-dentro/cuanto-cuesta",
+  "huella": "70a5d54271bf98a244b558b6637a7c0ba661f6bb90c4a4516cddc73163c5cd67",
+  "huellas": {
+    "manifiesto": "86fcd63de66555b6940c886a583fdd71d39b41bb93867cafbcb5ba0372c966fa",
+    "archivos": [
+      {
+        "nombre": "cuanto.c",
+        "huella": "c94d0ca67a42db97d0c56d78994aaf452a96c823de0151aedc9f1cd02a3cb055"
+      },
+      {
+        "nombre": "cambiar.s",
+        "huella": "8fdc4a8445242b75b49faa4a92749ec4dbe71aa47e3b4e40e2433e0b6b8f18c5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:09:56.956Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "strace": "strace -- version 6.19"
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 cuanto.c cambiar.s -o cuanto && taskset -c 6 ./cuanto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tanda   a mano   swapcontext   (ns por cambio)\n    1      9.6         522.9\n    2      8.1         541.0\n    3      8.5         536.8\n    4      8.7         534.5\n    5      8.5         523.8\nun ucontext_t ocupa 968 bytes; lo que guarda cambiar, 56\n",
+      "errores": ""
+    },
+    {
+      "id": "llamadas",
+      "orden": "gcc -std=gnu23 -O2 -DVUELTAS=1000 cuanto.c cambiar.s -o pocas && strace -c -U name,calls ./pocas 2>&1 >/dev/null | grep -E 'calls|rt_sigprocmask'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "syscall              calls\nrt_sigprocmask       10001\n",
+      "errores": ""
+    }
+  ]
+}

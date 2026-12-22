@@ -5,12 +5,13 @@
  * Los bits se guardan en un entero grande con el byte de más peso delante. En el texto, los caracteres van uno
  * detrás de otro, y dentro de cada unidad, también el byte de más peso delante.
  */
+import { numeroEscrito } from '../../texto/numeros.ts';
 import { corto, decodificar, exacto, redondear, sesgoDe, vecino } from './coma-flotante.ts';
 import { leerDecimal, leerEntero } from './decimal.ts';
 import { ENTEROS, esEntero, esFlotante, esTexto, FLOTANTES, TEXTOS } from './formatos.ts';
 import type { TipoDeBytes, TipoDeTexto, TipoEntero, TipoFlotante } from './formatos.ts';
 import { bytesDeTexto, tramos } from './texto.ts';
-import type { Tramo } from './texto.ts';
+import type { Motivo, Tramo } from './texto.ts';
 
 export interface Patron {
   readonly bits: bigint;
@@ -80,25 +81,28 @@ const potencia = (base: number, exponente: number) =>
 const plural = (cuantos: number, uno: string, varios = `${uno}s`) =>
   `${cuantos} ${cuantos === 1 ? uno : varios}`;
 
-/** «−1.234,5 × 10⁻⁷» para lo que JavaScript escribe «-1234.5e-7»: coma, millares con punto y el signo menos. */
+const ESPECIAL = /^([+−-]?)(?:(nan)|inf(?:init[yo])?|∞)$/iu;
+
+/** «−12 345,5 × 10⁻⁷» para lo que JavaScript escribe «-12345.5e-7»: coma, millares aparte y el signo menos. */
 export function enEspanol(plano: string): string {
   const [mantisa = '', exponente] = plano.replace('-', '−').replace('Infinity', 'infinito').split('e');
   const [enteras = '', decimales] = mantisa.split('.');
-  const conMillares = enteras.replace(/(?<=\d)(?=(?:\d{3})+$)/gu, '.');
-  const cifras = decimales === undefined ? conMillares : `${conMillares},${decimales}`;
+  const separadas = enteras.replace(/\d+/u, (cifras) => numeroEscrito(BigInt(cifras)));
+  const cifras = decimales === undefined ? separadas : `${separadas},${decimales}`;
   if (exponente === undefined) return cifras;
   const diez = potencia(10, Number(exponente.replace('−', '-')));
   return /^−?1$/u.test(cifras) ? cifras.replace('1', diez) : `${cifras} ×\u00a0${diez}`;
 }
 
 /**
- * Lo que ha escrito una persona, como se escribe en el libro: «1e-45» es 10⁻⁴⁵ y «1024», 1.024. Lo que no es un
- * número decimal, o ya lleva sus puntos de millar, se queda igual.
+ * Lo que ha escrito una persona, como se escribe en el libro: «1e-45» es 10⁻⁴⁵; «65536», 65 536, y «-inf», −infinito. Lo
+ * que no es un número decimal se queda igual.
  */
 export function bienEscrito(escrito: string): string {
-  const plano = escrito.trim().replace('−', '-').replace(',', '.').toLowerCase();
-  const conMillares = /\.\d{3}$/u.test(escrito);
-  return !conMillares && /^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/u.test(plano) ? enEspanol(plano) : escrito;
+  const [especial, signo = '', nan] = ESPECIAL.exec(escrito.trim()) ?? [];
+  if (especial !== undefined) return nan === undefined ? `${/[−-]/u.test(signo) ? '−' : ''}infinito` : 'NaN';
+  const plano = escrito.replace(/\s/gu, '').replace('−', '-').replace(',', '.').toLowerCase();
+  return /^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/u.test(plano) ? enEspanol(plano) : escrito;
 }
 
 /** Con todas sus cifras si no pasan de `maximo`; si pasan, solo con `corte`. */
@@ -123,8 +127,6 @@ function limites(tipo: TipoEntero): { minimo: bigint; maximo: bigint } {
 const anchuraDe = (tipo: TipoEntero | TipoFlotante) =>
   esEntero(tipo) ? ENTEROS[tipo].anchura : 1 + FLOTANTES[tipo].exponente + FLOTANTES[tipo].fraccion;
 
-const ESPECIAL = /^([+−-]?)(?:(nan)|inf(?:init[yo])?|∞)$/iu;
-
 function patronFlotante(tipo: TipoFlotante, escrito: string): bigint | null {
   const formato = FLOTANTES[tipo];
   const [especial, signo = '', nan] = ESPECIAL.exec(escrito) ?? [];
@@ -135,6 +137,31 @@ function patronFlotante(tipo: TipoFlotante, escrito: string): bigint | null {
   }
   const decimal = leerDecimal(escrito);
   return decimal === null ? null : redondear(decimal, formato);
+}
+
+/**
+ * Lo que hay que saber si el número escrito no se parece al guardado: era demasiado pequeño y ha quedado un 0, o
+ * demasiado grande y ha quedado infinito. `null` si no ha pasado nada de eso.
+ */
+export function notaAlGuardar(tipo: TipoDeBytes, { bits }: Patron, escrito: string | null): string | null {
+  const decimal = escrito === null || !esFlotante(tipo) ? null : leerDecimal(escrito);
+  if (escrito === null || decimal === null || decimal.cifras === 0n || !esFlotante(tipo)) return null;
+  const { clase } = decodificar(bits, FLOTANTES[tipo]);
+  if (clase === 'cero')
+    return `${bienEscrito(escrito)} es demasiado pequeño para ${tipo}: el más cercano que tiene es el 0.`;
+  return clase === 'infinito'
+    ? `${bienEscrito(escrito)} es demasiado grande para ${tipo} y se guarda como infinito.`
+    : null;
+}
+
+/** Unos bytes escritos en hexadecimal, en el orden en el que se leen: «c0 ae». */
+export function patronDeBytes(tipo: TipoDeTexto, escrito: string): Patron | { readonly error: string } {
+  const limpio = escrito.replace(/\s/gu, '');
+  if (!/^(?:[\da-f]{2})+$/iu.test(limpio)) return { error: `«${escrito}» no son bytes en hexadecimal.` };
+  const cuantos = limpio.length / 2;
+  if (cuantos > MAXIMO_DE_BYTES) return { error: `Son ${cuantos} bytes y aquí caben ${MAXIMO_DE_BYTES}.` };
+  if (cuantos % TEXTOS[tipo] !== 0) return { error: 'En UTF-16 los bytes van de dos en dos.' };
+  return { bits: BigInt(`0x${limpio}`), anchura: 8 * cuantos };
 }
 
 /** Los bits con los que se guarda lo escrito, o por qué no se puede. */
@@ -232,16 +259,43 @@ function leerEnteroDe(tipo: TipoEntero, bits: bigint): Lectura {
   };
 }
 
+/** Los enteros hasta 2⁵³ se escriben con todas sus cifras: 65504 cabe justo en `float16`, y 65500 parecería otro. */
+const ENTERO_CON_SUS_CIFRAS = 2n ** 53n;
+
+function enteroExacto(mantisa: bigint, exponente: number): string | null {
+  const [entero, resto] =
+    exponente < 0
+      ? [mantisa >> BigInt(-exponente), mantisa % (1n << BigInt(-exponente))]
+      : [mantisa << BigInt(exponente), 0n];
+  return resto === 0n && entero > 0n && entero <= ENTERO_CON_SUS_CIFRAS ? String(entero) : null;
+}
+
+/** Cuánto hay que subir hasta el siguiente. Los dos vecinos están a una unidad del que tiene el hueco más pequeño. */
+function notaDeNormal(tipo: TipoFlotante, bits: bigint): string {
+  const formato = FLOTANTES[tipo];
+  const deLado = (sentido: 1 | -1) => {
+    const patron = vecino(bits, formato, sentido);
+    const otro = patron === null ? null : decodificar(patron, formato);
+    return otro?.clase === 'infinito' ? null : otro;
+  };
+  const siguiente = deLado(1);
+  if (siguiente === null) return `Es el mayor que cabe en ${tipo}. El siguiente patrón ya es infinito.`;
+  if (deLado(-1) === null) return `Es el menor que cabe en ${tipo}. El patrón anterior ya es −infinito.`;
+  const hueco = Math.min(decodificar(bits, formato).exponente, siguiente.exponente);
+  return `De aquí al siguiente ${tipo} hay ${enEspanol(exacto(1n, hueco, 3))}.`;
+}
+
 function leerFlotante(tipo: TipoFlotante, bits: bigint): Lectura {
   const formato = FLOTANTES[tipo];
   const { clase, negativo, guardado, fraccion, mantisa, exponente } = decodificar(bits, formato);
   const signo = unos(1, formato.exponente + formato.fraccion);
   const delExponente = unos(formato.exponente, formato.fraccion);
   const deLaFraccion = unos(formato.fraccion);
-  const valor = corto(bits, formato);
+  const finito = clase !== 'nan' && clase !== 'infinito';
+  const entero = finito ? enteroExacto(mantisa, exponente) : null;
+  const valor = entero === null ? corto(bits, formato) : `${negativo ? '-' : ''}${entero}`;
   const visibles = hasta(mantisa, exponente, CIFRAS_EXACTAS, CIFRAS_SI_SE_CORTA);
   const justo = `${negativo ? '-' : ''}${visibles}`;
-  const finito = clase !== 'nan' && clase !== 'infinito';
 
   const elSigno: Termino = {
     clase: 'signo',
@@ -280,10 +334,12 @@ function leerFlotante(tipo: TipoFlotante, bits: bigint): Lectura {
             },
           ];
   const notas: Readonly<Record<typeof clase, string>> = {
-    cero: negativo ? 'Es el cero negativo. Al compararlo con el 0 sale igual.' : 'Todos los bits están a 0.',
+    cero: negativo
+      ? 'Es el cero negativo. Al compararlo con el 0 sale igual.'
+      : `Todos los bits están a 0. Un exponente a cero cuenta como un 1 y quita el 1 de delante de la fracción: queda 0 × ${potencia(2, exponente + formato.fraccion)}.`,
     subnormal:
       'Es subnormal: con el exponente a cero, la potencia ya no baja más y la fracción va sin el 1 delante.',
-    normal: `De aquí al siguiente ${tipo} hay ${enEspanol(exacto(1n, exponente, 3))}.`,
+    normal: clase === 'normal' ? notaDeNormal(tipo, bits) : '',
     infinito: 'Aquí se llega al pasar del mayor número que cabe, o al dividir entre 0.',
     nan: 'No es ningún número. Sale al dividir 0 entre 0, y no es igual a nada, ni siquiera a sí mismo.',
   };
@@ -346,9 +402,32 @@ function bitsDelCodigo({ mascara, deMarca }: TramoConBits): readonly number[] {
   return bits;
 }
 
-function notaDeTexto(tipo: TipoDeTexto, leidos: readonly TramoConBits[]): string {
-  if (leidos.some(({ codigo }) => codigo === null))
-    return 'Hay bytes que no forman ningún carácter. Al leerlos se pone � en su lugar.';
+const primerByte = ({ bits, anchura }: Patron, { desde }: Tramo) =>
+  Number((bits >> BigInt(anchura - 8 * (desde + 1))) & 0xffn);
+
+/** Por qué estos bytes no son un carácter. El visor de bytes da los mismos motivos. */
+function porQueNo(motivo: Motivo, primero: number): string {
+  const cuantos = primero >= 0xf0 ? 4 : primero >= 0xe0 ? 3 : 2;
+  const motivos: Readonly<Record<Motivo, string>> = {
+    'continuacion-suelta': 'Empieza por 10, que es como sigue un carácter, y aquí no hay ninguno empezado.',
+    incompleto: `Aquí empieza un carácter de ${cuantos} bytes y falta alguno de los de detrás.`,
+    'demasiado-largo': 'Daría una forma más larga de lo necesario, y UTF-8 solo admite la más corta.',
+    sustituto: 'Daría media pareja de UTF-16, que no es ningún carácter.',
+    'fuera-de-unicode': 'Daría un número mayor que U+10FFFF, el último de Unicode.',
+    'no-empieza-nada': 'En UTF-8, ningún carácter lleva este byte.',
+    'segunda-suelta': 'Es la segunda unidad de una pareja, y delante no está la primera.',
+    'primera-suelta': 'Es la primera unidad de una pareja, y detrás no está la segunda.',
+  };
+  return motivos[motivo];
+}
+
+function notaDeTexto(tipo: TipoDeTexto, patron: Patron, leidos: readonly TramoConBits[]): string {
+  const roto = leidos.find(({ motivo }) => motivo !== null);
+  if (roto !== undefined && roto.motivo !== null) {
+    const byte = primerByte(patron, roto);
+    const cual = tipo === 'utf8' ? `El primero es ${byte.toString(16).padStart(2, '0')}. ` : '';
+    return `Hay bytes que no forman ningún carácter, y al leerlos se pone � en su lugar. ${cual}${porQueNo(roto.motivo, byte)}`;
+  }
   const largos = leidos.some(({ cuantos }) => cuantos > TEXTOS[tipo]);
   if (tipo === 'utf8')
     return largos
@@ -396,7 +475,7 @@ function leerTexto(tipo: TipoDeTexto, patron: Patron): Lectura {
             .slice(longitud(BigInt(tramo.codigo)))
             .reduce((todos, bit) => todos | (1n << BigInt(bit)), 0n),
     ),
-    nota: notaDeTexto(tipo, leidos),
+    nota: notaDeTexto(tipo, patron, leidos),
   };
 }
 
@@ -407,11 +486,18 @@ export function leerPatron(tipo: TipoDeBytes, patron: Patron): Lectura {
 
 // — Bit a bit ———————————————————————————————————————————————————————————————————————————
 
-function pesoEnTexto(tipo: TipoDeTexto, tramo: TramoConBits, bit: number): string {
-  const { codigo, cuantos, deMarca, mascara } = tramo;
-  if (codigo === null) return 'Este byte no forma ningún carácter.';
-  if (((deMarca >> BigInt(bit)) & 1n) === 0n)
-    return `Pesa ${enEspanol(String(2 ** bitsDelCodigo(tramo).indexOf(bit)))} en ${nombreDe(codigo)}.`;
+/** Lo que se resta a un código que pasa de U+FFFF antes de repartir sus bits entre las dos unidades. */
+const RESTADO_EN_UTF16 = 0x10000;
+
+function pesoEnTexto(tipo: TipoDeTexto, patron: Patron, tramo: TramoConBits, bit: number): string {
+  const { codigo, motivo, cuantos, deMarca, mascara } = tramo;
+  if (codigo === null) return motivo === null ? '' : porQueNo(motivo, primerByte(patron, tramo));
+  if (((deMarca >> BigInt(bit)) & 1n) === 0n) {
+    const peso = `Pesa ${enEspanol(String(2 ** bitsDelCodigo(tramo).indexOf(bit)))} en ${nombreDe(codigo)}.`;
+    return tipo === 'utf16' && codigo >= RESTADO_EN_UTF16
+      ? `${peso} A la suma de todos hay que añadirle ${enEspanol(String(RESTADO_EN_UTF16))}, que se restó antes de repartir los bits.`
+      : peso;
+  }
   const enElPrimero = mascara >> BigInt(bit + (8 * TEXTOS[tipo] - (bit % (8 * TEXTOS[tipo])))) === 0n;
   if (tipo === 'utf16')
     return enElPrimero
@@ -426,14 +512,33 @@ function pesoEnTexto(tipo: TipoDeTexto, tramo: TramoConBits, bit: number): strin
 function pesoEnNumero(tipo: TipoEntero | TipoFlotante, bit: number): string {
   if (esEntero(tipo)) {
     const { anchura, conSigno } = ENTEROS[tipo];
-    const peso = 1n << BigInt(bit);
-    return `Pesa ${enEspanol(String(conSigno && bit === anchura - 1 ? -peso : peso))}.`;
+    const resta = conSigno && bit === anchura - 1;
+    const peso = `${enEspanol(String((resta ? -1n : 1n) << BigInt(bit)))}, que es ${resta ? '−' : ''}${potencia(2, bit)}`;
+    return resta ? `Pesa ${peso}: en un entero con signo, el primer bit resta.` : `Pesa ${peso}.`;
   }
   const { exponente, fraccion } = FLOTANTES[tipo];
   if (bit === exponente + fraccion) return 'Un 1 lo hace negativo.';
-  if (bit >= fraccion) return `Pesa ${enEspanol(String(2 ** (bit - fraccion)))}.`;
+  if (bit >= fraccion)
+    return `Pesa ${enEspanol(String(2 ** (bit - fraccion)))}, que es ${potencia(2, bit - fraccion)}.`;
   const lugar = fraccion - bit;
-  return lugar > 10 ? `Pesa ${potencia(2, -lugar)}.` : `Pesa 1/${enEspanol(String(2 ** lugar))}.`;
+  return lugar > 10
+    ? `Pesa ${potencia(2, -lugar)}.`
+    : `Pesa 1/${enEspanol(String(2 ** lugar))}, que es ${potencia(2, -lugar)}.`;
+}
+
+/** Cómo se llama un bit. En un texto, por la dirección que lleva escrita debajo su byte o su unidad. */
+export function nombreDeBit(tipo: TipoDeBytes, { anchura }: Patron, bit: number): string {
+  if (!esTexto(tipo)) return `Bit ${bit}`;
+  const porUnidad = 8 * TEXTOS[tipo];
+  const direccion = Math.floor((anchura - 1 - bit) / porUnidad) * TEXTOS[tipo];
+  const donde = tipo === 'utf8' ? ` del byte +${direccion}` : ` de la unidad que empieza en +${direccion}`;
+  return `Bit ${bit % porUnidad}${anchura === porUnidad ? '' : donde}`;
+}
+
+/** Si al cambiar un bit el exponente se queda entero a unos, que es lo que lo convierte en infinito o en NaN. */
+function quedaReservado(tipo: TipoFlotante, antes: bigint, despues: bigint): boolean {
+  const esFinito = (bits: bigint) => !['infinito', 'nan'].includes(decodificar(bits, FLOTANTES[tipo]).clase);
+  return esFinito(antes) && !esFinito(despues);
 }
 
 /** Qué es un bit, cuánto pesa y qué valdría todo si ese bit fuera el otro. */
@@ -443,18 +548,23 @@ export function explicarBit(tipo: TipoDeBytes, patron: Patron, bit: number): str
   const nombre = campo === undefined || campo.nombre === '' ? '' : `, ${campo.nombre}`;
   const otro = { bits: bits ^ (1n << BigInt(bit)), anchura };
   const alReves = `Si fuera ${(bits >> BigInt(bit)) & 1n ? 0 : 1},`;
+  const quien = nombreDeBit(tipo, patron, bit);
   if (!esTexto(tipo)) {
+    if (campo?.clase === 'signo' && leerPatron(tipo, patron).valor === 'NaN')
+      return `${quien}${nombre}. En NaN no cambia nada: no es ni positivo ni negativo.`;
     const valor = enEspanol(leerPatron(tipo, otro).valor);
-    return `Bit ${bit}${nombre}. ${pesoEnNumero(tipo, bit)} ${alReves} el valor sería ${valor}.`;
+    const reservado =
+      esFlotante(tipo) && quedaReservado(tipo, bits, otro.bits)
+        ? ' El exponente quedaría entero a unos, y eso está reservado para el infinito y para NaN.'
+        : '';
+    return `${quien}${nombre}. ${pesoEnNumero(tipo, bit)} ${alReves} el valor sería ${valor}.${reservado}`;
   }
-  const porUnidad = 8 * TEXTOS[tipo];
-  const unidad = `${tipo === 'utf8' ? 'del byte' : 'de la unidad'} ${Math.floor((anchura - 1 - bit) / porUnidad)}`;
   const tramo = tramosDe(tipo, patron).find(({ mascara }) => (mascara >> BigInt(bit)) & 1n);
-  const peso = tramo === undefined ? '' : pesoEnTexto(tipo, tramo, bit);
+  const peso = tramo === undefined ? '' : pesoEnTexto(tipo, patron, tramo, bit);
   const leido = tramosDe(tipo, otro)
     .map(({ codigo }) => (codigo === null ? '\ufffd' : dibujoDe(codigo) || nombreDe(codigo)))
     .join('');
-  return `Bit ${bit % porUnidad} ${unidad}${nombre}. ${peso} ${alReves} se leería «${leido}».`;
+  return `${quien}${nombre}. ${peso} ${alReves} se leería «${leido}».`;
 }
 
 // — En la memoria ———————————————————————————————————————————————————————————————————————

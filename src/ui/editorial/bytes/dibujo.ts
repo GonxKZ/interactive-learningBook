@@ -4,7 +4,16 @@
  */
 import type { TipoDeBytes } from '#dominio/explicaciones/bytes/formatos.ts';
 import { esFlotante, TEXTOS, esTexto } from '#dominio/explicaciones/bytes/formatos.ts';
-import { enEspanol, enMemoria, mismaAnchura, mitadDe, regla } from '#dominio/explicaciones/bytes/valores.ts';
+import {
+  bienEscrito,
+  enEspanol,
+  enMemoria,
+  mismaAnchura,
+  mitadDe,
+  nombreDeBit,
+  notaAlGuardar,
+  regla,
+} from '#dominio/explicaciones/bytes/valores.ts';
 import type { Lectura, OrdenDeBytes, Patron } from '#dominio/explicaciones/bytes/valores.ts';
 
 export interface Estado {
@@ -21,10 +30,10 @@ export interface Estado {
 const escapar = (texto: string) => texto.replace(/[&<>"]/gu, (signo) => `&#${String(signo.charCodeAt(0))};`);
 
 export const hexadecimalDe = ({ bits, anchura }: Patron): string =>
-  bits
-    .toString(16)
-    .toUpperCase()
-    .padStart(anchura / 4, '0');
+  bits.toString(16).padStart(anchura / 4, '0');
+
+/** Los bytes uno a uno, en el orden en el que se leen: «c0 ae». */
+export const bytesSueltos = (patron: Patron): string => hexadecimalDe(patron).replace(/..(?=.)/gu, '$& ');
 
 export const bitDe = ({ bits }: Patron, bit: number): 0 | 1 => ((bits >> BigInt(bit)) & 1n ? 1 : 0);
 
@@ -32,23 +41,30 @@ export const bitDe = ({ bits }: Patron, bit: number): 0 | 1 => ((bits >> BigInt(
 export const valorVisible = (tipo: TipoDeBytes, { valor }: Lectura): string =>
   esTexto(tipo) ? valor : enEspanol(valor);
 
-/** El valor como lo escribiría el lector en la casilla: sin puntos de millar y con `e` para las potencias. */
+/** El valor como lo escribiría el lector en la casilla: con las cifras juntas y con `e` para las potencias. */
 export const valorEditable = (tipo: TipoDeBytes, { valor }: Lectura): string =>
   esTexto(tipo) ? valor : valor.replace('.', ',').replace('Infinity', 'infinito').replace('-', '−');
 
-/** Cómo se llama el dibujo entero para quien no lo ve. */
-export const titulo = (estado: Estado, lectura: Lectura): string =>
-  `${valorVisible(estado.tipo, lectura)} en ${estado.tipo}, bit a bit`;
+/** Cómo se llama el dibujo entero para quien no lo ve. Lo que no es texto se nombra por sus bytes. */
+export function titulo({ tipo, patron, escrito }: Estado, lectura: Lectura): string {
+  const roto = lectura.terminos.some(({ clase }) => clase === 'roto');
+  const deNumero = escrito === null || esTexto(tipo) ? valorVisible(tipo, lectura) : bienEscrito(escrito);
+  return `${roto ? bytesSueltos(patron) : deNumero} en ${tipo}, bit a bit`;
+}
+
+/** Lo que se dice del valor entero, debajo de la cuenta. */
+export const nota = ({ tipo, patron, escrito }: Estado, lectura: Lectura): string =>
+  notaAlGuardar(tipo, patron, escrito) ?? lectura.nota;
 
 export function campoDe({ campos, relleno }: Lectura, bit: number): { clase: string; sobra: boolean } {
   const tiene = (mascara: bigint) => ((mascara >> BigInt(bit)) & 1n) === 1n;
   return { clase: campos.find(({ mascara }) => tiene(mascara))?.clase ?? '', sobra: tiene(relleno) };
 }
 
-/** La dirección en la que queda el byte que empieza en el bit `bajo`, o vacío si el orden no cambia nada. */
+/** La dirección en la que queda el byte que empieza en el bit `bajo`, o vacío si no hay más que uno. */
 export function direccion({ tipo, patron, orden }: Estado, bajo: number): string {
   const cuantos = patron.anchura / 8;
-  return tieneOrden({ tipo, patron }) ? `+${enMemoria(tipo, cuantos, orden, cuantos - 1 - bajo / 8)}` : '';
+  return cuantos > 1 ? `+${enMemoria(tipo, cuantos, orden, cuantos - 1 - bajo / 8)}` : '';
 }
 
 /**
@@ -64,7 +80,7 @@ export function tira(estado: Estado, lectura: Lectura): string {
   const casilla = (bit: number) => {
     const { clase, sobra } = campoDe(lectura, bit);
     const valor = bitDe(patron, bit);
-    return `<button type="button" class="by-bit" disabled data-pieza="bit-${bit}" data-bit="${bit}" data-v="${valor}" data-campo="${clase}"${sobra ? ' data-sobra' : ''} tabindex="${bit === anchura - 1 ? 0 : -1}" aria-label="Bit ${bit}: ${valor}"><span class="by-cero">0</span><span class="by-uno">1</span></button>`;
+    return `<button type="button" class="by-bit" disabled data-pieza="bit-${bit}" data-bit="${bit}" data-v="${valor}" data-campo="${clase}"${sobra ? ' data-sobra' : ''} tabindex="${bit === anchura - 1 ? 0 : -1}" aria-label="${nombreDeBit(tipo, patron, bit)}: ${valor}"><span class="by-cero">0</span><span class="by-uno">1</span></button>`;
   };
   const byte = (lugar: number) => {
     const primero = anchura - 1 - 8 * lugar;

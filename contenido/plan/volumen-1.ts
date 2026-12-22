@@ -1250,7 +1250,7 @@ const errorNumerico = planificar({
     {
       id: 'sumar-bien',
       compromiso:
-        'Cómo se suma mejor por parejas y con la suma compensada de Kahan, y qué cota de error garantiza para esta el teorema 8 de Goldberg.',
+        'Cómo se suma mejor por parejas y con la suma compensada de Kahan, qué cota de error garantiza para esta el teorema 8 de Goldberg y con qué listas falla.',
     },
     {
       id: 'fma',
@@ -1265,7 +1265,7 @@ const errorNumerico = planificar({
     {
       id: 'reproducibilidad',
       compromiso:
-        'Por qué el mismo programa da bits distintos según el orden de las sumas, el número de hilos, el uso de FMA o la precisión extendida del x87, y qué cambia en una GPU de NVIDIA, donde cada instrucción lleva su modo de redondeo y no hay banderas de excepción de IEEE 754.',
+        'Por qué el mismo programa da bits distintos según el orden de las sumas, el número de hilos, el uso de FMA, la precisión extendida del x87 o la biblioteca que calcula los senos, y qué cambia en una GPU de NVIDIA, donde cada instrucción lleva su modo de redondeo y no hay banderas de excepción de IEEE 754.',
     },
     {
       id: 'formatos-pequenos',

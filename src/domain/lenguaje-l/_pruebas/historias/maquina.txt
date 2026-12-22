@@ -23,9 +23,9 @@ Ejecutar `LLAMA`
 Ejecutar `CONST` con `0`
   `CONST` deja `0` en la pila.
 Ejecutar `CLAUSURA` con `fn`
-  `CLAUSURA` crea una función y apunta en qué celdas están las variables que se lleva.
+  `CLAUSURA` crea una función que se lleva `n` y apunta en qué celda está.
 Ejecutar `DEVUELVE`
-  `DEVUELVE` cierra el marco, quita de la pila todo lo que era suyo y deja `fn`.
+  `DEVUELVE` muda a su celda `n`, porque una función se la llevó y puede seguir usándola. Después cierra el marco, quita de la pila todo lo que era suyo y deja `fn`.
 Ejecutar `CONST` con `0`
   `CONST` deja `0` en la pila.
 Ejecutar `CONST` con `2`
@@ -165,7 +165,7 @@ Terminar con `principal`
 
 --- Tras el paso 16
 presupuesto: Presupuesto = 2 de 1 000 000
-  Cada llamada a una función y cada vuelta de un `para` gastan una unidad. El anfitrión da el presupuesto entero en cada llamada que hace.
+  Gastan una unidad cada llamada a una función del programa, cada vuelta de un `para` y cada 64 bytes de texto que se unen, se comparan o se escriben. El anfitrión da el presupuesto entero en cada llamada que hace.
   [quedan: 999 998]
   [niveles abiertos: 11]
 salida: Salida = 0 líneas
@@ -193,7 +193,7 @@ celda-0: Celda 1 = `0`
 
 --- Tras el paso 40
 presupuesto: Presupuesto = 4 de 1 000 000
-  Cada llamada a una función y cada vuelta de un `para` gastan una unidad. El anfitrión da el presupuesto entero en cada llamada que hace.
+  Gastan una unidad cada llamada a una función del programa, cada vuelta de un `para` y cada 64 bytes de texto que se unen, se comparan o se escriben. El anfitrión da el presupuesto entero en cada llamada que hace.
   [quedan: 999 996]
   [niveles abiertos: 11]
 salida: Salida = 0 líneas
@@ -225,7 +225,7 @@ celda-0: Celda 1 = `2`
 
 --- Tras el paso -1
 presupuesto: Presupuesto = 0 de 1 000 000
-  Cada llamada a una función y cada vuelta de un `para` gastan una unidad. El anfitrión da el presupuesto entero en cada llamada que hace.
+  Gastan una unidad cada llamada a una función del programa, cada vuelta de un `para` y cada 64 bytes de texto que se unen, se comparan o se escriben. El anfitrión da el presupuesto entero en cada llamada que hace.
   [quedan: 1 000 000]
   [niveles abiertos: 0]
 salida: Salida = 1 línea
@@ -234,5 +234,3 @@ salida: Salida = 1 línea
       Cada llamada a `escribe` añade una línea.
 pila: La pila = vacía
   Aquí se dejan los valores y de aquí los sacan las operaciones. Ahora no hay ninguna función en marcha.
-celda-0: Celda 1 = `4`
-  Está cerrada: la variable ya no está en la pila, y su valor vive aquí.

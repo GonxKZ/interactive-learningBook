@@ -98,10 +98,17 @@ export type OperacionUnaria = keyof typeof OPERACIONES_DE_UNO;
 export const BYTES_POR_UNIDAD = 64;
 const unidades = (bytes: number): number => Math.floor(bytes / BYTES_POR_UNIDAD);
 
+/** Los bytes del texto que menos ocupa. De uno mucho más largo que el otro no se mira más que el principio. */
+function bytesDelCorto(a: string, b: string): number {
+  // Un carácter de JavaScript ocupa entre uno y tres bytes, así que con esto basta para saber cuál es el corto.
+  const hasta = 3 * Math.min(a.length, b.length);
+  return Math.min(bytesDeTexto(a.slice(0, hasta)), bytesDeTexto(b.slice(0, hasta)));
+}
+
 /** Lo que gasta una operación, que es cero salvo si copia o compara textos. */
 export function gastoDe(operacion: OperacionBinaria, a: Valor, b: Valor): number {
   if (operacion === 'UNE') return unidades(bytesDeTexto(texto(a)) + bytesDeTexto(texto(b)));
-  if (operacion === 'IGUAL_T') return unidades(Math.min(bytesDeTexto(texto(a)), bytesDeTexto(texto(b))));
+  if (operacion === 'IGUAL_T') return unidades(bytesDelCorto(texto(a), texto(b)));
   return 0;
 }
 

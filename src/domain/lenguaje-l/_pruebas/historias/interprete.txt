@@ -21,11 +21,11 @@ Entrar en el bloque
 Entrar en `sea c = contador();`
   Antes de dar valor a `c` hay que calcular `contador()`.
 Entrar en `contador()`
-  Para la llamada `contador()` solo hace falta la función.
+  Para la llamada `contador()` hace falta antes la función `contador`.
 Entrar en `contador`
   `contador` vale `fn contador`.
 Acabar `contador()`
-  Abre una llamada a `contador`. Sus variables empiezan de cero, y las de quien llama se quedan esperando.
+  Abre una llamada a `contador`. Las variables de quien llama se quedan esperando.
 Entrar en el bloque
   Entra en el bloque. Tiene 2 sentencias, que se hacen en orden.
 Entrar en `var n = 0;`
@@ -37,7 +37,7 @@ Acabar `var n = 0;`
 Entrar en `devuelve fn() -> Ent { n = n + dos; dev…`
   Antes de volver hay que calcular `fn() -> Ent { n = n + dos; devuelve n; }`.
 Entrar en `fn() -> Ent { n = n + dos; devuelve n; }`
-  Crea la función y le da las celdas de las variables que usa de fuera. Su cuerpo no se ejecuta todavía.
+  Crea la función y le da la celda de `n`, que usa de fuera. Su cuerpo no se ejecuta todavía.
 Acabar `devuelve fn() -> Ent { n = n + dos; dev…`
   Vuelve de la función con `fn`.
 Acabar `sea c = contador();`
@@ -75,11 +75,11 @@ Entrar en el bloque
 Entrar en `c();`
   Calcula `c()` por lo que hace, no por lo que vale.
 Entrar en `c()`
-  Para la llamada `c()` solo hace falta la función.
+  Para la llamada `c()` hace falta antes la función `c`.
 Entrar en `c`
   `c` vale `fn`.
 Acabar `c()`
-  Abre una llamada a una función sin nombre. Sus variables empiezan de cero, y las de quien llama se quedan esperando.
+  Abre una llamada a una función sin nombre. Las variables de quien llama se quedan esperando.
 Entrar en el bloque
   Entra en el bloque. Tiene 2 sentencias, que se hacen en orden.
 Entrar en `n = n + dos;`
@@ -139,11 +139,11 @@ Entrar en `escribe(texto(c()))`
 Entrar en `texto(c())`
   Para la llamada `texto(c())` hace falta antes el argumento `c()`.
 Entrar en `c()`
-  Para la llamada `c()` solo hace falta la función.
+  Para la llamada `c()` hace falta antes la función `c`.
 Entrar en `c`
   `c` vale `fn`.
 Acabar `c()`
-  Abre una llamada a una función sin nombre. Sus variables empiezan de cero, y las de quien llama se quedan esperando.
+  Abre una llamada a una función sin nombre. Las variables de quien llama se quedan esperando.
 Entrar en el bloque
   Entra en el bloque. Tiene 2 sentencias, que se hacen en orden.
 Entrar en `n = n + dos;`
@@ -187,7 +187,7 @@ Terminar con `principal`
 
 --- Tras el paso 24
 presupuesto: Presupuesto = 2 de 1 000 000
-  Cada llamada a una función y cada vuelta de un `para` gastan una unidad. El anfitrión da el presupuesto entero en cada llamada que hace.
+  Gastan una unidad cada llamada a una función del programa, cada vuelta de un `para` y cada 64 bytes de texto que se unen, se comparan o se escriben. El anfitrión da el presupuesto entero en cada llamada que hace.
   [quedan: 999 998]
   [niveles abiertos: 11]
 salida: Salida = 0 líneas
@@ -221,7 +221,7 @@ celda-0: Celda 1 = `0`
 
 --- Tras el paso 60
 presupuesto: Presupuesto = 5 de 1 000 000
-  Cada llamada a una función y cada vuelta de un `para` gastan una unidad. El anfitrión da el presupuesto entero en cada llamada que hace.
+  Gastan una unidad cada llamada a una función del programa, cada vuelta de un `para` y cada 64 bytes de texto que se unen, se comparan o se escriben. El anfitrión da el presupuesto entero en cada llamada que hace.
   [quedan: 999 995]
   [niveles abiertos: 11]
 salida: Salida = 0 líneas
@@ -279,12 +279,10 @@ celda-0: Celda 1 = `2`
 
 --- Tras el paso -1
 presupuesto: Presupuesto = 0 de 1 000 000
-  Cada llamada a una función y cada vuelta de un `para` gastan una unidad. El anfitrión da el presupuesto entero en cada llamada que hace.
+  Gastan una unidad cada llamada a una función del programa, cada vuelta de un `para` y cada 64 bytes de texto que se unen, se comparan o se escriben. El anfitrión da el presupuesto entero en cada llamada que hace.
   [quedan: 1 000 000]
   [niveles abiertos: 0]
 salida: Salida = 1 línea
   Lo que el programa ha escrito hasta ahora con `escribe`. Si después falla, no se borra.
     salida-1: Línea 1 = `4`
       Cada llamada a `escribe` añade una línea.
-celda-0: Celda 1 = `4`
-  Guarda una variable que usan varias funciones. Así sigue viva aunque termine la llamada que la declaró.

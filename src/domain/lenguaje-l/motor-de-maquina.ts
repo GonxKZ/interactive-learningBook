@@ -12,7 +12,7 @@ import {
 import { codigo, enumerar } from './errores.ts';
 import type { Sitio } from './fallos.ts';
 import { numeroDe, pieza } from './guion.ts';
-import { nucleoDeMaquina, type Maquina } from './maquina-virtual.ts';
+import { nucleoDeMaquina, valorDeCelda, type Maquina } from './maquina-virtual.ts';
 import { cifrasDeCampos, motorDeEjecucion, type MotorDeEjecucion } from './motor-de-ejecucion.ts';
 import { OPERACIONES, type OperacionBinaria } from './operaciones.ts';
 import type { ProgramaPreparado } from './preparar.ts';
@@ -35,6 +35,10 @@ export interface DetalleDeInstruccion {
   readonly saca: readonly string[];
   /** Lo que ha dejado encima. */
   readonly mete: readonly string[];
+  /** Las variables que se han mudado de la pila a su celda. */
+  readonly muda: readonly string[];
+  /** Las variables de fuera que se lleva la función que acaba de crear. */
+  readonly lleva: readonly string[];
 }
 
 interface Lugar {
@@ -124,6 +128,21 @@ function cuantosQuita(antes: Maquina, { nombre, operandos }: InstruccionLeida): 
   return QUITA[nombre] ?? 0;
 }
 
+/** Las variables cuya celda estaba abierta y ahora está cerrada. */
+function mudadas(antes: Maquina, despues: Maquina, { funcion, leida }: Lugar): readonly string[] {
+  const base = antes.marcos.at(-1)?.base ?? 0;
+  return antes.celdas.flatMap((celda, numero) => {
+    if (celda.clase === 'cerrada' || despues.celdas[numero]?.clase === 'abierta') return [];
+    const variable = variableEn(funcion, celda.lugar - base, leida.donde);
+    return variable === undefined ? [] : [nombrar(variable)];
+  });
+}
+
+function capturasDe({ comprobado }: ProgramaPreparado, valor: Valor | undefined): readonly string[] {
+  if (typeof valor !== 'object' || valor?.clase !== 'clausura') return [];
+  return buscar(comprobado.nombres.funciones, valor.funcion).capturas.map(({ nombre }) => codigo(nombre));
+}
+
 function detallar(antes: Maquina, despues: Maquina, preparado: ProgramaPreparado): DetalleDeInstruccion {
   const lugar = lugarActual(antes, preparado);
   if (lugar === null) throw new TypeError('No hay ninguna instrucción que contar.');
@@ -140,6 +159,8 @@ function detallar(antes: Maquina, despues: Maquina, preparado: ProgramaPreparado
     ...buscar(funcion.origenes, leida.donde),
     saca: antes.pila.slice(quedan).map(mostrarValor),
     mete: despues.pila.slice(quedan).map(mostrarValor),
+    muda: mudadas(antes, despues, lugar),
+    lleva: leida.nombre === 'CLAUSURA' ? capturasDe(preparado, despues.pila.at(-1)) : [],
   };
 }
 
@@ -172,8 +193,13 @@ const CON_DOS: Readonly<Record<OperacionBinaria, string>> = {
   MAYOR_IG_N: 'es mayor o igual que',
 };
 
+const mudanza = (variables: readonly string[]): string =>
+  variables.length === 1
+    ? `muda a su celda ${enumerar(variables)}, porque una función se la llevó y puede seguir usándola`
+    : `muda a sus celdas ${enumerar(variables)}, porque hay funciones que se las llevaron y pueden seguir usándolas`;
+
 /** Qué hace la instrucción, sin su nombre delante. */
-function efectoDe({ nombre, glosa, saca, mete, salta }: DetalleDeInstruccion): string {
+function efectoDe({ nombre, glosa, saca, mete, salta, muda, lleva }: DetalleDeInstruccion): string {
   const de = saca.map(codigo);
   const [primero = '', segundo = ''] = de;
   const pone = codigo(mete.at(-1) ?? '');
@@ -202,7 +228,9 @@ function efectoDe({ nombre, glosa, saca, mete, salta }: DetalleDeInstruccion): s
     case 'CAPTURA_GUARDA':
       return `saca ${primero} y lo guarda en la celda de ${que}`;
     case 'CIERRA_CAPTURA':
-      return `muda ${primero} de la pila a su celda, porque otra función todavía usa esa variable`;
+      return muda.length === 0
+        ? `quita ${primero} de la pila. Era de una variable que ninguna función ha llegado a llevarse`
+        : `${mudanza(muda)}. En la pila ya no está`;
     case 'NEG_E':
     case 'NEG_N':
       return `saca ${primero}, le cambia el signo y deja ${pone}`;
@@ -227,7 +255,9 @@ function efectoDe({ nombre, glosa, saca, mete, salta }: DetalleDeInstruccion): s
     case 'CAMPO':
       return `saca la estructura y deja su campo ${que}: ${pone}`;
     case 'CLAUSURA':
-      return `crea una función y apunta en qué celdas están las variables que se lleva`;
+      return lleva.length === 0
+        ? 'crea una función que no se lleva ninguna variable de fuera'
+        : `crea una función que se lleva ${enumerar(lleva)} y apunta en qué ${lleva.length === 1 ? 'celda está' : 'celdas están'}`;
     case 'LLAMA':
       return mete.length === 0
         ? 'abre un marco nuevo para la función, con sus argumentos como primeras variables'
@@ -235,7 +265,7 @@ function efectoDe({ nombre, glosa, saca, mete, salta }: DetalleDeInstruccion): s
     case 'NATIVA':
       return `llama a ${que}${de.length === 0 ? '' : ` con ${enumerar(de)}`} y deja ${pone}`;
     case 'DEVUELVE':
-      return `cierra el marco, quita de la pila todo lo que era suyo y deja ${pone}`;
+      return `${muda.length === 0 ? '' : `${mudanza(muda)}. Después `}cierra el marco, quita de la pila todo lo que era suyo y deja ${pone}`;
     case 'SACA':
       return `quita ${primero}, que ya no hace falta`;
   }
@@ -402,11 +432,11 @@ function examinar(maquina: Maquina, preparado: ProgramaPreparado, id: IdPieza): 
   if (deMarco !== null) return examinarMarco(maquina, preparado, id, deMarco);
   const deCelda = numeroDe(id, 'celda');
   const celda = deCelda === null ? undefined : maquina.celdas[deCelda];
-  if (celda === undefined) return null;
-  const valor = celda.clase === 'abierta' ? (maquina.pila[celda.lugar] ?? null) : celda.valor;
+  if (deCelda === null || celda === undefined) return null;
+  const valor = valorDeCelda(maquina, deCelda);
   return pieza({
     id,
-    nombre: `Celda ${(deCelda ?? 0) + 1}`,
+    nombre: `Celda ${deCelda + 1}`,
     valor: codigo(mostrarValor(valor)),
     explicacion:
       celda.clase === 'abierta'
@@ -436,6 +466,7 @@ export const motorDeMaquina: MotorDeEjecucion<Maquina, DetalleDeInstruccion> = m
     const lugar = lugarActual(maquina, preparado);
     return lugar === null ? null : buscar(lugar.funcion.origenes, lugar.leida.donde).sitio;
   },
+  compartidas: (maquina) => maquina.celdas.map((_, numero) => valorDeCelda(maquina, numero)),
   detallar,
   anunciar: (maquina, preparado) => {
     const lugar = lugarActual(maquina, preparado);

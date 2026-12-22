@@ -1548,7 +1548,6 @@ const sobrevivirAUnApagon = planificar({
   dialogaCon: ['archivos-en-memoria', 'motor-de-almacenamiento', 'arboles-lsm', 'transacciones'],
   hiperaristas: ['he-distributed-systems-and-system-design'],
   instrumentos: ['ins-corte-de-luz-en-el-diario'],
-  rayosx: ['rx-guardar-sin-fsync'],
   terminos: ['registro-por-diario'],
   fuentes: [
     '03-libro-2023-ostep-39-file-intro',

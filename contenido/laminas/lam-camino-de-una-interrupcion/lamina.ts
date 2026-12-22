@@ -1,5 +1,6 @@
 import type { Pieza } from '#dominio/anatomia/anatomia.ts';
 import type { Lamina } from '#dominio/anatomia/lamina.ts';
+import type { Relacion } from '#dominio/anatomia/relacion.ts';
 
 const arm = (lugar: string) => ({ recurso: 'arm-2010-cortex-m4-dgug', lugar });
 const brown = (lugar: string) => ({ recurso: 'brown-2016-discovering-stm32', lugar });
@@ -32,6 +33,12 @@ const QUE_PASA_SIN: Readonly<Record<string, Pick<Pieza, 'porQue' | 'sinElla'>>> 
   },
 };
 
+const AL_VOLVER: Readonly<Record<string, { readonly tipo: 'alimenta'; readonly explicacion: string }>> = {
+  lr: { tipo: 'alimenta', explicacion: 'La función interrumpida vuelve por esta dirección cuando termina.' },
+  pc: { tipo: 'alimenta', explicacion: 'Dice cuál es la siguiente instrucción.' },
+  xpsr: { tipo: 'alimenta', explicacion: 'Con estas banderas decide el salto que venía después.' },
+};
+
 const palabras: readonly Pieza[] = APILADAS.map(([id, nombre, queEs], i) => ({
   id: `marco-${id}`,
   padre: 'marco',
@@ -50,6 +57,16 @@ const palabras: readonly Pieza[] = APILADAS.map(([id, nombre, queEs], i) => ({
       cita: arm('fig. 2-3, p. 2-27'),
     },
   ],
+}));
+
+/** Para qué le sirve al programa cada palabra cuando vuelve. */
+const relacionesDelMarco: readonly Relacion[] = APILADAS.map(([id, nombre]) => ({
+  desde: `marco-${id}`,
+  hacia: 'programa',
+  ...(AL_VOLVER[id] ?? {
+    tipo: 'copia',
+    explicacion: `Lo que el programa tenía en ${nombre} cuando llegó el aviso.`,
+  }),
 }));
 
 const lamina: Lamina = {
@@ -410,12 +427,7 @@ const lamina: Lamina = {
       explicacion:
         'Al saltar a este número, el procesador saca las ocho palabras y las devuelve a sus registros.',
     },
-    {
-      tipo: 'alimenta',
-      desde: 'marco-pc',
-      hacia: 'programa',
-      explicacion: 'Dice cuál es la siguiente instrucción.',
-    },
+    ...relacionesDelMarco,
     {
       tipo: 'invalida',
       desde: 'manejador',

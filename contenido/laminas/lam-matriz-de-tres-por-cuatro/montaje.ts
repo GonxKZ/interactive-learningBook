@@ -128,7 +128,7 @@ function ficha(una: Expresion, lugar: number, { mirada, desplegada }: Estado): r
   const cogida = mirada === id;
   const pieza = `expresiones/${id}`;
   const x = (lugar - (EXPRESIONES.length - 1) / 2) * ATRIL.paso;
-  const [y, z] = cogida ? [2.4, ATRIL.z + 1.2] : [0.35, ATRIL.z];
+  const [y, z] = cogida ? [2.4, ATRIL.z + 1.2] : [0.55, ATRIL.z];
   const [pieX, pieZ] = sitioDe(una.fila, una.desplaza, desplegada);
   const pie: V3 = [pieX, SUELO + TARJETA.alto, pieZ - 0.4];
   return [
@@ -150,7 +150,8 @@ function ficha(una: Expresion, lugar: number, { mirada, desplegada }: Estado): r
       pieza,
       forma: 'hilo',
       en: pie,
-      hasta: cogida ? [x, y, z + 0.3] : [pie[0], pie[1] + 0.01, pie[2]],
+      // Sale del canto de abajo de la ficha, para no tachar lo que pone.
+      hasta: cogida ? [x, y - 0.42, z + 0.27] : [pie[0], pie[1] + 0.01, pie[2]],
       radio: cogida ? 0.035 : 0.001,
       // Salta por encima de las filas que tenga delante en vez de atravesarlas.
       arco: cogida ? 1.2 : 0,

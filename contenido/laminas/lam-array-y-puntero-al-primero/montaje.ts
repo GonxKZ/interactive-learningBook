@@ -56,7 +56,7 @@ export const BYTE = 0.4;
 const MESA = 0.3;
 const TARJETA = { alto: 0.14, fondo: 1.2 } as const;
 const ATRIL = { z: -4.4, ancho: 17, paso: 2.8 } as const;
-const FICHA = { ancho: 2.6, fondo: 1, inclinada: 58 } as const;
+const FICHA = { ancho: 2.6, fondo: 1, inclinada: 58, alto: 0.55 } as const;
 const FUNCION: V3 = [-4.8, 0, 4.6];
 /** Primero salen las fichas, que no sujetan nada, y al final los bytes, que están debajo de todo. */
 const TURNOS = { fichas: 0, parametro: 0.2, final: 0.35, elementos: 0.5, bytes: 0.8 } as const;
@@ -127,7 +127,8 @@ const FIJOS: readonly Solido[] = [
     mide: [6.4, 0.05, 2.6],
     material: 'papel',
     tono: -0.2,
-    aparte: [0, 0, 1.6],
+    // La caja se queda donde está, con su hilo, y de debajo sale la hoja de la función.
+    aparte: [0, 0, 1.3],
     turno: TURNOS.parametro,
     impresos: [{ texto: 'int suma(int v[])', en: [0, 0.95], cuerpo: 0.4, letra: 'codigo' }],
   },
@@ -138,8 +139,6 @@ const FIJOS: readonly Solido[] = [
     en: [FUNCION[0], 0.05, FUNCION[2] - 0.25],
     mide: [PUNTERO * BYTE, MESA, 1.3],
     material: 'carton',
-    aparte: [0, 0.8, 1.6],
-    turno: TURNOS.parametro,
     impresos: [{ texto: 'v', en: [0, 0], cuerpo: 0.6, letra: 'codigo' }],
   },
 ];
@@ -147,37 +146,36 @@ const FIJOS: readonly Solido[] = [
 /** La tarjeta de un entero. Se enciende lo que señala la expresión que el lector tiene en la mano. */
 function elemento(i: number, { mirada, bytes }: Estado): Solido {
   const { desde, hasta } = cubiertos(mirada);
-  const seAbre = i === 1;
-  const levantada = seAbre && bytes;
+  const levantada = i === 1 && bytes;
   return {
     id: `elemento-${i}`,
     pieza: `array/elemento-${i}`,
     forma: 'caja',
-    // Debajo de la del segundo van las tarjetas de sus bytes, y por eso es más fina.
-    en: [xDe(INT * i + INT / 2), MESA + (seAbre ? 0.1 : 0) + (levantada ? 1.9 : 0), 0],
-    mide: [INT * BYTE - 0.1, seAbre ? TARJETA.alto - 0.1 : TARJETA.alto, TARJETA.fondo],
+    en: [xDe(INT * i + INT / 2), MESA + (levantada ? 1.9 : 0), 0],
+    mide: [INT * BYTE - 0.1, TARJETA.alto, TARJETA.fondo],
     material: 'papel',
     tono: 0.2,
     luz: INT * i >= desde && INT * i < hasta ? 1 : 0.1,
-    aparte: [0, seAbre ? 2.6 : 1.4, 0],
+    aparte: [0, 1.4, 0],
     turno: TURNOS.elementos,
     impresos: [{ texto: String(10 + i), en: [0, 0], cuerpo: 0.55, letra: 'codigo' }],
   };
 }
 
-/** El 11 en memoria, con el byte que menos pesa delante. */
-const BYTES_DEL_SEGUNDO: readonly Solido[] = ['0b', '00', '00', '00'].map((texto, i) => ({
-  id: `byte-${i}`,
-  pieza: `array/elemento-1/byte-${i}`,
-  forma: 'caja',
-  en: [xDe(INT + i + 0.5), MESA, 0],
-  mide: [BYTE - 0.05, 0.1, TARJETA.fondo],
-  material: 'papel',
-  luz: 0.4,
-  aparte: [(i - 1.5) * 0.25, 0.8, 0],
-  turno: TURNOS.bytes,
-  impresos: [{ texto, en: [0, 0], cuerpo: 0.25, letra: 'codigo' }],
-}));
+/** El 11 en memoria, con el byte que menos pesa delante. Está metido en la tira y sube cuando se levanta su tarjeta. */
+const bytesDelSegundo = ({ bytes }: Estado): readonly Solido[] =>
+  ['0b', '00', '00', '00'].map((texto, i) => ({
+    id: `byte-${i}`,
+    pieza: `array/elemento-1/byte-${i}`,
+    forma: 'caja',
+    en: [xDe(INT + i + 0.5), bytes ? MESA : 0.03, 0],
+    mide: [BYTE - 0.05, 0.1, TARJETA.fondo],
+    material: 'papel',
+    luz: 0.4,
+    aparte: [(i - 1.5) * 0.15 + 1.3, 0.4, 2.3],
+    turno: TURNOS.bytes,
+    impresos: [{ texto, en: [0, 0], cuerpo: 0.25, letra: 'codigo' }],
+  }));
 
 /** Un hilo recogido en su pie, o tendido hasta quien guarda o calcula la dirección. */
 const hilo = (id: string, pieza: string, pie: V3, mano: V3, tendido: boolean): Solido => ({
@@ -194,7 +192,7 @@ const hilo = (id: string, pieza: string, pie: V3, mano: V3, tendido: boolean): S
 function ficha({ id, codigo, byte }: Expresion, lugar: number, { mirada }: Estado): readonly Solido[] {
   const cogida = mirada === id;
   const x = (lugar - (EXPRESIONES.length - 1) / 2) * ATRIL.paso;
-  const [y, z] = cogida ? [1.6, ATRIL.z + 0.9] : [0.35, ATRIL.z];
+  const [y, z] = cogida ? [1.8, ATRIL.z + 0.9] : [FICHA.alto, ATRIL.z];
   const pieza = `expresiones/${id}`;
   const papel: Solido = {
     id: `ficha-${id}`,
@@ -216,7 +214,8 @@ function ficha({ id, codigo, byte }: Expresion, lugar: number, { mirada }: Estad
     dentro ? MESA + TARJETA.alto : 0.03,
     -TARJETA.fondo / 2,
   ];
-  return [papel, hilo(`hilo-${id}`, pieza, pie, [x, y, z + 0.3], cogida)];
+  // El hilo sale del canto de abajo, para no tachar lo que pone en la ficha.
+  return [papel, hilo(`hilo-${id}`, pieza, pie, [x, y - 0.42, z + 0.27], cogida)];
 }
 
 /** Lo que abarca aquello a lo que se apunta, estirado delante del array. */
@@ -227,7 +226,8 @@ function cinta({ mirada }: Estado): Solido {
   return {
     id: 'cinta',
     forma: 'caja',
-    en: [xDe((desde + hasta) / 2), 0, 1.6],
+    // Sin nada que medir, se queda guardada dentro del cartón.
+    en: [xDe((desde + hasta) / 2) + (bytes === 0 ? 0.3 : 0), bytes === 0 ? 0.1 : 0, bytes === 0 ? 0 : 1.6],
     mide: [Math.max(bytes * BYTE - 0.1, 0.02), 0.1, 0.55],
     material: 'papel',
     luz: bytes === 0 ? 0 : 0.8,
@@ -249,11 +249,11 @@ const hiloDelParametro = ({ mirada }: Estado): Solido => ({
 
 export const montaje = (estado: Estado): Montaje => ({
   metros: 1e-2,
-  pose: { mira: [0, 0.6, 0], distancia: 27, grados: -14, altura: 44 },
+  pose: { mira: [0, 0.6, 0.5], distancia: 28, grados: -14, altura: 44 },
   solidos: [
     ...FIJOS,
     ...LUGARES.map((i) => elemento(i, estado)),
-    ...BYTES_DEL_SEGUNDO,
+    ...bytesDelSegundo(estado),
     ...EXPRESIONES.flatMap((una, lugar) => ficha(una, lugar, estado)),
     hiloDelParametro(estado),
     cinta(estado),

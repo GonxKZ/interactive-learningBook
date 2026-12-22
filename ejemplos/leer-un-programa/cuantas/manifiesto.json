@@ -1,0 +1,14 @@
+{
+  "id": "leer-un-programa/cuantas",
+  "titulo": "La caja dibujada con el número de partículas de cada casilla",
+  "archivos": ["cuantas.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar con el estado final de las cuatro partículas",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 cuantas.c -o cuantas && ./cuantas",
+      "espera": { "clase": "exito", "salida": { "patron": "^\\.2\\.\\.\\.\\.\\.11\\.$" } }
+    }
+  ],
+  "determinista": true
+}

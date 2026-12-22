@@ -1,0 +1,50 @@
+{
+  "id": "isa-y-microarquitectura/otro-acuerdo",
+  "huella": "c892c71fcea0bff7b6859399823914cd0fb06bab5e9f496ce5030f265087b33e",
+  "huellas": {
+    "manifiesto": "70ca8349050ba69cf291fb7d07dbe5557ed14a55a40f38c791ddb21ec13c2724",
+    "archivos": [
+      {
+        "nombre": "resta.c",
+        "huella": "5b698452952b8cf4150aeae96e75430f865f191702f223ddee3942c6166907e9"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "9ba1b9f7e841cf17027971e586dca9a64bdd97e9f558fd5b32847bff8eec1f95"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:53:03.448Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "mismo",
+      "orden": "gcc -std=c23 -Wall -Wextra -O1 resta.c principal.c -o resta && ./resta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10 - 3 = 7\n",
+      "errores": ""
+    },
+    {
+      "id": "distinto",
+      "orden": "gcc -std=c23 -Wall -Wextra -O1 -mabi=ms -c resta.c && gcc -std=c23 -Wall -Wextra -O1 resta.o principal.c -o resta && for i in 1 2 3; do ./resta; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10 - 3 = -158319112\n10 - 3 = 1207244584\n10 - 3 = 2024943288\n",
+      "errores": ""
+    },
+    {
+      "id": "registros",
+      "orden": "objdump -d --no-show-raw-insn --disassemble=main resta | grep -E 'mov +[$]0x(a|3),' ; objdump -d --no-show-raw-insn --disassemble=resta resta | grep -A 4 '<resta>:'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    115a:\tmov    $0x3,%esi\n    115f:\tmov    $0xa,%edi\n0000000000001149 <resta>:\n    1149:\tendbr64\n    114d:\tmov    %ecx,%eax\n    114f:\tsub    %edx,%eax\n    1151:\tret\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "datos-y-operaciones/maximo",
+  "huella": "657b5ae4e8eac58536253d5649a134f9b005e42115f7b39d6688782a97ef48b3",
+  "huellas": {
+    "manifiesto": "ed66d77f851ed25677b63b91f274604373229a596a07f895f6afe157b464a8d0",
+    "archivos": [
+      {
+        "nombre": "maximo.c",
+        "huella": "8ce5eee18b3305a35bf10eb567a436f50306f251088d91375f95b7f89f2cc4d6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:03:55.716Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O3 maximo.c -o maximo && taskset -c 2 ./maximo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "recibe la comparación  2.323 ns por elemento\nla lleva escrita       0.197 ns por elemento\n",
+      "errores": ""
+    },
+    {
+      "id": "bucle",
+      "orden": "gcc -std=gnu23 -O3 -c maximo.c && objdump -d -M intel --no-show-raw-insn --disassemble=maximo maximo.o | sed -n '/movdqu/,/jne/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  c0:\tmovdqu xmm1,XMMWORD PTR [rax+0x4]\n  c5:\tadd    rax,0x10\n  c9:\tmovdqa xmm2,xmm1\n  cd:\tpcmpgtd xmm2,xmm0\n  d1:\tpand   xmm1,xmm2\n  d5:\tpandn  xmm2,xmm0\n  d9:\tmovdqa xmm0,xmm2\n  dd:\tpor    xmm0,xmm1\n  e1:\tcmp    rax,rdx\n  e4:\tjne    c0 <maximo+0x60>\n",
+      "errores": ""
+    }
+  ]
+}

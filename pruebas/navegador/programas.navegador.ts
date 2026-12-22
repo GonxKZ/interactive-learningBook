@@ -115,45 +115,38 @@ for (const ventana of VENTANAS) {
 }
 
 test('la nota de una pieza repartida en dos hojas se abre en la que se ha tocado', async ({ page }) => {
-  test.slow();
   await abrir(page, VENTANAS[0]);
-  // Un programa que empieza en la página izquierda y sigue en la derecha: se ven las dos partes a la vez.
-  const pliego = await page.evaluate(() => {
+  // Una pieza que empieza en la página izquierda y sigue en la derecha. Con el foco en ella, el libro se abre por ahí.
+  const hay = await page.evaluate(() => {
     const paginas = document.querySelector<HTMLElement>('.hojas > .paginas');
-    if (paginas === null) return null;
+    if (paginas === null) return false;
     const ancho = paginas.clientWidth / 2;
     const origen = paginas.getBoundingClientRect().left - paginas.scrollLeft;
-    for (const llave of paginas.querySelectorAll('.llave')) {
-      const hojas = [...llave.getClientRects()].map(({ left }) => Math.floor((left - origen) / ancho));
-      const izquierda = hojas.findIndex((hoja, i) => hoja % 2 === 0 && hojas[i + 1] === hoja + 1);
-      if (izquierda !== -1) {
-        llave.setAttribute('data-de-prueba', String(izquierda));
-        return (hojas[izquierda] ?? 0) / 2;
-      }
-    }
-    return null;
+    const partida = [...paginas.querySelectorAll('.llave')].find((llave) => {
+      const [una = 0, otra = 0] = [...llave.getClientRects()].map(({ left }) =>
+        Math.floor((left - origen) / ancho),
+      );
+      return una % 2 === 0 && otra === una + 1;
+    });
+    partida?.setAttribute('data-de-prueba', '');
+    partida?.closest<HTMLElement>('.trozo')?.focus({ preventScroll: true });
+    return partida !== undefined;
   });
-  test.skip(pliego === null, 'Ningún programa se reparte así en esta ventana');
-  for (let pasadas = 0; pasadas < (pliego ?? 0); pasadas += 1) {
-    await page.keyboard.press('ArrowRight');
-    await expect(page.locator('[data-aviso]')).toHaveText(
-      new RegExp(`^Página ${String(2 * pasadas + 4)} de`, 'u'),
-    );
-  }
-  await expect(page.locator('.vuelo')).toHaveCount(0);
+  expect(hay, 'ningún programa empieza en una página izquierda y sigue en la derecha').toBe(true);
   const llave = page.locator('[data-de-prueba]');
+  await expect(llave).toBeInViewport();
+  const mitad = VENTANAS[0].width / 2;
   for (const lado of [0, 1]) {
-    const caja = await llave.evaluate((una, lado) => {
-      const { left, top, height } =
-        [...una.getClientRects()][Number(una.getAttribute('data-de-prueba')) + lado] ?? new DOMRect();
-      return { x: left + 8, y: top + height / 2 };
+    const [x, y] = await llave.evaluate((una, lado) => {
+      const { left, top, height } = [...una.getClientRects()][lado] ?? new DOMRect();
+      return [left + 8, top + height / 2] as const;
     }, lado);
-    await page.mouse.click(caja.x, caja.y);
+    await page.mouse.click(x, y);
     const nota = page.locator('.papelito:popover-open');
     await expect(nota).toBeVisible();
-    const suya = await nota.boundingBox();
-    const mitad = (page.viewportSize()?.width ?? 0) / 2;
-    expect((suya?.x ?? 0) + (suya?.width ?? 0) / 2 > mitad).toBe(lado === 1);
+    const caja = await nota.boundingBox();
+    const centro = (caja?.x ?? 0) + (caja?.width ?? 0) / 2;
+    expect(centro > mitad, `tocada en la página ${lado === 0 ? 'izquierda' : 'derecha'}`).toBe(lado === 1);
     await page.keyboard.press('Escape');
     await expect(nota).toHaveCount(0);
   }

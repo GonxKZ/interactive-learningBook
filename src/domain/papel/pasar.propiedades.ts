@@ -48,8 +48,7 @@ describe('hojaAlPasar', () => {
           expect(Math.abs(x) + Math.abs(yy - y * pagina.alto) + Math.abs(z)).toBeLessThan(1e-6);
         }
         for (const { recorte, matriz } of franjas) {
-          for (const p of recorte)
-            expect(llevar(matriz, enPuntos(p))[2]).toBeGreaterThan(-1e-6);
+          for (const p of recorte) expect(llevar(matriz, enPuntos(p))[2]).toBeGreaterThan(-1e-6);
         }
       }),
     );

@@ -128,7 +128,10 @@ export interface Agarre {
 }
 
 export interface OpcionesDeEscena {
-  /** Cuánto sobresale el lienzo por cada lado, en veces la ilustración. Con `ventana`, cubre siempre toda la ventana. */
+  /**
+   * Cuánto sobresale el lienzo por cada lado, en veces la ilustración. Con `ventana`, cubre siempre toda la ventana. Lo
+   * que llega a su borde se desvanece, salvo con `ventana` o con 0, que llenan su sitio.
+   */
   readonly margen?: number | 'ventana';
 }
 
@@ -1307,7 +1310,7 @@ export class Motor {
     gl.uniform1f(reunir.u('u_perfil'), escena.hayDestacadas ? 2.2 : 0);
     gl.uniform1f(reunir.u('u_materia'), materia);
     gl.uniform1f(reunir.u('u_densidad'), densidad);
-    const borde = escena.margen === 'ventana' ? 0 : 1;
+    const borde = escena.margen === 'ventana' || escena.margen === 0 ? 0 : 1;
     gl.uniform2f(reunir.u('u_borde'), 0.03 * borde, 0.04 * borde);
     this.poner(9, lienzos.tapas[0].textura);
     gl.uniform1i(reunir.u('u_tapa'), 9);

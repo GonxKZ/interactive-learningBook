@@ -1,0 +1,42 @@
+{
+  "id": "isa-y-microarquitectura/una-o-dos",
+  "huella": "0892fae215833c4d2f7ae7e998d6edec9e49740a82379a2cc10abbf3bce7601f",
+  "huellas": {
+    "manifiesto": "d75ba4ec070d4af0101c48a3ad82bfbcd1f6c155eb6a6cab1aa2aed32e9b747a",
+    "archivos": [
+      {
+        "nombre": "entrar.s",
+        "huella": "eb871eb73beb9d2cbd264ad3d0a03b6e45dfd9d4886a6685272bdb38d89a8e55"
+      },
+      {
+        "nombre": "medir.c",
+        "huella": "d2217e8dc74d3a770f67f395fa958f5726e59cd926bb31bc1d2e8c90939b6155"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:53:05.752Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -O1 -Wall -Wextra medir.c entrar.s -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "enter y leave:       19.5 ciclos\npush, mov y leave:    6.0 ciclos\n",
+      "errores": ""
+    },
+    {
+      "id": "en-bash",
+      "orden": "objdump -d /usr/bin/bash | grep -cw enter",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "0\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { expect } from 'vitest';
+import { casos } from '#dominio/compartido/_pruebas/casos.ts';
 import { probarAccionesDelLector } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
 import { mesaDelPrograma } from './instrumento.ts';
 import { arrancar, avanzar, terminada } from './maquina.ts';
@@ -11,7 +12,7 @@ const accion = fc.record<Accion>({ tipo: fc.constantFrom('sentencia', 'vuelta', 
 
 probarAccionesDelLector(mesaDelPrograma, accion, { historias: 40 });
 
-test.prop([fc.array(accion, { maxLength: 60 })], { numRuns: 60 })(
+test.prop([fc.array(accion, { maxLength: 60 })], { numRuns: casos(60) })(
   'se avance como se avance, el programa acaba escribiendo lo mismo',
   (acciones) => {
     const configuracion = { donde: 1, preguntas: 'en-orden', ritmo: 'sentencia' } as const;

@@ -4,6 +4,7 @@
  */
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
+import { casos } from '#dominio/compartido/_pruebas/casos.ts';
 import { binary16, binary32, binary64, redondear, valorDeOrden, vecinosDe } from './formato.ts';
 import type { Formato } from './formato.ts';
 import { absoluto, comparar, deTexto, racional, restar } from './racional.ts';
@@ -30,31 +31,29 @@ const razonables = fc
   .map(([n, d]) => racional(n, d));
 
 describe('contra JavaScript', () => {
-  test.prop([finitos], { numRuns: 2000 })('de double a float redondea como Math.fround', (numero) => {
+  test.prop([finitos], { numRuns: casos(2000) })('de double a float redondea como Math.fround', (numero) => {
     vista.setFloat32(0, numero);
     expect(redondear(binary32, deDouble(numero), 'al-par').orden).toBe(
       BigInt(vista.getUint32(0) & 0x7fffffff),
     );
   });
 
-  test.prop([fc.float({ noNaN: true, noDefaultInfinity: true, min: -70000, max: 70000 })], { numRuns: 2000 })(
-    'y a media precisión, como setFloat16',
-    (numero) => {
-      vista.setFloat16(0, numero);
-      expect(redondear(binary16, deDouble(numero), 'al-par').orden).toBe(BigInt(vista.getUint16(0) & 0x7fff));
-    },
-  );
+  test.prop([fc.float({ noNaN: true, noDefaultInfinity: true, min: -70000, max: 70000 })], {
+    numRuns: casos(2000),
+  })('y a media precisión, como setFloat16', (numero) => {
+    vista.setFloat16(0, numero);
+    expect(redondear(binary16, deDouble(numero), 'al-par').orden).toBe(BigInt(vista.getUint16(0) & 0x7fff));
+  });
 
-  test.prop([fc.integer({ min: 0, max: 10 ** 9 }), fc.integer({ min: -340, max: 320 })], { numRuns: 1000 })(
-    'un decimal escrito se lee igual que lo lee Number',
-    (cifras, exponente) => {
-      const texto = `${String(cifras)}e${String(exponente)}`;
-      vista.setFloat64(0, Number(texto));
-      const valor = deTexto(texto);
-      expect(valor).not.toBeNull();
-      if (valor !== null) expect(redondear(binary64, valor, 'al-par').orden).toBe(vista.getBigUint64(0));
-    },
-  );
+  test.prop([fc.integer({ min: 0, max: 10 ** 9 }), fc.integer({ min: -340, max: 320 })], {
+    numRuns: casos(1000),
+  })('un decimal escrito se lee igual que lo lee Number', (cifras, exponente) => {
+    const texto = `${String(cifras)}e${String(exponente)}`;
+    vista.setFloat64(0, Number(texto));
+    const valor = deTexto(texto);
+    expect(valor).not.toBeNull();
+    if (valor !== null) expect(redondear(binary64, valor, 'al-par').orden).toBe(vista.getBigUint64(0));
+  });
 });
 
 describe('leyes del redondeo', () => {

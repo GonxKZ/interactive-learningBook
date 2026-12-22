@@ -4,6 +4,7 @@
  */
 import { fc, test } from '@fast-check/vitest';
 import { expect } from 'vitest';
+import { casos } from '#dominio/compartido/_pruebas/casos.ts';
 import { rango } from '../comun/numeros.ts';
 import { VACIA, casillaIdeal, elementos, esMiembro, iniciarConjunto, leer, normalizar } from './modelo.ts';
 import type { Forma, EstadoDelConjunto, Estructura, Handle, Operacion } from './modelo.ts';
@@ -75,7 +76,7 @@ test.prop(
     fc.nat(),
     fc.array(operacion, { maxLength: 60, size: 'max' }),
   ],
-  { numRuns: 600 },
+  { numRuns: casos(600) },
 )(
   'cada estructura contesta lo mismo que un Set y conserva sus invariantes',
   (estructura, sinLimpiar, semilla, lista) => {
@@ -116,7 +117,7 @@ test.prop(
   },
 );
 
-test.prop([fc.uniqueArray(fc.nat(UNIVERSO - 1), { maxLength: 40, size: 'max' })], { numRuns: 500 })(
+test.prop([fc.uniqueArray(fc.nat(UNIVERSO - 1), { maxLength: 40, size: 'max' })], { numRuns: casos(500) })(
   'quitar los pares hace lo mismo que el bucle escrito sobre una lista cualquiera',
   (valores) => {
     const lleno = valores
@@ -150,7 +151,7 @@ test.prop(
     fc.array(fc.tuple(fc.nat(2), fc.nat(15), fc.nat()), { maxLength: 100, size: 'max' }),
   ],
   {
-    numRuns: 1000,
+    numRuns: casos(1000),
   },
 )(
   'un handle vale si su ranura está viva y, con bits de generación, si su generación es la de la ranura',

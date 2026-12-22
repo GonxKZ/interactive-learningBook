@@ -13,6 +13,7 @@
  */
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
+import { casos } from '#dominio/compartido/_pruebas/casos.ts';
 import type { Mesa } from '#dominio/laboratorios/nucleo/motor.ts';
 import { claveDe } from '../datos.ts';
 import { explorarMesa, revisarRecorrido } from '../revision.ts';
@@ -26,10 +27,6 @@ export interface OpcionesDelArnes extends OpcionesDeRevision {
 const HISTORIAS = 100;
 /** Una mesa con muchos estados tarda; con la máquina ocupada, bastante más. */
 const PLAZO = 120_000;
-
-/** Lo que se pide para todo el proyecto (`CASOS=1000`) va por delante de lo que diga la mesa. */
-const cuantasHistorias = (deLaMesa: number | undefined): number =>
-  fc.readConfigureGlobal().numRuns ?? deLaMesa ?? HISTORIAS;
 
 /** Con mil historias, un ordenador que va despacio necesita más: medio segundo para cada una. */
 const plazoDe = (historias: number): number => Math.max(PLAZO, 500 * historias);
@@ -95,7 +92,7 @@ export function probarMesa<Configuracion, Estado, Accion, Suceso>(
   mesa: Mesa<Configuracion, Estado, Accion, Suceso>,
   opciones: OpcionesDelArnes = {},
 ): void {
-  const numRuns = cuantasHistorias(opciones.historias);
+  const numRuns = casos(opciones.historias ?? HISTORIAS);
   describe(`la mesa ${mesa.ficha.id}`, () => {
     it('cumple el contrato en todas sus escenas', { timeout: PLAZO }, async ({ annotate }) => {
       const { defectos, recorridos } = explorarMesa(mesa, opciones);
@@ -124,7 +121,7 @@ export function probarAccionesDelLector<Configuracion, Estado, Accion, Suceso>(
   acciones: fc.Arbitrary<Accion>,
   opciones: Pick<OpcionesDelArnes, 'historias'> = {},
 ): void {
-  const numRuns = cuantasHistorias(opciones.historias);
+  const numRuns = casos(opciones.historias ?? HISTORIAS);
   test.prop([fc.nat(), decisiones(horizonteMayor(mesa), acciones)], { numRuns })(
     `la mesa ${mesa.ficha.id} acepta cualquier acción del lector en cualquier momento`,
     (escena, lista) => {

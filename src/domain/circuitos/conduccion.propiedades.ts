@@ -1,5 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
+import { casos } from '#dominio/compartido/_pruebas/casos.ts';
 import { asentar, gastaEnReposo, sinTension, TENSIONES, type Lecturas } from './conduccion.ts';
 import { aplanar, defectosDeTablero, terminalesDe, type Cable, type Tablero } from './red.ts';
 
@@ -63,7 +64,7 @@ describe('cualquier circuito de interruptores', () => {
     },
   );
 
-  test.prop([circuitos, tension, tension], { numRuns: 400 })(
+  test.prop([circuitos, tension, tension], { numRuns: casos(400) })(
     'en el espejo hace lo mismo con las tensiones al revés',
     (tablero, a, b) => {
       // Justo en medio de la alimentación, una entrada no está más cerca de un lado que del otro.

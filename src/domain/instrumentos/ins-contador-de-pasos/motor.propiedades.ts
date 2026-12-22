@@ -1,5 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { expect } from 'vitest';
+import { casos } from '#dominio/compartido/_pruebas/casos.ts';
 import { probarAccionesDelLector } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
 import { ALGORITMOS, contar, suelo, tope } from './contar.ts';
 import type { Prueba } from './contar.ts';
@@ -19,7 +20,7 @@ const prueba = fc.record<Prueba>({
   semilla: fc.nat(),
 });
 
-test.prop([prueba, fc.integer({ min: 1, max: 24 })], { numRuns: 400 })(
+test.prop([prueba, fc.integer({ min: 1, max: 24 })], { numRuns: casos(400) })(
   'la cuenta queda siempre entre el suelo y el tope',
   (cual, n) => {
     expect(contar(cual, n)).toBeGreaterThanOrEqual(suelo(cual, n));
@@ -28,7 +29,7 @@ test.prop([prueba, fc.integer({ min: 1, max: 24 })], { numRuns: 400 })(
 );
 
 test.prop([fc.constantFrom('insercion', 'mezcla'), fc.integer({ min: 1, max: 400 }), fc.nat()], {
-  numRuns: 200,
+  numRuns: casos(200),
 })('al ordenar listas largas, también', (algoritmo, n, semilla) => {
   const cual = { algoritmo, entrada: 'al-azar', semilla } as const;
   expect(contar(cual, n)).toBeGreaterThanOrEqual(suelo(cual, n));

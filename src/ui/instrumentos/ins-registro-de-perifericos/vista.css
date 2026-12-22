@@ -173,8 +173,8 @@
   .registro-copias,
   .registro-sueltos {
     display: grid;
-    /* Lo justo para «AVISOS 0x05» en un renglón. */
-    grid-template-columns: repeat(auto-fill, minmax(5.75rem, 1fr));
+    /* Con 5,75rem «AVISOS 0x05» va en un renglón. En una página estrecha ceden un poco, para que quepan tres. */
+    grid-template-columns: repeat(auto-fill, minmax(clamp(5rem, (100% - 2 * var(--e1)) / 3, 5.75rem), 1fr));
     grid-auto-rows: minmax(1.625rem, auto);
     gap: var(--e1);
   }

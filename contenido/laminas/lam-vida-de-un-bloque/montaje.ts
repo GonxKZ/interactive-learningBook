@@ -41,13 +41,14 @@ const entre = (etapa: Etapa, desde: Etapa, hasta: Etapa): boolean =>
 /* ---- Medidas. Una unidad, un centímetro de papel ---- */
 
 const CELDA = 0.52;
-const TIRA = { x: -2.2, z: -1.2, ancho: LAMINAS * CELDA, fondo: 1.5 } as const;
+const TIRA = { x: -2.2, z: -1.4, ancho: LAMINAS * CELDA, fondo: 2.2 } as const;
 const PROGRAMA: V3 = [-9.2, 0, 1.4];
 const BIBLIOTECA: V3 = [2.4, 0, 4.6];
 const NUCLEO: V3 = [4.4, 0, -5.6];
 const BANDEJA: V3 = [BIBLIOTECA[0] + 5.4, 0, BIBLIOTECA[2]];
 const GROSOR = 0.12;
-const LEJOS = 0.02;
+/** Lo que asoma la memoria por delante de las direcciones, para que se vea cuándo la hay. */
+const ASOMA = 0.9;
 const TURNOS = {
   pequeno: 0,
   datos: 0.1,
@@ -112,7 +113,7 @@ const FIJOS: readonly Solido[] = [
     id: `funcion-${id}`,
     pieza: `biblioteca/${id}`,
     forma: 'caja',
-    en: [BIBLIOTECA[0] - 2.2 + x, 0.35, BIBLIOTECA[2] - 0.3],
+    en: [BIBLIOTECA[0] - 2.2 + x, 0.85, BIBLIOTECA[2] - 0.3],
     mide: [2.9, 0.05, 1.1],
     giro: [58, 0, 0],
     material: 'papel',
@@ -149,19 +150,23 @@ const xDeCelda = (i: number): number => TIRA.x + (i + 0.5) * CELDA;
 /** Una lámina de memoria física, apilada en el núcleo o debajo de su celda de la tira. */
 function lamina(i: number, { etapa }: Estado): Solido {
   const puesta = fisicos(etapa) > 0;
-  const pila = i % 5;
+  const [monton, piso] = [i % 5, Math.floor(i / 5)];
+  const seLee = puesta || piso === LAMINAS / 5 - 1;
   return {
     id: `lamina-${i}`,
     pieza: 'nucleo/paginas',
     forma: 'caja',
     en: puesta
-      ? [xDeCelda(i), 0, TIRA.z]
-      : [NUCLEO[0] + 0.6 + pila * 0.9, 0.3 + Math.floor(i / 5) * (GROSOR + 0.02), NUCLEO[2] - 0.4],
-    mide: [CELDA - 0.06, GROSOR, TIRA.fondo - 0.1],
+      ? [xDeCelda(i), 0, TIRA.z + ASOMA / 2]
+      : [NUCLEO[0] + 0.6 + monton * 0.9, 0.3 + piso * (GROSOR + 0.02), NUCLEO[2] - 0.3],
+    mide: [CELDA - 0.06, GROSOR, TIRA.fondo + ASOMA],
     material: 'silicio',
     tono: (i % 2) * 0.2,
-    aparte: [0, 0, puesta ? -2.2 : 0],
+    aparte: [0, 0, puesta ? 1.6 : 0],
     turno: TURNOS.laminas,
+    impresos: seLee
+      ? [{ texto: String(MIB_POR_LAMINA), en: [0, 1.1], cuerpo: 0.44, letra: 'codigo', tinta: 'claro' }]
+      : [],
   };
 }
 
@@ -173,41 +178,47 @@ function tira({ etapa }: Estado): Solido {
     pieza: 'nucleo/direcciones',
     forma: 'caja',
     en: fuera ? [TIRA.x + TIRA.ancho / 2, GROSOR, TIRA.z] : [NUCLEO[0] - 3.8, 0.3, NUCLEO[2] - 0.4],
-    mide: [fuera ? TIRA.ancho : 1.2, 0.03, TIRA.fondo + 0.5],
+    mide: [fuera ? TIRA.ancho : 1.2, 0.03, TIRA.fondo],
     material: 'papel',
     tono: -0.2,
     aparte: [0, 0.6, 0],
     turno: TURNOS.tira,
-    impresos: fuera ? codigo('direcciones', 0.3, [0, 0.86]) : [],
+    impresos: fuera ? codigo('direcciones', 0.36, [0, 0.82]) : [],
   };
 }
+
+/** Donde esperan las tres partes del trozo, dentro del mostrador, hasta que `malloc` las saca. */
+const EN_LA_BIBLIOTECA: V3 = [BIBLIOTECA[0] - 5.4, 0.1, BIBLIOTECA[2] - 0.3];
+const PLEGADO = 0.5;
 
 /** Lo que `malloc` entrega: la faja que lo junta todo, los apuntes de delante y los bytes del programa. */
 function trozo({ etapa }: Estado): readonly Solido[] {
   const apuntado = entre(etapa, 'apuntado', 'escrito');
   const escrito = etapa === 'escrito';
   const y = GROSOR + 0.03;
-  const pie = TIRA.x;
+  const centro = TIRA.x + TIRA.ancho / 2;
+  const puesto = (x: number, alto: number): V3 => (apuntado ? [x, alto, TIRA.z - 0.2] : EN_LA_BIBLIOTECA);
+  const ancho = (suyo: number): number => (apuntado ? suyo : PLEGADO);
   return [
     {
       id: 'faja',
       pieza: 'trozo',
       forma: 'caja',
-      en: apuntado ? [pie + TIRA.ancho / 2 - 0.4, y, TIRA.z - 0.05] : [pie, y, TIRA.z - 0.05],
-      mide: [apuntado ? TIRA.ancho + 0.8 : LEJOS, 0.03, 1.4],
+      en: puesto(centro - 0.4, y),
+      mide: [ancho(TIRA.ancho + 0.8), 0.03, 1.4],
       material: 'papel',
       tono: 0.1,
-      aparte: [0, 1.4, 0],
+      aparte: [0, apuntado ? 1.4 : 0, 0],
       turno: TURNOS.trozo,
     },
     {
       id: 'apuntes',
       pieza: 'trozo/cabecera',
       forma: 'caja',
-      en: [pie - 0.4, y + 0.03, TIRA.z - 0.05],
-      mide: [apuntado ? 0.7 : LEJOS, 0.1, 1.2],
+      en: puesto(TIRA.x - 0.4, y + 0.03),
+      mide: [ancho(0.7), 0.1, 1.2],
       material: 'carton',
-      aparte: [-0.8, 2, 0],
+      aparte: apuntado ? [-0.8, 2, 0] : [0, 0, 0],
       turno: TURNOS.cabecera,
       impresos: apuntado ? codigo('100M', 0.24) : [],
     },
@@ -215,13 +226,13 @@ function trozo({ etapa }: Estado): readonly Solido[] {
       id: 'bytes',
       pieza: 'trozo/datos',
       forma: 'caja',
-      en: apuntado ? [pie + TIRA.ancho / 2, y + 0.03, TIRA.z - 0.05] : [pie, y + 0.03, TIRA.z - 0.05],
-      mide: [apuntado ? TIRA.ancho - 0.1 : LEJOS, 0.1, 1.2],
+      en: puesto(centro, y + 0.03),
+      mide: [ancho(TIRA.ancho - 0.1), 0.1, 1.2],
       material: 'papel',
       tono: 0.3,
       // Antes de escribir no hay ningún dato que enseñar.
       luz: escrito ? 1 : 0,
-      aparte: [0, 2.6, 0],
+      aparte: [0, apuntado ? 2.6 : 0, 0],
       turno: TURNOS.datos,
       impresos: apuntado ? codigo(escrito ? '1 1 1 1 1 1' : '? ? ? ? ? ?', 0.5) : [],
     },
@@ -230,7 +241,7 @@ function trozo({ etapa }: Estado): readonly Solido[] {
 
 /** `p`, que está en el programa desde el principio y guarda la dirección hasta el final, valga o no valga. */
 function puntero({ etapa }: Estado): readonly Solido[] {
-  const caja: V3 = [PROGRAMA[0], 0.06, PROGRAMA[2] + 2.9];
+  const caja: V3 = [PROGRAMA[0] + 1.4, 0.06, PROGRAMA[2] + 2.9];
   const guarda = entre(etapa, 'entregado', 'devuelto');
   const vale = entre(etapa, 'entregado', 'escrito');
   const mano: V3 = [caja[0] + 0.9, 0.3, caja[2] - 0.3];
@@ -242,8 +253,6 @@ function puntero({ etapa }: Estado): readonly Solido[] {
       en: caja,
       mide: [2.4, 0.25, 1.2],
       material: 'carton',
-      aparte: [-0.8, 0.8, 0.6],
-      turno: TURNOS.papeles,
       impresos: codigo('p', 0.6),
     },
     {
@@ -251,7 +260,7 @@ function puntero({ etapa }: Estado): readonly Solido[] {
       pieza: 'programa/puntero',
       forma: 'hilo',
       en: mano,
-      hasta: guarda ? [TIRA.x + 0.1, 0.3, TIRA.z + 0.5] : [mano[0], mano[1] + 0.01, mano[2]],
+      hasta: guarda ? [TIRA.x + 0.1, 0.3, TIRA.z + 0.3] : [mano[0], mano[1] + 0.01, mano[2]],
       radio: guarda ? 0.04 : 0.001,
       arco: guarda ? 0.8 : 0,
       material: 'papel',
@@ -268,7 +277,7 @@ function trozoPequeno({ pequeno }: Estado): Solido {
     id: 'trozo-pequeno',
     pieza: 'biblioteca/libres',
     forma: 'caja',
-    en: enUso ? [PROGRAMA[0] + 4.4, 0, PROGRAMA[2] + 2.6] : [BANDEJA[0], 0.42, BANDEJA[2]],
+    en: enUso ? [PROGRAMA[0] - 1.6, 0.06, PROGRAMA[2] + 2.9] : [BANDEJA[0], 0.42, BANDEJA[2]],
     mide: [1.2, 0.2, 0.9],
     material: 'papel',
     luz: enUso ? 1 : 0.15,

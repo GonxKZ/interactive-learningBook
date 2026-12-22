@@ -316,6 +316,50 @@ int iguales(int *p) { if (*p == 3) return 1; return 0; }
   );
 
   it(
+    'cada compilador sitúa las expresiones a su manera, y el origen es el mismo',
+    async () => {
+      const codigo = `int g(int);
+struct Reloj { int hora; Reloj(int h) : hora(h) {} ~Reloj(); };
+Reloj reloj(g(7));
+int suma(int a, int b) { return a + b; }
+long doble(int a) { return a * 2; }
+int usa(const Reloj &r);
+int temporal(int a) { return usa(Reloj(a)) + 1; }
+int local(int a, int b) { int r = a + b; return r; }
+int ultima(int a) { return a; } // Aquí acaba.
+`;
+      const pedida = { genera: 'ensamblador', opciones: '-std=c++23 -O2' } as const;
+      const desenlace = await generar('rx-compiladores', 'suma.cpp', codigo, {
+        capas: [
+          { id: 'gcc', ...pedida },
+          { id: 'clang', ...pedida, compilador: 'clang' },
+          { id: 'gcc-o0', ...pedida, opciones: '-std=c++23 -O0' },
+          { id: 'ir', genera: 'llvm-ir', opciones: '-std=c++23 -O0' },
+        ],
+      });
+      expect(desenlace).toEqual({ clase: 'guardado', cambios: true });
+      const suyas = await capas('rx-compiladores');
+      const de = (capa: string, busca: string | RegExp): readonly string[][] =>
+        conTexto(codigo, suyas.get(capa), busca);
+      // La segunda es la de «local», y GCC ha perdido su sitio.
+      expect(de('gcc', 'leal (%rdi,%rsi), %eax')).toEqual([['a + b'], []]);
+      expect(de('clang', 'leal (%rdi,%rsi), %eax')).toEqual([['a + b'], ['a + b']]);
+      expect(de('gcc-o0', 'addl %eax, %eax')).toEqual([['a * 2']]);
+      expect(de('ir', 'sext i32 %mul')).toEqual([['a * 2']]);
+      expect(de('ir', 'call void @_ZN5RelojD1Ev').at(0)).toEqual(['return usa(Reloj(a)) + 1']);
+      // g++ sitúa lo que prepara las variables globales en la última llave del archivo.
+      const preparan = ['gcc', 'gcc-o0'].flatMap((capa) => {
+        const lineas = suyas.get(capa)?.lineas ?? [];
+        const desde = lineas.findIndex(({ texto }) => /^_(?:GLOBAL__sub_I|Z41__static_init)/u.test(texto));
+        return lineas.slice(desde).flatMap(({ origenes }) => origenes);
+      });
+      expect(preparan.length).toBeGreaterThan(0);
+      expect(preparan.filter(({ linea }) => linea > 3)).toEqual([]);
+    },
+    PACIENCIA,
+  );
+
+  it(
     'lo que el compilador no sabe de dónde sale no se queda con el sitio de la instrucción anterior',
     async () => {
       const codigo = `int f(int *p, int n) {

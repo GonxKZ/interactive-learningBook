@@ -150,6 +150,32 @@ const deUnSimbolo = ({ delSimbolo }: Origenes, simbolo: string | null): readonly
 
 const VACIA: LineaDeCapaGenerada = { texto: '', origenes: [] };
 
+/** Lo que hace g++ para dar valor a las variables globales antes de «main». */
+const PREPARA_LAS_GLOBALES = /^(?:_GLOBAL__|_Z\d+__static_initialization_and_destruction)/u;
+
+/**
+ * g++ escribe esas funciones al acabar de leer el archivo, y las sitúa en su última pieza, que suele ser la llave de
+ * una función que no tiene nada que ver.
+ */
+function sinElFinalDelArchivo(
+  listado: readonly LineaCompilada[],
+  codigo: string,
+  arbol: readonly NodoDelCodigo[],
+): readonly LineaCompilada[] {
+  const acaba = arbol.at(-1)?.tramo?.hasta ?? codigo.trimEnd().length;
+  const puntoYComa = /^\s*;/u.exec(codigo.slice(acaba))?.[0].length ?? 0;
+  const lineas = codigo.slice(0, acaba + puntoYComa).split('\n');
+  const columna = Buffer.byteLength(lineas.at(-1) ?? '');
+  let prepara = false;
+  return listado.map((una) => {
+    const { clase, simbolo } = una.linea;
+    if (clase === 'etiqueta' && simbolo?.startsWith('.L') === false) prepara = PREPARA_LAS_GLOBALES.test(simbolo);
+    if (!prepara) return una;
+    const puntos = una.puntos.filter((punto) => punto.linea !== lineas.length || punto.columna !== columna);
+    return { ...una, puntos };
+  });
+}
+
 function capaDeEnsamblador(
   { listado }: Compilado,
   origenes: Origenes,
@@ -323,9 +349,10 @@ async function lineasDe(
         archivo,
         desensamblador: orden.desensamblador,
       });
+      const suyo = { ...compilado, listado: sinElFinalDelArchivo(compilado.listado, codigo, arbol) };
       return capa.genera === 'ensamblador'
-        ? capaDeEnsamblador(compilado, origenes, archivo)
-        : capaDeCodigoMaquina(compilado, origenes, archivo, orden.arquitectura);
+        ? capaDeEnsamblador(suyo, origenes, archivo)
+        : capaDeCodigoMaquina(suyo, origenes, archivo, orden.arquitectura);
     }
     case 'mir':
     case 'bytecode-jvm':

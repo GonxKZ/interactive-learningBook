@@ -25,7 +25,7 @@ El programa quiere vigilar una. Se guarda dónde está cuando en la caja caben c
   </Respuesta>
 </Predice>
 
-El compilador no avisa de nada con `-Wall -Wextra`, aunque escribir en un sitio que ya se ha liberado es comportamiento indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.4, párr. 2" />. AddressSanitizer sí lo ve cuando ocurre, y dice en qué línea se escribió y en cuál se había liberado. <Epi c="observacion">Este GCC también lo encuentra sin ejecutar el programa, si se le pide con `-O2 -fanalyzer`.</Epi> Esto dice AddressSanitizer:
+El compilador no avisa de nada con `-Wall -Wextra`, aunque escribir en un sitio que ya se ha liberado es <T id="comportamiento-indefinido" adelanto="lo que la norma no define, así que puede pasar cualquier cosa y el compilador da por hecho que no ocurre">comportamiento indefinido</T> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.4, párr. 2" />. AddressSanitizer sí lo ve cuando ocurre, y dice en qué línea se escribió y en cuál se había liberado. <Epi c="observacion">Este GCC también lo encuentra sin ejecutar el programa, si se le pide con `-O2 -fanalyzer`.</Epi> Esto dice AddressSanitizer:
 
 <Salida ejemplo="formas-de-llegar-a-un-objeto/crece" paso="asan" />
 

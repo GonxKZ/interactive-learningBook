@@ -7,8 +7,30 @@
   "pasos": [
     {
       "id": "ejecutar",
-      "titulo": "Compilar y ejecutar",
+      "titulo": "Con GCC",
       "orden": "gcc -std=c23 -Wall -Wextra -O2 recurrencia.c -o recurrencia -lm && ./recurrencia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "15  -1198.45983887     0.01052073"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 recurrencia.c -o recurrencia -lm && ./recurrencia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "15  -1107.51062012     0.01052073"
+        }
+      }
+    },
+    {
+      "id": "clang-aparte",
+      "titulo": "Con Clang, sin juntar operaciones",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 -ffp-contract=off recurrencia.c -o recurrencia -lm && ./recurrencia",
       "espera": {
         "clase": "exito",
         "salida": {

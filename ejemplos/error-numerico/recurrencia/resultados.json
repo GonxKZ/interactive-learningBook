@@ -1,8 +1,8 @@
 {
   "id": "error-numerico/recurrencia",
-  "huella": "48919461dac71c06adbbd1e432ec662a5403a36d34e07c958680dded393bd279",
+  "huella": "e1216339d388e055501cceb3cb2314c10e26e43795d92e6e7d20165b9259103f",
   "huellas": {
-    "manifiesto": "1acbb2368d6f98ce9b797bfdae7275810e1370f45bdab30036f9e20f02ef08a6",
+    "manifiesto": "a5418a63f383ff27739aa2996e97c21258c02aca5c6d2f58abfe673f7aac9850",
     "archivos": [
       {
         "nombre": "recurrencia.c",
@@ -10,8 +10,9 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:42:45.965Z",
+  "ejecutado": "2026-12-22T08:08:53.724Z",
   "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic"
@@ -20,6 +21,22 @@
     {
       "id": "ejecutar",
       "orden": "gcc -std=c23 -Wall -Wextra -O2 recurrencia.c -o recurrencia -lm && ./recurrencia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " n   hacia delante    hacia atrás\n 0      0.18232159     0.18232156\n 3      0.04313383     0.04313873\n 6      0.02493852     0.02432491\n 9     -0.05977563     0.01692649\n12      9.60074043     0.01297664\n15  -1198.45983887     0.01052073\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 recurrencia.c -o recurrencia -lm && ./recurrencia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " n   hacia delante    hacia atrás\n 0      0.18232159     0.18232156\n 3      0.04313420     0.04313873\n 6      0.02489196     0.02432491\n 9     -0.05395486     0.01692649\n12      8.87314606     0.01297664\n15  -1107.51062012     0.01052073\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-aparte",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 -ffp-contract=off recurrencia.c -o recurrencia -lm && ./recurrencia",
       "codigoDeSalida": 0,
       "senal": null,
       "salida": " n   hacia delante    hacia atrás\n 0      0.18232159     0.18232156\n 3      0.04313383     0.04313873\n 6      0.02493852     0.02432491\n 9     -0.05977563     0.01692649\n12      9.60074043     0.01297664\n15  -1198.45983887     0.01052073\n",

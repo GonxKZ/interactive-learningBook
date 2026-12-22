@@ -346,7 +346,15 @@ Nadie le ha pedido a Clang que use una FMA. Lo ha decidido él. <Epi c="norma">L
 
 <Salida ejemplo="error-numerico/fma" paso="gnu23" />
 
-Ahora `x * x - 1` da lo mismo que `fmaf`. Una opción que parecía hablar solo de la versión del lenguaje ha cambiado los bits. Para fijarlos se usa `-ffp-contract=off`, en los dos compiladores.
+Ahora `x * x - 1` da lo mismo que `fmaf`. Una opción que parecía hablar solo de la versión del lenguaje ha cambiado los bits.
+
+La diferencia es de un redondeo, y se puede quedar en la última cifra o crecer. Vuelve a las áreas que se calculaban hacia delante y compílalas con Clang:
+
+<Salida ejemplo="error-numerico/recurrencia" paso="clang" />
+
+El programa no lee nada de fuera, así que Clang ha hecho las cuentas de ida al compilar y ha dejado escritos los resultados. Cada producto con su resta lleva ahí un solo redondeo. Los dos caminos empiezan en el mismo número, y $y_{15}$ vale −1107 donde GCC daba −1198. Es el error de siempre, multiplicado por 5 en cada paso, con otro redondeo al principio. Hacia atrás no ha cambiado ninguna de las cifras que se ven.
+
+Para que los bits no dependan de esto se usa `-ffp-contract=off`, en los dos compiladores. Con esa opción, Clang también da −1198.
 
 ### Permiso para reordenar
 

@@ -454,6 +454,11 @@ a:focus-visible {
   overflow-wrap: anywhere;
 }
 
+.ficha__prosa code {
+  font-family: var(--letra-codigo);
+  font-size: 0.875em;
+}
+
 .ficha__datos {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

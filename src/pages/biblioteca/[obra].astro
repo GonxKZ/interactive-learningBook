@@ -9,6 +9,7 @@ import { enlaceDeHito, enlaceDeRuta, enlaceDeTema } from '#ui/biblioteca/enlaces
 import '#ui/biblioteca/biblioteca.css';
 import PrecargaDeLetra from '#ui/estilo/PrecargaDeLetra.astro';
 import '#ui/estilo/tokens.css';
+import { Marcado } from '#ui/texto/Marcado.tsx';
 import { abrirMapa } from './_mapa.ts';
 
 export async function getStaticPaths() {
@@ -122,14 +123,18 @@ const detallesDeArchivo = [
         {recurso.porQueEsencial.trim() !== '' && (
           <section class="ficha__seccion">
             <h2>Por qué abrirla</h2>
-            <p class="ficha__prosa">{recurso.porQueEsencial}</p>
+            <p class="ficha__prosa">
+              <Marcado texto={recurso.porQueEsencial} />
+            </p>
           </section>
         )}
 
         {recurso.resumen.trim() !== '' && (
           <section class="ficha__seccion">
             <h2>De qué trata</h2>
-            <p class="ficha__prosa">{recurso.resumen}</p>
+            <p class="ficha__prosa">
+              <Marcado texto={recurso.resumen} />
+            </p>
           </section>
         )}
 

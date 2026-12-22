@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-// #region partir
+// region: partir
 int main(int argc, char **argv) {
     uint64_t va = strtoull(argv[argc - 1], NULL, 16);
     uint64_t resto = va, trozo[5];
@@ -23,4 +23,4 @@ int main(int argc, char **argv) {
     printf("de vuelta: %" PRIx64 "\n", vuelta);
     return 0;
 }
-// #endregion partir
+// endregion

@@ -1,12 +1,12 @@
 #include <inttypes.h>
 #include <stdio.h>
 
-// #region canonica
+// region: canonica
 static int canonica(uint64_t va, int bits) {
     uint64_t altos = va >> (bits - 1);
     return altos == 0 || altos == UINT64_MAX >> (bits - 1);
 }
-// #endregion canonica
+// endregion
 
 int main(void) {
     uint64_t prueba[] = {0x00007fffffffffff, 0x0000800000000000, 0xffff7fffffffffff,

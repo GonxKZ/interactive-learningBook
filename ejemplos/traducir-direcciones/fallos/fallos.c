@@ -9,7 +9,7 @@
 static const char fija[] = "hola";
 static unsigned char datos[] = {0xc3};
 
-// #region atender
+// region: atender
 static void atender(int senal, siginfo_t *info, void *contexto) {
     const greg_t *r = ((ucontext_t *)contexto)->uc_mcontext.gregs;
     printf("excepción %lld, código ", r[REG_TRAPNO]);
@@ -21,9 +21,9 @@ static void atender(int senal, siginfo_t *info, void *contexto) {
     fflush(stdout);
     _exit(senal);
 }
-// #endregion atender
+// endregion
 
-// #region probar
+// region: probar
 static void probar(int cual) {
     volatile char *vacia = (volatile char *)0x100000000000;
     volatile char *torcida = (volatile char *)0x800000000000;
@@ -34,7 +34,7 @@ static void probar(int cual) {
     if (cual == 4) ((void (*)(void))datos)();
     if (cual == 5) (void)*torcida;
 }
-// #endregion probar
+// endregion
 
 int main(void) {
     const char *nombre[] = {"leer donde no hay nada:      ", "escribir donde no hay nada:  ",

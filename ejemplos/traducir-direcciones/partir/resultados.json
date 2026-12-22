@@ -1,16 +1,16 @@
 {
   "id": "traducir-direcciones/partir",
-  "huella": "9db61d5878b8e5c44a9f74358af9ec7a7bd0ddefb70a3a98ceea2a145d35ec33",
+  "huella": "bb66aca58aff46574d685013782038fd05b62c3f13c194c14ce14054a0e5d3ae",
   "huellas": {
     "manifiesto": "6a1b50051bcf37d1fb5313368e4bff5d175d154bc0139f09624c260731ba1779",
     "archivos": [
       {
         "nombre": "parte.c",
-        "huella": "c67615cbcdf043bdbeb3be0540e1af02417dce9fbe2b781c94002d6f83e5ffc2"
+        "huella": "8fc5874066b266aec3b973bb8ce7c9554d78ab32f84b449ad5d692640b041c6c"
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:55:02.483Z",
+  "ejecutado": "2026-12-22T04:58:18.181Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

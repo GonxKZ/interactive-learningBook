@@ -29,7 +29,7 @@ int main(void) {
 
     int fichas = open("/proc/self/pagemap", O_RDONLY);
     uint64_t paginas = 0, tablas[4] = {0}, ultima[4] = {-1, -1, -1, -1};
-    // #region contar
+    // region: contar
     for (char *linea = strtok(mapa, "\n"); linea; linea = strtok(NULL, "\n")) {
         uint64_t desde, hasta;
         sscanf(linea, "%" SCNx64 "-%" SCNx64, &desde, &hasta);
@@ -49,7 +49,7 @@ int main(void) {
             }
         }
     }
-    // #endregion contar
+    // endregion
     printf("páginas en la RAM: %" PRIu64 "\n", paginas);
     printf("PML4: %" PRIu64 ", PDPT: %" PRIu64 ", PD: %" PRIu64 ", PT: %" PRIu64 "\n",
            tablas[3], tablas[2], tablas[1], tablas[0]);

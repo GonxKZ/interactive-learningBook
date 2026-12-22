@@ -15,7 +15,7 @@ static long tablas(void) {
     return valor;
 }
 
-// #region prueba
+// region: prueba
 /* Escribe en `cuantas` páginas, separadas `salto` bytes, y cuenta los KiB de tablas nuevas. */
 static void prueba(const char *nombre, size_t cuantas, size_t salto) {
     size_t total = cuantas * salto;
@@ -27,7 +27,7 @@ static void prueba(const char *nombre, size_t cuantas, size_t salto) {
     printf("%-10s %zu páginas, %ld KiB de tablas\n", nombre, cuantas, tablas() - antes);
     munmap(p, total);
 }
-// #endregion prueba
+// endregion
 
 int main(void) {
     prueba("juntas", 16384, 4096);

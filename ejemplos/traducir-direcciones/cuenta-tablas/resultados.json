@@ -1,16 +1,16 @@
 {
   "id": "traducir-direcciones/cuenta-tablas",
-  "huella": "7b8ed76d68fe4d8865f90fa4a590d239353d5c6c37e3b44fd7ae773209ee1741",
+  "huella": "9e04e33d92962539b1bdf0315918aba1d664c5441800b54f00e7886af683d374",
   "huellas": {
     "manifiesto": "819619308bf4d8b693cfdf0cbaf0e4bb2c2065190df96f9a881c7a09d22ee53e",
     "archivos": [
       {
         "nombre": "cuenta.c",
-        "huella": "64037f3c277f67ebad4894ee934f5b39d415143a772ee50dca345a2c5974adcb"
+        "huella": "e31b1d981fb73d1c816b53a816c6f5c13bf6e65492c5bd2051c79902cdf58f26"
       }
     ]
   },
-  "ejecutado": "2026-12-22T04:42:49.602Z",
+  "ejecutado": "2026-12-22T04:58:13.654Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

@@ -1,16 +1,16 @@
 {
   "id": "traducir-direcciones/fallos",
-  "huella": "7b0f86421e5de3e713734b2f3f7e7196b3317ce39d0c2da22ca1c48be9ed4410",
+  "huella": "0faacc07810ffdf8a45b32c2a9766dfa71850984da40c89464d94e509b259d75",
   "huellas": {
     "manifiesto": "4345df6e3eae702a200161736406abccade7cd3a284b661efd479ef2fd5a69ee",
     "archivos": [
       {
         "nombre": "fallos.c",
-        "huella": "3f13725615803edc978380bf4d50ee802ff6e52d7531d3b802a426c882cc3862"
+        "huella": "70f9f5f40ad7da5cb3eb639cdcba8a5cd748d9cfe9eda1f2bc5ecc26481d64e7"
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:55:12.593Z",
+  "ejecutado": "2026-12-22T04:58:23.054Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

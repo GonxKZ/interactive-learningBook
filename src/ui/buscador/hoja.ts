@@ -410,6 +410,8 @@ export class Hoja {
     const { texto, cajon } = this.#paleta;
     const vacia = this.#fichas.size === 0 && !this.#enGeneral();
     const falta = this.#falta;
+    // Puede haber ya órdenes a la vista, pero lo que se busca está por llegar.
+    const abriendo = falta === null && esperando(this.#paleta) && this.#paleta.montones.length === 0;
     let nota = '';
     if (falta?.partes === 0) nota = texto.trim() === '' ? '' : 'No se ha podido abrir el índice del libro.';
     else if (falta !== null && texto.trim() !== '')
@@ -419,7 +421,7 @@ export class Hoja {
           : 'No han llegado las obras de la biblioteca.';
     else if (vacia && texto.trim() === '' && cajon !== null)
       nota = `Escribe qué buscas en ${conArticulo(cajon)}.`;
-    else if (vacia && esperando(this.#paleta)) nota = 'Abriendo el índice del libro.';
+    else if (abriendo) nota = 'Abriendo el índice del libro.';
     else if (texto.trim() !== '' && anuncioDe(this.#paleta) === SIN_RESULTADOS)
       nota = 'Nada se llama así en el libro. Prueba con menos letras o con el nombre en inglés.';
 
@@ -427,7 +429,7 @@ export class Hoja {
     if (parrafo !== undefined && parrafo.textContent !== nota) parrafo.textContent = nota;
     if (boton instanceof HTMLButtonElement) boton.hidden = falta === null || nota === '';
     this.#nota.hidden = nota === '';
-    this.#nota.toggleAttribute('data-esperando', vacia && falta === null && esperando(this.#paleta));
+    this.#nota.toggleAttribute('data-esperando', abriendo);
   }
 
   #anunciar(): void {

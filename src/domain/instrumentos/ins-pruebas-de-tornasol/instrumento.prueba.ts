@@ -206,10 +206,9 @@ describe('los invariantes notan una fila mal hecha', () => {
 
 describe('las preguntas de las escenas', () => {
   it.each([
-    ['dos-ceros', 'Sí, en alguna'],
     ['dos-ceros-con-barreras', 'No, en ninguna fila'],
     ['una-sola-barrera', 'Sí, en alguna'],
-    ['aviso', 'Sí, en alguna'],
+    ['aviso', 'En una de cada cuatro'],
     ['cada-uno-la-suya', 'Sí, en alguna'],
     ['cuatro', 'No, en ninguna fila'],
     ['misma-direccion', 'No, en ninguna fila'],
@@ -228,13 +227,29 @@ describe('las preguntas de las escenas', () => {
     expect(escena.prediccion.opciones[escena.prediccion.correcta([primero, ...resto])]).toBe(respuesta);
   });
 
+  const prediccionDe = (id: string) => {
+    const prediccion = escenarios.find((una) => una.id === id)?.prediccion;
+    if (prediccion?.segun !== 'todas-las-historias') throw new Error(`Falta la pregunta de ${id}`);
+    return prediccion;
+  };
+  const final = (estado: Estado) => ({ estado, terminada: true });
+  const si = final(solo(empezar()));
+  const no = final(solo(empezar({ modelo: 'sc' })));
+
   it('la explicación da la cuenta de las filas', () => {
-    const prediccion = escenarios.find(({ id }) => id === 'dos-ceros')?.prediccion;
-    if (prediccion?.segun !== 'todas-las-historias') throw new Error('Falta la pregunta');
-    const si = { estado: solo(empezar()), terminada: true };
-    const no = { estado: solo(empezar({ modelo: 'sc' })), terminada: true };
-    expect(prediccion.explicacion([si, no, no])).toContain(
+    expect(prediccionDe('una-sola-barrera').explicacion([si, no, no])).toContain(
       'El resultado sale en 1 de las 3 filas que deja formar el modelo.',
     );
+    expect(prediccionDe('aviso').explicacion([si, si, no, no, no])).toContain('En 2 de 5.');
+  });
+
+  it('la del aviso distingue una fila, la cuarta parte, la mitad y casi todas', () => {
+    const { correcta } = prediccionDe('aviso');
+    expect(correcta([si, no, no, no])).toBe(0);
+    expect(correcta([si, si, no, no, no, no, no, no])).toBe(1);
+    expect(correcta([si, si, no, no, no])).toBe(2);
+    expect(correcta([si, si, no, no])).toBe(2);
+    expect(correcta([si, si, si, no, no])).toBe(3);
+    expect(correcta([si, si, si, no])).toBe(3);
   });
 });

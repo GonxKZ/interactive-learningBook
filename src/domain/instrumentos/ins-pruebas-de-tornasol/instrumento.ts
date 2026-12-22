@@ -358,10 +358,6 @@ export const mesaDeTornasol: Mesa<Configuracion, Estado, Accion, Suceso> = {
       },
       horizonte: 4,
       fotogramas: [0, 1, 2, 4],
-      prediccion: puedeSalir(
-        '¿Puede acabar en x86 con un 0 en `r1` y otro en `r2`?',
-        'Hace falta que las dos lecturas se adelanten a las escrituras.',
-      ),
     },
     {
       id: 'dos-ceros-con-barreras',
@@ -400,10 +396,19 @@ export const mesaDeTornasol: Mesa<Configuracion, Estado, Accion, Suceso> = {
       },
       horizonte: 4,
       fotogramas: [0, 1, 2, 4],
-      prediccion: puedeSalir(
-        '¿Puede el hilo 1 ver en RISC-V el aviso y no el dato?',
-        'Basta con que se crucen las dos escrituras o las dos lecturas.',
-      ),
+      prediccion: {
+        pregunta:
+          'RISC-V deja poner estos cuatro accesos en cualquier orden. ¿En cuántas de las filas ve el hilo 1 el aviso y no el dato?',
+        opciones: ['En una', 'En una de cada cuatro', 'En la mitad', 'En casi todas'],
+        segun: 'todas-las-historias',
+        correcta: (finales) => {
+          const parte = enCuantas(finales) / finales.length;
+          if (enCuantas(finales) === 1) return 0;
+          return parte < 0.4 ? 1 : parte < 0.6 ? 2 : 3;
+        },
+        explicacion: (finales) =>
+          `En ${enCuantas(finales)} de ${finales.length}. Hacen falta dos cosas a la vez: que \`y = 1\` vaya delante de \`r1 = y\` y que \`r2 = x\` vaya delante de \`x = 1\`. Cada una se cumple en la mitad de las filas.`,
+      },
     },
     {
       id: 'aviso-con-barreras',

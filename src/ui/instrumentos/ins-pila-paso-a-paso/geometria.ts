@@ -3,7 +3,7 @@ import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { valorDe } from '#dominio/instrumentos/ins-paso-a-paso/maquina.ts';
 import { comoDireccion, enPocoSitio } from '#dominio/instrumentos/ins-paso-a-paso/numeros.ts';
 import { registro64 } from '#dominio/instrumentos/ins-decodificador/x86-nombres.ts';
-import { mesaDeLaPila } from '#dominio/instrumentos/ins-pila-paso-a-paso/instrumento.ts';
+import { mesaDeLaPila, TECHO } from '#dominio/instrumentos/ins-pila-paso-a-paso/instrumento.ts';
 import type { Estado } from '#dominio/instrumentos/ins-pila-paso-a-paso/instrumento.ts';
 import { zonaDeLaPila } from '#dominio/instrumentos/ins-pila-paso-a-paso/marcos.ts';
 import type { Contenido } from '#dominio/instrumentos/ins-pila-paso-a-paso/marcos.ts';
@@ -52,7 +52,7 @@ const esLetra = (byte: number): boolean => byte > 32 && byte < 127;
 
 function palabraDe(estado: Estado, id: IdPieza, libre: boolean): Palabra {
   const { base = 0, bytes = [] } = zonaDeLaPila(estado.maquina) ?? {};
-  const direccion = base + bytes.length - 8 * Number(id.replace('palabra-', ''));
+  const direccion = TECHO - 8 * Number(id.replace('palabra-', ''));
   const nota = libre ? undefined : estado.notas.find((una) => una.direccion === direccion);
   return {
     id,
@@ -81,7 +81,7 @@ export const gruposDe = (estado: Estado): readonly Grupo[] =>
     palabras: partesDe(estado, id).map((suya) => palabraDe(estado, suya, id === 'libre')),
   }));
 
-/** Si la pila sigue por encima y por debajo de lo que se ve. */
+/** Si por encima y por debajo de lo que se ve hay más sitios que se puedan llegar a ver. */
 export function siguePor(
   { maquina }: Estado,
   grupos: readonly Grupo[],
@@ -89,10 +89,10 @@ export function siguePor(
   readonly arriba: boolean;
   readonly abajo: boolean;
 } {
-  const { base = 0, bytes = [] } = zonaDeLaPila(maquina) ?? {};
+  const { base = 0 } = zonaDeLaPila(maquina) ?? {};
   const direcciones = grupos.flatMap(({ palabras }) => palabras.map(({ direccion }) => direccion));
   return {
-    arriba: Math.max(...direcciones) + 8 < base + bytes.length,
+    arriba: Math.max(...direcciones) + 8 < TECHO,
     abajo: Math.min(...direcciones) > base,
   };
 }

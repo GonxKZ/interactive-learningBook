@@ -5,6 +5,9 @@
  * de 32, que son 128 bytes. Una casilla con luz tiene lo que el programa espera encontrar en ella. El procesador son
  * dos tiras de 32 casillas, una por bit, con el valor de cada registro. El sitio y el tamaño de cada cosa dentro del
  * chip son ilustración.
+ *
+ * Delante está lo que se mueve, y las direcciones crecen hacia el fondo. La pila queda en la otra punta de la SRAM, con
+ * todo lo que nadie usa en medio.
  */
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
@@ -41,18 +44,20 @@ export const PASOS: readonly EstadoDelArranque[] = [
 const COLUMNAS = 32;
 const FILAS_DE_SRAM = 64;
 const PASO = 1;
-const CASILLA: V3 = [0.84, 0.3, 0.84];
+/** Una palabra es el doble de ancha que de honda, como cuatro bytes en fila. Así la SRAM entera cabe a la vista. */
+const PASO_DE_FILA = 0.5;
+const CASILLA: V3 = [0.84, 0.3, 0.4];
 const SUELO = 0.4;
 
-/** Dónde cae una palabra en una memoria que empieza en `origen`. */
+/** Dónde cae una palabra en una memoria que empieza en `origen`. Cada fila va detrás de la anterior. */
 const donde = ([x, y, z]: V3, palabra: number): V3 => [
   x + (palabra % COLUMNAS) * PASO,
   y,
-  z + Math.floor(palabra / COLUMNAS) * PASO,
+  z - Math.floor(palabra / COLUMNAS) * PASO_DE_FILA,
 ];
 
-const FLASH: V3 = [-(COLUMNAS - 1) / 2, SUELO, -8];
-const SRAM: V3 = [-(COLUMNAS - 1) / 2, SUELO, 0];
+const FLASH: V3 = [-(COLUMNAS - 1) / 2, SUELO, 7.6];
+const SRAM: V3 = [-(COLUMNAS - 1) / 2, SUELO, 2];
 
 /** La última palabra de la SRAM. La pila empieza justo detrás. */
 const FIN_DE_LA_SRAM = donde(SRAM, COLUMNAS * FILAS_DE_SRAM - 1);
@@ -131,8 +136,8 @@ const BASES: readonly Solido[] = [
   {
     id: 'chip',
     forma: 'caja',
-    en: [0, -0.6, 21],
-    mide: [40, 0.6, 72],
+    en: [0, -0.6, -7.5],
+    mide: [36, 0.6, 49],
     material: 'silicio',
     tono: -0.3,
   },
@@ -140,33 +145,32 @@ const BASES: readonly Solido[] = [
     id: 'flash',
     pieza: 'flash',
     forma: 'caja',
-    en: [0, 0, -7],
-    mide: [COLUMNAS + 1, SUELO, 4],
+    en: [0, 0, 7.6],
+    mide: [COLUMNAS + 1, SUELO, 3.2],
     material: 'carton',
-    // A la derecha de la palabra que ocupa la tercera fila.
-    impresos: [{ texto: 'Flash', en: [-13.6, 1.6], cuerpo: 0.7 }],
+    impresos: [{ texto: 'Flash', en: [-14.6, 0.95], cuerpo: 0.9 }],
   },
   {
     id: 'sram',
     pieza: 'sram',
     forma: 'caja',
-    en: [0, 0, (FILAS_DE_SRAM - 1) / 2 + 0.4],
-    mide: [COLUMNAS + 1, SUELO, FILAS_DE_SRAM + 1.8],
+    en: [0, 0, -13.2],
+    mide: [COLUMNAS + 1, SUELO, 35],
     material: 'carton',
-    impresos: [{ texto: 'SRAM', en: [-14.4, 32.3], cuerpo: 0.7 }],
+    impresos: [{ texto: 'SRAM', en: [-14.6, 16.6], cuerpo: 0.9 }],
   },
   // Las 2038 palabras en las que no hay variables. Traen ruido y nadie las usa todavía.
   {
     id: 'sram-sin-usar',
     pieza: 'sram',
     forma: 'caja',
-    en: [SRAM[0], SRAM[1], SRAM[2]],
+    en: donde(SRAM, COLUMNAS * (FILAS_DE_SRAM - 1)),
     mide: [CASILLA[0], 0.08, CASILLA[2]],
     material: 'papel',
     tono: 0.4,
     copias: {
       cuantas: [COLUMNAS, 1, FILAS_DE_SRAM],
-      paso: [PASO, 1, PASO],
+      paso: [PASO, 1, PASO_DE_FILA],
     },
   },
 ];
@@ -191,11 +195,11 @@ const PROCESADOR: Solido = {
   id: 'procesador',
   pieza: 'procesador',
   forma: 'caja',
-  en: [0, 0, -13],
+  en: [0, 0, 13],
   mide: [24, 0.9, 5],
   material: 'carton',
   tono: -0.2,
-  impresos: [{ texto: 'Procesador', en: [-9.4, 2], cuerpo: 0.7 }],
+  impresos: [{ texto: 'Procesador', en: [-8.8, 2.05], cuerpo: 0.8 }],
 };
 
 /** Cada palabra de la caja, en la flash hasta que `arrancar` se la lleva a la SRAM. El original se queda. */
@@ -209,7 +213,7 @@ const viajeras = (copiadas: number): readonly Solido[] =>
       pieza: llegada ? 'sram/caja' : 'flash/copia-de-la-caja',
       forma: 'caja',
       en: [x, y + 0.3, z],
-      mide: [0.7, 0.25, 0.7],
+      mide: [0.7, 0.25, 0.3],
       material: 'dato',
       luz: 1,
       aparte: [0, sube, 0],
@@ -219,7 +223,7 @@ const viajeras = (copiadas: number): readonly Solido[] =>
 
 export const montaje = ({ leidas, copiadas, borradas, enMain }: EstadoDelArranque): Montaje => ({
   metros: 1e-4,
-  pose: { mira: [0, 0, 4], distancia: 62, grados: -24, altura: 40 },
+  pose: { mira: [0, 2, 4], distancia: 80, grados: -20, altura: 36 },
   solidos: [
     ...BASES,
     ...FLASH_GRABADA,
@@ -252,24 +256,25 @@ export const montaje = ({ leidas, copiadas, borradas, enMain }: EstadoDelArranqu
     }),
     ...viajeras(copiadas),
     PROCESADOR,
-    registro('puntero-de-pila', 'procesador/puntero-de-pila', leidas > 0 ? PILA : 0, -13.6, 0),
+    registro('puntero-de-pila', 'procesador/puntero-de-pila', leidas > 0 ? PILA : 0, 12.4, 0),
     registro(
       'contador',
       'procesador/contador-de-programa',
       enMain ? MAIN : leidas > 1 ? ARRANCAR : 0,
-      -12,
+      14,
       0.1,
     ),
     {
       id: 'hilo-de-la-pila',
       pieza: 'procesador/puntero-de-pila',
       forma: 'hilo',
-      en: [-16, 1, -13.6],
-      hasta: FIN_DE_LA_SRAM,
+      en: [12, 0.8, 12.4],
+      // Al encender no apunta a nada. Llega a la SRAM cuando el procesador lee la primera palabra.
+      hasta: leidas > 0 ? FIN_DE_LA_SRAM : [13, 0, 12.4],
       radio: 0.08,
-      arco: 6,
+      arco: leidas > 0 ? 5 : 0.2,
       material: 'papel',
-      luz: leidas > 0 ? 1 : 0,
+      luz: leidas > 0 ? 0.5 : 0,
     },
   ],
 });

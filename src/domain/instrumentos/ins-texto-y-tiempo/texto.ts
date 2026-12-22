@@ -58,14 +58,9 @@ export interface Bloque {
 }
 
 /** Líneas de la estructura `Faro` por las que pasa la ejecución al construir y al destruir. */
-export interface LineasDeFaro {
-  readonly constructor: number;
-  readonly enciende: number;
-  readonly finConstructor: number;
-  readonly destructor: number;
-  readonly apaga: number;
-  readonly finDestructor: number;
-}
+export type LineasDeFaro = Readonly<
+  Record<'constructor' | 'enciende' | 'finConstructor' | 'destructor' | 'apaga' | 'finDestructor', number>
+>;
 
 export interface Texto {
   readonly lineas: readonly Linea[];

@@ -1,7 +1,7 @@
 /** Qué enseña el instrumento, qué deja fuera y de dónde salen sus reglas. */
 import type { FichaDeMesa } from '../../laboratorios/nucleo/motor.ts';
 
-const C23 = '07-spec-2024-wg14-c23-n3220';
+const C23 = '04-especificacion-2024-wg14-c23-n3220';
 const CPP23 = '07-spec-2023-wg21-cpp23-n4950';
 
 export const ficha: FichaDeMesa = {

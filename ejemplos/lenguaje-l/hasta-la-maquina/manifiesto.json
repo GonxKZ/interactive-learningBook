@@ -14,6 +14,9 @@
     "justo.ll",
     "agotado.l",
     "agotado.ll",
+    "reparte.l",
+    "reparte.ll",
+    "reparte.s",
     "l_rt.h",
     "l_rt.c"
   ],
@@ -77,6 +80,18 @@
       "titulo": "Un bucle que se queda sin presupuesto",
       "orden": "clang -std=c23 -O2 -Wno-override-module agotado.ll l_rt.c -lm -o agotado && ./agotado",
       "espera": { "clase": "termina-con", "codigo": 4 }
+    },
+    {
+      "id": "reparte",
+      "titulo": "Ensamblar lo que escribe el generador del libro",
+      "orden": "clang -std=c23 -O2 reparte.s l_rt.c -lm -o reparte && ./reparte",
+      "espera": { "clase": "exito", "salida": { "contiene": "6" } }
+    },
+    {
+      "id": "reparte-llc",
+      "titulo": "La misma función con llc",
+      "orden": "opt -passes='function(mem2reg)' reparte.ll | llc -O2 --x86-asm-syntax=intel | sed -n '/^f.reparte:/,/^.Lfunc_end/{/cfi_/!p}'",
+      "espera": { "clase": "exito", "salida": { "contiene": "f.reparte:" } }
     }
   ],
   "determinista": true

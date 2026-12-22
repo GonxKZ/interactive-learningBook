@@ -3,16 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { analizarRegiones } from '../../src/domain/evidencia/region.ts';
 import { comprobar } from '../../src/domain/lenguaje-l/_pruebas/implementaciones.ts';
-import {
-  PRELUDIO_DE_IR,
-  PROGRAMAS,
-  ejecutar,
-  emitirIr,
-  escribirFuncionDeIr,
-  escribirModuloDeIr,
-  interpretar,
-} from '../../src/domain/lenguaje-l/index.ts';
-import { ANFITRION, EVIDENCIA, huellaDelEmisor } from './evidencia-de-llvm.ts';
+import { PROGRAMAS, ejecutar, interpretar } from '../../src/domain/lenguaje-l/index.ts';
+import { ANFITRION, EVIDENCIA, enArchivoDeIr, huellaDelEmisor } from './evidencia-de-llvm.ts';
 
 const EJEMPLOS = {
   hola: PROGRAMAS.HOLA,
@@ -29,25 +21,12 @@ const RESULTADOS = z.object({
 const COMPARACION = z.object({ huella: z.string() });
 const leer = (ruta: string): unknown => JSON.parse(readFileSync(ruta, 'utf8'));
 
-/** El módulo listo para compilar, con cada función en su región para que un capítulo pueda enseñarla suelta. */
-function enArchivo(nombre: string, fuente: string): string {
-  const modulo = emitirIr(comprobar(fuente));
-  const conRegiones = modulo.funciones.reduce((texto, funcion) => {
-    const escrita = escribirFuncionDeIr(funcion);
-    return texto.replace(
-      escrita,
-      `; region: ${funcion.nombre.slice(3).replaceAll('.', '-')}\n${escrita}\n; endregion`,
-    );
-  }, escribirModuloDeIr(modulo));
-  return `; ${nombre}.l traducido a LLVM IR.\n\n${PRELUDIO_DE_IR}\n\n${conRegiones}\n`;
-}
-
 describe('los programas de L que se compilan con LLVM', () => {
   it.each(Object.entries(EJEMPLOS))(
     '%s es el de siempre y su IR es el que da el emisor',
     async (nombre, fuente) => {
       await expect(fuente).toMatchFileSnapshot(`../../${ANFITRION}/${nombre}.l`);
-      const ir = enArchivo(nombre, fuente);
+      const ir = enArchivoDeIr(nombre, fuente);
       expect(analizarRegiones(ir).errores).toEqual([]);
       await expect(ir).toMatchFileSnapshot(`../../${ANFITRION}/${nombre}.ll`);
     },

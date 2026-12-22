@@ -1,8 +1,8 @@
 {
   "id": "lenguaje-l/hasta-la-maquina",
-  "huella": "1d5d3bbfed290313e0497425d3d13829edbf09349208fbf4d2cf2471124902b4",
+  "huella": "895d3e8226de7b4a1deb0a7de0c2ecc820889e6b3257c6cf883aa40feb54ba4f",
   "huellas": {
-    "manifiesto": "ca5d2ae870d034043aee7c3d25c65d22f231ae2d237a175f3737e3ce8026a3e1",
+    "manifiesto": "45c02c2c7bfe52c8dbdaefe0d8a8352bd738a544bdf7fd61d40838a6ca78746f",
     "archivos": [
       {
         "nombre": "hola.l",
@@ -53,6 +53,18 @@
         "huella": "7f9392c837510cded87c4ac40e1790666d945b5c1b9cd46d1cf4c237e0832fe3"
       },
       {
+        "nombre": "reparte.l",
+        "huella": "79606cb86ba6b4e70c7fe576ae38c28c328cb7fcd0ee1fb3d5d8b48b22179209"
+      },
+      {
+        "nombre": "reparte.ll",
+        "huella": "5923d001f5c9d97ee2b0ed47d51dd180113731518b7ad90264f88d40e74689fe"
+      },
+      {
+        "nombre": "reparte.s",
+        "huella": "44c76b4cd2586d9d75ab57ce79438ff6d697e4e18e99db27c2bacac98bd2d5a9"
+      },
+      {
         "nombre": "l_rt.h",
         "huella": "52cadd9d77fa9ccdc244613827c3f8a093c65d8ca735fdaa9ded436cfd5a9e0d"
       },
@@ -62,11 +74,12 @@
       }
     ]
   },
-  "ejecutado": "2026-12-22T05:29:43.032Z",
+  "ejecutado": "2026-12-22T09:19:20.699Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
+    "llc": "Ubuntu LLVM version 21.1.8",
     "lli": "Ubuntu LLVM version 21.1.8",
     "opt": "Ubuntu LLVM version 21.1.8"
   },
@@ -150,6 +163,22 @@
       "senal": null,
       "salida": "",
       "errores": "presupuesto-agotado en la línea 4, columna 9\n"
+    },
+    {
+      "id": "reparte",
+      "orden": "clang -std=c23 -O2 reparte.s l_rt.c -lm -o reparte && ./reparte",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6\n",
+      "errores": ""
+    },
+    {
+      "id": "reparte-llc",
+      "orden": "opt -passes='function(mem2reg)' reparte.ll | llc -O2 --x86-asm-syntax=intel | sed -n '/^f.reparte:/,/^.Lfunc_end/{/cfi_/!p}'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "f.reparte:                              # @f.reparte\n# %bb.0:\n\tpush\tr15\n\tpush\tr14\n\tpush\tr13\n\tpush\tr12\n\tpush\trbx\n\tmov\trbx, rsi\n\txor\tr12d, r12d\n\tmovabs\tr13, 6148914691236517206\n\txor\tr14d, r14d\n\txor\tr15d, r15d\n\tjmp\t.LBB10_1\n\t.p2align\t4\n.LBB10_7:                               # %si.1.fin\n                                        #   in Loop: Header=BB10_1 Depth=1\n\tinc\tr15\n.LBB10_1:                               # %para.1.mira\n                                        # =>This Inner Loop Header: Depth=1\n\tcmp\tr15, rbx\n\tjge\t.LBB10_8\n# %bb.2:                                # %para.1.vuelta\n                                        #   in Loop: Header=BB10_1 Depth=1\n\tmov\tedi, 5\n\tmov\tesi, 5\n\tcall\tl_gasta\n\ttest\tr12b, r12b\n\tjne\t.LBB10_9\n# %bb.3:                                # %resto.1.no_cero\n                                        #   in Loop: Header=BB10_1 Depth=1\n\tmov\trax, r15\n\timul\tr13\n\ttest\tr12b, r12b\n\tjne\t.LBB10_10\n# %bb.4:                                # %div.1.no_cero\n                                        #   in Loop: Header=BB10_1 Depth=1\n\ttest\tr12b, r12b\n\tjne\t.LBB10_12\n# %bb.5:                                # %div.1.cabe\n                                        #   in Loop: Header=BB10_1 Depth=1\n\tmov\trax, rdx\n\tshr\trax, 63\n\tadd\trax, rdx\n\tlea\trax, [rax + 2*rax]\n\tmov\trcx, r15\n\tsub\trcx, rax\n\tmov\trax, r15\n\timul\tr13\n\ttest\trcx, rcx\n\tjne\t.LBB10_7\n# %bb.6:                                # %si.1.cierto\n                                        #   in Loop: Header=BB10_1 Depth=1\n\tmov\trax, rdx\n\tshr\trax, 63\n\tadd\trax, rdx\n\tadd\tr14, rax\n\tjno\t.LBB10_7\n# %bb.13:                               # %suma.1.no_cabe\n\tmov\tedi, 1\n\tmov\tesi, 9\n\tmov\tedx, 27\n\tcall\tl_error@PLT\n.LBB10_8:                               # %para.1.fin\n\tmov\trax, r14\n\tpop\trbx\n\tpop\tr12\n\tpop\tr13\n\tpop\tr14\n\tpop\tr15\n\tret\n.LBB10_12:                              # %div.1.no_cabe\n\tmov\tedi, 1\n\tjmp\t.LBB10_11\n.LBB10_9:                               # %resto.1.por_cero\n\tmov\tedi, 2\n\tmov\tesi, 6\n\tmov\tedx, 19\n\tcall\tl_error@PLT\n.LBB10_10:                              # %div.1.por_cero\n\tmov\tedi, 2\n.LBB10_11:                              # %div.1.por_cero\n\tmov\tesi, 7\n\tmov\tedx, 20\n\tcall\tl_error@PLT\n.Lfunc_end10:\n",
+      "errores": ""
     }
   ]
 }

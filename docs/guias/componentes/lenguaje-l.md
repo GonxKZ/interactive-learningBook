@@ -189,6 +189,8 @@ El ensamblador se ha compilado y ejecutado en Linux con mil programas al azar, s
 node pruebas/lenguaje-l/comparar-con-x86.ts 1000
 ```
 
+Para enseñar una misma función traducida de las dos maneras, `ejemplos/lenguaje-l/hasta-la-maquina/` tiene `reparte.l` y su ensamblador, en la región `reparte` de `reparte.s`. Lo que escribe `llc` a partir del mismo programa es la salida del paso `reparte-llc`. Se diferencian en la división entre 3: el generador del libro usa `idiv`, y `llc` multiplica por 6148914691236517206 y se queda con la parte alta.
+
 ### Sus instrumentos
 
 Los cinco enseñan una función del programa. Si no se dice cuál en `funcion`, es `principal`, y si no la hay, la primera.

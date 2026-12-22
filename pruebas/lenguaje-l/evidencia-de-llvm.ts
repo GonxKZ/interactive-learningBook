@@ -9,6 +9,7 @@ import {
   PRELUDIO_DE_IR,
   PROGRAMAS,
   emitirIr,
+  escribirFuncionDeIr,
   escribirModuloDeIr,
 } from '../../src/domain/lenguaje-l/index.ts';
 
@@ -61,3 +62,16 @@ export function huellaDe(principio: string, traducir: (programa: ProgramaComprob
 
 export const huellaDelEmisor = (): string =>
   huellaDe(PRELUDIO_DE_IR, (programa) => escribirModuloDeIr(emitirIr(programa)));
+
+/** El módulo listo para compilar, con cada función en su región para que un capítulo pueda enseñarla suelta. */
+export function enArchivoDeIr(nombre: string, fuente: string): string {
+  const modulo = emitirIr(comprobar(fuente));
+  const conRegiones = modulo.funciones.reduce((texto, funcion) => {
+    const escrita = escribirFuncionDeIr(funcion);
+    return texto.replace(
+      escrita,
+      `; region: ${funcion.nombre.slice(3).replaceAll('.', '-')}\n${escrita}\n; endregion`,
+    );
+  }, escribirModuloDeIr(modulo));
+  return `; ${nombre}.l traducido a LLVM IR.\n\n${PRELUDIO_DE_IR}\n\n${conRegiones}\n`;
+}

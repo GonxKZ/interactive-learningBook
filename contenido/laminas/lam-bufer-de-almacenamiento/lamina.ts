@@ -230,10 +230,11 @@ const lamina: Lamina = {
       ],
       cifras: [
         {
-          nombre: 'Lo que añade a cada escritura',
-          valor: 'unos 3 ns',
+          nombre: 'Escribir y leer, con ella por medio',
+          valor: 'casi el doble',
           categoria: 'observacion',
-          matiz: 'con GCC 15.2 en un Ryzen 9 8945HS, sin que nadie más use la línea',
+          matiz:
+            'de lo que se tarda sin ella, con GCC 15.2 en un Ryzen 9 8945HS y sin que nadie más use las líneas',
         },
       ],
       cita: intel('§11.2.5'),

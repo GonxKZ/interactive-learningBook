@@ -6,7 +6,7 @@ import type { IdPieza } from '../../compartido/identificadores.ts';
 import { registrar } from '../../laboratorios/nucleo/motor.ts';
 import type {
   Escenario,
-  FichaDeLaboratorio,
+  FichaDeMesa,
   Finales,
   Invariante,
   PiezaViva,
@@ -236,14 +236,14 @@ const motor = {
   },
   narrar: (suceso: Suceso): { readonly texto: string; readonly piezas: readonly IdPieza[] } => ({
     texto: contar(suceso),
-    piezas: suceso.tipo === 'sigue-puntero' ? [suceso.desde, suceso.bloque] : ['inodo'],
+    piezas: suceso.tipo === 'sigue-puntero' ? [suceso.desde, suceso.bloque] : [],
   }),
   piezas,
   examinar,
   invariantes,
 } as const;
 
-const ficha: FichaDeLaboratorio = {
+const ficha: FichaDeMesa = {
   id: ID,
   titulo: 'El inodo y sus punteros',
   resumen:
@@ -288,7 +288,7 @@ const escenarios: readonly [
     horizonte: 2,
     fotogramas: [0, 2],
     prediccion: {
-      pregunta: 'Con 49 152 bytes ocupaba 12 bloques del disco. ¿Cuántos ocupa con 49 153?',
+      pregunta: '¿Cuántos bloques del disco ocupa con 49 153 bytes, si con uno menos ocupaba 12?',
       opciones: BLOQUES,
       segun: 'esta-historia',
       correcta: ([{ estado }]: Finales<Estado>) => {
@@ -309,7 +309,7 @@ const escenarios: readonly [
     horizonte: 3,
     fotogramas: [0, 1, 2, 3],
     prediccion: {
-      pregunta: 'Con el inodo ya en la memoria, ¿cuántos bloques hay que traer del disco para leer ese byte?',
+      pregunta: '¿Cuántos bloques hay que traer del disco para leer ese byte, con el inodo ya en la memoria?',
       opciones: LECTURAS,
       segun: 'esta-historia',
       correcta: porLecturas,

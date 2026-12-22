@@ -6,6 +6,7 @@ import type { Estado, Suceso } from './lectura.ts';
 
 const { motor, escenarios, ficha } = instrumento;
 const GIB = 1024 ** 3;
+const PUNTEROS = Array.from({ length: 15 }, (_, orden) => orden);
 
 function escena(id: string): (typeof escenarios)[number] {
   const encontrada = escenarios.find((candidata) => candidata.id === id);
@@ -99,6 +100,15 @@ const casos: readonly (readonly [Suceso, string])[] = [
     'Ahora mide 8 MiB. Gastaba 1 bloque y gasta 2051, de los que 3 son de punteros.',
   ],
   [
+    {
+      tipo: 'cambia-tamano',
+      tamano: 4096,
+      antes: { datos: 13, punteros: 1 },
+      ahora: { datos: 1, punteros: 0 },
+    },
+    'Ahora mide 4 KiB. Gastaba 14 bloques y gasta 1, sin ninguno de punteros.',
+  ],
+  [
     { tipo: 'no-cabe', tamano: 5_000_000_000_000, mayor: 4_402_345_721_856 },
     'Con estos punteros no se llega más allá del byte 4\u202F402\u202F345\u202F721\u202F856.',
   ],
@@ -117,7 +127,7 @@ test('la narración nombra el bloque al que se llega', () => {
     motor.narrar({ tipo: 'sigue-puntero', bloque: 'doble-118', puntero: 118, desde: 'doble', delDisco: true })
       .piezas,
   ).toEqual(['doble', 'doble-118']);
-  expect(motor.narrar({ tipo: 'nada-que-leer' }).piezas).toEqual(['inodo']);
+  expect(motor.narrar({ tipo: 'nada-que-leer' }).piezas).toEqual([]);
 });
 
 test('cada acción se describe antes de hacerla', () => {
@@ -149,10 +159,14 @@ describe('las piezas', () => {
     expect(valor).toBe('Archivo de 1 GiB');
     expect(partes).toHaveLength(15);
     expect(pieza(pedido, 'inodo/puntero-0')).toMatchObject({
+      id: 'inodo/puntero-0',
       nombre: 'Puntero directo 0',
       valor: 'Trozo 0',
       padre: 'inodo',
+      partes: [],
     });
+    // El puntero 118 que hay que seguir está en otro bloque, no en el inodo.
+    expect(PUNTEROS.flatMap((orden) => pieza(pedido, `inodo/puntero-${orden}`).relaciones)).toHaveLength(1);
     expect(pieza(pedido, 'inodo/puntero-12')).toMatchObject({
       nombre: 'Puntero indirecto',
       valor: 'Trozos del 12 al 1035',
@@ -186,8 +200,16 @@ describe('las piezas', () => {
     expect(pieza(estado, 'doble').valor).toBe('En la memoria');
     expect(pieza(estado, 'trozo-122070')).toMatchObject({
       nombre: 'Trozo 122\u202F070 del archivo',
+      explicacion: 'El bloque que tiene el byte pedido.',
       relaciones: [],
+      partes: [],
     });
+    expect(pieza(estado, 'doble').explicacion).toBe(
+      'Un bloque entero de números: 1024 punteros y ningún dato del archivo.',
+    );
+    expect(pieza(estado, 'gasto').explicacion).toBe(
+      'Los bloques son de 4096 bytes, y en uno caben 1024 punteros de cuatro bytes.',
+    );
     expect(pieza(estado, 'doble-118').nombre).toBe('Bloque de punteros 118 del doble');
   });
 

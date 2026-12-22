@@ -1,5 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { expect } from 'vitest';
+import { probarAccionesDelLector } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
 import { instrumento } from './instrumento.ts';
 import type { Accion } from './lectura.ts';
 
@@ -15,6 +16,8 @@ const accion: fc.Arbitrary<Accion> = fc.oneof(
   { weight: 1, arbitrary: numero.map((tamano) => ({ tipo: 'cambiar-tamano' as const, tamano })) },
   { weight: 1, arbitrary: fc.constant({ tipo: 'olvidar' as const }) },
 );
+
+probarAccionesDelLector(instrumento, accion);
 
 test.prop([
   fc.constantFrom(1024 as const, 2048 as const, 4096 as const),

@@ -3144,7 +3144,8 @@ const registrosDelHardware = planificar({
     },
     {
       id: 'volatile-en-cpp',
-      compromiso: 'Qué usos de `volatile` retiró C++20 con la propuesta P1152 de JF Bastien, y por qué.',
+      compromiso:
+        'Qué usos de `volatile` declaró obsoletos C++20 con la propuesta P1152 de JF Bastien, por qué, y cuál de ellos rehabilitó C++23.',
     },
     {
       id: 'tipos-de-memoria-y-barreras',

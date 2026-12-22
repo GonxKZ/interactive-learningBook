@@ -660,6 +660,36 @@ describe('dos niveles', () => {
   });
 });
 
+describe('lo que se apunta para clasificar los fallos', () => {
+  it('un fallo de lectura en un nivel exclusivo no mete la línea en su caché equivalente', () => {
+    const exclusiva: ConfiguracionDeCache = {
+      niveles: [nivel({ bytes: 16, vias: 1 }), nivelDeAbajo({ bytes: 32, inclusion: 'exclusiva' })],
+      semilla: 1,
+    };
+    const { estado } = ejecutar(exclusiva, [leer(0x00), leer(0x10)]);
+    // La 1 ha pasado de largo hacia el primer nivel; el exclusivo solo ha guardado la 0 que este echó.
+    expect(estado.niveles[1]?.equivalente).toEqual([0]);
+  });
+
+  it('sin clasificar no se apunta nada, tampoco lo que quita un nivel inclusivo', () => {
+    const inclusiva: ConfiguracionDeCache = {
+      niveles: [nivel({ bytes: 32 }), nivelDeAbajo({ bytes: 16, vias: 1 })],
+      semilla: 1,
+      clasificar: false,
+    };
+    const { estado } = ejecutar(inclusiva, [leer(0x00), leer(0x10)]);
+    expect(estado.niveles[0].cuentas.invalidaciones).toBe(1);
+    expect(estado.niveles[0]).toMatchObject({ equivalente: [], vistas: [], quitadas: [] });
+  });
+
+  it('un acierto comparte con el estado anterior la lista de líneas vistas', () => {
+    const configuracion = unNivel();
+    const { estado } = ejecutar(configuracion, [leer(0x00)]);
+    const tras = acceder(configuracion, estado, leer(0x04)).estado;
+    expect(tras.niveles[0].vistas).toBe(estado.niveles[0].vistas);
+  });
+});
+
 describe('tres niveles', () => {
   it('una línea sucia que baja entera a un nivel quita la copia vieja del exclusivo de debajo', () => {
     // Una línea por nivel arriba; debajo, un tercero exclusivo del segundo con sitio para cuatro.
@@ -686,6 +716,39 @@ describe('tres niveles', () => {
     expect(ubicar(configuracion, estado, 2, 0)).toBeNull();
     expect(ubicar(configuracion, estado, 2, 1)).not.toBeNull();
   });
+
+  it('busca la copia vieja en todos los exclusivos de debajo, aunque no esté en el primero', () => {
+    const una = { bytes: 4, vias: 1, bytesPorLinea: 4 };
+    const cuatro = { bytes: 16, vias: 4, bytesPorLinea: 4 };
+    const configuracion: ConfiguracionDeCache = {
+      niveles: [
+        nivel({ bytes: 8, vias: 2, bytesPorLinea: 4 }),
+        nivelDeAbajo({ ...una, inclusion: 'no-inclusiva' }),
+        nivelDeAbajo({ ...una, nombre: 'L3', inclusion: 'exclusiva' }),
+        nivelDeAbajo({ ...cuatro, nombre: 'L4', inclusion: 'exclusiva' }),
+      ],
+      semilla: 1,
+    };
+    // La 0 se queda sucia arriba mientras su copia vieja baja al tercero y luego al cuarto. El último
+    // acceso echa la 0 del primero: el tercero ya no la tiene y hay que quitarla del cuarto.
+    const { estado, ocurridos } = ejecutar(configuracion, [
+      modificar(0),
+      leer(4),
+      leer(0),
+      leer(8),
+      leer(8),
+      leer(12),
+    ]);
+    expect(ocurridos[5]?.sucesos).toContainEqual({
+      tipo: 'subida',
+      nivel: 3,
+      linea: 0,
+      via: 0,
+      sucia: false,
+    });
+    expect(ubicar(configuracion, estado, 1, 0)).toEqual({ conjunto: 0, via: 0, sucia: true });
+    expect(ubicar(configuracion, estado, 3, 0)).toBeNull();
+  });
 });
 
 describe('aplicar un suceso', () => {
@@ -705,6 +768,33 @@ describe('aplicar un suceso', () => {
       expect(rehecho).toEqual(despues);
       estado = despues;
     }
+  });
+
+  it('una expulsión deja la vía libre antes de que llegue la línea nueva', () => {
+    const configuracion = unNivel({ bytes: 32 });
+    const { estado } = ejecutar(configuracion, [leer(0x00), leer(0x10)]);
+    const tras = aplicar(configuracion, estado, {
+      tipo: 'expulsion',
+      nivel: 0,
+      linea: 0,
+      via: 0,
+      sucia: false,
+    });
+    expect(tras.niveles[0].conjuntos[0]).toMatchObject({ vias: [null, { etiqueta: 1 }], orden: [1] });
+    expect(ubicar(configuracion, tras, 0, 0)).toBeNull();
+  });
+
+  it('echar de una vía que ya estaba libre no toca el orden de las demás', () => {
+    const configuracion = unNivel({ bytes: 32 });
+    const { estado } = ejecutar(configuracion, [leer(0x00)]);
+    const tras = aplicar(configuracion, estado, {
+      tipo: 'expulsion',
+      nivel: 0,
+      linea: 1,
+      via: 1,
+      sucia: false,
+    });
+    expect(tras.niveles[0].conjuntos[0]?.orden).toEqual([0]);
   });
 
   it('no se rompe si recibe un suceso con un nivel o una vía que no existen', () => {
@@ -921,6 +1011,21 @@ describe('lo que no vale', () => {
     expect(() => acceder(invalida, estado, leer(0))).toThrow(RangeError);
     expect(() => recorrer(invalida, estado, [leer(0)])).toThrow(RangeError);
     expect(() => aplicar(invalida, estado, fin)).toThrow(RangeError);
+  });
+
+  it('compara todos los niveles, y dice el defecto antes que el desajuste', () => {
+    const noEncaja = 'El estado no es de una caché con esta configuración.';
+    const dos: ConfiguracionDeCache = { niveles: [nivel(), nivelDeAbajo()], semilla: 7 };
+    const otroSegundo: ConfiguracionDeCache = {
+      niveles: [nivel(), nivelDeAbajo({ bytes: 256 })],
+      semilla: 7,
+    };
+    // Sobra un nivel en el estado, y luego el que no coincide es solo el segundo.
+    expect(() => acceder(unNivel(), crearCache(dos), leer(0))).toThrow(noEncaja);
+    expect(() => acceder(otroSegundo, crearCache(dos), leer(0))).toThrow(noEncaja);
+    expect(() => acceder({ ...unNivel(), semilla: 0.5 }, crearCache(unNivel()), leer(0))).toThrow(
+      'La semilla tiene que ser un número entero, y es 0.5.',
+    );
   });
 
   it('explica los accesos que no se pueden hacer y admite los extremos válidos', () => {

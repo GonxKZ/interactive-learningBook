@@ -1,0 +1,29 @@
+{
+  "id": "ambito-y-vida/prestamo",
+  "huella": "0113a5692a6578e3b3921003124063a380eeef9397629b2ba719044e10eca3b4",
+  "huellas": {
+    "manifiesto": "87c4ffefa8b1749fbefd4d0f577f0b5381d4c2c60be8124955cf0b9d7d2e2d50",
+    "archivos": [
+      {
+        "nombre": "presta.rs",
+        "huella": "a6e8fc978c2869ee5ed6cb32d66455f1d526d962384e79c064ce63a602c1105d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T04:24:42.079Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "rustc --edition 2024 presta.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0597]: `x` does not live long enough\n --> presta.rs:5:13\n  |\n4 |         let x = 42;\n  |             - binding `x` declared here\n5 |         r = &x;\n  |             ^^ borrowed value does not live long enough\n6 |     }\n  |     - `x` dropped here while still borrowed\n7 |     println!(\"{r}\");\n  |                - borrow later used here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0597`.\n"
+    }
+  ]
+}

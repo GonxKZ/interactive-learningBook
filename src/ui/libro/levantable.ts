@@ -25,6 +25,9 @@ const POR_PASO = 1100;
 /** Al contar un caso, lo que se espera en cada paso: para llegar con la vista y para leer cada letra. */
 const LECTURA = { alLlegar: 900, porLetra: 48 } as const;
 
+/** Lo que espera la página antes de pasarse, menos una imagen. */
+const PLAZO_AL_PASAR = 280;
+
 const limitar = (x: number, minimo: number, maximo: number): number => Math.min(maximo, Math.max(minimo, x));
 
 interface EnElAire {
@@ -130,10 +133,19 @@ class Levantable {
     return this.turno;
   }
 
-  /** Vuelve al papel. Se cumple cuando ya está impresa otra vez. */
-  async posar(): Promise<void> {
+  /** Vuelve al papel. Se cumple cuando ya está impresa otra vez, y si pasa el plazo se recoge de golpe. */
+  async posar(plazo = Infinity): Promise<void> {
     this.callar();
-    if (this.aire !== null) await this.ir(null);
+    if (this.aire === null) return;
+    const llegada = this.ir(null);
+    if (plazo === Infinity) return llegada;
+    await Promise.race([llegada, new Promise((resolver) => setTimeout(resolver, plazo))]);
+    if (!this.volviendo) return;
+    cancelAnimationFrame(this.cuadro);
+    this.cuadro = 0;
+    this.viaje = null;
+    this.recoger();
+    this.alLlegar();
   }
 
   senalar(pieza: string | null): void {
@@ -516,7 +528,7 @@ export function prepararLevantables(): void {
       if (suLamina === null || suLamina === raiz) atender(lamina, palabra);
     }
     document.addEventListener('libro:antes-de-pasar', (suceso) => {
-      if (suceso instanceof CustomEvent) esperar(suceso, lamina.posar());
+      if (suceso instanceof CustomEvent) esperar(suceso, lamina.posar(PLAZO_AL_PASAR));
     });
   }
 }

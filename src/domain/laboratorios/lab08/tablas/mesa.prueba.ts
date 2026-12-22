@@ -7,6 +7,7 @@ import {
   guionDePiezas,
   idsQueSobran,
 } from '../comun/_pruebas/guion.ts';
+import { revisarRecorrido } from '#aplicacion/laboratorio/revision.ts';
 import type { Final } from '#dominio/laboratorios/nucleo/motor.ts';
 import { escenaComparada } from '#dominio/laboratorios/nucleo/historias.ts';
 import { ensayos } from './_pruebas/ensayos.ts';
@@ -45,6 +46,19 @@ describe('lo que se lee en la mesa', () => {
 
   it('solo existen las piezas que se enseñan', () => {
     expect(idsQueSobran(mesaDeTablas)).toEqual([]);
+  });
+});
+
+describe('las operaciones hechas de una vez', () => {
+  // Dos historias por escena como mucho: con el doble de números salen todas.
+  const historias = mesaDeTablas.escenarios.flatMap((_, orden) => [2 * orden, 2 * orden + 1]);
+
+  it.each(historias)('la historia %i se cuenta igual de bien', (historia) => {
+    const deUnaVez = Array.from({ length: 40 }, () => ({
+      tipo: 'propia' as const,
+      accion: { tipo: 'terminar' as const },
+    }));
+    expect(revisarRecorrido(mesaDeTablas, historia, deUnaVez)).toEqual([]);
   });
 });
 

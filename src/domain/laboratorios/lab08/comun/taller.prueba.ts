@@ -59,6 +59,18 @@ describe('lo que se cuenta después', () => {
     ]);
   });
 
+  it('al terminar de una vez no señala lo que aparece y desaparece por el camino', () => {
+    const señaladas = (estado: Estado, accion: Accion<number>): readonly (readonly string[])[] =>
+      reducir(estado, accion).sucesos.flatMap((suceso) =>
+        suceso.tipo === 'paso' ? [narrar(suceso).piezas ?? []] : [],
+      );
+    const inicio = iniciar([1]);
+    expect(señaladas(inicio, TERMINAR)).toEqual([['cajon-1'], ['cajon-1']]);
+    // Paso a paso se ve la llave, y también si ya estaba puesta cuando se pide terminar.
+    expect(señaladas(inicio, PASO)).toEqual([['cajon-1', 'llave']]);
+    expect(señaladas(tras(inicio, PASO), TERMINAR)).toEqual([['cajon-1', 'llave']]);
+  });
+
   it('varias líneas a la vez, en plural', () => {
     expect(narrar({ tipo: 'trae', lineas: [0x100, 0x180] })).toEqual({
       texto: 'Las líneas 0x100 y 0x180 no estaban en la caché y llegan de la memoria.',

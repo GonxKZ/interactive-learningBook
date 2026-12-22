@@ -96,8 +96,12 @@ function narrarSuceso<Operacion, Paso, Resultado>(
   switch (suceso.tipo) {
     case 'empieza':
       return { texto: `Toca ${nombrar(suceso.operacion)}.`, piezas: ['operacion'] };
-    case 'paso':
-      return contar(suceso.paso);
+    case 'paso': {
+      const { paso, fugaces } = suceso;
+      const narracion = contar(paso);
+      if (fugaces === undefined) return narracion;
+      return { ...narracion, piezas: narracion.piezas?.filter((pieza) => !fugaces.includes(pieza)) ?? [] };
+    }
     case 'trae': {
       const { lineas } = suceso;
       const direcciones = enumerar(lineas.map((linea) => hex(linea)));
@@ -173,10 +177,33 @@ export function crearMotor<Configuracion, Datos, Operacion, Paso extends PasoMed
   taller: Taller<Configuracion, Datos, Operacion, Paso, Resultado>,
 ): MotorDeTaller<Configuracion, Datos, Operacion, Paso, Resultado> {
   const { id, estructura, relato, anatomia, invariantes } = taller;
+  type EstaMarcha = Marcha<Datos, Operacion, Paso, Resultado>;
+  type EsteSuceso = Suceso<Operacion, Paso, Resultado>;
+
+  const examinar = (marcha: EstaMarcha, pieza: IdPieza): PiezaViva | null =>
+    pieza === 'operacion'
+      ? examinarOperacion(relato, marcha)
+      : (examinarComun(anatomia, marcha, pieza) ?? anatomia.examinar(marcha, pieza));
+
+  /** Aparta las piezas que un paso crea y otro quita antes de que nadie las vea, como una tabla a medio vaciar. */
+  const sinFugaces = (antes: EstaMarcha, despues: EstaMarcha, suceso: EsteSuceso): EsteSuceso => {
+    if (suceso.tipo !== 'paso') return suceso;
+    const fugaces = (relato.contar(suceso.paso).piezas ?? []).filter(
+      (pieza) => examinar(antes, pieza) === null && examinar(despues, pieza) === null,
+    );
+    return fugaces.length === 0 ? suceso : { ...suceso, fugaces };
+  };
+
   return {
     id,
     iniciar: (configuracion) => iniciarMarcha(estructura, configuracion),
-    reducir: (marcha, accion) => reducirMarcha(estructura, marcha, accion),
+    reducir: (marcha, accion) => {
+      const transicion = reducirMarcha(estructura, marcha, accion);
+      // Paso a paso no se aparta nada: citar ahí una pieza que no existe es un error del relato.
+      if (accion.tipo !== 'terminar') return transicion;
+      const { estado, sucesos } = transicion;
+      return { estado, sucesos: sucesos.map((suceso) => sinFugaces(marcha, estado, suceso)) };
+    },
     siguiente: (marcha) => (quedaAlgo(marcha) ? { tipo: 'paso' } : null),
     describir: (accion, marcha) => describirAccion(taller, accion, marcha),
     // Dos historias se comparan cuando han traído las mismas líneas: es lo que tarda.
@@ -186,10 +213,7 @@ export function crearMotor<Configuracion, Datos, Operacion, Paso extends PasoMed
     },
     narrar: (suceso) => narrarSuceso(relato, suceso),
     piezas: (marcha) => ['operacion', ...anatomia.piezas(marcha), ...PIEZAS_COMUNES],
-    examinar: (marcha, pieza) =>
-      pieza === 'operacion'
-        ? examinarOperacion(relato, marcha)
-        : (examinarComun(anatomia, marcha, pieza) ?? anatomia.examinar(marcha, pieza)),
+    examinar,
     invariantes,
   };
 }

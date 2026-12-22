@@ -112,6 +112,9 @@ export function leerPrograma(texto: string): Programa {
   return { instrucciones };
 }
 
+/** Los números que pueden ser una dirección se escriben en hexadecimal, que es como se habla de ellas. */
+const enTexto = (numero: number): string => (numero >= 0x1000 ? `0x${numero.toString(16)}` : String(numero));
+
 export function escribirInstruccion(instruccion: Instruccion): string {
   switch (instruccion.clase) {
     case 'toma':
@@ -122,9 +125,9 @@ export function escribirInstruccion(instruccion: Instruccion): string {
     case 'a-puntero':
       return `${instruccion.en} = ${instruccion.de}`;
     case 'pone':
-      return `${instruccion.en} = ${String(instruccion.numero)}`;
+      return `${instruccion.en} = ${enTexto(instruccion.numero)}`;
     case 'calcula':
-      return `${instruccion.en} = ${instruccion.izquierda} ${instruccion.operador} ${String(instruccion.derecha)}`;
+      return `${instruccion.en} = ${instruccion.izquierda} ${instruccion.operador} ${typeof instruccion.derecha === 'number' ? enTexto(instruccion.derecha) : instruccion.derecha}`;
     case 'escribe':
       return `*${instruccion.por} = ${String(instruccion.valor)}`;
     case 'lee':

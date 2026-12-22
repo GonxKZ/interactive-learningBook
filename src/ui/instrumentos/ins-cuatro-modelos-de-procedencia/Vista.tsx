@@ -61,7 +61,10 @@ function Casilla({ modelo, lugar, estado, pieza }: PropsDeCasilla) {
   const buenas = aceptadas(ahora);
   if (lugar >= hechas.length || lugar > buenas) return null;
   if (lugar === buenas) return <b className="modelos-falta">no vale</b>;
-  const nombre = asignado(hechas[lugar]);
+  const instruccion = hechas[lugar];
+  if (instruccion?.clase === 'lee')
+    return <b className="modelos-leido">{ejecutar(modelo, hechas.slice(0, lugar + 1)).leido}</b>;
+  const nombre = asignado(instruccion);
   if (nombre === null) return 'vale';
   const ultima = hechas.slice(0, buenas).findLastIndex((instruccion) => asignado(instruccion) === nombre);
   if (lugar < ultima)
@@ -197,7 +200,7 @@ export default registrarVista(mesaDeLosCuatroModelos, {
       id: 'programa',
       rotulo: 'El programa',
       ayuda:
-        'Un renglón por instrucción. Los punteros son `p`, `q`, `r` y `s`, y los enteros, `a`, `b`, `c` y `d`. Vale escribir `p = &x`, `p = p + 1`, `a = p`, `r = a`, `a = 4096`, `c = a ^ b`, `*p = 11` y `lee *p`.',
+        'Un renglón por instrucción. Los punteros son `p`, `q`, `r` y `s`, y los enteros, `a`, `b`, `c` y `d`. Vale escribir `p = &x`, `p = p + 1`, `a = p`, `r = a`, `a = 0x1000`, `c = a ^ b`, `*p = 11` y `lee *p`.',
       renglones: MAXIMO_DE_LINEAS,
       leer: ({ programa }) => programa.map(escribirInstruccion).join('\n'),
       poner: (configuracion, valor) => {

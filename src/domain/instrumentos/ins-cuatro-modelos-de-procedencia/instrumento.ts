@@ -1,7 +1,8 @@
 import { registrar } from '../../laboratorios/nucleo/motor.ts';
 import type { Escenario, FichaDeMesa, Finales, Mesa } from '../../laboratorios/nucleo/motor.ts';
-import { DIRECCION, MODELOS } from './modelos.ts';
-import { CITA_MODELOS, CITA_TS, NOMBRES, motor, porQueFalla } from './motor.ts';
+import { MODELOS } from './modelos.ts';
+import type { Modelo } from './modelos.ts';
+import { CITA_MODELOS, CITA_TS, motor, nombrar, porQueFalla } from './motor.ts';
 import type { Configuracion, Estado, Suceso } from './motor.ts';
 import { MAXIMO_DE_LINEAS, leerPrograma } from './programa.ts';
 import type { Instruccion } from './programa.ts';
@@ -12,8 +13,8 @@ function programa(texto: string): Configuracion {
   return { programa: leido.instrucciones };
 }
 
-const aceptan = ([{ estado }]: Finales<Estado>): readonly string[] =>
-  MODELOS.filter((modelo) => estado.modelos[modelo].falta === null).map((modelo) => NOMBRES[modelo]);
+const aceptan = ([{ estado }]: Finales<Estado>): readonly Modelo[] =>
+  MODELOS.filter((modelo) => estado.modelos[modelo].falta === null);
 
 const POR_ENTEROS = 'p = &x\np = p + 1\na = p\nq = &y\nb = q\nr = a\n*r = 11';
 
@@ -33,7 +34,7 @@ const escenarios: readonly [
       segun: 'esta-historia',
       correcta: (finales) => aceptan(finales).length,
       explicacion: (finales) =>
-        `La aceptan ${aceptan(finales).join(', ')}. En PVI, ${finales[0].estado.modelos['por-los-enteros'].falta === null ? 'también' : porQueFalla(finales[0].estado.modelos['por-los-enteros'].falta)}.`,
+        `La aceptan ${nombrar(aceptan(finales))}. En PVI, ${finales[0].estado.modelos['por-los-enteros'].falta === null ? 'también' : porQueFalla(finales[0].estado.modelos['por-los-enteros'].falta)}.`,
     },
     fotogramas: [0, 3, 6, 7],
   },
@@ -79,7 +80,7 @@ const escenarios: readonly [
     id: 'adivinar',
     titulo: 'Acertar una dirección',
     invitacion: 'Nadie ha convertido `&x` en entero. El programa escribe su dirección a mano.',
-    configuracion: programa(`q = &y\na = ${String(DIRECCION.x)}\nr = a\n*r = 11`),
+    configuracion: programa('q = &y\na = 0x1000\nr = a\n*r = 11'),
     horizonte: 4,
     fotogramas: [0, 3, 4],
   },

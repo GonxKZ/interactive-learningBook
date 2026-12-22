@@ -63,7 +63,7 @@ describe('las escenas', () => {
     const final = [{ estado, terminada: true }] as const;
     expect(prediccion.opciones[prediccion.correcta(final)]).toBe('Tres');
     expect(prediccion.explicacion(final)).toBe(
-      'La aceptan Solo direcciones, PNVI simple, PNVI-ae-udi. En PVI, la dirección de `r` cae fuera de la memoria de la que viene.',
+      'La aceptan el modelo de direcciones, PNVI simple y PNVI-ae-udi. En PVI, la dirección de `r` cae fuera de la memoria de la que viene.',
     );
     const vacio = [{ estado: motor.iniciar({ programa: [] }), terminada: true }] as const;
     expect(prediccion.explicacion(vacio)).toContain('En PVI, también.');
@@ -208,30 +208,58 @@ describe('lo que cuenta', () => {
   it('cuando nadie se queja, lo dice, y avisa de lo que se expone', () => {
     expect(relato('p = &x\na = p')).toEqual([
       '`p = &x;` no rompe ninguna regla.',
-      '`a = (uintptr_t)p;` no rompe ninguna regla. Con PNVI-ae-udi, además, la memoria de `x` queda expuesta.',
+      '`a = (uintptr_t)p;` no rompe ninguna regla. En PNVI-ae-udi, además, la memoria de `x` queda expuesta.',
     ]);
   });
 
   it('agrupa a los modelos que se quejan de lo mismo y nombra a los que siguen', () => {
     expect(relato('p = &x\np = p + 1\n*p = 11').at(-1)).toBe(
-      '`*p = 11;` es comportamiento indefinido. Con PVI, PNVI simple y PNVI-ae-udi, la dirección de `p` cae fuera de la memoria de la que viene. Sigue definido con Solo direcciones.',
+      '`*p = 11;` es comportamiento indefinido en PVI, PNVI simple y PNVI-ae-udi: la dirección de `p` cae fuera de la memoria de la que viene. Solo lo acepta el modelo de direcciones.',
     );
   });
 
   it('da un motivo a cada uno si no es el mismo', () => {
     expect(relato('q = &y\na = 0x1008\nr = a\n*r = 1').at(-1)).toBe(
-      '`*r = 1;` es comportamiento indefinido. Con Solo direcciones, en la dirección de `r` no empieza ninguna variable. Con PVI, PNVI simple y PNVI-ae-udi, `r` no viene de ninguna memoria.',
+      '`*r = 1;` es comportamiento indefinido en el modelo de direcciones: en la dirección de `r` no empieza ninguna variable. En PVI, PNVI simple y PNVI-ae-udi, `r` no viene de ninguna memoria.',
     );
   });
 
   it('no repite lo que ya había contado', () => {
-    expect(relato('p = &x\np = p + 1\n*p = 11\nq = &x').at(-1)).toBe('`q = &x;` no rompe ninguna regla.');
+    expect(relato('p = &x\np = p + 1\n*p = 11\nq = &x').at(-1)).toBe(
+      '`q = &x;` solo lo ejecuta el modelo de direcciones, y no rompe ninguna regla.',
+    );
     expect(relato('p = &x\na = p\nb = p').at(-1)).toBe('`b = (uintptr_t)p;` no rompe ninguna regla.');
+  });
+
+  it('dice cuándo un puntero queda entre dos memorias y cuándo se decide', () => {
+    const entreDos = 'p = &x\np = p + 1\na = p\nq = &y\nb = q\nr = a';
+    expect(relato(entreDos).at(-1)).toBe(
+      '`r = (int *)a;` no rompe ninguna regla. En PNVI-ae-udi, `r` puede ser de `x` o de `y`. Se decidirá al usarlo.',
+    );
+    expect(relato(`${entreDos}\n*r = 11`).at(-1)).toMatch(
+      /En PNVI-ae-udi queda decidido que `r` es de `y`\.$/u,
+    );
+    expect(relato(`${entreDos}\ns = r + 0`).at(-1)).toContain('`s` puede ser de `x` o de `y`');
+    expect(relato(`${entreDos}\ns = r + 0\nr = r - 1`).at(-1)).toMatch(/que `r` y `s` son de `x`\.$/u);
+    expect(relato(`${entreDos}\n*r = 11\nlee *r`).at(-1)).not.toContain('decidido');
+  });
+
+  it('dice lo que se lee, y quién ha llegado hasta ahí', () => {
+    expect(relato('p = &x\nlee *p').at(-1)).toBe('`printf("%d\\n", *p);` imprime 1 en los cuatro modelos.');
+    const vecino = 'p = &x\np = p + 1\nq = &y\n*p = 11\nlee *q';
+    expect(relato(vecino).at(-1)).toBe(
+      '`printf("%d\\n", *q);` solo lo ejecuta el modelo de direcciones, e imprime 11.',
+    );
+    expect(motor.examinar(tras(vecino), 'modelo-concreto')?.valor).toBe('definido, y ha leído 11');
+    const porEnteros = 'p = &x\np = p + 1\na = p\nq = &y\nb = q\nr = a\n*r = 11\nlee *q';
+    expect(relato(porEnteros).at(-1)).toContain(
+      'lo ejecutan el modelo de direcciones, PNVI simple y PNVI-ae-udi, e imprime 11.',
+    );
   });
 
   it('cuando ya no queda ninguno, tampoco hay nada que contar', () => {
     expect(relato('*p = 1\np = &x')).toEqual([
-      '`*p = 1;` es comportamiento indefinido. Con Solo direcciones, PVI, PNVI simple y PNVI-ae-udi, `p` no tiene ningún valor todavía.',
+      '`*p = 1;` es comportamiento indefinido en los cuatro modelos: `p` no tiene ningún valor todavía.',
       '`p = &x;` ya no lo ejecuta ningún modelo. Todos habían dejado de responder del programa.',
     ]);
   });

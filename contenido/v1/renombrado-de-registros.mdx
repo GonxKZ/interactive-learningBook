@@ -487,7 +487,7 @@ Cada `lea` gasta un registro físico, aunque todos escriban en `r8`. Si los 38 e
 
 <Salida ejemplo="renombrado-de-registros/cuando-se-acaban" paso="ejecutar" />
 
-Mira la última columna, que divide el tiempo con `lea` entre el tiempo con `xor`. <Epi c="observacion">Hasta 190 instrucciones de relleno no llega a una vez y media, y con 200 es el doble.</Epi> Entre esas dos filas se ha vaciado la lista de libres. <Epi c="observacion">Aquí el procesador iba a 1,4 GHz, en modo de ahorro. A 4 GHz los nanosegundos son menos, y el salto cae entre las mismas dos filas.</Epi> Hemos contado, con un cronómetro, unas piezas que ningún programa puede nombrar, y sale lo que dice el manual.
+Mira la última columna. Divide el tiempo con `lea` entre el de un relleno que no gasta registros, el de la columna de al lado. <Epi c="observacion">Hasta 190 instrucciones de relleno no llega a una vez y media, y con 200 es el doble.</Epi> Entre esas dos filas se ha vaciado la lista de libres. <Epi c="observacion">Aquí el procesador iba a 1,4 GHz, en modo de ahorro. A 4 GHz los nanosegundos son menos, y el salto cae entre las mismas dos filas.</Epi> Hemos contado, con un cronómetro, unas piezas que ningún programa puede nombrar, y sale lo que dice el manual.
 
   </Respuesta>
 </Predice>

@@ -139,14 +139,15 @@ campo de texto Ctrl+K sigue siendo de quien escribe.
 Para enlazarlo basta un `<a href="/buscar/" data-buscar>`. Sin JavaScript lleva a la página del índice.
 
 Los mandos de la página salen en el índice si llevan `data-mando`, un `aria-label` que diga lo que hacen y, si
-tienen tecla, `aria-keyshortcuts`. Los enlaces con `rel="next"` y `rel="prev"` salen como «Ir al capítulo
-siguiente» y «Volver al capítulo anterior».
+tienen tecla, `aria-keyshortcuts`. Los de dentro de una lámina no salen, porque dependen de la pieza que esté
+levantada. «Ir al capítulo siguiente» y «Volver al capítulo anterior» se toman de los enlaces con `rel="next"` y
+`rel="prev"` o de `data-siguiente` y `data-anterior`, que lleva el libro abierto (`[data-libro]`).
 
 ### La página `/buscar/`
 
 Es el mismo pliego con el índice alfabético entero, que está en el HTML: se lee sin JavaScript, se pasa por
 letras y se imprime. Lo compone `indiceAlfabetico` (`alfabetico.ts`). Los artículos van detrás («muro de
-memoria, El») y los otros nombres de un término remiten a él («falso compartido. *Véase* compartición falsa»).
+memoria, El») salvo en los títulos que son una frase, y los otros nombres de un término remiten a él («falso compartido. *Véase* compartición falsa»).
 Con `?q=` se enlaza una búsqueda: `/buscar/?q=tlb`.
 
 ## Cómo se mide

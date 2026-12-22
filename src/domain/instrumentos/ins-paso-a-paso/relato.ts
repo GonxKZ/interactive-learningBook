@@ -69,9 +69,9 @@ function deCambio(cambio: Cambio, programa: Programa): string {
     case 'entrada':
       return cambio.cuantos === 0
         ? 'No queda nada por leer.'
-        : `Llegan ${cambio.cuantos === 1 ? '1 byte' : `${cambio.cuantos} bytes`} de la entrada.`;
+        : `${cambio.cuantos === 1 ? 'Llega 1 byte' : `Llegan ${cambio.cuantos} bytes`} de la entrada.`;
     case 'salida':
-      return `Salen ${cambio.cuantos === 1 ? '1 byte' : `${cambio.cuantos} bytes`} por la pantalla.`;
+      return `${cambio.cuantos === 1 ? 'Sale 1 byte' : `Salen ${cambio.cuantos} bytes`} por la pantalla.`;
     case 'final':
       return deFinal(cambio.final);
   }

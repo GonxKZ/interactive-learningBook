@@ -1,0 +1,20 @@
+{
+  "id": "leer-un-programa/static",
+  "titulo": "Una variable que nace en cada llamada y otra que dura todo el programa",
+  "archivos": ["sin-static.c", "con-static.c"],
+  "pasos": [
+    {
+      "id": "sin-static",
+      "titulo": "Sin static",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 sin-static.c -o sin-static && ./sin-static",
+      "espera": { "clase": "exito", "salida": { "patron": "^1 1 1$" } }
+    },
+    {
+      "id": "con-static",
+      "titulo": "Con static",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 con-static.c -o con-static && ./con-static",
+      "espera": { "clase": "exito", "salida": { "patron": "^1 2 3$" } }
+    }
+  ],
+  "determinista": true
+}

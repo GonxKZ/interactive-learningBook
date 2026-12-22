@@ -1,0 +1,44 @@
+{
+  "id": "leer-un-programa/guarda",
+  "titulo": "El orden de las dos preguntas de un &&",
+  "archivos": ["en-orden.c", "al-reves.c"],
+  "pasos": [
+    {
+      "id": "gcc-sin-optimizar",
+      "titulo": "Al revés, con GCC sin optimizar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 al-reves.c -o al-reves && ./al-reves",
+      "espera": { "clase": "exito", "salida": { "contiene": "la casilla 5 da el indice 4" } }
+    },
+    {
+      "id": "gcc-optimizado",
+      "titulo": "Al revés, con GCC optimizando",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 al-reves.c -o al-reves && ./al-reves",
+      "espera": { "clase": "exito", "salida": { "contiene": "la casilla 5 da el indice 4" } }
+    },
+    {
+      "id": "clang-sin-optimizar",
+      "titulo": "Al revés, con Clang sin optimizar",
+      "orden": "clang -std=c23 -Wall -Wextra -O0 al-reves.c -o al-reves && ./al-reves",
+      "espera": { "clase": "exito", "salida": { "contiene": "la casilla 5 da el indice 4" } }
+    },
+    {
+      "id": "clang-optimizado",
+      "titulo": "Al revés, con Clang optimizando",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 al-reves.c -o al-reves && ./al-reves",
+      "espera": { "clase": "exito", "salida": { "contiene": "la casilla 5 da el indice 4" } }
+    },
+    {
+      "id": "en-orden-con-detector",
+      "titulo": "En orden, con AddressSanitizer",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 -g -fsanitize=address en-orden.c -o en-orden && ./en-orden",
+      "espera": { "clase": "exito", "salida": { "contiene": "la casilla 5 da el indice 4" } }
+    },
+    {
+      "id": "al-reves-con-detector",
+      "titulo": "Al revés, con AddressSanitizer",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 -g -fsanitize=address al-reves.c -o al-reves && ./al-reves",
+      "espera": { "clase": "detectado-por", "herramienta": "address", "aviso": "stack-buffer-overflow" }
+    }
+  ],
+  "determinista": true
+}

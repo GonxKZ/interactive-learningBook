@@ -131,11 +131,11 @@ test('una llamada abre la obra en el cajón con el lugar exacto de la cita', asy
     'Lo que se cita aquí está en §6.2.1, párr. 2 a 4.',
   );
   await expect(panel(page).locator('[data-cita]')).toContainText(
-    'Final Public Working Draft N3220, §6.2.1, párr. 2 a 4.',
+    'Working Draft N3220 (C23 Final Draft), §6.2.1, párr. 2 a 4.',
   );
   await expect(panel(page).getByRole('link', { name: /Abrir el documento/u })).toHaveAttribute(
     'href',
-    /^\/documentos\/07_c_y_cpp/u,
+    /^\/documentos\/04_ontologia/u,
   );
 });
 

@@ -36,10 +36,13 @@ const portada: Laboratorio = {
   titulo: 'La memoria vista desde un núcleo',
   resumen: 'Qué pasa entre que un núcleo pide un dato y lo tiene.',
   mesas: ['cache', 'coherencia'],
+  previstas: ['orden'],
 };
 
 export default portada;
 ```
+
+En `previstas` van las mesas que faltan por hacer. Un capítulo ya puede citar sus escenas, y la comprobación del contenido las da por pendientes. Al entregar una mesa se pasa su nombre a `mesas`: si se queda en `previstas`, la comprobación falla y lo dice. Una escena de una mesa que no está en ninguna de las dos listas es un error.
 
 Una mesa exporta por defecto lo que devuelve `registrar`, y además la mesa con sus tipos, que es lo que usan sus propias pruebas:
 

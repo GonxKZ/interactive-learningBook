@@ -270,6 +270,7 @@ describe('excusarse en las fuentes', () => {
   it('no confunde lo que una norma no documenta ni los datos de un programa', () => {
     calla(excusarseEnLasFuentes, [
       'Este comportamiento no está documentado en la norma.',
+      'No está bien documentado: el manual de Intel dedica una línea y no dice qué pasa.',
       'Los detalles están en el apéndice.',
       'Hay pocos datos en la caché.',
       'La memoria disponible no permite cargarlo.',
@@ -307,6 +308,7 @@ describe('atribución vaga', () => {
       'Algo que incluso algunos expertos en software empotrado entienden mal.',
       'Ese dato condujo a ciertos investigadores, bien preparados, a repetirlo.',
       'Corrige errores en que cayeron algunos autores. Dicen que son tres.',
+      'Muchos autores llaman a ese trozo registro de activación.',
       'Muchos trabajos de laboratorio se quedan sin publicar.',
       'Sabe que hay quien piensa «Don’t Mess with the BLAS», y lo respeta.',
       'Hay quien dice que «sobra».',

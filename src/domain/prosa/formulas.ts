@@ -216,7 +216,8 @@ export const excusarseEnLasFuentes = reglaDeFrases(
       'según la información (disponible|de la que dispongo)',
       'la información (disponible|existente) no permite',
       'la información (pública |específica |concreta )?(disponible |existente )?(sobre [^.;:]{1,50} )?es (limitada|escasa|insuficiente)',
-      'no (está|están|ha sido|han sido) (ampliamente|bien) documentad[oa]s?',
+      // «No está bien documentado: el manual de Intel dedica una línea…» ya cuenta qué ha mirado.
+      'no (está|están|ha sido|han sido) (ampliamente|bien) documentad[oa]s?(?!\\s*:)',
       '(los|sus) detalles (son|eran|siguen siendo) (escasos|pocos)',
       'hay (muy )?(pocos|escasos) datos (sobre|acerca de)',
       'se sabe (muy )?poco (sobre|acerca de|de)',
@@ -230,7 +231,7 @@ const GENTE_SIN_NOMBRE =
   '((muchos|algunos|numerosos|diversos|varios|ciertos) (expertos|especialistas|autores|investigadores|estudiosos|analistas|críticos|observadores|teóricos|científicos)|(diversos|numerosos|varios|muchos|múltiples) (estudios|trabajos|análisis|informes)|(diversas|numerosas|varias|muchas|múltiples) investigaciones)';
 /** Raíces de los verbos con los que alguien opina o un estudio concluye. */
 const OPINA =
-  '(consider|cre[eí]|piens|opin|sostien|señal|afirm|dice|dijer|argument|apunt|coincid|sugier|sugir|indic|demuestr|demostr|demostrad|muestr|mostr|estim|defiend|llam|prefier|recomiend|adviert|reconoc|atribuy|critic|destac|subray|conclu|mantien|nieg|neg|confirm|rechaz|propon|admit|acept|asegur)\\p{L}*';
+  '(consider|cre[eí]|piens|opin|sostien|señal|afirm|dice|dijer|argument|apunt|coincid|sugier|sugir|indic|demuestr|demostr|demostrad|muestr|mostr|estim|defiend|prefier|recomiend|adviert|reconoc|atribuy|critic|destac|subray|conclu|mantien|nieg|neg|confirm|rechaz|propon|admit|acept|asegur)\\p{L}*';
 
 /** Lo que va justo después de un grupo de gente: si da nombres, la atribución deja de ser vaga. */
 const DA_NOMBRES = /^(?:\s*,?\s*(?:como|entre\s+ellos|entre\s+otros)\s|\s*\(|\s+del?\s+\p{Lu})/u;

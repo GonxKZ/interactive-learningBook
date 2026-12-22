@@ -1,0 +1,184 @@
+# Una lista de números
+La misma lista de enteros en C, C++, Java y Rust, byte a byte. Se ve dónde cae cada número, cuánta memoria pide cada lista y cuánta hay que traer para sumarla.
++ Los bytes de cada lista y de cada número, comparados con programas de verdad compilados con GCC 15.2 y `rustc` 1.98.1 o ejecutados en el JDK 21.
++ Lo que `malloc` añade a cada trozo en glibc 2.43: ocho bytes delante y un mínimo de 32 en total. Está medido en programas de verdad; la documentación de `dlmalloc`, del que viene, da 24.
++ En Java, la cabecera de los objetos, las referencias de cuatro bytes y las cajas de −128 a 127, que ya están hechas y se comparten.
++ Los `Option` de Rust, con marca o sin ella, y el valor con el que se escribe `None`.
++ Las líneas de caché de 64 bytes que hay que traer para leer los números en el orden de la lista.
+- Las direcciones son de ejemplo. El sistema las cambia en cada ejecución.
+- Las listas piden de una vez todo el sitio que van a necesitar. Si crecieran poco a poco, dejarían por el camino arreglos más pequeños.
+- Se cuentan las líneas que hay que traer y no cuánto se tarda. El procesador adivina los recorridos seguidos y los pide antes de tiempo, y eso favorece todavía más a los números que van en orden.
+- El recolector de Java mueve los objetos cuando limpia, y las cajas pueden acabar en otro orden que el de su creación.
+- Las referencias de Java ocupan cuatro bytes con el montón de 8 GB de estas medidas. Con uno de 40 GB ocupan ocho.
+- La JVM puede ahorrarse una caja si demuestra que nadie más la va a ver. A las de una lista las ve quien vea la lista, así que tendría que ahorrarse las dos cosas.
+- El valor con el que Rust escribe `None` solo está prometido para unos cuantos tipos, como las referencias. En los demás es una decisión de esta versión de `rustc`.
+
+## mil-enteros: Mil enteros
+Los números del 1 al 1000 en cuatro listas. Mira cuánto sitio ocupa cada una y, mientras se suman, cuántas líneas de memoria hay que traer.
+
+¿Cuánta memoria pide la lista de Java, comparada con la de C++?
+  ( ) La misma
+  ( ) El doble
+  (x) Más de cuatro veces la de C++
+  ( ) Diez veces la de C++
+C++ pide 4016 bytes y Rust, 4016: cuatro por número y poco más. Java pide 18 008. Su arreglo mide lo mismo, pero guarda referencias, y cada número va en una caja de 16 bytes. Son 873 cajas y no mil, porque las de los números hasta el 127 ya estaban hechas. C es quien más pide, 40 016 bytes: ocho por dirección y un trozo de 32 por número. Para sumarlos, C++ trae 64 líneas; Java, 313, y C, 626.
+
+1. Se suman los números de `lista[0]` a `lista[249]`
+   Se leen 250 números, de `lista[0]` a `lista[249]`. Hay que traer 16 líneas de 64 bytes en Rust; 17, en C++; 80, en Java; 158, en C. La suma va por 31 375.
+2. Se suman los números de `lista[250]` a `lista[499]`
+   Se leen 250 números, de `lista[250]` a `lista[499]`. Hay que traer 15 líneas de 64 bytes en C++; 16, en Rust; 78, en Java; 156, en C. La suma va por 125 250.
+3. Se suman los números de `lista[500]` a `lista[749]`
+   Se leen 250 números, de `lista[500]` a `lista[749]`. Hay que traer 15 líneas de 64 bytes en Rust; 16, en C++; 79, en Java; 156, en C. La suma va por 281 625.
+4. Se suman los números de `lista[750]` a `lista[999]`
+   Se leen 250 números, de `lista[750]` a `lista[999]`. Hay que traer 16 líneas de 64 bytes en C++ y Rust; 76, en Java; 156, en C. La suma acaba en 500 500.
+
+## cajas-o-numeros: Con cajas y sin ellas
+Los mismos mil números en Java, primero en un `ArrayList<Integer>` y después en un `int[]`. Sigue las líneas que se traen en cada paso.
+
+¿Qué se ahorra al cambiar el `ArrayList<Integer>` por un `int[]`?
+  (x) Memoria, y también líneas que traer
+  ( ) Solo memoria
+  ( ) Solo líneas que traer
+  ( ) Nada: el arreglo mide lo mismo
+El arreglo ocupa lo mismo en los dos casos, porque una referencia y un `int` miden cuatro bytes. Lo que desaparece son las cajas: de 18 008 bytes se pasa a 4016, y de 313 líneas, a 64. Con el `ArrayList`, además, cada número se comprueba al sacarlo: el código compilado mira en la caja si es un `Integer` antes de leerlo, porque en la lista solo consta que es un objeto.
+
+[`ArrayList<Integer>`]
+1. Se suman los números de `lista[0]` a `lista[249]`
+   Se leen 250 números, de `lista[0]` a `lista[249]`. Hay que traer 80 líneas de 64 bytes en Java. La suma va por 31 375.
+2. Se suman los números de `lista[250]` a `lista[499]`
+   Se leen 250 números, de `lista[250]` a `lista[499]`. Hay que traer 78 líneas de 64 bytes en Java. La suma va por 125 250.
+3. Se suman los números de `lista[500]` a `lista[749]`
+   Se leen 250 números, de `lista[500]` a `lista[749]`. Hay que traer 79 líneas de 64 bytes en Java. La suma va por 281 625.
+4. Se suman los números de `lista[750]` a `lista[999]`
+   Se leen 250 números, de `lista[750]` a `lista[999]`. Hay que traer 76 líneas de 64 bytes en Java. La suma acaba en 500 500.
+[`int[]`]
+1. Se suman los números de `lista[0]` a `lista[249]`
+   Se leen 250 números, de `lista[0]` a `lista[249]`. Hay que traer 17 líneas de 64 bytes en Java. La suma va por 31 375.
+2. Se suman los números de `lista[250]` a `lista[499]`
+   Se leen 250 números, de `lista[250]` a `lista[499]`. Hay que traer 16 líneas de 64 bytes en Java. La suma va por 125 250.
+3. Se suman los números de `lista[500]` a `lista[749]`
+   Se leen 250 números, de `lista[500]` a `lista[749]`. Hay que traer 15 líneas de 64 bytes en Java. La suma va por 281 625.
+4. Se suman los números de `lista[750]` a `lista[999]`
+   Se leen 250 números, de `lista[750]` a `lista[999]`. Hay que traer 16 líneas de 64 bytes en Java. La suma acaba en 500 500.
+
+## cajas-desordenadas: Las cajas, en otro orden
+La misma lista con los mismos números. En la segunda historia, los números se crearon en otro orden y cada uno está lejos del siguiente. Mira cuántas veces hay que cambiar de línea.
+
+¿Qué cambia cuando los números se crean en otro orden?
+  ( ) La memoria que pide la lista
+  (x) Las veces que hay que cambiar de línea
+  ( ) Las dos cosas
+  ( ) Nada: los números son los mismos
+Las dos listas piden la misma memoria y ocupan las mismas líneas. En orden, una línea sirve para varios números seguidos y Java cambia de línea 251 veces; en desorden, 905. En C se pasa de 501 a 1000. Si la lista no cabe en la caché, cada cambio puede ser un viaje a la memoria. Con `vector<int>` esto no puede pasar: el orden de la lista es el de la memoria.
+
+[Creados en orden]
+1. Se suman los números de `lista[0]` a `lista[249]`
+   Se leen 250 números, de `lista[0]` a `lista[249]`. Hay que traer 80 líneas de 64 bytes en Java; 158, en C. La suma va por 31 375.
+2. Se suman los números de `lista[250]` a `lista[499]`
+   Se leen 250 números, de `lista[250]` a `lista[499]`. Hay que traer 78 líneas de 64 bytes en Java; 156, en C. La suma va por 125 250.
+3. Se suman los números de `lista[500]` a `lista[749]`
+   Se leen 250 números, de `lista[500]` a `lista[749]`. Hay que traer 79 líneas de 64 bytes en Java; 156, en C. La suma va por 281 625.
+4. Se suman los números de `lista[750]` a `lista[999]`
+   Se leen 250 números, de `lista[750]` a `lista[999]`. Hay que traer 76 líneas de 64 bytes en Java; 156, en C. La suma acaba en 500 500.
+[Creados en otro orden]
+1. Se suman los números de `lista[0]` a `lista[249]`
+   Se leen 250 números, de `lista[0]` a `lista[249]`. Hay que traer 171 líneas de 64 bytes en Java; 282, en C. La suma va por 31 375.
+2. Se suman los números de `lista[250]` a `lista[499]`
+   Se leen 250 números, de `lista[250]` a `lista[499]`. Hay que traer 112 líneas de 64 bytes en Java; 249, en C. La suma va por 125 250.
+3. Se suman los números de `lista[500]` a `lista[749]`
+   Se leen 250 números, de `lista[500]` a `lista[749]`. Hay que traer 16 líneas de 64 bytes en Java; 63, en C. La suma va por 281 625.
+4. Se suman los números de `lista[750]` a `lista[999]`
+   Se leen 250 números, de `lista[750]` a `lista[999]`. Hay que traer 14 líneas de 64 bytes en Java; 32, en C. La suma acaba en 500 500.
+
+## la-misma-caja: Iguales, pero no la misma
+La lista tiene dos veces el 127 y dos veces el 128. Al acabar la suma se compara cada pareja con `==`. Fíjate en a dónde llevan las referencias de Java.
+
+¿Qué contesta `==` en Java al comparar los dos 127 y los dos 128?
+  ( ) Que son iguales las dos parejas
+  (x) Que solo son iguales los 127
+  ( ) Que solo son iguales los 128
+  ( ) Que ninguna es igual
+Con dos `Integer`, `==` pregunta si son el mismo objeto. Las cajas de −128 a 127 están hechas de antemano y los dos 127 reciben la misma. Para cada 128 se crea una nueva, y las dos quedan a 16 bytes una de otra. El lenguaje solo promete que compartan caja las constantes de −128 a 127, y de los demás números no promete nada. Un programa que compare así funciona en las pruebas, que suelen usar números pequeños, y falla con los de verdad. Hay que escribir `equals`. En C pasa algo parecido, y ni siquiera se libran los 127: `==` compara dos direcciones, y cada número tiene la suya.
+
+1. Se suma `lista[0]`
+   Se lee `lista[0]`, que vale 127. Hay que traer 1 línea de 64 bytes en C++ y Rust; 2, en C y Java. La suma va por 127.
+2. Se suma `lista[1]`
+   Se lee `lista[1]`, que vale 127. Todo estaba ya en las líneas que se habían traído. La suma va por 254.
+3. Se suma `lista[2]`
+   Se lee `lista[2]`, que vale 128. Hay que traer 1 línea de 64 bytes en C. En C++, Java y Rust ya estaba. La suma va por 382.
+4. Se suma `lista[3]`
+   Se lee `lista[3]`, que vale 128. Todo estaba ya en las líneas que se habían traído. La suma acaba en 510.
+5. Se compara `lista[0]` con `lista[1]`
+   `lista[0]` y `lista[1]` valen 127. En C++ y Rust, `==` compara los números y dice que son iguales. En Java, `==` compara las direcciones, y las dos llevan a la misma caja. En C, `==` compara las direcciones, y cada una lleva a una caja.
+6. Se compara `lista[2]` con `lista[3]`
+   `lista[2]` y `lista[3]` valen 128. En C++ y Rust, `==` compara los números y dice que son iguales. En C y Java, `==` compara las direcciones, y cada una lleva a una caja.
+
+## rust-option-nicho: Un `Option` que no ocupa nada
+Dos listas de Rust, una de referencias y otra de `u64`. En la segunda historia, cada elemento va dentro de un `Option`. Mira cuánto crece cada una y dónde se apunta que hay algo.
+
+¿Qué lista crece al meter sus elementos en un `Option`?
+  ( ) La de referencias
+  (x) La de `u64`
+  ( ) Las dos
+  ( ) Ninguna
+Una referencia no puede valer cero, y Rust aprovecha ese valor para escribir `None`: `Option<&u8>` ocupa 8 bytes, los mismos 8 que `&u8`. Un `u64` puede valer cualquier cosa. Para él hace falta una marca, y como el número tiene que empezar en un múltiplo de ocho, la marca ocupa otros ocho: 16 bytes en total. Lo primero está prometido por el lenguaje, así que un `Option<&T>` puede hacer de puntero que quizá sea nulo cuando se habla con C.
+
+[Sin `Option`]
+1. Se suma `lista[0]`
+   Se lee `lista[0]`, que vale 3. Hay que traer 1 línea de 64 bytes en `Vec<&u8>` y `Vec<u64>`. La suma va por 3.
+2. Se suma `lista[1]`
+   Se lee `lista[1]`, que vale 14. Todo estaba ya en las líneas que se habían traído. La suma va por 17.
+3. Se suma `lista[2]`
+   Se lee `lista[2]`, que vale 15. Todo estaba ya en las líneas que se habían traído. La suma va por 32.
+4. Se suma `lista[3]`
+   Se lee `lista[3]`, que vale 92. Todo estaba ya en las líneas que se habían traído. La suma acaba en 124.
+[Con `Option`]
+1. Se suma `lista[0]`
+   Se lee `lista[0]`, que vale 3. Hay que traer 1 línea de 64 bytes en `Vec<Option<&u8>>` y `Vec<Option<u64>>`. La suma va por 3.
+2. Se suma `lista[1]`
+   En `lista[1]` no hay nada, y no se suma nada. Todo estaba ya en las líneas que se habían traído. La suma va por 3.
+3. Se suma `lista[2]`
+   Se lee `lista[2]`, que vale 15. Todo estaba ya en las líneas que se habían traído. La suma va por 18.
+4. Se suma `lista[3]`
+   Se lee `lista[3]`, que vale 92. Todo estaba ya en las líneas que se habían traído. La suma acaba en 110.
+
+## como-se-escribe-none: Con qué bytes se escribe `None`
+Cuatro listas de `Option` con un hueco en el mismo sitio. Busca el elemento vacío de cada una y mira sus bytes. Los puntos son bytes que no significan nada: puede haber cualquier cosa.
+
+¿Cuáles de estos `Option` ocupan más que el tipo que llevan dentro?
+  (x) Solo el de `u32`
+  ( ) El de `u32` y el de `char`
+  ( ) Todos menos el de `bool`
+  ( ) Los cuatro
+Lo que mide cada uno: `Option<bool>`, 1 byte; `Option<char>`, 4 bytes; `Option<u32>`, 8 bytes; `Option<Option<bool>>`, 1 byte. Un `bool` solo usa dos de los 256 valores de su byte y a un `char` le sobran casi todos los suyos, así que `None` es uno de los que no usan. Incluso un `Option` dentro de otro encuentra sitio en el mismo byte. A un `u32` no le sobra ninguno y necesita su marca. Qué valor exacto se elige lo decide `rustc` y puede cambiar de una versión a otra: no lo mires desde `unsafe`.
+
+1. Se suma `lista[0]`
+   Se lee `lista[0]`, que vale 1. Hay que traer 1 línea de 64 bytes en `Vec<Option<bool>>`, `Vec<Option<char>>`, `Vec<Option<u32>>` y `Vec<Option<Option<bool>>>`. La suma va por 1.
+2. Se suma `lista[1]`
+   En `lista[1]` no hay nada, y no se suma nada. Todo estaba ya en las líneas que se habían traído. La suma va por 1.
+3. Se suma `lista[2]`
+   Se lee `lista[2]`, que vale 1. Todo estaba ya en las líneas que se habían traído. La suma va por 2.
+4. Se suma `lista[3]`
+   Se lee `lista[3]`, que vale 0. Todo estaba ya en las líneas que se habían traído. La suma acaba en 2.
+5. Se compara `lista[1]` con `lista[3]`
+   `lista[1]` vale `None` y `lista[3]`, 0. En `Vec<Option<bool>>`, `Vec<Option<char>>`, `Vec<Option<u32>>` y `Vec<Option<Option<bool>>>`, `==` compara los dos elementos y dice que son distintos.
+
+## libre: Mesa libre
+Cambia los números, elige qué guarda cada lista y compara los dos puestos que quieras con `==`. Prueba a pasar un número de 127 a 128.
+
+1. Se suma `lista[0]`
+   Se lee `lista[0]`, que vale 7. Hay que traer 1 línea de 64 bytes en C++ y Rust; 2, en C y Java. La suma va por 7.
+2. Se suma `lista[1]`
+   Se lee `lista[1]`, que vale 127. Hay que traer 1 línea de 64 bytes en C y Java. En C++ y Rust ya estaba. La suma va por 134.
+3. Se suma `lista[2]`
+   Se lee `lista[2]`, que vale 128. Todo estaba ya en las líneas que se habían traído. La suma va por 262.
+4. Se suma `lista[3]`
+   Se lee `lista[3]`, que vale −128. Hay que traer 1 línea de 64 bytes en C y Java. En C++ y Rust ya estaba. La suma va por 134.
+5. Se suma `lista[4]`
+   Se lee `lista[4]`, que vale −129. Hay que traer 1 línea de 64 bytes en C++ y Java. En C y Rust ya estaba. La suma va por 5.
+6. Se suma `lista[5]`
+   Se lee `lista[5]`, que vale 7. Hay que traer 1 línea de 64 bytes en C. En C++, Java y Rust ya estaba. La suma va por 12.
+7. Se suma `lista[6]`
+   Se lee `lista[6]`, que vale 1000. Todo estaba ya en las líneas que se habían traído. La suma va por 1012.
+8. Se suma `lista[7]`
+   Se lee `lista[7]`, que vale 128. Hay que traer 1 línea de 64 bytes en C. En C++, Java y Rust ya estaba. La suma acaba en 1140.

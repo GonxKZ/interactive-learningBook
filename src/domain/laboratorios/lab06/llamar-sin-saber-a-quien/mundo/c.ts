@@ -3,7 +3,7 @@ import { disponerStruct } from '../../comun/c.ts';
 import type { Campo } from '../../comun/c.ts';
 import { FIGURAS, tiposDe } from '../../comun/figuras.ts';
 import type { TipoDeFigura } from '../../comun/figuras.ts';
-import { OPERACIONES } from '../tipos.ts';
+import { DESTINO, OPERACIONES } from '../tipos.ts';
 import type { Configuracion, Modo, Mundo, Orden } from '../tipos.ts';
 import { calcular, enMemoria, saltar } from './instrucciones.ts';
 import { colocarFiguras, crearMonton } from './monton.ts';
@@ -110,7 +110,7 @@ function bucle({ llamada }: ModoC): readonly Orden[] {
       {
         tipo: 'leer',
         idea: 'funcion',
-        lecturas: [{ registro: 'rip', base: 'rax', mas: 0, octetos: 8 }],
+        lecturas: [{ registro: DESTINO, base: 'rax', mas: 0, octetos: 8 }],
         instrucciones: ['call QWORD PTR [rax]'],
       },
       saltar,
@@ -127,7 +127,7 @@ function bucle({ llamada }: ModoC): readonly Orden[] {
     {
       tipo: 'leer',
       idea: 'funcion-del-objeto',
-      lecturas: [{ registro: 'rip', base: 'rax', mas: 0, octetos: 8 }],
+      lecturas: [{ registro: DESTINO, base: 'rax', mas: 0, octetos: 8 }],
       instrucciones: ['call QWORD PTR [rax]'],
     },
     saltar,

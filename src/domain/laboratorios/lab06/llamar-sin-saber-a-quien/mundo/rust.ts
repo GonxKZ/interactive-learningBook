@@ -4,7 +4,7 @@ import { FIGURAS, tiposDe } from '../../comun/figuras.ts';
 import type { TipoDeFigura } from '../../comun/figuras.ts';
 import { disponerStructRust, tablaDyn } from '../../comun/rust.ts';
 import type { EntradaDyn, TipoRust } from '../../comun/rust.ts';
-import { OPERACIONES } from '../tipos.ts';
+import { DESTINO, OPERACIONES } from '../tipos.ts';
 import type { Configuracion, Familia, Modo, Mundo, Orden } from '../tipos.ts';
 import { calcular, enMemoria, saltar } from './instrucciones.ts';
 import { colocarFiguras, crearMonton } from './monton.ts';
@@ -63,7 +63,7 @@ const BUCLE_DYN: readonly Orden[] = [
   {
     tipo: 'leer',
     idea: 'funcion',
-    lecturas: [{ registro: 'rip', base: 'rax', mas: PRIMER_METODO, octetos: 8 }],
+    lecturas: [{ registro: DESTINO, base: 'rax', mas: PRIMER_METODO, octetos: 8 }],
     instrucciones: [`call ${enMemoria('rax', PRIMER_METODO)}`],
   },
   saltar,

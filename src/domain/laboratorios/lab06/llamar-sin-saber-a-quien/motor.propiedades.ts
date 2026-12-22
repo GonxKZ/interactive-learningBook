@@ -1,7 +1,8 @@
 /** Lo que cumple la mesa haga lo que haga el lector, además del contrato que comprueba el arnés. */
 import { fc, test } from '@fast-check/vitest';
-import { describe, expect } from 'vitest';
-import { probarAccionesDelLector } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
+import { describe, expect, it } from 'vitest';
+import { explicar, probarAccionesDelLector } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
+import { revisarRecorrido } from '#aplicacion/laboratorio/revision.ts';
 import { FIGURAS, TIPOS_DE_FIGURA } from '../comun/figuras.ts';
 import type { Figura } from '../comun/figuras.ts';
 import type { Estado } from './estado.ts';
@@ -43,7 +44,19 @@ const acciones: fc.Arbitrary<Accion> = fc.oneof(
   fc.record({ tipo: fc.constant('tocar' as const), pieza: fc.constantFrom(...PIEZAS) }),
 );
 
-probarAccionesDelLector(mesa, acciones);
+// Cada paso examina las cuatro franjas enteras, casi doscientas piezas: con cien historias no cabe en el plazo.
+probarAccionesDelLector(mesa, acciones, { historias: 50 });
+
+/** Lo encontró la integración continua con la semilla 1015684623. */
+it('con dos bases, dos llamadas de una vez señalan solo lo que ha cambiado', () => {
+  const [dosBases] = mesa.escenarios.filter(({ id }) => id === 'dos-bases');
+  if (dosBases === undefined) throw new Error('Falta la escena «dos-bases»');
+  const llamada = { tipo: 'propia', accion: { tipo: 'llamada' } } as const;
+  for (const historia of [0, 1]) {
+    const defectos = revisarRecorrido({ ...mesa, escenarios: [dosBases] }, historia, [llamada, llamada]);
+    expect(explicar(defectos)).toBe('');
+  }
+});
 
 const modos: fc.Arbitrary<Modo> = fc.constantFrom<Modo>(
   { lenguaje: 'c', llamada: 'tabla' },

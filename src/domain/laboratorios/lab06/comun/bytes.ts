@@ -1,4 +1,5 @@
 /** Los bytes de cada valor en la memoria de un x86-64 y cómo se escriben para que se puedan leer. */
+import { escritor } from '../../../texto/numeros.ts';
 
 const EN_ORDEN = true;
 
@@ -46,17 +47,21 @@ export const escribirOctetos = (octetos: readonly (number | null)[]): string =>
 const ARRIBA = ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹'] as const;
 
 const enAlto = (exponente: string): string =>
-  exponente.replace('-', '⁻').replace(/\d/gu, (cifra) => ARRIBA[Number(cifra)] ?? '');
+  exponente
+    .replace('+', '')
+    .replace('-', '⁻')
+    .replace(/\d/gu, (cifra) => ARRIBA[Number(cifra)] ?? '');
 
-/** Con coma decimal y cuatro decimales como mucho; con potencias de diez si no se vería nada. */
+const conCuatroDecimales = escritor({ maximumFractionDigits: 4 });
+
+/** Con coma decimal y cuatro decimales como mucho; con potencias de diez si es tan pequeño o tan grande que no se leería. */
 export function escribirNumero(valor: number): string {
   const signo = valor < 0 ? '−' : '';
   const absoluto = Math.abs(valor);
-  if (absoluto > 0 && absoluto < 0.0001) {
+  if (!Number.isFinite(valor)) return Number.isNaN(valor) ? 'NaN' : `${signo}∞`;
+  if ((absoluto > 0 && absoluto < 0.0001) || absoluto >= 1e21) {
     const [mantisa = '', exponente = ''] = absoluto.toExponential(1).split('e');
     return `${signo}${mantisa.replace('.', ',').replace(',0', '')}·10${enAlto(exponente)}`;
   }
-  const [entera = '', decimales] = String(Number(absoluto.toFixed(4))).split('.');
-  const agrupada = entera.replace(/(?<=\d)(?=(?:\d{3})+$)/gu, '.');
-  return `${signo}${agrupada}${decimales === undefined ? '' : `,${decimales}`}`;
+  return conCuatroDecimales(valor);
 }

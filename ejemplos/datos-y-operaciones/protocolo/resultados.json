@@ -1,0 +1,61 @@
+{
+  "id": "datos-y-operaciones/protocolo",
+  "huella": "062d1b2da1f10ee24311bc6b07b27c555aa835ef9a2ea446fff57ccd02c52845",
+  "huellas": {
+    "manifiesto": "bc054c64ba4500433b7f99d6dfbfe923b3ef1574fc7bc3a2d64003bc5bf9dfaa",
+    "archivos": [
+      {
+        "nombre": "mensajes.h",
+        "huella": "6cc47d22477e26f21be31745539dcb6428452d1833d4f9bf7ebf14434bf55f44"
+      },
+      {
+        "nombre": "entregar.c",
+        "huella": "981281e10eec2c6648d907ab9a25001326008b9a56bc27e67abf7a59e9171bbe"
+      },
+      {
+        "nombre": "estados.c",
+        "huella": "e8c95b5325dfbb9d05fbed56acbaadb1c3128161ab1e841fa55e36c4354cc82f"
+      },
+      {
+        "nombre": "hilo.c",
+        "huella": "ab917098ef67f5e6b3847618f286af653af53c4047d2639443461fedc3fd5ddc"
+      },
+      {
+        "nombre": "tabla.c",
+        "huella": "5a87d81add11c3f5e99458f56147a76d289a5adde272dcfd239812f26e7ea031"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:02:19.943Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "estados",
+      "orden": "gcc -std=c23 -Wall -Wextra estados.c entregar.c -o estados && ./estados",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "conexión 1: no\nconexión 0: hola\nconexión 0: sol\nconexión 1: adios\n",
+      "errores": ""
+    },
+    {
+      "id": "hilo",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -pthread hilo.c entregar.c -o hilo && ./hilo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "conexión 1: no\nconexión 0: hola\nconexión 0: sol\nconexión 1: adios\n",
+      "errores": ""
+    },
+    {
+      "id": "tabla",
+      "orden": "gcc -std=c23 -Wall -Wextra tabla.c entregar.c -o tabla && ./tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "conexión 1: no\nconexión 0: hola\nconexión 0: sol\nconexión 1: adios\n",
+      "errores": ""
+    }
+  ]
+}

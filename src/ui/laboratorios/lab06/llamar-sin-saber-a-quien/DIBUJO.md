@@ -6,7 +6,7 @@ Cuatro tiras de papel clavadas en la misma doble página, una por lenguaje. Cada
 
 Una llamada es una luz pequeña (el dato, con su único color) que entra por la lista y va de ojal en ojal por el hilo. Las cuatro luces salen a la vez y avanzan un tramo por paso. La de Rust llega a la función cuando la de Java todavía va por la clase. No hace falta leer nada para verlo: hay hilos cortos e hilos con muchas puntadas.
 
-Lo que tiene que quedarse en la cabeza: **los cuatro dibujos llevan la misma información, cosida en un sitio distinto**. En C y C++ el hilo a la tabla sale del objeto. En Rust sale de la lista. En Java sale de la cabecera y da una puntada más.
+Lo que tiene que quedarse en la cabeza: **los cuatro dibujos llevan la misma información, cosida en un sitio distinto**. En C y C++ el hilo a la tabla sale del objeto. En Rust sale de la lista. En Java sale de la cabecera, da una puntada más, y quien tira de él no es el bucle: es un trozo de código de la JVM que está en otro sitio, el reparto.
 
 ## De qué está hecha cada pieza
 
@@ -19,8 +19,10 @@ Lo que tiene que quedarse en la cabeza: **los cuatro dibujos llevan la misma inf
 | `F/tabla-X`, `F/clase-X` | Cartulina más gruesa, grapada a la página: no se mueve, y todos los objetos de su tipo le tienen cosido un hilo |
 | `F/metodo-X-Y` | Ficha de archivador, con la pestaña de su nombre |
 | `F/funcion-X-Y`, `F/sumar` | Tira de listado impreso, con sus instrucciones. La que toca está subrayada |
+| `java/reparto` | Otra tira de listado, más corta, grapada aparte y con un borde distinto, porque no es del programa: la pone la JVM. Los hilos a la clase, a la tabla y a la ficha del método salen de ella |
+| `java/busqueda` | Un volante de dos renglones prendido de la etiqueta `rax`, con las dos interfaces que se buscan. Solo está si `Forma` es una interfaz |
 | `F/ajuste-X-Y` | Una lengüeta pegada delante de la función, con una sola línea: `sub rdi,0x10` |
-| `F/procesador/R` | Etiquetas colgando de un cordel, una por registro. La luz se para en ellas entre paso y paso |
+| `F/procesador/R` | Etiquetas colgando de un cordel, una por registro. La luz se para en ellas entre paso y paso. «Adónde va la llamada» va en papel vegetal, sin nombre de registro: al saltar se posa sobre `rip` |
 | `F/suma` | Una cinta de sumadora que va saliendo por el borde de la página |
 | `F/cuentas` | La nota al margen de cada tira: palotes por lectura, tachados de cinco en cinco |
 
@@ -37,14 +39,14 @@ Al tocar una ficha, se despega de la página y gira lo justo para que se vea el 
 ## Movimiento
 
 - **Leer**: la luz va por el hilo desde el ojal hasta la casilla de destino, a velocidad constante de papel (un hilo largo tarda más en verse, y la nota al margen avisa de que en la máquina no es así). Las lecturas de un mismo paso salen a la vez: en Rust, dos luces en paralelo.
-- **Saltar**: la tira del bucle se retira hacia atrás y la de la función sube a su sitio. Al volver, deja su número en la cinta de la suma.
+- **Saltar**: la tira del bucle se retira hacia atrás y la de la función sube a su sitio. Al volver, deja su número en la cinta de la suma. En Java hay dos saltos: el bucle se retira, sube el reparto, y después sube la función encima. En C++ con dos bases también son dos, porque la lengüeta del ajuste va delante.
 - **`resta`**: la etiqueta `rdi` se desliza 16 casillas hacia la izquierda sobre la ficha, contándolas. No aparece en otro sitio: recorre la distancia.
 - **Copiar en el bucle** (`final`, plantilla, genérico): el listado de `area` se recorta y se pega dentro del de `sumar`. Los hilos a las tablas se aflojan y caen: siguen cosidos, pero ya no los usa nadie. En `plantilla` y `generico` no hay hilos.
 - Con movimiento reducido, el hilo recorrido se queda marcado con un trazo doble y la luz aparece en el destino.
 
 ## Medidas
 
-**1.440 px, doble página.** Cada página útil mide 620 × 760 px, con 60 px de lomo. C y C++ en la izquierda, Java y Rust en la derecha, cada tira de 620 × 370 px.
+**1440 px, doble página.** Cada página útil mide 620 × 760 px, con 60 px de lomo. C y C++ en la izquierda, Java y Rust en la derecha, cada tira de 620 × 370 px.
 
 - Casilla de un byte: 18 × 26 px. Palabra de ocho: 144 px, más 6 px de separación.
 - Tres columnas por tira. **Lista** (150 px): una palabra por renglón; en Rust, dos seguidas en 300 px, y su columna de objetos se estrecha, porque ese ancho de más es lo que paga. **Objetos** (170 px): fichas de 2 a 5 renglones de 26 px. **Tablas y código** (260 px): cartulinas arriba y listados debajo, en letra de 13 px.
@@ -59,17 +61,17 @@ Al tocar una ficha, se despega de la página y gira lo justo para que se vea el 
 - La lista enseña el elemento de esta llamada y uno a cada lado; las demás figuras van en una tira de siluetas de 32 px encima, que se toca para mirar cualquiera.
 - La clase de Java tiene de 8 a 13 renglones: los cinco heredados van en un solo renglón doblado, que se despliega.
 
-**Comparación.** A 1.440 px, una historia en cada página, con las mismas tiras a la misma altura para que el escalón se vea al cruzar el lomo. A 320 px, una hoja transparente encima de la otra: se pasa y se ven las diferencias en el mismo sitio.
+**Comparación.** A 1440 px, una historia en cada página, con las mismas tiras a la misma altura para que el escalón se vea al cruzar el lomo. A 320 px, una hoja transparente encima de la otra: se pasa y se ven las diferencias en el mismo sitio.
 
 ## Sin color y sin pantalla
 
 - Cada papel de memoria tiene su trama: rayado fino en las tablas, liso en los objetos, punteado en lo que sobra. La luz es un disco lleno; su recorrido, un trazo doble.
-- En papel se imprimen los fotogramas de la escena: en `una-llamada-cuatro-caminos`, los pasos 0, 1, 2, 3 y 6, con las cuatro luces en su sitio.
+- En papel se imprimen los fotogramas de la escena: en `una-llamada-cuatro-caminos`, los pasos 0, 1, 2, 3 y 7, con las cuatro luces en su sitio.
 - El orden de lectura es franja, lista, objetos, tablas, funciones, procesador, suma y cuentas, que es el de `partes`.
 
 ## Cuántas piezas
 
-Con las cuatro franjas y tres figuras hay 185 piezas, 267 si cada figura tiene dos bases y 437 con ocho figuras y cuatro funciones. Cabe en SVG y HTML. Los bytes no son piezas: se dibujan con la palabra, y solo existen sueltos cuando se abre una.
+Con las cuatro franjas y tres figuras hay 190 piezas, 272 si cada figura tiene dos bases y 442 con ocho figuras y cuatro funciones. Cabe en SVG y HTML. Los bytes no son piezas: se dibujan con la palabra, y solo existen sueltos cuando se abre una.
 
 ## Qué necesita del motor de montajes
 

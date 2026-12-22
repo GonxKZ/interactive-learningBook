@@ -5,6 +5,7 @@
  * Cuando una acaba su llamada espera a las demás, así que se ve cuál tiene que leer más.
  */
 import type { IdPieza } from '../../../compartido/identificadores.ts';
+import { haCambiado } from '../../nucleo/motor.ts';
 import type { Motor, Transicion } from '../../nucleo/motor.ts';
 import { LENGUAJES } from '../comun/frases.ts';
 import type { Lenguaje } from '../comun/frases.ts';
@@ -26,7 +27,7 @@ import { narrar } from './narrar.ts';
 import { nombreDeModo } from './nombres.ts';
 import { examinar, nombreDePieza, piezas } from './piezas.ts';
 import type { Accion, Suceso } from './sucesos.ts';
-import { OPERACIONES } from './tipos.ts';
+import { DESTINO, OPERACIONES } from './tipos.ts';
 import type { Configuracion } from './tipos.ts';
 
 function iniciar(pedida: Configuracion): Estado {
@@ -40,14 +41,15 @@ function iniciar(pedida: Configuracion): Estado {
     vistas.set(modo.lenguaje, repetida);
     const id = repetida === 1 ? modo.lenguaje : `${modo.lenguaje}-${repetida}`;
     const mundo = crearMundo(id, modo, configuracion);
+    const bucle = mundo.funciones.find(({ papel }) => papel === 'bucle');
     const vacia: Franja = {
       id,
       nombre: cuantas(modo.lenguaje) === 1 ? LENGUAJES[modo.lenguaje] : nombreDeModo(modo),
       modo,
       mundo,
-      funcion: mundo.funciones.find(({ papel }) => papel === 'bucle')?.id ?? id,
+      funcion: bucle?.id ?? id,
       orden: 0,
-      registros: {},
+      registros: { rip: bucle?.direccion ?? 0 },
       terminada: true,
       pasos: 0,
       areas: [],
@@ -82,7 +84,7 @@ function mover(estado: Estado, cuales: (franja: Franja) => boolean): Transicion<
   const franjas = estado.franjas.map((franja) => {
     const visita = franja.mundo.visitas[estado.llamada];
     if (visita === undefined || !cuales(franja)) return franja;
-    const { franja: movida, suceso } = ejecutar(franja, visita, estado.llamada + 1);
+    const { franja: movida, suceso } = ejecutar(franja, visita);
     sucesos.push(suceso);
     return movida;
   });
@@ -105,7 +107,14 @@ function hacerLaLlamada(estado: Estado): Transicion<Estado, Suceso> {
     actual = paso.estado;
     sucesos.push(...paso.sucesos);
   }
-  return { estado: actual, sucesos };
+  // Un registro puede acabar la llamada con lo mismo que tenía. Al verla de una vez, ese no ha cambiado.
+  const cambia = (id: IdPieza): boolean => haCambiado(examinar(estado, id), examinar(actual, id));
+  return {
+    estado: actual,
+    sucesos: sucesos.map((suceso) =>
+      'piezas' in suceso ? { ...suceso, piezas: suceso.piezas.filter(cambia) } : suceso,
+    ),
+  };
 }
 
 function avanzarUna(estado: Estado, id: IdPieza): Transicion<Estado, Suceso> {
@@ -118,16 +127,15 @@ function avanzarUna(estado: Estado, id: IdPieza): Transicion<Estado, Suceso> {
 }
 
 function tocar(estado: Estado, pieza: IdPieza): Transicion<Estado, Suceso> {
-  const [id = ''] = pieza.split('/');
+  const noExiste: Transicion<Estado, Suceso> = { estado, sucesos: [{ tipo: 'no-existe', pieza }] };
   const tocada = nombreDePieza(estado, pieza);
-  if (tocada === null) return { estado, sucesos: [{ tipo: 'no-existe', pieza }] };
+  if (tocada === null) return noExiste;
   if (haTerminado(estado)) return { estado, sucesos: ACABADO };
   const listo = pasarALaSiguiente(estado);
-  const franja = listo.franjas.find((una) => una.id === id);
+  const franja = listo.franjas.find(({ id }) => pieza === id || pieza.startsWith(`${id}/`));
   const visita = franja?.mundo.visitas[listo.llamada];
-  if (franja === undefined || visita === undefined)
-    return { estado, sucesos: [{ tipo: 'no-existe', pieza }] };
-  if (piezasQueTocan(franja, visita).includes(pieza)) return mover(listo, (una) => una.id === id);
+  if (franja === undefined || visita === undefined) return noExiste;
+  if (piezasQueTocan(franja, visita).includes(pieza)) return mover(listo, ({ id }) => id === franja.id);
   return {
     estado,
     sucesos: [
@@ -136,6 +144,8 @@ function tocar(estado: Estado, pieza: IdPieza): Transicion<Estado, Suceso> {
         en: franja.nombre,
         tocada,
         registros: Object.entries(franja.registros).flatMap(([registro, valor]) => {
+          // Con esos dos se va al código, y aquí se dice a qué datos se puede llegar.
+          if (registro === 'rip' || registro === DESTINO) return [];
           const hay = queHayEn(franja, valor);
           return hay === null ? [] : [{ registro, lleva: hay.nombre }];
         }),
@@ -187,6 +197,14 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
           const figura = mundo.funciones.find(({ id }) => id === funcion)?.figura ?? null;
           return figura === null || figura === mundo.visitas[llamada]?.figura.tipo;
         }),
+    },
+    {
+      nombre: '`rip` lleva a la función en la que está el procesador',
+      seCumple: ({ franjas }) =>
+        franjas.every(
+          ({ mundo, funcion, registros }) =>
+            registros['rip'] === (mundo.funciones.find(({ id }) => id === funcion)?.direccion ?? 0),
+        ),
     },
     {
       nombre: 'cada función de C++ recibe la dirección que espera',

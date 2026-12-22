@@ -29,6 +29,7 @@ C = Llamada 2 de 2, acabada
   El procesador = En `area_triangulo`
     Registro `rdi` = 0x5555 5555 9050 · apunta → c/objeto-2
     Registro `rax` = 0x5555 5555 7db8 · apunta → c/tabla-triangulo
+    Adónde va la llamada = 0x5555 5555 5240 · apunta → c/funcion-triangulo-area
     Registro `rip` = 0x5555 5555 5240 · apunta → c/funcion-triangulo-area
   La suma = 11,0686 · Figuras sumadas: 2
   Las cuentas = 3 lecturas y 1 salto · Lecturas que esperan a otra: 2 · Bloques de memoria tocados: 3 · Bytes por elemento de la lista: 8 · Memoria de la lista y las figuras: 96 bytes · Memoria de las tablas, una vez por tipo: 32 bytes
@@ -81,6 +82,7 @@ C = Llamada 2 de 2, acabada
   El procesador = En `area_triangulo`
     Registro `rdi` = 0x5555 5555 9060 · apunta → c/objeto-2
     Registro `rax` = 0x5555 5555 7db8 · apunta → c/tabla-triangulo
+    Adónde va la llamada = 0x5555 5555 5240 · apunta → c/funcion-triangulo-area
     Registro `rip` = 0x5555 5555 5240 · apunta → c/funcion-triangulo-area
   La suma = 11,0686 · Figuras sumadas: 2
   Las cuentas = 3 lecturas y 1 salto · Lecturas que esperan a otra: 2 · Bloques de memoria tocados: 4 · Bytes por elemento de la lista: 8 · Memoria de la lista y las figuras: 128 bytes · Memoria de las tablas, una vez por tipo: 40 bytes
@@ -133,6 +135,7 @@ C = Llamada 2 de 2, acabada
   El procesador = En `area_triangulo`
     Registro `rdi` = 0x5555 5555 9070 · apunta → c/objeto-2/forma
     Registro `rax` = 0x5555 5555 7db8 · apunta → c/tabla-triangulo
+    Adónde va la llamada = 0x5555 5555 5240 · apunta → c/funcion-triangulo-area
     Registro `rip` = 0x5555 5555 5240 · apunta → c/funcion-triangulo-area
   La suma = 11,0686 · Figuras sumadas: 2
   Las cuentas = 3 lecturas y 1 salto · Lecturas que esperan a otra: 2 · Bloques de memoria tocados: 4 · Bytes por elemento de la lista: 8 · Memoria de la lista y las figuras: 128 bytes · Memoria de las tablas, una vez por tipo: 40 bytes
@@ -170,6 +173,7 @@ C = Llamada 2 de 2, acabada
   El procesador = En `area_triangulo`
     Registro `rax` = 0x5555 5555 9050 · apunta → c/objeto-2
     Registro `rdi` = 0x5555 5555 9050 · apunta → c/objeto-2
+    Adónde va la llamada = 0x5555 5555 5240 · apunta → c/funcion-triangulo-area
     Registro `rip` = 0x5555 5555 5240 · apunta → c/funcion-triangulo-area
   La suma = 11,0686 · Figuras sumadas: 2
   Las cuentas = 2 lecturas y 1 salto · Lecturas que esperan a otra: 1 · Bloques de memoria tocados: 2 · Bytes por elemento de la lista: 8 · Memoria de la lista y las figuras: 112 bytes · Memoria de las tablas, una vez por tipo: 0 bytes
@@ -215,6 +219,7 @@ C = Llamada 2 de 2, acabada
   El procesador = En `area_triangulo`
     Registro `rax` = 0x5555 5555 9060 · apunta → c/objeto-2
     Registro `rdi` = 0x5555 5555 9060 · apunta → c/objeto-2
+    Adónde va la llamada = 0x5555 5555 5240 · apunta → c/funcion-triangulo-area
     Registro `rip` = 0x5555 5555 5240 · apunta → c/funcion-triangulo-area
   La suma = 11,0686 · Figuras sumadas: 2
   Las cuentas = 2 lecturas y 1 salto · Lecturas que esperan a otra: 1 · Bloques de memoria tocados: 3 · Bytes por elemento de la lista: 8 · Memoria de la lista y las figuras: 144 bytes · Memoria de las tablas, una vez por tipo: 0 bytes
@@ -260,6 +265,7 @@ C = Llamada 2 de 2, acabada
   El procesador = En `area_triangulo`
     Registro `rax` = 0x5555 5555 9070 · apunta → c/objeto-2/forma
     Registro `rdi` = 0x5555 5555 9070 · apunta → c/objeto-2/forma
+    Adónde va la llamada = 0x5555 5555 5240 · apunta → c/funcion-triangulo-area
     Registro `rip` = 0x5555 5555 5240 · apunta → c/funcion-triangulo-area
   La suma = 11,0686 · Figuras sumadas: 2
   Las cuentas = 2 lecturas y 1 salto · Lecturas que esperan a otra: 1 · Bloques de memoria tocados: 3 · Bytes por elemento de la lista: 8 · Memoria de la lista y las figuras: 144 bytes · Memoria de las tablas, una vez por tipo: 0 bytes
@@ -305,6 +311,7 @@ C = Llamada 2 de 2, acabada
   `sumar_triangulos` = 0x5555 5555 52a0 · copia → c/funcion-triangulo-area
   El procesador = En `sumar_triangulos`
     Registro `rax` = 0x5555 5555 9070 · apunta → c/objeto-2
+    Registro `rip` = 0x5555 5555 52a0 · apunta → c/sumar-triangulo
   La suma = 11,0686 · Figuras sumadas: 2
   Las cuentas = 1 lectura y 0 saltos · Lecturas que esperan a otra: 0 · Bloques de memoria tocados: 2 · Bytes por elemento de la lista: 8 · Memoria de la lista y las figuras: 128 bytes · Memoria de las tablas, una vez por tipo: 32 bytes
 area_circulo: calcular movsd xmm1,QWORD PTR [rdi+0x8]
@@ -361,6 +368,7 @@ C = Llamada 2 de 2, acabada
   `sumar_triangulos` = 0x5555 5555 52c0 · copia → c/funcion-triangulo-area
   El procesador = En `sumar_triangulos`
     Registro `rax` = 0x5555 5555 9080 · apunta → c/objeto-2
+    Registro `rip` = 0x5555 5555 52c0 · apunta → c/sumar-triangulo
   La suma = 11,0686 · Figuras sumadas: 2
   Las cuentas = 1 lectura y 0 saltos · Lecturas que esperan a otra: 0 · Bloques de memoria tocados: 2 · Bytes por elemento de la lista: 8 · Memoria de la lista y las figuras: 160 bytes · Memoria de las tablas, una vez por tipo: 40 bytes
 area_circulo: calcular movsd xmm1,QWORD PTR [rdi+0x18]
@@ -417,6 +425,7 @@ C = Llamada 2 de 2, acabada
   `sumar_triangulos` = 0x5555 5555 52c0 · copia → c/funcion-triangulo-area
   El procesador = En `sumar_triangulos`
     Registro `rax` = 0x5555 5555 9080 · apunta → c/objeto-2
+    Registro `rip` = 0x5555 5555 52c0 · apunta → c/sumar-triangulo
   La suma = 11,0686 · Figuras sumadas: 2
   Las cuentas = 1 lectura y 0 saltos · Lecturas que esperan a otra: 0 · Bloques de memoria tocados: 2 · Bytes por elemento de la lista: 8 · Memoria de la lista y las figuras: 160 bytes · Memoria de las tablas, una vez por tipo: 40 bytes
 area_circulo: calcular movsd xmm1,QWORD PTR [rdi+0x8]
@@ -471,6 +480,7 @@ C++ = Llamada 2 de 2, acabada
   El procesador = En `Triangulo::area`
     Registro `rdi` = 0x5555 5556 b060 · apunta → cpp/objeto-2
     Registro `rax` = 0x5555 5555 7ca8 · apunta → cpp/tabla-triangulo/destruir
+    Adónde va la llamada = 0x5555 5555 53f0 · apunta → cpp/funcion-triangulo-area
     Registro `rip` = 0x5555 5555 53f0 · apunta → cpp/funcion-triangulo-area
   La suma = 11,0686 · Figuras sumadas: 2
   Las cuentas = 3 lecturas y 1 salto · Lecturas que esperan a otra: 2 · Bloques de memoria tocados: 3 · Bytes por elemento de la lista: 8 · Memoria de la lista y las figuras: 96 bytes · Memoria de las tablas, una vez por tipo: 96 bytes
@@ -551,6 +561,7 @@ C++ = Llamada 2 de 2, acabada
   El procesador = En `Triangulo::area`
     Registro `rdi` = 0x5555 5556 b070 · apunta → cpp/objeto-2
     Registro `rax` = 0x5555 5555 7cd0 · apunta → cpp/tabla-triangulo/destruir
+    Adónde va la llamada = 0x5555 5555 53f0 · apunta → cpp/funcion-triangulo-area
     Registro `rip` = 0x5555 5555 53f0 · apunta → cpp/funcion-triangulo-area
   La suma = 11,0686 · Figuras sumadas: 2
   Las cuentas = 3 lecturas y 1 salto · Lecturas que esperan a otra: 2 · Bloques de memoria tocados: 4 · Bytes por elemento de la lista: 8 · Memoria de la lista y las figuras: 128 bytes · Memoria de las tablas, una vez por tipo: 176 bytes
@@ -643,7 +654,8 @@ C++ = Llamada 2 de 2, acabada
   El procesador = En `Triangulo::area`
     Registro `rdi` = 0x5555 5556 b070 · apunta → cpp/objeto-2
     Registro `rax` = 0x5555 5555 7d18 · apunta → cpp/tabla-triangulo/segunda/destruir
-    Registro `rip` = 0x5555 5555 5570 · apunta → cpp/ajuste-triangulo-area
+    Adónde va la llamada = 0x5555 5555 5570 · apunta → cpp/ajuste-triangulo-area
+    Registro `rip` = 0x5555 5555 53f0 · apunta → cpp/funcion-triangulo-area
   La suma = 11,0686 · Figuras sumadas: 2
   Las cuentas = 3 lecturas y 2 saltos · Lecturas que esperan a otra: 2 · Bloques de memoria tocados: 4 · Bytes por elemento de la lista: 8 · Memoria de la lista y las figuras: 128 bytes · Memoria de las tablas, una vez por tipo: 208 bytes
 Circulo::area: calcular movsd xmm1,QWORD PTR [rdi+0x18]
@@ -711,6 +723,7 @@ C++ = Llamada 2 de 2, acabada
   `sumar(vector<Triangulo*>)` = 0x5555 5555 5490 · copia → cpp/funcion-triangulo-area
   El procesador = En `sumar(vector<Triangulo*>)`
     Registro `rdx` = 0x5555 5556 b080 · apunta → cpp/objeto-2
+    Registro `rip` = 0x5555 5555 5490 · apunta → cpp/sumar-triangulo
   La suma = 11,0686 · Figuras sumadas: 2
   Las cuentas = 1 lectura y 0 saltos · Lecturas que esperan a otra: 0 · Bloques de memoria tocados: 2 · Bytes por elemento de la lista: 8 · Memoria de la lista y las figuras: 128 bytes · Memoria de las tablas, una vez por tipo: 96 bytes
 Circulo::area: calcular movsd xmm1,QWORD PTR [rdi+0x8]
@@ -795,6 +808,8 @@ C++ = Llamada 2 de 2, acabada
   Ajuste de `Triangulo::~Triangulo + delete` = 0x5555 5555 5530 · Veces que se ha llamado: 0 · precede → cpp/funcion-triangulo-destruir-y-liberar
   El procesador = En `sumar(vector<Triangulo*>)`
     Registro `rdx` = 0x5555 5556 b090 · apunta → cpp/objeto-2
+    Registro `rdi` = Nada de esta llamada
+    Registro `rip` = 0x5555 5555 54b0 · apunta → cpp/sumar-triangulo
   La suma = 11,0686 · Figuras sumadas: 2
   Las cuentas = 1 lectura y 0 saltos · Lecturas que esperan a otra: 0 · Bloques de memoria tocados: 2 · Bytes por elemento de la lista: 8 · Memoria de la lista y las figuras: 160 bytes · Memoria de las tablas, una vez por tipo: 176 bytes
 Circulo::area: calcular movsd xmm1,QWORD PTR [rdi+0x18]
@@ -891,6 +906,8 @@ C++ = Llamada 2 de 2, acabada
   Ajuste de `Triangulo::perimetro` = 0x5555 5555 55b0 · Veces que se ha llamado: 0 · precede → cpp/funcion-triangulo-perimetro
   El procesador = En `sumar(vector<Triangulo*>)`
     Registro `rdx` = 0x5555 5556 b090 · apunta → cpp/objeto-2
+    Registro `rdi` = Nada de esta llamada
+    Registro `rip` = 0x5555 5555 54b0 · apunta → cpp/sumar-triangulo
   La suma = 11,0686 · Figuras sumadas: 2
   Las cuentas = 1 lectura y 0 saltos · Lecturas que esperan a otra: 0 · Bloques de memoria tocados: 2 · Bytes por elemento de la lista: 8 · Memoria de la lista y las figuras: 160 bytes · Memoria de las tablas, una vez por tipo: 208 bytes
 Circulo::area: calcular movsd xmm1,QWORD PTR [rdi+0x18]
@@ -929,6 +946,7 @@ C++ = Llamada 2 de 2, acabada
   `sumar<Circulo>` = 0x5555 5555 53f0 · copia → cpp/funcion-circulo-area
   `sumar<Triangulo>` = 0x5555 5555 5410 · copia → cpp/funcion-triangulo-area
   El procesador = En `sumar<Triangulo>`
+    Registro `rip` = 0x5555 5555 5410 · apunta → cpp/sumar-triangulo
   La suma = 11,0686 · Figuras sumadas: 2
   Las cuentas = 0 lecturas y 0 saltos · Lecturas que esperan a otra: 0 · Bloques de memoria tocados: 1 · Memoria de la lista y las figuras: 64 bytes · Memoria de las tablas, una vez por tipo: 0 bytes
 Circulo::area: calcular movsd xmm1,QWORD PTR [rdi]
@@ -957,6 +975,7 @@ C++ = Llamada 2 de 2, acabada
   `sumar<Circulo>` = 0x5555 5555 53f0 · copia → cpp/funcion-circulo-area
   `sumar<Triangulo>` = 0x5555 5555 5410 · copia → cpp/funcion-triangulo-area
   El procesador = En `sumar<Triangulo>`
+    Registro `rip` = 0x5555 5555 5410 · apunta → cpp/sumar-triangulo
   La suma = 11,0686 · Figuras sumadas: 2
   Las cuentas = 0 lecturas y 0 saltos · Lecturas que esperan a otra: 0 · Bloques de memoria tocados: 1 · Memoria de la lista y las figuras: 64 bytes · Memoria de las tablas, una vez por tipo: 0 bytes
 Circulo::area: calcular movsd xmm1,QWORD PTR [rdi+0x8]
@@ -985,6 +1004,7 @@ C++ = Llamada 2 de 2, acabada
   `sumar<Circulo>` = 0x5555 5555 53f0 · copia → cpp/funcion-circulo-area
   `sumar<Triangulo>` = 0x5555 5555 5410 · copia → cpp/funcion-triangulo-area
   El procesador = En `sumar<Triangulo>`
+    Registro `rip` = 0x5555 5555 5410 · apunta → cpp/sumar-triangulo
   La suma = 11,0686 · Figuras sumadas: 2
   Las cuentas = 0 lecturas y 0 saltos · Lecturas que esperan a otra: 0 · Bloques de memoria tocados: 1 · Memoria de la lista y las figuras: 64 bytes · Memoria de las tablas, una vez por tipo: 0 bytes
 Circulo::area: calcular movsd xmm1,QWORD PTR [rdi+0x8]
@@ -1015,8 +1035,9 @@ C++ = Llamada 2 de 2, acabada
   `_M_manager<Triangulo>` = 0x5555 5555 53d0 · Veces que se ha llamado: 0
   `sumar` = 0x5555 5555 53f0
   El procesador = En `_M_invoke<Triangulo>`
-    Registro `rip` = 0x5555 5555 53b0 · apunta → cpp/funcion-triangulo-llamar
     Registro `rdi` = 0x5555 5556 b040 · apunta → cpp/caja-2
+    Adónde va la llamada = 0x5555 5555 53b0 · apunta → cpp/funcion-triangulo-llamar
+    Registro `rip` = 0x5555 5555 53b0 · apunta → cpp/funcion-triangulo-llamar
   La suma = 11,0686 · Figuras sumadas: 2
   Las cuentas = 2 lecturas y 1 salto · Lecturas que esperan a otra: 0 · Bloques de memoria tocados: 2 · Bytes por elemento de la lista: 32 · Memoria de la lista y las figuras: 80 bytes · Memoria de las tablas, una vez por tipo: 0 bytes
 _M_invoke<Circulo>: calcular movsd xmm1,QWORD PTR [rdi]
@@ -1051,9 +1072,10 @@ C++ = Llamada 2 de 2, acabada
   `_M_manager<Triangulo>` = 0x5555 5555 53d0 · Veces que se ha llamado: 0
   `sumar` = 0x5555 5555 53f0
   El procesador = En `_M_invoke<Triangulo>`
-    Registro `rax` = 0x5555 5556 b070 · apunta → cpp/objeto-2
-    Registro `rip` = 0x5555 5555 53b0 · apunta → cpp/funcion-triangulo-llamar
     Registro `rdi` = 0x5555 5556 b040 · apunta → cpp/caja-2
+    Registro `rax` = 0x5555 5556 b070 · apunta → cpp/objeto-2
+    Adónde va la llamada = 0x5555 5555 53b0 · apunta → cpp/funcion-triangulo-llamar
+    Registro `rip` = 0x5555 5555 53b0 · apunta → cpp/funcion-triangulo-llamar
   La suma = 11,0686 · Figuras sumadas: 2
   Las cuentas = 3 lecturas y 1 salto · Lecturas que esperan a otra: 1 · Bloques de memoria tocados: 2 · Bytes por elemento de la lista: 32 · Memoria de la lista y las figuras: 112 bytes · Memoria de las tablas, una vez por tipo: 0 bytes
 _M_invoke<Circulo>: calcular movsd xmm1,QWORD PTR [rdi+0x8]
@@ -1089,9 +1111,10 @@ C++ = Llamada 2 de 2, acabada
   `_M_manager<Triangulo>` = 0x5555 5555 53d0 · Veces que se ha llamado: 0
   `sumar` = 0x5555 5555 53f0
   El procesador = En `_M_invoke<Triangulo>`
-    Registro `rax` = 0x5555 5556 b070 · apunta → cpp/objeto-2
-    Registro `rip` = 0x5555 5555 53b0 · apunta → cpp/funcion-triangulo-llamar
     Registro `rdi` = 0x5555 5556 b040 · apunta → cpp/caja-2
+    Registro `rax` = 0x5555 5556 b070 · apunta → cpp/objeto-2
+    Adónde va la llamada = 0x5555 5555 53b0 · apunta → cpp/funcion-triangulo-llamar
+    Registro `rip` = 0x5555 5555 53b0 · apunta → cpp/funcion-triangulo-llamar
   La suma = 11,0686 · Figuras sumadas: 2
   Las cuentas = 3 lecturas y 1 salto · Lecturas que esperan a otra: 1 · Bloques de memoria tocados: 2 · Bytes por elemento de la lista: 32 · Memoria de la lista y las figuras: 112 bytes · Memoria de las tablas, una vez por tipo: 0 bytes
 _M_invoke<Circulo>: calcular movsd xmm1,QWORD PTR [rdi+0x8]
@@ -1153,21 +1176,24 @@ Java = Llamada 2 de 2, acabada
   `Circulo.perimetro` = 0x7fff e034 0620 · Veces que se ha llamado: 0
   `Triangulo.area` = 0x7fff e034 0640 · Veces que se ha llamado: 1
   `Triangulo.perimetro` = 0x7fff e034 0660 · Veces que se ha llamado: 0
-  `sumar(Forma[])` = 0x7fff e034 0680
+  El reparto = 0x7fff e034 0680 · Veces que se ha llamado: 2
+  `sumar(Forma[])` = 0x7fff e034 06a0
   El procesador = En `Triangulo.area`
     Registro `rsi` = 0x6 3c72 efb0 · apunta → java/objeto-2
     Registro `rax` = 0x7fff 7400 1c28 · apunta → java/clase-triangulo
     Registro `rbx` = 0x7fff 6f40 1ea8 · apunta → java/metodo-triangulo-area
+    Adónde va la llamada = 0x7fff e034 0640 · apunta → java/funcion-triangulo-area
     Registro `rip` = 0x7fff e034 0640 · apunta → java/funcion-triangulo-area
   La suma = 11,0686 · Figuras sumadas: 2
-  Las cuentas = 4 lecturas y 1 salto · Lecturas que esperan a otra: 3 · Bloques de memoria tocados: 4 · Bytes por elemento de la lista: 4 · Memoria de la lista y las figuras: 80 bytes · Memoria de las tablas, una vez por tipo: 1424 bytes
+  Las cuentas = 4 lecturas y 2 saltos · Lecturas que esperan a otra: 3 · Bloques de memoria tocados: 4 · Bytes por elemento de la lista: 4 · Memoria de la lista y las figuras: 80 bytes · Memoria de las tablas, una vez por tipo: 1424 bytes
 Circulo.area: calcular vmovsd xmm1,QWORD PTR [rsi+0x10]
 Triangulo.area: calcular vmovsd xmm0,QWORD PTR [rsi+0x10]; vmulsd xmm0,xmm0,QWORD PTR [rsi+0x18]
+El reparto: leer mov eax,DWORD PTR [rsi+0x8]; movabs r10,0x7fff73000000; add rax,r10
+El reparto: leer mov rbx,QWORD PTR [rax+0x1f8]
+El reparto: leer jmp QWORD PTR [rbx+0x40]
+El reparto: saltar 
 sumar(Forma[]): leer mov r10d,DWORD PTR [r11+rbp*4+0x10]; mov rsi,r10; shl rsi,0x3
-sumar(Forma[]): leer mov eax,DWORD PTR [rsi+0x8]; movabs r10,0x7fff73000000; add rax,r10
-sumar(Forma[]): leer mov rbx,QWORD PTR [rax+0x1f8]
-sumar(Forma[]): leer jmp QWORD PTR [rbx+0x40]
-sumar(Forma[]): saltar 
+sumar(Forma[]): saltar call 0x7fffe0340680
 
 ## java virtual, forma-y-nombrado
 Java = Llamada 2 de 2, acabada
@@ -1239,21 +1265,24 @@ Java = Llamada 2 de 2, acabada
   `Triangulo.area` = 0x7fff e034 0660 · Veces que se ha llamado: 1
   `Triangulo.perimetro` = 0x7fff e034 0680 · Veces que se ha llamado: 0
   `Triangulo.codigo` = 0x7fff e034 06a0 · Veces que se ha llamado: 0
-  `sumar(Forma[])` = 0x7fff e034 06c0
+  El reparto = 0x7fff e034 06c0 · Veces que se ha llamado: 2
+  `sumar(Forma[])` = 0x7fff e034 06e0
   El procesador = En `Triangulo.area`
     Registro `rsi` = 0x6 3c72 efb8 · apunta → java/objeto-2
     Registro `rax` = 0x7fff 7400 1e18 · apunta → java/clase-triangulo
     Registro `rbx` = 0x7fff 6f40 1f00 · apunta → java/metodo-triangulo-area
+    Adónde va la llamada = 0x7fff e034 0660 · apunta → java/funcion-triangulo-area
     Registro `rip` = 0x7fff e034 0660 · apunta → java/funcion-triangulo-area
   La suma = 11,0686 · Figuras sumadas: 2
-  Las cuentas = 4 lecturas y 1 salto · Lecturas que esperan a otra: 3 · Bloques de memoria tocados: 4 · Bytes por elemento de la lista: 4 · Memoria de la lista y las figuras: 96 bytes · Memoria de las tablas, una vez por tipo: 1664 bytes
+  Las cuentas = 4 lecturas y 2 saltos · Lecturas que esperan a otra: 3 · Bloques de memoria tocados: 4 · Bytes por elemento de la lista: 4 · Memoria de la lista y las figuras: 96 bytes · Memoria de las tablas, una vez por tipo: 1664 bytes
 Circulo.area: calcular vmovsd xmm1,QWORD PTR [rsi+0x18]
 Triangulo.area: calcular vmovsd xmm0,QWORD PTR [rsi+0x18]; vmulsd xmm0,xmm0,QWORD PTR [rsi+0x20]
+El reparto: leer mov eax,DWORD PTR [rsi+0x8]; movabs r10,0x7fff73000000; add rax,r10
+El reparto: leer mov rbx,QWORD PTR [rax+0x1f8]
+El reparto: leer jmp QWORD PTR [rbx+0x40]
+El reparto: saltar 
 sumar(Forma[]): leer mov r10d,DWORD PTR [r11+rbp*4+0x10]; mov rsi,r10; shl rsi,0x3
-sumar(Forma[]): leer mov eax,DWORD PTR [rsi+0x8]; movabs r10,0x7fff73000000; add rax,r10
-sumar(Forma[]): leer mov rbx,QWORD PTR [rax+0x1f8]
-sumar(Forma[]): leer jmp QWORD PTR [rbx+0x40]
-sumar(Forma[]): saltar 
+sumar(Forma[]): saltar call 0x7fffe03406c0
 
 ## java virtual, nombrado-y-forma
 Java = Llamada 2 de 2, acabada
@@ -1276,9 +1305,9 @@ Java = Llamada 2 de 2, acabada
     Campo `id` = 2 · Dirección: 0x6 3c72 efc8 · Bytes, en el orden de la memoria: 02 00 00 00 00 00 00 00 · Veces leída: 0
     Campo `base` = 4 · Dirección: 0x6 3c72 efd0 · Bytes, en el orden de la memoria: 00 00 00 00 00 00 10 40 · Veces leída: 1
     Campo `altura` = 2 · Dirección: 0x6 3c72 efd8 · Bytes, en el orden de la memoria: 00 00 00 00 00 00 00 40 · Veces leída: 1
-  Lo que se busca = 16 bytes · Dirección: 0x7fff e034 0500
-    Interfaz de la llamada = 0x7fff 7400 1a10 · Dirección: 0x7fff e034 0500 · Bytes, en el orden de la memoria: 10 1a 00 74 ff 7f 00 00 · Veces leída: 2 · apunta → java/interfaz
-    Interfaz que declara el método = 0x7fff 7400 1a10 · Dirección: 0x7fff e034 0508 · Bytes, en el orden de la memoria: 10 1a 00 74 ff 7f 00 00 · Veces leída: 2 · apunta → java/interfaz
+  Lo que se busca = 16 bytes · Dirección: 0x7fff d811 4650
+    Interfaz que declara el método = 0x7fff 7400 1a10 · Dirección: 0x7fff d811 4650 · Bytes, en el orden de la memoria: 10 1a 00 74 ff 7f 00 00 · Veces leída: 2 · apunta → java/interfaz
+    Interfaz de la llamada = 0x7fff 7400 1a10 · Dirección: 0x7fff d811 4658 · Bytes, en el orden de la memoria: 10 1a 00 74 ff 7f 00 00 · Veces leída: 2 · apunta → java/interfaz
   La clase `Circulo` = 576 bytes · Dirección: 0x7fff 7400 1be0
     Huecos de la tabla = 8 · Dirección: 0x7fff 7400 1c8c · Bytes, en el orden de la memoria: 08 00 00 00 · Veces leída: 1
     Hueco 0, `finalize` = 0x7fff 6e0a 1450 · Dirección: 0x7fff 7400 1db0 · Bytes, en el orden de la memoria: 50 14 0a 6e ff 7f 00 00 · Veces leída: 0
@@ -1327,7 +1356,8 @@ Java = Llamada 2 de 2, acabada
   `Triangulo.area` = 0x7fff e034 0640 · Veces que se ha llamado: 1
   `Triangulo.perimetro` = 0x7fff e034 0660 · Veces que se ha llamado: 0
   `Nombrado.codigo` = 0x7fff e034 0680 · Veces que se ha llamado: 0
-  `sumar(Forma[])` = 0x7fff e034 06a0
+  El reparto = 0x7fff e034 06a0 · Veces que se ha llamado: 2
+  `sumar(Forma[])` = 0x7fff e034 06c0
   El procesador = En `Triangulo.area`
     Registro `rsi` = 0x6 3c72 efb8 · apunta → java/objeto-2
     Registro `rax` = 0x7fff 7400 1a10 · apunta → java/interfaz
@@ -1336,18 +1366,20 @@ Java = Llamada 2 de 2, acabada
     Registro `r11` = 0x8
     Registro `rbx` = 0x7fff 6f40 1ea8 · apunta → java/metodo-triangulo-area
     Registro `r13` = 0x230
+    Adónde va la llamada = 0x7fff e034 0640 · apunta → java/funcion-triangulo-area
     Registro `rip` = 0x7fff e034 0640 · apunta → java/funcion-triangulo-area
   La suma = 11,0686 · Figuras sumadas: 2
-  Las cuentas = 9 lecturas y 1 salto · Lecturas que esperan a otra: 5 · Bloques de memoria tocados: 5 · Bytes por elemento de la lista: 4 · Memoria de la lista y las figuras: 96 bytes · Memoria de las tablas, una vez por tipo: 1592 bytes
+  Las cuentas = 9 lecturas y 2 saltos · Lecturas que esperan a otra: 5 · Bloques de memoria tocados: 5 · Bytes por elemento de la lista: 4 · Memoria de la lista y las figuras: 96 bytes · Memoria de las tablas, una vez por tipo: 1592 bytes
 Circulo.area: calcular vmovsd xmm1,QWORD PTR [rsi+0x18]
 Triangulo.area: calcular vmovsd xmm0,QWORD PTR [rsi+0x18]; vmulsd xmm0,xmm0,QWORD PTR [rsi+0x20]
+El reparto: leer mov r14,QWORD PTR [rax+0x8]; mov rax,QWORD PTR [rax]; mov r10d,DWORD PTR [rsi+0x8]; movabs r11,0x7fff73000000; add r10,r11
+El reparto: leer mov r11d,DWORD PTR [r10+0xac]
+El reparto: leer mov rbx,QWORD PTR [r10+r11*8+0x1d0]; lea r11,[r10+r11*8+0x1e0]; mov r13d,DWORD PTR [r11-0x8]
+El reparto: leer mov rbx,QWORD PTR [r10+r13*1]
+El reparto: leer jmp QWORD PTR [rbx+0x40]
+El reparto: saltar 
 sumar(Forma[]): leer mov r10d,DWORD PTR [r11+rbp*4+0x10]; mov rsi,r10; shl rsi,0x3
-sumar(Forma[]): leer mov r14,QWORD PTR [rax+0x8]; mov rax,QWORD PTR [rax]; mov r10d,DWORD PTR [rsi+0x8]; movabs r11,0x7fff73000000; add r10,r11
-sumar(Forma[]): leer mov r11d,DWORD PTR [r10+0xac]
-sumar(Forma[]): leer mov rbx,QWORD PTR [r10+r11*8+0x1d0]; lea r11,[r10+r11*8+0x1e0]; mov r13d,DWORD PTR [r11-0x8]
-sumar(Forma[]): leer mov rbx,QWORD PTR [r10+r13*1]
-sumar(Forma[]): leer jmp QWORD PTR [rbx+0x40]
-sumar(Forma[]): saltar 
+sumar(Forma[]): saltar movabs rax,0x7fffd8114650; call 0x7fffe03406a0
 
 ## java final, forma
 Java = Llamada 2 de 2, acabada
@@ -1412,6 +1444,7 @@ Java = Llamada 2 de 2, acabada
   `sumar(Triangulo[])` = 0x7fff e034 06a0 · copia → java/funcion-triangulo-area
   El procesador = En `sumar(Triangulo[])`
     Registro `rcx` = 0x6 3c72 efc8 · apunta → java/objeto-2
+    Registro `rip` = 0x7fff e034 06a0 · apunta → java/sumar-triangulo
   La suma = 11,0686 · Figuras sumadas: 2
   Las cuentas = 1 lectura y 0 saltos · Lecturas que esperan a otra: 0 · Bloques de memoria tocados: 2 · Bytes por elemento de la lista: 4 · Memoria de la lista y las figuras: 104 bytes · Memoria de las tablas, una vez por tipo: 1424 bytes
 Circulo.area: calcular vmovsd xmm1,QWORD PTR [rsi+0x10]
@@ -1499,6 +1532,7 @@ Java = Llamada 2 de 2, acabada
   `sumar(Triangulo[])` = 0x7fff e034 06e0 · copia → java/funcion-triangulo-area
   El procesador = En `sumar(Triangulo[])`
     Registro `rcx` = 0x6 3c72 efd0 · apunta → java/objeto-2
+    Registro `rip` = 0x7fff e034 06e0 · apunta → java/sumar-triangulo
   La suma = 11,0686 · Figuras sumadas: 2
   Las cuentas = 1 lectura y 0 saltos · Lecturas que esperan a otra: 0 · Bloques de memoria tocados: 2 · Bytes por elemento de la lista: 4 · Memoria de la lista y las figuras: 120 bytes · Memoria de las tablas, una vez por tipo: 1648 bytes
 Circulo.area: calcular vmovsd xmm1,QWORD PTR [rsi+0x18]
@@ -1583,6 +1617,7 @@ Java = Llamada 2 de 2, acabada
   `sumar(Triangulo[])` = 0x7fff e034 06c0 · copia → java/funcion-triangulo-area
   El procesador = En `sumar(Triangulo[])`
     Registro `rcx` = 0x6 3c72 efd0 · apunta → java/objeto-2
+    Registro `rip` = 0x7fff e034 06c0 · apunta → java/sumar-triangulo
   La suma = 11,0686 · Figuras sumadas: 2
   Las cuentas = 1 lectura y 0 saltos · Lecturas que esperan a otra: 0 · Bloques de memoria tocados: 2 · Bytes por elemento de la lista: 4 · Memoria de la lista y las figuras: 120 bytes · Memoria de las tablas, una vez por tipo: 1560 bytes
 Circulo.area: calcular vmovsd xmm1,QWORD PTR [rsi+0x18]
@@ -1631,6 +1666,7 @@ Rust = Llamada 2 de 2, acabada
   El procesador = En `<Triangulo as Forma>::area`
     Registro `rdi` = 0x5555 555a dda0 · apunta → rust/objeto-2
     Registro `rax` = 0x5555 555a 8400 · apunta → rust/tabla-triangulo
+    Adónde va la llamada = 0x5555 5556 9600 · apunta → rust/funcion-triangulo-area
     Registro `rip` = 0x5555 5556 9600 · apunta → rust/funcion-triangulo-area
   La suma = 11,0686 · Figuras sumadas: 2
   Las cuentas = 3 lecturas y 1 salto · Lecturas que esperan a otra: 1 · Bloques de memoria tocados: 3 · Bytes por elemento de la lista: 16 · Memoria de la lista y las figuras: 112 bytes · Memoria de las tablas, una vez por tipo: 80 bytes
@@ -1691,6 +1727,7 @@ Rust = Llamada 2 de 2, acabada
   El procesador = En `<Triangulo as Forma>::area`
     Registro `rdi` = 0x5555 555a dda0 · apunta → rust/objeto-2
     Registro `rax` = 0x5555 555a 8420 · apunta → rust/tabla-triangulo
+    Adónde va la llamada = 0x5555 5556 9620 · apunta → rust/funcion-triangulo-area
     Registro `rip` = 0x5555 5556 9620 · apunta → rust/funcion-triangulo-area
   La suma = 11,0686 · Figuras sumadas: 2
   Las cuentas = 3 lecturas y 1 salto · Lecturas que esperan a otra: 1 · Bloques de memoria tocados: 3 · Bytes por elemento de la lista: 16 · Memoria de la lista y las figuras: 112 bytes · Memoria de las tablas, una vez por tipo: 144 bytes
@@ -1751,6 +1788,7 @@ Rust = Llamada 2 de 2, acabada
   El procesador = En `<Triangulo as Forma>::area`
     Registro `rdi` = 0x5555 555a dda0 · apunta → rust/objeto-2
     Registro `rax` = 0x5555 555a 8420 · apunta → rust/tabla-triangulo
+    Adónde va la llamada = 0x5555 5556 9620 · apunta → rust/funcion-triangulo-area
     Registro `rip` = 0x5555 5556 9620 · apunta → rust/funcion-triangulo-area
   La suma = 11,0686 · Figuras sumadas: 2
   Las cuentas = 3 lecturas y 1 salto · Lecturas que esperan a otra: 1 · Bloques de memoria tocados: 3 · Bytes por elemento de la lista: 16 · Memoria de la lista y las figuras: 112 bytes · Memoria de las tablas, una vez por tipo: 144 bytes
@@ -1781,6 +1819,7 @@ Rust = Llamada 2 de 2, acabada
   `sumar::<Circulo>` = 0x5555 5556 9640 · copia → rust/funcion-circulo-area
   `sumar::<Triangulo>` = 0x5555 5556 9660 · copia → rust/funcion-triangulo-area
   El procesador = En `sumar::<Triangulo>`
+    Registro `rip` = 0x5555 5556 9660 · apunta → rust/sumar-triangulo
   La suma = 11,0686 · Figuras sumadas: 2
   Las cuentas = 0 lecturas y 0 saltos · Lecturas que esperan a otra: 0 · Bloques de memoria tocados: 1 · Memoria de la lista y las figuras: 64 bytes · Memoria de las tablas, una vez por tipo: 0 bytes
 <Circulo as Forma>::area: calcular movsd xmm1,QWORD PTR [rdi]
@@ -1811,6 +1850,7 @@ Rust = Llamada 2 de 2, acabada
   `sumar::<Circulo>` = 0x5555 5556 9680 · copia → rust/funcion-circulo-area
   `sumar::<Triangulo>` = 0x5555 5556 96a0 · copia → rust/funcion-triangulo-area
   El procesador = En `sumar::<Triangulo>`
+    Registro `rip` = 0x5555 5556 96a0 · apunta → rust/sumar-triangulo
   La suma = 11,0686 · Figuras sumadas: 2
   Las cuentas = 0 lecturas y 0 saltos · Lecturas que esperan a otra: 0 · Bloques de memoria tocados: 1 · Memoria de la lista y las figuras: 64 bytes · Memoria de las tablas, una vez por tipo: 0 bytes
 <Circulo as Forma>::area: calcular movsd xmm1,QWORD PTR [rdi+0x8]
@@ -1841,6 +1881,7 @@ Rust = Llamada 2 de 2, acabada
   `sumar::<Circulo>` = 0x5555 5556 9680 · copia → rust/funcion-circulo-area
   `sumar::<Triangulo>` = 0x5555 5556 96a0 · copia → rust/funcion-triangulo-area
   El procesador = En `sumar::<Triangulo>`
+    Registro `rip` = 0x5555 5556 96a0 · apunta → rust/sumar-triangulo
   La suma = 11,0686 · Figuras sumadas: 2
   Las cuentas = 0 lecturas y 0 saltos · Lecturas que esperan a otra: 0 · Bloques de memoria tocados: 1 · Memoria de la lista y las figuras: 64 bytes · Memoria de las tablas, una vez por tipo: 0 bytes
 <Circulo as Forma>::area: calcular movsd xmm1,QWORD PTR [rdi+0x8]

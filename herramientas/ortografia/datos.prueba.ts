@@ -1,25 +1,20 @@
 /**
- * Comprueba los datos de verdad: datos/ortografia/grafo.es.json y su sello. Sin la biblioteca en disco
- * (como en la integración continua) comprueba la forma y el sello; con ella, también cada corrección
- * contra su texto original.
+ * Los datos de verdad: cada texto de datos/ortografia/grafo.es.json, comparado con su original. Los
+ * originales están en la instantánea, así que esto se comprueba igual en la integración continua.
  */
 import { describe, expect, it } from 'vitest';
 import { cargar } from './archivos.ts';
 import { revisar } from './revision.ts';
 
-const { entrada, biblioteca } = cargar(process.env['BIBLIOTECA_RAIZ']);
-const revision = revisar(entrada);
-
 describe('datos/ortografia/grafo.es.json', () => {
-  it('no tiene defectos (con la biblioteca, tampoco frente al grafo original)', () => {
-    expect(revision.defectos).toEqual([]);
+  it('no tiene defectos frente a los textos originales', async () => {
+    expect(revisar(await cargar(process.cwd())).defectos).toEqual([]);
   });
 
-  it('corresponde al sello', () => {
-    expect(revision.defectosDelSello).toEqual([]);
-  });
-
-  it.skipIf(biblioteca === null)('lleva el sello que sale del grafo original que hay en disco', () => {
-    expect(revision.selloNuevo).toEqual(entrada.sello);
+  it('se compara con todos los textos del grafo', async () => {
+    const { grafo } = await cargar(process.cwd());
+    const textos = [...grafo.textos.values()].reduce((suma, campos) => suma + campos.size, 0);
+    expect(textos).toBe(1715);
+    expect(grafo.compuestas).toHaveLength(158);
   });
 });

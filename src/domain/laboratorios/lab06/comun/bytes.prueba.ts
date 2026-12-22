@@ -53,16 +53,28 @@ describe('cómo se escriben los valores', () => {
     expect(escribirOctetos([0, 0xf0, 0x3f])).toBe('00 f0 3f');
   });
 
-  it('escribe los números con coma decimal, signo menos y punto en los millares', () => {
+  it('escribe los números con coma decimal, signo menos y las cifras agrupadas como en el libro', () => {
     expect(escribirNumero(1)).toBe('1');
     expect(escribirNumero(3.141592653589793)).toBe('3,1416');
     expect(escribirNumero(-16)).toBe('−16');
-    expect(escribirNumero(4000)).toBe('4.000');
+    expect(escribirNumero(4000)).toBe('4000');
+    expect(escribirNumero(24000)).toBe('24\u202F000');
     expect(escribirNumero(0)).toBe('0');
   });
 
   it('usa potencias de diez cuando el número es demasiado pequeño para verse', () => {
     expect(escribirNumero(49 * Number.MIN_VALUE)).toBe('2,4·10⁻³²²');
     expect(escribirNumero(-0.00001)).toBe('−1·10⁻⁵');
+    expect(escribirNumero(0.0001)).toBe('0,0001');
+  });
+
+  it('y también cuando es tan grande que serían cifras y cifras', () => {
+    expect(escribirNumero(1.5e300)).toBe('1,5·10³⁰⁰');
+    expect(escribirNumero(1e21)).toBe('1·10²¹');
+    expect(escribirNumero(1e15)).toBe('1\u202F000\u202F000\u202F000\u202F000\u202F000');
+  });
+
+  it('dice que se ha salido de lo que cabe en un double', () => {
+    expect([Infinity, -Infinity, NaN].map(escribirNumero)).toEqual(['∞', '−∞', 'NaN']);
   });
 });

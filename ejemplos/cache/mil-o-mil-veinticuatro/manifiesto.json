@@ -1,0 +1,43 @@
+{
+  "id": "cache/mil-o-mil-veinticuatro",
+  "titulo": "Dos matrices que fallan siempre en la L1 y no tardan lo mismo",
+  "archivos": [
+    "matriz.c"
+  ],
+  "pasos": [
+    {
+      "id": "tiempos",
+      "titulo": "Por columnas, con 1000 y con 1024",
+      "orden": "gcc -Wall -Wextra -O2 matriz.c -o matriz && ./matriz 1000 columnas 200 && ./matriz 1024 columnas 200",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1024 × 1024 por columnas: suma 1048576"
+        }
+      }
+    },
+    {
+      "id": "fallos-1000",
+      "titulo": "Contar los fallos con 1000",
+      "orden": "valgrind --tool=cachegrind --cache-sim=yes --cachegrind-out-file=/dev/null --I1=32768,8,64 --D1=32768,8,64 --LL=1048576,8,64 ./matriz 1000 columnas 20 2>&1 | sed -n 's/^==[0-9]*== \\([DL].*miss rate.*\\)/\\1/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "D1  miss rate"
+        }
+      }
+    },
+    {
+      "id": "fallos-1024",
+      "titulo": "Contar los fallos con 1024",
+      "orden": "valgrind --tool=cachegrind --cache-sim=yes --cachegrind-out-file=/dev/null --I1=32768,8,64 --D1=32768,8,64 --LL=1048576,8,64 ./matriz 1024 columnas 20 2>&1 | sed -n 's/^==[0-9]*== \\([DL].*miss rate.*\\)/\\1/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "D1  miss rate"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

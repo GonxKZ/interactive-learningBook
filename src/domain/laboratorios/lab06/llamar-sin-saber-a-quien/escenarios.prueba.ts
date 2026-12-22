@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { responderEscena } from '#aplicacion/laboratorio/respuestas.ts';
+import type { Final } from '../../nucleo/motor.ts';
 import { escenarios } from './escenarios.ts';
+import type { Estado } from './estado.ts';
 import { motor } from './motor.ts';
+import type { Configuracion } from './tipos.ts';
 
 const escena = (id: string) => {
   const encontrada = escenarios.find((una) => una.id === id);
@@ -43,6 +46,9 @@ describe('las escenas', () => {
     const { opcion, porque } = respuesta('donde-guarda-cada-uno-la-tabla');
     expect(opcion).toBe('Solo los de C');
     expect(porque).toContain('de 16 a 40 bytes');
+    // Lo que crecen los objetos y lo que crece el montón, que da trozos de dieciséis en dieciséis.
+    expect(porque).toContain('son 24\u202F000 bytes de direcciones repetidas');
+    expect(porque).toContain('algo menos, 16\u202F000,');
   });
 
   it('la tabla escrita a mano en C cuesta lo mismo que la de `virtual`', () => {
@@ -52,7 +58,7 @@ describe('las escenas', () => {
   it('con dos bases dan más pasos C++ y Java', () => {
     const { opcion, porque } = respuesta('dos-bases');
     expect(opcion).toBe('En C++ y en Java');
-    expect(porque).toContain('C++ pasa de 5 pasos a 6 y Java, de 6 a 8');
+    expect(porque).toContain('C++ pasa de 5 pasos a 6 y Java, de 7 a 9');
   });
 
   it('sin el ajuste la suma sale mal y nadie avisa', () => {
@@ -81,6 +87,83 @@ describe('las escenas', () => {
   it('el genérico tiene un bucle por tipo', () => {
     const { opcion, porque } = respuesta('rust-monomorfizacion-y-dyn');
     expect(opcion).toBe('Tres');
-    expect(porque).toContain('`dyn` sigue con uno');
+    expect(porque).toContain('`dyn` sigue con una');
+  });
+});
+
+describe('las respuestas salen de lo que pasa en las historias', () => {
+  const C = { lenguaje: 'c', llamada: 'tabla' } as const;
+  const C_SIN_TABLA = { lenguaje: 'c', llamada: 'funcion-en-el-objeto' } as const;
+  const VIRTUAL = { lenguaje: 'cpp', llamada: 'virtual' } as const;
+  const PLANTILLA = { lenguaje: 'cpp', llamada: 'plantilla' } as const;
+
+  const terminar = (configuracion: Configuracion): Final<Estado> => {
+    let estado = motor.iniciar(configuracion);
+    for (let accion = motor.siguiente(estado); accion !== null; accion = motor.siguiente(estado)) {
+      ({ estado } = motor.reducir(estado, accion));
+    }
+    return { estado, terminada: true };
+  };
+  /** Lo que se contestaría si la escena acabara de otra manera. */
+  const contestar = (id: string, una: Configuracion, otra: Configuracion = una) => {
+    const { prediccion } = escena(id);
+    if (prediccion === undefined) throw new Error(`${id} no pregunta nada.`);
+    const [primera, segunda] = [terminar(una), terminar(otra)];
+    const [cual, porque] =
+      prediccion.segun === 'las-dos-historias'
+        ? [prediccion.correcta([primera, segunda]), prediccion.explicacion([primera, segunda])]
+        : [prediccion.correcta([primera]), prediccion.explicacion([primera])];
+    return { opcion: prediccion.opciones[cual], porque };
+  };
+  const de = (id: string): Configuracion => escena(id).configuracion;
+
+  it('si las dos historias son la misma, no cambia nada', () => {
+    const repetida = (id: string) => contestar(id, de(id)).opcion;
+    expect(repetida('donde-guarda-cada-uno-la-tabla')).toBe('Ninguno');
+    expect(repetida('dos-bases')).toBe('En ninguno');
+    expect(repetida('ajuste-de-this')).toBe(escena('ajuste-de-this').prediccion?.opciones[0]);
+    expect(repetida('borrar-el-tipo-a-mano')).toBe('Ninguna');
+  });
+
+  it('si todos tardan lo mismo, llegan a la vez', () => {
+    const empate = contestar('una-llamada-cuatro-caminos', {
+      ...de('una-llamada-cuatro-caminos'),
+      franjas: [C, VIRTUAL],
+    });
+    expect(empate.opcion).toBe('Llegan todos a la vez');
+    const distintos = contestar('una-llamada-cuatro-caminos', {
+      ...de('una-llamada-cuatro-caminos'),
+      franjas: [C_SIN_TABLA, VIRTUAL],
+    });
+    expect(distintos.porque).toContain('C, 2; C++, 3');
+  });
+
+  it('escribir la tabla a mano se compara con `virtual` lectura a lectura', () => {
+    const base = de('despacho-en-c');
+    const ahorra = contestar('despacho-en-c', { ...base, franjas: [C_SIN_TABLA, VIRTUAL] });
+    expect(ahorra.opcion).toBe(escena('despacho-en-c').prediccion?.opciones[1]);
+    expect(ahorra.porque).toContain('C lee 2 palabras y C++, 3');
+    const pierde = contestar('despacho-en-c', { ...base, franjas: [VIRTUAL, C_SIN_TABLA] });
+    expect(pierde.opcion).toBe(escena('despacho-en-c').prediccion?.opciones[3]);
+  });
+
+  it('si el tipo no se sabe, siguen los saltos', () => {
+    const base = de('cuando-el-compilador-ya-lo-sabe');
+    const { opciones } = escena('cuando-el-compilador-ya-lo-sabe').prediccion ?? { opciones: [] };
+    expect(contestar('cuando-el-compilador-ya-lo-sabe', { ...base, franjas: [C, VIRTUAL] }).opcion).toBe(
+      opciones[2],
+    );
+    const uno = { ...base, figuras: base.figuras.slice(0, 1), franjas: [C, VIRTUAL, C, VIRTUAL] } as const;
+    expect(contestar('cuando-el-compilador-ya-lo-sabe', uno).opcion).toBe(opciones[0]);
+  });
+
+  it('gana quien pide menos, esté en la franja que esté', () => {
+    const base = de('virtual-o-plantilla');
+    const { opciones } = escena('virtual-o-plantilla').prediccion ?? { opciones: [] };
+    const contesta = (franjas: Configuracion['franjas']) =>
+      contestar('virtual-o-plantilla', { ...base, franjas }).opcion;
+    expect(contesta([VIRTUAL, PLANTILLA])).toBe(opciones[1]);
+    expect(contesta([PLANTILLA, VIRTUAL])).toBe(opciones[0]);
+    expect(contesta([VIRTUAL, VIRTUAL])).toBe(opciones[2]);
   });
 });

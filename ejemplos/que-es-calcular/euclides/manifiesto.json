@@ -1,0 +1,54 @@
+{
+  "id": "que-es-calcular/euclides",
+  "titulo": "El algoritmo de Euclides, vuelta a vuelta",
+  "archivos": [
+    "euclides.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Compilar con GCC y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 euclides.c -o euclides && ./euclides",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mcd: 21"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Compilar con Clang y ejecutar",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 euclides.c -o euclides && ./euclides",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mcd: 21"
+        }
+      }
+    },
+    {
+      "id": "al-reves",
+      "titulo": "Con el número pequeño delante",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 euclides.c -o euclides && ./euclides 462 1071",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a = 1071, b = 462"
+        }
+      }
+    },
+    {
+      "id": "negativos",
+      "titulo": "Con un número negativo",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 euclides.c -o euclides && ./euclides 12 -18",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mcd: -6"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

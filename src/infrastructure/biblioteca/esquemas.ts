@@ -12,6 +12,7 @@ import type { Prerrequisito } from '#dominio/catalogo/recurso.ts';
 import type { CorreccionDeObra } from '#dominio/catalogo/correcciones.ts';
 import {
   CATEGORIAS,
+  FAMILIAS_ANADIDAS,
   FAMILIAS_DE_LICENCIA,
   GRUPOS_DE_ACCESO,
   IDIOMAS,
@@ -335,7 +336,7 @@ const filaDelCatalogo = <
   debeDecir: N,
 ) =>
   z.strictObject({
-    id: idObra,
+    id: z.union([idObra, z.array(idObra).min(2)]),
     campo: z.enum(campos),
     dice,
     debeDecir,
@@ -350,17 +351,30 @@ const direccionOVacio = z
     'tiene que ser una dirección web o estar vacío',
   );
 
-/** `datos/correcciones/catalogo.json`: lo que el catálogo dice mal de una obra, comprobado en su archivo. */
-export const esquemaDeCorreccionesDelCatalogo = z.array(
-  z.discriminatedUnion('campo', [
-    filaDelCatalogo(['title', 'license'], texto, texto),
-    filaDelCatalogo(['canonical_url'], z.string(), direccionOVacio),
-    filaDelCatalogo(['authors'], z.array(texto), z.array(texto).min(1)),
-    filaDelCatalogo(['year', 'first_year'], anio, anio),
-    filaDelCatalogo(['license_family'], z.enum(FAMILIAS_DE_LICENCIA), z.enum(FAMILIAS_DE_LICENCIA)),
-    filaDelCatalogo(['local_path'], texto, z.null()),
-  ]) satisfies z.ZodType<CorreccionDeObra>,
-);
+/**
+ * `datos/correcciones/catalogo.json`: lo que el catálogo dice mal de una obra, comprobado en su archivo.
+ * Una fila que vale igual para varias obras las nombra en una lista; aquí se reparte, una por obra.
+ */
+export const esquemaDeCorreccionesDelCatalogo = z
+  .array(
+    z.discriminatedUnion('campo', [
+      filaDelCatalogo(['title', 'license'], texto, texto),
+      filaDelCatalogo(['canonical_url'], z.string(), direccionOVacio),
+      filaDelCatalogo(['authors'], z.array(texto), z.array(texto).min(1)),
+      filaDelCatalogo(['year', 'first_year'], anio, anio),
+      filaDelCatalogo(
+        ['license_family'],
+        z.enum(FAMILIAS_DE_LICENCIA),
+        z.enum([...FAMILIAS_DE_LICENCIA, ...FAMILIAS_ANADIDAS]),
+      ),
+      filaDelCatalogo(['local_path'], texto, z.null()),
+    ]),
+  )
+  .transform((filas) =>
+    filas.flatMap((fila) =>
+      (typeof fila.id === 'string' ? [fila.id] : fila.id).map((id) => ({ ...fila, id })),
+    ),
+  ) satisfies z.ZodType<readonly CorreccionDeObra[]>;
 
 /** `datos/ortografia/grafo.es.json`: elemento → campo original → texto con tildes. */
 export const esquemaDeOrtografia = z.record(texto, z.record(texto, texto));

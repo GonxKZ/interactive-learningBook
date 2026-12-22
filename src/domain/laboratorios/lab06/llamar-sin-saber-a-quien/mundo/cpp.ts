@@ -3,7 +3,7 @@ import type { ClaseCpp, EntradaDeTabla } from '../../comun/cpp.ts';
 import { disponerClase, grupoDeTablas } from '../../comun/cpp.ts';
 import { FIGURAS, tiposDe } from '../../comun/figuras.ts';
 import type { TipoDeFigura } from '../../comun/figuras.ts';
-import { OPERACIONES } from '../tipos.ts';
+import { DESTINO, OPERACIONES } from '../tipos.ts';
 import type { Configuracion, Familia, Modo, Mundo, Orden } from '../tipos.ts';
 import { calcular, enHexadecimal, enMemoria, saltar } from './instrucciones.ts';
 import { colocarFiguras, crearMonton } from './monton.ts';
@@ -150,7 +150,7 @@ const BUCLE_VIRTUAL: readonly Orden[] = [
   {
     tipo: 'leer',
     idea: 'funcion',
-    lecturas: [{ registro: 'rip', base: 'rax', mas: PRIMERA_FUNCION, octetos: 8 }],
+    lecturas: [{ registro: DESTINO, base: 'rax', mas: PRIMERA_FUNCION, octetos: 8 }],
     instrucciones: [`call ${enMemoria('rax', PRIMERA_FUNCION)}`],
   },
   saltar,

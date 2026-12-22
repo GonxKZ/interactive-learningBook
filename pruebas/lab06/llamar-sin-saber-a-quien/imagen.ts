@@ -69,9 +69,9 @@ const lecturaDe = (palabra: Palabra): Linea['lectura'] => {
   return palabra.papel === 'clase' ? 'clase' : 'referencia';
 };
 
-/** Lo que elige el modelo o cambia de una ejecución a otra, y ningún programa puede confirmar. */
+/** Lo que cambia de una ejecución a otra. Las dos interfaces que se buscan las mira aparte `medir-reparto.ts`. */
 const seMide = ({ papel }: Palabra, bloque: Bloque): boolean =>
-  papel !== 'interfaz-buscada' && papel !== 'entrada' && !(bloque.papel === 'lista' && papel === 'clase');
+  bloque.papel !== 'busqueda' && papel !== 'entrada' && !(bloque.papel === 'lista' && papel === 'clase');
 
 const sinSigno = (octetos: readonly number[]): string =>
   octetos.reduceRight((suma, octeto) => (suma << 8n) | BigInt(octeto), 0n).toString();

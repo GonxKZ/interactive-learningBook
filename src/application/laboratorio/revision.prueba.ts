@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { registrar } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Mesa, PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import { conVentaja, dosHilos, libre, masHilos, mesaDeCuenta, motorDeCuenta } from './_pruebas/cuenta.ts';
-import type { EstadoDeCuenta, MesaDeCuenta, MotorDeCuenta } from './_pruebas/cuenta.ts';
+import type { EscenarioDeCuenta, EstadoDeCuenta, MesaDeCuenta, MotorDeCuenta } from './_pruebas/cuenta.ts';
 import { DEFECTUOSAS } from './_pruebas/defectuosos.ts';
 import { claveDe } from './datos.ts';
 import { explorarMesa, revisarMesa, revisarRecorrido } from './revision.ts';
@@ -73,7 +73,9 @@ describe('revisar una mesa', () => {
     expect(revisarMesa(conLimite(4), { estados: 1 })).toEqual([]);
     const defectos = revisarMesa(conLimite(5), { estados: 1 });
     expect(defectos).toHaveLength(1);
-    expect(mensajesDe(defectos, 'invariante')).toContain('no se rompe');
+    expect(mensajesDe(defectos, 'invariante')).toContain(
+      'no se rompe en ninguno de sus estados: la escena promete enseñar algo que no ocurre',
+    );
   });
 
   it('un invariante que se exige solo a veces se exige cuando toca', () => {
@@ -475,7 +477,139 @@ describe('revisar una mesa', () => {
     });
   });
 
+  describe('al buscar invariantes que no comprueban nada', () => {
+    const conInvariantes = (...invariantes: MotorDeCuenta['invariantes']): MesaDeCuenta => ({
+      ...mesaDeCuenta,
+      escenarios: [dosHilos, libre],
+      motor: { ...motorDeCuenta, invariantes },
+    });
+    const deInvariantes = (mesa: MesaDeCuenta): readonly Defecto[] =>
+      revisarMesa(mesa).filter(({ regla }) => regla === 'invariante');
+
+    it('si no hay ninguno, no dice además que ninguno nota nada', () => {
+      expect(deInvariantes(conInvariantes())).toHaveLength(1);
+    });
+
+    it('si no se llega a ningún estado, no dice nada de ellos', () => {
+      const queNoArranca: MesaDeCuenta = {
+        ...mesaDeCuenta,
+        motor: {
+          ...motorDeCuenta,
+          iniciar: () => {
+            throw new Error('no arranca');
+          },
+        },
+      };
+      expect(mensajesDe(revisarMesa(queNoArranca), 'totalidad')).toContain('no arranca');
+      expect(deInvariantes(queNoArranca)).toEqual([]);
+    });
+
+    it('dice que el defecto está en los invariantes, y no en una escena', () => {
+      const defectos = deInvariantes(conInvariantes({ nombre: 'siempre se cumple', seCumple: () => true }));
+      expect(defectos.map(({ donde }) => donde)).toEqual(['invariantes', 'invariantes']);
+    });
+
+    it('de uno que no mira el estado y nunca se cumple solo dice que se incumple', () => {
+      expect(deInvariantes(conInvariantes({ nombre: 'nunca', seCumple: () => false }))).toEqual([
+        { regla: 'invariante', donde: 'escena «dos-hilos», al iniciar', mensaje: 'Se incumple «nunca»' },
+      ]);
+    });
+
+    it('uno que ya se ha roto en una historia no hace falta estropearlo', () => {
+      // Solo falla en un estado al que no llega el piloto, y a dos cambios de cualquiera de los suyos.
+      const seCumple = ({ hilos, cuenta }: EstadoDeCuenta): boolean =>
+        hilos.length !== 2 || cuenta !== 2 || hilos.some(({ hechas }) => hechas !== 1);
+      expect(
+        deInvariantes(conInvariantes({ nombre: 'no van a la par', seCumple })).map(({ mensaje }) => mensaje),
+      ).toEqual(['Se incumple «no van a la par»']);
+    });
+
+    it('basta con que uno note el estado estropeado', () => {
+      const inutil = { nombre: 'tautología', seCumple: ({ ns }: EstadoDeCuenta) => ns === ns };
+      expect(deInvariantes(conInvariantes(...motorDeCuenta.invariantes, inutil))).toEqual([]);
+    });
+
+    it('un estado que es solo un número también se puede estropear', () => {
+      const contador: Mesa<null, number, 'sube', number> = {
+        ficha: mesaDeCuenta.ficha,
+        motor: {
+          id: motorDeCuenta.id,
+          iniciar: () => 0,
+          reducir: (cuenta) => ({ estado: Math.min(cuenta + 1, 3), sucesos: [cuenta] }),
+          siguiente: (cuenta) => (cuenta < 3 ? 'sube' : null),
+          describir: () => 'La cuenta sube uno',
+          narrar: (cuenta) => ({ texto: `La cuenta valía ${cuenta}.` }),
+          piezas: () => ['cuenta'],
+          examinar: (cuenta, id) =>
+            id === 'cuenta'
+              ? {
+                  ...{
+                    id,
+                    padre: null,
+                    nombre: 'La cuenta',
+                    valor: String(cuenta),
+                    partes: [],
+                    relaciones: [],
+                  },
+                  explicacion: 'Sube de uno en uno hasta tres.',
+                }
+              : null,
+          invariantes: [{ nombre: 'no pasa de tres', seCumple: (cuenta) => cuenta >= 0 && cuenta <= 3 }],
+        },
+        escenarios: [{ ...libre, configuracion: null }],
+      };
+      expect(revisarMesa(contador)).toEqual([]);
+    });
+  });
+
+  it('con el piloto atascado en una de las dos historias, no pide además alargar el horizonte', () => {
+    const seAtasca: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      motor: {
+        ...motorDeCuenta,
+        // Con tres hilos, después de la primera suma propone siempre un hilo que no existe.
+        siguiente: (estado) =>
+          estado.hilos.length === 3 && estado.cuenta === 1 ? { hilo: 9 } : motorDeCuenta.siguiente(estado),
+      },
+    };
+    const defectos = revisarMesa(seAtasca);
+    expect(mensajesDe(defectos, 'alternativas')).toContain('no cambia nada');
+    expect(mensajesDe(defectos, 'prediccion')).toBe('');
+  });
+
+  it('una comparación en la que no cambia nada se señala en su escena', () => {
+    const iguales: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      escenarios: [
+        { ...masHilos, comparar: { rotulos: ['Una', 'La otra'], configuracion: masHilos.configuracion } },
+        libre,
+      ],
+    };
+    expect(revisarMesa(iguales)).toContainEqual({
+      regla: 'escenario',
+      donde: 'escena «mas-hilos»',
+      mensaje:
+        'Las dos historias de «mas-hilos» son iguales paso a paso: la configuración de comparar no cambia nada',
+    });
+  });
+
   describe('con acciones a deshora', () => {
+    it('la preparación de una escena se prueba también en las escenas anteriores', () => {
+      const conReinicio: MesaDeCuenta = {
+        ...mesaDeCuenta,
+        escenarios: [dosHilos, { ...libre, preparacion: [{ hilo: 1 }, { hilo: 99 }] }],
+        motor: {
+          ...motorDeCuenta,
+          reducir: (estado, accion) => {
+            if (accion.hilo !== 99) return motorDeCuenta.reducir(estado, accion);
+            if (estado.vueltas === 2) throw new Error('aquí no se puede reiniciar');
+            return { estado: { ...estado, ns: estado.ns + 1 }, sucesos: [{ tipo: 'no-existe', hilo: 99 }] };
+          },
+        },
+      };
+      expect(mensajesDe(revisarMesa(conReinicio), 'totalidad')).toContain('aquí no se puede reiniciar');
+    });
+
     /** Reiniciar no lo propone nadie: solo sale en la preparación de una escena. */
     const conReinicio = (alReiniciar: Partial<EstadoDeCuenta>, vueltas: number): MesaDeCuenta => ({
       ...mesaDeCuenta,
@@ -1195,6 +1329,50 @@ describe('revisar un recorrido', () => {
     expect(revisarMesa(fragil)).toEqual([]);
     const defectos = revisarRecorrido(fragil, 0, [{ tipo: 'propia', accion: { hilo: 0 } }]);
     expect(mensajesDe(defectos, 'totalidad')).toContain('no hay hilo 0');
+  });
+
+  const tresHilos = { rotulos: ['Una', 'Otra'], configuracion: { hilos: 3, vueltas: 2 } } as const;
+  it.each<[string, EscenarioDeCuenta]>([
+    ['de una escena', { ...conVentaja, preparacion: [{ hilo: 0 }] }],
+    [
+      'de la otra historia de una comparación',
+      { ...masHilos, comparar: { ...tresHilos, preparacion: [{ hilo: 0 }] } },
+    ],
+  ])('conoce desde el principio las acciones de la preparación %s', (_, otra) => {
+    const mesa: MesaDeCuenta = { ...fragil, escenarios: [dosHilos, otra, libre] };
+    const defectos = revisarRecorrido(mesa, 0, [{ tipo: 'conocida', indice: 0 }]);
+    expect(mensajesDe(defectos, 'totalidad')).toContain('no hay hilo 0');
+  });
+
+  it.each([
+    ['la partida', 0, 'escena «dos-hilos», al iniciar'],
+    ['un paso', 1, 'escena «dos-hilos», paso 1'],
+  ])('con un defecto en %s no mira qué puede ocurrir después', (_, cuando, donde) => {
+    const mesa: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      motor: {
+        ...motorDeCuenta,
+        siguiente: (estado) => (estado.cuenta === cuando ? null : motorDeCuenta.siguiente(estado)),
+        invariantes: [{ nombre: 'otra cuenta', seCumple: ({ cuenta }) => cuenta !== cuando }],
+      },
+    };
+    const defectos = revisarRecorrido(mesa, 0, [{ tipo: 'piloto' }, { tipo: 'alternativa', indice: 0 }]);
+    expect(defectos.map((defecto) => [defecto.donde, defecto.mensaje])).toEqual([
+      [donde, 'Se incumple «otra cuenta»'],
+    ]);
+  });
+
+  it('si el piloto y las alternativas no casan, no da el paso', () => {
+    const mesa: MesaDeCuenta = {
+      ...mesaDeCuenta,
+      motor: {
+        ...motorDeCuenta,
+        siguiente: () => null,
+        invariantes: [{ nombre: 'no se suma nada', seCumple: ({ cuenta }) => cuenta === 0 }],
+      },
+    };
+    const defectos = revisarRecorrido(mesa, 0, [{ tipo: 'alternativa', indice: 0 }]);
+    expect(defectos.map(({ regla }) => regla)).toEqual(['alternativas']);
   });
 
   it('sigue el piloto, elige alternativas y repite acciones de otros momentos', () => {

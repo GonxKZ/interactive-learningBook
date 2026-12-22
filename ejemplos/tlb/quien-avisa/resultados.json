@@ -1,0 +1,29 @@
+{
+  "id": "tlb/quien-avisa",
+  "huella": "c4e2918c8937e82c59505faa0988cf83445f679047b9430efad8645b70a56eee",
+  "huellas": {
+    "manifiesto": "5b289289d2dc1824bb8ce328da31ad5a49157bd40bf089b29445a40772364cea",
+    "archivos": [
+      {
+        "nombre": "avisa.c",
+        "huella": "448f923cdba13bedb049740833370090e1f9540f67a671d53354cef67e69cab5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:23:14.173Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O2 avisa.c -o avisa && ./avisa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "quitar el permiso de escribir       2.7 interrupciones por página\ndevolver el permiso de escribir     2.9 interrupciones por página\nquitar todos los permisos           2.9 interrupciones por página\ndevolver todos los permisos         0.0 interrupciones por página\nmunmap                              2.8 interrupciones por página\n",
+      "errores": ""
+    }
+  ]
+}

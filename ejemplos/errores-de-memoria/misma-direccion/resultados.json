@@ -1,0 +1,57 @@
+{
+  "id": "errores-de-memoria/misma-direccion",
+  "huella": "91cd51757c49ef532f5cf954ded9d59d28e2b5108fffc05f93f9abf3807e1b26",
+  "huellas": {
+    "manifiesto": "57cba85b0c7e63f5ae3b990d3c60a30c1b5d89c5e58abfaeb26acf272d05117b",
+    "archivos": [
+      {
+        "nombre": "energia.c",
+        "huella": "843f19fb40241e1f325b991990c85341e9a050afb1ae464fb1729f5b7be6b038"
+      },
+      {
+        "nombre": "generacion.c",
+        "huella": "507fb5b0fc27e6aebe31409db0b8a10ef127d090964981fa61ecdd80c1d02bda"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:33:47.761Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "por-direccion",
+      "orden": "gcc -std=c23 -Wall -Wextra energia.c -o energia && ./energia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la 7 tiene 9 J\nla 8 tiene 9 J\n",
+      "errores": ""
+    },
+    {
+      "id": "por-generacion",
+      "orden": "gcc -std=c23 -Wall -Wextra generacion.c -o generacion && ./generacion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la 7 tiene 9 J\nla 8 tiene 100 J\n",
+      "errores": ""
+    },
+    {
+      "id": "con-detector",
+      "orden": "gcc -std=c23 -g -fsanitize=address energia.c -o vigilado && ./vigilado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la 7 tiene 9 J\nla 8 tiene 100 J\n",
+      "errores": ""
+    },
+    {
+      "id": "analizador",
+      "orden": "gcc -std=c23 -Wall -Wextra -fanalyzer -c energia.c -o analizado.o 2>&1 | grep -o 'Wanalyzer-[a-z-]*' | sort -u; true",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Wanalyzer-possible-null-dereference\n",
+      "errores": ""
+    }
+  ]
+}

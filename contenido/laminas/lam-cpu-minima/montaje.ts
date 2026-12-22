@@ -283,6 +283,13 @@ export function cifraPorDentro({ entran, puertas }: Cifra, enAlto: readonly Cabl
   const sube = (cual: Cable): number => (enAlto.includes(cual) ? 3 : 0);
   /** Un cable va enganchado a lo que une, y sube con ello. */
   const pata = (cual: Cable, [x, z]: Punto): V3 => [x, 1.1 + sube(cual), z];
+  /** Los que se saltan alguna puerta para llegar a la suya van por debajo de ella, y no le tapan el nombre. */
+  const porDebajo = (de: V3, a: V3): readonly V3[] => [
+    de,
+    [de[0] + 0.5, 0.3, de[2]],
+    [a[0] - 0.5, 0.3, a[2]],
+    a,
+  ];
   const sale = (cual: Cable): Punto =>
     esEntrada(cual) ? [ENTRADAS[cual][0] + 1.3, ENTRADAS[cual][1]] : patas(PLANO[cual]).sale;
   return {
@@ -301,14 +308,17 @@ export function cifraPorDentro({ entran, puertas }: Cifra, enAlto: readonly Cabl
       })),
       ...NAND_DE_UNA_CIFRA.flatMap(({ id, mira: [una, otra] }) => {
         const { arriba, abajo } = patas(PLANO[id]);
+        const entra = (cual: Cable, por: 'arriba' | 'abajo', pin: Punto, arco: number): readonly Solido[] => {
+          const [de, a] = [pata(cual, sale(cual)), pata(id, pin)];
+          const nombre = `a-${id}-${por}`;
+          return id === 'acarreo' || cual === 'llega'
+            ? cable(nombre, porDebajo(de, a), vale(cual), quien)
+            : cable(nombre, [de, a], vale(cual), quien, { arco });
+        };
         return [
           ...puerta(`nand-${id}`, PLANO[id], 0.75 + sube(id), vale(id), quien),
-          ...cable(`a-${id}-arriba`, [pata(una, sale(una)), pata(id, arriba)], vale(una), quien, {
-            arco: 0.5,
-          }),
-          ...cable(`a-${id}-abajo`, [pata(otra, sale(otra)), pata(id, abajo)], vale(otra), quien, {
-            arco: 1.3,
-          }),
+          ...entra(una, 'arriba', arriba, 0.5),
+          ...entra(otra, 'abajo', abajo, 1.3),
         ];
       }),
     ],

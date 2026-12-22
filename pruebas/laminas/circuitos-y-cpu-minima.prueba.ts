@@ -13,8 +13,8 @@ import { defectosDeAnatomia } from '#dominio/anatomia/defectos.ts';
 import { defectosDeLaminas } from '#dominio/anatomia/lamina.ts';
 import type { Lamina } from '#dominio/anatomia/lamina.ts';
 import { NAND_DE_UNA_CIFRA } from '#dominio/instrumentos/ins-cpu-minima/alu.ts';
-import { cuaternion, girar, por, resta, suma } from '#dominio/montaje/algebra.ts';
-import { camaraDe, proyectar } from '#dominio/montaje/camara.ts';
+import { cuaternion, girar, por, punto, resta, suma } from '#dominio/montaje/algebra.ts';
+import { anchoDeLetra, camaraDe, proyectar } from '#dominio/montaje/camara.ts';
 import { leerMontaje } from '#dominio/montaje/contrato.ts';
 import type { Exportado } from '#dominio/montaje/contrato.ts';
 import { niveles } from '#dominio/montaje/montaje.ts';
@@ -83,6 +83,57 @@ function puntas(solido: Solido): readonly V3[] {
 const extremos = (solido: Solido): readonly V3[] =>
   sitios(solido).flatMap((sitio) => puntas(solido).map((punta) => suma(sitio, punta)));
 
+/** Puntos por los que pasa un hilo, bastante juntos para que no se salte una letra. */
+function recorrido({ en, hasta, arco = 0 }: Extract<Solido, { forma: 'hilo' }>): readonly V3[] {
+  const va = resta(hasta, en);
+  const tramos = Math.ceil(Math.hypot(...va) / 0.05);
+  return Array.from({ length: tramos + 1 }, (_, k) => {
+    const t = k / tramos;
+    return suma(suma(en, por(va, t)), [0, 4 * arco * t * (1 - t), 0]);
+  });
+}
+
+/** Lo impreso encima de un sólido, o en su hoja si es un recorte: su centro, sus ejes y lo que ocupa a cada lado. */
+function letreros(solido: Solido) {
+  const giro = cuaternion(solido.giro ?? [0, 0, 0]);
+  const alto = 'mide' in solido ? solido.mide[1] : solido.forma === 'hoja' ? (solido.grosor ?? 0) : 0;
+  const enSuHoja = solido.forma === 'hoja' ? (solido.hoja.impresos ?? []) : [];
+  return [...(solido.impresos ?? []), ...enSuHoja].flatMap(({ texto, en: [x, z], cuerpo }) =>
+    sitios(solido).map((sitio) => ({
+      nombre: `${solido.id} «${texto}»`,
+      centro: suma(sitio, girar([x, alto, z], giro)),
+      ejes: [girar([1, 0, 0], giro), girar([0, 0, 1], giro)] as const,
+      normal: girar([0, 1, 0], giro),
+      semi: [anchoDeLetra(texto, cuerpo) / 2, cuerpo * 0.4] as const,
+    })),
+  );
+}
+
+/** Los letreros que quedan detrás de un cable para quien mira desde la pose de su nivel. */
+const tachados = (montaje: Montaje): readonly string[] =>
+  niveles(montaje).flatMap(({ pose, solidos }) => {
+    const { ojo } = camaraDe(pose, { ancho: 4, alto: 3 });
+    const hilos = solidos.filter((solido) => solido.forma === 'hilo');
+    return solidos.flatMap(letreros).flatMap(({ nombre, centro, ejes: [u, v], normal, semi }) => {
+      const hastaElPlano = punto(normal, resta(centro, ojo));
+      // De espaldas no se lee, así que tampoco se tapa.
+      if (hastaElPlano >= 0) return [];
+      const cruza = ({ radio }: { readonly radio: number }, donde: V3): boolean => {
+        const rayo = resta(donde, ojo);
+        const veces = hastaElPlano / punto(normal, rayo);
+        const enElLetrero = resta(suma(ojo, por(rayo, veces)), centro);
+        return (
+          veces > 1 &&
+          Math.abs(punto(enElLetrero, u)) < semi[0] + radio &&
+          Math.abs(punto(enElLetrero, v)) < semi[1] + radio
+        );
+      };
+      return hilos
+        .filter((hilo) => recorrido(hilo).some((donde) => cruza(hilo, donde)))
+        .map(({ id }) => `${nombre} detrás de ${id}`);
+    });
+  });
+
 it('las láminas solo remiten a otras que existen', () => {
   expect(defectosDeLaminas(TODAS.map(({ lamina }) => lamina))).toEqual([]);
 });
@@ -130,6 +181,11 @@ describe.each(TODAS)('$lamina.id', ({ lamina, reposo, pasos }) => {
       );
       expect(fuera.map(({ id }) => id)).toEqual([]);
     }
+  });
+
+  it('ningún cable pasa por delante de un letrero', () => {
+    const suyos = [reposo, ...pasos.flatMap(({ montajes }) => montajes)].flatMap(tachados);
+    expect([...new Set(suyos)]).toEqual([]);
   });
 
   it('las medidas son positivas y la luz va de 0 a 1', () => {
@@ -371,12 +427,15 @@ describe('la CPU mínima', () => {
 
   it('lo que se levanta se lleva sus cables', () => {
     const cifra = instante('hasta-las-puertas', 3).dentro?.montaje.solidos ?? [];
-    const cable = cifra.find(({ id }) => id === 'a-acarreo-abajo-0');
+    const tramos = cifra
+      .filter((solido) => solido.forma === 'hilo')
+      .filter(({ id }) => id.startsWith('a-acarreo-abajo-'));
+    const [sale, llega] = [tramos.at(0), tramos.at(-1)];
     const [n1, acarreo] = ['nand-n1', 'nand-acarreo'].map((id) => cifra.find((uno) => uno.id === id));
-    if (cable?.forma !== 'hilo' || n1 === undefined || acarreo === undefined)
+    if (llega === undefined || sale === undefined || n1 === undefined || acarreo === undefined)
       throw new Error('Tiene que haber un cable de la primera NAND a la del acarreo');
-    expect(cable.en[1] - n1.en[1]).toBeCloseTo(0.35);
-    expect(cable.hasta[1] - acarreo.en[1]).toBeCloseTo(0.35);
+    expect(sale.en[1] - n1.en[1]).toBeCloseTo(0.35);
+    expect(llega.hasta[1] - acarreo.en[1]).toBeCloseTo(0.35);
   });
 
   it('la ALU tiene ocho pisos y el de las unidades lleva dentro diez NAND', () => {

@@ -194,14 +194,14 @@ test('al apostar se marca la elegida, se dice si acierta y se abre la respuesta;
 }) => {
   await abrirPractica(page, 390);
   const goto = page.locator('#prediccion-etiqueta-de-goto');
-  const opciones = goto.locator('button.ed-opcion');
+  const opciones = goto.locator('button.ed-apuesta-opcion');
   const resultado = goto.locator('[data-resultado]');
   await expect(opciones.first()).toBeEnabled();
   await expect(goto.locator('details')).not.toHaveAttribute('open');
 
   await opciones.first().click();
   await expect(opciones.first()).toHaveAttribute('aria-pressed', 'true');
-  await expect(resultado).toHaveText('No es esa: acierta «Desde cualquier punto de la función».');
+  await expect(resultado).toHaveText('No es esa. Acierta «Desde cualquier punto de la función».');
   await expect(goto.locator('details')).toHaveAttribute('open', '');
   for (const opcion of await opciones.all()) await expect(opcion).toHaveAttribute('aria-disabled', 'true');
 
@@ -211,21 +211,52 @@ test('al apostar se marca la elegida, se dice si acierta y se abre la respuesta;
   await expect(resultado).toHaveText(/^No es esa/u);
 
   // Con el teclado; aquí la buena la decide lo que escribió el programa.
-  const eco = page.locator('#prediccion-eco button.ed-opcion').nth(1);
+  const eco = page.locator('#prediccion-eco button.ed-apuesta-opcion').nth(1);
   await eco.focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('#prediccion-eco [data-resultado]')).toHaveText('Aciertas.');
   await expect(eco).toBeFocused();
 });
 
+test('el resultado se lee entero junto a su lengüeta, también en un teléfono con la letra al 200 %', async ({
+  page,
+}) => {
+  for (const ancho of [320, 390, 768]) {
+    for (const letra of [100, 200]) {
+      await abrirPractica(page, ancho);
+      await page.addStyleTag({ content: `html { font-size: ${letra}% }` });
+      const goto = page.locator('#prediccion-etiqueta-de-goto');
+      await expect(goto.locator('button.ed-apuesta-opcion').first()).toBeEnabled();
+      const alto = () => page.evaluate(() => document.documentElement.scrollHeight);
+      const antes = await alto();
+      await goto.locator('button.ed-apuesta-opcion').first().click();
+      await expect(goto.locator('[data-resultado]')).toContainText('No es esa.');
+      const pisado = await goto.evaluate((suyo) => {
+        const [lengueta, resultado] = ['summary', '[data-resultado]'].map((cual) =>
+          suyo.querySelector(cual)?.getBoundingClientRect(),
+        );
+        if (lengueta === undefined || resultado === undefined) return 'falta uno de los dos';
+        const aLoAncho = Math.min(lengueta.right, resultado.right) - Math.max(lengueta.left, resultado.left);
+        const aLoAlto = Math.min(lengueta.bottom, resultado.bottom) - Math.max(lengueta.top, resultado.top);
+        return aLoAncho > 0 && aLoAlto > 0 ? 'se pisan' : null;
+      });
+      const donde = `a ${String(ancho)} px, con la letra al ${String(letra)} %`;
+      expect(pisado, donde).toBeNull();
+      expect(await alto(), `al apostar no se mueve nada ${donde}`).toBe(antes);
+    }
+  }
+});
+
 test('al imprimir, la respuesta sale abierta y con su rótulo', async ({ page }) => {
   await abrirPractica(page, 768);
   await page.emulateMedia({ media: 'print' });
   const respuesta = page.locator('#prediccion-etiqueta-de-goto details');
-  await expect(respuesta.locator('p').last()).toBeVisible();
-  expect(await respuesta.locator('summary').innerText()).toBe('Respuesta');
+  const explicacion = respuesta.getByText('Las etiquetas son lo único');
+  await expect(explicacion).toBeVisible();
+  await expect(respuesta.getByRole('button')).toBeHidden();
+  expect(await respuesta.locator('summary').innerText()).toBe('La respuesta');
   await page.emulateMedia({ media: 'screen' });
-  await expect(respuesta.locator('p').last()).toBeHidden();
+  await expect(explicacion).toBeHidden();
 });
 
 test('una tabla se ordena por cualquier columna y vuelve al orden en que se escribió', async ({ page }) => {
@@ -449,7 +480,7 @@ test('las predicciones y las tablas, sin fallos de accesibilidad antes y despué
       await abrirPractica(page, ancho);
       expect(await revisar(), `${tema}, ${ancho}, en reposo`).toEqual([]);
       for (const prediccion of await page.locator('ed-predice').all())
-        await prediccion.locator('button.ed-opcion').first().click();
+        await prediccion.locator('button.ed-apuesta-opcion').first().click();
       await page
         .locator('ed-comparativa')
         .nth(1)

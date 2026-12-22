@@ -1389,6 +1389,12 @@ const bytesYTexto = planificar({
     'pike-thompson-1993-utf8-plan9',
     'pike-2003-utf8-history',
     'yergeau-2003-rfc3629-utf8',
+    'carter-2019-pc-assembly-language',
+    '05-1975-ritchie-c-reference-manual',
+    'slotin-2022-alg-07_alignment',
+    '09-2026-jls27',
+    '09-2017-jep-254-compact-strings',
+    '16_esp_2026_protobuf_binary_wire_encoding',
   ],
 });
 

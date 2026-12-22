@@ -68,9 +68,8 @@ const parentesis: Escena = {
   invitacion:
     'Pide tres bloques y devuélvelos en el orden que quieras. Fíjate en la marca y en lo que queda debajo.',
   configuracion: { clase: 'parentesis', zona: 'dinamica' },
-  preparacion: [{ tipo: 'paso' }],
-  horizonte: 8,
-  fotogramas: [0, 2, 3, 4, 6],
+  horizonte: 12,
+  fotogramas: [0, 3, 4, 5, 7],
   prediccion: {
     pregunta: '¿Qué hace la marca si pides `a`, pides `b` y liberas `a`?',
     opciones: [

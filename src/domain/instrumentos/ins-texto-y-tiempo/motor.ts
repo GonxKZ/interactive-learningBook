@@ -41,17 +41,6 @@ const PASO: Accion = { tipo: 'paso' };
 
 const mirada = ({ maquina, pedidos }: Estado): Mirada => ({ maquina, conMemoria: pedidos !== null });
 
-/** Da pasos hasta que la máquina espere otra orden o termine. */
-function hastaQueEspere(maquina: Maquina): readonly [Maquina, readonly SucesoDeMaquina[]] {
-  const sucesos: SucesoDeMaquina[] = [];
-  let actual = maquina;
-  for (let paso = dar(actual); paso !== null; paso = dar(actual)) {
-    actual = paso.maquina;
-    sucesos.push(...paso.sucesos);
-  }
-  return [actual, sucesos];
-}
-
 /** Los que están pedidos ahora, en el orden en que se pidieron. */
 const vivos = ({ ordenes }: Pedidos): readonly NombreDeBloque[] =>
   BLOQUES.filter((cual) => ordenes.findLast(({ bloque }) => bloque === cual)?.tipo === 'pide');
@@ -134,8 +123,9 @@ function reducir(estado: Estado, accion: Accion): Transicion<Estado, Suceso> {
       ? { ...pedidos, acabado: true }
       : { ...pedidos, ordenes: [...pedidos.ordenes, { tipo: accion.tipo, bloque: accion.bloque }] };
   const ampliada = ampliar(maquina, programaDeOrdenes(nuevos.zona, nuevos.ordenes, nuevos.acabado));
-  const [siguienteMaquina, sucesos] = hastaQueEspere(ampliada);
-  return llegar({ ...estado, pedidos: nuevos }, siguienteMaquina, sucesos);
+  // Un paso y no los que hagan falta: la tira cuenta acciones y el dibujo, columnas, y tienen que ser lo mismo.
+  const paso = dar(ampliada);
+  return llegar({ ...estado, pedidos: nuevos }, paso?.maquina ?? ampliada, paso?.sucesos ?? []);
 }
 
 function describirPaso(maquina: Maquina): string {

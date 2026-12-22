@@ -141,7 +141,8 @@ describe('los tres bloques', () => {
       '`malloc` reserva 8 bytes. `c` guarda ahora la dirección del bloque de la línea 8.',
       '`free` libera el bloque de la línea 6: ya no existe.',
       '`free` libera el bloque de la línea 8: ya no existe.',
-      'Se acaban `c`, `b` y `a`. `main` termina. El programa termina.',
+      'Se acaban `c`, `b` y `a`. `main` termina.',
+      'El programa termina.',
     ]);
     const memoria = dados.map(({ estado }) =>
       examinar(estado, 'memoria').partes.map((id) => examinar(estado, id).valor),
@@ -156,11 +157,12 @@ describe('los tres bloques', () => {
       ['8 bytes', 'del 0 al 7'],
       ['0 bytes'],
       ['0 bytes'],
+      ['0 bytes'],
     ]);
   });
 
   it('en la pila solo se puede cerrar el último, y nunca queda un hueco', () => {
-    const conDos = final(recorrer(parentesis('pila'), [PASO, pide('a'), pide('b')]));
+    const conDos = final(recorrer(parentesis('pila'), [PASO, pide('a'), PASO, pide('b'), PASO]));
     expect(motor.alternativas?.(conDos)).toEqual([pide('c'), devuelve('b')]);
     const { estado, sucesos } = motor.reducir(conDos, devuelve('a'));
     expect(estado).toBe(conDos);
@@ -172,6 +174,17 @@ describe('los tres bloques', () => {
       expect(examinar(uno, 'memoria').partes.some((id) => id.startsWith('memoria/hueco-'))).toBe(false);
     }
     expect(final(dados).maquina.final).toMatchObject({ clase: 'terminado', fugas: [] });
+  });
+
+  it('en la pila, abrir el bloque y pasar por su declaración son dos pasos', () => {
+    const [, , abre, declara] = recorrer(parentesis('pila'));
+    if (abre === undefined || declara === undefined) throw new Error('Faltan pasos');
+    expect(abre.texto).toBe('Se abre un bloque. Ya existe `a`, sin valor todavía.');
+    expect(abre.estado.maquina.objetos.map(({ sitio }) => sitio)).toEqual([{ desde: 2, hasta: null }]);
+    // Hasta que no pase por ella no se puede elegir nada más.
+    expect(motor.alternativas?.(abre.estado)).toEqual([PASO]);
+    expect(declara.texto).toBe('La ejecución pasa por la línea 5.');
+    expect(motor.alternativas?.(declara.estado)).toEqual([pide('b'), devuelve('a')]);
   });
 
   it('un puntero que se acaba de escribir tiene sitio desde que empezó main', () => {
@@ -196,7 +209,8 @@ describe('los tres bloques', () => {
 
   it('dice qué va a pasar con cada cosa que se puede elegir', () => {
     const queSePuede = (zona: 'pila' | 'dinamica') => {
-      const estado = final(recorrer(parentesis(zona), [PASO, pide('a')]));
+      const hasta = zona === 'pila' ? [PASO, pide('a'), PASO] : [PASO, pide('a')];
+      const estado = final(recorrer(parentesis(zona), hasta));
       return motor.alternativas?.(estado).map((accion) => motor.describir(accion, estado));
     };
     expect(queSePuede('pila')).toEqual([
@@ -284,6 +298,21 @@ describe('lo que contesta cada pieza', () => {
     expect(examinar(colgante, x?.hacia ?? '')).toMatchObject({ valor: 'ya no existe' });
   });
 
+  it('de lo que ya acabó dice si puede haber otro: una variable con static es siempre la misma', () => {
+    const acabada = (cual: 'dos-llamadas' | 'recuerda') =>
+      examinar(final(recorrer(programa(cual))), 'objeto-1').explicacion;
+    expect(acabada('dos-llamadas')).toContain('Si se vuelve a entrar en su bloque, habrá otro');
+    expect(acabada('recuerda')).toBe('Su sitio existe desde antes de `main` hasta que el programa termina.');
+  });
+
+  it('cuenta en qué lugar se imprime cada línea', () => {
+    const { estado } = recorrer(programa('recuerda')).at(-1) ?? { estado: enElPaso('recuerda', 0) };
+    expect([1, 2].map((lugar) => examinar(estado, `salida/${lugar}`).nombre)).toEqual([
+      'Lo que se imprime en 1.er lugar',
+      'Lo que se imprime en 2.º lugar',
+    ]);
+  });
+
   it('un faro es parte de su almacén, y entre los dos faros el almacén sigue ahí', () => {
     const entreLosDos = enElPaso('solar', 11);
     const [solar] = entreLosDos.maquina.objetos;
@@ -347,6 +376,28 @@ describe('las escenas', () => {
       'libre',
     ]);
     expect(mesaDeTextoYTiempo.ficha.id).toBe(motor.id);
+  });
+
+  // La tira cuenta lo que se ha pedido y el dibujo pone cada cosa en la columna de su paso. Si no van a la par, lo
+  // dibujado va por detrás de lo que se cuenta, y nada más lo nota.
+  it.each(
+    escenas.flatMap(({ id, configuracion, comparar, preparacion = [] }) =>
+      [
+        configuracion,
+        ...(comparar === undefined ? [] : [comparar.configuracion]),
+        ...(configuracion.clase === 'parentesis' ? [parentesis('pila')] : []),
+      ].map((una) => [`${id}, ${Object.values(una).join(' ')}`, una, preparacion] as const),
+    ),
+  )('cada paso de la tira es una columna del dibujo: %s', (_, configuracion, preparacion) => {
+    let estado = final(recorrer(configuracion, preparacion));
+    for (let marca = 0; ; marca += 1) {
+      expect(estado.maquina.paso).toBe(marca);
+      const accion = motor.siguiente(estado);
+      if (accion === null) break;
+      const { estado: despues, sucesos } = motor.reducir(estado, accion);
+      expect(sucesos).not.toHaveLength(0);
+      estado = despues;
+    }
   });
 
   it('sabe cuántas veces se llama a cada función leyendo el programa', () => {

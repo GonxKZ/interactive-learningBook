@@ -1,0 +1,14 @@
+{
+  "id": "punteros-y-arrays/corchetes",
+  "titulo": "`a[3]` y `3[a]` son la misma suma",
+  "archivos": ["corchetes.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra corchetes.c -o corchetes && ./corchetes",
+      "espera": { "clase": "exito", "salida": { "contiene": "13 13 13 13" } }
+    }
+  ],
+  "determinista": true
+}

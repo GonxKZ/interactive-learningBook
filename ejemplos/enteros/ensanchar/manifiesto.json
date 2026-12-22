@@ -1,0 +1,14 @@
+{
+  "id": "enteros/ensanchar",
+  "titulo": "El mismo byte, ensanchado de dos maneras",
+  "archivos": ["ensanchar.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra ensanchar.c -o ensanchar && ./ensanchar",
+      "espera": { "clase": "exito", "salida": { "contiene": "en 32 bits: fffffffb y 000000fb" } }
+    }
+  ],
+  "determinista": true
+}

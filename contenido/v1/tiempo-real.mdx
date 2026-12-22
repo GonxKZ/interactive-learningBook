@@ -1,0 +1,593 @@
+Cuatro tareas se reparten un procesador con un planificador como el que montaste en <C id="rtos-por-dentro">Un sistema operativo de bolsillo</C>. El tiempo va en tics. `hasta(t)` duerme a la tarea hasta el tic `t`, y `trabajar(n)` gasta `n` tics de procesador, que pueden tardar más en pasar si otra tarea se lo quita.
+
+<Codigo ejemplo="tiempo-real/pathfinder" archivo="marte.c" region="tareas" />
+
+La más urgente, `bc_sched`, prepara cada 12 tics una ronda de mensajes por un *bus*, un cable común del que cuelgan varios aparatos. En el tic 3 los mensajes ya han ido y vuelto y despierta `bc_dist`, que reparte lo que ha llegado. La menos urgente es `meteo`, la que apunta el viento y la temperatura. `bc_dist` y `meteo` se pasan datos por una tubería, y un <T id="mutex" adelanto="una ficha única que hay que tener para usar algo compartido y que se devuelve al acabar">mutex</T> hace que no la toquen a la vez. Entre medias hay varias tareas más, juntas aquí en una sola función. No usan la tubería para nada.
+
+Con 3 tics de trabajo para las medias pasa esto. Una almohadilla es un tic de procesador, y una `x`, un tic esperando el mutex:
+
+<Salida ejemplo="tiempo-real/pathfinder" paso="poca-carga" />
+
+`bc_dist` trabaja en el 3 y se encuentra la tubería ocupada. La había tomado `meteo` en el 1, y se quedó a medias en el 2. Cuando `meteo` acaba y suelta el mutex, `bc_dist` hace su parte y termina. Le sobran cuatro tics hasta la ronda siguiente.
+
+<Predice
+  id="diez-de-carga"
+  pregunta="Ahora las medias tienen 10 tics de trabajo en vez de 3. ¿En qué tic termina `bc_dist`?"
+  ejemplo="tiempo-real/pathfinder"
+  paso="mucha-carga"
+>
+  <Opcion salida="tic 8: bc_dist ha repartido los datos">En el 8, como antes</Opcion>
+  <Opcion salida="tic 11: bc_dist ha repartido los datos">En el 11</Opcion>
+  <Opcion salida="bc_dist no ha terminado">No termina antes de la ronda siguiente</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="tiempo-real/pathfinder" paso="mucha-carga" />
+
+  `bc_dist` pasa ocho tics esperando. En el 12, `bc_sched` la encuentra sin acabar y reinicia el ordenador. La fila que hay que mirar es la última. `meteo` corre un tic, el 1, y no vuelve a correr.
+
+  </Respuesta>
+</Predice>
+
+## Lo que pasó en Marte en julio de 1997
+
+<Desarrolla tema="pathfinder" />
+
+Ese programa es la maqueta de un fallo que ocurrió en Marte. La sonda Mars Pathfinder se había posado allí el 4 de julio de 1997, dando botes dentro de unos airbags. Llevaba pocos días en el suelo, y menos aún con la estación meteorológica en marcha, cuando su ordenador empezó a reiniciarse solo <F id="jones-1997-mars-pathfinder" en="párrafo 1" />.
+
+`bc_sched` y `bc_dist` son nombres de verdad. En la sonda hablaban ocho veces por segundo con los instrumentos del bus, así que una ronda duraba 0,125 s, y en cada ronda cada una comprobaba que la otra hubiera acabado <F id="reeves-1997-mars-pathfinder-jpl" en="«The software architecture»" />. Si `bc_dist` no había terminado cuando a `bc_sched` le tocaba empezar, el ordenador se reiniciaba a propósito. Cada reinicio se llevaba el trabajo que quedara de ese día, que pasaba al siguiente. Los datos, no. Estaban en la RAM, y un reinicio no la borra mientras no se vaya la corriente <F id="reeves-1997-mars-pathfinder-jpl" en="«The failure»" />.
+
+No faltaba procesador. En el esquema que dibujó Glenn Reeves, que dirigió el equipo de aquel software, cada ronda tiene ratos libres. Tampoco se equivocó el planificador, que en cada momento le dio el turno a quien le tocaba. Una tarea con poco trabajo, la tercera más urgente de toda la sonda, se quedaba sin terminar.
+
+Para entender por qué hace falta saber qué es llegar a tiempo, y para que no vuelva a pasar, poder calcularlo antes de arrancar. El capítulo anterior dejó las dos cosas pendientes. Las vamos a construir con el aparato del motor y la pantalla, y con ellas volveremos a Marte.
+
+## Un resultado bueno que llega tarde está mal
+
+<Desarrolla tema="que-es-tiempo-real" />
+
+Un coche choca. El ordenador del airbag lee el sensor, hace la cuenta y acierta. Hay que inflarlo. Si lo decide medio segundo tarde, el conductor ya ha golpeado el volante, y da igual que la cuenta estuviera bien.
+
+En casi todos los programas que has escrito, la respuesta correcta lo es a cualquier hora. En este, el momento forma parte de la respuesta. A un sistema así se le llama de <Define id="tiempo-real">tiempo real</Define>, y al momento en que un trabajo tiene que estar terminado, su <Define id="plazo">plazo</Define>.
+
+No todos los plazos pesan lo mismo. En nuestro aparato, si el motor pierde un paso, lo que mueve ya no está donde el programa cree. La pantalla puede enseñar la temperatura un poco después, y nadie se da cuenta. Cuando pasarse es un fallo del sistema, el tiempo real es *estricto* (en inglés, *hard*). Cuando solo molesta, es *blando* (*soft*). Barry pone de ejemplos el airbag y un teclado que responde despacio <F id="barry-2024-mastering-freertos" en="§1.1, p. 19" />. Muchos aparatos tienen de los dos.
+
+En 1973, <Hito id="ms-1973-liu-layland-real-time">Chung Laung Liu y James Layland</Hito> separaron las dos clases por lo que hay que demostrar en cada una. En la estricta hay que garantizar que cada trabajo acaba dentro de su plazo. En la blanda basta una estadística, por ejemplo que 99 de cada 100 lleguen antes de 10 ms <F id="liu-layland-1973-hard-real-time" en="§2, p. 47" />. Otros autores añaden en medio el tiempo real *firme*, en el que un resultado tardío no sirve de nada y se tira, pero el sistema sigue adelante. Un fotograma de vídeo que llega cuando ya tocaba el siguiente sería de esos. Las fuentes de este capítulo no usan la palabra, aunque te la encontrarás.
+
+El plazo de `bc_dist` era el comienzo de la ronda siguiente, y Reeves lo llama «a hard deadline in the system».
+
+En todo esto no ha salido la velocidad. Una tarea que tarda un segundo cumple si su plazo es de dos. Otra que tarda un microsegundo casi siempre no se puede poner en un airbag si nadie sabe decir cuánto tarda la peor vez. Lo que se pide es una cota, un número del que se demuestra que no se pasará.
+
+## Tres números por tarea
+
+<Desarrolla tema="tareas-periodicas" />
+
+El motor necesita un paso cada 5 ms, y cada paso cuesta 1 ms de procesador. La pantalla se redibuja cada 40, y cuesta 20. Al aparato le añadimos ahora un sensor que hay que leer cada 7 ms, y leerlo cuesta 2.
+
+Las tres son <Define id="tarea-periodica">tareas periódicas</Define>. Reciben un trabajo nuevo cada cierto tiempo, siempre el mismo, y para hacer cuentas con ellas bastan tres números:
+
+- $C$, el cómputo, es lo que necesita del procesador cada trabajo cuando peor se le da.
+- $T$, el periodo, es lo que pasa entre un trabajo y el siguiente.
+- $D$, el plazo, es el tiempo que hay desde que llega el trabajo hasta que tiene que estar hecho.
+
+Mientras no diga otra cosa, el plazo será el periodo. Cada trabajo tiene que estar acabado cuando llega el siguiente. Es lo que suponen Liu y Layland <F id="liu-layland-1973-hard-real-time" en="§4, p. 49" />, y así cada tarea se escribe con dos números, $(C, T)$. El motor es (1, 5), el sensor (2, 7) y la pantalla (20, 40).
+
+¿Y un botón, que no tiene periodo? Se busca lo menos que puede pasar entre dos pulsaciones, pongamos 100 ms, y se hace la cuenta como si alguien lo apretara siempre a ese ritmo. Se le reserva un procesador que casi nunca va a usar, y a cambio el resultado vale también para el peor día.
+
+Lo primero es ver si caben. El motor pide una quinta parte del procesador, el sensor dos séptimas y la pantalla la mitad. La suma es la <Define id="utilizacion-del-procesador">utilización del procesador</Define>:
+
+$$
+U = \frac{1}{5} + \frac{2}{7} + \frac{20}{40} = 0{,}2 + 0{,}286 + 0{,}5 = 0{,}986
+$$
+
+El 98,6 %. Aquí la tienes con dos tareas, para que muevas los números:
+
+<Ecuacion id="ec-utilizacion" />
+
+Si $U$ pasa de 1, las tareas piden más tiempo del que hay y no existe ningún orden que las salve. Si no pasa, todavía no sabes casi nada. El aparato del capítulo anterior usaba el 70 % del procesador, y con un superbucle el motor llegaba a esperar 16 ms. La suma dice que hay sitio. Cuánto espera cada una depende de a quién se le da el turno.
+
+## Más prioridad cuanto más corto es el periodo
+
+<Desarrolla tema="prioridad-por-frecuencia" />
+
+Un planificador como el de FreeRTOS obedece a las prioridades que le des, así que hay que saber darlas. La primera idea suele ser poner delante lo más importante. Pruébala con el aparato. La pantalla es lo que ve el cliente, así que va la primera, y mientras se dibuja, durante 20 ms, vencen cuatro plazos del motor.
+
+La regla que funciona solo mira el periodo. Cuanto más corto, más prioridad. Se llama <Define id="prioridad-por-frecuencia">prioridades por frecuencia</Define>, o RM, de *rate monotonic*. En el aparato manda el motor, detrás va el sensor y la última es la pantalla.
+
+Con dos tareas se puede ver por qué. Una es rápida, con cómputo $C_r$ y periodo $T_r$. La otra es lenta, con $C_l$ y $T_l$. Supón que cumplen sus plazos con la lenta delante. La rápida, cuando peor le va, llega a la vez que la lenta y tiene que esperar a que acabe. Si aun así cumple, es que en un solo periodo suyo caben un trabajo de cada una:
+
+$$
+C_l + C_r \le T_r
+$$
+
+Cámbialas de orden. La rápida va primero y ya no espera a nadie. En cualquier rato que dure $T_r$, ella ocupa como mucho $C_r$, y según la fórmula lo que queda libre le basta a la lenta para un trabajo entero. Como el periodo de la lenta es más largo que ese rato, también llega.
+
+Es decir, si funciona con la lenta delante, funciona también al revés. Lo contrario falla a menudo, y el motor y la pantalla son un ejemplo. Con más tareas se ordenan todas por prioridad y se van intercambiando las que van seguidas y están mal colocadas. En ningún cambio se estropea lo que ya iba bien. Al final quedan ordenadas por periodo <F id="liu-layland-1973-hard-real-time" en="§4, teorema 2, p. 50 y 51" />. Por eso, si existe algún reparto de prioridades fijas con el que un grupo de tareas cumple, con RM cumple también. Vale para tareas que no se esperan unas a otras, cuyo plazo es su periodo y a las que se les puede quitar el procesador en cuanto llega otra más urgente. La primera de esas tres condiciones parece un detalle y será la que nos lleve de vuelta a Marte.
+
+Cuando firmó aquel artículo, Layland trabajaba en el Jet Propulsion Laboratory, el laboratorio que 24 años más tarde pilotó la Pathfinder.
+
+## Por debajo del 69 % caben seguro
+
+<Desarrolla tema="cota-de-liu-y-layland" />
+
+RM es la mejor regla fija, y la mejor puede no bastar. Prueba con dos tareas, A de (2, 5) y B de (3, 7). A corre del 0 al 2, B del 2 al 5, y en el 5 vuelve A y se queda hasta el 7. Los siete primeros milisegundos están llenos. B ha acabado a tiempo, pero si necesitara un poco más de lo que necesita, tendría que quitárselo a A, y no puede. Entre las dos piden el 82,9 % del procesador, y ya no admiten ni una pizca de trabajo más en ese rato.
+
+Liu y Layland buscaron el caso más desgraciado de esa clase, el conjunto de tareas que se llena así pidiendo lo menos posible. Con dos tareas sale el 82,8 %, casi lo que piden las nuestras. Con $m$ tareas:
+
+<Ecuacion id="ec-cota-de-liu-y-layland" />
+
+| Tareas | 1 | 2 | 3 | 4 | 10 | Muchísimas |
+|---|---|---|---|---|---|---|
+| Cota | 100 % | 82,8 % | 78,0 % | 75,7 % | 71,8 % | 69,3 % |
+
+Si unas tareas cumplen aquellas tres condiciones y piden menos que su cota, con RM llegan siempre, y no hace falta saber nada más de ellas <F id="liu-layland-1973-hard-real-time" en="§5, teorema 5, p. 54" />. Se hace en una servilleta. Si pide más que la cota, la cuenta no dice nada. Hay grupos que pasan y cumplen, y grupos que pasan y no cumplen. Es una condición *suficiente*, porque basta con ella, pero no es *necesaria*.
+
+El motor, el sensor y la pantalla piden el 98,6 %, y la cota para tres es el 78,0 %. Aquí los tienes en marcha. Contesta antes de avanzar, y fíjate en quién le va quitando tiempo a la pantalla:
+
+<Instrumento id="ins-planificabilidad" escena="justas" />
+
+Simular sirve cuando hay tres tareas y los números son pequeños. Con cuarenta tareas y periodos que solo coinciden cada varias horas hace falta algo mejor, y sale con papel y lápiz.
+
+## La cuenta que dice cuánto espera cada una
+
+<Desarrolla tema="tiempo-de-respuesta" />
+
+La pantalla va la última. ¿Cuánto tarda en acabar la peor vez que le toque, contando todo lo que se cuela por delante? Si ese número no pasa de 40, llega siempre.
+
+La peor vez es cuando todas las tareas llegan a la vez <F id="liu-layland-1973-hard-real-time" en="§4, teorema 1, p. 49" /> <F id="lee-seshia-2025-embedded-systems-2ed" en="§12.2, p. 347 y 348 del PDF" />. Imagina que el motor llegara 2 ms después que la pantalla. Todos sus pasos se moverían 2 ms hacia la derecha, y alguno podría caer cuando la pantalla ya ha acabado. Adelantarlos hasta que coincidan solo puede meter más trabajo ajeno en ese rato. Así que basta con mirar el arranque, con todas en el milisegundo 0.
+
+1. La pantalla necesita 20 ms. Pero en 20 ms el motor llega 4 veces y el sensor 3, y entre los dos se llevan 4 × 1 + 3 × 2 = 10 ms. No acabará antes del 30.
+2. En 30 ms llegan más. El motor 6 veces y el sensor 5, que son 6 × 1 + 5 × 2 = 16 ms. No acabará antes del 36.
+3. En 36 ms, el motor llega 8 veces y el sensor 6. Son 8 + 12 = 20 ms, y ya va por el 40.
+4. En 40 ms, el motor sigue llegando 8 veces y el sensor 6. No ha entrado nadie más, y la cuenta se para.
+
+Acaba en el 40, y su plazo vence en el 40. Con el 98,6 % del procesador y muy por encima de la cota, cumple. Cumple en el papel, donde cambiar de tarea sale gratis. Con una milésima de milisegundo más en cada trabajo, la cuenta se va al 41. El número al que se llega es el tiempo de respuesta en el peor caso, y esta forma de sacarlo es el <Define id="analisis-de-tiempo-de-respuesta">análisis del tiempo de respuesta</Define>. Cada vuelta hace la misma cuenta con el número de la vuelta anterior. Aquí está con una sola tarea por delante. Pon en $R$ lo que vaya saliendo hasta que se repita:
+
+<Ecuacion id="ec-tiempo-de-respuesta" />
+
+Los corchetes sin la esquina de abajo, $\lceil \; \rceil$, quieren decir «redondea hacia arriba». En 36 ms, una tarea que llega cada 5 ha llegado 7,2 veces, y a la octava ya le has dado paso. Si por delante hay varias, se suma un término igual por cada una. En C, la cuenta entera es un bucle dentro de otro:
+
+<Codigo ejemplo="tiempo-real/respuesta" archivo="respuesta.c" region="respuesta" />
+
+La división entre enteros redondea hacia abajo. Al sumar antes el periodo menos uno, redondea hacia arriba.
+
+<Salida ejemplo="tiempo-real/respuesta" paso="aparato" />
+
+El capítulo anterior acababa añadiendo un segundo motor y una radio. El motor no necesita esta cuenta. Pide otro 20 %, la suma se va al 118,6 % y no caben. La radio es otra cosa.
+
+<Predice
+  id="radio-del-uno"
+  pregunta="El aparato deja libre un 1,4 % del procesador. La radio necesita 1 ms cada 100, un 1 %. Como su periodo es el más largo, va la última. ¿Llega siempre a su plazo?"
+  ejemplo="tiempo-real/respuesta"
+  paso="radio"
+>
+  <Opcion salida="-> 41   cabe en 100">Sí, y le sobra más de la mitad del tiempo</Opcion>
+  <Opcion salida="-> 100   cabe en 100">Sí, por los pelos</Opcion>
+  <Opcion salida="NO cabe en 100">No</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="tiempo-real/respuesta" paso="radio" />
+
+  En los primeros 80 ms hay 16 pasos de motor, 12 lecturas y 2 pantallas, que suman 16 + 24 + 40 = 80. No queda ni un milisegundo suelto. En el 80 llega otra pantalla con sus 20 ms, y también va delante. El primer milisegundo libre es el 118.
+
+  </Respuesta>
+</Predice>
+
+El 1,4 % que sobra existe. En 280 ms, que es lo que tardan los tres primeros en volver a coincidir, quedan libres cuatro, y el primero cae después de que venza el plazo de la radio. La utilización es una media, y a un plazo no se llega con medias.
+
+La cuenta sirve para cualquier reparto de prioridades fijas, también si el plazo es más corto que el periodo, y entonces el resultado se compara con el plazo. Da un sí o un no, sin zona gris, mientras sean verdad las cosas que supone:
+
+- Las tareas pueden coincidir y no se esperan unas a otras.
+- Ninguna pasa de su $C$.
+- La más urgente le quita el procesador a la que esté corriendo en cuanto llega, y cambiar de una a otra no cuesta tiempo.
+
+Si quitas una, puede fallar. Pon A de (1, 4) y B de (7, 28), que entre las dos piden el 50 %, y no dejes que nadie interrumpa a B. A corre del 0 al 1 y B, del 1 al 8. El segundo trabajo de A vencía en el 8 y ni ha empezado. FreeRTOS se puede configurar así <F id="barry-2024-mastering-freertos" en="§4.12, p. 89" />, y el superbucle del capítulo anterior no sabía hacer otra cosa.
+
+## Con el plazo más cercano se aprovecha todo
+
+<Desarrolla tema="edf" />
+
+Vuelve a las dos tareas de antes y dale a B un milisegundo más. Ahora A es (2, 5) y B es (4, 7), y piden el 97,1 %. La cuenta para B da 4, 6 y 8, y su plazo es 7. Con RM no cabe, y como RM es la mejor de las reglas fijas, no cabe con ninguna.
+
+El fallo ocurre en el milisegundo 5. A B le falta 1 ms de trabajo, y su plazo vence en el 7. Llega un trabajo nuevo de A, que no corre prisa hasta el 10, y la regla fija lo pone delante, porque A va siempre delante.
+
+Hace falta otra pregunta. En vez de «¿quién viene más a menudo?», «¿a quién se le acaba antes el tiempo?». Es la regla del <Define id="plazo-mas-cercano-primero">plazo más cercano primero</Define>, EDF por *earliest deadline first*. La prioridad ya no es de la tarea. Es de cada trabajo, y cambia de uno a otro.
+
+En el programa que las compara, la única diferencia es qué campo se mira:
+
+<Codigo ejemplo="tiempo-real/planificar" archivo="planificar.c" region="elegir" />
+
+`por_plazo ? … : …` elige la primera comparación si `por_plazo` es verdadero y la segunda si no. Lo demás es buscar el menor de una lista. Pon las dos reglas a correr con las mismas tareas:
+
+<Instrumento id="ins-planificabilidad" escena="dos-reglas" />
+
+Los dos cronogramas solo se separan en unos cuantos sitios. En esta lámina están las 35 unidades de tiempo que tardan en volver a coincidir, con cada trabajo y su plazo. Empieza por el 5:
+
+<Lamina id="lam-rm-frente-a-edf" />
+
+Liu y Layland demostraron que con EDF se cumplen todos los plazos siempre que la utilización no pase del 100 % <F id="liu-layland-1973-hard-real-time" en="§7, teorema 7, p. 56" />. No es difícil de ver, y se hace de atrás hacia delante. Imagina que un trabajo incumple su plazo en el instante $t$. Retrocede hasta la última vez que el procesador estuvo parado o atendiendo a alguien con un plazo posterior a $t$. Desde ese momento no ha hecho otra cosa que trabajos que han llegado después y que vencían en $t$ o antes. Y no le ha dado tiempo. Entonces esos trabajos juntos piden más tiempo del que ha pasado, y eso no puede ocurrir si las tareas, entre todas, piden como mucho el 100 %.
+
+El argumento vale para un procesador que se puede quitar en cualquier momento, con tareas que no se esperan unas a otras y con el plazo al final del periodo. Con dos procesadores ya no.
+
+## Cuando no caben, la regla decide quién llega tarde
+
+<Desarrolla tema="rm-o-edf" />
+
+Visto lo anterior, extraña que FreeRTOS y VxWorks, el RTOS que llevaba la Pathfinder, repartan por prioridades fijas <F id="barry-2024-mastering-freertos" en="§4.12, p. 89 y 90" /> <F id="jones-1997-mars-pathfinder" en="párrafo 3" />.
+
+Lo primero que pesa es lo que cuesta hacerlo. Con prioridades fijas basta una lista de tareas por cada prioridad, y elegir es mirar cuál es la primera que no está vacía. Con EDF la prioridad cambia en cada trabajo, y hay que mantener ordenados los plazos. A cambio, según Lee y Seshia, EDF suele interrumpir menos veces a quien está corriendo, y ese ahorro compensa muchas veces lo otro <F id="lee-seshia-2025-embedded-systems-2ed" en="§12.3, p. 352 del PDF" />. En los 35 ms de la lámina, A corta a B cinco veces con prioridades fijas y dos con EDF, y una de esas dos es un empate que se podría haber resuelto a favor de B. Citan ahí un artículo de Giorgio Buttazzo de 2005 que repasa estos argumentos uno a uno, «Rate Monotonic vs. EDF: Judgment Day» <F id="ref-buttazzo-2005-rm-vs-edf" en="ficha" />. No lo he podido leer entero, así que lo que sigue lo he comprobado con el instrumento.
+
+Lo segundo es qué pasa el día en que las tareas piden más de lo que hay. Ese día llega, porque alguien calculó mal un $C$ o porque el sensor empezó a dar más datos de los previstos. Aquí A ha pasado a necesitar 3 ms, y entre las dos piden el 117 %:
+
+<Instrumento id="ins-planificabilidad" escena="sobrecarga" />
+
+Con prioridades fijas se sabe de antemano quién sufre. A una tarea solo la retrasan las que tiene por delante, así que las de arriba siguen cumpliendo mientras ellas solas quepan, y el retraso se lo comen las de periodo más largo. Eso tranquiliza si las de arriba son las que importan. Si la que importa es la lenta, la regla la ha puesto la última sin preguntar.
+
+Con EDF no hay nadie protegido. Un trabajo que ya va tarde tiene el plazo más cercano, corre primero y retrasa al siguiente, que llegará tarde también. En nuestro programa los trabajos vencidos se tiran, y aun así la falta se reparte entre las dos.
+
+Ninguna de las dos arregla una sobrecarga. Se arregla pidiendo menos, por ejemplo redibujando la pantalla cada 80 ms en lugar de cada 40, y la regla solo decide qué se nota mientras tanto.
+
+## De dónde sale el número C
+
+<Desarrolla tema="wcet" />
+
+Todas las cuentas han empezado por un $C$ que me he inventado yo. En un aparato de verdad hay que averiguarlo. Lo natural es ejecutar la tarea muchas veces, apuntar la que más tarda y poner ese número.
+
+Vamos a hacerlo con una función en la que sí se conoce la respuesta. Ordena doce números por inserción. Coge cada uno y lo va corriendo hacia la izquierda hasta su sitio, y por el camino cuenta cuántas veces mueve un dato:
+
+<Codigo ejemplo="tiempo-real/peor-caso" archivo="ordenar.c" region="insercion" />
+
+El trabajo máximo son 66 movimientos, y ocurre cuando los números vienen del revés. El segundo pasa por encima de uno, el tercero de dos y el último de once, que suman 1 + 2 + … + 11 = 66.
+
+<Predice
+  id="un-millon"
+  pregunta="Barajamos los doce números un millón de veces y ordenamos cada vez. ¿Cuál es el máximo de movimientos que se ve?"
+  ejemplo="tiempo-real/peor-caso"
+  paso="ejecutar"
+>
+  <Opcion salida="el peor caso ha movido 66 datos">66</Opcion>
+  <Opcion salida="el peor caso ha movido 63 datos">Entre 60 y 65</Opcion>
+  <Opcion salida="el peor caso ha movido 45 datos">Menos de 60</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="tiempo-real/peor-caso" paso="ejecutar" />
+
+  Doce números se pueden ordenar de 479 001 600 maneras, y solo una está del revés. En un millón de intentos hay dos posibilidades entre mil de tropezar con ella.
+
+  </Respuesta>
+</Predice>
+
+Quien hubiera puesto como $C$ lo que vio en un millón de pruebas se habría quedado corto. Y la entrada mala no tiene nada de rara fuera del laboratorio. Un sensor de temperatura en una noche que enfría entrega los números justo así, de mayor a menor.
+
+Lo que buscamos se llama <Define id="wcet">tiempo de ejecución en el peor caso</Define>, WCET por sus siglas en inglés. Medir da siempre un número igual o más pequeño, y no avisa de cuánto falta. Un repaso de 2008 firmado por Reinhard Wilhelm y otros catorce autores cuenta que en la mayor parte de la industria se hacía precisamente eso, y advierte de que no es seguro para el tiempo real estricto <F id="wilhelm-2008-wcet-survey" en="§1, p. 36:3" />.
+
+El otro camino es leer el programa y sacar un número del que no pueda pasar, como el 66 de `ordenar`, que hemos calculado sin ejecutar nada. Ha salido porque sus dos bucles tienen un tope. Con un programa cualquiera no hay manera. Quien supiera acotar lo que tarda sabría también si termina, y eso, como viste en <C id="lo-indecidible">Lo que ninguna máquina puede decidir</C>, no se puede saber en general. Por eso en tiempo real cada bucle lleva su máximo de vueltas, y la recursión, o no se usa, o también lleva el suyo <F id="wilhelm-2008-wcet-survey" en="§1, p. 36:2" />. El número que da el análisis suele quedar por encima del peor caso de verdad <F id="wilhelm-2008-wcet-survey" en="§1, p. 36:3" />. Se desperdicia procesador y se duerme tranquilo.
+
+### La misma función con la caché vacía
+
+Queda la parte del hardware. Este bucle recorre 256 nodos enlazados, cada uno en su línea de <T id="cache">caché</T>. No depende de ningún dato de entrada y ejecuta siempre las mismas instrucciones:
+
+<Codigo ejemplo="tiempo-real/frio" archivo="frio.c" region="lista" />
+
+<Salida ejemplo="tiempo-real/frio" paso="medir" />
+
+<Epi c="observacion">En este ordenador, con el procesador en modo de ahorro de energía, el segundo caso ha tardado 18 veces más que el primero.</Epi> En los dos he apuntado la vez más rápida, así que no es mala suerte. En el primero, los nodos estaban en la caché. En el segundo, otra función había pasado antes por 64 MiB de otra cosa y los había echado.
+
+En un aparato, esa otra función es otra tarea. Lo que tarda la tuya depende de quién haya corrido antes y de cuántas veces la hayan interrumpido, y los tiempos de una tarea sola ya no se pueden sumar sin más. A la caché se le añaden el <C id="segmentacion">cauce segmentado</C> y la <C id="prediccion-de-saltos">predicción de saltos</C>, que también recuerdan lo que ha pasado antes.
+
+Parece que habría una salida. Se supone lo peor en cada paso, que todo falla siempre en la caché, y se suma. Tampoco es seguro. En un Motorola ColdFire 5307 se vio que un *acierto* en la caché podía hacer la tarea entera más larga. El acierto le daba tiempo al procesador a adelantarse por el camino equivocado de un salto, y el camino equivocado estropeaba la caché más de lo que costaba un fallo <F id="wilhelm-2008-wcet-survey" en="§2.1.3, p. 36:6 y 36:7" />. Wilhelm y los demás llaman a esto *anomalías temporales*. Las tienen la mayoría de los procesadores potentes, y por culpa de ellas un análisis tiene que seguir todas las posibilidades, no solo la peor de cada paso.
+
+De aquí en adelante doy los $C$ por buenos. Recuerda de dónde salen cuando alguien te enseñe una tabla de plazos muy ajustada.
+
+## La urgente espera a la que nadie deja correr
+
+<Desarrolla tema="inversion-de-prioridades" />
+
+Con esto se puede analizar la maqueta de Marte. A `bc_dist` solo le va por delante `bc_sched`. Necesita 2 tics, `bc_sched` le puede quitar uno, y su tiempo de respuesta en el peor caso son 3. Tenía 9 hasta la ronda siguiente. La cuenta dice que llega, y que da igual lo que trabajen las medias, porque van por detrás.
+
+La cuenta está bien hecha. Lo que falla es una de las cosas que supone, que las tareas no se esperan unas a otras. Sigue los tics en lo que escribió la maqueta con las medias cargadas:
+
+<Salida ejemplo="tiempo-real/pathfinder" paso="mucha-carga" />
+
+- En el 1, `meteo` toma el mutex y empieza a trabajar. No hay nadie más que quiera correr.
+- En el 2 llegan las medias. Son más urgentes y le quitan el procesador. `meteo` se queda a medias, con el mutex en la mano.
+- En el 3 despierta `bc_dist`, trabaja un tic y pide el mutex. No está libre, así que se bloquea.
+- En el 4 hay que elegir. `bc_dist` no puede correr. De las que pueden, las más urgentes son las medias.
+- En el 12, `bc_sched` encuentra a `bc_dist` sin terminar.
+
+Ninguna decisión del planificador ha sido mala. Pero desde el 4, una tarea de prioridad 3 está parada mientras corren las de prioridad 2, que no tienen nada que ella necesite. Las prioridades se han dado la vuelta, y se llama <Define id="inversion-de-prioridades">inversión de prioridades</Define>.
+
+Conviene separar dos esperas. A `meteo` le quedaba 1 tic con el mutex, y ese hay que esperarlo si las dos comparten la tubería. Dura lo que dure el trozo protegido, que se puede medir y acotar. La otra espera la ponen las medias, y en ninguna parte del código de `bc_dist`, de `meteo` ni del mutex está escrito cuánto dura. Con 3 tics de carga se notaba poco. Con 10 llegó al plazo.
+
+En la <Hito id="ms-1997-mars-pathfinder-priority-inversion">sonda de verdad</Hito>, `meteo` era la tarea de un instrumento meteorológico, el ASI/MET, y el mutex no lo había escrito nadie del equipo. Estaba dentro de VxWorks, en la función `select()`, que sirve para esperar a que llegue algo por una de varias tuberías, y protegía la lista de quién está esperando. La tarea del ASI/MET estaba a punto de soltarlo cuando la interrumpieron <F id="reeves-1997-mars-pathfinder-jpl" en="«The failure»" />. Casi todas las demás recibían sus datos de otra forma, por una memoria compartida con dos copias. `bc_dist` escribe en una mientras los demás leen la otra, y nadie espera a nadie.
+
+Antes del lanzamiento probaron con los datos llegando a la mayor velocidad que se atrevieron a imaginar. En Marte llegaron todavía más deprisa, con más actividad científica, y las tareas medias tuvieron más trabajo que en ninguna prueba. Reeves lo resume así: «We did not expect nor test the “better than we could have ever imagined” case» <F id="reeves-1997-mars-pathfinder-jpl" en="«Why didn’t we catch it before launch?»" />.
+
+## Prestar la prioridad a quien tiene el mutex
+
+<Desarrolla tema="herencia-y-techo" />
+
+En el tic 4, la única tarea que puede acabar con la espera de `bc_dist` es `meteo`, y el planificador la trata como la última de la cola. El remedio es decirle que, mientras tenga ese mutex, `meteo` corre tanta prisa como quien la espera. Es la <Define id="herencia-de-prioridades">herencia de prioridades</Define>. En nuestro mutex es lo que hay detrás de `#ifdef HERENCIA`:
+
+<Codigo ejemplo="tiempo-real/pathfinder" archivo="bolsillo.c" region="mutex" />
+
+Esas líneas solo entran en el programa si se compila con `-DHERENCIA`. Cuando una tarea se encuentra el mutex ocupado, le presta su prioridad a la dueña si la dueña tiene menos. La devuelve al soltar el último que tenga, y no antes. Si tuviera dos y la devolviera con el primero, se quedaría sin ayuda con el otro en la mano. FreeRTOS hace lo mismo <F id="barry-2024-mastering-freertos" en="§8.3.3, p. 212" />. El `while` está por si, al despertar, otra tarea se le ha adelantado.
+
+<Predice
+  id="con-herencia"
+  pregunta="Las medias siguen teniendo 10 tics de trabajo. Con herencia, ¿en qué tic termina `bc_dist`?"
+  ejemplo="tiempo-real/pathfinder"
+  paso="herencia"
+>
+  <Opcion salida="tic 5: bc_dist ha repartido los datos">En el 5</Opcion>
+  <Opcion salida="tic 6: bc_dist ha repartido los datos">En el 6</Opcion>
+  <Opcion salida="tic 8: bc_dist ha repartido los datos">En el 8</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="tiempo-real/pathfinder" paso="herencia" />
+
+  `bc_dist` espera un tic, el que le faltaba a `meteo`, y acaba en el siguiente. Los 10 tics de las medias siguen ahí y ahora los pagan ellas.
+
+  </Respuesta>
+</Predice>
+
+En la lámina están las dos historias, con el préstamo y sin él. Pasa de una a otra y mira a quién elige el planificador en el 4:
+
+<Lamina id="lam-inversion-de-prioridades" recorrido="con-herencia" />
+
+La espera que queda es la inevitable. Barry avisa por eso de que la herencia «does not ‘fix’ priority inversion», solo se asegura de que dure un tiempo acotado, y aconseja no apoyar en ella el buen funcionamiento de un sistema <F id="barry-2024-mastering-freertos" en="§8.3.3, p. 211" />. Lo mejor sigue siendo compartir poco y durante poco rato, o no compartir, como las tareas de la sonda que leían de una copia.
+
+En FreeRTOS los mutex heredan y los <T id="semaforo" adelanto="un contador que una tarea sube para avisar y otra baja para darse por enterada">semáforos</T> binarios no, aunque por dentro sean casi el mismo código <F id="barry-2024-mastering-freertos" en="§8.3.3, p. 211" />. Tiene que ser así. Un mutex lo suelta quien lo tomó, y mientras tanto tiene dueña. Un semáforo lo da una tarea y lo toma otra, y cuando alguien espera por él no hay ninguna a la que prestarle nada. Si proteges un dato con un semáforo binario, funciona igual de bien hasta el día en que ocurre lo de Marte.
+
+### Subir la prioridad antes de que nadie espere
+
+La otra solución se adelanta. Al crear el mutex se apunta en él la prioridad de la más urgente de las tareas que lo usan, su *techo*, que en la maqueta es 3. Quien lo toma sube a esa prioridad en el acto, lo pida alguien o no. Son las líneas de `TECHO`:
+
+<Salida ejemplo="tiempo-real/pathfinder" paso="techo" />
+
+No hay ninguna `x`. `meteo` hace sus dos tics seguidos, porque en el 2 las medias llegan con prioridad 2 y ella tiene 3. Cuando `bc_dist` va a por la tubería, la encuentra libre. Esperan las medias, un tic, y podían.
+
+<Comparativa titulo="Herencia y techo">
+
+| | Herencia | Techo al tomarlo |
+|---|---|---|
+| Cuándo sube la prioridad | Cuando una más urgente pide el mutex | Al tomarlo, lo pida alguien o no |
+| Qué hay que saber antes | Nada | Qué tareas lo van a usar |
+| Quién nota el retraso | Solo quien pide el mutex, y las intermedias mientras dura el préstamo | También las intermedias que llegan mientras está tomado, aunque nadie lo pida |
+| Dos tareas que toman dos mutex en orden contrario | Se pueden quedar esperándose para siempre | No llega a pasar en un procesador, si ninguna se duerme con uno tomado |
+| Nombre en POSIX | `PTHREAD_PRIO_INHERIT` | `PTHREAD_PRIO_PROTECT` |
+
+</Comparativa>
+
+La penúltima fila es un <T id="interbloqueo" adelanto="dos tareas que esperan cada una lo que tiene la otra, y ninguna puede seguir">interbloqueo</T>. Con herencia, una tarea toma `a`, otra más urgente la interrumpe, toma `b` y pide `a`, y la primera pide `b`. Subir prioridades no arregla nada, porque ninguna de las dos puede avanzar. Con el techo, la segunda no llega a entrar mientras la primera tenga `a`, porque las dos tienen la misma prioridad y en un empate sigue la que estaba corriendo.
+
+Los dos protocolos los describieron Lui Sha, Ragunathan Rajkumar y John Lehoczky en un artículo de 1990 <F id="ref-sha-rajkumar-lehoczky-1990-pip" en="ficha" />. Su protocolo de techo es más fino que el nuestro. No sube la prioridad al tomar el mutex. Deja tomar uno solo a quien tenga más prioridad que el techo de todos los que tengan tomados las demás <F id="lee-seshia-2025-embedded-systems-2ed" en="§12.4.3, p. 358 y 359 del PDF" />. El que hemos programado es la versión sencilla, que consigue casi lo mismo y es la que ofrece POSIX.
+
+Con un mutex acotado, la cuenta del tiempo de respuesta vuelve a servir. A cada tarea se le suma lo que dure el trozo protegido más largo que pueda hacerla esperar. En el tercer ejercicio lo harás, y la que deja de llegar no es la que esperarías.
+
+## El arreglo era una opción que estaba apagada
+
+<Desarrolla tema="como-se-arreglo" />
+
+En la Tierra había una copia de la sonda <F id="jones-1997-mars-pathfinder" en="«How was this debugged?»" />. Su programa llevaba dentro un registro de todo lo que iba pasando, y estaba hecho para pararse y entregarlo en cuanto diera con ese error. Faltaba que fallara. Nuestra maqueta, con 10 tics de medias, se reinicia en el 12 todas las veces, porque en ella las tareas despiertan siempre a la misma hora. En la sonda tenían que coincidir dos cosas. Había que interrumpir a `meteo` mientras tenía el mutex, y las medias tenían que estar ocupadas hasta la ronda siguiente. Con las mismas órdenes que en Marte, tardaron menos de 18 horas en verlo <F id="reeves-1997-mars-pathfinder-jpl" en="«How we found it»" />.
+
+`bolsillo.c` hereda si lo compilas con `-DHERENCIA`. En VxWorks el cambio era igual de corto. La herencia se pide con una opción al crear el mutex, y el de `select()` se creaba sin ella porque así va más rápido. Para cambiarlo había una variable global que no salía en la documentación. Lo difícil era saber qué más se movía al tocarla, porque valía para todos los `select()` que se prepararan a partir de entonces, y si algo se estropeaba iba a estar en Marte. Wind River, la empresa que hace VxWorks, revisó su parte. El equipo de la sonda probó la suya, y solo después mandó el cambio <F id="reeves-1997-mars-pathfinder-jpl" en="«How was the problem corrected»" />.
+
+La historia se hizo famosa por un correo de Mike Jones, que resumía una charla de David Wilner, de Wind River. A Reeves le mandaron copia, calcula él, unas 400 personas <F id="reeves-1997-mars-pathfinder-jpl" en="«Acknowledgments»" />. Ocho días después escribió otro para contar lo que había pasado:
+
+<Comparativa titulo="La misma avería contada por dos personas">
+
+| | Jones, 7 de diciembre de 1997 | Reeves, 15 de diciembre de 1997 |
+|---|---|---|
+| De dónde lo sabe | Estuvo en la charla de Wilner | Dirigió el equipo del software de la sonda |
+| Qué se perdía al reiniciar | «Losses of data» | Nada de lo recogido. Lo pendiente quedaba para el día siguiente |
+| Quién se daba cuenta | Un perro guardián que veía parada a una tarea | `bc_sched`, al comprobar si `bc_dist` había acabado |
+| Cómo se cambió | Un programa corto en C, interpretado a bordo, cambió unas variables de `FALSE` a `TRUE` | Mandaron las diferencias con la versión nueva, y un programa de a bordo las aplicó tras comprobarlas |
+| Por qué volaron las herramientas para depurar | Por una casualidad afortunada | A propósito |
+
+</Comparativa>
+
+En lo que importa están de acuerdo, que fue una inversión de prioridades y que se arregló con la herencia. En lo demás hago caso a Reeves, que estaba allí. Él mismo explica de dónde sale parte del lío. Había hablado con Wilner antes de la charla sin encontrar sus notas, improvisó y se equivocó. Los libros han seguido copiando la primera versión. El de Lee y Seshia, que cita a los dos, habla todavía de pérdida de datos en cada reinicio <F id="lee-seshia-2025-embedded-systems-2ed" en="§12.4.1, p. 355 del PDF" />.
+
+Antes de aterrizar habían visto ya un reinicio y no pudieron repetirlo. Lo dejaron para después, porque lo que corría prisa era aterrizar y la sonda estaba hecha para reponerse de un reinicio. Reeves lo defiende: «We had our priorities right» <F id="reeves-1997-mars-pathfinder-jpl" en="«Human nature, deadline pressures»" />. Donde ve un error es en haber dado por hecho cómo funcionaba `select()` por dentro. Otros mutex del programa sí llevaban la protección, y este se les pasó <F id="reeves-1997-mars-pathfinder-jpl" en="«Analysis and lessons»" />.
+
+## Pedir memoria en un tiempo que se conoce
+
+<Desarrolla tema="asignacion-acotada" />
+
+Un mutex ajeno es una de las cosas que se cuelan en un $C$ sin que se note en el código. Otra es `malloc`. En el capítulo anterior viste que una petición puede fallar aunque sobre memoria. Aunque no falle, hay que buscar un hueco, y lo que se tarda depende de lo que hayan pedido y soltado todos los demás desde que arrancó.
+
+La alternativa es repartir trozos iguales. Todos los huecos sirven, así que no hay nada que buscar:
+
+<Codigo ejemplo="tiempo-real/bloques" archivo="bloques.c" region="bolsa" />
+
+Una `union` usa la misma memoria para sus campos, uno cada vez. Mientras el bloque está libre guarda la dirección del siguiente libre, y cuando se entrega, los datos de quien lo pidió. No hace falta memoria aparte para llevar la lista. Pedir es quedarse con el primero, y soltar es ponerlo delante. El programa cuenta cuántos sitios mira, y lo compara con una búsqueda en la que el único hueco bueno está al final:
+
+<Salida ejemplo="tiempo-real/bloques" paso="ejecutar" />
+
+Esa búsqueda es la más ingenua posible. Un repartidor de verdad procura mirar menos huecos, pero lo que cuenta aquí es cuántos mira la peor vez. Una forma de repartir memoria en la que se sabe de antemano lo más que puede tardar es una <Define id="asignacion-acotada">asignación acotada</Define>.
+
+No sale gratis. Quien pide 16 bytes se lleva un bloque de 64. FreeRTOS usaba este sistema en sus primeras versiones, con bloques de varios tamaños, y lo quitó porque en los chips más pequeños se desperdiciaba tanta RAM que no paraban de llegarles consultas <F id="barry-2024-mastering-freertos" en="§3.1.5, p. 34" />. Además, los bloques se acaban. La última línea dice que después de mil no hay más, y el programa tiene que saber qué hacer entonces. En una simulación de partículas se puede dejar de crear chispas. En otra parte habrá que pensarlo antes. Y si dos tareas comparten la bolsa, hay que protegerla, con lo que has visto que eso trae.
+
+Lo más sencillo es no pedir nada con el aparato en marcha. Se reserva todo antes de arrancar, y si no cabe, te enteras en la mesa y no en Marte.
+
+## Linux no dice cuánto puede tardar
+
+<Desarrolla tema="linux-no-acota" />
+
+El ordenador en el que se han ejecutado estos programas es muchísimo más rápido que un microcontrolador. Vamos a pedirle algo muy fácil, que nos despierte cada milisegundo:
+
+<Codigo ejemplo="tiempo-real/retraso" archivo="retraso.c" region="despertar" />
+
+`clock_nanosleep` con `TIMER_ABSTIME` duerme hasta una hora concreta en vez de durante un rato, así que un retraso no se va sumando al siguiente. La repetimos si devuelve `EINTR`, que quiere decir que la ha despertado un aviso antes de tiempo. Al volver miramos el reloj y apuntamos cuánto se ha pasado.
+
+<Predice id="peor-despertar" pregunta="Lo hacemos 10 000 veces, con el ordenador muy ocupado en otras cosas. ¿Cuánto se retrasa el peor despertar?">
+  <Opcion>Unos 0,07 ms</Opcion>
+  <Opcion>Unos 0,7 ms</Opcion>
+  <Opcion correcta>Unos 7 ms</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="tiempo-real/retraso" paso="medir" />
+
+  Despertó casi siete periodos tarde. El motor de nuestro aparato se habría saltado un paso.
+
+  </Respuesta>
+</Predice>
+
+La mitad de los despertares llegan con menos de 0,1 ms de retraso, y con eso cualquiera diría que funciona. Pero 112 de los 10 000 se retrasan más de un periodo entero. No son 112 tropiezos. Quien despierta 7 ms tarde se ha pasado también la hora de los seis siguientes, y llega tarde a todos hasta que se pone al día. <Epi c="observacion">Aquel día había unas 94 tareas corriendo, esperando turno o esperando al disco, en 16 procesadores lógicos y en modo de ahorro de energía. Al repetirlo otro rato, con 53, el peor despertar se fue a 10,7 ms.</Epi> Había menos trabajo y salió peor. Depende de lo que estén haciendo los demás, nadie te da una cota, y el peor que hayas visto tampoco lo es.
+
+El planificador de un sistema de propósito general reparte el procesador para que avancen todos, y nuestro programa era uno más. Linux tiene otras tres cosas que ofrecer, y ya las entiendes <F id="03-especificacion-2025-man-man7_sched" en="«Scheduling policies» y «Real-time features in the mainline Linux kernel»" />:
+
+- `SCHED_FIFO` reparte por prioridades fijas y pasa por delante de los programas corrientes, a los que Linux guarda por defecto un 5 % del tiempo. Es casi lo que haría nuestro RTOS.
+- `SCHED_DEADLINE` es EDF. A cada <T id="hilo" adelanto="cada una de las tareas en marcha de un programa, con su propia pila">hilo</T> le das su $C$, su $D$ y su $T$, y Linux hace la suma antes de aceptarlo. Si pasa de lo que hay, lo rechaza con el error `EBUSY`. Con un procesador y el plazo al final del periodo, que lo acepte es una garantía. Con plazos más cortos o con varios procesadores, no. El propio manual avisa de que la suma puede no bastar.
+- `PREEMPT_RT` es una opción que se elige al construir el propio Linux, sin parches desde la versión 6.12. Con ella, dice el manual, Linux pasa a ser «a regular real-time operating system», y las dos anteriores tienen el menor retraso posible en el peor caso. El que ha hecho estas medidas no la lleva.
+
+Para pedir cualquiera de las dos primeras hace falta un permiso que en este ordenador no tengo (`ulimit -r` contesta 0), así que no puedo enseñarte cuánto mejora la tabla. Y aunque la tuviera, de dónde sale cada $C$ seguiría siendo cosa tuya.
+
+Ya puedes comprobar antes de arrancar que un aparato llega a tiempo. Falta escribirlo. Una tarea que atiende un botón, una alarma y una radio a la vez, y que se porta de una forma u otra según lo que haya pasado antes, se llena de `if` hasta que nadie se atreve a tocarla. En <C id="patrones-empotrados">el capítulo siguiente</C> se ve cómo se ordena.
+
+## Ejercicios
+
+<Ejercicio id="tres-a-lapiz" titulo="Tres tareas a lápiz" tipo="lapiz">
+
+Un procesador tiene tres tareas, A de (1, 4), B de (2, 6) y C de (3, 12), con prioridades por frecuencia.
+
+1. ¿Lo asegura la cota de Liu y Layland?
+2. Si no lo asegura, ¿cumplen?
+3. ¿Hasta cuánto puede crecer el cómputo de C sin que nadie llegue tarde? ¿Qué utilización queda entonces?
+
+<Pista>
+
+Para la segunda empieza por C, que es la que más espera. Su primera estimación es 3. En 3 ms, A llega una vez y B otra.
+
+</Pista>
+
+<Pista>
+
+Para la tercera, repite la suma poniendo 4, 5 y 6 en C. A y B no cambian, porque C va detrás de ellas.
+
+</Pista>
+
+<Solucion>
+
+1. No. Piden 1/4 + 2/6 + 3/12 = 0,833, y la cota para tres es 0,780. No dice que no quepan, solo que hay que seguir.
+2. Sí. A acaba en 1. B empieza en 2 y con un paso de A son 3; en 3 ms A no llega otra vez, así que se queda en 3. Para C la cuenta va por 3, 6, 7, 9 y 10. En 10 ms, A llega 3 veces y B 2, que son 3 + 4 = 7, más sus 3 vuelven a ser 10. Cabe en 12.
+
+   <Salida ejemplo="tiempo-real/respuesta" paso="ejercicio" />
+
+3. Hasta 5. Con 5, la cuenta va por 5, 9 y 12, y se para en el 12, que es su plazo. Con 6 ya pasa por 13. La utilización con 5 es 1/4 + 2/6 + 5/12 = 1. El procesador está lleno al 100 % con prioridades fijas y nadie llega tarde.
+
+Que se pueda llegar al 100 % sorprende después de tanto hablar del 78 %. Ayuda que 12 sea múltiplo de 4 y de 6, porque cuando vence el plazo de C los otros dos acaban de cerrar un periodo y no queda ningún trabajo suyo a medias. La cota tiene que valer también para los periodos que peor encajan.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="edf-si-rm-no" titulo="Un conjunto que EDF salva y RM no" tipo="instrumento">
+
+Abre la escena «Tus tareas» del instrumento. Encuentra dos tareas, distintas de las del capítulo, que con el plazo más cercano cumplan todos los plazos y con prioridades por frecuencia no.
+
+1. ¿Entre qué dos números tiene que estar su utilización?
+2. Prueba con periodos en los que uno sea múltiplo del otro. ¿Lo consigues?
+
+<Instrumento id="ins-planificabilidad" escena="libre" />
+
+<Pista>
+
+Por debajo de la cota para dos tareas, RM las salva. Por encima del 100 %, EDF tampoco puede.
+
+</Pista>
+
+<Pista>
+
+La que falla con RM es la lenta. Le tiene que faltar un poco de trabajo cuando la rápida vuelve a llegar.
+
+</Pista>
+
+<Solucion>
+
+1. Entre el 82,8 % y el 100 %.
+2. Uno de los muchos que sirven es (2, 4) con (3, 6), que pide el 100 % justo. Con RM, la lenta va por 3, 5 y 7, y su plazo es 6. En el 4 le falta 1 ms y se le cuela otro trabajo de la rápida. Con EDF, en ese momento la lenta tiene el plazo en el 6 y la rápida en el 8, así que acaba la lenta.
+
+Si un periodo es múltiplo del otro no sale, por más que pruebes. Cuando vence el plazo de la lenta, la rápida ha completado un número entero de periodos. Se ha llevado exactamente su parte y nada de un trabajo que venza después. Entonces, si la suma no pasa del 100 %, a la lenta le ha quedado lo que necesitaba. Por eso quien puede elegir los periodos los pone de 5, 10, 20 y 40, y no de 5, 7 y 40.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="contar-el-mutex" titulo="La respuesta cuando hay un mutex de por medio" tipo="codigo">
+
+En el aparato del capítulo, el motor (1, 5), el sensor (2, 7) y la pantalla (20, 40), la pantalla y el motor comparten ahora unos datos protegidos por un mutex con techo. El sensor no lo usa.
+
+Cambia `respuesta` para que tenga en cuenta esa espera y averigua cuántos milisegundos seguidos puede tener la pantalla el mutex sin que nadie llegue tarde. Antes de ejecutarlo, apuesta quién será la primera en fallar.
+
+<Pista>
+
+El techo del mutex es la prioridad del motor. Mientras la pantalla lo tiene, ¿qué tareas no pueden quitarle el procesador?
+
+</Pista>
+
+<Pista>
+
+La espera se suma una vez por trabajo, al principio, y luego la cuenta sigue igual. La pantalla no tiene a nadie por debajo que la haga esperar.
+
+</Pista>
+
+<Solucion>
+
+El motor y el sensor suman a su cómputo lo que dura el trozo protegido. Una vez basta, porque la pantalla solo puede haber tomado el mutex antes de que ellos llegaran. En cuanto lo suelta vuelve a ser la última y no lo toma otra vez hasta que ellos acaben.
+
+<Codigo ejemplo="tiempo-real/bloqueo" archivo="bloqueo.c" region="respuesta" />
+
+<Salida ejemplo="tiempo-real/bloqueo" paso="ejecutar" />
+
+Hasta 3 ms. Con 4, el motor todavía llega, con 5 ms justos, y falla el sensor, que ni siquiera usa el mutex. Con el techo, la pantalla corre con la prioridad del motor y también le pasa por delante a él. El sensor carga con esos 4 ms, con sus 2 y con dos pasos del motor, que son 8, y tenía 7.
+
+El error más fácil es sumar la espera solo a las tareas que usan el mutex. Con herencia en lugar de techo, la pantalla subiría solo si el motor pide el mutex, pero el sensor podría encontrarse igual con ella subida, así que en el peor caso la cuenta es la misma.
+
+Si tu cuenta permite 4 ms, mira si has metido al sensor.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="particulas-con-plazos" titulo="Las partículas en un aparato con plazos" tipo="diseno">
+
+Quieres llevar la simulación de partículas a un aparato de mano con una pantalla pequeña. Al inclinarlo, las partículas caen hacia ese lado. Has medido y acotado cuatro trabajos: leer el sensor de inclinación (1 ms), avanzar la simulación un paso (9 ms), dibujar (14 ms) y mandar por radio cómo va todo (5 ms).
+
+Decide el periodo y la prioridad de cada tarea, demuestra que llegan a tiempo y explica cómo comparten las partículas la tarea que las mueve y la que las dibuja. La única condición es que se dibujen al menos 25 imágenes por segundo.
+
+<Pista>
+
+25 imágenes por segundo son una cada 40 ms. ¿Cuántos pasos de simulación quieres por imagen?
+
+</Pista>
+
+<Pista>
+
+Si proteges las partículas con un mutex mientras las dibujas, son 14 ms de espera para quien las mueve. Mira cómo pasaba `bc_dist` los datos a casi todas las demás tareas.
+
+</Pista>
+
+<Solucion>
+
+Una solución entre muchas:
+
+| Tarea | C | T | Por qué ese periodo |
+|---|---|---|---|
+| Sensor | 1 | 10 | Dos lecturas por paso de simulación, para que un gesto rápido no se pierda |
+| Simula | 9 | 20 | Dos pasos por imagen. Con pasos más largos, una partícula rápida puede atravesar una pared |
+| Dibuja | 14 | 40 | Las 25 imágenes por segundo que pide el enunciado |
+| Radio | 5 | 500 | Nadie mira ese dato más de dos veces por segundo |
+
+Las prioridades salen de los periodos, en ese mismo orden. La utilización es 0,1 + 0,45 + 0,35 + 0,01 = 0,91, por encima del 75,7 % de la cota para cuatro, así que hay que hacer la cuenta:
+
+<Salida ejemplo="tiempo-real/respuesta" paso="particulas" />
+
+Dibujar es lo más ajustado, 36 ms de 40. Quedan 4 para lo que no hemos contado, que son los cambios de tarea y las interrupciones. Los periodos, además, son cada uno múltiplo del anterior salvo el de la radio, y eso ayuda.
+
+Para compartir las partículas no pondría un mutex. `Simula` escribe en una copia mientras `Dibuja` lee la otra, y al terminar un paso se cambian los papeles cambiando un puntero. Falta un detalle, y es donde se rompen estos diseños. `Simula` da dos pasos por imagen, así que al empezar el segundo puede ponerse a escribir en la copia que `Dibuja` tiene a medio leer. Con tres copias siempre hay una que nadie está usando. Cuesta memoria, y ya sabes cuánta antes de arrancar.
+
+Otra solución correcta es avanzar la simulación una vez por imagen, con dos copias y sin este problema. Lo que no vale es elegir los periodos y no comprobarlos, ni decir que caben porque suman menos del 100 %.
+
+</Solucion>
+
+</Ejercicio>

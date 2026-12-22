@@ -1,0 +1,149 @@
+{
+  "id": "interrupciones/en-cortex-m4",
+  "titulo": "Interrupciones en un Cortex-M4 emulado",
+  "archivos": [
+    "contar.c",
+    "contar-protegido.c",
+    "superbucle.c",
+    "registros.h",
+    "fallo.c",
+    "dormir.c",
+    "dormir-protegido.c",
+    "arranque.c",
+    "enlazado.ld",
+    "trazar.py",
+    "huellas.txt",
+    "traza-contar.txt",
+    "traza-protegido.txt",
+    "traza-entrada.txt",
+    "traza-desahogado.txt",
+    "traza-ocupado.txt",
+    "traza-fallo.txt",
+    "traza-dormir.txt",
+    "traza-dormir-protegido.txt"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar para Cortex-M4 y comprobar que son los binarios de las trazas",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld contar.c arranque.c -o contar.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld contar-protegido.c arranque.c -o contar-protegido.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld superbucle.c arranque.c -o superbucle.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -g -fdebug-compilation-dir=. -O1 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld fallo.c arranque.c -o fallo.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld dormir.c arranque.c -o dormir.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld dormir-protegido.c arranque.c -o dormir-protegido.elf && sha256sum -c huellas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fallo.elf: OK"
+        }
+      }
+    },
+    {
+      "id": "manejador",
+      "titulo": "El manejador y el programa, en ensamblador",
+      "orden": "llvm-objdump -d --no-show-raw-insn --disassemble-symbols=SysTick_Handler,main contar.elf",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bx"
+        }
+      }
+    },
+    {
+      "id": "en-cada-hueco",
+      "titulo": "La misma interrupción, pedida antes de cada instrucción",
+      "orden": "sha256sum -c --quiet huellas.txt && cat traza-contar.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "falta una"
+        }
+      }
+    },
+    {
+      "id": "entrada",
+      "titulo": "Qué se apila al entrar y qué vuelve al salir",
+      "orden": "sha256sum -c --quiet huellas.txt && cat traza-entrada.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lr=fffffff9"
+        }
+      }
+    },
+    {
+      "id": "protegido",
+      "titulo": "Lo mismo con las interrupciones cerradas durante la suma",
+      "orden": "sha256sum -c --quiet huellas.txt && cat traza-protegido.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "msr primask"
+        }
+      }
+    },
+    {
+      "id": "desahogado",
+      "titulo": "El superbucle cuando llega a todo",
+      "orden": "sha256sum -c --quiet huellas.txt && cat traza-desahogado.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "letras perdidas: 0"
+        }
+      }
+    },
+    {
+      "id": "ocupado",
+      "titulo": "El superbucle mientras dibuja",
+      "orden": "sha256sum -c --quiet huellas.txt && cat traza-ocupado.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "letras perdidas: 2"
+        }
+      }
+    },
+    {
+      "id": "fallo",
+      "titulo": "Lo que se encuentra en la pila al fallar",
+      "orden": "sha256sum -c --quiet huellas.txt && cat traza-fallo.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "culpable"
+        }
+      }
+    },
+    {
+      "id": "culpable",
+      "titulo": "A qué línea del programa corresponde esa dirección",
+      "orden": "llvm-addr2line -e fallo.elf -f -s 0x0800013a",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fallo.c:"
+        }
+      }
+    },
+    {
+      "id": "dormir",
+      "titulo": "Una letra que llega mientras el programa se va a dormir",
+      "orden": "sha256sum -c --quiet huellas.txt && cat traza-dormir.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nunca"
+        }
+      }
+    },
+    {
+      "id": "dormir-protegido",
+      "titulo": "Lo mismo, cerrando antes de mirar",
+      "orden": "sha256sum -c --quiet huellas.txt && cat traza-dormir-protegido.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ya dormido                a las 19"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

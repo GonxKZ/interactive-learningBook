@@ -1,0 +1,41 @@
+{
+  "id": "interrupciones/reentrada",
+  "huella": "661132f599136dfa43f738c997e9fab418c16b476aa3f066d3ee0a36d6c9a403",
+  "huellas": {
+    "manifiesto": "94516a44bd591fe9b849faeaca16fff59d3ed40b7b3235612cf80ba118559131",
+    "archivos": [
+      {
+        "nombre": "frase.c",
+        "huella": "9bf9291b4772a6c5a5abe8755f18b566162dcff2357e69b556405532c1b39ffa"
+      },
+      {
+        "nombre": "frase-r.c",
+        "huella": "1f1014a8b1839bc1c8a437ac2b7e972fc9b9459e0356d6d0a3d650985d9adb15"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:24:41.395Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "strtok",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 frase.c -o frase && ./frase",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "uno\ndos\nencendida\n",
+      "errores": ""
+    },
+    {
+      "id": "strtok-r",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 frase-r.c -o frase-r && ./frase-r",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "uno\ndos\ntres\ncuatro\n",
+      "errores": ""
+    }
+  ]
+}

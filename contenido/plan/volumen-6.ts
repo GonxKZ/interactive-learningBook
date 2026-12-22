@@ -919,7 +919,7 @@ export const volumen6: PlanDeVolumen = {
       pregunta:
         '¿Cómo encuentra un navegador el camino más corto sin mirar todo el mapa, y cuánto cabe como mucho por una red de tuberías?',
       promesa:
-        'Sabrás calcular caminos mínimos con pesos positivos y negativos, guiar la búsqueda hacia el destino con A* sin perder la garantía, y calcular el flujo máximo de una red con un corte que demuestra que no se puede pasar más.',
+        'Sabrás calcular caminos mínimos con pesos positivos y negativos, guiar la búsqueda hacia el destino con A\\* sin perder la garantía, y calcular el flujo máximo de una red con un corte que demuestra que no se puede pasar más.',
       bloques: ['M'],
       temas: [
         {

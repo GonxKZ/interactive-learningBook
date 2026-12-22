@@ -678,7 +678,7 @@ const memoriaVirtual = planificar({
   hiperaristas: ['he-os-virtual-memory-and-isolation', 'he-causal-evolutionary-spine-1936-2026'],
   mitos: [8],
   laboratorios: ['lab03'],
-  laminas: ['lam-dos-espacios-una-memoria'],
+  laminas: ['lam-dos-espacios-una-memoria', 'lam-mapa-de-un-espacio'],
   instrumentos: ['ins-base-y-limite'],
   rayosx: ['rx-misma-direccion-dos-valores'],
   terminos: [

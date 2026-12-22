@@ -14,9 +14,10 @@ export const ficha: FichaDeMesa = {
   ],
   omite: [
     'Las direcciones son de ejemplo. El sistema las cambia en cada ejecución.',
-    'Las listas piden de una vez todo el sitio que van a necesitar. Si crecieran poco a poco, dejarían por el camino arreglos más pequeños.',
+    'Las listas piden de una vez todo el sitio que van a necesitar. Si crecieran poco a poco, dejarían por el camino arrays más pequeños.',
     'Se cuentan las líneas que hay que traer y no cuánto se tarda. El procesador adivina los recorridos seguidos y los pide antes de tiempo, y eso favorece todavía más a los números que van en orden.',
     'El recolector de Java mueve los objetos cuando limpia, y las cajas pueden acabar en otro orden que el de su creación.',
+    'La JVM puede tener hechas más cajas si se le pide con `-XX:AutoBoxCacheMax`. Por debajo de 127 no se puede bajar.',
     'Las referencias de Java ocupan cuatro bytes con el montón de 8 GB de estas medidas. Con uno de 40 GB ocupan ocho.',
     'La JVM puede ahorrarse una caja si demuestra que nadie más la va a ver. A las de una lista las ve quien vea la lista, así que tendría que ahorrarse las dos cosas.',
     'El valor con el que Rust escribe `None` solo está prometido para unos cuantos tipos, como las referencias. En los demás es una decisión de esta versión de `rustc`.',
@@ -24,6 +25,7 @@ export const ficha: FichaDeMesa = {
   fuentes: [
     { recurso: '09-2026-jls27', lugar: '§5.1.7, Boxing Conversion' },
     { recurso: '10-2026-the-rust-reference-print', lugar: 'Type layout' },
+    { recurso: '10-2026-rustonomicon-print', lugar: 'repr(C)' },
     { recurso: '09-2019-shipilev-quark-23-compressed-references', lugar: '«"Zero-Based" Mode»' },
     { recurso: '04-especificacion-2000-dlmalloc-lea', lugar: 'Boundary Tags' },
   ],

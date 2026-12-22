@@ -123,14 +123,15 @@ describe('los bytes de un elemento', () => {
 describe('las líneas de caché', () => {
   const muchos = Array.from({ length: 64 }, (_, puesto) => 1000 + puesto);
 
-  it('traen dieciséis enteros de una vez', () => {
-    const [cpp] = motor.iniciar(con({ lenguaje: 'cpp' }, muchos)).franjas;
-    if (cpp === undefined) throw new Error('Falta la lista');
-    // El arreglo empieza a 48 bytes del principio de una línea.
-    expect([1, 4, 5, 20, 21, 64].map((leidos) => contarLineas(cpp.memoria, leidos).lineas)).toEqual([
-      1, 1, 2, 2, 3, 5,
+  it.each(['cpp', 'rust'] as const)('traen dieciséis enteros de una vez en la de %s', (lenguaje) => {
+    const lista = lenguaje === 'cpp' ? { lenguaje } : rust('i32');
+    const [una] = motor.iniciar(con(lista, muchos)).franjas;
+    if (una === undefined) throw new Error('Falta la lista');
+    // El array empieza al principio de una línea.
+    expect([1, 16, 17, 32, 33, 64].map((leidos) => contarLineas(una.memoria, leidos).lineas)).toEqual([
+      1, 1, 2, 2, 3, 4,
     ]);
-    expect(contarLineas(cpp.memoria, 64)).toMatchObject({ delArreglo: 5, deLosSueltos: 0, saltos: 5 });
+    expect(contarLineas(una.memoria, 64)).toMatchObject({ delArreglo: 4, deLosSueltos: 0, saltos: 4 });
   });
 
   it('cambian muchas más veces si los números se crearon en otro orden', () => {

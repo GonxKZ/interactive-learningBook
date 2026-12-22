@@ -61,13 +61,13 @@ describe('con mil números', () => {
     expect(motor.examinar(estado, primera)).toMatchObject({
       partes: [],
       cifras: [
-        { nombre: 'Leídos', valor: '0 de 4' },
-        { nombre: 'Números', valor: '7; 7; 7; 7' },
+        { nombre: 'Leídos', valor: '0 de 16' },
+        { nombre: 'Números', valor: Array.from({ length: 16 }, () => 7).join('; ') },
       ],
     });
     expect(motor.examinar(estado, 'cpp/elemento/0')).toMatchObject({ padre: primera, valor: '7' });
     const pocos = motor.iniciar(dos([{ lenguaje: 'cpp' }, Array.from({ length: 64 }, () => 7)]));
-    expect(motor.examinar(pocos, primera)?.partes).toHaveLength(4);
+    expect(motor.examinar(pocos, primera)?.partes).toHaveLength(16);
   });
 });
 

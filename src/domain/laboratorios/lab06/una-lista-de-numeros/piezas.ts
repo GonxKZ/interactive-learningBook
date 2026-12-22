@@ -71,7 +71,7 @@ function examinarCabecera({ id, lista, memoria }: Franja): PiezaViva | null {
     explicacion: explicarCabecera(lista),
     cifras: [deMemoria('Dónde está', cabecera.donde === 'pila' ? 'En la pila' : 'En el montón')],
     partes: [],
-    relaciones: [{ tipo: 'apunta', hacia: `${id}/arreglo`, explicacion: 'Guarda la dirección del arreglo.' }],
+    relaciones: [{ tipo: 'apunta', hacia: `${id}/arreglo`, explicacion: 'Guarda la dirección del array.' }],
   };
 }
 
@@ -82,7 +82,7 @@ function examinarCabecera({ id, lista, memoria }: Franja): PiezaViva | null {
 const MAXIMO_CON_PARTES = 64;
 
 const NOMBRES_DE_ZONA: Readonly<Record<Zona, string>> = {
-  arreglo: 'El arreglo',
+  arreglo: 'El array',
   sueltos: 'Los números sueltos',
   hechas: 'Las cajas que ya estaban hechas',
 };
@@ -221,7 +221,7 @@ function examinarCuentas(estado: Estado, franja: Franja): PiezaViva {
       'La memoria pedida lleva también lo que añaden `malloc` y las cabeceras de Java. Las líneas son las que ha habido que traer para los números leídos hasta ahora.',
     cifras: [
       deMemoria('Memoria por número', bytes(Math.round((10 * pedidos) / total) / 10)),
-      deMemoria('Líneas del arreglo', escribirNumero(delArreglo)),
+      deMemoria('Líneas del array', escribirNumero(delArreglo)),
       ...(memoria.suelto === null
         ? []
         : [deMemoria('Líneas de los números sueltos', escribirNumero(deLosSueltos))]),

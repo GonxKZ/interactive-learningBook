@@ -174,7 +174,7 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
       },
     },
     {
-      nombre: 'ningún número suelto cae dentro del arreglo de su lista',
+      nombre: 'ningún número suelto cae dentro del array de su lista',
       seCumple: ({ configuracion, franjas }) =>
         franjas.every(({ memoria: { arreglo, sitios } }) => {
           const fin = arreglo.direccion + arreglo.bytesPorElemento * configuracion.numeros.length;

@@ -206,6 +206,31 @@ test('cabe en todos los anchos: cerrado, a medio levantar y levantado del todo',
   }
 });
 
+test('con la letra al 200 % en un teléfono, las pistas no parten las palabras', async ({ page }) => {
+  for (const ancho of [320, 390]) {
+    await abrir(page, ancho);
+    await page.addStyleTag({ content: 'html { font-size: 200% }' });
+    const partidas = await page.evaluate(() => {
+      const malas: string[] = [];
+      const trozo = document.createRange();
+      for (const pista of document.querySelectorAll('.ed-pista .ed-tramo p')) {
+        const textos = document.createTreeWalker(pista, NodeFilter.SHOW_TEXT);
+        while (textos.nextNode() !== null) {
+          const nodo = textos.currentNode;
+          if (nodo.parentElement?.closest('code') !== null) continue;
+          for (const palabra of nodo.textContent?.matchAll(/[\p{L}]+/gu) ?? []) {
+            trozo.setStart(nodo, palabra.index);
+            trozo.setEnd(nodo, palabra.index + palabra[0].length);
+            if (trozo.getClientRects().length > 1) malas.push(palabra[0]);
+          }
+        }
+      }
+      return malas;
+    });
+    expect(partidas, `a ${String(ancho)} px`).toEqual([]);
+  }
+});
+
 test('compuesto en páginas, ningún renglón, lengüeta u hoja de papel se parte entre dos', async ({
   page,
 }) => {

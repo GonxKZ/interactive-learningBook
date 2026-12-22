@@ -255,25 +255,30 @@
     }
   }
 
-  /* Una corta lleva la lengüeta al lado, no encima. */
+  .ed-solapa[data-corta] {
+    margin-block: 0;
+  }
+  /* Una corta lleva la lengüeta al lado, no encima, si después queda sitio para leer. */
   @supports selector(::details-content) {
-    .ed-solapa[data-corta] {
-      display: grid;
-      grid-template-columns: 4.75rem minmax(0, 1fr);
-      align-items: start;
-      margin-block: 0;
-    }
-    .ed-solapa[data-corta] > .ed-solapa-lengueta {
-      width: auto;
-      break-after: auto;
-      border-start-end-radius: 0;
-      border-end-start-radius: 0.6rem;
-    }
-    .ed-solapa[data-corta] .ed-tramo {
-      display: flow-root;
-      min-height: 2.75rem;
-      box-sizing: border-box;
-      padding-block: 0.55rem;
+    @container (width >= 14em) {
+      .ed-solapa[data-corta] {
+        display: grid;
+        grid-template-columns: 4.75rem minmax(0, 1fr);
+        align-items: start;
+      }
+      .ed-solapa[data-corta] > .ed-solapa-lengueta {
+        width: auto;
+        break-after: auto;
+        border-start-end-radius: 0;
+        border-end-start-radius: 0.6rem;
+      }
+      .ed-solapa[data-corta] .ed-tramo {
+        display: flow-root;
+        min-height: 2.75rem;
+        box-sizing: border-box;
+        padding-block: 0.55rem;
+        padding-inline-start: var(--e2);
+      }
     }
   }
 

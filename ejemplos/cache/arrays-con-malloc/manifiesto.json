@@ -1,0 +1,21 @@
+{
+  "id": "cache/arrays-con-malloc",
+  "titulo": "Seis arrays de un megabyte pedidos con malloc empiezan en el mismo conjunto",
+  "archivos": [
+    "arrays.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -Wall -Wextra arrays.c -o arrays && ./arrays",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "array 5: conjunto  0, byte 16 de la línea"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

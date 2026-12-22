@@ -108,7 +108,7 @@ function explicarUso(estado: Estado, compilador: Compilador, { tipo }: Uso, comp
   if (compilador !== 'java') {
     return estado.enlazado
       ? 'Salta a la copia de su tipo que ha quedado en el programa.'
-      : 'Salta a la copia de su tipo. No hay que convertir nada: los argumentos van en los registros, como en cualquier otra función.';
+      : 'Salta a la copia de su tipo. No hay que convertir nada: los argumentos se pasan como en cualquier otra función.';
   }
   return LLAMADAS_DE_JAVA[tipo].sacar === null
     ? 'Un texto ya es un objeto y se pasa tal cual. Al volver, el método solo promete un `Comparable`, y hay que comprobar que es un `String`.'
@@ -145,6 +145,12 @@ function examinarUso(estado: Estado, compilador: Compilador, numero: number): Pi
   };
 }
 
+/** La copia de los textos es larga, y además no hace lo mismo en los dos lenguajes. */
+const loQueHaceConTextos = (compilador: Compilador): string =>
+  compilador === 'cpp'
+    ? 'Demasiadas para una línea: compara los textos y hace una copia del que gana'
+    : 'Demasiadas para una línea: compara los textos, devuelve el que gana sin copiar sus letras y libera el otro';
+
 function examinarCopia(estado: Estado, compilador: Compilador, hecha: CopiaHecha, padre: IdPieza): PiezaViva {
   const { id, tipo, archivo, copia } = hecha;
   const enPrograma = padre === `${compilador}/programa`;
@@ -159,14 +165,10 @@ function examinarCopia(estado: Estado, compilador: Compilador, hecha: CopiaHecha
       ? 'Otro archivo traía la misma función con el mismo nombre. El enlazador se ha quedado con aquella, y esta no llega al programa.'
       : enPrograma && iguales.length > 1
         ? `Había ${iguales.length} iguales, una por archivo, y ha quedado esta.`
-        : `La misma función con \`T\` cambiado por \`${copia.tipo}\`: el compilador ya sabe cómo se compara y en qué registros va.`,
+        : `La misma función con \`T\` cambiado por \`${copia.tipo}\`: el compilador ya sabe cómo se compara y cómo se pasa.`,
     cifras: [
       medida('Símbolo', `\`${copia.simbolo}\``),
-      medida(
-        'Instrucciones',
-        copia.instrucciones?.join('; ') ??
-          'Demasiadas para una línea: compara letra a letra y copia el texto',
-      ),
+      medida('Instrucciones', copia.instrucciones?.join('; ') ?? loQueHaceConTextos(compilador)),
     ],
     partes: [],
     relaciones: enPrograma
@@ -231,7 +233,9 @@ function examinarCuentas(estado: Estado, compilador: Compilador): PiezaViva {
     valor: deJava ? '1 método para todos' : contar(copias.length, 'copia', 'copias'),
     explicacion: deJava
       ? 'El método no crece. Lo que se repite es el trabajo alrededor de cada llamada.'
-      : 'Cada tipo nuevo cuesta otra copia. Usar dos veces el mismo tipo no cuesta nada más.',
+      : compilador === 'cpp'
+        ? 'Cada tipo nuevo cuesta otra copia en cada archivo que lo usa. Las repetidas se tiran al juntar el programa.'
+        : 'Cada tipo nuevo cuesta otra copia. Usar dos veces el mismo tipo no cuesta nada más.',
     cifras: [
       cuenta('Llamadas compiladas', String(usos.length)),
       medida(

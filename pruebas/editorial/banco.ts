@@ -51,7 +51,8 @@ const porDefecto = (modulo: Record<string, unknown>): unknown => modulo['default
 
 export async function abrirBanco(): Promise<Banco> {
   const configurar = getViteConfig(
-    { server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' },
+    // Sin recarga en vivo: abre siempre el mismo puerto, y dos bancos a la vez chocan en él.
+    { server: { middlewareMode: true, ws: false }, appType: 'custom', logLevel: 'error' },
     { logLevel: 'error' },
   );
   const servidor = await createViteServer(await configurar({ command: 'serve', mode: 'test' }));

@@ -1,0 +1,33 @@
+{
+  "id": "procedencia-de-punteros/iguales",
+  "titulo": "Dos preguntas sobre la misma dirección",
+  "archivos": [
+    "iguales.c",
+    "al-reves.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc-o2",
+      "titulo": "GCC con -O2",
+      "orden": "gcc -std=c23 -O2 iguales.c -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mismos bytes: 1, p == q: 0"
+        }
+      }
+    },
+    {
+      "id": "niveles",
+      "titulo": "Los dos programas, con dos compiladores y dos niveles",
+      "orden": "for f in iguales al-reves; do for c in gcc clang; do for o in -O0 -O2; do $c -std=c23 $o -w $f.c -o p && echo \"$f.c, $c $o: $(./p)\"; done; done; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "iguales.c, gcc -O2: mismos bytes: 1, p == q: 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

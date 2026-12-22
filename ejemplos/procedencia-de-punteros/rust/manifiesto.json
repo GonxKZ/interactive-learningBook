@@ -1,0 +1,45 @@
+{
+  "id": "procedencia-de-punteros/rust",
+  "titulo": "La procedencia en Rust",
+  "archivos": [
+    "vecinos.rs",
+    "marca.rs",
+    "expuesta.rs"
+  ],
+  "pasos": [
+    {
+      "id": "vecinos",
+      "titulo": "Sin optimizar y optimizado",
+      "orden": "rustc --edition 2024 -A warnings vecinos.rs -o p && echo \"sin optimizar: $(./p)\" && rustc --edition 2024 -A warnings -O vecinos.rs -o p && echo \"con -O: $(./p)\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con -O: 42"
+        }
+      }
+    },
+    {
+      "id": "marca",
+      "titulo": "Con -O",
+      "orden": "rustc --edition 2024 -O marca.rs -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "x: 11"
+        }
+      }
+    },
+    {
+      "id": "expuesta",
+      "titulo": "Con -O",
+      "orden": "rustc --edition 2024 -O expuesta.rs -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "x: 12"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

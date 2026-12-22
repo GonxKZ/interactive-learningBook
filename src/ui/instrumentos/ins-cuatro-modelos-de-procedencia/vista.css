@@ -1,0 +1,171 @@
+@layer componentes {
+  /* Con la letra al doble en un teléfono, la hoja se corre hacia los lados y no se deshace. */
+  .modelos {
+    overflow-x: auto;
+  }
+
+  .modelos-hoja {
+    inline-size: 100%;
+    min-inline-size: 17rem;
+    border-collapse: collapse;
+    background: var(--papel-elevado);
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1.25;
+    table-layout: fixed;
+  }
+
+  .modelos-hoja :is(th, td) {
+    box-sizing: border-box;
+    block-size: 1.625rem;
+    padding: 0 2px;
+    border-block-end: var(--trazo) solid var(--linea);
+    font-weight: var(--peso-normal);
+    text-align: start;
+    vertical-align: middle;
+  }
+
+  .modelos-hoja td,
+  .modelos-hoja thead th + th {
+    border-inline-start: var(--trazo) solid var(--linea);
+  }
+
+  .modelos-hoja td {
+    padding: 0;
+  }
+
+  .modelos-hoja :is(td > *, thead th > *) {
+    padding-inline: 2px;
+  }
+
+  .modelos-hoja thead th {
+    padding-inline: 0;
+    border-block-end: var(--trazo-firme) solid var(--linea-firme);
+    vertical-align: bottom;
+  }
+
+  .modelos-hoja thead th:first-child {
+    inline-size: 23%;
+    padding-inline: 2px;
+    color: var(--tinta-secundaria);
+  }
+
+  .modelos-hoja thead th:nth-child(2) {
+    inline-size: 24.5%;
+  }
+
+  .modelos-hoja thead th:last-child {
+    inline-size: 20%;
+  }
+
+  .modelos-hoja tfoot {
+    border-block-start: var(--trazo-firme) solid var(--linea-firme);
+    color: var(--tinta-secundaria);
+  }
+
+  .modelos-nombre {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* Va aparte del nombre para que el tachado no llegue hasta él. */
+  .modelos-nombre small {
+    display: inline-block;
+    inline-size: 100%;
+    color: var(--tinta-secundaria);
+    font-size: inherit;
+    font-weight: var(--peso-normal);
+  }
+
+  /* El modelo que ha dejado de responder se tacha: no depende del color. */
+  .modelos-nombre[data-parado] {
+    background: var(--papel-hundido);
+    text-decoration: line-through;
+  }
+
+  .modelos-nombre[data-parado] small {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .modelos-hoja tbody tr {
+    color: var(--tinta-secundaria);
+  }
+
+  .modelos-hoja tbody tr[data-hecho] {
+    color: var(--tinta);
+  }
+
+  .modelos-hoja tr[aria-current] {
+    background: var(--acento-tenue);
+    box-shadow: inset var(--trazo-firme) 0 0 var(--acento);
+  }
+
+  .modelos-hoja tbody td {
+    padding-inline: 2px;
+  }
+
+  .modelos-hoja tbody td:has(> .modelos-apunte) {
+    padding: 0;
+  }
+
+  .modelos-hoja code {
+    padding: 0;
+    background: none;
+    font-family: var(--letra-codigo);
+    font-size: inherit;
+    white-space: nowrap;
+  }
+
+  .modelos-en-c {
+    display: none;
+  }
+
+  .modelos-apunte {
+    display: grid;
+    align-items: center;
+    min-block-size: 1.5rem;
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .modelos-hoja tbody .modelos-antes {
+    padding: 0;
+    color: var(--tinta-secundaria);
+  }
+
+  .modelos-hoja tbody .modelos-falta {
+    padding: 0;
+    text-decoration: underline double;
+    text-underline-offset: 2px;
+  }
+
+  /* En una página ancha cabe la instrucción tal como se escribe en C. */
+  @container vista (min-width: 27rem) {
+    .modelos-hoja thead th:first-child,
+    .modelos-hoja th[scope='row'],
+    .modelos-hoja tbody td,
+    .modelos-hoja .modelos-nombre,
+    .modelos-hoja .modelos-apunte {
+      padding-inline: var(--e1);
+    }
+
+    .modelos-hoja thead th:first-child {
+      inline-size: 36%;
+    }
+
+    .modelos-hoja thead th:nth-child(2) {
+      inline-size: 18%;
+    }
+
+    .modelos-hoja thead th:last-child {
+      inline-size: 17%;
+    }
+
+    .modelos-corto {
+      display: none;
+    }
+
+    .modelos-en-c {
+      display: inline;
+    }
+  }
+}

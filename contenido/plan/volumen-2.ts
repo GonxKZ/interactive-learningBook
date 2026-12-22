@@ -3135,7 +3135,7 @@ const procedenciaDePunteros = planificar({
     {
       id: 'optimizaciones-que-chocan',
       compromiso:
-        'Seguir el ejemplo de Ralf Jung en el que tres optimizaciones correctas por separado producen juntas un programa que imprime lo que el original no podía imprimir.',
+        'Cambiar en un programa un entero por otro que vale lo mismo, ver que imprime otra cosa y explicar por qué dos optimizaciones que parecen correctas no pueden estar permitidas a la vez, como contó Ralf Jung.',
     },
     {
       id: 'procedencia-en-llvm',

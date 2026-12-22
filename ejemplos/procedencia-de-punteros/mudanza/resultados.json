@@ -1,0 +1,46 @@
+{
+  "id": "procedencia-de-punteros/mudanza",
+  "huella": "88f2007058cc20f9d95373cb78061cd5c93ac8f4d80d2764efbc7d86eb6a6dbc",
+  "huellas": {
+    "manifiesto": "971e9132e9ecf86e42bf0fdc47e76a35e8fded32d4adc5bb354e6c4cca977e3d",
+    "archivos": [
+      {
+        "nombre": "crece.c",
+        "huella": "6a4ec5af604dd55834bcaf73aa0f496a96e2f3a365f8194bc191f23e789414e7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T07:18:43.338Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "clang-o2",
+      "orden": "clang -std=c23 -O2 crece.c -o crece && ./crece",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "primera: 5, notas[0]: 9\n",
+      "errores": ""
+    },
+    {
+      "id": "niveles",
+      "orden": "for c in gcc clang; do for o in -O0 -O2; do $c -std=c23 $o -w crece.c -o p && echo \"crece.c, $c $o: $(./p)\"; done; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "crece.c, gcc -O0: primera: 9, notas[0]: 9\ncrece.c, gcc -O2: primera: 9, notas[0]: 9\ncrece.c, clang -O0: primera: 9, notas[0]: 9\ncrece.c, clang -O2: primera: 5, notas[0]: 9\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso",
+      "orden": "gcc -std=c23 -O2 -Wall -c crece.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "crece.c: In function ‘main’:\ncrece.c:12:5: warning: pointer ‘primera’ may be used after ‘realloc’ [-Wuse-after-free]\n   12 |     printf(\"primera: %d, notas[0]: %d\\n\", *primera, notas[0]);\n      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\ncrece.c:7:13: note: call to ‘realloc’ here\n    7 |     notas = realloc(notas, 8 * sizeof *notas);\n      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\ncrece.c:10:14: warning: pointer ‘primera’ may be used after ‘realloc’ [-Wuse-after-free]\n   10 |     *primera = 5;\n      |     ~~~~~~~~~^~~\ncrece.c:7:13: note: call to ‘realloc’ here\n    7 |     notas = realloc(notas, 8 * sizeof *notas);\n      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"
+    }
+  ]
+}

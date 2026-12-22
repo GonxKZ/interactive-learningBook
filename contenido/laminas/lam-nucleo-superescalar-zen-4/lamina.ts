@@ -13,6 +13,7 @@ const lamina: Lamina = {
     'AMD publica las cantidades y las conexiones principales, y no cómo es cada circuito por dentro.',
     'Dibuja un solo hilo. Con dos, el búfer de reordenación se parte por la mitad y las unidades se comparten.',
     'No dibuja la traducción de direcciones ni la caché de nivel 2 y las siguientes.',
+    'El predictor está dibujado sin escala. Lo lleno que se ve el búfer en cada paso es un ejemplo, menos cuando llega a las 320 entradas.',
   ],
   fuentes: [amd('§2.4 y fig. 4, págs. 15 y 16'), amd('§2.10, págs. 32 a 34'), agner('§24, págs. 248 a 253')],
   piezas: [
@@ -201,6 +202,12 @@ const lamina: Lamina = {
           categoria: 'implementacion',
           cita: amd('§2.10.1, pág. 33'),
         },
+        {
+          nombre: 'Sitios',
+          valor: '24 en cada cola',
+          categoria: 'implementacion',
+          matiz: 'según la descripción de Zen 4 que lleva LLVM 21, porque AMD no lo publica',
+        },
       ],
       cita: amd('§2.10.1, pág. 33'),
     },
@@ -242,13 +249,20 @@ const lamina: Lamina = {
       nombre: 'ALU0',
       categoria: 'implementacion',
       queEs: 'Suma, resta y compara como las otras tres. Además divide y resuelve saltos.',
-      porQue: 'El único divisor de enteros está aquí, y dos divisiones seguidas apenas se solapan.',
+      porQue:
+        'El único divisor de enteros está aquí, y una división no puede empezar hasta varios ciclos después de la anterior.',
       cifras: [
         {
           nombre: 'Dividir',
           valor: '8 ciclos y uno más por cada 9 bits del cociente',
           categoria: 'implementacion',
           cita: amd('§2.10.2, pág. 33'),
+        },
+        {
+          nombre: 'Empezar otra división',
+          valor: '6 ciclos después con 32 bits; con 64, de 7 a 12',
+          categoria: 'implementacion',
+          cita: { recurso: 'agner-fog-2025-instruction-tables', lugar: '«AMD Zen 4», pág. 127' },
         },
       ],
       cita: amd('§2.10.2, pág. 33'),

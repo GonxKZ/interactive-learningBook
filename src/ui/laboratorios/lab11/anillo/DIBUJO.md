@@ -40,7 +40,23 @@ el peine entero se corre.
 | `viajes` | El contador del centro del círculo |
 | `perdidas` | Una bandeja vacía al final de los álbumes, donde caen los contornos de las fotos perdidas |
 
-Los hilos del círculo no son piezas: son la relación `apunta` de cada foto con su punto.
+Cada hilo del círculo es la relación `apunta` de una foto con su punto. No se toca por separado.
+
+## De qué está hecho y en qué orden se descompone
+
+El reparto es una idea, así que es de papel: la corona es un disco recortado, los tramos son gajos sueltos encajados
+en él, los álbumes son cuadernos cosidos y las fotos, cromos. La única luz es la de las fotos que están viajando.
+
+1. El disco se levanta y se ve que son gajos. «Cada gajo va del punto anterior a este, y es del servidor que puso
+   el punto.»
+2. Los gajos se separan por servidor: los ocho de Lugo se apilan a un lado y se ve cuánto suman entre todos. «Uno
+   es ancho y otro estrecho. Sumados, se compensan.»
+3. Se abre un punto: sale la tira con su nombre, `lugo-3`, los dieciséis bytes de su MD5 y los cuatro primeros
+   recortados, que son su ángulo.
+4. Se coge una foto: sale su propia tira, `foto-17`, con sus cuatro bytes. Un hilo la une al primer punto que hay
+   detrás. Girar el disco con el dedo enseña que el hilo salta de punto cuando se llega al siguiente.
+5. Con copias, el mismo hilo sigue hasta el segundo y el tercer servidor distinto. Si pasa por un punto de una
+   máquina que ya tiene copia, se lo salta y deja escrito por qué.
 
 ## Lo que se toca
 

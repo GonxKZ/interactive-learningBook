@@ -4,7 +4,7 @@
  */
 import type { IdPieza } from '../../compartido/identificadores.ts';
 import { registrar } from '../../laboratorios/nucleo/motor.ts';
-import type { Escenario, FichaDeLaboratorio, Finales, Invariante } from '../../laboratorios/nucleo/motor.ts';
+import type { Escenario, FichaDeMesa, Finales, Invariante } from '../../laboratorios/nucleo/motor.ts';
 import { byteDelDisco } from '../comun-discos/disco.ts';
 import { INODO_RAIZ, bloquesDelInodo } from '../comun-discos/ext2.ts';
 import { cuenta, enTexto } from '../comun-discos/numeros.ts';
@@ -122,7 +122,7 @@ const motor = {
   invariantes,
 } as const;
 
-const ficha: FichaDeLaboratorio = {
+const ficha: FichaDeMesa = {
   id: ID,
   titulo: 'Del nombre al byte',
   resumen: 'Un disco entero de 64 bloques en el que hay que encontrar un archivo sabiendo solo su ruta.',
@@ -200,7 +200,7 @@ const escenarios: readonly [
     horizonte: 6,
     fotogramas: [0, 6],
     prediccion: {
-      pregunta: 'Lo que ya ha leído sigue en la memoria. ¿Cuántas veces más tiene que ir al disco?',
+      pregunta: '¿Cuántas veces más tiene que ir al disco, si lo que ya ha leído sigue en la memoria?',
       opciones: LECTURAS_DESPUES,
       segun: 'esta-historia',
       correcta: ([{ estado }]: Finales<Estado>) =>

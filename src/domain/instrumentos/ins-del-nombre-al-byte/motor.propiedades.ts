@@ -1,5 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { expect } from 'vitest';
+import { probarAccionesDelLector } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
 import type { Accion, Estado } from './camino.ts';
 import { instrumento } from './instrumento.ts';
 
@@ -30,6 +31,8 @@ const accion: fc.Arbitrary<Accion> = fc.oneof(
   { weight: 1, arbitrary: fc.record({ tipo: fc.constant('pedir' as const), ruta }) },
   { weight: 1, arbitrary: fc.constant({ tipo: 'olvidar' as const }) },
 );
+
+probarAccionesDelLector(instrumento, accion);
 
 /** Una de cada tantas veces se deja que el núcleo elija: así las historias llegan a alguna parte. */
 const dar = (estado: Estado, pedida: Accion): Estado => {

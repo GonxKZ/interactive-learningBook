@@ -46,7 +46,7 @@ export function nombresDelInodo(disco: NombreDeDisco, numero: number): string {
     return papel.clase === 'datos' && inodoDelDisco(disco, papel.inodo).tipo === 'directorio';
   })
     .flatMap((bloque) => entradasDelBloque(disco, bloque))
-    .filter(({ inodo, nombre }) => inodo === numero && nombre !== '.' && nombre !== '..')
+    .filter(({ inodo, nombre }) => inodo === numero && !['.', '..'].includes(nombre))
     .map(({ nombre }) => nombre);
   return nombres.join(' y ');
 }
@@ -342,7 +342,7 @@ function entradasVivas(disco: NombreDeDisco, bloque: number): readonly PiezaViva
       hoja({
         id: `${padre}/entrada-${posicion - bloque * BYTES_DE_UN_BLOQUE}`,
         padre,
-        nombre,
+        nombre: `Entrada \`${nombre}\``,
         valor: `Inodo ${inodo}`,
         explicacion: `Un nombre de ${cuenta(nombre.length, 'letra', 'letras')} y un número de inodo. La entrada siguiente está ${enTexto(ocupa)} bytes más allá.`,
         relaciones: [
@@ -455,8 +455,10 @@ function rotulo(disco: NombreDeDisco, papel: Papel): Rotulo {
 
 const PRIMEROS_BYTES = 16;
 
-function bloqueVivo(estado: Estado, bloque: number): PiezaViva {
-  const { disco, enMemoria } = estado;
+/** Un bloque, menos lo único que cambia al leer: si ya está en la memoria. */
+type BloqueFijo = Omit<PiezaViva, 'valor'>;
+
+function bloqueFijo(disco: NombreDeDisco, bloque: number, partes: readonly PiezaViva[]): BloqueFijo {
   const papel = papelDelBloque(disco, bloque);
   const posicion = bloque * BYTES_DE_UN_BLOQUE;
   const cifras: Cifra[] = [
@@ -474,29 +476,49 @@ function bloqueVivo(estado: Estado, bloque: number): PiezaViva {
     id: `bloque-${bloque}`,
     padre: null,
     ...rotulo(disco, papel),
-    valor: enMemoria.includes(bloque) ? 'En la memoria' : 'En el disco',
     cifras,
-    partes: partesDelBloque(disco, bloque, papel).map(({ id }) => id),
+    partes: partes.map(({ id }) => id),
     relaciones: [],
   };
 }
 
 // — Buscar una pieza por su identificador ———————————————————————————————————————
 
-const FORMA = /^(bloque|inodo)-(0|[1-9]\d*)(\/.+)?$/u;
+/** Todo lo que se sabe del disco sin haberlo leído. El disco no cambia, así que se averigua una vez. */
+interface Plano {
+  readonly bloques: ReadonlyMap<IdPieza, { readonly numero: number; readonly fijo: BloqueFijo }>;
+  readonly interiores: ReadonlyMap<IdPieza, PiezaViva>;
+}
+
+function levantarPlano(disco: NombreDeDisco): Plano {
+  const conPartes = BLOQUES.map((numero) => {
+    const partes = partesDelBloque(disco, numero, papelDelBloque(disco, numero));
+    return { numero, partes, fijo: bloqueFijo(disco, numero, partes) };
+  });
+  const { inodos } = leerSuperbloque(disco);
+  const dentroDeInodos = Array.from({ length: inodos }, (_, i) =>
+    partesDelInodo(inodoDelDisco(disco, i + 1)),
+  ).flat();
+  const interiores = [...conPartes.flatMap(({ partes }) => partes), ...dentroDeInodos];
+  return {
+    bloques: new Map(conPartes.map(({ numero, fijo }) => [fijo.id, { numero, fijo }])),
+    interiores: new Map(interiores.map((pieza) => [pieza.id, pieza])),
+  };
+}
+
+const planos = new Map<NombreDeDisco, Plano>();
+
+function planoDe(disco: NombreDeDisco): Plano {
+  const plano = planos.get(disco) ?? levantarPlano(disco);
+  planos.set(disco, plano);
+  return plano;
+}
 
 export function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
   if (id === 'nucleo') return nucleo(estado);
-  const [, clase, cifras = '', dentro] = FORMA.exec(id) ?? [];
-  const { disco } = estado;
-  const numero = Number(cifras);
-  if (clase === 'bloque') {
-    if (numero >= BLOQUES_DEL_DISCO) return null;
-    if (dentro === undefined) return bloqueVivo(estado, numero);
-    const partes = partesDelBloque(disco, numero, papelDelBloque(disco, numero));
-    return partes.find((parte) => parte.id === id) ?? null;
-  }
-  if (clase !== 'inodo' || numero < 1 || numero > leerSuperbloque(disco).inodos) return null;
-  if (dentro === undefined) return inodoVivo(disco, numero);
-  return partesDelInodo(inodoDelDisco(disco, numero)).find((parte) => parte.id === id) ?? null;
+  const { bloques, interiores } = planoDe(estado.disco);
+  const bloque = bloques.get(id);
+  if (bloque === undefined) return interiores.get(id) ?? null;
+  const leido = estado.enMemoria.includes(bloque.numero);
+  return { ...bloque.fijo, valor: leido ? 'En la memoria' : 'En el disco' };
 }

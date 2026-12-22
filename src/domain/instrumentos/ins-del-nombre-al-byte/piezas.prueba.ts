@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import { iniciar, reducir, siguiente } from './camino.ts';
 import type { Estado } from './camino.ts';
-import { examinar, piezas } from './piezas.ts';
+import { examinar, letra, nombresDelInodo, piezas } from './piezas.ts';
 
 const pasos = (estado: Estado, cuantos: number): Estado => {
   let actual = estado;
@@ -114,6 +114,69 @@ describe('cada bloque', () => {
 });
 
 describe('dentro de los bloques', () => {
+  const enFilas = (estado: Estado, id: string): readonly string[] =>
+    pieza(estado, id).partes.map((parte) => {
+      const { nombre, valor } = pieza(estado, parte);
+      return `${nombre}: ${valor}`;
+    });
+
+  test('están los datos que da dumpe2fs de cada zona', () => {
+    expect(enFilas(sencillo, 'bloque-0')).toEqual([
+      'La firma: 0xEF53',
+      'Bytes por bloque: 4096',
+      'Bytes por inodo: 256',
+      'Bloques libres: 33 de 64',
+      'Inodos libres: 18 de 32',
+    ]);
+    expect(enFilas(sencillo, 'bloque-1')).toEqual([
+      'Dónde está el mapa de bloques: Bloque 2',
+      'Dónde está el mapa de inodos: Bloque 3',
+      'Dónde empieza la tabla de inodos: Bloque 4',
+    ]);
+    expect(pieza(sencillo, 'bloque-2').explicacion).toContain('Aquí hay 31 a uno y 33 a cero.');
+    expect(pieza(sencillo, 'bloque-3').explicacion).toContain('Aquí hay 14 a uno y 18 a cero.');
+  });
+
+  test('están los campos de un inodo, con sus punteros', () => {
+    expect(enFilas(sencillo, 'inodo-13')).toEqual([
+      'Tipo y permisos: Archivo, permisos 0644',
+      'Tamaño: 5 bytes',
+      'Cuántos nombres tiene: 1',
+      'Última modificación: 1\u202F700\u202F000\u202F000 segundos desde 1970',
+      'Puntero directo 0: Bloque 12',
+    ]);
+    expect(enFilas(sencillo, 'inodo-14').slice(-2)).toEqual([
+      'Puntero directo 11: Bloque 24',
+      'Puntero indirecto: Bloque 25',
+    ]);
+    expect(enFilas(conEnlaces, 'inodo-15').at(-1)).toBe('La ruta a la que lleva: apuntes/nota.txt');
+    expect(enFilas(sencillo, 'bloque-25')).toEqual([
+      'Puntero al trozo 12: Bloque 26',
+      'Puntero al trozo 13: Bloque 27',
+      'Puntero al trozo 14: Bloque 28',
+      'Puntero al trozo 15: Bloque 29',
+      'Puntero al trozo 16: Bloque 30',
+    ]);
+    expect(enFilas(sencillo, 'bloque-11')).toEqual([
+      'Entrada `.`: Inodo 12',
+      'Entrada `..`: Inodo 2',
+      'Entrada `nota.txt`: Inodo 13',
+      'Entrada `numeros.txt`: Inodo 14',
+    ]);
+  });
+
+  test('un inodo dice en qué byte del disco empieza', () => {
+    expect(pieza(sencillo, 'inodo-13').cifras).toEqual([
+      { nombre: 'empieza en el byte', valor: '19\u202F456', categoria: 'observacion' },
+    ]);
+  });
+
+  test('un archivo con dos nombres enseña los dos', () => {
+    expect(nombresDelInodo('con-enlaces', 13)).toBe('idea.txt y nota.txt');
+    expect(nombresDelInodo('sencillo', 2)).toBe('raíz');
+    expect(nombresDelInodo('sencillo', 12)).toBe('apuntes');
+  });
+
   test('el superbloque dice cuánto mide un inodo', () => {
     expect(pieza(sencillo, 'bloque-0/bytes-por-inodo')).toMatchObject({ padre: 'bloque-0', valor: '256' });
     expect(pieza(sencillo, 'bloque-0/firma').valor).toBe('0xEF53');
@@ -182,11 +245,16 @@ describe('dentro de los bloques', () => {
       'bloque-11/entrada-40',
     ]);
     expect(pieza(sencillo, 'bloque-11/entrada-24')).toMatchObject({
-      nombre: 'nota.txt',
+      nombre: 'Entrada `nota.txt`',
       valor: 'Inodo 13',
+      explicacion: 'Un nombre de 8 letras y un número de inodo. La entrada siguiente está 16 bytes más allá.',
       relaciones: [expect.objectContaining({ tipo: 'apunta', hacia: 'inodo-13' })],
     });
   });
+});
+
+test('solo es letra lo que se puede imprimir', () => {
+  expect([32, 33, 104, 126, 127, 10].map(letra)).toEqual([null, '!', 'h', '~', null, null]);
 });
 
 test('lo que no existe no se puede examinar', () => {

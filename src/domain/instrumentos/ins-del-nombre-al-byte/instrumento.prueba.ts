@@ -174,6 +174,21 @@ describe('las escenas', () => {
   test('la explicación cuenta los bloques que se han leído de verdad', () => {
     const { prediccion } = escena('cuantas-lecturas');
     expect(prediccion?.explicacion([final('cuantas-lecturas')])).toContain('0, 1, 4, 6, 11 y 12');
+    expect(escena('el-segundo-archivo').prediccion?.explicacion([final('el-segundo-archivo')])).toContain(
+      'para el bloque 13,',
+    );
+    expect(escena('un-enlace-duro').prediccion?.explicacion([final('un-enlace-duro')])).toContain(
+      'dos entradas con el número 13.',
+    );
+  });
+
+  test('si el final fuera otro, la respuesta también', () => {
+    const { prediccion: enlace } = escena('un-enlace-duro');
+    expect(enlace?.correcta([final('el-segundo-archivo')])).toBe(1);
+    const { prediccion: segundo } = escena('el-segundo-archivo');
+    const sinLeer = { ...final('el-segundo-archivo').estado, lecturas: 0 };
+    const respuesta = segundo?.correcta([{ estado: sinLeer, terminada: true }]) ?? -1;
+    expect(segundo?.opciones[respuesta]).toBe('Ninguna');
   });
 });
 
@@ -191,5 +206,6 @@ describe('los invariantes', () => {
     if (estado.desenlace?.clase !== 'encontrado') throw new Error('no ha llegado');
     expect(seCumplen({ ...estado, desenlace: { ...estado.desenlace, byte: 0 } })).toBe(false);
     expect(seCumplen({ ...estado, desenlace: { ...estado.desenlace, inodo: 14 } })).toBe(false);
+    expect(seCumplen({ ...estado, desenlace: { ...estado.desenlace, bloque: 13 } })).toBe(false);
   });
 });

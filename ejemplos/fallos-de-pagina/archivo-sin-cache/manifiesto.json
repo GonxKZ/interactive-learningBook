@@ -1,0 +1,21 @@
+{
+  "id": "fallos-de-pagina/archivo-sin-cache",
+  "titulo": "Leer un archivo del disco a base de fallos de página",
+  "archivos": [
+    "leer.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Leer 10 MiB de un archivo del sistema",
+      "orden": "gcc -std=gnu23 -Wall -O2 leer.c -o leer && ./leer /usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^del disco, sin adelantarse +0 menores 2560 mayores"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

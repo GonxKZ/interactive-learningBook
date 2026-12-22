@@ -1,0 +1,29 @@
+{
+  "id": "objetos-y-valores/huecos",
+  "huella": "ed1ec0f11153ad29b83756068ad3d7fa472c98c85b65412358e54913ed2641ec",
+  "huellas": {
+    "manifiesto": "b154e031d0f2dfa02f9cc494a1335af0c12df804d85946ba4715eac05f0232ea",
+    "archivos": [
+      {
+        "nombre": "huecos.c",
+        "huella": "0f44006418e3106a9257c85fa297ceea777d9893a6791571c16fd478a19b277f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:50:43.301Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra huecos.c -o huecos && ./huecos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a en 0, b en 8, c en 16\nsizeof: 24\n",
+      "errores": ""
+    }
+  ]
+}

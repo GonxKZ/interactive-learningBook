@@ -49,7 +49,7 @@ function examinarObjeto({ letra, inicio, mide, pedido, escrito }: Objeto): Pieza
     padre: 'objetos',
     nombre: `Objeto ${letra}`,
     valor: `${bytes(pedido)}, ${escrito ? 'escrito' : 'sin escribir'}`,
-    explicacion: `Va del byte ${cifra(inicio)} al ${cifra(inicio + mide - 1)}. La arena no guarda esta ficha en ningún sitio, solo la guardas tú al apuntar su dirección.`,
+    explicacion: `Va del byte ${cifra(inicio)} al ${cifra(inicio + mide - 1)}. La arena no apunta en ningún sitio que existe. Solo lo sabe quien guardó su dirección.`,
     cifras: [{ nombre: 'Se pierde al redondear', valor: bytes(mide - pedido), categoria: 'ilustracion' }],
     partes: [],
     relaciones: [

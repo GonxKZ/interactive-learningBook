@@ -31,7 +31,7 @@ const tramosDe = (paginas: readonly number[]): readonly string[] => [
 
 function alPedir({ objeto, avance, antes, despues }: Suceso & { tipo: 'pide' }): Narracion {
   const { letra, inicio, mide, pedido } = objeto;
-  const redondeo = mide === pedido ? '' : `, redondeados a ${cifra(mide)}`;
+  const redondeo = mide === pedido ? '' : `, redondead${pedido === 1 ? 'o' : 'os'} a ${cifra(mide)}`;
   const mas = despues - antes;
   const permiso =
     mas === 0
@@ -48,18 +48,20 @@ function alPedir({ objeto, avance, antes, despues }: Suceso & { tipo: 'pide' }):
   };
 }
 
+function losMarcos(paginas: number, nuevos: number): string {
+  if (nuevos === 0)
+    return paginas === 1
+      ? 'La página ya tenía marco, y no hace falta más.'
+      : 'Todas tenían marco, y no hace falta más.';
+  if (paginas === 1) return 'La página no tenía marco, y llega con un fallo de página.';
+  if (nuevos === 1) return 'Una no tenía marco, y llega con un fallo de página.';
+  return `${nuevos === paginas ? 'Ninguna tenía' : `${nuevos} no tenían`} marco, y cada una llega con un fallo de página.`;
+}
+
 function alEscribir({ objeto, paginas, nuevas }: Suceso & { tipo: 'escribe' }): Narracion {
   const donde = paginas === 1 ? 'que está en una sola página' : `que ocupa ${paginas} páginas`;
-  let marcos = `${nuevas.length} no tenían marco, y cada una llega con un fallo de página.`;
-  if (nuevas.length === 0)
-    marcos =
-      paginas === 1 ? 'Ya tenía marco, y no hace falta más.' : 'Todas tenían marco, y no hace falta más.';
-  else if (nuevas.length === 1)
-    marcos = `${paginas === 1 ? 'No' : 'Una no'} tenía marco, y llega con un fallo de página.`;
-  else if (nuevas.length === paginas)
-    marcos = 'Ninguna tenía marco, y cada una llega con un fallo de página.';
   return {
-    texto: `El programa escribe \`${objeto.letra}\` entero, ${donde}. ${marcos}`,
+    texto: `El programa escribe \`${objeto.letra}\` entero, ${donde}. ${losMarcos(paginas, nuevas.length)}`,
     piezas: [
       `objeto-${objeto.letra}`,
       ...(nuevas.length === 0 ? [] : ['residente']),
@@ -69,21 +71,28 @@ function alEscribir({ objeto, paginas, nuevas }: Suceso & { tipo: 'escribe' }): 
   };
 }
 
-const enFila = (letras: readonly string[]): string => {
-  const nombres = letras.map((letra) => `\`${letra}\``);
-  const ultima = nombres.pop() ?? '';
-  return nombres.length === 0 ? ultima : `${nombres.join(', ')} y ${ultima}`;
-};
+/** Con más objetos que estos se dice cuántos son, y no cómo se llaman. */
+const MUCHOS = 4;
 
-function alRetroceder({ tipo, avance, sueltos }: Suceso & { tipo: 'vuelve' | 'vacia' }): Narracion {
+const FILA = new Intl.ListFormat('es');
+const enFila = (letras: readonly string[]): string => FILA.format(letras.map((letra) => `\`${letra}\``));
+
+function alRetroceder({
+  tipo,
+  avance,
+  sueltos,
+  habiaMarca,
+}: Suceso & { tipo: 'vuelve' | 'vacia' }): Narracion {
   const donde = tipo === 'vacia' ? 'La arena se vacía' : 'La arena vuelve a la marca';
-  const quien =
-    sueltos.length === 0
-      ? 'No había nada que soltar'
-      : `De golpe ${sueltos.length === 1 ? 'deja' : 'dejan'} de contar ${sueltos.length > 4 ? `${sueltos.length} objetos` : enFila(sueltos)}`;
+  const quien = sueltos.length > MUCHOS ? `${sueltos.length} objetos` : enFila(sueltos);
   return {
-    texto: `${donde} y el avance pasa a ${cifra(avance)}. ${quien}, y los marcos se quedan donde estaban.`,
-    piezas: sueltos.length === 0 ? [] : ['avance', 'objetos', ...sueltos.map((letra) => `objeto-${letra}`)],
+    texto: `${donde} y el avance pasa a ${cifra(avance)}. ${sueltos.length === 1 ? 'Deja' : 'Dejan'} de contar ${quien}, y los marcos se quedan donde estaban.`,
+    piezas: [
+      'avance',
+      'objetos',
+      ...sueltos.map((letra) => `objeto-${letra}`),
+      ...(habiaMarca ? ['marca'] : []),
+    ],
   };
 }
 
@@ -125,6 +134,8 @@ export function narrar(suceso: Suceso): Narracion {
       };
     case 'medida-imposible':
       return { texto: 'Aquí se piden bytes enteros, al menos 1.' };
+    case 'en-la-marca':
+      return { texto: 'El avance ya estaba en la marca, así que no se suelta nada.', piezas: ['marca'] };
     case 'sin-marca':
       return { texto: 'No hay ninguna marca apuntada a la que volver.' };
     case 'marca-repetida':

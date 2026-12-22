@@ -39,6 +39,7 @@ function alPartir(bloque: Bloque): Narracion {
       idDeBloque({ inicio: segunda, orden }),
       `orden-${bloque.orden}`,
       `orden-${orden}`,
+      'listas',
       'terreno',
     ],
   };
@@ -58,6 +59,7 @@ function alJuntar(bloque: Bloque, sigue: boolean): Narracion {
       idDeBloque(bloque),
       `orden-${orden}`,
       `orden-${bloque.orden}`,
+      'listas',
       'terreno',
     ],
   };
@@ -86,7 +88,7 @@ export function narrar(suceso: Suceso): Narracion {
           : `Había pedido ${dueno.kib}, y ${sobra} se pierde${sobra === 1 ? '' : 'n'} dentro.`;
       return {
         texto: `\`${dueno.letra}\` se lleva los ${kibDe(bloque.orden)} KiB que empiezan en el KiB ${empiezaEn(bloque.inicio)}. ${cuenta}`,
-        piezas: [idDeBloque(bloque), `orden-${bloque.orden}`, 'terreno'],
+        piezas: [idDeBloque(bloque), `orden-${bloque.orden}`, 'listas', 'terreno'],
       };
     }
     case 'libera': {
@@ -98,7 +100,7 @@ export function narrar(suceso: Suceso): Narracion {
           : `Su pareja es la que empieza en el KiB ${empiezaEn(pareja(bloque.inicio, bloque.orden))}, y no está libre entera.`;
       return {
         texto: `\`${dueno.letra}\` libera los ${kibDe(bloque.orden)} KiB que empiezan en el KiB ${empiezaEn(bloque.inicio)}. ${despues}`,
-        piezas: [idDeBloque(bloque), `orden-${bloque.orden}`, 'terreno'],
+        piezas: [idDeBloque(bloque), `orden-${bloque.orden}`, 'listas', 'terreno'],
       };
     }
     case 'junta':

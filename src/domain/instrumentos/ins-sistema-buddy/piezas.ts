@@ -22,17 +22,14 @@ function loQueEspera(bloque: Bloque, { bloques, tarea }: Estado): RelacionViva |
   const dentro = bloques.filter(({ inicio }) => inicio >= desde && inicio < hasta);
   const suya = dentro.find(({ orden }) => orden === bloque.orden);
   if (suya) {
-    const cuando =
-      suya.dueno !== null
-        ? 'Cuando quede libre se juntarán'
-        : tarea?.tipo === 'repartir'
-          ? 'Acaban de separarse, y volverán a juntarse cuando las dos estén libres'
-          : 'Las dos están libres y en el próximo paso se juntan';
-    return {
-      tipo: 'espera',
-      hacia: idDeBloque(suya),
-      explicacion: `Es su pareja. ${cuando} en un bloque de ${kibDe(bloque.orden + 1)} KiB.`,
-    };
+    const grande = `un bloque de ${kibDe(bloque.orden + 1)} KiB`;
+    let cuando = `Cuando quede libre se juntarán en ${grande}.`;
+    if (suya.dueno === null)
+      cuando =
+        tarea?.tipo === 'repartir'
+          ? `Acaban de separarse, y volverán a ser ${grande} cuando las dos estén libres.`
+          : `También está libre, y en el próximo paso serán ${grande}.`;
+    return { tipo: 'espera', hacia: idDeBloque(suya), explicacion: `Es su pareja. ${cuando}` };
   }
   const estorbo = dentro.find(({ dueno }) => dueno !== null) ?? dentro[0];
   if (!estorbo) return null;

@@ -54,12 +54,17 @@ export type Suceso =
       readonly nuevas: readonly number[];
     }
   | { readonly tipo: 'marca'; readonly avance: number }
-  | { readonly tipo: 'vuelve' | 'vacia'; readonly avance: number; readonly sueltos: readonly string[] }
+  | {
+      readonly tipo: 'vuelve' | 'vacia';
+      readonly avance: number;
+      readonly sueltos: readonly string[];
+      readonly habiaMarca: boolean;
+    }
   | { readonly tipo: 'entrega'; readonly paginas: readonly number[] }
   | { readonly tipo: 'no-cabe'; readonly bytes: number; readonly quedan: number }
   | { readonly tipo: 'no-existe' | 'ya-escrito'; readonly letra: string }
   | { readonly tipo: 'nada-que-entregar'; readonly hayMarcos: boolean }
-  | { readonly tipo: 'medida-imposible' | 'sin-marca' | 'marca-repetida' | 'ya-vacia' };
+  | { readonly tipo: 'medida-imposible' | 'en-la-marca' | 'sin-marca' | 'marca-repetida' | 'ya-vacia' };
 
 const ABECEDARIO = 'abcdefghijklmnopqrstuvwxyz';
 
@@ -119,7 +124,11 @@ function retroceder(estado: Estado, avance: number, tipo: 'vuelve' | 'vacia'): T
       marca: null,
       objetos: estado.objetos.filter(({ inicio }) => inicio < avance),
     },
-    sucesos: [{ tipo, avance, sueltos }],
+    sucesos: [
+      sueltos.length === 0
+        ? { tipo: 'en-la-marca' }
+        : { tipo, avance, sueltos, habiaMarca: estado.marca !== null },
+    ],
   };
 }
 

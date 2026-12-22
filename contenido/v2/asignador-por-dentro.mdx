@@ -294,7 +294,7 @@ La **estrategia** es lo que se espera conseguir. Con la lista ordenada por direc
 
 Aquel repaso era también una protesta, porque se había cuidado mucho el mecanismo y poco lo demás <F id="04-paper-1995-wilson-alloc-1995" en="pág. 1" />. Nuestra tabla da un motivo para quejarse. Con el árbol más rápido del mundo, el peor ajuste seguiría necesitando más del doble de memoria.
 
-Mantener la lista ordenada tiene un coste que la tabla no cuenta. `politicas/asignador.c` la recorre entera en cada `liberar` para encontrar su sitio. Ginger Bill enseña a cambiar esa lista por un árbol equilibrado, con lo que la misma política se paga con unas pocas comparaciones <F id="04-guia_curso-2021-gingerbill-5" en="«Red Black Tree Approach»" />.
+Mantener la lista ordenada tiene un coste que la tabla no cuenta. `politicas/asignador.c` la recorre entera en cada `liberar` para encontrar su sitio. Con un árbol equilibrado en lugar de la lista, encontrarlo costaría unas pocas comparaciones. Ginger Bill lo cuenta para el mejor ajuste y deja escribirlo como ejercicio <F id="04-guia_curso-2021-gingerbill-5" en="«Red Black Tree Approach»" />.
 
 ## Vecinos que no mueren a la vez
 

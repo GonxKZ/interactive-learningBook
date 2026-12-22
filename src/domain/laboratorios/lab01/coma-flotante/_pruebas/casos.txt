@@ -32,6 +32,40 @@
     [regla/elegido] sin calcular. Se redondea al más cercano, y en un empate al par. Lo que se pierde en esta cuenta es la distancia hasta el exacto.
     [avisos] ninguno. El procesador apunta aquí lo que ha pasado y sigue. Se quedan encendidos hasta que el programa los apaga. En C se leen con `fetestexcept`.
     [formato] `float`, 32 bits. 1 bit de signo, 8 de exponente y 23 de fracción. Con el 1 que no se guarda, 24 cifras binarias. Se redondea al más cercano, y en un empate al par.; Mayor número: 3,4 × 10³⁸; Menor normal: 1,18 × 10⁻³⁸; Menor subnormal: 1,4 × 10⁻⁴⁵; Del 1 al siguiente: 1,19 × 10⁻⁷
+## 0x7F80 0001 sumar 1 {}
+  Separar los campos en `s = a + b`
+     Se separan el signo, el exponente y el significando: `a` es un `NaN`, y `b` tiene exponente 0. A los normales se les pone delante el 1 que no está guardado.
+  Aplicar la regla de los casos especiales en `s = a + b`
+     Con un `NaN` no se opera. Aquí hay uno de los que avisan, los que tienen a 0 el primer bit de la fracción, y se enciende el aviso de operación inválida. El resultado lleva los bits del de `a`, con ese primer bit a 1. Tras `s = a + b`, `s` vale `NaN`.
+    [var-s] `NaN` = `0x7FC0 0001`. No es un número. Sale de una cuenta sin respuesta y contagia a todo lo que lo use.
+    [var-s/exponente] `1111 1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
+    [var-s/fraccion] `100 0000 0000 0000 0000 0001`. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
+    [camino/a] `NaN`. No tiene un significando con el que operar.
+    [camino/b] `1,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
+    [camino/exponente] 128 y 0. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
+    [camino/registro] sin calcular. Donde sale el resultado de operar con enteros. Tiene más bits de los que caben al final, y por eso hay que redondear.
+    [regla] sin calcular. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
+    [regla/exacto] sin calcular. Lo que daría la cuenta con infinitas cifras. Si no cae en una marca, no se puede guardar.
+    [regla/elegido] sin calcular. Se redondea al más cercano, y en un empate al par. Lo que se pierde en esta cuenta es la distancia hasta el exacto.
+    [avisos] operación inválida. El procesador apunta aquí lo que ha pasado y sigue. Se quedan encendidos hasta que el programa los apaga. En C se leen con `fetestexcept`.
+    [formato] `float`, 32 bits. 1 bit de signo, 8 de exponente y 23 de fracción. Con el 1 que no se guarda, 24 cifras binarias. Se redondea al más cercano, y en un empate al par.; Mayor número: 3,4 × 10³⁸; Menor normal: 1,18 × 10⁻³⁸; Menor subnormal: 1,4 × 10⁻⁴⁵; Del 1 al siguiente: 1,19 × 10⁻⁷
+## NaN sumar 0xFF80 0001 {}
+  Separar los campos en `s = a + b`
+     Se separan el signo, el exponente y el significando: `a` es un `NaN`, y `b` es un `NaN`.
+  Aplicar la regla de los casos especiales en `s = a + b`
+     Con un `NaN` no se opera. Aquí hay uno de los que avisan, los que tienen a 0 el primer bit de la fracción, y se enciende el aviso de operación inválida. El resultado lleva los bits del de `a`, con ese primer bit a 1. Tras `s = a + b`, `s` vale `NaN`.
+    [var-s] `NaN` = `0x7FC0 0000`. No es un número. Sale de una cuenta sin respuesta y contagia a todo lo que lo use.
+    [var-s/exponente] `1111 1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
+    [var-s/fraccion] `100 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
+    [camino/a] `NaN`. No tiene un significando con el que operar.
+    [camino/b] `NaN`. No tiene un significando con el que operar.
+    [camino/exponente] 128 y 128. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
+    [camino/registro] sin calcular. Donde sale el resultado de operar con enteros. Tiene más bits de los que caben al final, y por eso hay que redondear.
+    [regla] sin calcular. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
+    [regla/exacto] sin calcular. Lo que daría la cuenta con infinitas cifras. Si no cae en una marca, no se puede guardar.
+    [regla/elegido] sin calcular. Se redondea al más cercano, y en un empate al par. Lo que se pierde en esta cuenta es la distancia hasta el exacto.
+    [avisos] operación inválida. El procesador apunta aquí lo que ha pasado y sigue. Se quedan encendidos hasta que el programa los apaga. En C se leen con `fetestexcept`.
+    [formato] `float`, 32 bits. 1 bit de signo, 8 de exponente y 23 de fracción. Con el 1 que no se guarda, 24 cifras binarias. Se redondea al más cercano, y en un empate al par.; Mayor número: 3,4 × 10³⁸; Menor normal: 1,18 × 10⁻³⁸; Menor subnormal: 1,4 × 10⁻⁴⁵; Del 1 al siguiente: 1,19 × 10⁻⁷
 ## inf restar inf {}
   Separar los campos en `s = a - b`
      Se separan el signo, el exponente y el significando: `a` es infinito, y `b` es infinito.
@@ -694,7 +728,7 @@
   Operar con los significandos en `s = a / b`
      Se dividen los significandos y se restan los exponentes, que dan −150. Sale `1,0000 0000 0000 0000 0000 0000 000`. La división es exacta.
   Dejar un solo 1 delante de la coma en `s = a / b`
-     El exponente no puede bajar de −126, y con él el número no llega a tener un 1 delante de la coma. Queda `0,0000 0000 0000 0000 0000 000 | 100` con exponente −126: es subnormal, y ha perdido bits de precisión.
+     El exponente no puede bajar de −126, y con él el número no llega a tener un 1 delante de la coma. Queda `0,0000 0000 0000 0000 0000 000 | 100` con exponente −126: es subnormal, y le quedan menos bits de precisión.
   Redondear en `s = a / b`
      Los tres bits de más dicen que el resultado exacto pasa de esta marca en medio hueco justo. Es un empate, y se queda en ella porque su último bit es 0. Queda `0,0000 0000 0000 0000 0000 000`.
   Juntar los campos y guardar en `s = a / b`
@@ -717,7 +751,7 @@
   Operar con los significandos en `s = a / b`
      Se dividen los significandos y se restan los exponentes, que dan −151. Sale `1,0000 0000 0000 0000 0000 0000 000`. La división es exacta.
   Dejar un solo 1 delante de la coma en `s = a / b`
-     El exponente no puede bajar de −126, y con él el número no llega a tener un 1 delante de la coma. Queda `0,0000 0000 0000 0000 0000 000 | 010` con exponente −126: es subnormal, y ha perdido bits de precisión.
+     El exponente no puede bajar de −126, y con él el número no llega a tener un 1 delante de la coma. Queda `0,0000 0000 0000 0000 0000 000 | 010` con exponente −126: es subnormal, y le quedan menos bits de precisión.
   Redondear en `s = a / b`
      Los tres bits de más dicen que el resultado exacto pasa de esta marca en menos de medio hueco. Al redondear hacia +∞, se va a la siguiente. Queda `0,0000 0000 0000 0000 0000 001`.
   Juntar los campos y guardar en `s = a / b`
@@ -740,7 +774,7 @@
   Operar con los significandos en `s = a * b`
      Se multiplican los significandos y se suman los exponentes, que dan −127. El producto exacto ocupa 46 bits, y en `float` solo caben 24: `0,1101 1001 1100 0111 1101 1100 0000 0000 0000 0000 0000 00`.
   Dejar un solo 1 delante de la coma en `s = a * b`
-     El exponente no puede bajar de −126, y con él el número no llega a tener un 1 delante de la coma. Queda `0,0110 1100 1110 0011 1110 111 | 000` con exponente −126: es subnormal, y ha perdido bits de precisión.
+     El exponente no puede bajar de −126, y con él el número no llega a tener un 1 delante de la coma. Queda `0,0110 1100 1110 0011 1110 111 | 000` con exponente −126: es subnormal, y le quedan menos bits de precisión.
   Redondear en `s = a * b`
      Los tres bits de más son 0. El resultado cabe entero y no hay nada que redondear.
   Juntar los campos y guardar en `s = a * b`

@@ -43,7 +43,8 @@ const accionArb: fc.Arbitrary<AccionDeFlotante> = fc.oneof(
   }),
 );
 
-probarAccionesDelLector(mesaDeFlotante, accionArb);
+// Cada estado se examina entero, con decimales de cientos de cifras. Con cien historias se acerca al tope de tiempo.
+probarAccionesDelLector(mesaDeFlotante, accionArb, { historias: 50 });
 
 /** Los bits de un número de JavaScript, como `double` o ya convertido en `float`. */
 function bitsDeJavaScript(valor: number, formato: 'binary32' | 'binary64'): bigint {

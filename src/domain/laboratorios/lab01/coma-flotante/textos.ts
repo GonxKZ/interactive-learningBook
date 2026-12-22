@@ -113,9 +113,11 @@ function contarSeparar({ a, b, formato }: Contexto, etapa: Etapa & { etapa: 'sep
   }`;
 }
 
-const REGLAS: Readonly<Record<Regla, (c: Contexto, de: string) => string>> = {
-  nan: (_, de) =>
-    `Con un \`NaN\` no se opera. El resultado es otro \`NaN\` con los mismos bits que el de \`${de}\`, para poder saber de dónde salió.`,
+const REGLAS: Readonly<Record<Regla, (c: Contexto, de: string, avisa: boolean) => string>> = {
+  nan: (_, de, avisa) =>
+    avisa
+      ? `Con un \`NaN\` no se opera. Aquí hay uno de los que avisan, los que tienen a 0 el primer bit de la fracción, y se enciende el aviso de operación inválida. El resultado lleva los bits del de \`${de}\`, con ese primer bit a 1.`
+      : `Con un \`NaN\` no se opera. El resultado es otro \`NaN\` con los mismos bits que el de \`${de}\`, para poder saber de dónde salió.`,
   'infinito-menos-infinito': () =>
     'Infinito menos infinito no tiene respuesta, porque puede ser cualquier número. El resultado es `NaN`, y queda encendido el aviso de operación inválida.',
   'infinito-mas-algo': (_, de) =>
@@ -185,7 +187,7 @@ function contarNormalizar({ formato }: Contexto, etapa: Etapa & { etapa: 'normal
   const f = FORMATOS[formato];
   const queda = `Queda \`${conBitsDeMas(f, registro)}\` con exponente ${exponenteEnTexto(exponente)}`;
   if (enElFondo) {
-    return `El exponente no puede bajar de ${exponenteEnTexto(f.eMin)}, y con él el número no llega a tener un 1 delante de la coma. ${queda}: es subnormal, y ha perdido bits de precisión.`;
+    return `El exponente no puede bajar de ${exponenteEnTexto(f.eMin)}, y con él el número no llega a tener un 1 delante de la coma. ${queda}: es subnormal, y le quedan menos bits de precisión.`;
   }
   if (movido === 0) return `Ya hay un 1 delante de la coma, así que no hay que moverlo. ${queda}.`;
   return movido > 0
@@ -259,7 +261,11 @@ export function contarEtapa(contexto: Contexto, etapa: Etapa): string {
     case 'separar':
       return contarSeparar(contexto, etapa);
     case 'regla':
-      return REGLAS[etapa.regla](contexto, etapa.de === null ? '' : contexto[etapa.de]);
+      return REGLAS[etapa.regla](
+        contexto,
+        etapa.de === null ? '' : contexto[etapa.de],
+        etapa.avisos.invalida,
+      );
     case 'alinear':
       return contarAlinear(contexto, etapa);
     case 'operar':

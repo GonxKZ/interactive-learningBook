@@ -5,6 +5,7 @@ import { montaje as montajeDeTomasulo } from '#contenido/laminas/lam-maquina-de-
 import tabla from '#contenido/laminas/lam-tabla-de-renombrado/lamina.ts';
 import { montaje as montajeDeLaTabla } from '#contenido/laminas/lam-tabla-de-renombrado/montaje.ts';
 import type { Lamina } from '#dominio/anatomia/lamina.ts';
+import { por, suma } from '#dominio/montaje/algebra.ts';
 import { camaraDe, proyectar } from '#dominio/montaje/camara.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
@@ -40,10 +41,14 @@ const MARCOS = [
 const sonDe = (solidos: readonly Solido[], pieza: string): readonly Solido[] =>
   solidos.filter((solido) => solido.pieza === pieza);
 
+/** El motor acerca la lámina un 5 % al levantarla del papel. */
+const levantada = ({ pose }: Montaje): Montaje['pose'] => ({ ...pose, distancia: pose.distancia * 0.95 });
+
 /** Las ocho esquinas de lo que ocupa, contando desde la primera copia hasta la última. */
-function esquinas(solido: Solido): readonly V3[] {
+function esquinas(solido: Solido, abierta: 0 | 1 = 0): readonly V3[] {
   if (!('mide' in solido)) return [solido.en];
-  const { en, mide, copias } = solido;
+  const { mide, copias, aparte = [0, 0, 0] } = solido;
+  const en = suma(solido.en, por(aparte, abierta));
   const cuantas: V3 = copias?.cuantas ?? [1, 1, 1];
   const paso: V3 = copias?.paso ?? [0, 0, 0];
   const lado = (eje: 0 | 1 | 2): readonly [number, number] => {
@@ -84,18 +89,21 @@ describe.each([
     },
   );
 
-  test.each(vistas)('$recorrido, paso $paso: nada se sale del encuadre', ({ montaje }) => {
-    for (const marco of MARCOS) {
-      const camara = camaraDe(montaje.pose, marco);
-      const fuera = montaje.solidos.filter((solido) =>
-        esquinas(solido).some((esquina) => {
-          const { x, y } = proyectar(camara, esquina);
-          return x < 0 || x > 1 || y < 0 || y > 1;
-        }),
-      );
-      expect(fuera.map(({ id }) => id)).toEqual([]);
-    }
-  });
+  test.each(vistas)(
+    '$recorrido, paso $paso: nada se sale del encuadre, ni cerrada ni abierta',
+    ({ montaje }) => {
+      for (const marco of MARCOS) {
+        const camara = camaraDe(levantada(montaje), marco);
+        const fuera = montaje.solidos.filter((solido) =>
+          [...esquinas(solido), ...esquinas(solido, 1)].some((esquina) => {
+            const { x, y } = proyectar(camara, esquina);
+            return x < 0 || x > 1 || y < 0 || y > 1;
+          }),
+        );
+        expect(fuera.map(({ id }) => id)).toEqual([]);
+      }
+    },
+  );
 });
 
 test.each(DE_LA_TABLA)('el registro viejo tiene su sitio en $recorrido, paso $paso', ({ montaje }) => {
@@ -112,6 +120,18 @@ test('el sitio del registro viejo no se mete en la tabla ni en el banco', () => 
     };
     expect(lados('tablero')[1]).toBeLessThan(lados('espera-del-viejo')[0]);
     expect(lados('espera-del-viejo')[1]).toBeLessThan(lados('bandeja-del-banco')[0]);
+  }
+});
+
+test('con la tabla abierta, ningún nombre tapa al de la fila de al lado', () => {
+  for (const { montaje } of DE_LA_TABLA) {
+    const camara = camaraDe(levantada(montaje), { ancho: 1200, alto: 900 });
+    const alturas = montaje.solidos
+      .filter(({ id }) => id.startsWith('nombre-'))
+      .map(({ en, aparte = [0, 0, 0] }) => proyectar(camara, suma(en, aparte)).y);
+    const huecos = alturas.slice(1).map((y, fila) => y - (alturas[fila] ?? 0));
+    expect(huecos).toHaveLength(15);
+    expect(Math.min(...huecos)).toBeGreaterThan(0.75 * Math.max(...huecos));
   }
 });
 

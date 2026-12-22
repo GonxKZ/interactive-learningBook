@@ -1,0 +1,91 @@
+{
+  "id": "tipo-efectivo-y-aliasing/huella",
+  "huella": "8e35da0ca4e2d344cda22b9b53b87ecd09a4c541da1f8439ef2099c734dc404f",
+  "huellas": {
+    "manifiesto": "59146c87fc760a418b688c17d8b17b3100054c4ffbe45d2012ff33f6e0d3bc0e",
+    "archivos": [
+      {
+        "nombre": "huella.c",
+        "huella": "354bee7ea30e7245a70bd30767eebcf896a847c000ab989184c9f02b26c6e88a"
+      },
+      {
+        "nombre": "bien.c",
+        "huella": "42ec92c3cd0b75f2503817e7bf58dba1439eaa69ceea8193daa8baaacd8b07ab"
+      },
+      {
+        "nombre": "con-chivato.c",
+        "huella": "8ab5c5de8e8e48f6445f79396b8a286b7f79b41497ed65a4c9efc25e68960af7"
+      },
+      {
+        "nombre": "mostrar.c",
+        "huella": "98821df77e1deb1ef01b3db4447f022b80c8260b47adfe8355d616f371371791"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:47:00.367Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "o0",
+      "orden": "gcc -std=c23 -O0 huella.c -o huella && ./huella",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes:   6f400000\ndespués: 6f800000\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-o2",
+      "orden": "clang -std=c23 -O2 huella.c -o huella && ./huella",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes:   6f400000\ndespués: 6f800000\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc-o2",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra huella.c -o huella && ./huella",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes:   00000000\ndespués: 00000000\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc-o2-entorno",
+      "orden": "gcc -std=c23 -O2 huella.c -o huella && for i in 1 2 3; do LD_LIBRARY_PATH=/usr/lib ./huella; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes:   7a9f14aa\ndespués: 7a9f14aa\nantes:   e4e8c6b6\ndespués: e4e8c6b6\nantes:   3ae54a78\ndespués: 3ae54a78\n",
+      "errores": ""
+    },
+    {
+      "id": "ensamblador-gcc",
+      "orden": "gcc -std=c23 -O2 -c huella.c && objdump -d -M intel --no-show-raw-insn --disassemble=main huella.o | sed -n '/<main>:/,/call/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <main>:\n   0:\tendbr64\n   4:\tpush   rbp\n   5:\txor    ecx,ecx\n   7:\tpush   rbx\n   8:\tsub    rsp,0x28\n   c:\tmov    rbx,QWORD PTR fs:0x28\n  15:\tmov    QWORD PTR [rsp+0x18],rbx\n  1a:\tmov    rbx,rsp\n  1d:\tlea    rbp,[rsp+0x10]\n  22:\tmov    rax,rbx\n  25:\tnop    DWORD PTR [rax+rax*1+0x0]\n  2a:\tdata16 cs nop WORD PTR [rax+rax*1+0x0]\n  35:\tdata16 cs nop WORD PTR [rax+rax*1+0x0]\n  40:\tmov    edx,ecx\n  42:\tadd    rax,0x4\n  46:\tshl    edx,0x5\n  49:\tsub    edx,ecx\n  4b:\tmov    ecx,DWORD PTR [rax-0x4]\n  4e:\tadd    ecx,edx\n  50:\tcmp    rax,rbp\n  53:\tjne    40 <main+0x40>\n  55:\tmov    edx,ecx\n  57:\tlea    rsi,[rip+0x0]        # 5e <main+0x5e>\n  5e:\tmov    edi,0x2\n  63:\txor    eax,eax\n  65:\tcall   6a <main+0x6a>\n",
+      "errores": ""
+    },
+    {
+      "id": "bien",
+      "orden": "for c in gcc clang; do $c -std=c23 -O2 -Wall -Wextra bien.c -o bien && echo \"$c\" && ./bien; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc\nantes:   6f400000\ndespués: 6f800000\nclang\nantes:   6f400000\ndespués: 6f800000\n",
+      "errores": ""
+    },
+    {
+      "id": "chivato",
+      "orden": "gcc -std=c23 -O2 con-chivato.c mostrar.c -o chivato && ./chivato",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 0.5 1 1.5 \nantes:   6f400000\n0 0.5 1 2 \ndespués: 6f800000\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "isa-y-microarquitectura/quince-bytes",
+  "titulo": "La instrucción más larga que admite x86-64, y un byte más",
+  "archivos": ["quince.s", "dieciseis.s"],
+  "pasos": [
+    {
+      "id": "quince",
+      "titulo": "Una instrucción de 15 bytes que no hace nada",
+      "orden": "gcc -nostdlib -static quince.s -o quince && ./quince",
+      "espera": { "clase": "termina-con", "codigo": 42 }
+    },
+    {
+      "id": "dieciseis",
+      "titulo": "La misma con un prefijo más",
+      "orden": "gcc -nostdlib -static dieciseis.s -o dieciseis && ./dieciseis",
+      "espera": { "clase": "muere-por", "senal": "SIGSEGV" }
+    }
+  ],
+  "determinista": true
+}

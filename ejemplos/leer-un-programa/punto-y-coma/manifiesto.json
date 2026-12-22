@@ -1,0 +1,32 @@
+{
+  "id": "leer-un-programa/punto-y-coma",
+  "titulo": "Falta un punto y coma",
+  "archivos": ["falta-punto-y-coma.c"],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Compilar con GCC",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 falta-punto-y-coma.c -o falta",
+      "espera": { "clase": "no-compila", "diagnostico": "falta-punto-y-coma.c:5:3: error: expected" }
+    },
+    {
+      "id": "clang",
+      "titulo": "Compilar con Clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O0 falta-punto-y-coma.c -o falta",
+      "espera": { "clase": "no-compila", "diagnostico": "falta-punto-y-coma.c:4:12: error: expected ';' at end of declaration" }
+    },
+    {
+      "id": "sin-ejecutable",
+      "titulo": "Lo que queda en la carpeta después del error",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 falta-punto-y-coma.c -o falta 2> /dev/null; ls",
+      "espera": { "clase": "exito", "salida": { "patron": "^falta-punto-y-coma\\.c$" } }
+    },
+    {
+      "id": "arreglado",
+      "titulo": "Con el punto y coma en su sitio",
+      "orden": "sed 's/int x = 3$/int x = 3;/' falta-punto-y-coma.c > arreglado.c && gcc -std=c23 -Wall -Wextra -O0 arreglado.c -o arreglado && ./arreglado",
+      "espera": { "clase": "exito", "salida": { "patron": "^3$" } }
+    }
+  ],
+  "determinista": true
+}

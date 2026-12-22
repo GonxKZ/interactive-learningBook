@@ -222,6 +222,8 @@ const hilo = (id: string, pieza: string, en: V3, hasta: V3, encendido: boolean, 
   arco,
   material: 'cobre',
   luz: encendido ? 1 : 0,
+  // Al despiezar sube como las fichas que une.
+  aparte: [0, 1.2, 0],
 });
 
 const centroDe = (campo: Campo): number => {
@@ -272,7 +274,7 @@ function mandos({ signo, campo, exponente }: Leido, leido: number): readonly Sol
       en: [X_EXPONENTE + 4.6, conSesgo ? 0.24 : 2.6, Z.exponente],
       mide: [2.9, 1, 2.9],
       material: 'tungsteno',
-      aparte: [0, 3, 0],
+      aparte: [0, 1.6, 1.4],
       turno: 0.5,
       impresos: [impreso('−1023', 0.7, { tinta: 'claro' })],
     },

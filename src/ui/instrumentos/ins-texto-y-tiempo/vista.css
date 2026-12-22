@@ -66,13 +66,13 @@
 
     /* Los tres bloques y la memoria son lo que hay que ver: las cabeceras se quedan fuera. */
     .tyt[data-clase='parentesis'] {
-      --fila-de-ejes: 1.9375rem;
+      --fila-de-ejes: 2.125rem;
       /* La ejecución empieza en el borde de arriba: que no roce los números. */
       --bajo-los-numeros: 0.4375rem;
       --fila-andamio: 0;
       --fila-vacia: 0;
       --se-ve-el-andamio: none;
-      --alto-del-plano: 18.5rem;
+      --alto-del-plano: 18.875rem;
     }
 
     .tyt[data-alto] .tyt__eje {

@@ -1,0 +1,29 @@
+{
+  "id": "nucleo-y-privilegios/hola",
+  "titulo": "Lo que hace el programa y lo que pide",
+  "archivos": [
+    "hola.c"
+  ],
+  "pasos": [
+    {
+      "id": "strace",
+      "titulo": "Lo que pide para escribir",
+      "orden": "gcc -std=c23 -O2 hola.c -o hola && strace -e trace=write ./hola",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola"
+        }
+      }
+    },
+    {
+      "id": "cuantas",
+      "titulo": "Todo lo que pide",
+      "orden": "strace -o peticiones.txt ./hola > /dev/null && grep -c '(' peticiones.txt",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ],
+  "determinista": true
+}

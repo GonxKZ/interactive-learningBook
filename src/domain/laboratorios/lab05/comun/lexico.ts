@@ -144,10 +144,17 @@ const SOLO_CPP = [
   'wchar_t',
 ];
 
+/** En C++ son palabras y en C son tipos que da una cabecera. */
+const DE_CABECERA: ReadonlySet<string> = new Set(['char8_t', 'char16_t', 'char32_t', 'wchar_t']);
+
 const PALABRAS: Readonly<Record<Lenguaje, ReadonlySet<string>>> = {
   c: new Set([...COMUNES, ...SOLO_C]),
   cpp: new Set([...COMUNES, ...SOLO_CPP]),
 };
+
+/** ¿Es una palabra del otro lenguaje? En este es un nombre como otro cualquiera. */
+export const esDelOtro = (palabra: string, lenguaje: Lenguaje): boolean =>
+  (lenguaje === 'c' ? SOLO_CPP : SOLO_C).includes(palabra) && !DE_CABECERA.has(palabra);
 
 /** Signos de más de un carácter, de más largo a más corto: siempre gana el más largo ([lex.pptoken] ¶3). */
 const SIGNOS_LARGOS = [

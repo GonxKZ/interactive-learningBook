@@ -1,0 +1,587 @@
+@layer componentes {
+  /*
+   * Arriba, los núcleos, cada uno con su programa y su búfer; debajo, la memoria, que es lo que ven todos, y al pie
+   * o al lado, el tablero de los finales. Una escritura es siempre la misma cuartilla: cae en el búfer de su núcleo
+   * y de ahí baja a la memoria. Mientras está dentro del canal, nadie más la ve.
+   */
+  .ord {
+    --parte: clamp(0, var(--paso, var(--este-paso)) - var(--este-paso) + 1, 1);
+    /* De 0 a 1 en el último décimo del paso, que es cuando llega lo que viaja. */
+    --llega: clamp(0, (var(--parte) - 0.9) * 10, 1);
+    --separa: 0.5em;
+    /* Lo que hay entre los núcleos y la memoria, por donde se ve bajar cada escritura. */
+    --caida: 1.4em;
+    --sombra: light-dark(oklch(0.3 0.03 80 / 0.28), oklch(0 0 0 / 0.6));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.9em;
+    font-size: min(4.2cqi, clamp(0.5625rem, 0.38rem + 1.35cqi, 0.875rem));
+    line-height: 1.2;
+    font-family: var(--letra-interfaz);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ord :is(p, ol) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ord :is(i, b) {
+    font-style: normal;
+  }
+
+  .ord :is(.ord-programa, .ord-cuartilla b, .ord-valor, .ord-letra, .ord-tablero) {
+    font-family: var(--letra-codigo);
+  }
+
+  .ord-maquina {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+
+  .ord-nombre {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.25em;
+    font-weight: var(--peso-fuerte);
+    white-space: nowrap;
+  }
+
+  /* — Los núcleos ————————————————————————————————————————————————————————— */
+
+  .ord-nucleos {
+    display: grid;
+    grid-template-columns: repeat(var(--nucleos), minmax(0, 1fr));
+    margin-block-end: var(--caida);
+  }
+
+  .ord-nucleo {
+    position: relative;
+    display: grid;
+    grid-template: auto 1fr / minmax(0, 1fr);
+    grid-auto-rows: auto;
+    gap: 0.4em;
+    min-inline-size: 0;
+    margin-inline: calc(var(--separa) / 2);
+    padding: 0.35em 0.35em 0;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel);
+  }
+
+  .ord-nucleo:not(:has(.ord-bufer)) {
+    padding-block-end: 0.4em;
+  }
+
+  /* Por donde se lee: de la memoria al núcleo, sin pasar por el búfer. */
+  .ord-nucleo::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-start: 0.6em;
+    inline-size: 0.7em;
+    block-size: var(--caida);
+    background:
+      linear-gradient(var(--linea-firme) 0 0) 50% 100% / 1px calc(100% - 0.4em) no-repeat,
+      conic-gradient(from 153deg at 50% 0, var(--linea-firme) 54deg, transparent 0) 50% 0 / 0.7em 0.6em
+        no-repeat;
+  }
+
+  /* Cada registro, al lado de la instrucción que lo llena. */
+  .ord-programa {
+    display: grid;
+    grid-template-columns: minmax(0, max-content) max-content;
+    align-content: start;
+    gap: 0.12em 0.3em;
+  }
+
+  .ord-programa li {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    min-block-size: 1.45em;
+  }
+
+  .ord-vacio {
+    font-family: var(--letra-interfaz);
+    font-style: italic;
+    color: var(--tinta-secundaria);
+  }
+
+  .ord-instruccion {
+    display: flex;
+    justify-self: start;
+    align-items: center;
+    gap: 0.35em;
+    padding-inline: 0.15em;
+    word-spacing: -0.35em;
+    white-space: nowrap;
+  }
+
+  .ord-instruccion[data-hecha] {
+    color: var(--tinta-secundaria);
+    text-decoration: line-through;
+    text-decoration-color: var(--linea-firme);
+  }
+
+  .ord-instruccion[data-siguiente] {
+    background: var(--tinta);
+    color: var(--papel);
+  }
+
+  /* No puede pasar todavía: el marco a trazos, como todo lo que espera. */
+  .ord-instruccion[data-parada] {
+    background: none;
+    color: var(--tinta);
+    outline: var(--trazo) dashed var(--tinta);
+  }
+
+  .ord-codigo--largo {
+    white-space: normal;
+  }
+
+  .ord-liston {
+    flex: none;
+    inline-size: 1.7em;
+    block-size: 0.95em;
+    overflow: visible;
+  }
+
+  .ord-liston :is(path, circle) {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+  }
+
+  .ord-liston .ord-liston__brazo {
+    stroke-width: 2.6;
+    stroke-dasharray: 4 1.4;
+    transform-origin: 3px 6px;
+  }
+
+  .ord-instruccion[data-hecha] .ord-liston__brazo {
+    rotate: -58deg;
+  }
+
+  .ord-instruccion[data-recien] .ord-liston__brazo {
+    rotate: calc(var(--parte) * -58deg);
+  }
+
+  /* La ventanilla de un registro. */
+  .ord-registro {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+    min-inline-size: 1.5em;
+    block-size: 1.45em;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-hundido);
+    white-space: nowrap;
+  }
+
+  .ord-registro b {
+    font-weight: 700;
+  }
+
+  /* Lo leyó en su propio búfer: la ventanilla es del color del canal, con la flecha que sale de él. */
+  .ord-registro[data-del-bufer] {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  .ord-registro[data-del-bufer]::after {
+    content: '↥';
+    color: var(--acento);
+  }
+
+  /* Con cuatro núcleos cada uno tiene la mitad de sitio. */
+  @container vista (max-width: 20rem) {
+    .ord[data-nucleos='4'] .ord-nucleo {
+      padding-inline: 0.2em;
+    }
+
+    .ord[data-nucleos='4'] .ord-programa {
+      column-gap: 0.1em;
+    }
+
+    .ord[data-nucleos='4'] .ord-instruccion {
+      gap: 0.1em;
+      padding-inline: 0.05em;
+    }
+
+    .ord[data-nucleos='4'] .ord-liston {
+      inline-size: 1.1em;
+    }
+  }
+
+  /* — El búfer ———————————————————————————————————————————————————————————— */
+
+  .ord-salida {
+    position: relative;
+  }
+
+  .ord-bufer {
+    display: grid;
+    gap: 0.15em;
+    justify-items: center;
+  }
+
+  .ord-bufer__nombre,
+  .ord-cache__nombre {
+    color: var(--tinta-secundaria);
+  }
+
+  /* Un canal transparente, abierto por abajo: lo que entra primero sale primero. */
+  .ord-canal {
+    position: relative;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.2em;
+    box-sizing: border-box;
+    inline-size: min(100%, 7.5em);
+    block-size: calc(var(--puestos) * 1.8em + 0.75em);
+    padding: 0.2em 0.25em 0.35em;
+    border-inline: var(--trazo-firme) solid var(--acento);
+    background:
+      linear-gradient(var(--acento) 0 0) 0 100% / 22% var(--trazo-firme) no-repeat,
+      linear-gradient(var(--acento) 0 0) 100% 100% / 22% var(--trazo-firme) no-repeat,
+      var(--acento-tenue);
+  }
+
+  .ord-cuartilla {
+    display: flex;
+    flex: 0 0 auto;
+    justify-content: center;
+    align-items: center;
+    gap: 0.45em;
+    box-sizing: border-box;
+    block-size: 1.6em;
+    border: var(--trazo) solid var(--tinta);
+    background: var(--papel-elevado);
+    box-shadow: 0 0.1em 0.2em var(--sombra);
+    word-spacing: -0.35em;
+    white-space: nowrap;
+  }
+
+  .ord-cuartilla small {
+    font-size: 1em;
+    word-spacing: normal;
+    color: var(--tinta-secundaria);
+  }
+
+  /* La de abajo empuja, y la siguiente instrucción la espera. */
+  .ord-salida[data-parado] .ord-cuartilla:first-child {
+    margin-block-end: -0.25em;
+  }
+
+  /* Alguien acaba de leer esa variable y no la ha encontrado: está escrita, y tiembla sin que la vean. */
+  .ord-cuartilla[data-no-vista] {
+    border: var(--trazo-firme) dashed var(--tinta);
+    rotate: calc(sin(var(--parte) * 18.85) * (1 - var(--parte)) * 6deg);
+  }
+
+  .ord-baja {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-start: calc(50% - 0.45em);
+    inline-size: 0.9em;
+    block-size: var(--caida);
+    background:
+      linear-gradient(var(--acento) 0 0) 50% 0 / 2px calc(100% - 0.5em) no-repeat,
+      conic-gradient(from -27deg at 50% 100%, var(--acento) 54deg, transparent 0) 50% 100% / 0.9em 0.75em
+        no-repeat;
+  }
+
+  /* — Las cachés —————————————————————————————————————————————————————————— */
+
+  .ord-cache {
+    display: grid;
+    /* De dos en dos si caben. */
+    grid-template-columns: repeat(auto-fit, minmax(max(4.8em, 50% - 0.2em), 1fr));
+    gap: 0.25em 0.3em;
+    margin-block-start: calc(var(--caida) - 0.4em);
+    padding-block: 0.25em 0.45em;
+    border-block-start: var(--trazo) solid var(--linea-firme);
+  }
+
+  .ord-cache__nombre {
+    grid-column: 1 / -1;
+    text-align: center;
+  }
+
+  .ord-hoja {
+    display: grid;
+    grid-template-columns: 1.45em minmax(0, 1fr);
+    block-size: 1.7em;
+  }
+
+  .ord-letra {
+    display: grid;
+    place-content: center;
+    border: var(--trazo) solid var(--linea-firme);
+    border-inline-end: 0;
+    background: var(--papel-elevado);
+    font-weight: 700;
+  }
+
+  .ord-hoja:is([data-estado='M'], [data-estado='E']) > .ord-letra {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .ord-valor {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.45em;
+    box-sizing: border-box;
+    block-size: 1.7em;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-elevado);
+    white-space: nowrap;
+  }
+
+  .ord-valor i {
+    color: var(--tinta-secundaria);
+  }
+
+  .ord-hoja > .ord-cuartilla {
+    block-size: 1.7em;
+  }
+
+  .ord-hoja[data-vacia] > * {
+    border-style: dashed;
+    background: none;
+    color: var(--tinta-secundaria);
+  }
+
+  /* Boca abajo: el envés con rayas y el número tachado. */
+  .ord-hoja[data-caducada] > * {
+    background: repeating-linear-gradient(-45deg, var(--linea) 0 1px, transparent 1px 0.45em)
+      var(--papel-hundido);
+    color: var(--tinta-secundaria);
+  }
+
+  .ord-hoja[data-caducada] b {
+    font-weight: var(--peso-normal);
+    text-decoration: line-through;
+  }
+
+  .ord-hoja[data-caducada] .ord-valor > * {
+    padding-inline: 0.1em;
+    background: var(--papel-hundido);
+  }
+
+  /* — La memoria —————————————————————————————————————————————————————————— */
+
+  .ord-memoria {
+    display: grid;
+    gap: 0.35em;
+    margin-inline: calc(var(--separa) / 2);
+    padding: 0.35em 0.35em 0.45em;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-hundido);
+  }
+
+  .ord-tablon {
+    display: grid;
+    grid-template-columns: repeat(var(--variables), minmax(0, 1fr));
+    gap: 0.5em;
+  }
+
+  .ord-variable {
+    display: grid;
+    min-inline-size: 0;
+  }
+
+  .ord-variable > .ord-cuartilla {
+    position: relative;
+    block-size: 1.7em;
+  }
+
+  /* La chincheta: ya está a la vista de todos. */
+  .ord-variable > .ord-cuartilla::before {
+    content: '';
+    position: absolute;
+    inset-block-start: -0.3em;
+    inset-inline-end: 0.35em;
+    inline-size: 0.6em;
+    block-size: 0.6em;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, var(--acento-suave) 0 18%, var(--acento) 22%);
+  }
+
+  .ord-variable[data-atrasada] .ord-valor {
+    border-style: dashed;
+    border-color: var(--tinta-secundaria);
+  }
+
+  .ord-variable[data-atrasada] b {
+    font-weight: var(--peso-normal);
+    text-decoration: line-through;
+  }
+
+  /* — El tablero —————————————————————————————————————————————————————————— */
+
+  .ord-finales {
+    display: grid;
+    align-content: start;
+    gap: 0.35em;
+    margin-inline: calc(var(--separa) / 2);
+  }
+
+  .ord-ronda {
+    color: var(--tinta-secundaria);
+    font-weight: var(--peso-normal);
+  }
+
+  .ord-tablero {
+    --alto: 1em;
+    display: grid;
+    grid-template-columns: auto repeat(var(--columnas), minmax(0, 1fr));
+    gap: 2px;
+  }
+
+  .ord-tablero[data-con-letra] {
+    --alto: 1.75em;
+    gap: 0.3em;
+  }
+
+  .ord-esquina,
+  .ord-encabeza {
+    color: var(--tinta-secundaria);
+    white-space: nowrap;
+  }
+
+  .ord-esquina {
+    padding-inline-end: 0.5em;
+  }
+
+  .ord-encabeza {
+    grid-column: 2 / -1;
+    text-align: center;
+    border-block-end: var(--trazo) solid var(--linea-firme);
+  }
+
+  .ord-columna {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.05;
+  }
+
+  .ord-tablero:not([data-de-pie]) .ord-columna {
+    flex-direction: row;
+    justify-content: center;
+    gap: 0.6em;
+  }
+
+  .ord-fila {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  .ord-rotulo {
+    display: grid;
+    align-content: center;
+    padding-inline-end: 0.5em;
+    border-inline-end: var(--trazo) solid var(--linea-firme);
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  /* Un troquel: se ve lo que hay detrás de la lámina. */
+  .ord-hueco {
+    display: grid;
+    min-inline-size: 0;
+    block-size: var(--alto);
+    border-radius: 0.25em;
+    background: var(--papel-hundido);
+    box-shadow:
+      inset 0 0.15em 0.25em var(--sombra),
+      inset 0 0 0 var(--trazo) var(--linea-firme);
+  }
+
+  .ord-ficha {
+    display: grid;
+    place-content: center;
+    border-radius: inherit;
+    font-weight: 700;
+  }
+
+  .ord-hueco[data-conseguido] > .ord-ficha {
+    border: var(--trazo) solid var(--tinta);
+    background: var(--papel-elevado);
+    color: var(--tinta);
+  }
+
+  .ord-tablero:not([data-con-letra]) .ord-hueco[data-conseguido] > .ord-ficha {
+    background: var(--acento);
+  }
+
+  .ord-hueco[data-ahora] > .ord-ficha {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+    box-shadow: 0 0 0 var(--trazo-firme) var(--acento);
+    /* La ficha cae en su hueco cuando han llegado los valores. */
+    opacity: var(--llega);
+    translate: 0 calc((1 - var(--llega)) * -0.8em);
+  }
+
+  /* — Dónde va el tablero ————————————————————————————————————————————————— */
+
+  @container vista (min-width: 25rem) {
+    .ord[data-al-lado] {
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+
+  @container vista (min-width: 36rem) {
+    .ord {
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+
+  /*
+   * Si no caben una encima de otro, la máquina y el tablero van uno al lado del otro y se pasa con el dedo: con la
+   * letra al doble, y con un tablero de muchas filas en cualquier pantalla estrecha. El tablero asoma por el borde.
+   */
+  @container vista (max-width: 12rem) {
+    .ord {
+      grid-template-columns: 94% 94%;
+      align-items: start;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      scrollbar-width: thin;
+    }
+
+    .ord > * {
+      max-block-size: var(--alto-de-dibujo, none);
+      overflow-y: auto;
+      scroll-snap-align: start;
+    }
+  }
+
+  @container vista (max-width: 36rem) {
+    .ord[data-grande] {
+      grid-template-columns: 94% 94%;
+      align-items: start;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      scrollbar-width: thin;
+    }
+
+    .ord[data-grande] > * {
+      max-block-size: var(--alto-de-dibujo, none);
+      overflow-y: auto;
+      scroll-snap-align: start;
+    }
+  }
+}

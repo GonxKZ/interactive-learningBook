@@ -55,9 +55,7 @@ it('la ficha dice lo que cuestan los cambios', () => {
 });
 
 it('el reloj del instrumento es el del cronograma', () => {
-  const escena = escenarios[0];
-  if (escena === undefined) throw new Error('no hay escenas');
-  const { estado } = hastaElHorizonte(escena.configuracion, 1);
+  const { estado } = hastaElHorizonte(escenarios[0].configuracion, 1);
   expect(motor.reloj?.momento(estado)).toBe(3);
   expect(motor.reloj?.describir(3)).toBe('instante 3');
 });

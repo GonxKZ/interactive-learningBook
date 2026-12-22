@@ -185,6 +185,12 @@ function marco(estado: Estado, lugar: number): PiezaViva | null {
 
 const LUGAR = /^(controlador\/fuente|pila\/marco)-(\d+)$/u;
 
+function parteDe(estado: Estado, id: IdPieza): PiezaViva | null {
+  const [, clase, numero] = LUGAR.exec(id) ?? [];
+  if (numero === undefined) return null;
+  return clase === 'pila/marco' ? marco(estado, Number(numero)) : fuente(estado, Number(numero));
+}
+
 export function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
   switch (id) {
     case 'programa':
@@ -197,8 +203,7 @@ export function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
       return procesador(estado);
     case 'pila':
       return pila(estado);
+    default:
+      return parteDe(estado, id);
   }
-  const [, clase, numero] = LUGAR.exec(id) ?? [];
-  if (numero === undefined) return null;
-  return clase === 'pila/marco' ? marco(estado, Number(numero)) : fuente(estado, Number(numero));
 }

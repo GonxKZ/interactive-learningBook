@@ -1,4 +1,4 @@
-import { fc, test } from '@fast-check/vitest';
+import { test } from '@fast-check/vitest';
 import { expect } from 'vitest';
 import { cerradas, iniciar, laQueToca, reducir } from './cronograma.ts';
 import type { Configuracion, Estado, Tramo } from './cronograma.ts';

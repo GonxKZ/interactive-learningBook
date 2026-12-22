@@ -115,7 +115,7 @@ const lamina: Lamina = {
       padre: 'memoria',
       nombre: 'La pila de B',
       categoria: 'implementacion',
-      queEs: 'Otro trozo igual, 8 392 704 bytes más abajo.',
+      queEs: 'Otro trozo igual, 8 392 704 bytes más abajo.',
       porQue: 'La `i` de B no es la de A, aunque en el programa se llamen igual.',
       detalle: ['También tiene su página prohibida y sus variables propias, que aquí no se dibujan.'],
     },

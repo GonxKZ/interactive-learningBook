@@ -1,0 +1,45 @@
+{
+  "id": "errores-de-memoria/eco",
+  "huella": "d01e6e8246963fb9fb797295343bdc87ebab523bb707d00c7c3f837c6b833dc6",
+  "huellas": {
+    "manifiesto": "d96578ec13d4bd938bee4959f8bdb1a19633f347dfbea4e4033f5d1c0e50e4e1",
+    "archivos": [
+      {
+        "nombre": "eco.c",
+        "huella": "881ead25869835f9fd0c9c01d6e3f2bbda7644ed5e5edca45fb5a845db931dbc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:33:56.282Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -g eco.c -o eco && ./eco",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "HOLA\nHOLA....................!.......clave: abracadabra\n",
+      "errores": ""
+    },
+    {
+      "id": "con-detector",
+      "orden": "gcc -std=c23 -g -fsanitize=address eco.c -o vigilado && ./vigilado 2>&1 | grep -E 'ERROR|of size|byte region|eco.c' >&2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "==‹pid›==ERROR: AddressSanitizer: heap-buffer-overflow on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x10›\nREAD of size 1 at ‹A› thread T0\n    #0 ‹B-0x1› in responder eco.c:7\n    #1 ‹B+0xbc› in main eco.c:20\n‹A› is located 0 bytes after 24-byte region [‹A-0x18›,‹A›)\n    #1 ‹B+0x52› in main eco.c:14\nSUMMARY: AddressSanitizer: heap-buffer-overflow eco.c:7 in responder\n"
+    },
+    {
+      "id": "analizador",
+      "orden": "gcc -std=c23 -Wall -Wextra -fanalyzer -c eco.c -o analizado.o 2>&1 | grep -o 'Wanalyzer-[a-z-]*' | sort -u; true",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Wanalyzer-possible-null-argument\n",
+      "errores": ""
+    }
+  ]
+}

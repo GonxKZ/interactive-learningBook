@@ -1,0 +1,29 @@
+{
+  "id": "coma-flotante/quieta",
+  "huella": "0e67ffb97baf6ae31f3374ddd5d4f96eb2e4cc4f85f42901d88c1a6d55b3ea5a",
+  "huellas": {
+    "manifiesto": "8c08a3b441a7ce02ffa91d760e31fed8c58b008c84133a9a4e85a5118b70d39c",
+    "archivos": [
+      {
+        "nombre": "quieta.c",
+        "huella": "eb7afb1beea6f6073674ad04867e3ba26b02304f933739abfba87ae2562a2aad"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:57:14.035Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 quieta.c -o quieta && ./quieta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tras 100 segundos: 104.9805 y 10000.0000\n",
+      "errores": ""
+    }
+  ]
+}

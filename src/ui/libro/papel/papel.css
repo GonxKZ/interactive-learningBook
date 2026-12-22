@@ -288,6 +288,7 @@
   .rueda__cifras > span {
     position: absolute;
     inset: 0;
+    pointer-events: none;
   }
 
   .rueda__cifras > span {
@@ -302,8 +303,9 @@
     font-weight: var(--peso-fuerte);
   }
 
+  /* Deja a la vista un aro de 24 píxeles, lo que necesita un dedo para girar el disco sin tocar el eje. */
   .rueda__eje {
-    inset: 1.25rem;
+    inset: 1.5rem;
     background: linear-gradient(var(--brillo-de-papel), transparent 60%), var(--papel);
     box-shadow:
       0 0 0 1px var(--sombra-leve),
@@ -466,9 +468,19 @@
   }
 
   .solapa__debajo {
+    display: grid;
+    align-items: start;
     padding: var(--e3) var(--e4);
     background: var(--papel-hundido);
     box-shadow: inset 0 2px 4px var(--sombra-leve);
+  }
+
+  .solapa__debajo > * {
+    grid-area: 1 / 1;
+  }
+
+  .solapa__hueco {
+    visibility: hidden;
   }
 
   .solapa__hoja {

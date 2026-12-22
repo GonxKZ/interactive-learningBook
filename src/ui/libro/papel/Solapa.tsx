@@ -11,14 +11,21 @@ interface Props {
   /** Todavía no se puede levantar. */
   readonly sellada?: boolean;
   readonly alLevantar: () => void;
+  /** Lo más largo que puede haber debajo, si aún no se sabe qué habrá: le guarda el sitio. */
+  readonly hueco?: ReactNode;
   readonly children: ReactNode;
 }
 
-export function Solapa({ rotulo, levantada, sellada = false, alLevantar, children }: Props) {
+export function Solapa({ rotulo, levantada, sellada = false, alLevantar, hueco, children }: Props) {
   return (
     <div className="solapa" data-levantada={levantada ? '' : undefined}>
       <div className="solapa__debajo" role="status" inert={!levantada}>
-        {children}
+        {hueco !== undefined && (
+          <div className="solapa__hueco" aria-hidden="true">
+            {hueco}
+          </div>
+        )}
+        <div>{children}</div>
       </div>
       <button type="button" className="solapa__hoja" disabled={levantada || sellada} onClick={alLevantar}>
         <span>{rotulo}</span>

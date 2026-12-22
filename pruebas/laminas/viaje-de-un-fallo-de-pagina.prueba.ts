@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { defectosDeAnatomia } from '#dominio/anatomia/defectos.ts';
 import { defectosDeLaminas } from '#dominio/anatomia/lamina.ts';
+import { camaraDe, proyectar } from '#dominio/montaje/camara.ts';
+import type { Pose, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import lamina from '../../contenido/laminas/lam-viaje-de-un-fallo-de-pagina/lamina.ts';
-import { INICIAL, montaje } from '../../contenido/laminas/lam-viaje-de-un-fallo-de-pagina/montaje.ts';
+import {
+  INICIAL,
+  montaje,
+  poseEstrecha,
+} from '../../contenido/laminas/lam-viaje-de-un-fallo-de-pagina/montaje.ts';
 import type { Estado, Recorrido } from '../../contenido/laminas/lam-viaje-de-un-fallo-de-pagina/montaje.ts';
 
 const RECORRIDOS: readonly Recorrido[] = [
@@ -21,6 +27,31 @@ const escrito = (estado: Estado, campo: string) =>
 /** El primer paso de un recorrido que habla de una pieza. */
 const cuando = (recorrido: Recorrido, pieza: string): number =>
   pasosDe(recorrido).findIndex((paso) => paso.pieza === pieza);
+
+/** Las esquinas de una caja, contando sus copias, o los dos cabos de un hilo. */
+function esquinas(cuerpo: Solido): readonly V3[] {
+  const [x, y, z] = cuerpo.en;
+  if (cuerpo.forma === 'hilo') return [cuerpo.en, cuerpo.hasta];
+  if (cuerpo.forma !== 'caja') return [cuerpo.en];
+  const [ancho, alto, fondo] = cuerpo.mide;
+  const [columnas, , filas] = cuerpo.copias?.cuantas ?? [1, 1, 1];
+  const [alLado, , detras] = cuerpo.copias?.paso ?? [0, 0, 0];
+  const lados = [x - ancho / 2, x + ancho / 2 + (columnas - 1) * alLado];
+  const cantos = [z - fondo / 2, z + fondo / 2 + (filas - 1) * detras];
+  return lados.flatMap((a) => [y, y + alto].flatMap((b) => cantos.map((c): V3 => [a, b, c])));
+}
+/** Los sólidos que se salen del marco con esta pose. */
+function sinSitio(pose: Pose, marco: { ancho: number; alto: number }, solidos: readonly Solido[]) {
+  const camara = camaraDe(pose, marco);
+  return solidos
+    .filter((cuerpo) =>
+      esquinas(cuerpo).some((esquina) => {
+        const { x, y } = proyectar(camara, esquina);
+        return x < 0 || x > 1 || y < 0 || y > 1;
+      }),
+    )
+    .map(({ id }) => id);
+}
 
 describe('la lámina del viaje de un fallo', () => {
   it('no tiene defectos de anatomía', () => {
@@ -43,6 +74,43 @@ describe('su montaje', () => {
     const ids = (estado: Estado) => montaje(estado).solidos.map(({ id }) => id);
     expect(new Set(ids(INICIAL)).size).toBe(ids(INICIAL).length);
     for (const estado of PASOS) expect(ids(estado)).toEqual(ids(INICIAL));
+  });
+
+  it('cabe entero en la página, del disco al núcleo del sistema operativo', () => {
+    for (const estado of [INICIAL, ...PASOS]) {
+      const { pose, solidos } = montaje(estado);
+      expect(sinSitio(pose, { ancho: 4, alto: 3 }, solidos)).toEqual([]);
+    }
+  });
+
+  it.each(PASOS)('en un teléfono se ve entera la pieza del paso $paso de «$recorrido»', (estado) => {
+    const pieza = pasosDe(estado.recorrido)[estado.paso ?? 0]?.pieza;
+    const suyos = montaje(estado).solidos.filter(
+      (cuerpo) => cuerpo.pieza === pieza && cuerpo.forma === 'caja',
+    );
+    expect(suyos.length).toBeGreaterThan(0);
+    expect(sinSitio(poseEstrecha(estado), { ancho: 390, alto: 520 }, suyos)).toEqual([]);
+  });
+
+  it('en un teléfono, en reposo se ven el programa y la tabla', () => {
+    const suyos = montaje(INICIAL).solidos.filter(({ pieza = '' }) =>
+      /^(?:programa|tabla)(?:\/|$)/u.test(pieza),
+    );
+    expect(sinSitio(poseEstrecha(INICIAL), { ancho: 390, alto: 520 }, suyos)).toEqual([]);
+  });
+
+  it('la cuenta del marco compartido baja a uno cuando el hijo se lleva la copia', () => {
+    const cuenta = (recorrido: Recorrido, paso: number) =>
+      solido({ recorrido, paso }, 'cuenta-de-usos')?.impresos?.map(({ texto }) => texto);
+    const apunta = cuando('despues-de-fork', 'tabla/entrada/marco');
+    expect(cuenta('despues-de-fork', apunta - 1)).toEqual(['lo usan 2']);
+    expect(cuenta('despues-de-fork', apunta)).toEqual(['lo usa 1']);
+    expect(cuenta('primera-escritura', 10)).toEqual(['lo usan 2']);
+  });
+
+  it('el marco compartido lleva el mismo número que la entrada que lleva a él', () => {
+    const numero = solido({ recorrido: 'despues-de-fork', paso: 0 }, 'con-dos-duenos')?.impresos?.[0]?.texto;
+    expect(escrito({ recorrido: 'despues-de-fork', paso: 0 }, 'marco')).toEqual([numero]);
   });
 
   it('en reposo no hay ninguna luz', () => {

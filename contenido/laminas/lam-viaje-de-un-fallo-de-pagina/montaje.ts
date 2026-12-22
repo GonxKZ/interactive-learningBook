@@ -8,7 +8,7 @@
  *
  * Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Una unidad es un centímetro de papel.
  */
-import type { Impreso, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import type { Impreso, Montaje, Pose, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import lamina from './lamina.ts';
 
 export type Recorrido = 'primera-escritura' | 'despues-de-fork' | 'desde-el-disco' | 'nadie-responde';
@@ -32,7 +32,7 @@ const PROGRAMA: readonly Solido[] = [
     id: 'hoja-del-programa',
     pieza: 'programa',
     forma: 'caja',
-    en: [-15, 0, 13],
+    en: [-18, 0, 13],
     mide: [16, 0.15, 8],
     material: 'papel',
     turno: 0,
@@ -46,7 +46,7 @@ const PROCESADOR: readonly Solido[] = [
     id: 'dado',
     pieza: 'procesador',
     forma: 'caja',
-    en: [6, 0, 12],
+    en: [3, 0, 12],
     mide: [22, SUELO, 11],
     material: 'silicio',
     tono: -0.3,
@@ -56,7 +56,7 @@ const PROCESADOR: readonly Solido[] = [
     id: 'mmu',
     pieza: 'procesador/mmu',
     forma: 'caja',
-    en: [0, SUELO, 10],
+    en: [-3, SUELO, 10],
     mide: [7, 1.1, 5],
     material: 'silicio',
     tono: 0.4,
@@ -68,7 +68,7 @@ const PROCESADOR: readonly Solido[] = [
     id: 'cr2',
     pieza: 'procesador/cr2',
     forma: 'caja',
-    en: [10.4, SUELO, 8.6],
+    en: [7.4, SUELO, 8.6],
     mide: [10, 0.5, 1.8],
     material: 'silicio',
     tono: 0.7,
@@ -80,7 +80,7 @@ const PROCESADOR: readonly Solido[] = [
     id: 'codigo-de-error',
     pieza: 'procesador/codigo',
     forma: 'caja',
-    en: [10.4, SUELO, 11.8],
+    en: [7.4, SUELO, 11.8],
     mide: [10, 0.5, 1.8],
     material: 'silicio',
     tono: 0.55,
@@ -92,7 +92,7 @@ const PROCESADOR: readonly Solido[] = [
     id: 'direccion-de-vuelta',
     pieza: 'procesador/vuelta',
     forma: 'caja',
-    en: [10.4, SUELO, 15],
+    en: [7.4, SUELO, 15],
     mide: [10, 0.5, 1.8],
     material: 'silicio',
     tono: 0.4,
@@ -102,7 +102,7 @@ const PROCESADOR: readonly Solido[] = [
   },
 ];
 
-const X_DEL_NUCLEO = 25;
+const X_DEL_NUCLEO = 21;
 const REGIONES = [
   { id: 'codigo', pieza: 'nucleo/regiones/de-archivo', texto: 'r-x  programa' },
   { id: 'datos', pieza: 'nucleo/regiones', texto: 'rw-  datos' },
@@ -169,7 +169,7 @@ const NUCLEO: readonly Solido[] = [
 ];
 
 /** La tabla, en una hoja de 512 entradas, y encima la que importa, ampliada. */
-const X_DE_LA_TABLA = -14;
+const X_DE_LA_TABLA = -15;
 const Z_DE_LA_TABLA = -1;
 const TABLA: readonly Solido[] = [
   {
@@ -195,10 +195,12 @@ const TABLA: readonly Solido[] = [
   },
 ];
 
-const FONDO = -14;
-const MARCO: V3 = [3, 0.8, 3];
-const LIBRES = { columnas: 6, filas: 2, paso: 3.6 } as const;
-const PRIMER_LIBRE: V3 = [4, 0.5, FONDO + 1.8];
+const FONDO = -15;
+/** La franja de delante de la RAM, donde van los letreros. */
+const LETREROS = FONDO + 4.7;
+const MARCO: V3 = [2.9, 0.8, 2.9];
+const LIBRES = { columnas: 6, filas: 2, paso: 3.4 } as const;
+const PRIMER_LIBRE: V3 = [2.8, 0.5, FONDO + 1.7];
 /** El que falta en la reserva es el que se entrega. */
 const EL_QUE_FALTA = [0, 0, 1] as const;
 const EN_LA_RESERVA: V3 = [
@@ -206,20 +208,23 @@ const EN_LA_RESERVA: V3 = [
   PRIMER_LIBRE[1],
   PRIMER_LIBRE[2] - LIBRES.paso + EL_QUE_FALTA[2] * LIBRES.paso,
 ];
-const EN_SU_SITIO: V3 = [-4, 0.5, FONDO];
-const COMPARTIDO: V3 = [-9.5, 0.5, FONDO];
+const EN_SU_SITIO: V3 = [-3, 0.5, FONDO];
+const COMPARTIDO: V3 = [-8.6, 0.5, FONDO];
+/** El número del marco que comparten el padre y el hijo. */
+const EL_COMPARTIDO = '5';
 
 const MEMORIA: readonly Solido[] = [
   {
     id: 'placa',
     pieza: 'memoria',
     forma: 'caja',
-    en: [0, 0, FONDO],
-    mide: [48, 0.5, 9],
+    en: [0, 0, FONDO + 1],
+    mide: [44, 0.5, 10.6],
     material: 'silicio',
     tono: -0.4,
     aparte: [0, -2, 0],
     turno: 0.7,
+    impresos: [{ texto: 'RAM', en: [-19, LETREROS - FONDO - 1], cuerpo: 1.6, tinta: 'claro' }],
   },
   {
     id: 'reserva',
@@ -247,33 +252,34 @@ const MEMORIA: readonly Solido[] = [
     tono: 0.3,
     aparte: [0, 2.4, 0],
     turno: 0.8,
-    impresos: [{ texto: '2', en: [0, 0], cuerpo: 1.3 }],
+    impresos: [{ texto: EL_COMPARTIDO, en: [0, 0], cuerpo: 1.3 }],
   },
   {
     id: 'trozos-de-archivos',
     pieza: 'memoria/cache-de-paginas',
     forma: 'caja',
-    en: [-21, 0.5, FONDO - 1.8],
+    en: [-19.8, 0.5, FONDO - 1.7],
     mide: [2.6, 0.8, 2.6],
     material: 'silicio',
     tono: 0.5,
-    copias: { cuantas: [3, 1, 2], paso: [3.2, 0, 3.6] },
+    copias: { cuantas: [3, 1, 2], paso: [3.1, 0, 3.4] },
     aparte: [0, 2, 0],
     turno: 0.85,
   },
 ];
 
+const X_DEL_DISCO = -28;
 const DISCO: readonly Solido[] = [
   {
     id: 'caja-del-disco',
     pieza: 'disco',
     forma: 'caja',
-    en: [-34, 0, FONDO],
-    mide: [9, 1.8, 12],
+    en: [X_DEL_DISCO, 0, FONDO + 1],
+    mide: [8.6, 1.8, 10.6],
     material: 'aluminio',
     turno: 0.95,
     aparte: [-3, 0, 0],
-    impresos: [{ texto: 'disco', en: [0, 3.4], cuerpo: 1.4 }],
+    impresos: [{ texto: 'disco', en: [0, 3.2], cuerpo: 1.7 }],
   },
 ];
 
@@ -283,35 +289,38 @@ const HILOS: readonly Solido[] = [
     id: 'hilo-de-la-instruccion',
     pieza: 'programa/instruccion',
     forma: 'hilo',
-    en: [-8, 0.4, 13],
-    hasta: [-3.5, SUELO + 0.6, 10],
+    en: [-11, 0.4, 13],
+    hasta: [-6.5, SUELO + 0.6, 10],
     radio: 0.08,
     arco: 1.4,
     material: 'papel',
-    turno: 0.05,
+    aparte: [0, 1.9, 0],
+    turno: 0.1,
   },
   {
     id: 'hilo-de-la-region-al-disco',
     pieza: 'nucleo/regiones/de-archivo',
     forma: 'hilo',
     en: [X_DEL_NUCLEO - 5, 0.65, 8.4],
-    hasta: [-34, 1.8, FONDO - 3],
+    hasta: [X_DEL_DISCO, 1.8, FONDO - 2],
     radio: 0.06,
     arco: 13,
     material: 'papel',
     tono: -0.3,
+    aparte: [-1.5, 1.2, 0],
     turno: 0.42,
   },
   {
     id: 'hilo-de-vuelta',
     pieza: 'procesador/vuelta',
     forma: 'hilo',
-    en: [5.4, SUELO + 0.5, 15],
-    hasta: [-9, 0.4, 13.8],
+    en: [2.4, SUELO + 0.5, 15],
+    hasta: [-12, 0.4, 13.8],
     radio: 0.08,
     arco: 2.4,
     material: 'papel',
     tono: 0.3,
+    aparte: [0, 1.6, 0],
     turno: 0.28,
   },
 ];
@@ -356,7 +365,7 @@ const FALLOS: Readonly<Record<Recorrido, Fallo>> = {
     falla: 2,
     entrega: 4,
     apunta: 5,
-    antes: { marco: '5', permiso: 'r-' },
+    antes: { marco: EL_COMPARTIDO, permiso: 'r-' },
     despues: { marco: NUEVO, permiso: 'rw' },
   },
   'desde-el-disco': {
@@ -458,6 +467,7 @@ function hiloDelMarco({ entrada: { marco } }: Situacion): Solido {
     radio: 0.1,
     arco: lleva ? 2 : 0.3,
     material: 'papel',
+    aparte: [-0.4, 1.9, 0],
     turno: 0.6,
   };
 }
@@ -467,7 +477,7 @@ const instruccion = ({ fallo }: Situacion): Solido => ({
   id: 'tira-de-la-instruccion',
   pieza: 'programa/instruccion',
   forma: 'caja',
-  en: [-15, 0.15, 13],
+  en: [-18, 0.15, 13],
   mide: [14, 0.25, 2.2],
   material: 'papel',
   tono: 0.4,
@@ -492,6 +502,23 @@ function marcoQueSeEntrega({ entregado }: Situacion): Solido {
   };
 }
 
+/** Cuántas tablas llevan al marco compartido. En cuanto la del hijo se va a la copia, queda la del padre. */
+function cuentaDeUsos({ fallo, entrada }: Situacion): Solido {
+  const seHaIdo = fallo.antes.marco === EL_COMPARTIDO && entrada.marco !== EL_COMPARTIDO;
+  return {
+    id: 'cuenta-de-usos',
+    pieza: 'memoria/compartido',
+    forma: 'caja',
+    en: [COMPARTIDO[0], 0.5, LETREROS],
+    mide: [6.4, 0.15, 1.9],
+    material: 'papel',
+    tono: 0.3,
+    aparte: [0, 1.6, 0.6],
+    turno: 0.8,
+    impresos: impreso(seHaIdo ? 'lo usa 1' : 'lo usan 2', 1),
+  };
+}
+
 /** Lo que apunta el procesador al fallar. Hasta entonces, los tres papeles están en blanco. */
 function apuntesDelProcesador({ fallo, fallado }: Situacion): readonly Solido[] {
   return [
@@ -502,7 +529,7 @@ function apuntesDelProcesador({ fallo, fallado }: Situacion): readonly Solido[] 
     id,
     pieza,
     forma: 'caja',
-    en: [12.8, SUELO + 0.5, z],
+    en: [9.8, SUELO + 0.5, z],
     mide: [4.6, 0.15, 1.5],
     material: 'papel',
     aparte: [0, 2.6, 0],
@@ -528,6 +555,8 @@ function luces({ recorrido, paso }: Estado): ReadonlyMap<string, number> {
   return new Map(recorridas.map(({ pieza }, lugar) => [pieza, lugar === paso ? 1 : 0.25]));
 }
 
+const POSE: Pose = { mira: [0.2, 0, 0.5], distancia: 114, grados: -10, altura: 46 };
+
 export function montaje(estado: Estado): Montaje {
   const situacion = situacionDe(estado);
   const luz = luces(estado);
@@ -537,7 +566,7 @@ export function montaje(estado: Estado): Montaje {
   };
   return {
     metros: 0.01,
-    pose: { mira: [-1, 0, 0], distancia: 92, grados: -16, altura: 44 },
+    pose: POSE,
     solidos: [
       ...QUIETOS,
       instruccion(situacion),
@@ -545,6 +574,26 @@ export function montaje(estado: Estado): Montaje {
       ...entradaAmpliada(situacion),
       hiloDelMarco(situacion),
       marcoQueSeEntrega(situacion),
+      cuentaDeUsos(situacion),
     ].map(conLuz),
   };
+}
+
+/**
+ * En una página estrecha no cabe el viaje entero. Se mira la parte de la que habla el paso, y en reposo, de dónde sale
+ * la escritura y con qué tropieza.
+ */
+const DE_CERCA: Readonly<Record<string, Pick<Pose, 'mira' | 'distancia'>>> = {
+  programa: { mira: [-16, 0, 9], distancia: 48 },
+  procesador: { mira: [3, 0, 10], distancia: 56 },
+  nucleo: { mira: [22, 0, 3], distancia: 62 },
+  tabla: { mira: [-14, 1, -6], distancia: 50 },
+  memoria: { mira: [-8, 0, -11], distancia: 54 },
+  disco: { mira: [-24, 0, -11], distancia: 50 },
+};
+export function poseEstrecha({ recorrido, paso }: Estado): Pose {
+  const pieza =
+    paso === null ? undefined : lamina.recorridos.find(({ id }) => id === recorrido)?.pasos[paso]?.pieza;
+  const [zona = ''] = pieza?.split('/') ?? [];
+  return { ...POSE, ...(DE_CERCA[zona] ?? { mira: [-9, 0, 2], distancia: 74 }) };
 }

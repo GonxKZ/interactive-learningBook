@@ -185,7 +185,8 @@ function contarOperar({ operacion, formato }: Contexto, etapa: Etapa & { etapa: 
     case 'multiplicar': {
       const enBits = registro.toString(2);
       const cabe = enBits.replace(/0+$/u, '').length <= f.precision;
-      return `Se multiplican los significandos y se suman los exponentes, que dan ${exponenteEnTexto(exponente)}. El producto exacto ocupa ${bits(enBits.length)}, y en ${NOMBRES_DE_TIPO[formato]} ${cabe ? `caben ${f.precision}. Los que sobran son ceros` : `solo caben ${f.precision}`}: ${queda}.`;
+      const sobran = enBits.length > f.precision ? '. Los que sobran son ceros' : '';
+      return `Se multiplican los significandos y se suman los exponentes, que dan ${exponenteEnTexto(exponente)}. El producto exacto ocupa ${bits(enBits.length)}, y en ${NOMBRES_DE_TIPO[formato]} ${cabe ? `caben ${f.precision}${sobran}` : `solo caben ${f.precision}`}: ${queda}.`;
     }
     case 'dividir':
       return `Se dividen los significandos y se restan los exponentes, que dan ${exponenteEnTexto(exponente)}. Sale ${queda}. ${

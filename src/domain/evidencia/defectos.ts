@@ -53,7 +53,7 @@ const HERRAMIENTAS = {
 } as const;
 
 const NOMBRE_ESTABLE = 'minúsculas, cifras y guiones, como «memoria-virtual»';
-const RUTA_DE_LA_MAQUINA = /\/(?:home|Users)\/[^/\s'"«»]+\/?/gu;
+export const RUTA_DE_LA_MAQUINA = /\/(?:home|Users)\/[^/\s'"«»]+\/?/gu;
 const LARGO_DE_UNA_CITA = 100;
 const miles = (numero: number): string => numero.toLocaleString('es-ES', { useGrouping: true });
 
@@ -179,7 +179,11 @@ export function defectosDelManifiesto(
 
 /** Lo que delata la máquina en la que se ejecutó un paso, contado para un mensaje. */
 export function delatores(paso: ResultadoDePaso, nombres: readonly string[]): string[] {
-  const textos = [paso.orden, paso.salida, paso.errores];
+  return delatoresEn([paso.orden, paso.salida, paso.errores], nombres);
+}
+
+/** Lo mismo, en textos sueltos. */
+export function delatoresEn(textos: readonly string[], nombres: readonly string[]): string[] {
   const encontrados: string[] = [];
   for (const texto of textos) {
     for (const [ruta] of texto.matchAll(RUTA_DE_LA_MAQUINA))

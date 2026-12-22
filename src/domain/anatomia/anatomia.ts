@@ -76,6 +76,8 @@ export interface Caso {
   readonly cuando: string;
   readonly pasa: string;
   readonly cita?: Cita;
+  /** El recorrido de la lámina que lo hace ocurrir paso a paso. */
+  readonly recorrido?: string;
 }
 
 export interface Pieza extends FichaDePieza {

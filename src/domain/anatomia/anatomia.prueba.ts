@@ -144,6 +144,18 @@ describe('defectos', () => {
     expect(conCasos(lleno, { ...vacia, cuando: ' Está llena' })).toContain(malo);
   });
 
+  it('un caso que se puede ver ocurrir nombra un recorrido que existe', () => {
+    const [recorrido = ''] = memoria.recorridos.map(({ id }) => id);
+    const conCaso = (suyo: string) =>
+      conPieza(
+        pieza('via', 'l1d', { casos: [{ cuando: 'Está llena', pasa: 'Se expulsa.', recorrido: suyo }] }),
+      );
+    expect(conCaso(recorrido).join()).not.toContain('pide el recorrido');
+    expect(conCaso('nada')).toContain(
+      'En «via», el caso «Está llena» pide el recorrido «nada», que no existe',
+    );
+  });
+
   it('cada pieza se explica y está unida a algo', () => {
     for (const hueca of [{ nombre: ' ' }, { queEs: '' }, { porQue: '\n' }]) {
       expect(conPieza(pieza('muda', 'nucleo', hueca))).toContain('«muda» no explica qué es o por qué existe');

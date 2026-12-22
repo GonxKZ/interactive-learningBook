@@ -21,9 +21,8 @@ const PUESTO_DEL_NIVEL: Readonly<Record<Nivel, number>> = {
 };
 const esNivel = (valor: string): valor is Nivel => Object.hasOwn(PUESTO_DEL_NIVEL, valor);
 
-export const NIVELES_EN_ORDEN: readonly Nivel[] = Object.keys(PUESTO_DEL_NIVEL)
-  .filter(esNivel)
-  .sort((a, b) => PUESTO_DEL_NIVEL[a] - PUESTO_DEL_NIVEL[b]);
+/** En el orden de `PUESTO_DEL_NIVEL`, que los escribe de menor a mayor. */
+export const NIVELES_EN_ORDEN: readonly Nivel[] = Object.keys(PUESTO_DEL_NIVEL).filter(esNivel);
 
 export type ObraQueOrdenar = Pick<
   Recurso,
@@ -91,12 +90,13 @@ export function ordenDeLectura(
     for (const requisito of nodo.obra.prerrequisitos) {
       if (requisito.clase !== 'obra') continue;
       const otro = porId.get(requisito.id) ?? porId.get(originalDe(requisito.id));
-      if (otro !== undefined && otro !== nodo && !nodo.pide.includes(otro)) nodo.pide.push(otro);
+      if (otro !== undefined && !nodo.pide.includes(otro)) nodo.pide.push(otro);
     }
   }
   for (const nodo of nodos) {
     for (const otro of nodo.pide) {
-      // Un requisito en círculo es el que, a su vez, acaba pidiendo la obra que lo pide.
+      // Un requisito en círculo es el que, a su vez, acaba pidiendo la obra que lo pide. Pedirse a sí
+      // misma es el círculo más corto.
       if (alcanzables(otro).has(nodo)) continue;
       nodo.faltan += 1;
       otro.desbloquea.push(nodo);

@@ -1,0 +1,38 @@
+{
+  "id": "llamadas-al-sistema/anillos",
+  "huella": "2c0fb8b5a0a1d2fe81aed14fe1662be56ffa0c9e0bce3ca849ecffaa6c18d564",
+  "huellas": {
+    "manifiesto": "039a1da89c8bb0e6f3417caa35f299dd0f73caacb10209f0dbb1d3402e324aad",
+    "archivos": [
+      {
+        "nombre": "anillos.c",
+        "huella": "b7855ff55c400374c6df67abe5bf03b00caf5f51e1a48a97790e2b30f843f120"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:16:50.900Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "strace": "strace -- version 6.19"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O1 anillos.c -o anillos && ./anillos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "64 respuestas, 320 bytes escritos\n",
+      "errores": ""
+    },
+    {
+      "id": "contar",
+      "orden": "strace -o peticiones.txt ./anillos > /dev/null && grep -o -E '^(io_uring_setup|io_uring_enter|write)' peticiones.txt | sort | uniq -c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      1 io_uring_enter\n      1 io_uring_setup\n      1 write\n",
+      "errores": ""
+    }
+  ]
+}

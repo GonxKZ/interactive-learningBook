@@ -126,23 +126,29 @@ Lo que el catálogo dice mal de una obra, comprobado abriendo su archivo: un tí
 - `dice` es el valor entero del catálogo. Si ya no coincide, la fila es un error.
 - `local_path` solo puede pasar a `null`: la obra se queda sin archivo y la página no enlaza como suyo un documento que es de otra. `canonical_url` puede quedar vacía si no hay una dirección comprobada que poner.
 - La licencia de una copia y su familia van en la fila de su original, porque la copia las toma de él.
+- Si la misma corrección vale para varias obras, `id` es la lista de sus identificadores. Al leer la tabla se reparte en una fila por obra, y cada una se comprueba por separado.
+- `license_family` puede pasar a dos familias que el catálogo no tiene: `Creative Commons BY-ND`, que deja compartir la obra sin modificarla, y `Otra licencia abierta`, para las que tienen pocas obras (la de Python, MPL, Boost, W3C o la Open Publication License). Cuál es lo dice `license`.
 - `motivo` es lo que la página de la obra puede contar al lector. `prueba` dice dónde se comprueba: la página, el encabezado o el pie del documento, o la fuente consultada y la fecha.
 
 Las filas se aplican al abrir la biblioteca, antes de traducir el catálogo, y la obra guarda anotado lo que decía cada campo. La instantánea no cambia: sigue siendo la copia fiel de los maestros que comprueba el sello.
 
-Hoy tiene 75 filas sobre 42 obras:
+Después se vuelve a mirar lo que una fila puede romper: que una edición no quede fechada antes que la primera y que una obra no pierda un archivo que su copia conserva.
 
-| Qué | Filas |
+Hoy tiene 444 filas, que son 637 correcciones sobre 422 obras:
+
+| Qué | Correcciones |
 |---|---|
-| Tres obras cuyo PDF y cuya dirección de arXiv son artículos de matemáticas sin relación: se quedan sin archivo, con la dirección y la licencia de su edición en la ACM | 12 |
-| Dos archivos que son otra obra de verdad (JumpSwitches y la charla de ensamblador de MIT 6.S096): se corrigen el título y los autores | 4 |
-| Títulos: tres secciones de Dive into Systems, tres borradores de C y C++ y el artículo de excepciones de Koenig y Stroustrup | 7 |
-| Autores de cuatro propuestas y borradores del comité, uno de ellos en sus dos fichas | 5 |
-| Años | 4 |
-| Licencias y familias de licencia | 37 |
-| Direcciones de editorial que llevaban a otro libro o a una búsqueda, y dos que llevaban a la copia de un tercero | 6 |
+| Familias de licencia | 225 |
+| Títulos | 154 |
+| Licencias | 114 |
+| Autores | 96 |
+| Años, de la edición y de la primera | 34 |
+| Direcciones | 10 |
+| Archivos que son otro documento | 4 |
 
-Con ellas, 15 obras pasan de copia autorizada a obra abierta (las diez secciones de Dive into Systems, que son CC BY-NC-ND, y las cuatro ABI de Arm, que son CC BY-SA, con la copia de una de ellas), y los dos artículos de Click, que el catálogo daba por GPL, hacen el camino contrario.
+**La familia de licencia** decide si una obra es abierta, y el catálogo la había asignado buscando letras sueltas: daba por MIT lo que decía «Limited», «Summit», «Mitzenmacher» o «MIT Press», por GPL lo que decía «SIGPLAN» y por BSD o ISC lo que decía «ISCA». Al revés, tenía por cerradas las clases de MIT OpenCourseWare y la documentación de Python. Con la tabla, 133 obras pasan a ser abiertas y 57 dejan de serlo. `pruebas/biblioteca/real.prueba.ts` comprueba las dos direcciones: toda obra abierta nombra en `license` una licencia de su familia, y ninguna licencia abierta acaba en una familia que no lo es.
+
+**Si el archivo es otro documento**, hay dos salidas. Cuando no tiene nada que ver con la obra (tres artículos de matemáticas y un informe de Berkeley sobre redes de procesos), la obra se queda sin él, con la dirección y la licencia de la edición que existe. Cuando trata del mismo tema y la dirección del catálogo también lleva a él, la ficha pasa a decir lo que es: JumpSwitches, la charla de ensamblador de MIT 6.S096 y el repaso de los hashes de cuco de Charles Chen.
 
 ## Lo que la traducción decide
 
@@ -156,10 +162,10 @@ Las comprueba `pruebas/biblioteca/real.prueba.ts`, que corre siempre, también s
 
 | | |
 |---|---|
-| Obras | 1.840, de las que 1.721 traen archivo (1.636 distintos; tres son otro documento y no se enlazan) y 119 son referencias comerciales |
+| Obras | 1.840, de las que 1.721 traen archivo (1.636 distintos; cuatro son otro documento y no se enlazan) y 119 son referencias comerciales |
 | Páginas | 96.395 en PDF sueltos y 659 en PDF dentro de zip: 97.054 |
 | Grafo | 187 hitos, 310 aristas, 15 hiperaristas, 10 rutas y 18 carpetas |
-| Acceso | copia autorizada 895, obra abierta 463, documentación oficial 183, referencia comercial 119, propuesta 67, borrador de norma 62, parcialmente gratuita 49, documento de origen 2 |
+| Acceso | copia autorizada 863, obra abierta 526, documentación oficial 152, referencia comercial 119, propuesta 67, borrador de norma 62, parcialmente gratuita 49, documento de origen 2 |
 | Prerrequisitos | 1.584: 499 obras, 29 carpetas y 1.056 saberes |
 
 ## Cuando no abre
@@ -171,4 +177,6 @@ Las comprueba `pruebas/biblioteca/real.prueba.ts`, que corre siempre, también s
 | «el prerrequisito «x» parece el identificador de una obra que no existe» | Añadir «x» a `prerrequisitos.json` |
 | «La corrección de «id».campo ya no corresponde» | El original ha cambiado: revisar la fila con el texto nuevo |
 | «… va en su original, «x»: una copia toma su licencia» | Llevar la fila a la obra original |
+| «Tras corregirla, «id» es de … y se publicó por primera vez en …» | Corregir también `first_year`, o revisar el año |
+| ««id» se queda sin archivo y «x», que tiene el mismo, no» | Añadir la misma fila de `local_path` a «x» |
 | «… enseña al lector el identificador «x»» | Corregir el texto en su tabla para que diga el título |

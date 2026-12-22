@@ -1,0 +1,29 @@
+{
+  "id": "asignadores-multinucleo/lotes",
+  "huella": "249f36e7a30c518b095319fe575df47d136f84d84397bd8d8e9b6d18786d3857",
+  "huellas": {
+    "manifiesto": "d948a21a05b73b4ed55bb3286d0e8564fe53853bd951e2fab2a10060db2acbd4",
+    "archivos": [
+      {
+        "nombre": "lotes.c",
+        "huella": "270c0b49c79ca0976b66fc66d2dec2809fac7eb4e95af944eec064a1828426e7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T07:59:21.292Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 lotes.c -o lotes && ./lotes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " lote   cierres por cada mil parejas\n    1                           1980\n    4                            480\n   16                            120\n   64                             20\n",
+      "errores": ""
+    }
+  ]
+}

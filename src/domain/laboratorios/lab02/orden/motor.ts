@@ -5,6 +5,7 @@
  * pasar nada, la ronda ha acabado en un final, que se apunta. `otra-ronda` vuelve a empezar sin borrarlo.
  */
 import type { Motor, Transicion } from '#dominio/laboratorios/nucleo/motor.ts';
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { rastrearCambios } from '../comun/piezas.ts';
 import { crearCaches, enLasCaches } from './caches.ts';
 import { invariantes } from './invariantes.ts';
@@ -17,16 +18,23 @@ import {
   movimientosPosibles,
   mover,
   registrosDe,
+  cuantosImaginables,
 } from './modelo.ts';
 import { examinar, piezas } from './piezas.ts';
 import { contarImpedimento, contarMovimiento, describirMovimiento } from './textos.ts';
-import { NUCLEOS_COMO_MUCHO, VARIABLES_COMO_MUCHO } from './tipos.ts';
+import {
+  HUECOS_COMO_MUCHO,
+  INSTRUCCIONES_COMO_MUCHO,
+  NUCLEOS_COMO_MUCHO,
+  VARIABLES_COMO_MUCHO,
+} from './tipos.ts';
 import type { Accion, Configuracion, Estado, Movimiento, Suceso } from './tipos.ts';
 
 type Resultado = Transicion<Estado, Suceso>;
 
 /** Todo lo que impide usar una configuración, en frases que dicen qué cambiar. Vacío si vale. */
-export function defectosDe({ variables, programas, alFinal }: Configuracion): readonly string[] {
+export function defectosDe(configuracion: Configuracion): readonly string[] {
+  const { variables, programas, alFinal } = configuracion;
   const defectos: string[] = [];
   if (programas.length < 1 || programas.length > NUCLEOS_COMO_MUCHO) {
     defectos.push(`Tiene que haber entre 1 y ${NUCLEOS_COMO_MUCHO} núcleos.`);
@@ -54,7 +62,19 @@ export function defectosDe({ variables, programas, alFinal }: Configuracion): re
   if (escritos.some((valor) => !Number.isInteger(valor) || valor < 0 || valor > 9)) {
     defectos.push('Los valores que se escriben van del 0 al 9.');
   }
-  return defectos;
+  const cuantas = programas.flat().length;
+  if (cuantas > INSTRUCCIONES_COMO_MUCHO) {
+    defectos.push(
+      `Entre todos los núcleos caben ${INSTRUCCIONES_COMO_MUCHO} instrucciones, y hay ${numeroEscrito(cuantas)}.`,
+    );
+  }
+  if (defectos.length > 0) return defectos;
+  const huecos = cuantosImaginables(configuracion);
+  return huecos <= HUECOS_COMO_MUCHO
+    ? []
+    : [
+        `El tablero tendría ${numeroEscrito(huecos)} huecos, y caben ${HUECOS_COMO_MUCHO}. Quita alguna lectura.`,
+      ];
 }
 
 const cambios = rastrearCambios<Estado>({ piezas, examinar });

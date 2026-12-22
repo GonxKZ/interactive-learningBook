@@ -50,7 +50,11 @@ describe('una escritura', () => {
       valor: 'espera, la 2.ª en salir',
     });
     const fuera = tras(CONFIGURACION, 'avanza 0', 'avanza 0', 'sale 0');
-    expect(examinar(fuera, 'escritura-0-0')).toMatchObject({ padre: 'memoria/x', valor: 'la ven todos' });
+    // El núcleo 0 ya ha hecho `x = 2`, y es eso lo que lee.
+    expect(examinar(fuera, 'escritura-0-0')).toMatchObject({
+      padre: 'memoria/x',
+      valor: 'la ven todos menos el 0',
+    });
     expect(examinar(fuera, 'memoria/x')).toMatchObject({ valor: '1', partes: ['escritura-0-0'] });
   });
 

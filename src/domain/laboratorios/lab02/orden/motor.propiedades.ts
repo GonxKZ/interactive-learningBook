@@ -3,8 +3,8 @@ import { describe, expect } from 'vitest';
 import { probarAccionesDelLector } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
 import { invariantes } from './invariantes.ts';
 import { mesaDeOrden } from './mesa.ts';
-import { finalDe, finalesAlcanzables, mismoFinal } from './modelo.ts';
-import { motorDeOrden } from './motor.ts';
+import { finalDe, finalesAlcanzables, loQueVe, mismoFinal } from './modelo.ts';
+import { defectosDe, motorDeOrden } from './motor.ts';
 import type { Accion, Configuracion, Instruccion } from './tipos.ts';
 
 const NUCLEOS = 3;
@@ -54,7 +54,8 @@ const configuracion: fc.Arbitrary<Configuracion> = fc
     ),
     alFinal: [0],
     guion: [],
-  }));
+  }))
+  .filter((una) => defectosDe(una).length === 0);
 
 const accion: fc.Arbitrary<Accion> = fc.oneof(
   { weight: 5, arbitrary: fc.record({ tipo: fc.constant('ejecutar' as const), nucleo: fc.nat(NUCLEOS) }) },
@@ -64,6 +65,40 @@ const accion: fc.Arbitrary<Accion> = fc.oneof(
 const acciones = fc.array(accion, { maxLength: 40 });
 
 describe('con cualquier programa y en cualquier orden', () => {
+  test.prop([configuracion, acciones])(
+    'lo que se dice de quién ve cada escritura es verdad',
+    (una, lista) => {
+      let estado = motorDeOrden.iniciar({ ...una, modelo: 'tso' });
+      for (const cual of lista) {
+        const { estado: despues, sucesos } = motorDeOrden.reducir(estado, cual);
+        const texto = sucesos.map((suceso) => motorDeOrden.narrar(suceso).texto).join(' ');
+        const { maquina } = despues;
+        const todos = maquina.nucleos.map((_, nucleo) => nucleo);
+        const sale =
+          /Sale del búfer del núcleo \d `(\w) = (\d)`.*?(?:a la vista de (todos)|menos (?:el|los) núcleos? ([\d y,]+), que|no la lee (nadie))/u.exec(
+            texto,
+          );
+        if (cual.tipo === 'vaciar' && sale !== null) {
+          const visible = maquina.visibles[VARIABLES.indexOf(sale[1] ?? '')];
+          const laLeen = todos.filter((nucleo) => {
+            const lectura = loQueVe(maquina, nucleo, VARIABLES.indexOf(sale[1] ?? ''));
+            return lectura.escritura === visible;
+          });
+          const menos = (sale[4] ?? '').match(/\d/gu)?.map(Number) ?? [];
+          expect(laLeen, texto).toEqual(
+            sale[5] === undefined ? todos.filter((nucleo) => !menos.includes(nucleo)) : [],
+          );
+        }
+        const fuera = /(?:En la memoria|Para las cachés), `(\w)` vale (\d)\./u.exec(texto);
+        if (fuera !== null)
+          expect(maquina.visibles[VARIABLES.indexOf(fuera[1] ?? '')]?.valor ?? 0, texto).toBe(
+            Number(fuera[2]),
+          );
+        estado = despues;
+      }
+    },
+  );
+
   test.prop([configuracion, acciones])('se cumple todo lo que promete la mesa', (una, lista) => {
     let estado = motorDeOrden.iniciar(una);
     for (const cual of lista) {

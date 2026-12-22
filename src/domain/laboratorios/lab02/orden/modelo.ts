@@ -86,7 +86,7 @@ const cambiarNucleo = (maquina: Maquina, cual: number, cambios: Partial<Nucleo>)
   nucleos: maquina.nucleos.map((nucleo, indice) => (indice === cual ? { ...nucleo, ...cambios } : nucleo)),
 });
 
-/** Una escritura llega a la memoria, y desde ese momento la ven todos. */
+/** Una escritura llega a la memoria, y desde ese momento la ve todo el que no tenga otra suya esperando. */
 const publicar = (maquina: Maquina, escritura: Escritura): Maquina => ({
   ...maquina,
   visibles: maquina.visibles.map((antes, variable) => (variable === escritura.variable ? escritura : antes)),
@@ -106,6 +106,10 @@ export function loQueVe({ nucleos, visibles }: Maquina, nucleo: number, variable
     ? leerDe('memoria', variable, visibles[variable] ?? null)
     : leerDe('bufer', variable, suya);
 }
+
+/** Los núcleos que no ven una escritura que ya ha salido, porque leen antes otra suya que sigue esperando. */
+export const quienesNoLaVen = (maquina: Maquina, { variable }: Escritura): readonly number[] =>
+  maquina.nucleos.flatMap((_, nucleo) => (loQueVe(maquina, nucleo, variable).de === 'bufer' ? [nucleo] : []));
 
 function vaciar({ modelo }: Configuracion, maquina: Maquina, cual: number, { bufer }: Nucleo): Resultado {
   if (modelo === 'sc') return { ok: false, impedimento: { tipo: 'sin-buferes' } };
@@ -213,6 +217,10 @@ export function columnasDe({ programas, variables, alFinal }: Configuracion): re
   });
   return [...registros, ...enMemoria];
 }
+
+/** Cuántas combinaciones de valores se podrían imaginar, sin hacer la lista. */
+export const cuantosImaginables = (configuracion: Configuracion): number =>
+  columnasDe(configuracion).reduce((total, { valores }) => total * valores.length, 1);
 
 /** Con qué valores ha acabado; `null` si todavía puede pasar algo. */
 export function finalDe(configuracion: Configuracion, maquina: Maquina): Valores | null {

@@ -3,7 +3,7 @@ import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { copiaDe } from '../coherencia/protocolo.ts';
 import type { Sistema } from '../coherencia/tipos.ts';
 import { enumerar } from '../comun/palabras.ts';
-import { columnasDe, instruccionSiguiente, mismoFinal } from './modelo.ts';
+import { columnasDe, instruccionSiguiente, mismoFinal, quienesNoLaVen } from './modelo.ts';
 import type { Hecho, Impedimento } from './modelo.ts';
 import type {
   Configuracion,
@@ -98,6 +98,21 @@ function loQueNoHaVisto(
 const enSuRegistro = (registro: string | null, { valor }: Lectura): string =>
   registro === null ? '' : ` En \`${registro}\` queda ${numeroEscrito(valor)}.`;
 
+/** El final de «ya está en la memoria»: a la vista de todos o de casi todos. */
+function quienLaVe(maquina: Maquina, escritura: Escritura): string {
+  const ciegos = quienesNoLaVen(maquina, escritura);
+  if (ciegos.length === 0) return ', a la vista de todos.';
+  return ciegos.length === maquina.nucleos.length
+    ? ', pero todavía no la lee nadie, porque cada núcleo tiene otra suya esperando.'
+    : `. La ven todos menos ${losQueTienenOtra(ciegos)}.`;
+}
+
+/** «el núcleo 1, que tiene otra suya esperando». */
+export const losQueTienenOtra = (nucleos: readonly number[]): string =>
+  nucleos.length === 1
+    ? `el núcleo ${nucleos.join('')}, que tiene otra suya esperando`
+    : `los núcleos ${enumerar(nucleos.map(String))}, que tienen otra suya esperando`;
+
 function contarHecho({
   configuracion,
   maquina,
@@ -117,8 +132,8 @@ function contarHecho({
       const { lectura, registro } = hecho;
       const variable = `\`${nombreDe(configuracion, lectura.variable)}\``;
       if (lectura.de === 'bufer') {
-        const paraLosDemas = maquina.visibles[lectura.variable]?.valor ?? 0;
-        return `El núcleo ${nucleo} lee ${variable} y encuentra su propia escritura, que sigue en el búfer.${enSuRegistro(registro, lectura)} Para los demás, ${variable} vale ${numeroEscrito(paraLosDemas)}.`;
+        const fuera = maquina.visibles[lectura.variable]?.valor ?? 0;
+        return `El núcleo ${nucleo} lee ${variable} y encuentra su propia escritura, que sigue en el búfer.${enSuRegistro(registro, lectura)} ${enCaches === null ? 'En la memoria' : 'Para las cachés'}, ${variable} vale ${numeroEscrito(fuera)}.`;
       }
       return `El núcleo ${nucleo} lee ${variable} ${enDonde}.${enSuRegistro(registro, lectura)}${loQueNoHaVisto(configuracion, maquina, nucleo, lectura)}`;
     }
@@ -127,7 +142,7 @@ function contarHecho({
     case 'intercambia':
       return `El núcleo ${nucleo} hace ${codigo(hecho.escritura)} con \`xchg\`. Tiene el búfer vacío, y la escritura va directa ${aDonde}.${enSuRegistro(hecho.registro, hecho.habia)}`;
     case 'sale':
-      return `Sale del búfer del núcleo ${nucleo} ${codigo(hecho.escritura)}${hecho.quedan === 0 ? '' : ', que era la más antigua'}. Ya está ${enDonde}, a la vista de todos.`;
+      return `Sale del búfer del núcleo ${nucleo} ${codigo(hecho.escritura)}${hecho.quedan === 0 ? '' : ', que era la más antigua'}. Ya está ${enDonde}${quienLaVe(maquina, hecho.escritura)}`;
   }
 }
 

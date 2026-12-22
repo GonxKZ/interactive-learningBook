@@ -38,7 +38,7 @@ describe('el búfer', () => {
   it('esconde una escritura a los demás y no a quien la ha hecho', () => {
     const estado = hacer(iniciar({ programas: [[escribir(X), leer('r1', X)], [leer('r2', X)]] }), avanza(0));
     expect(narrado(estado, avanza(0))).toBe(
-      'El núcleo 0 lee `x` y encuentra su propia escritura, que sigue en el búfer. En `r1` queda 1. Para los demás, `x` vale 0.',
+      'El núcleo 0 lee `x` y encuentra su propia escritura, que sigue en el búfer. En `r1` queda 1. En la memoria, `x` vale 0.',
     );
     expect(narrado(estado, avanza(1))).toBe(
       'El núcleo 1 lee `x` en la memoria. En `r2` queda 0. El núcleo 0 ya ha hecho `x = 1`, pero nadie más lo ve mientras siga en su búfer.',
@@ -53,9 +53,23 @@ describe('el búfer', () => {
       de: 'bufer',
     });
     expect(narrado(estado, sale(0))).toBe(
-      'Sale del búfer del núcleo 0 `x = 1`, que era la más antigua. Ya está en la memoria, a la vista de todos.',
+      'Sale del búfer del núcleo 0 `x = 1`, que era la más antigua. Ya está en la memoria, pero todavía no la lee nadie, porque cada núcleo tiene otra suya esperando.',
     );
     expect(hacer(estado, sale(0)).maquina.visibles[X]).toMatchObject({ valor: 1 });
+  });
+
+  it('dice qué núcleos no ven todavía una escritura que ha salido', () => {
+    const programas = [[escribir(X, 1)], [escribir(X, 2)], [escribir(X, 3)]];
+    const dos = hacer(iniciar({ programas }), avanza(0), avanza(1));
+    expect(narrado(dos, sale(0))).toBe(
+      'Sale del búfer del núcleo 0 `x = 1`. Ya está en la memoria. La ven todos menos el núcleo 1, que tiene otra suya esperando.',
+    );
+    expect(narrado(hacer(dos, avanza(2)), sale(0))).toBe(
+      'Sale del búfer del núcleo 0 `x = 1`. Ya está en la memoria. La ven todos menos los núcleos 1 y 2, que tienen otra suya esperando.',
+    );
+    expect(narrado(hacer(dos, sale(0)), sale(1))).toBe(
+      'Sale del búfer del núcleo 1 `x = 2`. Ya está en la memoria, a la vista de todos.',
+    );
   });
 
   it('para a `mfence` y a `xchg` hasta que está vacío', () => {
@@ -226,12 +240,41 @@ describe('las configuraciones que no valen', () => {
       { programas: [[escribir(X, 10)]] },
       'Los valores que se escriben van del 0 al 9.',
     ],
+    [
+      'con más instrucciones de las que da tiempo a probar',
+      { programas: [Array.from({ length: 13 }, () => escribir(X))] },
+      'Entre todos los núcleos caben 12 instrucciones, y hay 13.',
+    ],
+    [
+      'con un tablero que no se puede dibujar',
+      {
+        programas: Array.from({ length: 4 }, (__, nucleo) => [
+          escribir(nucleo % 2, nucleo + 1),
+          leer(`a${nucleo}`, X),
+          leer(`b${nucleo}`, Y),
+        ]),
+        alFinal: [],
+      },
+      'El tablero tendría 6561 huecos, y caben 256. Quita alguna lectura.',
+    ],
   ] as const)('%s', (_, cambios, defecto) => {
     const configuracion: Configuracion = { ...BANDERAS, ...cambios };
     expect(defectosDe(configuracion)).toEqual([
       typeof defecto === 'string' ? defecto : expect.stringMatching(defecto),
     ]);
     expect(() => motorDeOrden.iniciar(configuracion)).toThrow(defecto);
+  });
+
+  it('doce instrucciones y 256 huecos todavía caben', () => {
+    const lecturas = (nucleo: number): readonly Instruccion[] =>
+      Array.from({ length: 2 }, (__, i) => leer(`r${nucleo}${i}`, X));
+    const programas = [
+      [escribir(X, 1), escribir(X, 2), escribir(X, 3), ...lecturas(0)],
+      [...lecturas(1), BARRERA],
+      Array.from({ length: 4 }, () => BARRERA),
+    ];
+    expect(programas.flat()).toHaveLength(12);
+    expect(defectosDe({ ...BANDERAS, programas, alFinal: [] })).toEqual([]);
   });
 
   it('las de las escenas valen', () => {

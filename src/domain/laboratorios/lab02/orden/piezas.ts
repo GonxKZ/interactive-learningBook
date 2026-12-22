@@ -7,8 +7,15 @@ import { sePuedeLeer } from '../coherencia/tabla.ts';
 import type { EstadoDeCopia } from '../coherencia/tabla.ts';
 import { contar, enumerar } from '../comun/palabras.ts';
 import { recordarPiezas } from '../comun/piezas.ts';
-import { esperaAlBufer, finalesAlcanzables, finalesImaginables, mismoFinal, registrosDe } from './modelo.ts';
-import { enCodigo, enCodigoElFinal, enCodigoLaEscritura } from './textos.ts';
+import {
+  esperaAlBufer,
+  finalesAlcanzables,
+  finalesImaginables,
+  mismoFinal,
+  quienesNoLaVen,
+  registrosDe,
+} from './modelo.ts';
+import { enCodigo, enCodigoElFinal, enCodigoLaEscritura, losQueTienenOtra } from './textos.ts';
 import type { Escritura, Estado, Instruccion, Lectura, Valores } from './tipos.ts';
 
 const INTEL = 'intel-2026-sdm-vol3a';
@@ -53,14 +60,26 @@ function laEscritura(estado: Estado, nucleo: number, sitio: number): PiezaViva |
   const enEspera = padre.endsWith('/bufer');
   const bufer = estado.maquina.nucleos[nucleo]?.bufer ?? [];
   const puesto = bufer.findIndex((otra) => otra.instruccion === sitio) + 1;
+  const ciegos = enEspera ? [] : quienesNoLaVen(estado.maquina, escritura);
+  const nadie = ciegos.length === estado.maquina.nucleos.length;
   return {
     id: idDeEscritura(escritura),
     padre,
     nombre: `\`${enCodigoLaEscritura(estado.configuracion, escritura)}\``,
-    valor: enEspera ? `espera, la ${puesto}.ª en salir` : 'la ven todos',
+    valor: enEspera
+      ? `espera, la ${puesto}.ª en salir`
+      : nadie
+        ? 'no la lee nadie todavía'
+        : `la ven todos${ciegos.length === 0 ? '' : ` menos el ${enumerar(ciegos.map(String))}`}`,
     explicacion: enEspera
       ? `La ha hecho el núcleo ${nucleo}, y es el único que la ve. Las que entraron antes en el búfer salen antes.`
-      : `La hizo el núcleo ${nucleo}. Es la última que ha llegado a esa variable, y la que encuentra cualquiera que la lea.`,
+      : `La hizo el núcleo ${nucleo}. Es la última que ha llegado a esa variable${
+          nadie
+            ? '. Todavía no la lee nadie, porque cada núcleo tiene otra suya esperando.'
+            : ciegos.length === 0
+              ? ', y la que encuentra cualquiera que la lea.'
+              : `, y la que encuentra cualquiera menos ${losQueTienenOtra(ciegos)}.`
+        }`,
     partes: [],
     relaciones: [],
     cita: { recurso: SEWELL, lugar: '§3.1' },

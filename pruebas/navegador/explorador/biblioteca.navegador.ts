@@ -456,7 +456,8 @@ test('el código de una pregunta se ve como código, y sin comillas en el anunci
   await page
     .getByRole('combobox', { name: 'Buscar por pregunta del libro' })
     .fill('declara un puntero y un int');
-  const opcion = page.getByRole('option');
+  // El buscador ofrece también las que se parecen.
+  const opcion = page.getByRole('option').filter({ hasText: 'int* a, b;' });
   await expect(opcion).toHaveCount(1);
   await expect(opcion.locator('code').first()).toHaveText('int* a, b;');
   await opcion.click();

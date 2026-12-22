@@ -311,13 +311,20 @@ export function masCorto(f: FormatoFlotante, patron: bigint): string {
   return `${menos}${escribirCifras(cifras.toString().replace(/0+$/u, ''), exponente)}`;
 }
 
+/** Los enteros más largos se escriben con una potencia de diez. */
+const ENTERO_LEGIBLE = 10n ** 21n;
+
 /**
- * Cómo se enseña un número. En los formatos pequeños, entero: el 0,1015625 de ocho bits también se podría
- * escribir 0,1, porque no hay otro más cerca, y se confundiría con lo que pidió el lector.
+ * Cómo se enseña un número. Los enteros, enteros: el `float` 8 589 934 592 también se podría escribir
+ * 8 589 935 000, porque no hay otro más cerca, y sería mentira. En los formatos pequeños, igual con los
+ * decimales: el 0,1015625 de ocho bits se podría escribir 0,1 y se confundiría con lo que pidió el lector.
  */
 export function legible(f: FormatoFlotante, patron: bigint): string {
-  const valor = f.anchura > 16 || (patron & ~f.bitSigno) === 0n ? null : valorDe(f, patron);
-  const entero = valor === null ? null : decimalCompleto(valor);
+  const valor = valorDe(f, patron);
+  if (valor === null || valor.num === 0n) return masCorto(f, patron);
+  const { num, den } = valor;
+  if (den === 1n && num < ENTERO_LEGIBLE && num > -ENTERO_LEGIBLE) return decimal(num);
+  const entero = f.anchura > 16 ? null : decimalCompleto(valor);
   return entero !== null && entero.length <= 16 ? entero : masCorto(f, patron);
 }
 

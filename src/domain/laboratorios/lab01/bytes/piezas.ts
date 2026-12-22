@@ -162,7 +162,9 @@ function examinarVariable(estado: EstadoDeBytes, id: IdPieza): PiezaViva | null 
     llegados[peso] === true ? byteEscrito(byteDe(patron, peso)) : 'sin llegar',
     cuantos === 1
       ? 'Es todo el número.'
-      : `Es ${importancia(peso, cuantos)}: se multiplica por ${potenciaDeDos(8 * peso)}.`,
+      : peso === 0 || peso === cuantos - 1
+        ? `Es ${importancia(peso, cuantos)}: se multiplica por ${potenciaDeDos(8 * peso)}.`
+        : `Está en medio: se multiplica por ${potenciaDeDos(8 * peso)}.`,
     {
       relaciones:
         en === undefined

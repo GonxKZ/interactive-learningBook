@@ -1,6 +1,6 @@
 /** Los tipos con los que se puede escribir y leer en la tira, y cómo se leen unos bits con cada uno. */
 import { decimal, leer, leerLiteral, mascara, maximo, minimo, patronDe, type Signo } from '../comun/bits.ts';
-import { FORMATOS, masCorto, patronDeTexto, type FormatoFlotante } from '../comun/flotante.ts';
+import { FORMATOS, legible, patronDeTexto, type FormatoFlotante } from '../comun/flotante.ts';
 
 export const TIPOS = [
   'uint8_t',
@@ -51,7 +51,7 @@ export const soloCambiaElSigno = (a: Tipo, b: Tipo): boolean => a.replace(/^u/u,
 /** Lo que vale un patrón leído con ese tipo, escrito como en el libro. */
 export function valorEscrito(tipo: Tipo, patron: bigint): string {
   const { como } = FICHAS[tipo];
-  return typeof como === 'string' ? decimal(leer(patron, bitsDe(tipo), como)) : masCorto(como, patron);
+  return typeof como === 'string' ? decimal(leer(patron, bitsDe(tipo), como)) : legible(como, patron);
 }
 
 /** Los bits que guarda una variable de ese tipo al escribir un texto; `null` si no se entiende o no cabe. */

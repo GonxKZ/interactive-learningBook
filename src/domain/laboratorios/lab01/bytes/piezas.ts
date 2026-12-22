@@ -314,6 +314,8 @@ const EXPLICACION_DE_REGLA: Readonly<Record<Regla, string>> = {
   'sin-tipo': 'Nadie había escrito ahí todavía, y esa memoria no tiene un tipo declarado.',
   desalineado: 'El puntero apunta a una dirección que no es múltiplo del tamaño de su tipo (§6.3.2.3 ¶7).',
   'otro-tipo': 'Los bytes se escribieron con un tipo y se leen con otro (§6.5.1 ¶7).',
+  'a-caballo':
+    'El tipo es el mismo, pero se leen trozos de un número que empieza en otra dirección. La norma no dice con claridad qué pasa (§6.5.1 ¶6 y ¶7).',
 };
 
 function norma({ reglas }: EstadoDeBytes): PiezaViva {

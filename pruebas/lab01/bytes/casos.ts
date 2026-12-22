@@ -72,7 +72,7 @@ export function movimientoEnElMotor({ orden, guarda, en, patron, lee, desde }: M
   const valor =
     lee === 'float' || lee === 'double'
       ? 'real'
-      : valorEscrito(lee, leido).replaceAll('.', '').replace('−', '-');
+      : valorEscrito(lee, leido).replaceAll('\u202F', '').replace('−', '-');
   return `${tira} ${leido.toString(16)} ${valor}`;
 }
 
@@ -118,6 +118,10 @@ export function* permisos(): Generator<Permiso> {
 
 export const entradaDePermiso = ({ escrito, en, lee, desde }: Permiso): string =>
   [ESCRITOS.indexOf(escrito), en, TIPOS.indexOf(lee), desde].join(' ');
+
+/** Lo que se escribe con un tipo de caracteres no deja rastro en TypeSanitizer. */
+export const escritoComoCaracteres = ({ escrito }: Permiso): boolean =>
+  escrito === 'texto' || escrito === 'uint8_t' || escrito === 'int8_t';
 
 /** Qué regla aplica el motor a esa lectura con un puntero. */
 export function reglaEnElMotor({ escrito, en, lee, desde }: Permiso): string {

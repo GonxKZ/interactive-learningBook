@@ -8,7 +8,9 @@
  *   little-endian lo hace el procesador, y en big-endian, GCC con `scalar_storage_order`.
  * - **La red.** `htons`, `htonl` y `htobe64`, y las tres instrucciones de dar la vuelta a los bytes.
  * - **Lo que C permite.** `permisos.c` lee a través de punteros todo lo que se puede haber escrito.
- *   TypeSanitizer dice si el tipo no era ese, y UBSan, si la dirección no era múltiplo del tamaño.
+ *   TypeSanitizer dice si el tipo no era ese, y UBSan, si la dirección no era múltiplo del tamaño. El primero
+ *   no apunta lo que se escribe con un tipo de caracteres (`uint8_t`, `int8_t` o un texto): leer eso con otro
+ *   tipo no se puede comprobar así, y se cuenta aparte.
  * - **El compilador.** `alias.c` tiene que dar 1 con punteros y 0 con `memcpy`, que es lo que cuenta la
  *   escena «Leer con otros ojos».
  *
@@ -23,6 +25,7 @@ import { huella, procesador, version } from '../comun/herramientas.ts';
 import {
   entradaDeMovimiento,
   entradaDePermiso,
+  escritoComoCaracteres,
   movimientoEnElMotor,
   movimientos,
   patronesDeRed,
@@ -51,8 +54,8 @@ function preguntar(
     input: `${lineas.join('\n')}\n`,
     maxBuffer: 1 << 28,
     encoding: 'utf8',
-    // Sin poner nombre a cada dirección. El programa que los busca se queda abierto y no deja acabar la lectura.
-    env: { ...process.env, TYSAN_OPTIONS: 'symbolize=0', UBSAN_OPTIONS: 'symbolize=0' },
+    // Sin buscar el nombre de cada función: son miles de avisos, y de cada uno solo se mira si está.
+    env: { ...process.env, TYSAN_OPTIONS: 'symbolize=0' },
   });
   if (status !== 0) throw new Error(`${programa} terminó con ${String(status)}: ${stderr.slice(0, 500)}`);
   const salida = stdout.trimEnd().split('\n');
@@ -102,19 +105,24 @@ function principal(): void {
     const leer = [...permisos()];
     const lecturas = leer.map(entradaDePermiso);
     const opciones = ['-O0', '-g', '-Wall', '-Wextra', '-Werror'];
+    const enTrampa = ['-fsanitize=alignment', '-fsanitize-trap=alignment'];
     const deTipo = compilar(carpeta, CLANG, [...opciones, '-fsanitize=type'], 'permisos');
-    const deSitio = compilar(carpeta, CLANG, [...opciones, '-fsanitize=alignment'], 'permisos');
+    const deSitio = compilar(carpeta, CLANG, [...opciones, ...enTrampa], 'permisos');
     const [tipos, lugares] = [preguntar(deTipo, [], lecturas), preguntar(deSitio, [], lecturas)];
     const reglas = leer.map(reglaEnElMotor);
     // El motor da una sola razón, y la primera que mira es la alineación.
     const protesta = lecturas.map((_, i) =>
       lugares[i] === '1' ? 'desalineado' : tipos[i] === '1' ? 'otro-tipo' : 'nada',
     );
-    const delMotor = reglas.map((regla) =>
-      regla.endsWith(' definido') ? 'nada' : (regla.split(' ')[0] ?? ''),
-    );
+    // De los trozos de un número del mismo tipo, la norma no dice nada claro, y TypeSanitizer no protesta.
+    const delMotor = reglas.map((regla) => /^(?:desalineado|otro-tipo)/u.exec(regla)?.[0] ?? 'nada');
+    const seVe = leer.map((permiso, i) => delMotor[i] !== 'otro-tipo' || !escritoComoCaracteres(permiso));
+    const losQueSeVen = (lista: readonly string[]): readonly string[] => lista.filter((_, i) => seVe[i]);
+    const sinDetector = seVe.filter((ve) => !ve).length;
+    process.stdout.write(`permisos: ${sinDetector} casos que TypeSanitizer no puede ver\n`);
     const permitir = {
-      ...comparar('permisos', lecturas, protesta, delMotor),
+      ...comparar('permisos', losQueSeVen(lecturas), losQueSeVen(protesta), losQueSeVen(delMotor)),
+      sinDetector,
       huella: huella(reglas),
     };
 

@@ -3,7 +3,8 @@
  * tipo puede leer lo que hay guardado (§6.5.1 ¶6 y ¶7, la regla del tipo efectivo).
  *
  * La tira es memoria pedida con `calloc`, que no tiene tipo declarado: el que manda es el último con el que
- * se escribió. Está contrastado con TypeSanitizer y con UBSan en `pruebas/lab01/bytes/`.
+ * se escribió. Está contrastado con TypeSanitizer y con UBSan en `pruebas/lab01/bytes/`, menos lo que se escribió
+ * con un tipo de caracteres y se lee con otro: TypeSanitizer no lo apunta, y ahí solo queda lo que dice la norma.
  */
 import { bytesDe, esDeCaracteres, soloCambiaElSigno, type Tipo } from './tipos.ts';
 
@@ -22,9 +23,13 @@ export type Regla =
   /** El tipo pide una dirección que sea múltiplo de su tamaño. */
   | 'desalineado'
   /** Se escribieron con otro tipo. */
-  | 'otro-tipo';
+  | 'otro-tipo'
+  /** El tipo es el suyo, pero se leen trozos de un número que empieza en otro sitio. */
+  | 'a-caballo';
 
-export const estaDefinido = (regla: Regla): boolean => regla !== 'desalineado' && regla !== 'otro-tipo';
+/** Si la norma promete algo. De los trozos no dice nada claro, y eso no es una promesa. */
+export const estaDefinido = (regla: Regla): boolean =>
+  regla !== 'desalineado' && regla !== 'otro-tipo' && regla !== 'a-caballo';
 
 export const estaAlineado = (direccion: number, tipo: Tipo): boolean => direccion % bytesDe(tipo) === 0;
 
@@ -33,10 +38,10 @@ export function reglaAlLeer(tipo: Tipo, direccion: number, en: number, huellas: 
   if (!estaAlineado(direccion, tipo)) return 'desalineado';
   if (esDeCaracteres(tipo)) return 'byte-a-byte';
   if (huellas.every((huella) => huella === null)) return 'sin-tipo';
-  const suya = huellas.every(
-    (huella) => huella?.desde === en && huella.tipo !== 'texto' && soloCambiaElSigno(huella.tipo, tipo),
-  );
-  return suya ? 'su-tipo' : 'otro-tipo';
+  const esElSuyo = (huella: Huella): boolean =>
+    huella === null || (huella.tipo !== 'texto' && soloCambiaElSigno(huella.tipo, tipo));
+  if (!huellas.every(esElSuyo)) return 'otro-tipo';
+  return huellas.every((huella) => huella?.desde === en) ? 'su-tipo' : 'a-caballo';
 }
 
 /** Escribir le da su tipo a esos bytes, así que solo importa la alineación. */

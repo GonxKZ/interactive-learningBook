@@ -113,6 +113,8 @@ function contarNorma({ regla, con, direccion, lee, habia }: HechoDeBytes & { tip
       return `Para C es comportamiento indefinido. Un puntero a ${tipo} tiene que apuntar a un múltiplo de ${con === null ? 1 : bytesDe(con)}, y ${direccionEscrita(direccion)} no lo es. x86-64 lo hace igual, pero el compilador puede dar por hecho que esto no pasa.`;
     case 'otro-tipo':
       return `Para C es comportamiento indefinido. Ahí se había escrito ${TIPO_QUE_HABIA(habia)}, y no se puede leer con ${tipo} a través de un puntero. El número que se ve es el que dan los bytes. El compilador puede dar otro.`;
+    case 'a-caballo':
+      return `C no lo deja claro. Ahí hay trozos de ${TIPO_QUE_HABIA(habia)} que empieza en otra dirección, y la regla habla de leer un objeto, no pedazos de dos. El número que se ve es el que dan los bytes.`;
   }
 }
 
@@ -230,4 +232,10 @@ export function describir(accion: AccionDeBytes, estado: EstadoDeBytes): string 
 
 /** Lo que dice C de una línea ya hecha, en dos palabras. */
 export const veredictoCorto = (regla: Regla | null): string =>
-  regla === null ? 'sin decidir' : estaDefinido(regla) ? 'definido' : 'comportamiento indefinido';
+  regla === null
+    ? 'sin decidir'
+    : regla === 'a-caballo'
+      ? 'no está claro'
+      : estaDefinido(regla)
+        ? 'definido'
+        : 'comportamiento indefinido';

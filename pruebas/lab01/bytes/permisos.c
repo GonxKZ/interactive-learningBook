@@ -3,14 +3,20 @@
  * con `-fsanitize=type`, que vigila el tipo con el que se escribió cada byte, y con `-fsanitize=alignment`.
  *
  * Cada línea de la entrada es un caso: `escrito en leído en`. `escrito` es un tipo, 10 para un texto y 11
- * si no se ha escrito nada. Cada caso se ejecuta en un proceso aparte, y la salida es un 1 si el detector ha
- * protestado y un 0 si no.
+ * si no se ha escrito nada. La salida es un 1 si el detector ha protestado y un 0 si no.
+ *
+ * El detector de tipos avisa por la salida de errores, que aquí es un archivo en memoria: si ha crecido, ha
+ * protestado. El de direcciones avisa una sola vez por línea de código, así que se compila en modo trampa, y la
+ * señal que lanza se recoge para seguir con el caso siguiente.
  */
+#define _GNU_SOURCE
+#include <setjmp.h>
+#include <signal.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/wait.h>
+#include <sys/mman.h>
 #include <unistd.h>
 
 #define TIPOS(X)                                                                                             \
@@ -18,6 +24,12 @@
   X(7, int64_t) X(8, float) X(9, double)
 
 static volatile uint64_t sumidero;
+static sigjmp_buf salto;
+
+static void al_detenerse(int senal) {
+  (void)senal;
+  siglongjmp(salto, 1);
+}
 
 static void escribir(int tipo, unsigned char *aqui) {
   switch (tipo) {
@@ -46,32 +58,24 @@ static void leer(int tipo, unsigned char *aqui) {
 }
 
 int main(void) {
+  signal(SIGILL, al_detenerse);
+  int avisos = memfd_create("avisos", 0);
+  if (avisos < 0 || dup2(avisos, 2) != 2) return 1;
   int escrito, en_escrito, leido, en_leido;
   while (scanf("%d %d %d %d", &escrito, &en_escrito, &leido, &en_leido) == 4) {
-    int tubo[2];
-    fflush(stdout);
-    if (pipe(tubo) != 0) return 1;
-    pid_t hijo = fork();
-    if (hijo < 0) return 1;
-    if (hijo == 0) {
-      dup2(tubo[1], 2);
-      close(tubo[0]);
-      close(tubo[1]);
-      unsigned char *tira = calloc(16, 1);
-      if (tira == NULL) _exit(3);
+    /* Memoria recién pedida: no guarda el tipo de lo que hubiera en ella en el caso anterior. */
+    unsigned char *tira = calloc(16, 1);
+    if (tira == NULL) return 1;
+    off_t antes = lseek(avisos, 0, SEEK_CUR);
+    volatile int parado = 0;
+    if (sigsetjmp(salto, 1) == 0) {
       escribir(escrito, tira + en_escrito);
       leer(leido, tira + en_leido);
-      _exit(0);
+    } else {
+      parado = 1;
     }
-    close(tubo[1]);
-    char aviso[4096];
-    ssize_t total = 0, n;
-    while ((n = read(tubo[0], aviso, sizeof aviso)) > 0) total += n;
-    close(tubo[0]);
-    int estado;
-    waitpid(hijo, &estado, 0);
-    if (!WIFEXITED(estado)) return 2;
-    puts(total > 0 || WEXITSTATUS(estado) != 0 ? "1" : "0");
+    puts(parado || lseek(avisos, 0, SEEK_CUR) > antes ? "1" : "0");
+    free(tira);
   }
   return 0;
 }

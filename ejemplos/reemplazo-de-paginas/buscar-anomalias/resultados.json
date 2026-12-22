@@ -1,0 +1,29 @@
+{
+  "id": "reemplazo-de-paginas/buscar-anomalias",
+  "huella": "81d1709503060bbedfad8e1988055eab743565c380ad2584d6b73d75743df02a",
+  "huellas": {
+    "manifiesto": "1c108f617a29bc45d56592ac354496e4580f50e60e5ab9d50e01209f5afe9735",
+    "archivos": [
+      {
+        "nombre": "anomalias.c",
+        "huella": "ee981d6d889bead07db24b59c1c05914d89d4db8254a1ad7d396912ae3459a9f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:08:49.558Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 anomalias.c -o anomalias && ./anomalias",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 2 3 4 1 2 5 1 2 3 4 5   con 3 marcos, 9 fallos; con 4, 10\n1 2 3 4 1 2 5 1 2 3 6 5   con 3 marcos, 9 fallos; con 4, 10\n1 2 3 4 1 2 5 1 2 6 3 5   con 3 marcos, 9 fallos; con 4, 10\n1 2 3 4 1 2 5 1 2 6 4 5   con 3 marcos, 9 fallos; con 4, 10\n1 2 3 4 1 2 5 1 2 6 7 5   con 3 marcos, 9 fallos; con 4, 10\n1 2 3 4 1 2 5 1 6 2 3 5   con 3 marcos, 9 fallos; con 4, 10\n1 2 3 4 1 2 5 1 6 2 4 5   con 3 marcos, 9 fallos; con 4, 10\n1 2 3 4 1 2 5 1 6 2 7 5   con 3 marcos, 9 fallos; con 4, 10\n5034584 listas, y en 8 un marco más empeora\n",
+      "errores": ""
+    }
+  ]
+}

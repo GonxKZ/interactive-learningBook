@@ -1,0 +1,21 @@
+{
+  "id": "traducir-direcciones/partir",
+  "titulo": "Una dirección cortada en cuatro líneas y un byte, y vuelta a pegar",
+  "archivos": [
+    "parte.c"
+  ],
+  "pasos": [
+    {
+      "id": "la-de-x",
+      "titulo": "La dirección de x",
+      "orden": "gcc -std=c23 -Wall -Wextra parte.c -o parte && ./parte 555555558010",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de vuelta: 555555558010"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

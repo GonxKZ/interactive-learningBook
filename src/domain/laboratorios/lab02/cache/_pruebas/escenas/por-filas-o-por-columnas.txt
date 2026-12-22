@@ -8,7 +8,7 @@ Los dos programas suman la misma matriz. Fíjate en cuántos números de cada l�
   ( ) Cuatro veces más
   (x) Ocho veces más
 
-Por filas hay 8 fallos, uno por línea, y los otros siete números de cada línea ya están dentro cuando hacen falta. Por columnas hay 64: cada número está en otra línea que el anterior, y al volver a la primera ya ha salido. En el modelo son 2088 ciclos contra 15 360. Ulrich Drepper lo midió en 2007 rellenando una matriz mucho mayor que la caché: 0,048 segundos por filas y 0,127 por columnas.
+Por filas hay 8 fallos, uno por línea, y los otros siete números de cada línea ya están dentro cuando hacen falta. Por columnas hay 64: cada número está en otra línea que el anterior, y al volver a la primera ya ha salido. En el modelo son 2088 ciclos contra 15 360. Ulrich Drepper lo midió en 2007 rellenando una matriz mucho mayor que la caché: 0,048 segundos por filas y 0,127 por columnas.
 
 Por filas (64 pasos)
 1. El núcleo lee `a[0][0]`

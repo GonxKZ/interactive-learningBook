@@ -1,7 +1,8 @@
 /** Las frases de la mesa `lab02/cache`: qué va a pasar, qué ha pasado y por qué. */
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { bitsDe, conjuntosDe, partirDireccion } from '../comun/cache.ts';
 import type { ClaseDeFallo, Nivel, Procedencia, SucesoDeCache } from '../comun/cache.ts';
-import { contar, enumerar, hexadecimal, numero } from '../comun/palabras.ts';
+import { contar, enumerar, hexadecimal } from '../comun/palabras.ts';
 import { datosPorLinea } from './datos.ts';
 import { prepararPrograma } from './programas.ts';
 import type { PasoDePrograma } from './programas.ts';
@@ -72,7 +73,7 @@ export function datosDeLaLinea({ programa, cache }: CarrilConfigurado, linea: nu
 export function valorLegible(configurado: CarrilConfigurado, celda: number | null, valor: number): string {
   const esPuntero =
     celda !== null && prepararPrograma(configurado.programa).celdas[celda]?.esPuntero === true;
-  return esPuntero ? codigo(hexadecimal(valor, cifrasDe(configurado))) : numero(valor);
+  return esPuntero ? codigo(hexadecimal(valor, cifrasDe(configurado))) : numeroEscrito(valor);
 }
 
 const nombreDelNivel = ({ cache }: CarrilConfigurado, nivel: number): string =>
@@ -112,7 +113,7 @@ export function contarPeticion(configurado: CarrilConfigurado, peticion: Peticio
       ? `El núcleo pide ${dato}${donde}.`
       : `El núcleo va a escribir ${valorLegible(configurado, celda, valor ?? 0)} en ${dato}${donde}.`;
   const hayConjuntos = bitsDe(primero).indice > 0;
-  return `${inicio} Es el byte ${desplazamiento} de la línea ${numero(linea)}${
+  return `${inicio} Es el byte ${desplazamiento} de la línea ${numeroEscrito(linea)}${
     hayConjuntos ? `, y esa línea solo puede estar en el conjunto ${conjunto}` : ''
   }.`;
 }
@@ -235,7 +236,7 @@ function contarFin(
       ? `El núcleo recibe ${dato}.`
       : `El núcleo recibe ${dato}, que vale ${valorLegible(configurado, peticion.celda, leido)}${
           peticion.efecto === 'sumar' || peticion.efecto === 'sumar-el-producto'
-            ? `, y la suma llega a ${numero(suma)}`
+            ? `, y la suma llega a ${numeroEscrito(suma)}`
             : ''
         }.`;
   return `${recibe} Son ${cuesta}.`;
@@ -430,5 +431,7 @@ export function describirPeticion(
     Number.isInteger(direccion) && direccion >= 0
       ? nombreDelDato(configurado, celda, direccion)
       : 'una dirección que no existe';
-  return accion.tipo === 'leer' ? `Tú lees ${donde}` : `Tú escribes ${numero(accion.valor)} en ${donde}`;
+  return accion.tipo === 'leer'
+    ? `Tú lees ${donde}`
+    : `Tú escribes ${numeroEscrito(accion.valor)} en ${donde}`;
 }

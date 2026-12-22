@@ -19,10 +19,19 @@ const tandas = z.array(
       copias: z.int(),
       senales: z.int(),
       cortadas: z.int(),
-      diferencias: z.int(),
-      /** Las que no coincidieron una vez y, repetidas tres, coincidieron siempre. */
-      sinRepetir: z.int(),
     }),
+    /** Las secuencias que no coincidieron la primera vez, con la operación en la que se separaron. */
+    dudosas: z.array(
+      z.object({
+        secuencia: z.int(),
+        operacion: z.int(),
+        orden: z.string(),
+        linux: z.string(),
+        mesa: z.string(),
+        /** En cuántas de las tres repeticiones volvió a haber alguna diferencia. */
+        otraVez: z.int(),
+      }),
+    ),
     muestra: z.array(z.string()),
   }),
 );

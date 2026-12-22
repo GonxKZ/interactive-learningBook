@@ -143,6 +143,15 @@ const conLaRegionPreparada = (estado: EstadoDeFallos, proceso: string, pagina: n
   ),
 });
 
+/** La primera operación en la que Linux y la mesa no dicen lo mismo. */
+export interface Distinta {
+  /** Qué número hace dentro de su secuencia, desde 0. */
+  readonly operacion: number;
+  readonly orden: string;
+  readonly linux: string;
+  readonly mesa: string;
+}
+
 export interface Comparada {
   readonly operaciones: number;
   readonly menores: number;
@@ -154,7 +163,7 @@ export interface Comparada {
    * mesa no se ve, porque el proceso termina, así que la secuencia se deja ahí.
    */
   readonly cortada: boolean;
-  readonly diferencias: readonly string[];
+  readonly distinta: Distinta | null;
 }
 
 /** `secuencia` son las líneas de una secuencia: una operación y, debajo, lo que contestó Linux. */
@@ -162,21 +171,27 @@ export function comparar(secuencia: readonly string[]): Comparada {
   let estado = inicio();
   let operaciones = 0;
   let senales = 0;
-  const cuentas = (diferencias: readonly string[], cortada: boolean): Comparada => ({
+  const cuentas = (distinta: Distinta | null, cortada: boolean): Comparada => ({
     operaciones,
     menores: estado.cuentas.menores,
     mayores: estado.cuentas.mayores,
     copias: estado.cuentas.copias,
     senales,
     cortada,
-    diferencias,
+    distinta,
   });
   for (let i = 0; i + 1 < secuencia.length; i += 2) {
     const [pedida = '', contestada = ''] = secuencia.slice(i, i + 2);
     const orden = leerOrden(pedida);
     const { estado: aMedias, sucesos } = motor.reducir(estado, { tipo: 'mandar', orden });
+    const separada = (mesa: string): Distinta => ({
+      operacion: i / 2,
+      orden: pedida,
+      linux: contestada,
+      mesa,
+    });
     const [pega] = sucesos;
-    if (pega?.tipo === 'no-procede') return cuentas([`${pedida}: no procede, ${pega.motivo}`], false);
+    if (pega?.tipo === 'no-procede') return cuentas(separada(`no procede, ${pega.motivo}`), false);
     const despues =
       aMedias.enCurso === null ? aMedias : motor.reducir(aMedias, { tipo: 'orden-entera' }).estado;
     const dicho = loQueDice(estado, despues, orden);
@@ -189,16 +204,14 @@ export function comparar(secuencia: readonly string[]): Comparada {
         senal === 'SIGBUS' &&
         orden.tipo === 'leer' &&
         dicho.split(' ').slice(0, 4).join(' ') === contestada.split(' ').slice(0, 4).join(' ');
-      if (soloLasVecinas) return cuentas([], true);
-      const historia = secuencia.slice(0, i + 1).filter((linea) => !linea.startsWith('='));
-      return cuentas([`${historia.join(' · ')}\n    Linux ${contestada}\n    mesa  ${dicho}`], false);
+      return soloLasVecinas ? cuentas(null, true) : cuentas(separada(dicho), false);
     }
     if (senal === null) estado = despues;
     else if (senal === 'SIGBUS' && orden.tipo === 'escribir') {
       estado = conLaRegionPreparada(estado, orden.proceso, orden.pagina);
     }
   }
-  return cuentas([], false);
+  return cuentas(null, false);
 }
 
 /** Junta las líneas de `linux.c` en secuencias. Al terminar hay que llamar una vez más, con «S». */

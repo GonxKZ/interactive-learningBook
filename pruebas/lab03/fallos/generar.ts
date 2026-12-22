@@ -7,9 +7,12 @@
  * Compila `linux.c`, que hace operaciones de memoria al azar y apunta lo que contesta Linux, y compara cada una
  * con el motor.
  *
- * Si una secuencia no coincide, se repite tres veces. Un error del motor sale siempre. Lo que no se repite es de la
- * máquina: cuando a Linux le falta memoria mueve páginas de un marco a otro, y a quien toca una en ese momento le
- * apunta un fallo de más. Solo se perdona si las tres repeticiones coinciden enteras, y se cuenta en `sinRepetir`.
+ * Si una secuencia no coincide, se repite tres veces y se guarda en `dudosas` qué dijo cada uno. Un error del motor
+ * sale siempre. Lo que no se repite es de la máquina, y la prueba solo lo perdona si tiene una de las tres formas de
+ * `ruido.ts`.
+ *
+ * Las copias las cuenta el motor. Linux no dice cuándo copia una página, y desde fuera no se distingue si el último
+ * que la usa se queda con la original o se lleva otra copia.
  *
  * La carpeta no puede estar en `/tmp` si es de memoria, porque ahí no hay fallos mayores.
  */
@@ -18,8 +21,9 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { release } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
-import { comparar, crearLector, type Comparada } from './comparar.ts';
-import { leerTandas, RESULTADOS } from './resultados.ts';
+import { comparar, crearLector, type Comparada, type Distinta } from './comparar.ts';
+import { leerTandas, RESULTADOS, type Tanda } from './resultados.ts';
+import { claseDeRuido } from './ruido.ts';
 
 const AQUI = import.meta.dirname;
 const OPERACIONES = 40;
@@ -38,8 +42,6 @@ const resumen = {
   copias: 0,
   senales: 0,
   cortadas: 0,
-  diferencias: 0,
-  sinRepetir: 0,
 };
 const muestra: string[] = [];
 const programa = join(carpeta, 'linux');
@@ -80,29 +82,30 @@ function sumar({ operaciones, menores, mayores, copias, senales, cortada }: Comp
 
 try {
   execFileSync('gcc', ['-O2', '-Wall', '-Wextra', '-Werror', '-o', programa, join(AQUI, 'linux.c')]);
-  const dudosas: { readonly numero: number; readonly comparada: Comparada }[] = [];
+  const porRepetir: { readonly numero: number; readonly distinta: Distinta }[] = [];
   await correr(0, secuencias, (comparada, numero, secuencia) => {
-    if (comparada.diferencias.length > 0) dudosas.push({ numero, comparada });
+    if (comparada.distinta !== null) porRepetir.push({ numero, distinta: comparada.distinta });
     else {
       sumar(comparada);
       if (muestra.length < SECUENCIAS_EN_LA_MUESTRA) muestra.push(secuencia.join('|'));
     }
     if ((numero + 1) % 250 === 0) {
-      process.stderr.write(`${numero + 1} secuencias, ${dudosas.length} por repetir\n`);
+      process.stderr.write(`${numero + 1} secuencias, ${porRepetir.length} por repetir\n`);
     }
   });
-  for (const { numero, comparada } of dudosas) {
+  const dudosas: Tanda['dudosas'][number][] = [];
+  for (const { numero, distinta } of porRepetir) {
     const repetidas: Comparada[] = [];
     for (let vez = 0; vez < REPETICIONES; vez += 1) {
       await correr(numero, 1, (otra) => repetidas.push(otra));
     }
-    const distinta = repetidas.find(({ diferencias }) => diferencias.length > 0);
-    sumar(distinta ?? repetidas[0] ?? comparada);
-    if (distinta === undefined) resumen.sinRepetir += 1;
-    else resumen.diferencias += 1;
-    const veces = repetidas.filter(({ diferencias }) => diferencias.length > 0).length;
-    process.stdout.write(`Secuencia ${numero}, otra vez distinta ${veces} de ${REPETICIONES}\n`);
-    process.stdout.write(`  ${(distinta ?? comparada).diferencias.join('\n  ')}\n`);
+    repetidas.slice(-1).forEach(sumar);
+    const otraVez = repetidas.filter((una) => una.distinta !== null).length;
+    dudosas.push({ secuencia: numero, ...distinta, otraVez });
+    const clase = claseDeRuido(distinta.linux, distinta.mesa) ?? 'no es ruido conocido';
+    process.stdout.write(
+      `Secuencia ${numero}, operación ${distinta.operacion}, «${distinta.orden}»: ${clase}. Otra vez, ${otraVez} de ${REPETICIONES}\n    Linux ${distinta.linux}\n    mesa  ${distinta.mesa}\n`,
+    );
   }
   process.stdout.write(`${JSON.stringify(resumen)}\n`);
   const tanda = {
@@ -111,6 +114,7 @@ try {
     linux: release(),
     compilador: execFileSync('gcc', ['-dumpfullversion'], { encoding: 'utf8' }).trim(),
     resumen,
+    dudosas,
     muestra,
   };
   const otras = leerTandas().filter((una) => una.semilla !== semilla);

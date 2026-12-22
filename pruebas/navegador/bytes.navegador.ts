@@ -240,6 +240,38 @@ test('compuesta en páginas, ningún byte se parte entre dos', async ({ page }) 
   }
 });
 
+test('compuesta en páginas, la tira va con su valor y sus lengüetas, y los vecinos con su nota', async ({
+  page,
+}) => {
+  const tiras = await abrir(page, 1440);
+  // Se baja el corte poco a poco para que alguna vez caiga justo entre las lengüetas y la tira.
+  for (let altura = 420; altura <= 900; altura += 24) {
+    await page.locator('.muestra-editorial').evaluate((hoja: HTMLElement, alto) => {
+      hoja.style.cssText = `position: absolute; inset: 0 auto auto 0; width: 1380px; max-width: none; height: ${String(alto)}px; columns: 3 420px; column-gap: 60px; column-fill: auto;`;
+    }, altura);
+    const separadas = await tiras.evaluateAll((todas) =>
+      todas.flatMap((tira) => {
+        const juntas = [
+          ['.by-valor', '.by-lenguetas', '.by-byte'],
+          ['.by-nota', '.by-vecinos:not(:empty)'],
+        ];
+        return juntas.flatMap((partes) => {
+          const columnas = partes.flatMap((parte) => {
+            const caja = tira.querySelector(parte)?.getBoundingClientRect();
+            return caja === undefined ? [] : [Math.floor((caja.left + 2) / 480)];
+          });
+          return new Set(columnas).size > 1
+            ? [
+                `${tira.querySelector('figure')?.ariaLabel ?? ''}: ${partes.join(' ')} en ${columnas.join(' ')}`,
+              ]
+            : [];
+        });
+      }),
+    );
+    expect(separadas, `en páginas de ${altura} px`).toEqual([]);
+  }
+});
+
 test('sin fallos de accesibilidad, en los dos temas', async ({ page }) => {
   // Son cientos de casillas, y axe las mira todas dos veces.
   test.setTimeout(120_000);

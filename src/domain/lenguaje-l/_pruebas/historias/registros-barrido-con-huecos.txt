@@ -1,0 +1,482 @@
+Empezar el reparto
+  Hay 4 registros para repartir.
+Mirar cuándo vive `tope.1`
+  `tope.1` vive de 0 a 45.
+Dar registro a `tope.1`
+  `tope.1` va en `r0`, que está libre mientras vive.
+Mirar cuándo vive `i.limite.1`
+  `i.limite.1` vive de 1 a 44.
+Dar registro a `i.limite.1`
+  `i.limite.1` va en `r1`, que está libre mientras vive.
+Mirar cuándo vive `total.2`
+  `total.2` vive de 3 a 25 y de 30 a 31 y de 39 a 47.
+Dar registro a `total.2`
+  `total.2` va en `r2`, que está libre mientras vive.
+Mirar cuándo vive `i.cuenta.2`
+  `i.cuenta.2` vive de 5 a 37 y de 41 a 44.
+Dar registro a `i.cuenta.2`
+  `i.cuenta.2` va en `r3`, que está libre mientras vive.
+Mirar cuándo vive `t4`
+  `t4` vive de 9 a 11.
+Quitarle el registro a `total.2`
+  No queda ninguno libre. `total.2` vive hasta más tarde que `t4`, así que `total.2` le deja `r2` y se va a la pila.
+Dar registro a `t4`
+  `t4` va en `r2`, que está libre mientras vive.
+Mirar cuándo vive `i.1`
+  `i.1` vive de 15 a 17.
+Dar registro a `i.1`
+  `i.1` va en `r2`, que está libre mientras vive.
+Mirar cuándo vive `t6`
+  `t6` vive de 17 a 19.
+Dar registro a `t6`
+  `t6` va en `r2`, que está libre mientras vive.
+Mirar cuándo vive `t7`
+  `t7` vive de 19 a 21.
+Dar registro a `t7`
+  `t7` va en `r2`, que está libre mientras vive.
+Mirar cuándo vive `t8`
+  `t8` vive de 23 a 25.
+Dar registro a `t8`
+  `t8` va en `r2`, que está libre mientras vive.
+Mirar cuándo vive `total.4`
+  `total.4` vive de 25 a 27.
+Dar registro a `total.4`
+  `total.4` va en `r2`, que está libre mientras vive.
+Mirar cuándo vive `total.5`
+  `total.5` vive de 27 a 30 y de 33 a 39.
+Dar registro a `total.5`
+  `total.5` va en `r2`, que está libre mientras vive.
+Mirar cuándo vive `total.3`
+  `total.3` vive de 31 a 33.
+Dar registro a `total.3`
+  `total.3` va en `r2`, que está libre mientras vive.
+Mirar cuándo vive `i.cuenta.3`
+  `i.cuenta.3` vive de 37 a 41.
+Dar registro a `i.cuenta.3`
+  `i.cuenta.3` va en `r3`, que está libre mientras vive.
+Mirar cuándo vive `t9`
+  `t9` vive de 45 a 47.
+Dar registro a `t9`
+  `t9` va en `r0`, que está libre mientras vive.
+Mirar cuándo vive `t10`
+  `t10` vive de 47 a 49.
+Dar registro a `t10`
+  `t10` va en `r0`, que está libre mientras vive.
+Mandar `total.2` a la pila
+  No hay registro para `total.2`. Vivirá en el hueco 0 de la pila, y habrá que cargarlo y guardarlo cada vez.
+Volver a empezar con los derrames puestos
+  Las cargas y las guardas nuevas también necesitan registros, así que se reparte otra vez desde el principio.
+Mirar cuándo vive `tope.1`
+  `tope.1` vive de 0 a 49.
+Dar registro a `tope.1`
+  `tope.1` va en `r0`, que está libre mientras vive.
+Mirar cuándo vive `i.limite.1`
+  `i.limite.1` vive de 1 a 48.
+Dar registro a `i.limite.1`
+  `i.limite.1` va en `r1`, que está libre mientras vive.
+Mirar cuándo vive `i.cuenta.2`
+  `i.cuenta.2` vive de 5 a 41 y de 45 a 48.
+Dar registro a `i.cuenta.2`
+  `i.cuenta.2` va en `r2`, que está libre mientras vive.
+Mirar cuándo vive `t4`
+  `t4` vive de 9 a 11.
+Dar registro a `t4`
+  `t4` va en `r3`, que está libre mientras vive.
+Mirar cuándo vive `i.1`
+  `i.1` vive de 15 a 17.
+Dar registro a `i.1`
+  `i.1` va en `r3`, que está libre mientras vive.
+Mirar cuándo vive `t6`
+  `t6` vive de 17 a 19.
+Dar registro a `t6`
+  `t6` va en `r3`, que está libre mientras vive.
+Mirar cuándo vive `t7`
+  `t7` vive de 19 a 21.
+Dar registro a `t7`
+  `t7` va en `r3`, que está libre mientras vive.
+Mirar cuándo vive `t8`
+  `t8` vive de 23 a 27.
+Dar registro a `t8`
+  `t8` va en `r3`, que está libre mientras vive.
+Mirar cuándo vive `t22`
+  `t22` vive de 25 a 27.
+Quitarle el registro a `tope.1`
+  No queda ninguno libre. `t22` es de una carga o de una guarda y no puede ir en la pila, así que `tope.1` le deja `r0` y se va a la pila.
+Dar registro a `t22`
+  `t22` va en `r0`, que está libre mientras vive.
+Mirar cuándo vive `total.4`
+  `total.4` vive de 27 a 29.
+Dar registro a `total.4`
+  `total.4` va en `r0`, que está libre mientras vive.
+Mirar cuándo vive `total.5`
+  `total.5` vive de 29 a 32 y de 37 a 43.
+Dar registro a `total.5`
+  `total.5` va en `r0`, que está libre mientras vive.
+Mirar cuándo vive `t23`
+  `t23` vive de 33 a 35.
+Dar registro a `t23`
+  `t23` va en `r0`, que está libre mientras vive.
+Mirar cuándo vive `total.3`
+  `total.3` vive de 35 a 37.
+Dar registro a `total.3`
+  `total.3` va en `r0`, que está libre mientras vive.
+Mirar cuándo vive `i.cuenta.3`
+  `i.cuenta.3` vive de 41 a 45.
+Dar registro a `i.cuenta.3`
+  `i.cuenta.3` va en `r2`, que está libre mientras vive.
+Mirar cuándo vive `t9`
+  `t9` vive de 49 a 53.
+Dar registro a `t9`
+  `t9` va en `r0`, que está libre mientras vive.
+Mirar cuándo vive `t24`
+  `t24` vive de 51 a 53.
+Dar registro a `t24`
+  `t24` va en `r1`, que está libre mientras vive.
+Mirar cuándo vive `t10`
+  `t10` vive de 53 a 55.
+Dar registro a `t10`
+  `t10` va en `r0`, que está libre mientras vive.
+Mandar `tope.1` a la pila
+  No hay registro para `tope.1`. Vivirá en el hueco 1 de la pila, y habrá que cargarlo y guardarlo cada vez.
+Volver a empezar con los derrames puestos
+  Las cargas y las guardas nuevas también necesitan registros, así que se reparte otra vez desde el principio.
+Mirar cuándo vive `i.limite.1`
+  `i.limite.1` vive de 1 a 50.
+Dar registro a `i.limite.1`
+  `i.limite.1` va en `r0`, que está libre mientras vive.
+Mirar cuándo vive `i.cuenta.2`
+  `i.cuenta.2` vive de 5 a 43 y de 47 a 50.
+Dar registro a `i.cuenta.2`
+  `i.cuenta.2` va en `r1`, que está libre mientras vive.
+Mirar cuándo vive `t4`
+  `t4` vive de 9 a 11.
+Dar registro a `t4`
+  `t4` va en `r2`, que está libre mientras vive.
+Mirar cuándo vive `i.1`
+  `i.1` vive de 15 a 17.
+Dar registro a `i.1`
+  `i.1` va en `r2`, que está libre mientras vive.
+Mirar cuándo vive `t6`
+  `t6` vive de 17 a 19.
+Dar registro a `t6`
+  `t6` va en `r2`, que está libre mientras vive.
+Mirar cuándo vive `t7`
+  `t7` vive de 19 a 21.
+Dar registro a `t7`
+  `t7` va en `r2`, que está libre mientras vive.
+Mirar cuándo vive `t25`
+  `t25` vive de 23 a 25.
+Dar registro a `t25`
+  `t25` va en `r2`, que está libre mientras vive.
+Mirar cuándo vive `t8`
+  `t8` vive de 25 a 29.
+Dar registro a `t8`
+  `t8` va en `r2`, que está libre mientras vive.
+Mirar cuándo vive `t22`
+  `t22` vive de 27 a 29.
+Dar registro a `t22`
+  `t22` va en `r3`, que está libre mientras vive.
+Mirar cuándo vive `total.4`
+  `total.4` vive de 29 a 31.
+Dar registro a `total.4`
+  `total.4` va en `r2`, que está libre mientras vive.
+Mirar cuándo vive `total.5`
+  `total.5` vive de 31 a 34 y de 39 a 45.
+Dar registro a `total.5`
+  `total.5` va en `r2`, que está libre mientras vive.
+Mirar cuándo vive `t23`
+  `t23` vive de 35 a 37.
+Dar registro a `t23`
+  `t23` va en `r2`, que está libre mientras vive.
+Mirar cuándo vive `total.3`
+  `total.3` vive de 37 a 39.
+Dar registro a `total.3`
+  `total.3` va en `r2`, que está libre mientras vive.
+Mirar cuándo vive `i.cuenta.3`
+  `i.cuenta.3` vive de 43 a 47.
+Dar registro a `i.cuenta.3`
+  `i.cuenta.3` va en `r1`, que está libre mientras vive.
+Mirar cuándo vive `t26`
+  `t26` vive de 51 a 53.
+Dar registro a `t26`
+  `t26` va en `r0`, que está libre mientras vive.
+Mirar cuándo vive `t9`
+  `t9` vive de 53 a 57.
+Dar registro a `t9`
+  `t9` va en `r0`, que está libre mientras vive.
+Mirar cuándo vive `t24`
+  `t24` vive de 55 a 57.
+Dar registro a `t24`
+  `t24` va en `r1`, que está libre mientras vive.
+Mirar cuándo vive `t10`
+  `t10` vive de 57 a 59.
+Dar registro a `t10`
+  `t10` va en `r0`, que está libre mientras vive.
+Escribir la función con los registros de la máquina
+  Todos tienen ya su registro. Se han añadido 6 cargas y 2 guardas.
+
+virtual-4: Registro virtual `t4` = `r2`
+  Va en `r2`. Vive de 9 a 11.
+  [vecinos: 0]
+virtual-6: Registro virtual `t6` = `r2`
+  Va en `r2`. Vive de 17 a 19.
+  [vecinos: 0]
+virtual-7: Registro virtual `t7` = `r2`
+  Va en `r2`. Vive de 19 a 21.
+  [vecinos: 0]
+virtual-8: Registro virtual `t8` = `r2`
+  Va en `r2`. Vive de 25 a 29.
+  [vecinos: 0]
+virtual-9: Registro virtual `t9` = `r0`
+  Va en `r0`. Vive de 53 a 57.
+  [vecinos: 0]
+virtual-10: Registro virtual `t10` = `r0`
+  Va en `r0`. Vive de 57 a 59.
+  [vecinos: 0]
+virtual-11: Registro virtual `tope.1` = sin registro
+  Todavía no tiene registro.
+  [vecinos: 0]
+virtual-14: Registro virtual `i.limite.1` = `r0`
+  Va en `r0`. Vive de 1 a 50.
+  [vecinos: 0]
+virtual-16: Registro virtual `i.cuenta.2` = `r1`
+  Va en `r1`. Vive de 5 a 43 y de 47 a 50.
+  [vecinos: 0]
+virtual-17: Registro virtual `i.1` = `r2`
+  Va en `r2`. Vive de 15 a 17.
+  [vecinos: 0]
+virtual-18: Registro virtual `total.3` = `r2`
+  Va en `r2`. Vive de 37 a 39.
+  [vecinos: 0]
+virtual-19: Registro virtual `total.4` = `r2`
+  Va en `r2`. Vive de 29 a 31.
+  [vecinos: 0]
+virtual-20: Registro virtual `total.5` = `r2`
+  Va en `r2`. Vive de 31 a 34 y de 39 a 45.
+  [vecinos: 0]
+virtual-21: Registro virtual `i.cuenta.3` = `r1`
+  Va en `r1`. Vive de 43 a 47.
+  [vecinos: 0]
+virtual-22: Registro virtual `t22` = `r3`
+  Va en `r3`. Vive de 27 a 29.
+  [vecinos: 0]
+virtual-23: Registro virtual `t23` = `r2`
+  Va en `r2`. Vive de 35 a 37.
+  [vecinos: 0]
+virtual-24: Registro virtual `t24` = `r1`
+  Va en `r1`. Vive de 55 a 57.
+  [vecinos: 0]
+virtual-25: Registro virtual `t25` = `r2`
+  Va en `r2`. Vive de 23 a 25.
+  [vecinos: 0]
+virtual-26: Registro virtual `t26` = `r0`
+  Va en `r0`. Vive de 51 a 53.
+  [vecinos: 0]
+hueco-0: Hueco 0 de la pila = `total.2`
+  Aquí vive un valor que se ha quedado sin registro. Cuesta un acceso a memoria cada vez.
+hueco-1: Hueco 1 de la pila = `tope.1`
+  Aquí vive un valor que se ha quedado sin registro. Cuesta un acceso a memoria cada vez.
+bloque-0: Bloque `entrada` = 4 líneas
+  Por aquí empieza la función.
+  precede -> bloque-1: El programa puede seguir por ahí.
+    instruccion-28: Instrucción de `para i en 0..tope { si i % 2 == 0 { tot…` = `r0 = de_la_pila[1]`
+      Trae el valor de su hueco de la pila, el 1.
+      [sale de: línea 3, columna 3]
+    instruccion-23: Instrucción de `para i en 0..tope { si i % 2 == 0 { tot…` = `a_la_pila[0] 0`
+      Guarda `0` en el hueco 0 de la pila, porque no hay registro para él.
+      [sale de: línea 3, columna 3]
+    instruccion-18: Instrucción de `para i en 0..tope { si i % 2 == 0 { tot…` = `r1 = copia 0`
+      Lo mismo que vale `0`.
+      [sale de: línea 3, columna 3]
+    final-0: Última línea del bloque = `salta para.1.mira`
+      Aquí acaba el bloque. Sigue siempre por el mismo. Sale de `para i en 0..tope { si i % 2 == 0 { tot…`.
+      [sale de: línea 3, columna 3]
+bloque-1: Bloque `para.1.mira` = 2 líneas
+  Se llega desde `entrada` y `si.1.fin`.
+  precede -> bloque-2: El programa puede seguir por ahí.
+  precede -> bloque-3: El programa puede seguir por ahí.
+    instruccion-3: Instrucción de `para i en 0..tope { si i % 2 == 0 { tot…` = `r2 = menor_e r1, r0`
+      `cierto` si el primero es menor, mirando el signo.
+      [sale de: línea 3, columna 3]
+      necesita -> instruccion-28: Ahí recibe su valor `r0`.
+      necesita -> instruccion-18: Ahí recibe su valor `r1`.
+      necesita -> instruccion-11: Ahí recibe su valor `r1`.
+      necesita -> instruccion-30: Ahí recibe su valor `r0`.
+      necesita -> instruccion-12: Ahí recibe su valor `r0`.
+      necesita -> instruccion-27: Ahí recibe su valor `r1`.
+      necesita -> instruccion-13: Ahí recibe su valor `r0`.
+    final-1: Última línea del bloque = `si r2, para.1.vuelta, para.1.fin`
+      Aquí acaba el bloque. Elige por cuál de los dos sigue. Sale de `para i en 0..tope { si i % 2 == 0 { tot…`.
+      [sale de: línea 3, columna 3]
+      necesita -> instruccion-3: Ahí recibe su valor `r2`.
+      necesita -> instruccion-5: Ahí recibe su valor `r2`.
+      necesita -> instruccion-6: Ahí recibe su valor `r2`.
+      necesita -> instruccion-7: Ahí recibe su valor `r2`.
+      necesita -> instruccion-29: Ahí recibe su valor `r2`.
+      necesita -> instruccion-8: Ahí recibe su valor `r2`.
+      necesita -> instruccion-9: Ahí recibe su valor `r2`.
+      necesita -> instruccion-25: Ahí recibe su valor `r2`.
+      necesita -> instruccion-10: Ahí recibe su valor `r2`.
+bloque-2: Bloque `para.1.vuelta` = 5 líneas
+  Se llega desde `para.1.mira`.
+  precede -> bloque-4: El programa puede seguir por ahí.
+  precede -> bloque-5: El programa puede seguir por ahí.
+    instruccion-4: Instrucción de `para i en 0..tope { si i % 2 == 0 { tot…` = `gasta`
+      Gasta una unidad de presupuesto por esta vuelta. Si no queda, para el programa.
+      [sale de: línea 3, columna 3]
+    instruccion-5: Instrucción de `para i en 0..tope { si i % 2 == 0 { tot…` = `r2 = copia r1`
+      Lo mismo que vale `r1`.
+      [sale de: línea 3, columna 3]
+      necesita -> instruccion-18: Ahí recibe su valor `r1`.
+      necesita -> instruccion-11: Ahí recibe su valor `r1`.
+      necesita -> instruccion-27: Ahí recibe su valor `r1`.
+    instruccion-6: Instrucción de `i % 2` = `r2 = mod_e r2, 2`
+      El resto de dividir, con el signo del primero. Para el programa si el divisor es cero.
+      [sale de: línea 4, columna 8]
+      necesita -> instruccion-3: Ahí recibe su valor `r2`.
+      necesita -> instruccion-5: Ahí recibe su valor `r2`.
+      necesita -> instruccion-6: Ahí recibe su valor `r2`.
+      necesita -> instruccion-7: Ahí recibe su valor `r2`.
+      necesita -> instruccion-29: Ahí recibe su valor `r2`.
+      necesita -> instruccion-8: Ahí recibe su valor `r2`.
+      necesita -> instruccion-9: Ahí recibe su valor `r2`.
+      necesita -> instruccion-25: Ahí recibe su valor `r2`.
+      necesita -> instruccion-10: Ahí recibe su valor `r2`.
+    instruccion-7: Instrucción de `i % 2 == 0` = `r2 = igual_e r2, 0`
+      `cierto` si los dos enteros son iguales.
+      [sale de: línea 4, columna 8]
+      necesita -> instruccion-3: Ahí recibe su valor `r2`.
+      necesita -> instruccion-5: Ahí recibe su valor `r2`.
+      necesita -> instruccion-6: Ahí recibe su valor `r2`.
+      necesita -> instruccion-7: Ahí recibe su valor `r2`.
+      necesita -> instruccion-29: Ahí recibe su valor `r2`.
+      necesita -> instruccion-8: Ahí recibe su valor `r2`.
+      necesita -> instruccion-9: Ahí recibe su valor `r2`.
+      necesita -> instruccion-25: Ahí recibe su valor `r2`.
+      necesita -> instruccion-10: Ahí recibe su valor `r2`.
+    final-2: Última línea del bloque = `si r2, si.1.cierto, si.1.falso`
+      Aquí acaba el bloque. Elige por cuál de los dos sigue. Sale de `si i % 2 == 0 { total = total + tope * …`.
+      [sale de: línea 4, columna 5]
+      necesita -> instruccion-3: Ahí recibe su valor `r2`.
+      necesita -> instruccion-5: Ahí recibe su valor `r2`.
+      necesita -> instruccion-6: Ahí recibe su valor `r2`.
+      necesita -> instruccion-7: Ahí recibe su valor `r2`.
+      necesita -> instruccion-29: Ahí recibe su valor `r2`.
+      necesita -> instruccion-8: Ahí recibe su valor `r2`.
+      necesita -> instruccion-9: Ahí recibe su valor `r2`.
+      necesita -> instruccion-25: Ahí recibe su valor `r2`.
+      necesita -> instruccion-10: Ahí recibe su valor `r2`.
+bloque-4: Bloque `si.1.cierto` = 5 líneas
+  Se llega desde `para.1.vuelta`.
+  precede -> bloque-6: El programa puede seguir por ahí.
+    instruccion-29: Instrucción de `tope * 2` = `r2 = de_la_pila[1]`
+      Trae el valor de su hueco de la pila, el 1.
+      [sale de: línea 4, columna 37]
+    instruccion-8: Instrucción de `tope * 2` = `r2 = mul_e r2, 2`
+      Multiplica los dos enteros y para el programa si no cabe en 64 bits.
+      [sale de: línea 4, columna 37]
+      necesita -> instruccion-3: Ahí recibe su valor `r2`.
+      necesita -> instruccion-5: Ahí recibe su valor `r2`.
+      necesita -> instruccion-6: Ahí recibe su valor `r2`.
+      necesita -> instruccion-7: Ahí recibe su valor `r2`.
+      necesita -> instruccion-29: Ahí recibe su valor `r2`.
+      necesita -> instruccion-8: Ahí recibe su valor `r2`.
+      necesita -> instruccion-9: Ahí recibe su valor `r2`.
+      necesita -> instruccion-25: Ahí recibe su valor `r2`.
+      necesita -> instruccion-10: Ahí recibe su valor `r2`.
+    instruccion-24: Instrucción de `total + tope * 2` = `r3 = de_la_pila[0]`
+      Trae el valor de su hueco de la pila, el 0.
+      [sale de: línea 4, columna 29]
+    instruccion-9: Instrucción de `total + tope * 2` = `r2 = suma_e r3, r2`
+      Suma los dos enteros y para el programa si el resultado no cabe en 64 bits.
+      [sale de: línea 4, columna 29]
+      necesita -> instruccion-3: Ahí recibe su valor `r2`.
+      necesita -> instruccion-5: Ahí recibe su valor `r2`.
+      necesita -> instruccion-6: Ahí recibe su valor `r2`.
+      necesita -> instruccion-7: Ahí recibe su valor `r2`.
+      necesita -> instruccion-29: Ahí recibe su valor `r2`.
+      necesita -> instruccion-8: Ahí recibe su valor `r2`.
+      necesita -> instruccion-24: Ahí recibe su valor `r3`.
+      necesita -> instruccion-9: Ahí recibe su valor `r2`.
+      necesita -> instruccion-25: Ahí recibe su valor `r2`.
+      necesita -> instruccion-10: Ahí recibe su valor `r2`.
+    final-4: Última línea del bloque = `salta si.1.fin`
+      Aquí acaba el bloque. Sigue siempre por el mismo. Sale de `si i % 2 == 0 { total = total + tope * …`.
+      [sale de: línea 4, columna 5]
+bloque-5: Bloque `si.1.falso` = 3 líneas
+  Se llega desde `para.1.vuelta`.
+  precede -> bloque-6: El programa puede seguir por ahí.
+    instruccion-25: Instrucción de `total + 1` = `r2 = de_la_pila[0]`
+      Trae el valor de su hueco de la pila, el 0.
+      [sale de: línea 4, columna 64]
+    instruccion-10: Instrucción de `total + 1` = `r2 = suma_e r2, 1`
+      Suma los dos enteros y para el programa si el resultado no cabe en 64 bits.
+      [sale de: línea 4, columna 64]
+      necesita -> instruccion-3: Ahí recibe su valor `r2`.
+      necesita -> instruccion-5: Ahí recibe su valor `r2`.
+      necesita -> instruccion-6: Ahí recibe su valor `r2`.
+      necesita -> instruccion-7: Ahí recibe su valor `r2`.
+      necesita -> instruccion-29: Ahí recibe su valor `r2`.
+      necesita -> instruccion-8: Ahí recibe su valor `r2`.
+      necesita -> instruccion-9: Ahí recibe su valor `r2`.
+      necesita -> instruccion-25: Ahí recibe su valor `r2`.
+      necesita -> instruccion-10: Ahí recibe su valor `r2`.
+    final-5: Última línea del bloque = `salta si.1.fin`
+      Aquí acaba el bloque. Sigue siempre por el mismo. Sale de `si i % 2 == 0 { total = total + tope * …`.
+      [sale de: línea 4, columna 5]
+bloque-6: Bloque `si.1.fin` = 3 líneas
+  Se llega desde `si.1.cierto` y `si.1.falso`.
+  precede -> bloque-1: El programa puede seguir por ahí.
+    instruccion-11: Instrucción de `para i en 0..tope { si i % 2 == 0 { tot…` = `r1 = suma_e r1, 1`
+      Suma los dos enteros y para el programa si el resultado no cabe en 64 bits. Aquí no puede pasar.
+      [sale de: línea 3, columna 3]
+      necesita -> instruccion-18: Ahí recibe su valor `r1`.
+      necesita -> instruccion-11: Ahí recibe su valor `r1`.
+      necesita -> instruccion-27: Ahí recibe su valor `r1`.
+    instruccion-26: Instrucción de `para i en 0..tope { si i % 2 == 0 { tot…` = `a_la_pila[0] r2`
+      Guarda `r2` en el hueco 0 de la pila, porque no hay registro para él.
+      [sale de: línea 3, columna 3]
+      necesita -> instruccion-3: Ahí recibe su valor `r2`.
+      necesita -> instruccion-5: Ahí recibe su valor `r2`.
+      necesita -> instruccion-6: Ahí recibe su valor `r2`.
+      necesita -> instruccion-7: Ahí recibe su valor `r2`.
+      necesita -> instruccion-29: Ahí recibe su valor `r2`.
+      necesita -> instruccion-8: Ahí recibe su valor `r2`.
+      necesita -> instruccion-9: Ahí recibe su valor `r2`.
+      necesita -> instruccion-25: Ahí recibe su valor `r2`.
+      necesita -> instruccion-10: Ahí recibe su valor `r2`.
+    final-6: Última línea del bloque = `salta para.1.mira`
+      Aquí acaba el bloque. Sigue siempre por el mismo. Sale de `para i en 0..tope { si i % 2 == 0 { tot…`.
+      [sale de: línea 3, columna 3]
+bloque-3: Bloque `para.1.fin` = 5 líneas
+  Se llega desde `para.1.mira`.
+    instruccion-30: Instrucción de `tope * 2` = `r0 = de_la_pila[1]`
+      Trae el valor de su hueco de la pila, el 1.
+      [sale de: línea 6, columna 20]
+    instruccion-12: Instrucción de `tope * 2` = `r0 = mul_e r0, 2`
+      Multiplica los dos enteros y para el programa si no cabe en 64 bits.
+      [sale de: línea 6, columna 20]
+      necesita -> instruccion-28: Ahí recibe su valor `r0`.
+      necesita -> instruccion-30: Ahí recibe su valor `r0`.
+      necesita -> instruccion-12: Ahí recibe su valor `r0`.
+      necesita -> instruccion-13: Ahí recibe su valor `r0`.
+    instruccion-27: Instrucción de `total + tope * 2` = `r1 = de_la_pila[0]`
+      Trae el valor de su hueco de la pila, el 0.
+      [sale de: línea 6, columna 12]
+    instruccion-13: Instrucción de `total + tope * 2` = `r0 = suma_e r1, r0`
+      Suma los dos enteros y para el programa si el resultado no cabe en 64 bits.
+      [sale de: línea 6, columna 12]
+      necesita -> instruccion-28: Ahí recibe su valor `r0`.
+      necesita -> instruccion-18: Ahí recibe su valor `r1`.
+      necesita -> instruccion-11: Ahí recibe su valor `r1`.
+      necesita -> instruccion-30: Ahí recibe su valor `r0`.
+      necesita -> instruccion-12: Ahí recibe su valor `r0`.
+      necesita -> instruccion-27: Ahí recibe su valor `r1`.
+      necesita -> instruccion-13: Ahí recibe su valor `r0`.
+    final-3: Última línea del bloque = `devuelve r0`
+      Aquí acaba la función. Sale de `devuelve total + tope * 2;`.
+      [sale de: línea 6, columna 3]
+      necesita -> instruccion-28: Ahí recibe su valor `r0`.
+      necesita -> instruccion-30: Ahí recibe su valor `r0`.
+      necesita -> instruccion-12: Ahí recibe su valor `r0`.
+      necesita -> instruccion-13: Ahí recibe su valor `r0`.

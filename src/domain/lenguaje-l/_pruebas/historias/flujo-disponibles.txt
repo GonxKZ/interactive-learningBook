@@ -1,0 +1,185 @@
+Elegir el orden de los bloques
+  Va a mirar los bloques en este orden: `entrada`, `para.1.mira`, `para.1.fin`, `para.1.vuelta`, `si.1.falso`, `si.1.cierto` y `si.1.fin`.
+Mirar `entrada`
+  Al empezar `entrada` se sabe esto: nada.
+Pasar por `total = copia 0`
+  `total = copia 0`. No cambia nada.
+Pasar por `i.cuenta = copia 0`
+  `i.cuenta = copia 0`. No cambia nada.
+Pasar por `i.limite = copia tope`
+  `i.limite = copia tope`. No cambia nada.
+Terminar con `entrada`
+  Ha salido algo distinto que la última vez, y puede afectar a sus vecinos. Quedan por mirar `para.1.mira`, `para.1.fin`, `para.1.vuelta`, `si.1.falso`, `si.1.cierto` y `si.1.fin`.
+Mirar `para.1.mira`
+  Al empezar `para.1.mira` se sabe esto: nada.
+Pasar por `t4 = menor_e i.cuenta, i.limite`
+  `t4 = menor_e i.cuenta, i.limite`. Añade `menor_e i.cuenta, i.limite`.
+Terminar con `para.1.mira`
+  Ha salido algo distinto que la última vez, y puede afectar a sus vecinos. Quedan por mirar `para.1.fin`, `para.1.vuelta`, `si.1.falso`, `si.1.cierto` y `si.1.fin`.
+Mirar `para.1.fin`
+  Al empezar `para.1.fin` se sabe esto: `menor_e i.cuenta, i.limite`.
+Pasar por `t9 = mul_e tope, 2`
+  `t9 = mul_e tope, 2`. Añade `mul_e tope, 2`.
+Pasar por `t10 = suma_e total, t9`
+  `t10 = suma_e total, t9`. Añade `suma_e total, t9`.
+Terminar con `para.1.fin`
+  Ha salido algo distinto que la última vez, y puede afectar a sus vecinos. Quedan por mirar `para.1.vuelta`, `si.1.falso`, `si.1.cierto` y `si.1.fin`.
+Mirar `para.1.vuelta`
+  Al empezar `para.1.vuelta` se sabe esto: `menor_e i.cuenta, i.limite`.
+Pasar por `gasta`
+  `gasta`. No cambia nada.
+Pasar por `i = copia i.cuenta`
+  `i = copia i.cuenta`. No cambia nada.
+Pasar por `t6 = mod_e i, 2`
+  `t6 = mod_e i, 2`. Añade `mod_e i, 2`.
+Pasar por `t7 = igual_e t6, 0`
+  `t7 = igual_e t6, 0`. Añade `igual_e t6, 0`.
+Terminar con `para.1.vuelta`
+  Ha salido algo distinto que la última vez, y puede afectar a sus vecinos. Quedan por mirar `si.1.falso`, `si.1.cierto` y `si.1.fin`.
+Mirar `si.1.falso`
+  Al empezar `si.1.falso` se sabe esto: `igual_e t6, 0, menor_e i.cuenta, i.limite, mod_e i, 2`.
+Pasar por `total = suma_e total, 1`
+  `total = suma_e total, 1`. No cambia nada.
+Terminar con `si.1.falso`
+  Ha salido algo distinto que la última vez, y puede afectar a sus vecinos. Quedan por mirar `si.1.cierto` y `si.1.fin`.
+Mirar `si.1.cierto`
+  Al empezar `si.1.cierto` se sabe esto: `igual_e t6, 0, menor_e i.cuenta, i.limite, mod_e i, 2`.
+Pasar por `t8 = mul_e tope, 2`
+  `t8 = mul_e tope, 2`. Añade `mul_e tope, 2`.
+Pasar por `total = suma_e total, t8`
+  `total = suma_e total, t8`. No cambia nada.
+Terminar con `si.1.cierto`
+  Ha salido algo distinto que la última vez, y puede afectar a sus vecinos. Quedan por mirar `si.1.fin`.
+Mirar `si.1.fin`
+  Al empezar `si.1.fin` se sabe esto: `igual_e t6, 0, menor_e i.cuenta, i.limite, mod_e i, 2`.
+Pasar por `i.cuenta = suma_e i.cuenta, 1`
+  `i.cuenta = suma_e i.cuenta, 1`. Quita `menor_e i.cuenta, i.limite`.
+Terminar con `si.1.fin`
+  Ha salido algo distinto que la última vez, y puede afectar a sus vecinos. Quedan por mirar `para.1.mira`.
+Mirar `para.1.mira`
+  Al empezar `para.1.mira` se sabe esto: nada.
+Pasar por `t4 = menor_e i.cuenta, i.limite`
+  `t4 = menor_e i.cuenta, i.limite`. Añade `menor_e i.cuenta, i.limite`.
+Terminar con `para.1.mira`
+  Sale lo mismo que la última vez. No queda ninguno por mirar.
+Dar el resultado por bueno
+  Ya no cambia nada. Ha hecho falta mirar 8 bloques, contando las repeticiones.
+
+analisis: Expresiones disponibles = del principio al final
+  Las cuentas que ya están hechas y volverían a dar lo mismo. Donde se juntan dos caminos, quedan solo las que están hechas en todos los caminos. Una cuenta disponible no hace falta repetirla.
+  [bloques mirados: 8]
+bloque-0: Bloque `entrada` = 4 líneas
+  Por aquí empieza la función. Al empezar se sabe nada y al acabar, nada.
+  [veces mirado: 1]
+  precede -> bloque-1: El programa puede seguir por ahí.
+    instruccion-0: Instrucción de `var total = 0;` = `total = copia 0`
+      Lo mismo que vale `0`. Después de ella se sabe nada.
+      [sale de: línea 2, columna 3]
+    instruccion-1: Instrucción de `para i en 0..tope { si i % 2 == 0 { tot…` = `i.cuenta = copia 0`
+      Lo mismo que vale `0`. Después de ella se sabe nada.
+      [sale de: línea 3, columna 3]
+    instruccion-2: Instrucción de `para i en 0..tope { si i % 2 == 0 { tot…` = `i.limite = copia tope`
+      Lo mismo que vale `tope`. Después de ella se sabe nada.
+      [sale de: línea 3, columna 3]
+    final-0: Última línea del bloque = `salta para.1.mira`
+      Aquí acaba el bloque. Sigue siempre por el mismo. Sale de `para i en 0..tope { si i % 2 == 0 { tot…`.
+      [sale de: línea 3, columna 3]
+bloque-1: Bloque `para.1.mira` = 2 líneas
+  Se llega desde `entrada` y `si.1.fin`. Al empezar se sabe nada y al acabar, `menor_e i.cuenta, i.limite`.
+  [veces mirado: 2]
+  precede -> bloque-2: El programa puede seguir por ahí.
+  precede -> bloque-3: El programa puede seguir por ahí.
+    instruccion-3: Instrucción de `para i en 0..tope { si i % 2 == 0 { tot…` = `t4 = menor_e i.cuenta, i.limite`
+      `cierto` si el primero es menor, mirando el signo. Después de ella se sabe `menor_e i.cuenta, i.limite`.
+      [sale de: línea 3, columna 3]
+      necesita -> instruccion-1: Ahí recibe su valor `i.cuenta`.
+      necesita -> instruccion-2: Ahí recibe su valor `i.limite`.
+      necesita -> instruccion-11: Ahí recibe su valor `i.cuenta`.
+    final-1: Última línea del bloque = `si t4, para.1.vuelta, para.1.fin`
+      Aquí acaba el bloque. Elige por cuál de los dos sigue. Sale de `para i en 0..tope { si i % 2 == 0 { tot…`.
+      [sale de: línea 3, columna 3]
+      necesita -> instruccion-3: Ahí recibe su valor `t4`.
+bloque-2: Bloque `para.1.vuelta` = 5 líneas
+  Se llega desde `para.1.mira`. Al empezar se sabe `menor_e i.cuenta, i.limite` y al acabar, `igual_e t6, 0, menor_e i.cuenta, i.limite, mod_e i, 2`.
+  [veces mirado: 1]
+  precede -> bloque-4: El programa puede seguir por ahí.
+  precede -> bloque-5: El programa puede seguir por ahí.
+    instruccion-4: Instrucción de `para i en 0..tope { si i % 2 == 0 { tot…` = `gasta`
+      Gasta una unidad de presupuesto por esta vuelta. Si no queda, para el programa. Después de ella se sabe `menor_e i.cuenta, i.limite`.
+      [sale de: línea 3, columna 3]
+    instruccion-5: Instrucción de `para i en 0..tope { si i % 2 == 0 { tot…` = `i = copia i.cuenta`
+      Lo mismo que vale `i.cuenta`. Después de ella se sabe `menor_e i.cuenta, i.limite`.
+      [sale de: línea 3, columna 3]
+      necesita -> instruccion-1: Ahí recibe su valor `i.cuenta`.
+      necesita -> instruccion-11: Ahí recibe su valor `i.cuenta`.
+    instruccion-6: Instrucción de `i % 2` = `t6 = mod_e i, 2`
+      El resto de dividir, con el signo del primero. Para el programa si el divisor es cero. Después de ella se sabe `menor_e i.cuenta, i.limite, mod_e i, 2`.
+      [sale de: línea 4, columna 8]
+      necesita -> instruccion-5: Ahí recibe su valor `i`.
+    instruccion-7: Instrucción de `i % 2 == 0` = `t7 = igual_e t6, 0`
+      `cierto` si los dos enteros son iguales. Después de ella se sabe `igual_e t6, 0, menor_e i.cuenta, i.limite, mod_e i, 2`.
+      [sale de: línea 4, columna 8]
+      necesita -> instruccion-6: Ahí recibe su valor `t6`.
+    final-2: Última línea del bloque = `si t7, si.1.cierto, si.1.falso`
+      Aquí acaba el bloque. Elige por cuál de los dos sigue. Sale de `si i % 2 == 0 { total = total + tope * …`.
+      [sale de: línea 4, columna 5]
+      necesita -> instruccion-7: Ahí recibe su valor `t7`.
+bloque-4: Bloque `si.1.cierto` = 3 líneas
+  Se llega desde `para.1.vuelta`. Al empezar se sabe `igual_e t6, 0, menor_e i.cuenta, i.limite, mod_e i, 2` y al acabar, `igual_e t6, 0, menor_e i.cuenta, i.limite, mod_e i, 2, mul_e tope, 2`.
+  [veces mirado: 1]
+  precede -> bloque-6: El programa puede seguir por ahí.
+    instruccion-8: Instrucción de `tope * 2` = `t8 = mul_e tope, 2`
+      Multiplica los dos enteros y para el programa si no cabe en 64 bits. Después de ella se sabe `igual_e t6, 0, menor_e i.cuenta, i.limite, mod_e i, 2, mul_e tope, 2`.
+      [sale de: línea 4, columna 37]
+    instruccion-9: Instrucción de `total + tope * 2` = `total = suma_e total, t8`
+      Suma los dos enteros y para el programa si el resultado no cabe en 64 bits. Después de ella se sabe `igual_e t6, 0, menor_e i.cuenta, i.limite, mod_e i, 2, mul_e tope, 2`.
+      [sale de: línea 4, columna 29]
+      necesita -> instruccion-0: Ahí recibe su valor `total`.
+      necesita -> instruccion-8: Ahí recibe su valor `t8`.
+      necesita -> instruccion-9: Ahí recibe su valor `total`.
+      necesita -> instruccion-10: Ahí recibe su valor `total`.
+    final-4: Última línea del bloque = `salta si.1.fin`
+      Aquí acaba el bloque. Sigue siempre por el mismo. Sale de `si i % 2 == 0 { total = total + tope * …`.
+      [sale de: línea 4, columna 5]
+bloque-5: Bloque `si.1.falso` = 2 líneas
+  Se llega desde `para.1.vuelta`. Al empezar se sabe `igual_e t6, 0, menor_e i.cuenta, i.limite, mod_e i, 2` y al acabar, `igual_e t6, 0, menor_e i.cuenta, i.limite, mod_e i, 2`.
+  [veces mirado: 1]
+  precede -> bloque-6: El programa puede seguir por ahí.
+    instruccion-10: Instrucción de `total + 1` = `total = suma_e total, 1`
+      Suma los dos enteros y para el programa si el resultado no cabe en 64 bits. Después de ella se sabe `igual_e t6, 0, menor_e i.cuenta, i.limite, mod_e i, 2`.
+      [sale de: línea 4, columna 64]
+      necesita -> instruccion-0: Ahí recibe su valor `total`.
+      necesita -> instruccion-9: Ahí recibe su valor `total`.
+      necesita -> instruccion-10: Ahí recibe su valor `total`.
+    final-5: Última línea del bloque = `salta si.1.fin`
+      Aquí acaba el bloque. Sigue siempre por el mismo. Sale de `si i % 2 == 0 { total = total + tope * …`.
+      [sale de: línea 4, columna 5]
+bloque-6: Bloque `si.1.fin` = 2 líneas
+  Se llega desde `si.1.cierto` y `si.1.falso`. Al empezar se sabe `igual_e t6, 0, menor_e i.cuenta, i.limite, mod_e i, 2` y al acabar, `igual_e t6, 0, mod_e i, 2`.
+  [veces mirado: 1]
+  precede -> bloque-1: El programa puede seguir por ahí.
+    instruccion-11: Instrucción de `para i en 0..tope { si i % 2 == 0 { tot…` = `i.cuenta = suma_e i.cuenta, 1`
+      Suma los dos enteros y para el programa si el resultado no cabe en 64 bits. Aquí no puede pasar. Después de ella se sabe `igual_e t6, 0, mod_e i, 2`.
+      [sale de: línea 3, columna 3]
+      necesita -> instruccion-1: Ahí recibe su valor `i.cuenta`.
+      necesita -> instruccion-11: Ahí recibe su valor `i.cuenta`.
+    final-6: Última línea del bloque = `salta para.1.mira`
+      Aquí acaba el bloque. Sigue siempre por el mismo. Sale de `para i en 0..tope { si i % 2 == 0 { tot…`.
+      [sale de: línea 3, columna 3]
+bloque-3: Bloque `para.1.fin` = 3 líneas
+  Se llega desde `para.1.mira`. Al empezar se sabe `menor_e i.cuenta, i.limite` y al acabar, `menor_e i.cuenta, i.limite, mul_e tope, 2, suma_e total, t9`.
+  [veces mirado: 1]
+    instruccion-12: Instrucción de `tope * 2` = `t9 = mul_e tope, 2`
+      Multiplica los dos enteros y para el programa si no cabe en 64 bits. Después de ella se sabe `menor_e i.cuenta, i.limite, mul_e tope, 2`.
+      [sale de: línea 6, columna 20]
+    instruccion-13: Instrucción de `total + tope * 2` = `t10 = suma_e total, t9`
+      Suma los dos enteros y para el programa si el resultado no cabe en 64 bits. Después de ella se sabe `menor_e i.cuenta, i.limite, mul_e tope, 2, suma_e total, t9`.
+      [sale de: línea 6, columna 12]
+      necesita -> instruccion-0: Ahí recibe su valor `total`.
+      necesita -> instruccion-9: Ahí recibe su valor `total`.
+      necesita -> instruccion-10: Ahí recibe su valor `total`.
+      necesita -> instruccion-12: Ahí recibe su valor `t9`.
+    final-3: Última línea del bloque = `devuelve t10`
+      Aquí acaba la función. Sale de `devuelve total + tope * 2;`.
+      [sale de: línea 6, columna 3]
+      necesita -> instruccion-13: Ahí recibe su valor `t10`.

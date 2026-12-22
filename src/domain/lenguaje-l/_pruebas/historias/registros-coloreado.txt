@@ -1,0 +1,373 @@
+Empezar el reparto
+  Hay 4 registros para repartir.
+Unir `i.cuenta.2` y `total.5`
+  `i.cuenta.2` y `total.5` están vivos a la vez, así que no pueden compartir registro.
+Unir `i.cuenta.2` y `total.4`
+  `i.cuenta.2` y `total.4` están vivos a la vez, así que no pueden compartir registro.
+Unir `i.cuenta.2` y `total.3`
+  `i.cuenta.2` y `total.3` están vivos a la vez, así que no pueden compartir registro.
+Unir `total.2` y `i.cuenta.2`
+  `total.2` y `i.cuenta.2` están vivos a la vez, así que no pueden compartir registro.
+Unir `total.2` y `i.1`
+  `total.2` y `i.1` están vivos a la vez, así que no pueden compartir registro.
+Unir `total.2` y `i.cuenta.3`
+  `total.2` y `i.cuenta.3` están vivos a la vez, así que no pueden compartir registro.
+Unir `tope.1` y `i.cuenta.2`
+  `tope.1` y `i.cuenta.2` están vivos a la vez, así que no pueden compartir registro.
+Unir `tope.1` y `total.2`
+  `tope.1` y `total.2` están vivos a la vez, así que no pueden compartir registro.
+Unir `tope.1` y `i.1`
+  `tope.1` y `i.1` están vivos a la vez, así que no pueden compartir registro.
+Unir `tope.1` y `total.5`
+  `tope.1` y `total.5` están vivos a la vez, así que no pueden compartir registro.
+Unir `tope.1` y `total.4`
+  `tope.1` y `total.4` están vivos a la vez, así que no pueden compartir registro.
+Unir `tope.1` y `total.3`
+  `tope.1` y `total.3` están vivos a la vez, así que no pueden compartir registro.
+Unir `tope.1` y `i.cuenta.3`
+  `tope.1` y `i.cuenta.3` están vivos a la vez, así que no pueden compartir registro.
+Unir `i.limite.1` y `i.cuenta.2`
+  `i.limite.1` y `i.cuenta.2` están vivos a la vez, así que no pueden compartir registro.
+Unir `i.limite.1` y `total.2`
+  `i.limite.1` y `total.2` están vivos a la vez, así que no pueden compartir registro.
+Unir `i.limite.1` y `i.1`
+  `i.limite.1` y `i.1` están vivos a la vez, así que no pueden compartir registro.
+Unir `i.limite.1` y `total.5`
+  `i.limite.1` y `total.5` están vivos a la vez, así que no pueden compartir registro.
+Unir `i.limite.1` y `total.4`
+  `i.limite.1` y `total.4` están vivos a la vez, así que no pueden compartir registro.
+Unir `i.limite.1` y `total.3`
+  `i.limite.1` y `total.3` están vivos a la vez, así que no pueden compartir registro.
+Unir `i.limite.1` y `i.cuenta.3`
+  `i.limite.1` y `i.cuenta.3` están vivos a la vez, así que no pueden compartir registro.
+Unir `t4` y `tope.1`
+  `t4` y `tope.1` están vivos a la vez, así que no pueden compartir registro.
+Unir `t4` y `i.limite.1`
+  `t4` y `i.limite.1` están vivos a la vez, así que no pueden compartir registro.
+Unir `t4` y `i.cuenta.2`
+  `t4` y `i.cuenta.2` están vivos a la vez, así que no pueden compartir registro.
+Unir `t4` y `total.2`
+  `t4` y `total.2` están vivos a la vez, así que no pueden compartir registro.
+Unir `t7` y `tope.1`
+  `t7` y `tope.1` están vivos a la vez, así que no pueden compartir registro.
+Unir `t7` y `i.limite.1`
+  `t7` y `i.limite.1` están vivos a la vez, así que no pueden compartir registro.
+Unir `t7` y `i.cuenta.2`
+  `t7` y `i.cuenta.2` están vivos a la vez, así que no pueden compartir registro.
+Unir `t7` y `total.2`
+  `t7` y `total.2` están vivos a la vez, así que no pueden compartir registro.
+Unir `t6` y `tope.1`
+  `t6` y `tope.1` están vivos a la vez, así que no pueden compartir registro.
+Unir `t6` y `i.limite.1`
+  `t6` y `i.limite.1` están vivos a la vez, así que no pueden compartir registro.
+Unir `t6` y `i.cuenta.2`
+  `t6` y `i.cuenta.2` están vivos a la vez, así que no pueden compartir registro.
+Unir `t6` y `total.2`
+  `t6` y `total.2` están vivos a la vez, así que no pueden compartir registro.
+Unir `total.5` y `i.cuenta.3`
+  `total.5` y `i.cuenta.3` están vivos a la vez, así que no pueden compartir registro.
+Unir `t8` y `tope.1`
+  `t8` y `tope.1` están vivos a la vez, así que no pueden compartir registro.
+Unir `t8` y `i.limite.1`
+  `t8` y `i.limite.1` están vivos a la vez, así que no pueden compartir registro.
+Unir `t8` y `i.cuenta.2`
+  `t8` y `i.cuenta.2` están vivos a la vez, así que no pueden compartir registro.
+Unir `t8` y `total.2`
+  `t8` y `total.2` están vivos a la vez, así que no pueden compartir registro.
+Unir `t9` y `total.2`
+  `t9` y `total.2` están vivos a la vez, así que no pueden compartir registro.
+Apartar `t10`
+  `t10` tiene 0 vecinos y hay 4 registros. Siempre le quedará uno libre, así que se deja para el final.
+Apartar `t9`
+  `t9` tiene 1 vecino y hay 4 registros. Siempre le quedará uno libre, así que se deja para el final.
+Fundir `i.limite.1` y `tope.1`
+  Una copia une `i.limite.1` y `tope.1`, y pueden ir en el mismo registro. La copia desaparece.
+Apartar `t4`
+  `t4` tiene 3 vecinos y hay 4 registros. Siempre le quedará uno libre, así que se deja para el final.
+Apartar `t7`
+  `t7` tiene 3 vecinos y hay 4 registros. Siempre le quedará uno libre, así que se deja para el final.
+Apartar `t6`
+  `t6` tiene 3 vecinos y hay 4 registros. Siempre le quedará uno libre, así que se deja para el final.
+Apartar `t8`
+  `t8` tiene 3 vecinos y hay 4 registros. Siempre le quedará uno libre, así que se deja para el final.
+Fundir `i.1` y `i.cuenta.2`
+  Una copia une `i.1` y `i.cuenta.2`, y pueden ir en el mismo registro. La copia desaparece.
+Fundir `total.5` y `total.4`
+  Una copia une `total.5` y `total.4`, y pueden ir en el mismo registro. La copia desaparece.
+Fundir `total.5` y `total.3`
+  Una copia une `total.5` y `total.3`, y pueden ir en el mismo registro. La copia desaparece.
+Fundir `i.1` y `i.cuenta.3`
+  Una copia une `i.1` y `i.cuenta.3`, y pueden ir en el mismo registro. La copia desaparece.
+Apartar `i.limite.1`
+  `i.limite.1` tiene 3 vecinos y hay 4 registros. Siempre le quedará uno libre, así que se deja para el final.
+Apartar `i.1`
+  `i.1` tiene 2 vecinos y hay 4 registros. Siempre le quedará uno libre, así que se deja para el final.
+Fundir `total.2` y `total.5`
+  Una copia une `total.2` y `total.5`, y pueden ir en el mismo registro. La copia desaparece.
+Apartar `total.2`
+  `total.2` tiene 0 vecinos y hay 4 registros. Siempre le quedará uno libre, así que se deja para el final.
+Dar registro a `total.2`
+  `total.2` va en `r0`, que está libre mientras vive.
+Dar registro a `i.1`
+  `i.1` va en `r1`, que está libre mientras vive.
+Dar registro a `i.limite.1`
+  `i.limite.1` va en `r2`, que está libre mientras vive.
+Dar registro a `t8`
+  `t8` va en `r3`, que está libre mientras vive.
+Dar registro a `t6`
+  `t6` va en `r3`, que está libre mientras vive.
+Dar registro a `t7`
+  `t7` va en `r3`, que está libre mientras vive.
+Dar registro a `t4`
+  `t4` va en `r3`, que está libre mientras vive.
+Dar registro a `t9`
+  `t9` va en `r1`, que está libre mientras vive.
+Dar registro a `t10`
+  `t10` va en `r0`, que está libre mientras vive.
+Escribir la función con los registros de la máquina
+  Todos tienen ya su registro. No ha hecho falta usar la pila.
+
+virtual-4: Registro virtual `t4` = `r3`
+  Va en `r3`.
+  [vecinos: 4]
+  compite -> virtual-11: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-14: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-16: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-15: Están vivos a la vez y no pueden compartir registro.
+virtual-6: Registro virtual `t6` = `r3`
+  Va en `r3`.
+  [vecinos: 4]
+  compite -> virtual-11: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-14: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-16: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-15: Están vivos a la vez y no pueden compartir registro.
+virtual-7: Registro virtual `t7` = `r3`
+  Va en `r3`.
+  [vecinos: 4]
+  compite -> virtual-11: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-14: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-16: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-15: Están vivos a la vez y no pueden compartir registro.
+virtual-8: Registro virtual `t8` = `r3`
+  Va en `r3`.
+  [vecinos: 4]
+  compite -> virtual-11: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-14: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-16: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-15: Están vivos a la vez y no pueden compartir registro.
+virtual-9: Registro virtual `t9` = `r1`
+  Va en `r1`.
+  [vecinos: 1]
+  compite -> virtual-15: Están vivos a la vez y no pueden compartir registro.
+virtual-10: Registro virtual `t10` = `r0`
+  Va en `r0`.
+  [vecinos: 0]
+virtual-11: Registro virtual `tope.1` = `r2`
+  Se ha fundido con `i.limite.1` y van juntos. Va en `r2`.
+  [vecinos: 11]
+  compite -> virtual-16: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-15: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-17: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-20: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-19: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-18: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-21: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-4: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-7: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-6: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-8: Están vivos a la vez y no pueden compartir registro.
+virtual-14: Registro virtual `i.limite.1` = `r2`
+  Va en `r2`.
+  [vecinos: 11]
+  compite -> virtual-16: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-15: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-17: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-20: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-19: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-18: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-21: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-4: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-7: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-6: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-8: Están vivos a la vez y no pueden compartir registro.
+virtual-15: Registro virtual `total.2` = `r0`
+  Va en `r0`.
+  [vecinos: 10]
+  compite -> virtual-16: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-17: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-21: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-11: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-14: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-4: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-7: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-6: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-8: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-9: Están vivos a la vez y no pueden compartir registro.
+virtual-16: Registro virtual `i.cuenta.2` = `r1`
+  Se ha fundido con `i.1` y van juntos. Va en `r1`.
+  [vecinos: 10]
+  compite -> virtual-20: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-19: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-18: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-15: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-11: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-14: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-4: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-7: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-6: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-8: Están vivos a la vez y no pueden compartir registro.
+virtual-17: Registro virtual `i.1` = `r1`
+  Va en `r1`.
+  [vecinos: 3]
+  compite -> virtual-15: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-11: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-14: Están vivos a la vez y no pueden compartir registro.
+virtual-18: Registro virtual `total.3` = `r0`
+  Se ha fundido con `total.2` y van juntos. Va en `r0`.
+  [vecinos: 3]
+  compite -> virtual-16: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-11: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-14: Están vivos a la vez y no pueden compartir registro.
+virtual-19: Registro virtual `total.4` = `r0`
+  Se ha fundido con `total.2` y van juntos. Va en `r0`.
+  [vecinos: 3]
+  compite -> virtual-16: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-11: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-14: Están vivos a la vez y no pueden compartir registro.
+virtual-20: Registro virtual `total.5` = `r0`
+  Se ha fundido con `total.2` y van juntos. Va en `r0`.
+  [vecinos: 4]
+  compite -> virtual-16: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-11: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-14: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-21: Están vivos a la vez y no pueden compartir registro.
+virtual-21: Registro virtual `i.cuenta.3` = `r1`
+  Se ha fundido con `i.1` y van juntos. Va en `r1`.
+  [vecinos: 4]
+  compite -> virtual-15: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-11: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-14: Están vivos a la vez y no pueden compartir registro.
+  compite -> virtual-20: Están vivos a la vez y no pueden compartir registro.
+bloque-0: Bloque `entrada` = 3 líneas
+  Por aquí empieza la función.
+  precede -> bloque-1: El programa puede seguir por ahí.
+    instruccion-17: Instrucción de `para i en 0..tope { si i % 2 == 0 { tot…` = `r0 = copia 0`
+      Lo mismo que vale `0`.
+      [sale de: línea 3, columna 3]
+    instruccion-18: Instrucción de `para i en 0..tope { si i % 2 == 0 { tot…` = `r1 = copia 0`
+      Lo mismo que vale `0`.
+      [sale de: línea 3, columna 3]
+    final-0: Última línea del bloque = `salta para.1.mira`
+      Aquí acaba el bloque. Sigue siempre por el mismo. Sale de `para i en 0..tope { si i % 2 == 0 { tot…`.
+      [sale de: línea 3, columna 3]
+bloque-1: Bloque `para.1.mira` = 2 líneas
+  Se llega desde `entrada` y `si.1.fin`.
+  precede -> bloque-2: El programa puede seguir por ahí.
+  precede -> bloque-3: El programa puede seguir por ahí.
+    instruccion-3: Instrucción de `para i en 0..tope { si i % 2 == 0 { tot…` = `r3 = menor_e r1, r2`
+      `cierto` si el primero es menor, mirando el signo.
+      [sale de: línea 3, columna 3]
+      necesita -> instruccion-18: Ahí recibe su valor `r1`.
+      necesita -> instruccion-11: Ahí recibe su valor `r1`.
+      necesita -> instruccion-12: Ahí recibe su valor `r1`.
+    final-1: Última línea del bloque = `si r3, para.1.vuelta, para.1.fin`
+      Aquí acaba el bloque. Elige por cuál de los dos sigue. Sale de `para i en 0..tope { si i % 2 == 0 { tot…`.
+      [sale de: línea 3, columna 3]
+      necesita -> instruccion-3: Ahí recibe su valor `r3`.
+      necesita -> instruccion-6: Ahí recibe su valor `r3`.
+      necesita -> instruccion-7: Ahí recibe su valor `r3`.
+      necesita -> instruccion-8: Ahí recibe su valor `r3`.
+bloque-2: Bloque `para.1.vuelta` = 4 líneas
+  Se llega desde `para.1.mira`.
+  precede -> bloque-4: El programa puede seguir por ahí.
+  precede -> bloque-5: El programa puede seguir por ahí.
+    instruccion-4: Instrucción de `para i en 0..tope { si i % 2 == 0 { tot…` = `gasta`
+      Gasta una unidad de presupuesto por esta vuelta. Si no queda, para el programa.
+      [sale de: línea 3, columna 3]
+    instruccion-6: Instrucción de `i % 2` = `r3 = mod_e r1, 2`
+      El resto de dividir, con el signo del primero. Para el programa si el divisor es cero.
+      [sale de: línea 4, columna 8]
+      necesita -> instruccion-18: Ahí recibe su valor `r1`.
+      necesita -> instruccion-11: Ahí recibe su valor `r1`.
+      necesita -> instruccion-12: Ahí recibe su valor `r1`.
+    instruccion-7: Instrucción de `i % 2 == 0` = `r3 = igual_e r3, 0`
+      `cierto` si los dos enteros son iguales.
+      [sale de: línea 4, columna 8]
+      necesita -> instruccion-3: Ahí recibe su valor `r3`.
+      necesita -> instruccion-6: Ahí recibe su valor `r3`.
+      necesita -> instruccion-7: Ahí recibe su valor `r3`.
+      necesita -> instruccion-8: Ahí recibe su valor `r3`.
+    final-2: Última línea del bloque = `si r3, si.1.cierto, si.1.falso`
+      Aquí acaba el bloque. Elige por cuál de los dos sigue. Sale de `si i % 2 == 0 { total = total + tope * …`.
+      [sale de: línea 4, columna 5]
+      necesita -> instruccion-3: Ahí recibe su valor `r3`.
+      necesita -> instruccion-6: Ahí recibe su valor `r3`.
+      necesita -> instruccion-7: Ahí recibe su valor `r3`.
+      necesita -> instruccion-8: Ahí recibe su valor `r3`.
+bloque-4: Bloque `si.1.cierto` = 3 líneas
+  Se llega desde `para.1.vuelta`.
+  precede -> bloque-6: El programa puede seguir por ahí.
+    instruccion-8: Instrucción de `tope * 2` = `r3 = mul_e r2, 2`
+      Multiplica los dos enteros y para el programa si no cabe en 64 bits.
+      [sale de: línea 4, columna 37]
+    instruccion-9: Instrucción de `total + tope * 2` = `r0 = suma_e r0, r3`
+      Suma los dos enteros y para el programa si el resultado no cabe en 64 bits.
+      [sale de: línea 4, columna 29]
+      necesita -> instruccion-17: Ahí recibe su valor `r0`.
+      necesita -> instruccion-3: Ahí recibe su valor `r3`.
+      necesita -> instruccion-6: Ahí recibe su valor `r3`.
+      necesita -> instruccion-7: Ahí recibe su valor `r3`.
+      necesita -> instruccion-8: Ahí recibe su valor `r3`.
+      necesita -> instruccion-9: Ahí recibe su valor `r0`.
+      necesita -> instruccion-10: Ahí recibe su valor `r0`.
+      necesita -> instruccion-13: Ahí recibe su valor `r0`.
+    final-4: Última línea del bloque = `salta si.1.fin`
+      Aquí acaba el bloque. Sigue siempre por el mismo. Sale de `si i % 2 == 0 { total = total + tope * …`.
+      [sale de: línea 4, columna 5]
+bloque-5: Bloque `si.1.falso` = 2 líneas
+  Se llega desde `para.1.vuelta`.
+  precede -> bloque-6: El programa puede seguir por ahí.
+    instruccion-10: Instrucción de `total + 1` = `r0 = suma_e r0, 1`
+      Suma los dos enteros y para el programa si el resultado no cabe en 64 bits.
+      [sale de: línea 4, columna 64]
+      necesita -> instruccion-17: Ahí recibe su valor `r0`.
+      necesita -> instruccion-9: Ahí recibe su valor `r0`.
+      necesita -> instruccion-10: Ahí recibe su valor `r0`.
+      necesita -> instruccion-13: Ahí recibe su valor `r0`.
+    final-5: Última línea del bloque = `salta si.1.fin`
+      Aquí acaba el bloque. Sigue siempre por el mismo. Sale de `si i % 2 == 0 { total = total + tope * …`.
+      [sale de: línea 4, columna 5]
+bloque-6: Bloque `si.1.fin` = 2 líneas
+  Se llega desde `si.1.cierto` y `si.1.falso`.
+  precede -> bloque-1: El programa puede seguir por ahí.
+    instruccion-11: Instrucción de `para i en 0..tope { si i % 2 == 0 { tot…` = `r1 = suma_e r1, 1`
+      Suma los dos enteros y para el programa si el resultado no cabe en 64 bits. Aquí no puede pasar.
+      [sale de: línea 3, columna 3]
+      necesita -> instruccion-18: Ahí recibe su valor `r1`.
+      necesita -> instruccion-11: Ahí recibe su valor `r1`.
+      necesita -> instruccion-12: Ahí recibe su valor `r1`.
+    final-6: Última línea del bloque = `salta para.1.mira`
+      Aquí acaba el bloque. Sigue siempre por el mismo. Sale de `para i en 0..tope { si i % 2 == 0 { tot…`.
+      [sale de: línea 3, columna 3]
+bloque-3: Bloque `para.1.fin` = 3 líneas
+  Se llega desde `para.1.mira`.
+    instruccion-12: Instrucción de `tope * 2` = `r1 = mul_e r2, 2`
+      Multiplica los dos enteros y para el programa si no cabe en 64 bits.
+      [sale de: línea 6, columna 20]
+    instruccion-13: Instrucción de `total + tope * 2` = `r0 = suma_e r0, r1`
+      Suma los dos enteros y para el programa si el resultado no cabe en 64 bits.
+      [sale de: línea 6, columna 12]
+      necesita -> instruccion-17: Ahí recibe su valor `r0`.
+      necesita -> instruccion-18: Ahí recibe su valor `r1`.
+      necesita -> instruccion-9: Ahí recibe su valor `r0`.
+      necesita -> instruccion-10: Ahí recibe su valor `r0`.
+      necesita -> instruccion-11: Ahí recibe su valor `r1`.
+      necesita -> instruccion-12: Ahí recibe su valor `r1`.
+      necesita -> instruccion-13: Ahí recibe su valor `r0`.
+    final-3: Última línea del bloque = `devuelve r0`
+      Aquí acaba la función. Sale de `devuelve total + tope * 2;`.
+      [sale de: línea 6, columna 3]
+      necesita -> instruccion-17: Ahí recibe su valor `r0`.
+      necesita -> instruccion-9: Ahí recibe su valor `r0`.
+      necesita -> instruccion-10: Ahí recibe su valor `r0`.
+      necesita -> instruccion-13: Ahí recibe su valor `r0`.

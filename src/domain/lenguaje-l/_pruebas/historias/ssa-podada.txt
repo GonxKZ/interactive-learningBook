@@ -1,0 +1,315 @@
+Ordenar los bloques
+  En postorden inverso quedan así: `entrada`, `para.1.mira`, `para.1.fin`, `para.1.vuelta`, `si.1.falso`, `si.1.cierto` y `si.1.fin`.
+Empezar la vuelta 1 por los bloques
+  Empieza la vuelta 1 por los bloques.
+Apuntar el dominador de `para.1.mira`
+  El dominador inmediato de `para.1.mira` es `entrada`.
+Apuntar el dominador de `para.1.fin`
+  El dominador inmediato de `para.1.fin` es `para.1.mira`.
+Apuntar el dominador de `para.1.vuelta`
+  El dominador inmediato de `para.1.vuelta` es `para.1.mira`.
+Apuntar el dominador de `si.1.falso`
+  El dominador inmediato de `si.1.falso` es `para.1.vuelta`.
+Apuntar el dominador de `si.1.cierto`
+  El dominador inmediato de `si.1.cierto` es `para.1.vuelta`.
+Buscar por dónde se pasa siempre antes de `si.1.fin`
+  A `si.1.fin` se llega desde `si.1.cierto` y desde `si.1.falso`. Subiendo de dominador en dominador, los dos se encuentran en `para.1.vuelta`.
+Apuntar el dominador de `si.1.fin`
+  El dominador inmediato de `si.1.fin` es `para.1.vuelta`.
+Empezar la vuelta 2 por los bloques
+  Empieza la vuelta 2 por los bloques.
+Buscar por dónde se pasa siempre antes de `para.1.mira`
+  A `para.1.mira` se llega desde `entrada` y desde `si.1.fin`. Subiendo de dominador en dominador, los dos se encuentran en `entrada`.
+Apuntar el dominador de `para.1.mira`
+  El dominador inmediato de `para.1.mira` es `entrada`. Ya lo era.
+Apuntar el dominador de `para.1.fin`
+  El dominador inmediato de `para.1.fin` es `para.1.mira`. Ya lo era.
+Apuntar el dominador de `para.1.vuelta`
+  El dominador inmediato de `para.1.vuelta` es `para.1.mira`. Ya lo era.
+Apuntar el dominador de `si.1.falso`
+  El dominador inmediato de `si.1.falso` es `para.1.vuelta`. Ya lo era.
+Apuntar el dominador de `si.1.cierto`
+  El dominador inmediato de `si.1.cierto` es `para.1.vuelta`. Ya lo era.
+Buscar por dónde se pasa siempre antes de `si.1.fin`
+  A `si.1.fin` se llega desde `si.1.cierto` y desde `si.1.falso`. Subiendo de dominador en dominador, los dos se encuentran en `para.1.vuelta`.
+Apuntar el dominador de `si.1.fin`
+  El dominador inmediato de `si.1.fin` es `para.1.vuelta`. Ya lo era.
+Dar por buenos los dominadores
+  En la última vuelta no ha cambiado ninguno, así que ya son los definitivos.
+Mirar hasta dónde domina `si.1.fin`
+  `si.1.fin` sigue por `para.1.mira`, pero no lo domina: también se llega por otro lado. Ahí está su frontera.
+Mirar hasta dónde domina `para.1.vuelta`
+  `para.1.vuelta` domina a `si.1.fin`, que sigue por `para.1.mira`, pero no domina a `para.1.mira`. Ahí está su frontera.
+Mirar hasta dónde domina `para.1.mira`
+  `para.1.mira` está en su propia frontera: se vuelve a él desde `si.1.fin`, al que domina.
+Mirar hasta dónde domina `si.1.cierto`
+  `si.1.cierto` sigue por `si.1.fin`, pero no lo domina: también se llega por otro lado. Ahí está su frontera.
+Mirar hasta dónde domina `si.1.falso`
+  `si.1.falso` sigue por `si.1.fin`, pero no lo domina: también se llega por otro lado. Ahí está su frontera.
+Colocar las `phi` de `tope`
+  `tope` recibe valor en `entrada`.
+Colocar las `phi` de `total`
+  `total` recibe valor en `entrada`, `si.1.cierto` y `si.1.falso`.
+Mirar la frontera de `si.1.cierto`
+  `si.1.fin` está en la frontera de `si.1.cierto`, así que ahí se juntan dos valores de `total`. Hace falta una `phi`.
+Mirar la frontera de `si.1.fin`
+  `para.1.mira` está en la frontera de `si.1.fin`, así que ahí se juntan dos valores de `total`. Hace falta una `phi`.
+Colocar las `phi` de `i.cuenta`
+  `i.cuenta` recibe valor en `entrada` y `si.1.fin`.
+Mirar la frontera de `si.1.fin`
+  `para.1.mira` está en la frontera de `si.1.fin`, así que ahí se juntan dos valores de `i.cuenta`. Hace falta una `phi`.
+Colocar las `phi` de `i.limite`
+  `i.limite` recibe valor en `entrada`.
+Colocar las `phi` de `i`
+  `i` recibe valor en `para.1.vuelta`.
+Mirar la frontera de `para.1.vuelta`
+  `para.1.mira` está en la frontera de `para.1.vuelta`, así que ahí se juntan dos valores de `i`. Nadie va a leerla después, y no se pone ninguna `phi`.
+Estrenar otra versión de `tope`
+  `tope` llega con un valor, que desde ahora se llama `tope.1`.
+Entrar en `entrada`
+  Entra en `entrada`.
+Estrenar otra versión de `total`
+  Aquí `total` recibe un valor, que desde ahora se llama `total.1`.
+Estrenar otra versión de `i.cuenta`
+  Aquí `i.cuenta` recibe un valor, que desde ahora se llama `i.cuenta.1`.
+Resolver una lectura de `tope`
+  Lo que vale ahí `tope` es `tope.1`.
+Estrenar otra versión de `i.limite`
+  Aquí `i.limite` recibe un valor, que desde ahora se llama `i.limite.1`.
+Resolver una lectura de `total`
+  Lo que vale ahí `total` es `total.1`.
+Resolver una lectura de `i.cuenta`
+  Lo que vale ahí `i.cuenta` es `i.cuenta.1`.
+Entrar en `para.1.mira`
+  Entra en `para.1.mira`.
+Estrenar otra versión de `total`
+  Lo que elija la `phi` de `total` se llama `total.2`.
+Estrenar otra versión de `i.cuenta`
+  Lo que elija la `phi` de `i.cuenta` se llama `i.cuenta.2`.
+Resolver una lectura de `i.cuenta`
+  Lo que vale ahí `i.cuenta` es `i.cuenta.2`.
+Resolver una lectura de `i.limite`
+  Lo que vale ahí `i.limite` es `i.limite.1`.
+Entrar en `para.1.fin`
+  Entra en `para.1.fin`.
+Resolver una lectura de `tope`
+  Lo que vale ahí `tope` es `tope.1`.
+Resolver una lectura de `total`
+  Lo que vale ahí `total` es `total.2`.
+Salir de `para.1.fin`
+  Ha terminado con `para.1.fin`.
+Entrar en `para.1.vuelta`
+  Entra en `para.1.vuelta`.
+Resolver una lectura de `i.cuenta`
+  Lo que vale ahí `i.cuenta` es `i.cuenta.2`.
+Estrenar otra versión de `i`
+  Aquí `i` recibe un valor, que desde ahora se llama `i.1`.
+Resolver una lectura de `i`
+  Lo que vale ahí `i` es `i.1`.
+Entrar en `si.1.falso`
+  Entra en `si.1.falso`.
+Resolver una lectura de `total`
+  Lo que vale ahí `total` es `total.2`.
+Estrenar otra versión de `total`
+  Aquí `total` recibe un valor, que desde ahora se llama `total.3`.
+Resolver una lectura de `total`
+  Lo que vale ahí `total` es `total.3`.
+Salir de `si.1.falso`
+  Ha terminado con `si.1.falso`.
+Entrar en `si.1.cierto`
+  Entra en `si.1.cierto`.
+Resolver una lectura de `tope`
+  Lo que vale ahí `tope` es `tope.1`.
+Resolver una lectura de `total`
+  Lo que vale ahí `total` es `total.2`.
+Estrenar otra versión de `total`
+  Aquí `total` recibe un valor, que desde ahora se llama `total.4`.
+Resolver una lectura de `total`
+  Lo que vale ahí `total` es `total.4`.
+Salir de `si.1.cierto`
+  Ha terminado con `si.1.cierto`.
+Entrar en `si.1.fin`
+  Entra en `si.1.fin`.
+Estrenar otra versión de `total`
+  Lo que elija la `phi` de `total` se llama `total.5`.
+Resolver una lectura de `i.cuenta`
+  Lo que vale ahí `i.cuenta` es `i.cuenta.2`.
+Estrenar otra versión de `i.cuenta`
+  Aquí `i.cuenta` recibe un valor, que desde ahora se llama `i.cuenta.3`.
+Resolver una lectura de `total`
+  Lo que vale ahí `total` es `total.5`.
+Resolver una lectura de `i.cuenta`
+  Lo que vale ahí `i.cuenta` es `i.cuenta.3`.
+Salir de `si.1.fin`
+  Ha terminado con `si.1.fin`.
+Salir de `para.1.vuelta`
+  Ha terminado con `para.1.vuelta`.
+Salir de `para.1.mira`
+  Ha terminado con `para.1.mira`.
+Salir de `entrada`
+  Ha terminado con `entrada`.
+
+bloque-0: Bloque `entrada` = 4 líneas
+  Por aquí empieza la función.
+  [lugar en postorden inverso: 1]
+  precede -> bloque-1: El programa puede seguir por ahí.
+    instruccion-0: Instrucción de `var total = 0;` = `total.1 = copia 0`
+      Lo mismo que vale `0`.
+      [sale de: línea 2, columna 3]
+    instruccion-1: Instrucción de `para i en 0..tope { si i % 2 == 0 { tot…` = `i.cuenta.1 = copia 0`
+      Lo mismo que vale `0`.
+      [sale de: línea 3, columna 3]
+    instruccion-2: Instrucción de `para i en 0..tope { si i % 2 == 0 { tot…` = `i.limite.1 = copia tope.1`
+      Lo mismo que vale `tope.1`.
+      [sale de: línea 3, columna 3]
+    final-0: Última línea del bloque = `salta para.1.mira`
+      Aquí acaba el bloque. Sigue siempre por el mismo. Sale de `para i en 0..tope { si i % 2 == 0 { tot…`.
+      [sale de: línea 3, columna 3]
+bloque-1: Bloque `para.1.mira` = 4 líneas
+  Se llega desde `entrada` y `si.1.fin`.
+  [lugar en postorden inverso: 2]
+  precede -> bloque-2: El programa puede seguir por ahí.
+  precede -> bloque-3: El programa puede seguir por ahí.
+  necesita -> bloque-0: Es su dominador inmediato: siempre se pasa por él antes de llegar aquí.
+  alimenta -> bloque-1: Está en su frontera de dominancia: los valores que salen de aquí se juntan ahí con otros.
+    instruccion-15: Una `phi` = `total.2 = phi entrada: total.1, si.1.fin: total.5`
+      Vale `total.1` si se llega desde `entrada` y `total.5` si se llega desde `si.1.fin`.
+      [sale de: línea 3, columna 3]
+      necesita -> instruccion-0: Ahí recibe su valor `total.1`.
+      necesita -> instruccion-14: Ahí recibe su valor `total.5`.
+    instruccion-16: Una `phi` = `i.cuenta.2 = phi entrada: i.cuenta.1, si.1.fin: i.cuenta.3`
+      Vale `i.cuenta.1` si se llega desde `entrada` y `i.cuenta.3` si se llega desde `si.1.fin`.
+      [sale de: línea 3, columna 3]
+      necesita -> instruccion-1: Ahí recibe su valor `i.cuenta.1`.
+      necesita -> instruccion-11: Ahí recibe su valor `i.cuenta.3`.
+    instruccion-3: Instrucción de `para i en 0..tope { si i % 2 == 0 { tot…` = `t4 = menor_e i.cuenta.2, i.limite.1`
+      `cierto` si el primero es menor, mirando el signo.
+      [sale de: línea 3, columna 3]
+      necesita -> instruccion-2: Ahí recibe su valor `i.limite.1`.
+      necesita -> instruccion-16: Ahí recibe su valor `i.cuenta.2`.
+    final-1: Última línea del bloque = `si t4, para.1.vuelta, para.1.fin`
+      Aquí acaba el bloque. Elige por cuál de los dos sigue. Sale de `para i en 0..tope { si i % 2 == 0 { tot…`.
+      [sale de: línea 3, columna 3]
+      necesita -> instruccion-3: Ahí recibe su valor `t4`.
+bloque-2: Bloque `para.1.vuelta` = 5 líneas
+  Se llega desde `para.1.mira`.
+  [lugar en postorden inverso: 4]
+  precede -> bloque-4: El programa puede seguir por ahí.
+  precede -> bloque-5: El programa puede seguir por ahí.
+  necesita -> bloque-1: Es su dominador inmediato: siempre se pasa por él antes de llegar aquí.
+  alimenta -> bloque-1: Está en su frontera de dominancia: los valores que salen de aquí se juntan ahí con otros.
+    instruccion-4: Instrucción de `para i en 0..tope { si i % 2 == 0 { tot…` = `gasta`
+      Gasta una unidad de presupuesto por esta vuelta. Si no queda, para el programa.
+      [sale de: línea 3, columna 3]
+    instruccion-5: Instrucción de `para i en 0..tope { si i % 2 == 0 { tot…` = `i.1 = copia i.cuenta.2`
+      Lo mismo que vale `i.cuenta.2`.
+      [sale de: línea 3, columna 3]
+      necesita -> instruccion-16: Ahí recibe su valor `i.cuenta.2`.
+    instruccion-6: Instrucción de `i % 2` = `t6 = mod_e i.1, 2`
+      El resto de dividir, con el signo del primero. Para el programa si el divisor es cero.
+      [sale de: línea 4, columna 8]
+      necesita -> instruccion-5: Ahí recibe su valor `i.1`.
+    instruccion-7: Instrucción de `i % 2 == 0` = `t7 = igual_e t6, 0`
+      `cierto` si los dos enteros son iguales.
+      [sale de: línea 4, columna 8]
+      necesita -> instruccion-6: Ahí recibe su valor `t6`.
+    final-2: Última línea del bloque = `si t7, si.1.cierto, si.1.falso`
+      Aquí acaba el bloque. Elige por cuál de los dos sigue. Sale de `si i % 2 == 0 { total = total + tope * …`.
+      [sale de: línea 4, columna 5]
+      necesita -> instruccion-7: Ahí recibe su valor `t7`.
+bloque-4: Bloque `si.1.cierto` = 3 líneas
+  Se llega desde `para.1.vuelta`.
+  [lugar en postorden inverso: 6]
+  precede -> bloque-6: El programa puede seguir por ahí.
+  necesita -> bloque-2: Es su dominador inmediato: siempre se pasa por él antes de llegar aquí.
+  alimenta -> bloque-6: Está en su frontera de dominancia: los valores que salen de aquí se juntan ahí con otros.
+    instruccion-8: Instrucción de `tope * 2` = `t8 = mul_e tope.1, 2`
+      Multiplica los dos enteros y para el programa si no cabe en 64 bits.
+      [sale de: línea 4, columna 37]
+    instruccion-9: Instrucción de `total + tope * 2` = `total.4 = suma_e total.2, t8`
+      Suma los dos enteros y para el programa si el resultado no cabe en 64 bits.
+      [sale de: línea 4, columna 29]
+      necesita -> instruccion-15: Ahí recibe su valor `total.2`.
+      necesita -> instruccion-8: Ahí recibe su valor `t8`.
+    final-4: Última línea del bloque = `salta si.1.fin`
+      Aquí acaba el bloque. Sigue siempre por el mismo. Sale de `si i % 2 == 0 { total = total + tope * …`.
+      [sale de: línea 4, columna 5]
+bloque-5: Bloque `si.1.falso` = 2 líneas
+  Se llega desde `para.1.vuelta`.
+  [lugar en postorden inverso: 5]
+  precede -> bloque-6: El programa puede seguir por ahí.
+  necesita -> bloque-2: Es su dominador inmediato: siempre se pasa por él antes de llegar aquí.
+  alimenta -> bloque-6: Está en su frontera de dominancia: los valores que salen de aquí se juntan ahí con otros.
+    instruccion-10: Instrucción de `total + 1` = `total.3 = suma_e total.2, 1`
+      Suma los dos enteros y para el programa si el resultado no cabe en 64 bits.
+      [sale de: línea 4, columna 64]
+      necesita -> instruccion-15: Ahí recibe su valor `total.2`.
+    final-5: Última línea del bloque = `salta si.1.fin`
+      Aquí acaba el bloque. Sigue siempre por el mismo. Sale de `si i % 2 == 0 { total = total + tope * …`.
+      [sale de: línea 4, columna 5]
+bloque-6: Bloque `si.1.fin` = 3 líneas
+  Se llega desde `si.1.cierto` y `si.1.falso`.
+  [lugar en postorden inverso: 7]
+  precede -> bloque-1: El programa puede seguir por ahí.
+  necesita -> bloque-2: Es su dominador inmediato: siempre se pasa por él antes de llegar aquí.
+  alimenta -> bloque-1: Está en su frontera de dominancia: los valores que salen de aquí se juntan ahí con otros.
+    instruccion-14: Una `phi` = `total.5 = phi si.1.cierto: total.4, si.1.falso: total.3`
+      Vale `total.4` si se llega desde `si.1.cierto` y `total.3` si se llega desde `si.1.falso`.
+      [sale de: línea 3, columna 3]
+      necesita -> instruccion-9: Ahí recibe su valor `total.4`.
+      necesita -> instruccion-10: Ahí recibe su valor `total.3`.
+    instruccion-11: Instrucción de `para i en 0..tope { si i % 2 == 0 { tot…` = `i.cuenta.3 = suma_e i.cuenta.2, 1`
+      Suma los dos enteros y para el programa si el resultado no cabe en 64 bits. Aquí no puede pasar.
+      [sale de: línea 3, columna 3]
+      necesita -> instruccion-16: Ahí recibe su valor `i.cuenta.2`.
+    final-6: Última línea del bloque = `salta para.1.mira`
+      Aquí acaba el bloque. Sigue siempre por el mismo. Sale de `para i en 0..tope { si i % 2 == 0 { tot…`.
+      [sale de: línea 3, columna 3]
+bloque-3: Bloque `para.1.fin` = 3 líneas
+  Se llega desde `para.1.mira`.
+  [lugar en postorden inverso: 3]
+  necesita -> bloque-1: Es su dominador inmediato: siempre se pasa por él antes de llegar aquí.
+    instruccion-12: Instrucción de `tope * 2` = `t9 = mul_e tope.1, 2`
+      Multiplica los dos enteros y para el programa si no cabe en 64 bits.
+      [sale de: línea 6, columna 20]
+    instruccion-13: Instrucción de `total + tope * 2` = `t10 = suma_e total.2, t9`
+      Suma los dos enteros y para el programa si el resultado no cabe en 64 bits.
+      [sale de: línea 6, columna 12]
+      necesita -> instruccion-15: Ahí recibe su valor `total.2`.
+      necesita -> instruccion-12: Ahí recibe su valor `t9`.
+    final-3: Última línea del bloque = `devuelve t10`
+      Aquí acaba la función. Sale de `devuelve total + tope * 2;`.
+      [sale de: línea 6, columna 3]
+      necesita -> instruccion-13: Ahí recibe su valor `t10`.
+version-11: Versión 1 de `tope` = `tope.1`
+  Es lo que valía al llamar a la función.
+version-12: Versión 1 de `total` = `total.1`
+  Recibe su valor en una sola instrucción, y después no cambia nunca.
+  necesita -> instruccion-0: Ahí recibe su valor.
+version-13: Versión 1 de `i.cuenta` = `i.cuenta.1`
+  Recibe su valor en una sola instrucción, y después no cambia nunca.
+  necesita -> instruccion-1: Ahí recibe su valor.
+version-14: Versión 1 de `i.limite` = `i.limite.1`
+  Recibe su valor en una sola instrucción, y después no cambia nunca.
+  necesita -> instruccion-2: Ahí recibe su valor.
+version-15: Versión 2 de `total` = `total.2`
+  Recibe su valor en una sola instrucción, y después no cambia nunca.
+  necesita -> instruccion-15: Ahí recibe su valor.
+version-16: Versión 2 de `i.cuenta` = `i.cuenta.2`
+  Recibe su valor en una sola instrucción, y después no cambia nunca.
+  necesita -> instruccion-16: Ahí recibe su valor.
+version-17: Versión 1 de `i` = `i.1`
+  Recibe su valor en una sola instrucción, y después no cambia nunca.
+  necesita -> instruccion-5: Ahí recibe su valor.
+version-18: Versión 3 de `total` = `total.3`
+  Recibe su valor en una sola instrucción, y después no cambia nunca.
+  necesita -> instruccion-10: Ahí recibe su valor.
+version-19: Versión 4 de `total` = `total.4`
+  Recibe su valor en una sola instrucción, y después no cambia nunca.
+  necesita -> instruccion-9: Ahí recibe su valor.
+version-20: Versión 5 de `total` = `total.5`
+  Recibe su valor en una sola instrucción, y después no cambia nunca.
+  necesita -> instruccion-14: Ahí recibe su valor.
+version-21: Versión 3 de `i.cuenta` = `i.cuenta.3`
+  Recibe su valor en una sola instrucción, y después no cambia nunca.
+  necesita -> instruccion-11: Ahí recibe su valor.

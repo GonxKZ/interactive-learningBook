@@ -1,0 +1,115 @@
+{
+  "id": "arranque-sin-sistema/preparar",
+  "titulo": "Un arranque que copia las variables con valor y borra las demás",
+  "archivos": [
+    "caja.c",
+    "caja.h",
+    "main.c",
+    "arranque.c",
+    "sin-ceros.c",
+    "enlazado.ld",
+    "emular.py",
+    "traza.txt",
+    "traza-sin-ceros.txt"
+  ],
+  "pasos": [
+    {
+      "id": "chip",
+      "titulo": "En un Cortex-M4 emulado, tres encendidos",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld caja.c main.c arranque.c -o programa.elf && head -n 1 traza.txt | sha256sum --check --quiet && tail -n +2 traza.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "encendido 3: pasos = 0xa, huella = 0x3bd5f"
+        }
+      }
+    },
+    {
+      "id": "ocho-bytes",
+      "titulo": "Los ocho primeros bytes de lo que se graba",
+      "orden": "llvm-objcopy -O binary programa.elf programa.bin && head -c 8 programa.bin | xxd -g 1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "00 20 00 20 8d 00 00 08"
+        }
+      }
+    },
+    {
+      "id": "direcciones",
+      "titulo": "Dónde ha quedado cada función",
+      "orden": "llvm-nm -n programa.elf | grep ' T '",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0800008c T arrancar"
+        }
+      }
+    },
+    {
+      "id": "secciones",
+      "titulo": "Las secciones del programa",
+      "orden": "llvm-readelf --sections programa.elf | grep -E \"Address|0[28]0000|200000\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "NOBITS"
+        }
+      }
+    },
+    {
+      "id": "segmentos",
+      "titulo": "Lo que se carga y dónde",
+      "orden": "llvm-readelf --segments programa.elf | grep -E \"VirtAddr|LOAD\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0x20000000 0x080000e4"
+        }
+      }
+    },
+    {
+      "id": "mapa",
+      "titulo": "El mapa que escribe el enlazador",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -c caja.c main.c arranque.c && ld.lld -T enlazado.ld -Map mapa.txt caja.o main.o arranque.o -o otro.elf && cut -c 1-28,34- mapa.txt | grep -vE \"[$]t|ARM.attributes|comment|tab$\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "datos_en_flash = LOADADDR"
+        }
+      }
+    },
+    {
+      "id": "imagen",
+      "titulo": "Lo que se graba en la flash, entero",
+      "orden": "xxd -c 16 -g 4 programa.bin | sed -n \"1p; 2,14d; 15,\\$p\" && wc -c < programa.bin",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "260"
+        }
+      }
+    },
+    {
+      "id": "sin-ceros",
+      "titulo": "Con el arranque que no borra nada",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld caja.c main.c sin-ceros.c -o sin-ceros.elf && head -n 1 traza-sin-ceros.txt | sha256sum --check --quiet && tail -n +2 traza-sin-ceros.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "huella = 0xc25"
+        }
+      }
+    },
+    {
+      "id": "sin-la-opcion",
+      "titulo": "El mismo arranque, compilado sin -ffreestanding",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -c caja.c main.c && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -c arranque.c && ld.lld -T enlazado.ld caja.o main.o arranque.o -o otro.elf",
+      "espera": {
+        "clase": "no-enlaza",
+        "diagnostico": "undefined symbol: __aeabi_memclr4"
+      }
+    }
+  ],
+  "determinista": true
+}

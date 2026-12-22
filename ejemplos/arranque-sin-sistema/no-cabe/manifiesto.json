@@ -1,0 +1,43 @@
+{
+  "id": "arranque-sin-sistema/no-cabe",
+  "titulo": "Más variables de las que caben en la SRAM",
+  "archivos": [
+    "caja.c",
+    "caja.h",
+    "main.c",
+    "arranque.c",
+    "enlazado.ld"
+  ],
+  "pasos": [
+    {
+      "id": "enlazar",
+      "titulo": "Enlazar con 8 KiB de SRAM",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld caja.c main.c arranque.c -o programa.elf",
+      "espera": {
+        "clase": "no-enlaza",
+        "diagnostico": "will not fit in region 'SRAM': overflowed by 248 bytes"
+      }
+    },
+    {
+      "id": "con-16k",
+      "titulo": "Enlazar diciendo que hay 16",
+      "orden": "sed \"s/LENGTH = 8K/LENGTH = 16K/\" enlazado.ld > otro.ld && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,otro.ld caja.c main.c arranque.c -o programa.elf && llvm-size programa.elf",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8408"
+        }
+      }
+    },
+    {
+      "id": "con-pila",
+      "titulo": "Enlazar apartando sitio para la pila",
+      "orden": "sed \"s,^  /DISCARD/.*,  .pila (NOLOAD) : { . = . + 1024; } > SRAM\\n&,\" enlazado.ld > con-pila.ld && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,con-pila.ld caja.c main.c arranque.c -o programa.elf",
+      "espera": {
+        "clase": "no-enlaza",
+        "diagnostico": "'.pila' will not fit in region 'SRAM': overflowed by 1272"
+      }
+    }
+  ],
+  "determinista": true
+}

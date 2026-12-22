@@ -1,0 +1,38 @@
+{
+  "id": "arranque-sin-sistema/paso-en-la-sram",
+  "titulo": "Una función que se ejecuta desde la SRAM",
+  "archivos": [
+    "caja.c",
+    "caja.h",
+    "main.c",
+    "arranque.c",
+    "enlazado.ld",
+    "emular.py",
+    "traza.txt"
+  ],
+  "pasos": [
+    {
+      "id": "chip",
+      "titulo": "En un Cortex-M4 emulado, tres encendidos",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld caja.c main.c arranque.c -o programa.elf && head -n 1 traza.txt | sha256sum --check --quiet && tail -n +2 traza.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "huella = 0x3bd5f"
+        }
+      }
+    },
+    {
+      "id": "direcciones",
+      "titulo": "Dónde ha quedado cada cosa",
+      "orden": "llvm-nm -n programa.elf | grep -iE \"paso|caja|main\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "paso"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

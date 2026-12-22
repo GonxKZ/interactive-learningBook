@@ -1,0 +1,61 @@
+{
+  "id": "arranque-sin-sistema/paso-en-la-sram",
+  "huella": "55b5c82033efe51f1cd3a14f2e7384f4ede2b2dc472500f12192ef4b57ccd745",
+  "huellas": {
+    "manifiesto": "8212bbabef86a2837788eec41490298f95b833fe1b2b7164e591124a90b83d1e",
+    "archivos": [
+      {
+        "nombre": "caja.c",
+        "huella": "b3adc830db1da8ef649ad7a2fc834d6c60fcfde72e812e043a48856eaaad786e"
+      },
+      {
+        "nombre": "caja.h",
+        "huella": "5ef40c25a1eb017a4dd7e7a8d0b8a702858015a07b2fb2205888a939e727357d"
+      },
+      {
+        "nombre": "main.c",
+        "huella": "0c30982fc36ae3bc3e594ead95a8b2264934789d5916d38c5766c9f036856143"
+      },
+      {
+        "nombre": "arranque.c",
+        "huella": "c95d7810775a02a6b22bebc4372dee592bfab84bfdfdfdf64aac27269e086782"
+      },
+      {
+        "nombre": "enlazado.ld",
+        "huella": "8cadc9e425115bf10ad61212b196a1a03be592c4f44e45b1e9458fbc3dff67ca"
+      },
+      {
+        "nombre": "emular.py",
+        "huella": "6357d8416b9556a3d880a00874c630a41810618bc0eaee6f8915dadc052845a2"
+      },
+      {
+        "nombre": "traza.txt",
+        "huella": "0c7aaf45d994aea35c6150ef9cb137866fd73aa252e7cebec326163a9bdf6d1b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:05:35.917Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "chip",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld caja.c main.c arranque.c -o programa.elf && head -n 1 traza.txt | sha256sum --check --quiet && tail -n +2 traza.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "encendido 1: pasos = 0xa, huella = 0x3bd5f\nencendido 2: pasos = 0xa, huella = 0x3bd5f\nencendido 3: pasos = 0xa, huella = 0x3bd5f\n",
+      "errores": ""
+    },
+    {
+      "id": "direcciones",
+      "orden": "llvm-nm -n programa.elf | grep -iE \"paso|caja|main\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "08000008 T huella_de_la_caja\n08000028 T main\n080000b0 t __Thumbv7ABSLongThunk_paso\n20000000 T caja\n20000020 T paso\n20000054 B pasos\n",
+      "errores": ""
+    }
+  ]
+}

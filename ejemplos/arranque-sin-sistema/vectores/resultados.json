@@ -1,0 +1,50 @@
+{
+  "id": "arranque-sin-sistema/vectores",
+  "huella": "c783fa5c6779c5cb39a8041667877d9775485113badc1b8fdd335a2585ea21d8",
+  "huellas": {
+    "manifiesto": "7451e9ea2645a880708f352a7cfac8a24a60dcd3fc31a16ec8640d1a0a50904b",
+    "archivos": [
+      {
+        "nombre": "vectores.c",
+        "huella": "62e5fc1f589bef884c482041429546f0f61c59323e2f1ca898839437619e6062"
+      },
+      {
+        "nombre": "reloj.c",
+        "huella": "adf972c4c2637d5e84ede61c9fd8111f5614d951fb23046a5d6068c42479c3fc"
+      },
+      {
+        "nombre": "arranque.c",
+        "huella": "15a26de027081b266a1a379a50ea73b815417c27e271f94228c9a09a631f0515"
+      },
+      {
+        "nombre": "enlazado.ld",
+        "huella": "594658f83e8c90d658e0864ccd7b991de2d5f7fefe0963b2d03d5b640476ba03"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:05:48.760Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "nombres",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -c vectores.c -o vectores.o && llvm-nm -n vectores.o | grep -v \" U \"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00000000 W al_cambiar_de_tarea\n00000000 W al_fallar\n00000000 W al_fallar_el_bus\n00000000 W al_memoria_prohibida\n00000000 W al_nmi\n00000000 W al_no_entender\n00000000 W al_pedir_servicio\n00000000 W al_tic\n00000000 T quedarse_aqui\n00000000 r vectores\n",
+      "errores": ""
+    },
+    {
+      "id": "tabla",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld vectores.c reloj.c arranque.c -o programa.elf && llvm-objdump -s -j .vectores programa.elf && llvm-nm -n programa.elf | grep -E \"al_(nmi|tic)|arrancar|quedarse\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nprograma.elf:\tfile format elf32-littlearm\nContents of section .vectores:\n 8000000 00200020 55000008 41000008 41000008  . . U...A...A...\n 8000010 41000008 41000008 41000008 00000000  A...A...A.......\n 8000020 00000000 00000000 00000000 41000008  ............A...\n 8000030 00000000 00000000 41000008 45000008  ........A...E...\n08000040 W al_nmi\n08000040 T quedarse_aqui\n08000044 T al_tic\n08000054 T arrancar\n",
+      "errores": ""
+    }
+  ]
+}

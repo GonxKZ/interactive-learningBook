@@ -1,0 +1,21 @@
+{
+  "id": "arranque-sin-sistema/mover-la-tabla",
+  "titulo": "Copiar la tabla de vectores a la SRAM y decírselo al procesador",
+  "archivos": [
+    "mover.c"
+  ],
+  "pasos": [
+    {
+      "id": "instrucciones",
+      "titulo": "Las instrucciones, sin ejecutar",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -c mover.c && llvm-objdump -d --no-show-raw-insn mover.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "#0xed08"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

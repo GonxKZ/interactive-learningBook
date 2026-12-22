@@ -1,0 +1,77 @@
+{
+  "id": "arranque-sin-sistema/una-tabla-de-mas",
+  "huella": "1d7df78241f5c7dc7a6807aaef701ba720a50e6f13f84d3f984b8de6349eb818",
+  "huellas": {
+    "manifiesto": "9848cf6516694170671bfcad05a73ba5e683d0bffda6ffd2ae906cbab7449585",
+    "archivos": [
+      {
+        "nombre": "caja.c",
+        "huella": "eb37f91a8eae8803f272e1047ba402bdc37022b3d7b0af7ed97a2c3222e63ccf"
+      },
+      {
+        "nombre": "caja-con-paredes.c",
+        "huella": "c3ae16e4b85a930192683f229b33f216e62b892c3859012849c5f98476105878"
+      },
+      {
+        "nombre": "caja.h",
+        "huella": "5ef40c25a1eb017a4dd7e7a8d0b8a702858015a07b2fb2205888a939e727357d"
+      },
+      {
+        "nombre": "main.c",
+        "huella": "0c30982fc36ae3bc3e594ead95a8b2264934789d5916d38c5766c9f036856143"
+      },
+      {
+        "nombre": "arranque.c",
+        "huella": "b4f9bb3ee51b096b801b8463ac938decc2e3114f4c72b6e7f02a19b3dd21e299"
+      },
+      {
+        "nombre": "enlazado.ld",
+        "huella": "10d4b5aa2f9859c4d1b9f26a0c102bd7dd2ecee85802ae82c712bd8b8f7a1147"
+      },
+      {
+        "nombre": "emular.py",
+        "huella": "6357d8416b9556a3d880a00874c630a41810618bc0eaee6f8915dadc052845a2"
+      },
+      {
+        "nombre": "traza.txt",
+        "huella": "2a4341724a1a5709a4bc7d80a421832df97726f4c5aaf606267ff6e66401b3e0"
+      },
+      {
+        "nombre": "traza-con-paredes.txt",
+        "huella": "4227e4a017f58a620693f6f93b59f3482ffeca9227e3d30f9b5cf10a319270a5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:05:45.544Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin-paredes",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld caja.c main.c arranque.c -o programa.elf && head -n 1 traza.txt | sha256sum --check --quiet && tail -n +2 traza.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "encendido 1: pasos = 0xa, huella = 0x3bd5f\nencendido 2: pasos = 0xa, huella = 0x3bd5f\nencendido 3: pasos = 0xa, huella = 0x3bd5f\n",
+      "errores": ""
+    },
+    {
+      "id": "con-paredes",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld caja-con-paredes.c main.c arranque.c -o con-paredes.elf && head -n 1 traza-con-paredes.txt | sha256sum --check --quiet && tail -n +2 traza-con-paredes.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "encendido 1: caja = 0x0, caja+4 = 0xfffffff7, pasos = 0xa, huella = 0x1ee2\nencendido 2: caja = 0x0, caja+4 = 0xfffffff7, pasos = 0xa, huella = 0x1ee2\nencendido 3: caja = 0x0, caja+4 = 0xfffffff7, pasos = 0xa, huella = 0x1ee2\n",
+      "errores": ""
+    },
+    {
+      "id": "vecinos",
+      "orden": "llvm-nm -n con-paredes.elf | grep -E \"fin_del_texto|paredes\" && llvm-readelf --segments con-paredes.elf | grep -E \"VirtAddr|0x20000000\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "080000e4 T fin_del_texto\n080000e4 R paredes\n  Type           Offset   VirtAddr   PhysAddr   FileSiz MemSiz  Flg Align\n  LOAD           0x020000 0x20000000 0x080000ec 0x00020 0x00020 RW  0x10000\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+cc59332e9a1d671998e9f04ba3887a1e99ade77106ff2ee4d93b20c1802762aa  con-paredes.elf
+encendido 1: caja = 0x0, caja+4 = 0xfffffff7, pasos = 0xa, huella = 0x1ee2
+encendido 2: caja = 0x0, caja+4 = 0xfffffff7, pasos = 0xa, huella = 0x1ee2
+encendido 3: caja = 0x0, caja+4 = 0xfffffff7, pasos = 0xa, huella = 0x1ee2

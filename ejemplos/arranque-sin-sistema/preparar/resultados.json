@@ -1,0 +1,125 @@
+{
+  "id": "arranque-sin-sistema/preparar",
+  "huella": "b70e1bfd75a3ea24b8e01043246b54abc10b11bebc3ff714221e3fbca313f63a",
+  "huellas": {
+    "manifiesto": "2618952fef6645b4a86a0d9166938a7399b5106d0cb957aa83719f1980cd16c8",
+    "archivos": [
+      {
+        "nombre": "caja.c",
+        "huella": "eb37f91a8eae8803f272e1047ba402bdc37022b3d7b0af7ed97a2c3222e63ccf"
+      },
+      {
+        "nombre": "caja.h",
+        "huella": "5ef40c25a1eb017a4dd7e7a8d0b8a702858015a07b2fb2205888a939e727357d"
+      },
+      {
+        "nombre": "main.c",
+        "huella": "0c30982fc36ae3bc3e594ead95a8b2264934789d5916d38c5766c9f036856143"
+      },
+      {
+        "nombre": "arranque.c",
+        "huella": "c95d7810775a02a6b22bebc4372dee592bfab84bfdfdfdf64aac27269e086782"
+      },
+      {
+        "nombre": "sin-ceros.c",
+        "huella": "1ae31a9c437d4fcd43b1e7c2cc2333a662b659275b249b5602143f28f0223554"
+      },
+      {
+        "nombre": "enlazado.ld",
+        "huella": "594658f83e8c90d658e0864ccd7b991de2d5f7fefe0963b2d03d5b640476ba03"
+      },
+      {
+        "nombre": "emular.py",
+        "huella": "6357d8416b9556a3d880a00874c630a41810618bc0eaee6f8915dadc052845a2"
+      },
+      {
+        "nombre": "traza.txt",
+        "huella": "a02a57e836d82ba62e1ed2b1fef7f1e8e69543b5f94674c175cb226469bad001"
+      },
+      {
+        "nombre": "traza-sin-ceros.txt",
+        "huella": "8e8fe50f6dabe1a6fd824c86681a591678525a0e89f652f486a365c8dc8cf554"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:05:47.047Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "chip",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld caja.c main.c arranque.c -o programa.elf && head -n 1 traza.txt | sha256sum --check --quiet && tail -n +2 traza.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "encendido 1: pasos = 0xa, huella = 0x3bd5f\nencendido 2: pasos = 0xa, huella = 0x3bd5f\nencendido 3: pasos = 0xa, huella = 0x3bd5f\n",
+      "errores": ""
+    },
+    {
+      "id": "ocho-bytes",
+      "orden": "llvm-objcopy -O binary programa.elf programa.bin && head -c 8 programa.bin | xxd -g 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00000000: 00 20 00 20 8d 00 00 08                          . . ....\n",
+      "errores": ""
+    },
+    {
+      "id": "direcciones",
+      "orden": "llvm-nm -n programa.elf | grep ' T '",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "08000008 T paso\n0800003c T huella_de_la_caja\n0800005c T main\n0800008c T arrancar\n",
+      "errores": ""
+    },
+    {
+      "id": "secciones",
+      "orden": "llvm-readelf --sections programa.elf | grep -E \"Address|0[28]0000|200000\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  [Nr] Name              Type            Address  Off    Size   ES Flg Lk Inf Al\n  [ 1] .vectores         PROGBITS        08000000 010000 000008 00   A  0   0  4\n  [ 2] .text             PROGBITS        08000008 010008 0000da 00  AX  0   0  4\n  [ 3] .data             PROGBITS        20000000 020000 000020 00  WA  0   0  4\n  [ 4] .bss              NOBITS          20000020 020020 000008 00  WA  0   0  4\n",
+      "errores": ""
+    },
+    {
+      "id": "segmentos",
+      "orden": "llvm-readelf --segments programa.elf | grep -E \"VirtAddr|LOAD\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  Type           Offset   VirtAddr   PhysAddr   FileSiz MemSiz  Flg Align\n  LOAD           0x010000 0x08000000 0x08000000 0x00008 0x00008 R   0x10000\n  LOAD           0x010008 0x08000008 0x08000008 0x000da 0x000da R E 0x10000\n  LOAD           0x020000 0x20000000 0x080000e4 0x00020 0x00020 RW  0x10000\n  LOAD           0x020020 0x20000020 0x20000020 0x00000 0x00008 RW  0x10000\n",
+      "errores": ""
+    },
+    {
+      "id": "mapa",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -c caja.c main.c arranque.c && ld.lld -T enlazado.ld -Map mapa.txt caja.o main.o arranque.o -o otro.elf && cut -c 1-28,34- mapa.txt | grep -vE \"[$]t|ARM.attributes|comment|tab$\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "     VMA      LMA     Size AOut     In      Symbol\n       0        0        0  tope_de_la_pila = ORIGIN(SRAM) + LENGTH(SRAM)\n 8000000  8000000        8  .vectores\n 8000000  8000000        8          arranque.o:(.vectores)\n 8000000  8000000        8                  vectores\n 8000008  8000008       da  .text\n 8000008  8000008       52          caja.o:(.text)\n 8000009  8000009       34                  paso\n 800003d  800003d       1e                  huella_de_la_caja\n 800005c  800005c       2e          main.o:(.text)\n 800005d  800005d       2e                  main\n 800008c  800008c       56          arranque.o:(.text)\n 800008d  800008d       56                  arrancar\n20000000  80000e4       20  .data\n20000000  80000e4        0          datos_inicio = .\n20000000  80000e4       20          caja.o:(.data)\n20000000  80000e4       20                  caja\n20000020  8000104        0          . = ALIGN(4)\n20000020  8000104        0          datos_fin = .\n20000020  8000104        0  datos_en_flash = LOADADDR(.data)\n20000020 20000020        8  .bss\n20000020 20000020        0          ceros_inicio = .\n20000020 20000020        8          main.o:(.bss)\n20000020 20000020        4                  pasos\n20000024 20000024        4                  huella\n20000028 20000028        0          . = ALIGN(4)\n20000028 20000028        0          ceros_fin = .\n       0        0      150          <internal>:(.symtab)\n       0        0       4f          <internal>:(.shstrtab)\n       0        0       b0          <internal>:(.strtab)\n",
+      "errores": ""
+    },
+    {
+      "id": "imagen",
+      "orden": "xxd -c 16 -g 4 programa.bin | sed -n \"1p; 2,14d; 15,\\$p\" && wc -c < programa.bin",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00000000: 00200020 8d000008 80b540f2 000c0020  . . ......@.... \n000000e0: fee70000 00000000 01000000 03000000  ................\n000000f0: ffffffff 07000000 01000000 09000000  ................\n00000100: ffffffff                             ....\n260\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-ceros",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld caja.c main.c sin-ceros.c -o sin-ceros.elf && head -n 1 traza-sin-ceros.txt | sha256sum --check --quiet && tail -n +2 traza-sin-ceros.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "encendido 1: pasos = 0x7ed4d57b, huella = 0xc25\nencendido 2: pasos = 0xd5e34f41, huella = 0x2b491044\nencendido 3: pasos = 0xa02f42c3, huella = 0x94b2b8fd\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-la-opcion",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -c caja.c main.c && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -c arranque.c && ld.lld -T enlazado.ld caja.o main.o arranque.o -o otro.elf",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "ld.lld: error: undefined symbol: __aeabi_memcpy4\n>>> referenced by arranque.c\n>>>               arranque.o:(arrancar)\n\nld.lld: error: undefined symbol: __aeabi_memclr4\n>>> referenced by arranque.c\n>>>               arranque.o:(arrancar)\n"
+    }
+  ]
+}

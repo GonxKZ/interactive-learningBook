@@ -1,0 +1,37 @@
+{
+  "id": "arranque-sin-sistema/arranque-en-rust",
+  "huella": "221eb85a9f8817a78bdf26b807e1c4d5b6508dfa665ab8b8780f03429d707caf",
+  "huellas": {
+    "manifiesto": "f48998252bf21742722f3df47c72f28fd8e82904b787761dd31be631ceb53436",
+    "archivos": [
+      {
+        "nombre": "arranque.rs",
+        "huella": "123355632552d418e50b6da87bf677e8c9cfbc1d1c29751592b0b1ac20800641"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:05:27.581Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "seccion",
+      "orden": "rustc --edition 2024 --crate-type lib -C panic=abort -O --emit obj arranque.rs -o arranque.o && llvm-readelf --sections --relocations arranque.o | grep -E \"Name|] .vectores|section .*vectores|R_X86.* arrancar\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  [Nr] Name              Type            Address          Off    Size   ES Flg Lk Inf Al\n  [ 5] .vectores.reinicio PROGBITS       0000000000000000 000058 000008 00  WA  0   0  8\nRelocation section '.rela.vectores.reinicio' at offset 0x178 contains 1 entries:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n0000000000000000  0000000500000001 R_X86_64_64            0000000000000000 arrancar + 0\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n",
+      "errores": ""
+    },
+    {
+      "id": "main-que-vuelve",
+      "orden": "sed -e 's/fn main() -> !/fn main()/' -e '0,/loop {}/{/loop {}/d}' arranque.rs > vuelve.rs && rustc --edition 2024 --crate-type lib -C panic=abort -O vuelve.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0308]: mismatched types\n  --> vuelve.rs:10:5\n   |\n 9 | pub extern \"C\" fn arrancar() -> ! {\n   |                                 - expected `!` because of return type\n10 |     main()\n   |     ^^^^^^ expected `!`, found `()`\n   |\n   = note:   expected type `!`\n           found unit type `()`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0308`.\n"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "arranque-sin-sistema/objeto-global",
+  "titulo": "Un objeto global que necesita que alguien ejecute su constructor",
+  "archivos": [
+    "pantalla.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "titulo": "Sin optimizar",
+      "orden": "clang++ --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c++23 -Wall -Wextra -O0 -ffreestanding -c pantalla.cpp && llvm-nm pantalla.o | grep \" [bBdD] \" && llvm-readelf --sections pantalla.o | grep INIT_ARRAY",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "B pantalla"
+        }
+      }
+    },
+    {
+      "id": "optimizado",
+      "titulo": "Con -Os",
+      "orden": "clang++ --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c++23 -Wall -Wextra -Os -ffreestanding -c pantalla.cpp && llvm-nm pantalla.o | grep \" [bBdD] \" && { llvm-readelf --sections pantalla.o | grep INIT_ARRAY || echo \"sin .init_array\"; }",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin .init_array"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

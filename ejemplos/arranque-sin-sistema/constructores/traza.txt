@@ -1,0 +1,4 @@
+ffb95d47538e6cbdd67a23820fdca30f185838fe2ec8ed6fc182e56127c36bbe  programa.elf
+encendido 1: apuntes = 'rcm'
+encendido 2: apuntes = 'rcm'
+encendido 3: apuntes = 'rcm'

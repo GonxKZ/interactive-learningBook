@@ -1,0 +1,30 @@
+{
+  "id": "arranque-sin-sistema/mover-la-tabla",
+  "huella": "aeb475b43598a4fb5e1534bab097fea78ef75f6e6a3346096c7d916a828961fc",
+  "huellas": {
+    "manifiesto": "32666d319dc77f2ea98b7f4a2cbfb43c07332150c3af90cfff69b125c66be171",
+    "archivos": [
+      {
+        "nombre": "mover.c",
+        "huella": "14a8346accabaee41f3151704e754869f47361d7cc6580d242afe61d92d815a3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:05:29.791Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "instrucciones",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -c mover.c && llvm-objdump -d --no-show-raw-insn mover.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nmover.o:\tfile format elf32-littlearm\n\nDisassembly of section .text:\n\n00000000 <cambiar_el_tic>:\n       0:      \tmovw\tr12, #0x0\n       4:      \tmovw\tr1, #0x0\n       8:      \tmovs\tr2, #0x0\n       a:      \tmovt\tr12, #0x0\n       e:      \tmovt\tr1, #0x0\n      12:      \tnop\n      14:      \tldr.w\tr3, [r12, r2, lsl #2]\n      18:      \tstr.w\tr3, [r1, r2, lsl #2]\n      1c:      \tadds\tr2, #0x1\n      1e:      \tcmp\tr2, #0x10\n      20:      \tbne\t0x14 <cambiar_el_tic+0x14> @ imm = #-0x10\n      22:      \tstr\tr0, [r1, #0x3c]\n      24:      \tmovw\tr0, #0xed08\n      28:      \tmovt\tr0, #0xe000\n      2c:      \tstr\tr1, [r0]\n      2e:      \tbx\tlr\n",
+      "errores": ""
+    }
+  ]
+}

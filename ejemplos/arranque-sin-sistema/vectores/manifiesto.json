@@ -1,0 +1,35 @@
+{
+  "id": "arranque-sin-sistema/vectores",
+  "titulo": "Una tabla de vectores entera, con las funciones que nadie ha escrito todavía",
+  "archivos": [
+    "vectores.c",
+    "reloj.c",
+    "arranque.c",
+    "enlazado.ld"
+  ],
+  "pasos": [
+    {
+      "id": "nombres",
+      "titulo": "Los nombres que hay en el archivo compilado",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -c vectores.c -o vectores.o && llvm-nm -n vectores.o | grep -v \" U \"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "W al_tic"
+        }
+      }
+    },
+    {
+      "id": "tabla",
+      "titulo": "La tabla cuando otro archivo define al_tic",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld vectores.c reloj.c arranque.c -o programa.elf && llvm-objdump -s -j .vectores programa.elf && llvm-nm -n programa.elf | grep -E \"al_(nmi|tic)|arrancar|quedarse\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "T al_tic"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

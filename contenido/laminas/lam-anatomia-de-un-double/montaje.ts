@@ -2,8 +2,8 @@
  * Un `double` abierto bit a bit.
  *
  * Al fondo están los 64 bits, un taco por cada uno, alto y encendido si vale 1. Delante, lo que quieren decir: la
- * placa del exponente con su pesa de 1023, el bit que no está guardado, de vidrio, y la ventana, que es una regla de
- * una potencia de dos a la siguiente con una bola donde cae el número. Todo lo que se lee lo calculan las funciones
+ * placa del exponente con su pesa de 1023, el bit que no está guardado, en papel blanco, y la ventana, que es una regla
+ * de una potencia de dos a la siguiente con una bola donde cae el número. Todo lo que se lee lo calculan las funciones
  * de `src/domain/numeros`, las mismas de los instrumentos del capítulo.
  */
 import type { Impreso, Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
@@ -41,7 +41,14 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
     estado(0x8000000000000000n),
   ],
 };
-export const DE_PARTIDA = estado(UNO_Y_MEDIO);
+export const REPOSO = estado(UNO_Y_MEDIO);
+
+/** Cómo está en cada paso de un recorrido, contando desde 0. */
+export function estadoDelPaso(recorrido: string, paso: number): Estado {
+  const suyo = PASOS[recorrido]?.[paso];
+  if (suyo === undefined) throw new RangeError(`No hay un paso ${String(paso + 1)} en «${recorrido}»`);
+  return suyo;
+}
 
 /** Lo que hace el lector al tocar un taco. */
 export const alternar = ({ bits, leido }: Estado, bit: number): Estado => ({
@@ -181,7 +188,7 @@ const tacos = (bits: bigint): readonly Solido[] =>
       luz: vale,
       aparte: [0, sube + (bit === 0 ? 1.2 : 0.7), 0],
       turno: turno + 0.001 * lugar,
-      impresos: [impreso(String(vale), 0.5)],
+      impresos: [impreso(String(vale), 0.66)],
     };
   });
 
@@ -239,6 +246,8 @@ function mandos({ signo, campo, exponente }: Leido, leido: number): readonly Sol
   const conSigno = leido >= LECTURA.signo;
   const conCampo = leido >= LECTURA.exponente;
   const conSesgo = leido >= LECTURA.sesgo;
+  // Con el campo a ceros o todo a unos no hay nada que restar, y la pesa se queda arriba.
+  const seResta = conSesgo && campo > 0 && exponente !== null;
   const resultado = exponente === null ? 'reservado' : String(exponente).replace('-', '−');
   return [
     placa(
@@ -271,7 +280,7 @@ function mandos({ signo, campo, exponente }: Leido, leido: number): readonly Sol
       id: 'pesa',
       pieza: 'sesgo',
       forma: 'cilindro',
-      en: [X_EXPONENTE + 4.6, conSesgo ? 0.24 : 2.6, Z.exponente],
+      en: [X_EXPONENTE + 4.6, seResta ? 0.24 : 2.6, Z.exponente],
       mide: [2.9, 1, 2.9],
       material: 'tungsteno',
       aparte: [0, 1.6, 1.4],
@@ -302,10 +311,11 @@ function mandos({ signo, campo, exponente }: Leido, leido: number): readonly Sol
   ];
 }
 
-const X_COMA = -6;
+/** A la derecha de la placa del resultado, para que el hilo que baja a la regla no cruce nada. */
+const X_COMA = -1;
 const VISIBLES = 24;
 
-/** El significando: el bit de vidrio, la coma y lo que empieza la fracción. */
+/** El significando: el bit que no está guardado, la coma y lo que empieza la fracción. */
 function cifras({ oculto }: Leido, bits: bigint, leido: number): readonly Solido[] {
   const { fraccion } = bitsDe(binary64, false, bits & ~SIGNO);
   const [conOculto, conFraccion] = [leido >= LECTURA.oculto, leido >= LECTURA.todo];
@@ -316,8 +326,9 @@ function cifras({ oculto }: Leido, bits: bigint, leido: number): readonly Solido
       forma: 'caja',
       en: [X_COMA - 1.6, conOculto ? 0 : 1.4, Z.cifras],
       mide: [1.5, 1.5, 1.8],
-      material: 'vidrio',
-      luz: conOculto && oculto === '1' ? 0.7 : 0,
+      // Sin luz, porque los que van encendidos son los que sí están guardados.
+      material: 'papel',
+      tono: 0.4,
       aparte: [-1.4, 1.8, 0],
       turno: 0.66,
       impresos: conOculto ? [impreso(oculto, 1.1)] : [],
@@ -419,17 +430,27 @@ function ventana({ ventana: extremos, parte, valor, exponente }: Leido, leido: n
       aparte: [0, 1.2, 1.4],
       turno: 0.95,
     }),
-    hilo(
-      'hilo-de-la-ventana',
-      'ventana',
-      [X_RESULTADO, 0.24, Z.exponente + 0.95],
-      [inicio, REGLA.alto, Z.ventana - 0.6],
-      abierta && extremos !== null,
-    ),
+    // Sin ventana a la que ir, se queda recogido dentro de la placa.
+    extremos === null
+      ? hilo(
+          'hilo-de-la-ventana',
+          'ventana',
+          [X_RESULTADO, 0.1, Z.exponente],
+          [X_RESULTADO + 0.1, 0.1, Z.exponente],
+          false,
+          0,
+        )
+      : hilo(
+          'hilo-de-la-ventana',
+          'ventana',
+          [X_RESULTADO, 0.24, Z.exponente + 0.95],
+          [inicio, REGLA.alto, Z.ventana - 0.6],
+          abierta,
+        ),
   ];
 }
 
-export function montaje({ bits, leido }: Estado): Montaje {
+export function montaje({ bits, leido }: Estado = REPOSO): Montaje {
   const lectura = leer(bits);
   return {
     metros: 0.01,

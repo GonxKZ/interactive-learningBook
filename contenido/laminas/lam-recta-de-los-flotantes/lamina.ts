@@ -87,7 +87,7 @@ const lamina: Lamina = {
       nombre: 'El hueco del cero',
       categoria: 'norma',
       queEs: 'El trozo entre el 0 y el menor número que empieza por 1. Mide 0,5.',
-      porQue: 'Un significando que empieza por 1 no puede bajar más, por pequeño que sea el exponente.',
+      porQue: 'El exponente más pequeño es −1. Con él, un significando que empieza por 1 no baja de 0,5.',
       detalle: ['Es cuatro veces la distancia que separa al 0,5 del siguiente.'],
       cita: goldberg('p. 204, figura D-2'),
     },
@@ -164,7 +164,7 @@ const lamina: Lamina = {
       desde: 'resta',
       hacia: 'subnormales',
       explicacion:
-        'Su resultado es el primer subnormal. Si no está, se guarda un 0 y la división siguiente falla.',
+        'Su resultado es el primer subnormal. Si no está, se guarda un 0 y la división siguiente es entre cero.',
     },
     {
       tipo: 'transforma',
@@ -205,7 +205,7 @@ const lamina: Lamina = {
           texto:
             'Van en cuatro bandejas, con cuatro en cada una. La última es ocho veces más larga que la primera.',
         },
-        { pieza: 'hueco', texto: 'Entre el 0 y el 0,5 no hay nada, y los vecinos del 0,5 están a 0,125.' },
+        { pieza: 'hueco', texto: 'Entre el 0 y el 0,5 no hay nada, y del 0,5 al siguiente hay 0,125.' },
         {
           pieza: 'resta',
           texto:

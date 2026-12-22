@@ -35,9 +35,22 @@ const LAMINAS: readonly (readonly [
   Lamina,
   Readonly<Record<string, readonly unknown[]>>,
   readonly Paso[],
+  (recorrido: string, paso: number) => Montaje,
 ])[] = [
-  ['un double', laminaDeUnDouble, deUnDouble.PASOS, pasosDe(deUnDouble.PASOS, deUnDouble.montaje)],
-  ['la recta', laminaDeLaRecta, deLaRecta.PASOS, pasosDe(deLaRecta.PASOS, deLaRecta.montaje)],
+  [
+    'un double',
+    laminaDeUnDouble,
+    deUnDouble.PASOS,
+    pasosDe(deUnDouble.PASOS, deUnDouble.montaje),
+    (recorrido, paso) => deUnDouble.montaje(deUnDouble.estadoDelPaso(recorrido, paso)),
+  ],
+  [
+    'la recta',
+    laminaDeLaRecta,
+    deLaRecta.PASOS,
+    pasosDe(deLaRecta.PASOS, deLaRecta.montaje),
+    (recorrido, paso) => deLaRecta.montaje(deLaRecta.estadoDelPaso(recorrido, paso)),
+  ],
 ];
 
 type Lados = readonly [number, number, number];
@@ -47,14 +60,17 @@ interface Caja {
   readonly hasta: Lados;
 }
 /** Lo que ocupa un sólido, con todas sus copias. Los hilos no cuentan, porque salen de dentro de otros. */
-function cajaDe(uno: Solido): readonly Caja[] {
+function cajaDe(uno: Solido, separado: boolean): readonly Caja[] {
   if (!('mide' in uno)) return [];
   const {
     id,
-    en: [x, y, z],
+    en,
     mide: [ancho, alto, fondo],
     copias,
+    aparte = [0, 0, 0],
   } = uno;
+  const lejos = separado ? 1 : 0;
+  const [x, y, z] = [en[0] + lejos * aparte[0], en[1] + lejos * aparte[1], en[2] + lejos * aparte[2]];
   const [[a, b, c], [da, db, dc]] = [copias?.cuantas ?? [1, 1, 1], copias?.paso ?? [0, 0, 0]];
   return [
     {
@@ -69,7 +85,7 @@ const seMeten = (una: Caja, otra: Caja): boolean =>
     (eje) => Math.min(una.hasta[eje], otra.hasta[eje]) - Math.max(una.desde[eje], otra.desde[eje]) > 0.005,
   );
 
-describe.each(LAMINAS)('el montaje de %s', (_, lamina, recorridos, pasos) => {
+describe.each(LAMINAS)('el montaje de %s', (_, lamina, recorridos, pasos, dibujar) => {
   it('tiene algún sólido de cada pieza de la lámina y ninguno de otra', () => {
     for (const { solidos } of pasos) {
       expect(new Set(solidos.map(({ pieza }) => pieza))).toEqual(new Set(lamina.piezas.map(({ id }) => id)));
@@ -80,14 +96,25 @@ describe.each(LAMINAS)('el montaje de %s', (_, lamina, recorridos, pasos) => {
     expect(new Set(primero).size).toBe(primero.length);
     for (const ids of demas) expect(ids).toEqual(primero);
   });
+  it('dice cómo está en cada paso, y en todos los recorridos cambia algo', () => {
+    for (const { id, pasos: contados } of lamina.recorridos) {
+      const dibujos = contados.map((_uno, paso) => JSON.stringify(dibujar(id, paso)));
+      expect(new Set(dibujos).size, id).toBeGreaterThan(1);
+      expect(() => dibujar(id, contados.length)).toThrow('No hay un paso');
+    }
+    expect(() => dibujar('otro', 0)).toThrow('«otro»');
+  });
   it('hay un estado por cada paso de cada recorrido', () => {
     expect(Object.entries(recorridos).map(([id, estados]) => [id, estados.length])).toEqual(
       lamina.recorridos.map(({ id, pasos: contados }) => [id, contados.length]),
     );
   });
-  it('no mete un sólido dentro de otro', () => {
+  it.each([
+    ['en reposo', false],
+    ['con las piezas separadas', true],
+  ])('no mete un sólido dentro de otro, %s', (_como, separado) => {
     const metidos = pasos.flatMap(({ donde, solidos }) => {
-      const cajas = solidos.flatMap(cajaDe);
+      const cajas = solidos.flatMap((uno) => cajaDe(uno, separado));
       return cajas.flatMap((una, puesto) =>
         cajas
           .slice(puesto + 1)
@@ -115,7 +142,7 @@ describe.each(LAMINAS)('el montaje de %s', (_, lamina, recorridos, pasos) => {
 });
 
 describe('un double abierto', () => {
-  const { leer, montaje, alternar, DE_PARTIDA, LECTURA, PASOS } = deUnDouble;
+  const { leer, montaje, alternar, REPOSO, LECTURA, PASOS } = deUnDouble;
   const todoLeido = (bits: bigint): Montaje => montaje({ bits, leido: LECTURA.todo });
 
   it.each([
@@ -157,7 +184,7 @@ describe('un double abierto', () => {
   );
 
   it('hay un taco por bit, de izquierda a derecha y encendido si vale 1', () => {
-    const tacos = montaje(DE_PARTIDA)
+    const tacos = montaje(REPOSO)
       .solidos.filter(({ id }) => id.startsWith('bit-') && id !== 'bit-oculto')
       .toSorted((uno, otro) => uno.en[0] - otro.en[0]);
     expect(tacos.map(({ impresos }) => impresos?.[0]?.texto).join('')).toBe(
@@ -204,9 +231,36 @@ describe('un double abierto', () => {
     ]);
   });
   it('la pesa del sesgo baja al plato al restarla', () => {
-    const altura = (leido: number): number => solido(montaje({ ...DE_PARTIDA, leido }), 'pesa').en[1];
+    const altura = (leido: number): number => solido(montaje({ ...REPOSO, leido }), 'pesa').en[1];
     expect(altura(LECTURA.exponente)).toBeGreaterThan(2);
     expect(altura(LECTURA.sesgo)).toBeCloseTo(0.24);
+  });
+  it.each([
+    [0n, false],
+    [1n, true],
+    [2046n, true],
+    [2047n, false],
+  ])('con el campo a %d, la pesa baja al plato: %s', (campo, baja) => {
+    expect(solido(todoLeido(campo << 52n), 'pesa').en[1] < 1).toBe(baja);
+  });
+  it('el hilo que va a la regla no pasa por encima del bit oculto ni de la fracción', () => {
+    const m = todoLeido(REPOSO.bits);
+    const cable = solido(m, 'hilo-de-la-ventana');
+    if (!('hasta' in cable)) throw new Error('No es un hilo');
+    const [desde, hasta] = [cable.en, cable.hasta];
+    const puntos = Array.from({ length: 101 }, (_, cual) => cual / 100).map((parte) => ({
+      x: desde[0] + parte * (hasta[0] - desde[0]),
+      z: desde[2] + parte * (hasta[2] - desde[2]),
+    }));
+    for (const id of ['bit-oculto', 'coma', 'cifras-de-la-fraccion']) {
+      const [caja] = cajaDe(solido(m, id), false);
+      if (caja === undefined) throw new Error(`«${id}» no tiene medidas`);
+      const cruza = puntos.some(
+        ({ x, z }) =>
+          x > caja.desde[0] - 0.5 && x < caja.hasta[0] + 0.5 && z > caja.desde[2] && z < caja.hasta[2],
+      );
+      expect(cruza, id).toBe(false);
+    }
   });
   it('la bola cae en la parte de la ventana que dice la fracción', () => {
     const lugar = (bits: bigint): number => {
@@ -228,8 +282,8 @@ describe('un double abierto', () => {
 });
 
 describe('la recta', () => {
-  const { guardar, montaje, numerosDe, SUBNORMALES, VENTANAS, DE_PARTIDA, PASOS } = deLaRecta;
-  const paso = (recorrido: string, cual: number): Montaje => montaje(PASOS[recorrido]?.[cual] ?? DE_PARTIDA);
+  const { guardar, montaje, numerosDe, SUBNORMALES, VENTANAS, REPOSO, PASOS } = deLaRecta;
+  const paso = (recorrido: string, cual: number): Montaje => montaje(PASOS[recorrido]?.[cual] ?? REPOSO);
 
   it('tiene los dieciséis números de Goldberg y tres subnormales', () => {
     expect(VENTANAS.flatMap(numerosDe).map(({ valor }) => valor)).toEqual([
@@ -247,7 +301,9 @@ describe('la recta', () => {
     [0.125, 'gradual', 0.125],
     [0.125, 'a-cero', 0],
     [0.3, 'gradual', 0.25],
-    [0.3, 'a-cero', 0.5],
+    [0.3, 'a-cero', 0],
+    [0.49, 'a-cero', 0],
+    [0.5, 'a-cero', 0.5],
     [0.0625, 'gradual', 0],
     [0, 'a-cero', 0],
   ] as const)('guarda %d (%s) como %d', (dato, modo, sale) => {
@@ -275,11 +331,11 @@ describe('la recta', () => {
 
   it('las bandejas miden lo que miden las ventanas', () => {
     const anchos = [0, 1, 2, 3].map((cual) => {
-      const una = solido(montaje(DE_PARTIDA), `bandeja-${String(cual)}`);
+      const una = solido(montaje(REPOSO), `bandeja-${String(cual)}`);
       return 'mide' in una ? una.mide[0] : 0;
     });
     expect(anchos.map((ancho) => Math.round((ancho + 0.06) * 100) / 100)).toEqual([2, 4, 8, 16]);
-    expect([0, 1, 2, 3].map((cual) => letras(montaje(DE_PARTIDA), `calibre-${String(cual)}`))).toEqual([
+    expect([0, 1, 2, 3].map((cual) => letras(montaje(REPOSO), `calibre-${String(cual)}`))).toEqual([
       '0,125',
       '0,25',
       '0,5',
@@ -299,11 +355,11 @@ describe('la recta', () => {
   it('la misma resta da 0 o 0,125 según el modo', () => {
     expect(letras(paso('llenar-el-hueco', 3), 'resultado-de-la-resta')).toBe('= 0');
     expect(letras(paso('llenar-el-hueco', 6), 'resultado-de-la-resta')).toBe('= 0,125');
-    expect(letras(montaje(DE_PARTIDA), 'resultado-de-la-resta')).toBe('= ?');
+    expect(letras(montaje(REPOSO), 'resultado-de-la-resta')).toBe('= ?');
   });
   it('la bola va a la clavija del número guardado, o al infinito', () => {
     const x = (recorrido: string, cual: number): number => solido(paso(recorrido, cual), 'bola').en[0];
-    const clavija = (id: string): number => solido(montaje(DE_PARTIDA), id).en[0];
+    const clavija = (id: string): number => solido(montaje(REPOSO), id).en[0];
     expect(x('guardar-tres-coma-dos', 1)).toBe(clavija('clavija-2-2'));
     expect(x('guardar-tres-coma-dos', 3)).toBe(clavija('clavija-3-2'));
     expect([0, 1, 2, 3].map((cual) => x('doblar', cual))).toEqual(

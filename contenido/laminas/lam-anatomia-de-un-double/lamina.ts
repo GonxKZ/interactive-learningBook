@@ -56,7 +56,7 @@ const lamina: Lamina = {
           nombre: 'Normales',
           valor: 'del 1 al 2046',
           categoria: 'norma',
-          cita: goldberg('tabla D-1, p. 191'),
+          cita: goldberg('tabla D-1, p. 191 y 192'),
         },
         { nombre: 'Reservados', valor: '0 y 2047', categoria: 'norma', cita: kahan('p. 3') },
       ],
@@ -75,7 +75,7 @@ const lamina: Lamina = {
         'Dicen en qué punto de la ventana está el número. El primer bit vale medio, el segundo un cuarto, y así.',
       sinElla: 'Solo habría potencias de dos.',
       cifras: [
-        { nombre: 'Puntos en cada ventana', valor: '2⁵²', categoria: 'norma', cita: goldberg('p. 192') },
+        { nombre: 'Puntos en cada ventana', valor: '2⁵²', categoria: 'norma', cita: goldberg('p. 191') },
       ],
       ocupa: { regla: 'bits del número', desde: 0, hasta: 51 },
       termino: 'significando',
@@ -100,8 +100,9 @@ const lamina: Lamina = {
       categoria: 'norma',
       queEs: '1023, la cantidad que se sumó al exponente al guardarlo y que hay que quitar al leerlo.',
       porQue:
-        'Los exponentes negativos se guardan así como enteros positivos, y los números quedan ordenados por sus bits.',
+        'Los exponentes negativos se guardan así como enteros positivos, y los números mayores que 0 quedan ordenados por sus bits.',
       sinElla: 'El 1,5 se leería como 1,5 · 2¹⁰²³.',
+      detalle: ['Con el campo todo a ceros o todo a unos no se resta.'],
       cifras: [
         { nombre: 'En binary64', valor: '1023', categoria: 'norma', cita: goldberg('p. 194') },
         { nombre: 'En binary32', valor: '127', categoria: 'norma', cita: goldberg('p. 194') },
@@ -115,13 +116,13 @@ const lamina: Lamina = {
       nombre: 'Bit oculto',
       ingles: 'hidden bit',
       categoria: 'norma',
-      queEs: 'La cifra que va delante de la coma. No está en los 64 bits, y por eso es de vidrio.',
+      queEs: 'La cifra que va delante de la coma. No está en los 64 bits.',
       porQue:
         'En un número normal siempre es un 1. Guardar algo que ya se sabe sería tirar un bit, y así caben 53 cifras en 52.',
       sinElla: 'El 1,5 se leería como 0,5.',
       detalle: ['Cuando el exponente está todo a ceros, vale 0. Son el cero y los subnormales.'],
       termino: 'significando',
-      cita: goldberg('p. 191, nota 1'),
+      cita: goldberg('p. 191'),
     },
     {
       id: 'ventana',
@@ -132,7 +133,9 @@ const lamina: Lamina = {
       queEs: 'El trozo de recta en el que está el número, de una potencia de dos a la siguiente.',
       porQue: 'Es lo que elige el exponente. La fracción solo se mueve de un extremo al otro.',
       sinElla: 'La fracción no sabría de qué es una fracción.',
-      detalle: ['Cada ventana mide el doble que la anterior y tiene los mismos números dentro.'],
+      detalle: [
+        'Entre los números normales, cada ventana mide el doble que la anterior y tiene la misma cantidad de números, 2⁵².',
+      ],
     },
     {
       id: 'valor',
@@ -156,7 +159,8 @@ const lamina: Lamina = {
       tipo: 'controla',
       desde: 'exponente',
       hacia: 'ventana',
-      explicacion: 'Sumarle 1 lleva a la ventana siguiente, que es el doble de larga.',
+      explicacion:
+        'En los números normales, sumarle 1 lleva a la ventana siguiente, que es el doble de larga.',
     },
     {
       tipo: 'controla',
@@ -204,7 +208,7 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'palabra',
-          texto: 'En la memoria está `3ff8000000000000`. Son 64 bits, y once de ellos están encendidos.',
+          texto: 'Los 64 bits son `3ff8000000000000`. Hay once encendidos.',
         },
         { pieza: 'signo', texto: 'El primero es un 0, así que el número es positivo.' },
         { pieza: 'exponente', texto: 'Los once siguientes son `01111111111`. Como entero, 1023.' },
@@ -249,7 +253,7 @@ const lamina: Lamina = {
         {
           pieza: 'ventana',
           texto:
-            'El exponente se queda en −1022, el de la primera ventana, y el trozo de recta va del 0 a 2⁻¹⁰²².',
+            'Con el campo a ceros no se quita el sesgo. El exponente es −1022, el mismo que con el campo a 1, y el trozo de recta va del 0 a 2⁻¹⁰²².',
         },
         { pieza: 'ultimo-bit', texto: 'El único 1 está en el bit que menos pesa. Vale 2⁻¹⁰⁷⁴.' },
         { pieza: 'valor', texto: 'Es el menor `double` mayor que 0. Su mitad ya no se puede guardar.' },
@@ -268,7 +272,8 @@ const lamina: Lamina = {
         },
         {
           pieza: 'signo',
-          texto: 'Todo a ceros y el signo a 1. Es el −0, que solo se distingue del otro al dividir entre él.',
+          texto:
+            'Todo a ceros y el signo a 1. Es el −0. `==` dice que es igual que el otro, pero al dividir 1 entre él sale −∞.',
         },
       ],
     },

@@ -42,13 +42,10 @@ const EL_CERO: Numero = { valor: 0, fraccion: 0 };
 
 /** El número del formato más cercano. Con empate, el de fracción par. `Infinity` si se pasa. */
 export function guardar(dato: number, modo: Estado['modo']): number {
+  // Sin subnormales, todo lo que cae en el hueco va al 0, también lo que está más cerca del 0,5.
+  if (modo === 'a-cero' && dato < 2 ** VENTANAS[0]) return 0;
   // Detrás del 7 se hace como si hubiera un 8, y su fracción sería la primera de una ventana.
-  const todos = [
-    EL_CERO,
-    ...(modo === 'gradual' ? SUBNORMALES : []),
-    ...NORMALES,
-    { valor: MAYOR + 1, fraccion: 0 },
-  ];
+  const todos = [EL_CERO, ...SUBNORMALES, ...NORMALES, { valor: MAYOR + 1, fraccion: 0 }];
   const elegido = todos.reduce((mejor, uno) => {
     const [antes, ahora] = [Math.abs(mejor.valor - dato), Math.abs(uno.valor - dato)];
     return ahora < antes || (ahora === antes && uno.fraccion % 2 === 0) ? uno : mejor;
@@ -74,7 +71,14 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   'guardar-tres-coma-dos': [con(3.2, false), con(3.2, true), con(6.5, false), con(6.5, true)],
   doblar: [0.625, 1.25, 2.5, 5, 10].map((dato) => con(dato, true)),
 };
-export const DE_PARTIDA = quieto('gradual');
+export const REPOSO = quieto('gradual');
+
+/** Cómo está en cada paso de un recorrido, contando desde 0. */
+export function estadoDelPaso(recorrido: string, paso: number): Estado {
+  const suyo = PASOS[recorrido]?.[paso];
+  if (suyo === undefined) throw new RangeError(`No hay un paso ${String(paso + 1)} en «${recorrido}»`);
+  return suyo;
+}
 
 export const escrito = (valor: number): string =>
   valor === Infinity ? '∞' : String(valor).replace('.', ',').replace('-', '−');
@@ -103,13 +107,21 @@ interface Clavija {
   readonly hundida: boolean;
   readonly luz: number;
   readonly turno: number;
+  /** El puesto de su bandeja. Al despiezar sube lo que suba ella y un poco más. */
+  readonly puesto: number;
 }
 
+/** Lo que sube de más cada bandeja, para que se vean una detrás de otra. */
+const ESCALON = 0.5;
+const OCTAVO = 1 / 8;
+
 /** La clavija, el papel con su valor y la aguja que lo señala en la regla. */
-function clavar({ id, pieza, numero, separacion, hundida, luz, turno }: Clavija): readonly Solido[] {
+function clavar({ id, pieza, numero, separacion, hundida, luz, turno, puesto }: Clavija): readonly Solido[] {
   const x = xDe(numero.valor);
   const texto = escrito(numero.valor);
-  const ancho = Math.min(2, separacion * POR_UNIDAD * 0.94);
+  // Donde van de octavo en octavo, uno de cada dos se retrasa y así cada papel tiene el doble de sitio.
+  const ancho = Math.min(2, Math.max(separacion, 2 * OCTAVO) * POR_UNIDAD * 0.94);
+  const retraso = (numero.valor / OCTAVO) % 2 === 1 ? 0.85 : 0;
   const atras = Z.bandejas - 1;
   return [
     {
@@ -120,17 +132,17 @@ function clavar({ id, pieza, numero, separacion, hundida, luz, turno }: Clavija)
       mide: [CLAVIJA.grueso, hundida ? CLAVIJA.hundida : CLAVIJA.alto, CLAVIJA.grueso],
       material: 'oro',
       luz,
-      aparte: [0, 1.6, 0],
+      aparte: [0, 1.6 + ESCALON * puesto, 0],
       turno,
     },
     {
       id: `papel-${id}`,
       pieza,
       forma: 'caja',
-      en: [x, BANDEJA.alto, Z.bandejas + 1.2],
+      en: [x, BANDEJA.alto, Z.bandejas + 1.2 - retraso],
       mide: [ancho, 0.05, 0.7],
       material: 'papel',
-      aparte: [0, 1, 0],
+      aparte: [0, 1.3 + ESCALON * puesto, 0],
       turno,
       impresos: hundida
         ? []
@@ -193,7 +205,7 @@ const bandeja = (exponente: (typeof VENTANAS)[number], cual: number): readonly S
       mide: [ancho - 0.06, BANDEJA.alto, BANDEJA.fondo],
       material: 'carton',
       tono: cual % 2 === 0 ? 0.35 : -0.35,
-      aparte: [0, 0.6 + 0.5 * cual, 0],
+      aparte: [0, 0.6 + ESCALON * cual, 0],
       turno: 0.2 + 0.1 * cual,
       impresos: [{ texto: rotulo, en: [0, 2.2], cuerpo: cuerpoPara(rotulo, ancho, 0.75) }],
     },
@@ -204,7 +216,7 @@ const bandeja = (exponente: (typeof VENTANAS)[number], cual: number): readonly S
       en: [xDe(desde) + paso / 2, BANDEJA.alto + CLAVIJA.alto + 0.1, Z.bandejas - 1],
       mide: [paso, 0.12, 0.7],
       material: 'cobre',
-      aparte: [0, 2.6 + 0.5 * cual, 0],
+      aparte: [0, 2.6 + ESCALON * cual, 0],
       turno: 0.1,
       impresos: [{ texto, en: [0, 0], cuerpo: cuerpoPara(texto, paso, 0.5), letra: 'codigo' }],
     },
@@ -227,6 +239,7 @@ function numeros({ resta }: Estado): readonly Solido[] {
         hundida: false,
         luz: resta && (numero.valor === PRIMERO || numero.valor === SEGUNDO) ? 0.8 : 0,
         turno: 0.15 + 0.1 * cual + 0.01 * numero.fraccion,
+        puesto: cual,
       }),
     ),
   ]);
@@ -258,6 +271,7 @@ function hueco({ modo }: Estado): readonly Solido[] {
       hundida: false,
       luz: 0,
       turno: 0.75,
+      puesto: 0,
     }),
     ...SUBNORMALES.flatMap((numero) =>
       clavar({
@@ -268,6 +282,7 @@ function hueco({ modo }: Estado): readonly Solido[] {
         hundida: vacio,
         luz: vacio ? 0 : 0.5,
         turno: 0.76 + 0.01 * numero.fraccion,
+        puesto: 0,
       }),
     ),
   ];
@@ -315,6 +330,13 @@ function laResta({ modo, resta }: Estado): readonly Solido[] {
   ];
 }
 
+/** El puesto de la bandeja en la que está un número. Con los del hueco y el infinito, el primero. */
+const puestoDe = (valor: number): number =>
+  Math.max(
+    0,
+    VENTANAS.findIndex((exponente) => numerosDe(exponente).some((uno) => uno.valor === valor)),
+  );
+
 /** La bola va por la regla hasta su punto exacto, y al guardarla se posa en la clavija más cercana. */
 function elDato({ modo, dato, guardado }: Estado): readonly Solido[] {
   const [x, z] = [xDe(6.2), Z.cuentas];
@@ -341,7 +363,8 @@ function elDato({ modo, dato, guardado }: Estado): readonly Solido[] {
       mide: [0.8, 0.8, 0.8],
       material: 'dato',
       luz: dato === null ? 0 : 1,
-      aparte: [0, 3.4, 0],
+      // Puesta en una clavija, sube con ella y queda por encima de su calibre.
+      aparte: [0, 3.4 + (guardado && dato !== null ? ESCALON * puestoDe(guardar(dato, modo)) : 0), 0],
       turno: 0,
     },
     tarjeta('tarjeta-del-dato', 'dato', [x, 0, z], 8, texto, dato === null ? 0 : 0.5),
@@ -372,7 +395,7 @@ const EL_INFINITO: readonly Solido[] = [
   },
 ];
 
-export const montaje = (estado: Estado): Montaje => ({
+export const montaje = (estado: Estado = REPOSO): Montaje => ({
   metros: 0.01,
   pose: { mira: [1.4, 0, 1.4], distancia: 68, grados: -8, altura: 46 },
   solidos: [

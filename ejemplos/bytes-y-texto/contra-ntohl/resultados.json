@@ -1,0 +1,45 @@
+{
+  "id": "bytes-y-texto/contra-ntohl",
+  "huella": "d0e12eead4b66c1191365f2cb41b10c7152a0a2a4cfeea7a457ccdef55d1fe6e",
+  "huellas": {
+    "manifiesto": "32dbcc1b06ef064b0858086103c400f947a79efbd3b142845e32b929848cf141",
+    "archivos": [
+      {
+        "nombre": "leer.c",
+        "huella": "87519fcef413e802541579aec9f21d5f46783cd04c42d001c0083aeafb5ba9df"
+      },
+      {
+        "nombre": "comparar.c",
+        "huella": "3002d75c61a398fe10d7987d21dbf2a2836aeeba7d7f1d8de0733606600d3e3a"
+      },
+      {
+        "nombre": "sin_convertir.c",
+        "huella": "5377a5e3a55bf7b7e1e2d23d39419111d77368e6bdd2a1af5d38e80a9adf5d7e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T06:04:52.335Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -fsanitize=undefined leer.c comparar.c -o comparar && ./comparar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un millón de muestras, 0 distintas\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-convertir",
+      "orden": "gcc -std=c23 -Wall -Wextra -fsanitize=undefined sin_convertir.c -o sin_convertir && ./sin_convertir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2147483649\n",
+      "errores": "sin_convertir.c:5:17: runtime error: left shift of 128 by 24 places cannot be represented in type 'int'\n"
+    }
+  ]
+}

@@ -9,7 +9,9 @@ import {
   VIAS,
 } from '#contenido/laminas/lam-cache-asociativa-por-conjuntos/montaje.ts';
 import type { Estado } from '#contenido/laminas/lam-cache-asociativa-por-conjuntos/montaje.ts';
-import type { Solido } from '#dominio/montaje/montaje.ts';
+import { camaraDe, proyectar } from '#dominio/montaje/camara.ts';
+import { apartado, turnosDe } from '#dominio/montaje/despiece.ts';
+import type { Solido, V3 } from '#dominio/montaje/montaje.ts';
 import { encimadas, letrasQueSeSalen, piezasDibujadas } from './solidos.ts';
 
 const estados: readonly { readonly donde: string; readonly estado: Estado }[] = Object.entries(PASOS).flatMap(
@@ -18,6 +20,19 @@ const estados: readonly { readonly donde: string; readonly estado: Estado }[] = 
 );
 
 const cuantos = ({ copias }: Solido): number => (copias?.cuantas ?? [1]).reduce((a, b) => a * b, 1);
+
+/** Los puntos que más se alejan del centro de un sólido, contando sus copias. */
+function extremos(solido: Solido): readonly V3[] {
+  if ('hasta' in solido) return [solido.en, solido.hasta];
+  if (solido.forma !== 'caja') return [solido.en];
+  const { en, mide, copias } = solido;
+  const [nx, ny, nz] = copias?.cuantas ?? [1, 1, 1];
+  const [px, py, pz] = copias?.paso ?? [0, 0, 0];
+  const equis = [en[0] - mide[0] / 2, en[0] + mide[0] / 2 + (nx - 1) * px];
+  const alturas = [en[1], en[1] + mide[1] + (ny - 1) * py];
+  const fondos = [en[2] - mide[2] / 2, en[2] + mide[2] / 2 + (nz - 1) * pz];
+  return equis.flatMap((x) => alturas.flatMap((y) => fondos.map((z): V3 => [x, y, z])));
+}
 
 describe('el montaje de la caché asociativa', () => {
   it.each(estados)('$donde: dibuja todas las piezas y ninguna otra', ({ estado }) => {
@@ -45,6 +60,34 @@ describe('el montaje de la caché asociativa', () => {
     const abiertas = (pieza: string): number => solidos.filter((s) => s.pieza === pieza).length;
     expect(cerradas('datos') + abiertas('via')).toBe(CONJUNTOS * VIAS);
     expect(cerradas('etiquetas') + abiertas('entrada')).toBe(CONJUNTOS * VIAS);
+  });
+
+  it.each(estados)('$donde: los conjuntos vacíos no tienen tarjeta', ({ estado }) => {
+    const demas = montaje(estado).solidos.filter(({ id }) => id.startsWith('cerradas/'));
+    const { llena } = GUIONES[estado.historia];
+    expect(new Set(demas.map(({ material }) => material))).toEqual(new Set([llena ? 'papel' : 'carton']));
+    const abierta = montaje(estado).solidos.find(({ id }) => id === 'via/0');
+    const alto = (uno: Solido | undefined): number => (uno?.forma === 'caja' ? uno.mide[1] : NaN);
+    for (const una of demas) expect(alto(una) / alto(abierta)).toBeCloseTo(llena ? 1 : 0.2);
+  });
+
+  // Al levantarse del papel, el motor se acerca un 5 %.
+  it.each(estados)('$donde: cabe en un marco de 4:3, armada y desmontada', ({ estado }) => {
+    const { pose, solidos } = montaje(estado);
+    const turnos = turnosDe(solidos);
+    const camara = camaraDe({ ...pose, distancia: pose.distancia * 0.95 }, { ancho: 4, alto: 3 });
+    const fuera = [0, 1].flatMap((despiece) =>
+      solidos.flatMap((uno) => {
+        const cuanto = apartado(despiece, turnos.indexOf(uno.turno ?? 0), turnos.length);
+        const [ax, ay, az] = uno.aparte ?? [0, 0, 0];
+        const seSale = extremos(uno).some(([x, y, z]) => {
+          const enElMarco = proyectar(camara, [x + ax * cuanto, y + ay * cuanto, z + az * cuanto]);
+          return Math.min(enElMarco.x, enElMarco.y) < 0 || Math.max(enElMarco.x, enElMarco.y) > 1;
+        });
+        return seSale ? [`${uno.id}, con despiece ${String(despiece)}`] : [];
+      }),
+    );
+    expect(fuera).toEqual([]);
   });
 
   it.each(estados)('$donde: cada línea tiene 64 bytes, y son cuatro los que se piden', ({ estado }) => {

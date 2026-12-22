@@ -145,7 +145,7 @@ export const PASOS = {
 
 /* ---- Medidas ---- */
 
-const TARJETA = { alto: 4, grueso: 0.24, paso: 0.4, sube: 5 } as const;
+const TARJETA = { alto: 4, separador: 0.8, grueso: 0.24, paso: 0.4, sube: 5 } as const;
 /** Por dónde pasa el centro de los dos ficheros. */
 const FONDO = -4;
 const LARGO = CONJUNTOS * TARJETA.paso + 1.4;
@@ -285,7 +285,10 @@ const COLUMNAS: readonly Columna[] = [
   },
 ];
 
-/** Las tarjetas cerradas, a los dos lados de la que se abre. */
+/**
+ * Los demás conjuntos, a los dos lados del que se mira. Si no guardan nada, en su sitio solo queda el separador del
+ * cajón, y así se ve de lejos que la caché está casi vacía.
+ */
 function cerradas({ conjunto, llena }: Guion): readonly Solido[] {
   const lados = [
     { lado: 'detras', desde: 0, cuantas: conjunto },
@@ -297,17 +300,17 @@ function cerradas({ conjunto, llena }: Guion): readonly Solido[] {
         ? []
         : [
             caja(
-              `cerradas/${id}/${lado}`,
+              llena ? `cerradas/${id}/${lado}` : `cerradas/${id}/vacias/${lado}`,
               pieza,
               [x, 0, fondoDe(desde)],
-              [ancho, TARJETA.alto, TARJETA.grueso],
-              'papel',
+              [ancho, llena ? TARJETA.alto : TARJETA.separador, TARJETA.grueso],
+              llena ? 'papel' : 'carton',
               {
                 copias: {
                   cuantas: [cuantas, 1, filas],
                   paso: [paso, 0, TARJETA.paso],
                   luces: luces(cuantas * filas, null, llena && id === 'datos' ? 16 : 0),
-                  edicion: llena ? 1 : 0,
+                  edicion: 0,
                 },
                 aparte,
                 turno: 0.9,
@@ -318,8 +321,9 @@ function cerradas({ conjunto, llena }: Guion): readonly Solido[] {
   );
 }
 
-/** Dónde se apoya la tarjeta del conjunto que se mira. */
-const alturaDe = ({ abierta }: Estado): number => (abierta ? TARJETA.sube : 0);
+/** Dónde se apoya la tarjeta del conjunto que se mira. En un cajón vacío no la tapa ninguna, y no hace falta subirla. */
+const alturaDe = ({ abierta, historia }: Estado): number =>
+  abierta && GUIONES[historia].llena ? TARJETA.sube : 0;
 
 function tarjetaDeEtiquetas(estado: Estado, guion: Guion): readonly Solido[] {
   const { conjunto, via: elegida, etiquetas, sucias, pedida, acierta } = guion;
@@ -574,7 +578,7 @@ function decodificador({ cable }: Estado, { conjunto }: Guion): readonly Solido[
   ];
 }
 
-function comparacion(estado: Estado, { conjunto, via: buena, acierta }: Guion): readonly Solido[] {
+function comparacion(estado: Estado, { conjunto, via: buena, acierta, llena }: Guion): readonly Solido[] {
   const { comparando, sabido } = estado;
   const z = DELANTE.primera;
   const desde = fondoDe(conjunto) + 0.3;
@@ -599,11 +603,11 @@ function comparacion(estado: Estado, { conjunto, via: buena, acierta }: Guion): 
               hilo(
                 `comparadores/hilo/${String(via)}`,
                 'comparadores',
-                [x, alturaDe(estado) + 0.1, desde],
+                [x, llena ? alturaDe(estado) + 0.1 : TARJETA.separador + 0.1, desde],
                 [x, 1.3, z],
                 {
-                  // El del conjunto 0 tiene que pasar por encima de las otras 63 tarjetas.
-                  arco: conjunto === 0 ? 6.5 : 0.6,
+                  // El del conjunto 0 pasa por encima de los otros 63.
+                  arco: conjunto === 0 ? 2 : 0.6,
                   luz: 0.1,
                   aparte,
                   turno: 0.3,
@@ -774,7 +778,7 @@ export function montaje(estado: Estado): Montaje {
   const guion = GUIONES[estado.historia];
   return {
     metros: 0.01,
-    pose: { mira: [4.5, 1, 2], distancia: 124, grados: 12, altura: 38 },
+    pose: { mira: [4, 1, 6], distancia: 152, grados: 12, altura: 38 },
     solidos: [
       ...CAJONES,
       ...cerradas(guion),

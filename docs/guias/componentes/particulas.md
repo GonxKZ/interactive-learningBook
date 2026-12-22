@@ -1,6 +1,6 @@
 # La simulación de partículas
 
-Una caja con partículas aparece en el primer capítulo, en papel, y llega a la GPU en el último volumen. Siempre es la misma. Cuando un capítulo cambia la disposición en memoria, reparte el trabajo entre ocho hilos o usa dieciséis carriles, el resultado tiene que seguir siendo el mismo bit a bit, y eso se demuestra comparando dos huellas.
+El primer capítulo empieza con una caja de papel, con diez casillas en fila y cuatro partículas que no se estorban (`ins-particulas-en-papel`). Esta es la que viene después. Tiene dos dimensiones, las partículas se empujan y llega hasta la GPU en el último volumen. De un capítulo a otro es siempre la misma. Cuando uno cambia la disposición en memoria, reparte el trabajo entre ocho hilos o usa dieciséis carriles, el resultado tiene que seguir siendo el mismo bit a bit, y eso se demuestra comparando dos huellas.
 
 Aquí están las reglas. Cualquier programa que las siga escribe los mismos bytes.
 

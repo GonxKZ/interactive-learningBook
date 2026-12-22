@@ -1,0 +1,19 @@
+{
+  "id": "renombrado-de-registros/quien-escribe-el-acarreo",
+  "titulo": "Restar uno de dos maneras, y una deja las vueltas encadenadas",
+  "archivos": ["acarreo.s", "medir.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ensamblar, compilar y medir",
+      "orden": "gcc -std=gnu23 -Wall -O2 medir.c acarreo.s -o medir && ./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^cuenta con sub: +(3\\.9|[45]\\.\\d) ciclos por vuelta\\ncuenta con dec: +1[5-7]\\.\\d ciclos por vuelta$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

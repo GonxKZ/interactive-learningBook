@@ -177,6 +177,25 @@ export default tseslint.config(
     plugins: { 'react-hooks': reactHooks },
     rules: reactHooks.configs.recommended.rules,
   },
+  {
+    // Un clic que solo llega con el ratón deja fuera a quien usa el teclado. Un <button> y una pieza del banco se
+    // enfocan y responden a Intro; cualquier otro elemento, no.
+    files: ['src/ui/{laboratorios,instrumentos}/**/*.tsx', 'src/ui/laboratorio/_muestra/**/*.tsx'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "JSXOpeningElement[name.type='JSXIdentifier'][name.name=/^[a-z]/][name.name!='button']" +
+            ":not(:has(JSXSpreadAttribute > CallExpression[callee.name='pieza']))" +
+            ":not(:has(JSXSpreadAttribute > CallExpression[callee.property.name='pieza']))" +
+            ' > JSXAttribute[name.name=/^on(?:Click|DoubleClick|(?:Pointer|Mouse)(?:Down|Up)|Touch(?:Start|End))$/]',
+          message:
+            'Con el teclado no se llega aquí: ponlo en un <button> o en una pieza, con {...pieza(id)}.',
+        },
+      ],
+    },
+  },
   ...astro.configs.recommended,
   {
     // El código de un `<script>` llega como un archivo que no está en el disco. Con el servicio de tipos

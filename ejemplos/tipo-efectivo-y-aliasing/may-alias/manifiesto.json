@@ -1,0 +1,21 @@
+{
+  "id": "tipo-efectivo-y-aliasing/may-alias",
+  "titulo": "Un float que admite compartir memoria",
+  "archivos": [
+    "libre.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "GCC y Clang con -O2",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra -O2 libre.c -o libre && echo \"$c: $(./libre)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "gcc: f devuelve 0 y x vale 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

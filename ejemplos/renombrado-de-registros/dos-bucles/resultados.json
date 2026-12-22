@@ -1,0 +1,33 @@
+{
+  "id": "renombrado-de-registros/dos-bucles",
+  "huella": "7cca61e29ed3cbbca6457969a9f3949636a18f016dbe3287ef3e5f493803069e",
+  "huellas": {
+    "manifiesto": "861595cad9ecd0f4f4c71199aaff704288ca3eccadcbe34ff5fdb591b3dfb44e",
+    "archivos": [
+      {
+        "nombre": "bucles.s",
+        "huella": "069693edb844c2ca1fa3eadc1f2a056629a6b204d1be1b25d8c0ff0b02a87d10"
+      },
+      {
+        "nombre": "medir.c",
+        "huella": "230d51620ae2a09d45ef9166c74edbb67c5392e720b9b72a0c3ac985a64d87dc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:02:45.151Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O2 medir.c bucles.s -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "encadenado: 0.756 ns por multiplicación, 3.0 ciclos\ndesde cero: 0.253 ns por multiplicación, 1.0 ciclos\n",
+      "errores": ""
+    }
+  ]
+}

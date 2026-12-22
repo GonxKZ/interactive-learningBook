@@ -1,0 +1,29 @@
+{
+  "id": "nucleo-y-privilegios/memoria-del-nucleo",
+  "titulo": "Leer una dirección del núcleo y saltar a ella",
+  "archivos": [
+    "leer.c",
+    "saltar.c"
+  ],
+  "pasos": [
+    {
+      "id": "leer",
+      "titulo": "Leer un byte",
+      "orden": "gcc -std=c23 -O0 leer.c -o leer && strace -e trace=none ./leer",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "saltar",
+      "titulo": "Saltar a esa dirección",
+      "orden": "gcc -std=c23 -O0 saltar.c -o saltar && strace -e trace=none ./saltar",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,18 @@
+{
+  "id": "ejecuciones/recursion",
+  "huella": "3df0c7c907bf815fd41994895f09c0a08e7971978e396da795b7b6aaf25334e3",
+  "ejecutado": "2026-12-21T23:08:16.193Z",
+  "herramientas": {
+    "gcc": "15.2.0"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -O0 suma.c -o suma && ./suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "465\n",
+      "errores": ""
+    }
+  ]
+}

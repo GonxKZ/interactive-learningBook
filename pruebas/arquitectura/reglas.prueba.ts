@@ -2,7 +2,8 @@
  * ¿Saltan de verdad las reglas de ESLint? Una que no llega a un archivo no avisa de que no llega, y en los
  * `.astro` es fácil que pase. Ver docs/adr/0002-arquitectura-hexagonal.md
  */
-import { ESLint } from 'eslint';
+import { ESLint, Linter } from 'eslint';
+import { parser } from 'typescript-eslint';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 const eslint = new ESLint();
@@ -91,4 +92,62 @@ it('en el dominio nadie mira el reloj ni tira los dados', async () => {
     '4 no-restricted-syntax',
     '5 no-restricted-properties',
   ]);
+});
+
+describe('en el dibujo de un laboratorio, un clic va donde llega el teclado', () => {
+  const VISTAS = [
+    'src/ui/laboratorios/lab02/cache/Vista.tsx',
+    'src/ui/laboratorios/lab02/cache/Celda.tsx',
+    'src/ui/instrumentos/ins-turno/Vista.tsx',
+    'src/ui/laboratorio/_muestra/ins-muestra/Vista.tsx',
+  ];
+  const REGLA = 'no-restricted-syntax';
+
+  /**
+   * Las vistas llegan con cada laboratorio, y el servicio de tipos no admite un archivo que no existe. Por eso la
+   * regla se saca de la configuración que les toca y se pasa sola, sin tipos.
+   */
+  async function faltasEn(ruta: string, jsx: string): Promise<number> {
+    const { rules }: Linter.Config = await eslint.calculateConfigForFile(ruta);
+    const regla = rules?.[REGLA];
+    if (regla === undefined) return 0;
+    const mensajes = new Linter().verify(
+      jsx,
+      {
+        files: ['**/*.tsx'],
+        languageOptions: { parser, parserOptions: { ecmaFeatures: { jsx: true } } },
+        rules: { [REGLA]: regla },
+      },
+      'Vista.tsx',
+    );
+    expect(mensajes.filter(({ fatal }) => fatal === true)).toEqual([]);
+    return mensajes.length;
+  }
+
+  it.each([
+    '<div onClick={actuar} />',
+    '<g onPointerDown={actuar}><rect /></g>',
+    '<path d="M0 0H9" onMouseUp={actuar} />',
+    // Que la pieza esté cerca no basta: el clic tiene que estar en ella.
+    "<div onClick={actuar}><p {...pieza('hilo-1')} /></div>",
+    "<div {...pieza('hilo-1')}><b onClick={actuar} /></div>",
+    "<path {...relacion('hilo-1', 'seccion')} onClick={actuar} />",
+  ])('avisa en %s', async (jsx) => {
+    for (const vista of VISTAS) expect(await faltasEn(vista, jsx), vista).toBe(1);
+  });
+
+  it.each([
+    '<button type="button" onClick={actuar}>Que avance</button>',
+    "<g {...pieza('hilo-1')} onClick={actuar} />",
+    "<g onPointerDown={actuar} {...props.pieza('hilo-1')} />",
+    // Lo que recibe un componente propio se mira donde lo pone.
+    '<Celda onClick={actuar} />',
+    '<input type="range" onChange={actuar} />',
+  ])('admite %s', async (jsx) => {
+    for (const vista of VISTAS) expect(await faltasEn(vista, jsx), vista).toBe(0);
+  });
+
+  it('en el resto de la interfaz no se aplica', async () => {
+    expect(await faltasEn('src/ui/laboratorio/Banco.tsx', '<div onClick={actuar} />')).toBe(0);
+  });
 });

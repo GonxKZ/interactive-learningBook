@@ -1,6 +1,6 @@
 {
   "id": "asignador-por-dentro/asignador",
-  "titulo": "Un asignador entero, en cien líneas",
+  "titulo": "Un asignador entero, en poco más de cien líneas",
   "archivos": [
     "asignador.h",
     "asignador.c",
@@ -40,7 +40,7 @@
     },
     {
       "id": "machaca",
-      "titulo": "Un byte de más en el bloque de al lado",
+      "titulo": "Copiar 24 caracteres en un bloque de 24",
       "orden": "gcc -std=gnu23 -Wall -Wextra asignador.c machaca.c -o machaca && ./machaca",
       "espera": {
         "clase": "exito"

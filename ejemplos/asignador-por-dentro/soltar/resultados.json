@@ -10,7 +10,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-22T00:15:46.076Z",
+  "ejecutado": "2026-12-22T05:06:05.609Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -22,7 +22,7 @@
       "orden": "gcc -std=gnu23 -Wall -Wextra -O2 soltar.c -o soltar && taskset -c 2 ./soltar",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "quedársela        3.9 µs\ncon madvise    1551.3 µs\ncon munmap     1567.5 µs\n",
+      "salida": "quedársela        4.6 µs\ncon madvise    1607.2 µs\ncon munmap     1597.5 µs\n",
       "errores": ""
     }
   ]

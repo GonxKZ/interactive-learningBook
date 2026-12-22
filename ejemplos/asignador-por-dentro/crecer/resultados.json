@@ -1,0 +1,37 @@
+{
+  "id": "asignador-por-dentro/crecer",
+  "huella": "cd6071b6693ce47f43e8830cedb493925fba52ba69b4aa01188c50afc901ebfa",
+  "huellas": {
+    "manifiesto": "4c9a1b9ba0a4df2485e8ce07d732df944f55f0a241cf98700dc9abf66f3153a5",
+    "archivos": [
+      {
+        "nombre": "asignador.h",
+        "huella": "6132f0e60fe706a1507f610b6229ad533cec3f228a9788829753d45c49c8e2c5"
+      },
+      {
+        "nombre": "asignador.c",
+        "huella": "c09800cc07570d31c93c7cfb73708e8cb18f4524f7585ccce3f79d32ab006789"
+      },
+      {
+        "nombre": "probar.c",
+        "huella": "274f67c0a784b4885ac9b06dee70c173f226ba7d90b30110fc63b1827c714d12"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:57:17.756Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "probar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -g -fsanitize=undefined asignador.c probar.c -o probar && ./probar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al empezar       [32]  976 \ncrecer hasta 100 [112]  896 \nen su sitio, sigo aquí\ncrecer hasta 200  112  [32] [208]  656 \nse ha mudado, sigo aquí\n",
+      "errores": ""
+    }
+  ]
+}

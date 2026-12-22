@@ -1,0 +1,47 @@
+El `std::move` que sobra al devolver
+`nueva` acaba en `return x;` y `conMove`, en `return std::move(x);`. Cuenta los movimientos de cada una.
+
+── `return x;`
+1. [Seguir en `T a = nueva();`] Nace `a` con un 2. No se copia ni se mueve nada.
+     · programa objeto-1
+2. [Cerrar la llave] Se cierra la llave y muere `a`.
+     · programa objeto-1
+
+programa · El programa = Terminado
+  Se compila con `-std=c++23`. Ha terminado: ha nacido 1 objeto de tipo `T`, con ninguna copia y ningún movimiento.
+  linea-1 · Línea 1 = `T a = nueva();`
+    En ella pasan 2 cosas, contando lo que muere.
+cuentas · Las cuentas = Ninguna copia y ningún movimiento
+  El compilador construye cada objeto en su sitio definitivo siempre que puede.
+objeto-1 · `a` = Ha muerto
+  Es de tipo `T`. Nació de un número, sin copiar ni mover nada.
+
+── `return std::move(x);`
+1. [Seguir en `T a = conMove();`] Nace la variable `x` de la función con un 3. No se copia ni se mueve nada.
+     · programa objeto-1
+2. [Seguir en `T a = conMove();`] Nace `a` vaciando a la variable `x` de la función: se queda con el 3 y deja un 0.
+     · cuentas objeto-1 objeto-2
+3. [Seguir en `T a = conMove();`] La función acaba y muere la variable `x` de la función.
+     · objeto-1
+4. [Cerrar la llave] Se cierra la llave y muere `a`.
+     · programa objeto-2
+
+programa · El programa = Terminado
+  Se compila con `-std=c++23`. Ha terminado: han nacido 2 objetos de tipo `T`, con ninguna copia y 1 movimiento.
+  linea-1 · Línea 1 = `T a = conMove();`
+    En ella pasan 4 cosas, contando lo que muere.
+cuentas · Las cuentas = Ninguna copia y 1 movimiento
+  El compilador construye cada objeto en su sitio definitivo siempre que puede.
+objeto-1 · La variable `x` de la función = Ha muerto
+  Es de tipo `T`. Nació de un número, sin copiar ni mover nada. Otro objeto se quedó con lo que tenía. Sigue siendo un objeto entero, y morirá cuando le toque.
+objeto-2 · `a` = Ha muerto
+  Es de tipo `T`. Nació vaciando a la variable `x` de la función.
+  → vacia objeto-1: Lo hizo su constructor de movimiento, que se queda con lo de dentro y deja un 0.
+
+── La pregunta
+¿Cuántos movimientos hace cada una?
+( ) 1 y 1
+( ) 1 y 0
+(x) 0 y 1
+( ) 0 y 0
+`return x;` hace ningún movimiento y `return std::move(x);`, un movimiento. Si lo que se devuelve es el nombre de una variable de la función, el compilador puede construirla ya en el sitio de quien llama, y GCC y Clang lo hacen. `std::move(x)` ya no es un nombre, así que ese permiso se pierde. Los dos compiladores avisan de ello con `-Wall`.

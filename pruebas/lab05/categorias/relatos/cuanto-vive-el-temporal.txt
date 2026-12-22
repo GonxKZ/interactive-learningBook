@@ -1,0 +1,62 @@
+La vida que alarga una referencia
+Las dos veces se liga `r` a lo que sale de `crear()`. En la segunda, por el camino hay una función que devuelve una referencia. Mira cuándo muere el temporal.
+
+── Directo
+1. [Seguir en `const T& r = crear();`] Nace el temporal 1 con un 1. No se copia ni se mueve nada.
+     · programa objeto-1
+2. [Seguir en `const T& r = crear();`] `r` se liga al temporal 1, que iba a morir en el `;`. Ahora vivirá lo que viva `r` (`[class.temporary]` ¶6).
+     · referencia-r
+3. [Seguir en `int n = r.n;`] Nace `n` con un 1. No se copia ni se mueve nada.
+     · programa objeto-2
+4. [Cerrar la llave] Se cierra la llave y muere `n`.
+     · objeto-2
+5. [Cerrar la llave] Se cierra la llave y muere el temporal 1.
+     · programa objeto-1 referencia-r
+
+programa · El programa = Terminado
+  Se compila con `-std=c++23`. Ha terminado: ha nacido 1 objeto de tipo `T`, con ninguna copia y ningún movimiento.
+  linea-1 · Línea 1 = `const T& r = crear();`
+    En ella pasan 2 cosas, contando lo que muere.
+  linea-2 · Línea 2 = `int n = r.n;`
+    En ella pasan 3 cosas, contando lo que muere.
+cuentas · Las cuentas = Ninguna copia y ningún movimiento
+  El compilador construye cada objeto en su sitio definitivo siempre que puede.
+objeto-1 · El temporal 1 = Ha muerto
+  Es de tipo `T`. Nació de un número, sin copiar ni mover nada.
+objeto-2 · `n` = Ha muerto
+  Es de tipo `int`. Nació de un número, sin copiar ni mover nada.
+referencia-r · La referencia `r` = Lleva a un objeto muerto
+  El objeto ha muerto y la referencia sigue escrita. Usarla ya no tiene un resultado que la norma defina.
+  → apunta objeto-1: Lleva al objeto entero.
+
+── A través de una función
+1. [Seguir en `const T& r = laMisma(crear());`] Nace el temporal 1 con un 1. No se copia ni se mueve nada.
+     · programa objeto-1
+2. [Seguir en `const T& r = laMisma(crear());`] `r` se liga al temporal 1. No nace ningún objeto: es otra manera de llegar al mismo.
+     · referencia-r
+3. [Seguir en `const T& r = laMisma(crear());`] Acaba la expresión y muere el temporal 1.
+     · objeto-1 referencia-r
+4. [Seguir en `int n = r.n;`] Aquí se usa el temporal 1, que ya ha muerto. La norma no dice qué pasa a partir de este punto (`[basic.life]` ¶7).
+     · programa
+
+programa · El programa = Terminado
+  Se compila con `-std=c++23`. Ha terminado: ha nacido 1 objeto de tipo `T`, con ninguna copia y ningún movimiento.
+  linea-1 · Línea 1 = `const T& r = laMisma(crear());`
+    En ella pasan 3 cosas, contando lo que muere.
+  linea-2 · Línea 2 = `int n = r.n;`
+    En ella pasa una cosa.
+cuentas · Las cuentas = Ninguna copia y ningún movimiento
+  El compilador construye cada objeto en su sitio definitivo siempre que puede.
+objeto-1 · El temporal 1 = Ha muerto
+  Es de tipo `T`. Nació de un número, sin copiar ni mover nada.
+referencia-r · La referencia `r` = Lleva a un objeto muerto
+  El objeto ha muerto y la referencia sigue escrita. Usarla ya no tiene un resultado que la norma defina.
+  → apunta objeto-1: Lleva al objeto entero.
+
+── La pregunta
+¿En cuál de los dos programas sigue vivo el objeto cuando se lee `r.n`?
+(x) Solo en el primero
+( ) Solo en el segundo
+( ) En los dos
+( ) En ninguno
+En el primero vive hasta que se cierra la llave, y en el segundo murió en el `;` de la línea anterior. Un temporal muere al acabar la expresión en la que nace, salvo si una referencia se liga a él directamente. `laMisma` devuelve otra referencia, y el compilador, que solo mira su tipo, no puede saber que detrás hay un temporal.

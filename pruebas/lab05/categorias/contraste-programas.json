@@ -1,0 +1,2177 @@
+{
+ "orden": "node pruebas/lab05/categorias/contrastar-programas.ts 400 3",
+ "versiones": {
+  "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "gcc": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0"
+ },
+ "cifras": {
+  "cpp23": {
+   "casos": 400,
+   "rechazados": 138,
+   "sinDefinir": 15,
+   "fueraDeLaMesa": 10
+  },
+  "cpp23-sin-elidir": {
+   "casos": 400,
+   "rechazados": 115,
+   "sinDefinir": 13,
+   "fueraDeLaMesa": 25
+  },
+  "cpp14-sin-elidir": {
+   "casos": 400,
+   "rechazados": 146,
+   "sinDefinir": 13,
+   "fueraDeLaMesa": 103
+  }
+ },
+ "diferencias": 0,
+ "muestra": [
+  {
+   "lineas": "T a(vuelta(T(crear())));\nconst T& b = laMisma(static_cast<T>(a));\nT&& c = (a = laMisma(crear()));\nconst T d = b;",
+   "modo": "cpp23",
+   "relato": "`c` es de tipo `T &&`, y eso no admite un lvalue de tipo `T`."
+  },
+  {
+   "lineas": "std::move(crear());\nconst T& a = T(3 + 7);\nT b = vuelta((a, crear()));",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 1",
+    "muere 1",
+    "nace 2 con 10",
+    "nace 3 con 1",
+    "mueve 4 de 3",
+    "muere 3",
+    "muere 4",
+    "muere 2"
+   ]
+  },
+  {
+   "lineas": "const T& a = std::move(crear());\nmirar(conMove());\nT b(mirar((false ? a : a)));",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 1",
+    "muere 1",
+    "nace 2 con 3",
+    "mueve 3 de 2",
+    "muere 2",
+    "muere 3"
+   ]
+  },
+  {
+   "lineas": "int a = guardar(T(crear()));",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 1",
+    "muere 1",
+    "a vale 1"
+   ]
+  },
+  {
+   "lineas": "const T a = std::move(T(7));",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 7",
+    "mueve 2 de 1",
+    "muere 1",
+    "muere 2"
+   ]
+  },
+  {
+   "lineas": "(false ? std::move(crear()) : vuelta(crear()));",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 2",
+    "muere 1"
+   ]
+  },
+  {
+   "lineas": "(true ? T(1) : crear());\nguardar(crear());\nconst T a = (crear() = vuelta(conMove()));",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 1",
+    "muere 1",
+    "nace 2 con 1",
+    "muere 2",
+    "nace 3 con 3",
+    "mueve 4 de 3",
+    "muere 3",
+    "mueve 5 de 4",
+    "nace 6 con 1",
+    "asigna mueve 6 de 5",
+    "copia 7 de 6",
+    "muere 6",
+    "muere 5",
+    "muere 4",
+    "muere 7"
+   ]
+  },
+  {
+   "lineas": "const T& a = (T(crear()), T(crear()));\nT&& b = std::move(a);\nT c = laMisma(std::move(b));",
+   "modo": "cpp23",
+   "relato": "`b` es de tipo `T &&`, y eso no admite un xvalue de tipo `const T`."
+  },
+  {
+   "lineas": "const T& a = crear();\nconst T& b = static_cast<T&&>((a = a));",
+   "modo": "cpp23",
+   "relato": "Ningún `operator=` admite esos operandos."
+  },
+  {
+   "lineas": "T a = 1;\nconst T& b = std::move(a);\nconst T& c = std::move(std::move(a));",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 1",
+    "muere 1"
+   ]
+  },
+  {
+   "lineas": "const T& a = nueva();\nint b = 4 + 7;",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 2",
+    "b vale 11",
+    "muere 1"
+   ]
+  },
+  {
+   "lineas": "T& a(nueva());",
+   "modo": "cpp23",
+   "relato": "`a` es de tipo `T &`, y eso no admite un prvalue de tipo `T`."
+  },
+  {
+   "lineas": "T&& a(laMisma(crear()));\nT b = T(3);\nT&& c = T(b.n);",
+   "modo": "cpp23",
+   "relato": "`a` es de tipo `T &&`, y eso no admite un lvalue de tipo `const T`."
+  },
+  {
+   "lineas": "const T& a = crear();\nconst T& b = std::move(a);\nT c = static_cast<T&&>(T(conMove()));",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 1",
+    "nace 2 con 3",
+    "mueve 3 de 2",
+    "muere 2",
+    "mueve 4 de 3",
+    "muere 3",
+    "muere 4",
+    "muere 1"
+   ]
+  },
+  {
+   "lineas": "const T& a = (false ? static_cast<T&&>(crear()) : std::move(crear()));\nT& b = a;",
+   "modo": "cpp23",
+   "relato": "`b` es de tipo `T &`, y eso no admite un lvalue de tipo `const T`."
+  },
+  {
+   "lineas": "T& a = (crear() = laMisma(crear()));",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 1",
+    "nace 2 con 1",
+    "asigna copia 2 de 1",
+    "muere 2",
+    "muere 1"
+   ]
+  },
+  {
+   "lineas": "const T& a = T(6);\n(a = crear());\nT b = (a = a);\nconst T c = (b = (a = a));",
+   "modo": "cpp23",
+   "relato": "Ningún `operator=` admite esos operandos."
+  },
+  {
+   "lineas": "T a = T((nueva(), crear()));\nconst T b = laMisma(a);",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 2",
+    "nace 2 con 1",
+    "muere 1",
+    "copia 3 de 2",
+    "muere 3",
+    "muere 2"
+   ]
+  },
+  {
+   "lineas": "T a = laMisma((crear(), conMove()));\nT b = T(nueva());\nT&& c = (true ? std::move(a) : a);",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 1",
+    "nace 2 con 3",
+    "mueve 3 de 2",
+    "muere 2",
+    "copia 4 de 3",
+    "muere 3",
+    "muere 1",
+    "nace 5 con 2",
+    "mueve 6 de 4",
+    "muere 6",
+    "muere 5",
+    "muere 4"
+   ]
+  },
+  {
+   "lineas": "const T& a(laMisma(nueva()));",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 2",
+    "muere 1"
+   ]
+  },
+  {
+   "lineas": "crear();\nT a = T(8 + 6);",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 1",
+    "muere 1",
+    "nace 2 con 14",
+    "muere 2"
+   ]
+  },
+  {
+   "lineas": "static_cast<T&&>(crear());\nT& a = vuelta(vuelta(crear()));\nT&& b(vuelta(T(6)));",
+   "modo": "cpp23",
+   "relato": "`a` es de tipo `T &`, y eso no admite un prvalue de tipo `T`."
+  },
+  {
+   "lineas": "const T& a((std::move(conMove())).n);\na;\nmirar(a);",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 3",
+    "mueve 2 de 1",
+    "muere 1",
+    "nace 3 con 3",
+    "muere 2",
+    "muere 3"
+   ]
+  },
+  {
+   "lineas": "T a = (true ? vuelta(crear()) : T(crear()));\nT& b = crear();",
+   "modo": "cpp23",
+   "relato": "`b` es de tipo `T &`, y eso no admite un prvalue de tipo `T`."
+  },
+  {
+   "lineas": "T&& a = vuelta(vuelta(crear()));\n((false ? a : conMove()), a);",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "mueve 3 de 2",
+    "muere 2",
+    "muere 1",
+    "nace 4 con 3",
+    "mueve 5 de 4",
+    "muere 4",
+    "muere 5",
+    "muere 3"
+   ]
+  },
+  {
+   "lineas": "const T a = T(7);",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 7",
+    "muere 1"
+   ]
+  },
+  {
+   "lineas": "crear();\nT&& a = (laMisma(nueva()), (conMove(), nueva()));\nT b = (a = (a, a));\nint c = guardar((b = a));",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 1",
+    "muere 1",
+    "nace 2 con 2",
+    "nace 3 con 3",
+    "mueve 4 de 3",
+    "muere 3",
+    "nace 5 con 2",
+    "muere 4",
+    "muere 2",
+    "asigna copia 5 de 5",
+    "copia 6 de 5",
+    "asigna copia 6 de 5",
+    "copia 7 de 6",
+    "muere 7",
+    "c vale 2",
+    "muere 6",
+    "muere 5"
+   ]
+  },
+  {
+   "lineas": "crear();\nconst T a = (crear() = (false ? crear() : nueva()));\nT b = static_cast<T>(vuelta(conMove()));",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 1",
+    "muere 1",
+    "nace 2 con 2",
+    "nace 3 con 1",
+    "asigna mueve 3 de 2",
+    "copia 4 de 3",
+    "muere 3",
+    "muere 2",
+    "nace 5 con 3",
+    "mueve 6 de 5",
+    "muere 5",
+    "mueve 7 de 6",
+    "muere 6",
+    "muere 7",
+    "muere 4"
+   ]
+  },
+  {
+   "lineas": "(std::move(crear()), crear());\nT&& a = vuelta(crear());",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 1",
+    "nace 2 con 1",
+    "muere 2",
+    "muere 1",
+    "nace 3 con 1",
+    "mueve 4 de 3",
+    "muere 3",
+    "muere 4"
+   ]
+  },
+  {
+   "lineas": "const T& a = mirar((true ? crear() : conMove()));\n(false ? std::move(a) : a);\nT&& b = static_cast<const T&>(std::move(a));",
+   "modo": "cpp23",
+   "relato": "`b` es de tipo `T &&`, y eso no admite un lvalue de tipo `const T`."
+  },
+  {
+   "lineas": "laMisma(crear());\nstatic_cast<T&&>(laMisma(crear()));\nT a = gastar((crear() = crear()));",
+   "modo": "cpp23",
+   "relato": "Un `const T` no se puede convertir así en `T &&`."
+  },
+  {
+   "lineas": "T&& a = T(7);",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 7",
+    "muere 1"
+   ]
+  },
+  {
+   "lineas": "conMove();\n(crear() = static_cast<T&&>(crear()));\nT a(crear());\nmirar(vuelta((a = a)));",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 3",
+    "mueve 2 de 1",
+    "muere 1",
+    "muere 2",
+    "nace 3 con 1",
+    "nace 4 con 1",
+    "asigna mueve 4 de 3",
+    "muere 4",
+    "muere 3",
+    "nace 5 con 1",
+    "asigna copia 5 de 5",
+    "copia 6 de 5",
+    "mueve 7 de 6",
+    "muere 7",
+    "muere 6",
+    "muere 5"
+   ]
+  },
+  {
+   "lineas": "static_cast<T&&>(std::move(crear()));\nT(std::move(crear()));\nint a = 9 + 6;",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 1",
+    "muere 1",
+    "nace 2 con 1",
+    "mueve 3 de 2",
+    "muere 3",
+    "muere 2",
+    "a vale 15"
+   ]
+  },
+  {
+   "lineas": "(false ? laMisma(crear()) : conMove());\nconst T& a = std::move(crear());\nT&& b = std::move(a);",
+   "modo": "cpp23",
+   "relato": "`b` es de tipo `T &&`, y eso no admite un xvalue de tipo `const T`."
+  },
+  {
+   "lineas": "crear();",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 1",
+    "muere 1"
+   ]
+  },
+  {
+   "lineas": "static_cast<const T&>(static_cast<const T&>(crear()));\nT&& a = laMisma(crear());\nlaMisma((a = a));",
+   "modo": "cpp23",
+   "relato": "`a` es de tipo `T &&`, y eso no admite un lvalue de tipo `const T`."
+  },
+  {
+   "lineas": "const T& a = (T(nueva()), crear());\nlaMisma((a = a));\nT&& b = vuelta(std::move(a));\nconst T c = crear().n;",
+   "modo": "cpp23",
+   "relato": "Ningún `operator=` admite esos operandos."
+  },
+  {
+   "lineas": "T&& a = nueva();\nT&& b = vuelta((crear(), a));\nT c = (true ? std::move(a) : a);",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 2",
+    "nace 2 con 1",
+    "copia 3 de 1",
+    "mueve 4 de 3",
+    "muere 3",
+    "muere 2",
+    "mueve 5 de 1",
+    "muere 5",
+    "muere 4",
+    "muere 1"
+   ]
+  },
+  {
+   "lineas": "const T& a = 7;\nT&& b = vuelta((crear(), a));\nconst T& c = vuelta(b);\nT& d(std::move(b));",
+   "modo": "cpp23",
+   "relato": "`d` es de tipo `T &`, y eso no admite un xvalue de tipo `T`."
+  },
+  {
+   "lineas": "T a = std::move(crear());\nconst T b(static_cast<T&&>(a));\nT(gastar(b));\nconst T c(a);",
+   "modo": "cpp23",
+   "relato": "`gastar` es de tipo `int (T &&)`, y no admite un lvalue de tipo `const T`."
+  },
+  {
+   "lineas": "guardar(laMisma(T(6)));",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 6",
+    "copia 2 de 1",
+    "muere 2",
+    "muere 1"
+   ]
+  },
+  {
+   "lineas": "(true ? vuelta(crear()) : crear());",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 2",
+    "muere 1"
+   ]
+  },
+  {
+   "lineas": "T& a = T(std::move(crear()));\nT b = a;\nconst T& c = (true ? static_cast<const T&>(crear()) : std::move(conMove()));",
+   "modo": "cpp23",
+   "relato": "`a` es de tipo `T &`, y eso no admite un prvalue de tipo `T`."
+  },
+  {
+   "lineas": "T a = T((true ? crear() : conMove()));\nconst T& b = T(8);\nT c = crear();\nstatic_cast<T&&>(laMisma(b));",
+   "modo": "cpp23",
+   "relato": "Un `const T` no se puede convertir así en `T &&`."
+  },
+  {
+   "lineas": "T&& a = T(nueva());\nT b = std::move(a);",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 2",
+    "mueve 2 de 1",
+    "muere 2",
+    "muere 1"
+   ]
+  },
+  {
+   "lineas": "const T a(crear());\nT b = crear();\nint c = 8;",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 1",
+    "nace 2 con 1",
+    "c vale 8",
+    "muere 2",
+    "muere 1"
+   ]
+  },
+  {
+   "lineas": "T& a = vuelta(vuelta(crear()));",
+   "modo": "cpp23",
+   "relato": "`a` es de tipo `T &`, y eso no admite un prvalue de tipo `T`."
+  },
+  {
+   "lineas": "T& a = std::move(T(crear()));",
+   "modo": "cpp23",
+   "relato": "`a` es de tipo `T &`, y eso no admite un xvalue de tipo `T`."
+  },
+  {
+   "lineas": "(crear() = crear());",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 1",
+    "nace 2 con 1",
+    "asigna mueve 2 de 1",
+    "muere 2",
+    "muere 1"
+   ]
+  },
+  {
+   "lineas": "const T a = laMisma(static_cast<const T&>(conMove()));\nint b = guardar(T(9));",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 3",
+    "mueve 2 de 1",
+    "muere 1",
+    "copia 3 de 2",
+    "muere 2",
+    "nace 4 con 9",
+    "muere 4",
+    "b vale 9",
+    "muere 3"
+   ]
+  },
+  {
+   "lineas": "static_cast<T&&>(nueva());\nconst T& a = std::move(laMisma(crear()));",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 2",
+    "muere 1",
+    "nace 2 con 1",
+    "muere 2"
+   ]
+  },
+  {
+   "lineas": "T&& a = T(gastar(nueva()));",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 2",
+    "mueve 2 de 1",
+    "muere 2",
+    "nace 3 con 2",
+    "muere 1",
+    "muere 3"
+   ]
+  },
+  {
+   "lineas": "T a = T(std::move(crear()));\nT& b = std::move(a);\nmirar(laMisma(b));",
+   "modo": "cpp23",
+   "relato": "`b` es de tipo `T &`, y eso no admite un xvalue de tipo `T`."
+  },
+  {
+   "lineas": "T&& a((T(crear())).n);\n(a = crear());",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 1",
+    "nace 2 con 1",
+    "muere 1",
+    "nace 3 con 1",
+    "asigna mueve 2 de 3",
+    "muere 3",
+    "muere 2"
+   ]
+  },
+  {
+   "lineas": "T a = crear();\nconst T b = a;",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 1",
+    "copia 2 de 1",
+    "muere 2",
+    "muere 1"
+   ]
+  },
+  {
+   "lineas": "T a = std::move(crear());\nmirar((false ? a : nueva()));",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "nace 3 con 2",
+    "muere 3",
+    "muere 2"
+   ]
+  },
+  {
+   "lineas": "T&& a = crear();\nT& b = T((false ? nueva() : nueva()));\nT& c((b = (a = a)));",
+   "modo": "cpp23",
+   "relato": "`b` es de tipo `T &`, y eso no admite un prvalue de tipo `T`."
+  },
+  {
+   "lineas": "T a = crear();\nmirar((true ? std::move(a) : nueva()));\nconst T& b(laMisma(crear()));",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 2",
+    "nace 3 con 1",
+    "muere 3",
+    "muere 1"
+   ]
+  },
+  {
+   "lineas": "T a = mirar((true ? crear() : crear()));",
+   "modo": "cpp23",
+   "relato": [
+    "nace 1 con 1",
+    "nace 2 con 1",
+    "muere 1",
+    "muere 2"
+   ]
+  },
+  {
+   "lineas": "T a = crear();\nconst T& b = a;\nT&& c = (a = crear());\nconst T& d = laMisma(std::move(a));",
+   "modo": "cpp23-sin-elidir",
+   "relato": "`c` es de tipo `T &&`, y eso no admite un lvalue de tipo `T`."
+  },
+  {
+   "lineas": "T a = (false ? (true ? crear() : crear()) : crear());\nT&& b = T(guardar(conMove()));\nmirar((false ? T(a.n) : static_cast<T&&>(conMove())));\n(T(nueva()), T(nueva()));",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "nace 2 con 3",
+    "mueve 3 de 2",
+    "muere 2",
+    "nace 4 con 3",
+    "muere 3",
+    "nace 5 con 3",
+    "mueve 6 de 5",
+    "muere 5",
+    "mueve 7 de 6",
+    "muere 7",
+    "muere 6",
+    "nace 8 con 2",
+    "mueve 9 de 8",
+    "muere 8",
+    "nace 10 con 2",
+    "mueve 11 de 10",
+    "muere 10",
+    "muere 11",
+    "muere 9",
+    "muere 4",
+    "muere 1"
+   ]
+  },
+  {
+   "lineas": "const T& a = vuelta((crear(), crear()));\nT b = (a = conMove());",
+   "modo": "cpp23-sin-elidir",
+   "relato": "Ningún `operator=` admite esos operandos."
+  },
+  {
+   "lineas": "T&& a = T(7);\nconMove();\nmirar(vuelta(static_cast<T>(a)));",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 7",
+    "nace 2 con 3",
+    "mueve 3 de 2",
+    "muere 2",
+    "muere 3",
+    "copia 4 de 1",
+    "mueve 5 de 4",
+    "muere 5",
+    "muere 4",
+    "muere 1"
+   ]
+  },
+  {
+   "lineas": "T a(vuelta(crear()));\nT&& b = (true ? std::move(a) : (a = a));",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "mueve 3 de 2",
+    "muere 3",
+    "muere 2"
+   ]
+  },
+  {
+   "lineas": "T&& a = crear();\nmirar(a);",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "muere 1"
+   ]
+  },
+  {
+   "lineas": "T& a = (crear() = crear());\nT& b(a);\nT c = a;\nstatic_cast<T>(laMisma(a));",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "nace 2 con 1",
+    "asigna mueve 2 de 1",
+    "muere 2",
+    "muere 1"
+   ]
+  },
+  {
+   "lineas": "laMisma(laMisma(nueva()));\nconst T& a((crear() = (true ? crear() : crear())));\nconMove();\nvuelta(std::move(a));",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 2",
+    "mueve 2 de 1",
+    "muere 1",
+    "muere 2",
+    "nace 3 con 1",
+    "nace 4 con 1",
+    "asigna mueve 4 de 3",
+    "muere 4",
+    "muere 3",
+    "nace 5 con 3",
+    "mueve 6 de 5",
+    "muere 5",
+    "muere 6"
+   ]
+  },
+  {
+   "lineas": "T a = T(guardar(crear()));",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "nace 2 con 1",
+    "muere 1",
+    "muere 2"
+   ]
+  },
+  {
+   "lineas": "T a = (true ? std::move(nueva()) : T(crear()));\nT&& b = laMisma((a = a));\nT((true ? a : b));\ncrear();",
+   "modo": "cpp23-sin-elidir",
+   "relato": "`b` es de tipo `T &&`, y eso no admite un lvalue de tipo `const T`."
+  },
+  {
+   "lineas": "const T a = (std::move(crear()), vuelta(crear()));\nT& b = std::move(a);",
+   "modo": "cpp23-sin-elidir",
+   "relato": "`b` es de tipo `T &`, y eso no admite un xvalue de tipo `const T`."
+  },
+  {
+   "lineas": "vuelta(static_cast<T&&>(crear()));\nT a = vuelta(conMove());",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "mueve 3 de 2",
+    "muere 3",
+    "muere 2",
+    "muere 1",
+    "nace 4 con 3",
+    "mueve 5 de 4",
+    "muere 4",
+    "mueve 6 de 5",
+    "muere 5",
+    "muere 6"
+   ]
+  },
+  {
+   "lineas": "conMove();\nguardar(conMove());",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 3",
+    "mueve 2 de 1",
+    "muere 1",
+    "muere 2",
+    "nace 3 con 3",
+    "mueve 4 de 3",
+    "muere 3",
+    "muere 4"
+   ]
+  },
+  {
+   "lineas": "int a = 7;",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "a vale 7"
+   ]
+  },
+  {
+   "lineas": "T a = vuelta(crear());\n(a, T(a.n));",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "nace 3 con 1",
+    "muere 3",
+    "muere 2"
+   ]
+  },
+  {
+   "lineas": "const T& a = T((crear() = crear()));",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "nace 2 con 1",
+    "asigna mueve 2 de 1",
+    "copia 3 de 2",
+    "muere 2",
+    "muere 1",
+    "muere 3"
+   ]
+  },
+  {
+   "lineas": "T& a = laMisma((crear() = conMove()));\nint b = mirar(T(6));\nT(mirar(nueva()));\nT((a = a));",
+   "modo": "cpp23-sin-elidir",
+   "relato": "`a` es de tipo `T &`, y eso no admite un lvalue de tipo `const T`."
+  },
+  {
+   "lineas": "T&& a = crear();\nT& b = T(std::move(a));\nT&& c = ((a, b), std::move(b));\nmirar(std::move((c = c)));",
+   "modo": "cpp23-sin-elidir",
+   "relato": "`b` es de tipo `T &`, y eso no admite un prvalue de tipo `T`."
+  },
+  {
+   "lineas": "T a = (crear() = static_cast<const T&>(crear()));\n(static_cast<T>(conMove()), laMisma(a));\nT&& b = T(gastar(nueva()));\nT c = laMisma(T(6));",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "nace 2 con 1",
+    "asigna copia 2 de 1",
+    "copia 3 de 2",
+    "muere 2",
+    "muere 1",
+    "nace 4 con 3",
+    "mueve 5 de 4",
+    "muere 4",
+    "muere 5",
+    "nace 6 con 2",
+    "mueve 7 de 6",
+    "muere 6",
+    "mueve 8 de 7",
+    "muere 8",
+    "nace 9 con 2",
+    "muere 7",
+    "nace 10 con 6",
+    "copia 11 de 10",
+    "muere 10",
+    "muere 11",
+    "muere 9",
+    "muere 3"
+   ]
+  },
+  {
+   "lineas": "const T& a = static_cast<T>(T(6));",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 6",
+    "muere 1"
+   ]
+  },
+  {
+   "lineas": "T a = conMove().n;",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 3",
+    "mueve 2 de 1",
+    "muere 1",
+    "nace 3 con 3",
+    "muere 2",
+    "muere 3"
+   ]
+  },
+  {
+   "lineas": "crear();\nstd::move(crear());\nT&& a = T(vuelta(crear()));\nT(vuelta(a));",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "muere 1",
+    "nace 2 con 1",
+    "muere 2",
+    "nace 3 con 1",
+    "mueve 4 de 3",
+    "muere 3",
+    "copia 5 de 4",
+    "mueve 6 de 5",
+    "muere 6",
+    "muere 5",
+    "muere 4"
+   ]
+  },
+  {
+   "lineas": "T a = std::move(crear());",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "muere 2"
+   ]
+  },
+  {
+   "lineas": "const T& a = (crear() = T(6));",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 6",
+    "nace 2 con 1",
+    "asigna mueve 2 de 1",
+    "muere 2",
+    "muere 1"
+   ]
+  },
+  {
+   "lineas": "const T a = static_cast<const T&>(std::move(crear()));",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "copia 2 de 1",
+    "muere 1",
+    "muere 2"
+   ]
+  },
+  {
+   "lineas": "int a = gastar(std::move(crear()));\nT b = (false ? (true ? crear() : crear()) : (crear(), crear()));\nlaMisma(laMisma(nueva()));",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 2",
+    "muere 1",
+    "nace 3 con 1",
+    "nace 4 con 1",
+    "muere 3",
+    "nace 5 con 2",
+    "mueve 6 de 5",
+    "muere 5",
+    "muere 6",
+    "a vale 1",
+    "muere 4"
+   ]
+  },
+  {
+   "lineas": "crear();",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "muere 1"
+   ]
+  },
+  {
+   "lineas": "T(crear().n);\n(crear() = crear());\nguardar(laMisma(conMove()));",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "nace 2 con 1",
+    "muere 2",
+    "muere 1",
+    "nace 3 con 1",
+    "nace 4 con 1",
+    "asigna mueve 4 de 3",
+    "muere 4",
+    "muere 3",
+    "nace 5 con 3",
+    "mueve 6 de 5",
+    "muere 5",
+    "copia 7 de 6",
+    "muere 7",
+    "muere 6"
+   ]
+  },
+  {
+   "lineas": "T a = std::move(vuelta(crear()));\nconst T& b = a;\nT&& c = static_cast<T&&>(laMisma(crear()));",
+   "modo": "cpp23-sin-elidir",
+   "relato": "Un `const T` no se puede convertir así en `T &&`."
+  },
+  {
+   "lineas": "T a = (false ? laMisma(nueva()) : vuelta(nueva()));\nT b = vuelta(T(a));\nT& c = (laMisma(b), T(3));",
+   "modo": "cpp23-sin-elidir",
+   "relato": "`c` es de tipo `T &`, y eso no admite un prvalue de tipo `T`."
+  },
+  {
+   "lineas": "int a = 4;\nT b = std::move((crear() = crear()));",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "nace 2 con 1",
+    "asigna mueve 2 de 1",
+    "mueve 3 de 2",
+    "muere 2",
+    "muere 1",
+    "a vale 4",
+    "muere 3"
+   ]
+  },
+  {
+   "lineas": "const T& a = crear();\nT b(gastar(std::move(a)));",
+   "modo": "cpp23-sin-elidir",
+   "relato": "`gastar` es de tipo `int (T &&)`, y no admite un xvalue de tipo `const T`."
+  },
+  {
+   "lineas": "std::move(crear());\ncrear();\nconst T& a((false ? std::move(crear()) : laMisma(crear())));",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "muere 1",
+    "nace 2 con 1",
+    "muere 2",
+    "nace 3 con 1",
+    "copia 4 de 3",
+    "muere 3",
+    "muere 4"
+   ]
+  },
+  {
+   "lineas": "T&& a = crear();",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "muere 1"
+   ]
+  },
+  {
+   "lineas": "const T a = (false ? T(crear()) : conMove());\nT b = (laMisma(a), (nueva(), conMove()));",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 3",
+    "mueve 2 de 1",
+    "muere 1",
+    "nace 3 con 2",
+    "mueve 4 de 3",
+    "muere 3",
+    "nace 5 con 3",
+    "mueve 6 de 5",
+    "muere 5",
+    "muere 4",
+    "muere 6",
+    "muere 2"
+   ]
+  },
+  {
+   "lineas": "(T(crear()), std::move(crear()));\nconst T& a = 6;\nmirar((vuelta(a), std::move(a)));",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "nace 2 con 1",
+    "muere 2",
+    "muere 1",
+    "nace 3 con 6",
+    "copia 4 de 3",
+    "mueve 5 de 4",
+    "muere 5",
+    "muere 4",
+    "muere 3"
+   ]
+  },
+  {
+   "lineas": "T& a = (std::move(crear()), (true ? conMove() : crear()));",
+   "modo": "cpp23-sin-elidir",
+   "relato": "`a` es de tipo `T &`, y eso no admite un prvalue de tipo `T`."
+  },
+  {
+   "lineas": "std::move(crear());",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "muere 1"
+   ]
+  },
+  {
+   "lineas": "crear();\nT a = (false ? crear() : (crear(), crear()));\nconst T& b(std::move((true ? a : a)));\nT&& c = ((a, conMove()), (false ? a : nueva()));",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "muere 1",
+    "nace 2 con 1",
+    "nace 3 con 1",
+    "muere 2",
+    "nace 4 con 3",
+    "mueve 5 de 4",
+    "muere 4",
+    "nace 6 con 2",
+    "mueve 7 de 6",
+    "muere 6",
+    "muere 5",
+    "muere 7",
+    "muere 3"
+   ]
+  },
+  {
+   "lineas": "(T(conMove()), std::move(crear()));\nconst T a = (false ? crear() : (true ? crear() : crear()));\nT b = ((true ? a : conMove()), static_cast<const T&>(a));",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 3",
+    "mueve 2 de 1",
+    "muere 1",
+    "nace 3 con 1",
+    "muere 3",
+    "muere 2",
+    "nace 4 con 1",
+    "copia 5 de 4",
+    "copia 6 de 4",
+    "muere 5",
+    "muere 6",
+    "muere 4"
+   ]
+  },
+  {
+   "lineas": "T& a((crear() = T(6)));\nT b = T(T(a));\nstatic_cast<const T&>(laMisma(conMove()));\nT(mirar(b));",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 6",
+    "nace 2 con 1",
+    "asigna mueve 2 de 1",
+    "muere 2",
+    "muere 1"
+   ]
+  },
+  {
+   "lineas": "T&& a = static_cast<const T&>(vuelta(crear()));\nint b = gastar((a = a));\nconst T& c(static_cast<T>(vuelta(a)));\nT&& d(vuelta((true ? a : c)));",
+   "modo": "cpp23-sin-elidir",
+   "relato": "`a` es de tipo `T &&`, y eso no admite un lvalue de tipo `const T`."
+  },
+  {
+   "lineas": "T a(2 + gastar(crear()));\nT&& b = std::move(a);\nconst T& c = a;\nconst T& d = (false ? (false ? crear() : conMove()) : std::move(b));",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 2",
+    "nace 3 con 3",
+    "muere 1",
+    "mueve 4 de 3",
+    "muere 4",
+    "muere 3"
+   ]
+  },
+  {
+   "lineas": "T a = std::move(crear());\nmirar(((true ? a : a), std::move(a)));\na;",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "muere 2"
+   ]
+  },
+  {
+   "lineas": "T a = (crear() = T(crear()));\nT&& b = T(guardar(a));\nT c = T(guardar(a));\n(b = a);",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "nace 2 con 1",
+    "asigna mueve 2 de 1",
+    "copia 3 de 2",
+    "muere 2",
+    "muere 1",
+    "copia 4 de 3",
+    "nace 5 con 1",
+    "muere 4",
+    "copia 6 de 3",
+    "nace 7 con 1",
+    "muere 6",
+    "asigna copia 5 de 3",
+    "muere 7",
+    "muere 5",
+    "muere 3"
+   ]
+  },
+  {
+   "lineas": "const T& a = conMove();\nstd::move(std::move(a));",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 3",
+    "mueve 2 de 1",
+    "muere 1",
+    "muere 2"
+   ]
+  },
+  {
+   "lineas": "T a = (crear() = laMisma(crear()));\nstd::move(a);\nconst T b = std::move(vuelta(a));",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "nace 2 con 1",
+    "asigna copia 2 de 1",
+    "copia 3 de 2",
+    "muere 2",
+    "muere 1",
+    "copia 4 de 3",
+    "mueve 5 de 4",
+    "mueve 6 de 5",
+    "muere 5",
+    "muere 4",
+    "muere 6",
+    "muere 3"
+   ]
+  },
+  {
+   "lineas": "T a = crear();\nT b = a;\n(true ? T(crear()) : (b = b));",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "copia 2 de 1",
+    "nace 3 con 1",
+    "muere 3",
+    "muere 2",
+    "muere 1"
+   ]
+  },
+  {
+   "lineas": "const T a = std::move(crear());\nT& b = laMisma((a = a));\nlaMisma(vuelta(a));\nT c((false ? T(nueva()) : static_cast<T&&>(b)));",
+   "modo": "cpp23-sin-elidir",
+   "relato": "Ningún `operator=` admite esos operandos."
+  },
+  {
+   "lineas": "T a = T(7);",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 7",
+    "muere 1"
+   ]
+  },
+  {
+   "lineas": "guardar(T(gastar(conMove())));\nconst T& a = crear();\nT b = a;",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 3",
+    "mueve 2 de 1",
+    "muere 1",
+    "mueve 3 de 2",
+    "muere 3",
+    "nace 4 con 3",
+    "muere 4",
+    "muere 2",
+    "nace 5 con 1",
+    "copia 6 de 5",
+    "muere 6",
+    "muere 5"
+   ]
+  },
+  {
+   "lineas": "T((crear(), conMove()));",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "nace 2 con 3",
+    "mueve 3 de 2",
+    "muere 2",
+    "muere 3",
+    "muere 1"
+   ]
+  },
+  {
+   "lineas": "const T& a = T(8);",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 8",
+    "muere 1"
+   ]
+  },
+  {
+   "lineas": "const T a = T(static_cast<T&&>(crear()));\nconst T b = T(T(a.n));",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "nace 3 con 1",
+    "muere 3",
+    "muere 2"
+   ]
+  },
+  {
+   "lineas": "T&& a = T(8 + 7);\nT& b(crear());\nint c = guardar(laMisma(conMove()));\nmirar(a);",
+   "modo": "cpp23-sin-elidir",
+   "relato": "`b` es de tipo `T &`, y eso no admite un prvalue de tipo `T`."
+  },
+  {
+   "lineas": "conMove();\nint a = guardar(crear());\nint b = (std::move(nueva())).n;\nT&& c((false ? vuelta(crear()) : T(2)));",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 3",
+    "mueve 2 de 1",
+    "muere 1",
+    "muere 2",
+    "nace 3 con 1",
+    "muere 3",
+    "nace 4 con 2",
+    "mueve 5 de 4",
+    "muere 4",
+    "muere 5",
+    "nace 6 con 2",
+    "a vale 1",
+    "b vale 2",
+    "muere 6"
+   ]
+  },
+  {
+   "lineas": "T(std::move(nueva()));\nT a = std::move(laMisma(crear()));\nconst T& b = static_cast<const T&>(std::move(a));",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 2",
+    "mueve 2 de 1",
+    "muere 1",
+    "mueve 3 de 2",
+    "muere 3",
+    "muere 2",
+    "nace 4 con 1",
+    "copia 5 de 4",
+    "muere 4",
+    "muere 5"
+   ]
+  },
+  {
+   "lineas": "T& a = std::move(crear());\nconst T& b(static_cast<T&&>((a = a)));\nconst T c = T(9);",
+   "modo": "cpp23-sin-elidir",
+   "relato": "`a` es de tipo `T &`, y eso no admite un xvalue de tipo `T`."
+  },
+  {
+   "lineas": "T a((true ? (crear() = crear()) : std::move(crear())));\nT(a.n);\nint b = mirar((a, a));\nint c = b;",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "nace 2 con 1",
+    "asigna mueve 2 de 1",
+    "copia 3 de 2",
+    "muere 2",
+    "muere 1",
+    "nace 4 con 1",
+    "muere 4",
+    "b vale 1",
+    "c vale 1",
+    "muere 3"
+   ]
+  },
+  {
+   "lineas": "T a = 9 + 8;\nint b = a.n;",
+   "modo": "cpp23-sin-elidir",
+   "relato": [
+    "nace 1 con 17",
+    "b vale 17",
+    "muere 1"
+   ]
+  },
+  {
+   "lineas": "const T& a = 8 + guardar(crear());\ncrear();\nconst T& b(std::move(std::move(a)));\nconst T c(std::move(b));",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "mueve 3 de 2",
+    "nace 4 con 9",
+    "muere 3",
+    "muere 2",
+    "nace 5 con 1",
+    "mueve 6 de 5",
+    "muere 5",
+    "muere 6",
+    "copia 7 de 4",
+    "muere 7",
+    "muere 4"
+   ]
+  },
+  {
+   "lineas": "T a = T(4);\nT b(6);\nstatic_cast<const T&>(crear());",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 4",
+    "mueve 2 de 1",
+    "muere 1",
+    "nace 3 con 6",
+    "nace 4 con 1",
+    "mueve 5 de 4",
+    "muere 4",
+    "muere 5",
+    "muere 3",
+    "muere 2"
+   ]
+  },
+  {
+   "lineas": "int a = ((crear(), crear())).n;",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "nace 3 con 1",
+    "mueve 4 de 3",
+    "muere 3",
+    "muere 4",
+    "muere 2",
+    "a vale 1"
+   ]
+  },
+  {
+   "lineas": "const T& a = T(nueva().n);",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 2",
+    "mueve 2 de 1",
+    "muere 1",
+    "nace 3 con 2",
+    "muere 2",
+    "muere 3"
+   ]
+  },
+  {
+   "lineas": "T& a = T(1 + 5);\n(a, a);\nT b = (false ? (true ? a : a) : T(a));",
+   "modo": "cpp14-sin-elidir",
+   "relato": "`a` es de tipo `T &`, y eso no admite un prvalue de tipo `T`."
+  },
+  {
+   "lineas": "T a = laMisma(static_cast<T>(nueva()));\nT b = vuelta(vuelta(a));",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 2",
+    "mueve 2 de 1",
+    "muere 1",
+    "mueve 3 de 2",
+    "copia 4 de 3",
+    "muere 3",
+    "muere 2",
+    "copia 5 de 4",
+    "mueve 6 de 5",
+    "mueve 7 de 6",
+    "mueve 8 de 7",
+    "mueve 9 de 8",
+    "muere 8",
+    "muere 7",
+    "muere 6",
+    "muere 5",
+    "muere 9",
+    "muere 4"
+   ]
+  },
+  {
+   "lineas": "T&& a = laMisma((true ? crear() : crear()));",
+   "modo": "cpp14-sin-elidir",
+   "relato": "`a` es de tipo `T &&`, y eso no admite un lvalue de tipo `const T`."
+  },
+  {
+   "lineas": "T& a = (laMisma(crear()), std::move(crear()));\nmirar(std::move(static_cast<const T&>(a)));",
+   "modo": "cpp14-sin-elidir",
+   "relato": "`a` es de tipo `T &`, y eso no admite un xvalue de tipo `T`."
+  },
+  {
+   "lineas": "T a = crear();\nT b(mirar(std::move(a)));\nint c = mirar(std::move(conMove()));\nint d = ((a = nueva())).n;",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "mueve 3 de 2",
+    "muere 2",
+    "nace 4 con 1",
+    "nace 5 con 3",
+    "mueve 6 de 5",
+    "muere 5",
+    "muere 6",
+    "nace 7 con 2",
+    "mueve 8 de 7",
+    "muere 7",
+    "asigna mueve 3 de 8",
+    "muere 8",
+    "c vale 3",
+    "d vale 2",
+    "muere 4",
+    "muere 3"
+   ]
+  },
+  {
+   "lineas": "T a = crear();\nT&& b = crear();\nT c = T(9);\nT d = conMove();",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "mueve 3 de 2",
+    "muere 2",
+    "nace 4 con 1",
+    "mueve 5 de 4",
+    "muere 4",
+    "nace 6 con 9",
+    "mueve 7 de 6",
+    "muere 6",
+    "nace 8 con 3",
+    "mueve 9 de 8",
+    "muere 8",
+    "mueve 10 de 9",
+    "muere 9",
+    "muere 10",
+    "muere 7",
+    "muere 5",
+    "muere 3"
+   ]
+  },
+  {
+   "lineas": "T a = std::move(std::move(crear()));\nT&& b(a);",
+   "modo": "cpp14-sin-elidir",
+   "relato": "`b` es de tipo `T &&`, y eso no admite un lvalue de tipo `T`."
+  },
+  {
+   "lineas": "T a = guardar(T(6));\nint b(mirar(laMisma(a)));\nT c = a;\nT d = nueva();",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 6",
+    "mueve 2 de 1",
+    "nace 3 con 6",
+    "mueve 4 de 3",
+    "muere 3",
+    "muere 2",
+    "muere 1",
+    "copia 5 de 4",
+    "nace 6 con 2",
+    "mueve 7 de 6",
+    "muere 6",
+    "mueve 8 de 7",
+    "muere 7",
+    "b vale 6",
+    "muere 8",
+    "muere 5",
+    "muere 4"
+   ]
+  },
+  {
+   "lineas": "const T& a = (laMisma(crear()), static_cast<T&&>(crear()));\nT&& b = std::move(a);\nT&& c((b = T(b)));\nT d = T(T(6));",
+   "modo": "cpp14-sin-elidir",
+   "relato": "`b` es de tipo `T &&`, y eso no admite un xvalue de tipo `const T`."
+  },
+  {
+   "lineas": "int a = 2 + crear().n;",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "muere 2",
+    "a vale 3"
+   ]
+  },
+  {
+   "lineas": "T a = nueva();\nconst T b = (true ? std::move(a) : std::move(a));",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 2",
+    "mueve 2 de 1",
+    "muere 1",
+    "mueve 3 de 2",
+    "muere 2",
+    "mueve 4 de 3",
+    "muere 4",
+    "muere 3"
+   ]
+  },
+  {
+   "lineas": "const T& a = crear();\nconst T b = ((a = a), static_cast<const T&>(crear()));\nconst T c = std::move((true ? conMove() : b));",
+   "modo": "cpp14-sin-elidir",
+   "relato": "Ningún `operator=` admite esos operandos."
+  },
+  {
+   "lineas": "T a = vuelta((crear(), crear()));",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "nace 3 con 1",
+    "mueve 4 de 3",
+    "muere 3",
+    "mueve 5 de 4",
+    "mueve 6 de 5",
+    "mueve 7 de 6",
+    "muere 6",
+    "muere 5",
+    "muere 4",
+    "muere 2",
+    "muere 7"
+   ]
+  },
+  {
+   "lineas": "int a = mirar((crear() = crear()));\nconst T& b = crear();\nT& c = vuelta(conMove());\nT d = T(1 + a);",
+   "modo": "cpp14-sin-elidir",
+   "relato": "`c` es de tipo `T &`, y eso no admite un prvalue de tipo `T`."
+  },
+  {
+   "lineas": "crear();\nconst T a = T(static_cast<const T&>(crear()));\nT b = std::move(a);",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "muere 2",
+    "nace 3 con 1",
+    "mueve 4 de 3",
+    "muere 3",
+    "copia 5 de 4",
+    "mueve 6 de 5",
+    "muere 5",
+    "muere 4",
+    "copia 7 de 6",
+    "muere 7",
+    "muere 6"
+   ]
+  },
+  {
+   "lineas": "(crear() = T(3));",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 3",
+    "nace 2 con 1",
+    "mueve 3 de 2",
+    "muere 2",
+    "asigna mueve 3 de 1",
+    "muere 3",
+    "muere 1"
+   ]
+  },
+  {
+   "lineas": "T a = ((crear(), crear()), (crear(), crear()));",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "nace 3 con 1",
+    "mueve 4 de 3",
+    "muere 3",
+    "nace 5 con 1",
+    "mueve 6 de 5",
+    "muere 5",
+    "nace 7 con 1",
+    "mueve 8 de 7",
+    "muere 7",
+    "mueve 9 de 8",
+    "muere 8",
+    "muere 6",
+    "muere 4",
+    "muere 2",
+    "muere 9"
+   ]
+  },
+  {
+   "lineas": "const T a = (std::move(crear()), laMisma(crear()));\nT b(static_cast<T&&>(T(7)));\nT c((b = laMisma(b)));",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "nace 3 con 1",
+    "mueve 4 de 3",
+    "muere 3",
+    "copia 5 de 4",
+    "muere 4",
+    "muere 2",
+    "nace 6 con 7",
+    "mueve 7 de 6",
+    "muere 6",
+    "asigna copia 7 de 7",
+    "copia 8 de 7",
+    "muere 8",
+    "muere 7",
+    "muere 5"
+   ]
+  },
+  {
+   "lineas": "T&& a = T(6 + 7);\nconst T& b = (a = (conMove(), crear()));\nconst T& c = std::move(b);",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 13",
+    "nace 2 con 3",
+    "mueve 3 de 2",
+    "muere 2",
+    "nace 4 con 1",
+    "mueve 5 de 4",
+    "muere 4",
+    "asigna mueve 1 de 5",
+    "muere 5",
+    "muere 3",
+    "muere 1"
+   ]
+  },
+  {
+   "lineas": "static_cast<const T&>(T(crear()));\nT a = (crear() = T(7));\nconst T& b = std::move(a);\nT c = T(vuelta(b));",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "mueve 3 de 2",
+    "muere 3",
+    "muere 2",
+    "nace 4 con 7",
+    "nace 5 con 1",
+    "mueve 6 de 5",
+    "muere 5",
+    "asigna mueve 6 de 4",
+    "copia 7 de 6",
+    "muere 6",
+    "muere 4",
+    "copia 8 de 7",
+    "mueve 9 de 8",
+    "mueve 10 de 9",
+    "mueve 11 de 10",
+    "muere 10",
+    "muere 9",
+    "muere 8",
+    "muere 11",
+    "muere 7"
+   ]
+  },
+  {
+   "lineas": "int a = 7;\nT&& b = std::move(static_cast<const T&>(conMove()));",
+   "modo": "cpp14-sin-elidir",
+   "relato": "`b` es de tipo `T &&`, y eso no admite un xvalue de tipo `const T`."
+  },
+  {
+   "lineas": "T a((crear() = vuelta(crear())));\nT b(static_cast<T>(T(6)));\nT& c = T(nueva().n);\nT&& d = c;",
+   "modo": "cpp14-sin-elidir",
+   "relato": "`c` es de tipo `T &`, y eso no admite un prvalue de tipo `T`."
+  },
+  {
+   "lineas": "guardar(vuelta(std::move(crear())));\nconst T& a = std::move(crear());\nT b = static_cast<T>(vuelta(a));\nT c(laMisma(T(a)));",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "mueve 3 de 2",
+    "mueve 4 de 3",
+    "mueve 5 de 4",
+    "muere 5",
+    "muere 4",
+    "muere 3",
+    "muere 2",
+    "nace 6 con 1",
+    "mueve 7 de 6",
+    "muere 6",
+    "muere 7"
+   ]
+  },
+  {
+   "lineas": "T a = static_cast<T>(std::move(crear()));",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "mueve 3 de 2",
+    "mueve 4 de 3",
+    "muere 3",
+    "muere 2",
+    "muere 4"
+   ]
+  },
+  {
+   "lineas": "T a = crear();\nint b = 4;",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "mueve 3 de 2",
+    "muere 2",
+    "b vale 4",
+    "muere 3"
+   ]
+  },
+  {
+   "lineas": "std::move(crear());",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "muere 2"
+   ]
+  },
+  {
+   "lineas": "T&& a = guardar(T(conMove()));",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 3",
+    "mueve 2 de 1",
+    "muere 1",
+    "mueve 3 de 2",
+    "mueve 4 de 3",
+    "nace 5 con 3",
+    "muere 4",
+    "muere 3",
+    "muere 2",
+    "muere 5"
+   ]
+  },
+  {
+   "lineas": "T& a = nueva();\nconst T b(a);\nconst T c = vuelta(T(6));\nlaMisma(std::move(a));",
+   "modo": "cpp14-sin-elidir",
+   "relato": "`a` es de tipo `T &`, y eso no admite un prvalue de tipo `T`."
+  },
+  {
+   "lineas": "T a = std::move(crear());",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "mueve 3 de 2",
+    "muere 2",
+    "muere 3"
+   ]
+  },
+  {
+   "lineas": "guardar(laMisma((crear() = crear())));\nT&& a = T(8 + 6);\nconst T b((a = vuelta(a)));",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "nace 3 con 1",
+    "mueve 4 de 3",
+    "muere 3",
+    "asigna mueve 4 de 2",
+    "copia 5 de 4",
+    "muere 5",
+    "muere 4",
+    "muere 2",
+    "nace 6 con 14",
+    "copia 7 de 6",
+    "mueve 8 de 7",
+    "asigna mueve 6 de 8",
+    "copia 9 de 6",
+    "muere 8",
+    "muere 7",
+    "muere 9",
+    "muere 6"
+   ]
+  },
+  {
+   "lineas": "const T& a = (crear() = static_cast<const T&>(crear()));\nconst T b = a;\nconst T& c = std::move(vuelta(a));",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "nace 3 con 1",
+    "mueve 4 de 3",
+    "muere 3",
+    "asigna copia 4 de 2",
+    "muere 4",
+    "muere 2"
+   ]
+  },
+  {
+   "lineas": "T&& a(crear());\nstd::move(a);",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "muere 2"
+   ]
+  },
+  {
+   "lineas": "guardar(crear());\n(crear() = (crear(), conMove()));",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "mueve 3 de 2",
+    "muere 3",
+    "muere 2",
+    "nace 4 con 1",
+    "mueve 5 de 4",
+    "muere 4",
+    "nace 6 con 3",
+    "mueve 7 de 6",
+    "muere 6",
+    "nace 8 con 1",
+    "mueve 9 de 8",
+    "muere 8",
+    "asigna mueve 9 de 7",
+    "muere 9",
+    "muere 7",
+    "muere 5"
+   ]
+  },
+  {
+   "lineas": "const T a = T(T(conMove()));",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 3",
+    "mueve 2 de 1",
+    "muere 1",
+    "mueve 3 de 2",
+    "mueve 4 de 3",
+    "mueve 5 de 4",
+    "muere 4",
+    "muere 3",
+    "muere 2",
+    "muere 5"
+   ]
+  },
+  {
+   "lineas": "crear();\nconst T& a(std::move(std::move(crear())));\nconst T& b = 6;",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "muere 2",
+    "nace 3 con 1",
+    "mueve 4 de 3",
+    "muere 3",
+    "muere 4",
+    "nace 5 con 6",
+    "muere 5"
+   ]
+  },
+  {
+   "lineas": "T(8 + 6);\nT(3 + 9);",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 14",
+    "muere 1",
+    "nace 2 con 12",
+    "muere 2"
+   ]
+  },
+  {
+   "lineas": "T&& a = (crear() = crear());\nconst T& b = (false ? vuelta(a) : a);",
+   "modo": "cpp14-sin-elidir",
+   "relato": "`a` es de tipo `T &&`, y eso no admite un lvalue de tipo `T`."
+  },
+  {
+   "lineas": "T a = crear();\nmirar((true ? T(a) : (a = crear())));\nT&& b = a;",
+   "modo": "cpp14-sin-elidir",
+   "relato": "`b` es de tipo `T &&`, y eso no admite un lvalue de tipo `T`."
+  },
+  {
+   "lineas": "const T a(std::move(vuelta(crear())));\na;\nT&& b = a;",
+   "modo": "cpp14-sin-elidir",
+   "relato": "`b` es de tipo `T &&`, y eso no admite un lvalue de tipo `const T`."
+  },
+  {
+   "lineas": "const T a(vuelta((crear() = crear())));\nstatic_cast<const T&>((a = a));\nconst T b = a;\nT& c = T(b.n);",
+   "modo": "cpp14-sin-elidir",
+   "relato": "Ningún `operator=` admite esos operandos."
+  },
+  {
+   "lineas": "const T& a = T(guardar(crear()));\nlaMisma(a);",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "mueve 3 de 2",
+    "nace 4 con 1",
+    "muere 3",
+    "muere 2",
+    "muere 4"
+   ]
+  },
+  {
+   "lineas": "guardar(vuelta(std::move(crear())));\nconst T& a = (crear(), (crear() = crear()));\nconst T b(std::move(conMove()));\nlaMisma(std::move(nueva()));",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "mueve 3 de 2",
+    "mueve 4 de 3",
+    "mueve 5 de 4",
+    "muere 5",
+    "muere 4",
+    "muere 3",
+    "muere 2",
+    "nace 6 con 1",
+    "mueve 7 de 6",
+    "muere 6",
+    "nace 8 con 1",
+    "mueve 9 de 8",
+    "muere 8",
+    "nace 10 con 1",
+    "mueve 11 de 10",
+    "muere 10",
+    "asigna mueve 11 de 9",
+    "muere 11",
+    "muere 9",
+    "muere 7",
+    "nace 12 con 3",
+    "mueve 13 de 12",
+    "muere 12",
+    "mueve 14 de 13",
+    "muere 13",
+    "nace 15 con 2",
+    "mueve 16 de 15",
+    "muere 15",
+    "muere 16",
+    "muere 14"
+   ]
+  },
+  {
+   "lineas": "T& a = (crear(), crear());\nT b((a = conMove()));\nT&& c = b;",
+   "modo": "cpp14-sin-elidir",
+   "relato": "`a` es de tipo `T &`, y eso no admite un prvalue de tipo `T`."
+  },
+  {
+   "lineas": "T&& a(std::move(crear()));\nint b = guardar((a, a));\nconst T c = conMove();\nmirar(c);",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "muere 2"
+   ]
+  },
+  {
+   "lineas": "const T& a = crear();\nT b(crear());",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "nace 3 con 1",
+    "mueve 4 de 3",
+    "muere 3",
+    "mueve 5 de 4",
+    "muere 4",
+    "muere 5",
+    "muere 2"
+   ]
+  },
+  {
+   "lineas": "std::move(laMisma(crear()));\nT a = crear();",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "muere 2",
+    "nace 3 con 1",
+    "mueve 4 de 3",
+    "muere 3",
+    "mueve 5 de 4",
+    "muere 4",
+    "muere 5"
+   ]
+  },
+  {
+   "lineas": "T(gastar(crear()));\nstd::move(T(6));\nguardar(crear());\nguardar(static_cast<const T&>(conMove()));",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "mueve 3 de 2",
+    "muere 3",
+    "nace 4 con 1",
+    "muere 4",
+    "muere 2",
+    "nace 5 con 6",
+    "muere 5",
+    "nace 6 con 1",
+    "mueve 7 de 6",
+    "muere 6",
+    "mueve 8 de 7",
+    "muere 8",
+    "muere 7",
+    "nace 9 con 3",
+    "mueve 10 de 9",
+    "muere 9",
+    "copia 11 de 10",
+    "muere 11",
+    "muere 10"
+   ]
+  },
+  {
+   "lineas": "T&& a = crear();\n(a = (a, a));",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "asigna copia 2 de 2",
+    "muere 2"
+   ]
+  },
+  {
+   "lineas": "const T& a = laMisma(crear());\nT& b = vuelta(vuelta(crear()));\nT c = conMove();\nT&& d = b;",
+   "modo": "cpp14-sin-elidir",
+   "relato": "`b` es de tipo `T &`, y eso no admite un prvalue de tipo `T`."
+  },
+  {
+   "lineas": "const T& a = std::move(crear());",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "muere 2"
+   ]
+  },
+  {
+   "lineas": "const T& a = std::move(crear());\nT&& b = (false ? T(6) : std::move(a));\nT& c = (vuelta(a), static_cast<T&&>(conMove()));\nmirar(T(3));",
+   "modo": "cpp14-sin-elidir",
+   "relato": "`b` es de tipo `T &&`, y eso no admite un xvalue de tipo `const T`."
+  },
+  {
+   "lineas": "guardar(vuelta(std::move(crear())));\nT& a = T(crear());",
+   "modo": "cpp14-sin-elidir",
+   "relato": "`a` es de tipo `T &`, y eso no admite un prvalue de tipo `T`."
+  },
+  {
+   "lineas": "const T& a = T(crear());\nT b = vuelta(a);",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "mueve 3 de 2",
+    "muere 2",
+    "copia 4 de 3",
+    "mueve 5 de 4",
+    "mueve 6 de 5",
+    "muere 5",
+    "muere 4",
+    "muere 6",
+    "muere 3"
+   ]
+  },
+  {
+   "lineas": "T& a = gastar(laMisma(crear()));\nT&& b = T(mirar(a));\nT(gastar(b));",
+   "modo": "cpp14-sin-elidir",
+   "relato": "`gastar` es de tipo `int (T &&)`, y no admite un lvalue de tipo `const T`."
+  },
+  {
+   "lineas": "int a = gastar((crear(), crear()));\nconst T& b = static_cast<T&&>(static_cast<T>(crear()));",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "nace 3 con 1",
+    "mueve 4 de 3",
+    "muere 3",
+    "mueve 5 de 4",
+    "muere 5",
+    "muere 4",
+    "muere 2",
+    "nace 6 con 1",
+    "mueve 7 de 6",
+    "muere 6",
+    "mueve 8 de 7",
+    "muere 7",
+    "a vale 1",
+    "muere 8"
+   ]
+  },
+  {
+   "lineas": "(crear() = (crear(), crear()));\ncrear();\nconst T a = std::move(crear());\nT b = a;",
+   "modo": "cpp14-sin-elidir",
+   "relato": [
+    "nace 1 con 1",
+    "mueve 2 de 1",
+    "muere 1",
+    "nace 3 con 1",
+    "mueve 4 de 3",
+    "muere 3",
+    "nace 5 con 1",
+    "mueve 6 de 5",
+    "muere 5",
+    "asigna mueve 6 de 4",
+    "muere 6",
+    "muere 4",
+    "muere 2",
+    "nace 7 con 1",
+    "mueve 8 de 7",
+    "muere 7",
+    "muere 8",
+    "nace 9 con 1",
+    "mueve 10 de 9",
+    "muere 9",
+    "mueve 11 de 10",
+    "muere 10",
+    "copia 12 de 11",
+    "muere 12",
+    "muere 11"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,270 @@
+Veinte expresiones
+Veinte expresiones seguidas, como argumentos de una llamada que no hace nada. Elige una y contesta sus dos preguntas antes de pulsarla. Lo que da `decltype((e))` sale al lado.
+
+── La historia
+1. [Clasificar `i`] `i`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int`. Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después.
+     · nodo-56 expresion casilla-lvalue
+2. [Clasificar `42`] `42`. ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un prvalue de tipo `int`. Un literal es un valor escrito a mano. No está guardado en ningún objeto.
+     · nodo-57 expresion casilla-prvalue
+3. [Clasificar `"abc"`] `"abc"`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `const char[4]`. Una cadena entre comillas es un array que está guardado en algún sitio del programa: tiene dirección.
+     · nodo-58 expresion casilla-lvalue
+4. [Clasificar `i`] `i`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int`. Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después.
+     · nodo-59 expresion casilla-lvalue
+5. [Clasificar `i++`] `i++`. ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un prvalue de tipo `int`. Da el valor que `i` tenía antes de cambiar. Ese valor ya no está en ningún objeto.
+     · nodo-60 expresion casilla-prvalue
+6. [Clasificar `i`] `i`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int`. Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después.
+     · nodo-62 expresion casilla-lvalue
+7. [Clasificar `++i`] `++i`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int`. Cambia `i` y devuelve ese mismo objeto, ya cambiado.
+     · nodo-61 expresion casilla-lvalue
+8. [Clasificar `i`] `i`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int`. Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después.
+     · nodo-63 expresion casilla-lvalue
+9. [Clasificar `3`] `3`. ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un prvalue de tipo `int`. Un literal es un valor escrito a mano. No está guardado en ningún objeto.
+     · nodo-65 expresion casilla-prvalue
+10. [Clasificar `i = 3`] `i = 3`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int`. Asignar devuelve el objeto de la izquierda, `i`, ya con su valor nuevo.
+     · nodo-64 expresion casilla-lvalue
+11. [Clasificar `p`] `p`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int *`. Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después.
+     · nodo-67 expresion casilla-lvalue
+12. [Clasificar `*p`] `*p`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int`. Seguir un puntero lleva a un objeto que ya existe: tiene dirección, la que guarda el puntero.
+     · nodo-66 expresion casilla-lvalue
+13. [Clasificar `i`] `i`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int`. Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después.
+     · nodo-69 expresion casilla-lvalue
+14. [Clasificar `&i`] `&i`. ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un prvalue de tipo `int *`. La dirección es un valor nuevo. El objeto del que se ha tomado sigue donde estaba.
+     · nodo-68 expresion casilla-prvalue
+15. [Clasificar `a`] `a`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int[3]`. Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después.
+     · nodo-70 expresion casilla-lvalue
+16. [Clasificar `0`] `0`. ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un prvalue de tipo `int`. Un literal es un valor escrito a mano. No está guardado en ningún objeto.
+     · nodo-72 expresion casilla-prvalue
+17. [Clasificar `a[0]`] `a[0]`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int`. El elemento está dentro del array: tiene su sitio y sigue ahí.
+     · nodo-71 expresion casilla-lvalue
+18. [Clasificar `r`] `r`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int`. Tiene nombre, así que se puede volver a usar. Que se declarase con `&&` dice a qué se puede ligar, y no lo que es al nombrarlo.
+     · nodo-73 expresion casilla-lvalue
+19. [Clasificar `r`] `r`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int`. Tiene nombre, así que se puede volver a usar. Que se declarase con `&&` dice a qué se puede ligar, y no lo que es al nombrarlo.
+     · nodo-76 expresion casilla-lvalue
+20. [Clasificar `std::move(r)`] `std::move(r)`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? sí. Es un xvalue de tipo `int`. Es un `static_cast` a `int &&`, y nada más. El objeto es el mismo y no se ha movido: solo se da permiso para vaciarlo.
+     · nodo-75 expresion casilla-xvalue
+21. [Clasificar `s`] `s`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `S`. Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después.
+     · nodo-77 expresion casilla-lvalue
+22. [Clasificar `s.m`] `s.m`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int`. Es una parte de un objeto que sigue ahí, así que ella también.
+     · nodo-78 expresion casilla-lvalue
+23. [Clasificar `S{}`] `S{}`. ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un prvalue de tipo `S`. Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno.
+     · nodo-79 expresion casilla-prvalue
+24. [Clasificar `S{}.m`] `S{}.m`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? sí. Es un xvalue de tipo `int`. Es una parte de un objeto que se puede vaciar, así que ella también se puede vaciar.
+     · nodo-83 expresion casilla-xvalue
+25. [Clasificar `s`] `s`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `S`. Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después.
+     · nodo-86 expresion casilla-lvalue
+26. [Clasificar `std::move(s)`] `std::move(s)`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? sí. Es un xvalue de tipo `S`. Es un `static_cast` a `S &&`, y nada más. El objeto es el mismo y no se ha movido: solo se da permiso para vaciarlo.
+     · nodo-85 expresion casilla-xvalue
+27. [Clasificar `std::move(s).m`] `std::move(s).m`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? sí. Es un xvalue de tipo `int`. Es una parte de un objeto que se puede vaciar, así que ella también se puede vaciar.
+     · nodo-87 expresion casilla-xvalue
+28. [Clasificar `g`] `g`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int &&()`. Es el nombre de una función: dice de cuál se habla.
+     · nodo-88 expresion casilla-lvalue
+29. [Clasificar `g()`] `g()`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? sí. Es un xvalue de tipo `int`. La función devuelve `int &&`: habla de un objeto que ya existe y da permiso para vaciarlo.
+     · nodo-89 expresion casilla-xvalue
+30. [Clasificar `c`] `c`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `bool`. Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después.
+     · nodo-91 expresion casilla-lvalue
+31. [Clasificar `i`] `i`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int`. Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después.
+     · nodo-93 expresion casilla-lvalue
+32. [Clasificar `1`] `1`. ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un prvalue de tipo `int`. Un literal es un valor escrito a mano. No está guardado en ningún objeto.
+     · nodo-94 expresion casilla-prvalue
+33. [Clasificar `c ? i : 1`] `c ? i : 1`. ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un prvalue de tipo `int`. Las ramas no son la misma clase de cosa, así que se calcula un valor nuevo a partir de la que toque.
+     · nodo-92 expresion casilla-prvalue
+34. [Clasificar `(c ? i : 1)`] `(c ? i : 1)`. ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un prvalue de tipo `int`. Los paréntesis no cambian ni el tipo ni la categoría de lo que hay dentro.
+     · nodo-90 expresion casilla-prvalue
+35. [Clasificar `c`] `c`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `bool`. Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después.
+     · nodo-96 expresion casilla-lvalue
+36. [Clasificar `i`] `i`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int`. Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después.
+     · nodo-98 expresion casilla-lvalue
+37. [Clasificar `i`] `i`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int`. Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después.
+     · nodo-99 expresion casilla-lvalue
+38. [Clasificar `c ? i : i`] `c ? i : i`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int`. Las dos ramas son un lvalue del mismo tipo, así que el resultado es uno de esos dos objetos.
+     · nodo-97 expresion casilla-lvalue
+39. [Clasificar `(c ? i : i)`] `(c ? i : i)`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int`. Los paréntesis no cambian ni el tipo ni la categoría de lo que hay dentro.
+     · nodo-95 expresion casilla-lvalue
+40. [Clasificar `nullptr`] `nullptr`. ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un prvalue de tipo `std::nullptr_t`. Un literal es un valor escrito a mano. No está guardado en ningún objeto.
+     · nodo-100 expresion casilla-prvalue
+41. [Clasificar `i`] `i`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int`. Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después.
+     · nodo-101 expresion casilla-lvalue
+42. [Clasificar `1`] `1`. ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un prvalue de tipo `int`. Un literal es un valor escrito a mano. No está guardado en ningún objeto.
+     · nodo-103 expresion casilla-prvalue
+43. [Clasificar `i + 1`] `i + 1`. ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un prvalue de tipo `int`. El resultado es un valor recién calculado. No está en ningún objeto.
+     · nodo-102 expresion casilla-prvalue
+44. [Clasificar `i`] `i`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int`. Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después.
+     · nodo-105 expresion casilla-lvalue
+45. [Clasificar `r`] `r`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int`. Tiene nombre, así que se puede volver a usar. Que se declarase con `&&` dice a qué se puede ligar, y no lo que es al nombrarlo.
+     · nodo-107 expresion casilla-lvalue
+46. [Clasificar `i, r`] `i, r`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int`. La coma tira lo de la izquierda y es exactamente lo de la derecha.
+     · nodo-106 expresion casilla-lvalue
+47. [Clasificar `(i, r)`] `(i, r)`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int`. Los paréntesis no cambian ni el tipo ni la categoría de lo que hay dentro.
+     · nodo-104 expresion casilla-lvalue
+48. [Clasificar `veinte`] `veinte`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `void (...)`. Es el nombre de una función: dice de cuál se habla.
+     · nodo-54 expresion casilla-lvalue
+49. [Clasificar `veinte(i, 42, "abc", i++, ++i, i = 3, *p, &i, a[0], r, std::move(r), s.m, S{}.m, std::move(s).m, g(), (c ? i : 1), (c ? i : i), nullptr, i + 1, (i, r))`] `veinte(i, 42, "abc", i++, ++i, i = 3, *p, &i, a[0], r, std::move(r), s.m, S{}.m, std::move(s).m, g(), (c ? i : 1), (c ? i : i), nullptr, i + 1, (i, r))`. ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un prvalue de tipo `void`. La función no devuelve nada, y a eso también se le llama prvalue.
+     · nodo-55 expresion casilla-prvalue
+
+expresion · La expresión = 49 de 49 trozos clasificados
+  `veinte(i, 42, "abc", i++, ++i, i = 3, *p, &i, a[0], r, std::move(r), s.m, S{}.m, std::move(s).m, g(), (c ? i : 1), (c ? i : i), nullptr, i + 1, (i, r))` se clasifica de dentro hacia fuera, porque lo que es cada trozo depende de lo que sean los que contiene.
+  nodo-55 · `veinte(i, 42, "abc", i++, ++i, i = 3, *p, &i, a[0], r, std::move(r), s.m, S{}.m, std::move(s).m, g(), (c ? i : 1), (c ? i : i), nullptr, i + 1, (i, r))` = prvalue de tipo `void`
+    La función no devuelve nada, y a eso también se le llama prvalue. Lo dice `[expr.call]` ¶13. Con `decltype((…))` sale `void`.
+    nodo-54 · `veinte` = lvalue de tipo `void (...)`
+      Es el nombre de una función: dice de cuál se habla. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `void (&)(...)`.
+    nodo-56 · `i` = lvalue de tipo `int`
+      Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `int &`.
+    nodo-57 · `42` = prvalue de tipo `int`
+      Un literal es un valor escrito a mano. No está guardado en ningún objeto. Lo dice `[expr.prim.literal]` ¶1. Con `decltype((…))` sale `int`.
+    nodo-58 · `"abc"` = lvalue de tipo `const char[4]`
+      Una cadena entre comillas es un array que está guardado en algún sitio del programa: tiene dirección. Lo dice `[expr.prim.literal]` ¶1. Con `decltype((…))` sale `const char (&)[4]`.
+    nodo-60 · `i++` = prvalue de tipo `int`
+      Da el valor que `i` tenía antes de cambiar. Ese valor ya no está en ningún objeto. Lo dice `[expr.post.incr]` ¶1. Con `decltype((…))` sale `int`.
+      nodo-59 · `i` = lvalue de tipo `int`
+        Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `int &`.
+    nodo-61 · `++i` = lvalue de tipo `int`
+      Cambia `i` y devuelve ese mismo objeto, ya cambiado. Lo dice `[expr.pre.incr]` ¶1. Con `decltype((…))` sale `int &`.
+      nodo-62 · `i` = lvalue de tipo `int`
+        Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `int &`.
+    nodo-64 · `i = 3` = lvalue de tipo `int`
+      Asignar devuelve el objeto de la izquierda, `i`, ya con su valor nuevo. Lo dice `[expr.ass]` ¶1. Con `decltype((…))` sale `int &`.
+      nodo-63 · `i` = lvalue de tipo `int`
+        Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `int &`.
+      nodo-65 · `3` = prvalue de tipo `int`
+        Un literal es un valor escrito a mano. No está guardado en ningún objeto. Lo dice `[expr.prim.literal]` ¶1. Con `decltype((…))` sale `int`.
+    nodo-66 · `*p` = lvalue de tipo `int`
+      Seguir un puntero lleva a un objeto que ya existe: tiene dirección, la que guarda el puntero. Lo dice `[expr.unary.op]` ¶1. Con `decltype((…))` sale `int &`.
+      nodo-67 · `p` = lvalue de tipo `int *`
+        Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `int *&`.
+    nodo-68 · `&i` = prvalue de tipo `int *`
+      La dirección es un valor nuevo. El objeto del que se ha tomado sigue donde estaba. Lo dice `[expr.unary.op]` ¶3. Con `decltype((…))` sale `int *`.
+      nodo-69 · `i` = lvalue de tipo `int`
+        Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `int &`.
+    nodo-71 · `a[0]` = lvalue de tipo `int`
+      El elemento está dentro del array: tiene su sitio y sigue ahí. Lo dice `[expr.sub]` ¶2. Con `decltype((…))` sale `int &`.
+      nodo-70 · `a` = lvalue de tipo `int[3]`
+        Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `int (&)[3]`.
+      nodo-72 · `0` = prvalue de tipo `int`
+        Un literal es un valor escrito a mano. No está guardado en ningún objeto. Lo dice `[expr.prim.literal]` ¶1. Con `decltype((…))` sale `int`.
+    nodo-73 · `r` = lvalue de tipo `int`
+      Tiene nombre, así que se puede volver a usar. Que se declarase con `&&` dice a qué se puede ligar, y no lo que es al nombrarlo. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `int &`.
+    nodo-75 · `std::move(r)` = xvalue de tipo `int`
+      Es un `static_cast` a `int &&`, y nada más. El objeto es el mismo y no se ha movido: solo se da permiso para vaciarlo. Lo dice `[forward]` ¶6. Con `decltype((…))` sale `int &&`.
+      nodo-74 · `std::move` = No se clasifica sola
+        Es el nombre de una función con varias versiones. Cuál de ellas es lo decide la llamada.
+      nodo-76 · `r` = lvalue de tipo `int`
+        Tiene nombre, así que se puede volver a usar. Que se declarase con `&&` dice a qué se puede ligar, y no lo que es al nombrarlo. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `int &`.
+    nodo-78 · `s.m` = lvalue de tipo `int`
+      Es una parte de un objeto que sigue ahí, así que ella también. Lo dice `[expr.ref]` ¶6. Con `decltype((…))` sale `int &`.
+      nodo-77 · `s` = lvalue de tipo `S`
+        Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `S &`.
+    nodo-83 · `S{}.m` = xvalue de tipo `int`
+      Es una parte de un objeto que se puede vaciar, así que ella también se puede vaciar. Lo dice `[expr.ref]` ¶6. Con `decltype((…))` sale `int &&`.
+      nodo-79 · `S{}` = prvalue de tipo `S`
+        Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. Lo dice `[expr.type.conv]` ¶2. Con `decltype((…))` sale `S`.
+    nodo-87 · `std::move(s).m` = xvalue de tipo `int`
+      Es una parte de un objeto que se puede vaciar, así que ella también se puede vaciar. Lo dice `[expr.ref]` ¶6. Con `decltype((…))` sale `int &&`.
+      nodo-85 · `std::move(s)` = xvalue de tipo `S`
+        Es un `static_cast` a `S &&`, y nada más. El objeto es el mismo y no se ha movido: solo se da permiso para vaciarlo. Lo dice `[forward]` ¶6. Con `decltype((…))` sale `S &&`.
+        nodo-84 · `std::move` = No se clasifica sola
+          Es el nombre de una función con varias versiones. Cuál de ellas es lo decide la llamada.
+        nodo-86 · `s` = lvalue de tipo `S`
+          Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `S &`.
+    nodo-89 · `g()` = xvalue de tipo `int`
+      La función devuelve `int &&`: habla de un objeto que ya existe y da permiso para vaciarlo. Lo dice `[expr.call]` ¶13. Con `decltype((…))` sale `int &&`.
+      nodo-88 · `g` = lvalue de tipo `int &&()`
+        Es el nombre de una función: dice de cuál se habla. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `int &&(&)()`.
+    nodo-90 · `(c ? i : 1)` = prvalue de tipo `int`
+      Los paréntesis no cambian ni el tipo ni la categoría de lo que hay dentro. Lo dice `[expr.prim.paren]` ¶1. Con `decltype((…))` sale `int`.
+      nodo-92 · `c ? i : 1` = prvalue de tipo `int`
+        Las ramas no son la misma clase de cosa, así que se calcula un valor nuevo a partir de la que toque. Lo dice `[expr.cond]` ¶6. Con `decltype((…))` sale `int`.
+        nodo-91 · `c` = lvalue de tipo `bool`
+          Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `bool &`.
+        nodo-93 · `i` = lvalue de tipo `int`
+          Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `int &`.
+        nodo-94 · `1` = prvalue de tipo `int`
+          Un literal es un valor escrito a mano. No está guardado en ningún objeto. Lo dice `[expr.prim.literal]` ¶1. Con `decltype((…))` sale `int`.
+    nodo-95 · `(c ? i : i)` = lvalue de tipo `int`
+      Los paréntesis no cambian ni el tipo ni la categoría de lo que hay dentro. Lo dice `[expr.prim.paren]` ¶1. Con `decltype((…))` sale `int &`.
+      nodo-97 · `c ? i : i` = lvalue de tipo `int`
+        Las dos ramas son un lvalue del mismo tipo, así que el resultado es uno de esos dos objetos. Lo dice `[expr.cond]` ¶5. Con `decltype((…))` sale `int &`.
+        nodo-96 · `c` = lvalue de tipo `bool`
+          Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `bool &`.
+        nodo-98 · `i` = lvalue de tipo `int`
+          Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `int &`.
+        nodo-99 · `i` = lvalue de tipo `int`
+          Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `int &`.
+    nodo-100 · `nullptr` = prvalue de tipo `std::nullptr_t`
+      Un literal es un valor escrito a mano. No está guardado en ningún objeto. Lo dice `[expr.prim.literal]` ¶1. Con `decltype((…))` sale `std::nullptr_t`.
+    nodo-102 · `i + 1` = prvalue de tipo `int`
+      El resultado es un valor recién calculado. No está en ningún objeto. Lo dice `[expr.add]` ¶1. Con `decltype((…))` sale `int`.
+      nodo-101 · `i` = lvalue de tipo `int`
+        Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `int &`.
+      nodo-103 · `1` = prvalue de tipo `int`
+        Un literal es un valor escrito a mano. No está guardado en ningún objeto. Lo dice `[expr.prim.literal]` ¶1. Con `decltype((…))` sale `int`.
+    nodo-104 · `(i, r)` = lvalue de tipo `int`
+      Los paréntesis no cambian ni el tipo ni la categoría de lo que hay dentro. Lo dice `[expr.prim.paren]` ¶1. Con `decltype((…))` sale `int &`.
+      nodo-106 · `i, r` = lvalue de tipo `int`
+        La coma tira lo de la izquierda y es exactamente lo de la derecha. Lo dice `[expr.comma]` ¶1. Con `decltype((…))` sale `int &`.
+        nodo-105 · `i` = lvalue de tipo `int`
+          Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `int &`.
+        nodo-107 · `r` = lvalue de tipo `int`
+          Tiene nombre, así que se puede volver a usar. Que se declarase con `&&` dice a qué se puede ligar, y no lo que es al nombrarlo. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `int &`.
+casilla-lvalue · La casilla de los lvalue = 31 expresiones
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Lleva a un objeto que alguien puede volver a usar, y por eso nadie lo vacía sin permiso.
+  → clasifica nodo-56: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-58: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-59: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-62: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-61: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-63: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-64: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-67: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-66: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-69: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-70: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-71: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-73: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-76: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-77: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-78: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-86: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-88: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-91: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-93: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-96: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-98: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-99: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-97: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-95: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-101: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-105: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-107: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-106: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-104: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-54: Sus dos respuestas son las de esta casilla.
+casilla-xvalue · La casilla de los xvalue = 5 expresiones
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? sí. Lleva a un objeto que ya existe, con permiso para quedarse con lo que tiene dentro.
+  → clasifica nodo-75: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-83: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-85: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-87: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-89: Sus dos respuestas son las de esta casilla.
+casilla-prvalue · La casilla de los prvalue = 13 expresiones
+  ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un valor, o la manera de hacerlo. Hasta que hace falta un sitio donde ponerlo no hay objeto.
+  → clasifica nodo-57: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-60: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-65: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-68: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-72: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-79: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-94: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-92: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-90: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-100: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-103: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-102: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-55: Sus dos respuestas son las de esta casilla.
+
+── La pregunta
+¿Cuántas de las veinte son lvalues?
+( ) 6
+( ) 8
+(x) 10
+( ) 12
+10 lvalues, 4 xvalues y 6 prvalues. Entre los lvalues hay tres que engañan: `"abc"`, que es un literal y a la vez un array guardado en memoria; `++i`, que devuelve la propia `i` ya sumada, cuando `i++` devuelve el número de antes; y `r`, que se declaró con `&&` y tiene nombre.

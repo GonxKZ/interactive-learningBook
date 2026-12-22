@@ -1,0 +1,604 @@
+{"actividad":"ejecutar","lineas":"T a = vuelta(crear());","modo":"cpp23"}
+[Seguir en `T a = vuelta(crear());`] Nace el parámetro `x` de la función con un 1. No se copia ni se mueve nada.
+     · programa objeto-1
+[Seguir en `T a = vuelta(crear());`] Nace `a` vaciando al parámetro `x` de la función: se queda con el 1 y deja un 0.
+     · cuentas objeto-1 objeto-2
+[Seguir en `T a = vuelta(crear());`] Acaba la expresión y muere el parámetro `x` de la función.
+     · objeto-1
+[Cerrar la llave] Se cierra la llave y muere `a`.
+     · programa objeto-2
+[Seguir ejecutando] El programa ya ha terminado. Cambia sus líneas para ejecutarlo otra vez.
+programa · El programa = Terminado
+  Se compila con `-std=c++23`. Ha terminado: han nacido 2 objetos de tipo `T`, con ninguna copia y 1 movimiento.
+  linea-1 · Línea 1 = `T a = vuelta(crear());`
+    En ella pasan 4 cosas, contando lo que muere.
+cuentas · Las cuentas = Ninguna copia y 1 movimiento
+  El compilador construye cada objeto en su sitio definitivo siempre que puede.
+objeto-1 · El parámetro `x` de la función = Ha muerto
+  Es de tipo `T`. Nació de un número, sin copiar ni mover nada. Otro objeto se quedó con lo que tenía. Sigue siendo un objeto entero, y morirá cuando le toque.
+objeto-2 · `a` = Ha muerto
+  Es de tipo `T`. Nació vaciando al parámetro `x` de la función.
+  → vacia objeto-1: Lo hizo su constructor de movimiento, que se queda con lo de dentro y deja un 0.
+
+{"actividad":"ejecutar","lineas":"T a = vuelta(crear());","modo":"cpp14-sin-elidir"}
+[Seguir en `T a = vuelta(crear());`] Nace el objeto 1, que la función va a devolver con un 1. No se copia ni se mueve nada.
+     · programa objeto-1
+[Seguir en `T a = vuelta(crear());`] Nace el temporal 2 vaciando al objeto 1, que la función va a devolver: se queda con el 1 y deja un 0.
+     · cuentas objeto-1 objeto-2
+[Seguir en `T a = vuelta(crear());`] La función acaba y muere el objeto 1, que la función va a devolver.
+     · objeto-1
+[Seguir en `T a = vuelta(crear());`] Nace el parámetro `x` de la función vaciando al temporal 2: se queda con el 1 y deja un 0.
+     · cuentas objeto-2 objeto-3
+[Seguir en `T a = vuelta(crear());`] Nace el temporal 4 vaciando al parámetro `x` de la función: se queda con el 1 y deja un 0.
+     · cuentas objeto-3 objeto-4
+[Seguir en `T a = vuelta(crear());`] Nace `a` vaciando al temporal 4: se queda con el 1 y deja un 0.
+     · cuentas objeto-4 objeto-5
+[Seguir en `T a = vuelta(crear());`] Acaba la expresión y muere el temporal 4.
+     · objeto-4
+[Seguir en `T a = vuelta(crear());`] Acaba la expresión y muere el parámetro `x` de la función.
+     · objeto-3
+[Seguir en `T a = vuelta(crear());`] Acaba la expresión y muere el temporal 2.
+     · objeto-2
+[Cerrar la llave] Se cierra la llave y muere `a`.
+     · programa objeto-5
+[Seguir ejecutando] El programa ya ha terminado. Cambia sus líneas para ejecutarlo otra vez.
+programa · El programa = Terminado
+  Se compila con `-std=c++14 -fno-elide-constructors`. Ha terminado: han nacido 5 objetos de tipo `T`, con ninguna copia y 4 movimientos.
+  linea-1 · Línea 1 = `T a = vuelta(crear());`
+    En ella pasan 10 cosas, contando lo que muere.
+cuentas · Las cuentas = Ninguna copia y 4 movimientos
+  Así era antes de C++17: cada valor que devolvía una función era un objeto aparte, y había que moverlo a su sitio.
+objeto-1 · El objeto 1, que la función va a devolver = Ha muerto
+  Es de tipo `T`. Nació de un número, sin copiar ni mover nada. Otro objeto se quedó con lo que tenía. Sigue siendo un objeto entero, y morirá cuando le toque.
+objeto-2 · El temporal 2 = Ha muerto
+  Es de tipo `T`. Nació vaciando al objeto 1, que la función va a devolver. Otro objeto se quedó con lo que tenía. Sigue siendo un objeto entero, y morirá cuando le toque.
+  → vacia objeto-1: Lo hizo su constructor de movimiento, que se queda con lo de dentro y deja un 0.
+objeto-3 · El parámetro `x` de la función = Ha muerto
+  Es de tipo `T`. Nació vaciando al temporal 2. Otro objeto se quedó con lo que tenía. Sigue siendo un objeto entero, y morirá cuando le toque.
+  → vacia objeto-2: Lo hizo su constructor de movimiento, que se queda con lo de dentro y deja un 0.
+objeto-4 · El temporal 4 = Ha muerto
+  Es de tipo `T`. Nació vaciando al parámetro `x` de la función. Otro objeto se quedó con lo que tenía. Sigue siendo un objeto entero, y morirá cuando le toque.
+  → vacia objeto-3: Lo hizo su constructor de movimiento, que se queda con lo de dentro y deja un 0.
+objeto-5 · `a` = Ha muerto
+  Es de tipo `T`. Nació vaciando al temporal 4.
+  → vacia objeto-4: Lo hizo su constructor de movimiento, que se queda con lo de dentro y deja un 0.
+
+{"actividad":"ejecutar","lineas":"T a(1);\nT b = a;\na = crear();\na = b;\na = 9;\na.n = 4;","modo":"cpp23"}
+[Seguir en `T a(1);`] Nace `a` con un 1. No se copia ni se mueve nada.
+     · programa objeto-1
+[Seguir en `T b = a;`] Nace `b` como copia de `a`. Ahora hay dos objetos con un 1.
+     · programa cuentas objeto-2
+[Seguir en `a = crear();`] Nace el temporal 3 con un 1. No se copia ni se mueve nada.
+     · programa objeto-3
+[Seguir en `a = crear();`] `a` ya existía y se queda con el 1 del temporal 3, que acaba con un 0.
+     · cuentas objeto-3
+[Seguir en `a = crear();`] Acaba la expresión y muere el temporal 3.
+     · objeto-3
+[Seguir en `a = b;`] `a` ya existía y pasa a valer 1, copiado de `b`.
+     · programa cuentas
+[Seguir en `a = 9;`] Nace el temporal 4 con un 9. No se copia ni se mueve nada.
+     · programa objeto-4
+[Seguir en `a = 9;`] `a` ya existía y se queda con el 9 del temporal 4, que acaba con un 0.
+     · cuentas objeto-1 objeto-4
+[Seguir en `a = 9;`] Acaba la expresión y muere el temporal 4.
+     · objeto-4
+[Seguir en `a.n = 4;`] `a` pasa a valer 4.
+     · programa objeto-1
+[Cerrar la llave] Se cierra la llave y muere `b`.
+     · objeto-2
+[Cerrar la llave] Se cierra la llave y muere `a`.
+     · programa objeto-1
+[Seguir ejecutando] El programa ya ha terminado. Cambia sus líneas para ejecutarlo otra vez.
+programa · El programa = Terminado
+  Se compila con `-std=c++23`. Ha terminado: han nacido 4 objetos de tipo `T`, con 2 copias y 2 movimientos.
+  linea-1 · Línea 1 = `T a(1);`
+    En ella pasa una cosa.
+  linea-2 · Línea 2 = `T b = a;`
+    En ella pasa una cosa.
+  linea-3 · Línea 3 = `a = crear();`
+    En ella pasan 3 cosas, contando lo que muere.
+  linea-4 · Línea 4 = `a = b;`
+    En ella pasa una cosa.
+  linea-5 · Línea 5 = `a = 9;`
+    En ella pasan 3 cosas, contando lo que muere.
+  linea-6 · Línea 6 = `a.n = 4;`
+    En ella pasan 3 cosas, contando lo que muere.
+cuentas · Las cuentas = 2 copias y 2 movimientos
+  El compilador construye cada objeto en su sitio definitivo siempre que puede.
+objeto-1 · `a` = Ha muerto
+  Es de tipo `T`. Nació de un número, sin copiar ni mover nada.
+objeto-2 · `b` = Ha muerto
+  Es de tipo `T`. Nació como copia de `a`.
+  → copia objeto-1: Lo hizo su constructor de copia, y el original se quedó igual.
+objeto-3 · El temporal 3 = Ha muerto
+  Es de tipo `T`. Nació de un número, sin copiar ni mover nada. Otro objeto se quedó con lo que tenía. Sigue siendo un objeto entero, y morirá cuando le toque.
+objeto-4 · El temporal 4 = Ha muerto
+  Es de tipo `T`. Nació de un número, sin copiar ni mover nada. Otro objeto se quedó con lo que tenía. Sigue siendo un objeto entero, y morirá cuando le toque.
+
+{"actividad":"ejecutar","lineas":"T a(1);\nT b = a;\na = crear();\na = b;\na = 9;\na.n = 4;","modo":"cpp14-sin-elidir"}
+[Seguir en `T a(1);`] Nace `a` con un 1. No se copia ni se mueve nada.
+     · programa objeto-1
+[Seguir en `T b = a;`] Nace `b` como copia de `a`. Ahora hay dos objetos con un 1.
+     · programa cuentas objeto-2
+[Seguir en `a = crear();`] Nace el objeto 3, que la función va a devolver con un 1. No se copia ni se mueve nada.
+     · programa objeto-3
+[Seguir en `a = crear();`] Nace el temporal 4 vaciando al objeto 3, que la función va a devolver: se queda con el 1 y deja un 0.
+     · cuentas objeto-3 objeto-4
+[Seguir en `a = crear();`] La función acaba y muere el objeto 3, que la función va a devolver.
+     · objeto-3
+[Seguir en `a = crear();`] `a` ya existía y se queda con el 1 del temporal 4, que acaba con un 0.
+     · cuentas objeto-4
+[Seguir en `a = crear();`] Acaba la expresión y muere el temporal 4.
+     · objeto-4
+[Seguir en `a = b;`] `a` ya existía y pasa a valer 1, copiado de `b`.
+     · programa cuentas
+[Seguir en `a = 9;`] Nace el temporal 5 con un 9. No se copia ni se mueve nada.
+     · programa objeto-5
+[Seguir en `a = 9;`] `a` ya existía y se queda con el 9 del temporal 5, que acaba con un 0.
+     · cuentas objeto-1 objeto-5
+[Seguir en `a = 9;`] Acaba la expresión y muere el temporal 5.
+     · objeto-5
+[Seguir en `a.n = 4;`] `a` pasa a valer 4.
+     · programa objeto-1
+[Cerrar la llave] Se cierra la llave y muere `b`.
+     · objeto-2
+[Cerrar la llave] Se cierra la llave y muere `a`.
+     · programa objeto-1
+[Seguir ejecutando] El programa ya ha terminado. Cambia sus líneas para ejecutarlo otra vez.
+programa · El programa = Terminado
+  Se compila con `-std=c++14 -fno-elide-constructors`. Ha terminado: han nacido 5 objetos de tipo `T`, con 2 copias y 3 movimientos.
+  linea-1 · Línea 1 = `T a(1);`
+    En ella pasa una cosa.
+  linea-2 · Línea 2 = `T b = a;`
+    En ella pasa una cosa.
+  linea-3 · Línea 3 = `a = crear();`
+    En ella pasan 5 cosas, contando lo que muere.
+  linea-4 · Línea 4 = `a = b;`
+    En ella pasa una cosa.
+  linea-5 · Línea 5 = `a = 9;`
+    En ella pasan 3 cosas, contando lo que muere.
+  linea-6 · Línea 6 = `a.n = 4;`
+    En ella pasan 3 cosas, contando lo que muere.
+cuentas · Las cuentas = 2 copias y 3 movimientos
+  Así era antes de C++17: cada valor que devolvía una función era un objeto aparte, y había que moverlo a su sitio.
+objeto-1 · `a` = Ha muerto
+  Es de tipo `T`. Nació de un número, sin copiar ni mover nada.
+objeto-2 · `b` = Ha muerto
+  Es de tipo `T`. Nació como copia de `a`.
+  → copia objeto-1: Lo hizo su constructor de copia, y el original se quedó igual.
+objeto-3 · El objeto 3, que la función va a devolver = Ha muerto
+  Es de tipo `T`. Nació de un número, sin copiar ni mover nada. Otro objeto se quedó con lo que tenía. Sigue siendo un objeto entero, y morirá cuando le toque.
+objeto-4 · El temporal 4 = Ha muerto
+  Es de tipo `T`. Nació vaciando al objeto 3, que la función va a devolver. Otro objeto se quedó con lo que tenía. Sigue siendo un objeto entero, y morirá cuando le toque.
+  → vacia objeto-3: Lo hizo su constructor de movimiento, que se queda con lo de dentro y deja un 0.
+objeto-5 · El temporal 5 = Ha muerto
+  Es de tipo `T`. Nació de un número, sin copiar ni mover nada. Otro objeto se quedó con lo que tenía. Sigue siendo un objeto entero, y morirá cuando le toque.
+
+{"actividad":"ejecutar","lineas":"T&& r = std::move(crear());\nint n = r.n;","modo":"cpp23"}
+[Seguir en `T&& r = std::move(crear());`] Nace el temporal 1 con un 1. No se copia ni se mueve nada.
+     · programa objeto-1
+[Seguir en `T&& r = std::move(crear());`] `std::move` no cambia nada. Devuelve una referencia al temporal 1, y quien la reciba tiene permiso para vaciarlo.
+[Seguir en `T&& r = std::move(crear());`] `r` se liga al temporal 1. No nace ningún objeto: es otra manera de llegar al mismo.
+     · referencia-r
+[Seguir en `T&& r = std::move(crear());`] Acaba la expresión y muere el temporal 1.
+     · objeto-1 referencia-r
+[Seguir en `int n = r.n;`] Aquí se usa el temporal 1, que ya ha muerto. La norma no dice qué pasa a partir de este punto (`[basic.life]` ¶7).
+     · programa
+[Seguir ejecutando] El programa ya ha terminado. Cambia sus líneas para ejecutarlo otra vez.
+programa · El programa = Terminado
+  Se compila con `-std=c++23`. Ha terminado: ha nacido 1 objeto de tipo `T`, con ninguna copia y ningún movimiento.
+  linea-1 · Línea 1 = `T&& r = std::move(crear());`
+    En ella pasan 4 cosas, contando lo que muere.
+  linea-2 · Línea 2 = `int n = r.n;`
+    En ella pasa una cosa.
+cuentas · Las cuentas = Ninguna copia y ningún movimiento
+  El compilador construye cada objeto en su sitio definitivo siempre que puede.
+objeto-1 · El temporal 1 = Ha muerto
+  Es de tipo `T`. Nació de un número, sin copiar ni mover nada.
+referencia-r · La referencia `r` = Lleva a un objeto muerto
+  El objeto ha muerto y la referencia sigue escrita. Usarla ya no tiene un resultado que la norma defina.
+  → apunta objeto-1: Lleva al objeto entero.
+
+{"actividad":"ejecutar","lineas":"T&& r = std::move(crear());\nint n = r.n;","modo":"cpp14-sin-elidir"}
+[Seguir en `T&& r = std::move(crear());`] Nace el objeto 1, que la función va a devolver con un 1. No se copia ni se mueve nada.
+     · programa objeto-1
+[Seguir en `T&& r = std::move(crear());`] Nace el temporal 2 vaciando al objeto 1, que la función va a devolver: se queda con el 1 y deja un 0.
+     · cuentas objeto-1 objeto-2
+[Seguir en `T&& r = std::move(crear());`] La función acaba y muere el objeto 1, que la función va a devolver.
+     · objeto-1
+[Seguir en `T&& r = std::move(crear());`] `std::move` no cambia nada. Devuelve una referencia al temporal 2, y quien la reciba tiene permiso para vaciarlo.
+[Seguir en `T&& r = std::move(crear());`] `r` se liga al temporal 2. No nace ningún objeto: es otra manera de llegar al mismo.
+     · referencia-r
+[Seguir en `T&& r = std::move(crear());`] Acaba la expresión y muere el temporal 2.
+     · objeto-2 referencia-r
+[Seguir en `int n = r.n;`] Aquí se usa el temporal 2, que ya ha muerto. La norma no dice qué pasa a partir de este punto (`[basic.life]` ¶7).
+     · programa
+[Seguir ejecutando] El programa ya ha terminado. Cambia sus líneas para ejecutarlo otra vez.
+programa · El programa = Terminado
+  Se compila con `-std=c++14 -fno-elide-constructors`. Ha terminado: han nacido 2 objetos de tipo `T`, con ninguna copia y 1 movimiento.
+  linea-1 · Línea 1 = `T&& r = std::move(crear());`
+    En ella pasan 6 cosas, contando lo que muere.
+  linea-2 · Línea 2 = `int n = r.n;`
+    En ella pasa una cosa.
+cuentas · Las cuentas = Ninguna copia y 1 movimiento
+  Así era antes de C++17: cada valor que devolvía una función era un objeto aparte, y había que moverlo a su sitio.
+objeto-1 · El objeto 1, que la función va a devolver = Ha muerto
+  Es de tipo `T`. Nació de un número, sin copiar ni mover nada. Otro objeto se quedó con lo que tenía. Sigue siendo un objeto entero, y morirá cuando le toque.
+objeto-2 · El temporal 2 = Ha muerto
+  Es de tipo `T`. Nació vaciando al objeto 1, que la función va a devolver.
+  → vacia objeto-1: Lo hizo su constructor de movimiento, que se queda con lo de dentro y deja un 0.
+referencia-r · La referencia `r` = Lleva a un objeto muerto
+  El objeto ha muerto y la referencia sigue escrita. Usarla ya no tiene un resultado que la norma defina.
+  → apunta objeto-2: Lleva al objeto entero.
+
+{"actividad":"ejecutar","lineas":"const int& r = crear().n;\nint n = r + 1;","modo":"cpp23"}
+[Seguir en `const int& r = crear().n;`] Nace el temporal 1 con un 1. No se copia ni se mueve nada.
+     · programa objeto-1
+[Seguir en `const int& r = crear().n;`] `r` se liga al `n` del temporal 1, que iba a morir en el `;`. Ahora vivirá lo que viva `r` (`[class.temporary]` ¶6).
+     · referencia-r
+[Seguir en `int n = r + 1;`] Nace `n` con un 2. No se copia ni se mueve nada.
+     · programa objeto-2
+[Cerrar la llave] Se cierra la llave y muere `n`.
+     · objeto-2
+[Cerrar la llave] Se cierra la llave y muere el temporal 1.
+     · programa objeto-1 referencia-r
+[Seguir ejecutando] El programa ya ha terminado. Cambia sus líneas para ejecutarlo otra vez.
+programa · El programa = Terminado
+  Se compila con `-std=c++23`. Ha terminado: ha nacido 1 objeto de tipo `T`, con ninguna copia y ningún movimiento.
+  linea-1 · Línea 1 = `const int& r = crear().n;`
+    En ella pasan 2 cosas, contando lo que muere.
+  linea-2 · Línea 2 = `int n = r + 1;`
+    En ella pasan 3 cosas, contando lo que muere.
+cuentas · Las cuentas = Ninguna copia y ningún movimiento
+  El compilador construye cada objeto en su sitio definitivo siempre que puede.
+objeto-1 · El temporal 1 = Ha muerto
+  Es de tipo `T`. Nació de un número, sin copiar ni mover nada.
+objeto-2 · `n` = Ha muerto
+  Es de tipo `int`. Nació de un número, sin copiar ni mover nada.
+referencia-r · La referencia `r` = Lleva a un objeto muerto
+  El objeto ha muerto y la referencia sigue escrita. Usarla ya no tiene un resultado que la norma defina.
+  → apunta objeto-1: Lleva a su miembro `n`.
+
+{"actividad":"ejecutar","lineas":"const int& r = crear().n;\nint n = r + 1;","modo":"cpp14-sin-elidir"}
+[Seguir en `const int& r = crear().n;`] Nace el objeto 1, que la función va a devolver con un 1. No se copia ni se mueve nada.
+     · programa objeto-1
+[Seguir en `const int& r = crear().n;`] Nace el temporal 2 vaciando al objeto 1, que la función va a devolver: se queda con el 1 y deja un 0.
+     · cuentas objeto-1 objeto-2
+[Seguir en `const int& r = crear().n;`] La función acaba y muere el objeto 1, que la función va a devolver.
+     · objeto-1
+[Seguir en `const int& r = crear().n;`] `r` se liga al `n` del temporal 2, que iba a morir en el `;`. Ahora vivirá lo que viva `r` (`[class.temporary]` ¶6).
+     · referencia-r
+[Seguir en `int n = r + 1;`] Nace `n` con un 2. No se copia ni se mueve nada.
+     · programa objeto-3
+[Cerrar la llave] Se cierra la llave y muere `n`.
+     · objeto-3
+[Cerrar la llave] Se cierra la llave y muere el temporal 2.
+     · programa objeto-2 referencia-r
+[Seguir ejecutando] El programa ya ha terminado. Cambia sus líneas para ejecutarlo otra vez.
+programa · El programa = Terminado
+  Se compila con `-std=c++14 -fno-elide-constructors`. Ha terminado: han nacido 2 objetos de tipo `T`, con ninguna copia y 1 movimiento.
+  linea-1 · Línea 1 = `const int& r = crear().n;`
+    En ella pasan 4 cosas, contando lo que muere.
+  linea-2 · Línea 2 = `int n = r + 1;`
+    En ella pasan 3 cosas, contando lo que muere.
+cuentas · Las cuentas = Ninguna copia y 1 movimiento
+  Así era antes de C++17: cada valor que devolvía una función era un objeto aparte, y había que moverlo a su sitio.
+objeto-1 · El objeto 1, que la función va a devolver = Ha muerto
+  Es de tipo `T`. Nació de un número, sin copiar ni mover nada. Otro objeto se quedó con lo que tenía. Sigue siendo un objeto entero, y morirá cuando le toque.
+objeto-2 · El temporal 2 = Ha muerto
+  Es de tipo `T`. Nació vaciando al objeto 1, que la función va a devolver.
+  → vacia objeto-1: Lo hizo su constructor de movimiento, que se queda con lo de dentro y deja un 0.
+objeto-3 · `n` = Ha muerto
+  Es de tipo `int`. Nació de un número, sin copiar ni mover nada.
+referencia-r · La referencia `r` = Lleva a un objeto muerto
+  El objeto ha muerto y la referencia sigue escrita. Usarla ya no tiene un resultado que la norma defina.
+  → apunta objeto-2: Lleva a su miembro `n`.
+
+{"actividad":"ejecutar","lineas":"int n = guardar(crear());\nint m = gastar(crear());\n++n;\nn += m;","modo":"cpp23"}
+[Seguir en `int n = guardar(crear());`] Nace el parámetro `x` de la función con un 1. No se copia ni se mueve nada.
+     · programa objeto-1
+[Seguir en `int n = guardar(crear());`] Nace `n` con un 1. No se copia ni se mueve nada.
+     · objeto-2
+[Seguir en `int n = guardar(crear());`] Acaba la expresión y muere el parámetro `x` de la función.
+     · objeto-1
+[Seguir en `int m = gastar(crear());`] Nace el temporal 3 con un 1. No se copia ni se mueve nada.
+     · programa objeto-3
+[Seguir en `int m = gastar(crear());`] Nace la variable `dentro` de la función vaciando al temporal 3: se queda con el 1 y deja un 0.
+     · cuentas objeto-3 objeto-4
+[Seguir en `int m = gastar(crear());`] La función acaba y muere la variable `dentro` de la función.
+     · objeto-4
+[Seguir en `int m = gastar(crear());`] Nace `m` con un 1. No se copia ni se mueve nada.
+     · objeto-5
+[Seguir en `int m = gastar(crear());`] Acaba la expresión y muere el temporal 3.
+     · objeto-3
+[Seguir en `++n;`] `n` pasa a valer 2.
+     · programa objeto-2
+[Seguir en `n += m;`] `n` pasa a valer 3.
+     · programa objeto-2
+[Cerrar la llave] Se cierra la llave y muere `m`.
+     · objeto-5
+[Cerrar la llave] Se cierra la llave y muere `n`.
+     · programa objeto-2
+[Seguir ejecutando] El programa ya ha terminado. Cambia sus líneas para ejecutarlo otra vez.
+programa · El programa = Terminado
+  Se compila con `-std=c++23`. Ha terminado: han nacido 3 objetos de tipo `T`, con ninguna copia y 1 movimiento.
+  linea-1 · Línea 1 = `int n = guardar(crear());`
+    En ella pasan 3 cosas, contando lo que muere.
+  linea-2 · Línea 2 = `int m = gastar(crear());`
+    En ella pasan 5 cosas, contando lo que muere.
+  linea-3 · Línea 3 = `++n;`
+    En ella pasa una cosa.
+  linea-4 · Línea 4 = `n += m;`
+    En ella pasan 3 cosas, contando lo que muere.
+cuentas · Las cuentas = Ninguna copia y 1 movimiento
+  El compilador construye cada objeto en su sitio definitivo siempre que puede.
+objeto-1 · El parámetro `x` de la función = Ha muerto
+  Es de tipo `T`. Nació de un número, sin copiar ni mover nada.
+objeto-2 · `n` = Ha muerto
+  Es de tipo `int`. Nació de un número, sin copiar ni mover nada.
+objeto-3 · El temporal 3 = Ha muerto
+  Es de tipo `T`. Nació de un número, sin copiar ni mover nada. Otro objeto se quedó con lo que tenía. Sigue siendo un objeto entero, y morirá cuando le toque.
+objeto-4 · La variable `dentro` de la función = Ha muerto
+  Es de tipo `T`. Nació vaciando al temporal 3.
+  → vacia objeto-3: Lo hizo su constructor de movimiento, que se queda con lo de dentro y deja un 0.
+objeto-5 · `m` = Ha muerto
+  Es de tipo `int`. Nació de un número, sin copiar ni mover nada.
+
+{"actividad":"ejecutar","lineas":"int n = guardar(crear());\nint m = gastar(crear());\n++n;\nn += m;","modo":"cpp14-sin-elidir"}
+[Seguir en `int n = guardar(crear());`] Nace el objeto 1, que la función va a devolver con un 1. No se copia ni se mueve nada.
+     · programa objeto-1
+[Seguir en `int n = guardar(crear());`] Nace el temporal 2 vaciando al objeto 1, que la función va a devolver: se queda con el 1 y deja un 0.
+     · cuentas objeto-1 objeto-2
+[Seguir en `int n = guardar(crear());`] La función acaba y muere el objeto 1, que la función va a devolver.
+     · objeto-1
+[Seguir en `int n = guardar(crear());`] Nace el parámetro `x` de la función vaciando al temporal 2: se queda con el 1 y deja un 0.
+     · cuentas objeto-2 objeto-3
+[Seguir en `int n = guardar(crear());`] Nace `n` con un 1. No se copia ni se mueve nada.
+     · objeto-4
+[Seguir en `int n = guardar(crear());`] Acaba la expresión y muere el parámetro `x` de la función.
+     · objeto-3
+[Seguir en `int n = guardar(crear());`] Acaba la expresión y muere el temporal 2.
+     · objeto-2
+[Seguir en `int m = gastar(crear());`] Nace el objeto 5, que la función va a devolver con un 1. No se copia ni se mueve nada.
+     · programa objeto-5
+[Seguir en `int m = gastar(crear());`] Nace el temporal 6 vaciando al objeto 5, que la función va a devolver: se queda con el 1 y deja un 0.
+     · cuentas objeto-5 objeto-6
+[Seguir en `int m = gastar(crear());`] La función acaba y muere el objeto 5, que la función va a devolver.
+     · objeto-5
+[Seguir en `int m = gastar(crear());`] Nace la variable `dentro` de la función vaciando al temporal 6: se queda con el 1 y deja un 0.
+     · cuentas objeto-6 objeto-7
+[Seguir en `int m = gastar(crear());`] La función acaba y muere la variable `dentro` de la función.
+     · objeto-7
+[Seguir en `int m = gastar(crear());`] Nace `m` con un 1. No se copia ni se mueve nada.
+     · objeto-8
+[Seguir en `int m = gastar(crear());`] Acaba la expresión y muere el temporal 6.
+     · objeto-6
+[Seguir en `++n;`] `n` pasa a valer 2.
+     · programa objeto-4
+[Seguir en `n += m;`] `n` pasa a valer 3.
+     · programa objeto-4
+[Cerrar la llave] Se cierra la llave y muere `m`.
+     · objeto-8
+[Cerrar la llave] Se cierra la llave y muere `n`.
+     · programa objeto-4
+[Seguir ejecutando] El programa ya ha terminado. Cambia sus líneas para ejecutarlo otra vez.
+programa · El programa = Terminado
+  Se compila con `-std=c++14 -fno-elide-constructors`. Ha terminado: han nacido 6 objetos de tipo `T`, con ninguna copia y 4 movimientos.
+  linea-1 · Línea 1 = `int n = guardar(crear());`
+    En ella pasan 7 cosas, contando lo que muere.
+  linea-2 · Línea 2 = `int m = gastar(crear());`
+    En ella pasan 7 cosas, contando lo que muere.
+  linea-3 · Línea 3 = `++n;`
+    En ella pasa una cosa.
+  linea-4 · Línea 4 = `n += m;`
+    En ella pasan 3 cosas, contando lo que muere.
+cuentas · Las cuentas = Ninguna copia y 4 movimientos
+  Así era antes de C++17: cada valor que devolvía una función era un objeto aparte, y había que moverlo a su sitio.
+objeto-1 · El objeto 1, que la función va a devolver = Ha muerto
+  Es de tipo `T`. Nació de un número, sin copiar ni mover nada. Otro objeto se quedó con lo que tenía. Sigue siendo un objeto entero, y morirá cuando le toque.
+objeto-2 · El temporal 2 = Ha muerto
+  Es de tipo `T`. Nació vaciando al objeto 1, que la función va a devolver. Otro objeto se quedó con lo que tenía. Sigue siendo un objeto entero, y morirá cuando le toque.
+  → vacia objeto-1: Lo hizo su constructor de movimiento, que se queda con lo de dentro y deja un 0.
+objeto-3 · El parámetro `x` de la función = Ha muerto
+  Es de tipo `T`. Nació vaciando al temporal 2.
+  → vacia objeto-2: Lo hizo su constructor de movimiento, que se queda con lo de dentro y deja un 0.
+objeto-4 · `n` = Ha muerto
+  Es de tipo `int`. Nació de un número, sin copiar ni mover nada.
+objeto-5 · El objeto 5, que la función va a devolver = Ha muerto
+  Es de tipo `T`. Nació de un número, sin copiar ni mover nada. Otro objeto se quedó con lo que tenía. Sigue siendo un objeto entero, y morirá cuando le toque.
+objeto-6 · El temporal 6 = Ha muerto
+  Es de tipo `T`. Nació vaciando al objeto 5, que la función va a devolver. Otro objeto se quedó con lo que tenía. Sigue siendo un objeto entero, y morirá cuando le toque.
+  → vacia objeto-5: Lo hizo su constructor de movimiento, que se queda con lo de dentro y deja un 0.
+objeto-7 · La variable `dentro` de la función = Ha muerto
+  Es de tipo `T`. Nació vaciando al temporal 6.
+  → vacia objeto-6: Lo hizo su constructor de movimiento, que se queda con lo de dentro y deja un 0.
+objeto-8 · `m` = Ha muerto
+  Es de tipo `int`. Nació de un número, sin copiar ni mover nada.
+
+{"actividad":"ejecutar","lineas":"const T a(1);\na = crear();","modo":"cpp23"}
+[Seguir en `a = crear();`] La línea 2 no compila. Ningún `operator=` admite esos operandos. Lo dice `[over.match.oper]` ¶2.
+     · programa
+[Seguir en `a = crear();`] El programa ya ha terminado. Cambia sus líneas para ejecutarlo otra vez.
+programa · El programa = Parado
+  Se compila con `-std=c++23`. La línea 2 no compila. Ningún `operator=` admite esos operandos. Lo dice `[over.match.oper]` ¶2.
+  linea-1 · Línea 1 = `const T a(1);`
+    Todavía no se ha llegado a ella.
+  linea-2 · Línea 2 = `a = crear();`
+    La línea 2 no compila. Ningún `operator=` admite esos operandos. Lo dice `[over.match.oper]` ¶2.
+cuentas · Las cuentas = Ninguna copia y ningún movimiento
+  El compilador construye cada objeto en su sitio definitivo siempre que puede.
+
+{"actividad":"ejecutar","lineas":"const T a(1);\na = crear();","modo":"cpp14-sin-elidir"}
+[Seguir en `a = crear();`] La línea 2 no compila. Ningún `operator=` admite esos operandos. Lo dice `[over.match.oper]` ¶2.
+     · programa
+[Seguir en `a = crear();`] El programa ya ha terminado. Cambia sus líneas para ejecutarlo otra vez.
+programa · El programa = Parado
+  Se compila con `-std=c++14 -fno-elide-constructors`. La línea 2 no compila. Ningún `operator=` admite esos operandos. Lo dice `[over.match.oper]` ¶2.
+  linea-1 · Línea 1 = `const T a(1);`
+    Todavía no se ha llegado a ella.
+  linea-2 · Línea 2 = `a = crear();`
+    La línea 2 no compila. Ningún `operator=` admite esos operandos. Lo dice `[over.match.oper]` ¶2.
+cuentas · Las cuentas = Ninguna copia y ningún movimiento
+  Así era antes de C++17: cada valor que devolvía una función era un objeto aparte, y había que moverlo a su sitio.
+
+{"actividad":"ejecutar","lineas":"T a = mirar(crear()) + mirar(crear());","modo":"cpp23"}
+[Seguir en `T a = mirar(crear()) + mirar(crear());`] Nace el temporal 1 con un 1. No se copia ni se mueve nada.
+     · programa objeto-1
+[Seguir en `T a = mirar(crear()) + mirar(crear());`] Nace el temporal 2 con un 1. No se copia ni se mueve nada.
+     · objeto-2
+[Seguir en `T a = mirar(crear()) + mirar(crear());`] La mesa se para en la línea 1. La norma no dice qué lado se calcula antes, y aquí importa. Sepáralo en dos líneas. Lo dice `[intro.execution]` ¶10.
+     · programa
+[Seguir en `T a = mirar(crear()) + mirar(crear());`] El programa ya ha terminado. Cambia sus líneas para ejecutarlo otra vez.
+programa · El programa = Parado
+  Se compila con `-std=c++23`. La mesa se para en la línea 1. La norma no dice qué lado se calcula antes, y aquí importa. Sepáralo en dos líneas. Lo dice `[intro.execution]` ¶10.
+  linea-1 · Línea 1 = `T a = mirar(crear()) + mirar(crear());`
+    La mesa se para en la línea 1. La norma no dice qué lado se calcula antes, y aquí importa. Sepáralo en dos líneas. Lo dice `[intro.execution]` ¶10.
+cuentas · Las cuentas = Ninguna copia y ningún movimiento
+  El compilador construye cada objeto en su sitio definitivo siempre que puede.
+objeto-1 · El temporal 1 = Vive y vale 1
+  Es de tipo `T`. Nació de un número, sin copiar ni mover nada.
+objeto-2 · El temporal 2 = Vive y vale 1
+  Es de tipo `T`. Nació de un número, sin copiar ni mover nada.
+
+{"actividad":"ejecutar","lineas":"T a = mirar(crear()) + mirar(crear());","modo":"cpp14-sin-elidir"}
+[Seguir en `T a = mirar(crear()) + mirar(crear());`] Nace el objeto 1, que la función va a devolver con un 1. No se copia ni se mueve nada.
+     · programa objeto-1
+[Seguir en `T a = mirar(crear()) + mirar(crear());`] Nace el temporal 2 vaciando al objeto 1, que la función va a devolver: se queda con el 1 y deja un 0.
+     · cuentas objeto-1 objeto-2
+[Seguir en `T a = mirar(crear()) + mirar(crear());`] La función acaba y muere el objeto 1, que la función va a devolver.
+     · objeto-1
+[Seguir en `T a = mirar(crear()) + mirar(crear());`] Nace el objeto 3, que la función va a devolver con un 1. No se copia ni se mueve nada.
+     · objeto-3
+[Seguir en `T a = mirar(crear()) + mirar(crear());`] Nace el temporal 4 vaciando al objeto 3, que la función va a devolver: se queda con el 1 y deja un 0.
+     · cuentas objeto-3 objeto-4
+[Seguir en `T a = mirar(crear()) + mirar(crear());`] La función acaba y muere el objeto 3, que la función va a devolver.
+     · objeto-3
+[Seguir en `T a = mirar(crear()) + mirar(crear());`] La mesa se para en la línea 1. La norma no dice qué lado se calcula antes, y aquí importa. Sepáralo en dos líneas. Lo dice `[intro.execution]` ¶10.
+     · programa
+[Seguir en `T a = mirar(crear()) + mirar(crear());`] El programa ya ha terminado. Cambia sus líneas para ejecutarlo otra vez.
+programa · El programa = Parado
+  Se compila con `-std=c++14 -fno-elide-constructors`. La mesa se para en la línea 1. La norma no dice qué lado se calcula antes, y aquí importa. Sepáralo en dos líneas. Lo dice `[intro.execution]` ¶10.
+  linea-1 · Línea 1 = `T a = mirar(crear()) + mirar(crear());`
+    La mesa se para en la línea 1. La norma no dice qué lado se calcula antes, y aquí importa. Sepáralo en dos líneas. Lo dice `[intro.execution]` ¶10.
+cuentas · Las cuentas = Ninguna copia y 2 movimientos
+  Así era antes de C++17: cada valor que devolvía una función era un objeto aparte, y había que moverlo a su sitio.
+objeto-1 · El objeto 1, que la función va a devolver = Ha muerto
+  Es de tipo `T`. Nació de un número, sin copiar ni mover nada. Otro objeto se quedó con lo que tenía. Sigue siendo un objeto entero, y morirá cuando le toque.
+objeto-2 · El temporal 2 = Vive y vale 1
+  Es de tipo `T`. Nació vaciando al objeto 1, que la función va a devolver.
+  → vacia objeto-1: Lo hizo su constructor de movimiento, que se queda con lo de dentro y deja un 0.
+objeto-3 · El objeto 3, que la función va a devolver = Ha muerto
+  Es de tipo `T`. Nació de un número, sin copiar ni mover nada. Otro objeto se quedó con lo que tenía. Sigue siendo un objeto entero, y morirá cuando le toque.
+objeto-4 · El temporal 4 = Vive y vale 1
+  Es de tipo `T`. Nació vaciando al objeto 3, que la función va a devolver.
+  → vacia objeto-3: Lo hizo su constructor de movimiento, que se queda con lo de dentro y deja un 0.
+
+{"actividad":"ejecutar","lineas":"T a;","modo":"cpp23"}
+[Seguir en `T a;`] La mesa se para en la línea 1. Dale un valor a `a`, como en `T a = crear();`.
+     · programa
+[Seguir en `T a;`] El programa ya ha terminado. Cambia sus líneas para ejecutarlo otra vez.
+programa · El programa = Parado
+  Se compila con `-std=c++23`. La mesa se para en la línea 1. Dale un valor a `a`, como en `T a = crear();`.
+  linea-1 · Línea 1 = `T a;`
+    La mesa se para en la línea 1. Dale un valor a `a`, como en `T a = crear();`.
+cuentas · Las cuentas = Ninguna copia y ningún movimiento
+  El compilador construye cada objeto en su sitio definitivo siempre que puede.
+
+{"actividad":"ejecutar","lineas":"T a;","modo":"cpp14-sin-elidir"}
+[Seguir en `T a;`] La mesa se para en la línea 1. Dale un valor a `a`, como en `T a = crear();`.
+     · programa
+[Seguir en `T a;`] El programa ya ha terminado. Cambia sus líneas para ejecutarlo otra vez.
+programa · El programa = Parado
+  Se compila con `-std=c++14 -fno-elide-constructors`. La mesa se para en la línea 1. Dale un valor a `a`, como en `T a = crear();`.
+  linea-1 · Línea 1 = `T a;`
+    La mesa se para en la línea 1. Dale un valor a `a`, como en `T a = crear();`.
+cuentas · Las cuentas = Ninguna copia y ningún movimiento
+  Así era antes de C++17: cada valor que devolvía una función era un objeto aparte, y había que moverlo a su sitio.
+
+{"actividad":"ejecutar","lineas":"T a(1);\nT a(2);","modo":"cpp23"}
+[Seguir en `T a(2);`] La línea 2 no compila. `a` ya está declarado. Lo dice `[basic.scope.scope]` ¶5.
+     · programa
+[Seguir en `T a(2);`] El programa ya ha terminado. Cambia sus líneas para ejecutarlo otra vez.
+programa · El programa = Parado
+  Se compila con `-std=c++23`. La línea 2 no compila. `a` ya está declarado. Lo dice `[basic.scope.scope]` ¶5.
+  linea-1 · Línea 1 = `T a(1);`
+    Todavía no se ha llegado a ella.
+  linea-2 · Línea 2 = `T a(2);`
+    La línea 2 no compila. `a` ya está declarado. Lo dice `[basic.scope.scope]` ¶5.
+cuentas · Las cuentas = Ninguna copia y ningún movimiento
+  El compilador construye cada objeto en su sitio definitivo siempre que puede.
+
+{"actividad":"ejecutar","lineas":"T a(1);\nT a(2);","modo":"cpp14-sin-elidir"}
+[Seguir en `T a(2);`] La línea 2 no compila. `a` ya está declarado. Lo dice `[basic.scope.scope]` ¶5.
+     · programa
+[Seguir en `T a(2);`] El programa ya ha terminado. Cambia sus líneas para ejecutarlo otra vez.
+programa · El programa = Parado
+  Se compila con `-std=c++14 -fno-elide-constructors`. La línea 2 no compila. `a` ya está declarado. Lo dice `[basic.scope.scope]` ¶5.
+  linea-1 · Línea 1 = `T a(1);`
+    Todavía no se ha llegado a ella.
+  linea-2 · Línea 2 = `T a(2);`
+    La línea 2 no compila. `a` ya está declarado. Lo dice `[basic.scope.scope]` ¶5.
+cuentas · Las cuentas = Ninguna copia y ningún movimiento
+  Así era antes de C++17: cada valor que devolvía una función era un objeto aparte, y había que moverlo a su sitio.
+
+{"actividad":"ejecutar","lineas":"T& r = crear();","modo":"cpp23"}
+[Seguir en `T& r = crear();`] La línea 1 no compila. `r` es de tipo `T &`, y eso no admite un prvalue de tipo `T`. Lo dice `[dcl.init.ref]` ¶5.
+     · programa
+[Seguir en `T& r = crear();`] El programa ya ha terminado. Cambia sus líneas para ejecutarlo otra vez.
+programa · El programa = Parado
+  Se compila con `-std=c++23`. La línea 1 no compila. `r` es de tipo `T &`, y eso no admite un prvalue de tipo `T`. Lo dice `[dcl.init.ref]` ¶5.
+  linea-1 · Línea 1 = `T& r = crear();`
+    La línea 1 no compila. `r` es de tipo `T &`, y eso no admite un prvalue de tipo `T`. Lo dice `[dcl.init.ref]` ¶5.
+cuentas · Las cuentas = Ninguna copia y ningún movimiento
+  El compilador construye cada objeto en su sitio definitivo siempre que puede.
+
+{"actividad":"ejecutar","lineas":"T& r = crear();","modo":"cpp14-sin-elidir"}
+[Seguir en `T& r = crear();`] La línea 1 no compila. `r` es de tipo `T &`, y eso no admite un prvalue de tipo `T`. Lo dice `[dcl.init.ref]` ¶5.
+     · programa
+[Seguir en `T& r = crear();`] El programa ya ha terminado. Cambia sus líneas para ejecutarlo otra vez.
+programa · El programa = Parado
+  Se compila con `-std=c++14 -fno-elide-constructors`. La línea 1 no compila. `r` es de tipo `T &`, y eso no admite un prvalue de tipo `T`. Lo dice `[dcl.init.ref]` ¶5.
+  linea-1 · Línea 1 = `T& r = crear();`
+    La línea 1 no compila. `r` es de tipo `T &`, y eso no admite un prvalue de tipo `T`. Lo dice `[dcl.init.ref]` ¶5.
+cuentas · Las cuentas = Ninguna copia y ningún movimiento
+  Así era antes de C++17: cada valor que devolvía una función era un objeto aparte, y había que moverlo a su sitio.
+
+{"actividad":"ejecutar","lineas":"if (true) {}","modo":"cpp23"}
+[Seguir en `if (true) {}`] La línea 1 no compila. Aquí va un valor, y `if` no puede empezar uno.
+     · programa
+[Seguir en `if (true) {}`] El programa ya ha terminado. Cambia sus líneas para ejecutarlo otra vez.
+programa · El programa = Parado
+  Se compila con `-std=c++23`. La línea 1 no compila. Aquí va un valor, y `if` no puede empezar uno.
+  linea-1 · Línea 1 = `if (true) {}`
+    La línea 1 no compila. Aquí va un valor, y `if` no puede empezar uno.
+cuentas · Las cuentas = Ninguna copia y ningún movimiento
+  El compilador construye cada objeto en su sitio definitivo siempre que puede.
+
+{"actividad":"ejecutar","lineas":"if (true) {}","modo":"cpp14-sin-elidir"}
+[Seguir en `if (true) {}`] La línea 1 no compila. Aquí va un valor, y `if` no puede empezar uno.
+     · programa
+[Seguir en `if (true) {}`] El programa ya ha terminado. Cambia sus líneas para ejecutarlo otra vez.
+programa · El programa = Parado
+  Se compila con `-std=c++14 -fno-elide-constructors`. La línea 1 no compila. Aquí va un valor, y `if` no puede empezar uno.
+  linea-1 · Línea 1 = `if (true) {}`
+    La línea 1 no compila. Aquí va un valor, y `if` no puede empezar uno.
+cuentas · Las cuentas = Ninguna copia y ningún movimiento
+  Así era antes de C++17: cada valor que devolvía una función era un objeto aparte, y había que moverlo a su sitio.
+
+{"actividad":"ejecutar","lineas":"","modo":"cpp23"}
+[Seguir ejecutando] El programa ya ha terminado. Cambia sus líneas para ejecutarlo otra vez.
+programa · El programa = Terminado
+  Se compila con `-std=c++23`. Ha terminado: han nacido 0 objetos de tipo `T`, con ninguna copia y ningún movimiento.
+  linea-1 · Línea 1 = ``
+    Todavía no se ha llegado a ella.
+cuentas · Las cuentas = Ninguna copia y ningún movimiento
+  El compilador construye cada objeto en su sitio definitivo siempre que puede.
+
+{"actividad":"ejecutar","lineas":"","modo":"cpp14-sin-elidir"}
+[Seguir ejecutando] El programa ya ha terminado. Cambia sus líneas para ejecutarlo otra vez.
+programa · El programa = Terminado
+  Se compila con `-std=c++14 -fno-elide-constructors`. Ha terminado: han nacido 0 objetos de tipo `T`, con ninguna copia y ningún movimiento.
+  linea-1 · Línea 1 = ``
+    Todavía no se ha llegado a ella.
+cuentas · Las cuentas = Ninguna copia y ningún movimiento
+  Así era antes de C++17: cada valor que devolvía una función era un objeto aparte, y había que moverlo a su sitio.

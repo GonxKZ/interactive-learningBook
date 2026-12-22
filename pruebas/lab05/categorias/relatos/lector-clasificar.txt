@@ -1,0 +1,617 @@
+{"actividad":"clasificar","cabecera":"struct S { int n; int& izq() &; int&& der() &&; };\nstruct Q;\nenum class K { k1 };\nvoid nada();\nint f(int);\nint g(int&);\nint g(int&&);\nS crear();\nextern S s;\nextern const S cs;\nextern int i;\nextern int a[3];\nextern Q* pq;","expresion":"i++"}
+[Clasificar `i`] `i`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int`. Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después.
+     · nodo-91 expresion casilla-lvalue
+[Clasificar `i++`] `i++`. ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un prvalue de tipo `int`. Da el valor que `i` tenía antes de cambiar. Ese valor ya no está en ningún objeto.
+     · nodo-92 expresion casilla-prvalue decltype referencia-1 referencia-2 referencia-3 referencia-4
+[Ligar `int &`] `int &` no se liga. Sin `const`, un `&` pide algo con identidad que no se pueda vaciar: un lvalue.
+     · referencia-1
+[Ligar `const int &`] `const int &` se liga. Todavía no hay objeto: se crea un temporal y la referencia se liga a él.
+     · referencia-2
+[Ligar `int &&`] `int &&` se liga. Todavía no hay objeto: se crea un temporal y la referencia se liga a él.
+     · referencia-3
+[Ligar `const int &&`] `const int &&` se liga. Todavía no hay objeto: se crea un temporal y la referencia se liga a él. Entre `f(int &)`, `f(const int &)` y `f(int &&)`, la llamada elegiría `f(int &&)`.
+     · referencia-4 llamada
+[Seguir clasificando] Ya está todo clasificado y probado. Cambia la expresión para empezar otra vez.
+expresion · La expresión = 2 de 2 trozos clasificados
+  `i++` se clasifica de dentro hacia fuera, porque lo que es cada trozo depende de lo que sean los que contiene.
+  nodo-92 · `i++` = prvalue de tipo `int`
+    Da el valor que `i` tenía antes de cambiar. Ese valor ya no está en ningún objeto. Lo dice `[expr.post.incr]` ¶1. Con `decltype((…))` sale `int`.
+    nodo-91 · `i` = lvalue de tipo `int`
+      Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `int &`.
+casilla-lvalue · La casilla de los lvalue = 1 expresión
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Lleva a un objeto que alguien puede volver a usar, y por eso nadie lo vacía sin permiso.
+  → clasifica nodo-91: Sus dos respuestas son las de esta casilla.
+casilla-xvalue · La casilla de los xvalue = Vacía
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? sí. Lleva a un objeto que ya existe, con permiso para quedarse con lo que tiene dentro.
+casilla-prvalue · La casilla de los prvalue = 1 expresión
+  ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un valor, o la manera de hacerlo. Hasta que hace falta un sitio donde ponerlo no hay objeto.
+  → clasifica nodo-92: Sus dos respuestas son las de esta casilla.
+decltype · `decltype((i++))` = `int`
+  Con dos paréntesis, `decltype` dice el tipo de la expresión y no añade nada porque es un prvalue. Lo dice `[dcl.type.decltype]` ¶1.
+  → describe nodo-92: Su categoría se lee en el final de este tipo.
+referencia-1 · La referencia `int &` = No se liga
+  `int &` no se liga. Sin `const`, un `&` pide algo con identidad que no se pueda vaciar: un lvalue. Lo dice `[dcl.init.ref]` ¶5.
+referencia-2 · La referencia `const int &` = Se liga
+  `const int &` se liga. Todavía no hay objeto: se crea un temporal y la referencia se liga a él. Lo dice `[dcl.init.ref]` ¶5.
+referencia-3 · La referencia `int &&` = Se liga
+  `int &&` se liga. Todavía no hay objeto: se crea un temporal y la referencia se liga a él. Lo dice `[dcl.init.ref]` ¶5.
+referencia-4 · La referencia `const int &&` = Se liga
+  `const int &&` se liga. Todavía no hay objeto: se crea un temporal y la referencia se liga a él. Lo dice `[dcl.init.ref]` ¶5.
+llamada · La llamada a una función con tres versiones = `f(int &&)`
+  Entre `f(int &)`, `f(const int &)` y `f(int &&)`, la llamada elegiría `f(int &&)`. De las que se ligan, un rvalue prefiere `&&`, y entre dos `&` gana la que no añade `const`. Lo dice `[over.ics.rank]` ¶3.
+  → necesita referencia-3: El parámetro de la versión elegida es esta referencia.
+
+{"actividad":"clasificar","cabecera":"struct S { int n; int& izq() &; int&& der() &&; };\nstruct Q;\nenum class K { k1 };\nvoid nada();\nint f(int);\nint g(int&);\nint g(int&&);\nS crear();\nextern S s;\nextern const S cs;\nextern int i;\nextern int a[3];\nextern Q* pq;","expresion":"++i"}
+[Clasificar `i`] `i`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int`. Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después.
+     · nodo-92 expresion casilla-lvalue
+[Clasificar `++i`] `++i`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int`. Cambia `i` y devuelve ese mismo objeto, ya cambiado.
+     · nodo-91 expresion casilla-lvalue decltype referencia-1 referencia-2 referencia-3 referencia-4
+[Ligar `int &`] `int &` se liga. Se liga al objeto que ya hay.
+     · referencia-1
+[Ligar `const int &`] `const int &` se liga. Se liga al objeto que ya hay.
+     · referencia-2
+[Ligar `int &&`] `int &&` no se liga. Un `&&` solo se liga a lo que permite que lo vacíen, y un lvalue no lo permite.
+     · referencia-3
+[Ligar `const int &&`] `const int &&` no se liga. Un `&&` solo se liga a lo que permite que lo vacíen, y un lvalue no lo permite. Entre `f(int &)`, `f(const int &)` y `f(int &&)`, la llamada elegiría `f(int &)`.
+     · referencia-4 llamada
+[Seguir clasificando] Ya está todo clasificado y probado. Cambia la expresión para empezar otra vez.
+expresion · La expresión = 2 de 2 trozos clasificados
+  `++i` se clasifica de dentro hacia fuera, porque lo que es cada trozo depende de lo que sean los que contiene.
+  nodo-91 · `++i` = lvalue de tipo `int`
+    Cambia `i` y devuelve ese mismo objeto, ya cambiado. Lo dice `[expr.pre.incr]` ¶1. Con `decltype((…))` sale `int &`.
+    nodo-92 · `i` = lvalue de tipo `int`
+      Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `int &`.
+casilla-lvalue · La casilla de los lvalue = 2 expresiones
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Lleva a un objeto que alguien puede volver a usar, y por eso nadie lo vacía sin permiso.
+  → clasifica nodo-92: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-91: Sus dos respuestas son las de esta casilla.
+casilla-xvalue · La casilla de los xvalue = Vacía
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? sí. Lleva a un objeto que ya existe, con permiso para quedarse con lo que tiene dentro.
+casilla-prvalue · La casilla de los prvalue = Vacía
+  ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un valor, o la manera de hacerlo. Hasta que hace falta un sitio donde ponerlo no hay objeto.
+decltype · `decltype((++i))` = `int &`
+  Con dos paréntesis, `decltype` dice el tipo de la expresión y añade `&` porque es un lvalue. Lo dice `[dcl.type.decltype]` ¶1.
+  → describe nodo-91: Su categoría se lee en el final de este tipo.
+referencia-1 · La referencia `int &` = Se liga
+  `int &` se liga. Se liga al objeto que ya hay. Lo dice `[dcl.init.ref]` ¶5.
+referencia-2 · La referencia `const int &` = Se liga
+  `const int &` se liga. Se liga al objeto que ya hay. Lo dice `[dcl.init.ref]` ¶5.
+referencia-3 · La referencia `int &&` = No se liga
+  `int &&` no se liga. Un `&&` solo se liga a lo que permite que lo vacíen, y un lvalue no lo permite. Lo dice `[dcl.init.ref]` ¶5.
+referencia-4 · La referencia `const int &&` = No se liga
+  `const int &&` no se liga. Un `&&` solo se liga a lo que permite que lo vacíen, y un lvalue no lo permite. Lo dice `[dcl.init.ref]` ¶5.
+llamada · La llamada a una función con tres versiones = `f(int &)`
+  Entre `f(int &)`, `f(const int &)` y `f(int &&)`, la llamada elegiría `f(int &)`. De las que se ligan, un rvalue prefiere `&&`, y entre dos `&` gana la que no añade `const`. Lo dice `[over.ics.rank]` ¶3.
+  → necesita referencia-1: El parámetro de la versión elegida es esta referencia.
+
+{"actividad":"clasificar","cabecera":"struct S { int n; int& izq() &; int&& der() &&; };\nstruct Q;\nenum class K { k1 };\nvoid nada();\nint f(int);\nint g(int&);\nint g(int&&);\nS crear();\nextern S s;\nextern const S cs;\nextern int i;\nextern int a[3];\nextern Q* pq;","expresion":"a"}
+[Clasificar `a`] `a`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int[3]`. Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después.
+     · nodo-91 expresion casilla-lvalue decltype referencia-1 referencia-2 referencia-3 referencia-4
+[Ligar `int (&)[3]`] `int (&)[3]` se liga. Se liga al objeto que ya hay.
+     · referencia-1
+[Ligar `const int (&)[3]`] `const int (&)[3]` se liga. Se liga al objeto que ya hay.
+     · referencia-2
+[Ligar `int (&&)[3]`] `int (&&)[3]` no se liga. Un `&&` solo se liga a lo que permite que lo vacíen, y un lvalue no lo permite.
+     · referencia-3
+[Ligar `const int (&&)[3]`] `const int (&&)[3]` no se liga. Un `&&` solo se liga a lo que permite que lo vacíen, y un lvalue no lo permite. Entre `f(int (&)[3])`, `f(const int (&)[3])` y `f(int (&&)[3])`, la llamada elegiría `f(int (&)[3])`.
+     · referencia-4 llamada
+[Seguir clasificando] Ya está todo clasificado y probado. Cambia la expresión para empezar otra vez.
+expresion · La expresión = 1 de 1 trozos clasificados
+  `a` se clasifica de dentro hacia fuera, porque lo que es cada trozo depende de lo que sean los que contiene.
+  nodo-91 · `a` = lvalue de tipo `int[3]`
+    Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `int (&)[3]`.
+casilla-lvalue · La casilla de los lvalue = 1 expresión
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Lleva a un objeto que alguien puede volver a usar, y por eso nadie lo vacía sin permiso.
+  → clasifica nodo-91: Sus dos respuestas son las de esta casilla.
+casilla-xvalue · La casilla de los xvalue = Vacía
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? sí. Lleva a un objeto que ya existe, con permiso para quedarse con lo que tiene dentro.
+casilla-prvalue · La casilla de los prvalue = Vacía
+  ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un valor, o la manera de hacerlo. Hasta que hace falta un sitio donde ponerlo no hay objeto.
+decltype · `decltype((a))` = `int (&)[3]`
+  Con dos paréntesis, `decltype` dice el tipo de la expresión y añade `&` porque es un lvalue. Con uno solo da `int[3]`, que es como se declaró el nombre. Lo dice `[dcl.type.decltype]` ¶1.
+  → describe nodo-91: Su categoría se lee en el final de este tipo.
+referencia-1 · La referencia `int (&)[3]` = Se liga
+  `int (&)[3]` se liga. Se liga al objeto que ya hay. Lo dice `[dcl.init.ref]` ¶5.
+referencia-2 · La referencia `const int (&)[3]` = Se liga
+  `const int (&)[3]` se liga. Se liga al objeto que ya hay. Lo dice `[dcl.init.ref]` ¶5.
+referencia-3 · La referencia `int (&&)[3]` = No se liga
+  `int (&&)[3]` no se liga. Un `&&` solo se liga a lo que permite que lo vacíen, y un lvalue no lo permite. Lo dice `[dcl.init.ref]` ¶5.
+referencia-4 · La referencia `const int (&&)[3]` = No se liga
+  `const int (&&)[3]` no se liga. Un `&&` solo se liga a lo que permite que lo vacíen, y un lvalue no lo permite. Lo dice `[dcl.init.ref]` ¶5.
+llamada · La llamada a una función con tres versiones = `f(int (&)[3])`
+  Entre `f(int (&)[3])`, `f(const int (&)[3])` y `f(int (&&)[3])`, la llamada elegiría `f(int (&)[3])`. De las que se ligan, un rvalue prefiere `&&`, y entre dos `&` gana la que no añade `const`. Lo dice `[over.ics.rank]` ¶3.
+  → necesita referencia-1: El parámetro de la versión elegida es esta referencia.
+
+{"actividad":"clasificar","cabecera":"struct S { int n; int& izq() &; int&& der() &&; };\nstruct Q;\nenum class K { k1 };\nvoid nada();\nint f(int);\nint g(int&);\nint g(int&&);\nS crear();\nextern S s;\nextern const S cs;\nextern int i;\nextern int a[3];\nextern Q* pq;","expresion":"a[1]"}
+[Clasificar `a`] `a`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int[3]`. Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después.
+     · nodo-91 expresion casilla-lvalue
+[Clasificar `1`] `1`. ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un prvalue de tipo `int`. Un literal es un valor escrito a mano. No está guardado en ningún objeto.
+     · nodo-93 expresion casilla-prvalue
+[Clasificar `a[1]`] `a[1]`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int`. El elemento está dentro del array: tiene su sitio y sigue ahí.
+     · nodo-92 expresion casilla-lvalue decltype referencia-1 referencia-2 referencia-3 referencia-4
+[Ligar `int &`] `int &` se liga. Se liga al objeto que ya hay.
+     · referencia-1
+[Ligar `const int &`] `const int &` se liga. Se liga al objeto que ya hay.
+     · referencia-2
+[Ligar `int &&`] `int &&` no se liga. Un `&&` solo se liga a lo que permite que lo vacíen, y un lvalue no lo permite.
+     · referencia-3
+[Ligar `const int &&`] `const int &&` no se liga. Un `&&` solo se liga a lo que permite que lo vacíen, y un lvalue no lo permite. Entre `f(int &)`, `f(const int &)` y `f(int &&)`, la llamada elegiría `f(int &)`.
+     · referencia-4 llamada
+[Seguir clasificando] Ya está todo clasificado y probado. Cambia la expresión para empezar otra vez.
+expresion · La expresión = 3 de 3 trozos clasificados
+  `a[1]` se clasifica de dentro hacia fuera, porque lo que es cada trozo depende de lo que sean los que contiene.
+  nodo-92 · `a[1]` = lvalue de tipo `int`
+    El elemento está dentro del array: tiene su sitio y sigue ahí. Lo dice `[expr.sub]` ¶2. Con `decltype((…))` sale `int &`.
+    nodo-91 · `a` = lvalue de tipo `int[3]`
+      Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `int (&)[3]`.
+    nodo-93 · `1` = prvalue de tipo `int`
+      Un literal es un valor escrito a mano. No está guardado en ningún objeto. Lo dice `[expr.prim.literal]` ¶1. Con `decltype((…))` sale `int`.
+casilla-lvalue · La casilla de los lvalue = 2 expresiones
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Lleva a un objeto que alguien puede volver a usar, y por eso nadie lo vacía sin permiso.
+  → clasifica nodo-91: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-92: Sus dos respuestas son las de esta casilla.
+casilla-xvalue · La casilla de los xvalue = Vacía
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? sí. Lleva a un objeto que ya existe, con permiso para quedarse con lo que tiene dentro.
+casilla-prvalue · La casilla de los prvalue = 1 expresión
+  ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un valor, o la manera de hacerlo. Hasta que hace falta un sitio donde ponerlo no hay objeto.
+  → clasifica nodo-93: Sus dos respuestas son las de esta casilla.
+decltype · `decltype((a[1]))` = `int &`
+  Con dos paréntesis, `decltype` dice el tipo de la expresión y añade `&` porque es un lvalue. Lo dice `[dcl.type.decltype]` ¶1.
+  → describe nodo-92: Su categoría se lee en el final de este tipo.
+referencia-1 · La referencia `int &` = Se liga
+  `int &` se liga. Se liga al objeto que ya hay. Lo dice `[dcl.init.ref]` ¶5.
+referencia-2 · La referencia `const int &` = Se liga
+  `const int &` se liga. Se liga al objeto que ya hay. Lo dice `[dcl.init.ref]` ¶5.
+referencia-3 · La referencia `int &&` = No se liga
+  `int &&` no se liga. Un `&&` solo se liga a lo que permite que lo vacíen, y un lvalue no lo permite. Lo dice `[dcl.init.ref]` ¶5.
+referencia-4 · La referencia `const int &&` = No se liga
+  `const int &&` no se liga. Un `&&` solo se liga a lo que permite que lo vacíen, y un lvalue no lo permite. Lo dice `[dcl.init.ref]` ¶5.
+llamada · La llamada a una función con tres versiones = `f(int &)`
+  Entre `f(int &)`, `f(const int &)` y `f(int &&)`, la llamada elegiría `f(int &)`. De las que se ligan, un rvalue prefiere `&&`, y entre dos `&` gana la que no añade `const`. Lo dice `[over.ics.rank]` ¶3.
+  → necesita referencia-1: El parámetro de la versión elegida es esta referencia.
+
+{"actividad":"clasificar","cabecera":"struct S { int n; int& izq() &; int&& der() &&; };\nstruct Q;\nenum class K { k1 };\nvoid nada();\nint f(int);\nint g(int&);\nint g(int&&);\nS crear();\nextern S s;\nextern const S cs;\nextern int i;\nextern int a[3];\nextern Q* pq;","expresion":"i ? s : crear()"}
+[Clasificar `i`] `i`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int`. Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después.
+     · nodo-91 expresion casilla-lvalue
+[Clasificar `s`] `s`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `S`. Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después.
+     · nodo-93 expresion casilla-lvalue
+[Clasificar `crear`] `crear`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `S ()`. Es el nombre de una función: dice de cuál se habla.
+     · nodo-94 expresion casilla-lvalue
+[Clasificar `crear()`] `crear()`. ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un prvalue de tipo `S`. La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno.
+     · nodo-95 expresion casilla-prvalue
+[Clasificar `i ? s : crear()`] `i ? s : crear()`. ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un prvalue de tipo `S`. Las ramas no son la misma clase de cosa, así que se calcula un valor nuevo a partir de la que toque.
+     · nodo-92 expresion casilla-prvalue decltype referencia-1 referencia-2 referencia-3 referencia-4
+[Ligar `S &`] `S &` no se liga. Sin `const`, un `&` pide algo con identidad que no se pueda vaciar: un lvalue.
+     · referencia-1
+[Ligar `const S &`] `const S &` se liga. Todavía no hay objeto: se crea un temporal y la referencia se liga a él.
+     · referencia-2
+[Ligar `S &&`] `S &&` se liga. Todavía no hay objeto: se crea un temporal y la referencia se liga a él.
+     · referencia-3
+[Ligar `const S &&`] `const S &&` se liga. Todavía no hay objeto: se crea un temporal y la referencia se liga a él. Entre `f(S &)`, `f(const S &)` y `f(S &&)`, la llamada elegiría `f(S &&)`.
+     · referencia-4 llamada
+[Seguir clasificando] Ya está todo clasificado y probado. Cambia la expresión para empezar otra vez.
+expresion · La expresión = 5 de 5 trozos clasificados
+  `i ? s : crear()` se clasifica de dentro hacia fuera, porque lo que es cada trozo depende de lo que sean los que contiene.
+  nodo-92 · `i ? s : crear()` = prvalue de tipo `S`
+    Las ramas no son la misma clase de cosa, así que se calcula un valor nuevo a partir de la que toque. Lo dice `[expr.cond]` ¶6. Con `decltype((…))` sale `S`.
+    nodo-91 · `i` = lvalue de tipo `int`
+      Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `int &`.
+    nodo-93 · `s` = lvalue de tipo `S`
+      Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `S &`.
+    nodo-95 · `crear()` = prvalue de tipo `S`
+      La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. Lo dice `[expr.call]` ¶13. Con `decltype((…))` sale `S`.
+      nodo-94 · `crear` = lvalue de tipo `S ()`
+        Es el nombre de una función: dice de cuál se habla. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `S (&)()`.
+casilla-lvalue · La casilla de los lvalue = 3 expresiones
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Lleva a un objeto que alguien puede volver a usar, y por eso nadie lo vacía sin permiso.
+  → clasifica nodo-91: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-93: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-94: Sus dos respuestas son las de esta casilla.
+casilla-xvalue · La casilla de los xvalue = Vacía
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? sí. Lleva a un objeto que ya existe, con permiso para quedarse con lo que tiene dentro.
+casilla-prvalue · La casilla de los prvalue = 2 expresiones
+  ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un valor, o la manera de hacerlo. Hasta que hace falta un sitio donde ponerlo no hay objeto.
+  → clasifica nodo-95: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-92: Sus dos respuestas son las de esta casilla.
+decltype · `decltype((i ? s : crear()))` = `S`
+  Con dos paréntesis, `decltype` dice el tipo de la expresión y no añade nada porque es un prvalue. Lo dice `[dcl.type.decltype]` ¶1.
+  → describe nodo-92: Su categoría se lee en el final de este tipo.
+referencia-1 · La referencia `S &` = No se liga
+  `S &` no se liga. Sin `const`, un `&` pide algo con identidad que no se pueda vaciar: un lvalue. Lo dice `[dcl.init.ref]` ¶5.
+referencia-2 · La referencia `const S &` = Se liga
+  `const S &` se liga. Todavía no hay objeto: se crea un temporal y la referencia se liga a él. Lo dice `[dcl.init.ref]` ¶5.
+referencia-3 · La referencia `S &&` = Se liga
+  `S &&` se liga. Todavía no hay objeto: se crea un temporal y la referencia se liga a él. Lo dice `[dcl.init.ref]` ¶5.
+referencia-4 · La referencia `const S &&` = Se liga
+  `const S &&` se liga. Todavía no hay objeto: se crea un temporal y la referencia se liga a él. Lo dice `[dcl.init.ref]` ¶5.
+llamada · La llamada a una función con tres versiones = `f(S &&)`
+  Entre `f(S &)`, `f(const S &)` y `f(S &&)`, la llamada elegiría `f(S &&)`. De las que se ligan, un rvalue prefiere `&&`, y entre dos `&` gana la que no añade `const`. Lo dice `[over.ics.rank]` ¶3.
+  → necesita referencia-3: El parámetro de la versión elegida es esta referencia.
+
+{"actividad":"clasificar","cabecera":"struct S { int n; int& izq() &; int&& der() &&; };\nstruct Q;\nenum class K { k1 };\nvoid nada();\nint f(int);\nint g(int&);\nint g(int&&);\nS crear();\nextern S s;\nextern const S cs;\nextern int i;\nextern int a[3];\nextern Q* pq;","expresion":"cs.n = 3"}
+[Clasificar `cs`] `cs`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `const S`. Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después.
+     · nodo-91 expresion casilla-lvalue
+[Clasificar `cs.n`] `cs.n`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `const int`. Es una parte de un objeto que sigue ahí, así que ella también.
+     · nodo-92 expresion casilla-lvalue
+[Clasificar `3`] `3`. ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un prvalue de tipo `int`. Un literal es un valor escrito a mano. No está guardado en ningún objeto.
+     · nodo-94 expresion casilla-prvalue
+[Clasificar `cs.n = 3`] `cs.n` es `const` y no se puede cambiar. Lo dice `[expr.ass]` ¶1.
+     · nodo-93 expresion
+[Seguir clasificando] La expresión no compila, y no se puede seguir. Cámbiala para empezar otra vez.
+expresion · La expresión = 4 de 4 trozos clasificados
+  `cs.n = 3` se clasifica de dentro hacia fuera, porque lo que es cada trozo depende de lo que sean los que contiene. `cs.n` es `const` y no se puede cambiar. Lo dice `[expr.ass]` ¶1.
+  nodo-93 · `cs.n = 3` = No compila
+    `cs.n` es `const` y no se puede cambiar. Lo dice `[expr.ass]` ¶1.
+    nodo-92 · `cs.n` = lvalue de tipo `const int`
+      Es una parte de un objeto que sigue ahí, así que ella también. Lo dice `[expr.ref]` ¶6. Con `decltype((…))` sale `const int &`.
+      nodo-91 · `cs` = lvalue de tipo `const S`
+        Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `const S &`.
+    nodo-94 · `3` = prvalue de tipo `int`
+      Un literal es un valor escrito a mano. No está guardado en ningún objeto. Lo dice `[expr.prim.literal]` ¶1. Con `decltype((…))` sale `int`.
+casilla-lvalue · La casilla de los lvalue = 2 expresiones
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Lleva a un objeto que alguien puede volver a usar, y por eso nadie lo vacía sin permiso.
+  → clasifica nodo-91: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-92: Sus dos respuestas son las de esta casilla.
+casilla-xvalue · La casilla de los xvalue = Vacía
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? sí. Lleva a un objeto que ya existe, con permiso para quedarse con lo que tiene dentro.
+casilla-prvalue · La casilla de los prvalue = 1 expresión
+  ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un valor, o la manera de hacerlo. Hasta que hace falta un sitio donde ponerlo no hay objeto.
+  → clasifica nodo-94: Sus dos respuestas son las de esta casilla.
+
+{"actividad":"clasificar","cabecera":"struct S { int n; int& izq() &; int&& der() &&; };\nstruct Q;\nenum class K { k1 };\nvoid nada();\nint f(int);\nint g(int&);\nint g(int&&);\nS crear();\nextern S s;\nextern const S cs;\nextern int i;\nextern int a[3];\nextern Q* pq;","expresion":"crear().izq()"}
+[Clasificar `crear`] `crear`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `S ()`. Es el nombre de una función: dice de cuál se habla.
+     · nodo-91 expresion casilla-lvalue
+[Clasificar `crear()`] `crear()`. ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un prvalue de tipo `S`. La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno.
+     · nodo-92 expresion casilla-prvalue
+[Clasificar `crear().izq()`] `crear().izq` es de tipo `int &() &`, y no admite que no se le dé nada. Lo dice `[over.match.viable]` ¶1.
+     · nodo-94 expresion
+[Seguir clasificando] La expresión no compila, y no se puede seguir. Cámbiala para empezar otra vez.
+expresion · La expresión = 3 de 3 trozos clasificados
+  `crear().izq()` se clasifica de dentro hacia fuera, porque lo que es cada trozo depende de lo que sean los que contiene. `crear().izq` es de tipo `int &() &`, y no admite que no se le dé nada. Lo dice `[over.match.viable]` ¶1.
+  nodo-94 · `crear().izq()` = No compila
+    `crear().izq` es de tipo `int &() &`, y no admite que no se le dé nada. Lo dice `[over.match.viable]` ¶1.
+    nodo-93 · `crear().izq` = No se clasifica sola
+      Algo de lo que contiene no compila, así que no se llega a clasificar.
+      nodo-92 · `crear()` = prvalue de tipo `S`
+        La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. Lo dice `[expr.call]` ¶13. Con `decltype((…))` sale `S`.
+        nodo-91 · `crear` = lvalue de tipo `S ()`
+          Es el nombre de una función: dice de cuál se habla. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `S (&)()`.
+casilla-lvalue · La casilla de los lvalue = 1 expresión
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Lleva a un objeto que alguien puede volver a usar, y por eso nadie lo vacía sin permiso.
+  → clasifica nodo-91: Sus dos respuestas son las de esta casilla.
+casilla-xvalue · La casilla de los xvalue = Vacía
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? sí. Lleva a un objeto que ya existe, con permiso para quedarse con lo que tiene dentro.
+casilla-prvalue · La casilla de los prvalue = 1 expresión
+  ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un valor, o la manera de hacerlo. Hasta que hace falta un sitio donde ponerlo no hay objeto.
+  → clasifica nodo-92: Sus dos respuestas son las de esta casilla.
+
+{"actividad":"clasificar","cabecera":"struct S { int n; int& izq() &; int&& der() &&; };\nstruct Q;\nenum class K { k1 };\nvoid nada();\nint f(int);\nint g(int&);\nint g(int&&);\nS crear();\nextern S s;\nextern const S cs;\nextern int i;\nextern int a[3];\nextern Q* pq;","expresion":"crear().der()"}
+[Clasificar `crear`] `crear`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `S ()`. Es el nombre de una función: dice de cuál se habla.
+     · nodo-91 expresion casilla-lvalue
+[Clasificar `crear()`] `crear()`. ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un prvalue de tipo `S`. La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno.
+     · nodo-92 expresion casilla-prvalue
+[Clasificar `crear().der`] `crear().der`. ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un prvalue de tipo `int &&() &&`. Un método con su objeto. Solo sirve para llamarlo.
+     · nodo-93 expresion casilla-prvalue
+[Clasificar `crear().der()`] `crear().der()`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? sí. Es un xvalue de tipo `int`. La función devuelve `int &&`: habla de un objeto que ya existe y da permiso para vaciarlo.
+     · nodo-94 expresion casilla-xvalue decltype referencia-1 referencia-2 referencia-3 referencia-4
+[Ligar `int &`] `int &` no se liga. Sin `const`, un `&` pide algo con identidad que no se pueda vaciar: un lvalue.
+     · referencia-1
+[Ligar `const int &`] `const int &` se liga. Un `const &` se liga a todo. Por ella se puede leer, y no vaciar.
+     · referencia-2
+[Ligar `int &&`] `int &&` se liga. Se liga al objeto que ya hay.
+     · referencia-3
+[Ligar `const int &&`] `const int &&` se liga. Se liga al objeto que ya hay. Entre `f(int &)`, `f(const int &)` y `f(int &&)`, la llamada elegiría `f(int &&)`.
+     · referencia-4 llamada
+[Seguir clasificando] Ya está todo clasificado y probado. Cambia la expresión para empezar otra vez.
+expresion · La expresión = 4 de 4 trozos clasificados
+  `crear().der()` se clasifica de dentro hacia fuera, porque lo que es cada trozo depende de lo que sean los que contiene.
+  nodo-94 · `crear().der()` = xvalue de tipo `int`
+    La función devuelve `int &&`: habla de un objeto que ya existe y da permiso para vaciarlo. Lo dice `[expr.call]` ¶13. Con `decltype((…))` sale `int &&`.
+    nodo-93 · `crear().der` = prvalue de tipo `int &&() &&`
+      Un método con su objeto. Solo sirve para llamarlo. Lo dice `[expr.ref]` ¶6. Con `decltype((…))` sale `int &&() &&`.
+      nodo-92 · `crear()` = prvalue de tipo `S`
+        La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. Lo dice `[expr.call]` ¶13. Con `decltype((…))` sale `S`.
+        nodo-91 · `crear` = lvalue de tipo `S ()`
+          Es el nombre de una función: dice de cuál se habla. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `S (&)()`.
+casilla-lvalue · La casilla de los lvalue = 1 expresión
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Lleva a un objeto que alguien puede volver a usar, y por eso nadie lo vacía sin permiso.
+  → clasifica nodo-91: Sus dos respuestas son las de esta casilla.
+casilla-xvalue · La casilla de los xvalue = 1 expresión
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? sí. Lleva a un objeto que ya existe, con permiso para quedarse con lo que tiene dentro.
+  → clasifica nodo-94: Sus dos respuestas son las de esta casilla.
+casilla-prvalue · La casilla de los prvalue = 2 expresiones
+  ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un valor, o la manera de hacerlo. Hasta que hace falta un sitio donde ponerlo no hay objeto.
+  → clasifica nodo-92: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-93: Sus dos respuestas son las de esta casilla.
+decltype · `decltype((crear().der()))` = `int &&`
+  Con dos paréntesis, `decltype` dice el tipo de la expresión y añade `&&` porque es un xvalue. Lo dice `[dcl.type.decltype]` ¶1.
+  → describe nodo-94: Su categoría se lee en el final de este tipo.
+referencia-1 · La referencia `int &` = No se liga
+  `int &` no se liga. Sin `const`, un `&` pide algo con identidad que no se pueda vaciar: un lvalue. Lo dice `[dcl.init.ref]` ¶5.
+referencia-2 · La referencia `const int &` = Se liga
+  `const int &` se liga. Un `const &` se liga a todo. Por ella se puede leer, y no vaciar. Lo dice `[dcl.init.ref]` ¶5.
+referencia-3 · La referencia `int &&` = Se liga
+  `int &&` se liga. Se liga al objeto que ya hay. Lo dice `[dcl.init.ref]` ¶5.
+referencia-4 · La referencia `const int &&` = Se liga
+  `const int &&` se liga. Se liga al objeto que ya hay. Lo dice `[dcl.init.ref]` ¶5.
+llamada · La llamada a una función con tres versiones = `f(int &&)`
+  Entre `f(int &)`, `f(const int &)` y `f(int &&)`, la llamada elegiría `f(int &&)`. De las que se ligan, un rvalue prefiere `&&`, y entre dos `&` gana la que no añade `const`. Lo dice `[over.ics.rank]` ¶3.
+  → necesita referencia-3: El parámetro de la versión elegida es esta referencia.
+
+{"actividad":"clasificar","cabecera":"struct S { int n; int& izq() &; int&& der() &&; };\nstruct Q;\nenum class K { k1 };\nvoid nada();\nint f(int);\nint g(int&);\nint g(int&&);\nS crear();\nextern S s;\nextern const S cs;\nextern int i;\nextern int a[3];\nextern Q* pq;","expresion":"nada()"}
+[Clasificar `nada`] `nada`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `void ()`. Es el nombre de una función: dice de cuál se habla.
+     · nodo-91 expresion casilla-lvalue
+[Clasificar `nada()`] `nada()`. ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un prvalue de tipo `void`. La función no devuelve nada, y a eso también se le llama prvalue.
+     · nodo-92 expresion casilla-prvalue
+[Seguir clasificando] Ya está todo clasificado y probado. Cambia la expresión para empezar otra vez.
+expresion · La expresión = 2 de 2 trozos clasificados
+  `nada()` se clasifica de dentro hacia fuera, porque lo que es cada trozo depende de lo que sean los que contiene.
+  nodo-92 · `nada()` = prvalue de tipo `void`
+    La función no devuelve nada, y a eso también se le llama prvalue. Lo dice `[expr.call]` ¶13. Con `decltype((…))` sale `void`.
+    nodo-91 · `nada` = lvalue de tipo `void ()`
+      Es el nombre de una función: dice de cuál se habla. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `void (&)()`.
+casilla-lvalue · La casilla de los lvalue = 1 expresión
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Lleva a un objeto que alguien puede volver a usar, y por eso nadie lo vacía sin permiso.
+  → clasifica nodo-91: Sus dos respuestas son las de esta casilla.
+casilla-xvalue · La casilla de los xvalue = Vacía
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? sí. Lleva a un objeto que ya existe, con permiso para quedarse con lo que tiene dentro.
+casilla-prvalue · La casilla de los prvalue = 1 expresión
+  ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un valor, o la manera de hacerlo. Hasta que hace falta un sitio donde ponerlo no hay objeto.
+  → clasifica nodo-92: Sus dos respuestas son las de esta casilla.
+
+{"actividad":"clasificar","cabecera":"struct S { int n; int& izq() &; int&& der() &&; };\nstruct Q;\nenum class K { k1 };\nvoid nada();\nint f(int);\nint g(int&);\nint g(int&&);\nS crear();\nextern S s;\nextern const S cs;\nextern int i;\nextern int a[3];\nextern Q* pq;","expresion":"f"}
+[Clasificar `f`] `f`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int (int)`. Es el nombre de una función: dice de cuál se habla.
+     · nodo-91 expresion casilla-lvalue
+[Seguir clasificando] Ya está todo clasificado y probado. Cambia la expresión para empezar otra vez.
+expresion · La expresión = 1 de 1 trozos clasificados
+  `f` se clasifica de dentro hacia fuera, porque lo que es cada trozo depende de lo que sean los que contiene.
+  nodo-91 · `f` = lvalue de tipo `int (int)`
+    Es el nombre de una función: dice de cuál se habla. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `int (&)(int)`.
+casilla-lvalue · La casilla de los lvalue = 1 expresión
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Lleva a un objeto que alguien puede volver a usar, y por eso nadie lo vacía sin permiso.
+  → clasifica nodo-91: Sus dos respuestas son las de esta casilla.
+casilla-xvalue · La casilla de los xvalue = Vacía
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? sí. Lleva a un objeto que ya existe, con permiso para quedarse con lo que tiene dentro.
+casilla-prvalue · La casilla de los prvalue = Vacía
+  ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un valor, o la manera de hacerlo. Hasta que hace falta un sitio donde ponerlo no hay objeto.
+
+{"actividad":"clasificar","cabecera":"struct S { int n; int& izq() &; int&& der() &&; };\nstruct Q;\nenum class K { k1 };\nvoid nada();\nint f(int);\nint g(int&);\nint g(int&&);\nS crear();\nextern S s;\nextern const S cs;\nextern int i;\nextern int a[3];\nextern Q* pq;","expresion":"g(i + 1)"}
+[Clasificar `i`] `i`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int`. Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después.
+     · nodo-93 expresion casilla-lvalue
+[Clasificar `1`] `1`. ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un prvalue de tipo `int`. Un literal es un valor escrito a mano. No está guardado en ningún objeto.
+     · nodo-95 expresion casilla-prvalue
+[Clasificar `i + 1`] `i + 1`. ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un prvalue de tipo `int`. El resultado es un valor recién calculado. No está en ningún objeto.
+     · nodo-94 expresion casilla-prvalue
+[Clasificar `g`] `g`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int (int &&)`. Es el nombre de una función: dice de cuál se habla.
+     · nodo-91 expresion casilla-lvalue
+[Clasificar `g(i + 1)`] `g(i + 1)`. ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un prvalue de tipo `int`. La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno.
+     · nodo-92 expresion casilla-prvalue decltype referencia-1 referencia-2 referencia-3 referencia-4
+[Ligar `int &`] `int &` no se liga. Sin `const`, un `&` pide algo con identidad que no se pueda vaciar: un lvalue.
+     · referencia-1
+[Ligar `const int &`] `const int &` se liga. Todavía no hay objeto: se crea un temporal y la referencia se liga a él.
+     · referencia-2
+[Ligar `int &&`] `int &&` se liga. Todavía no hay objeto: se crea un temporal y la referencia se liga a él.
+     · referencia-3
+[Ligar `const int &&`] `const int &&` se liga. Todavía no hay objeto: se crea un temporal y la referencia se liga a él. Entre `f(int &)`, `f(const int &)` y `f(int &&)`, la llamada elegiría `f(int &&)`.
+     · referencia-4 llamada
+[Seguir clasificando] Ya está todo clasificado y probado. Cambia la expresión para empezar otra vez.
+expresion · La expresión = 5 de 5 trozos clasificados
+  `g(i + 1)` se clasifica de dentro hacia fuera, porque lo que es cada trozo depende de lo que sean los que contiene.
+  nodo-92 · `g(i + 1)` = prvalue de tipo `int`
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. Lo dice `[expr.call]` ¶13. Con `decltype((…))` sale `int`.
+    nodo-91 · `g` = lvalue de tipo `int (int &&)`
+      Es el nombre de una función: dice de cuál se habla. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `int (&)(int &&)`.
+    nodo-94 · `i + 1` = prvalue de tipo `int`
+      El resultado es un valor recién calculado. No está en ningún objeto. Lo dice `[expr.add]` ¶1. Con `decltype((…))` sale `int`.
+      nodo-93 · `i` = lvalue de tipo `int`
+        Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `int &`.
+      nodo-95 · `1` = prvalue de tipo `int`
+        Un literal es un valor escrito a mano. No está guardado en ningún objeto. Lo dice `[expr.prim.literal]` ¶1. Con `decltype((…))` sale `int`.
+casilla-lvalue · La casilla de los lvalue = 2 expresiones
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Lleva a un objeto que alguien puede volver a usar, y por eso nadie lo vacía sin permiso.
+  → clasifica nodo-93: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-91: Sus dos respuestas son las de esta casilla.
+casilla-xvalue · La casilla de los xvalue = Vacía
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? sí. Lleva a un objeto que ya existe, con permiso para quedarse con lo que tiene dentro.
+casilla-prvalue · La casilla de los prvalue = 3 expresiones
+  ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un valor, o la manera de hacerlo. Hasta que hace falta un sitio donde ponerlo no hay objeto.
+  → clasifica nodo-95: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-94: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-92: Sus dos respuestas son las de esta casilla.
+decltype · `decltype((g(i + 1)))` = `int`
+  Con dos paréntesis, `decltype` dice el tipo de la expresión y no añade nada porque es un prvalue. Lo dice `[dcl.type.decltype]` ¶1.
+  → describe nodo-92: Su categoría se lee en el final de este tipo.
+referencia-1 · La referencia `int &` = No se liga
+  `int &` no se liga. Sin `const`, un `&` pide algo con identidad que no se pueda vaciar: un lvalue. Lo dice `[dcl.init.ref]` ¶5.
+referencia-2 · La referencia `const int &` = Se liga
+  `const int &` se liga. Todavía no hay objeto: se crea un temporal y la referencia se liga a él. Lo dice `[dcl.init.ref]` ¶5.
+referencia-3 · La referencia `int &&` = Se liga
+  `int &&` se liga. Todavía no hay objeto: se crea un temporal y la referencia se liga a él. Lo dice `[dcl.init.ref]` ¶5.
+referencia-4 · La referencia `const int &&` = Se liga
+  `const int &&` se liga. Todavía no hay objeto: se crea un temporal y la referencia se liga a él. Lo dice `[dcl.init.ref]` ¶5.
+llamada · La llamada a una función con tres versiones = `f(int &&)`
+  Entre `f(int &)`, `f(const int &)` y `f(int &&)`, la llamada elegiría `f(int &&)`. De las que se ligan, un rvalue prefiere `&&`, y entre dos `&` gana la que no añade `const`. Lo dice `[over.ics.rank]` ¶3.
+  → necesita referencia-3: El parámetro de la versión elegida es esta referencia.
+
+{"actividad":"clasificar","cabecera":"struct S { int n; int& izq() &; int&& der() &&; };\nstruct Q;\nenum class K { k1 };\nvoid nada();\nint f(int);\nint g(int&);\nint g(int&&);\nS crear();\nextern S s;\nextern const S cs;\nextern int i;\nextern int a[3];\nextern Q* pq;","expresion":"g(K::k1)"}
+[Clasificar `K::k1`] `K::k1`. ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un prvalue de tipo `K`. Es el nombre de un valor, y no el de un objeto.
+     · nodo-93 expresion casilla-prvalue
+[Clasificar `g(K::k1)`] Ninguna versión de `g` admite un prvalue de tipo `K`. Lo dice `[over.match.viable]` ¶1.
+     · nodo-92 expresion
+[Seguir clasificando] La expresión no compila, y no se puede seguir. Cámbiala para empezar otra vez.
+expresion · La expresión = 2 de 2 trozos clasificados
+  `g(K::k1)` se clasifica de dentro hacia fuera, porque lo que es cada trozo depende de lo que sean los que contiene. Ninguna versión de `g` admite un prvalue de tipo `K`. Lo dice `[over.match.viable]` ¶1.
+  nodo-92 · `g(K::k1)` = No compila
+    Ninguna versión de `g` admite un prvalue de tipo `K`. Lo dice `[over.match.viable]` ¶1.
+    nodo-91 · `g` = No se clasifica sola
+      Algo de lo que contiene no compila, así que no se llega a clasificar.
+    nodo-93 · `K::k1` = prvalue de tipo `K`
+      Es el nombre de un valor, y no el de un objeto. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `K`.
+casilla-lvalue · La casilla de los lvalue = Vacía
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Lleva a un objeto que alguien puede volver a usar, y por eso nadie lo vacía sin permiso.
+casilla-xvalue · La casilla de los xvalue = Vacía
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? sí. Lleva a un objeto que ya existe, con permiso para quedarse con lo que tiene dentro.
+casilla-prvalue · La casilla de los prvalue = 1 expresión
+  ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un valor, o la manera de hacerlo. Hasta que hace falta un sitio donde ponerlo no hay objeto.
+  → clasifica nodo-93: Sus dos respuestas son las de esta casilla.
+
+{"actividad":"clasificar","cabecera":"struct S { int n; int& izq() &; int&& der() &&; };\nstruct Q;\nenum class K { k1 };\nvoid nada();\nint f(int);\nint g(int&);\nint g(int&&);\nS crear();\nextern S s;\nextern const S cs;\nextern int i;\nextern int a[3];\nextern Q* pq;","expresion":"*pq"}
+[Clasificar `pq`] `pq`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `Q *`. Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después.
+     · nodo-92 expresion casilla-lvalue
+[Clasificar `*pq`] `*pq`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `Q`. Seguir un puntero lleva a un objeto que ya existe: tiene dirección, la que guarda el puntero.
+     · nodo-91 expresion casilla-lvalue decltype referencia-1 referencia-2 referencia-3 referencia-4
+[Ligar `Q &`] `Q &` se liga. Se liga al objeto que ya hay.
+     · referencia-1
+[Ligar `const Q &`] `const Q &` se liga. Se liga al objeto que ya hay.
+     · referencia-2
+[Ligar `Q &&`] `Q &&` no se liga. Un `&&` solo se liga a lo que permite que lo vacíen, y un lvalue no lo permite.
+     · referencia-3
+[Ligar `const Q &&`] `const Q &&` no se liga. Un `&&` solo se liga a lo que permite que lo vacíen, y un lvalue no lo permite. Entre `f(Q &)`, `f(const Q &)` y `f(Q &&)`, la llamada elegiría `f(Q &)`.
+     · referencia-4 llamada
+[Seguir clasificando] Ya está todo clasificado y probado. Cambia la expresión para empezar otra vez.
+expresion · La expresión = 2 de 2 trozos clasificados
+  `*pq` se clasifica de dentro hacia fuera, porque lo que es cada trozo depende de lo que sean los que contiene.
+  nodo-91 · `*pq` = lvalue de tipo `Q`
+    Seguir un puntero lleva a un objeto que ya existe: tiene dirección, la que guarda el puntero. Lo dice `[expr.unary.op]` ¶1. Con `decltype((…))` sale `Q &`.
+    nodo-92 · `pq` = lvalue de tipo `Q *`
+      Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `Q *&`.
+casilla-lvalue · La casilla de los lvalue = 2 expresiones
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Lleva a un objeto que alguien puede volver a usar, y por eso nadie lo vacía sin permiso.
+  → clasifica nodo-92: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-91: Sus dos respuestas son las de esta casilla.
+casilla-xvalue · La casilla de los xvalue = Vacía
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? sí. Lleva a un objeto que ya existe, con permiso para quedarse con lo que tiene dentro.
+casilla-prvalue · La casilla de los prvalue = Vacía
+  ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un valor, o la manera de hacerlo. Hasta que hace falta un sitio donde ponerlo no hay objeto.
+decltype · `decltype((*pq))` = `Q &`
+  Con dos paréntesis, `decltype` dice el tipo de la expresión y añade `&` porque es un lvalue. Lo dice `[dcl.type.decltype]` ¶1.
+  → describe nodo-91: Su categoría se lee en el final de este tipo.
+referencia-1 · La referencia `Q &` = Se liga
+  `Q &` se liga. Se liga al objeto que ya hay. Lo dice `[dcl.init.ref]` ¶5.
+referencia-2 · La referencia `const Q &` = Se liga
+  `const Q &` se liga. Se liga al objeto que ya hay. Lo dice `[dcl.init.ref]` ¶5.
+referencia-3 · La referencia `Q &&` = No se liga
+  `Q &&` no se liga. Un `&&` solo se liga a lo que permite que lo vacíen, y un lvalue no lo permite. Lo dice `[dcl.init.ref]` ¶5.
+referencia-4 · La referencia `const Q &&` = No se liga
+  `const Q &&` no se liga. Un `&&` solo se liga a lo que permite que lo vacíen, y un lvalue no lo permite. Lo dice `[dcl.init.ref]` ¶5.
+llamada · La llamada a una función con tres versiones = `f(Q &)`
+  Entre `f(Q &)`, `f(const Q &)` y `f(Q &&)`, la llamada elegiría `f(Q &)`. De las que se ligan, un rvalue prefiere `&&`, y entre dos `&` gana la que no añade `const`. Lo dice `[over.ics.rank]` ¶3.
+  → necesita referencia-1: El parámetro de la versión elegida es esta referencia.
+
+{"actividad":"clasificar","cabecera":"struct S { int n; int& izq() &; int&& der() &&; };\nstruct Q;\nenum class K { k1 };\nvoid nada();\nint f(int);\nint g(int&);\nint g(int&&);\nS crear();\nextern S s;\nextern const S cs;\nextern int i;\nextern int a[3];\nextern Q* pq;","expresion":"static_cast<const S&&>(s)"}
+[Clasificar `s`] `s`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `S`. Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después.
+     · nodo-97 expresion casilla-lvalue
+[Clasificar `static_cast<const S&&>(s)`] `static_cast<const S&&>(s)`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? sí. Es un xvalue de tipo `const S`. Convertir a `const S &&` da un xvalue: el mismo objeto, con permiso para vaciarlo.
+     · nodo-91 expresion casilla-xvalue decltype referencia-1 referencia-2 referencia-3 referencia-4
+[Ligar `S &`] `S &` no se liga. Por ella se podría cambiar algo que es `const`.
+     · referencia-1
+[Ligar `const S &`] `const S &` se liga. Un `const &` se liga a todo. Por ella se puede leer, y no vaciar.
+     · referencia-2
+[Ligar `S &&`] `S &&` no se liga. Por ella se podría cambiar algo que es `const`.
+     · referencia-3
+[Ligar `const S &&`] `const S &&` se liga. Se liga al objeto que ya hay. Entre `f(S &)`, `f(const S &)` y `f(S &&)`, la llamada elegiría `f(const S &)`.
+     · referencia-4 llamada
+[Seguir clasificando] Ya está todo clasificado y probado. Cambia la expresión para empezar otra vez.
+expresion · La expresión = 2 de 2 trozos clasificados
+  `static_cast<const S&&>(s)` se clasifica de dentro hacia fuera, porque lo que es cada trozo depende de lo que sean los que contiene.
+  nodo-91 · `static_cast<const S&&>(s)` = xvalue de tipo `const S`
+    Convertir a `const S &&` da un xvalue: el mismo objeto, con permiso para vaciarlo. Lo dice `[expr.static.cast]` ¶1. Con `decltype((…))` sale `const S &&`.
+    nodo-97 · `s` = lvalue de tipo `S`
+      Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `S &`.
+casilla-lvalue · La casilla de los lvalue = 1 expresión
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Lleva a un objeto que alguien puede volver a usar, y por eso nadie lo vacía sin permiso.
+  → clasifica nodo-97: Sus dos respuestas son las de esta casilla.
+casilla-xvalue · La casilla de los xvalue = 1 expresión
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? sí. Lleva a un objeto que ya existe, con permiso para quedarse con lo que tiene dentro.
+  → clasifica nodo-91: Sus dos respuestas son las de esta casilla.
+casilla-prvalue · La casilla de los prvalue = Vacía
+  ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un valor, o la manera de hacerlo. Hasta que hace falta un sitio donde ponerlo no hay objeto.
+decltype · `decltype((static_cast<const S&&>(s)))` = `const S &&`
+  Con dos paréntesis, `decltype` dice el tipo de la expresión y añade `&&` porque es un xvalue. Lo dice `[dcl.type.decltype]` ¶1.
+  → describe nodo-91: Su categoría se lee en el final de este tipo.
+referencia-1 · La referencia `S &` = No se liga
+  `S &` no se liga. Por ella se podría cambiar algo que es `const`. Lo dice `[dcl.init.ref]` ¶5.
+referencia-2 · La referencia `const S &` = Se liga
+  `const S &` se liga. Un `const &` se liga a todo. Por ella se puede leer, y no vaciar. Lo dice `[dcl.init.ref]` ¶5.
+referencia-3 · La referencia `S &&` = No se liga
+  `S &&` no se liga. Por ella se podría cambiar algo que es `const`. Lo dice `[dcl.init.ref]` ¶5.
+referencia-4 · La referencia `const S &&` = Se liga
+  `const S &&` se liga. Se liga al objeto que ya hay. Lo dice `[dcl.init.ref]` ¶5.
+llamada · La llamada a una función con tres versiones = `f(const S &)`
+  Entre `f(S &)`, `f(const S &)` y `f(S &&)`, la llamada elegiría `f(const S &)`. De las que se ligan, un rvalue prefiere `&&`, y entre dos `&` gana la que no añade `const`. Lo dice `[over.ics.rank]` ¶3.
+  → necesita referencia-2: El parámetro de la versión elegida es esta referencia.
+
+{"actividad":"clasificar","cabecera":"struct S { int n; int& izq() &; int&& der() &&; };\nstruct Q;\nenum class K { k1 };\nvoid nada();\nint f(int);\nint g(int&);\nint g(int&&);\nS crear();\nextern S s;\nextern const S cs;\nextern int i;\nextern int a[3];\nextern Q* pq;","expresion":"sizeof(S)"}
+[Clasificar `sizeof(S)`] `sizeof(S)`. ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un prvalue de tipo `unsigned long`. Una pregunta al compilador. La respuesta es un número, y lo que hay dentro no se llega a ejecutar.
+     · nodo-91 expresion casilla-prvalue decltype referencia-1 referencia-2 referencia-3 referencia-4
+[Ligar `unsigned long &`] `unsigned long &` no se liga. Sin `const`, un `&` pide algo con identidad que no se pueda vaciar: un lvalue.
+     · referencia-1
+[Ligar `const unsigned long &`] `const unsigned long &` se liga. Todavía no hay objeto: se crea un temporal y la referencia se liga a él.
+     · referencia-2
+[Ligar `unsigned long &&`] `unsigned long &&` se liga. Todavía no hay objeto: se crea un temporal y la referencia se liga a él.
+     · referencia-3
+[Ligar `const unsigned long &&`] `const unsigned long &&` se liga. Todavía no hay objeto: se crea un temporal y la referencia se liga a él. Entre `f(unsigned long &)`, `f(const unsigned long &)` y `f(unsigned long &&)`, la llamada elegiría `f(unsigned long &&)`.
+     · referencia-4 llamada
+[Seguir clasificando] Ya está todo clasificado y probado. Cambia la expresión para empezar otra vez.
+expresion · La expresión = 1 de 1 trozos clasificados
+  `sizeof(S)` se clasifica de dentro hacia fuera, porque lo que es cada trozo depende de lo que sean los que contiene.
+  nodo-91 · `sizeof(S)` = prvalue de tipo `unsigned long`
+    Una pregunta al compilador. La respuesta es un número, y lo que hay dentro no se llega a ejecutar. Lo dice `[expr.sizeof]` ¶1. Con `decltype((…))` sale `unsigned long`.
+casilla-lvalue · La casilla de los lvalue = Vacía
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Lleva a un objeto que alguien puede volver a usar, y por eso nadie lo vacía sin permiso.
+casilla-xvalue · La casilla de los xvalue = Vacía
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? sí. Lleva a un objeto que ya existe, con permiso para quedarse con lo que tiene dentro.
+casilla-prvalue · La casilla de los prvalue = 1 expresión
+  ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un valor, o la manera de hacerlo. Hasta que hace falta un sitio donde ponerlo no hay objeto.
+  → clasifica nodo-91: Sus dos respuestas son las de esta casilla.
+decltype · `decltype((sizeof(S)))` = `unsigned long`
+  Con dos paréntesis, `decltype` dice el tipo de la expresión y no añade nada porque es un prvalue. Lo dice `[dcl.type.decltype]` ¶1.
+  → describe nodo-91: Su categoría se lee en el final de este tipo.
+referencia-1 · La referencia `unsigned long &` = No se liga
+  `unsigned long &` no se liga. Sin `const`, un `&` pide algo con identidad que no se pueda vaciar: un lvalue. Lo dice `[dcl.init.ref]` ¶5.
+referencia-2 · La referencia `const unsigned long &` = Se liga
+  `const unsigned long &` se liga. Todavía no hay objeto: se crea un temporal y la referencia se liga a él. Lo dice `[dcl.init.ref]` ¶5.
+referencia-3 · La referencia `unsigned long &&` = Se liga
+  `unsigned long &&` se liga. Todavía no hay objeto: se crea un temporal y la referencia se liga a él. Lo dice `[dcl.init.ref]` ¶5.
+referencia-4 · La referencia `const unsigned long &&` = Se liga
+  `const unsigned long &&` se liga. Todavía no hay objeto: se crea un temporal y la referencia se liga a él. Lo dice `[dcl.init.ref]` ¶5.
+llamada · La llamada a una función con tres versiones = `f(unsigned long &&)`
+  Entre `f(unsigned long &)`, `f(const unsigned long &)` y `f(unsigned long &&)`, la llamada elegiría `f(unsigned long &&)`. De las que se ligan, un rvalue prefiere `&&`, y entre dos `&` gana la que no añade `const`. Lo dice `[over.ics.rank]` ¶3.
+  → necesita referencia-3: El parámetro de la versión elegida es esta referencia.
+
+{"actividad":"clasificar","cabecera":"struct S { int n; int& izq() &; int&& der() &&; };\nstruct Q;\nenum class K { k1 };\nvoid nada();\nint f(int);\nint g(int&);\nint g(int&&);\nS crear();\nextern S s;\nextern const S cs;\nextern int i;\nextern int a[3];\nextern Q* pq;","expresion":"noHay"}
+[Clasificar `noHay`] Nadie ha declarado `noHay`. Lo dice `[basic.lookup.unqual]` ¶1.
+     · nodo-91 expresion
+[Seguir clasificando] La expresión no compila, y no se puede seguir. Cámbiala para empezar otra vez.
+expresion · La expresión = 1 de 1 trozos clasificados
+  `noHay` se clasifica de dentro hacia fuera, porque lo que es cada trozo depende de lo que sean los que contiene. Nadie ha declarado `noHay`. Lo dice `[basic.lookup.unqual]` ¶1.
+  nodo-91 · `noHay` = No compila
+    Nadie ha declarado `noHay`. Lo dice `[basic.lookup.unqual]` ¶1.
+casilla-lvalue · La casilla de los lvalue = Vacía
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Lleva a un objeto que alguien puede volver a usar, y por eso nadie lo vacía sin permiso.
+casilla-xvalue · La casilla de los xvalue = Vacía
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? sí. Lleva a un objeto que ya existe, con permiso para quedarse con lo que tiene dentro.
+casilla-prvalue · La casilla de los prvalue = Vacía
+  ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un valor, o la manera de hacerlo. Hasta que hace falta un sitio donde ponerlo no hay objeto.
+
+{"actividad":"clasificar","cabecera":"struct S { int n; int& izq() &; int&& der() &&; };\nstruct Q;\nenum class K { k1 };\nvoid nada();\nint f(int);\nint g(int&);\nint g(int&&);\nS crear();\nextern S s;\nextern const S cs;\nextern int i;\nextern int a[3];\nextern Q* pq;","expresion":""}
+[Seguir clasificando] Aquí va un valor, y `)` no puede empezar uno.
+expresion · La expresión = No se puede leer
+  Aquí va un valor, y `)` no puede empezar uno.
+casilla-lvalue · La casilla de los lvalue = Vacía
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Lleva a un objeto que alguien puede volver a usar, y por eso nadie lo vacía sin permiso.
+casilla-xvalue · La casilla de los xvalue = Vacía
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? sí. Lleva a un objeto que ya existe, con permiso para quedarse con lo que tiene dentro.
+casilla-prvalue · La casilla de los prvalue = Vacía
+  ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un valor, o la manera de hacerlo. Hasta que hace falta un sitio donde ponerlo no hay objeto.
+
+{"actividad":"clasificar","cabecera":"struct S { int n; int& izq() &; int&& der() &&; };\nstruct Q;\nenum class K { k1 };\nvoid nada();\nint f(int);\nint g(int&);\nint g(int&&);\nS crear();\nextern S s;\nextern const S cs;\nextern int i;\nextern int a[3];\nextern Q* pq;","expresion":"3 +"}
+[Seguir clasificando] Aquí va un valor, y `)` no puede empezar uno.
+expresion · La expresión = No se puede leer
+  Aquí va un valor, y `)` no puede empezar uno.
+casilla-lvalue · La casilla de los lvalue = Vacía
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Lleva a un objeto que alguien puede volver a usar, y por eso nadie lo vacía sin permiso.
+casilla-xvalue · La casilla de los xvalue = Vacía
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? sí. Lleva a un objeto que ya existe, con permiso para quedarse con lo que tiene dentro.
+casilla-prvalue · La casilla de los prvalue = Vacía
+  ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un valor, o la manera de hacerlo. Hasta que hace falta un sitio donde ponerlo no hay objeto.

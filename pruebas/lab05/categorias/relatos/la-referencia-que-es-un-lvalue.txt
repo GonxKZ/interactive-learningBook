@@ -1,0 +1,68 @@
+Una `int&&` con nombre
+Hay dos versiones de `f`, una para lvalues y otra para rvalues. Mira cuál se elige al pasarle `r`, que se declaró como `int&&`.
+
+── `f(r)`
+1. [Clasificar `r`] `r`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int`. Tiene nombre, así que se puede volver a usar. Que se declarase con `&&` dice a qué se puede ligar, y no lo que es al nombrarlo.
+     · nodo-29 expresion casilla-lvalue
+2. [Clasificar `f`] `f`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `void (int &)`. Es el nombre de una función: dice de cuál se habla.
+     · nodo-27 expresion casilla-lvalue
+3. [Clasificar `f(r)`] `f(r)`. ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un prvalue de tipo `void`. La función no devuelve nada, y a eso también se le llama prvalue.
+     · nodo-28 expresion casilla-prvalue
+
+expresion · La expresión = 3 de 3 trozos clasificados
+  `f(r)` se clasifica de dentro hacia fuera, porque lo que es cada trozo depende de lo que sean los que contiene.
+  nodo-28 · `f(r)` = prvalue de tipo `void`
+    La función no devuelve nada, y a eso también se le llama prvalue. Lo dice `[expr.call]` ¶13. Con `decltype((…))` sale `void`.
+    nodo-27 · `f` = lvalue de tipo `void (int &)`
+      Es el nombre de una función: dice de cuál se habla. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `void (&)(int &)`.
+    nodo-29 · `r` = lvalue de tipo `int`
+      Tiene nombre, así que se puede volver a usar. Que se declarase con `&&` dice a qué se puede ligar, y no lo que es al nombrarlo. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `int &`.
+casilla-lvalue · La casilla de los lvalue = 2 expresiones
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Lleva a un objeto que alguien puede volver a usar, y por eso nadie lo vacía sin permiso.
+  → clasifica nodo-29: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-27: Sus dos respuestas son las de esta casilla.
+casilla-xvalue · La casilla de los xvalue = Vacía
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? sí. Lleva a un objeto que ya existe, con permiso para quedarse con lo que tiene dentro.
+casilla-prvalue · La casilla de los prvalue = 1 expresión
+  ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un valor, o la manera de hacerlo. Hasta que hace falta un sitio donde ponerlo no hay objeto.
+  → clasifica nodo-28: Sus dos respuestas son las de esta casilla.
+
+── `f(std::move(r))`
+1. [Clasificar `r`] `r`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int`. Tiene nombre, así que se puede volver a usar. Que se declarase con `&&` dice a qué se puede ligar, y no lo que es al nombrarlo.
+     · nodo-31 expresion casilla-lvalue
+2. [Clasificar `std::move(r)`] `std::move(r)`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? sí. Es un xvalue de tipo `int`. Es un `static_cast` a `int &&`, y nada más. El objeto es el mismo y no se ha movido: solo se da permiso para vaciarlo.
+     · nodo-30 expresion casilla-xvalue
+3. [Clasificar `f`] `f`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `void (int &&)`. Es el nombre de una función: dice de cuál se habla.
+     · nodo-27 expresion casilla-lvalue
+4. [Clasificar `f(std::move(r))`] `f(std::move(r))`. ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un prvalue de tipo `void`. La función no devuelve nada, y a eso también se le llama prvalue.
+     · nodo-28 expresion casilla-prvalue
+
+expresion · La expresión = 4 de 4 trozos clasificados
+  `f(std::move(r))` se clasifica de dentro hacia fuera, porque lo que es cada trozo depende de lo que sean los que contiene.
+  nodo-28 · `f(std::move(r))` = prvalue de tipo `void`
+    La función no devuelve nada, y a eso también se le llama prvalue. Lo dice `[expr.call]` ¶13. Con `decltype((…))` sale `void`.
+    nodo-27 · `f` = lvalue de tipo `void (int &&)`
+      Es el nombre de una función: dice de cuál se habla. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `void (&)(int &&)`.
+    nodo-30 · `std::move(r)` = xvalue de tipo `int`
+      Es un `static_cast` a `int &&`, y nada más. El objeto es el mismo y no se ha movido: solo se da permiso para vaciarlo. Lo dice `[forward]` ¶6. Con `decltype((…))` sale `int &&`.
+      nodo-29 · `std::move` = No se clasifica sola
+        Es el nombre de una función con varias versiones. Cuál de ellas es lo decide la llamada.
+      nodo-31 · `r` = lvalue de tipo `int`
+        Tiene nombre, así que se puede volver a usar. Que se declarase con `&&` dice a qué se puede ligar, y no lo que es al nombrarlo. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `int &`.
+casilla-lvalue · La casilla de los lvalue = 2 expresiones
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Lleva a un objeto que alguien puede volver a usar, y por eso nadie lo vacía sin permiso.
+  → clasifica nodo-31: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-27: Sus dos respuestas son las de esta casilla.
+casilla-xvalue · La casilla de los xvalue = 1 expresión
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? sí. Lleva a un objeto que ya existe, con permiso para quedarse con lo que tiene dentro.
+  → clasifica nodo-30: Sus dos respuestas son las de esta casilla.
+casilla-prvalue · La casilla de los prvalue = 1 expresión
+  ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un valor, o la manera de hacerlo. Hasta que hace falta un sitio donde ponerlo no hay objeto.
+  → clasifica nodo-28: Sus dos respuestas son las de esta casilla.
+
+── La pregunta
+`r` es de tipo `int&&`. ¿A qué versión llaman `f(r)` y `f(std::move(r))`?
+( ) Las dos a `f(int&&)`
+( ) `f(r)` a `f(int&)` y la otra a `f(int&&)`
+( ) Las dos a `f(int&)`
+«la-referencia-que-es-un-lvalue» contesta con la opción -1 y solo hay 3, contando desde cero

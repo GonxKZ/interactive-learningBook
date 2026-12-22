@@ -11,6 +11,33 @@ export const COMPILADORES = {
 const AVISOS = ['-pedantic-errors', '-fsyntax-only'];
 
 /**
+ * La línea del archivo de la que es cada error. Los que salen en un archivo de la biblioteca son de la línea que
+ * la usa: GCC la dice antes («required from here») y Clang después («requested here»).
+ */
+function erroresPorLinea(stderr: string, archivo: string): readonly (readonly [number, string])[] {
+  const errores: (readonly [number, string])[] = [];
+  let desde = 0;
+  let ajeno: string | null = null;
+  for (const renglon of stderr.split('\n')) {
+    const [, ruta, linea = '0', resto = ''] = /^([^\n:]+):(\d+):\d+: *(.*)$/u.exec(renglon) ?? [];
+    const suya = ruta === archivo;
+    const mensaje = /^(?:fatal )?error: (.*)$/u.exec(resto)?.[1];
+    if (mensaje !== undefined) {
+      if (suya) errores.push([Number(linea), mensaje]);
+      else if (desde > 0) errores.push([desde, mensaje]);
+      else ajeno = mensaje;
+      desde = 0;
+      if (suya) ajeno = null;
+    } else if (suya && resto.includes('required from')) desde = Number(linea);
+    else if (suya && ajeno !== null && resto.includes('requested here')) {
+      errores.push([Number(linea), ajeno]);
+      ajeno = null;
+    }
+  }
+  return errores;
+}
+
+/**
  * Compila y devuelve los errores por línea. No le importa que falle: es lo que se mide. Cuando construye
  * algunos tipos imposibles, GCC se queda sin saber la línea y solo dice el nombre: se busca por él.
  */
@@ -37,10 +64,8 @@ export async function compilar(
     const nombre = /'(d\d+)'/u.exec(mensaje)?.[1];
     if (nombre !== undefined) errores.set(nombre, mensaje);
   }
-  for (const [, linea = '0', mensaje = ''] of stderr.matchAll(
-    /^[^\n:]+:(\d+):\d+: (?:fatal )?error: (.*)$/gmu,
-  )) {
-    if (!errores.has(Number(linea))) errores.set(Number(linea), mensaje);
+  for (const [linea, mensaje] of erroresPorLinea(stderr, archivo)) {
+    if (!errores.has(linea)) errores.set(linea, mensaje);
   }
   return { salida: stdout, errores, falla };
 }

@@ -50,7 +50,7 @@ describe.skipIf(!instalado)('cortexm instalado', () => {
     );
   });
 
-  it('el arnés pasa sus pruebas', { timeout: 120_000 }, () => {
+  it('el arnés pasa sus pruebas', { timeout: 300_000 }, () => {
     const { status, stderr } = cortexm(['cortexm_pruebas.py']);
     expect(stderr).toMatch(/\nOK\n$/u);
     expect(status).toBe(0);

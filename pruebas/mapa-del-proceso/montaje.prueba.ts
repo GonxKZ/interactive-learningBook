@@ -163,6 +163,14 @@ describe('cargar', () => {
     expect(tres.forma === 'hilo' && dos.forma === 'hilo' && tres.hasta[0] - dos.hasta[0]).toBeCloseTo(6.4);
   });
 
+  test('esos dos hilos aparecen a la vez, porque la 3 taparía el de la 2', () => {
+    const hilos = (cargadas: number): readonly string[] =>
+      montaje({ ...NADA, cargadas }).solidos.flatMap(({ id }) => (/^pagina-\d-hilo$/u.test(id) ? [id] : []));
+    expect(hilos(2)).toEqual(['pagina-0-hilo', 'pagina-1-hilo']);
+    expect(hilos(3)).toEqual(hilos(2));
+    expect(hilos(4)).toEqual([...hilos(2), 'pagina-2-hilo', 'pagina-3-hilo']);
+  });
+
   test('cargar una no mueve las demás', () => {
     const antes = montaje({ ...NADA, cargadas: 1 }).solidos;
     const despues = montaje({ ...NADA, cargadas: 2 }).solidos;

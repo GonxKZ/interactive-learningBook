@@ -331,6 +331,8 @@ function pagina(numero: number, dato: Pagina, { cargadas, ceros, cerrada }: Esta
   const permisos = cerrada && numero === DE_LAS_TABLAS ? 'r--' : dato.permisos;
   // Tumbadas, la 2 y la 3 van sobre el mismo trozo: la de encima se echa atrás y deja ver los permisos de la otra.
   const encima = numero === DE_LAS_TABLAS && cargadas < DE_LAS_TABLAS;
+  // Una página sin cargar taparía el hilo de la que sale del mismo trozo. Salen los dos a la vez.
+  const tapado = PAGINAS.some(({ archivo }, otra) => otra >= cargadas && archivo === dato.archivo);
   const alza = encima ? 4 : 3;
   const centro = aLoLargo((cargada ? dato.direccion : dato.archivo) + PAGINA / 2);
   const poner = ([x, sube, sobre]: V3): V3 =>
@@ -381,7 +383,7 @@ function pagina(numero: number, dato: Pagina, { cargadas, ceros, cerrada }: Esta
       aparte: aparte.permisos,
       turno,
     },
-    ...(cargada
+    ...(cargada && !tapado
       ? [
           {
             id: `${id}-hilo`,

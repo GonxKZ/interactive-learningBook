@@ -3,7 +3,7 @@
   .muestra-hilos {
     display: grid;
     gap: var(--e3) var(--e4);
-    grid-template: 'memoria memoria' auto 'uno dos' auto / repeat(2, minmax(0, 1fr));
+    grid-template: 'memoria memoria' auto 'uno dos' auto / minmax(0, 1fr) minmax(0, 1fr);
   }
 
   .muestra-hilo:first-child {
@@ -18,7 +18,7 @@
     grid-area: memoria;
   }
 
-  @container vista (min-width: 26rem) {
+  @container vista (min-width: 28rem) {
     .muestra-hilos {
       grid-template: 'uno memoria dos' auto / minmax(0, 1fr) 6rem minmax(0, 1fr);
     }
@@ -52,9 +52,11 @@
     text-decoration-color: var(--linea-firme);
   }
 
+  /* Sin negrita: ensancharía el renglón, y al partirse cambiaría el alto del dibujo. */
   .muestra-hilo__programa [data-ahora] {
     color: var(--tinta);
-    font-weight: var(--peso-fuerte);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   .muestra-dato {

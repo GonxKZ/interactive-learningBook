@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { camaraDeEstampa } from '../grabado/geometria.ts';
 import type { Punto } from '../grabado/geometria.ts';
 import type { Hoja, Solido, V3 } from '../montaje/montaje.ts';
-import { anclasDe, bultosDe, colocar, duenoDe, llevados, proyectorDe } from './llamadas.ts';
+import { anclasDe, bultosDe, colocar, duenoDe, llevados, miradaDe } from './llamadas.ts';
 import type { Ancla, Bulto, Llamada, Pagina, Pedido, Proyector, Rectangulo } from './llamadas.ts';
 
 /** Se mira desde arriba, a diez puntos por unidad, y lo alto se ve además un poco más arriba. */
@@ -15,19 +15,25 @@ const redondo = (n: number): number => Math.round(n * 100) / 100 + 0;
 const redondos = (numeros: readonly number[] | undefined): readonly number[] | undefined =>
   numeros?.map(redondo);
 const cajasDe = (solidos: readonly Solido[], despiece = 0): readonly (readonly number[] | undefined)[] =>
-  bultosDe(solidos, despiece, proyector).map((bulto) => redondos(bulto.caja));
+  bultosDe(solidos, despiece, { ojo, proyector }).map((bulto) => redondos(bulto.caja));
 
 describe('lo que ocupa cada pieza en la lámina', () => {
   it('una caja se apoya en su base y llega hasta arriba', () => {
-    expect(bultosDe([caja], 0, proyector)).toMatchObject([
+    expect(bultosDe([caja], 0, { ojo, proyector })).toMatchObject([
       { quien: 'chip', pieza: 'chip', caja: [-20, -32, 20, 30] },
     ]);
     expect(cajasDe([{ ...caja, en: [1, 3, -2] }])).toEqual([[-10, -55, 30, 7]]);
+    expect(bultosDe([{ ...caja, en: [1, 3, -2] }], 0, { ojo, proyector })[0]?.sitio).toEqual([
+      [-1, -997, -5],
+      [3, -995, 1],
+    ]);
   });
 
   it('dice cuál de las iguales es, y no cuenta lo que no es de ninguna pieza', () => {
     const { pieza: _, ...suelta } = caja;
-    const quienes = bultosDe([{ ...caja, ejemplar: '4' }, suelta], 0, proyector).map(({ quien }) => quien);
+    const quienes = bultosDe([{ ...caja, ejemplar: '4' }, suelta], 0, { ojo, proyector }).map(
+      ({ quien }) => quien,
+    );
     expect(quienes).toEqual(['chip#4']);
   });
 
@@ -114,7 +120,7 @@ describe('lo que ocupa cada pieza en la lámina', () => {
 
   it('con la cámara de una estampa cae en sus puntos', () => {
     const camara = camaraDeEstampa({ mira: [3, 0, 2], distancia: 100, grados: 20, altura: 40 }, 800, 400);
-    const { x, y, fondo } = proyectorDe(camara)([3, 0, 2]);
+    const { x, y, fondo } = miradaDe(camara).proyector([3, 0, 2]);
     expect([x, y, fondo].map(redondo)).toEqual([400, 200, 100]);
   });
 });
@@ -285,6 +291,62 @@ describe('dónde se escribe un nombre', () => {
     const [llamada] = colocar([pedir([200, 200])], [placa, chip], pagina);
     expect(llamada).toMatchObject({ pisa: 0, tapa: 0, rumbo: { lejos: 6 } });
     expect(enGrados(llamada)).toBe(270);
+  });
+
+  it('tampoco cruza lo que tiene encima, aunque no haya salido de la suya', () => {
+    // El ojo está arriba, en el cero. La mesa es ancha y la taza cae entre el punto y el borde de la mesa.
+    const mesa: Bulto = {
+      ...rectangulo('mesa', [100, 100, 300, 300]),
+      sitio: [
+        [-10, -101, -10],
+        [10, -100, 10],
+      ],
+    };
+    const tazaEn = (abajo: number, arriba: number): Bulto => ({
+      ...rectangulo('taza', [190, 150, 210, 190]),
+      sitio: [
+        [-1, abajo, -5],
+        [1, arriba, -1],
+      ],
+    });
+    const angulo = (taza: Bulto): number | null => {
+      const [llamada] = colocar([pedir([200, 200], { pieza: 'mesa' })], [mesa, taza], pagina);
+      expect(llamada).toMatchObject({ pisa: 0, tapa: 0 });
+      return enGrados(llamada);
+    };
+    expect(angulo(tazaEn(-100, -95))).not.toBe(270);
+    expect(angulo(tazaEn(-105, -101))).toBe(270);
+    // Si se atraviesan no se sabe cuál tapa a cuál, y no se cuenta.
+    expect(angulo(tazaEn(-105, -95))).toBe(270);
+  });
+
+  it('delante y detrás valen por cualquier lado', () => {
+    const suya = (sitio: NonNullable<Bulto['sitio']>): Bulto => ({
+      ...rectangulo('mesa', [100, 100, 300, 300]),
+      sitio,
+    });
+    const otra = (sitio: NonNullable<Bulto['sitio']>): Bulto => ({
+      ...rectangulo('taza', [190, 150, 210, 190]),
+      sitio,
+    });
+    const arriba = (a: Bulto, b: Bulto): boolean =>
+      enGrados(colocar([pedir([200, 200], { pieza: 'mesa' })], [a, b], pagina)[0]) === 270;
+    for (const k of [0, 1, 2]) {
+      for (const lado of [1, -1]) {
+        // Entre 5 y 6 desde el ojo, o entre 6 y 7: la segunda queda detrás.
+        const entre = (a: number, b: number): readonly [V3, V3] => {
+          const [x, y] = [Math.min(a * lado, b * lado), Math.max(a * lado, b * lado)];
+          const enEje = (n: number, resto: number): V3 => [
+            k === 0 ? n : resto,
+            k === 1 ? n : resto,
+            k === 2 ? n : resto,
+          ];
+          return [enEje(x, -9), enEje(y, 9)];
+        };
+        expect(arriba(suya(entre(6, 7)), otra(entre(5, 6)))).toBe(false);
+        expect(arriba(suya(entre(5, 6)), otra(entre(6, 7)))).toBe(true);
+      }
+    }
   });
 
   it('antes tapa que pisa, y dice cuántas pisa y cuántas tapa', () => {
@@ -505,12 +567,12 @@ describe('varios nombres a la vez', () => {
       hoja.ancho,
       hoja.alto,
     );
-    const desde = proyectorDe(camara);
+    const mirada = miradaDe(camara);
     const pedidos = ['placa', 'chip', 'ficha', 'contacto', 'hilo', 'funda'].map((pieza): Pedido => {
-      const anclas = anclasDe(pieza, solidos, despiece, { ojo: camara.ojo, proyector: desde });
+      const anclas = anclasDe(pieza, solidos, despiece, mirada);
       return { pieza, anclas, ancho: pieza.length * letra * 0.5, alto: letra * 1.5 };
     });
-    return colocar(pedidos, bultosDe(solidos, despiece, desde), hoja).map(
+    return colocar(pedidos, bultosDe(solidos, despiece, mirada), hoja).map(
       (llamada) =>
         `${llamada.pieza} a ${enGrados(llamada)}°, ${llamada.rumbo.lejos} letras, desde ${llamada.desde
           .map(Math.round)
@@ -547,12 +609,12 @@ describe('varios nombres a la vez', () => {
           "funda a 240°, 3.8 letras, desde 540 242",
         ],
         "sola, abierta": [
-          "placa a 90°, 3 letras, desde 57 239",
-          "chip a 270°, 2.3 letras, desde 144 130",
-          "ficha a 270°, 3.8 letras, desde 200 195",
-          "contacto a 90°, 2.3 letras, desde 346 199",
+          "ficha a 255°, 3.8 letras, desde 202 198",
           "hilo a 315°, 2.3 letras, desde 294 178",
           "funda a 255°, 4.8 letras, desde 124 229",
+          "placa a 240°, 2.3 letras, desde 291 141",
+          "chip a 255°, 2.3 letras, desde 54 151",
+          "contacto a 90°, 2.3 letras, desde 226 236",
         ],
         "sola, cerrada": [
           "placa a 270°, 2.3 letras, desde 57 239",
@@ -594,5 +656,13 @@ describe('lo que se lleva en la mano', () => {
     expect(una).toEqual({ ...rectangulo('chip#0', [4, -3, 14, 7]), pieza: 'chip' });
     expect(otra).toBe(bultos[1]);
     expect(llevados(bultos, undefined, [8, -6])).toEqual(bultos);
+    const conSitio: Bulto = {
+      ...rectangulo('chip#0', [0, 0, 10, 10]),
+      sitio: [
+        [0, 0, 0],
+        [1, 1, 1],
+      ],
+    };
+    expect(llevados([conSitio], new Map([['chip#0', 1]]), [0, 0])[0]).not.toHaveProperty('sitio');
   });
 });

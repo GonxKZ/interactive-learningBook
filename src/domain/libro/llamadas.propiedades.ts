@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { camaraDeEstampa, estaDentro } from '../grabado/geometria.ts';
 import type { Punto } from '../grabado/geometria.ts';
 import type { Pose, Solido } from '../montaje/montaje.ts';
-import { anclasDe, bultosDe, colocar, duenoDe, llevados, proyectorDe } from './llamadas.ts';
+import { anclasDe, bultosDe, colocar, duenoDe, llevados, miradaDe } from './llamadas.ts';
 import type { Bulto, Llamada, Pagina, Pedido } from './llamadas.ts';
 
 /** Una mesa con cosas encima, cada una en su casilla. */
@@ -55,7 +55,7 @@ const vistas = fc.record({
   despiece: fc.constantFrom(0, 0.5, 1),
 });
 const loQueSeVe = vistas.map(({ solidos, pose, pagina, despiece }) =>
-  bultosDe(solidos, despiece, proyectorDe(camaraDeEstampa(pose, pagina.ancho, pagina.alto))),
+  bultosDe(solidos, despiece, miradaDe(camaraDeEstampa(pose, pagina.ancho, pagina.alto))),
 );
 
 interface Caso {
@@ -65,11 +65,10 @@ interface Caso {
   readonly llamadas: readonly Llamada[];
 }
 const casos: fc.Arbitrary<Caso> = vistas.map(({ solidos, pose, pagina, despiece }) => {
-  const camara = camaraDeEstampa(pose, pagina.ancho, pagina.alto);
-  const proyector = proyectorDe(camara);
-  const bultos = bultosDe(solidos, despiece, proyector);
+  const mirada = miradaDe(camaraDeEstampa(pose, pagina.ancho, pagina.alto));
+  const bultos = bultosDe(solidos, despiece, mirada);
   const pedidos = [...new Set(solidos.map(({ pieza = '' }) => pieza))].slice(0, 4).map((pieza): Pedido => {
-    const anclas = anclasDe(pieza, solidos, despiece, { ojo: camara.ojo, proyector });
+    const anclas = anclasDe(pieza, solidos, despiece, mirada);
     return { pieza, ancho: 60 + pieza.length * 5, alto: 30, anclas };
   });
   return { pagina, bultos, pedidos, llamadas: colocar(pedidos, bultos, pagina) };
@@ -80,21 +79,36 @@ const enLaLinea = ({ desde, hasta }: Llamada): readonly Punto[] =>
     desde[0] + ((hasta[0] - desde[0]) * i) / 400,
     desde[1] + ((hasta[1] - desde[1]) * i) / 400,
   ]);
+/** Puntos del nombre, sin apurar el borde: rozarlo no es taparlo. */
 const enElNombre = ({ caja: [x0, y0, x1, y1] }: Llamada): readonly Punto[] =>
   Array.from({ length: 21 }, (_, i) =>
-    Array.from({ length: 7 }, (__, j): Punto => [x0 + ((x1 - x0) * i) / 20, y0 + ((y1 - y0) * j) / 6]),
+    Array.from({ length: 7 }, (__, j): Punto => [
+      x0 + 1 + ((x1 - x0 - 2) * i) / 20,
+      y0 + 1 + ((y1 - y0 - 2) * j) / 6,
+    ]),
   ).flat();
 const quienesHay = (bultos: readonly Bulto[], p: Punto): readonly string[] =>
   bultos.filter(({ contorno }) => estaDentro(contorno, p)).map(({ quien }) => quien);
 
-/** Las piezas ajenas por las que pasa una línea después de salir de la suya, mirando punto a punto. */
+/**
+ * Las piezas ajenas por las que pasa una línea más de un punto, mirando paso a paso. Lo que está sobre la mesa se ve
+ * siempre; lo de detrás de las demás cosas, solo cuando la línea ha salido de la suya.
+ */
 function porDondePasa(llamada: Llamada, bultos: readonly Bulto[]): ReadonlySet<string> {
   const puntos = enLaLinea(llamada).map((p) => quienesHay(bultos, p));
-  const debajo = new Set(puntos[0]);
-  const esSuya = (quien: string): boolean =>
-    debajo.has(quien) && (quien === llamada.pieza || quien.startsWith(`${llamada.pieza}#`));
-  const sale = puntos.findIndex((quienes) => !quienes.some(esSuya));
-  return new Set(puntos.slice(Math.max(0, sale) + 1).flatMap((q) => q.filter((quien) => !debajo.has(quien))));
+  const [{ desde, hasta }, esSuya] = [
+    llamada,
+    (quien: string) => quien === llamada.pieza || quien.startsWith(`${llamada.pieza}#`),
+  ];
+  // El punto puede estar justo en el borde de su pieza, y el primer paso, caer fuera.
+  const debajo = new Set(puntos.slice(0, 3).flat());
+  const sale = puntos.findIndex((quienes, i) => i > 2 && !quienes.some((q) => esSuya(q) && debajo.has(q)));
+  const desdeAqui = llamada.pieza === 'mesa' ? 0 : sale < 0 ? puntos.length : sale;
+  const pasos = new Map<string, number>();
+  for (const quien of puntos.slice(desdeAqui).flat())
+    if (!debajo.has(quien)) pasos.set(quien, (pasos.get(quien) ?? 0) + 1);
+  const cadaPaso = Math.hypot(hasta[0] - desde[0], hasta[1] - desde[1]) / 400;
+  return new Set([...pasos].filter(([, cuantos]) => (cuantos - 1) * cadaPaso > 1).map(([quien]) => quien));
 }
 
 /** Lo que se cumple siempre, se mire desde donde se mire. */
@@ -149,7 +163,8 @@ const REGLAS: Readonly<Record<string, (caso: Caso) => void>> = {
 };
 
 describe('los nombres de una lámina, se mire desde donde se mire', () => {
-  test.prop([casos], { numRuns: 40 })('cumplen sus reglas', (caso) => {
+  // Colocar es caro y reducir un caso lo repite cientos de veces: si falla, se queda con el primero.
+  test.prop([casos], { numRuns: 60, endOnFailure: true })('cumplen sus reglas', (caso) => {
     for (const comprobar of Object.values(REGLAS)) comprobar(caso);
   });
 

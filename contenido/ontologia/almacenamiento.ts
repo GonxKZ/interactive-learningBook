@@ -57,7 +57,7 @@ export default definirTermino({
     },
   ],
   citas: [
-    { recurso: '07-spec-2024-wg14-c23-n3220', lugar: '§3.18, §6.2.4 y §7.24.3.6' },
+    { recurso: '04-especificacion-2024-wg14-c23-n3220', lugar: '§3.18, §6.2.4 y §7.24.3.6' },
     { recurso: '07-spec-2023-wg21-cpp23-n4950', lugar: '§6.7.1, §6.7.2, párr. 1, y §6.7.5' },
     { recurso: '09-2026-jls27', lugar: '§4.12' },
     { recurso: '10-2026-the-rust-reference-print', lugar: '«Place expressions and value expressions»' },

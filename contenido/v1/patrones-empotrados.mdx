@@ -58,7 +58,7 @@ El `switch` es una forma de escribir una <T id="maquina-de-estados">máquina de 
 
 `[VERDE] = …` coloca esa fila en la posición `VERDE` del array, estén en el orden que estén. Cada una lleva lo que se ve en ese estado y, para cada evento, el estado siguiente. El programa se ha quedado en dos líneas que miran la tabla, y hace lo mismo que el otro.
 
-Valvano escribe así los semáforos en sus clases, con una estructura por estado que lleva las luces, el tiempo de espera y los estados siguientes, y todo guardado en la memoria de solo lectura <F id="valvano-2014-ebook-c10-fsm" en="§10.4, ejemplo 10.1" />. En un microcontrolador es una ventaja, porque suele haber mucha más flash que RAM. La otra ventaja se ve al repasarla. En un `switch`, un caso olvidado no deja rastro. En la tabla hay un hueco donde debería haber algo, y las doce casillas se pueden leer de una en una con quien encargó el semáforo, aunque no sepa programar. El hueco tienes que verlo tú. C rellena con ceros lo que falta al inicializar un array, y aquí el 0 es `VERDE`.
+Valvano escribe así los semáforos en sus clases, con una estructura por estado que lleva las luces, el tiempo de espera y los estados siguientes, y todo guardado en la memoria de solo lectura <F id="valvano-2014-ebook-c10-fsm" en="§10.4, ejemplo 10.1" />. En un microcontrolador es una ventaja, porque suele haber mucha más flash que RAM. La otra ventaja se ve al repasarla. En un `switch`, un evento olvidado no deja rastro. En la tabla hay un hueco donde debería haber algo, y las doce casillas se pueden leer de una en una con quien encargó el semáforo, aunque no sepa programar. El hueco tienes que verlo tú. C rellena con ceros lo que falta al inicializar un array, y aquí el 0 es `VERDE`.
 
 La luz depende solo del estado, así que esta es una máquina de Moore. ¿Y si al estropearse tiene que mandar un aviso a la central? El aviso no es algo que se tenga mientras dura la avería. Se manda una vez, al pasar de una luz al parpadeo. Pertenece a la transición, y eso es una máquina de Mealy. En la tabla, cada casilla llevaría dos cosas:
 
@@ -150,6 +150,8 @@ Eso se puede hacer con cualquier máquina jerárquica, y por eso no permite nada
 <Instrumento id="ins-maquina-de-estados-jerarquica" escena="noche" />
 
 Son siete transiciones, y la avería de noche no la ha escrito nadie.
+
+Queda un cabo suelto, y lo tienen las dos versiones. Si la avería llega de noche, al repararla el semáforo vuelve a «funcionando» y se pasa el resto de la noche dando vueltas, porque «averiado» no recuerda de dónde venía. Haría falta que lo recordase, y de eso trata el segundo ejercicio.
 
 Cuesta algo a cambio. Cada evento puede preguntar a varios estados antes de encontrar quien lo trate, y el código que sube, sale y entra ocupa sitio. En el sistema de Samek son unos 600 bytes en un Cortex-M3, frente a unos 120 de la versión plana, y se pagan una vez para todas las máquinas del programa <F id="samek-2009-uml-statecharts-cpp-2ed" en="§4.1, p. 166 del PDF" />. Un semáforo de cuatro estados no los necesita. Con treinta, sale barato.
 
@@ -265,7 +267,7 @@ Dejar un evento es copiar unos bytes y sumar uno:
 
 La cola es un array que se recorre en círculo. Al llegar al final se vuelve al principio, y de eso se encarga el resto de dividir por `SITIOS`. En un chip, meter en la cola y sacar de ella se hace con las interrupciones cerradas, porque la interrupción mete, el bucle saca y los dos cambian `hay`. Son unas pocas instrucciones cada vez, y el programa no necesita más <T id="seccion-critica">secciones críticas</T>.
 
-Si la cola se llena hay que decidir algo. Aquí se dice y se tira el evento. En un aparato, una cola llena suele querer decir que se ha calculado mal, y es mejor enterarse en las pruebas que perder avisos en silencio.
+Si la cola se llena hay que decidir algo. Aquí se dice y se tira el evento. En un aparato, una cola llena suele querer decir que se ha calculado mal, y es mejor enterarse en las pruebas que perder avisos en silencio. Ese `printf` vale porque estamos en un ordenador. En una placa lo ejecutaría la interrupción, que no puede entretenerse tanto. Lo normal es sumar uno a un contador y mirarlo después.
 
 ## Máquinas que solo se hablan por recados
 
@@ -283,9 +285,9 @@ Falta quién lo llama. Con esto basta:
 
 Busca el objeto más urgente que tenga algo en la cola, le da un evento y vuelve a mirar. Samek llama *vanilla* a este repartidor, y dice que da la talla en una cantidad sorprendente de aplicaciones <F id="samek-2009-uml-statecharts-cpp-2ed" en="§1.8.1, p. 65 y 66 del PDF" />. Es un <T id="superbucle">superbucle</T>, pero no da vueltas preguntando a todos si les toca. Atiende a quien tiene algo y siempre empieza por el más urgente.
 
-La espera más larga es lo que dure el evento más largo de cualquiera. Si eso es demasiado, cada objeto puede ir en una tarea de un RTOS con su prioridad, y entonces el urgente interrumpe al otro a mitad. Sus máquinas ni se enteran, porque ninguna toca lo de la otra. El código de los objetos no cambia.
+El más urgente espera, como mucho, a que se acabe el evento que esté a medias, o sea, lo que dure el más largo. Los demás esperan eso y todo lo que se les vaya poniendo por delante, como en las cuentas del capítulo anterior. Si es demasiado, cada objeto puede ir en una tarea de un RTOS con su prioridad, y entonces el urgente interrumpe al otro a mitad. Sus máquinas ni se enteran, porque ninguna toca lo de la otra. El código de los objetos no cambia.
 
-Vuelve por un momento a <C id="tiempo-real">la Pathfinder</C>. `bc_dist` esperaba un mutex que tenía `meteo`. Si en vez de compartir la tubería le hubiera dejado los datos en su cola, no habría esperado a nadie más que las pocas instrucciones de copiarlos. Sin recursos compartidos no hay <T id="inversion-de-prioridades">inversión de prioridades</T>.
+Vuelve por un momento a <C id="tiempo-real">la Pathfinder</C>. `bc_dist` y `meteo` ya se pasaban los datos por una cola, una tubería de VxWorks. El mutex estaba dentro, en la parte de VxWorks que espera a que llegue algo por ella, y la <T id="inversion-de-prioridades">inversión de prioridades</T> salió de ahí, de un código que el equipo no había escrito <F id="reeves-1997-mars-pathfinder-jpl" en="«The failure»" />. Repartir el programa en objetos quita los mutex que pondrías tú. Queda proteger la cola, y por eso aquí se hace con las interrupciones cerradas y en unas pocas instrucciones. A mitad de ellas no puede entrar nadie.
 
 Tampoco es la solución a todo. Quien manda un recado no sabe cuándo lo leerán, y si necesita la respuesta para seguir, tiene que partir su trabajo en dos y recordar en su estado que la está esperando. Y dos objetos que se esperan el uno al otro se quedan parados igual que dos tareas.
 
@@ -317,7 +319,7 @@ La radio manda letra a letra, y entre letra y letra no hace nada. Tiene dos esta
 
 Cada envío dura 12 ms y sale uno cada 40, así que nunca se encuentra ocupada. Con veinte letras en vez de cuatro tardaría 60 ms, no daría tiempo y tiraría una foto de cada dos, y el integrador no se enteraría. Decidir qué se tira es de la radio, que es quien sabe lo que tarda.
 
-Lo que recuerdan la radio y el integrador está en variables `static` dentro de su función, donde ningún otro objeto puede tocarlas ni queriendo. Las posiciones están fuera solo para que `main` las enseñe al final.
+Casi todo lo que recuerdan la radio y el integrador está en variables `static` dentro de su función, donde ningún otro objeto puede tocarlo ni queriendo. Las posiciones y las velocidades están fuera solo para que `main` enseñe las primeras al final. `conversion` y `por_salir` también, porque hacen de registros del circuito, y esos los tocan el objeto y la interrupción.
 
 ## El perro guardián solo ve si alguien lo toca
 
@@ -362,7 +364,7 @@ Para eso hay una lista de reglas que en 1998 publicó la Motor Industry Software
 
 Aquí tengo que parar. El texto de las reglas no está entre las fuentes de este libro, y no voy a contar lo que dicen como si lo hubiera leído. Por el libro de Samek se sabe de dónde salen, para qué son y que hay herramientas que las comprueban. Si algún día trabajas en algo que las exija, pide el documento y léelo.
 
-La idea se puede aprovechar sin conocer las reglas, porque tu compilador ya trae una lista parecida. `-Wall` y `-Wextra` avisan del `=` dentro de un `if` y de muchas variables sin valor, y con `-Werror` un aviso impide que el programa se construya. Todos los programas de este capítulo se compilan con las dos primeras.
+La idea se puede aprovechar sin conocer las reglas, porque tu compilador ya trae una lista parecida. `-Wall` y `-Wextra` avisan del `=` dentro de un `if` y de muchas variables sin valor. También de un `switch` en el que falta un estado entero, siempre que no lleve `default`. El de `plana.c` lo lleva, y por eso ahí no dirían nada. Con `-Werror` un aviso impide que el programa se construya. Todos los programas de este capítulo se compilan con las dos primeras.
 
 Y el 98 % también dice algo. Cumplir una lista no es lo mismo que funcionar. El semáforo de las banderas no tiene ni un aviso.
 
@@ -478,8 +480,8 @@ Si la máquina tiene que recordar en qué luz estaba, tiene que haber un estado 
 <Solucion>
 
 1. Se cambia «averiado» por tres estados, uno por luz: «averiado en verde», «averiado en ámbar» y «averiado en rojo». Cada luz tiene su propia transición con «avería» hacia el suyo, y cada uno vuelve a su luz con «reparado». Se pueden meter los tres dentro de «averiado» para que compartan lo que tengan en común, como el parpadeo.
-2. Dos más de los que había. Con diez luces serían diez estados de avería en lugar de uno. «Funcionando» ya no puede tratar la avería por todas, porque cada luz va a un sitio distinto, y se ha perdido lo que se había ganado.
-3. Una variable que guarde la última luz al salir de «funcionando», y que al volver se consulte. La notación de Harel tiene una marca para eso, la *historia*, que hace que un estado recuerde por cuál de los de dentro iba. Las cosas que hay que recordar y no cambian lo que se puede hacer van mejor en una variable. Las que cambian qué eventos valen son estados.
+2. Dos más de los que había, o tres si «averiado» se queda para contenerlos. Con diez luces serían diez estados de avería en lugar de uno. «Funcionando» ya no puede tratar la avería por todas, porque cada luz va a un sitio distinto, y se ha perdido lo que se había ganado.
+3. Una variable que guarde la última luz al salir de «funcionando», y que al volver se consulte. La notación de Harel tiene una marca para eso, la *historia*, que hace que un estado recuerde por cuál de los de dentro iba. Si se le pone a «encendido», el semáforo que se avería de noche vuelve a «noche», y el que se avería de día, a «funcionando», que empieza por la roja. Si anochece durante la avería no sirve, porque «averiado» no hace caso de ese evento. Las cosas que hay que recordar y no cambian lo que se puede hacer van mejor en una variable. Las que cambian qué eventos valen son estados.
 
 De paso, piensa si lo que se pide es buena idea. Volver directamente al verde es lo que hacía el programa de las banderas.
 

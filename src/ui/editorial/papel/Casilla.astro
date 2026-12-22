@@ -1,0 +1,24 @@
+---
+/**
+ * Una casilla impresa y el aspa que le hace el lector a lápiz: se marca con `aria-pressed` en su botón. Si al
+ * corregir resulta ser la buena, se rodea con la tinta del volumen.
+ */
+import { aspa, cerco, LADO, semillaDe } from './lapiz.ts';
+
+interface Props {
+  /** Lo que identifica a esta casilla: decide el pulso con que se marca. */
+  de: string;
+  /** Puede acabar siendo la respuesta buena. */
+  corregible?: boolean;
+}
+const { de, corregible = false } = Astro.props;
+const semilla = semillaDe(de);
+---
+
+<svg class="ed-casilla" viewBox={`0 0 ${LADO} ${LADO}`} aria-hidden="true">
+  <rect class="ed-casilla-cuadro" x="4.5" y="4.5" width="15" height="15" rx="0.5"></rect>
+  {aspa(semilla).map((d) => (
+    <path class="ed-lapiz" pathLength="1" d={d} />
+  ))}
+  {corregible && <path class="ed-cerco" pathLength="1" d={cerco(semilla)} />}
+</svg>

@@ -29,6 +29,9 @@ const quitar = (...claves: readonly number[]): readonly Operacion[] =>
 const buscar = (...claves: readonly number[]): readonly Operacion[] =>
   claves.map((clave) => ({ tipo: 'buscar', clave }));
 
+/** Con la semilla 1, a todas les toca el grupo 1, y la 24 ya no cabe en él. */
+const DIECISIETE_DEL_GRUPO_1 = [0, 2, 3, 5, 6, 7, 8, 9, 10, 12, 15, 16, 18, 21, 22, 23, 24];
+
 export const ensayos: readonly Ensayo<Configuracion>[] = [
   {
     nombre: 'todas las operaciones con listas',
@@ -121,6 +124,37 @@ export const ensayos: readonly Ensayo<Configuracion>[] = [
       bitsDeEtiqueta: 0,
       inicial: rango(1, 9),
       programa: [...buscar(8, 60), ...quitar(8), ...poner(60)],
+    },
+  },
+  {
+    nombre: 'una clave que se repite por vaciar la casilla sin más',
+    configuracion: {
+      ...CONTROL,
+      capacidad: 32,
+      borrado: 'a-lo-bruto',
+      inicial: DIECISIETE_DEL_GRUPO_1,
+      programa: [...quitar(5, 6), ...buscar(24), ...poner(24), ...quitar(24), ...buscar(24), ...quitar(24)],
+    },
+  },
+  {
+    nombre: 'sondeo lineal que vacía la casilla sin más',
+    configuracion: {
+      ...LINEAL,
+      borrado: 'a-lo-bruto',
+      inicial: rango(1, 11),
+      programa: [...quitar(1, 2, 3), ...buscar(...rango(4, 11)), ...quitar(60)],
+    },
+  },
+  {
+    nombre: 'Robin Hood que crece y le quita el sitio a otra',
+    configuracion: {
+      ...LINEAL,
+      estrategia: 'robin-hood',
+      capacidad: 8,
+      carga: 90,
+      semilla: 2,
+      inicial: rango(1, 8),
+      programa: poner(8),
     },
   },
   {

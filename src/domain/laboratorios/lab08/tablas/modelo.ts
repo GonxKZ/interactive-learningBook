@@ -119,6 +119,13 @@ export function maximoDe({ carga, estrategia }: Forma, capacidad: number): numbe
   return Math.max(1, estrategia === 'listas' ? caben : Math.min(caben, capacidad - 1));
 }
 
+/** Si una clave que no se encuentra es que no está. Vaciando la casilla sin más, puede estar detrás. */
+export const seEncuentraLoQueHay = ({ borrado }: Forma): boolean => borrado !== 'a-lo-bruto';
+
+/** Si basta con rehacer la tabla del mismo tamaño porque lo que la llena son lápidas. */
+export const bastaConRehacerla = (forma: Forma, { capacidad }: Tabla, n: number): boolean =>
+  2 * (n + 1) <= maximoDe(forma, capacidad);
+
 /** La función hash de la mesa, de 32 bits. */
 export const huellaDe = ({ semilla }: Forma, clave: number): number => mezclar(clave ^ semilla);
 

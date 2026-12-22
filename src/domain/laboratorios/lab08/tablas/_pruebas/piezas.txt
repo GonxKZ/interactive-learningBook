@@ -362,7 +362,7 @@
       · Último acceso: el 2.º de la operación 1
 # la-lapida, historia 2, paso 4
   operacion · La operación = Buscar la clave 45, terminada
-      La clave 45 no está. Después toca poner la clave 45.
+      La clave 45 no aparece. Después toca poner la clave 45.
       · Terminadas: 2
       · En la lista: 1
   cuentas/lineas (en cuentas) · Líneas tocadas = 1
@@ -635,7 +635,7 @@
   tabla · La tabla = 14 claves en 16 cubos
       en inglés: hash table
       en el glosario: factor-de-carga
-      La próxima clave que necesite una casilla vacía la hará crecer.
+      La próxima clave nueva la hará crecer.
       · Llena al: 87,5 %
   cubos · Los cubos = 16 cubos de 8 bytes desde 0x10010
       en el glosario: encadenamiento

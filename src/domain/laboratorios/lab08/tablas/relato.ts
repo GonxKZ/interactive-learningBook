@@ -75,10 +75,11 @@ function sinVacias(cuantasSon: number, lapidas: number): string {
     return lapidas === 1 ? 'Hay una lápida, y en una lápida no se para.' : 'La ocupa otra clave.';
   }
   if (lapidas === 0) return 'Todas las ocupan otras claves.';
+  const claves = cuantasSon - lapidas;
   const hay =
-    lapidas === cuantasSon
+    claves === 0
       ? 'Solo hay lápidas'
-      : `Hay ${cuantas(lapidas, 'lápida', 'lápidas')} y otras claves`;
+      : `Hay ${cuantas(lapidas, 'lápida', 'lápidas')} y ${claves === 1 ? 'otra clave' : `otras ${numeroEscrito(claves)} claves`}`;
   return `${hay}, y ninguna está vacía.`;
 }
 
@@ -89,16 +90,16 @@ function contarSondeo({
   fin,
   lapidas,
   empieza,
+  fiable,
 }: Hecho & { readonly tipo: 'sondea' }): Narracion {
   const donde = empieza
     ? `A la clave ${numeroEscrito(clave)} le toca la casilla ${desde}.`
     : `Sigue por ${tramo('casillas', desde, hasta)}.`;
   const ve = {
     esta: desde === hasta ? 'Ahí está.' : `Está en la ${hasta}.`,
-    vacia:
-      desde === hasta
-        ? `Está vacía: ${la(clave)} no puede estar más allá.`
-        : `La ${hasta} está vacía: ${la(clave)} no puede estar más allá.`,
+    vacia: `${desde === hasta ? 'Está' : `La ${hasta} está`} vacía: ${
+      fiable ? `${la(clave)} no puede estar más allá` : 'la búsqueda se para aquí'
+    }.`,
     'mas-cerca': `En la ${hasta} hay una clave más cerca de su sitio que ${la(clave)} del suyo. De estar dentro, ${la(clave)} le habría quitado la casilla.`,
     sigue: sinVacias(hasta - desde + 1, lapidas),
   }[fin];
@@ -119,6 +120,7 @@ function contarGrupo({
   lapidas,
   juntos,
   empieza,
+  fiable,
 }: Hecho & { readonly tipo: 'mira-grupo' }): Narracion {
   const donde = empieza
     ? `A la clave ${numeroEscrito(clave)} le toca el grupo ${grupo}, con la etiqueta ${etiquetaEn(etiqueta)}.`
@@ -132,7 +134,7 @@ function contarGrupo({
       : coinciden.length > 1
         ? `Coinciden las casillas ${enumerar(coinciden.map(String))}.`
         : hayVacia
-          ? `Ninguno coincide y al grupo le quedan casillas vacías: ${la(clave)} no está.`
+          ? `Ninguno coincide y al grupo le quedan casillas vacías: ${fiable ? `${la(clave)} no está` : 'la búsqueda se para aquí'}.`
           : lapidas === 0
             ? `Ninguno coincide, pero el grupo está lleno: ${la(clave)} puede haber ido a otro.`
             : `Ninguno coincide, pero no hay ninguna casilla vacía, y una lápida no cuenta como vacía: ${la(clave)} puede haber ido a otro grupo.`;
@@ -253,12 +255,12 @@ function contar({ hecho }: Paso): Narracion {
     case 'mira-grupo':
       return contarGrupo(hecho);
     case 'mira-casilla': {
-      const { clave, casilla: donde, suya, despues } = hecho;
+      const { clave, casilla: donde, suya, despues, fiable } = hecho;
       const sigue = {
         esta: '',
         otra: ' Falta mirar la siguiente que coincide.',
         'otro-grupo': ` Ya no quedan más, pero al grupo no le queda ninguna vacía: ${la(clave)} puede haber ido a otro.`,
-        'no-esta': ` Ya no quedan más y al grupo le sobran casillas vacías: ${la(clave)} no está.`,
+        'no-esta': ` Ya no quedan más y al grupo le sobran casillas vacías: ${fiable ? `${la(clave)} no está` : 'la búsqueda se para aquí'}.`,
       }[despues];
       return {
         texto: `En la casilla ${donde} está ${la(suya)}${suya === clave ? '' : ': la misma etiqueta y otra clave'}.${sigue}`,
@@ -286,9 +288,12 @@ function contar({ hecho }: Paso): Narracion {
         piezas: ['vieja'],
       };
     case 'busca-hueco': {
-      const { clave, casilla: donde, conControl } = hecho;
+      const { clave, casilla: donde, ocupadaPor, conControl } = hecho;
       return {
-        texto: `En la tabla nueva, la primera casilla libre para ${la(clave)} es la ${donde}.`,
+        texto:
+          ocupadaPor === null
+            ? `En la tabla nueva, la primera casilla libre para ${la(clave)} es la ${donde}.`
+            : `En la tabla nueva, ${la(clave)} se para en la casilla ${donde}. La ocupa ${la(ocupadaPor)}, que está más cerca de su sitio.`,
         piezas: [conControl ? `control/${donde}` : casilla(donde)],
       };
     }
@@ -303,6 +308,8 @@ function resolver({ clave }: Operacion, { tipo }: Resultado): string {
     'no-esta': 'no está',
     quitada: 'ya no está',
     'no-estaba': 'no estaba',
+    'no-aparece': 'no aparece',
+    'queda-otra': 'sigue en la tabla: estaba repetida y solo se ha quitado una',
   };
   return `La clave ${numeroEscrito(clave)} ${texto[tipo]}.`;
 }

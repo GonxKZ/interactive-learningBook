@@ -14,6 +14,12 @@ export type FinDeSondeo =
 /** Lo que hay en el array de la tabla: las propias claves o el principio de una lista. */
 export type Sitios = 'casillas' | 'cubos';
 
+/**
+ * Si no encontrar una clave quiere decir que no está. Deja de ser cierto en una tabla que borra vaciando la
+ * casilla sin más: la clave puede estar detrás de una casilla que se vació.
+ */
+export type Fiable = boolean;
+
 export interface ClaveMudada {
   readonly clave: number;
   /** La dirección de su nodo, que no cambia, o `null` si la clave se copia de una casilla a otra. */
@@ -52,10 +58,11 @@ export type Hecho =
       readonly desde: number;
       readonly hasta: number;
       readonly fin: FinDeSondeo;
-      /** Si es la primera casilla que se mira, la que le toca a la clave. */
       /** Cuántas de las casillas que mira tienen una lápida. */
       readonly lapidas: number;
+      /** Si es la primera casilla que se mira, la que le toca a la clave. */
       readonly empieza: boolean;
+      readonly fiable: Fiable;
     }
   | {
       readonly tipo: 'ocupa';
@@ -95,6 +102,7 @@ export type Hecho =
       readonly lapidas: number;
       readonly juntos: boolean;
       readonly empieza: boolean;
+      readonly fiable: Fiable;
     }
   | {
       readonly tipo: 'mira-casilla';
@@ -102,6 +110,7 @@ export type Hecho =
       readonly casilla: number;
       readonly suya: number;
       readonly despues: 'esta' | 'otra' | 'otro-grupo' | 'no-esta';
+      readonly fiable: Fiable;
     }
   | {
       readonly tipo: 'pide-tabla';
@@ -120,11 +129,13 @@ export type Hecho =
       readonly claves: readonly ClaveMudada[];
     }
   | { readonly tipo: 'suelta-vieja'; readonly que: Sitios; readonly capacidad: number }
-  /** En la tabla recién mudada, la clave que esperaba busca su primera casilla libre. */
+  /** En la tabla recién mudada, la clave que esperaba busca la primera casilla donde se puede quedar. */
   | {
       readonly tipo: 'busca-hueco';
       readonly clave: number;
       readonly casilla: number;
+      /** En Robin Hood, la clave que la ocupa y que tendrá que irse. `null` si está libre. */
+      readonly ocupadaPor: number | null;
       readonly conControl: boolean;
     };
 
@@ -137,7 +148,11 @@ export type Resultado =
   | { readonly tipo: 'esta' }
   | { readonly tipo: 'no-esta' }
   | { readonly tipo: 'quitada' }
-  | { readonly tipo: 'no-estaba' };
+  | { readonly tipo: 'no-estaba' }
+  /** No se ha encontrado, y en esta tabla eso no quiere decir que no esté. */
+  | { readonly tipo: 'no-aparece' }
+  /** Estaba más de una vez y solo se ha quitado una. */
+  | { readonly tipo: 'queda-otra' };
 
 /** Una operación sobre una de las tablas: hace su trabajo contra la grabadora y dice cómo ha acabado. */
 export interface Manera {

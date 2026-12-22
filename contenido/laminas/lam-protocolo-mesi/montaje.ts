@@ -10,6 +10,8 @@
  *
  * Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Una unidad es un centímetro de papel.
  */
+import { suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Impreso, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import lamina from './lamina.ts';
 
@@ -65,12 +67,18 @@ export interface Estado {
   readonly paso: number | null;
 }
 
-export const INICIAL: Estado = { recorrido: 'dos-contadores', paso: null };
+export const REPOSO: Estado = { recorrido: 'dos-contadores', paso: null };
+
+/** Cada paso de los recorridos de la lámina, contado desde 0. */
+export const estadoDelPaso = ((recorrido, paso) => ({
+  recorrido: suRecorrido(HISTORIAS, recorrido),
+  paso,
+})) satisfies EstadoDelPaso<Estado>;
 
 export type Momento = Required<Suceso>;
 
 /** En reposo, la línea va de camino del núcleo 0 al 1, que es cuando se ven todas las piezas. */
-const REPOSO: Momento = {
+const SIN_EMPEZAR: Momento = {
   letras: ['I', 'I'],
   pide: { que: 'GetM', quien: 1 },
   viaja: { de: 0, a: 1 },
@@ -79,7 +87,7 @@ const REPOSO: Momento = {
 const VACIO: Momento = { letras: ['I', 'I'], pide: null, viaja: null, esperan: [0, 0] };
 
 export function momento({ recorrido, paso }: Estado): Momento {
-  if (paso === null) return REPOSO;
+  if (paso === null) return SIN_EMPEZAR;
   const historia: readonly Suceso[] = HISTORIAS[recorrido];
   return historia.slice(0, paso + 1).reduce<Momento>((antes, suceso) => ({ ...antes, ...suceso }), VACIO);
 }

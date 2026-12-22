@@ -4,7 +4,7 @@ import { camaraDe, proyectar } from '#dominio/montaje/camara.ts';
 import lamina from '#contenido/laminas/lam-dos-espacios-una-memoria/lamina.ts';
 import type { Estado } from '#contenido/laminas/lam-dos-espacios-una-memoria/montaje.ts';
 import {
-  INICIAL,
+  REPOSO,
   RECORRIDOS,
   montaje,
   poseEstrecha,
@@ -67,8 +67,8 @@ describe('el montaje de los dos espacios', () => {
   });
 
   it('lo que no cambia es el mismo objeto, y así el motor no lo toca', () => {
-    const antes = montaje(INICIAL).solidos;
-    const despues = montaje({ ...INICIAL, paso: 3 }).solidos;
+    const antes = montaje(REPOSO).solidos;
+    const despues = montaje({ ...REPOSO, paso: 3 }).solidos;
     expect(despues.filter((candidato) => antes.includes(candidato)).length).toBeGreaterThan(20);
   });
 
@@ -93,7 +93,7 @@ describe('el montaje de los dos espacios', () => {
 
   it('el registro lleva a la tabla de quien tiene el turno', () => {
     const turnos = estados.map((estado) => [
-      letras(solido(estado, 'mmu/raiz')),
+      letras(solido(estado, 'mmu/raiz/turno')),
       Math.sign(solido(estado, 'direccion').en[0]),
       pasoDe(estado)?.pieza,
     ]);
@@ -111,9 +111,9 @@ describe('el montaje de los dos espacios', () => {
   });
 
   it('los permisos se pueden tocar y dicen cuáles son', () => {
-    const { pose } = montaje(INICIAL);
+    const { pose } = montaje(REPOSO);
     for (const quien of ['padre', 'hijo']) {
-      const permisos = solido(INICIAL, `tabla-${quien}/linea-x/permisos`);
+      const permisos = solido(REPOSO, `tabla-${quien}/linea-x/permisos`);
       const { izquierda, derecha, arriba, abajo } = ocupa(permisos, pose, ANCHA);
       expect(derecha - izquierda).toBeGreaterThan(30);
       expect(abajo - arriba).toBeGreaterThan(30);

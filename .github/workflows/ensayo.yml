@@ -1,0 +1,60 @@
+name: Ensayo de la comprobación rápida
+on:
+  push:
+    branches: [ci/ensayo-de-rapido]
+permissions:
+  contents: read
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+jobs:
+  tiempos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/preparar
+      - name: Sin memoria
+        run: time pnpm rapido
+      - name: Otra vez, sin cambios
+        if: always()
+        run: time pnpm rapido
+      - name: Un comentario en un módulo
+        if: always()
+        run: |
+          printf '\n// Un comentario.\n' >> src/domain/azar/azar.ts
+          time pnpm rapido
+      - name: Una frase en un capítulo
+        if: always()
+        run: |
+          git checkout -q -- src
+          printf '\nUna frase más.\n' >> contenido/v1/que-es-calcular.mdx
+          time pnpm rapido
+      - name: La misma frase, sin construir el libro
+        if: always()
+        run: |
+          printf '\nY otra más.\n' >> contenido/v1/que-es-calcular.mdx
+          time pnpm rapido --sin-libro || [ $? = 2 ]
+      - name: Un cambio en una mesa, sin construir el libro
+        if: always()
+        run: |
+          git checkout -q -- contenido
+          printf '\n// Un comentario.\n' >> src/domain/laboratorios/lab11/anillo/motor.ts
+          time pnpm rapido --sin-libro || [ $? = 2 ]
+          git checkout -q -- src
+      - name: Lo que ocupa la memoria
+        if: always()
+        run: git checkout -q -- contenido; du -sh .git/estratos-comprobado; time pnpm rapido --plan
+  contraste:
+    name: Defectos sembrados (${{ matrix.parte }} de ${{ strategy.job-total }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/preparar
+      - env:
+          PARTE: ${{ matrix.parte }}/${{ strategy.job-total }}
+        run: node herramientas/calidad/contraste-rapido.ts --parte "$PARTE"

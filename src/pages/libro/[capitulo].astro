@@ -1,35 +1,72 @@
 ---
 import { getCollection, render } from 'astro:content';
-// Los tokens van dentro de la página: todo lo que se pinta depende de ellos y no merecen esperar a
-// otra petición.
-import tokens from '#ui/estilo/tokens.css?inline';
+import { fichaDeCapitulo } from '#aplicacion/lectura/capitulo.ts';
+import type { FichaDeCapitulo } from '#aplicacion/lectura/capitulo.ts';
+import { VOLUMENES } from '#dominio/compartido/identificadores.ts';
+import type { NumeroDeVolumen } from '#dominio/compartido/identificadores.ts';
+import Capitulo from '#ui/armazon/Capitulo.astro';
 import { componentes } from '#ui/composicion/componentes.ts';
+import { abrirLibro, evidencia } from '#ui/composicion/libro.ts';
+import Editorial from '#ui/editorial/Editorial.astro';
+import Tabla from '#ui/editorial/Tabla.astro';
 
 export async function getStaticPaths() {
   const capitulos = await getCollection('capitulos');
+  const escritos = new Set(capitulos.map(({ id }) => id));
   return capitulos.map((entrada) => ({
     params: { capitulo: entrada.id },
-    props: { entrada },
+    props: { entrada, escritos },
   }));
 }
 
-const { entrada } = Astro.props;
-const { Content } = await render(entrada);
+const { entrada, escritos } = Astro.props;
+const { Content, headings } = await render(entrada);
+
+const carpeta = Number(/(?:^|\/)v([1-8])\/[^/]+\.mdx$/u.exec(entrada.filePath ?? '')?.[1]);
+const volumen = VOLUMENES.find((numero) => numero === carpeta);
+if (volumen === undefined) throw new Error(`No sé de qué volumen es «${entrada.id}» (${entrada.filePath})`);
+
+/** Un capítulo de un libro de prueba, que no tiene plan: se llama como su archivo. */
+const sinPlan = (id: string, numero: NumeroDeVolumen): FichaDeCapitulo => ({
+  id,
+  titulo: id,
+  pregunta: '',
+  promesa: '',
+  numeracion: { volumen: numero, numero: 0, etiqueta: '' },
+  volumen: { numero, nombre: '', titulo: '' },
+  anterior: null,
+  siguiente: null,
+  prerrequisitos: [],
+  dialogaCon: [],
+});
+
+const dePrueba = process.env['ESTRATOS_CAPITULOS'] !== undefined;
+const libro = await abrirLibro();
+const planeada = fichaDeCapitulo(libro.contenido.plan, entrada.id, escritos);
+if (planeada === null && !dePrueba) {
+  throw new Error(
+    `«${entrada.id}» está en contenido/v${volumen}/ pero no en el plan: añádelo a contenido/plan/volumen-${volumen}.ts`,
+  );
+}
+if (planeada !== null && planeada.volumen.numero !== volumen) {
+  throw new Error(
+    `«${entrada.id}» está en contenido/v${volumen}/, pero el plan lo pone en el volumen ${planeada.volumen.numero}`,
+  );
+}
+/** Los del capítulo y, en lugar de cada tabla de Markdown, una con marco. */
+const piezas = { ...componentes, table: Tabla };
+const ficha = planeada ?? sinPlan(entrada.id, volumen);
+/** Mientras se escribe, un capítulo con referencias rotas se ve igual, con la lista de lo que falta. */
+const borrador = import.meta.env.DEV || process.env['ESTRATOS_BORRADOR'] !== undefined;
+const fuente = { archivo: entrada.filePath ?? entrada.id, texto: entrada.body ?? '' };
 ---
 
-<!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>{entrada.id}</title>
-    <style is:inline set:html={tokens}></style>
-  </head>
-  <body>
-    <main>
-      <article>
-        <Content components={componentes} />
-      </article>
-    </main>
-  </body>
-</html>
+<Capitulo ficha={ficha} apartados={headings}>
+  {planeada === null ? (
+    <Content components={piezas} />
+  ) : (
+    <Editorial libro={libro} evidencia={evidencia} capitulo={entrada.id} fuente={fuente} borrador={borrador}>
+      <Content components={piezas} />
+    </Editorial>
+  )}
+</Capitulo>

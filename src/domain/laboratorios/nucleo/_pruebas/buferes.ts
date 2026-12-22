@@ -2,7 +2,7 @@
  * Dos hilos con búfer de escritura, como en x86: cada uno escribe su variable y lee la del otro.
  * El resultado que sorprende, los dos leen cero, solo aparece en algunas historias.
  */
-import type { Escenario, Motor, Prediccion } from '../motor.ts';
+import type { Escenario, Finales, Motor, Prediccion } from '../motor.ts';
 
 type Variable = 'x' | 'y';
 
@@ -65,6 +65,10 @@ export const motor: Motor<null, Estado, Accion, string> = {
   },
   siguiente: (estado) => alternativas(estado)[0] ?? null,
   alternativas,
+  describir: ({ tipo, hilo }) =>
+    tipo === 'vaciar'
+      ? `El búfer del hilo ${hilo} llega a memoria`
+      : `El hilo ${hilo} ejecuta una instrucción`,
   narrar: (texto) => ({ texto }),
   piezas: () => [],
   examinar: () => null,
@@ -73,14 +77,33 @@ export const motor: Motor<null, Estado, Accion, string> = {
 
 export const ambosLeenCero = ({ hilos }: Estado): boolean => hilos.every(({ leido }) => leido === 0);
 
-export const pregunta = (cambios: Partial<Prediccion<Estado>> = {}): Prediccion<Estado> => ({
-  pregunta: '¿Pueden leer cero los dos hilos?',
-  opciones: ['Sí', 'No'],
-  segun: 'todas-las-historias',
-  correcta: (finales) => (finales.some(({ estado }) => ambosLeenCero(estado)) ? 0 : 1),
-  explicacion: (finales) => `Hay ${finales.length} finales.`,
-  ...cambios,
-});
+export interface CambiosDePregunta {
+  readonly pregunta?: string;
+  readonly opciones?: readonly [string, string, ...string[]];
+  readonly segun?: Prediccion<Estado>['segun'];
+  readonly hastaElHorizonte?: true;
+  readonly correcta?: (finales: Finales<Estado>) => number;
+  readonly explicacion?: (finales: Finales<Estado>) => string;
+}
+
+export const pregunta = (cambios: CambiosDePregunta = {}): Prediccion<Estado> => {
+  const {
+    pregunta: enunciado = '¿Pueden leer cero los dos hilos?',
+    opciones = ['Sí', 'No'] as const,
+    segun = 'todas-las-historias',
+    hastaElHorizonte,
+    correcta = (finales: Finales<Estado>) => (finales.some(({ estado }) => ambosLeenCero(estado)) ? 0 : 1),
+    explicacion = (finales: Finales<Estado>) => `Hay ${finales.length} finales.`,
+  } = cambios;
+  return {
+    pregunta: enunciado,
+    opciones,
+    segun,
+    ...(hastaElHorizonte === undefined ? {} : { hastaElHorizonte }),
+    correcta,
+    explicacion,
+  };
+};
 
 export const escenario = (
   horizonte: number,

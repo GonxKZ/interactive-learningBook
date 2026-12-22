@@ -1,0 +1,18 @@
+{
+  "id": "ejecuciones/colgante",
+  "huella": "e560a2442dec0b208eaf0be3055bc8256a93a3e32094409f279c4215dd526172",
+  "ejecutado": "2026-12-21T22:59:53.847Z",
+  "herramientas": {
+    "gcc": "15.2.0"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -O0 colgante.c -o colgante && ./colgante",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "copia apunta a un bloque liberado\n",
+      "errores": ""
+    }
+  ]
+}

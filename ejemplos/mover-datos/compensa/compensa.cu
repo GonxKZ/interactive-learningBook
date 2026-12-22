@@ -12,14 +12,18 @@ static double ahora() {  // en milisegundos
 }
 
 // region: cuenta
-__host__ __device__ inline float cuenta(float x, int vueltas) {
-    for (int i = 0; i < vueltas; i++) x = x * 0.999f + 0.5f;  // dos operaciones por vuelta
-    return x;
+static void en_un_nucleo(float *datos, int vueltas) {
+    const int BLOQUE = 1024;  // 4 KiB, para que las vueltas se den dentro de la primera caché
+    for (int b = 0; b < CUANTOS; b += BLOQUE)
+        for (int v = 0; v < vueltas; v++)
+            for (int i = b; i < b + BLOQUE; i++) datos[i] = datos[i] * 0.999f + 0.5f;  // dos operaciones
 }
 
 __global__ void en_la_gpu(float *datos, int vueltas) {
     int i = blockIdx.x * blockDim.x + threadIdx.x;
-    if (i < CUANTOS) datos[i] = cuenta(datos[i], vueltas);
+    float x = datos[i];
+    for (int v = 0; v < vueltas; v++) x = x * 0.999f + 0.5f;  // las mismas dos
+    datos[i] = x;
 }
 // endregion
 
@@ -32,14 +36,14 @@ int main() {
         double cpu = 1e18, gpu = 1e18;
         for (int intento = 0; intento < 5; intento++) {
             double t = ahora();
-            for (int i = 0; i < CUANTOS; i++) aqui[i] = cuenta(aqui[i], vueltas);
+            en_un_nucleo(aqui, vueltas);
             t = ahora() - t;
             if (t < cpu) cpu = t;
 
             // region: viaje
             t = ahora();
             cudaMemcpy(alli, aqui, CUANTOS * sizeof(float), cudaMemcpyHostToDevice);
-            en_la_gpu<<<(CUANTOS + 255) / 256, 256>>>(alli, vueltas);
+            en_la_gpu<<<CUANTOS / 256, 256>>>(alli, vueltas);
             cudaMemcpy(aqui, alli, CUANTOS * sizeof(float), cudaMemcpyDeviceToHost);
             t = ahora() - t;
             // endregion

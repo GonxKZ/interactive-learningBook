@@ -74,9 +74,9 @@ La segunda sobra, y tiene una explicación. El núcleo escribe trozos más peque
 
 <Lamina id="lam-caminos-de-un-byte" recorrido="copiar-con-el-nucleo" />
 
-El procesador ayuda cuando puede. Si ve venir varias escrituras seguidas que llenan una línea, intenta juntarlas y se ahorra la lectura <F id="02-bakhvalov-2024-perf-book-2ed" en="§3.8.3, pp. 69-70" />. Pero depende de que se dé cuenta a tiempo, y no es algo con lo que un programa pueda contar. Con `memcpy`, este ordenador copia 1 GiB en 58 milisegundos, que son 18,5 GB/s, poco más de la mitad de lo que leía.
+El procesador ayuda cuando puede. Si ve venir varias escrituras seguidas que llenan una línea, intenta juntarlas y se ahorra la lectura <F id="02-bakhvalov-2024-perf-book-2ed" en="§3.8.3, pp. 69-70" />. Pero depende de que se dé cuenta a tiempo, y no es algo con lo que un programa pueda contar.
 
-Un detalle de esa cuenta suele engañar. Cuando se dice que una copia va a 18,5 GB/s se cuentan los bytes copiados. Por los cables de la memoria han pasado el doble o el triple.
+Tenlo en cuenta cuando leas una cifra. Si un programa dice que copia a 10 GB/s, está contando los bytes copiados. Por los cables de la memoria han pasado 20, o 30.
 
 ## Escribir sin leer antes
 
@@ -103,7 +103,7 @@ Las dos copias se diferencian en una instrucción y en la última línea. `_mm25
 
 <Salida ejemplo="mover-datos/copia" paso="ejecutar" />
 
-⟦comentario con las medidas⟧
+La corriente va a la mitad de lo que se leía, y la otra se queda cerca de la lectura. Contando viajes salía un tercio menos, y el ahorro es mayor. De dónde sale lo demás no lo dice esta medida.
 
   </Respuesta>
 </Predice>
@@ -116,9 +116,13 @@ La biblioteca de C ya cuenta con esto. `memcpy` mira cuánto hay que copiar y el
 
 `0x1000000` son los 16 MiB de la última caché de este ordenador, y `0xc00000`, doce, sus tres cuartas partes. Una copia de más de 12 MiB echaría de la caché casi todo lo que hubiera, así que desde ahí `memcpy` usa las escrituras no temporales.
 
-⟦lo que tarda memcpy⟧
+Vuelve ahora a la última línea de la tabla. Con 128 MiB, `memcpy` ya ha pasado el límite, usa las escrituras no temporales y aun así va como la copia corriente. Con 1 GiB ocurre lo mismo, porque tarda 58 milisegundos, que son 18,5 GB/s, poco más de la mitad de los 33,7 de la lectura. Hemos probado a subirle el límite hasta que no las use nunca.
 
-Tiene su precio. Lo que se escribe así no queda en ninguna caché, y si alguien lo lee a continuación, tiene que ir a buscarlo a la memoria. Para un bloque de 4 KiB que se va a procesar enseguida, la copia corriente deja los datos en la L1 y gana de largo. Las escrituras no temporales convienen cuando el bloque no cabe en las cachés y nadie va a mirarlo pronto. Llenar una imagen que recogerá la tarjeta gráfica es un caso de libro.
+<Salida ejemplo="mover-datos/copia" paso="sin-umbral" />
+
+La última línea ha mejorado mucho. Lo que a nuestro bucle le viene bien, a `memcpy` le estorba en esta máquina, y no hemos averiguado por qué. El límite sale de una cuenta que tiene que servir para muchos procesadores. Si en tu programa pesa una copia grande, mídela de las dos maneras.
+
+Escribir sin caché tiene su precio. Lo que se escribe así no queda en ninguna, y si alguien lo lee a continuación, tiene que ir a buscarlo a la memoria. Para un bloque de 4 KiB que se va a procesar enseguida, la copia corriente deja los datos en la L1 y gana de largo. Las escrituras no temporales convienen cuando el bloque no cabe en las cachés y nadie va a mirarlo pronto. Llenar una imagen que recogerá la tarjeta gráfica es un caso de libro.
 
 ## Cronometrar una copia
 
@@ -134,7 +138,7 @@ Medir una copia parece fácil. Reservas dos bloques, llenas el primero, lo copia
 
 <Salida ejemplo="mover-datos/primera-vez" paso="ejecutar" />
 
-⟦cuánto más⟧
+La primera ha tardado varias veces más que las otras dos, y entre esas dos no hay mucha diferencia.
 
   </Respuesta>
 </Predice>
@@ -350,7 +354,7 @@ Una GPU como la de este ordenador tiene su propia memoria, y es muy rápida. La 
 
 La segunda y la tercera línea del programa hacen esa copia y solo cambian en el origen. Con memoria corriente, la que da `malloc`, el sistema puede llevarse una página en cualquier momento, así que el motor de DMA no puede leerla. El controlador de la gráfica reserva un búfer fijado, va copiando los datos a trozos con el procesador y transfiere cada trozo desde ahí <F id="17-2012-harris-optimize-data-transfers" en="«Pinned Host Memory»" />. Se copia dos veces, y en la primera trabaja un núcleo. Está en la columna del procesador.
 
-¿Y por qué no pedir así toda la memoria? Porque el sistema reparte la que hay contando con que puede quitártela. Si un programa fija 16 de los 32 GB de este ordenador, los demás se apañan con los otros 16, aunque el primero lleve una hora sin tocar los suyos. NVIDIA pide no abusar <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§10.1.1, p. 32" />. Con un par de búferes que se fijan al arrancar y se reutilizan se puede llevar todo, por turnos.
+Dan ganas de pedir así toda la memoria. El sistema, sin embargo, reparte la que hay contando con que puede quitártela. Si un programa fija 16 de los 32 GB de este ordenador, los demás se apañan con los otros 16, aunque el primero lleve una hora sin tocar los suyos. NVIDIA pide no abusar <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§10.1.1, p. 32" />. Con un par de búferes que se fijan al arrancar y se reutilizan se puede llevar todo, por turnos.
 
 Con un par, además, se puede hacer otra cosa. La GPU tiene motores de copia aparte de las unidades que calculan. Mientras calcula con un lote, el motor puede ir trayendo el siguiente. Hacen falta memoria fijada y dos colas de órdenes, porque dentro de una cola las cosas van en fila <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§10.1.2, pp. 32-33" />.
 
@@ -383,12 +387,12 @@ Mandar datos a la GPU, calcular allí y traer el resultado tiene un coste fijo p
 
 <Salida ejemplo="mover-datos/compensa" paso="ejecutar" />
 
-⟦comentario⟧
+La tarjeta ha hecho la cuenta enseguida. Lo que ha tardado es en recibir los números y en devolverlos, y el núcleo los tenía ya en su lado.
 
   </Respuesta>
 </Predice>
 
-La columna de la tarjeta casi no cambia hasta el final, porque lo que se está midiendo es el cable. La del núcleo crece con las vueltas. Se cruzan cuando a cada byte se le hace bastante trabajo como para pagar su viaje.
+La columna de la tarjeta casi no cambia en toda la tabla, porque lo que se está midiendo es el cable. La del núcleo se mueve poco al principio, mientras lo que espera es la memoria, y después crece con las vueltas. Se cruzan cuando a cada byte se le hace bastante trabajo como para pagar su viaje.
 
 Esa cuenta, operaciones por byte transferido, sirve para cualquier camino, también para el que va de la memoria al núcleo. Con dos números de la máquina se sabe cuál de los dos manda, el cálculo o el transporte.
 
@@ -492,7 +496,9 @@ Si la primera cifra de cada tamaño grande sale mucho peor que las siguientes, v
 
 <Salida ejemplo="mover-datos/curva" paso="ejecutar" />
 
-⟦comentario⟧
+Sale una escalera que baja. Los bloques más pequeños caben en la primera caché y van varias veces más deprisa que los grandes. Cada vez que una caché se queda corta hay un escalón. Para saber dónde cae, cuenta los dos lados, porque un bloque de 16 KiB ocupa 32 entre el origen y el destino.
+
+Al final la escalera se acaba, y lo que queda es la velocidad de la memoria. Por eso «¿a cuánto copia `memcpy`?» no tiene una sola respuesta. Hay que decir de qué tamaño.
 
 </Solucion>
 

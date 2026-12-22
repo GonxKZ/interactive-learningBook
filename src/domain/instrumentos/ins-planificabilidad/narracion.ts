@@ -1,6 +1,6 @@
 /** Cómo se cuenta lo que hacen las tareas. */
 import type { Narracion } from '#dominio/laboratorios/nucleo/motor.ts';
-import { idDeTarea } from './piezas.ts';
+import { cuandoCoinciden, idDeTarea } from './piezas.ts';
 import { elegida, proximo, type Accion, type Estado, type Suceso } from './simulacion.ts';
 
 const NO_EXISTE = 'No hay ninguna tarea con ese número';
@@ -46,7 +46,12 @@ export function narrar(suceso: Suceso): Narracion {
     case 'no-existe':
       return { texto: `${NO_EXISTE}.` };
     case 'se-acabo':
-      return { texto: 'Todas han vuelto a llegar a la vez. Desde aquí se repite todo lo que has visto.' };
+      return {
+        texto:
+          suceso.ahora >= suceso.coinciden
+            ? 'Todas han vuelto a llegar a la vez. Desde aquí se repite todo lo que has visto.'
+            : `La historia se para en el ${suceso.ahora}, sin repetirse todavía. ${cuandoCoinciden(suceso.coinciden)}`,
+      };
   }
 }
 

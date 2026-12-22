@@ -116,11 +116,15 @@ describe('los extremos', () => {
   it('sin tareas no ocurre nada', () => {
     const vacio = iniciar({ regla: 'rm', tareas: [] });
     expect(siguiente(vacio)).toBeNull();
-    expect(reducir(vacio, seguir)).toEqual({ estado: vacio, sucesos: [{ tipo: 'se-acabo' }] });
+    expect(reducir(vacio, seguir)).toEqual({
+      estado: vacio,
+      sucesos: [{ tipo: 'se-acabo', ahora: 0, coinciden: 0 }],
+    });
   });
 
   it('no pasa de 1000 aunque tarden más en coincidir', () => {
     const lentas = [997, 991].map((periodo) => ({ nombre: 'A', computo: 1, periodo }));
-    expect(iniciar({ regla: 'rm', tareas: lentas }).hasta).toBe(1000);
+    const inicio = iniciar({ regla: 'rm', tareas: lentas });
+    expect([inicio.hasta, inicio.coinciden]).toEqual([1000, 988_027]);
   });
 });

@@ -44,8 +44,13 @@ describe('lo que se cuenta de cada suceso', () => {
     ],
     [{ tipo: 'no-existe' }, 'No hay ninguna tarea con ese número.', undefined],
     [
-      { tipo: 'se-acabo' },
+      { tipo: 'se-acabo', ahora: 35, coinciden: 35 },
       'Todas han vuelto a llegar a la vez. Desde aquí se repite todo lo que has visto.',
+      undefined,
+    ],
+    [
+      { tipo: 'se-acabo', ahora: 1000, coinciden: 1400 },
+      'La historia se para en el 1000, sin repetirse todavía. Todas vuelven a llegar a la vez en el 1400.',
       undefined,
     ],
   ])('%o', (suceso, texto, piezas) => {

@@ -28,12 +28,23 @@ export const piezas = ({ tareas }: Estado): readonly string[] => [
   ...tareas.map((_, i) => idDeTarea(i)),
 ];
 
-const reloj = ({ ahora, hasta }: Estado): PiezaViva => ({
+const enMillares = new Intl.NumberFormat('es-ES');
+
+/** Con periodos raros el número no cabe ni en un `number`, y entonces no se da. */
+export const cuandoCoinciden = (coinciden: number): string =>
+  Number.isSafeInteger(coinciden)
+    ? `Todas vuelven a llegar a la vez en el ${enMillares.format(coinciden).replaceAll('.', '\u202f')}.`
+    : 'Tardan tanto en volver a llegar todas a la vez que aquí no cabe ni el número.';
+
+const reloj = ({ ahora, hasta, coinciden }: Estado): PiezaViva => ({
   ...suelta,
   id: 'reloj',
   nombre: 'El reloj',
   valor: `${ahora} ms`,
-  explicacion: `En el ${hasta} vuelven a llegar todas a la vez, y desde ahí se repite todo.`,
+  explicacion:
+    hasta === coinciden
+      ? `En el ${hasta} vuelven a llegar todas a la vez, y desde ahí se repite todo.`
+      : `Aquí se cuenta hasta el ${hasta}. ${cuandoCoinciden(coinciden)}`,
 });
 
 const MANDA = { rm: 'el periodo más corto', edf: 'el plazo más cercano' } as const;

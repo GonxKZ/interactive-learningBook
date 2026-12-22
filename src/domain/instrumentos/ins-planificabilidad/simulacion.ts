@@ -33,7 +33,9 @@ export interface Estado {
   readonly regla: Regla;
   readonly tareas: readonly TareaViva[];
   readonly ahora: number;
-  /** Cuando todas vuelven a coincidir, o 1000 si tardan más. */
+  /** Cuándo vuelven a llegar todas a la vez. */
+  readonly coinciden: number;
+  /** Hasta dónde se cuenta: ese momento, o 1000 si tardan más. */
   readonly hasta: number;
   /** Algún trabajo ha necesitado más de lo que decía su tarea. */
   readonly alargada: boolean;
@@ -56,7 +58,8 @@ export type Suceso =
   | (De & { readonly tipo: 'llega'; readonly ahora: number; readonly plazo: number })
   | (De & { readonly tipo: 'se-alarga'; readonly queda: number })
   | (De & { readonly tipo: 'ya-habia-acabado' })
-  | { readonly tipo: 'no-existe' | 'se-acabo' };
+  | { readonly tipo: 'se-acabo'; readonly ahora: number; readonly coinciden: number }
+  | { readonly tipo: 'no-existe' };
 
 export interface Paso {
   readonly estado: Estado;
@@ -73,6 +76,7 @@ export function iniciar({ regla, tareas }: Configuracion): Estado {
     computo: entero(computo),
     periodo: entero(periodo),
   }));
+  const coinciden = pedidas.length === 0 ? 0 : hiperperiodo(pedidas);
   return {
     regla,
     tareas: pedidas.map((pedida) => ({
@@ -84,7 +88,8 @@ export function iniciar({ regla, tareas }: Configuracion): Estado {
       peorRespuesta: 0,
     })),
     ahora: 0,
-    hasta: tareas.length === 0 ? 0 : Math.min(HORIZONTE, hiperperiodo(pedidas)),
+    coinciden,
+    hasta: Math.min(HORIZONTE, coinciden),
     alargada: false,
     ocioso: 0,
     diario: [],
@@ -116,8 +121,8 @@ export function proximo(estado: Estado): number {
 }
 
 function seguir(estado: Estado): Paso {
-  const { ahora: desde, hasta: fin } = estado;
-  if (desde >= fin) return { estado, sucesos: [{ tipo: 'se-acabo' }] };
+  const { ahora: desde, hasta: fin, coinciden } = estado;
+  if (desde >= fin) return { estado, sucesos: [{ tipo: 'se-acabo', ahora: desde, coinciden }] };
   const corre = elegida(estado);
   const hasta = proximo(estado);
   const sucesos: Suceso[] =

@@ -1,16 +1,12 @@
 /** Lo que cuenta el servidor: qué está a punto de pasar y qué acaba de pasar. */
 import type { IdPieza } from '../../../compartido/identificadores.ts';
+import { escritor } from '../../../texto/numeros.ts';
 import type { Narracion } from '../../nucleo/motor.ts';
 import type { Hecha } from './nucleo.ts';
 import { conexionDe, proximo } from './reducir.ts';
 import type { AccionDeSucesos, EstadoDeSucesos, Papel, SucesoDeSucesos, Tarea } from './tipos.ts';
 
-/** Con coma decimal y las cifras agrupadas de tres en tres a partir de cinco. */
-export function enCifras(numero: number): string {
-  const [entera = '0', decimal = '0'] = numero.toFixed(1).split('.');
-  const agrupada = entera.length > 4 ? entera.replaceAll(/\B(?=(?:\d{3})+$)/gu, '\u202f') : entera;
-  return decimal === '0' ? agrupada : `${agrupada},${decimal}`;
-}
+export const enCifras = escritor({ maximumFractionDigits: 1 });
 
 const US_POR_MS = 1000;
 /** Un tiempo del modelo, en la unidad que se lee mejor. */

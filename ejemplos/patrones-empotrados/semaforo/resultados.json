@@ -1,0 +1,73 @@
+{
+  "id": "patrones-empotrados/semaforo",
+  "huella": "8c73d6b90476c3e5d638b00bfd5456fa7cf2e0218c7deec6194a814010c6a064",
+  "huellas": {
+    "manifiesto": "8f38289e5a69a7ead5b5a23d2242efa703689a6fe126a380ffcb097a12f51f88",
+    "archivos": [
+      {
+        "nombre": "semaforo.h",
+        "huella": "9b5d1e39753282127b4e878f8acec39558e3aeb37d060457d69944701f91a3c0"
+      },
+      {
+        "nombre": "plana.c",
+        "huella": "a5d213adaea967e28425883ed952c65501df66ba3f815e9b375a8a287e4e3751"
+      },
+      {
+        "nombre": "tabla.c",
+        "huella": "7ea9546b7200999cafcaad8c6a440a078f25c04572e9b989cf2d048f1efdb989"
+      },
+      {
+        "nombre": "con-prisas.c",
+        "huella": "829a5514c195f30655a7b52fca0b386d94f21adf1f821552ee0aae99e7006e72"
+      },
+      {
+        "nombre": "recorrer.c",
+        "huella": "daeb49ef60ac46028e6b1ae70b0cfdb06d9cc4df53de549eb7f9129e4ae14dc2"
+      },
+      {
+        "nombre": "probar.c",
+        "huella": "ba5876d2f417c6d229dd630129a24e8a6216f862d49ce8b582b2754e61c14233"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T10:53:00.650Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "con-switch",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 plana.c recorrer.c -o semaforo && ./semaforo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al empezar  verde\ntiempo      ámbar\navería      ámbar intermitente\ntiempo      ámbar intermitente\ntiempo      ámbar intermitente\nreparado    rojo\ntiempo      verde\navería      ámbar intermitente\nreparado    rojo\n",
+      "errores": ""
+    },
+    {
+      "id": "con-tabla",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 tabla.c recorrer.c -o semaforo && ./semaforo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al empezar  verde\ntiempo      ámbar\navería      ámbar intermitente\ntiempo      ámbar intermitente\ntiempo      ámbar intermitente\nreparado    rojo\ntiempo      verde\navería      ámbar intermitente\nreparado    rojo\n",
+      "errores": ""
+    },
+    {
+      "id": "probar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 tabla.c probar.c -o probar && ./probar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "12 casos, 0 fallos\n",
+      "errores": ""
+    },
+    {
+      "id": "probar-con-prisas",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 con-prisas.c probar.c -o probar && ./probar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mal: en ámbar, con «reparado», pasa a verde\nmal: en rojo, con «avería», pasa a rojo\nmal: en rojo, con «reparado», pasa a verde\nmal: en ámbar intermitente, con «reparado», pasa a verde\n12 casos, 4 fallos\n",
+      "errores": ""
+    }
+  ]
+}

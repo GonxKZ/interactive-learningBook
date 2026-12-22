@@ -1,0 +1,734 @@
+Para leer algo en Linux se llama a `read`. Recibe un <T id="descriptor-de-archivo">descriptor</T>, un sitio donde dejar los bytes y cuántos quieres como mucho, y devuelve cuántos ha dejado. Esta función la llama y enseña lo que ha pasado.
+
+<Codigo ejemplo="datos-y-operaciones/siete-lecturas" archivo="leer.c" region="leer" />
+
+El descriptor es un número pequeño y no dice de qué es. El programa le pasa siete, y cada uno viene de un lugar distinto.
+
+<Codigo ejemplo="datos-y-operaciones/siete-lecturas" archivo="leer.c" region="main" />
+
+El archivo es el propio `leer.c`. `pipe` crea una tubería y deja en `tubo` sus dos extremos, el de leer y el de escribir. `socketpair` hace algo parecido con dos sockets ya conectados entre sí. En los dos casos el programa mete por un extremo las cuatro letras de «hola» y lee por el otro. `/dev/zero` y `/dev/null` son dispositivos sin ningún aparato detrás, `eventfd(5, 0)` le pide al sistema operativo un contador que empieza en 5, y el punto es la carpeta en la que estamos.
+
+<Predice
+  id="la-que-falla"
+  pregunta="A las siete se les piden ocho bytes. Seis lecturas salen bien y una falla. ¿Cuál?"
+  ejemplo="datos-y-operaciones/siete-lecturas"
+  paso="ejecutar"
+>
+  <Opcion salida="tubería   devuelve -1">La tubería, porque le piden ocho bytes y solo tiene cuatro</Opcion>
+  <Opcion salida="/dev/null devuelve -1">`/dev/null`, porque no contiene nada</Opcion>
+  <Opcion salida="contador  devuelve -1">El contador, porque ni siquiera es un archivo</Opcion>
+  <Opcion salida="carpeta   devuelve -1">La carpeta</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="datos-y-operaciones/siete-lecturas" paso="ejecutar" />
+
+  Una carpeta se deja abrir, pero no se deja leer con `read`. La tubería entrega lo que tiene, aunque sea menos de lo que le piden. `/dev/null` devuelve 0, que es la forma de decir que no queda nada por leer. Y el contador contesta con su número, un 5 seguido de siete ceros, en el orden de los bytes de x86-64.
+
+  </Respuesta>
+</Predice>
+
+Detrás de esas siete líneas ha trabajado código muy distinto. Para leer el archivo hay que encontrar sus bytes, `/dev/zero` se los inventa, el contador escribe un número y la carpeta se niega. Pero `leer` no ha preguntado en ningún momento qué tenía delante, ni `main` se lo ha dicho.
+
+Linux está escrito en C, y C no tiene clases ni métodos. ¿Dónde está apuntado que al descriptor de la tubería le toca una función y al de la carpeta otra?
+
+## Un caso para cada cosa que se puede leer
+
+xv6, el sistema pequeño que recorriste en <C id="procesos">Un programa en marcha</C>, lo resuelve de la forma más directa. Su función `fileread` mira de qué clase es el archivo abierto y, según lo que sea, llama a la lectura de las tuberías, a la del dispositivo o a la de los archivos del disco <F id="03-libro-2025-xv6-riscv-rev5" en="§10.13, pág. 101" />. Con nuestras siete cosas quedaría algo así:
+
+```c
+switch (f->que_es) {
+case TUBERIA:  return leer_tuberia(f, sitio, n);
+case CONTADOR: return leer_contador(f, sitio, n);
+case CARPETA:  return -EISDIR;
+/* … y un caso más por cada una de las otras */
+}
+```
+
+Se entiende a la primera y funciona. El problema es que quien escribe este `switch` tiene que conocer todas las cosas que existen, y la que alguien invente el año que viene no está. Habrá que volver aquí y añadir un caso, y otro en la función que escribe, y otro en la que cierra. Linux, además, carga módulos con el sistema ya en marcha, como el controlador de un aparato que acabas de enchufar. El código de `read` se compiló antes de que ese módulo existiera.
+
+En el Unix de 1974 la salida ya se veía, al menos para los dispositivos. Cada uno llevaba apuntado un número de tipo, y ese número, contaban Dennis Ritchie y Ken Thompson, «indica qué rutina del sistema se ocupará de la entrada y salida de ese dispositivo» <F id="03-paper-1974-ritchie-unix-1974" en="pág. 369" />. Hoy eso mismo vale para una tubería, un contador o una carpeta. Al crearlos o abrirlos, un Unix moderno deja apuntadas junto a cada uno las funciones que lo leen, lo escriben y lo cierran, y el `switch` desaparece <F id="03-libro-2025-xv6-riscv-rev5" en="§10.15, pág. 104" />.
+
+La idea es sacar la elección del código y apuntarla en un dato, porque un dato lo puede rellenar alguien que llegue después. Falta saber cómo se apunta una función.
+
+## Guardar una función en una variable
+
+<Desarrolla tema="puntero-a-funcion" />
+
+Las instrucciones de una función están en la memoria, como todo lo demás, y la primera tiene una dirección. Un <Define id="puntero-a-funcion">puntero a función</Define> es una variable que guarda esa dirección, con un tipo que dice cómo hay que llamar a lo que hay allí.
+
+<Codigo ejemplo="datos-y-operaciones/primer-puntero" archivo="elegir.c" />
+
+<Ejecucion id="datos-y-operaciones/primer-puntero" />
+
+`main` escribe dos veces lo mismo, `operacion(3.0, 4.0)`, y la primera da 7 y la segunda 12. Entre una y otra solo han cambiado los ocho bytes de `operacion`.
+
+En `= suma` no hay paréntesis detrás del nombre, así que no se llama a nada. El nombre de una función, cuando va solo, se convierte en un puntero a ella <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.2.1, párr. 4" />, igual que el de un array se convierte en un puntero a su primer elemento. Por eso `suma` y `&suma` dan lo mismo, y para llamar valen tanto `operacion(3.0, 4.0)` como `(*operacion)(3.0, 4.0)`.
+
+Lo que cuesta es leer el tipo. Se empieza por el nombre y se va hacia fuera, primero lo que tiene a la derecha y luego lo que tiene a la izquierda, sin salir de un par de paréntesis hasta haberlo agotado.
+
+<Diseccion id="dis-puntero-a-funcion" />
+
+Prueba a quitar los paréntesis que rodean a `*comparar`. La declaración sigue siendo correcta y dice algo muy distinto: `comparar` pasa a ser una función que devuelve un puntero a `int`. La norma de C pone las dos formas en la misma línea para que se vea <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.7.4, párr. 15" />.
+
+El tipo tiene que llevar los parámetros y el resultado porque quien llama por el puntero no sabe nada más de la función. De ahí saca en qué registros deja cada argumento y dónde recoge lo que vuelve (<C id="llamadas-y-pila">Llamar y volver</C>). Si intentas guardar en `operacion` la raíz cuadrada, `sqrt`, que recibe un número y no dos, GCC se niega:
+
+<Salida ejemplo="datos-y-operaciones/primer-puntero" paso="otro-tipo" />
+
+Con una conversión explícita ya compila, aunque con `-Wextra` GCC avisa de que los dos tipos no casan. C deja convertir un puntero a función en otro de otro tipo y volver atrás, pero llamar a la función mientras el puntero lleva un tipo incompatible con el suyo es comportamiento indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.2.3, párr. 8" />.
+
+## Prestarle una comparación a quien ordena
+
+<Desarrolla tema="funciones-que-reciben-funciones" />
+
+La biblioteca de C trae una función que ordena arrays de cualquier tipo, `qsort`. Quien la escribió no sabía qué ibas a ordenar, así que no podía escribir cómo se comparan dos elementos. Te pide que le prestes una función que lo haga.
+
+<Codigo ejemplo="datos-y-operaciones/ordenar" archivo="ordenar.c" region="particula" />
+
+<Codigo ejemplo="datos-y-operaciones/ordenar" archivo="ordenar.c" region="main" />
+
+`qsort` recibe dónde empieza el array, cuántos elementos tiene, cuántos bytes mide cada uno y con qué función se comparan. Los tres primeros le bastan para llevar elementos de un lado a otro sin saber qué son. Cada vez que necesita saber cuál de dos va antes, llama a la función con sus direcciones y espera un número negativo si va antes el primero, positivo si va antes el segundo y cero si le da igual.
+
+Las direcciones llegan como `const void *`, sin tipo, porque `qsort` no lo conoce. La primera línea de `por_x` se lo devuelve. La segunda resta dos comparaciones, y como cada una vale 1 o 0, el resultado es 1, −1 o 0. Con cambiar el último argumento, las mismas partículas salen ordenadas por edad:
+
+<Salida ejemplo="datos-y-operaciones/ordenar" paso="ejecutar" />
+
+Esa resta de comparaciones parece un rodeo. Si los elementos son enteros, lo natural es restarlos y ya está, porque el signo de la resta dice cuál es mayor.
+
+<Codigo ejemplo="datos-y-operaciones/resta" archivo="resta.c" />
+
+<Predice
+  id="comparar-restando"
+  pregunta="¿En qué orden quedan `2000000000`, `-2000000000`, `5` y `1`?"
+  ejemplo="datos-y-operaciones/resta-al-ejecutar"
+  paso="ejecutar"
+>
+  <Opcion salida="-2000000000 1 5 2000000000">De menor a mayor</Opcion>
+  <Opcion salida="2000000000 5 1 -2000000000">De mayor a menor</Opcion>
+  <Opcion salida="1 5 2000000000 -2000000000">El 1, el 5, el dos mil millones y, al final, su negativo</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="datos-y-operaciones/resta-al-ejecutar" paso="ejecutar" />
+
+  Dos mil millones menos su negativo son cuatro mil millones, y en un `int` de 32 bits no caben. Que una cuenta con enteros con signo se desborde es comportamiento indefinido. GCC sabe añadir al programa comprobaciones que avisan cuando ocurre. Se piden con `-fsanitize=undefined`, y señalan la línea de la resta:
+
+  <Salida ejemplo="datos-y-operaciones/resta-al-ejecutar" paso="vigilada" />
+
+  En esta ejecución la resta ha dado −294 967 296, un número negativo, y `qsort` ha entendido que el dos mil millones va antes que su negativo.
+
+  </Respuesta>
+</Predice>
+
+Con edades o con precios, que no son negativos, la resta siempre cabe, así que el error puede pasar años sin asomar. Aquí las respuestas se contradicen entre sí: el dos mil millones va antes que su negativo, el negativo va antes que el 5 y el 5 va antes que el dos mil millones. Ningún orden cumple las tres. La norma exige que la comparación sea coherente consigo misma <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.24.5, párr. 4" /> y avisa de otra cosa que sorprende: si dos elementos dan 0, pueden quedar en cualquier orden <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.24.5.2, párr. 4" />.
+
+### Lo que el compilador deja de ver
+
+Que la comparación venga de fuera tiene un precio, y se mide mejor con algo más sencillo que ordenar. Estas dos funciones buscan el mayor de 4096 enteros. A la primera le prestan la comparación y la segunda la lleva escrita.
+
+<Codigo ejemplo="datos-y-operaciones/maximo" archivo="maximo.c" region="con-puntero" />
+
+<Codigo ejemplo="datos-y-operaciones/maximo" archivo="maximo.c" region="en-linea" />
+
+<Salida ejemplo="datos-y-operaciones/maximo" paso="medir" />
+
+La segunda es más de diez veces más rápida. Una parte se va en llamar y volver una vez por elemento. El resto está en el bucle de la segunda, que no los mira de uno en uno:
+
+<Salida ejemplo="datos-y-operaciones/maximo" paso="bucle" />
+
+`movdqu` trae cuatro enteros a la vez, `pcmpgtd` los compara con los cuatro mayores que lleva vistos, y las cuatro instrucciones siguientes se quedan con el mayor de cada pareja. El compilador ha podido hacerlo porque tiene la comparación delante y ve que da igual en qué orden se haga. Al otro lado de un puntero puede haber cualquier función, también una que imprima algo, y entonces no queda más remedio que llamarla una vez por elemento y en orden.
+
+Si el compilador ve a la vez la función, la llamada y la comparación, puede escribirlo todo en línea y recuperar lo perdido. En `maximo.c` se lo hemos impedido a propósito. Con `qsort` no tiene esa oportunidad, porque su código ya está compilado dentro de la biblioteca. C++ evita el problema creando una versión de la función para cada forma de comparar, y lo verás en <C id="instanciacion">Qué ocurre al usar una plantilla</C>.
+
+## Figuras que saben calcular su área
+
+<Desarrolla tema="tabla-de-operaciones" />
+
+A `read` no le basta con un puntero suelto. Lo que se lee casi siempre se puede también escribir, cerrar o esperar, y esas funciones van en grupo, porque quien lee como una tubería escribe como una tubería. Hay que guardar el juego completo.
+
+Se ve mejor con algo más pequeño que un sistema operativo. Queremos figuras de varias formas y una función que imprima el área y el perímetro de cada una sin saber cuál es cuál.
+
+<Codigo ejemplo="datos-y-operaciones/figuras" archivo="figura.h" region="tabla" />
+
+Una <Define id="tabla-de-operaciones">tabla de operaciones</Define> es una `struct` cuyos miembros son punteros a función, uno por operación. Aquí lleva también un nombre, para poder imprimirlo. La primera línea, `struct figura;`, avisa de que hay un tipo que se llama así, y con eso se pueden escribir punteros a él antes de decir qué contiene. No contiene gran cosa:
+
+<Codigo ejemplo="datos-y-operaciones/figuras" archivo="figura.h" region="figura" />
+
+<Codigo ejemplo="datos-y-operaciones/figuras" archivo="figura.h" region="circulo" />
+
+Todas las figuras empiezan igual, por un puntero a la tabla que les toca, y detrás cada una pone lo suyo. El círculo, un radio. Este es su archivo:
+
+<Codigo ejemplo="datos-y-operaciones/figuras" archivo="circulo.c" region="circulo" />
+
+`.area = area` pone en la casilla `area` la dirección de la función `area` de este archivo. Las dos funciones son `static`, de modo que ningún otro archivo puede llamarlas por su nombre (<C id="ambito-y-vida">Cuatro preguntas sobre un nombre</C>). Solo se llega a ellas por la tabla. Y la tabla es una sola para todos los círculos, que se limitan a apuntarla.
+
+La última función devuelve algo escrito de una forma nueva. Un tipo entre paréntesis y, detrás, unos valores entre llaves crean allí mismo un objeto de ese tipo, sin darle nombre <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.3.6" />. Las llaves de dentro son para `base`, que es otra `struct`.
+
+Las funciones reciben un `const struct figura *` porque todas las que ocupan la misma casilla tienen que tener el mismo tipo. La de los círculos sabe que lo que le llega es un círculo, y lo convierte. Puede hacerlo porque `base` es el primer miembro, y la norma garantiza que un puntero a una `struct`, convertido, apunta a su primer miembro, y al revés <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.3.2, párr. 17" />.
+
+<Codigo ejemplo="datos-y-operaciones/figuras" archivo="informar.c" region="informar" />
+
+`v` apunta al primero de un array de punteros a figuras. El `const` que está entre los dos asteriscos dice que `informar` no cambia los punteros del array, y el del principio, que tampoco cambia las figuras.
+
+`f->ops->area(f)` se lee de izquierda a derecha. De la figura se va a su tabla, de la tabla a la casilla `area`, y a la función que haya allí se la llama con `f`. La figura sale dos veces, la primera para encontrar la función y la segunda para decirle con qué figura trabaja.
+
+<Ejecucion id="datos-y-operaciones/figuras" />
+
+En el ensamblador de `informar`, la elección entera son dos lecturas de memoria por figura:
+
+<Salida ejemplo="datos-y-operaciones/figuras" paso="llamada" />
+
+`rbx` guarda `f`. El primer `mov` lee la dirección de la tabla y cada `call` lee su casilla, a 8 y a 16 bytes del principio. GCC ha llamado antes al perímetro que al área, aunque en el `printf` estén escritos al revés. Está en su derecho, porque la norma no dice en qué orden se calculan los argumentos de una llamada <F id="04-especificacion-2024-wg14-c23-n3220" en="§3.5.4, párr. 3" />.
+
+### Una figura que nadie había previsto
+
+<Desarrolla tema="despacho-sin-clases" />
+
+Semanas después hace falta un triángulo. Se escribe en su propio archivo, `tres.c`, sin tocar los demás.
+
+<Codigo ejemplo="datos-y-operaciones/figuras" archivo="tres.c" region="triangulo" />
+
+<Predice
+  id="que-hay-que-recompilar"
+  pregunta="`informar.o` y `circulo.o` están compilados de antes. ¿Qué hay que hacer con ellos para que `informar` imprima también el triángulo?"
+>
+  <Opcion>Compilar otra vez `informar.c`, que es donde se llama a `area`</Opcion>
+  <Opcion correcta>Nada, basta con enlazarlos con el archivo nuevo</Opcion>
+  <Opcion>Compilar otra vez los dos, porque hay un tipo de figura más</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="datos-y-operaciones/figuras" paso="triangulo" />
+
+  En `informar.o` no se nombra ninguna figura. Hay dos lecturas y una llamada a lo que diga la casilla, y eso sirve igual para las que se inventen después.
+
+  </Respuesta>
+</Predice>
+
+Escoger qué código se ejecuta mirando un dato en el momento de la llamada tiene nombre, <T id="despacho-dinamico" adelanto="elegir la función al ejecutar, según el objeto que recibe la llamada">despacho dinámico</T>. Para hacerlo a mano han bastado un puntero en cada figura y una tabla por cada forma.
+
+A cambio se ha dado la vuelta a lo que es fácil y lo que no. Con el `switch`, una operación nueva es una función nueva, y una figura nueva obliga a repasar todas las funciones. Con las tablas, una figura nueva es un archivo nuevo, y una operación nueva obliga a añadir una casilla y a rellenarla en cada tabla. Conviene pensar cuál de las dos cosas va a cambiar más antes de elegir.
+
+### Una casilla sin rellenar
+
+Este teclado se puede leer. Escribir en un teclado no tiene sentido, así que su tabla solo dice cómo se lee.
+
+<Codigo ejemplo="datos-y-operaciones/hueco" archivo="hueco.c" />
+
+<Predice id="casilla-vacia" pregunta="¿Qué pasa cuando `main` llama a `escribir`?">
+  <Opcion>No llega a pasar, porque GCC se da cuenta de que falta la función y no compila</Opcion>
+  <Opcion>No hace nada y devuelve 0, que es lo que hay en una casilla sin rellenar</Opcion>
+  <Opcion correcta>Una señal mata el programa</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="datos-y-operaciones/hueco-al-ejecutar" paso="donde" />
+
+  Los miembros que no se nombran al dar valor inicial a una `struct` se quedan a cero <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.11, párr. 11 y 22" />, y un puntero a cero es un puntero nulo. El procesador ha saltado a la dirección 0. `$rip` es la dirección de la instrucción que iba a ejecutar, y el depurador escribe `??` porque ahí no hay ninguna función que nombrar. GCC no había dicho nada, ni con `-Wall -Wextra`.
+
+  </Respuesta>
+</Predice>
+
+Quien reparte tablas con huecos tiene que mirar la casilla antes de llamar:
+
+<Codigo ejemplo="datos-y-operaciones/hueco" archivo="prudente.c" region="prudente" />
+
+Linux también tiene cosas que se abren y no se leen. `epoll_create1` da un descriptor que sirve para esperar a muchos otros a la vez, y de él no hay nada que leer.
+
+<Codigo ejemplo="datos-y-operaciones/tablas-del-nucleo" archivo="vacio.c" />
+
+<Salida ejemplo="datos-y-operaciones/tablas-del-nucleo" paso="sin-read" />
+
+A quien llama le llega un «argumento no válido» en vez de un salto a la dirección 0. Es un error distinto del que dio la carpeta, que contestó «Is a directory».
+
+## La tabla que Linux cuelga de cada archivo abierto
+
+<Desarrolla tema="file-operations" />
+
+Con esto ya se puede abrir Linux y mirar. Cada archivo abierto es dentro del núcleo del sistema operativo una `struct file`, y `pahole` sabe leer cómo está hecha en el núcleo que tienes en marcha:
+
+<Salida ejemplo="datos-y-operaciones/tablas-del-nucleo" paso="archivo" />
+
+A 8 bytes del principio está `f_op`, un puntero a una `struct file_operations`. Es el mismo papel que hacía `ops` en las figuras. Un poco más abajo, `private_data` es un `void *` donde cada controlador guarda lo suyo, como el radio del círculo. Y esta es la tabla, con nueve de sus casillas:
+
+<Salida ejemplo="datos-y-operaciones/tablas-del-nucleo" paso="operaciones" />
+
+Lee la línea de `read` con lo que ya sabes. Es un puntero a una función que recibe el archivo abierto, el sitio donde dejar los bytes, cuántos y una posición, y devuelve un `ssize_t`, que es un entero con signo porque tiene que poder decir −1. La tabla ocupa 272 bytes y tiene 34 miembros. Uno de los que aquí no salen, `iterate_shared`, es el que recorre los nombres de una carpeta <F id="03-especificacion-2025-kdoc-vfs" en="«struct file_operations»" />. Por eso las carpetas se leen con otra llamada al sistema y `read` se niega.
+
+Vuelve a las siete lecturas del principio. Cuando `leer` recibió cada número, la elección ya estaba hecha, y por eso no tuvo que preguntar nada. En el caso de `leer.c` la hizo su sistema de archivos, que es quien sabe dónde están sus bytes. Entre los datos de cada archivo tiene apuntada una tabla, y `open` copió esa dirección en `f_op` <F id="03-especificacion-2025-kdoc-vfs" en="«The File Object»" />. Con la tabla ya puesta, llamó a la casilla `open`, por si había algo que preparar.
+
+`/dev/zero` necesita un paso más, porque el sistema de archivos que guarda ese nombre no sabe fabricar ceros. Sabe que detrás hay un dispositivo, y poco más. Por eso la tabla que se copia al abrirlo es provisional, y en ella apenas está rellena la casilla `open`. La función de esa casilla localiza al controlador y sustituye la tabla por la de él <F id="03-especificacion-2025-kdoc-vfs" en="«struct file_operations»" />. El controlador de un aparato recién enchufado entra por el mismo sitio, y `read` no se entera de que es nuevo.
+
+A partir de ahí nadie vuelve a preguntar de qué era. `read` toma el número, encuentra la `struct file` en la tabla de descriptores del proceso y llama a lo que haya en la casilla.
+
+Toca el 3 y sigue el camino hasta la función. Después haz el otro recorrido, el de `open`, que cuenta quién dejó la tabla ahí.
+
+<Lamina id="lam-tabla-de-operaciones" />
+
+Las tablas tienen nombre, y el núcleo los enseña en `/proc/kallsyms`:
+
+<Salida ejemplo="datos-y-operaciones/tablas-del-nucleo" paso="nombres" />
+
+Ahí están las que han contestado al principio del capítulo. `pipeanon_fops` es la de las tuberías que crea `pipe`, y `pipefifo_fops`, la de las que tienen nombre en una carpeta. Desde fuera se leen igual, y cada una tiene sus funciones. `eventfd_fops` es la del contador y `null_fops`, la de `/dev/null`. Los archivos tienen varias, porque hay varios sistemas de archivos: `ext4_file_operations` es la de un archivo guardado en un disco con ext4, y `shmem_file_operations`, la de uno que vive en memoria. En el Linux de esta máquina hay 432 nombres que acaban como los de estas tablas:
+
+<Salida ejemplo="datos-y-operaciones/tablas-del-nucleo" paso="cuantas" />
+
+Prueba en la tuya, que dará otro número según los módulos que tenga cargados:
+
+```sh
+grep -cE ' [dDrR] [a-z0-9_]+(_fops|_file_operations|_file_ops)$' /proc/kallsyms
+```
+
+Un controlador escrito hoy rellena una tabla más y el código de `read`, que lleva años compilado, lo atiende.
+
+## Esconder cómo está hecho por dentro
+
+<Desarrolla tema="tipo-opaco" />
+
+`figura.h` cuenta más de lo que hace falta. Quien la incluya ve que un círculo guarda un `radio` y puede leerlo sin pasar por la tabla. El día que alguien lo haga, ya no podrás guardar el diámetro en su lugar sin estropearle el programa.
+
+Esta otra cabecera es la de una cola de enteros, y no cuenta nada:
+
+<Codigo ejemplo="datos-y-operaciones/cola-opaca" archivo="cola.h" />
+
+`struct cola;` acaba en punto y coma, sin llaves. El compilador sabe que existe un tipo con ese nombre y no sabe qué lleva ni cuánto mide. Es lo que la norma llama un <T id="tipo-incompleto" adelanto="un tipo del que todavía no se conoce el tamaño">tipo incompleto</T> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.5, párr. 27" />. Con punteros a él puede trabajar sin problema, porque todos los punteros a `struct` se guardan de la misma manera <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.5, párr. 33" />. Lo que no puede es crear una, ni medirla, ni mirar dentro:
+
+<Codigo ejemplo="datos-y-operaciones/cola-opaca" archivo="fisgona.c" />
+
+<Salida ejemplo="datos-y-operaciones/cola-opaca" paso="fisgona" />
+
+Un <Define id="tipo-opaco">tipo opaco</Define> es un tipo del que se publican el nombre y las funciones, y se calla la representación. Llevas usando uno desde que abriste tu primer archivo, el `FILE` de `fopen` <F id="04-libro-2024-modern-c" en="§8.4.1, pág. 115" />.
+
+Callar tiene consecuencias. Como nadie de fuera puede declarar una `struct cola`, el módulo tiene que ofrecer una función que la cree y otra que la destruya. Aquí la crea con `calloc`, así que cada cola cuesta una petición de memoria.
+
+A cambio, por dentro se puede cambiar todo. La primera versión guarda los enteros en un array de cuatro:
+
+<Codigo ejemplo="datos-y-operaciones/cola-opaca" archivo="fija.c" region="representacion" />
+
+La segunda pide memoria para cada uno y los encadena, sin límite:
+
+<Codigo ejemplo="datos-y-operaciones/cola-opaca" archivo="enlazada.c" region="representacion" />
+
+Este programa mete enteros hasta que la cola dice que no o hasta que lleva seis, y luego los saca.
+
+<Codigo ejemplo="datos-y-operaciones/cola-opaca" archivo="usa.c" region="main" />
+
+La cola está en una <T id="biblioteca-compartida">biblioteca compartida</T>, `libcola.so`, que se carga cada vez que el programa arranca. Con la de cuatro sitios imprime esto. Los dieciséis caracteres de delante son la huella del ejecutable, para reconocerlo después.
+
+<Salida ejemplo="datos-y-operaciones/cola-opaca" paso="primera" />
+
+<Predice
+  id="otra-cola"
+  pregunta="Ponemos en `libcola.so` la cola encadenada y ejecutamos `usa` sin volver a compilarlo. ¿Qué imprime?"
+  ejemplo="datos-y-operaciones/cola-opaca"
+  paso="segunda"
+>
+  <Opcion salida="han entrado 4: 0 10 20 30">Lo mismo, porque se compiló contando con cuatro sitios</Opcion>
+  <Opcion>Basura, o nada porque lo mata una señal, ya que la `struct` que esperaba no está</Opcion>
+  <Opcion salida="han entrado 6: 0 10 20 30 40 50">Los seis enteros</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="datos-y-operaciones/cola-opaca" paso="segunda" />
+
+  `usa` no contaba con nada. Guarda un puntero y se lo da a las funciones de la biblioteca, que son las únicas que saben qué hay al otro lado. La huella es la misma de antes, así que el ejecutable no ha cambiado ni en un byte.
+
+  </Respuesta>
+</Predice>
+
+Ahora, lo contrario. Este termómetro tiene su `struct` a la vista, y el programa lee el miembro directamente:
+
+<Codigo ejemplo="datos-y-operaciones/a-la-vista" archivo="termometro-v1.h" />
+
+<Codigo ejemplo="datos-y-operaciones/a-la-vista" archivo="usa.c" />
+
+<Salida ejemplo="datos-y-operaciones/a-la-vista" paso="primera" />
+
+La versión siguiente de la biblioteca añade un miembro, `int sensor`, delante de `grados`. Hace 21 grados, igual que antes, y el sensor es el número 7. El programa, sin compilar de nuevo, dice esto:
+
+<Salida ejemplo="datos-y-operaciones/a-la-vista" paso="segunda" />
+
+En el ejecutable no pone «lee los grados». Pone «lee los cuatro primeros bytes», que es donde estaban cuando se compiló, y ahora ahí está el número del sensor. Nadie avisa, porque las dos partes se compilaron bien, cada una con su cabecera.
+
+### Qué parte es la interfaz
+
+<Desarrolla tema="un-modulo-en-c" />
+
+`cola.h` y `fija.c` forman un módulo. C no tiene una palabra para eso. Es una costumbre, la de escribir en la cabecera lo que se ofrece y en el fuente cómo se hace, y la sostienen dos reglas del lenguaje: un tipo declarado sin cuerpo no se puede abrir, y a una función `static` no se la puede llamar por su nombre desde otro archivo. `nm` enseña lo que ha salido al exterior.
+
+<Salida ejemplo="datos-y-operaciones/cola-opaca" paso="simbolos" />
+
+Las cuatro funciones de la cabecera llevan una `T` mayúscula, y el enlazador se las ofrece a cualquiera. `lugar`, que calcula en qué hueco del array cae cada entero, lleva una `t` minúscula y se queda en casa. Las dos con `U` son las que el módulo pide a otros.
+
+El estado del módulo está en la `struct`, un juego por cada cola, y por eso un programa puede tener las que quiera. Si estuviera en variables `static` del archivo, habría una sola cola para todo el programa. A veces basta, y así funciona el generador de números de <C id="ambito-y-vida">Cuatro preguntas sobre un nombre</C>.
+
+La interfaz es lo que está en la cabecera más lo que promete, que no cabe entero en los tipos. Que `cola_poner` devuelve `false` cuando no le queda sitio. Que lo que da `cola_crear` hay que pasárselo un día a `cola_destruir`, y que después no se puede usar. Lo demás es asunto del módulo.
+
+¿Y qué conviene dejar dentro? Lo que pueda cambiar. En la cola es la manera de guardar los enteros, y por eso `enlazada.c` ha podido sustituir a `fija.c` sin compilar de nuevo el programa que las usa. La regla es de David Parnas, que en 1972 propuso partir los programas así, con una decisión de diseño escondida en cada módulo <F id="05-1972-parnas-criteria-decomposing-systems-into-modules" en="págs. 1056 y 1058" />.
+
+## Dar un número en lugar de un puntero
+
+<Desarrolla tema="handle-o-puntero-opaco" />
+
+`read` no recibe un puntero a una `struct file`, ni siquiera opaco. Recibe un 3. El descriptor es un <T id="handle">handle</T>, un número con el que el dueño de los objetos sabe encontrar el suyo, y el dueño es el núcleo del sistema operativo.
+
+Tiene que ser así, porque un programa no puede leer la memoria del núcleo y porque el núcleo no puede fiarse de una dirección que le dé el programa. Con un número comprueba que ese puesto de la tabla está ocupado, y sigue. Pero también hay quien usa handles dentro de un mismo programa, sin ninguna frontera de por medio. En un juego, el código que dibuja puede tener todas las texturas en un array suyo. Quien quiera pintar con una dice «la 12», y no le hace falta su dirección. Es lo que recomienda Andre Weissflog, autor de una biblioteca gráfica que funciona de ese modo <F id="04-guia_curso-2018-floooh-handles" en="«Public index-handles instead of pointers»" />.
+
+La diferencia más clara aparece cuando el objeto muere. Aquí se cierra un archivo y se sigue usando su número, primero a solas y después de abrir otro.
+
+<Codigo ejemplo="datos-y-operaciones/numero-reutilizado" archivo="cerrado.c" region="main" />
+
+<Predice
+  id="numero-cerrado"
+  pregunta="La primera lectura saca «Querida Ada:», de `cartas.txt`. ¿Y la tercera, la de después de abrir `facturas.txt`?"
+  ejemplo="datos-y-operaciones/numero-reutilizado"
+  paso="ejecutar"
+>
+  <Opcion>Un error, igual que la segunda, porque `cartas` sigue cerrado</Opcion>
+  <Opcion>Otra vez «Querida Ada:», porque ese número es el de `cartas.txt`</Opcion>
+  <Opcion salida="Total: 40 EUR">«Total: 40 EUR», que es lo que hay en `facturas.txt`</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="datos-y-operaciones/numero-reutilizado" paso="ejecutar" />
+
+  Al cerrar `cartas`, el 3 queda libre, y `open` da el número libre más bajo. El 3 ha vuelto a significar algo, y ese algo es otro archivo.
+
+  </Respuesta>
+</Predice>
+
+La segunda lectura es la buena noticia. El dueño ha visto que en el puesto 3 no había nada y lo ha dicho. Con un puntero opaco, usar el objeto después de destruirlo es comportamiento indefinido, y puede parecer que funciona. La tercera es la mala, porque el número vuelve a valer y nadie nota que es de otro.
+
+Con un número más se arreglaría. Imagina que `open` hubiera entregado «puesto 3, primera vez» para `cartas` y «puesto 3, segunda vez» para `facturas`. En la tercera lectura llegaría un «primera vez» a un puesto que ya va por la segunda, y el dueño podría negarse, al menos hasta que la cuenta diera la vuelta <F id="04-guia_curso-2018-floooh-handles" en="actualización de noviembre de 2018" />. Es el <T id="handle-con-generacion" adelanto="un handle que además del puesto lleva la cuenta de sus reutilizaciones">handle con generación</T>, y se monta en <C id="defensas-de-memoria">Que el hardware compruebe cada puntero</C>.
+
+El número se paga en cada acceso. Leer cuántos enteros tiene una cola, si te dan su puntero, es una instrucción:
+
+<Salida ejemplo="datos-y-operaciones/acceso" paso="puntero" />
+
+Si te dan un número hay que ver que no se sale de la tabla, leer el puntero que hay en su puesto, comprobar que hay alguno y entonces leer:
+
+<Salida ejemplo="datos-y-operaciones/acceso" paso="handle" />
+
+<Comparativa titulo="Un puntero opaco y un handle, uno al lado del otro">
+
+| | Puntero opaco | Handle |
+|---|---|---|
+| Dónde está el objeto | Lo dice el propio puntero, así que el objeto no se puede mover | Lo sabe solo el dueño, que puede moverlo |
+| Quién pide y libera la memoria | El módulo, cuando el usuario llama a crear y a destruir | El dueño, que suele tener los objetos juntos en un array |
+| Usarlo después de destruir el objeto | Comportamiento indefinido | Un error, mientras el puesto siga vacío. Si se reutiliza, llega a otro objeto, salvo que lleve la cuenta |
+| Lo que cuesta llegar | Una lectura | Una comprobación o dos y una lectura más |
+| Puede usarlo otro proceso | No, porque su espacio de direcciones es otro | Sí, si el dueño está fuera de los dos y se lo permite |
+
+</Comparativa>
+
+## Lo que cuesta no saber adónde va la llamada
+
+<Desarrolla tema="lo-que-cuesta-despachar" />
+
+Una llamada corriente lleva el destino escrito en la propia instrucción. Una llamada a través de una tabla, no.
+
+<RayosX id="rx-llamada-indirecta-impredecible" />
+
+Señala las dos llamadas en la capa de los bytes. La directa guarda la distancia hasta la función, que en un archivo sin enlazar todavía son ceros. La otra ocupa tres bytes, y el último es el sitio de la casilla dentro de la tabla. La dirección a la que va hay que leerla de la memoria, y el procesador no se espera a que llegue. Apuesta por una y sigue (<C id="prediccion-de-saltos">Adivinar el camino</C>).
+
+Para ver qué tal apuesta bastan dos funciones diminutas y una tabla con las dos. `orden` es un array de 65 536 ceros y unos que dice a cuál toca llamar en cada vuelta.
+
+<Codigo ejemplo="datos-y-operaciones/coste" archivo="coste.c" region="funciones" />
+
+<Codigo ejemplo="datos-y-operaciones/coste" archivo="coste.c" region="bucles" />
+
+`noinline` le pide al compilador que no copie la función dentro de quien la llama, porque entonces no habría llamada que medir. El `if` del tercer bucle solo ejecuta un `nop`, una instrucción que no hace nada, escrita con `__asm__ volatile` para que el compilador no la quite. Dentro de un momento verás para qué está.
+
+<Predice
+  id="el-peor-orden"
+  pregunta="El bucle `por_tabla` se repite con tres órdenes distintos. ¿Con cuál tarda más cada llamada?"
+>
+  <Opcion>Siempre la misma función</Opcion>
+  <Opcion correcta>Una y una, alternándose</Opcion>
+  <Opcion>Una de las dos, al azar</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="datos-y-operaciones/coste" paso="medir" />
+
+  Lo previsible sería que el azar fuese lo peor, y en esta máquina no lo es. Con un orden que un niño adivina a la tercera, y por lo que tarda, el procesador debe de fallar casi todas.
+
+  </Respuesta>
+</Predice>
+
+Si el destino es siempre el mismo, la tabla sale casi gratis, 0,04 ns más que la llamada directa. El procesador, un Zen 4, tiene apuntado adónde fue ese salto, y mientras no cambie le basta con eso <F id="amd-2023-sog-zen4-57647" en="§2.8.1.4" />. Al azar, cada llamada cuesta unos 3,3 ns más, y alternando, 6,2.
+
+Si lo pruebas, hazlo con la máquina tranquila. Con otros programas compitiendo por el procesador, los tiempos suben y el orden puede cambiar.
+
+Los dos números encajan si la apuesta es «adonde fui la última vez». Alternando se falla en todas, y al azar, en la mitad. La mitad de 6,2 es 3,1.
+
+¿Y por qué un procesador tan listo no ve la alternancia? Según el manual de AMD, en el mismo apartado, lo que decide entre varios destinos es la <T id="historia-de-saltos">historia global</T>, el rastro de lo que han hecho los últimos saltos del programa. En nuestro bucle apenas hay rastro. El único salto condicional es el que lo repite, y va al mismo lado en todas las vueltas menos la última, así que una vuelta par y una impar se parecen demasiado. Esta explicación es nuestra, a partir del manual y de los tiempos, pero deja algo que comprobar. Si en la vuelta hubiera otro salto que dependiera del mismo dato, la historia sería distinta en las vueltas pares y en las impares. Es el papel del `if` que no hace nada. Con él, y con el mismo orden alternado, la llamada baja de 7,62 ns a 1,59.
+
+En un programa de verdad suele haber otros saltos alrededor, y este caso será raro. Lo que vale para todos es que una llamada por tabla cuesta según lo previsible que sea su destino. Por eso ordenar los objetos por tipo antes de recorrerlos puede ahorrar más que quitar la tabla.
+
+Hay otra factura. Desde 2018 se sabe que un atacante puede entrenar esa apuesta para que el procesador ejecute por adelantado código que le conviene (<C id="especulacion-y-spectre">La huella de lo que nunca ocurrió</C>). Los núcleos de los sistemas operativos, llenos de tablas como la de `read`, cambiaron sus llamadas indirectas por una secuencia que renuncia a apostar, y con ella algunas cargas iban hasta un 20 % más despacio <F id="03-paper-2019-amit-abis-2019" en="pág. 285" />. El procesador de esta máquina trae su propia protección, y Linux usa esa.
+
+## Cambiar de función con el programa en marcha
+
+<Desarrolla tema="cambiar-un-puntero-a-funcion" />
+
+La casilla de una tabla, o el puntero que lleva a la tabla, son datos, y los datos se pueden cambiar. En la simulación de partículas hay chispas, que caen, y humo, que sube despacio. Cuando una chispa ha vivido un rato se convierte en humo. Cada especie tiene su tabla, aquí con una sola operación, y la chispa cambia la suya desde dentro.
+
+<Codigo ejemplo="datos-y-operaciones/chispa-y-humo" archivo="particula.c" region="tipos" />
+
+<Codigo ejemplo="datos-y-operaciones/chispa-y-humo" archivo="particula.c" region="funciones" />
+
+`vy` es la velocidad hacia arriba. A la chispa se la va quitando la gravedad. Al humo se la da el aire caliente, y el rozamiento lo frena un poco en cada paso.
+
+<Predice
+  id="cambio-a-mitad"
+  pregunta="En el paso 3, la chispa cambia `p->especie` en la primera línea de `mover_chispa`. ¿Con qué regla se mueve en ese paso?"
+  ejemplo="datos-y-operaciones/chispa-y-humo"
+  paso="ejecutar"
+>
+  <Opcion salida="paso 3: frena la caída, ahora es humo">Con la del humo, porque ya es humo cuando se calcula la velocidad</Opcion>
+  <Opcion salida="paso 3: baja más deprisa, ahora es humo">Con la de la chispa, aunque al acabar ya sea humo</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="datos-y-operaciones/chispa-y-humo" paso="ejecutar" />
+
+  La casilla se consultó al hacer la llamada. Lo que está en marcha es `mover_chispa`, y sigue hasta el final. El cambio se nota en la llamada siguiente.
+
+  </Respuesta>
+</Predice>
+
+Cambiar un puntero a función no toca ninguna función ni interrumpe la que se está ejecutando. Se escriben ocho bytes, y la próxima vez que alguien los lea irá a otro lugar. El lenguaje no participa. No sabe que `CHISPA` y `HUMO` son dos variantes de lo mismo, ni que una partícula puede pasar de una a otra y no al revés.
+
+De un programa así se oye decir que es orientado a objetos «porque tiene punteros a función». Los punteros a función no bastan. A `qsort` también se le presta una, y nadie diría que ordenar un array es orientado a objetos. En las figuras hay algo más, y es que alguien ha visto lo que comparten un círculo y un rectángulo y lo ha escrito una vez, en `struct figura`. Esa parte común, dicha en voz alta, es lo que Bjarne Stroustrup puso en el centro de la programación orientada a objetos <F id="07-paper-1991-stroustrup-what-is-oop" en="§2.5" />.
+
+Que se pueda hacer en C tampoco lo convierte en un lenguaje orientado a objetos. Las tablas las rellenas tú, la conversión de `struct figura` a `struct circulo` la garantizas tú, y si mezclas dos, nadie te avisa. Para Stroustrup, un lenguaje así permite el estilo y no le da soporte <F id="07-paper-1991-stroustrup-what-is-oop" en="§2" />.
+
+## Dónde apunta un programa por dónde iba
+
+<Desarrolla tema="estado-en-datos-y-en-control" />
+
+Dos personas te escriben a la vez, y las letras llegan mezcladas, una de cada una. El trato es sencillo. Cada mensaje empieza por una cifra del 1 al 9, que dice cuántas letras vienen detrás. «4hola3sol» son dos mensajes. Hay que ir juntando lo que llega de cada conversación y entregar cada mensaje cuando esté completo.
+
+Entre una letra y la siguiente hay que acordarse de algo. ¿Espero una cifra o una letra? ¿Cuántas faltan? ¿Qué llevo escrito? Una forma es apuntarlo en una `struct`, una por conversación:
+
+<Codigo ejemplo="datos-y-operaciones/protocolo" archivo="estados.c" region="struct" />
+
+<Codigo ejemplo="datos-y-operaciones/protocolo" archivo="estados.c" region="llega" />
+
+Esto es una <T id="maquina-de-estados">máquina de estados</T>. Cada vez que llega un byte se llama a `llega`, que mira en qué estado está esa conversación, hace lo que toca y vuelve enseguida. Entre dos bytes no hay nada en marcha. Lo que hay que recordar está en los 24 bytes de la `struct`.
+
+La otra forma parece no guardar nada:
+
+<Codigo ejemplo="datos-y-operaciones/protocolo" archivo="hilo.c" region="atender" />
+
+Se lee como se contaría en voz alta. Lee una cifra, lee ese número de letras, entrégalas y vuelta a empezar. No hay ningún `estado`. Y, sin embargo, si paras el programa mientras espera la tercera letra de «hola», la información tiene que estar en alguna parte. Está en la línea en la que se ha parado, la del segundo `read`, que ya dice que espera una letra y no una cifra. Está en `i` y en `letras`, de donde sale cuántas faltan. Y está en `texto`. Las variables viven en la pila del hilo, y la línea es su contador de programa.
+
+Son dos maneras de guardar lo mismo. En la primera, el estado está en los datos, en miembros con nombre que se pueden mirar, copiar o escribir en un disco. En la segunda está en el control, repartido entre el punto por el que va el programa y su pila. Manda bytes a las dos a la vez y mira dónde aparece cada cosa.
+
+<Instrumento id="ins-maquina-de-estados-o-hilo" escena="una-conversacion" />
+
+Casi todos los miembros de la izquierda tienen su pareja en una variable de la derecha. `estado` no la tiene. Lo que le corresponde es la línea en la que está parado el hilo.
+
+## Un hilo por conversación, o ninguno
+
+<Desarrolla tema="maquina-de-estados-o-hilo" />
+
+La versión con hilo necesita un hilo por conversación. Mientras uno espera su letra dentro de `read` no puede atender a nadie más, así que `main` crea dos y va metiendo los bytes en dos tuberías.
+
+<Codigo ejemplo="datos-y-operaciones/protocolo" archivo="hilo.c" region="main" />
+
+`usleep(20000)` espera veinte milésimas de segundo después de cada byte, para que al hilo le dé tiempo a leerlo antes de que llegue el siguiente y los mensajes salgan en el mismo orden en todas las ejecuciones. Con la máquina de estados no hace falta esperar, porque todo ocurre en un solo hilo:
+
+<Codigo ejemplo="datos-y-operaciones/protocolo" archivo="estados.c" region="main" />
+
+Las dos imprimen lo mismo:
+
+<Salida ejemplo="datos-y-operaciones/protocolo" paso="hilo" />
+
+La diferencia está en lo que cuesta esperar. Para medirla, 400 conversaciones se quedan a la vez a medio mensaje, con «4ho» recibido y dos letras por llegar.
+
+<Predice id="lo-que-ocupa-esperar" pregunta="Con la máquina de estados, cada conversación a medias ocupa 24 bytes. ¿Cuánta memoria física ocupa cada una si espera en un hilo?">
+  <Opcion>Unos 8 MiB, que es lo que mide la pila de un hilo</Opcion>
+  <Opcion correcta>Unos 9 KiB</Opcion>
+  <Opcion>Unos 100 bytes, los de sus variables y poco más</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="datos-y-operaciones/cuatrocientas" paso="ejecutar" />
+
+  Los 8 MiB son direcciones, y solo tienen memoria detrás las páginas que el hilo ha tocado, que han sido dos y pico. Aun así, son más de 300 veces los 24 bytes de la `struct`.
+
+  </Respuesta>
+</Predice>
+
+En esa cuenta no entra la pila que cada hilo tiene además dentro del núcleo del sistema operativo. Las esperas de la última línea son la otra parte del precio. Al mandar una letra más a cada conversación, los 400 hilos han tenido que despertarse, leer un byte y volver a dormirse, y cada vez que uno se duerme hay un <T id="cambio-de-contexto">cambio de contexto</T>. (La que pasa de 400 es la del programa principal, que también se durmió.) La máquina de estados atiende las 400 letras con 400 llamadas a función.
+
+Con diez conversaciones no se nota. Con diez mil serían unos 90 MB de pilas del programa, más las del núcleo, y un cambio de contexto por cada letra que llegara suelta. Las notas de clase del MIT reparten el precio igual, en memoria y en tiempo <F id="03-guia_curso-2024-mit-61810-l-threads" en="«are threads efficient?»" />. A cambio, el código del hilo se lee de arriba abajo. El de la máquina obliga a cortar el trabajo en trozos y a decir en cada uno cuál es el siguiente, y con un protocolo de cuarenta estados eso duele. Cómo se atiende a miles de clientes a la vez está en <C id="patrones-de-concurrencia">Servidores que atienden a miles a la vez</C>.
+
+El `estado` también puede ser un puntero a función. En lugar de guardar el nombre del estado y elegir con un `switch`, cada conversación guarda la función que atenderá el próximo byte:
+
+<Codigo ejemplo="datos-y-operaciones/protocolo" archivo="tabla.c" region="struct" />
+
+<Codigo ejemplo="datos-y-operaciones/protocolo" archivo="tabla.c" region="funciones" />
+
+Cada estado es una función, y pasar a otro estado es cambiar el puntero, como hacía la chispa. La declaración suelta de `letra`, arriba, hace falta porque `cifra` la nombra antes de que esté escrita. A `cifra` le sobra el número de conversación, y C23 permite dejar sin nombre un parámetro que no se usa.
+
+## Lo que C++ y Python escriben por ti
+
+<Desarrolla tema="lo-que-viene-despues" />
+
+La tabla de operaciones sirve para tantas cosas que otros lenguajes se la encargan al compilador. En C++ basta con la palabra `virtual`:
+
+<Codigo ejemplo="datos-y-operaciones/virtual" archivo="figuras.cpp" />
+
+`Circulo : Figura` dice que un círculo es una figura, y `= 0`, que `Figura` no sabe calcular su área y cada forma tiene que decir cómo. `explicit Circulo(double r) : radio{r} {}` es lo que se ejecuta al crear un círculo, y pone el radio. El resto de la sintaxis lo desmonta <C id="herencia-y-despacho">Herencia y funciones virtuales</C>.
+
+<Salida ejemplo="datos-y-operaciones/virtual" paso="ejecutar" />
+
+El círculo tiene un solo `double`, de 8 bytes, y ocupa 16. Los otros 8 son el puntero a la tabla, que nadie ha escrito. Las tablas están en el ejecutable con el nombre de *vtable*:
+
+<Salida ejemplo="datos-y-operaciones/virtual" paso="tablas" />
+
+Si `Figura` tuviera dos operaciones, `area` y `perimetro`, llamar a una y después a la otra se convertiría en esto:
+
+<Salida ejemplo="datos-y-operaciones/virtual" paso="llamada" />
+
+Leer la tabla del objeto y llamar a la casilla, como en las figuras de C. La primera está a 0 bytes y la segunda a 8. <Epi c="abi">La colocación la fija la ABI de C++ que siguen GCC y Clang en Linux <F id="06-2026-itanium-cxx-abi" en="§2.5" />.</Epi> Lo que cambia es lo que ya no puedes hacer mal. El compilador rellena la tabla, pone el puntero al crear el objeto y se niega a crear una figura a la que le falte una operación.
+
+Con el estado guardado en el control ha pasado algo parecido. Python permite escribir una función que se para a mitad y sigue más tarde donde estaba, con `yield`. Aquí `yield` hace el papel de `read`, y quien tiene el byte se lo da con `send`. El `next` del principio la hace avanzar hasta la primera pausa.
+
+<Codigo ejemplo="datos-y-operaciones/generador" archivo="protocolo.py" />
+
+<Salida ejemplo="datos-y-operaciones/generador" paso="ejecutar" />
+
+Se lee como la versión con hilo y no hay ningún hilo. Mientras espera, la línea por la que iba y sus variables están en un objeto corriente, `gi_frame`, y el programa las ha podido imprimir. El intérprete ha convertido el estado del control en datos. Las <T id="corutina" adelanto="funciones que se pueden suspender y continuar más tarde">corutinas</T> de C++ hacen algo parecido. Lo que tiene que sobrevivir a una pausa va a una zona de memoria que la norma llama el estado de la corutina <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.5.4, párr. 9" />, y la verás por dentro en <C id="corutinas-en-cpp">Corutinas en C++</C>.
+
+## Una tabla que no es la suya
+
+Lo que has construido en C se apoya en que cada objeto apunte a la tabla que le corresponde. Aquí un círculo apunta a la de los rectángulos.
+
+<Codigo ejemplo="datos-y-operaciones/tabla-equivocada" archivo="mezcla.c" />
+
+<Salida ejemplo="datos-y-operaciones/tabla-equivocada" paso="compilar" />
+
+GCC no tiene nada que objetar. La tabla es del tipo correcto, la función también, y la conversión la pediste tú. Al ejecutarlo, `area_rectangulo` lee el ancho donde está el radio y el alto ocho bytes más allá, donde ya no hay círculo. AddressSanitizer lo caza porque esos bytes no son de nadie:
+
+<Salida ejemplo="datos-y-operaciones/tabla-equivocada" paso="vigilado" />
+
+Si el círculo tuviera un `double` más, la coordenada del centro por ejemplo, la lectura no se saldría de ningún sitio y el programa daría un área falsa sin que protestara nadie. En C, que la tabla y los datos hagan juego es una promesa de quien escribe. Pide a otro lenguaje que la compruebe y te pedirá a cambio que le cuentes qué tipos son variantes de cuál, y de eso trata <C id="objetos-y-abstraccion">Objetos y abstracción</C>.
+
+## Ejercicios
+
+<Ejercicio id="leer-tipos" titulo="Lee estos cuatro tipos" tipo="lapiz">
+
+Di qué es cada nombre, empezando por él y yendo hacia fuera.
+
+```c
+double *(*a)(void);
+int (*b[4])(char);
+void (*c(int n))(int);
+int (*(*d)(void))(void);
+```
+
+<Pista>
+
+En el tercero, lo primero que hay a la derecha de `c` es un paréntesis con un parámetro. ¿Qué es entonces `c`?
+
+</Pista>
+
+<Solucion>
+
+`a` es un puntero a una función sin parámetros que devuelve un puntero a `double`.
+
+`b` tiene a la derecha unos corchetes, así que es un array de cuatro cosas, y cada una es un puntero a una función que recibe un `char` y devuelve un `int`. Es la forma de una tabla de operaciones en la que las casillas tienen número en vez de nombre.
+
+`c` es una función, porque lo que lleva a la derecha son sus parámetros. Recibe un `int` y devuelve un puntero, y al otro lado del puntero hay una función que recibe un `int` y no devuelve nada. Una función no puede devolver una función, pero sí un puntero a ella.
+
+`d` es un puntero a una función sin parámetros que devuelve un puntero a otra función sin parámetros que devuelve un `int`. En un programa se le pone nombre a la mitad con `typedef int accion(void);` y queda `accion *(*d)(void);`.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="mensaje-de-cero" titulo="Un mensaje de cero letras" tipo="instrumento">
+
+El protocolo dice que la cifra va del 1 al 9, pero quien escribe al otro lado puede equivocarse o tener malas intenciones. En esta conversación llega primero un `0`, y detrás «4hola3sol4hola», como si nada.
+
+<Instrumento id="ins-maquina-de-estados-o-hilo" escena="un-cero" />
+
+¿Hacen lo mismo las dos versiones después del `0`? ¿Qué pasa en el undécimo byte? ¿Dónde pondrías el arreglo?
+
+<Pista>
+
+La máquina resta uno y después pregunta si ha llegado a cero. El hilo pregunta antes de leer.
+
+</Pista>
+
+<Solucion>
+
+El hilo hace un `for` que da cero vueltas, entrega un mensaje vacío y vuelve a esperar una cifra, así que lo demás lo entiende bien. La máquina pasa a `ESPERA_LETRA` con `faltan` a 0. Llega el «4», lo guarda como si fuera una letra, resta uno y se queda en −1, que no es 0. Desde ahí `faltan` solo se aleja. Lo que llegue lo tomará por letras de un mensaje que no acaba, y la décima, que es el undécimo byte, la escribe fuera de `texto`.
+
+Al ejecutar esa versión con los mismos bytes, el canario que vigila la pila (<C id="llamadas-y-pila">Llamar y volver</C>) descubre el destrozo cuando `main` va a acabar:
+
+<Salida ejemplo="datos-y-operaciones/cero" paso="ejecutar" />
+
+El arreglo va en `ESPERA_CIFRA`, que es donde entra el dato de fuera. Si el byte no está entre `'1'` y `'9'`, se cierra la conversación. Al hilo le hace falta lo mismo, porque con una letra en lugar de una cifra `letras` pasaría de 9 y se saldría igual. Las dos versiones solo eran equivalentes para quien cumplía el trato.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="diez-millones" titulo="Ordena diez millones de enteros" tipo="codigo">
+
+Llena un array con 10 000 000 de enteros al azar y ordénalo con `qsort`. Escribe después una ordenación rápida propia, solo para enteros, con la comparación dentro del bucle. Mide las dos. Antes de ejecutar, apunta cuánto crees que vas a ganar.
+
+Luego haz una tercera versión, que sea la tuya con la comparación recibida como puntero. ¿Qué parte de la ganancia era por no llamar a nadie?
+
+<Pista>
+
+Copia el array original antes de cada medida. Si ordenas uno que ya está ordenado, medirás otra cosa.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="datos-y-operaciones/diez-millones" archivo="ordenar.c" region="en-linea" />
+
+<Salida ejemplo="datos-y-operaciones/diez-millones" paso="medir" />
+
+La nuestra gana 0,69 s, y 0,52 vienen de tener la comparación en línea. La diferencia es mucho menor que en el máximo, donde era de más de diez veces. Al ordenar, el siguiente elemento que se mira depende de cómo salió la comparación anterior, y el compilador no puede hacer cuatro a la vez. Se ahorra el ir y volver, y nada más.
+
+La nuestra tiene un defecto que la medida no enseña. Con una entrada preparada a propósito, una ordenación rápida como esta puede tardar un tiempo proporcional al cuadrado del número de elementos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="complementos" titulo="Una tabla que escribirán otros" tipo="diseno">
+
+Haces un programa de música que carga efectos escritos por otra gente. Cada efecto es una biblioteca compartida que te entrega una tabla de operaciones, con crear, procesar un trozo de sonido y destruir. Dentro de dos años querrás añadir una operación más, y los efectos ya compilados tienen que seguir funcionando.
+
+Diseña la cabecera que les das. Decide qué lleva la tabla, cómo guarda cada efecto su estado, quién libera qué y qué pasará el día que añadas la operación nueva.
+
+<Pista>
+
+Acuérdate del termómetro. ¿Qué pasa si la casilla nueva va en medio? ¿Y cómo puede saber tu programa cuántas casillas tiene la tabla que le dan?
+
+</Pista>
+
+<Solucion>
+
+Una respuesta posible:
+
+```c
+struct efecto; /* lo define cada efecto, tú no lo ves */
+
+struct operaciones_de_efecto {
+    size_t mide; /* sizeof de esta struct al compilar el efecto */
+    struct efecto *(*crear)(double muestras_por_segundo);
+    void (*procesar)(struct efecto *, float *sonido, size_t n);
+    void (*destruir)(struct efecto *);
+};
+```
+
+El estado es un tipo opaco, esta vez al revés que en la cola, porque quien no puede mirar dentro es tu programa. Lo crea y lo destruye el efecto, y tú solo guardas el puntero.
+
+Las casillas nuevas van al final, para que las viejas no se muevan. Un efecto antiguo da una tabla más corta, y leer una casilla que no tiene sería leer otra cosa. Por eso el primer miembro dice cuánto mide la tabla de quien la compiló. Antes de usar la casilla nueva compruebas que cabe en ese tamaño y que no es nula, y si falta haces lo que hacías hasta entonces.
+
+Queda sin resolver que un efecto escriba donde no debe. Está en tu proceso y tiene tu memoria a su alcance, así que contra eso ninguna tabla te protege. Si te preocupa, el efecto tiene que ir en otro proceso, y entonces lo que le des para referirse a tus cosas tendrá que ser un handle.
+
+</Solucion>
+
+</Ejercicio>

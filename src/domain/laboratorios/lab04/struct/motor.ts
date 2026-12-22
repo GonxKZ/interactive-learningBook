@@ -9,13 +9,15 @@ import type { Motor, Narracion, Transicion } from '#dominio/laboratorios/nucleo/
 import type { Agregado, Lenguaje } from '../comun/declaracion.ts';
 import { bytesDe, cerrar, colocarBase, colocarMiembro, empezar } from '../comun/disposicion.ts';
 import type { Colocacion, Disposicion, Parcial } from '../comun/disposicion.ts';
-import { cantidad, numero, tamano } from '../comun/textos.ts';
+import { cantidad, enumerar, numero, tamano } from '../comun/textos.ts';
 import { declaraciones, explicarProblema, problemasDe } from '../comun/validacion.ts';
 import type { Declaraciones } from '../comun/validacion.ts';
 import { UN_MILLON, mejorOrden } from './optimizar.ts';
 import type { MejorOrden } from './optimizar.ts';
 import {
+  cabeEnUnArray,
   cuanto,
+  enMayuscula,
   esUno,
   estaDesalineado,
   examinarPieza,
@@ -23,7 +25,10 @@ import {
   idDeMiembro,
   idDeRelleno,
   idsDe,
+  llamarSinNombre,
+  piezasPrincipales,
   porQue,
+  rellenoDe,
   rellenoFinal,
   sitio,
 } from './piezas.ts';
@@ -59,7 +64,16 @@ export type AccionDeStruct =
 type Cambio =
   | { readonly por: 'mover'; readonly miembro: string; readonly detrasDe: string | null }
   | { readonly por: 'ordenar'; readonly demostrado: boolean }
-  | { readonly por: 'empaquetar'; readonly empaquetado: boolean; readonly desalineados: number }
+  | {
+      readonly por: 'empaquetar';
+      readonly empaquetado: boolean;
+      readonly desalineados: number;
+      /** Bits de relleno antes y después, contando los que hay dentro de los miembros. */
+      readonly habia: number;
+      readonly quedan: number;
+      /** De dónde salen los que quedan. */
+      readonly deDonde: readonly string[];
+    }
   | { readonly por: 'escribir' };
 
 export type SucesoDeStruct =
@@ -152,6 +166,26 @@ const bytesDeTodo = (estado: EstadoDeStruct): number =>
 const desalineados = ({ parcial }: EstadoDeStruct): number =>
   parcial.colocados.filter((colocacion) => estaDesalineado({ colocacion, desde: colocacion.desde })).length;
 
+const todoElRelleno = (estado: EstadoDeStruct): number => {
+  const { propio, heredado } = rellenoDe(estado);
+  return propio + heredado;
+};
+
+/** Qué relleno sigue ahí aunque se empaquete. */
+function rellenoQueNoSeQuita(estado: EstadoDeStruct): readonly string[] {
+  const { colocados, alineacion } = estado.parcial;
+  const conHueco = colocados.filter(({ desde, antes }) => desde > antes);
+  const redondeo = rellenoFinal(estado) > 0;
+  return [
+    ...(conHueco.some(({ motivo }) => motivo === 'alineado') || (redondeo && alineacion > 1)
+      ? ['el que pide un `alignas`']
+      : []),
+    ...(conHueco.some(({ motivo }) => motivo === 'ancho-cero') ? ['el de un campo de cero bits'] : []),
+    ...(redondeo && alineacion === 1 ? ['lo que falta para acabar el último byte'] : []),
+    ...(rellenoDe(estado).heredado > 0 ? ['el que ya había dentro de sus miembros'] : []),
+  ];
+}
+
 /** Vuelve a colocar la declaración con otro texto, si es una declaración que se puede compilar. */
 function redeclarar(
   estado: EstadoDeStruct,
@@ -163,6 +197,7 @@ function redeclarar(
   const nuevo = terminar({
     ...estado,
     agregado,
+    elementosEnArray: cabeEnUnArray(agregado) ? estado.elementosEnArray : 1,
     parcial: empezar(agregado),
     optimo: mejorOrden(agregado, estado),
   });
@@ -179,6 +214,24 @@ function redeclarar(
       },
     ],
   };
+}
+
+/**
+ * A un campo de bits sin nombre la mesa le pone uno para poder señalarlo. Es siempre el mismo, y así sigue
+ * siendo la misma pieza cuando cambia la declaración.
+ */
+function nombrarLosSinNombre(agregado: Agregado): Agregado {
+  const ocupados = new Set(
+    agregado.miembros.filter(({ anonimo }) => anonimo !== true).map(({ nombre }) => nombre),
+  );
+  let puestos = 0;
+  const miembros = agregado.miembros.map((miembro) => {
+    if (miembro.anonimo !== true) return miembro;
+    do puestos += 1;
+    while (ocupados.has(`sin_nombre_${puestos}`));
+    return { ...miembro, nombre: `sin_nombre_${puestos}` };
+  });
+  return { ...agregado, miembros };
 }
 
 function colocarSiguiente(estado: EstadoDeStruct): Paso {
@@ -274,6 +327,9 @@ function alternarEmpaquetado(estado: EstadoDeStruct): Paso {
     por: 'empaquetar',
     empaquetado: activar,
     desalineados: desalineados(nuevo),
+    habia: todoElRelleno(terminar(estado)),
+    quedan: todoElRelleno(nuevo),
+    deDonde: rellenoQueNoSeQuita(nuevo),
   }));
 }
 
@@ -282,6 +338,12 @@ function cambiarElementos(estado: EstadoDeStruct, cuantos: number): Paso {
     return rechazar(
       estado,
       `Un array de esta mesa tiene entre 1 y ${numero(MAXIMO_DE_ELEMENTOS_EN_ARRAY)} elementos.`,
+    );
+  }
+  if (!cabeEnUnArray(estado.agregado)) {
+    return rechazar(
+      estado,
+      'C no deja hacer un array con una struct que acaba en un miembro flexible: no se sabría dónde empieza la siguiente.',
     );
   }
   if (cuantos === estado.elementosEnArray) {
@@ -329,7 +391,7 @@ function reducir(estado: EstadoDeStruct, accion: AccionDeStruct): Paso {
     case 'alternar-empaquetado':
       return alternarEmpaquetado(estado);
     case 'cambiar-declaracion':
-      return redeclarar(estado, accion.agregado, () => ({ por: 'escribir' }));
+      return redeclarar(estado, nombrarLosSinNombre(accion.agregado), () => ({ por: 'escribir' }));
     case 'cambiar-elementos':
       return cambiarElementos(estado, accion.cuantos);
     case 'volver-a-empezar': {
@@ -354,7 +416,7 @@ function describir(accion: AccionDeStruct, { agregado, parcial, disposicion }: E
       if (disposicion !== null) return 'Seguir, aunque ya está todo colocado';
       if (base !== undefined) return `Colocar la clase base \`${base}\``;
       if (miembro === undefined) return 'Redondear el tamaño';
-      return miembro.anonimo === true ? 'Colocar el campo sin nombre' : `Colocar \`${miembro.nombre}\``;
+      return `Colocar ${miembro.anonimo === true ? llamarSinNombre(miembro.nombre) : `\`${miembro.nombre}\``}`;
     }
     case 'colocar-todo':
       return 'Colocar todo lo que falta';
@@ -384,8 +446,8 @@ function narrarColocado({
   tipoEscrito,
   piezas,
 }: SucesoDeStruct & { tipo: 'colocado' }): Narracion {
-  const { componente, clase, desde, antes, bits, motivo, alineacion, natural, unidad } = colocacion;
-  const quien = nombrado ? `\`${componente}\`` : 'El campo sin nombre';
+  const { componente, clase, desde, antes, bits, motivo, alineacion, natural, delTipo, unidad } = colocacion;
+  const quien = nombrado ? `\`${componente}\`` : enMayuscula(llamarSinNombre(componente));
   const donde = sitio(desde, bits);
   const base = clase === 'base' ? 'La clase base ' : '';
   const hueco = desde - antes;
@@ -394,7 +456,8 @@ function narrarColocado({
       return `${quien} no cuenta en el tamaño, pero empezará en ${donde}: sus elementos piden un múltiplo de ${alineacion}.`;
     }
     if (motivo === 'alineado') {
-      return `${base}${quien} es \`${tipoEscrito}\` y solo puede empezar en un múltiplo de ${alineacion}. Se ${esUno(hueco) ? 'salta' : 'saltan'} ${cuanto(hueco)} y ocupa ${donde}.`;
+      const pide = alineacion > delTipo ? `lleva \`alignas(${alineacion})\`` : `es \`${tipoEscrito}\``;
+      return `${base}${quien} ${pide} y solo puede empezar en un múltiplo de ${alineacion}. Se ${esUno(hueco) ? 'salta' : 'saltan'} ${cuanto(hueco)} y ocupa ${donde}.`;
     }
     if (motivo === 'seguido' && orden === 0) return `${base}${quien} va lo primero, en ${donde}.`;
     if (motivo === 'seguido' && antes === 0) {
@@ -437,7 +500,14 @@ function narrarCambio({
           cuantos === 0
             ? 'Ningún miembro queda desalineado'
             : `${cuantos === 1 ? 'Queda' : 'Quedan'} ${cantidad(cuantos, 'miembro desalineado', 'miembros desalineados')}`;
-        return `${cambio.empaquetado ? 'Con `packed` no hay relleno' : 'Sin `packed` vuelve el relleno'}, y ${ahora}. ${precio}.`;
+        const { quedan, habia, deDonde } = cambio;
+        if (cambio.empaquetado && quedan > 0) {
+          return `Con \`packed\` ${esUno(quedan) ? 'queda' : 'quedan'} ${cuanto(quedan)} de relleno (${enumerar(deDonde)}), y ${ahora}. ${precio}.`;
+        }
+        const relleno = cambio.empaquetado
+          ? 'Con `packed` no hay relleno'
+          : `Sin \`packed\` ${quedan > habia ? 'vuelve el' : 'no aparece más'} relleno`;
+        return `${relleno}, y ${ahora}. ${precio}.`;
       }
       case 'escribir':
         return `Con la declaración nueva, ${ahora}.`;
@@ -455,12 +525,17 @@ function narrar(suceso: SucesoDeStruct): Narracion {
     case 'cerrada': {
       const { nombre, clase, bytes, alineacion, relleno, piezas } = suceso;
       const mide = `\`${nombre}\` mide ${cantidad(bytes, 'byte', 'bytes')}`;
+      const hastaDonde =
+        alineacion === 1 ? 'para acabar el último byte' : `para llegar a un múltiplo de ${alineacion}`;
       const texto = ((): string => {
         if (clase === 'union') {
-          return `${mide}: lo que ocupa su miembro mayor, redondeado a un múltiplo de ${alineacion}.`;
+          const mayor = cuanto(8 * bytes - relleno);
+          return relleno === 0
+            ? `${mide}, los que ocupa su miembro mayor.`
+            : `${mide}: ${mayor} de su miembro mayor y ${cuanto(relleno)} de relleno ${hastaDonde}.`;
         }
         if (relleno > 0) {
-          return `${mide}, con ${cuanto(relleno)} de relleno al final para llegar a un múltiplo de ${alineacion}.`;
+          return `${mide}, con ${cuanto(relleno)} de relleno al final ${hastaDonde}.`;
         }
         if (alineacion === 1) return `${mide}. Se alinea a 1, así que no hay nada que redondear.`;
         return `${mide}, que ya es múltiplo de ${alineacion}: no hace falta relleno al final.`;
@@ -504,7 +579,7 @@ export const motorDeStruct: MotorDeStruct = {
   siguiente: ({ disposicion }) => (disposicion === null ? { tipo: 'colocar-siguiente' } : null),
   describir,
   narrar,
-  piezas: () => ['codigo', 'regla', 'array'],
+  piezas: piezasPrincipales,
   examinar: examinarPieza,
   invariantes: [
     {

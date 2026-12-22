@@ -1,0 +1,56 @@
+{
+  "id": "leer-ensamblador/tabla-de-saltos",
+  "titulo": "Un switch con sus ocho casos",
+  "archivos": [
+    "cuenta.c",
+    "principal.c",
+    "salteado.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Probar los nueve casos",
+      "orden": "gcc -std=c23 -O1 -Wall -Wextra -fno-pie -no-pie -fcf-protection=none cuenta.c principal.c -o cuenta && ./cuenta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7: 0"
+        }
+      }
+    },
+    {
+      "id": "salto",
+      "titulo": "La función",
+      "orden": "llvm-objdump -d --no-show-raw-insn --disassemble-symbols=cuenta cuenta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "jmpq"
+        }
+      }
+    },
+    {
+      "id": "tabla",
+      "titulo": "La tabla",
+      "orden": "llvm-objdump -s -j .rodata cuenta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": ".rodata"
+        }
+      }
+    },
+    {
+      "id": "salteado",
+      "titulo": "Con los casos muy separados",
+      "orden": "gcc -std=c23 -O1 -fcf-protection=none -c salteado.c -o salteado.o && llvm-objdump -d --no-show-raw-insn salteado.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cmpl"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

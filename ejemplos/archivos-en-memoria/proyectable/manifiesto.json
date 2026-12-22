@@ -1,0 +1,21 @@
+{
+  "id": "archivos-en-memoria/proyectable",
+  "titulo": "Archivos que se leen y no se pueden proyectar",
+  "archivos": [
+    "intentar.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Probar con un archivo del disco y con uno de /proc",
+      "orden": "gcc -std=gnu23 -Wall -Wextra intentar.c -o intentar && ./intentar intentar.c /proc/self/status 2>&1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "/proc/self/status: read devuelve 1; mmap: No such device"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

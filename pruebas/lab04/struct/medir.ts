@@ -14,9 +14,26 @@ import { generarCasos } from '#dominio/laboratorios/lab04/comun/_pruebas/generad
 import type { Caso } from '#dominio/laboratorios/lab04/comun/_pruebas/generador.ts';
 import { huellaDelCodigo, huellaDelModelo } from './huella.ts';
 
-const SEMILLA = 4425;
-const CASOS = 2000;
+const SEMILLAS = [4425, 987_654];
+/** Declaraciones con cada semilla. */
+const CASOS = 20_000;
+/** Las primeras se guardan, para que la integración continua las repita sin compilar nada. */
+const GUARDADOS = 2000;
 const LOTE = 100;
+
+/** Dónde está el primer bit encendido y cuántos lo están. Si no van seguidos, sale un aviso en su lugar. */
+const DECIR_BITS = [
+  'static void decir_bits(const char *quien, const unsigned char *b, size_t n) {',
+  '    size_t primero = 0, cuantos = 0, ultimo = 0;',
+  '    for (size_t i = 0; i < 8 * n; i++) {',
+  '        if (!((b[i / 8] >> (i % 8)) & 1u)) continue;',
+  '        if (cuantos++ == 0) primero = i;',
+  '        ultimo = i;',
+  '    }',
+  '    if (cuantos == 0 || ultimo - primero + 1 != cuantos) printf("%s@partido", quien);',
+  '    else printf("%s@%zu+%zu", quien, primero, cuantos);',
+  '}',
+] as const;
 
 interface Compilador {
   readonly nombre: string;
@@ -53,9 +70,9 @@ function bloqueC(caso: Caso, indice: number): string {
       lineas.push(`    {`);
       lineas.push(`        ${prefijo} S obj;`);
       lineas.push(`        memset(&obj, 0, sizeof(obj));`);
-      lineas.push(`        obj.${miembro.nombre} = 1;`);
+      lineas.push(`        obj.${miembro.nombre} = -1;`);
       lineas.push(
-        `        printf("${sep}m:${miembro.nombre}@%zu", primer_bit((const unsigned char *)&obj, sizeof(obj)));`,
+        `        decir_bits("${sep}m:${miembro.nombre}", (const unsigned char *)&obj, sizeof(obj));`,
       );
       lineas.push(`    }`);
     } else if (tieneFlexible) {
@@ -102,9 +119,9 @@ function bloqueCpp(caso: Caso, indice: number): string {
       lineas.push(`    {`);
       lineas.push(`        S tmp;`);
       lineas.push(`        std::memset(&tmp, 0, sizeof(tmp));`);
-      lineas.push(`        tmp.${miembro.nombre} = 1;`);
+      lineas.push(`        tmp.${miembro.nombre} = ${miembro.tipo === 'bool' ? 'true' : '-1'};`);
       lineas.push(
-        `        std::printf("${sep}m:${miembro.nombre}@%zu", primer_bit(reinterpret_cast<const unsigned char *>(&tmp), sizeof(tmp)));`,
+        `        decir_bits("${sep}m:${miembro.nombre}", reinterpret_cast<const unsigned char *>(&tmp), sizeof(tmp));`,
       );
       lineas.push(`    }`);
     } else {
@@ -130,31 +147,14 @@ function medirLote(
   const fuente = join(dir, `${compilador.nombre}_${ext}_${loteId}.${ext}`);
   const binario = join(dir, `${compilador.nombre}_${ext}_${loteId}.out`);
   const cabecera = esC
-    ? [
+    ? ['#include <stddef.h>', '#include <stdio.h>', '#include <string.h>', ...DECIR_BITS].join('\n')
+    : [
         '#include <stddef.h>',
         '#include <stdio.h>',
-        '#include <string.h>',
-        'static size_t primer_bit(const unsigned char *buf, size_t n) {',
-        '    for (size_t i = 0; i < n; i++) {',
-        '        if (buf[i] != 0) {',
-        '            for (size_t b = 0; b < 8; b++) if ((buf[i] >> b) & 1u) return i * 8 + b;',
-        '        }',
-        '    }',
-        '    return (size_t)-1;',
-        '}',
-      ].join('\n')
-    : [
         '#include <cstddef>',
         '#include <cstdio>',
         '#include <cstring>',
-        'static std::size_t primer_bit(const unsigned char *buf, std::size_t n) {',
-        '    for (std::size_t i = 0; i < n; i++) {',
-        '        if (buf[i] != 0) {',
-        '            for (std::size_t b = 0; b < 8; b++) if ((buf[i] >> b) & 1u) return i * 8 + b;',
-        '        }',
-        '    }',
-        '    return static_cast<std::size_t>(-1);',
-        '}',
+        ...DECIR_BITS,
       ].join('\n');
 
   const funciones = entradas.map(({ caso, indice }) =>
@@ -170,6 +170,8 @@ function medirLote(
     stdio: 'pipe',
   });
   const salida = execFileSync(binario, [], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+  rmSync(fuente);
+  rmSync(binario);
   const mapa = new Map<number, string>();
   for (const linea of salida.trim().split('\n')) {
     if (linea === '') continue;
@@ -227,7 +229,7 @@ function comprobarPahole(dir: string): { readonly version: string; readonly ejem
 
 const dir = mkdtempSync(join(tmpdir(), 'lab04-struct-'));
 try {
-  const casos = generarCasos(SEMILLA, CASOS);
+  const casos = SEMILLAS.flatMap((semilla) => generarCasos(semilla, CASOS));
   const modelo = casos.map((caso) => huellaDelModelo(caso));
   const medidasPorCompilador: Record<string, readonly string[]> = {};
   const diferencias: Record<string, number> = {};
@@ -236,12 +238,12 @@ try {
     const medidas = medirCompilador(dir, compilador, casos);
     medidasPorCompilador[compilador.nombre] = medidas;
     let dif = 0;
-    for (let i = 0; i < casos.length; i += 1) {
+    for (const [i, caso] of casos.entries()) {
       if (medidas[i] !== modelo[i]) {
         dif += 1;
         if (dif <= 5) {
           process.stderr.write(
-            `Diferencia ${compilador.nombre} caso ${i}: modelo=${modelo[i]} real=${medidas[i]}\n`,
+            `Diferencia ${compilador.nombre} caso ${i}: modelo=${modelo[i]} real=${medidas[i]}\n${escribirDeclaraciones(caso.tipos, caso.agregado, caso.lenguaje)}\n`,
           );
         }
       }
@@ -258,8 +260,8 @@ try {
   const pahole = comprobarPahole(dir);
 
   const resumen = {
-    semilla: SEMILLA,
-    casos: CASOS,
+    semillas: SEMILLAS,
+    casos: casos.length,
     herramientas: {
       gcc: primeraLinea('gcc', ['--version']),
       clang: primeraLinea('clang', ['--version']),
@@ -268,14 +270,14 @@ try {
     paholeComprobados: pahole.ejemplosComprobados,
     diferencias,
     diferenciasEntreCompiladores: difEntreCompiladores,
-    codigo: huellaDelCodigo(casos),
-    medidas: gccMedidas,
+    codigo: huellaDelCodigo(casos.slice(0, GUARDADOS)),
+    medidas: gccMedidas.slice(0, GUARDADOS),
   };
 
   const destino = new URL('contraste.json', import.meta.url);
   writeFileSync(destino, `${JSON.stringify(resumen, null, 2)}\n`, 'utf8');
   process.stdout.write(
-    `Contraste struct: ${CASOS} casos · GCC dif=${diferencias['gcc']} · Clang dif=${diferencias['clang']} · GCC vs Clang=${difEntreCompiladores} · pahole=${pahole.ejemplosComprobados}/3\n`,
+    `Contraste struct: ${casos.length} casos · GCC dif=${diferencias['gcc']} · Clang dif=${diferencias['clang']} · GCC vs Clang=${difEntreCompiladores} · pahole=${pahole.ejemplosComprobados}/3\n`,
   );
   if (diferencias['gcc'] !== 0 || diferencias['clang'] !== 0 || difEntreCompiladores !== 0) {
     process.exitCode = 1;

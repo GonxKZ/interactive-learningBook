@@ -1,0 +1,42 @@
+---
+/** Los dos sitios de al lado, al terminar de leer: el anterior a la izquierda y el siguiente a la derecha. */
+export interface Vecindad {
+  /** «Anterior · 2·20». */
+  readonly rotulo: string;
+  readonly titulo: string;
+  /** `null` si todavía no está escrito: se nombra sin enlace. */
+  readonly href: string | null;
+}
+
+interface Props {
+  readonly etiqueta: string;
+  readonly anterior: Vecindad | null;
+  readonly siguiente: Vecindad | null;
+}
+const { etiqueta, anterior, siguiente } = Astro.props;
+const lados = [
+  { rel: 'prev', vecino: anterior },
+  { rel: 'next', vecino: siguiente },
+] as const;
+---
+
+{(anterior !== null || siguiente !== null) && (
+  <nav class="vecinos" aria-label={etiqueta}>
+    {lados.map(({ rel, vecino }) => {
+      if (vecino === null) return null;
+      const Etiqueta = vecino.href === null ? 'p' : 'a';
+      return (
+        <Etiqueta
+          class="vecino"
+          data-lado={rel}
+          rel={vecino.href === null ? undefined : rel}
+          href={vecino.href ?? undefined}
+        >
+          <span class="cual">{vecino.rotulo}</span>
+          <span class="titulo">{vecino.titulo}</span>
+          {vecino.href === null && <span class="pendiente">Aún sin escribir</span>}
+        </Etiqueta>
+      );
+    })}
+  </nav>
+)}

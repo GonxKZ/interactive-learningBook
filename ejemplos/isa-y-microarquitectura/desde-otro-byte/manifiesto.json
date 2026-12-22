@@ -1,0 +1,26 @@
+{
+  "id": "isa-y-microarquitectura/desde-otro-byte",
+  "titulo": "Los mismos cuatro bytes empezando a leer en otro sitio, y con otra ISA",
+  "archivos": ["cuatro.txt"],
+  "pasos": [
+    {
+      "id": "x86",
+      "titulo": "Leer x86-64 desde el primer byte, el segundo, el tercero y el cuarto",
+      "orden": "for n in 1 2 3 4; do cut -d ' ' -f $n- cuatro.txt | llvm-mc --disassemble --triple=x86_64 --show-encoding; done",
+      "espera": { "clase": "exito", "salida": { "contiene": "iretl" } }
+    },
+    {
+      "id": "riscv",
+      "titulo": "Los cuatro bytes, leídos como RISC-V",
+      "orden": "llvm-mc --disassemble --triple=riscv64 -mattr=+c --show-encoding cuatro.txt",
+      "espera": { "clase": "exito", "salida": { "contiene": "sw" } }
+    },
+    {
+      "id": "aarch64",
+      "titulo": "Los cuatro bytes, leídos como AArch64",
+      "orden": "llvm-mc --disassemble --triple=aarch64 cuatro.txt",
+      "espera": { "clase": "avisa", "diagnostico": "invalid instruction encoding" }
+    }
+  ],
+  "determinista": true
+}

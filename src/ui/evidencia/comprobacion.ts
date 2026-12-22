@@ -88,10 +88,18 @@ export interface PasoComprobado {
   readonly herramientas: readonly string[];
 }
 
-const aparece = (palabra: string, orden: string): boolean =>
+/** Si una orden nombra un archivo o una herramienta, entera y no dentro de otra palabra. */
+export const aparece = (palabra: string, orden: string): boolean =>
   new RegExp(`(?:^|[\\s;&|(/])${palabra.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}(?=$|[\\s;&|)])`, 'u').test(
     orden,
   );
+
+/** Las versiones de las herramientas que nombra una orden. */
+export function versionesEn(orden: string, resultado: ResultadoDeEjemplo): readonly string[] {
+  return Object.entries(resultado.herramientas)
+    .filter(([herramienta]) => aparece(herramienta, orden))
+    .map(([herramienta, version]) => versionCorta(herramienta, version));
+}
 
 /** Un paso con lo que se esperaba de él y las versiones de las herramientas que nombra su orden. */
 export function describirPaso(paso: PasoDeEjemplo, resultado: ResultadoDeEjemplo): PasoComprobado {
@@ -101,9 +109,7 @@ export function describirPaso(paso: PasoDeEjemplo, resultado: ResultadoDeEjemplo
     orden: paso.orden,
     espera: queSeEspera(paso.espera),
     tipoDeEspera: paso.espera.clase,
-    herramientas: Object.entries(resultado.herramientas)
-      .filter(([herramienta]) => aparece(herramienta, paso.orden))
-      .map(([herramienta, version]) => versionCorta(herramienta, version)),
+    herramientas: versionesEn(paso.orden, resultado),
   };
 }
 

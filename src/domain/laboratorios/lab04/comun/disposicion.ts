@@ -79,8 +79,10 @@ export interface Colocacion {
   readonly choques: number;
   /** Alineación con la que se ha colocado, en bytes. */
   readonly alineacion: number;
-  /** La que pide su tipo sin empaquetar, en bytes. */
+  /** La que pide sin empaquetar, en bytes: la de su tipo o la de su `alignas`, si es mayor. */
   readonly natural: number;
+  /** La que pide solo su tipo, en bytes. */
+  readonly delTipo: number;
   /** En un campo de bits, los bits de su unidad, que son los de su tipo; 0 en lo demás. */
   readonly unidad: number;
 }
@@ -215,6 +217,7 @@ export function colocarBase(
         choques,
         alineacion: forma.alineacion,
         natural: forma.alineacion,
+        delTipo: forma.alineacion,
         unidad: 0,
       },
     ],
@@ -257,6 +260,7 @@ function colocarCampoDeBits(parcial: Parcial, miembro: Miembro, ancho: number, a
         choques: 0,
         alineacion,
         natural: tipo.alineacion,
+        delTipo: tipo.alineacion,
         unidad,
       },
     ],
@@ -274,7 +278,14 @@ export function colocarMiembro(
   const forma = exigir(formaDeMiembro(miembro, contexto), miembro.tipo);
   const natural = Math.max(forma.alineacion, miembro.alinear ?? 1);
   const alineacion = agregado.empaquetado === true ? (miembro.alinear ?? 1) : natural;
-  const comun = { componente: miembro.nombre, clase: 'miembro', alineacion, natural, unidad: 0 } as const;
+  const comun = {
+    componente: miembro.nombre,
+    clase: 'miembro',
+    alineacion,
+    natural,
+    delTipo: forma.alineacion,
+    unidad: 0,
+  } as const;
   const crecer = Math.max(parcial.alineacion, alineacion);
 
   if (agregado.clase === 'union') {

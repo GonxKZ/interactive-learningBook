@@ -1,30 +1,21 @@
 /**
- * Cómo se leen los números de este laboratorio: hasta cuatro cifras, juntas; a partir de cinco, en
- * grupos de tres con un espacio fino que no se parte; los decimales, con coma; las direcciones, en
+ * Lo que comparten los textos de este laboratorio: cantidades, tamaños, listas y direcciones, que van en
  * hexadecimal y en grupos de cuatro.
  */
+import { escritor, numeroEscrito } from '#dominio/texto/numeros.ts';
+
 const FINO = '\u202f';
 const KIB = 1024;
 
-const agrupar = (cifras: string, cuantas: number): string =>
-  cifras.replace(new RegExp(`\\B(?=(?:[0-9a-f]{${cuantas}})+$)`, 'gu'), FINO);
+export { numeroEscrito as numero };
 
-/** «4096», «16 777 216», «−5». */
-export function numero(entero: number): string {
-  const cifras = String(Math.abs(Math.trunc(entero)));
-  return `${entero < 0 ? '−' : ''}${cifras.length > 4 ? agrupar(cifras, 3) : cifras}`;
-}
-
-/** Con `decimales` cifras tras la coma como mucho: «15,3», «12». */
-export function decimal(valor: number, decimales: number): string {
-  const [entera = '0', fraccion = ''] = valor.toFixed(decimales).split('.');
-  const sinCeros = fraccion.replace(/0+$/u, '');
-  return sinCeros === '' ? numero(Number(entera)) : `${numero(Number(entera))},${sinCeros}`;
-}
+/** Con dos cifras tras la coma como mucho: «15,26», «12». */
+export const conDosDecimales = escritor({ maximumFractionDigits: 2 });
+const conUnDecimal = escritor({ maximumFractionDigits: 1 });
 
 /** «1 byte», «8 bytes». */
 export const cantidad = (cuantos: number, uno: string, varios: string): string =>
-  `${numero(cuantos)} ${cuantos === 1 ? uno : varios}`;
+  `${numeroEscrito(cuantos)} ${cuantos === 1 ? uno : varios}`;
 
 const UNIDADES = [
   { bytes: KIB ** 3, nombre: 'GiB' },
@@ -37,11 +28,12 @@ export function tamano(bytes: number): string {
   const unidad = UNIDADES.find((una) => bytes >= una.bytes);
   return unidad === undefined
     ? cantidad(bytes, 'byte', 'bytes')
-    : `${decimal(bytes / unidad.bytes, 1)} ${unidad.nombre}`;
+    : `${conUnDecimal(bytes / unidad.bytes)} ${unidad.nombre}`;
 }
 
 /** «0x5555 5555 6000». */
-export const hexadecimal = (direccion: number): string => `0x${agrupar(direccion.toString(16), 4)}`;
+export const hexadecimal = (direccion: number): string =>
+  `0x${direccion.toString(16).replace(/\B(?=(?:[0-9a-f]{4})+$)/gu, FINO)}`;
 
 /** «a, b y c», con «e» delante de una palabra que empieza por el sonido i. */
 export function enumerar(partes: readonly string[]): string {

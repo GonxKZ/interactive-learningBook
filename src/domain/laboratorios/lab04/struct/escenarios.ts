@@ -41,11 +41,12 @@ const puesto = ({ estado }: Final<EstadoDeStruct>, miembro: string): { desde: nu
   estado.parcial.colocados.find(({ componente }) => componente === miembro) ?? { desde: -8, antes: -8 };
 /** Byte en el que empieza un miembro. */
 const byteDe = (final: Final<EstadoDeStruct>, miembro: string): number => puesto(final, miembro).desde / 8;
-/** Bytes de relleno que hay justo delante de un miembro. */
-const huecoDe = (final: Final<EstadoDeStruct>, miembro: string): number => {
+const bitsDelante = (final: Final<EstadoDeStruct>, miembro: string): number => {
   const { desde, antes } = puesto(final, miembro);
-  return (desde - antes) / 8;
+  return desde - antes;
 };
+/** Bytes de relleno que hay justo delante de un miembro. */
+const huecoDe = (final: Final<EstadoDeStruct>, miembro: string): number => bitsDelante(final, miembro) / 8;
 const enBytes = (cuantos: number): string => cantidad(cuantos, 'byte', 'bytes');
 
 /** De los `miembro` de todo el array, cuántos quedan partidos entre dos líneas de caché. */
@@ -65,19 +66,19 @@ const lineas = (final: Final<EstadoDeStruct>): number =>
 const DESORDENADA = struct('Registro', [m('a', 'char'), m('b', 'double'), m('c', 'char')]);
 const ORDENADA = struct('Registro', [m('b', 'double'), m('a', 'char'), m('c', 'char')]);
 
-const PARTICULA = struct('Particula', [
-  m('activa', 'bool'),
-  m('x', 'double'),
+const MEDIDA = struct('Medida', [
+  m('valida', 'bool'),
+  m('latitud', 'double'),
   m('tipo', 'char'),
-  m('y', 'double'),
-  m('id', 'int'),
+  m('longitud', 'double'),
+  m('sensor', 'int'),
   m('estado', 'char'),
 ]);
-const PARTICULA_ORDENADA = struct('Particula', [
-  m('x', 'double'),
-  m('y', 'double'),
-  m('id', 'int'),
-  m('activa', 'bool'),
+const MEDIDA_ORDENADA = struct('Medida', [
+  m('latitud', 'double'),
+  m('longitud', 'double'),
+  m('sensor', 'int'),
+  m('valida', 'bool'),
   m('tipo', 'char'),
   m('estado', 'char'),
 ]);
@@ -86,7 +87,7 @@ const CABECERA = struct('Cabecera', [
   m('largo', 'unsigned', { bits: 30 }),
   m('clase', 'unsigned', { bits: 4 }),
   m('urgente', 'unsigned char', { bits: 2 }),
-  m('corte', 'unsigned', { bits: 0, anonimo: true }),
+  m('sin_nombre_1', 'unsigned', { bits: 0, anonimo: true }),
   m('fin', 'char'),
 ]);
 
@@ -152,18 +153,18 @@ export const escenariosDeStruct: readonly [EscenaDeStruct, ...EscenaDeStruct[]] 
   },
   {
     id: 'un-millon-de-estas',
-    titulo: 'Un millón de partículas',
+    titulo: 'Un millón de medidas',
     invitacion:
-      'Los dos arrays tienen las mismas partículas. Fíjate en cuántas caben en cada línea de caché y en cuántas quedan partidas entre dos.',
-    configuracion: enC(PARTICULA, UN_MILLON),
+      'Los dos arrays guardan las mismas medidas. Fíjate en cuántas caben en cada línea de caché y en cuántas quedan partidas entre dos.',
+    configuracion: enC(MEDIDA, UN_MILLON),
     comparar: {
       rotulos: ['Según se fueron ocurriendo', 'De mayor a menor'],
-      configuracion: enC(PARTICULA_ORDENADA, UN_MILLON),
+      configuracion: enC(MEDIDA_ORDENADA, UN_MILLON),
     },
     horizonte: 7,
     fotogramas: [6, 7],
     prediccion: {
-      pregunta: '¿Cuánta memoria menos ocupa el millón de partículas con los miembros ordenados?',
+      pregunta: '¿Cuánta memoria menos ocupa el millón de medidas con los miembros ordenados?',
       opciones: ['Unos pocos kilobytes', 'Alrededor de un 10 % menos', 'Un 40 % menos'],
       segun: 'las-dos-historias',
       correcta: ([antes, despues]) => {
@@ -172,7 +173,7 @@ export const escenariosDeStruct: readonly [EscenaDeStruct, ...EscenaDeStruct[]] 
         return ahorro < 0.2 ? 1 : 2;
       },
       explicacion: ([antes, despues]) =>
-        `Cada partícula pasa de ${numero(bytes(antes))} a ${enBytes(bytes(despues))}, y entre todas se ahorran ${tamano((bytes(antes) - bytes(despues)) * UN_MILLON)}. Para recorrer el array el procesador trae ${numero(lineas(despues))} líneas de caché en vez de ${numero(lineas(antes))}.`,
+        `Cada medida pasa de ${numero(bytes(antes))} a ${enBytes(bytes(despues))}, y entre todas se ahorran ${tamano((bytes(antes) - bytes(despues)) * UN_MILLON)}. Para recorrer el array el procesador trae ${numero(lineas(despues))} líneas de caché en vez de ${numero(lineas(antes))}.`,
     },
   },
   {
@@ -189,7 +190,7 @@ export const escenariosDeStruct: readonly [EscenaDeStruct, ...EscenaDeStruct[]] 
       segun: 'esta-historia',
       correcta: ([final]) => [6, 8, 12].indexOf(bytes(final)),
       explicacion: ([final]) =>
-        `Ocupa ${enBytes(bytes(final))}. A \`clase\` le quedaban 2 bits en su \`unsigned\` y necesita 4, así que empieza en el bit ${numero(puesto(final, 'clase').desde)}. El campo de cero bits cierra esa unidad y manda \`fin\` al byte ${numero(byteDe(final, 'fin'))}, y el tamaño se redondea a un múltiplo de ${numero(alineacion(final))}. Un campo de bits no puede quedar partido entre dos unidades de su tipo, y ahí se van los bits que faltan.`,
+        `Ocupa ${enBytes(bytes(final))}. A \`clase\` le quedaban 2 bits en su \`unsigned\` y necesita 4, así que empieza en el bit ${numero(puesto(final, 'clase').desde)}. El campo de cero bits cierra esa unidad y manda \`fin\` al byte ${numero(byteDe(final, 'fin'))}, y el tamaño se redondea a un múltiplo de ${numero(alineacion(final))}. De los ${numero(8 * bytes(final) - 8 * datos(final))} bits vacíos, ${numero(bitsDelante(final, 'clase'))} se pierden porque \`clase\` no cabía, ${numero(bitsDelante(final, 'sin_nombre_1'))} los salta el campo de cero bits y ${numero(rellenoFinal(final.estado))} son el redondeo del final.`,
     },
   },
   {
@@ -312,7 +313,7 @@ export const escenariosDeStruct: readonly [EscenaDeStruct, ...EscenaDeStruct[]] 
       correcta: ([corriente, solapada]) =>
         ['4 4', '8 4', '5 4'].indexOf(`${bytes(corriente)} ${bytes(solapada)}`),
       explicacion: ([corriente, solapada]) =>
-        `${enBytes(bytes(corriente))} con el miembro corriente: cada objeto de C++ tiene su propia dirección, así que \`etiqueta\` gasta un byte, y luego ${enBytes(huecoDe(corriente, 'valor'))} de relleno hasta el \`int\`. Con \`[[no_unique_address]]\` puede estar en el byte ${numero(byteDe(solapada, 'etiqueta'))}, el mismo en el que empieza \`valor\`, y quedan ${numero(bytes(solapada))}.`,
+        `La primera ocupa ${enBytes(bytes(corriente))}, porque un miembro corriente ocupa siempre al menos un byte y detrás de él van ${enBytes(huecoDe(corriente, 'valor'))} de relleno hasta el \`int\`. Con \`[[no_unique_address]]\`, \`etiqueta\` puede estar en el byte ${numero(byteDe(solapada, 'etiqueta'))}, el mismo en el que empieza \`valor\`, y quedan ${numero(bytes(solapada))}.`,
     },
   },
   {
@@ -320,7 +321,7 @@ export const escenariosDeStruct: readonly [EscenaDeStruct, ...EscenaDeStruct[]] 
     titulo: 'Tu struct',
     invitacion:
       'Arrastra los miembros, cambia sus tipos, empaquétala o haz el array más largo. Intenta bajar del tamaño que da el mejor orden.',
-    configuracion: enC(PARTICULA, 16),
+    configuracion: enC(MEDIDA, 16),
     horizonte: 12,
     fotogramas: [3, 7],
   },

@@ -1,0 +1,75 @@
+{
+  "id": "errores-de-memoria/lejos",
+  "titulo": "El daño aparece lejos del desbordamiento",
+  "archivos": [
+    "lejos.c"
+  ],
+  "pasos": [
+    {
+      "id": "veintidos",
+      "titulo": "Con el apodo de 22 letras",
+      "orden": "gcc -std=c23 -Wall -g lejos.c -o lejos && ./lejos \"Rey de los Siete Mares\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tu saldo: 1000 monedas"
+        }
+      }
+    },
+    {
+      "id": "veinticinco",
+      "titulo": "Con el apodo de 25 letras",
+      "orden": "./lejos \"Reinas de los Siete Mares\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a del reino."
+        }
+      }
+    },
+    {
+      "id": "vigilar-saldo",
+      "titulo": "Vigilar los bytes de saldo hasta que cambien",
+      "orden": "gdb -q -batch -ex 'set debuginfod enabled off' -ex 'break lejos.c:10' -ex run -ex 'watch *(char(*)[13])saldo' -ex continue --args ./lejos \"Reinas de los Siete Mares\" 2>&1 | grep -E '^(Old|New) value|lejos.c:'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "at lejos.c:14"
+        }
+      }
+    },
+    {
+      "id": "vigilar-cabecera",
+      "titulo": "Vigilar los ocho bytes que hay delante de lema",
+      "orden": "gdb -q -batch -ex 'set debuginfod enabled off' -ex 'break lejos.c:10' -ex run -ex 'watch *(unsigned long *)(lema - 8)' -ex continue -ex backtrace --args ./lejos \"Reinas de los Siete Mares\" 2>&1 | grep -E '^(Old|New) value|lejos.c:'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "at lejos.c:10"
+        }
+      }
+    },
+    {
+      "id": "con-detector",
+      "titulo": "El mismo apodo, vigilado por AddressSanitizer",
+      "orden": "gcc -std=c23 -g -fsanitize=address lejos.c -o vigilado && ./vigilado \"Reinas de los Siete Mares\" 2>&1 | grep -E 'ERROR|of size|byte region|lejos.c' >&2",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "heap-buffer-overflow"
+      }
+    },
+    {
+      "id": "analizador",
+      "titulo": "Las clases de aviso que da el analizador de GCC",
+      "orden": "gcc -std=c23 -Wall -Wextra -fanalyzer -c lejos.c -o analizado.o 2>&1 | grep -o 'Wanalyzer-[a-z-]*' | sort -u; true",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Wanalyzer-possible-null-argument"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

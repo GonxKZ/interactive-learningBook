@@ -5,7 +5,7 @@
  */
 import type { Cita, IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor.ts';
-import { cantidad, decimal, enumerar, numero, tamano } from '../comun/textos.ts';
+import { cantidad, enumerar, numero, tamano } from '../comun/textos.ts';
 import { mayorPeticion, trozosDe } from './asignadores.ts';
 import type { EstadoDeAsignador } from './asignadores.ts';
 import { PAGINA, POR_TAMANO_EN_CACHE, bytesResidentes, finDelMonton, numeroDeLista } from './glibc.ts';
@@ -153,7 +153,7 @@ const padreDe = ({ clave, puesto: { asignador } }: Contexto, { desde }: Trozo): 
   asignador.clase === 'slab' ? idDePagina(clave, Math.floor(desde / asignador.pagina)) : clave;
 
 function porcentaje(parte: number, total: number): string {
-  return total === 0 ? '0 %' : `${decimal((100 * parte) / total, 0)} %`;
+  return total === 0 ? '0 %' : `${numero(Math.round((100 * parte) / total))} %`;
 }
 
 function describirUso({ asignador }: Puesto, { datos, dentro, perdidos }: Medidas): string {

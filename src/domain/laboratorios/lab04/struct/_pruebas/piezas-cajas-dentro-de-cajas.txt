@@ -4,115 +4,97 @@
     struct Punto resto[];
 };`
   En C los miembros van en memoria en el orden en que se escriben, y el compilador no puede cambiarlo.
-  Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
-  → describe regla. De este texto sale la posición de cada byte.
+  Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, párr. 17, p. 107
+  → describe regla. De este texto y de la ABI sale la posición de cada byte.
     [codigo/id] Declaración de `id`: `char id;`
-      Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
-      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
+      Dice el tipo. La ABI dice cuántos bytes le tocan a cada tipo y en qué múltiplos puede empezar.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, figuras 3.1 y 3.2
       → describe miembro/id. Es lo que se coloca en la regla.
     [codigo/caja] Declaración de `caja`: `struct Caja caja;`
-      Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
-      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
+      Dice el tipo. La ABI dice cuántos bytes le tocan a cada tipo y en qué múltiplos puede empezar.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, figuras 3.1 y 3.2
       → describe miembro/caja. Es lo que se coloca en la regla.
     [codigo/resto] Declaración de `resto`: `struct Punto resto[];`
-      Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
-      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
+      Dice el tipo. La ABI dice cuántos bytes le tocan a cada tipo y en qué múltiplos puede empezar.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, figuras 3.1 y 3.2
       → describe miembro/resto. Es lo que se coloca en la regla.
 [regla] `S` en la memoria: 32 bytes
   Ocupa 32 bytes. De ellos, 3 bytes son de relleno, y 9 bytes más ya venían dentro de sus miembros. Se alinea a 4, como el más exigente de sus componentes.
-  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
+  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 17-20
   · Alineación: 4 bytes
   · Relleno: 12 bytes
   · El mejor orden posible: 32 bytes
     [miembro/id] `id`: Byte 0: 1 byte
       Es de tipo `char`. Empieza en el primer sitio libre, que ya le vale.
-      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 17-20
     [relleno/miembro/caja] Hueco delante de `caja`: Bytes 1 a 3: 3 bytes sin usar
       Aquí no hay ningún dato. `caja` no podía empezar antes, y lo que quede escrito en este hueco no significa nada, aunque `memcmp` lo compare.
-      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 17-20
       → precede miembro/caja. Detrás empieza `caja`.
     [miembro/caja] `caja`: Bytes 4 a 31: 28 bytes
       Es de tipo `Caja`. Tiene que empezar en un múltiplo de 4, y el primero libre queda 3 bytes más allá.
-      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 17-20
         [miembro/caja/esquinas] `caja.esquinas`: Bytes 4 a 27: 24 bytes
           Es de tipo `Punto[2]`. Empieza en el primer sitio libre, que ya le vale.
-          Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
+          Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 17-20
             [miembro/caja/esquinas/0] `caja.esquinas[0]`: Bytes 4 a 15: 12 bytes
               Es de tipo `Punto`. Los elementos de un array van seguidos.
-              Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
+              Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 17-20
                 [miembro/caja/esquinas/0/marca] `caja.esquinas[0].marca`: Byte 4: 1 byte
                   Es de tipo `char`. Empieza en el primer sitio libre, que ya le vale.
-                  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
+                  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 17-20
                 [relleno/miembro/caja/esquinas/0/mi-y] Hueco delante de `caja.esquinas[0].mi_y`: Byte 5: 1 byte sin usar
                   Aquí no hay ningún dato. `caja.esquinas[0].mi_y` no podía empezar antes, y lo que quede escrito en este hueco no significa nada, aunque `memcmp` lo compare.
-                  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
+                  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 17-20
                   → precede miembro/caja/esquinas/0/mi-y. Detrás empieza `caja.esquinas[0].mi_y`.
                 [miembro/caja/esquinas/0/mi-y] `caja.esquinas[0].mi_y`: Bytes 6 a 9: 4 bytes
                   Es de tipo `short[2]`. Tiene que empezar en un múltiplo de 2, contando desde el principio de `caja.esquinas[0]`, y el primero libre queda 1 byte más allá.
-                  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
+                  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 17-20
                     [miembro/caja/esquinas/0/mi-y/0] `caja.esquinas[0].mi_y[0]`: Bytes 6 y 7: 2 bytes
                       Es de tipo `short`. Los elementos de un array van seguidos.
-                      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
+                      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 17-20
                     [miembro/caja/esquinas/0/mi-y/1] `caja.esquinas[0].mi_y[1]`: Bytes 8 y 9: 2 bytes
                       Es de tipo `short`. Los elementos de un array van seguidos.
-                      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
+                      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 17-20
                 [relleno/miembro/caja/esquinas/0/z] Hueco delante de `caja.esquinas[0].z`: Bytes 10 y 11: 2 bytes sin usar
                   Aquí no hay ningún dato. `caja.esquinas[0].z` no podía empezar antes, y lo que quede escrito en este hueco no significa nada, aunque `memcmp` lo compare.
-                  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
+                  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 17-20
                   → precede miembro/caja/esquinas/0/z. Detrás empieza `caja.esquinas[0].z`.
                 [miembro/caja/esquinas/0/z] `caja.esquinas[0].z`: Bytes 12 a 15: 4 bytes
                   Es de tipo `int`. Tiene que empezar en un múltiplo de 4, contando desde el principio de `caja.esquinas[0]`, y el primero libre queda 2 bytes más allá.
-                  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
+                  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 17-20
             [miembro/caja/esquinas/1] `caja.esquinas[1]`: Bytes 16 a 27: 12 bytes
               Es de tipo `Punto`. Los elementos de un array van seguidos.
-              Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
+              Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 17-20
                 [miembro/caja/esquinas/1/marca] `caja.esquinas[1].marca`: Byte 16: 1 byte
                   Es de tipo `char`. Empieza en el primer sitio libre, que ya le vale.
-                  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
+                  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 17-20
                 [relleno/miembro/caja/esquinas/1/mi-y] Hueco delante de `caja.esquinas[1].mi_y`: Byte 17: 1 byte sin usar
                   Aquí no hay ningún dato. `caja.esquinas[1].mi_y` no podía empezar antes, y lo que quede escrito en este hueco no significa nada, aunque `memcmp` lo compare.
-                  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
+                  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 17-20
                   → precede miembro/caja/esquinas/1/mi-y. Detrás empieza `caja.esquinas[1].mi_y`.
                 [miembro/caja/esquinas/1/mi-y] `caja.esquinas[1].mi_y`: Bytes 18 a 21: 4 bytes
                   Es de tipo `short[2]`. Tiene que empezar en un múltiplo de 2, contando desde el principio de `caja.esquinas[1]`, y el primero libre queda 1 byte más allá.
-                  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
+                  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 17-20
                     [miembro/caja/esquinas/1/mi-y/0] `caja.esquinas[1].mi_y[0]`: Bytes 18 y 19: 2 bytes
                       Es de tipo `short`. Los elementos de un array van seguidos.
-                      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
+                      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 17-20
                     [miembro/caja/esquinas/1/mi-y/1] `caja.esquinas[1].mi_y[1]`: Bytes 20 y 21: 2 bytes
                       Es de tipo `short`. Los elementos de un array van seguidos.
-                      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
+                      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 17-20
                 [relleno/miembro/caja/esquinas/1/z] Hueco delante de `caja.esquinas[1].z`: Bytes 22 y 23: 2 bytes sin usar
                   Aquí no hay ningún dato. `caja.esquinas[1].z` no podía empezar antes, y lo que quede escrito en este hueco no significa nada, aunque `memcmp` lo compare.
-                  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
+                  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 17-20
                   → precede miembro/caja/esquinas/1/z. Detrás empieza `caja.esquinas[1].z`.
                 [miembro/caja/esquinas/1/z] `caja.esquinas[1].z`: Bytes 24 a 27: 4 bytes
                   Es de tipo `int`. Tiene que empezar en un múltiplo de 4, contando desde el principio de `caja.esquinas[1]`, y el primero libre queda 2 bytes más allá.
-                  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
+                  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 17-20
         [miembro/caja/color] `caja.color`: Byte 28: 1 byte
           Es de tipo `char`. Empieza en el primer sitio libre, que ya le vale.
-          Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
+          Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 17-20
         [relleno-final/miembro/caja] Relleno del final de `caja`: Bytes 29 a 31: 3 bytes sin usar
           Es de `caja`, que ocupa un número entero de veces su alineación. Nadie más puede guardar nada aquí.
-          Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
+          Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 17-20
     [miembro/resto] `resto`: Byte 32, sin ocupar nada
       Es de tipo `Punto`. Empieza en el primer sitio libre, que ya le vale.
-      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
-[array] Array de 8: 256 bytes, 4 líneas de caché
-  8 elementos de 32 bytes ocupan 256 bytes. Para leerlos todos hay que traer 4 líneas de 64 bytes.
-  Fuente: drepper-2007-memory, §6.2.1, p. 51-53
-  · Elementos a caballo entre dos líneas: 0 de 8, si el array empieza al principio de una línea
-  · Lo que ahorra el mejor orden en un millón: 0 bytes
-  → necesita regla. Cada elemento empieza donde acaba el anterior, así que el paso es el tamaño de `S`.
-    [linea/0] Línea 0 de caché: Los elementos 0 y 1 enteros
-      Guarda los bytes 0 a 63 del array. El procesador trae la línea entera aunque solo se pida un byte.
-      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
-    [linea/1] Línea 1 de caché: Los elementos 2 y 3 enteros
-      Guarda los bytes 64 a 127 del array. El procesador trae la línea entera aunque solo se pida un byte.
-      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
-    [linea/2] Línea 2 de caché: Los elementos 4 y 5 enteros
-      Guarda los bytes 128 a 191 del array. El procesador trae la línea entera aunque solo se pida un byte.
-      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
-    [linea/3] Línea 3 de caché: Los elementos 6 y 7 enteros
-      Guarda los bytes 192 a 255 del array. El procesador trae la línea entera aunque solo se pida un byte.
-      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 17-20

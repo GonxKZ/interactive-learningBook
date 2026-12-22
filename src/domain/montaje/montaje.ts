@@ -46,6 +46,8 @@ interface DeSolido {
   readonly tono?: number;
   /** Radio del canto. Sin él, un 4 % del lado menor: el canto es lo que recoge la luz. */
   readonly canto?: number;
+  /** Píxeles que mide como poco, por lejos que esté. Para lo que no hay que perder de vista al bajar. */
+  readonly minimo?: number;
   /** De 0 a 1: cuánto dato lleva encima. Es la única luz propia del libro. */
   readonly luz?: number;
   /** Hacia dónde se aparta en el despiece. Sin él se queda en su sitio (véase `despiezar`). */

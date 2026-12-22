@@ -23,7 +23,7 @@ layout(location=4) in vec4 i_giro;
 layout(location=5) in vec4 i_hechura;  // canto (o arco), pared, material, tono
 layout(location=6) in vec4 i_dato;     // luz, lleno, presencia, pieza
 layout(location=7) in vec4 i_aparte;   // hacia dónde y en qué puesto
-layout(location=8) in float i_quien;
+layout(location=8) in vec2 i_quien;    // quién es, y píxeles que mide como poco
 layout(location=9) in vec4 i_punto;    // solo en las nubes
 uniform mat4 u_vp;
 uniform vec4 u_nivel;                  // origen del nivel visto desde el ojo, y escala
@@ -40,6 +40,7 @@ uniform vec3 u_haciaLuz;
 uniform vec4 u_desde;                  // punto del que sale la materia, y hasta dónde llega (0: entra por el lado de la luz)
 out vec3 v_rel; out vec3 v_c; out vec3 v_normal; out vec3 v_nl; out float v_fase; out vec3 v_rayo;
 uniform vec4 u_rayo;
+uniform float u_pixel;                 // lo que mide un píxel a distancia 1
 uniform float u_bisel;                 // canto mínimo para que recoja luz, en unidades del nivel
 #ifdef PAPEL
 uniform vec4 u_caida;                  // sombra en la página: hacia dónde cae por cada altura, altura de partida y cuánto cuenta lo que asoma
@@ -68,6 +69,7 @@ void main(){
     semi = vec3(i_semi.x * i_punto.w); p = i_punto.xyz + a_signo.xyz * semi; v_c = a_signo.xyz * semi; if(i_punto.w <= 0.) falta = true;
   } else if(u_forma == 5){ p = a_signo.xyz; v_c = p; }
   else {
+    if(i_quien.y > 0.){ float falta = i_quien.y * .5 * u_pixel * length(girar(en, u_encaje) * u_nivel.w + u_nivel.xyz) / u_nivel.w; en.y -= max(0., falta - semi.y); semi = max(semi, vec3(falta)); }
     semi *= i_dato.z; float menor = min(semi.x, min(semi.y, semi.z)); canto = min(max(canto, min(u_bisel, menor * .3)), menor);
     vec3 s = a_signo.xyz; float base = 0.;
     if(u_forma == 8){                // lo que llena un vaso: una columna hasta su nivel
@@ -85,7 +87,7 @@ void main(){
   // El rayo que pasa por aquí, en los ejes del sólido: con él se sabe qué punto del corte cae dentro.
   v_rayo = girar(girar(u_rayo.w > .5 ? u_rayo.xyz : -v_rel, vec4(-u_encaje.xyz, u_encaje.w)), vec4(-i_giro.xyz, i_giro.w)) / u_nivel.w;
   v_fase = u_desde.w > 0. ? clamp(length(v_rel - u_desde.xyz) / u_desde.w, 0., 1.) : .5 - .5 * clamp(dot(v_rel - u_centro, u_haciaLuz) / .3, -1., 1.);
-  v_hechura = i_hechura; v_dato = vec4(luz, lleno, i_dato.zw); v_resalte = pieza.x; v_forma = u_forma; v_quien = uvec2(uint(i_quien + .5) + 1u, copia);
+  v_hechura = i_hechura; v_dato = vec4(luz, lleno, i_dato.zw); v_resalte = pieza.x; v_forma = u_forma; v_quien = uvec2(uint(i_quien.x + .5) + 1u, copia);
   gl_Position = falta ? vec4(2., 2., 2., 1.) : u_vp * vec4(v_rel, 1.);
 #ifdef PAPEL
   gl_Position.xy += u_caida.xy * (u_caida.z + u_caida.w * max(1.3 - gl_Position.w, 0.)) * gl_Position.w;

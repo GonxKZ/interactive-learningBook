@@ -131,8 +131,8 @@ function cajon(celda: number, contenido: number, abierto: boolean): readonly Sol
       material: 'papel',
       luz: abierto ? 0.6 : 0,
       impresos: [
-        { texto: String(celda), en: [-1.2, -0.65], cuerpo: 0.8, tinta: 'acento', letra: 'codigo' },
-        { texto: String(contenido), en: [0.2, 0.35], cuerpo: 1.4, letra: 'codigo' },
+        { texto: String(celda), en: [-1.1, -0.66], cuerpo: 1.15, tinta: 'acento', letra: 'codigo' },
+        { texto: String(contenido), en: [0.3, 0.45], cuerpo: 1.4, letra: 'codigo' },
       ],
     },
   ];
@@ -276,6 +276,9 @@ const ENTRADAS: Readonly<Record<'a' | 'b' | 'llega', Punto>> = {
 const esEntrada = (cual: Cable): cual is 'a' | 'b' | 'llega' =>
   cual === 'a' || cual === 'b' || cual === 'llega';
 
+/** La que mira los dos números que se suman. De ella sale el acarreo, y tiene su propia ficha. */
+const LA_PRIMERA: DeQuien = { pieza: 'alu/cifra/nand/primera' };
+
 /** Una cifra por dentro: sus diez NAND, con lo que da cada una. Contestan siempre, las esté usando alguien o no. */
 export function cifraPorDentro({ entran, puertas }: Cifra, enAlto: readonly Cable[] = []): Montaje {
   const quien: DeQuien = { pieza: 'alu/cifra/nand' };
@@ -316,7 +319,7 @@ export function cifraPorDentro({ entran, puertas }: Cifra, enAlto: readonly Cabl
             : cable(nombre, [de, a], vale(cual), quien, { arco });
         };
         return [
-          ...puerta(`nand-${id}`, PLANO[id], 0.75 + sube(id), vale(id), quien),
+          ...puerta(`nand-${id}`, PLANO[id], 0.75 + sube(id), vale(id), id === 'n1' ? LA_PRIMERA : quien),
           ...entra(una, 'arriba', arriba, 0.5),
           ...entra(otra, 'abajo', abajo, 1.3),
         ];

@@ -170,6 +170,14 @@ const lamina: Lamina = {
       capitulo: 'transistores-y-puertas',
     },
     {
+      id: 'alu/cifra/nand/primera',
+      padre: 'alu/cifra/nand',
+      nombre: 'La primera NAND de la cifra',
+      categoria: 'implementacion',
+      queEs: 'La que mira las dos cifras que se suman. Vale 0 si las dos son 1.',
+      porQue: 'Ese 0 avisa de que hay que llevarse una.',
+    },
+    {
       id: 'acumulador',
       padre: null,
       nombre: 'Acumulador',
@@ -229,6 +237,12 @@ const lamina: Lamina = {
       desde: 'alu/cifra/nand',
       hacia: 'acumulador',
       explicacion: 'El acumulador copia lo que hayan contestado las diez de cada cifra.',
+    },
+    {
+      tipo: 'alimenta',
+      desde: 'alu/cifra/nand/primera',
+      hacia: 'alu/cifra/nand',
+      explicacion: 'Lo que contesta entra en otras puertas de la cifra, y una de ellas saca el acarreo.',
     },
     {
       tipo: 'alimenta',
@@ -329,7 +343,7 @@ const lamina: Lamina = {
           texto: 'La de las unidades recibe un 1 de cada uno. Saca un 0 y se lleva una.',
         },
         {
-          pieza: 'alu/cifra/nand',
+          pieza: 'alu/cifra/nand/primera',
           texto:
             'La primera de sus puertas ve dos unos y contesta 0. De ahí sale el acarreo, una puerta después.',
         },

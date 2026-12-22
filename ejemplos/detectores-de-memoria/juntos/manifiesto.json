@@ -1,0 +1,22 @@
+{
+  "id": "detectores-de-memoria/juntos",
+  "titulo": "Dos detectores en el mismo ejecutable",
+  "archivos": [
+    "vacio.c",
+    "juntar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "probar",
+      "titulo": "Cada pareja, con cada compilador",
+      "orden": "sh juntar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "address,undefined"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

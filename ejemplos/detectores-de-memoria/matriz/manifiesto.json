@@ -15,6 +15,9 @@
         "salida": {
           "contiene": "fuera-del-bloque"
         }
+      },
+      "limites": {
+        "segundos": 600
       }
     }
   ],

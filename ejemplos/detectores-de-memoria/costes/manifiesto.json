@@ -1,0 +1,25 @@
+{
+  "id": "detectores-de-memoria/costes",
+  "titulo": "El mismo programa con cada detector",
+  "archivos": [
+    "costes.c",
+    "medir.sh"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Leer un millón de casillas y pedir un millón de bloques",
+      "orden": "sh medir.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Memcheck"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    }
+  ],
+  "determinista": false
+}

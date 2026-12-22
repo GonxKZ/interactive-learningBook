@@ -40,7 +40,7 @@
     },
     {
       "id": "typesanitizer",
-      "titulo": "Con TypeSanitizer, el experimental de Clang",
+      "titulo": "Con TypeSanitizer, de Clang",
       "orden": "clang -std=c23 -g -O0 -fsanitize=type alias.c -o alias && ./alias 2>&1 | grep -E 'ERROR|WRITE|alias.c:|devuelve'",
       "espera": {
         "clase": "exito",

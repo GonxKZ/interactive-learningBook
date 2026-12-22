@@ -1,0 +1,45 @@
+{
+  "id": "rx-sanitizadores-en-verde",
+  "titulo": "El 1 que se devuelve sin volver a leer",
+  "archivo": "poner.c",
+  "capas": [
+    {
+      "id": "sin-optimizar",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O0"
+    },
+    {
+      "id": "optimizado",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2"
+    },
+    {
+      "id": "optimizado-con-asan",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2 -fsanitize=address"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "sin-optimizar",
+      "de": "return *entero;",
+      "contiene": "DWORD PTR [rax]",
+      "texto": "Sin optimizar se vuelve a leer la memoria, y sale el 0 que acaba de escribir la línea 3."
+    },
+    {
+      "capa": "optimizado",
+      "de": "}",
+      "contiene": "eax, 1",
+      "texto": "El 1 está escrito en la propia instrucción. Nadie vuelve a leer `*entero`, porque un `float *` no puede haberlo cambiado."
+    },
+    {
+      "capa": "optimizado-con-asan",
+      "de": "*entero = 1;",
+      "contiene": "2147450880",
+      "texto": "Lee la sombra de `*entero` antes de escribir. Más abajo está la de `*decimal`. Las dos dan permiso, y el 1 se devuelve igual."
+    }
+  ]
+}

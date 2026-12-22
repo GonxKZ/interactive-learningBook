@@ -11,7 +11,7 @@ compilar clang -fsanitize=type tysan
 
 dice() { # dice <patrón> <orden…>
     patron=$1; shift
-    if timeout 60 "$@" 2>&1 | grep -Eq "$patron"; then printf ' %-9s' 'lo ve'; else printf ' %-9s' '-'; fi
+    if timeout 20 "$@" 2>&1 | grep -Eq "$patron"; then printf ' %-9s' 'lo ve'; else printf ' %-9s' '-'; fi
 }
 
 printf '%-20s %-9s %-9s %-9s %-9s %-9s %-9s\n' error Memcheck ASan UBSan MSan TSan TySan

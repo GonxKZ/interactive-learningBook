@@ -37,6 +37,15 @@
           "contiene": "panel de administración"
         }
       }
+    },
+    {
+      "id": "con-fortify",
+      "titulo": "Con _FORTIFY_SOURCE y sin ningún detector",
+      "orden": "clang -std=c23 -O2 -D_FORTIFY_SOURCE=2 entrar.c -o entrar && ./entrar \"Reinas de los Siete Mares\"",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
     }
   ],
   "determinista": true

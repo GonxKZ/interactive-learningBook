@@ -7,7 +7,7 @@ import { abrirBanco } from '../../../pruebas/editorial/banco.ts';
 import type { Banco, Dibujo } from '../../../pruebas/editorial/banco.ts';
 import { evidenciaDePrueba } from '../../../pruebas/editorial/evidencia.ts';
 import { crearLibroDePrueba, libroDePrueba } from '../../../pruebas/editorial/libro.ts';
-import { evidenciaDelRepositorio } from '../../../pruebas/editorial/mito.ts';
+import type { FilaExplicada, TablaExplicada } from '#dominio/explicaciones/tabla.ts';
 import type { DatosDeEditorial } from './alcance.ts';
 
 let banco: Banco;
@@ -21,10 +21,9 @@ afterAll(async () => {
 const RUTA = '/src/ui/editorial/';
 const dibujar = (componente: string, dibujo?: Dibujo) => banco.dibujar(`${RUTA}${componente}.astro`, dibujo);
 
-/** El texto que se lee, sin etiquetas, ni código, ni hojas, ni lo oculto: para buscar espacios que sobran. */
+/** El texto que se lee, sin etiquetas, ni código, ni lo oculto: para buscar espacios que sobran. */
 const leido = (html: string) =>
   html
-    .replace(/<style[\s\S]*?<\/style>/gu, ' ')
     .replace(/<pre[\s\S]*?<\/pre>/gu, ' ')
     .replace(/<(p|span)\b[^>]*\shidden[\s>][\s\S]*?<\/\1>/gu, ' ')
     .replace(/<[^>]+>/gu, '')
@@ -188,16 +187,16 @@ describe('<Predice>', () => {
       '<div class="ed-predice" role="group" id="prediccion-goto" data-elemento="prediccion:ambito-y-vida/goto" aria-labelledby="prediccion-goto-pregunta">',
     );
     expect(html).toContain('href="/glosario/ambito/"');
-    // MDX mete en un párrafo la opción escrita en varias líneas: dentro de un botón no puede ir.
-    const opciones = html.matchAll(
-      /<button type="button" class="ed-marcable ed-apuesta-opcion" aria-pressed="false" data-acierta="(\w+)" disabled><svg[\s\S]*?<\/svg><span class="ed-apuesta-opcion-texto">([\s\S]*?)<\/span><\/button>/gu,
+    expect(html).toContain(
+      '<button type="button" class="ed-opcion" data-acierta="false" disabled><span class="ed-opcion-texto">Desde su línea</span></button>',
     );
-    expect([...opciones].map(([, acierta, texto]) => [acierta, texto?.trim()])).toEqual([
-      ['false', 'Desde su línea'],
-      ['true', 'Desde toda la <code>función</code>'],
-    ]);
-    expect(html).toContain('<summary class="ed-solapa-lengueta">La respuesta</summary>');
-    expect(html).toContain('<p class="ed-predice-buena">Acierta «Desde toda la <code>función</code>».</p>');
+    // MDX mete en un párrafo la opción escrita en varias líneas: dentro de un botón no puede ir.
+    expect(html).toContain(
+      '<button type="button" class="ed-opcion" data-acierta="true" disabled><span class="ed-opcion-texto">Desde toda la <code>función</code></span></button>',
+    );
+    expect(html).toContain(
+      '<summary><span class="ed-predice-ver">Ver la respuesta</span><span class="ed-predice-impresa">Respuesta</span></summary><p class="ed-predice-buena">Acierta «Desde toda la <code>función</code>».</p>',
+    );
     expect(html).toContain('<p>Las etiquetas tienen ámbito de función.</p>');
     expect(html).not.toContain('\u2063');
     expect(alcance.informe()).toBeNull();
@@ -245,7 +244,7 @@ describe('<Ejercicio>', () => {
   }
   const props = { id: 'cuenta', titulo: 'Cuenta los objetos', tipo: 'lapiz' };
 
-  it('pone el enunciado, el sitio para la respuesta, las pistas numeradas y la solución, en ese orden', async () => {
+  it('pone el enunciado, las pistas numeradas, el sitio para la respuesta y la solución, en ese orden', async () => {
     const { locals, alcance } = await pagina({ capitulo: 'ambito-y-vida' });
     const html = await plantear(locals, props, [
       ['Pista', '<p>Las llamadas.</p>'],
@@ -261,10 +260,10 @@ describe('<Ejercicio>', () => {
     const partes = [
       'Con lápiz y papel',
       '<p>¿Cuántos hay?</p>',
+      '<summary><span>Pista 1 de 2</span></summary><div class="ed-paso-cuerpo"><p>Las llamadas.</p>',
+      '<summary><span>Pista 2 de 2</span></summary><div class="ed-paso-cuerpo"><p>Falta una.</p>',
       '<textarea',
-      '<summary class="ed-solapa-lengueta">Pista 1</summary><div class="ed-solapa-dentro"><div class="ed-tramo"><p>Las llamadas.</p>',
-      '<summary class="ed-solapa-lengueta">Pista 2</summary><div class="ed-solapa-dentro"><div class="ed-tramo"><p>Falta una.</p>',
-      '<summary class="ed-solapa-lengueta">La solución</summary><div class="ed-solapa-dentro"><div class="ed-tramo"><p>Cuatro.</p>',
+      '<summary><span>La solución</span></summary><div class="ed-paso-cuerpo"><p>Cuatro.</p>',
       '¿Te había salido?',
     ].map((parte) => html.indexOf(parte));
     expect(partes).not.toContain(-1);
@@ -284,56 +283,6 @@ describe('<Ejercicio>', () => {
     const { locals, alcance } = await pagina({ capitulo: 'ambito-y-vida' });
     await plantear(locals, props, [['Pista', 'Falta una.']]);
     expect(alcance.informe()).toContain('<Ejercicio id="cuenta">: no tiene <Solucion>.');
-  });
-});
-
-describe('<Mito>', () => {
-  const dibujarMito = (locals: object, n = 10) => dibujar('Mito', { locals, props: { n } });
-
-  it('pone la creencia, el programa, las opciones y lo que pasó, en ese orden', async () => {
-    const { locals, alcance } = await pagina({
-      capitulo: 'ambito-y-vida',
-      evidencia: evidenciaDelRepositorio,
-    });
-    const html = await dibujarMito(locals);
-    expect(alcance.informe()).toBeNull();
-    expect(html).toContain('<ed-mito data-mito="10">');
-    expect(html).toContain('id="mito-10" data-elemento="mito:10"');
-    expect(html).toContain('<a href="/mitos/10/">Mito 10</a>');
-    const orden = [
-      'En Java los objetos se pasan por referencia',
-      'Le das un objeto a un método',
-      'Paso.java',
-      '¿Qué imprime',
-      'Lo que hace el programa',
-      'Terminó con el código 0',
-      'el valor de saludo se copia',
-      'Java copia siempre el valor',
-      'Cambiar el objeto y cambiar la variable',
-      '§8.4.1',
-    ].map((trozo) => leido(html).indexOf(trozo));
-    expect(orden).not.toContain(-1);
-    expect(orden).toEqual(orden.toSorted((a, b) => a - b));
-    expect([...html.matchAll(/data-acierta="(\w+)"/gu)].map(([, acierta]) => acierta)).toEqual([
-      'false',
-      'true',
-      'false',
-    ]);
-    expect(leido(html)).not.toMatch(/ [.,;:]/u);
-  });
-
-  it('sin resultados no marca ninguna opción ni enseña salidas', async () => {
-    const { locals, alcance } = await pagina({ capitulo: 'ambito-y-vida' });
-    const html = await dibujarMito(locals);
-    expect(alcance.informe()).toBeNull();
-    expect(html).not.toContain('data-acierta');
-    expect(html).not.toContain('<figure');
-  });
-
-  it('un número que no existe llega al informe y deja el sitio con su ancla', async () => {
-    const { locals, alcance } = await pagina({ capitulo: 'ambito-y-vida' });
-    expect(await dibujarMito(locals, 7)).toContain('id="mito-7"');
-    expect(alcance.informe()).toContain('<Mito n="7">: no hay ningún mito 7.');
   });
 });
 
@@ -391,6 +340,77 @@ describe('<Comparativa>', () => {
       slots: { default: '<p>| a | b |</p>' },
     });
     expect(alcance.informe()).toContain('<Comparativa titulo="Rota">: no tiene ninguna tabla.');
+  });
+
+  describe('con id', () => {
+    const fila = (id: string, rotulo: string, con: string): FilaExplicada => ({
+      id,
+      rotulo,
+      causa: 'Por el `reloj`.',
+      cuando: 'Siempre.',
+      casos: [
+        { cuando: 'Un caso', pasa: 'Lo mismo.', visto: { ejemplo: 'ambito-y-vida/x', linea: ' sale 1 ' } },
+      ],
+      relaciones: [{ con, explicacion: 'Van juntas.' }],
+      celdas: [{ columna: 'Quién', causa: 'Porque le toca.' }],
+    });
+    const tocable: TablaExplicada = {
+      id: 'tab-x',
+      filas: [
+        { ...fila('c', 'C', 'java'), despues: ['Primero.', 'Luego.'], sinEllo: 'Nada.' },
+        fila('java', 'Java', 'c'),
+      ],
+    };
+    const impresa =
+      '<table><thead><tr><th>Lenguaje</th><th>Quién</th></tr></thead><tbody><tr><td>C</td><td>x</td></tr><tr><td>Java</td><td>y</td></tr></tbody></table>';
+    const conPapeles = async (escrita: string) => {
+      const { locals, alcance } = await pagina({ capitulo: 'ambito-y-vida' });
+      const html = await dibujar('Comparativa', {
+        locals,
+        props: { id: 'tab-x', titulo: 'Quién', explicadas: new Map([['tab-x', tocable]]) },
+        slots: { default: escrita },
+      });
+      return { html, alcance };
+    };
+
+    it('cada fila es un botón que abre su papel, que ya está en la página y detrás de la tabla', async () => {
+      const { html, alcance } = await conPapeles(impresa);
+      expect(alcance.informe()).toBeNull();
+      expect(html).toContain('<button type="button" class="ed-toca" popovertarget="tab-x--c">C</button>');
+      expect([...html.matchAll(/<div popover[^>]* id="([^"]+)"/gu)].map(([, id]) => id)).toEqual([
+        ...['tab-x--c', 'tab-x--c--1'],
+        ...['tab-x--java', 'tab-x--java--1'],
+      ]);
+      expect(html.indexOf('</table>')).toBeLessThan(html.indexOf('<div popover'));
+    });
+
+    it('solo el papel de una celda dice que lo es', async () => {
+      const { html } = await conPapeles(impresa);
+      const deCelda = [...html.matchAll(/<div popover[^>]*>/gu)].map(([papel]) =>
+        papel.includes('data-de-celda'),
+      );
+      expect(deCelda).toEqual([false, true, false, true]);
+    });
+
+    it('un papel que solo tiene la causa no enseña títulos vacíos', async () => {
+      const { html } = await conPapeles(impresa);
+      expect(leido(html.slice(html.lastIndexOf('<div popover'))).trim()).toBe('Java: Quién Porque le toca.');
+    });
+
+    it('el papel cuenta la causa, el momento, lo que sigue, los casos y las relaciones, sin espacios de más', async () => {
+      const { html } = await conPapeles(impresa);
+      const primero = html.indexOf('<div popover');
+      const papel = leido(html.slice(primero, html.indexOf('<div popover', primero + 1)));
+      expect(papel.trim()).toBe(
+        'C Por el reloj. Cuándo pasa. Siempre. Qué pasa después. Primero. Luego. Sin ello. Nada. Un caso. Un caso Lo mismo. sale 1 Con qué se relaciona. Java. Van juntas.',
+      );
+      expect(html).toContain('<button type="button" class="ed-papel-enlace" popovertarget="tab-x--java">');
+    });
+
+    it('si la tabla impresa ha cambiado, llega al informe de la página', async () => {
+      const { alcance } = await conPapeles(impresa.replace('Java', 'Rust'));
+      expect(alcance.informe()).toContain('la fila «Rust» está impresa y no se explica');
+    });
   });
 });
 

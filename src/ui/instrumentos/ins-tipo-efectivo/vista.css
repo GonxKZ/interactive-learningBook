@@ -4,10 +4,6 @@
     gap: var(--e5);
   }
 
-  .efectivo :is(p, table) {
-    margin: 0;
-  }
-
   /* El objeto: una tira de papel con cuatro casillas, y su etiqueta atada con un hilo. */
   .efectivo-objeto {
     display: grid;

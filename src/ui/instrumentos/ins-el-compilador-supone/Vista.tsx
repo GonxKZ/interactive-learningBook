@@ -28,7 +28,7 @@ function Fuente({ estado: { programa, linea }, pieza }: Props) {
   });
   return (
     <div className="supone-columna">
-      <p className="supone-rotulo">Lo que está escrito</p>
+      <div className="supone-rotulo">Lo que está escrito</div>
       <code className="supone-linea">{`int f(int *a, ${parametro(EN_C[programa.tipo])}) {`}</code>
       <code className="supone-linea" data-dentro="" {...marcas(0)} {...pieza('primera')}>
         *a = 1;
@@ -47,18 +47,18 @@ function Fuente({ estado: { programa, linea }, pieza }: Props) {
 function Nota({ estado: { linea, sabe }, pieza }: Props) {
   return (
     <div className="supone-columna">
-      <p className="supone-rotulo">Lo que el compilador recuerda</p>
+      <div className="supone-rotulo">Lo que el compilador recuerda</div>
       {linea === 0 ? (
-        <p className="supone-papel" data-vacio="">
+        <div className="supone-papel" data-vacio="">
           nada todavía
-        </p>
+        </div>
       ) : (
-        <p className="supone-papel" data-tachado={sabe === null ? '' : undefined} {...pieza('nota')}>
+        <div className="supone-papel" data-tachado={sabe === null ? '' : undefined} {...pieza('nota')}>
           <s data-valor>
             <code>*a</code> vale 1
           </s>
           {sabe === null && <span>ya no se fía</span>}
-        </p>
+        </div>
       )}
     </div>
   );
@@ -67,18 +67,18 @@ function Nota({ estado: { linea, sabe }, pieza }: Props) {
 function Generado({ estado: { linea, lee }, pieza }: Props) {
   return (
     <div className="supone-columna">
-      <p className="supone-rotulo">Lo que genera</p>
-      {linea >= 1 && <p className="supone-orden">escribe 1 en la dirección de a</p>}
-      {linea >= 2 && <p className="supone-orden">escribe 0 en la dirección de b</p>}
+      <div className="supone-rotulo">Lo que genera</div>
+      {linea >= 1 && <div className="supone-orden">escribe 1 en la dirección de a</div>}
+      {linea >= 2 && <div className="supone-orden">escribe 0 en la dirección de b</div>}
       {lee === true && (
-        <p className="supone-orden" {...pieza('lectura')}>
+        <div className="supone-orden" {...pieza('lectura')}>
           lee la dirección de a y devuelve lo que haya
-        </p>
+        </div>
       )}
       {lee === false && (
-        <p className="supone-orden" data-constante="" {...pieza('constante')}>
+        <div className="supone-orden" data-constante="" {...pieza('constante')}>
           devuelve 1
-        </p>
+        </div>
       )}
     </div>
   );
@@ -87,13 +87,13 @@ function Generado({ estado: { linea, lee }, pieza }: Props) {
 function Ejecucion({ estado: { linea, x, devuelve }, pieza }: Props) {
   return (
     <div className="supone-ejecucion">
-      <p className="supone-dato" {...pieza('x')}>
+      <div className="supone-dato" {...pieza('x')}>
         en la memoria, x <b data-valor>{x}</b>
-      </p>
+      </div>
       {linea === 4 && (
-        <p className="supone-dato" data-distinto={devuelve === x ? undefined : ''} {...pieza('resultado')}>
+        <div className="supone-dato" data-distinto={devuelve === x ? undefined : ''} {...pieza('resultado')}>
           f devuelve <b data-valor>{devuelve}</b>
-        </p>
+        </div>
       )}
     </div>
   );
@@ -115,17 +115,17 @@ export default registrarVista(mesaDelCompilador, {
   ajustables: ['float', 'libre'],
   ajustes: [
     {
-      clase: 'elegir',
+      // Con catorce tipos, una lista dejaría el dibujo fuera de la pantalla. La tira los recorre uno a uno.
+      clase: 'numero',
       id: 'tipo',
       rotulo: 'Tipo del segundo puntero',
       ayuda:
         'struct caja lleva dentro un int, struct ajena lleva un float, y real_libre es un float con may_alias.',
-      opciones: TIPOS.map((tipo) => ({ valor: tipo, rotulo: EN_C[tipo] })),
-      leer: ({ tipo }) => tipo,
-      poner: (programa, valor) => ({
-        ...programa,
-        tipo: TIPOS.find((tipo) => tipo === valor) ?? programa.tipo,
-      }),
+      minimo: 0,
+      maximo: TIPOS.length - 1,
+      escribir: (lugar) => EN_C[TIPOS[lugar] ?? 'int'],
+      leer: ({ tipo }) => TIPOS.indexOf(tipo),
+      poner: (programa, lugar) => ({ ...programa, tipo: TIPOS[lugar] ?? programa.tipo }),
     },
     {
       clase: 'elegir',

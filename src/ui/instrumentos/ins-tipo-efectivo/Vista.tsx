@@ -26,7 +26,7 @@ function Objeto({ estado: { memoria }, pieza, relacion }: Props) {
   return (
     <div className="efectivo-objeto">
       <div className="efectivo-tira" {...pieza('sitio')}>
-        <p className="efectivo-nombre">{nombreDelSitio(memoria.sitio)}</p>
+        <div className="efectivo-nombre">{nombreDelSitio(memoria.sitio)}</div>
         <div className="efectivo-bytes">
           {memoria.bytes.map((byte, lugar) => {
             const id = `byte-${String(lugar)}`;
@@ -44,10 +44,10 @@ function Objeto({ estado: { memoria }, pieza, relacion }: Props) {
         </div>
       </div>
       <span className="efectivo-hilo" {...relacion('tipo-efectivo', 'sitio')} />
-      <p className="efectivo-etiqueta" {...pieza('tipo-efectivo')}>
+      <div className="efectivo-etiqueta" {...pieza('tipo-efectivo')}>
         tipo efectivo
         <b data-valor>{memoria.efectivo === null ? 'ninguno' : EN_C[memoria.efectivo]}</b>
-      </p>
+      </div>
     </div>
   );
 }

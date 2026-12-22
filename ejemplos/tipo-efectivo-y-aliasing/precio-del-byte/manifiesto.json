@@ -1,0 +1,34 @@
+{
+  "id": "tipo-efectivo-y-aliasing/precio-del-byte",
+  "titulo": "Lo que cuesta escribir por un puntero a uint8_t",
+  "archivos": [
+    "lienzo.h",
+    "lienzo.c",
+    "medir.c"
+  ],
+  "pasos": [
+    {
+      "id": "ensamblador",
+      "titulo": "Lo que GCC escribe para las dos funciones",
+      "orden": "gcc -std=c23 -O2 -c lienzo.c && objdump -d -M intel --no-show-raw-insn -r lienzo.o | tail -n +7",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "memset"
+        }
+      }
+    },
+    {
+      "id": "medir",
+      "titulo": "Pintar 16 KiB muchas veces",
+      "orden": "for c in gcc clang; do $c -std=c23 -O2 lienzo.c medir.c -o m && echo \"$c\" && ./m; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ns por byte"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

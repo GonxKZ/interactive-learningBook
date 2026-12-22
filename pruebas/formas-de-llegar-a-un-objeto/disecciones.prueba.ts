@@ -18,7 +18,7 @@ describe('dis-puntero-a-un-elemento', () => {
     const trozos = Object.fromEntries(
       Object.entries(diseccion.tramos).map(([id, [tramo]]) => [
         id,
-        tramo && diseccion.texto.slice(tramo.columna - 1, tramo.columnaFinal - 1),
+        diseccion.texto.slice(tramo.columna - 1, tramo.columnaFinal - 1),
       ]),
     );
     expect(Object.keys(trozos).sort()).toEqual(diseccion.piezas.map(({ id }) => id).sort());

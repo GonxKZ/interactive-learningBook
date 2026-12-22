@@ -137,7 +137,7 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
         return `${accion.nombre} pasa a salir de la casilla ${accion.casilla}`;
       case 'girar': {
         const v = inicial.particulas.find(({ nombre }) => nombre === accion.nombre)?.v ?? 1;
-        return `${accion.nombre} pasa a salir hacia ${haciaDonde(-v)}`;
+        return `${accion.nombre} pasa a salir hacia ${haciaDonde(contrario(v))}`;
       }
       case 'proponer':
         return `Se pone a prueba «${CONJETURAS[accion.conjetura].texto}»`;
@@ -157,7 +157,7 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
     {
       nombre: 'cada partícula cambia de par a impar, o al revés, en cada paso',
       seCumple: ({ inicial, ahora, t }) =>
-        ahora.particulas.every(({ x }, i) => Math.abs(x - (inicial.particulas[i]?.x ?? x) - t) % 2 === 0),
+        ahora.particulas.every(({ x }, i) => (x - (inicial.particulas[i]?.x ?? x) - t) % 2 === 0),
     },
   ],
 };

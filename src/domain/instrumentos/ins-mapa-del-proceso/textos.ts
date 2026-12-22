@@ -5,12 +5,6 @@ import type { Region } from './memoria.ts';
 import { kib } from './nombres.ts';
 import type { IdPaso } from './pasos.ts';
 
-/** Con la norma de la RAE: cuatro cifras juntas; a partir de cinco, grupos de tres con espacio fino. */
-export const enCifras = (numero: number): string => {
-  const cifras = String(numero);
-  return cifras.length < 5 ? cifras : cifras.replace(/\B(?=(?:\d{3})+$)/gu, '\u202F');
-};
-
 const ESTATICO: Readonly<Partial<Record<IdPaso, string>>> = {
   hilo: 'El arranque pide la memoria del hilo principal',
   monton: 'El arranque llama a `malloc`',

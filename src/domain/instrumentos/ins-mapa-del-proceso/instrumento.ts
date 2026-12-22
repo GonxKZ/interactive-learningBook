@@ -13,13 +13,14 @@ import type {
   PiezaViva,
   RelacionViva,
 } from '../../laboratorios/nucleo/motor.ts';
+import { numeroEscrito } from '../../texto/numeros.ts';
 import type { Forma } from './archivos.ts';
 import { PAGINA, hexadecimal } from './memoria.ts';
 import type { Region } from './memoria.ts';
 import { DUENOS, duenoDe, grupoDe, kib, nombreDe, pistaDe, porQueNo } from './nombres.ts';
 import type { Dueno } from './nombres.ts';
 import { cabecerasDe, darPaso, enBlanco, pasosDe, trasLosPasos } from './pasos.ts';
-import { contarPaso, enCifras, tituloDe } from './textos.ts';
+import { contarPaso, tituloDe } from './textos.ts';
 import type { PasoDado } from './textos.ts';
 
 const ID = 'ins-mapa-del-proceso';
@@ -205,7 +206,7 @@ function examinarSegmento(estado: Estado, archivo: Cargable, lugar: number): Pie
   const carga = cabecerasDe(archivo, estado.forma).cargas[lugar];
   if (carga === undefined) return null;
   const { permisos, enArchivo, enMemoria } = carga;
-  const enElArchivo = `${enCifras(enArchivo)} bytes`;
+  const enElArchivo = `${numeroEscrito(enArchivo)} bytes`;
   return {
     id: `archivo-${archivo}/carga-${lugar}`,
     padre: `archivo-${archivo}`,
@@ -213,7 +214,7 @@ function examinarSegmento(estado: Estado, archivo: Cargable, lugar: number): Pie
     valor: `LOAD, ${permisos}, ${
       enArchivo === enMemoria
         ? enElArchivo
-        : `${enElArchivo} en el archivo y ${enCifras(enMemoria)} en la memoria`
+        : `${enElArchivo} en el archivo y ${numeroEscrito(enMemoria)} en la memoria`
     }`,
     explicacion: QUE_LLEVA[lugar] ?? 'Un tramo del archivo que se proyecta de una pieza.',
     partes: [],

@@ -1,0 +1,86 @@
+---
+/**
+ * El perfil del descenso, impreso al pie de la lámina como un corte del terreno. Se lee como una gráfica y se recorre
+ * con el dedo: la película va detrás.
+ */
+import { medida } from './escala.ts';
+import { MARCAS, perfil, xDe, yDe } from './perfil.ts';
+import { PARADAS } from './paradas.ts';
+import { T } from './pelicula.ts';
+
+const ANCHO = 1000;
+const ALTO = 170;
+const uno = perfil(ANCHO, ALTO, 320);
+const linea = uno.puntos.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`).join('');
+const parte = (n: number, de: number): string => `${((n / de) * 100).toFixed(2)}%`;
+const paradas = PARADAS.map(({ t, corto, sube }) => {
+  const [, y] = uno.puntos[Math.round((t / T.fin) * (uno.puntos.length - 1))] ?? [0, 0];
+  return { nombre: corto, sube, x: parte(xDe(uno, t), ANCHO), y: parte(y, ALTO) };
+});
+---
+
+<div class="perfil">
+  <div
+    class="perfil__corte"
+    data-perfil
+    role="slider"
+    tabindex="0"
+    aria-label="El descenso"
+    aria-valuemin="0"
+    aria-valuemax={T.fin}
+    aria-valuenow="0"
+    aria-valuetext={`Al empezar: ${medida(1)} de lado a lado`}
+  >
+    <svg viewBox={`0 0 ${ANCHO} ${ALTO}`} preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <clipPath id="terreno">
+          <path d={`${linea}V${ALTO}H0Z`} />
+        </clipPath>
+        <clipPath id="recorrido">
+          <rect class="perfil__hecho" width={ANCHO} height={ALTO + 8} y="-4" />
+        </clipPath>
+      </defs>
+      <g clip-path="url(#terreno)">
+        {uno.estratos.map(({ y, alto, volumen }) => (
+          <>
+            <rect y={y} width={ANCHO} height={alto} fill={`url(#suelo-${volumen})`} />
+            <path class="perfil__techo" d={`M0 ${y}H${ANCHO}`} />
+          </>
+        ))}
+      </g>
+      <path class="perfil__linea" d={linea} />
+      <path class="perfil__linea perfil__luz" d={linea} clip-path="url(#recorrido)" />
+    </svg>
+    {MARCAS.map((metros) => (
+      <span class="perfil__marca" style={`top:${parte(yDe(uno, metros), ALTO)}`} aria-hidden="true">
+        {medida(metros)}
+      </span>
+    ))}
+    {paradas.map(({ nombre, sube, x, y }) => (
+      <span
+        class="perfil__parada"
+        data-sube={sube ? '' : undefined}
+        style={`--x:${x};--y:${y}`}
+        aria-hidden="true"
+      >
+        {nombre}
+      </span>
+    ))}
+    <span class="perfil__punto" data-solo-js aria-hidden="true">
+      <b></b>
+    </span>
+  </div>
+  <p class="perfil__pie">
+    El descenso, segundo a segundo. La hondura es lo que mide el dibujo de lado a lado: cada raya, mil veces
+    menos que la de encima.
+  </p>
+</div>
+<svg class="solo-lectores" aria-hidden="true" focusable="false">
+  <defs>
+    {uno.suelos.map(({ volumen, dibujo }) => (
+      <pattern id={`suelo-${volumen}`} patternUnits="userSpaceOnUse" width="8" height="8">
+        <g set:html={dibujo} />
+      </pattern>
+    ))}
+  </defs>
+</svg>

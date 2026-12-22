@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { medida } from './escala.ts';
 import { cuadro, T } from './pelicula.ts';
-import { ESTRATOS, medida, perfil, tDe, xDe, yDe } from './perfil.ts';
+import { ESTRATOS, perfil, tDe, xDe, yDe } from './perfil.ts';
 
 const uno = perfil(1000, 100, 64);
 

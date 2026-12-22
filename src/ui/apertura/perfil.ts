@@ -2,8 +2,10 @@
  * El perfil de la inmersión: hasta dónde se baja en cada momento, dibujado como un corte geológico.
  *
  * En horizontal, los segundos de la película. En vertical, lo que mide el cuadro de lado a lado, en escala
- * logarítmica: cada raya es diez veces más pequeña que la de encima. No se dibuja a mano: se le pregunta a la película.
+ * logarítmica: bajar un dedo es siempre dividir por lo mismo. No se dibuja a mano: se le pregunta a la película.
  */
+import { TRAMAS } from '#ui/estilo/tramas.ts';
+import { FONDO, hondura, TECHO } from './escala.ts';
 import { cuadro, T } from './pelicula.ts';
 
 export interface Estrato {
@@ -14,7 +16,7 @@ export interface Estrato {
 
 /** De arriba abajo. Cada estrato llega hasta donde empieza el siguiente. */
 export const ESTRATOS: readonly Estrato[] = [
-  { nombre: 'mesa', desde: 10 },
+  { nombre: 'mesa', desde: TECHO },
   { nombre: 'placa', desde: 0.3 },
   { nombre: 'módulo', desde: 0.15 },
   { nombre: 'chip', desde: 0.03 },
@@ -23,7 +25,6 @@ export const ESTRATOS: readonly Estrato[] = [
   { nombre: 'celdas', desde: 3e-6 },
   { nombre: 'cristal', desde: 4e-8 },
 ];
-const FONDO = 5e-9;
 
 export interface Perfil {
   readonly ancho: number;
@@ -31,6 +32,9 @@ export interface Perfil {
   readonly inicio: number;
   readonly fin: number;
   readonly puntos: readonly (readonly [x: number, y: number])[];
+  /** Cada estrato en el dibujo, con la trama que lo rellena. */
+  readonly estratos: readonly { readonly y: number; readonly alto: number; readonly volumen: number }[];
+  readonly suelos: readonly { readonly volumen: number; readonly dibujo: string }[];
 }
 
 export const xDe = ({ ancho, inicio, fin }: Perfil, t: number): number =>
@@ -38,15 +42,18 @@ export const xDe = ({ ancho, inicio, fin }: Perfil, t: number): number =>
 export const tDe = ({ ancho, inicio, fin }: Perfil, x: number): number =>
   inicio + (Math.min(ancho, Math.max(0, x)) / ancho) * (fin - inicio);
 /** La altura a la que cae un tamaño, en metros. */
-export const yDe = ({ alto }: Pick<Perfil, 'alto'>, metros: number): number => {
-  const arriba = Math.log10(ESTRATOS[0]?.desde ?? 1);
-  return ((arriba - Math.log10(metros)) / (arriba - Math.log10(FONDO))) * alto;
-};
+export const yDe = ({ alto }: Pick<Perfil, 'alto'>, metros: number): number => hondura(metros) * alto;
 
 export function perfil(ancho: number, alto: number, pasos = 240): Perfil {
-  const vacio: Perfil = { ancho, alto, inicio: 0, fin: T.fin, puntos: [] };
+  const vacio: Perfil = { ancho, alto, inicio: 0, fin: T.fin, puntos: [], estratos: [], suelos: TRAMAS };
   return {
     ...vacio,
+    estratos: ESTRATOS.map(({ desde }, i) => {
+      const y = yDe(vacio, desde);
+      const hasta = yDe(vacio, ESTRATOS[i + 1]?.desde ?? FONDO);
+      // El del fondo lleva la trama del primer volumen, que es la del cristal de silicio.
+      return { y, alto: hasta - y, volumen: ESTRATOS.length - i };
+    }),
     puntos: Array.from({ length: pasos + 1 }, (_, i) => {
       const t = (i / pasos) * T.fin;
       return [xDe(vacio, t), yDe(vacio, cuadro(t).ancho)] as const;
@@ -54,33 +61,5 @@ export function perfil(ancho: number, alto: number, pasos = 240): Perfil {
   };
 }
 
-const SUBIDO: Readonly<Record<string, string>> = {
-  '-': '⁻',
-  '0': '⁰',
-  '1': '¹',
-  '2': '²',
-  '3': '³',
-  '4': '⁴',
-  '5': '⁵',
-  '6': '⁶',
-  '7': '⁷',
-  '8': '⁸',
-  '9': '⁹',
-};
-export const exponente = (n: number): string =>
-  Array.from(String(n), (cifra) => SUBIDO[cifra] ?? cifra).join('');
-
-const UNIDADES = [
-  [1, 'm'],
-  [1e-2, 'cm'],
-  [1e-3, 'mm'],
-  [1e-6, 'µm'],
-  [0, 'nm'],
-] as const;
-/** Un tamaño con dos cifras y su unidad, como se escribe en español: «1,3 µm». */
-export function medida(metros: number): string {
-  const [, unidad] = UNIDADES.find(([desde]) => metros >= desde * 0.9995) ?? [0, 'nm'];
-  const valor = metros / { m: 1, cm: 1e-2, mm: 1e-3, µm: 1e-6, nm: 1e-9 }[unidad];
-  const cifras = valor >= 9.95 ? 0 : 1;
-  return `${valor.toFixed(cifras).replace('.', ',').replace(/,0$/u, '')} ${unidad}`;
-}
+/** Las rayas de la escala, en metros. */
+export const MARCAS = [1, 1e-3, 1e-6] as const;

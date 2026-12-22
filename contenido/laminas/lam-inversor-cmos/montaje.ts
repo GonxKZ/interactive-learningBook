@@ -128,7 +128,7 @@ function transistor({ id, z, mando, canal, fuente, drenador }: Transistor): read
       mide: [31, 3.02, 12.5],
       material: 'silicio',
       tono: -tono * 0.4,
-      impresos: [{ texto: id === 'pmos' ? 'pMOS' : 'nMOS', en: [-11, z < 0 ? -5.4 : 5.4], cuerpo: 1.3 }],
+      impresos: [{ texto: id === 'pmos' ? 'pMOS' : 'nMOS', en: [0, z < 0 ? -5.5 : 5.5], cuerpo: 1.2 }],
     },
     zona('fuente', -EXTREMO, fuente),
     zona('drenador', EXTREMO, drenador),

@@ -166,7 +166,7 @@ function examinarApunte(estado: EstadoDeAlmacen, apunte: Apunte | Escritura): Pi
     ingles: 'log record',
     valor: `clave ${escritura.clave}, ${dato(escritura)}`,
     explicacion: entera
-      ? `Lleva ${apunte.paginas.length === 1 ? 'la página entera' : `las ${cuantos(apunte.paginas.length, 'página')} enteras`} y no solo el cambio. Si una se queda a medio escribir, se puede recuperar desde aquí.`
+      ? `Lleva ${apunte.paginas.length === 1 ? 'la página entera' : `las ${cuantos(apunte.paginas.length, 'página')} enteras`} y no solo el cambio. Si ${apunte.paginas.length === 1 ? 'la página' : 'alguna'} se queda a medio escribir en su sitio, se puede recuperar desde aquí.`
       : 'Dice qué se cambió. Cuando el cliente recibe su respuesta, esto ya está en el disco.',
     cifras: [cifra('Ocupa', bytes(cuesta))],
     partes: [],

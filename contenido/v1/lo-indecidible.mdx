@@ -12,10 +12,10 @@ En `abrigo`, la variable `capas` se queda sin valor cuando hace 15 grados o más
 
 Clang tiene un aviso para esto, que hay que pedir por su nombre, `-Wconditional-uninitialized`. Salta cuando una variable podría usarse sin valor.
 
-<Predice id="de-cual-avisa" pregunta="Compilamos las dos funciones con Clang 21 y con ese aviso encendido. ¿De cuál se queja?" ejemplo="lo-indecidible/avisos" paso="clang">
-  <Opcion salida="variable 'horas'">De `litros`, la que falla</Opcion>
-  <Opcion salida="1 warning generated.">De `abrigo`, la que está bien</Opcion>
-  <Opcion salida="2 warnings generated.">De las dos</Opcion>
+<Predice id="de-cual-avisa" pregunta="Compilamos las dos funciones con Clang 21 y con ese aviso encendido. ¿De cuál se queja?">
+  <Opcion>De `litros`, la que falla</Opcion>
+  <Opcion correcta>De `abrigo`, la que está bien</Opcion>
+  <Opcion>De las dos</Opcion>
   <Respuesta>
 
 De `abrigo`, y solo de ella. Dice que `capas` «puede» no tener valor cuando se usa.

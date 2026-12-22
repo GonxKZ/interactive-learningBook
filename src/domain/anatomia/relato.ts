@@ -7,6 +7,8 @@
  *   *word*                  una palabra en inglés
  *   `código`                lo que se escribe tal cual
  *
+ * Las palabras de un enlace pueden llevar código, y entonces los corchetes de dentro son del código.
+ *
  * De la pieza que no tiene un relato escrito se encarga `relatoDe`, que lo compone con sus datos.
  */
 import type { Cita, IdPieza } from '../compartido/identificadores.ts';
@@ -31,7 +33,7 @@ export type Trozo =
   | { readonly clase: 'cita'; readonly obra: string; readonly lugar: string };
 
 const MARCA =
-  /\[(?<palabras>[^\]]+)\]\((?<caso>caso:)?(?<id>[^)]+)\)|\{(?<obra>[\w-]+) (?<lugar>[^}]+)\}|\*(?<ingles>[^*]+)\*|`(?<codigo>[^`]+)`/gu;
+  /\[(?<palabras>(?:`[^`]+`|[^\]`])+)\]\((?<caso>caso:)?(?<id>[^)]+)\)|\{(?<obra>[\w.-]+) (?<lugar>[^}]+)\}|\*(?<ingles>[^*]+)\*|`(?<codigo>[^`]+)`/gu;
 
 export function partir(parrafo: string): readonly Trozo[] {
   const trozos: Trozo[] = [];
@@ -47,7 +49,7 @@ export function partir(parrafo: string): readonly Trozo[] {
     desde = hallada.index + hallada[0].length;
     const { palabras, caso, id, obra, lugar, ingles, codigo } = hallada.groups ?? {};
     if (palabras !== undefined && id !== undefined) {
-      trozos.push({ clase: caso === undefined ? 'pieza' : 'caso', texto: palabras, id });
+      trozos.push({ clase: caso === undefined ? 'pieza' : 'caso', texto: palabras.replaceAll('`', ''), id });
     } else if (obra !== undefined && lugar !== undefined) trozos.push({ clase: 'cita', obra, lugar });
     else if (ingles !== undefined) trozos.push({ clase: 'ingles', texto: ingles });
     else if (codigo !== undefined) trozos.push({ clase: 'codigo', texto: codigo });
@@ -73,8 +75,9 @@ const conPunto = (texto: string): string => (/[.?!…]$/u.test(texto) ? texto : 
 const citar = (cita: Cita | undefined): string =>
   cita === undefined ? '' : `{${cita.recurso} ${cita.lugar}}`;
 
-/** Dentro de las palabras de un enlace no caben otras marcas. */
-const sinMarcas = (nombre: string): string => nombre.replaceAll(/[`*]/gu, '');
+/** Dentro de las palabras de un enlace, de todas las marcas solo cabe el código. */
+const sinMarcas = (nombre: string): string =>
+  nombre.replaceAll(/(`[^`]+`)|[`*[\]]/gu, (_, codigo: string | undefined) => codigo ?? '');
 
 function deUnCaso({ cuando, pasa, cita, recorrido }: Caso): string {
   const situacion = recorrido === undefined ? cuando : `[${sinMarcas(cuando)}](caso:${recorrido})`;

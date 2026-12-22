@@ -431,7 +431,7 @@ export class AnatomiaViva extends HTMLElement {
         const id = mando.closest<HTMLElement>('.hilo')?.dataset['recorrido'] ?? null;
         const paso = Number(parada);
         // Tocar la parada en la que ya se está es dejar el hilo.
-        if (recorrido?.id === id && recorrido?.paso === paso)
+        if (recorrido?.id === id && recorrido.paso === paso)
           this.#hacer({ tipo: 'recorrer', recorrido: null });
         else this.#hacer({ tipo: 'recorrer', recorrido: id }, { tipo: 'paso', paso });
         break;

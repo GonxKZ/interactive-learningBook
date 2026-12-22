@@ -81,9 +81,11 @@ function comparar(
   readonly pisa: number;
   readonly antesA: number;
   readonly antesB: number;
+  /** En cuántos sitios se atraviesan, y en cuántos de ellos empieza antes `a`. */
   readonly cruces: number;
+  readonly asomaA: number;
 } | null {
-  let [pisa, antesA, antesB, cruces] = [0, 0, 0, 0];
+  let [pisa, antesA, antesB, cruces, asomaA] = [0, 0, 0, 0, 0];
   a.convexos.forEach((deA, i) => {
     b.convexos.forEach((deB, j) => {
       const zona = recortar(a.siluetas[i] ?? [], b.siluetas[j] ?? []);
@@ -98,11 +100,14 @@ function comparar(
         const holgura = APOYO * Math.abs(enA[0]);
         if (enA[1] <= enB[0] + holgura) antesA += 1;
         else if (enB[1] <= enA[0] + holgura) antesB += 1;
-        else cruces += 1;
+        else {
+          cruces += 1;
+          if (enA[0] < enB[0] - holgura) asomaA += 1;
+        }
       }
     });
   });
-  return pisa === 0 ? null : { pisa, antesA, antesB, cruces };
+  return pisa === 0 ? null : { pisa, antesA, antesB, cruces, asomaA };
 }
 
 /** Los planos por los que un cuerpo puede partir a otro. Un papel solo parte por el suyo. */
@@ -183,17 +188,6 @@ function separar(c: Camara, todos: readonly Trozo[]): readonly Trozo[] {
   return [...hechos];
 }
 
-function relacionar(c: Camara, a: Trozo, b: Trozo): Relacion | null {
-  const orden = comparar(c, a, b);
-  if (orden === null) return null;
-  const { pisa, antesA, antesB, cruces } = orden;
-  const [vidrioA, vidrioB] = [a.cuerpo.material === 'vidrio', b.cuerpo.material === 'vidrio'];
-  if (cruces > 0 && vidrioA !== vidrioB)
-    return vidrioA ? { delante: b, detras: a, pisa } : { delante: a, detras: b, pisa };
-  if (antesA === antesB) return null;
-  return antesA > antesB ? { delante: a, detras: b, pisa } : { delante: b, detras: a, pisa };
-}
-
 /** Si uno queda detrás de otro del todo. Lo que tapa un papel con entrantes es la suma de sus trozos. */
 const tapado = ({ delante, detras }: Relacion): boolean =>
   delante.cuerpo.material !== 'vidrio' &&
@@ -202,6 +196,20 @@ const tapado = ({ delante, detras }: Relacion): boolean =>
     const cubre = suma(delante.siluetas.map((otra) => Math.abs(area(recortar(suya, otra)))));
     return cubre >= falta && falta > 0;
   });
+
+function relacionar(c: Camara, a: Trozo, b: Trozo): Relacion | null {
+  if (b.cuerpo.material === 'vidrio' && a.cuerpo.material !== 'vidrio') return relacionar(c, b, a);
+  const orden = comparar(c, a, b);
+  if (orden === null) return null;
+  const { pisa, antesA, antesB, cruces, asomaA } = orden;
+  if (cruces > 0 && a.cuerpo.material === 'vidrio' && b.cuerpo.material !== 'vidrio') {
+    // Lo que un vidrio lleva dentro va encima de él. Un cristal encajado en su marco, no: el marco lo taparía entero.
+    const dentro: Relacion = { delante: b, detras: a, pisa };
+    return asomaA === cruces && tapado(dentro) ? { delante: a, detras: b, pisa } : dentro;
+  }
+  if (antesA === antesB) return null;
+  return antesA > antesB ? { delante: a, detras: b, pisa } : { delante: b, detras: a, pisa };
+}
 
 /** Un camino que vuelve a su principio, yendo siempre hacia atrás desde donde ya no se puede colocar nada. */
 function rueda(

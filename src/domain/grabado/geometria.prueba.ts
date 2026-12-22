@@ -8,6 +8,7 @@ import {
   dentroDe,
   desdeElOjo,
   envolvente,
+  estaDelante,
   estaDentro,
   girar,
   haciaElMundo,
@@ -48,6 +49,14 @@ describe('la cámara de la estampa', () => {
     const [x, y] = proyectar(camara, [1, 2, 3]);
     expect([x, y]).toEqual([casi(400, 9), casi(150, 9)]);
     expect(proyectar(camara, [1, 4, 3])[1]).toBeLessThan(150);
+  });
+
+  it('sabe qué queda detrás del ojo, y lo proyecta igual', () => {
+    expect(estaDelante(camara, [1, 2, 3])).toBe(true);
+    expect(estaDelante(camara, mas([1, 2, 3], camara.fuera, 19.9))).toBe(true);
+    const detras = mas([1, 2, 3], camara.fuera, 20.1);
+    expect(estaDelante(camara, detras)).toBe(false);
+    expect(proyectar(camara, detras).every(Number.isFinite)).toBe(true);
   });
 
   it('lo que está hacia fuera está más cerca de quien mira', () => {

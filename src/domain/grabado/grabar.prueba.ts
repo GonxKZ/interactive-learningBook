@@ -176,6 +176,44 @@ describe('una caja sola', () => {
   });
 });
 
+describe('lo que llega hasta detrás de quien mira', () => {
+  const dado = caja('dado', [0, 0, 0], [4, 4, 4]);
+  const deLado = (mide: number) => caja('suelo', [0, -1, 0], [mide, 1, mide]);
+
+  it('un suelo que sigue por debajo del ojo se ve como el que llega justo hasta el borde del papel', () => {
+    const [grande, enorme] = [70, 400].map((mide) => vistaDe(estampar([dado, deLado(mide)]).svg));
+    const sitios = [0.1, 0.3, 0.5, 0.7, 0.9].flatMap((x) =>
+      [0.5, 0.7, 0.9].map((y): Punto => [x * ANCHO, y * ALTO]),
+    );
+    expect(sitios.map((donde) => enorme?.(donde))).toEqual(sitios.map((donde) => grande?.(donde)));
+    expect(enorme?.([ANCHO / 2, 0.93 * ALTO])).toBe('suelo');
+  });
+
+  it('la sombra de algo que está delante no sale del revés aunque caiga detrás', () => {
+    const poste = caja('poste', [0, 0, 26], [2, 60, 2]);
+    const { svg } = estampar([dado, deLado(400), poste]);
+    expect(svg).not.toMatch(/NaN|Infinity/u);
+    const lejos = [...svg.matchAll(/-?\d+/gu)].filter(([n]) => Math.abs(Number(n)) > 1e6);
+    expect(lejos).toEqual([]);
+  });
+
+  it('algo redondo no se puede recortar, y lo dice', () => {
+    const bola: Solido = {
+      id: 'bola',
+      forma: 'esfera',
+      en: [0, -60, 0],
+      mide: [120, 120, 120],
+      material: 'estaño',
+    };
+    expect(() => estampar([dado, bola])).toThrow('«bola» llega hasta detrás de la cámara');
+  });
+
+  it('lo que está entero detrás no se graba', () => {
+    const espalda = caja('espalda', [-40, 40, 80], [4, 4, 4]);
+    expect(estampar([dado, espalda]).svg).toBe(estampar([dado]).svg);
+  });
+});
+
 describe('lo que tapa a lo que tiene detrás', () => {
   const orden = (svg: string): readonly string[] =>
     [...svg.matchAll(/data-pieza="([^"]+)"/gu)].map(([, pieza = '']) => pieza);

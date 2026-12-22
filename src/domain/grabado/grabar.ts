@@ -12,6 +12,7 @@ import { partir } from './convexos.ts';
 import type { Convexo } from './convexos.ts';
 import type { Cara, Cuerpo, Letra, Redondo } from './cuerpos.ts';
 import { cuerposDe } from './cuerpos.ts';
+import { porDelante, sombraPorDelante } from './delante.ts';
 import type { Camara, Punto } from './geometria.ts';
 import {
   area,
@@ -325,8 +326,12 @@ function sombrasEn(
           );
     // Trozo a trozo: por la ventana de un papel pasa la luz.
     return asoma.flatMap(({ caras }: Convexo) => {
-      const caidos = caras.flat().map((v) => proyectar(c, mas(v, luz, -(v[1] - y) / luz[1])));
-      const zona = envolvente(caidos);
+      const zona = envolvente(
+        caras.flatMap((una) => {
+          const caida = una.map((v) => mas(v, luz, -(v[1] - y) / luz[1]));
+          return sombraPorDelante(c, caida).map((p) => proyectar(c, p));
+        }),
+      );
       return contornos
         .map((contorno) => recortar(contorno, zona))
         .filter((queda) => queda.length > 2 && Math.abs(area(queda)) > 2);
@@ -379,7 +384,9 @@ export function grabar(montaje: Montaje, { ancho, alto, titulo }: OpcionesDeEsta
     const [a, b] = [proyectar(c, en), proyectar(c, mas(en, c.delMontaje.ejes.derecha))];
     return Math.hypot(b[0] - a[0], b[1] - a[1]);
   };
-  const cuerpos = sinLoTapado(montaje.solidos, puntosPorUnidad).flatMap(cuerposDe);
+  const cuerpos = sinLoTapado(montaje.solidos, puntosPorUnidad)
+    .flatMap(cuerposDe)
+    .flatMap((cuerpo) => porDelante(c, cuerpo) ?? []);
   const luz = haciaElMundo(c, LUZ);
   const porCapas = capas(c, cuerpos);
   const conSombra = cuerpos.filter(

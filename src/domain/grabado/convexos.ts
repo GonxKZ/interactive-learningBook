@@ -81,6 +81,16 @@ function ordenados(puntos: readonly V3[], normal: V3): readonly V3[] {
   return [...puntos].sort((a, b) => angulo(a) - angulo(b));
 }
 
+/** Lo que queda de un polígono al lado de dentro de un plano. */
+export function recortarPor(poligono: readonly V3[], { normal, lejos }: Semiespacio): readonly V3[] {
+  return poligono.flatMap((a, i): V3[] => {
+    const b = poligono[(i + 1) % poligono.length] ?? a;
+    const [da, db] = [punto(normal, a) - lejos, punto(normal, b) - lejos];
+    const cruza = da < 0 !== db < 0 && da !== db;
+    return [...(da <= 0 ? [a] : []), ...(cruza ? [mas(a, mas(b, a, -1), da / (da - db))] : [])];
+  });
+}
+
 /**
  * Lo que queda a un lado y al otro de un plano. `null` donde no queda nada, o tan poco que no llega a `holgura`: lo que
  * se apoya justo en un plano no lo cruza.

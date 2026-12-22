@@ -96,6 +96,19 @@ it('lo que hay dentro de una urna de vidrio se ve', () => {
   expect(seVeEn(svg, pose, [0, 5, 0])).toBe('dentro');
 });
 
+it('un cristal encajado en su marco se ve, asome mucho o poco, y hundido en él, no', () => {
+  const pose = desde(10);
+  const marco = solido('marco', 'caja', [0, 0, 0], [30, 16, 2]);
+  const cristalEn = (z: number): Solido => ({
+    ...solido('cristal', 'caja', [0, 2, z], [26, 12, 0.4]),
+    material: 'vidrio',
+  });
+  const veces = [0.9, 1, 1.15].map((z) => grabado([marco, cristalEn(z)], pose));
+  expect(veces.map((svg) => seVeEn(svg, pose, [4, 8, 1.2]))).toEqual(['cristal', 'cristal', 'cristal']);
+  expect(veces.map((svg) => seVeEn(svg, pose, [14.5, 8, 1]))).toEqual(['marco', 'marco', 'marco']);
+  expect(grabado([marco, cristalEn(0.5)], pose)).toBe(grabado([marco], pose));
+});
+
 it('una esfera no tapa lo que hay junto a sus esquinas', () => {
   const pose = desde(10);
   const svg = grabado(

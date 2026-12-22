@@ -1,0 +1,32 @@
+{
+  "id": "llamadas-y-pila/volver",
+  "titulo": "La misma función, llamada desde dos sitios",
+  "archivos": [
+    "volver.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Preguntar a dónde va a volver",
+      "orden": "gcc -std=c23 -Wall -Wextra -O1 -fno-pie -no-pie -fcf-protection=none volver.c -o volver && ./volver",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8 10"
+        }
+      }
+    },
+    {
+      "id": "main",
+      "titulo": "Las dos llamadas, en main",
+      "orden": "llvm-objdump -d --no-show-raw-insn --disassemble-symbols=main volver",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "callq"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

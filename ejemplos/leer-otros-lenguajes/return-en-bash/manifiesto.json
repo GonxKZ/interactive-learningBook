@@ -1,0 +1,14 @@
+{
+  "id": "leer-otros-lenguajes/return-en-bash",
+  "titulo": "Una función de Bash que entrega su resultado con return",
+  "archivos": ["con-return.sh"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Mover desde 0 y desde 250",
+      "orden": "bash con-return.sh",
+      "espera": {"clase": "exito", "salida": {"contiene": "de 250 a 4"}}
+    }
+  ],
+  "determinista": true
+}

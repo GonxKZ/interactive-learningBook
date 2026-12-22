@@ -1,0 +1,21 @@
+{
+  "id": "arenas-pools-y-slabs/nadie-cierra",
+  "titulo": "Una arena que guarda archivos abiertos",
+  "archivos": [
+    "cerrar.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Un archivo por fotograma, con sitio para 64",
+      "orden": "gcc -std=c23 -Wall -Wextra cerrar.c -o cerrar && sh -c 'ulimit -n 64; ./cerrar'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^fotograma \\d+: "
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

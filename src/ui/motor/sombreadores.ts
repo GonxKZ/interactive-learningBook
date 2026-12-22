@@ -7,7 +7,7 @@
  *
  * Cada color sale ya como se verá en pantalla. Así una línea de tinta pesa lo mismo que la que pinta el navegador.
  */
-import { PASO_MINIMO, TONO_DE_CRUCE, TONO_MAXIMO } from '#dominio/grabado/rayado.ts';
+import { CONTORNO, PASO_MINIMO, TONO_DE_CRUCE, TONO_MAXIMO } from '#dominio/grabado/rayado.ts';
 import { MATERIALES } from '#dominio/montaje/montaje.ts';
 
 const N = MATERIALES.length;
@@ -15,11 +15,24 @@ const N = MATERIALES.length;
 export const SENAL_DESDE = 0.2;
 export const SENAL_HASTA = 0.7;
 
+/** Qué parte de la superficie se dibuja en cada pasada. */
+export const CAPAS = {
+  /** La que tapa del todo. */
+  opaca: 0,
+  /** La que se está desvaneciendo: se mezcla con las copias, que ya están pintadas debajo. */
+  mezclada: 1,
+  /** Donde manda la superficie, para saber qué se toca. */
+  entera: 2,
+  /** Donde no hay copias con cuerpo que den sombra. */
+  sombra: 3,
+} as const;
+/** El número con el que se apunta en cada píxel de qué cuerpo es, en dos partes. */
+const NUMERO_DE_CUERPO = `vec2 numeroDe(uint quien){ uint n = quien % 65535u + 1u; return vec2(n >> 8, n & 255u) / 255.; }`;
 /** Las copias llegan más allá de donde se desvanece la superficie: por los huecos de las últimas se vería el fondo. */
 export const FILAS_DE_MARGEN = 10;
 /**
  * De lejos, una retícula es una superficie con su dibujo; de cerca, copias con cuerpo. En la frontera están las dos y la
- * superficie, que queda justo encima, se desvanece píxel a píxel. `u_borde` es ese óvalo, en copias.
+ * superficie, que queda justo encima, se desvanece. `u_borde` es ese óvalo, en copias.
  */
 const FRONTERA = `uniform vec4 u_borde;
 float enElOvalo(vec2 c, float menos){ return u_borde.z <= 0. ? 0. : length((c - u_borde.xy) / max(u_borde.zw - menos, 1.)); }`;
@@ -124,8 +137,8 @@ flat in vec3 v_semi; flat in vec4 v_hechura; flat in vec4 v_dato; flat in float 
 uniform vec4 u_corte;                  // plano visto desde el ojo; la normal mira hacia lo que se quita
 uniform mat4 u_vp;
 uniform vec4 u_rayo;                   // hacia la luz, con w = 1, al hacer su sombra; si no, los rayos salen del ojo
-uniform float u_azar; uniform float u_abre; uniform bool u_sinTapa; uniform vec3 u_paso; uniform ivec3 u_menos; uniform ivec4 u_ventana; uniform vec4 u_losa;   // en una losa: esquina x, esquina z, semiancho y semifondo (negativo si es redonda)
-vec3 g_p; vec3 g_n; bool g_tapa;
+uniform int u_capa; uniform float u_abre; uniform bool u_sinTapa; uniform vec3 u_paso; uniform ivec3 u_menos; uniform ivec4 u_ventana; uniform vec4 u_losa;   // en una losa: esquina x, esquina z, semiancho y semifondo (negativo si es redonda)
+vec3 g_p; vec3 g_n; bool g_tapa; float g_queda;
 /* Si un punto, en los ejes del sólido, cae en su materia. El hueco de un vaso no lo es. */
 bool dentro(vec3 q){
   vec3 b = v_semi * 1.0005;
@@ -137,13 +150,31 @@ bool dentro(vec3 q){
 }
 ${FRONTERA}
 vec2 enLosa(){ return (v_c.xz - u_losa.xy) / u_paso.xz; }
+float fueraDeLaCopia(vec2 e){ return u_losa.w < 0. ? length(e) - u_losa.z : max(abs(e.x) - u_losa.z, abs(e.y) - u_losa.w); }
+/* Si una superficie de copias para el rayo de luz que entra por aquí. Entre dos copias altas no pasa casi ninguno: se
+   mira en unos cuantos sitios de su camino. Las que son más finas que el mapa de sombras paran la luz o la dejan pasar
+   todas a la vez, según lo que tapan. */
+bool paraLaLuz(vec2 w){
+  if(u_rayo.w < .5 || v_nl.y < .7) return true;
+  vec2 baja = v_rayo.xz / max(v_rayo.y, .05) * v_semi.y * 2.; float menor = min(u_paso.x, u_paso.z);
+  if(max(w.x, w.y) > menor * .4){
+    float llena = (u_losa.w < 0. ? 3.1416 * u_losa.z * u_losa.z : 4. * u_losa.z * u_losa.w) / (u_paso.x * u_paso.z);
+    return llena * (1. + length(baja) / menor) > .5;
+  }
+  for(int i = 0; i < 6; i++){
+    vec2 r = enLosa() - baja / u_paso.xz * float(i) * .2; if(fueraDeLaCopia((fract(r) - .5) * u_paso.xz) < 0.) return true;
+  }
+  return false;
+}
 void cortar(){
+  g_queda = 1.;
   if(v_forma == 7){
-    vec2 c = enLosa() - .5; if(ivec2(floor(c + .5)) == u_menos.xz) discard;    // ahí está lo que se ha abierto
-    bool aqui = all(greaterThan(c, vec2(u_ventana.xy) - .5)) && all(lessThan(c, vec2(u_ventana.xy + u_ventana.zw) - .5));
-    if(aqui && u_borde.z > 0.){
-      float queda = max(1. - u_abre, smoothstep(.4, 1., enElOvalo(c, ${FILAS_DE_MARGEN}.))); float azar = fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(.06711, .00584))) + u_azar);
-      if(azar >= queda) discard;
+    vec2 w = fwidth(v_c.xz); vec2 c = enLosa() - .5; if(ivec2(floor(c + .5)) == u_menos.xz) discard;    // ahí está lo que se ha abierto
+    bool aqui = u_borde.z > 0. && all(greaterThan(c, vec2(u_ventana.xy) - .5)) && all(lessThan(c, vec2(u_ventana.xy + u_ventana.zw) - .5));
+    if(u_capa == 3){ if((aqui && enElOvalo(floor(c + .5), 0.) <= 1.) || !paraLaLuz(w)) discard; }
+    else {
+      if(aqui) g_queda = max(1. - u_abre, smoothstep(.4, 1., enElOvalo(c, ${FILAS_DE_MARGEN}.)));
+      if(u_capa == 0 ? g_queda < 1. : u_capa == 1 ? g_queda <= 0. || g_queda >= 1. : g_queda < .5) discard;
     }
   }
   g_p = v_rel; g_n = normalize(v_normal); g_tapa = false;
@@ -158,8 +189,9 @@ void cortar(){
   vec4 q = u_vp * vec4(g_p, 1.);
   // Dos sólidos encajados comparten el plano del corte: gana el que se declara después, que es el de dentro.
   float z = q.z / q.w * .5 + .5;
-  // Una superficie de copias queda por encima de ellas en todo el píxel, y no solo en su centro.
-  if(v_forma == 7) z -= fwidth(z) * .75;
+  // Una superficie de copias queda por encima de ellas en todo el píxel, y no solo en su centro. Al dar sombra, por
+  // debajo: si no, se la daría a sí misma.
+  if(v_forma == 7) z += fwidth(z) * (u_rayo.w > .5 ? 2. : -.75);
   gl_FragDepth = clamp(z - (g_tapa ? float(v_quien.x % 2048u) * 3e-7 : 0.), 0., 1.);
 #endif
 }`;
@@ -205,7 +237,7 @@ vec3 neutro(vec3 c){                   // Khronos PBR Neutral: comprime las luce
   float d = 1. - .76; float q = 1. - d * d / (p + d - .76); c *= q / p; return mix(c, vec3(q), 1. - 1. / (.15 * (p - q) + 1.));
 }`;
 
-/** Cómo se ve una materia con la luz que le llega. Lo usan las piezas y su letra, que tiene que leerse encima. */
+/** Cómo se ve una materia con la luz que le llega. */
 const MATERIA = `
 uniform vec4 u_mat[${3 * N}];          // color y metal; rugosidad, rayado de sección, irisado y palidez; oscuridad y trazo en tinta
 uniform mat3 u_vista; uniform vec3 u_dato; uniform int u_cuantosFocos; uniform vec4 u_focos[16];
@@ -247,20 +279,24 @@ ${LUZ}
 ${MATERIA}
 uniform sampler2D u_luces; uniform bool u_conLuces; uniform ivec3 u_cuantas;
 uniform vec3 u_acento; uniform vec3 u_seccion; uniform vec3 u_papel; uniform vec3 u_tinta;
-uniform float u_pixel; uniform float u_mm; uniform vec4 u_nivel; uniform vec2 u_niebla; uniform float u_materia; uniform float u_foco; uniform float u_densidad; uniform bool u_oscuro;
+uniform float u_pixel; uniform float u_mm; uniform vec4 u_nivel; uniform vec2 u_niebla; uniform float u_materia; uniform float u_foco; uniform bool u_oscuro;
+uniform float u_punto;                 // píxeles del lienzo por punto de la estampa
 layout(location=0) out vec4 o_color; layout(location=1) out vec4 o_marca;
+${NUMERO_DE_CUERPO}
 float azar(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float ruido(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(azar(i), azar(i + vec2(1, 0)), f.x), mix(azar(i + vec2(0, 1)), azar(i + vec2(1, 1)), f.x), f.y); }
 
 /* ---- Grabado ---- */
 float linea(float d, float g){ return clamp(g * .5 + .5 - d, 0., min(1., g)); }
-/* v, posición a través de las líneas; a, a lo largo; px, píxeles por unidad. Al acercarse nacen líneas entre las líneas. */
-float rayar(float v, float a, float px, float tono){
-  float minimo = ${PASO_MINIMO.toFixed(2)} * u_densidad; float paso = exp2(-floor(log2(px / minimo))); float s = px * paso; float t = s / minimo - 1.; float g = t * t * (3. - 2. * t);
+/* v, posición a través de las líneas; a, a lo largo; px, píxeles por unidad. Al acercarse nacen líneas entre las líneas.
+   La estampa se graba en claro y no lleva las que ahí medirían menos de una décima de punto. En claro, ese es su tono. */
+float rayar(float v, float a, float px, float tono, float claro){
+  float minimo = ${PASO_MINIMO.toFixed(2)} * u_punto; float paso = exp2(-floor(log2(px / minimo))); float s = px * paso; float t = s / minimo - 1.; float g = t * t * (3. - 2. * t);
   float x = v / paso; float gruesa = abs(fract(x + .5) - .5) * s; float nueva = abs(fract(x) - .5) * s;
   float pulso = .8 + .4 * ruido(vec2(a / paso * .09, floor(x * 2. + .5) * 3.7)); float w = tono * s / (1. + g) * pulso;
-  return max(linea(gruesa, w), linea(nueva, w * g));
+  float enClaro = claro * s / (1. + g) / u_punto; vec2 va = smoothstep(vec2(.08), vec2(.12), enClaro * vec2(1., g));
+  return max(linea(gruesa, w) * va.x, linea(nueva, w * g) * va.y);
 }
 float porUnidad(float v){ return 1. / max(length(vec2(dFdx(v), dFdy(v))), 1e-9); }
 
@@ -292,7 +328,7 @@ void main(){
   if(v_forma == 7 && arriba && v_nl.y > 0. && !g_tapa){          // miles de copias vistas desde arriba
     vec2 r = enLosa(); vec2 celda = floor(r); vec2 e = (fract(r) - .5) * u_paso.xz; float w = max(length(fwidth(v_c.xz)), 1e-9);
     int i = int(celda.y) * u_cuantas.x + int(celda.x); if(u_conLuces) luz = texelFetch(u_luces, ivec2(i % 1024, i / 1024), 0).r;
-    bool redonda = u_losa.w < 0.; vec2 semi = vec2(u_losa.z, abs(u_losa.w)); float d = redonda ? length(e) - semi.x : max(abs(e.x) - semi.x, abs(e.y) - semi.y);
+    bool redonda = u_losa.w < 0.; vec2 semi = vec2(u_losa.z, abs(u_losa.w)); float d = fueraDeLaCopia(e);
     float nitidez = clamp(1.8 - w / min(u_paso.x, u_paso.z) * 1.7, 0., 1.); float area = u_paso.x * u_paso.z; float llena = redonda ? 3.1416 * semi.x * semi.x / area : 4. * semi.x * semi.y / area;
     hueco = 1. - mix(llena, smoothstep(w, -w, d), nitidez);
     if(u_losa.w < 0. && v_hechura.y > 0.){                       // vasos: la pared, el hueco y, si se alcanza a ver, lo que hay dentro
@@ -338,17 +374,20 @@ void main(){
   else if(arriba){ q = v_c.xz; dim = v_semi.xz * 2.; } else if(an.z > an.x){ q = v_c.xy; dim = v_semi.xy * 2.; } else { q = v_c.zy; dim = v_semi.zy * 2.; }
   vec2 pxs = vec2(porUnidad(q.x), porUnidad(q.y));
   if(curva) tono += .16 * pow(abs(dot(n, u_vista[0])), 3.);
+  float claro = min(tono, ${TONO_MAXIMO});
   if(u_oscuro) tono = clamp(.4 - tono * .62, .015, .42) * (1. - .82 * sombra);
   else { tono += .27 * sombra; cruce = max(0., tono - ${TONO_DE_CRUCE}) * .9 + .12 * sombra; tono = min(tono, ${TONO_MAXIMO}); }
   float tinta = 0.;
   if(g_tapa) tinta = rayas(q, int(m1.y + .5) == 0 ? 3 : int(m1.y + .5), px) * .9;
-  else if(m2.y > 1.5) tinta = u_oscuro ? 0. : rayar(q.y, q.x, pxs.y, max(0., tono - .1) * .8);
-  else if(m2.y > .5 && !arriba && !curva) tinta = rayar(q.x, q.y, pxs.x, tono);
-  else tinta = rayar(q.y, q.x, pxs.y, tono);
+  else if(m2.y > 1.5) tinta = u_oscuro ? 0. : rayar(q.y, q.x, pxs.y, max(0., tono - .1) * .8, max(0., claro - .1) * .8);
+  else if(m2.y > .5 && !arriba && !curva) tinta = rayar(q.x, q.y, pxs.x, tono, claro);
+  else tinta = rayar(q.y, q.x, pxs.y, tono, claro);
   // Una cara de menos de seis puntos cuadrados se queda en papel: una sola línea ya la llenaría.
-  if(!g_tapa) tinta *= smoothstep(4., 8., min(dim.x * pxs.x, 1e4) * min(dim.y * pxs.y, 1e4) / (u_densidad * u_densidad));
-  if(cruce > .02 && !curva && !g_tapa) tinta = max(tinta, rayar(q.x, q.y, pxs.x, cruce));
-  float corto = min(dim.x * pxs.x, dim.y * pxs.y); float g = min(u_densidad * .45, corto * .06);
+  vec2 lados = min(dim * pxs, vec2(1e4)) / u_punto;
+  if(!g_tapa) tinta *= smoothstep(5., 7., lados.x * lados.y);
+  if(cruce > .02 && !curva && !g_tapa) tinta = max(tinta, rayar(q.x, q.y, pxs.x, cruce, cruce));
+  // Media arista por dentro de la cara y media por fuera, con pluma más fina cuanto más pequeña es la cara.
+  float media = clamp(lados.x * lados.y / (lados.x + lados.y) * .12, .1, .45); float g = media * u_punto;
   if(!g_tapa && (v_forma == 0 || v_forma == 1 || v_forma == 3)){
     vec2 d2 = (dim * .5 - abs(q)) * pxs; float d = curva ? d2.y : min(d2.x, d2.y); if(v_forma == 1 && arriba) d = (v_semi.x - length(v_c.xz)) * min(pxs.x, pxs.y);
     tinta = max(tinta, clamp(g - d + .5, 0., min(1., g)));
@@ -361,10 +400,11 @@ void main(){
   vec3 c = mix(grabado, materia, cuanto);
   c = mix(c, mix(u_papel, vec3(luminancia(c)), .3), u_foco * .72 * (1. - v_resalte));
   float lejos = 1. - smoothstep(u_niebla.x, u_niebla.y, length(g_p));
-  // Lo suelto lleva contorno; lo que se repite mil veces, no, que se comería el papel.
-  // Lo que se repite no lleva contorno: solo la mitad de su arista que cae por fuera. En materia, nada.
-  float fuerza = v_copia > 0. ? min(.45, corto * .06 / u_densidad) / .85 * (1. - cuanto) : clamp(corto / (3. * u_densidad), .2, 1.);
-  o_color = vec4(c, 1.) * lejos; float pieza = v_dato.w; o_marca = vec4(v_resalte, (mod(pieza, 251.) + 4.) / 255., fuerza, fract(pieza * .618034) * .9 + .1);
+  // Lo que se repite no lleva contorno, que se comería el papel: solo la mitad de su arista que cae por fuera. En
+  // materia, nada.
+  float fuerza = v_copia > 0. ? media / ${(CONTORNO / 2).toFixed(2)} * (1. - cuanto) : 1.;
+  // Al mezclar, la opacidad dice cuánto queda de la superficie; lo que tapa en total ya lo han puesto las copias.
+  o_color = vec4(c * lejos, u_capa == 1 ? g_queda : lejos); vec2 cuerpo = numeroDe(v_quien.x); o_marca = vec4(v_resalte, cuerpo.x, fuerza, cuerpo.y);
 }`;
 
 export const PANTALLA = `#version 300 es
@@ -391,11 +431,12 @@ void main(){
 export const REUNIR = `#version 300 es
 precision highp float; precision highp sampler2D;
 in vec2 v_uv; uniform sampler2D u_color; uniform sampler2D u_marca; uniform sampler2D u_fondo; uniform sampler2D u_ao; uniform sampler2D u_tapa;
-uniform vec4 u_lente; uniform float u_conAo; uniform vec3 u_tinta; uniform vec3 u_resalte; uniform float u_perfil; uniform float u_materia; uniform float u_densidad; uniform vec2 u_borde; uniform vec4 u_sombra; uniform vec4 u_papel;
+uniform vec4 u_lente; uniform float u_conAo; uniform vec3 u_tinta; uniform vec3 u_resalte; uniform float u_perfil; uniform float u_materia; uniform float u_densidad; uniform float u_punto; uniform vec2 u_borde; uniform vec4 u_sombra; uniform vec4 u_papel;
 out vec4 o;
 ivec2 tope;
 float fondo(ivec2 q){ return texelFetch(u_fondo, clamp(q, ivec2(0), tope), 0).r; }
 bool mismo(vec4 a, vec4 b){ return abs(a.g - b.g) + abs(a.a - b.a) < .002; }
+float turno(vec4 m){ return m.g * 256. + m.a; }
 vec4 marca(ivec2 q);
 /* Si el cuerpo de al lado está delante. Un contacto sobresale de la placa una diezmilésima: con mirar lo lejos que
    queda cada uno no basta. La profundidad de un plano cambia por igual en cada píxel, así que se prolonga la superficie
@@ -404,7 +445,7 @@ vec4 marca(ivec2 q);
 bool delante(ivec2 q, ivec2 paso, vec4 aqui, vec4 otro){
   float suyo = fondo(q + paso), mio = fondo(q);
   if(mismo(marca(q + paso * 2), otro) && suyo * 2. - fondo(q + paso * 2) < mio - 5e-7) return true;
-  if(otro.g <= aqui.g) return false;
+  if(turno(otro) <= turno(aqui)) return false;
   return suyo < (mismo(marca(q - paso), aqui) ? mio * 2. - fondo(q - paso) : mio);
 }
 vec4 marca(ivec2 q){ return texelFetch(u_marca, clamp(q, ivec2(0), tope), 0); }
@@ -413,14 +454,20 @@ void main(){
   if(u_conAo > .001){ vec2 t = 1. / vec2(textureSize(u_ao, 0)); ao = 0.; for(int y = -1; y <= 1; y++) for(int x = -1; x <= 1; x++) ao += texture(u_ao, v_uv + vec2(x, y) * t * 1.1).r; ao /= 9.; }
   c.rgb *= mix(1., mix(1., ao, .8), u_conAo);
   // Cada cuerpo lleva su contorno por fuera, encima de lo que tiene detrás: como en la estampa.
-  vec4 aqui = marca(q); float contorno = 0., cerca = 0.; float ancho = .85 * u_densidad, g = u_perfil * u_densidad;
-  for(int i = 0; i < 16; i++){
-    float a = float(i) * .3927; vec2 dir = vec2(cos(a), sin(a));
-    for(int j = 0; j < 2; j++){
-      ivec2 paso = ivec2(round(dir * (ancho + (j == 0 ? -.45 : .45)))); if(paso == ivec2(0)) continue; vec4 m = marca(q + paso);
-      float suyo = m.b * (j == 0 ? 1. : .5); if(suyo > contorno && !mismo(m, aqui) && delante(q, paso, aqui, m)) contorno = suyo;
+  vec4 aqui = marca(q); float contorno = 0., cerca = 0.; float ancho = ${(CONTORNO / 2).toFixed(2)} * u_punto, g = u_perfil * u_densidad;
+  for(int i = 0; i < 8; i++){
+    float a = float(i) * .3927; vec2 dir = vec2(cos(a), sin(a)); float deUnLado = 0.;
+    for(int lado = 0; lado < 2; lado++, dir = -dir){
+      float este = 0.;
+      // A r píxeles del borde, una línea de ese ancho cubre lo que le quede después de los anteriores.
+      for(float r = 1.; r < min(ancho, 5.) + 1.; r++){
+        ivec2 paso = ivec2(round(dir * r)); vec4 m = marca(q + paso); float suyo = clamp(ancho * m.b - r + 1., 0., 1.);
+        if(suyo > este && !mismo(m, aqui) && delante(q, paso, aqui, m)) este = suyo;
+      }
+      if(u_perfil > 0.){ vec4 m = marca(q + ivec2(round(dir * g))); cerca = max(cerca, m.r * m.b); }
+      // En una rendija se juntan las líneas de los dos cuerpos.
+      deUnLado += este; contorno = max(contorno, min(1., deUnLado));
     }
-    if(u_perfil > 0.){ vec4 m = marca(q + ivec2(round(dir * g))); cerca = max(cerca, m.r * m.b); }
   }
   contorno *= mix(1., .16, u_materia); c = c * (1. - contorno) + vec4(u_tinta, 1.) * contorno * mix(1., max(c.a, .35), u_materia);
   if(u_perfil > 0.) c = mix(c, vec4(u_resalte, 1.), clamp(cerca - aqui.r, 0., 1.));
@@ -435,65 +482,92 @@ precision highp float; precision highp sampler2D;
 in vec2 v_uv; uniform sampler2D u_suma; out vec4 o;
 void main(){ o = clamp(texture(u_suma, v_uv), 0., 1.); }`;
 
-/** La letra impresa en las piezas. */
-/** Cuánto sobresale de la letra lo que se aclara o se oscurece debajo de ella, en altos de letra. */
-export const HOLGURA_DE_LETRA = 0.35;
-/** Lo que se suma al número de la tinta en el cuadro que va debajo del texto. */
+/** Cuánto sobresale de la letra el hueco que deja en el rayado de la estampa, en altos de letra. */
+export const HOLGURA_DE_LETRA = 0.2;
+/** Lo que se suma al número de la tinta en el cuadro de ese hueco, que va debajo del texto. */
 export const DEBAJO = 3;
+
+/**
+ * La letra impresa en las piezas. Se pinta al final, encima de la imagen acumulada, y no cambia nada de la cara: solo
+ * pone tinta. En el grabado es la de la página. En materia se mira de qué color está la cara en pantalla, con su luz y su
+ * sombra, y la tinta va negra sobre lo claro y blanca sobre lo oscuro.
+ */
 export const LETRA_VERTICES = `#version 300 es
 precision highp float; precision highp sampler2D;
-layout(location=0) in vec3 a_en; layout(location=1) in vec2 a_uv; layout(location=2) in vec3 a_normal; layout(location=3) in vec4 a_aparte; layout(location=4) in vec2 a_pieza;
-layout(location=5) in vec3 a_base;     // sobre qué va impresa: material, tono y dato que lleva encima
-layout(location=6) in vec4 a_rotulo;   // desde el centro del texto, y medio texto: en altos de letra
+layout(location=0) in vec3 a_en; layout(location=1) in vec2 a_uv; layout(location=2) in vec4 a_aparte; layout(location=3) in vec3 a_pieza;   // cuál es, con qué tinta va y de qué cuerpo es
+layout(location=4) in vec4 a_rotulo;   // desde el centro del texto, y medio texto: en altos de letra
+layout(location=5) in vec3 a_centro; layout(location=6) in vec3 a_lado; layout(location=7) in vec3 a_alto;   // en medio del texto, y de ahí a su derecha y a su borde de arriba
 uniform mat4 u_vp; uniform vec4 u_nivel; uniform vec4 u_encaje; uniform vec2 u_despiece; uniform sampler2D u_piezas; uniform vec3 u_centro; uniform vec3 u_haciaLuz; uniform vec4 u_desde;
-out vec3 v_rel; out vec2 v_uv; out vec3 v_n; out float v_fase; out vec2 v_rotulo; flat out vec2 v_medio; flat out vec3 v_base; flat out float v_tinta; flat out float v_resalte;
+out vec3 v_rel; out vec2 v_uv; out float v_fase; out vec2 v_rotulo; flat out vec2 v_medio; flat out float v_tinta; flat out float v_resalte; flat out vec2 v_cuerpo;
+flat out vec3 v_enMedio; flat out vec3 v_aLoAncho; flat out vec3 v_aLoAlto;   // el texto entero, en la imagen: de 0 a 1 y con su profundidad
+${NUMERO_DE_CUERPO}
 vec3 girar(vec3 v, vec4 q){ return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
+vec3 visto(vec3 p){ return girar(p, u_encaje) * u_nivel.w + u_nivel.xyz; }
+vec3 enLaImagen(vec3 p){ vec4 q = u_vp * vec4(visto(p), 1.); return q.xyz / max(q.w, 1e-6) * .5 + .5; }
 void main(){
   float t = clamp(u_despiece.x * u_despiece.y - a_aparte.w, 0., 1.); int pieza = int(a_pieza.x);
-  vec3 p = a_en + a_aparte.xyz * t * t * (3. - 2. * t) + texelFetch(u_piezas, ivec2(pieza, 1), 0).xyz; v_rel = girar(p, u_encaje) * u_nivel.w + u_nivel.xyz;
-  v_uv = a_uv; v_n = girar(a_normal, u_encaje); v_tinta = a_pieza.y; v_base = a_base; v_rotulo = a_rotulo.xy; v_medio = a_rotulo.zw; v_resalte = texelFetch(u_piezas, ivec2(pieza, 0), 0).x; v_fase = u_desde.w > 0. ? clamp(length(v_rel - u_desde.xyz) / u_desde.w, 0., 1.) : .5 - .5 * clamp(dot(v_rel - u_centro, u_haciaLuz) / .3, -1., 1.);
-  gl_Position = u_vp * vec4(v_rel, 1.); gl_Position.z -= .00016 * gl_Position.w;
+  vec3 lleva = a_aparte.xyz * t * t * (3. - 2. * t) + texelFetch(u_piezas, ivec2(pieza, 1), 0).xyz; v_rel = visto(a_en + lleva);
+  v_enMedio = enLaImagen(a_centro + lleva); v_aLoAncho = enLaImagen(a_centro + a_lado + lleva) - v_enMedio; v_aLoAlto = enLaImagen(a_centro + a_alto + lleva) - v_enMedio;
+  v_uv = a_uv; v_tinta = a_pieza.y; v_rotulo = a_rotulo.xy; v_medio = a_rotulo.zw; v_resalte = texelFetch(u_piezas, ivec2(pieza, 0), 0).x;
+  v_fase = u_desde.w > 0. ? clamp(length(v_rel - u_desde.xyz) / u_desde.w, 0., 1.) : .5 - .5 * clamp(dot(v_rel - u_centro, u_haciaLuz) / .3, -1., 1.);
+  v_cuerpo = numeroDe(uint(a_pieza.z + .5) + 1u);
+  // Del revés no se lee: es la cara de atrás de una hoja.
+  gl_Position = v_aLoAncho.x * v_aLoAlto.y > v_aLoAncho.y * v_aLoAlto.x ? u_vp * vec4(v_rel, 1.) : vec4(2., 2., 2., 1.);
 }`;
-/**
- * En el grabado, la letra lleva la tinta de la página. En materia la decide lo que tiene debajo: oscura sobre lo claro
- * y clara sobre lo oscuro, sea de día o de noche. Se calcula cómo se ve la pieza en ese punto, con su luz y su sombra, y
- * se le da a la tinta lo que le falte para leerse. Si ni en negro ni en blanco se lee, la pieza se aclara o se oscurece
- * alrededor de la letra lo justo.
- */
+
 export const LETRA = `#version 300 es
-precision highp float; precision highp sampler2D; precision highp sampler2DShadow;
-in vec3 v_rel; in vec2 v_uv; in vec3 v_n; in float v_fase; in vec2 v_rotulo; flat in vec2 v_medio; flat in vec3 v_base; flat in float v_tinta; flat in float v_resalte;
-uniform vec4 u_corte; uniform float u_conCorte; uniform sampler2D u_atlas; uniform vec3 u_tinta; uniform vec3 u_acento; uniform vec3 u_papel; uniform float u_materia; uniform float u_foco;
-${LUZ}
-${MATERIA}
-layout(location=0) out vec4 o_color; layout(location=1) out vec4 o_marca;
+precision highp float; precision highp sampler2D;
+in vec3 v_rel; in vec2 v_uv; in float v_fase; in vec2 v_rotulo; flat in vec2 v_medio; flat in float v_tinta; flat in float v_resalte; flat in vec2 v_cuerpo;
+flat in vec3 v_enMedio; flat in vec3 v_aLoAncho; flat in vec3 v_aLoAlto;
+uniform vec4 u_corte; uniform float u_conCorte; uniform sampler2D u_atlas; uniform sampler2D u_suma; uniform sampler2D u_fondo; uniform sampler2D u_marca;
+uniform vec3 u_tinta; uniform vec3 u_acento; uniform vec3 u_papel; uniform vec3 u_dato; uniform float u_materia; uniform float u_foco;
+out vec4 o_color;
 const float RAZON = 5.;                // contraste que se busca; la norma pide 4,5
-const float LO_MAS_OSCURO = .215;      // con menos claridad que esta, ni el negro se lee encima
-const float LO_MAS_CLARO = .13;        // con más, haría falta un blanco que deslumbra
-float enPantalla(float x){ return aPantalla(vec3(x)).x; }
+const float MEDIO = .179;              // sobre esta claridad, el negro y el blanco se leen igual de bien: a 4,58
+float luminancia(vec3 c){ return dot(c, vec3(.2126, .7152, .0722)); }
+vec3 aPantalla(vec3 c){ return mix(c * 12.92, 1.055 * pow(max(c, 0.), vec3(1. / 2.4)) - .055, step(.0031308, c)); }
+vec3 deLaPantalla(vec3 c){ return mix(c / 12.92, pow((c + .055) / 1.055, vec3(2.4)), step(.04045, c)); }
+/* Si lo que se ve en un punto de la imagen es el cuerpo de esta letra. Entre dos hojas pegadas no hay ni un píxel, y
+   por la distancia no se sabe cuál es cuál. */
+bool esSuyo(vec2 uv){ vec2 m = texture(u_marca, uv).ga; return abs(m.x - v_cuerpo.x) + abs(m.y - v_cuerpo.y) < .002; }
+/* Si algo se pone delante: el mismo cuerpo, doblado por encima, u otro. A otro le basta con estar igual de lejos. */
+bool tapa(vec3 donde, float roce){ return texture(u_fondo, donde.xy).r < donde.z + (esSuyo(donde.xy) ? -roce : roce); }
+/* Lo clara que está la cara en un punto de la imagen, y si lo que se ve ahí es ella. */
+vec2 mirar(vec3 donde, float roce){
+  if(any(lessThan(donde.xy, vec2(0.))) || any(greaterThan(donde.xy, vec2(1.)))) return vec2(0.);
+  vec4 c = texture(u_suma, donde.xy); float ve = esSuyo(donde.xy) && !tapa(donde, roce) && c.a >= .05 ? 1. : 0.;
+  return vec2(luminancia(deLaPantalla(clamp(c.rgb / max(c.a, .05), 0., 1.))), 1.) * ve;
+}
 void main(){
+  float z = gl_FragCoord.z; vec2 cae = vec2(dFdx(z), dFdy(z)); float roce = (abs(cae.x) + abs(cae.y)) * 1.5 + 2e-6; float a = texture(u_atlas, v_uv, -.6).a;
   if(u_conCorte > .5 && dot(u_corte.xyz, v_rel) + u_corte.w > 0.) discard;
-  float cuanto = smoothstep(0., 1., clamp(u_materia * 1.7 - v_fase * .7, 0., 1.)); bool debajoDeElla = v_tinta > ${DEBAJO - 0.5};
-  float a = debajoDeElla ? cuanto * (1. - smoothstep(0., ${HOLGURA_DE_LETRA}, length(max(abs(v_rotulo) - v_medio, 0.)))) : texture(u_atlas, v_uv).a; if(a < .01) discard;
-  bool delDato = v_tinta > .5 && v_tinta < 1.5; vec3 c = delDato ? u_acento : u_tinta; vec3 fondo = vec3(0.); float cubre = 0.;
-  if(cuanto > 0.){
-    int m = int(v_base.x + .5); vec4 m0 = u_mat[m * 3], m1 = u_mat[m * 3 + 1]; float luz = v_base.z; if(m == ${N - 1}) luz = 1.;
-    vec3 color = mix(conTono(m0.rgb, v_base.y), u_dato, luz); float metal = m0.a * (1. - luz); float rug = mix(m1.x, .5, luz);
-    vec3 n = normalize(v_n); float nl = max(dot(n, u_solDir), 0.); float s = nl > 0. ? directa(v_rel, n) : 1.;
-    vec3 debajo = alumbrar(v_rel, n, nl, s, color, metal, rug, m1.z * step(luz, .5), v_base.y) + delDatoDeAlLado(v_rel, n, color, luz) + u_dato * luz * .5;
-    debajo = clamp(neutro(debajo), 0., 1.); float b = luminancia(debajo); vec3 tinta;
-    if(luminancia(color) + luz * .2 > .24){                      // sobre lo claro, oscura
-      fondo = clamp(mix(vec3(.8), debajo * .8 / max(b, .02), .5), 0., 1.); float e = enPantalla(b);
-      cubre = clamp((enPantalla(LO_MAS_OSCURO) - e) / max(enPantalla(luminancia(fondo)) - e, .01), 0., 1.);
-      float tope = (max(b, LO_MAS_OSCURO) + .05) / RAZON - .05;
+  float cuanto = smoothstep(0., 1., clamp(u_materia * 1.7 - v_fase * .7, 0., 1.)); bool esHueco = v_tinta > ${DEBAJO - 0.5};
+  // En la estampa, la serigrafía de un chip se lee por el hueco que deja en el rayado.
+  if(esHueco) a = (1. - cuanto) * smoothstep(${HOLGURA_DE_LETRA.toFixed(2)}, ${(HOLGURA_DE_LETRA * 0.7).toFixed(2)}, length(max(abs(v_rotulo) - v_medio, 0.)));
+  if(a < .01) discard;
+  vec2 px = 1. / vec2(textureSize(u_suma, 0)); vec2 uv = gl_FragCoord.xy * px; if(tapa(vec3(uv, z), roce)) discard; float libre = 0.; vec2 aqui = mirar(vec3(uv, z), roce);
+  for(int i = 0; i < 8; i++){
+    float g = float(i) * .7854; vec2 d = vec2(cos(g), sin(g)); vec2 al = mirar(vec3(uv + d * 2.5 * px, z + dot(cae, d * 2.5)), roce); aqui += al;
+    libre += tapa(vec3(uv + d * px, z + dot(cae, d)), roce) ? 0. : .125;
+  }
+  a *= libre * texelFetch(u_suma, ivec2(gl_FragCoord.xy), 0).a; if(a < .004) discard;
+  if(esHueco){ o_color = vec4(u_papel, 1.) * a; return; }
+  bool delDato = v_tinta > .5 && v_tinta < 1.5; vec3 c = delDato ? u_acento : u_tinta;
+  if(cuanto > 0. && aqui.y > 0.){
+    float b = aqui.x / aqui.y; vec2 todo = vec2(0.);
+    for(int i = -3; i <= 3; i++) for(int j = -1; j <= 1; j++) todo += mirar(v_enMedio + v_aLoAncho * float(i) * .32 + v_aLoAlto * float(j) * .8, roce * 2.);
+    // Manda el texto entero, para que un brillo no parta una palabra. Un borde de sombra sí la parte, porque a un lado
+    // solo se lee en negro y al otro solo en blanco.
+    bool claro = todo.y < .5 ? b > MEDIO : todo.x / todo.y > MEDIO ? b > .165 : b > .195; vec3 tinta;
+    if(claro){
+      float tope = max((b + .05) / RAZON - .05, 0.);
       tinta = delDato ? u_dato * min(.1, tope) / luminancia(u_dato) : vec3(.88, .96, 1.3) * min(.012, tope);
-    } else {                                                     // y sobre lo oscuro, clara
-      cubre = clamp(1. - enPantalla(LO_MAS_CLARO) / max(enPantalla(b), .01), 0., 1.);
-      tinta = delDato ? u_dato : vec3(.97, 1., 1.05) * (.34 + .3 * s); float l = luminancia(tinta);
-      tinta = mix(tinta, vec3(1.), clamp((RAZON * (min(b, LO_MAS_CLARO) + .05) - .05 - l) / (1. - l), 0., 1.));
+    } else {
+      tinta = delDato ? u_dato : vec3(.97, 1., 1.05) * min(.34 + 6. * b, .64); float l = luminancia(tinta);
+      tinta = mix(tinta, vec3(1.), clamp((RAZON * (b + .05) - .05 - l) / (1. - l), 0., 1.));
     }
-    c = mix(c, aPantalla(clamp(tinta, 0., 1.)), cuanto); fondo = aPantalla(fondo);
+    c = mix(c, aPantalla(clamp(tinta, 0., 1.)), cuanto);
   }
   float apaga = u_foco * (1. - v_resalte); c = mix(c, u_papel, apaga * .6);
-  o_color = debajoDeElla ? vec4(fondo, 1.) * a * cubre * (1. - apaga * .72) : vec4(c, 1.) * a; o_marca = vec4(0.);
+  o_color = vec4(c, 1.) * a;
 }`;

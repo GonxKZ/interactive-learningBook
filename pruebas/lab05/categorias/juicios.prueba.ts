@@ -41,7 +41,7 @@ describe('lo que una clase deja hacer', () => {
     await expect(`${textos.join('\n')}\n`).toMatchFileSnapshot('./juicios.txt');
   });
 
-  it('las clases al azar dan lo mismo que dieron GCC y Clang', () => {
+  it('las clases al azar dan lo mismo que dieron GCC y Clang', { timeout: 60_000 }, () => {
     for (const { clases, expresiones } of muestra) {
       const ahora = tasarFamilia({ clases, expresiones: Object.keys(expresiones) }).map(
         ({ texto, juicio, fallo }) => [

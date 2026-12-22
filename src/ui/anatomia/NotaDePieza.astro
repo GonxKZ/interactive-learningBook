@@ -1,0 +1,108 @@
+---
+/**
+ * El papelito de una pieza: qué es, por qué está, qué pasaría sin ella y con cuáles está unida. Un enlace a
+ * otra pieza lleva a su papelito.
+ */
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import type { IndiceDeAnatomia, Pieza } from '#dominio/anatomia/anatomia.ts';
+import { LECTURAS } from '#dominio/anatomia/relacion.ts';
+import { FICHAS_EPISTEMICAS } from '#dominio/epistemologia/categoria.ts';
+import { alcanceDe } from '../editorial/alcance.ts';
+import { Marcado } from '../texto/Marcado.tsx';
+
+interface Props {
+  pieza: Pieza;
+  indice: IndiceDeAnatomia;
+  /** «línea 3» o «líneas 1 a 6»: para quien lee las notas seguidas, sin poder tocar. */
+  lugar: string;
+  idDe: (pieza: string) => string;
+}
+
+const { pieza, indice, lugar, idDe } = Astro.props;
+const { queEs, porQue, detalle = [], sinElla, categoria, cita } = pieza;
+const id = idDe(pieza.id);
+const nombreDe = (otra: string): string => indice.pieza(otra)?.nombre ?? '';
+const vinculos = indice.vinculos(pieza.id).flatMap(({ relacion, sentido, otra, lamina }) => {
+  if (lamina !== null) return [];
+  const { directa, inversa } = LECTURAS[relacion.tipo];
+  return [{ otra, verbo: sentido === 'sale' ? directa : inversa, explicacion: relacion.explicacion }];
+});
+const madre = indice.ancestros(pieza.id)[0];
+
+const alcance = alcanceDe(Astro.locals);
+const obra = cita === undefined ? undefined : alcance?.libro.biblioteca.recursos.get(cita.recurso);
+if (alcance !== null && obra !== undefined) {
+  alcance.numerar(obra.id);
+  alcance.incluir(`recurso:${obra.id}`);
+}
+---
+
+<li class="papelito" id={id} data-nota={pieza.id}>
+  <p class="papelito__nombre">
+    <span data-nombre>
+      <Marcado texto={pieza.nombre} />
+    </span>
+    <span class="papelito__lugar">{lugar}</span>
+  </p>
+  <p id={`${id}-que-es`} data-que-es>
+    <Marcado texto={queEs} />
+  </p>
+  <p>
+    <b>Por qué está.</b> <Marcado texto={porQue} />
+  </p>
+  {detalle.map((parrafo) => (
+    <p>
+      <Marcado texto={parrafo} />
+    </p>
+  ))}
+  {sinElla !== undefined && (
+    <p>
+      <b>Si faltara.</b> <Marcado texto={sinElla} />
+    </p>
+  )}
+  {vinculos.length > 0 && (
+    <ul class="papelito__vinculos">
+      {vinculos.map(({ otra, verbo, explicacion }) => (
+        <li data-vinculo>
+          <span class="papelito__verbo">{verbo}</span>{' '}
+          <a href={`#${idDe(otra)}`} data-ir={otra}>
+            <Marcado texto={nombreDe(otra)} />
+          </a>
+          <span class="papelito__explicacion">
+            <Marcado texto={explicacion} />
+          </span>
+        </li>
+      ))}
+    </ul>
+  )}
+  <p class="papelito__pie">
+    {/* Al tocar un trozo, aquí se dice qué pieza lo rodea en ese sitio. */}
+    <span data-dentro hidden={madre === undefined}>
+      {madre !== undefined && (
+        <>
+          Dentro de{' '}
+          <a href={`#${idDe(madre.id)}`} data-ir={madre.id}>
+            <Marcado texto={madre.nombre} />
+          </a>
+        </>
+      )}
+    </span>
+    <span>
+      {FICHAS_EPISTEMICAS[categoria].etiqueta}
+      {cita !== undefined && obra !== undefined && (
+        <>
+          {': '}
+          <a
+            href={direccionDe(`recurso:${cita.recurso}`, import.meta.env.BASE_URL)}
+            data-abre={`recurso:${cita.recurso}`}
+            data-elemento={`recurso:${cita.recurso}`}
+            data-lugar={cita.lugar}
+          >
+            {obra.titulo}
+          </a>
+          , <Marcado texto={cita.lugar} />
+        </>
+      )}
+    </span>
+  </p>
+</li>

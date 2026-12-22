@@ -1,0 +1,32 @@
+{
+  "id": "memoria-virtual/permisos",
+  "titulo": "Tres accesos que la MMU rechaza",
+  "archivos": ["escribe.c", "ejecuta.c", "lee.c"],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar los tres pidiendo avisos",
+      "orden": "for p in escribe ejecuta lee; do gcc -std=c23 -Wall -Wextra $p.c -o $p; done; ls",
+      "espera": { "clase": "exito", "salida": { "contiene": "escribe.c" } }
+    },
+    {
+      "id": "escribe",
+      "titulo": "Escribir donde solo se puede leer",
+      "orden": "./escribe",
+      "espera": { "clase": "muere-por", "senal": "SIGSEGV" }
+    },
+    {
+      "id": "ejecuta",
+      "titulo": "Ejecutar un byte que es un dato",
+      "orden": "./ejecuta",
+      "espera": { "clase": "muere-por", "senal": "SIGSEGV" }
+    },
+    {
+      "id": "lee",
+      "titulo": "Leer en mitad del hueco",
+      "orden": "./lee",
+      "espera": { "clase": "muere-por", "senal": "SIGSEGV" }
+    }
+  ],
+  "determinista": true
+}

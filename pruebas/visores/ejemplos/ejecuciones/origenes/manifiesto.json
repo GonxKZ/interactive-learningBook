@@ -1,0 +1,19 @@
+{
+  "id": "ejecuciones/origenes",
+  "titulo": "Valores que podrían venir de dos sitios",
+  "archivos": ["origenes.cpp"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "g++ -std=c++20 -Wall -Wextra -g -O0 origenes.cpp -o origenes && ./origenes",
+      "espera": { "clase": "exito", "salida": { "contiene": "Paso 1: 1" } }
+    }
+  ],
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "cpp",
+    "preparar": "g++ -std=c++20 -Wall -Wextra -g -O0 origenes.cpp -o origenes",
+    "programa": "./origenes"
+  }
+}

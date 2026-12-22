@@ -335,7 +335,7 @@ describe('las preguntas de las escenas', () => {
   it('se contestan con las cifras que salen del motor', () => {
     expect(respuesta(cincoALaVez)).toEqual([
       'En el 9',
-      expect.stringContaining('9 ciclos en total. De una en una son 25.'),
+      expect.stringContaining('En total, 9 ciclos. De una en una son 25.'),
     ]);
     expect(respuesta(elDatoAunNoEsta)).toEqual([
       '6, dos por cada una',
@@ -347,7 +347,7 @@ describe('las preguntas de las escenas', () => {
     expect(respuesta(unaMemoriaParaDos)).toEqual(['2', expect.stringContaining('12 ciclos en vez de 10')]);
     expect(respuesta(elSaltoQueVaciaLaTuberia)).toEqual([
       '2',
-      expect.stringContaining('al final tardan 10 y 10'),
+      expect.stringContaining('Al final tardan 10 y 10'),
     ]);
   });
 

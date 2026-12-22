@@ -141,6 +141,8 @@ function ficha(una: Expresion, lugar: number, { mirada, desplegada }: Estado): r
       giro: [58, 0, 0],
       material: 'papel',
       tono: 0.3,
+      // La que se coge se enciende. El hilo alumbra a las de al lado, y sin esto parecerían escogidas ellas.
+      luz: cogida ? 1 : 0,
       aparte: [0, 1.2, -1.2],
       turno: TURNOS.fichas,
       impresos: [{ texto: codigo, en: [0, 0], cuerpo: 0.44, letra: 'codigo' }],
@@ -156,7 +158,7 @@ function ficha(una: Expresion, lugar: number, { mirada, desplegada }: Estado): r
       // Salta por encima de las filas que tenga delante en vez de atravesarlas.
       arco: cogida ? 1.2 : 0,
       material: 'papel',
-      luz: cogida ? 1 : 0,
+      luz: cogida ? 0.35 : 0,
       turno: TURNOS.fichas,
     },
   ];

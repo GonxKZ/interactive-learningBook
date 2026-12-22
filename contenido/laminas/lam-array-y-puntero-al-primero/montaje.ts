@@ -203,6 +203,8 @@ function ficha({ id, codigo, byte }: Expresion, lugar: number, { mirada }: Estad
     giro: [FICHA.inclinada, 0, 0],
     material: 'papel',
     tono: 0.3,
+    // La que se coge se enciende. El hilo alumbra a las de al lado, y sin esto parecerían escogidas ellas.
+    luz: cogida ? 1 : 0,
     aparte: [0, 1.2, -1.2],
     turno: TURNOS.fichas,
     impresos: [{ texto: codigo, en: [0, 0], cuerpo: 0.45, letra: 'codigo' }],
@@ -210,12 +212,14 @@ function ficha({ id, codigo, byte }: Expresion, lugar: number, { mirada }: Estad
   if (byte === null) return [papel];
   const dentro = byte < ARRAY;
   const pie: V3 = [
-    xDe(byte) + (dentro ? 0.08 : 0.35),
+    xDe(byte) + (dentro ? 0.08 : 0.75),
     dentro ? MESA + TARJETA.alto : 0.03,
-    -TARJETA.fondo / 2,
+    dentro ? -TARJETA.fondo / 2 : -0.55,
   ];
   // El hilo sale del canto de abajo, para no tachar lo que pone en la ficha.
-  return [papel, hilo(`hilo-${id}`, pieza, pie, [x, y - 0.42, z + 0.27], cogida)];
+  const suelto = hilo(`hilo-${id}`, pieza, pie, [x, y - 0.42, z + 0.27], cogida);
+  // El que va más allá del final llega al borde del marco por fuera del cartón, que si no lo taparía.
+  return [papel, { ...suelto, luz: cogida ? 0.35 : 0, arco: cogida && !dentro ? 0.15 : 0 }];
 }
 
 /** Lo que abarca aquello a lo que se apunta, estirado delante del array. */

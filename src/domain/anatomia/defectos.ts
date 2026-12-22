@@ -5,7 +5,7 @@
  * existe, y estar unida a algo; y el dibujo entero tiene que saber contar al menos un proceso.
  */
 import type { IdPieza } from '../compartido/identificadores.ts';
-import type { Anatomia, Pieza, Recorrido } from './anatomia.ts';
+import type { Anatomia, Lugar, Pieza, Recorrido, Tramo } from './anatomia.ts';
 import { LECTURAS } from './relacion.ts';
 import type { Relacion } from './relacion.ts';
 
@@ -18,6 +18,7 @@ export function defectosDeAnatomia(anatomia: Anatomia): readonly string[] {
   const porId = new Map(anatomia.piezas.map((pieza) => [pieza.id, pieza]));
   return [
     ...defectosDePiezas(anatomia, porId),
+    ...defectosDeMedidas(anatomia.piezas, porId),
     ...defectosDeRelaciones(anatomia, porId),
     ...defectosDeRecorridos(anatomia.recorridos, porId),
   ];
@@ -67,6 +68,41 @@ function defectosDePiezas({ piezas, relaciones }: Anatomia, porId: PorId): reado
     if (!relacionadas.has(id) && !contenedoras.has(id)) defectos.push(`«${id}» no se relaciona con nada`);
     if (familia !== undefined && !(Number.isInteger(familia.cuantas) && familia.cuantas > 1)) {
       defectos.push(`«${id}» representa a una familia de ${familia.cuantas}`);
+    }
+    return defectos;
+  });
+}
+
+/** Un tramo con sus extremos como enteros exactos: una dirección no cabe siempre en un `number`. */
+function extremosDe({ desde, hasta }: Tramo): readonly [bigint, bigint] | null {
+  const entero = (lugar: Lugar): boolean =>
+    typeof lugar === 'number' ? Number.isSafeInteger(lugar) && lugar >= 0 : /^0x[0-9a-f]+$/iu.test(lugar);
+  return entero(desde) && entero(hasta) ? [BigInt(desde), BigInt(hasta)] : null;
+}
+
+/** Cantidades y tramos que el dibujo no podría enseñar a escala sin mentir. */
+function defectosDeMedidas(piezas: readonly Pieza[], porId: PorId): readonly string[] {
+  return piezas.flatMap((pieza, i) => {
+    const { id, padre, cabida = [], ocupa } = pieza;
+    const defectos = cabida
+      .filter(({ cuantos, de }) => !(Number.isSafeInteger(cuantos) && cuantos > 0) || vacio(de))
+      .map(({ cuantos, de }) => `En «${id}» caben ${cuantos} «${de}»`);
+    if (ocupa === undefined) return defectos;
+    const suyo = extremosDe(ocupa);
+    if (suyo === null || suyo[0] > suyo[1] || vacio(ocupa.regla)) {
+      return [...defectos, `«${id}» ocupa de ${ocupa.desde} a ${ocupa.hasta} de «${ocupa.regla}»`];
+    }
+    const enLaMismaRegla = (otra: Pieza | undefined): readonly [bigint, bigint] | null =>
+      otra?.ocupa?.regla === ocupa.regla ? extremosDe(otra.ocupa) : null;
+    const madre = enLaMismaRegla(porId.get(padre ?? ''));
+    if (madre !== null && (suyo[0] < madre[0] || suyo[1] > madre[1])) {
+      defectos.push(`«${id}» ocupa más de lo que ocupa «${padre}», que la contiene`);
+    }
+    for (const hermana of piezas.slice(i + 1)) {
+      const otro = hermana.padre === padre ? enLaMismaRegla(hermana) : null;
+      if (otro !== null && suyo[0] <= otro[1] && otro[0] <= suyo[1]) {
+        defectos.push(`«${id}» y «${hermana.id}» ocupan el mismo trozo de «${ocupa.regla}»`);
+      }
     }
     return defectos;
   });

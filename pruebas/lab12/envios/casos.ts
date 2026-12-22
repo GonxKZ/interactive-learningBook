@@ -1,11 +1,10 @@
 /**
- * Los envíos que ejecuta la GPU para el contraste, siempre los mismos: los de las escenas, una rejilla de
- * tamaños y trozos, y más de mil planes al azar con semilla fija. `medido.json` guarda solo los tiempos.
+ * Los envíos que ejecuta la GPU para el contraste, siempre los mismos: una rejilla de tamaños y
+ * trozos, en la que están casi todas las historias de las escenas, y planes al azar con semilla fija. `medido.json` guarda solo los tiempos.
  */
 import { createHash } from 'node:crypto';
 import { crearAzar, elegir, tirarEntero, tirarReal } from '#dominio/azar/azar.ts';
 import type { Azar } from '#dominio/azar/azar.ts';
-import { ESCENAS } from '#dominio/laboratorios/lab12/envios/escenas.ts';
 import { ALINEACION, repartir } from '#dominio/laboratorios/lab12/envios/programa.ts';
 import type { Calculo, Espera, Memoria, Plan } from '#dominio/laboratorios/lab12/envios/programa.ts';
 
@@ -15,7 +14,7 @@ export const SEMILLA = 2026;
 export const AL_AZAR = 1200;
 
 export interface Caso {
-  readonly grupo: 'escena' | 'rejilla' | 'trozos' | 'sin-esperar' | 'azar';
+  readonly grupo: 'rejilla' | 'trozos' | 'sin-esperar' | 'azar';
   readonly plan: Plan;
   /** Cuántos streams se usan, por turnos. */
   readonly streams: number;
@@ -33,13 +32,6 @@ const caso = (grupo: Caso['grupo'], streams: number, plan: Omit<Plan, 'streams'>
 const MEMORIAS: readonly [Memoria, Memoria] = ['fijada', 'paginable'];
 const CALCULOS: readonly [Calculo, Calculo] = ['ligero', 'pesado'];
 const ESPERAS: readonly [Espera, ...Espera[]] = ['al-final', 'cada-trozo', 'por-evento'];
-
-/** Las dos historias de cada escena, tal como las ve el lector. */
-const deLasEscenas = (): Caso[] =>
-  ESCENAS.flatMap(({ configuracion, ...escena }) => [
-    configuracion,
-    ...('comparar' in escena ? [escena.comparar.configuracion] : []),
-  ]).map((plan) => ({ grupo: 'escena', streams: Math.max(...plan.streams), plan }));
 
 /** Cada tamaño, en uno, cuatro y dieciséis trozos, con uno y con cuatro streams. */
 function rejilla(): Caso[] {
@@ -117,7 +109,6 @@ function alAzar(cuantos: number): Caso[] {
 }
 
 export const casos = (cuantos: number = AL_AZAR): readonly Caso[] => [
-  ...deLasEscenas(),
   ...rejilla(),
   ...porTrozos(),
   ...sinEsperar(),

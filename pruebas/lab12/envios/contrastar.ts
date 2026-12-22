@@ -15,12 +15,12 @@ import { writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { format, resolveConfig } from 'prettier';
 import { z } from 'zod';
-import type { Medicion } from '#dominio/evidencia/evidencia.ts';
 import { interpolar } from '#dominio/laboratorios/lab12/comun/serie.ts';
 import type { Serie } from '#dominio/laboratorios/lab12/comun/serie.ts';
 import type { MedidasDeEnvios } from '#dominio/laboratorios/lab12/envios/maquina.ts';
 import { compilar, ejecutar, entorno, herramientas, huella, mediana } from '../comun/gpu.ts';
 import { AL_AZAR, SEMILLA, casos, huellaDeLosCasos, linea } from './casos.ts';
+import { medicionDe } from './medicion.ts';
 import { trazar } from './traza.ts';
 import type { Trazado } from './traza.ts';
 
@@ -307,52 +307,20 @@ const tiempos = lineas.map((texto, i) => {
 });
 if (tiempos.length !== lista.length) throw new Error(`Faltan planes: ${tiempos.length} de ${lista.length}`);
 
-const fuente = huella(TUBERIA);
-const medio = entorno(versiones, OPCIONES.join(' '), AISLAMIENTO);
-await guardar(
-  new URL('./medido.json', import.meta.url),
-  JSON.stringify({
-    programa: 'tuberia.cu',
-    huella: fuente,
-    huellaDeLosParametros: huella(PARAMETROS),
-    herramientas: versiones,
-    entorno: medio,
-    semilla: SEMILLA,
-    alAzar: Number(values.azar),
-    huellaDeLosCasos: huellaDeLosCasos(lista),
-    ns: tiempos.map(({ repeticiones }) => repeticiones.map(({ ns }) => ns)),
-    mhz: tiempos.map(({ repeticiones }) => repeticiones.map(({ mhz }) => mhz)),
-    viejos: tiempos.map(({ viejos }) => viejos),
-  }),
-  'json',
-);
+const medido = {
+  programa: 'tuberia.cu',
+  huella: huella(TUBERIA),
+  huellaDeLosParametros: huella(PARAMETROS),
+  herramientas: versiones,
+  entorno: entorno(versiones, OPCIONES.join(' '), AISLAMIENTO),
+  semilla: SEMILLA,
+  alAzar: Number(values.azar),
+  huellaDeLosCasos: huellaDeLosCasos(lista),
+  ns: tiempos.map(({ repeticiones }) => repeticiones.map(({ ns }) => ns)),
+  mhz: tiempos.map(({ repeticiones }) => repeticiones.map(({ mhz }) => mhz)),
+  viejos: tiempos.map(({ viejos }) => viejos),
+};
+await guardar(new URL('./medido.json', import.meta.url), JSON.stringify(medido), 'json');
 
-const curva = (calculo: 'ligero' | 'pesado') => {
-  const [primero, ...resto] = lista.flatMap(({ grupo, plan }, i) => {
-    const [una, ...otras] = tiempos[i]?.repeticiones ?? [];
-    return grupo === 'trozos' && plan.calculo === calculo && una !== undefined
-      ? [{ x: plan.trozos, repeticiones: [una.ns, ...otras.map(({ ns }) => ns)] as const }]
-      : [];
-  });
-  if (primero === undefined) throw new Error('No se ha medido la curva de los trozos');
-  return [primero, ...resto] as const;
-};
-const medicion: Medicion = {
-  id: 'streams-y-grafos/tiempo-por-trozos',
-  huella: fuente,
-  pregunta: '¿Cuánto se tarda en subir, calcular y bajar los mismos 16 MiB partidos en más y más trozos?',
-  magnitud: 'Tiempo total',
-  unidad: 'ns',
-  variable: 'Trozos, repartidos entre 4 streams',
-  entorno: medio,
-  series: [
-    { nombre: 'Kernel de 16 vueltas por elemento', puntos: curva('ligero') },
-    { nombre: 'Kernel de 2048 vueltas por elemento', puntos: curva('pesado') },
-  ],
-  amenazas: [
-    'El reloj de la GPU cambia con la carga y la temperatura, y con él lo que tardan los kernels; las copias dependen del enlace PCIe y apenas cambian.',
-    'El procesador comparte la máquina con otros programas: con cientos de trozos, lo que tardan las llamadas pesa tanto como la GPU.',
-  ],
-};
-await guardar(new URL('./medidas.json', import.meta.url), JSON.stringify(medicion), 'json');
+await guardar(new URL('./medidas.json', import.meta.url), JSON.stringify(medicionDe(medido)), 'json');
 process.stdout.write('Guardados medidas.ts, medido.json y medidas.json.\n');

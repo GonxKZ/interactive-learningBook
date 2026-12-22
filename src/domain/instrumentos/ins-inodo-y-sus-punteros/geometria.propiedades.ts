@@ -1,5 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { expect } from 'vitest';
+import { casos } from '#dominio/compartido/_pruebas/casos.ts';
 import { bloquesQueGasta, mayorArchivo, rutaDelTrozo, trozoDe } from './geometria.ts';
 
 const bloque = fc.constantFrom(1024, 2048, 4096);
@@ -27,7 +28,7 @@ function contarUnoAUno(tamano: number, bytes: number): number {
   return vistos.size;
 }
 
-test.prop([bloque, fc.integer({ min: 0, max: 80_000_000 })], { numRuns: 30 })(
+test.prop([bloque, fc.integer({ min: 0, max: 80_000_000 })], { numRuns: casos(30) })(
   'los bloques de punteros son los que salen al contarlos uno a uno',
   (bytes, tamano) => {
     expect(bloquesQueGasta(tamano, bytes)).toEqual({

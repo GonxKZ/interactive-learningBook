@@ -1,0 +1,44 @@
+{
+  "id": "formas-de-llegar-a-un-objeto/crece",
+  "huella": "ac1d8029d684238c44cdf33eb480d3953e610d242998ff05b38fd4cd49d08fd9",
+  "huellas": {
+    "manifiesto": "d9c8c98b43d283491f9be0c7e5f6c17875a2530e9d4f085d85804594977cb8c4",
+    "archivos": [
+      {
+        "nombre": "crece.c",
+        "huella": "468c587c6b9ec2dcf5b9ad1170fec638c97679a04b60e9359370a8b81ca00a38"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T08:03:44.143Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 41.82
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra crece.c -o crece && ./crece",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la partícula 2 va a 3\n",
+      "errores": ""
+    },
+    {
+      "id": "asan",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -fsanitize=address crece.c -o crece && ./crece",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "=================================================================\n==‹pid›==ERROR: AddressSanitizer: heap-use-after-free on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x10›\nWRITE of size 4 at ‹A› thread T0\n    #0 ‹B-0x1› in frenar crece.c:28\n    #1 ‹B+0x213› in main crece.c:39\n    #2 ‹D› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #3 ‹D+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #4 ‹B-0x312› in _start (crece+0x1244) (BuildId: 84dd9b86eb08f420bdcf79be52dd15a197e8cf49)\n\n‹A› is located 20 bytes inside of 32-byte region [‹A-0x14›,‹A+0xc›)\nfreed by thread T0 here:\n    #0 ‹E› in free ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:51\n    #1 ‹B-0x155› in anadir crece.c:20\n    #2 ‹B+0x204› in main crece.c:38\n    #3 ‹D› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #4 ‹D+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #5 ‹B-0x312› in _start (crece+0x1244) (BuildId: 84dd9b86eb08f420bdcf79be52dd15a197e8cf49)\n\npreviously allocated by thread T0 here:\n    #0 ‹E+0x1210› in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:67\n    #1 ‹B+0xba› in main crece.c:32\n    #2 ‹D› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #3 ‹D+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #4 ‹B-0x312› in _start (crece+0x1244) (BuildId: 84dd9b86eb08f420bdcf79be52dd15a197e8cf49)\n\nSUMMARY: AddressSanitizer: heap-use-after-free crece.c:28 in frenar\nShadow bytes around the buggy address:\n  ‹A-0x2d4›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x254›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x1d4›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x154›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0xd4›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n=>‹A-0x54›: fa fa 00 00 00 fa fa fa fd fd[fd]fd fa fa fa fa\n  ‹A+0x2c›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0xac›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x12c›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x1ac›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x22c›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==‹pid›==ABORTING\n"
+    }
+  ]
+}

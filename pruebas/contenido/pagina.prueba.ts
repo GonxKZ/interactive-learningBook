@@ -194,6 +194,14 @@ test('unos dólares que no son una fórmula y una fórmula mal escrita', async (
   expect((await revisar('Mide $\\frac{1}{2$ metros.')).join('\n')).toMatch(/^1: .*no se puede dibujar/u);
 });
 
+test('un mito que no está, y uno que sí, dos veces', async () => {
+  expect(await revisar('Uno.\n\n<Mito n={6} />')).toEqual([]);
+  expect(await revisar('Uno.\n\n<Mito n={6} />\n\n<Mito n={6} />')).toEqual([
+    '5: <Mito n="6">: ya está en esta página',
+  ]);
+  expect(await revisar('Uno.\n\n<Mito n={9} />')).toEqual(['3: <Mito n="9">: no hay ningún mito 9']);
+});
+
 test('un tema reclamado lejos de su titular', async () => {
   expect(await revisar('## Uno\n\nTexto.\n\n<Desarrolla tema="ocultacion" />')).toEqual([
     'null: <Desarrolla tema="ocultacion">: no va justo debajo de un titular',
@@ -220,7 +228,8 @@ test('ningún componente de la página comprueba algo que la orden no mire', asy
       return COMPRUEBA.test(guion) ? [nombre] : [];
     }),
   );
-  // Las piezas y los recorridos de una lámina los comprueba la lectura del libro.
-  const aqui = [...Object.keys(DIBUJANTES), 'Lamina'].toSorted();
+  // Las piezas y los recorridos de una lámina los comprueba la lectura del libro. Que una disección exista también:
+  // lo prueba «dis-estatic», en hilos-sueltos.prueba.ts.
+  const aqui = [...Object.keys(DIBUJANTES), 'Diseccion', 'Lamina'].toSorted();
   expect(queComprueban.flat().toSorted()).toEqual(aqui);
 });

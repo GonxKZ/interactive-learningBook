@@ -4,7 +4,7 @@
  * El tamaño (244 × 244 mm) es el de una placa micro ATX. El procesador, los zócalos y las pistas están donde
  * suelen estar; el dibujo no copia ninguna placa concreta.
  */
-import type { Solido, V3 } from '#dominio/montaje/montaje.ts';
+import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import { azar, caja, cilindro, enFila, limitar } from './utiles.ts';
 
 export interface EstadoDeLaPlaca {
@@ -145,14 +145,15 @@ const FIJOS: readonly Solido[] = [
   }),
 ];
 
-export function placa({ entrada, procesador, bus, disipador }: EstadoDeLaPlaca): {
-  readonly metros: number;
-  readonly solidos: readonly Solido[];
-} {
+export function placa({ entrada, procesador, bus, disipador }: EstadoDeLaPlaca, memoria?: Montaje): Montaje {
   const esOrden = (i: number): boolean => i >= 20 && i < 44;
   const lejos = disipador * 420;
   return {
     metros: 1e-3,
+    pose: { mira: [0, 4, 0], distancia: 420, grados: -24, altura: 44 },
+    ...(memoria !== undefined && {
+      dentro: { pieza: 'modulo', en: MODULO_EN, giro: [90, 0, 0], montaje: memoria },
+    }),
     solidos: [
       ...FIJOS,
       // Encendido, la luz se le escapa por los lados.

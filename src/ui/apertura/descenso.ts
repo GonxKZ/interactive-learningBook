@@ -47,7 +47,10 @@ export interface Ejes {
 export function escalera(montaje: Montaje): readonly Escalon[] {
   const escalones: Escalon[] = [{ metros: montaje.metros, en: [0, 0, 0] }];
   for (let abajo = montaje.dentro; abajo !== undefined; abajo = abajo.montaje.dentro) {
-    escalones.push({ metros: abajo.montaje.metros, en: abajo.en });
+    const [x = 0, y = 0, z = 0] = abajo.giro ?? [];
+    if (y !== 0 || z !== 0 || (x !== 0 && x !== 90))
+      throw new RangeError('La cámara solo sabe bajar a un nivel derecho o puesto de pie');
+    escalones.push({ metros: abajo.montaje.metros, en: abajo.en, ...(x === 90 && { vuelca: true }) });
   }
   return escalones;
 }

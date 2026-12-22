@@ -28,7 +28,16 @@ const SOLAPA: Agregado = {
     { nombre: 'c', tipo: 'char' },
   ],
 };
-const TIPOS = [VACIA, PUNTO, UNION, BASE, SOLAPA];
+/** Un tipo que en C no existe porque no existe uno de los suyos, que no es el primero. */
+const LLEVA: Agregado = {
+  nombre: 'Lleva',
+  clase: 'struct',
+  miembros: [
+    { nombre: 'i', tipo: 'int' },
+    { nombre: 'v', tipo: 'Vacia' },
+  ],
+};
+const TIPOS = [VACIA, PUNTO, UNION, BASE, SOLAPA, LLEVA];
 
 function primero(lenguaje: Lenguaje, agregado: Agregado): Problema | undefined {
   return problemasDe(agregado, declaraciones(TIPOS, lenguaje))[0];
@@ -59,6 +68,44 @@ describe('lo que este modelo acepta', () => {
     expect(primero('c++', clase)).toBeUndefined();
   });
 
+  it('acepta los nombres de hasta cuatro partes y dieciséis letras', () => {
+    for (const nombre of ['x', 'a1', 'abcdefghijklmnop', 'uno_dos_tres_4', 'b_abcdefghijklmno']) {
+      expect(primero('c', struct([{ nombre, tipo: 'int' }])), nombre).toBeUndefined();
+    }
+  });
+
+  it('acepta doce miembros, un array de 64 y una alineación de 64', () => {
+    const doce = Array.from({ length: 12 }, (_, i) => ({ nombre: `m${i}`, tipo: 'char' }));
+    expect(primero('c', struct(doce))).toBeUndefined();
+    expect(primero('c', struct([{ nombre: 'a', tipo: 'char', cuantos: 64 }]))).toBeUndefined();
+    expect(primero('c', struct([{ nombre: 'a', tipo: 'char', alinear: 64 }]))).toBeUndefined();
+    expect(primero('c', struct([{ nombre: 'a', tipo: 'char' }], { alinear: 1 }))).toBeUndefined();
+  });
+
+  it('acepta empaquetar en C una struct con otra dentro', () => {
+    expect(
+      primero('c', struct([{ nombre: 'p', tipo: 'Punto' }], { empaquetado: true, alinear: 1 })),
+    ).toBeUndefined();
+  });
+
+  it('acepta una clase con datos que choca tras un campo de bits: los dos compiladores la ponen igual', () => {
+    const conDato: Agregado = {
+      nombre: 'Dato',
+      clase: 'struct',
+      miembros: [
+        { nombre: 'e', tipo: 'Vacia', solapable: true },
+        { nombre: 'c', tipo: 'char' },
+      ],
+    };
+    const agregado = struct([
+      { nombre: 'a', tipo: 'Vacia', solapable: true },
+      { nombre: 'b', tipo: 'Vacia', solapable: true },
+      { nombre: 'x', tipo: 'unsigned', bits: 3 },
+      { nombre: 't', tipo: 'Dato' },
+    ]);
+    expect(problemasDe(agregado, declaraciones([VACIA, conDato], 'c++'))).toEqual([]);
+  });
+
   it('acepta los tipos de ejemplo de esta prueba', () => {
     expect(problemasDeLosTipos(TIPOS)).toEqual([]);
   });
@@ -73,6 +120,8 @@ describe('lo que rechaza, y por qué', () => {
       'miembros-de-mas',
     ],
     ['un nombre con mayúsculas', 'c', struct([{ nombre: 'Malo', tipo: 'int' }]), 'nombre-no-valido'],
+    ['un nombre con mayúsculas detrás', 'c', struct([{ nombre: 'maL', tipo: 'int' }]), 'nombre-no-valido'],
+    ['un nombre que acaba en guion bajo', 'c', struct([{ nombre: 'a_', tipo: 'int' }]), 'nombre-no-valido'],
     [
       'dos miembros con el mismo nombre',
       'c',
@@ -93,6 +142,8 @@ describe('lo que rechaza, y por qué', () => {
       'tipo-de-cpp',
     ],
     ['un tipo con bases en C', 'c', struct([{ nombre: 'a', tipo: 'Base' }]), 'tipo-de-cpp'],
+    ['un tipo con solapables en C', 'c', struct([{ nombre: 'a', tipo: 'Solapa' }]), 'tipo-de-cpp'],
+    ['un tipo con otro de C++ dentro', 'c', struct([{ nombre: 'a', tipo: 'Lleva' }]), 'tipo-de-cpp'],
     [
       'un campo de bits de double',
       'c',
@@ -133,6 +184,30 @@ describe('lo que rechaza, y por qué', () => {
       'c',
       struct([{ nombre: 'a', tipo: 'int', bits: 3, alinear: 8 }]),
       'campo-con-extras',
+    ],
+    [
+      'un campo de bits que es un array',
+      'c',
+      struct([{ nombre: 'a', tipo: 'int', bits: 3, cuantos: 2 }]),
+      'campo-con-extras',
+    ],
+    [
+      'un campo de bits flexible',
+      'c',
+      struct([{ nombre: 'a', tipo: 'int', bits: 3, flexible: true }]),
+      'campo-con-extras',
+    ],
+    [
+      'un campo de bits solapable',
+      'c++',
+      struct([{ nombre: 'a', tipo: 'int', bits: 3, solapable: true }]),
+      'campo-con-extras',
+    ],
+    [
+      'un campo de bits de bool más ancho que uno',
+      'c',
+      struct([{ nombre: 'a', tipo: 'bool', bits: 2 }]),
+      'ancho-no-valido',
     ],
     [
       'un array de cero elementos',
@@ -190,6 +265,37 @@ describe('lo que rechaza, y por qué', () => {
         { nombre: 'a', tipo: 'int', flexible: true, alinear: 16 },
       ]),
       'flexible-con-extras',
+    ],
+    [
+      'un miembro flexible con número de elementos',
+      'c',
+      struct([
+        { nombre: 'n', tipo: 'int' },
+        { nombre: 'a', tipo: 'int', flexible: true, cuantos: 2 },
+      ]),
+      'flexible-con-extras',
+    ],
+    [
+      'un miembro flexible solapable',
+      'c',
+      struct([
+        { nombre: 'n', tipo: 'int' },
+        { nombre: 'a', tipo: 'Punto', flexible: true, solapable: true },
+      ]),
+      'flexible-con-extras',
+    ],
+    ['un alignas de cero', 'c', struct([{ nombre: 'a', tipo: 'char', alinear: 0 }]), 'alineacion-no-valida'],
+    [
+      'un alignas de medio byte',
+      'c',
+      struct([{ nombre: 'a', tipo: 'char', alinear: 0.5 }]),
+      'alineacion-no-valida',
+    ],
+    [
+      'una struct alineada a 128',
+      'c',
+      struct([{ nombre: 'a', tipo: 'int' }], { alinear: 128 }),
+      'alineacion-no-valida',
     ],
     [
       'un alignas que no es potencia de dos',
@@ -327,12 +433,12 @@ describe('lo que rechaza, y por qué', () => {
     expect(primero(lenguaje, agregado)?.clase).toBe(clase);
   });
 
-  it('explica cada problema con una frase que empieza en mayúscula y acaba en punto', () => {
-    for (const [, lenguaje, agregado] of casos) {
+  it('explica cada problema con las palabras que se revisaron', async () => {
+    const frases = casos.map(([que, lenguaje, agregado]) => {
       const problema = primero(lenguaje, agregado);
-      const texto = problema === undefined ? '' : explicarProblema(problema);
-      expect(texto).toMatch(/^[A-ZÁÉÍÓÚÑ¿«].*[.]$/u);
-    }
+      return `${que}: ${problema === undefined ? 'NADA' : explicarProblema(problema)}`;
+    });
+    await expect(`${frases.join('\n')}\n`).toMatchFileSnapshot('_pruebas/problemas.txt');
   });
 
   it('deja pedir alineación a una struct empaquetada aunque sea menor que la de sus miembros', () => {
@@ -356,14 +462,19 @@ describe('lo que rechaza, y por qué', () => {
 });
 
 describe('los tipos que se definen antes', () => {
-  it('rechazan un nombre de tipo que no empieza por mayúscula', () => {
-    expect(
-      problemasDeLosTipos([{ nombre: 'punto', clase: 'struct', miembros: [] }]).map(({ clase }) => clase),
-    ).toEqual(['nombre-de-tipo-no-valido']);
+  it('rechazan un nombre de tipo que no es una mayúscula seguida de letras y cifras', () => {
+    for (const nombre of ['punto', 'elPunto', 'Pun_to', 'Punto3D ']) {
+      expect(problemasDeLosTipos([{ ...VACIA, nombre }]).map(explicarProblema)).toEqual([
+        `El nombre de tipo \`${nombre}\` no vale aquí: empieza por mayúscula y sigue con letras y cifras.`,
+      ]);
+    }
+    expect(problemasDeLosTipos([{ ...VACIA, nombre: 'Punto3D' }])).toEqual([]);
   });
 
   it('rechazan dos tipos con el mismo nombre', () => {
-    expect(problemasDeLosTipos([VACIA, VACIA]).map(({ clase }) => clase)).toEqual(['tipo-repetido']);
+    expect(problemasDeLosTipos([VACIA, PUNTO, VACIA]).map(explicarProblema)).toEqual([
+      'Ya hay un tipo que se llama `Vacia`.',
+    ]);
   });
 
   it('solo pueden usar los que están definidos antes', () => {

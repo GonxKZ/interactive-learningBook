@@ -6,7 +6,15 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { Agregado, Lenguaje, Miembro } from './declaracion.ts';
-import { cerrar, colocarBase, colocarMiembro, disponer, disponerTipos, empezar } from './disposicion.ts';
+import {
+  cerrar,
+  colocarBase,
+  colocarMiembro,
+  disponer,
+  disponerTipos,
+  empezar,
+  formaDeMiembro,
+} from './disposicion.ts';
 
 interface Caso {
   readonly que: string;
@@ -384,6 +392,30 @@ const CASOS: readonly Caso[] = [
     alineacion: 4,
     desde: { I: 0, d: 64 },
   },
+  {
+    que: 'una clase con un miembro vacío corriente no es vacía: como base gasta su byte',
+    lenguaje: 'c++',
+    tipos: [E, struct('W', [m('e', 'E')])],
+    agregado: struct('D', [m('c', 'char')], { bases: ['W'] }),
+    bytes: 2,
+    alineacion: 1,
+    desde: { W: 0, c: 8 },
+  },
+  {
+    que: 'una clase con un vacío dentro busca el siguiente byte si en el suyo ya hay otro igual',
+    lenguaje: 'c++',
+    tipos: [E, struct('T', [m('e', 'E', { solapable: true }), m('c', 'char')])],
+    agregado: struct('X', [
+      m('a', 'E', { solapable: true }),
+      m('b', 'E', { solapable: true }),
+      m('x', 'unsigned', { bits: 3 }),
+      m('t', 'T'),
+      m('z', 'char'),
+    ]),
+    bytes: 4,
+    alineacion: 4,
+    desde: { a: 0, b: 8, x: 0, t: 16, z: 24 },
+  },
 ];
 
 function disponerCaso({ lenguaje, tipos = [], agregado }: Caso) {
@@ -471,5 +503,68 @@ describe('las clases cuyo relleno final GCC y Clang tratan distinto', () => {
       false,
       false,
     ]);
+  });
+});
+
+describe('lo que hace falta saber de un miembro para colocarlo', () => {
+  const conX = struct('Con', [m('e', 'E'), m('x', 'char')]);
+  const contexto = { lenguaje: 'c++', entorno: disponerTipos([E, conX, F], 'c++') } as const;
+  const corriente = { vacia: false, pod: true, vacios: [], conSolapables: false, discutida: false };
+
+  it('de un escalar y de un array de escalares, el tamaño y la alineación', () => {
+    expect(formaDeMiembro(m('i', 'int'), contexto)).toEqual({
+      ...corriente,
+      bytes: 4,
+      alineacion: 4,
+      propios: 4,
+    });
+    expect(formaDeMiembro(m('i', 'short', { cuantos: 3 }), contexto)).toEqual({
+      ...corriente,
+      bytes: 6,
+      alineacion: 2,
+      propios: 6,
+    });
+  });
+
+  it('de un array de clases, también dónde está cada vacío de cada elemento', () => {
+    expect(formaDeMiembro(m('g', 'Con', { cuantos: 3 }), contexto)).toEqual({
+      ...corriente,
+      bytes: 6,
+      alineacion: 1,
+      propios: 6,
+      vacios: [0, 2, 4].map((desde) => ({ tipo: 'E', desde })),
+    });
+  });
+
+  it('una clase vacía mide un byte y no es dueña de ninguno', () => {
+    for (const tipo of ['E', 'F']) {
+      expect(formaDeMiembro(m('v', tipo), contexto)).toMatchObject({ bytes: 1, propios: 0, vacia: true });
+    }
+  });
+});
+
+describe('una unión a medio colocar', () => {
+  it('guarda el bit más lejano al que ha llegado un dato, sea campo de bits o no', () => {
+    const contexto = { lenguaje: 'c', entorno: [] } as const;
+    const union: Agregado = {
+      nombre: 'U',
+      clase: 'union',
+      miembros: [
+        m('a', 'unsigned', { bits: 11 }),
+        m('b', 'unsigned', { bits: 5 }),
+        m('c', 'char'),
+        m('d', 'short'),
+        m('e', 'char'),
+      ],
+    };
+    let parcial = empezar(union);
+    const bits = union.miembros.map((miembro) => {
+      parcial = colocarMiembro(parcial, miembro, union, contexto);
+      return parcial.bits;
+    });
+    expect(bits).toEqual([11, 11, 11, 16, 16]);
+    expect(parcial.colocados.map(({ desde, antes }) => [desde, antes])).toEqual(
+      union.miembros.map(() => [0, 0]),
+    );
   });
 });

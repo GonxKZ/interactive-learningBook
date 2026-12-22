@@ -1,0 +1,61 @@
+más miembros de los que caben en la regla: En la regla de esta mesa caben hasta 12 miembros.
+un nombre con mayúsculas: El nombre `Malo` no vale aquí: usa minúsculas, cifras y guiones bajos, y empieza por una letra.
+un nombre con mayúsculas detrás: El nombre `maL` no vale aquí: usa minúsculas, cifras y guiones bajos, y empieza por una letra.
+un nombre que acaba en guion bajo: El nombre `a_` no vale aquí: usa minúsculas, cifras y guiones bajos, y empieza por una letra.
+dos miembros con el mismo nombre: Ya hay un miembro que se llama `a`, y en una declaración cada nombre sale una sola vez.
+un tipo que no existe: En esta mesa no hay ningún tipo que se llame `Nada`.
+una clase vacía en C: El tipo `Vacia` no tiene miembros con nombre, y en C una struct así no está permitida.
+un tipo con bases en C: El tipo `Base` tiene clases base, y en C no las hay.
+un tipo con solapables en C: El tipo `Solapa` usa `[[no_unique_address]]`, que es de C++.
+un tipo con otro de C++ dentro: El tipo `Lleva` lleva dentro un tipo que solo existe en C++.
+un campo de bits de double: Un campo de bits tiene que ser de un tipo entero, como `unsigned` o `char`, y `double` no lo es.
+un campo de bits de una struct: Un campo de bits tiene que ser de un tipo entero, como `unsigned` o `char`, y `Punto` no lo es.
+un campo más ancho que su tipo: Un `char` tiene 8 bits: un campo de bits suyo puede tener de 1 a 8, o 0 si no tiene nombre.
+un ancho negativo: Un `int` tiene 32 bits: un campo de bits suyo puede tener de 1 a 32, o 0 si no tiene nombre.
+un ancho con decimales: Un `int` tiene 32 bits: un campo de bits suyo puede tener de 1 a 32, o 0 si no tiene nombre.
+un ancho cero con nombre: Un campo de bits de ancho cero no puede tener nombre: se escribe, por ejemplo, `unsigned : 0;`.
+un miembro sin nombre que no es campo de bits: Solo un campo de bits puede quedarse sin nombre.
+un campo de bits con alignas: Un campo de bits no puede ser un array ni un miembro flexible, ni llevar `alignas` o `[[no_unique_address]]`.
+un campo de bits que es un array: Un campo de bits no puede ser un array ni un miembro flexible, ni llevar `alignas` o `[[no_unique_address]]`.
+un campo de bits flexible: Un campo de bits no puede ser un array ni un miembro flexible, ni llevar `alignas` o `[[no_unique_address]]`.
+un campo de bits solapable: Un campo de bits no puede ser un array ni un miembro flexible, ni llevar `alignas` o `[[no_unique_address]]`.
+un campo de bits de bool más ancho que uno: Un `bool` admite un campo de bits de 1 bit, o de 0 si no tiene nombre.
+un array de cero elementos: Un array de esta mesa tiene entre 1 y 64 elementos.
+un array demasiado largo: Un array de esta mesa tiene entre 1 y 64 elementos.
+un miembro flexible en C++: C++ no tiene miembros de array flexible: son de C.
+un miembro flexible en una unión: Una unión no puede tener un miembro de array flexible.
+un miembro flexible que no es el último: El miembro de array flexible tiene que ser el último de la struct.
+un miembro flexible solo: Un miembro de array flexible necesita delante al menos otro miembro con nombre.
+un miembro flexible con alignas: En esta mesa, un miembro de array flexible no lleva `alignas` ni `[[no_unique_address]]`.
+un miembro flexible con número de elementos: En esta mesa, un miembro de array flexible no lleva `alignas` ni `[[no_unique_address]]`.
+un miembro flexible solapable: En esta mesa, un miembro de array flexible no lleva `alignas` ni `[[no_unique_address]]`.
+un alignas de cero: La alineación 0 no vale: tiene que ser una potencia de dos, y esta mesa llega hasta 64.
+un alignas de medio byte: La alineación 0,5 no vale: tiene que ser una potencia de dos, y esta mesa llega hasta 64.
+una struct alineada a 128: La alineación 128 no vale: tiene que ser una potencia de dos, y esta mesa llega hasta 64.
+un alignas que no es potencia de dos: La alineación 12 no vale: tiene que ser una potencia de dos, y esta mesa llega hasta 64.
+un alignas de más de 64: La alineación 128 no vale: tiene que ser una potencia de dos, y esta mesa llega hasta 64.
+un alignas que baja la alineación: El miembro `a` es un `int`, que pide alineación 4: `alignas(2)` no puede bajarla.
+una struct alineada a 3: La alineación 3 no vale: tiene que ser una potencia de dos, y esta mesa llega hasta 64.
+una struct a la que se pide menos alineación de la que ya tiene: La struct ya se alinea a 4 sin pedirlo: pedirle 2 no puede bajar su alineación.
+[[no_unique_address]] en C: El atributo `[[no_unique_address]]` es de C++.
+[[no_unique_address]] en un escalar: El atributo `[[no_unique_address]]` solo cambia algo en un miembro cuyo tipo es una clase, y `a` no lo es.
+[[no_unique_address]] en un array: El atributo `[[no_unique_address]]` solo cambia algo en un miembro cuyo tipo es una clase, y `a` no lo es.
+[[no_unique_address]] en una unión: En una unión todos los miembros empiezan en el mismo byte: ahí `[[no_unique_address]]` no cambia nada.
+bases en C: En C no hay clases base.
+una unión con bases: Una unión no puede tener clases base.
+una base que no existe: En esta mesa no hay ninguna clase que se llame `Nada`.
+un escalar como base: En esta mesa no hay ninguna clase que se llame `int`.
+la misma base dos veces: La clase `Punto` ya es base: no puede serlo dos veces.
+una unión como base: Una unión no puede ser clase base, y `Numero` es una unión.
+una base que ya llega por otra: La clase `Vacia` ya llega como base de `Base`: ponerla también como base directa la haría ambigua.
+empaquetar una clase con bases: Esta mesa solo empaqueta clases sin bases, sin miembros `[[no_unique_address]]` y con miembros POD: con los demás, GCC no empaqueta.
+empaquetar una clase con miembros solapables: Esta mesa solo empaqueta clases sin bases, sin miembros `[[no_unique_address]]` y con miembros POD: con los demás, GCC no empaqueta.
+empaquetar una clase con un miembro que no es POD: Esta mesa solo empaqueta clases sin bases, sin miembros `[[no_unique_address]]` y con miembros POD: con los demás, GCC no empaqueta.
+empaquetar una clase con un miembro que lleva [[no_unique_address]] dentro: Esta mesa solo empaqueta clases sin bases, sin miembros `[[no_unique_address]]` y con miembros POD: con los demás, GCC no empaqueta.
+una base cuyo relleno final se discute: La clase `Solapa` lleva dentro un miembro `[[no_unique_address]]` y le sobra sitio al final. GCC deja que lo aproveche lo que venga detrás y Clang no, así que esta mesa no la pone como base ni como miembro solapable.
+un miembro solapable cuyo relleno final se discute: La clase `Solapa` lleva dentro un miembro `[[no_unique_address]]` y le sobra sitio al final. GCC deja que lo aproveche lo que venga detrás y Clang no, así que esta mesa no la pone como base ni como miembro solapable.
+un miembro vacío solapable que choca en cero tras un campo de bits a medio byte: El miembro vacío `e2` choca en el byte 0 justo detrás de un campo de bits a medio byte. GCC lo coloca en el byte a medias y Clang en el siguiente, así que esta mesa evita esa combinación.
+una struct de C sin miembros: En C, una struct necesita al menos un miembro con nombre.
+una struct de C con solo un campo sin nombre: En C, una struct necesita al menos un miembro con nombre.
+una unión vacía en C++: Una unión necesita al menos un miembro con nombre.
+una struct que no cabe en la regla: Así ocuparía 528 bytes, y la regla de esta mesa llega hasta 512.

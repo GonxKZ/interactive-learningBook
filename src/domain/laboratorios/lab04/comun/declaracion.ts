@@ -37,5 +37,3 @@ export interface Agregado {
   /** `__attribute__((aligned(N)))` en C, `alignas(N)` delante del nombre en C++. */
   readonly alinear?: number;
 }
-
-export const esCampoDeBits = (miembro: Miembro): boolean => miembro.bits !== undefined;

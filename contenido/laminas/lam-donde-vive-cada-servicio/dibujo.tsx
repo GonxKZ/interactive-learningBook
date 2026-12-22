@@ -95,8 +95,8 @@ export default function Dibujo() {
           detalle="sin permisos"
         >
           <Bloque pieza="exo-biblioteca" x={12} y={64} ancho={224} alto={148} rotulo="Su biblioteca">
-            <Bloque pieza="exo-archivos" x={12} y={44} ancho={200} alto={36} rotulo="Archivos" />
-            <Bloque pieza="exo-memoria" x={12} y={96} ancho={200} alto={36} rotulo="Memoria" />
+            <Bloque pieza="exo-archivos" x={12} y={44} ancho={200} alto={36} cuerpo={13} rotulo="Archivos" />
+            <Bloque pieza="exo-memoria" x={12} y={96} ancho={200} alto={36} cuerpo={13} rotulo="Memoria" />
           </Bloque>
         </Bloque>
         <Bloque

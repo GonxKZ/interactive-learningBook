@@ -333,6 +333,11 @@
     font-size: 0.94em;
   }
 
+  .portadilla__indice code {
+    font-family: var(--letra-codigo);
+    font-size: 0.9em;
+  }
+
   .portadilla__indice b {
     min-inline-size: 1.8em;
     color: var(--tinta-secundaria);

@@ -21,6 +21,7 @@ import { letrasDeKatex } from './formulas.ts';
 import type { LetraDeKatex } from './formulas.ts';
 import Libro from './Libro.astro';
 import Otros from './Otros.astro';
+import { titularesDe } from './titulares.ts';
 
 interface Props {
   readonly ficha: FichaDeCapitulo;
@@ -56,6 +57,8 @@ const indice = apartados.flatMap((apartado, lugar) => {
   const suyos = apartados.slice(lugar + 1, siguiente === -1 ? undefined : siguiente);
   return [{ ...apartado, dentro: suyos.filter(({ depth }) => depth === 3) }];
 });
+const titulares = titularesDe(texto);
+const titularDe = ({ slug, text }: MarkdownHeading): string => titulares.get(slug) ?? titularHtml(text);
 /** Con más de estos, el índice no cabe en su página: se queda en los apartados principales. */
 const CABEN = 16;
 const detallado = indice.reduce((suma, { dentro }) => suma + 1 + dentro.length, 0) <= CABEN;
@@ -100,19 +103,19 @@ const detallado = indice.reduce((suma, { dentro }) => suma + 1 + dentro.length, 
         {indice.length > 1 && (
           <nav class="portadilla__indice" aria-label="En este capítulo">
             <ol>
-              {indice.map(({ slug, text, dentro }) => (
+              {indice.map(({ dentro, ...apartado }) => (
                 <li>
-                  <a href={`#${slug}`}>
-                    <span set:html={titularHtml(text)} />
-                    <b data-pagina-de={slug} />
+                  <a href={`#${apartado.slug}`}>
+                    <span set:html={titularDe(apartado)} />
+                    <b data-pagina-de={apartado.slug} />
                   </a>
                   {detallado && dentro.length > 0 && (
                     <ol>
-                      {dentro.map((apartado) => (
+                      {dentro.map((menor) => (
                         <li>
-                          <a href={`#${apartado.slug}`}>
-                            <span set:html={titularHtml(apartado.text)} />
-                            <b data-pagina-de={apartado.slug} />
+                          <a href={`#${menor.slug}`}>
+                            <span set:html={titularDe(menor)} />
+                            <b data-pagina-de={menor.slug} />
                           </a>
                         </li>
                       ))}

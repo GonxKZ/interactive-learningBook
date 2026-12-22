@@ -183,6 +183,8 @@ export interface Significado {
   /** Las clases que al final del texto están definidas. */
   readonly completas: ReadonlySet<string>;
   readonly candados: ReadonlyMap<string, Candado>;
+  /** Los datos de cada clase, y si se rellenan uno a uno. */
+  readonly datos: ReadonlyMap<string, Datos>;
 }
 
 type Conocido =
@@ -278,7 +280,7 @@ class Lector {
   private readonly ambitos: Map<string, Conocido>[] = [new Map<string, Conocido>()];
   readonly completas = new Set<string>();
   readonly candados = new Map<string, Candado>();
-  private readonly datos = new Map<string, Datos>();
+  readonly datos = new Map<string, Datos>();
   /** Las estructuras de C que acaban en un array sin tamaño. */
   private readonly conCola = new Set<string>();
   /** Las clases que se están definiendo ahora mismo, de fuera hacia dentro. */
@@ -1882,6 +1884,6 @@ export function entender(analisis: Analisis): Significado {
   for (const sentencia of analisis.sentencias) lector.sentencia(sentencia, FUERA);
   const deSintaxis = analisis.errores.map((error) => ({ ...error, regla: null }));
   const errores = [...deSintaxis, ...lector.errores].sort((a, b) => a.desde - b.desde || a.hasta - b.hasta);
-  const { declarados, tipos, enumeradores, guias, completas, candados } = lector;
-  return { declarados, tipos, enumeradores, guias, errores, completas, candados };
+  const { declarados, tipos, enumeradores, guias, completas, candados, datos } = lector;
+  return { declarados, tipos, enumeradores, guias, errores, completas, candados, datos };
 }

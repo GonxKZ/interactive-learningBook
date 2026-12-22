@@ -3,6 +3,8 @@
  * función corriente, que no tiene huecos, y una declaración con `auto`, que tiene uno.
  */
 import type { DeclaradorCompleto, Expresion, IdNodo, ParametroDePlantilla } from './arbol.ts';
+import type { Impedimento } from './clases.ts';
+import { impedimentoDe } from './entorno.ts';
 import { desglosar, rellenar } from './huecos.ts';
 import type { Biblioteca, Hueco, Valores } from './huecos.ts';
 import type { Declarado, Lectura } from './significado.ts';
@@ -16,13 +18,20 @@ export interface ParametroDeMolde {
   /** Con los huecos dentro. */
   readonly tipo: Tipo;
   readonly paquete: boolean;
+  /** Escrito como un array, `T x[5]`: es un puntero, pero con ese `T` el array también tiene que poder existir. */
+  readonly comoArray: Tipo | null;
   /** Tiene valor por omisión: si no se le da ninguno, tampoco se deduce nada de él. */
   readonly conOmision: boolean;
 }
 
 /** Algo que la plantilla exige: una expresión, o un concepto delante de un parámetro. */
 export type Exigencia =
-  | { readonly clase: 'expresion'; readonly expresion: Expresion }
+  | {
+      readonly clase: 'expresion';
+      readonly expresion: Expresion;
+      /** Va detrás de los parámetros, y puede nombrarlos. */
+      readonly trasLosParametros: boolean;
+    }
   | { readonly clase: 'concepto'; readonly concepto: string; readonly hueco: string };
 
 export interface Molde {
@@ -37,6 +46,10 @@ export interface Molde {
   readonly conObjeto: boolean;
   readonly origen: 'funcion' | 'variable' | 'constructor' | 'guia' | 'copia' | 'agregado';
   readonly explicito: boolean;
+  /** Es un constructor que además es una plantilla: `template <class U> Caja(U)`. */
+  readonly conHuecosPropios: boolean;
+  /** Por qué no se puede usar aunque sea la elegida: está borrada o no es pública. */
+  readonly impedimento: Impedimento | null;
 }
 
 /** Los huecos que inventa el compilador, uno por cada `auto`. */
@@ -48,20 +61,21 @@ class Inventados {
     this.cuantos = cuantos;
   }
 
-  en(tipo: Tipo): Tipo {
+  /** En `auto... xs`, el hueco es un paquete ([dcl.fct] ¶22). */
+  en(tipo: Tipo, paquete = false): Tipo {
     switch (tipo.clase) {
       case 'marcador':
-        return tipo.forma === 'auto' ? this.nuevo(tipo) : tipo;
+        return tipo.forma === 'auto' ? this.nuevo(tipo, paquete) : tipo;
       case 'puntero':
       case 'referencia':
       case 'miembro':
-        return { ...tipo, a: this.en(tipo.a) };
+        return { ...tipo, a: this.en(tipo.a, paquete) };
       case 'array':
-        return { ...tipo, de: this.en(tipo.de) };
+        return { ...tipo, de: this.en(tipo.de, paquete) };
       case 'funcion':
         return {
           ...tipo,
-          parametros: tipo.parametros.map((uno) => ({ ...uno, tipo: this.en(uno.tipo) })),
+          parametros: tipo.parametros.map((uno) => ({ ...uno, tipo: this.en(uno.tipo, uno.paquete) })),
           devuelve: tipo.devuelve === null ? null : this.en(tipo.devuelve),
         };
       case 'fundamental':
@@ -72,12 +86,19 @@ class Inventados {
     }
   }
 
-  private nuevo({ concepto, cv }: Marcador): Tipo {
+  private nuevo({ concepto, cv }: Marcador, paquete: boolean): Tipo {
     const nombre =
       this.cuantos === 1
         ? 'auto'
         : `auto${'₁₂₃₄₅₆₇₈₉'[this.huecos.length] ?? String(this.huecos.length + 1)}`;
-    this.huecos.push({ nombre, forma: 'tipo', paquete: false, deClase: false, porDefecto: null });
+    this.huecos.push({
+      nombre,
+      forma: 'tipo',
+      tipo: null,
+      paquete,
+      deClase: false,
+      porDefecto: null,
+    });
     if (concepto !== null) this.exigencias.push({ clase: 'concepto', concepto, hueco: nombre });
     return { clase: 'parametro', nombre, deClase: false, cv };
   }
@@ -128,11 +149,12 @@ interface Datos {
   readonly origen: Molde['origen'];
   readonly explicito: boolean;
   readonly completo: DeclaradorCompleto | null;
+  readonly impedimento: Impedimento | null;
 }
 
 /** El molde de algo que se declara como una función, o `null` si no lo es. */
 function deLectura(
-  { nombre, lectura, nodo, origen, explicito, completo }: Datos,
+  { nombre, lectura, nodo, origen, explicito, completo, impedimento }: Datos,
   taller: Taller,
 ): Molde | null {
   const [capa] = lectura.capas;
@@ -154,6 +176,7 @@ function deLectura(
     return {
       nombre: leido?.nombre ?? null,
       tipo: taller.canonico(tipo, huecos),
+      comoArray: leido?.lectura.tipo?.clase === 'array' ? leido.lectura.tipo : null,
       paquete,
       conOmision: escrito?.regla === 'parametro' && escrito.porDefecto !== null,
     };
@@ -163,7 +186,9 @@ function deLectura(
     .reverse()
     .flatMap((una) => [
       ...exigenciasDe(una.parametros),
-      ...(una.requisito === null ? [] : [{ clase: 'expresion', expresion: una.requisito } as const]),
+      ...(una.requisito === null
+        ? []
+        : [{ clase: 'expresion', expresion: una.requisito, trasLosParametros: false } as const]),
     ]);
   const cola = completo?.requisito ?? null;
   return {
@@ -183,11 +208,13 @@ function deLectura(
     exigencias: [
       ...requisitos,
       ...inventados.exigencias,
-      ...(cola === null ? [] : [{ clase: 'expresion', expresion: cola } as const]),
+      ...(cola === null ? [] : [{ clase: 'expresion', expresion: cola, trasLosParametros: true } as const]),
     ],
     conObjeto: capa.parametros[0]?.esObjeto ?? false,
     origen,
     explicito,
+    conHuecosPropios: deClase !== undefined && plantillas.length > 1,
+    impedimento,
   };
 }
 
@@ -207,6 +234,7 @@ export function moldeDe(
       origen,
       explicito: esExplicito(declarado),
       completo: nodo?.regla === 'declarador-completo' ? nodo : null,
+      impedimento: impedimentoDe(declarado, taller.analisis),
     },
     taller,
   );
@@ -228,6 +256,7 @@ export function moldeDeVariables(
     return {
       nombre: declarado.nombre,
       tipo: deLista ? conLista(tipo) : tipo,
+      comoArray: null,
       paquete: false,
       conOmision: false,
     };
@@ -246,6 +275,8 @@ export function moldeDeVariables(
     conObjeto: false,
     origen: 'variable',
     explicito: false,
+    conHuecosPropios: false,
+    impedimento: null,
   };
 }
 
@@ -265,8 +296,16 @@ function conLista(tipo: Tipo): Tipo {
 
 // ─── Las guías de una plantilla de clase ────────────────────────────────────────────────────────
 
-/** Todo lo que puede decidir los argumentos de `Caja c(3);` ([over.match.class.deduct] ¶1). */
-export function guiasDe(clase: string, taller: Taller, dados: number): readonly Molde[] | null {
+export interface Guias {
+  /** Lo que puede decidir los argumentos de `Caja c(3);` ([over.match.class.deduct] ¶1). */
+  readonly guias: readonly Molde[];
+  /** Con lo que se construye el objeto cuando ya se sabe qué clase es: aquí las guías no cuentan. */
+  readonly propios: readonly Molde[];
+  /** Se rellena dato a dato, y alguno puede llevarse varios valores: esta mesa no los reparte. */
+  readonly seReparte: boolean;
+}
+
+export function guiasDe(clase: string, taller: Taller, dados: number): Guias | null {
   const { significado, analisis } = taller;
   const plantilla = analisis.sentencias.find(
     (una) =>
@@ -295,6 +334,7 @@ export function guiasDe(clase: string, taller: Taller, dados: number): readonly 
         origen: 'guia',
         explicito: guia.explicita,
         completo: null,
+        impedimento: null,
       },
       taller,
     );
@@ -303,7 +343,13 @@ export function guiasDe(clase: string, taller: Taller, dados: number): readonly 
   const inventada = (origen: Molde['origen'], tipos: readonly Tipo[]): Molde => ({
     nombre: clase,
     huecos: deClase,
-    parametros: tipos.map((tipo) => ({ nombre: null, tipo, paquete: false, conOmision: false })),
+    parametros: tipos.map((tipo) => ({
+      nombre: null,
+      tipo,
+      comoArray: null,
+      paquete: false,
+      conOmision: false,
+    })),
     variadica: false,
     devuelve: tipoSuyo,
     tipo: {
@@ -315,20 +361,30 @@ export function guiasDe(clase: string, taller: Taller, dados: number): readonly 
     conObjeto: false,
     origen,
     explicito: false,
+    conHuecosPropios: false,
+    impedimento: null,
   });
   const datos = miembros.flatMap(({ que, sueltas, lectura: { tipo } }) =>
     que === 'miembro' && !sueltas.includes('static') && tipo !== null ? [taller.canonico(tipo, deClase)] : [],
   );
-  const esAgregado =
-    constructores.length === 0 && escritas.length === 0 && dados > 0 && dados <= datos.length;
-  return [
-    ...constructores,
-    ...(constructores.length === 0 ? [inventada('constructor', [])] : []),
-    ...(esAgregado ? [inventada('agregado', datos.slice(0, dados))] : []),
-    inventada('copia', [tipoSuyo]),
-    ...escritas,
-  ];
+  const esAgregado = constructores.length === 0 && significado.datos.get(clase)?.esAgregado === true;
+  const deDatos = esAgregado && dados > 0 && dados <= datos.length;
+  const agregado = deDatos ? [inventada('agregado', datos.slice(0, dados))] : [];
+  const hechos = constructores.length === 0 ? [inventada('constructor', [])] : constructores;
+  return {
+    guias: [
+      ...hechos,
+      ...(escritas.length === 0 ? agregado : []),
+      inventada('copia', [tipoSuyo]),
+      ...escritas,
+    ],
+    propios: [...hechos, ...agregado],
+    seReparte: esAgregado && dados > 0 && datos.some((tipo) => tipo.clase === 'array' || esDeOtraClase(tipo)),
+  };
 }
+
+/** Una clase metida dentro: sin sus llaves, se lleva varios valores ([dcl.init.aggr] ¶16). */
+const esDeOtraClase = (tipo: Tipo): boolean => tipo.clase === 'nombrado' && tipo.clave !== 'enum';
 
 /** Dentro de la clase, `Caja` a secas quiere decir `Caja<T>` ([temp.local] ¶1). */
 function conSuNombreEntero(molde: Molde, clase: string, suyo: Tipo): Molde {
@@ -415,7 +471,7 @@ const SIN_PARAMETROS: TipoFuncion = {
 
 /** Un parámetro escrito como en una declaración: «const T &x». */
 export function escribirParametro({ nombre, tipo, paquete }: ParametroDeMolde): string {
-  return escribirTipo(tipo, `${paquete ? '...' : ''}${nombre ?? ''}`).trim();
+  return escribirTipo(tipo, `${paquete ? '... ' : ''}${nombre ?? ''}`).trim();
 }
 
 /** ¿Es una plantilla de clase con sus argumentos por decidir? */

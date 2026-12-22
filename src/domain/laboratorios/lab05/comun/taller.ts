@@ -7,14 +7,18 @@
  */
 import { analizar } from './analizador.ts';
 import type { Analisis } from './analizador.ts';
-import type { ParametroDePlantilla } from './arbol.ts';
-import { juzgar } from './categorias.ts';
+import type { Parametro, ParametroDePlantilla } from './arbol.ts';
+import { decltypeDe, juzgar } from './categorias.ts';
+import type { Clase } from './clases.ts';
+import { noSeLee } from './consejos.ts';
+import { entornoDe } from './entorno.ts';
+import type { Entorno } from './entorno.ts';
 import type { FalloDeExpresion, Juicio } from './categorias.ts';
 import { desglosar, rellenar, transformar } from './huecos.ts';
 import type { Biblioteca, Hueco, LeerArgumento, Valor, Valores } from './huecos.ts';
 import { entender } from './significado.ts';
 import type { Declarado, Significado } from './significado.ts';
-import { escribirTipo } from './tipos.ts';
+import { escribirTipo, identidadDe } from './tipos.ts';
 import type { Construido, Tipo } from './tipos.ts';
 
 /** Nombres que el lector no escribiría: `ñ` es una letra tan buena como otra para C++. */
@@ -34,6 +38,21 @@ export interface Pedido {
   readonly tipo: Tipo;
 }
 
+/** Lo que hay entre `<` y `>`: un valor, algo que con estos tipos no existe, o algo que aquí no se conoce. */
+export type Encontrado =
+  | { readonly clase: 'valor'; readonly valor: Valor }
+  | { readonly clase: 'no-existe' }
+  | { readonly clase: 'limite' };
+
+/** «int», «std::size_t». De `int *P` no hay nada que decir: es un puntero, y aquí solo hay números. */
+const tipoEscrito = ({ especificadores, declarador }: Parametro, texto: string): string | null => {
+  const [primero, ultimo] = [especificadores[0], especificadores.at(-1)];
+  const conSigno = texto.slice(declarador.desde, declarador.hasta).replaceAll('...', '');
+  return primero === undefined || ultimo === undefined || /[^\p{L}\p{N}_\s]/u.test(conSigno)
+    ? null
+    : texto.slice(primero.desde, ultimo.hasta).replace(/\s+/gu, ' ');
+};
+
 export const huecoDe = (
   { nombre, forma, paquete, parametro, porDefecto }: ParametroDePlantilla,
   texto: string,
@@ -43,16 +62,53 @@ export const huecoDe = (
   return {
     nombre: nombre ?? '',
     forma,
+    tipo: parametro === null ? null : tipoEscrito(parametro, texto),
     paquete,
     deClase,
     porDefecto: omision === null ? null : texto.slice(omision.desde, omision.hasta),
   };
 };
 
+const huecosDeEstos = (valores: Valores): readonly Hueco[] =>
+  [...valores].map(([nombre, { clase }]) => ({
+    nombre,
+    forma: clase === 'numero' ? 'valor' : 'tipo',
+    tipo: clase === 'numero' ? 'int' : null,
+    paquete: clase === 'lista',
+    deClase: false,
+    porDefecto: null,
+  }));
+
+/** ¿Queda por dentro algún `typename C::tipo` del que no se sabe qué es? */
+function sinResolver(tipo: Tipo): boolean {
+  switch (tipo.clase) {
+    case 'nombrado':
+      return tipo.nombre.startsWith('typename ');
+    case 'puntero':
+    case 'referencia':
+    case 'miembro':
+      return sinResolver(tipo.a);
+    case 'array':
+      return sinResolver(tipo.de);
+    case 'funcion':
+      return (
+        tipo.parametros.some((uno) => sinResolver(uno.tipo)) ||
+        (tipo.devuelve !== null && sinResolver(tipo.devuelve))
+      );
+    case 'fundamental':
+    case 'marcador':
+    case 'parametro':
+    case 'expresion':
+      return false;
+  }
+}
+
 export class Taller implements Biblioteca {
   readonly analisis: Analisis;
   readonly significado: Significado;
   private readonly lecturas = new Map<string, Valor | null>();
+  /** Lo que no se ha podido leer porque nombra algo que aquí no se conoce. */
+  private readonly desconocidos = new Set<string>();
   readonly leerArgumento: LeerArgumento;
 
   constructor(cabecera: string) {
@@ -64,7 +120,7 @@ export class Taller implements Biblioteca {
   /** Lee un argumento de plantilla en el que pueden salir estos huecos. */
   leerCon(huecos: readonly Hueco[]): LeerArgumento {
     const conNombre = huecos.filter(
-      ({ nombre }) => /^[\p{L}_][\p{L}\p{N}_]*$/u.test(nombre) && nombre !== 'auto',
+      ({ nombre }) => /^[\p{L}_][\p{L}\p{N}_]*$/u.test(nombre) && !nombre.startsWith('auto'),
     );
     const delante =
       conNombre.length === 0
@@ -86,8 +142,10 @@ export class Taller implements Biblioteca {
   private leer(texto: string, delante: string): Valor | null {
     if (/^-?\d+$/u.test(texto)) return { clase: 'numero', numero: Number(texto) };
     const { significado } = this.con(`${delante}using ${TIPO} = ${texto};`);
+    const error = this.errorNuevo(significado);
+    if (error !== null && noSeLee(error)) this.desconocidos.add(texto);
     const ultimo = significado.declarados.at(-1);
-    if (ultimo?.nombre === TIPO && this.sinErroresNuevos(significado) && ultimo.lectura.tipo !== null)
+    if (ultimo?.nombre === TIPO && error === null && ultimo.lectura.tipo !== null)
       return { clase: 'tipo', tipo: ultimo.lectura.tipo };
     // `2 + 1` no nombra ningún hueco, aunque los haya: es una cuenta y ya se puede hacer.
     const numero = this.numero(new Map(), texto);
@@ -104,9 +162,20 @@ export class Taller implements Biblioteca {
     return errores.find(({ desde }) => desde >= this.analisis.texto.length) ?? null;
   }
 
-  private sinErroresNuevos(significado: Significado): boolean {
-    return this.errorNuevo(significado) === null;
+  // ─── Las clases del programa ────────────────────────────────────────────────────────────────
+
+  private entorno: Entorno | null = null;
+
+  /** La clase de un tipo, si está escrita aquí. De `Caja<int>` se da la plantilla, con sus `T` sin llenar. */
+  claseDe(tipo: Tipo): Clase | undefined {
+    if (tipo.clase !== 'nombrado') return undefined;
+    this.entorno ??= entornoDe(this.analisis, this.significado);
+    const plantilla = desglosar(tipo.nombre)?.plantilla;
+    return this.entorno.clases.get(plantilla ?? identidadDe(tipo));
   }
+
+  /** Lo que hereda una clase se busca en otra, y en esta mesa eso no se hace. */
+  readonly hereda = (tipo: Tipo): boolean => (this.claseDe(tipo)?.bases.length ?? 0) > 0;
 
   // ─── Nombres que son otra cosa ──────────────────────────────────────────────────────────────
 
@@ -170,6 +239,32 @@ export class Taller implements Biblioteca {
     return { ok: true, tipo };
   }
 
+  /** Los parámetros de una plantilla de clase escrita aquí. */
+  private parametrosDe(plantilla: string): readonly ParametroDePlantilla[] | null {
+    for (const sentencia of this.analisis.sentencias) {
+      if (sentencia.clase !== 'plantilla' || sentencia.declaracion.clase !== 'declaracion') continue;
+      const esSuya = sentencia.declaracion.especificadores.some(
+        (uno) => uno.clase === 'nombre' && uno.nombre === plantilla && uno.clave !== null,
+      );
+      if (esSuya) return sentencia.parametros;
+    }
+    return null;
+  }
+
+  /** De qué tipo es el número que pide una plantilla de clase en ese sitio. */
+  readonly tipoDelNumero = (plantilla: string, posicion: number): string | null => {
+    if (plantilla === 'std::array') return posicion === 1 ? 'std::size_t' : null;
+    const suyos = this.parametrosDe(plantilla);
+    const suyo = suyos?.[posicion] ?? suyos?.at(-1);
+    return suyo === undefined ? null : huecoDe(suyo, this.analisis.texto, true).tipo;
+  };
+
+  /** ¿Puede dejarse sin escribir alguno de sus argumentos? De las de la biblioteca no se sabe. */
+  readonly conOmision = (plantilla: string): boolean =>
+    this.parametrosDe(plantilla)?.some(
+      ({ porDefecto, parametro }) => (porDefecto ?? parametro?.porDefecto ?? null) !== null,
+    ) ?? plantilla.startsWith('std::');
+
   /** Cada argumento escrito, con su hueco. Lo que no se escribe vale lo que diga la plantilla. */
   repartir(
     huecos: readonly Hueco[],
@@ -207,8 +302,9 @@ export class Taller implements Biblioteca {
     const conocida =
       this.significado.completas.has(plantilla) ||
       this.significado.declarados.some(({ ruta }) => ruta === `${plantilla}::`);
-    if (conocida) return no(`\`${clase}\` no tiene dentro ningún tipo que se llame \`${miembro}\`.`);
     const leida = this.leerArgumento(clase);
+    if (leida?.clase === 'tipo' && this.hereda(leida.tipo)) return null;
+    if (conocida) return no(`\`${clase}\` no tiene dentro ningún tipo que se llame \`${miembro}\`.`);
     if (leida?.clase !== 'tipo' || (leida.tipo.clase === 'nombrado' && leida.tipo.clave !== 'enum'))
       return null;
     return no(`\`${clase}\` no es una clase, así que no tiene ningún \`${miembro}\` dentro.`);
@@ -242,81 +338,119 @@ export class Taller implements Biblioteca {
 
   /** El tipo o el número que hay escrito, con los huecos rellenos. */
   valorDe(texto: string, valores: Valores): Valor | null {
-    if (valores.size === 0) return this.leerArgumento(texto);
-    const huecos = [...valores].map(([nombre, { clase }]): Hueco => ({
-      nombre,
-      forma: clase === 'numero' ? 'valor' : 'tipo',
-      paquete: clase === 'lista',
-      deClase: false,
-      porDefecto: null,
-    }));
-    const leido = this.leerCon(huecos)(texto);
+    const suyo = this.encontrar(texto, valores, []);
+    return suyo.clase === 'valor' ? suyo.valor : null;
+  }
+
+  /** Lo mismo, y si no hay nada, por qué. Los `nombres` son los que se pueden usar dentro de un `decltype`. */
+  encontrar(texto: string, valores: Valores, nombres: readonly Pedido[]): Encontrado {
+    const leerArgumento = this.leerCon(huecosDeEstos(valores));
+    const leido = leerArgumento(texto);
     if (leido?.clase === 'tipo') {
-      const relleno = rellenar(leido.tipo, valores, {
-        leerArgumento: this.leerCon(huecos),
-        resolver: this.resolver,
-      });
-      return relleno.ok ? { clase: 'tipo', tipo: relleno.tipo } : null;
+      const sinSaber: string[] = [];
+      const calcular = (escrito: string): Tipo | null => {
+        const suyo = this.loQueEs(escrito, valores, nombres);
+        if (suyo === null) sinSaber.push(escrito);
+        return suyo;
+      };
+      const relleno = rellenar(leido.tipo, valores, { leerArgumento, resolver: this.resolver, calcular });
+      if (sinSaber.length > 0) return { clase: 'limite' };
+      if (!relleno.ok) return { clase: 'no-existe' };
+      const { tipo } = relleno;
+      // De lo que hay dentro de una clase de la biblioteca no se sabe nada.
+      return sinResolver(tipo) ? { clase: 'limite' } : { clase: 'valor', valor: { clase: 'tipo', tipo } };
     }
-    if (leido !== null) return leido;
-    const numero = this.numero(valores, texto);
-    return numero === null ? null : { clase: 'numero', numero };
+    if (leido !== null) return { clase: 'valor', valor: leido };
+    if (this.desconocidos.has(texto)) return { clase: 'limite' };
+    const numero = valores.size === 0 ? null : this.numero(valores, texto);
+    return numero === null ? { clase: 'no-existe' } : { clase: 'valor', valor: { clase: 'numero', numero } };
+  }
+
+  /** `decltype(x)`, con `x` declarada. */
+  private loQueEs(texto: string, valores: Valores, nombres: readonly Pedido[]): Tipo | null {
+    const dentro = /^decltype\((.*)\)$/su.exec(texto)?.[1];
+    const juicio = dentro === undefined ? null : this.tasar(valores, nombres, dentro).juicio;
+    return juicio === null ? null : decltypeDe(juicio).sinParentesis;
   }
 
   /** Lo que vale una cuenta con enteros, o `null` si aquí no se sabe calcular. */
   numero(valores: Valores, cuenta: string): number | null {
-    const limite = this.medir(valores, `(${cuenta}) + 1`);
+    const limite = this.medir(valores, [], `(${cuenta}) + 1`);
     return limite === null ? null : limite - 1;
   }
 
-  esCierto(valores: Valores, condicion: string): boolean | null {
-    const limite = this.medir(valores, `(${condicion}) ? 1 : 2`);
+  esCierto(valores: Valores, nombres: readonly Pedido[], condicion: string): boolean | null {
+    const limite = this.medir(valores, nombres, `(${condicion}) ? 1 : 2`);
     return limite === null ? null : limite === 1;
   }
 
   /** El compilador hace la cuenta si está entre los corchetes de un array. Aquí se aprovecha lo mismo. */
-  private medir(valores: Valores, cuenta: string): number | null {
-    const prologo = this.prologo(valores);
-    if (prologo === null) return null;
-    const { significado } = this.con(`${prologo}\nint ${MEDIDA}[${cuenta}];`);
+  private medir(valores: Valores, nombres: readonly Pedido[], cuenta: string): number | null {
+    const suya = this.enEscena(valores, nombres, cuenta);
+    if (suya === null) return null;
+    const { significado } = this.con(`${suya.antes}\nint ${MEDIDA}[${suya.texto}];`);
     const ultimo = significado.declarados.at(-1);
     const tipo = ultimo?.nombre === MEDIDA ? ultimo.lectura.tipo : null;
     return tipo?.clase === 'array' && typeof tipo.limite === 'number' ? tipo.limite : null;
   }
 
+  /**
+   * Lo que hay que escribir delante de una expresión para poder leerla: sus tipos y los nombres que usa. Un
+   * parámetro tapa lo que se llame igual fuera, así que se le pone otro nombre y no se confunden.
+   */
+  private enEscena(
+    valores: Valores,
+    nombres: readonly Pedido[],
+    expresion: string,
+  ): { readonly antes: string; readonly texto: string } | null {
+    const prologo = this.prologo(valores);
+    if (prologo === null) return null;
+    const conNombre = nombres.flatMap(({ nombre, tipo }) => (nombre === null ? [] : [{ nombre, tipo }]));
+    return {
+      antes: [
+        prologo,
+        ...conNombre.map(({ nombre, tipo }) => `extern ${escribirTipo(tipo, `${PROPIO}${nombre}`)};`),
+      ].join('\n'),
+      texto: conNombre.reduce((texto, { nombre }) => renombrar(texto, nombre), expresion),
+    };
+  }
+
   /** Los parámetros que declara un `requires (T a, T b)`, con `T` ya puesto, o por qué no pueden existir. */
   pedidos(
     valores: Valores,
+    nombres: readonly Pedido[],
     parametros: string,
   ): readonly Pedido[] | { readonly fallo: string; readonly regla: string | null } | null {
     if (parametros.trim() === '') return [];
-    const prologo = this.prologo(valores);
-    if (prologo === null) return null;
-    const { significado } = this.con(`${prologo}\nvoid ${PEDIDO}(${parametros});`);
+    const suya = this.enEscena(valores, nombres, parametros);
+    if (suya === null) return null;
+    const { significado } = this.con(`${suya.antes}\nvoid ${PEDIDO}(${suya.texto});`);
     const error = this.errorNuevo(significado);
-    if (error !== null) return { fallo: error.mensaje, regla: error.regla };
+    if (error !== null && noSeLee(error)) return null;
+    if (error !== null) return { fallo: sinPropios(error.mensaje), regla: error.regla };
     const funcion = significado.declarados.at(-1)?.lectura;
     const [capa] = funcion?.capas ?? [];
     if (capa?.clase !== 'funcion' || funcion?.tipo?.clase !== 'funcion') return null;
     const { parametros: tipos } = funcion.tipo;
-    return capa.parametros.flatMap(({ nombre }, posicion) => {
-      const suyo = tipos[posicion];
-      return suyo === undefined ? [] : [{ nombre, tipo: suyo.tipo }];
-    });
+    const biblioteca = { leerArgumento: this.leerCon(huecosDeEstos(valores)), resolver: this.resolver };
+    const suyos: Pedido[] = [];
+    for (const [posicion, { nombre }] of capa.parametros.entries()) {
+      const escrito = tipos[posicion]?.tipo;
+      if (escrito === undefined) return null;
+      // `typename T::tipo` hay que buscarlo en `T`, y puede que no esté.
+      const relleno = rellenar(escrito, valores, biblioteca);
+      if (!relleno.ok) return { fallo: relleno.prohibicion.mensaje, regla: relleno.prohibicion.regla };
+      const { tipo } = relleno;
+      if (sinResolver(tipo)) return null;
+      suyos.push({ nombre: nombre === null ? null : sinPropios(nombre), tipo });
+    }
+    return suyos;
   }
 
   /** Qué es una expresión con los valores puestos y unos cuantos nombres declarados delante. */
   tasar(valores: Valores, nombres: readonly Pedido[], expresion: string): Tasacion {
-    const prologo = this.prologo(valores);
-    const declaradas = nombres.flatMap(({ nombre, tipo }) =>
-      nombre === null ? [] : [`extern ${escribirTipo(tipo, `${PROPIO}${nombre}`)};`],
-    );
-    // Un parámetro tapa lo que se llame igual fuera. Con otro nombre no se confunden.
-    const suya = nombres.reduce(
-      (texto, { nombre }) => (nombre === null ? texto : renombrar(texto, nombre)),
-      expresion,
-    );
-    if (prologo === null)
+    const suya = this.enEscena(valores, nombres, expresion);
+    if (suya === null)
       return {
         juicio: null,
         fallo: {
@@ -325,12 +459,16 @@ export class Taller implements Biblioteca {
           regla: null,
         },
       };
-    const { analisis, significado } = this.con([prologo, ...declaradas, `(${suya});`].join('\n'));
+    const { analisis, significado } = this.con(`${suya.antes}\n(${suya.texto});`);
     const error = this.errorNuevo(significado);
     if (error !== null)
       return {
         juicio: null,
-        fallo: { clase: 'error', mensaje: sinPropios(error.mensaje), regla: error.regla },
+        fallo: {
+          clase: noSeLee(error) ? 'limite' : 'error',
+          mensaje: sinPropios(error.mensaje),
+          regla: error.regla,
+        },
       };
     const ultima = analisis.sentencias.at(-1);
     if (ultima?.clase !== 'expresion' || ultima.expresion.clase !== 'parentesis')

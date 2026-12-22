@@ -103,6 +103,19 @@ function conocer(declarado: Declarado, tipo: Tipo, analisis: Analisis): Conocido
   };
 }
 
+/** Por qué no se puede usar una función aunque sea la que toca: la han borrado, o no es pública. */
+export function impedimentoDe(declarado: Declarado, analisis: Analisis): Impedimento | null {
+  const { lectura, nodo, nombre } = declarado;
+  if (completoDe(declarado, analisis)?.definicion?.forma === 'delete' && lectura.tipo !== null)
+    return borradaAMano(declarado, lectura.tipo);
+  const clase = claseQueLoUsa(nodo, analisis);
+  if (clase === null || publicasDe(clase).has(sentenciaDirecta(nodo, clase.id, analisis))) return null;
+  return {
+    mensaje: `\`${nombre}\` no es ${declarado.que === 'constructor' ? 'un constructor público' : 'público'}: solo se puede usar desde dentro de su clase.`,
+    regla: '[class.access.general] ¶1',
+  };
+}
+
 export function entornoDe(analisis: Analisis, { declarados }: Pick<Significado, 'declarados'>): Entorno {
   const libres = new Map<string, readonly Conocido[]>();
   const alias = new Map<string, Tipo>();

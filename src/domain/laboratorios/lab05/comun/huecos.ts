@@ -14,6 +14,8 @@ export interface Hueco {
   /** «T». Los que inventa el compilador se llaman «auto», o «auto₁», «auto₂»… si hay varios. */
   readonly nombre: string;
   readonly forma: 'tipo' | 'valor';
+  /** De qué tipo es, si es un valor: «int», «std::size_t». */
+  readonly tipo: string | null;
   readonly paquete: boolean;
   /** Es de la clase y no del constructor: `T&&` no es entonces una referencia de reenvío. */
   readonly deClase: boolean;
@@ -135,6 +137,8 @@ export interface Biblioteca {
   readonly leerArgumento: LeerArgumento;
   /** Qué tipo es `typename Id<int>::tipo` o `std::decay_t<int&>`, con todos los argumentos ya puestos. */
   readonly resolver: (nombre: string) => Construido | null;
+  /** Qué tipo es `decltype(x)`, si ya se puede saber. */
+  readonly calcular?: (texto: string) => Tipo | null;
 }
 
 class Imposible extends Error {
@@ -192,8 +196,10 @@ class Relleno {
       }
       case 'nombrado':
         return calificar(this.nombre(tipo.nombre) ?? sinCv(tipo), tipo.cv);
-      case 'expresion':
-        return tipo;
+      case 'expresion': {
+        const suyo = this.biblioteca.calcular?.(tipo.texto) ?? null;
+        return suyo === null ? tipo : calificar(suyo, tipo.cv);
+      }
       case 'puntero':
         return exigir(punteroA(this.tipo(tipo.a), tipo.cv, 'cpp'));
       case 'referencia':
@@ -241,7 +247,7 @@ class Relleno {
     if (largos.size > 1)
       throw imposible(
         'Los paquetes que se reparten juntos tienen que ser igual de largos.',
-        '[temp.variadic] ¶8',
+        '[temp.variadic] ¶7',
       );
     return Array.from({ length: largo }, (_, posicion) => {
       const uno = new Map(this.valores);

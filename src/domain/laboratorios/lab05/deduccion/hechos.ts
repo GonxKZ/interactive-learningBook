@@ -85,6 +85,12 @@ export const id = {
 const conRegla = (texto: string, regla: string | null): string =>
   regla === null ? texto : `${texto} Lo dice ${citar(regla)}.`;
 
+/** Lo que se le ha hecho a la pareja. Si dos cosas seguidas las dice el mismo párrafo, se cita una vez. */
+export const contarArreglos = ({ arreglos }: Pareja): string =>
+  arreglos
+    .map(({ texto, regla }, cual) => conRegla(texto, arreglos[cual + 1]?.regla === regla ? null : regla))
+    .join(' ');
+
 export const nombreDePareja = ({ escrito, dado }: Pareja): string =>
   `${codigo(escrito)} sobre ${codigo(dado)}`;
 
@@ -102,20 +108,22 @@ const ORIGENES: Readonly<
     cuantas < 2
       ? `De ${nombre} solo habla una pareja, y dice ${valor}.`
       : `Todas las parejas que hablan de ${nombre} dicen lo mismo: ${valor}.`,
+  contado: (nombre, valor) => `${nombre} es ${valor}: son los elementos que hay en la lista.`,
   escrito: (nombre, valor) =>
     `${nombre} es ${valor} porque lo pone entre \`<\` y \`>\`. Lo escrito no se deduce.`,
+  ampliado: (nombre, valor) =>
+    `${nombre} empieza por lo que pone entre \`<\` y \`>\`, y sigue con lo que se ha deducido: ${valor}.`,
   omision: (nombre, valor) =>
     `De ${nombre} no ha dicho nada nadie, y se queda con su valor por omisión: ${valor}.`,
   vacio: (nombre) => `Para el paquete ${nombre} no ha llegado ningún argumento, y se queda vacío.`,
+  'no-ultimo': (nombre) =>
+    `El paquete ${nombre} no es el último parámetro. Entonces no se deduce, y se queda vacío. Lo dice ${citar('[temp.deduct.type] ¶5.7')}.`,
 };
 
 export const contarRelleno = ({ hueco, valor, origen, parejas }: Relleno): string =>
-  ORIGENES[origen](
-    codigo(hueco.nombre),
-    codigo(escribirValor(valor)),
-    // Cada elemento de un paquete lo dice una pareja distinta, y no hay nada en lo que ponerse de acuerdo.
-    hueco.paquete ? 0 : parejas.length,
-  );
+  hueco.paquete && origen === 'deducido'
+    ? `En el paquete ${codigo(hueco.nombre)} va, por orden, lo que se ha dicho de él: ${codigo(escribirValor(valor))}.`
+    : ORIGENES[origen](codigo(hueco.nombre), codigo(escribirValor(valor)), parejas.length);
 
 export function contarLlegada(
   { texto, operando }: Pick<Argumento, 'texto' | 'operando'>,
@@ -125,12 +133,17 @@ export function contarLlegada(
   const [dado, suyo] = [codigo(texto), codigo(parametro)];
   if (conversion === null) return `${dado} llena ${suyo} elemento a elemento.`;
   const { enlace, rango, califica } = conversion;
+  if (rango === 'puntos') return `${dado} cae en los \`...\`, que aceptan cualquier cosa.`;
   if (enlace !== null) {
     if (enlace.aUnTemporal) return `${suyo} se liga a un temporal hecho con ${dado}.`;
     return operando?.categoria === 'prvalue'
       ? `${suyo} se liga a un temporal en el que se guarda ${dado}.`
       : `${suyo} se liga a ${dado}, sin copiar nada.`;
   }
+  const desde = operando?.tipo.clase;
+  if (rango === 'exacta' && desde === 'array')
+    return `De ${dado} llega un puntero a su primer elemento: ${suyo}.`;
+  if (rango === 'exacta' && desde === 'funcion') return `De ${dado} llega un puntero: ${suyo}.`;
   if (rango === 'exacta')
     return califica
       ? `${dado} llega a ${suyo}, que además promete no cambiar lo que hay detrás.`
@@ -184,7 +197,7 @@ function hechosDe(
           pieza: suya,
           tocadas: [suya],
           describir: `Preparar la pareja ${nombreDePareja(pareja)}`,
-          texto: pareja.arreglos.map(({ texto, regla }) => conRegla(texto, regla)).join(' '),
+          texto: contarArreglos(pareja),
           tras: [],
         }),
       ];
@@ -202,7 +215,7 @@ function hechosDe(
           pieza: deCapa,
           tocadas: [suya, deCapa, ...huecos],
           describir: `Apoyar ${codigo(capa.molde)} sobre ${codigo(capa.debajo)}`,
-          texto: `${codigo(capa.molde)} sobre ${codigo(capa.debajo)}. ${conRegla(capa.porque, capa.encaje === 'coincide' || capa.encaje === 'igual' ? null : capa.regla)}`,
+          texto: `${codigo(capa.molde)} sobre ${codigo(capa.debajo)}. ${conRegla(capa.porque, ['coincide', 'igual'].includes(capa.encaje) || capa.limite === true ? null : capa.regla)}`,
           tras: ultimo,
         }),
       ];
@@ -232,6 +245,16 @@ function hechosDe(
       tocadas: [elMolde],
       describir: `Descartar ${escrito}`,
       texto: `${escrito} se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.`,
+    });
+    return hechos;
+  }
+  if (fallo?.clase === 'limite' && fallo.parejas.length > 0 && tipo === null) {
+    seguir({
+      id: `${elMolde}/no-vale`,
+      pieza: elMolde,
+      tocadas: [elMolde],
+      describir: `Dejar ${escrito}`,
+      texto: queFalla,
     });
     return hechos;
   }
@@ -287,24 +310,19 @@ function hechosDe(
     describir: LO_QUE_SALE[queEs],
     texto: contarFuncion(deduccion),
   });
-  let conversion = 0;
   for (const [i, dado] of argumentos.entries()) {
-    const { texto } = dado;
     const parametro = tipo.parametros[i]?.tipo;
-    if (parametro === undefined) continue;
     const suya = id.llegada(c, i);
-    const deLista = parejas.some(({ argumento, elemento }) => argumento === i && elemento !== null);
-    const falla =
-      fallo !== null &&
-      (fallo.parejas.length === 0 || fallo.parejas.some((cual) => parejas[cual]?.argumento === i));
-    const llega = deLista ? null : (deduccion.llegadas[conversion] ?? null);
-    if (!deLista && !falla) conversion += 1;
+    const llega = deduccion.llegadas[i];
+    const falla = llega === undefined;
     seguir({
       id: suya,
       pieza: suya,
       tocadas: [suya, funcion],
-      describir: `Pasar ${codigo(texto)}`,
-      texto: falla ? queFalla : contarLlegada(dado, llega, escribirTipo(parametro)),
+      describir: `Pasar ${codigo(dado.texto)}`,
+      texto: falla
+        ? queFalla
+        : contarLlegada(dado, llega, parametro === undefined ? '...' : escribirTipo(parametro)),
     });
     if (falla) break;
   }
@@ -325,12 +343,16 @@ const COMO_ACABA: Readonly<Record<Exclude<Condicion['estado'], 'no-se-sabe'>, st
 };
 
 /** Un `requires` entero es largo: por fuera basta con saber qué recibe. */
-export const nombreDeCondicion = ({ clase, texto }: Condicion): string =>
+const porFuera = ({ clase }: Condicion, texto: string): string =>
   codigo(clase === 'requiere' ? texto.replace(/\{.*\}$/su, '{ … }') : texto);
+
+/** Como se escribió. Con los tipos puestos ya se vería lo que sale. */
+export const nombreDeCondicion = (condicion: Condicion): string =>
+  porFuera(condicion, condicion.escrita ?? condicion.texto);
 
 export function contarCondicion(condicion: Condicion): string {
   const { estado, porque, dentro, regla } = condicion;
-  const inicio = `${nombreDeCondicion(condicion)}. ${porque}`;
+  const inicio = `${porFuera(condicion, condicion.texto)}. ${porque}`;
   if (dentro.length > 0 || estado === 'no-se-sabe') return inicio;
   const cita = regla === null || estado === 'sin-mirar' ? '' : ` Lo dice ${citar(regla)}.`;
   return `${inicio} ${COMO_ACABA[estado]}${cita}`;
@@ -342,11 +364,12 @@ export function contarFuncion({ molde, rellenos, tipo }: Deduccion): string {
     .map(({ hueco, valor }) => codigo(`${hueco.nombre} = ${escribirValor(valor)}`))
     .join(' y ');
   const parametros = tiposDeLosParametros({ molde, tipo }).map((suyo) => escribirTipo(suyo));
+  const lista = [...parametros, ...(tipo.variadica ? ['...'] : [])].join(', ');
   if (molde.origen !== 'funcion' && tipo.devuelve !== null)
     return `${con === '' ? 'Sale' : `Con ${con}, sale`} ${codigo(escribirTipo(tipo.devuelve))}.`;
   if (molde.origen === 'variable')
     return `Con ${con}, ${molde.parametros.map(({ nombre }, i) => `${codigo(nombre ?? '')} es de tipo ${codigo(parametros[i] ?? '')}`).join(' y ')}.`;
-  return `${con === '' ? 'Los parámetros quedan' : `Con ${con}, los parámetros quedan`} así: ${codigo(`${molde.nombre}(${parametros.join(', ')})`)}.`;
+  return `${con === '' ? 'Los parámetros quedan' : `Con ${con}, los parámetros quedan`} así: ${codigo(`${molde.nombre}(${lista})`)}.`;
 }
 
 function hechosDeLaLinea(linea: LineaEstudiada): readonly Hecho[] {
@@ -364,8 +387,9 @@ function hechosDeLaLinea(linea: LineaEstudiada): readonly Hecho[] {
   if (linea.clase === 'copia') return hechosDeLaCopia(linea);
   const { candidatas, argumentos, que } = linea;
   const hechos = candidatas.flatMap((una, c) => hechosDe(c, una, argumentos, que));
-  if (candidatas.length < 2) return hechos;
   const contra = new Set(hechos.flatMap(({ tras }) => tras));
+  const ultimos = hechos.flatMap(({ id: suyo }) => (contra.has(suyo) ? [] : [suyo]));
+  if (candidatas.length < 2) return [...hechos, ...elUso(linea, ultimos)];
   const { construccion } = linea;
   return [
     ...hechos,
@@ -375,8 +399,9 @@ function hechosDeLaLinea(linea: LineaEstudiada): readonly Hecho[] {
       tocadas: [ELECCION, ...candidatas.map((_, c) => id.molde(c))],
       describir: 'Elegir entre las que valen',
       texto: contarEleccion(linea),
-      tras: hechos.flatMap(({ id: suyo }) => (contra.has(suyo) ? [] : [suyo])),
+      tras: ultimos,
     },
+    ...elUso(linea, [ELECCION]),
     ...(construccion === null
       ? []
       : [
@@ -385,12 +410,28 @@ function hechosDeLaLinea(linea: LineaEstudiada): readonly Hecho[] {
             pieza: CONSTRUCCION,
             tocadas: [CONSTRUCCION],
             describir: `Construir ${codigo(escribirTipo(construccion.suya))}`,
-            texto: contarConstruccion(construccion),
+            texto: contarConstruccion(construccion, hayGuias(linea)),
             tras: [ELECCION],
           },
         ]),
   ];
 }
+
+/** Ya elegida, puede que no se pueda usar. Solo se cuenta si pasa. */
+function elUso(
+  { eleccion, uso }: Extract<LineaEstudiada, { clase: 'deduccion' }>,
+  tras: readonly string[],
+): readonly Hecho[] {
+  if (uso === null || eleccion.clase !== 'una') return [];
+  const pieza = id.molde(eleccion.cual);
+  const texto = conRegla(uso.mensaje, uso.regla);
+  return [{ id: 'uso', pieza, tocadas: [pieza], describir: 'Usar la que se ha elegido', texto, tras }];
+}
+
+export const hayGuias = ({
+  candidatas,
+}: Pick<Extract<LineaEstudiada, { clase: 'deduccion' }>, 'candidatas'>): boolean =>
+  candidatas.some(({ molde }) => molde.origen === 'guia');
 
 export function contarEleccion({
   candidatas,
@@ -406,13 +447,14 @@ export function contarEleccion({
     case 'ninguna':
       return 'Ninguna vale, y la línea no compila. Lo dice `[over.match.general]` ¶3.';
     case 'ambigua':
-      return `${eleccion.entre.map(escrita).join(' y ')} valen igual de bien. El compilador no elige por ti, y la línea no compila. Lo dice \`[over.match.best.general]\` ¶2.`;
+      return `${eleccion.entre.map(escrita).join(' y ')} empatan. ${eleccion.porque} El compilador no elige por ti, y la línea no compila. Lo dice \`[over.match.best.general]\` ¶3.`;
     case 'limite':
       return eleccion.mensaje;
   }
 }
 
-export function contarConstruccion(construccion: Construccion): string {
+/** El objeto que se construye. Con guías de por medio se recuerda que ya han hecho su trabajo. */
+export function contarConstruccion(construccion: Construccion, conGuias: boolean): string {
   const suya = codigo(escribirTipo(construccion.suya));
   if (construccion.clase !== 'sale') return conRegla(construccion.mensaje, construccion.regla);
   const { con } = construccion;
@@ -420,7 +462,7 @@ export function contarConstruccion(construccion: Construccion): string {
   if (con.molde.origen === 'agregado')
     return `La clase es ${suya}. No tiene constructores, y sus datos se rellenan en orden.`;
   const recibe = tiposDeLosParametros(con).map((tipo) => escribirTipo(tipo));
-  return `Las guías ya no cuentan. La clase es ${suya}, y el objeto lo hace su constructor ${codigo(`${con.molde.nombre}(${recibe.join(', ')})`)}.`;
+  return `${conGuias ? 'Las guías ya no cuentan. ' : ''}La clase es ${suya}, y el objeto lo hace su constructor ${codigo(`${con.molde.nombre}(${recibe.join(', ')})`)}.`;
 }
 
 function hechosDeLaCopia({
@@ -430,16 +472,18 @@ function hechosDeLaCopia({
   tipo,
 }: Extract<LineaEstudiada, { clase: 'copia' }>): readonly Hecho[] {
   const expresion = `${LINEA}/expresion`;
-  const conNombre = juicio.declarado !== null;
+  const { declarado } = juicio;
+  const esMiembro = /[.>]\s*\w+$/u.test(dado);
   return [
     {
       id: expresion,
       pieza: 'expresion',
       tocadas: ['expresion'],
       describir: `Mirar ${codigo(dado)}`,
-      texto: conNombre
-        ? `${codigo(dado)} es un nombre escrito sin paréntesis. Vale el tipo con el que se declaró: ${codigo(escribirTipo(tipo))}.`
-        : `${codigo(dado)} es un ${juicio.categoria} de tipo ${codigo(escribirTipo(juicio.tipo))}. ${CON_SU_SIGNO[juicio.categoria]}`,
+      texto:
+        declarado !== null
+          ? `${codigo(dado)} es ${esMiembro ? 'el nombre de un miembro' : 'un nombre'} escrito sin paréntesis. Vale el tipo con el que se declaró: ${codigo(escribirTipo(tipo))}.`
+          : `${codigo(dado)} es un ${juicio.categoria} de tipo ${codigo(escribirTipo(juicio.tipo))}. ${CON_SU_SIGNO[juicio.categoria]}`,
       tras: [],
     },
     {
@@ -447,7 +491,7 @@ function hechosDeLaCopia({
       pieza: 'variable',
       tocadas: ['variable'],
       describir: `Escribir el tipo de ${codigo(nombre)}`,
-      texto: `Con \`decltype(auto)\` no hay molde que valga: ${codigo(nombre)} es de tipo ${codigo(escribirTipo(tipo))}, sin quitar ni poner nada. Lo dice \`[dcl.type.auto.deduct]\` ¶5.`,
+      texto: `Con \`decltype(auto)\` no hay molde que valga: ${codigo(nombre)} es de tipo ${codigo(escribirTipo(tipo))}, ${declarado !== null ? 'como se declaró' : juicio.categoria === 'prvalue' ? 'el de la expresión' : 'con el signo de su categoría puesto'}. Lo dice \`[dcl.type.auto.deduct]\` ¶4.`,
       tras: [expresion],
     },
   ];

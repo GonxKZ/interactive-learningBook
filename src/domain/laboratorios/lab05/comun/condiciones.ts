@@ -12,14 +12,19 @@ import type { Valor, Valores } from './huecos.ts';
 import { preguntar } from './rasgos.ts';
 import { huecoDe } from './taller.ts';
 import type { Pedido, Taller } from './taller.ts';
+import { escribirTipo, sinCv } from './tipos.ts';
 
 export type EstadoDeCondicion = 'cumple' | 'falla' | 'sin-mirar' | 'no-se-sabe';
 
 export interface Condicion {
   /** Cómo se junta con las demás: `y` y `o` son `&&` y `||`; `concepto` se abre en su definición. */
   readonly clase: 'y' | 'o' | 'concepto' | 'requiere' | 'requisito' | 'suelta';
-  /** Tal como se escribió: «std::integral<T>». */
+  /** Con lo que se ha mirado: «std::same_as<int, char>». */
   readonly texto: string;
+  /** Tal como se escribió, si es distinto: «std::same_as<decltype((a + b)), T>». */
+  readonly escrita?: string;
+  /** No se cumple porque con esos tipos ni siquiera se puede escribir. */
+  readonly rota?: boolean;
   readonly estado: EstadoDeCondicion;
   readonly porque: string;
   readonly regla: string | null;
@@ -30,7 +35,7 @@ interface Donde {
   readonly taller: Taller;
   readonly valores: Valores;
   readonly analisis: Analisis;
-  /** Los nombres que ha declarado el `requires (T a, T b)` de fuera. */
+  /** Los nombres que se pueden usar: los de los parámetros y los del `requires (T a, T b)` de fuera. */
   readonly pedidos: readonly Pedido[];
   /** Cuántos conceptos se han abierto ya, para no abrir uno dentro de sí mismo. */
   readonly hondura: number;
@@ -43,13 +48,21 @@ const enTexto = ({ analisis }: Donde, { desde, hasta }: { desde: number; hasta: 
   suelto(analisis.texto.slice(desde, hasta));
 
 const NO_SE_SABE = 'Esta mesa no sabe comprobarlo.';
+const NADA_QUE_SABER = { estado: 'no-se-sabe', porque: NO_SE_SABE, dentro: [] } as const;
 
 const segun = (cumple: boolean | null): EstadoDeCondicion =>
   cumple === null ? 'no-se-sabe' : cumple ? 'cumple' : 'falla';
 
+/** Lo que hace falta para que se cumpla lo que va detrás de un `!`. */
+const QUE_PIDE: Readonly<Partial<Record<Condicion['clase'], string>>> = {
+  requiere: ', que vale `true` si se cumple todo lo que pide.',
+  y: ', y para eso tienen que cumplirse las dos.',
+  o: ', y para eso basta con una de las dos.',
+};
+
 /** Contesta una condición con los huecos ya rellenos. */
-export function comprobar(expresion: Expresion, donde: Omit<Donde, 'pedidos' | 'hondura'>): Condicion {
-  return contestar(expresion, { ...donde, pedidos: [], hondura: 0 });
+export function comprobar(expresion: Expresion, donde: Omit<Donde, 'hondura'>): Condicion {
+  return contestar(expresion, { ...donde, hondura: 0 });
 }
 
 function contestar(expresion: Expresion, donde: Donde): Condicion {
@@ -66,6 +79,16 @@ function contestar(expresion: Expresion, donde: Donde): Condicion {
     case 'unaria': {
       if (expresion.operador !== '!') return porCuenta(texto, donde);
       const dentro = contestar(expresion.operando, donde);
+      if (seRompe(expresion.operando, donde))
+        return {
+          clase: 'suelta',
+          texto,
+          estado: 'falla',
+          porque: `Lleva un \`!\`, pero lo que niega no se puede escribir con ${conQue(donde.valores)}. Entonces no se cumple, con el \`!\` o sin él.`,
+          regla: '[temp.constr.op] ¶5',
+          rota: true,
+          dentro: [dentro],
+        };
       const estado = {
         cumple: 'falla',
         falla: 'cumple',
@@ -76,7 +99,7 @@ function contestar(expresion: Expresion, donde: Donde): Condicion {
         clase: 'suelta',
         texto,
         estado: estado[dentro.estado],
-        porque: `Es lo contrario de \`${dentro.texto}\`. ${dentro.porque}`,
+        porque: `Es lo contrario de \`${dentro.texto}\`${QUE_PIDE[dentro.clase] ?? `. ${dentro.porque}`}`,
         regla: '[expr.unary.op] ¶9',
         dentro: [dentro],
       };
@@ -105,6 +128,15 @@ function contestar(expresion: Expresion, donde: Donde): Condicion {
     case 'sufija':
       return porCuenta(texto, donde);
   }
+}
+
+/** ¿Hay algo que con estos tipos no se pueda escribir? Con un `!` delante se mira entera, y no solo lo que hace falta. */
+function seRompe(expresion: Expresion, donde: Donde): boolean {
+  if (expresion.clase === 'parentesis') return seRompe(expresion.dentro, donde);
+  if (expresion.clase === 'unaria') return seRompe(expresion.operando, donde);
+  if (expresion.clase === 'binaria')
+    return seRompe(expresion.izquierda, donde) || seRompe(expresion.derecha, donde);
+  return expresion.clase === 'nombre' && contestar(expresion, donde).rota === true;
 }
 
 /** `&&` y `||`. La segunda parte solo se mira si con la primera no basta ([temp.constr.op] ¶2 y ¶3). */
@@ -141,14 +173,24 @@ const sinMirar = (expresion: Expresion, donde: Donde, porque: string): Condicion
   clase: 'suelta',
   texto: enTexto(donde, expresion),
   estado: 'sin-mirar',
-  porque: `${porque} Esta no llega a mirarse.`,
+  porque,
   regla: null,
   dentro: [],
 });
 
 /** Una condición que es una cuenta con constantes, como `sizeof(T) == 8`. */
 function porCuenta(texto: string, donde: Donde): Condicion {
-  const cierta = donde.taller.esCierto(donde.valores, texto);
+  const tipo = donde.taller.tasar(donde.valores, donde.pedidos, texto).juicio?.tipo ?? null;
+  if (tipo !== null && escribirTipo(sinCv(tipo)) !== 'bool')
+    return {
+      clase: 'suelta',
+      texto,
+      estado: 'falla',
+      porque: `Da un \`${escribirTipo(sinCv(tipo))}\`, y una condición tiene que dar un \`bool\`.`,
+      regla: '[temp.constr.atomic] ¶3',
+      dentro: [],
+    };
+  const cierta = donde.taller.esCierto(donde.valores, donde.pedidos, texto);
   return {
     clase: 'suelta',
     texto,
@@ -169,20 +211,45 @@ export function conQue(valores: Valores): string {
 /** `Suma<T>`, `std::integral<T>` o `std::is_pointer_v<T>`. */
 function conNombre(nombre: string, donde: Donde): Condicion {
   const partes = desglosar(nombre);
-  const cual = partes?.plantilla ?? nombre;
-  const argumentos = (partes?.argumentos ?? []).map((texto) => donde.taller.valorDe(texto, donde.valores));
-  const leidos = argumentos.flatMap((uno) => (uno === null ? [] : [uno]));
   if (partes === null) return porCuenta(nombre, donde);
-  if (leidos.length < argumentos.length)
-    return {
-      clase: 'concepto',
-      texto: nombre,
-      estado: 'falla',
-      porque: `Con ${conQue(donde.valores)}, alguno de esos tipos no existe.`,
-      regla: '[temp.constr.atomic] ¶3',
-      dentro: [],
-    };
-  return exigir(cual, leidos, nombre, donde);
+  const cual = partes.plantilla;
+  const suyos = losArgumentos(partes.argumentos, donde);
+  return typeof suyos === 'string'
+    ? sinTodosSusArgumentos(suyos, nombre, donde.valores)
+    : exigir(cual, suyos, nombre, donde);
+}
+
+/** Un concepto al que no se le puede preguntar nada, porque le falta algún argumento. */
+export const sinTodosSusArgumentos = (
+  porQue: 'no-existe' | 'limite',
+  texto: string,
+  valores: Valores,
+): Condicion =>
+  porQue === 'limite'
+    ? { ...NADA_QUE_SABER, clase: 'concepto', texto, regla: null }
+    : {
+        clase: 'concepto',
+        texto,
+        estado: 'falla',
+        porque: `Con ${conQue(valores)}, alguno de esos tipos no existe.`,
+        regla: '[temp.constr.atomic] ¶3',
+        rota: true,
+        dentro: [],
+      };
+
+/** Lo que hay entre `<` y `>`, si se puede saber todo. */
+export function losArgumentos(
+  escritos: readonly string[],
+  { taller, valores, pedidos }: Pick<Donde, 'taller' | 'valores' | 'pedidos'>,
+): readonly Valor[] | 'no-existe' | 'limite' {
+  const suyos: Valor[] = [];
+  let peor: 'no-existe' | 'limite' | null = null;
+  for (const escrito of escritos) {
+    const suyo = taller.encontrar(escrito, valores, pedidos);
+    if (suyo.clase === 'valor') suyos.push(suyo.valor);
+    else if (peor !== 'no-existe') peor = suyo.clase;
+  }
+  return peor ?? suyos;
 }
 
 /** Un concepto con sus argumentos ya leídos. */
@@ -205,14 +272,13 @@ export function exigir(
   const hondura = donde.hondura ?? 0;
   const definicion = definicionDe(concepto, donde.taller.analisis);
   const base = { clase: 'concepto', texto, regla: '[temp.constr.normal] ¶1' } as const;
-  if (definicion === null || hondura >= HONDURA)
-    return { ...base, estado: 'no-se-sabe', porque: NO_SE_SABE, dentro: [] };
+  if (definicion === null || hondura >= HONDURA) return { ...base, ...NADA_QUE_SABER };
   const { texto: programa } = donde.taller.analisis;
   const valores = donde.taller.repartir(
     definicion.parametros.map((uno) => huecoDe(uno, programa, false)),
     argumentos.map(escribirValor),
   );
-  if (valores === null) return { ...base, estado: 'no-se-sabe', porque: NO_SE_SABE, dentro: [] };
+  if (valores === null) return { ...base, ...NADA_QUE_SABER };
   const dentro = contestar(definicion.restriccion, {
     taller: donde.taller,
     analisis: donde.taller.analisis,
@@ -246,8 +312,8 @@ function requerir(
 ): Condicion {
   const base = { clase: 'requiere', texto, regla: '[expr.prim.req.general] ¶5' } as const;
   const escritos = parametros.map((uno) => enTexto(donde, uno)).join(', ');
-  const pedidos = donde.taller.pedidos(donde.valores, escritos);
-  if (pedidos === null) return { ...base, estado: 'no-se-sabe', porque: NO_SE_SABE, dentro: [] };
+  const pedidos = donde.taller.pedidos(donde.valores, donde.pedidos, escritos);
+  if (pedidos === null) return { ...base, ...NADA_QUE_SABER };
   if ('fallo' in pedidos)
     return {
       ...base,
@@ -255,6 +321,8 @@ function requerir(
       porque: `Con ${conQue(donde.valores)} no se puede declarar \`${escritos}\`. ${pedidos.fallo}`,
       dentro: [],
     };
+  const suyos = new Set(pedidos.map(({ nombre }) => nombre));
+  const deFuera = donde.pedidos.filter(({ nombre }) => !suyos.has(nombre));
   const dentro: Condicion[] = [];
   let estado: EstadoDeCondicion = 'cumple';
   for (const requisito of requisitos) {
@@ -263,20 +331,20 @@ function requerir(
         clase: 'requisito',
         texto: enTexto(donde, requisito),
         estado: 'sin-mirar',
-        porque: 'Ya ha fallado una de las de antes. Esta no llega a mirarse.',
+        porque: 'Ya ha fallado una de las de antes.',
         regla: null,
         dentro: [],
       });
       continue;
     }
-    const suyo = unRequisito(requisito, { ...donde, pedidos: [...donde.pedidos, ...pedidos] });
+    const suyo = unRequisito(requisito, { ...donde, pedidos: [...deFuera, ...pedidos] });
     dentro.push(suyo);
     if (suyo.estado !== 'cumple') estado = suyo.estado;
   }
   return {
     ...base,
     estado,
-    porque: 'Vale `true` si todo lo que pide compila. Nada de esto se ejecuta.',
+    porque: 'Vale `true` si se cumple todo lo que pide. Nada de esto se ejecuta.',
     dentro,
   };
 }
@@ -287,16 +355,15 @@ function unRequisito(requisito: Requisito, donde: Donde): Condicion {
   const base = { clase: 'requisito', texto, dentro: [] } as const;
   if (requisito.tipo !== null) {
     const escrito = enTexto(donde, requisito.tipo);
-    const nombrado = taller.valorDe(escrito, valores);
-    if (nombrado?.clase === 'tipo')
-      return nombrado.tipo.clase === 'nombrado' && nombrado.tipo.nombre.startsWith('typename ')
-        ? { ...base, estado: 'no-se-sabe', porque: NO_SE_SABE, regla: null }
-        : {
-            ...base,
-            estado: 'cumple',
-            porque: `Existe, y es \`${escribirValor(nombrado)}\`.`,
-            regla: '[expr.prim.req.type] ¶1',
-          };
+    const suyo = taller.encontrar(escrito, valores, pedidos);
+    if (suyo.clase === 'limite') return { ...base, ...NADA_QUE_SABER, regla: null };
+    if (suyo.clase === 'valor' && suyo.valor.clase === 'tipo')
+      return {
+        ...base,
+        estado: 'cumple',
+        porque: `Existe, y es \`${escribirValor(suyo.valor)}\`.`,
+        regla: '[expr.prim.req.type] ¶1',
+      };
     return {
       ...base,
       estado: 'falla',
@@ -304,7 +371,7 @@ function unRequisito(requisito: Requisito, donde: Donde): Condicion {
       regla: '[expr.prim.req.type] ¶1',
     };
   }
-  if (requisito.expresion === null) return { ...base, estado: 'no-se-sabe', porque: NO_SE_SABE, regla: null };
+  if (requisito.expresion === null) return { ...base, ...NADA_QUE_SABER, regla: null };
   if (requisito.forma === 'anidado') {
     const suya = contestar(requisito.expresion, donde);
     return {
@@ -343,9 +410,10 @@ function unRequisito(requisito: Requisito, donde: Donde): Condicion {
       regla: '[expr.prim.req.simple] ¶1',
     };
   const partes = desglosar(requisito.concepto);
-  const otros = (partes?.argumentos ?? []).map((uno) => taller.valorDe(uno, valores));
-  const leidos = otros.flatMap((uno) => (uno === null ? [] : [uno]));
-  if (leidos.length < otros.length)
+  const escritos = partes?.argumentos ?? [];
+  const suyos = losArgumentos(escritos, donde);
+  if (suyos === 'limite') return { ...base, ...NADA_QUE_SABER, regla: null };
+  if (suyos === 'no-existe')
     return {
       ...base,
       estado: 'falla',
@@ -354,12 +422,16 @@ function unRequisito(requisito: Requisito, donde: Donde): Condicion {
     };
   const nombre = partes?.plantilla ?? requisito.concepto;
   const loQueDa = deTipo(conParentesis);
-  const suya = exigir(
-    nombre,
-    [loQueDa, ...leidos],
-    `${nombre}<${[loQueDa, ...leidos].map(escribirValor).join(', ')}>`,
-    donde,
-  );
+  const suya = {
+    ...exigir(
+      nombre,
+      [loQueDa, ...suyos],
+      `${nombre}<${[loQueDa, ...suyos].map(escribirValor).join(', ')}>`,
+      donde,
+    ),
+    // Con la respuesta dentro no se puede llamar así hasta que se mira ([expr.prim.req.compound] ¶1.3.2).
+    escrita: `${nombre}<${[`decltype((${escrita}))`, ...escritos].join(', ')}>`,
+  };
   return {
     ...base,
     estado: suya.estado,
@@ -369,9 +441,11 @@ function unRequisito(requisito: Requisito, donde: Donde): Condicion {
   };
 }
 
-/** La condición más de dentro que ha fallado: la que hay que arreglar. */
+/** La condición más de dentro que ha fallado: la que hay que arreglar. De un `||` no hay una sola: fallan las dos. */
 export function laQueFalla(condicion: Condicion): Condicion | null {
   if (condicion.estado !== 'falla') return null;
+  if (condicion.clase === 'o')
+    return { ...condicion, porque: 'Bastaba con una de las dos, y fallan las dos.' };
   for (const suya of condicion.dentro) {
     const honda = laQueFalla(suya);
     if (honda !== null) return honda;

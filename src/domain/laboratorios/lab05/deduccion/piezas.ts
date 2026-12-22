@@ -5,8 +5,9 @@ import { citar, codigo } from '../comun/citas.ts';
 import type { Condicion } from '../comun/condiciones.ts';
 import { tiposDeLosParametros } from '../comun/deduccion.ts';
 import type { Deduccion } from '../comun/deduccion.ts';
-import { escribirValor } from '../comun/huecos.ts';
+import { escribirValor, huecosDe, nombraAlguno } from '../comun/huecos.ts';
 import type { Construccion, LineaEstudiada } from '../comun/linea.ts';
+import { escribirParametro } from '../comun/moldes.ts';
 import type { CapaPuesta } from '../comun/superponer.ts';
 import { escribirTipo } from '../comun/tipos.ts';
 import {
@@ -17,8 +18,10 @@ import {
   contarConstruccion,
   contarEleccion,
   contarFuncion,
+  contarArreglos,
   ELECCION,
   estudioDe,
+  hayGuias,
   id,
   LINEA,
   nombreDeCondicion,
@@ -50,7 +53,7 @@ export function examinar(estado: Encajando, pieza: IdPieza): PiezaViva | null {
   if (linea.clase !== 'deduccion') return null;
   if (pieza === ELECCION) return linea.candidatas.length < 2 ? null : laEleccion(estado, linea);
   if (pieza === CONSTRUCCION)
-    return linea.construccion === null ? null : laConstruccion(estado, linea.construccion);
+    return linea.construccion === null ? null : laConstruccion(estado, linea.construccion, hayGuias(linea));
   const [, que = '', ...numeros] = /^([a-z]+)-(\d+)(?:-(\d+))?(?:-(\d+))?$/u.exec(pieza) ?? [];
   const [c = -1, segundo, tercero] = numeros.map((uno: string | undefined) =>
     uno === undefined ? undefined : Number(uno) - 1,
@@ -121,9 +124,10 @@ function laLinea(estado: Encajando, { linea, hechos }: Estudio): PiezaViva {
 export function compila(linea: LineaEstudiada): boolean | null {
   if (linea.clase === 'copia') return true;
   if (linea.clase === 'fallo') return linea.fallo.clase === 'limite' ? null : false;
-  const { candidatas, eleccion, construccion } = linea;
+  const { candidatas, eleccion, construccion, uso } = linea;
   if (construccion !== null && construccion.clase !== 'sale')
     return construccion.clase === 'limite' ? null : false;
+  if (uso !== null) return uso.clase === 'limite' ? null : false;
   if (eleccion.clase === 'una') return true;
   if (eleccion.clase === 'limite' || candidatas.some(({ fallo }) => fallo?.clase === 'limite')) return null;
   return false;
@@ -198,7 +202,7 @@ function laEleccion(estado: Encajando, linea: DeDeduccion): PiezaViva {
   };
 }
 
-function laConstruccion(estado: Encajando, construccion: Construccion): PiezaViva {
+function laConstruccion(estado: Encajando, construccion: Construccion, conGuias: boolean): PiezaViva {
   const hecha = hecho(estado, CONSTRUCCION);
   return {
     id: CONSTRUCCION,
@@ -212,7 +216,7 @@ function laConstruccion(estado: Encajando, construccion: Construccion): PiezaViv
           ? 'No se puede construir'
           : 'La mesa no lo sabe',
     explicacion: hecha
-      ? contarConstruccion(construccion)
+      ? contarConstruccion(construccion, conGuias)
       : 'Cuando ya se sabe qué clase es, se construye con uno de sus constructores.',
     categoria: 'norma',
     partes: [],
@@ -224,17 +228,22 @@ function laConstruccion(estado: Encajando, construccion: Construccion): PiezaViv
 
 // ─── El molde y sus parejas ─────────────────────────────────────────────────────────────────────
 
-const ORIGEN = {
-  funcion: '',
-  variable: '',
-  constructor: ' Sale de un constructor.',
-  guia: ' Es una guía de deducción: la ha escrito alguien para decir qué caja se quiere.',
-  copia: ' Está siempre: es la que recibe otra caja igual.',
-  agregado: ' La clase no tiene constructores, y se rellena dato a dato.',
-} as const;
+const ORIGEN: Readonly<Record<Deduccion['molde']['origen'], (clase: string) => string>> = {
+  funcion: () => '',
+  variable: () => '',
+  constructor: () => ' Sale de un constructor.',
+  guia: (clase) =>
+    ` Es una guía de deducción: la ha escrito alguien para decir qué ${codigo(clase)} se quiere.`,
+  copia: (clase) => ` Está siempre: es la que recibe otro objeto que ya es una ${codigo(clase)}.`,
+  agregado: () => ' La clase no tiene constructores, y se rellena dato a dato.',
+};
 
 function elMolde({ estado, estudio, c, suya }: Mirada): PiezaViva {
-  const { molde, parejas, tipo, fallo } = suya;
+  const { molde, parejas, fallo } = suya;
+  const { linea } = estudio;
+  const [argumentos, cuantas] =
+    linea.clase === 'deduccion' ? [linea.argumentos, linea.candidatas.length] : [[], 0];
+  const rivales = Array.from({ length: cuantas }, (_, r) => r).filter((r) => r !== c);
   const mio = id.molde(c);
   const suyos = estudio.hechos.filter((uno) => esDe(uno.id, c));
   const hechos = suyos.filter((uno) => hecho(estado, uno.id)).length;
@@ -251,17 +260,21 @@ function elMolde({ estado, estudio, c, suya }: Mirada): PiezaViva {
         : fallo.clase === 'limite'
           ? 'La mesa no lo sabe'
           : 'No vale',
-    explicacion: `${molde.huecos.length === 0 ? 'No es una plantilla: no tiene huecos.' : `${molde.huecos.length === 1 ? 'Tiene un hueco' : `Tiene ${molde.huecos.length} huecos`}: ${molde.huecos.map(({ nombre }) => codigo(nombre)).join(', ')}.`}${ORIGEN[molde.origen]}${acabado && fallo !== null ? ` ${fallo.mensaje}` : ''}`,
+    explicacion: `${molde.huecos.length === 0 ? 'No es una plantilla: no tiene huecos.' : `${molde.huecos.length === 1 ? 'Tiene un hueco' : `Tiene ${molde.huecos.length} huecos`}: ${molde.huecos.map(({ nombre }) => codigo(nombre)).join(', ')}.`}${ORIGEN[molde.origen](molde.nombre)}${acabado && fallo !== null ? ` ${fallo.mensaje}` : ''}`,
     partes: [
       ...parejas.map((_, p) => id.pareja(c, p)),
       ...molde.huecos.map((_, h) => id.hueco(c, h)),
       ...condiciones.flatMap(({ padre }, k) => (padre === null ? [id.condicion(c, k)] : [])),
       ...(estudio.hechos.some((uno) => uno.id === id.funcion(c)) ? [id.funcion(c)] : []),
-      ...(tipo?.parametros ?? []).flatMap((_, i) =>
+      ...argumentos.flatMap((_, i) =>
         estudio.hechos.some((uno) => uno.id === id.llegada(c, i)) ? [id.llegada(c, i)] : [],
       ),
     ],
-    relaciones: [],
+    relaciones: rivales.map((r) => ({
+      tipo: 'compite' as const,
+      hacia: id.molde(r),
+      explicacion: 'Se llama igual y también se mira para esta línea.',
+    })),
   };
 }
 
@@ -277,7 +290,11 @@ function unaPareja({ estado, estudio, c, suya }: Mirada, p: number): PiezaViva |
   );
   const hechos = suyos.filter((uno) => hecho(estado, uno.id));
   const arreglada = pareja.arreglos.length === 0 || hecho(estado, `${mia}/arreglo`);
-  const choca = capas.some(({ capa }, k) => capa.encaje === 'choca' && hecho(estado, id.capa(c, p, k)));
+  const choque = capas.find(({ capa }, k) => capa.encaje === 'choca' && hecho(estado, id.capa(c, p, k)));
+  const losSuyos = suya.molde.huecos.flatMap((hueco, h) =>
+    huecosDe(pareja.molde, new Set([hueco.nombre])).size > 0 ? [h] : [],
+  );
+  const llega = estudio.hechos.some((uno) => uno.id === id.llegada(c, pareja.argumento));
   const superpuestos = `${codigo(escribirTipo(pareja.moldeListo))} encima de ${codigo(escribirTipo(pareja.tipoListo))}`;
   return {
     id: mia,
@@ -286,17 +303,35 @@ function unaPareja({ estado, estudio, c, suya }: Mirada, p: number): PiezaViva |
     valor:
       hechos.length === 0
         ? 'Sin encajar'
-        : choca
-          ? 'No encaja'
+        : choque !== undefined
+          ? choque.capa.limite === true
+            ? 'La mesa no lo sabe'
+            : 'No encaja'
           : hechos.length < suyos.length
             ? superpuestos
             : pareja.puesta === null
               ? 'Sin huecos'
               : 'Encaja',
-    explicacion: `${codigo(pareja.dado)} es un ${pareja.operando.categoria} de tipo ${codigo(escribirTipo(pareja.tipo))}.${arreglada ? ` ${pareja.arreglos.map(({ texto: suyo, regla }) => `${suyo} Lo dice ${citar(regla)}.`).join(' ')} Se pone ${superpuestos}.`.replaceAll('  ', ' ') : ''}`,
+    explicacion: `${codigo(pareja.dado)} es un ${pareja.operando.categoria} de tipo ${codigo(escribirTipo(pareja.tipo))}.${arreglada ? ` ${contarArreglos(pareja)} Se pone ${superpuestos}.`.replaceAll('  ', ' ') : ''}`,
     categoria: 'norma',
     partes: capas.flatMap(({ padre }, k) => (padre === null ? [id.capa(c, p, k)] : [])),
-    relaciones: [],
+    relaciones: [
+      ...losSuyos.map((h) => ({
+        tipo: 'describe' as const,
+        matiz: 'habla',
+        hacia: id.hueco(c, h),
+        explicacion: 'El parámetro nombra este hueco.',
+      })),
+      ...(llega
+        ? [
+            {
+              tipo: 'precede' as const,
+              hacia: id.llegada(c, pareja.argumento),
+              explicacion: 'Primero se deduce, y después se mira si el argumento llega.',
+            },
+          ]
+        : []),
+    ],
   };
 }
 
@@ -324,7 +359,9 @@ function unaCapa({ estado, estudio, c, suya }: Mirada, p: number, k: number): Pi
     valor: !puesta
       ? 'Sin apoyar'
       : respuesta === undefined
-        ? ENCAJES[capa.encaje]
+        ? capa.limite === true
+          ? 'La mesa no lo sabe'
+          : ENCAJES[capa.encaje]
         : codigo(`${respuesta.hueco} = ${escribirValor(respuesta.valor)}`),
     explicacion: puesta ? texto(estudio, mia) : 'El molde todavía no ha llegado a esta capa.',
     categoria: 'norma',
@@ -407,7 +444,17 @@ function unaCondicion({ estado, c, suya }: Mirada, k: number): PiezaViva | null 
       : 'Se comprueba cuando todos los huecos tienen su valor.',
     categoria: 'norma',
     partes: dentro.map((cual) => id.condicion(c, cual)),
-    relaciones: [],
+    relaciones: suya.molde.huecos.flatMap(({ nombre }, h) =>
+      padre === null && nombraAlguno(condicion.texto, new Set([nombre]))
+        ? [
+            {
+              tipo: 'necesita' as const,
+              hacia: id.hueco(c, h),
+              explicacion: 'Pregunta por lo que hay en este hueco.',
+            },
+          ]
+        : [],
+    ),
   };
 }
 
@@ -428,7 +475,7 @@ function laFuncion({ estado, estudio, c, suya }: Mirada): PiezaViva | null {
     ? parametros.map(codigo).join(' y ')
     : molde.origen !== 'funcion' && tipo !== null && tipo.devuelve !== null
       ? codigo(escribirTipo(tipo.devuelve))
-      : codigo(`${molde.nombre}(${parametros.join(', ')})`);
+      : codigo(`${molde.nombre}(${[...parametros, ...(molde.variadica ? ['...'] : [])].join(', ')})`);
   return {
     id: mia,
     padre: id.molde(c),
@@ -452,22 +499,20 @@ function laFuncion({ estado, estudio, c, suya }: Mirada): PiezaViva | null {
 function unaLlegada({ estado, estudio, c, suya }: Mirada, i: number, dado: string): PiezaViva | null {
   const mia = id.llegada(c, i);
   if (!estudio.hechos.some((uno) => uno.id === mia)) return null;
-  const parametro = suya.tipo?.parametros[i]?.tipo;
-  if (parametro === undefined) return null;
   const pasada = hecho(estado, mia);
-  const { fallo } = suya;
-  const falla =
-    fallo !== null &&
-    (fallo.parejas.length === 0 || fallo.parejas.some((cual) => suya.parejas[cual]?.argumento === i));
+  const { fallo, molde } = suya;
+  const falla = suya.llegadas[i] === undefined;
+  // Con el tipo ya puesto se vería lo que se ha deducido antes de deducirlo.
+  const escrito = escribirParametroDe(molde, i);
   return {
     id: mia,
     padre: id.molde(c),
-    nombre: `${codigo(dado)} en ${codigo(escribirTipo(parametro))}`,
+    nombre: `${codigo(dado)} en ${codigo(escrito)}`,
     valor: !pasada
       ? 'Sin pasar'
       : !falla
         ? 'Llega'
-        : fallo.clase === 'limite'
+        : fallo?.clase === 'limite'
           ? 'La mesa no lo sabe'
           : 'No llega',
     explicacion: pasada ? texto(estudio, mia) : 'Se mira cuando la función ya tiene sus tipos.',
@@ -477,4 +522,11 @@ function unaLlegada({ estado, estudio, c, suya }: Mirada, i: number, dado: strin
       { tipo: 'necesita', hacia: id.funcion(c), explicacion: 'El parámetro es uno de los de esta función.' },
     ],
   };
+}
+
+/** El parámetro que le toca a un argumento, como se escribió. */
+function escribirParametroDe({ parametros, variadica }: Deduccion['molde'], i: number): string {
+  const ultimo = parametros.at(-1);
+  const suyo = parametros[i] ?? (ultimo?.paquete === true && !variadica ? ultimo : undefined);
+  return suyo === undefined ? '...' : escribirParametro(suyo);
 }

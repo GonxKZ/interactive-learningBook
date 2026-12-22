@@ -78,8 +78,14 @@ export const recienHecho = (tipo: Tipo): Operando =>
       }
     : { tipo, categoria: 'xvalue', nulo: false };
 
-/** Una clase de la que aquí no se conocen todos los constructores ni los operadores. */
-const esOpaca = (tipo: Tipo): boolean => esClase(tipo.clase === 'referencia' ? tipo.a : tipo);
+/**
+ * Una clase de la que aquí no se conocen todos los constructores ni los operadores, o un puntero a ella: puede
+ * que herede de otra, y entonces un `D *` se convierte en `B *`.
+ */
+function esOpaca(tipo: Tipo): boolean {
+  const directo = tipo.clase === 'referencia' ? tipo.a : tipo;
+  return esClase(directo.clase === 'puntero' ? directo.a : directo);
+}
 
 /** Si se cumple y por qué, o `null` si con mirar el tipo no basta. */
 export function preguntar(nombre: string, argumentos: readonly Valor[]): Respondido | null {

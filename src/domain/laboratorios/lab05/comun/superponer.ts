@@ -28,6 +28,8 @@ export interface CapaPuesta {
   readonly respuestas: readonly Respuesta[];
   /** El `const` que el molde pide y el tipo no tiene. Hace falta una conversión que lo ponga. */
   readonly pideMas: Cv;
+  /** Va con `choca`: aquí no se sabe si encajan. */
+  readonly limite?: boolean;
   readonly dentro: readonly CapaPuesta[];
 }
 
@@ -41,6 +43,12 @@ export interface Respuesta {
 export interface Tablero {
   readonly huecos: ReadonlyMap<string, Hueco>;
   readonly leerArgumento: LeerArgumento;
+  /** De qué tipo es el número que lleva una plantilla en ese sitio: en `std::array<T, N>`, `N` es `std::size_t`. */
+  readonly tipoDelNumero: (plantilla: string, posicion: number) => string | null;
+  /** ¿Hereda de otra? Entonces `Base<T>` también puede encajar sobre ella ([temp.deduct.call] ¶4.3). */
+  readonly hereda?: (tipo: Tipo) => boolean;
+  /** ¿Puede dejarse sin escribir alguno de sus argumentos? */
+  readonly conOmision?: (plantilla: string) => boolean;
 }
 
 const falta = (unos: Cv, otros: Cv): Cv => unos.filter((cual) => !otros.includes(cual));
@@ -74,9 +82,8 @@ export function dondeChoca(puesta: CapaPuesta): CapaPuesta | null {
   return null;
 }
 
-const NOMBRES: Readonly<Record<Tipo['clase'], string>> = {
+const NOMBRES: Readonly<Record<Exclude<Tipo['clase'], 'nombrado'>, string>> = {
   fundamental: 'un tipo del lenguaje',
-  nombrado: 'una clase o un `enum`',
   parametro: 'un tipo por decidir',
   marcador: 'un tipo por decidir',
   expresion: 'un tipo por calcular',
@@ -87,7 +94,14 @@ const NOMBRES: Readonly<Record<Tipo['clase'], string>> = {
   funcion: 'una función',
 };
 
-const esDeNullptr = (tipo: Tipo): boolean => tipo.clase === 'nombrado' && tipo.nombre === 'std::nullptr_t';
+/** «un puntero», «un `std::vector`», «una clase». */
+function queEs(tipo: Tipo): string {
+  if (tipo.clase !== 'nombrado') return NOMBRES[tipo.clase];
+  if (tipo.nombre === 'std::nullptr_t') return 'otra cosa, el tipo de `nullptr`';
+  const partes = desglosar(tipo.nombre);
+  if (partes !== null) return `una clase hecha con \`${partes.plantilla}\``;
+  return tipo.clave === 'enum' ? 'un `enum`' : tipo.clave === null ? 'un tipo con nombre' : 'una clase';
+}
 
 /** Lo que lleva solo la capa de fuera de un tipo. */
 function signoDe(tipo: Tipo): string {
@@ -139,7 +153,7 @@ export function superponer(molde: Tipo, tipo: Tipo, tablero: Tablero, exacto = f
       encaje: 'choca',
       molde: signoDe(molde),
       debajo: signoDe(tipo),
-      porque: `El molde pide ${NOMBRES[molde.clase]}, y debajo hay ${esDeNullptr(tipo) ? 'otra cosa, el tipo de `nullptr`' : NOMBRES[tipo.clase]}: ${enTexto(tipo)}.`,
+      porque: `El molde pide ${queEs(molde)}, y debajo hay ${queEs(tipo)}: ${enTexto(tipo)}.`,
     });
   }
   return porClase(molde, tipo, tablero, exacto);
@@ -155,7 +169,7 @@ function llenarHueco(molde: Extract<Tipo, { clase: 'parametro' }>, tipo: Tipo, e
       ...datos,
       encaje: 'choca',
       porque: `El molde pide ${enLista(pideMas)}, y debajo hay una función. A una función no se le puede poner.`,
-      regla: '[dcl.fct] ¶7',
+      regla: '[dcl.fct] ¶11',
     });
   if (exacto && pideMas.length > 0) {
     return capa({
@@ -263,7 +277,7 @@ function porClase(molde: Tipo, tipo: Tipo, tablero: Tablero, exacto: boolean): C
 
 function porQueCoinciden(molde: Tipo, tipo: Tipo): string {
   if (tipo.clase === 'funcion')
-    return 'Las dos son funciones y tienen los mismos parámetros. Se compara lo que devuelven y lo que recibe cada una.';
+    return 'Las dos son funciones. Se compara lo que devuelve y lo que recibe cada una.';
   if (tipo.clase === 'array' && signoDe(molde) !== signoDe(tipo))
     return 'Los dos son arrays. Se compara cuántos elementos tienen y de qué son.';
   if (tipo.clase === 'nombrado')
@@ -299,13 +313,33 @@ function conCv(molde: Tipo, tipo: Tipo, exacto: boolean, dentro: () => readonly 
   return coincide(molde, tipo, dentro(), pideMas);
 }
 
+/** Los tipos con los que se cuentan los elementos de un array. Otro puede no llegar, o depender de otro hueco. */
+const CUENTAN: ReadonlySet<string | null> = new Set([
+  'int',
+  'unsigned int',
+  'long',
+  'unsigned long',
+  'long long',
+  'unsigned long long',
+]);
+
+const noSeSabe = (datos: Pick<CapaPuesta, 'molde' | 'debajo'>, { nombre, tipo }: Hueco): CapaPuesta =>
+  capa({
+    ...datos,
+    encaje: 'choca',
+    limite: true,
+    porque: `Esta mesa no sabe llenar \`${nombre}\`, que es ${tipo === null ? 'un valor' : `de tipo \`${tipo}\``}.`,
+  });
+
 function losElementos(
   molde: Extract<Tipo, { clase: 'array' }>['limite'],
   tipo: Extract<Tipo, { clase: 'array' }>['limite'],
-  { huecos }: Tablero,
+  { huecos, leerArgumento }: Tablero,
 ): CapaPuesta {
   const datos = { molde: escribirLimite(molde), debajo: escribirLimite(tipo) };
-  if (typeof molde === 'string' && huecos.has(molde)) {
+  const hueco = typeof molde === 'string' ? huecos.get(molde) : undefined;
+  if (typeof molde === 'string' && hueco !== undefined) {
+    if (!CUENTAN.has(mismoEntero(hueco.tipo, leerArgumento))) return noSeSabe(datos, hueco);
     if (typeof tipo !== 'number')
       return capa({ ...datos, encaje: 'choca', porque: 'No se sabe cuántos elementos hay debajo.' });
     return capa({
@@ -332,6 +366,10 @@ function losElementos(
 }
 
 function deFuncion(molde: TipoFuncion, tipo: TipoFuncion, tablero: Tablero, exacto: boolean): CapaPuesta {
+  const promesa = [...tablero.huecos.values()].find(({ nombre }) =>
+    nombraAlguno(molde.noexcept, new Set([nombre])),
+  );
+  if (promesa !== undefined) return noSeSabe({ molde: signoDe(molde), debajo: signoDe(tipo) }, promesa);
   if (molde.variadica !== tipo.variadica)
     return distintas(molde, tipo, 'Solo una de las dos acaba en `...`.');
   if (
@@ -364,7 +402,7 @@ function deFuncion(molde: TipoFuncion, tipo: TipoFuncion, tablero: Tablero, exac
 function enFila<Molde, Debajo>(
   moldes: readonly { readonly molde: Molde; readonly paquete: boolean }[],
   tipos: readonly Debajo[],
-  poner: (molde: Molde, tipo: Debajo) => CapaPuesta,
+  poner: (molde: Molde, tipo: Debajo, posicion: number) => CapaPuesta,
 ): readonly CapaPuesta[] | null {
   const ultimo = moldes.at(-1);
   const sueltos = ultimo?.paquete === true ? moldes.slice(0, -1) : moldes;
@@ -373,8 +411,8 @@ function enFila<Molde, Debajo>(
     return null;
   return tipos.map((tipo, posicion) => {
     const suelto = sueltos[posicion];
-    if (suelto !== undefined) return poner(suelto.molde, tipo);
-    const puesta = ultimo === undefined ? null : poner(ultimo.molde, tipo);
+    if (suelto !== undefined) return poner(suelto.molde, tipo, posicion);
+    const puesta = ultimo === undefined ? null : poner(ultimo.molde, tipo, posicion);
     if (puesta === null) throw new RangeError('Una fila más larga que su molde');
     return enPaquete(puesta, posicion - sueltos.length);
   });
@@ -387,6 +425,12 @@ export const enPaquete = (puesta: CapaPuesta, posicion: number): CapaPuesta => (
   dentro: puesta.dentro.map((suya) => enPaquete(suya, posicion)),
 });
 
+/** Con qué nombre se conoce ese tipo: `std::size_t` y `unsigned long` son el mismo. `null` si no se sabe. */
+function mismoEntero(tipo: string | null, leer: LeerArgumento): string | null {
+  const leido = tipo === null ? null : leer(tipo);
+  return leido?.clase === 'tipo' && leido.tipo.clase === 'fundamental' ? leido.tipo.nombre : null;
+}
+
 /** `Caja<T>` sobre `Caja<int>`: la misma plantilla, y sus argumentos uno a uno. */
 function conArgumentos(
   molde: Extract<Tipo, { clase: 'nombrado' }>,
@@ -395,21 +439,40 @@ function conArgumentos(
   exacto: boolean,
 ): CapaPuesta {
   const [suyo, otro] = [desglosar(molde.nombre), desglosar(tipo.nombre)];
-  if (suyo === null || suyo.plantilla !== otro?.plantilla || suyo.resto !== otro.resto)
+  if (suyo === null || suyo.plantilla !== otro?.plantilla || suyo.resto !== otro.resto) {
+    if (!exacto && tablero.hereda?.(tipo) === true)
+      return capa({
+        encaje: 'choca',
+        limite: true,
+        molde: escribirTipo(molde),
+        debajo: escribirTipo(tipo),
+        porque: `${enTexto(tipo)} hereda de otra clase. Puede que encaje por ahí, y esta mesa no sigue la herencia.`,
+      });
     return distintas(
       molde,
       tipo,
       `El molde pide un \`${suyo?.plantilla ?? molde.nombre}\` con algo dentro, y debajo hay ${enTexto(tipo)}.`,
     );
+  }
   const argumentos = enFila(
     suyo.argumentos.map((texto) => ({
       molde: texto.replace(/\s*\.\.\.$/u, ''),
       paquete: texto.endsWith('...'),
     })),
     otro.argumentos,
-    (uno, dado) => unArgumento(uno, dado, tablero),
+    (uno, dado, posicion) =>
+      unArgumento(uno, dado, tablero, () => tablero.tipoDelNumero(suyo.plantilla, posicion)),
   );
-  if (argumentos === null) return distintas(molde, tipo, 'No llevan el mismo número de argumentos.');
+  if (argumentos === null)
+    return tablero.conOmision?.(suyo.plantilla) === true
+      ? capa({
+          encaje: 'choca',
+          limite: true,
+          molde: escribirTipo(molde),
+          debajo: escribirTipo(tipo),
+          porque: `\`${suyo.plantilla}\` tiene argumentos con valor por omisión, y esta mesa no los pone.`,
+        })
+      : distintas(molde, tipo, 'No llevan el mismo número de argumentos.');
   const sobra = falta(tipo.cv, molde.cv);
   const pideMas = falta(molde.cv, tipo.cv);
   if (sobra.length > 0 || (exacto && pideMas.length > 0))
@@ -419,15 +482,26 @@ function conArgumentos(
     molde: `${suyo.plantilla}<…>`,
     debajo: `${suyo.plantilla}<…>`,
     pideMas,
-    porque: `Los dos son un \`${suyo.plantilla}\`. Se comparan sus argumentos.`,
+    porque: `Las dos clases salen de \`${suyo.plantilla}\`. Se comparan sus argumentos.`,
     dentro: argumentos,
   });
 }
 
-function unArgumento(molde: string, dado: string, { huecos, leerArgumento }: Tablero): CapaPuesta {
+function unArgumento(molde: string, dado: string, tablero: Tablero, suTipo: () => string | null): CapaPuesta {
+  const { huecos, leerArgumento } = tablero;
   const datos = { molde, debajo: dado };
   const valor = leerArgumento(dado);
-  if (huecos.get(molde)?.forma === 'valor') {
+  const hueco = huecos.get(molde);
+  if (hueco?.forma === 'valor') {
+    const [pide, hay] = [mismoEntero(hueco.tipo, leerArgumento), mismoEntero(suTipo(), leerArgumento)];
+    if (pide === null || hay === null) return noSeSabe(datos, hueco);
+    if (pide !== hay)
+      return capa({
+        ...datos,
+        encaje: 'choca',
+        porque: `\`${molde}\` es de tipo \`${pide}\`, y el número de esa plantilla es de tipo \`${hay}\`. Para deducirlo tienen que ser el mismo.`,
+        regla: '[temp.deduct.type] ¶20',
+      });
     return valor?.clase === 'numero'
       ? capa({
           ...datos,
@@ -439,7 +513,7 @@ function unArgumento(molde: string, dado: string, { huecos, leerArgumento }: Tab
   }
   const suyo = leerArgumento(molde);
   if (suyo?.clase === 'tipo' && valor?.clase === 'tipo')
-    return superponer(suyo.tipo, valor.tipo, { huecos, leerArgumento }, true);
+    return superponer(suyo.tipo, valor.tipo, tablero, true);
   if (nombraAlguno(molde, new Set(huecos.keys())))
     return capa({
       ...datos,

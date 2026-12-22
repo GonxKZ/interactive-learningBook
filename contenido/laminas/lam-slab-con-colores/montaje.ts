@@ -5,6 +5,7 @@
  * así que los slabs y la caché miden lo mismo de lado a lado, y cada línea cae en el conjunto que tiene justo
  * delante. Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Cada unidad es un centímetro de papel.
  */
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
@@ -31,15 +32,17 @@ export interface Estado {
 
 export const REPOSO: Estado = { leidos: 4, repartidos: true };
 
-/** De cuántos slabs se ha leído el primer objeto al llegar a cada paso de «Adónde va el primer objeto de cada slab». */
-const LEIDOS = [0, 0, 1, 1, 1, 2] as const;
-
-const LIBERA = ['objeto', 'pagina', 'ficha', 'lista'] as const;
-
+/** De qué slabs se ha leído ya, o por dónde va lo que se libera, al llegar a cada paso. */
+const PASOS = {
+  'dos-primeros-objetos': ([0, 0, 1, 1, 1, 2] as const).map((leidos) => ({ ...REPOSO, leidos })),
+  'liberar-sin-buscar': (['objeto', 'pagina', 'ficha', 'lista'] as const).map((libera) => ({
+    ...REPOSO,
+    leidos: 0,
+    libera,
+  })),
+} as const satisfies Readonly<Record<string, readonly Estado[]>>;
 export const estadoDelPaso = ((recorrido, paso) =>
-  recorrido === 'dos-primeros-objetos'
-    ? { ...REPOSO, leidos: LEIDOS[paso] ?? REPOSO.leidos }
-    : { ...REPOSO, leidos: 0, libera: LIBERA[paso] ?? null }) satisfies EstadoDelPaso<Estado>;
+  suPaso<Estado>(PASOS[suRecorrido(PASOS, recorrido)], paso)) satisfies EstadoDelPaso<Estado>;
 
 const esCorrido = (slab: number): boolean => slab % 2 === 1;
 

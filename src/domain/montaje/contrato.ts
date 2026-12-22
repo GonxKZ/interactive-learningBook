@@ -8,30 +8,17 @@
  * El archivo lo comprueba al escribirse, con `satisfies EstadoDelPaso<Estado>`. La lámina que no cambia nunca exporta
  * solo `montaje`.
  *
- * Contar algo es verlo ocurrir. Si en un recorrido no cambia nada de un paso a otro, solo se mueve la cámara, y hay que
- * decir por qué en `SIN_CAMBIO`. Todo esto se comprueba con todas las láminas en `pruebas/laminas/contrato.prueba.ts`.
+ * Contar algo es verlo ocurrir, y mover la cámara no lo es. Si en un recorrido no cambia nada de un paso a otro, hay que
+ * decir por qué en `SIN_CAMBIO`. Desde dónde se mira cada paso no va aquí: va en `guion.ts`. Todo esto se comprueba con todas las láminas en `pruebas/laminas/contrato.prueba.ts`.
  */
 import type { Recorrido } from '../anatomia/anatomia.ts';
+import { niveles } from './montaje.ts';
 import type { Montaje } from './montaje.ts';
 
 export type EstadoDelPaso<Estado> = (recorrido: string, paso: number) => Estado;
 
 /** Por el nombre de cada recorrido en el que no cambia nada, por qué. */
 export type SinCambio = Readonly<Record<string, string>>;
-
-/** La lámina que cambia de estado. */
-export interface MontajeConPasos<Estado = unknown> {
-  readonly montaje: (estado: Estado) => Montaje;
-  readonly REPOSO: Estado;
-  readonly estadoDelPaso: EstadoDelPaso<Estado>;
-  readonly SIN_CAMBIO?: SinCambio;
-}
-
-/** La que está siempre igual. */
-export interface MontajeFijo {
-  readonly montaje: Montaje | (() => Montaje);
-  readonly SIN_CAMBIO?: SinCambio;
-}
 
 /** Lo que exporta un módulo cualquiera, sin saber todavía si cumple. */
 export type Exportado = Readonly<Record<string, unknown>>;
@@ -49,6 +36,7 @@ const esMontaje = (algo: unknown): algo is Montaje =>
 /** Un montaje ya leído: cómo está en el papel y en cada paso. */
 export interface MontajeLeido {
   readonly enReposo: Montaje;
+  /** El mismo paso da siempre el mismo objeto: el motor no recorre dos veces una lista de sólidos que ya tiene. */
   readonly enElPaso: (recorrido: string, paso: number) => Montaje;
 }
 
@@ -70,14 +58,43 @@ export function leerMontaje(modulo: Exportado): MontajeLeido {
   if (REPOSO === undefined) throw new TypeError('No exporta `REPOSO`, el estado en el que está en el papel');
   if (!esFuncion(estadoDelPaso))
     throw new TypeError('No exporta `estadoDelPaso(recorrido, paso)`, el estado de cada paso');
+  const hechos = new Map<string, Montaje>();
   return {
     enReposo: comprobado(montaje(REPOSO), 'en `REPOSO`'),
-    enElPaso: (recorrido, paso) =>
-      comprobado(montaje(estadoDelPaso(recorrido, paso)), `en el paso ${String(paso + 1)} de «${recorrido}»`),
+    enElPaso: (recorrido, paso) => {
+      const cual = `en el paso ${String(paso + 1)} de «${recorrido}»`;
+      const hecho = hechos.get(cual) ?? comprobado(montaje(estadoDelPaso(recorrido, paso)), cual);
+      hechos.set(cual, hecho);
+      return hecho;
+    },
   };
 }
 
 const elError = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+
+/** Lo que se ve, sin la cámara. */
+const loQueSeVe = ({ pose: _, dentro, ...resto }: Montaje): unknown => ({
+  ...resto,
+  dentro: dentro === undefined ? undefined : { ...dentro, montaje: loQueSeVe(dentro.montaje) },
+});
+
+/** Los nombres que llevan dos sólidos de un mismo nivel. Con uno solo, el motor no abre la lámina. */
+const repetidos = (montaje: Montaje): readonly string[] =>
+  niveles(montaje).flatMap(({ solidos }) =>
+    solidos.map(({ id }) => id).filter((id, i, todos) => todos.indexOf(id) !== i),
+  );
+
+/** Un nombre que ninguna lámina le pone a un recorrido. */
+const NINGUNO = 'un-recorrido-que-no-existe';
+
+function loDibujaTodo({ enElPaso }: MontajeLeido): boolean {
+  try {
+    enElPaso(NINGUNO, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /** Lo que le falta a un montaje para poder contar los recorridos de su lámina, en frases que dicen qué hacer. */
 export function defectosDelMontaje(modulo: Exportado, recorridos: readonly Recorrido[]): readonly string[] {
@@ -91,10 +108,17 @@ export function defectosDelMontaje(modulo: Exportado, recorridos: readonly Recor
   const defectos = Object.keys(motivos)
     .filter((nombre) => !recorridos.some(({ id }) => id === nombre))
     .map((nombre) => `\`SIN_CAMBIO\` explica «${nombre}», que no es ningún recorrido`);
+  const conDosIguales = new Set(repetidos(leido.enReposo));
+  if (modulo['estadoDelPaso'] !== undefined && loDibujaTodo(leido))
+    defectos.push('`estadoDelPaso` contesta a un recorrido que no existe: pásalo por `suRecorrido`');
   for (const { id, pasos } of recorridos) {
     const dibujos: string[] = [];
     try {
-      for (const paso of pasos.keys()) dibujos.push(JSON.stringify(leido.enElPaso(id, paso)));
+      for (const paso of pasos.keys()) {
+        const dibujo = leido.enElPaso(id, paso);
+        for (const nombre of repetidos(dibujo)) conDosIguales.add(nombre);
+        dibujos.push(JSON.stringify(loQueSeVe(dibujo)));
+      }
     } catch (error) {
       defectos.push(elError(error));
       continue;
@@ -105,7 +129,7 @@ export function defectosDelMontaje(modulo: Exportado, recorridos: readonly Recor
     if (!cambia && (typeof motivo !== 'string' || motivo.trim() === ''))
       defectos.push(`En «${id}» no cambia nada de un paso a otro, y \`SIN_CAMBIO\` no dice por qué`);
   }
-  return defectos;
+  return [...defectos, ...[...conDosIguales].map((nombre) => `Hay dos sólidos que se llaman «${nombre}»`)];
 }
 
 function conoce<Nombre extends string>(
@@ -125,4 +149,11 @@ export function suRecorrido<Nombre extends string>(
 ): Nombre {
   if (conoce(conocidos, cual)) return cual;
   throw new RangeError(`El montaje no conoce el recorrido «${cual}»`);
+}
+
+/** De una lista con uno por paso, el que toca. Si no hay tantos es un error, por lo mismo que en `suRecorrido`. */
+export function suPaso<Uno>(pasos: readonly Uno[], paso: number): Uno {
+  const suyo = pasos[paso];
+  if (suyo === undefined) throw new RangeError(`El montaje no conoce el paso ${String(paso + 1)}`);
+  return suyo;
 }

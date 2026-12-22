@@ -19,9 +19,24 @@ const montadas = Object.entries(montajes).map(([ruta, modulo]) => ({
   lamina: laminas[ruta.replace('montaje.ts', 'lamina.ts')],
 }));
 
+/**
+ * Los recorridos en los que no se mueve nada, uno a uno. Un programa no puede saber si el motivo que da la lámina es
+ * bueno, así que quien añada otro tiene que escribirlo también aquí, donde se ve al revisar.
+ */
+const SIN_CAMBIO = ['lam-celda-dram/comparar'];
+
 describe('todas las láminas montadas cumplen su contrato', () => {
   test.each(montadas)('$id', ({ modulo, lamina }) => {
     expect(lamina, 'el montaje no tiene su `lamina.ts` al lado').toBeDefined();
     expect(defectosDelMontaje(modulo, lamina?.recorridos ?? [])).toEqual([]);
+  });
+
+  test('ninguna calla un recorrido sin que conste aquí', () => {
+    const callados = montadas.flatMap(({ id, modulo: { SIN_CAMBIO: motivos } }) =>
+      typeof motivos === 'object' && motivos !== null
+        ? Object.keys(motivos).map((recorrido) => `${id}/${recorrido}`)
+        : [],
+    );
+    expect(callados).toEqual(SIN_CAMBIO);
   });
 });

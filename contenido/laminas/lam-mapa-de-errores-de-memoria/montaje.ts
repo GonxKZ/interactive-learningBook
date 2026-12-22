@@ -8,7 +8,7 @@
  *
  * Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Una unidad es un centímetro de papel.
  */
-import { suRecorrido } from '#dominio/montaje/contrato.ts';
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Material, Montaje, Solido } from '#dominio/montaje/montaje.ts';
 
@@ -28,7 +28,7 @@ const AHORA = {
 } as const satisfies Readonly<Record<string, readonly number[]>>;
 
 export const estadoDelPaso = ((recorrido, paso) => ({
-  ahora: AHORA[suRecorrido(AHORA, recorrido)][paso] ?? FIN,
+  ahora: suPaso<number>(AHORA[suRecorrido(AHORA, recorrido)], paso),
 })) satisfies EstadoDelPaso<Estado>;
 
 /** Media unidad por byte, con el primero del objeto en −6. */

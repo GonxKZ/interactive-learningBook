@@ -5,6 +5,7 @@
  * en el suelo, hay una ficha de papel por cada paso de la lista de peticiones, 5724 en total. Ejes del motor: x a la
  * derecha, y hacia arriba, z hacia quien mira. Cada unidad es un centímetro de papel.
  */
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Montaje, Solido } from '#dominio/montaje/montaje.ts';
 
@@ -40,8 +41,12 @@ export interface Estado {
 export const REPOSO: Estado = { crecido: 1 };
 
 /** Antes de recorrer la lista nadie tiene nada. En los demás pasos se está ya en el momento de más objetos vivos. */
-export const estadoDelPaso = ((_, paso) =>
-  paso === 0 ? { crecido: 0 } : REPOSO) satisfies EstadoDelPaso<Estado>;
+const PASOS_DE = {
+  'donde-se-va-la-memoria': [{ crecido: 0 }, REPOSO, REPOSO, REPOSO, REPOSO, REPOSO, REPOSO, REPOSO],
+} as const satisfies Readonly<Record<string, readonly Estado[]>>;
+
+export const estadoDelPaso = ((recorrido, paso) =>
+  suPaso<Estado>(PASOS_DE[suRecorrido(PASOS_DE, recorrido)], paso)) satisfies EstadoDelPaso<Estado>;
 
 const LADO = 4;
 const ENTRE_TORRES = 8;

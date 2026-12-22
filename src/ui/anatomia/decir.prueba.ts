@@ -5,7 +5,10 @@ import { aspectoDe } from '#dominio/anatomia/aspecto.ts';
 import type { Aspecto } from '#dominio/anatomia/aspecto.ts';
 import { EXPLORACION_INICIAL, explorar } from '#dominio/anatomia/exploracion.ts';
 import type { Gesto } from '#dominio/anatomia/exploracion.ts';
+import type { Relacion } from '#dominio/anatomia/relacion.ts';
+import type { IdLamina } from '#dominio/compartido/identificadores.ts';
 import { decirConsecuencias, decirEstado } from './decir.ts';
+import { datosDeLamina, idsDeLaminas } from './registro.ts';
 
 const pieza = (id: string, nombre: string, padre: string | null = null): Pieza => ({
   id,
@@ -72,6 +75,88 @@ describe('lo que se ve, dicho con palabras', () => {
     );
   });
 });
+
+describe('de la pieza que solo se relaciona por lo que tiene dentro', () => {
+  const une = (desde: string, hacia: string, enLamina?: IdLamina): Relacion => ({
+    tipo: 'alimenta',
+    desde,
+    hacia,
+    explicacion: 'e',
+    ...(enLamina !== undefined && { enLamina }),
+  });
+  const alElegirCaja = (...relaciones: readonly Relacion[]): string => {
+    const conCaja: Anatomia = {
+      piezas: [
+        pieza('caja', 'Caja'),
+        pieza('fila', 'Fila', 'caja'),
+        pieza('celda', 'Celda', 'fila'),
+        pieza('bus', 'Bus'),
+        pieza('orden', 'Orden'),
+      ],
+      relaciones,
+      recorridos: [],
+    };
+    const suIndice = indexarAnatomia(conCaja);
+    const elegida = explorar(EXPLORACION_INICIAL, { tipo: 'elegir', pieza: 'caja' }, conCaja, suIndice);
+    return decirEstado(aspectoDe(elegida, conCaja, suIndice), conCaja, suIndice);
+  };
+
+  it('cuenta lo de sus partes, por hondas que estén, y siempre desde la de dentro', () => {
+    expect(alElegirCaja(une('celda', 'bus'), une('orden', 'fila'))).toBe(
+      'Las partes de «Caja» se relacionan así: «Celda» entrega datos a «Bus»; «Fila» recibe datos de «Orden».',
+    );
+  });
+
+  it('antes lo que sale de la pieza que lo que pasa entre sus partes, y nada dos veces', () => {
+    expect(alElegirCaja(une('fila', 'celda'), une('celda', 'bus'), une('celda', 'bus'))).toBe(
+      'Las partes de «Caja» se relacionan así: «Celda» entrega datos a «Bus»; «Fila» entrega datos a «Celda».',
+    );
+  });
+
+  it('de muchas dice cuatro y cuántas quedan', () => {
+    const cuatro = [une('celda', 'bus'), une('fila', 'bus'), une('bus', 'celda'), une('bus', 'fila')];
+    const dichas =
+      'Las partes de «Caja» se relacionan así: «Celda» entrega datos a «Bus»; «Fila» entrega datos a «Bus»; ' +
+      '«Celda» recibe datos de «Bus»; «Fila» recibe datos de «Bus».';
+    expect(alElegirCaja(...cuatro)).toBe(dichas);
+    expect(alElegirCaja(...cuatro, une('orden', 'fila'))).toBe(`${dichas} Dentro hay otra más.`);
+    expect(alElegirCaja(...cuatro, une('orden', 'fila'), une('fila', 'orden'))).toBe(
+      `${dichas} Dentro hay otras 2.`,
+    );
+  });
+
+  it('si tiene relaciones propias, dice esas y no las de sus partes', () => {
+    expect(alElegirCaja(une('caja', 'orden'), une('celda', 'bus'))).toBe('«Caja» entrega datos a «Orden».');
+  });
+
+  it('dice que no se relaciona con nada solo si tampoco lo hacen sus partes', () => {
+    const nada = '«Caja» no se relaciona con nada más en esta lámina.';
+    expect(alElegirCaja(une('bus', 'orden'))).toBe(nada);
+    expect(alElegirCaja(une('celda', 'x', 'lam-otra'))).toBe(nada);
+  });
+});
+
+it.each(idsDeLaminas())(
+  'en «%s» no dice de ninguna pieza que no se relaciona con nada si no es verdad',
+  (id) => {
+    const lamina = datosDeLamina(id);
+    const suIndice = indexarAnatomia(lamina);
+    const madres = new Map(lamina.piezas.map(({ id: una, padre }) => [una, padre]));
+    const conRelacion = new Set<string>();
+    for (const { desde, hacia, enLamina } of lamina.relaciones) {
+      for (const extremo of enLamina === undefined ? [desde, hacia] : []) {
+        for (let una: string | null = extremo; una !== null; una = madres.get(una) ?? null)
+          conRelacion.add(una);
+      }
+    }
+    const falsas = lamina.piezas.filter(({ id: una }) => {
+      const elegida = explorar(EXPLORACION_INICIAL, { tipo: 'elegir', pieza: una }, lamina, suIndice);
+      const dicho = decirEstado(aspectoDe(elegida, lamina, suIndice), lamina, suIndice);
+      return dicho.includes('no se relaciona con nada') && conRelacion.has(una);
+    });
+    expect(falsas.map(({ nombre }) => nombre)).toEqual([]);
+  },
+);
 
 describe('lo que cae', () => {
   it('nada, si nadie lo necesitaba', () => {

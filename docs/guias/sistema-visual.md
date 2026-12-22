@@ -83,6 +83,8 @@ Tres familias, recortadas a los caracteres que usa el libro y renombradas, porqu
 
 Cada cara está partida: el núcleo (todo el castellano, la puntuación, las flechas y los signos de uso diario) y cinco ampliaciones (latín de Europa, el resto del latín, griego, signos y dibujo de cajas), que el navegador solo pide si la página lleva alguno de esos caracteres. Los núcleos de las cinco caras que usa la página de lectura pesan 93 kB, del presupuesto de 120.
 
+Los exponentes y los subíndices de la interfaz son los de la prosa. Archivo solo trae «¹», «²» y «³», y al completarlos con otra letra cada cifra de «10¹⁷» quedaba a una altura. De eso se encarga la familia «Estratos Exponentes», que no tiene archivos propios: usa los de Charis, y el navegador los pide solo si hay algún exponente en la página.
+
 ### Para que la página no se mueva
 
 La letra se sirve con `font-display: swap`: el texto se lee desde el primer momento y toma la letra del libro en cuanto llega. Detrás de cada familia va un respaldo del sistema (Times New Roman, Arial y Courier New, o sus clones Liberation en Linux) con el tamaño y la altura de línea ajustados para que ocupe lo mismo, así que al cambiar de una a otra no se mueve nada (CLS 0 medido a 390, 1.024 y 1.440 px con una conexión lenta). `pruebas/navegador/letra.navegador.ts` lo comprueba en Chrome: el respaldo de cada cara se desvía menos de un 0,5 % en anchura y tiene la misma altura de línea y la misma línea base.

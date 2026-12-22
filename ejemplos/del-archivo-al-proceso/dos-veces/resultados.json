@@ -1,0 +1,33 @@
+{
+  "id": "del-archivo-al-proceso/dos-veces",
+  "huella": "1cd9798f6a334e6186294001027d493f6c8bd7319fb78665411e371ecdcbf47b",
+  "huellas": {
+    "manifiesto": "9aea6b21f6f3cc161d9b1116eac7958e43fe6fb50183b96805f3fb6c578c6d55",
+    "archivos": [
+      {
+        "nombre": "dos.c",
+        "huella": "86261b57269304df4a7f91d5c1476d48fde5f59401765e2599cf3803f94e1c59"
+      },
+      {
+        "nombre": "donde.h",
+        "huella": "e158f3230d13c7c7bee14cca4421fdf6600d22e4f7ea6d9d4fc21defd791a726"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:26:41.311Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 dos.c -o dos && setarch -R ./dos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "siete    555555556000-555555557000 r--p 00002000 00:26 829354                     dos\notra     555555557000-555555558000 r--p 00002000 00:26 829354                     dos\nsiete vale 7 y otra vale 7\n",
+      "errores": ""
+    }
+  ]
+}

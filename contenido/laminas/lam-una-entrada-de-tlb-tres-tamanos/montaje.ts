@@ -8,7 +8,7 @@
  *
  * Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Una unidad es un centímetro de papel.
  */
-import { suRecorrido } from '#dominio/montaje/contrato.ts';
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Impreso, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
@@ -16,7 +16,8 @@ export interface Estado {
   readonly pagina: '4k' | '2m' | '1g';
   /**
    * Hasta dónde ha llegado la traducción: 0 con la dirección cortada, una más por cada tabla leída, otra al llegar al
-   * marco y la última al guardarla en la TLB. Si falta, está hecha.
+   * marco y la última al guardarla en la TLB. En medio, tras la última lectura, los bits que ya no eligen fila se unen
+   * al desplazamiento. Si falta, está hecha.
    */
   readonly avance?: number;
 }
@@ -58,10 +59,14 @@ const TROZOS = [
   { id: 'indice-ultima', desde: 27, valor: '449' },
 ] as const;
 
+/** Lo que mide el desplazamiento se sabe al leer la última entrada. Hasta entonces solo son suyos los 12 de siempre. */
+const paginaVista = ({ pagina, avance }: Estado): Estado['pagina'] =>
+  avance === undefined || avance > LEIDAS[pagina] ? pagina : '4k';
+
 /** Los cuatro índices. Los que el desplazamiento se ha comido quedan debajo de él, sin su número. */
-const indices = ({ pagina }: Estado): readonly Solido[] =>
+const indices = (estado: Estado): readonly Solido[] =>
   TROZOS.map(({ id, desde, valor }) => {
-    const seUsa = desde < BITS - DESPLAZAMIENTO[pagina];
+    const seUsa = desde < BITS - DESPLAZAMIENTO[paginaVista(estado)];
     return {
       id,
       pieza: `direccion/${id}`,
@@ -76,7 +81,8 @@ const indices = ({ pagina }: Estado): readonly Solido[] =>
     };
   });
 
-function desplazamiento({ pagina }: Estado): Solido {
+function desplazamiento(estado: Estado): Solido {
+  const pagina = paginaVista(estado);
   const bits = DESPLAZAMIENTO[pagina];
   return {
     id: 'desplazamiento',
@@ -381,10 +387,10 @@ export const montaje = (estado: Estado): Montaje => ({
 /** Cada recorrido de la lámina es una traducción con un tamaño de página, y en cada paso ha llegado un poco más allá. */
 const TRADUCCIONES = {
   'con-paginas-de-4-kib': { pagina: '4k', avance: [0, 1, 2, 3, 4, 5, 6] },
-  'con-una-pagina-de-2-mib': { pagina: '2m', avance: [1, 2, 3, 3, 4, 5] },
+  'con-una-pagina-de-2-mib': { pagina: '2m', avance: [1, 2, 3, 3.5, 4, 5] },
 } as const;
 
 export const estadoDelPaso = ((recorrido, paso) => {
   const { pagina, avance } = TRADUCCIONES[suRecorrido(TRADUCCIONES, recorrido)];
-  return { pagina, avance: avance[paso] ?? 0 };
+  return { pagina, avance: suPaso<number>(avance, paso) };
 }) satisfies EstadoDelPaso<Estado>;

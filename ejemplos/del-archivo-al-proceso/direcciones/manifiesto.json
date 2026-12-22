@@ -1,0 +1,44 @@
+{
+  "id": "del-archivo-al-proceso/direcciones",
+  "titulo": "Dónde cae cada cosa en dos ejecuciones",
+  "archivos": [
+    "direcciones.c",
+    "bits.py"
+  ],
+  "pasos": [
+    {
+      "id": "dos-veces",
+      "titulo": "Ejecutar dos veces el mismo programa",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 direcciones.c -o direcciones && ./direcciones && echo && ./direcciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "main"
+        }
+      }
+    },
+    {
+      "id": "bits",
+      "titulo": "Qué bits cambian en trescientas ejecuciones",
+      "orden": "python3 bits.py ./direcciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^main +0011"
+        }
+      }
+    },
+    {
+      "id": "fija",
+      "titulo": "Lo mismo, con un ejecutable de posición fija",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 -no-pie direcciones.c -o fija && ./fija | head -2 && python3 bits.py ./fija",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^main +000 000 401"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

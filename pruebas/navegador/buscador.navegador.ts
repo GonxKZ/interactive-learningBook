@@ -180,12 +180,13 @@ test('las hojas corren al abrirlo y no queda ninguna; con menos movimiento no ha
 });
 
 test('lo que no cabe sigue en la página siguiente, y nada baja ni se sale', async ({ page }) => {
+  test.slow();
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const [width, height] of VENTANAS) {
-    for (const letra of ['100%', '200%']) {
+  for (const letra of ['100%', '200%']) {
+    await page.goto(`${servidor.origen}/buscar/?q=memoria`);
+    await page.addStyleTag({ content: `html { font-size: ${letra} }` });
+    for (const [width, height] of VENTANAS) {
       await page.setViewportSize({ width, height });
-      await page.goto(`${servidor.origen}/buscar/?q=memoria`);
-      await page.addStyleTag({ content: `html { font-size: ${letra} }` });
       await expect(elegido(page)).toBeVisible();
       const como = `a ${width} × ${height} con la letra al ${letra}`;
       const fuera = await page.evaluate(() => {
@@ -236,6 +237,8 @@ test('la dirección guarda lo que se busca', async ({ page }) => {
 
 for (const tema of ['light', 'dark'] as const) {
   test(`cumple las reglas de accesibilidad que se pueden comprobar solas (${tema})`, async ({ page }) => {
+    // El índice entero tiene más de mil renglones, y axe los mira todos.
+    test.slow();
     await page.emulateMedia({ colorScheme: tema, reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${servidor.origen}/buscar/`);

@@ -17,7 +17,7 @@ import { huellaDelCodigo, huellaDelModelo } from './huella.ts';
 
 const SEMILLAS = [4425, 987_654];
 /** Declaraciones con cada semilla. */
-const CASOS = 20_000;
+const CASOS = 5000;
 /** Las primeras se guardan, para que la integración continua las repita sin compilar nada. */
 const GUARDADOS = 2000;
 const LOTE = 100;

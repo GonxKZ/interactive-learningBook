@@ -47,6 +47,11 @@ const T1 = struct('T1', [m('x', 'int')], { bases: ['E'] });
 const EA = struct('EA', [], { alinear: 16 });
 const F = struct('F', [m('e', 'E', { solapable: true })]);
 const I = struct('I', [m('i', 'int'), m('c', 'char', { bits: 3 })]);
+const CON_VACIO: Agregado = {
+  nombre: 'Dato',
+  clase: 'union',
+  miembros: [m('n', 'int'), m('nada', 'E'), m('c', 'char')],
+};
 const P2 = struct('P2', [m('c', 'char', { bits: 3 })], { bases: ['E'] });
 
 const CASOS: readonly Caso[] = [
@@ -415,6 +420,24 @@ const CASOS: readonly Caso[] = [
     bytes: 4,
     alineacion: 4,
     desde: { a: 0, b: 8, x: 0, t: 16, z: 24 },
+  },
+  {
+    que: 'el miembro vacío de una unión también es de su tipo, y no comparte byte con una base igual',
+    lenguaje: 'c++',
+    tipos: [E, CON_VACIO],
+    agregado: struct('S', [m('d', 'Dato')], { bases: ['E'] }),
+    bytes: 8,
+    alineacion: 4,
+    desde: { E: 0, d: 32 },
+  },
+  {
+    que: 'dentro de una unión, un miembro vacío no estorba si fuera no hay otro de su tipo',
+    lenguaje: 'c++',
+    tipos: [E, E2, CON_VACIO],
+    agregado: struct('S', [m('d', 'Dato')], { bases: ['E2'] }),
+    bytes: 4,
+    alineacion: 4,
+    desde: { E2: 0, d: 0 },
   },
 ];
 

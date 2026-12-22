@@ -348,9 +348,9 @@ export function explicarProblema(problema: Problema): string {
     case 'relleno-discutido':
       return `La clase \`${problema.tipo}\` lleva dentro un miembro \`[[no_unique_address]]\` y le sobra sitio al final. GCC deja que lo aproveche lo que venga detrás y Clang no, así que esta mesa no la pone como base ni como miembro solapable.`;
     case 'vacio-tras-bits-discutido':
-      return `El miembro vacío \`${problema.nombre}\` choca en el byte 0 justo detrás de un campo de bits a medio byte. GCC lo coloca en el byte a medias y Clang en el siguiente, así que esta mesa evita esa combinación.`;
+      return `El miembro vacío \`${problema.nombre}\` choca en el byte 0 justo detrás de un campo de bits a medio byte. Ahí GCC y Clang no siempre lo ponen en el mismo sitio, así que esta mesa evita esa combinación.`;
     case 'vacio-alineado-discutido':
-      return `El miembro vacío \`${problema.nombre}\` no puede ir en el byte 0, porque allí ya hay otro de su tipo. Al buscarle otro sitio, Clang respeta su \`alignas(${problema.bytes})\` y GCC no, así que esta mesa evita esa combinación.`;
+      return `El miembro vacío \`${problema.nombre}\` no puede ir en el byte 0, porque allí ya hay otro de su tipo. Al buscarle otro, Clang respeta su \`alignas(${problema.bytes})\` y GCC no. Como no siempre acaban en el mismo sitio, esta mesa evita esa combinación.`;
     case 'bits-tras-vacio-discutido':
       return `El campo de bits \`${problema.nombre}\` va detrás de \`${problema.vacio}\`, un miembro vacío, con un byte a medias. GCC sigue en el bit por el que iba y Clang pasa al byte siguiente, así que esta mesa evita esa combinación.`;
     case 'sin-miembros-con-nombre':

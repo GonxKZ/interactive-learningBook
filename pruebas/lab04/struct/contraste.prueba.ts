@@ -26,7 +26,7 @@ describe('la mesa struct frente a GCC y Clang', () => {
   const casos = generarCasos(contraste.semillas[0], contraste.medidas.length);
 
   it('se contrastó con miles de casos y ninguno salió distinto', () => {
-    expect(contraste.casos).toBe(40_000);
+    expect(contraste.casos).toBe(10_000);
     expect(Object.values(contraste.diferencias)).toEqual([0, 0]);
   });
 

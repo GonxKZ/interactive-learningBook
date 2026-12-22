@@ -74,15 +74,17 @@ function sortearMiembro(dado: Dado, posicion: number, { contexto, clase }: Sitio
     const bits = dado.entero(1, anchoMaximo);
     return dado.probable(0.12) ? { nombre, tipo, bits, anonimo: true } : { nombre, tipo, bits };
   }
+  // En C++, más clases: lo delicado es qué pasa con las vacías cuando están unas dentro de otras.
+  const clasesHasta = contexto.lenguaje === 'c++' ? 60 : 42;
   let miembro: Miembro;
-  if (tirada < 42 && contexto.tipos.length > 0) {
+  if (tirada < clasesHasta && contexto.tipos.length > 0) {
     const tipo = dado.uno(contexto.tipos).nombre;
     const solapable = contexto.lenguaje === 'c++' && clase === 'struct' && dado.probable(0.4);
     if (solapable) miembro = { nombre, tipo, solapable: true };
     else miembro = dado.probable(0.25) ? { nombre, tipo, cuantos: dado.entero(1, 3) } : { nombre, tipo };
   } else {
     const tipo = dado.uno(ESCALARES).nombre;
-    miembro = tirada < 54 ? { nombre, tipo, cuantos: dado.entero(1, 4) } : { nombre, tipo };
+    miembro = tirada < clasesHasta + 12 ? { nombre, tipo, cuantos: dado.entero(1, 4) } : { nombre, tipo };
   }
   const natural = formaDeMiembro(miembro, contexto)?.alineacion ?? 1;
   return dado.probable(0.12) ? { ...miembro, alinear: alineacionMayor(dado, natural) } : miembro;
@@ -96,12 +98,12 @@ function sortearAgregado(
 ): Agregado {
   const enCpp = contexto.lenguaje === 'c++';
   const clases = contexto.tipos.filter(({ clase }) => clase === 'struct');
-  if (enCpp && !principal && dado.probable(0.15)) {
+  if (enCpp && !principal && dado.probable(0.35)) {
     return dado.probable(0.3)
       ? { nombre, clase: 'struct', miembros: [], alinear: 2 ** dado.entero(1, 4) }
       : { nombre, clase: 'struct', miembros: [] };
   }
-  const clase = dado.probable(0.15) ? 'union' : 'struct';
+  const clase = dado.probable(enCpp ? 0.25 : 0.15) ? 'union' : 'struct';
   const bases =
     enCpp && clase === 'struct' && clases.length > 0 && dado.probable(0.25)
       ? [...new Set([dado.uno(clases).nombre, dado.uno(clases).nombre])].slice(0, dado.entero(1, 2))

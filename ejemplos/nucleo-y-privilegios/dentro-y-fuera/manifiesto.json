@@ -1,0 +1,30 @@
+{
+  "id": "nucleo-y-privilegios/dentro-y-fuera",
+  "titulo": "A quién se le apunta el tiempo",
+  "archivos": [
+    "calcular.c",
+    "leer.c"
+  ],
+  "pasos": [
+    {
+      "id": "calcular",
+      "titulo": "Un programa que solo calcula",
+      "orden": "gcc -std=c23 -O2 calcular.c -o calcular && export TIMEFORMAT='tu código %U s, el sistema %S s' && time ./calcular",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "leer",
+      "titulo": "Un programa que solo lee",
+      "orden": "gcc -std=c23 -O2 leer.c -o leer && export TIMEFORMAT='tu código %U s, el sistema %S s' && time ./leer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6553600000 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

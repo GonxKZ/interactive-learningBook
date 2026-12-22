@@ -53,7 +53,7 @@ Lc 75 es lo que pide APCA para el cuerpo del texto. Por eso `--acento` no sirve 
 
 El código de los capítulos lo colorea Shiki con el tema `css-variables`, y los colores son tokens con los nombres que pone Shiki: `--astro-code-foreground`, `--astro-code-background` y `--astro-code-token-*` (`keyword`, `constant`, `string`, `comment`…). Van a dos tintas: lo que estructura el programa en `--acento`, cadenas y comentarios en `--tinta-secundaria`, el resto en `--tinta`, sobre `--papel-hundido`. Siguen al volumen en que está el bloque.
 
-También están las dieciséis `--astro-code-ansi-*`, pero Shiki 4.6 no las usa: en una salida de terminal coloreada con ```` ```ansi ```` pone unos colores de relleno (`#00000014`) en lugar de las variables, y el texto en color sale casi invisible. Hasta que se arregle, una salida con colores va sin colores.
+También están las dieciséis `--astro-code-ansi-*`, para las salidas de terminal que se escriben con ```` ```ansi ````. Shiki 4.6 no las usa por sí solo: las pone `integraciones/salidas-de-terminal.ts`.
 
 ### Medidas
 
@@ -82,7 +82,7 @@ Cada cara está partida: el núcleo (todo el castellano, la puntuación, las fle
 
 ### Para que la página no se mueva
 
-La letra se sirve con `font-display: optional`: lo que no ha llegado cuando se pinta la página no se usa en toda la visita. Detrás de cada familia va un respaldo del sistema (Times New Roman, Arial y Courier New, o sus clones Liberation en Linux) con el tamaño y la altura de línea ajustados para que ocupe lo mismo, así que si la letra no llega a tiempo la página se queda como estaba. `pruebas/navegador/letra.navegador.ts` lo comprueba en Chrome: el respaldo de cada cara se desvía menos de un 0,5 % en anchura y tiene la misma altura de línea y la misma línea base.
+La letra se sirve con `font-display: swap`: el texto se lee desde el primer momento y toma la letra del libro en cuanto llega. Detrás de cada familia va un respaldo del sistema (Times New Roman, Arial y Courier New, o sus clones Liberation en Linux) con el tamaño y la altura de línea ajustados para que ocupe lo mismo, así que al cambiar de una a otra no se mueve nada (CLS 0 medido a 390, 1.024 y 1.440 px con una conexión lenta). `pruebas/navegador/letra.navegador.ts` lo comprueba en Chrome: el respaldo de cada cara se desvía menos de un 0,5 % en anchura y tiene la misma altura de línea y la misma línea base.
 
 Para que llegue a tiempo, cada página pone en su `<head>`:
 
@@ -95,7 +95,7 @@ import PrecargaDeLetra from '#ui/estilo/PrecargaDeLetra.astro';
 </head>
 ```
 
-Sin la precarga, la primera visita se ve entera con el respaldo. Una página que lleve caracteres de una ampliación (una «ł», un «⇒») precarga también ese archivo con `<PrecargaDeLetra ademas={[…]} />`; `ARCHIVOS_DE_LETRA` dice qué caracteres trae cada uno.
+Sin la precarga, la primera visita empieza siempre con el respaldo. Una página que lleve caracteres de una ampliación (una «ł», un «⇒») precarga también ese archivo con `<PrecargaDeLetra ademas={[…]} />`; `ARCHIVOS_DE_LETRA` dice qué caracteres trae cada uno.
 
 Dos cosas que se olvidan:
 

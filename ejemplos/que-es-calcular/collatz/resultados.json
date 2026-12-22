@@ -1,0 +1,38 @@
+{
+  "id": "que-es-calcular/collatz",
+  "huella": "0e5adefdb2b6bf785f586d99b51ff88fcd39779af47b215232a3b436b286f874",
+  "huellas": {
+    "manifiesto": "d4be4307ebadbc704970b39a7594ae482db716248ddd4dce9ac81c00bb5a3e1d",
+    "archivos": [
+      {
+        "nombre": "collatz.c",
+        "huella": "1b07bd2a6170daa1525edea1f75dfa68060f011d0707cfd414727ddaaf2312b1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:48:06.486Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 collatz.c -o collatz && ./collatz",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "desde 27: 111 pasos, el mayor valor fue 9232\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 collatz.c -o collatz && ./collatz",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "desde 27: 111 pasos, el mayor valor fue 9232\n",
+      "errores": ""
+    }
+  ]
+}

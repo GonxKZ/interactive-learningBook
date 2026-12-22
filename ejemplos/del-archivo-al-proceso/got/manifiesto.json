@@ -1,0 +1,44 @@
+{
+  "id": "del-archivo-al-proceso/got",
+  "titulo": "Una llamada que se corrige a sí misma",
+  "archivos": [
+    "got.c",
+    "donde.h"
+  ],
+  "pasos": [
+    {
+      "id": "al-llamar",
+      "titulo": "Resolviendo en la primera llamada",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 -Wl,-z,lazy got.c -o got && setarch -R ./got",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "casillas que han cambiado: 1"
+        }
+      }
+    },
+    {
+      "id": "al-cargar",
+      "titulo": "Con lo que hace GCC en Ubuntu por omisión",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 got.c -o got && setarch -R ./got",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "casillas que han cambiado: 0"
+        }
+      }
+    },
+    {
+      "id": "plt",
+      "titulo": "La PLT de la primera versión",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 -Wl,-z,lazy got.c -o got && objdump -d -M intel --no-show-raw-insn -j .plt -j .plt.sec got | sed -n '/<.plt>:/,/push *0x2/p; /<puts@plt>:/,/^$/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "<puts@plt>"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

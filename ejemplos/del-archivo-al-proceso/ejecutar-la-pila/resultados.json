@@ -1,0 +1,46 @@
+{
+  "id": "del-archivo-al-proceso/ejecutar-la-pila",
+  "huella": "dd63b39317b183e40c6565d287ec0df477c706a4f0d091a639a2e3803ad1ca14",
+  "huellas": {
+    "manifiesto": "14377ac44fa26393948ef0f4c0c81f1dbf3c325db0b60cec8ecc8d58d374dd2d",
+    "archivos": [
+      {
+        "nombre": "bytes.c",
+        "huella": "3e86871527336fc240bd6c477bf8a11f042c33a39c097a9bed2f9555cc7f3903"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:26:44.686Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "sin-permiso",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 bytes.c -o bytes && ./bytes",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "marca",
+      "orden": "readelf -lW bytes | grep -E 'Type|STACK'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align\n  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x10\n",
+      "errores": ""
+    },
+    {
+      "id": "con-permiso",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 -z execstack bytes.c -o bytes && readelf -lW bytes | grep STACK && ./bytes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RWE 0x10\n42\n",
+      "errores": ""
+    }
+  ]
+}

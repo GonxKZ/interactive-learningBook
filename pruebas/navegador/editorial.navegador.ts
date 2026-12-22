@@ -276,6 +276,35 @@ test('una tabla se ordena por cualquier columna y vuelve al orden en que se escr
   await expect(filas).toHaveText(['C', 'C++', 'Java']);
 });
 
+test('una cabecera con código se lee seguida aunque la columna sea estrecha', async ({ page }) => {
+  await abrirPractica(page);
+  const boton = page
+    .locator('ed-comparativa')
+    .nth(3)
+    .getByRole('button', { name: 'Lo que ocupa un int de C' });
+  await expect(boton).toBeVisible();
+  const saltos = await boton.evaluate((elemento) => {
+    elemento.style.inlineSize = '7rem';
+    const textos = document.createTreeWalker(elemento, NodeFilter.SHOW_TEXT);
+    const trozos: DOMRect[] = [];
+    for (let nodo = textos.nextNode(); nodo !== null; nodo = textos.nextNode()) {
+      const suyo = document.createRange();
+      suyo.selectNodeContents(nodo);
+      trozos.push(...[...suyo.getClientRects()].filter(({ width }) => width > 0));
+    }
+    // Cada trozo sigue al anterior en su línea o empieza en la de abajo. En columnas, el código vuelve a subir.
+    const sigue = (uno: DOMRect, otro: DOMRect): boolean =>
+      otro.top > uno.top + uno.height / 2 ||
+      (Math.abs(otro.bottom - uno.bottom) < uno.height / 3 && otro.left >= uno.right - 1);
+    return {
+      lineas: trozos.length,
+      mal: trozos.slice(1).filter((trozo, lugar) => !sigue(trozos[lugar] ?? trozo, trozo)).length,
+    };
+  });
+  expect(saltos.lineas).toBeGreaterThan(3);
+  expect(saltos.mal).toBe(0);
+});
+
 test('«Solo las diferencias» quita las filas que dicen lo mismo en todas las columnas y las devuelve', async ({
   page,
 }) => {
@@ -428,6 +457,28 @@ test.describe('una tabla que se toca', () => {
     await expect(segunda.locator('td')).toHaveAttribute('data-tocada', '');
     await expect(segunda).not.toHaveAttribute('data-tocada');
     await expect(primera).toHaveAttribute('data-vecina', '');
+  });
+
+  test('la primera columna, que no se mueve, no tapa la celda que se abre', async ({ page }) => {
+    await abrirPractica(page, 320);
+    const tabla = tocable(page);
+    const marco = tabla.locator('.ed-comparativa-marco');
+    const [fija, celda] = [tabla.locator('tbody th').first(), tabla.locator('tbody td').first()];
+    await celda.evaluate((suya) => (suya.style.minWidth = '40rem'));
+    const tapado = async () => {
+      const [una, otra] = [await fija.boundingBox(), await celda.boundingBox()];
+      if (una === null || otra === null) throw new Error('No se ven las celdas');
+      return una.x + una.width - otra.x;
+    };
+    for (const abrir of ['click', 'focus'] as const) {
+      await marco.evaluate((suyo) => (suyo.scrollLeft = 90));
+      expect(await tapado(), abrir).toBeGreaterThan(80);
+      await celda.locator('.ed-toca').evaluate((boton, como) => {
+        if (boton instanceof HTMLElement) boton[como]();
+      }, abrir);
+      expect(await tapado(), abrir).toBeLessThanOrEqual(1);
+      await page.keyboard.press('Escape');
+    }
   });
 
   test('impresa, los papeles salen debajo de la tabla y en orden', async ({ page }) => {

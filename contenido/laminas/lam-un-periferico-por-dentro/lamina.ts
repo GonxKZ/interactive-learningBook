@@ -319,13 +319,26 @@ const lamina: Lamina = {
       cita: brown('p. 67'),
     },
     {
+      id: 'luz-verde',
+      padre: null,
+      nombre: 'Luz verde',
+      ingles: 'LED',
+      categoria: 'implementacion',
+      queEs: 'La otra luz de la placa. Cuelga de la pata PC9, que es la siguiente y manda en ella el bit 9.',
+      porQue:
+        'Las dos luces comparten registro. Quien escribe `ODR` entero para encender una también decide sobre la otra.',
+      sinElla: 'La azul funcionaría igual. Lo que no se vería es el cambio que se pierde.',
+      cita: brown('p. 67'),
+    },
+    {
       id: 'placa',
       padre: null,
       nombre: 'Placa',
       ingles: 'printed circuit board',
       categoria: 'ilustracion',
-      queEs: 'Una lámina aislante con pistas de cobre, donde están soldados el chip y la luz.',
-      porQue: 'El chip y la luz tienen que estar sujetos y unidos por un cable, y las pistas son ese cable.',
+      queEs: 'Una lámina aislante con pistas de cobre, donde están soldados el chip y las dos luces.',
+      porQue:
+        'El chip y las luces tienen que estar sujetos y unidos por un cable, y las pistas son ese cable.',
       sinElla: 'Habría que soldar un hilo de cada pata a cada cosa.',
     },
     {
@@ -494,6 +507,19 @@ const lamina: Lamina = {
       desde: 'placa',
       hacia: 'luz',
       explicacion: 'La lleva soldada, unida al chip por una pista.',
+    },
+    {
+      tipo: 'posee',
+      desde: 'placa',
+      hacia: 'luz-verde',
+      explicacion: 'Está soldada detrás de la azul, y su pista da un rodeo para llegar.',
+    },
+    {
+      tipo: 'necesita',
+      desde: 'luz-verde',
+      hacia: 'odr',
+      explicacion:
+        'Luce mientras el bit 9 vale 1. Lo apaga quien escriba ahí un 0, aunque no fuera su intención.',
     },
   ],
   recorridos: [

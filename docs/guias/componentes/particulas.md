@@ -87,7 +87,7 @@ Son cuatro partículas después de un paso, con la semilla 0. La huella es el SH
 | 4096 | 100 | 2026 | `a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472` |
 | 16 384 | 100 | 2026 | `ed00f6d6784bc9cbbf54e72f40bb3d7ae24eb12314929dcc6546d0d12d79b6dd` |
 
-La de referencia es la de 4096 partículas. Si el compilador junta multiplicación y suma, sale `0d29c14e…`.
+La de referencia es la de 4096 partículas. Si el compilador junta multiplicación y suma, sale `0d29c14e…`. A GCC hay que darle `-ffp-contract=fast` y decirle que el procesador tiene esa instrucción (`-march=znver4`). Sin `-march` no puede usarla, y sale la de referencia.
 
 ## Quién lo calcula
 

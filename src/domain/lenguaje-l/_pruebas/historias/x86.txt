@@ -1,0 +1,347 @@
+Ver qué cabe en `si t4, para.1.vuelta, para.1.fin`
+  `t4 = menor_e i.cuenta.2, tope.1` cabe dentro de `si t4, para.1.vuelta, para.1.fin`. Una sola instrucción de la máquina hará las dos cosas.
+Ver qué cabe en `si t7, si.1.cierto, para.1.vuelta.camino.1`
+  `t7 = igual_e t6, 0` cabe dentro de `si t7, si.1.cierto, para.1.vuelta.camino.1`. Una sola instrucción de la máquina hará las dos cosas.
+Repartir los registros de la máquina
+  Se usan 4 registros: `rsi, rdi, r8, r9`.
+Empezar `"f.suma"`
+  Empieza `"f.suma"`.
+Escribir `push rbp`
+  Escribe `push rbp`. Baja la pila 8 bytes y guarda ahí `rbp`.
+Escribir `mov rbp, rsp`
+  Escribe `mov rbp, rsp`. Copia `rsp` en `rbp`.
+Escribir `sub rsp, 16`
+  Escribe `sub rsp, 16`. Resta `16`. El resultado queda en `rsp`.
+Empezar `.L24_0`
+  Empieza `.L24_0`.
+Escribir `mov r9, rsi`
+  Escribe `mov r9, rsi`. Copia `rsi` en `r9`.
+Escribir `xor edi, edi`
+  Escribe `xor edi, edi`. Pone `edi` a cero.
+Escribir `xor esi, esi`
+  Escribe `xor esi, esi`. Pone `esi` a cero.
+Empezar `.L24_1`
+  Empieza `.L24_1`.
+Escribir `cmp rsi, r9`
+  Escribe `cmp rsi, r9`. Compara los dos y deja el resultado en los indicadores.
+Escribir `jge .L24_3`
+  Escribe `jge .L24_3`. Salta a `.L24_3` si el primero era mayor o igual, con su signo.
+Empezar `.L24_2`
+  Empieza `.L24_2`.
+Escribir `cmp qword ptr l_presupuesto[rip], 0`
+  Escribe `cmp qword ptr l_presupuesto[rip], 0`. Compara los dos y deja el resultado en los indicadores.
+Escribir `je .L24_p4_3_3`
+  Escribe `je .L24_p4_3_3`. Salta a `.L24_p4_3_3` si eran iguales, o el resultado ha sido cero.
+Escribir `sub qword ptr l_presupuesto[rip], 1`
+  Escribe `sub qword ptr l_presupuesto[rip], 1`. Resta `1`. El resultado queda en `qword ptr l_presupuesto[rip]`.
+Escribir `mov rax, rsi`
+  Escribe `mov rax, rsi`. Copia `rsi` en `rax`.
+Escribir `mov rcx, 3`
+  Escribe `mov rcx, 3`. Copia `3` en `rcx`.
+Escribir `cqo`
+  Escribe `cqo`. Repite el signo de `rax` por todo `rdx`, porque la división toma los dos juntos.
+Escribir `idiv rcx`
+  Escribe `idiv rcx`. Divide entre `rcx`. El cociente queda en `rax` y el resto, en `rdx`.
+Escribir `mov r8, rdx`
+  Escribe `mov r8, rdx`. Copia `rdx` en `r8`.
+Escribir `cmp r8, 0`
+  Escribe `cmp r8, 0`. Compara los dos y deja el resultado en los indicadores.
+Escribir `je .L24_4`
+  Escribe `je .L24_4`. Salta a `.L24_4` si eran iguales, o el resultado ha sido cero.
+Empezar `.L24_6`
+  Empieza `.L24_6`.
+Escribir `jmp .L24_5`
+  Escribe `jmp .L24_5`. Salta siempre a `.L24_5`.
+Empezar `.L24_4`
+  Empieza `.L24_4`.
+Escribir `add rdi, rsi`
+  Escribe `add rdi, rsi`. Suma `rsi`. El resultado queda en `rdi`.
+Escribir `jo .L24_p1_3_53`
+  Escribe `jo .L24_p1_3_53`. Salta a `.L24_p1_3_53` si la cuenta anterior no ha cabido en 64 bits.
+Empezar `.L24_5`
+  Empieza `.L24_5`.
+Escribir `add rsi, 1`
+  Escribe `add rsi, 1`. Suma `1`. El resultado queda en `rsi`.
+Escribir `jmp .L24_1`
+  Escribe `jmp .L24_1`. Salta siempre a `.L24_1`.
+Empezar `.L24_3`
+  Empieza `.L24_3`.
+Escribir `mov rax, rdi`
+  Escribe `mov rax, rdi`. Copia `rdi` en `rax`.
+Escribir `leave`
+  Escribe `leave`. Suelta el marco de la función: la pila vuelve a estar como al entrar.
+Escribir `ret`
+  Escribe `ret`. Vuelve a quien llamó, por la dirección que hay en la pila.
+Empezar `.L24_p4_3_3`
+  Empieza `.L24_p4_3_3`.
+Escribir `mov edi, 4`
+  Escribe `mov edi, 4`. Copia `4` en `edi`.
+Escribir `mov esi, 3`
+  Escribe `mov esi, 3`. Copia `3` en `esi`.
+Escribir `mov edx, 3`
+  Escribe `mov edx, 3`. Copia `3` en `edx`.
+Escribir `call l_error`
+  Escribe `call l_error`. Llama a `l_error` y deja en la pila por dónde seguir al volver.
+Empezar `.L24_p1_3_53`
+  Empieza `.L24_p1_3_53`.
+Escribir `mov edi, 1`
+  Escribe `mov edi, 1`. Copia `1` en `edi`.
+Escribir `mov esi, 3`
+  Escribe `mov esi, 3`. Copia `3` en `esi`.
+Escribir `mov edx, 53`
+  Escribe `mov edx, 53`. Copia `53` en `edx`.
+Escribir `call l_error`
+  Escribe `call l_error`. Llama a `l_error` y deja en la pila por dónde seguir al volver.
+
+bloque-0: Bloque `entrada` = 3 líneas
+  Por aquí empieza la función.
+  precede -> bloque-1: El programa puede seguir por ahí.
+    instruccion-13: Instrucción de `para i en 0..tope { si i % 3 == 0 { tot…` = `total.2 = copia 0`
+      Lo mismo que vale `0`. `total.2` va en `rdi`.
+      [sale de: línea 3, columna 3]
+    instruccion-14: Instrucción de `para i en 0..tope { si i % 3 == 0 { tot…` = `i.cuenta.2 = copia 0`
+      Lo mismo que vale `0`. `i.cuenta.2` va en `rsi`.
+      [sale de: línea 3, columna 3]
+    final-0: Última línea del bloque = `salta para.1.mira`
+      Aquí acaba el bloque. Sigue siempre por el mismo. Sale de `para i en 0..tope { si i % 3 == 0 { tot…`.
+      [sale de: línea 3, columna 3]
+bloque-1: Bloque `para.1.mira` = 2 líneas
+  Se llega desde `entrada` y `si.1.fin`.
+  precede -> bloque-2: El programa puede seguir por ahí.
+  precede -> bloque-3: El programa puede seguir por ahí.
+    instruccion-3: Instrucción de `para i en 0..tope { si i % 3 == 0 { tot…` = `t4 = menor_e i.cuenta.2, tope.1`
+      `cierto` si el primero es menor, mirando el signo.
+      [sale de: línea 3, columna 3]
+      necesita -> instruccion-14: Ahí recibe su valor `i.cuenta.2`.
+      necesita -> instruccion-18: Ahí recibe su valor `i.cuenta.2`.
+      alimenta -> final-1: La hará la misma instrucción de la máquina.
+    final-1: Última línea del bloque = `si t4, para.1.vuelta, para.1.fin`
+      Aquí acaba el bloque. Elige por cuál de los dos sigue. Sale de `para i en 0..tope { si i % 3 == 0 { tot…`.
+      [sale de: línea 3, columna 3]
+      necesita -> instruccion-3: Ahí recibe su valor `t4`.
+bloque-2: Bloque `para.1.vuelta` = 4 líneas
+  Se llega desde `para.1.mira`.
+  precede -> bloque-4: El programa puede seguir por ahí.
+  precede -> bloque-6: El programa puede seguir por ahí.
+    instruccion-4: Instrucción de `para i en 0..tope { si i % 3 == 0 { tot…` = `gasta`
+      Gasta una unidad de presupuesto por esta vuelta. Si no queda, para el programa.
+      [sale de: línea 3, columna 3]
+    instruccion-6: Instrucción de `i % 3` = `t6 = mod_e i.cuenta.2, 3`
+      El resto de dividir, con el signo del primero. Para el programa si el divisor es cero. `t6` va en `r8`.
+      [sale de: línea 3, columna 26]
+      necesita -> instruccion-14: Ahí recibe su valor `i.cuenta.2`.
+      necesita -> instruccion-18: Ahí recibe su valor `i.cuenta.2`.
+    instruccion-7: Instrucción de `i % 3 == 0` = `t7 = igual_e t6, 0`
+      `cierto` si los dos enteros son iguales.
+      [sale de: línea 3, columna 26]
+      necesita -> instruccion-6: Ahí recibe su valor `t6`.
+      alimenta -> final-2: La hará la misma instrucción de la máquina.
+    final-2: Última línea del bloque = `si t7, si.1.cierto, para.1.vuelta.camino.1`
+      Aquí acaba el bloque. Elige por cuál de los dos sigue. Sale de `si i % 3 == 0 { total = total + i; }`.
+      [sale de: línea 3, columna 23]
+      necesita -> instruccion-7: Ahí recibe su valor `t7`.
+bloque-6: Bloque `para.1.vuelta.camino.1` = 2 líneas
+  Se llega desde `para.1.vuelta`.
+  precede -> bloque-5: El programa puede seguir por ahí.
+    instruccion-15: Instrucción de `para i en 0..tope { si i % 3 == 0 { tot…` = `total.4 = copia total.2`
+      Lo mismo que vale `total.2`. `total.4` va en `rdi`.
+      [sale de: línea 3, columna 3]
+      necesita -> instruccion-13: Ahí recibe su valor `total.2`.
+      necesita -> instruccion-17: Ahí recibe su valor `total.2`.
+    final-6: Última línea del bloque = `salta si.1.fin`
+      Aquí acaba el bloque. Sigue siempre por el mismo. Sale de `si i % 3 == 0 { total = total + i; }`.
+      [sale de: línea 3, columna 23]
+bloque-4: Bloque `si.1.cierto` = 3 líneas
+  Se llega desde `para.1.vuelta`.
+  precede -> bloque-5: El programa puede seguir por ahí.
+    instruccion-8: Instrucción de `total + i` = `total.3 = suma_e total.2, i.cuenta.2`
+      Suma los dos enteros y para el programa si el resultado no cabe en 64 bits. `total.3` va en `rdi`.
+      [sale de: línea 3, columna 47]
+      necesita -> instruccion-13: Ahí recibe su valor `total.2`.
+      necesita -> instruccion-14: Ahí recibe su valor `i.cuenta.2`.
+      necesita -> instruccion-17: Ahí recibe su valor `total.2`.
+      necesita -> instruccion-18: Ahí recibe su valor `i.cuenta.2`.
+    instruccion-16: Instrucción de `para i en 0..tope { si i % 3 == 0 { tot…` = `total.4 = copia total.3`
+      Lo mismo que vale `total.3`. `total.4` va en `rdi`.
+      [sale de: línea 3, columna 3]
+      necesita -> instruccion-8: Ahí recibe su valor `total.3`.
+    final-4: Última línea del bloque = `salta si.1.fin`
+      Aquí acaba el bloque. Sigue siempre por el mismo. Sale de `si i % 3 == 0 { total = total + i; }`.
+      [sale de: línea 3, columna 23]
+bloque-5: Bloque `si.1.fin` = 4 líneas
+  Se llega desde `para.1.vuelta.camino.1` y `si.1.cierto`.
+  precede -> bloque-1: El programa puede seguir por ahí.
+    instruccion-9: Instrucción de `para i en 0..tope { si i % 3 == 0 { tot…` = `i.cuenta.3 = suma_e i.cuenta.2, 1`
+      Suma los dos enteros y para el programa si el resultado no cabe en 64 bits. Aquí no puede pasar. `i.cuenta.3` va en `rsi`.
+      [sale de: línea 3, columna 3]
+      necesita -> instruccion-14: Ahí recibe su valor `i.cuenta.2`.
+      necesita -> instruccion-18: Ahí recibe su valor `i.cuenta.2`.
+    instruccion-17: Instrucción de `para i en 0..tope { si i % 3 == 0 { tot…` = `total.2 = copia total.4`
+      Lo mismo que vale `total.4`. `total.2` va en `rdi`.
+      [sale de: línea 3, columna 3]
+      necesita -> instruccion-15: Ahí recibe su valor `total.4`.
+      necesita -> instruccion-16: Ahí recibe su valor `total.4`.
+    instruccion-18: Instrucción de `para i en 0..tope { si i % 3 == 0 { tot…` = `i.cuenta.2 = copia i.cuenta.3`
+      Lo mismo que vale `i.cuenta.3`. `i.cuenta.2` va en `rsi`.
+      [sale de: línea 3, columna 3]
+      necesita -> instruccion-9: Ahí recibe su valor `i.cuenta.3`.
+    final-5: Última línea del bloque = `salta para.1.mira`
+      Aquí acaba el bloque. Sigue siempre por el mismo. Sale de `para i en 0..tope { si i % 3 == 0 { tot…`.
+      [sale de: línea 3, columna 3]
+bloque-3: Bloque `para.1.fin` = 1 línea
+  Se llega desde `para.1.mira`.
+    final-3: Última línea del bloque = `devuelve total.2`
+      Aquí acaba la función. Sale de `devuelve total;`.
+      [sale de: línea 4, columna 3]
+      necesita -> instruccion-13: Ahí recibe su valor `total.2`.
+      necesita -> instruccion-17: Ahí recibe su valor `total.2`.
+trozo-0: Trozo `"f.suma"` = 3 instrucciones
+  No sale de ningún bloque: es la entrada de la función o un sitio donde el programa se para.
+    x86-0: Instrucción `push` = `push rbp`
+      Baja la pila 8 bytes y guarda ahí `rbp`.
+      [sale de: línea 1, columna 1]
+    x86-1: Instrucción `mov` = `mov rbp, rsp`
+      Copia `rsp` en `rbp`.
+      [sale de: línea 1, columna 1]
+    x86-2: Instrucción `sub` = `sub rsp, 16`
+      Resta `16`. El resultado queda en `rsp`.
+      [sale de: línea 1, columna 1]
+trozo-1: Trozo `.L24_0` = 3 instrucciones
+  Un salto solo puede caer en su principio.
+  traduce -> bloque-0: Hace lo mismo que ese bloque.
+    x86-3: Instrucción `mov` = `mov r9, rsi`
+      Copia `rsi` en `r9`.
+      [sale de: línea 1, columna 1]
+    x86-4: Instrucción `xor` = `xor edi, edi`
+      Pone `edi` a cero.
+      [sale de: línea 3, columna 3]
+      traduce -> instruccion-13: Hace su trabajo.
+    x86-5: Instrucción `xor` = `xor esi, esi`
+      Pone `esi` a cero.
+      [sale de: línea 3, columna 3]
+      traduce -> instruccion-14: Hace su trabajo.
+trozo-2: Trozo `.L24_1` = 2 instrucciones
+  Un salto solo puede caer en su principio.
+  traduce -> bloque-1: Hace lo mismo que ese bloque.
+    x86-6: Instrucción `cmp` = `cmp rsi, r9`
+      Compara los dos y deja el resultado en los indicadores.
+      [sale de: línea 3, columna 3]
+      traduce -> instruccion-3: Hace su trabajo.
+      traduce -> final-1: Compara y salta por ella.
+    x86-7: Instrucción `jge` = `jge .L24_3`
+      Salta a `.L24_3` si el primero era mayor o igual, con su signo.
+      [sale de: línea 3, columna 3]
+      traduce -> instruccion-3: Hace su trabajo.
+      traduce -> final-1: Compara y salta por ella.
+trozo-3: Trozo `.L24_2` = 10 instrucciones
+  Un salto solo puede caer en su principio.
+  traduce -> bloque-2: Hace lo mismo que ese bloque.
+    x86-8: Instrucción `cmp` = `cmp qword ptr l_presupuesto[rip], 0`
+      Compara los dos y deja el resultado en los indicadores.
+      [sale de: línea 3, columna 3]
+      traduce -> instruccion-4: Hace su trabajo.
+    x86-9: Instrucción `je` = `je .L24_p4_3_3`
+      Salta a `.L24_p4_3_3` si eran iguales, o el resultado ha sido cero.
+      [sale de: línea 3, columna 3]
+      traduce -> instruccion-4: Hace su trabajo.
+    x86-10: Instrucción `sub` = `sub qword ptr l_presupuesto[rip], 1`
+      Resta `1`. El resultado queda en `qword ptr l_presupuesto[rip]`.
+      [sale de: línea 3, columna 3]
+      traduce -> instruccion-4: Hace su trabajo.
+    x86-11: Instrucción `mov` = `mov rax, rsi`
+      Copia `rsi` en `rax`.
+      [sale de: línea 3, columna 26]
+      traduce -> instruccion-6: Hace su trabajo.
+    x86-12: Instrucción `mov` = `mov rcx, 3`
+      Copia `3` en `rcx`.
+      [sale de: línea 3, columna 26]
+      traduce -> instruccion-6: Hace su trabajo.
+    x86-13: Instrucción `cqo` = `cqo`
+      Repite el signo de `rax` por todo `rdx`, porque la división toma los dos juntos.
+      [sale de: línea 3, columna 26]
+      traduce -> instruccion-6: Hace su trabajo.
+    x86-14: Instrucción `idiv` = `idiv rcx`
+      Divide entre `rcx`. El cociente queda en `rax` y el resto, en `rdx`.
+      [sale de: línea 3, columna 26]
+      traduce -> instruccion-6: Hace su trabajo.
+    x86-15: Instrucción `mov` = `mov r8, rdx`
+      Copia `rdx` en `r8`.
+      [sale de: línea 3, columna 26]
+      traduce -> instruccion-6: Hace su trabajo.
+    x86-16: Instrucción `cmp` = `cmp r8, 0`
+      Compara los dos y deja el resultado en los indicadores.
+      [sale de: línea 3, columna 23]
+      traduce -> instruccion-7: Hace su trabajo.
+      traduce -> final-2: Compara y salta por ella.
+    x86-17: Instrucción `je` = `je .L24_4`
+      Salta a `.L24_4` si eran iguales, o el resultado ha sido cero.
+      [sale de: línea 3, columna 23]
+      traduce -> instruccion-7: Hace su trabajo.
+      traduce -> final-2: Compara y salta por ella.
+trozo-4: Trozo `.L24_6` = 1 instrucción
+  Un salto solo puede caer en su principio.
+  traduce -> bloque-6: Hace lo mismo que ese bloque.
+    x86-18: Instrucción `jmp` = `jmp .L24_5`
+      Salta siempre a `.L24_5`.
+      [sale de: línea 3, columna 23]
+trozo-5: Trozo `.L24_4` = 2 instrucciones
+  Un salto solo puede caer en su principio.
+  traduce -> bloque-4: Hace lo mismo que ese bloque.
+    x86-19: Instrucción `add` = `add rdi, rsi`
+      Suma `rsi`. El resultado queda en `rdi`.
+      [sale de: línea 3, columna 47]
+      traduce -> instruccion-8: Hace su trabajo.
+    x86-20: Instrucción `jo` = `jo .L24_p1_3_53`
+      Salta a `.L24_p1_3_53` si la cuenta anterior no ha cabido en 64 bits.
+      [sale de: línea 3, columna 47]
+      traduce -> instruccion-8: Hace su trabajo.
+trozo-6: Trozo `.L24_5` = 2 instrucciones
+  Un salto solo puede caer en su principio.
+  traduce -> bloque-5: Hace lo mismo que ese bloque.
+    x86-21: Instrucción `add` = `add rsi, 1`
+      Suma `1`. El resultado queda en `rsi`.
+      [sale de: línea 3, columna 3]
+      traduce -> instruccion-9: Hace su trabajo.
+    x86-22: Instrucción `jmp` = `jmp .L24_1`
+      Salta siempre a `.L24_1`.
+      [sale de: línea 3, columna 3]
+trozo-7: Trozo `.L24_3` = 3 instrucciones
+  Un salto solo puede caer en su principio.
+  traduce -> bloque-3: Hace lo mismo que ese bloque.
+    x86-23: Instrucción `mov` = `mov rax, rdi`
+      Copia `rdi` en `rax`.
+      [sale de: línea 4, columna 3]
+    x86-24: Instrucción `leave` = `leave`
+      Suelta el marco de la función: la pila vuelve a estar como al entrar.
+      [sale de: línea 4, columna 3]
+    x86-25: Instrucción `ret` = `ret`
+      Vuelve a quien llamó, por la dirección que hay en la pila.
+      [sale de: línea 4, columna 3]
+trozo-8: Trozo `.L24_p4_3_3` = 4 instrucciones
+  No sale de ningún bloque: es la entrada de la función o un sitio donde el programa se para.
+    x86-26: Instrucción `mov` = `mov edi, 4`
+      Copia `4` en `edi`.
+      [sale de: línea 4, columna 3]
+    x86-27: Instrucción `mov` = `mov esi, 3`
+      Copia `3` en `esi`.
+      [sale de: línea 4, columna 3]
+    x86-28: Instrucción `mov` = `mov edx, 3`
+      Copia `3` en `edx`.
+      [sale de: línea 4, columna 3]
+    x86-29: Instrucción `call` = `call l_error`
+      Llama a `l_error` y deja en la pila por dónde seguir al volver.
+      [sale de: línea 4, columna 3]
+trozo-9: Trozo `.L24_p1_3_53` = 4 instrucciones
+  No sale de ningún bloque: es la entrada de la función o un sitio donde el programa se para.
+    x86-30: Instrucción `mov` = `mov edi, 1`
+      Copia `1` en `edi`.
+      [sale de: línea 4, columna 3]
+    x86-31: Instrucción `mov` = `mov esi, 3`
+      Copia `3` en `esi`.
+      [sale de: línea 4, columna 3]
+    x86-32: Instrucción `mov` = `mov edx, 53`
+      Copia `53` en `edx`.
+      [sale de: línea 4, columna 3]
+    x86-33: Instrucción `call` = `call l_error`
+      Llama a `l_error` y deja en la pila por dónde seguir al volver.
+      [sale de: línea 4, columna 3]

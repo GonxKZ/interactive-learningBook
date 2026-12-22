@@ -10,6 +10,7 @@
  * Lo que otros no han escrito todavía es un aviso. Los mensajes, uno a uno y con ejemplos, están en
  * docs/guias/comprobar-el-contenido.md
  */
+import { globSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import type { Biblioteca } from '#aplicacion/libro/libro.ts';
@@ -17,6 +18,7 @@ import { capitulosDe } from '#dominio/curriculo/capitulo.ts';
 import { cargarBiblioteca } from '#infra/biblioteca/biblioteca.ts';
 import { leerContenido } from '#infra/contenido/contenido.ts';
 import { mapaDeDependencias, revisarContenido } from '#infra/contenido/revision.ts';
+import { abrirAnalizadores, cuantosHilos } from './analizadores.ts';
 import { informar } from './informe.ts';
 import { seleccionar } from './seleccion.ts';
 
@@ -43,7 +45,13 @@ async function abrir(): Promise<Biblioteca | null> {
 
 const biblioteca = await abrir();
 if (biblioteca === null) process.exit(1);
-const lectura = await leerContenido(biblioteca, { raiz });
+const hilos = cuantosHilos(globSync('contenido/v*/*.mdx', { cwd: raiz }).length);
+const analizadores = hilos === 0 ? null : abrirAnalizadores(hilos);
+const lectura = await leerContenido(biblioteca, {
+  raiz,
+  ...(analizadores === null ? {} : { analizar: analizadores.analizar }),
+});
+await analizadores?.cerrar();
 
 const candidatos = [
   ...lectura.contenido.plan.flatMap(({ numero, capitulos }) =>

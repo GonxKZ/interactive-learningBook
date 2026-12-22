@@ -1,0 +1,79 @@
+/**
+ * Reparte el análisis de los capítulos entre varios hilos. Analizar MDX es casi todo el trabajo de la
+ * comprobación, y cada capítulo se analiza sin mirar a los demás.
+ */
+import { availableParallelism } from 'node:os';
+import { Worker } from 'node:worker_threads';
+import type { Analizador } from '#infra/contenido/contenido.ts';
+
+export interface Encargo {
+  readonly id: string;
+  readonly fuente: string;
+}
+export type Entrega = Awaited<ReturnType<Analizador>>;
+
+/** Un hilo nuevo tarda en calentarse. Medido con 24 capítulos reales, cuatro hilos no ganaban nada. */
+const CAPITULOS_POR_HILO = 20;
+const HILOS_COMO_MUCHO = 8;
+
+export function cuantosHilos(capitulos: number, procesadores = availableParallelism()): number {
+  const hilos = Math.min(Math.floor(capitulos / CAPITULOS_POR_HILO), HILOS_COMO_MUCHO, procesadores - 1);
+  return hilos < 2 ? 0 : hilos;
+}
+
+interface Pendiente extends Encargo {
+  readonly listo: (entrega: Entrega) => void;
+  readonly fallo: (error: Error) => void;
+}
+
+export interface Analizadores {
+  readonly analizar: Analizador;
+  readonly cerrar: () => Promise<void>;
+}
+
+/** Cada hilo recibe un capítulo cuando ha entregado el anterior, así ninguno espera a los largos. */
+export function abrirAnalizadores(hilos: number): Analizadores {
+  const cola: Pendiente[] = [];
+  const libres: Worker[] = [];
+  const enCurso = new Map<Worker, Pendiente>();
+
+  const repartir = (): void => {
+    while (cola.length > 0) {
+      const hilo = libres.pop();
+      if (hilo === undefined) return;
+      const encargo = cola.shift();
+      if (encargo === undefined) return;
+      enCurso.set(hilo, encargo);
+      hilo.postMessage({ id: encargo.id, fuente: encargo.fuente } satisfies Encargo);
+    }
+  };
+
+  const todos = Array.from({ length: hilos }, () => {
+    const hilo = new Worker(new URL('./hilo.ts', import.meta.url));
+    hilo.on('message', (entrega: Entrega) => {
+      enCurso.get(hilo)?.listo(entrega);
+      enCurso.delete(hilo);
+      libres.push(hilo);
+      repartir();
+    });
+    hilo.on('error', (error) => {
+      for (const { fallo } of [...enCurso.values(), ...cola.splice(0)]) {
+        fallo(error instanceof Error ? error : new Error(String(error)));
+      }
+      enCurso.clear();
+    });
+    libres.push(hilo);
+    return hilo;
+  });
+
+  return {
+    analizar: (id, fuente) =>
+      new Promise((listo, fallo) => {
+        cola.push({ id, fuente, listo, fallo });
+        repartir();
+      }),
+    cerrar: async () => {
+      await Promise.all(todos.map((hilo) => hilo.terminate()));
+    },
+  };
+}

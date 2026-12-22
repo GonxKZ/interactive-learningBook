@@ -49,7 +49,11 @@ export { olvidarContenido } from './generacion.ts';
 export interface OpcionesDeContenido {
   /** Carpeta del proyecto. Por omisión, la carpeta desde la que se ejecuta. */
   readonly raiz?: string;
+  /** Quién analiza cada MDX. Por omisión, aquí mismo; la orden de la terminal lo reparte entre hilos. */
+  readonly analizar?: Analizador;
 }
+
+export type Analizador = (id: IdCapitulo, fuente: string) => LecturaDelMdx | Promise<LecturaDelMdx>;
 
 export interface CapituloLeido extends LecturaDelMdx {
   readonly id: IdCapitulo;
@@ -345,7 +349,7 @@ export async function leerContenido(
   const secciones = new Map<IdCapitulo, readonly Seccion[]>();
   const vistosCapitulos = new Map<IdCapitulo, string>();
   const incrustados = new Map<Elemento, string>();
-  for (const origen of archivos.capitulos) {
+  const unicos = archivos.capitulos.filter((origen) => {
     const otro = vistosCapitulos.get(origen.nombre);
     if (otro !== undefined) {
       defectos.push({
@@ -354,19 +358,26 @@ export async function leerContenido(
         que: `Ya hay un capítulo «${origen.nombre}» en ${otro}`,
         arreglo: 'Cambia el nombre de uno de los dos archivos',
       });
-      continue;
+      return false;
     }
     vistosCapitulos.set(origen.nombre, origen.archivo);
-    const capitulo = await leerUnCapitulo(origen, planDe.get(origen.nombre) ?? null);
+    return true;
+  });
+  const analizar = opciones.analizar ?? leerCapitulo;
+  const leidos = await Promise.all(
+    unicos.map((origen) => leerUnCapitulo(origen, planDe.get(origen.nombre) ?? null, analizar)),
+  );
+  for (const capitulo of leidos) {
+    const { archivo } = capitulo;
     capitulos.push(capitulo);
     secciones.set(capitulo.id, capitulo.secciones);
     for (const { linea, que, arreglo } of [...capitulo.defectos, ...capitulo.aportado.defectos]) {
-      defectos.push({ archivo: origen.archivo, linea, que, arreglo });
+      defectos.push({ archivo, linea, que, arreglo });
     }
     for (const [elemento, titulo] of capitulo.aportado.incrustados) incrustados.set(elemento, titulo);
     origenes.push({
       aportacion: capitulo.aportado,
-      archivo: origen.archivo,
+      archivo,
       linea: capitulo.aportado.lineaDe,
     });
   }
@@ -454,9 +465,10 @@ export async function leerContenido(
 async function leerUnCapitulo(
   origen: Capitulo,
   plan: Parameters<typeof aportaCapitulo>[1],
+  analizar: Analizador,
 ): Promise<CapituloLeido> {
   const fuente = await readFile(origen.ruta, 'utf8');
-  const leido = leerCapitulo(origen.nombre, fuente);
+  const leido = await analizar(origen.nombre, fuente);
   return {
     ...leido,
     id: origen.nombre,

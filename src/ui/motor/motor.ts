@@ -133,6 +133,11 @@ export interface OpcionesDeEscena {
    * que llega a su borde se desvanece, salvo con `ventana` o con 0, que llenan su sitio.
    */
   readonly margen?: number | 'ventana';
+  /**
+   * Puntos que mide de ancho la estampa que hay debajo, los mismos que se le dieron a `grabar`. Con ellos, las líneas
+   * del grabado miden y se separan como en ella. Sin ellos, un punto es un píxel de la página.
+   */
+  readonly puntos?: number;
 }
 
 interface Movil {
@@ -214,6 +219,7 @@ export class Escena {
   >();
   private readonly taller: Taller;
   readonly margen: number | 'ventana';
+  private readonly puntos: number | null;
   /**
    * Que la ilustración no se mueve de su sitio. Medirla obliga al navegador a colocar la página entera; así se hace una
    * vez y no en cada imagen, y se repite si cambia de tamaño.
@@ -225,10 +231,16 @@ export class Escena {
   private camara: Mirada | null = null;
   situacion: Situacion;
 
-  constructor(motor: Motor, figura: HTMLElement, montaje: Montaje, { margen = 0.3 }: OpcionesDeEscena) {
+  constructor(
+    motor: Motor,
+    figura: HTMLElement,
+    montaje: Montaje,
+    { margen = 0.3, puntos }: OpcionesDeEscena,
+  ) {
     this.motor = motor;
     this.figura = figura;
     this.margen = margen;
+    this.puntos = puntos ?? null;
     this.taller = {
       gl: motor.gl,
       mallas: motor.mallas,
@@ -410,6 +422,10 @@ export class Escena {
 
   get profundidad(): number {
     return this.niveles.length - 1;
+  }
+  /** Píxeles de la página que mide un punto de la estampa. */
+  get punto(): number {
+    return this.puntos === null ? 1 : this.medida.ancho / this.puntos;
   }
   get vivos(): readonly NivelVivo[] {
     return this.niveles;
@@ -1262,7 +1278,7 @@ export class Motor {
       comun(programa);
       gl.uniform3fv(u('u_seccion'), ambiente.seccion);
       gl.uniform2f(u('u_niebla'), niebla[0], niebla[1]);
-      gl.uniform1f(u('u_densidad'), densidad);
+      gl.uniform1f(u('u_punto'), densidad * escena.punto);
       gl.uniform1i(u('u_oscuro'), ambiente.oscuro ? 1 : 0);
     });
     gl.enable(gl.BLEND);
@@ -1310,6 +1326,7 @@ export class Motor {
     gl.uniform1f(reunir.u('u_perfil'), escena.hayDestacadas ? 2.2 : 0);
     gl.uniform1f(reunir.u('u_materia'), materia);
     gl.uniform1f(reunir.u('u_densidad'), densidad);
+    gl.uniform1f(reunir.u('u_punto'), densidad * escena.punto);
     const borde = escena.margen === 'ventana' || escena.margen === 0 ? 0 : 1;
     gl.uniform2f(reunir.u('u_borde'), 0.03 * borde, 0.04 * borde);
     this.poner(9, lienzos.tapas[0].textura);

@@ -7,7 +7,7 @@
  *
  * Cada color sale ya como se verá en pantalla. Así una línea de tinta pesa lo mismo que la que pinta el navegador.
  */
-import { PASO_MINIMO, TONO_DE_CRUCE, TONO_MAXIMO } from '#dominio/grabado/rayado.ts';
+import { CONTORNO, PASO_MINIMO, TONO_DE_CRUCE, TONO_MAXIMO } from '#dominio/grabado/rayado.ts';
 import { MATERIALES } from '#dominio/montaje/montaje.ts';
 
 const N = MATERIALES.length;
@@ -277,7 +277,8 @@ ${LUZ}
 ${MATERIA}
 uniform sampler2D u_luces; uniform bool u_conLuces; uniform ivec3 u_cuantas;
 uniform vec3 u_acento; uniform vec3 u_seccion; uniform vec3 u_papel; uniform vec3 u_tinta;
-uniform float u_pixel; uniform float u_mm; uniform vec4 u_nivel; uniform vec2 u_niebla; uniform float u_materia; uniform float u_foco; uniform float u_densidad; uniform bool u_oscuro;
+uniform float u_pixel; uniform float u_mm; uniform vec4 u_nivel; uniform vec2 u_niebla; uniform float u_materia; uniform float u_foco; uniform bool u_oscuro;
+uniform float u_punto;                 // píxeles del lienzo por punto de la estampa
 layout(location=0) out vec4 o_color; layout(location=1) out vec4 o_marca;
 float azar(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float ruido(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
@@ -285,12 +286,14 @@ float ruido(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
 
 /* ---- Grabado ---- */
 float linea(float d, float g){ return clamp(g * .5 + .5 - d, 0., min(1., g)); }
-/* v, posición a través de las líneas; a, a lo largo; px, píxeles por unidad. Al acercarse nacen líneas entre las líneas. */
-float rayar(float v, float a, float px, float tono){
-  float minimo = ${PASO_MINIMO.toFixed(2)} * u_densidad; float paso = exp2(-floor(log2(px / minimo))); float s = px * paso; float t = s / minimo - 1.; float g = t * t * (3. - 2. * t);
+/* v, posición a través de las líneas; a, a lo largo; px, píxeles por unidad. Al acercarse nacen líneas entre las líneas.
+   La estampa se graba en claro y no lleva las que ahí medirían menos de una décima de punto. En claro, ese es su tono. */
+float rayar(float v, float a, float px, float tono, float claro){
+  float minimo = ${PASO_MINIMO.toFixed(2)} * u_punto; float paso = exp2(-floor(log2(px / minimo))); float s = px * paso; float t = s / minimo - 1.; float g = t * t * (3. - 2. * t);
   float x = v / paso; float gruesa = abs(fract(x + .5) - .5) * s; float nueva = abs(fract(x) - .5) * s;
   float pulso = .8 + .4 * ruido(vec2(a / paso * .09, floor(x * 2. + .5) * 3.7)); float w = tono * s / (1. + g) * pulso;
-  return max(linea(gruesa, w), linea(nueva, w * g));
+  float enClaro = claro * s / (1. + g) / u_punto; vec2 va = smoothstep(vec2(.08), vec2(.12), enClaro * vec2(1., g));
+  return max(linea(gruesa, w) * va.x, linea(nueva, w * g) * va.y);
 }
 float porUnidad(float v){ return 1. / max(length(vec2(dFdx(v), dFdy(v))), 1e-9); }
 
@@ -368,17 +371,20 @@ void main(){
   else if(arriba){ q = v_c.xz; dim = v_semi.xz * 2.; } else if(an.z > an.x){ q = v_c.xy; dim = v_semi.xy * 2.; } else { q = v_c.zy; dim = v_semi.zy * 2.; }
   vec2 pxs = vec2(porUnidad(q.x), porUnidad(q.y));
   if(curva) tono += .16 * pow(abs(dot(n, u_vista[0])), 3.);
+  float claro = min(tono, ${TONO_MAXIMO});
   if(u_oscuro) tono = clamp(.4 - tono * .62, .015, .42) * (1. - .82 * sombra);
   else { tono += .27 * sombra; cruce = max(0., tono - ${TONO_DE_CRUCE}) * .9 + .12 * sombra; tono = min(tono, ${TONO_MAXIMO}); }
   float tinta = 0.;
   if(g_tapa) tinta = rayas(q, int(m1.y + .5) == 0 ? 3 : int(m1.y + .5), px) * .9;
-  else if(m2.y > 1.5) tinta = u_oscuro ? 0. : rayar(q.y, q.x, pxs.y, max(0., tono - .1) * .8);
-  else if(m2.y > .5 && !arriba && !curva) tinta = rayar(q.x, q.y, pxs.x, tono);
-  else tinta = rayar(q.y, q.x, pxs.y, tono);
+  else if(m2.y > 1.5) tinta = u_oscuro ? 0. : rayar(q.y, q.x, pxs.y, max(0., tono - .1) * .8, max(0., claro - .1) * .8);
+  else if(m2.y > .5 && !arriba && !curva) tinta = rayar(q.x, q.y, pxs.x, tono, claro);
+  else tinta = rayar(q.y, q.x, pxs.y, tono, claro);
   // Una cara de menos de seis puntos cuadrados se queda en papel: una sola línea ya la llenaría.
-  if(!g_tapa) tinta *= smoothstep(4., 8., min(dim.x * pxs.x, 1e4) * min(dim.y * pxs.y, 1e4) / (u_densidad * u_densidad));
-  if(cruce > .02 && !curva && !g_tapa) tinta = max(tinta, rayar(q.x, q.y, pxs.x, cruce));
-  float corto = min(dim.x * pxs.x, dim.y * pxs.y); float g = min(u_densidad * .45, corto * .06);
+  vec2 lados = min(dim * pxs, vec2(1e4)) / u_punto;
+  if(!g_tapa) tinta *= smoothstep(5., 7., lados.x * lados.y);
+  if(cruce > .02 && !curva && !g_tapa) tinta = max(tinta, rayar(q.x, q.y, pxs.x, cruce, cruce));
+  // Media arista por dentro de la cara y media por fuera, con pluma más fina cuanto más pequeña es la cara.
+  float media = clamp(lados.x * lados.y / (lados.x + lados.y) * .12, .1, .45); float g = media * u_punto;
   if(!g_tapa && (v_forma == 0 || v_forma == 1 || v_forma == 3)){
     vec2 d2 = (dim * .5 - abs(q)) * pxs; float d = curva ? d2.y : min(d2.x, d2.y); if(v_forma == 1 && arriba) d = (v_semi.x - length(v_c.xz)) * min(pxs.x, pxs.y);
     tinta = max(tinta, clamp(g - d + .5, 0., min(1., g)));
@@ -391,10 +397,11 @@ void main(){
   vec3 c = mix(grabado, materia, cuanto);
   c = mix(c, mix(u_papel, vec3(luminancia(c)), .3), u_foco * .72 * (1. - v_resalte));
   float lejos = 1. - smoothstep(u_niebla.x, u_niebla.y, length(g_p));
-  // Lo suelto lleva contorno; lo que se repite mil veces, no, que se comería el papel.
-  // Lo que se repite no lleva contorno: solo la mitad de su arista que cae por fuera. En materia, nada.
-  float fuerza = v_copia > 0. ? min(.45, corto * .06 / u_densidad) / .85 * (1. - cuanto) : clamp(corto / (3. * u_densidad), .2, 1.);
-  o_color = vec4(c * lejos, u_capa == 1 ? g_queda : lejos); float pieza = v_dato.w; o_marca = vec4(v_resalte, (mod(pieza, 251.) + 4.) / 255., fuerza, fract(pieza * .618034) * .9 + .1);
+  // Lo que se repite no lleva contorno, que se comería el papel: solo la mitad de su arista que cae por fuera. En
+  // materia, nada.
+  float fuerza = v_copia > 0. ? media / ${(CONTORNO / 2).toFixed(2)} * (1. - cuanto) : 1.;
+  // Al mezclar, la opacidad dice cuánto queda de la superficie; lo que tapa en total ya lo han puesto las copias.
+  o_color = vec4(c * lejos, u_capa == 1 ? g_queda : lejos); uint cuerpo = v_quien.x % 65535u + 1u; o_marca = vec4(v_resalte, float(cuerpo >> 8) / 255., fuerza, float(cuerpo & 255u) / 255.);
 }`;
 
 export const PANTALLA = `#version 300 es
@@ -421,11 +428,12 @@ void main(){
 export const REUNIR = `#version 300 es
 precision highp float; precision highp sampler2D;
 in vec2 v_uv; uniform sampler2D u_color; uniform sampler2D u_marca; uniform sampler2D u_fondo; uniform sampler2D u_ao; uniform sampler2D u_tapa;
-uniform vec4 u_lente; uniform float u_conAo; uniform vec3 u_tinta; uniform vec3 u_resalte; uniform float u_perfil; uniform float u_materia; uniform float u_densidad; uniform vec2 u_borde; uniform vec4 u_sombra; uniform vec4 u_papel;
+uniform vec4 u_lente; uniform float u_conAo; uniform vec3 u_tinta; uniform vec3 u_resalte; uniform float u_perfil; uniform float u_materia; uniform float u_densidad; uniform float u_punto; uniform vec2 u_borde; uniform vec4 u_sombra; uniform vec4 u_papel;
 out vec4 o;
 ivec2 tope;
 float fondo(ivec2 q){ return texelFetch(u_fondo, clamp(q, ivec2(0), tope), 0).r; }
 bool mismo(vec4 a, vec4 b){ return abs(a.g - b.g) + abs(a.a - b.a) < .002; }
+float turno(vec4 m){ return m.g * 256. + m.a; }
 vec4 marca(ivec2 q);
 /* Si el cuerpo de al lado está delante. Un contacto sobresale de la placa una diezmilésima: con mirar lo lejos que
    queda cada uno no basta. La profundidad de un plano cambia por igual en cada píxel, así que se prolonga la superficie
@@ -434,7 +442,7 @@ vec4 marca(ivec2 q);
 bool delante(ivec2 q, ivec2 paso, vec4 aqui, vec4 otro){
   float suyo = fondo(q + paso), mio = fondo(q);
   if(mismo(marca(q + paso * 2), otro) && suyo * 2. - fondo(q + paso * 2) < mio - 5e-7) return true;
-  if(otro.g <= aqui.g) return false;
+  if(turno(otro) <= turno(aqui)) return false;
   return suyo < (mismo(marca(q - paso), aqui) ? mio * 2. - fondo(q - paso) : mio);
 }
 vec4 marca(ivec2 q){ return texelFetch(u_marca, clamp(q, ivec2(0), tope), 0); }
@@ -443,14 +451,20 @@ void main(){
   if(u_conAo > .001){ vec2 t = 1. / vec2(textureSize(u_ao, 0)); ao = 0.; for(int y = -1; y <= 1; y++) for(int x = -1; x <= 1; x++) ao += texture(u_ao, v_uv + vec2(x, y) * t * 1.1).r; ao /= 9.; }
   c.rgb *= mix(1., mix(1., ao, .8), u_conAo);
   // Cada cuerpo lleva su contorno por fuera, encima de lo que tiene detrás: como en la estampa.
-  vec4 aqui = marca(q); float contorno = 0., cerca = 0.; float ancho = .85 * u_densidad, g = u_perfil * u_densidad;
-  for(int i = 0; i < 16; i++){
-    float a = float(i) * .3927; vec2 dir = vec2(cos(a), sin(a));
-    for(int j = 0; j < 2; j++){
-      ivec2 paso = ivec2(round(dir * (ancho + (j == 0 ? -.45 : .45)))); if(paso == ivec2(0)) continue; vec4 m = marca(q + paso);
-      float suyo = m.b * (j == 0 ? 1. : .5); if(suyo > contorno && !mismo(m, aqui) && delante(q, paso, aqui, m)) contorno = suyo;
+  vec4 aqui = marca(q); float contorno = 0., cerca = 0.; float ancho = ${(CONTORNO / 2).toFixed(2)} * u_punto, g = u_perfil * u_densidad;
+  for(int i = 0; i < 8; i++){
+    float a = float(i) * .3927; vec2 dir = vec2(cos(a), sin(a)); float deUnLado = 0.;
+    for(int lado = 0; lado < 2; lado++, dir = -dir){
+      float este = 0.;
+      // A r píxeles del borde, una línea de ese ancho cubre lo que le quede después de los anteriores.
+      for(float r = 1.; r < min(ancho, 5.) + 1.; r++){
+        ivec2 paso = ivec2(round(dir * r)); vec4 m = marca(q + paso); float suyo = clamp(ancho * m.b - r + 1., 0., 1.);
+        if(suyo > este && !mismo(m, aqui) && delante(q, paso, aqui, m)) este = suyo;
+      }
+      if(u_perfil > 0.){ vec4 m = marca(q + ivec2(round(dir * g))); cerca = max(cerca, m.r * m.b); }
+      // En una rendija se juntan las líneas de los dos cuerpos.
+      deUnLado += este; contorno = max(contorno, min(1., deUnLado));
     }
-    if(u_perfil > 0.){ vec4 m = marca(q + ivec2(round(dir * g))); cerca = max(cerca, m.r * m.b); }
   }
   contorno *= mix(1., .16, u_materia); c = c * (1. - contorno) + vec4(u_tinta, 1.) * contorno * mix(1., max(c.a, .35), u_materia);
   if(u_perfil > 0.) c = mix(c, vec4(u_resalte, 1.), clamp(cerca - aqui.r, 0., 1.));

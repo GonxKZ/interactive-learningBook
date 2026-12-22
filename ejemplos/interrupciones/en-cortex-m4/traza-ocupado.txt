@@ -1,0 +1,35 @@
+instrucción  qué ocurre
+       2019      el bucle empieza a dibujar
+       2150  alguien pulsa el botón
+       2154    entra EXTI0 y deja una nota
+       2200  llega «a»
+       2201    entra USART1 y recoge la letra
+       2290  llega «b»
+       2291    entra USART1 y recoge la letra
+       2380  llega «c»
+       2381    entra USART1 y recoge la letra
+       2470  llega «d»
+       2471    entra USART1 y recoge la letra
+       2560  llega «e»
+       2561    entra USART1 y recoge la letra
+       2650  llega «f»
+       2651    entra USART1 y recoge la letra
+       2740  llega «g»
+       2741    entra USART1 y recoge la letra
+       2830  llega «h»
+       2831    entra USART1 y recoge la letra
+       2848      la cola está llena y se pierde
+       2920  llega «i»
+       2921    entra USART1 y recoge la letra
+       2938      la cola está llena y se pierde
+       3283      termina de dibujar
+       3295      el bucle enciende la luz
+       3307      el bucle manda «A»
+       3327      el bucle manda «B»
+       3347      el bucle manda «C»
+       3367      el bucle manda «D»
+       3387      el bucle manda «E»
+       3407      el bucle manda «F»
+       3427      el bucle manda «G»
+
+letras perdidas: 2

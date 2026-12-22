@@ -4,7 +4,7 @@ Diseño por escrito, según `DIRECCION.md`: es una lámina de un libro, y lo que
 
 ## La idea
 
-**Un proceso es una hoja de papel, y la memoria, unas tarjetas que están debajo. Reservar dibuja una ventana a lápiz. Tocarla la recorta.**
+Un proceso es una hoja de papel, y la memoria, unas tarjetas que están debajo. Reservar dibuja una ventana a lápiz. Tocarla la recorta.
 
 La hoja de cada proceso lleva sus regiones como filas de ventanas. Mientras nadie usa una página, su ventana es un contorno de puntos con su dirección al lado: por mucho que se toque el papel, detrás no hay nada. La primera vez que el programa la usa, el sistema operativo recorta el contorno y desliza una tarjeta debajo. Desde entonces se mira por la ventana y se ve lo que hay en el marco.
 

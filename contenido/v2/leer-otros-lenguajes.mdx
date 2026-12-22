@@ -12,7 +12,7 @@ Escribe `x = 0` en un archivo de C y compílalo. No llegas lejos, porque el comp
 >
   <Opcion salida="x vale: 0">Escribe `x vale: 0`</Opcion>
   <Opcion salida="syntax error">Señala un error en la primera línea y no ejecuta la segunda</Opcion>
-  <Opcion salida="x: command not found">Se queja de la primera línea, sigue con la segunda y escribe `x vale:` sin nada detrás</Opcion>
+  <Opcion salida={'x vale: \n'}>Se queja de la primera línea, sigue con la segunda y escribe `x vale:` sin nada detrás</Opcion>
   <Respuesta>
   Bash toma la primera palabra de cada línea por el nombre de una orden, y lo que va detrás, separado por espacios, por sus argumentos. Ha buscado un programa llamado `x` para darle `=` y `0` y, como no lo ha encontrado, se ha quejado y ha pasado a la línea siguiente. Sin espacios, `x=0` sí da valor a la variable.
 

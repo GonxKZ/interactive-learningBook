@@ -38,14 +38,12 @@ static enum veredicto leer(unsigned char bit[BITS]) {
 }
 // endregion
 
-static int cuenta[4][3];  // por número de bits cambiados: arreglado, avisado, mal sin avisar
+static int cuenta[5][3];  // por número de bits cambiados: arreglado, avisado, mal sin avisar
 
-static void probar(const unsigned char *bueno, int cuantos, int x, int y, int z) {
+static void probar(const unsigned char *bueno, int cuantos, const int sitios[]) {
     unsigned char bit[BITS];
     memcpy(bit, bueno, BITS);
-    bit[x] ^= 1;
-    if (cuantos > 1) bit[y] ^= 1;
-    if (cuantos > 2) bit[z] ^= 1;
+    for (int i = 0; i < cuantos; i++) bit[sitios[i]] ^= 1;
     enum veredicto v = leer(bit);
     int igual = memcmp(bit, bueno, BITS) == 0;
     cuenta[cuantos][v == AVISO ? 1 : igual ? 0 : 2]++;
@@ -54,13 +52,16 @@ static void probar(const unsigned char *bueno, int cuantos, int x, int y, int z)
 int main(void) {
     unsigned char bit[BITS];
     guardar(0x0123456789ABCDEF, bit);
-    for (int x = 0; x < BITS; x++) {
-        probar(bit, 1, x, 0, 0);
-        for (int y = 0; y < x; y++) {
-            probar(bit, 2, x, y, 0);
-            for (int z = 0; z < y; z++) probar(bit, 3, x, y, z);
+    for (int a = 0; a < BITS; a++) {
+        probar(bit, 1, (int[]){a});
+        for (int b = 0; b < a; b++) {
+            probar(bit, 2, (int[]){a, b});
+            for (int c = 0; c < b; c++) {
+                probar(bit, 3, (int[]){a, b, c});
+                for (int d = 0; d < c; d++) probar(bit, 4, (int[]){a, b, c, d});
+            }
         }
     }
     printf("bits cambiados  arreglado  avisado  mal sin avisar\n");
-    for (int n = 1; n <= 3; n++) printf("%14d %10d %8d %15d\n", n, cuenta[n][0], cuenta[n][1], cuenta[n][2]);
+    for (int n = 1; n <= 4; n++) printf("%14d %10d %8d %15d\n", n, cuenta[n][0], cuenta[n][1], cuenta[n][2]);
 }

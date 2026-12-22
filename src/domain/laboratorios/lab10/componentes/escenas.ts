@@ -68,7 +68,7 @@ const laMudanza: Escena = {
       return (
         `Los conjuntos copian ${contar(dispersos.bytes, 'byte', 'bytes')}, los del último veneno al tapar el hueco. Las tablas, ${cifra(tablas.bytes)}. ` +
         'Cada cambio muda la fila entera, que son 36 bytes, a la tabla de las que tienen veneno o a la de las que no. Y cuando la que se va no era la última de su tabla, otra fila tiene que tapar su hueco. ' +
-        'Se suele contar la mudanza y olvidar el hueco.'
+        'Ese hueco cuesta tanto como la mudanza, y es fácil olvidarlo.'
       );
     },
   },
@@ -222,7 +222,7 @@ const quienQuedaVivo: Escena = {
       const nueva = con.estado.entidades.lista.find(({ indice }) => indice === 3);
       return (
         `La nueva ocupa el índice 3, porque el último que se suelta es el primero que se vuelve a dar. Es la generación ${cifra(nueva?.generacion ?? 0)}, y el apunte dice la 0: con comparar los dos números, el misil sabe que su blanco ya no está. ` +
-        'Con el índice solo no puede saberlo, y persigue a alguien que acaba de llegar. En una partida real, ese fallo aparece de tarde en tarde y nadie consigue repetirlo.'
+        'Con el índice solo no puede saberlo, y persigue a alguien que acaba de llegar. En una partida real, ese fallo aparece de tarde en tarde y cuesta repetirlo, porque depende de qué índice se recicle.'
       );
     },
   },

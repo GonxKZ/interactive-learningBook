@@ -159,7 +159,13 @@ function mirar(estado: Estado, programa: IdPrograma): Transicion<Estado, Suceso>
     estado: despues,
     sucesos: [
       ...sucesos,
-      { tipo: 'mirado', programa, lineas: rastro.lineas.length, bytes: bytesUsados(rastro) },
+      {
+        tipo: 'mirado',
+        programa,
+        lineas: rastro.lineas.length,
+        bytes: bytesUsados(rastro),
+        aMedias: estado.visita !== null,
+      },
     ],
   };
 }

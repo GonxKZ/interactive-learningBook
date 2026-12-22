@@ -271,3 +271,40 @@ describe('la escala', () => {
     expect(ver(de({}, ...doblar.slice(0, 6)), 'escala/campos').valor).toMatch(/KiB: cabe en L2$/u);
   });
 });
+
+describe('el empujón que enseña una partícula', () => {
+  /** Las clases se reparten por turno: chispa, humo, metralla y brasa. */
+  const metralla = 'particula-2';
+  const matizDe = (estado: Estado, id: string): string | undefined =>
+    ver(estado, id).cifras?.find(({ nombre }) => nombre === 'Empujón en x')?.matiz;
+  const YA = 'ya reducido: el sistema «amortiguar» lo guarda encima del que llegó';
+
+  it('en el ECS, después de pasar «amortiguar», es otro número y se dice por qué', () => {
+    const tras = de({ primero: 'ecs' }, FOTOGRAMA);
+    const enLosObjetos: Estado = { ...tras, mirado: 'objetos' };
+    expect(cifraDe(ver(tras, metralla), 'Empujón en x')).not.toBe(
+      cifraDe(ver(enLosObjetos, metralla), 'Empujón en x'),
+    );
+    expect(matizDe(tras, metralla)).toBe(YA);
+    expect(matizDe(enLosObjetos, metralla)).not.toBe(YA);
+  });
+
+  it('con las que no tienen ligereza no pasa nada, y antes de empezar tampoco', () => {
+    const tras = de({ primero: 'ecs' }, FOTOGRAMA);
+    expect(matizDe(tras, 'particula-0')).not.toBe(YA);
+    expect(matizDe(de({ primero: 'ecs' }), metralla)).not.toBe(YA);
+  });
+
+  it('con el fotograma a medias depende de si el sistema ya ha llegado a ella', () => {
+    const configurada = { primero: 'ecs', ritmo: 'visita' } as const;
+    let estado = de(configurada);
+    const vistos: (string | undefined)[] = [];
+    while (estado.fotograma === 0) {
+      vistos.push(matizDe(estado, metralla));
+      estado = motor.reducir(estado, { tipo: 'visita' }).estado;
+    }
+    const primera = vistos.indexOf(YA);
+    expect(primera).toBeGreaterThan(0);
+    expect(vistos.slice(primera).every((uno) => uno === YA)).toBe(true);
+  });
+});

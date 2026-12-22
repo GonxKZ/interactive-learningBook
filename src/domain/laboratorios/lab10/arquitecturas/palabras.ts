@@ -151,13 +151,16 @@ export function narrar(suceso: Suceso): Narracion {
         piezas: [suceso.programa, 'pecera', ...(suceso.cambia ? [`particula-${suceso.particula}`] : [])],
       };
     }
-    case 'mirado':
+    case 'mirado': {
+      const enLaPecera = suceso.aMedias
+        ? 'Primero se ha acabado el fotograma que estaba a medias. El cambio de programa no mueve nada más.'
+        : 'En la pecera no se ha movido nada.';
       return {
         texto:
           `Ahora ves la memoria que recorre ${QUIEN[suceso.programa]}: ` +
-          `${contar(suceso.lineas, 'línea', 'líneas')} y ${contar(suceso.bytes, 'byte usado', 'bytes usados')}. ` +
-          'En la pecera no se ha movido nada.',
+          `${contar(suceso.lineas, 'línea', 'líneas')} y ${contar(suceso.bytes, 'byte usado', 'bytes usados')}. ${enLaPecera}`,
       };
+    }
     case 'ya-se-mira':
       return { texto: `Ya estás viendo ${QUIEN[suceso.programa]}.` };
     case 'no-esta':

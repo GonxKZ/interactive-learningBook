@@ -1,6 +1,6 @@
 /**
  * EnTT y Flecs contra el motor: mil series de órdenes al azar y, después de cada orden, dónde ha quedado
- * cada cosa. `generar.ts` se las da a las bibliotecas y guarda las huellas; aquí las cumple el motor.
+ * cada cosa y cuánto se ha copiado. `generar.ts` se las da a las bibliotecas y guarda las huellas; aquí las cumple el motor.
  */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';

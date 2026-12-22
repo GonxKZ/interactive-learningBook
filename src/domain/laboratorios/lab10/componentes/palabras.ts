@@ -94,15 +94,58 @@ function narrarUso({ indice, suya, ahora, destino, bits }: Extract<Suceso, { tip
   }
 }
 
+function narrarGrupo({ entra, indice, cuantas, bytes }: Extract<Suceso, { tipo: 'en-el-grupo' }>): string {
+  const copia = `se copian ${contar(bytes, 'byte', 'bytes')}`;
+  if (entra) {
+    const sitio =
+      bytes === 0
+        ? 'Ha quedado justo en su sitio, y no se copia nada.'
+        : `Pasa delante en cada conjunto, y ${copia}.`;
+    return `Con esto ${quien(indice)} tiene todo lo del grupo. ${sitio} ${cuantas === 1 ? 'Es la primera' : `Ya son ${cifra(cuantas)}`}.`;
+  }
+  const sitio =
+    bytes === 0
+      ? 'Era la última de dentro, y no se copia nada.'
+      : `Se cambia por la última de dentro, y ${copia}.`;
+  return `La entidad ${cifra(indice)} deja de tenerlo todo y sale del grupo. ${sitio} Dentro ${quedan(cuantas)}.`;
+}
+
+function narrarConjuntos({
+  orden,
+  cuantos,
+  bytes,
+  delGrupo,
+}: Extract<Suceso, { tipo: 'en-los-conjuntos' }>): string {
+  const donde = contar(cuantos, 'conjunto', 'conjuntos');
+  const copia = `se copian ${contar(bytes, 'byte', 'bytes')}`;
+  if (orden === 'crear') {
+    const escrita = `Se escribe al final de ${donde}.`;
+    if (delGrupo === null) return `${escrita} No se mueve nada más.`;
+    return delGrupo === 0
+      ? `${escrita} Tiene todo lo del grupo y ha quedado justo en su sitio: no se copia nada.`
+      : `${escrita} Tiene todo lo del grupo, y para pasar delante ${copia}.`;
+  }
+  const sacada = `Hay que sacarla de ${donde}.`;
+  if (bytes === 0)
+    return `${sacada} ${cuantos === 1 ? 'Era la última' : 'En todos era la última'}, y no se copia nada.`;
+  const huecos = bytes - (delGrupo ?? 0);
+  const para = [
+    ...(bytes > huecos ? ['salir del grupo'] : []),
+    ...(huecos > 0
+      ? [cuantos === 1 ? 'tapar el hueco con la última' : 'tapar los huecos con las últimas']
+      : []),
+  ];
+  return `${sacada} Para ${enumerar(para)} ${copia}.`;
+}
+
 function narrarTablaNueva({
   tabla: cual,
   componentes,
   encaja,
 }: Extract<Suceso, { tipo: 'tabla-nueva' }>): string {
-  const con =
-    componentes.length === 0 ? 'ninguna entidad sin nada' : `ninguna con solo ${conArticulo(componentes)}`;
+  const tiene = componentes.length === 0 ? 'no tiene nada' : `tiene justo ${conArticulo(componentes)}`;
   const consulta = encaja ? 'le sirve, y la añade a su lista' : 'no le sirve';
-  return `Hasta ahora no había ${con}: se crea ${tabla(cual)}. La consulta guardada la mira y ${consulta}.`;
+  return `Es la primera que ${tiene}: se crea ${tabla(cual)}. La consulta guardada la mira y ${consulta}.`;
 }
 
 function narrarMudanza({
@@ -139,7 +182,7 @@ export function narrar(suceso: Suceso): Narracion {
     }
     case 'puesto':
       return {
-        texto: `En los conjuntos, ${EL[suceso.componente]} se escribe al final del suyo, en el lugar ${cifra(suceso.lugar)}. No se mueve nada más.`,
+        texto: `En los conjuntos, ${EL[suceso.componente]} se escribe al final del suyo, en el lugar ${cifra(suceso.lugar)}.${suceso.entra ? '' : ' No se mueve nada más.'}`,
         piezas: [`dispersos/${suceso.componente}`],
       };
     case 'quitado': {
@@ -152,16 +195,10 @@ export function narrar(suceso: Suceso): Narracion {
         piezas: [`dispersos/${componente}`],
       };
     }
-    case 'en-el-grupo': {
-      const { entra, indice, cuantas, bytes } = suceso;
-      const lleva = bytes === 0 ? 'ya estaba en su sitio' : `se copian ${contar(bytes, 'byte', 'bytes')}`;
-      return {
-        texto: entra
-          ? `Con esto ${quien(indice)} tiene todo lo del grupo. Pasa delante en cada conjunto, y ${lleva}. ${cuantas === 1 ? 'Es la primera' : `Ya son ${cifra(cuantas)}`}.`
-          : `La entidad ${cifra(indice)} deja de tenerlo todo y sale del grupo: se cambia por la última que está dentro, y ${lleva}. Dentro ${quedan(cuantas)}.`,
-        piezas: ['grupo'],
-      };
-    }
+    case 'en-el-grupo':
+      return { texto: narrarGrupo(suceso), piezas: ['grupo'] };
+    case 'en-los-conjuntos':
+      return { texto: narrarConjuntos(suceso), piezas: ['dispersos'] };
     case 'tabla-nueva':
       return { texto: narrarTablaNueva(suceso), piezas: [`tabla-${suceso.tabla}`] };
     case 'mudanza':

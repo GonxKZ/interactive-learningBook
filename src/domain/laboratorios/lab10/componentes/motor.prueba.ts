@@ -309,3 +309,60 @@ describe('los invariantes notan lo que se estropea', () => {
     expect([exigible(0), exigible(2), exigible(12)]).toEqual([false, false, true]);
   });
 });
+
+describe('lo que se cuenta de los conjuntos', () => {
+  const agrupada = de({ grupo: true });
+  /** Detrás del grupo hay una con velocidad y sin posición, y otra a la que solo le falta la velocidad. */
+  const conAspirante = tras(
+    agrupada,
+    { tipo: 'crear', componentes: ['velocidad'] },
+    { tipo: 'crear', componentes: ['posicion', 'vida'] },
+  );
+  const nuevaPorEntrar: Accion = {
+    tipo: 'poner',
+    indice: conAspirante.entidades.vivas - 1,
+    componente: 'velocidad',
+  };
+
+  it('al poner con grupo, primero se escribe al final y después pasa delante', () => {
+    const { sucesos } = motor.reducir(conAspirante, nuevaPorEntrar);
+    expect(sucesos).toContainEqual({
+      ...nuevaPorEntrar,
+      tipo: 'puesto',
+      lugar: conAspirante.dispersos.conjuntos.velocidad.densa.length,
+      entra: true,
+    });
+    // En las velocidades cambia su sitio con la que no tiene posición. En las posiciones ya iba detrás del grupo.
+    expect(sucesos.find(({ tipo }) => tipo === 'en-el-grupo')).toMatchObject({ entra: true, bytes: 16 });
+  });
+
+  it('al nacer dentro del grupo, cada línea se cuenta una vez aunque se toque varias', () => {
+    const { estado, sucesos } = motor.reducir(agrupada, {
+      tipo: 'crear',
+      componentes: ['posicion', 'velocidad', 'vida'],
+    });
+    // Tres arrays por conjunto, y con cinco entidades cada uno cabe en una línea.
+    expect(estado.gasto.dispersos.lineas - agrupada.gasto.dispersos.lineas).toBe(9);
+    expect(sucesos).toContainEqual({
+      tipo: 'en-los-conjuntos',
+      orden: 'crear',
+      cuantos: 3,
+      bytes: 0,
+      delGrupo: 0,
+    });
+  });
+
+  it.each([true, false])('al morir se dice lo que copian los conjuntos, con grupo o sin él (%s)', (grupo) => {
+    const antes = de({ grupo });
+    const { estado, sucesos } = motor.reducir(antes, { tipo: 'destruir', indice: 0 });
+    const bytes = estado.gasto.dispersos.bytes - antes.gasto.dispersos.bytes;
+    expect(bytes).toBeGreaterThan(0);
+    const dicho = sucesos.find(({ tipo }) => tipo === 'en-los-conjuntos');
+    expect(dicho).toMatchObject({ orden: 'destruir', bytes });
+    expect(dicho?.tipo === 'en-los-conjuntos' && dicho.delGrupo !== null).toBe(grupo);
+  });
+
+  it('de una entidad sin nada, los conjuntos no saben nada', () => {
+    expect(tipos(agrupada, { tipo: 'crear', componentes: [] })).toEqual(['nace', 'tabla-nueva', 'mudanza']);
+  });
+});

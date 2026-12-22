@@ -126,6 +126,8 @@ export type Suceso =
       readonly indice: number;
       readonly componente: Componente;
       readonly lugar: number;
+      /** Con esto ya lo tiene todo, y el grupo la va a cambiar de sitio. */
+      readonly entra: boolean;
     }
   | {
       readonly tipo: 'quitado';
@@ -141,6 +143,16 @@ export type Suceso =
       readonly indice: number;
       readonly cuantas: number;
       readonly bytes: number;
+    }
+  /** Lo de una entidad entera, que nace o muere, en todos los conjuntos en los que está. */
+  | {
+      readonly tipo: 'en-los-conjuntos';
+      readonly orden: 'crear' | 'destruir';
+      readonly cuantos: number;
+      /** Lo que se copia entre todos, con lo del grupo. */
+      readonly bytes: number;
+      /** Lo que se copia para entrar en el grupo o salir de él; `null` si no pasa ni una cosa ni la otra. */
+      readonly delGrupo: number | null;
     }
   | {
       readonly tipo: 'tabla-nueva';

@@ -91,6 +91,18 @@ function pecera({ configuracion, fotograma, visita, mirado }: Estado): PiezaViva
   };
 }
 
+/** En las tablas del ECS, el empujón que se lee después de pasar «amortiguar» no es el que llegó. */
+function yaAmortiguada(
+  { fotograma, visita }: Estado,
+  { visitas, fichas }: Disposicion,
+  cual: number,
+): boolean {
+  // El sistema pasa por todas, y solo cambia algo en las que tienen ligereza.
+  const pasa = visitas.findIndex(({ particula: suya, sistema }) => suya === cual && sistema === 'amortiguar');
+  if (pasa === -1 || (fichas[cual]?.regla?.ligereza ?? null) === null) return false;
+  return visita === null ? fotograma > 0 : pasa < visita;
+}
+
 function particula(estado: Estado, cual: number): PiezaViva | null {
   const { configuracion, programas, mirado } = estado;
   const suyo = programas.find(({ programa }) => programa === mirado);
@@ -99,8 +111,12 @@ function particula(estado: Estado, cual: number): PiezaViva | null {
   if (ficha === undefined || suyo === undefined) return null;
   const leida = particulaEn(disposicion, suyo.memoria, ficha);
   const { descripcion } = REGLAS_DE_CLASE[ficha.clase];
-  const numero = (nombre: string, valor: number): Cifra =>
-    enNumero(nombre, `${cifra(valor, 4)} · 0x${hexDeFloat(valor)}`, 'en decimal y con sus 32 bits');
+  const numero = (nombre: string, valor: number, matiz = 'en decimal y con sus 32 bits'): Cifra =>
+    enNumero(nombre, `${cifra(valor, 4)} · 0x${hexDeFloat(valor)}`, matiz);
+  // El único dato que no es igual en todos los programas: hay que decir por qué.
+  const empujon = yaAmortiguada(estado, disposicion, cual)
+    ? 'ya reducido: el sistema «amortiguar» lo guarda encima del que llegó'
+    : undefined;
   return {
     id: `particula-${cual}`,
     padre: 'pecera',
@@ -113,8 +129,8 @@ function particula(estado: Estado, cual: number): PiezaViva | null {
       numero('y', leida.y),
       numero('vx', leida.vx),
       numero('vy', leida.vy),
-      numero('Empujón en x', leida.fx),
-      numero('Empujón en y', leida.fy),
+      numero('Empujón en x', leida.fx, empujon),
+      numero('Empujón en y', leida.fy, empujon),
       numero('Brillo', leida.brillo),
     ],
     partes: [],
@@ -134,7 +150,7 @@ function indirecciones({ fichas }: Disposicion): { readonly punteros: number; re
 function programa(estado: Estado, { programa: id, rastro }: ProgramaEnMarcha): PiezaViva {
   const { configuracion, visita, fotograma, mirado } = estado;
   const disposicion = disposicionDe(configuracion, id);
-  const { base, hasta, bloques, visitas } = disposicion;
+  const { base, pedida, bloques, visitas } = disposicion;
   const dinamicos = bloques.filter(({ direccion }) => direccion >= base);
   const { punteros, llamadas } = indirecciones(disposicion);
   const lineas = rastro.lineas.length;
@@ -157,7 +173,7 @@ function programa(estado: Estado, { programa: id, rastro }: ProgramaEnMarcha): P
       enNumero('Lecturas y escrituras', cifra(rastro.accesos), 'las del código fuente, sin optimizar'),
       enNumero('Fallos en L1', cifra(rastro.fallos), `con una L1 de ${tamano(configuracion.bytesDeL1)}`),
       enNumero('Peticiones de memoria', cifra(dinamicos.length), 'al crearse'),
-      enNumero('Memoria pedida', tamano(hasta - base), 'con las cabeceras de `malloc`'),
+      enNumero('Memoria pedida', tamano(pedida), 'con las cabeceras de `malloc`'),
       enNumero('Punteros que sigue', cifra(punteros), 'por fotograma'),
       enNumero('Funciones que elige al ejecutarse', cifra(llamadas), 'por fotograma'),
       ...(configuracion.clases === 4

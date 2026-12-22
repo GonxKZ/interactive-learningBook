@@ -1,0 +1,14 @@
+{
+  "id": "memoria-virtual/marco",
+  "titulo": "Lo que Linux deja ver a un proceso de sus propios marcos de página",
+  "archivos": ["marco.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar sin privilegios",
+      "orden": "gcc -std=c23 -Wall marco.c -o marco && ./marco",
+      "espera": { "clase": "exito", "salida": { "contiene": "grande, luego  en RAM: 1  solo mía: 1  marco: 0" } }
+    }
+  ],
+  "determinista": true
+}

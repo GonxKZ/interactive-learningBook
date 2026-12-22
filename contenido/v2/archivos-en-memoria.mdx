@@ -145,7 +145,7 @@ El segundo programa mueve las partículas un paso. No llama a `read` ni a `write
 
 El archivo ha cambiado porque `caja[i].x` es ahora un sitio de su página en la caché. Escribir ahí es escribir en el archivo, y cualquiera que lo lea a partir de ese momento verá el valor nuevo.
 
-Los seis argumentos de `mmap` salieron uno por uno en <C id="memoria-virtual">La memoria virtual</C>. Aquí hay un archivo detrás, y eso cambia lo que hay que mirar en cada uno.
+Los seis argumentos de `mmap` salieron uno por uno en <C id="memoria-virtual">Un espacio de direcciones para cada uno</C>. Aquí hay un archivo detrás, y eso cambia lo que hay que mirar en cada uno.
 
 <Diseccion id="dis-mmap" />
 
@@ -171,7 +171,7 @@ Tampoco ha habido 16 384 fallos, uno por página. Cuando la página que falta 
 
 <Nota titulo="El archivo solo sirve para programas que lo entiendan igual">
 
-`caja.bin` guarda los enteros con el <C id="bytes-y-texto">orden de bytes</C> y los huecos que usó el compilador en esta máquina. Si otro programa declara los campos al revés, o corre en un procesador que ordena los bytes de otra forma, leerá números que nadie guardó. En <C id="serializacion">Serialización</C> se cuenta cómo se escriben archivos que aguanten el cambio.
+`caja.bin` guarda los enteros con el <C id="bytes-y-texto">orden de bytes</C> y los huecos que usó el compilador en esta máquina. Si otro programa declara los campos al revés, o corre en un procesador que ordena los bytes de otra forma, leerá números que nadie guardó. En <C id="serializacion">Del objeto a los bytes y vuelta</C> se cuenta cómo se escriben archivos que aguanten el cambio.
 
 </Nota>
 

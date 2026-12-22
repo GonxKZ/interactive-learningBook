@@ -366,7 +366,7 @@ La 7 tiene masa 2 y va a 3 metros por segundo, así que su energía es $2 \cdot 
 
 El programa contesta con la energía de la 7, y nadie ha leído memoria liberada ni ha escrito donde no debía. `ultima` está colgante, pero el programa no la usa para llegar a ninguna parte y solo compara su valor con otro. (Por la nota de antes, eso ya es comportamiento indefinido en C. Es el único que hay en este programa.) La comparación dice la verdad, las dos direcciones son iguales. Lo falso era la idea de que una dirección identifica a un objeto para siempre. Lo identifica mientras vive.
 
-Se llama <Define id="problema-aba">problema ABA</Define> por la forma que tiene desde fuera. Miras y hay un valor A, dejas de mirar, cambia a B, vuelve a A, y cuando miras otra vez das por hecho que no ha pasado nada. El caso clásico es de varios hilos que comparten una pila sin cerrojos, y Drepper lo dibuja paso a paso <F id="drepper-2007-memory" en="pág. 90" />. Se cuenta en <C id="sin-cerrojos">Estructuras sin cerrojos</C>. El nuestro tiene un solo hilo, y lo único que hace falta es un `malloc` que reutilice direcciones.
+Se llama <Define id="problema-aba">problema ABA</Define> por la forma que tiene desde fuera. Miras y hay un valor A, dejas de mirar, cambia a B, vuelve a A, y cuando miras otra vez das por hecho que no ha pasado nada. El caso clásico es de varios hilos que comparten una pila sin cerrojos, y Drepper lo dibuja paso a paso <F id="drepper-2007-memory" en="pág. 90" />. Se cuenta en <C id="sin-cerrojos">Sin cerrojos</C>. El nuestro tiene un solo hilo, y lo único que hace falta es un `malloc` que reutilice direcciones.
 
 La salida es la misma en los dos casos, y es dejar de fiarse de un número que se repite. A cada partícula se le pone al nacer un número de generación que no ha tenido ninguna otra, y quien guarde la dirección guarda también ese número. Si al volver la dirección coincide y la generación no, es otra partícula.
 
@@ -830,7 +830,7 @@ Empieza por la última pregunta. En cada diseño, imagina que la persona que esc
 
 Para ese juego, la tercera. Con una sola cámara la segunda sería suficiente y es la más simple, pero se paga una búsqueda por cada cosa que siga a algo, y se han anunciado más. La primera es la que hay que descartar con un equipo que va a cambiar, porque es la única en la que un olvido no lo detecta nadie.
 
-Hay una cuarta que no está en la lista. Si la cámara es dueña de lo que mira, la partícula no puede morir mientras se la mire. En una simulación eso cambia el juego, pero en otros programas es la respuesta buena, y es la que sigue `shared_ptr` en C++ (<C id="punteros-inteligentes">Punteros que saben liberar</C>).
+Hay una cuarta que no está en la lista. Si la cámara es dueña de lo que mira, la partícula no puede morir mientras se la mire. En una simulación eso cambia el juego, pero en otros programas es la respuesta buena, y es la que sigue `shared_ptr` en C++ (<C id="punteros-inteligentes">Punteros inteligentes</C>).
 
 </Solucion>
 

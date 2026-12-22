@@ -406,6 +406,20 @@ describe('lo que siempre se cumple', () => {
     expect(unDueno?.exigible?.(estado)).toBe(false);
   });
 
+  it('aunque la lista vuelva a parecer sana, un sitio puede estar ya repetido', () => {
+    // Por `b`, que ya está libre, se escribe un enlace que lleva al bloque de `a`. El segundo `malloc` lo entrega otra vez.
+    const estado = alFinal(
+      [NADA],
+      pide('b'),
+      pide('a'),
+      libera('b'),
+      enlaza('b', 0, 'a'),
+      pide('b'),
+      pide('c'),
+    );
+    expect([unDueno?.exigible?.(estado), unDueno?.seCumple(estado)]).toEqual([false, false]);
+  });
+
   it('dos bloques pegados no se pisan; si uno mide un byte más, sí', () => {
     const estado = alFinal([MSAN], pide('a'), pide('b'));
     expect(unDueno?.seCumple(estado)).toBe(true);
@@ -456,6 +470,13 @@ describe('lo que siempre se cumple', () => {
     expect([handles?.exigible?.(roto), handles?.seCumple(roto)]).toEqual([false, false]);
     const retirado = alFinal([{ ...unBit, retira: true }], ...vuelta, pide('c'));
     expect([handles?.exigible?.(retirado), handles?.seCumple(retirado)]).toEqual([true, true]);
+  });
+
+  it('un programa que se ha parado se queda con los handles que tenía', () => {
+    // `a[-4]` cae antes de la tabla y la para. Lo que el programa habría hecho después ya no la cambia.
+    const estado = alFinal([TABLA], pide('a'), pide('b'), escribe('a', -4), copia('a', 'b'));
+    expect(estado.puestos.map(({ parado }) => parado)).toEqual([true]);
+    expect([handles?.exigible?.(estado), handles?.seCumple(estado)]).toEqual([true, true]);
   });
 
   it('pararse sin que haya ningún error sería un fallo de la mesa', () => {

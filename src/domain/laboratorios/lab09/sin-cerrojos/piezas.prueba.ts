@@ -351,7 +351,23 @@ describe('la fila', () => {
     expect(valor(listo, 'fila')).toBe('`sacar()` del 2, `sacar()` del 3, `meter(4)` del 2');
     const enganado = mover(listo, 1);
     expect(valor(enganado, 'fila')).toBe('Lo devuelto cuadra, lo guardado no');
-    expect(explicacion(enganado, 'fila')).toContain('lo notará quien venga después');
+    expect(explicacion(enganado, 'fila')).toContain('aunque en lo devuelto todavía no se note');
     expect(explicacion(enganado, 'cabeza')).toContain('B ya está liberado');
+  });
+
+  it('tampoco si alguien ha leído un valor que nadie ha publicado todavía', () => {
+    const inicio = empezar({
+      estructura: 'publicado',
+      recuperacion: 'inmediata',
+      hilos: [[LEER], [publicar(2), publicar(3)]],
+      inicial: [1],
+    });
+    // El 1 tiene la dirección de A. El 2 la libera, se la vuelven a dar para el 3, y el 1 lee ese 3.
+    const leido = mover(inicio, 1, 2, 2, 2, 2, 1);
+    expect(valor(leido, 'hilo-1/operacion-1')).toBe('Ha devuelto 3');
+    expect(valor(leido, 'fila')).toBe('Lo devuelto cuadra, lo guardado no');
+    expect(valor(mover(leido, 2, 2), 'fila')).toBe(
+      '`publicar(2)` del 2, `publicar(3)` del 2, `leer()` del 1',
+    );
   });
 });

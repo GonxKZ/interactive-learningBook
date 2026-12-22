@@ -265,7 +265,7 @@ function examinarFila(estado: Estado): PiezaViva {
       ...comun,
       valor: 'Lo devuelto cuadra, lo guardado no',
       explicacion:
-        'Hay un orden que explica lo que ha devuelto cada operación, pero con ninguno quedaría guardado lo que hay ahora. La estructura se ha roto, y lo notará quien venga después.',
+        'Hay un orden que explica lo que ha devuelto cada operación, pero con ninguno quedaría guardado lo que hay ahora. Algo se ha roto, aunque en lo devuelto todavía no se note.',
     };
   }
   return {

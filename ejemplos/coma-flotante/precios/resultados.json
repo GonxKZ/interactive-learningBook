@@ -1,0 +1,29 @@
+{
+  "id": "coma-flotante/precios",
+  "huella": "10b15583a40935d1ee8eceebc3658e7e653af4465d76df52d846e0277a128e29",
+  "huellas": {
+    "manifiesto": "356441d65f2fa0e9a3da8fe8f7bdaa9ee2f3bfa5d3c3d4f4ee5224c68c893925",
+    "archivos": [
+      {
+        "nombre": "precios.c",
+        "huella": "4f1ddefa860cd0b97ebb27755ec690448573556d8751418c1646471bdbff6d39"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:57:13.967Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 precios.c -o precios && ./precios",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0,00 0,25 0,50 0,75 \nson 4 de 100\n",
+      "errores": ""
+    }
+  ]
+}

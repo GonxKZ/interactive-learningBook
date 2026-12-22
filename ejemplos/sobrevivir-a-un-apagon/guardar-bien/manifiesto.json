@@ -6,8 +6,8 @@
     {
       "id": "ejecutar",
       "titulo": "Las llamadas, en su orden",
-      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 guardar.c -o guardar && strace -o traza.txt -e trace=openat,write,fsync,close,rename ./guardar && tail -n 9 traza.txt; cat diario.txt",
-      "espera": { "clase": "exito", "salida": { "contiene": "rename(\"guardando.tmp\", \"diario.txt\")" } }
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 guardar.c -o guardar && strace -o traza.txt -e trace=openat,write,fsync,close,renameat ./guardar && tail -n 9 traza.txt; cat notas/diario.txt",
+      "espera": { "clase": "exito", "salida": { "contiene": "\"guardando.tmp\", 3, \"diario.txt\")" } }
     }
   ],
   "determinista": true

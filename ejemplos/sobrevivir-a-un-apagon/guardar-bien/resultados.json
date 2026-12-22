@@ -1,16 +1,16 @@
 {
   "id": "sobrevivir-a-un-apagon/guardar-bien",
-  "huella": "a278c1f0e7c3decf2eb8d24a527a5c734300b68d1c8ef915018855801fa56a70",
+  "huella": "6858eb03b9e1a356ee3e44c9579688229e585bcf51718c7b22a5510b28ee72d7",
   "huellas": {
-    "manifiesto": "6c958dc76d633f8613e191d0f9e8649d141871e06e944ecc86255e6bf5c3359b",
+    "manifiesto": "69633404c956bd7c2fe6d03984486223f5daa82855354d06e0fe2e12ed112db7",
     "archivos": [
       {
         "nombre": "guardar.c",
-        "huella": "3bd666b99954b821dcf26df25f9dad988edde2512f26fe4c733019c46ca0fd94"
+        "huella": "781be75463c625701c3bd3756d63b46edaa3643e362a10d11c8246660ef3ddd3"
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:56:52.776Z",
+  "ejecutado": "2026-12-22T06:52:37.976Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -20,10 +20,10 @@
   "pasos": [
     {
       "id": "ejecutar",
-      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 guardar.c -o guardar && strace -o traza.txt -e trace=openat,write,fsync,close,rename ./guardar && tail -n 9 traza.txt; cat diario.txt",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 guardar.c -o guardar && strace -o traza.txt -e trace=openat,write,fsync,close,renameat ./guardar && tail -n 9 traza.txt; cat notas/diario.txt",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "openat(AT_FDCWD, \"guardando.tmp\", O_WRONLY|O_CREAT|O_TRUNC, 0644) = 3\nwrite(3, \"texto nuevo\\n\", 12)           = 12\nfsync(3)                                = 0\nclose(3)                                = 0\nrename(\"guardando.tmp\", \"diario.txt\")   = 0\nopenat(AT_FDCWD, \".\", O_RDONLY|O_DIRECTORY) = 3\nfsync(3)                                = 0\nclose(3)                                = 0\n+++ exited with 0 +++\ntexto nuevo\n",
+      "salida": "openat(AT_FDCWD, \"notas\", O_RDONLY|O_DIRECTORY) = 3\nopenat(3, \"guardando.tmp\", O_WRONLY|O_CREAT|O_TRUNC, 0644) = 4\nwrite(4, \"texto nuevo\\n\", 12)           = 12\nfsync(4)                                = 0\nclose(4)                                = 0\nrenameat(3, \"guardando.tmp\", 3, \"diario.txt\") = 0\nfsync(3)                                = 0\nclose(3)                                = 0\n+++ exited with 0 +++\ntexto nuevo\n",
       "errores": ""
     }
   ]

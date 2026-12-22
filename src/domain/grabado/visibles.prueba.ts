@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import type { Solido } from '../montaje/montaje.ts';
 import { sinLoTapado } from './visibles.ts';
 
+/** Igual, salvo el redondeo. */
+const casi = (n: number, decimales = 9): unknown => expect.closeTo(n, decimales);
+
 const caja = (id: string, en: Solido['en'], mide: readonly [number, number, number], mas = {}): Solido => ({
   id,
   forma: 'caja',
@@ -44,7 +47,7 @@ describe('sinLoTapado', () => {
     const [junta] = sinLoTapado([menudas], () => 1);
     expect(junta).toMatchObject({
       en: [49.5, 0, 24.5],
-      mide: [99.8, 0.1, 49.8].map((n) => expect.closeTo(n, 9)),
+      mide: [99.8, 0.1, 49.8].map((n) => casi(n, 9)),
     });
     expect(junta?.copias).toBeUndefined();
     expect(sinLoTapado([menudas], () => 8)[0]).toBe(menudas);

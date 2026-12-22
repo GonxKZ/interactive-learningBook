@@ -1,157 +1,58 @@
 ---
-// Doble página de prueba del equipo Libro, para ver una lámina en su sitio. Las páginas de verdad son del equipo Página.
+// Doble página de prueba del equipo Libro, dentro del libro de verdad del equipo Página.
 import { guion } from '#contenido/laminas/lam-organizacion-de-la-dram/guion.ts';
 import lamina from '#contenido/laminas/lam-organizacion-de-la-dram/lamina.ts';
 import { OBRAS, RELATOS } from '#contenido/laminas/lam-organizacion-de-la-dram/relatos.ts';
-import PrecargaDeLetra from '#ui/estilo/PrecargaDeLetra.astro';
-import tokens from '#ui/estilo/tokens.css?inline';
+import Documento from '#ui/armazon/Documento.astro';
+import Libro from '#ui/armazon/Libro.astro';
+import { abrirLibro, evidencia } from '#ui/composicion/libro.ts';
+import Editorial from '#ui/editorial/Editorial.astro';
 import Levantable from '#ui/libro/Levantable.astro';
-import '#ui/editorial/editorial.css';
 import Senala from '#ui/libro/Senala.astro';
+
+const libro = await abrirLibro();
 ---
 
-<!doctype html>
-<html lang="es" data-volumen="1">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>La memoria principal</title>
-    <PrecargaDeLetra />
-    <style is:inline set:html={tokens}></style>
-  </head>
-  <body>
-    <main class="pliego">
-      <p class="cabecera izquierda">Volumen I · La máquina</p>
-      <p class="cabecera derecha">La memoria principal</p>
-      <Levantable lamina={lamina} guion={guion} relatos={RELATOS} obras={OBRAS} numero="7" />
-      <div class="texto">
+<Documento titulo="La memoria principal" volumen={{ numero: 1, nombre: 'La máquina' }}>
+  <style is:global>
+    /* Lo que hará la página con una caja doble. Es de Página; aquí, para verlo antes. */
+    html[data-js] [data-caja] {
+      box-sizing: border-box;
+      inline-size: var(--caja-ancho);
+      block-size: calc(var(--alto-hoja) - var(--arriba) - 1.75rem);
+    }
+    @media (min-width: 64rem) and (min-aspect-ratio: 6/5) {
+      html[data-js] [data-caja='doble'] {
+        inline-size: calc(2 * var(--ancho-hoja) - 2 * var(--blanco));
+      }
+    }
+    .adorno__notas {
+      display: none;
+    }
+  </style>
+  <Libro volumen={1} leido={0.4} cabeceras={['Volumen I. La máquina', 'La memoria principal']}>
+    <Editorial libro={libro} evidencia={evidencia} borrador>
+      <Levantable lamina={lamina} guion={guion} relatos={RELATOS} obras={OBRAS} numero="7">
         <p>
           Esta placa mide lo que un bolígrafo, se cambia con las manos y guarda dos gibibytes. No hay manera
           de leer de ella un solo bit: para mirar una celda hay que abrir su{' '}
-          <Senala pieza="fila">fila</Senala> entera.
+          <Senala lamina={lamina.id} pieza="fila">
+            fila
+          </Senala>{' '}
+          entera.
         </p>
         <p>
-          Los <Senala pieza="condensador">condensadores</Senala> de esa fila se vacían en unos cables
-          larguísimos, y al final de cada cable un <Senala pieza="amplificador">amplificador</Senala> decide
-          si aquello era un 1 o un 0.
+          Los{' '}
+          <Senala lamina={lamina.id} pieza="condensador">
+            condensadores
+          </Senala>{' '}
+          de esa fila se vacían en unos cables larguísimos, y al final de cada cable un{' '}
+          <Senala lamina={lamina.id} pieza="amplificador">
+            amplificador
+          </Senala>{' '}
+          decide si aquello era un 1 o un 0.
         </p>
-      </div>
-      <p class="folio izquierda">112</p>
-      <p class="folio derecha">113</p>
-    </main>
-    <style is:global>
-      html {
-        background: light-dark(oklch(0.86 0.012 80), oklch(0.15 0.008 265));
-      }
-      body {
-        margin: 0;
-        min-block-size: 100dvh;
-        display: grid;
-        place-items: center;
-      }
-      .pliego {
-        --margen: 3.25rem;
-        --medianil: 3.5rem;
-        position: relative;
-        box-sizing: border-box;
-        inline-size: min(100vw - 3rem, 88rem, (100dvh - 2rem) * 1.52);
-        aspect-ratio: 1.52;
-        padding: 3.5rem var(--margen) 3rem;
-        display: grid;
-        grid-template:
-          'lamina lamina lamina lamina' auto
-          'pie pie pie pie' auto
-          'texto relatos relatos relatos' minmax(0, 1fr) / 1fr 1fr 1fr 1fr;
-        gap: 0.9rem var(--medianil);
-        background:
-          linear-gradient(
-            90deg,
-            transparent 44%,
-            oklch(0 0 0 / 0.05) 48.5%,
-            oklch(0 0 0 / 0.16) 50%,
-            oklch(0 0 0 / 0.05) 51.5%,
-            transparent 56%
-          ),
-          var(--papel);
-        box-shadow:
-          0 1px 2px oklch(0 0 0 / 0.2),
-          0 24px 60px -20px oklch(0 0 0 / 0.45);
-        color: var(--tinta);
-      }
-      .pliego .levantable {
-        display: contents;
-      }
-      .pliego .plancha {
-        grid-area: lamina;
-      }
-      .pliego .levantable figcaption {
-        grid-area: pie;
-      }
-      .pliego .relatos {
-        grid-area: relatos;
-        --columnas: 3;
-      }
-      .pliego .texto {
-        grid-area: texto;
-        font: 0.9375rem / 1.42 var(--letra-prosa);
-        hyphens: auto;
-      }
-      .pliego .texto p {
-        margin: 0;
-      }
-      .pliego .texto p + p {
-        text-indent: 1.2em;
-      }
-      .cabecera,
-      .folio {
-        position: absolute;
-        margin: 0;
-        font: italic 0.875rem / 1 var(--letra-prosa);
-        color: var(--tinta-secundaria);
-      }
-      .cabecera {
-        inset-block-start: 1.6rem;
-      }
-      .folio {
-        inset-block-end: 1.3rem;
-        font-style: normal;
-      }
-      .izquierda {
-        inset-inline-start: 3.25rem;
-      }
-      .derecha {
-        inset-inline-end: 3.25rem;
-      }
-      @media (width < 44rem) {
-        .pliego {
-          --margen: 1.25rem;
-          inline-size: 100vw;
-          aspect-ratio: auto;
-          block-size: 100dvh;
-          padding: 2.4rem var(--margen) 2.4rem;
-          grid-template: 'lamina' auto 'pie' auto 'relatos' minmax(0, 1fr) / 1fr;
-          gap: 0.6rem;
-          background: var(--papel);
-          box-shadow: none;
-        }
-        .pliego .relatos {
-          --columnas: 1;
-        }
-        .pliego .texto,
-        .cabecera.izquierda,
-        .folio.izquierda {
-          display: none;
-        }
-        .derecha {
-          inset-inline-end: 1.25rem;
-        }
-        .cabecera {
-          inset-block-start: 1rem;
-        }
-        .folio {
-          inset-block-end: 0.9rem;
-        }
-      }
-    </style>
-  </body>
-</html>
+      </Levantable>
+    </Editorial>
+  </Libro>
+</Documento>

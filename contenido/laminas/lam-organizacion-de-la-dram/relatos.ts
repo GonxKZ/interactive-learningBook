@@ -129,7 +129,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'Una pastilla de silicio con 2 147 483 648 [celdas](celda), una por bit, y ocho [patas de datos](patas-de-datos). En la lámina, la resina negra se ha separado y deja ver el silicio.',
-          'Con pocas patas sale barato. Y conviene que lleve muchas celdas, porque el silicio se paga por superficie: un chip de 2 Gbit fabricado en 55 nm ocupa 73 mm².{salp §6.1, p. 8}',
+          'Con pocas patas sale barato. Y conviene que lleve muchas celdas, porque el silicio se paga por superficie: un chip de 2 Gbit fabricado en 55 nm ocupa 73 mm².{salp §6.1, p. 8}',
         ],
       },
       {
@@ -492,7 +492,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'Aquí está el bit. Es un depósito de carga: lleno guarda un 1 y vacío guarda un 0. Lo verde es la carga.',
-          'En unas celdas es al revés y lleno significa 0. Lo decide el fabricante. En esta lámina, lleno es 1.{rowhammer §6.4, p. 9}',
+          'En unas celdas es al revés y lleno significa 0. Lo decide el fabricante. En esta lámina, lleno es 1.{rowhammer §6.4, p. 9}',
         ],
       },
       {
@@ -524,7 +524,7 @@ export const RELATOS: Readonly<Record<string, Relato>> = {
       {
         parrafos: [
           'Un [transistor](transistor) y un [condensador](condensador). Guarda un bit. Es lo mínimo con lo que se puede guardar uno y volver a encontrarlo.{drepper §2.1.2 y figura 2.5, pp. 5-6}',
-          'En un chip de 2 Gbit de 55 nm le tocan 0,034 µm², contando su parte de los amplificadores y los descodificadores. Es un cuadrado de 184 nm de lado.{salp §6.1, p. 8}',
+          'En un chip de 2 Gbit de 55 nm le tocan 0,034 µm², contando su parte de los amplificadores y los descodificadores. Es un cuadrado de 184 nm de lado.{salp §6.1, p. 8}',
         ],
       },
       {

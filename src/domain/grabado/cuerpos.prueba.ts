@@ -4,6 +4,9 @@ import { cuerposDe, poligono } from './cuerpos.ts';
 import type { Cara, Cuerpo } from './cuerpos.ts';
 import { cruz, largo, mas, punto, unidad } from './geometria.ts';
 
+/** Igual, salvo el redondeo. */
+const casi = (n: number, decimales = 9): unknown => expect.closeTo(n, decimales);
+
 const comun = { id: 'a', material: 'resina' } as const;
 const uno = (solido: Solido): Cuerpo => {
   const [cuerpo, ...mas_] = cuerposDe(solido);
@@ -39,8 +42,8 @@ function comprobarCaras(caras: readonly Cara[]): void {
     // Todas las esquinas caen en el rectángulo que se va a rayar, y lo tocan por los cuatro lados.
     const us = esquinas.map((p) => punto(mas(p, origen, -1), u));
     const vs = esquinas.map((p) => punto(mas(p, origen, -1), v));
-    expect([Math.min(...us), Math.max(...us)]).toEqual([expect.closeTo(0, 6), expect.closeTo(mideU, 6)]);
-    expect([Math.min(...vs), Math.max(...vs)]).toEqual([expect.closeTo(0, 6), expect.closeTo(mideV, 6)]);
+    expect([Math.min(...us), Math.max(...us)]).toEqual([casi(0, 6), casi(mideU, 6)]);
+    expect([Math.min(...vs), Math.max(...vs)]).toEqual([casi(0, 6), casi(mideV, 6)]);
     for (const p of esquinas) expect(punto(mas(p, origen, -1), normal)).toBeCloseTo(0, 6);
   }
 }
@@ -69,7 +72,7 @@ describe('una caja', () => {
     comprobarCaras(caras);
     expect(volumen(caras)).toBeCloseTo(24, 9);
     const base = vertices.slice(0, 4).reduce<V3>((t, p) => mas(t, p, 0.25), [0, 0, 0]);
-    expect(base).toEqual([5, 1, -2].map((n) => expect.closeTo(n, 9)));
+    expect(base).toEqual([5, 1, -2].map((n) => casi(n, 9)));
   });
 });
 
@@ -150,7 +153,7 @@ describe('lo redondo', () => {
       mide: [2, 6, 2],
       giro: [0, 0, 90],
     });
-    expect(cilindro?.eje).toEqual([-1, 0, 0].map((n) => expect.closeTo(n, 12)));
+    expect(cilindro?.eje).toEqual([-1, 0, 0].map((n) => casi(n, 12)));
     expect(cilindro?.lleno).toBe(0);
   });
 });
@@ -165,10 +168,7 @@ describe('un hilo', () => {
       const { caras, vertices } = uno({ ...comun, forma: 'hilo', en: [0, 0, 0], hasta, radio: 0.5 });
       const eje = unidad(hasta);
       const alLargo = vertices.map((p) => punto(p, eje));
-      expect([Math.min(...alLargo), Math.max(...alLargo)]).toEqual([
-        expect.closeTo(0, 9),
-        expect.closeTo(largo(hasta), 9),
-      ]);
+      expect([Math.min(...alLargo), Math.max(...alLargo)]).toEqual([casi(0, 9), casi(largo(hasta), 9)]);
       for (const p of vertices) expect(largo(mas(p, eje, -punto(p, eje)))).toBeCloseTo(Math.SQRT1_2, 9);
       expect(caras).toHaveLength(4);
       comprobarCaras(caras);
@@ -221,7 +221,7 @@ describe('una hoja', () => {
 
 it('los puntos sueltos no se graban: son lo que se mueve', () => {
   expect(
-    cuerposDe({ ...comun, forma: 'nube', en: [0, 0, 0], puntos: new Float32Array(4), tamano: 1 }),
+    cuerposDe({ ...comun, forma: 'nube', en: [0, 0, 0], puntos: new Float32Array(4), diametro: 1 }),
   ).toEqual([]);
 });
 

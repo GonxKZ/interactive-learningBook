@@ -1,11 +1,17 @@
 ---
-/** Una palabra del texto que enciende su pieza en la lámina y, al pulsarla, lleva a ella. */
+/** Una palabra del texto que enciende su pieza en una lámina y, al tocarla, lleva a ella. */
 interface Props {
+  readonly lamina: string;
   readonly pieza: string;
 }
-const { pieza } = Astro.props;
+const { lamina, pieza } = Astro.props;
+const palabra = (await Astro.slots.render('default')).trim();
 ---
 
-<button class="palabra" type="button" data-senala={pieza}>
-  <slot />
-</button>
+<a
+  class="palabra"
+  href={`#${lamina}-${pieza}`}
+  data-senala={pieza}
+  data-de-lamina={lamina}
+  set:html={palabra}
+/>

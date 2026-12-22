@@ -15,6 +15,7 @@ const PARADAS = [
     pieza: 'modulo',
     nivel: 0,
     pose: { mira: [0, 0, 1], distancia: 176, grados: -20, altura: 40 },
+    poseEstrecha: { mira: [0, 0, 0], distancia: 252, grados: -56, altura: 42 },
     ancla: [-62, 1.3, -12],
     rotulo: { en: [9, 24], enEstrecho: [14, 14], senala: [-64, 1.3, -11] },
   },
@@ -37,6 +38,7 @@ const PARADAS = [
     nivel: 0,
     pose: { mira: [0, 0, 4], distancia: 40, grados: -20, altura: 46 },
     ancla: [0, 2.2, 3.6],
+    suelta: {},
     rotulo: { en: [45, 12], senala: [0, 2.4, 3.6] },
   },
   {
@@ -44,6 +46,8 @@ const PARADAS = [
     nivel: 0,
     despiece: 0.2,
     pose: { mira: [4, 11, -3], distancia: 178, grados: -20, altura: 30 },
+    poseEstrecha: { mira: [0, 11, 0], distancia: 296, grados: -56, altura: 34 },
+    suelta: { banco: 0.9, 'patas-de-datos': 0.95 },
     ancla: [12, 27.5, -1],
     rotulo: { en: [62, 11], enEstrecho: [66, 10], senala: [16, 2.6, -8] },
   },
@@ -53,13 +57,15 @@ const PARADAS = [
     despiece: 0.4,
     pose: { mira: [16, 16, -5], distancia: 84, grados: -30, altura: 24 },
     ancla: [13, 20, -2],
+    suelta: {},
   },
   {
     pieza: 'banco',
     nivel: 0,
     despiece: 0.6,
     pose: { mira: [15.6, 16.2, -5.2], distancia: 34, grados: -24, altura: 56 },
-    ancla: [13.9, 15.8, -8.5],
+    ancla: [16.54, 15.6, -3.34],
+    suelta: {},
   },
   {
     pieza: 'descodificador-de-filas',
@@ -83,8 +89,8 @@ const PARADAS = [
   {
     pieza: 'descodificador-de-columnas',
     nivel: 1,
-    pose: { mira: [0.4, 0, 8.4], distancia: 17, grados: -24, altura: 40 },
-    ancla: [-0.8, 0.18, 9.4],
+    pose: { mira: [0.4, 0, 4.6], distancia: 6.4, grados: 24, altura: 42 },
+    ancla: [-0.8, 0.176, 4.4],
   },
   {
     pieza: 'bufer-global',
@@ -95,14 +101,15 @@ const PARADAS = [
   {
     pieza: 'amplificador',
     nivel: 2,
-    pose: { mira: [0, 0, 19.6], distancia: 9, grados: -26, altura: 36 },
-    ancla: [-0.79, 0.42, 20.4],
+    // Los del borde de atrás: los de delante los tapa el búfer del nivel de fuera.
+    pose: { mira: [0, 0, -20], distancia: 11, grados: -26, altura: 38 },
+    ancla: [0.158, 0.42, -19.4],
   },
   {
     pieza: 'linea-de-bit',
     nivel: 3,
     pose: { mira: [2726, 3, 1785], distancia: 84, grados: -26, altura: 13 },
-    ancla: [2719.6, 5.8, 1785],
+    ancla: [2724.75, 4.2, 1785],
   },
   {
     pieza: 'linea-de-palabra',
@@ -197,7 +204,7 @@ function conEstado(suyo: EstadoDeDram): Montaje {
 
 function trazado(caso: Caso): Trazado {
   const hechos = new Map<number, Montaje>();
-  const miradas = new Map(PARADAS.map(({ pieza }) => [String(pieza), pieza]));
+  const miradas = new Map<string, Nombre>(PARADAS.map(({ pieza }) => [pieza, pieza]));
   return {
     paradas: RECORRIDOS[caso].map((pieza) => {
       const suya = miradas.get(pieza);

@@ -1,15 +1,17 @@
 ---
 /** Un párrafo de un relato, con sus palabras que llevan a otra parte y sus citas. */
 import { partir } from '#dominio/libro/relato.ts';
+import { unirCifras } from '#dominio/texto/uniones.ts';
 import F from '#ui/editorial/en-linea/F.astro';
 
 interface Props {
   readonly texto: string;
+  readonly lamina: string;
   /** El identificador de cada obra, por el nombre corto que usa el relato. */
   readonly obras: Readonly<Record<string, string>>;
 }
-const { texto, obras } = Astro.props;
-const trozos = partir(texto);
+const { texto, lamina, obras } = Astro.props;
+const trozos = partir(unirCifras(texto));
 ---
 
 <p>
@@ -18,7 +20,7 @@ const trozos = partir(texto);
     const { texto: dicho } = resto;
     if (clase === 'ingles') return <i lang="en" set:text={dicho} />;
     if (!('id' in resto)) return dicho;
-    const a = clase === 'caso' ? { 'data-caso': resto.id } : { 'data-senala': resto.id };
-    return <button type="button" class="palabra" {...a} set:text={dicho} />;
+    const destino = clase === 'caso' ? { 'data-caso': resto.id } : { 'data-senala': resto.id };
+    return <a class="palabra" href={`#${lamina}-${resto.id}`} {...destino} set:text={dicho} />;
   })}
 </p>

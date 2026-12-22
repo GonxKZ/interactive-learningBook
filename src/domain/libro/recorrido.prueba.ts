@@ -1,8 +1,11 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import type { Pose } from '../montaje/montaje.ts';
-import { entrePoses, impresa, viajar, vistaDe } from './recorrido.ts';
+import type { Montaje, Pose } from '../montaje/montaje.ts';
+import { conPoses, enEstrecho, entrePoses, impresa, viajar, vistaDe } from './recorrido.ts';
 import type { Parada, Vista } from './recorrido.ts';
+
+/** Igual, salvo el redondeo. */
+const casi = (n: number, decimales = 9): unknown => expect.closeTo(n, decimales);
 
 const lejos: Pose = { mira: [0, 0, 0], distancia: 200, grados: -20, altura: 40 };
 const cerca: Pose = { mira: [30, 5, -4], distancia: 12, grados: 10, altura: 30 };
@@ -38,7 +41,65 @@ describe('vistaDe', () => {
   });
 });
 
+describe('conPoses', () => {
+  const montaje = (pose: Pose, hijo?: Montaje): Montaje => ({
+    metros: 1,
+    solidos: [],
+    pose,
+    ...(hijo === undefined ? {} : { dentro: { pieza: 'chip', en: [1, 2, 3], montaje: hijo } }),
+  });
+
+  it('cambia la cámara de cada nivel, deja la suya al que no se le da y no toca los sólidos', () => {
+    const original = montaje(lejos, montaje(dentro, montaje(hondo)));
+    const visto = conPoses(original, [cerca, undefined, cerca]);
+    expect(visto.pose).toBe(cerca);
+    expect(visto.dentro?.montaje.pose).toBe(dentro);
+    expect(visto.dentro?.montaje.dentro?.montaje.pose).toBe(cerca);
+    expect(visto.dentro).toMatchObject({ pieza: 'chip', en: [1, 2, 3] });
+    expect(visto.solidos).toBe(original.solidos);
+    expect(conPoses(montaje(lejos), [])).toEqual(montaje(lejos));
+  });
+});
+
+it('en una página estrecha cambia solo la cámara de las paradas que lo piden', () => {
+  const [ancha, igual] = [
+    { pieza: 'chip', nivel: 0, pose: cerca, poseEstrecha: lejos },
+    { pieza: 'banco', nivel: 0 },
+  ];
+  expect(enEstrecho([ancha, igual])).toEqual([{ ...ancha, pose: lejos }, igual]);
+});
+
 describe('viajar', () => {
+  it('tarda según lo que hay que recorrer, y nunca menos de lo que se tarda en salir del papel', () => {
+    const cuanto = (a: number, b: number, alMenos?: number): number =>
+      viajar(vista(a), vista(b), alMenos).duracion;
+    expect(cuanto(-1, 0)).toBe(1100);
+    expect(cuanto(-1, 1)).toBe(260 + 900);
+    expect(cuanto(1, 2)).toBe(900);
+    expect(cuanto(2, 3)).toBe(900 + 1250);
+    expect(cuanto(2, 4)).toBe(3300);
+    expect(cuanto(0, -1)).toBe(760);
+    expect(cuanto(1, -1)).toBe(900 - 240 + 760);
+    expect(cuanto(1, 2, 2000)).toBe(2000);
+  });
+
+  it('si solo cambia lo separadas que están las piezas, también es un viaje', () => {
+    const [juntas, separadas] = [vista(1), { ...vista(1), despieces: [0.9, 0, 0] }];
+    const { duracion, en } = viajar(juntas, separadas);
+    expect(duracion).toBe(900);
+    expect(en(450).despieces).toEqual([casi(0.65, 9), 0, 0]);
+  });
+
+  it('al bajar, la cámara de fuera espera quieta; al subir, la de dentro', () => {
+    const baja = viajar(vista(2), vista(3)).en(1075);
+    expect(baja.hondura).toBeCloseTo(0.5, 9);
+    expect(baja.poses[0]).toBe(cerca);
+    expect(baja.poses[1]).toBe(dentro);
+    const sube = viajar(vista(4), vista(3)).en(1075);
+    expect(sube.hondura).toBeCloseTo(1.5, 9);
+    expect(sube.poses[2]).toBe(hondo);
+  });
+
   const extremos = fc
     .tuple(fc.integer({ min: -1, max: 4 }), fc.integer({ min: -1, max: 4 }))
     .filter(([a, b]) => a !== b);

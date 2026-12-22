@@ -7,6 +7,8 @@
 import { pasoDeNand, sr } from '#dominio/circuitos/con-memoria.ts';
 import { cable, patas, puerta } from '#dominio/circuitos/en-relieve.ts';
 import type { DeQuien, Punto } from '#dominio/circuitos/en-relieve.ts';
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 /** Lo que vale cada cable, de 0 a 1. Los valores de en medio son los de una salida que no ha llegado a decidirse. */
@@ -15,9 +17,22 @@ export interface Estado {
   readonly quita: number;
   readonly q: number;
   readonly qBarra: number;
+  /** Lo que llevan los cables de vuelta: lo que valía cada salida hace un momento, que es lo que ve la otra puerta. */
+  readonly vuelveQ: number;
+  readonly vuelveQBarra: number;
 }
 
-export const GUARDA_UN_CERO: Estado = { pone: 1, quita: 1, q: 0, qBarra: 1 };
+const suelto = (q: 0 | 1): Estado => ({
+  pone: 1,
+  quita: 1,
+  q,
+  qBarra: 1 - q,
+  vuelveQ: q,
+  vuelveQBarra: 1 - q,
+});
+
+/** Suelto y con un 0 guardado. */
+export const REPOSO: Estado = suelto(0);
 
 const RED = sr('', 'pone', 'quita');
 
@@ -27,41 +42,50 @@ export function unaPuertaDespues(estado: Estado): Estado {
   const { q = 1, 'q-barra': qBarra = 1 } = pasoDeNand(RED, {
     pone: bit(estado.pone),
     quita: bit(estado.quita),
-    q: bit(estado.q),
-    'q-barra': bit(estado.qBarra),
+    q: bit(estado.vuelveQ),
+    'q-barra': bit(estado.vuelveQBarra),
   });
   return { ...estado, q, qBarra };
 }
 
+/** Lo que tarda una salida en llegar a la puerta de enfrente. */
+export const unCableDespues = (estado: Estado): Estado => ({
+  ...estado,
+  vuelveQ: estado.q,
+  vuelveQBarra: estado.qBarra,
+});
+
 const seguido = (
   inicial: Estado,
-  cambios: readonly (Partial<Estado> | 'contestan' | 'igual')[],
+  cambios: readonly (Partial<Estado> | 'contestan' | 'llega')[],
 ): readonly Estado[] =>
   cambios.reduce<readonly Estado[]>((pasos, cambio) => {
     const antes = pasos.at(-1) ?? inicial;
-    if (cambio === 'igual') return [...pasos, antes];
-    return [...pasos, cambio === 'contestan' ? unaPuertaDespues(antes) : { ...antes, ...cambio }];
+    if (cambio === 'contestan') return [...pasos, unaPuertaDespues(antes)];
+    return [...pasos, cambio === 'llega' ? unCableDespues(antes) : { ...antes, ...cambio }];
   }, []);
 
-const SIN_DECIDIR = { q: 0.5, qBarra: 0.5 } as const;
-
 /** Un estado por cada paso escrito en la lámina. */
-export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
-  poner: seguido(GUARDA_UN_CERO, [{ pone: 0 }, 'contestan', 'igual', 'contestan', 'igual', { pone: 1 }]),
-  quitar: seguido({ pone: 1, quita: 1, q: 1, qBarra: 0 }, [
+export const PASOS = {
+  poner: seguido(REPOSO, [{ pone: 0 }, 'contestan', 'llega', 'contestan', 'llega', { pone: 1 }]),
+  quitar: seguido(suelto(1), [
     { quita: 0 },
     'contestan',
-    'igual',
+    'llega',
     'contestan',
-    { quita: 1 },
+    // Antes de soltar, el 0 de Q ya ha llegado a la otra puerta.
+    { quita: 1, vuelveQ: 0 },
   ]),
-  'soltar-los-dos': seguido({ pone: 0, quita: 0, q: 1, qBarra: 1 }, [
+  'soltar-los-dos': seguido({ pone: 0, quita: 0, q: 1, qBarra: 1, vuelveQ: 1, vuelveQBarra: 1 }, [
     { pone: 1, quita: 1 },
     { q: 0.5 },
-    SIN_DECIDIR,
-    'igual',
+    { qBarra: 0.5 },
+    'llega',
   ]),
-};
+} satisfies Readonly<Record<string, readonly Estado[]>>;
+
+export const estadoDelPaso = ((recorrido, paso) =>
+  suPaso<Estado>(PASOS[suRecorrido(PASOS, recorrido)], paso)) satisfies EstadoDelPaso<Estado>;
 
 const ARRIBA: Punto = [0, -6];
 const ABAJO: Punto = [0, 6];
@@ -147,13 +171,13 @@ export function montaje(estado: Estado): Montaje {
       ...salida('q', 'Q', arriba.sale, estado.q),
       ...salida('q-barra', 'Q̄', abajo.sale, estado.qBarra),
       // El de Q pasa por encima, y el de Q̄ por debajo.
-      ...cable('vuelta-de-q', [alto([NUDO_X, ARRIBA[1]]), alto(abajo.arriba)], estado.q, VUELTA_DE_Q, {
+      ...cable('vuelta-de-q', [alto([NUDO_X, ARRIBA[1]]), alto(abajo.arriba)], estado.vuelveQ, VUELTA_DE_Q, {
         arco: 3.4,
       }),
       ...cable(
         'vuelta-de-q-barra',
         [alto([NUDO_X, ABAJO[1]]), alto(arriba.abajo)],
-        estado.qBarra,
+        estado.vuelveQBarra,
         VUELTA_DE_Q_BARRA,
         { arco: 0.9 },
       ),

@@ -22,6 +22,8 @@ import {
 } from '#dominio/instrumentos/ins-cpu-minima/maquina.ts';
 import type { Maquina } from '#dominio/instrumentos/ins-cpu-minima/maquina.ts';
 import { DOS_NUMEROS } from '#dominio/instrumentos/ins-cpu-minima/programas.ts';
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 /** Hasta dónde ha llegado lo que pasa en un ciclo, en orden. Entre un flanco y el siguiente, todo empieza en `nada`. */
@@ -31,6 +33,8 @@ export type Frente = (typeof FRENTES)[number];
 export interface Estado {
   readonly maquina: Maquina;
   readonly frente: Frente;
+  /** Lo que se levanta del tablero, dentro de la cifra de las unidades, para seguirlo sin perderse. */
+  readonly enAlto: readonly Cable[];
 }
 
 const haLlegado = (frente: Frente, hasta: Frente): boolean =>
@@ -41,19 +45,25 @@ const tras = (memoria: readonly number[], ciclos: number): Maquina => {
   for (let i = 0; i < ciclos; i += 1) ({ maquina } = ciclo(maquina));
   return maquina;
 };
-const en = (memoria: readonly number[], ciclos: number, frente: Frente): Estado => ({
+const en = (
+  memoria: readonly number[],
+  ciclos: number,
+  frente: Frente,
+  enAlto: readonly Cable[] = [],
+): Estado => ({
   maquina: tras(memoria, ciclos),
   frente,
+  enAlto,
 });
 
-export const ENCENDIDA: Estado = en(DOS_NUMEROS, 0, 'nada');
+export const REPOSO: Estado = en(DOS_NUMEROS, 0, 'nada');
 
 /** Trae un número y salta si es 0. */
 const SALTA_SI = (numero: number): readonly number[] =>
   ensamblar(['LOAD 2', 'JZ 15', numero, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
 
 /** Un estado por cada paso escrito en la lámina. */
-export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
+export const PASOS = {
   'un-load': [
     en(DOS_NUMEROS, 0, 'direccion'),
     en(DOS_NUMEROS, 0, 'todo'),
@@ -74,11 +84,15 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   'hasta-las-puertas': [
     en(DOS_NUMEROS, 5, 'codigo'),
     en(DOS_NUMEROS, 5, 'todo'),
-    en(DOS_NUMEROS, 5, 'todo'),
-    en(DOS_NUMEROS, 5, 'todo'),
+    // Lo que entra en la cifra y lo que sale. Y después, las dos puertas por las que pasa el acarreo.
+    en(DOS_NUMEROS, 5, 'todo', ['a', 'b', 'suma', 'acarreo']),
+    en(DOS_NUMEROS, 5, 'todo', ['n1', 'acarreo']),
     en(DOS_NUMEROS, 6, 'nada'),
   ],
-};
+} satisfies Readonly<Record<string, readonly Estado[]>>;
+
+export const estadoDelPaso = ((recorrido, paso) =>
+  suPaso<Estado>(PASOS[suRecorrido(PASOS, recorrido)], paso)) satisfies EstadoDelPaso<Estado>;
 
 /* ---- El armario ---- */
 
@@ -263,10 +277,12 @@ const esEntrada = (cual: Cable): cual is 'a' | 'b' | 'llega' =>
   cual === 'a' || cual === 'b' || cual === 'llega';
 
 /** Una cifra por dentro: sus diez NAND, con lo que da cada una. Contestan siempre, las esté usando alguien o no. */
-export function cifraPorDentro({ entran, puertas }: Cifra): Montaje {
+export function cifraPorDentro({ entran, puertas }: Cifra, enAlto: readonly Cable[] = []): Montaje {
   const quien: DeQuien = { pieza: 'alu/cifra/nand' };
   const vale = (cual: Cable): number => (esEntrada(cual) ? entran[cual] : puertas[cual]);
-  const alto = ([x, z]: Punto): V3 => [x, 1.1, z];
+  const sube = (cual: Cable): number => (enAlto.includes(cual) ? 3 : 0);
+  /** Un cable va enganchado a lo que une, y sube con ello. */
+  const pata = (cual: Cable, [x, z]: Punto): V3 => [x, 1.1 + sube(cual), z];
   const sale = (cual: Cable): Punto =>
     esEntrada(cual) ? [ENTRADAS[cual][0] + 1.3, ENTRADAS[cual][1]] : patas(PLANO[cual]).sale;
   return {
@@ -277,7 +293,7 @@ export function cifraPorDentro({ entran, puertas }: Cifra): Montaje {
         id: `entra-${cual}`,
         pieza: 'alu/cifra',
         forma: 'caja',
-        en: [ENTRADAS[cual][0], 0, ENTRADAS[cual][1]],
+        en: [ENTRADAS[cual][0], sube(cual), ENTRADAS[cual][1]],
         mide: [2.6, 1.2, 2],
         material: 'papel',
         luz: vale(cual),
@@ -286,9 +302,13 @@ export function cifraPorDentro({ entran, puertas }: Cifra): Montaje {
       ...NAND_DE_UNA_CIFRA.flatMap(({ id, mira: [una, otra] }) => {
         const { arriba, abajo } = patas(PLANO[id]);
         return [
-          ...puerta(`nand-${id}`, PLANO[id], 0.75, vale(id), quien),
-          ...cable(`a-${id}-arriba`, [alto(sale(una)), alto(arriba)], vale(una), quien, { arco: 0.5 }),
-          ...cable(`a-${id}-abajo`, [alto(sale(otra)), alto(abajo)], vale(otra), quien, { arco: 1.3 }),
+          ...puerta(`nand-${id}`, PLANO[id], 0.75 + sube(id), vale(id), quien),
+          ...cable(`a-${id}-arriba`, [pata(una, sale(una)), pata(id, arriba)], vale(una), quien, {
+            arco: 0.5,
+          }),
+          ...cable(`a-${id}-abajo`, [pata(otra, sale(otra)), pata(id, abajo)], vale(otra), quien, {
+            arco: 1.3,
+          }),
         ];
       }),
     ],
@@ -461,7 +481,7 @@ export function montaje(estado: Estado): Montaje {
       ...cables(estado).flatMap(([id, pieza, puntos, lleva]) => cable(id, puntos, lleva ? 1 : 0, { pieza })),
     ],
     ...(unidades !== undefined && {
-      dentro: { pieza: 'alu/cifra', en: EN_LA_CIFRA, montaje: cifraPorDentro(unidades) },
+      dentro: { pieza: 'alu/cifra', en: EN_LA_CIFRA, montaje: cifraPorDentro(unidades, estado.enAlto) },
     }),
   };
 }

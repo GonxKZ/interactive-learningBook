@@ -7,6 +7,8 @@
  */
 import { cable } from '#dominio/circuitos/en-relieve.ts';
 import type { DeQuien, Punto } from '#dominio/circuitos/en-relieve.ts';
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 export interface Entradas {
@@ -16,8 +18,10 @@ export interface Entradas {
   readonly baja: 0 | 1;
 }
 
-/** Por dónde va el cambio, en orden. */
-const FRENTES = ['camaras', 'salidas', 'mas-y-menos', 'cifras'] as const;
+/**
+ * Por dónde va el cambio, en orden. A `mas` y a `menos` llega a la vez, pero se cuentan uno detrás de otro.
+ */
+const FRENTES = ['camaras', 'salidas', 'mas', 'menos', 'cifras'] as const;
 export type Frente = (typeof FRENTES)[number];
 
 export interface Estado {
@@ -59,7 +63,7 @@ const en = (antes: Entradas, ahora: Entradas, frente: Frente, flanco = false): E
   flanco,
 });
 
-export const DOS_COCHES: Estado = en(quieto(2), quieto(2), 'cifras');
+export const REPOSO: Estado = en(quieto(2), quieto(2), 'cifras');
 
 const ENTRA = { coches: 2, sube: 1, baja: 0 } as const;
 const A_LA_VEZ = { coches: 2, sube: 1, baja: 1 } as const;
@@ -67,12 +71,12 @@ const A_LA_VEZ = { coches: 2, sube: 1, baja: 1 } as const;
 const alSubirElReloj = (entradas: Entradas): Entradas => quieto(logica(entradas).siguiente);
 
 /** Un estado por cada paso escrito en la lámina. */
-export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
+export const PASOS = {
   'entra-un-coche': [
-    DOS_COCHES,
+    REPOSO,
     en(quieto(2), ENTRA, 'camaras'),
     en(quieto(2), ENTRA, 'salidas'),
-    en(quieto(2), ENTRA, 'mas-y-menos'),
+    en(quieto(2), ENTRA, 'menos'),
     en(quieto(2), ENTRA, 'cifras'),
     en(ENTRA, ENTRA, 'cifras', true),
     en(ENTRA, alSubirElReloj(ENTRA), 'camaras', true),
@@ -80,23 +84,28 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   ],
   'dos-a-la-vez': [
     en(quieto(2), A_LA_VEZ, 'camaras'),
-    en(quieto(2), A_LA_VEZ, 'mas-y-menos'),
-    en(quieto(2), A_LA_VEZ, 'cifras'),
+    en(quieto(2), A_LA_VEZ, 'mas'),
+    en(quieto(2), A_LA_VEZ, 'menos'),
     en(A_LA_VEZ, alSubirElReloj(A_LA_VEZ), 'camaras', true),
   ],
-};
+} satisfies Readonly<Record<string, readonly Estado[]>>;
+
+export const estadoDelPaso = ((recorrido, paso) =>
+  suPaso<Estado>(PASOS[suRecorrido(PASOS, recorrido)], paso)) satisfies EstadoDelPaso<Estado>;
+
+/** Lo que se sabe en un sitio: lo de ahora, si el cambio ya ha llegado hasta él, o todavía lo de antes. */
+const loQueLlega = ({ antes, ahora, frente }: Estado, hasta: Frente): Entradas =>
+  FRENTES.indexOf(frente) >= FRENTES.indexOf(hasta) ? ahora : antes;
 
 /** Lo que se ve en cada cable, según hasta dónde haya llegado el cambio. */
-export function sePuedeLeer({ antes, ahora, frente }: Estado): Logica {
-  const [viejo, nuevo] = [logica(antes), logica(ahora)];
-  const llega = (hasta: Frente): Logica =>
-    FRENTES.indexOf(frente) >= FRENTES.indexOf(hasta) ? nuevo : viejo;
+export function sePuedeLeer(estado: Estado): Logica {
+  const enSuSitio = (hasta: Frente): Logica => logica(loQueLlega(estado, hasta));
   return {
-    completo: llega('salidas').completo,
-    abierta: llega('salidas').abierta,
-    mas: llega('mas-y-menos').mas,
-    menos: llega('mas-y-menos').menos,
-    siguiente: llega('cifras').siguiente,
+    completo: enSuSitio('salidas').completo,
+    abierta: enSuSitio('salidas').abierta,
+    mas: enSuSitio('mas').mas,
+    menos: enSuSitio('menos').menos,
+    siguiente: enSuSitio('cifras').siguiente,
   };
 }
 
@@ -135,7 +144,8 @@ const FIJOS: readonly Solido[] = [
   },
 ];
 
-function camara(id: 'sube' | 'baja', z: number, vale: 0 | 1): readonly Solido[] {
+function camara(id: 'sube' | 'baja', z: number, estado: Estado): readonly Solido[] {
+  const vale = estado.ahora[id];
   const quien: DeQuien = { pieza: id, aparte: [-0.8, 2.5, 0], turno: 1 };
   return [
     {
@@ -174,10 +184,10 @@ function camara(id: 'sube' | 'baja', z: number, vale: 0 | 1): readonly Solido[] 
       vale,
       quien,
     ),
-    ...cable(`${id}-a-mas`, [alto([-20.5, z]), alto([-13, -4])], vale, quien, {
+    ...cable(`${id}-a-mas`, [alto([-20.5, z]), alto([-13, -4])], loQueLlega(estado, 'mas')[id], quien, {
       arco: id === 'sube' ? 0 : 1.6,
     }),
-    ...cable(`${id}-a-menos`, [alto([-20.5, z]), alto([-13, 4])], vale, quien, {
+    ...cable(`${id}-a-menos`, [alto([-20.5, z]), alto([-13, 4])], loQueLlega(estado, 'menos')[id], quien, {
       arco: id === 'sube' ? 0.8 : 0,
     }),
   ];
@@ -277,7 +287,7 @@ function deUnaCifra(
 }
 
 export function montaje(estado: Estado): Montaje {
-  const { ahora, flanco } = estado;
+  const { flanco } = estado;
   const vista = sePuedeLeer(estado);
   const deLaBarrera = { pieza: 'barrera', aparte: [0, 2.5, 1], turno: 1 } as const;
   return {
@@ -285,13 +295,13 @@ export function montaje(estado: Estado): Montaje {
     pose: { mira: [-0.3, 2.8, -1.3], distancia: 97, grados: -22, altura: 46 },
     solidos: [
       ...FIJOS,
-      ...camara('sube', -5, ahora.sube),
-      ...camara('baja', 5, ahora.baja),
+      ...camara('sube', -5, estado),
+      ...camara('baja', 5, estado),
       // La barrera mira la cámara además del estado. Su cable da la vuelta por detrás de todo.
       ...cable(
         'sube-a-barrera',
         [alto([-20.5, -5]), alto([-20.5, -12]), alto([24.6, -12]), alto([24.6, 5]), alto([21, 5])],
-        ahora.sube,
+        loQueLlega(estado, 'salidas').sube,
         { pieza: 'sube', aparte: [-0.8, 2.5, 0], turno: 1 },
       ),
       casilla('mas', 'mas', [-11, -4], vista.mas, ARRIBA),

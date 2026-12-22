@@ -1,0 +1,18 @@
+{
+  "id": "fallos-de-pagina/programa-vacio",
+  "titulo": "Los fallos de página de un programa que no hace nada",
+  "archivos": [
+    "nada.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Contar los fallos de un programa vacío",
+      "orden": "gcc -O2 nada.c -o nada && /usr/bin/time -f \"%R fallos menores, %F fallos mayores\" ./nada",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,20 @@
+{
+  "id": "formas-de-llegar-a-un-objeto/enteros",
+  "titulo": "Dos veces el mismo entero",
+  "archivos": ["enteros.py", "Enteros.java"],
+  "pasos": [
+    {
+      "id": "python",
+      "titulo": "En Python",
+      "orden": "python3 enteros.py",
+      "espera": {"clase": "exito", "salida": {"contiene": "257 == True is False"}}
+    },
+    {
+      "id": "java",
+      "titulo": "En Java",
+      "orden": "javac Enteros.java && java Enteros",
+      "espera": {"clase": "exito", "salida": {"contiene": "128 equals true == false"}}
+    }
+  ],
+  "determinista": true
+}

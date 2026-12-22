@@ -156,6 +156,13 @@ describe('el analizador de declaraciones', () => {
     ['(T)+a', 'molde'],
     ['(int (*)(int))p', 'molde'],
     ['(int T::*)p', 'molde'],
+    // Dentro, `T()` podría ser una función que devuelve un `T`. Lo que le sigue dice que es un objeto.
+    ['(T().n)', 'parentesis'],
+    ['(T()->n)', 'parentesis'],
+    ['(T()++)', 'parentesis'],
+    ['(T()--)', 'parentesis'],
+    ['(T().*pmf)()', 'llamada'],
+    ['(T()->*pmf)()', 'llamada'],
   ])('en `%s`, el paréntesis encierra lo que parece', (texto, clase) => {
     const antes = 'struct T { int n; T(int); };\nextern T a;\nextern int* p;\n';
     const ultima = sentencias(analizar(`${antes}a, ${texto};`, 'cpp')).at(-1);

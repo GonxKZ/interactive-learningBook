@@ -234,6 +234,9 @@ const PRECEDENCIA: Readonly<Record<string, number>> = {
 };
 const ASIGNACIONES = new Set(['=', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=', '<<=', '>>=']);
 const UNARIOS = new Set(['+', '-', '!', '~', '*', '&', '++', '--']);
+/** Lo que sigue a un valor para sacar algo de él, y no puede seguir a un tipo. */
+const TRAS_UN_VALOR = ['.', '->', '.*', '->*', '++', '--'];
+
 /** Lo que puede empezar el operando de un molde de C: si tras `(tipo)` viene otra cosa, no es un molde. */
 const EMPIEZAN_OPERANDO = new Set(['(', '{', '+', '-', '!', '~', '*', '&', '++', '--']);
 
@@ -708,7 +711,10 @@ class Analizador {
     const tras = this.lenguaje === 'c' ? null : this.trasElTipo(adelante);
     if (tras === null) return false;
     if (this.es('{', tras)) return true;
-    return this.es('(', tras) && this.medirDeclarador(tras, nombre) === null;
+    if (!this.es('(', tras)) return false;
+    const fin = this.medirDeclarador(tras, nombre);
+    // En `(S().n)`, `S()` parece un tipo hasta que llega el punto: detrás de un tipo no puede haber ninguno.
+    return fin === null || TRAS_UN_VALOR.some((texto) => this.es(texto, fin));
   }
 
   /** Dónde acaba un tipo de una sola palabra o con nombre, o `null` si aquí no hay uno. */

@@ -1,0 +1,281 @@
+@layer componentes {
+  /* En una columna, uno debajo de otro. Con sitio, la pila a la derecha del programa y con los renglones más altos. */
+  .pila {
+    display: grid;
+    gap: var(--e2);
+    font-family: var(--letra-codigo);
+    font-size: var(--cuerpo-nota);
+    line-height: 1.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @container vista (min-width: 28rem) {
+    .pila {
+      grid-template: 'programa tira' auto 'registros tira' 1fr / minmax(0, 9fr) minmax(0, 19fr);
+      column-gap: var(--e4);
+    }
+
+    .pila-programa {
+      grid-area: programa;
+    }
+
+    .pila-registros {
+      grid-area: registros;
+    }
+
+    .pila-tira {
+      grid-area: tira;
+      align-self: start;
+      border-inline: var(--trazo-firme) solid var(--linea-firme);
+    }
+  }
+
+  /* — El programa ————————————————————————————————————————————————————————— */
+
+  .pila-programa {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 1.5rem;
+    border-block-start: var(--trazo-firme) solid var(--linea-firme);
+  }
+
+  /*
+   * En una hoja estrecha, el nombre y las cinco instrucciones en dos columnas de tres. Las separa el hueco de la
+   * flecha. En media hoja no caben.
+   */
+  @container vista (min-width: 17rem) and (max-width: 27.99rem) {
+    .pila-programa {
+      grid-template: repeat(3, 1.5rem) / repeat(2, minmax(0, 1fr));
+      grid-auto-flow: column;
+    }
+  }
+
+  .pila-funcion {
+    display: flex;
+    justify-content: space-between;
+    font-weight: var(--peso-fuerte);
+  }
+
+  .pila-renglon {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    white-space: pre;
+  }
+
+  /* La flecha es pequeña, y lo que responde al dedo, no. */
+  .pila-contador {
+    display: grid;
+    align-items: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+  }
+
+  .pila-contador::before {
+    content: '';
+    inline-size: 0.5rem;
+    block-size: 0.75rem;
+    background: var(--acento);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+
+  .pila-perdido {
+    display: flex;
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
+    font-weight: var(--peso-normal);
+  }
+
+  /* — Los registros que no señalan nada ———————————————————————————————————— */
+
+  .pila-registros {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1.5rem;
+    align-content: start;
+    column-gap: var(--e2);
+    min-block-size: calc(var(--de-dos-en-dos) * 1.5rem);
+  }
+
+  @container vista (min-width: 28rem) {
+    .pila-registros {
+      grid-template-columns: minmax(0, 1fr);
+      min-block-size: calc(var(--de-uno-en-uno) * 1.5rem);
+    }
+  }
+
+  .pila-registro {
+    color: var(--tinta-secundaria);
+    white-space: nowrap;
+  }
+
+  .pila-registro b {
+    color: var(--tinta);
+    font-weight: var(--peso-normal);
+  }
+
+  /* — La pila ————————————————————————————————————————————————————————————— */
+
+  /* Si la pila sigue por ese lado, el borde está cortado. */
+  .pila-tira {
+    border-block: var(--trazo-firme) solid var(--linea-firme);
+  }
+
+  .pila-tira[data-sigue-arriba] {
+    border-block-start-style: dashed;
+  }
+
+  .pila-tira[data-sigue-abajo] {
+    border-block-end-style: dashed;
+  }
+
+  /* La raya que separa dos marcos no ocupa sitio: haya los que haya, la pila mide lo mismo. */
+  .pila-marco {
+    background: var(--papel);
+    box-shadow: 0 var(--trazo-firme) 0 var(--linea-firme);
+  }
+
+  .pila-marco:last-child {
+    box-shadow: none;
+  }
+
+  .pila-marco:nth-child(even) {
+    background: var(--papel-hundido);
+  }
+
+  .pila-marco[data-libre] {
+    background: none;
+    color: var(--tinta-tenue);
+  }
+
+  .pila-palabra {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 12rem) minmax(3.625rem, 1fr);
+    column-gap: 1px;
+    block-size: 1.5rem;
+  }
+
+  @container vista (min-width: 28rem) {
+    .pila-palabra {
+      align-items: center;
+      block-size: 2rem;
+    }
+  }
+
+  .pila-letrero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 2px;
+    padding-inline-start: 2px;
+    font-family: var(--letra-interfaz);
+    font-size: 0.75rem;
+    line-height: 0.75rem;
+  }
+
+  /* Si no caben los dos, el renglón que abre un marco solo dice de qué función es. */
+  @container vista (max-width: 33rem) {
+    .pila-letrero:has(.pila-tapa) .pila-rotulo {
+      display: none;
+    }
+  }
+
+  .pila-direccion {
+    color: var(--tinta-tenue);
+  }
+
+  .pila-bytes {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
+  .pila-byte {
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /* Un dato es lo único que lleva el acento: lo que ha cambiado en este paso. */
+  .pila-byte[data-cambiada] {
+    background: var(--acento-suave);
+  }
+
+  .pila-tapa {
+    color: var(--tinta-secundaria);
+  }
+
+  .pila-palabra[data-clase='vuelta'] .pila-rotulo {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* Lo pisado se tacha: no depende del color. */
+  .pila-palabra[data-pisada] .pila-rotulo {
+    text-decoration: line-through;
+    text-decoration-thickness: var(--trazo-firme);
+  }
+
+  /* `rsp` va a la izquierda, donde estaba escrita la dirección, y `rbp` a la derecha: pueden señalar el mismo sitio. */
+  .pila-flecha {
+    display: block;
+    flex: none;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    color: var(--tinta);
+    font-family: var(--letra-codigo);
+    font-size: var(--cuerpo-nota);
+    line-height: 1.375rem;
+    text-decoration: underline;
+    text-decoration-thickness: var(--trazo-firme);
+    text-underline-offset: 0.1875rem;
+  }
+
+  /* Con la letra al doble, un renglón del programa puede ocupar dos. */
+  @container vista (max-width: 13rem) {
+    .pila-programa,
+    .pila-registros {
+      grid-auto-rows: auto;
+    }
+
+    .pila-registros {
+      grid-template-columns: minmax(0, 1fr);
+      min-block-size: calc(var(--de-uno-en-uno) * 1.5rem);
+    }
+
+    .pila-funcion {
+      flex-wrap: wrap;
+    }
+
+    .pila-renglon {
+      min-block-size: 1.5rem;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .pila-byte {
+      font-size: 0.625rem;
+    }
+  }
+
+  /*
+   * En una pantalla de 320 px o con la letra al doble, ocho bytes que se puedan tocar llenan el ancho: la dirección y
+   * el rótulo van encima. Media hoja es más estrecha que la primera, y ahí no hay alto para dos renglones por palabra.
+   */
+  @container vista ((min-width: 15.5rem) and (max-width: 16.99rem)) or (max-width: 13rem) {
+    .pila-palabra {
+      grid-template: 'direccion letrero' minmax(1.5rem, auto) 'bytes bytes' 1.625rem / auto minmax(0, 1fr);
+      block-size: auto;
+    }
+
+    .pila-direccion {
+      grid-area: direccion;
+    }
+
+    .pila-letrero {
+      grid-area: letrero;
+      justify-content: end;
+      column-gap: var(--e1);
+    }
+
+    .pila-bytes {
+      grid-area: bytes;
+    }
+  }
+}

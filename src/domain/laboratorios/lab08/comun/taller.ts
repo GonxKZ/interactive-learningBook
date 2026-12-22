@@ -6,6 +6,7 @@
  * cuentas, la memoria línea a línea y la caché.
  */
 import type { IdMotor, IdPieza } from '#dominio/compartido/identificadores.ts';
+import { haCambiado } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Invariante, Motor, Narracion, PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import { iniciarMarcha, quedaAlgo, reducirMarcha } from './marcha.ts';
 import type { Accion, Estructura, Marcha, PasoMedido, Suceso } from './marcha.ts';
@@ -96,8 +97,12 @@ function narrarSuceso<Operacion, Paso, Resultado>(
   switch (suceso.tipo) {
     case 'empieza':
       return { texto: `Toca ${nombrar(suceso.operacion)}.`, piezas: ['operacion'] };
-    case 'paso':
-      return contar(suceso.paso);
+    case 'paso': {
+      const { paso, sinCambio } = suceso;
+      const narracion = contar(paso);
+      if (sinCambio === undefined) return narracion;
+      return { ...narracion, piezas: narracion.piezas?.filter((pieza) => !sinCambio.includes(pieza)) ?? [] };
+    }
     case 'trae': {
       const { lineas } = suceso;
       const direcciones = enumerar(lineas.map((linea) => hex(linea)));
@@ -173,10 +178,36 @@ export function crearMotor<Configuracion, Datos, Operacion, Paso extends PasoMed
   taller: Taller<Configuracion, Datos, Operacion, Paso, Resultado>,
 ): MotorDeTaller<Configuracion, Datos, Operacion, Paso, Resultado> {
   const { id, estructura, relato, anatomia, invariantes } = taller;
+  type EstaMarcha = Marcha<Datos, Operacion, Paso, Resultado>;
+  type EsteSuceso = Suceso<Operacion, Paso, Resultado>;
+
+  const examinar = (marcha: EstaMarcha, pieza: IdPieza): PiezaViva | null =>
+    pieza === 'operacion'
+      ? examinarOperacion(relato, marcha)
+      : (examinarComun(anatomia, marcha, pieza) ?? anatomia.examinar(marcha, pieza));
+
+  /**
+   * Aparta las piezas que un paso cambia y otro deja como estaban: la tabla que se pide y se devuelve, o la
+   * clave que se muda y acaba en la misma casilla. Quien termina la operación de una vez no ve que les pase nada.
+   */
+  const apartar = (antes: EstaMarcha, despues: EstaMarcha, suceso: EsteSuceso): EsteSuceso => {
+    if (suceso.tipo !== 'paso') return suceso;
+    const sinCambio = (relato.contar(suceso.paso).piezas ?? []).filter(
+      (pieza) => !haCambiado(examinar(antes, pieza), examinar(despues, pieza)),
+    );
+    return sinCambio.length === 0 ? suceso : { ...suceso, sinCambio };
+  };
+
   return {
     id,
     iniciar: (configuracion) => iniciarMarcha(estructura, configuracion),
-    reducir: (marcha, accion) => reducirMarcha(estructura, marcha, accion),
+    reducir: (marcha, accion) => {
+      const transicion = reducirMarcha(estructura, marcha, accion);
+      // Paso a paso no se aparta nada: citar ahí una pieza que no cambia es un error del relato.
+      if (accion.tipo !== 'terminar') return transicion;
+      const { estado, sucesos } = transicion;
+      return { estado, sucesos: sucesos.map((suceso) => apartar(marcha, estado, suceso)) };
+    },
     siguiente: (marcha) => (quedaAlgo(marcha) ? { tipo: 'paso' } : null),
     describir: (accion, marcha) => describirAccion(taller, accion, marcha),
     // Dos historias se comparan cuando han traído las mismas líneas: es lo que tarda.
@@ -186,10 +217,7 @@ export function crearMotor<Configuracion, Datos, Operacion, Paso extends PasoMed
     },
     narrar: (suceso) => narrarSuceso(relato, suceso),
     piezas: (marcha) => ['operacion', ...anatomia.piezas(marcha), ...PIEZAS_COMUNES],
-    examinar: (marcha, pieza) =>
-      pieza === 'operacion'
-        ? examinarOperacion(relato, marcha)
-        : (examinarComun(anatomia, marcha, pieza) ?? anatomia.examinar(marcha, pieza)),
+    examinar,
     invariantes,
   };
 }

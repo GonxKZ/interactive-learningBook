@@ -1,0 +1,242 @@
+/*
+ * A la izquierda, el programa con los huecos donde van los `free`. A la derecha, una barra por cada trozo: empieza a la
+ * altura del renglón que lo pide y acaba a la del que lo libera.
+ */
+@layer componentes {
+  .libera {
+    max-block-size: var(--alto-de-dibujo);
+    font-family: var(--letra-codigo);
+    font-size: 0.6875rem;
+    line-height: 1rem;
+  }
+
+  .libera :is(b, code) {
+    font: inherit;
+  }
+
+  .libera-hoja {
+    --alto-de-fila: 1.75rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(var(--columnas), 2.25rem);
+    grid-template-rows: repeat(var(--filas), minmax(var(--alto-de-fila), auto));
+  }
+
+  .libera-programa {
+    grid-area: 1 / 1 / -1 / -1;
+    display: grid;
+    grid-template: subgrid / subgrid;
+  }
+
+  /* La franja llega hasta las barras, para que se vea qué trozo toca ese renglón. */
+  .libera-linea {
+    grid-area: var(--fila) / 1 / auto / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: center;
+    margin: 0;
+    padding-inline-start: 0.75rem;
+    color: var(--tinta-secundaria);
+  }
+
+  .libera-linea > * {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+  }
+
+  .libera-linea[data-dentro] > * {
+    margin-inline-start: 1rem;
+  }
+
+  .libera-linea[data-cuando] {
+    color: var(--tinta);
+  }
+
+  .libera-linea[data-cuando='ahora'] {
+    background: var(--papel-hundido);
+    box-shadow: inset 0.1875rem 0 0 var(--tinta);
+  }
+
+  /* El que toca, con una punta al margen. */
+  .libera-linea[data-toca] {
+    background: linear-gradient(var(--tinta-secundaria) 0 0) 0 50% / 0.5rem 1px no-repeat;
+  }
+
+  .libera-cierre {
+    border-block-start: var(--trazo) solid var(--linea-firme);
+    font-family: var(--letra-interfaz);
+  }
+
+  .libera .libera-cierre b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — Los huecos ———————————————————————————————————————————————————————————— */
+
+  .libera-hueco {
+    display: grid;
+    place-items: center;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    border: var(--trazo) solid var(--tinta-secundaria);
+    border-radius: 50%;
+    font-family: var(--letra-interfaz);
+  }
+
+  .libera-hueco[data-vacio] {
+    border-style: dashed;
+  }
+
+  .libera-papelitos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.125rem 0;
+  }
+
+  .libera-linea[data-hueco] > .libera-papelitos {
+    margin-inline-start: 1.5rem;
+  }
+
+  .libera-linea[data-hueco][data-dentro] > .libera-papelitos {
+    margin-inline-start: 2.5rem;
+  }
+
+  .libera-papelitos > *,
+  .libera-camino {
+    box-sizing: border-box;
+    min-block-size: 1.5rem;
+    margin: 0;
+    padding: 0.1875rem 0.3125rem;
+    border: var(--trazo) dashed var(--tinta-tenue);
+    border-radius: 0;
+    background: none;
+    color: var(--tinta-secundaria);
+    font: inherit;
+  }
+
+  .libera-linea button {
+    cursor: pointer;
+  }
+
+  .libera-papelitos > code,
+  .libera-papelitos > [aria-pressed='true'] {
+    border: var(--trazo) solid var(--tinta);
+    background: var(--papel-elevado);
+    box-shadow: 0 1px 2px var(--sombra-leve);
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .libera-linea > .libera-camino {
+    justify-self: end;
+    margin-inline: 0 0.5rem;
+    font-family: var(--letra-interfaz);
+  }
+
+  .libera-camino[aria-pressed='true'] {
+    border-style: solid;
+    color: var(--tinta);
+  }
+
+  /* — Los trozos ———————————————————————————————————————————————————————————— */
+
+  .libera-trozo,
+  .libera-colgando {
+    grid-area: var(--fila) / calc(var(--columna) + 1) / span var(--largo);
+    justify-self: center;
+    margin-block: 0.4375rem;
+    margin-inline-end: 1.125rem;
+    inline-size: 0.625rem;
+  }
+
+  .libera-trozo {
+    border: var(--trazo) solid var(--tinta);
+    border-block-end: 0;
+    background: var(--tinta-secundaria);
+  }
+
+  /* Se cierra donde lo liberan. */
+  .libera-trozo[data-liberado] {
+    border-block-end: var(--trazo) solid var(--tinta);
+    border-radius: 0 0 0.3125rem 0.3125rem;
+    background: var(--papel-elevado);
+  }
+
+  /* Nadie lo ha cerrado, y el programa se acaba. */
+  .libera-trozo[data-perdido] {
+    margin-block-end: 0.75rem;
+    background: repeating-linear-gradient(0deg, var(--tinta) 0 3px, var(--papel-elevado) 3px 5px);
+  }
+
+  .libera-colgando {
+    inline-size: 0;
+    border-inline-start: 2px dotted var(--tinta-secundaria);
+  }
+
+  .libera-prestado {
+    grid-area: var(--fila) / calc(var(--columna) + 1);
+    align-self: center;
+    justify-self: center;
+    margin-inline-end: 1.125rem;
+    box-sizing: border-box;
+    inline-size: 1rem;
+    block-size: 0.5rem;
+    border: 2px solid var(--tinta);
+    border-radius: 50%;
+    background: var(--papel-elevado);
+    pointer-events: none;
+  }
+
+  .libera-variable {
+    grid-area: var(--fila) / calc(var(--columna) + 1);
+    align-self: center;
+    justify-self: end;
+    min-inline-size: 1.125rem;
+    background: var(--papel-elevado);
+    box-shadow: 0 0 0 1px var(--linea-firme);
+    text-align: center;
+  }
+
+  .libera-variable[data-colgando] {
+    color: var(--tinta-secundaria);
+    text-decoration: line-through;
+  }
+
+  .libera-tropiezo {
+    grid-area: var(--fila) / calc(var(--columna) + 1);
+    place-self: center;
+    display: grid;
+    place-items: center;
+    margin-inline-end: 1.125rem;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    border-radius: 50%;
+    background: var(--papel-elevado);
+    pointer-events: none;
+  }
+
+  .libera-aspa {
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+  }
+
+  .libera-fuga {
+    grid-area: var(--fila) / calc(var(--columna) + 1);
+    place-self: end center;
+    font-family: var(--letra-interfaz);
+    font-size: 0.5625rem;
+    line-height: 0.75rem;
+    pointer-events: none;
+  }
+
+  @container vista (min-width: 28rem) {
+    .libera-hoja {
+      grid-template-columns: minmax(0, 1fr) repeat(var(--columnas), 4rem);
+    }
+  }
+}

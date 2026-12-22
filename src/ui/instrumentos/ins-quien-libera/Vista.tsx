@@ -1,0 +1,226 @@
+import type { CSSProperties } from 'react';
+import { insQuienLibera } from '#dominio/instrumentos/ins-quien-libera/instrumento.ts';
+import { huecosDe } from '#dominio/instrumentos/ins-quien-libera/maquina.ts';
+import type { Configuracion, Fin } from '#dominio/instrumentos/ins-quien-libera/maquina.ts';
+import { renglones } from '#dominio/instrumentos/ins-quien-libera/piezas.ts';
+import { enC, PROGRAMA } from '#dominio/instrumentos/ins-quien-libera/textos.ts';
+import { registrarVista } from '#ui/laboratorio/vista.ts';
+import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
+import { dibujar } from './geometria.ts';
+import type { Dibujado, Vida } from './geometria.ts';
+import { viajesDe } from './viajes.ts';
+
+type Props = PropsDeVista<typeof insQuienLibera>;
+type ConPieza = Pick<Props, 'pieza'>;
+type Renglon = ReturnType<typeof renglones>[number];
+
+const conNumeros = (
+  numeros: Readonly<Record<`--${string}`, number>>,
+): CSSProperties & Readonly<Record<`--${string}`, number>> => numeros;
+
+const Aspa = () => (
+  <svg className="libera-aspa" viewBox="0 0 12 12" aria-hidden="true">
+    <path d="M2 2.4L10 9.8M9.7 2L2.3 10" />
+  </svg>
+);
+
+/* — El programa ———————————————————————————————————————————————————————————— */
+
+/** Los papelitos con un `free` que caben en un hueco. Los puestos van primero, en el orden en que se ejecutan. */
+function Papelitos({
+  hueco,
+  puestos,
+  visibles,
+  actuar,
+}: {
+  readonly hueco: string;
+  readonly puestos: readonly string[];
+  readonly visibles: readonly string[];
+} & Pick<Props, 'actuar'>) {
+  const enOrden = [...puestos, ...visibles.filter((variable) => !puestos.includes(variable))];
+  return (
+    <span className="libera-papelitos">
+      {enOrden.map((variable) => {
+        const puesto = puestos.includes(variable);
+        const escrito = `free(${variable});`;
+        return actuar === null ? (
+          puesto && <code key={variable}>{escrito}</code>
+        ) : (
+          <button
+            key={variable}
+            type="button"
+            aria-pressed={puesto}
+            aria-label={`${escrito} en el hueco ${hueco}`}
+            onClick={(evento) => {
+              evento.preventDefault();
+              actuar({ tipo: 'poner', hueco, variable });
+            }}
+          >
+            {escrito}
+          </button>
+        );
+      })}
+    </span>
+  );
+}
+
+function Linea({
+  renglon,
+  fila,
+  dibujado: { ultima, siguiente, dados },
+  configuracion,
+  pieza,
+  actuar,
+}: {
+  readonly renglon: Renglon;
+  readonly fila: number;
+  readonly dibujado: Dibujado;
+  readonly configuracion: Configuracion;
+} & Pick<Props, 'pieza' | 'actuar'>) {
+  const cuando = fila === ultima ? 'ahora' : dados.some((dado) => dado.fila === fila) ? 'hecha' : undefined;
+  const comun = {
+    className: 'libera-linea',
+    'data-cuando': cuando,
+    'data-toca': fila === siguiente ? '' : undefined,
+    'data-dentro': renglon.enLaSalida ? '' : undefined,
+    style: conNumeros({ '--fila': fila }),
+  };
+  if ('hueco' in renglon) {
+    return (
+      <div {...comun} data-hueco="">
+        <span
+          className="libera-hueco"
+          data-vacio={renglon.liberan.length === 0 ? '' : undefined}
+          {...pieza(renglon.id)}
+        >
+          {renglon.hueco}
+        </span>
+        <Papelitos
+          hueco={renglon.hueco}
+          puestos={renglon.liberan}
+          visibles={huecosDe(configuracion.lineas).get(renglon.hueco) ?? []}
+          actuar={actuar}
+        />
+      </div>
+    );
+  }
+  const { falla } = configuracion;
+  return (
+    <div {...comun}>
+      <code {...pieza(renglon.id)}>{enC(renglon.linea)}</code>
+      {renglon.linea.hace === 'si-falla' &&
+        (actuar === null ? (
+          <span className="libera-camino">{falla ? 'esta vez falla' : 'esta vez no falla'}</span>
+        ) : (
+          <button
+            type="button"
+            className="libera-camino"
+            aria-pressed={falla}
+            onClick={(evento) => {
+              evento.preventDefault();
+              actuar({ tipo: 'camino', falla: !falla });
+            }}
+          >
+            {falla ? 'esta vez falla' : 'esta vez no falla'}
+          </button>
+        ))}
+    </div>
+  );
+}
+
+const COMO_ACABA: Readonly<Record<Fin['como'], string>> = {
+  limpio: 'acaba y no pierde nada',
+  fuga: 'acaba y pierde memoria',
+  'doble-liberacion': 'se para: lo libera otra vez',
+  'uso-tras-liberar': 'se para: usa algo liberado',
+};
+
+/* — Los trozos ———————————————————————————————————————————————————————————— */
+
+function VidaDibujada({ vida, cierre, pieza }: { readonly vida: Vida; readonly cierre: number } & ConPieza) {
+  const { id, columna, desde, hasta, liberado, perdido, etiquetas, prestado, colgandoHasta, tropiezo } = vida;
+  const enFila = (fila: number) => conNumeros({ '--fila': fila, '--columna': columna });
+  return (
+    <>
+      {colgandoHasta !== null && (
+        <span
+          className="libera-colgando"
+          style={{ ...enFila(hasta), ...conNumeros({ '--largo': colgandoHasta - hasta + 1 }) }}
+          aria-hidden="true"
+        />
+      )}
+      <span
+        className="libera-trozo"
+        data-liberado={liberado ? '' : undefined}
+        data-perdido={perdido ? '' : undefined}
+        style={{
+          ...enFila(desde),
+          ...conNumeros({ '--largo': (perdido ? cierre : hasta) - desde + 1 }),
+        }}
+        {...pieza(id)}
+      />
+      {prestado.map((fila) => (
+        <span key={fila} className="libera-prestado" style={enFila(fila)} aria-hidden="true" />
+      ))}
+      {etiquetas.map((etiqueta) => (
+        <span
+          key={etiqueta.id}
+          className="libera-variable"
+          data-colgando={liberado ? '' : undefined}
+          style={enFila(etiqueta.fila)}
+          {...pieza(etiqueta.id)}
+        >
+          {etiqueta.nombre}
+        </span>
+      ))}
+      {tropiezo !== null && (
+        <span className="libera-tropiezo" style={enFila(tropiezo)} aria-hidden="true">
+          <Aspa />
+        </span>
+      )}
+      {perdido && (
+        <span className="libera-fuga" style={enFila(cierre)}>
+          fuga
+        </span>
+      )}
+    </>
+  );
+}
+
+function Vista({ estado, pieza, actuar }: Props) {
+  const { configuracion, fin } = estado;
+  const dibujado = dibujar(estado);
+  const { cierre, columnas, vidas, siguiente } = dibujado;
+  return (
+    <div className="libera banco__desliza">
+      <div className="libera-hoja" style={conNumeros({ '--columnas': columnas, '--filas': cierre })}>
+        <div className="libera-programa" {...pieza(PROGRAMA)}>
+          {renglones(configuracion).map((renglon, i) => (
+            <Linea
+              key={renglon.id}
+              renglon={renglon}
+              fila={i + 1}
+              dibujado={dibujado}
+              configuracion={configuracion}
+              pieza={pieza}
+              actuar={actuar}
+            />
+          ))}
+          <p
+            className="libera-linea libera-cierre"
+            data-cuando={fin === null ? undefined : 'ahora'}
+            data-toca={siguiente === cierre ? '' : undefined}
+            style={conNumeros({ '--fila': cierre })}
+          >
+            {fin === null ? <code>{'}'}</code> : <b>{COMO_ACABA[fin.como]}</b>}
+          </p>
+        </div>
+        {vidas.map((vida) => (
+          <VidaDibujada key={vida.id} vida={vida} cierre={cierre} pieza={pieza} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default registrarVista(insQuienLibera, { Vista, viajes: viajesDe });

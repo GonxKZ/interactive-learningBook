@@ -153,6 +153,67 @@ node pruebas/lenguaje-l/comparar-con-llvm.ts 1000
 pnpm ejemplos lenguaje-l/hasta-la-maquina
 ```
 
+## Optimizar un programa y llevarlo a los registros
+
+Todo lo de esta parte está en `#dominio/lenguaje-l/intermedio/index.ts`. La representación intermedia de L es una lista de instrucciones de tres direcciones repartidas en bloques:
+
+```ts
+import { analizar } from '#dominio/lenguaje-l/index.ts';
+import { bajar, enSsa, escribirProgramaIr, optimizar } from '#dominio/lenguaje-l/intermedio/index.ts';
+
+const { comprobado } = analizar('fn doble(n: Ent) -> Ent { devuelve n * 2; }');
+if (comprobado !== null) {
+  const programa = optimizar(enSsa(bajar(comprobado)), ['copias', 'muertas']);
+  console.log(escribirProgramaIr(programa));
+}
+```
+
+| Función | Qué hace |
+| --- | --- |
+| `bajar` | Traduce el programa comprobado a bloques con instrucciones de tres direcciones |
+| `calcularDominancia` | El árbol de dominadores y las fronteras de una función |
+| `construirSsa`, `construirSsaDeBraun` | La pasan a forma SSA, con el método de Cytron (mínima o podada) o con el de Braun |
+| `resolverFlujo` | Resuelve un análisis de flujo de datos: `vivas`, `definiciones`, `disponibles`, `constantes` o `signos` |
+| `optimizar` | Aplica pases en el orden que se le diga. Hay ocho, y `FICHAS_DE_PASES` explica cada uno |
+| `quitarPhis` | Sale de SSA y deja copias en su lugar |
+| `repartir` | Da a cada valor un registro de los que haya, por coloreado o por barrido, y derrama lo que no cabe |
+| `generarX86` | Elige las instrucciones y escribe ensamblador de x86-64 para Linux |
+
+`ejecutarIr(programa)` es otra manera de ejecutar L. Las pruebas la usan después de cada transformación con programas al azar: el resultado tiene que ser el mismo, hasta la columna del fallo y la última unidad de presupuesto.
+
+En `PROGRAMAS_DE_EJEMPLO` hay tres programas pensados para enseñar algo: `PHI_DE_SOBRA` tiene el doble de phi en la forma mínima que en la podada, `IMPORTA_EL_ORDEN` sale peor con los mismos pases en otro orden, y `CON_HUECOS` obliga al barrido sin huecos a usar la pila cuando los otros dos métodos no la necesitan.
+
+El ensamblador se ha compilado y ejecutado en Linux con mil programas al azar, sin optimizar y con todos los pases. Si cambias algo que lo afecte, una prueba te pedirá que lo repitas:
+
+```sh
+node pruebas/lenguaje-l/comparar-con-x86.ts 1000
+```
+
+### Sus instrumentos
+
+Los cinco enseñan una función del programa. Si no se dice cuál en `funcion`, es `principal`, y si no la hay, la primera.
+
+| Instrumento | Motor | Qué más se elige | Qué se ve |
+| --- | --- | --- | --- |
+| `ins-construir-ssa-de-l` | `motorDeSsa` | `metodo` y `forma` | Los bloques, quién domina a quién, las fronteras, dónde cae cada phi y cómo se renombra cada variable |
+| `ins-marco-de-flujo-de-l` | `motorDeFlujo` | `analisis`, `estrategia`, `orden` y `enSsa` | Lo que se sabe al entrar y al salir de cada bloque, y cuántas veces se ha evaluado cada uno |
+| `ins-optimizador-de-l` | `motorDeOptimizador` | `pases` | Lo que quita y pone cada pase, y cuántas instrucciones se ejecutan antes y después |
+| `ins-asignador-de-registros` | `motorDeRegistros` | `metodo`, `registros` y `pases` | Quién interfiere con quién, en qué orden se decide y qué acaba en la pila |
+| `ins-generador-x86-de-l` | `motorDeX86` | `pases` | Qué instrucciones de la representación intermedia cubre cada una de la máquina |
+
+```ts
+import { PROGRAMAS_DE_EJEMPLO, motorDeRegistros } from '#dominio/lenguaje-l/intermedio/index.ts';
+
+const estado = motorDeRegistros.iniciar({
+  fuente: PROGRAMAS_DE_EJEMPLO.CON_HUECOS,
+  funcion: 'elige',
+  metodo: 'barrido',
+  registros: 4,
+});
+```
+
+El optimizador ejecuta el programa entero después de cada pase para comprobar que no ha cambiado nada, y para eso le da 20 000 unidades de presupuesto. Se puede cambiar con `presupuesto`.
+
 ## Recorrer una etapa paso a paso
 
 Cada motor sigue el contrato de los [laboratorios](../../adr/0006-contrato-de-laboratorio.md): hace el trabajo de verdad al empezar y después lo repite suceso a suceso.

@@ -338,7 +338,7 @@ Haz ahora una prueba. Escribe `(cd /tmp; pwd)` y después `pwd`. Los paréntesis
 
 ### Una tubería se acaba cuando ya no puede escribir nadie
 
-En `ls | wc -l`, lo que escribe `ls` lo lee `wc`. Lo que los une es una *tubería*, un trozo de memoria del núcleo con una entrada y una salida. `pipe` la crea y da dos descriptores, uno para leer y otro para escribir. Quien lee de una tubería vacía se queda bloqueado hasta que haya algo, y quien escribe en una llena espera a que le hagan sitio. <Epi c="observacion">En esta máquina caben 65 536 bytes.</Epi>
+En `ls | wc -l`, lo que escribe `ls` lo lee `wc`. Lo que los une es una *tubería*, un trozo de memoria del núcleo con una entrada y una salida. `pipe` la crea y da dos descriptores, uno para leer y otro para escribir. Quien lee de una tubería vacía se queda bloqueado hasta que haya algo, y quien escribe en una llena espera a que le hagan sitio. <Epi c="observacion">En esta máquina caben 65 536 bytes.</Epi>
 
 <Codigo ejemplo="procesos/entubar" archivo="entuba.c" />
 
@@ -535,7 +535,7 @@ La pareja `fork` y `exec` tiene algo absurdo. Se copia un proceso entero y en la
 
 <Salida ejemplo="procesos/coste-de-fork" paso="medir" />
 
-`posix_spawn` se queda por debajo de 0,3 ms en las cuatro filas. `fork` pasa de una décima de milisegundo a 34 ms. En la primera gana `fork`, y tiene truco. Vuelve en cuanto ha hecho la copia, antes de que el hijo cargue nada, y `posix_spawn` vuelve cuando el hijo ya tiene dentro el programa nuevo. Un gibibyte son 262 144 páginas de 4 KiB, y a cada una le tocan unos 130 ns, que se van en copiar su entrada de la tabla, quitarle el permiso de escritura y sumar uno a la cuenta de los que la usan. Todo ese trabajo es para ejecutar `/bin/true`.
+`posix_spawn` se queda por debajo de 0,3 ms en las cuatro filas. `fork` pasa de una décima de milisegundo a 34 ms. En la primera gana `fork`, y tiene truco. Vuelve en cuanto ha hecho la copia, antes de que el hijo cargue nada, y `posix_spawn` vuelve cuando el hijo ya tiene dentro el programa nuevo. Un gibibyte son 262 144 páginas de 4 KiB, y a cada una le tocan unos 130 ns, que se van en copiar su entrada de la tabla, quitarle el permiso de escritura y sumar uno a la cuenta de los que la usan. Todo ese trabajo es para ejecutar `/bin/true`.
 
 En 34 ms una máquina puede atender muchas peticiones, y un servidor o un navegador ocupan varios gibibytes. Andrew Baumann y otros tres investigadores reunieron en 2019 los argumentos contra `fork`, y el tiempo es solo uno <F id="03-paper-2019-baumann-fork-2019" en="§4, págs. 2 y 3" />. El de la palabra repetida ya lo has visto. El de los cerrojos sale en <C id="hilos" />, con uno que se copia cerrado cuando no se ha copiado a quien iba a abrirlo. Y hay otro que se nota menos desde fuera. Mira la tabla de con qué empieza el hijo. Cada cosa nueva que se le añade a un proceso obliga a decidir en qué fila va, y la norma POSIX llevaba entonces 25 casos aparte.
 

@@ -6,7 +6,7 @@ import {
   BANDERAS,
   BORDES,
   FIN,
-  INICIAL as MAPA_ENTERO,
+  REPOSO as MAPA_ENTERO,
   LOSAS,
   POR_BYTE,
   montaje as montajeDelMapa,
@@ -15,7 +15,7 @@ import direccion from '#contenido/laminas/lam-la-misma-direccion-otro-objeto/lam
 import {
   BYTES,
   GENERACION,
-  INICIAL as CON_LA_OCHO,
+  REPOSO as CON_LA_OCHO,
   MOMENTOS,
   comparaciones,
   montaje as montajeDeLaDireccion,
@@ -77,7 +77,7 @@ describe('el mapa de los errores', () => {
   it('los bloques nuevos nacen de menor a mayor dirección, como los corta glibc', () => {
     const nuevos = ['perdido', 'objeto', 'vecino'].map((pieza) => losaDe(pieza));
     const nacen = nuevos.map((losa) => losa?.nace ?? NaN);
-    expect(nuevos.map((losa) => losa?.desde ?? NaN)).toEqual([-40, 0, 32]);
+    expect(nuevos.map((losa) => losa?.desde ?? NaN)).toEqual([-32, 0, 32]);
     expect(nacen).toEqual([...nacen].sort((uno, otro) => uno - otro));
     expect(new Set(nacen).size).toBe(3);
   });

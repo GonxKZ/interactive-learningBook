@@ -1,0 +1,29 @@
+{
+  "id": "circuitos-con-memoria/ciclo",
+  "huella": "234b0e836e277f2e88b656ef056d030c578b119639237e89f776e10f34528977",
+  "huellas": {
+    "manifiesto": "c98aaa93b99b1fb0da145c35409cb2d77343e42486fea428e3a930c82c972fbf",
+    "archivos": [
+      {
+        "nombre": "ciclo.c",
+        "huella": "085bd1905b29e776976a8196998531902ea496d5632d238a22450f7fb212a6bc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:02:39.814Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 ciclo.c -o ciclo && ./ciclo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0.252 ns por suma\n0.756 ns por producto\n",
+      "errores": ""
+    }
+  ]
+}

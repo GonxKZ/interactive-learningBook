@@ -173,7 +173,7 @@ Con «Eva» escribe `7 puntos`. Con «Luz», que no está en el equipo, muere.
 
 <Salida ejemplo="errores-de-memoria/nulo" paso="luz" />
 
-Un puntero nulo no lleva a ningún sitio, y <Epi c="norma">usarlo para llegar a la memoria es comportamiento indefinido</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.4.2, párr. 4" />. Aquí muere en el acto. <Epi c="implementacion">`nullptr` se guarda como la dirección 0, y Linux no deja que un programa corriente tenga nada por debajo de la 65 536</Epi>, así que el procesador no encuentra memoria y el sistema operativo para el programa. GDB dice qué dirección se quería leer.
+Un puntero nulo no lleva a ningún sitio, y <Epi c="norma">usarlo para llegar a la memoria es comportamiento indefinido</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.4.2, párr. 4" />. Aquí muere en el acto. <Epi c="implementacion">`nullptr` se guarda como la dirección 0, y Linux no deja que un programa corriente tenga nada por debajo de la 65 536</Epi>, así que el procesador no encuentra memoria y el sistema operativo para el programa. GDB dice qué dirección se quería leer.
 
 <Salida ejemplo="errores-de-memoria/nulo" paso="direccion" />
 
@@ -366,7 +366,7 @@ La 7 tiene masa 2 y va a 3 metros por segundo, así que su energía es $2 \cdot 
 
 El programa contesta con la energía de la 7, y nadie ha leído memoria liberada ni ha escrito donde no debía. `ultima` está colgante, pero el programa no la usa para llegar a ninguna parte y solo compara su valor con otro. (Por la nota de antes, eso ya es comportamiento indefinido en C. Es el único que hay en este programa.) La comparación dice la verdad, las dos direcciones son iguales. Lo falso era la idea de que una dirección identifica a un objeto para siempre. Lo identifica mientras vive.
 
-Se llama <Define id="problema-aba">problema ABA</Define> por la forma que tiene desde fuera. Miras y hay un valor A, dejas de mirar, cambia a B, vuelve a A, y cuando miras otra vez das por hecho que no ha pasado nada. El caso clásico es de varios hilos que comparten una pila sin cerrojos, y Drepper lo dibuja paso a paso <F id="drepper-2007-memory" en="pág. 90" />. Se cuenta en <C id="sin-cerrojos">Estructuras sin cerrojos</C>. El nuestro tiene un solo hilo, y lo único que hace falta es un `malloc` que reutilice direcciones.
+Se llama <Define id="problema-aba">problema ABA</Define> por la forma que tiene desde fuera. Miras y hay un valor A, dejas de mirar, cambia a B, vuelve a A, y cuando miras otra vez das por hecho que no ha pasado nada. El caso clásico es de varios hilos que comparten una pila sin cerrojos, y Drepper lo dibuja paso a paso <F id="drepper-2007-memory" en="pág. 90" />. Se cuenta en <C id="sin-cerrojos">Sin cerrojos</C>. El nuestro tiene un solo hilo, y lo único que hace falta es un `malloc` que reutilice direcciones.
 
 La salida es la misma en los dos casos, y es dejar de fiarse de un número que se repite. A cada partícula se le pone al nacer un número de generación que no ha tenido ninguna otra, y quien guarde la dirección guarda también ese número. Si al volver la dirección coincide y la generación no, es otra partícula.
 
@@ -535,7 +535,7 @@ Los programas de este capítulo tienen veinte o treinta líneas, y un compilador
 - `sin-valor.c` pide lo justo e imprime un número que no ha escrito.
 - Cuatro se equivocan con `free`. A `no-liberar.c` se le olvida, `antes-de-tiempo.c` lo llama cuando todavía le queda una lectura, `dos-veces.c` lo repite y `lo-que-no-toca.c` le da la dirección del segundo byte de su bloque.
 
-Pedir de menos tiene una variante que no se ve leyendo el código. En `malloc(n * sizeof(int))`, si `n` vale 4 611 686 018 427 387 905, el producto no cabe en 64 bits, da la vuelta y se piden 4 bytes. `calloc` comprueba esa cuenta por ti (<C id="pedir-y-devolver-memoria">Pedir y liberar memoria</C>).
+Pedir de menos tiene una variante que no se ve leyendo el código. En `malloc(n * sizeof(int))`, si `n` vale 4 611 686 018 427 387 905, el producto no cabe en 64 bits, da la vuelta y se piden 4 bytes. `calloc` comprueba esa cuenta por ti (<C id="pedir-y-devolver-memoria">Pedir y liberar memoria</C>).
 
 La selección sale de OSTEP, un libro de sistemas operativos, que cuenta que el compilador no se queja de ninguno <F id="03-libro-2023-ostep-14-vm-api" en="págs. 4 a 7" />. Eso se puede comprobar.
 
@@ -830,7 +830,7 @@ Empieza por la última pregunta. En cada diseño, imagina que la persona que esc
 
 Para ese juego, la tercera. Con una sola cámara la segunda sería suficiente y es la más simple, pero se paga una búsqueda por cada cosa que siga a algo, y se han anunciado más. La primera es la que hay que descartar con un equipo que va a cambiar, porque es la única en la que un olvido no lo detecta nadie.
 
-Hay una cuarta que no está en la lista. Si la cámara es dueña de lo que mira, la partícula no puede morir mientras se la mire. En una simulación eso cambia el juego, pero en otros programas es la respuesta buena, y es la que sigue `shared_ptr` en C++ (<C id="punteros-inteligentes">Punteros que saben liberar</C>).
+Hay una cuarta que no está en la lista. Si la cámara es dueña de lo que mira, la partícula no puede morir mientras se la mire. En una simulación eso cambia el juego, pero en otros programas es la respuesta buena, y es la que sigue `shared_ptr` en C++ (<C id="punteros-inteligentes">Punteros inteligentes</C>).
 
 </Solucion>
 

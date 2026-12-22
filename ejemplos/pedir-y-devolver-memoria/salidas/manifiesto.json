@@ -1,0 +1,35 @@
+{
+  "id": "pedir-y-devolver-memoria/salidas",
+  "titulo": "Los caminos de salida cuando falla una petición",
+  "archivos": [
+    "pedir.h",
+    "caja.h",
+    "con-fuga.c",
+    "con-goto.c",
+    "probar.c"
+  ],
+  "pasos": [
+    {
+      "id": "con-fuga",
+      "titulo": "Hacer que falle cada petición",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -fsanitize=address con-fuga.c probar.c -o con-fuga && ./con-fuga",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "leak",
+        "aviso": "detected memory leaks"
+      }
+    },
+    {
+      "id": "con-goto",
+      "titulo": "Deshacer lo hecho en orden inverso",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -fsanitize=address con-goto.c probar.c -o con-goto && ./con-goto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "si falla la 4: hay caja"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

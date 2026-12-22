@@ -1,0 +1,14 @@
+{
+  "id": "planificacion/porcion",
+  "titulo": "Pedir turnos más cortos para que lleguen antes",
+  "archivos": ["despierta.c"],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Una tarea que despierta cada 10 ms, contra cuatro que no paran",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 despierta.c -o despierta && ./despierta",
+      "espera": { "clase": "exito", "salida": { "patron": "0,1 ms llega \\d+" } }
+    }
+  ],
+  "determinista": false
+}

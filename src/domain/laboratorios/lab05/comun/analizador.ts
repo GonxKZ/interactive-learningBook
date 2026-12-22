@@ -2305,6 +2305,11 @@ class Analizador {
         const marco = this.abrir();
         const operador = this.mirar().texto;
         this.consumir();
+        const conApellido = this.es('::') || this.es('::', 1) || this.es('~') || this.es('operator');
+        if (conApellido && this.lenguaje === 'cpp')
+          throw this.fallo(
+            `Los miembros llamados por su nombre completo, como \`a${operador}S::n\`, \`a${operador}~S()\` o \`a${operador}operator=(b)\`, aquí no se leen.`,
+          );
         if (this.mirar().clase !== 'identificador')
           throw this.fallo(`Detrás de \`${operador}\` va el nombre de un miembro.`);
         const miembro = this.mirar().texto;

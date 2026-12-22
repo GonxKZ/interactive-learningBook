@@ -3,11 +3,11 @@ El lvalue que no tiene dirección
 
 ── `&s.n`
 1. [Clasificar `s`] `s`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `S`. Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después.
-     · nodo-20 expresion casilla-lvalue
+     · nodo-25 expresion casilla-lvalue
 2. [Clasificar `s.n`] `s.n`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int`. Es una parte de un objeto que sigue ahí, así que ella también.
-     · nodo-21 expresion casilla-lvalue
+     · nodo-26 expresion casilla-lvalue
 3. [Clasificar `&s.n`] `&s.n`. ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un prvalue de tipo `int *`. La dirección es un valor nuevo. El objeto del que se ha tomado sigue donde estaba.
-     · nodo-19 expresion casilla-prvalue decltype referencia-1 referencia-2 referencia-3 referencia-4
+     · nodo-24 expresion casilla-prvalue decltype referencia-1 referencia-2 referencia-3 referencia-4
 4. [Ligar `int *&`] `int *&` no se liga. Sin `const`, un `&` pide algo con identidad que no se pueda vaciar: un lvalue.
      · referencia-1
 5. [Ligar `int *const &`] `int *const &` se liga. Todavía no hay objeto: se crea un temporal y la referencia se liga a él.
@@ -19,24 +19,24 @@ El lvalue que no tiene dirección
 
 expresion · La expresión = 3 de 3 trozos clasificados
   `&s.n` se clasifica de dentro hacia fuera, porque lo que es cada trozo depende de lo que sean los que contiene.
-  nodo-19 · `&s.n` = prvalue de tipo `int *`
+  nodo-24 · `&s.n` = prvalue de tipo `int *`
     La dirección es un valor nuevo. El objeto del que se ha tomado sigue donde estaba. Lo dice `[expr.unary.op]` ¶3. Con `decltype((…))` sale `int *`.
-    nodo-21 · `s.n` = lvalue de tipo `int`
+    nodo-26 · `s.n` = lvalue de tipo `int`
       Es una parte de un objeto que sigue ahí, así que ella también. Lo dice `[expr.ref]` ¶6. Con `decltype((…))` sale `int &`.
-      nodo-20 · `s` = lvalue de tipo `S`
+      nodo-25 · `s` = lvalue de tipo `S`
         Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `S &`.
 casilla-lvalue · La casilla de los lvalue = 2 expresiones
   ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Lleva a un objeto que alguien puede volver a usar, y por eso nadie lo vacía sin permiso.
-  → clasifica nodo-20: Sus dos respuestas son las de esta casilla.
-  → clasifica nodo-21: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-25: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-26: Sus dos respuestas son las de esta casilla.
 casilla-xvalue · La casilla de los xvalue = Vacía
   ¿Tiene identidad? sí. ¿Permite que lo vacíen? sí. Lleva a un objeto que ya existe, con permiso para quedarse con lo que tiene dentro.
 casilla-prvalue · La casilla de los prvalue = 1 expresión
   ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un valor, o la manera de hacerlo. Hasta que hace falta un sitio donde ponerlo no hay objeto.
-  → clasifica nodo-19: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-24: Sus dos respuestas son las de esta casilla.
 decltype · `decltype((&s.n))` = `int *`
   Con dos paréntesis, `decltype` dice el tipo de la expresión y no añade nada porque es un prvalue. Lo dice `[dcl.type.decltype]` ¶1.
-  → describe nodo-19: Su categoría se lee en el final de este tipo.
+  → describe nodo-24: Su categoría se lee en el final de este tipo.
 referencia-1 · La referencia `int *&` = No se liga
   `int *&` no se liga. Sin `const`, un `&` pide algo con identidad que no se pueda vaciar: un lvalue. Lo dice `[dcl.init.ref]` ¶5.
 referencia-2 · La referencia `int *const &` = Se liga
@@ -51,24 +51,24 @@ llamada · La llamada a una función con tres versiones = `f(int *&&)`
 
 ── `&s.b`
 1. [Clasificar `s`] `s`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `S`. Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después.
-     · nodo-20 expresion casilla-lvalue
+     · nodo-25 expresion casilla-lvalue
 2. [Clasificar `s.b`] `s.b`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `int`. Es una parte de un objeto que sigue ahí, así que ella también. Ocupa 3 bits, y no tiene dirección propia.
-     · nodo-21 expresion casilla-lvalue
+     · nodo-26 expresion casilla-lvalue
 3. [Clasificar `&s.b`] `s.b` es un campo de bits: comparte bytes con sus vecinos y no tiene dirección propia. Es un lvalue, y ni así se le puede poner un `&` delante. Lo dice `[class.bit]` ¶3.
-     · nodo-19 expresion
+     · nodo-24 expresion
 
 expresion · La expresión = 3 de 3 trozos clasificados
   `&s.b` se clasifica de dentro hacia fuera, porque lo que es cada trozo depende de lo que sean los que contiene. `s.b` es un campo de bits: comparte bytes con sus vecinos y no tiene dirección propia. Es un lvalue, y ni así se le puede poner un `&` delante. Lo dice `[class.bit]` ¶3.
-  nodo-19 · `&s.b` = No compila
+  nodo-24 · `&s.b` = No compila
     `s.b` es un campo de bits: comparte bytes con sus vecinos y no tiene dirección propia. Es un lvalue, y ni así se le puede poner un `&` delante. Lo dice `[class.bit]` ¶3.
-    nodo-21 · `s.b` = lvalue de tipo `int`
+    nodo-26 · `s.b` = lvalue de tipo `int`
       Es una parte de un objeto que sigue ahí, así que ella también. Ocupa 3 bits, y no tiene dirección propia. Lo dice `[expr.ref]` ¶6. Con `decltype((…))` sale `int &`.
-      nodo-20 · `s` = lvalue de tipo `S`
+      nodo-25 · `s` = lvalue de tipo `S`
         Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `S &`.
 casilla-lvalue · La casilla de los lvalue = 2 expresiones
   ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Lleva a un objeto que alguien puede volver a usar, y por eso nadie lo vacía sin permiso.
-  → clasifica nodo-20: Sus dos respuestas son las de esta casilla.
-  → clasifica nodo-21: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-25: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-26: Sus dos respuestas son las de esta casilla.
 casilla-xvalue · La casilla de los xvalue = Vacía
   ¿Tiene identidad? sí. ¿Permite que lo vacíen? sí. Lleva a un objeto que ya existe, con permiso para quedarse con lo que tiene dentro.
 casilla-prvalue · La casilla de los prvalue = Vacía

@@ -157,7 +157,8 @@ export function similares(uno: Tipo, otro: Tipo): boolean {
   if (uno.clase === 'miembro' && otro.clase === 'miembro')
     return uno.de === otro.de && similares(uno.a, otro.a);
   if (uno.clase === 'array' && otro.clase === 'array') {
-    return uno.limite === otro.limite && similares(uno.de, otro.de);
+    const [suyo, rival] = [uno.limite, otro.limite];
+    return (suyo === rival || suyo === null || rival === null) && similares(uno.de, otro.de);
   }
   return mismoTipo(sinCv(uno), sinCv(otro));
 }
@@ -171,6 +172,12 @@ export function admiteCalificar(desde: Tipo, hacia: Tipo, todosConst = true): bo
   const [tiene, pide] = [cvDe(desde), cvDe(hacia)];
   if (!contiene(pide, tiene)) return false;
   if (pide.length > tiene.length && !todosConst) return false;
+  // El `const` de un array es el de sus elementos: se mira al llegar a ellos. Olvidar cuántos tiene cuenta como
+  // un cambio más.
+  if (desde.clase === 'array' && hacia.clase === 'array') {
+    const olvida = hacia.limite === null && todosConst;
+    return (desde.limite === hacia.limite || olvida) && admiteCalificar(desde.de, hacia.de, todosConst);
+  }
   const siguen = todosConst && pide.includes('const');
   if (desde.clase === 'puntero' && hacia.clase === 'puntero')
     return admiteCalificar(desde.a, hacia.a, siguen);
@@ -202,6 +209,10 @@ export function convertir(desde: Operando, hacia: Tipo, constructores: Construct
     : aValor(desde, hacia, constructores);
 }
 
+/** Un array visto por una referencia que no dice cuántos elementos tiene. */
+const comoLaVe = (referida: Tipo, tipo: Tipo): Tipo =>
+  referida.clase === 'array' && tipo.clase === 'array' ? { ...tipo, limite: referida.limite } : tipo;
+
 function aReferencia(
   desde: Operando,
   valor: ValorDeReferencia,
@@ -211,7 +222,13 @@ function aReferencia(
   const relacionada = similares(a, desde.tipo);
   const compatible = admiteCalificar(desde.tipo, a);
   const deUnRvalue = desde.categoria !== 'lvalue';
-  const directa = conversion(a, 'exacta', { enlace: { valor, a, aUnTemporal: false, deUnRvalue } });
+  // Ligar `const int* const&` a un `int*` añade un `const` por dentro. El de fuera no cuenta, y tampoco olvidar
+  // cuántos elementos tiene un array. Lo aclara C++26 (N5050, [over.ics.ref] ¶1.2 y ¶1.4), y ya lo hacen GCC y
+  // Clang. En las funciones, que solo pueden perder un `noexcept`, los dos siguen con C++23: ligar no cambia nada.
+  const directa = conversion(a, 'exacta', {
+    califica: a.clase !== 'funcion' && !mismoTipo(sinCv(a), comoLaVe(a, sinCv(desde.tipo))),
+    enlace: { valor, a, aUnTemporal: false, deUnRvalue },
+  });
   if (valor === 'lvalue') {
     if (!deUnRvalue && compatible) return directa;
     const cv = cvDe(a);
@@ -259,7 +276,10 @@ function aValor(desde: Operando, hacia: Tipo, constructores: Constructores): Con
     }
     const aVoid =
       hacia.clase === 'puntero' && escribirTipo(sinCv(hacia.a)) === 'void' && tipo.a.clase !== 'funcion';
-    return aVoid && contiene(cvDe(hacia.a), cvDe(tipo.a)) ? conversion(hacia, 'conversion') : null;
+    const [pide, tiene] = [cvDe(hacia.a), cvDe(tipo.a)];
+    return aVoid && contiene(pide, tiene)
+      ? conversion(hacia, 'conversion', { califica: pide.length > tiene.length })
+      : null;
   }
   return mismoTipo(tipo, sinCv(hacia)) ? conversion(hacia, 'exacta') : null;
 }
@@ -290,26 +310,26 @@ export function comparar(una: Conversion, otra: Conversion): number {
   // Dos caminos por constructores solo se comparan si son por el mismo, y aquí es el de la misma clase.
   if (una.rango === 'constructor' && !mismoTipo(sinCv(una.hacia), sinCv(otra.hacia))) return 0;
   if (una.dePunteroABool !== otra.dePunteroABool) return una.dePunteroABool ? 1 : -1;
-  const [a, b] = [una.enlace, otra.enlace];
-  if (a !== null && b !== null) {
-    const deFuncion = a.a.clase === 'funcion' && b.a.clase === 'funcion';
-    if (a.valor !== b.valor) {
-      if (deFuncion) return a.valor === 'lvalue' ? -1 : 1;
-      if (a.deUnRvalue && b.deUnRvalue) return a.valor === 'rvalue' ? -1 : 1;
-    }
-    if (similares(a.a, b.a) && !mismoTipo(a.a, b.a)) {
-      if (admiteCalificar(a.a, b.a)) return -1;
-      if (admiteCalificar(b.a, a.a)) return 1;
-    }
-    return 0;
-  }
   if (una.califica !== otra.califica) return una.califica ? 1 : -1;
-  if (una.califica && una.hacia.clase === 'puntero' && otra.hacia.clase === 'puntero') {
-    if (mismoTipo(una.hacia, otra.hacia)) return 0;
-    if (admiteCalificar(una.hacia.a, otra.hacia.a)) return -1;
-    if (admiteCalificar(otra.hacia.a, una.hacia.a)) return 1;
+  const [a, b] = [una.enlace, otra.enlace];
+  if (a !== null && b !== null && a.valor !== b.valor) {
+    if (a.a.clase === 'funcion' && b.a.clase === 'funcion') return a.valor === 'lvalue' ? -1 : 1;
+    if ((a.valor === 'rvalue' ? a : b).deUnRvalue) return a.valor === 'rvalue' ? -1 : 1;
   }
-  return 0;
+  if (!similares(una.hacia, otra.hacia)) return 0;
+  const [suyo, rival] = [una.hacia, otra.hacia];
+  if (una.califica && 'a' in suyo && 'a' in rival) {
+    const porDentro = menosCalificado(suyo.a, rival.a);
+    if (porDentro !== 0) return porDentro;
+  }
+  return a === null || b === null ? 0 : menosCalificado(a.a, b.a);
+}
+
+/** De dos tipos que se distinguen en sus `const` y `volatile`, gana aquel cuyo puntero se convierte en el del otro. */
+function menosCalificado(uno: Tipo, otro: Tipo): number {
+  if (mismoTipo(uno, otro)) return 0;
+  if (admiteCalificar(uno, otro)) return -1;
+  return admiteCalificar(otro, uno) ? 1 : 0;
 }
 
 export type Eleccion =

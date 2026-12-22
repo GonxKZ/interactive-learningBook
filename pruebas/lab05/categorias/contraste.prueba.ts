@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { decltypeDe } from '#dominio/laboratorios/lab05/comun/categorias.ts';
 import { ejecutar } from '#dominio/laboratorios/lab05/comun/programa.ts';
 import { escribirTipo } from '#dominio/laboratorios/lab05/comun/tipos.ts';
+import { ARGUMENTOS, decidir, PARAMETROS, PAREJAS, vale } from './elecciones.ts';
 import { tasar, tasarJuntas } from './generador.ts';
 import { relato } from './programas-al-azar.ts';
 
@@ -35,7 +36,23 @@ const programas = z
   })
   .parse(leer('./contraste-programas.json'));
 
+const elecciones = z
+  .object({ casos: z.number(), diferencias: z.literal(0), resultados: z.array(z.string()) })
+  .parse(leer('./contraste-elecciones.json'));
+
 describe('el contraste con Clang y GCC', () => {
+  it('de cada pareja de versiones elige la misma', () => {
+    const suyos = [
+      ...PARAMETROS.map((tipo) => ARGUMENTOS.map((dado) => (vale(dado, tipo) ? '1' : '0')).join('')),
+      ...PAREJAS.map((pareja) => ARGUMENTOS.map((dado) => String(decidir(dado, pareja))).join('')),
+    ];
+    const nombres = [...PARAMETROS, ...PAREJAS.map((pareja) => pareja.join('  /  '))];
+    const distintas = nombres.filter((_, posicion) => suyos[posicion] !== elecciones.resultados[posicion]);
+    expect(distintas).toEqual([]);
+    expect(elecciones.resultados).toHaveLength(nombres.length);
+    expect(elecciones.casos).toBe(nombres.length * ARGUMENTOS.length);
+  });
+
   it('cada expresión tiene la categoría y el tipo que les dieron', () => {
     const buenas = expresiones.muestra.filter(({ decltype }) => decltype !== null);
     const suyos = tasarJuntas(buenas.map(({ texto }) => texto)).map((juicio) =>

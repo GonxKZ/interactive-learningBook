@@ -213,7 +213,7 @@ class Juez {
   }
 
   /** Cambia cada `decltype(e)` por el tipo que da. Lo que no se puede calcular se queda como está. */
-  private calcular(tipo: Tipo): Tipo {
+  calcular(tipo: Tipo): Tipo {
     if (!capasDe(tipo).some(({ clase }) => clase === 'expresion')) return tipo;
     switch (tipo.clase) {
       case 'expresion': {
@@ -1019,7 +1019,7 @@ class Juez {
       if (conClase && [[una, otra] as const, [otra, una] as const].some(([a, b]) => esElCasoDudoso(a, b)))
         throw this.limite(
           expresion,
-          'Con un xvalue a un lado y un lvalue con más `const` al otro no hay una sola respuesta. Por el texto de la norma sale un lvalue. GCC y Clang dan un prvalue, y al ejecutarlo GCC mueve y Clang copia.',
+          'Con un xvalue a un lado y un lvalue con más `const` al otro no hay una sola respuesta. La norma da un lvalue desde que se corrigió en 2024. GCC 15 y Clang 21 siguen dando un prvalue, como en C++14, y al ejecutarlo GCC mueve y Clang copia.',
         );
       const aLaOtra = this.haciaLaOtraRama(una, otra, conClase);
       const aLaUna = this.haciaLaOtraRama(otra, una, conClase);
@@ -1997,9 +1997,9 @@ class Juez {
 }
 
 /**
- * `c ? std::move(a) : b`, con `b` constante. Una `const T&` se liga directamente a un xvalue, así que por
- * [expr.cond] ¶4.1 el xvalue pasa a ser un lvalue. Los compiladores siguen la redacción antigua, que pedía
- * ligarla a un lvalue.
+ * `c ? std::move(a) : b`, con `b` constante. En C++26 el xvalue pasa a ser un lvalue ([expr.cond] ¶4.3 con la
+ * incidencia CWG 2865, resuelta en 2024). Con el texto de C++17 a C++23 cada rama se podía convertir en la
+ * otra, y no compilaba. Los compiladores siguen con el de C++14, que pedía ligar la referencia a un lvalue.
  */
 const esElCasoDudoso = (uno: Operando, otro: Operando): boolean =>
   uno.categoria === 'xvalue' &&
@@ -2093,24 +2093,36 @@ function nombreDelLiteral({ texto, forma }: Literal): string {
 
 // ─── Entradas ───────────────────────────────────────────────────────────────────────────────────
 
-/** Tasa una expresión que está en un programa ya analizado. */
-export function juzgar(expresion: Expresion, analisis: Analisis, significado: Significado): Juicios {
-  const { texto } = analisis;
+/** Un juez para lo que está escrito en `desde`: conoce los nombres de las sentencias de antes. */
+function juezDe(
+  desde: Pick<Expresion, 'desde' | 'hasta'>,
+  analisis: Analisis,
+  significado: Significado,
+): Juez {
   const leerTipo = (escrito: string): Tipo | null => {
-    const con = analizar(
-      `${texto.slice(0, sentenciaDe(expresion, analisis))}\nusing Tipo_ = ${escrito};`,
-      'cpp',
+    const antes = analisis.texto.slice(0, sentenciaDe(desde, analisis));
+    return (
+      entender(analizar(`${antes}\nusing Tipo_ = ${escrito};`, 'cpp')).declarados.at(-1)?.lectura.tipo ?? null
     );
-    return entender(con).declarados.at(-1)?.lectura.tipo ?? null;
   };
   const { tipos, enumeradores } = significado;
-  const juez = new Juez({
-    analisis,
-    entorno: entornoDe(analisis, significado),
-    tipos,
-    enumeradores,
-    leerTipo,
-  });
+  return new Juez({ analisis, entorno: entornoDe(analisis, significado), tipos, enumeradores, leerTipo });
+}
+
+/** El tipo con sus `decltype(e)` calculados, o `null` si hay alguno que no se sabe calcular. */
+export function sinDecltypes(
+  tipo: Tipo,
+  donde: Pick<Expresion, 'desde' | 'hasta'>,
+  analisis: Analisis,
+  significado: Significado,
+): Tipo | null {
+  const suyo = juezDe(donde, analisis, significado).calcular(tipo);
+  return capasDe(suyo).some(({ clase }) => clase === 'expresion') ? null : suyo;
+}
+
+/** Tasa una expresión que está en un programa ya analizado. */
+export function juzgar(expresion: Expresion, analisis: Analisis, significado: Significado): Juicios {
+  const juez = juezDe(expresion, analisis, significado);
   try {
     juez.juzgar(expresion);
     return { juicios: juez.juicios, fallo: null };
@@ -2127,10 +2139,8 @@ export function juzgar(expresion: Expresion, analisis: Analisis, significado: Si
 }
 
 /** Dónde empieza la sentencia que contiene la expresión: hasta ahí se conocen los nombres. */
-function sentenciaDe(expresion: Expresion, { sentencias }: Analisis): number {
-  return (
-    sentencias.find(({ desde, hasta }) => desde <= expresion.desde && expresion.hasta <= hasta)?.desde ?? 0
-  );
+function sentenciaDe(donde: Pick<Expresion, 'desde' | 'hasta'>, { sentencias }: Analisis): number {
+  return sentencias.find(({ desde, hasta }) => desde <= donde.desde && donde.hasta <= hasta)?.desde ?? 0;
 }
 
 /** `decltype(e)` y `decltype((e))`: el segundo delata la categoría ([dcl.type.decltype] ¶1). */

@@ -2,9 +2,13 @@ import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
 import { palabrasDe, plegar, raizDe } from './texto.ts';
 
-/** Letras con y sin tilde, mayúsculas, cifras, signos y separadores: lo que trae un título real. */
+/**
+ * Letras con y sin tilde, mayúsculas, cifras, signos y separadores: lo que trae un título real. Las últimas
+ * son las que cambian de letra al pasar a mayúsculas o a minúsculas: «ß» da «SS», «ı» da «I», «İ» da «i» con
+ * un punto suelto, «ſ» da «S», «ﬁ» da «FI» y «Σ» da «ς» o «σ» según dónde esté.
+ */
 const letra = fc.constantFrom(
-  ...Array.from('aábcçdeéfghiíjklmnñoópqrstuúüvwxyzAÁBCDEÉFIÍNÑOÓUÚÜXZ0123456789'),
+  ...Array.from('aábcçdeéfghiíjklmnñoópqrstuúüvwxyzAÁBCDEÉFIÍNÑOÓUÚÜXZ0123456789ßẞıİſﬁσςΣ'),
 );
 const signo = fc.constantFrom(...Array.from(' -_·.,:;()¿?¡!«»"\'’/+#—'));
 const texto = fc
@@ -42,10 +46,14 @@ describe('leyes del texto', () => {
     expect(anterior).toBeLessThanOrEqual(cualquiera.length);
   });
 
-  test.prop([texto])('las mayúsculas no cambian qué palabras hay', (cualquiera) => {
-    const formas = (de: string): readonly string[] => palabrasDe(de).map(({ forma }) => forma);
-    expect(formas(cualquiera.toUpperCase())).toEqual(formas(cualquiera.toLowerCase()));
-  });
+  // El primer ejemplo es el que encontró el fallo: «BELADY'S» se buscaba como «beladys».
+  test.prop([texto], { examples: [["a's"], ["Belady's anomaly"], ['Weiß’s'], ['ı'], ['ς'], ['οδός']] })(
+    'las mayúsculas no cambian qué palabras hay',
+    (cualquiera) => {
+      const formas = (de: string): readonly string[] => palabrasDe(de).map(({ forma }) => forma);
+      expect(formas(cualquiera.toUpperCase())).toEqual(formas(cualquiera.toLowerCase()));
+    },
+  );
 
   test.prop([palabra])('la raíz es el principio de la palabra y nunca baja de tres letras', (una) => {
     const raiz = raizDe(una);

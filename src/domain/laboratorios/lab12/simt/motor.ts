@@ -105,6 +105,14 @@ export type SucesoDeSimt =
       readonly pila: boolean;
     }
   | { readonly tipo: 'averia'; readonly hilo: number; readonly bloque: number; readonly que: string }
+  | {
+      readonly tipo: 'barrera-a-medias';
+      readonly warp: number;
+      readonly linea: number;
+      readonly llegan: number;
+      readonly vivos: number;
+    }
+  | { readonly tipo: 'barreras-distintas'; readonly bloque: number; readonly lineas: readonly number[] }
   | { readonly tipo: 'de-un-tiron'; readonly instrucciones: number }
   | { readonly tipo: 'demasiado-largo' }
   | {
@@ -207,6 +215,9 @@ const textoDe = ({ encargo, ejecucion }: EstadoDeSimt, numero: number): EnElText
   return { linea: lugar.linea, codigo: codigo.replace(/^,\s*/u, '').replace(/^;$/u, 'for (;;)') };
 };
 
+const LA_MISMA_BARRERA =
+  'CUDA pide que a cada barrera lleguen todos los hilos del bloque que no han acabado, y si no, no dice qué pasa.';
+
 const lineaDe = (estado: EstadoDeSimt, numero: number): number | null =>
   textoDe(estado, numero)?.linea ?? null;
 
@@ -216,7 +227,25 @@ function dondeSeJuntan(estado: EstadoDeSimt, cita: number | null): string {
   return linea === null ? 'Se juntarán al final del kernel.' : `Se juntarán en la línea ${linea}.`;
 }
 
+/** Las líneas de unas instrucciones, por orden y sin repetir. */
+const lineasDe = (estado: EstadoDeSimt, instrucciones: readonly number[]): readonly number[] =>
+  [...new Set(instrucciones.map((numero) => lineaDe(estado, numero) ?? 0))].sort((una, otra) => una - otra);
+
 function contarParada(estado: EstadoDeSimt, parada: Parada): SucesoDeSimt {
+  if (parada.tipo === 'barreras-distintas') {
+    const { tipo, bloque, instrucciones } = parada;
+    return { tipo, bloque, lineas: lineasDe(estado, instrucciones) };
+  }
+  if (parada.tipo === 'barrera-a-medias') {
+    const { tipo, warp, instruccion, llegan, vivos } = parada;
+    return {
+      tipo,
+      warp,
+      linea: lineaDe(estado, instruccion) ?? 0,
+      llegan: contar(llegan),
+      vivos: contar(vivos),
+    };
+  }
   const { warps, hilosPorBloque, planificacion } = estado.ejecucion;
   const warp = warps[parada.warp];
   if (parada.tipo === 'averia') {
@@ -224,11 +253,13 @@ function contarParada(estado: EstadoDeSimt, parada: Parada): SucesoDeSimt {
     const delBloque = parada.warp - bloque * Math.ceil(hilosPorBloque / CARRILES);
     return { tipo: 'averia', hilo: delBloque * CARRILES + parada.carril, bloque, que: parada.que };
   }
-  const lineas = (warp?.grupos ?? []).map(({ instruccion }) => lineaDe(estado, instruccion) ?? 0);
   return {
     tipo: 'bloqueo',
     warp: parada.warp,
-    lineas: [...new Set(lineas)].sort((una, otra) => una - otra),
+    lineas: lineasDe(
+      estado,
+      (warp?.grupos ?? []).map(({ instruccion }) => instruccion),
+    ),
     pila: planificacion === 'pila',
   };
 }
@@ -450,6 +481,14 @@ function narrar(suceso: SucesoDeSimt): Narracion {
     case 'averia':
       return {
         texto: `El kernel se para: el hilo ${suceso.hilo} del bloque ${suceso.bloque} ${suceso.que}.`,
+      };
+    case 'barrera-a-medias':
+      return {
+        texto: `El kernel se para: a la barrera de la línea ${suceso.linea} solo ${suceso.llegan === 1 ? 'llega' : 'llegan'} ${suceso.llegan} de los ${suceso.vivos} carriles que quedan en el warp ${suceso.warp}. ${LA_MISMA_BARRERA}`,
+      };
+    case 'barreras-distintas':
+      return {
+        texto: `El kernel se para: los hilos del bloque ${suceso.bloque} esperan en barreras distintas, en las líneas ${enumerar(suceso.lineas)}. ${LA_MISMA_BARRERA}`,
       };
     case 'de-un-tiron':
       return { texto: `Se lanzan seguidas ${plural(suceso.instrucciones, 'instrucción', 'instrucciones')}.` };

@@ -80,6 +80,7 @@ Cada uno será una prueba de la geometría (`geometria.ts`), y los marcados con 
 | `vueltas` con los datos de `uno-largo` ▣ | la tela se queda en un solo hilo, el del carril 5, y en la última pasada vuelven los otros 31 |
 | Un `if` dentro de otro | dos nudos, uno dentro del otro, y se deshace antes el de dentro |
 | `sumar`, en la barrera | los carriles que han llegado hacen tope a la misma altura |
+| una barrera a la que solo llega parte del warp | los que llegan hacen tope, los demás se quedan donde estaban y el motivo escrito. La lámina no sigue |
 | Un bloque de 40 hilos ▣ | un telar entero y otro con 8 hilos y 24 columnas vacías |
 | `cadena`, todos los warps esperando | el peine deja pasadas en blanco, tantas como ciclos sin lanzar |
 | `relevo` con la pila ▣ | la lámina parada en el carril 0, los otros 31 en la hoja de debajo y el motivo escrito |

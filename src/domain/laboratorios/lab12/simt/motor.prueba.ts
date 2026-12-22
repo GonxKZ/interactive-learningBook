@@ -127,6 +127,16 @@ describe('lo que se cuenta de cada instrucción', () => {
     expect(avanzar(iniciar({ fuente: conCuerpo('for (;;) { }') }), 9).textos.at(-1)).toBe(
       'El kernel no va a acabar nunca. El warp 0 se queda en la línea 2.',
     );
+    const deImpares = conCuerpo('int i = threadIdx.x;\nif (i & 1) {\n__syncthreads();\n}');
+    expect(avanzar(iniciar({ fuente: deImpares }), 9).textos.at(-1)).toBe(
+      'El kernel se para: a la barrera de la línea 4 solo llegan 16 de los 32 carriles que quedan en el warp 0. CUDA pide que a cada barrera lleguen todos los hilos del bloque que no han acabado, y si no, no dice qué pasa.',
+    );
+    const deUno = conCuerpo('if (threadIdx.x > 30) __syncthreads();');
+    expect(avanzar(iniciar({ fuente: deUno }), 9).textos.at(-1)).toContain('solo llega 1 de los 32 carriles');
+    const cadaUnoLaSuya = conCuerpo('if (threadIdx.x / 32)\n__syncthreads();\nelse\n__syncthreads();');
+    expect(avanzar(iniciar({ fuente: cadaUnoLaSuya, hilosPorBloque: 64 }), 9).textos.at(-1)).toMatch(
+      /^El kernel se para: los hilos del bloque 0 esperan en barreras distintas, en las líneas 3 y 5\. CUDA pide/u,
+    );
     const relevo = iniciar({ fuente: KERNELS.numerar, bloques: 3, hilosPorBloque: 1 });
     expect(avanzar(relevo, 3).textos.slice(1)).toEqual([
       'El carril 0 del warp 0 acaba el kernel.',

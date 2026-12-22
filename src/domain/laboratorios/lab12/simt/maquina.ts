@@ -84,7 +84,21 @@ export interface Cuenta {
 /** Por qué se para un kernel antes de acabar. */
 export type Parada =
   | { readonly tipo: 'bloqueo'; readonly warp: number }
-  | { readonly tipo: 'averia'; readonly warp: number; readonly carril: number; readonly que: string };
+  | { readonly tipo: 'averia'; readonly warp: number; readonly carril: number; readonly que: string }
+  /** Llega a la barrera solo una parte del warp. CUDA no dice qué pasa entonces, y aquí tampoco se inventa. */
+  | {
+      readonly tipo: 'barrera-a-medias';
+      readonly warp: number;
+      readonly instruccion: number;
+      readonly llegan: number;
+      readonly vivos: number;
+    }
+  /** Unos hilos del bloque esperan en una barrera y otros, en otra. Tampoco lo admite CUDA. */
+  | {
+      readonly tipo: 'barreras-distintas';
+      readonly bloque: number;
+      readonly instrucciones: readonly number[];
+    };
 
 export interface Ejecucion {
   readonly programa: Programa;
@@ -264,13 +278,19 @@ export function warpQueToca(ejecucion: Ejecucion): number | null {
   return elegido?.numero ?? null;
 }
 
+const pararse = (ejecucion: Ejecucion, parada: Parada): Avance => ({
+  ejecucion: { ...ejecucion, parada },
+  ocurrido: [{ tipo: 'parada', parada }],
+});
+
 /** Los que están en la barrera ya no esperan si han llegado todos los hilos del bloque que siguen vivos. */
 function abrirBarrera(ejecucion: Ejecucion, bloque: number): Avance {
   const suyos = ejecucion.warps.filter((warp) => warp.bloque === bloque);
   const grupos = suyos.flatMap((warp) => warp.grupos);
-  const enCamino = suyos.some(({ citas }) => citas.some(({ esperan }) => esperan !== NINGUNO));
-  if (grupos.length === 0 || enCamino || grupos.some(({ enBarrera }) => !enBarrera)) {
-    return { ejecucion, ocurrido: [] };
+  if (grupos.length === 0 || grupos.some(({ enBarrera }) => !enBarrera)) return { ejecucion, ocurrido: [] };
+  const instrucciones = [...new Set(grupos.map(({ instruccion }) => instruccion))];
+  if (instrucciones.length > 1) {
+    return pararse(ejecucion, { tipo: 'barreras-distintas', bloque, instrucciones });
   }
   const ocurrido: Ocurrido[] = [{ tipo: 'barrera-abierta', bloque }];
   const warps = ejecucion.warps.map((warp, numero) => {
@@ -579,8 +599,7 @@ function relevar(ejecucion: Ejecucion, bloque: number): Avance {
 function mirarSiSeBloquea(ejecucion: Ejecucion): Avance {
   if (haAcabado(ejecucion) || hayQuienAvance(ejecucion)) return { ejecucion, ocurrido: [] };
   const warp = ejecucion.warps.findIndex((otro) => vivos(otro) !== NINGUNO && smDe(ejecucion, otro) !== null);
-  const parada: Parada = { tipo: 'bloqueo', warp };
-  return { ejecucion: { ...ejecucion, parada }, ocurrido: [{ tipo: 'parada', parada }] };
+  return pararse(ejecucion, { tipo: 'bloqueo', warp });
 }
 
 const encadenar = (avance: Avance, ...pasos: ((ejecucion: Ejecucion) => Avance)[]): Avance =>
@@ -600,14 +619,27 @@ export function lanzar(ejecucion: Ejecucion, numero: number): Avance | null {
   const instruccion = ejecucion.programa[grupo?.instruccion ?? -1];
   if (grupo === undefined || sm === null || suSm === undefined || instruccion === undefined) return null;
 
+  if (instruccion.operacion.tipo === 'barrera' && grupo.mascara !== vivos(warp)) {
+    return pararse(ejecucion, {
+      tipo: 'barrera-a-medias',
+      warp: numero,
+      instruccion: grupo.instruccion,
+      llegan: grupo.mascara,
+      vivos: vivos(warp),
+    });
+  }
   const memoria = new Memoria(ejecucion, warp.bloque);
   let hecho: Hecho;
   try {
     hecho = hacer(ejecucion, warp, numero, grupo.mascara, instruccion, memoria);
   } catch (error) {
     if (!(error instanceof AveriaDeCarril)) throw error;
-    const parada: Parada = { tipo: 'averia', warp: numero, carril: error.carril, que: error.message };
-    return { ejecucion: { ...ejecucion, parada }, ocurrido: [{ tipo: 'parada', parada }] };
+    return pararse(ejecucion, {
+      tipo: 'averia',
+      warp: numero,
+      carril: error.carril,
+      que: error.message,
+    });
   }
 
   const cuando = Math.max(suSm.ciclo, warp.listoEn);

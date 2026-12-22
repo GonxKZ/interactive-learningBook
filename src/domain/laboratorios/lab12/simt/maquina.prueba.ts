@@ -205,18 +205,39 @@ describe('la barrera', () => {
     const { final } = hastaElFinal(lista('if (i < 5) return; __syncthreads(); b[i] = 1;'));
     expect(final.parada).toBeNull();
     expect((final.global[1] ?? []).slice(3, 7)).toEqual([0, 0, 1, 1]);
-    const alReves = hastaElFinal(lista('if (i >= 5) { __syncthreads(); return; } return;'));
-    expect(alReves.final.parada).toBeNull();
   });
 
-  it('dentro de un `if` que no todos toman, bloquea el kernel', () => {
+  it('no espera a los warps que ya han acabado', () => {
+    const { final } = hastaElFinal(
+      lista('if (i / 32 == 0) __syncthreads(); b[i] = 1;', { hilosPorBloque: 64 }),
+    );
+    expect(final.parada).toBeNull();
+    expect(final.cuentas.map(({ lanzadas }) => lanzadas).slice(1)).toEqual([2, 1, 2]);
+  });
+
+  it('dentro de un `if` que no todos toman, para el kernel sin decir qué pasaría', () => {
     for (const planificacion of ['pila', 'por-hilo'] as const) {
       const { final, ocurrido } = hastaElFinal(
         lista('if (i < 5) __syncthreads(); b[i] = 1;', { planificacion }),
       );
-      expect(final.parada).toEqual({ tipo: 'bloqueo', warp: 0 });
-      expect(ocurrido.at(-1)).toEqual({ tipo: 'parada', parada: final.parada });
+      const parada = {
+        tipo: 'barrera-a-medias',
+        warp: 0,
+        instruccion: 2,
+        llegan: 0b11111,
+        vivos: 0xffff_ffff,
+      };
+      expect(final.parada).toEqual(parada);
+      expect(ocurrido.at(-1)).toEqual({ tipo: 'parada', parada });
+      expect(final.cuentas[2]).toEqual({ lanzadas: 0, ocupadas: 0 });
     }
+  });
+
+  it('para el kernel si unos warps esperan en una barrera y otros en otra', () => {
+    const { final } = hastaElFinal(
+      lista('if (i / 32 == 0) __syncthreads(); else __syncthreads();', { hilosPorBloque: 64 }),
+    );
+    expect(final.parada).toEqual({ tipo: 'barreras-distintas', bloque: 0, instrucciones: [2, 3] });
   });
 });
 

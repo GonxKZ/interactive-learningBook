@@ -1,0 +1,29 @@
+{
+  "id": "punteros-y-arrays/minusculas",
+  "huella": "abe4ff8b54bf3ebe7e671b8b047057db7f42f3cb7d2a859483175c373302fd7e",
+  "huellas": {
+    "manifiesto": "e4cbe38467db4a9182070d1ee60eb647544949bd54fa0fe8b59bb2d402e528d7",
+    "archivos": [
+      {
+        "nombre": "minusculas.c",
+        "huella": "7f2fed4e5b4233ac5fbfd211171f82974faf408dcc82719432758cb8af4ecf3f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T07:40:25.226Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra minusculas.c -o minusculas && ./minusculas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en cada vuelta:   100020001 bytes, acaba en \"aaa\"\nuna sola llamada:     10001 bytes, acaba en \"aaa\"\nninguna:                  0 bytes, acaba en \"aaa\"\n",
+      "errores": ""
+    }
+  ]
+}

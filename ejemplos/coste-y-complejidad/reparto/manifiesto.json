@@ -1,0 +1,21 @@
+{
+  "id": "coste-y-complejidad/reparto",
+  "titulo": "Repartir cajas entre dos camiones probando todos los repartos",
+  "archivos": [
+    "reparto.c"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Compilar y contar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 reparto.c -o reparto && ./reparto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "28 cajas: no, tras probar 268435456 repartos"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

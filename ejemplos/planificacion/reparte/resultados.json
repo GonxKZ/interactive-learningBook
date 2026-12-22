@@ -1,0 +1,29 @@
+{
+  "id": "planificacion/reparte",
+  "huella": "da6150a6398aeb1e1b47310b068482ce5408c0a65e613c46db8e35e5234c7e91",
+  "huellas": {
+    "manifiesto": "d26d957e6f50e944cca22170a433db36ff3a8b5181d6d5a81b4f08ee716edefe",
+    "archivos": [
+      {
+        "nombre": "reparte.c",
+        "huella": "0c36df5295121ca95cc358bc0f0f429978e505c76322d338de86312d58ccc6cf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:42:20.724Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 reparte.c -o reparte && ./reparte",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   0.0 ms:  3  3  3  3\n  10.8 ms:  6  6  3  3\n 177.9 ms:  6  6  3  0\n 186.9 ms:  6  6  0  0\n",
+      "errores": ""
+    }
+  ]
+}

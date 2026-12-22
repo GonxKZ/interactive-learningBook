@@ -16,6 +16,7 @@ import type { Defecto } from '../defectos.ts';
 import { cifra } from '../formato.ts';
 import type { Control, Instantanea } from '../instantanea.ts';
 import { implicado, nombre } from './comun.ts';
+import { loQueAsoma } from './desplazados.ts';
 
 export const BLANCO_MINIMO = 44;
 export const PIEZA_MINIMA = 24;
@@ -75,8 +76,10 @@ function separacion(instantanea: Instantanea, a: Control, b: Control): Defecto |
     implicado(instantanea, a.elemento, zona(a)),
     implicado(instantanea, b.elemento, zona(b)),
   ];
+  const [zonaA, zonaB] = [loQueAsoma(zona(a), a, b), loQueAsoma(zona(b), b, a)];
+  if (zonaA === null || zonaB === null) return null;
   if (esPequeno(a) && esPequeno(b)) {
-    const [ca, cb] = [centro(zona(a)), centro(zona(b))];
+    const [ca, cb] = [centro(zonaA), centro(zonaB)];
     const distancia = Math.hypot(ca.x - cb.x, ca.y - cb.y);
     if (distancia >= CIRCULO) return null;
     return {
@@ -85,11 +88,11 @@ function separacion(instantanea: Instantanea, a: Control, b: Control): Defecto |
       implicados,
     };
   }
+  if (!esPequeno(a) && !esPequeno(b)) return null;
   const [pequeno, grande, nombrePequeno, nombreGrande] = esPequeno(a)
-    ? [a, b, nombreA, nombreB]
-    : [b, a, nombreB, nombreA];
-  if (!esPequeno(pequeno)) return null;
-  const distancia = distanciaACaja(centro(zona(pequeno)), zona(grande));
+    ? [zonaA, zonaB, nombreA, nombreB]
+    : [zonaB, zonaA, nombreB, nombreA];
+  const distancia = distanciaACaja(centro(pequeno), grande);
   if (distancia >= CIRCULO / 2) return null;
   return {
     clase: 'blancos-juntos',

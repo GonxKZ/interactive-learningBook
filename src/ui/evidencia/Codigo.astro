@@ -6,9 +6,12 @@
  */
 import { anclaDe } from '#aplicacion/direcciones.ts';
 import type { Evidencia } from '#aplicacion/libro/libro.ts';
+import { esIdMito } from '#dominio/compartido/identificadores.ts';
+import { alcanceDe } from '#ui/editorial/alcance.ts';
 import { evidenciaSiEntregada } from './almacen.ts';
-import { idDeEjemplo, prepararCodigo } from './codigo/preparar.ts';
+import { comprobarLeyenda, idDeEjemplo, prepararCodigo } from './codigo/preparar.ts';
 import type { CodigoPreparado } from './codigo/preparar.ts';
+import { preguntasPendientes } from './codigo/pregunta.ts';
 import VistaDeCodigo from './codigo/VistaDeCodigo.astro';
 import { identificador, reclamarAncla, registrarCodigo } from './pagina.ts';
 
@@ -22,11 +25,16 @@ interface Props {
   llamadas?: readonly (number | string)[];
   /** Otro archivo del mismo ejemplo: se enseña lo que cambia de ese a este. */
   compara?: string;
+  /**
+   * El pie no dice qué pasa al ejecutarlo. Hace falta cuando la pregunta está en el texto o en una escena; si
+   * es una predicción que viene después, se sabe solo.
+   */
+  sinDesenlace?: boolean;
   /** Solo para la galería: evidencia de prueba en lugar de la del libro. */
   evidencia?: Evidencia;
 }
 
-const { evidencia, ...peticion } = Astro.props;
+const { evidencia, sinDesenlace = false, ...peticion } = Astro.props;
 const fuente = evidencia ?? evidenciaSiEntregada();
 let codigo: CodigoPreparado | null = null;
 let conAncla = false;
@@ -42,7 +50,12 @@ if (fuente !== null) {
   conAncla = reclamarAncla(pagina, ancla);
   const nombre = ejemplo.slice(ejemplo.indexOf('/') + 1);
   base = identificador(pagina, `codigo-${nombre}-${peticion.archivo}-${peticion.region ?? ''}`);
-  const preparado = prepararCodigo(fuente, peticion);
+  const alcance = alcanceDe(pagina);
+  const preguntas = preguntasPendientes(alcance?.fuente?.texto ?? '', peticion, (mito) =>
+    esIdMito(mito) ? (alcance?.libro.contenido.mitos.get(mito)?.contraejemplo ?? null) : null,
+  );
+  const callando = sinDesenlace || preguntas.length > 0 ? preguntas : undefined;
+  const preparado = prepararCodigo(fuente, { ...peticion, callando });
   registrarCodigo(pagina, {
     ejemplo,
     archivo: peticion.archivo,
@@ -55,13 +68,7 @@ if (fuente !== null) {
   codigo = await preparado;
 
   leyenda = Astro.slots.has('default') ? await Astro.slots.render('default') : null;
-  const explicadas = leyenda === null ? 0 : (leyenda.match(/<li[\s>]/gu) ?? []).length;
-  const llamadas = peticion.llamadas?.length ?? 0;
-  if (llamadas !== explicadas && (llamadas > 0 || explicadas > 0)) {
-    throw new Error(
-      `El código de ${peticion.archivo} en ${ejemplo} tiene ${llamadas} llamadas y su lista explica ${explicadas}`,
-    );
-  }
+  comprobarLeyenda(peticion, leyenda);
 }
 ---
 

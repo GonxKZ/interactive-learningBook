@@ -1,0 +1,29 @@
+{
+  "id": "coma-flotante/intervalo",
+  "huella": "e79ebd94f11b69c80501ba019c6747b53d2b4b6d129e016f093272ed2f2a7829",
+  "huellas": {
+    "manifiesto": "e98d02efd6f4d0c874d89e355656eaf3e3016d5ab56e34ac2aecdc25b3e60c5f",
+    "archivos": [
+      {
+        "nombre": "intervalo.c",
+        "huella": "7d78821c1a49c345799c0a9aeae1fc0ddb709e38defb8641d546bdd62cb3a53e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T07:07:28.578Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -frounding-math intervalo.c -o intervalo -lm && ./intervalo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "toda la cuenta hacia abajo   -0\ntoda la cuenta hacia arriba  0\ncon pares, entre -1.11022e-16 y 1.11022e-16\n",
+      "errores": ""
+    }
+  ]
+}

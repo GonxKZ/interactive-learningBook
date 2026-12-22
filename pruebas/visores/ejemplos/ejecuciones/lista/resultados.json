@@ -1,0 +1,18 @@
+{
+  "id": "ejecuciones/lista",
+  "huella": "1c51b6a0843c03275fe5a04cbfbb119956dd172ebd5363f1510c34965473e72b",
+  "ejecutado": "2026-12-21T22:59:55.307Z",
+  "herramientas": {
+    "gcc": "15.2.0"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -O0 lista.c -o lista && ./lista",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "30\n20\n10\n",
+      "errores": ""
+    }
+  ]
+}

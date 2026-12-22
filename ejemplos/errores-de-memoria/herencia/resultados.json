@@ -1,0 +1,38 @@
+{
+  "id": "errores-de-memoria/herencia",
+  "huella": "bb13e1377221f3071b76f18e22d9840f561788f5a29c8985400ae7c82aa8906f",
+  "huellas": {
+    "manifiesto": "f23129dbff7e8f479808377b96c92ab7aef4cdbf26ecb035542ad1d6a75469e5",
+    "archivos": [
+      {
+        "nombre": "nota.c",
+        "huella": "36eb441579bc98a76767c0da1b02e583caf04cb126fab9392d246c7107c35006"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:57:01.129Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 nota.c -o nota && ./nota",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ave: abracadabra\n",
+      "errores": ""
+    },
+    {
+      "id": "con-detector",
+      "orden": "clang -std=c23 -g -fsanitize=memory nota.c -o vigilada && ./vigilada 2>&1 | grep -E 'WARNING|nota.c|SUMMARY' >&2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "==‹pid›==WARNING: MemorySanitizer: use-of-uninitialized-value\n    #0 ‹A› in main nota.c:14:5\nSUMMARY: MemorySanitizer: use-of-uninitialized-value nota.c:14:5 in main\n"
+    }
+  ]
+}

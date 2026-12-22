@@ -1,0 +1,30 @@
+{
+  "id": "rx-desbordamiento-con-mensaje-enganoso",
+  "titulo": "Un desbordamiento que cada compilación trata de una forma",
+  "archivo": "apodo.c",
+  "capas": [
+    { "id": "x86-o0", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c23 -O0" },
+    { "id": "x86-gcc-o2", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c23 -O2" },
+    { "id": "x86-clang-o2", "genera": "ensamblador", "compilador": "clang", "opciones": "-std=c23 -O2" }
+  ],
+  "notas": [
+    {
+      "capa": "x86-o0",
+      "de": "strcpy(apodo, elegido);",
+      "contiene": "strcpy",
+      "texto": "`strcpy` recibe dos direcciones en `rdi` y `rsi`. El 24 que se le pidió a `malloc` no viaja en ningún registro, así que la función no tiene con qué comparar."
+    },
+    {
+      "capa": "x86-gcc-o2",
+      "de": "strcpy(apodo, elegido);",
+      "contiene": "__strcpy_chk",
+      "texto": "El GCC de Ubuntu cambia `strcpy` por `__strcpy_chk` y le pasa el tamaño en `edx`. Si el apodo no cabe, el programa se para aquí con «buffer overflow detected»."
+    },
+    {
+      "capa": "x86-gcc-o2",
+      "de": "strcpy(apodo, elegido);",
+      "contiene": "24",
+      "texto": "Los 24 bytes que el compilador ha visto pedir tres líneas más arriba."
+    }
+  ]
+}

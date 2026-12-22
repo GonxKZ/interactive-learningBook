@@ -1,8 +1,9 @@
 // La caja en la GPU. Un hilo por partícula y cinco fases por paso: calcular la celda, ordenar por celda,
 // reunir los datos en ese orden, buscar dónde empieza cada celda y, al final, sumar fuerzas y mover.
 //
-// Compilada con --fmad=false da los mismos bits que las versiones de CPU. Sin esa opción, nvcc junta
-// a * b + c en una instrucción que redondea una sola vez, y los bits son otros.
+// Compilada con --fmad=false da los mismos bits que P1. Sin esa opción, nvcc junta a * b + c en una
+// instrucción que redondea una sola vez, y los bits son otros. También cambian con -ftz=true o
+// -use_fast_math, que convierten en cero los números denormales.
 #include <cub/cub.cuh>
 
 #include "comun.hpp"

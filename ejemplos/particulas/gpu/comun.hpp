@@ -1,7 +1,7 @@
 // Lo que comparten todas las versiones y no cambia de una a otra: las constantes, la partida, el
 // volcado y el reloj. Cada versión escribe su clase Caja y llama a principal<Caja>.
 //
-// Todas se usan igual: ./p3 CUANTAS PASOS SEMILLA [HILOS]
+// Todas se usan igual: ./p3 CUANTAS PASOS SEMILLA, y en las que reparten el trabajo, HILOS detrás.
 // Con «medir» al final, en lugar del volcado escriben diez tiempos, en ns por partícula y paso.
 #pragma once
 
@@ -79,26 +79,32 @@ struct EnLineaDeCache {
 template <class T>
 using Columna = std::vector<T, EnLineaDeCache<T>>;
 
+// Las versiones de un solo hilo no admiten el cuarto número: hacerle caso en silencio engañaría a quien mida.
 template <class Caja>
-int principal(int argc, char** argv) {
+int principal(int argc, char** argv, int hilos_como_mucho = 1) {
     bool medir = argc > 4 && std::string_view{argv[argc - 1]} == "medir";
     if (medir) --argc;
-    if (argc < 4 || argc > 5) {
-        std::fprintf(stderr, "uso: %s CUANTAS PASOS SEMILLA [HILOS] [medir]\n", argv[0]);
+    bool en_paralelo = hilos_como_mucho > 1;
+    if (argc < 4 || argc > (en_paralelo ? 5 : 4)) {
+        std::fprintf(stderr, "uso: %s CUANTAS PASOS SEMILLA %s[medir]\n", argv[0], en_paralelo ? "[HILOS] " : "");
         return 2;
     }
     int cuantas = std::atoi(argv[1]), pasos = std::atoi(argv[2]);
     auto semilla = static_cast<std::uint32_t>(std::strtoul(argv[3], nullptr, 10));
     int hilos = argc == 5 ? std::atoi(argv[4]) : 1;
-    if (cuantas < 1 || cuantas > 1 << 24 || pasos < 0 || hilos < 1 || hilos > 256) {
-        std::fprintf(stderr, "de 1 a %d partículas, 0 pasos o más y de 1 a 256 hilos\n", 1 << 24);
+    int pasos_como_poco = medir ? 1 : 0;
+    if (cuantas < 1 || cuantas > 1 << 24 || pasos < pasos_como_poco || hilos < 1 || hilos > hilos_como_mucho) {
+        std::fprintf(stderr, "de 1 a %d partículas y %d o más pasos", 1 << 24, pasos_como_poco);
+        if (en_paralelo) std::fprintf(stderr, ", con hasta %d hilos", hilos_como_mucho);
+        std::fprintf(stderr, "\n");
         return 2;
     }
 
-    Caja caja(partida(cuantas, semilla), lado_para(cuantas), hilos);
     if (medir) {
-        // La primera tanda no se apunta: paga los fallos de página de la primera escritura.
+        // Todas las tandas empiezan en la partida. Si cada una siguiera donde acabó la anterior, el trabajo no
+        // sería el mismo, porque el número de vecinas cambia. La primera no se apunta, porque calienta las cachés.
         for (int tanda = 0; tanda <= 10; ++tanda) {
+            Caja caja(partida(cuantas, semilla), lado_para(cuantas), hilos);
             auto antes = std::chrono::steady_clock::now();
             caja.avanzar(pasos);
             std::chrono::duration<double, std::nano> ns = std::chrono::steady_clock::now() - antes;
@@ -107,6 +113,7 @@ int principal(int argc, char** argv) {
         return 0;
     }
 
+    Caja caja(partida(cuantas, semilla), lado_para(cuantas), hilos);
     caja.avanzar(pasos);
     std::vector<Movil> todas = caja.moviles();
     std::ranges::sort(todas, {}, &Movil::id);

@@ -13,6 +13,15 @@
       }
     },
     {
+      "id": "otros-tamanos",
+      "titulo": "Con 1, 33 y 1000 partículas, que no llenan los bloques, también",
+      "orden": "for partida in '1 500' '33 3000' '1000 300'; do ./exacta $partida 2026; done | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": { "contiene": "5558fb8c8279fc9d54cdbead33b64a286a05c63a882a015ada4359355b457670" }
+      }
+    },
+    {
       "id": "con-fma",
       "titulo": "Con las opciones de siempre, la huella es otra",
       "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -Xcompiler -O2,-ffp-contract=off particulas.cu -o con-fma && ./con-fma 4096 100 2026 | sha256sum",
@@ -25,7 +34,10 @@
       "id": "cuantas-cambian",
       "titulo": "Cuántas partículas cambian después de 1 y de 100 pasos",
       "orden": "for pasos in 1 100; do echo \"$pasos: $(diff <(./exacta 16384 $pasos 2026) <(./con-fma 16384 $pasos 2026) | grep -c '^<') de 16384\"; done",
-      "espera": { "clase": "exito", "salida": { "contiene": "1: 11918 de 16384" } }
+      "espera": {
+        "clase": "exito",
+        "salida": { "patron": "^1: 11918 de 16384\\n100: 16384 de 16384\\n$" }
+      }
     }
   ],
   "determinista": true

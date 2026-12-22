@@ -1,20 +1,20 @@
 {
   "id": "particulas/gpu",
-  "huella": "93f45f01a7615641c96ffb82b631c8d4476321a6610f7a33ab44873ed113bc15",
+  "huella": "7c797ada7cfd0cd0e3a6182a9b5c8808d6e4d3fa5d47d4da1f3f4e03712a7de9",
   "huellas": {
-    "manifiesto": "c29f8a6cabccec72a6e939fa5995ce7559450f8afb49199c7332d09d346f266b",
+    "manifiesto": "55513ff762b25be2980fd51123d6b6a0e9aadf84a52c60d884ba376b137f9c9a",
     "archivos": [
       {
         "nombre": "particulas.cu",
-        "huella": "91371786f2e15d5ddcf0fb37074f56269d325188dd3e6ac1cf31c39ebfbdbc85"
+        "huella": "239b90b85b027e84e3672f6283259c8765253c55a586c2c8a21a01a9c0417928"
       },
       {
         "nombre": "comun.hpp",
-        "huella": "4bbcd496983689905a8f01ba7a6d031a1d0338e543f690538bfb8536adee4043"
+        "huella": "07f365cc3b7ad121cb4eeda9e4578eb3ddcde8db41c64b5f2e12310d27604ee1"
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:27:34.483Z",
+  "ejecutado": "2026-12-22T09:10:03.835Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
@@ -28,6 +28,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472  -\n",
+      "errores": ""
+    },
+    {
+      "id": "otros-tamanos",
+      "orden": "for partida in '1 500' '33 3000' '1000 300'; do ./exacta $partida 2026; done | sha256sum",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5558fb8c8279fc9d54cdbead33b64a286a05c63a882a015ada4359355b457670  -\n",
       "errores": ""
     },
     {

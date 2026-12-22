@@ -8,6 +8,7 @@ const lamina: Lamina = {
   pregunta: '¿Cómo se convierte una tabla de transiciones en un circuito que cambia de estado a cada flanco?',
   omite: [
     'No dibuja cómo arranca en 0. Un circuito de verdad lleva otra entrada que pone los biestables a cero al encender.',
+    'El estado vuelve a la cartulina entera, sin llegar a cada casilla. `mas`, `menos` y d₁ necesitan las dos cifras, y d₀, la suya. Con esos siete cables no se vería nada más.',
     'No dibuja el multiplexor ni las puertas de reserva que harían falta para añadir plazas. Con tres basta con dos biestables.',
     'Supone que las cámaras cambian lejos de los flancos. Como vienen de fuera, en un circuito de verdad pasarían antes por dos biestables cada una.',
   ],

@@ -113,7 +113,11 @@ const FIJOS: readonly Solido[] = [
     en: [-6, 0, 0],
     mide: [16, SUELO, 16],
     material: 'carton',
-    impresos: [{ texto: 'estado siguiente', en: [0, 7], cuerpo: 1 }],
+    impresos: [
+      { texto: 'estado siguiente', en: [-2, -6.8], cuerpo: 1 },
+      { texto: 'e₁', en: [6.4, -6.8], cuerpo: 0.9, letra: 'codigo' },
+      { texto: 'e₀', en: [6.4, 6.8], cuerpo: 0.9, letra: 'codigo' },
+    ],
     aparte: [0, 3, 0],
     turno: 0.6,
   },
@@ -125,7 +129,7 @@ const FIJOS: readonly Solido[] = [
     mide: [6.5, SUELO, 16],
     material: 'carton',
     tono: -0.25,
-    impresos: [{ texto: 'estado', en: [0, 7], cuerpo: 1 }],
+    impresos: [{ texto: 'estado', en: [0, 0], cuerpo: 1 }],
     aparte: [0, 3, 0],
     turno: 0.8,
   },
@@ -205,6 +209,9 @@ function casilla(
 
 const cifra = (numero: number, lugar: 0 | 1): number => Math.floor(numero / 2 ** lugar) % 2;
 
+/** Por dónde entra en la cartulina de la lógica el estado que vuelve. */
+const VUELVE = -1.4;
+
 const ARRIBA = { aparte: [0, 7, 0], turno: 0.3 } as const;
 const HILOS = { aparte: [0, 11, 0], turno: 0 } as const;
 const DEL_RELOJ: DeQuien = { pieza: 'reloj', aparte: [0, 0, 5], turno: 1 };
@@ -241,10 +248,16 @@ function deUnaCifra(
       },
     ),
     ...cable(`d${lugar}-a-e${lugar}`, [alto([0.3, z]), alto([6.7, z])], d, deD),
-    // El estado vuelve a la lógica por detrás o por delante, según la cifra.
+    // El estado vuelve a la lógica por detrás o por delante, según la cifra, y baja hasta su cartulina.
     ...cable(
       `e${lugar}-vuelve`,
-      [alto([8.5, z * 1.4]), alto([8.5, z * 2.3]), alto([-6, z * 2.3]), alto([-6, z * 1.95])],
+      [
+        alto([8.5, z * 1.4]),
+        alto([8.5, z * 2.3]),
+        alto([VUELVE, z * 2.3]),
+        alto([VUELVE, z * 1.7]),
+        [VUELVE, SUELO, z * 1.7],
+      ],
       e,
       deE,
     ),
@@ -268,11 +281,18 @@ export function montaje(estado: Estado): Montaje {
   const deLaBarrera = { pieza: 'barrera', aparte: [0, 2.5, 1], turno: 1 } as const;
   return {
     metros: 0.004,
-    pose: { mira: [0, 0, 2], distancia: 82, grados: -22, altura: 46 },
+    pose: { mira: [-0.3, 2.8, -1.3], distancia: 97, grados: -22, altura: 46 },
     solidos: [
       ...FIJOS,
       ...camara('sube', -5, ahora.sube),
       ...camara('baja', 5, ahora.baja),
+      // La barrera mira la cámara además del estado. Su cable da la vuelta por detrás de todo.
+      ...cable(
+        'sube-a-barrera',
+        [alto([-20.5, -5]), alto([-20.5, -12]), alto([24.6, -12]), alto([24.6, 5]), alto([21, 5])],
+        ahora.sube,
+        { pieza: 'sube', aparte: [-0.8, 2.5, 0], turno: 1 },
+      ),
       casilla('mas', 'mas', [-11, -4], vista.mas, ARRIBA),
       casilla('menos', 'menos', [-11, 4], vista.menos, ARRIBA),
       ...deUnaCifra(1, estado, vista),

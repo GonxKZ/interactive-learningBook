@@ -1,0 +1,21 @@
+{
+  "id": "del-archivo-al-proceso/entrada",
+  "titulo": "Las direcciones que recibe el enlazador dinámico",
+  "archivos": [
+    "entrada.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Comparar el vector auxiliar con readelf",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 entrada.c -o entrada && setarch -R ./entrada && readelf -hW entrada | grep Entry && readelf -lW entrada | grep PHDR",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "AT_ENTRY"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

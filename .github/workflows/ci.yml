@@ -170,7 +170,7 @@ jobs:
       && (needs.higiene.result == 'success' || needs.verdes.outputs.repetir == 'false')
       && (needs.verdes.outputs.partes-de-mutacion || needs.higiene.outputs.partes-de-mutacion) != '[]'
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:

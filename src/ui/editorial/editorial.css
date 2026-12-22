@@ -640,6 +640,8 @@
   .ed-comparativa-marco {
     position: relative;
     overflow-x: auto;
+    /* Lo más ancha que puede ser la primera columna, que no se mueve y taparía la celda a la que se llega. */
+    scroll-padding-inline-start: min(14rem, 42vw);
     overscroll-behavior-x: contain;
     border: var(--trazo) solid var(--linea);
     border-radius: var(--radio);

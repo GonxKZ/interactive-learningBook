@@ -1,8 +1,10 @@
 /**
  * Los programas que se tocan, en Chrome: cada pieza de cada disección del libro se puede abrir tocándola,
  * su papelito cabe en la ventana sin taparla, y todo se hace también con el teclado, sin JavaScript y en
- * papel. En los seis anchos y los dos temas.
+ * papel. Las disecciones salen de su carpeta: la que se escriba mañana se prueba sin apuntarla aquí.
  */
+import { readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
@@ -10,7 +12,7 @@ import { escaparate } from '../editorial/escaparate.ts';
 import { abrirConModulos } from './modulos.ts';
 
 // Dibujar la muestra levanta un servidor de Vite: una vez por archivo, y las pruebas en fila.
-test.describe.configure({ mode: 'serial' });
+test.describe.configure({ mode: 'default' });
 let cuerpo = '';
 test.beforeAll(async () => {
   test.setTimeout(120_000);
@@ -18,17 +20,38 @@ test.beforeAll(async () => {
 });
 
 const ANCHOS = [320, 390, 768, 1024, 1440, 1920] as const;
+const DISECCIONES = readdirSync(fileURLToPath(new URL('../../contenido/disecciones', import.meta.url)))
+  .filter((archivo) => archivo.endsWith('.ts'))
+  .map((archivo) => archivo.replace(/\.ts$/u, ''));
+const EUCLIDES = 'dis-bucle-de-euclides';
 const MODULO = `<script type="module">import '#ui/anatomia/diseccion-viva.ts';</script>`;
 
-async function abrir(pagina: Page, ancho = 1024, html = cuerpo): Promise<void> {
+interface Pagina {
+  readonly ancho?: number;
+  readonly html?: string;
+  /** La única disección que se deja en la página, o `todas`. Con las demás delante, medir tarda mucho más. */
+  readonly sola?: string;
+}
+
+/** La muestra con una sola de sus disecciones. */
+function dejar(html: string, id: string): string {
+  if (id === 'todas') return html;
+  const [cabeza = '', ...figuras] = html.split(/(?=<figure class="diseccion")/u);
+  return `${cabeza}${figuras.find((figura) => figura.includes(`data-diseccion="${id}"`)) ?? ''}`;
+}
+
+async function abrir(
+  pagina: Page,
+  { ancho = 1024, html = cuerpo, sola = EUCLIDES }: Pagina = {},
+): Promise<void> {
   await pagina.setViewportSize({ width: ancho, height: 900 });
-  await abrirConModulos(pagina, `${html}${MODULO}`);
+  await abrirConModulos(pagina, `${dejar(html, sola)}${MODULO}`);
   await pagina.waitForFunction(() => customElements.get('diseccion-viva') !== undefined);
   await pagina.addStyleTag({ content: '.papelito { animation: none !important; }' });
 }
 
 const abierto = (pagina: Page) => pagina.locator('.papelito:popover-open');
-const bucle = (pagina: Page) => pagina.locator('[data-diseccion="dis-bucle-de-euclides"]');
+const bucle = (pagina: Page) => pagina.locator(`[data-diseccion="${EUCLIDES}"]`);
 const trozo = (pagina: Page, pieza: string) =>
   bucle(pagina).locator(`.trozo[data-pieza="${pieza}"]:not([data-repetida])`);
 const nombre = (pagina: Page) => abierto(pagina).locator('.papelito__nombre [data-nombre]');
@@ -38,25 +61,30 @@ interface Fallo {
   readonly problema: string;
 }
 
-/** Toca cada pieza por una de sus letras, o por su llave, y mira dónde ha caído el papelito. */
+/**
+ * Toca cada pieza por una de sus letras, o por su llave, y mira dónde ha caído el papelito. A la que está
+ * cubierta del todo por sus partes se llega desde una de ellas, por «Dentro de».
+ */
 async function tocarlasTodas(pagina: Page): Promise<readonly Fallo[]> {
-  return pagina.evaluate(async () => {
+  return pagina.evaluate(() => {
     const fallos: Fallo[] = [];
-    const cuadro = () =>
-      new Promise((listo) => {
-        requestAnimationFrame(() => setTimeout(listo));
-      });
-    /** Un punto en el que la pieza es la más honda de las que hay. */
-    const puntoDe = (figura: Element, pieza: string): { x: number; y: number } | null => {
+    /** El primer punto de la pieza que se ve y en el que hay algo que `vale`. */
+    const puntoDe = (
+      figura: Element,
+      pieza: string,
+      vale: (tocado: Element, suyo: Element) => boolean,
+    ): Element | null => {
       const suyos = [...figura.querySelectorAll<HTMLElement>('[data-pieza]')].filter(
         (uno) => uno.dataset['pieza'] === pieza,
       );
       for (const uno of suyos) {
+        uno.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
         for (const caja of uno.getClientRects()) {
-          for (let x = caja.left + 2; x < caja.right; x += 3) {
-            const y = caja.top + caja.height / 2;
-            const honda = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-pieza]');
-            if (honda?.dataset['pieza'] === pieza) return { x, y };
+          for (let x = Math.max(0, caja.left) + 2; x < Math.min(innerWidth, caja.right); x += 3) {
+            const tocado = document
+              .elementFromPoint(x, caja.top + caja.height / 2)
+              ?.closest<HTMLElement>('[data-pieza]');
+            if (tocado !== null && tocado !== undefined && vale(tocado, uno)) return tocado;
           }
         }
       }
@@ -71,22 +99,23 @@ async function tocarlasTodas(pagina: Page): Promise<readonly Fallo[]> {
         const anotar = (problema: string): void => {
           fallos.push({ pieza: `${figura.id}#${pieza}`, problema });
         };
-        const marco = figura.querySelector('.diseccion__marco');
-        if (marco !== null) marco.scrollLeft = 0;
-        let punto = puntoDe(figura, pieza);
-        if (punto === null && marco !== null) {
-          marco.scrollLeft = marco.scrollWidth;
-          punto = puntoDe(figura, pieza);
-        }
-        if (punto === null) {
+        const tocado =
+          puntoDe(figura, pieza, (hay) => hay.getAttribute('data-pieza') === pieza) ??
+          puntoDe(figura, pieza, (hay, suyo) => suyo.contains(hay));
+        if (tocado === null) {
           anotar('no hay dónde tocarla');
           continue;
         }
-        document
-          .elementFromPoint(punto.x, punto.y)
-          ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-        await cuadro();
-        const papel = document.querySelector<HTMLElement>('.papelito:popover-open');
+        tocado.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        let papel = document.querySelector<HTMLElement>('.papelito:popover-open');
+        for (
+          let salidas = 0;
+          papel !== null && papel.dataset['nota'] !== pieza && salidas < 9;
+          salidas += 1
+        ) {
+          papel.querySelector<HTMLElement>('[data-dentro] a')?.click();
+          papel = document.querySelector<HTMLElement>('.papelito:popover-open');
+        }
         if (papel?.dataset['nota'] !== pieza) {
           anotar(`se ha abierto «${papel?.dataset['nota'] ?? 'nada'}»`);
           continue;
@@ -96,8 +125,12 @@ async function tocarlasTodas(pagina: Page): Promise<readonly Fallo[]> {
           anotar('el papelito se sale de la ventana');
         if (papel.scrollWidth > papel.clientWidth) anotar('el papelito se desborda por un lado');
         if (suyo.height < 80 && papel.scrollHeight > papel.clientHeight) anotar('el papelito es una rendija');
-        const elegida = figura.querySelector('.trozo[data-elegida]')?.getBoundingClientRect();
-        if (elegida !== undefined && suyo.top < elegida.bottom - 1 && elegida.top + 1 < suyo.bottom)
+        // Lo que es más alto que media ventana no se puede ver entero con la nota delante.
+        const elegida = (
+          tocado.closest('.trozo[data-elegida]') ?? figura.querySelector('.trozo[data-elegida]')
+        )?.getBoundingClientRect();
+        const cabe = elegida !== undefined && elegida.height <= innerHeight / 2;
+        if (cabe && suyo.top < elegida.bottom - 1 && elegida.top + 1 < suyo.bottom)
           anotar('el papelito tapa la pieza');
         const siguiente = figura.querySelector<HTMLElement>('.trozo');
         siguiente?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
@@ -109,15 +142,90 @@ async function tocarlasTodas(pagina: Page): Promise<readonly Fallo[]> {
   });
 }
 
-for (const tema of ['light', 'dark'] as const) {
-  for (const ancho of ANCHOS) {
-    test(`cada pieza se abre al tocarla y su papelito cabe, a ${ancho} px en ${tema}`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme: tema });
-      await abrir(page, ancho);
-      expect(await tocarlasTodas(page)).toEqual([]);
+for (const id of DISECCIONES) {
+  test(`${id}: cada pieza se abre al tocarla y su papelito cabe, en seis anchos y al 200 %`, async ({
+    page,
+  }) => {
+    test.setTimeout(300_000);
+    await abrir(page, { sola: id });
+    const fallos: Record<string, readonly Fallo[]> = {};
+    for (const width of ANCHOS) {
+      await page.setViewportSize({ width, height: 900 });
+      fallos[`${width} px`] = await tocarlasTodas(page);
+    }
+    await page.setViewportSize({ width: 1024, height: 900 });
+    await page.addStyleTag({ content: ':root { font-size: 200%; }' });
+    fallos['200 %'] = await tocarlasTodas(page);
+    expect(Object.entries(fallos).filter(([, suyos]) => suyos.length > 0)).toEqual([]);
+  });
+
+  test(`${id}: con el teclado, la flecha izquierda sale de cada pieza a la misma que «Dentro de»`, async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    await abrir(page, { sola: id });
+    const fallos = await page.evaluate(() => {
+      const malas: string[] = [];
+      const pulsar = (tecla: string): void => {
+        document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: tecla, bubbles: true }));
+      };
+      for (const figura of document.querySelectorAll('.diseccion[id]')) {
+        for (const trozo of figura.querySelectorAll<HTMLElement>('.trozo:not([data-repetida])')) {
+          const pieza = trozo.dataset['pieza'] ?? '';
+          trozo.focus();
+          pulsar('Enter');
+          const papel = document.querySelector('.papelito:popover-open');
+          const enlace = papel?.querySelector<HTMLElement>('[data-dentro]:not([hidden]) a');
+          // La de más afuera no está dentro de ninguna, y la flecha la deja donde está.
+          const fuera = trozo.parentElement?.closest('.trozo') === null ? pieza : enlace?.dataset['ir'];
+          pulsar('ArrowLeft');
+          const enfocada = document.activeElement?.getAttribute('data-pieza') ?? 'ninguna';
+          if (enfocada !== fuera) malas.push(`${figura.id}#${pieza}: ha ido a «${enfocada}»`);
+          pulsar('Escape');
+        }
+      }
+      return malas;
     });
-  }
+    expect(fallos).toEqual([]);
+  });
+
+  test(`${id}: cerrada y abierta, sin fallos de accesibilidad en los dos temas`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await abrir(page, { sola: id });
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+      const revisar = () => new AxeBuilder({ page }).include('.diseccion').analyze();
+      expect((await revisar()).violations).toEqual([]);
+      await page.locator('.trozo:not([data-repetida])').last().click();
+      await expect(abierto(page)).toHaveCount(1);
+      expect((await revisar()).violations).toEqual([]);
+      await page.keyboard.press('Escape');
+      await expect(abierto(page)).toHaveCount(0);
+    }
+  });
 }
+
+test.describe('con el dedo', () => {
+  test.use({ hasTouch: true });
+
+  test('desde el trozo que se toca se sale a la pieza que lo rodea ahí', async ({ page }) => {
+    await abrir(page, { ancho: 390, sola: 'dis-primer-programa' });
+    // La segunda vez que sale `ANCHO`, está en el tamaño de `fila` y no en el `#define`.
+    const programa = page.locator('[data-diseccion="dis-primer-programa"]');
+    const ancho = programa.locator('.trozo[data-pieza="ancho"]');
+    const rodea = abierto(page).locator('[data-dentro] a');
+    await ancho.nth(1).tap();
+    await expect(abierto(page)).toHaveAttribute('data-nota', 'ancho');
+    await expect(rodea).toHaveAttribute('data-ir', 'main/once');
+    await rodea.tap();
+    await expect(abierto(page)).toHaveAttribute('data-nota', 'main/once');
+    await expect(programa.locator('.trozo[data-pieza="main/once"]')).toHaveAttribute('data-elegida');
+    await programa.locator('.trozo[data-pieza="main/once"] .trozo[data-pieza="ancho"]').tap();
+    await expect(abierto(page)).toHaveAttribute('data-nota', 'ancho');
+    await ancho.nth(1).tap();
+    await expect(abierto(page)).toHaveCount(0);
+  });
+});
 
 test('tocar una pieza la abre, marca las que están unidas a ella y tocarla otra vez la cierra', async ({
   page,
@@ -160,7 +268,7 @@ test('tocar fuera lo cierra, y tocar dentro del papelito no', async ({ page }) =
 test('un papelito largo se desplaza por dentro y conserva por dónde ibas al mover la página', async ({
   page,
 }) => {
-  await abrir(page, 320);
+  await abrir(page, { ancho: 320 });
   await page.setViewportSize({ width: 320, height: 420 });
   await trozo(page, 'bucle/dividir').click();
   const leido = () => abierto(page).evaluate((nota) => nota.scrollTop);
@@ -226,23 +334,6 @@ test('una pieza se llama como dice su nota y como está escrita', async ({ page 
   );
 });
 
-test('cerrado y abierto, sin fallos de accesibilidad en los dos temas', async ({ page }) => {
-  for (const colorScheme of ['light', 'dark'] as const) {
-    await page.emulateMedia({ colorScheme });
-    await abrir(page);
-    const revisar = () => new AxeBuilder({ page }).include('.diseccion').analyze();
-    expect((await revisar()).violations).toEqual([]);
-    await trozo(page, 'bucle/condicion').click();
-    expect((await revisar()).violations).toEqual([]);
-  }
-});
-
-test('con la letra al 200 % cada pieza se sigue abriendo entera', async ({ page }) => {
-  await abrir(page, 1024);
-  await page.addStyleTag({ content: ':root { font-size: 200%; }' });
-  expect(await tocarlasTodas(page)).toEqual([]);
-});
-
 test('sin JavaScript y en papel, todas las notas se leen debajo del programa', async ({ browser }) => {
   const contexto = await browser.newContext({ javaScriptEnabled: false });
   const page = await contexto.newPage();
@@ -267,7 +358,7 @@ test('al imprimir se cierra el papelito y salen todas las notas', async ({ page 
 });
 
 test('el libro recoge el papelito antes de pasar la hoja', async ({ page }) => {
-  await abrir(page, 1024, cuerpo.replace('<main>', '<main data-libro>'));
+  await abrir(page, { html: cuerpo.replace('<main>', '<main data-libro>') });
   await trozo(page, 'bucle/while').click();
   await expect(abierto(page)).toHaveCount(1);
   await page.evaluate(() => {
@@ -277,7 +368,7 @@ test('el libro recoge el papelito antes de pasar la hoja', async ({ page }) => {
 });
 
 test('la que solo está en el plan deja su sitio sin enseñar su identificador', async ({ page }) => {
-  await abrir(page);
+  await abrir(page, { sola: 'todas' });
   const pendiente = page.locator('[data-en-obras]');
   await expect(pendiente).toContainText('Aquí irá un programa para tocar pieza a pieza');
   await expect(pendiente).not.toContainText('dis-');

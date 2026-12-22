@@ -76,14 +76,17 @@ if (alcance !== null && obra !== undefined) {
     </ul>
   )}
   <p class="papelito__pie">
-    {madre !== undefined && (
-      <span>
-        Dentro de{' '}
-        <a href={`#${idDe(madre.id)}`} data-ir={madre.id}>
-          <Marcado texto={madre.nombre} />
-        </a>
-      </span>
-    )}
+    {/* Al tocar un trozo, aquí se dice qué pieza lo rodea en ese sitio. */}
+    <span data-dentro hidden={madre === undefined}>
+      {madre !== undefined && (
+        <>
+          Dentro de{' '}
+          <a href={`#${idDe(madre.id)}`} data-ir={madre.id}>
+            <Marcado texto={madre.nombre} />
+          </a>
+        </>
+      )}
+    </span>
     <span>
       {FICHAS_EPISTEMICAS[categoria].etiqueta}
       {cita !== undefined && obra !== undefined && (

@@ -70,4 +70,4 @@ Para verlo sin construir el sitio:
 pnpm exec vitest run src/ui/anatomia/disecciones.prueba.ts
 ```
 
-Las pruebas de `pruebas/navegador/disecciones.navegador.ts` tocan cada pieza en Chrome, en seis anchos y los dos temas. Fallan si una pieza no tiene ninguna letra donde tocarla o si su papelito se sale de la ventana o la tapa. Una pieza que ocupa lo mismo que sus partes no tiene dónde tocarse: dale una letra propia, como un paréntesis o un signo, o líneas enteras, y tendrá su llave en el margen.
+Las pruebas de `pruebas/navegador/disecciones.navegador.ts` tocan en Chrome cada pieza de todas las disecciones de la carpeta, en seis anchos y con la letra al 200 %. La que escribas entra sola. Fallan si a una pieza no se llega tocando o si su papelito se sale de la ventana o la tapa. A una pieza que está cubierta del todo por sus partes se llega desde la nota de cualquiera de ellas, por «Dentro de», y por ahí se sube hasta la de más afuera. Con el teclado hace lo mismo la flecha izquierda. Si es de las que hay que ver, dale una letra propia, como un paréntesis o un signo, o líneas enteras, y tendrá su llave en el margen.

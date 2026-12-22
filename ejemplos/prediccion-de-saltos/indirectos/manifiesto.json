@@ -1,0 +1,32 @@
+{
+  "id": "prediccion-de-saltos/indirectos",
+  "titulo": "Llamar por un puntero a la misma función o a cuatro",
+  "archivos": ["ordenes.c", "medir.c"],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Compilar y medir",
+      "orden": "gcc -std=c23 -Wall -O2 ordenes.c medir.c -o ordenes && ./ordenes",
+      "espera": {
+        "clase": "exito",
+        "salida": { "patron": "siempre la misma +1\\.\\d\\d ns(.|\\n)*cuatro, al azar +[56]\\.\\d\\d ns" }
+      }
+    },
+    {
+      "id": "otro-sitio",
+      "titulo": "Las mismas funciones, colocadas en otras direcciones",
+      "orden": "gcc -std=c23 -O2 -falign-functions=2 ordenes.c medir.c -o juntas && for p in ordenes juntas; do echo \"$p\"; nm $p | grep -E ' (suma|mezcla|triplica|voltea)$'; ./$p | grep turnos; done",
+      "espera": {
+        "clase": "exito",
+        "salida": { "patron": "turnos +7\\.\\d\\d ns(.|\\n)*turnos +[12]\\.\\d\\d ns" }
+      }
+    },
+    {
+      "id": "bucle",
+      "titulo": "El bucle, en ensamblador",
+      "orden": "objdump -d -M intel --no-show-raw-insn --no-addresses --disassemble=aplica ordenes | sed -n '/^<aplica>:/,/ret/p' | grep -v nop",
+      "espera": { "clase": "exito", "salida": { "contiene": "call" } }
+    }
+  ],
+  "determinista": false
+}

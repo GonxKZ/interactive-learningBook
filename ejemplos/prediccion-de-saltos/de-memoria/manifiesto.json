@@ -1,0 +1,17 @@
+{
+  "id": "prediccion-de-saltos/de-memoria",
+  "titulo": "Veinte pasadas seguidas por los mismos números",
+  "archivos": ["filtrar.c", "repetir.c"],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Compilar y medir",
+      "orden": "gcc -std=c23 -Wall -O2 filtrar.c repetir.c -o repetir && ./repetir",
+      "espera": {
+        "clase": "exito",
+        "salida": { "patron": "\\n +1000 +3\\.\\d\\d ns +1\\.\\d\\d ns( +0\\.\\d\\d ns){2}\\n(.|\\n)*\\n 256000( +3\\.\\d\\d ns){4}$" }
+      }
+    }
+  ],
+  "determinista": false
+}

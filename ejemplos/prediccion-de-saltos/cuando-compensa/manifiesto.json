@@ -1,0 +1,23 @@
+{
+  "id": "prediccion-de-saltos/cuando-compensa",
+  "titulo": "Dividir siempre o preguntar antes",
+  "archivos": ["repartos.c", "medir.c"],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Compilar y medir",
+      "orden": "gcc -std=c23 -Wall -O1 repartos.c medir.c -o repartos && ./repartos",
+      "espera": {
+        "clase": "exito",
+        "salida": { "patron": "\\n +0 % +0\\.\\d\\d ns +1\\.\\d\\d ns\\n(.|\\n)*\\n +50 % +3\\.\\d\\d ns +1\\.\\d\\d ns\\n" }
+      }
+    },
+    {
+      "id": "bucles",
+      "titulo": "Los dos bucles, en ensamblador",
+      "orden": "for f in con_salto sin_salto; do objdump -d -M intel --no-show-raw-insn --no-addresses --disassemble=$f repartos | sed -n \"/^<$f>:/,/ret/p\" | grep -v nop; echo; done",
+      "espera": { "clase": "exito", "salida": { "contiene": "cmov" } }
+    }
+  ],
+  "determinista": false
+}

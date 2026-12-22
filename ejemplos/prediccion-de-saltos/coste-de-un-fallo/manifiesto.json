@@ -1,0 +1,23 @@
+{
+  "id": "prediccion-de-saltos/coste-de-un-fallo",
+  "titulo": "Lo que cuesta un fallo, contado en ciclos",
+  "archivos": ["saltos.c", "medir.c"],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Compilar y medir",
+      "orden": "gcc -std=c23 -Wall -O2 saltos.c medir.c -o coste && ./coste",
+      "espera": {
+        "clase": "exito",
+        "salida": { "patron": "un ciclo: 0\\.2\\d ns(.|\\n)*de un registro +\\d\\.\\d +1\\d\\.\\d +1\\d\\n" }
+      }
+    },
+    {
+      "id": "bucles",
+      "titulo": "Los dos bucles, en ensamblador",
+      "orden": "for f in de_un_registro de_la_memoria; do objdump -d -M intel --no-show-raw-insn --no-addresses --disassemble=$f coste | sed -n \"/^<$f>:/,/ret/p\" | grep -v nop; echo; done",
+      "espera": { "clase": "exito", "salida": { "contiene": "test" } }
+    }
+  ],
+  "determinista": false
+}

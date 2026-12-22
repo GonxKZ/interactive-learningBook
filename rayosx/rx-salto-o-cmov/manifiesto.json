@@ -1,0 +1,57 @@
+{
+  "id": "rx-salto-o-cmov",
+  "titulo": "El mismo if con salto, sin salto y de dieciséis en dieciséis",
+  "archivo": "sumar.c",
+  "capas": [
+    {
+      "id": "sin-salto",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O1 -masm=intel -fcf-protection=none"
+    },
+    {
+      "id": "con-salto",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O1 -fno-if-conversion -fno-if-conversion2 -masm=intel -fcf-protection=none"
+    },
+    {
+      "id": "vectorizado",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2 -masm=intel -fcf-protection=none"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "sin-salto",
+      "de": "suma += v[i]",
+      "contiene": "cmovs",
+      "texto": "La suma ya está hecha en un registro aparte. `cmovs` la copia al acumulador si el número tenía encendido el bit más alto, y si no, lo deja como estaba. Se ejecuta siempre."
+    },
+    {
+      "capa": "sin-salto",
+      "de": "if (v[i] >= 128)",
+      "contiene": "test",
+      "texto": "`test` mira el bit más alto del byte. En los números de 128 en adelante está a uno."
+    },
+    {
+      "capa": "con-salto",
+      "de": "if (v[i] >= 128)",
+      "contiene": "jns",
+      "texto": "Aquí sí hay un salto que depende del número. Si el bit más alto está apagado, se va a la vuelta siguiente sin sumar."
+    },
+    {
+      "capa": "vectorizado",
+      "de": "if (v[i] >= 128)",
+      "contiene": "pcmpgtb",
+      "texto": "Compara dieciséis bytes a la vez y deja en cada uno todo unos o todo ceros. Es una máscara."
+    },
+    {
+      "capa": "vectorizado",
+      "de": "suma += v[i]",
+      "contiene": "pand",
+      "texto": "Con la máscara, los números pequeños se convierten en 0 y se pueden sumar todos sin preguntar."
+    }
+  ]
+}

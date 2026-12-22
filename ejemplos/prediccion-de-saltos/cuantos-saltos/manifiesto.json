@@ -1,0 +1,17 @@
+{
+  "id": "prediccion-de-saltos/cuantos-saltos",
+  "titulo": "De un salto a otro, con más y más saltos",
+  "archivos": ["cadena.s", "medir.c"],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Compilar con cada número de saltos y medir",
+      "orden": "for n in 512 1024 1536 2048 4096 6144 7168 8192 9216 10240 12288; do gcc -std=c23 -Wall -O1 -DSALTOS=$n -Wa,--defsym,SALTOS=$n medir.c cadena.s -o saltos && ./saltos; done",
+      "espera": {
+        "clase": "exito",
+        "salida": { "patron": " 1024 saltos: 0\\.\\d\\d ns(.|\\n)* 12288 saltos: [23]\\.\\d\\d ns" }
+      }
+    }
+  ],
+  "determinista": false
+}

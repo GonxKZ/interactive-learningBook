@@ -1,0 +1,40 @@
+{
+  "id": "prediccion-de-saltos/ordenado",
+  "titulo": "La suma de los grandes, con cuatro maneras de compilarla",
+  "archivos": ["sumar.c", "medir.c"],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Compilar y medir con -O2",
+      "orden": "gcc -std=c23 -Wall -O2 sumar.c medir.c -o sumar && ./sumar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^desordenados: 0\\.[23]\\d ns por número, suma 95\\d+\\nordenados: +0\\.[23]\\d ns por número, suma 95\\d+$"
+        }
+      }
+    },
+    {
+      "id": "otras-opciones",
+      "titulo": "Con -O1, y con -O1 sin dejar que quite el salto",
+      "orden": "gcc -std=c23 -O1 sumar.c medir.c -o sin-salto && ./sin-salto; echo; gcc -std=c23 -O1 -fno-if-conversion -fno-if-conversion2 sumar.c medir.c -o con-salto && ./con-salto",
+      "espera": {
+        "clase": "exito",
+        "salida": { "patron": "desordenados: 0\\.5\\d ns(.|\\n)*desordenados: 3\\.\\d\\d ns(.|\\n)*ordenados: +0\\.[45]\\d ns" }
+      }
+    },
+    {
+      "id": "bucles",
+      "titulo": "Los dos bucles, en ensamblador",
+      "orden": "for p in sin-salto con-salto; do echo \"$p\"; objdump -d -M intel --no-show-raw-insn --no-addresses --disassemble=suma_grandes $p | sed -n '/^<suma_grandes>:/,/ret/p' | grep -v nop; echo; done",
+      "espera": { "clase": "exito", "salida": { "contiene": "cmov" } }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "for o in -O1 -O2; do echo \"clang $o\"; clang -std=c23 $o sumar.c medir.c -o otro && ./otro; done",
+      "espera": { "clase": "exito", "salida": { "contiene": "clang -O2" } }
+    }
+  ],
+  "determinista": false
+}

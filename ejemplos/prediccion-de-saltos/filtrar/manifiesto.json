@@ -1,0 +1,34 @@
+{
+  "id": "prediccion-de-saltos/filtrar",
+  "titulo": "El mismo filtro, con los números en otro orden",
+  "archivos": ["filtrar.c", "medir.c"],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Compilar y medir",
+      "orden": "gcc -std=c23 -Wall -O2 filtrar.c medir.c -o filtrar && ./filtrar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^desordenados: 3\\.\\d\\d ns por número, 499057 copiados\\nordenados: +0\\.[67]\\d ns por número, 499057 copiados$"
+        }
+      }
+    },
+    {
+      "id": "bucle",
+      "titulo": "El bucle, en ensamblador",
+      "orden": "objdump -d -M intel --no-show-raw-insn --no-addresses --disassemble=filtrar filtrar | sed -n '/^<filtrar>:/,/ret/p' | grep -v nop",
+      "espera": { "clase": "exito", "salida": { "contiene": "jns" } }
+    },
+    {
+      "id": "con-clang",
+      "titulo": "Con Clang, y con Clang viendo los dos archivos a la vez",
+      "orden": "clang -std=c23 -O2 filtrar.c medir.c -o por-separado && ./por-separado; echo; clang -std=c23 -O2 -flto filtrar.c medir.c -o juntos && ./juntos",
+      "espera": {
+        "clase": "exito",
+        "salida": { "patron": "desordenados: 3\\.\\d\\d ns(.|\\n)*desordenados: 0\\.\\d\\d ns" }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,33 @@
+{
+  "id": "prediccion-de-saltos/sin-saltos",
+  "titulo": "La misma suma, con una máscara en lugar de un `if`",
+  "archivos": [
+    "sumar.c",
+    "medir.c"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Compilar sin dejar que GCC quite saltos y medir",
+      "orden": "gcc -std=c23 -Wall -O1 -fno-if-conversion -fno-if-conversion2 sumar.c medir.c -o sumar && ./sumar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^desordenados: 0\\.\\d\\d ns por número, suma 95568952\\nordenados: +0\\.\\d\\d ns por número, suma 95568952$"
+        }
+      }
+    },
+    {
+      "id": "bucle",
+      "titulo": "El bucle, en ensamblador",
+      "orden": "objdump -d -M intel --no-show-raw-insn --no-addresses --disassemble=suma_grandes sumar | sed -n '/^<suma_grandes>:/,/ret/p' | grep -v nop",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cmovns"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

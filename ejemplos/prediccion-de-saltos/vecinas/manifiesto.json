@@ -1,0 +1,23 @@
+{
+  "id": "prediccion-de-saltos/vecinas",
+  "titulo": "El `if` de las partículas, con salto y sin él",
+  "archivos": ["fuerzas.c", "medir.c"],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Compilar con dos compiladores y medir",
+      "orden": "for c in gcc clang; do echo $c; $c -std=c23 -O2 -ffp-contract=off fuerzas.c medir.c -o fuerzas && ./fuerzas; done",
+      "espera": {
+        "clase": "exito",
+        "salida": { "patron": "^gcc\\ncerca: 35\\.\\d % de las parejas\\ncon salto: [4-7]\\.\\d\\d ns por pareja, mismos bits\\nsin salto: [4-7]\\.\\d\\d ns por pareja, mismos bits\\ncon máximo: 1\\.\\d\\d ns por pareja, mismos bits\\nclang\\n" }
+      }
+    },
+    {
+      "id": "preguntas",
+      "titulo": "Con qué instrucción pregunta cada uno si está cerca",
+      "orden": "gcc -std=c23 -O2 -ffp-contract=off -c fuerzas.c -o gcc.o; clang -std=c23 -O2 -ffp-contract=off -c fuerzas.c -o clang.o; for o in gcc.o clang.o; do for f in con_salto sin_salto con_maximo; do echo \"$o $f: $(objdump -d -M intel --no-show-raw-insn --no-addresses --disassemble=$f $o | grep -Eo '\\b(comiss|cmpltp?ss?|cmpltps|maxss)\\b' | sort -u | tr '\\n' ' ')\"; done; done",
+      "espera": { "clase": "exito", "salida": { "contiene": "maxss" } }
+    }
+  ],
+  "determinista": false
+}

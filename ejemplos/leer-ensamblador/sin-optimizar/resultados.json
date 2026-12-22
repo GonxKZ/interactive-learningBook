@@ -1,0 +1,40 @@
+{
+  "id": "leer-ensamblador/sin-optimizar",
+  "huella": "321ff56e5d3997aa0e6201ddeb9fbde138077a110aff3ac341e2a32338d32b4a",
+  "huellas": {
+    "manifiesto": "d335cd36341874eecfdd90a5276a960a6519d18751a108ee6dbb637da3925d82",
+    "archivos": [
+      {
+        "nombre": "suma.c",
+        "huella": "b3b686b2472906122e203c75ab3ca483abcd798ec6588c2631c14d7b272081db"
+      },
+      {
+        "nombre": "medir.c",
+        "huella": "1955d7ad0e2c4dce65222bc1ebdb2bdd52012e471a7e6da3583c874066c9b668"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:38:57.397Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cuantas",
+      "orden": "for o in O0 O2; do gcc -std=c23 -$o -fcf-protection=none -c suma.c -o suma-$o.o; echo \"-$o: $(llvm-objdump -d --no-show-raw-insn suma-$o.o | grep -P '^ *[0-9a-f]+:' | grep -vc nop) instrucciones\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-O0: 20 instrucciones\n-O2: 11 instrucciones\n",
+      "errores": ""
+    },
+    {
+      "id": "medir",
+      "orden": "for o in O0 O2; do gcc -std=gnu23 -O2 -Wall -Wextra medir.c suma-$o.o -o medir-$o && printf \"%s: \" -$o && ./medir-$o; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-O0: 0.84 ns por número\n-O2: 0.39 ns por número\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "tipo-efectivo-y-aliasing/en-la-gpu",
+  "titulo": "La misma función, traducida para la tarjeta gráfica",
+  "archivos": ["supone.cu"],
+  "pasos": [
+    {
+      "id": "ptx",
+      "titulo": "El código intermedio que escribe nvcc para f",
+      "orden": "nvcc -ptx supone.cu -o supone.ptx && sed -n '/^\\.func.* f(/,/^}/p' supone.ptx",
+      "espera": { "clase": "exito", "salida": { "contiene": "ld.global.u32" } }
+    }
+  ],
+  "determinista": true
+}

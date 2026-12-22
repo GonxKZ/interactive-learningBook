@@ -1,0 +1,21 @@
+{
+  "id": "tlb/esta-maquina",
+  "titulo": "Lo que dice Linux de la TLB de la máquina del libro",
+  "archivos": [
+    "mirar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Preguntar a /proc/cpuinfo",
+      "orden": "bash mirar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pcid: no"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

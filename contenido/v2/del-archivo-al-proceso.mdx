@@ -11,7 +11,7 @@
   <Opcion>Unos 16 KiB, lo mismo que el archivo</Opcion>
   <Opcion>Unos 150 KiB, el archivo más una pila pequeña</Opcion>
   <Opcion correcta>Más de 2700 KiB</Opcion>
-  <Opcion>Más de 8000 KiB, porque solo la pila ya tiene 8 MiB</Opcion>
+  <Opcion>Más de 8000 KiB, casi todo pila</Opcion>
   <Respuesta>
   Son 2772 KiB repartidos en 25 tramos. Tres cuartas partes son de la biblioteca de C, que está en otro archivo y de la que el programa solo llama a cinco funciones. A la pila se le permite crecer hasta 8 MiB, pero empieza con 132 KiB.
 
@@ -19,7 +19,7 @@
   </Respuesta>
 </Predice>
 
-Cada línea de esa salida es una región, un tramo de direcciones seguidas con los mismos permisos y el mismo origen. El ejecutable sale en cinco líneas. Otras cinco son de `libc.so.6`, un archivo que nadie nombró al compilar, y cinco más de `ld-linux-x86-64.so.2`, que es otro programa entero metido dentro de tu proceso. Hay un montón, una pila y unas cuantas regiones sin nombre. Lo que se cuenta aquí son direcciones, que no es lo mismo que <T id="memoria-residente">memoria residente</T>, porque de muchas de esas páginas nadie ha leído ni un byte.
+Cada línea que imprime es una región, un tramo de direcciones seguidas con los mismos permisos y el mismo origen. El ejecutable sale en cinco líneas. Otras cinco son de `libc.so.6`, un archivo que nadie nombró al compilar, y cinco más de `ld-linux-x86-64.so.2`, que es otro programa entero metido dentro de tu proceso. Hay un montón, una pila y unas cuantas regiones sin nombre. Lo que se cuenta aquí son direcciones, que no es lo mismo que <T id="memoria-residente">memoria residente</T>, porque de muchas de esas páginas nadie ha leído ni un byte.
 
 Este dibujo repite, llamada a llamada, cómo se formó ese mapa.
 
@@ -39,24 +39,19 @@ La orden que ejecuta el programa lleva delante `setarch -R`, que pide a Linux qu
 
 Hubo un tiempo en que un programa se guardaba como una copia de la memoria y ejecutarlo consistía en volcarla. En cuanto un sistema lleva varios procesos a la vez necesita distinguir, dentro del archivo, qué es código, qué son datos y qué es información para depurar. Para eso se inventaron formatos como a.out y COFF <F id="03-especificacion-2011-drepper-dsohowto" en="§1" />. Linux empezó con a.out, y lo pagó con las bibliotecas. En a.out nadie corregía direcciones al cargar, así que cada biblioteca tenía que estar en el disco tal como iba a usarse, con una dirección fija igual para todos los programas. Alguien tenía que repartir los rangos entre todas las bibliotecas para que no chocaran <F id="03-especificacion-2011-drepper-dsohowto" en="§1.1" />.
 
-El formato que lo sustituyó es ELF, las siglas de *Executable and Linking Format*. Lo publicó UNIX System Laboratories como parte de la ABI de System V, y en <Hito id="ms-1995-tis-elf-format">1995</Hito> un comité de fabricantes lo adoptó para los PC de 32 bits <F id="03-especificacion-1995-tis-elf-1.2" en="prefacio" />. Todo archivo ELF empieza por una cabecera. En ella hay dos números que dicen dónde están dos índices del resto del archivo:
-
-- El *índice de secciones* lo usa el <T id="enlazador" adelanto="el programa que junta los trozos compilados por separado y les da direcciones">enlazador</T>. Es detallado. Dice qué trozo es código, cuál son constantes, cuál es la lista de nombres, y así hasta treinta en el caso de `mapa`.
-- El *índice de segmentos* lo usa quien va a ejecutar el programa. Es breve. Sus entradas principales dicen qué bytes del archivo van a qué dirección y con qué permisos.
-
-La especificación los llama «vistas paralelas» del contenido, una para construir programas y otra para ejecutarlos <F id="03-especificacion-1995-tis-elf-1.2" en="libro I, p. 1-1 y fig. 1-1" />. Las <T id="seccion">secciones</T> ya las conoces de <C id="arranque-sin-sistema" />. Un *segmento de un ELF* es un tramo del archivo que hay que tratar de una pieza al ejecutar, y no tiene nada que ver con la segmentación de memoria de <C id="memoria-virtual" />, aunque se llamen igual.
-
-Estos son los 64 primeros bytes de un programa que solo hace `return 7`, tal como los enseña `xxd`. Toca cualquiera.
+El formato que lo sustituyó es ELF, las siglas de *Executable and Linking Format*. Lo publicó UNIX System Laboratories como parte de la ABI de System V, y en <Hito id="ms-1995-tis-elf-format">1995</Hito> un comité de fabricantes lo adoptó para los PC de 32 bits <F id="03-especificacion-1995-tis-elf-1.2" en="prefacio" />. Todo archivo ELF empieza por una cabecera. Estos son los 64 primeros bytes de un programa que solo hace `return 7`, tal como los enseña `xxd`. Toca cualquiera.
 
 <Diseccion id="dis-cabecera-elf" />
 
-Los dos índices sobreviven juntos en el ejecutable, así que se puede comprobar quién mira cuál. Vamos a estropear la cabecera a propósito. La orden `printf '\0\0' | dd of=hola bs=1 seek=60 conv=notrunc` escribe dos bytes a cero en la posición 60 del archivo `hola` y no toca nada más. En esos dos bytes estaba el número de secciones, y ahora la cabecera dice que no hay ninguna.
+La cabecera dice dónde están dos índices del resto del archivo, el *índice de secciones* y el *índice de segmentos*. En `mapa` el primero tiene treinta entradas y el segundo catorce, y hablan casi de los mismos bytes.
+
+Para saber quién lee cada uno, vamos a estropear la cabecera a propósito. La orden `printf '\0\0' | dd of=hola bs=1 seek=60 conv=notrunc` escribe dos bytes a cero en la posición 60 del archivo `hola` y no toca nada más. En esos dos bytes estaba el número de secciones, y ahora la cabecera dice que no hay ninguna.
 
 <Predice
   id="sin-indice-de-secciones"
   pregunta="`hola` era un programa que imprimía `hola`. Acabamos de borrar de su cabecera cuántas secciones tiene. ¿Qué pasa al ejecutarlo?"
 >
-  <Opcion>Linux se niega a ejecutarlo porque el archivo está estropeado</Opcion>
+  <Opcion>Linux se niega a ejecutarlo</Opcion>
   <Opcion>Empieza y muere con una violación de segmento al buscar `puts`</Opcion>
   <Opcion correcta>Imprime `hola`</Opcion>
   <Respuesta>
@@ -73,6 +68,13 @@ Si en su lugar ponemos a cero el número de segmentos, que está en los bytes 56
 Con el enlazador pasa lo contrario. A un archivo objeto le quitamos el número de secciones y GCC ya no sabe ni qué es:
 
 <Salida ejemplo="del-archivo-al-proceso/sin-indice" paso="enlazar" />
+
+Cada índice tiene su lector:
+
+- El de secciones lo usa el <T id="enlazador" adelanto="el programa que junta los trozos compilados por separado y les da direcciones">enlazador</T>. Es detallado. Dice qué trozo es código, cuál son constantes, cuál es la lista de nombres. Al ejecutar un programa nadie lo abre, y por eso `hola` funciona sin él.
+- El de segmentos lo usa quien va a ejecutar el programa. Es breve. Sus entradas principales dicen qué bytes del archivo van a qué dirección y con qué permisos.
+
+La especificación los llama «vistas paralelas» del contenido, una para construir programas y otra para ejecutarlos <F id="03-especificacion-1995-tis-elf-1.2" en="libro I, p. 1-1 y fig. 1-1" />. Las <T id="seccion">secciones</T> ya las conoces de <C id="arranque-sin-sistema" />. Un *segmento de un ELF* es un tramo del archivo que hay que tratar de una pieza al ejecutar, y no tiene nada que ver con la segmentación de memoria de <C id="memoria-virtual" />, aunque se llamen igual.
 
 ## A qué sección va cada cosa que declaras
 
@@ -103,10 +105,10 @@ La más rara de todas es `.bss`. Hay programas con arrays enormes que empiezan a
 <Codigo ejemplo="del-archivo-al-proceso/ceros" archivo="ceros.c" />
 
 <Predice id="una-particula-distinta" pregunta="Este programa compilado pesa 15 800 bytes. Cambiamos la declaración a `struct particula caja[500000] = {{1, 0}};` para que la primera partícula, y solo ella, empiece con `x` a 1. ¿Cuánto pesa ahora?">
-  <Opcion>15 800 bytes, porque el tamaño del array es el mismo</Opcion>
-  <Opcion>15 804, los cuatro bytes de ese `int`</Opcion>
-  <Opcion>15 808, la partícula entera</Opcion>
-  <Opcion correcta>Más de 4 000 000</Opcion>
+  <Opcion>Lo mismo, 15 800 bytes</Opcion>
+  <Opcion>15 804 bytes</Opcion>
+  <Opcion>15 808 bytes</Opcion>
+  <Opcion correcta>Más de 4 000 000 de bytes</Opcion>
   <Respuesta>
   La frontera entre `.bss` y `.data` va por objetos enteros. En cuanto un byte del array es distinto de cero, el array entero pasa a `.data` y sus cuatro millones de bytes se escriben en el archivo, casi todos ceros.
 
@@ -149,7 +151,7 @@ De las treinta secciones, veintiséis han quedado en cuatro grupos. En el primer
 
 Que las constantes tengan un segmento para ellas es reciente. En 2009, Gustavo Duarte describía los textos entre comillas viviendo en el mismo segmento que el código <F id="03-guia_curso-2009-duarte-anatomy" en="«Finally, we get to the lowest segments of memory»" />, donde sus bytes se podían ejecutar. En nuestro mapa no se puede.
 
-### El error de cambiar un texto entre comillas
+### Cambiar un texto entre comillas
 
 Este programa quiere poner una mayúscula. GCC lo compila con `-Wall -Wextra` y no dice nada.
 
@@ -157,7 +159,7 @@ Este programa quiere poner una mayúscula. GCC lo compila con `-Wall -Wextra` y 
 
 <Predice id="mayuscula" pregunta="¿Qué hace al ejecutarse?">
   <Opcion>Imprime `Hola`</Opcion>
-  <Opcion>Imprime `hola`, porque el cambio se pierde</Opcion>
+  <Opcion>Imprime `hola`</Opcion>
   <Opcion correcta>Muere en la línea 5</Opcion>
   <Respuesta>
   `saludo` es un puntero al texto, y el texto está en `.rodata`, en una página sin permiso de escritura. El procesador no deja escribir, salta un fallo de página y Linux mata al proceso con la señal `SIGSEGV`.
@@ -174,15 +176,9 @@ La versión buena solo cambia la declaración. `char saludo[] = "hola";` declara
 
 Si de verdad quieres un puntero al texto original, decláralo `const char *saludo` y el compilador rechazará la línea 5 antes de que llegue a ejecutarse.
 
-### Una página del archivo puede estar dos veces en la memoria
+### Un segmento de 648 bytes que ocupa dos páginas
 
-Vuelve a la última línea `LOAD`. Mide 648 bytes, menos de la sexta parte de una página, y sin embargo ocupa dos. Empieza en `3d90`, casi al final de una página, y acaba en `4018`, al principio de la siguiente. La cuenta sale con esta fórmula.
-
-<Ecuacion id="ec-paginas-de-un-segmento" />
-
-Fíjate ahora en dónde están los dos últimos segmentos dentro del archivo. El tercero acaba en la posición `2188` y el cuarto empieza en la `2d90`, los dos en la misma página, la que va de `2000` a `3000`. Tienen permisos distintos, así que en la memoria no pueden compartirla. El enlazador podría empezar también página nueva en el archivo, y todos los ejecutables serían un poco más grandes. Prefiere dejarlos juntos y dar al cuarto una dirección 4096 bytes más alta. Quien lo carga proyecta entonces esa página del archivo dos veces, una con `r--` y otra con `rw-`. Para que funcione, la posición en el archivo y la dirección tienen que ser iguales módulo 4096, o sea, acabar en las mismas tres cifras hexadecimales <F id="03-especificacion-1995-tis-elf-1.2" en="libro III, p. A-7 y A-8" />.
-
-Se puede ver con un programa que lee donde no debe.
+Este programa lee donde no debe.
 
 <Codigo ejemplo="del-archivo-al-proceso/dos-veces" archivo="dos.c" />
 
@@ -197,7 +193,13 @@ Se puede ver con un programa que lee donde no debe.
   </Respuesta>
 </Predice>
 
-Las dos líneas del mapa tienen el mismo desplazamiento, `00002000`. En el mapa del principio también hay dos así.
+Vuelve a la última línea `LOAD` de `mapa`. Mide 648 bytes, menos de la sexta parte de una página, y sin embargo ocupa dos. Empieza en `3d90`, casi al final de una página, y acaba en `4018`, al principio de la siguiente. La cuenta sale con esta fórmula.
+
+<Ecuacion id="ec-paginas-de-un-segmento" />
+
+Fíjate ahora en dónde están los dos últimos segmentos dentro del archivo. El tercero acaba en la posición `2188` y el cuarto empieza en la `2d90`, los dos en la misma página, la que va de `2000` a `3000`. Tienen permisos distintos, así que en la memoria no pueden compartirla. El enlazador podría empezar también página nueva en el archivo, y todos los ejecutables serían un poco más grandes. Prefiere dejarlos juntos y dar al cuarto una dirección 4096 bytes más alta. Quien lo carga proyecta entonces esa página del archivo dos veces, una con `r--` y otra con `rw-`. Para que funcione, la posición en el archivo y la dirección tienen que ser iguales módulo 4096, o sea, acabar en las mismas tres cifras hexadecimales <F id="03-especificacion-1995-tis-elf-1.2" en="libro III, p. A-7 y A-8" />.
+
+En el mapa que escribe el programa, esas dos páginas llevan el mismo desplazamiento, `00002000`. En el del principio del capítulo también hay dos así.
 
 Por el otro extremo del segmento pasa algo parecido. `.bss` empieza donde acaba `.data`, a mitad de una página, y en el archivo esos bytes son de otra sección que no debería verse. Este programa enseña doce bytes de `.bss`, y después `xxd` lee las mismas posiciones en el disco. Las tres últimas cifras de una dirección son también las del archivo.
 
@@ -268,7 +270,7 @@ Con el depurador podemos parar un proceso justo cuando `execve` ha terminado, an
   </Respuesta>
 </Predice>
 
-Las regiones son catorce. La última línea de esa salida enseña dónde está el contador de programa. Cae en `ld-linux`, y a `mapa` todavía no le ha tocado.
+Las regiones son catorce. El depurador dice también dónde está el contador de programa. Cae en `ld-linux`, y a `mapa` todavía no le ha tocado.
 
 Al que convierte un ejecutable en memoria lista para funcionar se le llama <Define id="cargador">cargador</Define>. En Linux el trabajo está partido en dos. La primera mitad la hace el núcleo del sistema operativo dentro de `execve`, y acaba aquí. La segunda la hace un programa corriente, sin ningún privilegio, dentro de tu propio proceso.
 
@@ -415,8 +417,8 @@ Un ejecutable que vale en cualquier sitio se puede poner en un sitio cualquiera.
 </Codigo>
 
 <Predice id="cifras-que-se-repiten" pregunta="Lo ejecutamos dos veces seguidas. ¿Qué parte de la dirección de `main` será igual en las dos?">
-  <Opcion>Toda, porque es el mismo ejecutable</Opcion>
-  <Opcion>Ninguna, salvo por casualidad</Opcion>
+  <Opcion>Toda</Opcion>
+  <Opcion>Ninguna</Opcion>
   <Opcion>Las tres primeras cifras</Opcion>
   <Opcion correcta>Las tres últimas cifras</Opcion>
   <Respuesta>

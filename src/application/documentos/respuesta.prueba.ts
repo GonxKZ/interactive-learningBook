@@ -22,6 +22,7 @@ describe('el rango de una petición', () => {
     ['bytes=a-b', { clase: 'entero' }],
     ['bytes=0-9x', { clase: 'entero' }],
     ['lineas=0-9', { clase: 'entero' }],
+    ['kilobytes=0-9', { clase: 'entero' }],
     ['bytes=99999999999999999999-', { clase: 'imposible' }],
   ])('%s', (cabecera, rango) => {
     expect(leerRango(cabecera, 1000)).toEqual(rango);
@@ -41,6 +42,7 @@ describe('la etiqueta', () => {
     ['"x", "abc"', true],
     ['*', true],
     ['"abcd"', false],
+    ['"W/abc"', false],
     ['abc', false],
     ['', false],
   ])('%s', (cabecera, coincide) => {
@@ -64,6 +66,12 @@ describe('la compresión que acepta quien pide', () => {
     ['identity', null],
     ['brotli', null],
     ['gzip;q=0.5, br;q=0.1', 'br'],
+    ['br ; q=0.000, gzip', 'gzip'],
+    ['br;q=0.001', 'br'],
+    ['br;Q=0', null],
+    // Lo que no se entiende no cuenta como permiso.
+    ['br;calidad=1', null],
+    ['x br', null],
   ])('%s', (cabecera, elegida) => {
     expect(codificacionAceptada(cabecera)).toBe(elegida);
   });

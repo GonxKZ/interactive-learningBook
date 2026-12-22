@@ -16,6 +16,7 @@ describe('la dirección de una petición', () => {
 
   it.each([
     ['sin barra inicial', 'a/b'],
+    ['sin barra inicial, aunque al quitarle una letra valga', 'xa/b'],
     ['vacía', ''],
     ['de otro sitio', 'http://127.0.0.1/a'],
     ['de una sola red', '//ejemplo.org/a'],
@@ -29,6 +30,7 @@ describe('la dirección de una petición', () => {
     ['que sube a medias codificada', '/.%2E/a'],
     ['codificada dos veces', '/%252e%252e/a'],
     ['con la barra codificada', '/a%2fb'],
+    ['con la barra codificada en un solo tramo', '/x/a%2fb'],
     ['con la barra codificada tras subir', '/..%2f..%2fetc%2fpasswd'],
     ['con barra invertida', '/a\\b'],
     ['con la barra invertida codificada', '/..%5c..%5cb'],
@@ -72,6 +74,8 @@ describe('el anfitrión de una petición', () => {
     expect(esAnfitrionLocal('localhost', 80)).toBe(true);
     expect(esAnfitrionLocal('127.0.0.1', 80)).toBe(true);
     expect(esAnfitrionLocal('localhost', 4401)).toBe(false);
+    expect(esAnfitrionLocal('ejemplo.org', 80)).toBe(false);
+    expect(esAnfitrionLocal(undefined, 80)).toBe(false);
   });
 
   it.each([

@@ -78,6 +78,8 @@ describe('cómo se entrega cada formato', () => {
     ['svg', 'application/octet-stream'],
     ['constructor', 'application/octet-stream'],
   ])('%s se descarga', (formato, tipo) => {
-    expect(presentacionDe(formato)).toMatchObject({ tipo, descarga: true });
+    const presentacion = presentacionDe(formato);
+    expect(presentacion).toMatchObject({ tipo, descarga: true });
+    expect(presentacion.politica).toMatch(/^sandbox; default-src 'none';/u);
   });
 });

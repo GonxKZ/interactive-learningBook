@@ -11,8 +11,8 @@ const IMPOSIBLE: Rango = { clase: 'imposible' };
 
 /** Un solo trozo (RFC 9110, 14.2). Lo que no se entiende, o pide varios, se contesta con todo. */
 export function leerRango(cabecera: string | undefined, bytes: number): Rango {
-  const partes = /^bytes\s*=\s*(\d*)-(\d*)$/iu.exec(cabecera?.trim() ?? '');
-  const [, primero = '', ultimo = ''] = partes ?? [];
+  const partes = cabecera === undefined ? null : /^bytes\s*=\s*(\d*)-(\d*)$/iu.exec(cabecera);
+  const [primero = '', ultimo = ''] = partes?.slice(1) ?? [];
   if (primero === '' && ultimo === '') return ENTERO;
   if (primero === '') {
     const cuantos = Math.min(Number(ultimo), bytes);
@@ -35,12 +35,15 @@ export function coincideLaEtiqueta(cabecera: string | undefined, etiqueta: strin
 export const CODIFICACIONES = ['br', 'gzip'] as const;
 export type Codificacion = (typeof CODIFICACIONES)[number];
 
+/** `br;q=0.5`: un nombre y, si acaso, su peso (RFC 9110, 12.4.2). Con peso cero no se quiere. */
+const PREFERENCIA = /^([^\s;]+)(?:\s*;\s*q=([\d.]+))?$/iu;
+
 /** `Accept-Encoding`: la primera de las nuestras que sirva, o `null` si hay que mandarlo sin comprimir. */
 export function codificacionAceptada(cabecera: string | undefined): Codificacion | null {
   const admitidas = new Map(
-    lista(cabecera).map((parte): [string, boolean] => {
-      const [nombre = '', ...parametros] = parte.toLowerCase().split(';');
-      return [nombre.trim(), !parametros.some((uno) => /^\s*q\s*=\s*0(?:\.0*)?\s*$/u.test(uno))];
+    lista(cabecera).flatMap((parte): readonly [string, boolean][] => {
+      const [nombre, peso] = PREFERENCIA.exec(parte)?.slice(1) ?? [];
+      return nombre === undefined ? [] : [[nombre.toLowerCase(), Number(peso ?? 1) > 0]];
     }),
   );
   return CODIFICACIONES.find((una) => admitidas.get(una) ?? admitidas.get('*') ?? false) ?? null;

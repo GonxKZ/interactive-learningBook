@@ -1,0 +1,59 @@
+{
+  "id": "patrones-empotrados/semaforo",
+  "titulo": "El semáforo como máquina de estados",
+  "archivos": [
+    "semaforo.h",
+    "plana.c",
+    "tabla.c",
+    "con-prisas.c",
+    "recorrer.c",
+    "probar.c"
+  ],
+  "pasos": [
+    {
+      "id": "con-switch",
+      "titulo": "Con un switch",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 plana.c recorrer.c -o semaforo && ./semaforo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "reparado    rojo"
+        }
+      }
+    },
+    {
+      "id": "con-tabla",
+      "titulo": "Con una tabla",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 tabla.c recorrer.c -o semaforo && ./semaforo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "reparado    rojo"
+        }
+      }
+    },
+    {
+      "id": "probar",
+      "titulo": "Todos los estados con todos los eventos",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 tabla.c probar.c -o probar && ./probar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "12 casos, 0 fallos"
+        }
+      }
+    },
+    {
+      "id": "probar-con-prisas",
+      "titulo": "La misma prueba con la versión escrita con prisas",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 con-prisas.c probar.c -o probar && ./probar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "12 casos"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

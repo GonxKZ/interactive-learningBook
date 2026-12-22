@@ -1,0 +1,30 @@
+{
+  "id": "patrones-empotrados/recarga",
+  "huella": "7de64ef6c9eabafb3f571ca449e75b07648b577fe236c9b102f0423c5d87f679",
+  "huellas": {
+    "manifiesto": "42785b037efe21cb9d36cfa6f5221cdede1c8222b48f23a330abd7405ee71e52",
+    "archivos": [
+      {
+        "nombre": "recarga.c",
+        "huella": "ff2853578ef187cf9d6a91b52b1d9b2624b16195c4fe3d1e6110454fbca6688c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:26:09.801Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "desensamblar",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Wno-self-assign -O2 -c recarga.c -o recarga.o && llvm-objdump -d --no-show-raw-insn recarga.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nrecarga.o:\tfile format elf32-littlearm\n\nDisassembly of section .text:\n\n00000000 <sin_volatile>:\n       0:      \tbx\tlr\n       2:      \tnop\n\n00000004 <con_volatile>:\n       4:      \tmovw\tr0, #0x0\n       8:      \tmovt\tr0, #0x0\n       c:      \tldr\tr1, [r0]\n       e:      \tstr\tr1, [r0]\n      10:      \tbx\tlr\n",
+      "errores": ""
+    }
+  ]
+}

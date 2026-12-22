@@ -1,0 +1,26 @@
+{
+  "id": "leer-un-programa/sin-include",
+  "titulo": "printf sin el #include que la declara",
+  "archivos": ["sin-include.c"],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Compilar con GCC",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 sin-include.c -o sin-include",
+      "espera": { "clase": "no-compila", "diagnostico": "implicit declaration of function" }
+    },
+    {
+      "id": "clang",
+      "titulo": "Compilar con Clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O0 sin-include.c -o sin-include",
+      "espera": { "clase": "no-compila", "diagnostico": "call to undeclared library function 'printf'" }
+    },
+    {
+      "id": "arreglado",
+      "titulo": "Con la línea que propone GCC",
+      "orden": "{ echo '#include <stdio.h>'; cat sin-include.c; } > arreglado.c && gcc -std=c23 -Wall -Wextra -O0 arreglado.c -o arreglado && ./arreglado",
+      "espera": { "clase": "exito", "salida": { "patron": "^hola$" } }
+    }
+  ],
+  "determinista": true
+}

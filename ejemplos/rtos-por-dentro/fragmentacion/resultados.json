@@ -1,0 +1,29 @@
+{
+  "id": "rtos-por-dentro/fragmentacion",
+  "huella": "4248179fc1ab75e35762c73521dc2d757ab8d82a049d1a76b3c7995e6e315e31",
+  "huellas": {
+    "manifiesto": "e2b66a2705d4fbe2a4bc2a4b91ec27a8bf6d9250b4be5812f09c75cd5c5d9096",
+    "archivos": [
+      {
+        "nombre": "trozos.c",
+        "huella": "3d178fc1b89cc4221b79839349ef0eaaa92491265242534835e5f43e47db012e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:02:53.396Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 trozos.c -o trozos && ./trozos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "aaaaa...........  a pide 5\naaaaab..........  b pide 1\naaaaabccccc.....  c pide 5\naaaaabcccccd....  d pide 1\n.....bcccccd....  se libera lo de a\n.....b.....d....  se libera lo de c\n.....b.....d....  e pide 8: no hay sitio\n",
+      "errores": ""
+    }
+  ]
+}

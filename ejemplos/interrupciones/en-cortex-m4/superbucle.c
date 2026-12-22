@@ -1,6 +1,7 @@
 #include "registros.h"
 #include <stdbool.h>
 
+// region: manejadores
 #define SITIOS 8
 
 static volatile bool pulsado;         // lo pone el botón y lo quita el bucle
@@ -30,6 +31,9 @@ void USART1_IRQHandler(void) {
     entra = siguiente;
 }
 
+// endregion
+
+// region: preparar
 static void preparar(void) {
     RCC_APB2ENR |= 1u << 4 | 1u << 14; // reloj para el puerto C y el puerto serie
     GPIOC_CRH = 0x44444411;
@@ -45,6 +49,9 @@ static void preparar(void) {
     __asm__ volatile("cpsie i" : : : "memory"); // tercero: el procesador
 }
 
+// endregion
+
+// region: bucle
 static void dibujar(void) { // el trabajo largo: repinta una pantalla de 256 puntos
     for (uint32_t i = 0; i < 256; i++) {
         pantalla[i] = (uint8_t)(i ^ tics);
@@ -70,3 +77,4 @@ int main(void) {
         }
     }
 }
+// endregion

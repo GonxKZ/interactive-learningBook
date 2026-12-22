@@ -1,6 +1,6 @@
 {
   "id": "interrupciones/en-cortex-m4",
-  "huella": "8884ebd21ce821b948be2ee5d5498772584f0146d7fa4724a8f80a3fa1e6fb20",
+  "huella": "b3d71b037f3249eb5dbba49e7228d99f9856920ec8c21ca535480adf793b01d1",
   "huellas": {
     "manifiesto": "5df440aa157f77ff7e2a9ebee047e9a7034e302a737f5bdc07ec661117e0d562",
     "archivos": [
@@ -14,7 +14,7 @@
       },
       {
         "nombre": "superbucle.c",
-        "huella": "97977607282f94e3f86481daba2485ddc3d02d4a9dee5ac8a7edcc397fb0d03a"
+        "huella": "46dc2ff0b18fa802bded013af04d5e9b4aff1bd2a00530cba998cd2489f0e848"
       },
       {
         "nombre": "registros.h",
@@ -62,7 +62,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-22T00:30:36.347Z",
+  "ejecutado": "2026-12-22T06:50:47.886Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

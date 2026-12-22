@@ -318,6 +318,44 @@ function nombresDe(id: IdTermino, { terminos }: Lectura['contenido']): NombresDe
 export const porSitio = (uno: Hallazgo, otro: Hallazgo): number =>
   uno.archivo === otro.archivo ? (uno.linea ?? 0) - (otro.linea ?? 0) : uno.archivo < otro.archivo ? -1 : 1;
 
+/**
+ * Las obras añadidas que nadie cita, y las que pide un capítulo que no existe. Mientras el capítulo que la pide esté
+ * sin escribir, la obra espera por él.
+ */
+function anadidasSinCitar(
+  { contenido, capitulos }: Lectura,
+  recursos: Biblioteca['recursos'],
+): readonly Hallazgo[] {
+  const previstos = new Set(capitulosDe(contenido.plan).map(({ id }) => id));
+  const escritos = new Set(capitulos.map(({ id }) => id));
+  return [...recursos.values()].flatMap(({ id, anadida }): readonly Hallazgo[] => {
+    if (anadida === undefined) return [];
+    const archivo = `datos/anadidas/${id}.json`;
+    const perdidos = anadida.capitulos.filter((capitulo) => !previstos.has(capitulo));
+    if (perdidos.length > 0)
+      return perdidos.map((capitulo) => ({
+        ...error(null, `La pide «${capitulo}», que no es ningún capítulo`, 'Corrige su lista «chapters»'),
+        archivo,
+        capitulo: null,
+      }));
+    if (contenido.conexiones.llegan(`recurso:${id}`).length > 0) return [];
+    const espera = anadida.capitulos.find((capitulo) => !escritos.has(capitulo));
+    if (espera !== undefined)
+      return [
+        {
+          clase: 'en-espera',
+          capitulo: espera,
+          archivo,
+          linea: null,
+          que: `Nadie cita todavía «${id}»`,
+          arreglo: `Hay que citarla al escribir ${espera}`,
+          falta: `recurso:${id}`,
+        },
+      ];
+    return [{ ...error(null, `Nadie cita «${id}»`, 'Cítala, o borra su archivo'), archivo, capitulo: null }];
+  });
+}
+
 export function revisarContenido(lectura: Lectura, { recursos }: Pick<Biblioteca, 'recursos'>): Revision {
   const { contenido, capitulos, defectos, planes, registro } = lectura;
   const capituloDe = crearRepartidor(lectura);
@@ -347,6 +385,7 @@ export function revisarContenido(lectura: Lectura, { recursos }: Pick<Biblioteca
       capitulo: capituloDe(archivo),
     })),
     ...enlacesRotos(lectura, capituloDe),
+    ...anadidasSinCitar(lectura, recursos),
     ...[
       ...copiasCitadas(lectura, original),
       ...terminosIncompletos(lectura),

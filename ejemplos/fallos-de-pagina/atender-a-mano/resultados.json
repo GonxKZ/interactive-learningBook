@@ -1,0 +1,29 @@
+{
+  "id": "fallos-de-pagina/atender-a-mano",
+  "huella": "a3223e25d8cacb603304ce89e36f6a0d744467e4e2fed6dacb6aed06e70602ca",
+  "huellas": {
+    "manifiesto": "78e57f97ae509e7068cf1524941b9ea098df0d7df6e2eb1d869fa1a1cfae22a3",
+    "archivos": [
+      {
+        "nombre": "atender.c",
+        "huella": "483351884a2508f9c4ef5269fcb0617949c764b3c37c7b1557b426268e21b609"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:17:45.121Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O2 atender.c -o atender && ./atender",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "leo la página 3\n  fallo en la página 3\n  empieza por «s» y dice: soy la página 3\nleo la página 9\n  fallo en la página 9\n  empieza por «s» y dice: soy la página 9\nleo la página 3\n  empieza por «s» y dice: soy la página 3\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "coma-flotante/enteros-grandes",
+  "titulo": "El primer entero que no cabe en un double",
+  "archivos": [
+    "grandes.c",
+    "grandes.js"
+  ],
+  "pasos": [
+    {
+      "id": "en-c",
+      "titulo": "En C",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 grandes.c -o grandes && ./grandes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "9007199254740993 -> 9007199254740992"
+        }
+      }
+    },
+    {
+      "id": "en-javascript",
+      "titulo": "En JavaScript, con Node",
+      "orden": "node grandes.js",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "9007199254740992"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

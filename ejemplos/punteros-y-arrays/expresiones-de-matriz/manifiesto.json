@@ -1,0 +1,14 @@
+{
+  "id": "punteros-y-arrays/expresiones-de-matriz",
+  "titulo": "Dónde apuntan seis expresiones con la misma matriz",
+  "archivos": ["seis.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra seis.c -o seis && ./seis",
+      "espera": { "clase": "exito", "salida": { "contiene": "*(m + 2) + 3  44" } }
+    }
+  ],
+  "determinista": true
+}

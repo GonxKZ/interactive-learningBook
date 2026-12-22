@@ -1,0 +1,22 @@
+{
+  "id": "nucleo-y-privilegios/tabla-inventada",
+  "titulo": "Una instrucción prohibida que parece funcionar",
+  "archivos": [
+    "tabla.c",
+    "guardar.s"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -O2 tabla.c guardar.s -o tabla && ./tabla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0xffffffffffff0000"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -12,7 +12,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "como uint32_t:         1634496360"
+          "contiene": "como uint32_t: 1634496360"
         }
       }
     },
@@ -23,7 +23,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "como uint32_t:         1634496360"
+          "contiene": "como uint32_t: 1634496360"
         }
       }
     }

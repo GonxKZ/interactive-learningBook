@@ -1,16 +1,16 @@
 {
   "id": "bytes-y-texto/mismos-bytes",
-  "huella": "037561be6051e55176b5a57d110f7fff3454f8d09e2dbd938d69dce143bea9d1",
+  "huella": "0b7af57e3eb50f00267b61039b434def7399eb9d7e6cc87aca77f26f0b036c75",
   "huellas": {
     "manifiesto": "83a0a6ca40418498e36d10e7f0c63f28304500cef0e5f644c6b4ae812995ccd6",
     "archivos": [
       {
         "nombre": "leer.c",
-        "huella": "a9910116fae8819817de6015bee17b53d81d7ebabc1e00b9fd063678379b6c9f"
+        "huella": "c736192d7e6ca528dbb75ba05e44adcb55e01cef1719e254cfdd2fc21f3cffa0"
       }
     ]
   },
-  "ejecutado": "2026-12-22T00:18:55.292Z",
+  "ejecutado": "2026-12-22T00:26:33.829Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -23,7 +23,7 @@
       "orden": "gcc -std=c23 -Wall -Wextra leer.c -o leer && ./leer",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "como texto:            hola\ncomo uint32_t:         1634496360\nen hexadecimal:        616c6f68\ncomo float:            2.72591e+20\n",
+      "salida": "como texto:    hola\ncomo uint32_t: 1634496360\ncomo float:    2.72591e+20\n",
       "errores": ""
     },
     {
@@ -31,7 +31,7 @@
       "orden": "clang -std=c23 -Wall -Wextra leer.c -o leer && ./leer",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "como texto:            hola\ncomo uint32_t:         1634496360\nen hexadecimal:        616c6f68\ncomo float:            2.72591e+20\n",
+      "salida": "como texto:    hola\ncomo uint32_t: 1634496360\ncomo float:    2.72591e+20\n",
       "errores": ""
     }
   ]

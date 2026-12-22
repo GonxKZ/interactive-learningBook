@@ -10,8 +10,7 @@ int main(void) {
     memcpy(&entero, texto, 4);
     memcpy(&decimal, texto, 4);
 
-    printf("como texto:            %s\n", texto);
-    printf("como uint32_t:         %u\n", entero);
-    printf("en hexadecimal:        %x\n", entero);
-    printf("como float:            %g\n", decimal);
+    printf("como texto:    %s\n", texto);
+    printf("como uint32_t: %u\n", entero);
+    printf("como float:    %g\n", decimal);
 }

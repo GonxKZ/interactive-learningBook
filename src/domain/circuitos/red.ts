@@ -6,7 +6,7 @@
  * en cuándo cierran y en qué dejan pasar. Un `Tablero` es un puñado de piezas unidas con cables, y una
  * `Caja` es un tablero con nombre que se puede poner como pieza en otro. Al `aplanar` un tablero se abren
  * todas sus cajas y queda la `Red` de interruptores de verdad, en la que cada uno conserva la ruta por la
- * que se llega a él («suma/m1/n3/p1»). Así un sumador se puede abrir hasta el transistor que conduce.
+ * que se llega a él («suma/m1/nand-3/p1»). Así un sumador se puede abrir hasta el transistor que conduce.
  */
 
 export const VDD = 'vdd';
@@ -54,7 +54,7 @@ export interface Caja {
 export type Cajon = Readonly<Record<IdCaja, Caja>>;
 
 export interface Interruptor {
-  /** Ruta desde el tablero: «m1/n3/p1». */
+  /** Ruta desde el tablero: «m1/nand-3/p1». */
   readonly id: string;
   readonly clase: ClaseDeInterruptor;
   /** El nodo que decide si conduce. */

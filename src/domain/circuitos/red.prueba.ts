@@ -76,10 +76,10 @@ describe('aplanar', () => {
     expect(red.interruptores).toEqual([]);
     expect(red.cajas).toHaveLength(4);
     expect(red.cajas[0]).toEqual({
-      ruta: 'n1',
+      ruta: 'nand-1',
       caja: 'nand',
       cerrada: true,
-      puertos: { a: 'a', b: 'b', s: 'n1/s' },
+      puertos: { a: 'a', b: 'b', s: 'nand-1/s' },
     });
   });
 
@@ -91,9 +91,9 @@ describe('aplanar', () => {
 
   it('usa el nombre más corto y conocido para llamar a un nodo', () => {
     const red = aplanar(BIBLIOTECA['sumador-completo'].tablero, BIBLIOTECA);
-    expect(red.nodoDe['m2/n4/s']).toBe('s');
-    expect(red.nodoDe['m1/n1/a']).toBe('a');
-    expect(red.nodoDe['m1/n4/s']).toBe('m1/s');
+    expect(red.nodoDe['m2/nand-4/s']).toBe('s');
+    expect(red.nodoDe['m1/nand-1/a']).toBe('a');
+    expect(red.nodoDe['m1/nand-4/s']).toBe('m1/s');
   });
 });
 

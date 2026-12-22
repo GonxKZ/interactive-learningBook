@@ -6,7 +6,9 @@
  * cambiar de sentido en mitad de un capítulo nadie pierde el sitio.
  */
 import type { IdSeccion } from '#dominio/compartido/identificadores.ts';
+import { CLASES_DE_ELEMENTO } from '#dominio/conexiones/conexiones.ts';
 import type { Elemento } from '#dominio/conexiones/conexiones.ts';
+import { SENTIDOS } from '#dominio/conexiones/sentidos.ts';
 import type { Sentido } from '#dominio/conexiones/sentidos.ts';
 
 export interface LecturaActual {
@@ -40,17 +42,18 @@ const CONTRARIO: Readonly<Record<Sentido, Sentido>> = {
   descendente: 'ascendente',
 };
 
-/** Abrir algo que ya está en el camino es volver hasta ello: el camino nunca da vueltas. */
-function abrir(abiertos: readonly Elemento[], elemento: Elemento): readonly Elemento[] {
-  const lugar = abiertos.indexOf(elemento);
-  return lugar === -1 ? [...abiertos, elemento] : abiertos.slice(0, lugar + 1);
-}
-
 /** Al quitar una ficha de encima, lo que se señalaba en ella ya no está delante. */
 function dejarAbiertas(lectura: LecturaActual, cuantas: number): LecturaActual {
   return lectura.abiertos.length === 0
     ? lectura
     : { ...lectura, senalado: null, abiertos: lectura.abiertos.slice(0, cuantas) };
+}
+
+/** Abrir algo que ya está en el camino es volver hasta ello: el camino nunca da vueltas. */
+function abrir(lectura: LecturaActual, elemento: Elemento): LecturaActual {
+  const lugar = lectura.abiertos.indexOf(elemento);
+  if (lugar === -1) return { ...lectura, abiertos: [...lectura.abiertos, elemento] };
+  return lugar === lectura.abiertos.length - 1 ? lectura : dejarAbiertas(lectura, lugar + 1);
 }
 
 export function seguirLectura(lectura: LecturaActual, suceso: SucesoDeLectura): LecturaActual {
@@ -64,7 +67,7 @@ export function seguirLectura(lectura: LecturaActual, suceso: SucesoDeLectura): 
     case 'senalar':
       return { ...lectura, senalado: suceso.elemento };
     case 'abrir':
-      return { ...lectura, abiertos: abrir(lectura.abiertos, suceso.elemento) };
+      return abrir(lectura, suceso.elemento);
     case 'volver':
       return dejarAbiertas(lectura, -1);
     case 'cerrar':
@@ -72,6 +75,34 @@ export function seguirLectura(lectura: LecturaActual, suceso: SucesoDeLectura): 
     default:
       throw new TypeError(`Suceso de lectura desconocido: ${JSON.stringify(suceso satisfies never)}`);
   }
+}
+
+const CLASES: ReadonlySet<string> = new Set(CLASES_DE_ELEMENTO);
+
+function esElemento(valor: unknown): valor is Elemento {
+  if (typeof valor !== 'string') return false;
+  const dosPuntos = valor.indexOf(':');
+  return dosPuntos > 0 && dosPuntos < valor.length - 1 && CLASES.has(valor.slice(0, dosPuntos));
+}
+
+const esSeccion = (valor: unknown): boolean => typeof valor === 'string' && /^[^#]+#[^#]+$/u.test(valor);
+
+/**
+ * Si un estado que llega de fuera, como el que se guardó en el dispositivo con otra versión del libro,
+ * se puede seguir usando. Hay que comprobarlo antes de dárselo al canal.
+ */
+export function esLecturaActual(valor: unknown): valor is LecturaActual {
+  if (typeof valor !== 'object' || valor === null) return false;
+  if (!('seccion' in valor && 'sentido' in valor && 'senalado' in valor && 'abiertos' in valor)) return false;
+  const { seccion, sentido, senalado, abiertos } = valor;
+  return (
+    (seccion === null || esSeccion(seccion)) &&
+    SENTIDOS.some((uno) => uno === sentido) &&
+    (senalado === null || esElemento(senalado)) &&
+    Array.isArray(abiertos) &&
+    abiertos.every(esElemento) &&
+    new Set(abiertos).size === abiertos.length
+  );
 }
 
 /** Por donde se enteran unos de otros. Uno por página. */

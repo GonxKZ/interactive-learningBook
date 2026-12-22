@@ -367,7 +367,7 @@ const enTexto = (texto: string): string =>
 /**
  * Letra impresa en una superficie, con la inclinación que toma ahí. La de una cara que no se ve no se imprime. En una
  * pieza encendida cambia de color para que se lea, también la de acento, que sería del color de la pieza. El trazo es el
- * hueco que deja en el rayado; la blanca lo lleva siempre del papel, y de eso se encarga la hoja de estilos.
+ * hueco que deja en el rayado.
  */
 function letrero(
   c: Camara,
@@ -394,7 +394,7 @@ function letrero(
     .filter(Boolean)
     .join(' ');
   const relleno = deSuLuz ? `fill:${colorDeLetraEnCss(luz)};` : '';
-  const color = tinta === 'claro' ? '' : ` style="${relleno}stroke:${colorDelHuecoEnCss(luz)}"`;
+  const color = ` style="${relleno}stroke:${colorDelHuecoEnCss(luz, tinta)}"`;
   return `<text class="${clases}"${color} transform="matrix(${m.join(' ')} ${decima(o[0])} ${decima(o[1])})" font-size="${decima(tamanoDeLetra(100))}" dy="${decima(LINEA_BASE * 100)}" text-anchor="middle">${enTexto(impreso.texto)}</text>`;
 }
 

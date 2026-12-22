@@ -413,12 +413,15 @@ describe('la letra impresa', () => {
       ]).svg,
     )?.[1] ?? '';
 
-  const hueco = (luz: number): string => `stroke:${colorDelHuecoEnCss(luz)}`;
+  const hueco = (...cara: Parameters<typeof colorDelHuecoEnCss>): string =>
+    `stroke:${colorDelHuecoEnCss(...cara)}`;
 
   it('es de interfaz si no se pide la de código, y deja su hueco en el rayado', () => {
     expect(letrero({})).toBe(`class="i" style="${hueco(0)}"`);
     expect(letrero({ letra: 'interfaz' })).toBe(`class="i" style="${hueco(0)}"`);
-    expect(letrero({ letra: 'codigo', tinta: 'acento' })).toBe(`class="i codigo acento" style="${hueco(0)}"`);
+    expect(letrero({ letra: 'codigo', tinta: 'acento' })).toBe(
+      `class="i codigo acento" style="${hueco(0, 'acento')}"`,
+    );
   });
 
   it('en una pieza encendida cambia de color, también la de acento; la blanca se queda como está', () => {
@@ -426,13 +429,13 @@ describe('la letra impresa', () => {
     expect(letrero({}, 0.6)).toBe(`class="i" ${color}`);
     expect(letrero({ tinta: 'tinta' }, 0.6)).toBe(`class="i tinta" ${color}`);
     expect(letrero({ tinta: 'acento' }, 0.6)).toBe(`class="i" ${color}`);
-    expect(letrero({ tinta: 'claro' }, 0.6)).toBe('class="i claro"');
+    expect(letrero({ tinta: 'claro' }, 0.6)).toBe(`class="i claro" style="${hueco(0.6, 'claro')}"`);
   });
 
   it('con tan poca luz que la cara sigue siendo casi papel, la de acento no cambia', () => {
     const poca = LUZ_CON_HUECO;
     expect(letrero({}, poca)).toBe(`class="i" style="fill:${colorDeLetraEnCss(poca)};${hueco(poca)}"`);
-    expect(letrero({ tinta: 'acento' }, poca)).toBe(`class="i acento" style="${hueco(poca)}"`);
+    expect(letrero({ tinta: 'acento' }, poca)).toBe(`class="i acento" style="${hueco(poca, 'acento')}"`);
   });
 
   const con = (texto: string, cuerpo: number): string =>

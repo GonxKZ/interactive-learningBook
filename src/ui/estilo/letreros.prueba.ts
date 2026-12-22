@@ -88,6 +88,11 @@ describe('la letra de una pieza encendida', () => {
     expect(colorDelHuecoEnCss(1)).toBe('color-mix(in srgb, var(--acento) 92%, var(--papel))');
   });
 
+  it('la letra del color del acento y la serigrafía clara lo dejan siempre', () => {
+    expect(colorDelHuecoEnCss(0, 'acento')).toBe('var(--papel)');
+    expect(colorDelHuecoEnCss(1, 'claro')).toBe('var(--papel)');
+  });
+
   it('cambia de bando una sola vez, en su cruce', () => {
     for (const tema of TEMAS) {
       const bandos = Array.from({ length: 1001 }, (_, i) => colorDeLetra(i / 1000, tema).token);

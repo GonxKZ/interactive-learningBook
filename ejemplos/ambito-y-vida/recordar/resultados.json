@@ -1,0 +1,29 @@
+{
+  "id": "ambito-y-vida/recordar",
+  "huella": "34b6772a403ef6230876022cc26dcbf4d23262fc9c95cb8b181594a9475d74f8",
+  "huellas": {
+    "manifiesto": "d3d16ac3cda1072f71f508080c3cf3ceb8e0254243631f8766e89968f153f75d",
+    "archivos": [
+      {
+        "nombre": "recordar.c",
+        "huella": "1821a0acb92c63ec95ea682df8452a6610085abc9939f655ec5b3c72a1903b01"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T04:24:42.103Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -Wpedantic recordar.c -o recordar && ./recordar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 2\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+A TU AIRE
+Dos procesos, ocho marcos y un archivo. Reserva, lee, escribe, crea hijos y suelta memoria. Prueba a quedarte sin marcos y mira a quién le toca.
+
+
+1. El proceso A reserva 4 páginas privadas, en `datos` (0 fallos)
+  El proceso A ya tiene 4 páginas de direcciones en `datos`, a partir de `0x7f3a00000000`, y ningún marco. El sistema operativo se compromete a ponerles un marco si hacen falta. [proceso-a/datos, proceso-a, cuentas]
+2. El proceso A escribe «hola» en la página 0 de `datos` (0 fallos)
+  El proceso A quiere escribir en la página 0 de `datos`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo. [fallo]
+3. El sistema operativo mira de qué región es la dirección (0 fallos)
+  La dirección es de `datos` y el acceso está permitido. Todavía no tiene marco. Hay que darle uno, lleno de ceros. [fallo]
+4. El sistema operativo busca un marco y lo llena de ceros (0 fallos)
+  El sistema operativo coge el marco 2 y lo llena de ceros. [fallo, ram/marco-2]
+5. El sistema operativo apunta el resultado en la tabla de páginas (1 fallo)
+  La tabla de páginas de A lleva ahora al marco 2, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [fallo, cuentas, proceso-a, proceso-a/datos/pagina-0]
+6. El procesador repite la instrucción que había fallado (1 fallo)
+  El procesador repite la instrucción, y ahora el proceso A escribe «hola» en la página 0 de `datos`, en el marco 2. [cuentas, fallo, ram/marco-2]
+7. El proceso B reserva 6 páginas privadas, del archivo `album.jpg`, en `fotos` (1 fallo)
+  El proceso B ya tiene 6 páginas de direcciones en `fotos`, a partir de `0x7f3a01000000`, y ningún marco. El sistema operativo se compromete a ponerles un marco si hacen falta. [proceso-b/fotos, proceso-b, cuentas]
+8. El proceso B lee la página 0 de `fotos` (1 fallo)
+  El proceso B quiere leer la página 0 de `fotos`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo. [fallo]
+9. El sistema operativo mira de qué región es la dirección (1 fallo)
+  La dirección es de `fotos` y el acceso está permitido. La página del archivo ya está en la memoria, porque alguien la había usado antes. [fallo]
+10. El sistema operativo usa la página que ya está en la memoria (1 fallo)
+  La página 0 de `album.jpg` está en el marco 0. No hay que copiar nada. [fallo]
+11. El sistema operativo apunta el resultado en la tabla de páginas (2 fallos)
+  La tabla de páginas de B lleva ahora al marco 0, sin permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. De paso apunta otra página vecina que ya estaba en la memoria. [fallo, cuentas, proceso-b, proceso-b/fotos/pagina-0, proceso-b/fotos/pagina-1]
+12. El procesador repite la instrucción que había fallado (2 fallos)
+  El procesador repite la instrucción, y ahora el proceso B lee la página 0 de `fotos`, que está en el marco 0: «playa». [cuentas, fallo]
+13. El proceso B escribe «sierra, recortada» en la página 1 de `fotos` (2 fallos)
+  El proceso B quiere escribir en la página 1 de `fotos`. La tabla de páginas dice dónde está, pero no deja escribir. Es un fallo de página, y entra el sistema operativo. [fallo]
+— así está todo en el paso 13 —
+  proceso-a · Proceso A: 4 páginas de direcciones, 1 en la memoria
+    Tiene las direcciones que ha pedido. Los marcos llegan después, cuando las usa.
+    Reservado: 4 páginas
+    Residente: 1 página
+    Su parte de lo compartido: 1 página
+    Fallos menores: 1
+    Fallos mayores: 0
+    Páginas copiadas: 0
+    (03-especificacion-2025-man-man5_proc_pid_smaps, DESCRIPTION)
+    proceso-a/datos · Región `datos` de A: 4 páginas, 1 con marco
+      Memoria sin archivo, solo de este proceso. Empieza llena de ceros. Se puede leer y escribir.
+      Páginas: 4
+      Con marco: 1
+      (03-especificacion-2025-man-man2_mmap, DESCRIPTION)
+      proceso-a/datos/pagina-0 · Página 0 de `datos`, en A: Marco 2, leer y escribir
+        Empieza en `0x7f3a00000000`. El programa la usa sin que el sistema operativo se entere.
+        apunta → ram/marco-2: Es donde está la página, según la tabla de páginas.
+      proceso-a/datos/pagina-1 · Página 1 de `datos`, en A: Sin marco
+        Empieza en `0x7f3a00001000`. Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.
+      proceso-a/datos/pagina-2 · Página 2 de `datos`, en A: Sin marco
+        Empieza en `0x7f3a00002000`. Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.
+      proceso-a/datos/pagina-3 · Página 3 de `datos`, en A: Sin marco
+        Empieza en `0x7f3a00003000`. Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.
+  proceso-b · Proceso B: 6 páginas de direcciones, 2 en la memoria
+    Tiene las direcciones que ha pedido. Los marcos llegan después, cuando las usa.
+    Reservado: 6 páginas
+    Residente: 2 páginas
+    Su parte de lo compartido: 2 páginas
+    Fallos menores: 1
+    Fallos mayores: 0
+    Páginas copiadas: 0
+    (03-especificacion-2025-man-man5_proc_pid_smaps, DESCRIPTION)
+    proceso-b/fotos · Región `fotos` de B: 6 páginas, 2 con marco
+      Lo que hay en ella es lo que hay en `album.jpg`. Se puede leer y escribir. Lo que se escribe se queda en este proceso y no llega al archivo.
+      Páginas: 6
+      Con marco: 2
+      necesita → archivo-album-jpg: Sus páginas se llenan con las de este archivo.
+      (03-especificacion-2025-man-man2_mmap, DESCRIPTION)
+      proceso-b/fotos/pagina-0 · Página 0 de `fotos`, en B: Marco 0, solo leer
+        Empieza en `0x7f3a01000000`. Se puede leer sin avisar a nadie. La primera escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
+        apunta → ram/marco-0: Es donde está la página, según la tabla de páginas.
+      proceso-b/fotos/pagina-1 · Página 1 de `fotos`, en B: Marco 1, solo leer
+        Empieza en `0x7f3a01001000`. Se puede leer sin avisar a nadie. La primera escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
+        apunta → ram/marco-1: Es donde está la página, según la tabla de páginas.
+      proceso-b/fotos/pagina-2 · Página 2 de `fotos`, en B: Sin marco
+        Empieza en `0x7f3a01002000`. La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.
+      proceso-b/fotos/pagina-3 · Página 3 de `fotos`, en B: Sin marco
+        Empieza en `0x7f3a01003000`. La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.
+      proceso-b/fotos/pagina-4 · Página 4 de `fotos`, en B: Sin marco
+        Empieza en `0x7f3a01004000`. La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.
+      proceso-b/fotos/pagina-5 · Página 5 de `fotos`, en B: Sin marco
+        Empieza en `0x7f3a01005000`. La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.
+  fallo · Fallo de página: Falta saber de qué región es
+    El proceso B quiere escribir en la página 1 de `fotos`, y no tiene permiso para escribir ahí. El programa espera mientras el sistema operativo lo arregla.
+    (03-libro-2025-xv6-riscv-rev5, §5.1 y §5.3)
+  ram · Memoria: 3 marcos ocupados de 8
+    La RAM, partida en marcos de 4096 bytes. En cada uno cabe una página.
+    Ocupados: 3
+    Libres: 5
+    Con páginas de archivos: 2
+    ram/marco-0 · Marco 0: «playa», de `album.jpg`
+      Es la página 0 de `album.jpg`. Todos los que la usan tienen el mismo marco.
+      Líneas de tablas que lo usan: 1
+      copia → archivo-album-jpg/pagina-0: Es la copia que hay en la memoria de esta página del archivo.
+    ram/marco-1 · Marco 1: «sierra», de `album.jpg`
+      Es la página 1 de `album.jpg`. Todos los que la usan tienen el mismo marco.
+      Líneas de tablas que lo usan: 1
+      copia → archivo-album-jpg/pagina-1: Es la copia que hay en la memoria de esta página del archivo.
+    ram/marco-2 · Marco 2: «hola», de A
+      Solo lo usa un proceso.
+      Líneas de tablas que lo usan: 1
+    ram/marco-3 · Marco 3: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/marco-4 · Marco 4: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/marco-5 · Marco 5: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/marco-6 · Marco 6: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/marco-7 · Marco 7: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/ceros · Página de ceros: Ahora no la usa nadie
+      Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que nadie ha escrito. Es uno para todos, y nadie puede escribir en él.
+      Páginas que la usan: 0
+  archivo-album-jpg · Archivo `album.jpg`: 6 páginas, 2 en la memoria
+    Está en el disco. Las páginas que alguien ha leído se quedan además en la memoria, y sirven para todos los procesos.
+    Páginas: 6
+    En la memoria: 2
+    archivo-album-jpg/pagina-0 · Página 0 de `album.jpg`: «playa», también en el marco 0
+      Ya está en la memoria. Usarla será un fallo menor, o ninguno.
+    archivo-album-jpg/pagina-1 · Página 1 de `album.jpg`: «sierra», también en el marco 1
+      Ya está en la memoria. Usarla será un fallo menor, o ninguno.
+    archivo-album-jpg/pagina-2 · Página 2 de `album.jpg`: «boda», solo en el disco
+      Para usarla hay que leerla del disco. Será un fallo mayor.
+    archivo-album-jpg/pagina-3 · Página 3 de `album.jpg`: «gato», solo en el disco
+      Para usarla hay que leerla del disco. Será un fallo mayor.
+    archivo-album-jpg/pagina-4 · Página 4 de `album.jpg`: «nieve», solo en el disco
+      Para usarla hay que leerla del disco. Será un fallo mayor.
+    archivo-album-jpg/pagina-5 · Página 5 de `album.jpg`: «feria», solo en el disco
+      Para usarla hay que leerla del disco. Será un fallo mayor.
+  cuentas · Cuentas: 2 fallos menores y 0 mayores
+    Un fallo es mayor si ha habido que leer del disco, y menor si no. El sistema operativo mira cada petición por separado y la acepta si cabría ella sola en la memoria, sin sumar lo que ya ha prometido.
+    Accesos: 2
+    Comprometido: 10 páginas
+    Fallos menores: 2
+    Fallos mayores: 0
+    Páginas llenadas de ceros: 1
+    Páginas copiadas: 0
+    Páginas leídas del disco: 0
+    Páginas escritas en el disco: 0
+    (03-especificacion-2025-man-man2_getrusage, ru_minflt y ru_majflt)
+14. El sistema operativo mira de qué región es la dirección (2 fallos)
+  La dirección es de `fotos` y el acceso está permitido. Ese marco es el del archivo. Como la región es privada, hay que copiarlo antes de escribir. [fallo]
+15. El sistema operativo busca un marco y copia la página en él (2 fallos)
+  El sistema operativo coge el marco 3 y copia en él lo que hay en el marco 1. [fallo, ram/marco-3]
+16. El sistema operativo apunta el resultado en la tabla de páginas (3 fallos)
+  La tabla de páginas de B lleva ahora al marco 3, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [fallo, cuentas, proceso-b, proceso-b/fotos/pagina-1]
+17. El procesador repite la instrucción que había fallado (3 fallos)
+  El procesador repite la instrucción, y ahora el proceso B escribe «sierra, recortada» en la página 1 de `fotos`, en el marco 3. [cuentas, fallo, ram/marco-3]
+18. El proceso A devuelve el contenido de la página 0 de `datos` (3 fallos)
+  El proceso A ya no necesita lo que había en la página 0 de `datos`. Las direcciones siguen siendo suyas. Queda libre el marco 2. [proceso-a/datos/pagina-0, ram/marco-2]
+19. El proceso A lee la página 0 de `datos` (3 fallos)
+  El proceso A quiere leer la página 0 de `datos`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo. [fallo]
+20. El sistema operativo mira de qué región es la dirección (3 fallos)
+  La dirección es de `datos` y el acceso está permitido. Nadie ha escrito ahí todavía, así que solo puede leer ceros. [fallo]
+21. El sistema operativo recurre a la página de ceros (3 fallos)
+  Le vale la página de ceros, un marco que comparten todos los procesos. No se gasta ninguno. [fallo]
+22. El sistema operativo apunta el resultado en la tabla de páginas (4 fallos)
+  La tabla de páginas de A lleva ahora a la página de ceros, sin permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [fallo, cuentas, proceso-a, proceso-a/datos/pagina-0]
+23. El procesador repite la instrucción que había fallado (4 fallos)
+  El procesador repite la instrucción, y ahora el proceso A lee la página 0 de `datos`, que está en la página de ceros: «ceros». [cuentas, fallo]
+24. El proceso B suelta `fotos` (4 fallos)
+  `fotos` deja de ser de B, y sus direcciones ya no valen. Queda libre el marco 3. [proceso-b/fotos, proceso-b]
+25. Termina el proceso B (4 fallos)
+  El proceso B termina y devuelve todo lo que tenía. Con eso no se vacía ningún marco. [proceso-b]

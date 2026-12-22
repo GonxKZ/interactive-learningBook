@@ -1,0 +1,151 @@
+IR AL DISCO UNA SOLA VEZ
+Dos procesos abren el mismo mapa de calles, que está en el disco. A lee la página 2, y después la lee B. Compara lo que hace el sistema operativo en cada fallo.
+
+¿Cómo será el fallo de B, que lee la misma página que A acaba de leer?
+  · Mayor: es la primera vez que B la usa
+  ✓ Menor: la página ya está en la memoria
+  · No habrá fallo: A ya la ha leído
+B falla porque tiene su propia tabla de páginas, y en ella esa página no está todavía. Pero el contenido ya está en el marco 0, y basta con apuntarlo. Para los dos procesos ha habido 1 lectura del disco.
+
+1. El proceso A lee la página 2 de `mapa` (0 fallos)
+  El proceso A quiere leer la página 2 de `mapa`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo. [fallo]
+2. El sistema operativo mira de qué región es la dirección (0 fallos)
+  La dirección es de `mapa` y el acceso está permitido. La página del archivo no está en la memoria. Hay que ir a buscarla al disco. [fallo]
+3. El sistema operativo lee la página del disco (0 fallos)
+  El sistema operativo lee del disco la página 2 de `calles.map` y la deja en el marco 0. [fallo, ram/marco-0]
+4. El sistema operativo apunta el resultado en la tabla de páginas (1 fallo)
+  La tabla de páginas de A lleva ahora al marco 0, sin permiso para escribir. Como ha habido que ir al disco, es un fallo mayor. [fallo, cuentas, proceso-a, proceso-a/mapa/pagina-2]
+5. El procesador repite la instrucción que había fallado (1 fallo)
+  El procesador repite la instrucción, y ahora el proceso A lee la página 2 de `mapa`, que está en el marco 0: «sur». [cuentas, fallo]
+6. El proceso B lee la página 2 de `mapa` (1 fallo)
+  El proceso B quiere leer la página 2 de `mapa`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo. [fallo]
+7. El sistema operativo mira de qué región es la dirección (1 fallo)
+  La dirección es de `mapa` y el acceso está permitido. La página del archivo ya está en la memoria, porque alguien la había usado antes. [fallo]
+8. El sistema operativo usa la página que ya está en la memoria (1 fallo)
+  La página 2 de `calles.map` está en el marco 0. No hay que copiar nada. [fallo]
+9. El sistema operativo apunta el resultado en la tabla de páginas (2 fallos)
+  La tabla de páginas de B lleva ahora al marco 0, sin permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [fallo, cuentas, proceso-b, proceso-b/mapa/pagina-2]
+10. El procesador repite la instrucción que había fallado (2 fallos)
+  El procesador repite la instrucción, y ahora el proceso B lee la página 2 de `mapa`, que está en el marco 0: «sur». [cuentas, fallo]
+— así está todo en el paso 10 —
+  proceso-a · Proceso A: 8 páginas de direcciones, 1 en la memoria
+    Tiene las direcciones que ha pedido. Los marcos llegan después, cuando las usa.
+    Reservado: 8 páginas
+    Residente: 1 página
+    Su parte de lo compartido: 0,5 páginas
+    Fallos menores: 0
+    Fallos mayores: 1
+    Páginas copiadas: 0
+    (03-especificacion-2025-man-man5_proc_pid_smaps, DESCRIPTION)
+    proceso-a/mapa · Región `mapa` de A: 8 páginas, 1 con marco
+      Lo que hay en ella es lo que hay en `calles.map`. Solo se puede leer.
+      Páginas: 8
+      Con marco: 1
+      necesita → archivo-calles-map: Sus páginas se llenan con las de este archivo.
+      (03-especificacion-2025-man-man2_mmap, DESCRIPTION)
+      proceso-a/mapa/pagina-0 · Página 0 de `mapa`, en A: Sin marco
+        Empieza en `0x7f3a01000000`. La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.
+      proceso-a/mapa/pagina-1 · Página 1 de `mapa`, en A: Sin marco
+        Empieza en `0x7f3a01001000`. La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.
+      proceso-a/mapa/pagina-2 · Página 2 de `mapa`, en A: Marco 0, solo leer
+        Empieza en `0x7f3a01002000`. Se puede leer sin avisar a nadie. Escribir en ella termina el proceso, porque la región es solo para leer.
+        apunta → ram/marco-0: Es donde está la página, según la tabla de páginas.
+      proceso-a/mapa/pagina-3 · Página 3 de `mapa`, en A: Sin marco
+        Empieza en `0x7f3a01003000`. La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.
+      proceso-a/mapa/pagina-4 · Página 4 de `mapa`, en A: Sin marco
+        Empieza en `0x7f3a01004000`. La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.
+      proceso-a/mapa/pagina-5 · Página 5 de `mapa`, en A: Sin marco
+        Empieza en `0x7f3a01005000`. La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.
+      proceso-a/mapa/pagina-6 · Página 6 de `mapa`, en A: Sin marco
+        Empieza en `0x7f3a01006000`. La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.
+      proceso-a/mapa/pagina-7 · Página 7 de `mapa`, en A: Sin marco
+        Empieza en `0x7f3a01007000`. La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.
+  proceso-b · Proceso B: 8 páginas de direcciones, 1 en la memoria
+    Tiene las direcciones que ha pedido. Los marcos llegan después, cuando las usa.
+    Reservado: 8 páginas
+    Residente: 1 página
+    Su parte de lo compartido: 0,5 páginas
+    Fallos menores: 1
+    Fallos mayores: 0
+    Páginas copiadas: 0
+    (03-especificacion-2025-man-man5_proc_pid_smaps, DESCRIPTION)
+    proceso-b/mapa · Región `mapa` de B: 8 páginas, 1 con marco
+      Lo que hay en ella es lo que hay en `calles.map`. Solo se puede leer.
+      Páginas: 8
+      Con marco: 1
+      necesita → archivo-calles-map: Sus páginas se llenan con las de este archivo.
+      (03-especificacion-2025-man-man2_mmap, DESCRIPTION)
+      proceso-b/mapa/pagina-0 · Página 0 de `mapa`, en B: Sin marco
+        Empieza en `0x7f3a01000000`. La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.
+      proceso-b/mapa/pagina-1 · Página 1 de `mapa`, en B: Sin marco
+        Empieza en `0x7f3a01001000`. La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.
+      proceso-b/mapa/pagina-2 · Página 2 de `mapa`, en B: Marco 0, solo leer
+        Empieza en `0x7f3a01002000`. Se puede leer sin avisar a nadie. Escribir en ella termina el proceso, porque la región es solo para leer.
+        apunta → ram/marco-0: Es donde está la página, según la tabla de páginas.
+      proceso-b/mapa/pagina-3 · Página 3 de `mapa`, en B: Sin marco
+        Empieza en `0x7f3a01003000`. La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.
+      proceso-b/mapa/pagina-4 · Página 4 de `mapa`, en B: Sin marco
+        Empieza en `0x7f3a01004000`. La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.
+      proceso-b/mapa/pagina-5 · Página 5 de `mapa`, en B: Sin marco
+        Empieza en `0x7f3a01005000`. La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.
+      proceso-b/mapa/pagina-6 · Página 6 de `mapa`, en B: Sin marco
+        Empieza en `0x7f3a01006000`. La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.
+      proceso-b/mapa/pagina-7 · Página 7 de `mapa`, en B: Sin marco
+        Empieza en `0x7f3a01007000`. La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.
+  ram · Memoria: 1 marco ocupado de 8
+    La RAM, partida en marcos de 4096 bytes. En cada uno cabe una página.
+    Ocupados: 1
+    Libres: 7
+    Con páginas de archivos: 1
+    ram/marco-0 · Marco 0: «sur», de `calles.map`
+      Es la página 2 de `calles.map`. Todos los que la usan tienen el mismo marco.
+      Líneas de tablas que lo usan: 2
+      copia → archivo-calles-map/pagina-2: Es la copia que hay en la memoria de esta página del archivo.
+    ram/marco-1 · Marco 1: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/marco-2 · Marco 2: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/marco-3 · Marco 3: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/marco-4 · Marco 4: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/marco-5 · Marco 5: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/marco-6 · Marco 6: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/marco-7 · Marco 7: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/ceros · Página de ceros: Ahora no la usa nadie
+      Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que nadie ha escrito. Es uno para todos, y nadie puede escribir en él.
+      Páginas que la usan: 0
+  archivo-calles-map · Archivo `calles.map`: 8 páginas, 1 en la memoria
+    Está en el disco. Las páginas que alguien ha leído se quedan además en la memoria, y sirven para todos los procesos.
+    Páginas: 8
+    En la memoria: 1
+    archivo-calles-map/pagina-0 · Página 0 de `calles.map`: «centro», solo en el disco
+      Para usarla hay que leerla del disco. Será un fallo mayor.
+    archivo-calles-map/pagina-1 · Página 1 de `calles.map`: «norte», solo en el disco
+      Para usarla hay que leerla del disco. Será un fallo mayor.
+    archivo-calles-map/pagina-2 · Página 2 de `calles.map`: «sur», también en el marco 0
+      Ya está en la memoria. Usarla será un fallo menor, o ninguno.
+    archivo-calles-map/pagina-3 · Página 3 de `calles.map`: «este», solo en el disco
+      Para usarla hay que leerla del disco. Será un fallo mayor.
+    archivo-calles-map/pagina-4 · Página 4 de `calles.map`: «oeste», solo en el disco
+      Para usarla hay que leerla del disco. Será un fallo mayor.
+    archivo-calles-map/pagina-5 · Página 5 de `calles.map`: «puerto», solo en el disco
+      Para usarla hay que leerla del disco. Será un fallo mayor.
+    archivo-calles-map/pagina-6 · Página 6 de `calles.map`: «monte», solo en el disco
+      Para usarla hay que leerla del disco. Será un fallo mayor.
+    archivo-calles-map/pagina-7 · Página 7 de `calles.map`: «leyenda», solo en el disco
+      Para usarla hay que leerla del disco. Será un fallo mayor.
+  cuentas · Cuentas: 1 fallo menor y 1 mayor
+    Un fallo es mayor si ha habido que leer del disco, y menor si no. El sistema operativo mira cada petición por separado y la acepta si cabría ella sola en la memoria, sin sumar lo que ya ha prometido.
+    Accesos: 2
+    Comprometido: 0 páginas
+    Fallos menores: 1
+    Fallos mayores: 1
+    Páginas llenadas de ceros: 0
+    Páginas copiadas: 0
+    Páginas leídas del disco: 1
+    Páginas escritas en el disco: 0
+    (03-especificacion-2025-man-man2_getrusage, ru_minflt y ru_majflt)

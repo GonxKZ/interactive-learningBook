@@ -468,3 +468,14 @@ describe('lo que no procede', () => {
     ]);
   });
 });
+
+describe('un marco que usan varios desde `fork`', () => {
+  it.each([
+    [true, /sin que se copie antes/u],
+    [false, /los demás verán lo que escriba/u],
+  ])('con `protegerAlCopiar: %s` dice lo que pasará al escribir en él', (protegerAlCopiar, dice) => {
+    const estado = correr([reservar(anonima()), escribir(P, 'uno'), fork], { protegerAlCopiar });
+    const marco = estado.marcos.findIndex((uno) => uno?.contenido === 'uno');
+    expect(motor.examinar(estado, `ram/marco-${marco}`)?.explicacion).toMatch(dice);
+  });
+});

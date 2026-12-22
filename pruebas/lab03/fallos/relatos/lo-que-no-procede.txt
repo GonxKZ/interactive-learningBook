@@ -1,0 +1,105 @@
+No queda nada en el guion (0 fallos)
+  No queda nada pendiente. Prueba con una orden tuya.
+No queda nada en el guion (0 fallos)
+  No queda nada pendiente. Prueba con una orden tuya.
+El proceso Z lee la dirección `0x7f3a00000000` (0 fallos)
+  No hay ningún proceso que se llame así.
+El proceso A reserva 4 páginas privadas, en `datos` (0 fallos)
+  El proceso A ya tiene 4 páginas de direcciones en `datos`, a partir de `0x7f3a00000000`, y ningún marco. El sistema operativo se compromete a ponerles un marco si hacen falta. [proceso-a/datos, proceso-a, cuentas]
+El proceso A reserva 4 páginas privadas, en `datos` (0 fallos)
+  Ese nombre ya está en uso.
+El proceso A reserva 4 páginas privadas, en `otra` (0 fallos)
+  Ahí ya hay otra región del mismo proceso.
+El proceso A reserva 4 páginas privadas, en `Otra` (0 fallos)
+  Los procesos se nombran con una letra mayúscula, y las regiones, con minúsculas, cifras y guiones.
+El proceso A reserva 0 páginas privadas, en `vacia` (0 fallos)
+  Una región tiene entre 1 y 4096 páginas y tiene que caber en el espacio del programa.
+El proceso A crea al proceso hijo con `fork` (0 fallos)
+  Los procesos se nombran con una letra mayúscula, y las regiones, con minúsculas, cifras y guiones.
+El proceso A crea al proceso A con `fork` (0 fallos)
+  Ese nombre ya está en uso.
+El proceso A suelta `nada` (0 fallos)
+  Ese proceso no tiene ninguna región que se llame así.
+El proceso A lee la página 0,5 de `datos` (0 fallos)
+  En el espacio de un programa no hay páginas así.
+El proceso A devuelve el contenido de 0 páginas a partir de la página 0 de `datos` (0 fallos)
+  En el espacio de un programa no hay páginas así.
+Otro programa lee la página 9 de `notas.txt` (0 fallos)
+  No hay ningún archivo con ese nombre, o es más corto.
+Otro programa lee la página 0 de `otro.txt` (0 fallos)
+  No hay ningún archivo con ese nombre, o es más corto.
+El proceso A reserva 4 páginas privadas, del archivo `otro.txt`, en `mapa` (0 fallos)
+  No hay ningún archivo con ese nombre, o es más corto.
+El proceso A lee la página 0 de `datos` (0 fallos)
+  El proceso A quiere leer la página 0 de `datos`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo. [fallo]
+El proceso A lee la página 1 de `datos` (0 fallos)
+  Hay un fallo de página a medias. Deja que acabe.
+El sistema operativo mira de qué región es la dirección (0 fallos)
+  La dirección es de `datos` y el acceso está permitido. Nadie ha escrito ahí todavía, así que solo puede leer ceros. [fallo]
+El sistema operativo recurre a la página de ceros (0 fallos)
+  Le vale la página de ceros, un marco que comparten todos los procesos. No se gasta ninguno. [fallo]
+El sistema operativo apunta el resultado en la tabla de páginas (1 fallo)
+  La tabla de páginas de A lleva ahora a la página de ceros, sin permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [fallo, cuentas, proceso-a, proceso-a/datos/pagina-0]
+El procesador repite la instrucción que había fallado (1 fallo)
+  El procesador repite la instrucción, y ahora el proceso A lee la página 0 de `datos`, que está en la página de ceros: «ceros». [cuentas, fallo]
+El proceso A lee la dirección `0x7f3a00009000` (1 fallo)
+  El proceso A quiere leer la dirección `0x7f3a00009000`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo. [fallo]
+El sistema operativo mira de qué región es la dirección (1 fallo)
+  Esa dirección no es de ninguna región suya. El sistema operativo le manda SIGSEGV, y el proceso termina. [proceso-a, cuentas]
+El proceso A lee la dirección `0x7f3a00000000` (1 fallo)
+  Ese proceso ya ha terminado y no puede hacer nada más.
+
+proceso-a · Proceso A: Terminado con SIGSEGV
+  El sistema operativo lo ha terminado y ha recogido todo lo que tenía.
+  Reservado: 0 páginas
+  Residente: 0 páginas
+  Su parte de lo compartido: 0 páginas
+  Fallos menores: 1
+  Fallos mayores: 0
+  Páginas copiadas: 0
+  (03-especificacion-2025-man-man5_proc_pid_smaps, DESCRIPTION)
+ram · Memoria: 2 marcos ocupados de 6
+  La RAM, partida en marcos de 4096 bytes. En cada uno cabe una página.
+  Ocupados: 2
+  Libres: 4
+  Con páginas de archivos: 2
+  ram/marco-0 · Marco 0: «pan», de `notas.txt`
+    Es la página 0 de `notas.txt`. Ahora no la usa nadie. Se queda por si alguien la vuelve a pedir, y se suelta si hace falta el sitio.
+    Líneas de tablas que lo usan: 0
+    copia → archivo-notas-txt/pagina-0: Es la copia que hay en la memoria de esta página del archivo.
+  ram/marco-1 · Marco 1: «vino», de `notas.txt`
+    Es la página 1 de `notas.txt`. Ahora no la usa nadie. Se queda por si alguien la vuelve a pedir, y se suelta si hace falta el sitio.
+    Líneas de tablas que lo usan: 0
+    copia → archivo-notas-txt/pagina-1: Es la copia que hay en la memoria de esta página del archivo.
+  ram/marco-2 · Marco 2: Libre
+    Son 4096 bytes de RAM que no está usando nadie.
+  ram/marco-3 · Marco 3: Libre
+    Son 4096 bytes de RAM que no está usando nadie.
+  ram/marco-4 · Marco 4: Libre
+    Son 4096 bytes de RAM que no está usando nadie.
+  ram/marco-5 · Marco 5: Libre
+    Son 4096 bytes de RAM que no está usando nadie.
+  ram/ceros · Página de ceros: Ahora no la usa nadie
+    Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que nadie ha escrito. Es uno para todos, y nadie puede escribir en él.
+    Páginas que la usan: 0
+archivo-notas-txt · Archivo `notas.txt`: 3 páginas, 2 en la memoria
+  Está en el disco. Las páginas que alguien ha leído se quedan además en la memoria, y sirven para todos los procesos.
+  Páginas: 3
+  En la memoria: 2
+  archivo-notas-txt/pagina-0 · Página 0 de `notas.txt`: «pan», también en el marco 0
+    Ya está en la memoria. Usarla será un fallo menor, o ninguno.
+  archivo-notas-txt/pagina-1 · Página 1 de `notas.txt`: «vino», también en el marco 1
+    Ya está en la memoria. Usarla será un fallo menor, o ninguno.
+  archivo-notas-txt/pagina-2 · Página 2 de `notas.txt`: «queso», solo en el disco
+    Para usarla hay que leerla del disco. Será un fallo mayor.
+cuentas · Cuentas: 1 fallo menor y 0 mayores
+  Un fallo es mayor si ha habido que leer del disco, y menor si no. El sistema operativo mira cada petición por separado y la acepta si cabría ella sola en la memoria, sin sumar lo que ya ha prometido.
+  Accesos: 2
+  Comprometido: 0 páginas
+  Fallos menores: 1
+  Fallos mayores: 0
+  Páginas llenadas de ceros: 0
+  Páginas copiadas: 0
+  Páginas leídas del disco: 0
+  Páginas escritas en el disco: 0
+  (03-especificacion-2025-man-man2_getrusage, ru_minflt y ru_majflt)

@@ -1,0 +1,138 @@
+TRES PROCESOS QUE DICEN OCUPAR CUATRO PÁGINAS
+A tiene cuatro páginas escritas y crea a B y a C. Después C escribe en una. Cada proceso dice cuántas páginas tiene en la memoria, y los tres dicen lo mismo.
+
+¿Cuánta memoria ocupan entre los tres?
+  · 4 páginas
+  ✓ 5 páginas
+  · 12 páginas
+Ocupan 5. Si sumas lo que dice cada uno salen 12, porque cada marco compartido se cuenta una vez por proceso. También se puede repartir cada marco entre los que lo usan: A, 1,5 páginas; B, 1,5 páginas; C, 2 páginas. Esas partes sí suman lo que se ocupa. Linux da las dos cuentas, y las llama Rss y Pss.
+
+1. El proceso A crea al proceso B con `fork` (4 fallos)
+  Nace el proceso B, con las mismas regiones que A. Los dos usan los mismos 4 marcos, y no se copia nada. A los dos se les quita el permiso de escribir en 4 páginas. [proceso-b]
+2. El proceso A crea al proceso C con `fork` (4 fallos)
+  Nace el proceso C, con las mismas regiones que A. Los dos usan los mismos 4 marcos, y no se copia nada. [proceso-c]
+3. El proceso C escribe «cinco» en la página 0 de `datos` (5 fallos)
+  El proceso C quiere escribir en la página 0 de `datos`. La tabla de páginas dice dónde está, pero no deja escribir. Es un fallo de página, y entra el sistema operativo.
+  La dirección es de `datos` y el acceso está permitido. Ese marco lo usa alguien más, así que hay que copiarlo antes de escribir.
+  El sistema operativo coge el marco 4 y copia en él lo que hay en el marco 0. [ram/marco-4]
+  La tabla de páginas de C lleva ahora al marco 4, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-c, proceso-c/datos/pagina-0]
+  El procesador repite la instrucción, y ahora el proceso C escribe «cinco» en la página 0 de `datos`, en el marco 4. [cuentas, ram/marco-4]
+— así está todo en el paso 3 —
+  proceso-a · Proceso A: 4 páginas de direcciones, 4 en la memoria
+    Tiene las direcciones que ha pedido. Los marcos llegan después, cuando las usa.
+    Reservado: 4 páginas
+    Residente: 4 páginas
+    Su parte de lo compartido: 1,5 páginas
+    Fallos menores: 4
+    Fallos mayores: 0
+    Páginas copiadas: 0
+    (03-especificacion-2025-man-man5_proc_pid_smaps, DESCRIPTION)
+    proceso-a/datos · Región `datos` de A: 4 páginas, 4 con marco
+      Memoria sin archivo, solo de este proceso. Empieza llena de ceros. Se puede leer y escribir.
+      Páginas: 4
+      Con marco: 4
+      (03-especificacion-2025-man-man2_mmap, DESCRIPTION)
+      proceso-a/datos/pagina-0 · Página 0 de `datos`, en A: Marco 0, solo leer
+        Empieza en `0x7f3a00000000`. Se puede leer sin avisar a nadie. La primera escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
+        apunta → ram/marco-0: Es donde está la página, según la tabla de páginas.
+      proceso-a/datos/pagina-1 · Página 1 de `datos`, en A: Marco 1, solo leer
+        Empieza en `0x7f3a00001000`. Se puede leer sin avisar a nadie. La primera escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
+        apunta → ram/marco-1: Es donde está la página, según la tabla de páginas.
+      proceso-a/datos/pagina-2 · Página 2 de `datos`, en A: Marco 2, solo leer
+        Empieza en `0x7f3a00002000`. Se puede leer sin avisar a nadie. La primera escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
+        apunta → ram/marco-2: Es donde está la página, según la tabla de páginas.
+      proceso-a/datos/pagina-3 · Página 3 de `datos`, en A: Marco 3, solo leer
+        Empieza en `0x7f3a00003000`. Se puede leer sin avisar a nadie. La primera escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
+        apunta → ram/marco-3: Es donde está la página, según la tabla de páginas.
+  proceso-b · Proceso B: 4 páginas de direcciones, 4 en la memoria
+    Tiene las direcciones que ha pedido. Los marcos llegan después, cuando las usa.
+    Reservado: 4 páginas
+    Residente: 4 páginas
+    Su parte de lo compartido: 1,5 páginas
+    Fallos menores: 0
+    Fallos mayores: 0
+    Páginas copiadas: 0
+    (03-especificacion-2025-man-man5_proc_pid_smaps, DESCRIPTION)
+    proceso-b/datos · Región `datos` de B: 4 páginas, 4 con marco
+      Memoria sin archivo, solo de este proceso. Empieza llena de ceros. Se puede leer y escribir.
+      Páginas: 4
+      Con marco: 4
+      (03-especificacion-2025-man-man2_mmap, DESCRIPTION)
+      proceso-b/datos/pagina-0 · Página 0 de `datos`, en B: Marco 0, solo leer
+        Empieza en `0x7f3a00000000`. Se puede leer sin avisar a nadie. La primera escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
+        apunta → ram/marco-0: Es donde está la página, según la tabla de páginas.
+      proceso-b/datos/pagina-1 · Página 1 de `datos`, en B: Marco 1, solo leer
+        Empieza en `0x7f3a00001000`. Se puede leer sin avisar a nadie. La primera escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
+        apunta → ram/marco-1: Es donde está la página, según la tabla de páginas.
+      proceso-b/datos/pagina-2 · Página 2 de `datos`, en B: Marco 2, solo leer
+        Empieza en `0x7f3a00002000`. Se puede leer sin avisar a nadie. La primera escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
+        apunta → ram/marco-2: Es donde está la página, según la tabla de páginas.
+      proceso-b/datos/pagina-3 · Página 3 de `datos`, en B: Marco 3, solo leer
+        Empieza en `0x7f3a00003000`. Se puede leer sin avisar a nadie. La primera escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
+        apunta → ram/marco-3: Es donde está la página, según la tabla de páginas.
+  proceso-c · Proceso C: 4 páginas de direcciones, 4 en la memoria
+    Tiene las direcciones que ha pedido. Los marcos llegan después, cuando las usa.
+    Reservado: 4 páginas
+    Residente: 4 páginas
+    Su parte de lo compartido: 2 páginas
+    Fallos menores: 1
+    Fallos mayores: 0
+    Páginas copiadas: 1
+    (03-especificacion-2025-man-man5_proc_pid_smaps, DESCRIPTION)
+    proceso-c/datos · Región `datos` de C: 4 páginas, 4 con marco
+      Memoria sin archivo, solo de este proceso. Empieza llena de ceros. Se puede leer y escribir.
+      Páginas: 4
+      Con marco: 4
+      (03-especificacion-2025-man-man2_mmap, DESCRIPTION)
+      proceso-c/datos/pagina-0 · Página 0 de `datos`, en C: Marco 4, leer y escribir
+        Empieza en `0x7f3a00000000`. El programa la usa sin que el sistema operativo se entere.
+        apunta → ram/marco-4: Es donde está la página, según la tabla de páginas.
+      proceso-c/datos/pagina-1 · Página 1 de `datos`, en C: Marco 1, solo leer
+        Empieza en `0x7f3a00001000`. Se puede leer sin avisar a nadie. La primera escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
+        apunta → ram/marco-1: Es donde está la página, según la tabla de páginas.
+      proceso-c/datos/pagina-2 · Página 2 de `datos`, en C: Marco 2, solo leer
+        Empieza en `0x7f3a00002000`. Se puede leer sin avisar a nadie. La primera escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
+        apunta → ram/marco-2: Es donde está la página, según la tabla de páginas.
+      proceso-c/datos/pagina-3 · Página 3 de `datos`, en C: Marco 3, solo leer
+        Empieza en `0x7f3a00003000`. Se puede leer sin avisar a nadie. La primera escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
+        apunta → ram/marco-3: Es donde está la página, según la tabla de páginas.
+  ram · Memoria: 5 marcos ocupados de 8
+    La RAM, partida en marcos de 4096 bytes. En cada uno cabe una página.
+    Ocupados: 5
+    Libres: 3
+    Con páginas de archivos: 0
+    ram/marco-0 · Marco 0: «uno», de A y B
+      Lo usan varios procesos desde `fork`. Ninguno puede escribir en él sin que se copie antes.
+      Líneas de tablas que lo usan: 2
+    ram/marco-1 · Marco 1: «dos», de A, B y C
+      Lo usan varios procesos desde `fork`. Ninguno puede escribir en él sin que se copie antes.
+      Líneas de tablas que lo usan: 3
+    ram/marco-2 · Marco 2: «tres», de A, B y C
+      Lo usan varios procesos desde `fork`. Ninguno puede escribir en él sin que se copie antes.
+      Líneas de tablas que lo usan: 3
+    ram/marco-3 · Marco 3: «cuatro», de A, B y C
+      Lo usan varios procesos desde `fork`. Ninguno puede escribir en él sin que se copie antes.
+      Líneas de tablas que lo usan: 3
+    ram/marco-4 · Marco 4: «cinco», de C
+      Solo lo usa un proceso.
+      Líneas de tablas que lo usan: 1
+    ram/marco-5 · Marco 5: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/marco-6 · Marco 6: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/marco-7 · Marco 7: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/ceros · Página de ceros: Ahora no la usa nadie
+      Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que nadie ha escrito. Es uno para todos, y nadie puede escribir en él.
+      Páginas que la usan: 0
+  cuentas · Cuentas: 5 fallos menores y 0 mayores
+    Un fallo es mayor si ha habido que leer del disco, y menor si no. El sistema operativo mira cada petición por separado y la acepta si cabría ella sola en la memoria, sin sumar lo que ya ha prometido.
+    Accesos: 5
+    Comprometido: 12 páginas
+    Fallos menores: 5
+    Fallos mayores: 0
+    Páginas llenadas de ceros: 4
+    Páginas copiadas: 1
+    Páginas leídas del disco: 0
+    Páginas escritas en el disco: 0
+    (03-especificacion-2025-man-man2_getrusage, ru_minflt y ru_majflt)

@@ -1,0 +1,110 @@
+EL MISMO ARCHIVO, COMPARTIDO Y PRIVADO
+A y B tienen en su espacio el archivo `notas.txt`, que empieza con «leche». A lo ha pedido compartido y B, privado. Los dos escriben en la misma página, primero A y después B, y al final otro programa abre el archivo.
+
+¿Qué leerá ese otro programa en la primera página?
+  · Lo que había al principio
+  ✓ Lo que ha escrito A
+  · Lo que ha escrito B, que es el último
+A escribe en el marco 0, que es el del archivo y el que usa cualquiera que lo abra. Para B, el sistema operativo ha copiado la página en el marco 1, y lo que escribe se queda allí. El disco tiene todavía «leche», y lo de A se guardará más tarde.
+
+1. El proceso A escribe «pan» en la página 0 de `lista` (1 fallo)
+  El proceso A quiere escribir en la página 0 de `lista`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo.
+  La dirección es de `lista` y el acceso está permitido. La página del archivo ya está en la memoria, porque alguien la había usado antes.
+  La página 0 de `notas.txt` está en el marco 0. No hay que copiar nada.
+  La tabla de páginas de A lleva ahora al marco 0, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-a, proceso-a/lista/pagina-0]
+  El procesador repite la instrucción, y ahora el proceso A escribe «pan» en la página 0 de `lista`, en el marco 0. [cuentas, ram/marco-0]
+2. El proceso B escribe «vino» en la página 0 de `lista` (2 fallos)
+  El proceso B quiere escribir en la página 0 de `lista`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo.
+  La dirección es de `lista` y el acceso está permitido. La página del archivo ya está en la memoria. Como la región es privada, se escribirá en una copia.
+  El sistema operativo coge el marco 1 y copia en él lo que hay en el marco 0. [ram/marco-1]
+  La tabla de páginas de B lleva ahora al marco 1, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-b, proceso-b/lista/pagina-0]
+  El procesador repite la instrucción, y ahora el proceso B escribe «vino» en la página 0 de `lista`, en el marco 1. [cuentas, ram/marco-1]
+3. Otro programa lee la página 0 de `notas.txt` (2 fallos)
+  Otro programa lee la página 0 de `notas.txt`, que ya estaba en el marco 0.
+— así está todo en el paso 3 —
+  proceso-a · Proceso A: 2 páginas de direcciones, 1 en la memoria
+    Tiene las direcciones que ha pedido. Los marcos llegan después, cuando las usa.
+    Reservado: 2 páginas
+    Residente: 1 página
+    Su parte de lo compartido: 1 página
+    Fallos menores: 1
+    Fallos mayores: 0
+    Páginas copiadas: 0
+    (03-especificacion-2025-man-man5_proc_pid_smaps, DESCRIPTION)
+    proceso-a/lista · Región `lista` de A: 2 páginas, 1 con marco
+      Lo que hay en ella es lo que hay en `notas.txt`. Se puede leer y escribir. Lo que se escribe es para todos los que usen el archivo.
+      Páginas: 2
+      Con marco: 1
+      necesita → archivo-notas-txt: Sus páginas se llenan con las de este archivo.
+      (03-especificacion-2025-man-man2_mmap, DESCRIPTION)
+      proceso-a/lista/pagina-0 · Página 0 de `lista`, en A: Marco 0, leer y escribir
+        Empieza en `0x7f3a01000000`. El programa la usa sin que el sistema operativo se entere.
+        apunta → ram/marco-0: Es donde está la página, según la tabla de páginas.
+      proceso-a/lista/pagina-1 · Página 1 de `lista`, en A: Sin marco
+        Empieza en `0x7f3a01001000`. La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.
+  proceso-b · Proceso B: 2 páginas de direcciones, 1 en la memoria
+    Tiene las direcciones que ha pedido. Los marcos llegan después, cuando las usa.
+    Reservado: 2 páginas
+    Residente: 1 página
+    Su parte de lo compartido: 1 página
+    Fallos menores: 1
+    Fallos mayores: 0
+    Páginas copiadas: 1
+    (03-especificacion-2025-man-man5_proc_pid_smaps, DESCRIPTION)
+    proceso-b/lista · Región `lista` de B: 2 páginas, 1 con marco
+      Lo que hay en ella es lo que hay en `notas.txt`. Se puede leer y escribir. Lo que se escribe se queda en este proceso y no llega al archivo.
+      Páginas: 2
+      Con marco: 1
+      necesita → archivo-notas-txt: Sus páginas se llenan con las de este archivo.
+      (03-especificacion-2025-man-man2_mmap, DESCRIPTION)
+      proceso-b/lista/pagina-0 · Página 0 de `lista`, en B: Marco 1, leer y escribir
+        Empieza en `0x7f3a01000000`. El programa la usa sin que el sistema operativo se entere.
+        apunta → ram/marco-1: Es donde está la página, según la tabla de páginas.
+      proceso-b/lista/pagina-1 · Página 1 de `lista`, en B: Sin marco
+        Empieza en `0x7f3a01001000`. La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.
+  ram · Memoria: 2 marcos ocupados de 8
+    La RAM, partida en marcos de 4096 bytes. En cada uno cabe una página.
+    Ocupados: 2
+    Libres: 6
+    Con páginas de archivos: 1
+    ram/marco-0 · Marco 0: «pan», de `notas.txt`, sin guardar
+      Es la página 0 de `notas.txt`. Alguien la ha cambiado, y el disco todavía no lo sabe.
+      Líneas de tablas que lo usan: 1
+      copia → archivo-notas-txt/pagina-0: Salió de esta página del archivo, y ahora tiene algo más nuevo.
+    ram/marco-1 · Marco 1: «vino», de B
+      Solo lo usa un proceso.
+      Líneas de tablas que lo usan: 1
+    ram/marco-2 · Marco 2: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/marco-3 · Marco 3: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/marco-4 · Marco 4: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/marco-5 · Marco 5: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/marco-6 · Marco 6: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/marco-7 · Marco 7: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/ceros · Página de ceros: Ahora no la usa nadie
+      Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que nadie ha escrito. Es uno para todos, y nadie puede escribir en él.
+      Páginas que la usan: 0
+  archivo-notas-txt · Archivo `notas.txt`: 2 páginas, 1 en la memoria
+    Está en el disco. Las páginas que alguien ha leído se quedan además en la memoria, y sirven para todos los procesos.
+    Páginas: 2
+    En la memoria: 1
+    archivo-notas-txt/pagina-0 · Página 0 de `notas.txt`: «leche», y en el marco 0, algo más nuevo
+      Ya está en la memoria. Usarla será un fallo menor, o ninguno.
+    archivo-notas-txt/pagina-1 · Página 1 de `notas.txt`: «huevos», solo en el disco
+      Para usarla hay que leerla del disco. Será un fallo mayor.
+  cuentas · Cuentas: 2 fallos menores y 0 mayores
+    Un fallo es mayor si ha habido que leer del disco, y menor si no. El sistema operativo mira cada petición por separado y la acepta si cabría ella sola en la memoria, sin sumar lo que ya ha prometido.
+    Accesos: 2
+    Comprometido: 2 páginas
+    Fallos menores: 2
+    Fallos mayores: 0
+    Páginas llenadas de ceros: 0
+    Páginas copiadas: 1
+    Páginas leídas del disco: 0
+    Páginas escritas en el disco: 0
+    (03-especificacion-2025-man-man2_getrusage, ru_minflt y ru_majflt)

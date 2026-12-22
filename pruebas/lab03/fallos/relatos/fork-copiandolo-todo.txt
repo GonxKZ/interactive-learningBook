@@ -1,0 +1,196 @@
+El proceso A crea al proceso Z con `fork` (0 fallos)
+  Nace el proceso Z, con las mismas regiones que A. Todavía no hay ninguna página que repartir. [proceso-z]
+El proceso A reserva 4 páginas privadas, en `datos` (0 fallos)
+  El proceso A ya tiene 4 páginas de direcciones en `datos`, a partir de `0x7f3a00000000`, y ningún marco. El sistema operativo se compromete a ponerles un marco si hacen falta. [proceso-a/datos, proceso-a, cuentas]
+El proceso A reserva 3 páginas privadas, del archivo `notas.txt`, en `copia` (0 fallos)
+  El proceso A ya tiene 3 páginas de direcciones en `copia`, a partir de `0x7f3a00200000`, y ningún marco. El sistema operativo se compromete a ponerles un marco si hacen falta. [proceso-a/copia, proceso-a, cuentas]
+El proceso A escribe «uno» en la página 0 de `datos` (0 fallos)
+  El proceso A quiere escribir en la página 0 de `datos`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo. [fallo]
+El sistema operativo termina de atender el fallo (1 fallo)
+  La dirección es de `datos` y el acceso está permitido. Todavía no tiene marco. Hay que darle uno, lleno de ceros.
+  El sistema operativo coge el marco 2 y lo llena de ceros. [ram/marco-2]
+  La tabla de páginas de A lleva ahora al marco 2, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-a, proceso-a/datos/pagina-0]
+  El procesador repite la instrucción, y ahora el proceso A escribe «uno» en la página 0 de `datos`, en el marco 2. [cuentas, ram/marco-2]
+El proceso A lee la página 0 de `copia` (1 fallo)
+  El proceso A quiere leer la página 0 de `copia`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo. [fallo]
+El sistema operativo termina de atender el fallo (2 fallos)
+  La dirección es de `copia` y el acceso está permitido. La página del archivo ya está en la memoria, porque alguien la había usado antes.
+  La página 1 de `notas.txt` está en el marco 1. No hay que copiar nada.
+  La tabla de páginas de A lleva ahora al marco 1, sin permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-a, proceso-a/copia/pagina-0]
+  El procesador repite la instrucción, y ahora el proceso A lee la página 0 de `copia`, que está en el marco 1: «vino». [cuentas]
+El proceso A crea al proceso B con `fork` (2 fallos)
+  Nace el proceso B, con las mismas regiones que A. Se copia 1 página en un marco nuevo. [proceso-b]
+El proceso A escribe «dos» en la página 1 de `datos` (2 fallos)
+  El proceso A quiere escribir en la página 1 de `datos`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo. [fallo]
+El sistema operativo termina de atender el fallo (3 fallos)
+  La dirección es de `datos` y el acceso está permitido. Todavía no tiene marco. Hay que darle uno, lleno de ceros.
+  El sistema operativo coge el marco 4 y lo llena de ceros. [ram/marco-4]
+  La tabla de páginas de A lleva ahora al marco 4, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-a, proceso-a/datos/pagina-1]
+  El procesador repite la instrucción, y ahora el proceso A escribe «dos» en la página 1 de `datos`, en el marco 4. [cuentas, ram/marco-4]
+El proceso A crea al proceso C con `fork` (3 fallos)
+  Para copiar la memoria de A hacen falta 2 marcos y solo hay 1. El sistema operativo se niega, y `fork` devuelve un error.
+El proceso B crea al proceso D con `fork` (3 fallos)
+  No quedaba ningún marco libre. El marco 0 guardaba la página 0 de `notas.txt`, que ahora no usa nadie. El disco tiene una copia igual, así que se puede soltar. [ram/marco-0]
+  Nace el proceso D, con las mismas regiones que B. Se copia 1 página en un marco nuevo. [proceso-d]
+
+proceso-a · Proceso A: 7 páginas de direcciones, 3 en la memoria
+  Tiene las direcciones que ha pedido. Los marcos llegan después, cuando las usa.
+  Reservado: 7 páginas
+  Residente: 3 páginas
+  Su parte de lo compartido: 3 páginas
+  Fallos menores: 3
+  Fallos mayores: 0
+  Páginas copiadas: 1
+  (03-especificacion-2025-man-man5_proc_pid_smaps, DESCRIPTION)
+  proceso-a/datos · Región `datos` de A: 4 páginas, 2 con marco
+    Memoria sin archivo, solo de este proceso. Empieza llena de ceros. Se puede leer y escribir.
+    Páginas: 4
+    Con marco: 2
+    (03-especificacion-2025-man-man2_mmap, DESCRIPTION)
+    proceso-a/datos/pagina-0 · Página 0 de `datos`, en A: Marco 2, leer y escribir
+      Empieza en `0x7f3a00000000`. El programa la usa sin que el sistema operativo se entere.
+      apunta → ram/marco-2: Es donde está la página, según la tabla de páginas.
+    proceso-a/datos/pagina-1 · Página 1 de `datos`, en A: Marco 4, leer y escribir
+      Empieza en `0x7f3a00001000`. El programa la usa sin que el sistema operativo se entere.
+      apunta → ram/marco-4: Es donde está la página, según la tabla de páginas.
+    proceso-a/datos/pagina-2 · Página 2 de `datos`, en A: Sin marco
+      Empieza en `0x7f3a00002000`. Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.
+    proceso-a/datos/pagina-3 · Página 3 de `datos`, en A: Sin marco
+      Empieza en `0x7f3a00003000`. Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.
+  proceso-a/copia · Región `copia` de A: 3 páginas, 1 con marco
+    Lo que hay en ella es lo que hay en `notas.txt`, a partir de la página 1. Se puede leer y escribir. Lo que se escribe se queda en este proceso y no llega al archivo.
+    Páginas: 3
+    Con marco: 1
+    necesita → archivo-notas-txt: Sus páginas se llenan con las de este archivo.
+    (03-especificacion-2025-man-man2_mmap, DESCRIPTION)
+    proceso-a/copia/pagina-0 · Página 0 de `copia`, en A: Marco 1, solo leer
+      Empieza en `0x7f3a00200000`. Se puede leer sin avisar a nadie. La primera escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
+      apunta → ram/marco-1: Es donde está la página, según la tabla de páginas.
+    proceso-a/copia/pagina-1 · Página 1 de `copia`, en A: Sin marco
+      Empieza en `0x7f3a00201000`. La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.
+    proceso-a/copia/pagina-2 · Página 2 de `copia`, en A: Sin marco
+      Empieza en `0x7f3a00202000`. El archivo se acaba antes de llegar aquí, así que usarla termina el proceso con SIGBUS.
+proceso-z · Proceso Z: 0 páginas de direcciones, 0 en la memoria
+  Tiene las direcciones que ha pedido. Los marcos llegan después, cuando las usa.
+  Reservado: 0 páginas
+  Residente: 0 páginas
+  Su parte de lo compartido: 0 páginas
+  Fallos menores: 0
+  Fallos mayores: 0
+  Páginas copiadas: 0
+  (03-especificacion-2025-man-man5_proc_pid_smaps, DESCRIPTION)
+proceso-b · Proceso B: 7 páginas de direcciones, 1 en la memoria
+  Tiene las direcciones que ha pedido. Los marcos llegan después, cuando las usa.
+  Reservado: 7 páginas
+  Residente: 1 página
+  Su parte de lo compartido: 1 página
+  Fallos menores: 0
+  Fallos mayores: 0
+  Páginas copiadas: 1
+  (03-especificacion-2025-man-man5_proc_pid_smaps, DESCRIPTION)
+  proceso-b/datos · Región `datos` de B: 4 páginas, 1 con marco
+    Memoria sin archivo, solo de este proceso. Empieza llena de ceros. Se puede leer y escribir.
+    Páginas: 4
+    Con marco: 1
+    (03-especificacion-2025-man-man2_mmap, DESCRIPTION)
+    proceso-b/datos/pagina-0 · Página 0 de `datos`, en B: Marco 3, leer y escribir
+      Empieza en `0x7f3a00000000`. El programa la usa sin que el sistema operativo se entere.
+      apunta → ram/marco-3: Es donde está la página, según la tabla de páginas.
+    proceso-b/datos/pagina-1 · Página 1 de `datos`, en B: Sin marco
+      Empieza en `0x7f3a00001000`. Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.
+    proceso-b/datos/pagina-2 · Página 2 de `datos`, en B: Sin marco
+      Empieza en `0x7f3a00002000`. Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.
+    proceso-b/datos/pagina-3 · Página 3 de `datos`, en B: Sin marco
+      Empieza en `0x7f3a00003000`. Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.
+  proceso-b/copia · Región `copia` de B: 3 páginas, ninguna con marco
+    Lo que hay en ella es lo que hay en `notas.txt`, a partir de la página 1. Se puede leer y escribir. Lo que se escribe se queda en este proceso y no llega al archivo.
+    Páginas: 3
+    Con marco: 0
+    necesita → archivo-notas-txt: Sus páginas se llenan con las de este archivo.
+    (03-especificacion-2025-man-man2_mmap, DESCRIPTION)
+    proceso-b/copia/pagina-0 · Página 0 de `copia`, en B: Sin marco
+      Empieza en `0x7f3a00200000`. La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.
+    proceso-b/copia/pagina-1 · Página 1 de `copia`, en B: Sin marco
+      Empieza en `0x7f3a00201000`. La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.
+    proceso-b/copia/pagina-2 · Página 2 de `copia`, en B: Sin marco
+      Empieza en `0x7f3a00202000`. El archivo se acaba antes de llegar aquí, así que usarla termina el proceso con SIGBUS.
+proceso-d · Proceso D: 7 páginas de direcciones, 1 en la memoria
+  Tiene las direcciones que ha pedido. Los marcos llegan después, cuando las usa.
+  Reservado: 7 páginas
+  Residente: 1 página
+  Su parte de lo compartido: 1 página
+  Fallos menores: 0
+  Fallos mayores: 0
+  Páginas copiadas: 0
+  (03-especificacion-2025-man-man5_proc_pid_smaps, DESCRIPTION)
+  proceso-d/datos · Región `datos` de D: 4 páginas, 1 con marco
+    Memoria sin archivo, solo de este proceso. Empieza llena de ceros. Se puede leer y escribir.
+    Páginas: 4
+    Con marco: 1
+    (03-especificacion-2025-man-man2_mmap, DESCRIPTION)
+    proceso-d/datos/pagina-0 · Página 0 de `datos`, en D: Marco 0, leer y escribir
+      Empieza en `0x7f3a00000000`. El programa la usa sin que el sistema operativo se entere.
+      apunta → ram/marco-0: Es donde está la página, según la tabla de páginas.
+    proceso-d/datos/pagina-1 · Página 1 de `datos`, en D: Sin marco
+      Empieza en `0x7f3a00001000`. Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.
+    proceso-d/datos/pagina-2 · Página 2 de `datos`, en D: Sin marco
+      Empieza en `0x7f3a00002000`. Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.
+    proceso-d/datos/pagina-3 · Página 3 de `datos`, en D: Sin marco
+      Empieza en `0x7f3a00003000`. Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.
+  proceso-d/copia · Región `copia` de D: 3 páginas, ninguna con marco
+    Lo que hay en ella es lo que hay en `notas.txt`, a partir de la página 1. Se puede leer y escribir. Lo que se escribe se queda en este proceso y no llega al archivo.
+    Páginas: 3
+    Con marco: 0
+    necesita → archivo-notas-txt: Sus páginas se llenan con las de este archivo.
+    (03-especificacion-2025-man-man2_mmap, DESCRIPTION)
+    proceso-d/copia/pagina-0 · Página 0 de `copia`, en D: Sin marco
+      Empieza en `0x7f3a00200000`. La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.
+    proceso-d/copia/pagina-1 · Página 1 de `copia`, en D: Sin marco
+      Empieza en `0x7f3a00201000`. La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.
+    proceso-d/copia/pagina-2 · Página 2 de `copia`, en D: Sin marco
+      Empieza en `0x7f3a00202000`. El archivo se acaba antes de llegar aquí, así que usarla termina el proceso con SIGBUS.
+ram · Memoria: 5 marcos ocupados de 5
+  La RAM, partida en marcos de 4096 bytes. En cada uno cabe una página.
+  Ocupados: 5
+  Libres: 0
+  Con páginas de archivos: 1
+  ram/marco-0 · Marco 0: «uno», de D
+    Solo lo usa un proceso.
+    Líneas de tablas que lo usan: 1
+  ram/marco-1 · Marco 1: «vino», de `notas.txt`
+    Es la página 1 de `notas.txt`. Todos los que la usan tienen el mismo marco.
+    Líneas de tablas que lo usan: 1
+    copia → archivo-notas-txt/pagina-1: Es la copia que hay en la memoria de esta página del archivo.
+  ram/marco-2 · Marco 2: «uno», de A
+    Solo lo usa un proceso.
+    Líneas de tablas que lo usan: 1
+  ram/marco-3 · Marco 3: «uno», de B
+    Solo lo usa un proceso.
+    Líneas de tablas que lo usan: 1
+  ram/marco-4 · Marco 4: «dos», de A
+    Solo lo usa un proceso.
+    Líneas de tablas que lo usan: 1
+  ram/ceros · Página de ceros: Ahora no la usa nadie
+    Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que nadie ha escrito. Es uno para todos, y nadie puede escribir en él.
+    Páginas que la usan: 0
+archivo-notas-txt · Archivo `notas.txt`: 3 páginas, 1 en la memoria
+  Está en el disco. Las páginas que alguien ha leído se quedan además en la memoria, y sirven para todos los procesos.
+  Páginas: 3
+  En la memoria: 1
+  archivo-notas-txt/pagina-0 · Página 0 de `notas.txt`: «pan», solo en el disco
+    Para usarla hay que leerla del disco. Será un fallo mayor.
+  archivo-notas-txt/pagina-1 · Página 1 de `notas.txt`: «vino», también en el marco 1
+    Ya está en la memoria. Usarla será un fallo menor, o ninguno.
+  archivo-notas-txt/pagina-2 · Página 2 de `notas.txt`: «queso», solo en el disco
+    Para usarla hay que leerla del disco. Será un fallo mayor.
+cuentas · Cuentas: 3 fallos menores y 0 mayores
+  Un fallo es mayor si ha habido que leer del disco, y menor si no. El sistema operativo acepta cualquier petición, quepa o no.
+  Accesos: 3
+  Comprometido: 21 páginas
+  Fallos menores: 3
+  Fallos mayores: 0
+  Páginas llenadas de ceros: 2
+  Páginas copiadas: 2
+  Páginas leídas del disco: 0
+  Páginas escritas en el disco: 0
+  (03-especificacion-2025-kdoc-mm_overcommit_accounting, introducción)

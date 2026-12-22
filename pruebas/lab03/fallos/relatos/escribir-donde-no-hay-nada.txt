@@ -1,0 +1,69 @@
+ESCRIBIR DONDE NO HAY NADA
+El programa tiene cuatro páginas reservadas y ninguna con marco. Escribe en la última y, por un error en un bucle, también justo detrás. Las dos escrituras empiezan igual.
+
+¿Cuál de las dos escrituras terminará con el programa?
+  · La primera: esa página no tiene marco
+  ✓ La segunda: esa dirección no es de ninguna región
+  · Las dos
+  · Ninguna
+El procesador no distingue una de otra: en las dos falta la página y salta al sistema operativo, que mira sus notas. La primera dirección es de `datos`, así que pone un marco. La segunda no es de ninguna región, y manda SIGSEGV. De los dos fallos de página, solo el segundo es un error del programa.
+
+1. El proceso A escribe «hola» en la página 3 de `datos` (0 fallos)
+  El proceso A quiere escribir en la página 3 de `datos`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo. [fallo]
+2. El sistema operativo mira de qué región es la dirección (0 fallos)
+  La dirección es de `datos` y el acceso está permitido. Todavía no tiene marco. Hay que darle uno, lleno de ceros. [fallo]
+3. El sistema operativo busca un marco y lo llena de ceros (0 fallos)
+  El sistema operativo coge el marco 0 y lo llena de ceros. [fallo, ram/marco-0]
+4. El sistema operativo apunta el resultado en la tabla de páginas (1 fallo)
+  La tabla de páginas de A lleva ahora al marco 0, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [fallo, cuentas, proceso-a, proceso-a/datos/pagina-3]
+5. El procesador repite la instrucción que había fallado (1 fallo)
+  El procesador repite la instrucción, y ahora el proceso A escribe «hola» en la página 3 de `datos`, en el marco 0. [cuentas, fallo, ram/marco-0]
+6. El proceso A escribe «de más» en la dirección `0x7f3a00004000` (1 fallo)
+  El proceso A quiere escribir en la dirección `0x7f3a00004000`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo. [fallo]
+7. El sistema operativo mira de qué región es la dirección (1 fallo)
+  Esa dirección no es de ninguna región suya. El sistema operativo le manda SIGSEGV, y el proceso termina. [proceso-a, cuentas]
+— así está todo en el paso 7 —
+  proceso-a · Proceso A: Terminado con SIGSEGV
+    El sistema operativo lo ha terminado y ha recogido todo lo que tenía.
+    Reservado: 0 páginas
+    Residente: 0 páginas
+    Su parte de lo compartido: 0 páginas
+    Fallos menores: 1
+    Fallos mayores: 0
+    Páginas copiadas: 0
+    (03-especificacion-2025-man-man5_proc_pid_smaps, DESCRIPTION)
+  ram · Memoria: 0 marcos ocupados de 8
+    La RAM, partida en marcos de 4096 bytes. En cada uno cabe una página.
+    Ocupados: 0
+    Libres: 8
+    Con páginas de archivos: 0
+    ram/marco-0 · Marco 0: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/marco-1 · Marco 1: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/marco-2 · Marco 2: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/marco-3 · Marco 3: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/marco-4 · Marco 4: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/marco-5 · Marco 5: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/marco-6 · Marco 6: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/marco-7 · Marco 7: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/ceros · Página de ceros: Ahora no la usa nadie
+      Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que nadie ha escrito. Es uno para todos, y nadie puede escribir en él.
+      Páginas que la usan: 0
+  cuentas · Cuentas: 1 fallo menor y 0 mayores
+    Un fallo es mayor si ha habido que leer del disco, y menor si no. El sistema operativo mira cada petición por separado y la acepta si cabría ella sola en la memoria, sin sumar lo que ya ha prometido.
+    Accesos: 2
+    Comprometido: 0 páginas
+    Fallos menores: 1
+    Fallos mayores: 0
+    Páginas llenadas de ceros: 1
+    Páginas copiadas: 0
+    Páginas leídas del disco: 0
+    Páginas escritas en el disco: 0
+    (03-especificacion-2025-man-man2_getrusage, ru_minflt y ru_majflt)

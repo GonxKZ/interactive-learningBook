@@ -66,11 +66,23 @@ export const enPartes = (cuantas: number): string =>
 
 // ── Los procesos ──
 
-function deQuePagina(enchufe: Enchufe | undefined, { compartida, archivo }: RegionReservada): string {
+/** Lo que le pasa al programa si usa la página, según cómo esté en su tabla. */
+function siLaUsa(
+  estado: EstadoDeFallos,
+  { archivo, compartida, escribir }: RegionReservada,
+  enchufe: Enchufe | undefined,
+  indice: number,
+): string {
   if (enchufe === undefined) {
-    return archivo === null
-      ? 'Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.'
-      : 'La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.';
+    if (archivo === null) {
+      return 'Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.';
+    }
+    return archivo.desde + indice < (estado.disco[archivo.nombre]?.length ?? 0)
+      ? 'La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.'
+      : 'El archivo se acaba antes de llegar aquí, así que usarla termina el proceso con SIGBUS.';
+  }
+  if (!escribir) {
+    return `${enchufe.marco === null ? 'Nadie ha escrito en ella, así que lee de la página de ceros.' : 'Se puede leer sin avisar a nadie.'} Escribir en ella termina el proceso, porque la región es solo para leer.`;
   }
   if (enchufe.marco === null) {
     return 'El programa la ha leído antes de escribir en ella. Lee de la página de ceros, y no gasta ningún marco hasta que escriba.';
@@ -87,7 +99,12 @@ const comoEsta = (enchufe: Enchufe | undefined): string => {
   return `${donde}, ${enchufe.escribible ? 'leer y escribir' : 'solo leer'}`;
 };
 
-function paginaDeRegion(proceso: Proceso, region: RegionReservada, indice: number): PiezaViva {
+function paginaDeRegion(
+  estado: EstadoDeFallos,
+  proceso: Proceso,
+  region: RegionReservada,
+  indice: number,
+): PiezaViva {
   const numero = region.inicio + indice;
   const enchufe = proceso.tabla[numero];
   const id = `${idDeRegion(proceso.nombre, region.nombre)}/pagina-${indice}`;
@@ -106,7 +123,7 @@ function paginaDeRegion(proceso: Proceso, region: RegionReservada, indice: numbe
     idDeRegion(proceso.nombre, region.nombre),
     `Página ${numeroEscrito(indice)} de \`${region.nombre}\`, en ${proceso.nombre}`,
     comoEsta(enchufe),
-    `Empieza en ${direccionDe(numero)}. ${deQuePagina(enchufe, region)}`,
+    `Empieza en ${direccionDe(numero)}. ${siLaUsa(estado, region, enchufe, indice)}`,
     { relaciones },
   );
 }
@@ -126,11 +143,15 @@ function queEsLaRegion({ archivo, compartida, escribir }: RegionReservada): stri
     : `${queEs} Lo que se escribe se queda en este proceso y no llega al archivo.`;
 }
 
-function piezasDeRegion(proceso: Proceso, region: RegionReservada): readonly PiezaViva[] {
+function piezasDeRegion(
+  estado: EstadoDeFallos,
+  proceso: Proceso,
+  region: RegionReservada,
+): readonly PiezaViva[] {
   const { inicio, paginas, archivo } = region;
   const id = idDeRegion(proceso.nombre, region.nombre);
   const visibles = aLaVista(paginas, (indice) => proceso.tabla[inicio + indice] !== undefined);
-  const suyas = visibles.map((indice) => paginaDeRegion(proceso, region, indice));
+  const suyas = visibles.map((indice) => paginaDeRegion(estado, proceso, region, indice));
   const conMarco = Object.entries(proceso.tabla).filter(
     ([pagina, { marco }]) => marco !== null && contiene(region, Number(pagina)),
   ).length;
@@ -188,7 +209,7 @@ function piezasDelProceso(estado: EstadoDeFallos, proceso: Proceso): readonly Pi
         cita: { recurso: SMAPS, lugar: 'DESCRIPTION' },
       },
     ),
-    ...regiones.flatMap((region) => piezasDeRegion(proceso, region)),
+    ...regiones.flatMap((region) => piezasDeRegion(estado, proceso, region)),
   ];
 }
 
@@ -229,7 +250,7 @@ function queGuarda(estado: EstadoDeFallos, { cache, sucio }: Marco, usos: number
     if (usos === 0) return 'Lo acaba de conseguir el sistema operativo para el fallo que está atendiendo.';
     return usos === 1
       ? 'Solo lo usa un proceso.'
-      : 'Lo usan varios procesos desde `fork`. Ninguno puede escribir en él sin que se copie antes.';
+      : `Lo usan varios procesos desde \`fork\`. ${estado.configuracion.protegerAlCopiar ? 'Ninguno puede escribir en él sin que se copie antes.' : 'Si alguno tiene permiso para escribir, los demás verán lo que escriba.'}`;
   }
   if (!(cache.objeto in estado.disco)) return 'Es memoria compartida: lo que escribe uno lo ven los demás.';
   const deArchivo = `Es la página ${numeroEscrito(cache.pagina)} de \`${cache.objeto}\`.`;
@@ -272,7 +293,10 @@ function laRam(estado: EstadoDeFallos): readonly PiezaViva[] {
   const { marcos, disco, procesos } = estado;
   const usos = usosDeMarcos(estado);
   const libres = libresEn(estado);
-  const deArchivos = marcos.filter((marco) => marco?.cache != null && marco.cache.objeto in disco).length;
+  const deArchivos = marcos.filter((marco) => {
+    const cache = marco?.cache ?? null;
+    return cache !== null && cache.objeto in disco;
+  }).length;
   const leenCeros = procesos.flatMap(({ tabla }) =>
     Object.values(tabla).filter(({ marco }) => marco === null),
   ).length;

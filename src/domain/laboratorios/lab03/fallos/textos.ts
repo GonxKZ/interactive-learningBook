@@ -42,14 +42,15 @@ export const laPagina = ({ pagina, en }: PaginaNombrada): string =>
     ? `la dirección ${direccionDe(pagina)}`
     : `la página ${numeroEscrito(en.indice)} de \`${en.region}\``;
 
-const deQue = ({ archivo, compartida }: Region): string =>
-  `${compartida ? 'compartidas' : 'privadas'}${archivo === null ? '' : `, del archivo \`${archivo.nombre}\``}`;
+/** «4 páginas privadas, del archivo `notas.txt`». */
+const cuantasYDeQue = ({ paginas, archivo, compartida }: Region): string =>
+  `${unaOVarias(paginas, `página ${compartida ? 'compartida' : 'privada'}`, `páginas ${compartida ? 'compartidas' : 'privadas'}`)}${archivo === null ? '' : `, del archivo \`${archivo.nombre}\``}`;
 
 function describirOrden(estado: EstadoDeFallos, orden: Orden): string {
   switch (orden.tipo) {
     case 'reservar': {
       const { region, proceso } = orden;
-      return `${mayuscula(elProceso(proceso))} reserva ${enPaginas(region.paginas)} ${deQue(region)}, en \`${region.nombre}\``;
+      return `${mayuscula(elProceso(proceso))} reserva ${cuantasYDeQue(region)}, en \`${region.nombre}\``;
     }
     case 'leer':
       return `${mayuscula(elProceso(orden.proceso))} lee ${laPagina(nombrar(estado, orden.proceso, orden.pagina))}`;
@@ -73,7 +74,7 @@ const EN_BUSCA_DE: Readonly<Record<Origen, string>> = {
   'a-cero': 'El sistema operativo busca un marco y lo llena de ceros',
   copia: 'El sistema operativo busca un marco y copia la página en él',
   propia: 'El sistema operativo deja la página en el marco en el que está',
-  cache: 'El sistema operativo usa la página del archivo que ya está en la memoria',
+  cache: 'El sistema operativo usa la página que ya está en la memoria',
   disco: 'El sistema operativo lee la página del disco',
 };
 
@@ -119,7 +120,7 @@ const NO_PROCEDE: Readonly<Record<MotivoDeNoProceder, string>> = {
   'region-desconocida': 'Ese proceso no tiene ninguna región que se llame así.',
   'region-imposible': `Una región tiene entre 1 y ${numeroEscrito(PAGINAS_MAXIMAS_POR_REGION)} páginas y tiene que caber en el espacio del programa.`,
   'region-encima': 'Ahí ya hay otra región del mismo proceso.',
-  'pagina-imposible': 'Esa página no existe en el espacio de un programa.',
+  'pagina-imposible': 'En el espacio de un programa no hay páginas así.',
   'archivo-desconocido': 'No hay ningún archivo con ese nombre, o es más corto.',
 };
 
@@ -160,7 +161,7 @@ function comoSeConsigue(suceso: Extract<SucesoDeFallos, { tipo: 'marco-conseguid
     case 'ceros-prestada':
       return 'Le vale la página de ceros, un marco que comparten todos los procesos. No se gasta ninguno.';
     case 'a-cero':
-      return `El sistema operativo coge ${cual}, que estaba libre, y lo llena de ceros.`;
+      return `El sistema operativo coge ${cual} y lo llena de ceros.`;
     case 'copia':
       return `El sistema operativo coge ${cual} y copia en él lo que hay en el marco ${desde ?? 0}.`;
     case 'propia':
@@ -191,13 +192,13 @@ function contarBifurca(suceso: Extract<SucesoDeFallos, { tipo: 'bifurca' }>): st
   const { proceso, hijo, copiadas, protegidas, compartidas } = suceso;
   const nace = `Nace ${elProceso(hijo)}, con las mismas regiones que ${proceso}.`;
   if (copiadas > 0) {
-    return `${nace} Se ${copiadas === 1 ? 'copia' : 'copian'} ${enPaginas(copiadas)}, cada una en un marco nuevo.`;
+    return `${nace} ${copiadas === 1 ? 'Se copia 1 página en un marco nuevo' : `Se copian ${enPaginas(copiadas)}, cada una en un marco nuevo`}.`;
   }
   if (compartidas === 0) return `${nace} Todavía no hay ninguna página que repartir.`;
   const usan = `Los dos usan ${compartidas === 1 ? 'el mismo marco' : `los mismos ${enMarcos(compartidas)}`}, y no se copia nada.`;
   return protegidas === 0
     ? `${nace} ${usan}`
-    : `${nace} ${usan} A los dos se les quita el permiso de escribir en ${protegidas === 1 ? 'esa página' : `${enPaginas(protegidas)}`}.`;
+    : `${nace} ${usan} A los dos se les quita el permiso de escribir en ${protegidas === 1 ? 'esa página' : enPaginas(protegidas)}.`;
 }
 
 function contarSinCompromiso(suceso: Extract<SucesoDeFallos, { tipo: 'sin-compromiso' }>): string {
@@ -210,7 +211,7 @@ function contarSinCompromiso(suceso: Extract<SucesoDeFallos, { tipo: 'sin-compro
     prometidas === 0
       ? `la memoria entera tiene ${enMarcos(limite)}`
       : `ya hay ${unaOVarias(prometidas, 'prometida', 'prometidas')} y la memoria entera tiene ${enMarcos(limite)}`;
-  return `${pide}, ${hay}. El sistema operativo se niega, y \`${para}\` devuelve un error.`;
+  return `${pide}${prometidas === 0 ? ' y' : ','} ${hay}. El sistema operativo se niega, y \`${para}\` devuelve un error.`;
 }
 
 function contar(suceso: SucesoDeFallos): Narracion {
@@ -296,7 +297,7 @@ function contar(suceso: SucesoDeFallos): Narracion {
       };
     case 'recupera':
       return {
-        texto: `No quedaba ningún marco libre. El ${suceso.marco} guardaba la página ${numeroEscrito(suceso.pagina)} de \`${suceso.archivo}\`, que ahora no usa nadie. ${suceso.guardada ? 'Alguien la había cambiado, así que primero se escribe en el disco.' : 'El disco tiene una copia igual, así que se puede soltar.'}`,
+        texto: `No quedaba ningún marco libre. El marco ${suceso.marco} guardaba la página ${numeroEscrito(suceso.pagina)} de \`${suceso.archivo}\`, que ahora no usa nadie. ${suceso.guardada ? 'Alguien la había cambiado, así que primero se escribe en el disco.' : 'El disco tiene una copia igual, así que se puede soltar.'}`,
         piezas: [idDeMarco(suceso.marco)],
       };
     case 'sin-marcos':

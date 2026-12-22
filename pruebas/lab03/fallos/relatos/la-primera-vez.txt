@@ -1,0 +1,92 @@
+LA PRIMERA VEZ QUE SE TOCA UNA PÁGINA
+El programa acaba de reservar cuatro páginas. Escribe dos veces en la página 1 y una en la 2. Mira quién trabaja en cada escritura.
+
+¿Cuántos fallos de página habrá en las tres escrituras?
+  · Ninguno: la memoria ya es suya
+  · Uno
+  ✓ Dos: uno por página
+  · Tres: uno por escritura
+Hay 2. La primera escritura en cada página se encuentra con que no hay marco, y el sistema operativo busca uno, lo llena de ceros y lo apunta en la tabla. El procesador repite la instrucción y el programa sigue sin haberse enterado. La segunda escritura en la página 1 ya encuentra el marco.
+
+1. El proceso A escribe «hola» en la página 1 de `datos` (0 fallos)
+  El proceso A quiere escribir en la página 1 de `datos`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo. [fallo]
+2. El sistema operativo mira de qué región es la dirección (0 fallos)
+  La dirección es de `datos` y el acceso está permitido. Todavía no tiene marco. Hay que darle uno, lleno de ceros. [fallo]
+3. El sistema operativo busca un marco y lo llena de ceros (0 fallos)
+  El sistema operativo coge el marco 0 y lo llena de ceros. [fallo, ram/marco-0]
+4. El sistema operativo apunta el resultado en la tabla de páginas (1 fallo)
+  La tabla de páginas de A lleva ahora al marco 0, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [fallo, cuentas, proceso-a, proceso-a/datos/pagina-1]
+5. El procesador repite la instrucción que había fallado (1 fallo)
+  El procesador repite la instrucción, y ahora el proceso A escribe «hola» en la página 1 de `datos`, en el marco 0. [cuentas, fallo, ram/marco-0]
+6. El proceso A escribe «adiós» en la página 1 de `datos` (1 fallo)
+  El proceso A escribe «adiós» en la página 1 de `datos`, en el marco 0. La tabla de páginas ya dice dónde está, y el sistema operativo ni se entera. [cuentas, ram/marco-0]
+— así está todo en el paso 6 —
+  proceso-a · Proceso A: 4 páginas de direcciones, 1 en la memoria
+    Tiene las direcciones que ha pedido. Los marcos llegan después, cuando las usa.
+    Reservado: 4 páginas
+    Residente: 1 página
+    Su parte de lo compartido: 1 página
+    Fallos menores: 1
+    Fallos mayores: 0
+    Páginas copiadas: 0
+    (03-especificacion-2025-man-man5_proc_pid_smaps, DESCRIPTION)
+    proceso-a/datos · Región `datos` de A: 4 páginas, 1 con marco
+      Memoria sin archivo, solo de este proceso. Empieza llena de ceros. Se puede leer y escribir.
+      Páginas: 4
+      Con marco: 1
+      (03-especificacion-2025-man-man2_mmap, DESCRIPTION)
+      proceso-a/datos/pagina-0 · Página 0 de `datos`, en A: Sin marco
+        Empieza en `0x7f3a00000000`. Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.
+      proceso-a/datos/pagina-1 · Página 1 de `datos`, en A: Marco 0, leer y escribir
+        Empieza en `0x7f3a00001000`. El programa la usa sin que el sistema operativo se entere.
+        apunta → ram/marco-0: Es donde está la página, según la tabla de páginas.
+      proceso-a/datos/pagina-2 · Página 2 de `datos`, en A: Sin marco
+        Empieza en `0x7f3a00002000`. Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.
+      proceso-a/datos/pagina-3 · Página 3 de `datos`, en A: Sin marco
+        Empieza en `0x7f3a00003000`. Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.
+  ram · Memoria: 1 marco ocupado de 8
+    La RAM, partida en marcos de 4096 bytes. En cada uno cabe una página.
+    Ocupados: 1
+    Libres: 7
+    Con páginas de archivos: 0
+    ram/marco-0 · Marco 0: «adiós», de A
+      Solo lo usa un proceso.
+      Líneas de tablas que lo usan: 1
+    ram/marco-1 · Marco 1: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/marco-2 · Marco 2: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/marco-3 · Marco 3: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/marco-4 · Marco 4: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/marco-5 · Marco 5: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/marco-6 · Marco 6: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/marco-7 · Marco 7: Libre
+      Son 4096 bytes de RAM que no está usando nadie.
+    ram/ceros · Página de ceros: Ahora no la usa nadie
+      Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que nadie ha escrito. Es uno para todos, y nadie puede escribir en él.
+      Páginas que la usan: 0
+  cuentas · Cuentas: 1 fallo menor y 0 mayores
+    Un fallo es mayor si ha habido que leer del disco, y menor si no. El sistema operativo mira cada petición por separado y la acepta si cabría ella sola en la memoria, sin sumar lo que ya ha prometido.
+    Accesos: 2
+    Comprometido: 4 páginas
+    Fallos menores: 1
+    Fallos mayores: 0
+    Páginas llenadas de ceros: 1
+    Páginas copiadas: 0
+    Páginas leídas del disco: 0
+    Páginas escritas en el disco: 0
+    (03-especificacion-2025-man-man2_getrusage, ru_minflt y ru_majflt)
+7. El proceso A escribe «y otra» en la página 2 de `datos` (1 fallo)
+  El proceso A quiere escribir en la página 2 de `datos`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo. [fallo]
+8. El sistema operativo mira de qué región es la dirección (1 fallo)
+  La dirección es de `datos` y el acceso está permitido. Todavía no tiene marco. Hay que darle uno, lleno de ceros. [fallo]
+9. El sistema operativo busca un marco y lo llena de ceros (1 fallo)
+  El sistema operativo coge el marco 1 y lo llena de ceros. [fallo, ram/marco-1]
+10. El sistema operativo apunta el resultado en la tabla de páginas (2 fallos)
+  La tabla de páginas de A lleva ahora al marco 1, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [fallo, cuentas, proceso-a, proceso-a/datos/pagina-2]
+11. El procesador repite la instrucción que había fallado (2 fallos)
+  El procesador repite la instrucción, y ahora el proceso A escribe «y otra» en la página 2 de `datos`, en el marco 1. [cuentas, fallo, ram/marco-1]

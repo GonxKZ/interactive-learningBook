@@ -36,7 +36,11 @@ const region = (nombre: string, donde: number, resto: Partial<Region>): Region =
 const comun = region('comun', 0x100, { compartida: true, paginas: 3 });
 const copia = region('copia', 0x200, { archivo: { nombre: 'notas.txt', desde: 1 }, paginas: 3 });
 const fijas = region('fijas', 0x300, { archivo: { nombre: 'notas.txt', desde: 0 }, escribir: false });
-const lista = region('lista', 0x400, { archivo: { nombre: 'notas.txt', desde: 0 }, compartida: true, paginas: 1 });
+const lista = region('lista', 0x400, {
+  archivo: { nombre: 'notas.txt', desde: 0 },
+  compartida: true,
+  paginas: 1,
+});
 const enorme = region('enorme', 0x1000, { paginas: 100 });
 
 const mandar = (orden: Orden): AccionDeFallos => ({ tipo: 'mandar', orden });
@@ -94,7 +98,7 @@ describe('lo que hace el lector', () => {
     ],
     [
       'devolver-lo-que-se-tiene',
-      { marcos: 12 },
+      { marcos: 12, compromiso: 'siempre' },
       [
         ...[reservar(datos), reservar(comun), reservar(enorme), escribir(datos, 0, 'uno'), ENTERA],
         ...[escribir(datos, 1, 'dos'), ENTERA, escribir(comun, 0, 'tres'), ENTERA],

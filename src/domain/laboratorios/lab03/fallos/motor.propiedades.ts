@@ -3,10 +3,11 @@
  * sistema operativo cambia lo que lee un programa.
  */
 import { fc, test } from '@fast-check/vitest';
-import { describe, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { probarAccionesDelLector } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
 import { comprometidas, estaVivo, marcosEnUso, procesoLlamado, regionDe } from './consultas.ts';
 import { mesaDeFallos } from './mesa.ts';
+import { idDeRegion } from './textos.ts';
 import {
   configurar,
   motorDeFallos as motor,
@@ -36,28 +37,47 @@ const REGIONES: readonly Region[] = [
   },
 ];
 
-const procesos = fc.constantFrom('A', 'B', 'C');
-const paginas = fc.oneof(
-  {
-    weight: 9,
-    arbitrary: fc
-      .tuple(fc.constantFrom(...REGIONES), fc.nat({ max: 5 }))
-      .map(([{ inicio }, indice]) => inicio + indice),
-  },
-  { weight: 1, arbitrary: fc.constantFrom(-1, 0.5, 0, 2 ** 35, Number.NaN) },
-);
+const procesos = fc.constantFrom('A', 'A', 'A', 'B', 'B', 'C');
+/** Casi siempre, una página de una de esas regiones. Un acceso fuera termina el proceso, y con él la historia. */
+const paginasDe = (regiones: readonly Region[]) =>
+  fc.oneof(
+    {
+      weight: 40,
+      arbitrary: fc
+        .tuple(fc.constantFrom(...regiones), fc.nat({ max: 3 }))
+        .map(([{ inicio }, indice]) => inicio + indice),
+    },
+    { weight: 1, arbitrary: fc.constantFrom(BASE + 5, BASE + 0x1005, BASE + 0x1014) },
+    { weight: 1, arbitrary: fc.constantFrom(-1, 0.5, 0, 2 ** 35, Number.NaN) },
+  );
+const paginas = paginasDe(REGIONES);
 const contenidos = fc.constantFrom('uno', 'dos', 'tres');
 const accesos: fc.Arbitrary<Orden> = fc.oneof(
-  fc.record({ tipo: fc.constant('leer' as const), proceso: procesos, pagina: paginas }),
-  fc.record({
-    tipo: fc.constant('escribir' as const),
-    proceso: procesos,
-    pagina: paginas,
-    contenido: contenidos,
-  }),
+  {
+    weight: 10,
+    arbitrary: fc.record({ tipo: fc.constant('leer' as const), proceso: procesos, pagina: paginas }),
+  },
+  {
+    weight: 10,
+    arbitrary: fc.record({
+      tipo: fc.constant('escribir' as const),
+      proceso: procesos,
+      pagina: paginasDe(REGIONES.filter(({ escribir }) => escribir)),
+      contenido: contenidos,
+    }),
+  },
+  {
+    weight: 1,
+    arbitrary: fc.record({
+      tipo: fc.constant('escribir' as const),
+      proceso: procesos,
+      pagina: paginas,
+      contenido: contenidos,
+    }),
+  },
 );
 const ordenes: fc.Arbitrary<Orden> = fc.oneof(
-  { weight: 12, arbitrary: accesos },
+  { weight: 60, arbitrary: accesos },
   {
     weight: 6,
     arbitrary: fc.record({
@@ -66,7 +86,10 @@ const ordenes: fc.Arbitrary<Orden> = fc.oneof(
       region: fc.constantFrom(...REGIONES),
     }),
   },
-  { weight: 2, arbitrary: fc.record({ tipo: fc.constant('fork' as const), proceso: procesos, hijo: procesos }) },
+  {
+    weight: 6,
+    arbitrary: fc.record({ tipo: fc.constant('fork' as const), proceso: procesos, hijo: procesos }),
+  },
   {
     weight: 2,
     arbitrary: fc.record({
@@ -94,6 +117,17 @@ const ordenes: fc.Arbitrary<Orden> = fc.oneof(
     }),
   },
 );
+/** Una historia empieza con todo reservado: sin regiones, el primer acceso la termina. */
+const historias = (maximo: number): fc.Arbitrary<readonly Orden[]> =>
+  fc
+    .tuple(
+      fc.shuffledSubarray([...REGIONES], { minLength: REGIONES.length }),
+      fc.array(ordenes, { minLength: 10, maxLength: maximo, size: 'max' }),
+    )
+    .map(([suyas, resto]) => [
+      ...suyas.map((region) => ({ tipo: 'reservar', proceso: 'A', region }) as const),
+      ...resto,
+    ]);
 const acciones: fc.Arbitrary<AccionDeFallos> = fc.oneof(
   { weight: 5, arbitrary: fc.constant({ tipo: 'paso' as const }) },
   { weight: 3, arbitrary: fc.constant({ tipo: 'orden-entera' as const }) },
@@ -190,7 +224,10 @@ class Ingenuo {
         }
         return null;
       case 'olvidar':
-        this.olvidar(orden.proceso, (pagina) => pagina >= orden.pagina && pagina < orden.pagina + orden.cuantas);
+        this.olvidar(
+          orden.proceso,
+          (pagina) => pagina >= orden.pagina && pagina < orden.pagina + orden.cuantas,
+        );
         return null;
       case 'soltar': {
         const cual = [...(suyas?.keys() ?? [])].find(({ nombre }) => nombre === orden.region);
@@ -206,13 +243,31 @@ class Ingenuo {
   }
 }
 
+describe('las historias al azar', () => {
+  it('llegan a todo: copias, fallos mayores, hijos y procesos que siguen vivos al final', () => {
+    const finales = fc
+      .sample(historias(60), { numRuns: 200, seed: 1 })
+      .map((lista) => cumplirTodas(partir({}), lista));
+    const cuantas = (cumple: (estado: EstadoDeFallos) => boolean) => finales.filter(cumple).length;
+    const alcance = {
+      vivos: cuantas(({ procesos: todos }) => todos.some(estaVivo)),
+      hijos: cuantas(({ procesos: todos }) => todos.length > 1),
+      copias: cuantas(({ procesos: todos }) => todos.some(({ copias }) => copias > 0)),
+      mayores: cuantas(({ cuentas }) => cuentas.mayores > 0),
+      largas: cuantas(({ hechos }) => hechos.length > 10),
+    };
+    // De doscientas. Si el generador se estropea, casi todas acaban en el primer acceso y no prueban nada.
+    expect(Object.entries(alcance).filter(([, historiasQueLlegan]) => historiasQueLlegan < 50)).toEqual([]);
+  });
+});
+
 describe('los trucos del sistema operativo no se notan', () => {
   const trucos = fc.record({
     fork: fc.constantFrom('al-escribir' as const, 'todo' as const),
     alrededor: fc.constantFrom(1, 2, 16),
     marcos: fc.constantFrom(64, 128),
   });
-  const listas = fc.array(ordenes, { maxLength: 60 });
+  const listas = historias(60);
 
   test.prop([listas, trucos], { numRuns: 400 })(
     'cada proceso lee lo mismo que si cada página se copiara y se guardara en el momento',
@@ -243,8 +298,48 @@ describe('los trucos del sistema operativo no se notan', () => {
   );
 });
 
+describe('lo que dice cada página de sí misma', () => {
+  /** Lo que promete la explicación de una página, leído como lo leería el lector: qué puede pasar al usarla. */
+  const promete = (explicacion: string, clase: 'leer' | 'escribir'): readonly string[] => {
+    if (explicacion.includes('usarla termina el proceso')) return ['señal'];
+    // Habrá un fallo, y no dice cómo acaba: si la región es solo para leer, una escritura acaba mal.
+    if (explicacion.includes('habrá un fallo')) return ['fallo', 'señal'];
+    if (clase === 'leer' || explicacion.includes('sin que el sistema operativo se entere')) return ['nada'];
+    return explicacion.includes('Escribir en ella termina el proceso') ? ['señal'] : ['fallo'];
+  };
+
+  test.prop([historias(40), fc.constantFrom(1, 16)], { numRuns: 100 })(
+    'se cumple al leerla y al escribir en ella',
+    (lista, alrededor) => {
+      const estado = cumplirTodas(partir({ alrededor }), lista);
+      for (const { nombre, regiones } of estado.procesos.filter(estaVivo)) {
+        for (const region of regiones) {
+          for (let indice = 0; indice < region.paginas; indice += 1) {
+            const explicacion =
+              motor.examinar(estado, `${idDeRegion(nombre, region.nombre)}/pagina-${indice}`)?.explicacion ??
+              'no está';
+            const acceso = { proceso: nombre, pagina: region.inicio + indice };
+            for (const orden of [
+              { tipo: 'leer', ...acceso } as const,
+              { tipo: 'escribir', ...acceso, contenido: 'algo' } as const,
+            ]) {
+              const despues = cumplir(estado, orden);
+              const murio = despues.hechos.at(-1)?.contenido === null;
+              const fallos = despues.cuentas.menores + despues.cuentas.mayores;
+              const hubo = fallos > estado.cuentas.menores + estado.cuentas.mayores ? 'fallo' : 'nada';
+              const loQuePaso = murio ? 'señal' : hubo;
+              const cumple = promete(explicacion, orden.tipo).includes(loQuePaso);
+              expect({ explicacion, orden: orden.tipo, loQuePaso, cumple }).toMatchObject({ cumple: true });
+            }
+          }
+        }
+      }
+    },
+  );
+});
+
 describe('las cuentas', () => {
-  test.prop([fc.array(ordenes, { maxLength: 60 }), fc.integer({ min: 4, max: 20 })], { numRuns: 200 })(
+  test.prop([historias(60), fc.integer({ min: 4, max: 20 })], { numRuns: 200 })(
     'sin sobrecompromiso, lo prometido cabe siempre en la memoria',
     (lista, marcos) => {
       let estado = partir({ compromiso: 'nunca', marcos });
@@ -254,7 +349,7 @@ describe('las cuentas', () => {
       }
     },
   );
-  test.prop([fc.array(ordenes, { maxLength: 60 })], { numRuns: 200 })(
+  test.prop([historias(60)], { numRuns: 200 })(
     'si terminan todos, solo quedan ocupados los marcos del archivo',
     (lista) => {
       const final = cumplirTodas(partir({}), lista);
@@ -266,7 +361,7 @@ describe('las cuentas', () => {
       expect(marcosEnUso(vacio)).toBe(Object.keys(vacio.cache[ARCHIVO] ?? {}).length);
     },
   );
-  test.prop([fc.array(ordenes, { maxLength: 60 })], { numRuns: 200 })(
+  test.prop([historias(60)], { numRuns: 200 })(
     'una página que se acaba de usar se vuelve a usar sin ningún fallo',
     (lista) => {
       let estado = partir({});

@@ -1,0 +1,119 @@
+El proceso A reserva 4 páginas privadas, en `datos` (0 fallos)
+  El proceso A ya tiene 4 páginas de direcciones en `datos`, a partir de `0x7f3a00000000`, y ningún marco. El sistema operativo se compromete a ponerles un marco si hacen falta. [proceso-a/datos, proceso-a, cuentas]
+El proceso A reserva 3 páginas compartidas, en `comun` (0 fallos)
+  El proceso A ya tiene 3 páginas de direcciones en `comun`, a partir de `0x7f3a00100000`, y ningún marco. El sistema operativo se compromete a ponerles un marco si hacen falta. [proceso-a/comun, proceso-a, cuentas]
+El proceso A reserva 100 páginas privadas, en `enorme` (0 fallos)
+  El proceso A ya tiene 100 páginas de direcciones en `enorme`, a partir de `0x7f3a01000000`, y ningún marco. El sistema operativo se compromete a ponerles un marco si hacen falta. [proceso-a/enorme, proceso-a, cuentas]
+El proceso A escribe «uno» en la página 0 de `datos` (0 fallos)
+  El proceso A quiere escribir en la página 0 de `datos`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo. [fallo]
+El sistema operativo termina de atender el fallo (1 fallo)
+  La dirección es de `datos` y el acceso está permitido. Todavía no tiene marco. Hay que darle uno, lleno de ceros.
+  El sistema operativo coge el marco 2 y lo llena de ceros. [ram/marco-2]
+  La tabla de páginas de A lleva ahora al marco 2, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-a, proceso-a/datos/pagina-0]
+  El procesador repite la instrucción, y ahora el proceso A escribe «uno» en la página 0 de `datos`, en el marco 2. [cuentas, ram/marco-2]
+El proceso A escribe «dos» en la página 1 de `datos` (1 fallo)
+  El proceso A quiere escribir en la página 1 de `datos`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo. [fallo]
+El sistema operativo termina de atender el fallo (2 fallos)
+  La dirección es de `datos` y el acceso está permitido. Todavía no tiene marco. Hay que darle uno, lleno de ceros.
+  El sistema operativo coge el marco 3 y lo llena de ceros. [ram/marco-3]
+  La tabla de páginas de A lleva ahora al marco 3, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-a, proceso-a/datos/pagina-1]
+  El procesador repite la instrucción, y ahora el proceso A escribe «dos» en la página 1 de `datos`, en el marco 3. [cuentas, ram/marco-3]
+El proceso A escribe «tres» en la página 0 de `comun` (2 fallos)
+  El proceso A quiere escribir en la página 0 de `comun`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo. [fallo]
+El sistema operativo termina de atender el fallo (3 fallos)
+  La dirección es de `comun` y el acceso está permitido. Todavía no tiene marco. Hay que darle uno, lleno de ceros.
+  El sistema operativo coge el marco 4 y lo llena de ceros. [ram/marco-4]
+  La tabla de páginas de A lleva ahora al marco 4, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-a, proceso-a/comun/pagina-0]
+  El procesador repite la instrucción, y ahora el proceso A escribe «tres» en la página 0 de `comun`, en el marco 4. [cuentas, ram/marco-4]
+El proceso A escribe «lejos» en la página 70 de `enorme` (3 fallos)
+  El proceso A quiere escribir en la página 70 de `enorme`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo. [fallo]
+El sistema operativo termina de atender el fallo (4 fallos)
+  La dirección es de `enorme` y el acceso está permitido. Todavía no tiene marco. Hay que darle uno, lleno de ceros.
+  El sistema operativo coge el marco 5 y lo llena de ceros. [ram/marco-5]
+  La tabla de páginas de A lleva ahora al marco 5, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-a, proceso-a/enorme/pagina-70]
+  El procesador repite la instrucción, y ahora el proceso A escribe «lejos» en la página 70 de `enorme`, en el marco 5. [cuentas, ram/marco-5]
+El proceso A devuelve el contenido de 2 páginas a partir de la página 0 de `datos` (4 fallos)
+  El proceso A ya no necesita lo que había en 2 páginas a partir de la página 0 de `datos`. Las direcciones siguen siendo suyas. Quedan libres los marcos 2 y 3. [proceso-a/datos/pagina-0, proceso-a/datos/pagina-1, ram/marco-2, ram/marco-3]
+El proceso A devuelve el contenido de la página 0 de `datos` (4 fallos)
+  No había nada que devolver en la página 0 de `datos`.
+El proceso A devuelve el contenido de 2 páginas a partir de la página 2 de `datos` (4 fallos)
+  No había nada que devolver en 2 páginas a partir de la página 2 de `datos`.
+El proceso A devuelve el contenido de la página 0 de `comun` (4 fallos)
+  El proceso A ya no necesita lo que había en la página 0 de `comun`. Las direcciones siguen siendo suyas. Con eso no se vacía ningún marco. [proceso-a/comun/pagina-0]
+El proceso A escribe «otra vez» en la página 0 de `datos` (4 fallos)
+  El proceso A quiere escribir en la página 0 de `datos`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo. [fallo]
+El sistema operativo termina de atender el fallo (5 fallos)
+  La dirección es de `datos` y el acceso está permitido. Todavía no tiene marco. Hay que darle uno, lleno de ceros.
+  El sistema operativo coge el marco 2 y lo llena de ceros. [ram/marco-2]
+  La tabla de páginas de A lleva ahora al marco 2, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-a, proceso-a/datos/pagina-0]
+  El procesador repite la instrucción, y ahora el proceso A escribe «otra vez» en la página 0 de `datos`, en el marco 2. [cuentas, ram/marco-2]
+El proceso A crea al proceso B con `fork` (5 fallos)
+  Nace el proceso B, con las mismas regiones que A. Los dos usan los mismos 2 marcos, y no se copia nada. A los dos se les quita el permiso de escribir en 2 páginas. [proceso-b]
+El proceso A suelta `datos` (5 fallos)
+  `datos` deja de ser de A, y sus direcciones ya no valen. Con eso no se vacía ningún marco. [proceso-a/datos, proceso-a]
+El proceso B suelta `enorme` (5 fallos)
+  `enorme` deja de ser de B, y sus direcciones ya no valen. Con eso no se vacía ningún marco. [proceso-b/enorme, proceso-b]
+Termina el proceso B (5 fallos)
+  El proceso B termina y devuelve todo lo que tenía. Queda libre el marco 2. [proceso-b]
+El proceso A suelta `comun` (5 fallos)
+  `comun` deja de ser de A, y sus direcciones ya no valen. Queda libre el marco 4. [proceso-a/comun, proceso-a]
+Termina el proceso A (5 fallos)
+  El proceso A termina y devuelve todo lo que tenía. Queda libre el marco 5. [proceso-a]
+
+ram · Memoria: 2 marcos ocupados de 12
+  La RAM, partida en marcos de 4096 bytes. En cada uno cabe una página.
+  Ocupados: 2
+  Libres: 10
+  Con páginas de archivos: 2
+  ram/marco-0 · Marco 0: «pan», de `notas.txt`
+    Es la página 0 de `notas.txt`. Ahora no la usa nadie. Se queda por si alguien la vuelve a pedir, y se suelta si hace falta el sitio.
+    Líneas de tablas que lo usan: 0
+    copia → archivo-notas-txt/pagina-0: Es la copia que hay en la memoria de esta página del archivo.
+  ram/marco-1 · Marco 1: «vino», de `notas.txt`
+    Es la página 1 de `notas.txt`. Ahora no la usa nadie. Se queda por si alguien la vuelve a pedir, y se suelta si hace falta el sitio.
+    Líneas de tablas que lo usan: 0
+    copia → archivo-notas-txt/pagina-1: Es la copia que hay en la memoria de esta página del archivo.
+  ram/marco-2 · Marco 2: Libre
+    Son 4096 bytes de RAM que no está usando nadie.
+  ram/marco-3 · Marco 3: Libre
+    Son 4096 bytes de RAM que no está usando nadie.
+  ram/marco-4 · Marco 4: Libre
+    Son 4096 bytes de RAM que no está usando nadie.
+  ram/marco-5 · Marco 5: Libre
+    Son 4096 bytes de RAM que no está usando nadie.
+  ram/marco-6 · Marco 6: Libre
+    Son 4096 bytes de RAM que no está usando nadie.
+  ram/marco-7 · Marco 7: Libre
+    Son 4096 bytes de RAM que no está usando nadie.
+  ram/marco-8 · Marco 8: Libre
+    Son 4096 bytes de RAM que no está usando nadie.
+  ram/marco-9 · Marco 9: Libre
+    Son 4096 bytes de RAM que no está usando nadie.
+  ram/marco-10 · Marco 10: Libre
+    Son 4096 bytes de RAM que no está usando nadie.
+  ram/marco-11 · Marco 11: Libre
+    Son 4096 bytes de RAM que no está usando nadie.
+  ram/ceros · Página de ceros: Ahora no la usa nadie
+    Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que nadie ha escrito. Es uno para todos, y nadie puede escribir en él.
+    Páginas que la usan: 0
+archivo-notas-txt · Archivo `notas.txt`: 3 páginas, 2 en la memoria
+  Está en el disco. Las páginas que alguien ha leído se quedan además en la memoria, y sirven para todos los procesos.
+  Páginas: 3
+  En la memoria: 2
+  archivo-notas-txt/pagina-0 · Página 0 de `notas.txt`: «pan», también en el marco 0
+    Ya está en la memoria. Usarla será un fallo menor, o ninguno.
+  archivo-notas-txt/pagina-1 · Página 1 de `notas.txt`: «vino», también en el marco 1
+    Ya está en la memoria. Usarla será un fallo menor, o ninguno.
+  archivo-notas-txt/pagina-2 · Página 2 de `notas.txt`: «queso», solo en el disco
+    Para usarla hay que leerla del disco. Será un fallo mayor.
+cuentas · Cuentas: 5 fallos menores y 0 mayores
+  Un fallo es mayor si ha habido que leer del disco, y menor si no. El sistema operativo acepta cualquier petición, quepa o no.
+  Accesos: 5
+  Comprometido: 0 páginas
+  Fallos menores: 5
+  Fallos mayores: 0
+  Páginas llenadas de ceros: 5
+  Páginas copiadas: 0
+  Páginas leídas del disco: 0
+  Páginas escritas en el disco: 0
+  (03-especificacion-2025-kdoc-mm_overcommit_accounting, introducción)

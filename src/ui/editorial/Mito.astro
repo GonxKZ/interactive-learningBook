@@ -30,15 +30,6 @@ const elemento: Elemento = `mito:${n}`;
 const ancla = `mito-${n}`;
 const nombrar = alcance === null ? (termino: string) => termino : nombrador(alcance.libro);
 const evidencia = alcance?.evidencia ?? null;
-const contraejemplo = preparado?.mito.contraejemplo;
-// El programa se enseña entero: el primer archivo del ejemplo es el que importa.
-const archivo =
-  evidencia === null || contraejemplo === undefined
-    ? null
-    : await evidencia.ejemplo(contraejemplo.ejemplo).then(
-        ({ manifiesto }) => manifiesto.archivos[0],
-        () => null,
-      );
 ---
 
 {preparado === null ? (
@@ -66,8 +57,12 @@ const archivo =
       <p>
         <Marcado texto={preparado.mito.reto.situacion} nombrar={nombrar} abre />
       </p>
-      {evidencia !== null && archivo !== null && archivo !== undefined && (
-        <Codigo ejemplo={preparado.mito.contraejemplo.ejemplo} archivo={archivo} evidencia={evidencia} />
+      {evidencia !== null && preparado.archivo !== null && (
+        <Codigo
+          ejemplo={preparado.mito.contraejemplo.ejemplo}
+          archivo={preparado.archivo}
+          evidencia={evidencia}
+        />
       )}
       <p class="ed-apuesta-pregunta">
         <Marcado texto={preparado.mito.reto.pregunta} nombrar={nombrar} abre />

@@ -232,7 +232,7 @@ Si no hay un programa detrás, la buena se marca con `correcta`:
 
 ### `<Mito n>`
 
-El reto completo de uno de los 21 mitos. Los datos están en `contenido/mitos/`.
+El reto completo de uno de los 21 mitos. Los datos están en `contenido/mitos/`. Antes de apostar se ve entero el programa que lo desmiente: si su ejemplo tiene varios archivos, el mito dice cuál en `contraejemplo.archivo`, y sin él la página no se construye.
 
 ```mdx
 <Mito n={6} />

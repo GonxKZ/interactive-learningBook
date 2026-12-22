@@ -185,7 +185,7 @@ Quien lee ve a la vez la pregunta y media pantalla de lo que viene detrás. Si l
 ### Lo que el capítulo trae además del texto
 
 - Cada `<Define>` necesita su ficha en `contenido/ontologia/<id>.ts`, y sin ella la página no se construye. Es del capítulo que construye el término. Comprueba en cada lenguaje lo que la ficha dice de él, igual que en el texto.
-- Los mitos que el plan asigna al capítulo van en `contenido/mitos/NN.ts`. El reto se decide con un programa, y solo una de sus opciones puede describir lo que hizo.
+- Los mitos que el plan asigna al capítulo van en `contenido/mitos/NN.ts`. El reto se decide con un programa, y solo una de sus opciones puede describir lo que hizo. Si el ejemplo tiene varios archivos, `contraejemplo.archivo` dice cuál se enseña.
 - El título de una `<Nota>` es texto corrido y no admite marcas. Escribe «Con constexpr, el ámbito empieza más tarde», sin comillas invertidas.
 
 ## Los dos sentidos de la lectura

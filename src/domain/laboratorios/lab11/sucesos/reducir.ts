@@ -343,6 +343,7 @@ function ocupar(marcha: Marcha, numero: number, cuesta: number): void {
   cambiarHilo(marcha, numero, { fase: { tipo: 'ocupado', desde: ahora, acaba: ahora + cuesta } });
 }
 
+/** Se cuenta cuando vuelve. La que duerme a un hilo se cuenta al despertarlo, y así todos cuentan igual. */
 const unaLlamada = (marcha: Marcha): void => {
   cambiar(marcha, { llamadas: marcha.estado.llamadas + 1 });
 };
@@ -367,13 +368,12 @@ function empezarTarea(
       // Lo que ya está hecho se mira sin llamar al sistema: esa cola la comparten los dos. Solo cuando está
       // vacía se llama, y entonces se le entrega de una vez todo lo pedido hasta ahora.
       const sinLlamar = proactor && !tarea.retomada && marcha.estado.nucleo.hechas.length > 0;
-      if (!tarea.retomada && !sinLlamar) unaLlamada(marcha);
       if (proactor && !sinLlamar) entregarPedidas(marcha);
       const { nucleo } = marcha.estado;
       const hayAvisos = nucleo.lista.some((conexion) => hayAlgo(nucleo, conexion));
       if (!hayAvisos && nucleo.hechas.length === 0) {
-        // Al mirarlas, el sistema borra de la lista las conexiones que ya no tienen nada.
-        cambiar(marcha, { nucleo: recogerAvisos(nucleo, 0).nucleo });
+        // Al mirarlas, el sistema borra de la lista las que ya no tienen nada, y ninguna tenía.
+        cambiar(marcha, { nucleo: { ...nucleo, lista: [] } });
         cambiarHilo(marcha, numero, { tareas: [{ ...tarea, retomada: true }] });
         dormir(marcha, numero, 'avisos');
         return 'dormido';
@@ -384,7 +384,6 @@ function empezarTarea(
       return 'en-marcha';
     }
     case 'leer': {
-      if (!tarea.retomada) unaLlamada(marcha);
       const hay = hayAlgo(marcha.estado.nucleo, tarea.conexion);
       if (!hay && hilo.papel === 'cliente') {
         cambiarHilo(marcha, numero, { tareas: [{ ...tarea, retomada: true }] });
@@ -425,7 +424,6 @@ function empezarTarea(
         pedir(marcha, 'respuesta', tarea.conexion);
         return 'hecha';
       }
-      unaLlamada(marcha);
       ocupar(marcha, numero, COSTES.llamada + COSTES.mover);
       return 'en-marcha';
     case 'encargar':
@@ -539,8 +537,10 @@ function terminarTarea(marcha: Marcha, numero: number, hilo: Hilo, tarea: Tarea)
       });
       return [];
     case 'recoger':
+      if (!tarea.sinLlamar) unaLlamada(marcha);
       return recogido(marcha, numero, tarea);
     case 'leer':
+      unaLlamada(marcha);
       return leido(marcha, numero, hilo, tarea.conexion);
     case 'disco':
       return [];
@@ -555,6 +555,7 @@ function terminarTarea(marcha: Marcha, numero: number, hilo: Hilo, tarea: Tarea)
       return [];
     }
     case 'escribir':
+      unaLlamada(marcha);
       contestar(marcha, numero, tarea.conexion, false);
       return [];
     case 'encargar': {

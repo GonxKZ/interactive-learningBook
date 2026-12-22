@@ -155,7 +155,7 @@ describe('el reactor', () => {
     const historia = hastaElFinal({ peticiones: [pide(3, 10), pide(1, 10)] });
     const listo = 10 + despertar + llamada;
     expect(cuando(historia, 3, 1)).toEqual([listo + LEER + ESCRIBIR, listo + 2 * (LEER + ESCRIBIR)]);
-    // Preguntar, dos lecturas, dos respuestas y otra pregunta, en la que se duerme.
+    // La pregunta en la que dormía, dos lecturas y dos respuestas. La siguiente todavía no ha vuelto.
     expect(historia.estado).toMatchObject({ llamadas: 5, despertares: 1, despiertosALaVez: 1 });
   });
 
@@ -169,6 +169,25 @@ describe('el reactor', () => {
       [[1], 1],
       [[5], 0],
     ]);
+  });
+
+  it('una petición a medias sale de la lista cuando el hilo se duerme, y vuelve a entrar por el final', () => {
+    // Las dos llegan en el mismo instante, y la otra mitad de la 3, detrás de la 4.
+    const historia = hastaElFinal({
+      peticiones: [
+        pide(4, 50),
+        pide(3, 10, {
+          trozos: [
+            { en: 10, bytes: 100 },
+            { en: 50, bytes: 100 },
+          ],
+        }),
+      ],
+    });
+    expect(deTipo(historia, 'recoge-avisos').map(({ avisos }) => avisos)).toEqual([[3], [4, 3]]);
+    expect(deTipo(historia, 'contesta').map(({ conexion }) => conexion)).toEqual([4, 3]);
+    expect(deTipo(historia, 'llega').map(({ encuentra }) => encuentra)).toEqual(['aviso', 'aviso', 'aviso']);
+    expect(historia.estado.nucleo.lista).toEqual([]);
   });
 
   it('por nivel, lo que no cupo se lee al siguiente aviso', () => {
@@ -240,7 +259,7 @@ describe('el proactor', () => {
     const historia = hastaElFinal({ ...pro, peticiones: [pide(3, 10), pide(1, 10)] });
     const sale = 10 + despertar + (llamada + 2 * mover) + (llamada + 2 * mover);
     expect(cuando(historia, 3, 1)).toEqual([sale, sale]);
-    // La que entrega las respuestas y la que se duerme.
+    // La que lo despierta y la que entrega las respuestas.
     expect(historia.estado.llamadas).toBe(2);
   });
 

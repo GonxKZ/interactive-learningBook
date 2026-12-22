@@ -45,7 +45,8 @@ export async function servirMuestra(muestra: string): Promise<Sitio> {
     {
       // Aparte de la de `astro dev`: si la compartieran, cada uno invalidaría las dependencias del otro.
       cacheDir: `${RAIZ}.cache/vite-navegador`,
-      server: { middlewareMode: true, hmr: false, ws: false },
+      // Durante una prueba no cambia ningún archivo, y vigilarlos todos agota los que deja vigilar el sistema.
+      server: { middlewareMode: true, hmr: false, ws: false, watch: null },
       optimizeDeps: { include: ['react', 'react-dom', 'react-dom/client', 'react/jsx-dev-runtime'] },
       appType: 'custom',
       logLevel: 'error',

@@ -4,9 +4,20 @@
  * Un bloque por bit, 64 en cada fila, y encendidos los que valen 1. Cada grupo va en su tarjeta de papel, y un hilo
  * une los que significan lo mismo. Donde los hilos se cruzan es donde las dos arquitecturas eligieron otro orden.
  */
-import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import type { Montaje, Pose, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import { bloquesDe, centroDe } from './bits.ts';
 import type { Grupo } from './bits.ts';
+import lamina from './lamina.ts';
+
+export const RECORRIDOS = ['leer-067', 'sacar-el-marco-de-sv39'] as const;
+
+export interface Estado {
+  readonly recorrido: (typeof RECORRIDOS)[number];
+  /** Paso del recorrido de la lámina en el que se está. `null` en reposo. */
+  readonly paso: number | null;
+}
+
+export const INICIAL: Estado = { recorrido: 'leer-067', paso: null };
 
 const X86 = 0x800000000009a067n;
 const SV39 = 0x21fcf45bn;
@@ -107,7 +118,15 @@ const FILAS_EN_SOLIDOS: readonly Solido[] = FILAS.flatMap(({ id, titulo, valor, 
         turno,
         ...(uno.texto === ''
           ? {}
-          : { impresos: [{ texto: uno.texto, en: [0, 1] as const, cuerpo: ancho > 3 ? 1 : 0.75 }] }),
+          : {
+              impresos: [
+                {
+                  texto: uno.texto,
+                  en: [0, 1] as const,
+                  cuerpo: ancho > 3 ? 1.1 : uno.texto.length > 1 ? 0.65 : 0.95,
+                },
+              ],
+            }),
       },
       {
         ...bloquesDe(
@@ -140,8 +159,41 @@ const HILOS: readonly Solido[] = PAREJAS.flatMap(([deX86, deSv39]): readonly Sol
   ];
 });
 
-export const entradas: Montaje = {
-  metros: 0.01,
-  pose: { mira: [0, 1, 0], distancia: 92, grados: -4, altura: 44 },
-  solidos: [...FILAS_EN_SOLIDOS, ...HILOS],
+/** La tarjeta de la que habla el paso se levanta con sus bits. */
+const SUBE = 1.6;
+const levantar = (solido: Solido): Solido => {
+  const [x, y, z] = solido.en;
+  return { ...solido, en: [x, y + SUBE, z] };
 };
+
+const piezaDe = ({ recorrido, paso }: Estado): string | undefined =>
+  paso === null ? undefined : lamina.recorridos.find(({ id }) => id === recorrido)?.pasos[paso]?.pieza;
+
+export function montaje(estado: Estado): Montaje {
+  const pieza = piezaDe(estado);
+  return {
+    metros: 0.01,
+    pose: { mira: [0, 1, 0], distancia: 86, grados: -4, altura: 48 },
+    solidos: [
+      ...FILAS_EN_SOLIDOS.map((solido) => (solido.pieza === pieza ? levantar(solido) : solido)),
+      ...HILOS,
+    ],
+  };
+}
+
+/**
+ * En una página estrecha no caben los 64 bits a un tamaño que se pueda leer. En reposo se miran los de abajo, que
+ * son los que cambian de sitio de una arquitectura a otra, y con un recorrido, el grupo del paso.
+ */
+export function poseEstrecha(estado: Estado): Pose {
+  const pieza = piezaDe(estado);
+  const suya = FILAS_EN_SOLIDOS.find((solido) => solido.pieza === pieza && solido.forma === 'caja');
+  if (pieza === undefined || suya === undefined)
+    return { mira: [22, 1, 0], distancia: 38, grados: -4, altura: 48 };
+  const [x, y, z] = suya.en;
+  const ancho = suya.forma === 'caja' ? suya.mide[0] : 0;
+  return ancho < 12
+    ? { mira: [x, y, z], distancia: 24, grados: -4, altura: 48 }
+    : // El marco no cabe entero. Se mira su final, que es donde están los unos.
+      { mira: [x + ancho / 2 - 12, y, z], distancia: 46, grados: -4, altura: 48 };
+}

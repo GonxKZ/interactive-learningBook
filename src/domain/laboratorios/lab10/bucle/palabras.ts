@@ -44,7 +44,7 @@ export function describir(accion: Accion, estado: Estado): string {
 }
 
 /** Un microsegundo. El redondeo se lleva muchísimo menos; lo que falte de más no es culpa suya. */
-const UNA_PIZCA = 1e-6;
+export const UNA_PIZCA = 1e-6;
 
 /**
  * Cuántos pasos caben. Restando décimas y centésimas en binario se pierde a veces una pizca, y entonces

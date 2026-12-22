@@ -7,7 +7,7 @@ import { lleva, MICROS } from './estado.ts';
 import type { Estado, Fase, Fotograma, Paso, Politica } from './estado.ts';
 import { NIVELES } from './fisica.ts';
 import type { Obstaculo } from './fisica.ts';
-import { CON_ARTICULO, enMilisegundos } from './palabras.ts';
+import { CON_ARTICULO, enMilisegundos, UNA_PIZCA } from './palabras.ts';
 
 const enNumero = (nombre: string, valor: string, matiz?: string): Cifra => ({
   nombre,
@@ -128,7 +128,8 @@ function pantalla(estado: Estado): PiezaViva {
     };
   }
   const { x, y, alfa, instante, visibleEn } = dibujo;
-  const retraso = leidoEn / MICROS - instante;
+  const diferencia = leidoEn / MICROS - instante;
+  const retraso = Math.abs(diferencia) < UNA_PIZCA ? 0 : diferencia;
   return {
     ...base,
     valor: `Fotograma ${cifra(numero)}: x ${metros(x)}, y ${metros(y)}`,

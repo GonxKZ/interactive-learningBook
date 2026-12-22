@@ -6,6 +6,9 @@
  * casilla que toque de la bandeja nueva, y el del handle pasa antes por la tabla. Las letras, las direcciones y la
  * tabla salen del mismo cálculo que usa el instrumento `ins-cinco-maneras-de-llegar`.
  *
+ * El motor mueve cada hilo entero y no puede seguir a dos piezas que se apartan de manera distinta. Por eso, al
+ * soltar la lámina, lo que está atado se queda en su sitio y se aparta lo demás.
+ *
  * Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Una unidad es un centímetro de papel. En una
  * hoja puesta de pie, lo que en su plano está en z = −3 queda a tres unidades del suelo.
  */
@@ -25,9 +28,9 @@ const { mundo } = anadir(empezar('abcd', 4));
 
 const LADO = 3;
 const IZQUIERDA = -12;
-/** Hasta dónde se va el bloque nuevo, y a qué altura empieza sobre el viejo. */
+/** Hasta dónde se va el bloque nuevo, y a qué altura empieza sobre el viejo: deja pasar los hilos por debajo. */
 const FONDO = 8;
-const ALTURA = 1.4;
+const ALTURA = 2.4;
 
 export const xDeCasilla = (posicion: number): number => IZQUIERDA + (posicion + 0.5) * LADO;
 
@@ -82,8 +85,6 @@ function bandeja(
           letra: 'codigo',
         },
       ],
-      aparte: [0, apagada ? 0 : 2, 0],
-      turno: apagada ? 0 : 0.3,
     },
     ...casillas.map((letra, posicion): Solido => ({
       id: `casilla-${cual}-${String(posicion)}`,
@@ -94,8 +95,7 @@ function bandeja(
       material: 'papel',
       tono: (letra === 'c' ? 0.6 : 0) - (apagada ? 0.6 : 0),
       impresos: letra === null ? [] : [{ texto: letra, en: [0, 0], cuerpo: 1.7, letra: 'codigo' }],
-      aparte: [0, apagada ? 1.5 : 4, 0],
-      turno: apagada ? 0.15 : 0.45,
+      ...(letra === 'c' ? {} : { aparte: [0, apagada ? 1.5 : 4, 0], turno: apagada ? 0 : 0.3 }),
     })),
   ];
 }
@@ -121,24 +121,33 @@ const TARJETAS: readonly Tarjeta[] = [
 
 const xDeTarjeta = (lugar: number): number => (lugar - (TARJETAS.length - 1) / 2) * (ANCHO_DE_TARJETA + 0.9);
 
-/** Una hoja de pie, con el borde de abajo en `en`. */
+/** Las tarjetas se echan hacia atrás para que les dé la luz: de pie del todo, el papel sale gris. */
+const INCLINACION = 60;
+const SENO = Math.sin((INCLINACION * Math.PI) / 180);
+const COSENO = Math.cos((INCLINACION * Math.PI) / 180);
+
+/** Un punto de una tarjeta: a esa altura del papel y separado de él. */
+const enLaTarjeta = (lugar: number, altura: number, separado = 0, aUnLado = 0): V3 => [
+  xDeTarjeta(lugar) + aUnLado,
+  altura * SENO + separado * COSENO,
+  FILA_DE_TARJETAS - altura * COSENO + separado * SENO,
+];
+
+/** Una hoja apoyada, con el borde de abajo en `en`. */
 const dePie = (
   id: string,
   pieza: string,
   en: V3,
   [ancho, alto]: readonly [number, number],
   impresos: readonly Impreso[],
-  haciaDelante: number,
 ): Solido => ({
   id,
   pieza,
   forma: 'hoja',
   en,
-  giro: [90, 0, 0],
+  giro: [INCLINACION, 0, 0],
   hoja: { contorno: rectangulo(-ancho / 2, ancho / 2, -alto, 0), impresos },
   material: 'papel',
-  aparte: [0, 0, haciaDelante],
-  turno: 0.6,
 });
 
 /** Las cinco tarjetas, delante de la caja. */
@@ -146,7 +155,7 @@ const DE_PIE = TARJETAS.map(({ manera, titulo, escrito }, lugar) =>
   dePie(
     `tarjeta-${manera}`,
     manera,
-    [xDeTarjeta(lugar), 0, FILA_DE_TARJETAS],
+    enLaTarjeta(lugar, 0),
     [ANCHO_DE_TARJETA, ALTO_DE_TARJETA],
     [
       { texto: titulo, en: [0, -3.3], cuerpo: 0.8 },
@@ -154,7 +163,6 @@ const DE_PIE = TARJETAS.map(({ manera, titulo, escrito }, lugar) =>
         ? []
         : [{ texto: escrito, en: [0, -1.5], cuerpo: 1.5, letra: 'codigo' } satisfies Impreso]),
     ],
-    3,
   ),
 );
 
@@ -163,21 +171,25 @@ const papelito = (pieza: string, lugar: number, texto: string, altura: number): 
   dePie(
     `papelito-${pieza}`,
     pieza,
-    [xDeTarjeta(lugar), altura, FILA_DE_TARJETAS + 0.3],
+    enLaTarjeta(lugar, altura, 0.2),
     [ANCHO_DE_TARJETA - 0.8, 1.1],
     [{ texto, en: [0, -0.55], cuerpo: 0.75, letra: 'codigo' }],
-    5,
   );
 
 const { lugar: lugarDelHandle, generacion } = guardado.handle;
-const PAPELITOS = [
+const PAPELITOS: readonly Solido[] = [
   papelito('numero', 1, enHexadecimal(guardado.direccion), 1.6),
   papelito('origen', 1, `de ${enHexadecimal(viejo.base)}`, 0.3),
   papelito('lugar', 4, `lugar ${String(lugarDelHandle)}`, 1.6),
-  papelito('generacion', 4, `gen. ${String(generacion)}`, 0.3),
+  {
+    ...papelito('generacion', 4, `gen. ${String(generacion)}`, 0.3),
+    aparte: [0, 2.5 * COSENO, 2.5 * SENO],
+    turno: 0.9,
+  },
 ];
 
-const X_DE_LA_TABLA = 16.5;
+const X_DE_LA_TABLA = 17.1;
+const ANCHO_DE_LA_FILA = 7.6;
 const FILA_DE_LA_TABLA = 1.5;
 const zDeFila = (fila: number): number => -5 + fila * FILA_DE_LA_TABLA;
 
@@ -188,29 +200,28 @@ const TABLA: readonly Solido[] = [
     pieza: 'tabla',
     forma: 'caja',
     en: [X_DE_LA_TABLA, 0, zDeFila((mundo.tabla.length - 1) / 2)],
-    mide: [6.4, 0.3, mundo.tabla.length * FILA_DE_LA_TABLA + 0.4],
+    mide: [ANCHO_DE_LA_FILA + 0.4, 0.3, mundo.tabla.length * FILA_DE_LA_TABLA + 0.4],
     material: 'carton',
-    aparte: [3, 0, 0],
-    turno: 0.5,
   },
   ...mundo.tabla.map(({ posicion, generacion: gen }, fila): Solido => ({
     id: `fila-${String(fila)}`,
     pieza: fila === lugarDelHandle ? 'fila' : 'tabla',
     forma: 'caja',
     en: [X_DE_LA_TABLA, 0.3, zDeFila(fila)],
-    mide: [6, 0.2, FILA_DE_LA_TABLA * 0.88],
+    mide: [ANCHO_DE_LA_FILA, 0.2, FILA_DE_LA_TABLA * 0.88],
     material: 'papel',
     tono: fila === lugarDelHandle ? 0.6 : 0,
     impresos: [
       {
         texto: `${String(fila)}: casilla ${String(posicion)}, gen. ${String(gen)}`,
-        en: [0, 0],
-        cuerpo: 0.6,
+        // A la izquierda queda sitio para el hilo que llega.
+        en: [0.35, 0],
+        cuerpo: 0.55,
         letra: 'codigo',
       },
     ],
-    aparte: [3, 1.5, 0],
-    turno: 0.6,
+    // Las de delante no se levantan: taparían la fila a la que llega el hilo.
+    ...(fila < lugarDelHandle ? { aparte: [0, 1.5, -1], turno: 0.6 } : {}),
   })),
 ];
 
@@ -229,29 +240,32 @@ const hilo = (id: string, pieza: string, en: V3, hasta: V3, arco: number): Solid
 /** Un hilo por cada manera, atado donde dice el instrumento que lleva ahora. */
 function hilos(estado: Estado): readonly Solido[] {
   const [y, z] = sitioDelNuevo(estado);
-  const nudo = (manera: Manera): V3 => {
+  /** En el borde de la casilla, para que se siga leyendo la letra. */
+  const nudo = (manera: Manera, aUnLado: number, delante = 1.1): V3 => {
     const { donde } = llevaA(mundo, manera);
-    const x = xDeCasilla(donde?.posicion ?? 0);
-    return donde?.bloque === nuevo.id ? [x, y + 1, z] : [x, 1, 0];
+    const x = xDeCasilla(donde?.posicion ?? 0) + aUnLado;
+    return donde?.bloque === nuevo.id ? [x, y + 1, z + delante] : [x, 1, delante];
   };
-  const desde = (lugar: number): V3 => [xDeTarjeta(lugar), ALTO_DE_TARJETA, FILA_DE_TARJETAS];
-  const enLaFila: V3 = [X_DE_LA_TABLA - 3, 0.5, zDeFila(lugarDelHandle)];
+  const desde = (lugar: number, aUnLado = 0): V3 => enLaTarjeta(lugar, ALTO_DE_TARJETA, 0, aUnLado);
+  const enLaFila: V3 = [X_DE_LA_TABLA - ANCHO_DE_LA_FILA / 2 + 0.2, 0.5, zDeFila(lugarDelHandle)];
+  // Mientras el bloque nuevo está en el aire, este hilo pasa por encima.
+  const porEncima = 0.6 + 7 * Math.min(1, 2 * (1 - estado.mudanza));
   const orilla: V3 = [IZQUIERDA + viejo.casillas.length * LADO + 0.2, 0.2, LADO / 2 + 0.6];
   return [
-    hilo('hilo-direccion', 'direccion', desde(0), nudo('direccion'), 1.5),
-    hilo('hilo-puntero', 'numero', desde(1), nudo('puntero'), 1.2),
-    hilo('hilo-origen', 'origen', [xDeTarjeta(1) + 2.4, 0.9, FILA_DE_TARJETAS], orilla, 0.3),
-    hilo('hilo-referencia', 'referencia', desde(2), nudo('referencia'), 1.2),
-    hilo('hilo-indice', 'indice', desde(3), nudo('indice'), 2.5),
-    hilo('hilo-lugar', 'lugar', desde(4), enLaFila, 1),
-    hilo('hilo-fila', 'fila', enLaFila, nudo('handle'), 2.5),
+    hilo('hilo-direccion', 'direccion', desde(0), nudo('direccion', -0.9), 0.4),
+    hilo('hilo-puntero', 'numero', desde(1), nudo('puntero', 0), 0.4),
+    hilo('hilo-origen', 'origen', enLaTarjeta(1, 0.9, 0.2, 2.4), orilla, 0.3),
+    hilo('hilo-referencia', 'referencia', desde(2), nudo('referencia', 0.9), 0.4),
+    hilo('hilo-indice', 'indice', desde(3), nudo('indice', -0.6), 1),
+    hilo('hilo-lugar', 'lugar', desde(4, -1.5), enLaFila, 0.5),
+    hilo('hilo-fila', 'fila', enLaFila, nudo('handle', 0.8), porEncima),
   ];
 }
 
 export function montaje(estado: Estado): Montaje {
   return {
     metros: 0.01,
-    pose: { mira: [1, 1, 0], distancia: 48, grados: -16, altura: 32 },
+    pose: { mira: [0.5, 4, 5], distancia: 60, grados: -16, altura: 38 },
     solidos: [
       ...bandeja('viejo', viejo, [0, 0]),
       ...bandeja('nuevo', nuevo, sitioDelNuevo(estado)),

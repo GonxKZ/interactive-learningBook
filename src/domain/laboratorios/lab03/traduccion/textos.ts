@@ -27,15 +27,12 @@ export const idDeLinea = ({ marco, linea }: Pick<LineaLeida, 'marco' | 'linea'>)
   `${idDeTabla(marco)}/linea-${linea}`;
 export const idDeMarco = (marco: number | bigint): string => `ram/marco-${sinPrefijo(marco)}`;
 
-/** «el PML4» o «la tabla de nivel 2». */
+/** «la PML4» o «la tabla de nivel 2». */
 export const laTabla = (nombre: string): string =>
-  nombre.startsWith('Nivel') ? `la tabla de ${nombre.toLowerCase()}` : `el ${nombre}`;
-export const deLaTabla = (nombre: string): string => {
-  const con = laTabla(nombre);
-  return con.startsWith('el ') ? `d${con}` : `de ${con}`;
-};
+  nombre.startsWith('Nivel') ? `la tabla de ${nombre.toLowerCase()}` : `la ${nombre}`;
+export const deLaTabla = (nombre: string): string => `de ${laTabla(nombre)}`;
 const unaTabla = (nombre: string): string =>
-  nombre.startsWith('Nivel') ? `una de ${nombre.toLowerCase()}` : `un ${nombre}`;
+  nombre.startsWith('Nivel') ? `una de ${nombre.toLowerCase()}` : `una ${nombre}`;
 
 const mayuscula = (texto: string): string => texto.charAt(0).toUpperCase() + texto.slice(1);
 const minuscula = (texto: string): string => texto.charAt(0).toLowerCase() + texto.slice(1);

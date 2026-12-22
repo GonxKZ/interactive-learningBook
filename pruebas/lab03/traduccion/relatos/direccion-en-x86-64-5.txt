@@ -1,13 +1,13 @@
 Cambia el bit 0 de la dirección (0 accesos a la RAM)
   El bit 0 es del trozo «desplazamiento», que ahora vale 1. La dirección es 0x1. [direccion/desplazamiento]
 Cambia el bit 12 de la dirección (0 accesos a la RAM)
-  El bit 12 es del trozo «índice en el PT», que ahora vale 1. La dirección es 0x1001. [direccion/indice-4]
+  El bit 12 es del trozo «índice en la PT», que ahora vale 1. La dirección es 0x1001. [direccion/indice-4]
 Cambia el bit 21 de la dirección (0 accesos a la RAM)
-  El bit 21 es del trozo «índice en el PD», que ahora vale 1. La dirección es 0x201001. [direccion/indice-3]
+  El bit 21 es del trozo «índice en la PD», que ahora vale 1. La dirección es 0x201001. [direccion/indice-3]
 Cambia el bit 30 de la dirección (0 accesos a la RAM)
-  El bit 30 es del trozo «índice en el PDPT», que ahora vale 1. La dirección es 0x40201001. [direccion/indice-2]
+  El bit 30 es del trozo «índice en la PDPT», que ahora vale 1. La dirección es 0x40201001. [direccion/indice-2]
 Cambia el bit 56 de la dirección (0 accesos a la RAM)
-  El bit 56 es del trozo «índice en el PML5», que ahora vale 256. La dirección es 0x100000040201001, que no es válida: los bits que sobran por arriba no son todos iguales. [direccion/indice-0]
+  El bit 56 es del trozo «índice en la PML5», que ahora vale 256. La dirección es 0x100000040201001, que no es válida: los bits que sobran por arriba no son todos iguales. [direccion/indice-0]
 Cambia el bit 57 de la dirección (0 accesos a la RAM)
   El bit 57 es del trozo «bits que sobran», que ahora vale 0x1. La dirección es 0x300000040201001, que no es válida: los bits que sobran por arriba no son todos iguales. [direccion/altos]
 Cambia el bit 63 de la dirección (0 accesos a la RAM)
@@ -21,16 +21,16 @@ direccion · Dirección virtual: 0x8300000040201001 (no es válida)
   (intel-2026-sdm-vol3a, §5.5.4)
 direccion/altos · Bits que sobran: 0x41
   Bits 57 a 63. El procesador no los usa para buscar. Tienen que ser todos iguales al bit que va justo detrás; si no, la dirección no es válida.
-direccion/indice-0 · Índice en el PML5: 256
+direccion/indice-0 · Índice en la PML5: 256
   Bits 48 a 56. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
   apunta → tabla-1000/linea-256: Es la línea que se lee con este índice.
-direccion/indice-1 · Índice en el PML4: 0
+direccion/indice-1 · Índice en la PML4: 0
   Bits 39 a 47. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
-direccion/indice-2 · Índice en el PDPT: 1
+direccion/indice-2 · Índice en la PDPT: 1
   Bits 30 a 38. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
-direccion/indice-3 · Índice en el PD: 1
+direccion/indice-3 · Índice en la PD: 1
   Bits 21 a 29. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
-direccion/indice-4 · Índice en el PT: 1
+direccion/indice-4 · Índice en la PT: 1
   Bits 12 a 20. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
 direccion/desplazamiento · Desplazamiento: 1
   Bits 0 a 11. Dice qué byte de la página es. No se traduce: pasa tal cual a la dirección física. Son doce bits, y por eso la página mide 4096 bytes.

@@ -72,7 +72,7 @@ describe('lo que dicen los textos de las escenas es lo que pasa', () => {
     expect(sin?.hechos.at(-1)).toMatchObject({ contenido: 'la contraseña de B', fallo: null, ajeno: true });
     expect(con?.hechos.at(-1)?.fallo?.motivo).toBe('ausente');
   });
-  it('en «no-tienes-permiso» solo falla la escritura, y solo si el PD la prohíbe', () => {
+  it('en «no-tienes-permiso» solo falla la escritura, y solo si la PD la prohíbe', () => {
     const fallos = finales('no-tienes-permiso').map(({ hechos }) =>
       hechos.map(({ fallo }) => fallo?.motivo ?? null),
     );

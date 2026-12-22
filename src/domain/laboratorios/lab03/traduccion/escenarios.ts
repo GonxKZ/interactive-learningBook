@@ -213,7 +213,7 @@ const paginasGrandes: EscenaDeTraduccion = {
     segun: 'las-dos-historias',
     correcta: ([grande]) => [3, 4, 7, 12].indexOf(lineasLeidas(grande)),
     explicacion: ([grande, pequenas]) =>
-      `Con la de 2 MiB son ${lineasLeidas(grande)}, y con las de 4 KiB, ${lineasLeidas(pequenas)}. La línea del PD lleva directamente a la página, así que sobra una tabla. Y como una sola entrada de la TLB cubre 512 veces más memoria, los otros tres números ya estaban traducidos. A cambio, el sistema operativo tiene que encontrar 2 MiB seguidos de RAM libre.`,
+      `Con la de 2 MiB son ${lineasLeidas(grande)}, y con las de 4 KiB, ${lineasLeidas(pequenas)}. La línea de la PD lleva directamente a la página, así que sobra una tabla. Y como una sola entrada de la TLB cubre 512 veces más memoria, los otros tres números ya estaban traducidos. A cambio, el sistema operativo tiene que encontrar 2 MiB seguidos de RAM libre.`,
   },
 };
 
@@ -222,7 +222,7 @@ const paginasGrandes: EscenaDeTraduccion = {
 const CON_UN_LIMITE = montar('x86-64', [
   { nombre: 'A', identificador: 1, paginas: [pagina(X, 0xabc, 'x = 42')] },
 ]);
-/** La línea 145 del PD, sin el bit de escritura. La última línea sí lo tiene. */
+/** La línea 145 de la PD, sin el bit de escritura. La última línea sí lo tiene. */
 const SIN_ESCRIBIR_EN_EL_PD = {
   ...CON_UN_LIMITE.tablas,
   [0x1002]: { 145: (CON_UN_LIMITE.tablas[0x1002]?.[145] ?? 0n) & ~2n },
@@ -233,7 +233,7 @@ const noTienesPermiso: EscenaDeTraduccion = {
   id: 'no-tienes-permiso',
   titulo: 'No tienes permiso',
   invitacion:
-    'La última línea dice que en esta página se puede escribir. La del PD, una tabla antes, dice que no. El programa lee `x` y después intenta cambiarla.',
+    'La última línea dice que en esta página se puede escribir. La de la PD, una tabla antes, dice que no. El programa lee `x` y después intenta cambiarla.',
   configuracion: configurar({
     ...CON_UN_LIMITE,
     tablas: SIN_ESCRIBIR_EN_EL_PD,
@@ -241,7 +241,7 @@ const noTienesPermiso: EscenaDeTraduccion = {
     guion: intentos,
   }),
   comparar: {
-    rotulos: ['El PD no deja escribir', 'Todas las tablas dejan'],
+    rotulos: ['La PD no deja escribir', 'Todas las tablas dejan'],
     configuracion: configurar({ ...CON_UN_LIMITE, nucleos: ['A'], guion: intentos }),
   },
   horizonte: 16,
@@ -259,7 +259,7 @@ const noTienesPermiso: EscenaDeTraduccion = {
       return leer !== null ? 2 : escribir === null ? 0 : 1;
     },
     explicacion: ([{ estado }]) =>
-      `La lectura funciona y la escritura ${estado.hechos.at(-1)?.fallo === null ? 'también' : 'no'}. En x86-64 hacen falta los permisos de todas las tablas del camino, así que el sistema operativo puede proteger 2 MiB de golpe cambiando un solo bit del PD. El procesador no decide qué hacer con el programa: avisa al sistema operativo, y es él quien lo termina o arregla la página. En RISC-V las líneas intermedias no tienen permisos y decide solo la última.`,
+      `La lectura funciona y la escritura ${estado.hechos.at(-1)?.fallo === null ? 'también' : 'no'}. En x86-64 hacen falta los permisos de todas las tablas del camino, así que el sistema operativo puede proteger 2 MiB de golpe cambiando un solo bit de la PD. El procesador no decide qué hacer con el programa: avisa al sistema operativo, y es él quien lo termina o arregla la página. En RISC-V las líneas intermedias no tienen permisos y decide solo la última.`,
   },
 };
 

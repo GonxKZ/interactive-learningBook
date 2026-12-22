@@ -26,7 +26,7 @@ export function trozosDe({ bitsVirtuales, niveles }: Arquitectura): readonly Tro
       id: `direccion/indice-${nivel}`,
       nombre: nombre.startsWith('Nivel')
         ? `Índice en la tabla de ${nombre.toLowerCase()}`
-        : `Índice en el ${nombre}`,
+        : `Índice en la ${nombre}`,
       bit,
       ancho: 9,
     })),

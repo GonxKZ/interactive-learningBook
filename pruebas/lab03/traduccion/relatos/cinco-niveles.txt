@@ -11,16 +11,16 @@ Se leen 5 líneas y no 4. Cada tabla nueva multiplica por 512 las direcciones y 
 == Cinco niveles ==
 1. El núcleo 0 quiere leer `x` (0x7f3a12345678) (0 accesos a la RAM)
   El núcleo 0, que corre el proceso A, quiere leer `x` (0x7f3a12345678) en modo usuario. [nucleo-0/tarea]
-2. El núcleo 0 lee una línea del PML5 (1 acceso a la RAM)
-  La línea 0 del PML5 dice que la tabla siguiente, un PML4, está en el marco 0x1001. El procesador le enciende el bit de acceso. [nucleo-0/tarea, cuentas, tabla-1000/linea-0]
-3. El núcleo 0 lee una línea del PML4 (2 accesos a la RAM)
-  La línea 254 del PML4 dice que la tabla siguiente, un PDPT, está en el marco 0x1002. El procesador le enciende el bit de acceso. [nucleo-0/tarea, cuentas, tabla-1001/linea-254]
-4. El núcleo 0 lee una línea del PDPT (3 accesos a la RAM)
-  La línea 232 del PDPT dice que la tabla siguiente, un PD, está en el marco 0x1003. El procesador le enciende el bit de acceso. [nucleo-0/tarea, cuentas, tabla-1002/linea-232]
-5. El núcleo 0 lee una línea del PD (4 accesos a la RAM)
-  La línea 145 del PD dice que la tabla siguiente, un PT, está en el marco 0x1004. El procesador le enciende el bit de acceso. [nucleo-0/tarea, cuentas, tabla-1003/linea-145]
-6. El núcleo 0 lee una línea del PT (5 accesos a la RAM)
-  La línea 325 del PT lleva a una página de 4 KiB, en el marco 0xabc. Con el desplazamiento detrás, la dirección física es 0xabc678. [nucleo-0/tarea, cuentas, tabla-1004/linea-325]
+2. El núcleo 0 lee una línea de la PML5 (1 acceso a la RAM)
+  La línea 0 de la PML5 dice que la tabla siguiente, una PML4, está en el marco 0x1001. El procesador le enciende el bit de acceso. [nucleo-0/tarea, cuentas, tabla-1000/linea-0]
+3. El núcleo 0 lee una línea de la PML4 (2 accesos a la RAM)
+  La línea 254 de la PML4 dice que la tabla siguiente, una PDPT, está en el marco 0x1002. El procesador le enciende el bit de acceso. [nucleo-0/tarea, cuentas, tabla-1001/linea-254]
+4. El núcleo 0 lee una línea de la PDPT (3 accesos a la RAM)
+  La línea 232 de la PDPT dice que la tabla siguiente, una PD, está en el marco 0x1003. El procesador le enciende el bit de acceso. [nucleo-0/tarea, cuentas, tabla-1002/linea-232]
+5. El núcleo 0 lee una línea de la PD (4 accesos a la RAM)
+  La línea 145 de la PD dice que la tabla siguiente, una PT, está en el marco 0x1004. El procesador le enciende el bit de acceso. [nucleo-0/tarea, cuentas, tabla-1003/linea-145]
+6. El núcleo 0 lee una línea de la PT (5 accesos a la RAM)
+  La línea 325 de la PT lleva a una página de 4 KiB, en el marco 0xabc. Con el desplazamiento detrás, la dirección física es 0xabc678. [nucleo-0/tarea, cuentas, tabla-1004/linea-325]
 7. El núcleo 0 llega a 0xabc678 (6 accesos a la RAM)
   El núcleo 0 lee lo que hay en 0xabc678: «x = 42». Antes ha tenido que leer 5 líneas de las tablas. [cuentas]
 — así está todo en el paso 7 —
@@ -29,19 +29,19 @@ Se leen 5 líneas y no 4. Cada tabla nueva multiplica por 512 las direcciones y 
     (intel-2026-sdm-vol3a, §5.5.4)
     direccion/altos · Bits que sobran: 0x0
       Bits 57 a 63. El procesador no los usa para buscar. Tienen que ser todos iguales al bit que va justo detrás; si no, la dirección no es válida.
-    direccion/indice-0 · Índice en el PML5: 0
+    direccion/indice-0 · Índice en la PML5: 0
       Bits 48 a 56. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
       apunta → tabla-1000/linea-0: Es la línea que se lee con este índice.
-    direccion/indice-1 · Índice en el PML4: 254
+    direccion/indice-1 · Índice en la PML4: 254
       Bits 39 a 47. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
       apunta → tabla-1001/linea-254: Es la línea que se lee con este índice.
-    direccion/indice-2 · Índice en el PDPT: 232
+    direccion/indice-2 · Índice en la PDPT: 232
       Bits 30 a 38. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
       apunta → tabla-1002/linea-232: Es la línea que se lee con este índice.
-    direccion/indice-3 · Índice en el PD: 145
+    direccion/indice-3 · Índice en la PD: 145
       Bits 21 a 29. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
       apunta → tabla-1003/linea-145: Es la línea que se lee con este índice.
-    direccion/indice-4 · Índice en el PT: 325
+    direccion/indice-4 · Índice en la PT: 325
       Bits 12 a 20. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
       apunta → tabla-1004/linea-325: Es la línea que se lee con este índice.
     direccion/desplazamiento · Desplazamiento: 1656
@@ -163,13 +163,13 @@ Se leen 5 líneas y no 4. Cada tabla nueva multiplica por 512 las direcciones y 
 == Cuatro niveles ==
 1. El núcleo 0 quiere leer `x` (0x7f3a12345678) (0 accesos a la RAM)
   El núcleo 0, que corre el proceso A, quiere leer `x` (0x7f3a12345678) en modo usuario. [nucleo-0/tarea]
-2. El núcleo 0 lee una línea del PML4 (1 acceso a la RAM)
-  La línea 254 del PML4 dice que la tabla siguiente, un PDPT, está en el marco 0x1001. El procesador le enciende el bit de acceso. [nucleo-0/tarea, cuentas, tabla-1000/linea-254]
-3. El núcleo 0 lee una línea del PDPT (2 accesos a la RAM)
-  La línea 232 del PDPT dice que la tabla siguiente, un PD, está en el marco 0x1002. El procesador le enciende el bit de acceso. [nucleo-0/tarea, cuentas, tabla-1001/linea-232]
-4. El núcleo 0 lee una línea del PD (3 accesos a la RAM)
-  La línea 145 del PD dice que la tabla siguiente, un PT, está en el marco 0x1003. El procesador le enciende el bit de acceso. [nucleo-0/tarea, cuentas, tabla-1002/linea-145]
-5. El núcleo 0 lee una línea del PT (4 accesos a la RAM)
-  La línea 325 del PT lleva a una página de 4 KiB, en el marco 0xabc. Con el desplazamiento detrás, la dirección física es 0xabc678. [nucleo-0/tarea, cuentas, tabla-1003/linea-325]
+2. El núcleo 0 lee una línea de la PML4 (1 acceso a la RAM)
+  La línea 254 de la PML4 dice que la tabla siguiente, una PDPT, está en el marco 0x1001. El procesador le enciende el bit de acceso. [nucleo-0/tarea, cuentas, tabla-1000/linea-254]
+3. El núcleo 0 lee una línea de la PDPT (2 accesos a la RAM)
+  La línea 232 de la PDPT dice que la tabla siguiente, una PD, está en el marco 0x1002. El procesador le enciende el bit de acceso. [nucleo-0/tarea, cuentas, tabla-1001/linea-232]
+4. El núcleo 0 lee una línea de la PD (3 accesos a la RAM)
+  La línea 145 de la PD dice que la tabla siguiente, una PT, está en el marco 0x1003. El procesador le enciende el bit de acceso. [nucleo-0/tarea, cuentas, tabla-1002/linea-145]
+5. El núcleo 0 lee una línea de la PT (4 accesos a la RAM)
+  La línea 325 de la PT lleva a una página de 4 KiB, en el marco 0xabc. Con el desplazamiento detrás, la dirección física es 0xabc678. [nucleo-0/tarea, cuentas, tabla-1003/linea-325]
 6. El núcleo 0 llega a 0xabc678 (5 accesos a la RAM)
   El núcleo 0 lee lo que hay en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]

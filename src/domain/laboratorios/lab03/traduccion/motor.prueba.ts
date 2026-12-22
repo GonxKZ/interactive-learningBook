@@ -357,7 +357,7 @@ describe('lo que hace el lector', () => {
     expect(sucesos).toMatchObject([
       {
         tipo: 'bit-cambiado',
-        trozo: { id: 'direccion/indice-2', nombre: 'Índice en el PD', valor: '144' },
+        trozo: { id: 'direccion/indice-2', nombre: 'Índice en la PD', valor: '144' },
         canonica: true,
       },
     ]);

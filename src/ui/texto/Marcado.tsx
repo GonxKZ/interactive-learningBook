@@ -1,7 +1,6 @@
 import { Fragment } from 'react';
 import { direccionDe } from '#aplicacion/direcciones.ts';
 import type { IdTermino } from '#dominio/compartido/identificadores.ts';
-import { sinPartirCifras } from '#dominio/texto/cifras.ts';
 import { analizarMarcado } from '#dominio/texto/marcado.ts';
 import { bordesDe, separarNombres, unirCifras, vaEntero } from '#dominio/texto/uniones.ts';
 
@@ -84,7 +83,7 @@ export function Marcado({ texto, nombrar = sinNombre, abre = false }: Props) {
       );
     }
     const Etiqueta = ETIQUETAS[fragmento.clase];
-    const dentro = fragmento.clase === 'codigo' ? fragmento.texto : sinPartirCifras(fragmento.texto);
+    const dentro = fragmento.clase === 'codigo' ? fragmento.texto : unirCifras(fragmento.texto);
     return <Etiqueta key={lugar}>{dentro}</Etiqueta>;
   });
 }

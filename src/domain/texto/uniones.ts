@@ -4,6 +4,8 @@
  * pegada.
  */
 
+import { sinPartirCifras } from './cifras.ts';
+
 const DURO = '\u00A0';
 
 const UNIDADES = [
@@ -33,7 +35,7 @@ const PRODUCTO = /(?<!\p{L})([\d.,]*\d|\p{L})\s+×\s+(?=\d|\p{L}(?!\p{L}))/gu;
 
 /** El mismo texto, con un espacio que no se parte donde no debe partirse. */
 export function unirCifras(texto: string): string {
-  return texto
+  return sinPartirCifras(texto)
     .replace(MILLARES, `$1${DURO}`)
     .replace(CON_UNIDAD, `$1${DURO}`)
     .replace(CON_NUMERO, `$1${DURO}`)

@@ -474,6 +474,8 @@ export function abrirLibro(libro: HTMLElement): void {
   };
   const conElDedo: QueHacer = {
     coger: (paso, { x, y, cuando }) => {
+      // Primero cae la que siga en el aire: hasta entonces, `pagina` es la de antes.
+      vuelo?.acabar(cumplida(vuelo));
       const destino = moverse(paso, { pagina, total, hojas });
       cogidaEn = x;
       if (typeof destino === 'string') {
@@ -481,7 +483,6 @@ export function abrirLibro(libro: HTMLElement): void {
         fuera = otro === null ? null : { otro, sentido: paso === 'siguiente' ? -1 : 1, x };
         return otro !== null;
       }
-      vuelo?.acabar(cumplida(vuelo));
       // Lo que se hubiera pedido con las teclas y aún esperaba ya no vale.
       peticion += 1;
       void pedirPaso();
@@ -659,6 +660,8 @@ export function abrirLibro(libro: HTMLElement): void {
     attributeFilter: ['open', 'hidden', 'data-apostado'],
   });
   void document.fonts.ready.then(pedirRecomponer);
+  // Y las que se piden después, al llegar a la primera cursiva o a la primera fórmula.
+  document.fonts.addEventListener('loadingdone', pedirRecomponer);
 
   componer();
   quedarse(pliegoDe(paginaDeLaDireccion() ?? 1, hojas), { enDireccion: false });

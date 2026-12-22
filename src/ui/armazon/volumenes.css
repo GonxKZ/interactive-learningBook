@@ -14,7 +14,6 @@
   .volver {
     display: flex;
     gap: var(--e5);
-    box-sizing: border-box;
     max-inline-size: 60rem;
     margin-inline: auto;
     padding: var(--e3) var(--margen-pagina) 0;

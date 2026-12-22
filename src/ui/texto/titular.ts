@@ -4,8 +4,8 @@ import { escapar } from '#ui/evidencia/codigo/html.ts';
 const entero = (dentro: string): string => `<span class="entero">${dentro}</span>`;
 
 /**
- * Un título o una frase del plan, en HTML: no parte «Cortex-M4» por el guion ni separa «2 ns». En el plan solo
- * se marca el código, entre acentos graves. Un asterisco o un corchete son lo que parecen: «T * x», «[[nodiscard]]».
+ * Un título, en HTML: no parte «Cortex-M4» por el guion ni separa «2 ns». En un título solo se marca el código,
+ * entre acentos graves. Un asterisco o un corchete son lo que parecen: «T * x», «[[nodiscard]]».
  */
 export function titularHtml(titular: string): string {
   const trozos = titular.split(/`([^`]+)`/u);
@@ -28,9 +28,4 @@ export function titularHtml(titular: string): string {
         .join('');
     })
     .join('');
-}
-
-/** La misma frase sin marcas, para donde no hay letra de código, como la descripción de la página. */
-export function sinMarcas(titular: string): string {
-  return titular.replace(/`([^`]+)`/gu, '$1');
 }

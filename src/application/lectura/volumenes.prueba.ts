@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { VOLUMENES } from '#dominio/compartido/identificadores.ts';
 import { capitulo, volumen } from '#dominio/curriculo/_pruebas/plan.ts';
-import { direccionDeVolumen, fichaDeVolumen, indiceDeVolumenes } from './volumenes.ts';
+import { direccionDeVolumen, fichaDeVolumen, indiceDeVolumenes, ROMANOS } from './volumenes.ts';
 
 const PLAN = [
   volumen(
@@ -35,6 +36,19 @@ describe('fichas e índice de volúmenes', () => {
         capitulos: 1,
         href: '/volumenes/2/',
       }),
+    ]);
+  });
+
+  it('numera los ocho volúmenes en romanos', () => {
+    expect(VOLUMENES.map((numero) => ROMANOS[numero])).toEqual([
+      'I',
+      'II',
+      'III',
+      'IV',
+      'V',
+      'VI',
+      'VII',
+      'VIII',
     ]);
   });
 

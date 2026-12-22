@@ -66,6 +66,7 @@ async function leerContenido(): Promise<Contenido> {
       import.meta.glob<Secuencia>('/contenido/secuencias/*.ts', { eager: true, import: 'default' }),
     ),
     laboratorios: new Map(),
+    mesas: new Map(),
     incrustados: new Map(),
     conexiones: indexarConexiones([], []),
   };

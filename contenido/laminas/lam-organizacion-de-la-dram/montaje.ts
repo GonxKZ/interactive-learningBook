@@ -485,6 +485,7 @@ function filaEncendida({ abre, fila }: EstadoDeDram): Solido[] {
       material: 'tungsteno',
       luz: abre,
       minimo: 2.5,
+      senal: true,
       ...CAPAS.dado,
     },
   ];
@@ -581,6 +582,7 @@ export function banco(estado: EstadoDeDram): Montaje {
               ],
               mide: [ANCHO_BANCO, ALTO_DE_FILA * 1e4, ANCHO_DE_FILA * 1e4],
               minimo: 2.5,
+              senal: true,
               material: 'tungsteno',
               luz: estado.abre,
             } as const,
@@ -691,6 +693,26 @@ export function tesela(estado: EstadoDeDram): Montaje {
         tono: 0.2,
         copias: { cuantas: [1, 1, LADO / 2], paso: [1, 1, (PASO.z * 2) / 1000] },
       })),
+      // La fila pasa por debajo de los condensadores: la señal va por encima, para no perderla de vista al bajar.
+      ...(estado.abre > 0
+        ? [
+            {
+              id: 'fila-en-la-tesela',
+              pieza: 'fila',
+              forma: 'caja',
+              en: [
+                0,
+                (VASO.base + VASO.alto) / 100 + 0.02,
+                ((estado.fila + 0.5) * PASO.z) / 1000 - LARGO.z / 2,
+              ],
+              mide: [LARGO.x, ALTO_DE_FILA * 1e6, ANCHO_DE_FILA * 1e6],
+              material: 'tungsteno',
+              luz: estado.abre,
+              minimo: 2.5,
+              senal: true,
+            } as const,
+          ]
+        : []),
     ],
     dentro: {
       pieza: 'tesela',
@@ -716,7 +738,13 @@ export function celdas(estado: EstadoDeDram): Montaje {
     metros: 1e-8,
     niebla: [1.9, 4.6],
     pose: { mira: [mira[0] - CX / 2, 17, mira[2]], distancia: 172, grados: -23, altura: 24 },
-    corte: { grados: 90, pasaPor: mira, recorrido: 90, parte: 0.5 },
+    corte: {
+      grados: 90,
+      pasaPor: mira,
+      recorrido: 90,
+      borde: (Math.max(fila, LADO - 1 - fila) + 1) * CZ,
+      parte: 0.5,
+    },
     solidos: [
       {
         ...comun,
@@ -771,7 +799,6 @@ export function celdas(estado: EstadoDeDram): Montaje {
         canto: 0.25,
         material: 'tungsteno',
         luz: abre,
-        minimo: abre > 0 ? 2.5 : 0,
       },
       {
         ...comun,

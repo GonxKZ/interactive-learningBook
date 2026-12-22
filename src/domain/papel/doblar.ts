@@ -40,6 +40,8 @@ interface Quiebro {
   readonly lado: Plano;
   readonly seno: number;
   readonly coseno: number;
+  /** Tangente de medio quiebro: lo que se abre o se cierra el borde común de dos paños por cada altura. */
+  readonly inglete: number;
 }
 
 const QUIEBROS = 6;
@@ -59,6 +61,7 @@ function quiebrosDe(hoja: Hoja, grosor: number): readonly Quiebro[] {
         lado,
         seno: Math.sin(angulo),
         coseno: Math.cos(angulo),
+        inglete: Math.tan(angulo / 2),
       };
     });
   });
@@ -77,21 +80,31 @@ function centroDe(puntos: readonly Plano[]): Plano {
   return [x / puntos.length, z / puntos.length];
 }
 
-/** El giro que le toca a un paño: el de todos los quiebros que lo tienen a su izquierda, del último al primero. */
+/**
+ * El giro que le toca a un paño: el de todos los quiebros que lo tienen a su izquierda, del último al primero. Los
+ * puntos que están en la recta de un quiebro son de los dos paños: van a donde se cortan sus caras, y no queda rendija.
+ */
 function giroPara(
   quiebros: readonly Quiebro[],
   pano: readonly Plano[],
-  medio: number,
+  grosor: number,
 ): (p: V3, esDireccion?: boolean) => V3 {
   const centro = centroDe(pano);
-  const suyos = quiebros.filter((q) => aLaIzquierda(q, centro) > 0).toReversed();
+  const alReves = quiebros.toReversed();
   return (p, esDireccion = false) => {
     let [x, y, z] = p;
-    const h = esDireccion ? 0 : medio;
-    for (const { por, lado, seno, coseno } of suyos) {
+    const h = esDireccion ? 0 : grosor / 2;
+    for (const quiebro of alReves) {
+      const { por, lado, seno, coseno, inglete } = quiebro;
+      const alto = y - h;
+      if (!esDireccion && Math.abs(aLaIzquierda(quiebro, [p[0], p[2]])) < grosor * 1e-6) {
+        x -= lado[0] * alto * inglete;
+        z -= lado[1] * alto * inglete;
+        continue;
+      }
+      if (aLaIzquierda(quiebro, centro) <= 0) continue;
       const [px, pz] = esDireccion ? [0, 0] : por;
       const l = (x - px) * lado[0] + (z - pz) * lado[1];
-      const alto = y - h;
       const avance = l * coseno - alto * seno - l;
       x += lado[0] * avance;
       z += lado[1] * avance;
@@ -141,6 +154,14 @@ function corta(lazo: readonly Plano[], p: Plano, q: Plano): boolean {
   });
 }
 
+/** Si al salir del vértice `i` hacia `q` se entra en el papel, que queda a la izquierda del lazo. */
+function porElPapel(lazo: readonly Plano[], i: number, q: Plano): boolean {
+  const p = lazo[i] ?? q;
+  const [antes, despues] = [lazo.at(i - 1) ?? p, lazo[(i + 1) % lazo.length] ?? p];
+  const [uno, otro] = [giro(antes, p, q) > 0, giro(p, despues, q) > 0];
+  return giro(antes, p, despues) > 0 ? uno && otro : uno || otro;
+}
+
 /** Une cada ventana al contorno con un corte de ida y vuelta, para tener un solo borde. */
 function coser(contorno: readonly Plano[], huecos: readonly (readonly Plano[])[]): Plano[] {
   let borde = areaPlana(contorno) > 0 ? [...contorno] : contorno.toReversed();
@@ -153,6 +174,8 @@ function coser(contorno: readonly Plano[], huecos: readonly (readonly Plano[])[]
       for (const [j, q] of ventana.entries()) {
         const largo = Math.hypot(p[0] - q[0], p[1] - q[1]);
         if (puente !== null && largo >= puente.largo) continue;
+        // Donde ya hay cosido un puente, el mismo punto está dos veces, y solo una da a este lado.
+        if (!porElPapel(borde, i, q) || !porElPapel(ventana, j, p)) continue;
         if (![borde, ...ventanas].some((lazo) => corta(lazo, p, q))) puente = { i, j, largo };
       }
     }
@@ -179,15 +202,18 @@ export function triangular(
     for (let i = 0; i < borde.length && mejor < 0; i += 1) {
       const [a, b, c] = [borde.at(i - 1), borde[i], borde[(i + 1) % borde.length]];
       if (a === undefined || b === undefined || c === undefined || giro(a, b, c) < 0) continue;
-      const libre = borde.every(
-        (p) =>
-          mismo(p, a) ||
-          mismo(p, b) ||
-          mismo(p, c) ||
-          giro(a, b, p) < 0 ||
-          giro(b, c, p) < 0 ||
-          giro(c, a, p) < 0,
-      );
+      // Estorba lo que cae dentro o justo en el corte; lo que toca los otros dos lados ya los tocaba antes.
+      const libre =
+        giro(a, b, c) === 0 ||
+        borde.every(
+          (p) =>
+            mismo(p, a) ||
+            mismo(p, b) ||
+            mismo(p, c) ||
+            giro(a, b, p) <= 0 ||
+            giro(b, c, p) <= 0 ||
+            giro(c, a, p) < 0,
+        );
       if (libre) mejor = i;
     }
     // Un contorno que se cruza consigo mismo no tiene orejas: se corta por cualquier sitio antes que no acabar.
@@ -211,11 +237,10 @@ function trozosDe(
 
 export function doblar(hoja: Hoja, grosor: number): HojaDoblada {
   const quiebros = quiebrosDe(hoja, grosor);
-  const medio = grosor / 2;
   const cara =
     (alto: number, sentido: 1 | -1) =>
     (plano: readonly Plano[]): Pano => {
-      const girar = giroPara(quiebros, plano, medio);
+      const girar = giroPara(quiebros, plano, grosor);
       return {
         esquinas: plano.map(([x, z]) => girar([x, alto, z])),
         normal: girar([0, sentido, 0], true),
@@ -245,7 +270,7 @@ export function doblar(hoja: Hoja, grosor: number): HojaDoblada {
       [0, ...cortes].forEach((t, k) => {
         const plano = [en(t), en(cortes[k] ?? 1)];
         const [p = a, q = b] = plano;
-        const girar = giroPara(quiebros, plano, medio);
+        const girar = giroPara(quiebros, plano, grosor);
         canto.push({
           esquinas: [
             girar([p[0], 0, p[1]]),
@@ -263,7 +288,7 @@ export function doblar(hoja: Hoja, grosor: number): HojaDoblada {
   const letreros = (hoja.impresos ?? []).map((impreso): LetreroDoblado => {
     const [x, z] = impreso.en;
     const [w, h] = [anchoDeLetra(impreso.texto, impreso.cuerpo) / 2, impreso.cuerpo / 2];
-    const girar = giroPara(quiebros, [impreso.en], medio);
+    const girar = giroPara(quiebros, [impreso.en], grosor);
     return {
       impreso,
       esquinas: [

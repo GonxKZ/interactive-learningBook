@@ -1,18 +1,26 @@
 /** La letra impresa sobre las piezas: una lámina con todos los textos y un cuadro por cada uno. */
+import { limitar, por, resta, suma } from '#dominio/montaje/algebra.ts';
 import { anchoDeLetra } from '#dominio/montaje/camara.ts';
 import type { Corta } from '#dominio/montaje/montaje.ts';
 import { crearTextura } from './gpu.ts';
 import type { Gl } from './gpu.ts';
-import type { NivelVivo } from './nivel.ts';
+import type { Impresa, NivelVivo } from './nivel.ts';
+import { DEBAJO, HOLGURA_DE_LETRA } from './sombreadores.ts';
 
 const LADO = 2048;
+/** Unidad de textura en la que se lee la lámina de letras. */
+export const SITIO_DEL_ATLAS = 8;
 const ALTO = 64;
-const POR_VERTICE = 14;
+/** Sitio, letra, cara, apartado, pieza y tinta, material y lo que hay desde el centro del texto. */
+const REPARTO = [3, 2, 3, 4, 2, 3, 4] as const;
+const POR_VERTICE = REPARTO.reduce((total, cuantos) => total + cuantos, 0);
 const LETRAS = {
   interfaz: [600, '"Estratos Interfaz", "Helvetica Neue", Arial, sans-serif'],
   codigo: [500, '"Estratos Código", ui-monospace, Menlo, Consolas, monospace'],
 } as const;
 const TINTAS = { tinta: 0, acento: 1, claro: 2 } as const;
+
+type Cuadro = readonly [readonly number[], readonly number[], readonly number[], readonly number[]];
 
 interface Tramo {
   readonly vao: WebGLVertexArrayObject;
@@ -63,28 +71,13 @@ export class Letras {
     const antes = this.sitios.size;
     for (const corta of cortes) {
       const desde = datos.length / POR_VERTICE;
-      for (const { vivo, letrero } of letreros) {
-        if ((vivo.solido.corta ?? null) !== corta) continue;
-        const { texto, tinta = 'tinta', letra = 'interfaz' } = letrero.impreso;
-        const [x, y, ancho] = this.imprimir(texto, letra);
-        const aparte = vivo.solido.aparte ?? [0, 0, 0];
-        const [u0, u1, v0, v1] = [x / LADO, (x + ancho) / LADO, y / LADO, (y + ALTO) / LADO];
-        const uv = [
-          [u0, v1],
-          [u1, v1],
-          [u1, v0],
-          [u0, v0],
-        ] as const;
-        const esquina = (i: 0 | 1 | 2 | 3): number[] => [
-          ...letrero.esquinas[i],
-          ...uv[i],
-          ...letrero.normal,
-          ...aparte,
-          vivo.puesto,
-          vivo.pieza,
-          TINTAS[tinta],
-        ];
-        for (const i of [0, 1, 2, 0, 2, 3] as const) datos.push(...esquina(i));
+      const suyos = letreros.filter(({ vivo }) => (vivo.solido.corta ?? null) === corta);
+      // Primero lo que se aclara o se oscurece debajo de todos los textos, para no tapar la tinta del de al lado.
+      for (const debajo of [true, false]) {
+        for (const suyo of suyos) {
+          const vertices = this.cuadroDe(suyo, debajo);
+          for (const i of [0, 1, 2, 0, 2, 3] as const) datos.push(...vertices[i]);
+        }
       }
       trozos.push({ desde, cuantos: datos.length / POR_VERTICE - desde, corta });
     }
@@ -94,13 +87,7 @@ export class Letras {
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(datos), gl.DYNAMIC_DRAW);
     let inicio = 0;
-    for (const [sitio, cuantos] of [
-      [0, 3],
-      [1, 2],
-      [2, 3],
-      [3, 4],
-      [4, 2],
-    ] as const) {
+    for (const [sitio, cuantos] of REPARTO.entries()) {
       gl.enableVertexAttribArray(sitio);
       gl.vertexAttribPointer(sitio, cuantos, gl.FLOAT, false, POR_VERTICE * 4, inicio * 4);
       inicio += cuantos;
@@ -110,6 +97,40 @@ export class Letras {
     const tramos = trozos.map((trozo) => ({ ...trozo, vao }));
     this.tramos.set(nivel, { tramos, buffer, vao });
     return tramos;
+  }
+
+  /** Las cuatro esquinas de un texto. `debajo` es lo de alrededor: algo mayor, sin salirse de la cara. */
+  private cuadroDe({ vivo, letrero, base }: Impresa, debajo: boolean): Cuadro {
+    const { texto, cuerpo, tinta = 'tinta', letra = 'interfaz' } = letrero.impreso;
+    const [x, y, ancho] = this.imprimir(texto, letra);
+    const medio = anchoDeLetra(texto, cuerpo) / cuerpo / 2;
+    const [izquierda, derecha, abajo, arriba] = letrero.sobra ?? [0, 0, 0, 0];
+    const holgura = (sobra: number): number => (debajo ? limitar(sobra / cuerpo, 0, HOLGURA_DE_LETRA) : 0);
+    const [origen, alLado, , encima] = letrero.esquinas;
+    const comunes = [
+      ...letrero.normal,
+      ...(vivo.solido.aparte ?? [0, 0, 0]),
+      vivo.puesto,
+      vivo.pieza,
+      TINTAS[tinta] + (debajo ? DEBAJO : 0),
+      ...base,
+    ];
+    const esquina = (a: number, b: number): readonly number[] => {
+      const [s, t] = [a / medio / 2 + 0.5, b + 0.5];
+      return [
+        ...suma(origen, suma(por(resta(alLado, origen), s), por(resta(encima, origen), t))),
+        (x + ancho * s) / LADO,
+        (y + ALTO * (1 - t)) / LADO,
+        ...comunes,
+        a,
+        b,
+        medio,
+        0.5,
+      ];
+    };
+    const [x0, x1] = [-medio - holgura(izquierda), medio + holgura(derecha)];
+    const [y0, y1] = [-0.5 - holgura(abajo), 0.5 + holgura(arriba)];
+    return [esquina(x0, y0), esquina(x1, y0), esquina(x1, y1), esquina(x0, y1)];
   }
 
   private imprimir(texto: string, letra: 'interfaz' | 'codigo'): readonly [number, number, number] {
@@ -137,6 +158,8 @@ export class Letras {
 
   private subir(): void {
     const { gl } = this;
+    // En su sitio, y no en el que esté puesto: ahí hay otra textura que se va a leer a continuación.
+    gl.activeTexture(gl.TEXTURE0 + SITIO_DEL_ATLAS);
     gl.bindTexture(gl.TEXTURE_2D, this.textura);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, this.lamina);
     gl.generateMipmap(gl.TEXTURE_2D);

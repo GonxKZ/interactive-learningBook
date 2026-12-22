@@ -1,0 +1,29 @@
+{
+  "id": "paginas-enormes/con-malloc",
+  "huella": "80cf17c2fefd17a62474c6c5ab828c3110d73d29c9856f2df5c7ec446880e429",
+  "huellas": {
+    "manifiesto": "a15f007401218a9b252fd8ebfb81259ded07a400b9be8c66e2e5556168252a18",
+    "archivos": [
+      {
+        "nombre": "pedir.c",
+        "huella": "17385148fe4bd16a65800de4659c8029e21d0daebf35bcf4b80b757d12113742"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:18:39.821Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -O2 -Wall -Wextra pedir.c -o pedir && ./pedir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "malloc        de 4 MiB, a 2044 KiB de un múltiplo de 2 MiB: 2 enormes\nmalloc        de 4 MiB, a 2040 KiB de un múltiplo de 2 MiB: 1 enormes\nmalloc        de 4 MiB, a 2036 KiB de un múltiplo de 2 MiB: 1 enormes\nmalloc        de 4 MiB, a 2032 KiB de un múltiplo de 2 MiB: 1 enormes\naligned_alloc de 4 MiB, a    0 KiB de un múltiplo de 2 MiB: 2 enormes\naligned_alloc de 4 MiB, a    0 KiB de un múltiplo de 2 MiB: 2 enormes\naligned_alloc de 4 MiB, a    0 KiB de un múltiplo de 2 MiB: 2 enormes\naligned_alloc de 4 MiB, a    0 KiB de un múltiplo de 2 MiB: 2 enormes\n",
+      "errores": ""
+    }
+  ]
+}

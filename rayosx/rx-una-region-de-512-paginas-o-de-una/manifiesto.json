@@ -1,0 +1,46 @@
+{
+  "id": "rx-una-region-de-512-paginas-o-de-una",
+  "titulo": "El mismo código, con 512 páginas o con una",
+  "archivo": "tocar.c",
+  "capas": [
+    { "id": "x86-o1", "genera": "ensamblador", "opciones": "-std=gnu23 -O1" },
+    { "id": "bytes-o1", "genera": "codigo-maquina", "opciones": "-std=gnu23 -O1" },
+    { "id": "arm-o1", "genera": "ensamblador", "arquitectura": "aarch64", "opciones": "-std=gnu23 -O1" }
+  ],
+  "explicadas": [
+    {
+      "id": "con-paginas-de-4-kib",
+      "explica": "maquina",
+      "variante": "x86-64 · Linux · MADV_NOHUGEPAGE",
+      "categoria": "implementacion",
+      "cita": { "recurso": "03-especificacion-2025-linux-mm-concepts", "lugar": "«Virtual Memory Primer» y «Anonymous Memory»" },
+      "lineas": [
+        {
+          "en": "p[i] = 1",
+          "texto": "Las 512 veces, la escritura llega a una página sin marco. El procesador salta al sistema operativo, que pone un marco de 4 KiB, escribe una entrada en la última tabla y repite la instrucción."
+        }
+      ]
+    },
+    {
+      "id": "con-una-pagina-de-2-mib",
+      "explica": "maquina",
+      "variante": "x86-64 · Linux · MADV_HUGEPAGE",
+      "categoria": "implementacion",
+      "cita": { "recurso": "03-especificacion-2025-kdoc-admin_mm_transhuge", "lugar": "«Objective»" },
+      "lineas": [
+        {
+          "en": "p[i] = 1",
+          "texto": "Solo la primera vez falta el marco. El sistema operativo pone uno de 2 MiB y escribe una entrada en el directorio de páginas. Las otras 511 escrituras encuentran la traducción hecha."
+        }
+      ]
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86-o1",
+      "de": "p[i] = 1",
+      "contiene": "mov",
+      "texto": "Una escritura de un byte. No dice nada del tamaño de la página, y no hay ninguna instrucción distinta para las enormes."
+    }
+  ]
+}

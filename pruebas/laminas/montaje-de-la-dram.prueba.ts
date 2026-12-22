@@ -106,15 +106,22 @@ describe('abrir la fila', () => {
 
   it('cerrada no hay nada encendido; abierta se enciende la misma fila en cada escala', () => {
     expect(encendidos(cerrada)).toEqual([]);
-    expect(encendidos(abierta)).toEqual(['fila-en-el-chip', 'fila-abierta', `palabra-${String(LETRA.fila)}`]);
+    expect(encendidos(abierta)).toEqual([
+      'fila-en-el-chip',
+      'fila-abierta',
+      'fila-en-la-tesela',
+      `palabra-${String(LETRA.fila)}`,
+    ]);
   });
 
-  it('mide lo mismo en metros en las tres, y solo se engorda para que se vea de lejos', () => {
-    const [modulo, elBanco, , lasCeldas] = niveles(dram(abierta));
-    if (elBanco === undefined || lasCeldas === undefined) throw new Error('Faltan niveles');
+  it('mide lo mismo en metros en las cuatro, y de lejos la marca una señal que no se dibuja con su tamaño', () => {
+    const [modulo, elBanco, laTesela, lasCeldas] = niveles(dram(abierta));
+    if (elBanco === undefined || laTesela === undefined || lasCeldas === undefined)
+      throw new Error('Faltan niveles');
     const marcas = [
       [modulo, 'fila-en-el-chip'],
       [elBanco, 'fila-abierta'],
+      [laTesela, 'fila-en-la-tesela'],
       [lasCeldas, `palabra-${String(LETRA.fila)}`],
     ] as const;
     for (const [montaje, id] of marcas) {
@@ -122,7 +129,9 @@ describe('abrir la fila', () => {
       const [, alto = NaN, ancho = NaN] = medidas(marca);
       expect(alto * montaje.metros).toBeCloseTo(50e-9, 15);
       expect(ancho * montaje.metros).toBeCloseTo(19e-9, 15);
-      expect(marca.minimo).toBe(2.5);
+      // Junto a los condensadores ya se ve la línea de palabra: esa es la cosa, y las otras tres son señales.
+      const esSenal = montaje !== lasCeldas;
+      expect([marca.minimo, marca.senal]).toEqual(esSenal ? [2.5, true] : [undefined, undefined]);
     }
   });
 

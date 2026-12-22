@@ -32,20 +32,27 @@ import {
 import type { Cuaternion, Ejes } from '#dominio/montaje/algebra.ts';
 import { camaraDe, CLARIDAD, enElMontaje, LUZ } from '#dominio/montaje/camara.ts';
 import type { Mirada } from '#dominio/montaje/camara.ts';
+import { distanciaDelCorte } from '#dominio/montaje/corte.ts';
 import { niveles as nivelesDe } from '#dominio/montaje/montaje.ts';
 import type { Corta, Corte, Montaje, Pose, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import { alCambiarDeTema, crearAmbiente } from './ambiente.ts';
 import type { Ambiente } from './ambiente.ts';
 import { crearHuella, crearLienzos, crearMapaDeSombra, crearPrograma, crearTextura } from './gpu.ts';
 import type { Gl, Lienzos, Mapa, Programa } from './gpu.ts';
-import { Letras } from './letras.ts';
+import { Letras, SITIO_DEL_ATLAS } from './letras.ts';
 import { crearMallas } from './mallas.ts';
 import { armar, NivelVivo, POR_SOLIDO, subirMalla } from './nivel.ts';
-import type { MallaEnGpu, Taller, Vivo } from './nivel.ts';
+import type { Grupo, MallaArmada, MallaEnGpu, Taller, Vivo } from './nivel.ts';
 import * as sombreadores from './sombreadores.ts';
+import { FILAS_DE_MARGEN, SENAL_DESDE, SENAL_HASTA } from './sombreadores.ts';
+import { alrededor, alrededorDe, loQueAsoma, planosDe } from './ventanas.ts';
+import type { Caja, Plano, Ventana } from './ventanas.ts';
 
 const LADO_DE_SOMBRA = 2048;
 const MUESTRAS = 64;
+const POCAS_MUESTRAS = 8;
+/** Milisegundos que se pasa como mucho sumando muestras. Con una tarjeta normal, las 64 caben de sobra. */
+const LO_QUE_SE_AFINA = 2500;
 /** Píxeles del lienzo por píxel de la página con los que se empieza a mover algo. */
 const NITIDEZ = 2;
 const CERCA = 0.02;
@@ -60,6 +67,8 @@ const TOPE = { moviendo: 4.2e6, quieto: 8.3e6 } as const;
 const LUZ_DE_VIVO = 12;
 /** A partir de cuántas copias se deja de dibujar cada una y se pinta la superficie que forman. */
 const MUCHAS = 256;
+/** Hasta cuántas se dibujan todas cuando ya se ven separadas. */
+const CON_CUERPO = 4096;
 const CORTES: readonly Corta[] = ['tapa', 'vuelve', 'siempre'];
 const FORMAS = { caja: 0, cilindro: 1, esfera: 2, vaso: 3, hilo: 4, hoja: 5, nube: 6 } as const;
 const LOSA = 7;
@@ -81,6 +90,8 @@ export interface Mandos {
   readonly sube: number;
   /** Cuánto se retira hacia el papel lo que no está destacado. */
   readonly foco: number;
+  /** Cuánto se ve la sombra que cae en la página, de 0 a 1. A 0 no se calcula. */
+  readonly sombra: number;
   /** Luz que llega de fuera, de 0 a 1. Dentro de una caja cerrada solo alumbra el dato. */
   readonly claridad: number;
 }
@@ -181,6 +192,7 @@ export class Escena {
     sube: quieto(0),
     foco: quieto(0),
     claridad: quieto(1),
+    sombra: quieto(1),
   };
   private readonly porNivel: { despiece: Movil; corte: Movil; gradosDeCorte: Movil; pose: Movil[] }[] = [];
   readonly piezas = new Map<string, number>();
@@ -193,6 +205,11 @@ export class Escena {
   >();
   private readonly taller: Taller;
   readonly margen: number | 'ventana';
+  /**
+   * Que la ilustración no se mueve de su sitio. Medirla obliga al navegador a colocar la página entera; así se hace una
+   * vez y no en cada imagen, y se repite si cambia de tamaño.
+   */
+  fija = false;
   /** Lo que mide la ilustración, sin redondear. */
   medida = { ancho: 1, alto: 1 };
   private desde: V3 | null = null;
@@ -468,7 +485,7 @@ export class Escena {
     ];
     if (quita <= 0.0005) return null;
     const n = this.normalDeCorte(k, corte);
-    const lejos = corte.recorrido * (1 - 2 * quita) + punto(n, corte.pasaPor);
+    const lejos = distanciaDelCorte(corte, quita) + punto(n, corte.pasaPor);
     const m = girar(n, sitio.q);
     return [m[0], m[1], m[2], -punto(m, sitio.d) - lejos * sitio.s];
   }
@@ -590,7 +607,7 @@ export class Escena {
     return [...this.piezas].flatMap(([clave, i]) => (seRefiereA(quien, clave) ? [i] : []));
   }
 
-  private manoDe(pieza: number): V3 {
+  manoDe(pieza: number): V3 {
     const i = (PIEZAS + pieza) * 4;
     const t = this.datosDePiezas;
     return [t[i] ?? 0, t[i + 1] ?? 0, t[i + 2] ?? 0];
@@ -615,6 +632,11 @@ export class Escena {
 
   private conMano(p: V3, pieza: number): V3 {
     return suma(p, this.manoDe(pieza));
+  }
+
+  /** Dónde está el ojo, en unidades de un nivel. */
+  ojoEn(k: number): V3 {
+    return this.enNivel(k, [0, 0, 0]);
   }
 
   /** Un punto visto desde el ojo, en unidades de un nivel. */
@@ -646,13 +668,22 @@ export class Escena {
    * Lo que alumbra el dato: los sólidos encendidos más fuertes, como puntos de luz vistos desde el ojo. Los alargados
    * se reparten en varios puntos. Cada uno, x, y, z y fuerza.
    */
+  /** De 0 a 1, cuánto le queda a una señal por apagarse. Lo que no es una señal vale siempre 1. */
+  private seNotaLaSenal({ solido, ahora }: Vivo, escala: number): number {
+    if (solido.senal !== true || solido.minimo === undefined) return 1;
+    const { semi, alto } = this.motor.encuadre(this);
+    const fino = Math.min(ahora[3] ?? 0, ahora[4] ?? 0, ahora[5] ?? 0);
+    return 1 - suave(SENAL_DESDE, SENAL_HASTA, (fino * escala * alto) / (semi[1] * solido.minimo));
+  }
+
   luces(tope: number): Float32Array {
     const puntos: { p: V3; fuerza: number }[] = [];
     this.niveles.forEach((nivel, k) => {
       if (!this.seVe(k)) return;
       const { d, s, q } = this.situacion.niveles[k] ?? SIN_SITIO;
       for (const vivo of nivel.vivos.values()) {
-        const luz = vivo.solido.material === 'dato' ? 1 : (vivo.ahora[LUZ_DE_VIVO] ?? 0);
+        const suya = vivo.solido.material === 'dato' ? 1 : (vivo.ahora[LUZ_DE_VIVO] ?? 0);
+        const luz = suya * this.seNotaLaSenal(vivo, s);
         if (luz < 0.02 || vivo.solido.copias?.luces !== undefined) continue;
         const [o, x, y, , z] = nivel
           .esquinas(vivo, this.despieceDe(k))
@@ -784,6 +815,48 @@ function seRefiereA(quien: string, clave: string): boolean {
 const esDe = (quien: string, { pieza, ejemplar }: Solido): boolean =>
   pieza !== undefined && seRefiereA(quien, ejemplar === undefined ? pieza : `${pieza}#${ejemplar}`);
 
+/** Un plano visto desde el ojo, en las unidades de un nivel. */
+const enElNivel = ([a, b, c, d]: Plano, sitio: Sitio): Plano => {
+  const n = por(girar([a, b, c], alReves(sitio.q)), sitio.s);
+  return [...n, d + punto([a, b, c], sitio.d)];
+};
+/** El corte se dice mirando hacia lo que se quita. */
+const loQueQueda = ([a, b, c, d]: Plano): Plano => [-a, -b, -c, -d];
+
+/** El óvalo dentro del que las copias tienen cuerpo; fuera, son una superficie. En copias. */
+interface Borde {
+  readonly centro: readonly [columna: number, fila: number];
+  readonly radio: readonly [columnas: number, filas: number];
+  /** Cuánto deja ver la superficie lo que tiene debajo, de 0 a 1. */
+  readonly abre: number;
+}
+const SIN_BORDE: Borde = { centro: [0, 0], radio: [0, 0], abre: 0 };
+/** Filas que se dibujan copia a copia por donde pasa el corte, aunque de lejos el resto sea una superficie. */
+const FILAS_DEL_CORTE = 5;
+
+interface Pasada {
+  readonly escena: Escena;
+  readonly nivel: NivelVivo;
+  readonly k: number;
+  readonly modo: Modo;
+  /** Lo que cabe en la imagen y lo que deja el corte, en unidades del nivel. */
+  readonly limites: readonly Plano[];
+  readonly corte: Plano | null;
+  /** Si es la pasada de lo que el corte parte. */
+  readonly partido: boolean;
+}
+
+type Modo = 'solido' | 'sombra' | 'identidad' | 'papel';
+/** Píxeles de grueso a partir de los que un polígono de tantos lados deja de parecer un círculo. */
+const NUEVE_LADOS = 22;
+const CATORCE_LADOS = 60;
+const altoDe = (solido: Solido): number => ('mide' in solido ? solido.mide[1] : Infinity);
+function gruesoDe(solido: Solido): number {
+  if (solido.forma === 'hilo') return solido.radio * 6;
+  if (solido.forma === 'nube') return solido.diametro;
+  return solido.forma === 'hoja' ? 0 : Math.max(solido.mide[0], solido.mide[2]);
+}
+
 const esMando = (nombre: string): nombre is Mando => nombre in RESORTES;
 
 interface Encuadre {
@@ -806,16 +879,20 @@ export class Motor {
   private readonly huella: WebGLFramebuffer;
   private readonly texturaDePiezas: WebGLTexture;
   private readonly losa: WebGLVertexArrayObject;
-  private readonly contenido: WebGLVertexArrayObject;
-  private readonly contenidoLejos: WebGLVertexArrayObject;
+  /** Lo que guarda un vaso, en los mismos tres detalles que el vaso. */
+  private readonly contenidos: readonly MallaArmada[];
   private readonly letras: Letras;
   private readonly unico = new Float32Array(POR_SOLIDO);
   private readonly reajuste: ResizeObserver;
+  /** La última escena a la que se le ha tomado la medida, y el estilo con el que ha quedado el lienzo. */
+  private tomada: Escena | null = null;
+  private estilo = '';
   private readonly cercania: IntersectionObserver;
   private lienzos: Lienzos | null = null;
   private ambiente: Ambiente;
   private escena: Escena | null = null;
   private muestra = 0;
+  private quietoDesde = 0;
   private pendiente = 0;
   private antes = 0;
   private visible = true;
@@ -864,10 +941,15 @@ export class Motor {
       return armar(gl, malla, null);
     };
     this.losa = vaoDe('caja');
-    this.contenido = vaoDe('cilindro');
-    this.contenidoLejos = vaoDe('cilindroLejos');
+    this.contenidos = ['cilindro', 'cilindroMedio', 'cilindroLejos'].map((nombre) => ({
+      vao: vaoDe(nombre),
+      cuantos: this.mallas.get(nombre)?.cuantos ?? 0,
+    }));
     this.letras = new Letras(gl);
-    this.reajuste = new ResizeObserver(() => this.pedir());
+    this.reajuste = new ResizeObserver(() => {
+      this.tomada = null;
+      this.pedir();
+    });
     this.cercania = new IntersectionObserver(([entrada]) => {
       this.visible = entrada?.isIntersecting ?? true;
       if (this.visible) this.agendar();
@@ -999,7 +1081,10 @@ export class Motor {
     const seMueve = escena.avanzar(Math.min(intervalo, 0.05));
     if (seMueve) this.muestra = 0;
     const primera = this.muestra === 0;
+    if (primera) this.quietoDesde = ahora;
     this.dibujar(escena, !seMueve);
+    // Un equipo lento no se queda un minuto afinando: con unas pocas muestras el dibujo ya está limpio.
+    if (this.muestra >= POCAS_MUESTRAS && ahora - this.quietoDesde > LO_QUE_SE_AFINA) this.muestra = MUESTRAS;
     if (seMueve || primera) escena.alPintar?.();
     if (seMueve) this.medir(intervalo * 1000);
     if (seMueve || this.muestra < MUESTRAS) this.agendar();
@@ -1030,6 +1115,8 @@ export class Motor {
 
   /** Pone el lienzo alrededor de la ilustración, en píxeles enteros de la pantalla: a medias, se vería borroso. */
   private situarLienzo(escena: Escena): void {
+    if (escena.fija && this.tomada === escena) return;
+    this.tomada = escena;
     const { figura, margen } = escena;
     const { left, top, right, width, height } = figura.getBoundingClientRect();
     if (width > 0 && height > 0) escena.medida = { ancho: width, alto: height };
@@ -1051,15 +1138,10 @@ export class Motor {
       };
     }
     const { x, y, ancho, alto } = this.caja;
-    Object.assign(this.lienzo.style, {
-      position: 'absolute',
-      left: `${x - figura.clientLeft}px`,
-      top: `${y - figura.clientTop}px`,
-      width: `${ancho}px`,
-      height: `${alto}px`,
-      maxWidth: 'none',
-      pointerEvents: 'none',
-    });
+    const estilo = `position:absolute;left:${x - figura.clientLeft}px;top:${y - figura.clientTop}px;width:${ancho}px;height:${alto}px;max-width:none;pointer-events:none`;
+    if (estilo === this.estilo) return;
+    this.estilo = estilo;
+    this.lienzo.style.cssText = estilo;
   }
 
   private preparar(escena: Escena, enReposo: boolean): Lienzos | null {
@@ -1114,7 +1196,11 @@ export class Motor {
     this.cuentas.triangulos = 0;
     this.sombrear(escena, this.sol, solVp, solDir);
     if (revela) this.sombrear(escena, this.domo, domoVp, domoDir);
-    const fuerza = alza * ambiente.fuerzaDeSombra * (1 - suave(0.25, 0.85, escena.valor('hondura')));
+    const fuerza =
+      alza *
+      ambiente.fuerzaDeSombra *
+      escena.valor('sombra') *
+      (1 - suave(0.25, 0.85, escena.valor('hondura')));
     if (fuerza > 0.002) this.sombraEnLaPagina(escena, lienzos, { semi, alza, n, revela });
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, lienzos.nitido);
@@ -1152,23 +1238,23 @@ export class Motor {
       gl.uniform3fv(u('u_papel'), ambiente.papel);
       gl.uniform3fv(u('u_tinta'), ambiente.tinta);
       gl.uniform3fv(u('u_acento'), ambiente.acento);
+      gl.uniform3fv(u('u_dato'), ambiente.dato);
       gl.uniform1f(u('u_materia'), materia);
       gl.uniform1f(u('u_foco'), escena.valor('foco'));
       gl.uniform3fv(u('u_centro'), centro);
       gl.uniform3fv(u('u_haciaLuz'), haciaLaLuz);
       gl.uniform4f(u('u_desde'), ...escena.origenDeLaMateria);
+      gl.uniform4fv(u('u_mat'), ambiente.materiales);
+      gl.uniform1i(u('u_cuantosFocos'), focos.length / 4);
+      if (focos.length > 0) gl.uniform4fv(u('u_focos'), focos);
     };
     this.dibujarNiveles(escena, 'solido', this.vp, (programa) => {
       const { u } = programa;
       comun(programa);
-      gl.uniform4fv(u('u_mat'), ambiente.materiales);
-      gl.uniform3fv(u('u_dato'), ambiente.dato);
       gl.uniform3fv(u('u_seccion'), ambiente.seccion);
       gl.uniform2f(u('u_niebla'), niebla[0], niebla[1]);
       gl.uniform1f(u('u_densidad'), densidad);
       gl.uniform1i(u('u_oscuro'), ambiente.oscuro ? 1 : 0);
-      gl.uniform1i(u('u_cuantosFocos'), focos.length / 4);
-      if (focos.length > 0) gl.uniform4fv(u('u_focos'), focos);
     });
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -1334,7 +1420,7 @@ export class Motor {
 
   private dibujarNiveles(
     escena: Escena,
-    modo: 'solido' | 'sombra' | 'identidad' | 'papel',
+    modo: Modo,
     vp: Float32Array,
     preparar: (programa: Programa) => void = () => undefined,
     haciaLaLuz: V3 | null = null,
@@ -1343,103 +1429,237 @@ export class Motor {
     // Ningún canto por debajo de un píxel: es lo que recoge la luz y separa una cara de otra.
     const { semi, alto } = this.encuadre(escena);
     const bisel = (1.5 * semi[1] * escena.valor('materia')) / alto;
-    for (const corta of [null, ...CORTES]) {
-      const suyos = escena.vivos.map((nivel) => ({
-        grupos: [...nivel.grupos.values()].filter((grupo) => grupo.corta === corta && grupo.cuantos > 0),
-        propios: nivel.propios.filter((vivo) => (vivo.solido.corta ?? null) === corta),
-      }));
-      if (suyos.every(({ grupos, propios }) => grupos.length + propios.length === 0)) continue;
-      const programa = this.usar(corta === null ? modo : `${modo}Corte`);
+    // La sombra en la página se corre al pintarla, así que ahí no se quita nada.
+    const limites = modo === 'papel' ? [] : planosDe(vp);
+    // Primero lo que el corte parte, que es lo que queda delante y tapa a lo demás.
+    for (const partido of [true, false]) {
+      const tandas = escena.vivos.flatMap((nivel, k) => {
+        const sitio = escena.situacion.niveles[k];
+        if (sitio === undefined || !escena.seVe(k) || (modo === 'papel' && k > 0)) return [];
+        return [null, ...CORTES].flatMap((corta) => {
+          const plano = corta === null ? null : escena.plano(k, corta);
+          if (partido && plano === null) return [];
+          const grupos = [...nivel.grupos.values()].filter(
+            (grupo) => grupo.corta === corta && grupo.cuantos > 0 && partido === (plano !== null),
+          );
+          // De una retícula cortada, las copias enteras van con lo que no se corta.
+          const propios = nivel.propios.filter(
+            ({ solido }) =>
+              (solido.corta ?? null) === corta && (partido || plano === null || solido.copias !== undefined),
+          );
+          return grupos.length + propios.length === 0 ? [] : [{ nivel, k, sitio, plano, grupos, propios }];
+        });
+      });
+      if (tandas.length === 0) continue;
+      const programa = this.usar(partido ? `${modo}Corte` : modo);
       const { u: en } = programa;
       gl.uniformMatrix4fv(en('u_vp'), false, vp);
       gl.uniform1f(en('u_pixel'), (2 * semi[1]) / (this.lienzos?.alto ?? alto));
       gl.uniform4f(en('u_rayo'), ...(haciaLaLuz ?? [0, 0, 0]), haciaLaLuz === null ? 0 : 1);
       preparar(programa);
       this.poner(0, this.texturaDePiezas);
-      gl.uniform1i(en('u_piezas'), 0);
-      gl.uniform1i(en('u_luces'), 1);
-      escena.vivos.forEach((nivel, k) => {
-        const sitio = escena.situacion.niveles[k];
-        const { grupos, propios } = suyos[k] ?? { grupos: [], propios: [] };
-        if (sitio === undefined || grupos.length + propios.length === 0 || !escena.seVe(k)) return;
-        if (modo === 'papel' && k > 0) return;
-        const plano = corta === null ? null : escena.plano(k, corta);
-        if (plano === null) gl.enable(gl.CULL_FACE);
-        else gl.disable(gl.CULL_FACE);
-        if (corta !== null) gl.uniform4f(en('u_corte'), ...(plano ?? ([0, 0, 0, -1] as const)));
+      programa.entero('u_piezas', 0);
+      programa.entero('u_luces', 1);
+      programa.entero('u_enCopias', 0);
+      programa.entero('u_repite', 0);
+      programa.entero('u_sinTapa', 0);
+      gl.uniform1f(en('u_azar'), (this.muestra * 0.618034) % 1);
+      if (partido) gl.disable(gl.CULL_FACE);
+      else gl.enable(gl.CULL_FACE);
+      for (const { nivel, k, sitio, plano, grupos, propios } of tandas) {
+        if (partido && plano !== null) gl.uniform4f(en('u_corte'), ...plano);
         gl.uniform4f(en('u_nivel'), ...sitio.d, sitio.s);
         gl.uniform4f(en('u_encaje'), ...sitio.q);
         gl.uniform1f(en('u_bisel'), bisel / sitio.s);
         gl.uniform1f(en('u_mm'), nivel.montaje.metros * 1000);
-        gl.uniform1i(en('u_enCopias'), 0);
         gl.uniform2f(en('u_despiece'), escena.despieceDe(k), nivel.turnos);
-        gl.uniform1i(en('u_repite'), 0);
         for (const grupo of grupos) {
-          gl.uniform1i(en('u_forma'), FORMAS[grupo.forma]);
-          gl.bindVertexArray(grupo.vao);
-          this.lanzar(this.mallas.get(grupo.forma)?.cuantos ?? 0, grupo.cuantos);
+          const detalle = this.detalleDe(grupo, sitio.s, escena, modo);
+          if (detalle === null) continue;
+          programa.entero('u_forma', FORMAS[grupo.forma]);
+          this.lanzarMalla(grupo[detalle], grupo.cuantos);
           if (grupo.forma === 'vaso') {
             // Lo que contiene cada vaso suelto se pinta uno a uno: son pocos.
             for (const vivo of grupo.miembros) {
-              nivel.escribir(vivo, this.unico, 0);
+              this.unico.set(nivel.datosDe(vivo));
               this.fijarUnico();
-              gl.uniform1i(en('u_forma'), CONTENIDO);
-              gl.bindVertexArray(this.contenido);
-              this.lanzar(this.mallas.get('cilindro')?.cuantos ?? 0, 1);
+              programa.entero('u_forma', CONTENIDO);
+              this.lanzarMalla(this.contenidos[0], 1);
             }
           }
         }
-        for (const vivo of propios) this.dibujarPropio(programa, escena, nivel, k, vivo);
-      });
+        if (propios.length === 0) continue;
+        const limitesDeAqui = limites.map((uno) => enElNivel(uno, sitio));
+        const corte = plano === null ? null : enElNivel(loQueQueda(plano), sitio);
+        const pasada: Pasada = { escena, nivel, k, modo, limites: limitesDeAqui, corte, partido };
+        for (const vivo of propios) this.dibujarPropio(programa, vivo, pasada);
+      }
     }
     gl.enable(gl.CULL_FACE);
     gl.bindVertexArray(null);
   }
 
-  private dibujarPropio(programa: Programa, escena: Escena, nivel: NivelVivo, k: number, vivo: Vivo): void {
+  /**
+   * Con cuántos lados se dibuja un grupo. En las retículas pequeñas depende de lo que mida en pantalla su pieza más
+   * gruesa; en las sombras, con la malla más sencilla basta. `null` si son láminas tan finas que no dan sombra.
+   */
+  private detalleDe(
+    { deCopias, miembros }: Grupo,
+    escala: number,
+    escena: Escena,
+    modo: Modo,
+  ): 'entero' | 'medio' | 'lejos' | null {
+    if (!deCopias) return 'entero';
+    const { semi, alto } = this.encuadre(escena);
+    const pixeles = (escala * alto) / (2 * semi[1]);
+    if (modo === 'sombra' || modo === 'papel')
+      return miembros.every(({ solido }) => altoDe(solido) * pixeles < 1) ? null : 'lejos';
+    // Lo más cercano está a algo más de media distancia de lo que se mira.
+    const grueso = (Math.max(...miembros.map(({ solido }) => gruesoDe(solido))) * pixeles) / 0.6;
+    if (grueso > CATORCE_LADOS) return 'entero';
+    return grueso > NUEVE_LADOS ? 'medio' : 'lejos';
+  }
+
+  private dibujarPropio(programa: Programa, vivo: Vivo, pasada: Pasada): void {
+    const { escena, nivel, k, modo, partido, corte } = pasada;
     const { gl } = this;
     const { u } = programa;
     const { solido, propio } = vivo;
     if (propio === null) return;
-    nivel.escribir(vivo, this.unico, 0);
-    this.fijarUnico();
-    gl.uniform1i(u('u_forma'), FORMAS[solido.forma]);
     const { copias } = solido;
+    const preparar = (): void => {
+      this.unico.set(nivel.datosDe(vivo));
+      this.fijarUnico();
+      programa.entero('u_forma', FORMAS[solido.forma]);
+    };
     if (copias === undefined) {
-      gl.uniform1i(u('u_repite'), 0);
+      preparar();
       gl.bindVertexArray(propio.vao);
       this.lanzar(propio.cuantos, solido.forma === 'nube' ? solido.puntos.length / 4 : 1);
       return;
     }
+    if (modo === 'sombra' || modo === 'papel') {
+      const { semi, alto } = this.encuadre(escena);
+      const escala = escena.situacion.niveles[k]?.s ?? 1;
+      if ((altoDe(solido) * escala * alto) / (2 * semi[1]) < 1) return;
+    }
     const { cuantas, paso, menos = [-1, -1, -1] } = copias;
-    const { ventana, cerca, losa } = this.ventana(escena, k, vivo);
+    const { ventana, media, fina, borde, separadas } = this.ventana(escena, k, vivo, modo);
+    const asoma = this.loQueAsomaDe(vivo, pasada);
+    // De delante atrás: lo que queda tapado ya no hay que sombrearlo.
+    const ojo = escena.ojoEn(k);
+    const delReves = ojo[2] - (vivo.ahora[2] ?? 0) > (cuantas[2] / 2) * paso[2] !== paso[2] < 0;
+    const trozos = [[fina], alrededor(media, fina), alrededor(ventana, media)].map((suyos) => {
+      const quedan = suyos.flatMap(asoma).filter(([, , ancho, fondo]) => ancho * fondo > 0);
+      return delReves ? quedan.toReversed() : quedan;
+    });
+    const conLosa = borde !== null && partido === (corte !== null) && this.asomaEntera(vivo, pasada);
+    const deFrente = conLosa && partido && separadas > 1.5 ? this.juntoAlCorte(vivo, pasada) : [];
+    if (!conLosa && trozos.every((suyos) => suyos.length === 0)) return;
+
+    preparar();
     if (propio.luces !== null) this.poner(1, propio.luces);
-    gl.uniform1i(u('u_repite'), 1);
-    gl.uniform1i(u('u_enCopias'), 1);
-    gl.uniform1i(u('u_conLuces'), propio.luces === null ? 0 : 1);
+    programa.entero('u_repite', 1);
+    programa.entero('u_enCopias', 1);
+    programa.entero('u_conLuces', propio.luces === null ? 0 : 1);
+    programa.entero('u_filasAlReves', delReves ? 1 : 0);
     gl.uniform3f(u('u_paso'), ...paso);
     gl.uniform3i(u('u_cuantas'), ...cuantas);
     gl.uniform3i(u('u_menos'), ...menos);
-    gl.uniform4i(u('u_ventana'), ...ventana);
-    const dibujadas = ventana[2] * ventana[3] * cuantas[1];
-    if (dibujadas > 0) {
-      const fina = cerca || propio.vaoLejos === null;
-      gl.bindVertexArray(fina ? propio.vao : propio.vaoLejos);
-      this.lanzar(fina ? propio.cuantos : propio.cuantosLejos, dibujadas);
-      if (solido.forma === 'vaso') {
-        gl.uniform1i(u('u_forma'), CONTENIDO);
-        gl.bindVertexArray(cerca ? this.contenido : this.contenidoLejos);
-        this.lanzar(this.mallas.get(cerca ? 'cilindro' : 'cilindroLejos')?.cuantos ?? 0, dibujadas);
-      }
+    const { centro, radio, abre } = borde ?? SIN_BORDE;
+    gl.uniform4f(u('u_borde'), ...centro, ...radio);
+    gl.uniform1f(u('u_abre'), abre);
+    const detalles = [propio, propio.medio ?? propio.lejos ?? propio, propio.lejos ?? propio] as const;
+    const dibujar = (trozo: Ventana, detalle: number): void => {
+      const dibujadas = trozo[2] * trozo[3] * cuantas[1];
+      gl.uniform4i(u('u_ventana'), ...trozo);
+      programa.entero('u_forma', FORMAS[solido.forma]);
+      this.lanzarMalla(detalles[detalle], dibujadas);
+      // Lo que guarda un vaso no se nota en su sombra.
+      if (solido.forma !== 'vaso' || modo === 'sombra' || modo === 'papel') return;
+      programa.entero('u_forma', CONTENIDO);
+      this.lanzarMalla(this.contenidos[detalle], dibujadas);
+    };
+    trozos.forEach((suyos, detalle) => {
+      for (const trozo of suyos) dibujar(trozo, detalle);
+    });
+    // Por donde pasa el corte se ven de frente: ahí hay copias aunque el resto sea una superficie.
+    if (deFrente.length > 0) {
+      gl.uniform4f(u('u_borde'), 0, 0, 0, 0);
+      for (const trozo of deFrente) dibujar(trozo, 2);
+      gl.uniform4f(u('u_borde'), ...centro, ...radio);
+      programa.entero('u_sinTapa', 1);
     }
-    gl.uniform1i(u('u_repite'), 0);
-    if (losa) this.dibujarLosa(programa, vivo, solido);
-    gl.uniform1i(u('u_conLuces'), 0);
-    gl.uniform1i(u('u_enCopias'), 0);
+    programa.entero('u_repite', 0);
+    // Ni se da sombra a sí misma ni se la quita a las copias que tiene debajo.
+    if (conLosa && modo !== 'sombra') {
+      // La superficie que sigue más allá se desvanece donde están las que ya tienen cuerpo.
+      gl.uniform4i(u('u_ventana'), ...ventana);
+      this.dibujarLosa(programa, vivo, solido);
+    }
+    programa.entero('u_sinTapa', 0);
+    programa.entero('u_conLuces', 0);
+    programa.entero('u_enCopias', 0);
+  }
+
+  /** Lo que ocupa la primera columna y la primera fila de una retícula, con todos sus pisos y donde la lleve la mano. */
+  private cajaEntera(vivo: Vivo, { escena, nivel, k }: Pasada): Caja | null {
+    const caja = nivel.cajaDeUna(vivo, escena.despieceDe(k));
+    const { copias } = vivo.solido;
+    if (caja === null || copias === undefined) return null;
+    const mano = escena.manoDe(vivo.pieza);
+    const altura = (copias.cuantas[1] - 1) * copias.paso[1];
+    return {
+      desde: suma(caja.desde, suma(mano, [0, Math.min(0, altura), 0])),
+      hasta: suma(caja.hasta, suma(mano, [0, Math.max(0, altura), 0])),
+    };
+  }
+
+  /** De un trozo de retícula, las copias que tocan en esta pasada y que no quedan fuera de la imagen ni del corte. */
+  private loQueAsomaDe(vivo: Vivo, pasada: Pasada): (trozo: Ventana) => readonly Ventana[] {
+    const { limites, corte, partido } = pasada;
+    const caja = this.cajaEntera(vivo, pasada);
+    const { copias } = vivo.solido;
+    // Lo que no se sabe dónde acaba va entero, y si hay corte, todo en la pasada que corta.
+    if (caja === null || copias === undefined || limites.length === 0)
+      return (trozo) => (partido === (corte !== null) ? [trozo] : []);
+    const paso = [copias.paso[0], copias.paso[2]] as const;
+    return (trozo) =>
+      loQueAsoma(trozo, caja, paso, limites, corte)
+        .filter(({ partidas }) => partidas === partido)
+        .map(({ ventana }) => ventana);
+  }
+
+  /** Si algo de toda la retícula cae dentro de la imagen. */
+  private asomaEntera(vivo: Vivo, pasada: Pasada): boolean {
+    const caja = this.cajaEntera(vivo, pasada);
+    const { copias } = vivo.solido;
+    if (caja === null || copias === undefined) return true;
+    const resto: V3 = [(copias.cuantas[0] - 1) * copias.paso[0], 0, (copias.cuantas[2] - 1) * copias.paso[2]];
+    const entera = {
+      desde: suma(caja.desde, [Math.min(0, resto[0]), 0, Math.min(0, resto[2])]),
+      hasta: suma(caja.hasta, [Math.max(0, resto[0]), 0, Math.max(0, resto[2])]),
+    };
+    return loQueAsoma([0, 0, 1, 1], entera, [1, 1], pasada.limites).length > 0;
+  }
+
+  /** Las primeras filas de una retícula cortada, que se ven de frente. */
+  private juntoAlCorte(vivo: Vivo, pasada: Pasada): readonly Ventana[] {
+    const { limites, corte } = pasada;
+    const caja = this.cajaEntera(vivo, pasada);
+    const { copias } = vivo.solido;
+    if (caja === null || copias === undefined || corte === null || limites.length === 0) return [];
+    const [a, b, c, d] = corte;
+    const paso = [copias.paso[0], copias.paso[2]] as const;
+    const hondo = FILAS_DEL_CORTE * Math.max(Math.abs(a * paso[0]), Math.abs(c * paso[1]));
+    const todas: Ventana = [0, 0, copias.cuantas[0], copias.cuantas[2]];
+    const masAdentro: Plano = [-a, -b, -c, hondo - d];
+    return loQueAsoma(todas, caja, paso, [...limites, corte], masAdentro).map(({ ventana }) => ventana);
   }
 
   /** De lejos, muchas copias iguales son una superficie con su dibujo encima. */
-  private dibujarLosa({ u }: Programa, vivo: Vivo, solido: Solido): void {
+  private dibujarLosa(programa: Programa, vivo: Vivo, solido: Solido): void {
+    const { u } = programa;
     const { gl, unico } = this;
     const { copias } = solido;
     if (copias === undefined) return;
@@ -1456,47 +1676,72 @@ export class Motor {
     unico[0] = (vivo.ahora[0] ?? 0) + ((cuantas[0] - 1) * paso[0]) / 2;
     unico[2] = (vivo.ahora[2] ?? 0) + ((cuantas[2] - 1) * paso[2]) / 2;
     unico[3] = ancho / 2;
+    // Un pelo por encima de las copias, para que ninguna asome donde todavía manda la superficie.
+    unico[4] = (unico[4] ?? 0) * 1.003;
     unico[5] = fondo / 2;
     unico[10] = 0;
     unico[14] = 0;
     this.fijarUnico();
-    gl.uniform1i(u('u_forma'), LOSA);
+    programa.entero('u_forma', LOSA);
     gl.uniform4f(u('u_losa'), -ancho / 2, -fondo / 2, semiX, solido.forma === 'caja' ? semiZ : -semiZ);
     gl.bindVertexArray(this.losa);
     this.lanzar(this.mallas.get('caja')?.cuantos ?? 0, 1);
   }
 
-  /** Qué trozo de una retícula enorme merece dibujarse con volumen. */
+  /** Qué trozo de una retícula enorme merece dibujarse con volumen, y qué parte de él con todo su detalle. */
   private ventana(
     escena: Escena,
     k: number,
     { solido, ahora }: Vivo,
-  ): { ventana: readonly [number, number, number, number]; cerca: boolean; losa: boolean } {
+    modo: Modo,
+  ): { ventana: Ventana; media: Ventana; fina: Ventana; borde: Borde | null; separadas: number } {
+    const nada: Ventana = [0, 0, 0, 0];
     const { copias } = solido;
-    if (copias === undefined) return { ventana: [0, 0, 0, 0], cerca: true, losa: false };
+    if (copias === undefined) return { ventana: nada, media: nada, fina: nada, borde: null, separadas: 0 };
     const [columnas, pisos, filas] = copias.cuantas;
     const { d, s, q } = escena.situacion.niveles[k] ?? SIN_SITIO;
     const [pasoX, , pasoZ] = copias.paso;
-    const menor = Math.min(columnas > 1 ? pasoX : Infinity, filas > 1 ? pasoZ : Infinity);
     const { semi, alto } = this.encuadre(escena);
-    const pixeles = (s * menor * alto) / (2 * semi[1]);
-    if (columnas * filas * pisos <= MUCHAS)
-      return { ventana: [0, 0, columnas, filas], cerca: pixeles > 14, losa: false };
+    /** Píxeles que mide una unidad del nivel a la distancia a la que se mira. */
+    const pixeles = (s * alto) / (2 * semi[1]);
+    const [enX, enY, enZ] = [ahora[0] ?? 0, ahora[1] ?? 0, ahora[2] ?? 0];
+    const separadas = pixeles * Math.min(columnas > 1 ? pasoX : Infinity, filas > 1 ? pasoZ : Infinity);
+    /** Las copias que miden en pantalla al menos esos píxeles de grueso. */
+    const conAlMenos = (gruesas: number, ventana: Ventana): Ventana => {
+      if (modo !== 'solido') return [ventana[0], ventana[1], 0, 0];
+      const ojo = girar(por(d, -1 / s), alReves(q));
+      const hasta = (pixeles * gruesoDe(solido)) / gruesas / s;
+      const radio = Math.sqrt(Math.max(0, hasta ** 2 - (ojo[1] - enY) ** 2));
+      return alrededorDe([ojo[0], ojo[2]], radio, { primera: [enX, enZ], paso: [pasoX, pasoZ] }, ventana);
+    };
+    const repartir = (ventana: Ventana, borde: Borde | null): ReturnType<Motor['ventana']> => {
+      const media = conAlMenos(NUEVE_LADOS, ventana);
+      return { ventana, media, fina: conAlMenos(CATORCE_LADOS, media), borde, separadas };
+    };
+    const entera: Ventana = [0, 0, columnas, filas];
     // Una superficie solo puede hacer las veces de un piso de copias que se vean desde arriba.
     const conLosa = pisos === 1 && ['caja', 'cilindro', 'vaso'].includes(solido.forma);
-    if (!conLosa) return { ventana: [0, 0, columnas, filas], cerca: pixeles > 14, losa: false };
-    if (pixeles < 5) return { ventana: [0, 0, 0, 0], cerca: false, losa: conLosa };
+    if (columnas * filas * pisos <= MUCHAS || !conLosa) return repartir(entera, null);
+    // Unos pocos miles que ya se distinguen bien van todos con cuerpo: los que no se ven no cuestan.
+    if (separadas > 11 && columnas * filas <= CON_CUERPO) return repartir(entera, null);
+    if (separadas < 5) return { ventana: nada, media: nada, fina: nada, borde: SIN_BORDE, separadas };
     const centro = girar(por(resta(escena.situacion.ejes.adelante, d), 1 / s), alReves(q));
-    const abre = limitar((pixeles - 5) / 6);
-    const radioX = Math.min(72, (1.7 / s / pasoX) * abre + 4);
-    const radioZ = Math.min(92, (2.3 / s / pasoZ) * abre + 4);
-    const [cx, cz] = [(centro[0] - (ahora[0] ?? 0)) / pasoX, (centro[2] - (ahora[2] ?? 0)) / pasoZ];
-    const x0 = Math.floor(limitar(cx - radioX, 0, columnas));
-    const x1 = Math.ceil(limitar(cx + radioX, 0, columnas));
+    const abre = limitar((separadas - 5) / 6);
+    const anchura = Math.min(72, (1.7 / s / pasoX) * abre);
+    const hondura = Math.min(92, (2.3 / s / pasoZ) * abre);
+    const [cx, cz] = [(centro[0] - enX) / pasoX, (centro[2] - enZ) / pasoZ];
     // Se alarga hacia el fondo, que es lo que se ve por encima de la primera fila.
-    const z0 = Math.floor(limitar(cz - radioZ * 1.25, 0, filas));
-    const z1 = Math.ceil(limitar(cz + radioZ * 0.6, 0, filas));
-    return { ventana: [x0, z0, x1 - x0, z1 - z0], cerca: pixeles > 26, losa: conLosa };
+    const [centroX, centroZ] = [cx, cz - hondura * 0.325];
+    const [radioX, radioZ] = [anchura + FILAS_DE_MARGEN + 2, hondura * 0.925 + FILAS_DE_MARGEN + 2];
+    const x0 = Math.floor(limitar(centroX - radioX, 0, columnas));
+    const x1 = Math.ceil(limitar(centroX + radioX, 0, columnas));
+    const z0 = Math.floor(limitar(centroZ - radioZ, 0, filas));
+    const z1 = Math.ceil(limitar(centroZ + radioZ, 0, filas));
+    return repartir([x0, z0, x1 - x0, z1 - z0], {
+      centro: [centroX, centroZ],
+      radio: [radioX, radioZ],
+      abre: limitar(abre * 3),
+    });
   }
 
   private dibujarLetras(escena: Escena, comun: (programa: Programa) => void): void {
@@ -1511,9 +1756,9 @@ export class Motor {
       return;
     const programa = this.usar('letra');
     comun(programa);
-    this.poner(8, this.letras.textura);
+    this.poner(SITIO_DEL_ATLAS, this.letras.textura);
     this.poner(0, this.texturaDePiezas);
-    gl.uniform1i(programa.u('u_atlas'), 8);
+    gl.uniform1i(programa.u('u_atlas'), SITIO_DEL_ATLAS);
     gl.uniform1i(programa.u('u_piezas'), 0);
     escena.vivos.forEach((nivel, k) => {
       const sitio = escena.situacion.niveles[k];
@@ -1540,7 +1785,13 @@ export class Motor {
     gl.vertexAttrib4f(5, v(10), v(11), v(12), v(13));
     gl.vertexAttrib4f(6, v(14), v(15), v(16), v(17));
     gl.vertexAttrib4f(7, v(18), v(19), v(20), v(21));
-    gl.vertexAttrib2f(8, v(22), v(23));
+    gl.vertexAttrib3f(8, v(22), v(23), v(24));
+  }
+
+  private lanzarMalla(malla: MallaArmada | undefined, copias: number): void {
+    if (malla === undefined) return;
+    this.gl.bindVertexArray(malla.vao);
+    this.lanzar(malla.cuantos, copias);
   }
 
   private lanzar(indices: number, copias: number): void {

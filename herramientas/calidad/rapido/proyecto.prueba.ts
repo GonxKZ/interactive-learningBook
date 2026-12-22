@@ -114,9 +114,13 @@ describe('qué hay que repetir', () => {
   });
 
   it('un módulo que nadie importa y que un componente encuentra por su carpeta', () => {
-    const loDibujado = expect.arrayContaining(['construccion', 'sitio']);
-    expect(alCambiar('src/domain/mesas/una/motor.ts', 'export const motor = 2;')).toEqual(loDibujado);
-    expect(alCambiar('src/domain/mesas/otra/mesa.ts', 'export const nueva = 1;')).toEqual(loDibujado);
+    const loDibujado = ['construccion', 'sitio'];
+    expect(alCambiar('src/domain/mesas/una/motor.ts', 'export const motor = 2;')).toEqual(
+      expect.arrayContaining(loDibujado),
+    );
+    expect(alCambiar('src/domain/mesas/otra/mesa.ts', 'export const nueva = 1;')).toEqual(
+      expect.arrayContaining(loDibujado),
+    );
     expect(alCambiar('src/domain/mesas/suelta.ts', 'export const suelta = 1;')).not.toContain('sitio');
   });
 

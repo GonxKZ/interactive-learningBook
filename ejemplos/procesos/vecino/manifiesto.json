@@ -1,0 +1,14 @@
+{
+  "id": "procesos/vecino",
+  "titulo": "Cada uno intenta leer la variable del otro",
+  "archivos": ["vecino.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "El padre y el hijo, en la misma dirección",
+      "orden": "gcc -std=gnu23 -Wall -Wextra vecino.c -o vecino && ./vecino",
+      "espera": { "clase": "exito", "salida": { "contiene": "el padre" } }
+    }
+  ],
+  "determinista": true
+}

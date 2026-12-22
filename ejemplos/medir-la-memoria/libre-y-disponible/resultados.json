@@ -1,0 +1,36 @@
+{
+  "id": "medir-la-memoria/libre-y-disponible",
+  "huella": "7af031a0cdd972f1c690622e92dedc961709dd75e568f94741b49d441a125562",
+  "huellas": {
+    "manifiesto": "55ba98e9391f84998878ee990ed6538b272b422e227c4c0f22bd12fbe66409ab",
+    "archivos": [
+      {
+        "nombre": "leer.sh",
+        "huella": "e18c6dd3cc0b039ee8a8028f77f42fbe46776bca3d5440ccf62d9f7a084ab162"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:25:10.902Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "preparar",
+      "orden": "stat -f -c %T . && for i in 1 2 3 4; do head -c 250M /dev/urandom > datos$i; done && sync datos? && for d in datos?; do dd of=$d oflag=nocache conv=notrunc count=0 status=none; done && fincore -n datos?",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ext2/ext3\n   0B 0  250M datos1\n   0B 0  250M datos2\n   0B 0  250M datos3\n   0B 0  250M datos4\n",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar",
+      "orden": "sh leer.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Antes:\nMemFree:         5494992 kB\nMemAvailable:   15468464 kB\nCached:          9928456 kB\nDespués de leer 1000 MiB de archivos:\nMemFree:         4650704 kB\nMemAvailable:   15648280 kB\nCached:         10956592 kB\n",
+      "errores": ""
+    }
+  ]
+}

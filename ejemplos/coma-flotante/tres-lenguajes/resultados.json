@@ -1,0 +1,55 @@
+{
+  "id": "coma-flotante/tres-lenguajes",
+  "huella": "447228ea70efa137dc8ec18629f741c871fe58e6603179d5f3cef49a96658d40",
+  "huellas": {
+    "manifiesto": "e6104dae8ea8e05bd06c8975b9553258a403a635527bb478e8b9585f2edfa5e2",
+    "archivos": [
+      {
+        "nombre": "decimo.c",
+        "huella": "26fb961165622574401386f288f0ef220a941d4074c280624ae2d18105229ba8"
+      },
+      {
+        "nombre": "decimo.py",
+        "huella": "2671445bd0826eefff6b48f39223161fcea0e02dbeffb0979b05f55345bc2400"
+      },
+      {
+        "nombre": "decimo.js",
+        "huella": "8dcf1d116a04965cc7865f82a557895880eecd1fa8f47544028f883d6d79c3d2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:57:15.141Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "en-c",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 decimo.c -o decimo && ./decimo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0.30000000000000004\n0\n",
+      "errores": ""
+    },
+    {
+      "id": "en-python",
+      "orden": "python3 decimo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0.30000000000000004\nFalse\n",
+      "errores": ""
+    },
+    {
+      "id": "en-javascript",
+      "orden": "node decimo.js",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0.30000000000000004\nfalse\n",
+      "errores": ""
+    }
+  ]
+}

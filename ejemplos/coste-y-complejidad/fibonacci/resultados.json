@@ -1,0 +1,29 @@
+{
+  "id": "coste-y-complejidad/fibonacci",
+  "huella": "af591a8dda9706d23bd107d78cf8f9cf6a43d0c150349ce50288d581c9891be0",
+  "huellas": {
+    "manifiesto": "f3a9a65cc542d393089c5b6397ce83f132e16fcbb9fd5b1134fa4d39853cec51",
+    "archivos": [
+      {
+        "nombre": "fibonacci.c",
+        "huella": "c77397fe85bd72c05a1ed50c1dee06e32b79188a7a008ceaf7d5b398d649401b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:10:25.583Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 fibonacci.c -o fibonacci && ./fibonacci",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " n        fib(n)    llamadas  sumas con la tabla\n 5             5          15                   4\n10            55         177                   9\n15           610        1973                  14\n20          6765       21891                  19\n25         75025      242785                  24\n30        832040     2692537                  29\n35       9227465    29860703                  34\n40     102334155   331160281                  39\n",
+      "errores": ""
+    }
+  ]
+}

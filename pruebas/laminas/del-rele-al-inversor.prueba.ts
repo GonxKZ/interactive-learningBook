@@ -59,6 +59,12 @@ describe.each([preparar(laminaRele, rele), preparar(laminaInversor, inversor)])(
       expect(pedir(recorrido?.id ?? '', recorrido?.pasos.length ?? 0)).toThrow('no conoce el paso');
     });
 
+    it('cada paso cambia algo de lo que se ve', () => {
+      for (const { recorrido, montajes } of pasos)
+        for (const [paso, montaje] of montajes.entries())
+          expect(montaje, `${recorrido}, paso ${String(paso + 1)}`).not.toEqual(montajes[paso - 1] ?? reposo);
+    });
+
     it('cabe en la pantalla de un móvil en todos los pasos, armado y descompuesto', () => {
       for (const montaje of [reposo, ...pasos.flatMap(({ montajes }) => montajes)])
         expect([...seSalen(montaje, 0), ...seSalen(montaje, 1)]).toEqual([]);

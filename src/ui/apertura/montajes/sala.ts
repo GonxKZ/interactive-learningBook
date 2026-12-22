@@ -104,12 +104,14 @@ function armario(n: number, x: number, z: number, detras: boolean): readonly Sol
 function bandeja(z: number, n: number): readonly Solido[] {
   const y = 2.32;
   return [
-    caja(`bandeja-${n}-a`, [0, y, z - 0.42], [8.9, 0.06, 0.012], 'carton', { tono: -0.1 }),
-    caja(`bandeja-${n}-b`, [0, y, z - 0.18], [8.9, 0.06, 0.012], 'carton', { tono: -0.1 }),
+    caja(`bandeja-${n}-a`, [0, y, z - 0.42], [8.9, 0.06, 0.012], 'carton', { pieza: 'bandejas', tono: -0.1 }),
+    caja(`bandeja-${n}-b`, [0, y, z - 0.18], [8.9, 0.06, 0.012], 'carton', { pieza: 'bandejas', tono: -0.1 }),
     caja(`bandeja-${n}-peldanos`, [-4.35, y, z - 0.3], [0.02, 0.012, 0.24], 'carton', {
+      pieza: 'bandejas',
       copias: enFila([30, 1, 1], [0.3, 0, 0]),
     }),
     caja(`bandeja-${n}-cables`, [0, y + 0.012, z - 0.36], [8.9, 0.016, 0.014], 'papel', {
+      pieza: 'bandejas',
       tono: -0.55,
       copias: enFila([1, 1, 7], [0, 0, 0.02]),
     }),
@@ -118,24 +120,27 @@ function bandeja(z: number, n: number): readonly Solido[] {
 
 /** Nada se mueve en la sala, así que se construye una vez. */
 const SOLIDOS: readonly Solido[] = [
-  caja('suelo', [0, -0.05, -0.6], [12.6, 0.05, 9], 'papel'),
+  caja('suelo', [0, -0.05, -0.6], [12.6, 0.05, 9], 'papel', { pieza: 'suelo' }),
   caja('juntas-x', [-6, 0, -0.6], [0.006, 0.001, 9], 'carton', {
+    pieza: 'suelo',
     tono: -0.4,
     copias: enFila([21, 1, 1], [0.6, 0, 0]),
   }),
   caja('juntas-z', [0, 0, -5.1], [12.6, 0.001, 0.006], 'carton', {
+    pieza: 'suelo',
     tono: -0.4,
     copias: enFila([1, 1, 16], [0, 0, 0.6]),
   }),
   // Las baldosas perforadas, delante de cada fila: por ahí sube el aire frío.
   ...FILAS.map((z, n) =>
     caja(`perforadas-${n}`, [-3.9, 0.001, z + 0.33], [0.016, 0.0015, 0.016], 'carton', {
+      pieza: 'suelo',
       tono: -0.7,
       copias: enFila([130, 1, 9], [0.06, 0, 0.06]),
     }),
   ),
-  caja('muro', [0, 0, -5.13], [12.6, 2.9, 0.06], 'papel', { tono: -0.05 }),
-  caja('zocalo-del-muro', [0, 0, -5.09], [12.6, 0.12, 0.02], 'carton'),
+  caja('muro', [0, 0, -5.13], [12.6, 2.9, 0.06], 'papel', { pieza: 'pared', tono: -0.05 }),
+  caja('zocalo-del-muro', [0, 0, -5.09], [12.6, 0.12, 0.02], 'carton', { pieza: 'pared' }),
   ...FILAS.flatMap((z, f) => [
     ...Array.from({ length: POR_FILA }, (_, i) =>
       armario(f * 100 + i, (i - (POR_FILA - 1) / 2) * 0.602, z, f === 0),
@@ -147,14 +152,22 @@ const SOLIDOS: readonly Solido[] = [
     tono: 0.25,
   }),
   caja('patas', [MESA.x - 0.8, 0, MESA.z - 0.38], [0.045, MESA.alto - 0.027, 0.045], 'carton', {
+    pieza: 'mesa',
     tono: -0.2,
     copias: enFila([2, 1, 2], [1.6, 0, 0.76]),
   }),
-  cilindro('taburete', [MESA.x + 0.12, 0.45, MESA.z + 0.78], [0.36, 0.05, 0.36], 'carton', { tono: -0.2 }),
+  cilindro('taburete', [MESA.x + 0.12, 0.45, MESA.z + 0.78], [0.36, 0.05, 0.36], 'carton', {
+    pieza: 'taburete',
+    tono: -0.2,
+  }),
   cilindro('taburete-pie', [MESA.x + 0.12, 0.02, MESA.z + 0.78], [0.045, 0.43, 0.045], 'carton', {
+    pieza: 'taburete',
     tono: -0.4,
   }),
-  cilindro('taburete-base', [MESA.x + 0.12, 0, MESA.z + 0.78], [0.42, 0.02, 0.42], 'carton', { tono: -0.4 }),
+  cilindro('taburete-base', [MESA.x + 0.12, 0, MESA.z + 0.78], [0.42, 0.02, 0.42], 'carton', {
+    pieza: 'taburete',
+    tono: -0.4,
+  }),
 ];
 
 /** Encima de la mesa está el ordenador, que es otro nivel, en centímetros. */

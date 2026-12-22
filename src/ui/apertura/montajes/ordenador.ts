@@ -218,6 +218,7 @@ const ASA: readonly Solido[] = Array.from({ length: 5 }, (_, i): Solido => {
   };
   return {
     id: `asa-${i}`,
+    pieza: 'taza',
     forma: 'hilo',
     en: punto(i),
     hasta: punto(i + 1),
@@ -261,13 +262,16 @@ const FIJOS: readonly Solido[] = [
     { pieza: 'caja', tono: -0.6 },
   ),
   caja('caja-ranuras', [CAJA.x - 14.5, 2.2, CAJA.z + CAJA.fondo / 2 + 0.8], [0.35, 5.4, 0.16], 'plastico', {
+    pieza: 'caja',
     tono: -1,
     copias: enFila([18, 1, 1], [0.75, 0, 0]),
   }),
   cilindro('caja-boton', [CAJA.x + 14.6, 4.6, CAJA.z + CAJA.fondo / 2 + 0.7], [1.5, 0.4, 1.5], 'aluminio', {
+    pieza: 'caja',
     giro: [90, 0, 0],
   }),
   caja('caja-pies', [CAJA.x - 15, 0, CAJA.z - 14], [2, 0.6, 2], 'plastico', {
+    pieza: 'caja',
     tono: -0.9,
     copias: enFila([2, 1, 2], [30, 0, 28]),
   }),
@@ -276,10 +280,11 @@ const FIJOS: readonly Solido[] = [
     pieza: 'fuente',
   }),
   cilindro('fuente-rejilla', [CAJA.x - 13.4, 7.9, CAJA.z - 9.6], [6.4, 0.12, 6.4], 'plastico', {
+    pieza: 'fuente',
     tono: -0.9,
   }),
   caja('disco', [CAJA.x - 13.4, 0.9, CAJA.z + 10], [7, 2.6, 10.1], 'aluminio', { tono: 0.1, pieza: 'disco' }),
-  caja('disco-etiqueta', [CAJA.x - 13.4, 3.5, CAJA.z + 10], [5.8, 0.02, 7], 'papel'),
+  caja('disco-etiqueta', [CAJA.x - 13.4, 3.5, CAJA.z + 10], [5.8, 0.02, 7], 'papel', { pieza: 'disco' }),
   // Teclado.
   caja('teclado', [TECLADO.x, 0, TECLADO.z], [44.6, 1.5, 14.6], 'plastico', {
     pieza: 'teclado',
@@ -291,19 +296,36 @@ const FIJOS: readonly Solido[] = [
     tono: -0.9,
   }),
   // Ratón, taza, cuaderno y lápiz.
-  caja('raton', [31, 0, 23], [6, 3.2, 10.6], 'plastico', { tono: 0.35, canto: 1.5 }),
-  caja('raton-rueda', [31, 2.4, 19.9], [0.7, 1.1, 1.8], 'plastico', { tono: -0.8, canto: 0.3 }),
-  cilindro('platillo', [-41, 0, -4], [14.5, 0.9, 14.5], 'ceramica', { canto: 0.4 }),
-  { id: 'taza', forma: 'vaso', en: [-41, 0.9, -4], mide: [8.4, 9, 8.4], pared: 0.35, material: 'ceramica' },
+  caja('raton', [31, 0, 23], [6, 3.2, 10.6], 'plastico', { pieza: 'raton', tono: 0.35, canto: 1.5 }),
+  caja('raton-rueda', [31, 2.4, 19.9], [0.7, 1.1, 1.8], 'plastico', {
+    pieza: 'raton',
+    tono: -0.8,
+    canto: 0.3,
+  }),
+  cilindro('platillo', [-41, 0, -4], [14.5, 0.9, 14.5], 'ceramica', { pieza: 'taza', canto: 0.4 }),
+  {
+    id: 'taza',
+    pieza: 'taza',
+    forma: 'vaso',
+    en: [-41, 0.9, -4],
+    mide: [8.4, 9, 8.4],
+    pared: 0.35,
+    material: 'ceramica',
+  },
   ...ASA,
-  cilindro('cafe', [-41, 7.2, -4], [7.6, 0.3, 7.6], 'resina', { tono: -0.3 }),
-  caja('cuaderno', [-43, 0, 23], [21, 0.9, 29.7], 'papel', { giro: [0, 7, 0] }),
+  cilindro('cafe', [-41, 7.2, -4], [7.6, 0.3, 7.6], 'resina', { pieza: 'taza', tono: -0.3 }),
+  caja('cuaderno', [-43, 0, 23], [21, 0.9, 29.7], 'papel', { pieza: 'cuaderno', giro: [0, 7, 0] }),
   caja('cuaderno-renglones', [-43, 0.9, 11.5], [17, 0.01, 0.05], 'carton', {
+    pieza: 'cuaderno',
     tono: -0.5,
     giro: [0, 7, 0],
     copias: enFila([1, 1, 26], [0.11, 0, 0.9]),
   }),
-  cilindro('lapiz', [-31, 0.35, 16], [0.7, 17, 0.7], 'laca', { giro: [90, 24, 0], tono: 0.3 }),
+  cilindro('lapiz', [-31, 0.35, 16], [0.7, 17, 0.7], 'laca', {
+    pieza: 'lapiz',
+    giro: [90, 24, 0],
+    tono: 0.3,
+  }),
 ];
 
 function pantalla(lineas: readonly Linea[], papel: number): readonly Solido[] {
@@ -333,8 +355,15 @@ function pantalla(lineas: readonly Linea[], papel: number): readonly Solido[] {
           };
         }),
     }),
-    caja('pantalla-cuello', [x, CAJA.alto + 1, z - 1.6], [7, 10, 2], 'plastico', { tono: -0.6 }),
-    caja('pantalla-base', [x, CAJA.alto, z], [25, 1, 19], 'plastico', { tono: -0.6, canto: 0.4 }),
+    caja('pantalla-cuello', [x, CAJA.alto + 1, z - 1.6], [7, 10, 2], 'plastico', {
+      pieza: 'pantalla',
+      tono: -0.6,
+    }),
+    caja('pantalla-base', [x, CAJA.alto, z], [25, 1, 19], 'plastico', {
+      pieza: 'pantalla',
+      tono: -0.6,
+      canto: 0.4,
+    }),
   ];
 }
 
@@ -404,11 +433,15 @@ export function ordenador(estado: EstadoDelOrdenador, placa?: Montaje): Montaje 
     solidos: [
       // La luz sale por debajo de Intro, por la rendija que queda. Lo que es de dato alumbra aunque esté tapado, así
       // que solo se pone mientras se mira el teclado.
-      ...(estado.rendija ? [caja('luz-de-intro', [INTRO[0], 1.56, INTRO[2]], [2.75, 0.2, 4.0], 'dato')] : []),
+      ...(estado.rendija
+        ? [caja('luz-de-intro', [INTRO[0], 1.56, INTRO[2]], [2.75, 0.2, 4.0], 'dato', { pieza: 'intro' })]
+        : []),
       ...FIJOS,
       ...teclas(estado.teclas),
       ...tramos,
-      esfera('piloto', [CAJA.x + 14.6, 7.4, CAJA.z + CAJA.fondo / 2 + 0.75], [0.5, 0.5, 0.5], 'vidrio'),
+      esfera('piloto', [CAJA.x + 14.6, 7.4, CAJA.z + CAJA.fondo / 2 + 0.75], [0.5, 0.5, 0.5], 'vidrio', {
+        pieza: 'caja',
+      }),
       ...subir(tapa, estado.tapa * 62),
     ],
     ...(placa !== undefined && { dentro: { pieza: 'caja', en: ASIENTO, montaje: placa } }),

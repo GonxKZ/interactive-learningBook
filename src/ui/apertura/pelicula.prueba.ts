@@ -64,11 +64,9 @@ describe('la película', () => {
   });
 });
 
-it('todo lo que se puede tocar tiene nombre: si no, la película se pararía sin decir nada', () => {
+it('todo lo que se ve tiene nombre: si no, tocarlo pararía la película sin decir nada', () => {
   const instantes = Array.from({ length: Math.ceil(T.fin * 4) }, (_, i) => i / 4);
-  const piezas = instantes.flatMap((t) =>
-    niveles(cuadro(t).montaje).flatMap(({ solidos }) => solidos.map(({ pieza }) => pieza)),
-  );
-  const mudas = new Set(piezas.filter((pieza) => pieza !== undefined && !Object.hasOwn(NOMBRES, pieza)));
-  expect([...mudas]).toEqual([]);
+  const solidos = instantes.flatMap((t) => niveles(cuadro(t).montaje).flatMap((nivel) => nivel.solidos));
+  const mudos = solidos.filter(({ pieza }) => pieza === undefined || !Object.hasOwn(NOMBRES, pieza));
+  expect([...new Set(mudos.map(({ id }) => id))]).toEqual([]);
 });

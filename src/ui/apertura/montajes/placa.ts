@@ -125,39 +125,54 @@ const FIJOS: readonly Solido[] = [
   caja('marco-cpu', [0, 2.4, 24], [54, 0.8, 54], 'aluminio', { pieza: 'procesador', tono: -0.2 }),
   // Bobinas y condensadores de la alimentación, en ele alrededor del procesador.
   caja('bobinas-a', [-48, 0, -6], [8, 8, 8], 'plastico', {
+    pieza: 'regulador',
     tono: -0.4,
     copias: enFila([1, 1, 6], [0, 0, 10.5]),
   }),
   caja('bobinas-b', [-32, 0, 68], [8, 8, 8], 'plastico', {
+    pieza: 'regulador',
     tono: -0.4,
     copias: enFila([6, 1, 1], [10.5, 0, 0]),
   }),
   cilindro('condensadores-a', [-38, 0, -6], [6.3, 11, 6.3], 'aluminio', {
+    pieza: 'regulador',
     copias: enFila([1, 1, 7], [0, 0, 9]),
   }),
   cilindro('condensadores-b', [-34, 0, 60], [6.3, 11, 6.3], 'aluminio', {
+    pieza: 'regulador',
     copias: enFila([8, 1, 1], [9, 0, 0]),
   }),
   caja('transistores', [-58, 0, -6], [5, 1, 6], 'resina', {
+    pieza: 'regulador',
     tono: -0.4,
     copias: enFila([1, 1, 8], [0, 0, 8]),
   }),
   // Conectores del lado derecho.
-  caja('puertos', [108, 0, -40], [22, 16, 15], 'aluminio', { copias: enFila([1, 1, 5], [0, 0, 22]) }),
+  caja('puertos', [108, 0, -40], [22, 16, 15], 'aluminio', {
+    pieza: 'puertos',
+    copias: enFila([1, 1, 5], [0, 0, 22]),
+  }),
   caja('puertos-huecos', [119.2, 3, -40], [0.4, 10, 12], 'plastico', {
+    pieza: 'puertos',
     tono: -1,
     copias: enFila([1, 1, 5], [0, 0, 22]),
   }),
   // Tarjetas, chip de la placa, pila y alimentación.
-  caja('pcie', [18, 0, 92], [90, 11, 7], 'plastico', { tono: -0.9, copias: enFila([1, 1, 2], [0, 0, 20]) }),
-  caja('chip-de-la-placa', [-62, 0, 92], [38, 3, 38], 'aluminio', { tono: -0.5 }),
+  caja('pcie', [18, 0, 92], [90, 11, 7], 'plastico', {
+    pieza: 'ranuras',
+    tono: -0.9,
+    copias: enFila([1, 1, 2], [0, 0, 20]),
+  }),
+  caja('chip-de-la-placa', [-62, 0, 92], [38, 3, 38], 'aluminio', { pieza: 'chip-de-la-placa', tono: -0.5 }),
   caja('aletas', [-78.5, 3, 92], [1, 7, 38], 'aluminio', {
+    pieza: 'chip-de-la-placa',
     tono: -0.2,
     copias: enFila([12, 1, 1], [3, 0, 0]),
   }),
-  cilindro('pila', [84, 0, 84], [20, 3.4, 20], 'aluminio', { tono: 0.5 }),
-  caja('alimentacion', [-112, 0, -30], [10, 14, 52], 'plastico', { tono: 0.7 }),
+  cilindro('pila', [84, 0, 84], [20, 3.4, 20], 'aluminio', { pieza: 'pila', tono: 0.5 }),
+  caja('alimentacion', [-112, 0, -30], [10, 14, 52], 'plastico', { pieza: 'alimentacion', tono: 0.7 }),
   caja('alimentacion-huecos', [-114.4, 14, -52], [3.2, 0.05, 3.2], 'plastico', {
+    pieza: 'alimentacion',
     tono: -1,
     copias: enFila([2, 1, 12], [4.4, 0, 4.2]),
   }),
@@ -171,7 +186,7 @@ const FIJOS: readonly Solido[] = [
       [tapado ? 72 + azar(i) * 22 : x, 0, z],
       azar(i * 3 + 2) > 0.5 ? [2, 0.8, 1.2] : [1.2, 0.8, 2],
       azar(i) > 0.5 ? 'ceramica' : 'resina',
-      { canto: 0.1 },
+      { pieza: 'pasivos', canto: 0.1 },
     );
   }),
 ];
@@ -203,11 +218,18 @@ export function placa({ entrada, procesador, bus, disipador }: EstadoDeLaPlaca, 
       ),
       ...(disipador < 1
         ? [
-            caja('disipador-base', [0, 7 + lejos, 24], [70, 6, 70], 'aluminio', { tono: -0.1 }),
+            caja('disipador-base', [0, 7 + lejos, 24], [70, 6, 70], 'aluminio', {
+              pieza: 'disipador',
+              tono: -0.1,
+            }),
             caja('disipador-aletas', [-34, 13 + lejos, 24], [0.9, 26, 70], 'aluminio', {
+              pieza: 'disipador',
               copias: enFila([24, 1, 1], [3, 0, 0]),
             }),
-            cilindro('ventilador', [0, 39 + lejos, 24], [68, 14, 68], 'plastico', { tono: -0.8 }),
+            cilindro('ventilador', [0, 39 + lejos, 24], [68, 14, 68], 'plastico', {
+              pieza: 'disipador',
+              tono: -0.8,
+            }),
           ]
         : []),
     ],

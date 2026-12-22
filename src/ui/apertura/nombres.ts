@@ -19,6 +19,50 @@ const PROPIAS: Readonly<Record<string, Nombre>> = {
     queEs:
       'Mide un metro setenta de ancho. Al final de la bajada se ven cosas más de mil millones de veces más pequeñas.',
   },
+  suelo: {
+    nombre: 'Suelo de losas',
+    queEs: 'Las losas se levantan. Por los agujeros de algunas sube el aire frío para los armarios.',
+  },
+  pared: { nombre: 'Pared', queEs: 'Cierra la sala por detrás.' },
+  bandejas: { nombre: 'Bandeja de cables', queEs: 'Lleva los cables de la sala por encima de los armarios.' },
+  taburete: { nombre: 'Taburete', queEs: 'Para quien se siente a escribir la siguiente línea.' },
+  taza: {
+    nombre: 'Taza de café',
+    queEs: 'Está para que te hagas una idea del tamaño de lo que hay al lado.',
+  },
+  cuaderno: { nombre: 'Cuaderno', queEs: 'Tiene los renglones y le falta todo lo demás.' },
+  lapiz: {
+    nombre: 'Lápiz',
+    queEs: 'Por dentro lleva grafito, que es carbono. En la tabla periódica, el silicio está justo debajo.',
+  },
+  raton: {
+    nombre: 'Ratón',
+    queEs: 'Avisa de cuánto se ha movido y de qué botones se pulsan. Aquí no hace falta.',
+  },
+  disipador: { nombre: 'Disipador y ventilador', queEs: 'Pasan al aire el calor del procesador.' },
+  regulador: {
+    nombre: 'Regulador de tensión',
+    queEs:
+      'Transistores, bobinas y condensadores que bajan la tensión de la fuente hasta la que usa el procesador.',
+  },
+  alimentacion: {
+    nombre: 'Toma de corriente de la placa',
+    queEs: 'Aquí se enchufa la fuente de alimentación.',
+  },
+  'chip-de-la-placa': {
+    nombre: 'Chip de la placa',
+    queEs: 'Conecta el procesador con lo que va más despacio, como los discos y muchos de los puertos.',
+  },
+  puertos: { nombre: 'Puertos', queEs: 'Por ellos se enchufa lo de fuera: el teclado, la pantalla, la red.' },
+  ranuras: {
+    nombre: 'Ranuras de expansión',
+    queEs: 'Aquí se pincha la tarjeta gráfica. Este ordenador no lleva ninguna.',
+  },
+  pila: { nombre: 'Pila', queEs: 'Mantiene en hora el reloj cuando el ordenador está desenchufado.' },
+  pasivos: {
+    nombre: 'Condensadores y resistencias',
+    queEs: 'Van soldados a la placa. Muchos de los condensadores están para que la tensión no dé tirones.',
+  },
   pantalla: {
     nombre: 'Pantalla',
     queEs: 'Enseña lo que escriben los programas. Se apoya en la tapa de la caja.',

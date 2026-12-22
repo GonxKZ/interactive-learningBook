@@ -6,12 +6,13 @@
 import type { Cifra } from '#dominio/anatomia/anatomia.ts';
 import type { Cita, IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor.ts';
-import { conComa, conPuntos, duracion, enumerar } from '../comun/numeros.ts';
-import { claveDePagina, esReloj } from './atender.ts';
-import { futuro, quienPide } from './planificador.ts';
+import { conComa, duracion, enCifras, enumerar, unaOVarias } from '../comun/numeros.ts';
+import { claveDePagina, esReloj, tieneCopia } from './atender.ts';
+import { esperaAReanudarse, futuro, quienPide } from './planificador.ts';
 import type { Atendida, EstadoDeReemplazo, Marco, Pagina, Politica, Proceso } from './tipos.ts';
 import { NS_DISCO, NS_MEMORIA } from './tipos.ts';
 import {
+  idDeConjunto,
   idDeCopia,
   idDeMarco,
   idDeModificada,
@@ -19,6 +20,7 @@ import {
   idDeProceso,
   idDeUso,
   laPagina,
+  mayuscula,
   nombreDePolitica,
   susUltimas,
 } from './textos.ts';
@@ -52,9 +54,6 @@ const QUE_HACE: Readonly<Record<Politica, string>> = {
 
 /** Las cifras de la mesa salen de simular un modelo de ejemplo, no de medir una máquina. */
 const cifra = (nombre: string, valor: string): Cifra => ({ nombre, valor, categoria: 'ilustracion' });
-
-const unaOVarias = (cuantas: number, singular: string, plural: string): string =>
-  `${conPuntos(cuantas)} ${cuantas === 1 ? singular : plural}`;
 
 const variosProcesos = (estado: EstadoDeReemplazo): boolean => estado.procesos.length > 1;
 
@@ -100,9 +99,10 @@ function cuandoVuelve(estado: EstadoDeReemplazo, marco: Marco): Cifra {
   const posicion = futuro(estado).findIndex(
     ({ proceso, pagina }) => proceso === marco.proceso && pagina === marco.pagina,
   );
+  const nunca = esperaAReanudarse(estado, marco) ? `Cuando se reanude ${marco.proceso}` : 'Nunca';
   return cifra(
     'Se vuelve a pedir',
-    posicion < 0 ? 'Nunca' : `Dentro de ${unaOVarias(posicion + 1, 'petición', 'peticiones')}`,
+    posicion < 0 ? nunca : `Dentro de ${unaOVarias(posicion + 1, 'petición', 'peticiones')}`,
   );
 }
 
@@ -121,7 +121,7 @@ function marcoDeMemoria(estado: EstadoDeReemplazo, indice: number): PiezaViva | 
   }
   const pagina = laPagina({ ...marco, conProceso: variosProcesos(estado) });
   const clave = claveDePagina(marco);
-  const conCopia = estado.disco[clave] !== undefined || estado.configuracion.primeraVez === 'disco';
+  const conCopia = tieneCopia(estado, clave);
   let estadoDeLaPagina =
     'No tiene nada escrito: si sale, basta con volver a llenarla de ceros cuando haga falta.';
   if (marco.sucia) estadoDeLaPagina = 'Está sucia: si sale, antes hay que escribirla en el disco.';
@@ -140,8 +140,8 @@ function marcoDeMemoria(estado: EstadoDeReemplazo, indice: number): PiezaViva | 
   const cifras: Cifra[] = [
     cifra('Bit de uso', bit(marco.uso)),
     cifra('Bit de modificada', bit(marco.sucia)),
-    cifra('Llegó en la petición', conPuntos(marco.cargadaEn)),
-    cifra('Se usó por última vez en la petición', conPuntos(marco.usadaEn)),
+    cifra('Llegó en la petición', enCifras(marco.cargadaEn)),
+    cifra('Se usó por última vez en la petición', enCifras(marco.usadaEn)),
     ...(estado.configuracion.politica === 'optima' ? [cuandoVuelve(estado, marco)] : []),
   ];
   return pieza(
@@ -149,7 +149,7 @@ function marcoDeMemoria(estado: EstadoDeReemplazo, indice: number): PiezaViva | 
     'memoria',
     `Marco ${indice}`,
     `Página ${marco.pagina}${variosProcesos(estado) ? ` de ${marco.proceso}` : ''}`,
-    `Guarda ${pagina}, que llegó en la petición ${conPuntos(marco.cargadaEn)} y se usó por última vez en la ${conPuntos(marco.usadaEn)}. ${estadoDeLaPagina}`,
+    `Guarda ${pagina}, que llegó en la petición ${enCifras(marco.cargadaEn)} y se usó por última vez en la ${enCifras(marco.usadaEn)}. ${estadoDeLaPagina}`,
     { cifras, relaciones, partes: [idDeUso(indice), idDeModificada(indice)] },
   );
 }
@@ -171,13 +171,16 @@ function bitDeMarco(
       { cita: { recurso: OSTEP, lugar: '§22.8' } },
     );
   }
+  const loQueTieneElDisco = tieneCopia(estado, claveDePagina(marco))
+    ? ', así que el disco tiene una copia vieja.'
+    : '. El disco no guarda nada de ella, así que habrá que escribirla en él si sale.';
   return pieza(
     idDeModificada(indice),
     idDeMarco(indice),
     `Bit de modificada del marco ${indice}`,
     bit(marco.sucia),
     marco.sucia
-      ? 'Alguien ha escrito en la página desde que llegó, así que el disco tiene una copia vieja.'
+      ? `Alguien ha escrito en la página desde que llegó${loQueTieneElDisco}`
       : 'Nadie ha escrito en la página desde que llegó. El procesador lo encenderá con la primera escritura.',
     { cita: { recurso: OSTEP, lugar: '§22.9' } },
   );
@@ -248,50 +251,93 @@ function paginasConocidas({ configuracion, atendidas, enCurso }: EstadoDeReempla
   );
 }
 
+/** Lo que se ha escrito en una página y no está en el disco: lo que sigue en su marco y lo que ya no está. */
+function loQueFalta(
+  { marcos, disco, escrituras }: EstadoDeReemplazo,
+  clave: string,
+): { readonly marco: number | null; readonly pendientes: number; readonly perdidas: number } {
+  const indice = marcos.findIndex((marco) => marco !== null && claveDePagina(marco) === clave);
+  const guardada = disco[clave] ?? 0;
+  const ultima = marcos[indice]?.version ?? guardada;
+  return {
+    marco: indice < 0 ? null : indice,
+    pendientes: ultima - guardada,
+    perdidas: (escrituras[clave] ?? 0) - ultima,
+  };
+}
+
 function copiaEnElDisco(estado: EstadoDeReemplazo, id: IdPieza): PiezaViva | null {
   const pagina = paginasConocidas(estado).find((una) => idDeCopia(una) === id);
   if (pagina === undefined) return null;
   const clave = claveDePagina(pagina);
-  const guardada = estado.disco[clave] ?? 0;
-  const faltan = (estado.escrituras[clave] ?? 0) - guardada;
-  const enMemoria = estado.marcos.some((marco) => marco !== null && claveDePagina(marco) === clave);
   const nombre = `Copia de ${laPagina({ ...pagina, conProceso: variosProcesos(estado) })}`;
-  const escrituras = unaOVarias(faltan, 'escritura', 'escrituras');
-  if (faltan > 0 && enMemoria) {
-    return pieza(
-      id,
-      'disco',
-      nombre,
-      `Le ${faltan === 1 ? 'falta' : 'faltan'} ${escrituras}`,
-      'Se ha escrito en la página después de traerla, y lo escrito solo está en la memoria. Llegará aquí cuando la página salga de su marco.',
-    );
+  const { marco, pendientes, perdidas } = loQueFalta(estado, clave);
+  const hayCopia = tieneCopia(estado, clave);
+  if (pendientes === 0 && perdidas === 0) {
+    return hayCopia
+      ? pieza(id, 'disco', nombre, 'Al día', 'Tiene todo lo que se ha escrito en la página.')
+      : pieza(
+          id,
+          'disco',
+          nombre,
+          'Sin copia',
+          'El disco no guarda nada de esta página. Mientras nadie escriba en ella no hace falta: basta con volver a llenar un marco de ceros.',
+        );
   }
-  if (faltan > 0) {
-    return pieza(
-      id,
-      'disco',
-      nombre,
-      `Ha perdido ${escrituras}`,
-      'La página salió de la memoria sin guardarse. Si se vuelve a pedir, se leerá esta copia vieja.',
-    );
-  }
-  if (estado.disco[clave] === undefined && estado.configuracion.primeraVez === 'ceros') {
+  const alSalir = estado.configuracion.escribirSucias
+    ? 'Llegará aquí cuando la página salga de él.'
+    : 'Si la página sale de él, se perderá.';
+  if (perdidas === 0 && !hayCopia) {
     return pieza(
       id,
       'disco',
       nombre,
       'Sin copia',
-      'El disco no guarda nada de esta página: mientras nadie escriba en ella y tenga que salir, no hace falta.',
+      `El disco no guarda nada de esta página. Lo que se ha escrito en ella solo está en el marco ${marco ?? 0}. ${alSalir}`,
     );
   }
-  return pieza(id, 'disco', nombre, 'Al día', 'Tiene todo lo que se ha escrito en la página.');
+  const quePaso =
+    perdidas === 0
+      ? []
+      : [
+          `La página salió de la memoria sin guardarse${hayCopia ? '' : ', y el disco no guarda nada de ella'}.`,
+          loQueHayDespuesDePerder(marco, pendientes, hayCopia),
+        ];
+  const queFalta =
+    pendientes === 0
+      ? []
+      : [`Lo último que se ha escrito en la página solo está en el marco ${marco ?? 0}.`, alSalir];
+  const cuantas = (n: number): string => unaOVarias(n, 'escritura', 'escrituras');
+  const valor = [
+    ...(perdidas === 0 ? [] : [`ha perdido ${cuantas(perdidas)}`]),
+    ...(pendientes === 0 ? [] : [`le ${pendientes === 1 ? 'falta' : 'faltan'} ${cuantas(pendientes)}`]),
+  ].join(', ');
+  return pieza(id, 'disco', nombre, mayuscula(valor), [...quePaso, ...queFalta].join(' '));
+}
+
+/** Dónde ha acabado una página que perdió lo que se había escrito en ella. */
+function loQueHayDespuesDePerder(marco: number | null, pendientes: number, hayCopia: boolean): string {
+  if (marco === null) {
+    return hayCopia
+      ? 'Si se vuelve a pedir, llegará esta copia vieja.'
+      : 'Si se vuelve a pedir, un marco se llenará de ceros.';
+  }
+  if (pendientes > 0) return 'Después volvió y se ha escrito otra vez en ella.';
+  return hayCopia
+    ? `Lo que hay ahora en el marco ${marco} es otra vez esta copia vieja.`
+    : `El marco ${marco} se ha vuelto a llenar de ceros.`;
 }
 
 function estadoDeProceso(estado: EstadoDeReemplazo, indice: number, proceso: Proceso, total: number): string {
-  if (proceso.hechas >= total) return `Ha terminado sus ${unaOVarias(total, 'petición', 'peticiones')}`;
-  const cuenta = `${conPuntos(proceso.hechas)} de ${unaOVarias(total, 'petición', 'peticiones')}`;
+  const cuenta = `${enCifras(proceso.hechas)} de ${unaOVarias(total, 'petición', 'peticiones')}`;
+  if (estado.enCurso?.peticion.proceso === proceso.nombre) return `Espera su página, ${cuenta}`;
+  if (total === 0) return 'No tiene nada que pedir';
+  if (proceso.hechas >= total)
+    return total === 1 ? 'Ha terminado su petición' : `Ha terminado sus ${enCifras(total)} peticiones`;
   if (proceso.suspendido) return `Suspendido, ${cuenta}`;
-  return quienPide(estado)?.indice === indice ? `Le toca, ${cuenta}` : `Esperando, ${cuenta}`;
+  return estado.enCurso === null && quienPide(estado)?.indice === indice
+    ? `Le toca, ${cuenta}`
+    : `Esperando, ${cuenta}`;
 }
 
 function procesoVivo(estado: EstadoDeReemplazo, indice: number): PiezaViva | null {
@@ -302,10 +348,12 @@ function procesoVivo(estado: EstadoDeReemplazo, indice: number): PiezaViva | nul
   const proximas = programa.peticiones
     .slice(proceso.hechas, proceso.hechas + 5)
     .map(({ pagina, escritura }) => `la ${pagina}${escritura === true ? ' para escribir' : ''}`);
+  const hechasYa =
+    programa.peticiones.length === 0
+      ? 'Su programa no hace ninguna petición.'
+      : 'Ya ha hecho todas sus peticiones.';
   const siguen =
-    proximas.length === 0
-      ? 'Ya ha hecho todas sus peticiones.'
-      : `Las próximas páginas que pedirá son ${enumerar(proximas)}.`;
+    proximas.length === 0 ? hechasYa : `Las próximas páginas que pedirá son ${enumerar(proximas)}.`;
   const deMas = proceso.tiempo - proceso.hechas;
   const relaciones: RelacionViva[] = estado.marcos.flatMap((marco, posicion) =>
     marco?.proceso === nombre
@@ -326,7 +374,7 @@ function procesoVivo(estado: EstadoDeReemplazo, indice: number): PiezaViva | nul
     `${siguen}${deMas === 0 ? '' : ` Además ha hecho ${unaOVarias(deMas, 'petición', 'peticiones')} que no ${deMas === 1 ? 'estaba' : 'estaban'} en su programa.`}`,
     {
       partes: [
-        `${idDeProceso(nombre)}/conjunto-de-trabajo`,
+        idDeConjunto(nombre),
         ...programa.peticiones.map((_, posicion) => idDePeticion(nombre, posicion + 1)),
       ],
       relaciones,
@@ -352,9 +400,7 @@ function peticionDelPrograma(estado: EstadoDeReemplazo, indice: number, orden: n
   let como = enCurso ? 'en curso' : 'pendiente';
   if (hecha !== undefined) como = resultadoDe(hecha, variosProcesos(estado));
   const marco = estado.marcos.findIndex((uno) => uno?.proceso === proceso && uno.pagina === pagina);
-  const enElDisco =
-    estado.disco[claveDePagina({ proceso, pagina })] !== undefined ||
-    estado.configuracion.primeraVez === 'disco';
+  const enElDisco = tieneCopia(estado, claveDePagina({ proceso, pagina }));
   return pieza(
     idDePeticion(proceso, orden),
     idDeProceso(proceso),
@@ -388,14 +434,14 @@ function conjuntoDeTrabajo(estado: EstadoDeReemplazo, nombre: string): PiezaViva
       ? 'Vacío'
       : `${unaOVarias(paginas.length, 'página', 'páginas')}: ${enumerar(paginas.map(String))}`;
   return pieza(
-    `${idDeProceso(nombre)}/conjunto-de-trabajo`,
+    idDeConjunto(nombre),
     idDeProceso(nombre),
     `Conjunto de trabajo de ${nombre}`,
     valor,
     `Las páginas distintas que ${nombre} ha pedido en ${susUltimas(estado.ventana)}. Denning lo definió en 1968 como lo mínimo que un proceso necesita en memoria para avanzar sin fallos innecesarios.`,
     {
       cita: { recurso: DENNING, lugar: 'pp. 324 y 326' },
-      cifras: [cifra('Tamaño', conPuntos(paginas.length))],
+      cifras: [cifra('Tamaño', enCifras(paginas.length))],
     },
   );
 }
@@ -414,8 +460,7 @@ function peticion(estado: EstadoDeReemplazo): PiezaViva | null {
       'Ha fallado: la página no está en memoria y no queda ningún marco libre. Falta elegir qué página sale.',
     );
   }
-  const desdeDisco =
-    estado.disco[claveDePagina(pedida)] !== undefined || estado.configuracion.primeraVez === 'disco';
+  const desdeDisco = tieneCopia(estado, claveDePagina(pedida));
   return pieza(
     'peticion',
     null,
@@ -444,17 +489,17 @@ function cuentas(estado: EstadoDeReemplazo): PiezaViva {
   const atendidasYa = atendidas.length;
   const enDisco = hechas.ns - hechas.nsUtiles;
   const cifras: Cifra[] = [
-    cifra('Peticiones atendidas', conPuntos(atendidasYa)),
-    cifra('Aciertos', conPuntos(hechas.aciertos)),
-    cifra('Fallos de página', conPuntos(hechas.fallos)),
-    cifra('Lecturas del disco', conPuntos(hechas.lecturasDeDisco)),
+    cifra('Peticiones atendidas', enCifras(atendidasYa)),
+    cifra('Aciertos', enCifras(hechas.aciertos)),
+    cifra('Fallos de página', enCifras(hechas.fallos)),
+    cifra('Lecturas del disco', enCifras(hechas.lecturasDeDisco)),
     ...(configuracion.primeraVez === 'ceros'
-      ? [cifra('Páginas llenadas de ceros', conPuntos(hechas.paginasACero))]
+      ? [cifra('Páginas llenadas de ceros', enCifras(hechas.paginasACero))]
       : []),
-    cifra('Escrituras en el disco', conPuntos(hechas.escriturasEnDisco)),
+    cifra('Escrituras en el disco', enCifras(hechas.escriturasEnDisco)),
     ...(configuracion.escribirSucias
       ? []
-      : [cifra('Escrituras perdidas', conPuntos(hechas.escriturasPerdidas))]),
+      : [cifra('Escrituras perdidas', enCifras(hechas.escriturasPerdidas))]),
     cifra('Tiempo total', duracion(hechas.ns)),
     cifra('Tiempo esperando al disco', duracion(enDisco)),
     ...(atendidasYa === 0

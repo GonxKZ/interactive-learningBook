@@ -262,7 +262,102 @@ describe('varios procesos', () => {
   });
 });
 
+describe('las frases, en los casos de uno', () => {
+  const textos = (configuracion: ConfiguracionDeReemplazo): readonly string[] =>
+    hastaElFinal(configuracion).sucesos.map((suceso) => narrar(suceso).texto);
+  it('la óptima dice «dentro de 1 petición»', () => {
+    expect(textos(configurar({ politica: 'optima', marcos: 1, peticiones: cadena('1,2,1') }))).toContain(
+      'Sale la página 1, del marco 0: de las que hay en memoria, es la que más tarda en volver a pedirse, dentro de 1 petición.',
+    );
+  });
+  it('la manecilla no pasa a otro marco si solo hay uno', () => {
+    expect(textos(configurar({ politica: 'reloj', marcos: 1, peticiones: cadena('1,2') }))).toContain(
+      'La página 1, en el marco 0, tiene el bit de uso encendido: la manecilla se lo apaga y sigue.',
+    );
+  });
+  it('al pasar de largo, señala la manecilla', () => {
+    const configuracion = configurar({
+      politica: 'reloj-y-escritura',
+      marcos: 2,
+      peticiones: cadena('1,2,3'),
+    });
+    const pasa = hastaElFinal(configuracion).sucesos.find(({ tipo }) => tipo === 'pasa-de-largo');
+    expect(pasa === undefined ? null : narrar(pasa).piezas).toEqual(['manecilla']);
+  });
+  it('si la manecilla da la vuelta y acaba donde estaba, no la señala', () => {
+    const configuracion = configurar({
+      politica: 'reloj-y-escritura',
+      marcos: 2,
+      peticiones: [{ pagina: 1, escritura: true }, { pagina: 2 }, { pagina: 3 }],
+      detalle: 'peticiones',
+    });
+    const { estado, sucesos } = hastaElFinal(configuracion);
+    expect(estado.manecilla).toBe(0);
+    const pasa = sucesos.filter(({ tipo }) => tipo === 'pasa-de-largo');
+    expect(pasa).not.toEqual([]);
+    expect(pasa.map((suceso) => narrar(suceso).piezas)).toEqual(pasa.map(() => []));
+  });
+  it('lo que sale de la ventana señala el conjunto de trabajo, que es lo que cambia', () => {
+    const configuracion = configurar({
+      politica: 'conjunto-de-trabajo',
+      marcos: 3,
+      ventana: 1,
+      peticiones: cadena('1,2'),
+    });
+    const liberada = hastaElFinal(configuracion).sucesos.find(({ tipo }) => tipo === 'liberada');
+    expect(liberada === undefined ? null : narrar(liberada).piezas).toEqual([
+      'memoria/marco-0',
+      'proceso-a/conjunto-de-trabajo',
+    ]);
+  });
+  it('aunque no se admita a nadie, uno siempre puede pedir', () => {
+    const { estado } = hastaElFinal(
+      configurar({ politica: 'fifo', marcos: 2, peticiones: cadena('1'), admitidos: 0 }),
+    );
+    expect(estado.atendidas).toHaveLength(1);
+  });
+  it('mientras se atiende un fallo, dice de quién es y nadie más tiene la vez', () => {
+    const { estado } = reducir(
+      iniciar(
+        configurar({
+          politica: 'fifo',
+          marcos: 2,
+          programas: [
+            { proceso: 'A', peticiones: cadena('1') },
+            { proceso: 'B', peticiones: cadena('2,3') },
+          ],
+        }),
+      ),
+      { tipo: 'siguiente-peticion' },
+    );
+    const valores = ['proceso-a', 'proceso-b'].map((id) => motorDeReemplazo.examinar(estado, id)?.valor);
+    expect(valores).toEqual(['Espera su página, 1 de 1 petición', 'Esperando, 0 de 2 peticiones']);
+    const { estado: servido } = reducir(estado, { tipo: 'cargar' });
+    expect(motorDeReemplazo.examinar(servido, 'proceso-a')?.valor).toBe('Ha terminado su petición');
+  });
+});
+
 describe('conjunto de trabajo, demanda de ceros, azar y bordes de acciones', () => {
+  it('si caben todos los conjuntos, un proceso suelta lo suyo antes de quitarle nada a otro', () => {
+    const configuracion = configurar({
+      politica: 'conjunto-de-trabajo',
+      marcos: 4,
+      ventana: 2,
+      turno: 3,
+      programas: [
+        { proceso: 'B', peticiones: cadena('1,2,1,2') },
+        { proceso: 'A', peticiones: cadena('1,2,3,2') },
+      ],
+      detalle: 'peticiones',
+    });
+    const { estado, sucesos } = hastaElFinal(configuracion);
+    expect(sucesos.filter(({ tipo }) => tipo === 'victima')).toEqual([]);
+    expect(estado.cuentas.fallos).toBe(5);
+    const suelta = sucesos.findIndex(({ tipo }) => tipo === 'liberada');
+    const loDeDespues = sucesos.slice(suelta, suelta + 4).map(({ tipo }) => tipo);
+    expect(loDeDespues).toEqual(['liberada', 'descartada', 'fallo', 'cargada']);
+  });
+
   it('suelta las páginas que salen de la ventana del proceso y respeta cambiar-ventana', () => {
     const conf = configurar({
       politica: 'conjunto-de-trabajo',

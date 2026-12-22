@@ -152,11 +152,68 @@ function referenciaFallos(
 }
 
 const arbTraza = fc.array(fc.record({ pagina: fc.integer({ min: 0, max: 8 }), escritura: fc.boolean() }), {
-  minLength: 1,
   maxLength: 30,
 });
 
+/**
+ * Los conjuntos de trabajo de Denning, sin memoria de por medio: tras cada petición, las páginas distintas
+ * de las últimas `ventana` de cada proceso. Una petición falla si su página no estaba en el conjunto.
+ */
+function segunDenning(
+  programas: readonly { readonly proceso: string; readonly paginas: readonly number[] }[],
+  turno: number,
+  ventana: number,
+): { readonly fallos: number; readonly marcosQueHacenFalta: number } {
+  const hechas = new Map<string, readonly number[]>(programas.map(({ proceso }) => [proceso, []]));
+  const conjunto = (proceso: string) => new Set((hechas.get(proceso) ?? []).slice(-ventana));
+  let fallos = 0;
+  let marcosQueHacenFalta = 0;
+  for (let quedan = true; quedan;) {
+    quedan = false;
+    for (const { proceso, paginas } of programas) {
+      const suyas = hechas.get(proceso) ?? [];
+      for (const pagina of paginas.slice(suyas.length, suyas.length + turno)) {
+        quedan = true;
+        if (!conjunto(proceso).has(pagina)) fallos += 1;
+        hechas.set(proceso, [...(hechas.get(proceso) ?? []), pagina]);
+        const entreTodos = programas.reduce((suma, otro) => suma + conjunto(otro.proceso).size, 0);
+        marcosQueHacenFalta = Math.max(marcosQueHacenFalta, entreTodos);
+      }
+    }
+  }
+  return { fallos, marcosQueHacenFalta };
+}
+
 describe('leyes teóricas del reemplazo de páginas', () => {
+  const paginasPedidas = fc.array(fc.integer({ min: 0, max: 5 }), { maxLength: 20 });
+  test.prop([
+    fc.array(paginasPedidas, { minLength: 1, maxLength: 3 }),
+    fc.integer({ min: 1, max: 4 }),
+    fc.integer({ min: 1, max: 6 }),
+    fc.constantFrom<'pasos' | 'peticiones'>('pasos', 'peticiones'),
+  ])(
+    'si caben todos los conjuntos de trabajo, no se echa ninguna página y solo falla lo que dice Denning',
+    (listas, turno, ventana, detalle) => {
+      const programas = listas.map((paginas, i) => ({ proceso: ['A', 'B', 'C'][i] ?? 'A', paginas }));
+      const { fallos, marcosQueHacenFalta } = segunDenning(programas, turno, ventana);
+      const estado = ejecutar(
+        configurar({
+          politica: 'conjunto-de-trabajo',
+          marcos: Math.max(1, marcosQueHacenFalta),
+          ventana,
+          turno,
+          detalle,
+          programas: programas.map(({ proceso, paginas }) => ({
+            proceso,
+            peticiones: paginas.map((pagina) => ({ pagina })),
+          })),
+        }),
+      );
+      expect(estado.atendidas.filter(({ expulsada }) => expulsada !== null)).toEqual([]);
+      expect(estado.cuentas.fallos).toBe(fallos);
+    },
+  );
+
   test.prop([
     fc.constantFrom<'fifo' | 'lru' | 'optima' | 'reloj' | 'reloj-y-escritura'>(
       'fifo',

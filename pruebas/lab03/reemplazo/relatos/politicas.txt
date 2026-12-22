@@ -9,8 +9,8 @@ memoria · Memoria principal: 0 de 1 marco ocupado
 disco · Disco: 0 lecturas y 0 escrituras
   Guarda las páginas que no están en memoria. Leer o escribir en él una página cuesta 50 µs, y un acceso a memoria, 80 ns.
   Leer o escribir una página: 50 µs
-proceso-a · Proceso A: Ha terminado sus 0 peticiones
-  Ya ha hecho todas sus peticiones.
+proceso-a · Proceso A: No tiene nada que pedir
+  Su programa no hace ninguna petición.
   proceso-a/conjunto-de-trabajo · Conjunto de trabajo de A: Vacío
     Las páginas distintas que A ha pedido en sus últimas 4 peticiones. Denning lo definió en 1968 como lo mínimo que un proceso necesita en memoria para avanzar sin fallos innecesarios.
     Tamaño: 0
@@ -36,8 +36,8 @@ memoria · Memoria principal: 0 de 1 marco ocupado
 disco · Disco: 0 lecturas y 0 escrituras
   Guarda las páginas que no están en memoria. Leer o escribir en él una página cuesta 50 µs, y un acceso a memoria, 80 ns.
   Leer o escribir una página: 50 µs
-proceso-a · Proceso A: Ha terminado sus 0 peticiones
-  Ya ha hecho todas sus peticiones.
+proceso-a · Proceso A: No tiene nada que pedir
+  Su programa no hace ninguna petición.
   proceso-a/conjunto-de-trabajo · Conjunto de trabajo de A: Vacío
     Las páginas distintas que A ha pedido en sus últimas 4 peticiones. Denning lo definió en 1968 como lo mínimo que un proceso necesita en memoria para avanzar sin fallos innecesarios.
     Tamaño: 0
@@ -63,8 +63,8 @@ memoria · Memoria principal: 0 de 1 marco ocupado
 disco · Disco: 0 lecturas y 0 escrituras
   Guarda las páginas que no están en memoria. Leer o escribir en él una página cuesta 50 µs, y un acceso a memoria, 80 ns.
   Leer o escribir una página: 50 µs
-proceso-a · Proceso A: Ha terminado sus 0 peticiones
-  Ya ha hecho todas sus peticiones.
+proceso-a · Proceso A: No tiene nada que pedir
+  Su programa no hace ninguna petición.
   proceso-a/conjunto-de-trabajo · Conjunto de trabajo de A: Vacío
     Las páginas distintas que A ha pedido en sus últimas 4 peticiones. Denning lo definió en 1968 como lo mínimo que un proceso necesita en memoria para avanzar sin fallos innecesarios.
     Tamaño: 0
@@ -90,8 +90,8 @@ memoria · Memoria principal: 0 de 1 marco ocupado
 disco · Disco: 0 lecturas y 0 escrituras
   Guarda las páginas que no están en memoria. Leer o escribir en él una página cuesta 50 µs, y un acceso a memoria, 80 ns.
   Leer o escribir una página: 50 µs
-proceso-a · Proceso A: Ha terminado sus 0 peticiones
-  Ya ha hecho todas sus peticiones.
+proceso-a · Proceso A: No tiene nada que pedir
+  Su programa no hace ninguna petición.
   proceso-a/conjunto-de-trabajo · Conjunto de trabajo de A: Vacío
     Las páginas distintas que A ha pedido en sus últimas 4 peticiones. Denning lo definió en 1968 como lo mínimo que un proceso necesita en memoria para avanzar sin fallos innecesarios.
     Tamaño: 0
@@ -120,8 +120,8 @@ manecilla · Manecilla del reloj: Marco 0
 disco · Disco: 0 lecturas y 0 escrituras
   Guarda las páginas que no están en memoria. Leer o escribir en él una página cuesta 50 µs, y un acceso a memoria, 80 ns.
   Leer o escribir una página: 50 µs
-proceso-a · Proceso A: Ha terminado sus 0 peticiones
-  Ya ha hecho todas sus peticiones.
+proceso-a · Proceso A: No tiene nada que pedir
+  Su programa no hace ninguna petición.
   proceso-a/conjunto-de-trabajo · Conjunto de trabajo de A: Vacío
     Las páginas distintas que A ha pedido en sus últimas 4 peticiones. Denning lo definió en 1968 como lo mínimo que un proceso necesita en memoria para avanzar sin fallos innecesarios.
     Tamaño: 0
@@ -150,8 +150,8 @@ manecilla · Manecilla del reloj: Marco 0
 disco · Disco: 0 lecturas y 0 escrituras
   Guarda las páginas que no están en memoria. Leer o escribir en él una página cuesta 50 µs, y un acceso a memoria, 80 ns.
   Leer o escribir una página: 50 µs
-proceso-a · Proceso A: Ha terminado sus 0 peticiones
-  Ya ha hecho todas sus peticiones.
+proceso-a · Proceso A: No tiene nada que pedir
+  Su programa no hace ninguna petición.
   proceso-a/conjunto-de-trabajo · Conjunto de trabajo de A: Vacío
     Las páginas distintas que A ha pedido en sus últimas 4 peticiones. Denning lo definió en 1968 como lo mínimo que un proceso necesita en memoria para avanzar sin fallos innecesarios.
     Tamaño: 0
@@ -177,8 +177,8 @@ memoria · Memoria principal: 0 de 1 marco ocupado
 disco · Disco: 0 lecturas y 0 escrituras
   Guarda las páginas que no están en memoria. Leer o escribir en él una página cuesta 50 µs, y un acceso a memoria, 80 ns.
   Leer o escribir una página: 50 µs
-proceso-a · Proceso A: Ha terminado sus 0 peticiones
-  Ya ha hecho todas sus peticiones.
+proceso-a · Proceso A: No tiene nada que pedir
+  Su programa no hace ninguna petición.
   proceso-a/conjunto-de-trabajo · Conjunto de trabajo de A: Vacío
     Las páginas distintas que A ha pedido en sus últimas 4 peticiones. Denning lo definió en 1968 como lo mínimo que un proceso necesita en memoria para avanzar sin fallos innecesarios.
     Tamaño: 0

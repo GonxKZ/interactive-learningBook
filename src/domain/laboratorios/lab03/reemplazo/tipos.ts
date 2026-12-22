@@ -190,6 +190,7 @@ export type MotivoDeVictima =
   | 'lleva-mas-sin-usarse'
   | 'tarda-mas-en-volver'
   | 'no-vuelve'
+  | 'espera-a-reanudarse'
   | 'al-azar'
   | 'bit-de-uso-apagado'
   | 'sin-uso-y-limpia'
@@ -230,6 +231,8 @@ export type SucesoDeReemplazo =
       readonly marco: number;
       readonly uso: boolean;
       readonly sucia: boolean;
+      /** Si al acabar la acción la manecilla está en otro sitio: atendiendo una petición entera puede dar la vuelta. */
+      readonly avanza: boolean;
     }
   | {
       readonly tipo: 'victima';

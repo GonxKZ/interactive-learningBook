@@ -146,10 +146,10 @@ const invariantes: readonly Invariante<EstadoDeReemplazo>[] = [
   },
   {
     nombre: 'con el conjunto de trabajo, cada proceso solo guarda en memoria páginas de su ventana',
-    seCumple: ({ configuracion, marcos, procesos, ventana, enCurso }) =>
+    seCumple: ({ configuracion, marcos, procesos, ventana }) =>
       configuracion.politica !== 'conjunto-de-trabajo' ||
       marcos.every((marco) => {
-        if (marco === null || marco.proceso === enCurso?.peticion.proceso) return true;
+        if (marco === null) return true;
         const proceso = procesos.find(({ nombre }) => nombre === marco.proceso);
         return proceso !== undefined && marco.usadaEnSuTiempo > proceso.tiempo - ventana;
       }),

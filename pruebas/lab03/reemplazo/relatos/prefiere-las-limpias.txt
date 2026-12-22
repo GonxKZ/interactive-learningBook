@@ -12,19 +12,19 @@ La que mira el bit de modificada echa la 2, que sale sin escribir nada. La otra 
 1. Pide la página 4 (30 ms)
   La página 4 no está en memoria: fallo de página. No queda ningún marco libre, así que otra página tiene que salir. [cuentas, proceso-a/peticion-4]
 2. La manecilla mira el marco 0 (30 ms)
-  La página 1, en el marco 0, se ha usado hace poco y está sucia: la manecilla pasa de largo sin tocar nada.
+  La página 1, en el marco 0, se ha usado hace poco y está sucia: la manecilla pasa de largo sin tocar nada. [manecilla]
 3. La manecilla mira el marco 1 (30 ms)
-  La página 2, en el marco 1, se ha usado hace poco: la manecilla pasa de largo sin tocar nada.
+  La página 2, en el marco 1, se ha usado hace poco: la manecilla pasa de largo sin tocar nada. [manecilla]
 4. La manecilla mira el marco 2 (30 ms)
-  La página 3, en el marco 2, se ha usado hace poco: la manecilla pasa de largo sin tocar nada.
+  La página 3, en el marco 2, se ha usado hace poco: la manecilla pasa de largo sin tocar nada. [manecilla]
 5. La manecilla mira el marco 0 (30 ms)
-  La página 1, en el marco 0, tiene el bit de uso encendido: la manecilla se lo apaga y pasa al siguiente marco. [memoria/marco-0]
+  La página 1, en el marco 0, tiene el bit de uso encendido: la manecilla se lo apaga y sigue. [memoria/marco-0]
 6. La manecilla mira el marco 1 (30 ms)
-  La página 2, en el marco 1, tiene el bit de uso encendido: la manecilla se lo apaga y pasa al siguiente marco. [memoria/marco-1]
+  La página 2, en el marco 1, tiene el bit de uso encendido: la manecilla se lo apaga y sigue. [memoria/marco-1]
 7. La manecilla mira el marco 2 (30 ms)
-  La página 3, en el marco 2, tiene el bit de uso encendido: la manecilla se lo apaga y pasa al siguiente marco. [memoria/marco-2]
+  La página 3, en el marco 2, tiene el bit de uso encendido: la manecilla se lo apaga y sigue. [memoria/marco-2]
 8. La manecilla mira el marco 0 (30 ms)
-  La página 1, en el marco 0, está sucia, y antes se busca una limpia: la manecilla pasa de largo sin tocar nada.
+  La página 1, en el marco 0, está sucia, y antes se busca una limpia: la manecilla pasa de largo sin tocar nada. [manecilla]
 9. La manecilla mira el marco 1 (30 ms)
   La página 2, en el marco 1, ni se ha usado desde la última pasada ni está sucia: la manecilla la elige. [memoria/marco-1]
   La página 2 está limpia: el disco ya tiene una copia igual, así que el marco 1 queda libre sin escribir nada. [memoria/marco-1]
@@ -69,14 +69,14 @@ La que mira el bit de modificada echa la 2, que sale sin escribir nada. La otra 
     Guarda las páginas que no están en memoria. Leer o escribir en él una página cuesta 10 ms, y un acceso a memoria, 100 ns.
     Leer o escribir una página: 10 ms
     disco/a-1 · Copia de la página 1: Le falta 1 escritura
-      Se ha escrito en la página después de traerla, y lo escrito solo está en la memoria. Llegará aquí cuando la página salga de su marco.
+      Lo último que se ha escrito en la página solo está en el marco 0. Llegará aquí cuando la página salga de él.
     disco/a-2 · Copia de la página 2: Al día
       Tiene todo lo que se ha escrito en la página.
     disco/a-3 · Copia de la página 3: Al día
       Tiene todo lo que se ha escrito en la página.
     disco/a-4 · Copia de la página 4: Al día
       Tiene todo lo que se ha escrito en la página.
-  proceso-a · Proceso A: Le toca, 4 de 6 peticiones
+  proceso-a · Proceso A: Espera su página, 4 de 6 peticiones
     Las próximas páginas que pedirá son la 1 y la 2.
     posee → memoria/marco-0: Su página 1 está en este marco.
     posee → memoria/marco-2: Su página 3 está en este marco.
@@ -131,11 +131,11 @@ La que mira el bit de modificada echa la 2, que sale sin escribir nada. La otra 
 1. Pide la página 4 (30 ms)
   La página 4 no está en memoria: fallo de página. No queda ningún marco libre, así que otra página tiene que salir. [cuentas, proceso-a/peticion-4]
 2. La manecilla mira el marco 0 (30 ms)
-  La página 1, en el marco 0, tiene el bit de uso encendido: la manecilla se lo apaga y pasa al siguiente marco. [memoria/marco-0]
+  La página 1, en el marco 0, tiene el bit de uso encendido: la manecilla se lo apaga y sigue. [memoria/marco-0]
 3. La manecilla mira el marco 1 (30 ms)
-  La página 2, en el marco 1, tiene el bit de uso encendido: la manecilla se lo apaga y pasa al siguiente marco. [memoria/marco-1]
+  La página 2, en el marco 1, tiene el bit de uso encendido: la manecilla se lo apaga y sigue. [memoria/marco-1]
 4. La manecilla mira el marco 2 (30 ms)
-  La página 3, en el marco 2, tiene el bit de uso encendido: la manecilla se lo apaga y pasa al siguiente marco. [memoria/marco-2]
+  La página 3, en el marco 2, tiene el bit de uso encendido: la manecilla se lo apaga y sigue. [memoria/marco-2]
 5. La manecilla mira el marco 0 (40 ms)
   La página 1, en el marco 0, tiene el bit de uso apagado: la manecilla la elige. [memoria/marco-0]
   La página 1 está sucia: se escribe en el disco antes de dejar libre el marco 0. [memoria/marco-0, disco/a-1, disco, cuentas]

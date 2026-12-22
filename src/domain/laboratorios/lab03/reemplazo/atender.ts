@@ -5,7 +5,7 @@
  */
 import { tirarEntero } from '#dominio/azar/azar.ts';
 import type { Transicion } from '#dominio/laboratorios/nucleo/motor.ts';
-import { avanzarTurno, futuro, quienPide } from './planificador.ts';
+import { avanzarTurno, esperaAReanudarse, futuro, quienPide } from './planificador.ts';
 import type {
   Atendida,
   EstadoDeReemplazo,
@@ -56,7 +56,7 @@ const sumarEscritura = (escrituras: EstadoDeReemplazo['escrituras'], clave: stri
 });
 
 /** Si el disco tiene una copia de la página: la que escribió al echarla o, desde el principio, todas. */
-const tieneCopia = ({ disco, configuracion }: EstadoDeReemplazo, clave: string): boolean =>
+export const tieneCopia = ({ disco, configuracion }: EstadoDeReemplazo, clave: string): boolean =>
   disco[clave] !== undefined || configuracion.primeraVez === 'disco';
 
 /** Saca una página de su marco: si está sucia la escribe en el disco, y si está limpia la tira. */
@@ -85,7 +85,10 @@ function soltar(estado: EstadoDeReemplazo, indice: number, marco: Marco): Paso {
       estado: {
         ...estado,
         marcos,
-        cuentas: { ...cuentas, escriturasPerdidas: cuentas.escriturasPerdidas + 1 },
+        cuentas: {
+          ...cuentas,
+          escriturasPerdidas: cuentas.escriturasPerdidas + marco.version - (estado.disco[clave] ?? 0),
+        },
       },
       sucesos: [{ tipo: 'descartada', pagina, marco: indice, como: 'perdiendo-lo-escrito' }],
     };
@@ -100,7 +103,8 @@ function soltar(estado: EstadoDeReemplazo, indice: number, marco: Marco): Paso {
  */
 function liberarFueraDeVentana(estado: EstadoDeReemplazo, nombre: string): Paso {
   const proceso = estado.procesos.find((uno) => uno.nombre === nombre);
-  if (proceso === undefined) return { estado, sucesos: [] };
+  if (proceso === undefined || estado.configuracion.politica !== 'conjunto-de-trabajo')
+    return { estado, sucesos: [] };
   const limite = proceso.tiempo - estado.ventana;
   return estado.marcos.reduce<Paso>(
     (paso, marco, indice) => {
@@ -119,26 +123,32 @@ function liberarFueraDeVentana(estado: EstadoDeReemplazo, nombre: string): Paso 
   );
 }
 
-/** Apunta la petición como atendida y, con el conjunto de trabajo, suelta lo que ha salido de la ventana. */
+/** Apunta la petición como atendida y cuántos marcos quedan ocupados. */
 function terminar(
   estado: EstadoDeReemplazo,
   atendida: Atendida,
   sucesos: readonly SucesoDeReemplazo[],
 ): Paso {
-  const conAtendida = { ...estado, atendidas: [...estado.atendidas, atendida] };
-  const liberado =
-    estado.configuracion.politica === 'conjunto-de-trabajo'
-      ? liberarFueraDeVentana(conAtendida, atendida.proceso)
-      : { estado: conAtendida, sucesos: [] };
-  const ocupados = liberado.estado.marcos.filter((marco) => marco !== null).length;
-  const { cuentas } = liberado.estado;
+  const ocupados = estado.marcos.filter((marco) => marco !== null).length;
+  const { cuentas } = estado;
   return {
-    estado: { ...liberado.estado, cuentas: { ...cuentas, ocupacion: cuentas.ocupacion + ocupados } },
-    sucesos: [...sucesos, ...liberado.sucesos],
+    estado: {
+      ...estado,
+      atendidas: [...estado.atendidas, atendida],
+      cuentas: { ...cuentas, ocupacion: cuentas.ocupacion + ocupados },
+    },
+    sucesos,
   };
 }
 
-/** Empieza una petición: si la página está en memoria es un acierto y se atiende entera. */
+/**
+ * Empieza una petición: si la página está en memoria es un acierto y se atiende entera.
+ *
+ * Con el conjunto de trabajo, contar la petición nueva puede sacar de la ventana una página del mismo
+ * proceso. En un fallo esa página se suelta antes de buscar marco: si no, la memoria parecería llena y se
+ * echaría una del conjunto de otro proceso, que es lo que Denning quiere evitar (p. 329). En un acierto se
+ * suelta después, porque la que sale de la ventana puede ser la misma que se está pidiendo.
+ */
 function empezar(estado: EstadoDeReemplazo, indice: number, peticion: PeticionEnCurso): Paso {
   const instante = estado.instante + 1;
   const procesos = estado.procesos.map((proceso, posicion) =>
@@ -180,19 +190,31 @@ function empezar(estado: EstadoDeReemplazo, indice: number, peticion: PeticionEn
         nsUtiles: cuentas.nsUtiles + configuracion.nsMemoria,
       },
     };
+    const liberado = liberarFueraDeVentana(atendido, peticion.proceso);
     return terminar(
-      atendido,
+      liberado.estado,
       { ...peticion, resultado: 'acierto', origen: 'memoria', expulsada: null, instante },
-      [{ tipo: 'acierto', pagina, orden: peticion.orden, marco: enMemoria, escritura: peticion.escritura }],
+      [
+        { tipo: 'acierto', pagina, orden: peticion.orden, marco: enMemoria, escritura: peticion.escritura },
+        ...liberado.sucesos,
+      ],
     );
   }
-  const libre = estado.marcos.indexOf(null);
+  const liberado = liberarFueraDeVentana(base, peticion.proceso);
+  const libre = liberado.estado.marcos.indexOf(null);
   const comun = { peticion, instante, vuelta: 1, examinados: 0, expulsada: null };
   const enCurso: FalloEnCurso =
     libre < 0 ? { ...comun, fase: 'elegir', marco: null } : { ...comun, fase: 'cargar', marco: libre };
   return {
-    estado: { ...base, enCurso, cuentas: { ...cuentas, fallos: cuentas.fallos + 1 } },
-    sucesos: [{ tipo: 'fallo', pagina, orden: peticion.orden, libre: libre < 0 ? null : libre }],
+    estado: {
+      ...liberado.estado,
+      enCurso,
+      cuentas: { ...liberado.estado.cuentas, fallos: cuentas.fallos + 1 },
+    },
+    sucesos: [
+      ...liberado.sucesos,
+      { tipo: 'fallo', pagina, orden: peticion.orden, libre: libre < 0 ? null : libre },
+    ],
   };
 }
 
@@ -263,7 +285,8 @@ function eleccionDirecta(
         const posicion = proximas.findIndex(
           ({ proceso, pagina }) => proceso === marco.proceso && pagina === marco.pagina,
         );
-        return posicion < 0 ? Number.POSITIVE_INFINITY : posicion;
+        if (posicion >= 0) return posicion;
+        return esperaAReanudarse(estado, marco) ? Number.MAX_SAFE_INTEGER : Number.POSITIVE_INFINITY;
       };
       const indice = preferido(
         marcos,
@@ -272,9 +295,10 @@ function eleccionDirecta(
       );
       const marco = marcos[indice];
       const falta = marco === null || marco === undefined ? Number.POSITIVE_INFINITY : cuando(marco);
-      return Number.isFinite(falta)
-        ? { indice, motivo: 'tarda-mas-en-volver', vuelveEn: falta + 1, estado }
-        : { indice, motivo: 'no-vuelve', vuelveEn: null, estado };
+      if (falta === Number.POSITIVE_INFINITY) return { indice, motivo: 'no-vuelve', vuelveEn: null, estado };
+      return falta === Number.MAX_SAFE_INTEGER
+        ? { indice, motivo: 'espera-a-reanudarse', vuelveEn: null, estado }
+        : { indice, motivo: 'tarda-mas-en-volver', vuelveEn: falta + 1, estado };
     }
     case 'azar': {
       const { valor, azar } = tirarEntero(estado.azar, 0, marcos.length - 1);
@@ -340,7 +364,16 @@ function pasoDelRelojConEscritura(estado: EstadoDeReemplazo, fallo: FalloPorEleg
   if (buscaLimpia) {
     return {
       estado: { ...estado, manecilla, enCurso },
-      sucesos: [{ tipo: 'pasa-de-largo', pagina, marco: indice, uso: marco.uso, sucia: marco.sucia }],
+      sucesos: [
+        {
+          tipo: 'pasa-de-largo',
+          pagina,
+          marco: indice,
+          uso: marco.uso,
+          sucia: marco.sucia,
+          avanza: manecilla !== indice,
+        },
+      ],
     };
   }
   return {
@@ -429,7 +462,11 @@ export function hastaTerminar(inicio: Paso): Paso {
     estado = paso.estado;
     sucesos.push(...paso.sucesos);
   }
-  return { estado, sucesos };
+  const avanza = estado.manecilla !== inicio.estado.manecilla;
+  return {
+    estado,
+    sucesos: sucesos.map((suceso) => (suceso.tipo === 'pasa-de-largo' ? { ...suceso, avanza } : suceso)),
+  };
 }
 
 export function peticionEntera(estado: EstadoDeReemplazo): Paso {

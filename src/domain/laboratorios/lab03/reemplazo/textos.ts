@@ -2,7 +2,7 @@
  * Lo que la mesa cuenta con palabras: qué va a hacer cada acción y qué ha pasado en cada suceso.
  */
 import type { Narracion } from '#dominio/laboratorios/nucleo/motor.ts';
-import { duracion } from '../comun/numeros.ts';
+import { duracion, unaOVarias } from '../comun/numeros.ts';
 import { esReloj } from './atender.ts';
 import { quienPide } from './planificador.ts';
 import type {
@@ -23,6 +23,7 @@ export const idDeMarco = (indice: number): string => `memoria/marco-${indice}`;
 export const idDeUso = (indice: number): string => `${idDeMarco(indice)}/bit-de-uso`;
 export const idDeModificada = (indice: number): string => `${idDeMarco(indice)}/bit-de-modificada`;
 export const idDeCopia = ({ proceso, pagina }: Pagina): string => `disco/${proceso.toLowerCase()}-${pagina}`;
+export const idDeConjunto = (nombre: string): string => `${idDeProceso(nombre)}/conjunto-de-trabajo`;
 export const idDePeticion = (proceso: string, orden: number): string =>
   `${idDeProceso(proceso)}/peticion-${orden}`;
 
@@ -38,7 +39,7 @@ export const laPagina = ({ proceso, pagina, conProceso }: PaginaNombrada): strin
 export const susUltimas = (cuantas: number): string =>
   cuantas === 1 ? 'su última petición' : `sus últimas ${cuantas} peticiones`;
 
-const mayuscula = (texto: string): string => texto.charAt(0).toUpperCase() + texto.slice(1);
+export const mayuscula = (texto: string): string => texto.charAt(0).toUpperCase() + texto.slice(1);
 
 const NOMBRES_DE_POLITICA: Readonly<Record<Politica, string>> = {
   fifo: 'FIFO',
@@ -110,21 +111,23 @@ const NO_PROCEDE: Readonly<Record<MotivoDeNoProcede, (proceso: string) => string
 };
 
 const MOTIVOS: Readonly<
-  Record<MotivoDeVictima, (pagina: string, marco: number, vuelveEn: number | null) => string>
+  Record<MotivoDeVictima, (pagina: PaginaNombrada, marco: number, vuelveEn: number | null) => string>
 > = {
-  'entro-antes': (pagina, marco) => `Sale ${pagina}, del marco ${marco}: es la que entró antes.`,
+  'entro-antes': (pagina, marco) => `Sale ${laPagina(pagina)}, del marco ${marco}: es la que entró antes.`,
   'lleva-mas-sin-usarse': (pagina, marco) =>
-    `Sale ${pagina}, del marco ${marco}: es la que lleva más tiempo sin usarse.`,
+    `Sale ${laPagina(pagina)}, del marco ${marco}: es la que lleva más tiempo sin usarse.`,
   'tarda-mas-en-volver': (pagina, marco, vuelveEn) =>
-    `Sale ${pagina}, del marco ${marco}: de las que hay en memoria, es la que más tarda en volver a pedirse, dentro de ${vuelveEn ?? 0} peticiones.`,
-  'no-vuelve': (pagina, marco) => `Sale ${pagina}, del marco ${marco}: no se va a volver a pedir.`,
-  'al-azar': (pagina, marco) => `Sale ${pagina}, del marco ${marco}, elegida al azar.`,
+    `Sale ${laPagina(pagina)}, del marco ${marco}: de las que hay en memoria, es la que más tarda en volver a pedirse, dentro de ${unaOVarias(vuelveEn ?? 0, 'petición', 'peticiones')}.`,
+  'no-vuelve': (pagina, marco) => `Sale ${laPagina(pagina)}, del marco ${marco}: no se va a volver a pedir.`,
+  'espera-a-reanudarse': (pagina, marco) =>
+    `Sale ${laPagina(pagina)}, del marco ${marco}: no se volverá a pedir mientras ${pagina.proceso} siga suspendido.`,
+  'al-azar': (pagina, marco) => `Sale ${laPagina(pagina)}, del marco ${marco}, elegida al azar.`,
   'bit-de-uso-apagado': (pagina, marco) =>
-    `${mayuscula(pagina)}, en el marco ${marco}, tiene el bit de uso apagado: la manecilla la elige.`,
+    `${mayuscula(laPagina(pagina))}, en el marco ${marco}, tiene el bit de uso apagado: la manecilla la elige.`,
   'sin-uso-y-limpia': (pagina, marco) =>
-    `${mayuscula(pagina)}, en el marco ${marco}, ni se ha usado desde la última pasada ni está sucia: la manecilla la elige.`,
+    `${mayuscula(laPagina(pagina))}, en el marco ${marco}, ni se ha usado desde la última pasada ni está sucia: la manecilla la elige.`,
   'sin-uso-y-sucia': (pagina, marco) =>
-    `${mayuscula(pagina)}, en el marco ${marco}, no se ha usado desde la última pasada, aunque está sucia: la manecilla la elige.`,
+    `${mayuscula(laPagina(pagina))}, en el marco ${marco}, no se ha usado desde la última pasada, aunque está sucia: la manecilla la elige.`,
 };
 
 function porQuePasaDeLargo(uso: boolean, sucia: boolean): string {
@@ -154,16 +157,17 @@ export function narrar(suceso: SucesoDeReemplazo): Narracion {
     }
     case 'segunda-oportunidad':
       return {
-        texto: `${mayuscula(laPagina(suceso.pagina))}, en el marco ${suceso.marco}, tiene el bit de uso encendido: la manecilla se lo apaga y pasa al siguiente marco.`,
+        texto: `${mayuscula(laPagina(suceso.pagina))}, en el marco ${suceso.marco}, tiene el bit de uso encendido: la manecilla se lo apaga y sigue.`,
         piezas: [idDeMarco(suceso.marco)],
       };
     case 'pasa-de-largo':
       return {
         texto: `${mayuscula(laPagina(suceso.pagina))}, en el marco ${suceso.marco}, ${porQuePasaDeLargo(suceso.uso, suceso.sucia)}: la manecilla pasa de largo sin tocar nada.`,
+        piezas: suceso.avanza ? ['manecilla'] : [],
       };
     case 'victima':
       return {
-        texto: MOTIVOS[suceso.motivo](laPagina(suceso.pagina), suceso.marco, suceso.vuelveEn),
+        texto: MOTIVOS[suceso.motivo](suceso.pagina, suceso.marco, suceso.vuelveEn),
         piezas: [idDeMarco(suceso.marco)],
       };
     case 'escrita-en-disco':
@@ -195,7 +199,7 @@ export function narrar(suceso: SucesoDeReemplazo): Narracion {
     case 'liberada':
       return {
         texto: `${mayuscula(laPagina(suceso.pagina))} no está entre las que ha usado el proceso ${suceso.pagina.proceso} en ${susUltimas(suceso.ventana)}: sale del conjunto de trabajo y deja libre el marco ${suceso.marco}.`,
-        piezas: [idDeMarco(suceso.marco), idDeProceso(suceso.pagina.proceso)],
+        piezas: [idDeMarco(suceso.marco), idDeConjunto(suceso.pagina.proceso)],
       };
     case 'suspendido':
       return {

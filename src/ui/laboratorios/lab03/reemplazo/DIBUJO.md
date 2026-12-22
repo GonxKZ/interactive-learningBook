@@ -62,7 +62,7 @@ Los resortes se interrumpen si el lector da otro paso. Con movimiento reducido e
 
 ## Medidas
 
-**1.440 px**, doble página con 1.120 px útiles. Carretes de 72 px en el margen, pautado de 880 px y rueda o columna de pinzas de 168 px. Hilos cada 40 px con uno a seis; cada 18 px en `todo-el-dia-moviendo-paginas`, con dieciséis. Tira de 20 px (10 px con dieciséis), nudos de 12 px (8 px), peticiones cada 56 px (18 px con cuarenta y ocho). En las comparaciones, los dos pautados van uno encima del otro y comparten el eje del tiempo: así los nudos coinciden en vertical y solo cambian las tiras. Con reloj, la rueda mide 168 px de lado.
+**1440 px**, doble página con 1120 px útiles. Carretes de 72 px en el margen, pautado de 880 px y rueda o columna de pinzas de 168 px. Hilos cada 40 px con uno a seis; cada 18 px en `todo-el-dia-moviendo-paginas`, con dieciséis. Tira de 20 px (10 px con dieciséis), nudos de 12 px (8 px), peticiones cada 56 px (18 px con cuarenta y ocho). En las comparaciones, los dos pautados van uno encima del otro y comparten el eje del tiempo: así los nudos coinciden en vertical y solo cambian las tiras. Con reloj, la rueda mide 168 px de lado.
 
 **320 px**, una página con 288 px útiles. Carretes de 40 px y pautado de 248 px con seis peticiones a la vista, 41 px cada una, que sigue al ahora; una miniatura de 24 px de alto encima enseña la historia entera y se arrastra. Hilos cada 44 px, que es también la zona táctil. Con dieciséis hilos se agrupan por proceso, cada grupo de 44 px con cuatro tiras de 8 px, y pulsar uno lo abre a tamaño completo. La rueda va debajo, de 200 px. Las comparaciones van una debajo de otra.
 

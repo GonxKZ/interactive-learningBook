@@ -1,19 +1,26 @@
 /**
- * Cómo escribe el libro los números que calcula un motor: millares con punto, decimales con coma y un
- * espacio antes de la unidad («1.024 bytes», «10,1 µs»). Ver `docs/guias/escribir-un-capitulo.md`.
+ * Cómo escribe el libro los números que calcula un motor: las cuatro cifras juntas y, desde cinco, los
+ * millares separados por un espacio fino; los decimales con coma y un espacio antes de la unidad
+ * («1024 bytes», «16 384 bytes», «10,1 µs»). Es la misma regla que `src/application/biblioteca/nombres.ts`.
  */
 
-/** Entero con los millares separados por punto: «25.600». */
-export function conPuntos(entero: number): string {
+const ESPACIO_FINO = '\u202F';
+
+/** Un entero como se lee en el libro: «4096», «25 600». */
+export function enCifras(entero: number): string {
   const signo = entero < 0 ? '-' : '';
   const cifras = String(Math.abs(Math.trunc(entero)));
-  return signo + cifras.replace(/\B(?=(?:\d{3})+$)/gu, '.');
+  return signo + (cifras.length < 5 ? cifras : cifras.replace(/\B(?=(?:\d{3})+$)/gu, ESPACIO_FINO));
 }
+
+/** «1 fallo», «12 000 fallos». */
+export const unaOVarias = (cuantas: number, singular: string, plural: string): string =>
+  `${enCifras(cuantas)} ${cuantas === 1 ? singular : plural}`;
 
 /** Número con `decimales` cifras tras la coma: «10,1». */
 export function conComa(numero: number, decimales: number): string {
   const [entera = '0', fraccion] = numero.toFixed(decimales).split('.');
-  const conMillares = conPuntos(Number(entera));
+  const conMillares = enCifras(Number(entera));
   return fraccion === undefined ? conMillares : `${conMillares},${fraccion}`;
 }
 
@@ -26,7 +33,7 @@ const UNIDADES = [
 /** Nanosegundos en la unidad que deja entre una y tres cifras enteras: «100 ns», «10,1 µs», «2 s». */
 export function duracion(nanosegundos: number): string {
   const unidad = UNIDADES.find(({ desde }) => nanosegundos >= desde);
-  if (unidad === undefined) return `${conPuntos(nanosegundos)} ns`;
+  if (unidad === undefined) return `${enCifras(nanosegundos)} ns`;
   return `${conComa(nanosegundos / unidad.desde, 1).replace(/,0$/u, '')} ${unidad.nombre}`;
 }
 

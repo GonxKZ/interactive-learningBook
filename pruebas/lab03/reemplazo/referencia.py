@@ -96,21 +96,24 @@ def con_reloj(marcos: int, peticiones: list[Peticion], mira_la_escritura: bool):
 
 
 def con_conjunto_de_trabajo(marcos: int, peticiones: list[Peticion], ventana: int):
-    """Tras cada petición, el proceso que la ha hecho solo conserva las páginas de sus últimas `ventana`."""
+    """En memoria solo están las páginas de las últimas `ventana` peticiones de cada proceso.
+
+    Al fallar, el proceso suelta primero lo que ya no es suyo; solo si aun así no hay sitio se echa la página
+    que lleva más tiempo sin usarse, sea de quien sea.
+    """
     residentes: dict[int, bool] = {}
     pedidas: list[int] = []
     for pagina, escribe in peticiones:
         proceso = pagina // 100
         acierto = pagina in residentes
-        sale, guardadas = None, 0
+        pedidas.append(pagina)
+        suyas = [una for una in pedidas if una // 100 == proceso][-ventana:]
+        guardadas = sum([residentes.pop(una) for una in list(residentes) if una // 100 == proceso and una not in suyas])
+        sale = None
         if not acierto and len(residentes) == marcos:
             sale = min(residentes, key=lambda una: len(pedidas) - 1 - pedidas[::-1].index(una))
             guardadas += residentes.pop(sale)
-        pedidas.append(pagina)
         residentes[pagina] = residentes.get(pagina, False) or escribe
-        suyas = [una for una in pedidas if una // 100 == proceso][-ventana:]
-        for otra in [una for una in residentes if una // 100 == proceso and una not in suyas]:
-            guardadas += residentes.pop(otra)
         yield acierto, sale, guardadas, sorted(residentes)
 
 

@@ -79,7 +79,7 @@ Escribe tus propias peticiones, cambia la política y los marcos, suspende proce
     Guarda las páginas que no están en memoria. Leer o escribir en él una página cuesta 10 ms, y un acceso a memoria, 100 ns.
     Leer o escribir una página: 10 ms
     disco/a-1 · Copia de la página 1 de A: Le falta 1 escritura
-      Se ha escrito en la página después de traerla, y lo escrito solo está en la memoria. Llegará aquí cuando la página salga de su marco.
+      Lo último que se ha escrito en la página solo está en el marco 0. Llegará aquí cuando la página salga de él.
     disco/a-2 · Copia de la página 2 de A: Al día
       Tiene todo lo que se ha escrito en la página.
     disco/a-3 · Copia de la página 3 de A: Al día
@@ -89,7 +89,7 @@ Escribe tus propias peticiones, cambia la política y los marcos, suspende proce
     disco/b-2 · Copia de la página 2 de B: Al día
       Tiene todo lo que se ha escrito en la página.
     disco/b-4 · Copia de la página 4 de B: Le falta 1 escritura
-      Se ha escrito en la página después de traerla, y lo escrito solo está en la memoria. Llegará aquí cuando la página salga de su marco.
+      Lo último que se ha escrito en la página solo está en el marco 3. Llegará aquí cuando la página salga de él.
   proceso-a · Proceso A: Le toca, 2 de 4 peticiones
     Las próximas páginas que pedirá son la 3 y la 1.
     posee → memoria/marco-0: Su página 1 está en este marco.

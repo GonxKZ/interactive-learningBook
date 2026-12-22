@@ -15,6 +15,7 @@
 import type { Acceso } from './recurso.ts';
 import type { IdRecurso } from '../compartido/identificadores.ts';
 import { originalesDeLasCopias } from './copias.ts';
+import { FAMILIAS_ANADIDAS } from './original.ts';
 import type { FamiliaDeLicencia, ObraOriginal } from './original.ts';
 
 const GRATUITA_EN_PARTE: ReadonlySet<string> = new Set([
@@ -41,6 +42,7 @@ const FAMILIAS_ABIERTAS: ReadonlySet<FamiliaDeLicencia> = new Set<FamiliaDeLicen
   'GNU GPL / GFDL',
   'MIT',
   'MIT / Apache-2.0 Dual',
+  ...FAMILIAS_ANADIDAS,
 ]);
 
 /** Lo que la tabla puede decidir. Que una obra sea de origen o comercial lo dice el catálogo. */

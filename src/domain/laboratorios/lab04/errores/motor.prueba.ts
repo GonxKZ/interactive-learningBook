@@ -389,21 +389,21 @@ describe('lo que siempre se cumple', () => {
   });
 
   it.each<[EleccionDeProteccion]>([[NADA], [MSAN], [CHERI]])(
-    'una doble liberación rompe el reparto con %j, y deja de exigirse antes de romperse',
+    'una doble liberación rompe el reparto con %j, y se exige hasta que un byte tiene dos dueños',
     (eleccion) => {
       const doble = [pide('a'), libera('a'), libera('a')];
       const roto = alFinal([eleccion], ...doble);
-      expect([unDueno?.exigible?.(roto), unDueno?.seCumple(roto)]).toEqual([false, true]);
+      expect([unDueno?.exigible?.(roto), unDueno?.seCumple(roto)]).toEqual([true, true]);
       const uno = alFinal([eleccion], ...doble, pide('b'));
-      expect([unDueno?.exigible?.(uno), unDueno?.seCumple(uno)]).toEqual([false, true]);
+      expect([unDueno?.exigible?.(uno), unDueno?.seCumple(uno)]).toEqual([true, true]);
       const dos = alFinal([eleccion], ...doble, pide('b'), pide('c'));
       expect([unDueno?.exigible?.(dos), unDueno?.seCumple(dos)]).toEqual([false, false]);
     },
   );
 
-  it('un enlace que lleva fuera también deja la lista rota', () => {
+  it('un enlace que lleva fuera estropea la lista, pero todavía nadie comparte un byte', () => {
     const estado = alFinal([NADA], pide('a'), libera('a'), escribe('a', 0, 255));
-    expect(unDueno?.exigible?.(estado)).toBe(false);
+    expect([unDueno?.exigible?.(estado), unDueno?.seCumple(estado)]).toEqual([true, true]);
   });
 
   it('aunque la lista vuelva a parecer sana, un sitio puede estar ya repetido', () => {

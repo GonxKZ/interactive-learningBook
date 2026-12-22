@@ -255,7 +255,7 @@ export const escenariosDeErrores: readonly [Escena, ...Escena[]] = [
     id: 'un-byte-de-mas',
     titulo: 'Un byte de más',
     invitacion:
-      '«capas de tierra y piedra» tiene 24 letras y su bloque, 24 bytes. Falta sitio para el cero del final. Mira en qué byte cae y para qué servía ese byte.',
+      'El texto «capas de tierra y piedra» tiene 24 letras, y su bloque, 24 bytes. Falta sitio para el cero del final. Mira en qué byte cae y para qué servía ese byte.',
     configuracion: con(UN_BYTE, NADA),
     comparar: { rotulos: ['Sin protección', 'AddressSanitizer'], configuracion: con(UN_BYTE, ASAN) },
     horizonte: UN_BYTE.length,
@@ -318,8 +318,8 @@ export const escenariosDeErrores: readonly [Escena, ...Escena[]] = [
       opciones: ['Los dos', 'Solo AddressSanitizer', 'Solo CHERI', 'Ninguno'],
       segun: 'las-dos-historias',
       correcta: ([asan, cheri]) => (haParado(asan) ? (haParado(cheri) ? 0 : 1) : haParado(cheri) ? 2 : 3),
-      explicacion: () =>
-        'La sombra contesta si esa dirección se puede tocar, y se puede: es un byte de `b`, que está vivo. No sabe por qué puntero se ha llegado. La capacidad de `a` sí lleva escrito dónde acaba su bloque, y ese byte queda fuera.',
+      explicacion: ([, cheri]) =>
+        `La sombra contesta si esa dirección se puede tocar, y se puede: es un byte de \`b\`, que está vivo. No sabe por qué puntero se ha llegado. La capacidad de \`a\` sí lleva escrito dónde acaba su bloque. Ese byte queda fuera, y CHERI para en la línea ${numero(paradas(cheri)[0] ?? 0)}.`,
     },
   },
   {
@@ -339,8 +339,8 @@ export const escenariosDeErrores: readonly [Escena, ...Escena[]] = [
       opciones: ['En las dos historias', 'Solo con cuarentena', 'Solo sin cuarentena', 'En ninguna'],
       segun: 'las-dos-historias',
       correcta: ([llena, vacia]) => (haParado(llena) ? (haParado(vacia) ? 0 : 1) : haParado(vacia) ? 2 : 3),
-      explicacion: () =>
-        'La sombra solo dice cómo está ese sitio ahora. Si ya es de otro bloque, está bien tocarlo. La cuarentena retrasa ese momento: mientras el bloque viejo espera, cualquier acceso a él se ve. La de verdad también se acaba llenando, y entonces los más viejos salen.',
+      explicacion: ([llena]) =>
+        `La sombra solo dice cómo está ese sitio ahora. Si ya es de otro bloque, está bien tocarlo. La cuarentena retrasa ese momento: mientras el bloque viejo espera, cualquier acceso a él se ve, y aquí para en la línea ${numero(paradas(llena)[0] ?? 0)}. La de verdad también se acaba llenando, y entonces los más viejos salen.`,
     },
   },
   {
@@ -380,8 +380,8 @@ export const escenariosDeErrores: readonly [Escena, ...Escena[]] = [
       opciones: ['Ninguno', 'Uno', 'Los dos'],
       segun: 'esta-historia',
       correcta: ([final]) => cuantosVivos(final),
-      explicacion: () =>
-        'Al soltar las dos variables, a cada bloque todavía lo sujeta el otro, y ninguna cuenta llega a cero. Nadie más puede llegar a ellos. LeakSanitizer los encuentra porque no mira las cuentas: busca qué bloques se alcanzan desde las variables. Si el enlace de vuelta no cuenta, los dos se liberan.',
+      explicacion: ([final]) =>
+        `${['No queda ninguno', 'Queda uno', 'Quedan los dos'][cuantosVivos(final)] ?? ''}. Al soltar las dos variables, a cada bloque todavía lo sujeta el otro, y ninguna cuenta llega a cero. Nadie más puede llegar a ellos. LeakSanitizer los encuentra porque no mira las cuentas: busca qué bloques se alcanzan desde las variables. Si el enlace de vuelta no cuenta, los dos se liberan.`,
     },
   },
   {
@@ -431,11 +431,8 @@ export const escenariosDeErrores: readonly [Escena, ...Escena[]] = [
           estado.puestos.every(({ respuestas }) => respuestas.length === 0);
         return acepta(vuelve) ? (acepta(retira) ? 0 : 1) : acepta(retira) ? 2 : 3;
       },
-      explicacion: () =>
-        'Después de dos liberaciones, un contador de un bit vale lo mismo que al principio, y el handle de `a` parece recién hecho. Con 16 bits hacen falta 65 536 liberaciones del mismo hueco. Retirarlo cuesta un hueco y quita el problema.'.replace(
-          '65 536',
-          numero(2 ** 16),
-        ),
+      explicacion: ([, retira]) =>
+        `Después de dos liberaciones, un contador de un bit vale lo mismo que al principio, y el handle de \`a\` parece recién hecho. Con 16 bits hacen falta ${numero(2 ** 16)} liberaciones del mismo hueco. Retirarlo cuesta un hueco y quita el problema: en la segunda historia, la tabla se niega en la línea ${numero(retira.estado.puestos[0]?.respuestas[0]?.linea ?? 0)}.`,
     },
   },
   {
@@ -456,8 +453,8 @@ export const escenariosDeErrores: readonly [Escena, ...Escena[]] = [
       segun: 'las-dos-historias',
       correcta: ([limites, revoca]) =>
         haParado(limites) ? (haParado(revoca) ? 0 : 1) : haParado(revoca) ? 2 : 3,
-      explicacion: () =>
-        'Los límites dicen qué bytes puede tocar un puntero, y esos bytes son los mismos antes y después de liberar. Para el tiempo hace falta algo más: guardar lo liberado, buscar en toda la memoria las capacidades que llevan ahí y quitarles la etiqueta antes de volver a entregarlo.',
+      explicacion: ([, revoca]) =>
+        `Los límites dicen qué bytes puede tocar un puntero, y esos bytes son los mismos antes y después de liberar. Para el tiempo hace falta algo más: guardar lo liberado, buscar en toda la memoria las capacidades que llevan ahí y quitarles la etiqueta antes de volver a entregarlo. Así \`viejo\` se queda sin la suya, y el programa para en la línea ${numero(paradas(revoca)[0] ?? 0)}.`,
     },
   },
   {

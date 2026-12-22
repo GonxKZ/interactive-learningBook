@@ -7,6 +7,7 @@ import type { Cifra } from '#dominio/anatomia/anatomia.ts';
 import { crearAzar } from '#dominio/azar/azar.ts';
 import type { Azar } from '#dominio/azar/azar.ts';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
+import { haCambiado } from '#dominio/laboratorios/nucleo/motor.ts';
 import type {
   Motor,
   Narracion,
@@ -103,7 +104,17 @@ export type SucesoDeAccesos =
       /** Carriles del warp 0 que piden otra dirección que antes. */
       readonly cambiados: readonly number[];
     }
-  | { readonly tipo: 'pintado'; readonly carril: number; readonly direccion: number }
+  | {
+      readonly tipo: 'pintado';
+      readonly carril: number;
+      readonly direccion: number;
+      /** Si la lectura tenía más cargas, que desaparecen. */
+      readonly quedaSola: boolean;
+      /** Si ya se había mirado alguna línea: lo que había en la L2 se pierde. */
+      readonly empezada: boolean;
+      /** Las piezas que dejan de verse como estaban, además del carril. */
+      readonly cambian: readonly IdPieza[];
+    }
   | { readonly tipo: 'ya-lo-pedia'; readonly carril: number; readonly direccion: number }
   | { readonly tipo: 'espera'; readonly motivo: keyof typeof ESPERAS }
   | { readonly tipo: 'rechazado'; readonly motivo: string };
@@ -389,9 +400,21 @@ function pintar(estado: EstadoDeAccesos, carril: number, direccion: number): Pas
   if (antes === direccion) return { estado, sucesos: [{ tipo: 'ya-lo-pedia', carril, direccion }] };
   const direcciones = peticion.direcciones.map((suya, otro) => (otro === carril ? direccion : suya));
   const pintada: Peticion = { warp: 0, campo: null, bytes: peticion.bytes, direcciones };
+  const despues = empezar(estado, { tipo: 'a-mano' }, [pintada], estado.azar);
+  // Si el byte nuevo cae en el mismo sector, el sector se queda como estaba y no hay que señalarlo.
+  const tocadas = new Set<IdPieza>(['carga', idSector(sectorDe(antes)), idSector(sectorDe(direccion))]);
   return {
-    estado: empezar(estado, { tipo: 'a-mano' }, [pintada], estado.azar),
-    sucesos: [{ tipo: 'pintado', carril, direccion }],
+    estado: despues,
+    sucesos: [
+      {
+        tipo: 'pintado',
+        carril,
+        direccion,
+        quedaSola: estado.peticiones.length > 1,
+        empezada: estado.miradas > 0 || estado.traidos.length > 0,
+        cambian: [...tocadas].filter((id) => haCambiado(examinar(estado, id), examinar(despues, id))),
+      },
+    ],
   };
 }
 
@@ -528,11 +551,15 @@ function narrar(suceso: SucesoDeAccesos): Narracion {
         texto: contarLectura(suceso.lectura, suceso.warps),
         piezas: suceso.cambiados.map((carril) => idCarril(0, carril)),
       };
-    case 'pintado':
+    case 'pintado': {
+      const sector = sectorDe(suceso.direccion);
+      const sola = suceso.quedaSola ? ' De la lectura queda solo esta carga.' : '';
+      const otraVez = suceso.empezada ? ' Se empieza de nuevo, con la L2 vacía.' : '';
       return {
-        texto: `El carril ${suceso.carril} pide ahora el byte ${suceso.direccion}, que está en el sector ${sectorDe(suceso.direccion) % SECTORES_POR_LINEA} de la línea ${lineaDelSector(sectorDe(suceso.direccion))}.`,
-        piezas: [idCarril(0, suceso.carril), idSector(sectorDe(suceso.direccion))],
+        texto: `El carril ${suceso.carril} pide ahora el byte ${suceso.direccion}, que está en el sector ${sector % SECTORES_POR_LINEA} de la línea ${lineaDelSector(sector)}.${sola}${otraVez}`,
+        piezas: [idCarril(0, suceso.carril), ...suceso.cambian],
       };
+    }
     case 'ya-lo-pedia':
       return { texto: `El carril ${suceso.carril} ya pide el byte ${suceso.direccion}.` };
     case 'espera':

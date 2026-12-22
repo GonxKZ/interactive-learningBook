@@ -248,7 +248,7 @@ describe('lo que cambia el lector', () => {
     const estado = aplicar(iniciar(conPaso(1), 2), terminar);
     const pintar: AccionDeAccesos = { tipo: 'pintar', carril: 3, direccion: 300 };
     expect(narrar(estado, pintar)).toEqual([
-      'El carril 3 pide ahora el byte 300, que está en el sector 1 de la línea 2.',
+      'El carril 3 pide ahora el byte 300, que está en el sector 1 de la línea 2. De la lectura queda solo esta carga. Se empieza de nuevo, con la L2 vacía.',
     ]);
     const pintado = aplicar(estado, pintar);
     expect(pintado.origen).toEqual({ tipo: 'a-mano' });
@@ -306,9 +306,42 @@ describe('las piezas de los accesos', () => {
     expect(piezas(aplicar(dos, lanzar), mirar)[0]).toHaveLength(33);
     expect(piezas(aplicar(dos, lanzar), mirar)[1]).toEqual(['carga']);
     expect(piezas(estado, { tipo: 'leer', lectura: conPaso(8), warps: 1 })[0]).toHaveLength(31);
-    expect(piezas(estado, { tipo: 'pintar', carril: 2, direccion: 4 })).toEqual([
-      ['warp-0/carril-2', 'linea-0/sector-0'],
+  });
+
+  it('al mover un carril señala la lectura, que ya es otra, y solo los sectores que cambian', () => {
+    const mover = (carril: number, direccion: number): AccionDeAccesos => ({
+      tipo: 'pintar',
+      carril,
+      direccion,
+    });
+    const estado = iniciar(conPaso(16), 1);
+    expect(piezas(estado, mover(2, 4))).toEqual([
+      ['warp-0/carril-2', 'carga', 'linea-1/sector-0', 'linea-0/sector-0'],
     ]);
+    // Los bytes 896 y 900 están en el mismo sector, y el carril 28 sigue siendo el único que lo usa.
+    const paso8 = iniciar(conPaso(8), 1);
+    expect(piezas(paso8, mover(28, 900))).toEqual([['warp-0/carril-28', 'carga']]);
+    const movido = aplicar(paso8, mover(28, 900));
+    expect(piezas(movido, mover(28, 904))).toEqual([['warp-0/carril-28']]);
+    // Con el sector ya traído, sí cambia: vuelve a estar solo en la memoria.
+    expect(piezas(aplicar(movido, terminar), mover(28, 904))).toEqual([
+      ['warp-0/carril-28', 'carga', 'linea-7/sector-0'],
+    ]);
+  });
+
+  it('al mover un carril cuenta lo que se pierde, y solo si se pierde algo', () => {
+    const accion: AccionDeAccesos = { tipo: 'pintar', carril: 0, direccion: 4 };
+    const mueve = 'El carril 0 pide ahora el byte 4, que está en el sector 0 de la línea 0.';
+    const [sola, otraVez] = [
+      ' De la lectura queda solo esta carga.',
+      ' Se empieza de nuevo, con la L2 vacía.',
+    ];
+    const uno = iniciar(conPaso(8), 1);
+    expect(narrar(uno, accion)).toEqual([mueve]);
+    expect(narrar(iniciar(conPaso(8), 2), accion)).toEqual([mueve + sola]);
+    expect(narrar(aplicar(uno, mirar), accion)).toEqual([mueve + otraVez]);
+    // Al repetirla, todavía no se ha mirado ninguna línea, pero en la L2 hay sectores.
+    expect(narrar(aplicar(uno, terminar, repetir), accion)).toEqual([mueve + otraVez]);
   });
 
   it('un warp dice cuántos carriles tienen su dato, y uno que no ha lanzado, que no', () => {

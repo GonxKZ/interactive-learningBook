@@ -132,6 +132,12 @@ export const mito: z.ZodType<Mito> = z.strictObject({
 
 const cuantos = z.strictObject({ cuantos: z.number(), de: texto });
 const lugar = z.union([z.number(), prefijado('0x')]);
+const caso = z.strictObject({
+  cuando: texto,
+  pasa: texto,
+  recorrido: opcional(texto),
+  cita: opcional(cita),
+});
 
 const pieza: z.ZodType<Pieza> = exacto<Pieza>()(
   z.strictObject({
@@ -163,6 +169,7 @@ const pieza: z.ZodType<Pieza> = exacto<Pieza>()(
     familia: opcional(z.strictObject({ cuantas: z.number(), seDistinguenPor: texto })),
     cabida: opcional(z.tuple([cuantos], cuantos)),
     ocupa: opcional(z.strictObject({ regla: texto, desde: lugar, hasta: lugar })),
+    casos: opcional(z.array(caso)),
   }),
 );
 

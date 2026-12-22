@@ -16,7 +16,8 @@ const enElPrograma = (nombre: string, valor: string): Cifra => ({
 const lamina: Lamina = {
   id: 'lam-vida-de-un-bloque',
   titulo: 'De la petición a las páginas',
-  pregunta: '¿Quién hace cada cosa entre que un programa pide memoria y esa memoria vuelve al sistema operativo?',
+  pregunta:
+    '¿Quién hace cada cosa entre que un programa pide memoria y esa memoria vuelve al sistema operativo?',
   omite: [
     'No se ve cómo elige glibc entre los trozos que tiene libres. De eso trata el capítulo del asignador.',
     'La cabecera y los datos están dibujados a otra escala. En la memoria, ocho bytes junto a cien millones no se verían.',
@@ -120,8 +121,10 @@ const lamina: Lamina = {
       padre: 'biblioteca',
       nombre: '`realloc(p, bytes)`',
       categoria: 'norma',
-      queEs: 'Cambia el tamaño. Si al lado no hay sitio, pide otro trozo, copia lo que había y libera el viejo.',
-      porQue: 'Detrás del trozo puede haber otro, y ese no se puede apartar porque alguien tiene su dirección.',
+      queEs:
+        'Cambia el tamaño. Si al lado no hay sitio, pide otro trozo, copia lo que había y libera el viejo.',
+      porQue:
+        'Detrás del trozo puede haber otro, y ese no se puede apartar porque alguien tiene su dirección.',
       sinElla: 'Habría que escribir a mano las tres cosas, pedir, copiar y liberar.',
       detalle: ['Si no consigue memoria devuelve un nulo y el trozo viejo sigue como estaba.'],
       cita: norma('§7.24.3.7, párr. 2 y 3'),
@@ -163,7 +166,8 @@ const lamina: Lamina = {
       nombre: 'El trozo',
       categoria: 'implementacion',
       queEs: 'Los bytes que te ha dado `malloc` y, delante, los que se guarda para él.',
-      porQue: 'Existe desde que lo pides hasta que lo liberas, y no depende de ninguna función ni de ningún bloque de llaves.',
+      porQue:
+        'Existe desde que lo pides hasta que lo liberas, y no depende de ninguna función ni de ningún bloque de llaves.',
       termino: 'memoria-dinamica',
     },
     {
@@ -190,7 +194,8 @@ const lamina: Lamina = {
       padre: 'trozo',
       nombre: 'Tus bytes',
       categoria: 'norma',
-      queEs: 'Al menos los que pediste, seguidos y alineados para cualquier tipo corriente que quepa en ellos.',
+      queEs:
+        'Al menos los que pediste, seguidos y alineados para cualquier tipo corriente que quepa en ellos.',
       porQue: 'Son tuyos desde el primero hasta el último que pediste, y nada más de lo que haya alrededor.',
       cita: norma('§7.24.3, párr. 1'),
     },
@@ -209,8 +214,10 @@ const lamina: Lamina = {
       padre: 'nucleo',
       nombre: 'Un intervalo de direcciones',
       categoria: 'implementacion',
-      queEs: 'Lo que el núcleo le da a `malloc` cuando se queda sin sitio. Son números, todavía sin memoria detrás.',
-      porQue: 'Linux cuenta con que no todo lo que se pide se va a usar, y no pone memoria hasta que hace falta.',
+      queEs:
+        'Lo que el núcleo le da a `malloc` cuando se queda sin sitio. Son números, todavía sin memoria detrás.',
+      porQue:
+        'Linux cuenta con que no todo lo que se pide se va a usar, y no pone memoria hasta que hace falta.',
       detalle: [
         'De aquí sale que `malloc` pueda decir que sí a más memoria de la que tiene la máquina, y que el problema aparezca al escribir.',
       ],
@@ -223,7 +230,8 @@ const lamina: Lamina = {
       nombre: 'Las páginas físicas',
       categoria: 'implementacion',
       queEs: 'La memoria de verdad. Llega página a página, la primera vez que se escribe en cada una.',
-      porQue: 'El procesador avisa al núcleo cuando un programa toca una dirección que no tiene página, y ahí se la pone.',
+      porQue:
+        'El procesador avisa al núcleo cuando un programa toca una dirección que no tiene página, y ahí se la pone.',
       sinElla: 'Las direcciones no llevarían a ningún sitio donde guardar nada.',
       cifras: [enElPrograma('Escritos los 100 MiB', '101 MiB'), enElPrograma('Liberados', '1 MiB')],
       capitulo: 'memoria-virtual',
@@ -270,7 +278,8 @@ const lamina: Lamina = {
       tipo: 'posee',
       desde: 'programa/puntero',
       hacia: 'trozo',
-      explicacion: 'Quien tiene la dirección y el encargo de liberar es el dueño. En C, eso solo lo sabe quien lee el código.',
+      explicacion:
+        'Quien tiene la dirección y el encargo de liberar es el dueño. En C, eso solo lo sabe quien lee el código.',
     },
     {
       tipo: 'apunta',
@@ -288,7 +297,8 @@ const lamina: Lamina = {
       tipo: 'invalida',
       desde: 'biblioteca/realloc',
       hacia: 'programa/puntero',
-      explicacion: 'Si el trozo se muda, la dirección vieja ya no vale, y tampoco las copias que haya por ahí.',
+      explicacion:
+        'Si el trozo se muda, la dirección vieja ya no vale, y tampoco las copias que haya por ahí.',
     },
     {
       tipo: 'precede',
@@ -331,7 +341,8 @@ const lamina: Lamina = {
       tipo: 'apunta',
       desde: 'nucleo/direcciones',
       hacia: 'nucleo/paginas',
-      explicacion: 'La tabla de páginas del proceso dice qué página hay detrás de cada dirección, si hay alguna.',
+      explicacion:
+        'La tabla de páginas del proceso dice qué página hay detrás de cada dirección, si hay alguna.',
     },
   ],
   recorridos: [
@@ -354,7 +365,10 @@ const lamina: Lamina = {
         },
         { pieza: 'nucleo/paginas', texto: 'Con cada página que estrena, el núcleo pone memoria de verdad.' },
         { pieza: 'trozo/datos', texto: 'El trozo se usa todo el tiempo que haga falta.' },
-        { pieza: 'programa/soltar', texto: 'Antes de acabar, el programa suelta lo que el trozo tenga a su cargo.' },
+        {
+          pieza: 'programa/soltar',
+          texto: 'Antes de acabar, el programa suelta lo que el trozo tenga a su cargo.',
+        },
         { pieza: 'biblioteca/free', texto: '`free` lee el tamaño y da el trozo por libre.' },
         { pieza: 'nucleo/paginas', texto: 'Como era grande, sus páginas vuelven al núcleo.' },
       ],

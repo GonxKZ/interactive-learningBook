@@ -1,8 +1,13 @@
 ---
+import EnObras from '#ui/texto/EnObras.astro';
+
 interface Props {
   id: string;
 }
 const { id } = Astro.props;
 ---
 
-<figure data-secuencia={id}></figure>
+<EnObras
+  frase="Aquí irá un proceso contado paso a paso, que todavía se está dibujando."
+  data-secuencia={id}
+/>

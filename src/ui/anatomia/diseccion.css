@@ -44,15 +44,6 @@
     font-feature-settings: 'calt' 0;
   }
 
-  .diseccion__en-obras {
-    margin: 0;
-    padding: var(--e5) var(--e4);
-    border-block: var(--trazo) solid var(--linea);
-    color: var(--tinta-secundaria);
-    font-style: italic;
-    text-align: center;
-  }
-
   diseccion-viva {
     display: block;
   }

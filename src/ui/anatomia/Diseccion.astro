@@ -11,6 +11,7 @@ import { llavesDe } from '#dominio/anatomia/trocear.ts';
 import { alcanceDe } from '../editorial/alcance.ts';
 import { colorear } from '../evidencia/codigo/colorear.ts';
 import { identificador } from '../evidencia/pagina.ts';
+import EnObras from '../texto/EnObras.astro';
 import { Marcado } from '../texto/Marcado.tsx';
 import diseccionCss from './diseccion.css?inline';
 import { disecciones, diseccionesPrevistas, lenguajeDe, lugarDe, trozosDe } from './disecciones.ts';
@@ -52,17 +53,16 @@ const medidas = [
   `--niveles:${Math.max(0, ...llaves.map(({ nivel }) => nivel + 1))}`,
 ].join(';');
 
-const ponerEstilos = !conEstilos.has(Astro.request);
+const ponerEstilos = diseccion !== undefined && !conEstilos.has(Astro.request);
 if (ponerEstilos) conEstilos.add(Astro.request);
 ---
 
 {ponerEstilos && <style is:inline set:html={diseccionCss}></style>}
 {diseccion === undefined || indice === null ? (
-  <figure class="diseccion" data-diseccion={id} data-en-obras>
-    <p class="diseccion__en-obras">
-      Aquí irá un programa para tocar pieza a pieza, que todavía se está preparando.
-    </p>
-  </figure>
+  <EnObras
+    frase="Aquí irá un programa para tocar pieza a pieza, que todavía se está preparando."
+    data-diseccion={id}
+  />
 ) : (
   <figure class="diseccion" id={base} data-diseccion={id} data-elemento={`diseccion:${id}`} style={medidas}>
     <figcaption class="diseccion__cabecera">

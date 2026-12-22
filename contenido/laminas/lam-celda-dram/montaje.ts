@@ -119,7 +119,7 @@ const isla = (
 const SUELO_DE_LA_CELDA: readonly Solido[] = [
   caja('oblea', 'celda-de-uno', [-8, SUELO, 0], [92, FONDO_DEL_AISLANTE - SUELO, 18], 'silicio', {
     tono: -0.45,
-    aparte: [0, -9, 0],
+    aparte: [0, -7, 0],
     turno: 1,
     canto: 0.3,
     impresos: [{ texto: 'un transistor y un condensador', en: [2, 7.6], cuerpo: 1.9, tinta: 'claro' }],
@@ -201,7 +201,7 @@ function condensador(carga: number): readonly Solido[] {
       pared: 1,
       material: 'electrodo',
       tono: -0.35,
-      aparte: [-24, 8, 0],
+      aparte: [-18.5, 8, 0],
       turno: 0,
     },
     {
@@ -211,7 +211,7 @@ function condensador(carga: number): readonly Solido[] {
       mide: [ancho + 1.1, alto - 0.2, ancho + 1.1],
       pared: 0.5,
       material: 'oxido',
-      aparte: [-12, 8, 0],
+      aparte: [-8.8, 8, 0],
       turno: 0.1,
     },
     {
@@ -422,7 +422,7 @@ const SUELO_DE_SEIS = -6;
 const CELDA_DE_SEIS: readonly Solido[] = [
   caja('oblea-de-seis', 'celda-de-seis', [SEIS, SUELO, 0], [54, SUELO_DE_SEIS - SUELO, 34], 'silicio', {
     tono: -0.45,
-    aparte: [0, -9, 0],
+    aparte: [0, -7, 0],
     turno: 1,
     canto: 0.3,
     impresos: [{ texto: 'seis transistores', en: [0, 14], cuerpo: 2.3, tinta: 'claro' }],
@@ -461,7 +461,7 @@ const CELDA_DE_SEIS: readonly Solido[] = [
 export function dosCeldas(estado: EstadoDeCelda): Montaje {
   return {
     metros: 1e-8,
-    pose: { mira: [22, 11, 0], distancia: 196, grados: -16, altura: 28 },
+    pose: { mira: [19, 10, 0], distancia: 208, grados: -16, altura: 28 },
     corte: { grados: 90, pasaPor: [VASO.x, 0, 0], recorrido: 8, parte: 0.5 },
     solidos: [
       ...SUELO_DE_LA_CELDA,

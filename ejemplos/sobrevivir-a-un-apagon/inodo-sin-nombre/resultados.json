@@ -1,0 +1,29 @@
+{
+  "id": "sobrevivir-a-un-apagon/inodo-sin-nombre",
+  "huella": "991eac31f6dc42c87f8bed012685b78ffaefa8c4ef515bf452a07977a30f5ef5",
+  "huellas": {
+    "manifiesto": "d55a41bf87b9d6032785bbb783921e032817c70b82307df35f133b5d97b6c8fc",
+    "archivos": [
+      {
+        "nombre": "probar.sh",
+        "huella": "d627ca60f22d610e0d6be8812bae5055baa3363530d5e9729c3d86b830816035"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T06:52:33.263Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "bash probar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "== vacio.txt, sin nombre\nPass 3: Checking directory connectivity\nUnattached zero-length inode 12.  Clear? yes\nen lost+found hay: nada\n== lleno.txt, sin nombre\nPass 3: Checking directory connectivity\nUnattached inode 12\nConnect to /lost+found? yes\nen lost+found hay: #12\n",
+      "errores": ""
+    }
+  ]
+}

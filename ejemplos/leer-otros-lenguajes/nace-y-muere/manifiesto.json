@@ -1,0 +1,14 @@
+{
+  "id": "leer-otros-lenguajes/nace-y-muere",
+  "titulo": "Una clase que avisa al nacer y al morir",
+  "archivos": ["nace.cpp"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra nace.cpp -o nace && ./nace",
+      "espera": {"clase": "exito", "salida": {"contiene": "nace p1\nx = 3\nmuere p1\nfin"}}
+    }
+  ],
+  "determinista": true
+}

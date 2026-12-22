@@ -1,6 +1,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { indexarAnatomia } from '#dominio/anatomia/anatomia.ts';
 import { componerPorId, idsDeLaminas } from './registro.ts';
 import { LaminaViva } from './LaminaViva.tsx';
 
@@ -96,22 +97,32 @@ describe('LaminaViva en HTML estático', () => {
   });
 
   it('dice dentro de qué está cada pieza y todo lo que le puede pasar', () => {
-    const { compuesta, problemas } = componerPorId('lam-nucleo-superescalar-zen-4');
-    expect(problemas).toEqual([]);
+    const { compuesta } = componerPorId('lam-linea-de-cache');
+    const { piezas } = compuesta.lamina;
+    const { ancestros } = indexarAnatomia(compuesta.lamina);
+    const honda = piezas.find(({ id }) => ancestros(id).length > 1);
+    if (honda === undefined) throw new Error('Hace falta una pieza dentro de otra que está dentro de otra');
+    const conCaso = { ...honda, casos: [{ cuando: 'Está llena', pasa: 'Nadie entra.' }] };
     const html = renderToStaticMarkup(
       createElement(LaminaViva, {
-        compuesta,
+        compuesta: {
+          ...compuesta,
+          lamina: { ...compuesta.lamina, piezas: piezas.map((una) => (una === honda ? conCaso : una)) },
+        },
         modo: 'pagina',
         raiz: '/',
         ajenas: new Map(),
         obras: new Map(),
       }),
     );
-    const ficha = html.slice(html.indexOf('id="entrada-de-operaciones"'));
-    expect(ficha.slice(0, ficha.indexOf('</p>'))).toMatch(
-      /href="#busqueda".*Búsqueda y decodificación.*href="#cache-de-operaciones".*Caché de operaciones/u,
+    const ficha = html.slice(html.indexOf(`id="${honda.id}"`));
+    const camino = [...ficha.slice(0, ficha.indexOf('</p>')).matchAll(/href="#([^"]+)"/gu)];
+    expect(camino.map(([, id]) => id)).toEqual(
+      ancestros(honda.id)
+        .map(({ id }) => id)
+        .toReversed(),
     );
-    expect(html).toContain('<dt>Está llena</dt><dd>El despacho se para.');
+    expect(ficha).toContain('<dt>Está llena</dt><dd>Nadie entra.');
   });
 
   it.each(idsDeLaminas())('de «%s» no enseña ninguna marca sin interpretar', (id) => {

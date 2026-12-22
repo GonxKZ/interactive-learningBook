@@ -69,7 +69,11 @@ void main(){
     semi = vec3(i_semi.x * i_punto.w); p = i_punto.xyz + a_signo.xyz * semi; v_c = a_signo.xyz * semi; if(i_punto.w <= 0.) falta = true;
   } else if(u_forma == 5){ p = a_signo.xyz; v_c = p; }
   else {
-    if(i_quien.y > 0.){ float falta = i_quien.y * .5 * u_pixel * length(girar(en, u_encaje) * u_nivel.w + u_nivel.xyz) / u_nivel.w; en.y -= max(0., falta - semi.y); semi = max(semi, vec3(falta)); }
+    if(i_quien.y > 0.){              // los píxeles que mide como poco, contados donde más cerca pasa del ojo
+      vec3 ojo = girar(-u_nivel.xyz, vec4(-u_encaje.xyz, u_encaje.w)) / u_nivel.w - en - i_aparte.xyz * apartado() - mano;
+      vec3 q = girar(ojo, vec4(-i_giro.xyz, i_giro.w)) - vec3(0., semi.y, 0.);
+      float gordo = i_quien.y * .5 * u_pixel * length(q - clamp(q, -semi, semi)); en.y -= max(0., gordo - semi.y); semi = max(semi, vec3(gordo));
+    }
     semi *= i_dato.z; float menor = min(semi.x, min(semi.y, semi.z)); canto = min(max(canto, min(u_bisel, menor * .3)), menor);
     vec3 s = a_signo.xyz; float base = 0.;
     if(u_forma == 8){                // lo que llena un vaso: una columna hasta su nivel

@@ -35,6 +35,17 @@ function simular({ clave, pedidos, caben, cuentas }: Lanzado): readonly number[]
 const desvio = (simulado: number | undefined, suyo: number | undefined): number =>
   (simulado ?? Number.NaN) / (suyo ?? Number.NaN) - 1;
 
+/** Los kernels en los que cada bloque acaba a otra hora que en la tarjeta. La ficha los nombra. */
+const A_OTRA_HORA: readonly string[] = ['cadenas-4', 'cadenas-8', 'tesela-6-40', 'tesela-8-64', 'tesela-12'];
+
+/** Cuánto se puede apartar la mesa en lo que tardan todos los bloques. Son las cifras de la ficha. */
+function margenDe({ clave, pedidos }: Lanzado): number {
+  if (['tesela-6-40', 'tesela-8-64'].includes(clave)) return 0.11;
+  // Con un bloque solo pesan los ciclos del bucle, que la mesa no cuenta. En las cadenas pesan siempre algo.
+  if (pedidos === 1) return 0.125;
+  return clave.startsWith('tesela') ? 0.02 : 0.09;
+}
+
 const nombre = ({ clave, registros, pedidos, caben }: Lanzado): string =>
   `${clave}, ${String(registros)} registros, ${String(pedidos)} bloques de los que caben ${String(caben)}`;
 
@@ -43,6 +54,7 @@ describe('la mesa de la ocupación contra la GPU', () => {
     expect(real.huellas).toEqual({
       almacen: huella(new URL('./almacen.cu', import.meta.url)),
       turnos: huella(new URL('./turnos.cu', import.meta.url)),
+      tiempos: huella(new URL('./tiempos.cu', import.meta.url)),
     });
     expect([...new Set(real.lanzados.map(({ clave }) => clave))].sort()).toEqual(
       PROGRAMAS.map(claveDe).sort(),
@@ -80,6 +92,34 @@ describe('la mesa de la ocupación contra la GPU', () => {
     }
   });
 
+  it('lo que tarda cada cosa es lo que se ha medido suelto', () => {
+    const { cuenta, lectura, leer, traer, guardar } = real.tiempos;
+    for (const [medidos, suyo] of [
+      [cuenta, TIEMPOS.cuenta],
+      [lectura, TIEMPOS.lectura],
+      [leer, TIEMPOS.traer],
+      [traer, TIEMPOS.traer],
+    ] as const) {
+      expect(medidos).not.toHaveLength(0);
+      for (const uno of medidos) expect(Math.abs(uno - suyo)).toBeLessThan(0.15);
+    }
+    // Guardar sale del SM, y depende de cuántos guarden a la vez. La mesa usa un valor entre los dos.
+    const [conUno = Number.NaN, conTodos = Number.NaN] = guardar;
+    expect(conUno).toBeCloseTo(4, 1);
+    expect(conTodos).toBeGreaterThan(9);
+    expect(TIEMPOS.guardar).toBeGreaterThan(conUno);
+    expect(TIEMPOS.guardar).toBeLessThan(conTodos);
+  });
+
+  it('el orden es entre bloques: dentro de uno, los warps acaban casi a la vez', () => {
+    const de = (cuantos: number): readonly number[] =>
+      real.acaban.find(({ bloques }) => bloques === cuantos)?.fines ?? [];
+    const [cinco, uno] = [de(5), de(1)];
+    expect([cinco.length, uno.length]).toEqual([5, 5]);
+    expect((cinco[4] ?? 0) / (cinco[3] ?? 0)).toBeGreaterThan(1.8);
+    expect((uno[4] ?? 0) / (uno[0] ?? 0)).toBeLessThan(1.1);
+  });
+
   it('con cinco bloques de una cadena sale menos que con cuatro, y con ocho vuelve a salir lo mismo', () => {
     // Son las cifras de la tarjeta que cita la escena «el-quinto-bloque».
     const ritmos = [4, 5, 8].map((bloques) => {
@@ -91,22 +131,27 @@ describe('la mesa de la ocupación contra la GPU', () => {
 
   describe.each(real.lanzados.map((uno) => [nombre(uno), uno] as const))('%s', (_, uno) => {
     const simulados = simular(uno);
-    const derrama = uno.clave.split('-').length === 3 && uno.clave !== 'tesela-4-40';
 
     it('tarda lo mismo', () => {
-      // Con un bloque solo pesan los ciclos del bucle, que la mesa no cuenta.
-      const margen = uno.pedidos === 1 ? 0.16 : 0.09;
-      expect(Math.abs(desvio(simulados.at(-1), uno.fines.at(-1)))).toBeLessThan(derrama ? 0.13 : margen);
+      expect(Math.abs(desvio(simulados.at(-1), uno.fines.at(-1)))).toBeLessThan(margenDe(uno));
     });
 
-    // Cuando dos warps se bastan para llenar una parte del SM, la GPU los alterna. La ficha lo dice.
-    const alterna = derrama || ['cadenas-4', 'cadenas-8', 'tesela-12'].includes(uno.clave);
-    it.skipIf(alterna)('cada bloque acaba a su hora', () => {
+    it.skipIf(A_OTRA_HORA.includes(uno.clave))('cada bloque acaba a su hora', () => {
       for (const [n, suyo] of uno.fines.entries()) {
         // El compilador adelanta más lecturas en la tesela de 4 si se le dan registros de sobra.
-        const margen = uno.clave === 'tesela-4' ? 0.25 : 0.16;
+        const margen = uno.clave === 'tesela-4' ? 0.22 : 0.12;
         expect(Math.abs(desvio(simulados[n], suyo)), `bloque ${String(n)}`).toBeLessThan(margen);
       }
     });
+  });
+
+  it.each(A_OTRA_HORA)('%s: los bloques acaban a otra hora, como dice la ficha', (clave) => {
+    const desvios = real.lanzados
+      .filter((uno) => uno.clave === clave)
+      .flatMap((uno) => {
+        const simulados = simular(uno);
+        return uno.fines.map((suyo, n) => Math.abs(desvio(simulados[n], suyo)));
+      });
+    expect(desvios.reduce((suma, uno) => suma + uno, 0) / desvios.length).toBeGreaterThan(0.07);
   });
 });

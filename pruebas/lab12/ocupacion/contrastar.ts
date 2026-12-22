@@ -4,7 +4,7 @@
  *   node pruebas/lab12/ocupacion/contrastar.ts
  *
  * Los registros los dice CUDA, y lo que se derrama se cuenta en el ensamblador. Con eso escribe `compilados.ts`, que
- * es lo que la mesa sabe del compilador. Los tiempos quedan en `medido.json`, y `contraste.prueba.ts` los compara
+ * es lo que la mesa sabe del compilador. Los tiempos quedan en `medido.json`, también los de cada cosa por separado, y `contraste.prueba.ts` los compara
  * con el simulador sin necesitar la GPU. Son ciclos de la GPU, así que no dependen de cómo vaya el procesador.
  */
 import { execFileSync } from 'node:child_process';
@@ -19,7 +19,11 @@ const SEGUIDOS = 4;
 const AISLAMIENTO =
   'flock sobre el cerrojo de la GPU y nice -n 10; una vuelta de calentamiento y cuatro repeticiones, y la mediana de todos los SM';
 
-const [almacen, turnos] = [new URL('./almacen.cu', import.meta.url), new URL('./turnos.cu', import.meta.url)];
+const [almacen, turnos, sueltos] = [
+  new URL('./almacen.cu', import.meta.url),
+  new URL('./turnos.cu', import.meta.url),
+  new URL('./tiempos.cu', import.meta.url),
+];
 
 async function guardar(destino: string, texto: string, parser: 'json' | 'typescript'): Promise<void> {
   const url = new URL(destino, import.meta.url);
@@ -78,6 +82,10 @@ const versiones = herramientas();
 process.stdout.write(`Midiendo en ${versiones.gpu}…\n`);
 const deAlmacen = filas(ejecutar(compilar(almacen, OPCIONES), ''));
 const binario = compilar(turnos, OPCIONES);
+const deTiempos = filas(ejecutar(compilar(sueltos, OPCIONES), ''));
+/** Los ciclos de algo que se ha medido suelto. Los de la pila llevan delante los SM que trabajaban. */
+const suelto = (que: string, cual = 0): number[] =>
+  deTiempos.filter(([nombre]) => nombre === que).map((fila) => Number(fila[cual + 1]));
 const vayYVienen = derrames(
   execFileSync('cuobjdump', ['-sass', binario], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 }),
 );
@@ -88,13 +96,23 @@ const lanzados = filas(ejecutar(binario, '')).map(
   },
 );
 const medido: Medido = {
-  huellas: { almacen: huella(almacen), turnos: huella(turnos) },
+  huellas: { almacen: huella(almacen), turnos: huella(turnos), tiempos: huella(sueltos) },
   entorno: { ...entorno(versiones, OPCIONES.join(' '), AISLAMIENTO) },
   reservada: deAlmacen.find(([que]) => que === 'reservada')?.[1] ?? Number.NaN,
   registros: [...new Set(deAlmacen.flatMap(([que, r]) => (que === 'caben' && r !== undefined ? [r] : [])))],
   caben: resumir(deAlmacen),
   juntos: deAlmacen.flatMap(([que, registros = 0, hilos = 0, previstos = 0, vistos = 0]) =>
     que === 'juntos' ? [{ registros, hilos, previstos, vistos }] : [],
+  ),
+  tiempos: {
+    cuenta: suelto('cuenta'),
+    lectura: suelto('lectura'),
+    leer: suelto('leer'),
+    traer: suelto('traer', 1),
+    guardar: suelto('guardar', 1),
+  },
+  acaban: deTiempos.flatMap(([que, bloques = 0, warps = 0, ...fines]) =>
+    que === 'acaban' ? [{ bloques, warps, fines }] : [],
   ),
   lanzados,
 };

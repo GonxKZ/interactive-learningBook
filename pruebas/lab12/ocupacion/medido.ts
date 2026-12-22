@@ -4,7 +4,7 @@ import { z } from 'zod';
 const cifras = z.array(z.number());
 
 export const medido = z.object({
-  huellas: z.object({ almacen: z.string(), turnos: z.string() }),
+  huellas: z.object({ almacen: z.string(), turnos: z.string(), tiempos: z.string() }),
   entorno: z.record(z.string(), z.union([z.string(), z.number()])),
   /** Bytes de memoria compartida que CUDA se queda en cada bloque. */
   reservada: z.number(),
@@ -22,6 +22,10 @@ export const medido = z.object({
   juntos: z.array(
     z.object({ registros: z.number(), hilos: z.number(), previstos: z.number(), vistos: z.number() }),
   ),
+  /** Lo que tarda cada cosa por separado. `traer` y `guardar`, primero con un SM trabajando y después con todos. */
+  tiempos: z.object({ cuenta: cifras, lectura: cifras, leer: cifras, traer: cifras, guardar: cifras }),
+  /** En qué ciclo acaba cada warp de una parte del SM, con los bloques en el orden en que acaban. */
+  acaban: z.array(z.object({ bloques: z.number(), warps: z.number(), fines: cifras })),
   /** De cada lanzamiento, en qué ciclo acaba cada bloque de un SM. */
   lanzados: z.array(
     z.object({

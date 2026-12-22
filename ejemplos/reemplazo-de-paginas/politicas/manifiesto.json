@@ -15,6 +15,17 @@
           "contiene": "  LRU     10000 10000 10000 10000 10000    50"
         }
       }
+    },
+    {
+      "id": "ejercicio",
+      "titulo": "La lista del ejercicio",
+      "orden": "./politicas ejercicio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "LRU         8"
+        }
+      }
     }
   ],
   "determinista": true

@@ -1203,8 +1203,6 @@ const reemplazoDePaginas = planificar({
   hiperaristas: ['he-causal-evolutionary-spine-1936-2026', 'he-full-stack-memory-and-ownership'],
   laboratorios: ['lab03'],
   laminas: ['lam-memoria-como-cache-de-paginas'],
-  instrumentos: ['ins-politicas-de-reemplazo'],
-  rayosx: ['rx-un-proceso-que-no-cabe'],
   terminos: ['conjunto-de-trabajo', 'hiperpaginacion', 'espacio-de-intercambio'],
   fuentes: [
     '03-libro-2023-ostep-21-vm-beyondphys',

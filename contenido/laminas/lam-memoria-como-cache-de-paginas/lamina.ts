@@ -26,7 +26,7 @@ const lamina: Lamina = {
       queEs: 'Todos los marcos que hay, repartidos entre los procesos y los archivos.',
       porQue: 'Los programas piden más de lo que cabe, así que hay que compartirla y decidir quién se queda.',
       detalle: [
-        'Cuando el ordenador lleva un rato encendido, casi no queda ningún marco vacío, y es lo normal.',
+        'Cuando el ordenador lleva un rato leyendo archivos puede que casi no queden marcos vacíos, y eso no quiere decir que falte memoria.',
       ],
     },
     {

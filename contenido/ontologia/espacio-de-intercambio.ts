@@ -10,7 +10,7 @@ export default definirTermino({
   definicion:
     'Zona del disco, un archivo o una partición, donde el sistema operativo guarda las páginas anónimas que echa de la memoria. Cuando el programa vuelve a tocarlas las lee de ahí, con un [[fallo-de-pagina|fallo de página]] mayor.',
   frontera:
-    'No amplía la memoria que un programa puede usar deprisa. Tampoco guarda las páginas de archivos, que vuelven al suyo, ni es la [[memoria-virtual|memoria virtual]], que existe igual en una máquina sin él.',
+    'No amplía la memoria que un programa puede usar deprisa. Tampoco guarda las páginas de los archivos que están en un disco, que vuelven al suyo, ni es la [[memoria-virtual|memoria virtual]], que existe igual en una máquina sin él.',
   falsosAmigos: [
     {
       palabra: 'swapping',

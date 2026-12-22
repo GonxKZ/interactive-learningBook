@@ -1,6 +1,6 @@
 # Cómo se dibuja `lab10/arquitecturas`
 
-La lámina enseña una pecera y, debajo, la hoja de memoria del programa que la está moviendo. Se cambia de programa y **la pecera no se mueve ni un píxel**: lo que se cambia es la hoja. Todo el dibujo está al servicio de esa imagen.
+La lámina enseña una pecera y, debajo, la hoja de memoria del programa que la está moviendo. Se cambia de programa y la pecera no se mueve ni un píxel: lo que se cambia es la hoja. Todo el dibujo está al servicio de esa imagen.
 
 La geometría irá en `geometria.ts`, sin React y con sus pruebas. De ahí salen el grabado de la página y el montaje en 3D, con las mismas medidas.
 
@@ -11,7 +11,7 @@ De arriba abajo:
 1. **La pecera**, grabada, del ancho de la caja de texto y 104 px de alto. Es la caja cuadrada del modelo de partículas, la misma de la primera página del libro, vista de lado. Chispas, humo y metralla se distinguen por la forma: punto, círculo hueco y triángulo; la brasa, un punto con una rayita encima. El color no hace falta para nada.
 2. **La hoja de memoria.** Cada fila es una línea de caché y cada columna, uno de sus 64 bytes. Una fila de arriba abajo, en orden de dirección. Un byte que no es de nadie se queda en blanco; uno que guarda algo lleva el gris de su campo.
 3. **Cinco lengüetas** de papel que asoman por el borde derecho, con el nombre de cada programa: `objetos`, `tabla`, `variant`, `campos`, `ecs`. La sexta, `mezcla`, solo asoma en la escena que la usa. La del programa que se mira está a la altura de su hoja; las demás, detrás.
-4. **La tira de los fotogramas**, al pie: el hilo con sus paradas que pone el banco.
+4. La tira de los fotogramas, al pie: el hilo con sus paradas que pone el banco.
 
 Con las cinco lengüetas a la vista ya se entiende la idea sin tocar nada: una pecera, cinco maneras de guardarla.
 
@@ -66,9 +66,9 @@ La medida: un byte es 1 de ancho, y una fila, 64. `metros` se queda en 1e-3, por
 
 Son las dos maneras de guardar, y tienen que reconocerse de lejos.
 
-- **Un objeto es un sobre.** Tiene su solapa (la cabecera de `malloc`), su remite (el puntero a la tabla virtual) y dentro van todas las cosas de una partícula: también el color y la edad, que nadie pidió. Sacar una partícula es abrir un sobre.
-- **Un array por campo es una tira.** Todas las `x` seguidas, sin cortes. Sacar una partícula es poner el dedo a la misma altura en siete tiras.
-- **La tabla en C y el `variant`** son sobres pegados unos a otros, todos del tamaño del más grande. En los de las chispas se ve el hueco rayado de los 12 bytes que no usan.
+- Un objeto es un sobre. Tiene su solapa (la cabecera de `malloc`), su remite (el puntero a la tabla virtual) y dentro van todas las cosas de una partícula: también el color y la edad, que nadie pidió. Sacar una partícula es abrir un sobre.
+- Un array por campo es una tira. Todas las `x` seguidas, sin cortes. Sacar una partícula es poner el dedo a la misma altura en siete tiras.
+- La tabla en C y el `variant` son sobres pegados unos a otros, todos del tamaño del más grande. En los de las chispas se ve el hueco rayado de los 12 bytes que no usan.
 - **El ECS** son tiras cortas, un juego por clase, sujetas con una pinza de papel que lleva escrito qué componentes tiene.
 
 ## 4. Qué pasa en un paso
@@ -129,7 +129,7 @@ Tres cajones de papel, uno dentro de otro, con lo que cabe en L1, L2 y L3, y cin
 | Caso | Qué se ve |
 |---|---|
 | Todas caben en L1 | Cinco tiras en el cajón pequeño |
-| Unas caben y otras no | Lo que se busca con la escena: la de `objetos` se sale con 422 partículas y la de `campos`, con 1.160 |
+| Unas caben y otras no | Lo que se busca con la escena: la de `objetos` se sale con 422 partículas y la de `campos`, con 1160 |
 | Ninguna cabe en L3 | Salen de los tres cajones |
 | El ECS pasa varias veces | La tira lleva marcadas a lápiz las pasadas |
 
@@ -150,7 +150,7 @@ Los mandos de `libre` son piezas del dibujo. Tienen además su campo o su casill
 
 ## 7. Los tiempos medidos
 
-`medidas.json` no entra en el simulador. Va en la página siguiente como un grabado aparte: nanosegundos por partícula según cuántas hay, con todas las repeticiones dibujadas y la máquina en el pie. Tres rayas verticales marcan dónde calcula el motor que se sale de L1, L2 y L3 cada programa. Si la curva no se dobla donde dice la raya, se ve, y el texto lo comenta.
+`medidas.json` no entra en el simulador. Va en la página siguiente como un grabado aparte: nanosegundos por partícula según cuántas hay, con todas las repeticiones dibujadas y la máquina en el pie. Tres rayas verticales marcan dónde calcula el motor que se sale de L1, L2 y L3 cada programa. La curva y las rayas van juntas para que se vea si la curva se dobla donde dice la raya, y el texto cuenta lo que haya salido.
 
 ## 8. Tamaños y casos de la propia lámina
 

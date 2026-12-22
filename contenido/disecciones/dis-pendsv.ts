@@ -40,6 +40,7 @@ const diseccion: Diseccion = {
     'guardar/stmdb': [{ linea: 7, columna: 5, lineaFinal: 7, columnaFinal: 28 }],
     'guardar/lista': [{ linea: 7, columna: 16, lineaFinal: 7, columnaFinal: 28 }],
     'guardar/ficha': [{ linea: 8, columna: 5, lineaFinal: 10, columnaFinal: 19 }],
+    'guardar/ficha/direccion': [{ linea: 8, columna: 5, lineaFinal: 8, columnaFinal: 22 }],
     decidir: [{ linea: 11, columna: 5, lineaFinal: 11, columnaFinal: 17 }],
     recuperar: [{ linea: 12, columna: 5, lineaFinal: 18, columnaFinal: 13 }],
     'recuperar/ficha': [{ linea: 14, columna: 5, lineaFinal: 15, columnaFinal: 19 }],
@@ -57,7 +58,7 @@ const diseccion: Diseccion = {
       porQue:
         'Para la primera tarea hay que cargar y no hay nada que guardar, así que entra por la mitad del cambio.',
       detalle: [
-        'A una tarea solo se llega saliendo de una excepción, porque es el procesador quien saca las ocho palabras del final. Por eso `main` no puede llamar a la primera como a una función.',
+        'Aquí se llega a todas las tareas saliendo de una excepción, porque es el procesador quien saca las ocho palabras del final. Por eso `main` no llama a la primera como a una función.',
       ],
     },
     {
@@ -113,6 +114,18 @@ const diseccion: Diseccion = {
         'Tres instrucciones que buscan la ficha de la tarea que tiene el procesador y escriben en ella dónde acaba su pila.',
       porQue: 'La cima está al principio de la ficha para que llegar a ella no necesite ninguna suma.',
       sinElla: 'La próxima vez, la tarea vuelve a donde estaba en un cambio anterior.',
+    },
+    {
+      id: 'guardar/ficha/direccion',
+      padre: 'guardar/ficha',
+      nombre: '`ldr r3, =actual`',
+      categoria: 'implementacion',
+      queEs: 'Pone en R3 la dirección de la variable `actual`.',
+      porQue:
+        'Una dirección tiene 32 bits y no cabe entera dentro de la instrucción. El ensamblador la deja en una palabra detrás del código, y la instrucción la lee de ahí.',
+      detalle: [
+        'En la traza sale como `ldr r3, [pc, #0x18]`. Es la misma línea: esa palabra está 24 bytes más allá del punto que marca el PC.',
+      ],
     },
     {
       id: 'decidir',

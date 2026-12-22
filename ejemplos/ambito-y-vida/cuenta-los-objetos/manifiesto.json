@@ -1,0 +1,21 @@
+{
+  "id": "ambito-y-vida/cuenta-los-objetos",
+  "titulo": "Cuántas «x» llegan a existir",
+  "archivos": [
+    "suma.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra suma.c -o suma && ./suma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^1 2 3 1 10$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

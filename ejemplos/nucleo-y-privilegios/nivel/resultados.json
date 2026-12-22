@@ -1,0 +1,41 @@
+{
+  "id": "nucleo-y-privilegios/nivel",
+  "huella": "a78415c7d094a6bd3d5217150b10f4b486f6425327eed1d04e900e04400cabdc",
+  "huellas": {
+    "manifiesto": "8e9b0e695901388c6c8afa609d646d9c6447d62f023a60802bc211e899c2be18",
+    "archivos": [
+      {
+        "nombre": "nivel.c",
+        "huella": "520e47c637d6b26cff290c44028eaa108873b9ed1e0ddec793efb8580413e4c4"
+      },
+      {
+        "nombre": "nivel.s",
+        "huella": "0ca60f49e3cd70f9af842e9c9cbf112d6eef8d486fb3d7331e1a12d4e31cd558"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:52:46.815Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "leer",
+      "orden": "gcc -std=c23 -Wall -O0 nivel.c nivel.s -o nivel && ./nivel",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cs = 0x33, nivel 3\n",
+      "errores": ""
+    },
+    {
+      "id": "subir",
+      "orden": "./nivel subir",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "cs = 0x33, nivel 3\n",
+      "errores": ""
+    }
+  ]
+}

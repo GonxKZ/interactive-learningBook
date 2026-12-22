@@ -18,7 +18,7 @@ import type {
   Operando,
   SucesoDeEnteros,
 } from './estado.ts';
-import { cuentaEfectiva, type Bandera, type Banderas } from './maquina.ts';
+import { acarreoSinDefinir, cuentaEfectiva, type Bandera, type Banderas } from './maquina.ts';
 
 interface NombreDeOperacion {
   /** La instrucción de x86-64, o `null` si no hace falta ninguna. */
@@ -137,6 +137,13 @@ const DE_DONDE: Readonly<Record<Giro, string>> = {
   ror: 'vuelve a entrar por la izquierda',
 };
 
+/** Por qué se mueven menos posiciones de las que pide B, o `null` si se mueven todas. */
+export function recorteDeLaCuenta(pedidas: bigint, total: number, anchura: number): string | null {
+  if (pedidas === BigInt(total)) return null;
+  const mira = anchura === 64 ? 'seis' : 'cinco';
+  return `En B hay un ${decimal(pedidas)}, pero el procesador solo mira sus ${mira} bits de abajo, que valen ${total}.`;
+}
+
 function contarMovimiento(movimiento: Movimiento, operacion: OperacionDeEnteros, anchura: number): string {
   switch (movimiento.tipo) {
     case 'invertir': {
@@ -179,13 +186,14 @@ function contarMovimiento(movimiento: Movimiento, operacion: OperacionDeEnteros,
     case 'cociente-no-cabe':
       return `El cociente sería ${decimal(movimiento.cociente)}, y el mayor número con signo de ${anchura} bits es ${decimal(movimiento.cociente - 1n)}. No cabe.`;
     case 'desplazar': {
-      const { como, hechas, total, sale, patron } = movimiento;
-      const rota = como === 'rol' || como === 'ror';
-      const sigue = rota ? `y ${DE_DONDE[como]}` : `hacia el acarreo (CF) y ${DE_DONDE[como]}`;
-      return `Posición ${hechas} de ${total}: sale un ${sale} ${sigue}. Queda \`${binarioAgrupado(patron, anchura)}\`.`;
+      const { como, pedidas, hechas, total, sale, patron } = movimiento;
+      const alAcarreo = como !== 'rol' && como !== 'ror' && !acarreoSinDefinir(como, anchura, pedidas);
+      const sigue = alAcarreo ? `hacia el acarreo (CF) y ${DE_DONDE[como]}` : `y ${DE_DONDE[como]}`;
+      const recorte = hechas === 1 ? recorteDeLaCuenta(pedidas, total, anchura) : null;
+      return `${recorte === null ? '' : `${recorte} `}Posición ${hechas} de ${total}: sale un ${sale} ${sigue}. Queda \`${binarioAgrupado(patron, anchura)}\`.`;
     }
     case 'no-mover':
-      return `La cuenta es 0 después de quedarse con los ${anchura === 64 ? 'seis' : 'cinco'} bits de abajo de B, así que no se mueve nada.`;
+      return `${recorteDeLaCuenta(movimiento.pedidas, 0, anchura) ?? 'En B hay un 0.'} No se mueve nada.`;
     case 'directa':
       return contarDirecta(movimiento.operacion);
   }
@@ -279,6 +287,9 @@ function porQueLasBanderas({ operacion, anchura, a, b, banderas }: CuentaTermina
     case 'rol':
     case 'ror': {
       if (cuentaEfectiva(anchura, b) === 0) return 'Las banderas se quedan como estaban.';
+      if (acarreoSinDefinir(operacion, anchura, b)) {
+        return 'CF y OF quedan sin definir. CF, porque se han movido tantas posiciones como bits hay, o más. OF, porque solo está definida cuando se mueve una.';
+      }
       const cf = `CF guarda el último bit que ha salido, un ${String(banderas.cf)}`;
       return cuentaEfectiva(anchura, b) === 1
         ? `${cf}, y OF queda en ${String(banderas.of)}.`
@@ -299,7 +310,7 @@ function porQueLasBanderas({ operacion, anchura, a, b, banderas }: CuentaTermina
 function contarFinal(cuenta: CuentaTerminada): string {
   const { operacion, anchura, anchuraResultado, a, b, final } = cuenta;
   if (final.excepcion) {
-    return 'El procesador no guarda nada. Lanza una excepción, el error de división (#DE), y Linux la convierte en una señal SIGFPE que mata al programa.';
+    return 'El procesador no guarda nada. Lanza una excepción, el error de división (#DE), y Linux la convierte en una señal, SIGFPE, que mata al programa si nadie la recoge.';
   }
   const banderas = porQueLasBanderas(cuenta);
   const { resultado, otraMitad } = final;

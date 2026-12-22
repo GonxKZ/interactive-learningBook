@@ -128,6 +128,19 @@ test('en la nota, cada número está en el renglón de su rótulo', async ({ pag
   }
 });
 
+test('en un teléfono, el último instante no toca a la primera partícula', async ({ page }) => {
+  const caja = await abrir(page, 'la-caja', 320);
+  await caja.getByRole('slider').focus();
+  await page.keyboard.press('End');
+  const nota = caja.locator('.caja-papel__nota');
+  await expect(nota).toContainText('t = 40');
+  const [instante, primera] = await Promise.all([
+    nota.getByText('t = 40', { exact: true }).boundingBox(),
+    nota.locator('.caja-papel__apunte > b').first().boundingBox(),
+  ]);
+  expect((primera?.x ?? 0) - (instante?.x ?? 0) - (instante?.width ?? 0)).toBeGreaterThan(4);
+});
+
 test('la hoja se escribe a la vez que avanza la caja', async ({ page }) => {
   const hoja = await abrir(page, 'diez-filas');
   const filas = ['o..o...o.o', '.oo.....o.', '.oo....o.o'];

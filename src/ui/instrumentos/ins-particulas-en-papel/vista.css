@@ -491,7 +491,7 @@
     }
 
     .caja-papel__nota {
-      grid-template-columns: 2.75rem repeat(var(--cuantas), minmax(0, 1fr));
+      grid-template-columns: 3.375rem repeat(var(--cuantas), minmax(0, 1fr));
       font-size: 0.8125rem;
     }
 

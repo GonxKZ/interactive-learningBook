@@ -44,13 +44,13 @@ export function tocarLosDe(programa: Programa, { i, j, k }: Letras, tocar: Tocar
     tocar('C', i, j, 'modifica');
     return;
   }
-  const { ancho, posiciones, manera } = programa;
+  const { ancho, manera } = programa;
   const deLaFila = (matriz: Matriz, fila: number, uso: Uso): void => {
     for (let columna = 0; columna < ancho; columna += 1) tocar(matriz, fila, columna, uso);
   };
   // La primera clave estrena los totales de su consulta, y las demás los cambian.
   const acumula = j === 0 ? 'crea' : 'modifica';
-  if (manera === 'por-teselas') {
+  if (manera === 'sin-guardar') {
     deLaFila('Q', i, 'lee');
     deLaFila('K', j, 'lee');
     tocar('R', i, MAYOR, acumula);
@@ -60,19 +60,20 @@ export function tocarLosDe(programa: Programa, { i, j, k }: Letras, tocar: Tocar
     return;
   }
   if (k === 0) {
+    // El mayor de la fila se va apuntando ya: la softmax lo necesita antes de su primera exponencial.
     deLaFila('Q', i, 'lee');
     deLaFila('K', j, 'lee');
     tocar('S', i, j, 'crea');
+    tocar('R', i, MAYOR, acumula);
     return;
   }
   if (k === 1) {
-    // El mayor de la fila hay que saberlo antes de empezar con las exponenciales.
-    if (j === 0) for (let columna = 0; columna < posiciones; columna += 1) tocar('S', i, columna, 'lee');
+    tocar('R', i, MAYOR, 'lee');
     tocar('S', i, j, 'modifica');
     tocar('R', i, SUMA, acumula);
     return;
   }
-  if (j === 0) tocar('R', i, SUMA, 'lee');
+  tocar('R', i, SUMA, 'lee');
   tocar('S', i, j, 'lee');
   deLaFila('V', j, 'lee');
   deLaFila('O', i, acumula);

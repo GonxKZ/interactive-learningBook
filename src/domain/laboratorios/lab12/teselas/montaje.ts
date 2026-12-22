@@ -86,16 +86,11 @@ export function conElCambio({ programa, sitios }: Montaje, cambio: Cambio): Mont
   }
 }
 
-/** Dos montajes iguales tienen la misma clave. La tesela no cuenta si no se usa. */
+/** Dos montajes iguales tienen la misma clave. */
 export function claveDe({ programa, sitios }: Montaje): string {
   const suyo =
     programa.que === 'producto'
       ? [programa.que, programa.lado, programa.orden, programa.tesela, programa.grande]
-      : [
-          programa.que,
-          programa.posiciones,
-          programa.manera,
-          programa.manera === 'guardada' ? 0 : programa.tesela,
-        ];
+      : [programa.que, programa.posiciones, programa.manera, programa.tesela];
   return [...suyo, ...sitios].join('-');
 }

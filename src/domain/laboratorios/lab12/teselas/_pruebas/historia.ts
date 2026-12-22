@@ -9,7 +9,7 @@ import type { Atencion, Producto } from '../programa.ts';
 export const motor = motorDeTeselas({ memoria: 100, unidades: 1000 });
 
 const PRODUCTO: Producto = { que: 'producto', lado: 6, orden: 'ijk', tesela: 1, grande: 0 };
-const ATENCION: Atencion = { que: 'atencion', posiciones: 12, ancho: 2, manera: 'guardada', tesela: 4 };
+const ATENCION: Atencion = { que: 'atencion', posiciones: 12, ancho: 2, manera: 'guardada', tesela: 1 };
 
 type Resto = Partial<Omit<ConfiguracionDeTeselas, 'programa'>>;
 

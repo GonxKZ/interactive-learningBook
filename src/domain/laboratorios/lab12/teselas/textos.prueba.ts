@@ -79,7 +79,7 @@ describe('lo que se cuenta', () => {
       '· Trocea una sola vez',
       'Ahora se trocea una sola vez. La mesa se vacía y se empieza otra vez. [programa]',
       '· Trocea en teselas de 3 × 3',
-      'Ahora se trabaja por teselas de 3 × 3. La de C se queda quieta mientras pasan las otras. Son 9 números, y en la mesa caben 25. La mesa se vacía y se empieza otra vez. [programa]',
+      'Ahora se trabaja por teselas de 3 × 3. La de C se queda quieta mientras pasan las otras. Con lo que hace falta de A y de B son 19 números, y en la mesa caben 25. La mesa se vacía y se empieza otra vez. [programa]',
       '· Haz lo que falta del programa',
       'Son 216 cuentas. Se traen 72 de A, 72 de B y 36 de C. Vuelven 36 de C. [programa, matriz-a, matriz-b, matriz-c]',
       'El programa ha acabado. Del estante han salido 180 números y han vuelto 36: 216 viajes. Con 25 sitios, en ningún orden se puede hacer trayendo menos de 108, y este ha traído 1,7 veces esos. Son 1,3 veces menos viajes que antes. Su punto ya estaba puesto.',
@@ -148,29 +148,29 @@ describe('lo que se cuenta', () => {
       ).relato,
     ).toEqual([
       '· Haz la cuenta siguiente',
-      'Se calcula el parecido de la consulta 0 con la clave 0 y se apunta en `S[0][0]`. Hay que traer 2 de Q y 2 de K. [programa, matriz-q, matriz-k]',
+      'Se calcula el parecido de la consulta 0 con la clave 0, se apunta en `S[0][0]` y se mira si es el mayor de la fila. Hay que traer 2 de Q y 2 de K. [programa, matriz-q, matriz-k]',
       '· Sigue hasta que el bucle `i` acabe una vuelta',
       'Son 11 parejas. Se traen 22 de K. Vuelven 4 de S. [programa, matriz-k, matriz-s]',
       '· Sigue hasta que el bucle `k` acabe una vuelta',
-      'Son 132 parejas. Se traen 22 de Q y 264 de K. Vuelven 132 de S. [programa, matriz-q, matriz-k, matriz-s]',
+      'Son 132 parejas. Se traen 22 de Q y 264 de K. Vuelven 132 de S y 11 de R. [programa, matriz-q, matriz-k, matriz-s, matriz-r]',
       '· Haz la cuenta siguiente',
-      'La softmax cambia `S[0][0]` por su exponencial y la suma al total de su fila. Hay que traer 12 de S. Para hacerle sitio salen 13 números, que son los que llevan más tiempo sin usarse. 4 han cambiado y vuelven al estante. [programa, matriz-s]',
+      'La softmax le resta a `S[0][0]` el mayor de su fila, lo cambia por su exponencial y la suma al total. Hay que traer 1 de S y 1 de R. Para hacerle sitio salen `S[11][4]`, `K[5][0]` y `K[5][1]`, que son los que llevan más tiempo sin usarse. 1 ha cambiado y vuelve al estante. [programa, matriz-s, matriz-r]',
       '· Haz la cuenta siguiente',
-      'La softmax cambia `S[0][1]` por su exponencial y la suma al total de su fila. Todo lo que hace falta estaba en la mesa. [programa]',
+      'La softmax le resta a `S[0][1]` el mayor de su fila, lo cambia por su exponencial y la suma al total. Hay que traer 1 de S. Para hacerle sitio sale `S[11][5]`, que es el que lleva más tiempo sin usarse. Ha cambiado y vuelve al estante. [programa, matriz-s]',
       '· Sigue hasta que el bucle `k` acabe una vuelta',
-      'Son 142 parejas. Se traen 132 de S. Vuelven 125 de S y 10 de R. [programa, matriz-s, matriz-r]',
+      'Son 142 parejas. Se traen 142 de S y 11 de R. Vuelven 129 de S y 11 de R. [programa, matriz-s, matriz-r]',
       '· Haz la cuenta siguiente',
       'El valor 0 se suma a la salida de la consulta 0 con su peso, `S[0][0]`. Hay que traer 2 de V, 1 de S y 1 de R. Para hacerle sitio salen 6 números, que son los que llevan más tiempo sin usarse. Han cambiado todos y vuelven al estante. [programa, matriz-v, matriz-s, matriz-r]',
       '· Haz lo que falta del programa',
-      'Son 143 parejas. Se traen 286 de V, 143 de S y 11 de R. Vuelven 17 de S, 2 de R y 24 de O. [programa, matriz-v, matriz-s, matriz-r, matriz-o]',
-      'El programa ha acabado. Del estante han salido 900 números y han vuelto 324: 1224 viajes. [grafico]',
+      'Son 143 parejas. Se traen 286 de V, 143 de S y 11 de R. Vuelven 15 de S, 2 de R y 24 de O. [programa, matriz-v, matriz-s, matriz-r, matriz-o]',
+      'El programa ha acabado. Del estante han salido 912 números y han vuelto 336: 1248 viajes. [grafico]',
     ]);
   });
 
   it('la atención que no los guarda', () => {
     expect(
       hacer(
-        atender({ manera: 'por-teselas' }),
+        atender({ manera: 'sin-guardar', tesela: 4 }),
         avanzar(3),
         avanzar(3),
         avanzar(2),
@@ -181,7 +181,7 @@ describe('lo que se cuenta', () => {
         HASTA_EL_FINAL,
         cambiar({ mando: 'posiciones', a: 24 }),
         cambiar({ mando: 'manera', a: 'guardada' }),
-        cambiar({ mando: 'manera', a: 'por-teselas' }),
+        cambiar({ mando: 'manera', a: 'sin-guardar' }),
       ).relato,
     ).toEqual([
       '· Haz la cuenta siguiente',

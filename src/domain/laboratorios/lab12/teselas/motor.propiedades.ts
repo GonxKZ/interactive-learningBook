@@ -7,7 +7,7 @@ import { ORDENES } from './programa.ts';
 
 const cambios: fc.Arbitrary<Cambio> = fc.oneof(
   fc.constantFrom(...ORDENES).map((a) => ({ mando: 'orden' as const, a })),
-  fc.constantFrom('guardada' as const, 'por-teselas' as const).map((a) => ({ mando: 'manera' as const, a })),
+  fc.constantFrom('guardada' as const, 'sin-guardar' as const).map((a) => ({ mando: 'manera' as const, a })),
   fc.constantFrom(...LADOS_DE_TESELA, 0, 5, -1).map((a) => ({ mando: 'tesela' as const, a })),
   fc.constantFrom(0, ...LADOS_DE_TESELA).map((a) => ({ mando: 'grande' as const, a })),
   fc.constantFrom(...POSICIONES, 7).map((a) => ({ mando: 'posiciones' as const, a })),

@@ -39,6 +39,17 @@ it('cada escena empieza donde dice y hace lo que dice', () => {
         { tipo: 'avanzar', bucle: -1 },
       ],
     },
+    'parece-que-cabe': {
+      programa: { que: 'producto', lado: 24, orden: 'ijk', tesela: 2, grande: 0 },
+      sitios: [25],
+      guion: [
+        { tipo: 'avanzar', bucle: -1 },
+        { tipo: 'cambiar', cambio: { mando: 'tesela', a: 3 } },
+        { tipo: 'avanzar', bucle: -1 },
+        { tipo: 'cambiar', cambio: { mando: 'tesela', a: 4 } },
+        { tipo: 'avanzar', bucle: -1 },
+      ],
+    },
     'la-cota': {
       programa: { que: 'producto', lado: 24, orden: 'ijk', tesela: 8, grande: 0 },
       sitios: [100],
@@ -65,7 +76,7 @@ it('cada escena empieza donde dice y hace lo que dice', () => {
       ],
     },
     'la-matriz-que-nunca-se-guarda': {
-      programa: { que: 'atencion', posiciones: 24, ancho: 4, manera: 'guardada', tesela: 8 },
+      programa: { que: 'atencion', posiciones: 24, ancho: 4, manera: 'guardada', tesela: 1 },
       sitios: [100],
       guion: [
         { tipo: 'avanzar', bucle: 2 },
@@ -74,7 +85,9 @@ it('cada escena empieza donde dice y hace lo que dice', () => {
         { tipo: 'avanzar', bucle: 2 },
         { tipo: 'avanzar', bucle: 0 },
         { tipo: 'avanzar', bucle: -1 },
-        { tipo: 'cambiar', cambio: { mando: 'manera', a: 'por-teselas' } },
+        { tipo: 'cambiar', cambio: { mando: 'tesela', a: 8 } },
+        { tipo: 'avanzar', bucle: -1 },
+        { tipo: 'cambiar', cambio: { mando: 'manera', a: 'sin-guardar' } },
         { tipo: 'avanzar', bucle: 3 },
         { tipo: 'avanzar', bucle: 3 },
         { tipo: 'avanzar', bucle: 2 },
@@ -98,13 +111,15 @@ const EXPLICACIONES: Readonly<Record<string, string>> = {
   'traer-y-llevar':
     'Sale 24 veces, y cada uno de A, una. Una fila de A se usa 24 veces seguidas y cabe en la mesa. Un número de B no vuelve a hacer falta hasta la fila siguiente del resultado, y para entonces han pasado por la mesa los otros 575 de B y hace mucho que salió.',
   'el-tamano-justo':
-    'De 2 a 8 los viajes bajan de 14 844 a 4608, porque los números que se traen sirven para más cuentas. Con 12 suben a 29 952. La tesela de C tiene entonces 144 números y en la mesa caben 100: cuando se va a usar uno, ya ha salido para hacer sitio a los demás, y así en todas las vueltas. El mejor tamaño es el más grande que cabe.',
+    'De 2 a 8 los viajes bajan de 14 844 a 4608, porque los números que se traen sirven para más cuentas. Con 12 suben a 29 952. La tesela de C tiene entonces 144 números y en la mesa caben 100: cuando se va a usar uno, ya ha salido para hacer sitio a los demás, y así en todas las vueltas. El mejor tamaño es el más grande que cabe, contando también lo que hace falta de A y de B a la vez.',
+  'parece-que-cabe':
+    'Las de 3, con 10 368. Las de 2 hacen 14 976 y las de 4, 32 904, aunque sus 16 números quepan de sobra. La tesela de C solo se queda quieta si caben con ella una columna de A, el número que la va sustituyendo y dos filas de B, la que se acaba de usar y la siguiente. Con teselas de 3 son 19 números y con teselas de 4, 29: faltan 4 sitios, y por ellos C va y vuelve en casi todas las cuentas.',
   'la-cota':
-    'Con 25 sitios el mínimo es traer 5480 números, y con 100, 2565. Depende de la raíz del tamaño de la mesa, y por eso cuatro veces más sitio lo deja en la mitad. Las mejores teselas de cada una traen 9792 y 4032. Cambiar el orden cambia cuántos vuelven, pero ninguno pasa al otro lado de la línea.',
+    'Con 25 sitios, en ningún orden se puede hacer trayendo menos de 5480 números, y con 100, menos de 2565. Depende de la raíz del tamaño de la mesa, y por eso cuatro veces más sitio lo deja en la mitad. Está demostrado que no se puede bajar de ahí, pero no que se pueda llegar: las mejores teselas de cada una traen 9792 y 4032. Cambiar el orden cambia cuántos vuelven, pero ninguno pasa al otro lado de la línea.',
   'una-mesa-detras-de-otra':
-    'Del estante a la mesa grande pasan de traerse 5760 números a 3384. A la mesa pequeña llegan 9792 con un nivel y 10 368 con dos, más o menos los mismos, porque dentro de la tesela grande se sigue trabajando de 3 en 3. Cada tamaño de tesela arregla los viajes de una mesa. En la GPU, la pequeña es la memoria compartida y la grande, la L2.',
+    'Del estante a la mesa grande pasan de traerse 5760 números a 3384. A la mesa pequeña llegan 9792 con un nivel y 10 368 con dos, más o menos los mismos, porque dentro de la tesela grande se sigue trabajando de 3 en 3. Cada tamaño de tesela arregla los viajes de una mesa. En la GPU, la memoria compartida hace de mesa pequeña y la L2, de grande.',
   'la-matriz-que-nunca-se-guarda':
-    'Salen los mismos: de una manera a la otra ningún número cambia ni en una milmillonésima. La softmax parece necesitar la fila entera, pero le basta con el mayor parecido y la suma, que se van corrigiendo. Los viajes bajan de 7152 a 1584, y la matriz de parecidos no llega a existir. Con 65 536 posiciones y números `float` ocuparía 16 GiB, más de lo que cabe en la memoria de esta GPU.',
+    'Salen los mismos: de una manera a la otra ningún número cambia ni en una milmillonésima. La softmax parece necesitar la fila entera, pero le basta con el mayor parecido y la suma, que se van corrigiendo. Los viajes bajan primero de 7200 a 3888, solo por trocear los dos productos. Al dejar de guardar los parecidos bajan a 1584: son 4 viajes menos por cada uno de los 576 parecidos, que se escribía al calcularlo, se leía y se escribía en la softmax y se volvía a leer para usarlo. Con 65 536 posiciones y números `float`, la matriz de parecidos ocuparía 16 GiB, más de lo que cabe en la memoria de esta GPU.',
 };
 
 it.each(ESCENAS.filter((escena) => 'prediccion' in escena))('$id explica lo que ha pasado', (escena) => {
@@ -153,6 +168,14 @@ describe('la respuesta sale de los viajes', () => {
         ),
       ),
     ).toEqual([0, 1, 1, 1, 2]);
+  });
+
+  it('qué tesela hace menos viajes en la mesa de 25', () => {
+    const con3 = (dos: number, tres: number, cuatro: number): EstadoDeTeselas =>
+      con(acabado({ tesela: 2 }, [dos]), acabado({ tesela: 3 }, [tres]), acabado({ tesela: 4 }, [cuatro]));
+    expect(
+      [con3(1, 2, 3), con3(2, 1, 3), con3(3, 2, 1)].map((estado) => opcion('parece-que-cabe', estado)),
+    ).toEqual([0, 1, 2]);
   });
 
   it('cuánto baja el mínimo, que depende del lado de las matrices', () => {

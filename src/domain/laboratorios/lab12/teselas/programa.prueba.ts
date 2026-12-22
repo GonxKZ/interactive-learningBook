@@ -74,17 +74,29 @@ describe('los bucles', () => {
     expect(escritos(producto({ tesela: 12 }))).toHaveLength(3);
   });
 
-  it('la atención guardada da tres pasadas, y por teselas ninguna', () => {
-    expect(escritos(atencion())).toEqual([
+  it('la atención que guarda los parecidos da tres pasadas, y la que no, ninguna', () => {
+    expect(escritos(atencion({ tesela: 1 }))).toEqual([
       'k de 1 en 1, 3 (numero)',
       'i de 1 en 1, 6 (numero)',
       'j de 1 en 1, 6 (numero)',
     ]);
-    expect(escritos(atencion({ manera: 'por-teselas' }))).toEqual([
+    expect(escritos(atencion({ manera: 'sin-guardar' }))).toEqual([
       'i de 3 en 3, 2 (tesela)',
       'j de 3 en 3, 2 (tesela)',
       'i de 1 en 1, 3 (numero)',
       'j de 1 en 1, 3 (numero)',
+    ]);
+  });
+
+  it('las dos se trocean igual, y una tesela con todas las posiciones no añade bucles', () => {
+    expect(escritos(atencion())).toEqual([
+      'k de 1 en 1, 3 (numero)',
+      ...escritos(atencion({ manera: 'sin-guardar' })),
+    ]);
+    const sinTrocear = ['i de 1 en 1, 6 (numero)', 'j de 1 en 1, 6 (numero)'];
+    expect([1, 6].map((tesela) => escritos(atencion({ manera: 'sin-guardar', tesela })))).toEqual([
+      sinTrocear,
+      sinTrocear,
     ]);
   });
 });

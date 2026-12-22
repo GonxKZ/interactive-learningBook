@@ -4,7 +4,7 @@
  *   programa            los bucles, y dentro uno por cada `for` (bucle-0 es el de fuera) y los mandos
  *   mesa, mesa-grande   dónde se trabaja, con lo que hay encima
  *   matriz-a            una matriz en el estante, y dentro sus trozos de 4 × 4: matriz-a/0-1
- *   resumen             lo que se sabe de la consulta que se está haciendo, si la atención va por teselas
+ *   resumen             lo que se sabe de la consulta que se está haciendo, si la atención no guarda los parecidos
  *   cota                el mínimo de viajes de un producto de matrices
  *   grafico             los programas acabados, cada uno en su sitio: vuelta-<programa>
  */
@@ -12,7 +12,7 @@ import type { Cifra } from '#dominio/anatomia/anatomia.ts';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import { bytes, caudal, decimal, operaciones } from '../comun/cifras.ts';
-import { porTeselas } from './atencion.ts';
+import { sobreLaMarcha } from './atencion.ts';
 import { minimoDeTraidos } from './cota.ts';
 import { claveDe } from './montaje.ts';
 import type { Acabado, Montaje, Tarjeta } from './montaje.ts';
@@ -58,8 +58,8 @@ export const raices = (vista: Vista): readonly IdPieza[] => [
 
 const MANDOS = {
   producto: ['orden', 'tesela', 'grande'],
-  guardada: ['manera', 'posiciones'],
-  'por-teselas': ['manera', 'tesela', 'posiciones'],
+  guardada: ['manera', 'tesela', 'posiciones'],
+  'sin-guardar': ['manera', 'tesela', 'posiciones'],
 } as const;
 
 const DE_LA_MESA = ['sitio', 'sitio-grande'] as const;
@@ -146,14 +146,14 @@ function elMando(vista: Vista, mando: Mando): PiezaViva {
           nombre: 'El orden de los bucles',
           valor: programa.que === 'producto' ? enLetras(programa.orden) : '',
           explicacion:
-            'Hay seis, y los seis dan el mismo resultado. Mientras gira el último, una de las tres matrices no cambia de sitio, y esa es la que menos viaja. Conviene que sea C, porque sus números van y vuelven.',
+            'Hay seis, y los seis dan el mismo resultado. Mientras gira el último, una de las tres matrices no cambia de sitio. Si su tesela cabe en la mesa, conviene que sea C, porque sus números van y vuelven. Si no cabe, C es la peor. Las bibliotecas de una CPU dejan quieta la de A: con C, cada número se lee y se escribe en la L2, y esa ida y vuelta les cuesta más.',
         };
       case 'tesela':
         return {
           nombre: 'El lado de la tesela',
           valor: programa.tesela === 1 ? 'Sin trocear' : entero(programa.tesela),
           explicacion:
-            'Con el doble de lado, los mismos números sirven para el doble de cuentas. Eso vale mientras la tesela quepa en la mesa.',
+            'Con el doble de lado, los mismos números sirven para el doble de cuentas. Eso vale mientras quepan en la mesa la tesela que se queda quieta y lo que hace falta de las otras.',
         };
       case 'grande':
         return {
@@ -181,14 +181,14 @@ function elMando(vista: Vista, mando: Mando): PiezaViva {
           nombre: 'Cuánto cabe en la mesa',
           valor: `${entero(sitios[0] ?? 0)} números`,
           explicacion:
-            'En la GPU, la mesa es la memoria compartida de un SM. Tiene un tamaño fijo, y aquí se puede cambiar para ver qué pasa.',
+            'En la GPU, hace de mesa la memoria compartida de un SM. Tiene un tamaño fijo, y aquí se puede cambiar para ver qué pasa.',
         };
       case 'sitio-grande':
         return {
           nombre: 'Cuánto cabe en la mesa grande',
           valor: sitios[1] === undefined ? 'No hay' : `${entero(sitios[1])} números`,
           explicacion:
-            'Un segundo sitio entre la mesa y el estante, más grande y más lejos. En la GPU es la caché L2.',
+            'Un segundo sitio entre la mesa y el estante, más grande y más lejos. En la GPU hace de mesa grande la caché L2.',
         };
     }
   })();
@@ -358,7 +358,7 @@ function unTrozo(
 
 function elResumen({ programa, trabajo }: Vista): PiezaViva | null {
   if (programa.que === 'producto' || programa.manera === 'guardada') return null;
-  const { ultima } = porTeselas(programa, trabajo.hechas);
+  const { ultima } = sobreLaMarcha(programa, trabajo.hechas);
   const numero = (valor: number): string => decimal(valor, 3);
   const comun = {
     id: 'resumen',
@@ -397,7 +397,7 @@ function laCota({ programa, sitios }: Vista): PiezaViva | null {
     padre: null,
     nombre: 'El mínimo de viajes',
     ingles: 'lower bound',
-    valor: `${entero(Math.ceil(minimo))} números traídos`,
+    valor: `Al menos ${entero(Math.ceil(minimo))} números traídos`,
     explicacion: `Una línea que no puede cruzar ningún orden de los bucles. Se mira el trabajo por ratos en los que se traen ${entero(2 * caben)} números. Con los ${entero(caben)} que ya hubiera, en un rato pasan por la mesa ${entero(3 * caben)} como mucho, y con ellos no se pueden hacer más de ${entero(Math.floor(caben * Math.sqrt(caben)))} cuentas. De ahí sale cuántos ratos hacen falta.`,
     cifras: [cifra('Cuentas del programa', entero(programa.lado ** 3))],
     partes: [],
@@ -435,12 +435,16 @@ function unAcabado({ rastro }: Vista, id: IdPieza, { memoria, unidades }: Tarjet
     nombre: titulo(programa),
     valor: `${entero(viajes)} viajes`,
     explicacion:
-      'Con cada viaje se hacen unas cuantas operaciones. Repartidas entre los bytes que se mueven, son el sitio que le toca bajo el tejado de la mesa `techo`.',
+      'Con cada viaje se hacen unas cuantas operaciones. Repartidas entre los bytes que se mueven, son el sitio que le toca en la lámina del tejado.',
     cifras: [
       cifra('Cabían en la mesa', sitios.map(entero).join(' y ')),
       cifra('Traídos', entero(acabado.traidos.at(-1) ?? 0)),
       cifra('Devueltos', entero(acabado.devueltos.at(-1) ?? 0)),
-      cifra('FLOP por byte', decimal(porByte, 2)),
+      cifra(
+        'FLOP por byte',
+        decimal(porByte, 2),
+        ...(programa.que === 'atencion' ? ['sin contar las exponenciales de la softmax'] : []),
+      ),
       cifra(
         'Techo de la memoria con esos FLOP por byte',
         operaciones(Math.min(unidades, porByte * memoria)),

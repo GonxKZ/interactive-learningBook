@@ -40,7 +40,7 @@ describe('las piezas', () => {
       'matriz-c/0-1 | matriz-c | C, filas 0 a 3 y columnas 4 a 5 | 0 de 8 en la mesa | Han cambiado en la mesa: 0 | ',
       'matriz-c/1-0 | matriz-c | C, filas 4 a 5 y columnas 0 a 3 | 0 de 8 en la mesa | Han cambiado en la mesa: 0 | ',
       'matriz-c/1-1 | matriz-c | C, filas 4 a 5 y columnas 4 a 5 | 0 de 4 en la mesa | Han cambiado en la mesa: 0 | ',
-      'cota | suelta | El mínimo de viajes | 108 números traídos | Cuentas del programa: 216 | controla grafico: Ningún punto puede quedar por debajo.',
+      'cota | suelta | El mínimo de viajes | Al menos 108 números traídos | Cuentas del programa: 216 | controla grafico: Ningún punto puede quedar por debajo.',
       'grafico | suelta | Los programas que han acabado | 0 programas |  | ',
     ]);
   });
@@ -76,7 +76,7 @@ describe('las piezas', () => {
       'matriz-c/0-1 | matriz-c | C, filas 0 a 3 y columnas 4 a 5 | 1 de 8 en la mesa | Han cambiado en la mesa: 1 | alimenta mesa: Algunos de sus números están allí.',
       'matriz-c/1-0 | matriz-c | C, filas 4 a 5 y columnas 0 a 3 | 0 de 8 en la mesa | Han cambiado en la mesa: 0 | ',
       'matriz-c/1-1 | matriz-c | C, filas 4 a 5 y columnas 4 a 5 | 0 de 4 en la mesa | Han cambiado en la mesa: 0 | ',
-      'cota | suelta | El mínimo de viajes | 108 números traídos | Cuentas del programa: 216 | controla grafico: Ningún punto puede quedar por debajo.',
+      'cota | suelta | El mínimo de viajes | Al menos 108 números traídos | Cuentas del programa: 216 | controla grafico: Ningún punto puede quedar por debajo.',
       'grafico | suelta | Los programas que han acabado | 0 programas |  | ',
     ]);
   });
@@ -117,7 +117,7 @@ describe('las piezas', () => {
       'matriz-c/0-1 | matriz-c | C, filas 0 a 3 y columnas 4 a 5 | 2 de 8 en la mesa | Han cambiado en la mesa: 0 | alimenta mesa: Algunos de sus números están allí.',
       'matriz-c/1-0 | matriz-c | C, filas 4 a 5 y columnas 0 a 3 | 2 de 8 en la mesa | Han cambiado en la mesa: 0 | alimenta mesa: Algunos de sus números están allí.',
       'matriz-c/1-1 | matriz-c | C, filas 4 a 5 y columnas 4 a 5 | 4 de 4 en la mesa | Han cambiado en la mesa: 0 | alimenta mesa: Algunos de sus números están allí.',
-      'cota | suelta | El mínimo de viajes | 108 números traídos | Cuentas del programa: 216 | controla grafico: Ningún punto puede quedar por debajo.',
+      'cota | suelta | El mínimo de viajes | Al menos 108 números traídos | Cuentas del programa: 216 | controla grafico: Ningún punto puede quedar por debajo.',
       'grafico | suelta | Los programas que han acabado | 1 programa |  | ',
       'vuelta-producto-6-ikj-1-3-25-300 | grafico | Producto sin trocear, dentro de otras de 3 × 3, en el orden `i`, `k` y `j` | 144 viajes | Cabían en la mesa: 25 y 300; Traídos: 108; Devueltos: 36; FLOP por byte: 0,75; Techo de la memoria con esos FLOP por byte: 75,0 GFLOP/s | ',
     ]);
@@ -125,41 +125,42 @@ describe('las piezas', () => {
 
   it('la atención que guarda los parecidos, en la segunda pasada', () => {
     expect(piezas(hacer(atender(), avanzar(0), avanzar(1), avanzar(2)).estado).map(ficha)).toEqual([
-      'programa | suelta | El programa | Atención que guarda la matriz de parecidos | Vueltas hechas: 157 de 432 | necesita mesa: Solo puede hacer cuentas con lo que hay en ella.',
+      'programa | suelta | El programa | Atención que guarda los parecidos | Vueltas hechas: 157 de 432 | necesita mesa: Solo puede hacer cuentas con lo que hay en ella.',
       'bucle-0 | programa | Las tres pasadas | la softmax | Vueltas: 3 | controla bucle-1: Por cada vuelta suya, el de dentro las da todas.',
       'bucle-1 | programa | El bucle `i` | `i = 1` | Vueltas: 12 | controla bucle-2: Por cada vuelta suya, el de dentro las da todas.',
       'bucle-2 | programa | El bucle `j` | `j = 1` | Vueltas: 12 | ',
       'mando-manera | programa | Qué se hace con los parecidos | Se guardan todos |  | ',
+      'mando-tesela | programa | El lado de la tesela | Sin trocear |  | ',
       'mando-posiciones | programa | Cuántas posiciones hay | 12 |  | ',
-      'mesa | suelta | La mesa | 25 de 25 sitios ocupados | De S: 23; De R: 2; Han cambiado y hay que devolverlos: 14; Han llegado: 336; Han vuelto: 145 | ',
+      'mesa | suelta | La mesa | 25 de 25 sitios ocupados | De Q: 2; De K: 3; De S: 15; De R: 5; Han cambiado y hay que devolverlos: 18; Han llegado: 327; Han vuelto: 153 | ',
       'mando-sitio | mesa | Cuánto cabe en la mesa | 25 números |  | ',
       'mando-sitio-grande | mesa | Cuánto cabe en la mesa grande | No hay |  | ',
       'matriz-q | suelta | Las consultas | 12 × 2, 24 números | Han salido del estante: 24; Han vuelto: 0; Veces que ha salido cada número: 1,0 | ',
       'matriz-q/0-0 | matriz-q | Q, filas 0 a 3 y columnas 0 a 1 | 0 de 8 en la mesa | Han cambiado en la mesa: 0 | ',
       'matriz-q/1-0 | matriz-q | Q, filas 4 a 7 y columnas 0 a 1 | 0 de 8 en la mesa | Han cambiado en la mesa: 0 | ',
-      'matriz-q/2-0 | matriz-q | Q, filas 8 a 11 y columnas 0 a 1 | 0 de 8 en la mesa | Han cambiado en la mesa: 0 | ',
+      'matriz-q/2-0 | matriz-q | Q, filas 8 a 11 y columnas 0 a 1 | 2 de 8 en la mesa | Han cambiado en la mesa: 0 | alimenta mesa: Algunos de sus números están allí.',
       'matriz-k | suelta | Las claves | 12 × 2, 24 números | Han salido del estante: 288; Han vuelto: 0; Veces que ha salido cada número: 12,0 | ',
       'matriz-k/0-0 | matriz-k | K, filas 0 a 3 y columnas 0 a 1 | 0 de 8 en la mesa | Han cambiado en la mesa: 0 | ',
       'matriz-k/1-0 | matriz-k | K, filas 4 a 7 y columnas 0 a 1 | 0 de 8 en la mesa | Han cambiado en la mesa: 0 | ',
-      'matriz-k/2-0 | matriz-k | K, filas 8 a 11 y columnas 0 a 1 | 0 de 8 en la mesa | Han cambiado en la mesa: 0 | ',
+      'matriz-k/2-0 | matriz-k | K, filas 8 a 11 y columnas 0 a 1 | 3 de 8 en la mesa | Han cambiado en la mesa: 0 | alimenta mesa: Algunos de sus números están allí.',
       'matriz-v | suelta | Los valores | 12 × 2, 24 números | Han salido del estante: 0; Han vuelto: 0; Veces que ha salido cada número: 0,0 | ',
       'matriz-v/0-0 | matriz-v | V, filas 0 a 3 y columnas 0 a 1 | 0 de 8 en la mesa | Han cambiado en la mesa: 0 | ',
       'matriz-v/1-0 | matriz-v | V, filas 4 a 7 y columnas 0 a 1 | 0 de 8 en la mesa | Han cambiado en la mesa: 0 | ',
       'matriz-v/2-0 | matriz-v | V, filas 8 a 11 y columnas 0 a 1 | 0 de 8 en la mesa | Han cambiado en la mesa: 0 | ',
-      'matriz-s | suelta | La matriz de parecidos | 12 × 12, 144 números | Han salido del estante: 24; Han vuelto: 145; Veces que ha salido cada número: 0,2 | ',
-      'matriz-s/0-0 | matriz-s | S, filas 0 a 3 y columnas 0 a 3 | 7 de 16 en la mesa | Han cambiado en la mesa: 4 | alimenta mesa: Algunos de sus números están allí.',
-      'matriz-s/0-1 | matriz-s | S, filas 0 a 3 y columnas 4 a 7 | 8 de 16 en la mesa | Han cambiado en la mesa: 4 | alimenta mesa: Algunos de sus números están allí.',
-      'matriz-s/0-2 | matriz-s | S, filas 0 a 3 y columnas 8 a 11 | 8 de 16 en la mesa | Han cambiado en la mesa: 4 | alimenta mesa: Algunos de sus números están allí.',
+      'matriz-s | suelta | La matriz de parecidos | 12 × 12, 144 números | Han salido del estante: 13; Han vuelto: 142; Veces que ha salido cada número: 0,1 | ',
+      'matriz-s/0-0 | matriz-s | S, filas 0 a 3 y columnas 0 a 3 | 5 de 16 en la mesa | Han cambiado en la mesa: 5 | alimenta mesa: Algunos de sus números están allí.',
+      'matriz-s/0-1 | matriz-s | S, filas 0 a 3 y columnas 4 a 7 | 4 de 16 en la mesa | Han cambiado en la mesa: 4 | alimenta mesa: Algunos de sus números están allí.',
+      'matriz-s/0-2 | matriz-s | S, filas 0 a 3 y columnas 8 a 11 | 4 de 16 en la mesa | Han cambiado en la mesa: 4 | alimenta mesa: Algunos de sus números están allí.',
       'matriz-s/1-0 | matriz-s | S, filas 4 a 7 y columnas 0 a 3 | 0 de 16 en la mesa | Han cambiado en la mesa: 0 | ',
       'matriz-s/1-1 | matriz-s | S, filas 4 a 7 y columnas 4 a 7 | 0 de 16 en la mesa | Han cambiado en la mesa: 0 | ',
       'matriz-s/1-2 | matriz-s | S, filas 4 a 7 y columnas 8 a 11 | 0 de 16 en la mesa | Han cambiado en la mesa: 0 | ',
       'matriz-s/2-0 | matriz-s | S, filas 8 a 11 y columnas 0 a 3 | 0 de 16 en la mesa | Han cambiado en la mesa: 0 | ',
       'matriz-s/2-1 | matriz-s | S, filas 8 a 11 y columnas 4 a 7 | 0 de 16 en la mesa | Han cambiado en la mesa: 0 | ',
-      'matriz-s/2-2 | matriz-s | S, filas 8 a 11 y columnas 8 a 11 | 0 de 16 en la mesa | Han cambiado en la mesa: 0 | ',
-      'matriz-r | suelta | Lo que se sabe de cada consulta | 12 × 2, 24 números | Han salido del estante: 0; Han vuelto: 0; Veces que ha salido cada número: 0,0 | ',
-      'matriz-r/0-0 | matriz-r | R, filas 0 a 3 y columnas 0 a 1 | 2 de 8 en la mesa | Han cambiado en la mesa: 2 | alimenta mesa: Algunos de sus números están allí.',
+      'matriz-s/2-2 | matriz-s | S, filas 8 a 11 y columnas 8 a 11 | 2 de 16 en la mesa | Han cambiado en la mesa: 2 | alimenta mesa: Algunos de sus números están allí.',
+      'matriz-r | suelta | Lo que se sabe de cada consulta | 12 × 2, 24 números | Han salido del estante: 2; Han vuelto: 11; Veces que ha salido cada número: 0,1 | ',
+      'matriz-r/0-0 | matriz-r | R, filas 0 a 3 y columnas 0 a 1 | 4 de 8 en la mesa | Han cambiado en la mesa: 2 | alimenta mesa: Algunos de sus números están allí.',
       'matriz-r/1-0 | matriz-r | R, filas 4 a 7 y columnas 0 a 1 | 0 de 8 en la mesa | Han cambiado en la mesa: 0 | ',
-      'matriz-r/2-0 | matriz-r | R, filas 8 a 11 y columnas 0 a 1 | 0 de 8 en la mesa | Han cambiado en la mesa: 0 | ',
+      'matriz-r/2-0 | matriz-r | R, filas 8 a 11 y columnas 0 a 1 | 1 de 8 en la mesa | Han cambiado en la mesa: 1 | alimenta mesa: Algunos de sus números están allí.',
       'matriz-o | suelta | La salida | 12 × 2, 24 números | Han salido del estante: 0; Han vuelto: 0; Veces que ha salido cada número: 0,0 | ',
       'matriz-o/0-0 | matriz-o | O, filas 0 a 3 y columnas 0 a 1 | 0 de 8 en la mesa | Han cambiado en la mesa: 0 | ',
       'matriz-o/1-0 | matriz-o | O, filas 4 a 7 y columnas 0 a 1 | 0 de 8 en la mesa | Han cambiado en la mesa: 0 | ',
@@ -170,9 +171,11 @@ describe('las piezas', () => {
 
   it('la atención por teselas, antes de empezar y con el mayor recién cambiado', () => {
     expect(
-      piezas(hacer(atender({ manera: 'por-teselas' }), avanzar(3), avanzar(3), avanzar(3)).estado).map(ficha),
+      piezas(
+        hacer(atender({ manera: 'sin-guardar', tesela: 4 }), avanzar(3), avanzar(3), avanzar(3)).estado,
+      ).map(ficha),
     ).toEqual([
-      'programa | suelta | El programa | Atención por teselas de 4 × 4 | Vueltas hechas: 3 de 144 | necesita mesa: Solo puede hacer cuentas con lo que hay en ella.',
+      'programa | suelta | El programa | Atención que no guarda los parecidos, por teselas de 4 × 4 | Vueltas hechas: 3 de 144 | necesita mesa: Solo puede hacer cuentas con lo que hay en ella.',
       'bucle-0 | programa | El bucle `it` | `it = 0` | Vueltas: 3 | controla bucle-1: Por cada vuelta suya, el de dentro las da todas.',
       'bucle-1 | programa | El bucle `jt` | `jt = 0` | Vueltas: 3 | controla bucle-2: Por cada vuelta suya, el de dentro las da todas.',
       'bucle-2 | programa | El bucle `i` | `i = 0` | Vueltas: 4 | controla bucle-3: Por cada vuelta suya, el de dentro las da todas.',
@@ -211,11 +214,15 @@ describe('las piezas', () => {
   it('dos atenciones acabadas', () => {
     expect(
       piezas(
-        hacer(atender(), HASTA_EL_FINAL, cambiar({ mando: 'manera', a: 'por-teselas' }), HASTA_EL_FINAL)
-          .estado,
+        hacer(
+          atender({ tesela: 4 }),
+          HASTA_EL_FINAL,
+          cambiar({ mando: 'manera', a: 'sin-guardar' }),
+          HASTA_EL_FINAL,
+        ).estado,
       ).map(ficha),
     ).toEqual([
-      'programa | suelta | El programa | Atención por teselas de 4 × 4 | Vueltas hechas: 144 de 144 | necesita mesa: Solo puede hacer cuentas con lo que hay en ella.',
+      'programa | suelta | El programa | Atención que no guarda los parecidos, por teselas de 4 × 4 | Vueltas hechas: 144 de 144 | necesita mesa: Solo puede hacer cuentas con lo que hay en ella.',
       'bucle-0 | programa | El bucle `it` | `it = 0` | Vueltas: 3 | controla bucle-1: Por cada vuelta suya, el de dentro las da todas.',
       'bucle-1 | programa | El bucle `jt` | `jt = 0` | Vueltas: 3 | controla bucle-2: Por cada vuelta suya, el de dentro las da todas.',
       'bucle-2 | programa | El bucle `i` | `i = 0` | Vueltas: 4 | controla bucle-3: Por cada vuelta suya, el de dentro las da todas.',
@@ -248,8 +255,8 @@ describe('las piezas', () => {
       'matriz-o/2-0 | matriz-o | O, filas 8 a 11 y columnas 0 a 1 | 4 de 8 en la mesa | Han cambiado en la mesa: 0 | alimenta mesa: Algunos de sus números están allí.',
       'resumen | suelta | La softmax, sobre la marcha | Consulta 11, clave 11 | Parecido: −0,057; El mayor hasta ahora: 0,286; Suma: 10,140 | describe matriz-r: Es la fila de la última consulta.',
       'grafico | suelta | Los programas que han acabado | 2 programas |  | ',
-      'vuelta-atencion-12-guardada-0-25 | grafico | Atención que guarda la matriz de parecidos | 1224 viajes | Cabían en la mesa: 25; Traídos: 900; Devueltos: 324; FLOP por byte: 0,24; Techo de la memoria con esos FLOP por byte: 23,5 GFLOP/s; Ocupa en el estante la matriz de parecidos: 576 B | ',
-      'vuelta-atencion-12-por-teselas-4-25 | grafico | Atención por teselas de 4 × 4 | 780 viajes | Cabían en la mesa: 25; Traídos: 636; Devueltos: 144; FLOP por byte: 0,37; Techo de la memoria con esos FLOP por byte: 36,9 GFLOP/s | ',
+      'vuelta-atencion-12-guardada-4-25 | grafico | Atención que guarda los parecidos, por teselas de 4 × 4 | 1032 viajes | Cabían en la mesa: 25; Traídos: 624; Devueltos: 408; FLOP por byte: 0,28; Techo de la memoria con esos FLOP por byte: 27,9 GFLOP/s; Ocupa en el estante la matriz de parecidos: 576 B | ',
+      'vuelta-atencion-12-sin-guardar-4-25 | grafico | Atención que no guarda los parecidos, por teselas de 4 × 4 | 780 viajes | Cabían en la mesa: 25; Traídos: 636; Devueltos: 144; FLOP por byte: 0,37; Techo de la memoria con esos FLOP por byte: 36,9 GFLOP/s | ',
     ]);
   });
 });
@@ -259,7 +266,7 @@ it('cada pieza se explica', () => {
   for (const { id, explicacion } of [
     multiplicar({ tesela: 3 }, { sitios: [25, 300] }),
     atender(),
-    atender({ manera: 'por-teselas' }),
+    atender({ manera: 'sin-guardar', tesela: 4 }),
     hacer(multiplicar(), HASTA_EL_FINAL).estado,
   ].flatMap(piezas))
     explicaciones[id.replace(/\/.*/u, '/…')] ??= explicacion;
@@ -273,16 +280,16 @@ it('cada pieza se explica', () => {
     'bucle-4': 'Recorre las filas de A y de C. Va de uno en uno.',
     'bucle-5': 'Recorre las columnas de B y de C. Va de uno en uno.',
     'mando-orden':
-      'Hay seis, y los seis dan el mismo resultado. Mientras gira el último, una de las tres matrices no cambia de sitio, y esa es la que menos viaja. Conviene que sea C, porque sus números van y vuelven.',
+      'Hay seis, y los seis dan el mismo resultado. Mientras gira el último, una de las tres matrices no cambia de sitio. Si su tesela cabe en la mesa, conviene que sea C, porque sus números van y vuelven. Si no cabe, C es la peor. Las bibliotecas de una CPU dejan quieta la de A: con C, cada número se lee y se escribe en la L2, y esa ida y vuelta les cuesta más.',
     'mando-tesela':
-      'Con el doble de lado, los mismos números sirven para el doble de cuentas. Eso vale mientras la tesela quepa en la mesa.',
+      'Con el doble de lado, los mismos números sirven para el doble de cuentas. Eso vale mientras quepan en la mesa la tesela que se queda quieta y lo que hace falta de las otras.',
     'mando-grande':
       'Con dos mesas hacen falta dos tamaños. La tesela grande se queda en la mesa grande, y dentro de ella se trabaja con la pequeña.',
     mesa: 'El único sitio donde se pueden hacer cuentas. Cuando está llena y hace falta un número más, sale el que lleva más tiempo sin usarse.',
     'mando-sitio':
-      'En la GPU, la mesa es la memoria compartida de un SM. Tiene un tamaño fijo, y aquí se puede cambiar para ver qué pasa.',
+      'En la GPU, hace de mesa la memoria compartida de un SM. Tiene un tamaño fijo, y aquí se puede cambiar para ver qué pasa.',
     'mando-sitio-grande':
-      'Un segundo sitio entre la mesa y el estante, más grande y más lejos. En la GPU es la caché L2.',
+      'Un segundo sitio entre la mesa y el estante, más grande y más lejos. En la GPU hace de mesa grande la caché L2.',
     'mesa-grande': 'Guarda lo que no cabe en la pequeña, para no tener que ir hasta el estante.',
     'matriz-a': 'La primera de las dos que se multiplican. Solo se lee.',
     'matriz-a/…':
@@ -324,7 +331,7 @@ it('cada pieza se explica', () => {
     resumen:
       'Una softmax divide cada exponencial entre la suma de todas, y antes les resta el mayor. Si llega uno mayor que el de antes, lo sumado se multiplica por una sola exponencial y queda como si se hubiera restado ese desde el principio.',
     'vuelta-producto-6-ijk-1-0-25':
-      'Con cada viaje se hacen unas cuantas operaciones. Repartidas entre los bytes que se mueven, son el sitio que le toca bajo el tejado de la mesa `techo`.',
+      'Con cada viaje se hacen unas cuantas operaciones. Repartidas entre los bytes que se mueven, son el sitio que le toca en la lámina del tejado.',
   });
 });
 

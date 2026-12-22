@@ -4,14 +4,14 @@ import {
   conUnoMas,
   diferencia,
   entradasDe,
-  porTeselas,
+  sobreLaMarcha,
   salidaGuardada,
-  salidaPorTeselas,
+  salidaSinGuardar,
 } from './atencion.ts';
 import type { Resumen } from './atencion.ts';
 import type { Atencion } from './programa.ts';
 
-const PROGRAMA: Atencion = { que: 'atencion', posiciones: 12, ancho: 3, manera: 'por-teselas', tesela: 4 };
+const PROGRAMA: Atencion = { que: 'atencion', posiciones: 12, ancho: 3, manera: 'sin-guardar', tesela: 4 };
 
 const VACIO: Resumen = { mayor: Number.NEGATIVE_INFINITY, suma: 0, salida: [] };
 
@@ -49,7 +49,7 @@ describe('la softmax sobre la marcha', () => {
 describe('las dos maneras', () => {
   it('dan la misma salida', () => {
     expect(diferencia(PROGRAMA)).toBeLessThan(1e-12);
-    expect(salidaPorTeselas(PROGRAMA)).toHaveLength(12);
+    expect(salidaSinGuardar(PROGRAMA)).toHaveLength(12);
     expect(salidaGuardada(PROGRAMA).every((fila) => fila.length === 3)).toBe(true);
   });
 
@@ -76,8 +76,8 @@ describe('las dos maneras', () => {
   });
 
   it('a medias, dice cuál ha sido la última pareja', () => {
-    expect(porTeselas(PROGRAMA, 0).ultima).toBeNull();
-    const { ultima, resumenes } = porTeselas(PROGRAMA, 6);
+    expect(sobreLaMarcha(PROGRAMA, 0).ultima).toBeNull();
+    const { ultima, resumenes } = sobreLaMarcha(PROGRAMA, 6);
     expect(ultima?.letras).toEqual({ i: 1, j: 1, k: 0 });
     expect(ultima?.despues).toEqual(resumenes[1]);
     expect(resumenes[2]).toEqual(VACIO);

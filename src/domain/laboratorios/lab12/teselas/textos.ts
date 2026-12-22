@@ -3,7 +3,7 @@ import type { Narracion } from '#dominio/laboratorios/nucleo/motor.ts';
 import { decimal } from '../comun/cifras.ts';
 import { minimoDeTraidos } from './cota.ts';
 import type { Acabado, AccionDeTeselas, Cambio, Montaje } from './montaje.ts';
-import { buclesDe, enOrden, letrasDe } from './programa.ts';
+import { buclesDe, enOrden, letrasDe, paraQuedarseQuieta } from './programa.ts';
 import type { Bucle, Eje, Orden, Programa } from './programa.ts';
 import { MATRICES, cuantos, numeroDe } from './viajes.ts';
 import type { Trabajo } from './viajes.ts';
@@ -58,9 +58,10 @@ export const enLetras = (orden: Orden): string => enLista(enOrden(orden).map((le
 /** «Producto por teselas de 8 × 8, en el orden `i`, `j` y `k`». */
 export function titulo(programa: Programa): string {
   if (programa.que === 'atencion') {
-    return programa.manera === 'guardada'
-      ? 'Atención que guarda la matriz de parecidos'
-      : `Atención por teselas de ${porLado(programa.tesela)}`;
+    const { manera, tesela } = programa;
+    const suya =
+      manera === 'guardada' ? 'Atención que guarda los parecidos' : 'Atención que no guarda los parecidos';
+    return tesela === 1 ? suya : `${suya}, por teselas de ${porLado(tesela)}`;
   }
   const { tesela, grande, orden } = programa;
   const como = tesela === 1 ? 'Producto sin trocear' : `Producto por teselas de ${porLado(tesela)}`;
@@ -86,14 +87,14 @@ function laCuenta(programa: Programa, vuelta: number): string {
   if (programa.que === 'producto') {
     return `\`C[${fila}][${columna}] += A[${fila}][${medio}] * B[${medio}][${columna}]\``;
   }
-  if (programa.manera === 'por-teselas') {
+  if (programa.manera === 'sin-guardar') {
     return `La consulta ${fila} se compara con la clave ${columna}, y el valor ${columna} se suma a la salida con ese peso`;
   }
   switch (k) {
     case 0:
-      return `Se calcula el parecido de la consulta ${fila} con la clave ${columna} y se apunta en \`S[${fila}][${columna}]\``;
+      return `Se calcula el parecido de la consulta ${fila} con la clave ${columna}, se apunta en \`S[${fila}][${columna}]\` y se mira si es el mayor de la fila`;
     case 1:
-      return `La softmax cambia \`S[${fila}][${columna}]\` por su exponencial y la suma al total de su fila`;
+      return `La softmax le resta a \`S[${fila}][${columna}]\` el mayor de su fila, lo cambia por su exponencial y la suma al total`;
     default:
       return `El valor ${columna} se suma a la salida de la consulta ${fila} con su peso, \`S[${fila}][${columna}]\``;
   }
@@ -194,7 +195,8 @@ function loQueCambia(cambio: Cambio, antes: Montaje, despues: Montaje): string {
         return `Ahora se cogen las consultas y las claves de ${String(cambio.a)} en ${String(cambio.a)}.`;
       }
       const quieta = laQuieta(programa);
-      return `Ahora se trabaja por teselas de ${porLado(cambio.a)}. La de ${quieta} se queda quieta mientras pasan las otras. Son ${entero(cambio.a ** 2)} números, y en la mesa caben ${entero(despues.sitios[0] ?? 0)}.`;
+      const otras = enLista(['A', 'B', 'C'].filter((una) => una !== quieta).map((una) => `de ${una}`));
+      return `Ahora se trabaja por teselas de ${porLado(cambio.a)}. La de ${quieta} se queda quieta mientras pasan las otras. Con lo que hace falta ${otras} son ${entero(paraQuedarseQuieta(cambio.a))} números, y en la mesa caben ${entero(despues.sitios[0] ?? 0)}.`;
     }
     case 'grande':
       return cambio.a === 0

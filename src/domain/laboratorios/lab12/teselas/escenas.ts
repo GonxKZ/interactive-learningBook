@@ -5,6 +5,7 @@ import { diferencia } from './atencion.ts';
 import { minimoDeTraidos } from './cota.ts';
 import type { AccionDeTeselas, Acabado, Cambio } from './montaje.ts';
 import type { ConfiguracionDeTeselas, EstadoDeTeselas } from './motor.ts';
+import { paraQuedarseQuieta } from './programa.ts';
 import type { Atencion, Producto } from './programa.ts';
 import { viajesDe } from './textos.ts';
 import { MATRICES } from './viajes.ts';
@@ -19,7 +20,7 @@ const ATENCION: Atencion = {
   posiciones: 24,
   ancho: 4,
   manera: 'guardada',
-  tesela: 8,
+  tesela: 1,
 };
 
 const avanzar = (bucle: number): AccionDeTeselas => ({ tipo: 'avanzar', bucle });
@@ -106,7 +107,38 @@ const elTamanoJusto: Escena = {
     },
     explicacion: ([final]) => {
       const de = (lado: number): number => viajesDe(visto(final, ({ programa }) => programa.tesela === lado));
-      return `De 2 a 8 los viajes bajan de ${entero(de(2))} a ${entero(de(8))}, porque los números que se traen sirven para más cuentas. Con 12 suben a ${entero(de(12))}. La tesela de C tiene entonces 144 números y en la mesa caben 100: cuando se va a usar uno, ya ha salido para hacer sitio a los demás, y así en todas las vueltas. El mejor tamaño es el más grande que cabe.`;
+      return `De 2 a 8 los viajes bajan de ${entero(de(2))} a ${entero(de(8))}, porque los números que se traen sirven para más cuentas. Con 12 suben a ${entero(de(12))}. La tesela de C tiene entonces 144 números y en la mesa caben 100: cuando se va a usar uno, ya ha salido para hacer sitio a los demás, y así en todas las vueltas. El mejor tamaño es el más grande que cabe, contando también lo que hace falta de A y de B a la vez.`;
+    },
+  },
+};
+
+const pareceQueCabe: Escena = {
+  id: 'parece-que-cabe',
+  titulo: 'Parece que cabe',
+  invitacion:
+    'En esta mesa caben 25 números. Una tesela de 4 × 4 tiene 16. Prueba con teselas de 2, de 3 y de 4, y mira cuál hace menos viajes.',
+  configuracion: {
+    programa: { ...PRODUCTO, tesela: 2 },
+    sitios: [25],
+    guion: [HASTA_EL_FINAL, ...[3, 4].flatMap((a) => [cambiar({ mando: 'tesela', a }), HASTA_EL_FINAL])],
+  },
+  horizonte: 10,
+  fotogramas: [0, 1, 3, 5],
+  prediccion: {
+    pregunta: '¿Qué teselas hacen menos viajes en una mesa de 25 sitios?',
+    opciones: ['Las de 2 × 2', 'Las de 3 × 3', 'Las de 4 × 4'],
+    segun: 'esta-historia',
+    correcta: ([final]) => {
+      const viajes = [2, 3, 4].map((lado) =>
+        viajesDe(visto(final, ({ programa }) => programa.tesela === lado)),
+      );
+      return viajes.indexOf(Math.min(...viajes));
+    },
+    explicacion: ([final]) => {
+      const de = (lado: number): string =>
+        entero(viajesDe(visto(final, ({ programa }) => programa.tesela === lado)));
+      const [deTres, deCuatro] = [3, 4].map(paraQuedarseQuieta);
+      return `Las de 3, con ${de(3)}. Las de 2 hacen ${de(2)} y las de 4, ${de(4)}, aunque sus 16 números quepan de sobra. La tesela de C solo se queda quieta si caben con ella una columna de A, el número que la va sustituyendo y dos filas de B, la que se acaba de usar y la siguiente. Con teselas de 3 son ${entero(deTres ?? 0)} números y con teselas de 4, ${entero(deCuatro ?? 0)}: faltan ${entero((deCuatro ?? 0) - (final.estado.sitios[0] ?? 0))} sitios, y por ellos C va y vuelve en casi todas las cuentas.`;
     },
   },
 };
@@ -158,7 +190,7 @@ const laCota: Escena = {
             programa.tesela === tesela,
         );
       const minimo = (sitio: number): string => entero(Math.ceil(minimoDeTraidos(PRODUCTO.lado, sitio)));
-      return `Con 25 sitios el mínimo es traer ${minimo(25)} números, y con 100, ${minimo(100)}. Depende de la raíz del tamaño de la mesa, y por eso cuatro veces más sitio lo deja en la mitad. Las mejores teselas de cada una traen ${entero(traidos(de(25, 3)))} y ${entero(traidos(de(100, 8)))}. Cambiar el orden cambia cuántos vuelven, pero ninguno pasa al otro lado de la línea.`;
+      return `Con 25 sitios, en ningún orden se puede hacer trayendo menos de ${minimo(25)} números, y con 100, menos de ${minimo(100)}. Depende de la raíz del tamaño de la mesa, y por eso cuatro veces más sitio lo deja en la mitad. Está demostrado que no se puede bajar de ahí, pero no que se pueda llegar: las mejores teselas de cada una traen ${entero(traidos(de(25, 3)))} y ${entero(traidos(de(100, 8)))}. Cambiar el orden cambia cuántos vuelven, pero ninguno pasa al otro lado de la línea.`;
     },
   },
 };
@@ -194,7 +226,7 @@ const dosMesas: Escena = {
             n
           ] ?? 0,
         );
-      return `Del estante a la mesa grande pasan de traerse ${de(0, 1)} números a ${de(12, 1)}. A la mesa pequeña llegan ${de(0, 0)} con un nivel y ${de(12, 0)} con dos, más o menos los mismos, porque dentro de la tesela grande se sigue trabajando de 3 en 3. Cada tamaño de tesela arregla los viajes de una mesa. En la GPU, la pequeña es la memoria compartida y la grande, la L2.`;
+      return `Del estante a la mesa grande pasan de traerse ${de(0, 1)} números a ${de(12, 1)}. A la mesa pequeña llegan ${de(0, 0)} con un nivel y ${de(12, 0)} con dos, más o menos los mismos, porque dentro de la tesela grande se sigue trabajando de 3 en 3. Cada tamaño de tesela arregla los viajes de una mesa. En la GPU, la memoria compartida hace de mesa pequeña y la L2, de grande.`;
     },
   },
 };
@@ -203,7 +235,7 @@ const laMatrizQueNuncaSeGuarda: Escena = {
   id: 'la-matriz-que-nunca-se-guarda',
   titulo: 'La matriz que nunca se guarda',
   invitacion:
-    'La atención compara cada posición de un texto con todas las demás. Primero se guardan todos los parecidos, como dice la fórmula. Después se hace por teselas, sin guardar ninguno.',
+    'La atención compara cada posición de un texto con todas las demás. Primero se guardan todos los parecidos, como dice la fórmula. Después se trocea, y al final se deja de guardarlos.',
   configuracion: {
     programa: ATENCION,
     sitios: [100],
@@ -214,7 +246,9 @@ const laMatrizQueNuncaSeGuarda: Escena = {
       avanzar(2),
       avanzar(0),
       HASTA_EL_FINAL,
-      cambiar({ mando: 'manera', a: 'por-teselas' }),
+      cambiar({ mando: 'tesela', a: 8 }),
+      HASTA_EL_FINAL,
+      cambiar({ mando: 'manera', a: 'sin-guardar' }),
       avanzar(3),
       avanzar(3),
       avanzar(2),
@@ -223,8 +257,8 @@ const laMatrizQueNuncaSeGuarda: Escena = {
       HASTA_EL_FINAL,
     ],
   },
-  horizonte: 18,
-  fotogramas: [0, 3, 6, 10],
+  horizonte: 20,
+  fotogramas: [0, 3, 8, 12],
   prediccion: {
     pregunta: '¿Cambia el resultado si no se guarda la matriz de parecidos?',
     opciones: [
@@ -236,10 +270,17 @@ const laMatrizQueNuncaSeGuarda: Escena = {
     correcta: ([{ estado }]) =>
       estado.programa.que === 'atencion' && diferencia(estado.programa) < 1e-9 ? 1 : 0,
     explicacion: ([final]) => {
-      const de = (manera: Atencion['manera']): Acabado =>
-        visto(final, ({ programa }) => programa.que === 'atencion' && programa.manera === manera);
-      const [guardada, porTeselas] = [de('guardada'), de('por-teselas')];
-      return `Salen los mismos: de una manera a la otra ningún número cambia ni en una milmillonésima. La softmax parece necesitar la fila entera, pero le basta con el mayor parecido y la suma, que se van corrigiendo. Los viajes bajan de ${entero(viajesDe(guardada))} a ${entero(viajesDe(porTeselas))}, y la matriz de parecidos no llega a existir. Con 65 536 posiciones y números \`float\` ocuparía ${bytes(4 * 65_536 ** 2)}, más de lo que cabe en la memoria de esta GPU.`;
+      const de = (manera: Atencion['manera'], tesela: number): number =>
+        viajesDe(
+          visto(
+            final,
+            ({ programa }) =>
+              programa.que === 'atencion' && programa.manera === manera && programa.tesela === tesela,
+          ),
+        );
+      const [entera, troceada, sinGuardar] = [de('guardada', 1), de('guardada', 8), de('sin-guardar', 8)];
+      const parecidos = ATENCION.posiciones ** 2;
+      return `Salen los mismos: de una manera a la otra ningún número cambia ni en una milmillonésima. La softmax parece necesitar la fila entera, pero le basta con el mayor parecido y la suma, que se van corrigiendo. Los viajes bajan primero de ${entero(entera)} a ${entero(troceada)}, solo por trocear los dos productos. Al dejar de guardar los parecidos bajan a ${entero(sinGuardar)}: son ${entero((troceada - sinGuardar) / parecidos)} viajes menos por cada uno de los ${entero(parecidos)} parecidos, que se escribía al calcularlo, se leía y se escribía en la softmax y se volvía a leer para usarlo. Con 65 536 posiciones y números \`float\`, la matriz de parecidos ocuparía ${bytes(4 * 65_536 ** 2)}, más de lo que cabe en la memoria de esta GPU.`;
     },
   },
 };
@@ -257,6 +298,7 @@ const libre: Escena = {
 export const ESCENAS = [
   traerYLlevar,
   elTamanoJusto,
+  pareceQueCabe,
   laCota,
   dosMesas,
   laMatrizQueNuncaSeGuarda,

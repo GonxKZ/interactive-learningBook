@@ -3,7 +3,8 @@
  *
  * El producto de matrices son siempre las mismas cuentas, `C[i][j] += A[i][k] * B[k][j]`, en un orden o en otro.
  * Trocear es añadir bucles por fuera que saltan de tesela en tesela. La atención hace dos productos con una
- * softmax en medio, y se puede escribir de dos maneras: guardando la matriz de en medio o sin guardarla nunca.
+ * softmax en medio, y se puede escribir de dos maneras: guardando la matriz de en medio o sin guardarla nunca. Las
+ * dos se pueden trocear.
  */
 
 /** Las tres letras de `C[i][j] += A[i][k] * B[k][j]`. */
@@ -29,9 +30,9 @@ export interface Atencion {
   readonly posiciones: number;
   /** Números de cada fila. */
   readonly ancho: number;
-  /** `guardada` escribe la matriz de posiciones por posiciones; `por-teselas` no la guarda nunca. */
-  readonly manera: 'guardada' | 'por-teselas';
-  /** Consultas y claves de cada tesela, si va por teselas. */
+  /** `guardada` escribe la matriz de posiciones por posiciones; `sin-guardar` usa cada parecido y lo olvida. */
+  readonly manera: 'guardada' | 'sin-guardar';
+  /** Consultas y claves de cada tesela. Uno es no trocear. */
   readonly tesela: number;
 }
 
@@ -86,19 +87,16 @@ const unBucle = (eje: Eje, paso: number, resto: number, recorre: Bucle['recorre'
 
 /** En la atención, `i` es la consulta y `j`, la clave. Cada vuelta hace las cuentas de una pareja. */
 function buclesDeLaAtencion({ posiciones, manera, tesela }: Atencion): readonly Bucle[] {
-  if (manera === 'guardada') {
-    // La `k` cuenta las tres pasadas: multiplicar Q por K, la softmax y multiplicar por V.
-    return [
-      unBucle('k', 1, 3, 'numero'),
-      unBucle('i', 1, posiciones, 'numero'),
-      unBucle('j', 1, posiciones, 'numero'),
-    ];
-  }
+  const seTrocea = tesela > 1 && tesela < posiciones;
+  const dentro = seTrocea ? tesela : posiciones;
   return [
-    unBucle('i', tesela, posiciones, 'tesela'),
-    unBucle('j', tesela, posiciones, 'tesela'),
-    unBucle('i', 1, tesela, 'numero'),
-    unBucle('j', 1, tesela, 'numero'),
+    // La `k` cuenta las tres pasadas: multiplicar Q por K, la softmax y multiplicar por V.
+    ...(manera === 'guardada' ? [unBucle('k', 1, 3, 'numero')] : []),
+    ...(seTrocea
+      ? [unBucle('i', tesela, posiciones, 'tesela'), unBucle('j', tesela, posiciones, 'tesela')]
+      : []),
+    unBucle('i', 1, dentro, 'numero'),
+    unBucle('j', 1, dentro, 'numero'),
   ];
 }
 
@@ -163,6 +161,15 @@ export function letrasDe(bucles: readonly Bucle[], vuelta: number): Letras {
 export const vueltasPorUna = (bucles: readonly Bucle[], n: number): number =>
   bucles.slice(n + 1).reduce((total, { vueltas }) => total * vueltas, 1);
 
-/** Las cuentas de coma flotante que hace el programa entero, contando una suma y un producto como dos. */
+/**
+ * Los números que tienen que caber para que una tesela se quede quieta mientras pasan las otras dos: los suyos, una
+ * columna de otra matriz y el que la va sustituyendo, y dos filas de la tercera, la que se acaba de usar y la siguiente.
+ */
+export const paraQuedarseQuieta = (tesela: number): number => tesela ** 2 + 3 * tesela + 1;
+
+/**
+ * Las cuentas de coma flotante que hace el programa entero, contando una suma y un producto como dos. En la atención
+ * faltan las exponenciales de la softmax.
+ */
 export const flopDe = (programa: Programa): number =>
   programa.que === 'producto' ? 2 * programa.lado ** 3 : 4 * programa.posiciones ** 2 * programa.ancho;

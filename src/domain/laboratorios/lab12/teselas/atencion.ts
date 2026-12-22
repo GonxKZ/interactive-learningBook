@@ -68,15 +68,15 @@ export interface Pareja {
   readonly despues: Resumen;
 }
 
-/** Los resúmenes de todas las consultas después de unas vueltas del programa por teselas, y la última pareja. */
-export function porTeselas(
+/** Los resúmenes de todas las consultas después de unas vueltas sin guardar parecidos, y la última pareja. */
+export function sobreLaMarcha(
   programa: Atencion,
   hechas: number,
 ): { readonly resumenes: readonly Resumen[]; readonly ultima: Pareja | null } {
   const { Q, K, V } = entradasDe(programa);
   const resumenes: Resumen[] = Q.map(() => SIN_NADA);
   let ultima: Pareja | null = null;
-  recorrer(buclesDe({ ...programa, manera: 'por-teselas' }), 0, hechas, (letras) => {
+  recorrer(buclesDe({ ...programa, manera: 'sin-guardar' }), 0, hechas, (letras) => {
     const [consulta, clave, valor] = [Q[letras.i] ?? [], K[letras.j] ?? [], V[letras.j] ?? []];
     const antes = resumenes[letras.i] ?? SIN_NADA;
     const parecido = punto(consulta, clave);
@@ -87,9 +87,9 @@ export function porTeselas(
   return { resumenes, ultima };
 }
 
-/** La salida de la atención por teselas. */
-export const salidaPorTeselas = (programa: Atencion): Filas =>
-  porTeselas(programa, programa.posiciones ** 2).resumenes.map(({ suma, salida }) =>
+/** La salida de la atención que no guarda los parecidos. */
+export const salidaSinGuardar = (programa: Atencion): Filas =>
+  sobreLaMarcha(programa, programa.posiciones ** 2).resumenes.map(({ suma, salida }) =>
     salida.map((uno) => uno / suma),
   );
 
@@ -112,7 +112,7 @@ export function salidaGuardada(programa: Atencion): Filas {
 export function diferencia(programa: Atencion): number {
   const guardada = salidaGuardada(programa);
   return Math.max(
-    ...salidaPorTeselas(programa).flatMap((fila, i) =>
+    ...salidaSinGuardar(programa).flatMap((fila, i) =>
       fila.map((uno, c) => Math.abs(uno - (guardada[i]?.[c] ?? Number.NaN))),
     ),
   );

@@ -72,8 +72,8 @@ describe('cambiar', () => {
     expect(con({ mando: 'manera', a: 'guardada' })).toBeNull();
     expect(con({ mando: 'posiciones', a: 12 })).toBeNull();
     const deLaAtencion = (cambio: Cambio) => conElCambio(atender(), cambio);
-    expect(deLaAtencion({ mando: 'manera', a: 'por-teselas' })?.programa).toMatchObject({
-      manera: 'por-teselas',
+    expect(deLaAtencion({ mando: 'manera', a: 'sin-guardar' })?.programa).toMatchObject({
+      manera: 'sin-guardar',
     });
     expect(deLaAtencion({ mando: 'posiciones', a: 24 })?.programa).toMatchObject({ posiciones: 24 });
     expect(deLaAtencion({ mando: 'orden', a: 'kji' })).toBeNull();
@@ -117,10 +117,10 @@ describe('qué montajes valen', () => {
   });
 });
 
-it('la clave junta lo que hace los mismos viajes', () => {
-  expect(claveDe(atender({ tesela: 2 }))).toBe(claveDe(atender({ tesela: 4 })));
-  const porTeselas = [2, 4].map((tesela) => claveDe(atender({ manera: 'por-teselas', tesela })));
-  expect(porTeselas).toEqual(['atencion-12-por-teselas-2-25', 'atencion-12-por-teselas-4-25']);
+it('la clave dice todo lo que se puede cambiar', () => {
+  expect(claveDe(atender({ tesela: 2 }))).toBe('atencion-12-guardada-2-25');
+  const porTeselas = [2, 4].map((tesela) => claveDe(atender({ manera: 'sin-guardar', tesela })));
+  expect(porTeselas).toEqual(['atencion-12-sin-guardar-2-25', 'atencion-12-sin-guardar-4-25']);
   expect(claveDe(multiplicar({ grande: 3 }, { sitios: [25, 300] }))).toBe('producto-6-ijk-1-3-25-300');
 });
 

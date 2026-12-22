@@ -215,11 +215,15 @@ const lamina: Lamina = {
           texto: 'El 3, que es 0011, se convierte en 1100 al pasar por las cuatro XOR.',
         },
         {
-          pieza: 'cifra-0/sumador',
+          pieza: 'cifra-3/sumador',
           texto: 'Entra también un 1 de acarreo. De 0101 + 1100 + 1 salen 0010 y un acarreo que sobra.',
         },
         { pieza: 'cifra-3/elige', texto: 'Los multiplexores dejan pasar lo que dicen los sumadores, un 2.' },
-        { pieza: 'detector-de-cero', texto: 'El resultado no es cero, así que 5 y 3 no son iguales.' },
+        {
+          pieza: 'detector-de-cero',
+          texto:
+            'El resultado no es cero, así que 5 y 3 no son iguales. Y esta vez cabe, con lo que se apaga el aviso.',
+        },
       ],
     },
     {

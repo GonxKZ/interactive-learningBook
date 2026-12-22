@@ -196,7 +196,8 @@ const lamina: Lamina = {
         { pieza: 'decodificador/negados', texto: 'Sus contrarios son 01.' },
         {
           pieza: 'decodificador/sale-2',
-          texto: 'Recibe `a1`, que es 1, y el contrario de `a0`, que también. Da un 1.',
+          texto:
+            'Recibe `a1`, que es 1, y el contrario de `a0`, que también. Da un 1, y por un momento hay dos salidas encendidas.',
         },
         {
           pieza: 'decodificador/sale-0',

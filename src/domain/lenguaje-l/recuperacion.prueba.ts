@@ -1,0 +1,205 @@
+import { describe, expect, it } from 'vitest';
+import { leerPrograma } from './analisis.ts';
+import { partirEnFichas } from './lexico.ts';
+import * as programas from './programas.ts';
+import { analizarExpresion, analizarSintaxis } from './sintactico.ts';
+
+/** Los errores de sintaxis de un programa, con su sitio, en el orden en que se leen. */
+const erroresDe = (fuente: string): readonly string[] =>
+  analizarSintaxis(partirEnFichas(fuente)).errores.map(
+    ({ codigo, tramo: { inicio } }) => `${inicio.linea}:${inicio.columna} ${codigo}`,
+  );
+
+describe('después de un error el analizador sigue donde puede empezar otra cosa', () => {
+  it.each<readonly [que: string, fuente: string, errores: readonly string[]]>([
+    ['otra declaración', 'sea = 1 sea b = 2 3;', ['1:5 inesperado', '1:17 dos-valores-seguidos']],
+    [
+      'una función con nombre',
+      'sea a = 1 2 fn g() { 3 4; }',
+      ['1:9 dos-valores-seguidos', '1:22 dos-valores-seguidos'],
+    ],
+    [
+      'pero no una sin nombre, que es parte de lo que se salta',
+      'sea a = 1 2 fn(n: Ent) -> Ent { devuelve n; };\nsea b = 3 4;',
+      ['1:9 dos-valores-seguidos', '2:9 dos-valores-seguidos'],
+    ],
+    [
+      'la llave que cierra el bloque',
+      'fn f() { sea = 1 }\nsea b = 3 4;',
+      ['1:14 inesperado', '2:9 dos-valores-seguidos'],
+    ],
+    [
+      'lo que hay detrás de un bloque entero con su `sino`',
+      'fn f() { si cierto + { a; } sino { b; } 5 6; }',
+      ['1:22 falta-expresion', '1:41 dos-valores-seguidos'],
+    ],
+    [
+      'la sentencia siguiente',
+      'fn f() { sea a = 1 2; sea b = 3 4; }',
+      ['1:18 dos-valores-seguidos', '1:31 dos-valores-seguidos'],
+    ],
+  ])('%s', (_, fuente, errores) => {
+    expect(erroresDe(fuente)).toEqual(errores);
+  });
+
+  it('con demasiados niveles se rinde y no dice nada más', () => {
+    const hondo = `fn f() { sea a = ${'('.repeat(250)}1${')'.repeat(250)}; 1 2; }\nsea b = 3 4;`;
+    expect(erroresDe(hondo).map((error) => error.split(' ')[1])).toEqual(['demasiado-anidado']);
+  });
+});
+
+describe('un solo fallo da un solo error', () => {
+  it.each<readonly [que: string, fuente: string, error: string]>([
+    [
+      'dentro de las llaves de una estructura',
+      'fn f(p: Particula) -> Particula {\n  si cierto { devuelve p con { y 0.0 }; }\n  devuelve p;\n}',
+      '2:34 inesperado',
+    ],
+    [
+      'en un campo con `=`',
+      'fn f() { sea a = p0 con { x = 1.0 }; sea b = 2; }\nfn g() {}',
+      '1:29 inesperado',
+    ],
+    ['en una llamada con llaves', 'fn f() {\n  escribe{"a"};\n  sea b = 2;\n}', '2:11 inesperado'],
+    [
+      'en una estructura dentro de otra',
+      'fn f() { sea a = P { q: Q { y 0, b: 1 } }; sea b = 2; }',
+      '1:31 inesperado',
+    ],
+    ['una estructura sin su `{`', 'fn f() { devuelve p con x: 1.0 };\n  sea b = 2;\n}', '1:25 inesperado'],
+    [
+      'una estructura sin su `}`',
+      'fn f() {\n  sea a = p con { x: 1.0;\n  sea b = 2;\n}\nfn g() {}',
+      '2:25 sin-cerrar',
+    ],
+    [
+      'una función sin su `{`',
+      'fn f()\n  var n = 0;\n  n = n + 1;\n  escribe(texto(n));\n}\nsea b = 2;',
+      '1:7 inesperado',
+    ],
+    ['un `si` sin su `{`', 'fn f(a: Bool) {\n  si a\n    b();\n    c();\n  }\n  d();\n}', '2:7 inesperado'],
+    ['un `si` sin llaves', 'fn f(a: Bool) {\n  si a\n    b();\n  d();\n}', '2:7 inesperado'],
+    [
+      'lo que hay de más antes de una `{`',
+      'fn f() Ent, Num {\n  sea b = 2;\n}\nsea c = 3;',
+      '1:8 inesperado',
+    ],
+    ['una `{` que falta con el final detrás', 'sea b = 2;\nfn f() ;', '2:8 inesperado'],
+    [
+      'una llave que se cuela en mitad de una línea',
+      'fn f() {\n  sea a = 1 + } 2;\n  sea b = 3;\n}',
+      '2:15 falta-expresion',
+    ],
+    [
+      'una llave de más detrás de una estructura',
+      'fn f() {\n  sea a = P { x: 1 }};\n  sea b = 3;\n}',
+      '2:21 cierre-de-mas',
+    ],
+    [
+      'una función que se cierra antes de tiempo',
+      'fn f() {\n  si cierto {\n  }\n  }\n  var a = 1;\n  sea b = 2;\n  a = 2;\n  escribe(texto(a));\n}\nfn g() {}',
+      '4:3 cierre-adelantado',
+    ],
+    [
+      'un paréntesis cerrado con una llave',
+      'fn f() {\n  escribe("a"};\n  sea b = 2;\n}',
+      '2:14 cierre-cambiado',
+    ],
+    ['el `si` que falta', 'fn f(a: Bool) {\n  a {\n    devuelve;\n  }\n  sea b = 2;\n}', '2:5 sobra'],
+    ['el bucle de C', 'fn f() {\n  for (int i = 0; i < 3; i++) {\n    sea b = 2;\n  }\n}', '2:3 bucle-de-c'],
+    ['una función anónima que no se cierra', 'fn f() {\n  sea g = fn() {\n    a();', '3:9 sin-cerrar'],
+    [
+      'una estructura declarada dentro',
+      'fn f() {\n  estructura A { x: Ent }\n  sea a = 1;\n}',
+      '2:3 declaracion-dentro-de-funcion',
+    ],
+    ['cincuenta llaves de más', `sea a = 1; ${'}'.repeat(50)} sea b = 2;`, '1:12 cierre-de-mas'],
+    ['una variable con nombre reservado', 'fn f() { sea para = 1; sea b = 2; }', '1:14 nombre-reservado'],
+    ['una función con nombre reservado', 'fn si(a: Ent) { sea b = 2; }', '1:4 nombre-reservado'],
+    [
+      'un tipo mal puesto con llaves detrás',
+      'P p = P { x: 1 };\nestructura P { x: Ent }',
+      '1:1 tipo-delante',
+    ],
+  ])('%s', (_, fuente, error) => {
+    expect(erroresDe(fuente)).toEqual([error]);
+  });
+
+  it('y dos fallos, dos', () => {
+    expect(erroresDe('fn f(a: Ent, b: Ent) { si a = 1 y b = 2 {} }')).toEqual([
+      '1:29 igual-por-comparacion',
+      '1:37 igual-por-comparacion',
+    ]);
+    // Solo sobra una llave, así que con ella no se pueden explicar las dos que faltan.
+    expect(erroresDe('fn f()\n  a();\n}\nfn g()\n  b();')).toEqual(['1:7 inesperado', '4:7 inesperado']);
+    expect(erroresDe('fn f() {\n  }\n  a();\n}\n}')).toEqual(['2:3 cierre-adelantado', '5:1 cierre-de-mas']);
+  });
+});
+
+describe('al estropear una sola ficha de un programa', () => {
+  const ESTROPEAR = {
+    quitarla: () => '',
+    repetirla: (lexema: string) => `${lexema} ${lexema}`,
+    'poner un nombre': () => 'zz',
+    'poner un número': () => '7',
+    'poner un `=`': () => '=',
+    'poner un `(`': () => '(',
+  } as const;
+
+  it.each(Object.entries(ESTROPEAR))('%s da casi siempre uno o dos errores', (_, estropear) => {
+    const cuantos = Object.values(programas).flatMap((fuente) => {
+      const { texto, fichas } = partirEnFichas(fuente);
+      return fichas.slice(0, -1).map(({ tramo: { inicio, fin }, lexema }) => {
+        const roto = texto.slice(0, inicio.indice) + estropear(lexema) + texto.slice(fin.indice);
+        return leerPrograma(roto).errores.length;
+      });
+    });
+    expect(Math.max(...cuantos)).toBeLessThanOrEqual(4);
+    expect(cuantos.filter((errores) => errores > 2).length / cuantos.length).toBeLessThan(0.01);
+  });
+});
+
+describe('lo que se parece a un error y no lo es', () => {
+  it.each([
+    ['una función sin nombre al principio de la línea', 'fn f() {\nfn(n: Ent) { };\n}'],
+    ['una variable al principio de la línea', 'fn f() {\nsea a = 1;\n}'],
+    ['una resta suelta', 'fn f(a: Ent, b: Ent) { a - b; }'],
+    ['menos menos con algo detrás', 'fn f(a: Ent, b: Ent) { a - -b; }'],
+    ['un texto unido a otro', 'fn f(a: Texto, b: Texto) { a ++ b; }'],
+    ['un nombre que en otro lenguaje es una palabra', 'fn f() { sea loop = 1; loop + 1; }'],
+  ])('%s', (_, fuente) => {
+    expect(erroresDe(fuente)).toEqual([]);
+  });
+});
+
+describe('cada error está donde se ha escrito mal', () => {
+  it.each<readonly [fuente: string, errores: readonly string[]]>([
+    ['fn f() { 2 += 3; }', ['1:12 asignacion-como-valor']],
+    ['fn f(a: Ent) { a + ; }', ['1:20 falta-expresion']],
+    ['fn f(a: Ent) { a + - ; }', ['1:22 falta-expresion']],
+    ['fn f(a: Ent) { a++ }', ['1:16 asignacion-compuesta', '1:19 falta-punto-y-coma']],
+    ['fn f(b: Bool) { si b = b { } }', ['1:22 igual-por-comparacion']],
+    ['fn f(a: Ent) { para i en a { } }', ['1:28 inesperado']],
+    ['fn f(a: Bool) { si a { 1: 2; } }', ['1:25 sobra']],
+    // Lo que falta al final de una línea se señala ahí, aunque lo siguiente esté mucho más abajo.
+    ['sea a = 1 +\n\n\n', ['1:12 falta-expresion']],
+    ['sea a =\n\nsea b = 1;', ['1:8 falta-expresion']],
+    ['sea\n\n', ['1:4 inesperado']],
+    ['fn f(a: Ent,\n b\n\n) {}', ['2:3 inesperado']],
+  ])('%s', (fuente, errores) => {
+    expect(erroresDe(fuente)).toEqual(errores);
+  });
+});
+
+describe('los errores que no son del programa', () => {
+  const fallo = new Error('de quien escucha');
+  const alSuceder = (): never => {
+    throw fallo;
+  };
+
+  it('no se confunden con los suyos', () => {
+    expect(() => analizarSintaxis(partirEnFichas('sea a = 1;'), { alSuceder })).toThrow(fallo);
+    expect(() => analizarSintaxis(partirEnFichas('fn f() { a; }'), { alSuceder })).toThrow(fallo);
+    expect(() => analizarExpresion(partirEnFichas('1 + 2'), { alSuceder })).toThrow(fallo);
+  });
+});

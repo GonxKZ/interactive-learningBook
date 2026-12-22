@@ -1,11 +1,10 @@
 /** El comprobador de tipos, juicio a juicio (`ins-comprobador-de-tipos-de-l`). */
 import type { IdPieza } from '../compartido/identificadores.ts';
 import type { PiezaViva, RelacionViva } from '../laboratorios/nucleo/motor.ts';
-import { analizarSintaxis } from './sintactico.ts';
+import { leerPrograma } from './analisis.ts';
 import { comprobarTipos, seSostiene, type Premisa } from './comprobador.ts';
 import { codigo, type ErrorDeL } from './errores.ts';
 import { motorDeGuion, numeroDe, pieza, type MotorDeGuion } from './guion.ts';
-import { partirEnFichas } from './lexico.ts';
 import { examinarError, idsDeErrores } from './piezas-de-error.ts';
 import { decirPosicion, trozoDe, type Tramo } from './posicion.ts';
 import { REGLAS_DE_TIPO, type NombreDeRegla } from './reglas-de-tipo.ts';
@@ -168,13 +167,10 @@ function preparar({ fuente }: { readonly fuente: string }): {
   readonly guion: readonly SucesoDeComprobacion[];
   readonly vista: VistaDeTipos;
 } {
-  const lexico = partirEnFichas(fuente);
-  const { texto } = lexico;
-  const { programa, errores: deSintaxis } = analizarSintaxis(lexico);
-  const mal = [...lexico.errores, ...deSintaxis];
+  const { texto, programa, errores: alLeer } = leerPrograma(fuente);
   const guion: SucesoDeComprobacion[] = [];
   const nombres = resolverNombres(programa);
-  if (mal.length === 0) {
+  if (alLeer.length === 0) {
     comprobarTipos({ texto, programa, nombres }, (suceso) => {
       if (suceso.tipo === 'error') guion.push(suceso);
       else if (suceso.tipo === 'entra') {
@@ -188,7 +184,7 @@ function preparar({ fuente }: { readonly fuente: string }): {
       }
     });
   }
-  const errores = mal.length === 0 ? nombres.errores : mal;
+  const errores = alLeer.length === 0 ? nombres.errores : alLeer;
   return { guion, vista: { texto, conocidos: [], esperan: [], juicios: [], errores } };
 }
 

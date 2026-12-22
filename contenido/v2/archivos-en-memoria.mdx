@@ -588,7 +588,7 @@ Hacen falta una página copiada y una página sucia. ¿Qué proceso tiene que es
 
 B, el de la proyección privada, escribe en el byte. El sistema le copia la página y ya ve algo distinto de los demás. Después A, el de la compartida, escribe otra cosa en el mismo byte. Ha cambiado la caché, y la página queda sucia. El disco conserva el valor del principio mientras nadie la escriba.
 
-También sale empezando por A, porque la copia de B se hace de lo que haya en la caché y luego B pone encima lo suyo. Lo que no vale es que las dos proyecciones sean compartidas, porque entonces A y B miran el mismo marco. El error más común es llamar a `msync` y perder el tercer valor.
+También sale empezando por A, porque la copia de B se hace de lo que haya en la caché y luego B pone encima lo suyo. Lo que no vale es que las dos proyecciones sean compartidas, porque entonces A y B miran el mismo marco. El error más común es llamar a `msync` y perder el tercer valor. Se recupera haciendo que A escriba otra letra.
 
 </Solucion>
 

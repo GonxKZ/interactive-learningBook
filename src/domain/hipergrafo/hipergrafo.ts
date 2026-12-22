@@ -52,7 +52,8 @@ export interface Hito {
   readonly nuevoLimite: string;
 }
 
-export const TIPOS_DE_ARISTA = [
+/** Los tipos con los que está escrito el grafo de la biblioteca. */
+export const TIPOS_DEL_ORIGINAL = [
   'prerequisite',
   'historical_influence',
   'problem_to_solution',
@@ -61,7 +62,15 @@ export const TIPOS_DE_ARISTA = [
   'bottom_up_abstraction',
   'top_down_lowering',
 ] as const;
+/**
+ * Y uno más, que solo pone `datos/correcciones/grafo.json`: `related_topic` une dos hitos del mismo tema sin decir
+ * que uno salga del otro.
+ */
+export const TIPOS_DE_ARISTA = [...TIPOS_DEL_ORIGINAL, 'related_topic'] as const;
 export type TipoDeArista = (typeof TIPOS_DE_ARISTA)[number];
+
+export const esTipoDeArista = (valor: string): valor is TipoDeArista =>
+  TIPOS_DE_ARISTA.some((tipo) => tipo === valor);
 
 export interface Arista {
   readonly id: IdArista;

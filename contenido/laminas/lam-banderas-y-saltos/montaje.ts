@@ -4,6 +4,9 @@
  * El resultado y las banderas los calcula la ALU de `ins-paso-a-paso`, que está comprobada contra un procesador, y
  * si se salta lo dice su misma función. Aquí solo se colocan. Una bandera que vale 1 está izada. Como en las otras
  * láminas de estos capítulos, el cobre es un registro.
+ *
+ * Las banderas van en el orden en el que ningún hilo pisa a otro. A la derecha está cada línea del programa al lado
+ * de lo que hace. Al despiezar, cada pieza se lleva los hilos que le llegan, como un aparato con sus cables.
  */
 import { restar, seCumple } from '#dominio/instrumentos/ins-paso-a-paso/cuentas.ts';
 import type { Banderas } from '#dominio/instrumentos/ins-paso-a-paso/cuentas.ts';
@@ -59,13 +62,23 @@ const Z = {
   programa: 10.4,
 } as const;
 const PALABRA_X = -1.5;
+/** La columna del programa y de RISC-V. */
+const DERECHA_X = 11;
 const xDelBit = (bit: number): number => PALABRA_X + (3.5 - bit);
 
+/**
+ * Lo que suben el resultado, las banderas y los saltos. Lo mismo los tres: así ni una bandera izada tapa los bits que
+ * tiene detrás, ni un hilo el nombre de la bandera de la que sale.
+ */
+const SUBEN_JUNTOS: V3 = [0, 1.2, 0];
 const TURNOS = { bits: 0, banderas: 0.25, saltos: 0.5, alu: 0.75, riscv: 1 } as const;
 
-const hilo = (id: string, pieza: string, en: V3, hasta: V3, luz = 0, arco = 0.8): Solido => ({
+/** De quién es un sólido y cómo se aparta con él. */
+type Suyo = Pick<Solido, 'pieza' | 'aparte' | 'turno'>;
+
+const hilo = (id: string, suyo: Suyo, en: V3, hasta: V3, luz = 0, arco = 0.8): Solido => ({
   id,
-  pieza,
+  ...suyo,
   forma: 'hilo',
   en,
   hasta,
@@ -74,6 +87,15 @@ const hilo = (id: string, pieza: string, en: V3, hasta: V3, luz = 0, arco = 0.8)
   material: 'cobre',
   luz,
 });
+
+/** Lo que hay escrito encima de un bloque, en papel: se lee igual con luz y sin ella. */
+const letrero = (
+  id: string,
+  suyo: Suyo,
+  en: V3,
+  [ancho, fondo]: readonly [number, number],
+  impresos: NonNullable<Solido['impresos']>,
+): Solido => ({ id, ...suyo, forma: 'caja', en, mide: [ancho, 0.1, fondo], material: 'papel', impresos });
 
 /** Ocho bits sobre una peana, con lo que valen con signo y sin él escrito al lado. */
 function palabra(pieza: 'dil' | 'sil' | 'resultado', byte: number, sube: number): readonly Solido[] {
@@ -113,14 +135,15 @@ function palabra(pieza: 'dil' | 'sil' | 'resultado', byte: number, sube: number)
 }
 
 const BANDERAS = [
-  { pieza: 'zf', rotulo: 'ZF', x: -6.6 },
-  { pieza: 'sf', rotulo: 'SF', x: -3.2 },
-  { pieza: 'of', rotulo: 'OF', x: 0.2 },
-  { pieza: 'cf', rotulo: 'CF', x: 3.6 },
+  { pieza: 'of', rotulo: 'OF', x: -8 },
+  { pieza: 'sf', rotulo: 'SF', x: -5 },
+  { pieza: 'zf', rotulo: 'ZF', x: -1.6 },
+  { pieza: 'cf', rotulo: 'CF', x: 2.7 },
 ] as const;
 type Bandera = (typeof BANDERAS)[number]['pieza'];
 const xDeLaBandera = (cual: Bandera): number => BANDERAS.find(({ pieza }) => pieza === cual)?.x ?? 0;
-const MASTIL = 3.4;
+const MASTIL = 3;
+const deLaBandera = (pieza: Bandera): Suyo => ({ pieza, aparte: SUBEN_JUNTOS, turno: TURNOS.banderas });
 
 function banderas(valen: Banderas): readonly Solido[] {
   return [
@@ -129,12 +152,12 @@ function banderas(valen: Banderas): readonly Solido[] {
       pieza: 'banderas',
       forma: 'caja',
       en: [PALABRA_X, 0, Z.banderas],
-      mide: [14, 0.3, 1.9],
+      mide: [16, 0.3, 1.9],
       material: 'ceramica',
     },
     ...BANDERAS.flatMap(({ pieza, rotulo, x }): readonly Solido[] => {
       const vale = valen[pieza] ? 1 : 0;
-      const suyo = { pieza, aparte: [0, 2.4, 0], turno: TURNOS.banderas } as const;
+      const suyo = deLaBandera(pieza);
       return [
         {
           id: `${pieza}-mastil`,
@@ -168,8 +191,8 @@ function banderas(valen: Banderas): readonly Solido[] {
 }
 
 const SALTOS = [
-  { pieza: 'jg', x: -3.4, mira: ['zf', 'sf', 'of'] },
-  { pieza: 'ja', x: 2.8, mira: ['cf', 'zf'] },
+  { pieza: 'jg', x: -5, mira: ['of', 'sf', 'zf'] },
+  { pieza: 'ja', x: 1.8, mira: ['zf', 'cf'] },
 ] as const satisfies readonly { pieza: Salto; x: number; mira: readonly Bandera[] }[];
 
 function saltos(uno: Estado): readonly Solido[] {
@@ -184,7 +207,7 @@ function saltos(uno: Estado): readonly Solido[] {
       material: 'carton',
     },
     ...SALTOS.flatMap(({ pieza, x, mira }): readonly Solido[] => {
-      const suyo = { pieza, aparte: [0, 1.6, 0], turno: TURNOS.saltos } as const;
+      const suyo = { pieza, aparte: SUBEN_JUNTOS, turno: TURNOS.saltos } as const;
       return [
         {
           id: `bloque-${pieza}`,
@@ -194,19 +217,27 @@ function saltos(uno: Estado): readonly Solido[] {
           mide: [3.6, 0.9, 1.7],
           material: 'tungsteno',
           luz: salta(uno, pieza) ? 1 : 0,
-          impresos: [
-            { texto: pieza, en: [0, -0.3], cuerpo: 0.7, tinta: 'claro', letra: 'codigo' },
-            { texto: salta(uno, pieza) ? 'salta' : 'no salta', en: [0, 0.45], cuerpo: 0.42, tinta: 'claro' },
-          ],
         },
+        letrero(
+          `letrero-${pieza}`,
+          suyo,
+          [x, 1.02, Z.saltos],
+          [2.6, 1.4],
+          [
+            { texto: pieza, en: [0, -0.28], cuerpo: 0.66, letra: 'codigo' },
+            { texto: salta(uno, pieza) ? 'salta' : 'no salta', en: [0, 0.36], cuerpo: 0.48 },
+          ],
+        ),
         ...mira.map((cual): Solido => {
           const desvio = (mira.findIndex((otra) => otra === cual) - (mira.length - 1) / 2) * 0.9;
           return hilo(
             `hilo-${cual}-${pieza}`,
-            pieza,
+            suyo,
             [xDeLaBandera(cual) + 0.6, 0.42, Z.banderas + 0.85],
             [x + desvio, 1.02, Z.saltos - 0.8],
             valen[cual] ? 1 : 0,
+            // Más alto, taparía el nombre de la bandera de la que sale.
+            0.45,
           );
         }),
       ];
@@ -214,7 +245,9 @@ function saltos(uno: Estado): readonly Solido[] {
   ];
 }
 
-/** Las cuatro líneas del programa, y la bola que marca por dónde se sigue. */
+const SIGUIENTE_X = -5.2;
+const DESTINO_X = 2.4;
+/** Las cuatro líneas del programa. Las dos últimas, debajo de los saltos, con la bola en la que toca después. */
 function programa(uno: Estado): readonly Solido[] {
   const elSalto = SALTOS.find(({ pieza }) => pieza === uno.salto);
   const seSalta = salta(uno, uno.salto);
@@ -227,89 +260,120 @@ function programa(uno: Estado): readonly Solido[] {
     material: 'papel',
     impresos: [{ texto, en: [0, 0], cuerpo: 0.46, letra: 'codigo' }],
   });
-  const [x, z] = seSalta ? [2.6, Z.programa + 1.4] : [-5.6, Z.programa + 1.4];
+  const x = seSalta ? DESTINO_X : SIGUIENTE_X;
   return [
-    tira('linea-comparar', 'alu', 'cmpb %sil, %dil', -5.6, Z.programa - 0.6),
-    tira('linea-salto', 'saltos', `${uno.salto} destino`, 2.6, Z.programa - 0.6),
-    tira('linea-siguiente', 'siguiente', 'la siguiente', -5.6, Z.programa + 1.4),
-    tira('linea-destino', 'destino', 'destino:', 2.6, Z.programa + 1.4),
+    tira('linea-comparar', 'alu', 'cmpb %sil, %dil', DERECHA_X, Z.alu),
+    tira('linea-salto', 'saltos', `${uno.salto} destino`, DERECHA_X, Z.saltos),
+    tira('linea-siguiente', 'siguiente', 'la siguiente', SIGUIENTE_X, Z.programa),
+    tira('linea-destino', 'destino', 'destino:', DESTINO_X, Z.programa),
     {
       id: 'bola-del-contador',
       pieza: 'rip',
       forma: 'esfera',
-      en: [x - 2.7, 0.16, z],
+      en: [x - 2.7, 0.16, Z.programa],
       mide: [0.7, 0.7, 0.7],
       material: 'oro',
       luz: 1,
     },
-    hilo('hilo-del-contador', 'rip', [elSalto?.x ?? 0, 0.6, Z.saltos + 0.85], [x - 2.7, 0.86, z], 1, 1.2),
+    hilo(
+      'hilo-del-contador',
+      { pieza: 'rip' },
+      [elSalto?.x ?? 0, 0.12, Z.saltos + 0.85],
+      [x - 2.7, 0.86, Z.programa],
+      1,
+      1.2,
+    ),
   ];
 }
 
-const RISCV_X = 11;
+/** A la altura de los dos registros, que es lo único que mira. */
+const Z_DE_RISCV = (Z.dil + Z.sil) / 2;
 function deRiscv(uno: Estado): readonly Solido[] {
   const salto = saltaEnRiscv(uno);
-  const suyo = { pieza: 'blt', aparte: [2.4, 1.2, 0], turno: TURNOS.riscv } as const;
+  const suyo = { pieza: 'blt', aparte: [0, 1.6, 0], turno: TURNOS.riscv } as const;
   return [
     {
       id: 'bloque-blt',
       ...suyo,
       forma: 'caja',
-      en: [RISCV_X, 0, Z.alu],
+      en: [DERECHA_X, 0, Z_DE_RISCV],
       mide: [5, 0.9, 3.4],
       material: 'electrodo',
       luz: salto ? 1 : 0,
-      impresos: [
-        { texto: 'RISC-V', en: [0, -1.05], cuerpo: 0.5, tinta: 'claro' },
-        { texto: 'blt a1, a0', en: [0, 0], cuerpo: 0.56, tinta: 'claro', letra: 'codigo' },
-        { texto: salto ? 'salta' : 'no salta', en: [0, 1], cuerpo: 0.46, tinta: 'claro' },
-      ],
     },
+    letrero(
+      'letrero-blt',
+      suyo,
+      [DERECHA_X, 0.9, Z_DE_RISCV],
+      [4.2, 2.8],
+      [
+        { texto: 'RISC-V', en: [0, -0.9], cuerpo: 0.52 },
+        { texto: 'blt a1, a0', en: [0, 0], cuerpo: 0.6, letra: 'codigo' },
+        { texto: salto ? 'salta' : 'no salta', en: [0, 0.9], cuerpo: 0.52 },
+      ],
+    ),
     ...(['dil', 'sil'] as const).map((cual, lugar): Solido =>
       hilo(
         `hilo-${cual}-blt`,
-        'blt',
-        [PALABRA_X + 8, SOPORTE + PEANA, Z[cual]],
-        [RISCV_X - 1 + 2 * lugar, 0.9, Z.alu - 1.6],
+        suyo,
+        [PALABRA_X + 7.9, SOPORTE + PEANA, Z[cual]],
+        [DERECHA_X - 2.4, 0.9, Z_DE_RISCV - 0.8 + 1.6 * lugar],
         0,
-        1.4,
+        0.6,
       ),
     ),
   ];
 }
 
+const SUYO_DE_LA_ALU: Suyo = { pieza: 'alu', aparte: [0, 1.8, 0], turno: TURNOS.alu };
+/** Por dónde baja el hilo de cada registro: entre los letreros y los bits, sin pasar por encima de ninguno. */
+const BAJA_POR = { dil: PALABRA_X - 4.75, sil: PALABRA_X + 4.5 } as const;
 const DE_LA_ALU: readonly Solido[] = [
   {
     id: 'alu',
-    pieza: 'alu',
+    ...SUYO_DE_LA_ALU,
     forma: 'caja',
     en: [PALABRA_X, 0, Z.alu],
-    mide: [9, 1.2, 1.9],
+    mide: [10.4, 1.2, 1.9],
     material: 'silicio',
-    aparte: [0, 1.8, 0],
-    turno: TURNOS.alu,
-    impresos: [{ texto: 'dil − sil', en: [0, 0], cuerpo: 0.7, tinta: 'claro', letra: 'codigo' }],
   },
-  ...(['dil', 'sil'] as const).map((cual, lugar): Solido =>
+  letrero(
+    'letrero-alu',
+    SUYO_DE_LA_ALU,
+    [PALABRA_X, 1.2, Z.alu],
+    [5, 1.1],
+    [{ texto: 'dil − sil', en: [0, 0], cuerpo: 0.7, letra: 'codigo' }],
+  ),
+  ...(['dil', 'sil'] as const).map((cual): Solido =>
     hilo(
       `hilo-${cual}-alu`,
-      'alu',
-      [PALABRA_X - 1.5 + 3 * lugar, SOPORTE + PEANA, Z[cual] + 0.8],
-      [PALABRA_X - 1.5 + 3 * lugar, 1.2, Z.alu - 0.8],
+      SUYO_DE_LA_ALU,
+      [BAJA_POR[cual], SOPORTE + PEANA, Z[cual] + 0.8],
+      [BAJA_POR[cual], 1.2, Z.alu - 0.8],
     ),
   ),
-  hilo('hilo-alu-resultado', 'alu', [PALABRA_X, 1.1, Z.alu + 0.9], [PALABRA_X, PEANA, Z.resultado - 0.8]),
+  hilo(
+    'hilo-alu-resultado',
+    SUYO_DE_LA_ALU,
+    [PALABRA_X, 1.1, Z.alu + 0.9],
+    [PALABRA_X, PEANA, Z.resultado - 0.8],
+  ),
 ];
 
+/** De dónde sale cada bandera: dos, del resultado, y dos, de los acarreos que la ALU no deja en ningún sitio. */
+const DE_DONDE: Readonly<Record<Bandera, V3>> = {
+  of: [PALABRA_X - 4.8, 0.9, Z.alu + 0.9],
+  sf: [xDelBit(7), PEANA, Z.resultado + 0.8],
+  zf: [PALABRA_X, PEANA, Z.resultado + 0.8],
+  cf: [PALABRA_X + 4.4, 0.9, Z.alu + 0.9],
+};
 /** Lo que baja del resultado y de la ALU a cada bandera. */
 const aLasBanderas = (valen: Banderas): readonly Solido[] =>
   BANDERAS.map(({ pieza, x }) =>
     hilo(
       `hilo-a-${pieza}`,
-      pieza,
-      pieza === 'zf' || pieza === 'sf'
-        ? [pieza === 'sf' ? xDelBit(7) : xDelBit(4), PEANA, Z.resultado + 0.8]
-        : [PALABRA_X + (pieza === 'cf' ? 4 : 3), 0.9, Z.alu + 0.9],
+      deLaBandera(pieza),
+      DE_DONDE[pieza],
       [x, 0.3, Z.banderas - 0.8],
       valen[pieza] ? 1 : 0,
       1,
@@ -318,7 +382,7 @@ const aLasBanderas = (valen: Banderas): readonly Solido[] =>
 
 export const montaje = (uno: Estado): Montaje => ({
   metros: 0.01,
-  pose: { mira: [1, 0, 0.6], distancia: 40, grados: -8, altura: 48 },
+  pose: { mira: [2.9, 0, 0.3], distancia: 50.5, grados: -6, altura: 54 },
   solidos: [
     {
       id: 'soporte-de-operandos',
@@ -331,7 +395,7 @@ export const montaje = (uno: Estado): Montaje => ({
     ...palabra('dil', uno.a, 3.6),
     ...palabra('sil', uno.b, 2.4),
     ...DE_LA_ALU,
-    ...palabra('resultado', Number(cuentaDe(uno).resultado), 1.2),
+    ...palabra('resultado', Number(cuentaDe(uno).resultado), SUBEN_JUNTOS[1]),
     ...aLasBanderas(banderasDe(uno)),
     ...banderas(banderasDe(uno)),
     ...saltos(uno),

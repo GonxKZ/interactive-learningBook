@@ -3,6 +3,7 @@ import type { Cifra } from '../../../anatomia/anatomia.ts';
 import type { IdPieza } from '../../../compartido/identificadores.ts';
 import type { PiezaViva, RelacionViva } from '../../nucleo/motor.ts';
 import { escribirDireccion, escribirNumero, escribirOctetos } from '../comun/bytes.ts';
+import { contar } from '../comun/frases.ts';
 import { memoriaDeLosDatos, memoriaDeLosTipos } from './cuentas.ts';
 import type { Estado } from './estado.ts';
 import {
@@ -16,7 +17,7 @@ import {
 import { leerPalabra } from './leer.ts';
 import { funcionActual, ordenPendiente, queHayEn } from './maquina.ts';
 import type { Franja } from './maquina.ts';
-import { contar, de, enFrase, nombreDeFuncion } from './nombres.ts';
+import { de, enFrase, nombreDeFuncion } from './nombres.ts';
 import { DESTINO } from './tipos.ts';
 import type { Bloque, Funcion, Orden, Palabra, PapelDeBloque } from './tipos.ts';
 

@@ -944,7 +944,7 @@ const circuitosConMemoria = planificar({
     {
       id: 'medir-un-ciclo',
       compromiso:
-        'Cómo se mide un ciclo de reloj desde un programa con una cadena de sumas dependientes, que en el anfitrión tarda unos 0,26 ns por suma, o sea, unos 3,9 GHz.',
+        'Cómo se mide un ciclo de reloj desde un programa con una cadena de sumas dependientes, que en el anfitrión tarda unos 0,25 ns por suma, o sea, unos 4 GHz.',
     },
     {
       id: 'maquina-de-estados-en-hardware',
@@ -987,13 +987,17 @@ const circuitosConMemoria = planificar({
     'celda-sram',
   ],
   fuentes: [
+    'von-neumann-1945-edvac',
     'valvano-2014-ebook-c04-digital-logic',
     'valvano-2014-ebook-c10-fsm',
+    'dive-into-systems-2020-c5-cpu',
+    'patterson-ditzel-1980-case-for-risc',
+    'agner-fog-2025-instruction-tables',
+    'riscv-2026-isa-spec',
     'drepper-2007-memory',
     'shannon-1948-mathematical-theory-communication',
     'lee-seshia-2025-embedded-systems-2ed',
   ],
-  lecturas: ['dive-into-systems-2020-c5-cpu'],
 });
 
 const programaAlmacenado = planificar({
@@ -3039,7 +3043,7 @@ const arranqueSinSistema = planificar({
   id: 'arranque-sin-sistema',
   titulo: 'Del botón de encendido a main',
   pregunta:
-    '¿Qué hace un microcontrolador desde que le llega corriente hasta que ejecuta la primera línea de `main`?',
+    '¿Qué hace un microcontrolador desde que le llega corriente hasta que ejecuta la primera línea de main?',
   promesa:
     'Sabrás leer la tabla de vectores de un binario para Cortex-M4, escribir un manejador de reinicio que prepare `.data` y `.bss`, explicar la diferencia entre la dirección donde se carga una sección y la dirección donde vive, y leer y escribir un guion de enlazado.',
   bloques: ['R'],
@@ -3047,7 +3051,7 @@ const arranqueSinSistema = planificar({
     {
       id: 'ocho-bytes',
       compromiso:
-        'Qué dicen los ocho primeros bytes de un programa para Cortex-M4 (`00 00 02 20 21 00 00 08`): leídos como dos palabras little-endian, dónde empieza la pila y dónde está la primera instrucción, con un 1 final que no es un error.',
+        'Qué dicen los ocho primeros bytes de un programa para Cortex-M4 (`00 20 00 20 8d 00 00 08`): leídos como dos palabras little-endian, dónde empieza la pila y dónde está la primera instrucción, con un 1 final que no es un error.',
     },
     {
       id: 'salir-del-reinicio',
@@ -3067,7 +3071,7 @@ const arranqueSinSistema = planificar({
     {
       id: 'manejador-de-reinicio',
       compromiso:
-        'Qué hace el manejador de reinicio, lo primero que se ejecuta, y por qué puede escribirse en C con muy poco ensamblador.',
+        'Qué hace el manejador de reinicio, lo primero que se ejecuta, por qué puede escribirse en C y qué encuentra `main` si solo la llama.',
     },
     {
       id: 'secciones',
@@ -3087,17 +3091,17 @@ const arranqueSinSistema = planificar({
     {
       id: 'constructores-antes-de-main',
       compromiso:
-        'Qué son `.init_array` y los constructores que C++ y `__attribute__((constructor))` necesitan ejecutar antes de `main`, y cómo los ordena el enlazador por prioridad.',
+        'Qué son `.init_array` y los constructores que C++ y `[[gnu::constructor]]` necesitan ejecutar antes de `main`, y cómo los ordena el enlazador por prioridad.',
     },
     {
       id: 'guion-de-enlazado',
       compromiso:
-        'Cómo se escribe un guion de enlazado con `MEMORY` y `SECTIONS`, qué significa `> SRAM AT > FLASH` y cómo exporta los símbolos (`_sidata`, `_sdata` y los demás) que usa el manejador de reinicio.',
+        'Cómo se escribe un guion de enlazado con `MEMORY` y `SECTIONS`, qué significa `> SRAM AT > FLASH`, cómo da nombre a las direcciones que usa el manejador de reinicio y por qué suponer que `.data` va detrás de `.text` falla el día que alguien añade una tabla con `const`.',
     },
     {
       id: 'leer-el-binario',
       compromiso:
-        'Cómo se comprueba el resultado con `readelf -S -l`, el mapa del enlazador y los bytes de la tabla: en el experimento, la tabla en 0x08000000 y `.data` con VMA 0x20000000 y LMA 0x080000ac.',
+        'Cómo se comprueba el resultado con `readelf -S -l`, el mapa del enlazador y los bytes de la tabla: en el experimento, la tabla en 0x08000000 y `.data` con VMA 0x20000000 y LMA 0x080000e4.',
     },
     {
       id: 'antes-de-main',
@@ -3123,18 +3127,17 @@ const arranqueSinSistema = planificar({
   rayosx: ['rx-tabla-de-vectores'],
   terminos: ['tabla-de-vectores', 'manejador-de-reinicio', 'seccion', 'vma', 'lma', 'guion-de-enlazado'],
   fuentes: [
+    '04-especificacion-2024-wg14-c23-n3220',
     'arm-2010-cortex-m4-dgug',
     'memfault-2019-zero-to-main-1',
     'memfault-2019-linker-scripts',
     '06-2026-gnu-ld-linker-manual',
-  ],
-  lecturas: [
-    'rust-2026-embedonomicon',
-    'rust-2026-embedded-book',
+    'brown-2016-discovering-stm32',
     'cpq-2026-bare-metal-guide',
-    'arm-2026-aapcs32',
-    'memfault-2019-cortex-m-hardfault',
+    'rust-2026-embedonomicon',
+    'samek-2009-uml-statecharts-cpp-2ed',
   ],
+  lecturas: ['rust-2026-embedded-book', 'arm-2026-aapcs32', 'memfault-2019-cortex-m-hardfault'],
 });
 
 const registrosDelHardware = planificar({

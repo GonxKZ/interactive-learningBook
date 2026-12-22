@@ -1,0 +1,20 @@
+{
+  "id": "rx-identidad-o-igualdad",
+  "titulo": "Preguntar si es el mismo o si es igual, en CPython",
+  "archivo": "preguntas.py",
+  "capas": [{ "id": "bytecode", "genera": "bytecode-cpython" }],
+  "notas": [
+    {
+      "capa": "bytecode",
+      "de": "return a is b",
+      "contiene": "IS_OP",
+      "texto": "Mira si los dos nombres llevan al mismo objeto. No necesita saber de qué clase es."
+    },
+    {
+      "capa": "bytecode",
+      "de": "return a == b",
+      "contiene": "COMPARE_OP",
+      "texto": "Le pregunta al objeto. Si su clase tiene un `__eq__` propio, aquí se ejecuta."
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "objetos-y-valores/a-la-izquierda",
+  "titulo": "Una condición a la izquierda del igual",
+  "archivos": ["izquierda.c", "izquierda.cpp", "puntero.c"],
+  "pasos": [
+    {
+      "id": "c",
+      "titulo": "En C",
+      "orden": "gcc -std=c23 -Wall -Wextra izquierda.c -o en-c",
+      "espera": {"clase": "no-compila", "diagnostico": "lvalue required as left operand of assignment"}
+    },
+    {
+      "id": "cpp",
+      "titulo": "En C++",
+      "orden": "g++ -std=c++23 -Wall -Wextra izquierda.cpp -o en-cpp && ./en-cpp",
+      "espera": {"clase": "exito", "salida": {"contiene": "j = 10, k = 0"}}
+    },
+    {
+      "id": "puntero",
+      "titulo": "En C, eligiendo entre dos direcciones",
+      "orden": "gcc -std=c23 -Wall -Wextra puntero.c -o puntero && ./puntero",
+      "espera": {"clase": "exito", "salida": {"contiene": "j = 10, k = 0"}}
+    }
+  ],
+  "determinista": true
+}

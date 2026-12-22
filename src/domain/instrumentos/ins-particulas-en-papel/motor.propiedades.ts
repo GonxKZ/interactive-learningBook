@@ -1,5 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
+import { casos } from '#dominio/compartido/_pruebas/casos.ts';
 import { probarAccionesDelLector } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
 import type { Caja, Sentido } from './caja.ts';
 import { cajaDelCapitulo, darPaso, estaDentro } from './caja.ts';
@@ -115,7 +116,7 @@ describe('leyes de la caja como mesa', () => {
   });
 
   test.prop([fc.constantFrom<IdConjetura>('bandos', 'a-sola', 'suma-fija', 'dentro'), fc.boolean()], {
-    numRuns: 8,
+    numRuns: casos(8),
   })('recordar un examen no cambia lo que dice', (id, rebote) => {
     const caja = { ancho: 5, particulas: cajaDelCapitulo.particulas.slice(0, 2) };
     const recien = examinarConjetura(id, caja, rebote);

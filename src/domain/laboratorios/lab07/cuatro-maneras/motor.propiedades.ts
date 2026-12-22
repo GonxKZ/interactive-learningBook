@@ -1,5 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
+import { casos } from '#dominio/compartido/_pruebas/casos.ts';
 import { probarAccionesDelLector } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
 import { configurar, de, ejecutar, enMemoria, UNICOS } from './_pruebas/programas.ts';
 import { impedimento } from './ambito.ts';
@@ -85,7 +86,7 @@ function deUnCiclo({ lenguaje, objetos }: Ejecucion): ReadonlySet<string> {
 }
 
 describe('en cualquier programa', () => {
-  test.prop([conClase], { numRuns: 300 })(
+  test.prop([conClase], { numRuns: casos(300) })(
     'lo que C++ y Rust dejan en memoria está en un ciclo o cuelga de uno',
     ({ clase, programa }) => {
       const final = ejecutar(configurar(['cpp', 'rust'], programa, { clase }));
@@ -98,7 +99,7 @@ describe('en cualquier programa', () => {
     },
   );
 
-  test.prop([conClase], { numRuns: 300 })(
+  test.prop([conClase], { numRuns: casos(300) })(
     'si se recolecta detrás de cada línea, Java y Python conservan lo mismo, y nunca lo que se va a usar',
     ({ clase, programa }) => {
       const conRecolector = programa.flatMap((una): readonly Instruccion[] => [una, { tipo: 'recolectar' }]);
@@ -116,7 +117,7 @@ describe('en cualquier programa', () => {
     },
   );
 
-  test.prop([conClase], { numRuns: 300 })(
+  test.prop([conClase], { numRuns: casos(300) })(
     'si Rust lo compila, hace con los objetos lo mismo que C++ y nunca falla',
     ({ clase, programa }) => {
       const final = ejecutar(configurar(['cpp', 'rust'], programa, { clase }));
@@ -127,7 +128,7 @@ describe('en cualquier programa', () => {
     },
   );
 
-  test.prop([conClase], { numRuns: 300 })(
+  test.prop([conClase], { numRuns: casos(300) })(
     'C solo devuelve lo que se libera a mano',
     ({ clase, programa }) => {
       const final = ejecutar(configurar(['c'], programa, { clase }));

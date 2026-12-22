@@ -9,13 +9,16 @@ import { abrirBanco } from './banco.ts';
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
 const HOJAS = [
   'src/ui/estilo/tokens.css',
+  'src/ui/estilo/tramas.css',
   'src/ui/editorial/editorial.css',
+  'src/ui/editorial/ejercicio.css',
   'src/ui/editorial/bytes/bytes.css',
 ];
 const MODULOS = [
   '#ui/editorial/cliente/visor.ts',
   '#ui/editorial/cliente/predice.ts',
   '#ui/editorial/cliente/comparativa.ts',
+  '#ui/editorial/cliente/ejercicio.ts',
   '#ui/editorial/cliente/bytes.ts',
 ];
 

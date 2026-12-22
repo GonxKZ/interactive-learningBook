@@ -1,42 +1,63 @@
 {
   "id": "prediccion-de-saltos/ordenar-antes",
   "titulo": "El mismo bucle tarda varias veces menos con los números ordenados, si lleva un salto",
-  "archivos": ["ordenar.c", "resumen.awk"],
+  "archivos": [
+    "ordenar.c",
+    "resumen.awk"
+  ],
   "pasos": [
     {
       "id": "compilar",
       "titulo": "Compilar sin dejar que GCC quite el salto",
       "orden": "gcc -Wall -Wextra -O1 -fno-if-conversion -fno-if-conversion2 ordenar.c -o ordenar",
-      "espera": { "clase": "exito" }
+      "espera": {
+        "clase": "exito"
+      }
     },
     {
       "id": "mirar",
       "titulo": "El bucle con salto, en ensamblador",
       "orden": "objdump -d --no-show-raw-insn --no-addresses --disassemble=con_salto ordenar | sed -n '/<con_salto>/,$p'",
-      "espera": { "clase": "exito", "salida": { "patron": "^\\s+j(ns|s)\\s" } }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^\\s+j(ns|s)\\s"
+        }
+      }
     },
     {
       "id": "medir",
       "titulo": "Sumar un millón de números, quince veces cada caso",
       "orden": "./ordenar | tee medidas.txt",
-      "espera": { "clase": "exito", "salida": { "patron": "^ordenados-sin-salto( \\d+\\.\\d\\d){15}$" } }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ordenados-sin-salto( \\d+\\.\\d\\d){15}$"
+        }
+      }
     },
     {
       "id": "resumen",
       "titulo": "La repetición más corta de cada caso",
       "orden": "awk -f resumen.awk medidas.txt",
-      "espera": { "clase": "exito", "salida": { "patron": "^con salto, el desorden multiplica el tiempo por ([3-9]|\\d\\d)" } }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^con salto, el desorden multiplica el tiempo por ([3-9]|\\d\\d)"
+        }
+      }
     }
   ],
   "determinista": false,
   "medicion": {
     "paso": "medir",
     "pregunta": "¿Cuánto cambia el tiempo de un bucle si los números que mira están ordenados?",
-    "magnitud": "Tiempo por número",
-    "unidad": "ns",
+    "magnitud": "Ciclos por número",
+    "unidad": "ciclos",
     "variable": "Orden de los números y si el bucle lleva un salto",
     "amenazas": [
-      "La máquina estaba ocupada con otros trabajos. Se mide el tiempo que el hilo pasa en un núcleo, pero ese núcleo lo comparte con otro hilo y su frecuencia cambia. Se dan las quince repeticiones y en el texto se usa la más corta.",
+      "La máquina estaba ocupada con otros trabajos y en modo de ahorro, con el reloj bajo. Por eso se cuenta en ciclos: antes y después de cada repetición se cronometra una cadena de sumas, que tarda un ciclo por suma.",
+      "El núcleo lo comparte otro hilo. Se dan las quince repeticiones y en el texto se usa la más corta.",
       "El millón de números ocupa 1 MiB, lo mismo que la caché de segundo nivel de cada núcleo. El recorrido es seguido y el mismo en los cuatro casos.",
       "No se han podido leer los contadores del procesador, así que el número de fallos no está medido. Que la diferencia viene del salto se ve en que desaparece al quitarlo."
     ]

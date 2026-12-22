@@ -29,13 +29,24 @@ static double ahora(void) {
     return (double)t.tv_sec * 1e9 + (double)t.tv_nsec;
 }
 
+// Nanosegundos que dura un ciclo ahora mismo: en una cadena de sumas, cada una tarda uno.
+static double un_ciclo(void) {
+    enum { VUELTAS = 20000, SUMAS = 8 };
+    uint64_t x = 0;
+    double antes = ahora();
+    for (long i = 0; i < VUELTAS; i++) __asm__ volatile(".rept 8\n\tadd $1, %0\n\t.endr" : "+r"(x));
+    return (ahora() - antes) / (VUELTAS * SUMAS);
+}
+
 static uint64_t medir(const char *caso, uint64_t (*sumar)(const uint8_t *, size_t), const uint8_t *v) {
     uint64_t suma = sumar(v, N);  // la primera pasada calienta la caché y no se cuenta
     printf("%s", caso);
     for (int vez = 0; vez < VECES; vez++) {
+        double ciclo = un_ciclo();
         double antes = ahora();
         suma += sumar(v, N);
-        printf(" %.2f", (ahora() - antes) / N);
+        double pasado = ahora() - antes;
+        printf(" %.2f", pasado / N / ((ciclo + un_ciclo()) / 2));
     }
     putchar('\n');
     return suma;

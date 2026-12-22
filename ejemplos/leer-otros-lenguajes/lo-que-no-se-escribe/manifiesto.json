@@ -1,0 +1,44 @@
+{
+  "id": "leer-otros-lenguajes/lo-que-no-se-escribe",
+  "titulo": "Lo que cada lenguaje hace sin que nadie lo escriba",
+  "archivos": ["explicita.cpp", "Principal.java", "explicita.py", "explicita.rs", "particula.ts", "particula.sh"],
+  "pasos": [
+    {
+      "id": "cpp",
+      "titulo": "C++ con this escrito",
+      "orden": "g++ -std=c++23 -Wall -Wextra explicita.cpp -o en-cpp && ./en-cpp",
+      "espera": {"clase": "exito", "salida": {"contiene": "paso 3: x = 9"}}
+    },
+    {
+      "id": "java",
+      "titulo": "Java con this y las conversiones escritas",
+      "orden": "javac Principal.java && java Principal",
+      "espera": {"clase": "exito", "salida": {"contiene": "paso 3: x = 9"}}
+    },
+    {
+      "id": "python",
+      "titulo": "Python con el objeto entre los paréntesis",
+      "orden": "python3 explicita.py",
+      "espera": {"clase": "exito", "salida": {"contiene": "paso 3: x = 9"}}
+    },
+    {
+      "id": "rust",
+      "titulo": "Rust con el préstamo escrito",
+      "orden": "rustc --edition 2024 explicita.rs && ./explicita",
+      "espera": {"clase": "exito", "salida": {"contiene": "paso 3: x = 9"}}
+    },
+    {
+      "id": "typescript",
+      "titulo": "Lo que ejecuta Node después de borrar los tipos",
+      "orden": "node --no-warnings -e 'console.log(require(\"node:module\").stripTypeScriptTypes(require(\"node:fs\").readFileSync(\"particula.ts\", \"utf8\")))'",
+      "espera": {"clase": "exito", "salida": {"contiene": "constructor(x        , v        )"}}
+    },
+    {
+      "id": "bash",
+      "titulo": "Los procesos que crea Bash",
+      "orden": "strace -f -e trace=clone,clone3 -e signal=none -qq -o procesos.txt bash particula.sh; grep -c clone procesos.txt",
+      "espera": {"clase": "exito", "salida": {"contiene": "3"}}
+    }
+  ],
+  "determinista": true
+}

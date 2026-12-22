@@ -1,0 +1,29 @@
+{
+  "id": "coste-y-complejidad/cruce",
+  "huella": "38116ed602c2d59c3393a7e2e7f242d9fadef2a87f4144318ad6081f8f6a3dc0",
+  "huellas": {
+    "manifiesto": "5104b506a2e2d6525c74600be42522a395a1215d5db75483c7f4ab915492b1c7",
+    "archivos": [
+      {
+        "nombre": "cruce.c",
+        "huella": "3a9e977764ea601dc5fce82cfc7610a2f55b01c5531e398a67cc0668cf01cb13"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:22:37.770Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 cruce.c -o cruce && ./cruce",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    n  uno a uno  por mitades\n    4     7.1 ns      12.7 ns\n    8     9.1 ns      14.2 ns\n   16    14.8 ns      17.1 ns\n   32    25.9 ns      20.5 ns\n   64    56.6 ns      22.6 ns\n  128   101.0 ns      26.5 ns\n  256   184.8 ns      28.6 ns\n  512   356.9 ns      30.9 ns\n 1024   698.0 ns      37.4 ns\n 2048  1388.1 ns      43.6 ns\n 4096  2751.0 ns      41.3 ns\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "punteros-y-arrays/sin-tipo",
+  "huella": "262af597df9052a234bb4c0ec786b006afcb27c7a8710aaaf226d1465e094611",
+  "huellas": {
+    "manifiesto": "70043ea1a242e3de1c2ee8149337bb70f76d8b5a9ed3c71e99ca10352e9523c0",
+    "archivos": [
+      {
+        "nombre": "sin-tipo.c",
+        "huella": "494edd6ae79e28710c0182bd9a0e4756703d4cf3de946f98f60b9e44180b2668"
+      },
+      {
+        "nombre": "avanzar.c",
+        "huella": "8dc93c2cd4f013d37a5a06c611abda3be92f9fef1847b05551407380b39bf8ff"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:52:52.681Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra sin-tipo.c -o sin-tipo && ./sin-tipo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 -1, 0.5 2.5\n",
+      "errores": ""
+    },
+    {
+      "id": "avanzar",
+      "orden": "gcc -std=c23 -pedantic-errors -c avanzar.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "avanzar.c: In function ‘siguiente’:\navanzar.c:3:12: error: pointer of type ‘void *’ used in arithmetic [-Wpointer-arith]\n    3 |   return p + 1;\n      |            ^\n"
+    },
+    {
+      "id": "extension",
+      "orden": "gcc -std=c23 -Wall -Wextra -c avanzar.c && echo 'compila sin un aviso'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compila sin un aviso\n",
+      "errores": ""
+    }
+  ]
+}

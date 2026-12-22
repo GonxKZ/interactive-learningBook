@@ -1,0 +1,29 @@
+{
+  "id": "transistores-y-puertas/moore",
+  "huella": "3b1d14dcfd36cb9a3a1438fc9c486fc52be981dac8626c0c2d25b505a81f72f9",
+  "huellas": {
+    "manifiesto": "8fc969e5930b47817e844c64b60af3205ec3a177c519d3a43f0579998a596ec7",
+    "archivos": [
+      {
+        "nombre": "moore.c",
+        "huella": "ccb5ca80f7c3ac528bfc9d6f3b5a066df7c25c2e70a2a58a2f4246ebb952557e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:23:18.266Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra moore.c -o moore -lm && ./moore",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1985 Intel386 DX           se ha duplicado  3.2 veces, una cada 26 meses\n1989 Intel486 DX           se ha duplicado  5.4 veces, una cada 25 meses\n1993 Pentium               se ha duplicado  6.7 veces, una cada 27 meses\n1997 Pentium II            se ha duplicado  7.9 veces, una cada 29 meses\n2000 Pentium 4             se ha duplicado 10.5 veces, una cada 25 meses\n2006 Core 2 Extreme X6800  se ha duplicado 13.3 veces, una cada 25 meses\n2008 Core i7-965           se ha duplicado 14.6 veces, una cada 25 meses\n2011 Core i7-2600K         se ha duplicado 15.1 veces, una cada 26 meses\nduplicando cada 18 meses, en 2011 tocaban 122 mil millones\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { obra } from './_pruebas/obras.ts';
-import { ordenDeLectura } from './lectura.ts';
+import { NIVELES_EN_ORDEN, ordenDeLectura } from './lectura.ts';
 
 const requiere = (...ids: string[]) => ids.map((id) => ({ clase: 'obra' as const, id }));
 
@@ -102,6 +102,24 @@ describe('orden de lectura recomendado', () => {
       obra({ id: 'w', nivel: 'intermedio', prerrequisitos: requiere('a') }),
     ];
     expect(ordenDeLectura(obras)).toEqual(['a', 'w', 'b']);
+  });
+
+  it('dos obras iguales en todo salen siempre en el mismo orden, el de su identificador', () => {
+    const iguales = [obra({ id: 'b', titulo: 'Notas' }), obra({ id: 'a', titulo: 'Notas' })];
+    expect(ordenDeLectura(iguales)).toEqual(['a', 'b']);
+    expect(ordenDeLectura(iguales.toReversed())).toEqual(['a', 'b']);
+  });
+
+  it('una obra que se pide a sí misma no estorba a las que la piden a ella', () => {
+    const obras = [
+      obra({ id: 'b', anio: 1980, prerrequisitos: requiere('a') }),
+      obra({ id: 'a', anio: 1990, prerrequisitos: requiere('a') }),
+    ];
+    expect(ordenDeLectura(obras)).toEqual(['a', 'b']);
+  });
+
+  it('nombra los cuatro niveles, de lo más fácil a lo que se consulta', () => {
+    expect(NIVELES_EN_ORDEN).toEqual(['introductorio', 'intermedio', 'avanzado', 'consulta']);
   });
 
   it('sin obras no hay orden', () => {

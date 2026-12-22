@@ -481,15 +481,15 @@
       Después toca vaciar el conjunto.
       · Terminadas: 0
       · En la lista: 1
+  palabras/0 (en palabras) · `palabras[0]` = 0x00000000
+      Sus 32 bits dicen si están los valores del 0 al 31.
+      · En esta operación: 1 lectura
+      · Último acceso: el 1.º de la operación 1
   palabras/2 (en palabras) · `palabras[2]` = 0x00000040
       Sus 32 bits dicen si están los valores del 64 al 95.
       · En esta operación: 1 lectura
       · Último acceso: el 3.º de la operación 1
       partes: elemento-70
-  palabras/16 (en palabras) · `palabras[16]` = 0x00000000
-      Sus 32 bits dicen si están los valores del 512 al 543.
-      · En esta operación: 1 lectura
-      · Último acceso: el 17.º de la operación 1
   palabras/31 (en palabras) · `palabras[31]` = 0x00000000
       Sus 32 bits dicen si están los valores del 992 al 1.023.
       · En esta operación: 1 lectura
@@ -499,14 +499,7 @@
       · Bytes usados en esta operación: 64 de 64
       · En esta operación: 16 lecturas
       · Último acceso: el 16.º de la operación 1
-      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → palabras/2
-      alimenta: La caché tiene ahora una copia entera. → cache
-  memoria/linea-1040 (en memoria) · Línea 0x1040 = En la caché, 16 accesos
-      Son los 64 bytes que van de 0x1040 a 0x107f. La caché los tiene todos desde que alguien pidió uno de ellos.
-      · Bytes usados en esta operación: 64 de 64
-      · En esta operación: 16 lecturas
-      · Último acceso: el 32.º de la operación 1
-      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → palabras/16 palabras/17 palabras/18 palabras/19 palabras/20 palabras/21 palabras/22 palabras/23 palabras/24 palabras/25 palabras/26 palabras/27 palabras/28 palabras/29 palabras/30 palabras/31
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → palabras/0 palabras/1 palabras/2 palabras/3 palabras/4 palabras/5 palabras/6 palabras/7 palabras/8 palabras/9 palabras/10 palabras/11 palabras/12 palabras/13 palabras/14 palabras/15
       alimenta: La caché tiene ahora una copia entera. → cache
 # recorrer-solo-lo-que-hay, historia 2, paso 3
 # contra-la-tabla-hash, historia 1, paso 0

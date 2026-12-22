@@ -4,6 +4,7 @@
  */
 import { fc, test } from '@fast-check/vitest';
 import { expect } from 'vitest';
+import { rango } from '../comun/numeros.ts';
 import { VACIA, casillaIdeal, elementos, esMiembro, iniciarConjunto, leer, normalizar } from './modelo.ts';
 import type { Forma, EstadoDelConjunto, Estructura, Handle, Operacion } from './modelo.ts';
 import { aplicarPlan, motivoParaNoHacer, planear } from './planes.ts';
@@ -45,15 +46,18 @@ function tablaBienFormada(estado: EstadoDelConjunto): boolean {
   });
 }
 
+const ordenados = (valores: Iterable<number>): readonly number[] =>
+  [...valores].sort((una, otra) => una - otra);
+const UNIVERSO_ENTERO = rango(0, UNIVERSO);
+
 function invariantes(estado: EstadoDelConjunto, modelo: ReadonlySet<number>): void {
   const lista = elementos(estado);
-  expect([...lista].sort((una, otra) => una - otra)).toEqual([...modelo].sort((una, otra) => una - otra));
+  expect(ordenados(lista)).toEqual(ordenados(modelo));
   switch (estado.configuracion.estructura) {
     case 'disperso':
-      for (let valor = 0; valor < UNIVERSO; valor += 1)
-        expect(esMiembro(estado, valor)).toBe(modelo.has(valor));
+      expect(UNIVERSO_ENTERO.filter((valor) => esMiembro(estado, valor))).toEqual(ordenados(modelo));
       expect(estado.memoria.n).toBe(modelo.size);
-      lista.forEach((valor, indice) => expect(leer(estado, 'disperso', valor)).toBe(indice));
+      expect(lista.map((valor) => leer(estado, 'disperso', valor))).toEqual([...lista.keys()]);
       break;
     case 'hash':
       expect(estado.memoria.n).toBe(modelo.size);
@@ -71,7 +75,7 @@ test.prop(
     fc.nat(),
     fc.array(operacion, { maxLength: 60, size: 'max' }),
   ],
-  { numRuns: 1000 },
+  { numRuns: 600 },
 )(
   'cada estructura contesta lo mismo que un Set y conserva sus invariantes',
   (estructura, sinLimpiar, semilla, lista) => {

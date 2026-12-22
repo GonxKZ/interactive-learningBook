@@ -25,7 +25,10 @@ export const mesaDelConjunto: MesaDelConjunto = {
     ],
     matices: [GUARDA],
     fuentes: [
-      { recurso: 'briggs-torczon-1993-sparse-sets-ref', lugar: '§2' },
+      {
+        recurso: 'briggs-torczon-1993-sparse-sets-ref',
+        lugar: 'la estructura y sus operaciones, tal como las recoge Cox: el artículo no es de acceso libre',
+      },
       {
         recurso: 'cox-2008-sparse-sets',
         lugar:

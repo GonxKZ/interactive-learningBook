@@ -4,12 +4,16 @@
  *   node herramientas/calidad/mutacion.ts                        todo el dominio y la capa de aplicación
  *   node herramientas/calidad/mutacion.ts --desde origin/main    solo lo que ha cambiado desde ahí
  *   node herramientas/calidad/mutacion.ts src/domain/texto       solo esas carpetas o archivos
+ *
+ * Con `--parte 2/5` muta la segunda de cinco partes: la CI lanza todas a la vez.
  */
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { z } from 'zod';
-import { archivosQueMutar, porDebajo, puntuar, UMBRAL_POR_ARCHIVO } from './puntuacion.ts';
+import { mutables, mutablesDesde, pesar } from './elegir.ts';
+import { porDebajo, puntuar, UMBRAL_POR_ARCHIVO } from './puntuacion.ts';
+import { leerParte, repartir } from './reparto.ts';
 
 const INFORME = 'reports/mutacion/informe.json';
 const esquema = z.object({
@@ -18,26 +22,28 @@ const esquema = z.object({
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { desde: { type: 'string' }, concurrencia: { type: 'string' } },
+  options: {
+    desde: { type: 'string' },
+    concurrencia: { type: 'string' },
+    parte: { type: 'string' },
+  },
 });
 
-const lineas = (orden: readonly string[]): readonly string[] =>
-  execFileSync('git', orden, { encoding: 'utf8' })
-    .split('\n')
-    .filter((linea) => linea !== '');
-
 function elegidos(): readonly string[] {
-  const existentes = lineas(['ls-files', '--cached', '--others', '--exclude-standard']);
-  const todos = archivosQueMutar(existentes, existentes);
-  if (values.desde !== undefined) {
-    return archivosQueMutar(lineas(['diff', '--name-only', `${values.desde}...HEAD`]), existentes);
-  }
+  if (values.desde !== undefined) return mutablesDesde(values.desde);
+  const todos = mutables();
   return positionals.length === 0
     ? todos
     : todos.filter((ruta) => positionals.some((parte) => ruta === parte || ruta.startsWith(`${parte}/`)));
 }
 
-const archivos = elegidos();
+function deEstaParte(rutas: readonly string[]): readonly string[] {
+  if (values.parte === undefined) return rutas;
+  const { parte, de } = leerParte(values.parte);
+  return repartir(rutas.map(pesar), de)[parte - 1] ?? [];
+}
+
+const archivos = deEstaParte(elegidos());
 if (archivos.length === 0) {
   console.log('✓ No hay lógica que mutar');
   process.exit(0);

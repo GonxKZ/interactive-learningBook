@@ -1,0 +1,38 @@
+{
+  "id": "sobrevivir-a-un-apagon/un-diario-de-verdad",
+  "titulo": "El diario de un ext3, cortado en cada bloque",
+  "archivos": ["fabricar.sh", "cortar.sh", "cortes.sh", "desorden.sh", "metadatos.sh"],
+  "pasos": [
+    {
+      "id": "diario",
+      "titulo": "Lo que hay en el diario antes de tocar nada más",
+      "orden": "bash fabricar.sh && debugfs -R 'logdump -a' todo.img 2> /dev/null",
+      "espera": { "clase": "exito", "salida": { "contiene": "FS block 1037 logged at journal block 6" } }
+    },
+    {
+      "id": "lista",
+      "titulo": "Los primeros bytes de la lista y los de la confirmación",
+      "orden": "od -A d -t x1 -j 45056 -N 32 todo.img; od -A d -t x1 -j 69632 -N 16 todo.img",
+      "espera": { "clase": "exito", "salida": { "contiene": "c0 3b 39 98" } }
+    },
+    {
+      "id": "cortes",
+      "titulo": "Un corte después de cada bloque",
+      "orden": "bash cortes.sh",
+      "espera": { "clase": "exito", "salida": { "contiene": "antiguo,moderno  corte tras el bloque 17, confirmación" } }
+    },
+    {
+      "id": "desorden",
+      "titulo": "La confirmación llega y la copia de los datos no",
+      "orden": "bash desorden.sh",
+      "espera": { "clase": "exito", "salida": { "contiene": "todo: antiguo,ceros" } }
+    },
+    {
+      "id": "metadatos",
+      "titulo": "Un diario que solo guarda metadatos",
+      "orden": "bash metadatos.sh",
+      "espera": { "clase": "exito", "salida": { "contiene": "clave Ana: 4821" } }
+    }
+  ],
+  "determinista": true
+}

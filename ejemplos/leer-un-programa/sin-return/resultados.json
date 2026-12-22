@@ -1,0 +1,29 @@
+{
+  "id": "leer-un-programa/sin-return",
+  "huella": "9b214296c585b2064350cd0a9216fa6fa73effd49cacf1e444be5abc40203194",
+  "huellas": {
+    "manifiesto": "565a775c53f0c809752f63d5338dd1eff95019ec66e83f92f4f37bce4a73655e",
+    "archivos": [
+      {
+        "nombre": "sin-return.c",
+        "huella": "9c844bc9a1733c37971a3c2c2dae663a62a8179363bea28c3cf378a2cbd13953"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T04:07:42.983Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 sin-return.c -o sin-return && ./sin-return; echo $?",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "main se acaba sin return\n0\n",
+      "errores": ""
+    }
+  ]
+}

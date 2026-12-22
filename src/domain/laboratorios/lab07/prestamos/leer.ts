@@ -20,17 +20,51 @@ interface Ficha {
   readonly clase: Clase;
   readonly texto: string;
   readonly linea: number;
+  /** Lleva delante un comentario de los que documentan, con tres barras. */
+  readonly documentada?: true;
 }
 
 const FICHAS =
-  /(?<blanco>[ \t\r]+|\/\/[^\n]*)|(?<salto>\n)|(?<texto>"(?:[^"\\\n]|\\.)*")|(?<region>'[a-z_][a-z0-9_]*)|(?<nombre>[A-Za-z_][A-Za-z0-9_]*(?:::[A-Za-z_][A-Za-z0-9_]*)*!?(?!=))|(?<numero>\d[\d_]*)|(?<signo>->|=>|==|!=|<=|>=|&&|\|\||\+=|-=|\*=|\.\.|[-+*/%=<>!&|.,;:(){}[\]#?'])/uy;
+  /(?<documento>\/\/(?:!|\/(?!\/))[^\n]*)|(?<blanco>[ \t\r]+|\/\/[^\n]*)|(?<salto>\n)|(?<texto>"(?:[^"\\\n]|\\.)*")|(?<region>'[a-z_][a-z0-9_]*)|(?<nombre>[A-Za-z_][A-Za-z0-9_]*(?:::[A-Za-z_][A-Za-z0-9_]*)*!?(?!=))|(?<numero>\d[\d_]*)|(?<signo>->|=>|==|!=|<=|>=|&&|\|\||\+=|-=|\*=|\.\.|[-+*/%=<>!&|.,;:(){}[\]#?'])/uy;
 
-/** Lo que Rust entiende detrás de una barra, dentro de un texto. */
-const ESCAPES = /\\(?:["'\\nrt0]|x[0-7][\da-fA-F]|u\{[\da-fA-F_]{1,6}\})/gu;
+/** Lo que hay detrás de cada barra, dentro de un texto. En `malo` cae lo que Rust no entiende. */
+const ESCAPES =
+  /\\(?:["'\\nrt0]|x(?<corto>[0-7][\da-fA-F])|u\{(?<largo>[\da-fA-F](?:_*[\da-fA-F]){0,5}_*)\}|(?<malo>.))/gu;
+
+/** El texto con las letras que se escriben por su número ya puestas, y sin las demás barras. */
+function sinEscapes(texto: string, linea: number): string {
+  let sale = '';
+  let desde = 0;
+  for (const { 0: todo, index, groups = {} } of texto.matchAll(ESCAPES)) {
+    const numero = groups['corto'] ?? groups['largo']?.replaceAll('_', '');
+    const letra = numero === undefined ? 32 : Number.parseInt(numero, 16);
+    if (groups['malo'] !== undefined || letra > 0x10_ff_ff || (letra >= 0xd8_00 && letra <= 0xdf_ff))
+      throw new FueraDeLaMesa(linea, `\`${todo}\` no quiere decir nada dentro de un texto`, true);
+    sale += texto.slice(desde, index) + String.fromCodePoint(letra);
+    desde = index + todo.length;
+  }
+  return sale + texto.slice(desde);
+}
+
+/** Un comentario que documenta va delante de una función, de una estructura, de un campo o de un `let`. */
+function mirarDocumentos(fichas: readonly Ficha[]): void {
+  let declara = '';
+  fichas.forEach(({ texto, documentada = false, linea }, lugar) => {
+    if (texto === 'fn' || texto === 'struct') declara = texto;
+    if (!documentada || ['fn', 'struct', 'let'].includes(texto)) return;
+    const esCampo = declara === 'struct' && fichas[lugar + 1]?.texto === ':';
+    if (!esCampo)
+      throw new FueraDeLaMesa(
+        linea,
+        'el comentario de tres barras que hay delante no documenta nada: para una nota suelta bastan dos',
+      );
+  });
+}
 
 function trocear(codigo: string): readonly Ficha[] {
   const fichas: Ficha[] = [];
   let linea = 1;
+  let documentada = false;
   FICHAS.lastIndex = 0;
   while (FICHAS.lastIndex < codigo.length) {
     const desde = FICHAS.lastIndex;
@@ -39,34 +73,38 @@ function trocear(codigo: string): readonly Ficha[] {
       throw new FueraDeLaMesa(linea, `no se esperaba \`${codigo.slice(desde, desde + 1)}\``);
     }
     if (grupos['salto'] !== undefined) linea += 1;
-    const escape = /\\./u.exec(grupos['texto']?.replaceAll(ESCAPES, '') ?? '')?.[0];
-    if (escape !== undefined)
-      throw new FueraDeLaMesa(linea, `\`${escape}\` no quiere decir nada dentro de un texto`, true);
+    const { documento } = grupos;
+    if (documento?.startsWith('//!') === true && (fichas.length > 0 || documentada))
+      throw new FueraDeLaMesa(linea, 'un comentario con `//!` solo puede ir al principio del programa', true);
+    documentada ||= documento?.startsWith('///') === true;
+    sinEscapes(grupos['texto'] ?? '', linea);
     for (const clase of ['texto', 'region', 'nombre', 'numero', 'signo'] as const) {
       const texto = grupos[clase];
-      if (texto !== undefined) fichas.push({ clase, texto, linea });
+      if (texto === undefined) continue;
+      fichas.push(documentada ? { clase, texto, linea, documentada } : { clase, texto, linea });
+      documentada = false;
     }
   }
-  return [...fichas, { clase: 'fin', texto: '', linea }];
+  const fin: Ficha = { clase: 'fin', texto: '', linea };
+  fichas.push(documentada ? { ...fin, documentada } : fin);
+  mirarDocumentos(fichas);
+  return fichas;
 }
 
 const PALABRAS: ReadonlySet<string> = new Set(
   (
     'as async await break const continue crate dyn else enum extern false fn for if impl in let loop match mod ' +
-    'move mut pub ref return self static struct super trait true type unsafe use where while'
+    'move mut pub ref return self Self static struct super trait true type unsafe use where while ' +
+    // Las que Rust se ha guardado, aunque todavía no signifiquen nada.
+    'abstract become box do final gen macro override priv try typeof unsized virtual yield'
   ).split(' '),
 );
 
 const SIN_NOMBRE = '`_` no guarda nada, y la mesa no lo entiende: hay que poner un nombre';
 
+const COMPARAN: readonly Operador[] = ['==', '!=', '<', '>', '<=', '>='];
 /** De menos a más fuerte; los de una misma fila se agrupan por la izquierda. */
-const OPERADORES: readonly (readonly Operador[])[] = [
-  ['||'],
-  ['&&'],
-  ['==', '!=', '<', '>', '<=', '>='],
-  ['+', '-'],
-  ['*'],
-];
+const OPERADORES: readonly (readonly Operador[])[] = [['||'], ['&&'], COMPARAN, ['+', '-'], ['*']];
 
 /** Un lector descendente: cada función consume las fichas de lo que lee. */
 class Lector {
@@ -94,8 +132,8 @@ class Lector {
     this.lugar += 1;
     return true;
   }
-  private tropezar(porque: string): never {
-    throw new FueraDeLaMesa(this.mira().linea, porque);
+  private tropezar(porque: string, noCompila = false): never {
+    throw new FueraDeLaMesa(this.mira().linea, porque, noCompila);
   }
   private exige(texto: string): Ficha {
     if (this.es(texto)) return this.toma();
@@ -288,7 +326,9 @@ class Lector {
     const valores = this.si(',') ? this.lista(')', () => this.expresion(true)) : [];
     if (valores.length === 0 && this.mira(-1).texto !== ')') this.exige(')');
     this.exige(';');
-    const partes = texto.replaceAll(/\\u\{[^}]*\}|\{\{|\}\}/gu, '').split('{}');
+    const partes = sinEscapes(texto, linea)
+      .replaceAll(/\{\{|\}\}/gu, '')
+      .split('{}');
     if (partes.some((parte) => /[{}]/u.test(parte)))
       throw new FueraDeLaMesa(linea, 'la mesa solo entiende `{}`, con el valor detrás de la coma');
     const huecos = partes.length - 1;
@@ -334,6 +374,8 @@ class Lector {
       const { linea } = izquierda;
       this.lugar += 1;
       const derecha = this.expresion(conLlaves, fila + 1);
+      if (operadores === COMPARAN && COMPARAN.some((uno) => this.es(uno)))
+        this.tropezar('dos comparaciones seguidas necesitan paréntesis que digan cuál va primero', true);
       izquierda = { clase: 'operar', operador, izquierda, derecha, linea };
     }
   }

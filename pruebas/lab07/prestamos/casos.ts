@@ -125,6 +125,13 @@ const EN_MAIN = [
   'let n = 1; apunta(&mut &6, &n);',
   'let r = &mut &0; { let n = 1; *r = &n; }',
   'let mut r = &6; { let n = 1; r = &n; } println!("{}", r);',
+  // Lo que va detrás de un `return` o de un `loop` sin salida no exige nada.
+  "let mut r = &6; return; let n = 1; let q: &'static i32 = &n;",
+  'let mut n = 1; let r = &n; loop { } n = 2; drop(r);',
+  // Una rama vacía también es una rama.
+  'let s = String::new(); drop(s); if true { } else { come(s); } come(s);',
+  'let s = String::new(); drop(s); if !true { } else { come(s); } come(s);',
+  'let mut n = 1; let mut m = 2; let mut r = &n; if true { r = &m; } else { } m = 3; drop(r);',
   // Un valor se gasta dos veces en la misma línea.
   'let s = String::new(); junta(s, s);',
   'let s = String::new(); let v = vec![s, s];',
@@ -173,6 +180,10 @@ const ENTEROS = [
   "struct R { r: &'_ i32 }",
   "fn f() -> &'_ i32 { &1 }",
   "fn f(a: &'_ i32, b: &'_ i32) -> &'_ i32 { a }",
+  "fn f<'a>(mut a: &'a i32, b: &i32) { return; a = b; }",
+  "fn f<'a>(mut a: &'a i32, b: &i32) { loop { } a = b; }",
+  "fn f<'a>(mut a: &'a i32, b: &i32) { while true { } a = b; }",
+  "fn f(a: &i32) -> &'static i32 { return &1; a }",
   'struct P { x: i32, s: String }\nstruct N { v: Vec<i32>, p: P }\nfn f(n: N) {\n drop(n.v);\n drop(n.p.s);\n println!("{}", n.p.s);\n let m = n; }',
   'struct P { x: i32, s: String }\nstruct N { v: Vec<i32>, p: P }\nfn f(n: N) {\n drop(n.p.s);\n drop(n.v);\n println!("{}", n.v.len());\n let m = n; }',
   'struct A { b: Box<A> }\nstruct B { b: Vec<B> }',
@@ -191,6 +202,13 @@ export const CASOS: readonly string[] = [
 
 /** Lo que `rustc` rechaza sin llegar a mirar los préstamos. La mesa tiene que decir que tampoco compila. */
 const EN_MAIN_NEGADOS = [
+  'if 1 < 2 == true { }',
+  'let x = 1 == 1 == true;',
+  '1 += 2;',
+  'let x;',
+  'let come = 1; come();',
+  'println!("\\u{110000}");',
+  'println!("\\u{D800}");',
   'let v = vec![1, 2]; println!("{}", v);',
   'let p = &P { x: 1, s: String::new(), t: String::new() }; println!("{}", p);',
   'println!("{}", come(String::new()));',
@@ -217,6 +235,9 @@ export const NEGADOS: readonly string[] = [
   'struct A { b: A }',
   'struct A { b: B }\nstruct B { a: A }',
   "struct A<'a> { n: i32 }",
+  "fn f(x: i32<'_>) {}",
+  "fn f<'a>(x: String<'a>) {}",
+  'fn f() {}\n//! El programa.',
   "struct A<'a> { v: Vec<A<'a>> }",
   "struct A<'a, 'b> { a: &'a i32 }",
   "struct B<'a, 'b> { b: &'a i32, a: A<'b, 'a> }\nstruct A<'a, 'b> { v: Vec<B<'b, 'a>> }",

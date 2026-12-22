@@ -16,6 +16,9 @@ function dice(codigo: string): string {
 const MAL_MAIN = '`main` no puede recibir nada, y aquí tampoco puede devolver nada';
 const SIN_NOMBRE = '`_` no guarda nada, y la mesa no lo entiende: hay que poner un nombre';
 const SOLO_HUECOS = 'la mesa solo entiende `{}`, con el valor detrás de la coma';
+const NO_DOCUMENTA =
+  'el comentario de tres barras que hay delante no documenta nada: para una nota suelta bastan dos';
+const DE_RUST = 'ya es algo de Rust, y la mesa no entiende que se le cambie';
 
 describe('leer un programa', () => {
   it('saca el árbol, con la línea de cada cosa', () => {
@@ -69,6 +72,13 @@ describe('leer un programa', () => {
     ['fn main() {\n    println!("{:?}", 1);\n}', `2: ${SOLO_HUECOS}`],
     ['fn main() {\n    println!("{");\n}', `2: ${SOLO_HUECOS}`],
     ['fn main() {\n    println!("a}");\n}', `2: ${SOLO_HUECOS}`],
+    ['fn main() {\n    println!("\\\\u{41}");\n}', `2: ${SOLO_HUECOS}`],
+    ['fn main() {\n    println!("\\x7b");\n}', `2: ${SOLO_HUECOS}`],
+    ['fn main() {\n    let try = 1;\n}', '2: se esperaba un nombre y hay `try`'],
+    ['fn main() {\n    let x = 1;\n    /// uno\n}', `4: ${NO_DOCUMENTA}`],
+    ['fn main() {}\n/// uno', `2: ${NO_DOCUMENTA}`],
+    ['fn main() {\n    /// uno\n    drop(1);\n}', `3: ${NO_DOCUMENTA}`],
+    ['fn f(\n    /// uno\n    a: i32) {}', `3: ${NO_DOCUMENTA}`],
     ['fn main() {\n    println!("a\\q");\n}', '2: `\\q` no quiere decir nada dentro de un texto'],
     ['fn main() {\n    println!("\\\\\\x4g");\n}', '2: `\\x` no quiere decir nada dentro de un texto'],
     ['fn main() {\n    println!(x);\n}', '2: `println!` empieza por un texto entre comillas'],
@@ -95,6 +105,29 @@ describe('leer un programa', () => {
     expect(dice(enMain('let x = 1;', 'println!("{{}} {} }}{{ \\u{41} \\n \\x41 \\" \\\\ \\0", x);'))).toBe(
       '',
     );
+  });
+
+  it('un comentario que documenta va delante de algo que se declara', () => {
+    const codigo = [
+      '//! El programa.',
+      '/// Un punto.',
+      'struct P {',
+      '    /// El ancho.',
+      '    x: i32,',
+      '    //// Esto no documenta.',
+      '}',
+      '/// La principal.',
+      'fn main() {',
+      '    /// Uno.',
+      '    let p = P { x: 1 };',
+      '    // Una nota.',
+      '}',
+    ];
+    expect(dice(codigo.join('\n'))).toBe('');
+  });
+
+  it('una barra doblada delante de unas llaves las deja como huecos', () => {
+    expect(dice(enMain('println!("\\\\u{} \\\\{}", 1, 2);'))).toBe('');
   });
 
   it('en la condición de un `if`, la llave abre su bloque', () => {
@@ -182,6 +215,7 @@ describe('los tipos que no casan', () => {
 /** Lo que no son préstamos y tampoco compila. Que `rustc` los rechaza está comprobado en `contraste.prueba.ts`. */
 describe('lo que `rustc` rechaza antes de mirar los préstamos', () => {
   const MAYOR = 'que llega hasta 2147483647';
+  const SEGUIDAS = 'dos comparaciones seguidas necesitan paréntesis que digan cuál va primero';
   it.each([
     [
       enMain('let v = vec![1, 2];', 'println!("{}", v);'),
@@ -219,6 +253,19 @@ describe('lo que `rustc` rechaza antes de mirar los préstamos', () => {
       "ningún campo de `B` usa `'b`",
     ],
     ['fn f(a: i32, b: i32, a: i32) {}', 1, 'hay dos parámetros que se llaman `a`'],
+    ["fn f(a: i32<'_>) {}", 1, '`i32` no lleva tiempos de vida'],
+    [enMain('if 1 < 2 == true { }'), 2, SEGUIDAS],
+    [enMain('let x = true && 1 == 1 != false;'), 2, SEGUIDAS],
+    [enMain('1 += 2;'), 2, 'a la izquierda de `+=` tiene que haber un sitio donde guardar'],
+    [enMain('let x;'), 2, 'no hay manera de saber de qué tipo es `x`'],
+    [
+      enMain('let nada = 1;', 'nada();'),
+      3,
+      '`nada` es una variable, y no se la puede llamar como a una función',
+    ],
+    [enMain('println!("\\u{110000}");'), 2, '`\\u{110000}` no quiere decir nada dentro de un texto'],
+    [enMain('println!("\\u{D800}");'), 2, '`\\u{D800}` no quiere decir nada dentro de un texto'],
+    ['fn main() {}\n//! El programa.', 2, 'un comentario con `//!` solo puede ir al principio del programa'],
     ['struct A { a: i32, a: i32 }', 1, 'hay dos campos que se llaman `a`'],
     ["fn f<'a, 'a>(x: &'a i32) {}", 1, "hay dos tiempos de vida que se llaman `'a`"],
     ["struct A<'a, 'a> { x: &'a i32 }", 1, "hay dos tiempos de vida que se llaman `'a`"],
@@ -234,6 +281,12 @@ describe('lo que `rustc` rechaza antes de mirar los préstamos', () => {
 
   it('de lo que solo es un límite de la mesa no dice que no compile', () => {
     expect(comprobarPrograma(enMain('let _ = 1;'))).toEqual({ linea: 2, porque: SIN_NOMBRE });
+    expect(comprobarPrograma(enMain('let f = main;'))).toEqual({
+      linea: 2,
+      porque: '`main` es una función, y la mesa solo entiende que se la llame',
+    });
+    expect(comprobarPrograma('fn drop(x: &String) {}')).toEqual({ linea: 1, porque: `\`drop\` ${DE_RUST}` });
+    expect(comprobarPrograma('\nstruct Vec { n: i32 }')).toEqual({ linea: 2, porque: `\`Vec\` ${DE_RUST}` });
   });
 
   it.each([

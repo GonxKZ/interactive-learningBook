@@ -17,7 +17,7 @@ export const ficha: FichaDeMesa = {
     'Los tipos se comprueban lo justo. Si no casan, la mesa lo dice y no da el código de `rustc`.',
     'No hace las cuentas. Si una suma de constantes se sale de su tipo, `rustc` no compila el programa y la mesa no lo avisa. Tampoco pide que haya un `main`.',
     'Los hilos y los cierres no están todavía.',
-    'Si un préstamo dura demasiado por más de un motivo, o hay varios usos que chocan con lo mismo, `rustc` señala uno solo, y a veces no es el que señala la mesa. Ha pasado en 6 de los 9651 programas comparados.',
+    'Si un préstamo dura demasiado por más de un motivo, o hay varios usos que chocan con lo mismo, `rustc` señala uno solo, y a veces no es el que señala la mesa. Ha pasado en 6 de los 9660 programas comparados.',
     'Las reglas de antes de 2018 son una aproximación: cada variable se da por usada hasta su llave. El `rustc` de hoy ya no las tiene y no se han podido comparar.',
   ],
   fuentes: [

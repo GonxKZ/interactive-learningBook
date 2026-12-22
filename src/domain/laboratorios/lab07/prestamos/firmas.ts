@@ -63,7 +63,11 @@ export function traducirTipo(
     }
     case 'nombre': {
       const { nombre, regiones: escritas } = escrito;
-      if (esSencillo(nombre)) return { clase: SENCILLOS[nombre] };
+      if (esSencillo(nombre)) {
+        if (escritas.length > 0)
+          throw new FueraDeLaMesa(linea, `\`${nombre}\` no lleva tiempos de vida`, true);
+        return { clase: SENCILLOS[nombre] };
+      }
       const aridad = aridades.get(nombre);
       if (aridad === undefined) throw new FueraDeLaMesa(linea, `la mesa no conoce el tipo \`${nombre}\``);
       if (escritas.length !== 0 && escritas.length !== aridad) {
@@ -99,6 +103,9 @@ export function sustituir(tipo: Tipo, regiones: readonly Region[]): Tipo {
   }
 }
 
+/** Nombres que Rust ya trae y de los que la mesa se fía. El programa podría darlos otra vez, y querrían decir otra cosa. */
+const DE_RUST: ReadonlySet<string> = new Set([...Object.keys(SENCILLOS), 'Vec', 'Box', 'drop']);
+
 const repetido = (nombres: readonly string[]): string | undefined =>
   nombres.find((nombre, lugar) => nombres.indexOf(nombre) !== lugar);
 
@@ -109,6 +116,12 @@ function mirarNombres({ estructuras, funciones }: Programa): void {
     repetido(funciones.map(({ nombre }) => nombre)) !== undefined
   )
     throw new FueraDeLaMesa(1, 'hay dos declaraciones con el mismo nombre', true);
+  for (const { nombre, linea } of [...estructuras, ...funciones])
+    if (DE_RUST.has(nombre))
+      throw new FueraDeLaMesa(
+        linea,
+        `\`${nombre}\` ya es algo de Rust, y la mesa no entiende que se le cambie`,
+      );
   const sinRepetir = (linea: number, que: string, nombres: readonly string[]): void => {
     const nombre = repetido(nombres);
     if (nombre !== undefined)

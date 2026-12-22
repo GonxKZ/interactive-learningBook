@@ -107,6 +107,8 @@ class Bajador {
   private readonly siguientes: number[][] = [];
   /** Los pasos que continúan en el próximo que se escriba. Si no hay ninguno, lo que sigue no se ejecuta nunca. */
   private abiertos: readonly number[] = [];
+  /** Los pasos a los que no se llega nunca, como los que van detrás de un `return`. */
+  private readonly muertos = new Set<number>();
   private readonly llaves: { readonly linea: number; readonly antes: Salidas; readonly despues: Salidas }[] =
     [];
   private readonly duran: Dura[] = [];
@@ -179,6 +181,7 @@ class Bajador {
     }));
     for (const elige of this.alReves) this.siguientes[elige]?.reverse();
     this.mirarNumeros();
+    this.mirarTipos();
     const universales = firma.regiones.map((nombre, lugar) => ({ region: lugar + 1, nombre }));
     const deEntrada = new Set(firma.parametros.flatMap(regionesDe));
     const soloSalen = ({ region }: { readonly region: Region }): boolean => !deEntrada.has(region);
@@ -202,7 +205,12 @@ class Bajador {
 
   // ─── Pasos, regiones y tipos ────────────────────────────────────────────────────────────────────
 
+  /** ¿Se llega alguna vez a donde se está escribiendo? */
+  private seLlega(): boolean {
+    return this.pasos.length === 0 || this.abiertos.some((abierto) => !this.muertos.has(abierto));
+  }
   private emitir(paso: Paso): number {
+    if (!this.seLlega()) this.muertos.add(this.pasos.length);
     const lugar = this.pasos.push(paso) - 1;
     this.siguientes.push([]);
     for (const abierto of this.abiertos) this.siguientes[abierto]?.push(lugar);
@@ -236,6 +244,14 @@ class Bajador {
       this.fuera(`${valor} no cabe en un \`${clase}\`, que llega hasta ${MAYOR[clase]}`, true);
     }
   }
+  /** Una variable a la que nadie da valor se queda sin tipo. */
+  private mirarTipos(): void {
+    for (const { nombre, tipo, linea } of this.locales) {
+      if (tipo !== null) continue;
+      this.linea = linea;
+      this.fuera(`no hay manera de saber de qué tipo es \`${nombre ?? ''}\``, true);
+    }
+  }
   private region(): Region {
     this.cuantasRegiones += 1;
     return this.cuantasRegiones - 1;
@@ -264,8 +280,9 @@ class Bajador {
     };
     return rehacer(this.resolver(tipo));
   }
+  /** Lo que no se ejecuta nunca no exige nada: `rustc` lo quita antes de mirar los préstamos. */
   private exigir(mayor: Region, menor: Region, motivo: Motivo = 'paso'): void {
-    if (mayor !== menor) this.duran.push({ mayor, menor, linea: this.linea, motivo });
+    if (mayor !== menor && this.seLlega()) this.duran.push({ mayor, menor, linea: this.linea, motivo });
   }
   /** En `&'a T`, todo lo que haya en `T` dura al menos `'a`. */
   private anidadas(tipo: Tipo): readonly { mayor: Region; menor: Region }[] {
@@ -354,11 +371,18 @@ class Bajador {
 
   // ─── Variables y ámbitos ────────────────────────────────────────────────────────────────────────
 
-  private buscar(nombre: string): number {
+  private variable(nombre: string): number | undefined {
     for (const nombres of this.visibles.toReversed()) {
       const suya = nombres.findLast((una) => una.nombre === nombre);
       if (suya !== undefined) return suya.local;
     }
+    return undefined;
+  }
+  private buscar(nombre: string): number {
+    const local = this.variable(nombre);
+    if (local !== undefined) return local;
+    if (nombre === 'drop' || this.declaraciones.funciones.has(nombre))
+      return this.fuera(`\`${nombre}\` es una función, y la mesa solo entiende que se la llame`);
     return this.fuera(`no hay ninguna variable que se llame \`${nombre}\``, true);
   }
   private tipoDeLocal(local: number): Tipo {
@@ -420,7 +444,7 @@ class Bajador {
 
   private devolver(valor: Expresion, tipo: Tipo): void {
     if (tipo.clase === 'nada') {
-      this.descartar(valor);
+      this.encajar(this.descartar(valor), NADA);
       return;
     }
     const { operando, tipo: suyo } = this.valorPara(valor, tipo, 'no');
@@ -440,6 +464,11 @@ class Bajador {
         });
         return;
       case 'operar-y-asignar':
+        if (!esLugar(sentencia.lugar))
+          this.fuera(
+            `a la izquierda de \`${sentencia.operador}=\` tiene que haber un sitio donde guardar`,
+            true,
+          );
         this.conTemporales(() => {
           const { operando, tipo } = this.valor(sentencia.valor, null);
           const lugar = this.lugar(sentencia.lugar, true);
@@ -548,14 +577,15 @@ class Bajador {
     this.asignar(sitio, { clase: 'usar', operando: leido.operando });
   }
 
-  /** Calcula una expresión y tira lo que dé. */
-  private descartar(valor: Expresion): void {
+  /** Calcula una expresión, tira lo que dé y dice de qué tipo era. */
+  private descartar(valor: Expresion): Tipo {
     const { operando, tipo } = this.valor(valor, null);
     if (operando.clase === 'mover' && this.seDestruye(tipo)) {
       const sitio = this.temporal(tipo);
       this.asignar(sitio, { clase: 'usar', operando });
       this.ambitos.at(-1)?.push(sitio.local);
     }
+    return tipo;
   }
 
   /** `println!` escribe números, `bool` y textos, y lo que haya detrás de una referencia o de una caja. */
@@ -960,8 +990,8 @@ class Bajador {
     const compara = operador !== '+' && operador !== '-' && operador !== '*';
     const numero = (tipo: Tipo): Tipo => {
       const suyo = this.resolver(tipo);
-      // `r + 1` vale aunque `r` sea `&i32`. Para comparar hacen falta dos números o dos `bool`.
-      const visto = !compara && suyo.clase === 'referencia' ? this.resolver(suyo.a) : suyo;
+      // `r + 1` vale aunque `r` sea `&i32`, pero no si es `&mut i32`. Para comparar hacen falta dos números o dos `bool`.
+      const visto = !compara && suyo.clase === 'referencia' && !suyo.exclusiva ? this.resolver(suyo.a) : suyo;
       if (esNumero(visto) || (compara && visto.clase === 'bool')) return visto;
       return this.fuera(
         `la mesa solo sabe usar \`${operador}\` con números, y aquí hay \`${escribirTipo(suyo)}\``,
@@ -1000,6 +1030,8 @@ class Bajador {
       argumentos.length === 1 && argumentos[0] !== undefined
         ? argumentos[0]
         : this.fuera(`\`${funcion}\` recibe un valor`);
+    if (this.variable(funcion) !== undefined)
+      return this.fuera(`\`${funcion}\` es una variable, y no se la puede llamar como a una función`, true);
     switch (funcion) {
       case 'String::from':
         if (uno().clase !== 'texto') return this.fuera('`String::from` recibe un texto entre comillas');

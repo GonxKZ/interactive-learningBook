@@ -15,6 +15,7 @@ const lamina: Lamina = {
     'Se ven las dos listas clásicas. Con MGLRU las páginas se reparten en más grupos, y las dos generaciones más jóvenes hacen el papel de la lista activa.',
     'Linux lleva listas distintas para las páginas anónimas y las de archivo, y otras por cada grupo de control. Aquí hay una pareja.',
     'Los marcos del propio sistema operativo casi nunca se pueden vaciar y no se han dibujado.',
+    'Hay dieciséis marcos para que se puedan contar. Un ordenador con 32 GiB tiene más de ocho millones.',
   ],
   fuentes: [CONCEPTOS, GORMAN, DOWN, VM, ZSWAP],
   piezas: [

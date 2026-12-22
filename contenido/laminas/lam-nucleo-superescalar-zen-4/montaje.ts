@@ -267,7 +267,36 @@ export function dondeEsta({ recorrido, paso }: Estado): string {
   return pasosDe(recorrido)[paso]?.pieza ?? 'frente';
 }
 
-function pastilla(estado: Estado): Solido {
+type Caja = Extract<Solido, { mide: V3 }>;
+
+/** Lo que ocupa a lo largo de un eje, de la primera copia a la última. */
+function tramo({ en, mide, copias }: Caja, eje: 0 | 2): readonly [desde: number, hasta: number] {
+  const desde = en[eje] - mide[eje] / 2;
+  return [desde, desde + mide[eje] + ((copias?.cuantas[eje] ?? 1) - 1) * (copias?.paso[eje] ?? 0)];
+}
+
+const estaDebajo = (de: Caja, otra: Caja): boolean =>
+  ([0, 2] as const).every((eje) => {
+    const [[a, b], [c, d]] = [tramo(de, eje), tramo(otra, eje)];
+    return a < d && c < b;
+  });
+
+/**
+ * La levanta más que a todo lo que tiene debajo, y a la vez que lo primero que se mueve. Si no, al abrir el dibujo
+ * las piezas la alcanzan y se queda dentro.
+ */
+function porEncima(ficha: Caja, quietos: readonly Solido[]): Solido {
+  const debajo = quietos.filter((otra) => 'mide' in otra).filter((otra) => estaDebajo(ficha, otra));
+  const techos = debajo.map(({ en, mide, aparte }) => en[1] + mide[1] + (aparte?.[1] ?? 0));
+  const turnos = debajo.flatMap(({ aparte, turno }) => (aparte === undefined ? [] : [turno ?? 0]));
+  return {
+    ...ficha,
+    aparte: [0, Math.max(ENCIMA, ...techos) + 1 - ficha.en[1], 0],
+    turno: Math.min(0.5, ...turnos),
+  };
+}
+
+function pastilla(estado: Estado): Caja {
   const pieza = dondeEsta(estado);
   const [x, z] = PARADAS[pieza] ?? [-14, FRENTE - 4];
   const texto = NOMBRES[estado.recorrido];
@@ -279,14 +308,12 @@ function pastilla(estado: Estado): Solido {
     mide: [texto.length * 0.62 + 1, 0.4, 1.7],
     material: 'dato',
     luz: 1,
-    aparte: [0, 3, 0],
-    turno: 0.5,
     impresos: impreso(texto, 1),
   };
 }
 
 /** Las que no necesitan el dato: salen de las colas, se hacen y se quedan en el búfer sin poder retirarse. */
-function lasDemas({ recorrido, paso }: Estado): readonly Solido[] {
+function lasDemas({ recorrido, paso }: Estado): readonly Caja[] {
   if (recorrido !== 'una-lectura-que-falla') return [];
   const ahora = paso ?? 0;
   return (
@@ -295,7 +322,7 @@ function lasDemas({ recorrido, paso }: Estado): readonly Solido[] {
       { texto: 'add', unidad: UNIDADES[2] },
       { texto: 'cmp', unidad: UNIDADES[3] },
     ] as const
-  ).map(({ texto, unidad }, lugar): Solido => {
+  ).map(({ texto, unidad }, lugar): Caja => {
     const [pieza, x, z] =
       ahora >= LECTURA.terminan
         ? [PIEZAS.bufer.pieza, PIEZAS.bufer.en[0] + 9 - 5 * lugar, PIEZAS.bufer.en[1]]
@@ -314,8 +341,6 @@ function lasDemas({ recorrido, paso }: Estado): readonly Solido[] {
       mide: [2.8, 0.3, 1.5],
       material: 'papel',
       tono: 0.3,
-      aparte: [0, 6, 0],
-      turno: 0.75,
       impresos: impreso(texto, 0.9),
     };
   });
@@ -390,9 +415,14 @@ export function montaje(estado: Estado): Montaje {
     const cuanta = solido.pieza === undefined ? undefined : luz.get(solido.pieza);
     return cuanta === undefined ? solido : { ...solido, luz: cuanta };
   };
+  const quietos = [...QUIETOS.map(conLuz), entradas(estado)];
   return {
     metros: 0.01,
-    pose: { mira: [0, 0, 1], distancia: 104, grados: -14, altura: 50 },
-    solidos: [...[...QUIETOS, ...lasDemas(estado)].map(conLuz), entradas(estado), pastilla(estado)],
+    pose: { mira: [2, 0, 1], distancia: 108, grados: -14, altura: 50 },
+    solidos: [
+      ...quietos,
+      ...lasDemas(estado).map((otra) => conLuz(porEncima(otra, quietos))),
+      porEncima(pastilla(estado), quietos),
+    ],
   };
 }

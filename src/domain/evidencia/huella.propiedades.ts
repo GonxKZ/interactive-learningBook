@@ -14,8 +14,24 @@ const huellas: fc.Arbitrary<HuellasDeFuentes> = fc.record({
   }),
 });
 
+const clavesDe = (dato: unknown): readonly string[] =>
+  typeof dato === 'object' && dato !== null
+    ? Object.entries(dato).flatMap(([clave, valor]) => [clave, ...clavesDe(valor)])
+    : [];
+/**
+ * Un JSON cualquiera, sin comillas ni barras en las claves. Con ellas falla el `JSON.parse` de V8, no el
+ * texto canónico. En Node 24.21 (V8 13.6.233.17):
+ *
+ *     JSON.parse('{"a":1,"\\"":2}')               // claves: a  "
+ *     const viva = JSON.parse('{"a":1,"\\\\":2}') // claves: a  \
+ *     JSON.parse('{"a":1,"\\"":2}')               // claves: a  \   ← mal
+ *
+ * Lo que escribe `jsonCanonico` con esas claves lo mira una prueba de ejemplo.
+ */
+const json = fc.jsonValue().filter((dato) => !clavesDe(dato).some((clave) => /["\\]/u.test(clave)));
+
 describe('leyes de la huella', () => {
-  test.prop([fc.jsonValue()])('el JSON canónico se lee como el dato original', (dato) => {
+  test.prop([json])('el JSON canónico se lee como el dato original', (dato) => {
     expect(JSON.parse(jsonCanonico(dato))).toEqual(JSON.parse(JSON.stringify(dato)));
   });
 

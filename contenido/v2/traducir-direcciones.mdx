@@ -197,7 +197,7 @@ El 3 y los de más arriba son para casos que no veremos aquí. Un programa puede
 
 <Codigo ejemplo="traducir-direcciones/fallos" archivo="fallos.c" region="atender" />
 
-Y estas son las seis maneras de fallar que vamos a probar, cada una en un proceso hijo. La dirección `0x100000000000` cae en mitad del hueco.
+Y estas son las seis maneras de fallar que vamos a probar, cada una en un proceso hijo. En la dirección `0x100000000000` este proceso no tiene nada.
 
 <Codigo ejemplo="traducir-direcciones/fallos" archivo="fallos.c" region="probar" />
 
@@ -207,7 +207,7 @@ Lee la primera línea de derecha a izquierda. El bit 0 es un cero, faltaba una e
 
 Las líneas tercera y cuarta son la misma escritura prohibida, y el código cambia. En la tercera, el proceso acababa de nacer y nadie había tocado todavía esa página. No había entrada, así que la MMU no llegó a mirar ningún permiso y puso un cero en el bit 0. En la cuarta, una lectura previa había hecho que el núcleo pusiera la página, y la MMU encontró la entrada con la escritura prohibida.
 
-El `SEGV_ACCERR` del final, en cambio, sale en las dos. Eso lo decide el sistema operativo, que además de las tablas lleva sus propias notas, las del mapa de `/proc/self/maps`. En ellas la zona existe y es de solo lectura, tenga o no la página puesta. `SEGV_MAPERR` quiere decir que en esas notas no hay nada para esa dirección. El código es lo que ha visto el procesador, y lo otro, lo que sabe el sistema operativo.
+Las dos líneas acaban igual, en `SEGV_ACCERR`. Eso lo decide el sistema operativo, que además de las tablas lleva sus propias notas, las del mapa de `/proc/self/maps`. En ellas la zona existe y es de solo lectura, tenga o no la página puesta. `SEGV_MAPERR` quiere decir que en esas notas no hay nada para esa dirección. El código es lo que ha visto el procesador, y lo otro, lo que sabe el sistema operativo.
 
 Con las dos cosas, el núcleo del sistema operativo resuelve casos muy distintos. Si la página tenía que estar y no estaba, la pone y repite la instrucción. Si el permiso falta porque él mismo lo quitó para enterarse, hace lo que tuviera pendiente. Si el programa se ha equivocado, manda la señal. Los separa <C id="fallos-de-pagina">Fallos que no son errores</C>.
 
@@ -221,7 +221,7 @@ En las instrucciones ya no queda nada que diga que `fija` no se puede cambiar. S
 
 <Desarrolla tema="direcciones-canonicas" />
 
-La última línea de aquella salida es distinta de las demás. La excepción es la 13 en lugar de la 14, el código es todo ceros y ni siquiera hay una dirección que apuntar. Ese programa leía `0x800000000000`, y esa dirección no llega a las tablas.
+La última línea de aquella salida es distinta de las demás. La excepción es la 13 en lugar de la 14, el código es todo ceros y ni siquiera hay una dirección que apuntar. `SI_KERNEL` solo quiere decir que la señal la manda el núcleo del sistema operativo, sin dar más detalles. Ese programa leía `0x800000000000`, y esa dirección no llega a las tablas.
 
 Un puntero ocupa 64 bits, y el recorrido usa 48. Los 16 de arriba no eligen ninguna línea. Se podría haber decidido que no contaran, y entonces cada byte tendría 65 536 direcciones distintas. Los programas habrían empezado a guardar cosas en esos bits, y el día que hicieran falta para tener más memoria, todos esos programas dejarían de funcionar.
 

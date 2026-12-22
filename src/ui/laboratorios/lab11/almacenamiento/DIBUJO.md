@@ -24,7 +24,7 @@ papel está apoyado en ellos.
 | `memoria` | Un módulo de memoria con sus chips. Sin luz, se apaga entero | `resina` y `oro` en los contactos |
 | `disco` | La placa de una unidad de estado sólido, sin tapa | `resina`, `silicio` |
 | `cache` | Un atril con tantos huecos como páginas caben | `carton` |
-| `marco-3` | Una copia de la hoja 3 en su hueco. Si tiene cambios, lleva una esquina doblada | `papel` |
+| `marco-3` | Una copia de la hoja 3 en su hueco. Si tiene cambios, lleva una esquina doblada. Mientras falte apuntarlos, el renglón nuevo está escrito a lápiz | `papel` |
 | `pagina-3` | La hoja 3 en el disco. Rota, está rasgada por la mitad y las dos partes no casan | `papel` |
 | `pagina-3-clave-20` | Un renglón: la clave a la izquierda y el número de versión a la derecha | `papel`, con `luz` mientras viaja |
 | `registro` | Una tira continua que solo crece por la derecha | `papel` |
@@ -46,7 +46,8 @@ Una lápida es un renglón en negativo, con la clave tachada: se reconoce sin co
 2. Sale una hoja del disco con su copia de arriba, y se ponen una al lado de la otra. Los renglones que no coinciden
    se encienden. «El disco todavía tiene la versión de antes.»
 3. Se desenrolla el registro. Cada apunte tira de un hilo hasta el renglón que cambió. Al llegar a uno de página
-   entera se ve la hoja completa dentro de la tira. «Está aquí por si la otra se rompe.»
+   entera se ve la hoja completa dentro de la tira. «Está aquí por si la otra se rompe.» Cada
+   apunte lleva su número en la esquina, y cada hoja, el del último que tiene. Al rehacer se comparan los dos.
 4. En el árbol, las hojas se levantan por alturas y los hilos quedan a la vista. Tocar una clave recorre su camino
    desde la raíz, y en cada ficha se enciende entre qué dos números cae.
 5. En el LSM se abre un cuadernillo por la página en la que estaría la clave. Antes se prueba su filtro: la clave
@@ -59,12 +60,13 @@ Una lápida es un renglón en negativo, con la clave tachada: se reconoce sin co
 
 - Escribir en una petición del taco y arrancarla: `pedir`, para guardar, leer o borrar una clave.
 - Bajar el interruptor de la pared: `cortar-la-luz`. Si en ese momento una hoja está pasando de arriba abajo, se
-  puede bajar cuando va por la mitad, y se rasga. Subirlo: `encender`.
+  puede bajar cuando va por la mitad, y se rasga. Si no está pasando ninguna, el interruptor no tiene punto medio.
+  Subirlo: `encender`.
 - Empujar el atril o la bandeja hacia el disco: `poner-al-dia`. Empujar una sola hoja con la esquina doblada:
   `escribir-pagina`.
 - La hoja de las reglas, en el margen, trae cinco. Tachar una con el lápiz la quita y empieza la historia de nuevo. De
   debajo asoma entonces una tira doblada, la historia que lo rompe: al tirar de ella se prueba a cortar la luz en cada
-  paso.
+  paso. La de apuntar antes de escribir la página necesita dos cortes, y su tira es la escena `el-registro-va-delante`.
 - Con teclado, las piezas se recorren en el orden de la lista de piezas y cada una ofrece sus acciones por su nombre.
 
 ## Medidas

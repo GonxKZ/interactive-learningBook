@@ -1,7 +1,9 @@
 @layer componentes {
-  /* Con la letra al doble en un teléfono, la hoja se corre hacia los lados y no se deshace. */
+  /* En un teléfono, la hoja se corre hacia los lados y hacia abajo, y no se deshace. */
   .modelos {
-    overflow-x: auto;
+    max-block-size: var(--alto-de-dibujo);
+    /* Lo que tapa la cabecera: el renglón que se elige con el teclado se para debajo de ella. */
+    scroll-padding-block-start: 3.5rem;
   }
 
   .modelos-hoja {
@@ -37,9 +39,15 @@
     padding-inline: 2px;
   }
 
+  /* La cabecera se queda arriba: al bajar se sigue viendo de qué modelo es cada columna. */
   .modelos-hoja thead th {
+    position: sticky;
+    z-index: 1;
+    inset-block-start: 0;
     padding-inline: 0;
-    border-block-end: var(--trazo-firme) solid var(--linea-firme);
+    border-block-end: 0;
+    background: var(--papel-elevado);
+    box-shadow: inset 0 calc(-1 * var(--trazo-firme)) var(--linea-firme);
     vertical-align: bottom;
   }
 

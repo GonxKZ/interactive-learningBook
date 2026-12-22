@@ -109,7 +109,7 @@ function Vista(props: Props) {
   const { hechas, guion, modelos } = estado;
   const renglones = [...hechas, ...guion];
   return (
-    <div className="modelos">
+    <div className="modelos banco__desliza">
       <table className="modelos-hoja">
         <thead>
           <tr>

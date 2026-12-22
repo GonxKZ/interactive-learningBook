@@ -46,7 +46,11 @@ function segunC(estado: Estado): string {
     return objeto === undefined ? 'un objeto' : `\`${objeto.variable}\``;
   };
   const frases = estado.faltas.map((falta) => decirFalta(falta, nombre(falta.objeto)));
-  return [...frases, 'Desde aquí el comportamiento es indefinido.'].join(' ');
+  const soloSinEscribir = estado.faltas.every(({ clase }) => clase === 'lee-sin-escribir');
+  return [
+    ...frases,
+    soloSinEscribir ? 'Ahí puede salir cualquier cosa.' : 'Desde aquí el comportamiento es indefinido.',
+  ].join(' ');
 }
 
 function decirHecho(hecho: Hecho): string {

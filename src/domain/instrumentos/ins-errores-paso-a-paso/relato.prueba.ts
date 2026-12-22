@@ -76,7 +76,7 @@ describe('lo que se cuenta de cada paso', () => {
     };
     for (const [clase, [programa, frase]] of Object.entries(casos)) {
       expect(contar(programa).at(-1)?.segunC, clase).toBe(
-        `${frase} Desde aquí el comportamiento es indefinido.`,
+        `${frase} ${clase === 'lee-sin-escribir' ? 'Ahí puede salir cualquier cosa.' : 'Desde aquí el comportamiento es indefinido.'}`,
       );
     }
   });

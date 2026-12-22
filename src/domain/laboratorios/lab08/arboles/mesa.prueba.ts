@@ -10,6 +10,7 @@ import {
 } from '../comun/_pruebas/guion.ts';
 import { probarDeUnaVez } from '../comun/_pruebas/deUnaVez.ts';
 import { mezclar } from '../comun/celdas.ts';
+import { L1D_ZEN4 } from '../comun/geometria.ts';
 import { lineasTocadas } from '../comun/memoria.ts';
 import { ensayos } from './_pruebas/ensayos.ts';
 import { estructura } from './estructura.ts';
@@ -126,14 +127,61 @@ describe('lo que concluyen las escenas vale para algo más que sus claves', () =
     },
   );
 
-  it('con mil claves, el B-tree de nodos de 512 bytes toca más líneas que el de 64', () => {
+  it('con mil claves revueltas el nodo de 512 bytes toca más líneas que el de 64, y en orden, menos', () => {
     const { configuracion, comparar } = laEscena('arbol-b-frente-a-binario');
     const mil = laEscena('veinte-preguntas').configuracion.inicial;
+    const enOrden = [...mil].sort((una, otra) => una - otra);
+    const lineas = (inicial: readonly number[]): readonly number[] =>
+      [configuracion, comparar?.configuracion ?? configuracion].map(
+        (una) => deMedia({ ...una, inicial }, mil)[0],
+      );
     for (const inicial of [mil, revolver(mil, 1), revolver(mil, 2), revolver(mil, 3)]) {
-      const [pequeno] = deMedia({ ...configuracion, inicial }, mil);
-      const [grande] = deMedia({ ...(comparar?.configuracion ?? configuracion), inicial }, mil);
+      const [pequeno = 0, grande = 0] = lineas(inicial);
       expect(grande).toBeGreaterThan(pequeno);
     }
+    const [pequeno = 0, grande = 0] = lineas(enOrden);
+    expect(grande).toBeLessThan(pequeno);
+  });
+
+  it.each([20, 60, 200, 700, 1000])('con %i claves, el nodo grande da menos saltos', (cuantas) => {
+    const { configuracion, comparar } = laEscena('arbol-b-frente-a-binario');
+    const enOrden = Array.from({ length: cuantas }, (_, orden) => orden + 1);
+    for (const inicial of [enOrden, revolver(enOrden, 1), revolver(enOrden, 2)]) {
+      const [, conPequeno] = deMedia({ ...configuracion, inicial }, inicial);
+      const [, conGrande] = deMedia({ ...(comparar?.configuracion ?? configuracion), inicial }, inicial);
+      expect(conGrande).toBeLessThan(conPequeno);
+    }
+  });
+
+  it('en «repintar-es-partir» los dos hacen lo mismo en orden contrario', () => {
+    const { configuracion, comparar } = laEscena('repintar-es-partir');
+    const [poner] = configuracion.programa;
+    if (poner === undefined || comparar === undefined) throw new Error('La escena no pone ninguna clave.');
+    const hechosDe = (una: Configuracion) =>
+      planear(estructura.montar(una).datos, poner).pasos.map(({ hecho }) => hecho);
+    const pintadas = hechosDe(configuracion).flatMap((hecho) =>
+      hecho.tipo === 'repinta' ? [hecho.abuelo.clave] : [],
+    );
+    const subidas = hechosDe(comparar.configuracion).flatMap((hecho) =>
+      hecho.tipo === 'parte' ? [hecho.sube] : [],
+    );
+    expect(pintadas).toEqual([60, 35]);
+    expect(subidas).toEqual([35, 60]);
+  });
+
+  it('en una L1 de 32 KiB, treinta y dos claves fallan lo mismo en los dos árboles, y mil no', () => {
+    const { configuracion, comparar } = laEscena('recien-hecho-y-envejecido');
+    const enUnaL1 = (una: Configuracion, claves: number, recambios: number): number => {
+      const { motor } = mesaDeArboles;
+      const inicial = Array.from({ length: claves }, (_, orden) => orden + 1);
+      const suya = { ...una, inicial, recambios, geometria: L1D_ZEN4 };
+      return motor.reducir(motor.iniciar(suya), { tipo: 'terminar' }).estado.medida.fallos;
+    };
+    const viejo = comparar?.configuracion ?? configuracion;
+    expect(enUnaL1(viejo, 32, viejo.recambios)).toBe(enUnaL1(configuracion, 32, 0));
+    const razon = enUnaL1(viejo, 1000, 2000) / enUnaL1(configuracion, 1000, 0);
+    expect(razon).toBeGreaterThan(1.25);
+    expect(razon).toBeLessThan(1.35);
   });
 
   it('con las claves revueltas, un árbol recién hecho falla como el envejecido', () => {

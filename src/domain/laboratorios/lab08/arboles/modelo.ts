@@ -19,7 +19,8 @@ import {
   posicionEnElMonton,
 } from '../comun/asignador.ts';
 import type { Monton } from '../comun/asignador.ts';
-import type { ConMemoria, Grabadora, Memoria } from '../comun/grabadora.ts';
+import { leerMemoria } from '../comun/grabadora.ts';
+import type { ConMemoria, Grabadora } from '../comun/grabadora.ts';
 import { enteroEntre, potenciaDeDos } from '../comun/numeros.ts';
 
 export type Estrategia = 'rojinegro' | 'b' | 'ordenado';
@@ -148,7 +149,7 @@ export function dejarHueco(g: ConCabecera, nodo: number): void {
 
 export const iniciarArbol = (forma: Forma): EstadoDelArbol => ({
   forma,
-  memoria: {},
+  memoria: '',
   cabecera: {
     raiz: NADA,
     n: 0,
@@ -161,8 +162,8 @@ export const iniciarArbol = (forma: Forma): EstadoDelArbol => ({
 // ---------------------------------------------------------------------------------------------------
 // Mirar sin que cuente
 
-export function mirar(memoria: Memoria, direccion: number): number {
-  const valor = memoria[direccion];
+export function mirar(memoria: string, direccion: number): number {
+  const valor = leerMemoria(memoria)[direccion];
   if (valor === undefined) throw new Error(`Nadie ha escrito en 0x${direccion.toString(16)}.`);
   return valor;
 }
@@ -176,7 +177,7 @@ export interface NodoRojinegro {
   readonly clave: number;
 }
 
-export const nodoRojinegro = (memoria: Memoria, nodo: number): NodoRojinegro => ({
+export const nodoRojinegro = (memoria: string, nodo: number): NodoRojinegro => ({
   nodo,
   color: mirar(memoria, nodo + CAMPO.color),
   padre: mirar(memoria, nodo + CAMPO.padre),
@@ -193,7 +194,7 @@ export interface NodoB {
   readonly hijos: readonly number[];
 }
 
-export function nodoB(forma: Forma, memoria: Memoria, nodo: number): NodoB {
+export function nodoB(forma: Forma, memoria: string, nodo: number): NodoB {
   const n = mirar(memoria, nodo);
   const hoja = mirar(memoria, nodo + MARCA_DE_HOJA) === 1;
   return {

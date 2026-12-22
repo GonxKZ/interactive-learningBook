@@ -4,11 +4,12 @@ import type { Geometria } from '#dominio/laboratorios/lab02/comun/cache.ts';
 import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { mezclar } from '../comun/celdas.ts';
 import { L1D_ZEN4 } from '../comun/geometria.ts';
+import { lineasTocadas } from '../comun/memoria.ts';
 import { rango } from '../comun/numeros.ts';
 import { cuantas } from '../comun/texto.ts';
 import { planoDe } from './anatomia.ts';
 import { estructura } from './estructura.ts';
-import { CAMPO, NEGRO, ROJO, clavesDe, mirar } from './modelo.ts';
+import { CAMPO, LINEA, NEGRO, NODO, ROJO, clavesDe, mirar } from './modelo.ts';
 import type { EstadoDelArbol, Operacion } from './modelo.ts';
 import { dondeSeEncuentra } from './planes.ts';
 import type { Configuracion, Escena, Estado } from './tipos.ts';
@@ -64,6 +65,16 @@ const deColor = ({ estado }: Final<Estado>, color: number): number =>
   [...planoDe(estado.datos).nodos.values()].filter((nodo) => nodo.de === 'rojinegro' && nodo.color === color)
     .length;
 
+/** Los nodos que ha tocado la última operación y tienen lo que ha leído en dos líneas distintas. */
+const aCaballo = ({ estado: { datos, medida } }: Final<Estado>): number =>
+  [...planoDe(datos).nodos.keys()].filter(
+    (nodo) =>
+      lineasTocadas(
+        medida.traza.filter(({ direccion }) => direccion >= nodo && direccion < nodo + NODO),
+        LINEA,
+      ).length > 1,
+  ).length;
+
 const MIL = barajadas(1000);
 
 const veintePreguntas: Escena = {
@@ -86,7 +97,7 @@ const veintePreguntas: Escena = {
     explicacion: ([arbol, array]) =>
       `El árbol hace ${sumar(arbol, 'comparaciones')} comparaciones y el array, ${sumar(array, 'comparaciones')}. ` +
       'En el array cada una descarta la mitad de lo que queda, y con un millón de claves bastarían veinte para dejar una sola. ' +
-      `Lo que cambia es lo que cuesta llegar a cada clave: el árbol toca ${sumar(arbol, 'lineas')} líneas y el array, ${sumar(array, 'lineas')}, porque las últimas casillas que mira están juntas.`,
+      `Lo que cambia es lo que cuesta llegar a cada clave: el árbol toca ${sumar(arbol, 'lineas')} líneas y el array, ${sumar(array, 'lineas')}. Las últimas casillas que mira el array están juntas. En el árbol cada nodo está en su línea, y ${cuantas(aCaballo(arbol), 'está', 'están')} a caballo entre dos.`,
   },
 };
 
@@ -142,7 +153,7 @@ const repintarEsPartir: Escena = {
   id: 'repintar-es-partir',
   titulo: 'El mismo árbol, dibujado de dos maneras',
   invitacion:
-    'Las mismas diez claves en un árbol rojinegro y en un B-tree de cuatro hijos. Pon la 79 en los dos y compara lo que hace cada uno cuando no le cabe.',
+    'Las mismas nueve claves en un árbol rojinegro y en un B-tree de cuatro hijos. Pon la 79 en los dos y compara lo que hace cada uno cuando no le cabe.',
   configuracion: { ...ROJINEGRO, inicial: NUEVE, programa: poner(79) },
   comparar: {
     rotulos: ['Rojinegro', 'B-tree de cuatro hijos'],
@@ -167,7 +178,8 @@ const repintarEsPartir: Escena = {
     },
     explicacion: ([rojinegro, b]) =>
       'Rojo quiere decir «voy en el mismo nodo que mi madre». Una negra con sus hijas rojas es un nodo del B-tree, y cuando la 60 se pinta de rojo se está mudando al de arriba. ' +
-      `Cuéntalos al acabar: el árbol rojinegro tiene ${cuantas(deColor(rojinegro, NEGRO), 'nodo negro', 'nodos negros')} y el B-tree, ${cuantas(planoDe(b.estado.datos).nodos.size, 'nodo', 'nodos')}.`,
+      'El orden no es el mismo: el rojinegro sube arreglando y pinta la 60 antes que la 35, y el B-tree se asegura primero de que arriba haya sitio y parte antes el nodo de la 35. ' +
+      `Pero acaban en el mismo árbol. Cuéntalos: el rojinegro tiene ${cuantas(deColor(rojinegro, NEGRO), 'nodo negro', 'nodos negros')} y el B-tree, ${cuantas(planoDe(b.estado.datos).nodos.size, 'nodo', 'nodos')}. Pasa siempre que solo se pongan claves. Al quitar, el rojinegro pone en el hueco la siguiente y el B-tree, la anterior, y pueden acabar distintos.`,
   },
 };
 
@@ -335,7 +347,7 @@ const arbolBFrenteABinario: Escena = {
     correcta: ([pequeno, grande]) => compara(sumar(pequeno, 'lineas'), sumar(grande, 'lineas')),
     explicacion: ([pequeno, grande]) =>
       `Con nodos de 64 bytes tocan ${sumar(pequeno, 'lineas')} líneas y dan ${sumar(pequeno, 'saltos')} saltos; con los de 512, ${sumar(grande, 'lineas')} y ${sumar(grande, 'saltos')}. ` +
-      'Un nodo grande baja el árbol, pero recorrerlo por dentro también cuesta líneas. Quién gana depende de cuántas claves haya: con mil, al de nodos de 512 bytes le hace falta otro piso y toca más líneas que el de 64.',
+      'Un nodo grande baja el árbol, pero recorrerlo por dentro también cuesta líneas. En líneas no gana siempre el mismo: con mil claves revueltas, al de 512 le hace falta otro piso y toca más, y si las mismas mil entran en orden, toca menos. Lo que ahorra el nodo grande, entren como entren, son saltos.',
   },
 };
 
@@ -372,7 +384,7 @@ const recienHechoYEnvejecido: Escena = {
       `El recién hecho falla ${numeroEscrito(sumar(nuevo, 'fallos'))} veces y el envejecido, ${numeroEscrito(sumar(viejo, 'fallos'))}. ` +
       `Los saltos son los mismos, ${sumar(nuevo, 'saltos')}, y las líneas también, ${sumar(nuevo, 'lineas')}: solo cambia el orden en que hacen falta. ` +
       'Como las claves entraron en orden, el asignador dio a cada una el sitio que seguía al de la anterior, y las que se leen seguidas son vecinas. Al quitarlas y ponerlas, cada una fue al hueco que acababa de dejar otra, y cuando toca volver a una línea la caché ya la ha soltado. ' +
-      'Ser nuevo no basta: si las claves llegan revueltas, un árbol recién hecho falla más o menos lo mismo que el envejecido.',
+      'La caché es tan pequeña para que se note con treinta y dos claves. En una L1 de 32 KiB caben los dos árboles y fallan lo mismo; con mil claves ya no caben, y el envejecido falla un 30 % más. Tampoco basta con ser nuevo: si las claves llegan revueltas, un árbol recién hecho falla más o menos lo mismo que el envejecido.',
   },
 };
 

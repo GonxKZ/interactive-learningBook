@@ -111,34 +111,59 @@ function contarConfirmacion({ clave, candidato, n }: De<'confirma'>): Narracion 
 
 const HIJA: Readonly<Record<Lado, string>> = { izquierda: 'hija izquierda', derecha: 'hija derecha' };
 
-function contarGiro({ baja, sube, lado, colorBaja, colorSube, para }: De<'gira'>): Narracion {
+function contarGiro(hecho: De<'gira'>): Narracion {
+  const { baja, sube, lado, colorBaja, colorSube, cambiaDeMadre, sobrina, para } = hecho;
   const despues = {
     acaba: 'Con esto el árbol vuelve a cumplir las reglas.',
     'poner-en-fila': 'Las dos rojas ya están en fila, y falta girar otra vez.',
     'hermano-negro': 'La hermana que queda ahora es negra, y con ella se puede seguir.',
     'sobrino-fuera': 'La sobrina roja ya está por fuera, y falta girar otra vez.',
   }[para];
+  const frases = [
+    `${La(sube.clave)} sube al sitio de ${la(baja.clave)}, que pasa a ser su ${HIJA[lado]}.`,
+    ...(cambiaDeMadre === null
+      ? []
+      : [`${La(cambiaDeMadre.clave)}, que va entre las dos, se cuelga ahora de ${la(baja.clave)}.`]),
+    colorSube === colorBaja
+      ? `Las dos quedan ${color(colorSube)}s.`
+      : `${La(sube.clave)} queda ${color(colorSube)} y ${la(baja.clave)}, ${color(colorBaja)}.`,
+    ...(sobrina === null
+      ? []
+      : [
+          `${La(baja.clave)} pone el negro que faltaba. Al otro lado se pierde el de ${la(sube.clave)}, y para reponerlo se pinta de negro la sobrina, ${la(sobrina.clave)}.`,
+        ]),
+    despues,
+  ];
   return {
-    texto:
-      `${La(sube.clave)} sube al sitio de ${la(baja.clave)}, que pasa a ser su ${HIJA[lado]}. ` +
-      `${colorSube === colorBaja ? `Las dos quedan ${color(colorSube)}s` : `${La(sube.clave)} queda ${color(colorSube)} y ${la(baja.clave)}, ${color(colorBaja)}`}. ${despues}`,
-    piezas: [piezaDeNodo(sube.nodo), piezaDeNodo(baja.nodo)],
+    texto: frases.join(' '),
+    piezas: [sube, baja, cambiaDeMadre, sobrina].flatMap((uno) =>
+      uno === null ? [] : [piezaDeNodo(uno.nodo)],
+    ),
   };
 }
 
-function contarSalida({ sale, sustituto, conSucesor, faltaUno }: De<'descuelga'>): Narracion {
+function contarSalida({ sale, sustituto, conSucesor, seQueda, faltaUno, vacio }: De<'descuelga'>): Narracion {
+  if (vacio)
+    return {
+      texto: `${La(sale.clave)} era la última clave. El asignador recupera el nodo y el árbol se queda vacío.`,
+      piezas: ['arbol'],
+    };
+  const deDonde = conSucesor && sustituto !== null ? sustituto : sale;
   const quien =
     sustituto === null
       ? `${La(sale.clave)} no tenía hijas, y su sitio queda vacío.`
       : conSucesor
-        ? `${La(sustituto.clave)} toma el sitio, las hijas y el color de ${la(sale.clave)}. Lo que cambia son los punteros: ninguna clave se ha mudado de nodo.`
+        ? `${La(sustituto.clave)} toma el sitio, las hijas y el color de ${la(sale.clave)}. Lo que cambia son los punteros: ninguna clave se ha mudado de nodo.${seQueda === null ? '' : ` Su hija, ${la(seQueda.clave)}, se queda donde estaba ella.`}`
         : `Su única hija, ${la(sustituto.clave)}, ocupa el sitio de ${la(sale.clave)}.`;
   const falta = faltaUno
-    ? 'Por donde ha salido un nodo hay ahora un negro menos.'
+    ? `Donde estaba ${la(deDonde.clave)} hay ahora un negro menos.`
     : 'El color que se pierde es rojo, así que no falta ningún negro.';
   return {
     texto: `${quien} El asignador recupera el nodo. ${falta}`,
-    piezas: [...(sustituto === null ? [] : [piezaDeNodo(sustituto.nodo)]), 'arbol'],
+    piezas: [
+      ...[sustituto, seQueda].flatMap((uno) => (uno === null ? [] : [piezaDeNodo(uno.nodo)])),
+      'arbol',
+    ],
   };
 }
 
@@ -310,7 +335,7 @@ function contar({ hecho }: Paso): Narracion {
     case 'raiz-negra':
       return {
         texto: hecho.sola
-          ? 'La raíz siempre es negra. Con un solo nodo no hay nada más que arreglar.'
+          ? `${La(hecho.raiz.clave)} es la raíz y se pinta de negro, que es el color que tiene siempre. Con un solo nodo no hay nada más que arreglar.`
           : `${La(hecho.raiz.clave)} es la raíz y vuelve a negro. Todos los caminos pasan por ella: ganan un negro a la vez y siguen iguales.`,
         piezas: [piezaDeNodo(hecho.raiz.nodo)],
       };

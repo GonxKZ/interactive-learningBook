@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { aplicarGrabados, crearGrabadora, ensayar } from './grabadora.ts';
+import { aplicarGrabados, crearGrabadora, ensayar, escribirMemoria, leerMemoria } from './grabadora.ts';
 
 interface Cabecera {
   readonly n: number;
   readonly raiz: number;
 }
 
-const partida = { memoria: { 100: 7, 108: 9, 116: 11 }, cabecera: { n: 3, raiz: 100 }, otra: 'cosa' };
+const partida = {
+  memoria: escribirMemoria({ 100: 7, 108: 9, 116: 11 }),
+  cabecera: { n: 3, raiz: 100 },
+  otra: 'cosa',
+};
 const crear = () => crearGrabadora<string, Cabecera>(partida);
 
 describe('la grabadora', () => {
@@ -62,7 +66,7 @@ describe('la grabadora', () => {
     g.paso('uno');
     expect(g.leer(100, 8)).toBe(1);
     expect(g.leer(108, 8)).toBe(9);
-    expect(partida.memoria).toEqual({ 100: 7, 108: 9, 116: 11 });
+    expect(partida.memoria).toBe('100:7 108:9 116:11');
   });
 
   it('no inventa lo que hay donde nadie ha escrito', () => {
@@ -116,11 +120,11 @@ describe('ensayar', () => {
     const ensayado = ensayar(partida, tarea);
     expect(ensayado).toEqual(aplicarGrabados(partida, g.pasos()));
     expect(ensayado).toEqual({
-      memoria: { 100: 7, 108: 9, 116: 27, 200: 27, 204: 5 },
+      memoria: '100:7 108:9 116:27 200:27 204:5',
       cabecera: { n: 4, raiz: 100 },
       otra: 'cosa',
     });
-    expect(partida.memoria[116]).toBe(11);
+    expect(leerMemoria(partida.memoria)[116]).toBe(11);
   });
 });
 
@@ -134,12 +138,12 @@ describe('repetir lo grabado', () => {
     g.escribir(200, 8, 3);
     g.paso('dos');
     expect(aplicarGrabados(partida, g.pasos())).toEqual({
-      memoria: { 100: 2, 108: 9, 116: 11, 200: 3 },
+      memoria: '100:2 108:9 116:11 200:3',
       cabecera: { n: 4, raiz: 100 },
       otra: 'cosa',
     });
-    expect(aplicarGrabados(partida, g.pasos().slice(0, 1)).memoria).toEqual({ 100: 1, 108: 9, 116: 11 });
-    expect(partida.memoria[100]).toBe(7);
+    expect(aplicarGrabados(partida, g.pasos().slice(0, 1)).memoria).toBe('100:1 108:9 116:11');
+    expect(leerMemoria(partida.memoria)[100]).toBe(7);
   });
 
   it('no copia nada si los pasos solo leen', () => {
@@ -152,5 +156,18 @@ describe('repetir lo grabado', () => {
     const despues = aplicarGrabados(partida, g.pasos());
     expect(despues).toEqual({ ...partida, cabecera: { n: 4, raiz: 100 } });
     expect(despues.memoria).toBe(partida.memoria);
+  });
+});
+
+describe('la memoria escrita en un texto', () => {
+  it('se lee lo que se escribió, también si ya no está a mano', () => {
+    const muchas = Array.from({ length: 200 }, (_, orden) => ({ 16: orden, 24: orden + 0.5, 4096: -1 }));
+    const escritas = muchas.map(escribirMemoria);
+    expect(escritas.map(leerMemoria)).toEqual(muchas);
+    expect(leerMemoria(escribirMemoria({}))).toEqual({});
+  });
+
+  it('da igual el orden en el que se escribió cada dato', () => {
+    expect(escribirMemoria({ 300: 1, 20: 2 })).toBe(escribirMemoria({ 20: 2, 300: 1 }));
   });
 });

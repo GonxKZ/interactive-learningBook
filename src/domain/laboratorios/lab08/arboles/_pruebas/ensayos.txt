@@ -6,7 +6,7 @@
    El asignador le da los 40 bytes de 0x10010. La 30 es la primera, y su nodo es la raíz. [nodos/10010 clave-30]
    La línea 0x10000 no estaba en la caché y llega de la memoria. [memoria/linea-10000]
 3. Pinta la raíz de negro
-   La raíz siempre es negra. Con un solo nodo no hay nada más que arreglar. [nodos/10010]
+   La 30 es la raíz y se pinta de negro, que es el color que tiene siempre. Con un solo nodo no hay nada más que arreglar. [nodos/10010]
    La clave 30 ya está dentro. Ha costado 0 comparaciones, 0 saltos de puntero y 1 línea, con 1 fallo de caché. [operacion]
 4. Poner la clave 10: compara con la 30
    Toca poner la clave 10. [operacion]
@@ -161,7 +161,7 @@ Al final: 6 líneas traídas.
       apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/100d0
   nodos/10070/clave (en nodos/10070) · Los bytes de la clave 20 = 20
       en inglés: key
-      Ocho de los cuarenta bytes. Los demás sirven para encontrarla y para equilibrar el árbol.
+      Ocho de los cuarenta bytes. De los demás, cuatro son relleno, y el resto sirve para encontrarla y para equilibrar el árbol.
       · En esta operación: 1 lectura
       · Último acceso: el 1.º de la operación 10
       partes: clave-20
@@ -200,7 +200,7 @@ Al final: 6 líneas traídas.
       apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/100a0
   nodos/100d0/clave (en nodos/100d0) · Los bytes de la clave 40 = 40
       en inglés: key
-      Ocho de los cuarenta bytes. Los demás sirven para encontrarla y para equilibrar el árbol.
+      Ocho de los cuarenta bytes. De los demás, cuatro son relleno, y el resto sirve para encontrarla y para equilibrar el árbol.
       partes: clave-40
   nodos/10100 (en arbol) · Nodo de la 5 = Rojo
       en inglés: node
@@ -230,7 +230,7 @@ Al final: 6 líneas traídas.
       · Último acceso: el 6.º de la operación 10
   nodos/10040/clave (en nodos/10040) · Los bytes de la clave 10 = 10
       en inglés: key
-      Ocho de los cuarenta bytes. Los demás sirven para encontrarla y para equilibrar el árbol.
+      Ocho de los cuarenta bytes. De los demás, cuatro son relleno, y el resto sirve para encontrarla y para equilibrar el árbol.
       · En esta operación: 2 lecturas
       · Último acceso: el 7.º de la operación 10
       partes: clave-10
@@ -348,7 +348,7 @@ Al final: 6 líneas traídas.
 5. Comprueba si es la que busca
    De las que no son menores que la 1, la primera es ella misma. [nodos/10010]
 6. Saca el nodo de la 1
-   La 1 no tenía hijas, y su sitio queda vacío. El asignador recupera el nodo. Por donde ha salido un nodo hay ahora un negro menos. [arbol]
+   La 1 no tenía hijas, y su sitio queda vacío. El asignador recupera el nodo. Donde estaba la 1 hay ahora un negro menos. [arbol]
 7. Pinta de rojo a la hermana, la 3
    La hermana, la 3, es negra y no tiene hijas rojas. Se pinta de rojo, y ahora a los dos lados de la 2 les falta lo mismo. El problema pasa a la 2. [nodos/10070 nodos/10040]
 8. Pinta de rojo a la hermana, la 6
@@ -367,7 +367,7 @@ Al final: 6 líneas traídas.
 13. Comprueba si es la que busca
    De las que no son menores que la 2, la primera es ella misma. [nodos/10040]
 14. Saca el nodo de la 2
-   Su única hija, la 3, ocupa el sitio de la 2. El asignador recupera el nodo. Por donde ha salido un nodo hay ahora un negro menos. [nodos/10070 arbol]
+   Su única hija, la 3, ocupa el sitio de la 2. El asignador recupera el nodo. Donde estaba la 2 hay ahora un negro menos. [nodos/10070 arbol]
 15. Pinta de negro la 3
    La 3 era roja. Se pinta de negro, y ese es el negro que faltaba. [nodos/10070]
    La clave 2 ya no está. Ha costado 4 comparaciones, 3 saltos de puntero y 5 líneas que ya estaban en la caché. [operacion]
@@ -381,9 +381,9 @@ Al final: 6 líneas traídas.
 19. Comprueba si es la que busca
    De las que no son menores que la 3, la primera es ella misma. [nodos/10070]
 20. Saca el nodo de la 3
-   La 3 no tenía hijas, y su sitio queda vacío. El asignador recupera el nodo. Por donde ha salido un nodo hay ahora un negro menos. [arbol]
+   La 3 no tenía hijas, y su sitio queda vacío. El asignador recupera el nodo. Donde estaba la 3 hay ahora un negro menos. [arbol]
 21. Gira: baja la 4 y sube la 6
-   La 6 sube al sitio de la 4, que pasa a ser su hija izquierda. La 6 queda negra y la 4, roja. La hermana que queda ahora es negra, y con ella se puede seguir. [nodos/10100 nodos/100a0]
+   La 6 sube al sitio de la 4, que pasa a ser su hija izquierda. La 5, que va entre las dos, se cuelga ahora de la 4. La 6 queda negra y la 4, roja. La hermana que queda ahora es negra, y con ella se puede seguir. [nodos/10100 nodos/100a0 nodos/100d0]
 22. Pinta de rojo a la hermana, la 5
    La hermana, la 5, es negra y no tiene hijas rojas. Se pinta de rojo, y ahora a los dos lados de la 4 les falta lo mismo. El problema pasa a la 4. [nodos/100d0 nodos/100a0]
 23. Pinta de negro la 4
@@ -399,7 +399,7 @@ Al final: 6 líneas traídas.
 27. Comprueba si es la que busca
    De las que no son menores que la 4, la primera es ella misma. [nodos/100a0]
 28. Saca el nodo de la 4
-   Su única hija, la 5, ocupa el sitio de la 4. El asignador recupera el nodo. Por donde ha salido un nodo hay ahora un negro menos. [nodos/100d0 arbol]
+   Su única hija, la 5, ocupa el sitio de la 4. El asignador recupera el nodo. Donde estaba la 4 hay ahora un negro menos. [nodos/100d0 arbol]
 29. Pinta de negro la 5
    La 5 era roja. Se pinta de negro, y ese es el negro que faltaba. [nodos/100d0]
    La clave 4 ya no está. Ha costado 4 comparaciones, 3 saltos de puntero y 5 líneas que ya estaban en la caché. [operacion]
@@ -413,11 +413,11 @@ Al final: 6 líneas traídas.
 33. Comprueba si es la que busca
    De las que no son menores que la 5, la primera es ella misma. [nodos/100d0]
 34. Saca el nodo de la 5
-   La 5 no tenía hijas, y su sitio queda vacío. El asignador recupera el nodo. Por donde ha salido un nodo hay ahora un negro menos. [arbol]
+   La 5 no tenía hijas, y su sitio queda vacío. El asignador recupera el nodo. Donde estaba la 5 hay ahora un negro menos. [arbol]
 35. Pinta de rojo a la hermana, la 7
    La hermana, la 7, es negra y no tiene hijas rojas. Se pinta de rojo, y ahora a los dos lados de la 6 les falta lo mismo. El problema pasa a la 6. [nodos/10130 nodos/10100]
 36. Gira: baja la 8 y sube la 12
-   La 12 sube al sitio de la 8, que pasa a ser su hija izquierda. La 12 queda negra y la 8, roja. La hermana que queda ahora es negra, y con ella se puede seguir. [nodos/10220 nodos/10160]
+   La 12 sube al sitio de la 8, que pasa a ser su hija izquierda. La 10, que va entre las dos, se cuelga ahora de la 8. La 12 queda negra y la 8, roja. La hermana que queda ahora es negra, y con ella se puede seguir. [nodos/10220 nodos/10160 nodos/101c0]
    Las líneas 0x10200 y 0x101c0 no estaban en la caché y llegan de la memoria. [memoria/linea-10200 memoria/linea-101c0]
 37. Pinta de rojo a la hermana, la 10
    La hermana, la 10, es negra y no tiene hijas rojas. Se pinta de rojo, y ahora a los dos lados de la 8 les falta lo mismo. El problema pasa a la 8. [nodos/101c0 nodos/10160]
@@ -435,7 +435,7 @@ Al final: 6 líneas traídas.
 42. Comprueba si es la que busca
    De las que no son menores que la 6, la primera es ella misma. [nodos/10100]
 43. Saca el nodo de la 6
-   Su única hija, la 7, ocupa el sitio de la 6. El asignador recupera el nodo. Por donde ha salido un nodo hay ahora un negro menos. [nodos/10130 arbol]
+   Su única hija, la 7, ocupa el sitio de la 6. El asignador recupera el nodo. Donde estaba la 6 hay ahora un negro menos. [nodos/10130 arbol]
 44. Pinta de negro la 7
    La 7 era roja. Se pinta de negro, y ese es el negro que faltaba. [nodos/10130]
    La clave 6 ya no está. Ha costado 4 comparaciones, 3 saltos de puntero y 5 líneas, con 1 fallo de caché. [operacion]
@@ -449,9 +449,9 @@ Al final: 6 líneas traídas.
 48. Comprueba si es la que busca
    De las que no son menores que la 7, la primera es ella misma. [nodos/10130]
 49. Saca el nodo de la 7
-   La 7 no tenía hijas, y su sitio queda vacío. El asignador recupera el nodo. Por donde ha salido un nodo hay ahora un negro menos. [arbol]
+   La 7 no tenía hijas, y su sitio queda vacío. El asignador recupera el nodo. Donde estaba la 7 hay ahora un negro menos. [arbol]
 50. Gira: baja la 8 y sube la 10
-   La 10 sube al sitio de la 8, que pasa a ser su hija izquierda. La 10 queda negra y la 8, roja. La hermana que queda ahora es negra, y con ella se puede seguir. [nodos/101c0 nodos/10160]
+   La 10 sube al sitio de la 8, que pasa a ser su hija izquierda. La 9, que va entre las dos, se cuelga ahora de la 8. La 10 queda negra y la 8, roja. La hermana que queda ahora es negra, y con ella se puede seguir. [nodos/101c0 nodos/10160 nodos/10190]
 51. Pinta de rojo a la hermana, la 9
    La hermana, la 9, es negra y no tiene hijas rojas. Se pinta de rojo, y ahora a los dos lados de la 8 les falta lo mismo. El problema pasa a la 8. [nodos/10190 nodos/10160]
 52. Pinta de negro la 8
@@ -467,7 +467,7 @@ Al final: 6 líneas traídas.
 56. Comprueba si es la que busca
    De las que no son menores que la 8, la primera es ella misma. [nodos/10160]
 57. Saca el nodo de la 8
-   Su única hija, la 9, ocupa el sitio de la 8. El asignador recupera el nodo. Por donde ha salido un nodo hay ahora un negro menos. [nodos/10190 arbol]
+   Su única hija, la 9, ocupa el sitio de la 8. El asignador recupera el nodo. Donde estaba la 8 hay ahora un negro menos. [nodos/10190 arbol]
 58. Pinta de negro la 9
    La 9 era roja. Se pinta de negro, y ese es el negro que faltaba. [nodos/10190]
    La clave 8 ya no está. Ha costado 4 comparaciones, 3 saltos de puntero y 5 líneas que ya estaban en la caché. [operacion]
@@ -517,7 +517,7 @@ Al final: 6 líneas traídas.
 76. Comprueba si es la que busca
    De las que no son menores que la 19, la primera es ella misma. [nodos/10370]
 77. Saca el nodo de la 19
-   La 19 no tenía hijas, y su sitio queda vacío. El asignador recupera el nodo. Por donde ha salido un nodo hay ahora un negro menos. [arbol]
+   La 19 no tenía hijas, y su sitio queda vacío. El asignador recupera el nodo. Donde estaba la 19 hay ahora un negro menos. [arbol]
 78. Pinta de rojo a la hermana, la 17
    La hermana, la 17, es negra y no tiene hijas rojas. Se pinta de rojo, y ahora a los dos lados de la 18 les falta lo mismo. El problema pasa a la 18. [nodos/10310 nodos/10340]
 79. Pinta de negro la 18
@@ -535,7 +535,7 @@ Al final: 6 líneas traídas.
 84. Comprueba si es la que busca
    De las que no son menores que la 18, la primera es ella misma. [nodos/10340]
 85. Saca el nodo de la 18
-   Su única hija, la 17, ocupa el sitio de la 18. El asignador recupera el nodo. Por donde ha salido un nodo hay ahora un negro menos. [nodos/10310 arbol]
+   Su única hija, la 17, ocupa el sitio de la 18. El asignador recupera el nodo. Donde estaba la 18 hay ahora un negro menos. [nodos/10310 arbol]
 86. Pinta de negro la 17
    La 17 era roja. Se pinta de negro, y ese es el negro que faltaba. [nodos/10310]
    La clave 18 ya no está. Ha costado 5 comparaciones, 3 saltos de puntero y 5 líneas que ya estaban en la caché. [operacion]
@@ -549,9 +549,9 @@ Al final: 6 líneas traídas.
 90. Comprueba si es la que busca
    De las que no son menores que la 17, la primera es ella misma. [nodos/10310]
 91. Saca el nodo de la 17
-   La 17 no tenía hijas, y su sitio queda vacío. El asignador recupera el nodo. Por donde ha salido un nodo hay ahora un negro menos. [arbol]
+   La 17 no tenía hijas, y su sitio queda vacío. El asignador recupera el nodo. Donde estaba la 17 hay ahora un negro menos. [arbol]
 92. Gira: baja la 16 y sube la 14
-   La 14 sube al sitio de la 16, que pasa a ser su hija derecha. La 14 queda negra y la 16, roja. La hermana que queda ahora es negra, y con ella se puede seguir. [nodos/10280 nodos/102e0]
+   La 14 sube al sitio de la 16, que pasa a ser su hija derecha. La 15, que va entre las dos, se cuelga ahora de la 16. La 14 queda negra y la 16, roja. La hermana que queda ahora es negra, y con ella se puede seguir. [nodos/10280 nodos/102e0 nodos/102b0]
    La línea 0x10280 no estaba en la caché y llega de la memoria. [memoria/linea-10280]
 93. Pinta de rojo a la hermana, la 15
    La hermana, la 15, es negra y no tiene hijas rojas. Se pinta de rojo, y ahora a los dos lados de la 16 les falta lo mismo. El problema pasa a la 16. [nodos/102b0 nodos/102e0]
@@ -570,11 +570,11 @@ Al final: 6 líneas traídas.
 99. Busca la que va después de la 12
    La 12 tiene dos hijas. Su sitio será para la siguiente en orden: la de más a la izquierda de las que tiene a la derecha, la 13. [nodos/10220 nodos/10250]
 100. Saca el nodo de la 12
-   La 13 toma el sitio, las hijas y el color de la 12. Lo que cambia son los punteros: ninguna clave se ha mudado de nodo. El asignador recupera el nodo. Por donde ha salido un nodo hay ahora un negro menos. [nodos/10250 arbol]
+   La 13 toma el sitio, las hijas y el color de la 12. Lo que cambia son los punteros: ninguna clave se ha mudado de nodo. El asignador recupera el nodo. Donde estaba la 13 hay ahora un negro menos. [nodos/10250 arbol]
 101. Gira: baja la 16 y sube la 15
    La 15 sube al sitio de la 16, que pasa a ser su hija derecha. La 15 queda negra y la 16, roja. La sobrina roja ya está por fuera, y falta girar otra vez. [nodos/102b0 nodos/102e0]
 102. Gira: baja la 14 y sube la 15
-   La 15 sube al sitio de la 14, que pasa a ser su hija izquierda. Las dos quedan negras. Con esto el árbol vuelve a cumplir las reglas. [nodos/102b0 nodos/10280]
+   La 15 sube al sitio de la 14, que pasa a ser su hija izquierda. Las dos quedan negras. La 14 pone el negro que faltaba. Al otro lado se pierde el de la 15, y para reponerlo se pinta de negro la sobrina, la 16. Con esto el árbol vuelve a cumplir las reglas. [nodos/102b0 nodos/10280 nodos/102e0]
    La clave 12 ya no está. Ha costado 4 comparaciones, 6 saltos de puntero y 5 líneas que ya estaban en la caché. [operacion]
 103. Quitar la clave 16: compara con la 13
    Toca quitar la clave 16. [operacion]
@@ -586,7 +586,7 @@ Al final: 6 líneas traídas.
 106. Comprueba si es la que busca
    De las que no son menores que la 16, la primera es ella misma. [nodos/102e0]
 107. Saca el nodo de la 16
-   La 16 no tenía hijas, y su sitio queda vacío. El asignador recupera el nodo. Por donde ha salido un nodo hay ahora un negro menos. [arbol]
+   La 16 no tenía hijas, y su sitio queda vacío. El asignador recupera el nodo. Donde estaba la 16 hay ahora un negro menos. [arbol]
 108. Pinta de rojo a la hermana, la 14
    La hermana, la 14, es negra y no tiene hijas rojas. Se pinta de rojo, y ahora a los dos lados de la 15 les falta lo mismo. El problema pasa a la 15. [nodos/10280 nodos/102b0]
 109. Pinta de rojo a la hermana, la 10
@@ -604,7 +604,7 @@ Al final: 6 líneas traídas.
 114. Comprueba si es la que busca
    De las que no son menores que la 9, la primera es ella misma. [nodos/10190]
 115. Saca el nodo de la 9
-   La 9 no tenía hijas, y su sitio queda vacío. El asignador recupera el nodo. Por donde ha salido un nodo hay ahora un negro menos. [arbol]
+   La 9 no tenía hijas, y su sitio queda vacío. El asignador recupera el nodo. Donde estaba la 9 hay ahora un negro menos. [arbol]
 116. Pinta de rojo a la hermana, la 11
    La hermana, la 11, es negra y no tiene hijas rojas. Se pinta de rojo, y ahora a los dos lados de la 10 les falta lo mismo. El problema pasa a la 10. [nodos/101f0 nodos/101c0]
 117. Pinta de negro la 10
@@ -618,7 +618,7 @@ Al final: 6 líneas traídas.
 120. Comprueba si es la que busca
    De las que no son menores que la 10, la primera es ella misma. [nodos/101c0]
 121. Saca el nodo de la 10
-   Su única hija, la 11, ocupa el sitio de la 10. El asignador recupera el nodo. Por donde ha salido un nodo hay ahora un negro menos. [nodos/101f0 arbol]
+   Su única hija, la 11, ocupa el sitio de la 10. El asignador recupera el nodo. Donde estaba la 10 hay ahora un negro menos. [nodos/101f0 arbol]
 122. Pinta de negro la 11
    La 11 era roja. Se pinta de negro, y ese es el negro que faltaba. [nodos/101f0]
    La clave 10 ya no está. Ha costado 3 comparaciones, 2 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
@@ -630,11 +630,11 @@ Al final: 6 líneas traídas.
 125. Comprueba si es la que busca
    De las que no son menores que la 11, la primera es ella misma. [nodos/101f0]
 126. Saca el nodo de la 11
-   La 11 no tenía hijas, y su sitio queda vacío. El asignador recupera el nodo. Por donde ha salido un nodo hay ahora un negro menos. [arbol]
+   La 11 no tenía hijas, y su sitio queda vacío. El asignador recupera el nodo. Donde estaba la 11 hay ahora un negro menos. [arbol]
 127. Gira: baja la 15 y sube la 14
    La 14 sube al sitio de la 15, que pasa a ser su hija derecha. La 14 queda negra y la 15, roja. La sobrina roja ya está por fuera, y falta girar otra vez. [nodos/10280 nodos/102b0]
 128. Gira: baja la 13 y sube la 14
-   La 14 sube al sitio de la 13, que pasa a ser su hija izquierda. Las dos quedan negras. Con esto el árbol vuelve a cumplir las reglas. [nodos/10280 nodos/10250]
+   La 14 sube al sitio de la 13, que pasa a ser su hija izquierda. Las dos quedan negras. La 13 pone el negro que faltaba. Al otro lado se pierde el de la 14, y para reponerlo se pinta de negro la sobrina, la 15. Con esto el árbol vuelve a cumplir las reglas. [nodos/10280 nodos/10250 nodos/102b0]
    La clave 11 ya no está. Ha costado 3 comparaciones, 3 saltos de puntero y 5 líneas que ya estaban en la caché. [operacion]
 129. Quitar la clave 13: compara con la 14
    Toca quitar la clave 13. [operacion]
@@ -644,7 +644,7 @@ Al final: 6 líneas traídas.
 131. Comprueba si es la que busca
    De las que no son menores que la 13, la primera es ella misma. [nodos/10250]
 132. Saca el nodo de la 13
-   La 13 no tenía hijas, y su sitio queda vacío. El asignador recupera el nodo. Por donde ha salido un nodo hay ahora un negro menos. [arbol]
+   La 13 no tenía hijas, y su sitio queda vacío. El asignador recupera el nodo. Donde estaba la 13 hay ahora un negro menos. [arbol]
 133. Pinta de rojo a la hermana, la 15
    La hermana, la 15, es negra y no tiene hijas rojas. Se pinta de rojo, y ahora a los dos lados de la 14 les falta lo mismo. El problema pasa a la 14. [nodos/102b0 nodos/10280]
 134. Pinta de negro la 14
@@ -656,9 +656,9 @@ Al final: 6 líneas traídas.
 136. Comprueba si es la que busca
    De las que no son menores que la 14, la primera es ella misma. [nodos/10280]
 137. Saca el nodo de la 14
-   Su única hija, la 15, ocupa el sitio de la 14. El asignador recupera el nodo. Por donde ha salido un nodo hay ahora un negro menos. [nodos/102b0 arbol]
+   Su única hija, la 15, ocupa el sitio de la 14. El asignador recupera el nodo. Donde estaba la 14 hay ahora un negro menos. [nodos/102b0 arbol]
 138. Pinta de negro la 15
-   La falta ha llegado a la raíz, la 15. Todos los caminos han perdido un negro, así que vuelven a tener los mismos. [nodos/102b0]
+   La 15 era roja. Se pinta de negro, y ese es el negro que faltaba. [nodos/102b0]
    La clave 14 ya no está. Ha costado 2 comparaciones, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
 139. Quitar la clave 15: compara con la 15
    Toca quitar la clave 15. [operacion]
@@ -666,7 +666,7 @@ Al final: 6 líneas traídas.
 140. Comprueba si es la que busca
    De las que no son menores que la 15, la primera es ella misma. [nodos/102b0]
 141. Saca el nodo de la 15
-   La 15 no tenía hijas, y su sitio queda vacío. El asignador recupera el nodo. Por donde ha salido un nodo hay ahora un negro menos. [arbol]
+   La 15 era la última clave. El asignador recupera el nodo y el árbol se queda vacío. [arbol]
    La clave 15 ya no está. Ha costado 2 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
 Al final: 16 líneas traídas.
   operacion · La operación = Quitar la clave 15, terminada
@@ -719,7 +719,7 @@ Al final: 16 líneas traídas.
    El asignador le da los 40 bytes de 0x10010. La 1 es la primera, y su nodo es la raíz. [nodos/10010 clave-1]
    La línea 0x10000 no estaba en la caché y llega de la memoria. [memoria/linea-10000]
 6. Pinta la raíz de negro
-   La raíz siempre es negra. Con un solo nodo no hay nada más que arreglar. [nodos/10010]
+   La 1 es la raíz y se pinta de negro, que es el color que tiene siempre. Con un solo nodo no hay nada más que arreglar. [nodos/10010]
    La clave 1 ya está dentro. Ha costado 0 comparaciones, 0 saltos de puntero y 1 línea, con 1 fallo de caché. [operacion]
 7. Quitar la clave 1: compara con la 1
    Toca quitar la clave 1. [operacion]
@@ -727,7 +727,7 @@ Al final: 16 líneas traídas.
 8. Comprueba si es la que busca
    De las que no son menores que la 1, la primera es ella misma. [nodos/10010]
 9. Saca el nodo de la 1
-   La 1 no tenía hijas, y su sitio queda vacío. El asignador recupera el nodo. Por donde ha salido un nodo hay ahora un negro menos. [arbol]
+   La 1 era la última clave. El asignador recupera el nodo y el árbol se queda vacío. [arbol]
    La clave 1 ya no está. Ha costado 2 comparaciones, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
 Al final: 1 línea traída.
   cuentas/saltos (en cuentas) · Saltos de puntero = 0
@@ -896,7 +896,7 @@ Al final: 5 líneas traídas.
       Al meter o quitar otras puede cambiar de sitio, y un puntero a ella dejaría de valer.
   nodos/100040/hijo-0 (en nodos/100040) · Puntero al hijo 0 del nodo de 0x100040 = 0x100000
       en inglés: child
-      Lleva a las menores que la 20.
+      Lleva a las menores que la 20 que cuelgan de este nodo.
       · En esta operación: 1 lectura
       · Último acceso: el 3.º de la operación 13
       apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/100000
@@ -1809,7 +1809,7 @@ Al final: 1 línea traída.
    El asignador le da los 40 bytes de 0x10010. La 4 294 967 295 es la primera, y su nodo es la raíz. [nodos/10010 clave-4294967295]
    La línea 0x10000 no estaba en la caché y llega de la memoria. [memoria/linea-10000]
 7. Pinta la raíz de negro
-   La raíz siempre es negra. Con un solo nodo no hay nada más que arreglar. [nodos/10010]
+   La 4 294 967 295 es la raíz y se pinta de negro, que es el color que tiene siempre. Con un solo nodo no hay nada más que arreglar. [nodos/10010]
    La clave 4 294 967 295 ya está dentro. Ha costado 0 comparaciones, 0 saltos de puntero y 1 línea, con 1 fallo de caché. [operacion]
 8. Buscar la clave −3
    No se puede buscar la clave −3. Las claves son números enteros de 0 a 4 294 967 295.
@@ -1857,7 +1857,7 @@ Al final: 1 línea traída.
       · Último acceso: el 4.º de la operación 1
   nodos/10010/clave (en nodos/10010) · Los bytes de la clave 4 294 967 295 = 4 294 967 295
       en inglés: key
-      Ocho de los cuarenta bytes. Los demás sirven para encontrarla y para equilibrar el árbol.
+      Ocho de los cuarenta bytes. De los demás, cuatro son relleno, y el resto sirve para encontrarla y para equilibrar el árbol.
       · En esta operación: 1 escritura
       · Último acceso: el 1.º de la operación 1
       partes: clave-4294967295

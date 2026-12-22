@@ -46,6 +46,10 @@ type DelRojinegro =
       /** Cómo quedan pintados. */
       readonly colorBaja: Color;
       readonly colorSube: Color;
+      /** La hija de la que sube que quedaría entre las dos y pasa a colgar de la que baja, si hay alguna. */
+      readonly cambiaDeMadre: Nombrado | null;
+      /** Al acabar de quitar: la sobrina de fuera, que se pinta de negro en el mismo paso. */
+      readonly sobrina: Nombrado | null;
       readonly para: Proposito;
     }
   | { readonly tipo: 'raiz-negra'; readonly raiz: Nombrado; readonly sola: boolean }
@@ -57,8 +61,12 @@ type DelRojinegro =
       readonly sustituto: Nombrado | null;
       /** Si es su sucesor, que se ha movido entero, y no uno de sus hijos. */
       readonly conSucesor: boolean;
+      /** La hija del sucesor, si se queda en el sitio que él deja. */
+      readonly seQueda: Nombrado | null;
       /** Si con él se ha ido un nodo negro y a un camino le falta uno. */
       readonly faltaUno: boolean;
+      /** Si era la última clave. */
+      readonly vacio: boolean;
     }
   /** Al quitar: el hermano no tiene hijos rojos, se pinta de rojo y el problema sube al padre. */
   | { readonly tipo: 'sube-la-falta'; readonly hermano: Nombrado; readonly padre: Nombrado }

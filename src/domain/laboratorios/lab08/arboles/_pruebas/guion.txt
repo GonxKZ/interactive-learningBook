@@ -76,7 +76,7 @@ Al final: 7 líneas traídas.
 (x) Con menos de veinte
 ( ) Con unas cien
 ( ) Con la mitad, más o menos
-El árbol hace 11 comparaciones y el array, 11. En el array cada una descarta la mitad de lo que queda, y con un millón de claves bastarían veinte para dejar una sola. Lo que cambia es lo que cuesta llegar a cada clave: el árbol toca 12 líneas y el array, 7, porque las últimas casillas que mira están juntas.
+El árbol hace 11 comparaciones y el array, 11. En el array cada una descarta la mitad de lo que queda, y con un millón de claves bastarían veinte para dejar una sola. Lo que cambia es lo que cuesta llegar a cada clave: el árbol toca 12 líneas y el array, 7. Las últimas casillas que mira el array están juntas. En el árbol cada nodo está en su línea, y 2 están a caballo entre dos.
 
 # girar: Claves que llegan en orden
 Pon siete claves de menor a mayor. Cada una va a parar a la derecha de la anterior, y el árbol se resiste a convertirse en una lista.
@@ -88,7 +88,7 @@ Pon siete claves de menor a mayor. Cada una va a parar a la derecha de la anteri
    El asignador le da los 40 bytes de 0x10010. La 12 es la primera, y su nodo es la raíz. [nodos/10010 clave-12]
    La línea 0x10000 no estaba en la caché y llega de la memoria. [memoria/linea-10000]
 3. Pinta la raíz de negro
-   La raíz siempre es negra. Con un solo nodo no hay nada más que arreglar. [nodos/10010]
+   La 12 es la raíz y se pinta de negro, que es el color que tiene siempre. Con un solo nodo no hay nada más que arreglar. [nodos/10010]
    La clave 12 ya está dentro. Ha costado 0 comparaciones, 0 saltos de puntero y 1 línea, con 1 fallo de caché. [operacion]
 4. Poner la clave 19: compara con la 12
    Toca poner la clave 19. [operacion]
@@ -216,7 +216,7 @@ Al final: 5 líneas traídas.
 La raíz de antes está ahora en el segundo de 3 pisos. Un nodo lleno no puede colgar otro debajo, porque entonces unas hojas quedarían más lejos que otras. Se parte y manda una clave hacia arriba, y si nadie tiene sitio para ella, le hacen una raíz.
 
 # repintar-es-partir: El mismo árbol, dibujado de dos maneras
-Las mismas diez claves en un árbol rojinegro y en un B-tree de cuatro hijos. Pon la 79 en los dos y compara lo que hace cada uno cuando no le cabe.
+Las mismas nueve claves en un árbol rojinegro y en un B-tree de cuatro hijos. Pon la 79 en los dos y compara lo que hace cada uno cuando no le cabe.
 
 ## Rojinegro
 1. Poner la clave 79: compara con la 35
@@ -272,7 +272,7 @@ Al final: 5 líneas traídas.
 (x) Se pinta de rojo
 ( ) Sube un piso con un giro
 ( ) Nada, sigue como estaba
-Rojo quiere decir «voy en el mismo nodo que mi madre». Una negra con sus hijas rojas es un nodo del B-tree, y cuando la 60 se pinta de rojo se está mudando al de arriba. Cuéntalos al acabar: el árbol rojinegro tiene 8 nodos negros y el B-tree, 8 nodos.
+Rojo quiere decir «voy en el mismo nodo que mi madre». Una negra con sus hijas rojas es un nodo del B-tree, y cuando la 60 se pinta de rojo se está mudando al de arriba. El orden no es el mismo: el rojinegro sube arreglando y pinta la 60 antes que la 35, y el B-tree se asegura primero de que arriba haya sitio y parte antes el nodo de la 35. Pero acaban en el mismo árbol. Cuéntalos: el rojinegro tiene 8 nodos negros y el B-tree, 8 nodos. Pasa siempre que solo se pongan claves. Al quitar, el rojinegro pone en el hueco la siguiente y el B-tree, la anterior, y pueden acabar distintos.
 
 # quitar-la-raiz: Quitar la clave de arriba
 Quita en los dos árboles la clave que está en la raíz y sigue a la que ocupa su sitio. Fíjate en si se mueve la clave o el nodo.
@@ -300,7 +300,7 @@ Quita en los dos árboles la clave que está en la raíz y sigue a la que ocupa 
    La 13 tiene dos hijas. Su sitio será para la siguiente en orden: la de más a la izquierda de las que tiene a la derecha, la 14. [nodos/10100 nodos/102b0]
    Las líneas 0x10040, 0x10080 y 0x102c0 no estaban en la caché y llegan de la memoria. [memoria/linea-10040 memoria/linea-10080 memoria/linea-102c0]
 8. Saca el nodo de la 13
-   La 14 toma el sitio, las hijas y el color de la 13. Lo que cambia son los punteros: ninguna clave se ha mudado de nodo. El asignador recupera el nodo. Por donde ha salido un nodo hay ahora un negro menos. [nodos/102b0 arbol]
+   La 14 toma el sitio, las hijas y el color de la 13. Lo que cambia son los punteros: ninguna clave se ha mudado de nodo. Su hija, la 15, se queda donde estaba ella. El asignador recupera el nodo. Donde estaba la 14 hay ahora un negro menos. [nodos/102b0 nodos/103a0 arbol]
    La línea 0x10380 no estaba en la caché y llega de la memoria. [memoria/linea-10380]
 9. Pinta de negro la 15
    La 15 era roja. Se pinta de negro, y ese es el negro que faltaba. [nodos/103a0]
@@ -665,7 +665,7 @@ Al final: 15 líneas traídas.
 ( ) Con el de 64 bytes
 (x) Con el de 512
 ( ) Con los dos igual
-Con nodos de 64 bytes tocan 22 líneas y dan 18 saltos; con los de 512, 20 y 4. Un nodo grande baja el árbol, pero recorrerlo por dentro también cuesta líneas. Quién gana depende de cuántas claves haya: con mil, al de nodos de 512 bytes le hace falta otro piso y toca más líneas que el de 64.
+Con nodos de 64 bytes tocan 22 líneas y dan 18 saltos; con los de 512, 20 y 4. Un nodo grande baja el árbol, pero recorrerlo por dentro también cuesta líneas. En líneas no gana siempre el mismo: con mil claves revueltas, al de 512 le hace falta otro piso y toca más, y si las mismas mil entran en orden, toca menos. Lo que ahorra el nodo grande, entren como entren, son saltos.
 
 # recien-hecho-y-envejecido: Un árbol recién hecho y uno con historia
 Dos árboles con las mismas claves, que entraron de menor a mayor. En el segundo, después, se han ido quitando y volviendo a poner de una en una. Recórrelos en orden, con una caché de solo ocho líneas, y compara los fallos.
@@ -862,7 +862,7 @@ Al final: 44 líneas traídas.
 ( ) El recién hecho
 (x) El envejecido
 ( ) Los dos lo mismo
-El recién hecho falla 28 veces y el envejecido, 44. Los saltos son los mismos, 62, y las líneas también, 25: solo cambia el orden en que hacen falta. Como las claves entraron en orden, el asignador dio a cada una el sitio que seguía al de la anterior, y las que se leen seguidas son vecinas. Al quitarlas y ponerlas, cada una fue al hueco que acababa de dejar otra, y cuando toca volver a una línea la caché ya la ha soltado. Ser nuevo no basta: si las claves llegan revueltas, un árbol recién hecho falla más o menos lo mismo que el envejecido.
+El recién hecho falla 28 veces y el envejecido, 44. Los saltos son los mismos, 62, y las líneas también, 25: solo cambia el orden en que hacen falta. Como las claves entraron en orden, el asignador dio a cada una el sitio que seguía al de la anterior, y las que se leen seguidas son vecinas. Al quitarlas y ponerlas, cada una fue al hueco que acababa de dejar otra, y cuando toca volver a una línea la caché ya la ha soltado. La caché es tan pequeña para que se note con treinta y dos claves. En una L1 de 32 KiB caben los dos árboles y fallan lo mismo; con mil claves ya no caben, y el envejecido falla un 30 % más. Tampoco basta con ser nuevo: si las claves llegan revueltas, un árbol recién hecho falla más o menos lo mismo que el envejecido.
 
 # libre: Libre
 Elige la estructura y el tamaño del nodo, y pide las operaciones que quieras y en el orden que quieras.
@@ -910,7 +910,7 @@ Elige la estructura y el tamaño del nodo, y pide las operaciones que quieras y 
 16. Cambia de color a la 15 y a sus dos hijas
    La 17 y la 16 son rojas y están seguidas. Como la hermana de la 16, la 14, también es roja, las dos pasan a negro y la 15, a rojo. Cada camino tiene los mismos negros que antes. Falta mirar qué hay encima de la 15. [nodos/10310 nodos/102e0 nodos/101c0 nodos/102b0]
 17. Gira: baja la 11 y sube la 13
-   La 13 sube al sitio de la 11, que pasa a ser su hija izquierda. La 13 queda negra y la 11, roja. Con esto el árbol vuelve a cumplir las reglas. [nodos/10040 nodos/10010]
+   La 13 sube al sitio de la 11, que pasa a ser su hija izquierda. La 12, que va entre las dos, se cuelga ahora de la 11. La 13 queda negra y la 11, roja. Con esto el árbol vuelve a cumplir las reglas. [nodos/10040 nodos/10010 nodos/10160]
    La clave 17 ya está dentro. Ha costado 5 comparaciones, 6 saltos de puntero y 7 líneas que ya estaban en la caché. [operacion]
 18. Quitar la clave 8: compara con la 7
    Toca quitar la clave 8. [operacion]

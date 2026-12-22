@@ -1,5 +1,6 @@
 /** Las reglas de cada estructura, con árboles rotos a propósito: cada una tiene que notar lo suyo y nada más. */
 import { describe, expect, it } from 'vitest';
+import { escribirMemoria, leerMemoria } from '../comun/grabadora.ts';
 import { CAMPO, CLAVE, NEGRO, ROJO, claveDelNodo, clavesDe, hijoDelNodo, mirar } from './modelo.ts';
 import type { EstadoDelArbol, Estrategia, Forma } from './modelo.ts';
 import { dondeSeEncuentra, montar } from './planes.ts';
@@ -16,7 +17,7 @@ const OCHO = [10, 20, 30, 40, 50, 60, 70, 80];
 
 const con = (estado: EstadoDelArbol, cambios: Readonly<Record<number, number>>): EstadoDelArbol => ({
   ...estado,
-  memoria: { ...estado.memoria, ...cambios },
+  memoria: escribirMemoria({ ...leerMemoria(estado.memoria), ...cambios }),
 });
 const rotas = (estado: EstadoDelArbol): readonly string[] =>
   Object.entries({

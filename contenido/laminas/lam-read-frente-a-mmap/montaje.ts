@@ -325,7 +325,8 @@ function solidosDelReparto(reparto: Reparto): readonly Solido[] {
     const alMarco = hilo(
       `hilo-de-la-entrada-${String(pagina)}`,
       'proyector/tabla',
-      encima(sitio, 0.2),
+      // Se coge a la esquina por la que llega, para no tapar lo que pone.
+      alLado(encima(sitio, 0.2), lleva === 'copia' ? 1.85 : -1.85, -0.65),
       hasta,
       3,
       0.8,

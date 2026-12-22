@@ -121,6 +121,10 @@ const numeros = (cuantos: readonly number[], escribir: (n: number) => string): r
 
 const LADO = 8;
 
+/** Los elementos de la lista que se pueden pedir, y las lecturas con las que se empieza a elegir. */
+const ELEMENTOS = 64;
+const DE_MUESTRA = [3, 5, 35, 10, 5] as const;
+
 const PROGRAMAS: readonly Opcion<Programa>[] = [
   {
     valor: 'columnas',
@@ -141,7 +145,7 @@ const PROGRAMAS: readonly Opcion<Programa>[] = [
   {
     valor: 'lecturas',
     rotulo: 'Lee lo que digas',
-    pone: { tipo: 'leer-estos', elementos: 64, indices: [3, 5, 35, 10, 5] },
+    pone: { tipo: 'leer-estos', elementos: ELEMENTOS, indices: DE_MUESTRA },
   },
 ];
 
@@ -166,8 +170,6 @@ function nombreDelPrograma(mesa: Mesa): string {
   }
 }
 
-/** Los elementos de la lista que se pueden pedir y cuántas lecturas caben. */
-const ELEMENTOS = 64;
 const LECTURAS = 40;
 
 function leerLecturas(escrito: string): readonly number[] | { readonly error: string } {
@@ -209,7 +211,7 @@ export const ajustes: readonly Ajuste<Mesa>[] = [
     disponible: (mesa) => programaDe(mesa).tipo === 'leer-estos',
     leer: (mesa) => {
       const programa = programaDe(mesa);
-      return programa.tipo === 'leer-estos' ? programa.indices.join(' ') : '';
+      return (programa.tipo === 'leer-estos' ? programa.indices : DE_MUESTRA).join(' ');
     },
     poner: (mesa, escrito) => {
       const indices = leerLecturas(escrito);

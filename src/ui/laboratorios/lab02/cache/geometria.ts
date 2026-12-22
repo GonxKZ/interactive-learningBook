@@ -329,6 +329,8 @@ export interface NivelDibujado {
   readonly nombre: string;
   readonly dentro: number;
   readonly caben: number;
+  /** Lo que ha contestado en este acceso. `null` si no se le ha preguntado, o si aún no se sabe. */
+  readonly contesta: 'acierto' | 'fallo' | null;
   readonly conjuntos: readonly ConjuntoDibujado[];
   /** Si no salen todos los conjuntos, la caché entera en pequeño. */
   readonly plano: Plano | null;
@@ -399,9 +401,11 @@ export function nivelesDe(calle: Calle): readonly NivelDibujado[] {
         sinRepetir(todos ? existen : [...delPrograma, ...existen]).length,
       dentro: estado.reduce((suma, { vias }) => suma + vias.filter((via) => via !== null).length, 0),
       caben: total * geometria.vias,
+      contesta: contesta ? ((carril.enCurso ?? carril.ultimo)?.desde === nivel ? 'acierto' : 'fallo') : null,
       plano: todos ? null : planoDe(geometria, estado),
       conjuntos: sinRepetir(todos ? existen : [...delPrograma, ...existen]).map((conjunto) => {
-        const buscado = partida?.conjunto === conjunto;
+        // A la L2 no se le pregunta hasta que la L1d ha dicho que no.
+        const buscado = partida?.conjunto === conjunto && (nivel === 0 || contesta);
         const proxima = proximaVia(configurado.cache, carril.cache, nivel, conjunto);
         const leToca = proxima?.criterio === 'libre' || proxima?.criterio === 'azar' ? null : proxima?.via;
         return {

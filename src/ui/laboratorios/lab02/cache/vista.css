@@ -25,7 +25,7 @@
     display: flex;
     flex: 0 1 auto;
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
     min-block-size: 0;
     min-inline-size: 0;
   }
@@ -217,6 +217,7 @@
     grid-template-columns: repeat(var(--partes), minmax(max-content, 1fr));
     gap: 2px 5px;
     font-size: var(--rotulo);
+    line-height: 1.1;
   }
 
   .cache-direccion[data-vacia] {
@@ -285,7 +286,11 @@
     display: grid;
     grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
     flex: 0 1 auto;
-    min-block-size: calc(1.2em + var(--a-la-vista, 1.25) * var(--fila));
+    min-block-size: calc(1.2em + var(--a-la-vista, 1) * var(--fila));
+  }
+
+  .cache-nivel {
+    --a-la-vista: var(--filas-a-la-vista);
   }
 
   .cache-nivel:not([data-nivel='1']) {
@@ -309,6 +314,10 @@
     flex: 0 1000 auto;
     gap: 4px;
     min-block-size: calc(1.2em + var(--fila));
+  }
+
+  .cache-abajo:has(.cache-nombres) {
+    min-block-size: calc(2.4em + var(--fila));
   }
 
   .cache-abajo[data-con-gemela] {
@@ -677,6 +686,10 @@
     .cache-calle[data-parejas] {
       --cifra: min(0.875rem, calc((50cqi - var(--canto) / 2 - var(--puesto)) / var(--columnas) * 0.5));
       --puesto: 24px;
+    }
+
+    .cache-calle[data-parejas] .cache-nivel {
+      --a-la-vista: var(--parejas-a-la-vista);
     }
 
     .cache-calle[data-parejas] :is(.cache-vias, .cache-camino) {

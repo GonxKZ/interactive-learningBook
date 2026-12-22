@@ -360,7 +360,7 @@ function PlanoDeLaCache({ plano: { columnas, filas, llenos } }: { readonly plano
 
 function Nivel({ nivel, ...calle }: DeCalle & { readonly nivel: NivelDibujado }) {
   const { regla, pieza } = calle;
-  const { id, nombre, dentro, caben, conjuntos, plano } = nivel;
+  const { id, nombre, dentro, caben, contesta, conjuntos, plano, renglones } = nivel;
   const buscado = conjuntos.findIndex((conjunto) => conjunto.buscado);
   const ventana = useALaVista(`${buscado} ${dentro}`);
   const columna = columnaPedida(calle.calle, regla);
@@ -371,7 +371,8 @@ function Nivel({ nivel, ...calle }: DeCalle & { readonly nivel: NivelDibujado })
       data-nivel={nivel.nivel + 1}
       data-con-plano={puesto(plano !== null)}
       style={medidas({
-        '--a-la-vista': Math.min(nivel.renglones, nivel.nivel === 0 ? 2.5 : 1.5),
+        '--filas-a-la-vista': Math.min(renglones, nivel.nivel === 0 ? 2 : 1),
+        '--parejas-a-la-vista': Math.min(Math.ceil(renglones / 2), nivel.nivel === 0 ? 2 : 1),
         '--filas': plano?.filas ?? 0,
       })}
       {...pieza(id)}
@@ -394,6 +395,7 @@ function Nivel({ nivel, ...calle }: DeCalle & { readonly nivel: NivelDibujado })
           )
         ) : (
           <span>
+            {contesta !== null && nivel.nivel > 0 && `${contesta} · `}
             {numeroEscrito(dentro)} de {contar(caben, 'línea')}
           </span>
         )}

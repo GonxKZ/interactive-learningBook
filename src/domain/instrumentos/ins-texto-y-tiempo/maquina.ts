@@ -132,7 +132,6 @@ export type Final =
   | { readonly clase: 'no-compila'; readonly errores: readonly ErrorDeCompilacion[] };
 
 export type SucesoDeMaquina =
-  | { readonly clase: 'arranca'; readonly objetos: readonly number[] }
   | {
       readonly clase: 'entra';
       readonly llamada: number;
@@ -542,26 +541,61 @@ class Borrador {
 
   // Objetos con nombre
 
-  /** Crea los objetos automáticos de un bloque al entrar en él. */
-  crearAutomaticos(camino: string, llamada: number): Record<string, number> {
+  /** Crea los objetos automáticos de un bloque al entrar en él, salvo los que ya estuvieran. */
+  crearAutomaticos(
+    camino: string,
+    llamada: number,
+    {
+      yaEstan = {},
+      desde = this.paso,
+    }: { readonly yaEstan?: Marco['locales']; readonly desde?: number } = {},
+  ): Record<string, number> {
     const creados: Record<string, number> = {};
     for (const declaracion of this.maquina.analisis.declaraciones) {
       if (
         declaracion.bloque !== camino ||
         declaracion.lugar !== 'bloque' ||
-        declaracion.duracion !== 'automatica'
+        declaracion.duracion !== 'automatica' ||
+        declaracion.id in yaEstan
       )
         continue;
-      creados[declaracion.id] = this.crearConNombre(declaracion, llamada, this.lenguaje === 'c');
+      creados[declaracion.id] = this.crearConNombre(declaracion, llamada, {
+        conVida: this.lenguaje === 'c',
+        desde,
+      });
     }
     return creados;
+  }
+
+  /**
+   * El programa ha crecido por dentro de una función que ya se está ejecutando. Lo que se acaba de declarar tiene
+   * sitio desde que se entró en ella, como si siempre hubiera estado escrito.
+   */
+  completarFuncion(): void {
+    const marco = this.marcos.at(-1);
+    const [bloque, ...dentro] = marco?.bloques ?? [];
+    const llamada = this.llamadas.find(({ id }) => id === marco?.llamada);
+    if (marco === undefined || bloque === undefined || llamada === undefined) return;
+    const creados = this.crearAutomaticos(bloque.camino, llamada.id, {
+      yaEstan: marco.locales,
+      desde: llamada.desde,
+    });
+    const objetos = [...bloque.objetos, ...Object.values(creados)];
+    this.cambiarMarco((actual) => ({
+      ...actual,
+      locales: { ...actual.locales, ...creados },
+      bloques: [{ ...bloque, objetos }, ...dentro],
+    }));
   }
 
   crearConNombre(
     declaracion: DeclaracionAnalizada,
     llamada: number | null,
-    conVida: boolean,
-    valor: Valor | null = null,
+    {
+      conVida,
+      valor = null,
+      desde = this.paso,
+    }: { readonly conVida: boolean; readonly valor?: Valor | null; readonly desde?: number },
   ): number {
     const sentencia = sentenciaEn(this.maquina.programa, declaracion.id);
     const cuantos =
@@ -577,9 +611,9 @@ class Borrador {
       creadoEn: null,
       dentroDe: null,
       bytes: cuantos ?? tamanoDe(tipo),
-      sitio: { desde: this.paso, hasta: null },
-      vida: conVida ? { desde: this.paso, hasta: null } : null,
-      valores: [{ paso: this.paso, valor }],
+      sitio: { desde, hasta: null },
+      vida: conVida ? { desde, hasta: null } : null,
+      valores: [{ paso: desde, valor }],
     });
   }
 
@@ -747,12 +781,10 @@ export function arrancar(programa: Programa): Maquina {
       const constante = inicial === null || declaracion.inicializacion === 'constante';
       const valor =
         inicial !== null && constante ? borrador.evaluar(inicial, declaracion.id) : cero(declaracion.tipo);
-      const id = borrador.crearConNombre(
-        declaracion,
-        null,
-        constante,
-        valor === null ? null : borrador.convertirA(valor, declaracion.tipo),
-      );
+      const id = borrador.crearConNombre(declaracion, null, {
+        conVida: constante,
+        valor: valor === null ? null : borrador.convertirA(valor, declaracion.tipo),
+      });
       borrador.estaticos[declaracion.id] = id;
       if (!constante && declaracion.lugar === 'archivo') dinamicas.push(declaracion);
     }
@@ -771,6 +803,15 @@ export function arrancar(programa: Programa): Maquina {
     lineaDeLlamada: null,
     guion: null,
   });
+  return borrador.cerrar().maquina;
+}
+
+/** La misma ejecución con el programa más largo: quien lee ha escrito algo detrás de lo que había. */
+export function ampliar(maquina: Maquina, programa: Programa): Maquina {
+  const analisis = analizar(programa);
+  const nombres = nombresPorSentencia(analisis);
+  const borrador = new Borrador({ ...maquina, programa, analisis, nombres }, maquina.paso);
+  borrador.completarFuncion();
   return borrador.cerrar().maquina;
 }
 
@@ -806,7 +847,8 @@ function cuerpoDe(
   programa: Programa,
   camino: string,
 ): { readonly cuerpo: readonly Sentencia[]; readonly abierto: boolean } {
-  if (!camino.includes('/')) return { cuerpo: buscarFuncion(programa, camino)?.cuerpo ?? [], abierto: false };
+  const funcion = buscarFuncion(programa, camino);
+  if (funcion !== undefined) return { cuerpo: funcion.cuerpo, abierto: funcion.abierta };
   const bloque = sentenciaEn(programa, camino);
   return bloque?.clase === 'bloque'
     ? { cuerpo: bloque.cuerpo, abierto: bloque.abierto }
@@ -871,12 +913,10 @@ function entrar(borrador: Borrador, marco: Marco): void {
   funcion?.parametros.forEach((parametro, indice) => {
     const declaracion = borrador.declaracion(`${marco.funcion}/p${indice}`);
     const valor = marco.argumentos[indice] ?? null;
-    parametros[declaracion.id] = borrador.crearConNombre(
-      declaracion,
-      id,
-      true,
-      valor === null ? null : borrador.convertirA(valor, parametro.tipo),
-    );
+    parametros[declaracion.id] = borrador.crearConNombre(declaracion, id, {
+      conVida: true,
+      valor: valor === null ? null : borrador.convertirA(valor, parametro.tipo),
+    });
   });
   const automaticos = borrador.crearAutomaticos(marco.funcion, id);
   const nacen = [...Object.values(parametros), ...Object.values(automaticos)];

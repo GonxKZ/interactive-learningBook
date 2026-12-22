@@ -436,8 +436,8 @@ class Escritor {
     const apertura = this.numero;
     this.terminar();
     this.cuerpo(funcion.cuerpo, funcion.nombre, 1);
-    this.bloques[funcion.nombre] = { apertura, cierre: this.numero };
-    this.linea('}');
+    this.bloques[funcion.nombre] = { apertura, cierre: funcion.abierta ? null : this.numero };
+    if (!funcion.abierta) this.linea('}');
   }
 
   faro(): LineasDeFaro {
@@ -499,6 +499,21 @@ export function escribir(de: Programa): Texto {
     faro,
     ultima: escritor.lineas.length,
   };
+}
+
+/** Las líneas en las que puede pasar algo: se ejecutan o declaran un nombre. Las demás son andamio. */
+export function lineasVivas({
+  sentencias: porCamino,
+  bloques,
+  declaradores,
+  faro,
+}: Texto): ReadonlySet<number> {
+  const deBloques = Object.values(bloques).flatMap(({ apertura, cierre }) =>
+    cierre === null ? [apertura] : [apertura, cierre],
+  );
+  const deNombres = Object.values(declaradores).map(({ linea }) => linea);
+  const deFaro = faro === null ? [] : Object.values(faro);
+  return new Set([...Object.values(porCamino), ...deBloques, ...deNombres, ...deFaro]);
 }
 
 /** Las líneas como texto corrido, para compilarlas o compararlas. */

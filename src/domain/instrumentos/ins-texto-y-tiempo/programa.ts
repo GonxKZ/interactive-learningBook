@@ -96,6 +96,8 @@ export interface Funcion {
   readonly cuerpo: readonly Sentencia[];
   /** Escrita con `static`: su nombre tiene enlace interno. */
   readonly interna: boolean;
+  /** Como un bloque abierto: aún no se ha escrito su llave de cierre. */
+  readonly abierta: boolean;
 }
 
 export type ElementoDeArchivo =
@@ -194,10 +196,17 @@ export const funcion = (
   devuelve: TipoDevuelto,
   parametros: readonly Parametro[],
   cuerpo: readonly Sentencia[],
-  opciones: { readonly interna?: boolean } = {},
+  opciones: { readonly interna?: boolean; readonly abierta?: boolean } = {},
 ): ElementoDeArchivo => ({
   clase: 'funcion',
-  funcion: { nombre: de, devuelve, parametros, cuerpo, interna: opciones.interna ?? false },
+  funcion: {
+    nombre: de,
+    devuelve,
+    parametros,
+    cuerpo,
+    interna: opciones.interna ?? false,
+    abierta: opciones.abierta ?? false,
+  },
 });
 
 export const programa = (lenguaje: Lenguaje, elementos: readonly ElementoDeArchivo[]): Programa => ({

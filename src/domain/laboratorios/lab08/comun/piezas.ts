@@ -86,19 +86,27 @@ export function lineasDeTramos(tramos: readonly Tramo[], bytesPorLinea: number):
   return [...lineas].sort((una, otra) => una - otra);
 }
 
+/** Las de cada estado se calculan una vez: al examinarlo se pregunta por ellas en cada línea. */
+const LINEAS_VISIBLES = new WeakMap<object, readonly number[]>();
+
 /** Las líneas que se enseñan: todas las que ocupa la estructura o, si son muchas, las ya pisadas. */
 function lineasVisibles<Datos, Operacion, Paso, Resultado>(
   suelo: Suelo<Datos, Operacion, Paso, Resultado>,
-  { datos, geometria, cache, medida }: Marcha<Datos, Operacion, Paso, Resultado>,
+  marcha: Marcha<Datos, Operacion, Paso, Resultado>,
 ): readonly number[] {
+  const guardadas = LINEAS_VISIBLES.get(marcha);
+  if (guardadas !== undefined) return guardadas;
+  const { datos, geometria, cache, medida } = marcha;
   const { bytesPorLinea } = geometria;
   const ocupadas = lineasDeTramos(suelo.ocupa(datos), bytesPorLinea);
   const pisadas = [
     ...cache.niveles[0].vistas.map((linea) => linea * bytesPorLinea),
     ...lineasTocadas(medida.traza, bytesPorLinea).map((linea) => linea * bytesPorLinea),
   ];
-  const visibles = ocupadas.length <= LINEAS_A_LA_VISTA ? [...ocupadas, ...pisadas] : pisadas;
-  return [...new Set(visibles)].sort((una, otra) => una - otra);
+  const todas = ocupadas.length <= LINEAS_A_LA_VISTA ? [...ocupadas, ...pisadas] : pisadas;
+  const visibles = [...new Set(todas)].sort((una, otra) => una - otra);
+  LINEAS_VISIBLES.set(marcha, visibles);
+  return visibles;
 }
 
 const NOMBRE_DE_CLASE: Readonly<Record<Exclude<ClaseDeFallo, 'inclusion'>, string>> = {
@@ -333,7 +341,9 @@ export function examinarComun<Datos, Operacion, Paso, Resultado>(
   if (id === 'memoria') return examinarMemoria(suelo, marcha);
   const contador = IDS_DE_CONTADORES.find((uno) => id === `cuentas/${uno}`);
   if (contador !== undefined) return examinarContador(marcha, contador);
-  const linea = Number.parseInt(PATRON_DE_LINEA.exec(id)?.[1] ?? '', 16);
+  const direccion = PATRON_DE_LINEA.exec(id)?.[1];
+  if (direccion === undefined) return null;
+  const linea = Number.parseInt(direccion, 16);
   return lineasVisibles(suelo, marcha).includes(linea) && piezaDeLinea(linea) === id
     ? examinarLinea(suelo, marcha, linea)
     : null;

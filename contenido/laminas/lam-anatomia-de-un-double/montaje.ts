@@ -6,6 +6,8 @@
  * de una potencia de dos a la siguiente con una bola donde cae el número. Todo lo que se lee lo calculan las funciones
  * de `src/domain/numeros`, las mismas de los instrumentos del capítulo.
  */
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Impreso, Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import {
   binary64,
@@ -18,7 +20,18 @@ import {
 import { enSuperindice, escribir, negar, potenciaDeDos } from '#dominio/numeros/racional.ts';
 
 /** Hasta dónde se ha leído. Cada paso enseña algo que antes estaba recogido. */
-export const LECTURA = { nada: 0, signo: 1, exponente: 2, sesgo: 3, ventana: 4, oculto: 5, todo: 6 } as const;
+export const LECTURA = {
+  nada: 0,
+  signo: 1,
+  exponente: 2,
+  sesgo: 3,
+  ventana: 4,
+  oculto: 5,
+  fraccion: 6,
+  /** La bola, puesta en la regla. */
+  sitio: 7,
+  todo: 8,
+} as const;
 
 export interface Estado {
   /** Los 64 bits, leídos como un entero sin signo. */
@@ -31,9 +44,9 @@ const [UNO_Y_MEDIO, UN_DECIMO, EL_MENOR] = [0x3ff8000000000000n, 0x3fb9999999999
 
 /** Un estado por cada paso de cada recorrido de la lámina. */
 export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
-  'uno-y-medio': [0, 1, 2, 3, 4, 5, 6, 6].map((leido) => estado(UNO_Y_MEDIO, leido)),
-  'un-decimo': [0, 2, 3, 5, 6, 6, 6].map((leido) => estado(UN_DECIMO, leido)),
-  'el-menor': [0, 2, 5, 5, 6, 6].map((leido) => estado(EL_MENOR, leido)),
+  'uno-y-medio': [0, 1, 2, 3, 4, 5, 7, 8].map((leido) => estado(UNO_Y_MEDIO, leido)),
+  'un-decimo': [0, 2, 3, 5, 6, 7, 8].map((leido) => estado(UN_DECIMO, leido)),
+  'el-menor': [0, 2, 4, 5, 7, 8].map((leido) => estado(EL_MENOR, leido)),
   'los-reservados': [
     estado(0x7ff0000000000000n, LECTURA.exponente),
     estado(0x7ff0000000000000n),
@@ -43,12 +56,8 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
 };
 export const REPOSO = estado(UNO_Y_MEDIO);
 
-/** Cómo está en cada paso de un recorrido, contando desde 0. */
-export function estadoDelPaso(recorrido: string, paso: number): Estado {
-  const suyo = PASOS[recorrido]?.[paso];
-  if (suyo === undefined) throw new RangeError(`No hay un paso ${String(paso + 1)} en «${recorrido}»`);
-  return suyo;
-}
+export const estadoDelPaso = ((recorrido, paso) =>
+  suPaso(PASOS[suRecorrido(PASOS, recorrido)] ?? [], paso)) satisfies EstadoDelPaso<Estado>;
 
 /** Lo que hace el lector al tocar un taco. */
 export const alternar = ({ bits, leido }: Estado, bit: number): Estado => ({
@@ -280,7 +289,8 @@ function mandos({ signo, campo, exponente }: Leido, leido: number): readonly Sol
       id: 'pesa',
       pieza: 'sesgo',
       forma: 'cilindro',
-      en: [X_EXPONENTE + 4.6, seResta ? 0.24 : 2.6, Z.exponente],
+      // Levantada no llega a tapar las cifras hexadecimales de detrás.
+      en: [X_EXPONENTE + 4.6, seResta ? 0.24 : 1.2, Z.exponente],
       mide: [2.9, 1, 2.9],
       material: 'tungsteno',
       aparte: [0, 1.6, 1.4],
@@ -318,7 +328,7 @@ const VISIBLES = 24;
 /** El significando: el bit que no está guardado, la coma y lo que empieza la fracción. */
 function cifras({ oculto }: Leido, bits: bigint, leido: number): readonly Solido[] {
   const { fraccion } = bitsDe(binary64, false, bits & ~SIGNO);
-  const [conOculto, conFraccion] = [leido >= LECTURA.oculto, leido >= LECTURA.todo];
+  const [conOculto, conFraccion] = [leido >= LECTURA.oculto, leido >= LECTURA.fraccion];
   return [
     {
       id: 'bit-oculto',
@@ -360,7 +370,8 @@ const MARCAS = 16;
 
 /** La regla de una potencia de dos a la siguiente, y la bola en el sitio del número. */
 function ventana({ ventana: extremos, parte, valor, exponente }: Leido, leido: number): readonly Solido[] {
-  const [abierta, puesto] = [leido >= LECTURA.ventana, leido >= LECTURA.todo];
+  const [abierta, puesto] = [leido >= LECTURA.ventana, leido >= LECTURA.sitio];
+  const conValor = leido >= LECTURA.todo;
   const largo = abierta && extremos !== null ? REGLA.largo : 5;
   const inicio = -largo / 2;
   const x = extremos === null ? largo / 2 + 2.4 : inicio + (puesto ? parte : 0) * largo;
@@ -425,8 +436,8 @@ function ventana({ ventana: extremos, parte, valor, exponente }: Leido, leido: n
       aparte: [0, 2.6, 0],
       turno: 0.9,
     },
-    placa('placa-valor', 'valor', [0, 0, Z.ventana + 6], [17, 0.24, 2.2], puesto ? valor : '', {
-      luz: puesto ? 0.6 : 0,
+    placa('placa-valor', 'valor', [0, 0, Z.ventana + 6], [17, 0.24, 2.2], conValor ? valor : '', {
+      luz: conValor ? 0.6 : 0,
       aparte: [0, 1.2, 1.4],
       turno: 0.95,
     }),

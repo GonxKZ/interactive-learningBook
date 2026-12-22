@@ -5,6 +5,8 @@
  * 0 al 8, y de cada clavija sale una aguja que señala su sitio. En el hueco del cero, las clavijas de los
  * subnormales están hundidas hasta que el formato las admite.
  */
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 export interface Estado {
@@ -16,6 +18,10 @@ export interface Estado {
   readonly guardado: boolean;
   /** Si se está enseñando la resta de 0,625 y 0,5. */
   readonly resta: boolean;
+  /** Lo que se ha contado ya: los números sueltos, las bandejas en las que van o también lo que los separa. */
+  readonly visto: 'numeros' | 'bandejas' | 'todo';
+  /** Si se está mirando el cero. */
+  readonly cero: boolean;
 }
 
 const MAYOR = 7;
@@ -53,19 +59,31 @@ export function guardar(dato: number, modo: Estado['modo']): number {
   return elegido.valor > MAYOR ? Infinity : elegido.valor;
 }
 
-const quieto = (modo: Estado['modo']): Estado => ({ modo, dato: null, guardado: false, resta: false });
-const restando = (modo: Estado['modo']): Estado => ({ modo, dato: 0.125, guardado: true, resta: true });
+const quieto = (modo: Estado['modo'], visto: Estado['visto'] = 'todo'): Estado => ({
+  modo,
+  dato: null,
+  guardado: false,
+  resta: false,
+  visto,
+  cero: false,
+});
+const restando = (modo: Estado['modo']): Estado => ({
+  ...quieto(modo),
+  dato: 0.125,
+  guardado: true,
+  resta: true,
+});
 const con = (dato: number, guardado: boolean): Estado => ({ ...quieto('gradual'), dato, guardado });
 
 /** Un estado por cada paso de cada recorrido de la lámina. */
 export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   'llenar-el-hueco': [
-    quieto('a-cero'),
-    quieto('a-cero'),
+    quieto('a-cero', 'numeros'),
+    quieto('a-cero', 'bandejas'),
     quieto('a-cero'),
     restando('a-cero'),
     quieto('gradual'),
-    quieto('gradual'),
+    { ...quieto('gradual'), cero: true },
     restando('gradual'),
   ],
   'guardar-tres-coma-dos': [con(3.2, false), con(3.2, true), con(6.5, false), con(6.5, true)],
@@ -73,12 +91,8 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
 };
 export const REPOSO = quieto('gradual');
 
-/** Cómo está en cada paso de un recorrido, contando desde 0. */
-export function estadoDelPaso(recorrido: string, paso: number): Estado {
-  const suyo = PASOS[recorrido]?.[paso];
-  if (suyo === undefined) throw new RangeError(`No hay un paso ${String(paso + 1)} en «${recorrido}»`);
-  return suyo;
-}
+export const estadoDelPaso = ((recorrido, paso) =>
+  suPaso(PASOS[suRecorrido(PASOS, recorrido)] ?? [], paso)) satisfies EstadoDelPaso<Estado>;
 
 export const escrito = (valor: number): string =>
   valor === Infinity ? '∞' : String(valor).replace('.', ',').replace('-', '−');
@@ -187,7 +201,12 @@ const LA_RECTA: readonly Solido[] = [
   },
 ];
 
-const bandeja = (exponente: (typeof VENTANAS)[number], cual: number): readonly Solido[] => {
+const bandeja = (
+  exponente: (typeof VENTANAS)[number],
+  cual: number,
+  visto: Estado['visto'],
+): readonly Solido[] => {
+  const [conRotulo, conCalibre] = [visto !== 'numeros', visto === 'todo'];
   const [desde, hasta] = [2 ** exponente, 2 ** (exponente + 1)];
   const ancho = (hasta - desde) * POR_UNIDAD;
   const separacion = desde / CIFRAS;
@@ -204,21 +223,24 @@ const bandeja = (exponente: (typeof VENTANAS)[number], cual: number): readonly S
       en: [x, 0, Z.bandejas],
       mide: [ancho - 0.06, BANDEJA.alto, BANDEJA.fondo],
       material: 'carton',
-      tono: cual % 2 === 0 ? 0.35 : -0.35,
+      tono: conRotulo ? (cual % 2 === 0 ? 0.35 : -0.35) : 0,
       aparte: [0, 0.6 + ESCALON * cual, 0],
       turno: 0.2 + 0.1 * cual,
-      impresos: [{ texto: rotulo, en: [0, 2.2], cuerpo: cuerpoPara(rotulo, ancho, 0.75) }],
+      impresos: conRotulo ? [{ texto: rotulo, en: [0, 2.2], cuerpo: cuerpoPara(rotulo, ancho, 0.75) }] : [],
     },
     {
       id: `calibre-${String(cual)}`,
       pieza: 'separacion',
       forma: 'caja',
       en: [xDe(desde) + paso / 2, BANDEJA.alto + CLAVIJA.alto + 0.1, Z.bandejas - 1],
-      mide: [paso, 0.12, 0.7],
+      // Hasta que se habla de él, es una mota entre las dos clavijas.
+      mide: conCalibre ? [paso, 0.12, 0.7] : [0.04, 0.02, 0.04],
       material: 'cobre',
       aparte: [0, 2.6 + ESCALON * cual, 0],
       turno: 0.1,
-      impresos: [{ texto, en: [0, 0], cuerpo: cuerpoPara(texto, paso, 0.5), letra: 'codigo' }],
+      impresos: conCalibre
+        ? [{ texto, en: [0, 0], cuerpo: cuerpoPara(texto, paso, 0.5), letra: 'codigo' }]
+        : [],
     },
   ];
 };
@@ -226,9 +248,9 @@ const bandeja = (exponente: (typeof VENTANAS)[number], cual: number): readonly S
 /** Lo que vale la resta, que es la distancia entre los dos primeros números. */
 const [PRIMERO, SEGUNDO] = [0.5, 0.625] as const;
 
-function numeros({ resta }: Estado): readonly Solido[] {
+function numeros({ resta, visto }: Estado): readonly Solido[] {
   return VENTANAS.flatMap((exponente, cual) => [
-    ...bandeja(exponente, cual),
+    ...bandeja(exponente, cual, visto),
     ...numerosDe(exponente).flatMap((numero) =>
       clavar({
         id: `${String(cual)}-${String(numero.fraccion)}`,
@@ -245,7 +267,7 @@ function numeros({ resta }: Estado): readonly Solido[] {
   ]);
 }
 
-function hueco({ modo }: Estado): readonly Solido[] {
+function hueco({ modo, cero }: Estado): readonly Solido[] {
   const ancho = PRIMERO * POR_UNIDAD;
   const separacion = 2 ** VENTANAS[0] / CIFRAS;
   const vacio = modo === 'a-cero';
@@ -269,7 +291,7 @@ function hueco({ modo }: Estado): readonly Solido[] {
       numero: EL_CERO,
       separacion,
       hundida: false,
-      luz: 0,
+      luz: cero ? 1 : 0,
       turno: 0.75,
       puesto: 0,
     }),

@@ -249,12 +249,12 @@ const lamina: Lamina = {
       pasos: [
         { pieza: 'palabra', texto: 'Hay 63 ceros y un 1 al final.' },
         { pieza: 'exponente', texto: 'El campo está todo a ceros. Es uno de los dos valores reservados.' },
-        { pieza: 'oculto', texto: 'En ese caso, delante de la coma va un 0.' },
         {
           pieza: 'ventana',
           texto:
             'Con el campo a ceros no se quita el sesgo. El exponente es −1022, el mismo que con el campo a 1, y el trozo de recta va del 0 a 2⁻¹⁰²².',
         },
+        { pieza: 'oculto', texto: 'Delante de la coma va un 0, y no el 1 de los números normales.' },
         { pieza: 'ultimo-bit', texto: 'El único 1 está en el bit que menos pesa. Vale 2⁻¹⁰⁷⁴.' },
         { pieza: 'valor', texto: 'Es el menor `double` mayor que 0. Su mitad ya no se puede guardar.' },
       ],

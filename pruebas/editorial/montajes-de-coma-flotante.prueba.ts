@@ -96,11 +96,12 @@ describe.each(LAMINAS)('el montaje de %s', (_, lamina, recorridos, pasos, dibuja
     expect(new Set(primero).size).toBe(primero.length);
     for (const ids of demas) expect(ids).toEqual(primero);
   });
-  it('dice cómo está en cada paso, y en todos los recorridos cambia algo', () => {
+  it('en cada paso cambia algo del anterior, y pedir uno de más es un error', () => {
     for (const { id, pasos: contados } of lamina.recorridos) {
       const dibujos = contados.map((_uno, paso) => JSON.stringify(dibujar(id, paso)));
-      expect(new Set(dibujos).size, id).toBeGreaterThan(1);
-      expect(() => dibujar(id, contados.length)).toThrow('No hay un paso');
+      const quietos = dibujos.flatMap((dibujo, paso) => (dibujo === dibujos[paso - 1] ? [paso + 1] : []));
+      expect(quietos, id).toEqual([]);
+      expect(() => dibujar(id, contados.length)).toThrow('no conoce el paso');
     }
     expect(() => dibujar('otro', 0)).toThrow('«otro»');
   });
@@ -226,13 +227,13 @@ describe('un double abierto', () => {
       ['+', '1023', '0', '', '', ''],
       ['+', '1023', '0', '2⁰ / 1', '', ''],
       ['+', '1023', '0', '2⁰ / 1', '1', ''],
-      ['+', '1023', '0', '2⁰ / 1', '1', '1,5'],
+      ['+', '1023', '0', '2⁰ / 1', '1', ''],
       ['+', '1023', '0', '2⁰ / 1', '1', '1,5'],
     ]);
   });
   it('la pesa del sesgo baja al plato al restarla', () => {
     const altura = (leido: number): number => solido(montaje({ ...REPOSO, leido }), 'pesa').en[1];
-    expect(altura(LECTURA.exponente)).toBeGreaterThan(2);
+    expect(altura(LECTURA.exponente)).toBeGreaterThan(1);
     expect(altura(LECTURA.sesgo)).toBeCloseTo(0.24);
   });
   it.each([

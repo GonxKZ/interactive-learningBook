@@ -252,7 +252,9 @@ export class DiseccionViva extends HTMLElement {
     const leidoHasta = nota.scrollTop;
     nota.style.width = `${Math.min(width, rem(36), document.documentElement.clientWidth - 2 * MARGEN)}px`;
     nota.style.maxHeight = 'none';
-    const { width: anchoPreferido, height: altoNatural } = nota.getBoundingClientRect();
+    // Se está desplegando, y lo que ocupa girada en la ventana no es lo que mide. Va redondeado, y de ahí el píxel.
+    const anchoPreferido = nota.offsetWidth;
+    const altoNatural = nota.offsetHeight + 1;
     const reservaArriba = Number.isFinite(reserva) ? reserva : 0;
     const sitio = dondeCae(
       { bloque: cajaDe([this]), pieza: this.#sinTapar(pieza, trozo, reservaArriba + MARGEN) },

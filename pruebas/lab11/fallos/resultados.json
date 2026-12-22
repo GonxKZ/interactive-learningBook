@@ -131,5 +131,48 @@
         "peorLittle": 0
       }
     }
+  ],
+  "semillasPorLeccion": 500,
+  "lecciones": [
+    {
+      "escena": "la-cola-que-no-para-de-crecer",
+      "dice": "con la cola sin límite se atiende a menos clientes",
+      "seCumple": 83,
+      "empatan": 1.6,
+      "alReves": 15.4,
+      "medias": [29.3, 41.2]
+    },
+    {
+      "escena": "la-avalancha-de-reintentos",
+      "dice": "reintentar en el acto deja a más clientes sin respuesta",
+      "seCumple": 64.8,
+      "empatan": 32,
+      "alReves": 3.2,
+      "medias": [10.8, 2.4]
+    },
+    {
+      "escena": "saltan-los-plomos",
+      "dice": "sin cortacircuitos se cobran más compras",
+      "seCumple": 100,
+      "empatan": 0,
+      "alReves": 0,
+      "medias": [30, 12.3]
+    },
+    {
+      "escena": "saltan-los-plomos",
+      "dice": "sin cortacircuitos la consulta más lenta tarda más, en milisegundos",
+      "seCumple": 100,
+      "empatan": 0,
+      "alReves": 0,
+      "medias": [466, 69.3]
+    },
+    {
+      "escena": "solo-se-hunde-un-compartimento",
+      "dice": "con los hilos para todo la consulta más lenta tarda más, en milisegundos",
+      "seCumple": 92.4,
+      "empatan": 7.6,
+      "alReves": 0,
+      "medias": [399.3, 41.6]
+    }
   ]
 }

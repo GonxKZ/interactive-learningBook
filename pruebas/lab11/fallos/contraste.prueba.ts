@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { COLAS, SEMILLA, exacto, medirCola } from './colas.ts';
 import type { Medida } from './colas.ts';
+import { LECCIONES, hacerBalance } from './lecciones.ts';
 
 const medida = z.object({ media: z.number(), error: z.number() });
 const resultados = z
@@ -19,6 +20,10 @@ const resultados = z
         nombre: z.string(),
         medido: z.object({ dentro: medida, rechazados: medida, peorLittle: z.number() }),
       }),
+    ),
+    semillasPorLeccion: z.number().min(500),
+    lecciones: z.array(
+      z.object({ escena: z.string(), dice: z.string(), seCumple: z.number(), alReves: z.number() }),
     ),
   })
   .parse(JSON.parse(readFileSync(new URL('resultados.json', import.meta.url), 'utf8')));
@@ -67,6 +72,17 @@ describe('la versión corta, con el motor de ahora', () => {
       expect(medido.peorLittle).toBe(0);
     },
   );
+});
+
+describe('lo que enseña cada escena no depende de la semilla', () => {
+  it.each(LECCIONES)('$escena: $dice', { timeout: 60_000 }, (leccion) => {
+    const guardada = resultados.lecciones.find(({ dice }) => dice === leccion.dice);
+    expect(guardada?.seCumple).toBeGreaterThan(60);
+    expect(guardada?.alReves).toBeLessThan(20);
+    const { medias, seCumple, alReves } = hacerBalance(leccion, 60);
+    expect(seCumple).toBeGreaterThan(2 * alReves);
+    expect(medias[0] > medias[1]).toBe(leccion.laPrimeraDa === 'más');
+  });
 });
 
 describe('las fórmulas', () => {

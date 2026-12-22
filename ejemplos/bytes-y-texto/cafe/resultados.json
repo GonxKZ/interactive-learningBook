@@ -1,0 +1,76 @@
+{
+  "id": "bytes-y-texto/cafe",
+  "huella": "8bfccfc1acd9a5e5cfe67b91c12625657e83d0214da871f429f65b02d33d6e62",
+  "huellas": {
+    "manifiesto": "eaee109933796373a84beb351518575b19f97a24c2bb4e4f8712026442198cf9",
+    "archivos": [
+      {
+        "nombre": "nota.txt",
+        "huella": "850f7dc43910ff890f8879c0ed26fe697c93a067ad93a7d50f466a7028a9bf4e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T06:04:27.746Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "wc -c nota.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5 nota.txt\n",
+      "errores": ""
+    },
+    {
+      "id": "ver",
+      "orden": "xxd nota.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00000000: 6361 66c3 a9                             caf..\n",
+      "errores": ""
+    },
+    {
+      "id": "romper",
+      "orden": "iconv -f ISO-8859-1 -t UTF-8 nota.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cafÃ©",
+      "errores": ""
+    },
+    {
+      "id": "ver-roto",
+      "orden": "iconv -f ISO-8859-1 -t UTF-8 nota.txt | xxd",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00000000: 6361 66c3 83c2 a9                        caf....\n",
+      "errores": ""
+    },
+    {
+      "id": "romper-dos-veces",
+      "orden": "iconv -f ISO-8859-1 -t UTF-8 nota.txt | iconv -f WINDOWS-1252 -t UTF-8",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cafÃƒÂ©",
+      "errores": ""
+    },
+    {
+      "id": "arreglar",
+      "orden": "iconv -f ISO-8859-1 -t UTF-8 nota.txt > roto.txt && iconv -f UTF-8 -t ISO-8859-1 roto.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "café",
+      "errores": ""
+    },
+    {
+      "id": "arreglar-dos-veces",
+      "orden": "iconv -f ISO-8859-1 -t UTF-8 nota.txt | iconv -f WINDOWS-1252 -t UTF-8 > roto.txt && iconv -f UTF-8 -t WINDOWS-1252 roto.txt | iconv -f UTF-8 -t ISO-8859-1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "café",
+      "errores": ""
+    }
+  ]
+}

@@ -355,8 +355,7 @@ const leerUnPrograma = planificar({
 const loIndecidible = planificar({
   id: 'lo-indecidible',
   titulo: 'Lo que ninguna máquina puede decidir',
-  pregunta:
-    '¿Por qué el compilador me avisa de una variable que «puede» usarse sin valor cuando no es así, y calla ante otra que sí lee basura?',
+  pregunta: '¿Puede un compilador avisarme siempre que use una variable sin valor, y solo entonces?',
   promesa:
     'Sabrás explicar qué es una máquina de Turing, por qué ningún programa puede decidir si otro termina y por qué, según el teorema de Rice, cualquier analizador que siempre acaba tiene que avisar de más o callar de más.',
   bloques: ['A'],
@@ -449,6 +448,10 @@ const loIndecidible = planificar({
     'erickson-2018-turing-machines',
     'erickson-2018-undecidable',
     '06-1969-hoare-axiomatic-basis-computer-programming',
+    '06-2026-gcc-using-gnu-compiler-collection',
+    '09-2026-jls27',
+    '04-paper-2015-stepanov-msan-2015',
+    '04-especificacion-2024-wg14-c23-n3220',
   ],
   lecturas: ['ref-rice-1953-recursively-enumerable', 'ref-sipser-2012-theory-computation'],
   hilos: ['mini-lenguaje'],
@@ -1368,7 +1371,7 @@ const bytesYTexto = planificar({
     {
       id: 'secuencias-invalidas',
       compromiso:
-        'Qué son las secuencias UTF-8 inválidas, como la forma demasiado larga `C0 80`, y qué problemas trae aceptarlas.',
+        'Qué son las secuencias UTF-8 inválidas, como la forma demasiado larga `c0 ae`, y qué problemas trae aceptarlas.',
     },
     {
       id: 'longitud-y-normalizacion',
@@ -1420,6 +1423,13 @@ const bytesYTexto = planificar({
     'pike-thompson-1993-utf8-plan9',
     'pike-2003-utf8-history',
     'yergeau-2003-rfc3629-utf8',
+    'carter-2019-pc-assembly-language',
+    '05-1975-ritchie-c-reference-manual',
+    'slotin-2022-alg-07_alignment',
+    '09-2026-jls27',
+    '09-2017-jep-254-compact-strings',
+    '16_esp_2026_protobuf_binary_wire_encoding',
+    '06-2026-gcc-using-gnu-compiler-collection',
   ],
 });
 

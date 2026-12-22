@@ -81,7 +81,7 @@ Cuenta las NAND. Cada O exclusiva son cuatro, y van ocho. Para el acarreo hace f
 
 Este circuito de nueve NAND y 36 transistores es un <Define id="sumador">sumador</Define> completo, y con él se puede hacer una columna cualquiera de una suma.
 
-Queda la duda de Shannon, si se podría hacer con menos. El programa que buscaba la O exclusiva más pequeña sirve también aquí, con tres entradas en vez de dos y dos columnas que encontrar en vez de una. Cada hilo es ahora un número de ocho bits, uno por fila de la tabla.
+Queda la duda de si se podría hacer con menos. El programa que buscaba la O exclusiva más pequeña sirve también aquí, con tres entradas en vez de dos y dos columnas que encontrar en vez de una. Cada hilo es ahora un número de ocho bits, uno por fila de la tabla.
 
 <Codigo ejemplo="sumar-con-puertas/nueve-nand" archivo="nueve.c" />
 
@@ -359,7 +359,7 @@ Para <T id="desplazamiento-de-bits">desplazar</T>, la idea más directa es un ci
 
 <Instrumento id="ins-mesa-de-puertas" escena="desplazador" />
 
-Para 64 bits bastan seis capas, que hacen $6 \cdot 64 = 384$ multiplexores y 5376 transistores, el doble que un sumador en cascada. Y se entiende un comportamiento raro que viste con los enteros, cuando x86 desplazaba 32 lugares un número de 32 bits y lo dejaba como estaba. Un desplazador de 32 bits tiene cinco capas y solo mira cinco bits de la cantidad. En 32, que es `100000`, esos cinco son ceros.
+Para 64 bits bastan seis capas, que hacen $6 \cdot 64 = 384$ multiplexores y 5376 transistores, más del doble que un sumador en cascada. Y se entiende un comportamiento raro que viste con los enteros, cuando x86 desplazaba 32 lugares un número de 32 bits y lo dejaba como estaba. Un desplazador de 32 bits tiene cinco capas y solo mira cinco bits de la cantidad. En 32, que es `100000`, esos cinco son ceros.
 
 ## Una ALU recibe dos números y un código
 

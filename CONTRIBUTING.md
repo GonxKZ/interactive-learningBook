@@ -68,3 +68,5 @@ En un PR, las propiedades de todo el proyecto usan una semilla fija, que es su n
 ## Cómo suena el libro
 
 Todo lo que lee el lector está escrito en español natural, sin jerga y sin los rasgos que delatan un texto generado por una máquina. Vale también para los botones, los mensajes de error y las fichas de las piezas. Las reglas, con ejemplos, están en [escribir con naturalidad](docs/guias/escribir-con-naturalidad.md).
+
+Cómo tiene que ser lo que se dibuja y lo que se toca está en la [dirección visual](docs/guias/direccion-visual.md).

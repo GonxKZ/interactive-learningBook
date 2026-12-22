@@ -102,13 +102,13 @@ f(nullptr);
 template <class T> void f(T x);
 f();
   => error: Pide 1 argumento, y se le dan 0.
-  [Mirar `template <class T> void f(T x)`] Pide 1 argumento, y se le dan 0. Lo dice `[temp.deduct.general]` ¶2.
+  [Mirar `template <class T> void f(T x)`] Pide 1 argumento, y se le dan 0. Lo dice `[over.match.viable]` ¶2.
 
 extern int i;
 template <class T> void f(T x);
 f(i, i);
   => error: Pide 1 argumento, y se le dan 2.
-  [Mirar `template <class T> void f(T x)`] Pide 1 argumento, y se le dan 2. Lo dice `[temp.deduct.general]` ¶2.
+  [Mirar `template <class T> void f(T x)`] Pide 1 argumento, y se le dan 2. Lo dice `[over.match.viable]` ¶2.
 
 extern int m[2][3];
 template <class T> void f(T x);

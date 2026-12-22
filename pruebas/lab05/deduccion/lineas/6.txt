@@ -1,4 +1,35 @@
 extern int i;
+template <std::same_as<int> T> void f(T x);
+f(i);
+  => sale: void
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Comprobar `std::same_as<T, int>`] `std::same_as<T, int>`. `int` y `int` son el mismo tipo. Se cumple. Lo dice `[concepts.lang]`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+
+extern double d;
+template <std::same_as<int> T> void f(T x);
+f(d);
+  => error: Los tipos se deducen, y la plantilla no los admite. No se cumple `std::same_as<T, int>`. `double` y `int` son tipos distintos.
+  [Apoyar `T` sobre `double`] `T` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `double`.
+  [Comprobar `std::same_as<T, int>`] `std::same_as<T, int>`. `double` y `int` son tipos distintos. No se cumple. Lo dice `[concepts.lang]`.
+  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `std::same_as<T, int>`. `double` y `int` son tipos distintos. Lo dice `[temp.constr.decl]` ¶3.
+
+extern int i;
+template <std::integral... Ts> void f(Ts... xs);
+f(i, 3L);
+  => sale: void
+  [Apoyar `Ts` sobre `int`] `Ts` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `Ts` sobre `long`] `Ts` sobre `long`. El hueco se queda con lo que hay debajo: `long`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `Ts`] De `Ts` solo habla una pareja, y dice `<int, long>`.
+  [Comprobar `std::integral<Ts>`] `std::integral<Ts>`. `int` es un tipo entero. Se cumple. Lo dice `[concepts.lang]`.
+  [Escribir la función que sale] Con `Ts = <int, long>`, los parámetros quedan así: `f(int, long)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Pasar `3L`] `3L` llega a `long` tal como es.
+
+extern int i;
 extern double d;
 template <std::integral... Ts> void f(Ts... xs);
 f(i, d);
@@ -382,34 +413,3 @@ f(i, d);
   [Decidir `U`] De `U` solo habla una pareja, y dice `double`.
   [Comprobar `std::is_same_v<T, U>`] `std::is_same_v<T, U>`. `int` y `double` son tipos distintos. No se cumple. Lo dice `[meta.unary]`.
   [Descartar `template <class T, class U> void f(T a, U b)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `std::is_same_v<T, U>`. `int` y `double` son tipos distintos. Lo dice `[temp.constr.decl]` ¶3.
-
-extern int i;
-template <std::equality_comparable T> void f(T x);
-f(i);
-  => sale: void
-  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
-  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
-  [Comprobar `std::equality_comparable<T>`] `std::equality_comparable<T>`. Dos `int` se pueden comparar. Se cumple. Lo dice `[concepts.lang]`.
-  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int)`.
-  [Pasar `i`] `i` llega a `int` tal como es.
-
-extern int *p;
-template <std::equality_comparable T> void f(T x);
-f(p);
-  => sale: void
-  [Apoyar `T` sobre `int *`] `T` sobre `int *`. El hueco se queda con lo que hay debajo: `int *`. Lo dice `[temp.deduct.type]` ¶8.
-  [Decidir `T`] De `T` solo habla una pareja, y dice `int *`.
-  [Comprobar `std::equality_comparable<T>`] `std::equality_comparable<T>`. Dos `int *` se pueden comparar. Se cumple. Lo dice `[concepts.lang]`.
-  [Escribir la función que sale] Con `T = int *`, los parámetros quedan así: `f(int *)`.
-  [Pasar `p`] `p` llega a `int *` tal como es.
-
-int g(double);
-template <std::equality_comparable T> void f(T x);
-f(g);
-  => sale: void
-  [Preparar la pareja `T x` sobre `g`] Se pide un valor, y las funciones no se copian: llega un puntero, `int (*)(double)`. Lo dice `[temp.deduct.call]` ¶2.2.
-  [Apoyar `T` sobre `int (*)(double)`] `T` sobre `int (*)(double)`. El hueco se queda con lo que hay debajo: `int (*)(double)`. Lo dice `[temp.deduct.type]` ¶8.
-  [Decidir `T`] De `T` solo habla una pareja, y dice `int (*)(double)`.
-  [Comprobar `std::equality_comparable<T>`] `std::equality_comparable<T>`. Dos `int (*)(double)` se pueden comparar. Se cumple. Lo dice `[concepts.lang]`.
-  [Escribir la función que sale] Con `T = int (*)(double)`, los parámetros quedan así: `f(int (*)(double))`.
-  [Pasar `g`] `g` llega a `int (*)(double)` tal como es.

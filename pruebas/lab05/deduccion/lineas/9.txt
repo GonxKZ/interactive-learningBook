@@ -1,3 +1,17 @@
+decltype(auto) x = {1};
+  => error: Una lista entre llaves no es una expresión: no hay tipo que copiar.
+  [Leer la línea] Una lista entre llaves no es una expresión: no hay tipo que copiar. Lo dice `[dcl.type.decltype]` ¶1.
+
+extern int &&rri;
+decltype(auto) x = rri;
+  => error: `x` queda de tipo `int &&`, y `rri` es un lvalue: esa referencia no se le liga.
+  [Leer la línea] `x` queda de tipo `int &&`, y `rri` es un lvalue: esa referencia no se le liga. Lo dice `[dcl.init.ref]` ¶5.
+
+extern int i;
+i;
+  => limite: Aquí va una llamada a una plantilla, como `f(x);`, o una variable con `auto`, como `auto y = x;`.
+  [Leer la línea] Aquí va una llamada a una plantilla, como `f(x);`, o una variable con `auto`, como `auto y = x;`.
+
 extern int i;
 i + 1;
   => limite: Aquí va una llamada a una plantilla, como `f(x);`, o una variable con `auto`, como `auto y = x;`.
@@ -111,8 +125,8 @@ Caja c(a);
 template <class T> struct Caja { T valor; Caja(T); };
 Caja c(3, 4);
   => error: Pide 1 argumento, y se le dan 2.
-  [Mirar `template <class T> Caja(T)`] Pide 1 argumento, y se le dan 2. Lo dice `[temp.deduct.general]` ¶2.
-  [Mirar `template <class T> Caja(Caja<T>) -> Caja<T>`] Pide 1 argumento, y se le dan 2. Lo dice `[temp.deduct.general]` ¶2.
+  [Mirar `template <class T> Caja(T)`] Pide 1 argumento, y se le dan 2. Lo dice `[over.match.viable]` ¶2.
+  [Mirar `template <class T> Caja(Caja<T>) -> Caja<T>`] Pide 1 argumento, y se le dan 2. Lo dice `[over.match.viable]` ¶2.
   [Elegir entre las que valen] Ninguna vale, y la línea no compila. Lo dice `[over.match.general]` ¶3.
 
 template <class T> struct Caja { T valor; Caja(T); };
@@ -286,31 +300,31 @@ Caja c(3);
 template <class T> struct Par { T uno; T otro; };
 Par c{1, 2};
   => sale: Par<int>
-  [Mirar `template <class T> Par()`] Pide 0 argumentos, y se le dan 2. Lo dice `[temp.deduct.general]` ¶2.
+  [Mirar `template <class T> Par()`] Pide 0 argumentos, y se le dan 2. Lo dice `[over.match.viable]` ¶2.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] Todas las parejas que hablan de `T` dicen lo mismo: `int`.
   [Escribir la clase que sale] Con `T = int`, sale `Par<int>`.
   [Pasar `1`] `1` llega a `int` tal como es.
   [Pasar `2`] `2` llega a `int` tal como es.
-  [Mirar `template <class T> Par(Par<T>) -> Par<T>`] Pide 1 argumento, y se le dan 2. Lo dice `[temp.deduct.general]` ¶2.
+  [Mirar `template <class T> Par(Par<T>) -> Par<T>`] Pide 1 argumento, y se le dan 2. Lo dice `[over.match.viable]` ¶2.
   [Elegir entre las que valen] Se queda con la llamada `template <class T> Par(T, T) -> Par<T>`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
   [Construir `Par<int>`] La clase es `Par<int>`. No tiene constructores, y sus datos se rellenan en orden.
 
 template <class T> struct Par { T uno; T otro; };
 Par c{1, 2.0};
   => error: Pide 0 argumentos, y se le dan 2.
-  [Mirar `template <class T> Par()`] Pide 0 argumentos, y se le dan 2. Lo dice `[temp.deduct.general]` ¶2.
+  [Mirar `template <class T> Par()`] Pide 0 argumentos, y se le dan 2. Lo dice `[over.match.viable]` ¶2.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Apoyar `T` sobre `double`] `T` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` se dicen dos cosas: `int` y `double`. El compilador no busca un tipo que valga para las dos. Lo dice `[temp.deduct.type]` ¶2.
-  [Mirar `template <class T> Par(Par<T>) -> Par<T>`] Pide 1 argumento, y se le dan 2. Lo dice `[temp.deduct.general]` ¶2.
+  [Mirar `template <class T> Par(Par<T>) -> Par<T>`] Pide 1 argumento, y se le dan 2. Lo dice `[over.match.viable]` ¶2.
   [Elegir entre las que valen] Ninguna vale, y la línea no compila. Lo dice `[over.match.general]` ¶3.
 
 template <class T> struct Par { T uno; T otro; };
 Par c{1};
   => sale: Par<int>
-  [Mirar `template <class T> Par()`] Pide 0 argumentos, y se le da 1. Lo dice `[temp.deduct.general]` ¶2.
+  [Mirar `template <class T> Par()`] Pide 0 argumentos, y se le da 1. Lo dice `[over.match.viable]` ¶2.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Escribir la clase que sale] Con `T = int`, sale `Par<int>`.
@@ -323,8 +337,8 @@ Par c{1};
 template <class T> struct Par { T uno; T otro; };
 Par c{1, 2, 3};
   => error: Pide 0 argumentos, y se le dan 3.
-  [Mirar `template <class T> Par()`] Pide 0 argumentos, y se le dan 3. Lo dice `[temp.deduct.general]` ¶2.
-  [Mirar `template <class T> Par(Par<T>) -> Par<T>`] Pide 1 argumento, y se le dan 3. Lo dice `[temp.deduct.general]` ¶2.
+  [Mirar `template <class T> Par()`] Pide 0 argumentos, y se le dan 3. Lo dice `[over.match.viable]` ¶2.
+  [Mirar `template <class T> Par(Par<T>) -> Par<T>`] Pide 1 argumento, y se le dan 3. Lo dice `[over.match.viable]` ¶2.
   [Elegir entre las que valen] Ninguna vale, y la línea no compila. Lo dice `[over.match.general]` ¶3.
 
 template <class A, class B> struct Dos { Dos(A, B); };
@@ -337,14 +351,14 @@ Dos c(1, 2.5);
   [Escribir la clase que sale] Con `A = int` y `B = double`, sale `Dos<int, double>`.
   [Pasar `1`] `1` llega a `int` tal como es.
   [Pasar `2.5`] `2.5` llega a `double` tal como es.
-  [Mirar `template <class A, class B> Dos(Dos<A, B>) -> Dos<A, B>`] Pide 1 argumento, y se le dan 2. Lo dice `[temp.deduct.general]` ¶2.
+  [Mirar `template <class A, class B> Dos(Dos<A, B>) -> Dos<A, B>`] Pide 1 argumento, y se le dan 2. Lo dice `[over.match.viable]` ¶2.
   [Elegir entre las que valen] Se queda con la llamada `template <class A, class B> Dos(A, B)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
   [Construir `Dos<int, double>`] Las guías ya no cuentan. La clase es `Dos<int, double>`, y el objeto lo hace su constructor `Dos(int, double)`.
 
 template <class A, class B> struct Dos { Dos(A, B); };
 Dos c(1);
   => error: Pide 2 argumentos, y se le da 1.
-  [Mirar `template <class A, class B> Dos(A, B)`] Pide 2 argumentos, y se le da 1. Lo dice `[temp.deduct.general]` ¶2.
+  [Mirar `template <class A, class B> Dos(A, B)`] Pide 2 argumentos, y se le da 1. Lo dice `[over.match.viable]` ¶2.
   [Apoyar `Dos<A, B>` sobre `int`] `Dos<A, B>` sobre `int`. El molde pide una clase o un `enum`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class A, class B> Dos(Dos<A, B>) -> Dos<A, B>`] `template <class A, class B> Dos(Dos<A, B>) -> Dos<A, B>` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
   [Elegir entre las que valen] Ninguna vale, y la línea no compila. Lo dice `[over.match.general]` ¶3.
@@ -361,7 +375,7 @@ Dos c(p, "hola");
   [Escribir la clase que sale] Con `A = int *` y `B = const char *`, sale `Dos<int *, const char *>`.
   [Pasar `p`] `p` llega a `int *` tal como es.
   [Pasar `"hola"`] `"hola"` llega a `const char *` tal como es.
-  [Mirar `template <class A, class B> Dos(Dos<A, B>) -> Dos<A, B>`] Pide 1 argumento, y se le dan 2. Lo dice `[temp.deduct.general]` ¶2.
+  [Mirar `template <class A, class B> Dos(Dos<A, B>) -> Dos<A, B>`] Pide 1 argumento, y se le dan 2. Lo dice `[over.match.viable]` ¶2.
   [Elegir entre las que valen] Se queda con la llamada `template <class A, class B> Dos(A, B)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
   [Construir `Dos<int *, const char *>`] Las guías ya no cuentan. La clase es `Dos<int *, const char *>`, y el objeto lo hace su constructor `Dos(int *, const char *)`.
 
@@ -370,7 +384,7 @@ Vacia c;
   => sale: Vacia<int>
   [Decidir `T`] De `T` no ha dicho nada nadie, y se queda con su valor por omisión: `int`.
   [Escribir la clase que sale] Con `T = int`, sale `Vacia<int>`.
-  [Mirar `template <class T = int> Vacia(Vacia<T>) -> Vacia<T>`] Pide 1 argumento, y se le dan 0. Lo dice `[temp.deduct.general]` ¶2.
+  [Mirar `template <class T = int> Vacia(Vacia<T>) -> Vacia<T>`] Pide 1 argumento, y se le dan 0. Lo dice `[over.match.viable]` ¶2.
   [Elegir entre las que valen] Se queda con la llamada `template <class T = int> Vacia()`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
   [Construir `Vacia<int>`] Las guías ya no cuentan. La clase es `Vacia<int>`, y el objeto lo hace su constructor `Vacia()`.
 
@@ -379,7 +393,7 @@ Vacia c{};
   => sale: Vacia<int>
   [Decidir `T`] De `T` no ha dicho nada nadie, y se queda con su valor por omisión: `int`.
   [Escribir la clase que sale] Con `T = int`, sale `Vacia<int>`.
-  [Mirar `template <class T = int> Vacia(Vacia<T>) -> Vacia<T>`] Pide 1 argumento, y se le dan 0. Lo dice `[temp.deduct.general]` ¶2.
+  [Mirar `template <class T = int> Vacia(Vacia<T>) -> Vacia<T>`] Pide 1 argumento, y se le dan 0. Lo dice `[over.match.viable]` ¶2.
   [Elegir entre las que valen] Se queda con la llamada `template <class T = int> Vacia()`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
   [Construir `Vacia<int>`] Las guías ya no cuentan. La clase es `Vacia<int>`, y el objeto lo hace su constructor `Vacia()`.
 
@@ -392,51 +406,6 @@ Tupla c(1, 2.5);
   [Escribir la clase que sale] Con `Ts = <int, double>`, sale `Tupla<int, double>`.
   [Pasar `1`] `1` llega a `int` tal como es.
   [Pasar `2.5`] `2.5` llega a `double` tal como es.
-  [Mirar `template <class... Ts> Tupla(Tupla<Ts...>) -> Tupla<Ts...>`] Pide 1 argumento, y se le dan 2. Lo dice `[temp.deduct.general]` ¶2.
+  [Mirar `template <class... Ts> Tupla(Tupla<Ts...>) -> Tupla<Ts...>`] Pide 1 argumento, y se le dan 2. Lo dice `[over.match.viable]` ¶2.
   [Elegir entre las que valen] Se queda con la llamada `template <class... Ts> Tupla(Ts...)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
   [Construir `Tupla<int, double>`] Las guías ya no cuentan. La clase es `Tupla<int, double>`, y el objeto lo hace su constructor `Tupla(int, double)`.
-
-extern int i;
-template <class... Ts> struct Tupla { Tupla(Ts...); };
-Tupla c(i);
-  => sale: Tupla<int>
-  [Apoyar `Ts` sobre `int`] `Ts` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
-  [Decidir `Ts`] De `Ts` solo habla una pareja, y dice `<int>`.
-  [Escribir la clase que sale] Con `Ts = <int>`, sale `Tupla<int>`.
-  [Pasar `i`] `i` llega a `int` tal como es.
-  [Apoyar `Tupla<Ts...>` sobre `int`] `Tupla<Ts...>` sobre `int`. El molde pide una clase o un `enum`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
-  [Descartar `template <class... Ts> Tupla(Tupla<Ts...>) -> Tupla<Ts...>`] `template <class... Ts> Tupla(Tupla<Ts...>) -> Tupla<Ts...>` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
-  [Elegir entre las que valen] Se queda con la llamada `template <class... Ts> Tupla(Ts...)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
-  [Construir `Tupla<int>`] Las guías ya no cuentan. La clase es `Tupla<int>`, y el objeto lo hace su constructor `Tupla(int)`.
-
-template <class T> struct Caja { T valor; Caja(T); }; extern Caja<int> k; extern const Caja<double> kc;
-Caja c(k);
-  => sale: Caja<int>
-  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
-  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
-  [Escribir la clase que sale] Con `T = Caja<int>`, sale `Caja<Caja<int>>`.
-  [Pasar `k`] `k` llega a `Caja<int>` tal como es.
-  [Apoyar `Caja<…>` sobre `Caja<…>`] `Caja<…>` sobre `Caja<…>`. Los dos son un `Caja`. Se comparan sus argumentos.
-  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
-  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
-  [Escribir la clase que sale] Con `T = int`, sale `Caja<int>`.
-  [Pasar `k`] `k` llega a `Caja<int>` tal como es.
-  [Elegir entre las que valen] Se queda con la llamada `template <class T> Caja(Caja<T>) -> Caja<T>`. Reciben el argumento igual de bien, y esta es más concreta: su molde admite menos tipos. Lo dice `[over.match.best.general]` ¶2.5.
-  [Construir `Caja<int>`] La clase es `Caja<int>`, y el objeto se construye a partir de otro igual.
-
-template <class T> struct Caja { T valor; Caja(T); }; extern Caja<int> k; extern const Caja<double> kc;
-Caja c(kc);
-  => sale: Caja<double>
-  [Preparar la pareja `T` sobre `kc`] Se hace una copia, y la copia puede cambiarse aunque el original no: el `const` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
-  [Apoyar `T` sobre `Caja<double>`] `T` sobre `Caja<double>`. El hueco se queda con lo que hay debajo: `Caja<double>`. Lo dice `[temp.deduct.type]` ¶8.
-  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<double>`.
-  [Escribir la clase que sale] Con `T = Caja<double>`, sale `Caja<Caja<double>>`.
-  [Pasar `kc`] `kc` llega a `Caja<double>` tal como es.
-  [Preparar la pareja `Caja<T>` sobre `kc`] Se hace una copia, y la copia puede cambiarse aunque el original no: el `const` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
-  [Apoyar `Caja<…>` sobre `Caja<…>`] `Caja<…>` sobre `Caja<…>`. Los dos son un `Caja`. Se comparan sus argumentos.
-  [Apoyar `T` sobre `double`] `T` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
-  [Decidir `T`] De `T` solo habla una pareja, y dice `double`.
-  [Escribir la clase que sale] Con `T = double`, sale `Caja<double>`.
-  [Pasar `kc`] `kc` llega a `Caja<double>` tal como es.
-  [Elegir entre las que valen] Se queda con la llamada `template <class T> Caja(Caja<T>) -> Caja<T>`. Reciben el argumento igual de bien, y esta es más concreta: su molde admite menos tipos. Lo dice `[over.match.best.general]` ¶2.5.
-  [Construir `Caja<double>`] La clase es `Caja<double>`, y el objeto se construye a partir de otro igual.

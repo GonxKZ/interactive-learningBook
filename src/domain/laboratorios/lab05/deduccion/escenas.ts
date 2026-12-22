@@ -35,6 +35,12 @@ function elPrimero(final: Final<Estado>): string {
   return tipo === undefined ? 'nada' : pegado(escribirTipo(tipo));
 }
 
+/** El tipo que se copia con `decltype(auto)`. */
+function elCopiado({ estado }: Final<Estado>): string {
+  const linea = estado.actividad === 'encajar' ? estudioDe(estado).linea : null;
+  return linea?.clase === 'copia' ? pegado(escribirTipo(linea.tipo)) : 'nada';
+}
+
 /** Lo que devuelve la función elegida: en una plantilla de clase, la clase entera. */
 function loQueSale(final: Final<Estado>): string {
   const tipo = laSuya(final)?.tipo?.devuelve ?? null;
@@ -166,6 +172,28 @@ export const escenas: readonly [Escena, ...Escena[]] = [
         `${codigo(`auto = ${enElHueco(final, 'auto')}`)}, y vale para las dos. El \`const\` está escrito delante y es de las dos. El \`*\` es solo de \`p\`. Cada variable se deduce por su lado y al final tienen que haber dicho lo mismo.`,
     },
     fotogramas: [0, 2, 4, 5],
+  },
+  {
+    id: 'los-parentesis-que-cuentan',
+    titulo: 'Los paréntesis que cuentan',
+    invitacion:
+      '`decltype(auto)` no usa ningún molde: copia el tipo de lo que hay detrás del `=`. Las dos líneas se distinguen en un par de paréntesis.',
+    configuracion: encajar('extern int i;', 'decltype(auto) a = i;'),
+    comparar: {
+      rotulos: ['`decltype(auto) a = i;`', '`decltype(auto) a = (i);`'],
+      configuracion: encajar('extern int i;', 'decltype(auto) a = (i);'),
+    },
+    horizonte: 4,
+    prediccion: {
+      segun: 'las-dos-historias',
+      pregunta: '¿De qué tipo es `a` en cada línea?',
+      opciones: ['`int` en las dos', '`int&` en las dos', '`int` en la primera y `int&` en la segunda'],
+      correcta: ([una, otra]) =>
+        cual(['int int', 'int& int&', 'int int&'], `${elCopiado(una)} ${elCopiado(otra)}`),
+      explicacion: ([una, otra]) =>
+        `${codigo(elCopiado(una))} y ${codigo(elCopiado(otra))}. Un nombre a secas vale el tipo con el que se declaró. Con paréntesis ya no se pregunta por el nombre: es una expresión, y como es un lvalue lleva un \`&\`. En una función que devuelve \`decltype(auto)\`, \`return (x);\` da una referencia a una variable que está a punto de morir.`,
+    },
+    fotogramas: [0, 1, 2],
   },
   {
     id: 'la-referencia-que-lo-acepta-todo',

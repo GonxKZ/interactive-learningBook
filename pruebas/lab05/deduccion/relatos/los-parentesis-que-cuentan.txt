@@ -1,0 +1,37 @@
+Los paréntesis que cuentan
+`decltype(auto)` no usa ningún molde: copia el tipo de lo que hay detrás del `=`. Las dos líneas se distinguen en un par de paréntesis.
+
+── `decltype(auto) a = i;`
+1. [Mirar `i`] `i` es un nombre escrito sin paréntesis. Vale el tipo con el que se declaró: `int`.
+     · expresion linea
+2. [Escribir el tipo de `a`] Con `decltype(auto)` no hay molde que valga: `a` es de tipo `int`, sin quitar ni poner nada. Lo dice `[dcl.type.auto.deduct]` ¶5.
+     · variable linea
+
+linea · La línea = Compila
+  En `decltype(auto) a = i;`, `decltype(auto)` copia el tipo de lo que hay detrás del `=`, sin moldes.
+  expresion · `i` = lvalue de tipo `int`
+    `i` es un nombre escrito sin paréntesis. Vale el tipo con el que se declaró: `int`.
+  variable · La variable `a` = `int a`
+    Con `decltype(auto)` no hay molde que valga: `a` es de tipo `int`, sin quitar ni poner nada. Lo dice `[dcl.type.auto.deduct]` ¶5.
+    → necesita expresion: Su tipo es el de esta expresión.
+
+── `decltype(auto) a = (i);`
+1. [Mirar `(i)`] `(i)` es un lvalue de tipo `int`. Los lvalues llevan un `&`.
+     · expresion linea
+2. [Escribir el tipo de `a`] Con `decltype(auto)` no hay molde que valga: `a` es de tipo `int &`, sin quitar ni poner nada. Lo dice `[dcl.type.auto.deduct]` ¶5.
+     · variable linea
+
+linea · La línea = Compila
+  En `decltype(auto) a = (i);`, `decltype(auto)` copia el tipo de lo que hay detrás del `=`, sin moldes.
+  expresion · `(i)` = lvalue de tipo `int`
+    `(i)` es un lvalue de tipo `int`. Los lvalues llevan un `&`.
+  variable · La variable `a` = `int &a`
+    Con `decltype(auto)` no hay molde que valga: `a` es de tipo `int &`, sin quitar ni poner nada. Lo dice `[dcl.type.auto.deduct]` ¶5.
+    → necesita expresion: Su tipo es el de esta expresión.
+
+── La pregunta
+¿De qué tipo es `a` en cada línea?
+( ) `int` en las dos
+( ) `int&` en las dos
+(x) `int` en la primera y `int&` en la segunda
+`int` y `int&`. Un nombre a secas vale el tipo con el que se declaró. Con paréntesis ya no se pregunta por el nombre: es una expresión, y como es un lvalue lleva un `&`. En una función que devuelve `decltype(auto)`, `return (x);` da una referencia a una variable que está a punto de morir.

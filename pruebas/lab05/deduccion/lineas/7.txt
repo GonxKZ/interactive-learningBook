@@ -1,4 +1,35 @@
 extern int i;
+template <std::equality_comparable T> void f(T x);
+f(i);
+  => sale: void
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Comprobar `std::equality_comparable<T>`] `std::equality_comparable<T>`. Dos `int` se pueden comparar. Se cumple. Lo dice `[concepts.lang]`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+
+extern int *p;
+template <std::equality_comparable T> void f(T x);
+f(p);
+  => sale: void
+  [Apoyar `T` sobre `int *`] `T` sobre `int *`. El hueco se queda con lo que hay debajo: `int *`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int *`.
+  [Comprobar `std::equality_comparable<T>`] `std::equality_comparable<T>`. Dos `int *` se pueden comparar. Se cumple. Lo dice `[concepts.lang]`.
+  [Escribir la función que sale] Con `T = int *`, los parámetros quedan así: `f(int *)`.
+  [Pasar `p`] `p` llega a `int *` tal como es.
+
+int g(double);
+template <std::equality_comparable T> void f(T x);
+f(g);
+  => sale: void
+  [Preparar la pareja `T x` sobre `g`] Se pide un valor, y las funciones no se copian: llega un puntero, `int (*)(double)`. Lo dice `[temp.deduct.call]` ¶2.2.
+  [Apoyar `T` sobre `int (*)(double)`] `T` sobre `int (*)(double)`. El hueco se queda con lo que hay debajo: `int (*)(double)`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int (*)(double)`.
+  [Comprobar `std::equality_comparable<T>`] `std::equality_comparable<T>`. Dos `int (*)(double)` se pueden comparar. Se cumple. Lo dice `[concepts.lang]`.
+  [Escribir la función que sale] Con `T = int (*)(double)`, los parámetros quedan así: `f(int (*)(double))`.
+  [Pasar `g`] `g` llega a `int (*)(double)` tal como es.
+
+extern int i;
 template <std::totally_ordered T> void f(T x);
 f(i);
   => sale: void
@@ -409,30 +440,3 @@ co.yo();
   [Decidir `Self`] De `Self` solo habla una pareja, y dice `const M &`.
   [Escribir la función que sale] Con `Self = const M &`, los parámetros quedan así: `yo(const M &)`.
   [Pasar `co`] `const M &` se liga a `co`, sin copiar nada.
-
-struct M { template <class Self> void yo(this Self &&self); }; extern M o; extern const M co; extern M *po;
-std::move(o).yo();
-  => sale: void
-  [Preparar la pareja `Self &&self` sobre `std::move(o)`] Se pide una referencia. Se compara `Self`, sin el `&&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
-  [Apoyar `Self` sobre `M`] `Self` sobre `M`. El hueco se queda con lo que hay debajo: `M`. Lo dice `[temp.deduct.type]` ¶8.
-  [Decidir `Self`] De `Self` solo habla una pareja, y dice `M`.
-  [Escribir la función que sale] Con `Self = M`, los parámetros quedan así: `yo(M &&)`.
-  [Pasar `std::move(o)`] `M &&` se liga a `std::move(o)`, sin copiar nada.
-
-struct M { template <class Self> void yo(this Self &&self); }; extern M o; extern const M co; extern M *po;
-M{}.yo();
-  => sale: void
-  [Preparar la pareja `Self &&self` sobre `M{}`] Se pide una referencia. Se compara `Self`, sin el `&&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
-  [Apoyar `Self` sobre `M`] `Self` sobre `M`. El hueco se queda con lo que hay debajo: `M`. Lo dice `[temp.deduct.type]` ¶8.
-  [Decidir `Self`] De `Self` solo habla una pareja, y dice `M`.
-  [Escribir la función que sale] Con `Self = M`, los parámetros quedan así: `yo(M &&)`.
-  [Pasar `M{}`] `M &&` se liga a un temporal en el que se guarda `M{}`.
-
-struct M { template <class Self> void yo(this Self &&self); }; extern M o; extern const M co; extern M *po;
-po->yo();
-  => sale: void
-  [Preparar la pareja `Self &&self` sobre `*po`] Se pide una referencia. Se compara `Self`, sin el `&&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3. Ese `&&` está pegado a un hueco, y el argumento es un lvalue. En ese caso se compara con `M &` en lugar de con `M`. Lo dice `[temp.deduct.call]` ¶3.
-  [Apoyar `Self` sobre `M &`] `Self` sobre `M &`. El hueco se queda con lo que hay debajo: `M &`. Lo dice `[temp.deduct.type]` ¶8.
-  [Decidir `Self`] De `Self` solo habla una pareja, y dice `M &`.
-  [Escribir la función que sale] Con `Self = M &`, los parámetros quedan así: `yo(M &)`.
-  [Pasar `*po`] `M &` se liga a `*po`, sin copiar nada.

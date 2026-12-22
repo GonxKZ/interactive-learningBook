@@ -1,4 +1,27 @@
 extern int i;
+template <class T> void f(std::type_identity_t<T> x);
+f(i);
+  => error: `T` solo sale en sitios de los que no se deduce nada: `std::type_identity_t<T> x`.
+  [Apoyar `std::type_identity_t<T>` sobre `int`] `std::type_identity_t<T>` sobre `int`. Muchos argumentos distintos podrían acabar dando `int`. El compilador no va hacia atrás para buscarlos. Lo dice `[temp.deduct.type]` ¶5.1.
+  [Decidir `T`] `T` solo sale en sitios de los que no se deduce nada: `std::type_identity_t<T> x`. Lo dice `[temp.deduct.type]` ¶4.
+
+extern double d;
+template <class T> void f(std::type_identity_t<T> x);
+f<int>(d);
+  => sale: void
+  [Mirar la pareja `int x` sobre `d`] En `int x` no queda ningún hueco, así que de `d` no se deduce nada. Ya se verá si llega.
+  [Decidir `T`] `T` es `int` porque lo pone entre `<` y `>`. Lo escrito no se deduce.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int)`.
+  [Pasar `d`] `d` se convierte en `int`.
+
+extern int i;
+template <class T> void f(std::decay_t<T> x);
+f(i);
+  => error: `T` solo sale en sitios de los que no se deduce nada: `std::decay_t<T> x`.
+  [Apoyar `std::decay_t<T>` sobre `int`] `std::decay_t<T>` sobre `int`. Muchos argumentos distintos podrían acabar dando `int`. El compilador no va hacia atrás para buscarlos. Lo dice `[temp.deduct.type]` ¶5.1.
+  [Decidir `T`] `T` solo sale en sitios de los que no se deduce nada: `std::decay_t<T> x`. Lo dice `[temp.deduct.type]` ¶4.
+
+extern int i;
 template <class T> void f(std::decay_t<T> x);
 f<const int &>(i);
   => sale: void
@@ -184,7 +207,7 @@ f(i);
 template <class T, class... Ts> void f(T x, Ts... xs);
 f();
   => error: Pide al menos 1 argumento, y se le dan 0.
-  [Mirar `template <class T, class... Ts> void f(T x, Ts...xs)`] Pide al menos 1 argumento, y se le dan 0. Lo dice `[temp.deduct.general]` ¶2.
+  [Mirar `template <class T, class... Ts> void f(T x, Ts...xs)`] Pide al menos 1 argumento, y se le dan 0. Lo dice `[over.match.viable]` ¶2.
 
 extern int *p;
 extern const int *pc;
@@ -340,47 +363,3 @@ template <class T> void f(std::initializer_list<T> x);
 f({});
   => error: Una lista entre llaves no tiene tipo, así que con ella no se sabe qué es `T`.
   [Decidir `T`] Una lista entre llaves no tiene tipo, así que con ella no se sabe qué es `T`. Lo dice `[temp.deduct.type]` ¶5.6.
-
-extern int *p;
-template <class T> void f(T *x); template <class T> void f(T x);
-f(p);
-  => sale: void
-  [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
-  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
-  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
-  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int *)`.
-  [Pasar `p`] `p` llega a `int *` tal como es.
-  [Apoyar `T` sobre `int *`] `T` sobre `int *`. El hueco se queda con lo que hay debajo: `int *`. Lo dice `[temp.deduct.type]` ¶8.
-  [Decidir `T`] De `T` solo habla una pareja, y dice `int *`.
-  [Escribir la función que sale] Con `T = int *`, los parámetros quedan así: `f(int *)`.
-  [Pasar `p`] `p` llega a `int *` tal como es.
-  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(T *x)`. Reciben el argumento igual de bien, y esta es más concreta: su molde admite menos tipos. Lo dice `[over.match.best.general]` ¶2.5.
-
-extern int i;
-template <class T> void f(T *x); template <class T> void f(T x);
-f(i);
-  => sale: void
-  [Apoyar `*` sobre `int`] `*` sobre `int`. El molde pide un puntero, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
-  [Descartar `template <class T> void f(T *x)`] `template <class T> void f(T *x)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
-  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
-  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
-  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int)`.
-  [Pasar `i`] `i` llega a `int` tal como es.
-  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(T x)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
-
-extern int a[3];
-template <class T> void f(T *x); template <class T> void f(T x);
-f(a);
-  => sale: void
-  [Preparar la pareja `T *x` sobre `a`] Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `int *`. Lo dice `[temp.deduct.call]` ¶2.1.
-  [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
-  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
-  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
-  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int *)`.
-  [Pasar `a`] `a` llega a `int *` tal como es.
-  [Preparar la pareja `T x` sobre `a`] Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `int *`. Lo dice `[temp.deduct.call]` ¶2.1.
-  [Apoyar `T` sobre `int *`] `T` sobre `int *`. El hueco se queda con lo que hay debajo: `int *`. Lo dice `[temp.deduct.type]` ¶8.
-  [Decidir `T`] De `T` solo habla una pareja, y dice `int *`.
-  [Escribir la función que sale] Con `T = int *`, los parámetros quedan así: `f(int *)`.
-  [Pasar `a`] `a` llega a `int *` tal como es.
-  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(T *x)`. Reciben el argumento igual de bien, y esta es más concreta: su molde admite menos tipos. Lo dice `[over.match.best.general]` ¶2.5.

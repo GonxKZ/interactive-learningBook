@@ -72,7 +72,13 @@ describe('el mapa de verdad', () => {
   it('todas las obras y todos los momentos caben entre el primer año y el último', () => {
     const filas = mapa.disposicion.filas.length;
     expect(mapa.disposicion.filas.flat()).toHaveLength(catalogo.obras.ids.length);
-    expect(mapa.marcas).toHaveLength(187);
+    // Todos menos el del propio libro: sus fuentes son los documentos de origen, y no se publican.
+    const publicadas = new Set<string>(catalogo.obras.ids);
+    const sinObras = [...hitos.values()].filter(({ recursos }) =>
+      recursos.every((id) => !publicadas.has(biblioteca.recursos.get(id)?.copiaDe ?? id)),
+    );
+    expect(sinObras.map(({ id }) => id)).toEqual(['ms-2026-atlas-origin-synthesis']);
+    expect(mapa.marcas).toHaveLength(hitos.size - 1);
     for (const { y } of mapa.marcas) {
       expect(y).toBeGreaterThan(0);
       expect(y).toBeLessThan(filas);
@@ -124,11 +130,15 @@ describe('el mapa de verdad', () => {
   });
 
   it('el año más ancho lo es por dos libros guardados capítulo a capítulo', () => {
-    const [masLleno] = mapa.disposicion.filas.toSorted((a, b) => b.length - a.length);
+    const [masLleno, segundo] = mapa.disposicion.filas.toSorted((a, b) => b.length - a.length);
     const titulos = (masLleno ?? []).map((p) => catalogo.obras.titulos[p] ?? '');
     const de = (libro: string): number => titulos.filter((titulo) => titulo.startsWith(libro)).length;
     expect(de('Operating Systems: Three Easy Pieces')).toBeGreaterThan(30);
     expect(de('Game Programming Patterns')).toBeGreaterThan(20);
+    // Sin ellos no lo sería.
+    const sinLosDos =
+      titulos.length - de('Operating Systems: Three Easy Pieces') - de('Game Programming Patterns');
+    expect(sinLosDos).toBeLessThan(segundo?.length ?? 0);
   });
 
   it('lo que se pide al tocarlo pesa menos de 45 KB comprimido y se lee entero al llegar', () => {

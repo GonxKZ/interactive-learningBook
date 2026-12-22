@@ -24,8 +24,8 @@ export interface Momento {
   /** De qué trata, a grandes rasgos: «Concurrencia y modelos de memoria». */
   readonly asunto: string;
   /**
-   * Las obras que lo documentan, por su posición en el catálogo. Primero la publicada más cerca de su año:
-   * es la que se señala en el mapa.
+   * Las obras que lo documentan, por su posición en el catálogo: una por lo menos. Primero la publicada más
+   * cerca de su año, que es la que se señala en el mapa.
    */
   readonly obras: readonly number[];
   /** El capítulo que lo cuenta. */
@@ -73,25 +73,28 @@ export function prepararRespuestas(entrada: EntradaDeRespuestas): Respuestas {
   const cuenta = new Map(capitulosDe(plan).flatMap(({ id, hitos }) => hitos.map((hito) => [hito, id])));
   const lejania = (anio: number, obra: number): number => Math.abs(anioDe(obra) - anio);
 
-  const momentos = historia.hitos.map(({ id, anio, titulo, arco, recursos }): Momento => ({
-    id,
-    anio,
-    titulo,
-    asunto: arco,
-    obras: [...new Set(recursos.flatMap((recurso) => posicionDe(recurso) ?? []))].sort(
-      (a, b) => lejania(anio, a) - lejania(anio, b),
-    ),
-    capitulo: cuenta.get(id) ?? null,
-  }));
-  // Un vínculo hacia atrás no cabe en un mapa en el que las curvas suben con los años.
-  const haciaDelante = historia.vinculos
-    .map(({ arista, desde, hacia }) => ({
-      arista,
-      compuesto: arista.porQue === componer(desde.arco, desde.nuevoLimite, hacia.mecanismo),
-      desde: historia.posicion(desde.id),
-      hacia: historia.posicion(hacia.id),
+  const momentos = historia.hitos
+    .map(({ id, anio, titulo, arco, recursos }): Momento => ({
+      id,
+      anio,
+      titulo,
+      asunto: arco,
+      obras: [...new Set(recursos.flatMap((recurso) => posicionDe(recurso) ?? []))].sort(
+        (a, b) => lejania(anio, a) - lejania(anio, b),
+      ),
+      capitulo: cuenta.get(id) ?? null,
     }))
-    .filter(({ desde, hacia }) => desde < hacia);
+    // Uno sin ninguna obra en el catálogo no se puede ni señalar ni leer. Hay uno, y es del propio libro: sus
+    // fuentes son los documentos de origen, que no se publican.
+    .filter(({ obras }) => obras.length > 0);
+  const lugares = new Map(momentos.map(({ id }, lugar) => [id, lugar]));
+  // Un vínculo hacia atrás no cabe en un mapa en el que las curvas suben con los años.
+  const haciaDelante = historia.vinculos.flatMap(({ arista, desde, hacia }) => {
+    const [antes, despues] = [lugares.get(desde.id), lugares.get(hacia.id)];
+    if (antes === undefined || despues === undefined || antes >= despues) return [];
+    const compuesto = arista.porQue === componer(desde.arco, desde.nuevoLimite, hacia.mecanismo);
+    return [{ arista, compuesto, desde: antes, hacia: despues }];
+  });
   return {
     momentos,
     respuestas: haciaDelante.flatMap(({ arista, compuesto, desde, hacia }) => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { compactar } from '../catalogo.ts';
-import { BIBLIOTECA, ESCRITOS, PLAN, POR_QUE } from './_pruebas/biblioteca.ts';
+import { BIBLIOTECA, ESCRITOS, hito, PLAN, POR_QUE, sigue } from './_pruebas/biblioteca.ts';
 import { disponerCatalogo, prepararDatosDelMapa } from './datos.ts';
 import { leerDatosDelMapa } from './leer-datos.ts';
 
@@ -58,6 +58,26 @@ describe('los datos del mapa', () => {
       { id: 'ms-relojes', obras: [obra('lamport')], capitulo: 'orden' },
       { id: 'ms-suelto', obras: [obra('herlihy')], capitulo: null },
     ]);
+  });
+
+  it('un momento sin ninguna obra en el catálogo no sale, ni los vínculos que pasan por él', () => {
+    const { recursos, hipergrafo } = BIBLIOTECA;
+    const conUnoVacio = {
+      recursos,
+      hipergrafo: {
+        ...hipergrafo,
+        hitos: [...hipergrafo.hitos, hito({ id: 'ms-vacio', anio: 1940, recursos: ['no-existe'] })],
+        aristas: [
+          ...hipergrafo.aristas,
+          sigue('e-9', 'ms-calculo', 'ms-vacio'),
+          sigue('e-10', 'ms-vacio', 'ms-edvac'),
+        ],
+      },
+    };
+    const otros = prepararDatosDelMapa(conUnoVacio, PLAN, catalogo, POR_QUE, ESCRITOS);
+    expect(otros.momentos).toEqual(datos.momentos);
+    expect(otros.respuestas).toEqual(datos.respuestas);
+    expect(otros.sucesiones).toEqual(datos.sucesiones);
   });
 
   it('solo es una respuesta la que cuenta por qué y va hacia delante', () => {

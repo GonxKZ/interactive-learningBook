@@ -56,11 +56,11 @@ describe('las instrucciones de un kernel', () => {
     ]);
   });
 
-  it('un `return` no cuenta para la cita: los demás se juntan en cuanto pueden', () => {
+  it('a quien se va con un `return` no se le espera, y los demás se juntan en cuanto pueden', () => {
     expect(instrucciones('if (x) { if (x > 2) return; x = 1; } x = 3;')).toEqual([
       '0 int x = a[0] → 1',
       '1 x → 2, no 5, cita 5',
-      '2 x > 2 → 3, no 4, cita 4',
+      '2 x > 2 → 3, no 4, cita null',
       '3 return; → 4',
       '4 x = 1 → 5',
       '5 x = 3 → 6',
@@ -69,7 +69,7 @@ describe('las instrucciones de un kernel', () => {
 
   it('dentro de una rama que acaba en `return`, los carriles se juntan antes de salir', () => {
     expect(instrucciones('if (x) { if (x > 2) x = 1; x = 2; return; } x = 3;').slice(1)).toEqual([
-      '1 x → 2, no 6, cita 6',
+      '1 x → 2, no 6, cita null',
       '2 x > 2 → 3, no 4, cita 4',
       '3 x = 1 → 4',
       '4 x = 2 → 5',
@@ -83,9 +83,9 @@ describe('las instrucciones de un kernel', () => {
       instrucciones('if (x) { if (x > 2) { if (x > 3) return; x = 1; } x = 2; return; } x = 3;'),
     ).toEqual([
       '0 int x = a[0] → 1',
-      '1 x → 2, no 8, cita 8',
+      '1 x → 2, no 8, cita null',
       '2 x > 2 → 3, no 6, cita 6',
-      '3 x > 3 → 4, no 5, cita 5',
+      '3 x > 3 → 4, no 5, cita null',
       '4 return; → 5',
       '5 x = 1 → 6',
       '6 x = 2 → 7',
@@ -95,20 +95,23 @@ describe('las instrucciones de un kernel', () => {
   });
 
   it('si la rama acaba en dos `return`, los que siguen se juntan en la condición que los reparte', () => {
-    const cuerpo = 'if (x) { if (x > 2) return; if (x > 3) return; else return; x = 1; } x = 3;';
-    expect(instrucciones(cuerpo).slice(1, 5)).toEqual([
-      '1 x → 2, no 8, cita 8',
-      '2 x > 2 → 3, no 4, cita 4',
-      '3 return; → 4',
-      '4 x > 3 → 5, no 6, cita null',
+    const cuerpo =
+      'if (x) { if (x > 2) { if (x > 4) return; x = 1; } if (x > 3) return; else return; x = 1; } x = 3;';
+    expect(instrucciones(cuerpo).slice(1, 7)).toEqual([
+      '1 x → 2, no 10, cita null',
+      '2 x > 2 → 3, no 6, cita 6',
+      '3 x > 4 → 4, no 5, cita null',
+      '4 return; → 5',
+      '5 x = 1 → 6',
+      '6 x > 3 → 7, no 8, cita null',
     ]);
   });
 
-  it('no hay cita si ningún camino llega al final', () => {
+  it('no hay cita si los de un lado, o los de los dos, se van sin volver a cruzarse con nadie', () => {
     expect(instrucciones('for (;;) { if (x) return; }')).toEqual([
       '0 int x = a[0] → 1',
       '1 ; → 2, no 4, cita 4',
-      '2 x → 3, no 1, cita 1',
+      '2 x → 3, no 1, cita null',
       '3 return; → 1',
     ]);
     expect(instrucciones('if (x) return; else return;')).toEqual([
@@ -117,6 +120,10 @@ describe('las instrucciones de un kernel', () => {
       '2 return; → 4',
       '3 return; → 4',
     ]);
+  });
+
+  it('nadie espera en su `return` a quien sale por otro', () => {
+    expect(instrucciones('if (x) { __syncthreads(); return; } return;')[1]).toBe('1 x → 2, no 4, cita null');
   });
 
   it('un kernel vacío no tiene instrucciones, y una barrera es una más', () => {

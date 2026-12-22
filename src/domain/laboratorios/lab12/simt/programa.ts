@@ -15,7 +15,7 @@ export type Operacion =
       readonly tipo: 'salto';
       readonly condicion: Condicion;
       readonly sino: number;
-      /** Donde se vuelven a juntar los que se separen aquí; `null` si ningún camino llega al final. */
+      /** Donde se vuelven a juntar los que se separen aquí; `null` si los de un lado se van todos. */
       readonly cita: number | null;
     }
   | { readonly tipo: 'romper' }
@@ -210,6 +210,15 @@ function pasosObligados(programa: Programa): readonly (ReadonlySet<number> | nul
   return obligados;
 }
 
+function seLlega(programa: Programa, desde: number, hasta: number): boolean {
+  const vistas = new Set([desde]);
+  for (const numero of vistas) {
+    const instruccion = programa[numero];
+    for (const destino of instruccion === undefined ? [] : destinosDe(instruccion)) vistas.add(destino);
+  }
+  return vistas.has(hasta);
+}
+
 function ponerCitas(programa: Programa): Programa {
   const obligados = pasosObligados(programa);
   return programa.map((instruccion, numero) => {
@@ -219,7 +228,10 @@ function ponerCitas(programa: Programa): Programa {
     const [cita = null] = [...(obligados[numero] ?? [])]
       .filter((paso) => paso !== numero)
       .sort((uno, otro) => (obligados[otro]?.size ?? 0) - (obligados[uno]?.size ?? 0));
-    return { ...instruccion, operacion: { ...operacion, cita } };
+    // Si por un lado no se llega, no hay a quién esperar: los de ese lado se van con un `return`.
+    const hayCita =
+      cita !== null && destinosDe(instruccion).every((destino) => seLlega(programa, destino, cita));
+    return { ...instruccion, operacion: { ...operacion, cita: hayCita ? cita : null } };
   });
 }
 

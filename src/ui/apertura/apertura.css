@@ -451,6 +451,11 @@
     block-size: calc(var(--caja-alto) - 3 * var(--renglon));
   }
 
+  /* Empieza página: el blanco de encima sobra. */
+  .paginas > .parada[data-acaba] + h3 {
+    margin-block-start: 0;
+  }
+
   .parada__grabado {
     --claro: var(--grande-claro);
     --oscuro: var(--grande-oscuro);

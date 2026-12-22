@@ -346,10 +346,7 @@ function Hoja({ estado, pieza, actuar, pasos, margen }: EnSuSitio) {
                 })}
               </svg>
             )}
-            <span
-              className="caja-papel__renglon caja-papel__entera"
-              {...pieza(`hoja/t-${primera + lugar}`)}
-            >
+            <span className="caja-papel__renglon caja-papel__entera" {...pieza(`hoja/t-${primera + lugar}`)}>
               {primera + lugar}
             </span>
             <Letras caja={caja} margen={margen} />

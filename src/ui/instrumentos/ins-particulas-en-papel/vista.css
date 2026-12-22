@@ -182,9 +182,18 @@
     white-space: nowrap;
   }
 
+  /* Con la fila puesta van delante de los apuntes. Sin ella, los apuntes ocupan antes esta columna. */
   .caja-papel__nota > :not(.caja-papel__apunte) {
-    grid-column: 1;
+    grid-area: 1 / 1;
     color: var(--tinta-secundaria);
+  }
+
+  .caja-papel__nota > :nth-child(2) {
+    grid-row: 2;
+  }
+
+  .caja-papel__nota > :nth-child(3) {
+    grid-row: 3;
   }
 
   /* Se toca por cualquier sitio, aunque su nombre esté en una esquina. */
@@ -304,8 +313,9 @@
     line-height: 1;
   }
 
-  /* Un filo de papel alrededor de la letra, para que el camino no la tache. */
+  /* Un filo de papel alrededor de la letra, y encima del camino, para que no la tache. */
   .caja-papel__letra:not([data-vacia]) {
+    z-index: 1;
     paint-order: stroke;
     -webkit-text-stroke: 4px var(--papel);
   }

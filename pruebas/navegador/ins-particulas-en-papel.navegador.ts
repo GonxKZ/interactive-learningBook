@@ -114,6 +114,20 @@ test('tocarla cuenta de dónde viene, y su camino se dibuja en la hoja', async (
   await expect(caja.locator('.caja-papel__caminos [data-de="C"]')).toHaveCount(3);
 });
 
+test('en la nota, cada número está en el renglón de su rótulo', async ({ page }) => {
+  const caja = await abrir(page, 'la-caja');
+  const nota = caja.locator('.caja-papel__nota');
+  for (const [rotulo, id] of [
+    ['x', 'particula-a/x'],
+    ['v', 'particula-d/v'],
+  ] as const) {
+    const suyo = await centro(nota.locator('> i', { hasText: rotulo }));
+    const numero = await centro(pieza(caja, id));
+    expect(Math.abs(suyo.y - numero.y)).toBeLessThan(6);
+    expect(suyo.x).toBeLessThan(numero.x);
+  }
+});
+
 test('la hoja se escribe a la vez que avanza la caja', async ({ page }) => {
   const hoja = await abrir(page, 'diez-filas');
   const filas = ['o..o...o.o', '.oo.....o.', '.oo....o.o'];
@@ -147,9 +161,67 @@ test('una frase se pone a prueba y enseña el estado que la hace fallar', async 
   await prueba.getByRole('button', { name: 'La suma de las cuatro posiciones es impar' }).click();
   for (const paso of [1, 2, 3]) {
     await prueba.getByRole('button', { name: 'compruébalo' }).click();
-    await expect(prueba.locator('.caja-papel__pruebas b')).toHaveCount(paso === 3 ? 3 : 2);
+    await expect(prueba.locator('.caja-papel__pruebas b[data-pasa]')).toHaveCount(paso);
   }
   await expect(prueba.locator('[data-casos] .caja-papel__fila').last()).toContainText('A no está sola');
+});
+
+test.describe('con el dedo', () => {
+  test.use({ hasTouch: true });
+
+  const tocar = async (pagina: Page, donde: Locator): Promise<void> => {
+    await donde.scrollIntoViewIfNeeded();
+    const { x, y } = await centro(donde);
+    await pagina.touchscreen.tap(x, y);
+  };
+
+  test('se toca una partícula, un número, una fila y el lápiz', async ({ page }) => {
+    const caja = await abrir(page, 'la-caja', 390);
+    await tocar(page, siguiente(caja));
+    await expect(pieza(caja, 'hoja/t-1')).toBeVisible();
+    await enLaCasilla(caja, 'a', 1);
+    for (const [id, dice] of [
+      ['particula-b', 'Partícula B'],
+      ['particula-d/x', 'Posición de D'],
+      ['casilla-6', 'Casilla 6'],
+    ] as const) {
+      await tocar(page, pieza(caja, id));
+      await expect(caja.locator('.nota')).toContainText(dice);
+      await page.keyboard.press('Escape');
+      await expect(caja.locator('.nota')).toHaveCount(0);
+    }
+    // La fila se toca por cualquier sitio, aunque su nombre esté en el margen.
+    await tocar(page, fila(caja, 0));
+    await expect(caja.locator('.nota')).toContainText('Fila de t = 0');
+  });
+
+  test('se lleva una partícula sin que la página se mueva', async ({ page }) => {
+    const caja = await abrir(page, 'la-caja', 390);
+    await pieza(caja, 'caja').scrollIntoViewIfNeeded();
+    const desde = await centro(pieza(caja, 'particula-a'));
+    const hasta = await centro(pieza(caja, 'casilla-4'));
+    const altura = await page.evaluate(() => window.scrollY);
+    const dedo = await page.context().newCDPSession(page);
+    const mover = async (
+      type: 'touchStart' | 'touchMove' | 'touchEnd',
+      x: number,
+      y: number,
+    ): Promise<void> => {
+      await dedo.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: type === 'touchEnd' ? [] : [{ x, y }],
+      });
+    };
+    await mover('touchStart', desde.x, desde.y);
+    for (const parte of [0.3, 0.6, 1]) {
+      await mover('touchMove', desde.x + (hasta.x - desde.x) * parte, desde.y + 30 * parte);
+    }
+    await expect(pieza(caja, 'casilla-4')).toHaveAttribute('data-destino', '');
+    await mover('touchEnd', 0, 0);
+    await enLaCasilla(caja, 'a', 4);
+    expect(await page.evaluate(() => window.scrollY)).toBe(altura);
+    await expect(caja.locator('.nota')).toHaveCount(0);
+  });
 });
 
 for (const ancho of [320, 390, 768, 1024, 1440, 1920]) {

@@ -100,7 +100,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    [data-apostado] .ed-opcion > .ed-casilla > .ed-cerco,
+    [data-apostado] .ed-apuesta-opcion > .ed-casilla > .ed-cerco,
     [aria-pressed='true'] > .ed-casilla > .ed-lapiz.ed-lapiz {
       transition: none;
     }

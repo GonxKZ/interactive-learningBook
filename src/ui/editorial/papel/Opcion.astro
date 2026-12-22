@@ -14,13 +14,13 @@ const { de, acierta, contenido } = Astro.props;
 
 <button
   type="button"
-  class="ed-marcable ed-opcion"
+  class="ed-marcable ed-apuesta-opcion"
   aria-pressed="false"
   data-acierta={acierta === undefined ? undefined : String(acierta)}
   disabled
 >
   <Casilla de={de} corregible />
-  <span class="ed-opcion-texto">
+  <span class="ed-apuesta-opcion-texto">
     {contenido === undefined ? <slot /> : <Fragment set:html={contenido} />}
   </span>
 </button>

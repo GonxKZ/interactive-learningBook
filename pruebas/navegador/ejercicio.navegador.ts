@@ -225,6 +225,36 @@ test('compuesto en páginas, ningún renglón, lengüeta u hoja de papel se part
   }
 });
 
+test('un listado más alto que la página sigue en la siguiente, y nada del código se desplaza', async ({
+  page,
+}) => {
+  await abrir(page, 1440);
+  const { escritas, fuera, conBarra } = await page.evaluate(() => {
+    const hoja = document.querySelector<HTMLElement>('.muestra-editorial');
+    const codigo = hoja?.querySelector('.ed-solucion pre > code');
+    if (hoja === null || codigo === null || codigo === undefined) throw new Error('No está la muestra');
+    codigo.textContent = Array.from(
+      { length: 50 },
+      (_, i) => `printf("línea ${i}, con un texto que no cabe a lo ancho", ${i});`,
+    ).join('\n');
+    for (const una of hoja.querySelectorAll('details')) una.open = true;
+    hoja.style.cssText =
+      'position: absolute; inset: 0 auto auto 0; max-width: none; width: 1380px; height: 600px; columns: 3 420px; column-gap: 60px; column-fill: auto;';
+    const tramo = document.createRange();
+    tramo.selectNodeContents(codigo);
+    const lineas = [...tramo.getClientRects()];
+    const { bottom } = hoja.getBoundingClientRect();
+    return {
+      escritas: lineas.length,
+      fuera: lineas.filter((linea) => linea.bottom > bottom + 1).length,
+      conBarra: [...hoja.querySelectorAll('pre')].filter((uno) => uno.scrollWidth > uno.clientWidth + 1)
+        .length,
+    };
+  });
+  expect(escritas).toBeGreaterThanOrEqual(50);
+  expect({ fuera, conBarra }).toEqual({ fuera: 0, conBarra: 0 });
+});
+
 test('sin fallos de accesibilidad, cerrado y abierto, en los dos temas', async ({ page }) => {
   for (const tema of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: tema });

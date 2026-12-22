@@ -91,6 +91,15 @@
   .ed-tramo > :nth-last-child(2) {
     margin-block-end: 0;
   }
+  /*
+   * En un libro no hay nada que desplazar: una línea de código larga sigue en la de debajo. Además, lo que se
+   * desplaza no se puede partir, y una solución larga se saldría de su página.
+   */
+  :is(.ed-ejercicio, .ed-tramo) pre:not(.codigo-texto, .salida-texto) {
+    overflow: visible;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
   .ed-hoja {
     display: none;
   }

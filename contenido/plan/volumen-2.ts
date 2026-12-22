@@ -1435,6 +1435,7 @@ const medirLaMemoria = planificar({
     '03-especificacion-2025-kdoc-mm_numa',
     '03-especificacion-2025-kdoc-admin_mm_numa_policy',
     '03-especificacion-2025-kdoc-mm_physical_memory',
+    'drepper-2007-memory',
   ],
   lecturas: ['03-ref-2020-gregg-systems-performance-2e'],
 });
@@ -2813,7 +2814,7 @@ const arenasPoolsYSlabs = planificar({
     {
       id: 'cinco-asignadores-una-secuencia',
       compromiso:
-        'Comparar una arena, un pool, un slab, un buddy y unas listas segregadas sobre la misma secuencia de peticiones, por fragmentación interna, fragmentación externa y tiempo.',
+        'Comparar una arena, un pool, un slab, un buddy y unas listas segregadas sobre la misma secuencia de peticiones, por fragmentación interna, fragmentación externa y páginas ocupadas.',
     },
   ],
   prerrequisitos: ['asignador-por-dentro'],
@@ -2983,7 +2984,7 @@ const tipoEfectivoYAliasing = planificar({
     {
       id: 'el-memset-de-lattner',
       compromiso:
-        'Explicar el ejemplo de Lattner en el que un bucle que pone ceros se convierte en una llamada a `memset` solo porque la regla lo permite.',
+        'Explicar cómo un bucle que pone ceros se convierte en una llamada a `memset` solo porque la regla lo permite, y qué pasa si el puntero cae sobre el contador.',
     },
     {
       id: 'por-que-existe-la-regla',
@@ -3276,7 +3277,11 @@ const erroresDeMemoria = planificar({
   laboratorios: ['lab04'],
   laminas: ['lam-mapa-de-errores-de-memoria', 'lam-la-misma-direccion-otro-objeto'],
   instrumentos: ['ins-errores-paso-a-paso'],
-  rayosx: ['rx-uso-tras-liberar-lee-otro-dueno', 'rx-desbordamiento-con-mensaje-enganoso'],
+  rayosx: [
+    'rx-uso-tras-liberar-lee-otro-dueno',
+    'rx-desbordamiento-con-mensaje-enganoso',
+    'rx-luz-sin-valor',
+  ],
   terminos: [
     'error-espacial',
     'error-temporal',

@@ -4,7 +4,7 @@
  * Con depuración, cada instrucción lleva un número (`!dbg !27`) y al final del archivo está la tabla que dice
  * qué línea y qué columna es, y desde dónde se integró si venía de otra función.
  */
-import type { Operacion, PuntoDeDepuracion } from '#dominio/evidencia/origenes.ts';
+import { DESTRUCTOR, type Operacion, type PuntoDeDepuracion } from '#dominio/evidencia/origenes.ts';
 
 export interface PuntoDeUnArchivo extends PuntoDeDepuracion {
   readonly archivo: string;
@@ -27,6 +27,14 @@ const DEFINE = /^(?:define\b[^@]*@("[^"]*"|[\w.$]+)\(|declare\b[^@]*@("[^"]*"|[\
 /** Calcular dónde está lo que se va a leer es parte de leerlo. */
 const LEE = /^\s*%\S+ = (?:load|getelementptr)\b/u;
 const LLAMA = /^\s*(?:%\S+ = )?(?:(?:tail|musttail|notail) )?(?:call|invoke)\b/u;
+
+/** «invoke» y «switch» ocupan varias líneas, y su punto va en la última. */
+const EMPIEZA = /^ {2}[^\s\]]/u;
+
+const queHace = (linea: string): Operacion => {
+  if (LLAMA.test(linea)) return DESTRUCTOR.test(linea) ? 'destruye' : 'llama';
+  return LEE.test(linea) ? 'lee' : 'otra';
+};
 
 /** Aplica un cambio a lo que está fuera de las comillas: un texto del programa no se toca. */
 const fueraDeComillas = (linea: string, cambiar: (trozo: string) => string): string =>
@@ -87,9 +95,13 @@ export function leerIntermedia(texto: string): readonly LineaIntermedia[] {
     lineas.push({
       texto: limpia,
       simbolo: simbolo?.replaceAll('"', '') ?? null,
-      hace: LLAMA.test(limpia) ? 'llama' : LEE.test(limpia) ? 'lee' : 'otra',
+      hace: queHace(limpia),
       puntos: referencia === undefined ? [] : puntosDe(referencia),
     });
+    if (referencia === undefined || EMPIEZA.test(limpia)) continue;
+    const primera = lineas.findLastIndex(({ texto: suya }) => EMPIEZA.test(suya));
+    const { hace, puntos } = { hace: lineas[primera]?.hace ?? 'otra', puntos: lineas.at(-1)?.puntos ?? [] };
+    lineas.push(...lineas.splice(primera).map((una) => ({ ...una, hace, puntos })));
   }
   while (lineas.at(-1)?.texto === '') lineas.pop();
   return lineas;

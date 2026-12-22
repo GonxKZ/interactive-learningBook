@@ -10,8 +10,8 @@ import type {
   ManifiestoDeRayosX,
   Tramo,
 } from '#dominio/evidencia/evidencia.ts';
-import { origenesDe } from '#dominio/evidencia/origenes.ts';
-import type { Operacion, Origenes } from '#dominio/evidencia/origenes.ts';
+import { DESTRUCTOR, origenesDe } from '#dominio/evidencia/origenes.ts';
+import type { NodoDelCodigo, Operacion, Origenes } from '#dominio/evidencia/origenes.ts';
 import { compiladorDe, lenguajeDeRayosX } from '#dominio/evidencia/rayosx.ts';
 import { analizarRegiones } from '#dominio/evidencia/region.ts';
 import { seTocan } from '#dominio/evidencia/radiografia.ts';
@@ -43,7 +43,7 @@ const LEE =
   /^\s*(?:v?mov\w*\s+(?:\S*\([^)]*\),\s*%|[^,[(]+,[^[]*\[)|ld\w+\s|f?l[bhwdq]u?\s)/u;
 
 export const queHace = (instruccion: string): Operacion => {
-  if (LLAMA.test(instruccion)) return 'llama';
+  if (LLAMA.test(instruccion)) return DESTRUCTOR.test(instruccion) ? 'destruye' : 'llama';
   return LEE.test(instruccion) ? 'lee' : 'otra';
 };
 
@@ -149,6 +149,32 @@ const deUnSimbolo = ({ delSimbolo }: Origenes, simbolo: string | null): readonly
 };
 
 const VACIA: LineaDeCapaGenerada = { texto: '', origenes: [] };
+
+/** Lo que hace g++ para dar valor a las variables globales antes de «main». */
+const PREPARA_LAS_GLOBALES = /^(?:_GLOBAL__|_Z\d+__static_initialization_and_destruction)/u;
+
+/**
+ * g++ escribe esas funciones al acabar de leer el archivo, y las sitúa en su última pieza, que suele ser la llave de
+ * una función que no tiene nada que ver.
+ */
+function sinElFinalDelArchivo(
+  listado: readonly LineaCompilada[],
+  codigo: string,
+  arbol: readonly NodoDelCodigo[],
+): readonly LineaCompilada[] {
+  const acaba = arbol.at(-1)?.tramo?.hasta ?? codigo.trimEnd().length;
+  const puntoYComa = /^\s*;/u.exec(codigo.slice(acaba))?.[0].length ?? 0;
+  const lineas = codigo.slice(0, acaba + puntoYComa).split('\n');
+  const columna = Buffer.byteLength(lineas.at(-1) ?? '');
+  let prepara = false;
+  return listado.map((una) => {
+    const { clase, simbolo } = una.linea;
+    if (clase === 'etiqueta' && simbolo?.startsWith('.L') === false) prepara = PREPARA_LAS_GLOBALES.test(simbolo);
+    if (!prepara) return una;
+    const puntos = una.puntos.filter((punto) => punto.linea !== lineas.length || punto.columna !== columna);
+    return { ...una, puntos };
+  });
+}
 
 function capaDeEnsamblador(
   { listado }: Compilado,
@@ -264,7 +290,8 @@ async function lineasDe(
     throw error;
   });
   const arbol = declaraciones.map(({ nodo }) => nodo);
-  const origenes = origenesDe(codigo, arbol);
+  const compilador = orden.programa.startsWith('clang') ? 'clang' : orden.programa === 'g++' ? 'g++' : 'gcc';
+  const origenes = origenesDe(codigo, arbol, compilador);
   const tipos = tiposDe(codigo, archivo, arbol);
   const delNodo = (nodo: (typeof arbol)[number] | null): readonly Tramo[] => {
     const tramo = nodo === null ? null : origenes.delNodo(nodo);
@@ -322,9 +349,10 @@ async function lineasDe(
         archivo,
         desensamblador: orden.desensamblador,
       });
+      const suyo = { ...compilado, listado: sinElFinalDelArchivo(compilado.listado, codigo, arbol) };
       return capa.genera === 'ensamblador'
-        ? capaDeEnsamblador(compilado, origenes, archivo)
-        : capaDeCodigoMaquina(compilado, origenes, archivo, orden.arquitectura);
+        ? capaDeEnsamblador(suyo, origenes, archivo)
+        : capaDeCodigoMaquina(suyo, origenes, archivo, orden.arquitectura);
     }
     case 'mir':
     case 'bytecode-jvm':

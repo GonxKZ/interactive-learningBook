@@ -367,6 +367,34 @@ attributes #0 = { nounwind }
     expect(lineas[8]).toMatchObject({ hace: 'llama', puntos: [{ archivo: 'a.c', linea: 14, columna: 5 }] });
     expect(lineas[9]).toMatchObject({ hace: 'otra', puntos: [{ archivo: 'a.c', linea: 0, columna: 0 }] });
   });
+
+  it('una instrucción de varias líneas tiene en todas el sitio de la última', () => {
+    const varias = leerIntermedia(`define void @f() {
+entry:
+  %a = load i32, ptr %p, !dbg !5
+  %call = invoke i32 @_Z1gi(i32 %a)
+          to label %sigue unwind label %falla, !dbg !6
+  invoke void @_ZN4CajaD1Ev(ptr %c)
+          to label %fin unwind label %falla, !dbg !5
+  switch i32 %a, label %fin [
+    i32 1, label %uno
+  ], !dbg !6
+}
+!1 = !DIFile(filename: "a.cpp", directory: "")
+!4 = distinct !DISubprogram(name: "f", scope: !1, file: !1, line: 1)
+!5 = !DILocation(line: 2, column: 3, scope: !4)
+!6 = !DILocation(line: 3, column: 4, scope: !4)
+`);
+    expect(varias.map(({ hace, puntos }) => `${hace} ${puntos.map(({ linea }) => linea).join(' ')}`)).toEqual([
+      'otra ',
+      'otra ',
+      'lee 2',
+      ...['llama 3', 'llama 3'],
+      ...['destruye 2', 'destruye 2'],
+      ...['otra 3', 'otra 3', 'otra 3'],
+      'otra ',
+    ]);
+  });
 });
 
 describe('el árbol de Clang', () => {
@@ -621,6 +649,9 @@ describe('qué hace una instrucción', () => {
   it.each([
     ['\tcall\tprintf@PLT', 'llama'],
     ['\tcallq\t*8(%rax)', 'llama'],
+    ['\tcall\t_ZN4CajaD1Ev', 'destruye'],
+    ['\tcall\t_ZN4CajaC1Ev', 'llama'],
+    ['\tleaq\t_ZN4CajaD1Ev(%rip), %rdi', 'otra'],
     ['\tjmp\tputs@PLT', 'llama'],
     ['\tjmp\t.L4', 'otra'],
     ['\tbl\tputs', 'llama'],

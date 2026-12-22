@@ -1,0 +1,38 @@
+{"id":"rx-privada-no-llega-al-archivo","huella":"9745b4226c4f0ad1fa291540acfc69a64f3b0d40dd3344514d7e17178b358f07","huellas":{"manifiesto":"434f3a58501984e98a41d9a3661b0d990106e27bc8e54078480111408036a97b","archivos":[{"nombre":"escribir.c","huella":"5f2b3e6139c7845c944e57dedf70c4ab62628119d8c1154a668ae5a3447e852c"}]},"generado":"2026-12-22T08:11:04.912Z","herramientas":{"clang":"Ubuntu clang version 21.1.8 (6ubuntu1)","gcc":"gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic","objdump":"GNU objdump (GNU Binutils for Ubuntu) 2.46"},"capas":[
+{"id":"ir-o2","profundidad":"intermedia","variante":"Clang 21.1 · -O2","gramatica":"llvm","procedencia":{"clase":"generada","orden":"clang -O2 -fno-discard-value-names -S -emit-llvm -o - escribir.c"},"lineas":[
+{"texto":"define dso_local void @en_la_comun(ptr noundef writeonly captures(none) initializes((0, 1)) %comun) local_unnamed_addr {","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":30}]},
+{"texto":"entry:","origenes":[]},
+{"texto":"  store i8 67, ptr %comun, align 1","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":19}]},
+{"texto":"  ret void","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":2}]},
+{"texto":"}","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"define dso_local void @en_la_privada(ptr noundef writeonly captures(none) initializes((0, 1)) %privada) local_unnamed_addr {","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":34}]},
+{"texto":"entry:","origenes":[]},
+{"texto":"  store i8 80, ptr %privada, align 1","origenes":[{"linea":6,"columna":5,"lineaFinal":6,"columnaFinal":21}]},
+{"texto":"  ret void","origenes":[{"linea":7,"columna":1,"lineaFinal":7,"columnaFinal":2}]},
+{"texto":"}","origenes":[]}
+]},
+{"id":"x86-o2","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O2","gramatica":"asm","procedencia":{"clase":"generada","orden":"gcc -O2 -S -o - escribir.c"},"lineas":[
+{"texto":"en_la_comun:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":30}]},
+{"texto":"\tendbr64","origenes":[{"linea":1,"columna":31,"lineaFinal":1,"columnaFinal":32}]},
+{"texto":"\tmovb\t$67, (%rdi)","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":19}]},
+{"texto":"\tret","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":2}]},
+{"texto":"","origenes":[]},
+{"texto":"en_la_privada:","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":34}]},
+{"texto":"\tendbr64","origenes":[{"linea":5,"columna":35,"lineaFinal":5,"columnaFinal":36}]},
+{"texto":"\tmovb\t$80, (%rdi)","origenes":[{"linea":6,"columna":5,"lineaFinal":6,"columnaFinal":21}]},
+{"texto":"\tret","origenes":[{"linea":7,"columna":1,"lineaFinal":7,"columnaFinal":2}]}
+]},
+{"id":"bytes-o2","profundidad":"bytes","variante":"x86-64 · GCC 15.2 · -O2","gramatica":"asm","procedencia":{"clase":"generada","orden":"gcc -O2 -c -o escribir.o escribir.c && objdump -drw escribir.o"},"lineas":[
+{"texto":"0000000000000000 <en_la_comun>:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":30}]},
+{"texto":"   0:\tf3 0f 1e fa          \tendbr64","origenes":[{"linea":1,"columna":31,"lineaFinal":1,"columnaFinal":32}]},
+{"texto":"   4:\tc6 07 43             \tmovb   $0x43,(%rdi)","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":19}]},
+{"texto":"   7:\tc3                   \tret","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":2}]},
+{"texto":"   8:\t0f 1f 84 00 00 00 00 00 \tnopl   0x0(%rax,%rax,1)","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"0000000000000010 <en_la_privada>:","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":34}]},
+{"texto":"  10:\tf3 0f 1e fa          \tendbr64","origenes":[{"linea":5,"columna":35,"lineaFinal":5,"columnaFinal":36}]},
+{"texto":"  14:\tc6 07 50             \tmovb   $0x50,(%rdi)","origenes":[{"linea":6,"columna":5,"lineaFinal":6,"columnaFinal":21}]},
+{"texto":"  17:\tc3                   \tret","origenes":[{"linea":7,"columna":1,"lineaFinal":7,"columnaFinal":2}]}
+]}
+]}

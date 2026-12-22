@@ -22,7 +22,14 @@ int main(void) {
     for (uint32_t a = 0; a < 2000; a++)
         for (uint32_t b = 0; b < 2000; b++)
             if (multiplicar(a, b) != a * b) mal++;
-    printf("mal: %d de %d\n", mal, 2000 * 2000);
+    printf("pequeños, mal: %d de %d\n", mal, 2000 * 2000);
+    mal = 0;
+    for (uint32_t a = 0; a < 1000; a++)
+        for (uint32_t b = 0; b < 1000; b++) {
+            uint32_t x = UINT32_MAX - a, y = UINT32_MAX - b;
+            if (multiplicar(x, y) != (uint64_t)x * y) mal++;
+        }
+    printf("grandes, mal: %d de %d\n", mal, 1000 * 1000);
     multiplicar(12'345, 1'024);
     printf("12345 por 1024: %d suma\n", sumas);
     multiplicar(12'345, UINT32_MAX);

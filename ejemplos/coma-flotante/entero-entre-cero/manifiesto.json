@@ -17,9 +17,12 @@
     {
       "id": "optimizado",
       "titulo": "Compilar con -O2 y ejecutar",
-      "orden": "gcc -std=c23 -Wall -Wextra -O2 entre-cero.c -o entre-cero && ./entre-cero",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 entre-cero.c -o entre-cero && ./entre-cero 2>&1",
       "espera": {
-        "clase": "exito"
+        "clase": "exito",
+        "salida": {
+          "contiene": "con int: 0"
+        }
       }
     }
   ],

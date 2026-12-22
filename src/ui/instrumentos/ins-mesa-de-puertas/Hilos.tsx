@@ -1,0 +1,289 @@
+/**
+ * Los cables. Cada uno es un tubo: con 3,3 V va lleno, con 0 V está vacío y con 2,6 V se queda a medias. Si nadie lo
+ * sujeta, lo que queda dentro está partido, y si tiran de él hacia los dos lados, va a rayas.
+ */
+import type { CSSProperties } from 'react';
+import { GND, VDD, type Nodo } from '#dominio/circuitos/red.ts';
+import { cifra, voltios } from '#dominio/instrumentos/ins-mesa-de-puertas/textos.ts';
+import type { AtributosDePieza } from '../../laboratorio/vista.ts';
+import { aspectoDe } from './corriente.ts';
+import type { Aspecto } from './corriente.ts';
+import { PISTA, trazo } from './geometria.ts';
+import type { Plano, Puerto } from './geometria.ts';
+import { bitEn, hilosDe, loQueEntra, nodoEn, origenDe } from './mirada.ts';
+import type { Cambio, HiloEnTablero, Mirada } from './mirada.ts';
+import { flujos, orientar } from './rutas.ts';
+import type { Punto, Tramo } from './rutas.ts';
+
+export type Tocable = (id: string) => AtributosDePieza;
+type Medidas = CSSProperties & Readonly<Record<`--${string}`, number>>;
+
+/** Lo ancho que es el hueco del tubo. */
+const HUECO = 3.6;
+
+interface PropsDeRelleno {
+  readonly d: string;
+  readonly aspecto: Aspecto;
+  /** Qué parte del paso tarda en llenarse, si es lo que acaba de llegar. */
+  readonly tramo?: readonly [number, number] | undefined;
+}
+
+/** Lo que lleva dentro un trozo de tubo. Lo nuevo tapa lo de antes según avanza. */
+export function Relleno({ d, aspecto: { lleno, como }, tramo }: PropsDeRelleno) {
+  const llega: Medidas | undefined =
+    tramo === undefined ? undefined : { '--desde': tramo[0], '--dura': Math.max(0.001, tramo[1] - tramo[0]) };
+  const ancho = lleno === null || lleno === 0 ? 0 : Math.max(1, HUECO * lleno);
+  return (
+    <g className="puertas__relleno" data-como={como} data-llega={tramo && ''} style={llega}>
+      <path className="puertas__hueco" d={d} pathLength={1} />
+      {(ancho > 0 || como === 'en-corto') && (
+        <path
+          className="puertas__dentro"
+          d={d}
+          pathLength={como === 'alimentado' ? 1 : undefined}
+          strokeWidth={ancho || HUECO}
+        />
+      )}
+    </g>
+  );
+}
+
+/** El punto de en medio del trozo recto más largo, si hay sitio para escribir encima. */
+function dondeEscribir(tramos: readonly Tramo[]): Punto | null {
+  let mejor: { readonly en: Punto | null; readonly largo: number } = { en: null, largo: 3 };
+  for (const { puntos } of tramos) {
+    let principio = 0;
+    puntos.forEach((punto, lugar) => {
+      const [previo, siguiente] = [puntos[lugar - 1], puntos[lugar + 1]];
+      const gira =
+        siguiente === undefined ||
+        (previo !== undefined && previo[0] !== siguiente[0] && previo[1] !== siguiente[1]);
+      if (!gira) return;
+      const uno = puntos[principio];
+      const largo = lugar - principio;
+      if (uno !== undefined && largo > mejor.largo)
+        mejor = { en: [(uno[0] + punto[0]) / 2, (uno[1] + punto[1]) / 2], largo };
+      principio = lugar;
+    });
+  }
+  return mejor.en;
+}
+
+/** La flecha de la corriente, en medio de un tramo. */
+function Flecha({ puntos, haciaAtras }: { readonly puntos: readonly Punto[]; readonly haciaAtras: boolean }) {
+  const lugar = Math.floor(puntos.length / 2);
+  const [uno, otro] = [puntos[lugar - 1], puntos[lugar]];
+  if (uno === undefined || otro === undefined) return null;
+  const angulo = (Math.atan2(otro[1] - uno[1], otro[0] - uno[0]) * 180) / Math.PI + (haciaAtras ? 180 : 0);
+  const [x, y] = [((uno[0] + otro[0]) / 2) * PISTA, ((uno[1] + otro[1]) / 2) * PISTA];
+  return (
+    <path
+      className="puertas__flecha"
+      d="M-3.4-4.2 4.6 0-3.4 4.2Z"
+      transform={`translate(${x} ${y}) rotate(${angulo})`}
+    />
+  );
+}
+
+interface PropsDeHilo {
+  readonly mirada: Mirada;
+  readonly ruta: string;
+  readonly hilo: HiloEnTablero;
+  readonly pieza: Tocable;
+  /** El letrero de este hilo, si es una salida. */
+  readonly letrero: Puerto | undefined;
+  readonly conCifra: boolean;
+}
+
+function Hilo({ mirada, ruta, hilo, pieza, letrero, conCifra }: PropsDeHilo) {
+  const { nodo, ramales, tomas } = hilo;
+  const lectura = mirada.estado.lecturas[nodo];
+  const aspecto = aspectoDe(lectura);
+  const cambio: Cambio | undefined = mirada.cambios.get(nodo);
+  const tramos = orientar(
+    ramales,
+    origenDe(mirada, ruta, hilo),
+    tomas.map(({ en }) => en),
+  );
+  const largo = Math.max(1, ...tramos.map(({ hasta }) => hasta));
+  const pasa = flujos(tramos, loQueEntra(mirada, ruta, hilo));
+  const mayor = Math.max(...pasa.map(Math.abs), 0);
+  const entero = ramales.map(({ puntos }) => trazo(puntos)).join('');
+  const empalmes = tramos
+    .map(({ puntos }) => puntos[0])
+    .filter((punto) => punto !== undefined)
+    .filter(
+      (punto, lugar, todos) =>
+        todos.filter((otro) => otro[0] === punto[0] && otro[1] === punto[1]).length > 1 &&
+        todos.findIndex((otro) => otro[0] === punto[0] && otro[1] === punto[1]) === lugar &&
+        !tomas.some(({ en }) => en[0] === punto[0] && en[1] === punto[1]),
+    );
+  const cartel = conCifra && letrero === undefined ? dondeEscribir(tramos) : null;
+  const sueltas = ramales.length === 0 ? tomas.filter(({ terminal }) => terminal.includes('/')) : [];
+  return (
+    <g className="puertas__hilo" {...pieza(nodo)}>
+      <path className="puertas__toque" d={entero} />
+      {nodo !== VDD && nodo !== GND && <path className="puertas__halo" d={entero} />}
+      <path className="puertas__realce" d={entero} />
+      <path className="puertas__sombra" d={entero} />
+      <path className="puertas__borde" d={entero} />
+      {cambio !== undefined && <Relleno d={entero} aspecto={cambio.antes} />}
+      {cambio === undefined ? (
+        <Relleno d={entero} aspecto={aspecto} />
+      ) : (
+        tramos.map(({ puntos, desde, hasta }) => {
+          const [principio, final] = cambio.tramo;
+          const en = (lejos: number): number => principio + ((final - principio) * lejos) / largo;
+          return (
+            <Relleno
+              key={desde + trazo(puntos)}
+              d={trazo(puntos)}
+              aspecto={aspecto}
+              tramo={[en(desde), en(hasta)]}
+            />
+          );
+        })
+      )}
+      {empalmes.map(([x, y]) => (
+        <circle key={`${x} ${y}`} className="puertas__empalme" cx={x * PISTA} cy={y * PISTA} r={3.4} />
+      ))}
+      {tramos.map(({ puntos }, lugar) => {
+        const suya = pasa[lugar] ?? 0;
+        if (mayor === 0 || Math.abs(suya) < mayor * 0.001) return null;
+        return (
+          <g key={trazo(puntos)}>
+            <path className="puertas__corre" data-atras={suya < 0 ? '' : undefined} d={trazo(puntos)} />
+            {puntos.length > 3 && <Flecha puntos={puntos} haciaAtras={suya < 0} />}
+          </g>
+        );
+      })}
+      {sueltas.map(({ terminal, en: [x, y] }) => (
+        <circle key={terminal} className="puertas__ojal" cx={x * PISTA} cy={y * PISTA} r={4} />
+      ))}
+      {cartel !== null && (
+        <g transform={`translate(${cartel[0] * PISTA} ${cartel[1] * PISTA})`} data-como={aspecto.como}>
+          <circle className="puertas__etiqueta" r={8.5} />
+          <text className="puertas__bit" data-valor>
+            {cifra(bitEn(mirada, nodo))}
+          </text>
+        </g>
+      )}
+      {letrero !== undefined && <Letrero mirada={mirada} nodo={nodo} puerto={letrero} />}
+    </g>
+  );
+}
+
+/** Lo que se lee en una salida: el bit y los voltios que hay de verdad. */
+function Letrero({
+  mirada,
+  nodo,
+  puerto,
+}: {
+  readonly mirada: Mirada;
+  readonly nodo: Nodo;
+  readonly puerto: Puerto;
+}) {
+  const lectura = mirada.estado.lecturas[nodo];
+  const mv = lectura?.mv ?? null;
+  const [x, y] = puerto.en;
+  const como = lectura?.estado ?? 'al-aire';
+  const debajo =
+    como === 'en-corto'
+      ? 'en corto'
+      : mv === null
+        ? como === 'al-aire'
+          ? 'al aire'
+          : 'no se sabe'
+        : voltios(mv);
+  const dx = { izquierda: -25, derecha: 25, arriba: 0, abajo: 0 }[puerto.lado];
+  const dy = { izquierda: 0, derecha: 0, arriba: -29, abajo: 29 }[puerto.lado];
+  return (
+    <g
+      className="puertas__letrero"
+      data-como={como}
+      transform={`translate(${x * PISTA + dx} ${y * PISTA + dy})`}
+    >
+      <rect x={-24} y={-27} width={48} height={54} rx={3} />
+      <text
+        className="puertas__nombre"
+        y={-17}
+        {...(puerto.nombre.length > 6 && { textLength: 43, lengthAdjust: 'spacingAndGlyphs' as const })}
+      >
+        {puerto.nombre}
+      </text>
+      <text className="puertas__leido" y={1} data-valor>
+        {cifra(bitEn(mirada, nodo))}
+      </text>
+      <text className="puertas__voltios" y={19}>
+        {debajo}
+      </text>
+    </g>
+  );
+}
+
+function Carril({
+  plano,
+  nodo,
+  pieza,
+}: {
+  readonly plano: Plano;
+  readonly nodo: typeof VDD | typeof GND;
+  readonly pieza: Tocable;
+}) {
+  const { x0, x1, arriba, abajo } = plano.carriles;
+  const y = (nodo === VDD ? arriba : abajo) * PISTA;
+  return (
+    <g className="puertas__carril" data-lleno={nodo === VDD ? '' : undefined} {...pieza(nodo)}>
+      <rect
+        className="puertas__toque-de-carril"
+        x={x0 * PISTA}
+        y={y - 12}
+        width={(x1 - x0) * PISTA}
+        height={24}
+      />
+      <rect x={x0 * PISTA} y={y - 4.5} width={(x1 - x0) * PISTA} height={9} rx={2} />
+      <text x={x0 * PISTA - 5} y={y}>
+        {nodo === VDD ? '3,3 V' : '0 V'}
+      </text>
+    </g>
+  );
+}
+
+interface Props {
+  readonly mirada: Mirada;
+  readonly ruta: string;
+  readonly plano: Plano;
+  readonly pieza: Tocable;
+  /** En la mesa, las salidas llevan letrero; dentro de una caja basta con su nombre. */
+  readonly conLetreros: boolean;
+}
+
+export function Hilos({ mirada, ruta, plano, pieza, conLetreros }: Props) {
+  const conCajas = plano.piezas.some(({ silueta }) => silueta !== null);
+  const letreros = new Map(
+    conLetreros ? plano.salidas.map((puerto) => [nodoEn(mirada, ruta, puerto.nombre), puerto]) : [],
+  );
+  const puertos = new Set(plano.entradas.map(({ nombre }) => nodoEn(mirada, ruta, nombre)));
+  return (
+    <>
+      <Carril plano={plano} nodo={VDD} pieza={pieza} />
+      <Carril plano={plano} nodo={GND} pieza={pieza} />
+      {hilosDe(mirada, ruta, plano).map((hilo) => (
+        <Hilo
+          key={hilo.nodo}
+          mirada={mirada}
+          ruta={ruta}
+          hilo={hilo}
+          pieza={hilo.nodo === VDD || hilo.nodo === GND ? sinTocar(pieza) : pieza}
+          letrero={letreros.get(hilo.nodo)}
+          conCifra={conCajas && !puertos.has(hilo.nodo)}
+        />
+      ))}
+    </>
+  );
+}
+
+/** Los cables que bajan de un carril son el carril: se señalan con él, pero la pieza se dibuja una sola vez. */
+const sinTocar =
+  (pieza: Tocable): Tocable =>
+  (id) => ({ ...pieza(id), role: undefined, tabIndex: undefined, 'aria-label': undefined });

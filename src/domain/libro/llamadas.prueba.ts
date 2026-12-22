@@ -170,6 +170,42 @@ describe('a qué puntos de una pieza puede llegar su línea', () => {
     expect(sitios([caja, { ...tapa, en: [27, 0, 0], mide: [50, 9, 50] }])).toHaveLength(11);
   });
 
+  it('ni el vidrio ni un hilo la tapan', () => {
+    const encima = { ...tapa, forma: 'caja', mide: [50, 1, 60] } as const;
+    expect(sitios([caja, encima])).toEqual([]);
+    expect(sitios([caja, { ...encima, material: 'vidrio' }])).toHaveLength(11);
+    expect(sitios([caja, { ...tapa, forma: 'hilo', hasta: [0, 9, 0], radio: 2 }])).toHaveLength(11);
+  });
+
+  it('si está casi tapada, a la rendija que quede de su cara de arriba', () => {
+    const encima: Solido = { ...tapa, forma: 'caja', en: [0.65, 4, 0], mide: [4.7, 1, 80] };
+    const enLaRendija = anclas([caja, encima]);
+    expect(enLaRendija.map(({ lugar }) => redondos(lugar)?.slice(0, 2))).toEqual(
+      Array.from({ length: 7 }, () => [-1.8, 2]),
+    );
+    // Peor que cualquiera de las que se ven a la primera.
+    expect(Math.min(...enLaRendija.map(({ peor = 0 }) => peor))).toBeGreaterThanOrEqual(0.5);
+  });
+
+  it('y si tiene algo encima que la cubre entera, a la cara del lado desde el que se mira', () => {
+    const [encima, giro] = [
+      { ...tapa, forma: 'caja', en: [0, 2, 0], mide: [6, 1, 8] } as const,
+      [0, 90, 0] as const,
+    ];
+    const desde = (visto: V3, ...solidos: readonly Solido[]): readonly (readonly number[] | undefined)[] =>
+      anclasDe('chip', solidos, 0, { ojo: visto, proyector }).map(({ lugar }) => redondos(lugar));
+    const deLado = desde([100, 50, 0], caja, encima);
+    expect(deLado).toHaveLength(14);
+    expect(deLado[0]).toEqual([2, 1, 0]);
+    expect(deLado.every((lugar) => lugar?.[0] === 2)).toBe(true);
+    expect(desde([-100, 50, 0], caja, encima)[0]).toEqual([-2, 1, 0]);
+    expect(desde([0, 50, 100], caja, encima)[0]).toEqual([0, 1, 3]);
+    // Girada, el lado que da al ojo es otro: el de los extremos.
+    expect(desde([100, 50, 0], { ...caja, giro }, encima)[0]).toEqual([3, 1, 0]);
+    const copias = { cuantas: [2, 1, 1], paso: [1, 0, 0] } as const;
+    expect(desde([100, 50, 0], { ...caja, copias }, { ...encima, mide: [60, 1, 60] })).toEqual([]);
+  });
+
   it('si hay copias, al centro de una de ellas', () => {
     const copias = { cuantas: [3, 1, 1], paso: [10, 0, 0] } as const;
     const equis = new Set(sitios([{ ...caja, copias }]).map((en) => en?.[0]));

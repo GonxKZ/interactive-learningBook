@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { historiaPropia } from '../../laboratorios/nucleo/historias.ts';
 import instrumento, { mesaDelTipoEfectivo } from './instrumento.ts';
+import { VISTAS } from './memoria.ts';
+import type { Operacion, Sitio } from './memoria.ts';
+import { sentenciaDe } from './motor.ts';
 
 const { motor, escenarios, ficha } = mesaDelTipoEfectivo;
 const escena = (id: string) => {
@@ -95,6 +98,71 @@ describe('lo que cuenta', () => {
     expect(despues.sucesos.map((suceso) => motor.narrar(suceso).texto).join(' ')).toContain(
       'comportamiento indefinido',
     );
+  });
+
+  /** Lo que se lee después de hacer cada operación, una detrás de otra. */
+  const relato = (sitio: Sitio, operaciones: readonly Operacion[]) => {
+    let estado = motor.iniciar({ sitio, guion: [] });
+    const textos = operaciones.map((operacion) => {
+      const paso = motor.reducir(estado, operacion);
+      ({ estado } = paso);
+      return paso.sucesos.map((suceso) => motor.narrar(suceso).texto).join(' ');
+    });
+    return { estado, textos };
+  };
+  const PEDIDO: Sitio = { clase: 'pedido' };
+  const ENTERO: Sitio = { clase: 'declarado', tipo: 'int' };
+
+  it('en memoria de malloc, una escritura vale porque pone su tipo, y no porque coincida', () => {
+    const { textos, estado } = relato(PEDIDO, [
+      { clase: 'escribir', como: 'int', valor: 7 },
+      { clase: 'escribir', como: 'float', valor: 2.5 },
+      { clase: 'escribir', como: 'float', valor: 1 },
+    ]);
+    expect(textos.slice(1)).toEqual([
+      '`*(float *)sitio = 2.5f;` está permitido: el objeto no tiene tipo declarado y toma el de quien escribe. El tipo efectivo pasa a ser `float`.',
+      '`*(float *)sitio = 1.0f;` está permitido: el objeto no tiene tipo declarado y toma el de quien escribe. El tipo efectivo sigue siendo `float`.',
+    ]);
+    expect(motor.examinar(estado, 'acceso-1')?.explicacion).toContain('toma el de quien escribe');
+  });
+
+  it('en una variable, la escritura vale porque coincide', () => {
+    const { textos } = relato(ENTERO, [{ clase: 'escribir', como: 'int', valor: 7 }]);
+    expect(textos).toEqual([
+      '`*(int *)&n = 7;` está permitido: es el mismo tipo. El tipo efectivo sigue siendo `int`.',
+    ]);
+  });
+
+  it('la copia no pide más bytes de los que mide lo que copia', () => {
+    for (const desde of VISTAS) {
+      expect(sentenciaDe({ clase: 'copiar', desde, valor: 1 }, PEDIDO)).toContain(
+        'memcpy(sitio, &otro, sizeof otro);',
+      );
+    }
+    expect(
+      sentenciaDe({ clase: 'copiar', desde: 'int', valor: 1 }, { clase: 'declarado', tipo: 'unsigned-char' }),
+    ).toContain('memcpy(n, &otro, sizeof otro);');
+  });
+
+  it('distingue la memoria en la que nadie ha escrito de la que solo tiene caracteres', () => {
+    const tipo = (operaciones: readonly Operacion[]) =>
+      motor.examinar(relato(PEDIDO, operaciones).estado, 'tipo-efectivo')?.explicacion;
+    expect(tipo([])).toContain('Todavía no ha escrito nadie');
+    expect(tipo([{ clase: 'leer', como: 'int' }])).toContain('Todavía no ha escrito nadie');
+    expect(tipo([{ clase: 'escribir', como: 'unsigned-char', valor: 1 }])).toContain(
+      'escribir como carácter no se lo pone',
+    );
+  });
+
+  it('después de un acceso indefinido recuerda dónde se rompió el programa', () => {
+    const { textos } = relato(ENTERO, [
+      { clase: 'leer', como: 'unsigned-char' },
+      { clase: 'escribir', como: 'float', valor: 0 },
+      { clase: 'leer', como: 'float' },
+      { clase: 'leer', como: 'int' },
+    ]);
+    const aviso = 'Pero el programa dejó de estar definido en el acceso 2.';
+    expect(textos.map((texto) => texto.endsWith(aviso))).toEqual([false, false, false, true]);
   });
 
   it('los invariantes se cumplen en todas las escenas', () => {

@@ -40,6 +40,9 @@ export const CITA_GCC: Cita = {
   lugar: '-fstrict-aliasing',
 };
 
+/** Dónde explica GCC el atributo `may_alias`. */
+const CITA_ATRIBUTO: Cita = { recurso: '04-especificacion-2025-gcc-type-attrs', lugar: 'may_alias' };
+
 const iniciar = (programa: Programa): Estado => ({
   programa,
   linea: 0,
@@ -103,6 +106,21 @@ function describir({ linea, programa }: Estado): string {
   }
 }
 
+/** La norma no conoce `may_alias`. Que ese tipo pueda llegar a un `int` lo prometen los compiladores. */
+const esExtension = ({ tipo }: Programa): boolean => permisoEnC('int', tipo).motivo === 'extension';
+
+/** Qué pasa si la segunda escritura cae en el mismo sitio que la primera. */
+function siCaeEnUnInt(programa: Programa): string {
+  if (programa.forma === 'copiar') return 'Puede caer en un `int` sin que los tipos lo impidan.';
+  if (esExtension(programa))
+    return 'Con `may_alias` puede caer en un `int`. Es una extensión de GCC y Clang, y la norma no la conoce.';
+  if (permisoEnC('int', programa.tipo).permitido) return 'Puede caer en un `int` sin romper ninguna regla.';
+  const indefinido = `Si cae en un \`int\`, el programa tiene comportamiento indefinido, porque llega a él con \`${EN_C[programa.tipo]}\`.`;
+  return programa.opcion === 'o2-sin-regla'
+    ? `${indefinido} Con esta opción, el compilador promete no aprovecharlo.`
+    : indefinido;
+}
+
 function narrarDecision(decision: Decision, programa: Programa): string {
   const tipo = `\`${EN_C[programa.tipo]}\``;
   switch (decision) {
@@ -113,6 +131,8 @@ function narrarDecision(decision: Decision, programa: Programa): string {
     case 'sin-regla':
       return 'Con `-fno-strict-aliasing` no puede usar los tipos para descartar nada. `b` podría apuntar al mismo sitio que `a`, así que deja de fiarse del 1.';
     case 'pueden-coincidir':
+      if (esExtension(programa))
+        return `${tipo} lleva \`may_alias\`, una extensión de GCC y Clang que lo trata como a un tipo carácter. Los dos punteros podrían coincidir, así que deja de fiarse del 1.`;
       return `La norma deja llegar a un \`int\` con ${tipo}. Los dos punteros podrían coincidir, así que deja de fiarse del 1.`;
     case 'no-pueden-coincidir':
       return `La norma no deja llegar a un \`int\` con ${tipo}. Si el programa es correcto, esta escritura ha caído en otro sitio, y \`*a\` sigue valiendo 1.`;
@@ -192,20 +212,16 @@ function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
           { tipo: 'apunta', hacia: 'x', explicacion: 'Escribe en él.', categoria: implementacion },
         ],
       });
-    case 'segunda': {
-      const { permitido } = permisoEnC('int', programa.tipo);
+    case 'segunda':
       return pieza({
         id,
         nombre: `\`${segundaSentencia(programa)}\``,
         valor: 'escribe 0',
-        explicacion:
-          programa.forma === 'copiar' || permitido
-            ? 'Puede caer en un `int` sin romper ninguna regla.'
-            : `Si cae en un \`int\`, el programa tiene comportamiento indefinido, porque llega a él con \`${EN_C[programa.tipo]}\`.`,
-        cita: CITA_REGLA,
+        explicacion: siCaeEnUnInt(programa),
+        cita: programa.forma === 'asignar' && esExtension(programa) ? CITA_ATRIBUTO : CITA_REGLA,
         relaciones: [
           { tipo: 'apunta', hacia: 'x', explicacion: 'Escribe en él.', categoria: implementacion },
-          ...(estado.linea >= 1 && estado.decision !== null && estado.decision !== 'no-pueden-coincidir'
+          ...(estado.decision !== null && !['no-pueden-coincidir', 'no-recuerda'].includes(estado.decision)
             ? [
                 {
                   tipo: 'invalida',
@@ -217,16 +233,17 @@ function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
             : []),
         ],
       });
-    }
     case 'nota':
       return pieza({
         id,
         nombre: 'Lo que el compilador se ha apuntado',
         valor: sabe === null ? 'nada' : '`*a` vale 1',
         explicacion:
-          sabe === null
-            ? 'No puede asegurar cuánto vale `*a`. Quien lo necesite tendrá que leerlo.'
-            : 'Mientras la nota siga en pie, nadie tiene que leer `*a` de la memoria.',
+          programa.opcion === 'sin-optimizar'
+            ? 'Sin optimizar no se apunta nada. Quien necesite `*a` tendrá que leerlo.'
+            : sabe === null
+              ? 'No puede asegurar cuánto vale `*a`. Quien lo necesite tendrá que leerlo.'
+              : 'Mientras la nota siga en pie, nadie tiene que leer `*a` de la memoria.',
         relaciones: [
           { tipo: 'describe', hacia: 'x', explicacion: 'Dice cuánto vale.', categoria: implementacion },
         ],

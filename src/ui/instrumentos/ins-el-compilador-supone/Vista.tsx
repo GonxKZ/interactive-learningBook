@@ -72,13 +72,19 @@ function Traduccion({ estado: { programa, linea, lee }, pieza }: Props) {
   );
 }
 
-function Nota({ estado: { linea, sabe }, pieza }: Props) {
+/** Sin optimizar no apunta nada, que no es lo mismo que apuntarlo y dejar de fiarse. */
+function Nota({ estado: { linea, sabe, programa }, pieza }: Props) {
+  const apunta = programa.opcion !== 'sin-optimizar';
   return (
     <div className="supone-recuerdo">
       <div className="supone-rotulo">Lo que el compilador recuerda</div>
       {linea === 0 ? (
         <div className="supone-papel" data-vacio="">
           nada todavía
+        </div>
+      ) : !apunta ? (
+        <div className="supone-papel" data-vacio="" {...pieza('nota')}>
+          <span data-valor>no apunta nada</span>
         </div>
       ) : (
         <div className="supone-papel" data-tachado={sabe === null ? '' : undefined} {...pieza('nota')}>

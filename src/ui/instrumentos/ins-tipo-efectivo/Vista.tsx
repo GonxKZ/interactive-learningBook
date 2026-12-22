@@ -167,7 +167,7 @@ function Historia({ estado: { memoria }, pieza, medio }: Props) {
               data-prohibido={permiso.permitido ? undefined : ''}
               {...pieza(id)}
             >
-              <code>{sentenciaDe(operacion)}</code>
+              <code>{sentenciaDe(operacion, memoria.sitio)}</code>
               <span>{permiso.permitido ? 'permitido' : 'indefinido'}</span>
             </div>
           );

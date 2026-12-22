@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { historiaPropia } from '../../laboratorios/nucleo/historias.ts';
 import instrumento, { mesaDelCompilador } from './instrumento.ts';
 import { compilar } from './reglas.ts';
+import type { Programa } from './reglas.ts';
 
 const { motor, escenarios } = mesaDelCompilador;
 const escena = (id: string) => {
@@ -83,6 +84,50 @@ describe('las piezas', () => {
   it('la instrucción que lee desaparece cuando el compilador se la ahorra', () => {
     expect(motor.examinar(historiaDe(escena('float')).estado, 'lectura')).toBeNull();
     expect(motor.examinar(historiaDe(escena('unsigned')).estado, 'lectura')).not.toBeNull();
+  });
+});
+
+describe('lo que cuenta de la segunda escritura', () => {
+  const FLOAT: Programa = { tipo: 'float', forma: 'asignar', opcion: 'o2' };
+  /** La función ya traducida hasta la segunda sentencia, y lo que se ha dicho de ella. */
+  const segunda = (cambios: Partial<Programa>) => {
+    const primero = motor.reducir(motor.iniciar({ ...FLOAT, ...cambios }), { clase: 'avanzar' });
+    const { estado, sucesos } = motor.reducir(primero.estado, { clase: 'avanzar' });
+    return {
+      texto: sucesos.map((suceso) => motor.narrar(suceso).texto).join(' '),
+      pieza: motor.examinar(estado, 'segunda'),
+      nota: motor.examinar(estado, 'nota'),
+    };
+  };
+
+  it('lo de `may_alias` lo prometen GCC y Clang, y no la norma', () => {
+    const { texto, pieza } = segunda({ tipo: 'real-libre' });
+    expect(texto).toContain('una extensión de GCC y Clang');
+    expect(texto).not.toContain('La norma deja');
+    expect(pieza?.explicacion).toContain('la norma no la conoce');
+    expect(pieza?.cita?.recurso).toBe('04-especificacion-2025-gcc-type-attrs');
+  });
+
+  it('una copia no dice que no se rompa ninguna regla, porque puede no caber', () => {
+    expect(segunda({ tipo: 'double', forma: 'copiar' }).pieza?.explicacion).toBe(
+      'Puede caer en un `int` sin que los tipos lo impidan.',
+    );
+  });
+
+  it('con -fno-strict-aliasing sigue indefinido para la norma, y el compilador no lo aprovecha', () => {
+    const promesa = 'el compilador promete no aprovecharlo';
+    expect(segunda({ opcion: 'o2-sin-regla' }).pieza?.explicacion).toContain(promesa);
+    expect(segunda({}).pieza?.explicacion).not.toContain(promesa);
+    expect(segunda({ tipo: 'unsigned', opcion: 'o2-sin-regla' }).pieza?.explicacion).toBe(
+      'Puede caer en un `int` sin romper ninguna regla.',
+    );
+  });
+
+  it('sin optimizar no hay nota que invalidar', () => {
+    const { pieza, nota } = segunda({ opcion: 'sin-optimizar' });
+    expect(nota?.explicacion).toContain('Sin optimizar no se apunta nada');
+    expect(pieza?.relaciones.map(({ hacia }) => hacia)).toEqual(['x']);
+    expect(segunda({ tipo: 'unsigned' }).pieza?.relaciones.map(({ hacia }) => hacia)).toEqual(['x', 'nota']);
   });
 });
 

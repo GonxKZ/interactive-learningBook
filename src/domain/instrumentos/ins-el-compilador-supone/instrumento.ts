@@ -53,6 +53,7 @@ const ficha: FichaDeMesa = {
     'Lo que devuelve la función en cada caso. Coincide con lo que devolvieron GCC 15.2 y Clang 21 en las 168 combinaciones.',
   ],
   omite: [
+    'El tamaño. Los dos punteros apuntan al principio de un trozo de 16 bytes. En un `int` suelto, copiar los ocho bytes de un `double` se saldría.',
     'Todo lo demás que hace un compilador al optimizar. Si puede ver de dónde salen los dos punteros, a veces descubre que coinciden y lee de todas formas.',
     'El orden de las instrucciones. GCC y Clang pueden colocar la constante antes o después de la segunda escritura.',
   ],

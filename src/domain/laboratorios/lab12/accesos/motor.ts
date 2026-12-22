@@ -570,11 +570,12 @@ function examinarCarga(estado: EstadoDeAccesos): PiezaViva {
   const usados = usadosDeLoTraido(estado);
   const traidos = viajes * BYTES_POR_SECTOR;
   const terminada = accionSiguiente(estado) === null;
-  const medida: Cifra = {
-    nombre: 'Bus de memoria de la RTX 4070 Laptop',
+  const enElBus: Cifra = {
+    nombre: 'Lo que ocupa el bus, contando sectores',
     valor: `${decimal(viajes * CICLOS_POR_SECTOR, 1)} ciclos`,
-    categoria: 'observacion',
-    matiz: 'medido: 1,04 ciclos de la memoria por sector cuando la tarjeta no hace más que leer',
+    categoria: 'implementacion',
+    matiz:
+      'a 1,04 ciclos de la memoria por sector, medidos en una RTX 4070 Laptop con 32 sectores por warp; con menos de siete, o muy separados, tarda más',
   };
   return {
     id: 'carga',
@@ -596,7 +597,7 @@ function examinarCarga(estado: EstadoDeAccesos): PiezaViva {
               categoria: 'implementacion',
             } satisfies Cifra,
           ]),
-      ...(terminada && viajes > 0 ? [medida] : []),
+      ...(terminada && viajes > 0 ? [enElBus] : []),
     ],
     partes: [],
     relaciones: [

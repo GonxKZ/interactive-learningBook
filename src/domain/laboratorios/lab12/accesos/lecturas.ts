@@ -133,7 +133,7 @@ export function rechazo(lectura: Lectura): string | null {
       }
       return desplazamiento % bytes === 0
         ? null
-        : `Una carga de ${bytes} bytes tiene que empezar en un múltiplo de ${bytes}: con ${desplazamiento} bytes de desplazamiento, la norma de PTX no dice qué pasaría.`;
+        : `Una carga de ${bytes} bytes tiene que empezar en un múltiplo de ${bytes}: con ${desplazamiento} bytes de desplazamiento, la norma de PTX deja el resultado sin definir. En la RTX 4070 Laptop, una carga de 8 bytes que empieza en el byte 4 para el programa con el error «misaligned address».`;
     }
     case 'particulas':
       return entre(lectura.campos, 1, CAMPOS.length)

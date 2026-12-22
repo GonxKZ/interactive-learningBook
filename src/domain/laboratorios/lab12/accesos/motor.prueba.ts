@@ -77,7 +77,7 @@ describe('una carga de un warp', () => {
       'Bytes traídos': '32',
       'Bytes usados': '4',
       Aprovechado: '12,5 %',
-      'Bus de memoria de la RTX 4070 Laptop': '1,0 ciclos',
+      'Lo que ocupa el bus, contando sectores': '1,0 ciclos',
     });
   });
 
@@ -91,12 +91,12 @@ describe('una carga de un warp', () => {
     ]);
     const amedias = cifras(aplicar(estado, mirar, traer));
     expect(amedias).toMatchObject({ 'Sectores pedidos': '4', Aprovechado: '25,0 %', 'Bytes usados': '8' });
-    expect(Object.keys(amedias)).not.toContain('Bus de memoria de la RTX 4070 Laptop');
+    expect(Object.keys(amedias)).not.toContain('Lo que ocupa el bus, contando sectores');
     expect(cifras(aplicar(estado, terminar))).toMatchObject({
       'Viajes a la memoria': '16',
       'Bytes traídos': '512',
       'Bytes usados': '128',
-      'Bus de memoria de la RTX 4070 Laptop': '16,6 ciclos',
+      'Lo que ocupa el bus, contando sectores': '16,6 ciclos',
     });
   });
 
@@ -505,7 +505,7 @@ describe('las escenas de los accesos', () => {
     expect(mesaDeAccesos.escenarios.map(({ id }) => id)).toEqual([
       'todos-en-una-linea',
       'de-cuatro-en-cuatro',
-      'mas-lejos-no-es-peor',
+      'ocho-y-sesenta-y-cuatro',
       'la-struct-que-sale-cara',
       'la-struct-entera',
       'desalineado-por-cuatro-bytes',
@@ -517,7 +517,7 @@ describe('las escenas de los accesos', () => {
   it('responde cada pregunta con lo que hace el modelo', () => {
     expect(respuesta('todos-en-una-linea')[0]).toBe('Cuatro');
     expect(respuesta('de-cuatro-en-cuatro')[0]).toBe('25');
-    expect(respuesta('mas-lejos-no-es-peor')[0]).toBe('Las dos los mismos');
+    expect(respuesta('ocho-y-sesenta-y-cuatro')[0]).toBe('Las dos los mismos');
     expect(respuesta('la-struct-que-sale-cara')[0]).toBe('Ocho veces más');
     expect(respuesta('la-struct-entera')[0]).toBe('Las dos los mismos');
     expect(respuesta('desalineado-por-cuatro-bytes')[0]).toBe('Uno en total');

@@ -1,5 +1,5 @@
 /**
- * La mesa de los accesos frente a lo medido en la RTX 4070 (`contrastar.ts`). No necesita la GPU: lee lo
+ * La mesa de los accesos frente a lo medido en la RTX 4070 Laptop (`contrastar.ts`). No necesita la GPU: lee lo
  * guardado y lo compara con los sectores del modelo.
  */
 import { readFileSync } from 'node:fs';
@@ -107,6 +107,10 @@ describe('los accesos frente a la RTX 4070', () => {
       expect(caso.razon, caso.nombre).toBeGreaterThan(1);
       expect(caso.razon, caso.nombre).toBeLessThan(1.055);
     }
+    // Es lo que cuenta la escena: el desplazamiento no se nota en el tiempo.
+    const tiempos = deGrupo('corrido').map((caso) => caso.medido);
+    expect(tiempos).toHaveLength(32);
+    expect(Math.max(...tiempos) / Math.min(...tiempos)).toBeLessThan(1.04);
   });
 
   it('con pocos sectores por warp tarda más, tanto como dice la ficha', () => {

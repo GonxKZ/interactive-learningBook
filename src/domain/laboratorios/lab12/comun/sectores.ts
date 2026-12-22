@@ -1,8 +1,9 @@
 /**
  * Cómo junta un warp las lecturas de sus carriles cuando van a la memoria global. La memoria se mueve en
  * sectores de 32 bytes (guía de CUDA 13.5, p. 78) y cuatro sectores seguidos forman una línea de caché de
- * 128 (guía de perfilado de Nsight Compute, p. 35). El warp hace una petición por línea y dice en ella
- * qué sectores quiere; dos carriles que caen en el mismo sector lo comparten.
+ * 128 (guía de perfilado de Nsight Compute, p. 35). La carga de un warp es una sola petición,
+ * que mira todas las líneas que hagan falta y dice qué sectores quiere de cada una. Dos carriles que caen en
+ * el mismo sector lo comparten.
  */
 
 /** Lo menos que se trae de la memoria global: un sector entero. */

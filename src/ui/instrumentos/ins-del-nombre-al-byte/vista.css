@@ -51,7 +51,9 @@
     align-items: baseline;
     justify-content: space-between;
     align-content: center;
-    min-block-size: 1.5rem;
+    /* Dos renglones, los use o no: si creciera, movería todo lo de abajo. */
+    block-size: 2.7em;
+    line-height: 1.35;
   }
 
   .nombre__busca {
@@ -112,15 +114,19 @@
     vector-effect: non-scaling-stroke;
   }
 
-  .nombre path[data-sin-saber] {
+  .nombre [data-sin-saber] {
     stroke: var(--tinta-tenue);
+  }
+
+  .nombre [data-sin-saber] > path:first-child {
     stroke-dasharray: 2 2;
   }
 
   .nombre__contenido {
     display: grid;
+    box-sizing: border-box;
     place-items: center;
-    min-inline-size: 100%;
+    justify-self: stretch;
     padding-inline: 0.1875rem;
     background: var(--papel);
     box-shadow: inset 0 0 0 1px var(--linea-firme);
@@ -172,12 +178,13 @@
   }
 
   .nombre__bloque svg {
-    inline-size: 0.6875rem;
-    block-size: 0.6875rem;
+    inline-size: 0.5625rem;
+    block-size: 0.5625rem;
   }
 
   .nombre__bloque[data-leido] {
     background: var(--papel);
+    font-size: 0.9em;
     font-weight: var(--peso-fuerte);
   }
 
@@ -277,6 +284,10 @@
     gap: 0 0.125rem;
   }
 
+  .nombre__tabla--punteros {
+    column-gap: 1rem;
+  }
+
   .nombre__inodo {
     display: flex;
     flex-wrap: wrap;
@@ -342,6 +353,7 @@
 
   .nombre__letras [data-es-esta] {
     display: inline-block;
+    margin-inline: 2px 4px;
     padding: 0 0.1875rem;
     outline: 2px solid var(--tinta);
     background: var(--acento-suave);
@@ -374,6 +386,7 @@
     .nombre__nucleo {
       grid-area: nucleo;
       align-content: start;
+      block-size: auto;
     }
 
     .nombre__camino {

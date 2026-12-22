@@ -93,24 +93,29 @@ function Camino({ estado, pieza, relacion }: Pick<Props, 'estado' | 'pieza' | 'r
             >
               <b>{nombre}</b>
               <span data-valor>{inodo === null ? (falta ? 'no está' : '?') : `inodo ${inodo}`}</span>
-              <svg className="nombre__baja" viewBox="0 0 8 10" aria-hidden="true">
-                <path
-                  d="M4 0V9M1 6L4 9 7 6"
-                  data-sin-saber={contenido.clase === 'por-mirar' ? '' : undefined}
-                  {...relacion(id, `${id}/contenido`)}
-                />
+              <svg
+                className="nombre__baja"
+                data-sin-saber={contenido.clase === 'por-mirar' ? '' : undefined}
+                viewBox="0 0 8 10"
+                aria-hidden="true"
+              >
+                <path d="M4 0V9" {...relacion(id, `${id}/contenido`)} />
+                <path d="M1 6L4 9 7 6" />
               </svg>
               <span className="nombre__contenido" data-clase={contenido.clase} {...pieza(`${id}/contenido`)}>
                 <span data-valor>{loQueLleva(contenido)}</span>
               </span>
             </div>
             {sigue !== undefined && (
-              <svg className="nombre__sube" viewBox="0 0 10 36" preserveAspectRatio="none" aria-hidden="true">
-                <path
-                  d="M0 31C7 31 3 9 9.5 9M6.5 5.5L9.5 9 6.5 12.5"
-                  data-sin-saber={sigue.inodo === null ? '' : undefined}
-                  {...relacion(`${id}/contenido`, `camino/${lugar + 1}`)}
-                />
+              <svg
+                className="nombre__sube"
+                data-sin-saber={sigue.inodo === null ? '' : undefined}
+                viewBox="0 0 10 36"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path d="M0 31C7 31 3 9 9.5 9" {...relacion(`${id}/contenido`, `camino/${lugar + 1}`)} />
+                <path d="M6.5 5.5L9.5 9 6.5 12.5" />
               </svg>
             )}
           </Fragment>
@@ -375,7 +380,7 @@ function Directorio({ estado, bloque, pieza, relacion }: PropsDelInterior) {
 
 function Punteros({ estado, bloque, pieza, relacion }: PropsDelInterior) {
   return (
-    <div className="nombre__tabla">
+    <div className="nombre__tabla nombre__tabla--punteros">
       {(examinar(estado, `bloque-${bloque}`)?.partes ?? []).map((id) => {
         const hacia = examinar(estado, id)?.relaciones[0]?.hacia ?? '';
         return (

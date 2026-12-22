@@ -241,28 +241,42 @@ function unMilisegundo(): number {
 const mediana = (valores: readonly number[]): number =>
   valores.toSorted((a, b) => a - b)[Math.floor(valores.length / 2)] ?? 0;
 
+/** A qué altura están el título de los grabados y los tres de su página, en cuanto se ven dentro de `donde`. */
+const alturasDeLosGrabados = (pagina: Page, donde: string): Promise<readonly (readonly number[])[]> =>
+  pagina.evaluate(
+    (selector) =>
+      new Promise<number[][]>((listo) => {
+        const mirar = (): void => {
+          // Mientras la hoja sube, su reverso está oculto y todo mide cero.
+          const titulo = [...document.querySelectorAll<HTMLElement>(`${selector} h2:has(+ .parada)`)].find(
+            ({ offsetHeight }) => offsetHeight > 0,
+          );
+          const texto = titulo?.parentElement;
+          if (titulo === undefined || !(texto instanceof HTMLElement)) {
+            requestAnimationFrame(mirar);
+            return;
+          }
+          const grabados = texto.querySelectorAll<HTMLElement>('.parada[data-lado="izquierda"]');
+          const encima = titulo.offsetParent === texto ? 0 : texto.offsetTop;
+          listo(
+            [titulo, ...grabados].map(({ offsetTop, offsetHeight }) => [offsetTop - encima, offsetHeight]),
+          );
+        };
+        mirar();
+      }),
+    donde,
+  );
+
 test('la hoja que gira lleva los grabados en el mismo sitio que la página que se queda', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto(`${servidor.origen}#p1`);
   await abierto(page);
-  /** A qué altura están el título y los grabados de su página, en el libro o en la hoja que se dobla. */
-  const alturas = (donde: string) =>
-    page.waitForFunction((selector) => {
-      const titulo = document.querySelector<HTMLElement>(`${selector} h2:has(+ .parada)`);
-      const texto = titulo?.parentElement;
-      if (titulo === null || !(texto instanceof HTMLElement)) return null;
-      const grabados = texto.querySelectorAll<HTMLElement>('.parada[data-lado="izquierda"]');
-      return [titulo, ...grabados].map(({ offsetParent, offsetTop, offsetHeight }) => [
-        offsetTop - (offsetParent === texto ? 0 : texto.offsetTop),
-        offsetHeight,
-      ]);
-    }, donde);
+  const alGirar = alturasDeLosGrabados(page, '[data-cara="reverso"]');
   await page.keyboard.press('ArrowRight');
-  const alGirar = await (await alturas('.franja [data-cara="reverso"]')).jsonValue();
+  const enLaHoja = await alGirar;
   await expect(page.locator('.franja')).toHaveCount(0);
-  const quieta = await (await alturas('main')).jsonValue();
-  expect(quieta).toHaveLength(4);
-  expect(alGirar).toEqual(quieta);
+  expect(enLaHoja).toHaveLength(4);
+  expect(enLaHoja).toEqual(await alturasDeLosGrabados(page, 'main'));
 });
 
 /** Lleva un dedo de un sitio a otro. Playwright solo sabe dar toques. */

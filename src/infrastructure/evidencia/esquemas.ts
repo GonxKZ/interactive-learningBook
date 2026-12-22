@@ -255,6 +255,9 @@ const capaGenerada = z.strictObject({
   compilador: z.exactOptional(z.enum(['gcc', 'clang'])),
   arquitectura: z.exactOptional(z.enum(ARQUITECTURAS)),
   opciones: z.exactOptional(algo),
+  fichas: z.exactOptional(
+    z.array(z.string().regex(/^[a-z][\w.]*$/u, 'una ficha se nombra sin el «!», como «tbaa»')).min(1),
+  ),
 });
 
 const lineaExplicada = z.strictObject({

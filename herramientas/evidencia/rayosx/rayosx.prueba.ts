@@ -385,6 +385,29 @@ int ultima(int a) { return a; } // Aquí acaba.
   );
 
   it(
+    'las fichas que pide una capa se enseñan, y si no hay ninguna lo dice',
+    async () => {
+      const codigo = 'int f(int *a, float *b) {\n    *a = 1;\n    *b = 0;\n    return *a;\n}\n';
+      const con = (opciones: string) =>
+        ({ capas: [{ id: 'ir', genera: 'llvm-ir', opciones, fichas: ['tbaa'] }] }) as const;
+      expect(await generar('rx-fichas', 'f.c', codigo, con('-O2'))).toEqual({
+        clase: 'guardado',
+        cambios: true,
+      });
+      const lineas = (await capas('rx-fichas')).get('ir')?.lineas.map(({ texto }) => texto) ?? [];
+      const etiqueta = /store i32 .*!tbaa (!\d+)$/u.exec(lineas.find((una) => una.includes('store i32')) ?? '')?.[1];
+      const ficha = lineas.find((una) => una.startsWith(`${String(etiqueta)} = !{`));
+      const tipo = /!\{(!\d+)/u.exec(ficha ?? '')?.[1];
+      expect(lineas.find((una) => una.startsWith(`${String(tipo)} = `))).toContain('"int"');
+      expect(await generar('rx-fichas', 'f.c', codigo, con('-O0'))).toMatchObject({
+        clase: 'fallo',
+        errores: [expect.stringContaining('ninguna línea lleva la etiqueta «!tbaa»')],
+      });
+    },
+    PACIENCIA,
+  );
+
+  it(
     'una capa vacía no se guarda, y dice qué ha desaparecido',
     async () => {
       const codigo = 'int f(int x) {\n    // region: nada\n    int y = x * 3;\n    // endregion\n    return x;\n}\n';

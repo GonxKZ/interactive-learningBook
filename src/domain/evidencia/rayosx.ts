@@ -131,6 +131,17 @@ function defectosDeLasCapas(manifiesto: ManifiestoDeRayosX, lenguaje: LenguajeDe
         `la capa «${capa.id}» pasa ${enumerar(nativas, 'y')}, que compila para el procesador de esta máquina, y quien copie la orden verá otra cosa: di cuál, como «-march=x86-64-v4»`,
       );
     }
+    if (capa.fichas !== undefined && capa.genera !== 'llvm-ir') {
+      defectos.push(`la capa «${capa.id}» pide fichas, y solo las hay en el LLVM IR: quita «fichas»`);
+    } else if (capa.fichas !== undefined && manifiesto.region !== undefined) {
+      defectos.push(
+        `la capa «${capa.id}» pide fichas, que no salen de ninguna línea del código, y con «region» no se verían: quita una de las dos`,
+      );
+    } else if (capa.fichas?.includes('dbg') === true) {
+      defectos.push(
+        `la capa «${capa.id}» pide las fichas «dbg», que son las de la depuración, y con tus opciones no están: quítala de «fichas»`,
+      );
+    }
     if (capa.arquitectura !== undefined && !SEGUN_ARQUITECTURA.has(capa.genera)) {
       defectos.push(
         `la capa «${capa.id}» pide «${capa.genera}», que no depende de la arquitectura: quita «arquitectura»`,

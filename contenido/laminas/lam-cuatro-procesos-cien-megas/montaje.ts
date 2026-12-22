@@ -7,14 +7,18 @@
  *
  * Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Una unidad es un centímetro de papel.
  */
+import { suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Impreso, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 export interface Estado {
   /** Cuántos procesos siguen vivos, contando al padre. */
   readonly vivos: 1 | 2 | 3 | 4;
+  /** Una página que se sigue sola, y las cuentas en las que suma: un marco de la tabla o una página propia del padre. */
+  readonly sigue?: { readonly una: 'marco' | 'propia'; readonly sumaEn: readonly (keyof Cuentas)[] };
 }
 
-export const INICIAL: Estado = { vivos: 4 };
+export const REPOSO: Estado = { vivos: 4 };
 
 interface Cuentas {
   readonly residente: number;
@@ -43,7 +47,13 @@ const GRUESO_DE_LA_PLACA = 0.4;
 const EL_DE_FUERA: V3 = [LADO - 1, 0, LADO - 1];
 const PRIMERO = -((LADO - 1) * PASO) / 2;
 
-const MEMORIA: readonly Solido[] = [
+type Sigue = 'marco' | 'propia' | null;
+
+/** Lo que se sigue es lo único que se enciende. Si no se sigue nada, cada cosa tiene su luz. */
+const luzDe = (una: 'marco' | 'propia', sigue: Sigue, suya: number): number =>
+  sigue === null ? suya : Number(sigue === una);
+
+const memoria = (sigue: Sigue): readonly Solido[] => [
   {
     id: 'placa',
     pieza: 'tabla',
@@ -62,7 +72,7 @@ const MEMORIA: readonly Solido[] = [
     mide: [0.08, 0.1, 0.08],
     material: 'silicio',
     tono: 0.3,
-    luz: 0.35,
+    luz: sigue === null ? 0.35 : 0,
     copias: { cuantas: [LADO, 1, LADO], paso: [PASO, 0, PASO], menos: EL_DE_FUERA },
     aparte: [0, 1.2, 0],
     turno: 0.1,
@@ -75,7 +85,7 @@ const MEMORIA: readonly Solido[] = [
     mide: [0.08, 0.1, 0.08],
     material: 'silicio',
     tono: 0.3,
-    luz: 1,
+    luz: luzDe('marco', sigue, 1),
     aparte: [0.6, 3.4, 0.6],
     turno: 0.5,
   },
@@ -100,7 +110,7 @@ const PUESTOS: readonly Puesto[] = [
 
 const FICHA = 0.15;
 
-function proceso({ id, rotulo, en: [x, y, z], mirando }: Puesto): readonly Solido[] {
+function proceso({ id, rotulo, en: [x, y, z], mirando }: Puesto, sigue: Sigue): readonly Solido[] {
   const fuera: V3 = [-mirando * 2.4, 0, 0];
   return [
     {
@@ -135,7 +145,7 @@ function proceso({ id, rotulo, en: [x, y, z], mirando }: Puesto): readonly Solid
       mide: [0.36, 0.3, 0.36],
       material: 'silicio',
       tono: 0.3,
-      luz: 0.9,
+      luz: id === 'padre' || sigue === null ? luzDe('propia', sigue, 0.9) : 0,
       copias: { cuantas: [3, 1, 4], paso: [0.45, 0, 0.45] },
       aparte: [-mirando * 2.4, 3, 0],
       turno: 0.4,
@@ -150,13 +160,19 @@ function proceso({ id, rotulo, en: [x, y, z], mirando }: Puesto): readonly Solid
       arco: 2,
       material: 'papel',
       tono: -0.5,
+      luz: sigue === 'marco' ? 1 : 0,
       turno: 0.3,
     },
   ];
 }
 
 /** Se calculan una vez: el motor reconoce el mismo objeto y no lo vuelve a tocar. */
-const POR_PROCESO = PUESTOS.map((puesto) => ({ vive: puesto.vive, solidos: proceso(puesto) }));
+const seSigue = (sigue: Sigue) => ({
+  memoria: memoria(sigue),
+  procesos: PUESTOS.map((puesto) => ({ vive: puesto.vive, solidos: proceso(puesto, sigue) })),
+});
+const TODO = seSigue(null);
+const SOLO = { marco: seSigue('marco'), propia: seSigue('propia') };
 
 const COLUMNAS = [
   { cual: 'residente', rotulo: 'residente', x: -7.5, tono: 0 },
@@ -187,7 +203,7 @@ const ETIQUETAS: readonly Solido[] = COLUMNAS.map(({ cual, rotulo, x }) => ({
   impresos: [escrito(rotulo, 0.7)],
 }));
 
-const columnas = ({ vivos }: Estado): readonly Solido[] =>
+const columnas = ({ vivos, sigue }: Estado): readonly Solido[] =>
   COLUMNAS.map(({ cual, x, tono }) => ({
     id: `columna-${cual}`,
     pieza: `cuentas/${cual}`,
@@ -196,24 +212,41 @@ const columnas = ({ vivos }: Estado): readonly Solido[] =>
     mide: [3.4, CUENTAS_DEL_PADRE[vivos][cual] / KB_POR_UNIDAD, 1.6],
     material: 'papel',
     tono,
+    luz: sigue?.sumaEn.includes(cual) === true ? 1 : 0,
     aparte: [0, 0, -1.5],
     turno: 0.7,
   }));
 
-export const montaje = (estado: Estado): Montaje => ({
-  metros: 0.01,
-  pose: { mira: [1, 1.5, -2], distancia: 78, grados: -18, altura: 44 },
-  solidos: [
-    ...MEMORIA,
-    ...POR_PROCESO.flatMap(({ vive, solidos }) => (vive <= estado.vivos ? solidos : [])),
-    PEANA,
-    ...ETIQUETAS,
-    ...columnas(estado),
-  ],
-});
+export function montaje(estado: Estado): Montaje {
+  const { memoria: marcos, procesos } = estado.sigue === undefined ? TODO : SOLO[estado.sigue.una];
+  return {
+    metros: 0.01,
+    pose: { mira: [1, 1.5, -2], distancia: 78, grados: -18, altura: 44 },
+    solidos: [
+      ...marcos,
+      ...procesos.flatMap(({ vive, solidos }) => (vive <= estado.vivos ? solidos : [])),
+      PEANA,
+      ...ETIQUETAS,
+      ...columnas(estado),
+    ],
+  };
+}
 
-const VIVOS_EN_CADA_PASO: readonly Estado['vivos'][] = [4, 4, 4, 4, 3, 2, 1, 1];
+const PASOS = {
+  'mueren-uno-a-uno': ([4, 4, 4, 4, 3, 2, 1, 1] as const).map((vivos) => ({ vivos })),
+  'que-cuenta-cada-una': [
+    { vivos: 4, sigue: { una: 'marco', sumaEn: [] } },
+    { vivos: 4, sigue: { una: 'marco', sumaEn: ['residente'] } },
+    { vivos: 4, sigue: { una: 'marco', sumaEn: ['proporcional'] } },
+    // En la única no suma nada, y por eso no se enciende ninguna.
+    { vivos: 4, sigue: { una: 'marco', sumaEn: [] } },
+    { vivos: 4, sigue: { una: 'marco', sumaEn: ['grupo'] } },
+    { vivos: 4, sigue: { una: 'propia', sumaEn: ['residente', 'proporcional', 'unica', 'grupo'] } },
+  ],
+} as const satisfies Readonly<Record<string, readonly Estado[]>>;
 
 /** En qué estado está el dibujo en cada paso de los recorridos de la lámina. */
-export const estadoDelPaso = (recorrido: string, paso: number): Estado =>
-  recorrido === 'mueren-uno-a-uno' ? { vivos: VIVOS_EN_CADA_PASO[paso] ?? 1 } : INICIAL;
+export const estadoDelPaso = ((recorrido, paso) => {
+  const pasos: readonly Estado[] = PASOS[suRecorrido(PASOS, recorrido)];
+  return pasos[paso] ?? REPOSO;
+}) satisfies EstadoDelPaso<Estado>;

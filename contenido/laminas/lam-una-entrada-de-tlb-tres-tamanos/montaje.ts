@@ -8,13 +8,20 @@
  *
  * Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Una unidad es un centímetro de papel.
  */
+import { suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Impreso, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 export interface Estado {
   readonly pagina: '4k' | '2m' | '1g';
+  /**
+   * Hasta dónde ha llegado la traducción: 0 con la dirección cortada, una más por cada tabla leída, otra al llegar al
+   * marco y la última al guardarla en la TLB. Si falta, está hecha.
+   */
+  readonly avance?: number;
 }
 
-export const INICIAL: Estado = { pagina: '4k' };
+export const REPOSO: Estado = { pagina: '4k' };
 
 const escrito = (texto: string, cuerpo: number, z = 0): readonly Impreso[] => [
   { texto, en: [0, z], cuerpo, letra: 'codigo' },
@@ -111,6 +118,9 @@ const MESA = 0.6;
 const GUARDADA = 0.05;
 const Z_TABLAS = 4;
 const LEIDAS = { '4k': 4, '2m': 3, '1g': 2 };
+/** Lo que se enciende cuando la traducción llega a ese punto. */
+const yaVaPor = ({ avance }: Estado, punto: number): 0 | 1 =>
+  avance === undefined || avance >= punto ? 1 : 0;
 
 const enTabla = (x: number, y: number, entrada: number): V3 => [
   x + ((entrada % COLUMNAS) - (COLUMNAS - 1) / 2) * PASO_X,
@@ -119,7 +129,11 @@ const enTabla = (x: number, y: number, entrada: number): V3 => [
 ];
 
 /** Una tabla guardada no se levanta: lo que no se lee se queda dentro del tablero. */
-function tabla({ id, pieza, x, entrada, cubre }: Tabla, enLaMesa: boolean): readonly Solido[] {
+function tabla(
+  { id, pieza, x, entrada, cubre }: Tabla,
+  enLaMesa: boolean,
+  leida = enLaMesa,
+): readonly Solido[] {
   const y = enLaMesa ? MESA : GUARDADA;
   return [
     {
@@ -155,13 +169,17 @@ function tabla({ id, pieza, x, entrada, cubre }: Tabla, enLaMesa: boolean): read
       en: enTabla(x, y + 0.12, entrada),
       mide: [ENTRADA[0], 0.35, ENTRADA[2]],
       material: 'papel',
-      luz: enLaMesa ? 1 : 0,
+      luz: leida ? 1 : 0,
       ...(enLaMesa ? ENLAZADO : {}),
     },
   ];
 }
 
-const POR_TABLA = TABLAS.map((una) => ({ puesta: tabla(una, true), guardada: tabla(una, false) }));
+const POR_TABLA = TABLAS.map((una) => ({
+  puesta: tabla(una, true),
+  porLeer: tabla(una, true, false),
+  guardada: tabla(una, false),
+}));
 
 const TABLERO: Solido = {
   id: 'tablero',
@@ -183,7 +201,8 @@ const CAMPOS = [
 ] as const;
 const AMPLIADA = { x: 5, z: -2.75 };
 
-const entradaAmpliada = ({ pagina }: Estado): readonly Solido[] => {
+const entradaAmpliada = (estado: Estado): readonly Solido[] => {
+  const { pagina } = estado;
   const seLee = pagina !== '1g';
   const [y, z] = seLee ? [0, AMPLIADA.z] : [GUARDADA, Z_TABLAS];
   return [
@@ -204,7 +223,7 @@ const entradaAmpliada = ({ pagina }: Estado): readonly Solido[] => {
       mide: [ancho, 0.2, 1.7],
       material: 'papel',
       tono: 0.3 - orden * 0.15,
-      luz: id === 'bit-ps' && pagina === '2m' ? 1 : 0,
+      luz: id === 'bit-ps' && pagina === '2m' ? yaVaPor(estado, LEIDAS[pagina]) : 0,
       ...(seLee ? { aparte: [x * 0.3, 1, 0] satisfies V3, turno: 0.6 + orden * 0.02 } : {}),
       impresos: seLee
         ? escrito(
@@ -223,7 +242,7 @@ const FICHAS = [
   { id: 'entrada-1g', x: 2.4, rotulo: '1 GiB', pagina: '1g' },
 ] as const;
 
-const tlb = ({ pagina }: Estado): readonly Solido[] => [
+const tlb = (estado: Estado): readonly Solido[] => [
   {
     id: 'tlb-peine',
     pieza: 'tlb',
@@ -240,7 +259,7 @@ const tlb = ({ pagina }: Estado): readonly Solido[] => [
     en: [TLB[0] + x, 0.7, TLB[2]],
     mide: [2, 0.25, 3],
     material: 'papel',
-    luz: suya === pagina ? 1 : 0,
+    luz: suya === estado.pagina ? yaVaPor(estado, LEIDAS[suya] + 2) : 0,
     aparte: [0, 2.2, 0],
     turno: 0.75,
     impresos: escrito(rotulo, 0.6),
@@ -298,7 +317,8 @@ const MEMORIA: readonly Solido[] = [
 ];
 
 /** De la última entrada que se lee al marco donde está el dato. */
-function alMarco({ pagina }: Estado): Solido {
+function alMarco(estado: Estado): Solido {
+  const { pagina } = estado;
   const ultima = TABLAS[LEIDAS[pagina] - 1];
   const desde: V3 = ultima === undefined ? [0, MESA, 0] : enTabla(ultima.x, MESA + 0.47, ultima.entrada);
   return {
@@ -310,13 +330,13 @@ function alMarco({ pagina }: Estado): Solido {
     radio: 0.07,
     arco: 3,
     material: 'dato',
-    luz: 1,
+    luz: yaVaPor(estado, LEIDAS[pagina] + 1),
     ...ENLAZADO,
   };
 }
 
 /** De la entrada elegida de cada tabla a la primera de la siguiente, que es la dirección que guarda. */
-const entreTablas = ({ pagina }: Estado): readonly Solido[] =>
+const entreTablas = ({ pagina, avance }: Estado): readonly Solido[] =>
   TABLAS.slice(1, LEIDAS[pagina]).flatMap((hacia, orden) => {
     const desde = TABLAS[orden];
     if (desde === undefined) return [];
@@ -331,6 +351,8 @@ const entreTablas = ({ pagina }: Estado): readonly Solido[] =>
         arco: 1.4,
         material: 'papel' as const,
         tono: -0.5,
+        // Encendido mientras se va por él.
+        luz: avance === orden + 2 ? 1 : 0,
         ...ENLAZADO,
       },
     ];
@@ -344,9 +366,10 @@ export const montaje = (estado: Estado): Montaje => ({
     ...indices(estado),
     desplazamiento(estado),
     TABLERO,
-    ...POR_TABLA.flatMap(({ puesta, guardada }, orden) =>
-      orden < LEIDAS[estado.pagina] ? puesta : guardada,
-    ),
+    ...POR_TABLA.flatMap(({ puesta, porLeer, guardada }, orden) => {
+      if (orden >= LEIDAS[estado.pagina]) return guardada;
+      return yaVaPor(estado, orden + 1) === 1 ? puesta : porLeer;
+    }),
     ...entradaAmpliada(estado),
     ...tlb(estado),
     ...MEMORIA,
@@ -355,7 +378,13 @@ export const montaje = (estado: Estado): Montaje => ({
   ],
 });
 
-/** Cada recorrido de la lámina es una traducción entera con un tamaño de página. */
-export const estadoDelPaso = (recorrido: string): Estado => ({
-  pagina: recorrido === 'con-una-pagina-de-2-mib' ? '2m' : '4k',
-});
+/** Cada recorrido de la lámina es una traducción con un tamaño de página, y en cada paso ha llegado un poco más allá. */
+const TRADUCCIONES = {
+  'con-paginas-de-4-kib': { pagina: '4k', avance: [0, 1, 2, 3, 4, 5, 6] },
+  'con-una-pagina-de-2-mib': { pagina: '2m', avance: [1, 2, 3, 3, 4, 5] },
+} as const;
+
+export const estadoDelPaso = ((recorrido, paso) => {
+  const { pagina, avance } = TRADUCCIONES[suRecorrido(TRADUCCIONES, recorrido)];
+  return { pagina, avance: avance[paso] ?? 0 };
+}) satisfies EstadoDelPaso<Estado>;

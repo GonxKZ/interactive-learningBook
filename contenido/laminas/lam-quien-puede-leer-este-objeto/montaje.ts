@@ -9,6 +9,9 @@
  * Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Una unidad es un centímetro de papel. En una
  * hoja puesta de pie, lo que en su plano está en z = −3 queda a tres unidades del suelo.
  */
+import { suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
+
 export type Norma = 'c' | 'cpp';
 
 export const LECTORES = [
@@ -269,7 +272,36 @@ function tarjetas({ norma, lector, llegada }: Estado) {
   });
 }
 
-export const INICIAL: Estado = { norma: 'c', lector: null, llegada: 0 };
+export const REPOSO: Estado = { norma: 'c', lector: null, llegada: 0 };
+
+/** A la mitad de su camino, una tarjeta que pasa está en su ventana. La que no pasa se queda, al final, en el cartón. */
+const PASOS = {
+  desmontar: [
+    REPOSO,
+    REPOSO,
+    REPOSO,
+    REPOSO,
+    { norma: 'c', lector: 'lee-int', llegada: 0.5 },
+    { norma: 'c', lector: 'lee-bytes', llegada: 0.5 },
+    { ...REPOSO, norma: 'cpp' },
+  ],
+  'como-unsigned': [
+    { norma: 'c', lector: 'lee-unsigned', llegada: 0 },
+    { norma: 'c', lector: 'lee-unsigned', llegada: 0 },
+    { norma: 'c', lector: 'lee-unsigned', llegada: 0.5 },
+    { norma: 'c', lector: 'lee-unsigned', llegada: 1 },
+  ],
+  'como-float': [
+    { norma: 'c', lector: 'lee-float', llegada: 0 },
+    { norma: 'c', lector: 'lee-float', llegada: 0 },
+    { norma: 'c', lector: 'lee-float', llegada: 1 },
+  ],
+} as const satisfies Readonly<Record<string, readonly Estado[]>>;
+
+export const estadoDelPaso = ((recorrido, paso) => {
+  const pasos: readonly Estado[] = PASOS[suRecorrido(PASOS, recorrido)];
+  return pasos[paso] ?? REPOSO;
+}) satisfies EstadoDelPaso<Estado>;
 
 export function montaje(estado: Estado) {
   const abierta = estado.lector === null ? null : PASO[estado.lector][estado.norma];

@@ -32,7 +32,7 @@ El caso solo se ve si el compilador coloca las dos variables en ese orden y sin 
 
 <Salida ejemplo="procedencia-de-punteros/vecinos" paso="niveles" />
 
-En las tres líneas que terminan en `11 11 11` se ha cometido el mismo error y no se nota. Que un programa así salga bien depende de quién lo compile y de cómo coloque las cosas.
+En las tres líneas en las que los tres valores son 11 se ha cometido el mismo error y no se nota. Que un programa así salga bien depende de quién lo compile y de cómo coloque las cosas.
 
 ### El 2 está escrito en la instrucción
 
@@ -80,13 +80,13 @@ La procedencia también distingue objetos que han vivido en la misma dirección 
 
 <Predice
   id="el-bloque-que-no-se-mueve"
-  pregunta="El array no se ha movido, así que `primera` y `notas` guardan la misma dirección. Compilado con Clang y `-O2`, ¿qué imprime?"
+  pregunta="El array no se ha movido, así que `primera` y `mayor` guardan la misma dirección. Compilado con Clang y `-O2`, ¿qué imprime?"
   ejemplo="procedencia-de-punteros/mudanza"
   paso="clang-o2"
 >
-  <Opcion salida="primera: 9, notas[0]: 9">primera: 9, notas[0]: 9</Opcion>
-  <Opcion salida="primera: 5, notas[0]: 9">primera: 5, notas[0]: 9</Opcion>
-  <Opcion salida="primera: 5, notas[0]: 5">primera: 5, notas[0]: 5</Opcion>
+  <Opcion salida="primera: 9, mayor[0]: 9">primera: 9, mayor[0]: 9</Opcion>
+  <Opcion salida="primera: 5, mayor[0]: 9">primera: 5, mayor[0]: 9</Opcion>
+  <Opcion salida="primera: 5, mayor[0]: 5">primera: 5, mayor[0]: 5</Opcion>
   <Respuesta>
 
   <Salida ejemplo="procedencia-de-punteros/mudanza" paso="clang-o2" />
@@ -96,7 +96,7 @@ La procedencia también distingue objetos que han vivido en la misma dirección 
   </Respuesta>
 </Predice>
 
-`realloc` libera el bloque viejo y devuelve uno nuevo, aunque sea en el mismo lugar <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.24.3.7, párr. 2" />. `primera` se ha quedado con la procedencia de un bloque que ya no existe, y comprobar que las direcciones coinciden no se la devuelve. El error está en guardarse un puntero a un elemento de un array que luego crece, y ya ves que no hace falta que el array se mueva. GCC avisa con `-Wall` de que `primera` se usa después de `realloc`, y Clang calla. Lo que queda en `primera` es un <T id="puntero-colgante" adelanto="un puntero que guarda la dirección de un objeto que ya no existe">puntero colgante</T>, y el resto de la familia está en <C id="errores-de-memoria">Catálogo de errores de memoria</C>.
+`realloc` libera el bloque viejo y devuelve uno nuevo, aunque sea en el mismo lugar <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.24.3.7, párr. 2" />. `primera` se ha quedado con la procedencia de un bloque que ya no existe. El programa comprueba que el array sigue en su sitio, y con eso no recupera el permiso. Lo hace con dos números, el que apuntó antes de `realloc` y el de ahora, porque el valor de `primera` ya no se puede usar ni para compararlo <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.4, párr. 2" />. El error está en guardarse un puntero a un elemento de un array que luego crece, y ya ves que no hace falta que el array se mueva. GCC avisa con `-Wall` de que `primera` se usa después de `realloc`, y Clang calla. Lo que queda en `primera` es un <T id="puntero-colgante" adelanto="un puntero que guarda la dirección de un objeto que ya no existe">puntero colgante</T>, y el resto de la familia está en <C id="errores-de-memoria">Catálogo de errores de memoria</C>.
 
 ## Una respuesta de 2004 que nadie pasó a limpio
 
@@ -184,7 +184,7 @@ Las dos familias se estudiaron en serio <F id="04-paper-2019-memarian-popl-2019"
 
 <Salida ejemplo="procedencia-de-punteros/por-enteros" paso="gcc-o2" />
 
-Pero obliga a todas las operaciones con enteros a cargar con una cuenta que casi nunca importa. Y rompe costumbres que un compilador da por seguras. `(a ^ b) ^ b` y `a ^ (b ^ b)` valen lo mismo, y con PVI la primera acaba recordando a `b` y la segunda no recuerda a nadie. En 2018, algunos desarrolladores de GCC dijeron a los autores que resultados como ese 2 les parecían errores antiguos de la última parte del compilador <F id="04-paper-2022-wg14-n3005" en="A.3" />.
+Pero obliga a todas las operaciones con enteros a cargar con una cuenta que casi nunca importa. Y rompe costumbres que un compilador da por seguras. `(a ^ b) ^ b` y `a ^ (b ^ b)` valen lo mismo, y con PVI la primera acaba recordando a `b` y la segunda no recuerda a nadie <F id="04-paper-2019-memarian-popl-2019" en="«Algebraic properties of integer operations»" />. En 2018, algunos desarrolladores de GCC dijeron a los autores que resultados como ese 2 les parecían errores antiguos de la última parte del compilador <F id="04-paper-2022-wg14-n3005" en="A.3" />.
 
 ## Convertir un puntero en entero lo enseña
 
@@ -208,7 +208,7 @@ Además de la conversión, exponen la memoria otras maneras de sacar la direcci�
 
 `memcpy` no expone si copia el puntero entero. Tampoco expone pasárselo a una función o guardarlo en otra variable de tipo puntero.
 
-La copia a mano tiene su miga, porque un byte suelto de una dirección no dice a quién pertenece el puntero. La TS lo resuelve por el camino de la exposición. Leer un trozo enseña la memoria, y el puntero que se monta con los trozos la encuentra. Hay otra salida, que la memoria recuerde de qué puntero es trozo cada byte. La propuso Ralf Jung en 2018 <F id="04-guia_curso-2018-ralfj-ptr1" en="From Pointers to Bytes" />.
+La copia a mano tiene su miga, porque un byte suelto de una dirección no dice a quién pertenece el puntero. La TS lo resuelve por el camino de la exposición. Leer un trozo enseña la memoria, y el puntero que se monta con los trozos la encuentra. Hay otra salida, que la memoria recuerde de qué puntero es trozo cada byte. La explica Ralf Jung en un artículo de 2018 <F id="04-guia_curso-2018-ralfj-ptr1" en="From Pointers to Bytes" />.
 
 ## El final de uno y el principio del otro
 
@@ -261,7 +261,7 @@ Un puntero es *válido* si tiene procedencia, si esa instancia sigue viva y si l
 
 <Epi c="norma">La TS 6010 no forma parte de C23.</Epi> Está escrita como una lista de cambios sobre el C de 2018, y un compilador de C23 no tiene que hacerle caso.
 
-El borrador dice también qué falta. Los comités de C y de C++ habían aprobado la dirección general «a falta de experiencia de implementación», o sea, de que algún compilador la siga y cuente cómo le ha ido. En este capítulo has visto a GCC apartarse de ella tres veces, en `iguales.c`, en `por-enteros.c` y en `expuesta.c`.
+El borrador dice también qué falta. El comité de C y un grupo de estudio del de C++ habían aprobado la dirección general «a falta de experiencia de implementación», o sea, de que algún compilador la siga y cuente cómo le ha ido. En este capítulo has visto a GCC apartarse de ella tres veces, en `iguales.c`, en `por-enteros.c` y en `expuesta.c`.
 
 Y deja una cuestión fuera a propósito, la de los trozos de un objeto. En `struct { int a[2]; int b; } s;`, ¿puede un puntero que sale de `s.a` llegar a `s.b`? Para la TS, los dos están en la misma instancia y tienen la misma procedencia. Lo que se pueda hacer dentro de ella lo siguen decidiendo las reglas antiguas, y sobre eso no hay acuerdo escrito.
 
@@ -302,7 +302,7 @@ LLVM es la parte de Clang que transforma el programa antes de generar las instru
 
 Su modelo tiene dos clases de punteros. Los *lógicos* salen de una variable o de `malloc` y se quedan en su bloque, como en CompCert. Los *físicos* salen de convertir un entero, y pueden llegar a cualquier bloque cuya dirección se haya sacado. Un puntero lógico no se puede cambiar por uno físico solo porque sean iguales, y a partir de ahí se repasa qué transformaciones siguen valiendo.
 
-Lo probaron cambiando LLVM. La primera versión, que solo quitaba lo incorrecto, hacía los programas de SPEC CPU 2017 un 0,2 % más lentos de media. La peor pérdida fue del 1,75 % <F id="04-paper-2018-lee-llvm-mem-2018" en="§6.2" />. Recuperar casi todo lo perdido les costó cambiar menos de 1700 líneas.
+Lo probaron cambiando LLVM. La primera versión, que solo quitaba lo incorrecto, hacía los programas de SPEC CPU 2017 un 0,2 % más lentos de media. La peor pérdida fue del 1,75 % <F id="04-paper-2018-lee-llvm-mem-2018" en="§6.2" />. La segunda devolvió algunas de las optimizaciones y dejó la pérdida media en torno al 0,1 %. Entre las dos cambiaron menos de 1700 líneas.
 
 Con esos números uno pensaría que está arreglado. Esta función solo va y vuelve:
 
@@ -350,7 +350,7 @@ El procesador comprueba los límites en cada acceso. Con nuestro primer programa
 
 No tenemos una máquina con CHERI, así que lo de este apartado está leído y no ejecutado. Donde sí podemos mirar es en un programa que tendría problemas con ella. Muchos <T id="asignador">asignadores</T> guardan los datos de un grupo de bloques en la cabecera de su página, y la encuentran quitándole a la dirección del bloque los doce bits de abajo.
 
-<Codigo ejemplo="procedencia-de-punteros/pagina" archivo="pagina.c" resalta="30-32" />
+<Codigo ejemplo="procedencia-de-punteros/pagina" archivo="pagina.c" resalta="27-29" />
 
 <Salida ejemplo="procedencia-de-punteros/pagina" paso="niveles" />
 
@@ -364,7 +364,7 @@ snmalloc, un asignador de Microsoft que funciona en CHERI, lo cuenta en su docum
 
 Con los modelos delante ya se puede contestar a los trucos de siempre. El más conocido es la lista doblemente enlazada que gasta un solo enlace por nodo. En vez de guardar la dirección del anterior y la del siguiente, guarda el XOR de las dos, y al recorrerla se le quita la que ya se conoce.
 
-<Codigo ejemplo="procedencia-de-punteros/trucos" archivo="lista-xor.c" resalta="16-19, 23-29" />
+<Codigo ejemplo="procedencia-de-punteros/trucos" archivo="lista-xor.c" resalta="17-20, 24-30" />
 
 Funciona con todos los compiladores que hemos probado. ¿Está definido? El número del que sale cada puntero es una mezcla de dos direcciones, y no tiene sentido preguntar de cuál de las dos viene. Si los enteros no llevan procedencia, da igual. Todos los nodos se han expuesto al calcular los enlaces, y la dirección que sale es la de uno de ellos. Si la llevan, el XOR de dos orígenes distintos la pierde, y al recuperar el siguiente queda la del anterior. El primer salto sale bien, porque el primer nodo no tiene anterior. El segundo ya llevaría a un nodo con la procedencia de otro <F id="04-paper-2019-memarian-popl-2019" en="§2" />.
 
@@ -429,7 +429,7 @@ El 4 también está definido y deja `x` en 11 e `y` en 2. La resta decide que `r
 
 En el 5 las dos están expuestas, `c ^ a` vale lo mismo que `b` y sale un puntero que puede ser de las dos. La escritura elige `y`, que queda en 11.
 
-El fallo más corriente es dar por bueno el 2 porque «hay un `int` ahí». El quinto está ya escrito en el instrumento, con el puntero final decidido por la escritura. Los otros cuatro caben en él renglón a renglón.
+Es fácil dar por bueno el 2 porque «hay un `int` ahí». El quinto está ya escrito en el instrumento, con el puntero final decidido por la escritura. Los otros cuatro caben en él renglón a renglón.
 
 <Instrumento id="ins-cuatro-modelos-de-procedencia" escena="xor" />
 
@@ -439,7 +439,7 @@ El fallo más corriente es dar por bueno el 2 porque «hay un `int` ahí». El q
 
 <Ejercicio id="un-renglon-que-lo-cambia" titulo="El renglón que lo cambia todo" tipo="instrumento">
 
-Escribe un programa en el que PVI y PNVI-ae-udi no estén de acuerdo. Después añade un solo renglón, en el sitio que quieras, que haga que PNVI-ae-udi cambie de opinión sin tocar los demás.
+Escribe un programa que rechacen PVI y PNVI-ae-udi. Después añade un solo renglón, en el sitio que quieras, con el que PNVI-ae-udi lo acepte y PVI no.
 
 <Instrumento id="ins-cuatro-modelos-de-procedencia" escena="libre" />
 
@@ -451,9 +451,9 @@ PNVI-ae-udi es el único de los cuatro que se fija en qué se ha convertido en e
 
 <Solucion>
 
-Parte de `p = &x`, `p = p + 1`, `a = p`, `r = a`, `*r = 11`. PVI lo rechaza porque el número recuerda a `x`, y PNVI-ae-udi, porque nadie ha expuesto `y`. Los dos lo dan por malo.
+Parte de `p = &x`, `p = p + 1`, `q = &y`, `a = p`, `r = a`, `*r = 11`. PVI lo rechaza porque el número recuerda a `x`, y PNVI-ae-udi, porque nadie ha expuesto `y`.
 
-Añade `q = &y` y `b = q` antes de `r = a`. Son dos renglones. Si `q = &y` ya estaba en el programa, basta con `b = q`. PNVI-ae-udi lo acepta y PVI sigue sin aceptarlo. `b` no vuelve a aparecer, y sin embargo cuenta. Por eso un compilador que siga la TS 6010 no puede borrar esa conversión como si sobrara.
+Añade `b = q` antes de `r = a`. Ahora PNVI-ae-udi lo acepta y PVI sigue sin aceptarlo. `b` no vuelve a aparecer, y sin embargo cuenta. Por eso un compilador que siga la TS 6010 no puede borrar esa conversión como si sobrara.
 
 </Solucion>
 

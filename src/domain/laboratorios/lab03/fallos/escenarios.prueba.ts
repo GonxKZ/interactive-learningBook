@@ -129,7 +129,7 @@ describe('lo que dicen los textos de las escenas es lo que pasa', () => {
     const estado = final('rss-frente-a-pss');
     const deTodos = (cuenta: typeof residentes) => ['A', 'B', 'C'].map((nombre) => cuenta(estado, nombre));
     expect(deTodos(residentes)).toEqual([4, 4, 4]);
-    expect(deTodos(proporcional)).toEqual([1.5, 1.5, 2].map((parte) => expect.closeTo(parte, 9)));
+    expect(deTodos(proporcional).map((parte) => Number(parte.toFixed(9)))).toEqual([1.5, 1.5, 2]);
     expect(marcosEnUso(estado)).toBe(5);
   });
   it('sobrecompromiso: la petición que no cabe se acepta y la paga otro; sin él, se rechaza', () => {

@@ -82,18 +82,19 @@ export function acabar(
  */
 export function recuperables({ marcos, disco, procesos }: EstadoDeFallos): readonly number[] {
   const usos = usosDeMarcos({ procesos });
-  const delDisco = marcos.flatMap((marco, cual) =>
-    marco?.cache != null && marco.cache.objeto in disco && !usos.has(cual)
+  const delDisco = marcos.flatMap((marco, cual) => {
+    const cache = marco?.cache ?? null;
+    return marco !== null && cache !== null && cache.objeto in disco && !usos.has(cual)
       ? [{ cual, sucio: marco.sucio }]
-      : [],
-  );
+      : [];
+  });
   return delDisco.toSorted((uno, otro) => Number(uno.sucio) - Number(otro.sucio)).map(({ cual }) => cual);
 }
 
 /** Deja libre un marco de la caché y, si tenía algo que el disco no sabía, lo escribe. */
 function recuperar(estado: EstadoDeFallos, cual: number): Paso {
-  const viejo = estado.marcos[cual];
-  if (viejo?.cache == null) return { estado, sucesos: [] };
+  const viejo = estado.marcos[cual] ?? null;
+  if (viejo === null || viejo.cache === null) return { estado, sucesos: [] };
   const { objeto, pagina } = viejo.cache;
   const sin = ponerMarco(sacarDeLaCache(estado, viejo), cual, null);
   return {

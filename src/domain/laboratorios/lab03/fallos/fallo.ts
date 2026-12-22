@@ -103,7 +103,7 @@ function elegirOrigen(
   const esPropia =
     enchufe !== undefined && enchufe.marco !== null && marcoEn(estado, enchufe.marco)?.cache === null;
   if (tipo === 'escribir' && (esPropia || (compartida && enchufe !== undefined))) {
-    const usos = usosDeMarcos(estado).get(enchufe?.marco ?? -1) ?? 0;
+    const usos = usosDeMarcos(estado).get(enchufe.marco ?? -1) ?? 0;
     return compartida || usos <= 1 ? 'propia' : 'copia';
   }
   if (objeto === null) return tipo === 'leer' ? 'ceros-prestada' : 'a-cero';
@@ -177,7 +177,7 @@ function conseguirMarco(estado: EstadoDeFallos, fallo: Fallo, origen: Origen): P
   const region = regionDe(procesoLlamado(estado, proceso), pagina);
   if (region === undefined) return { estado: { ...estado, enCurso: null }, sucesos: [] };
   const delObjeto = paginaDelObjeto(region, pagina);
-  const enchufado = procesoLlamado(estado, proceso)?.tabla[pagina]?.marco ?? null;
+  const { marco: enchufado = null } = procesoLlamado(estado, proceso)?.tabla[pagina] ?? {};
   const enCache = enLaCache(estado, region, delObjeto) ?? null;
   const copiaPrivada = orden.tipo === 'escribir' && !region.compartida;
 

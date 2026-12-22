@@ -127,9 +127,10 @@ const invariantes: readonly Invariante<EstadoDeFallos>[] = [
       const apuntadas = Object.entries(cache).flatMap(([objeto, paginas]) =>
         Object.entries(paginas).map(([pagina, marco]) => `${objeto}/${pagina}/${marco}`),
       );
-      const guardadas = marcos.flatMap((marco, cual) =>
-        marco?.cache == null ? [] : [`${marco.cache.objeto}/${marco.cache.pagina}/${cual}`],
-      );
+      const guardadas = marcos.flatMap((marco, cual) => {
+        const suya = marco?.cache ?? null;
+        return suya === null ? [] : [`${suya.objeto}/${suya.pagina}/${cual}`];
+      });
       return JSON.stringify(apuntadas.toSorted()) === JSON.stringify(guardadas.toSorted());
     },
   },

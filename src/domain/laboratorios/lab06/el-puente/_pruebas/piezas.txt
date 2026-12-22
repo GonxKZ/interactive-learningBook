@@ -1,0 +1,151 @@
+Lo que escribes = 2 clases
+  `Nodo`, como la escribes = `class Nodo<T>` · Lo demás: `private T valor;`
+    `void poner(T)`, como lo escribes = `public void poner(T valor) { this.valor = valor; }` · transforma → clases/nodo/poner
+    `T dame()`, como lo escribes = `public T dame() { return valor; }`
+  `NodoDeTextos`, como la escribes = `class NodoDeTextos extends Nodo<String>` · Lo demás: `int letras;`
+    `void poner(String)`, como lo escribes = `public void poner(String valor) { letras += valor.length(); super.poner(valor); }`
+Lo que escribe `javac` = 1 de 4 métodos
+  `Nodo.class` = 1 método · Puentes: 0
+    `void poner(Object)`, compilado = `poner:(Ljava/lang/Object;)V` · Descriptor: `(Ljava/lang/Object;)V` · `Signature`: `(TT;)V` · Banderas: `ACC_PUBLIC`
+El objeto = `new NodoDeTextos()` · Clase en la cabecera: `NodoDeTextos`
+  El campo `valor` = `null` · Clase: Ninguna
+  El campo `letras` = 0
+Las líneas que lo usan = 0 de 4 líneas
+  Línea 1: `nodo.poner("hola");` = Sin ejecutar · La variable: `NodoDeTextos nodo`
+  Línea 2: `nodo.poner(42);` = Sin ejecutar · La variable: `Nodo nodo`
+  Línea 3: `nodo.poner(42);` = Sin ejecutar · La variable: `Nodo<String> nodo`
+  Línea 4: `String dato = nodo.dame();` = Sin ejecutar · La variable: `NodoDeTextos nodo`
+
+Lo que escribes: El código con sus tipos genéricos. Aquí `javac` sabe de qué es cada cosa y puede avisarte.
+`Nodo`, como la escribes: `T` puede ser cualquier cosa. Quien use la clase dirá qué es.
+`void poner(T)`, como lo escribes: Ya está compilado.
+`T dame()`, como lo escribes: `javac` todavía no ha llegado aquí.
+`NodoDeTextos`, como la escribes: Ya no es genérica: dice de qué es su nodo. Al sobrescribir `poner` puede pedir justo ese tipo.
+`void poner(String)`, como lo escribes: `javac` todavía no ha llegado aquí.
+Lo que escribe `javac`: Los archivos `.class`. La máquina virtual solo ve esto: nombres, descriptores e instrucciones.
+`Nodo.class`: Los métodos con los tipos ya borrados.
+`void poner(Object)`, compilado: La máquina virtual lo busca por este nombre y este descriptor. Los tipos genéricos quedan apuntados aparte, en `Signature`, para el compilador y la reflexión; al ejecutar no se miran.
+El objeto: En la memoria consta su clase, y ella ya dice de qué es: `class NodoDeTextos extends Nodo<String>`.
+El campo `valor`: Está declarado como `T`, y al borrar queda su límite. Que sea un `String` lo garantiza el compilador, no el campo.
+El campo `letras`: Solo lo mueve el `poner` de la clase hija. Si no cambia, es que se ha ejecutado otro.
+Las líneas que lo usan: Cada una se compila mirando el tipo de la variable y se ejecuta en su propio `try`: si falla, sigue la de abajo.
+Línea 1: `nodo.poner("hola");`: Todavía no le ha tocado.
+Línea 2: `nodo.poner(42);`: Todavía no le ha tocado.
+Línea 3: `nodo.poner(42);`: Todavía no le ha tocado.
+Línea 4: `String dato = nodo.dame();`: Todavía no le ha tocado.
+
+Lo que escribes = 2 clases
+  `Nodo`, como la escribes = `class Nodo<T>` · Lo demás: `private T valor;`
+    `void poner(T)`, como lo escribes = `public void poner(T valor) { this.valor = valor; }` · transforma → clases/nodo/poner
+    `T dame()`, como lo escribes = `public T dame() { return valor; }` · transforma → clases/nodo/dame
+  `NodoDeTextos`, como la escribes = `class NodoDeTextos extends Nodo<String>` · Lo demás: `int letras;`
+    `void poner(String)`, como lo escribes = `public void poner(String valor) { letras += valor.length(); super.poner(valor); }` · transforma → clases/nodo-de-textos/poner
+Lo que escribe `javac` = Clases compiladas
+  `Nodo.class` = 2 métodos · Puentes: 0
+    `void poner(Object)`, compilado = `poner:(Ljava/lang/Object;)V` · Descriptor: `(Ljava/lang/Object;)V` · `Signature`: `(TT;)V` · Banderas: `ACC_PUBLIC`
+    `Object dame()`, compilado = `dame:()Ljava/lang/Object;` · Descriptor: `()Ljava/lang/Object;` · `Signature`: `()TT;` · Banderas: `ACC_PUBLIC`
+  `NodoDeTextos.class` = 2 métodos · Puentes: 1
+    `void poner(String)`, compilado = `poner:(Ljava/lang/String;)V` · Descriptor: `(Ljava/lang/String;)V` · `Signature`: No lleva · Banderas: `ACC_PUBLIC`
+    El puente `void poner(Object)` = `poner:(Ljava/lang/Object;)V` · Descriptor: `(Ljava/lang/Object;)V` · Banderas: `ACC_PUBLIC`, `ACC_BRIDGE`, `ACC_SYNTHETIC` · Bytecode: `aload_0; aload_1; checkcast String; invokevirtual poner:(Ljava/lang/String;)V; return` · apunta → clases/nodo-de-textos/poner
+El objeto = `new NodoDeTextos()` · Clase en la cabecera: `NodoDeTextos`
+  El campo `valor` = `null` · Clase: Ninguna
+  El campo `letras` = 0
+Las líneas que lo usan = 0 de 4 líneas
+  Línea 1: `nodo.poner("hola");` = En marcha · La variable: `NodoDeTextos nodo` · Bytecode: `invokevirtual NodoDeTextos.poner:(Ljava/lang/String;)V` · Ahora toca: Ejecutar el método
+  Línea 2: `nodo.poner(42);` = Sin ejecutar · La variable: `Nodo nodo`
+  Línea 3: `nodo.poner(42);` = Sin ejecutar · La variable: `Nodo<String> nodo`
+  Línea 4: `String dato = nodo.dame();` = Sin ejecutar · La variable: `NodoDeTextos nodo`
+
+Lo que escribes: El código con sus tipos genéricos. Aquí `javac` sabe de qué es cada cosa y puede avisarte.
+`Nodo`, como la escribes: `T` puede ser cualquier cosa. Quien use la clase dirá qué es.
+`void poner(T)`, como lo escribes: Ya está compilado.
+`T dame()`, como lo escribes: Ya está compilado.
+`NodoDeTextos`, como la escribes: Ya no es genérica: dice de qué es su nodo. Al sobrescribir `poner` puede pedir justo ese tipo.
+`void poner(String)`, como lo escribes: Ya está compilado.
+Lo que escribe `javac`: Los archivos `.class`. La máquina virtual solo ve esto: nombres, descriptores e instrucciones.
+`Nodo.class`: Los métodos con los tipos ya borrados.
+`void poner(Object)`, compilado: La máquina virtual lo busca por este nombre y este descriptor. Los tipos genéricos quedan apuntados aparte, en `Signature`, para el compilador y la reflexión; al ejecutar no se miran.
+`Object dame()`, compilado: La máquina virtual lo busca por este nombre y este descriptor. Los tipos genéricos quedan apuntados aparte, en `Signature`, para el compilador y la reflexión; al ejecutar no se miran.
+`NodoDeTextos.class`: Tiene un método que nadie ha escrito: lo ha puesto `javac` para que sobrescribir siga funcionando.
+`void poner(String)`, compilado: No usaba ningún genérico: el compilado dice lo mismo que el escrito.
+El puente `void poner(Object)`: Tiene el descriptor que usa quien llama a través de `Nodo`. Comprueba el argumento y llama al método que escribiste. En el código fuente no aparece, y no puedes llamarlo por su cuenta.
+El objeto: En la memoria consta su clase, y ella ya dice de qué es: `class NodoDeTextos extends Nodo<String>`.
+El campo `valor`: Está declarado como `T`, y al borrar queda su límite. Que sea un `String` lo garantiza el compilador, no el campo.
+El campo `letras`: Solo lo mueve el `poner` de la clase hija. Si no cambia, es que se ha ejecutado otro.
+Las líneas que lo usan: Cada una se compila mirando el tipo de la variable y se ejecuta en su propio `try`: si falla, sigue la de abajo.
+Línea 1: `nodo.poner("hola");`: Se está ejecutando.
+Línea 2: `nodo.poner(42);`: Todavía no le ha tocado.
+Línea 3: `nodo.poner(42);`: Todavía no le ha tocado.
+Línea 4: `String dato = nodo.dame();`: Todavía no le ha tocado.
+
+Lo que escribes = 2 clases
+  `Nodo`, como la escribes = `class Nodo<T>` · Lo demás: `private T valor;`
+    `void poner(T)`, como lo escribes = `public void poner(T valor) { this.valor = valor; }` · transforma → clases/nodo/poner
+    `T dame()`, como lo escribes = `public T dame() { return valor; }` · transforma → clases/nodo/dame
+  `NodoDeTextos`, como la escribes = `class NodoDeTextos extends Nodo<String>` · Lo demás: `int letras;`
+    `void poner(String)`, como lo escribes = `public void poner(String valor) { letras += valor.length(); super.poner(valor); }` · transforma → clases/nodo-de-textos/poner
+Lo que escribe `javac` = Clases compiladas
+  `Nodo.class` = 2 métodos · Puentes: 0
+    `void poner(Object)`, compilado = `poner:(Ljava/lang/Object;)V` · Descriptor: `(Ljava/lang/Object;)V` · `Signature`: `(TT;)V` · Banderas: `ACC_PUBLIC`
+    `Object dame()`, compilado = `dame:()Ljava/lang/Object;` · Descriptor: `()Ljava/lang/Object;` · `Signature`: `()TT;` · Banderas: `ACC_PUBLIC`
+  `NodoDeTextos.class` = 2 métodos · Puentes: 1
+    `void poner(String)`, compilado = `poner:(Ljava/lang/String;)V` · Descriptor: `(Ljava/lang/String;)V` · `Signature`: No lleva · Banderas: `ACC_PUBLIC`
+    El puente `void poner(Object)` = `poner:(Ljava/lang/Object;)V` · Descriptor: `(Ljava/lang/Object;)V` · Banderas: `ACC_PUBLIC`, `ACC_BRIDGE`, `ACC_SYNTHETIC` · Bytecode: `aload_0; aload_1; checkcast String; invokevirtual poner:(Ljava/lang/String;)V; return` · apunta → clases/nodo-de-textos/poner
+El objeto = `new NodoDeTextos()` · Clase en la cabecera: `NodoDeTextos`
+  El campo `valor` = `"hola"` · Clase: `String`
+  El campo `letras` = 4
+Las líneas que lo usan = 4 de 4 líneas
+  Línea 1: `nodo.poner("hola");` = Hecha · La variable: `NodoDeTextos nodo` · Bytecode: `invokevirtual NodoDeTextos.poner:(Ljava/lang/String;)V` · apunta → clases/nodo-de-textos/poner
+  Línea 2: `nodo.poner(42);` = `ClassCastException` · La variable: `Nodo nodo` · Bytecode: `invokevirtual Nodo.poner:(Ljava/lang/Object;)V` · Mensaje: class java.lang.Integer cannot be cast to class java.lang.String
+  Línea 3: `nodo.poner(42);` = No compila · La variable: `Nodo<String> nodo`
+  Línea 4: `String dato = nodo.dame();` = Da `"hola"` · La variable: `NodoDeTextos nodo` · Bytecode: `invokevirtual NodoDeTextos.dame:()Ljava/lang/Object;; checkcast String` · apunta → clases/nodo/dame
+
+Lo que escribes: El código con sus tipos genéricos. Aquí `javac` sabe de qué es cada cosa y puede avisarte.
+`Nodo`, como la escribes: `T` puede ser cualquier cosa. Quien use la clase dirá qué es.
+`void poner(T)`, como lo escribes: Ya está compilado.
+`T dame()`, como lo escribes: Ya está compilado.
+`NodoDeTextos`, como la escribes: Ya no es genérica: dice de qué es su nodo. Al sobrescribir `poner` puede pedir justo ese tipo.
+`void poner(String)`, como lo escribes: Ya está compilado.
+Lo que escribe `javac`: Los archivos `.class`. La máquina virtual solo ve esto: nombres, descriptores e instrucciones.
+`Nodo.class`: Los métodos con los tipos ya borrados.
+`void poner(Object)`, compilado: La máquina virtual lo busca por este nombre y este descriptor. Los tipos genéricos quedan apuntados aparte, en `Signature`, para el compilador y la reflexión; al ejecutar no se miran.
+`Object dame()`, compilado: La máquina virtual lo busca por este nombre y este descriptor. Los tipos genéricos quedan apuntados aparte, en `Signature`, para el compilador y la reflexión; al ejecutar no se miran.
+`NodoDeTextos.class`: Tiene un método que nadie ha escrito: lo ha puesto `javac` para que sobrescribir siga funcionando.
+`void poner(String)`, compilado: No usaba ningún genérico: el compilado dice lo mismo que el escrito.
+El puente `void poner(Object)`: Tiene el descriptor que usa quien llama a través de `Nodo`. Comprueba el argumento y llama al método que escribiste. En el código fuente no aparece, y no puedes llamarlo por su cuenta.
+El objeto: En la memoria consta su clase, y ella ya dice de qué es: `class NodoDeTextos extends Nodo<String>`.
+El campo `valor`: Está declarado como `T`, y al borrar queda su límite. Que sea un `String` lo garantiza el compilador, no el campo.
+El campo `letras`: Solo lo mueve el `poner` de la clase hija. Si no cambia, es que se ha ejecutado otro.
+Las líneas que lo usan: Cada una se compila mirando el tipo de la variable y se ejecuta en su propio `try`: si falla, sigue la de abajo.
+Línea 1: `nodo.poner("hola");`: Ha ejecutado el método de `NodoDeTextos`.
+Línea 2: `nodo.poner(42);`: Ha fallado dentro del puente.
+Línea 3: `nodo.poner(42);`: `javac` dice `incompatible types: int cannot be converted to String`.
+Línea 4: `String dato = nodo.dame();`: Ha ejecutado el método de `Nodo`.
+
+Lo que escribes = 1 clase
+  `Caja`, como la escribes = `class Caja<T extends Comparable<T>> implements Comparable<Caja<T>>` · Lo demás: `private final T valor; public Caja(T valor) { this.valor = valor; }`
+    `T dame()`, como lo escribes = `public T dame() { return valor; }` · transforma → clases/caja/dame
+    `int compareTo(Caja<T>)`, como lo escribes = `public int compareTo(Caja<T> otra) { return valor.compareTo(otra.valor); }` · transforma → clases/caja/compare-to
+Lo que escribe `javac` = Clases compiladas
+  `Caja.class` = 3 métodos · Puentes: 1
+    `Comparable dame()`, compilado = `dame:()Ljava/lang/Comparable;` · Descriptor: `()Ljava/lang/Comparable;` · `Signature`: `()TT;` · Banderas: `ACC_PUBLIC`
+    `int compareTo(Caja)`, compilado = `compareTo:(LCaja;)I` · Descriptor: `(LCaja;)I` · `Signature`: `(LCaja<TT;>;)I` · Banderas: `ACC_PUBLIC`
+    El puente `int compareTo(Object)` = `compareTo:(Ljava/lang/Object;)I` · Descriptor: `(Ljava/lang/Object;)I` · Banderas: `ACC_PUBLIC`, `ACC_BRIDGE`, `ACC_SYNTHETIC` · Bytecode: `aload_0; aload_1; checkcast Caja; invokevirtual compareTo:(LCaja;)I; ireturn` · apunta → clases/caja/compare-to
+El objeto = `new Caja<Integer>(42)` · Clase en la cabecera: `Caja`
+  El campo `valor` = `42` · Clase: `Integer`
+Las líneas que lo usan = 1 de 1 línea
+  Línea 1: `caja.compareTo(otra);` = Da `0` · La variable: `Comparable<Caja<Integer>> caja` · Bytecode: `invokeinterface Comparable.compareTo:(Ljava/lang/Object;)I` · apunta → clases/caja/compare-to
+
+Lo que escribes: El código con sus tipos genéricos. Aquí `javac` sabe de qué es cada cosa y puede avisarte.
+`Caja`, como la escribes: `T` puede ser cualquier tipo que sepa compararse consigo mismo. La clase también se compara: con otras cajas iguales que ella.
+`T dame()`, como lo escribes: Ya está compilado.
+`int compareTo(Caja<T>)`, como lo escribes: Ya está compilado.
+Lo que escribe `javac`: Los archivos `.class`. La máquina virtual solo ve esto: nombres, descriptores e instrucciones.
+`Caja.class`: Tiene un método que nadie ha escrito: lo ha puesto `javac` para que sobrescribir siga funcionando.
+`Comparable dame()`, compilado: La máquina virtual lo busca por este nombre y este descriptor. Los tipos genéricos quedan apuntados aparte, en `Signature`, para el compilador y la reflexión; al ejecutar no se miran.
+`int compareTo(Caja)`, compilado: La máquina virtual lo busca por este nombre y este descriptor. Los tipos genéricos quedan apuntados aparte, en `Signature`, para el compilador y la reflexión; al ejecutar no se miran.
+El puente `int compareTo(Object)`: Tiene el descriptor que usa quien llama a través de `Comparable`. Comprueba el argumento y llama al método que escribiste. En el código fuente no aparece, y no puedes llamarlo por su cuenta.
+El objeto: En la memoria solo consta su clase. Que se creara como `Caja<Integer>` no lo sabe: con otro tipo entre `<` y `>`, el objeto sería de la misma clase.
+El campo `valor`: Está declarado como `T`, y al borrar queda su límite. Que sea un `Integer` lo garantiza el compilador, no el campo.
+Las líneas que lo usan: Cada una se compila mirando el tipo de la variable y se ejecuta en su propio `try`: si falla, sigue la de abajo.
+Línea 1: `caja.compareTo(otra);`: Ha ejecutado el método de `Caja`.

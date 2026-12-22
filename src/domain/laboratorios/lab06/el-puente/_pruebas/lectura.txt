@@ -1,0 +1,171 @@
+# El puente
+Qué queda de los genéricos de Java después de compilar. Se borran los tipos, aparecen métodos que nadie ha escrito y cada línea comprueba lo que recibe. Después se ejecuta, y se ve para qué servía cada cosa.
++ Los descriptores, las firmas y los puentes que escribe `javac` 21, comparados con los de 1922 programas genéricos generados al azar.
++ Cómo busca la máquina virtual un método: por su nombre y su descriptor, desde la clase del objeto hacia arriba.
++ Las comprobaciones que hacen los puentes y las que añade `javac` en cada línea, con la excepción y el mensaje de verdad.
+- Cada línea se ejecuta como si estuviera en su propio `try`. En un programa normal, la primera excepción que nadie recoge lo para todo.
+- Quitar los puentes no es una opción de `javac`. Para comprobar qué pasaría se han borrado de los archivos `.class` después de compilar.
+- Los comodines, `? extends` y `? super`, y los métodos con sus propios parámetros de tipo también se borran, y no salen aquí.
+- HotSpot no busca el método de arriba abajo en cada llamada: guarda el resultado en una tabla, como se ve en la mesa de las llamadas.
+
+## java-borrado-y-puente: El método que nadie ha escrito
+Una caja que sabe compararse con otras. `javac` la compila método a método. Compara lo que escribes tú con lo que queda en `Caja.class`.
+
+¿Cuántos métodos `compareTo` tendrá `Caja.class`, si en `Caja` hay escrito uno?
+  ( ) Ninguno
+  ( ) Uno
+  (x) Dos
+  ( ) Tres
+Tiene dos. Al borrar los tipos, tu método se queda en `compareTo(Caja)`, pero `Comparable` pide un `compareTo(Object)`. Quien ordena una lista llama a ese segundo y no sabe nada de cajas. `javac` lo escribe por ti, marcado con `ACC_BRIDGE` y `ACC_SYNTHETIC`: comprueba que le llega una `Caja` y llama al tuyo. Lo mismo pasa al volver de `dame`: el compilado solo dice que devuelve un `Comparable`, y quien llama comprueba que es un `Integer`.
+
+1. Se compila `T dame()`
+   En `Caja`, `T dame()` se queda en `Comparable dame()`. En lugar de `T` queda su límite, `Comparable`.
+2. Se compila `int compareTo(Caja<T>)`
+   En `Caja`, `int compareTo(Caja<T>)` se queda en `int compareTo(Caja)`. Lo que iba entre `<` y `>` desaparece.
+3. Se añade el puente `int compareTo(Object)`
+   `Comparable` tiene `int compareTo(Object)` y en `Caja` ha quedado `int compareTo(Caja)`. Para la máquina virtual son dos métodos distintos. `javac` añade a `Caja` un puente, `int compareTo(Object)`, que comprueba que le llega algo de la clase `Caja` y llama al otro.
+4. Se compila la línea `caja.compareTo(otra);`
+   La línea `caja.compareTo(otra);` se compila como `invokeinterface Comparable.compareTo:(Ljava/lang/Object;)I`.
+5. Se busca el método en el objeto
+   El objeto es de la clase `Caja`. Se busca ahí `int compareTo(Object)` y sale el puente.
+6. El puente comprueba el argumento
+   El puente comprueba que lo que llega es de la clase `Caja`. Lo es, y llama a `int compareTo(Caja)`.
+7. Se ejecuta el método
+   `int compareTo(Caja)` devuelve `0`.
+8. Se compila la línea `Integer dato = caja.dame();`
+   La línea `Integer dato = caja.dame();` se compila como `invokevirtual Caja.dame:()Ljava/lang/Comparable;`. Detrás va un `checkcast Integer`: el método ya no dice qué devuelve, y hay que mirarlo.
+9. Se busca el método en el objeto
+   El objeto es de la clase `Caja`. Se busca ahí `Comparable dame()` y se encuentra.
+10. Se ejecuta el método
+   `Comparable dame()` devuelve `42`. Falta mirar de qué clase es.
+11. Se comprueba lo que ha vuelto
+   De vuelta en la línea, se comprueba que `42` es de la clase `Integer`. Lo es, y la variable lo recibe.
+
+## el-puente: Si nadie pusiera el puente
+`NodoDeEnteros` hereda de `Nodo<Integer>` y además suma lo que guarda. Se usa con una variable de tipo `Nodo<Integer>`. En la segunda historia, `javac` no añade ningún puente. Mira cuánto vale `suma` al final.
+
+¿Qué haría `nodo.poner(42)` sin el puente?
+  ( ) Lo mismo: guardar el 42 y sumarlo
+  (x) Guardar el 42 sin sumarlo
+  ( ) Pararse con un error
+  ( ) No compilaría
+Con el puente, `suma` acaba en 42; sin él, en 0. La línea busca `poner(Object)`, y `NodoDeEnteros` solo tiene `poner(Integer)`. La máquina virtual no ve que uno sustituya al otro, sube a `Nodo` y ejecuta el del padre. No salta ningún error: el programa hace otra cosa. Con una interfaz como `Comparable` sería distinto: arriba no hay ningún método al que ir, y saltaría un `AbstractMethodError`. Por eso `javac` añade el puente siempre que borrar los tipos separa dos métodos que en el código eran el mismo.
+
+[Con el puente]
+1. Se compila `void poner(T)`
+   En `Nodo`, `void poner(T)` se queda en `void poner(Object)`. `T` puede ser cualquier cosa, y en su lugar queda `Object`.
+2. Se compila `T dame()`
+   En `Nodo`, `T dame()` se queda en `Object dame()`. `T` puede ser cualquier cosa, y en su lugar queda `Object`.
+3. Se compila `void poner(Integer)`
+   En `NodoDeEnteros`, `void poner(Integer)` no tiene nada que borrar y se queda igual.
+4. Se añade el puente `void poner(Object)`
+   `Nodo` tiene `void poner(Object)` y en `NodoDeEnteros` ha quedado `void poner(Integer)`. Para la máquina virtual son dos métodos distintos. `javac` añade a `NodoDeEnteros` un puente, `void poner(Object)`, que comprueba que le llega algo de la clase `Integer` y llama al otro.
+5. Se compila la línea `nodo.poner(42);`
+   La línea `nodo.poner(42);` se compila como `invokevirtual Nodo.poner:(Ljava/lang/Object;)V`.
+6. Se busca el método en el objeto
+   El objeto es de la clase `NodoDeEnteros`. Se busca ahí `void poner(Object)` y sale el puente.
+7. El puente comprueba el argumento
+   El puente comprueba que lo que llega es de la clase `Integer`. Lo es, y llama a `void poner(Integer)`.
+8. Se ejecuta el método
+   `void poner(Integer)`, el de `NodoDeEnteros`, guarda `42`. `suma` pasa a valer 42.
+[Sin el puente]
+1. Se compila `void poner(T)`
+   En `Nodo`, `void poner(T)` se queda en `void poner(Object)`. `T` puede ser cualquier cosa, y en su lugar queda `Object`.
+2. Se compila `T dame()`
+   En `Nodo`, `T dame()` se queda en `Object dame()`. `T` puede ser cualquier cosa, y en su lugar queda `Object`.
+3. Se compila `void poner(Integer)`
+   En `NodoDeEnteros`, `void poner(Integer)` no tiene nada que borrar y se queda igual.
+4. Se compila la línea `nodo.poner(42);`
+   La línea `nodo.poner(42);` se compila como `invokevirtual Nodo.poner:(Ljava/lang/Object;)V`.
+5. Se busca el método en el objeto
+   El objeto es de la clase `NodoDeEnteros` y no tiene ningún `void poner(Object)`. Se sube a `Nodo`, que sí lo tiene.
+6. Se ejecuta el método
+   `void poner(Object)`, el de `Nodo`, guarda `42`. El que se escribió en la clase hija no se ha enterado: `suma` sigue valiendo 0.
+   Al final no se cumple: llamar con el tipo del padre lleva al método que lo sobrescribe.
+
+## el-error-llega-tarde: El error llega tarde
+Un nodo de textos. La primera línea lo usa con una variable de tipo `Nodo`, sin decir de qué, y le mete un 42. La segunda saca un `String`. En la segunda historia, el objeto es un `NodoDeTextos`.
+
+¿En qué línea salta el error con el `Nodo<String>`?
+  ( ) En la que mete el 42
+  (x) En la que saca el texto
+  ( ) En ninguna: el 42 se queda dentro
+El 42 entra sin que nadie proteste: el campo `valor` ha quedado como `Object`. Al sacarlo, `javac` había puesto un `checkcast String` en la segunda línea, y ahí salta `class java.lang.Integer cannot be cast to class java.lang.String`. La línea que falla no ha hecho nada malo, y la culpable puede estar en otro archivo. A eso se le llama contaminar el montón. `javac` avisó en la primera línea de que no podía comprobarla. Con `NodoDeTextos` el fallo sale en su sitio, porque el puente comprueba lo que entra: `class java.lang.Integer cannot be cast to class java.lang.String`.
+
+[Un `Nodo<String>`]
+1. Se compila `void poner(T)`
+   En `Nodo`, `void poner(T)` se queda en `void poner(Object)`. `T` puede ser cualquier cosa, y en su lugar queda `Object`.
+2. Se compila `T dame()`
+   En `Nodo`, `T dame()` se queda en `Object dame()`. `T` puede ser cualquier cosa, y en su lugar queda `Object`.
+3. Se compila la línea `nodo.poner(42);`
+   La línea `nodo.poner(42);` se compila como `invokevirtual Nodo.poner:(Ljava/lang/Object;)V`. La variable no dice de qué es, y `javac` avisa de que no puede comprobar el argumento.
+4. Se busca el método en el objeto
+   El objeto es de la clase `Nodo`. Se busca ahí `void poner(Object)` y se encuentra.
+5. Se ejecuta el método
+   `void poner(Object)`, el de `Nodo`, guarda `42`. Aquí tenía que haber un `String`, y no ha saltado ningún error.
+6. Se compila la línea `String dato = nodo.dame();`
+   La línea `String dato = nodo.dame();` se compila como `invokevirtual Nodo.dame:()Ljava/lang/Object;`. Detrás va un `checkcast String`: el método ya no dice qué devuelve, y hay que mirarlo.
+7. Se busca el método en el objeto
+   El objeto es de la clase `Nodo`. Se busca ahí `Object dame()` y se encuentra.
+8. Se ejecuta el método
+   `Object dame()` devuelve `42`. Falta mirar de qué clase es.
+9. Se comprueba lo que ha vuelto
+   De vuelta en la línea, hacía falta algo de la clase `String`, y lo que vuelve es de la clase `Integer`. Salta una `ClassCastException` aquí, aunque esta línea no ha hecho nada malo.
+   Al final no se cumple: lo que hay guardado es del tipo que se prometió.
+[Un `NodoDeTextos`]
+1. Se compila `void poner(T)`
+   En `Nodo`, `void poner(T)` se queda en `void poner(Object)`. `T` puede ser cualquier cosa, y en su lugar queda `Object`.
+2. Se compila `T dame()`
+   En `Nodo`, `T dame()` se queda en `Object dame()`. `T` puede ser cualquier cosa, y en su lugar queda `Object`.
+3. Se compila `void poner(String)`
+   En `NodoDeTextos`, `void poner(String)` no tiene nada que borrar y se queda igual.
+4. Se añade el puente `void poner(Object)`
+   `Nodo` tiene `void poner(Object)` y en `NodoDeTextos` ha quedado `void poner(String)`. Para la máquina virtual son dos métodos distintos. `javac` añade a `NodoDeTextos` un puente, `void poner(Object)`, que comprueba que le llega algo de la clase `String` y llama al otro.
+5. Se compila la línea `nodo.poner(42);`
+   La línea `nodo.poner(42);` se compila como `invokevirtual Nodo.poner:(Ljava/lang/Object;)V`. La variable no dice de qué es, y `javac` avisa de que no puede comprobar el argumento.
+6. Se busca el método en el objeto
+   El objeto es de la clase `NodoDeTextos`. Se busca ahí `void poner(Object)` y sale el puente.
+7. El puente comprueba el argumento
+   El puente espera algo de la clase `String`, y lo que llega es de la clase `Integer`. Salta una `ClassCastException` antes de tocar nada.
+8. Se compila la línea `String dato = nodo.dame();`
+   La línea `String dato = nodo.dame();` se compila como `invokevirtual NodoDeTextos.dame:()Ljava/lang/Object;`. Detrás va un `checkcast String`: el método ya no dice qué devuelve, y hay que mirarlo.
+9. Se busca el método en el objeto
+   El objeto es de la clase `NodoDeTextos` y no tiene ningún `Object dame()`. Se sube a `Nodo`, que sí lo tiene.
+10. Se ejecuta el método
+   `Object dame()` devuelve `null`. Falta mirar de qué clase es.
+11. Se comprueba lo que ha vuelto
+   Ha vuelto un `null`, que vale para cualquier tipo.
+
+## libre: Mesa libre
+Elige las clases, declara la variable como quieras y escribe tus líneas. Prueba a quitar los puentes, o a meter un texto donde va un número.
+
+1. Se compila `void poner(T)`
+   En `Nodo`, `void poner(T)` se queda en `void poner(Object)`. `T` puede ser cualquier cosa, y en su lugar queda `Object`.
+2. Se compila `T dame()`
+   En `Nodo`, `T dame()` se queda en `Object dame()`. `T` puede ser cualquier cosa, y en su lugar queda `Object`.
+3. Se compila `void poner(String)`
+   En `NodoDeTextos`, `void poner(String)` no tiene nada que borrar y se queda igual.
+4. Se añade el puente `void poner(Object)`
+   `Nodo` tiene `void poner(Object)` y en `NodoDeTextos` ha quedado `void poner(String)`. Para la máquina virtual son dos métodos distintos. `javac` añade a `NodoDeTextos` un puente, `void poner(Object)`, que comprueba que le llega algo de la clase `String` y llama al otro.
+5. Se compila la línea `nodo.poner("hola");`
+   La línea `nodo.poner("hola");` se compila como `invokevirtual NodoDeTextos.poner:(Ljava/lang/String;)V`.
+6. Se busca el método en el objeto
+   El objeto es de la clase `NodoDeTextos`. Se busca ahí `void poner(String)` y se encuentra.
+7. Se ejecuta el método
+   `void poner(String)`, el de `NodoDeTextos`, guarda `"hola"`. `letras` pasa a valer 4.
+8. Se compila la línea `nodo.poner(42);`
+   La línea `nodo.poner(42);` no compila. `javac` dice `incompatible types: int cannot be converted to String`.
+9. Se compila la línea `nodo.poner(42);`
+   La línea `nodo.poner(42);` se compila como `invokevirtual Nodo.poner:(Ljava/lang/Object;)V`. La variable no dice de qué es, y `javac` avisa de que no puede comprobar el argumento.
+10. Se busca el método en el objeto
+   El objeto es de la clase `NodoDeTextos`. Se busca ahí `void poner(Object)` y sale el puente.
+11. El puente comprueba el argumento
+   El puente espera algo de la clase `String`, y lo que llega es de la clase `Integer`. Salta una `ClassCastException` antes de tocar nada.
+12. Se compila la línea `String dato = nodo.dame();`
+   La línea `String dato = nodo.dame();` se compila como `invokevirtual Nodo.dame:()Ljava/lang/Object;`. Detrás va un `checkcast String`: el método ya no dice qué devuelve, y hay que mirarlo.
+13. Se busca el método en el objeto
+   El objeto es de la clase `NodoDeTextos` y no tiene ningún `Object dame()`. Se sube a `Nodo`, que sí lo tiene.
+14. Se ejecuta el método
+   `Object dame()` devuelve `"hola"`. Falta mirar de qué clase es.
+15. Se comprueba lo que ha vuelto
+   De vuelta en la línea, se comprueba que `"hola"` es de la clase `String`. Lo es, y la variable lo recibe.

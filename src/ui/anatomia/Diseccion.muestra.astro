@@ -4,11 +4,13 @@
  * Con esta página se comprueba en Chrome que cada pieza se puede tocar.
  */
 import Diseccion from './Diseccion.astro';
-import { disecciones } from './disecciones.ts';
+import { disecciones, diseccionesPrevistas } from './disecciones.ts';
+
+const sinHacer = diseccionesPrevistas.find((id) => !disecciones.has(id));
 ---
 
 {[...disecciones.keys()].map((id) => (
   <Diseccion id={id} />
 ))}
 
-<Diseccion id="dis-primer-programa" />
+{sinHacer !== undefined && <Diseccion id={sinHacer} />}

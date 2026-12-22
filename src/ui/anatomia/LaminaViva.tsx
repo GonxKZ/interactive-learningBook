@@ -35,7 +35,8 @@ const conMayuscula = (texto: string): string => `${texto.charAt(0).toUpperCase()
 function Fuente({ cita, raiz }: { readonly cita: Cita; readonly raiz: string }) {
   return (
     <cite className="fuente">
-      <a href={direccionDe(`recurso:${cita.recurso}`, raiz)}>{cita.recurso}</a>, {cita.lugar}
+      <a href={direccionDe(`recurso:${cita.recurso}`, raiz)}>{cita.recurso}</a>,{' '}
+      <Marcado texto={cita.lugar} />
     </cite>
   );
 }
@@ -48,7 +49,7 @@ function Lugar({ cita, raiz }: { readonly cita: Cita; readonly raiz: string }) {
       href={direccionDe(`recurso:${cita.recurso}`, raiz)}
       title={cita.recurso}
     >
-      {cita.lugar}
+      <Marcado texto={cita.lugar} />
     </a>
   );
 }

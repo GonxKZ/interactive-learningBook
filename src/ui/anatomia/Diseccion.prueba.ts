@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { abrirBanco } from '../../../pruebas/editorial/banco.ts';
 import type { Banco } from '../../../pruebas/editorial/banco.ts';
 import { libroDePrueba } from '../../../pruebas/editorial/libro.ts';
+import { disecciones, diseccionesPrevistas } from './disecciones.ts';
 
 let banco: Banco;
 beforeAll(async () => {
@@ -66,8 +67,9 @@ describe('<Diseccion>', () => {
     expect(html).toContain('.tk-clave');
   });
 
-  it('prevista en el plan y sin hacer, deja su sitio', async () => {
-    const { html, informe } = await enCapitulo('dis-primer-programa');
+  const sinHacer = diseccionesPrevistas.find((id) => !disecciones.has(id));
+  it.skipIf(sinHacer === undefined)('prevista en el plan y sin hacer, deja su sitio', async () => {
+    const { html, informe } = await enCapitulo(sinHacer ?? '');
     expect(informe).toBeNull();
     expect(html).toContain('Aquí irá un programa para tocar pieza a pieza');
     expect(html).not.toContain('<script');

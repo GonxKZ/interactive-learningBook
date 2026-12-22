@@ -487,6 +487,16 @@ describe('la cuenta de punteros, con cualquier protección', () => {
     },
   );
 
+  it.each<EleccionDeProteccion>([NADA, MSAN, TABLA, CHERI])(
+    'si al tomar da la vuelta y se queda a cero, no libera nada ($clase)',
+    (eleccion) => {
+      const llena = [pide('a'), escribe('a', 0, 2 ** 32 - 1, 4), { tipo: 'tomar', variable: 'a' }] as const;
+      expect(hechos(eleccion, ...llena)).toEqual([
+        { tipo: 'cuenta', variable: 'a', antes: 2 ** 32 - 1, ahora: 0, de: [] },
+      ]);
+    },
+  );
+
   it('si la lectura no se puede hacer, no pasa nada más', () => {
     expect(seguir(TABLA, ...contado, libera('a'), { tipo: 'soltar', variable: 'a' })).toMatchObject({
       hechos: [],

@@ -15,10 +15,9 @@ import type { EstadoDeIniciada } from './iniciada.ts';
 import type { EstadoDeErrores, Puesto, Respuesta } from './motor.ts';
 import type { Entregado, EstadoDeNada } from './nada.ts';
 import { FALTAS_EN_CORTO, NOMBRES, contarFinal, enHexadecimal } from './narrar.ts';
-import type { Clase } from './narrar.ts';
+import type { Clase, Falta } from './narrar.ts';
 import { bytesDeClase } from './por-clases.ts';
 import { escribirEnC } from './programa.ts';
-import type { Falta } from './programa.ts';
 import {
   GRANULO,
   LIBERADA,
@@ -60,6 +59,9 @@ const CITA_DE: Readonly<Record<Falta, Cita>> = {
   'sin-inicializar': { recurso: N3220, lugar: '§7.24.3.6, párr. 2, p. 366' },
   fuga: CITA_VIDA,
   'puntero-nulo': { recurso: N3220, lugar: '§6.5.4.2, párr. 4, p. 82' },
+  'puntero-caducado': { recurso: N3220, lugar: '§6.2.4, párr. 2, p. 37' },
+  'malloc-sin-mirar': CITA_VIDA,
+  'puntero-de-8': CITA_CHERI,
 };
 
 export const claveDe = (id: IdPieza): string => id.split('/')[0] ?? id;

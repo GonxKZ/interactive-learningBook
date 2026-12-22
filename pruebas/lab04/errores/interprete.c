@@ -203,7 +203,7 @@ static void ejecutar(char *linea) {
         if (queda) __asm__ volatile("" ::: "memory");
         queda = (uint32_t)(queda + (clase == 'K' ? 1 : (uint32_t)-1));
         escribir(cuenta, 4, queda);
-        if (queda == 0) liberar(variables[una - 'a']);
+        if (clase == 'L' && queda == 0) liberar(variables[una - 'a']);
         decir(" ok");
         break;
       }

@@ -5,7 +5,7 @@
   "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
   "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
   "avisos": {
-    "confiado !nulo": 145,
+    "confiado !nulo": 144,
     "confiado !terreno": 11,
     "asan-gcc !heap-use-after-free": 58,
     "asan-gcc !double-free": 13,
@@ -28,7 +28,7 @@
     "asan-sin-cuarentena !null-deref": 6,
     "asan-sin-cuarentena !wild-addr-read": 1,
     "msan !use-of-uninitialized-value": 50,
-    "msan !SEGV": 43
+    "msan !SEGV": 42
   },
   "medidas": {
     "confiado": [
@@ -87,7 +87,7 @@
       "8 ok ok ok 70 ok ok ok ok ok 90 fin",
       "8 28 ok 40 ok 98 0 0 ok 0 0 0 !nulo",
       "8 ok 20 ok ok 70 ok b8 8 0 fin",
-      "8 ok ok ok ok ok 20 ok ok ok !nulo",
+      "8 ok ok ok ok ok ok 20 ok ok ok ok 38 ok fin",
       "8 ok 18 38 ok ok 70 c0 ok ok e8 ok ok ok 0 ok 0 0 ok 0 !nulo",
       "8 ok 50 ok ok ok 68 ok ok ok 98 ok b0 ok 0 0 0 0 !nulo",
       "8 ok 28 ok ok 70 ok 8 ok ok ok ok ok =61 ok ok ok a8 fin",
@@ -343,7 +343,7 @@
       "706000000000 ok ok ok 702000000000 ok ok ok ok ok 701000000000 fin",
       "702000000000 701000000000 ok 705000000000 ok 706000000000 702000000020 706000000060 ok 701000000010 704000000000 704000000040 ok ok ok ok ok ok 7060000000c0 ok ok 702000000020 703000000000 ok fin",
       "701000000000 ok 705000000000 ok ok 704000000000 ok 704000000040 701000000000 704000000080 fin",
-      "701000000000 ok ok ok ok ok 702000000000 ok ok ok !SEGV",
+      "701000000000 ok ok ok ok ok ok 701000000010 ok ok ok ok 704000000000 ok fin",
       "701000000000 ok 702000000000 703000000000 ok ok 705000000000 702000000020 ok ok 702000000020 ok ok ok 702000000040 ok 706000000000 703000000000 ok 706000000000 ok 701000000010 ok ok ok ok fin",
       "704000000000 ok 701000000000 ok ok ok 703000000000 ok ok ok 701000000010 ok 705000000000 ok 702000000000 704000000040 702000000020 701000000020 ok ok ok ok fin",
       "702000000000 ok 704000000000 ok ok 703000000000 ok 702000000000 ok ok ok ok ok =61 ok ok ok 702000000000 fin",

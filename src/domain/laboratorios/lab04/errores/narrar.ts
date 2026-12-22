@@ -4,11 +4,19 @@ import { BYTES_DE_UNA_CAPACIDAD } from './capacidades.ts';
 import { CASILLA } from './generaciones.ts';
 import type { Aviso, Final, Hecho, Vecino } from './hechos.ts';
 import { escribirEnC } from './programa.ts';
-import type { Falta, Instruccion } from './programa.ts';
+import type { Falta as FaltaEnC, Instruccion } from './programa.ts';
 import type { Memoria } from './protecciones.ts';
 import { DESPLAZAMIENTO, LIBERADA, direccionDeSombra } from './sombra.ts';
 
 export type Clase = Memoria['clase'];
+
+/** Lo que hace mal el programa: según C o según la máquina en la que se ejecuta. */
+export type Falta =
+  | FaltaEnC
+  /** Usa lo que devolvió un `malloc` que no encontró sitio. */
+  | 'malloc-sin-mirar'
+  /** Guarda un puntero donde solo cabe uno de 8 bytes. */
+  | 'puntero-de-8';
 
 export const NOMBRES: Readonly<Record<Clase, string>> = {
   nada: 'Sin protección',
@@ -36,6 +44,9 @@ export const FALTAS_EN_CORTO: Readonly<Record<Falta, string>> = {
   'sin-inicializar': 'Lee lo que nadie ha escrito',
   fuga: 'Fuga',
   'puntero-nulo': 'Usa un puntero nulo',
+  'puntero-caducado': 'Usa un puntero que ya no vale',
+  'malloc-sin-mirar': 'No mira si `malloc` ha fallado',
+  'puntero-de-8': 'Da por hecho que un puntero mide 8 bytes',
 };
 
 const FALTAS: Readonly<Record<Falta, (variable: string) => string>> = {
@@ -48,6 +59,12 @@ const FALTAS: Readonly<Record<Falta, (variable: string) => string>> = {
     `Decide con bytes de \`${variable}\` en los que nadie ha escrito: es una lectura sin inicializar.`,
   fuga: () => 'Quedan bloques vivos a los que ya no llega ningún puntero: es una fuga.',
   'puntero-nulo': (variable) => `\`${variable}\` es \`NULL\` y no lleva a ningún bloque.`,
+  'puntero-caducado': (variable) =>
+    `El bloque de \`${variable}\` ya no existe, y para C su dirección tampoco vale: copiarla ya es comportamiento indefinido. Aquí no pasa nada, y ninguna protección lo mira.`,
+  'malloc-sin-mirar': (variable) =>
+    `\`${variable}\` vale \`NULL\` donde no había sitio para su bloque, y el programa no ha mirado qué le devolvió \`malloc\`.`,
+  'puntero-de-8': (variable) =>
+    `Da por hecho que un puntero mide 8 bytes, y C no lo promete. En CHERI mide 16, y el bloque de \`${variable}\` se queda corto.`,
 };
 
 /** La variable cuyo bloque usa una instrucción. */
@@ -75,7 +92,11 @@ export function variableDe(instruccion: Instruccion): string {
 export function contarInstruccion(instruccion: Instruccion, falta: Falta | null): string {
   const linea = `Se ejecuta \`${escribirEnC(instruccion)}\`.`;
   if (falta === null) return linea;
-  return `${linea} ${FALTAS[falta](variableDe(instruccion))}`;
+  const suya =
+    falta === 'puntero-caducado' && instruccion.tipo === 'enlazar'
+      ? instruccion.variable
+      : variableDe(instruccion);
+  return `${linea} ${FALTAS[falta](suya)}`;
 }
 
 function contarVecino(vecino: Vecino, haciendo: 'pisa' | 'lee'): string {

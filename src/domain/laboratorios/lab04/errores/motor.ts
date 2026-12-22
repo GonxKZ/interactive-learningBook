@@ -12,8 +12,9 @@ import { vale } from './generaciones.ts';
 import type { Final, Hecho } from './hechos.ts';
 import type { EstadoDeNada } from './nada.ts';
 import { NOMBRES, contarFinal, contarHecho, contarInstruccion, variableDe } from './narrar.ts';
-import { VERDAD_INICIAL, alcance, escribirEnC, juzgar } from './programa.ts';
-import type { Falta, Instruccion, Verdad } from './programa.ts';
+import type { Falta } from './narrar.ts';
+import { VERDAD_INICIAL, alcance, escribirEnC, guardaPunteroEnLaCuenta, juzgar } from './programa.ts';
+import type { Instruccion, Verdad } from './programa.ts';
 import { claveDe, examinarPieza, piezasDePrimerNivel, todasLasPiezas } from './piezas.ts';
 import { crearMemoria, ejecutar } from './protecciones.ts';
 import type { EleccionDeProteccion, Memoria } from './protecciones.ts';
@@ -127,6 +128,9 @@ function porQueNoVale(instruccion: Instruccion, verdad: Verdad): string | null {
       return null;
     case 'tomar':
     case 'soltar':
+      if (guardaPunteroEnLaCuenta(verdad, instruccion.variable)) {
+        return `El bloque de \`${instruccion.variable}\` no lleva ninguna cuenta: en sus 4 primeros bytes hay parte de un puntero`;
+      }
       return juzgar(verdad, instruccion).falta === 'sin-inicializar'
         ? `El bloque de \`${instruccion.variable}\` no lleva ninguna cuenta: nadie ha escrito en sus 4 primeros bytes`
         : null;
@@ -175,8 +179,30 @@ function distintas(
   );
 }
 
+/** ¿Vale `NULL` esa variable en esa memoria? */
+const esNula = ({ estado }: Memoria, variable: string): boolean => {
+  const suya = estado.variables[variable];
+  return suya === 0 || suya === null;
+};
+
+/**
+ * Lo que está bien si `malloc` siempre encuentra sitio y los punteros miden 8 bytes. En alguna de estas
+ * máquinas no es así, y C ya avisa de que no hay que darlo por hecho.
+ */
+function faltaDeLaMaquina(
+  { puestos }: EstadoDeErrores,
+  linea: Linea,
+  finales: readonly (Final | null)[],
+): Falta | null {
+  const falla = (lugar: number): boolean => (finales[lugar]?.clase ?? 'sigue') !== 'sigue';
+  const usaNula = puestos.some(({ memoria }, lugar) => falla(lugar) && esNula(memoria, variableDe(linea)));
+  if (linea.tipo !== 'pedir' && usaNula) return 'malloc-sin-mirar';
+  const noCabe = finales.some((final) => final?.clase === 'avisa' && final.aviso.por === 'limites');
+  return linea.tipo === 'enlazar' && noCabe ? 'puntero-de-8' : null;
+}
+
 function ejecutarLinea(estado: EstadoDeErrores, linea: Linea): Transicion<EstadoDeErrores, SucesoDeErrores> {
-  const { verdad, falta } = juzgar(estado.verdad, linea);
+  const { verdad, falta: enC } = juzgar(estado.verdad, linea);
   const quien = {
     bloque: `${variableDe(linea)}${estado.verdad.bloques.length + 1}`,
     propio: estado.verdad.variables[variableDe(linea)] ?? null,
@@ -197,6 +223,8 @@ function ejecutarLinea(estado: EstadoDeErrores, linea: Linea): Transicion<Estado
       },
     };
   });
+  const finales = pasos.map(({ paso }) => paso?.final ?? null);
+  const falta = enC ?? faltaDeLaMaquina(estado, linea, finales);
   const ahora: EstadoDeErrores = {
     ...estado,
     hechas: estado.hechas + 1,

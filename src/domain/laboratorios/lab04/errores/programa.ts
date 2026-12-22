@@ -58,7 +58,9 @@ export type Falta =
   /** Al acabar quedan bloques vivos a los que ya no se puede llegar. */
   | 'fuga'
   /** Usa un puntero que no apunta a nada. */
-  | 'puntero-nulo';
+  | 'puntero-nulo'
+  /** Copia la dirección de un bloque que ya no existe. */
+  | 'puntero-caducado';
 
 interface BloqueReal {
   readonly nombre: string;
@@ -66,8 +68,8 @@ interface BloqueReal {
   readonly vivo: boolean;
   /** Lo que ha escrito el programa en cada byte; `null` si todavía no ha escrito nada. */
   readonly valores: readonly (number | null)[];
-  /** Los punteros guardados dentro: en qué byte empieza cada uno y a qué bloque lleva. */
-  readonly punteros: readonly { readonly desde: number; readonly hacia: string }[];
+  /** Los punteros guardados dentro: en qué byte empieza cada uno y a qué bloque lleva, si lleva a alguno. */
+  readonly punteros: readonly { readonly desde: number; readonly hacia: string | null }[];
 }
 
 /** Lo que de verdad hay en el programa. */
@@ -115,7 +117,7 @@ export function perdidos({ bloques, variables }: Verdad): readonly string[] {
     const bloque = bloques.find((uno) => uno.nombre === nombre);
     if (vistos.has(nombre) || bloque?.vivo !== true) continue;
     vistos.add(nombre);
-    porVer.push(...bloque.punteros.map(({ hacia }) => hacia));
+    porVer.push(...bloque.punteros.map(({ hacia }) => hacia).filter((hacia) => hacia !== null));
   }
   return bloques.filter(({ nombre, vivo }) => vivo && !vistos.has(nombre)).map(({ nombre }) => nombre);
 }
@@ -136,6 +138,8 @@ export const leerCuenta = ({ variable }: Cuenta): Acceso & { readonly tipo: 'lee
 /** La cuenta que queda. En un entero de 32 bits sin signo, uno menos que cero es el número más grande. */
 export const siguienteCuenta = ({ tipo }: Cuenta, cuenta: number): number =>
   (cuenta + (tipo === 'tomar' ? 1 : -1) + 2 ** 32) % 2 ** 32;
+/** Solo libera `soltar`. A `tomar` le puede salir un cero si la cuenta da la vuelta, y no mira. */
+export const seLiberaCon = ({ tipo }: Cuenta, cuenta: number): boolean => tipo === 'soltar' && cuenta === 0;
 export const escribirCuenta = (
   { variable }: Cuenta,
   valor: number,
@@ -159,7 +163,9 @@ function escribe(instruccion: Exclude<Acceso, { tipo: 'leer' }>): readonly numbe
   }
 }
 
-const sePisan = (uno: number, dos: number): boolean => Math.abs(uno - dos) < BYTES_DE_UN_PUNTERO;
+/** ¿Lleva a un bloque liberado? Para C ese puntero ya no vale nada, ni siquiera para copiarlo. */
+const haCaducado = ({ bloques, variables }: Verdad, variable: string): boolean =>
+  bloques.some(({ nombre, vivo }) => !vivo && nombre === variables[variable]);
 
 function tocar(verdad: Verdad, instruccion: Acceso): Juicio {
   const { variable, desde, bytes } = alcance(instruccion);
@@ -167,30 +173,44 @@ function tocar(verdad: Verdad, instruccion: Acceso): Juicio {
   const bloque = verdad.bloques.find((uno) => uno.nombre === nombre);
   if (bloque === undefined) return { verdad, falta: 'puntero-nulo' };
   if (!bloque.vivo) return { verdad, falta: 'uso-tras-liberar' };
-  if (desde < 0 || desde + bytes > bloque.bytes) return { verdad, falta: 'fuera-del-bloque' };
+  const dentroDelBloque = (byte: number): boolean => byte >= 0 && byte < bloque.bytes;
+  const seSale = !dentroDelBloque(desde) || !dentroDelBloque(desde + bytes - 1);
   const dentro = (byte: number): boolean => byte >= desde && byte < desde + bytes;
   if (instruccion.tipo === 'leer') {
+    if (seSale) return { verdad, falta: 'fuera-del-bloque' };
     const faltan = bloque.valores.some((valor, byte) => valor === null && dentro(byte));
     return { verdad, falta: faltan ? 'sin-inicializar' : null };
   }
-  const quedan = bloque.punteros.filter((puntero) =>
-    instruccion.tipo === 'enlazar'
-      ? !sePisan(puntero.desde, desde)
-      : puntero.desde + BYTES_DE_UN_PUNTERO <= desde || puntero.desde >= desde + bytes,
+  // De una escritura que se sale, los bytes que caen dentro quedan escritos.
+  const nuevos = escribe(instruccion);
+  const guardado = instruccion.tipo === 'enlazar' ? instruccion.variable : null;
+  // Un puntero partido por el final del bloque ocupa sitio, y no lleva a ninguna parte.
+  const suyo =
+    guardado === null || !dentroDelBloque(desde)
+      ? []
+      : [{ desde, hacia: seSale ? null : (verdad.variables[guardado] ?? null) }];
+  const quedan = bloque.punteros.filter(
+    (puntero) => puntero.desde + BYTES_DE_UN_PUNTERO <= desde || puntero.desde >= desde + bytes,
   );
-  const hacia = instruccion.tipo === 'enlazar' ? (verdad.variables[instruccion.variable] ?? null) : null;
   const cambiado: BloqueReal = {
     ...bloque,
-    valores: bloque.valores.toSpliced(desde, bytes, ...escribe(instruccion)),
-    punteros: hacia === null ? quedan : [...quedan, { desde, hacia }],
+    valores: bloque.valores.map((valor, byte) => (dentro(byte) ? (nuevos[byte - desde] ?? valor) : valor)),
+    punteros: [...quedan, ...suyo],
   };
+  const caducado = guardado !== null && haCaducado(verdad, guardado);
   return {
     verdad: { ...verdad, bloques: verdad.bloques.map((uno) => (uno === bloque ? cambiado : uno)) },
-    falta: null,
+    falta: seSale ? 'fuera-del-bloque' : caducado ? 'puntero-caducado' : null,
   };
 }
 
-/** Lleva la cuenta de verdad: leerla, cambiarla y, si queda a cero, liberar. */
+/** ¿Hay guardado un puntero donde iría la cuenta del bloque al que lleva esa variable? */
+export const guardaPunteroEnLaCuenta = ({ bloques, variables }: Verdad, variable: string): boolean =>
+  bloques
+    .find(({ nombre }) => nombre === variables[variable])
+    ?.punteros.some(({ desde }) => desde < ANCHO_DE_LA_CUENTA) === true;
+
+/** Lleva la cuenta de verdad: leerla, cambiarla y, si `soltar` la deja a cero, liberar. */
 function juzgarCuenta(verdad: Verdad, instruccion: Cuenta): Juicio {
   const lectura = juzgar(verdad, leerCuenta(instruccion));
   if (lectura.falta !== null) return lectura;
@@ -205,10 +225,12 @@ function juzgarCuenta(verdad: Verdad, instruccion: Cuenta): Juicio {
     ),
   );
   const escrita = juzgar(verdad, escribirCuenta(instruccion, cuenta));
-  return cuenta === 0 ? juzgar(escrita.verdad, { tipo: 'liberar', variable: instruccion.variable }) : escrita;
+  return seLiberaCon(instruccion, cuenta)
+    ? juzgar(escrita.verdad, { tipo: 'liberar', variable: instruccion.variable })
+    : escrita;
 }
 
-/** Qué hace una instrucción y qué hace mal, si hace algo mal. Una falta no cambia nada. */
+/** Qué hace una instrucción y qué hace mal, si hace algo mal. */
 export function juzgar(verdad: Verdad, instruccion: Instruccion): Juicio {
   const { bloques, variables } = verdad;
   switch (instruccion.tipo) {
@@ -250,7 +272,11 @@ export function juzgar(verdad: Verdad, instruccion: Instruccion): Juicio {
         instruccion.tipo === 'olvidar'
           ? [instruccion.variable, null]
           : [instruccion.a, variables[instruccion.de] ?? null];
-      return { verdad: { bloques, variables: { ...variables, [destino]: valor } }, falta: null };
+      const caducado = instruccion.tipo === 'copiar' && haCaducado(verdad, instruccion.de);
+      return {
+        verdad: { bloques, variables: { ...variables, [destino]: valor } },
+        falta: caducado ? 'puntero-caducado' : null,
+      };
     }
     case 'terminar':
       return { verdad, falta: perdidos(verdad).length > 0 ? 'fuga' : null };

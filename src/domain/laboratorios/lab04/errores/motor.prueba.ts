@@ -241,6 +241,30 @@ describe('el recorrido', () => {
     expect(alAcabar(pide('a'), libera('a'))[1]).toContain('nadie ha avisado de nada');
   });
 
+  it('no mirar si `malloc` ha fallado es un error del programa, y se ve donde no queda sitio', () => {
+    const llena = [pide('a', 96), pide('b', 96), pide('c', 96)];
+    const faltas = (eleccion: EleccionDeProteccion, ...programa: readonly Instruccion[]) =>
+      alFinal([eleccion], ...programa).faltas;
+    const sinMirar = [{ linea: 4, falta: 'malloc-sin-mirar' }];
+    expect(faltas(NADA, ...llena, escribe('c'))).toEqual(sinMirar);
+    expect(faltas(CHERI, ...llena, escribe('c'))).toEqual(sinMirar);
+    expect(faltas(ASAN, ...llena, escribe('c'))).toEqual([]);
+    expect(faltas(NADA, ...llena, libera('c'))).toEqual([]);
+    expect(faltas(TABLA, pide('a', 40), escribe('a'))).toEqual([{ linea: 2, falta: 'malloc-sin-mirar' }]);
+    expect(faltas(TABLA, pide('a', 40), pide('a', 40))).toEqual([]);
+    expect(faltas(NADA, pide('a'), olvida('a'), escribe('a'))).toEqual([{ linea: 3, falta: 'puntero-nulo' }]);
+  });
+
+  it('dar por hecho que un puntero mide 8 bytes también, y se ve en CHERI', () => {
+    const dos = [pide('a'), enlaza('a', 0, 'a'), enlaza('a', 8, 'a')];
+    expect(alFinal([NADA, CHERI], ...dos).faltas).toEqual([{ linea: 3, falta: 'puntero-de-8' }]);
+    expect(alFinal([NADA, ASAN, MSAN, TABLA], ...dos).faltas).toEqual([]);
+    expect(alFinal([CHERI], pide('a', 32), ...dos.slice(1)).faltas).toEqual([]);
+    expect(alFinal([CHERI], pide('a', 8), enlaza('a', 8, 'a')).faltas).toEqual([
+      { linea: 2, falta: 'fuera-del-bloque' },
+    ]);
+  });
+
   it('puede empezar con líneas ya hechas', () => {
     const programa = [pide('a'), libera('a'), lee('a')];
     const { hechas, faltas } = iniciar({ ...con([NADA], ...programa), yaHechas: 2 });
@@ -264,6 +288,18 @@ describe('lo que puede hacer el lector', () => {
     expect(sucesos).toHaveLength(3);
     expect(describir(AVANZA, estado)).toBe('Ejecutar `free(a);`');
     expect(describir(mete(libera('a')), estado)).toBe('Ejecutar `free(a);`');
+  });
+
+  it.each<[string, readonly Instruccion[]]>([
+    ['entero', [pide('a')]],
+    ['a medias', [pide('a', 5)]],
+  ])('no lleva la cuenta de un bloque que empieza por un puntero %s', (_, antes) => {
+    const { estado } = jugar(con([NADA], ...antes, enlaza('a', 0, 'a')));
+    for (const una of [toma('a'), suelta('a')]) {
+      expect(describir(mete(una), estado)).toBe(
+        'El bloque de `a` no lleva ninguna cuenta: en sus 4 primeros bytes hay parte de un puntero',
+      );
+    }
   });
 
   it('con todo parado o terminado ya no puede meter nada', () => {

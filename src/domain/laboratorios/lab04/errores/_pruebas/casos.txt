@@ -139,17 +139,17 @@ y otro que encuentra dos en el mismo sitio (capacidades)
 copiar un puntero que ya no vale (sombra)
   Se ejecuta `free(a);`.
   El bloque a1 queda libre, y `a` sigue guardando lo mismo que antes. Su sitio se queda en cuarentena: por ahora no se le da a nadie.
-  Se ejecuta `b = a;`.
+  Se ejecuta `b = a;`. El bloque de `a` ya no existe, y para C su dirección tampoco vale: copiarla ya es comportamiento indefinido. Aquí no pasa nada, y ninguna protección lo mira.
   `b` y `a` llevan ahora al mismo sitio.
 guardarlo en otro bloque (sombra)
   Se ejecuta `free(a);`.
   El bloque a1 queda libre, y `a` sigue guardando lo mismo que antes. Su sitio se queda en cuarentena: por ahora no se le da a nadie.
-  Se ejecuta `((char **)c)[0] = a;`.
+  Se ejecuta `((char **)c)[0] = a;`. El bloque de `a` ya no existe, y para C su dirección tampoco vale: copiarla ya es comportamiento indefinido. Aquí no pasa nada, y ninguna protección lo mira.
   Escribe 8 bytes a partir del byte 0 de `c`. Dentro del bloque de `c` queda guardado lo que vale `a`.
 un puntero de 16 bytes (capacidades)
   Se ejecuta `a = malloc(16);`.
   `a` recibe 16 bytes en el byte 16 del montón: es el bloque a1.
-  Se ejecuta `((char **)a)[1] = a;`.
+  Se ejecuta `((char **)a)[1] = a;`. Da por hecho que un puntero mide 8 bytes, y C no lo promete. En CHERI mide 16, y el bloque de `a` se queda corto.
   El procesador compara el byte 16 con los límites que lleva el puntero, ve que cae fuera y no hace el acceso. Aquí un puntero mide 16 bytes. El programa se para con una excepción.
 acabar bien (nada)
   Se ejecuta `free(a);`.

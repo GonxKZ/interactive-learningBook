@@ -7,6 +7,8 @@
  * Las dos tablas son iguales y están en espejo, con el marco del lado de dentro, para que ningún hilo cruce por
  * delante de lo que hay que leer. Lo que está atado por un hilo no se aparta; se aparta lo que lo tapa.
  */
+import { suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Impreso, Montaje, Pose, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import lamina from './lamina.ts';
 
@@ -18,7 +20,13 @@ export interface Estado {
   readonly paso: number | null;
 }
 
-export const INICIAL: Estado = { recorrido: 'el-padre-lee-x', paso: null };
+export const REPOSO: Estado = { recorrido: 'el-padre-lee-x', paso: null };
+
+/** Cada paso de los recorridos de la lámina, contado desde 0. */
+export const estadoDelPaso = ((recorrido, paso) => ({
+  recorrido: suRecorrido(RECORRIDOS, recorrido),
+  paso,
+})) satisfies EstadoDelPaso<Estado>;
 
 type Quien = 'padre' | 'hijo';
 
@@ -314,6 +322,17 @@ function loQueCambia({ pieza, turno, lee }: Momento, enReposo: boolean): readonl
       mide: [7.4, 0.4, 2.6],
       giro: DE_PIE,
       material: 'cobre',
+    },
+    {
+      // Va sobre papel. El cobre de pie queda en sombra, y encima no se lee ninguna de las dos tintas.
+      id: 'mmu/raiz/turno',
+      pieza: 'mmu/raiz',
+      forma: 'caja',
+      en: [0, 9, 3.75],
+      mide: [6.6, 0.15, 1.8],
+      giro: DE_PIE,
+      material: 'papel',
+      tono: 0.4,
       impresos: impreso(`turno: ${turno}`, 0.9),
     },
     hilo('mmu/hilo-raiz', 'mmu/raiz', [fuera * 3.5, 10, 3.9], [x - fuera * 5.2, 18.4, 3.4], 0.6),

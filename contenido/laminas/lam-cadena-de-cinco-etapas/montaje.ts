@@ -16,6 +16,8 @@ import {
   registrosQueLee,
 } from '#dominio/instrumentos/ins-diagrama-de-ciclos/programa.ts';
 import type { Instruccion } from '#dominio/instrumentos/ins-diagrama-de-ciclos/programa.ts';
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Impreso, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import lamina from './lamina.ts';
 
@@ -26,7 +28,7 @@ export interface Estado {
 }
 
 /** En reposo se ve el ciclo en el que las cinco etapas están ocupadas. */
-export const INICIAL: Estado = { recorrido: 'sin-riesgos', paso: null };
+export const REPOSO: Estado = { recorrido: 'sin-riesgos', paso: null };
 
 const CICLOS: Readonly<Record<Estado['recorrido'], readonly number[]>> = {
   'sin-riesgos': [1, 1, 2, 2, 3, 3, 4, 4, 5],
@@ -36,7 +38,12 @@ const CICLOS: Readonly<Record<Estado['recorrido'], readonly number[]>> = {
 };
 const LLENAS = 5;
 export const cicloDe = ({ recorrido, paso }: Estado): number =>
-  paso === null ? LLENAS : (CICLOS[recorrido][paso] ?? LLENAS);
+  paso === null ? LLENAS : suPaso(CICLOS[recorrido], paso);
+
+export const estadoDelPaso = ((recorrido, paso) => ({
+  recorrido: suRecorrido(CICLOS, recorrido),
+  paso,
+})) satisfies EstadoDelPaso<Estado>;
 
 interface EnMarcha {
   readonly id: string;

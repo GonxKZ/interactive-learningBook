@@ -8,13 +8,13 @@ export const ficha: FichaDeMesa = {
     'Unos hilos con pocas líneas de C++. Tú eliges quién avanza y qué valor lee, y la mesa calcula todos los finales que el lenguaje permite.',
   representa: [
     'Variables normales y atómicas, los cinco órdenes de memoria, vallas, operaciones que leen y escriben de una vez, secuencias de liberación y `mutex`, con las reglas de C++20 a C++26.',
-    'Las operaciones `seq_cst` siguen RC11, el modelo que corrigió C++11 y del que salió el texto de C++20. La letra de la norma prohíbe algún final más, y se puede elegir aparte.',
+    'Las operaciones `seq_cst` siguen RC11, el modelo que corrigió C++11 y del que salió el texto de C++20. La fila que la norma pide para ellas prohíbe algún final más, y se puede elegir aparte. En lo demás, esa regla es como RC11.',
     'Las carreras de datos: en cuanto hay una, el programa deja de significar algo y la mesa no enseña ningún valor.',
     'Los finales que dan x86-64 (x86-TSO) y ARMv8 cuando el compilador traduce cada línea con la instrucción que emite Clang 21.',
   ],
   omite: [
-    'Una lectura nunca devuelve algo que todavía no se ha escrito en la historia. ARMv8 sí deja que una lectura espere mientras se hace una escritura posterior, y RC11 lo prohíbe para no admitir valores salidos de la nada. En la prueba LB con `relaxed`, a ARMv8 le falta aquí el final en que los dos hilos leen 1.',
-    '`memory_order_consume`. Ningún compilador lo aprovechó, todos lo tratan como `acquire`, y C++26 lo da por obsoleto.',
+    'Una lectura nunca devuelve algo que todavía no se ha escrito en la historia. ARMv8 sí deja que una lectura espere mientras se hace una escritura posterior, y RC11 lo prohíbe para no admitir valores salidos de la nada. En la prueba LB con `relaxed`, a ARMv8 le falta aquí el final en que los dos hilos leen 1. La norma de C++ tampoco lo impide: solo recomienda que no salgan valores que dependan de sí mismos, y aquí los dos unos son constantes.',
+    '`memory_order_consume`. La propia norma avisa de que nadie ha conseguido que rinda más que `acquire`, y recomienda usar `acquire`.',
     'El compilador. Aquí cada línea se traduce por su cuenta, y uno de verdad puede juntar, quitar o cambiar de sitio accesos si el resultado sigue siendo uno de los permitidos.',
     'Las vueltas de un bucle de espera que no salen. Solo se cuenta la lectura con la que el hilo sale del bucle.',
     'El tiempo. Que un hilo avance antes en la mesa no hace que ocurra antes: solo cuentan las flechas.',

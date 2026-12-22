@@ -151,6 +151,9 @@ test.describe('la manivela', () => {
     await manivela(page).click();
     expect(await paso(page)).toBe(129);
     await expect(manivela(page)).toHaveAttribute('aria-pressed', 'false');
+    await abrir(page, { props: { cuantas: 1, seguida: 0, pasos: 8192 } });
+    await manivela(page).click();
+    expect(await paso(page)).toBe(0);
   });
 });
 
@@ -193,6 +196,40 @@ test.describe('coger una partícula', () => {
     await page.getByRole('button', { name: 'dejarla como si no la hubieras tocado' }).click();
     await expect(page.locator('.contagio')).toBeHidden();
     expect(await huella(page)).toBe(huellaTras(64, 1, 2026));
+  });
+
+  test('en marcha, se sigue a la que había debajo al pulsar', async ({ page }) => {
+    await abrir(page, { props: { pasos: 60 } });
+    await manivela(page).click();
+    for (let vez = 0; vez < 8; vez += 1) {
+      const { x, y } = await dondeEsta(page);
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      const alPulsar = await seguida(page);
+      // Lo que tarda un dedo en levantarse. Mientras, la partícula se ha ido de debajo.
+      await page.waitForTimeout(110);
+      await page.mouse.up();
+      expect(await seguida(page)).toBe(alPulsar);
+      await expect(page.locator('.causas')).toBeVisible();
+    }
+  });
+
+  test('dar pasos con ella en la mano la suelta, y la huella vuelve a ser la de los programas', async ({
+    page,
+  }) => {
+    await abrir(page, { props: { pasos: 100 } });
+    const { x, y } = await dondeEsta(page);
+    const caja = await centro(page, '.caja');
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(caja.x, caja.y, { steps: 4 });
+    await expect(page.locator('.contagio')).toBeVisible();
+    await page.keyboard.press(',');
+    await page.keyboard.press(',');
+    await page.mouse.up();
+    await expect(page.locator('.contagio')).toBeHidden();
+    expect(await paso(page)).toBe(98);
+    expect(await huella(page)).toBe(huellaTras(64, 98, 2026));
   });
 
   test('las que la empujan llevan a cada una', async ({ page }) => {
@@ -331,6 +368,33 @@ test.describe('sin ratón', () => {
     await expect(page.locator('body')).toHaveAttribute('data-teclas', 'PageDown');
   });
 
+  test('con el dedo se lleva la que se sigue, y la página no se desplaza', async ({ browser }) => {
+    const contexto = await browser.newContext({ hasTouch: true });
+    const page = await contexto.newPage();
+    await abrir(page, { ancho: 390 });
+    await page.setViewportSize({ width: 390, height: 600 });
+    await page.locator('.caja').scrollIntoViewIfNeeded();
+    const pantalla = await contexto.newCDPSession(page);
+    const dedo = async (type: 'touchStart' | 'touchMove' | 'touchEnd', x = 0, y = 0): Promise<void> => {
+      await pantalla.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: type === 'touchEnd' ? [] : [{ x, y }],
+      });
+    };
+    const antes = await page.evaluate(() => scrollY);
+    const { x, y } = await dondeEsta(page);
+    await dedo('touchStart', x, y);
+    for (let k = 1; k <= 10; k += 1) await dedo('touchMove', x - 4 * k, y + 12 * k);
+    await page.waitForTimeout(150);
+    await dedo('touchEnd');
+    await expect(page.locator('.contagio')).toContainText('Acabas de tocar la 37.');
+    const ahora = await dondeEsta(page);
+    expect(ahora.x).toBeCloseTo(x - 40, 0);
+    expect(ahora.y).toBeCloseTo(y + 120, 0);
+    expect(await page.evaluate(() => scrollY)).toBe(antes);
+    await contexto.close();
+  });
+
   test('con el dedo se elige tocando, y arrastrar otra no la mueve', async ({ browser }) => {
     const contexto = await browser.newContext({
       hasTouch: true,
@@ -372,6 +436,29 @@ test.describe('cómo se ve', () => {
       );
     });
   }
+
+  test('ni los pasos, ni tocar una partícula, ni un bit rechazado mueven lo que hay debajo', async ({
+    page,
+  }) => {
+    const alto = async (): Promise<number> => {
+      await alDia(page);
+      return (await page.locator('caja-de-particulas').boundingBox())?.height ?? 0;
+    };
+    for (const ancho of [320, 390, 820, 1280]) {
+      await abrir(page, { ancho });
+      const suyo = await alto();
+      await page.locator('.caja').focus();
+      for (let k = 0; k < 20; k += 1) {
+        await page.keyboard.press('.');
+        expect(await alto(), `a ${ancho} px, en el paso ${k + 2}`).toBeCloseTo(suyo, 0);
+      }
+      await page.keyboard.press('Shift+ArrowUp');
+      expect(await alto(), `a ${ancho} px, al tocarla`).toBeCloseTo(suyo, 0);
+      await page.locator('.numero[data-campo="x"] button[value="31"]').click();
+      await expect(page.locator('.rechazo')).not.toBeEmpty();
+      expect(await alto(), `a ${ancho} px, al rechazar un bit`).toBeCloseTo(suyo, 0);
+    }
+  });
 
   test('con el texto al 200 % cabe en un móvil', async ({ page }) => {
     await abrir(page, { ancho: 390 });

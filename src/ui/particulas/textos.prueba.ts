@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { VERSIONES } from '#dominio/particulas/versiones.ts';
+import { esVersion, VERSIONES } from '#dominio/particulas/versiones.ts';
 import { Sesion, type OpcionesDeSesion, type Seguida } from './sesion.ts';
 import {
   anuncioDe,
@@ -7,6 +7,7 @@ import {
   corto,
   filasDeEmpujes,
   hiloQueLaCalcula,
+  LO_MAS_LARGO,
   relatoDeLaHuella,
   relatoDeLaMemoria,
   relatoDelContagio,
@@ -29,8 +30,8 @@ describe('los números', () => {
     [0, '0'],
     [-0.25, '−0,25'],
     [3.14159, '3,142'],
-    [0.00001234, '1,2 · 10⁻⁵'],
-    [-2.5e10, '−2,5 · 10¹⁰'],
+    [0.00001234, '1,2\u00A0·\u00A010⁻⁵'],
+    [-2.5e10, '−2,5\u00A0·\u00A010¹⁰'],
   ])('%d se escribe %s', (valor, texto) => {
     expect(corto(valor)).toBe(texto);
   });
@@ -73,19 +74,35 @@ describe('quién la empuja', () => {
     expect(relatos.length).toBeGreaterThan(0);
     for (const relato of relatos) {
       const [, cuanto = ''] =
-        /^Nadie la empuja: la más cercana está a ([\d,]+), y solo se empujan/u.exec(relato) ?? [];
+        /^Nadie la empuja: de las que mira, la más cercana está a ([\d,]+), y solo se empujan/u.exec(
+          relato,
+        ) ?? [];
       expect(Number(cuanto.replace(',', '.'))).toBeGreaterThanOrEqual(1);
     }
   });
 
-  it('dos en el mismo punto no se empujan, y se explica', () => {
-    const sesion = abrir({ pasos: 0 });
-    const otra = examen(sesion).vecindario.vecinas.find(({ id }) => id !== 37);
-    if (otra === undefined) throw new Error('la 37 no tiene a nadie');
+  it('a la que está en su mismo punto no la cuenta entre las que empujan, y explica por qué', () => {
+    const sesion = abrir({ cuantas: 4, seguida: 0, pasos: 0 });
+    const otra = examen(sesion).vecindario.vecinas.find(({ id }) => id !== 0);
+    if (otra === undefined) throw new Error('la 0 no tiene a nadie');
     sesion.coger(otra.x, otra.y);
     sesion.soltar(0, 0);
-    const fila = filasDeEmpujes(examen(sesion)).find(({ id }) => id === otra.id);
-    expect(fila?.texto ?? 'está justo en el mismo punto').toMatch(/^está justo en el mismo punto/u);
+    const visto = examen(sesion);
+    const filas = filasDeEmpujes(visto);
+    const quietas = filas.filter(({ texto }) => texto.startsWith('está justo en el mismo punto'));
+    expect(quietas.map(({ id }) => id)).toEqual([otra.id]);
+    expect(relatoDelEmpuje(visto)).toContain(`La empujan ${filas.length - 1},`);
+    expect(anuncioDe(visto, 0)).toContain(`La empujan ${filas.length - 1}.`);
+  });
+
+  it('con una sola al lado y en su mismo punto, nadie la empuja', () => {
+    const sesion = abrir({ cuantas: 2, seguida: 0, pasos: 0 });
+    const otra = examen(sesion).vecindario.vecinas.find(({ id }) => id !== 0);
+    if (otra === undefined) throw new Error('la 0 no tiene a nadie');
+    sesion.coger(otra.x, otra.y);
+    expect(relatoDelEmpuje(examen(sesion))).toMatch(
+      /^Nadie la empuja: la única que tiene cerca está en su mismo punto, y sin una dirección no hay empuje\. Tira/u,
+    );
   });
 
   it('dice cuándo va a dar contra la pared', () => {
@@ -244,4 +261,35 @@ it('las frases de las versiones acaban en punto y no pasan de dos renglones', ()
     expect(cambio).toMatch(/\.$/u);
     expect(cambio.length).toBeLessThan(110);
   }
+});
+
+describe('el sitio que se guarda para cada texto', () => {
+  const cabe = (texto: string, moldes: readonly string[]): void => {
+    expect(texto.length, texto).toBeLessThanOrEqual(Math.max(...moldes.map(({ length }) => length)));
+  };
+  const VISTAS = Object.keys(VERSIONES).filter(esVersion);
+
+  it.each(VISTAS)('en %s nada de lo que se dice es más largo que su molde', (version) => {
+    for (const cuantas of [1, 4, 64, 256]) {
+      const sesion = new Sesion({ version, cuantas, semilla: 2026, pasos: 0, seguida: 0 });
+      for (let k = 0; k < 24; k += 1) {
+        if (k === 8) sesion.coger(0, 0);
+        if (k === 12) sesion.soltar(3, -4);
+        if (k === 16) sesion.cambiarBit('vx', 27);
+        sesion.seguir((k * 7) % cuantas);
+        sesion.avanzar();
+        const visto = examen(sesion);
+        cabe(relatoDelEmpuje(visto), LO_MAS_LARGO.empuje);
+        cabe(relatoDeLaMemoria(sesion, visto), LO_MAS_LARGO.lectura);
+        cabe(relatoDeLaHuella(sesion), LO_MAS_LARGO.huella);
+        const contagio = sesion.contagio();
+        if (contagio !== null) cabe(relatoDelContagio(sesion, contagio), LO_MAS_LARGO.contagio);
+      }
+    }
+  });
+
+  it.each([1e38, -3.4e38, 'infinito', 'NaN'] as const)('tampoco lo que se dice al rechazar %s', (valor) => {
+    for (const campo of ['x', 'y', 'vx', 'vy'] as const)
+      cabe(relatoDelRechazo(campo, valor), LO_MAS_LARGO.rechazo);
+  });
 });

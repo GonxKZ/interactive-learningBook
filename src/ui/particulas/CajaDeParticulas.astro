@@ -14,6 +14,7 @@ import {
   bytesDe,
   corto,
   filasDeEmpujes,
+  LO_MAS_LARGO,
   MAXIMO_DE_FILAS,
   NOMBRES_DE_CAMPO,
   relatoDeLaHuella,
@@ -155,7 +156,12 @@ const encendido = (campo: (typeof CAMPOS)[number], bit: number): boolean =>
           )}
         </div>
         <div class="causas" hidden={examen === null}>
-          <p class="empuje">{examen === null ? '' : relatoDelEmpuje(examen)}</p>
+          <div class="hueco">
+            {LO_MAS_LARGO.empuje.map((texto) => (
+              <div class="molde" data-molde={texto} aria-hidden="true" />
+            ))}
+            <p class="empuje">{examen === null ? '' : relatoDelEmpuje(examen)}</p>
+          </div>
           <ul class="quienes">
             {Array.from({ length: MAXIMO_DE_FILAS }, (_, k) => empujes[k]).map((fila) => (
               <li hidden={fila === undefined}>
@@ -167,15 +173,27 @@ const encendido = (campo: (typeof CAMPOS)[number], bit: number): boolean =>
             ))}
           </ul>
         </div>
-        <p class="contagio" hidden></p>
-        <button type="button" class="borrar" hidden>
-          dejarla como si no la hubieras tocado
-        </button>
+        <div class="toques">
+          <div class="hueco">
+            {LO_MAS_LARGO.contagio.map((texto) => (
+              <div class="molde" data-molde={texto} aria-hidden="true" />
+            ))}
+            <p class="contagio" hidden></p>
+          </div>
+          <button type="button" class="borrar" hidden>
+            dejarla como si no la hubieras tocado
+          </button>
+        </div>
         {memoria && (
-          <p class="huella">
+          <div class="huella">
             <code>{sesion.huella()}</code>
-            <span>{relatoDeLaHuella(sesion)}</span>
-          </p>
+            <div class="hueco">
+              {LO_MAS_LARGO.huella.map((texto) => (
+                <div class="molde" data-molde={texto} aria-hidden="true" />
+              ))}
+              <span>{relatoDeLaHuella(sesion)}</span>
+            </div>
+          </div>
         )}
       </div>
 
@@ -230,7 +248,12 @@ const encendido = (campo: (typeof CAMPOS)[number], bit: number): boolean =>
               <span aria-hidden="true">de su línea</span>
             </fieldset>
           </div>
-          <p class="lectura">{relatoDeLaMemoria(sesion, examen)}</p>
+          <div class="hueco">
+            {LO_MAS_LARGO.lectura.map((texto) => (
+              <div class="molde" data-molde={texto} aria-hidden="true" />
+            ))}
+            <p class="lectura">{relatoDeLaMemoria(sesion, examen)}</p>
+          </div>
           {bits && (
             <div class="numeros" hidden={examen === null}>
               {CAMPOS.map((campo) => (
@@ -273,7 +296,14 @@ const encendido = (campo: (typeof CAMPOS)[number], bit: number): boolean =>
               </p>
             </div>
           )}
-          <p class="rechazo" role="status"></p>
+          {bits && (
+            <div class="hueco">
+              {LO_MAS_LARGO.rechazo.map((texto) => (
+                <div class="molde" data-molde={texto} aria-hidden="true" />
+              ))}
+              <p class="rechazo" role="status"></p>
+            </div>
+          )}
         </div>
       )}
       <canvas aria-hidden="true"></canvas>

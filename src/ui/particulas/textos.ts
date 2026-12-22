@@ -8,12 +8,12 @@ import { comparacionesPorPaso } from '#dominio/particulas/vecindario.ts';
 import { calculadasALaVez, tramoDelHilo, VERSIONES } from '#dominio/particulas/versiones.ts';
 import type { CampoReal, Ocupante, Seguida, Sesion } from './sesion.ts';
 
-/** Un número con cuatro cifras que digan algo, por pequeño que sea. */
+/** Un número con cuatro cifras que digan algo, por pequeño que sea. No se parte al final del renglón. */
 export function corto(valor: number): string {
   if (valor !== 0 && (Math.abs(valor) < 1e-3 || Math.abs(valor) >= 1e6)) {
     const [cifras = '', exponente = ''] = valor.toExponential(1).split('e');
     const elevado = Array.from(exponente.replace('+', ''), (c) => '⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)]);
-    return `${cifras.replace('.', ',').replace('-', '−')} · 10${elevado.join('')}`;
+    return `${cifras.replace('.', ',').replace('-', '−')}\u00A0·\u00A010${elevado.join('')}`;
   }
   const redondeado = Number(valor.toPrecision(4));
   const [entera = '', decimales] = String(Math.abs(redondeado)).split('.');
@@ -61,20 +61,24 @@ export function filasDeEmpujes({ particula, vecindario }: Seguida): readonly Fil
     }));
 }
 
+/** Cuántas la empujan de verdad. A la que está en su mismo punto no la cuenta: sin dirección no hay empuje. */
+const cuantasEmpujan = ({ vecinas }: Seguida['vecindario']): number =>
+  vecinas.filter(({ empuje }) => empuje !== null && (empuje.fx !== 0 || empuje.fy !== 0)).length;
+
 const velocidad = ({ vx, vy }: { vx: number; vy: number }): string => `(${corto(vx)}; ${corto(vy)})`;
 
 export function relatoDelEmpuje(seguida: Seguida): string {
   const { particula, vecindario, despues, choca } = seguida;
   const { vecinas, total } = vecindario;
   const otras = vecinas.filter(({ id }) => id !== particula.id);
-  const empujan = otras.filter(({ empuje }) => empuje !== null).length;
+  const empujan = cuantasEmpujan(vecindario);
   const gravedad = `la gravedad, con ${CONSTANTES_P.GRAVEDAD} hacia abajo`;
   const cerca = Math.min(...otras.map((otra) => distancia(particula, otra)));
   const quien =
     otras.length === 0
       ? `No tiene a nadie al lado. Solo tira de ella ${gravedad}.`
       : empujan === 0
-        ? `Nadie la empuja: la más cercana está a ${corto(cerca)}, y solo se empujan a menos de 1. Tira de ella ${gravedad}.`
+        ? `Nadie la empuja: ${cerca === 0 ? 'la única que tiene cerca está en su mismo punto, y sin una dirección no hay empuje' : `de las que mira, la más cercana está a ${corto(cerca)}, y solo se empujan a menos de 1`}. Tira de ella ${gravedad}.`
         : `${empujan === 1 ? 'La empuja una sola, con' : `La empujan ${empujan}, cada una hacia su lado, y entre todas queda un empuje de`} ${corto(Math.hypot(total.fx, total.fy))}. También tira de ella ${gravedad}.`;
   const cambio = `En el próximo paso su velocidad pasa de ${velocidad(particula)} a ${velocidad(despues)}`;
   return `${quien} ${cambio}${choca ? ', porque da contra la pared' : ''}.`;
@@ -222,6 +226,41 @@ export function relatoDeLaHuella(sesion: Sesion): string {
 
 /** Para quien no ve el dibujo: qué partícula ha elegido y dónde está. */
 export function anuncioDe({ particula, sitio, vecindario }: Seguida, paso: number): string {
-  const empujan = vecindario.vecinas.filter(({ empuje }) => empuje !== null).length;
+  const empujan = cuantasEmpujan(vecindario);
   return `Paso ${cifra(paso)}. Partícula ${cifra(particula.id)}, x ${corto(particula.x)}, y ${corto(particula.y)}, en el sitio ${cifra(sitio)}. ${empujan === 0 ? 'Nadie la empuja.' : `La ${empujan === 1 ? 'empuja una' : `empujan ${empujan}`}.`}`;
 }
+
+// — El sitio de cada texto —————————————————————————————————————————————————————————————————————
+
+/** Tan largo como el número más largo que escribe `corto`. */
+const NUMERO = corto(-8.8e-38);
+const PARTICULAS = cifra(10_000);
+const LECTURA = `Ocupa el sitio ${PARTICULAS}. Para saber quién la empuja hay que leer la posición de ${PARTICULAS} partículas, la suya incluida. Están en ${cifra(1024)} líneas de 64 bytes: se traen ${cifra(65_536)} bytes y se usan ${cifra(16_384)}.`;
+const CAMBIO = `Tira de ella la gravedad, con ${CONSTANTES_P.GRAVEDAD} hacia abajo. En el próximo paso su velocidad pasa de (${NUMERO}; ${NUMERO}) a (${NUMERO}; ${NUMERO}), porque da contra la pared.`;
+const APARTADO = `y la que más se ha apartado está a ${NUMERO} de donde estaría.`;
+
+/**
+ * Lo más largo que se llega a decir en cada sitio de la lámina. La página lo pone oculto debajo del texto, y así al
+ * dar un paso o al tocar una partícula cambian las palabras y no se mueve nada.
+ */
+export const LO_MAS_LARGO = {
+  empuje: [
+    `La empujan ${cifra(1024)}, cada una hacia su lado, y entre todas queda un empuje de ${NUMERO}. También ${CAMBIO}`,
+    `Nadie la empuja: la única que tiene cerca está en su mismo punto, y sin una dirección no hay empuje. ${CAMBIO}`,
+  ],
+  lectura: [
+    `${LECTURA} Sus 64 bytes están partidos entre dos líneas, y al cambiarla de sitio hacen falta las dos.`,
+    `${LECTURA} Las 88 de su celda caen en más de un bloque. Se calcula a la vez que otras 15: trabajan 16 de los 16 carriles.`,
+    `${LECTURA} Se calcula a la vez que otras 15: trabajan 16 de los 16 carriles. Las fuerzas de su celda las suma el hilo 8.`,
+  ],
+  contagio: [
+    `Hace ${cifra(8192)} pasos que tocaste la ${PARTICULAS}. Hay ${PARTICULAS} partículas con algún bit distinto, ${APARTADO}`,
+    `Hace ${cifra(8192)} pasos que tocaste la ${PARTICULAS}. Ya no queda ninguna con los bits que tendría sin ti, ${APARTADO}`,
+  ],
+  rechazo: [
+    `Con ese bit, la velocidad en x sería ${NUMERO} y la partícula cruzaría la caja entera en un solo paso. Se queda como estaba.`,
+  ],
+  huella: [
+    `Es la que escriben todas, de P1 a P10, con ${PARTICULAS} partículas, ${cifra(8192)} pasos y la semilla ${cifra(4_294_967_295)}.`,
+  ],
+} as const satisfies Readonly<Record<string, readonly string[]>>;

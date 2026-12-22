@@ -223,24 +223,28 @@ Cada uno tiene su prueba en `pruebas/navegador/particulas.navegador.ts` o junto 
 | Pulsa una partícula, un byte de la memoria o una de las que empujan | La sigue |
 | Pulsa donde no hay ninguna | Deja de seguir |
 | Arrastra una y la suelta | Sale con la velocidad de la mano, hasta un máximo. Una copia de la caja sigue sin tocar, y se tiñen las que ya no son iguales |
+| La para antes de soltarla | Se queda quieta |
+| Vuelve atrás, elige otra o borra lo que ha tocado con una en la mano | La suelta donde está |
 | Arrastra con el dedo | Solo se lleva la que ya se seguía. Desde cualquier otra se pasa la página |
 | Cambia un bit | Cambia ese número. Si la partícula se saliera de la caja, la cruzara en un paso o el número dejara de serlo, se queda como estaba y se dice por qué |
 | Cambia un bit y lo devuelve | Se dice que todas son iguales otra vez |
 | Vuelve al paso en que la tocó | La encuentra sin tocar |
-| Pone dos en el mismo punto | No se empujan, y se explica |
-| La deja sin nadie a menos de 1 | Se dice a cuánto está la más cercana |
+| Pone dos en el mismo punto | No se empujan: no se cuentan entre las que empujan, y se explica |
+| La deja sin nadie a menos de 1 | Se dice a cuánto está la más cercana de las que mira |
 | Está a punto de dar contra una pared | Se dice que la velocidad va a cambiar por eso |
 | Deja una sola partícula | Solo queda la gravedad |
 | Pide 10 000 | Anda, más despacio si hace falta. El grabado pasa de rayas a puntos |
 | Mueve el principio del array | Cambian las direcciones, y se dice si la partícula cabe en una línea o está partida entre dos. Desde P3 solo vale el 0 |
 | Pasa a P0 con más de 1024 | Empieza otra vez con 1024 |
-| Prefiere que nada se mueva | La manivela da la vuelta entera de una vez |
+| Prefiere que nada se mueva | La manivela da la vuelta entera de una vez, y en el último paso vuelve al principio |
 | No tiene JavaScript | Ve la estampa del paso que haya pedido el capítulo, con sus bytes y sus textos |
 | Imprime | Sale la estampa del paso en el que está |
 
 Con el teclado: las flechas llevan a la partícula más cercana hacia ese lado, con mayúsculas la mueven un octavo de celda, el espacio pone en marcha y para, el punto y la coma dan un paso adelante y atrás, Inicio va al principio y Escape deja de seguir. Esas teclas no llegan al libro, que pasa la página con las mismas flechas. Las demás, sí.
 
 Con la caja en marcha, los textos y los bits cambian dos veces y media por segundo. Más deprisa no daría tiempo a leerlos, y una tira que parpadea muchas veces por segundo puede hacer daño a quien tiene epilepsia fotosensible.
+
+Debajo de cada texto que cambia va, oculto, el más largo que puede salir en ese sitio (`LO_MAS_LARGO`, en `textos.ts`). Así, al dar un paso, al tocar una partícula o al rechazar un bit no se mueve nada de la página. Si cambias una frase, su prueba avisa si ya no cabe.
 
 ### Cómo está hecha
 

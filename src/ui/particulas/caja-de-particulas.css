@@ -126,7 +126,7 @@
       margin-block-start: 0;
     }
 
-    caja-de-particulas .lado-de-la-caja:only-of-type > :is(.contagio, .borrar) {
+    caja-de-particulas .lado-de-la-caja:only-of-type > .toques {
       grid-column: 2;
       justify-self: start;
     }
@@ -325,9 +325,33 @@
   /* — Quién la empuja ———————————————————————————————————————————————————————————————————————— */
 
   caja-de-particulas .causas,
-  caja-de-particulas .contagio,
-  caja-de-particulas .lectura {
+  caja-de-particulas .toques,
+  caja-de-particulas .hoja + .hueco {
     margin-block-start: var(--e3);
+  }
+
+  /* Debajo de cada texto que cambia va, oculto, el más largo que puede salir ahí: los pasos no mueven la página. */
+  caja-de-particulas .hueco {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  caja-de-particulas .hueco > * {
+    grid-area: 1 / 1;
+  }
+
+  caja-de-particulas .molde {
+    visibility: hidden;
+  }
+
+  caja-de-particulas .molde::before {
+    content: attr(data-molde);
+  }
+
+  caja-de-particulas .hueco:has(> :is(.contagio, .rechazo)) > * {
+    padding-inline-start: var(--e3);
+    border-inline-start: var(--trazo-firme) solid transparent;
   }
 
   caja-de-particulas .quienes {
@@ -343,6 +367,17 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* Los renglones que sobran en este paso conservan su sitio, y lo de después de tocarla también. */
+  caja-de-particulas .quienes li[hidden][hidden] {
+    display: flex;
+    visibility: hidden;
+  }
+
+  caja-de-particulas .toques .borrar[hidden][hidden] {
+    display: inline-block;
+    visibility: hidden;
+  }
+
   caja-de-particulas .quienes button,
   caja-de-particulas .borrar {
     min-block-size: 1.5rem;
@@ -353,9 +388,8 @@
     text-underline-offset: 0.2em;
   }
 
-  caja-de-particulas .contagio:not([hidden]) {
-    padding-inline-start: var(--e3);
-    border-inline-start: var(--trazo-firme) solid var(--acento);
+  caja-de-particulas .hueco > .contagio {
+    border-inline-start-color: var(--acento);
   }
 
   /* — La hoja de la memoria —————————————————————————————————————————————————————————————————— */
@@ -548,10 +582,12 @@
     font-size: var(--cuerpo-nota);
   }
 
-  caja-de-particulas .rechazo:not(:empty) {
+  caja-de-particulas .numeros + .hueco {
     margin-block-start: var(--e2);
-    padding-inline-start: var(--e3);
-    border-inline-start: var(--trazo-firme) solid var(--acento);
+  }
+
+  caja-de-particulas .hueco > .rechazo:not(:empty) {
+    border-inline-start-color: var(--acento);
   }
 
   caja-de-particulas .huella {
@@ -739,8 +775,21 @@
       visibility: visible;
     }
 
+    caja-de-particulas .toques:has(.contagio[hidden]),
+    caja-de-particulas .hueco:has(> .rechazo:empty) {
+      display: none;
+    }
+
     caja-de-particulas .escena {
       break-inside: avoid;
+    }
+  }
+
+  /* Sin JavaScript no se puede tocar nada, así que no hace falta el sitio de lo que se diría. */
+  @media (scripting: none) {
+    caja-de-particulas .toques,
+    caja-de-particulas .hueco:has(> .rechazo) {
+      display: none;
     }
   }
 }

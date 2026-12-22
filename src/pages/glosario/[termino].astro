@@ -5,10 +5,9 @@
  */
 import { getCollection } from 'astro:content';
 import { capitulosDe } from '#dominio/curriculo/capitulo.ts';
-import { crearRed } from '#dominio/ontologia/red.ts';
 import Documento from '#ui/armazon/Documento.astro';
 import volumenesCss from '#ui/armazon/volumenes.css?inline';
-import { abrirLibro } from '#ui/composicion/libro.ts';
+import { abrirLibro, redDe } from '#ui/composicion/libro.ts';
 import Editorial from '#ui/editorial/Editorial.astro';
 import Ficha from '#ui/editorial/fichas/Ficha.astro';
 import Camino from '#ui/glosario/Camino.astro';
@@ -48,6 +47,6 @@ const volumen = plan.find(({ capitulos }) =>
         <Ficha elemento={`termino:${termino}`} />
       </Editorial>
     </div>
-    {terminos.has(termino) && <Camino red={crearRed([...terminos.values()])} termino={termino} />}
+    {terminos.has(termino) && <Camino red={redDe(libro.contenido)} termino={termino} />}
   </main>
 </Documento>

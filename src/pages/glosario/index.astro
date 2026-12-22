@@ -1,15 +1,15 @@
 ---
 /** El glosario: todas las palabras del libro, primero como se sostienen unas a otras y después por orden. */
 import { direccionDe } from '#aplicacion/direcciones.ts';
-import { crearRed } from '#dominio/ontologia/red.ts';
 import Documento from '#ui/armazon/Documento.astro';
 import volumenesCss from '#ui/armazon/volumenes.css?inline';
-import { abrirLibro } from '#ui/composicion/libro.ts';
+import { abrirLibro, redDe } from '#ui/composicion/libro.ts';
 import Estratos from '#ui/glosario/Estratos.astro';
 import glosarioCss from '#ui/glosario/glosario.css?inline';
 
-const { terminos, plan } = (await abrirLibro()).contenido;
-const red = crearRed([...terminos.values()]);
+const { contenido } = await abrirLibro();
+const { terminos, plan } = contenido;
+const red = redDe(contenido);
 const ingles = (id: string): string => terminos.get(id)?.ingles ?? '';
 ---
 

@@ -232,7 +232,7 @@ Si no hay un programa detrás, la buena se marca con `correcta`:
 
 ### `<Mito n>`
 
-El reto completo de uno de los 21 mitos. Los datos están en `contenido/mitos/`.
+El reto completo de uno de los 21 mitos. Los datos están en `contenido/mitos/`. La creencia va en una tira de papel, y se rasga cuando el lector apuesta. Acierta la opción que describe lo que hizo de verdad su contraejemplo: si no la describe ninguna, o la describen dos, la construcción se detiene. Escribe la creencia como se oye y en una sola frase, porque se rasga entre dos de sus palabras. Cada mito tiene además su página, en `/mitos/6/`, y sale en el muro de `/mitos/`.
 
 ```mdx
 <Mito n={6} />
@@ -266,4 +266,4 @@ Las que nadie ha tocado se siguen compartiendo.
 
 ## Texto dentro de los datos
 
-Las fichas, relaciones, términos y mitos admiten un marcado mínimo: `` `código` ``, `*énfasis*`, `**fuerza**` y `[[linea-de-cache|las líneas]]` para enlazar con la ontología. Para escribir una de esas marcas tal cual se le pone delante una barra invertida.
+Las fichas, relaciones, términos y mitos admiten un marcado mínimo: `` `código` ``, `*énfasis*`, `**fuerza**` y `[[linea-de-cache|las líneas]]` para enlazar con la ontología. Los vínculos `presupone` y `es-un` de un término dicen también en qué estrato del glosario va: cada palabra descansa sobre las que declara así. Para escribir una de esas marcas tal cual se le pone delante una barra invertida.

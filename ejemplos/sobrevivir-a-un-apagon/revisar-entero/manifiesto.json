@@ -6,8 +6,14 @@
     {
       "id": "ejecutar",
       "titulo": "El mismo error en discos cada vez mayores",
-      "orden": "bash medir.sh",
-      "espera": { "clase": "exito", "salida": { "contiene": "disco de 256 MiB: 1 error" } }
+      "orden": "source medir.sh; for mebibytes in 32 64 128 256; do medir ext2 $mebibytes; done",
+      "espera": { "clase": "exito", "salida": { "contiene": "ext2 de 256 MiB con 65536 inodos: 1 error" } }
+    },
+    {
+      "id": "inodos",
+      "titulo": "El mismo disco con ocho veces menos inodos, y en ext4",
+      "orden": "source medir.sh; medir ext2 256 8192; medir ext4 256",
+      "espera": { "clase": "exito", "salida": { "contiene": "ext4 de 256 MiB con 65536 inodos: 1 error" } }
     }
   ],
   "determinista": true

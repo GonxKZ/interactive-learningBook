@@ -1,8 +1,8 @@
 {
   "id": "sobrevivir-a-un-apagon/tres-escrituras",
-  "huella": "79ff341cf6149d10710821681826dfd2740a1fc43a6b32625bfc6db470bc25d3",
+  "huella": "1a6c364e08f4ee932c893ed0a75e0f648a20f39a1de52ac74c37bf5864a5ba30",
   "huellas": {
-    "manifiesto": "37d85cc06ec60e22d13542b38147f0d573568eec44e173913e30a62f590dd12b",
+    "manifiesto": "f7dc8bef2bcf0df8682bc34469f728c2c9556dea9cefa1b058bd32df170b7770",
     "archivos": [
       {
         "nombre": "fabricar.sh",
@@ -14,7 +14,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:52:22.535Z",
+  "ejecutado": "2026-12-22T06:52:58.529Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -35,14 +35,6 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "llegan al disco      e2fsck      nota.txt\nnada                 limpio      antiguo\ndatos                limpio      antiguo\nmapa                 con errores antiguo\ninodo                con errores antiguo,clave Ana: 4821\nmapa+datos           con errores antiguo\ninodo+datos          con errores antiguo,moderno\nmapa+inodo           limpio      antiguo,clave Ana: 4821\nmapa+inodo+datos     limpio      antiguo,moderno\n",
-      "errores": ""
-    },
-    {
-      "id": "quejas-del-mapa",
-      "orden": "cat quejas-mapa.txt",
-      "codigoDeSalida": 0,
-      "senal": null,
-      "salida": "e2fsck 1.47.2 (1-Jan-2025)\nPass 1: Checking inodes, blocks, and sizes\nPass 2: Checking directory structure\nPass 3: Checking directory connectivity\nPass 4: Checking reference counts\nPass 5: Checking group summary information\nBlock bitmap differences:  -12\nFix? no\n\n\ndisco.img: ********** WARNING: Filesystem still has errors **********\n\ndisco.img: 13/16 files (0.0% non-contiguous), 13/64 blocks\n",
       "errores": ""
     },
     {

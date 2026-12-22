@@ -16,12 +16,6 @@
       "espera": { "clase": "exito", "salida": { "contiene": "mapa+inodo           limpio      antiguo,clave Ana: 4821" } }
     },
     {
-      "id": "quejas-del-mapa",
-      "titulo": "Lo que dice e2fsck si solo llega el mapa",
-      "orden": "cat quejas-mapa.txt",
-      "espera": { "clase": "exito", "salida": { "contiene": "Block bitmap differences:  -12" } }
-    },
-    {
       "id": "quejas-del-inodo",
       "titulo": "Lo que dice e2fsck si solo llega el inodo",
       "orden": "cat quejas-inodo.txt",

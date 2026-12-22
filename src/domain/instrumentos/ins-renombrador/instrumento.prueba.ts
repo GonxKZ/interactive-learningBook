@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import type { Final } from '#dominio/laboratorios/nucleo/motor.ts';
 import { mesaDelRenombrador } from './instrumento.ts';
+import { terminado } from './motor.ts';
 import type { Configuracion, Estado } from './motor.ts';
 
 const { escenarios, motor } = mesaDelRenombrador;
@@ -67,29 +68,11 @@ describe('dos productos que comparten nombre', () => {
   });
 });
 
-describe('apuntar el destino antes de leer', () => {
-  function contestar(cambio: Partial<Estado> = {}, configuracion?: Configuracion) {
-    const { prediccion, horizonte, configuracion: suya } = escena('la-tabla-antes-de-leer');
-    if (prediccion?.segun !== 'esta-historia') throw new Error('La escena no pregunta por su historia');
-    const finales = [conEstado(finalDe(configuracion ?? suya, horizonte), cambio)] as const;
-    return {
-      opcion: prediccion.opciones[prediccion.correcta(finales)],
-      explicacion: prediccion.explicacion(finales),
-    };
-  }
-
-  test('la máquina no termina el programa', () => {
-    expect(contestar().opcion).toBe('No lo termina');
-    expect(contestar().explicacion).toContain('ya no se mueve nada');
-  });
-
-  test('si leyera primero, lo terminaría, y se distingue el producto bueno del malo', () => {
-    const { comparar } = escena('la-tabla-antes-de-leer');
-    expect(contestar({}, comparar?.configuracion).opcion).toBe('Lo termina y guarda el producto');
-    expect(contestar({ guardado: [11] }, comparar?.configuracion).opcion).toBe(
-      'Lo termina, pero guarda otro número',
-    );
-  });
+test('si se apunta el destino antes de leer, el programa se queda a medias', () => {
+  const { configuracion, comparar, horizonte } = escena('la-tabla-antes-de-leer');
+  if (comparar === undefined) throw new Error('La escena no compara dos historias');
+  expect(terminado(finalDe(configuracion, horizonte).estado)).toBe(false);
+  expect(finalDe(comparar.configuracion, horizonte).estado.guardado).toEqual([10]);
 });
 
 describe('los dos bucles', () => {

@@ -1,6 +1,6 @@
 import { registrar } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Mesa } from '#dominio/laboratorios/nucleo/motor.ts';
-import { ANCHO, LATENCIA, motor, terminado } from './motor.ts';
+import { ANCHO, LATENCIA, motor } from './motor.ts';
 import type { Accion, Configuracion, Estado, Suceso } from './motor.ts';
 import {
   desdeCero,
@@ -42,6 +42,7 @@ export const mesaDelRenombrador: Mesa<Configuracion, Estado, Accion, Suceso> = {
       `Todas las unidades menos el multiplicador, que se dan por sobradas. La carga tarda siempre ${LATENCIA.carga} ciclos, como si el dato estuviera en la caché más cercana.`,
       'Los fallos y los saltos. Aquí ninguna instrucción se deshace.',
       'El renombrado de las banderas.',
+      'Otras maneras de vivir sin renombrado. Aquí, quien tiene que esperar por un nombre no empieza; hay máquinas que la dejan empezar y solo la hacen esperar para escribir.',
     ],
     fuentes: [
       { recurso: 'mutlu-eth-2021-lec15b-ooo', lugar: 'diaps. 6 y 22' },
@@ -84,17 +85,6 @@ export const mesaDelRenombrador: Mesa<Configuracion, Estado, Accion, Suceso> = {
       comparar: { rotulos: ['Apunta y luego lee', 'Lee y luego apunta'], configuracion: deProductos(1, 8) },
       horizonte: 40,
       fotogramas: [0, 2, 5],
-      prediccion: {
-        segun: 'esta-historia',
-        pregunta: '¿Qué hace esta máquina con el programa?',
-        opciones: ['Lo termina y guarda el producto', 'Lo termina, pero guarda otro número', 'No lo termina'],
-        correcta: ([{ estado }]) => {
-          if (!terminado(estado)) return 2;
-          return estado.guardado[0] === 10 ? 0 : 1;
-        },
-        explicacion: ([{ estado }]) =>
-          `En el ciclo ${estado.ciclo} ya no se mueve nada. La multiplicación encontró en la tabla el registro que le acababan de dar para el resultado, y espera un valor que tiene que calcular ella misma.`,
-      },
     },
     {
       id: 'dos-bucles',

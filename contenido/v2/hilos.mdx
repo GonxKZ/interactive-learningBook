@@ -29,9 +29,9 @@ En <C id="procesos" />, cada proceso iba por una sola instrucción. Si se quedab
 
 Un <Define id="hilo">hilo</Define> es una línea de ejecución. Va por una instrucción concreta, con unos valores en los registros y unas llamadas a medias. Para describirlo hacen falta tres cosas: el <T id="contador-de-programa">contador de programa</T>, los <T id="registro">registros</T> y una <T id="pila">pila</T>. Un proceso es entonces una memoria, unos archivos abiertos y uno o más hilos que andan por ella. Los programas del capítulo anterior tenían uno, el que ejecuta `main`, y no hacía falta nombrarlo.
 
-Hay dos motivos para querer más de uno <F id="03-libro-2023-ostep-26-threads-intro" en="§26.1" />. Uno es la prisa. Si hay que sumar mil millones de números y el ordenador tiene ocho procesadores, ocho hilos pueden repartirse la lista. El otro es no quedarse parado. Un programa que recibe mensajes por la red y a la vez dibuja en la pantalla puede tener un hilo en cada cosa, y cuando el primero espere, el segundo seguirá dibujando. Este segundo motivo vale también en una máquina con un solo procesador.
+`gira` enseña los dos motivos para tener varios. Ha usado tres procesadores siendo un solo programa, y eso es lo que se busca cuando hay mucho que calcular. Pero fíjate también en `main`. Ha pasado los tres segundos parado en `pthread_join`, y el programa no se ha parado con él. Por eso tienen muchos hilos programas que apenas calculan, como un editor. Mientras uno espera a que contesten desde la red, el que atiende al teclado sigue a lo suyo, y para eso no hacen falta ni dos procesadores <F id="03-libro-2023-ostep-26-threads-intro" en="§26.1" />.
 
-Las dos cosas se podrían hacer con procesos. La diferencia está en lo que tienen en común.
+En el capítulo anterior, todo esto se conseguía creando otro proceso, con una memoria aparte. Lo que cambia ahora es qué tienen en común.
 
 ## Qué es de todos y qué es de cada uno
 
@@ -88,13 +88,13 @@ pthread_create(&hilos[i], nullptr, gira, nullptr);
 pthread_join(hilos[i], nullptr);
 ```
 
-En `gira`, el parámetro no tiene nombre porque la función no lo usa. `pthread_create` lleva cuatro argumentos. El primero es la dirección de una variable de tipo `pthread_t`, donde deja apuntado cuál es el hilo nuevo. El segundo sirve para ajustar detalles, como el tamaño de la pila, y casi siempre es nulo. El tercero es el nombre de la función, sin paréntesis detrás, porque no se la está llamando. Lo que se entrega es la dirección donde empieza. El cuarto es lo que recibirá esa función cuando arranque.
+`gira`, sin paréntesis detrás, es la dirección donde empieza la función. El hilo nuevo arranca ahí y se acaba cuando la función vuelve. Detrás va lo que esa función recibirá, que en este caso es nada, y por eso el parámetro de `gira` no tiene ni nombre. Su tipo es `void *`, la dirección de algo que no se dice qué es. Quien escribió la biblioteca no conocía `gira` ni ninguna de las tuyas, así que deja en tus manos acordarte de qué hay en esa dirección. Enseguida verás lo fácil que es equivocarse.
 
-La biblioteca no puede saber qué va a querer pasarle cada programa a sus hilos, así que lo que admite es un `void *`, la dirección de algo cuyo tipo no se dice. Quien la recibe tiene que saber qué hay ahí y decirlo. `nullptr` es la dirección que no apunta a nada, y en programas anteriores a C23 la verás escrita `NULL`.
+En `hilos[i]` queda apuntado cuál es el que ha nacido, y con eso `pthread_join` sabe a quién esperar. Es el `wait` de los hilos. Quedan dos `nullptr`, uno en cada línea, que son huecos sin usar. En el primero irían los ajustes del hilo, como una pila más grande, y en el segundo, el sitio donde guardar lo que devuelva la función <F id="03-libro-2023-ostep-27-threads-api" en="§27.1 y §27.2" />. En programas anteriores a C23 los verás escritos `NULL`.
 
-`pthread_join` espera a que ese hilo termine, como `wait` con los procesos. Su segundo argumento recoge lo que haya devuelto la función <F id="03-libro-2023-ostep-27-threads-api" en="§27.1 y §27.2" />. `pthread_create` puede fallar, si no queda memoria o ya hay demasiados hilos, y entonces devuelve el número del error y no toca `errno`. Un programa de verdad tiene que mirarlo.
+`pthread_create` puede fallar, si no queda memoria o ya hay demasiados hilos, y entonces devuelve el número del error y no toca `errno`. Un programa de verdad tiene que mirarlo.
 
- Con esto se puede escribir un programa que cree cuatro hilos y le diga a cada uno qué número tiene:
+Este otro crea cuatro hilos y quiere decirle a cada uno qué número tiene:
 
 <Codigo ejemplo="hilos/misma-i" archivo="cuatro.c" />
 
@@ -258,7 +258,7 @@ El compilador tiene derecho a hacer esto y cosas mucho más raras. <Epi c="norma
 
 En la máquina de estas pruebas hay dieciséis procesadores y, con el escritorio abierto, más de dos mil hilos. Casi todos esperan algo. En un momento cualquiera, `ps` cuenta tres mil dormidos y unas decenas que quieren correr. Pero en cuanto hay más hilos listos que procesadores toca repartirse. El núcleo quita a uno y pone a otro. A esa operación se le llama <Define id="cambio-de-contexto">cambio de contexto</Define>.
 
-Para poder seguir más tarde a un hilo hay que guardar todo lo que el siguiente vaya a estropear. Su memoria no la estropea, porque el que entra tiene su pila y sus variables en otra parte, y lo que comparten lo comparten a propósito. Con sus archivos pasa lo mismo. Los registros sí los estropea, porque el procesador solo tiene un juego <F id="03-libro-2025-xv6-riscv-rev5" en="§8.3, pág. 76" />. Uno de ellos es la cima de la pila y otro dice cuál es la siguiente instrucción, y de esos dos cuelga todo lo demás. Con la cima de la pila se encuentran las funciones que están a medias y sus variables.
+Vuelve a `cuenta` y para a un hilo, A, justo después de la primera de sus tres instrucciones. El valor del contador está en `eax`. Si ahora entra B, lo primero que hará será cargar el suyo en `eax`, y el de A desaparece. Eso es lo que A puede perder, lo que tuviera en los registros. Sus variables están en su pila, que B no usa, y cuando vuelva seguirán allí. Así que antes de dejar sitio a B se copian los registros de A en la memoria, y para devolvérselo se hace al revés <F id="03-libro-2025-xv6-riscv-rev5" en="§8.3, pág. 76" />. Entre ellos va la cima de la pila, con la que se encuentran las funciones que A tenía a medias.
 
 En xv6 el cambio lo hace una función en ensamblador de RISC-V que se llama `swtch`. Se le dan dos direcciones, la de donde hay que guardar los registros del que sale y la de donde están los del que entra.
 
@@ -266,7 +266,7 @@ En xv6 el cambio lo hace una función en ensamblador de RISC-V que se llama `swt
 
 Guarda catorce registros y RISC-V tiene 32. Los que faltan no se han olvidado. Para el compilador, `swtch` es una función como cualquier otra, y hay un reparto acordado entre quien llama y quien es llamado, la <T id="convencion-de-llamada">convención de llamada</T>. Doce registros, de `s0` a `s11`, tienen que volver como estaban. Otros quince los puede pisar cualquier función, y si quien llama tenía algo ahí, ya lo ha dejado en su pila antes de llamar <F id="03-libro-2025-xv6-riscv-rev5" en="§8.3, pág. 77" />. La pila no se mueve, así que con guardar la cima queda guardado también eso. Quedan tres que no hace falta cambiar, porque no son del hilo. Uno vale siempre cero, y otro dice qué procesador es este.
 
-Falta el contador de programa, y su ausencia es lo más bonito de la función. No hace falta, porque cualquiera que esté parado se paró aquí dentro. Lo que distingue a uno de otro es adónde tiene que volver, y eso está en `ra`. La función entra llamada por un hilo, cambia `ra` y `sp` por los de otro y termina con un `ret` corriente. Quien la llamó no la ve volver. Vuelve otro, que la había llamado hacía rato y que tampoco notó nada.
+Falta el contador de programa. Guardarlo no serviría de nada, porque sería el mismo para todos. Un hilo que está parado se paró dentro de `swtch`, y siempre en la misma instrucción. En lo que se distinguen es en quién la llamó, que está en `ra`, y en dónde tienen la pila, que está en `sp`. Una vez cambiados esos dos, el `ret` del final, que es uno corriente, ya es el de otro. `swtch` resulta rara cuando se lee como una función más, porque la llama un hilo y vuelve en otro.
 
 ## De un programa a otro hay cuatro mudanzas
 
@@ -291,7 +291,7 @@ Para ir de un proceso a otro se pasa por él. El que sale llama a `swtch` para i
 
 La parada intermedia parece un rodeo, porque el que sale podría elegir él mismo al siguiente, desde su pila. El problema es que a veces sale para no volver. Un proceso que ha terminado deja su ficha y su pila para que alguien las recoja, y no puede ser él quien las tire mientras está de pie encima. Con el planificador en una pila aparte, siempre hay suelo <F id="03-libro-2025-xv6-riscv-rev5" en="§8.4, pág. 77" />. <Epi c="implementacion">Linux sí elige desde la pila del que sale</Epi>, y se ahorra una mudanza. A cambio, cuando un hilo muere, es el siguiente quien tiene que recoger sus restos.
 
-Otra rareza sale al estrenar un proceso. `swtch` siempre vuelve a un sitio donde alguien la llamó, y uno recién creado no la ha llamado nunca. Al crearlo, el núcleo le escribe un `context` falso en el que `ra` lleva la dirección de una función, `forkret`. Cuando le toca por primera vez, `swtch` «vuelve» a ella sin que nadie haya salido de allí.
+A un proceso recién creado no le salen las cuentas, porque no ha llamado nunca a `swtch` y no tiene adónde volver. xv6 le rellena el `context` a mano. En `ra` pone la dirección de `forkret`, la función que acaba de prepararlo para salir al programa <F id="03-libro-2025-xv6-riscv-rev5" en="§8.4, pág. 79" />. Dentro de tres apartados harás esa misma trampa en un programa tuyo.
 
 Todo lo anterior depende de no saltarse ningún paso. En la siguiente comparación, la segunda historia se salta uno.
 

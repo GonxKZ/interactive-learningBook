@@ -142,11 +142,8 @@ function aguanta({ tablero: { salidas }, lecturas }: Estado): number {
 /** El número que dicen los sumadores de la ALU, se esté pidiendo una suma o no. */
 function loQueSuma(estado: Estado): number {
   const { nodoDe } = redDe(estado);
-  const cifras = [0, 1, 2, 3].map((i) => [
-    `s${i}`,
-    bitDe(estado.lecturas[nodoDe[`cifra-${i}/suma/s`] ?? '']),
-  ]);
-  return aEntero('s', cifras.length, Object.fromEntries(cifras));
+  const suma = (i: number) => bitDe(estado.lecturas[nodoDe[`cifra-${i}/suma/s`] ?? '']);
+  return aEntero('s', 4, Object.fromEntries([0, 1, 2, 3].map((i) => [`s${i}`, suma(i)])));
 }
 
 /** El número de cuatro cifras que se lee en `s3 s2 s1 s0`. */

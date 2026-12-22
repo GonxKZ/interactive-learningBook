@@ -1,0 +1,649 @@
+Este programa lee un archivo de 128 MiB de principio a fin y cuenta sus bytes. No se queda con ninguno. Cada trozo de 4096 bytes cae encima del anterior, en el mismo array, y cuando el programa termina el sistema operativo recupera toda la memoria que le había dado.
+
+<Codigo ejemplo="archivos-en-memoria/dos-veces" archivo="leer.c" region="bucle" />
+
+`read` copia en `buf` los bytes siguientes del archivo, como mucho `sizeof buf`, y devuelve cuántos ha copiado. Cuando ya no quedan, devuelve 0 y el bucle acaba.
+
+Lo ejecutamos tres veces seguidas. Antes de la primera nos hemos asegurado de que del archivo no queda nada en la memoria, solo en el disco.
+
+<Predice id="segunda-vez" pregunta="La primera ejecución tarda 184 ms. ¿Y la segunda, justo después?">
+  <Opcion>Más o menos lo mismo, porque el programa hace el mismo trabajo y no ha guardado nada</Opcion>
+  <Opcion correcta>Unas cuatro veces menos</Opcion>
+  <Opcion>Unas cien veces menos, lo que va de un disco a la memoria</Opcion>
+  <Respuesta>
+
+  El primer proceso terminó y su memoria ya no existe, así que el segundo no ha podido encontrar nada suyo. Lo que ha encontrado se lo guardó el sistema operativo.
+
+  <Salida ejemplo="archivos-en-memoria/dos-veces" paso="en-orden" />
+
+  Tampoco han sido cien veces. En los 40 ms que quedan hay 32 768 llamadas a `read` y 128 MiB copiados de un sitio de la memoria a otro, y ese trabajo se repite cada vez.
+
+  </Respuesta>
+</Predice>
+
+Cuando la tercera ejecución ha terminado ya no queda ningún proceso que use el archivo. Aun así, la orden `fincore` (de *file in core*, «archivo en la memoria principal») dice que sigue entero en la RAM:
+
+<Salida ejemplo="archivos-en-memoria/dos-veces" paso="quien-lo-tiene" />
+
+Son las 32 768 páginas de 4096 bytes del archivo. No pertenecen a ningún programa. Pruébalo tú aquí, con un archivo de cuatro páginas, y mira cuándo trabaja el disco.
+
+<Instrumento id="ins-compartida-o-privada" escena="segunda-lectura" />
+
+## El sistema operativo se queda con lo que lee
+
+<Desarrolla tema="cache-de-paginas" />
+
+Linux reparte cada archivo en trozos del tamaño de una página, y los que ha ido leyendo del disco se quedan en <T id="marco-de-pagina">marcos</T> de la memoria física. El conjunto de todos ellos es la <Define id="cache-de-paginas">caché de páginas</Define>. Dentro de ella, una página se busca con dos datos, de qué archivo es y qué número de página ocupa en él. Si quieres el byte 10 000, divides entre 4096 y sale la página 2, y dentro de ella el byte 1808, que es el resto.
+
+Qué proceso leyó la página no cuenta. Si dos procesos leen el mismo archivo, los dos llegan a la misma página, y el que venga mañana también, si para entonces sigue ahí <F id="03-guia_curso-2009-duarte-pagecache" en="A Tale of Two Processes" />. Por eso la segunda ejecución encontró hecho el trabajo de la primera.
+
+En Linux, la caché de páginas es el camino habitual por el que los programas y el resto del sistema operativo llegan a los archivos, y las lecturas, las escrituras y las proyecciones normales pasan por ella <F id="03-especificacion-2025-kdoc-mm_page_cache" en="Page Cache" />. Se puede evitar abriendo el archivo con `O_DIRECT`, como hacen algunos gestores de bases de datos que prefieren llevar su propia caché.
+
+Mientras una página sea igual que lo que hay en el disco, tirarla solo cuesta volver a leerla si alguien la pide. Con esa tranquilidad, Linux va llenando con archivos la memoria que ningún programa usa, y cuando un programa la necesita se la quita a la caché <F id="03-especificacion-2025-linux-mm-concepts" en="Reclaim" />. Qué página se va primero es el asunto de <C id="reemplazo-de-paginas">Cuando no cabe todo</C>.
+
+La idea tiene tantos años como Unix. En 1974, Dennis Ritchie y Ken Thompson explicaban que para el usuario leer y escribir parece inmediato, pero que por debajo el sistema mira primero en sus búferes si el bloque del disco «está ya en la memoria principal», y solo si no está lo trae del dispositivo <F id="03-paper-1974-ritchie-unix-1974" en="p. 369, §4" />. Entonces los bloques eran de 512 bytes.
+
+<Nota titulo="Otra caché con el mismo nombre">
+
+La <C id="cache">caché del procesador</C> guarda líneas, aquí de 64 bytes, la maneja el hardware y ningún programa la ve. La de páginas guarda trozos de archivo de 4096 bytes en la RAM corriente y la maneja el sistema operativo. Cuando el programa lee de la caché de páginas, esos bytes pasan además por la del procesador, como cualquier otra memoria.
+
+</Nota>
+
+## Cada `read` copia lo que ya está en la memoria
+
+<Desarrolla tema="read-copia-dos-veces" />
+
+La condición del bucle de `leer.c` llama a `read`, guarda lo que devuelve, lo compara con cero y decide si hay otra vuelta.
+
+<Diseccion id="dis-bucle-de-read" />
+
+`char buf[4096]` son 4096 bytes seguidos dentro de la pila de `main`, y `sizeof buf` da su tamaño, 4096, porque `buf` es un array. Si `buf` fuera un puntero, `sizeof buf` daría lo que ocupa el puntero, 8 en esta máquina, y el programa leería el archivo de ocho en ocho bytes sin que nadie protestara. Pasa cuando el bucle se muda a una función que recibe `char *buf`, y se nota solo en que todo va mucho más despacio.
+
+Cuando el programa llama a `read` pidiendo 4096 bytes del archivo, los datos hacen dos viajes.
+
+1. Del disco a la caché de páginas. Solo hace falta si la página no estaba. El proceso se queda bloqueado mientras el disco trabaja, y el procesador se dedica a otro.
+2. De la caché de páginas a `buf`. Lo hace el procesador, copiando, y hace falta siempre.
+
+La segunda y la tercera ejecución de `leer.c` se ahorraron el primer viaje y pagaron el segundo. A 42 ms entre 32 768 llamadas salen 1,3 microsegundos por página, que se van en entrar y salir del <T id="nucleo-del-sistema-operativo">núcleo del sistema operativo</T>, encontrar la página y copiarla.
+
+El segundo viaje también cuesta memoria. Si un programa lee un archivo de 64 MiB en un bloque pedido con `malloc`, los mismos 64 MiB están dos veces en la RAM, una en la caché y otra en el proceso <F id="03-guia_curso-2009-duarte-pagecache" en="A Tale of Two Processes" />.
+
+## Qué páginas de un archivo están en la memoria
+
+<Desarrolla tema="la-segunda-lectura" />
+
+`fincore` da el total. Para saber cuáles son, una por una, hay una llamada al sistema, `mincore`, que recibe un trozo de la memoria del proceso y rellena un array con un byte por página. El bit más bajo de cada byte vale 1 si esa página está en la RAM. Los otros siete no significan nada, y por eso el programa se queda con `esta[i] & 1` <F id="03-especificacion-2025-man-man2_mincore" en="DESCRIPTION" />. Solo es de fiar con archivos tuyos, y en el tercer ejercicio se ve por qué.
+
+<Codigo ejemplo="archivos-en-memoria/que-paginas-estan" archivo="mapa.c" region="mapa" />
+
+`p` es el principio de las primeras 64 páginas del archivo, puestas en la memoria del proceso con `mmap`, que tiene su apartado un poco más abajo. Ponerlas ahí no lee nada del disco. La pausa de `usleep` deja que termine lo que el disco tenga a medias, porque la respuesta de `mincore` es una foto y puede quedarse vieja al momento.
+
+Con el archivo fuera de la memoria, el programa pide un solo byte, el primero, y dibuja el mapa. Después pide un byte de la página 1, otro de la 2, y así hasta la 5. Al final salta a la 50.
+
+<Codigo ejemplo="archivos-en-memoria/que-paginas-estan" archivo="mapa.c" region="leer" />
+
+<Predice
+  id="un-byte"
+  pregunta="El programa pide **un byte** de un archivo que está solo en el disco. ¿Cuántas páginas aparecen en la memoria?"
+  ejemplo="archivos-en-memoria/que-paginas-estan"
+  paso="ejecutar"
+>
+  <Opcion>Ninguna, porque un byte no llega a una página</Opcion>
+  <Opcion>Una, la que contiene el byte</Opcion>
+  <Opcion salida=" 0 ####............................................................">Cuatro</Opcion>
+  <Opcion>Las 64</Opcion>
+  <Respuesta>
+
+  El número de la izquierda es la página que se acaba de pedir, y cada `#`, una página que ya está en la memoria.
+
+  <Salida ejemplo="archivos-en-memoria/que-paginas-estan" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Nadie ha pedido las páginas 1, 2 y 3, y ya están cuando el programa llega a ellas. Quien empieza a leer un archivo por el principio suele seguir, así que Linux pide de antemano las siguientes. A eso se le llama *readahead*, lectura por adelantado. Al leer la página 1 se confirma la sospecha y el lote que trae detrás es mayor. En la página 50 no hay ningún patrón que seguir y trae solo esa. Cuando un programa lleva un rato leyendo en orden, el sistema pide cada lote antes de que haga falta, mientras el programa gasta el anterior <F id="03-especificacion-2025-kdoc-mm-api" en="Readahead" />.
+
+Para ver cuánto ayuda, `saltos.c` hace 2000 lecturas de una página en sitios elegidos al azar y luego las repite en el mismo orden, con la misma semilla:
+
+<Salida ejemplo="archivos-en-memoria/dos-veces" paso="a-saltos" />
+
+Fuera de la memoria y sin orden, cada página cuesta 128 microsegundos. En la primera ejecución de `leer.c`, que también empezó con el archivo en el disco, salían 184 ms entre 32 768 páginas, menos de 6 microsegundos cada una. Es el mismo disco. La diferencia la pone haber sabido qué página venía después.
+
+La segunda vuelta de `saltos.c` tarda 1,6 microsegundos por página, casi lo mismo que en orden. Cuando la página ya está en la RAM, a `read` le da igual dónde caiga.
+
+<Nota titulo="Cómo sacar un archivo de la memoria sin molestar a nadie">
+
+Para medir la primera lectura hay que olvidar el archivo. Escribir en `/proc/sys/vm/drop_caches` vacía la caché de toda la máquina, y la propia documentación de Linux desaconseja hacerlo fuera de pruebas <F id="03-especificacion-2025-kdoc-admin_sysctl_vm" en="drop_caches" />. Los demás programas pagarían el experimento.
+
+Aquí se olvida solo el archivo de la prueba. `sync datos` escribe en el disco lo que falte y `posix_fadvise(fd, 0, 0, POSIX_FADV_DONTNEED)` avisa de que ese archivo ya no hace falta. En los pasos preparatorios lo hace `dd` con `oflag=nocache`.
+
+El sitio también importa. En muchas distribuciones `/tmp` no está en ningún disco, sino en la memoria, y allí un archivo no se puede olvidar porque no hay de dónde volver a leerlo. Por eso cada prueba empieza comprobando con `stat -f` que trabaja sobre ext4.
+
+</Nota>
+
+## Proyectar un archivo y usarlo como un array
+
+<Desarrolla tema="proyectar-un-archivo" />
+
+La página del archivo ya está en un marco de la RAM. El programa usa <T id="direccion-virtual">direcciones virtuales</T>, y es la <T id="tabla-de-paginas">tabla de páginas</T> la que dice a qué marco lleva cada una. Entonces no hace falta copiar nada, porque basta con que una entrada de la tabla del proceso apunte al marco de la caché. Eso hace `mmap`, y el tramo de direcciones que queda unido así a un archivo es una <Define id="proyeccion-de-memoria">proyección</Define>.
+
+Para verlo hace falta un archivo con algo dentro. Este programa guarda las cuatro partículas de <C id="leer-un-programa">Leer un programa en C</C>, dos enteros por partícula, tal como están en la memoria:
+
+<Codigo ejemplo="archivos-en-memoria/un-array-en-disco" archivo="guardar.c" />
+
+<Salida ejemplo="archivos-en-memoria/un-array-en-disco" paso="guardar" />
+
+`od` enseña los bytes de un archivo, y aquí le hemos pedido enteros de cuatro bytes en grupos de ocho, así que cada fila es una partícula, con su posición y su velocidad. El número de la izquierda dice en qué byte empieza.
+
+El segundo programa mueve las partículas un paso. No llama a `read` ni a `write`.
+
+<Codigo ejemplo="archivos-en-memoria/un-array-en-disco" archivo="mover.c" region="proyectar" />
+
+<Codigo ejemplo="archivos-en-memoria/un-array-en-disco" archivo="mover.c" region="mover" />
+
+<Salida ejemplo="archivos-en-memoria/un-array-en-disco" paso="mover" />
+
+El archivo ha cambiado porque `caja[i].x` es ahora un sitio de su página en la caché. Escribir ahí es escribir en el archivo, y cualquiera que lo lea a partir de ese momento verá el valor nuevo.
+
+Los seis argumentos de `mmap` salieron uno por uno en <C id="memoria-virtual">La memoria virtual</C>. Aquí hay un archivo detrás, y eso cambia lo que hay que mirar en cada uno.
+
+<Diseccion id="dis-mmap" />
+
+Los permisos se juntan con `|` porque cada uno ocupa un bit distinto. En Linux `PROT_READ` vale 1 y `PROT_WRITE`, 2, de modo que `PROT_READ | PROT_WRITE` es 3, un número con los dos bits puestos. Con `MAP_SHARED` y `MAP_PRIVATE`, que también valen 1 y 2, no se puede hacer lo mismo. Juntas dan 3, y ese 3 es otra clase de proyección que no tiene nada que ver con «las dos».
+
+Cuando `mmap` no puede, devuelve `MAP_FAILED`, que es la dirección −1 y no la nula. Si compruebas el resultado con `if (caja)`, como harías con `malloc`, un fallo pasa por bueno, y el programa muere más tarde, en el primer acceso, lejos de la causa.
+
+Aún no se ha leído nada. `mmap` apunta que ese tramo de direcciones corresponde a ese archivo y vuelve, sin tocar los datos ni la tabla. El primer acceso a cada página provoca un <T id="fallo-de-pagina">fallo de página</T>. Si la página está en la caché, el fallo es menor, porque solo hay que apuntar el marco en la tabla. Si no está, es mayor y el proceso espera al disco. A partir de ahí el programa lee esa página sin que el sistema operativo se entere. La primera vez que escriba en ella habrá otro fallo, y así sabe Linux que hay algo que llevar al disco.
+
+<Lamina id="lam-read-frente-a-mmap" recorrido="con-mmap" />
+
+En el laboratorio puedes comprobarlo con una página que otro proceso ya había leído, y ver qué parte del trabajo se salta el fallo.
+
+<Laboratorio id="lab03" escena="fallos/el-archivo-ya-estaba" />
+
+`residentes.c` pone las dos maneras una detrás de otra. Lee 64 MiB en un bloque de `malloc`, lo libera, proyecta el mismo archivo y lo recorre entero. Entre medias mira en `/proc/self/status` cuánta memoria tiene el proceso que venga de archivos y cuánta que no.
+
+<Salida ejemplo="archivos-en-memoria/dos-veces-en-memoria" paso="ejecutar" />
+
+Con `read`, el proceso ocupa 64 MiB nuevos además de los de la caché. Proyectado, los 64 MiB que aparecen a su nombre son los marcos de la caché, que ya estaban ocupados. En toda la máquina no se ha gastado nada más que las tablas.
+
+Tampoco ha habido 16 384 fallos, uno por página. Cuando la página que falta tiene vecinas del mismo archivo ya cargadas, Linux apunta unas cuantas de una vez, y <Epi c="observacion">aquí le han bastado 79 fallos</Epi>.
+
+<Nota titulo="El archivo solo sirve para programas que lo entiendan igual">
+
+`caja.bin` guarda los enteros con el <C id="bytes-y-texto">orden de bytes</C> y los huecos que usó el compilador en esta máquina. Si otro programa declara los campos al revés, o corre en un procesador que ordena los bytes de otra forma, leerá números que nadie guardó. En <C id="serializacion">Serialización</C> se cuenta cómo se escriben archivos que aguanten el cambio.
+
+</Nota>
+
+### Lo que pasa más allá del final
+
+Las proyecciones van por páginas enteras y los archivos no. ¿Qué hay entre el último byte del archivo y el final de su página? ¿Y en la página siguiente? El programa crea un archivo de 5000 bytes, que ocupa una página y un trozo de otra, y proyecta tres.
+
+<Codigo ejemplo="archivos-en-memoria/mas-alla-del-final" archivo="final.c" region="escrituras" />
+
+<Predice
+  id="fuera-del-archivo"
+  pregunta="El último byte del archivo es `p[4999]`. ¿Qué pasa al escribir en `p[5000]`?"
+>
+  <Opcion>El programa muere, porque ese byte no es del archivo</Opcion>
+  <Opcion>El archivo crece hasta 5001 bytes</Opcion>
+  <Opcion correcta>Se escribe sin protestas y el archivo sigue midiendo 5000</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="archivos-en-memoria/mas-alla-del-final" paso="ejecutar" />
+
+  La `b` se ha quedado en la página, en una zona que no corresponde a ningún byte del archivo. `pread` no la encuentra y al disco no va a llegar. En la tercera página ya no hay archivo que valga, y el sistema operativo mata el programa.
+
+  </Respuesta>
+</Predice>
+
+Al cargar la última página, lo que sobra se rellena con ceros, y lo que se escriba ahí no va al archivo <F id="03-especificacion-2025-man-man2_mmap" en="NOTES" />. Un programa que añade datos así los pierde sin que nada le avise. Ni siquiera desaparecen enseguida. Mientras la página siga en la caché, otro programa que proyecte el archivo puede encontrarse esa `b` donde esperaba un cero <F id="03-especificacion-2025-man-man2_mmap" en="BUGS" />. Para que un archivo crezca hay que decírselo al sistema de archivos con `ftruncate` o con `write`.
+
+El acceso a la tercera página acaba en `SIGBUS`. No es el `SIGSEGV` de los punteros perdidos, porque la dirección es legítima, está dentro de lo que `mmap` concedió. Lo que falta es la página del archivo que iba detrás. Un disco que falla al leer da la misma señal, y también la da otro programa que acorte el archivo mientras tú lo tienes proyectado. Con `read` esos problemas llegan como un −1 que se puede mirar. Con `mmap` llegan como una señal en mitad de una suma cualquiera.
+
+## Escribir en una proyección compartida o en una privada
+
+<Desarrolla tema="compartida-o-privada" />
+
+Al proyectar hay que elegir entre `MAP_SHARED` y `MAP_PRIVATE`, y no se puede dejar sin decir. Las dos empiezan igual, con las entradas de la tabla apuntando a los marcos de la caché y sin permiso de escritura, aunque se haya pedido `PROT_WRITE`. Se separan en la primera escritura.
+
+`dos.c` proyecta dos veces un archivo de seis puntos, una de cada manera, y va escribiendo por turnos.
+
+<Codigo ejemplo="archivos-en-memoria/compartida-o-privada" archivo="dos.c" region="proyecciones" />
+
+<Codigo ejemplo="archivos-en-memoria/compartida-o-privada" archivo="dos.c" region="escrituras" />
+
+La primera escritura, `comun[0] = 'C'`, se ve también a través de `privada`. Nadie había escrito aún en la privada y las dos llevan al mismo marco. Después `privada[2] = 'P'` escribe en la otra.
+
+<Predice
+  id="que-ve-la-privada"
+  pregunta="Por último, `comun[4] = 'C'`. ¿Qué se lee en `privada` al final?"
+  ejemplo="archivos-en-memoria/compartida-o-privada"
+  paso="ejecutar"
+>
+  <Opcion salida="comun C...C.  privada C.P.C.">`C.P.C.`, las dos escrituras de la compartida y la suya</Opcion>
+  <Opcion salida="comun C...C.  privada C.P...">`C.P...`, con la primera de la compartida y sin la última</Opcion>
+  <Opcion salida="comun C...C.  privada ..P...">`..P...`, solo la suya</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="archivos-en-memoria/compartida-o-privada" paso="ejecutar" />
+
+  Al escribir en `privada[2]`, el sistema operativo ha copiado la página entera, con la `C` que ya tenía, y desde entonces la privada tiene la suya. Lo que pase después en la caché no le llega.
+
+  </Respuesta>
+</Predice>
+
+Es la <T id="copia-en-escritura">copia en escritura</T> que ya usaba `fork`. El primer intento de escribir en la privada provoca un fallo, el sistema copia la página en un marco nuevo, corrige la entrada y deja que el programa siga. Un solo byte escrito basta para copiar los 4096.
+
+El programa no sabe nada de esto. Si se compilan aparte una función que escribe en la compartida y otra que escribe en la privada, salen las mismas instrucciones, byte por byte.
+
+<Codigo ejemplo="archivos-en-memoria/compartida-o-privada" archivo="escribir.c" />
+
+<Salida ejemplo="archivos-en-memoria/compartida-o-privada" paso="instrucciones" />
+
+La primera vez, ese `mov` acaba en un fallo de página con las dos, porque ninguna entrada permite escribir todavía. Lo que cambia es lo que hace Linux al atenderlo. En la privada copia antes la página. En la compartida no copia nada, da el permiso y apunta que esa página ha cambiado, para llevarla más tarde al disco.
+
+<RayosX id="rx-privada-no-llega-al-archivo" />
+
+<Instrumento id="ins-compartida-o-privada" escena="dos-procesos" />
+
+<Comparativa titulo="Qué ocurre al escribir en una proyección">
+
+| | `MAP_SHARED` | `MAP_PRIVATE` |
+| --- | --- | --- |
+| Dónde se escribe | En la página de la caché | En una copia, que es solo de ese proceso |
+| ¿Llega al archivo? | Sí | No |
+| ¿Lo ven los demás procesos? | Sí, en cuanto se escribe | No |
+| ¿Ve lo que escriben los demás? | Sí | Mientras no haya escrito él en esa página, y sin garantías |
+
+</Comparativa>
+
+Las palabras «sin garantías» están ahí porque el manual deja sin especificar si una proyección privada ve los cambios que haga otro en el archivo después del `mmap` <F id="03-especificacion-2025-man-man2_mmap" en="MAP_PRIVATE" />. <Epi c="observacion">En este Linux se ven</Epi> hasta la primera escritura propia. Un programa que cuente con ello, o que cuente con lo contrario, puede fallar en otro sistema.
+
+Las proyecciones privadas no son una rareza. Cada programa que arrancas proyecta así el código de sus <T id="biblioteca-compartida" adelanto="código que muchos programas usan y que está una sola vez en el disco, como la biblioteca de C">bibliotecas compartidas</T>. Como nadie escribe en el código, todos los procesos usan los mismos marcos, y la biblioteca de C está una vez en la RAM por muchos programas que la usen <F id="03-guia_curso-2009-duarte-pagecache" en="A Tale of Two Processes" />. En `/proc/self/maps`, cada línea acaba sus permisos con una `p` de privada o una `s` de compartida (*shared*).
+
+## Lo que escribes tarda en llegar al disco
+
+<Desarrolla tema="paginas-sucias" />
+
+`write` hace el viaje de `read` al revés, y también se queda a medias. Copia los bytes del programa a la página de la caché, la apunta como *sucia* y vuelve. Una página sucia tiene algo que el disco todavía no sabe.
+
+Puede no saber ni que el archivo tiene datos. Aquí se crean 4 MiB y se le pregunta a ext4 en qué bloques del disco están, con `filefrag`. Luego se le pide que los escriba, con `sync`, y se repite la pregunta.
+
+<Salida ejemplo="archivos-en-memoria/sucias" paso="sin-sitio" />
+
+La primera vez contesta `unknown_loc,delalloc`. El archivo existe, mide 4 MiB y cualquiera puede leerlo, pero sus bytes solo están en la RAM, y ext4 ni siquiera ha elegido dónde ponerlos. La segunda vez ya tiene sus 1024 bloques.
+
+Linux escribe las páginas sucias por su cuenta, sin prisa, y así escribe una sola vez lo que se ha cambiado muchas. Cuándo lo hace depende de cuatro números que se pueden mirar en `/proc/sys/vm` <F id="03-especificacion-2025-kdoc-admin_sysctl_vm" en="dirty_*" />. <Epi c="observacion">En esta máquina</Epi> hay un repaso cada 5 segundos que escribe lo que lleve sucio más de 30. Si lo sucio pasa del 10 % de la memoria disponible, empieza a escribir sin esperar a que cumpla el plazo. Y si llega al 20 %, el programa que sigue ensuciando páginas se tiene que parar hasta que el disco se ponga al día.
+
+Con una proyección compartida no hace falta ni llamar a `write` para ensuciar una página. Este bucle escribe un byte en cada una de las mil páginas de un archivo:
+
+<Codigo ejemplo="archivos-en-memoria/sucias" archivo="proyectadas.c" region="ensuciar" />
+
+<Salida ejemplo="archivos-en-memoria/sucias" paso="contar" />
+
+Mil bytes escritos y 4000 kB pendientes de ir al disco. El sistema operativo no sabe qué byte de la página ha cambiado. Se entera de la primera escritura, por el fallo, y de las demás solo le llega un bit que el procesador deja puesto en la entrada de la tabla, así que da por sucia la página entera. La función `sucios` saca la cuenta de `/proc/self/smaps_rollup`, que suma lo de todas las proyecciones del proceso <F id="03-especificacion-2025-man-man5_proc_pid_smaps" en="/proc/pid/smaps_rollup" />.
+
+`msync` escribe en el disco lo sucio de una proyección y, con `MS_SYNC`, no vuelve hasta que ha terminado. Para lo escrito con `write` está `fsync`, que hace lo mismo con el archivo de un descriptor <F id="03-libro-2023-ostep-39-file-intro" en="§39.7" />.
+
+Linux se entera de que una página está sucia por el fallo de la primera escritura. `permiso.c` cuenta esos fallos. Lee mil páginas de una proyección compartida para que estén todas en la tabla, escribe en cada una dos veces, llama a `msync` y vuelve a escribir.
+
+<Codigo ejemplo="archivos-en-memoria/primera-escritura" archivo="permiso.c" region="vueltas" />
+
+<Predice
+  id="escribir-tras-msync"
+  pregunta="La primera vuelta de escrituras provoca mil fallos, uno por página, y la segunda, ninguno. ¿Y la tercera, después de `msync`?"
+>
+  <Opcion>Ninguno, porque las páginas siguen en la tabla y con permiso</Opcion>
+  <Opcion>Uno, el de la llamada a `msync`</Opcion>
+  <Opcion correcta>Otra vez mil</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="archivos-en-memoria/primera-escritura" paso="en-ext4" />
+
+  Al escribir una página en el disco, Linux le quita el permiso de escritura en la tabla. Si se lo dejara, el programa podría cambiarla otra vez sin que nadie lo apuntara, y ese cambio no llegaría nunca al archivo.
+
+  </Respuesta>
+</Predice>
+
+En `tmpfs` no hay disco al que llevar nada, y el mismo programa no provoca ningún fallo al escribir:
+
+<Salida ejemplo="archivos-en-memoria/primera-escritura" paso="en-tmpfs" />
+
+<Predice
+  id="morir-a-medias"
+  pregunta="Un programa escribe en `diario` con `write` y muere al momento con `abort`, sin `fsync` y sin cerrar nada. ¿Qué hay después en `diario`?"
+  ejemplo="archivos-en-memoria/morir-a-medias"
+  paso="mirar"
+>
+  <Opcion salida=" 0 diario">Nada, porque no le dio tiempo a llegar al disco</Opcion>
+  <Opcion salida="10 diario">Los diez bytes que escribió</Opcion>
+  <Respuesta>
+
+  El mismo programa había escrito antes en otro archivo, `notas`, con `fprintf`.
+
+  <Codigo ejemplo="archivos-en-memoria/morir-a-medias" archivo="morir.c" />
+
+  <Salida ejemplo="archivos-en-memoria/morir-a-medias" paso="mirar" />
+
+  </Respuesta>
+</Predice>
+
+La página de `diario` es del sistema operativo, y la muerte del proceso no le afecta. Llegará al disco cuando le toque. Lo de `notas` se ha perdido porque no había salido del proceso. `fprintf` lo tenía guardado en el búfer de la biblioteca de C, a la espera de juntar más, y ese búfer es memoria del programa.
+
+Contra un corte de luz, en cambio, la caché no protege. Lo sucio se pierde, y puede ser más de medio minuto de trabajo. Quien no se lo pueda permitir tiene que llamar a `fsync` y esperar:
+
+<Salida ejemplo="archivos-en-memoria/sucias" paso="tiempos" />
+
+`write` tarda microsegundos y `fsync`, milisegundos, entre cincuenta y cien veces más en estas tres vueltas. Un programa que llama a `fsync` en cada línea que guarda va lentísimo, y es tentador quitárselo. Irá más rápido, y lo que gane será lo que ha dejado de asegurar. Qué hay que escribir, en qué orden y qué queda si se va la luz a mitad lo cuenta <C id="sobrevivir-a-un-apagon">Sobrevivir a un apagón</C>.
+
+<Instrumento id="ins-compartida-o-privada" escena="apagon" />
+
+## Cuándo leer y cuándo proyectar
+
+<Desarrolla tema="read-o-mmap" />
+
+Proyectar ahorra una copia, así que `mmap` debería ser siempre más rápido. Vamos a medirlo en cuatro casos. Todos usan el mismo archivo de 128 MiB, y cada tiempo del primero y del segundo es la mediana de nueve intentos.
+
+En el primero, el archivo está entero en la caché y se suman todos sus números en orden.
+
+<Salida ejemplo="archivos-en-memoria/leer-o-proyectar" paso="en-memoria" />
+
+Aquí la copia y las llamadas se notan. Con trozos de 4 KiB hay 32 768 viajes al núcleo del sistema operativo, y con trozos de 128 KiB, 1024. Proyectado, solo hay que leer.
+
+En el segundo, el archivo se olvida antes de cada intento.
+
+<Salida ejemplo="archivos-en-memoria/leer-o-proyectar" paso="en-disco" />
+
+Las tres formas casi se igualan, porque casi todo el tiempo se va en esperar al disco y las tres esperan al mismo.
+
+En el tercero, un millón de lecturas de un solo número de ocho bytes, en sitios al azar de un archivo que ya está en la memoria.
+
+<Salida ejemplo="archivos-en-memoria/leer-o-proyectar" paso="a-saltos" />
+
+Cada `pread` entra en el sistema operativo para traer ocho bytes, y casi todo lo que se paga es el viaje. Proyectado es un acceso a memoria, unas veinte veces más barato. La primera vuelta incluye los fallos de página y la segunda ya no los tiene.
+
+El cuarto caso es una lectura de una sola página, y se repite proyectando y deshaciendo la proyección cada vez.
+
+<Salida ejemplo="archivos-en-memoria/leer-o-proyectar" paso="una-pagina" />
+
+Ahora gana `pread`, y por mucho. Proyectar y deshacer son dos llamadas al sistema, y entre medias hay un fallo de página. Cambian las tablas del proceso y obligan a tirar entradas de la <T id="tlb">TLB</T>. Por una página no compensa.
+
+<Comparativa titulo="Lo que paga cada una">
+
+| | `read` | `mmap` |
+| --- | --- | --- |
+| Copias | Cada byte que se pide | Ninguna |
+| Llamadas al sistema | Una por trozo | Una para proyectar y otra para deshacer |
+| Fallos de página | Ninguno, si el búfer ya se había usado | Uno por grupo de páginas al leer, y uno por página la primera vez que se escribe |
+| Memoria | La caché y el búfer | La caché |
+| Dónde se espera al disco | Dentro de `read` | En cualquier línea que toque los datos |
+| Un error del disco | `read` devuelve −1 | Llega un `SIGBUS` |
+
+</Comparativa>
+
+Las dos últimas filas pesan más que los microsegundos en un servidor. Si un hilo tropieza con una página que no está, se para donde le pille, aunque tenga un cerrojo cogido y otros diez esperando. En la asignatura de bases de datos de Carnegie Mellon desaconsejan usar `mmap` para guardar los datos de un gestor, porque un fallo de página bloquea el proceso y porque el gestor sabe mejor que el sistema operativo qué página le va a hacer falta <F id="16_gui_2024_cmu_15445_03_database_storage_notes" en="§3" />.
+
+Para leer un archivo de principio a fin una vez, `read` con un búfer de 128 KiB o más es sencillo y, si hay que traerlo del disco, igual de rápido. Para saltar muchas veces por un archivo grande que cabe en la memoria, o para que lo compartan varios procesos, `mmap`. Para archivos pequeños, `read`.
+
+## Las páginas que no vienen de ningún archivo
+
+<Desarrolla tema="memoria-anonima" />
+
+El montón, las pilas y lo que se pide con `MAP_ANONYMOUS` no tienen un archivo detrás. Sus páginas empiezan llenas de ceros y se llaman *anónimas* <F id="03-especificacion-2025-linux-mm-concepts" en="Anonymous Memory" />. Las de una proyección privada empiezan siendo del archivo y se vuelven anónimas al escribir en ellas, porque la copia ya no corresponde a nada que esté en el disco.
+
+Mientras sobra memoria la distinción da igual. Importa el día en que falta y Linux tiene que vaciar un marco para dárselo a otro.
+
+| Lo que hay en el marco | Qué hace falta para vaciarlo |
+| --- | --- |
+| Página de archivo, limpia | Nada. Si vuelve a hacer falta, se lee otra vez |
+| Página de archivo, sucia | Escribirla antes en su sitio del archivo |
+| Página anónima | Escribirla en algún sitio que no tiene |
+
+Ese sitio que le falta a la anónima es el <T id="espacio-de-intercambio" adelanto="una zona del disco, un archivo o una partición, donde el sistema operativo guarda páginas que no son de ningún archivo">espacio de intercambio</T>, el *swap*. Una página de un archivo del disco no lo necesita, porque su archivo ya hace ese papel. La excepción son los sistemas de archivos que viven en la memoria, como el `tmpfs` que muchas distribuciones ponen en `/tmp`. Detrás de sus páginas no hay ningún disco, y salen por el intercambio igual que las anónimas. Y si la máquina no tiene intercambio, las páginas anónimas no pueden salir de la RAM aunque su programa lleve una semana dormido, y todo lo que haya que vaciar saldrá de los archivos.
+
+En `/proc/self/status`, la memoria de cada proceso viene separada en `RssAnon`, sin archivo, `RssFile`, de archivos, y `RssShmem`, la de `tmpfs` y la anónima que se comparte entre procesos. De las dos primeras sacaba sus columnas `residentes.c`.
+
+## Avisar de cómo vas a leer
+
+<Desarrolla tema="madvise" />
+
+Linux adivina por dónde vas a seguir, y a veces adivina mal. Cuando una lectura por una proyección provoca un fallo mayor, trae también las páginas de alrededor, por si acaso. Si el programa va dando saltos por el archivo, esas páginas no las quiere nadie.
+
+`madvise` sirve para decírselo. Recibe un tramo de la memoria y un consejo. `saltos.c` toca 500 páginas al azar de un archivo que está en el disco, primero sin consejo y luego con `MADV_RANDOM`, que significa «voy a saltar, no adelantes nada».
+
+<Codigo ejemplo="archivos-en-memoria/consejos" archivo="saltos.c" region="saltos" />
+
+<Salida ejemplo="archivos-en-memoria/consejos" paso="saltos" />
+
+Con el consejo llegan las páginas que se piden y ninguna más. Salen 497 porque tres de los 500 saltos cayeron en páginas repetidas. Sin él llegan doce mil, casi 50 MiB leídos para usar 500 bytes, y se tarda más del doble. Dado a destiempo, el mismo consejo sale caro. Esto es recorrer el archivo entero, de la primera página a la última:
+
+<Salida ejemplo="archivos-en-memoria/consejos" paso="en-orden" />
+
+Linux obedece y deja de adelantar, y cada una de las 32 768 páginas se espera por separado.
+
+Estos son los consejos que más se usan <F id="03-especificacion-2025-man-man2_madvise" en="DESCRIPTION" />:
+
+| Consejo | Qué le dices | Qué hace Linux |
+| --- | --- | --- |
+| `MADV_SEQUENTIAL` | Voy en orden | Adelanta más y puede vaciar pronto lo que dejas atrás |
+| `MADV_RANDOM` | Voy a saltos | No adelanta |
+| `MADV_WILLNEED` | Esto lo voy a usar pronto | Empieza a traerlo |
+| `MADV_DONTNEED` | Esto ya no me hace falta | Quita las páginas del proceso en el acto |
+| `MADV_FREE` | Lo que hay aquí se puede perder | Las quita cuando falte memoria, y solo si no has vuelto a escribir |
+
+Los tres primeros solo cambian la velocidad. Los dos últimos pueden borrar datos, y ahí la palabra «consejo» engaña.
+
+<Codigo ejemplo="archivos-en-memoria/consejos" archivo="olvidar.c" region="olvidar" />
+
+<Predice
+  id="consejo-que-borra"
+  pregunta="Una página es de un archivo, proyectada con `MAP_SHARED`, y la otra es anónima y privada. Las dos tienen una `b`, que es el 98. ¿Qué imprime?"
+  ejemplo="archivos-en-memoria/consejos"
+  paso="olvidar"
+>
+  <Opcion salida="archivo[0] vale 98; anonima[0] vale 98">98 y 98, porque es solo un consejo</Opcion>
+  <Opcion salida="archivo[0] vale 98; anonima[0] vale 0">98 y 0</Opcion>
+  <Opcion salida="archivo[0] vale 0; anonima[0] vale 0">0 y 0</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="archivos-en-memoria/consejos" paso="olvidar" />
+
+  La página del archivo sigue en la caché con su `b`, y el acceso siguiente la vuelve a encontrar. La anónima no estaba en ningún otro sitio. El siguiente acceso recibe una página nueva, que empieza en cero.
+
+  </Respuesta>
+</Predice>
+
+Con una página anónima y privada, `MADV_DONTNEED` tira los datos. En una proyección privada de un archivo tira lo que hayas escrito tú, y vuelve a verse lo del archivo <F id="03-especificacion-2025-man-man2_madvise" en="MADV_DONTNEED" />. Perder los datos es justo lo que quieren los <T id="asignador" adelanto="la parte de la biblioteca que reparte la memoria que pide malloc">asignadores</T> de memoria cuando devuelven al sistema un trozo que el programa ya había liberado.
+
+## Impedir que una página salga de la memoria
+
+<Desarrolla tema="mlock" />
+
+A veces un programa necesita lo contrario, que una página no se vaya nunca. El manual da dos motivos <F id="03-especificacion-2025-man-man2_mlock" en="NOTES" />. Un programa de <C id="tiempo-real">tiempo real</C> no puede encontrarse un fallo de página en mitad de una tarea con plazo. Y uno que maneja contraseñas o claves no quiere que una copia de ellas acabe escrita en el espacio de intercambio, donde seguirían después de apagar.
+
+`mlock` recibe un tramo, trae todas sus páginas si no estaban y garantiza que se queden hasta que se llame a `munlock`, se deshaga la proyección o el proceso termine. Este programa lo prueba con 4 MiB y con 16, sin haber tocado antes ninguna página.
+
+<Codigo ejemplo="archivos-en-memoria/fijar" archivo="fijar.c" region="fijar" />
+
+<Salida ejemplo="archivos-en-memoria/fijar" paso="ejecutar" />
+
+Con 4 MiB, las 1024 páginas aparecen de golpe. Con 16 MiB, la llamada falla. Cada página fijada es una que nadie más puede usar, así que un usuario corriente tiene un tope, `RLIMIT_MEMLOCK`, que <Epi c="observacion">aquí son 8 MiB</Epi> y que se ve con `ulimit -l`. El mensaje dice «Cannot allocate memory», y despista, porque en la máquina había memoria de sobra.
+
+Quien usa `mlock` para guardar una clave y no mira lo que devuelve cree que está protegido cuando no lo está. Además hay tres cosas que `mlock` no hace. Las páginas fijadas no siguen fijadas en el hijo de un `fork`. Llamar dos veces no obliga a soltar dos veces, con un `munlock` se sueltan. Y cuando un portátil hiberna guarda toda la RAM en el disco, con lo fijado incluido <F id="03-especificacion-2025-man-man2_mlock" en="NOTES" />.
+
+## Agrandar una región sin copiarla
+
+<Desarrolla tema="mremap" />
+
+Un array de 256 MiB se ha quedado pequeño y necesita el doble. Si detrás no hay sitio libre, lo que se hace con cualquier array es pedir uno mayor, copiar y soltar el viejo. Pero la tabla de páginas permite otra cosa. Los datos pueden quedarse donde están, en sus marcos, y lo que cambia es la dirección virtual que lleva a ellos.
+
+Eso hace `mremap`. Con `MREMAP_MAYMOVE` se le permite mudar la región a otras direcciones si no puede crecer en las suyas.
+
+<Codigo ejemplo="archivos-en-memoria/crecer" archivo="crecer.c" region="mudar" />
+
+<Salida ejemplo="archivos-en-memoria/crecer" paso="ejecutar" />
+
+Copiar 256 MiB cuesta 223 ms. Mudarlos, menos de una décima de milisegundo, y los datos siguen ahí. El manual propone usarlo para escribir un `realloc` muy eficiente <F id="03-especificacion-2025-man-man2_mremap" en="NOTES" />, y la biblioteca de C de Linux lo hace con los bloques grandes. <Epi c="observacion">Aquí</Epi>, `strace` enseña un solo `mremap` cuando un `realloc` pasa de 256 a 512 MiB.
+
+Lo que sí ha cambiado son las direcciones, y un puntero que apuntara a la región vieja ya no lleva a ninguna parte. Si dentro del array hay punteros a otros elementos del mismo array, se rompen todos a la vez. La salida es guardar posiciones, «el elemento 40», en lugar de direcciones.
+
+## Dos procesos que escriben en la misma página
+
+<Desarrolla tema="memoria-entre-procesos" />
+
+Cada proceso tiene su espacio de direcciones y no puede mirar en el de otro. Una proyección compartida abre un hueco en esa pared. Si dos procesos proyectan el mismo archivo con `MAP_SHARED`, sus tablas apuntan al mismo marco y lo que escribe uno lo lee el otro, sin llamar a nadie.
+
+Si los dos procesos son padre e hijo ni siquiera hace falta un archivo. Basta con proyectar memoria anónima con `MAP_SHARED` antes del `fork`.
+
+<Codigo ejemplo="archivos-en-memoria/dos-procesos" archivo="contar.c" />
+
+<Predice
+  id="padre-e-hijo"
+  pregunta="El hijo pone un 2 en `suya` y otro en `*comun`. ¿Qué ve el padre?"
+  ejemplo="archivos-en-memoria/dos-procesos"
+  paso="ejecutar"
+>
+  <Opcion salida="suya = 2, *comun = 2">Los dos cambios</Opcion>
+  <Opcion salida="suya = 1, *comun = 2">Solo el de `*comun`</Opcion>
+  <Opcion salida="suya = 1, *comun = 1">Ninguno, porque `fork` lo copia todo</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="archivos-en-memoria/dos-procesos" paso="ejecutar" />
+
+  `suya` está en la pila, que es privada, y el hijo escribió en su copia. La página de `comun` se proyectó como compartida, y `fork` respeta eso y deja a los dos con el mismo marco.
+
+  </Respuesta>
+</Predice>
+
+Es la manera más rápida de pasar datos de un proceso a otro, porque después de proyectar ya no hay copias ni llamadas. También es la más pelada. En esa memoria no hay nada que diga si el otro ha terminado de escribir, ni cuántos bytes valen, ni quién va primero. En `contar.c` lo resuelve `wait`, que no deja seguir al padre hasta que el hijo acaba. Dos procesos que trabajan a la vez necesitan las mismas herramientas que dos <T id="hilo">hilos</T>, y un sitio donde ponerlas dentro de la propia página.
+
+Tampoco sirven los punteros. Cada proceso puede haber recibido la región en unas direcciones distintas, así que lo que se guarda dentro son desplazamientos desde el principio. Con esas piezas se construyen los canales entre procesos de <C id="salir-del-proceso">Salir del proceso</C>.
+
+## La caché no sabe de qué disco viene cada página
+
+<Desarrolla tema="donde-encaja-la-cache" />
+
+Un ordenador lee a la vez de un disco con ext4, de una memoria USB con FAT y de un servidor por la red. El programa usa el mismo `read` para todos. En Linux, eso es trabajo de una capa que se llama <T id="sistema-de-archivos" adelanto="la parte del sistema operativo que organiza los bytes de un disco en archivos y carpetas; ext4 y FAT son dos">sistema de archivos</T> virtual, o VFS. Presenta a los programas una sola forma de usar los archivos y deja que por debajo convivan muchas maneras de guardarlos <F id="03-especificacion-2025-kdoc-vfs" en="Introduction" />.
+
+La caché de páginas está a esa altura, debajo de las llamadas al sistema y encima de cada sistema de archivos concreto.
+
+<Secuencia id="sec-read-por-las-capas" />
+
+Cuando a la caché le falta una página, se la pide al sistema de archivos, y él sabrá en qué bloque del disco o en qué servidor está. Lo normal es pedirle un lote con `readahead`, la operación que hay detrás de la lectura por adelantado, y `read_folio` queda para una página suelta por la que haya que esperar. Para escribir lo sucio hay otra, `writepages`. Las ofrecen los sistemas que guardan bytes en algún sitio <F id="03-especificacion-2025-kdoc-vfs" en="struct address_space_operations" />. Gracias a eso `read`, `mmap`, la lectura por adelantado y el repaso de páginas sucias están escritos una sola vez.
+
+Se nota al probar con algo que parece un archivo y no guarda bytes en ningún disco. `intentar.c` lee un byte de su propio código y otro de `/proc/self/status`, y luego intenta proyectarlos.
+
+<Salida ejemplo="archivos-en-memoria/proyectable" paso="ejecutar" />
+
+`/proc/self/status` se puede leer, porque Linux escribe su contenido en el momento en que alguien lo pide. Proyectarlo es imposible, porque no hay páginas suyas en ninguna caché a las que apuntar.
+
+No siempre ha habido una sola caché. FreeBSD llama a la suya *unificada* porque las lecturas y las proyecciones usan los mismos objetos en memoria <F id="03-especificacion-2025-freebsd-arch-vm" en="§7.2" />. Con dos cachés separadas, una por cada camino, el mismo byte puede valer una cosa leído con `read` y otra leído con `mmap`. En `dos.c`, `pread` encontró enseguida lo que se había escrito por la proyección, y es porque los dos caminos acaban en el mismo marco. En xv6, el sistema operativo con el que estudian en el MIT, los archivos proyectados quedan como una de las cosas que se pueden construir con los fallos de página <F id="03-libro-2025-xv6-riscv-rev5" en="§5.5, p. 54" />.
+
+La caché de páginas crece mientras haya RAM libre. Lee bastantes archivos y en unos minutos solo quedarán vacíos los que Linux guarda de reserva. El siguiente que haga falta tendrá que quitárselo a alguien, y hay que elegir a quién.
+
+## Para practicar
+
+<Ejercicio id="cuenta-las-paginas" titulo="Cuenta llamadas, páginas y ceros" tipo="lapiz">
+
+Un archivo mide 100 000 bytes y ninguna de sus páginas está en la memoria. El programa lo lee con el bucle de `leer.c`, con un `buf` de 4096 bytes.
+
+1. ¿Cuántas veces se llama a `read`, y qué devuelven las dos últimas?
+2. ¿Cuántas páginas del archivo hay en la caché al terminar?
+3. Otro programa lo proyecta con `mmap(NULL, 200000, PROT_READ, MAP_SHARED, fd, 0)`. ¿Qué pasa al leer `p[99999]`, `p[100000]`, `p[102399]`, `p[102400]` y `p[204800]`?
+
+<Pista>
+
+100 000 entre 4096 da 24 y sobran 1696 bytes. ¿Dónde acaba la página que contiene el último byte? ¿Y la proyección, que también va por páginas enteras?
+
+</Pista>
+
+<Solucion>
+
+`read` se llama 26 veces. Las 24 primeras devuelven 4096, la siguiente, los 1696 que sobran, y la última, 0. Es fácil olvidar esa última, que es la que le dice al bucle que ha terminado.
+
+En la caché hay 25 páginas, de la 0 a la 24.
+
+`p[99999]` es el último byte del archivo. `p[100000]` y `p[102399]` están en la misma página, la 24, que acaba en el byte 102 399, y se leen como ceros. `p[102400]` es el primer byte de la página 25. Está dentro de lo proyectado y no hay archivo detrás, así que llega un `SIGBUS`. La proyección pedida, de 200 000 bytes, ocupa 49 páginas y termina en el byte 200 703. `p[204800]` queda fuera, y si no hay otra cosa proyectada en esa dirección la señal es `SIGSEGV`.
+
+El error habitual es comparar con el tamaño del archivo y dar por malo `p[100000]`. El procesador solo conoce páginas.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tres-valores" titulo="Un byte con tres valores a la vez" tipo="instrumento">
+
+Abre el instrumento con la escena de los dos procesos y consigue que el mismo byte del archivo valga tres cosas distintas al mismo tiempo, una para el proceso A, otra para el B y otra en el disco.
+
+<Instrumento id="ins-compartida-o-privada" escena="tres-valores" />
+
+<Pista>
+
+Hacen falta una página copiada y una página sucia. ¿Qué proceso tiene que escribir primero?
+
+</Pista>
+
+<Solucion>
+
+B, el de la proyección privada, escribe en el byte. El sistema le copia la página y ya ve algo distinto de los demás. Después A, el de la compartida, escribe otra cosa en el mismo byte. Ha cambiado la caché, y la página queda sucia. El disco conserva el valor del principio mientras nadie la escriba.
+
+También sale empezando por A, porque la copia de B se hace de lo que haya en la caché y luego B pone encima lo suyo. Lo que no vale es que las dos proyecciones sean compartidas, porque entonces A y B miran el mismo marco. El error más común es llamar a `msync` y perder el tercer valor.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tu-propio-fincore" titulo="Tu propio fincore" tipo="codigo">
+
+Escribe un programa que reciba nombres de archivos y diga, de cada uno, cuántas de sus páginas están en la memoria. Pruébalo con un archivo grande antes y después de leer su primer byte.
+
+<Pista>
+
+Para saber cuánto mide el archivo tienes `fstat`. El array que rellena `mincore` necesita un byte por página, y una página a medias también cuenta.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="archivos-en-memoria/cuantas-en-memoria" archivo="cuantas.c" region="mirar" />
+
+<Salida ejemplo="archivos-en-memoria/cuantas-en-memoria" paso="ejecutar" />
+
+Al redondear hacia arriba se suma `PAGINA - 1` antes de dividir. Sin eso, un archivo de 100 000 bytes daría 24 páginas, `mincore` escribiría 25 bytes en un array de 24 y el programa estropearía su propio montón, que es el fallo más frecuente en este ejercicio.
+
+Proyectar el archivo para preguntar por él no lo carga, porque nadie toca sus datos.
+
+Pruébalo con archivos tuyos. Sobre los que no puedes escribir, `mincore` contesta siempre que están enteros, para que nadie averigüe así qué anda leyendo otro usuario. <Epi c="observacion">En esta máquina</Epi> hay 551 archivos de más de 4 MiB en `/usr` y el programa los da todos por cargados. Suman 16 GiB, más de lo que ocupaba la caché entera en ese momento.
+
+Un archivo vacío no se puede proyectar, y `mmap` lo rechaza con «Invalid argument». Un programa cuidado lo trata aparte.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="mapa-y-diario" titulo="Un mapa de 3 GiB y un diario de partida" tipo="diseno">
+
+Un juego tiene dos archivos. `mundo.bin`, de 3 GiB, guarda el mapa, y de él se leen casillas sueltas según por dónde ande el jugador. `partida.log` crece con una línea por cada cosa importante que pasa, y un jugador que ha ganado un trofeo no lo puede perder aunque se vaya la luz.
+
+Decide cómo accedes a cada uno, con qué consejos y cuándo esperas al disco. Di qué pasa en tu diseño si alguien cambia `mundo.bin` por uno más corto con el juego abierto.
+
+<Pista>
+
+Para cada archivo, contesta a cuatro cosas. Cuántos bytes se leen de cada vez, si se repiten, quién más lo usa y qué ocurre si un acceso tarda diez milisegundos.
+
+</Pista>
+
+<Solucion>
+
+El mapa pide una proyección de solo lectura. Se leen pocos bytes de muchos sitios y se vuelve a los mismos, y con `read` habría que escribir a mano una caché que Linux ya tiene. `MADV_RANDOM` evita que cada casilla nueva traiga medio barrio que no se ve, y `MADV_WILLNEED` sobre la zona a la que se dirige el jugador la va trayendo antes. El hilo que dibuja no debería tocar el mapa directamente. Un fallo mayor son 128 microsegundos en el disco de estas pruebas, y varios seguidos se comen el tiempo de un fotograma, así que otro hilo recorre antes las páginas.
+
+El diario pide `write` al final del archivo. Una proyección no puede hacerlo crecer, y habría que ir alargándolo con `ftruncate`. Después de un trofeo va un `fsync`, en un hilo que no sea el del dibujo porque tarda milisegundos. Las líneas sin importancia no lo necesitan, y el siguiente `fsync` se las lleva también.
+
+Si alguien acorta `mundo.bin`, el próximo acceso a una página que ya no existe mata el juego con `SIGBUS`. Las actualizaciones serias escriben el mapa nuevo en otro archivo y luego le cambian el nombre. El juego abierto sigue con el viejo, que no desaparece mientras alguien lo tenga proyectado.
+
+Lo que suele fallar en este diseño es proyectar los dos archivos «porque es más rápido» y confiar en que el diario ya está a salvo en cuanto se ha escrito en la memoria.
+
+</Solucion>
+
+</Ejercicio>

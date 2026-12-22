@@ -873,7 +873,10 @@ const sumarConPuertas = planificar({
     'shannon-1938-relay-switching',
     'valvano-2014-ebook-c04-digital-logic',
     'dive-into-systems-2020-c5-cpu',
-    'dive-into-systems-2020-c5-gates',
+    'dpv-2006-ch01',
+    'intel-2026-sdm-vol1',
+    'agner-fog-2026-microarchitecture',
+    'arm-2010-cortex-m4-dgug',
   ],
   lecturas: ['cmu-15213-2015-02-bits-ints', 'ref-nisan-schocken-2021-nand2tetris'],
 });

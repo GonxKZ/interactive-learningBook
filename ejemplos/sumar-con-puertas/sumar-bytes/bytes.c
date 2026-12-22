@@ -23,8 +23,8 @@ int main(void) {
     for (int a = 0; a < 256; a++)
         for (int b = 0; b < 256; b++)
             if (sumar(a, b) != a + b) mal++;
-    int total = sumar(224, 64);
-    printf("224 + 64: quedan %d y sale un acarreo de %d\n",
+    int total = sumar(200, 100);
+    printf("200 + 100: quedan %d y sale un acarreo de %d\n",
            total % 256, total / 256);
     printf("parejas de bytes: %d, sumas mal hechas: %d\n", 256 * 256, mal);
 }

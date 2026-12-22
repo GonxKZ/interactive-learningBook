@@ -1,5 +1,6 @@
-import type { Pieza, Relacion } from '#dominio/anatomia/anatomia.ts';
+import type { Pieza } from '#dominio/anatomia/anatomia.ts';
 import type { Lamina } from '#dominio/anatomia/lamina.ts';
+import type { Relacion } from '#dominio/anatomia/relacion.ts';
 
 const dive = { recurso: 'dive-into-systems-2020-c5-cpu', lugar: '§5.5.1, figura 2' };
 const valvano = { recurso: 'valvano-2014-ebook-c04-digital-logic', lugar: '§4.4' };

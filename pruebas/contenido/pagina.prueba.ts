@@ -220,7 +220,7 @@ test('ningún componente de la página comprueba algo que la orden no mire', asy
       return COMPRUEBA.test(guion) ? [nombre] : [];
     }),
   );
-  // Las piezas y los recorridos de una lámina los comprueba la lectura del libro.
-  const aqui = [...Object.keys(DIBUJANTES), 'Lamina'].toSorted();
+  // Las piezas y los recorridos de una lámina, y las escenas que se citan, los comprueba la lectura del libro.
+  const aqui = [...Object.keys(DIBUJANTES), 'Lamina', 'Instrumento', 'Laboratorio'].toSorted();
   expect(queComprueban.flat().toSorted()).toEqual(aqui);
 });

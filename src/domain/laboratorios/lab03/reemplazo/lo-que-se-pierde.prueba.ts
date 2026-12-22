@@ -95,6 +95,21 @@ describe('la copia del disco dice dónde está lo escrito', () => {
     );
   });
 
+  it('el marco y su bit dicen lo mismo que la copia sobre lo que pasará al salir', () => {
+    const conDisco = tras(1, { ...unMarco, peticiones: cadena('1w') });
+    expect(ficha(conDisco, 'memoria/marco-0')).toContain(
+      'Está sucia, y aquí las páginas salen sin guardarse: si sale, se pierde lo escrito.',
+    );
+    const deCeros = tras(1, { ...unMarco, primeraVez: 'ceros', peticiones: cadena('1w') });
+    expect(ficha(deCeros, 'memoria/marco-0/bit-de-modificada')).toBe(
+      '1. Alguien ha escrito en la página desde que llegó. El disco no guarda nada de ella, así que si sale se pierde lo escrito.',
+    );
+    const guardando = tras(1, { politica: 'fifo', marcos: 1, peticiones: cadena('1w') });
+    expect(ficha(guardando, 'memoria/marco-0')).toContain(
+      'Está sucia: si sale, antes hay que escribirla en el disco.',
+    );
+  });
+
   it('en la cuenta general se suman escrituras y no páginas', () => {
     const dos = tras(3, { ...unMarco, peticiones: cadena('1w,1w,2') });
     expect(cuenta(dos, 'Escrituras perdidas')).toBe('2');

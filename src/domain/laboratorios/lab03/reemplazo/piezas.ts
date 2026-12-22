@@ -124,7 +124,10 @@ function marcoDeMemoria(estado: EstadoDeReemplazo, indice: number): PiezaViva | 
   const conCopia = tieneCopia(estado, clave);
   let estadoDeLaPagina =
     'No tiene nada escrito: si sale, basta con volver a llenarla de ceros cuando haga falta.';
-  if (marco.sucia) estadoDeLaPagina = 'Está sucia: si sale, antes hay que escribirla en el disco.';
+  if (marco.sucia)
+    estadoDeLaPagina = estado.configuracion.escribirSucias
+      ? 'Está sucia: si sale, antes hay que escribirla en el disco.'
+      : 'Está sucia, y aquí las páginas salen sin guardarse: si sale, se pierde lo escrito.';
   else if (conCopia)
     estadoDeLaPagina = 'Está limpia: el disco tiene una copia igual y puede salir sin escribir nada.';
   const relaciones: RelacionViva[] =
@@ -171,9 +174,12 @@ function bitDeMarco(
       { cita: { recurso: OSTEP, lugar: '§22.8' } },
     );
   }
+  const siSale = estado.configuracion.escribirSucias
+    ? 'habrá que escribirla en él si sale'
+    : 'si sale se pierde lo escrito';
   const loQueTieneElDisco = tieneCopia(estado, claveDePagina(marco))
     ? ', así que el disco tiene una copia vieja.'
-    : '. El disco no guarda nada de ella, así que habrá que escribirla en él si sale.';
+    : `. El disco no guarda nada de ella, así que ${siSale}.`;
   return pieza(
     idDeModificada(indice),
     idDeMarco(indice),

@@ -27,6 +27,22 @@ describe('alinear lo que se ve con lo que está escrito', () => {
     ]);
   });
 
+  it('reconoce un escape que no se parece a lo que vale', () => {
+    // El salto de línea de verdad, al final, queda cerca y no es el que se busca.
+    expect(alinear('a\nb', 'a\\nb;\n', 0)).toEqual([
+      { texto: 'a\n', inicio: 0 },
+      { texto: 'b', inicio: 3 },
+    ]);
+    for (const escape of ['\\u202F', '\\u{202f}']) {
+      expect(alinear('49\u202f252', `49${escape}252`, 0)).toEqual([
+        { texto: '49\u202f', inicio: 0 },
+        { texto: '252', inicio: 2 + escape.length },
+      ]);
+    }
+    expect(alinear('a\tb\rc', 'a\\tb\\rc', 0).map(({ inicio }) => inicio)).toEqual([0, 3, 6]);
+    expect(alinear('a\u00b0b', 'a\\xb0b', 0).map(({ inicio }) => inicio)).toEqual([0, 5]);
+  });
+
   it('un texto vacío no da tramos', () => {
     expect(alinear('', 'algo', 0)).toEqual([]);
   });

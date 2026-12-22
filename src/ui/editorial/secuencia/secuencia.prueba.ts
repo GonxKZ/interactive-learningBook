@@ -97,7 +97,9 @@ describe('<Secuencia>', () => {
       props: { id: modelo.id },
       locals: {},
     });
-    expect(html).toContain(`<figure data-secuencia="${modelo.id}"`);
+    expect(html).toContain('data-en-obras');
+    expect(html).toContain(`data-secuencia="${modelo.id}"`);
+    expect(html).toContain('Aquí irá');
   });
 });
 

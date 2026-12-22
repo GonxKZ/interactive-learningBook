@@ -17,6 +17,7 @@ import { nombrador } from './consultas.ts';
 import F from './en-linea/F.astro';
 import { conCorchetes, cruzDe, MEDIDAS, recuadroDe } from './secuencia/dibujo.ts';
 import { prepararSecuencia } from './secuencia/preparar.ts';
+import EnObras from '#ui/texto/EnObras.astro';
 
 interface Props {
   id: string;
@@ -51,7 +52,12 @@ const nombreDe = (participante: string): string =>
   participantes.find((uno) => uno.id === participante)?.nombre ?? participante;
 ---
 
-{alcance === null && <figure data-secuencia={id} />}
+{alcance === null && (
+  <EnObras
+    frase="Aquí irá un proceso contado paso a paso, que todavía se está dibujando."
+    data-secuencia={id}
+  />
+)}
 {secuencia !== null && (
   <ed-secuencia>
     <figure

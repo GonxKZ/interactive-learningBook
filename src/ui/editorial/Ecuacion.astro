@@ -21,6 +21,7 @@ import { conUnidad, curvaDe, enFormula, junto, partible } from './ecuacion/dibuj
 import { conValores, dibujarSimbolo, medidasDe, moldeDe, RESULTADO } from './ecuacion/formula.ts';
 import { prepararEcuacion } from './ecuacion/preparar.ts';
 import F from './en-linea/F.astro';
+import EnObras from '#ui/texto/EnObras.astro';
 
 interface Props {
   id: string;
@@ -73,7 +74,12 @@ const numerosLargos = { ...largos.valores, [RESULTADO]: largos.resultado };
 const medidas = ecuacion === null ? {} : medidasDe(ecuacion, numerosLargos);
 ---
 
-{alcance === null && <figure data-ecuacion={id} />}
+{alcance === null && (
+  <EnObras
+    frase="Aquí irá una fórmula para tocar símbolo a símbolo, que todavía se está componiendo."
+    data-ecuacion={id}
+  />
+)}
 {ecuacion !== null && dibujada !== null && (
   <ed-ecuacion>
     {/* Astro pondría en todos los capítulos la hoja que importe un componente: esta va solo con las fórmulas. */}

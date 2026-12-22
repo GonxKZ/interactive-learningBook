@@ -1,0 +1,14 @@
+{
+  "id": "objetos-y-valores/huecos",
+  "titulo": "Dónde está cada miembro de una ficha",
+  "archivos": ["huecos.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra huecos.c -o huecos && ./huecos",
+      "espera": {"clase": "exito", "salida": {"contiene": "sizeof: 24"}}
+    }
+  ],
+  "determinista": true
+}

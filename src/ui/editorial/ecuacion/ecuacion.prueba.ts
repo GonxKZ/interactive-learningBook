@@ -95,12 +95,13 @@ describe('<Ecuacion>', () => {
     expect(html).toMatch(/class="ec-nombre"[^>]*>\s*veces que sale <code>fork<\/code>/u);
   });
 
-  it('sin libro se queda en su sitio y no detiene nada', async () => {
+  it('sin libro dice qué irá en su sitio y no detiene nada', async () => {
     const html = await banco.dibujar('/src/ui/editorial/Ecuacion.astro', {
       props: { id: 'ec-amdahl' },
       locals: {},
     });
-    expect(html).toContain('<figure data-ecuacion="ec-amdahl"');
+    expect(html).toMatch(/<figure[^>]*data-en-obras[^>]*data-ecuacion="ec-amdahl"/u);
+    expect(html).toContain('Aquí irá una fórmula');
   });
 });
 

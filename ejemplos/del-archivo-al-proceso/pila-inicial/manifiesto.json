@@ -1,0 +1,32 @@
+{
+  "id": "del-archivo-al-proceso/pila-inicial",
+  "titulo": "Lo que el núcleo deja escrito en la pila",
+  "archivos": [
+    "pila.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con dos argumentos y una sola variable de entorno",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 pila.c -o pila && env -i IDIOMA=es setarch -R ./pila hola mundo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "argc vale 3"
+        }
+      }
+    },
+    {
+      "id": "con-nombres",
+      "titulo": "El vector auxiliar, contado por el enlazador dinámico",
+      "orden": "env -i LD_SHOW_AUXV=1 ./pila | grep AT_",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "AT_ENTRY"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

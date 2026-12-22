@@ -54,7 +54,7 @@
       "capa": "riscv",
       "de": "return a > b ? a : b;",
       "contiene": "blt",
-      "texto": "Sin la extensión Zbb no hay otra manera: compara y salta."
+      "texto": "Sin la extensión Zbb no hay una instrucción que elija, y Clang prefiere saltar."
     },
     {
       "capa": "riscv-zbb",

@@ -8,7 +8,7 @@ Esta función devuelve el mayor de dos números.
   <Opcion correcta>Ninguna</Opcion>
   <Respuesta>
 
-El compilador ha encontrado una forma de elegir sin saltar. Son cuatro instrucciones, y la última solo vuelve a quien llamó.
+El compilador ha encontrado una forma de elegir sin saltar. Son cuatro instrucciones, y la última solo vuelve a quien llamó. `a` ha llegado en un registro que se llama `rdi`, `b` en otro, `rsi`, y el resultado se devuelve en `rax`.
 
 <Salida ejemplo="leer-ensamblador/mayor" paso="x86-64" />
 
@@ -17,7 +17,7 @@ El compilador ha encontrado una forma de elegir sin saltar. Son cuatro instrucci
 
 En el texto de C hay una pregunta y dos respuestas posibles. En lo que ejecuta el procesador no hay ninguna bifurcación. El código fuente no lo dice en ningún sitio, y para enterarse hay que mirar lo que ha escrito el <T id="compilador">compilador</T>.
 
-De eso va este capítulo. Casi nadie escribe programas enteros en <T id="ensamblador">ensamblador</T>, y sin embargo mucha gente lo lee a menudo: para saber qué ha hecho el compilador, para entender por qué un trozo de código va lento, para seguir un fallo cuando el depurador ya no encuentra el código fuente. En los rayos X de este libro, la última capa es siempre ensamblador. Vamos a aprender a leerla.
+De eso va este capítulo. Casi nadie escribe programas enteros en <T id="ensamblador">ensamblador</T>, y sin embargo mucha gente lo lee a menudo: para saber qué ha hecho el compilador, para entender por qué un trozo de código va lento, para seguir un fallo cuando el depurador ya no encuentra el código fuente. Casi todos los rayos X de este libro acaban en ensamblador o en sus bytes. Vamos a aprender a leerlos.
 
 ## Un programa entero en tres instrucciones
 
@@ -95,13 +95,15 @@ Para saber cuál tienes delante basta mirar si los registros llevan `%`. Este li
 
 <Desarrolla tema="operandos" />
 
-Un operando solo puede ser una de estas tres cosas:
+Los datos de una instrucción pueden venir de tres sitios:
 
 - Un **inmediato**, un número escrito en la propia instrucción: `$60`, `$-1`, `$0x18`. En AT&T lleva un dólar.
 - Un registro: `%rax`.
 - Un sitio de la memoria, con su dirección entre paréntesis: `(%rdi)` son los bytes que empiezan en la dirección que hay en `rdi`.
 
 El dólar importa. `movq $60, %rax` pone un 60 en `rax`. `movq 60, %rax`, sin él, va a la dirección 60 de la memoria a por ocho bytes, y el programa muere.
+
+En las instrucciones corrientes de x86-64 cabe como mucho un sitio de la memoria. Copiar de un sitio a otro son dos `mov`, con un registro en medio. En los saltos, el operando es el lugar al que se va, y se escribe con una etiqueta o con su dirección.
 
 La letra del final dice cuántos bytes se mueven: `b` es uno, `w` dos, `l` cuatro y `q` ocho. (La `w` de *word* viene de cuando una <T id="palabra">palabra</T> de x86 eran 16 bits; la `l` es de *long* y la `q`, de *quad*.) Y cada registro tiene un nombre para cada tamaño <F id="dive-into-systems-2020-c7-x86-64-basics" en="§7.1.2" />:
 
@@ -112,7 +114,9 @@ La letra del final dice cuántos bytes se mueven: `b` es uno, `w` dos, `l` cuatr
 | `rsi` | `esi` | `si` | `sil` |
 | `r8` | `r8d` | `r8w` | `r8b` |
 
-No son registros distintos. `eax` es la mitad baja de `rax`, y `al` es su último byte. AArch64 hace lo mismo con dos nombres, `x0` para los 64 bits y `w0` para los 32 bajos <F id="dive-into-systems-2020-c9-arm64-basics" en="§9.1.2" />. Lo que ocurre al escribir en un trozo no es lo que uno esperaría.
+Cuando el tamaño cambia por el camino hay que decir con qué se rellena lo que sobra. Lo hacen dos familias, `movs`, que repite el signo, y `movz`, que pone ceros, y sus nombres acaban en dos letras, la del tamaño de partida y la del de llegada. `movslq` pasa de cuatro bytes a ocho con el signo, y `movzbl`, de uno a cuatro con ceros.
+
+En la fila de `rax` no hay cuatro registros distintos. `eax` es la mitad baja de `rax`, y `al` es su último byte. AArch64 hace lo mismo con dos nombres, `x0` para los 64 bits y `w0` para los 32 bajos <F id="dive-into-systems-2020-c9-arm64-basics" en="§9.1.2" />. Lo que ocurre al escribir en un trozo no es lo que uno esperaría.
 
 <Predice id="escribir-en-eax" pregunta="`rax` tiene sus 64 bits a 1. Un programa escribe un cero en `al` y mira cómo ha quedado `rax`. Otro hace lo mismo con `eax`, que son los 32 bits bajos. ¿Qué queda en `rax` en el segundo?">
   <Opcion>`ffffffff00000000`: los 32 de arriba siguen a 1</Opcion>
@@ -127,6 +131,22 @@ Escribir en `al` o en `ax` deja lo demás como estaba. Escribir en `eax` borra t
 </Predice>
 
 <Epi c="norma">Una instrucción de 32 bits deja a cero los otros 32 bits de su registro de destino</Epi> <F id="intel-2026-sdm-vol1" en="§3.4.1.1" />. Por eso verás a menudo `xorl %eax, %eax` para poner a cero `rax` entero, y `movl %edi, %edi`, que parece no hacer nada y sirve para borrar la mitad de arriba.
+
+Falta saber qué hay en los registros cuando empieza una función. Quien la llama deja los argumentos en unos acordados, por orden, y va a buscar el resultado a otro:
+
+<Comparativa titulo="Dónde llegan los números y los punteros">
+
+| | x86-64, en Linux | AArch64 | RISC-V |
+|---|---|---|---|
+| Primer argumento | `rdi` | `x0` | `a0` |
+| Segundo | `rsi` | `x1` | `a1` |
+| Tercero | `rdx` | `x2` | `a2` |
+| Los siguientes | `rcx`, `r8`, `r9` | de `x3` a `x7` | de `a3` a `a7` |
+| El resultado | `rax` | `x0` | `a0` |
+
+</Comparativa>
+
+Es un acuerdo entre compiladores, y al procesador le da igual. <C id="llamadas-y-pila">Llamar y volver</C> cuenta quién lo escribió y qué pasa con el resto de los registros.
 
 Prueba con el paso a paso. Es un procesador pequeño que ejecuta instrucciones de verdad, una cada vez, y marca lo que cambia. Antes de cada paso, di en voz alta qué registro va a cambiar.
 
@@ -148,7 +168,7 @@ Dentro van la base, el índice y la escala, que solo puede ser 1, 2, 4 u 8. Fuer
 
 Queda una forma aparte, `16(%rip)`, que cuenta desde la instrucción siguiente. Con ella llega el código a las variables globales, porque están siempre a la misma distancia de él, se cargue donde se cargue el programa.
 
-En las otras dos ISA, las cuentas y la memoria van por separado. RISC-V tiene un solo modo, un registro y un desplazamiento de 12 bits con signo: `ld a3, 8(a0)` <F id="riscv-2026-isa-spec" en="§2.1.6" />. Si hace falta algo más, se calcula antes con sumas y desplazamientos. AArch64 está entre las dos:
+En RISC-V, las cuentas y la memoria van por separado. Tiene un solo modo, un registro y un desplazamiento de 12 bits con signo: `ld a3, 8(a0)` <F id="riscv-2026-isa-spec" en="§2.1.6" />. Si hace falta algo más, se calcula antes con sumas y desplazamientos. AArch64 está entre las dos:
 
 <Comparativa titulo="Cómo se escribe una dirección en cada ISA">
 
@@ -163,13 +183,13 @@ En las otras dos ISA, las cuentas y la memoria van por separado. RISC-V tiene un
 
 </Comparativa>
 
-`lsl #3` es *logical shift left*, un <T id="desplazamiento-de-bits">desplazamiento</T> de tres bits a la izquierda, o sea, multiplicar por 8. Las dos últimas filas cambian el registro además de usarlo, y son ideales para recorrer un array o para mover el puntero de una pila. Las verás en cada función compilada para Arm.
+`lsl #3` es *logical shift left*, un <T id="desplazamiento-de-bits">desplazamiento</T> de tres bits a la izquierda, o sea, multiplicar por 8. Las dos últimas filas cambian el registro además de usarlo, y son ideales para recorrer un array o para mover el puntero de una pila. En Arm las verás en casi cualquier función que llame a otra.
 
 ## Calcular una dirección y no ir
 
 <Desarrolla tema="lea" />
 
-Hay una instrucción de x86-64 que lleva paréntesis y no toca la memoria. Aquí está junto a la que sí la toca:
+`lea` es una instrucción de x86-64 que lleva paréntesis y no toca la memoria. Aquí está junto a `mov`, que sí la toca:
 
 <Codigo ejemplo="leer-ensamblador/lea" archivo="lea.s" />
 
@@ -192,7 +212,9 @@ Hay una instrucción de x86-64 que lleva paréntesis y no toca la memoria. Aquí
 
 <Salida ejemplo="leer-ensamblador/lea" paso="cuentas" />
 
-`a * 9` es `a + 8·a`, y cabe en un `lea`. Cuando te encuentres uno, no des por hecho que hay un puntero cerca.
+`a * 9` es `a + 8·a`, y cabe en un `lea`. La cuenta de `mezcla` también cabría, con un 3 delante del paréntesis. Clang ha preferido gastar dos instrucciones, y GCC lo hace en una. Cuando te encuentres uno, no des por hecho que hay un puntero cerca.
+
+El `nopw` que hay detrás de `por_nueve` también lleva paréntesis y tampoco va a la memoria. Es relleno, para que lo siguiente empiece en una dirección redonda, y el procesador lo ejecuta sin cambiar nada. Con el nombre de `nop`, `nopw` o `nopl` aparece en muchos listados entre una función y otra, o justo antes de un bucle.
 
 ## Lo que queda anotado después de una cuenta
 
@@ -204,7 +226,7 @@ Falta la pieza con la que se toman decisiones. Mientras hace una resta, la <T id
 |---|---|
 | ZF, *zero* | el resultado es cero |
 | SF, *sign* | el bit de más peso del resultado es 1, o sea, es negativo |
-| CF, *carry* | la cuenta se ha salido por arriba, leída sin signo |
+| CF, *carry* | la cuenta se ha salido, leída sin signo: una suma que no cabe, o una resta que daría menos que cero |
 | OF, *overflow* | la cuenta se ha salido, leída con signo |
 
 Las ponen como efecto secundario `add`, `sub`, `and` y casi todas las que calculan algo <F id="cmu-15213-2015-06-machine-control" en="diapositiva 4" />. `mov` y `lea` no las tocan. Y hay dos que existen solo para ponerlas: `cmp` resta y tira el resultado, y `test` hace la Y lógica y tira el resultado.
@@ -230,7 +252,7 @@ Las instrucciones que leen las banderas tienen en el nombre la condición. Un <D
 | `be`, `a` | a ≤ b, a > b, sin signo | CF y ZF |
 | `s`, `ns` | negativo, no negativo | SF |
 
-Las letras son las iniciales de *less* y *greater* para los números con signo, y de *below* y *above* para los que no lo tienen <F id="intel-2025-sdm-vol2a" en="Jcc, pág. 3-491 y siguientes" />. No son sinónimos.
+Las letras son las iniciales de *less* y *greater* para los números con signo, y de *below* y *above* para los que no lo tienen <F id="intel-2025-sdm-vol2a" en="Jcc, pág. 3-491 y siguientes" />. No son sinónimos. (Las segundas sirven también para comparar números con coma, así que un `ja` no asegura que en C hubiera un `unsigned`.)
 
 <Predice id="menos-uno-contra-uno" pregunta="En `rdi` hay un −1 y en `rsi` un 1. Después de `cmpq %rsi, %rdi`, ¿salta `jg`? ¿Y `ja`?">
   <Opcion>No salta ninguno, porque −1 es menor que 1</Opcion>
@@ -260,7 +282,7 @@ AArch64 también tiene cuatro banderas, que se llaman N, Z, C y V <F id="arm-202
 
 <Salida ejemplo="leer-ensamblador/con-y-sin-signo" paso="aarch64" />
 
-La diferencia con x86 está en quién las cambia. En AArch64, `add` suma y no toca las banderas. Para que las ponga hay que escribir `adds`, con una `s`. Eso deja sitio para meter otras cuentas entre la comparación y el salto sin estropearla.
+La diferencia con x86 está en quién las cambia. En AArch64, `add` suma y no toca las banderas. Para que las ponga hay que escribir `adds`, con una `s`. Eso deja sitio para meter otras cuentas entre la comparación y el salto sin estropearla. Y si solo hay que mirar si un registro es cero, ni siquiera hacen falta: `cbz x0, destino` salta si lo es, `cbnz` si no lo es, y `tbz` y `tbnz` hacen lo mismo con un solo bit.
 
 RISC-V no tiene banderas. Su salto lleva dentro los dos registros que compara, y para los números sin signo hay otra instrucción, con una `u`:
 
@@ -291,7 +313,7 @@ si_no:
     return;
 ```
 
-Hacer esta traducción intermedia es la mejor manera de entender un listado que se resiste. Los saltos hacia delante son un `if`, un `else` o una salida. Los saltos hacia atrás son un bucle.
+Hacer esta traducción intermedia es la mejor manera de entender un listado que se resiste. Los saltos hacia delante son un `if`, un `else` o una salida. Un salto hacia atrás casi siempre cierra un bucle. La excepción es un trozo que casi nunca se ejecuta: el compilador lo aparta al final de la función, y al acabar vuelve a su sitio con un `jmp`.
 
 ## Elegir sin saltar
 
@@ -307,7 +329,7 @@ Una instrucción que copia solo si se cumple una condición se llama <Define id=
 
 <RayosX id="rx-mayor-sin-saltos" />
 
-En RISC-V básico hay que saltar. Con la extensión Zbb, que Clang da por hecha si no le dices otra cosa, la función entera es una instrucción llamada `max`.
+En RISC-V básico no hay ninguna instrucción que elija. Se puede hacer sin saltar con cinco cuentas, y Clang prefiere el salto. Con la extensión Zbb, que el Clang de Ubuntu da por hecha, la función entera es una instrucción llamada `max`.
 
 Que convenga saltar o copiar depende de los datos. Estas dos funciones suman los números de un array que son menores que 50. La primera se salta la suma con un `jge`:
 
@@ -325,7 +347,7 @@ La otra suma siempre, pero antes cambia por un cero los que no valen:
   <Opcion>Tardan más o menos lo mismo</Opcion>
   <Respuesta>
 
-La del salto tarda casi seis veces más, aunque ejecute menos instrucciones. Con los mismos números ordenados, la diferencia casi desaparece. Y para buscar el mayor de todos gana el salto.
+La del salto tarda casi seis veces lo que la otra, aunque ejecute menos instrucciones. Con los mismos números ordenados, la diferencia casi desaparece. Y para buscar el mayor de todos gana el salto.
 
 <Salida ejemplo="leer-ensamblador/salto-o-cmov" paso="ejecutar" />
 
@@ -334,7 +356,7 @@ La del salto tarda casi seis veces más, aunque ejecute menos instrucciones. Con
 
 El procesador no espera a saber si un salto se da o no. Apuesta por uno de los dos caminos y sigue, y si se equivoca tira lo que llevaba hecho. Con números al azar falla una de cada dos veces. Con los mismos números ordenados, el salto hace lo mismo durante cincuenta mil vueltas y después lo contrario durante otras cincuenta mil, así que acierta casi siempre.
 
-La búsqueda del mayor es otro caso. Cuando ya se han visto unos cuantos números, casi ninguno nuevo es mayor que el que tenemos, y el salto se acierta siempre. El `cmov`, en cambio, obliga a esperar: cada comparación necesita el resultado de la anterior. El compilador no sabe cómo van a ser tus datos, y elige con lo poco que ve. <C id="prediccion-de-saltos">Apostar por el camino</C> explica cómo se hacen esas apuestas y cómo ayudar al compilador.
+La búsqueda del mayor es otro caso. Cuando ya se han visto unos cuantos números, casi ninguno nuevo es mayor que el que tenemos, y el salto se acierta casi siempre. El `cmov`, en cambio, obliga a esperar: cada comparación necesita el resultado de la anterior. El compilador no sabe cómo van a ser tus datos, y elige con lo poco que ve. <C id="prediccion-de-saltos">Adivinar el camino</C> explica cómo se hacen esas apuestas y cómo ayudar al compilador.
 
 ## Un bucle es un salto hacia atrás
 
@@ -344,7 +366,7 @@ En ensamblador no hay `for` ni `while`. Hay un salto que vuelve a un sitio por e
 
 <Codigo ejemplo="leer-ensamblador/bucles" archivo="bucles.c" />
 
-La de `while`, compilada por GCC con `-O1`:
+Esto es lo que hace GCC con la de `while` y `-O1`. Las etiquetas son nuestras:
 
 ```asm
 con_while:
@@ -362,6 +384,8 @@ vacio:
 ```
 
 La comprobación aparece dos veces. Hay una antes de entrar, por si no hay ni una vuelta que dar, y otra al final de cada vuelta, que es la que salta hacia atrás. Así, en cada vuelta se ejecuta un solo salto. Si la comprobación estuviera arriba, como en el texto de C, harían falta dos: el de salida y el de volver.
+
+En C hay un tercer bucle, `do … while`, que da la primera vuelta sin preguntar y comprueba al final. Es lo que ha dejado el compilador, un `do … while` con un `if` delante. Cuando sabe que habrá al menos una vuelta, quita también el `if`.
 
 La de `for` no hace falta copiarla, porque sus bytes son exactamente los mismos:
 
@@ -398,7 +422,7 @@ La instrucción que hace el trabajo es `jmpq *0x402008(,%rdi,8)`. El asterisco a
 
 Los ocho primeros bytes son otra cosa. Desde `402008` están las direcciones, con el byte de menos peso delante (<C id="bytes-y-texto">El orden de los bytes y el texto</C>). La primera, `34114000 00000000`, es `0x401134`, y ahí está en el listado de arriba el `lea` que suma los dos números, el `case 0`. La del `case 6` es la séptima, `5d114000`, y en `0x40115d` empiezan las tres líneas que terminan en `shlq`.
 
-Mira otra vez la única comparación, `cmpl $0x7, %edi` y `ja`. `orden` es un `int`, con signo, y aun así el salto es el de los números sin signo. Es un truco. Si `orden` fuera −3, leído sin signo sería un número enorme, mayor que 7, y saltaría al `default` como los demás que se salen. Con una comparación se comprueban las dos puntas. El manual de RISC-V recomienda hacer lo mismo para vigilar los límites de un array <F id="riscv-2026-isa-spec" en="§2.1.5.2" />.
+Mira otra vez la única comparación, `cmpl $0x7, %edi` y `ja`. `orden` es un `int`, con signo, y aun así el salto es el de los números sin signo. Es un truco. Si `orden` fuera −3, leído sin signo sería un número enorme, mayor que 7, y saltaría al `default` como los demás que se salen. Con una comparación se comprueban las dos puntas. El manual de RISC-V propone lo mismo para vigilar los límites de un array <F id="riscv-2026-isa-spec" en="§2.1.5.2" />.
 
 Una tabla solo compensa si los casos están juntos. Con los casos 1, 40, 900, 5000 y 70 000 haría falta una de setenta mil direcciones, casi todas repetidas, y el compilador vuelve a las comparaciones:
 
@@ -426,17 +450,17 @@ Ahora compara `estante` en las tres máquinas. En x86-64 es `movsbq`, que copia 
 
 <Salida ejemplo="leer-ensamblador/direcciones" paso="riscv" />
 
-`lbu` carga un byte y rellena con ceros, igual que el `ldrb` de AArch64. El código fuente es el mismo y el resultado no: si `estante` vale 200, la función devuelve 200 en un Arm y −56 en un x86-64. C no dice si un `char` a secas lleva signo. <Epi c="abi">En AArch64 es un byte sin signo</Epi> <F id="arm-2026-aapcs64" en="§10.1.1, tabla 3" />, y <Epi c="abi">en x86-64 es con signo</Epi> <F id="system-v-2025-amd64-psabi" en="figura 3.1" />. Quien guarde números pequeños en un `char` y no letras, que escriba `signed char` o `unsigned char`.
+`lbu` carga un byte y rellena con ceros, igual que el `ldrb` de AArch64. El código fuente es el mismo y el resultado no: si `estante` vale 200, la función devuelve 200 en un Arm con Linux y −56 en un x86-64. C no dice si un `char` a secas lleva signo. <Epi c="abi">La ABI de Arm dice que es un byte sin signo</Epi> <F id="arm-2026-aapcs64" en="§10.1.1, tabla 3" />, y <Epi c="abi">la de x86-64, que lo lleva</Epi> <F id="system-v-2025-amd64-psabi" en="figura 3.1" />. Ni siquiera basta con saber el procesador. En los Mac con Arm y en Windows para Arm lleva signo, y ahí Clang escribe `ldrsb`. Quien guarde números pequeños en un `char` y no letras, que escriba `signed char` o `unsigned char`.
 
 ## Sin optimizar, cada variable vive en la memoria
 
 <Desarrolla tema="sin-optimizar-y-optimizado" />
 
-Todos los listados de este capítulo salían de `-O1` o de `-O2`. Si compilas sin pedir nada, sale otra cosa. Pasa el cursor por cada línea del bucle y mira en qué se convierte con `-O0` y con `-O2`:
+Todos los listados de este capítulo salían de `-O1` o de `-O2`. Si compilas sin pedir nada, sale otra cosa. Recorre el bucle línea a línea y mira en qué se convierte con `-O0` y con `-O2`:
 
 <RayosX id="rx-bucle-for" />
 
-Con `-O0`, el compilador le da a cada variable un sitio en la memoria. `s` está en `-0x10(%rbp)` e `i` en `-0x8(%rbp)`, y para cada operación las trae a un registro, hace la cuenta y las devuelve. (`rbp` marca dónde está la zona de memoria de la función, que es asunto de <C id="llamadas-y-pila">Llamar y volver</C>.) Parece torpe y tiene un motivo: si paras el programa entre dos líneas con un depurador, cada variable está en su sitio con su valor, y puedes hasta cambiarla.
+Con `-O0`, el compilador le da a cada variable un sitio en la memoria. `s` está en `-0x10(%rbp)` e `i` en `-0x8(%rbp)`, y cada operación va a buscarlas allí y las deja allí. Hasta la suma de `s` se hace en la propia memoria. (`rbp` marca dónde está la zona de memoria de la función, que es asunto de <C id="llamadas-y-pila">Llamar y volver</C>.) Parece torpe y tiene un motivo: si paras el programa entre dos líneas con un depurador, cada variable está en su sitio con su valor, y puedes hasta cambiarla.
 
 Con `-O2`, las variables viven en registros, y algunas en ninguna parte. La `i` ha desaparecido. En su lugar, el puntero avanza de ocho en ocho hasta llegar al final, que se calculó una vez antes de empezar.
 
@@ -454,7 +478,9 @@ Lo más directo es pedírselo al compilador. `gcc -O2 -S programa.c` escribe `pr
 
 Si el programa ya está compilado, `objdump -d programa` lo desensambla y da las direcciones y los bytes, aunque no tengas el código fuente. Con `-S` mete entre medias las líneas de C, siempre que se compilara con `-g`.
 
-Y si solo quieres probar algo corto, en godbolt.org está Compiler Explorer. Escribes a la izquierda y ves el ensamblador a la derecha, con cada línea del mismo color que sus instrucciones, y puedes comparar muchos compiladores a la vez.
+Y si solo quieres probar algo corto, en godbolt.org está Compiler Explorer. Escribes a la izquierda y ves el ensamblador a la derecha, con cada línea del mismo color que sus instrucciones, y puedes comparar muchos compiladores a la vez. Si los registros salen sin `%`, está puesta la sintaxis de Intel, que se quita en el menú *Output*.
+
+En Ubuntu te encontrarás además un `endbr64` al principio de casi todas las funciones y algún `notrack jmp`. Son parte de una defensa contra los saltos a sitios inesperados, y no cambian lo que calcula el programa. Los listados de GCC de este capítulo se han compilado con `-fcf-protection=none`, que los quita.
 
 Hay que saber que un desensamblador también adorna. Este es un trozo de RISC-V:
 
@@ -484,15 +510,16 @@ Con esto y una tabla delante se puede leer casi cualquier listado de los que sal
 | Desplazar | `shlq`, `shrq`, `sarq` | `lsl`, `lsr`, `asr` | `sll`, `srl`, `sra` |
 | Poner a cero | `xorl %eax, %eax` | `mov x0, xzr` | `li a0, 0` |
 | Comparar y saltar si es menor | `cmpq` y `jl` | `cmp` y `b.lt` | `blt` |
+| Saltar si es cero | `testq` y `je` | `cbz` | `beqz` |
 | Saltar siempre | `jmp` | `b` | `j` |
 | Elegir sin saltar | `cmovg` | `csel` | no está en la básica |
 | Llamar y volver | `callq`, `retq` | `bl`, `ret` | `jal`, `ret` |
 
 </Comparativa>
 
-Un listado de los nuestros se lee mejor en este orden. Busca las etiquetas y dibuja a dónde va cada salto. Separa los que van hacia atrás, que son los bucles. Averigua qué hay en cada registro al entrar, empezando por los argumentos. Y solo entonces ve línea a línea por el trozo que te interesa.
+Un listado de los nuestros se lee mejor en este orden. Busca las etiquetas y dibuja a dónde va cada salto. Separa los que van hacia atrás, que casi siempre son los bucles. Averigua qué hay en cada registro al entrar, empezando por los argumentos: `rdi`, `rsi`, `rdx`, y así. Y solo entonces ve línea a línea por el trozo que te interesa.
 
-Si quieres probar con programas tuyos, el laboratorio del núcleo ejecuta RISC-V instrucción a instrucción y enseña los registros y la memoria. Escribe el que quieras. La tubería que se ve por debajo se explica en <C id="segmentacion">Cinco a la vez</C>, y por ahora puedes no hacerle caso.
+Falta seguir un bucle de RISC-V. El laboratorio del núcleo ejecuta programas instrucción a instrucción y enseña los registros y la memoria, y trae puesto uno que suma cuatro números. Mira solo dos registros: `t0` cuenta las vueltas que quedan y `a0` lleva la suma. Antes de cada `bnez`, di si va a volver a `bucle`. Después cambia el programa o escribe el tuyo. La tubería que se ve por debajo se explica en <C id="segmentacion">La cadena de montaje</C>, y por ahora puedes no hacerle caso.
 
 <Laboratorio id="lab02" escena="canal/libre" />
 
@@ -589,7 +616,7 @@ Con `rdi` = −1 y `rsi` = 1 salta `ja` y no `jg`. Al revés, con `rdi` = 1 y `r
 
 <Ejercicio id="busca-la-tabla" titulo="Encuentra la tabla" tipo="codigo">
 
-Escribe un `switch` con ocho casos seguidos, del 0 al 7, que llamen cada uno a una función distinta. Compílalo con `gcc -O1 -fno-pie -no-pie` y encuentra la tabla de saltos con `objdump -d` y `objdump -s -j .rodata`. Después quita el `case 3` y vuelve a mirar. Por último, separa los casos de cien en cien.
+Escribe un `switch` con ocho casos seguidos, del 0 al 7, que llamen cada uno a una función distinta. Compílalo con `gcc -O1 -fno-pie -no-pie -fcf-protection=none` y encuentra la tabla de saltos con `objdump -d` y `objdump -s -j .rodata`. Después quita el `case 3` y vuelve a mirar. Por último, separa los casos de cien en cien.
 
 <Pista>
 
@@ -623,7 +650,7 @@ El `cmov` calcula siempre las dos cosas. El salto se ahorra una, si acierta.
 
 Con una de cada mil fuera, el salto se acierta casi siempre y sale prácticamente gratis, así que no hay motivo para el `cmov`. Con la mitad al azar, el salto falla una de cada dos veces, y ya has visto que eso cuesta varias veces más que toda la cuenta. Ahí conviene el `cmov`, o el cero que se suma en su lugar.
 
-Si la energía cuesta cincuenta ciclos, la respuesta del segundo caso puede cambiar. Con `cmov` hay que calcularla para todas, y se tira la mitad del trabajo: unos 25 ciclos de más por partícula. Un fallo cuesta casi veinte en este Ryzen y ocurre la mitad de las veces, unos 9. Gana el salto.
+Si la energía cuesta cincuenta ciclos, la respuesta del segundo caso puede cambiar. Con `cmov` hay que calcularla para todas, y se tira la mitad del trabajo: unos 25 ciclos de más por partícula. Un fallo cuesta casi veinte en este Ryzen y ocurre la mitad de las veces, unos 9. Gana el salto. La cuenta supone que las energías se calculan una detrás de otra. Si el procesador puede empezar varias a la vez, calcular de más sale más barato, y por eso hay que medirlo.
 
 Para comprobarlo hay que medir con datos como los de verdad. Si pruebas con el array ordenado, o con pocas partículas repetidas muchas veces, el procesador se aprende el patrón y la medida no te dirá nada de tu programa.
 

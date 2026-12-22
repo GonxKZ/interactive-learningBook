@@ -9,7 +9,7 @@ export default definirTermino({
   definicion:
     '[[instruccion|Instrucción]] que cambia el [[contador-de-programa|contador de programa]] si se cumple una condición y, si no, deja que se siga por la instrucción siguiente.',
   frontera:
-    'En x86-64 y en AArch64 la condición se lee de unas [[bandera|banderas]] que puso otra instrucción. En RISC-V el propio salto compara dos registros. La condición suele ser la contraria de la que hay en el `if`, porque dice cuándo saltarse el bloque.',
+    'En x86-64, y casi siempre en AArch64, la condición se lee de unas [[bandera|banderas]] que puso otra instrucción. En RISC-V el propio salto compara dos registros. La condición suele ser la contraria de la que hay en el `if`, porque dice cuándo saltarse el bloque.',
   falsosAmigos: [
     {
       palabra: 'jump',
@@ -23,7 +23,7 @@ export default definirTermino({
     {
       termino: 'bandera',
       vinculo: 'presupone',
-      explicacion: 'De ahí sale la condición en x86-64 y en AArch64.',
+      explicacion: 'De ahí sale la condición en x86-64 y casi siempre en AArch64.',
     },
     {
       termino: 'movimiento-condicional',

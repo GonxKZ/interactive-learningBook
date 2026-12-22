@@ -3,11 +3,11 @@ import type { Laboratorio } from '../nucleo/motor.ts';
 
 const portada: Laboratorio = {
   id: 'lab02',
-  titulo: 'Un núcleo por dentro',
+  titulo: 'Los núcleos y la memoria',
   resumen:
-    'Qué hace un procesador con un programa: cómo reparte el trabajo, qué adivina, qué adelanta y cuánto espera a la memoria.',
-  mesas: ['canal'],
-  previstas: ['prediccion', 'fuera-de-orden', 'cache', 'coherencia', 'orden'],
+    'Cómo reparte su trabajo un núcleo, qué adivina, de dónde saca los datos y qué pasa cuando otro núcleo quiere los mismos.',
+  mesas: ['canal', 'cache', 'coherencia'],
+  previstas: ['orden', 'prediccion', 'fuera-de-orden'],
 };
 
 export default portada;

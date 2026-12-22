@@ -6,9 +6,21 @@
  * libro como lo que escribe el lector, para que los dos lados se parezcan de la misma manera.
  */
 
-/** Sin mayúsculas, sin tildes ni diéresis; la eñe cuenta como ene y las ligaduras se separan. */
+/**
+ * Sin mayúsculas, sin tildes ni diéresis; la eñe cuenta como ene y las ligaduras se separan.
+ *
+ * Va a minúsculas, a mayúsculas y otra vez a minúsculas porque hay letras que solo así acaban siendo la misma
+ * se escriban como se escriban: «Weiß», «WEIẞ» y «WEISS» dan «weiss», y la «ı» turca, «i». La sigma griega
+ * tiene dos minúsculas, y la del final de palabra cuenta como la otra.
+ */
 export function plegar(texto: string): string {
-  return texto.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
+  return texto
+    .normalize('NFKD')
+    .toLowerCase()
+    .toUpperCase()
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replaceAll('ς', 'σ');
 }
 
 export interface Palabra {
@@ -27,10 +39,10 @@ export interface Palabra {
  */
 const PALABRA = /[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}\p{N}]+)*(?:\+\+\p{N}*|#(?![\p{L}\p{N}]))?/gu;
 
-/** «Belady's» se busca como «Belady»; «C++», como «cpp»; «C#», como «csharp». */
+/** «Belady's» y «BELADY'S» se buscan como «Belady»; «C++», como «cpp»; «C#», como «csharp». */
 function sinSignos(escrita: string): string {
   return escrita
-    .replace(/['’]s$/u, '')
+    .replace(/['’]s$/iu, '')
     .replace(/['’]/gu, '')
     .replace('++', 'pp')
     .replace(/#$/u, 'sharp');

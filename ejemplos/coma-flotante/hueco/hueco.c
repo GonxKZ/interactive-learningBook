@@ -2,7 +2,7 @@
 #include <xmmintrin.h>
 
 void probar(volatile float x, volatile float y) {
-    float resta = x - y;
+    volatile float resta = x - y;
     printf("  x != y es %d, x - y es %g, 1 / (x - y) es %g\n", x != y, resta, 1 / resta);
 }
 

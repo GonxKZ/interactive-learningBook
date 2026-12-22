@@ -3,7 +3,7 @@ import type { PiezaViva, RelacionViva } from '../../laboratorios/nucleo/motor.ts
 import { exponenteMayor, exponenteMenor, sesgoDe } from '../../numeros/formato.ts';
 import type { Bits, Formato } from '../../numeros/formato.ts';
 import { deClave } from '../../numeros/racional.ts';
-import { decimal, falloDe, finDeLaUltima, haLlegadoA, nombrar, zonaDe } from './lectura.ts';
+import { decimal, escritoDe, falloDe, finDeLaUltima, haLlegadoA, nombrar, zonaDe } from './lectura.ts';
 import type { Estado } from './lectura.ts';
 import { NOMBRE_DEL_MODO, enLaRecta } from './relato.ts';
 
@@ -14,12 +14,13 @@ export const largoDe = (formato: Formato, campo: Campo): number => (campo === 's
 
 type SinId = Omit<PiezaViva, 'id'>;
 
-function numero({ exacto, resultado, formato }: Estado): SinId {
+function numero(estado: Estado): SinId {
+  const { resultado, formato } = estado;
   const especial = resultado === null ? null : nombrar(formato, resultado.negativo, resultado.orden);
   return {
     padre: null,
     nombre: 'El número escrito',
-    valor: exacto === null ? (especial ?? 'no es un número') : decimal(deClave(exacto)),
+    valor: escritoDe(estado) ?? especial ?? 'no es un número',
     explicacion: 'Lo que se quiere guardar, con todas sus cifras. Puede que en el formato no exista.',
     partes: [],
     relaciones: [],
@@ -58,11 +59,11 @@ function ventana(estado: Estado): SinId | null {
 }
 
 function vecino(estado: Estado, cual: 'abajo' | 'arriba'): SinId | null {
-  const { vecinos, exacto, resultado, formato } = estado;
+  const { vecinos, exacto, menosCero, resultado, formato } = estado;
   if (vecinos === null) return null;
   const unico = vecinos.abajo === vecinos.arriba;
   if (unico && cual === 'arriba') return null;
-  const negativo = resultado?.negativo ?? (exacto !== null && deClave(exacto).n < 0n);
+  const negativo = resultado?.negativo ?? (menosCero || (exacto !== null && deClave(exacto).n < 0n));
   const [menor, mayor] = enLaRecta(estado, vecinos, negativo);
   const valor = cual === 'abajo' ? menor : mayor;
   const elegido = resultado !== null && nombrar(formato, negativo, resultado.orden) === valor;

@@ -4,6 +4,7 @@ import type { Modo } from '../../numeros/formato.ts';
 import { deClave, parteEntera, racional } from '../../numeros/racional.ts';
 import {
   decimal,
+  escritoDe,
   finDeLaUltima,
   limiteDelInfinito,
   masUno,
@@ -23,11 +24,12 @@ export const NOMBRE_DEL_MODO: Readonly<Record<Modo, string>> = {
 const conSigno = (entero: number): string => String(entero).replace('-', '−');
 const codigo = (texto: string): string => `\`${texto}\``;
 
-export function contarVentana({ formato, exacto }: Estado): string {
-  if (exacto === null) return 'No hay ningún número que colocar.';
+export function contarVentana(estado: Estado): string {
+  const { formato, exacto } = estado;
+  const cual = escritoDe(estado);
+  if (exacto === null || cual === null) return 'No hay ningún número que colocar.';
   const numero = deClave(exacto);
   const { clase, desde, hasta, exponente } = zonaDe(formato, numero);
-  const cual = decimal(numero);
   switch (clase) {
     case 'cero':
       return `${cual} no está en ninguna ventana. Tiene un patrón de bits para él.`;
@@ -79,9 +81,9 @@ const pasaDelMayor = ({ formato }: Estado, { arriba, abajo }: Vecinos): boolean 
   arriba !== abajo && BigInt(arriba) === ordenInfinito(formato);
 
 export function contarVecinos(estado: Estado, vecinos: Vecinos): string {
-  if (estado.exacto === null) return 'No hay ningún número que colocar.';
+  const cual = escritoDe(estado);
+  if (estado.exacto === null || cual === null) return 'No hay ningún número que colocar.';
   const numero = deClave(estado.exacto);
-  const cual = decimal(numero);
   if (vecinos.abajo === vecinos.arriba)
     return `${cual} es uno de los números del formato y no hay que elegir.`;
   const negativo = numero.n < 0n;
@@ -109,6 +111,9 @@ export function contarEleccion(
     const llega = orden === vecinos.arriba ? 'llega hasta él' : 'no llega';
     return `El límite está en ${limite}, a medio paso del ${nombrar(formato, negativo, vecinos.abajo)}. El número ${llega} y se guarda ${elegido}.`;
   }
+  // Los dos extremos del hueco acaban en 0, y mirar el último bit no decide nada.
+  if (empate && !formato.subnormales && BigInt(vecinos.abajo) === 0n)
+    return `Está a la misma distancia de los dos. Aquí se guarda el ${elegido}.`;
   if (empate)
     return `Está a la misma distancia de los dos. Gana el ${elegido}, porque su último bit es un 0.`;
   return `El más cercano es ${elegido}. El otro está más lejos.`;

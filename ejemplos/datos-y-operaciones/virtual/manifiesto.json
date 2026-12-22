@@ -1,0 +1,26 @@
+{
+  "id": "datos-y-operaciones/virtual",
+  "titulo": "La misma tabla, escrita por el compilador de C++",
+  "archivos": ["figuras.cpp", "informar.cpp"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra figuras.cpp -o figuras && ./figuras",
+      "espera": { "clase": "exito", "salida": { "contiene": "ocupa 16 bytes" } }
+    },
+    {
+      "id": "tablas",
+      "titulo": "Las tablas que ha dejado el compilador en el ejecutable",
+      "orden": "g++ -std=c++23 figuras.cpp -o figuras && nm -C figuras | grep vtable | grep -v cxxabi | cut -c18-",
+      "espera": { "clase": "exito", "salida": { "contiene": "vtable for Circulo" } }
+    },
+    {
+      "id": "llamada",
+      "titulo": "Las dos llamadas de suma, en ensamblador",
+      "orden": "g++ -std=c++23 -O2 -c informar.cpp && objdump -d -C -M intel --no-show-raw-insn informar.o | grep -B3 'call *QWORD'",
+      "espera": { "clase": "exito", "salida": { "contiene": "call" } }
+    }
+  ],
+  "determinista": true
+}

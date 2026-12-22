@@ -8,7 +8,7 @@
     {
       "id": "ejecutar",
       "titulo": "Compilar y ejecutar",
-      "orden": "gcc -std=c23 -Wall -Wextra -O2 modos.c -o modos -lm && ./modos",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -frounding-math modos.c -o modos -lm && ./modos",
       "espera": {
         "clase": "exito",
         "salida": {

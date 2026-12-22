@@ -29,6 +29,7 @@ export const mesaDelFormato: Mesa<Configuracion, Estado, Accion, Suceso> = {
     omite: [
       'Las operaciones. Aquí se guarda un número cada vez, y para sumar está la mesa de coma flotante del laboratorio de representación.',
       'Los formatos que se apartan de la norma, como el de ocho bits E4M3, que usa para números los bits del infinito.',
+      'El ajuste FTZ de los procesadores, que convierte en 0 todo lo que no llega al menor número normal. Sin subnormales, aquí se guarda el más cercano, que puede ser ese menor número.',
       'Cómo lo hace el circuito. Un procesador no tiene el valor exacto delante y le bastan unos pocos bits de más.',
     ],
     fuentes: [

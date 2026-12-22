@@ -3,10 +3,12 @@
  * resalta, las llamadas, la comparación con otra versión y cómo se comprobó. Cualquier cosa que el autor
  * escriba mal es un error con el nombre del archivo, y detiene la construcción.
  */
-import type { Evidencia } from '#aplicacion/libro/libro.ts';
+import type { EjemploComprobado, Evidencia } from '#aplicacion/libro/libro.ts';
 import type { IdEjemplo } from '#dominio/compartido/identificadores.ts';
+import type { Expectativa } from '#dominio/evidencia/evidencia.ts';
 import { fechaDe, pasosQueComprueban } from '../comprobacion.ts';
 import type { PasoComprobado } from '../comprobacion.ts';
+import { leerDiagnosticos } from '../salida/diagnosticos.ts';
 import { colorear, lenguajeDe } from './colorear.ts';
 import type { Lenguaje, LineaColoreada } from './colorear.ts';
 import { compararVersiones } from './comparar.ts';
@@ -15,6 +17,9 @@ import { anclarLlamadas, lineasResaltadas, recortar } from './fragmento.ts';
 import type { Fragmento, LineaDeFuente } from './fragmento.ts';
 import { marcar } from './marcar.ts';
 import type { TrozoMarcado } from './marcar.ts';
+import { ordenDeCompilar } from './orden.ts';
+import type { OrdenDeCompilar } from './orden.ts';
+import type { Pregunta } from './pregunta.ts';
 
 export interface PeticionDeCodigo {
   readonly ejemplo: string;
@@ -23,6 +28,11 @@ export interface PeticionDeCodigo {
   readonly resalta?: string | undefined;
   readonly llamadas?: readonly (number | string)[] | undefined;
   readonly compara?: string | undefined;
+  /**
+   * Si está, el listado no cuenta cómo acaba el programa. Lleva las preguntas sobre él que vienen después, o
+   * ninguna si lo ha pedido el autor y no se sabe qué se pregunta.
+   */
+  readonly callando?: readonly Pregunta[] | undefined;
 }
 
 export interface LineaPreparada {
@@ -49,7 +59,10 @@ export interface CodigoPreparado {
   readonly columnas: number;
   /** Lo que se copia: el trozo que se enseña (la versión nueva, si se compara), sin marcas ni sangría. */
   readonly texto: string;
+  /** Vacío si el listado no debe contar cómo acaba el programa. */
   readonly pasos: readonly PasoComprobado[];
+  /** Lo que queda entonces en el pie: con qué se compila, y nada de lo que pasa después. */
+  readonly compila: OrdenDeCompilar | null;
   readonly fecha: string;
 }
 
@@ -121,13 +134,48 @@ const letras = new Intl.Segmenter('es', { granularity: 'grapheme' });
 /** Lo que ocupa una línea en una letra de ancho fijo: un carácter con su tilde ocupa uno; un tabulador, cuatro. */
 const columnasDe = (texto: string): number => [...letras.segment(texto.replaceAll('\t', '    '))].length;
 
+const HABLA_EL_COMPILADOR: ReadonlySet<Expectativa['clase']> = new Set(['avisa', 'no-compila', 'no-enlaza']);
+
+const esElArchivo = (ruta: string, archivo: string): boolean =>
+  ruta === archivo || ruta.endsWith(`/${archivo}`);
+
+/**
+ * Las líneas de un archivo de las que se queja el compilador, si lo que se pregunta es qué dirá. Resaltar una
+ * de ellas contesta. Si se pregunta otra cosa no hay ninguna: el resalte es del autor, y el texto lo nombra.
+ */
+function lineasDelatoras(
+  { manifiesto, resultado }: EjemploComprobado,
+  archivo: string,
+  preguntas: readonly Pregunta[],
+): ReadonlySet<number> {
+  const quejas = manifiesto.pasos.filter(({ espera }) => HABLA_EL_COMPILADOR.has(espera.clase));
+  const ultimo = manifiesto.pasos.at(-1)?.id;
+  const preguntados = new Set(preguntas.flatMap(({ pasos }) => pasos.map((paso) => paso ?? ultimo)));
+  if (preguntas.length > 0 && !quejas.some(({ id }) => preguntados.has(id))) return new Set();
+  const dicho = resultado.pasos
+    .filter(({ id }) => quejas.some((paso) => paso.id === id))
+    .flatMap(({ salida, errores }) => [salida, errores]);
+  return new Set(
+    dicho
+      .flatMap((texto) => leerDiagnosticos(texto, manifiesto.archivos))
+      .filter(({ gravedad }) => gravedad !== null)
+      .flatMap(({ lineas }) => lineas)
+      .flatMap(({ propia, ubicacion }) =>
+        propia && ubicacion !== null && ubicacion.linea !== null && esElArchivo(ubicacion.archivo, archivo)
+          ? [ubicacion.linea]
+          : [],
+      ),
+  );
+}
+
 export async function prepararCodigo(
   evidencia: Evidencia,
   peticion: PeticionDeCodigo,
 ): Promise<CodigoPreparado> {
   const ejemplo = idDeEjemplo(peticion.ejemplo);
-  const { manifiesto, resultado, fuentes } = await evidencia.ejemplo(ejemplo);
-  const { archivo, region, compara } = peticion;
+  const comprobado = await evidencia.ejemplo(ejemplo);
+  const { manifiesto, resultado, fuentes } = comprobado;
+  const { archivo, region, compara, callando } = peticion;
   const comprobarArchivo = (nombre: string): void => {
     if (!fuentes.has(nombre)) {
       throw new Error(`${ejemplo} no tiene «${nombre}». Sus archivos son: ${manifiesto.archivos.join(', ')}`);
@@ -155,6 +203,8 @@ export async function prepararCodigo(
     peticion.llamadas === undefined
       ? []
       : enArchivo(archivo, () => anclarLlamadas(peticion.llamadas ?? [], nueva.fragmento));
+  const delatoras =
+    callando === undefined ? new Set<number>() : lineasDelatoras(comprobado, archivo, callando);
   const sangria = Math.min(
     sangriaComun(nueva.fragmento.lineas),
     vieja === null ? Number.POSITIVE_INFINITY : sangriaComun(vieja.fragmento.lineas),
@@ -167,7 +217,7 @@ export async function prepararCodigo(
           return {
             numero: linea.numero,
             trozos: marcar(coloresDe(nueva, linea, sangria), []),
-            resaltada: resaltadas.has(indice + 1),
+            resaltada: resaltadas.has(indice + 1) && !delatoras.has(linea.numero),
             llamada: llamada === -1 ? null : llamada + 1,
             cambio: 'igual',
           };
@@ -205,7 +255,8 @@ export async function prepararCodigo(
     digitos: String(Math.max(...lineas.map(({ numero }) => numero))).length,
     columnas: Math.max(...todas.map(columnasDe)),
     texto: `${visibles.join('\n')}\n`,
-    pasos: pasosQueComprueban(manifiesto, resultado, archivo),
+    pasos: callando === undefined ? pasosQueComprueban(manifiesto, resultado, archivo) : [],
+    compila: callando === undefined ? null : ordenDeCompilar(manifiesto, resultado, archivo, callando),
     fecha: fechaDe(resultado.ejecutado),
   };
 }

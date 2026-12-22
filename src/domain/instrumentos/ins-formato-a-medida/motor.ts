@@ -11,7 +11,8 @@ import {
   FASES,
   calcularGuardado,
   calcularVecinos,
-  decimal,
+  esCero,
+  escritoDe,
   falloDe,
   guardar,
   noPasaDeMedia,
@@ -63,14 +64,11 @@ function acotar(valor: number, menor: number, mayor: number): number {
   return Number.isNaN(valor) ? menor : Math.min(mayor, Math.max(menor, Math.round(valor)));
 }
 
-const empezar = (formato: Formato, modo: Modo, texto: string): Estado => ({
-  formato,
-  modo,
-  exacto: valorEscrito(texto),
-  fase: 'escrito',
-  vecinos: null,
-  resultado: null,
-});
+function empezar(formato: Formato, modo: Modo, texto: string): Estado {
+  const exacto = valorEscrito(texto);
+  const menosCero = esCero(exacto) && /^\s*[-−]/u.test(texto);
+  return { formato, modo, exacto, menosCero, fase: 'escrito', vecinos: null, resultado: null };
+}
 
 const iniciar = ({ exponente, fraccion, subnormales, modo, valor }: Configuracion): Estado =>
   empezar(
@@ -102,7 +100,7 @@ function avanzar(estado: Estado): Paso {
   const numero = deClave(estado.exacto);
   const fase = FASES[FASES.indexOf(estado.fase) + 1] ?? 'guardado';
   const vecinos = estado.vecinos ?? calcularVecinos(estado.formato, numero);
-  const guardado = estado.resultado ?? calcularGuardado(estado.formato, numero, estado.modo);
+  const guardado = estado.resultado ?? calcularGuardado(estado, numero);
   const seguir = (cambios: Partial<Estado>, tipo: Suceso['tipo'], texto: string): Paso =>
     dar(estado, { ...estado, fase, ...cambios }, tipo, texto);
   switch (fase) {
@@ -130,6 +128,7 @@ function yaGuardado(estado: Estado, guardado: Guardado): Estado {
   return {
     ...estado,
     exacto,
+    menosCero: esCero(exacto) && guardado.negativo,
     fase: 'guardado',
     vecinos: { abajo: guardado.orden, arriba: guardado.orden },
     resultado: guardado,
@@ -185,7 +184,7 @@ function reducir(estado: Estado, accion: Accion): Paso {
     case 'escribir': {
       const nuevo = empezar(estado.formato, estado.modo, accion.texto);
       if (nuevo.exacto === null) return noProcede(estado, SIN_NUMERO);
-      const texto = `Ahora el número es ${decimal(deClave(nuevo.exacto))}. Falta guardarlo.`;
+      const texto = `Ahora el número es ${escritoDe(nuevo) ?? ''}. Falta guardarlo.`;
       return dar(estado, nuevo, 'escribe', texto);
     }
     case 'vecino':

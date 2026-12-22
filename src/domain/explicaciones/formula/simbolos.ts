@@ -203,7 +203,7 @@ export function cambiarSimbolos(
       while (todos[inicio - 1]?.clase === 'espacio') inicio -= 1;
       return todos
         .slice(inicio, fin)
-        .flatMap(({ base }) => base)
+        .flatMap(({ base }) => base.filter((parte) => typeof parte === 'string'))
         .join('');
     };
     let texto = '';

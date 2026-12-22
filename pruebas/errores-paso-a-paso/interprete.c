@@ -11,6 +11,9 @@
  * Cada programa se ejecuta en un proceso hijo, que sale de este antes de que nadie haya usado el
  * montón. Así todos empiezan con el montón vacío, en la misma dirección y con la misma clave en las
  * listas de libres. Este proceso no puede llamar a nada que pida memoria, y por eso escribe con write.
+ *
+ * La orden «i» tampoco llama a puts, que la primera vez pide a malloc el búfer de stdout. Hace lo mismo que
+ * un programa que empieza con setvbuf(stdout, NULL, _IONBF, 0), y así son los del instrumento.
  */
 #include <malloc.h>
 #include <signal.h>

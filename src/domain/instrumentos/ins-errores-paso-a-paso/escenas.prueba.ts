@@ -4,7 +4,8 @@ import type { IdEscena } from './escenas.ts';
 import { leerTexto, octetosDe } from './glibc.ts';
 import { balance, comparten, ejecutar, perdidos } from './maquina.ts';
 import type { Estado } from './maquina.ts';
-import { textoDe } from './programa.ts';
+import { porQueNoVale, textoDe } from './programa.ts';
+import type { Programa } from './programa.ts';
 
 const correr = (id: IdEscena): readonly Estado[] => ejecutar(escena(id).programa, ENTORNO);
 const ultimoDe = (estados: readonly Estado[]): Estado => {
@@ -62,15 +63,35 @@ describe('las escenas del capítulo', () => {
     expect(ultimoDe(estados).faltas).toMatchObject([{ clase: 'lee-sin-escribir' }]);
   });
 
-  it('la libre empieza con las seis líneas del ejercicio', () => {
+  it('la libre empieza con las seis líneas del ejercicio, y sin ningún error', () => {
     expect(textoDe(escena('libre').programa)).toEqual([
       'char *a = malloc(24);',
       'strcpy(a, "hola");',
-      'free(a);',
       'char *b = malloc(24);',
       'strcpy(b, "abracadabra");',
       'puts(a);',
+      'free(a);',
     ]);
+    const estados = correr('libre');
+    expect(salidasDe(estados)).toEqual(['hola']);
+    expect(balance(estados)).toEqual({ falta: null, sintoma: null });
+  });
+
+  it('con esas seis líneas hay cuatro órdenes en los que `puts(a)` enseña lo de `b`', () => {
+    const ordenes = (quedan: Programa): readonly Programa[] =>
+      quedan.length === 0
+        ? [[]]
+        : quedan.flatMap((una, i) => ordenes(quedan.toSpliced(i, 1)).map((resto) => [una, ...resto]));
+    const leenLoDeB = ordenes(escena('libre').programa)
+      .filter((programa) => porQueNoVale(programa) === null)
+      .filter((programa) => salidasDe(ejecutar(programa, ENTORNO)).includes('abracadabra'));
+    expect(leenLoDeB.map((programa) => textoDe(programa).indexOf('strcpy(a, "hola");') + 1)).toEqual([
+      2, 3, 4, 6,
+    ]);
+    for (const programa of leenLoDeB) {
+      const texto = textoDe(programa);
+      expect(texto.indexOf('free(a);')).toBeLessThan(texto.indexOf('char *b = malloc(24);'));
+    }
   });
 
   it('ninguna pierde un bloque sin querer', () => {

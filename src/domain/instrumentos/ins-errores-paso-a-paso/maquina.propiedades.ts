@@ -25,6 +25,10 @@ describe('mientras el programa no comete ninguna falta', () => {
     for (const estado of mientrasEsCorrecto(estados)) expect(comparten(estado)).toEqual([]);
   });
 
+  test.prop([ejecuciones])('ninguna instrucción alcanza bytes de otro objeto', (estados) => {
+    for (const { ajenos } of mientrasEsCorrecto(estados)) expect(ajenos).toEqual([]);
+  });
+
   test.prop([ejecuciones])('cada bloque conserva delante su tamaño', (estados) => {
     for (const { monton, objetos } of mientrasEsCorrecto(estados)) {
       for (const { en, bytes } of objetos) {

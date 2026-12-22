@@ -122,7 +122,7 @@ export const ESCENAS: readonly [Escena, ...Escena[]] = [
     id: 'dos-veces',
     titulo: 'El segundo free',
     invitacion:
-      'Mira los bytes 8 a 15 del bloque cada vez que cambia de manos. Quita el `malloc` de `clave` y glibc detectará la segunda liberación.',
+      'Mira los bytes 8 a 15 del bloque cada vez que cambia de manos. Quita las líneas 3, 4 y 8, las que nombran `clave`, y glibc detectará la segunda liberación.',
     programa: DOS_VECES,
     fotogramas: [2, 3, 5, 7],
     contra: {
@@ -146,16 +146,16 @@ export const ESCENAS: readonly [Escena, ...Escena[]] = [
     id: 'libre',
     titulo: 'Libre',
     invitacion:
-      'Cambia de sitio las instrucciones, quita alguna o cambia los tamaños. Busca un orden en el que `puts(a)` enseñe lo que escribió `b`.',
+      'Este programa está bien. Cambia de sitio las instrucciones hasta que `puts(a)` enseñe lo que escribió `b`. También puedes quitar alguna o cambiar los tamaños.',
     programa: [
       pedir('a', 24),
       copiar('a', 'hola'),
-      liberar('a'),
       pedir('b', 24),
       copiar('b', 'abracadabra'),
       imprimir('a'),
+      liberar('a'),
     ],
-    fotogramas: [3, 5],
+    fotogramas: [4, 6],
   },
 ];
 

@@ -48,3 +48,50 @@ export function textoDe(programa: Programa): readonly string[] {
     }
   });
 }
+
+/* Los programas que puede escribir quien lee. */
+
+const NOMBRE = /^[A-Za-z_]\w*$/u;
+
+/** Las palabras que C se reserva y las funciones que usa el propio programa. */
+const RESERVADAS: ReadonlySet<string> = new Set(
+  `alignas alignof auto bool break case char const constexpr continue default do double else enum extern false float
+  for goto if inline int long nullptr register restrict return short signed sizeof static static_assert struct switch
+  thread_local true typedef typeof typeof_unqual union unsigned void volatile while malloc free strcpy puts main`.split(
+    /\s+/u,
+  ),
+);
+
+/** Lo que tiene de malo una línea para el compilador, o `null` si la acepta. */
+function defectoDe(instruccion: Instruccion, declarados: ReadonlySet<string>): string | null {
+  const [recibe, usa] =
+    instruccion.clase === 'pedir'
+      ? [instruccion.en, null]
+      : instruccion.clase === 'apuntar'
+        ? [instruccion.en, instruccion.a]
+        : [null, instruccion.clase === 'copiar' ? instruccion.en : instruccion.que];
+  if (recibe !== null && (!NOMBRE.test(recibe) || RESERVADAS.has(recibe))) {
+    return `«${recibe}» no puede ser el nombre de una variable`;
+  }
+  if (usa !== null && !declarados.has(usa))
+    return `usa \`${usa}\`, que no está declarado en ninguna línea anterior`;
+  if (instruccion.clase === 'pedir' && !(Number.isSafeInteger(instruccion.bytes) && instruccion.bytes >= 0)) {
+    return 'pide un número de bytes que no es entero o es negativo';
+  }
+  if (instruccion.clase === 'copiar' && /[\n\r\0]/u.test(instruccion.texto)) {
+    return 'el texto tiene un salto de línea o un cero en medio';
+  }
+  return null;
+}
+
+/** Por qué no se puede ejecutar un programa, o `null` si compila. Tener errores de memoria no es un motivo. */
+export function porQueNoVale(programa: Programa): string | null {
+  if (programa.length === 0) return 'El programa no tiene ninguna línea.';
+  const declarados = new Set<string>();
+  for (const [indice, instruccion] of programa.entries()) {
+    const defecto = defectoDe(instruccion, declarados);
+    if (defecto !== null) return `La línea ${String(indice + 1)} no compila: ${defecto}.`;
+    if (instruccion.clase === 'pedir' || instruccion.clase === 'apuntar') declarados.add(instruccion.en);
+  }
+  return null;
+}

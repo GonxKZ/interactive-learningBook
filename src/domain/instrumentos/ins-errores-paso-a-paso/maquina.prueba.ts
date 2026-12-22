@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { balance, comparten, ejecutar, perdidos } from './maquina.ts';
+import { balance, comparten, ejecutar, perdidos, rotura } from './maquina.ts';
 import type { Estado } from './maquina.ts';
 import { apuntar, copiar, imprimir, liberar, pedir } from './programa.ts';
 import type { Programa } from './programa.ts';
@@ -28,6 +28,77 @@ describe('un programa correcto', () => {
     expect(salidaDe(estados)).toEqual(['hola']);
     expect(ultimo(estados).objetos).toMatchObject([{ variable: 'a', bytes: 24, nace: 1, muere: 4 }]);
     expect(balance(estados)).toEqual({ falta: null, sintoma: null });
+  });
+});
+
+/** A quién ha alcanzado cada instrucción sin ir con él: el paso, la variable con la que se pidió y los bytes. */
+const ajenosDe = (estados: readonly Estado[]) =>
+  estados.flatMap(({ paso, ajenos, objetos }) =>
+    ajenos.map(({ objeto, bytes }) => [paso, objetos[objeto]?.variable, bytes]),
+  );
+
+describe('a quién alcanza una instrucción que no iba con él', () => {
+  it('escribir de más llega al vecino cuando pasa de su cabecera', () => {
+    const con = (letras: number) => correr(pedir('a', 24), pedir('b', 24), copiar('a', 'x'.repeat(letras)));
+    // Entre los dos bloques hay ocho bytes de cabecera, y el último que se copia es el cero.
+    expect(ajenosDe(con(31))).toEqual([]);
+    expect(ajenosDe(con(32))).toEqual([[3, 'b', 1]]);
+    expect(ajenosDe(con(70))).toEqual([[3, 'b', 24]]);
+  });
+
+  it('leer de más también', () => {
+    const estados = correr(
+      pedir('a', 24),
+      pedir('b', 24),
+      copiar('b', 'secreto'),
+      copiar('a', 'x'.repeat(32)),
+      copiar('b', 'secreto'),
+      imprimir('a'),
+    );
+    expect(ajenosDe(estados)).toEqual([
+      [4, 'b', 1],
+      [6, 'b', 8],
+    ]);
+  });
+
+  it('por un puntero colgante se llega al dueño nuevo, para escribir, para leer y para quitárselo', () => {
+    const hasta = [pedir('a', 24), liberar('a'), pedir('b', 24), copiar('b', 'hola')];
+    expect(ajenosDe(correr(...hasta, copiar('a', 'zas')))).toEqual([[5, 'b', 4]]);
+    expect(ajenosDe(correr(...hasta, imprimir('a')))).toEqual([[5, 'b', 5]]);
+    expect(ajenosDe(correr(...hasta, liberar('a')))).toEqual([[5, 'b', 24]]);
+  });
+
+  it('si glibc para el programa antes de liberar, nadie se queda sin su bloque', () => {
+    const estados = correr(pedir('a', 24), liberar('a'), liberar('a'));
+    expect(ultimo(estados).fin).toMatchObject({ clase: 'aborta' });
+    expect(ajenosDe(estados)).toEqual([]);
+  });
+
+  it('un bloque que se entrega por segunda vez alcanza al que ya lo tenía', () => {
+    const estados = correr(pedir('a', 24), liberar('a'), pedir('b', 24), liberar('a'), pedir('c', 24));
+    expect(ajenosDe(estados)).toEqual([
+      [4, 'b', 24],
+      [5, 'b', 24],
+    ]);
+  });
+});
+
+describe('desde cuándo no vale lo que diga C', () => {
+  it('desde la primera falta', () => {
+    const estados = correr(
+      pedir('a', 8),
+      copiar('a', 'x'.repeat(8)),
+      copiar('a', 'y'.repeat(9)),
+      liberar('a'),
+    );
+    expect(rotura(estados)).toBe(2);
+    expect(rotura(estados.slice(0, 2))).toBeNull();
+  });
+
+  it('leer lo que nadie ha escrito no cuenta, porque un char admite cualquier valor', () => {
+    const estados = correr(pedir('a', 8), imprimir('a'));
+    expect(faltasDe(estados)).toEqual([[2, 'lee-sin-escribir', 1]]);
+    expect(rotura(estados)).toBeNull();
   });
 });
 

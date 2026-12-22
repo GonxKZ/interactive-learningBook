@@ -4,13 +4,20 @@
  */
 import { registrar } from '../../laboratorios/nucleo/motor.ts';
 import { haCambiado } from '../../laboratorios/nucleo/motor.ts';
-import type { Escenario, Mesa, Motor, PiezaViva, Prediccion } from '../../laboratorios/nucleo/motor.ts';
+import type {
+  Escenario,
+  Mesa,
+  Motor,
+  PiezaViva,
+  Prediccion,
+  Transicion,
+} from '../../laboratorios/nucleo/motor.ts';
 import { ENTORNO, ESCENAS } from './escenas.ts';
 import type { Escena } from './escenas.ts';
 import { balance, comparten, ejecutar } from './maquina.ts';
 import type { Estado } from './maquina.ts';
 import { piezasDe } from './piezas.ts';
-import { textoDe } from './programa.ts';
+import { porQueNoVale, textoDe } from './programa.ts';
 import type { Instruccion, Programa } from './programa.ts';
 import { relatar } from './relato.ts';
 
@@ -24,10 +31,11 @@ export interface Situacion {
   readonly hechas: number;
 }
 
-/** Ejecutar una línea. Solo procede si es la siguiente. */
-export interface Accion {
-  readonly linea: number;
-}
+export type Accion =
+  /** Ejecutar una línea. Solo procede si es la siguiente. */
+  | { readonly linea: number }
+  /** Cambiar el programa por otro y volver al principio. Solo procede si compila. */
+  | { readonly programa: Programa };
 
 export type Suceso =
   | { readonly cuenta: 'c' | 'glibc'; readonly texto: string; readonly piezas: readonly string[] }
@@ -80,17 +88,35 @@ const cambiadas = (programa: Programa, linea: number): readonly string[] => {
 const esDeC = (id: string): boolean => /^(?:programa|punteros?|objetos?)\b/u.test(id);
 
 /** `malloc` y `free` los hace glibc. El resto lo hace el programa por su cuenta, también en el montón. */
-const loHaceGlibc = (instruccion: Instruccion | undefined): boolean =>
-  instruccion?.clase === 'pedir' || instruccion?.clase === 'liberar';
+const loHaceGlibc = ({ clase }: Instruccion): boolean => clase === 'pedir' || clase === 'liberar';
 
-function sucesosDe({ programa }: Situacion, linea: number, estado: Estado): readonly Suceso[] {
-  const { segunC, segunGlibc } = relatar(estado);
+function ejecutarLinea(situacion: Situacion, linea: number): Transicion<Situacion, Suceso> {
+  const { programa } = situacion;
+  const estado = estadoDe({ programa, hechas: linea });
+  const instruccion = programa[linea - 1];
+  if (estado === undefined || instruccion === undefined || linea !== siguienteLinea(situacion)) {
+    return { estado: situacion, sucesos: [{ cuenta: 'ninguna', texto: porQueNo(situacion, linea) }] };
+  }
+  const { segunC, segunGlibc } = relatar(hastaAhora(situacion), estado, instruccion);
   const piezas = cambiadas(programa, linea);
-  const deGlibc = loHaceGlibc(programa[linea - 1]) ? piezas.filter((id) => !esDeC(id)) : [];
-  return [
-    { cuenta: 'c', texto: segunC, piezas: piezas.filter((id) => !deGlibc.includes(id)) },
-    { cuenta: 'glibc', texto: segunGlibc, piezas: deGlibc },
-  ];
+  const deGlibc = loHaceGlibc(instruccion) ? piezas.filter((id) => !esDeC(id)) : [];
+  return {
+    estado: { programa, hechas: linea },
+    sucesos: [
+      { cuenta: 'c', texto: segunC, piezas: piezas.filter((id) => !deGlibc.includes(id)) },
+      { cuenta: 'glibc', texto: segunGlibc, piezas: deGlibc },
+    ],
+  };
+}
+
+function cambiarPrograma(situacion: Situacion, programa: Programa): Transicion<Situacion, Suceso> {
+  const defecto = porQueNoVale(programa);
+  return defecto === null
+    ? {
+        estado: { programa, hechas: 0 },
+        sucesos: [{ cuenta: 'ninguna', texto: 'El programa es otro, y el montón vuelve a estar vacío.' }],
+      }
+    : { estado: situacion, sucesos: [{ cuenta: 'ninguna', texto: defecto }] };
 }
 
 function porQueNo(situacion: Situacion, linea: number): string {
@@ -101,21 +127,23 @@ function porQueNo(situacion: Situacion, linea: number): string {
     : 'El programa ya ha terminado.';
 }
 
+const contarLineas = ({ length }: Programa): string =>
+  length === 1 ? '1 línea' : `${String(length)} líneas`;
+
 export const motor: Motor<Configuracion, Situacion, Accion, Suceso> = {
   id: 'ins-errores-paso-a-paso',
   iniciar: ({ programa }) => ({ programa, hechas: 0 }),
-  reducir: (situacion, { linea }) => {
-    const estado = estadoDe({ ...situacion, hechas: linea });
-    if (estado === undefined || linea !== siguienteLinea(situacion)) {
-      return { estado: situacion, sucesos: [{ cuenta: 'ninguna', texto: porQueNo(situacion, linea) }] };
-    }
-    return { estado: { ...situacion, hechas: linea }, sucesos: sucesosDe(situacion, linea, estado) };
-  },
+  reducir: (situacion, accion) =>
+    'programa' in accion
+      ? cambiarPrograma(situacion, accion.programa)
+      : ejecutarLinea(situacion, accion.linea),
   siguiente: (situacion) => {
     const linea = siguienteLinea(situacion);
     return linea === null ? null : { linea };
   },
-  describir: ({ linea }, { programa }) => {
+  describir: (accion, { programa }) => {
+    if ('programa' in accion) return `Cambia el programa por otro de ${contarLineas(accion.programa)}`;
+    const { linea } = accion;
     const codigo = textoDe(programa)[linea - 1];
     return codigo === undefined
       ? `Ejecuta la línea ${String(linea)}, que no existe`
@@ -171,7 +199,11 @@ const dondeSePara: Prediccion<Situacion> = {
   },
   explicacion: ([{ estado }]) => {
     const { falta, sintoma } = balance(hastaAhora(estado));
-    return `El error está en la línea ${String(falta)}, que pisa la cabecera de \`lema\`. Copiar letras no pasa por el asignador, así que glibc no se entera hasta que lee esa cabecera, en la ${String(sintoma)}.`;
+    if (falta === null) return 'El apodo cabe, y no hay ningún error del que enterarse.';
+    const culpa = `El error está en la línea ${String(falta)}, que pisa la cabecera de \`lema\`. Copiar letras no pasa por el asignador, así que glibc no se entera hasta que lee esa cabecera`;
+    return sintoma === null
+      ? `${culpa}. Esta vez no se entera nunca. La lee en la línea 5, y el tamaño que encuentra le vale.`
+      : `${culpa}, en la ${String(sintoma)}.`;
   },
 };
 
@@ -208,6 +240,7 @@ export const mesaDeErrores: Mesa<Configuracion, Situacion, Accion, Suceso> = {
     omite: [
       'Los bloques de más de 1040 bytes al liberarse, que glibc fusiona con sus vecinos. Si un programa llega ahí, la simulación lo dice y se para.',
       'Los bloques que glibc pide aparte con `mmap`, y ampliar el montón cuando se acaba.',
+      'El búfer de `stdout`. La primera vez que un programa corriente llama a `puts`, la biblioteca pide a `malloc` 1024 bytes si escribe en un terminal y 4096 si escribe en una tubería. Aquí todos los programas llevan delante `setvbuf(stdout, nullptr, _IONBF, 0)`, que lo quita.',
       'Los demás hilos. Con varios, cada uno tiene sus listas y hay más de una arena.',
       'Lo que haría un compilador con un programa que tiene errores. Aquí cada línea hace lo que pone.',
     ],

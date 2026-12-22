@@ -48,6 +48,12 @@ export interface Falta {
   readonly bytes: number;
 }
 
+/** Bytes de un objeto vivo que ha alcanzado una instrucción que no iba con él. */
+export interface Ajeno {
+  readonly objeto: number;
+  readonly bytes: number;
+}
+
 export interface Estado {
   /** Cuántas instrucciones se han ejecutado, contando esta. */
   readonly paso: number;
@@ -56,6 +62,8 @@ export interface Estado {
   readonly objetos: readonly Objeto[];
   /** Las faltas que ha cometido la última instrucción según las reglas de C. */
   readonly faltas: readonly Falta[];
+  /** A quién más ha alcanzado la última instrucción. En un programa sin errores, a nadie. */
+  readonly ajenos: readonly Ajeno[];
   /** Lo que ha hecho el asignador en la última instrucción. */
   readonly hechos: readonly Hecho[];
   /** Los bytes que ha escrito `puts`, o `null` si la última instrucción no imprimía. */
@@ -74,6 +82,16 @@ const SIN_VALOR: Cambio = {
 const cambiarObjeto = (objetos: readonly Objeto[], id: number, cambio: Partial<Objeto>): readonly Objeto[] =>
   objetos.map((objeto) => (objeto.id === id ? { ...objeto, ...cambio } : objeto));
 
+const vivos = ({ objetos }: Pick<Estado, 'objetos'>): readonly Objeto[] =>
+  objetos.filter(({ muere }) => muere === null);
+
+/** Los demás objetos vivos que tienen bytes en ese trozo de la memoria, y cuántos. */
+const ajenosEn = (estado: Estado, en: number, bytes: number, propio: number): readonly Ajeno[] =>
+  vivos(estado).flatMap((objeto) => {
+    const comunes = Math.min(en + bytes, objeto.en + objeto.bytes) - Math.max(en, objeto.en);
+    return objeto.id === propio || comunes <= 0 ? [] : [{ objeto: objeto.id, bytes: comunes }];
+  });
+
 function crear(estado: Estado, variable: string, bytes: number): Cambio {
   const { monton, direccion, fin, hechos } = pedir(estado.monton, bytes);
   if (direccion === null) return { monton, fin, hechos };
@@ -89,6 +107,7 @@ function crear(estado: Estado, variable: string, bytes: number): Cambio {
   return {
     monton,
     hechos,
+    ajenos: ajenosEn(estado, direccion, bytes, objeto.id),
     objetos: [...estado.objetos, objeto],
     punteros: new Map(estado.punteros).set(variable, { en: direccion, objeto: objeto.id }),
   };
@@ -102,6 +121,7 @@ function soltar(estado: Estado, puntero: Puntero, objeto: Objeto): Cambio {
     fin,
     hechos,
     faltas: repetida ? [{ clase: 'libera-otra-vez', objeto: objeto.id, bytes: 0 }] : [],
+    ajenos: fin === null ? ajenosEn(estado, objeto.en, objeto.bytes, objeto.id) : [],
     objetos: repetida ? estado.objetos : cambiarObjeto(estado.objetos, objeto.id, { muere: estado.paso + 1 }),
   };
 }
@@ -109,14 +129,16 @@ function soltar(estado: Estado, puntero: Puntero, objeto: Objeto): Cambio {
 function escribir(estado: Estado, puntero: Puntero, objeto: Objeto, texto: string): Cambio {
   const cuantos = octetosDe(texto).length;
   const monton = copiarTexto(estado.monton, puntero.en, texto, estado.paso + 1);
+  const ajenos = ajenosEn(estado, puntero.en, cuantos, objeto.id);
   if (objeto.muere !== null) {
-    return { monton, faltas: [{ clase: 'escribe-tarde', objeto: objeto.id, bytes: cuantos }] };
+    return { monton, ajenos, faltas: [{ clase: 'escribe-tarde', objeto: objeto.id, bytes: cuantos }] };
   }
   const dentro = Math.min(cuantos, objeto.bytes);
   const escritos = new Set(objeto.escritos);
   for (let byte = 0; byte < dentro; byte++) escritos.add(byte);
   return {
     monton,
+    ajenos,
     objetos: cambiarObjeto(estado.objetos, objeto.id, { escritos }),
     faltas: cuantos > dentro ? [{ clase: 'escribe-fuera', objeto: objeto.id, bytes: cuantos - dentro }] : [],
   };
@@ -134,8 +156,9 @@ function loHaPisadoOtro(monton: Monton, objeto: Objeto, byte: number): boolean {
 function leer(estado: Estado, puntero: Puntero, objeto: Objeto): Cambio {
   const { bytes: salida } = leerTexto(estado.monton, puntero.en);
   const cuantos = salida.length + 1;
+  const ajenos = ajenosEn(estado, puntero.en, cuantos, objeto.id);
   if (objeto.muere !== null) {
-    return { salida, faltas: [{ clase: 'lee-tarde', objeto: objeto.id, bytes: cuantos }] };
+    return { salida, ajenos, faltas: [{ clase: 'lee-tarde', objeto: objeto.id, bytes: cuantos }] };
   }
   const dentro = Math.min(cuantos, objeto.bytes);
   const sinEscribir = Array.from({ length: dentro }, (_, byte) => byte).filter(
@@ -144,7 +167,7 @@ function leer(estado: Estado, puntero: Puntero, objeto: Objeto): Cambio {
   const faltas: Falta[] = [];
   if (sinEscribir > 0) faltas.push({ clase: 'lee-sin-escribir', objeto: objeto.id, bytes: sinEscribir });
   if (cuantos > dentro) faltas.push({ clase: 'lee-fuera', objeto: objeto.id, bytes: cuantos - dentro });
-  return { salida, faltas };
+  return { salida, ajenos, faltas };
 }
 
 function copiarPuntero(estado: Estado, en: string, puntero: Puntero, objeto: Objeto): Cambio {
@@ -184,6 +207,7 @@ export function estadoInicial(entorno: Entorno): Estado {
     punteros: new Map(),
     objetos: [],
     faltas: [],
+    ajenos: [],
     hechos: [],
     salida: null,
     fin: null,
@@ -194,6 +218,7 @@ export function avanzar(estado: Estado, instruccion: Instruccion): Estado {
   return {
     ...estado,
     faltas: [],
+    ajenos: [],
     hechos: [],
     salida: null,
     ...cambioDe(estado, instruccion),
@@ -213,6 +238,13 @@ export function ejecutar(programa: Programa, entorno: Entorno): readonly Estado[
   return estados;
 }
 
+/**
+ * En qué paso dejó de haber garantías. Leer bytes que nadie ha escrito da un valor cualquiera, y con eso
+ * solo no se pierden las de los demás objetos.
+ */
+export const rotura = (estados: readonly Estado[]): number | null =>
+  estados.find(({ faltas }) => faltas.some(({ clase }) => clase !== 'lee-sin-escribir'))?.paso ?? null;
+
 /** En qué paso se cometió la primera falta y en cuál se dio cuenta alguien. */
 export function balance(estados: readonly Estado[]): {
   readonly falta: number | null;
@@ -222,8 +254,6 @@ export function balance(estados: readonly Estado[]): {
   const sintoma = estados.find(({ fin }) => fin !== null && fin.clase !== 'fuera-del-modelo')?.paso ?? null;
   return { falta, sintoma };
 }
-
-const vivos = ({ objetos }: Estado): readonly Objeto[] => objetos.filter(({ muere }) => muere === null);
 
 /** Los objetos vivos a los que ya no lleva ningún puntero. */
 export function perdidos(estado: Estado): readonly Objeto[] {

@@ -359,6 +359,8 @@
   .caja-papel__siguiente {
     z-index: 1;
     inline-size: 100%;
+    /* Con su raya, lo mismo que la fila que lo sustituye: en un botón la raya va por dentro. */
+    min-block-size: calc(var(--fila) + 1px);
     margin: 0;
     padding-block: 0;
     padding-inline-start: 0;

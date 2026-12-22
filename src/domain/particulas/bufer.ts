@@ -103,9 +103,9 @@ export function repartir(bufer: Bufer): void {
   const ultima = celdasPorLado - 1;
   for (let c = 0; c <= celdas; c += 1) ponerEntero(inicio, c, 0);
   for (let i = 0; i < cuantas; i += 1) {
-    // Ninguna coordenada es negativa después de rebotar, así que solo hay que acotar por arriba.
-    const cx = Math.min(ultima, Math.trunc(real(campos.x, i)));
-    const cy = Math.min(ultima, Math.trunc(real(campos.y, i)));
+    // Las que se han salido por ir demasiado deprisa cuentan en la celda de la pared, como en C.
+    const cx = Math.min(ultima, Math.max(0, Math.trunc(real(campos.x, i))));
+    const cy = Math.min(ultima, Math.max(0, Math.trunc(real(campos.y, i))));
     const c = cy * celdasPorLado + cx;
     ponerEntero(celda, i, c);
     ponerEntero(inicio, c, entero(inicio, c) + 1);

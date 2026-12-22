@@ -1,7 +1,9 @@
 ---
+/** La solución razonada de `<Ejercicio>`. Como `<Pista>`, deja una marca que el ejercicio sustituye. */
+import { dejarPieza, enBloque } from './piezas.ts';
+
+const contenido = enBloque(Astro.slots.has('default') ? await Astro.slots.render('default') : '');
+const marca = dejarPieza(Astro.locals, { clase: 'solucion', contenido });
 ---
 
-<details>
-  <summary>Solución</summary>
-  <slot />
-</details>
+{marca}

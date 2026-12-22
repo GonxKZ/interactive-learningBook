@@ -3,7 +3,7 @@
  * que ha hecho Linux con lo que hace la mesa: fallos menores y mayores, lo leído o la señal, cuánto dicen Rss
  * y Pss de cada proceso y qué páginas del archivo están en la memoria.
  */
-import { residentes, usosDeMarcos } from '#dominio/laboratorios/lab03/fallos/consultas.ts';
+import { contiene, residentes, usosDeMarcos } from '#dominio/laboratorios/lab03/fallos/consultas.ts';
 import {
   configurar,
   motorDeFallos as motor,
@@ -79,6 +79,7 @@ function leerOrden(linea: string): Orden {
       return { tipo: 'terminar', proceso: 'B' };
     case 'C':
       return { tipo: 'leer-de-fuera', archivo: ARCHIVO, pagina: Number(proceso) };
+    case undefined:
     default:
       throw new Error(`No sé leer «${linea}»`);
   }
@@ -111,16 +112,36 @@ function loQueDice(antes: EstadoDeFallos, despues: EstadoDeFallos, orden: Orden)
   const hecho = despues.hechos.length > antes.hechos.length ? despues.hechos.at(-1) : undefined;
   const leido = orden.tipo === 'leer' ? (hecho?.contenido ?? '-').replace('ceros', '0') : '-';
   // El programa de prueba sobrevive a la señal, y el de la mesa no: lo que ocupa cada uno se mira en `antes`.
-  const estado = hecho?.senal == null ? despues : antes;
+  const senal = hecho?.senal ?? null;
+  const estado = senal === null ? despues : antes;
   return [
     '=',
     despues.cuentas.menores - antes.cuentas.menores,
     despues.cuentas.mayores - antes.cuentas.mayores,
-    hecho?.senal == null ? leido : SENALES[hecho.senal],
+    senal === null ? leido : SENALES[senal],
     ...PROCESOS.flatMap((nombre) => [residentes(estado, nombre) * KIB_POR_PAGINA, pss(estado, nombre)]),
     enLaCache(estado),
   ].join(' ');
 }
+
+/**
+ * Escribir en una región privada más allá del final del archivo acaba en SIGBUS, pero antes Linux ya ha
+ * preparado la región para tener páginas propias, y el `fork` siguiente copia sus líneas. En la mesa no se ve,
+ * porque el proceso termina. Al seguir después de la señal hay que apuntarlo.
+ */
+const conLaRegionPreparada = (estado: EstadoDeFallos, proceso: string, pagina: number): EstadoDeFallos => ({
+  ...estado,
+  procesos: estado.procesos.map((uno) =>
+    uno.nombre === proceso
+      ? {
+          ...uno,
+          regiones: uno.regiones.map((region) =>
+            contiene(region, pagina) && !region.compartida ? { ...region, conPropias: true } : region,
+          ),
+        }
+      : uno,
+  ),
+});
 
 export interface Comparada {
   readonly operaciones: number;
@@ -173,6 +194,9 @@ export function comparar(secuencia: readonly string[]): Comparada {
       return cuentas([`${historia.join(' · ')}\n    Linux ${contestada}\n    mesa  ${dicho}`], false);
     }
     if (senal === null) estado = despues;
+    else if (senal === 'SIGBUS' && orden.tipo === 'escribir') {
+      estado = conLaRegionPreparada(estado, orden.proceso, orden.pagina);
+    }
   }
   return cuentas([], false);
 }

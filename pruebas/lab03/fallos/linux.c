@@ -7,8 +7,9 @@
  * Rss y Pss en /proc/<pid>/smaps para esas regiones, en los dos procesos. mincore dice qué páginas del archivo
  * están en la memoria.
  *
- *   gcc -O2 -Wall -Wextra -o linux linux.c && ./linux <semilla> <secuencias> <operaciones> <archivo>
+ *   gcc -O2 -Wall -Wextra -o linux linux.c && ./linux <semilla> <primera> <secuencias> <operaciones> <archivo>
  *
+ * Cada secuencia depende solo de la semilla y de su número, así que se puede repetir una suelta.
  * <archivo> se crea; tiene que estar en un disco (en tmpfs no hay fallos mayores). Las páginas enormes se
  * apagan con prctl. Con MADV_RANDOM, cada lectura del disco trae una sola página; lo que no se puede apagar
  * sin ser root es que Linux enchufe de paso las vecinas que ya están en la memoria (16 páginas).
@@ -174,12 +175,13 @@ typedef struct {
 } Region;
 
 int main(int argc, char **argv) {
-  if (argc != 5) return fprintf(stderr, "uso: %s <semilla> <secuencias> <operaciones> <archivo>\n", argv[0]), 2;
-  azar = strtoull(argv[1], NULL, 0);
-  long secuencias = atol(argv[2]), operaciones = atol(argv[3]);
+  if (argc != 6)
+    return fprintf(stderr, "uso: %s <semilla> <primera> <secuencias> <operaciones> <archivo>\n", argv[0]), 2;
+  uint64_t semilla = strtoull(argv[1], NULL, 0);
+  long primera = atol(argv[2]), secuencias = atol(argv[3]), operaciones = atol(argv[4]);
   if (prctl(PR_SET_THP_DISABLE, 1, 0, 0, 0)) morir("prctl");
-  archivo = open(argv[4], O_RDWR | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
-  if (archivo < 0) morir(argv[4]);
+  archivo = open(argv[5], O_RDWR | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
+  if (archivo < 0) morir(argv[5]);
   escribir_archivo();
   posix_fadvise(archivo, 0, 0, POSIX_FADV_RANDOM);
   mirilla = mmap(NULL, PAGINAS_DEL_ARCHIVO * PAGINA, PROT_READ, MAP_SHARED, archivo, 0);
@@ -193,7 +195,9 @@ int main(int argc, char **argv) {
   calentar();
 
   int sucio = 1;
-  for (long s = 0; s < secuencias; s++) {
+  for (long s = primera; s < primera + secuencias; s++) {
+    azar = semilla << 32 | (uint64_t)s;
+    azar = tirar();
     if (sucio) escribir_archivo();
     sucio = 0;
     vaciar_cache();

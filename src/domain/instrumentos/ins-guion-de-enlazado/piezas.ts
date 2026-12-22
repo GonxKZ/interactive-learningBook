@@ -162,7 +162,7 @@ const ordenados = ({ enlace, fase }: Estado): readonly Simbolo[] =>
     : enlace.simbolos.toSorted((uno, otro) => uno.valor - otro.valor || (uno.nombre < otro.nombre ? -1 : 1));
 
 /** Los nombres que se crean dentro de cada sección, según el texto del guion. */
-function nombresDeCadaSeccion({ configuracion }: Estado): ReadonlyMap<string, string> {
+export function nombresDeCadaSeccion({ configuracion }: Estado): ReadonlyMap<string, string> {
   const guion = leerGuion(configuracion.guion);
   if ('clase' in guion) return new Map();
   return new Map(
@@ -193,12 +193,21 @@ function aQueSenala(estado: Estado, { valor }: Simbolo, suya: string | undefined
   return memoria === null ? [] : [{ tipo: 'apunta', hacia: memoria, explicacion }];
 }
 
-function guionYNombres(estado: Estado): readonly PiezaViva[] {
+/** Los nombres que ha creado el enlazador, por orden de dirección, con el identificador de su pieza. */
+export function nombresConId(estado: Estado): readonly { readonly id: IdPieza; readonly simbolo: Simbolo }[] {
   const nombres = ordenados(estado);
   const ids = idsDe(
     'nombre',
     nombres.map(({ nombre }) => nombre),
   );
+  return nombres.flatMap((simbolo, i) => {
+    const id = ids[i];
+    return id === undefined ? [] : [{ id, simbolo }];
+  });
+}
+
+function guionYNombres(estado: Estado): readonly PiezaViva[] {
+  const nombres = nombresConId(estado);
   const lineas = estado.configuracion.guion.split('\n').length;
   const duenas = nombresDeCadaSeccion(estado);
   return [
@@ -214,26 +223,18 @@ function guionYNombres(estado: Estado): readonly PiezaViva[] {
         'Dice qué memorias tiene el chip y en cuál va cada sección. Los nombres los usa el arranque.',
       cifras: [medida('Ocupa', lineas === 1 ? '1 línea' : `${lineas} líneas`)],
       cita: { recurso: '06-2026-gnu-ld-linker-manual', lugar: '§3.1, p. 61' },
-      partes: ids,
+      partes: nombres.map(({ id }) => id),
       relaciones: [],
     },
-    ...nombres.flatMap((simbolo, i): readonly PiezaViva[] => {
-      const { nombre, valor } = simbolo;
-      const id = ids[i];
-      if (id === undefined) return [];
-      const explicacion = 'Un nombre y una dirección. No ocupa memoria en el chip.';
-      return [
-        {
-          id,
-          padre: 'guion',
-          nombre: `Nombre \`${nombre}\``,
-          valor: enHexadecimal(valor),
-          explicacion,
-          partes: [],
-          relaciones: aQueSenala(estado, simbolo, duenas.get(nombre)),
-        },
-      ];
-    }),
+    ...nombres.map(({ id, simbolo }): PiezaViva => ({
+      id,
+      padre: 'guion',
+      nombre: `Nombre \`${simbolo.nombre}\``,
+      valor: enHexadecimal(simbolo.valor),
+      explicacion: 'Un nombre y una dirección. No ocupa memoria en el chip.',
+      partes: [],
+      relaciones: aQueSenala(estado, simbolo, duenas.get(simbolo.nombre)),
+    })),
   ];
 }
 

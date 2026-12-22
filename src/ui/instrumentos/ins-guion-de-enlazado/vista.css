@@ -1,0 +1,583 @@
+@layer componentes {
+  /*
+   * Arriba, el ordenador: los archivos y el guion. Debajo, el chip: la flash y la SRAM, una al lado de la otra. En una
+   * hoja ancha, el ordenador a la izquierda y el chip a la derecha.
+   */
+  .enlazado {
+    /* Lo que mide un renglón. Todo lo que hay en una memoria se coloca con él. */
+    --r: 1.5rem;
+    --letra: 0.625rem;
+    /* De 0 a 1 en el último décimo del paso, que es cuando llega lo que viaja. */
+    position: relative;
+    font-size: var(--letra);
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .enlazado :is(p, ol) {
+    margin: 0;
+    padding: 0;
+  }
+
+  .enlazado :is(b, em, i) {
+    font-style: normal;
+  }
+
+  .enlazado b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .enlazado-lamina {
+    display: grid;
+    grid-template-columns: minmax(13.5rem, 1fr);
+    align-content: start;
+    gap: 6px;
+    max-block-size: var(--alto-de-dibujo);
+    scroll-padding-block: 10rem 3rem;
+  }
+
+  .enlazado[data-en-papel] .enlazado-lamina {
+    max-block-size: none;
+  }
+
+  /* — El ordenador ——————————————————————————————————————————————————————— */
+
+  /* Se queda arriba mientras se recorre el chip: de aquí sale lo que cae abajo. */
+  .enlazado-ordenador {
+    position: sticky;
+    z-index: 1;
+    inset-block-start: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    background: var(--papel-elevado);
+  }
+
+  .enlazado-archivos,
+  .enlazado-arranque {
+    display: grid;
+    grid-auto-rows: var(--r);
+    block-size: calc(3 * var(--r));
+    list-style: none;
+  }
+
+  .enlazado-archivo {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    min-inline-size: 0;
+    border-block-end: var(--trazo) solid var(--linea);
+  }
+
+  .enlazado-archivo > b {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    font-family: var(--letra-codigo);
+    line-height: 1;
+    overflow-wrap: anywhere;
+  }
+
+  /* Un trozo de papel recortado del archivo. */
+  .enlazado-trozo {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-inline-size: 1.5rem;
+    block-size: var(--r);
+    padding-inline: 4px;
+    border: 2px solid var(--papel-elevado);
+    background: var(--acento-suave);
+    background-clip: padding-box;
+    font-family: var(--letra-codigo);
+    white-space: nowrap;
+  }
+
+  /* Los datos que se copian son los que hay que seguir con la vista. */
+  .enlazado-trozo[data-de='.data'] {
+    background-color: var(--acento);
+    color: var(--sobre-acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* De `.bss` el archivo solo guarda cuánto mide: es un contorno sin nada dentro. */
+  .enlazado-trozo[data-sin-bytes] {
+    border: var(--trazo) dashed var(--linea-firme);
+    background: none;
+  }
+
+  .enlazado-trozo[data-donde='descarte'] {
+    background: none;
+    color: var(--tinta-secundaria);
+    text-decoration: line-through;
+  }
+
+  .enlazado-trozo[data-donde='olvido'] {
+    outline: var(--trazo-firme) dashed var(--tinta);
+    outline-offset: -3px;
+  }
+
+  .enlazado-arranque li {
+    display: grid;
+    grid-template-columns: 1rem minmax(0, 1fr);
+    align-items: center;
+    border-block-end: var(--trazo) solid var(--linea);
+    font-family: var(--letra-codigo);
+  }
+
+  .enlazado-arranque [data-va='pendiente'] {
+    color: var(--tinta-secundaria);
+  }
+
+  .enlazado-arranque [data-va='acaba de hacerlo'] {
+    background: var(--acento-suave);
+  }
+
+  .enlazado-arranque [data-va='se para aquí'] {
+    border-block-end: var(--trazo-firme) solid var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — El guion ————————————————————————————————————————————————————————————— */
+
+  .enlazado-guion {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    block-size: 5.5rem;
+    background: var(--papel-hundido);
+  }
+
+  .enlazado-titulo {
+    display: flex;
+    gap: 0.6em;
+    align-items: center;
+    min-block-size: 1.25rem;
+    padding-inline: 6px;
+    font-weight: var(--peso-fuerte);
+  }
+
+  .enlazado-titulo span {
+    color: var(--tinta-secundaria);
+    font-weight: var(--peso-normal);
+  }
+
+  .enlazado-lineas {
+    margin: 0;
+    padding: 0 6px;
+  }
+
+  .enlazado-linea {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5em;
+    min-block-size: 1.35em;
+    font-family: var(--letra-codigo);
+  }
+
+  .enlazado-linea code {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .enlazado-linea[data-nombre] {
+    min-block-size: 1.5rem;
+  }
+
+  .enlazado-linea[data-activa] {
+    background: var(--acento-suave);
+  }
+
+  .enlazado-linea[data-falla] {
+    background: var(--acento-suave);
+    text-decoration: underline wavy 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .enlazado-ajenos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 1em;
+    margin-block-start: 0.5em;
+    border-block-start: var(--trazo) solid var(--linea);
+    font-family: var(--letra-codigo);
+  }
+
+  .enlazado-ajenos > span:first-child {
+    flex: 1 1 100%;
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
+  }
+
+  .enlazado-ajeno {
+    display: inline-flex;
+    gap: 0.5em;
+    align-items: center;
+    min-block-size: 1.5rem;
+  }
+
+  /* En la esquina de la hoja del guion, encima de donde acaban las líneas largas. */
+  .enlazado-cambiar {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    min-inline-size: 3.5rem;
+    min-block-size: 2.75rem;
+    padding: 0 8px;
+    border: 0;
+    border-start-start-radius: 0.75rem;
+    background: var(--papel-elevado);
+    color: var(--acento);
+    font: var(--peso-fuerte) 0.75rem / 1 var(--letra-interfaz);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+
+  .enlazado:not([data-en-papel]) .enlazado-lineas:has(+ *),
+  .enlazado:has(.enlazado-cambiar) .enlazado-lineas {
+    padding-inline-end: 3.75rem;
+  }
+
+  .enlazado-editor {
+    position: absolute;
+    z-index: 50;
+    inset: 0;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 6px;
+    padding: 6px;
+    background: var(--papel-elevado);
+    font: 0.875rem / 1.3 var(--letra-interfaz);
+  }
+
+  .enlazado-editor label {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .enlazado-editor textarea {
+    box-sizing: border-box;
+    inline-size: 100%;
+    padding: 6px;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 0;
+    background: var(--papel);
+    color: var(--tinta);
+    font: 1rem / 1.4 var(--letra-codigo);
+    white-space: pre;
+    resize: none;
+  }
+
+  .enlazado-editor > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .enlazado-editor button {
+    flex: 1 1 auto;
+    min-block-size: 2.75rem;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 0;
+    background: none;
+    color: var(--tinta);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .enlazado-editor button[type='submit'] {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  /* — Las memorias ———————————————————————————————————————————————————————— */
+
+  .enlazado-memorias {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 1.125rem minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .enlazado-memoria {
+    position: relative;
+    box-sizing: border-box;
+    block-size: calc(var(--alto) * var(--r));
+    border-inline: var(--trazo-firme) solid var(--linea-firme);
+    border-block-end: var(--trazo-firme) solid var(--linea-firme);
+    background: var(--papel);
+  }
+
+  .enlazado-fuera {
+    grid-column: 1 / -1;
+    margin-block-start: 6px;
+    block-size: calc(var(--alto) * var(--r));
+  }
+
+  .enlazado-memoria[data-cual='fuera'] {
+    border-style: dashed;
+  }
+
+  .enlazado-memoria > :not(.enlazado-trozos),
+  .enlazado-trozos {
+    position: absolute;
+    inset-inline: 0;
+    box-sizing: border-box;
+    inset-block-start: calc(var(--y) * var(--r));
+    block-size: calc(var(--alto) * var(--r));
+  }
+
+  .enlazado-cabeza,
+  .enlazado-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px;
+    padding-inline: 4px;
+    white-space: nowrap;
+  }
+
+  .enlazado-cabeza {
+    background: var(--linea-firme);
+    color: var(--papel);
+  }
+
+  .enlazado-cabeza span,
+  .enlazado-direccion {
+    font-family: var(--letra-codigo);
+  }
+
+  .enlazado-seccion {
+    border-block: var(--trazo) dashed var(--linea-firme);
+    background: var(--papel-elevado);
+  }
+
+  [data-encendido] .enlazado-seccion {
+    border-block-style: solid;
+  }
+
+  .enlazado-cabecera {
+    block-size: var(--r);
+  }
+
+  .enlazado-cabecera em {
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* En estrecho se callan las cuatro cifras que comparten todas las direcciones de una memoria. */
+  .enlazado-direccion i {
+    display: none;
+  }
+
+  .enlazado-direccion::before {
+    content: '…';
+  }
+
+  .enlazado-reservado {
+    display: grid;
+    place-items: center;
+    block-size: calc(100% - var(--r));
+    color: var(--tinta-secundaria);
+  }
+
+  .enlazado-trozos {
+    display: flex;
+    align-items: stretch;
+    padding: 1px 2px;
+  }
+
+  .enlazado-trozos .enlazado-trozo {
+    flex: 1 1 auto;
+    block-size: auto;
+    padding-inline: 1px;
+    border-color: var(--papel-elevado);
+    border-width: 1px;
+  }
+
+  .enlazado-trozos .enlazado-trozo[data-sin-bytes] {
+    border-color: var(--linea-firme);
+  }
+
+  .enlazado-marca {
+    display: flex;
+    align-items: center;
+    padding-inline: 4px;
+    border-block-start: var(--trazo-firme) solid var(--acento);
+    color: var(--acento);
+    font: 0.5625rem / 1 var(--letra-codigo);
+    white-space: nowrap;
+  }
+
+  .enlazado-marca[data-encendida] {
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .enlazado-libre {
+    display: grid;
+    place-items: center;
+    color: var(--tinta-secundaria);
+  }
+
+  .enlazado-sobra {
+    display: grid;
+    place-items: center;
+    border: var(--trazo-firme) dashed var(--tinta);
+    background: var(--papel-elevado);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — Las variables ——————————————————————————————————————————————————————— */
+
+  /* Al encender, la SRAM trae ruido: nadie ha escrito ahí todavía. */
+  .enlazado-variable,
+  .enlazado-caja {
+    font-family: var(--letra-codigo);
+  }
+
+  .enlazado-variable {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: 4px;
+  }
+
+  .enlazado-caja {
+    display: grid;
+    grid-template-columns: 1.85rem repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    padding: 1px 2px;
+  }
+
+  .enlazado-caja > b {
+    grid-row: 1 / -1;
+    align-self: center;
+    font-weight: var(--peso-normal);
+  }
+
+  .enlazado-caja > span {
+    display: grid;
+    place-items: center;
+    min-inline-size: 1.5rem;
+    background: var(--acento);
+    color: var(--sobre-acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .enlazado-memoria [data-ruido] {
+    background: repeating-conic-gradient(
+        from 20deg,
+        color-mix(in oklab, var(--tinta) 26%, transparent) 0 7%,
+        transparent 0 19%
+      )
+      0 0 / 5px 7px;
+    color: var(--tinta);
+    font-weight: var(--peso-normal);
+  }
+
+  .enlazado-memoria [data-ruido] [data-valor] {
+    padding-inline: 2px;
+    background: var(--papel-elevado);
+    font-weight: var(--peso-normal);
+  }
+
+  /* — La flecha de la copia ———————————————————————————————————————————————— */
+
+  .enlazado-copia {
+    inline-size: 100%;
+    block-size: calc(var(--alto) * var(--r));
+    overflow: visible;
+  }
+
+  .enlazado-copia path {
+    fill: none;
+    stroke: var(--acento);
+    stroke-width: 2px;
+    stroke-dasharray: 3 3;
+  }
+
+  .enlazado-copia path[data-encendida] {
+    stroke-width: 3px;
+    stroke-dasharray: none;
+  }
+
+  /* — El procesador ———————————————————————————————————————————————————————— */
+
+  .enlazado-procesador {
+    position: sticky;
+    z-index: 1;
+    inset-block-end: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    align-items: center;
+    gap: 2px 0.6em;
+    box-sizing: border-box;
+    block-size: 2.75rem;
+    padding-inline: 6px;
+    border: var(--trazo-firme) solid var(--linea-firme);
+    background: var(--papel-elevado);
+  }
+
+  .enlazado-procesador[data-encendido] {
+    border-color: var(--tinta);
+  }
+
+  .enlazado-registros {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    font-family: var(--letra-codigo);
+  }
+
+  /* — En una hoja ancha ————————————————————————————————————————————————————— */
+
+  @container vista (min-width: 28rem) {
+    .enlazado {
+      --r: clamp(1.5rem, calc(var(--alto-de-dibujo) / (var(--renglones) + 0.5)), 2rem);
+      --letra: 0.75rem;
+    }
+
+    .enlazado-lamina {
+      grid-template:
+        'ordenador chip' minmax(0, 1fr)
+        'procesador chip' auto / minmax(0, 1fr) minmax(0, 1.05fr);
+      column-gap: 14px;
+    }
+
+    .enlazado-ordenador {
+      position: relative;
+      grid-area: ordenador;
+      grid-template-rows: auto minmax(8rem, 1fr);
+    }
+
+    .enlazado-guion {
+      block-size: auto;
+      min-block-size: 0;
+      contain: size;
+    }
+
+    .enlazado-memorias {
+      grid-area: chip;
+      grid-template-columns: minmax(0, 1fr) 1.75rem minmax(0, 1fr);
+    }
+
+    .enlazado-procesador {
+      position: relative;
+      grid-area: procesador;
+      block-size: 4rem;
+    }
+
+    .enlazado-marca {
+      font-size: 0.6875rem;
+    }
+  }
+}

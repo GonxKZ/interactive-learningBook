@@ -286,6 +286,50 @@
   line-gap-override: 0%;
 }
 @font-face {
+  font-family: 'Estratos Exponentes';
+  src: url('/fuentes/estratos-texto-400-nucleo.4e67e0f729.woff2') format('woff2');
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+B2-B3, U+B9;
+  ascent-override: 87.8%;
+  descent-override: 21%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Estratos Exponentes';
+  src: url('/fuentes/estratos-texto-400-signos.8df3e866f0.woff2') format('woff2');
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+2070-2071, U+2074-208E, U+2090-209C;
+  ascent-override: 87.8%;
+  descent-override: 21%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Estratos Exponentes';
+  src: url('/fuentes/estratos-texto-600-nucleo.bd7aeb5a0a.woff2') format('woff2');
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+B2-B3, U+B9;
+  ascent-override: 87.8%;
+  descent-override: 21%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Estratos Exponentes';
+  src: url('/fuentes/estratos-texto-600-signos.ac1b714a43.woff2') format('woff2');
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+2070-2071, U+2074-208E, U+2090-209C;
+  ascent-override: 87.8%;
+  descent-override: 21%;
+  line-gap-override: 0%;
+}
+@font-face {
   font-family: 'Estratos Interfaz';
   src: url('/fuentes/estratos-interfaz-400-700-europeo.a8c01e5148.woff2') format('woff2');
   font-weight: 400 700;

@@ -98,11 +98,6 @@ const tabla: TablaExplicada = {
           sinEllo: 'Si el bit cambiara, sería otra manera de hacer lo que `cli` tiene prohibido.',
           casos: [
             {
-              cuando: 'Se pone a uno el bit 0, el del acarreo',
-              pasa: 'Cambia, porque es del programa. Por eso no se puede prohibir la instrucción entera.',
-              visto: intento('popfq, bit 0 a uno           sigue, y el bit 0 vale 0x1'),
-            },
-            {
               cuando: 'Se intenta subir el IOPL, que son los bits 12 y 13',
               pasa: 'Siguen valiendo 0. Si se pudiera, `cli` dejaría de estar prohibida.',
               visto: intento('popfq, bits 12 y 13 a uno    sigue, y los bits valen 0'),
@@ -127,6 +122,11 @@ const tabla: TablaExplicada = {
               cuando: 'Pone a cero el bit 9 y lo vuelve a leer',
               pasa: 'Sigue valiendo 1.',
               visto: intento('popfq, bit 9 a cero          sigue, y el bit 9 vale 0x1'),
+            },
+            {
+              cuando: 'Pone a uno el bit 0, el del acarreo',
+              pasa: 'Cambia, porque es del programa. Por eso no se puede prohibir la instrucción entera.',
+              visto: intento('popfq, bit 0 a uno           sigue, y el bit 0 vale 0x1'),
             },
           ],
           relaciones: [
@@ -405,6 +405,7 @@ const tabla: TablaExplicada = {
               explicacion: 'Allí no hay respuesta que mirar, porque no había ninguna petición.',
             },
           ],
+          citas: [{ recurso: 'system-v-2025-amd64-psabi', lugar: 'apéndice A.2.1' }],
         },
       ],
     },

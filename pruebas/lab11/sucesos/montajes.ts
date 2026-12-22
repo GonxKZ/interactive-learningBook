@@ -105,7 +105,8 @@ const CALCULO = 5000;
 
 /**
  * Un servidor al azar, siempre el mismo para la misma semilla. Los clientes hablan por tandas, y algunos
- * mandan su petición en dos partes. Solo se evita lo que ni el propio Linux haría dos veces igual: que dos
+ * mandan su petición en dos partes. Lo que cae en el mismo instante llega en cualquier orden, también la
+ * segunda parte de uno detrás de la primera de otro. Solo se evita lo que ni el propio Linux haría dos veces igual: que dos
  * cosas largas terminen a la vez.
  */
 export function inventarMontaje(semilla: number): Montaje {
@@ -144,6 +145,10 @@ export function inventarMontaje(semilla: number): Montaje {
         calculo,
       });
     }
+  }
+  for (let i = peticiones.length - 1; i > 0; i -= 1) {
+    const [una] = peticiones.splice(tirar(0, i), 1);
+    if (una !== undefined) peticiones.push(una);
   }
   return {
     nombre: `al azar, semilla ${String(semilla)}`,

@@ -106,8 +106,8 @@ static void apuntar_respuesta(int c)
 
 static void contestar(int c)
 {
-    llamadas++;
     exigir(write(conexiones[c].servidor, "ya", 2) == 2, "write");
+    llamadas++;
     apuntar_respuesta(c);
 }
 
@@ -164,15 +164,13 @@ static atomic_int siguiente;
 static void *atender_de_una_en_una(void *nada)
 {
     (void)nada;
-    int estrena = 1;
     const int sitio = presentarse();
     for (int c; (c = atomic_fetch_add(&siguiente, 1)) < como.conexiones;) {
         struct conexion *suya = &conexiones[c];
         while (suya->pide == 0 || suya->recibidos < suya->pide) {
-            if (!estrena) llamadas++;
-            estrena = 0;
             const ssize_t r = read(suya->servidor, suya->bufer, (size_t)como.bufer);
             exigir(r > 0, "read");
+            llamadas++;
             suya->recibidos += r;
         }
         if (suya->disco > 0) dormir(suya->disco);
@@ -194,19 +192,19 @@ static void *repartir_con_epoll(void *nada)
         exigir(fcntl(conexiones[c].servidor, F_SETFL, O_NONBLOCK) == 0, "O_NONBLOCK");
         exigir(epoll_ctl(epoll, EPOLL_CTL_ADD, conexiones[c].servidor, &interes) == 0, "epoll_ctl");
     }
-    for (int estrena = 1;; estrena = 0) {
+    for (;;) {
         struct epoll_event avisos[CONEXIONES];
-        if (!estrena) llamadas++;
         const int n = epoll_wait(epoll, avisos, como.avisos, -1);
         exigir(n > 0, "epoll_wait");
+        llamadas++;
         for (int i = 0; i < n; i++) {
             const int c = avisos[i].data.fd;
             struct conexion *suya = &conexiones[c];
             ssize_t r;
             do {
-                llamadas++;
                 r = read(suya->servidor, suya->bufer, (size_t)como.bufer);
                 exigir(r > 0 || (r < 0 && errno == EAGAIN), "read");
+                llamadas++;
                 if (r > 0) suya->recibidos += r;
             } while (como.apurar && r > 0 && suya->recibidos < suya->pide);
             if (r < 0 || suya->recibidos < suya->pide) continue;
@@ -285,10 +283,10 @@ static void *repartir_con_anillo(void *nada)
     presentarse();
     abrir_anillo();
     for (int c = 0; c < como.conexiones; c++) pedir(LECTURA, c);
-    for (int estrena = 1;; estrena = 0) {
-        if (!estrena) llamadas++;
+    for (;;) {
         const long r = syscall(SYS_io_uring_enter, anillo.fd, anillo.por_entregar, 1, IORING_ENTER_GETEVENTS, NULL, 0);
         exigir(r == (long)anillo.por_entregar, "io_uring_enter");
+        llamadas++;
         anillo.por_entregar = 0;
         unsigned cabeza = *anillo.cabeza_cq;
         for (; cabeza != __atomic_load_n(anillo.cola_cq, __ATOMIC_ACQUIRE); cabeza++) {

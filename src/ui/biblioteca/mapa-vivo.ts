@@ -25,6 +25,7 @@ import { momentosDe } from '#aplicacion/biblioteca/mapa/hilo.ts';
 import { curvaDeSucesion, curvasDelHilo, repartirPorVolumen } from '#aplicacion/biblioteca/mapa/mapa.ts';
 import type { Mapa } from '#aplicacion/biblioteca/mapa/mapa.ts';
 import { cifra } from '#aplicacion/biblioteca/nombres.ts';
+import { sitioDeLaNota } from '#aplicacion/biblioteca/mapa/sitio-de-la-nota.ts';
 import type { IdCapitulo, IdRecurso } from '#dominio/compartido/identificadores.ts';
 import type { Intervalo } from '#dominio/hipergrafo/hipergrafo.ts';
 import { BuscadorDePreguntas, PreguntaElegida, PreguntaSenalada } from './buscador-de-preguntas.ts';
@@ -60,6 +61,8 @@ const ARRASTRE = 5;
 /** Hasta dónde alcanza un dedo alrededor del punto que toca, en píxeles. */
 const DEDO = 22;
 /** Aire entre dos pasos de la ficha, en píxeles. */
+/** De la hoja de una obra a su nota, el menor ancho de la nota y cada cuánto se mira por dónde va el hilo, en píxeles. */
+const NOTA = { aire: 14, minimo: 128, muestra: 4 } as const;
 const ENTRE_PASOS = 14;
 const RUMBOS: Readonly<Record<string, Rumbo>> = {
   ArrowLeft: 'izquierda',
@@ -164,7 +167,10 @@ export class MapaDeLaBiblioteca extends HTMLElement {
     );
 
     const cuerpo = this.#uno('.mapa__cuerpo');
-    const observador = new ResizeObserver(() => this.#colocarPasos());
+    const observador = new ResizeObserver(() => {
+      this.#colocarPasos();
+      this.#apartarLaNota();
+    });
     if (cuerpo !== null) observador.observe(cuerpo);
     signal.addEventListener('abort', () => observador.disconnect());
     void document.fonts.ready.then(() => this.#colocarPasos());
@@ -306,6 +312,7 @@ export class MapaDeLaBiblioteca extends HTMLElement {
     if (teniaElFoco) seccion.querySelector<HTMLElement>('h3')?.focus({ preventScroll: true });
     this.#colocarPasos();
   }
+    this.#apartarLaNota();
 
   /** Las respuestas del hilo y, de puntos, las obras que solo van delante o detrás. */
   #pintarHilo(respuestas: readonly string[], sucesiones: readonly string[] = []): void {
@@ -446,6 +453,67 @@ export class MapaDeLaBiblioteca extends HTMLElement {
       ...(nombrada.autores === '' ? [] : [nodo('span', 'mapa__nota-autores', nombrada.autores)]),
     );
   }
+    this.#apartarLaNota();
+  }
+
+  /** Si la nota es de la obra elegida, la lleva a donde menos tapa su hilo. En las demás no hay hilo que tapar. */
+  #apartarLaNota(): void {
+    const nota = this.querySelector<HTMLElement>('.mapa__nota');
+    const lienzo = this.#uno('.mapa__lienzo');
+    if (nota === null || lienzo === null || nota.hidden || this.#mapa === null) return;
+    nota.removeAttribute('data-puesta');
+    nota.style.removeProperty('--ancho-de-nota');
+    const { ids } = this.#mapa.indice.catalogo.obras;
+    if (this.#cursor === null || ids[this.#cursor] !== this.#estado?.obra) return;
+    const punto = centroDe(this.#mapa.disposicion, this.#cursor);
+    if (punto === null) return;
+
+    const filas = this.#mapa.disposicion.filas.length;
+    const { left, top, width, height } = lienzo.getBoundingClientRect();
+    const enPixeles = ({ x, y }: Punto): Punto => ({
+      x: (x / this.#anchura + 0.5) * width,
+      y: (y / filas) * height,
+    });
+    const hilo = [...this.querySelectorAll<SVGPathElement>('.mapa__hilo path')].flatMap((curva) => {
+      const largo = curva.getTotalLength();
+      const pasos = Math.max(1, Math.ceil((largo * height) / filas / NOTA.muestra));
+      return Array.from({ length: pasos + 1 }, (_, k) =>
+        enPixeles(curva.getPointAtLength((largo * k) / pasos)),
+      );
+    });
+    const rotulos = [...this.querySelectorAll('.marca__anio')].flatMap((rotulo) => {
+      const caja = rotulo.getBoundingClientRect();
+      const [izquierda, derecha, medio] = [
+        caja.left - left,
+        caja.right - left,
+        caja.top - top + caja.height / 2,
+      ];
+      return caja.width === 0
+        ? []
+        : [izquierda, (izquierda + derecha) / 2, derecha].map((x) => ({ x, y: medio }));
+    });
+    const ancho = nota.offsetWidth;
+    nota.setAttribute('data-puesta', '');
+    const sitio = sitioDeLaNota({
+      punto: enPixeles(punto),
+      evitar: [...hilo, ...rotulos],
+      lienzo: {
+        izquierda: 0,
+        derecha: width,
+        arriba: Math.max(0, -top),
+        abajo: Math.min(height, window.innerHeight - top),
+      },
+      ancho,
+      minimo: NOTA.minimo,
+      aire: NOTA.aire,
+      alto: (suyo) => {
+        nota.style.setProperty('--ancho-de-nota', `${suyo}px`);
+        return nota.offsetHeight;
+      },
+    });
+    nota.style.setProperty('--ancho-de-nota', `${sitio.ancho}px`);
+    nota.style.setProperty('--x', `${sitio.x}px`);
+    nota.style.setProperty('--y', `${sitio.y}px`);
 
   #decir(texto: string): void {
     const voz = this.querySelector<HTMLElement>('[data-voz]');

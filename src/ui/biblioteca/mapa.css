@@ -424,6 +424,18 @@
   translate: none;
 }
 
+/* La de la obra elegida: donde menos tapa su hilo, a un lado y más estrecha si hace falta. */
+.mapa__nota[data-puesta] {
+  inset-block-start: var(--y);
+  inset-inline-start: var(--x);
+  translate: none;
+}
+
+.mapa__nota[data-puesta] .mapa__nota-titulo {
+  -webkit-line-clamp: 6;
+  line-clamp: 6;
+}
+
 .mapa__nota strong {
   font-variant-numeric: tabular-nums;
 }
@@ -767,6 +779,15 @@
   background: color-mix(in oklab, var(--tinta) var(--tono-de-capa), var(--papel));
 }
 
+.mapa__cuentas {
+  grid-column: 1 / -1;
+  max-inline-size: 44rem;
+  margin: var(--e2) 0 0;
+  padding-inline: var(--e2);
+  color: var(--tinta-secundaria);
+  font-size: var(--cuerpo-nota);
+}
+
 .capa__cuenta {
   color: var(--tinta-secundaria);
   font-variant-numeric: tabular-nums;
@@ -777,15 +798,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--e4);
-}
-
-.mapa__cuentas {
-  grid-column: 1 / -1;
-  max-inline-size: 44rem;
-  margin: var(--e2) 0 0;
-  padding-inline: var(--e2);
-  color: var(--tinta-secundaria);
-  font-size: var(--cuerpo-nota);
 }
 
 .mapa__mandos:not(:focus-within),

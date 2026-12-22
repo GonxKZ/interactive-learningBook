@@ -285,7 +285,9 @@ function examinarHistoria(estado: EstadoDePrediccion): PiezaViva | null {
     termino: 'historia-de-saltos',
     valor: historiaEnLetras(ultimos(recuerdos.historia, bits), bits),
     explicacion: juntar(
-      `Los últimos ${contar(bits, 'resultado', 'resultados')} de todos los saltos, sean del que sean, con el más reciente a la derecha. S es que se tomó y N que no.`,
+      bits === 1
+        ? 'El resultado del último salto, sea el que sea. S es que se tomó y N que no.'
+        : `Los últimos ${String(bits)} resultados de todos los saltos, sean del que sean, con el más reciente a la derecha. S es que se tomó y N que no.`,
       'Lo que hace un salto depende a menudo de lo que han hecho los anteriores. Con esto el predictor puede notarlo.',
     ),
     partes: [],

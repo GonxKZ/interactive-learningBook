@@ -556,10 +556,13 @@
       position: sticky;
       inset-block-end: 0;
       container: paso / inline-size;
+      /* El sitio es para el texto: con la letra grande, los huecos no crecen. */
+      --hueco: min(var(--e2), 8px);
+      gap: var(--hueco);
       max-block-size: 60dvh;
       overflow-y: auto;
       overscroll-behavior: contain;
-      padding: var(--e3) var(--e3) 0;
+      padding: var(--hueco) min(var(--e3), 12px) 0;
       background: var(--papel);
       border-color: var(--linea-firme);
       border-block-end: 0;
@@ -577,8 +580,8 @@
       position: sticky;
       inset-block-end: 0;
       flex-wrap: nowrap;
-      margin-block-start: calc(-1 * var(--e2));
-      padding-block: var(--e2);
+      margin-block-start: calc(-1 * var(--hueco));
+      padding-block: var(--hueco);
       background: var(--papel);
       border-block-start: var(--trazo) solid var(--linea);
     }

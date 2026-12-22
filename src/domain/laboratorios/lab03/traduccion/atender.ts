@@ -34,6 +34,7 @@ import {
   mismoNivel,
   prefijoDe,
   recordadoEn,
+  recuerdanLoMismo,
 } from './tlb.ts';
 import type {
   AccesoHecho,
@@ -644,7 +645,17 @@ export function ordenEntera(estado: EstadoDeTraduccion, indice: number): Paso {
     actual = siguiente.estado;
     sucesos = [...sucesos, ...siguiente.sucesos];
   }
-  return { estado: actual, sucesos: sucesos.map((suceso) => ({ ...suceso, deUnaVez: true })) };
+  // Una excepción borra lo que el núcleo recordaba, así que lo que se apunta en este paso puede no llegar al final.
+  const seOlvida = (nucleo: number): boolean =>
+    recuerdanLoMismo(estado.nucleos[nucleo]?.niveles ?? [], actual.nucleos[nucleo]?.niveles ?? []);
+  return {
+    estado: actual,
+    sucesos: sucesos.map((suceso) =>
+      suceso.tipo === 'linea-lleva-a-tabla' && seOlvida(suceso.nucleo)
+        ? { ...suceso, recordada: false, deUnaVez: true }
+        : { ...suceso, deUnaVez: true },
+    ),
+  };
 }
 
 export function atenderAviso(estado: EstadoDeTraduccion, indice: number): Paso {

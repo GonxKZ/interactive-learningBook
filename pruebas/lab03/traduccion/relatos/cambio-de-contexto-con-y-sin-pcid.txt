@@ -13,17 +13,17 @@ Con el número son 10 y vaciando, 20. En su segundo turno, cada proceso encuentr
   La TLB pequeña del núcleo 0 no sabe dónde está la página de 0x7f3a12345678.
   La TLB grande del núcleo 0 no sabe dónde está la página de 0x7f3a12345678.
   El núcleo 0 tampoco recuerda ninguna tabla del camino: hay que empezar por la primera.
-  La línea 254 del PML4 dice que la tabla siguiente, un PDPT, está en el marco 0x1001. El procesador le enciende el bit de acceso. [cuentas, tabla-1000/linea-254, nucleo-0/niveles]
-  La línea 232 del PDPT dice que la tabla siguiente, un PD, está en el marco 0x1002. El procesador le enciende el bit de acceso. [cuentas, tabla-1001/linea-232, nucleo-0/niveles]
-  La línea 145 del PD dice que la tabla siguiente, un PT, está en el marco 0x1003. El procesador le enciende el bit de acceso. [cuentas, tabla-1002/linea-145, nucleo-0/niveles]
-  La línea 325 del PT lleva a una página de 4 KiB, en el marco 0xa00. Con el desplazamiento detrás, la dirección física es 0xa00678. La TLB lo apunta para la próxima vez. [cuentas, tabla-1003/linea-325]
+  La línea 254 de la PML4 dice que la tabla siguiente, una PDPT, está en el marco 0x1001. El procesador le enciende el bit de acceso. [cuentas, tabla-1000/linea-254, nucleo-0/niveles]
+  La línea 232 de la PDPT dice que la tabla siguiente, una PD, está en el marco 0x1002. El procesador le enciende el bit de acceso. [cuentas, tabla-1001/linea-232, nucleo-0/niveles]
+  La línea 145 de la PD dice que la tabla siguiente, una PT, está en el marco 0x1003. El procesador le enciende el bit de acceso. [cuentas, tabla-1002/linea-145, nucleo-0/niveles]
+  La línea 325 de la PT lleva a una página de 4 KiB, en el marco 0xa00. Con el desplazamiento detrás, la dirección física es 0xa00678. La TLB lo apunta para la próxima vez. [cuentas, tabla-1003/linea-325]
   El núcleo 0 lee lo que hay en 0xa00678: «x de A». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
 2. El núcleo 0 quiere leer `y` (0x7f3a12346678) (7 accesos a la RAM)
   El núcleo 0, que corre el proceso A, quiere leer `y` (0x7f3a12346678) en modo usuario.
   La TLB pequeña del núcleo 0 no sabe dónde está la página de 0x7f3a12346678.
   La TLB grande del núcleo 0 no sabe dónde está la página de 0x7f3a12346678.
-  El núcleo 0 recuerda dónde está el PT de esta dirección, en el marco 0x1003, y se ahorra leer 3 líneas. [cuentas]
-  La línea 326 del PT lleva a una página de 4 KiB, en el marco 0xa01. Con el desplazamiento detrás, la dirección física es 0xa01678. La TLB lo apunta para la próxima vez. [cuentas, tabla-1003/linea-326]
+  El núcleo 0 recuerda dónde está la PT de esta dirección, en el marco 0x1003, y se ahorra leer 3 líneas. [cuentas]
+  La línea 326 de la PT lleva a una página de 4 KiB, en el marco 0xa01. Con el desplazamiento detrás, la dirección física es 0xa01678. La TLB lo apunta para la próxima vez. [cuentas, tabla-1003/linea-326]
   El núcleo 0 lee lo que hay en 0xa01678: «y de A». Antes ha tenido que leer 1 línea de las tablas. [cuentas]
 3. El núcleo 0 deja el proceso A y pasa al proceso B (7 accesos a la RAM)
   El núcleo 0 pasa al proceso B: CR3 apunta ahora a su primera tabla, en el marco 0x1004. Se queda lo que recordaba, 2 traducciones y 3 líneas de tablas, con el número de su proceso. [nucleo-0, nucleo-0/registro]
@@ -32,17 +32,17 @@ Con el número son 10 y vaciando, 20. En su segundo turno, cada proceso encuentr
   La TLB pequeña del núcleo 0 no sabe dónde está la página de 0x7f3a12345678.
   La TLB grande del núcleo 0 no sabe dónde está la página de 0x7f3a12345678.
   El núcleo 0 tampoco recuerda ninguna tabla del camino: hay que empezar por la primera.
-  La línea 254 del PML4 dice que la tabla siguiente, un PDPT, está en el marco 0x1005. El procesador le enciende el bit de acceso. [cuentas, tabla-1004/linea-254, nucleo-0/niveles]
-  La línea 232 del PDPT dice que la tabla siguiente, un PD, está en el marco 0x1006. El procesador le enciende el bit de acceso. [cuentas, tabla-1005/linea-232, nucleo-0/niveles]
-  La línea 145 del PD dice que la tabla siguiente, un PT, está en el marco 0x1007. El procesador le enciende el bit de acceso. [cuentas, tabla-1006/linea-145, nucleo-0/niveles]
-  La línea 325 del PT lleva a una página de 4 KiB, en el marco 0xb00. Con el desplazamiento detrás, la dirección física es 0xb00678. La TLB lo apunta para la próxima vez. [cuentas, tabla-1007/linea-325]
+  La línea 254 de la PML4 dice que la tabla siguiente, una PDPT, está en el marco 0x1005. El procesador le enciende el bit de acceso. [cuentas, tabla-1004/linea-254, nucleo-0/niveles]
+  La línea 232 de la PDPT dice que la tabla siguiente, una PD, está en el marco 0x1006. El procesador le enciende el bit de acceso. [cuentas, tabla-1005/linea-232, nucleo-0/niveles]
+  La línea 145 de la PD dice que la tabla siguiente, una PT, está en el marco 0x1007. El procesador le enciende el bit de acceso. [cuentas, tabla-1006/linea-145, nucleo-0/niveles]
+  La línea 325 de la PT lleva a una página de 4 KiB, en el marco 0xb00. Con el desplazamiento detrás, la dirección física es 0xb00678. La TLB lo apunta para la próxima vez. [cuentas, tabla-1007/linea-325]
   El núcleo 0 lee lo que hay en 0xb00678: «x de B». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
 5. El núcleo 0 quiere leer `y` (0x7f3a12346678) (14 accesos a la RAM)
   El núcleo 0, que corre el proceso B, quiere leer `y` (0x7f3a12346678) en modo usuario.
   La TLB pequeña del núcleo 0 no sabe dónde está la página de 0x7f3a12346678.
   La TLB grande del núcleo 0 no sabe dónde está la página de 0x7f3a12346678.
-  El núcleo 0 recuerda dónde está el PT de esta dirección, en el marco 0x1007, y se ahorra leer 3 líneas. [cuentas]
-  La línea 326 del PT lleva a una página de 4 KiB, en el marco 0xb01. Con el desplazamiento detrás, la dirección física es 0xb01678. La TLB lo apunta para la próxima vez. [cuentas, tabla-1007/linea-326]
+  El núcleo 0 recuerda dónde está la PT de esta dirección, en el marco 0x1007, y se ahorra leer 3 líneas. [cuentas]
+  La línea 326 de la PT lleva a una página de 4 KiB, en el marco 0xb01. Con el desplazamiento detrás, la dirección física es 0xb01678. La TLB lo apunta para la próxima vez. [cuentas, tabla-1007/linea-326]
   El núcleo 0 lee lo que hay en 0xb01678: «y de B». Antes ha tenido que leer 1 línea de las tablas. [cuentas]
 6. El núcleo 0 deja el proceso B y pasa al proceso A (14 accesos a la RAM)
   El núcleo 0 pasa al proceso A: CR3 apunta ahora a su primera tabla, en el marco 0x1000. Se queda lo que recordaba, 4 traducciones y 4 líneas de tablas, con el número de su proceso. [nucleo-0, nucleo-0/registro]
@@ -70,16 +70,16 @@ Con el número son 10 y vaciando, 20. En su segundo turno, cada proceso encuentr
     (intel-2026-sdm-vol3a, §5.5.4)
     direccion/altos · Bits que sobran: 0x0
       Bits 48 a 63. El procesador no los usa para buscar. Tienen que ser todos iguales al bit que va justo detrás; si no, la dirección no es válida.
-    direccion/indice-0 · Índice en el PML4: 254
+    direccion/indice-0 · Índice en la PML4: 254
       Bits 39 a 47. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
       apunta → tabla-1004/linea-254: Es la línea que se lee con este índice.
-    direccion/indice-1 · Índice en el PDPT: 232
+    direccion/indice-1 · Índice en la PDPT: 232
       Bits 30 a 38. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
       apunta → tabla-1005/linea-232: Es la línea que se lee con este índice.
-    direccion/indice-2 · Índice en el PD: 145
+    direccion/indice-2 · Índice en la PD: 145
       Bits 21 a 29. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
       apunta → tabla-1006/linea-145: Es la línea que se lee con este índice.
-    direccion/indice-3 · Índice en el PT: 326
+    direccion/indice-3 · Índice en la PT: 326
       Bits 12 a 20. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
       apunta → tabla-1007/linea-326: Es la línea que se lee con este índice.
     direccion/desplazamiento · Desplazamiento: 1656
@@ -126,16 +126,16 @@ Con el número son 10 y vaciando, 20. En su segundo turno, cada proceso encuentr
       Guarda las últimas líneas intermedias que ha leído este núcleo. No da la traducción entera, pero permite empezar el recorrido más abajo.
       (03-paper-2010-barr-pwc-2010, §3)
       nucleo-0/niveles/nivel-2-3f9d091-2 · Direcciones de B que empiezan en 0x7f3a12200000: Marco 0x1007
-        Para esas direcciones, el recorrido puede empezar en el PT.
+        Para esas direcciones, el recorrido puede empezar en la PT.
         apunta → tabla-1007: Es la tabla en la que se puede empezar.
       nucleo-0/niveles/nivel-1-1fce8-2 · Direcciones de B que empiezan en 0x7f3a00000000: Marco 0x1006
-        Para esas direcciones, el recorrido puede empezar en el PD.
+        Para esas direcciones, el recorrido puede empezar en la PD.
         apunta → tabla-1006: Es la tabla en la que se puede empezar.
       nucleo-0/niveles/nivel-0-fe-2 · Direcciones de B que empiezan en 0x7f0000000000: Marco 0x1005
-        Para esas direcciones, el recorrido puede empezar en el PDPT.
+        Para esas direcciones, el recorrido puede empezar en la PDPT.
         apunta → tabla-1005: Es la tabla en la que se puede empezar.
       nucleo-0/niveles/nivel-2-3f9d091-1 · Direcciones de A que empiezan en 0x7f3a12200000: Marco 0x1003
-        Para esas direcciones, el recorrido puede empezar en el PT.
+        Para esas direcciones, el recorrido puede empezar en la PT.
         apunta → tabla-1003: Es la tabla en la que se puede empezar.
   tabla-1000 · PML4 de A: En el marco 0x1000, con 1 línea escrita de 512
     Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 512 GiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
@@ -347,17 +347,17 @@ Con el número son 10 y vaciando, 20. En su segundo turno, cada proceso encuentr
   La TLB pequeña del núcleo 0 no sabe dónde está la página de 0x7f3a12345678.
   La TLB grande del núcleo 0 no sabe dónde está la página de 0x7f3a12345678.
   El núcleo 0 tampoco recuerda ninguna tabla del camino: hay que empezar por la primera.
-  La línea 254 del PML4 dice que la tabla siguiente, un PDPT, está en el marco 0x1001. El procesador le enciende el bit de acceso. [cuentas, tabla-1000/linea-254, nucleo-0/niveles]
-  La línea 232 del PDPT dice que la tabla siguiente, un PD, está en el marco 0x1002. El procesador le enciende el bit de acceso. [cuentas, tabla-1001/linea-232, nucleo-0/niveles]
-  La línea 145 del PD dice que la tabla siguiente, un PT, está en el marco 0x1003. El procesador le enciende el bit de acceso. [cuentas, tabla-1002/linea-145, nucleo-0/niveles]
-  La línea 325 del PT lleva a una página de 4 KiB, en el marco 0xa00. Con el desplazamiento detrás, la dirección física es 0xa00678. La TLB lo apunta para la próxima vez. [cuentas, tabla-1003/linea-325]
+  La línea 254 de la PML4 dice que la tabla siguiente, una PDPT, está en el marco 0x1001. El procesador le enciende el bit de acceso. [cuentas, tabla-1000/linea-254, nucleo-0/niveles]
+  La línea 232 de la PDPT dice que la tabla siguiente, una PD, está en el marco 0x1002. El procesador le enciende el bit de acceso. [cuentas, tabla-1001/linea-232, nucleo-0/niveles]
+  La línea 145 de la PD dice que la tabla siguiente, una PT, está en el marco 0x1003. El procesador le enciende el bit de acceso. [cuentas, tabla-1002/linea-145, nucleo-0/niveles]
+  La línea 325 de la PT lleva a una página de 4 KiB, en el marco 0xa00. Con el desplazamiento detrás, la dirección física es 0xa00678. La TLB lo apunta para la próxima vez. [cuentas, tabla-1003/linea-325]
   El núcleo 0 lee lo que hay en 0xa00678: «x de A». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
 2. El núcleo 0 quiere leer `y` (0x7f3a12346678) (7 accesos a la RAM)
   El núcleo 0, que corre el proceso A, quiere leer `y` (0x7f3a12346678) en modo usuario.
   La TLB pequeña del núcleo 0 no sabe dónde está la página de 0x7f3a12346678.
   La TLB grande del núcleo 0 no sabe dónde está la página de 0x7f3a12346678.
-  El núcleo 0 recuerda dónde está el PT de esta dirección, en el marco 0x1003, y se ahorra leer 3 líneas. [cuentas]
-  La línea 326 del PT lleva a una página de 4 KiB, en el marco 0xa01. Con el desplazamiento detrás, la dirección física es 0xa01678. La TLB lo apunta para la próxima vez. [cuentas, tabla-1003/linea-326]
+  El núcleo 0 recuerda dónde está la PT de esta dirección, en el marco 0x1003, y se ahorra leer 3 líneas. [cuentas]
+  La línea 326 de la PT lleva a una página de 4 KiB, en el marco 0xa01. Con el desplazamiento detrás, la dirección física es 0xa01678. La TLB lo apunta para la próxima vez. [cuentas, tabla-1003/linea-326]
   El núcleo 0 lee lo que hay en 0xa01678: «y de A». Antes ha tenido que leer 1 línea de las tablas. [cuentas]
 3. El núcleo 0 deja el proceso A y pasa al proceso B (7 accesos a la RAM)
   El núcleo 0 pasa al proceso B: CR3 apunta ahora a su primera tabla, en el marco 0x1004. Olvida lo que recordaba del otro: 2 traducciones y 3 líneas de tablas. [nucleo-0, nucleo-0/registro]
@@ -366,17 +366,17 @@ Con el número son 10 y vaciando, 20. En su segundo turno, cada proceso encuentr
   La TLB pequeña del núcleo 0 no sabe dónde está la página de 0x7f3a12345678.
   La TLB grande del núcleo 0 no sabe dónde está la página de 0x7f3a12345678.
   El núcleo 0 tampoco recuerda ninguna tabla del camino: hay que empezar por la primera.
-  La línea 254 del PML4 dice que la tabla siguiente, un PDPT, está en el marco 0x1005. El procesador le enciende el bit de acceso. [cuentas, tabla-1004/linea-254, nucleo-0/niveles]
-  La línea 232 del PDPT dice que la tabla siguiente, un PD, está en el marco 0x1006. El procesador le enciende el bit de acceso. [cuentas, tabla-1005/linea-232, nucleo-0/niveles]
-  La línea 145 del PD dice que la tabla siguiente, un PT, está en el marco 0x1007. El procesador le enciende el bit de acceso. [cuentas, tabla-1006/linea-145, nucleo-0/niveles]
-  La línea 325 del PT lleva a una página de 4 KiB, en el marco 0xb00. Con el desplazamiento detrás, la dirección física es 0xb00678. La TLB lo apunta para la próxima vez. [cuentas, tabla-1007/linea-325]
+  La línea 254 de la PML4 dice que la tabla siguiente, una PDPT, está en el marco 0x1005. El procesador le enciende el bit de acceso. [cuentas, tabla-1004/linea-254, nucleo-0/niveles]
+  La línea 232 de la PDPT dice que la tabla siguiente, una PD, está en el marco 0x1006. El procesador le enciende el bit de acceso. [cuentas, tabla-1005/linea-232, nucleo-0/niveles]
+  La línea 145 de la PD dice que la tabla siguiente, una PT, está en el marco 0x1007. El procesador le enciende el bit de acceso. [cuentas, tabla-1006/linea-145, nucleo-0/niveles]
+  La línea 325 de la PT lleva a una página de 4 KiB, en el marco 0xb00. Con el desplazamiento detrás, la dirección física es 0xb00678. La TLB lo apunta para la próxima vez. [cuentas, tabla-1007/linea-325]
   El núcleo 0 lee lo que hay en 0xb00678: «x de B». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
 5. El núcleo 0 quiere leer `y` (0x7f3a12346678) (14 accesos a la RAM)
   El núcleo 0, que corre el proceso B, quiere leer `y` (0x7f3a12346678) en modo usuario.
   La TLB pequeña del núcleo 0 no sabe dónde está la página de 0x7f3a12346678.
   La TLB grande del núcleo 0 no sabe dónde está la página de 0x7f3a12346678.
-  El núcleo 0 recuerda dónde está el PT de esta dirección, en el marco 0x1007, y se ahorra leer 3 líneas. [cuentas]
-  La línea 326 del PT lleva a una página de 4 KiB, en el marco 0xb01. Con el desplazamiento detrás, la dirección física es 0xb01678. La TLB lo apunta para la próxima vez. [cuentas, tabla-1007/linea-326]
+  El núcleo 0 recuerda dónde está la PT de esta dirección, en el marco 0x1007, y se ahorra leer 3 líneas. [cuentas]
+  La línea 326 de la PT lleva a una página de 4 KiB, en el marco 0xb01. Con el desplazamiento detrás, la dirección física es 0xb01678. La TLB lo apunta para la próxima vez. [cuentas, tabla-1007/linea-326]
   El núcleo 0 lee lo que hay en 0xb01678: «y de B». Antes ha tenido que leer 1 línea de las tablas. [cuentas]
 6. El núcleo 0 deja el proceso B y pasa al proceso A (14 accesos a la RAM)
   El núcleo 0 pasa al proceso A: CR3 apunta ahora a su primera tabla, en el marco 0x1000. Olvida lo que recordaba del otro: 2 traducciones y 3 líneas de tablas. [nucleo-0, nucleo-0/registro]
@@ -385,17 +385,17 @@ Con el número son 10 y vaciando, 20. En su segundo turno, cada proceso encuentr
   La TLB pequeña del núcleo 0 no sabe dónde está la página de 0x7f3a12345678.
   La TLB grande del núcleo 0 no sabe dónde está la página de 0x7f3a12345678.
   El núcleo 0 tampoco recuerda ninguna tabla del camino: hay que empezar por la primera.
-  La línea 254 del PML4 dice que la tabla siguiente, un PDPT, está en el marco 0x1001. [cuentas, nucleo-0/niveles]
-  La línea 232 del PDPT dice que la tabla siguiente, un PD, está en el marco 0x1002. [cuentas, nucleo-0/niveles]
-  La línea 145 del PD dice que la tabla siguiente, un PT, está en el marco 0x1003. [cuentas, nucleo-0/niveles]
-  La línea 325 del PT lleva a una página de 4 KiB, en el marco 0xa00. Con el desplazamiento detrás, la dirección física es 0xa00678. La TLB lo apunta para la próxima vez. [cuentas]
+  La línea 254 de la PML4 dice que la tabla siguiente, una PDPT, está en el marco 0x1001. [cuentas, nucleo-0/niveles]
+  La línea 232 de la PDPT dice que la tabla siguiente, una PD, está en el marco 0x1002. [cuentas, nucleo-0/niveles]
+  La línea 145 de la PD dice que la tabla siguiente, una PT, está en el marco 0x1003. [cuentas, nucleo-0/niveles]
+  La línea 325 de la PT lleva a una página de 4 KiB, en el marco 0xa00. Con el desplazamiento detrás, la dirección física es 0xa00678. La TLB lo apunta para la próxima vez. [cuentas]
   El núcleo 0 lee lo que hay en 0xa00678: «x de A». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
 8. El núcleo 0 quiere leer `y` (0x7f3a12346678) (21 accesos a la RAM)
   El núcleo 0, que corre el proceso A, quiere leer `y` (0x7f3a12346678) en modo usuario.
   La TLB pequeña del núcleo 0 no sabe dónde está la página de 0x7f3a12346678.
   La TLB grande del núcleo 0 no sabe dónde está la página de 0x7f3a12346678.
-  El núcleo 0 recuerda dónde está el PT de esta dirección, en el marco 0x1003, y se ahorra leer 3 líneas. [cuentas]
-  La línea 326 del PT lleva a una página de 4 KiB, en el marco 0xa01. Con el desplazamiento detrás, la dirección física es 0xa01678. La TLB lo apunta para la próxima vez. [cuentas]
+  El núcleo 0 recuerda dónde está la PT de esta dirección, en el marco 0x1003, y se ahorra leer 3 líneas. [cuentas]
+  La línea 326 de la PT lleva a una página de 4 KiB, en el marco 0xa01. Con el desplazamiento detrás, la dirección física es 0xa01678. La TLB lo apunta para la próxima vez. [cuentas]
   El núcleo 0 lee lo que hay en 0xa01678: «y de A». Antes ha tenido que leer 1 línea de las tablas. [cuentas]
 9. El núcleo 0 deja el proceso A y pasa al proceso B (21 accesos a la RAM)
   El núcleo 0 pasa al proceso B: CR3 apunta ahora a su primera tabla, en el marco 0x1004. Olvida lo que recordaba del otro: 2 traducciones y 3 líneas de tablas. [nucleo-0, nucleo-0/registro]
@@ -404,15 +404,15 @@ Con el número son 10 y vaciando, 20. En su segundo turno, cada proceso encuentr
   La TLB pequeña del núcleo 0 no sabe dónde está la página de 0x7f3a12345678.
   La TLB grande del núcleo 0 no sabe dónde está la página de 0x7f3a12345678.
   El núcleo 0 tampoco recuerda ninguna tabla del camino: hay que empezar por la primera.
-  La línea 254 del PML4 dice que la tabla siguiente, un PDPT, está en el marco 0x1005. [cuentas, nucleo-0/niveles]
-  La línea 232 del PDPT dice que la tabla siguiente, un PD, está en el marco 0x1006. [cuentas, nucleo-0/niveles]
-  La línea 145 del PD dice que la tabla siguiente, un PT, está en el marco 0x1007. [cuentas, nucleo-0/niveles]
-  La línea 325 del PT lleva a una página de 4 KiB, en el marco 0xb00. Con el desplazamiento detrás, la dirección física es 0xb00678. La TLB lo apunta para la próxima vez. [cuentas]
+  La línea 254 de la PML4 dice que la tabla siguiente, una PDPT, está en el marco 0x1005. [cuentas, nucleo-0/niveles]
+  La línea 232 de la PDPT dice que la tabla siguiente, una PD, está en el marco 0x1006. [cuentas, nucleo-0/niveles]
+  La línea 145 de la PD dice que la tabla siguiente, una PT, está en el marco 0x1007. [cuentas, nucleo-0/niveles]
+  La línea 325 de la PT lleva a una página de 4 KiB, en el marco 0xb00. Con el desplazamiento detrás, la dirección física es 0xb00678. La TLB lo apunta para la próxima vez. [cuentas]
   El núcleo 0 lee lo que hay en 0xb00678: «x de B». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
 11. El núcleo 0 quiere leer `y` (0x7f3a12346678) (28 accesos a la RAM)
   El núcleo 0, que corre el proceso B, quiere leer `y` (0x7f3a12346678) en modo usuario.
   La TLB pequeña del núcleo 0 no sabe dónde está la página de 0x7f3a12346678.
   La TLB grande del núcleo 0 no sabe dónde está la página de 0x7f3a12346678.
-  El núcleo 0 recuerda dónde está el PT de esta dirección, en el marco 0x1007, y se ahorra leer 3 líneas. [cuentas]
-  La línea 326 del PT lleva a una página de 4 KiB, en el marco 0xb01. Con el desplazamiento detrás, la dirección física es 0xb01678. La TLB lo apunta para la próxima vez. [cuentas]
+  El núcleo 0 recuerda dónde está la PT de esta dirección, en el marco 0x1007, y se ahorra leer 3 líneas. [cuentas]
+  La línea 326 de la PT lleva a una página de 4 KiB, en el marco 0xb01. Con el desplazamiento detrás, la dirección física es 0xb01678. La TLB lo apunta para la próxima vez. [cuentas]
   El núcleo 0 lee lo que hay en 0xb01678: «y de B». Antes ha tenido que leer 1 línea de las tablas. [cuentas]

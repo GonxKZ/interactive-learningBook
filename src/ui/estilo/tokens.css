@@ -56,8 +56,11 @@
     /*
      * — Letra ———————————————————————————————————————————————————————
      * Cada familia lleva detrás su respaldo del sistema, ajustado para ocupar lo mismo (letra.css).
+     * «Estratos Signos» solo tiene el «+» de la interfaz: con el de la prosa, «C++» parecería «C + +».
      */
-    --letra-prosa: 'Estratos Texto', 'Estratos Texto respaldo', Charter, 'Bitstream Charter', Georgia, serif;
+    --letra-prosa:
+      'Estratos Signos', 'Estratos Texto', 'Estratos Texto respaldo', Charter, 'Bitstream Charter', Georgia,
+      serif;
     --letra-interfaz: 'Estratos Interfaz', 'Estratos Interfaz respaldo', 'Helvetica Neue', Arial, sans-serif;
     --letra-codigo:
       'Estratos Código', 'Estratos Código respaldo', ui-monospace, 'DejaVu Sans Mono', Menlo, Consolas,

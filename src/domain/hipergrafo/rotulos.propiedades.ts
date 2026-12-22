@@ -64,6 +64,60 @@ const escenarios = fc
     })),
   }));
 
+/**
+ * Lo encontró fast-check: a la caja le falta un escalón de la coma flotante para respetar la holgura con la
+ * marca, y su año está tan cerca que no lo gana hasta un acercamiento de un millón.
+ */
+const POR_UN_ESCALON = {
+  rotulos: [
+    {
+      id: 'r0',
+      carril: 'alto',
+      candidatos: [
+        {
+          lado: 'derecha',
+          caja: {
+            izquierda: { anio: 4.440892098500627e-22, desfase: 2.9999999999999973 },
+            derecha: { anio: 4.440892098500627e-22, desfase: 3.4999999999999973 },
+          },
+        },
+      ],
+    },
+  ] satisfies readonly Rotulo[],
+  obstaculos: [
+    { carril: 'alto', caja: { izquierda: { anio: 0, desfase: 0 }, derecha: { anio: 0, desfase: 0 } } },
+  ],
+  limites: { izquierda: { anio: 0, desfase: 0 }, derecha: { anio: 20, desfase: 4 } },
+  holgura: 2.999999999999998,
+};
+
+/** También suyo: con el número más pequeño que existe, k · año no cambia aunque k baje un poco. */
+const EL_MAS_PEQUENO = {
+  rotulos: [
+    {
+      id: 'r0',
+      carril: 'bajo',
+      candidatos: [
+        {
+          lado: 'izquierda',
+          caja: { izquierda: { anio: 0, desfase: -0.5 }, derecha: { anio: 0, desfase: 0 } },
+        },
+      ],
+    },
+  ] satisfies readonly Rotulo[],
+  obstaculos: [
+    {
+      carril: 'bajo',
+      caja: {
+        izquierda: { anio: Number.MIN_VALUE, desfase: 0 },
+        derecha: { anio: Number.MIN_VALUE, desfase: 0 },
+      },
+    },
+  ],
+  limites: { izquierda: { anio: 0, desfase: -0.5 }, derecha: { anio: 20, desfase: 0 } },
+  holgura: Number.MIN_VALUE,
+};
+
 // Todo lo que sigue se calcula a mano, punto por punto, sin pasar por el código que se prueba.
 
 const x = ({ anio, desfase }: Punto, k: number): number => k * anio + desfase;
@@ -71,6 +125,32 @@ const hueco = (a: Caja, b: Caja, k: number): number =>
   Math.max(x(b.izquierda, k) - x(a.derecha, k), x(a.izquierda, k) - x(b.derecha, k));
 /** Error de redondeo admisible: una milmillonésima del tamaño del dibujo a ese acercamiento. */
 const tolerancia = (k: number): number => 1e-9 * (100 + 20 * k);
+
+/**
+ * Si, a ese acercamiento, `p` queda a `holgura` o menos de `q`, contando como igual lo que solo se
+ * distingue por el redondeo de esa resta. Con una tolerancia fija, dos bordes diminutos siempre se tocarían.
+ */
+function llega(p: Punto, q: Punto, holgura: number, k: number): boolean {
+  const tamano = Math.abs(k * p.anio) + Math.abs(p.desfase) + Math.abs(k * q.anio) + Math.abs(q.desfase);
+  return x(p, k) - x(q, k) <= holgura + 16 * Number.EPSILON * (tamano + holgura) + 1e-300;
+}
+
+/** Si alguna de esas cajas, a esa holgura, o alguno de los límites está tocando la caja. */
+function toca(
+  { izquierda, derecha }: Caja,
+  k: number,
+  otras: readonly Caja[],
+  limites: Limites,
+  holgura: number,
+): boolean {
+  return (
+    llega(izquierda, limites.izquierda, 0, k) ||
+    llega(limites.derecha, derecha, 0, k) ||
+    otras.some(
+      (otra) => llega(otra.izquierda, derecha, holgura, k) && llega(izquierda, otra.derecha, holgura, k),
+    )
+  );
+}
 
 interface Visto {
   readonly rotulo: Rotulo;
@@ -81,10 +161,7 @@ function cajaElegida(rotulo: Rotulo, colocado: RotuloColocado | undefined): Caja
   return rotulo.candidatos.find(({ lado }) => lado === colocado?.lado)?.caja ?? null;
 }
 
-/**
- * Lo que estorba a una caja de un carril a un acercamiento, contado a mano. Con `margen` positivo se
- * perdonan los errores de redondeo; con margen cero, cualquier invasión cuenta.
- */
+/** Lo que estorba a una caja de un carril a un acercamiento, contado a mano. Se perdona hasta `margen`. */
 function estorbos(
   caja: Caja,
   carril: string,
@@ -149,26 +226,30 @@ describe('leyes de la colocación de rótulos', () => {
     },
   );
 
-  test.prop([escenarios])('ningún rótulo podría aparecer antes de lo que aparece', (escenario) => {
-    const { rotulos: lista, obstaculos: fijos, limites: bordes, holgura } = escenario;
-    const colocados = colocarRotulos(lista, fijos, bordes, holgura);
-    lista.forEach((rotulo, indice) => {
-      const colocado = colocados[indice];
-      const caja = cajaElegida(rotulo, colocado);
-      // Por encima de un millón de unidades por año, el redondeo ya no distingue un paso tan corto.
-      if (caja === null || colocado === undefined || !(colocado.desde > 0) || !(colocado.desde < 1e6)) return;
-      const k = colocado.desde * (1 - 1e-6);
-      const anteriores = lista.slice(0, indice).flatMap((otro, j): Visto[] => {
-        const suyo = colocados[j];
-        const cajaSuya = cajaElegida(otro, suyo);
-        return cajaSuya !== null && suyo !== undefined && suyo.desde <= k
-          ? [{ rotulo: otro, caja: cajaSuya }]
-          : [];
+  // La ley anterior dice que desde ahí ya no choca. Si además en ese momento toca algo que se veía, justo
+  // antes chocaba. Mirar un poco antes no sirve: a veces esa diferencia se pierde al redondear.
+  test.prop([escenarios], { examples: [[POR_UN_ESCALON], [EL_MAS_PEQUENO]] })(
+    'ningún rótulo podría aparecer antes: cuando aparece, aún toca lo que se lo impedía',
+    ({ rotulos: lista, obstaculos: fijos, limites: bordes, holgura }) => {
+      const colocados = colocarRotulos(lista, fijos, bordes, holgura);
+      lista.forEach((rotulo, indice) => {
+        const colocado = colocados[indice];
+        const caja = cajaElegida(rotulo, colocado);
+        if (caja === null || colocado === undefined) return;
+        const k = colocado.desde;
+        // Más allá, k por un año ya no cabe en un número.
+        if (!(k > 0) || !(k < 1e300)) return;
+        const yaSeVeian = lista.slice(0, indice).flatMap((otro, j): Caja[] => {
+          const suyo = colocados[j];
+          const cajaSuya = cajaElegida(otro, suyo);
+          const estaba = otro.carril === rotulo.carril && suyo !== undefined && suyo.desde < k;
+          return cajaSuya !== null && estaba ? [cajaSuya] : [];
+        });
+        const deSuCarril = fijos.filter(({ carril }) => carril === rotulo.carril).map((fijo) => fijo.caja);
+        expect(toca(caja, k, [...deSuCarril, ...yaSeVeian], bordes, holgura)).toBe(true);
       });
-      const motivos = estorbos(caja, rotulo.carril, k, anteriores, fijos, bordes, holgura, 0);
-      expect(motivos.length).toBeGreaterThan(0);
-    });
-  });
+    },
+  );
 
   test.prop([escenarios])(
     'cada rótulo va en uno de sus candidatos, o en ninguno si no tiene',

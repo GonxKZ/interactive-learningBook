@@ -1,0 +1,29 @@
+{
+  "id": "llamadas-al-sistema/puntero-malo",
+  "huella": "a8918c2e24f6e4d1fb64c159b1a3da688383425e6feac708836ca6dd60d70cd8",
+  "huellas": {
+    "manifiesto": "8f4b31bc3666ac05ed09efe12674eda9e96cd6c618c8321b31fb63c96a263b45",
+    "archivos": [
+      {
+        "nombre": "puntero.c",
+        "huella": "2099673399385d276e266a58bd26603427e86121faf056ff5ba80237affe5287"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T06:58:51.421Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -O0 puntero.c -o puntero && ./puntero",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": "primera: Bad address\nsegunda: write ha devuelto -1\n"
+    }
+  ]
+}

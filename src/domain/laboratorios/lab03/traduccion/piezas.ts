@@ -5,8 +5,9 @@
 import type { Cifra } from '#dominio/anatomia/anatomia.ts';
 import type { Cita, IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor.ts';
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { hex, tamano } from '../comun/direcciones.ts';
-import { enCifras, enumerar, unaOVarias } from '../comun/numeros.ts';
+import { enumerar, unaOVarias } from '../comun/numeros.ts';
 import { esCanonica, LINEAS_POR_TABLA, mirarLinea, tieneBit } from './arquitecturas.ts';
 import type { IdDeArquitectura, Lectura, Permisos } from './arquitecturas.ts';
 import {
@@ -50,7 +51,7 @@ const CITA_DEL_RECORRIDO: Readonly<Record<IdDeArquitectura, Cita>> = {
 /** Las cifras de la mesa salen de simular un ejemplo, no de medir una máquina. */
 const cifra = (nombre: string, valor: number): Cifra => ({
   nombre,
-  valor: enCifras(valor),
+  valor: numeroEscrito(valor),
   categoria: 'ilustracion',
 });
 

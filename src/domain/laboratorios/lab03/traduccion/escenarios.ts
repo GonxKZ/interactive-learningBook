@@ -1,7 +1,8 @@
 /** Las escenas de la mesa de traducción. Cada explicación usa las cifras que ha calculado el motor. */
 import type { Escenario, Final } from '#dominio/laboratorios/nucleo/motor.ts';
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { hex } from '../comun/direcciones.ts';
-import { enCifras, enumerar } from '../comun/numeros.ts';
+import { enumerar } from '../comun/numeros.ts';
 import { recorrer } from './consultas.ts';
 import { montar, type PaginaDeclarada } from './montar.ts';
 import type {
@@ -41,7 +42,7 @@ const cambiarA = (proceso: string): Orden => ({ tipo: 'cambiar-de-proceso', nucl
 const SIN_ATAJOS = { tlb1: 0, tlb2: 0, cacheDeNiveles: 0 };
 
 const lineasLeidas = ({ estado }: FinalDeTraduccion): number => estado.cuentas.lecturasDeTablas;
-const lineas = (cuantas: number): string => `${enCifras(cuantas)} ${cuantas === 1 ? 'línea' : 'líneas'}`;
+const lineas = (cuantas: number): string => `${numeroEscrito(cuantas)} ${cuantas === 1 ? 'línea' : 'líneas'}`;
 /** Qué línea se lee en cada tabla para la dirección que se está mirando. */
 const indices = ({ estado }: FinalDeTraduccion): readonly number[] =>
   recorrer(estado, estado.nucleos[0]?.proceso ?? '', estado.direccion).leidas.map(({ linea }) => linea);
@@ -85,7 +86,7 @@ const nueveNueveNueveNueveDoce: EscenaDeTraduccion = {
       return distintas === 4 ? 0 : distintas === 1 ? 1 : 2;
     },
     explicacion: ([deX, deY]) =>
-      `Para \`x\` se leen las líneas ${enumerar(indices(deX).map(enCifras))}; para \`y\`, las líneas ${enumerar(indices(deY).map(enCifras))}. Una página mide 4096 bytes, así que avanzar 4096 deja igual el desplazamiento y suma uno al último índice. Por eso las páginas vecinas comparten casi todo el camino.`,
+      `Para \`x\` se leen las líneas ${enumerar(indices(deX).map(numeroEscrito))}; para \`y\`, las líneas ${enumerar(indices(deY).map(numeroEscrito))}. Una página mide 4096 bytes, así que avanzar 4096 deja igual el desplazamiento y suma uno al último índice. Por eso las páginas vecinas comparten casi todo el camino.`,
   },
 };
 
@@ -123,7 +124,7 @@ const laLista = (cuantas: number, bits?: 21) =>
 /** Lee elementos de ocho bytes: 512 caben en una página. */
 const leerLista = (...posiciones: readonly number[]): readonly Orden[] =>
   posiciones.map((posicion) =>
-    acceder(LISTA + BigInt(posicion) * 8n, { variable: `lista[${enCifras(posicion)}]` }),
+    acceder(LISTA + BigInt(posicion) * 8n, { variable: `lista[${numeroEscrito(posicion)}]` }),
   );
 
 const laChuleta: EscenaDeTraduccion = {
@@ -190,7 +191,7 @@ const unaPaginaDeMas: EscenaDeTraduccion = {
     correcta: ([{ estado }]) =>
       estado.cuentas.aciertosEnTlb1 === 4 ? 0 : estado.cuentas.aciertosEnTlb1 === 0 ? 2 : 1,
     explicacion: ([cinco, cuatro]) =>
-      `Con cuatro páginas, la segunda vuelta acierta ${enCifras(cuatro.estado.cuentas.aciertosEnTlb1)} veces; con cinco, ${cinco.estado.cuentas.aciertosEnTlb1 === 0 ? 'ninguna' : enCifras(cinco.estado.cuentas.aciertosEnTlb1)}. Al llegar la quinta se olvida la primera, que es justo la que toca después. Si mides cuánto tarda un acceso según crece la lista, verás un salto brusco cuando deja de caber en la TLB.`,
+      `Con cuatro páginas, la segunda vuelta acierta ${numeroEscrito(cuatro.estado.cuentas.aciertosEnTlb1)} veces; con cinco, ${cinco.estado.cuentas.aciertosEnTlb1 === 0 ? 'ninguna' : numeroEscrito(cinco.estado.cuentas.aciertosEnTlb1)}. Al llegar la quinta se olvida la primera, que es justo la que toca después. Si mides cuánto tarda un acceso según crece la lista, verás un salto brusco cuando deja de caber en la TLB.`,
   },
 };
 
@@ -213,7 +214,7 @@ const paginasGrandes: EscenaDeTraduccion = {
     segun: 'las-dos-historias',
     correcta: ([grande]) => [3, 4, 7, 12].indexOf(lineasLeidas(grande)),
     explicacion: ([grande, pequenas]) =>
-      `Con la de 2 MiB son ${lineasLeidas(grande)}, y con las de 4 KiB, ${lineasLeidas(pequenas)}. La línea del PD lleva directamente a la página, así que sobra una tabla. Y como una sola entrada de la TLB cubre 512 veces más memoria, los otros tres números ya estaban traducidos. A cambio, el sistema operativo tiene que encontrar 2 MiB seguidos de RAM libre.`,
+      `Con la de 2 MiB son ${lineasLeidas(grande)}, y con las de 4 KiB, ${lineasLeidas(pequenas)}. La línea de la PD lleva directamente a la página, así que sobra una tabla. Y como una sola entrada de la TLB cubre 512 veces más memoria, los otros tres números ya estaban traducidos. A cambio, el sistema operativo tiene que encontrar 2 MiB seguidos de RAM libre.`,
   },
 };
 
@@ -222,7 +223,7 @@ const paginasGrandes: EscenaDeTraduccion = {
 const CON_UN_LIMITE = montar('x86-64', [
   { nombre: 'A', identificador: 1, paginas: [pagina(X, 0xabc, 'x = 42')] },
 ]);
-/** La línea 145 del PD, sin el bit de escritura. La última línea sí lo tiene. */
+/** La línea 145 de la PD, sin el bit de escritura. La última línea sí lo tiene. */
 const SIN_ESCRIBIR_EN_EL_PD = {
   ...CON_UN_LIMITE.tablas,
   [0x1002]: { 145: (CON_UN_LIMITE.tablas[0x1002]?.[145] ?? 0n) & ~2n },
@@ -233,7 +234,7 @@ const noTienesPermiso: EscenaDeTraduccion = {
   id: 'no-tienes-permiso',
   titulo: 'No tienes permiso',
   invitacion:
-    'La última línea dice que en esta página se puede escribir. La del PD, una tabla antes, dice que no. El programa lee `x` y después intenta cambiarla.',
+    'La última línea dice que en esta página se puede escribir. La de la PD, una tabla antes, dice que no. El programa lee `x` y después intenta cambiarla.',
   configuracion: configurar({
     ...CON_UN_LIMITE,
     tablas: SIN_ESCRIBIR_EN_EL_PD,
@@ -241,7 +242,7 @@ const noTienesPermiso: EscenaDeTraduccion = {
     guion: intentos,
   }),
   comparar: {
-    rotulos: ['El PD no deja escribir', 'Todas las tablas dejan'],
+    rotulos: ['La PD no deja escribir', 'Todas las tablas dejan'],
     configuracion: configurar({ ...CON_UN_LIMITE, nucleos: ['A'], guion: intentos }),
   },
   horizonte: 16,
@@ -259,7 +260,7 @@ const noTienesPermiso: EscenaDeTraduccion = {
       return leer !== null ? 2 : escribir === null ? 0 : 1;
     },
     explicacion: ([{ estado }]) =>
-      `La lectura funciona y la escritura ${estado.hechos.at(-1)?.fallo === null ? 'también' : 'no'}. En x86-64 hacen falta los permisos de todas las tablas del camino, así que el sistema operativo puede proteger 2 MiB de golpe cambiando un solo bit del PD. El procesador no decide qué hacer con el programa: avisa al sistema operativo, y es él quien lo termina o arregla la página. En RISC-V las líneas intermedias no tienen permisos y decide solo la última.`,
+      `La lectura funciona y la escritura ${estado.hechos.at(-1)?.fallo === null ? 'también' : 'no'}. En x86-64 hacen falta los permisos de todas las tablas del camino, así que el sistema operativo puede proteger 2 MiB de golpe cambiando un solo bit de la PD. El procesador no decide qué hacer con el programa: avisa al sistema operativo, y es él quien lo termina o arregla la página. En RISC-V las líneas intermedias no tienen permisos y decide solo la última.`,
   },
 };
 
@@ -484,7 +485,7 @@ const sv39DeXv6: EscenaDeTraduccion = {
     segun: 'esta-historia',
     correcta: ([final]) => ['511-511-511', '255-511-511', '255-255-255'].indexOf(indices(final).join('-')),
     explicacion: ([final]) =>
-      `Son la ${enumerar(indices(final).map(enCifras))}. La primera se queda en la mitad porque el bit 38 tiene que repetirse en todos los de arriba, y xv6 prefiere no usarlo. Solo el sistema operativo puede ejecutar esta página: el bit U de su línea está apagado.`,
+      `Son la ${enumerar(indices(final).map(numeroEscrito))}. La primera se queda en la mitad porque el bit 38 tiene que repetirse en todos los de arriba, y xv6 prefiere no usarlo. Solo el sistema operativo puede ejecutar esta página: el bit U de su línea está apagado.`,
   },
 };
 

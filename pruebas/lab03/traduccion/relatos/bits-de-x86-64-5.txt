@@ -15,7 +15,7 @@ tabla-1003/linea-418/bit-xd · Bit XD, de no ejecutar, en la línea 418 del marc
 Si cambia el bit 0: No lleva a ningún sitio (0x1004006)
 tabla-1003/linea-418/bit-p · Bit P, de presente, en la línea 418 del marco 0x1003: 0
   Bit 0. La línea no lleva a ningún sitio y usarla es un fallo de página.
-  La línea 418 del PD no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 418 de la PD no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 1: Tabla en el marco 0x1004 (0x1004005)
 tabla-1003/linea-418/bit-rw · Bit R/W, de escritura, en la línea 418 del marco 0x1003: 0
@@ -48,7 +48,7 @@ tabla-1003/linea-418/bit-ps · Bit PS, de página grande, en la línea 418 del m
   Bit 7. El recorrido acaba aquí: la línea lleva a una página grande.
 tabla-1003/linea-418/bit-g · Bit G, de global, en la línea 418 del marco 0x1003: 0
   Bit 8. La traducción es de un solo proceso.
-  La línea 418 del PD tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe #PF con el código 0xf. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 418 de la PD tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe #PF con el código 0xf. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 8: Tabla en el marco 0x1004 (0x1004107)
   El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 5 líneas de las tablas. [cuentas]
@@ -63,140 +63,140 @@ Si cambia el bit 11: Tabla en el marco 0x1004 (0x1004807)
   El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 5 líneas de las tablas. [cuentas]
 
 Si cambia el bit 12: Tabla en el marco 0x1005 (0x1005007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 13: Tabla en el marco 0x1006 (0x1006007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 14: Tabla en el marco 0x1000 (0x1000007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 15: Tabla en el marco 0x100c (0x100c007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 16: Tabla en el marco 0x1014 (0x1014007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 17: Tabla en el marco 0x1024 (0x1024007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 18: Tabla en el marco 0x1044 (0x1044007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 19: Tabla en el marco 0x1084 (0x1084007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 20: Tabla en el marco 0x1104 (0x1104007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 21: Tabla en el marco 0x1204 (0x1204007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 22: Tabla en el marco 0x1404 (0x1404007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 23: Tabla en el marco 0x1804 (0x1804007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 24: Tabla en el marco 0x4 (0x4007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 25: Tabla en el marco 0x3004 (0x3004007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 26: Tabla en el marco 0x5004 (0x5004007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 27: Tabla en el marco 0x9004 (0x9004007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 28: Tabla en el marco 0x11004 (0x11004007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 29: Tabla en el marco 0x21004 (0x21004007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 30: Tabla en el marco 0x41004 (0x41004007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 31: Tabla en el marco 0x81004 (0x81004007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 32: Tabla en el marco 0x101004 (0x101004007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 33: Tabla en el marco 0x201004 (0x201004007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 34: Tabla en el marco 0x401004 (0x401004007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 35: Tabla en el marco 0x801004 (0x801004007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 36: Tabla en el marco 0x1001004 (0x1001004007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 37: Tabla en el marco 0x2001004 (0x2001004007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 38: Tabla en el marco 0x4001004 (0x4001004007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 39: Tabla en el marco 0x8001004 (0x8001004007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 40: Tabla en el marco 0x10001004 (0x10001004007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 41: Tabla en el marco 0x20001004 (0x20001004007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 42: Tabla en el marco 0x40001004 (0x40001004007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 43: Tabla en el marco 0x80001004 (0x80001004007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 44: Tabla en el marco 0x100001004 (0x100001004007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 45: Tabla en el marco 0x200001004 (0x200001004007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 46: Tabla en el marco 0x400001004 (0x400001004007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 47: Tabla en el marco 0x800001004 (0x800001004007)
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 48: Tiene encendido un bit que tiene que estar a cero (0x1000001004007)
 tabla-1003/linea-418/bit-d · Bit D, de modificada, en la línea 418 del marco 0x1003: 0
   Bit 6. Nadie ha escrito en la página.
 tabla-1003/linea-418/bit-g · Bit G, de global, en la línea 418 del marco 0x1003: 0
   Bit 8. La traducción es de un solo proceso.
-  La línea 418 del PD tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe #PF con el código 0xf. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 418 de la PD tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe #PF con el código 0xf. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 49: Tiene encendido un bit que tiene que estar a cero (0x2000001004007)
 tabla-1003/linea-418/bit-d · Bit D, de modificada, en la línea 418 del marco 0x1003: 0
   Bit 6. Nadie ha escrito en la página.
 tabla-1003/linea-418/bit-g · Bit G, de global, en la línea 418 del marco 0x1003: 0
   Bit 8. La traducción es de un solo proceso.
-  La línea 418 del PD tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe #PF con el código 0xf. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 418 de la PD tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe #PF con el código 0xf. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 50: Tiene encendido un bit que tiene que estar a cero (0x4000001004007)
 tabla-1003/linea-418/bit-d · Bit D, de modificada, en la línea 418 del marco 0x1003: 0
   Bit 6. Nadie ha escrito en la página.
 tabla-1003/linea-418/bit-g · Bit G, de global, en la línea 418 del marco 0x1003: 0
   Bit 8. La traducción es de un solo proceso.
-  La línea 418 del PD tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe #PF con el código 0xf. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 418 de la PD tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe #PF con el código 0xf. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 51: Tiene encendido un bit que tiene que estar a cero (0x8000001004007)
 tabla-1003/linea-418/bit-d · Bit D, de modificada, en la línea 418 del marco 0x1003: 0
   Bit 6. Nadie ha escrito en la página.
 tabla-1003/linea-418/bit-g · Bit G, de global, en la línea 418 del marco 0x1003: 0
   Bit 8. La traducción es de un solo proceso.
-  La línea 418 del PD tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe #PF con el código 0xf. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 418 de la PD tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe #PF con el código 0xf. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 52: Tabla en el marco 0x1004 (0x10000001004007)
   El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 5 líneas de las tablas. [cuentas]
@@ -255,7 +255,7 @@ tabla-1004/linea-359/bit-xd · Bit XD, de no ejecutar, en la línea 359 del marc
 Si cambia el bit 0: No lleva a ningún sitio (0x8000000000abc006)
 tabla-1004/linea-359/bit-p · Bit P, de presente, en la línea 359 del marco 0x1004: 0
   Bit 0. La línea no lleva a ningún sitio y usarla es un fallo de página.
-  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 1: Página en el marco 0xabc, para leer (0x8000000000abc005)
 tabla-1004/linea-359/bit-rw · Bit R/W, de escritura, en la línea 359 del marco 0x1004: 0
@@ -411,22 +411,22 @@ Si cambia el bit 47: Página en el marco 0x800000abc, para leer y escribir (0x80
 Si cambia el bit 48: Tiene encendido un bit que tiene que estar a cero (0x8001000000abc007)
 tabla-1004/linea-359/bit-ps · Bit PS, de página grande, en la línea 359 del marco 0x1004: 0
   Bit 7. La línea lleva a la tabla siguiente.
-  La línea 359 del PT tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe #PF con el código 0xf. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe #PF con el código 0xf. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 49: Tiene encendido un bit que tiene que estar a cero (0x8002000000abc007)
 tabla-1004/linea-359/bit-ps · Bit PS, de página grande, en la línea 359 del marco 0x1004: 0
   Bit 7. La línea lleva a la tabla siguiente.
-  La línea 359 del PT tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe #PF con el código 0xf. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe #PF con el código 0xf. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 50: Tiene encendido un bit que tiene que estar a cero (0x8004000000abc007)
 tabla-1004/linea-359/bit-ps · Bit PS, de página grande, en la línea 359 del marco 0x1004: 0
   Bit 7. La línea lleva a la tabla siguiente.
-  La línea 359 del PT tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe #PF con el código 0xf. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe #PF con el código 0xf. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 51: Tiene encendido un bit que tiene que estar a cero (0x8008000000abc007)
 tabla-1004/linea-359/bit-ps · Bit PS, de página grande, en la línea 359 del marco 0x1004: 0
   Bit 7. La línea lleva a la tabla siguiente.
-  La línea 359 del PT tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe #PF con el código 0xf. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+  La línea 359 de la PT tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe #PF con el código 0xf. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 52: Página en el marco 0xabc, para leer y escribir (0x8010000000abc007)
   El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 5 líneas de las tablas. [cuentas]

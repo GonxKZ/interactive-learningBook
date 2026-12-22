@@ -58,6 +58,17 @@ export function buscarNivel(
     );
 }
 
+/** Si dos listas recuerdan las mismas líneas en el mismo orden. */
+export const recuerdanLoMismo = (
+  unas: readonly NivelRecordado[],
+  otras: readonly NivelRecordado[],
+): boolean =>
+  unas.length === otras.length &&
+  unas.every((una, posicion) => {
+    const otra = otras[posicion];
+    return otra !== undefined && mismoNivel(una)(otra);
+  });
+
 /**
  * Borra una página de un núcleo, sea global o del proceso indicado, y con ella todas las líneas intermedias
  * que recordaba de ese proceso, como INVLPG.

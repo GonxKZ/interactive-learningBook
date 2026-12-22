@@ -209,7 +209,7 @@ function mirarEnX86(linea: bigint, { pagina }: Nivel, { nx }: Reglas): Lectura {
     ejecutarEnSupervisor: !sinEjecutar,
   };
   const marco = trozo(linea, 12, BITS_FISICOS - 12);
-  // El bit 8 de una línea del PML4 lo ignora Intel, pero un Zen 4 da la línea por mala.
+  // El bit 8 de una línea de la PML4 lo ignora Intel, pero un Zen 4 da la línea por mala.
   if (pagina === null && (tieneBit(linea, 7) || tieneBit(linea, 8))) return RESERVADA;
   if (pagina === null || (pagina !== 12 && !tieneBit(linea, 7))) return { clase: 'tabla', marco, permisos };
   if (pagina !== 12 && trozo(linea, 13, pagina - 13) !== 0) return RESERVADA;

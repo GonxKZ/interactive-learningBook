@@ -3,8 +3,9 @@
  * adónde lleva una dirección.
  */
 import { fc, test } from '@fast-check/vitest';
-import { describe, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { probarAccionesDelLector } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
+import { revisarRecorrido, type Decision } from '#aplicacion/laboratorio/revision.ts';
 import { IDS_DE_ARQUITECTURA } from './arquitecturas.ts';
 import { mesaDeTraduccion } from './mesa.ts';
 import { montar } from './montar.ts';
@@ -85,6 +86,29 @@ const acciones: fc.Arbitrary<AccionDeTraduccion> = fc.oneof(
 );
 
 probarAccionesDelLector(mesaDeTraduccion, acciones);
+
+/** Lo que han encontrado antes las historias al azar, para que se compruebe siempre y en todas las escenas. */
+describe('casos que ya fallaron una vez', () => {
+  const HISTORIAS_DE_LA_MESA = mesaDeTraduccion.escenarios.length * 2;
+  it.each<readonly [string, readonly Decision<AccionDeTraduccion>[]]>([
+    [
+      'una excepción olvida en el mismo paso las tablas que se acaban de apuntar',
+      [
+        {
+          tipo: 'propia',
+          accion: {
+            tipo: 'mandar',
+            orden: { tipo: 'acceder', nucleo: 0, direccion: X, clase: 'leer', modo: 'usuario' },
+          },
+        },
+        { tipo: 'piloto' },
+      ],
+    ],
+  ])('%s', (_, decisiones) => {
+    for (let historia = 0; historia < HISTORIAS_DE_LA_MESA; historia += 1)
+      expect(revisarRecorrido(mesaDeTraduccion, historia, decisiones)).toEqual([]);
+  });
+});
 
 function hastaElFinal(configuracion: ConfiguracionDeTraduccion): EstadoDeTraduccion {
   let estado = motor.iniciar(configuracion);

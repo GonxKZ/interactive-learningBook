@@ -1,0 +1,44 @@
+{
+  "id": "isa-y-microarquitectura/desde-otro-byte",
+  "huella": "6d58de907c5b24d96abebd1df173efb4b64a7548bb5f2f6cc8351d144c71c006",
+  "huellas": {
+    "manifiesto": "fd0b719741404ca9839a82557fd799fa7382ee880c66f44b63d030090d948e6e",
+    "archivos": [
+      {
+        "nombre": "cuatro.txt",
+        "huella": "4af28b91d30000c34c513f7f6badfd681f90eef47ff8aab03472b6c6e670f865"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:52:59.762Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "x86",
+      "orden": "for n in 1 2 3 4; do cut -d ' ' -f $n- cuatro.txt | llvm-mc --disassemble --triple=x86_64 --show-encoding; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\taddq\t(%rdi,%rcx,8), %rax             # encoding: [0x48,0x03,0x04,0xcf]\n\taddl\t(%rdi,%rcx,8), %eax             # encoding: [0x03,0x04,0xcf]\n\taddb\t$-49, %al                       # encoding: [0x04,0xcf]\n\tiretl                                   # encoding: [0xcf]\n",
+      "errores": ""
+    },
+    {
+      "id": "riscv",
+      "orden": "llvm-mc --disassemble --triple=riscv64 -mattr=+c --show-encoding cuatro.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\taddi\ta0, sp, 388                     # encoding: [0x48,0x03]\n\tsw\ts1, 24(a4)                      # encoding: [0x04,0xcf]\n",
+      "errores": ""
+    },
+    {
+      "id": "aarch64",
+      "orden": "llvm-mc --disassemble --triple=aarch64 cuatro.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "cuatro.txt:1:1: warning: invalid instruction encoding\n0x48 0x03 0x04 0xcf\n^\n"
+    }
+  ]
+}

@@ -83,7 +83,7 @@ describe('lo que dice una línea en x86-64', () => {
       modificada: true,
     });
   });
-  it('con el bit 7 puesto, el PDPT da una página de 1 GiB y el PD una de 2 MiB', () => {
+  it('con el bit 7 puesto, la PDPT da una página de 1 GiB y la PD una de 2 MiB', () => {
     expect(mirarLinea(x86, 0x4000_0083n, 1, REGLAS)).toMatchObject({ clase: 'pagina', marco: 0x4_0000 });
     expect(mirarLinea(x86, 0x60_0083n, 2, REGLAS)).toMatchObject({ clase: 'pagina', marco: 0x600 });
     expect(mirarLinea(x86, 0x60_0083n, 3, REGLAS)).toMatchObject({ clase: 'pagina', global: false });

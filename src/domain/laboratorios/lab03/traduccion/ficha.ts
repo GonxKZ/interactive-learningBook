@@ -10,7 +10,7 @@ export const fichaDeTraduccion: FichaDeMesa = {
     'Páginas de 4 KiB, 2 MiB y 1 GiB. Con las grandes el recorrido acaba antes.',
     'En x86-64, los permisos de todas las tablas del camino se suman: basta con que una lo prohíba. En Sv39 y en AArch64 decide la última línea.',
     'La excepción que recibe el sistema operativo: #GP o #PF con su código de error en x86-64, scause en Sv39, la clase de fallo y su nivel en AArch64.',
-    'Qué bits de acceso y de modificada enciende el procesador. En x86-64 se ha copiado lo que hace un Zen 4: enciende el de acceso en las líneas intermedias aunque el recorrido acabe en fallo, y en la última solo si el acceso se permite. También da por mala una línea del PML4 con el bit 8 encendido, que Intel ignora.',
+    'Qué bits de acceso y de modificada enciende el procesador. En x86-64 se ha copiado lo que hace un Zen 4: enciende el de acceso en las líneas intermedias aunque el recorrido acabe en fallo, y en la última solo si el acceso se permite. También da por mala una línea de la PML4 con el bit 8 encendido, que Intel ignora.',
     'Una TLB pequeña, una grande y una caché de líneas intermedias en cada núcleo, con el número de proceso (PCID o ASID) o sin él.',
     'Al quitar una página, el orden real: borrar la línea, borrar la propia TLB, avisar a los demás núcleos, esperar a que contesten y soltar el marco.',
   ],

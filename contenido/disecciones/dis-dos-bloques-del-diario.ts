@@ -23,6 +23,7 @@ const diseccion: Diseccion = {
     'confirmacion/clase': [tramo(2, 13, 24)],
     'confirmacion/numero': [tramo(2, 25, 36)],
   },
+  fuentes: [{ recurso: OSTEP, lugar: '§42.3, pp. 8-11' }],
   piezas: [
     {
       id: 'lista',

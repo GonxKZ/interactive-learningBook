@@ -34,9 +34,18 @@ describe('lo que sale en cada escena', () => {
     [
       'cuando-no-cabe',
       'Con menos de 500',
-      ['Caben hasta 421', 'caben 545', 'en el ECS, 837', 'por campo, 1159'],
+      ['Contando líneas, caben hasta 421', 'caben 545', 'en el ECS, 837', 'por campo, 1159'],
     ],
-    ['un-tipo-mas', 'Nada', ['mide 60 bytes y con cuatro, 60', '5 líneas en los objetos', 'y 1 en el ECS']],
+    [
+      'un-tipo-mas',
+      'Nada',
+      [
+        'mide 60 bytes y con cuatro, 60',
+        '5 líneas en los objetos',
+        'y 1 en el ECS',
+        'en todos hay que escribir la regla de la brasa',
+      ],
+    ],
     ['objetos-desperdigados', 'Ninguna', ['Toca 32 en los dos casos', '69 bytes', '459 bytes']],
     [
       'ecs-y-objetos-juntos',

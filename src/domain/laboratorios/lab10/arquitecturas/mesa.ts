@@ -20,9 +20,11 @@ const ficha: FichaDeMesa = {
   ],
   omite: [
     'Lo que se empujan las partículas se calcula antes de moverlas, con la misma cuenta para los cinco programas, y no se ve qué memoria toca. En un motor de verdad, buscar a las vecinas también depende de cómo estén puestos los datos. De eso trata el volumen 6.',
-    'La caché de la pecera es una miniatura con las proporciones de la de Zen 4. Con la de verdad, 36 partículas cabrían siempre y no se vería ningún fallo a partir del segundo fotograma.',
+    'La caché de la pecera es una miniatura con las proporciones de la de Zen 4. Con la de verdad, las 96 que admite esta mesa cabrían siempre y no se vería ningún fallo a partir del segundo fotograma.',
     'El modelo no dice cuánto tarda nada. El procesador adelanta lecturas cuando el camino es regular y hace varias cosas a la vez, así que dos programas que tocan las mismas líneas pueden tardar muy distinto. Para saberlo hay que cronometrar los programas de C++.',
     'No se cuentan la pila, las constantes que el compilador guarda en el ejecutable ni las cabeceras que dicen dónde empieza cada array: unas pocas líneas que no crecen con las partículas.',
+    'La escala cuenta líneas. Una L1 de verdad las reparte en 64 conjuntos de ocho, y si a uno le tocan más, echa alguna aunque quede sitio en otros. A los arrays por campo les pasa desde 1015 partículas.',
+    'La dirección de las tablas de funciones es la de un ejecutable concreto. En otro puede salir una línea más.',
     'Con muchas partículas, `malloc` pide los bloques grandes directamente al sistema y los pone al principio de una página. La escala los supone seguidos; la diferencia es de una línea por bloque como mucho.',
   ],
   fuentes: [

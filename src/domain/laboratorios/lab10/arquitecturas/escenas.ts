@@ -195,7 +195,7 @@ const cuandoNoCabe: Escena = {
       return cuantas > 500 ? 1 : 2;
     },
     explicacion: ([{ estado }]) =>
-      `Caben hasta ${cifra(ultimaQueCabe(estado, 'objetos'))}. Dividir 32 KiB entre lo que mide un objeto olvida tres cosas: ` +
+      `Contando líneas, caben hasta ${cifra(ultimaQueCabe(estado, 'objetos'))}. Dividir 32 KiB entre lo que mide un objeto olvida tres cosas: ` +
       '`malloc` pone una cabecera delante de cada objeto y lo redondea a 64 u 80 bytes, la caché guarda líneas enteras aunque se use la mitad, y el array de punteros también se recorre. ' +
       `En la tabla en C caben ${cifra(ultimaQueCabe(estado, 'tabla'))}; en el ECS, ${cifra(ultimaQueCabe(estado, 'ecs'))}, y en los arrays por campo, ${cifra(ultimaQueCabe(estado, 'campos'))}.`,
   },
@@ -231,7 +231,8 @@ const unTipoMas: Escena = {
     explicacion: ([tres, cuatro]) =>
       `Con tres clases mide ${cifra(bytesPorElemento(tres.estado, 'variante'))} bytes y con cuatro, ${cifra(bytesPorElemento(cuatro.estado, 'variante'))}. ` +
       'Todos los elementos reservan sitio para la clase más grande, que sigue siendo la metralla. Una chispa ya pagaba 12 bytes que no usa. ' +
-      `Lo que cambia es el código: hay que añadir ${contar(COSTURAS.objetos.lineas, 'línea', 'líneas')} en los objetos, ${cifra(COSTURAS.campos.lineas)} en los arrays por campo, ${cifra(COSTURAS.tabla.lineas)} en la tabla, ${cifra(COSTURAS.variante.lineas)} en el variant y ${cifra(COSTURAS.ecs.lineas)} en el ECS. Allí una brasa junta el freno del humo y la ligereza de la metralla, y los sistemas ya sabían qué hacer con los dos.`,
+      `Lo que cambia es el código: hay que añadir ${contar(COSTURAS.objetos.lineas, 'línea', 'líneas')} en los objetos, ${cifra(COSTURAS.campos.lineas)} en los arrays por campo, ${cifra(COSTURAS.tabla.lineas)} en la tabla, ${cifra(COSTURAS.variante.lineas)} en el variant y ${cifra(COSTURAS.ecs.lineas)} en el ECS. Allí una brasa junta el freno del humo y la ligereza de la metralla, y los sistemas ya sabían qué hacer con los dos. ` +
+      'Aparte, en todos hay que escribir la regla de la brasa y decir qué guarda ella sola. En la tabla en C, la regla ya va en una de esas líneas.',
   },
 };
 
@@ -269,7 +270,7 @@ const objetosDesperdigados: Escena = {
     },
     explicacion: ([enOrden, desordenados]) =>
       `Toca ${cifra(lineasDeUno(desordenados, 'objetos'))} en los dos casos. Lo que cambia es el camino: de un objeto al siguiente saltaba ${tamano(Math.round(saltoMedio(enOrden)))} y ahora, ${tamano(Math.round(saltoMedio(desordenados)))} de media. ` +
-      'Un procesador se adelanta a pedir la línea siguiente cuando el camino es regular, y con este no puede. Por eso contar líneas no basta para saber cuánto tarda: hay que medirlo.',
+      'Un procesador se adelanta a pedir líneas cuando reconoce el camino, y uno desordenado le cuesta más. Por eso contar líneas no basta para saber cuánto tarda: hay que medirlo.',
   },
 };
 

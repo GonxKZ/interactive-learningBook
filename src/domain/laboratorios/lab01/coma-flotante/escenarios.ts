@@ -1,7 +1,7 @@
 /** La ficha y las escenas de la mesa `coma-flotante`. */
 import type { Escenario, FichaDeMesa } from '#dominio/laboratorios/nucleo/motor.ts';
 import { laQueSeCumple } from '../comun/apuestas.ts';
-import { decodificar, masCorto, valorDe } from '../comun/flotante.ts';
+import { decodificar, legible, valorDe } from '../comun/flotante.ts';
 import { compararRacionales, restarRacionales, type Racional, enPocasCifras } from '../comun/racional.ts';
 import type { AccionDeFlotante, ConfiguracionDeFlotante, Dato, EstadoDeFlotante, Linea } from './estado.ts';
 import { bitsDe, censoHasta, enterosVistos, formatoDe, recorrido, variable } from './programa.ts';
@@ -55,7 +55,7 @@ const EN_DOUBLE = { ...EN_FLOAT, formato: 'binary64' } as const;
 const valor = (estado: EstadoDeFlotante, nombre: string): Racional | null =>
   valorDe(formatoDe(estado), bitsDe(estado, nombre));
 const escrito = (estado: EstadoDeFlotante, nombre: string): string =>
-  masCorto(formatoDe(estado), bitsDe(estado, nombre));
+  legible(formatoDe(estado), bitsDe(estado, nombre));
 /** Lo que ha contestado la última comparación del programa. */
 const respuesta = ({ respuestas }: EstadoDeFlotante): boolean | null => respuestas.at(-1) ?? null;
 const mismoValor = (a: Racional | null, b: Racional | null): boolean =>
@@ -187,7 +187,7 @@ const cercaDelCero: EscenarioDeFlotante = {
       );
     },
     explicacion: ([{ estado: con }, { estado: sin }]) =>
-      `Mientras el exponente puede bajar, dividir entre dos no toca la fracción y la cuenta es exacta. Cuando ya no puede, son los bits los que se corren a la derecha, y el que se cae por el borde obliga a redondear. Al final queda un solo bit a 1, que vale ${escrito(con, 'x')}, y tendría que haber ${enFrase(variable(con, 'x')?.exacto ?? null)}. Otra división más y da 0. Sin subnormales, \`x\` pasa a ${escrito(sin, 'x')} en cuanto se acaba el exponente.`,
+      `Mientras el exponente puede bajar, dividir entre dos no toca la fracción y la cuenta es exacta. Cuando ya no puede, son los bits los que se corren a la derecha, y el que se cae por el borde obliga a redondear. Al final queda un solo bit a 1, que vale ${enFrase(valor(con, 'x'))}, y tendría que haber ${enFrase(variable(con, 'x')?.exacto ?? null)}. Otra división más y da 0. Sin subnormales, \`x\` pasa a ${escrito(sin, 'x')} en cuanto se acaba el exponente.`,
   },
 };
 

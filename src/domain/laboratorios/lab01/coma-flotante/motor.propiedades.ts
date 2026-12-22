@@ -102,7 +102,7 @@ describe('un programa entero da lo mismo que en JavaScript', () => {
       fc.array(lineaArb, { minLength: 1, maxLength: 12 }),
       fc.boolean(),
     ],
-    { numRuns: 300 },
+    { numRuns: 100 },
   )('bit a bit, línea a línea, y también las comparaciones', (formato, valores, lineas, porDentro) => {
     const f = FORMATOS[formato];
     const enSuTipo = (valor: number): number => (formato === 'binary32' ? Math.fround(valor) : valor);

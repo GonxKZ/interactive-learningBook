@@ -7,7 +7,7 @@ import { BITS_DE_MAS, type Avisos, type Etapa, type Separado } from '../comun/ca
 import {
   decodificar,
   FORMATOS,
-  masCorto,
+  legible,
   siguienteEnLaRegla,
   valorDe,
   type FormatoFlotante,
@@ -231,7 +231,7 @@ function laVariable(estado: EstadoDeFlotante, f: FormatoFlotante, id: IdPieza, u
     id,
     null,
     `Variable ${nombre}`,
-    patron === null ? 'sin valor todavía' : `${masCorto(f, patron)} = \`${enHexadecimal(f, patron)}\``,
+    patron === null ? 'sin valor todavía' : `${legible(f, patron)} = \`${enHexadecimal(f, patron)}\``,
     patron === null
       ? 'Ninguna línea ha guardado nada en ella todavía.'
       : CLASES[decodificar(f, patron).clase],
@@ -541,8 +541,8 @@ function laRegla(estado: EstadoDeFlotante): PiezaViva {
     null,
     'Regla',
     justo
-      ? `cae justo en ${masCorto(f, regla.abajo)}`
-      : `cae entre ${masCorto(f, regla.abajo)} y ${masCorto(f, regla.arriba)}`,
+      ? `cae justo en ${legible(f, regla.abajo)}`
+      : `cae entre ${legible(f, regla.abajo)} y ${legible(f, regla.arriba)}`,
     explicacion,
     {
       partes,
@@ -567,7 +567,7 @@ function enLaRegla(estado: EstadoDeFlotante, id: IdPieza): PiezaViva | null {
       id,
       'regla',
       nombre,
-      patron === undefined || patron === null ? SIN_CALCULAR : masCorto(f, patron),
+      patron === undefined || patron === null ? SIN_CALCULAR : legible(f, patron),
       explicacion,
       resto,
     );
@@ -658,10 +658,7 @@ function avisos({ avisos: suyos }: EstadoDeFlotante): PiezaViva {
 
 const ZONAS_CON_NOMBRE: Readonly<Record<Zona, readonly [string, string]>> = {
   cero: ['Cero', 'Todos los bits a 0. El otro cero, −0, está entre los negativos.'],
-  'entre-cero-y-uno': [
-    'Entre 0 y 1',
-    'Todas las ventanas de exponente negativo, y los subnormales.',
-  ],
+  'entre-cero-y-uno': ['Entre 0 y 1', 'Todas las ventanas de exponente negativo, y los subnormales.'],
   'de-uno-a-dos': [
     'Desde 1 hasta 2',
     'Una sola ventana. En cada una hay los mismos números: tantos como fracciones distintas.',

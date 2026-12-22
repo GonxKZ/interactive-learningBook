@@ -1,0 +1,26 @@
+{
+  "id": "punteros-y-arrays/textos-en-lista",
+  "titulo": "Una matriz y un array de punteros se escriben igual y se leen distinto",
+  "archivos": ["lista.c", "argumentos.c", "elegir.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Lo que mide cada una",
+      "orden": "gcc -std=c23 -Wall -Wextra lista.c -o lista && ./lista",
+      "espera": { "clase": "exito", "salida": { "contiene": "tabla: 30 bytes, 10 por fila" } }
+    },
+    {
+      "id": "argumentos",
+      "titulo": "Los argumentos de un programa",
+      "orden": "gcc -std=c23 -Wall -Wextra argumentos.c -o mira && ./mira la caja",
+      "espera": { "clase": "exito", "salida": { "contiene": "argv[3] == nullptr: 1" } }
+    },
+    {
+      "id": "ensamblador",
+      "titulo": "Las instrucciones de cada lectura",
+      "orden": "gcc -std=c23 -O2 -fcf-protection=none -c elegir.c && objdump -d -M intel --no-show-raw-insn --no-addresses elegir.o",
+      "espera": { "clase": "exito", "salida": { "contiene": "<de_lista>:" } }
+    }
+  ],
+  "determinista": true
+}

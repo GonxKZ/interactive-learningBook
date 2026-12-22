@@ -18,33 +18,40 @@
 
   .bucle__plano {
     display: grid;
-    grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr);
+    grid-template: auto minmax(0, 1fr) / 1.25rem minmax(0, 1fr);
     gap: 0.25rem;
     /* Un suelo muy alto se encoge a lo ancho para no pasar de la página. */
     --tope: min(17rem, calc(var(--alto-de-dibujo, 25rem) - 9rem));
-    inline-size: min(100%, calc(var(--tope) * var(--ancho) / var(--alto) + 2rem));
+    inline-size: min(100%, calc(var(--tope) * var(--ancho) / var(--alto) + 1.5rem));
     margin-inline: auto;
+    /* Debajo se escribe la medida de una tira en la que no cabe. */
+    padding-block-end: 1rem;
   }
 
   .bucle__cota {
-    position: relative;
-    display: grid;
-    place-items: center;
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+    border-inline: 1px solid var(--linea-firme);
     color: var(--tinta-secundaria);
     font: 0.8125rem / 1.25 var(--letra-codigo);
   }
 
+  /* La raya se parte para dejar sitio al número. */
+  .bucle__cota::before,
+  .bucle__cota::after {
+    content: '';
+    flex: 1;
+    border-block-start: 1px solid var(--linea-firme);
+  }
+
   .bucle__cota[data-lado='ancho'] {
     grid-column: 2;
-    border-inline: 1px solid var(--linea-firme);
-    background: linear-gradient(var(--linea-firme), var(--linea-firme)) 50% 50% / 100% 1px no-repeat;
   }
 
   .bucle__cota[data-lado='alto'] {
     writing-mode: vertical-rl;
     rotate: 180deg;
-    border-inline: 1px solid var(--linea-firme);
-    background: linear-gradient(var(--linea-firme), var(--linea-firme)) 50% 50% / 1px 100% no-repeat;
   }
 
   .bucle__suelo {
@@ -88,7 +95,10 @@
   }
 
   .bucle__lado {
-    padding: 0.125rem 0.25rem;
+    /* Por encima de las rayas de la baldosa. */
+    position: relative;
+    z-index: 1;
+    padding: 0 0.25rem;
     background: inherit;
     font: 0.875rem / 1 var(--letra-codigo);
   }
@@ -104,6 +114,24 @@
     align-self: start;
     margin-block-start: calc(var(--lado) / 2);
     translate: 0 -50%;
+  }
+
+  .bucle__corte[data-fina] > .bucle__lado {
+    position: absolute;
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+
+  .bucle__corte[data-fina][data-hacia='derecha'] > .bucle__lado {
+    inset-block-start: calc(100% + 0.25rem);
+    inset-inline-start: calc(var(--lado) / 2);
+  }
+
+  .bucle__corte[data-fina][data-hacia='abajo'] > .bucle__lado {
+    inset-block-start: calc(var(--lado) / 2);
+    inset-inline-start: calc(100% + 0.25rem);
+    writing-mode: vertical-rl;
   }
 
   /* — Lo que queda y las tijeras ————————————————————————————————————————— */
@@ -197,7 +225,7 @@
 
   /* — El bucle vigilado —————————————————————————————————————————————————— */
 
-  .bucle__lineas {
+  pre.bucle__lineas {
     overflow-x: auto;
     border-inline-start: 2px solid var(--linea-firme);
     padding-inline-start: var(--e3);

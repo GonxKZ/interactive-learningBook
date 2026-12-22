@@ -16,6 +16,9 @@ import { primeraALaVista, trozo } from './sitios.ts';
 type Props = PropsDeVista<typeof mesaDelBucle>;
 type Medidas<Nombre extends `--${string}`> = CSSProperties & Readonly<Record<Nombre, number>>;
 
+/** La parte del suelo que tiene que ocupar una tira para que su medida quepa dentro. */
+const TIRA_FINA = 0.12;
+
 /** Los cuadrados de una vuelta. De muchos se dibuja uno con su medida y los demás son la misma baldosa repetida. */
 function Cortado({
   corte,
@@ -24,6 +27,8 @@ function Cortado({
   pieza,
 }: Pick<Props, 'pieza'> & { readonly corte: Corte; readonly suelo: Suelo; readonly numero: number }) {
   const { lado, cuantos, hacia } = corte;
+  // En una tira muy fina el número no cabe. Se escribe fuera, y solo el de la última, para que no se pisen.
+  const fina = lado / (hacia === 'derecha' ? suelo.alto : suelo.ancho) < TIRA_FINA;
   const sitio: Medidas<'--cuantos' | '--grande'> = {
     ...trozo(suelo, corte),
     '--cuantos': cuantos,
@@ -34,10 +39,11 @@ function Cortado({
       className="bucle__corte"
       data-hacia={hacia}
       data-vuelta={numero % 2 === 0 ? 'par' : 'impar'}
+      data-fina={fina ? '' : undefined}
       style={sitio}
       {...pieza(`suelo/corte-${numero}`)}
     >
-      <span className="bucle__lado">{lado}</span>
+      {(!fina || numero === suelo.cortes.length) && <span className="bucle__lado">{lado}</span>}
     </div>
   );
 }
@@ -170,7 +176,7 @@ function Lineas({ estado: { configuracion }, pieza }: Pick<Props, 'estado' | 'pi
         <span className="bucle__cuerpo" {...pieza('bucle/cuerpo')}>
           {CUERPOS[cuerpo].codigo}
         </span>
-        {'\n}'}
+        {'}'}
       </code>
     </pre>
   );

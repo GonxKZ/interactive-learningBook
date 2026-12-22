@@ -217,6 +217,15 @@ test('el programa es una parada del tabulador y dentro se anda con las flechas',
   await expect(bucle(page).locator('.trozo[tabindex="0"]')).toHaveCount(1);
 });
 
+test('una pieza se llama como dice su nota y como está escrita', async ({ page }) => {
+  await abrir(page);
+  await expect(trozo(page, 'bucle/while')).toHaveAccessibleName('while');
+  await expect(trozo(page, 'bucle/condicion')).toHaveAccessibleName('La condición, (b != 0)');
+  await expect(trozo(page, 'bucle/pasar-resto')).toHaveAccessibleName(
+    'El resto pasa a ser el segundo: b = resto;',
+  );
+});
+
 test('cerrado y abierto, sin fallos de accesibilidad en los dos temas', async ({ page }) => {
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });

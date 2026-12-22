@@ -62,6 +62,7 @@ describe('<Diseccion>', () => {
     const html = await banco.dibujar(RUTA, { props: { id: 'dis-static', modo: 'pagina' } });
     expect(html).toContain('Norma ISO / Especificación');
     expect(html.replace(/<[^>]+>/gu, '')).not.toContain('wg14');
+    expect(html).toContain('.tk-clave');
   });
 
   it('prevista en el plan y sin hacer, deja su sitio', async () => {

@@ -10,7 +10,8 @@ import { indexarAnatomia } from '#dominio/anatomia/anatomia.ts';
 import { llavesDe } from '#dominio/anatomia/trocear.ts';
 import { alcanceDe } from '../editorial/alcance.ts';
 import { colorear } from '../evidencia/codigo/colorear.ts';
-import { identificador } from '../evidencia/pagina.ts';
+import hojaDeEvidencia from '../evidencia/evidencia.css?inline';
+import { identificador, reclamarHoja } from '../evidencia/pagina.ts';
 import EnObras from '../texto/EnObras.astro';
 import { Marcado } from '../texto/Marcado.tsx';
 import diseccionCss from './diseccion.css?inline';
@@ -55,8 +56,11 @@ const medidas = [
 
 const ponerEstilos = diseccion !== undefined && !conEstilos.has(Astro.request);
 if (ponerEstilos) conEstilos.add(Astro.request);
+// Los colores del programa son los del código del libro, y los trae la hoja de los visores.
+const conHoja = diseccion !== undefined && reclamarHoja(Astro.locals);
 ---
 
+{conHoja && <style is:inline set:html={hojaDeEvidencia}></style>}
 {ponerEstilos && <style is:inline set:html={diseccionCss}></style>}
 {diseccion === undefined || indice === null ? (
   <EnObras

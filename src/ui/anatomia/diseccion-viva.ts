@@ -98,7 +98,10 @@ export class DiseccionViva extends HTMLElement {
       const nota = this.#notaDe(trozo.dataset['pieza'] ?? '');
       trozo.setAttribute('role', 'treeitem');
       trozo.setAttribute('aria-selected', 'false');
-      trozo.setAttribute('aria-label', nota?.querySelector('[data-nombre]')?.textContent.trim() ?? '');
+      // Su nombre y su código: quien maneja la página por voz dice lo que ve escrito.
+      const nombre = nota?.querySelector('[data-nombre]')?.textContent.trim() ?? '';
+      const codigo = trozo.textContent.trim().replace(/\s+/gu, ' ');
+      trozo.setAttribute('aria-label', nombre.includes(codigo) ? nombre : `${nombre}: ${codigo}`);
       const queEs = nota?.querySelector('[data-que-es]')?.id;
       if (queEs !== undefined && queEs !== '') trozo.setAttribute('aria-describedby', queEs);
       if (trozo.dataset['conPartes'] !== undefined) trozo.firstElementChild?.setAttribute('role', 'group');

@@ -19,8 +19,8 @@ const planes = import.meta.glob<Readonly<Record<string, unknown>>>('/contenido/p
 export function previstasEn(plan: Readonly<Record<string, unknown>>): readonly string[] {
   return Object.entries(plan)
     .filter(([nombre]) => nombre.startsWith('diseccionesDelVolumen'))
-    .flatMap(([, lista]) =>
-      typeof lista === 'object' && lista !== null ? Object.values<unknown>(lista) : [],
+    .flatMap(([, lista]): unknown[] =>
+      typeof lista === 'object' && lista !== null ? Object.values(lista) : [],
     )
     .flat()
     .filter((id) => typeof id === 'string');

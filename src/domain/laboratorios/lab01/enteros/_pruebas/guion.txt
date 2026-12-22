@@ -6,9 +6,10 @@ Representa
   Las cuatro banderas que un programa consulta después de una cuenta: acarreo (CF), desbordamiento (OF), signo (SF) y cero (ZF).
   Lo que dice C23 de la misma cuenta con los tipos de Linux en x86-64: conversiones, valor y comportamiento indefinido, comprobado con GCC 15.2, Clang 21 y UBSan.
 Omite
-  Cómo lo hace el circuito y lo que tarda. Aquí las columnas van de una en una. Un Zen 4 suma en un ciclo, multiplica en tres porque junta todas las copias a la vez y divide 64 bits en entre 10 y 18, así que saca varios bits en cada uno.
+  Cómo lo hace el circuito y lo que tarda. Aquí las columnas van de una en una. Un Zen 4 suma en un ciclo, multiplica en tres y divide 64 bits en entre 10 y 18, así que saca varios bits del cociente en cada uno.
   Las banderas de paridad (PF) y de acarreo auxiliar (AF), que no hacen falta para comparar números.
   Dividir un número del doble de bits que el divisor, que es lo que admite DIV. Aquí A siempre se ensancha antes, como hacen los compiladores con dos operandos del mismo tipo.
+  Los números de 128 bits, los `_BitInt` de C23 y la suma que recoge el acarreo de otra (ADC), con la que se suman números más largos que un registro.
 Fuentes
   04-especificacion-2024-wg14-c23-n3220, §6.2.6.2 ¶2, §6.3.1.1, §6.3.1.3, §6.3.1.8, §6.5.1 ¶5, §6.5.6 ¶6 y ¶7 y §6.5.8
   intel-2026-sdm-vol1, apéndice A, tabla A-2

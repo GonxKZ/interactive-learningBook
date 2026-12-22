@@ -75,6 +75,9 @@ function repetir<Estado, Detalle>(
   return [estado, relato];
 }
 
+/** Con el presupuesto entero, un programa al azar puede dar un millón de vueltas, y paso a paso tardan. */
+const CON_POCO = { ...CONDICIONES, limites: { ...CONDICIONES.limites, presupuesto: 2000 } };
+
 describe('los motores de ejecución cuentan lo que pasa', () => {
   it('el intérprete con `principal`', async () => {
     const historia = contar(motorDeInterprete, { fuente: HISTORIA }, 24, 60, -1);
@@ -122,11 +125,11 @@ function comunes<Estado extends EstadoDeNucleo, Detalle>(
       'cualquier programa deja la partícula igual que al ejecutarlo de una vez',
       (decisiones, p) => {
         const fuente = programaDe(decisiones);
-        const programa = interpretar(comprobar(fuente));
+        const programa = interpretar(comprobar(fuente), CON_POCO);
         const { inicio } = programa;
         const { particulas, fallos, salida, gastado } = moverParticulas(programa, [p], 0.25);
         const encargo = { clase: 'reglas', particula: p, dt: 0.25 } as const;
-        let estado = motor.iniciar({ fuente, encargo });
+        let estado = motor.iniciar({ fuente, encargo, condiciones: CON_POCO });
         while (motor.siguiente(estado) !== null) estado = motor.reducir(estado, 'final').estado;
         expect(estado.particula).toEqual(particulas[0]);
         expect(estado.fallo).toEqual(inicio.fallo ?? fallos[0]?.fallo ?? null);

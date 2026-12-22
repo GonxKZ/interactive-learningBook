@@ -103,7 +103,9 @@ function contarSeguidas(hecho: De<'suma-seguidas' | 'cambia-seguidas'>): Narraci
     texto:
       primera === ultima
         ? `${suma(primera)} a cada una de ${lasCasillas(desde, hasta)}.`
-        : `${suma(primera)} a la casilla ${desde}, ${numeroEscrito(Math.abs(ultima))} a ${la(hasta)}, y a las de en medio lo que les toca: en cada una cuentan todos los cambios que quedan delante.`,
+        : hasta - desde === 1
+          ? `${suma(primera)} a la casilla ${desde} y ${numeroEscrito(Math.abs(ultima))} a ${la(hasta)}: en cada una cuentan todos los cambios que quedan delante.`
+          : `${suma(primera)} a la casilla ${desde}, ${numeroEscrito(Math.abs(ultima))} a ${la(hasta)}, y a las de en medio lo que les toca: en cada una cuentan todos los cambios que quedan delante.`,
     piezas,
   };
 }
@@ -113,14 +115,21 @@ function contarPrefijo(hecho: De<'lee-prefijo' | 'resta-prefijo'>): Narracion {
   const piezas = [piezaDeCasilla(casilla), ...registros];
   if (hecho.tipo === 'lee-prefijo')
     return {
-      texto: `La casilla ${casilla} ya tiene hecha la suma ${casilla === 1 ? 'del primero' : `de los ${numeroEscrito(casilla)} primeros`}: ${numeroEscrito(valor)}.`,
+      texto:
+        casilla === 1
+          ? `La casilla 1 guarda lo que vale el primero: ${numeroEscrito(valor)}.`
+          : `La casilla ${casilla} ya tiene hecha la suma de los ${numeroEscrito(casilla)} primeros: ${numeroEscrito(valor)}.`,
       piezas,
     };
+  const [sobra, resta] =
+    casilla === 1
+      ? [`Sobra el primero, que vale ${numeroEscrito(valor)}.`, 'Lo resta']
+      : [`Sobran ${losQueVanDelante(casilla)}, que suman ${numeroEscrito(valor)}.`, 'Los resta'];
   return {
     texto:
       casilla === 0
         ? 'No sobra ninguno por delante. La casilla 0 guarda un cero para que la resta valga también en este caso.'
-        : `Sobran ${losQueVanDelante(casilla)}, que suman ${numeroEscrito(valor)}. Los resta y quedan ${numeroEscrito(hecho.lleva)}.`,
+        : `${sobra} ${resta} y se queda en ${numeroEscrito(hecho.lleva)}.`,
     piezas,
   };
 }
@@ -138,7 +147,7 @@ function contarToma(hecho: De<'toma'>): Narracion {
   const { tomada, signo, lleva, siguiente, luegoResta, yaSumada, registros } = hecho;
   const { casilla, valor, cubre } = tomada;
   const hace = yaSumada
-    ? `La casilla ${casilla} entró antes en la suma y ahora se resta: ${numeroEscrito(valor)} menos.`
+    ? `La casilla ${casilla} entró antes en la suma. Ahora se resta lo que guarda, ${numeroEscrito(valor)}.`
     : `La casilla ${casilla} ${guarda(cubre, valor)}. ${signo === 1 ? 'Lo suma.' : 'Lo resta.'}`;
   const quita = `${casilla} es ${enBinario(casilla)} en binario. Sin su uno más bajo queda ${siguiente === 0 ? 'cero' : numeroEscrito(siguiente)}`;
   const sigue =
@@ -191,7 +200,9 @@ function contarPiso(hecho: De<'piso'>): Narracion {
   const piezas = [...tomadas, ...registros];
   const sube =
     siguen === null
-      ? 'Entre los dos extremos ya no queda nada.'
+      ? izquierda === derecha
+        ? 'Con esa ya está todo.'
+        : 'Entre los dos extremos ya no queda nada.'
       : siguen[0] === siguen[1]
         ? `Encima queda ${la(siguen[0])}.`
         : `Encima quedan ${desdeHasta(siguen[0], siguen[1])}.`;

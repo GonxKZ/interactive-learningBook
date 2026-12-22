@@ -40,7 +40,7 @@ Al final: 8 líneas traídas.
    La casilla 60 ya tiene hecha la suma de los 60 primeros: 261. [casillas/60 suma]
    La línea 0x11c0 no estaba en la caché y llega de la memoria. [memoria/linea-11c0]
 2. Resta la casilla 2
-   Sobran los 2 primeros, que suman 6. Los resta y quedan 255. [casillas/2 suma]
+   Sobran los 2 primeros, que suman 6. Los resta y se queda en 255. [casillas/2 suma]
    La línea 0x1000 no estaba en la caché y llega de la memoria. [memoria/linea-1000]
    Los elementos del 3 al 60 suman 255. Ha costado 2 lecturas y 2 líneas, con 2 fallos de caché. [operacion]
 3. Añadir 5 al elemento 3: cambia las casillas de la 3 a la 7
@@ -76,7 +76,7 @@ Cambia el elemento 3. ¿Cuántas casillas tiene que cambiar la tabla de sumas?
 ( ) Una, la suya
 ( ) Unas pocas
 (x) Casi todas
-Cambia 62 de las 64, porque el elemento 3 cuenta en la suya y en todas las que van detrás. A cambio, la pregunta le ha costado 2 lecturas y al array, 58. Cada uno hace barata una de las dos cosas a costa de la otra. Los árboles de las demás escenas buscan un término medio.
+Cambia 62 de sus 65 casillas, porque el elemento 3 cuenta en la suya y en todas las que van detrás. A cambio, la pregunta le ha costado 2 lecturas y al array, 58. Cada uno hace barata una de las dos cosas a costa de la otra. Los árboles de las demás escenas buscan un término medio.
 
 # el-ultimo-uno: Quitar el último uno
 Un árbol de Fenwick con dieciséis números. Pide lo que suman los 13 primeros, luego los 15 y luego los 16, y mira por qué casillas pasa.
@@ -114,34 +114,34 @@ Al final: 2 líneas traídas.
 La cuenta está en el número escrito en binario: 13 es 1101 y lee 3 casillas, 15 es 1111 y lee 4 casillas y 16 es 10000 y lee 1 casilla. Se lee una casilla por cada 1 que haya. Sumar más elementos puede costar menos.
 
 # cambiar-uno: A quién le toca cambiar
-En el mismo árbol de Fenwick, añade 4 al elemento 5. Cuenta en su casilla y en alguna más: antes de seguir, busca cuáles.
+En el mismo árbol de Fenwick, añade 4 al elemento 3. Cuenta en su casilla y en alguna más: antes de seguir, busca cuáles.
 
-1. Añadir 4 al elemento 5: cambia la casilla 5
-   Toca añadir 4 al elemento 5. [operacion]
-   Suma 4 a la casilla 5: el elemento 5 vale ahora 6. 5 más su uno más bajo, que vale 1, es 6: la siguiente en la que cuenta este elemento. [casillas/5 indice]
+1. Añadir 4 al elemento 3: cambia la casilla 3
+   Toca añadir 4 al elemento 3. [operacion]
+   Suma 4 a la casilla 3: el elemento 3 vale ahora 5. 3 más su uno más bajo, que vale 1, es 4: la siguiente en la que cuenta este elemento. [casillas/3 indice]
    La línea 0x1000 no estaba en la caché y llega de la memoria. [memoria/linea-1000]
-2. Cambia la casilla 6
-   Suma 4 a la casilla 6: los elementos 5 y 6 suman ahora 11. 6 más su uno más bajo, que vale 2, es 8: la siguiente en la que cuenta este elemento. [casillas/6 indice]
+2. Cambia la casilla 4
+   Suma 4 a la casilla 4: los elementos del 1 al 4 suman ahora 19. 4 más su uno más bajo, que vale 4, es 8: la siguiente en la que cuenta este elemento. [casillas/4 indice]
 3. Cambia la casilla 8
    Suma 4 a la casilla 8: los elementos del 1 al 8 suman ahora 40. 8 más su uno más bajo, que vale 8, es 16: la siguiente en la que cuenta este elemento. [casillas/8 indice]
    La línea 0x1040 no estaba en la caché y llega de la memoria. [memoria/linea-1040]
 4. Cambia la casilla 16
    Suma 4 a la casilla 16: los elementos del 1 al 16 suman ahora 62. La siguiente quedaría fuera del array. [casillas/16 indice]
    La línea 0x1080 no estaba en la caché y llega de la memoria. [memoria/linea-1080]
-   El elemento 5 vale ahora 4 más. Ha costado 4 lecturas, 4 escrituras y 3 líneas, con 3 fallos de caché. [operacion]
+   El elemento 3 vale ahora 4 más. Ha costado 4 lecturas, 4 escrituras y 3 líneas, con 3 fallos de caché. [operacion]
 5. Sumar los elementos del 1 al 6: suma la casilla 6
    Toca sumar los elementos del 1 al 6. [operacion]
-   La casilla 6 guarda la suma de los elementos 5 y 6, que es 11. Lo suma. Lleva 11. 6 es 110 en binario. Sin su uno más bajo queda 4, y hasta ahí llegan los que faltan. [casillas/6 suma indice]
+   La casilla 6 guarda la suma de los elementos 5 y 6, que es 7. Lo suma. Lleva 7. 6 es 110 en binario. Sin su uno más bajo queda 4, y hasta ahí llegan los que faltan. [casillas/6 suma indice]
 6. Suma la casilla 4
-   La casilla 4 guarda la suma de los elementos del 1 al 4, que es 15. Lo suma. Lleva 26. 4 es 100 en binario. Sin su uno más bajo queda cero, y se acaba. [casillas/4 suma indice]
+   La casilla 4 guarda la suma de los elementos del 1 al 4, que es 19. Lo suma. Lleva 26. 4 es 100 en binario. Sin su uno más bajo queda cero, y se acaba. [casillas/4 suma indice]
    Los elementos del 1 al 6 suman 26. Ha costado 2 lecturas y 1 línea que ya estaba en la caché. [operacion]
 Al final: 3 líneas traídas.
 
 ¿En qué casillas hay que añadir el 4?
-( ) Solo en la 5
-(x) En la 5, la 6, la 8 y la 16
-( ) En la 5 y todas las de detrás
-En 4 casillas: la 5, la 6, la 8 y la 16. Para sumar se quita el uno más bajo del número, y para cambiar se le suma: 5 y 1 son 6, 6 y 2 son 8, 8 y 8 son 16. Así se pasa por las casillas que cuentan al elemento 5 y por ninguna más.
+( ) Solo en la 3
+(x) En la 3, la 4, la 8 y la 16
+( ) En la 3 y todas las de detrás
+En 4 casillas: la 3, la 4, la 8 y la 16. Para sumar se quita el uno más bajo del número, y para cambiar se le suma: 3 y 1 son 4, 4 y 4 son 8, 8 y 8 son 16. Así se pasa por las casillas que cuentan al elemento 3 y por ninguna más.
 
 # cubrir-un-tramo: Catorce de dieciséis
 Un árbol de segmentos con dieciséis números. Pide lo que suman todos menos el primero y el último, que es donde más trabajo da.
@@ -273,7 +273,7 @@ Al final: 12 líneas traídas.
    Suma la 79, que guarda 87, porque la de encima, la 39, se sale del tramo. Suma la 82, que guarda 74, porque la de encima, la 41, se sale del tramo. Lleva 227. Encima queda la 40. [casillas/79 casillas/82 suma indice]
    Las líneas 0x1240 y 0x1280 no estaban en la caché y llegan de la memoria. [memoria/linea-1240 memoria/linea-1280]
 15. Mira la casilla 40
-   Suma la 40, que guarda 148, porque la de encima, la 20, se sale del tramo. Lleva 375. Entre los dos extremos ya no queda nada. [casillas/40 suma indice]
+   Suma la 40, que guarda 148, porque la de encima, la 20, se sale del tramo. Lleva 375. Con esa ya está todo. [casillas/40 suma indice]
    La línea 0x1140 no estaba en la caché y llega de la memoria. [memoria/linea-1140]
    Los elementos del 237 al 311 suman 375. Ha costado 7 lecturas y 7 líneas, con 7 fallos de caché. [operacion]
 Al final: 15 líneas traídas.

@@ -193,10 +193,14 @@
       No hay ninguna esperando.
       · Terminadas: 1
       · En la lista: 0
+  valores/56 (en valores) · Elemento 56 = 4
+      No está guardado. Es lo que va de la casilla 55 a la 56. A medio cambio, la resta aún no da lo que vale.
   casillas/3 (en tabla) · Casilla 3 = 12
       Guarda la suma de los elementos del 1 al 3.
       · En esta operación: 1 lectura y 1 escritura
       · Último acceso: el 2.º de la operación 2
+  casillas/56 (en tabla) · Casilla 56 = 249
+      Guarda la suma de los elementos del 1 al 56. Todavía no le ha llegado todo el cambio que se está haciendo.
   memoria/linea-1000 (en memoria) · Línea 0x1000 = En la caché, 10 accesos
       en inglés: cache line
       en el glosario: linea-de-cache
@@ -207,8 +211,6 @@
       guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → casillas/0 casillas/1 casillas/2 casillas/3 casillas/4 casillas/5 casillas/6 casillas/7
       alimenta: La caché tiene ahora una copia entera. → cache
 # el-ultimo-uno, historia 1, paso 0
-  valores/1 (en valores) · Elemento 1 = 1
-      Está en la casilla 1, solo.
   valores/2 (en valores) · Elemento 2 = 5
       No está guardado suelto. En la casilla 2 está sumado con el de antes.
   valores/4 (en valores) · Elemento 4 = 8
@@ -216,7 +218,7 @@
   tabla · El árbol de Fenwick = 17 casillas para 16 elementos
       en inglés: Fenwick tree
       en el glosario: arbol-de-fenwick
-      Es un array con una casilla por elemento. Cada una guarda la suma de unos cuantos, y cuántos son lo dice el uno más bajo de su número en binario.
+      Es un array con una casilla por elemento, más la 0, que no se usa. Cada una guarda la suma de unos cuantos, y cuántos son lo dice el uno más bajo de su número en binario.
       partes: casillas/0 casillas/1 casillas/2 casillas/3 casillas/4 casillas/5 casillas/6 casillas/7 casillas/8 casillas/9 casillas/10 casillas/11 casillas/12 casillas/13 casillas/14 casillas/15 casillas/16
   casillas/0 (en tabla) · Casilla 0 = Sin usar
       No se usa. A un número se le van quitando los unos hasta que queda 0, y ahí se para.
@@ -299,37 +301,38 @@
       alimenta: La caché tiene ahora una copia entera. → cache
 # cambiar-uno, historia 1, paso 0
   operacion · La operación = Ninguna todavía
-      Después toca añadir 4 al elemento 5.
+      Después toca añadir 4 al elemento 3.
       · Terminadas: 0
       · En la lista: 2
 # cambiar-uno, historia 1, paso 1
-  operacion · La operación = Añadir 4 al elemento 5, paso 1 de 4
+  operacion · La operación = Añadir 4 al elemento 3, paso 1 de 4
       Después toca sumar los elementos del 1 al 6.
       · Terminadas: 0
       · En la lista: 1
-  casillas/5 (en tabla) · Casilla 5 = 6
-      Guarda el elemento 5.
-      · En binario: 101
+  casillas/3 (en tabla) · Casilla 3 = 5
+      Guarda el elemento 3.
+      · En binario: 11
       · En esta operación: 1 lectura y 1 escritura
       · Último acceso: el 2.º de la operación 1
-      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/6
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/4
+  casillas/4 (en tabla) · Casilla 4 = 15
+      Guarda la suma de los elementos del 1 al 4. Todavía no le ha llegado todo el cambio que se está haciendo.
+      · En binario: 100
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/8
+  casillas/16 (en tabla) · Casilla 16 = 58
+      Guarda la suma de los elementos del 1 al 16. Todavía no le ha llegado todo el cambio que se está haciendo.
+      · En binario: 10000
 # cambiar-uno, historia 1, paso 4
-  operacion · La operación = Añadir 4 al elemento 5, terminada
-      El elemento 5 vale ahora 4 más. Después toca sumar los elementos del 1 al 6.
+  operacion · La operación = Añadir 4 al elemento 3, terminada
+      El elemento 3 vale ahora 4 más. Después toca sumar los elementos del 1 al 6.
       · Terminadas: 1
       · En la lista: 1
-  casillas/6 (en tabla) · Casilla 6 = 11
-      Guarda la suma de los elementos 5 y 6.
-      · En binario: 110
+  casillas/4 (en tabla) · Casilla 4 = 19
+      Guarda la suma de los elementos del 1 al 4.
+      · En binario: 100
       · En esta operación: 1 lectura y 1 escritura
       · Último acceso: el 4.º de la operación 1
       alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/8
-  casillas/8 (en tabla) · Casilla 8 = 40
-      Guarda la suma de los elementos del 1 al 8.
-      · En binario: 1000
-      · En esta operación: 1 lectura y 1 escritura
-      · Último acceso: el 6.º de la operación 1
-      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/16
   casillas/16 (en tabla) · Casilla 16 = 62
       Guarda la suma de los elementos del 1 al 16.
       · En binario: 10000
@@ -348,7 +351,7 @@
   tabla · El árbol de segmentos = 32 casillas para 16 elementos
       en inglés: segment tree
       en el glosario: arbol-de-segmentos
-      Es un array con dos casillas por elemento. La segunda mitad guarda los elementos, y cada casilla de la primera, lo que suman la 2k y la 2k + 1. No hacen falta punteros.
+      Es un array con dos casillas por elemento. La segunda mitad guarda los elementos, y la casilla k de la primera, lo que suman la 2k y la 2k + 1. No hacen falta punteros.
       partes: casillas/0 casillas/1 casillas/2 casillas/3 casillas/4 casillas/5 casillas/6 casillas/7 casillas/8 casillas/9 casillas/10 casillas/11 casillas/12 casillas/13 casillas/14 casillas/15 casillas/16 casillas/17 casillas/18 casillas/19 casillas/20 casillas/21 casillas/22 casillas/23 casillas/24 casillas/25 casillas/26 casillas/27 casillas/28 casillas/29 casillas/30 casillas/31
   casillas/0 (en tabla) · Casilla 0 = Sin usar
       No se usa. Con la de arriba del todo en la 1, las de debajo de la k son la 2k y la 2k + 1.
@@ -393,12 +396,17 @@
   tabla · El árbol de Fenwick = 1025 casillas para 1024 elementos
       en inglés: Fenwick tree
       en el glosario: arbol-de-fenwick
-      Es un array con una casilla por elemento. Cada una guarda la suma de unos cuantos, y cuántos son lo dice el uno más bajo de su número en binario.
+      Es un array con una casilla por elemento, más la 0, que no se usa. Cada una guarda la suma de unos cuantos, y cuántos son lo dice el uno más bajo de su número en binario. Son demasiadas para verlas todas: aquí están las últimas que ha tocado la operación.
   memoria · La memoria = 0 líneas tocadas de 129
       en inglés: memory
       La estructura ocupa 129 líneas de 64 bytes. El procesador no trae bytes sueltos: cada vez que le falta uno trae la línea entera en la que está.
       alimenta: De aquí salen las líneas que la caché no tiene. → cache
 # fenwick-frente-a-segmentos, historia 1, paso 5
+  tabla · El árbol de Fenwick = 1025 casillas para 1024 elementos
+      en inglés: Fenwick tree
+      en el glosario: arbol-de-fenwick
+      Es un array con una casilla por elemento, más la 0, que no se usa. Cada una guarda la suma de unos cuantos, y cuántos son lo dice el uno más bajo de su número en binario. Son demasiadas para verlas todas: aquí están las últimas que ha tocado la operación.
+      partes: casillas/512 casillas/768 casillas/896 casillas/912 casillas/916
 # fenwick-frente-a-segmentos, historia 1, paso 12
   casillas/310 (en tabla) · Casilla 310 = 16
       Guarda la suma de los elementos 309 y 310.
@@ -421,8 +429,13 @@
   tabla · El árbol de segmentos = 2048 casillas para 1024 elementos
       en inglés: segment tree
       en el glosario: arbol-de-segmentos
-      Es un array con dos casillas por elemento. La segunda mitad guarda los elementos, y cada casilla de la primera, lo que suman la 2k y la 2k + 1. No hacen falta punteros.
+      Es un array con dos casillas por elemento. La segunda mitad guarda los elementos, y la casilla k de la primera, lo que suman la 2k y la 2k + 1. No hacen falta punteros. Son demasiadas para verlas todas: aquí están las últimas que ha tocado la operación.
 # fenwick-frente-a-segmentos, historia 2, paso 5
+  tabla · El árbol de segmentos = 2048 casillas para 1024 elementos
+      en inglés: segment tree
+      en el glosario: arbol-de-segmentos
+      Es un array con dos casillas por elemento. La segunda mitad guarda los elementos, y la casilla k de la primera, lo que suman la 2k y la 2k + 1. No hacen falta punteros. Son demasiadas para verlas todas: aquí están las últimas que ha tocado la operación.
+      partes: casillas/120 casillas/155 casillas/309 casillas/484 casillas/1235
 # fenwick-frente-a-segmentos, historia 2, paso 12
 # fenwick-frente-a-segmentos, historia 2, paso 20
 # cuando-basta-el-array, historia 1, paso 0
@@ -432,6 +445,12 @@
 # cuando-basta-el-array, historia 2, paso 0
 # cuando-basta-el-array, historia 2, paso 3
 # cuando-basta-el-array, historia 2, paso 8
+  casillas/54 (en tabla) · Casilla 54 = 13
+      Guarda la suma de los elementos 53 y 54.
+      · En binario: 110110
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 4.º de la operación 2
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/56
 # cuando-basta-el-array, historia 2, paso 14
   casillas/10 (en tabla) · Casilla 10 = 12
       Guarda la suma de los elementos 9 y 10.
@@ -456,24 +475,39 @@
       No hay ninguna esperando.
       · Terminadas: 0
       · En la lista: 0
+  valores/2 (en valores) · Elemento 2 = 10
+      Está en la casilla 17, que todavía no ha cambiado.
+  casillas/1 (en tabla) · Casilla 1 = 63
+      Guarda la suma de los elementos del 1 al 16. Todavía no le ha llegado todo el cambio que se está haciendo.
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 10.º de la operación 1
   casillas/2 (en tabla) · Casilla 2 = 41
-      Guarda la suma de los elementos del 1 al 8.
+      Guarda la suma de los elementos del 1 al 8. Todavía no le ha llegado todo el cambio que se está haciendo.
       · En esta operación: 1 lectura y 1 escritura
       · Último acceso: el 8.º de la operación 1
       alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/1
+  casillas/3 (en tabla) · Casilla 3 = 22
+      Guarda la suma de los elementos del 9 al 16. Todavía no le ha llegado todo el cambio que se está haciendo.
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/1
   casillas/8 (en tabla) · Casilla 8 = 11
-      Guarda la suma de los elementos 1 y 2.
+      Guarda la suma de los elementos 1 y 2. Todavía no le ha llegado todo el cambio que se está haciendo.
       · En esta operación: 1 lectura y 1 escritura
       · Último acceso: el 4.º de la operación 1
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/4
+  casillas/9 (en tabla) · Casilla 9 = 9
+      Guarda la suma de los elementos 3 y 4. Todavía no le ha llegado todo el cambio que se está haciendo.
       alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/4
   casillas/16 (en tabla) · Casilla 16 = 6
       Guarda el elemento 1.
       · En esta operación: 1 lectura y 1 escritura
       · Último acceso: el 2.º de la operación 1
       alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/8
+  casillas/17 (en tabla) · Casilla 17 = 5
+      Guarda el elemento 2. Todavía no le ha llegado todo el cambio que se está haciendo.
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/8
 # sumar-a-todos, historia 1, paso 8
   casillas/1 (en tabla) · Casilla 1 = 98
-      Guarda la suma de los elementos del 1 al 16.
+      Guarda la suma de los elementos del 1 al 16. Todavía no le ha llegado todo el cambio que se está haciendo.
       · En esta operación: 8 lecturas y 8 escrituras
       · Último acceso: el 80.º de la operación 1
   casillas/2 (en tabla) · Casilla 2 = 76
@@ -491,6 +525,10 @@
       Los elementos del 1 al 16 valen ahora 5 más cada uno. No hay ninguna esperando.
       · Terminadas: 1
       · En la lista: 0
+  casillas/1 (en tabla) · Casilla 1 = 138
+      Guarda la suma de los elementos del 1 al 16.
+      · En esta operación: 16 lecturas y 16 escrituras
+      · Último acceso: el 160.º de la operación 1
 # sumar-a-todos, historia 2, paso 0
   tabla · El árbol de segmentos con notas = 32 casillas para 16 elementos
       en inglés: segment tree with lazy propagation
@@ -503,7 +541,7 @@
   casillas/1/nota (en casillas/1) · Nota de la casilla 1 = Nada pendiente
       en inglés: lazy tag
       en el glosario: propagacion-perezosa
-      Las dos casillas de debajo no tienen que enterarse de nada.
+      Esta casilla no les debe nada a las dos de debajo.
   casillas/2 (en tabla) · Casilla 2 = 36
       Guarda la suma de los elementos del 1 al 8.
       partes: casillas/2/nota
@@ -536,7 +574,7 @@
       partes: casillas/8/nota
       alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/4
   casillas/16 (en tabla) · Casilla 16 = 1
-      Guarda el elemento 1. No está al día: por las notas de encima hay que sumar todavía 5 a cada elemento.
+      Guarda el elemento 1. No está al día: por las notas de encima hay que sumarle todavía 5.
       alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/8
 # sumar-a-todos, historia 2, paso 8
 # sumar-a-todos, historia 2, paso 16
@@ -554,7 +592,7 @@
   casillas/1/nota (en casillas/1) · Nota de la casilla 1 = Nada pendiente
       en inglés: lazy tag
       en el glosario: propagacion-perezosa
-      Las dos casillas de debajo no tienen que enterarse de nada.
+      Esta casilla no les debe nada a las dos de debajo.
       · En esta operación: 1 lectura y 1 escritura
       · Último acceso: el 10.º de la operación 2
   casillas/2 (en tabla) · Casilla 2 = 76
@@ -566,7 +604,7 @@
   casillas/2/nota (en casillas/2) · Nota de la casilla 2 = Nada pendiente
       en inglés: lazy tag
       en el glosario: propagacion-perezosa
-      Las dos casillas de debajo no tienen que enterarse de nada.
+      Esta casilla no les debe nada a las dos de debajo.
       · En esta operación: 2 lecturas y 2 escrituras
       · Último acceso: el 20.º de la operación 2
 # la-nota-pendiente, historia 1, paso 5

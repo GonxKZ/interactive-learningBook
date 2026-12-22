@@ -7,8 +7,7 @@
  * - `segmentos`: un árbol en un array, sin punteros. Encima de cada dos casillas, lo que suman las dos.
  * - `notas`: el mismo árbol, con una nota en cada casilla para dejar trabajo sin hacer.
  *
- * Los elementos se numeran desde el 1, como en los artículos de Fenwick, para que el número del elemento y el
- * de la casilla vayan a la par. Cada número ocupa 8 bytes y todo empieza en una línea de caché.
+ * Los elementos se numeran desde el 1, para que el número del elemento y el de la casilla vayan a la par. Cada número ocupa 8 bytes y todo empieza en una línea de caché.
  */
 import { escribirMemoria, leerMemoria } from '../comun/grabadora.ts';
 import type { ConMemoria, Grabadora } from '../comun/grabadora.ts';

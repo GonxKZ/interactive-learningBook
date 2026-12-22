@@ -30,7 +30,7 @@ Quien haya visto eso no vuelve a creer que lo que se deja para luego sale gratis
 - **Coger una regleta**: se levanta y debajo se ve qué cubos suma. La placa de memoria en la que está se enciende.
 - **Quitar el uno**: en el de Fenwick, el número en binario del cursor son fichas que giran. Al tocar el uno más bajo se apaga y el cursor salta; al volver a tocarlo, se suma y salta hacia el otro lado.
 - **Cambiar de estructura**: la caja tiene cinco tapas. Al pasar de segmentos a Fenwick, las regletas que sobran salen de la pirámide y las otras bajan hasta tocar los cubos.
-- **Asomarse a un papel**: tocar la esquina de una nota dice para quién es y desde qué operación está ahí.
+- **Asomarse a un papel**: tocar la esquina de una nota dice para quién es y cuánto falta por añadirle.
 
 ## Cómo sale del papel y en qué orden se descompone
 

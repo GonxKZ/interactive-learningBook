@@ -26,7 +26,7 @@ import {
   sumar,
   unoMasBajo,
 } from './modelo.ts';
-import type { EstadoDeIntervalos, Estrategia, Operacion } from './modelo.ts';
+import type { EstadoDeIntervalos, Estrategia, Operacion, Tramo } from './modelo.ts';
 import { enBinario, losElementos, piezaDeCasilla, piezaDeNota } from './relato.ts';
 import type { Estado } from './tipos.ts';
 
@@ -119,14 +119,14 @@ const PRESENTACIONES: Readonly<Record<Estrategia, Presentacion>> = {
     ingles: 'Fenwick tree',
     termino: 'arbol-de-fenwick',
     explicacion:
-      'Es un array con una casilla por elemento. Cada una guarda la suma de unos cuantos, y cuántos son lo dice el uno más bajo de su número en binario.',
+      'Es un array con una casilla por elemento, más la 0, que no se usa. Cada una guarda la suma de unos cuantos, y cuántos son lo dice el uno más bajo de su número en binario.',
   },
   segmentos: {
     nombre: 'El árbol de segmentos',
     ingles: 'segment tree',
     termino: 'arbol-de-segmentos',
     explicacion:
-      'Es un array con dos casillas por elemento. La segunda mitad guarda los elementos, y cada casilla de la primera, lo que suman la 2k y la 2k + 1. No hacen falta punteros.',
+      'Es un array con dos casillas por elemento. La segunda mitad guarda los elementos, y la casilla k de la primera, lo que suman la 2k y la 2k + 1. No hacen falta punteros.',
   },
   notas: {
     nombre: 'El árbol de segmentos con notas',
@@ -139,10 +139,15 @@ const PRESENTACIONES: Readonly<Record<Estrategia, Presentacion>> = {
 
 function examinarTabla(estado: Estado): PiezaViva {
   const { forma } = estado.datos;
+  const { explicacion, ...presentacion } = PRESENTACIONES[forma.estrategia];
+  const seVenTodas = casillasDe(forma) <= CASILLAS_A_LA_VISTA + 1;
   return {
     id: 'tabla',
     padre: null,
-    ...PRESENTACIONES[forma.estrategia],
+    ...presentacion,
+    explicacion: seVenTodas
+      ? explicacion
+      : `${explicacion} Son demasiadas para verlas todas: aquí están las últimas que ha tocado la operación.`,
     valor: `${cuantas(casillasDe(forma), 'casilla', 'casillas')} para ${numeroEscrito(elementosDe(forma))} elementos`,
     partes: casillasVisibles(estado).map(piezaDeCasilla),
     relaciones: [],
@@ -157,15 +162,33 @@ const LA_CERO: Readonly<Record<Exclude<Estrategia, 'array'>, string>> = {
   notas: 'No se usa. Con la de arriba del todo en la 1, las de debajo de la k son la 2k y la 2k + 1.',
 };
 
+/**
+ * Si una casilla no cuadra ni contando las notas: hay un cambio a medias que no ha llegado a ella, o que solo ha
+ * llegado en parte. Los elementos ya se enseñan como van a quedar.
+ */
+function leFaltaElCambio(estado: Estado, casilla: number, suyos: Tramo): boolean {
+  const { datos } = estado;
+  const suman = sumar(valoresDe(estado).slice(suyos.desde - 1, suyos.hasta));
+  return contenido(datos, casilla) + pendienteEncima(datos, casilla) * cuantosHay(suyos) !== suman;
+}
+
 function explicarCasilla(estado: Estado, casilla: number): string {
   const { datos } = estado;
   const { estrategia } = datos.forma;
   const suyos = cubre(datos.forma, casilla);
   if (suyos === null) return estrategia === 'array' ? '' : LA_CERO[estrategia];
-  const guarda = `Guarda ${cuantosHay(suyos) === 1 ? '' : 'la suma de '}${losElementos(suyos)}.`;
+  const esUno = cuantosHay(suyos) === 1;
   const debe = pendienteEncima(datos, casilla);
-  if (debe === 0) return guarda;
-  return `${guarda} No está al día: por las notas de encima hay que ${debe < 0 ? 'restar' : 'sumar'} todavía ${numeroEscrito(Math.abs(debe))} a cada elemento.`;
+  const frases = [`Guarda ${esUno ? '' : 'la suma de '}${losElementos(suyos)}.`];
+  if (debe !== 0) {
+    const hayQue = `${debe < 0 ? 'restar' : 'sumar'}${esUno ? 'le' : ''} todavía ${numeroEscrito(Math.abs(debe))}`;
+    frases.push(
+      `No está al día: por las notas de encima hay que ${hayQue}${esUno ? '' : ' a cada elemento'}.`,
+    );
+  }
+  if (leFaltaElCambio(estado, casilla, suyos))
+    frases.push('Todavía no le ha llegado todo el cambio que se está haciendo.');
+  return frases.join(' ');
 }
 
 /** La otra casilla en la que cuenta lo que guarda esta, si hay alguna. */
@@ -223,7 +246,7 @@ function examinarNota(estado: Estado, casilla: number): PiezaViva {
       nota === 0 ? 'Nada pendiente' : `${nota < 0 ? 'Restar' : 'Sumar'} ${numeroEscrito(Math.abs(nota))}`,
     explicacion:
       nota === 0
-        ? 'Las dos casillas de debajo no tienen que enterarse de nada.'
+        ? 'Esta casilla no les debe nada a las dos de debajo.'
         : `La suma de esta casilla ya lo cuenta. Las de debajo aún no, y se enterarán cuando alguien tenga que bajar a ellas.`,
     cifras: cifrasDeAcceso(estado, { desde: direccionDe(datos.forma, casilla) + NOTA, bytes: DATO }),
     partes: [],
@@ -240,24 +263,33 @@ function examinarNota(estado: Estado, casilla: number): PiezaViva {
 // ---------------------------------------------------------------------------------------------------
 // Los elementos y los registros
 
-function dondeEstaElElemento({ datos }: Estado, elemento: number): string {
+function dondeEstaElElemento(estado: Estado, elemento: number): string {
+  const { datos } = estado;
   const { forma } = datos;
+  const suelto = { desde: elemento, hasta: elemento };
+  /** Dónde está guardado, en una casilla para él solo. */
+  const enLaSuya = (casilla: number): string =>
+    `Está en la casilla ${casilla}${leFaltaElCambio(estado, casilla, suelto) ? ', que todavía no ha cambiado' : ''}.`;
   switch (forma.estrategia) {
     case 'array':
-      return `Está en la casilla ${elemento - 1}.`;
-    case 'prefijos':
-      return `No está guardado. Es lo que va de la casilla ${elemento - 1} a la ${elemento}.`;
+      return enLaSuya(elemento - 1);
+    case 'prefijos': {
+      const va = contenido(datos, elemento) - contenido(datos, elemento - 1);
+      const aMedias = va !== valoresDe(estado)[elemento - 1];
+      return `No está guardado. Es lo que va de la casilla ${elemento - 1} a la ${elemento}.${aMedias ? ' A medio cambio, la resta aún no da lo que vale.' : ''}`;
+    }
     case 'fenwick':
       return elemento % 2 === 1
-        ? `Está en la casilla ${elemento}, solo.`
+        ? enLaSuya(elemento)
         : `No está guardado suelto. En la casilla ${elemento} está sumado con ${unoMasBajo(elemento) === 2 ? 'el de antes' : `los ${unoMasBajo(elemento) - 1} de antes`}.`;
     case 'segmentos':
     case 'notas': {
       const casilla = elementosDe(forma) + elemento - 1;
-      const debe = pendienteEncima(datos, casilla);
-      return debe === 0
-        ? `Está en la casilla ${casilla}.`
-        : `En la casilla ${casilla} pone ${numeroEscrito(contenido(datos, casilla))}. Lo que falta está apuntado en las notas de encima.`;
+      if (pendienteEncima(datos, casilla) === 0) return enLaSuya(casilla);
+      const pone = `En la casilla ${casilla} pone ${numeroEscrito(contenido(datos, casilla))}.`;
+      return leFaltaElCambio(estado, casilla, suelto)
+        ? `${pone} Una parte de lo que falta está apuntada en las notas de encima, y el cambio de ahora no ha llegado todavía.`
+        : `${pone} Lo que falta está apuntado en las notas de encima.`;
     }
   }
 }

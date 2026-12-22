@@ -90,7 +90,7 @@ const losDosExtremos: Escena = {
     segun: 'las-dos-historias',
     correcta: ([, tabla]) => enCual(coste(tabla, 'escrituras', 1), 2, 32),
     explicacion: ([array, tabla]) =>
-      `Cambia ${numeroEscrito(coste(tabla, 'escrituras', 1))} de las 64, porque el elemento 3 cuenta en la suya y en todas las que van detrás. ` +
+      `Cambia ${numeroEscrito(coste(tabla, 'escrituras', 1))} de sus ${numeroEscrito(casillasDe(tabla.estado.datos.forma))} casillas, porque el elemento 3 cuenta en la suya y en todas las que van detrás. ` +
       `A cambio, la pregunta le ha costado ${coste(tabla, 'lecturas', 0)} lecturas y al array, ${coste(array, 'lecturas', 0)}. ` +
       'Cada uno hace barata una de las dos cosas a costa de la otra. Los árboles de las demás escenas buscan un término medio.',
   },
@@ -129,19 +129,19 @@ const cambiarUno: Escena = {
   id: 'cambiar-uno',
   titulo: 'A quién le toca cambiar',
   invitacion:
-    'En el mismo árbol de Fenwick, añade 4 al elemento 5. Cuenta en su casilla y en alguna más: antes de seguir, busca cuáles.',
-  configuracion: { ...FENWICK, programa: [anadir(4, 5), preguntar(1, 6)] },
+    'En el mismo árbol de Fenwick, añade 4 al elemento 3. Cuenta en su casilla y en alguna más: antes de seguir, busca cuáles.',
+  configuracion: { ...FENWICK, programa: [anadir(4, 3), preguntar(1, 6)] },
   horizonte: 10,
   fotogramas: [0, 1, 4],
   prediccion: {
     pregunta: '¿En qué casillas hay que añadir el 4?',
-    opciones: ['Solo en la 5', 'En la 5, la 6, la 8 y la 16', 'En la 5 y todas las de detrás'],
+    opciones: ['Solo en la 3', 'En la 3, la 4, la 8 y la 16', 'En la 3 y todas las de detrás'],
     segun: 'esta-historia',
     correcta: ([final]) => enCual(cambiadas(final, cambiarUno.configuracion).length, 2, 12),
     explicacion: ([final]) =>
       `En ${cuantas(coste(final, 'escrituras', 0), 'casilla', 'casillas')}: ${enumerar(cambiadas(final, cambiarUno.configuracion).map((casilla) => `la ${casilla}`))}. ` +
-      'Para sumar se quita el uno más bajo del número, y para cambiar se le suma: 5 y 1 son 6, 6 y 2 son 8, 8 y 8 son 16. ' +
-      'Así se pasa por las casillas que cuentan al elemento 5 y por ninguna más.',
+      'Para sumar se quita el uno más bajo del número, y para cambiar se le suma: 3 y 1 son 4, 4 y 4 son 8, 8 y 8 son 16. ' +
+      'Así se pasa por las casillas que cuentan al elemento 3 y por ninguna más.',
   },
 };
 

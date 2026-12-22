@@ -33,7 +33,15 @@ export const ensayos: readonly Ensayo<Configuracion>[] = [
     nombre: 'la tabla de sumas',
     configuracion: con(
       'prefijos',
-      [preguntar(1, 5), preguntar(2, 5), preguntar(5), anadir(3, 16), anadir(3, 15), anadir(-1, 4, 9)],
+      [
+        preguntar(1, 5),
+        preguntar(2, 5),
+        preguntar(5),
+        anadir(3, 16),
+        anadir(3, 15),
+        anadir(5, 15, 16),
+        anadir(-1, 4, 9),
+      ],
       16,
     ),
   },

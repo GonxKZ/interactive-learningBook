@@ -103,13 +103,13 @@ Al final: 2 líneas traídas.
    Toca sumar los elementos del 2 al 5. [operacion]
    La casilla 5 ya tiene hecha la suma de los 5 primeros: 15. [casillas/5]
 4. Resta la casilla 1
-   Sobran el primero, que suman 1. Los resta y quedan 14. [casillas/1 suma]
+   Sobra el primero, que vale 1. Lo resta y se queda en 14. [casillas/1 suma]
    Los elementos del 2 al 5 suman 14. Ha costado 2 lecturas y 1 línea que ya estaba en la caché. [operacion]
 5. Leer el elemento 5: lee la casilla 5
    Toca leer el elemento 5. [operacion]
    La casilla 5 ya tiene hecha la suma de los 5 primeros: 15. [casillas/5 suma]
 6. Resta la casilla 4
-   Sobran los 4 primeros, que suman 10. Los resta y quedan 5. [casillas/4 suma]
+   Sobran los 4 primeros, que suman 10. Los resta y se queda en 5. [casillas/4 suma]
    El elemento 5 vale 5. Ha costado 2 lecturas y 1 línea que ya estaba en la caché. [operacion]
 7. Añadir 3 al elemento 16: cambia la casilla 16
    Toca añadir 3 al elemento 16. [operacion]
@@ -123,18 +123,24 @@ Al final: 2 líneas traídas.
 9. Cambia la casilla 16
    Suma 3 a la casilla 16. [casillas/16]
    El elemento 15 vale ahora 3 más. Ha costado 2 lecturas, 2 escrituras y 2 líneas, con 1 fallo de caché. [operacion]
-10. Restar 1 a cada uno de los elementos del 4 al 9: cambia las casillas de la 4 a la 7
+10. Añadir 5 a cada uno de los elementos 15 y 16: cambia la casilla 15
+   Toca añadir 5 a cada uno de los elementos 15 y 16. [operacion]
+   Suma 5 a la casilla 15. [casillas/15]
+11. Cambia la casilla 16
+   Suma 10 a la casilla 16. [casillas/16]
+   Los elementos 15 y 16 valen ahora 5 más cada uno. Ha costado 2 lecturas, 2 escrituras y 2 líneas que ya estaban en la caché. [operacion]
+12. Restar 1 a cada uno de los elementos del 4 al 9: cambia las casillas de la 4 a la 7
    Toca restar 1 a cada uno de los elementos del 4 al 9. [operacion]
    Resta 1 a la casilla 4, 4 a la 7, y a las de en medio lo que les toca: en cada una cuentan todos los cambios que quedan delante. [casillas/4 casillas/5 casillas/6 casillas/7]
-11. Cambia las casillas de la 8 a la 15
+13. Cambia las casillas de la 8 a la 15
    Resta 5 a la casilla 8, 6 a la 15, y a las de en medio lo que les toca: en cada una cuentan todos los cambios que quedan delante. [casillas/8 casillas/9 casillas/10 casillas/11 casillas/12 casillas/13 casillas/14 casillas/15]
-12. Cambia la casilla 16
+14. Cambia la casilla 16
    Resta 6 a la casilla 16. [casillas/16]
    Los elementos del 4 al 9 valen ahora 1 menos cada uno. Ha costado 13 lecturas, 13 escrituras y 3 líneas que ya estaban en la caché. [operacion]
 Al final: 3 líneas traídas.
   operacion · La operación = Restar 1 a cada uno de los elementos del 4 al 9, terminada
       Los elementos del 4 al 9 valen ahora 1 menos cada uno. No hay ninguna esperando.
-      · Terminadas: 6
+      · Terminadas: 7
       · En la lista: 0
   valores/1 (en valores) · Elemento 1 = 1
       No está guardado. Es lo que va de la casilla 0 a la 1.
@@ -152,14 +158,14 @@ Al final: 3 líneas traídas.
   casillas/4 (en tabla) · Casilla 4 = 9
       Guarda la suma de los elementos del 1 al 4.
       · En esta operación: 1 lectura y 1 escritura
-      · Último acceso: el 2.º de la operación 6
+      · Último acceso: el 2.º de la operación 7
   memoria/linea-1080 (en memoria) · Línea 0x1080 = En la caché, 2 accesos
       en inglés: cache line
       en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x1080 a 0x10bf. La caché los tiene todos desde que alguien pidió uno de ellos.
       · Bytes usados en esta operación: 8 de 64
       · En esta operación: 1 lectura y 1 escritura
-      · Último acceso: el 26.º de la operación 6
+      · Último acceso: el 26.º de la operación 7
       guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → casillas/16
       alimenta: La caché tiene ahora una copia entera. → cache
 
@@ -183,7 +189,7 @@ Al final: 3 líneas traídas.
 7. Resta la casilla 5
    La casilla 5 guarda el elemento 5, que vale 5. Lo resta. Lleva 16. 5 es 101 en binario. Sin su uno más bajo queda 4, y hasta ahí llegan los que faltan por restar. [casillas/5 suma indice]
 8. Resta la casilla 4
-   La casilla 4 entró antes en la suma y ahora se resta: 10 menos. Lleva 6. 4 es 100 en binario. Sin su uno más bajo queda cero, y se acaba. [casillas/4 suma indice]
+   La casilla 4 entró antes en la suma. Ahora se resta lo que guarda, 10. Lleva 6. 4 es 100 en binario. Sin su uno más bajo queda cero, y se acaba. [casillas/4 suma indice]
    El elemento 6 vale 6. Ha costado 4 lecturas y 1 línea que ya estaba en la caché. [operacion]
 9. Leer el elemento 8: suma la casilla 8
    Toca leer el elemento 8. [operacion]
@@ -219,8 +225,6 @@ Al final: 3 líneas traídas.
    Resta 3 a las 2 casillas en las que cuenta el elemento 4: la 4 y la 8. [casillas/4 casillas/8]
    Los elementos del 2 al 4 valen ahora 3 menos cada uno. Ha costado 8 lecturas, 8 escrituras y 2 líneas que ya estaban en la caché. [operacion]
 Al final: 2 líneas traídas.
-  valores/1 (en valores) · Elemento 1 = 1
-      Está en la casilla 1, solo.
   valores/2 (en valores) · Elemento 2 = −1
       No está guardado suelto. En la casilla 2 está sumado con el de antes.
   valores/4 (en valores) · Elemento 4 = 1
@@ -230,7 +234,7 @@ Al final: 2 líneas traídas.
   tabla · El árbol de Fenwick = 9 casillas para 8 elementos
       en inglés: Fenwick tree
       en el glosario: arbol-de-fenwick
-      Es un array con una casilla por elemento. Cada una guarda la suma de unos cuantos, y cuántos son lo dice el uno más bajo de su número en binario.
+      Es un array con una casilla por elemento, más la 0, que no se usa. Cada una guarda la suma de unos cuantos, y cuántos son lo dice el uno más bajo de su número en binario.
       partes: casillas/0 casillas/1 casillas/2 casillas/3 casillas/4 casillas/5 casillas/6 casillas/7 casillas/8
   casillas/0 (en tabla) · Casilla 0 = Sin usar
       No se usa. A un número se le van quitando los unos hasta que queda 0, y ahí se para.
@@ -297,7 +301,7 @@ Al final: 2 líneas traídas.
    Los elementos del 3 al 6 suman 18. Ha costado 2 lecturas y 1 línea que ya estaba en la caché. [operacion]
 7. Leer el elemento 4: mira la casilla 11
    Toca leer el elemento 4. [operacion]
-   Suma la 11, que guarda 4, porque la de encima, la 5, se sale del tramo. Lleva 4. Entre los dos extremos ya no queda nada. [casillas/11 suma]
+   Suma la 11, que guarda 4, porque la de encima, la 5, se sale del tramo. Lleva 4. Con esa ya está todo. [casillas/11 suma]
    La línea 0x1040 no estaba en la caché y llega de la memoria. [memoria/linea-1040]
    El elemento 4 vale 4. Ha costado 1 lectura y 1 línea, con 1 fallo de caché. [operacion]
 8. Sumar los elementos del 2 al 8: mira los extremos, la 9 y la 15
@@ -306,7 +310,7 @@ Al final: 2 líneas traídas.
 9. Mira los extremos, la 5 y la 7
    Suma la 5, que guarda 7, porque la de encima, la 2, se sale del tramo. Lleva 9. Encima queda la 3. [casillas/5 suma indice]
 10. Mira la casilla 3
-   Suma la 3, que guarda 26, porque la de encima, la 1, se sale del tramo. Lleva 35. Entre los dos extremos ya no queda nada. [casillas/3 suma indice]
+   Suma la 3, que guarda 26, porque la de encima, la 1, se sale del tramo. Lleva 35. Con esa ya está todo. [casillas/3 suma indice]
    Los elementos del 2 al 8 suman 35. Ha costado 3 lecturas y 2 líneas que ya estaban en la caché. [operacion]
 11. Sumar los elementos del 1 al 7: mira los extremos, la 8 y la 14
    Toca sumar los elementos del 1 al 7. [operacion]
@@ -314,7 +318,7 @@ Al final: 2 líneas traídas.
 12. Mira los extremos, la 4 y la 6
    Suma la 6, que guarda 11, porque la de encima, la 3, se sale del tramo. Lleva 18. Encima queda la 2. [casillas/6 suma indice]
 13. Mira la casilla 2
-   Suma la 2, que guarda 10, porque la de encima, la 1, se sale del tramo. Lleva 28. Entre los dos extremos ya no queda nada. [casillas/2 suma indice]
+   Suma la 2, que guarda 10, porque la de encima, la 1, se sale del tramo. Lleva 28. Con esa ya está todo. [casillas/2 suma indice]
    Los elementos del 1 al 7 suman 28. Ha costado 3 lecturas y 2 líneas que ya estaban en la caché. [operacion]
 14. Añadir 2 al elemento 8: cambia la casilla 15
    Toca añadir 2 al elemento 8. [operacion]
@@ -340,7 +344,7 @@ Al final: 2 líneas traídas.
   tabla · El árbol de segmentos = 16 casillas para 8 elementos
       en inglés: segment tree
       en el glosario: arbol-de-segmentos
-      Es un array con dos casillas por elemento. La segunda mitad guarda los elementos, y cada casilla de la primera, lo que suman la 2k y la 2k + 1. No hacen falta punteros.
+      Es un array con dos casillas por elemento. La segunda mitad guarda los elementos, y la casilla k de la primera, lo que suman la 2k y la 2k + 1. No hacen falta punteros.
       partes: casillas/0 casillas/1 casillas/2 casillas/3 casillas/4 casillas/5 casillas/6 casillas/7 casillas/8 casillas/9 casillas/10 casillas/11 casillas/12 casillas/13 casillas/14 casillas/15
   casillas/0 (en tabla) · Casilla 0 = Sin usar
       No se usa. Con la de arriba del todo en la 1, las de debajo de la k son la 2k y la 2k + 1.
@@ -486,7 +490,7 @@ Al final: 4 líneas traídas.
   casillas/1/nota (en casillas/1) · Nota de la casilla 1 = Nada pendiente
       en inglés: lazy tag
       en el glosario: propagacion-perezosa
-      Las dos casillas de debajo no tienen que enterarse de nada.
+      Esta casilla no les debe nada a las dos de debajo.
       · En esta operación: 1 lectura
       · Último acceso: el 1.º de la operación 8
   casillas/2 (en tabla) · Casilla 2 = 13
@@ -498,7 +502,7 @@ Al final: 4 líneas traídas.
   casillas/2/nota (en casillas/2) · Nota de la casilla 2 = Nada pendiente
       en inglés: lazy tag
       en el glosario: propagacion-perezosa
-      Las dos casillas de debajo no tienen que enterarse de nada.
+      Esta casilla no les debe nada a las dos de debajo.
   casillas/3 (en tabla) · Casilla 3 = 53
       Guarda la suma de los elementos del 5 al 8.
       · En esta operación: 2 lecturas y 1 escritura
@@ -526,10 +530,10 @@ Al final: 4 líneas traídas.
       partes: casillas/6/nota
       alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/3
   casillas/10 (en tabla) · Casilla 10 = 3
-      Guarda el elemento 3. No está al día: por las notas de encima hay que sumar todavía 1 a cada elemento.
+      Guarda el elemento 3. No está al día: por las notas de encima hay que sumarle todavía 1.
       alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/5
   casillas/14 (en tabla) · Casilla 14 = 15
-      Guarda el elemento 7. No está al día: por las notas de encima hay que restar todavía 1 a cada elemento.
+      Guarda el elemento 7. No está al día: por las notas de encima hay que restarle todavía 1.
       alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/7
   memoria · La memoria = 1 línea tocada de 4
       en inglés: memory

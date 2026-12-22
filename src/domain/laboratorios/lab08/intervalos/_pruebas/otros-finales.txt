@@ -1,12 +1,12 @@
 # los-dos-extremos
-al revés: 0. Cambia 1 de las 64, porque el elemento 3 cuenta en la suya y en todas las que van detrás. A cambio, la pregunta le ha costado 58 lecturas y al array, 2. Cada uno hace barata una de las dos cosas a costa de la otra. Los árboles de las demás escenas buscan un término medio.
-la primera dos veces: 0. Cambia 1 de las 64, porque el elemento 3 cuenta en la suya y en todas las que van detrás. A cambio, la pregunta le ha costado 58 lecturas y al array, 58. Cada uno hace barata una de las dos cosas a costa de la otra. Los árboles de las demás escenas buscan un término medio.
-la segunda dos veces: 2. Cambia 62 de las 64, porque el elemento 3 cuenta en la suya y en todas las que van detrás. A cambio, la pregunta le ha costado 2 lecturas y al array, 2. Cada uno hace barata una de las dos cosas a costa de la otra. Los árboles de las demás escenas buscan un término medio.
-sin empezar: 0. Cambia 0 de las 64, porque el elemento 3 cuenta en la suya y en todas las que van detrás. A cambio, la pregunta le ha costado 0 lecturas y al array, 0. Cada uno hace barata una de las dos cosas a costa de la otra. Los árboles de las demás escenas buscan un término medio.
+al revés: 0. Cambia 1 de sus 64 casillas, porque el elemento 3 cuenta en la suya y en todas las que van detrás. A cambio, la pregunta le ha costado 58 lecturas y al array, 2. Cada uno hace barata una de las dos cosas a costa de la otra. Los árboles de las demás escenas buscan un término medio.
+la primera dos veces: 0. Cambia 1 de sus 64 casillas, porque el elemento 3 cuenta en la suya y en todas las que van detrás. A cambio, la pregunta le ha costado 58 lecturas y al array, 58. Cada uno hace barata una de las dos cosas a costa de la otra. Los árboles de las demás escenas buscan un término medio.
+la segunda dos veces: 2. Cambia 62 de sus 65 casillas, porque el elemento 3 cuenta en la suya y en todas las que van detrás. A cambio, la pregunta le ha costado 2 lecturas y al array, 2. Cada uno hace barata una de las dos cosas a costa de la otra. Los árboles de las demás escenas buscan un término medio.
+sin empezar: 0. Cambia 0 de sus 65 casillas, porque el elemento 3 cuenta en la suya y en todas las que van detrás. A cambio, la pregunta le ha costado 0 lecturas y al array, 0. Cada uno hace barata una de las dos cosas a costa de la otra. Los árboles de las demás escenas buscan un término medio.
 # el-ultimo-uno
 sin empezar: 0. La cuenta está en el número escrito en binario: . Se lee una casilla por cada 1 que haya. Sumar más elementos puede costar menos.
 # cambiar-uno
-sin empezar: 0. En 0 casillas: . Para sumar se quita el uno más bajo del número, y para cambiar se le suma: 5 y 1 son 6, 6 y 2 son 8, 8 y 8 son 16. Así se pasa por las casillas que cuentan al elemento 5 y por ninguna más.
+sin empezar: 0. En 0 casillas: . Para sumar se quita el uno más bajo del número, y para cambiar se le suma: 3 y 1 son 4, 4 y 4 son 8, 8 y 8 son 16. Así se pasa por las casillas que cuentan al elemento 3 y por ninguna más.
 # cubrir-un-tramo
 sin empezar: 0. Se leen 0, dos en cada uno de los tres pisos de abajo. Se sube desde los dos lados a la vez, y una casilla solo se lee si la de encima se saldría de lo que se pide. Como en cada piso se leen dos como mucho, con 1024 elementos no pasarían de 18.
 # fenwick-frente-a-segmentos

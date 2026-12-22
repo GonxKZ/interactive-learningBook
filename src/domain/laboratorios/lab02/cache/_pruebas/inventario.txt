@@ -27,8 +27,8 @@ nucleo
   Núcleo: suma = 60
   Lee los datos y los va sumando en un registro, que está dentro del núcleo y no gasta accesos.
   · Tiempo esperando datos: 400 ciclos
-  · Aciertos: 0
-  · Fallos: 4
+  · Aciertos en la L1d: 0
+  · Fallos en la L1d: 4
   → espera nivel-1: Ha pedido un dato y no sigue hasta que lo tenga.
 
 direccion

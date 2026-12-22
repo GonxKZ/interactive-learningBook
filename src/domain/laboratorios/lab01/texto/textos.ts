@@ -61,6 +61,13 @@ export function dibujoDe(punto: number): string | null {
   return literal(SE_PEGA.test(letra) ? `\u25CC${letra}` : letra);
 }
 
+/** Lo que una persona cuenta como una letra. Un espacio se dibuja «␣», y lo que no se ve va con su número. */
+export function dibujarLetra(letra: string): string {
+  const puntos = puntosDe(letra);
+  if (puntos.some((punto) => dibujoDe(punto) !== null)) return literal(letra);
+  return /^\p{Separator}+$/u.test(letra) ? '␣' : puntos.map(codigoDe).join(' ');
+}
+
 /** «ñ» y, si hace falta, qué es. Un punto que no existe se nombra por su número. */
 export function nombrar(punto: number): string {
   const dibujo = dibujoDe(punto);
@@ -71,12 +78,21 @@ export function nombrar(punto: number): string {
   return `${codigoDe(punto)}, que no existe`;
 }
 
+/** «U+00F1, «ñ»», «U+0083, que no se ve». */
+export function conCodigo(punto: number): string {
+  const nombre = nombrar(punto);
+  return nombre.startsWith('U+') ? nombre : `${codigoDe(punto)}, ${nombre}`;
+}
+
 /** El punto como sujeto de una frase: «El signo «ñ»», «El espacio». */
 function presentar(punto: number): string {
   const dibujo = dibujoDe(punto);
   const nombre = NOMBRES.get(punto);
-  if (dibujo !== null) return nombre === undefined ? `El signo «${dibujo}»` : `El signo «${dibujo}», ${nombre},`;
-  return nombre === undefined ? 'Un signo que no se ve' : `${nombre.charAt(0).toUpperCase()}${nombre.slice(1)}`;
+  if (dibujo !== null)
+    return nombre === undefined ? `El signo «${dibujo}»` : `El signo «${dibujo}», ${nombre},`;
+  return nombre === undefined
+    ? 'Un signo que no se ve'
+    : `${nombre.charAt(0).toUpperCase()}${nombre.slice(1)}`;
 }
 
 export const NOMBRES_DE_CODIFICACION: Readonly<Record<Codificacion, string>> = {
@@ -147,6 +163,9 @@ const PLANTILLAS = [
   '`11110xxx 10xxxxxx 10xxxxxx 10xxxxxx`',
 ] as const;
 
+/** Las equis de cada una: los bits de la letra que caben. */
+const HUECOS = [7, 11, 16, 21] as const;
+
 export const plantillaDe = (cuantosBytes: number): string => PLANTILLAS[cuantosBytes - 1] ?? '';
 
 function contarEscrito({
@@ -160,7 +179,9 @@ function contarEscrito({
       if (bytes.length === 1)
         return `${quien}. Cabe en 7 bits y se escribe en un byte, ${bytesEscritos(bytes)}, igual que en ASCII.`;
       const bits = punto.toString(2).length;
-      return `${quien}, que en binario ocupa ${bits} bits. Se reparten por los huecos de ${plantillaDe(bytes.length)} y quedan ${enLista(bytes.map(partido))}, o sea ${bytesEscritos(bytes)}.`;
+      const huecos = HUECOS[bytes.length - 1] ?? 0;
+      const llenan = bits < huecos ? 'Con ceros delante llenan' : 'Llenan';
+      return `${quien}, que en binario ocupa ${bits} bits. ${llenan} los ${huecos} huecos de ${plantillaDe(bytes.length)} y quedan ${enLista(bytes.map(partido))}, o sea ${bytesEscritos(bytes)}.`;
     }
     case 'utf-16-le': {
       const unidades = unidadesDe(punto).map((unidad) => `\`${enHex(unidad, 4)}\``);
@@ -213,12 +234,6 @@ const seSustituye = ({ linea }: ByteLeido): string =>
 const otraVez = ({ repite, bytes }: ByteLeido): string =>
   repite ? ` ${bytesEscritos(bytes)} se mira otra vez, como si empezara una letra.` : '';
 
-function contarLetra(sale: Leido & { readonly punto: number }): string {
-  return existe(sale.punto)
-    ? `${codigoDe(sale.punto)}, ${nombrar(sale.punto)}`
-    : `${codigoDe(sale.punto)}, que no existe`;
-}
-
 const esLetra = (sale: Leido | null): sale is Leido & { readonly punto: number } =>
   sale !== null && sale.punto !== null;
 
@@ -230,8 +245,8 @@ function contarUtf8(suceso: ByteLeido): string {
     return `${porQue(sale.motivo, byte)}${seSustituye(suceso)}${otraVez(suceso)}`;
   if (esLetra(sale))
     return antes.faltan === 0
-      ? `${escrito} empieza por ${marcaDe(byte)}${linea.alFallar === 'sin-mirar' && byte >= 0x80 ? ', y se toma por una letra entera' : ' y es una letra entera'}: ${contarLetra(sale)}.`
-      : `${escrito} trae ${cargaDe(byte)}, y con eso se acaba la letra. Los bits juntos son ${contarLetra(sale)}.`;
+      ? `${escrito} empieza por ${marcaDe(byte)}${linea.alFallar === 'sin-mirar' && byte >= 0x80 ? ', y se toma por una letra entera' : ' y es una letra entera'}: ${conCodigo(sale.punto)}.`
+      : `${escrito} trae ${cargaDe(byte)}, y con eso se acaba la letra. Los bits juntos son ${conCodigo(sale.punto)}.`;
   return antes.faltan === 0
     ? `${escrito} empieza por ${marcaDe(byte)}, así que abre una letra de ${lector.faltan + 1} bytes. Trae ${cargaDe(byte)}. ${faltan(lector.faltan)}`
     : `${escrito} sigue la letra y trae ${cargaDe(byte)}. ${faltan(lector.faltan)}`;
@@ -243,8 +258,8 @@ function contarUtf16(suceso: ByteLeido): string {
   const unidad = `${bytesEscritos(bytes)} es la unidad \`${enHex((alto << 8) | bajo, 4)}\``;
   if (esLetra(sale))
     return antes.faltan === 0
-      ? `${unidad}: ${contarLetra(sale)}.`
-      : `${unidad}, la segunda mitad del par. Las dos juntas son ${contarLetra(sale)}.`;
+      ? `${unidad}: ${conCodigo(sale.punto)}.`
+      : `${unidad}, la segunda mitad del par. Las dos juntas son ${conCodigo(sale.punto)}.`;
   if (sale === null) return `${unidad}, la primera mitad de un par. Falta la otra.`;
   return antes.faltan === 0
     ? `${unidad}, la segunda mitad de un par que no ha empezado.${seSustituye(suceso)}`
@@ -259,7 +274,7 @@ function contarLectura(suceso: ByteLeido): string {
       return contarUtf16(suceso);
     case 'latin-1':
       return esLetra(suceso.sale)
-        ? `${bytesEscritos(suceso.bytes)} es ${contarLetra(suceso.sale)}. En Latin-1 cada byte es una letra, sea el que sea.`
+        ? `${bytesEscritos(suceso.bytes)} es ${conCodigo(suceso.sale.punto)}. En Latin-1 cada byte es una letra, sea el que sea.`
         : '';
   }
 }
@@ -307,7 +322,8 @@ function contar(suceso: SucesoDeTexto): string {
     }
     case 'leido': {
       const { texto, fallos } = suceso;
-      const mal = fallos === 0 ? '' : ` ${cuantos(fallos, 'trozo no se podía leer', 'trozos no se podían leer')}.`;
+      const mal =
+        fallos === 0 ? '' : ` ${cuantos(fallos, 'trozo no se podía leer', 'trozos no se podían leer')}.`;
       return `\`t\` es ${textoEscrito(texto)}, con ${cuantos(texto.length, 'punto', 'puntos')}.${mal}`;
     }
     case 'parado':

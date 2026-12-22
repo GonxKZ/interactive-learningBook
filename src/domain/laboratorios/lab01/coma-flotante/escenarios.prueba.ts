@@ -184,7 +184,12 @@ describe('la respuesta de cada pregunta sale de lo que ha pasado', () => {
       let estado = motor.iniciar(una);
       for (let accion = motor.siguiente(estado); accion !== null; accion = motor.siguiente(estado)) {
         estado = motor.reducir(estado, accion).estado;
-        vistos.push(bitsDe(estado, 'x').toString(2).padStart(8, '0').replace(/^.(....)/u, '$1 '));
+        vistos.push(
+          bitsDe(estado, 'x')
+            .toString(2)
+            .padStart(8, '0')
+            .replace(/^.(....)/u, '$1 '),
+        );
       }
       return vistos;
     };

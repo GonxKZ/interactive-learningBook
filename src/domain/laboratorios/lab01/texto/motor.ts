@@ -14,7 +14,7 @@ import {
   type SucesoDeTexto,
 } from './estado.ts';
 import { examinar, raices } from './piezas.ts';
-import { avanzar, conOtrosBytes, empezar, puntosDe } from './programa.ts';
+import { avanzar, conOtrosBytes, empezar, puntosDe, REEMPLAZO } from './programa.ts';
 import { describir, narrar } from './textos.ts';
 
 type Paso = Transicion<EstadoDeTexto, SucesoDeTexto>;
@@ -38,11 +38,7 @@ function darUnPaso(estado: EstadoDeTexto): Paso {
 /** Acaba la línea que toca y cuenta solo cómo ha quedado, sin repetir cada byte. */
 function terminarLinea(estado: EstadoDeTexto): Paso {
   let paso = darUnPaso(estado);
-  while (
-    paso.estado !== estado &&
-    paso.estado.linea === estado.linea &&
-    paso.estado.parada === null
-  )
+  while (paso.estado !== estado && paso.estado.linea === estado.linea && paso.estado.parada === null)
     paso = darUnPaso(paso.estado);
   const { estado: final, sucesos } = paso;
   return { estado: final, sucesos: sucesos.length > 1 ? sucesos.slice(1) : sucesos };
@@ -156,6 +152,21 @@ function vaSeguido({ leidos, lector, hechos, leyendo, linea, lineas, bytes }: Es
   return seguidos && ultimo === alcanza;
 }
 
+/** Los bytes de cada letra que se ha escrito, leídos solos, dan esa letra, y van seguidos hasta el final. */
+function loEscritoSeLee({ bytes, cortes, escritoEn, texto }: EstadoDeTexto): boolean {
+  if (escritoEn === null || cortes.length === 0) return true;
+  let final: number | null = null;
+  for (const [cual, corte] of cortes.entries()) {
+    if (corte === null) continue;
+    if (final !== null && corte !== final) return false;
+    const punto = texto[cual] ?? REEMPLAZO;
+    final = corte + (codificar(punto, escritoEn)?.length ?? 0);
+    const leidos = leerTodo(bytes.slice(corte, final), escritoEn);
+    if (leidos.length !== 1 || leidos[0]?.punto !== punto) return false;
+  }
+  return final === null || final === bytes.length;
+}
+
 export const motorDeTexto: Motor<ConfiguracionDeTexto, EstadoDeTexto, AccionDeTexto, SucesoDeTexto> = {
   id: 'lab01/texto',
   iniciar: empezar,
@@ -169,11 +180,7 @@ export const motorDeTexto: Motor<ConfiguracionDeTexto, EstadoDeTexto, AccionDeTe
   invariantes: [
     {
       nombre: 'los bytes que se han escrito, leídos con la misma codificación, dan otra vez el texto',
-      seCumple: ({ bytes, cortes, escritoEn, texto, leyendo }) => {
-        if (escritoEn === null || leyendo !== null || cortes.length === 0 || cortes[0] !== 0) return true;
-        const vuelta = leerTodo(bytes, escritoEn).map(({ punto }) => punto);
-        return vuelta.length === cortes.length && vuelta.every((punto, cual) => punto === texto[cual]);
-      },
+      seCumple: loEscritoSeLee,
     },
     { nombre: 'lo leído va seguido, sin saltarse ningún byte ni leerlo dos veces', seCumple: vaSeguido },
     {
@@ -184,8 +191,7 @@ export const motorDeTexto: Motor<ConfiguracionDeTexto, EstadoDeTexto, AccionDeTe
         leidos.every(
           ({ punto, desde, hasta }) =>
             punto === null ||
-            (existe(punto) &&
-              codificar(punto, leyendo?.codificacion ?? 'utf-8')?.length === hasta - desde),
+            (existe(punto) && codificar(punto, leyendo?.codificacion ?? 'utf-8')?.length === hasta - desde),
         ),
     },
   ],

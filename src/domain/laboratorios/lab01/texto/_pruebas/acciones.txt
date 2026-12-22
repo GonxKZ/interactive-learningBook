@@ -1,0 +1,32 @@
+Ejecutar la línea entera
+  `b` tiene ya 2 bytes.
+Volver a empezar
+  El programa vuelve a empezar.
+Empezar con un texto vacío
+  El programa empieza ahora con un texto vacío.
+Empezar con «a\`\*\[b\]\*\`\\»
+  El programa empieza ahora con «a\`\*\[b\]\*\`\\».
+Empezar con «nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn…»
+  Caben 32 puntos como mucho, y ese texto tiene 50.
+Empezar con «nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn»
+  El programa empieza ahora con «nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn».
+Empezar con los bytes `(ninguno)`
+  El programa empieza ahora con los bytes ``.
+Empezar con los bytes `c3 b1`
+  El programa empieza ahora con los bytes `C3 B1`.
+En la línea 1, usar UTF-16
+  La línea dice ahora `b = t.encode('utf-16-le')`. El programa vuelve a empezar.
+En la línea 3, usar Latin-1
+  La línea dice ahora `t = b.decode('latin-1', 'replace')`. El programa vuelve a empezar.
+Pararse donde no se pueda leer, en la línea 3
+  La línea dice ahora `t = b.decode('utf-8')`. El programa vuelve a empezar.
+Leer sin comprobar nada, en la línea 3
+  La línea dice ahora `t = leer_sin_mirar(b)`. El programa vuelve a empezar.
+Poner un U+FFFD donde no se pueda leer, en la línea 3
+  La línea dice ahora `t = b.decode('utf-8', 'replace')`. El programa vuelve a empezar.
+En la línea 2, quitar 1 byte
+  La línea dice ahora `b = b[1:]`. El programa vuelve a empezar.
+En la línea 2, quitar 2 bytes
+  La línea dice ahora `b = b[2:]`. El programa vuelve a empezar.
+Cambiar el bit 7 de `b[1]`
+  El bit 7 de `b[1]` cambia, y el byte pasa a ser `31`.

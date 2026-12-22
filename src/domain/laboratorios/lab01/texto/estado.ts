@@ -51,8 +51,8 @@ export interface EstadoDeTexto extends ConfiguracionDeTexto {
   /** `b`, y con qué codificación se escribió, si lo ha escrito el programa. */
   readonly bytes: readonly number[];
   readonly escritoEn: Codificacion | null;
-  /** Dónde empiezan en `b` los bytes de cada punto que se ha escrito. */
-  readonly cortes: readonly number[];
+  /** Dónde empiezan en `b` los bytes de cada punto que se ha escrito; `null` si se ha cortado por en medio. */
+  readonly cortes: readonly (number | null)[];
   /** Quien está leyendo `b`: lo que recuerda, lo que ya ha sacado y cómo lee. */
   readonly lector: Lector;
   readonly leidos: readonly Leido[];

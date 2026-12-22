@@ -134,7 +134,7 @@ const anchoDe = (codificacion: Codificacion): 1 | 2 => (codificacion === 'utf-16
 function leer(estado: EstadoDeTexto, linea: LineaDe<'lee'>): Paso {
   const { bytes, hechos } = estado;
   const desdeCero = hechos === 0 && estado.lector.faltan === 0 ? { ...estado, ...SIN_LEER } : estado;
-  const leyendo = { ...desdeCero, leyendo: linea };
+  const leyendo: EstadoDeTexto = { ...desdeCero, cortes: [], leyendo: linea };
   const ancho = anchoDe(linea.codificacion);
   if (hechos + ancho > bytes.length) return cerrar(leyendo, linea, []);
 
@@ -185,7 +185,7 @@ function cerrar(estado: EstadoDeTexto, linea: LineaDe<'lee'>, antes: readonly He
 
 function cortar(estado: EstadoDeTexto, { desde }: LineaDe<'corta'>): Paso {
   const bytes = estado.bytes.slice(desde);
-  const cortes = estado.cortes.filter((corte) => corte >= desde).map((corte) => corte - desde);
+  const cortes = estado.cortes.map((corte) => (corte === null || corte < desde ? null : corte - desde));
   return {
     estado: pasarDeLinea({ ...estado, ...SIN_LEER, bytes, cortes }),
     hechos: [{ tipo: 'cortado', desde: Math.min(desde, estado.bytes.length), quedan: bytes.length }],
@@ -196,7 +196,7 @@ function normalizar(estado: EstadoDeTexto, { forma }: LineaDe<'normaliza'>): Pas
   const { texto: antes } = estado;
   const despues = puntosDe(textoDe(antes).normalize(forma));
   return {
-    estado: pasarDeLinea({ ...estado, texto: despues }),
+    estado: pasarDeLinea({ ...estado, texto: despues, cortes: [] }),
     hechos: [{ tipo: 'normalizado', forma, antes, despues }],
   };
 }

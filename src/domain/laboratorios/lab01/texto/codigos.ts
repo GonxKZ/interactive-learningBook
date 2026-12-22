@@ -126,16 +126,11 @@ const esContinuacion = (byte: number): boolean => byte >= 0x80 && byte <= 0xbf;
  * el punto cabría en menos bytes (0xE0 y 0xF0), sería un sustituto (0xED) o pasaría del mayor (0xF4).
  */
 function empezar(byte: number, posicion: number): Recibido {
-  if (byte < 0x80)
-    return { lector: EN_REPOSO, sale: letra(byte, posicion, posicion + 1), repite: false };
+  if (byte < 0x80) return { lector: EN_REPOSO, sale: letra(byte, posicion, posicion + 1), repite: false };
   if (byte < 0xc2 || byte > 0xf4)
     return {
       lector: EN_REPOSO,
-      sale: fallo(
-        esContinuacion(byte) ? 'continuacion-suelta' : 'primero-imposible',
-        posicion,
-        posicion + 1,
-      ),
+      sale: fallo(esContinuacion(byte) ? 'continuacion-suelta' : 'primero-imposible', posicion, posicion + 1),
       repite: false,
     };
   const faltan = byte < 0xe0 ? 1 : byte < 0xf0 ? 2 : 3;

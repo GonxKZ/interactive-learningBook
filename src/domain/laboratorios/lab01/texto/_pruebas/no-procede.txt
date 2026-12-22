@@ -1,0 +1,42 @@
+{"tipo":"paso"}
+  El programa ha terminado. Escribe otro texto o cambia un bit para verlo otra vez.
+{"tipo":"terminar-linea"}
+  El programa se ha parado. Cambia un bit, la codificación o lo que hace con los fallos.
+{"tipo":"escribir","texto":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+  Caben 32 puntos como mucho, y ese texto tiene 33.
+{"tipo":"poner-bytes","texto":"C3 B"}
+  Los bytes se escriben en hexadecimal, con dos cifras cada uno: `C3 B1`.
+{"tipo":"poner-bytes","texto":"ñ"}
+  Los bytes se escriben en hexadecimal, con dos cifras cada uno: `C3 B1`.
+{"tipo":"poner-bytes","texto":"0000000000000000000000000000000000000000000000000
+  Caben 128 bytes como mucho, y has puesto 129.
+{"tipo":"cambiar-codificacion","linea":1,"codificacion":"utf-8"}
+  Esa línea no tiene eso que quieres cambiar.
+{"tipo":"cambiar-codificacion","linea":3,"codificacion":"utf-8"}
+  Esa línea no tiene eso que quieres cambiar.
+{"tipo":"cambiar-codificacion","linea":0,"codificacion":"utf-16-le"}
+  El que lee sin mirar solo sabe leer UTF-8.
+{"tipo":"cambiar-fallo","linea":0,"alFallar":"sin-mirar"}
+  El que lee sin mirar solo sabe leer UTF-8.
+{"tipo":"cambiar-fallo","linea":0,"alFallar":"parar"}
+  Esa línea no tiene eso que quieres cambiar.
+{"tipo":"cortar","linea":0,"desde":1}
+  Esa línea no tiene eso que quieres cambiar.
+{"tipo":"cortar","linea":1,"desde":-1}
+  Se quita un número entero de bytes, y no menos de cero.
+{"tipo":"cortar","linea":1,"desde":0.5}
+  Se quita un número entero de bytes, y no menos de cero.
+{"tipo":"alternar-bit","byte":0,"bit":0}
+  Todavía no hay ningún byte que cambiar.
+{"tipo":"alternar-bit","byte":2,"bit":0}
+  Los bytes van de `b[0]` a `b[1]`: no hay un `b[2]`.
+{"tipo":"alternar-bit","byte":-1,"bit":0}
+  Los bytes van de `b[0]` a `b[1]`: no hay un `b[-1]`.
+{"tipo":"alternar-bit","byte":0.5,"bit":0}
+  Los bytes van de `b[0]` a `b[1]`: no hay un `b[0.5]`.
+{"tipo":"alternar-bit","byte":0,"bit":8}
+  Un byte tiene ocho bits, del 0 al 7: no hay un bit 8.
+{"tipo":"alternar-bit","byte":0,"bit":-1}
+  Un byte tiene ocho bits, del 0 al 7: no hay un bit -1.
+{"tipo":"alternar-bit","byte":0,"bit":1.5}
+  Un byte tiene ocho bits, del 0 al 7: no hay un bit 1.5.

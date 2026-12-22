@@ -8,11 +8,10 @@ import { letrasDe, medir } from './programa.ts';
 import {
   bitsDelLector,
   bytesEscritos,
-  codigoDe,
+  conCodigo,
+  dibujarLetra,
   escribirEntrada,
   escribirLinea,
-  literal,
-  nombrar,
   NOMBRES_DE_CODIFICACION,
   partido,
   partir,
@@ -56,7 +55,8 @@ const EXPLICACION_DE_LINEA: Readonly<Record<Linea['clase'], string>> = {
   escribe: 'Pasa cada punto del texto a sus bytes, uno detrás de otro.',
   lee: 'Mira los bytes de izquierda a derecha y saca los puntos que forman.',
   corta: 'Se queda con los bytes que hay a partir de ese sitio. No sabe dónde empieza cada letra.',
-  normaliza: 'Cambia los puntos por otros que se ven igual, para que cada letra se escriba de una sola manera.',
+  normaliza:
+    'Cambia los puntos por otros que se ven igual, para que cada letra se escriba de una sola manera.',
 };
 
 function programa(estado: EstadoDeTexto): PiezaViva {
@@ -116,9 +116,7 @@ function examinarLinea(estado: EstadoDeTexto, id: IdPieza): PiezaViva | null {
         ? 'Unos bytes que han llegado de fuera. Nada dice en ellos cómo hay que leerlos.'
         : 'Un texto escrito dentro del programa.',
       {
-        relaciones: [
-          relacion('alimenta', deBytes ? 'bytes' : 'texto', 'Es el primer valor que tiene.'),
-        ],
+        relaciones: [relacion('alimenta', deBytes ? 'bytes' : 'texto', 'Es el primer valor que tiene.')],
       },
     );
   }
@@ -146,7 +144,8 @@ function bytesDelPunto(
 ): readonly [number, number] | null {
   const punto = texto[cual];
   const desde = cortes[cual];
-  if (leyendo !== null || escritoEn === null || punto === undefined || desde === undefined) return null;
+  if (leyendo !== null || escritoEn === null || punto === undefined || desde === undefined || desde === null)
+    return null;
   const cuantos = codificar(punto, escritoEn)?.length ?? 0;
   return desde + cuantos <= bytes.length ? [desde, desde + cuantos] : null;
 }
@@ -154,7 +153,8 @@ function bytesDelPunto(
 function examinarTexto(estado: EstadoDeTexto, id: IdPieza): PiezaViva | null {
   const { texto, lineas, linea } = estado;
   if (id === 'texto') {
-    const nadieLoHaLeido = estado.entrada.clase === 'bytes' && lineas.slice(0, linea).every(({ clase }) => clase !== 'lee');
+    const nadieLoHaLeido =
+      estado.entrada.clase === 'bytes' && lineas.slice(0, linea).every(({ clase }) => clase !== 'lee');
     return pieza(
       id,
       null,
@@ -168,38 +168,32 @@ function examinarTexto(estado: EstadoDeTexto, id: IdPieza): PiezaViva | null {
   const punto = texto[cual];
   if (punto === undefined) return null;
   const suyos = bytesDelPunto(estado, cual);
-  return pieza(
-    id,
-    'texto',
-    `Punto ${cual + 1}`,
-    `${codigoDe(punto)}, ${nombrar(punto)}`,
-    explicarPunto(punto),
-    {
-      cifras: existe(punto)
-        ? [
-            { nombre: 'Número', valor: decimal(BigInt(punto)), categoria: 'norma' },
-            {
-              nombre: 'Bytes en UTF-8',
-              valor: String(codificar(punto, 'utf-8')?.length ?? 0),
-              categoria: 'norma',
-            },
-            { nombre: 'Unidades en UTF-16', valor: String(unidadesDe(punto).length), categoria: 'norma' },
-          ]
-        : [],
-      relaciones:
-        suyos === null
-          ? []
-          : hasta(suyos[1] - suyos[0]).map((lugar) =>
-              relacion('alimenta', byteDe(suyos[0] + lugar), 'Una parte de sus bits está en ese byte.'),
-            ),
-    },
-  );
+  return pieza(id, 'texto', `Punto ${cual + 1}`, conCodigo(punto), explicarPunto(punto), {
+    cifras: existe(punto)
+      ? [
+          { nombre: 'Número', valor: decimal(BigInt(punto)), categoria: 'norma' },
+          {
+            nombre: 'Bytes en UTF-8',
+            valor: String(codificar(punto, 'utf-8')?.length ?? 0),
+            categoria: 'norma',
+          },
+          { nombre: 'Unidades en UTF-16', valor: String(unidadesDe(punto).length), categoria: 'norma' },
+        ]
+      : [],
+    relaciones:
+      suyos === null
+        ? []
+        : hasta(suyos[1] - suyos[0]).map((lugar) =>
+            relacion('alimenta', byteDe(suyos[0] + lugar), 'Una parte de sus bits está en ese byte.'),
+          ),
+  });
 }
 
 function explicarPunto(punto: number): string {
   if (esSustituto(punto)) return 'Es la mitad de un par de UTF-16. Sola no es ningún signo.';
   if (!existe(punto)) return 'Unicode acaba en U+10FFFF. Solo puede haber salido de leer sin comprobar.';
-  if (punto < 0x80) return 'Es de los 128 de ASCII, que en UTF-8 y en Latin-1 ocupan un byte y tienen el mismo.';
+  if (punto < 0x80)
+    return 'Es de los 128 de ASCII, que en UTF-8 y en Latin-1 ocupan un byte y tienen el mismo.';
   if (punto < 0x100) return 'Está entre los 256 de Latin-1, pero en UTF-8 ya necesita dos bytes.';
   return punto < 0x1_0000
     ? 'Le basta una unidad de 16 bits. En Latin-1 no está.'
@@ -258,7 +252,7 @@ function elByte(
   return pieza(
     id,
     'bytes',
-    `b[${numero}]`,
+    `\`b[${numero}]\``,
     enUtf8 ? `${bytesEscritos([byte])} = ${partido(byte)}` : bytesEscritos([byte]),
     enUtf8
       ? (PAPELES[marca] ?? 'Empieza por cinco unos o más. En UTF-8 no hay ningún byte así.')
@@ -336,12 +330,18 @@ function espera({ lector: { faltan, minimo, maximo }, leyendo }: EstadoDeTexto):
   if (leyendo?.codificacion === 'latin-1') return ['cualquier byte', 'Todos valen.'];
   if (leyendo?.codificacion === 'utf-16-le')
     return faltan === 0
-      ? ['una unidad de 16 bits', 'Si está entre `D800` y `DBFF`, es la primera mitad de un par y habrá que esperar a la otra.']
+      ? [
+          'una unidad de 16 bits',
+          'Si está entre `D800` y `DBFF`, es la primera mitad de un par y habrá que esperar a la otra.',
+        ]
       : ['la segunda mitad del par', 'Tiene que estar entre `DC00` y `DFFF`.'];
   if (leyendo?.alFallar === 'sin-mirar')
     return faltan === 0
       ? ['el primer byte de una letra', 'Le vale cualquiera.']
-      : [`${faltan} ${faltan === 1 ? 'byte' : 'bytes'} más`, 'Le vale cualquiera, aunque no empiece por `10`.'];
+      : [
+          `${faltan} ${faltan === 1 ? 'byte' : 'bytes'} más`,
+          'Le vale cualquiera, aunque no empiece por `10`.',
+        ];
   if (faltan === 0)
     return [
       'el primer byte de una letra',
@@ -384,10 +384,13 @@ function examinarLector(estado: EstadoDeTexto, id: IdPieza): PiezaViva | null {
     id,
     'lector',
     punto === null ? 'Ilegible' : 'Letra',
-    punto === null ? suyos : `${codigoDe(punto)}, ${nombrar(punto)}`,
+    punto === null ? suyos : conCodigo(punto),
     motivo === null
       ? `Sale de ${suyos}.`
-      : porQue(motivo, bytes[motivo === 'primero-imposible' || motivo === 'continuacion-suelta' ? desde : fin] ?? 0),
+      : porQue(
+          motivo,
+          bytes[motivo === 'primero-imposible' || motivo === 'continuacion-suelta' ? desde : fin] ?? 0,
+        ),
   );
 }
 
@@ -395,9 +398,15 @@ function examinarLector(estado: EstadoDeTexto, id: IdPieza): PiezaViva | null {
 
 const MEDIDAS = {
   bytes: ['En bytes', 'Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C.'],
-  unidades: ['En unidades de 16 bits', 'Lo que contestan `length` en JavaScript y `length()` en Java, que guardan los textos en UTF-16.'],
+  unidades: [
+    'En unidades de 16 bits',
+    'Lo que contestan `length` en JavaScript y `length()` en Java, que cuentan los textos en UTF-16.',
+  ],
   puntos: ['En puntos de código', 'Lo que contesta `len` en Python.'],
-  letras: ['En letras', 'Lo que contaría una persona. Para saberlo hacen falta las tablas de Unicode, que dicen qué puntos se dibujan juntos.'],
+  letras: [
+    'En letras',
+    'Lo que contaría una persona. Para saberlo hacen falta las tablas de Unicode, que dicen qué puntos se dibujan juntos.',
+  ],
 } as const;
 const NOMBRES_DE_MEDIDA = ['bytes', 'unidades', 'puntos', 'letras'] as const;
 
@@ -415,7 +424,7 @@ function examinarMedidas({ texto }: EstadoDeTexto, id: IdPieza): PiezaViva | nul
   const cual = NOMBRES_DE_MEDIDA.find((una) => id === `medidas/${una}`);
   if (cual === undefined) return null;
   const [nombre, explicacion] = MEDIDAS[cual];
-  const separadas = cual === 'letras' && texto.length > 0 ? `: ${literal(letrasDe(texto).join(' · '))}` : '';
+  const separadas = cual === 'letras' && texto.length > 0 ? ` (${letrasDe(texto).map(dibujarLetra).join(' · ')})` : '';
   return pieza(id, 'medidas', nombre, `${medidas[cual]}${separadas}`, explicacion, {
     relaciones: [relacion('describe', 'texto', 'Lo mide.')],
   });

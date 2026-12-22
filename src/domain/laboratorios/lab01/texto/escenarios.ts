@@ -76,7 +76,7 @@ const unaEnie: EscenarioDeTexto = {
       return laQueSeCumple(a === 3 && b === 3, a === 3 && b === 4, a === 4 && b === 4);
     },
     explicacion: ([{ estado: uno }, { estado: otro }]) =>
-      `«año» ocupa ${cuantosBytes(uno)} bytes, ${bytesEscritos(uno.bytes)}, porque la eñe no cabe en uno. En UTF-8, \`C3\` empieza por \`110\` y avisa de que la letra sigue en el byte de al lado. En Latin-1 cada byte es una letra, y sale ${textoEscrito(otro.texto)}. En ninguno de los dos casos hay un error. Los bytes no dicen cómo hay que leerlos.`,
+      `La palabra «año» ocupa ${cuantosBytes(uno)} bytes, ${bytesEscritos(uno.bytes)}, porque la eñe no cabe en uno. En UTF-8, \`C3\` empieza por \`110\` y avisa de que la letra sigue en el byte de al lado. En Latin-1 cada byte es una letra, y sale ${textoEscrito(otro.texto)}. En ninguno de los dos casos hay un error. Los bytes no dicen cómo hay que leerlos.`,
   },
 };
 
@@ -102,7 +102,7 @@ const cuantoMideEsto: EscenarioDeTexto = {
     },
     explicacion: ([{ estado }]) => {
       const { bytes, unidades, puntos, letras } = medir(estado.texto);
-      return `Mide ${unidades}. Una persona ve ${letras}. Está hecho de ${puntos} puntos, el pulgar y el tono de piel, y eso es lo que contesta Python. JavaScript guarda los textos en unidades de 16 bits, ninguno de los dos puntos cabe en una, y cuenta ${unidades}. En un archivo en UTF-8 ocupa ${bytes} bytes. Cortar un texto «a 3 de largo» puede partirlo por la mitad.`;
+      return `Mide ${unidades}. Una persona ve ${letras}. Está hecho de ${puntos} puntos, el pulgar y el tono de piel, y eso es lo que contesta Python. JavaScript cuenta unidades de 16 bits. Ninguno de los dos puntos cabe en una, y salen ${unidades}. En un archivo en UTF-8 ocupa ${bytes} bytes. Cortar un texto «a 3 de largo» puede partirlo por la mitad.`;
     },
   },
 };
@@ -117,11 +117,7 @@ const dosVecesLaMismaLetra: EscenarioDeTexto = {
   configuracion: con(UNA_LETRA_DE_DOS_MANERAS, escribe('utf-8')),
   comparar: {
     rotulos: ['Tal como viene', 'Normalizado'],
-    configuracion: con(
-      UNA_LETRA_DE_DOS_MANERAS,
-      { clase: 'normaliza', forma: 'NFC' },
-      escribe('utf-8'),
-    ),
+    configuracion: con(UNA_LETRA_DE_DOS_MANERAS, { clase: 'normaliza', forma: 'NFC' }, escribe('utf-8')),
   },
   horizonte: 3,
   fotogramas: [0, 1, 3],
@@ -158,11 +154,7 @@ const bytesQueNoSonTexto: EscenarioDeTexto = {
     segun: 'las-dos-historias',
     correcta: ([, sinMirar]) => {
       const leido = seLee(sinMirar.estado);
-      return laQueSeCumple(
-        leido === '/\uFFFD\uFFFD./',
-        leido === '/../',
-        sinMirar.estado.parada !== null,
-      );
+      return laQueSeCumple(leido === '/\uFFFD\uFFFD./', leido === '/../', sinMirar.estado.parada !== null);
     },
     explicacion: ([{ estado: comprobando }, { estado: sinMirar }]) =>
       `Lee ${textoEscrito(sinMirar.texto)}, la ruta que sube de carpeta. \`C0 AE\` rellena los huecos de una letra de dos bytes con el número del punto, que cabe en uno. UTF-8 lo prohíbe: cada letra se escribe solo de la manera más corta. Quien comprueba lee ${textoEscrito(comprobando.texto)}. Estos cinco bytes son el ejemplo de la RFC 3629, que cuenta que un virus muy extendido atacó así a los servidores web en 2001.`,

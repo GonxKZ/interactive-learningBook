@@ -103,7 +103,7 @@ fn f(b: Ent) {
     expect(codigos('fn f() { para i en 0..1 {} i; }')).toEqual(['fuera-de-su-bloque']);
     expect(codigos('fn f() { sea g = fn(a: Ent) {}; a; }')).toEqual(['sin-declarar']);
     expect(codigos('fn f() { Particula; }')).toEqual(['estructura-como-valor']);
-    expect(codigos('fn f() { -true; abd(1); zzz; }')).toEqual([
+    expect(codigos('fn f() { true; abd(1); zzz; }')).toEqual([
       'nombre-de-otro-lenguaje',
       'sin-declarar',
       'sin-declarar',

@@ -266,7 +266,7 @@ function Vista(props: Props) {
     '--paginas': paginasPorBloque,
   };
   return (
-    <div className="flash" style={medidas}>
+    <div className="flash banco__desliza" style={medidas}>
       <div className="flash__arriba">
         <Pedidos {...props} />
         <Mandos {...props} />

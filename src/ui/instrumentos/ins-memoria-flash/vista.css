@@ -4,14 +4,11 @@
  */
 @layer componentes {
   .flash {
-    --renglon: clamp(1.5rem, calc((var(--alto-de-dibujo, 30rem) - 7.625rem) / 7.1), 2.25rem);
+    --renglon: clamp(1.5rem, calc((var(--alto-de-dibujo) - 7.875rem) / 7.1), 2.25rem);
     display: grid;
     gap: 0.25rem;
     align-content: start;
-    max-block-size: max(9rem, var(--alto-de-dibujo, 30rem));
-    margin: -3px;
-    padding: 3px;
-    overflow: auto;
+    max-block-size: var(--alto-de-dibujo);
     font-size: 0.625rem;
     line-height: 1.15;
   }

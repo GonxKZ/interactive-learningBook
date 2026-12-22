@@ -49,7 +49,7 @@ const irCalcularVolver: Escena = {
       return parte > 0.1 ? 1 : 2;
     },
     explicacion: ([final]) =>
-      `Las cuentas duran ${tiempo(ocupado(final.estado, 'calculo'))} de ${enTotal(final)}, el ${porcentaje(ocupado(final.estado, 'calculo') / total(final))}. Subir los datos cuesta ${tiempo(ocupado(final.estado, 'ida'))} y bajarlos, ${tiempo(ocupado(final.estado, 'vuelta'))}: por el bus PCIe caben unos 13 GB cada segundo, y la GPU lee su propia memoria unas diecisiete veces más deprisa. Cuesta creerlo porque los anuncios hablan de lo rápido que calcula.`,
+      `Las cuentas duran ${tiempo(ocupado(final.estado, 'calculo'))} de ${enTotal(final)}, el ${porcentaje(ocupado(final.estado, 'calculo') / total(final))}. Subir los datos cuesta ${tiempo(ocupado(final.estado, 'ida'))} y bajarlos, ${tiempo(ocupado(final.estado, 'vuelta'))}: por el bus PCIe caben unos 13 GB cada segundo, y la GPU lee su propia memoria casi veinte veces más deprisa. Cuesta creerlo porque los anuncios hablan de lo rápido que calcula.`,
   },
 };
 

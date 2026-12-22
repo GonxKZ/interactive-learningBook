@@ -20,6 +20,11 @@ describe('interpolar una serie medida', () => {
     expect(interpolar(copia, 1)).toBe(2000);
   });
 
+  it('una sola medida vale para cualquier tamaño, y sin ninguna no hay nada que dar', () => {
+    expect([1, 50, 900].map((cantidad) => interpolar({ bytes: [50], ns: [7] }, cantidad))).toEqual([7, 7, 7]);
+    expect(interpolar({ bytes: [], ns: [] }, 10)).toBe(0);
+  });
+
   it('por encima de la última sigue la recta de las dos últimas', () => {
     expect(interpolar(copia, 7168)).toBe(2900);
   });

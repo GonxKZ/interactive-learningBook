@@ -3327,7 +3327,7 @@ const rtosPorDentro = planificar({
     {
       id: 'diez-millones-de-cambios',
       compromiso:
-        'Por qué dos funciones que se ceden el procesador diez millones de veces tardan unos 417 ns por cambio con `swapcontext` de glibc y entre 8 y 15 ns con un cambio escrito a mano, y qué llamada al sistema explica la diferencia.',
+        'Por qué dos funciones que se ceden el procesador diez millones de veces tardan algo más de 500 ns por cambio con `swapcontext` de glibc y entre 8 y 10 ns con un cambio escrito a mano, y qué llamada al sistema explica la diferencia.',
     },
     {
       id: 'cuando-el-superbucle-no-basta',

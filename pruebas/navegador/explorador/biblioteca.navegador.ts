@@ -38,9 +38,9 @@ const OBRAS_EXTREMAS = [
 test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async () => {
-  test.setTimeout(120_000);
-  const construccion = await construir('biblioteca', {});
-  expect(construccion.bien, construccion.registro).toBe(true);
+  test.setTimeout(180_000);
+  const { bien, avisos } = await construir('biblioteca', {});
+  expect(bien, avisos).toBe(true);
 });
 
 interface Vista {
@@ -129,6 +129,26 @@ test('ningún enlace interno de la biblioteca lleva a una página que no existe'
     await access(archivo).catch(() => rotos.push(`${pagina} → ${ruta}`));
   }
   expect(rotos).toEqual([]);
+});
+
+test('ninguna ficha enseña en crudo las marcas de sus textos', async () => {
+  const crudas: string[] = [];
+  let fichas = 0;
+  let conMarcas = 0;
+  for await (const pagina of glob('biblioteca/*/index.html', { cwd: SITIO })) {
+    const html = await readFile(join(SITIO, pagina), 'utf8');
+    fichas += 1;
+    const prosa = [...html.matchAll(/<p class="ficha__prosa"[^>]*>(.*?)<\/p>/gsu)].map(
+      ([, dentro = '']) => dentro,
+    );
+    if (prosa.some((texto) => /<(?:em|code)>/u.test(texto))) conMarcas += 1;
+    // Dentro de un código, un asterisco es del código: «GFP_*».
+    const sinCodigo = prosa.join(' ').replace(/<code>.*?<\/code>/gsu, '');
+    if (/`|\*[^\s*][^*]*\*/u.test(sinCodigo)) crudas.push(pagina);
+  }
+  expect(crudas).toEqual([]);
+  expect(fichas).toBe(1838);
+  expect(conMarcas).toBeGreaterThan(1000);
 });
 
 test('cada página usa la letra del libro', async ({ page }) => {

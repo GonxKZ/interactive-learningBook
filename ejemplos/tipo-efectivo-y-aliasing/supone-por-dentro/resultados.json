@@ -1,0 +1,103 @@
+{
+  "id": "tipo-efectivo-y-aliasing/supone-por-dentro",
+  "huella": "48e6b58354dbc88f7d710c751ab53237dcba10ef8c3ff2222ff58f33e033727b",
+  "huellas": {
+    "manifiesto": "3b5f1b2ce2714843d789852f9665b95e6094ccd8c1bea8b0284e9281bd07b2fa",
+    "archivos": [
+      {
+        "nombre": "supone.c",
+        "huella": "9dd67d50b60efe5bdf0531e60d8a41b3248561406dd3cbe5ff2e03c7cb01b81e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:35:25.830Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "ensamblador-o0",
+      "orden": "gcc -std=c23 -O0 -c supone.c && objdump -d -M intel --no-show-raw-insn --disassemble=f supone.o | tail -n +7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <f>:\n   0:\tendbr64\n   4:\tpush   rbp\n   5:\tmov    rbp,rsp\n   8:\tmov    QWORD PTR [rbp-0x8],rdi\n   c:\tmov    QWORD PTR [rbp-0x10],rsi\n  10:\tmov    rax,QWORD PTR [rbp-0x8]\n  14:\tmov    DWORD PTR [rax],0x1\n  1a:\tmov    rax,QWORD PTR [rbp-0x10]\n  1e:\tpxor   xmm0,xmm0\n  22:\tmovss  DWORD PTR [rax],xmm0\n  26:\tmov    rax,QWORD PTR [rbp-0x8]\n  2a:\tmov    eax,DWORD PTR [rax]\n  2c:\tpop    rbp\n  2d:\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "ensamblador-o2",
+      "orden": "gcc -std=c23 -O2 -c supone.c && objdump -d -M intel --no-show-raw-insn --disassemble=f -j .text supone.o | tail -n +7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <f>:\n   0:\tendbr64\n   4:\tmov    DWORD PTR [rdi],0x1\n   a:\tmov    eax,0x1\n   f:\tmov    DWORD PTR [rsi],0x0\n  15:\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "ensamblador-sin-regla",
+      "orden": "gcc -std=c23 -O2 -fno-strict-aliasing -c supone.c && objdump -d -M intel --no-show-raw-insn --disassemble=f -j .text supone.o | tail -n +7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <f>:\n   0:\tendbr64\n   4:\tmov    DWORD PTR [rdi],0x1\n   a:\tmov    DWORD PTR [rsi],0x0\n  10:\tmov    eax,DWORD PTR [rdi]\n  12:\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "niveles",
+      "orden": "for c in gcc clang; do for o in -O0 -O1 -O2 -O3 -Os '-O2 -fno-strict-aliasing'; do $c -std=c23 $o supone.c -o supone; echo \"$c $o: $(./supone)\"; done; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc -O0: f devuelve 0 y x vale 0\ngcc -O1: f devuelve 0 y x vale 0\ngcc -O2: f devuelve 1 y x vale 0\ngcc -O3: f devuelve 1 y x vale 0\ngcc -Os: f devuelve 1 y x vale 0\ngcc -O2 -fno-strict-aliasing: f devuelve 0 y x vale 0\nclang -O0: f devuelve 0 y x vale 0\nclang -O1: f devuelve 1 y x vale 0\nclang -O2: f devuelve 1 y x vale 0\nclang -O3: f devuelve 1 y x vale 0\nclang -Os: f devuelve 1 y x vale 0\nclang -O2 -fno-strict-aliasing: f devuelve 0 y x vale 0\n",
+      "errores": ""
+    },
+    {
+      "id": "wall",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -c supone.c && clang -std=c23 -O2 -Wall -Wextra -c supone.c && echo 'ni un aviso'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ni un aviso\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso-1",
+      "orden": "gcc -std=c23 -O2 -Wstrict-aliasing=1 -c supone.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "supone.c: In function ‘main’:\nsupone.c:11:35: warning: dereferencing type-punned pointer might break strict-aliasing rules [-Wstrict-aliasing]\n   11 |     int devuelto = f(&x, (float *)&x);\n      |                                   ^~\n"
+    },
+    {
+      "id": "aviso-2",
+      "orden": "gcc -std=c23 -O2 -Wstrict-aliasing=2 -c supone.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "supone.c: In function ‘main’:\nsupone.c:11:35: warning: dereferencing type-punned pointer will break strict-aliasing rules [-Wstrict-aliasing]\n   11 |     int devuelto = f(&x, (float *)&x);\n      |                                   ^~\n"
+    },
+    {
+      "id": "clang-aviso",
+      "orden": "clang -std=c23 -O2 -Wstrict-aliasing=1 -c supone.c && clang -std=c23 -O2 -Wstrict-aliasing=2 -c supone.c && echo 'Clang no dice nada'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Clang no dice nada\n",
+      "errores": ""
+    },
+    {
+      "id": "detectar",
+      "orden": "clang -std=c23 -g -fsanitize=type supone.c -o supone && ./supone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "f devuelve 0 y x vale 0\n",
+      "errores": "==‹pid›==ERROR: TypeSanitizer: type-aliasing-violation on address ‹A› (pc ‹B› bp ‹A-0x15c› sp ‹A-0x1cc› tid 3)\nWRITE of size 4 at ‹A› with type float accesses an existing object of type int\n    #0 ‹B-0x1› in f supone.c:5:11\n\n"
+    },
+    {
+      "id": "intermedia",
+      "orden": "clang -std=c23 -O2 -S -emit-llvm -o - supone.c | sed -n '/@f(/,/^}/p;/^!\\([5-9]\\|10\\) /p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "define dso_local noundef i32 @f(ptr noundef writeonly captures(none) initializes((0, 4)) %0, ptr noundef writeonly captures(none) initializes((0, 4)) %1) local_unnamed_addr #0 {\n  store i32 1, ptr %0, align 4, !tbaa !5\n  store float 0.000000e+00, ptr %1, align 4, !tbaa !9\n  ret i32 1\n}\n!5 = !{!6, !6, i64 0}\n!6 = !{!\"int\", !7, i64 0}\n!7 = !{!\"omnipotent char\", !8, i64 0}\n!8 = !{!\"Simple C/C++ TBAA\"}\n!9 = !{!10, !10, i64 0}\n!10 = !{!\"float\", !7, i64 0}\n",
+      "errores": ""
+    }
+  ]
+}

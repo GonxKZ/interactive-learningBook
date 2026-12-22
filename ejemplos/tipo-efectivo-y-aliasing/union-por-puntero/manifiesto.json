@@ -1,0 +1,43 @@
+{
+  "id": "tipo-efectivo-y-aliasing/union-por-puntero",
+  "titulo": "La unión protege mientras se nombra",
+  "archivos": [
+    "union.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc-o0",
+      "titulo": "GCC sin optimizar",
+      "orden": "gcc -std=c23 -O0 union.c -o u && ./u",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "por punteros:  3f800000"
+        }
+      }
+    },
+    {
+      "id": "gcc-o2",
+      "titulo": "GCC con -O2",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 union.c -o u && ./u",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "por punteros:  00000001"
+        }
+      }
+    },
+    {
+      "id": "clang-o2",
+      "titulo": "Clang con -O2",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 union.c -o u && ./u",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "por punteros:  00000001"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

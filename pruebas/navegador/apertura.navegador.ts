@@ -20,6 +20,8 @@ const VENTANAS = [
   { width: 1920, height: 1080 },
 ] as const;
 
+type Punto = readonly [x: number, y: number];
+
 test.describe.configure({ mode: 'serial' });
 let servidor: Servidor;
 test.beforeAll(async () => {
@@ -32,7 +34,9 @@ test.beforeAll(async () => {
 });
 test.afterAll(() => servidor.cerrar());
 
-const abierto = (pagina: Page) => expect(pagina.locator('html')).toHaveAttribute('data-abierto', '');
+// Sin tarjeta gráfica, cada imagen de la tapa cuesta mucho: se le da tiempo.
+const abierto = (pagina: Page) =>
+  expect(pagina.locator('html')).toHaveAttribute('data-abierto', '', { timeout: 15_000 });
 const cerrado = (pagina: Page) => expect(pagina.locator('html')).not.toHaveAttribute('data-abierto');
 const tapa = (pagina: Page) => pagina.getByRole('button', { name: /Abrir el libro/u });
 
@@ -124,6 +128,8 @@ for (const ventana of VENTANAS)
       ];
       return dentro.flatMap((texto) => {
         const caja = texto.getBoundingClientRect();
+        // El pie de la izquierda y el de la derecha no se ven siempre a la vez.
+        if (caja.height === 0) return [];
         const alPie = texto.closest('.pliego__pie') !== null;
         const malo =
           caja.bottom > hoja.bottom - 4 || caja.top < hoja.top || (alPie ? caja.top < lamina.bottom : false);
@@ -162,6 +168,93 @@ test('al pulsar Intro sale la película o, si aquí no se puede pintar, se llega
   await page.keyboard.press('Escape');
   await expect(page.locator('html')).not.toHaveAttribute('data-rodando');
   await expect(page.locator('.escenario canvas')).toHaveCount(0);
+});
+
+/** Lleva un dedo de un sitio a otro. Playwright solo sabe dar toques. */
+async function arrastrar(pagina: Page, [x0, y0]: Punto, [x1, y1]: Punto): Promise<void> {
+  const cdp = await pagina.context().newCDPSession(pagina);
+  const dedo = (type: 'touchStart' | 'touchMove', x: number, y: number) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [{ x, y }] });
+  await dedo('touchStart', x0, y0);
+  for (let i = 1; i <= 12; i += 1)
+    await dedo('touchMove', x0 + ((x1 - x0) * i) / 12, y0 + ((y1 - y0) * i) / 12);
+  // Parado un momento antes de soltar: que no cuente como un empujón.
+  await pagina.waitForTimeout(150);
+  await dedo('touchMove', x1, y1);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await cdp.detach();
+}
+
+test.describe('con el dedo', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  /** Toca la tecla Intro del dibujo. Donde no se puede pintar en 3D lleva a los grabados, y no hay más que probar. */
+  async function ponerLaPelicula(pagina: Page): Promise<void> {
+    await pagina.goto(`${servidor.origen}#p2`);
+    const tecla = await pagina.locator('.paginas .plancha[data-cual="de-pie"] [data-intro]').boundingBox();
+    if (tecla === null) throw new Error('la tecla no se ve');
+    await pagina.touchscreen.tap(tecla.x + tecla.width / 2, tecla.y + tecla.height / 2);
+    await pagina.waitForFunction(
+      () => document.documentElement.dataset['rodando'] !== undefined || location.hash === '#descenso',
+      null,
+      { timeout: 60_000 },
+    );
+    test.skip((await pagina.locator('html[data-rodando]').count()) === 0, 'aquí no se puede pintar en 3D');
+  }
+
+  test('un toque abre la tapa', async ({ page }) => {
+    await page.goto(servidor.origen);
+    await page.touchscreen.tap(195, 500);
+    await abierto(page);
+    await expect(page.getByRole('heading', { level: 1, name: 'Estratos' })).toBeInViewport();
+  });
+
+  test('la tapa se lleva con el dedo: a medias se cierra y del todo se abre', async ({ page }) => {
+    await page.goto(servidor.origen);
+    await arrastrar(page, [360, 420], [250, 420]);
+    await page.waitForTimeout(1500);
+    await cerrado(page);
+    await arrastrar(page, [360, 420], [5, 420]);
+    await abierto(page);
+  });
+
+  test('tocar la película la para y dice qué se ha tocado; tocarlo otra vez la sigue', async ({ page }) => {
+    test.setTimeout(120_000);
+    await ponerLaPelicula(page);
+    await page.waitForTimeout(400);
+    await page.touchscreen.tap(195, 330);
+    const rotulo = page.locator('.escenario .rotulo');
+    await expect(rotulo).toBeVisible();
+    await expect(rotulo).not.toBeEmpty();
+    const perfil = page.locator('.paginas [data-perfil]');
+    const parada = await perfil.getAttribute('aria-valuenow');
+    await page.waitForTimeout(600);
+    expect(await perfil.getAttribute('aria-valuenow')).toBe(parada);
+    await page.touchscreen.tap(195, 330);
+    await expect(rotulo).toHaveCount(0);
+  });
+
+  test('con el dedo se gira la película y no se pasa la página', async ({ page }) => {
+    test.setTimeout(120_000);
+    await ponerLaPelicula(page);
+    const donde = page.url();
+    await arrastrar(page, [300, 300], [80, 320]);
+    await page.waitForTimeout(700);
+    expect(page.url()).toBe(donde);
+    await expect(page.locator('html')).toHaveAttribute('data-rodando', '');
+  });
+
+  test('un toque en el perfil lleva la película a ese momento', async ({ page }) => {
+    test.setTimeout(120_000);
+    await ponerLaPelicula(page);
+    const perfil = page.locator('.paginas [data-perfil]');
+    const caja = await perfil.boundingBox();
+    if (caja === null) throw new Error('el perfil no se ve');
+    await page.touchscreen.tap(caja.x + caja.width * 0.5, caja.y + caja.height / 2);
+    await expect
+      .poll(async () => Number(await perfil.getAttribute('aria-valuenow')), { timeout: 30_000 })
+      .toBeGreaterThan(14);
+  });
 });
 
 test('no hay faltas de accesibilidad, ni con el libro cerrado ni abierto', async ({ page }) => {

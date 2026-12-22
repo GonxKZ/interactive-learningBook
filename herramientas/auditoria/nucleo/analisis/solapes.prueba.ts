@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { caja, control, elemento, instantanea, trozo } from '../_pruebas/fabrica.ts';
+import type { Control, Desplazable, TrozoDeTexto } from '../instantanea.ts';
 import { solapes } from './solapes.ts';
 
 const elementos = ['#a', '#b', '#c', '#d'].map((selector) => elemento(selector));
@@ -55,6 +56,37 @@ describe('textos que se pisan', () => {
   it('una ficha abierta en la capa superior puede tapar el texto de debajo', () => {
     const textos = [trozo(0, caja(0, 0, 50, 10), { enCapaSuperior: true }), trozo(1, caja(10, 0, 50, 10))];
     expect(solapes(instantanea({ elementos, textos }))).toEqual([]);
+  });
+
+  describe('dentro de algo que se desplaza', () => {
+    /** Deja ver de 100 a 150. Lo que esté por encima ha quedado arriba. */
+    const rollo = { elemento: 3, caja: caja(0, 100, 200, 50) };
+    const dentro = (elemento: number, y: number) =>
+      trozo(elemento, caja(0, y, 50, 20), { enDesplazable: true, desplazables: [rollo] });
+    const cuantos = (...textos: readonly TrozoDeTexto[]) =>
+      solapes(instantanea({ elementos, textos })).length;
+
+    it('lo que ha quedado arriba no pisa a lo que hay fuera', () => {
+      expect(cuantos(dentro(0, 40), trozo(1, caja(0, 40, 50, 20)))).toBe(0);
+      expect(cuantos(dentro(0, 90), trozo(1, caja(0, 85, 50, 14)))).toBe(0);
+    });
+
+    it('lo que asoma sí puede pisarlo', () => {
+      expect(cuantos(dentro(0, 90), trozo(1, caja(0, 85, 50, 20)))).toBe(1);
+    });
+
+    it('dos que se desplazan juntos se pisan aunque ahora no se vean', () => {
+      expect(cuantos(dentro(0, 40), dentro(1, 50))).toBe(1);
+    });
+
+    it('con los controles pasa lo mismo', () => {
+      const boton = (elemento: number, desplazables: readonly Desplazable[]) =>
+        control(elemento, caja(0, 40, 50, 20), { desplazables });
+      const choques = (a: Control, b: Control) =>
+        solapes(instantanea({ elementos, controles: [a, b] })).length;
+      expect(choques(boton(0, [rollo]), boton(1, []))).toBe(0);
+      expect(choques(boton(0, [rollo]), boton(1, [rollo]))).toBe(1);
+    });
   });
 
   it('lo fijo no se compara con lo que se desplaza por debajo', () => {

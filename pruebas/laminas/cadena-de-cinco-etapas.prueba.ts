@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import lamina from '../../contenido/laminas/lam-cadena-de-cinco-etapas/lamina.ts';
 import {
   cicloDe,
-  INICIAL,
+  REPOSO,
   momentoDe,
   montaje,
 } from '../../contenido/laminas/lam-cadena-de-cinco-etapas/montaje.ts';
@@ -16,7 +16,7 @@ const RECORRIDOS = ['sin-riesgos', 'el-resultado-de-la-anterior', 'carga-y-uso',
 const pasosDe = (recorrido: Estado['recorrido']) =>
   lamina.recorridos.find(({ id }) => id === recorrido)?.pasos ?? [];
 const TODOS: readonly Estado[] = [
-  INICIAL,
+  REPOSO,
   ...RECORRIDOS.flatMap((recorrido) => pasosDe(recorrido).map((_, paso): Estado => ({ recorrido, paso }))),
 ];
 /** Qué hay en cada puesto, de IF a WB. */
@@ -109,21 +109,21 @@ describe('el montaje', () => {
   });
 
   it('el banco tiene los 32 registros', () => {
-    const casillas = montaje(INICIAL).solidos.filter(({ id }) => id.startsWith('registro-'));
+    const casillas = montaje(REPOSO).solidos.filter(({ id }) => id.startsWith('registro-'));
     expect(casillas).toHaveLength(32);
   });
 });
 
 describe('lo que hay en cada puesto', () => {
   it('en el ciclo 5 están las cinco instrucciones, una en cada etapa', () => {
-    expect(puestos(INICIAL)).toEqual([
+    expect(puestos(REPOSO)).toEqual([
       'addi t4, a5, 1',
       'lw t3, 8(a4)',
       'xor t2, a0, a2',
       'sub t1, a2, a3',
       'add t0, a0, a1',
     ]);
-    expect(momentoDe(INICIAL)).toMatchObject({ pc: 116, escrito: 't0', leidos: ['a4'] });
+    expect(momentoDe(REPOSO)).toMatchObject({ pc: 116, escrito: 't0', leidos: ['a4'] });
   });
 
   it('la suma lleva sus operandos en EX, y la cuenta hecha después', () => {
@@ -164,7 +164,7 @@ describe('lo que hay en cada puesto', () => {
   });
 
   it('al abrirse la lámina, los dos extremos de un cable suben lo mismo', () => {
-    const { solidos } = montaje(INICIAL);
+    const { solidos } = montaje(REPOSO);
     const sube = (id: string) => solidos.find((solido) => solido.id === id)?.aparte?.[1] ?? 0;
     for (const [cable, uno, otro] of [
       ['camino-del-salto', 'alu', 'contador-de-programa'],

@@ -498,7 +498,7 @@ const lamina: Lamina = {
   omite: [
     'Las tablas se dibujan como listas seguidas. En la memoria son un árbol, que tiene su propia lámina en el capítulo siguiente.',
     'No están la TLB ni las cachés, que evitan leer la tabla y la RAM en cada acceso.',
-    'Solo se dibujan unas pocas páginas. El programa tiene unos cientos, y el espacio, 34 000 millones.',
+    'Solo se dibujan unas pocas páginas. El programa tiene unos cientos, y el espacio, 34 000 millones.',
     'Los marcos van sin número, porque Linux no se lo enseña a un programa sin privilegios.',
   ],
   fuentes: [CONCEPTOS, PAGINACION, MAPA, PAGEMAP],

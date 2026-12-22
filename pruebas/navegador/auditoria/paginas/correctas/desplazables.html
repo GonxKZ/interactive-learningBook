@@ -71,6 +71,27 @@
         border: 1px solid var(--borde);
         text-align: left;
       }
+      /* Se abre por el final: lo primero queda arriba, a la altura de los botones de antes. */
+      .rollo {
+        display: flex;
+        flex-direction: column-reverse;
+        height: 7rem;
+        overflow-y: auto;
+        border: 1px solid var(--borde);
+      }
+      .rollo > div {
+        flex: none;
+      }
+      button {
+        display: block;
+        width: 100%;
+        min-height: 3.5rem;
+        padding: 0 8px;
+        border: 1px solid var(--borde);
+        font: inherit;
+        color: var(--texto);
+        background: var(--panel);
+      }
     </style>
   </head>
   <body id="principio">
@@ -110,6 +131,19 @@
             </tr>
           </tbody>
         </table>
+      </div>
+      <h2>Los accesos hechos</h2>
+      <button type="button">Leer</button>
+      <button type="button">Escribir</button>
+      <button type="button">Copiar</button>
+      <div class="rollo" tabindex="0" role="group" aria-label="Los accesos, del primero al último">
+        <div>
+          <button type="button">Escribe un 7</button>
+          <button type="button">Lee un 7</button>
+          <button type="button">Copia un 7</button>
+          <button type="button">Escribe un 9</button>
+          <button type="button">Lee un 9</button>
+        </div>
       </div>
     </main>
   </body>

@@ -1,7 +1,7 @@
 ---
 import { indiceDeVolumenes } from '#aplicacion/lectura/volumenes.ts';
 import Documento from '#ui/armazon/Documento.astro';
-import volumenesCss from '#ui/armazon/volumenes.css?inline';
+import Libro from '#ui/armazon/Libro.astro';
 import { abrirLibro } from '#ui/composicion/libro.ts';
 
 const { plan } = (await abrirLibro()).contenido;
@@ -10,34 +10,47 @@ const capitulos = volumenes.reduce((suma, volumen) => suma + volumen.capitulos, 
 ---
 
 <Documento
-  titulo="Índice del libro"
+  titulo="Índice general"
   descripcion={`Los ocho volúmenes de Estratos y sus ${capitulos} capítulos, del silicio a la GPU.`}
-  estilos={[volumenesCss]}
 >
-  <main id="texto" class="hoja" tabindex="-1">
+  <Libro leido={0} cabeceras={['Estratos', 'Índice general']} siguiente={volumenes[0]?.href}>
     <header class="portadilla">
+      <p class="portadilla__volumen">
+        <a href={import.meta.env.BASE_URL}>Estratos</a>
+      </p>
+      <div class="portadilla__testigo" aria-hidden="true">
+        {volumenes.map(({ numero }) => (
+          <div data-trama data-volumen={numero} />
+        ))}
+      </div>
       <h1>Del silicio a la GPU</h1>
-      <p class="resumen">
-        El libro tiene ocho volúmenes y {capitulos} capítulos. Se puede leer seguido, desde el primer
-        transistor, o empezar por la pregunta que tengas hoy.
+      <p class="portadilla__pregunta">
+        Ocho volúmenes y {capitulos} capítulos. Se puede leer seguido, desde el primer transistor, o empezar
+        por la pregunta que tengas hoy.
+      </p>
+      <p class="portadilla__antes portadilla__tema" data-solo-js>
+        <button type="button" data-mando="tema">
+          <span class="tema-a-oscuro">Apagar la luz para leer de noche</span>
+          <span class="tema-a-claro">Encender la luz</span>
+        </button>
       </p>
     </header>
-    <ol class="entradas">
+    <ol class="temario">
       {volumenes.map((volumen) => (
-        <li class="entrada" data-volumen={volumen.numero}>
-          <p class="entrada__numero">
-            <span data-trama aria-hidden="true"></span>
-            Volumen {volumen.romano}
+        <li data-volumen={volumen.numero}>
+          <p class="temario__numero">
+            {volumen.romano}
+            <span data-trama aria-hidden="true" />
           </p>
           <div>
             <h2>
               <a href={volumen.href}>{volumen.titulo}</a>
             </h2>
-            <p>{volumen.resumen}</p>
+            <p class="temario__promesa">{volumen.resumen}</p>
             <p>{volumen.capitulos} capítulos</p>
           </div>
         </li>
       ))}
     </ol>
-  </main>
+  </Libro>
 </Documento>

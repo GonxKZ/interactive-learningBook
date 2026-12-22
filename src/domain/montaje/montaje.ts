@@ -36,6 +36,8 @@ interface DeSolido {
   readonly id: string;
   /** Pieza de la anatomía a la que pertenece. Varios sólidos pueden ser la misma pieza. */
   readonly pieza?: IdPieza;
+  /** Cuál de ellas, si hay varias iguales: el chip 4 de ocho. Se señala como `chip#4`, y todo lo suyo, como `#4`. */
+  readonly ejemplar?: string;
   readonly en: V3;
   readonly material: Material;
   /** Grados alrededor de x, de y y de z, en ese orden, sobre el centro de la base. */
@@ -44,6 +46,10 @@ interface DeSolido {
   readonly tono?: number;
   /** Radio del canto. Sin él, un 4 % del lado menor: el canto es lo que recoge la luz. */
   readonly canto?: number;
+  /** Píxeles que mide como poco, por lejos que esté. Para lo que no hay que perder de vista al bajar. */
+  readonly minimo?: number;
+  /** No es la cosa, sino una señal de dónde está. Con `minimo`: se apaga cuando la cosa ya se ve de su tamaño. */
+  readonly senal?: boolean;
   /** De 0 a 1: cuánto dato lleva encima. Es la única luz propia del libro. */
   readonly luz?: number;
   /** Hacia dónde se aparta en el despiece. Sin él se queda en su sitio (véase `despiezar`). */
@@ -130,6 +136,8 @@ export interface Corte {
   readonly pasaPor: V3;
   /** Recorrido a un lado y a otro de ese eje. */
   readonly recorrido: number;
+  /** Lo que hay del eje al borde de la pieza, si es más que el recorrido. Sin él, al empezar a cortar da un salto. */
+  readonly borde?: number;
   /** Dónde está de partida: 0 no quita nada, 0,5 pasa por el eje, 1 lo quita todo. */
   readonly parte: number;
   /** Grados que ha tomado al llegar al interior. */
@@ -159,8 +167,11 @@ export interface Montaje {
 
 export interface Interior {
   readonly pieza: IdPieza;
+  readonly ejemplar?: string;
   /** Dónde cae el origen del interior, en unidades de fuera. */
   readonly en: V3;
+  /** El sólido de fuera al que releva: el motor deja de pintarlo, porque en su sitio está esto. */
+  readonly releva?: string;
   /** Grados que hay que girarlo para encajarlo, como en `Solido.giro`. */
   readonly giro?: V3;
   readonly montaje: Montaje;

@@ -19,6 +19,9 @@ Los tokens están en `#ui/estilo/tokens.css`, que carga cada página (la de cap�
 | `--tinta-secundaria` | Rótulos, pies, comentarios del código. |
 | `--tinta-tenue` | Lo accesorio: años, números de página. |
 | `--linea`, `--linea-firme` | Separadores; la firme, para el borde de un control. |
+| `--mesa`, `--mesa-clara` | Donde descansa el libro. |
+| `--canto`, `--canto-hondo` | Las hojas vistas de canto. |
+| `--sombra` | El color de cualquier sombra. Se mezcla con transparente. |
 
 ### La segunda tinta
 

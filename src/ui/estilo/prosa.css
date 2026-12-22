@@ -133,6 +133,24 @@
     box-decoration-break: clone;
   }
 
+  /*
+   * Lo que va entero en su renglón: un trozo corto de código con su coma, o un nombre como «Cortex-M4». El
+   * código va en una caja para que, si aun así no cabe (un teléfono estrecho con la letra al 200 %), se parta
+   * por dentro y no se salga.
+   */
+  .entero {
+    white-space: nowrap;
+  }
+
+  .prosa .entero > code {
+    display: inline-block;
+    max-inline-size: 100%;
+    line-height: 1.2;
+    vertical-align: baseline;
+    white-space: normal;
+    text-indent: 0;
+  }
+
   .prosa pre.astro-code {
     /* En una columna estrecha el relleno de los lados se come el código: encoge con ella. */
     padding: var(--e4) max(var(--e3), min(var(--e5), 5cqi));

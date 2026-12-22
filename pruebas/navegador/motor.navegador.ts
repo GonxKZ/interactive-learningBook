@@ -1,0 +1,187 @@
+/**
+ * El motor de las ilustraciones en un Chrome de verdad. Los sombreadores solo se compilan aquí: una errata en uno no la
+ * ve ni TypeScript ni ninguna otra prueba. Se dibuja con el procesador, así que da lo mismo la tarjeta que haya.
+ */
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import type { Montaje } from '#dominio/montaje/montaje.ts';
+import type { Escena, Motor } from '#ui/motor/motor.ts';
+import { abrirConModulos } from './modulos.ts';
+
+declare global {
+  interface Window {
+    motor: Motor;
+    escena: Escena;
+    montaje: (luz: number) => Montaje;
+  }
+}
+
+test.use({
+  viewport: { width: 320, height: 240 },
+  launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },
+});
+
+// Sin tarjeta gráfica, cada imagen tarda casi un segundo.
+test.describe.configure({ timeout: 120_000 });
+
+/** Una pieza de cada forma, con su letra, sus copias, su corte y otro montaje dentro. */
+const PAGINA = `
+  <style>
+    :root { --papel: #f8f6f1; --tinta: #1c1f26; --acento: #1d9e60; --tono: 155; color-scheme: light }
+    body { margin: 0; background: var(--papel) }
+    figure { margin: 40px 60px; width: 200px; height: 150px }
+  </style>
+  <figure id="lamina"></figure>
+  <script type="module">
+    import { abrirMotor } from '#ui/motor/motor.ts';
+    const pose = { mira: [0, 1, 0], distancia: 26, grados: -20, altura: 40 };
+    const dentro = {
+      metros: 1e-4, pose: { mira: [0, 1, 0], distancia: 20, grados: 20, altura: 35 }, niebla: [2, 5],
+      corte: { grados: 90, pasaPor: [0, 0, 0], recorrido: 9, parte: 0.5 },
+      solidos: [
+        { id: 'suelo', pieza: 'celda', forma: 'caja', en: [0, -1, 0], mide: [12, 1, 12], material: 'silicio', corta: 'siempre' },
+        { id: 'vasos', pieza: 'condensador', forma: 'vaso', en: [-5, 0, -5], mide: [0.7, 2, 0.7], pared: 0.1, corta: 'siempre',
+          material: 'electrodo', copias: { cuantas: [11, 1, 11], paso: [1, 1, 1], edicion: 1,
+          luces: Uint8Array.from({ length: 121 }, (_, i) => (i % 3) * 120) } },
+      ],
+    };
+    globalThis.montaje = (luz) => ({
+      metros: 1e-3, pose,
+      solidos: [
+        { id: 'placa', pieza: 'placa', forma: 'hoja', grosor: 0.4, en: [0, 0, 0], material: 'laca',
+          hoja: { contorno: [[-7, -4], [7, -4], [7, 4], [-7, 4]], huecos: [[[5, 2], [6, 2], [6, 3], [5, 3]]] } },
+        { id: 'chip', pieza: 'chip', forma: 'caja', en: [-3, 0.4, 0], mide: [4, 1, 4], material: 'resina', aparte: [0, 5, 0],
+          impresos: [{ texto: 'CHIP', en: [0, 0], cuerpo: 0.9, tinta: 'claro' }] },
+        { id: 'dado', pieza: 'dado', forma: 'caja', en: [-3, 0.4, 0], mide: [2, 0.3, 2], material: 'silicio' },
+        { id: 'bote', pieza: 'bote', forma: 'cilindro', en: [2, 0.4, 0], mide: [2, 3, 2], material: 'aluminio' },
+        { id: 'bola', pieza: 'bola', forma: 'esfera', en: [5, 0.4, -2], mide: [1.5, 1.5, 1.5], material: 'estaño' },
+        { id: 'hilo', pieza: 'hilo', forma: 'hilo', en: [-1, 0.6, 2], hasta: [2, 0.6, 3], radio: 0.1, arco: 0.5, material: 'oro', luz },
+        { id: 'fila', pieza: 'fila', forma: 'caja', en: [0, 0.41, 3.4], mide: [12, 0.001, 0.001], material: 'tungsteno', luz, minimo: 2.5 },
+        { id: 'polvo', forma: 'nube', en: [0, 0, 0], diametro: 0.2, material: 'dato', puntos: new Float32Array([4, 3, 0, 1, 4.5, 3.5, 0, 1]) },
+      ],
+      dentro: { pieza: 'dado', en: [-3, 0.7, 0], montaje: dentro },
+    });
+    globalThis.motor = abrirMotor();
+    if (globalThis.motor !== null)
+      globalThis.escena = globalThis.motor.montar(document.querySelector('#lamina'), globalThis.montaje(1), { margen: 0.2 });
+    document.body.dataset.listo = String(globalThis.motor !== null);
+  </script>`;
+
+async function abrir(pagina: Page): Promise<void> {
+  const fallos: string[] = [];
+  pagina.on('console', (aviso) => {
+    if (aviso.type() === 'error' || aviso.type() === 'warning') fallos.push(aviso.text());
+  });
+  pagina.on('pageerror', (error) => fallos.push(error.message));
+  await abrirConModulos(pagina, PAGINA);
+  await expect(pagina.locator('body'), fallos.join('\n')).toHaveAttribute('data-listo', 'true');
+}
+
+test('dibuja en tinta y en materia, armado y despiezado, cortado y por dentro, sin un error de la tarjeta', async ({
+  page,
+}) => {
+  await abrir(page);
+  const estados = [
+    { levanta: 0, materia: 0 },
+    { levanta: 1, materia: 0.5 },
+    { levanta: 1, materia: 1, despiece: 1 },
+    { materia: 1, foco: 1, claridad: 0.1 },
+    { hondura: 0.5, foco: 0, claridad: 1 },
+    { hondura: 1 },
+    { hondura: 1, corte: 0.7, gradosDeCorte: 40, materia: 0 },
+  ];
+  for (const mandos of estados) {
+    const visto = await page.evaluate((orden) => {
+      const { gl } = window.motor;
+      window.escena.destacar(['chip']);
+      window.escena.fijar(orden);
+      // Una muestra es la imagen de cuando algo se mueve; con dos, además, la que se afina en reposo.
+      return [1, 2].map((muestras) => {
+        window.escena.pintar({ muestras });
+        const [ancho, alto] = [gl.drawingBufferWidth, gl.drawingBufferHeight];
+        const puntos = new Uint8Array(ancho * alto * 4);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.readPixels(0, 0, ancho, alto, gl.RGBA, gl.UNSIGNED_BYTE, puntos);
+        const tonos = new Set<number>();
+        let pintados = 0;
+        for (let i = 0; i < puntos.length; i += 4) {
+          if ((puntos[i + 3] ?? 0) < 200) continue;
+          pintados += 1;
+          tonos.add((puntos[i] ?? 0) >> 3);
+        }
+        return { error: gl.getError(), parte: pintados / (ancho * alto), tonos: tonos.size };
+      });
+    }, mandos);
+    for (const { error, parte, tonos } of visto) {
+      const donde = JSON.stringify(mandos);
+      expect(error, donde).toBe(0);
+      expect(parte, donde).toBeGreaterThan(0.05);
+      expect(tonos, donde).toBeGreaterThan(4);
+    }
+  }
+});
+
+test('se toca la pieza: dice cuál es, se coge con la mano y vuelve a su sitio', async ({ page }) => {
+  await abrir(page);
+  const visto = await page.evaluate(async () => {
+    const { escena } = window;
+    const llegar = (): Promise<void> =>
+      new Promise((hecho) => {
+        const mirar = (): void => (window.motor.enReposo ? hecho() : void requestAnimationFrame(mirar));
+        requestAnimationFrame(mirar);
+      });
+    escena.fijar({ levanta: 1, materia: 1 });
+    escena.pintar({ muestras: 1 });
+    const antes = escena.cajaDe('chip');
+    if (antes === null) return null;
+    const [x, y] = [antes.x + antes.width / 2, antes.y + antes.height * 0.35];
+    const tocada = escena.piezaEn(x, y);
+    const fuera = escena.piezaEn(antes.x - 45, antes.y - 30);
+    const mano = escena.coger('chip', x, y);
+    mano?.mover(x + 30, y - 15);
+    await llegar();
+    const enLaMano = escena.cajaDe('chip');
+    mano?.soltar();
+    await llegar();
+    const despues = escena.cajaDe('chip');
+    return {
+      tocada: tocada?.pieza,
+      fuera,
+      movida: [(enLaMano?.x ?? NaN) - antes.x, (enLaMano?.y ?? NaN) - antes.y],
+      vuelta: [(despues?.x ?? NaN) - antes.x, (despues?.y ?? NaN) - antes.y],
+    };
+  });
+  expect(visto?.tocada).toBe('chip');
+  expect(visto?.fuera).toBeNull();
+  // Va donde el dedo. La caja se deforma un poco porque la pieza cambia de sitio respecto al ojo.
+  expect(Math.abs((visto?.movida[0] ?? NaN) - 30)).toBeLessThan(4);
+  expect(Math.abs((visto?.movida[1] ?? NaN) + 15)).toBeLessThan(4);
+  expect(Math.hypot(...(visto?.vuelta ?? [NaN]))).toBeLessThan(0.5);
+});
+
+test('quieto deja de dibujar', async ({ page }) => {
+  await abrir(page);
+  await expect.poll(() => page.evaluate(() => window.motor.enReposo), { timeout: 60_000 }).toBe(true);
+  const antes = await page.evaluate(() => window.motor.cuentas.imagenes);
+  await page.waitForTimeout(400);
+  expect(await page.evaluate(() => window.motor.cuentas.imagenes)).toBe(antes);
+});
+
+test('sin movimiento, los mandos llegan de golpe', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await abrir(page);
+  const mando = await page.evaluate(() => {
+    window.escena.ir({ levanta: 1, hondura: 1 });
+    return [window.escena.mando('levanta').valor, window.escena.mando('hondura').valor];
+  });
+  expect(mando).toEqual([1, 1]);
+});
+
+test('al retirarse se lleva su lienzo y deja la página como estaba', async ({ page }) => {
+  await abrir(page);
+  await expect(page.locator('#lamina canvas')).toHaveCount(1);
+  await page.evaluate(() => {
+    window.escena.retirar();
+  });
+  await expect(page.locator('#lamina canvas')).toHaveCount(0);
+});

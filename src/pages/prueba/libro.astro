@@ -1,0 +1,58 @@
+---
+// Doble página de prueba del equipo Libro, dentro del libro de verdad del equipo Página.
+import { guion } from '#contenido/laminas/lam-organizacion-de-la-dram/guion.ts';
+import lamina from '#contenido/laminas/lam-organizacion-de-la-dram/lamina.ts';
+import { OBRAS, RELATOS } from '#contenido/laminas/lam-organizacion-de-la-dram/relatos.ts';
+import Documento from '#ui/armazon/Documento.astro';
+import Libro from '#ui/armazon/Libro.astro';
+import { abrirLibro, evidencia } from '#ui/composicion/libro.ts';
+import Editorial from '#ui/editorial/Editorial.astro';
+import Levantable from '#ui/libro/Levantable.astro';
+import Senala from '#ui/libro/Senala.astro';
+
+const libro = await abrirLibro();
+---
+
+<Documento titulo="La memoria principal" volumen={{ numero: 1, nombre: 'La máquina' }}>
+  <style is:global>
+    /* Lo que hará la página con una caja doble. Es de Página; aquí, para verlo antes. */
+    html[data-js] [data-caja] {
+      box-sizing: border-box;
+      inline-size: var(--caja-ancho);
+      block-size: calc(var(--alto-hoja) - var(--arriba) - 1.75rem);
+    }
+    @media (min-width: 64rem) and (min-aspect-ratio: 6/5) {
+      html[data-js] [data-caja='doble'] {
+        inline-size: calc(2 * var(--ancho-hoja) - 2 * var(--blanco));
+      }
+    }
+    .adorno__notas {
+      display: none;
+    }
+  </style>
+  <Libro volumen={1} leido={0.4} cabeceras={['Volumen I. La máquina', 'La memoria principal']}>
+    <Editorial libro={libro} evidencia={evidencia} borrador>
+      <Levantable lamina={lamina} guion={guion} relatos={RELATOS} obras={OBRAS} numero="7">
+        <p>
+          Esta placa mide lo que un bolígrafo, se cambia con las manos y guarda dos gibibytes. No hay manera
+          de leer de ella un solo bit: para mirar una celda hay que abrir su{' '}
+          <Senala lamina={lamina.id} pieza="fila">
+            fila
+          </Senala>{' '}
+          entera.
+        </p>
+        <p>
+          Los{' '}
+          <Senala lamina={lamina.id} pieza="condensador">
+            condensadores
+          </Senala>{' '}
+          de esa fila se vacían en unos cables larguísimos, y al final de cada cable un{' '}
+          <Senala lamina={lamina.id} pieza="amplificador">
+            amplificador
+          </Senala>{' '}
+          decide si aquello era un 1 o un 0.
+        </p>
+      </Levantable>
+    </Editorial>
+  </Libro>
+</Documento>

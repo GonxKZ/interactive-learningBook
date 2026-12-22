@@ -212,7 +212,7 @@ En RISC-V, las cuentas y la memoria van por separado. Tiene un solo modo, un reg
 
 <Salida ejemplo="leer-ensamblador/lea" paso="cuentas" />
 
-`a * 9` es `a + 8·a`, y cabe en un `lea`. La cuenta de `mezcla` también cabría, con un 3 delante del paréntesis. Clang ha preferido gastar dos instrucciones, y GCC lo hace en una. Cuando te encuentres uno, no des por hecho que hay un puntero cerca.
+`a * 9` es `a + 8·a`, y cabe en un `lea`. La cuenta de `mezcla` también cabría, con un 3 delante del paréntesis. Clang ha preferido gastar dos instrucciones, y GCC lo hace en una. Cuando te encuentres un `lea`, no des por hecho que hay un puntero cerca.
 
 El `nopw` que hay detrás de `por_nueve` también lleva paréntesis y tampoco va a la memoria. Es relleno, para que lo siguiente empiece en una dirección redonda, y el procesador lo ejecuta sin cambiar nada. Con el nombre de `nop`, `nopw` o `nopl` aparece en muchos listados entre una función y otra, o justo antes de un bucle.
 
@@ -594,7 +594,7 @@ Hay una versión sin el salto de dentro: el bit que buscas vale 1 justo cuando e
 
 <Ejercicio id="ja-contra-jg" titulo="Cuándo se separan `ja` y `jg`" tipo="instrumento">
 
-En la escena libre del paso a paso, escribe `cmpq %rsi, %rdi` y busca parejas de valores en las que `ja` y `jg` tomen caminos distintos. Encuentra una en la que salte `ja` y no `jg`, y otra al contrario. Di qué bandera las separa.
+La escena libre del paso a paso compara `rdi` con `rsi`. Después deja en `al` un 1 si `ja` saltaría y en `cl` un 1 si saltaría `jg`. Cambia los dos registros hasta encontrar una pareja en la que salte `ja` y no `jg`, y otra al contrario. Di qué bandera las separa.
 
 <Instrumento id="ins-paso-a-paso" escena="libre" />
 

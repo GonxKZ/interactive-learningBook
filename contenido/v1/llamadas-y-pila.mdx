@@ -372,7 +372,7 @@ En 1988 la biblioteca de C tenía una función, `gets`, que hacía lo mismo que 
 
 `gets` siguió en la biblioteca hasta que C11 la quitó. La sustituye `fgets`, a la que hay que decirle el tamaño.
 
-Aquí puedes probarlo sin peligro. El procesador del instrumento ejecuta `saluda` instrucción a instrucción, y el nombre lo escribes tú. Empieza por uno de 16 letras y ve añadiendo.
+Aquí puedes probarlo sin peligro. El procesador del instrumento ejecuta `saluda` instrucción a instrucción, y el nombre lo escribes tú. Empieza por uno de 16 letras y ve añadiendo. Un byte que no sea una letra se escribe `\x41`, con su número en hexadecimal. En el programa hay una función a la que nadie llama, y se puede volver a ella.
 
 <Instrumento id="ins-pila-paso-a-paso" escena="un-nombre-largo" />
 

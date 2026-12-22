@@ -43,7 +43,7 @@ Lo que pasa es que en este programa ya no hay `if`. Está en el C, pero el compi
 
 <RayosX id="rx-salto-o-cmov" />
 
-Con `-O1`, GCC suma siempre en un registro aparte y después decide con un <T id="movimiento-condicional">movimiento condicional</T> si se queda con la suma nueva o con la vieja. `cmovs` copia cuando el resultado anterior tiene el signo encendido, y si no, deja las cosas como están. En los dos casos se ejecuta, y la instrucción siguiente es siempre la de debajo. No hay camino que adivinar. Con `-O2` va más lejos y suma los números de dieciséis en dieciséis, con las instrucciones que verás en <C id="vectorizacion" />.
+Con `-O1`, GCC suma siempre en un registro aparte y después decide con un <T id="movimiento-condicional">movimiento condicional</T> si se queda con la suma nueva o con la vieja. `cmovs` copia cuando el resultado anterior tiene el signo encendido, y si no, deja las cosas como están. En los dos casos se ejecuta, y la instrucción siguiente es siempre la de debajo. No hay camino que adivinar. Con `-O2` va más lejos y suma los números de dieciséis en dieciséis, con las instrucciones que verás en <C id="simd" />.
 
 Para volver a ver el efecto hay que prohibirle a GCC esa transformación:
 
@@ -51,7 +51,7 @@ Para volver a ver el efecto hay que prohibirle a GCC esa transformación:
 
 <Epi c="observacion">Con el movimiento condicional, 0,56 ns en los dos órdenes. Con el salto, 3,41 y 0,51.</Epi> El salto es mucho peor cuando las respuestas vienen revueltas y un poco mejor cuando vienen ordenadas.
 
-La copia del principio sí conserva su salto, y hay un motivo. Una suma que no toca se puede calcular y olvidar. Escribir en `fuera` cuando no toca pisaría una casilla, y ni siquiera es seguro que esa casilla exista. El compilador no se arriesga y deja el salto.
+La copia del principio sí conserva su salto, y hay un motivo. Una suma que no toca se puede calcular y olvidar. Escribir en `fuera` cuando no toca pisaría una casilla, y ni siquiera es seguro que esa casilla exista. Las transparencias de un curso de Carnegie Mellon ponen esa condición, que calcular los dos lados no tenga efectos <F id="cmu-15213-2015-06-machine-control" en="p. 17" />. El compilador no se arriesga y deja el salto.
 
 <Salida ejemplo="prediccion-de-saltos/filtrar" paso="bucle" />
 
@@ -120,7 +120,7 @@ La apuesta más barata es decir siempre lo mismo. Con «nunca se toma» basta co
 
 De ahí sale una regla un poco mejor. Los saltos **hacia atrás**, a una dirección más baja, casi siempre cierran un bucle, y se dan por tomados. Los que van **hacia delante** suelen saltarse el cuerpo de un `if`, y se dan por no tomados. En inglés se llama BTFNT, *backward taken, forward not taken*, y Dan Luu le calcula un 80 % <F id="danluu-2017-branch-prediction" en="«Backwards taken forwards not taken»" />. Con la fórmula de antes, son 1,76 ciclos por instrucción.
 
-Estas reglas no recuerdan nada de lo que ha pasado, y por eso se llaman **estáticas**. ¿Se usan todavía? En 2016, Matt Godbolt leyó que sí, le sonaba que no, y se puso a medirlo en sus Intel <F id="godbolt-2016-bpu-part1" />. Escribió mil saltos seguidos que el procesador no había visto nunca y contó los fallos. Probó las cuatro combinaciones de ir hacia delante o hacia atrás y de tomarse o no:
+Estas reglas no recuerdan nada de lo que ha pasado, y por eso se llaman **estáticas**. ¿Se usan todavía? En 2016, Matt Godbolt leyó que sí, le sonaba que no, y se puso a medirlo en sus Intel <F id="godbolt-2016-bpu-part1" en="primer párrafo" />. Escribió mil saltos seguidos que el procesador no había visto nunca y contó los fallos. Probó las cuatro combinaciones de ir hacia delante o hacia atrás y de tomarse o no:
 
 | Fallos en mil saltos nuevos | Hacia delante, no se toma | Hacia atrás, no se toma | Hacia delante, se toma | Hacia atrás, se toma |
 | --- | --- | --- | --- | --- |
@@ -283,7 +283,7 @@ Con los porcentajes orientativos de Dan Luu se ve lo que ha ido dando cada idea.
 | La historia de todos, con gshare | 94 % | 1,23 |
 | Dos predictores y un árbitro | 96 % | 1,15 |
 
-Fuente: <F id="danluu-2017-branch-prediction" />. Son números de ejemplo para comparar entre sí. Los de verdad dependen del programa y del tamaño de las tablas.
+Fuente: <F id="danluu-2017-branch-prediction" en="la cuenta con la que acaba cada apartado" />. Son números de ejemplo para comparar entre sí. Los de verdad dependen del programa y del tamaño de las tablas.
 
 ## Varias tablas, y cada una mira más atrás
 
@@ -382,7 +382,7 @@ Se ven los dos escalones. <Epi c="observacion">Hasta 1536 saltos, cada uno cuest
 
 El primer escalón cae en el número de AMD. El segundo llega después de 7680, y no sabemos bien por qué. Si lo que está en el nivel pequeño no estuviera también en el grande, cabrían 1536 + 7680 = 9216 saltos entre los dos, que es donde se dispara, pero la guía no lo dice. Agner Fog da otras cifras para el mismo procesador, 2 × 1536 y 2 × 7168 <F id="agner-fog-2026-microarchitecture" en="§3.13, p. 37" />. El dos puede venir de que, en algunos casos, cada entrada guarda dos saltos <F id="amd-2023-sog-zen4-57647" en="§2.8.1.2, p. 22" />. El 7168 no cuadra con el 7680, y ahí lo dejamos.
 
-Godbolt usó la misma idea en su Arrandale, con más paciencia. Además del número de saltos fue cambiando la separación entre ellos, y con eso dedujo que la tabla tenía 2048 entradas repartidas en grupos de cuatro <F id="godbolt-2016-bpu-part3" />. Es la forma de una caché, y verás el mismo método en <C id="cache" />.
+Godbolt usó la misma idea en su Arrandale, con más paciencia. Además del número de saltos fue cambiando la separación entre ellos, y con eso dedujo que la tabla tenía 2048 entradas repartidas en grupos de cuatro <F id="godbolt-2016-bpu-part3" en="«Total size of the BTB» y «Number of ways»" />. Es la forma de una caché, y verás el mismo método en <C id="cache" />.
 
 ## Para volver basta con una pila
 
@@ -414,7 +414,7 @@ En la escena siguiente la pila es de dos, para que se desborde enseguida.
 
 <Desarrolla tema="saltos-indirectos" />
 
-Queda la última fila de la tabla de clases, los saltos **indirectos**, que van a donde diga un registro o una posición de memoria. Salen de tres sitios muy corrientes. Un `switch` con muchos casos se compila con una <T id="tabla-de-saltos">tabla de saltos</T>. Una llamada a través de un puntero a función lee la dirección de una variable. Y una llamada a un método <T id="metodo-virtual" adelanto="un método cuya versión se elige al ejecutar, según el tipo real del objeto">virtual</T> de C++ la saca de una tabla que tiene cada clase.
+Queda la última fila de la tabla de clases, los saltos **indirectos**, que van a donde diga un registro o una posición de memoria. Salen de tres sitios muy corrientes. Un `switch` con muchos casos se compila con una <T id="tabla-de-saltos">tabla de saltos</T>. Una llamada a través de un puntero a función lee la dirección de una variable. Y una llamada a un método <T id="funcion-virtual" adelanto="un método cuya versión se elige al ejecutar, según el tipo real del objeto">virtual</T> de C++ la saca de una tabla que tiene cada clase.
 
 Aquí hay que acertar una dirección entera. Si el salto va siempre al mismo sitio, la BTB lo tiene. Si cambia, se hace lo que con los condicionales, elegir entre los destinos que se han visto según la historia global. <Epi c="implementacion">Zen 4 tiene una tabla aparte para eso, con 3072 entradas</Epi> <F id="amd-2023-sog-zen4-57647" en="§2.8.1.4, p. 23" />. Seznec y Michaud mostraron en el mismo artículo que TAGE sirve casi igual si en cada entrada se guarda un destino en lugar de un contador <F id="seznec-michaud-2006-tage" en="p. 2" />.
 
@@ -454,7 +454,7 @@ No pongas `-falign-functions=2` en tus programas por esto. En uno normal, entre 
 
 <Desarrolla tema="coste-de-un-fallo" />
 
-Los procesadores llevan contadores que dicen cuántos saltos han fallado, y en <C id="medir-un-programa" /> los usarás. En el ordenador de este libro están cerrados para los programas corrientes. Se puede averiguar sin ellos, con una resta.
+Los procesadores llevan contadores que dicen cuántos saltos han fallado, y en <C id="perfilar" /> los usarás. En el ordenador de este libro están cerrados para los programas corrientes. Se puede averiguar sin ellos, con una resta.
 
 Hacen falta dos bucles que ejecuten lo mismo y que solo se diferencien en los fallos. En estos, `mascara` decide si el salto se toma. Con 0 no se toma nunca y no falla casi nunca. Con 16 depende de un bit que cambia sin orden y falla la mitad de las veces.
 

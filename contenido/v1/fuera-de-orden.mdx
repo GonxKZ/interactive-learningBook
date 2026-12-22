@@ -260,9 +260,11 @@ La otra versión es casi igual, pero su lectura usa el `rcx` de la vuelta anteri
 
 <Salida ejemplo="fuera-de-orden/apostar-por-la-direccion" paso="ejecutar" />
 
-Zen 4 no espera. Da por hecho que no van a chocar, lee y sigue. Los diez ciclos son los que piden diez multiplicaciones a un solo multiplicador. La segunda fila dice lo que habría costado ser prudente.
+Zen 4 no espera. Aquí apuesta a que no van a chocar, lee y sigue. Los diez ciclos son los que piden diez multiplicaciones a un solo multiplicador. La segunda fila dice lo que habría costado ser prudente.
 
-Es una apuesta, como la de los saltos, y puede salir mal. Si al conocerse la dirección resulta que era la misma, hay que tirar la lectura con todo lo que se calculó a partir de ella y volver a empezar. Por eso hay núcleos que apuntan qué lecturas chocaron otras veces, y a esas las hacen esperar <F id="mutlu-eth-2022-lec16b-ooo-ldst" en="diaps. 5 y 7" />. En los manuales y en el laboratorio las lecturas se llaman cargas (*loads*) y las escrituras, almacenamientos (*stores*).
+Es una apuesta, como la de los saltos, y puede salir mal. Si al conocerse la dirección resulta que era la misma, hay que tirar la lectura con todo lo que se calculó a partir de ella y volver a empezar. Por eso hay núcleos que apuntan qué lecturas chocaron otras veces, y a esas las hacen esperar <F id="mutlu-eth-2022-lec16b-ooo-ldst" en="diaps. 5 y 7" />. <Epi c="observacion">Zen 4 también aprende cuáles chocan.</Epi> La tercera fila es la primera versión, pero escribiendo justo en el sitio que se lee. Choca en todas las vueltas y tarda 30 ciclos, los de las diez multiplicaciones en fila. Si el núcleo apostara cada vez y perdiera, habría que sumarles lo que cuesta tirar y repetir.
+
+En los manuales y en el laboratorio las lecturas se llaman cargas (*loads*) y las escrituras, almacenamientos (*stores*).
 
 Para vigilarlo, Zen 4 lleva dos listas. En una hay sitio para 88 lecturas terminadas y 48 sin terminar, y en la otra, para 64 escrituras que todavía no han llegado a la caché <F id="amd-2023-sog-zen4-57647" en="§2.12, pág. 39" />. Cada lectura, al conocer su dirección, busca en la lista de escrituras. Si encuentra una más antigua que contiene todos los bytes que quiere, se lleva el dato de allí, sin esperar a que pase por la caché. Es el adelanto de una escritura a una lectura, *store-to-load forwarding*.
 
@@ -332,7 +334,7 @@ Ahora cada vuelta empieza con `lfence`, una instrucción que no deja pasar a nad
 
 Con `xor` caben 300 instrucciones y 320 ya no, como antes. Si cada una escribe un registro no caben ni 200, porque los registros físicos se acaban antes que la ventana. Si escriben en memoria caben 60 y no 80, y es que la cola de escrituras tiene 64 sitios <F id="amd-2023-sog-zen4-57647" en="§2.12, pág. 39" />.
 
-La tercera columna es la que más se parece a un programa corriente, en el que lo que va detrás de una lectura lenta suele necesitar lo leído. Ahí el núcleo se para antes de llegar a cien. Todas esas instrucciones esperan en las colas de los planificadores, y se han llenado. AMD no publica cuántos sitios tienen. La descripción de Zen 4 que usa LLVM pone 96, cuatro colas de 24.
+La tercera columna es la que más se parece a un programa corriente, en el que lo que va detrás de una lectura lenta suele necesitar lo leído. Ahí el núcleo se para antes de llegar a cien. Todas esas instrucciones esperan en las colas de los planificadores, y se han llenado. AMD no publica cuántos sitios tienen. La descripción de Zen 4 que lleva LLVM 21, en `X86ScheduleZnver4.td`, pone 96, cuatro colas de 24.
 
 De ahí sale una cuenta que da qué pensar. Un programa que tenga una lectura lenta cada 320 instrucciones no puede pasar de 320 instrucciones cada 400 ciclos, menos de una por ciclo. Y le pasa aunque las lecturas no dependan unas de otras, porque mientras se espera la primera, la segunda todavía no ha entrado. Travis Downs hace la misma cuenta con un Intel Haswell, de 192 entradas y lecturas de 300 ciclos, y le sale un máximo de 0,64 <F id="travisdowns-2019-speed-limits" en="«Reorder Buffer Size»" />. Todo el aparato de este capítulo queda reducido a menos de una instrucción por ciclo por culpa de una sola lectura mal puesta.
 

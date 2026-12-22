@@ -1,8 +1,64 @@
 ---
-/** Una tabla estrecha, que cabe en cualquier pantalla, y una ancha, que se desplaza y tiene filas iguales. */
+/**
+ * Una tabla estrecha, que cabe en cualquier pantalla, una ancha, que se desplaza y tiene filas iguales, una
+ * que se toca y otra con código dentro de las cabeceras.
+ */
+import type { TablaExplicada } from '#dominio/explicaciones/tabla.ts';
 import { libroDePrueba } from '../../../pruebas/editorial/libro.ts';
 import Comparativa from './Comparativa.astro';
 import Editorial from './Editorial.astro';
+
+const memoria: TablaExplicada = {
+  id: 'tab-memoria',
+  filas: [
+    {
+      id: 'automatica',
+      rotulo: 'Una variable de un bloque',
+      causa: 'El compilador sabe dónde acaba el bloque y deja escrito ahí que su sitio queda libre.',
+      cuando: 'Al llegar a la llave que lo cierra, y también al salir antes con `return`.',
+      despues: ['El sitio queda libre.', 'La siguiente función que se llame puede escribir encima.'],
+      sinEllo: 'Cada llamada gastaría un poco más de memoria y ninguna la devolvería.',
+      casos: [
+        {
+          cuando: 'Se guardó su dirección y se usa después',
+          pasa: 'El programa está mal, aunque a veces parezca que funciona.',
+          visto: null,
+        },
+      ],
+      relaciones: [
+        { con: 'dinamica', explicacion: 'Allí no hay ninguna llave que marque el final.' },
+        { con: 'dinamica/Cuándo acaba', explicacion: 'Aquí lo decide el texto del programa.' },
+      ],
+      celdas: [
+        {
+          columna: 'Cuándo acaba',
+          causa: 'La llave está escrita en el programa, así que el momento se conoce antes de ejecutarlo.',
+        },
+      ],
+    },
+    {
+      id: 'dinamica',
+      rotulo: 'Lo que devuelve `malloc`',
+      causa:
+        'El programa pide un trozo y se queda con su dirección. Nadie más sabe cuándo deja de hacer falta.',
+      cuando: 'Cuando se llama a `free`, una sola vez.',
+      casos: [
+        { cuando: 'Se llama dos veces', pasa: 'Puede romperse la lista de trozos libres.', visto: null },
+        { cuando: 'No se llama nunca', pasa: 'Dura hasta que acaba el programa.', visto: null },
+      ],
+      relaciones: [{ con: 'automatica', explicacion: 'Su final está escrito en el código.' }],
+      celdas: [
+        {
+          columna: 'Cuándo acaba',
+          causa: 'Es la única de las dos en la que hay que acordarse.',
+          cuando: 'Lo elige quien escribe el programa.',
+          casos: [{ cuando: 'El puntero se pierde', pasa: 'Ya no se puede liberar.', visto: null }],
+          relaciones: [{ con: 'automatica', explicacion: 'La otra se acuerda sola.' }],
+        },
+      ],
+    },
+  ],
+};
 ---
 
 <section class="muestra-editorial" aria-labelledby="muestra-comparativa">
@@ -122,6 +178,61 @@ import Editorial from './Editorial.astro';
             <td>
               <code>;</code>
             </td>
+          </tr>
+        </tbody>
+      </table>
+    </Comparativa>
+    <Comparativa
+      id="tab-memoria"
+      titulo="Cuándo se libera cada cosa"
+      explicadas={new Map([[memoria.id, memoria]])}
+    >
+      <table>
+        <thead>
+          <tr>
+            <th>Dónde está</th>
+            <th>Cuándo acaba</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Una variable de un bloque</td>
+            <td>Al cerrarse la llave</td>
+          </tr>
+          <tr>
+            <td>
+              Lo que devuelve <code>malloc</code>
+            </td>
+            <td>
+              Al llamar a <code>free</code>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </Comparativa>
+    <Comparativa titulo="Cuánto ocupa un entero en cada sistema">
+      <table>
+        <thead>
+          <tr>
+            <th>Sistema de 64 bits</th>
+            <th>
+              Lo que ocupa un <code>int</code> de C
+            </th>
+            <th>
+              Lo que ocupa un <code>long</code> de C
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Linux</td>
+            <td>4 bytes</td>
+            <td>8 bytes</td>
+          </tr>
+          <tr>
+            <td>Windows</td>
+            <td>4 bytes</td>
+            <td>4 bytes</td>
           </tr>
         </tbody>
       </table>

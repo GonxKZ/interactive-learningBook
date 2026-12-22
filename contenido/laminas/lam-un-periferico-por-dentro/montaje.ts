@@ -24,6 +24,8 @@ export interface EstadoDelPuerto {
   readonly acceso: { readonly direccion: number; readonly dato: number; readonly escribe: boolean } | null;
   /** Hasta dónde ha llegado el último cambio del bit 8. En el chip es un momento y aquí se cuenta en cuatro. */
   readonly llega?: Tramo;
+  /** La tapa del chip en alto. Casi todo lo que se cuenta pasa debajo de ella. */
+  readonly destapado?: boolean;
 }
 
 /** Por dónde pasa el cambio de un bit de ODR hasta que se ve. */
@@ -175,11 +177,10 @@ const PASOS = {
   ],
 } as const satisfies Readonly<Record<string, readonly EstadoDelPuerto[]>>;
 
-export const estadoDelPaso = ((recorrido, paso) =>
-  suPaso<EstadoDelPuerto>(
-    PASOS[suRecorrido(PASOS, recorrido)],
-    paso,
-  )) satisfies EstadoDelPaso<EstadoDelPuerto>;
+export const estadoDelPaso = ((recorrido, paso) => ({
+  ...suPaso<EstadoDelPuerto>(PASOS[suRecorrido(PASOS, recorrido)], paso),
+  destapado: true,
+})) satisfies EstadoDelPaso<EstadoDelPuerto>;
 
 /* ---- La placa. Una unidad, un milímetro ---- */
 
@@ -197,6 +198,22 @@ const VERDE = { pata: 9, z: zDeLaPata(40), luzZ: -2.4, dobla: 2.6 } as const;
 
 const TURNOS = { capsula: 0, etapas: 0.25, tarjetas: 0.5, silicio: 0.75, pata: 1 } as const;
 
+/** Lo que sube la tapa mientras se cuenta algo: desde la cámara se ve todo lo que hay debajo. */
+const SUBE_LA_TAPA = 8;
+
+const capsula = ({ destapado = false }: EstadoDelPuerto): Solido => ({
+  id: 'capsula',
+  pieza: 'encapsulado',
+  forma: 'caja',
+  en: [CHIP[0], SILICIO_Y + (destapado ? SUBE_LA_TAPA : 0), 0],
+  mide: [RESINA.lado, RESINA.alto, RESINA.lado],
+  material: 'resina',
+  tono: 0.15,
+  aparte: [0, 14, 0],
+  turno: TURNOS.capsula,
+  impresos: [{ texto: 'STM32F100', en: [0, 0], cuerpo: 1.1, tinta: 'claro', letra: 'codigo' }],
+});
+
 const FIJOS: readonly Solido[] = [
   { id: 'placa', pieza: 'placa', forma: 'caja', en: [0, 0, 0], mide: [30, CARA, 14], material: 'laca' },
   {
@@ -206,18 +223,6 @@ const FIJOS: readonly Solido[] = [
     en: [CHIP[0], CARA + 0.1, 0],
     mide: [RESINA.lado, RESINA.alto, RESINA.lado],
     material: 'resina',
-  },
-  {
-    id: 'capsula',
-    pieza: 'encapsulado',
-    forma: 'caja',
-    en: [CHIP[0], SILICIO_Y, 0],
-    mide: [RESINA.lado, RESINA.alto, RESINA.lado],
-    material: 'resina',
-    tono: 0.15,
-    aparte: [0, 14, 0],
-    turno: TURNOS.capsula,
-    impresos: [{ texto: 'STM32F100', en: [0, 0], cuerpo: 1.1, tinta: 'claro', letra: 'codigo' }],
   },
   {
     id: 'silicio',
@@ -404,6 +409,7 @@ function enLaPlaca(estado: EstadoDelPuerto): readonly Solido[] {
   const delBus = { aparte: [0, 5.9, 0], turno: TURNOS.tarjetas } as const;
   return [
     ...FIJOS,
+    capsula(estado),
     ...tarjetas,
     {
       id: 'bus',

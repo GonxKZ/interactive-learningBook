@@ -13,8 +13,9 @@ import {
   RCC_APB2ENR,
 } from '#contenido/laminas/lam-un-periferico-por-dentro/montaje.ts';
 import type { EstadoDelPuerto } from '#contenido/laminas/lam-un-periferico-por-dentro/montaje.ts';
+import { camaraDe } from '#dominio/montaje/camara.ts';
 import { niveles } from '#dominio/montaje/montaje.ts';
-import type { Solido } from '#dominio/montaje/montaje.ts';
+import type { Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 const CRH = GPIOC + 0x04;
 const BSRR = GPIOC + 0x10;
@@ -25,6 +26,21 @@ const solidosDe = (estado: EstadoDelPuerto): readonly Solido[] =>
   niveles(montaje(estado)).flatMap(({ solidos }) => solidos);
 const solido = (estado: EstadoDelPuerto, id: string): Solido | undefined =>
   solidosDe(estado).find((uno) => uno.id === id);
+
+/** Si una caja recta corta la línea que va de un punto a otro. */
+function seInterpone(caja: Solido | undefined, desde: V3, hasta: V3): boolean {
+  if (caja?.forma !== 'caja') return false;
+  const [[x, y, z], [ancho, alto, fondo]] = [caja.en, caja.mide];
+  const [minimo, maximo] = [
+    [x - ancho / 2, y, z - fondo / 2],
+    [x + ancho / 2, y + alto, z + fondo / 2],
+  ] as const;
+  const tramos = ([0, 1, 2] as const).map((k) => {
+    const cortes = [minimo[k], maximo[k]].map((borde) => (borde - desde[k]) / (hasta[k] - desde[k] || 1e-9));
+    return [Math.min(...cortes), Math.max(...cortes)] as const;
+  });
+  return Math.max(0, ...tramos.map(([entra]) => entra)) < Math.min(1, ...tramos.map(([, sale]) => sale));
+}
 
 describe('el puerto C', () => {
   it('hace los cuatro accesos de led.c, el primero de lectura, y la luz se enciende con el último', () => {
@@ -140,6 +156,23 @@ describe('el montaje', () => {
       [0, 1],
       [1, 0],
     ]);
+  });
+
+  it('la tapa del chip no esconde lo que señala ningún paso', () => {
+    const escondidos = (de: (id: string, paso: number) => EstadoDelPuerto): readonly string[] =>
+      lamina.recorridos.flatMap(({ id, pasos }) =>
+        pasos.flatMap(({ pieza }, paso) => {
+          const { solidos, pose } = montaje(de(id, paso));
+          const { ojo } = camaraDe(pose, { ancho: 1240, alto: 404 });
+          const tapa = solidos.find((uno) => uno.id === 'capsula');
+          // Lo que está dentro del puerto se mira desde dentro.
+          const suyos = solidos.filter((uno) => uno.pieza === pieza && uno !== tapa);
+          const seVe = suyos.length === 0 || suyos.some(({ en }) => !seInterpone(tapa, ojo, en));
+          return seVe ? [] : [`${id}, paso ${String(paso + 1)}`];
+        }),
+      );
+    expect(escondidos(estadoDelPaso)).toEqual([]);
+    expect(escondidos((id, paso) => ({ ...estadoDelPaso(id, paso), destapado: false }))).not.toEqual([]);
   });
 
   it('da luz al bit 8 de ODR y al LED cuando la pata está alta', () => {

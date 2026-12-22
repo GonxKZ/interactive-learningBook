@@ -1,0 +1,62 @@
+{
+  "id": "llamadas-al-sistema/excepciones",
+  "huella": "e592f30ce7a0619762fdb210d94e4aebb62dace1a3006a209c88fae6fc9fb847",
+  "huellas": {
+    "manifiesto": "e9405291e93f42162af35835b1a334251b03b11bae81a1ad8b8fc676383f7ce7",
+    "archivos": [
+      {
+        "nombre": "fallar.c",
+        "huella": "8491932725c405e6901d4f5963ca65ce8471f0497501d6d5b9d2893a813cce8b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:14:57.273Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "strace": "strace -- version 6.19"
+  },
+  "pasos": [
+    {
+      "id": "division",
+      "orden": "gcc -std=gnu23 -O0 fallar.c -o fallar && strace -e trace=none ./fallar 0",
+      "codigoDeSalida": null,
+      "senal": "SIGFPE",
+      "salida": "",
+      "errores": "--- SIGFPE {si_signo=SIGFPE, si_code=FPE_INTDIV, si_addr=‹A›} ---\n+++ killed by SIGFPE (core dumped) +++\n"
+    },
+    {
+      "id": "parada",
+      "orden": "strace -e trace=none ./fallar 3",
+      "codigoDeSalida": null,
+      "senal": "SIGTRAP",
+      "salida": "",
+      "errores": "--- SIGTRAP {si_signo=SIGTRAP, si_code=SI_KERNEL, si_addr=NULL} ---\n+++ killed by SIGTRAP (core dumped) +++\n"
+    },
+    {
+      "id": "invalida",
+      "orden": "strace -e trace=none ./fallar 6",
+      "codigoDeSalida": null,
+      "senal": "SIGILL",
+      "salida": "",
+      "errores": "--- SIGILL {si_signo=SIGILL, si_code=ILL_ILLOPN, si_addr=‹A›} ---\n+++ killed by SIGILL (core dumped) +++\n"
+    },
+    {
+      "id": "proteccion",
+      "orden": "strace -e trace=none ./fallar 13",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": "--- SIGSEGV {si_signo=SIGSEGV, si_code=SI_KERNEL, si_addr=NULL} ---\n+++ killed by SIGSEGV (core dumped) +++\n"
+    },
+    {
+      "id": "pagina",
+      "orden": "strace -e trace=none ./fallar 14",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": "--- SIGSEGV {si_signo=SIGSEGV, si_code=SEGV_MAPERR, si_addr=NULL} ---\n+++ killed by SIGSEGV (core dumped) +++\n"
+    }
+  ]
+}

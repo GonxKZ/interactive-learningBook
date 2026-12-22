@@ -4,7 +4,8 @@
  * No recorre la lista. Un círculo que se repite siempre igual, con reemplazo LRU, tiene un final fácil de
  * calcular: si a un conjunto le tocan más líneas que vías, fallan todas las suyas, y si no, aciertan todas.
  * Basta con contar cuántas le tocan a cada uno. Las que fallan pasan a la caché siguiente y allí se repite
- * la cuenta. Las pruebas comprueban que sale lo mismo que con el motor de caché de los laboratorios.
+ * la cuenta. Como las líneas de una página van seguidas, corren todas la misma suerte, y se cuentan páginas.
+ * Las pruebas comprueban que sale lo mismo que con el motor de caché de los laboratorios.
  */
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { haCambiado } from '#dominio/laboratorios/nucleo/motor.ts';
@@ -100,34 +101,46 @@ export function direccionDeLinea({ pagina, semilla }: Configuracion, linea: numb
 
 const conjuntosDe = ({ kib, vias }: Cache): number => (kib * LINEAS_POR_KIB) / vias;
 
-/** Las líneas que fallan siempre en una caché: las de los conjuntos a los que les tocan más que vías. */
-function lasQueFallan(cache: Cache, numeros: readonly number[]): readonly number[] {
+/** Los trozos que fallan siempre en una caché, si cada uno son `lineas` seguidas. Todo son potencias de dos. */
+function losQueFallan(cache: Cache, lineas: number, trozos: readonly number[]): readonly number[] {
   const conjuntos = conjuntosDe(cache);
-  const tocan = new Uint32Array(conjuntos);
-  for (const numero of numeros) tocan[numero % conjuntos] = (tocan[numero % conjuntos] ?? 0) + 1;
-  return numeros.filter((numero) => (tocan[numero % conjuntos] ?? 0) > cache.vias);
+  // Un trozo largo da varias vueltas a los conjuntos. Uno corto solo ocupa unos cuantos, y comparte sitio con
+  // los que empiezan en el mismo.
+  const vueltas = Math.max(1, lineas / conjuntos);
+  const comienzos = Math.max(1, conjuntos / lineas);
+  const tocan = new Uint32Array(comienzos);
+  for (const trozo of trozos) tocan[trozo % comienzos] = (tocan[trozo % comienzos] ?? 0) + vueltas;
+  return trozos.filter((trozo) => (tocan[trozo % comienzos] ?? 0) > cache.vias);
 }
 
 function calcular(maquina: Configuracion, kib: number): Medida {
-  const lineas = kib * LINEAS_POR_KIB;
+  // Cada trozo es una página o, si la lista no la llena, la lista entera.
+  const mide = Math.min(kib, maquina.pagina);
+  const lineas = mide * LINEAS_POR_KIB;
   let quedan: readonly number[] = Array.from(
-    { length: lineas },
-    (_, linea) => direccionDeLinea(maquina, linea) / BYTES_POR_LINEA,
+    { length: kib / mide },
+    (_, trozo) => direccionDeLinea(maquina, trozo * lineas) / (lineas * BYTES_POR_LINEA),
   );
   const servidas: number[] = [];
   let suma = 0;
   for (const cache of maquina.caches) {
-    const fallan = lasQueFallan(cache, quedan);
-    servidas.push(quedan.length - fallan.length);
-    suma += (quedan.length - fallan.length) * cache.ciclos;
+    const fallan = losQueFallan(cache, lineas, quedan);
+    const aciertan = (quedan.length - fallan.length) * lineas;
+    servidas.push(aciertan);
+    suma += aciertan * cache.ciclos;
     quedan = fallan;
   }
-  servidas.push(quedan.length);
-  suma += quedan.length * maquina.memoria;
+  servidas.push(quedan.length * lineas);
+  suma += quedan.length * lineas * maquina.memoria;
   // Saltando al azar entre muchas páginas, la que toca está en la TLB tantas veces como quepan en ella.
   const { entradas, ciclos } = maquina.tlb ?? { entradas: Infinity, ciclos: 0 };
   const sinTraduccion = Math.max(0, 1 - entradas / Math.ceil(kib / maquina.pagina));
-  return { kib, servidas, sinTraduccion, ciclos: suma / lineas + sinTraduccion * ciclos };
+  return {
+    kib,
+    servidas,
+    sinTraduccion,
+    ciclos: suma / (kib * LINEAS_POR_KIB) + sinTraduccion * ciclos,
+  };
 }
 
 const iniciar = (configuracion: Configuracion): Estado => ({

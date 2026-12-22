@@ -550,7 +550,16 @@
     z-index: 3;
     inset-block-start: var(--arriba, 0);
     inset-inline-end: 0;
+    /* En el libro cabe siempre en una página, con su cinta. Si con la letra grande no cabe, se desliza por dentro. */
+    grid-template-rows: minmax(0, 1fr);
     inline-size: min(100%, 26rem);
+    max-block-size: calc(var(--caja-alto, 100svh) - 1.5rem);
+    break-inside: avoid;
+  }
+
+  .banco > .nota > .nota__cara {
+    min-block-size: 0;
+    overflow-y: auto;
   }
 
   .ficha {

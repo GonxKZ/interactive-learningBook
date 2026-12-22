@@ -5,6 +5,8 @@ import { reparos, sitioDeLaNota } from './sitio-de-la-nota.ts';
 /** Una lámina de teléfono: el dibujo, la tira al pie de la hoja, la rueda y la leyenda. */
 const lamina = {
   alto: 600,
+  pagina: null,
+  cinta: 0,
   aLaVista: { desde: -100, hasta: 800 },
   nota: 150,
   pieza: { desde: 120, hasta: 160 },
@@ -55,10 +57,34 @@ describe('dónde se pega la nota de una pieza', () => {
   });
 
   it('al margen, donde no hay pieza que tapar, dentro de la pantalla y sin tapar la rueda', () => {
-    const margen = { alto: 840, nota: 200, pieza: null, mandos: [{ desde: 430, hasta: 514 }] };
+    const margen = {
+      alto: 840,
+      pagina: null,
+      cinta: 0,
+      nota: 200,
+      pieza: null,
+      mandos: [{ desde: 430, hasta: 514 }],
+    };
     expect(sitioDeLaNota({ ...margen, aLaVista: { desde: -20, hasta: 840 } })).toBe(640);
     expect(sitioDeLaNota({ ...margen, aLaVista: { desde: -20, hasta: 740 } })).toBe(540);
     expect(sitioDeLaNota({ ...margen, aLaVista: { desde: -20, hasta: 620 } })).toBe(230);
+  });
+
+  it('por debajo del principio de la página, para que la cinta no se vea al final de la de antes', () => {
+    const arriba = { ...sinMandos, nota: 200, pieza: { desde: 210, hasta: 500 } };
+    expect(sitioDeLaNota(arriba)).toBe(10);
+    expect(sitioDeLaNota({ ...arriba, cinta: 22, pieza: { desde: 230, hasta: 500 } })).toBe(30);
+    expect(sitioDeLaNota({ ...arriba, cinta: 22, pieza: { desde: 100, hasta: 600 } })).toBe(400);
+  });
+
+  it('dentro de la página, si es más larga que su lámina', () => {
+    const corta = { ...sinMandos, alto: 180, nota: 240, cinta: 22, pieza: null };
+    // La lámina empieza a media página: la nota sube.
+    const aMediaPagina = { pagina: { desde: -400, hasta: 180 }, aLaVista: { desde: -456, hasta: 388 } };
+    expect(sitioDeLaNota({ ...corta, ...aMediaPagina })).toBe(-60);
+    // Ha seguido en otra página y acaba pronto: la nota baja.
+    const alEmpezar = { pagina: { desde: 0, hasta: 675 }, aLaVista: { desde: -56, hasta: 788 } };
+    expect(sitioDeLaNota({ ...corta, ...alEmpezar })).toBe(22);
   });
 
   const tramo = (hasta: number) =>
@@ -70,6 +96,8 @@ describe('dónde se pega la nota de una pieza', () => {
   test.prop([
     fc.record({
       alto: fc.integer({ min: 100, max: 700 }),
+      pagina: fc.constant(null),
+      cinta: fc.integer({ min: 0, max: 30 }),
       aLaVista: fc
         .tuple(fc.integer({ min: -400, max: 400 }), fc.integer({ min: 200, max: 900 }))
         .map(([desde, mide]) => ({ desde, hasta: desde + mide })),
@@ -79,11 +107,13 @@ describe('dónde se pega la nota de una pieza', () => {
     }),
   ])('no se sale de la lámina, y si hay un sitio perfecto lo encuentra', (cual) => {
     const elegido = sitioDeLaNota(cual);
-    const ultimo = Math.max(0, cual.alto - cual.nota);
-    expect(elegido).toBeGreaterThanOrEqual(0);
+    const ultimo = Math.max(cual.cinta, cual.alto - cual.nota);
+    expect(elegido).toBeGreaterThanOrEqual(cual.cinta);
     expect(elegido).toBeLessThanOrEqual(ultimo);
     const perfecto = (arriba: number) => reparos(arriba, cual).every((reparo) => reparo === 0);
-    const hay = Array.from({ length: ultimo + 1 }, (_, arriba) => arriba).some(perfecto);
+    const hay = Array.from({ length: ultimo - cual.cinta + 1 }, (_, lugar) => cual.cinta + lugar).some(
+      perfecto,
+    );
     expect(perfecto(elegido)).toBe(hay);
   });
 });

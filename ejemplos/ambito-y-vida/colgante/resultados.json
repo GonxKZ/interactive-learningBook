@@ -1,0 +1,63 @@
+{
+  "id": "ambito-y-vida/colgante",
+  "huella": "585cc63684c1fd09497058248f4312588b3b5bc7a452da0e871f02c3bc4f2b65",
+  "huellas": {
+    "manifiesto": "190ff40b03979d86d45a8a99c41448e5c875f546399e50d65c7121ca8c35109a",
+    "archivos": [
+      {
+        "nombre": "colgante.c",
+        "huella": "547de2095c70704bb5f8b597a390a402ad1903a1d199894cff736b81ed2c5b6a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:52:43.295Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -O0 colgante.c -o c && ./c",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": "colgante.c: In function ‘mala’:\ncolgante.c:5:12: warning: function returns address of local variable [-Wreturn-local-addr]\n    5 |     return &x;\n      |            ^~\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -O0 colgante.c -o c && ./c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "42\n",
+      "errores": "colgante.c:5:13: warning: address of stack memory associated with local variable 'x' returned [-Wreturn-stack-address]\n    5 |     return &x;\n      |             ^\n1 warning generated.\n"
+    },
+    {
+      "id": "clang-optimizado",
+      "orden": "clang -std=c23 -O2 colgante.c -o c && ./c && ./c && ./c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-780451464\n-764374968\n407206792\n",
+      "errores": "colgante.c:5:13: warning: address of stack memory associated with local variable 'x' returned [-Wreturn-stack-address]\n    5 |     return &x;\n      |             ^\n1 warning generated.\n"
+    },
+    {
+      "id": "ensamblador",
+      "orden": "clang -std=c23 -O2 colgante.c -o c && objdump -d -j .text -M intel --no-show-raw-insn --disassemble=main c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nc:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n0000000000001150 <main>:\n    1150:\tpush   rax\n    1151:\tlea    rdi,[rip+0xeac]        # 2004 <_IO_stdin_used+0x4>\n    1158:\txor    eax,eax\n    115a:\tcall   1030 <printf@plt>\n    115f:\txor    eax,eax\n    1161:\tpop    rcx\n    1162:\tret\n",
+      "errores": "colgante.c:5:13: warning: address of stack memory associated with local variable 'x' returned [-Wreturn-stack-address]\n    5 |     return &x;\n      |             ^\n1 warning generated.\n"
+    },
+    {
+      "id": "detectar",
+      "orden": "clang -std=c23 -g -fsanitize=address colgante.c -o c && ./c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "colgante.c:5:13: warning: address of stack memory associated with local variable 'x' returned [-Wreturn-stack-address]\n    5 |     return &x;\n      |             ^\n1 warning generated.\n=================================================================\n==‹pid›==ERROR: AddressSanitizer: stack-use-after-return on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x8›\nREAD of size 4 at ‹A› thread T0\n    #0 ‹B-0x1› in main colgante.c:10:20\n    #1 ‹D› in __libc_start_call_main csu/../sysdeps/nptl/libc_start_call_main.h:59:16\n    #2 ‹D+0x117› in __libc_start_main csu/../csu/libc-start.c:360:3\n    #3 ‹E› in _start (c+0x2c364) (BuildId: d1d66ee02ee4983c5517a218798e319cb1687b83)\n\nAddress ‹A› is located in stack of thread T0 at offset 32 in frame\n    #0 ‹B-0x147› in mala colgante.c:3\n\n  This frame has 1 object(s):\n    [32, 36) 'x' (line 4) <== Memory access at offset 32 is inside this variable\nHINT: this may be a false positive if your program uses some custom stack unwind mechanism, swapcontext or vfork\n      (longjmp and C++ exceptions *are* supported)\nSUMMARY: AddressSanitizer: stack-use-after-return colgante.c:10:20 in main\nShadow bytes around the buggy address:\n  ‹A-0x2a0›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x220›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x1a0›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x120›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0xa0›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n=>‹A-0x20›: f5 f5 f5 f5[f5]f5 f5 f5 00 00 00 00 00 00 00 00\n  ‹A+0x60›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A+0xe0›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A+0x160›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A+0x1e0›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A+0x260›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==‹pid›==ABORTING\n"
+    }
+  ]
+}

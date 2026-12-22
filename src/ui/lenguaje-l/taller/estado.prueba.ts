@@ -29,7 +29,7 @@ describe('el taller', () => {
     expect(tocar('9.8')).toBe('9.8');
     expect(tocar('* dt')).toBe('9.8 * dt');
     // Un tipo no da nada por su cuenta, y el nombre de un campo es parte de la copia.
-    expect(tocar('Num')).toBe(FUENTE);
+    expect(tocar('Num')).toBe(FUENTE.trimEnd());
     expect(tocar('vy:')).toBe('p con { vy: p.vy - 9.8 * dt }');
   });
 

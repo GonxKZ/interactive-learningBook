@@ -7,7 +7,7 @@ import { HOJAS, type NombreDeHoja } from '#dominio/lenguaje-l/taller/nombres-de-
 import { PROGRAMAS_DEL_TALLER, type ProgramaDelTaller } from '#dominio/lenguaje-l/taller/programas.ts';
 import { decirPosicion } from '#dominio/lenguaje-l/posicion.ts';
 import { EXPLICACION_DE_FALLO, type FalloSituado } from '#dominio/lenguaje-l/fallos.ts';
-import { numeroEscrito } from '#dominio/lenguaje-l/numeros.ts';
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { Marcado } from '#ui/texto/Marcado.tsx';
 import { Caja } from './Caja.tsx';
 import { Listado } from './Listado.tsx';

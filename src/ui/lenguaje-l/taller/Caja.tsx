@@ -9,7 +9,7 @@ import {
   type ReactElement,
 } from 'react';
 import type { Particula } from '#dominio/lenguaje-l/anfitrion.ts';
-import { numeroEscrito } from '#dominio/lenguaje-l/numeros.ts';
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { escribirCorto } from '#dominio/lenguaje-l/taller/al-margen.ts';
 import { Controlador, enCaja } from './controlador.ts';
 import type { AccionDeTaller, EstadoDeTaller } from './estado.ts';

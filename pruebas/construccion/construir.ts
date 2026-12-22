@@ -5,7 +5,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
-const TURNO = join(RAIZ, '.cache', 'turno-de-construccion');
+/** El turno de quien construye en este árbol. */
+export const TURNO = join(RAIZ, '.cache', 'turno-de-construccion');
 
 /** Como construye quien no tiene la biblioteca en disco: la integración continua y el sitio público. */
 export const SIN_BIBLIOTECA = { BIBLIOTECA_RAIZ: '/no/existe' } as const;

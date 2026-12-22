@@ -14,6 +14,7 @@ import type {
 } from '#dominio/compartido/identificadores.ts';
 import type { Elemento, IndiceDeConexiones } from '#dominio/conexiones/conexiones.ts';
 import type { Carpeta } from '#dominio/hipergrafo/hipergrafo.ts';
+import { escritor } from '#dominio/texto/numeros.ts';
 import type { Biblioteca } from '../libro/libro.ts';
 import type { Rotulo } from '../libro/rotulos.ts';
 import { sePublica } from './catalogo.ts';
@@ -123,13 +124,13 @@ const nombreDeFormato = (formato: string): string =>
 const esDePago = (recurso: Pick<Recurso, 'acceso' | 'tipo'>): boolean =>
   recurso.acceso === 'referencia-comercial' || recurso.tipo === 'comercial';
 
-const decimal = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 });
+const conUnDecimal = escritor({ maximumFractionDigits: 1 });
 
 /** Un tamaño en bytes, legible y en potencias de 1024: «840 B», «12,5 KiB», «2,5 MiB». */
 export function tamanoLegible(bytes: number): string {
   if (bytes < 1024) return `${cifra(bytes)} B`;
-  if (bytes < 1024 * 1024) return `${decimal.format(bytes / 1024)} KiB`;
-  return `${decimal.format(bytes / (1024 * 1024))} MiB`;
+  if (bytes < 1024 * 1024) return `${conUnDecimal(bytes / 1024)} KiB`;
+  return `${conUnDecimal(bytes / (1024 * 1024))} MiB`;
 }
 
 /** Ruta local segura bajo `/documentos/`, o `null` en obras comerciales o sin copia. */

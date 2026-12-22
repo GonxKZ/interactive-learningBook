@@ -55,6 +55,7 @@ describe('<Diseccion>', () => {
     const texto = html.replace(/<(?:style|script)\b.*?<\/(?:style|script)>/gsu, '').replace(/<[^>]+>/gu, '');
     expect(texto).toMatch(/La norma\s*, §6\.8\.6\.2/u);
     expect(texto).not.toMatch(/n3220|dis-bucle/u);
+    expect(html.replace(/<(?:style|script)\b.*?<\/(?:style|script)>/gsu, '')).not.toContain('`');
     expect(pendientes).toContain('recurso:04-especificacion-2024-wg14-c23-n3220');
   });
 

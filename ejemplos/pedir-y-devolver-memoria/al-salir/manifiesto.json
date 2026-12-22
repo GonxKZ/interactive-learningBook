@@ -1,0 +1,31 @@
+{
+  "id": "pedir-y-devolver-memoria/al-salir",
+  "titulo": "Dejar dicho al principio lo que hay que hacer al salir",
+  "archivos": [
+    "con-cleanup.c",
+    "con-defer.c"
+  ],
+  "pasos": [
+    {
+      "id": "cleanup",
+      "titulo": "Con la extensión de GCC y Clang",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -fsanitize=address con-cleanup.c -o con-cleanup && ./con-cleanup",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no caben\nse libera"
+        }
+      }
+    },
+    {
+      "id": "defer",
+      "titulo": "GCC 15 no conoce `_Defer`",
+      "orden": "gcc -std=c23 -c con-defer.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "_Defer"
+      }
+    }
+  ],
+  "determinista": true
+}

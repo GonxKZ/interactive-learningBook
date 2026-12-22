@@ -1,0 +1,25 @@
+{
+  "id": "coste-y-complejidad/cruce",
+  "titulo": "Mirar uno a uno o partir por la mitad, con listas cortas y largas",
+  "archivos": [
+    "cruce.c"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Compilar y medir",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 cruce.c -o cruce && ./cruce",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ 4096 +\\d+\\.\\d ns +\\d+\\.\\d ns$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

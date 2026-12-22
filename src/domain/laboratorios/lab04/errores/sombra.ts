@@ -280,7 +280,7 @@ function tocar(
   const variable = instruccion.tipo === 'enlazar' ? instruccion.en : instruccion.variable;
   const desde = instruccion.tipo === 'texto' ? 0 : instruccion.desde;
   const base = estado.variables[variable] ?? 0;
-  if (base === 0) return { estado, hechos: [], final: { clase: 'muere', direccion: desde } };
+  if (base === 0) return avisar(estado, { por: 'no-existe', direccion: desde });
   const direccion = base + desde;
   if (instruccion.tipo === 'texto') {
     // `strcpy` lo intercepta la biblioteca de ASan, que mira todo el destino antes de copiar nada.

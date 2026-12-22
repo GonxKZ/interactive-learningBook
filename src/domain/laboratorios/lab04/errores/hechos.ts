@@ -78,7 +78,9 @@ export type Aviso =
   | { readonly por: 'fugas'; readonly directas: readonly string[]; readonly indirectas: readonly string[] }
   | { readonly por: 'sin-valor'; readonly bytes: readonly number[] }
   | { readonly por: 'limites'; readonly desde: number; readonly bytes: number }
-  | { readonly por: 'sin-etiqueta' };
+  | { readonly por: 'sin-etiqueta' }
+  /** Toca una dirección que no existe, y el sanitizador recoge la señal del sistema operativo. */
+  | { readonly por: 'no-existe'; readonly direccion: number };
 
 export type Final =
   | { readonly clase: 'sigue' }

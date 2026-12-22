@@ -52,7 +52,7 @@ usar un puntero nulo (sombra)
   Se ejecuta `a = NULL;`.
   `a` deja de llevar a ninguna parte.
   Se ejecuta `soltar(a);`. `a` es `NULL` y no lleva a ningún bloque.
-  Esa dirección no existe. Nadie lo comprueba, y el sistema operativo mata el programa.
+  Esa dirección no existe, y el sistema operativo se lo hace saber al programa. AddressSanitizer recoge la señal, dice en qué línea ha sido y lo llama `SEGV`.
 doble liberación (sombra)
   Se ejecuta `free(a);`.
   El bloque a1 queda libre, y `a` sigue guardando lo mismo que antes. Su sitio se queda en cuarentena: por ahora no se le da a nadie.
@@ -102,7 +102,7 @@ delante de todo (valores)
   Se ejecuta `a = malloc(16);`.
   `a` recibe 16 bytes en `0x7010 0000 0000`: es el bloque a1.
   Se ejecuta `if (a[-1]) puts("distinto de cero");`. Se sale del bloque de `a`: es un acceso fuera de límites.
-  Esa dirección no existe. Nadie lo comprueba, y el sistema operativo mata el programa.
+  Esa dirección no existe, y el sistema operativo se lo hace saber al programa. MemorySanitizer recoge la señal, dice en qué línea ha sido y lo llama `SEGV`.
 un handle nulo (generaciones)
   Se ejecuta `a = NULL;`.
   `a` deja de llevar a ninguna parte.

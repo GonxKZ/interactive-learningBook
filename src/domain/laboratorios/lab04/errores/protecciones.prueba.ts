@@ -176,6 +176,18 @@ describe('sin protección', () => {
   });
 });
 
+describe('AddressSanitizer y un puntero nulo', () => {
+  it('recoge la señal del sistema operativo, y dice qué dirección era', () => {
+    const asan: EleccionDeProteccion = { clase: 'sombra', cuarentena: true };
+    for (const una of [lee('a', 3), escribe('a', 3)]) {
+      expect(seguir(asan, pide('a'), olvida('a'), una).final).toEqual({
+        clase: 'avisa',
+        aviso: { por: 'no-existe', direccion: 3 },
+      });
+    }
+  });
+});
+
 describe('los bytes con valor de MemorySanitizer', () => {
   it('avisa de los que faltan, y solo si deciden algo', () => {
     expect(seguir(MSAN, pide('a'), lee('a', 4, 4)).final).toEqual({
@@ -220,12 +232,15 @@ describe('los bytes con valor de MemorySanitizer', () => {
 
   it('delante del primer bloque de una región no hay memoria', () => {
     expect(seguir(MSAN, pide('a'), escribe('a', -1)).final).toEqual({
-      clase: 'muere',
-      direccion: 0x7010_0000_0000 - 1,
+      clase: 'avisa',
+      aviso: { por: 'no-existe', direccion: 0x7010_0000_0000 - 1 },
     });
     expect(seguir(MSAN, pide('a'), pide('b'), escribe('b', -1)).final.clase).toBe('sigue');
-    for (const una of [lee('a', 2), escribe('a', 2), enlaza('a', 0, 'a')]) {
-      expect(seguir(MSAN, pide('a'), olvida('a'), una).final.clase).toBe('muere');
+    for (const una of [lee('a', 0), escribe('a', 0), enlaza('a', 0, 'a')]) {
+      expect(seguir(MSAN, pide('a'), olvida('a'), una).final).toEqual({
+        clase: 'avisa',
+        aviso: { por: 'no-existe', direccion: 0 },
+      });
     }
   });
 

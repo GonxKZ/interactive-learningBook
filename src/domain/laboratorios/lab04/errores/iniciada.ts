@@ -182,10 +182,10 @@ export function ejecutarConValores(
   { bloque, propio }: { readonly bloque: string; readonly propio: string | null },
 ): Resultado<EstadoDeIniciada> {
   const { variables } = estado;
-  const muere = (direccion: number): Resultado<EstadoDeIniciada> => ({
+  const noLlega = (direccion: number): Resultado<EstadoDeIniciada> => ({
     estado,
     hechos: [],
-    final: { clase: 'muere', direccion },
+    final: { clase: 'avisa', aviso: { por: 'no-existe', direccion } },
   });
   switch (instruccion.tipo) {
     case 'pedir':
@@ -202,7 +202,7 @@ export function ejecutarConValores(
       const { variable } = instruccion;
       const desde = instruccion.tipo === 'texto' ? 0 : instruccion.desde;
       const base = variables[variable] ?? 0;
-      if (noExiste(base, desde)) return muere(base + desde);
+      if (noExiste(base, desde)) return noLlega(base + desde);
       const nuevos =
         instruccion.tipo === 'texto'
           ? bytesDeTexto(instruccion.texto)
@@ -212,7 +212,7 @@ export function ejecutarConValores(
     case 'enlazar': {
       const { en, desde, variable } = instruccion;
       const base = variables[en] ?? 0;
-      if (noExiste(base, desde)) return muere(base + desde);
+      if (noExiste(base, desde)) return noLlega(base + desde);
       const nuevos = trocear(variables[variable] ?? 0, BYTES_DE_UN_PUNTERO);
       const escrito = escribirEn(estado, { variable: en, desde, nuevos, propio });
       return { ...escrito, hechos: [...escrito.hechos, { tipo: 'enlaza', en, variable }] };
@@ -220,7 +220,7 @@ export function ejecutarConValores(
     case 'leer': {
       const { variable, desde, ancho } = instruccion;
       const base = variables[variable] ?? 0;
-      if (noExiste(base, desde)) return muere(base + desde);
+      if (noExiste(base, desde)) return noLlega(base + desde);
       const { memoria, vacios } = mirar(estado, base + desde, ancho);
       const sinValor = vacios.flatMap((vacio, lugar) => (vacio ? [desde + lugar] : []));
       // Si algún byte con valor ya no es cero, el entero no es cero valgan lo que valgan los demás.

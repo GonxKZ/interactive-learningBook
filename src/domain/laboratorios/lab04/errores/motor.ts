@@ -282,7 +282,10 @@ function narrar(suceso: SucesoDeErrores): Narracion {
       return { texto: contarInstruccion(suceso.linea, suceso.falta), piezas: suceso.piezas };
     case 'puesto': {
       const { clase, hechos, final, negativas } = suceso;
-      const texto = [...hechos.map((hecho) => contarHecho(clase, hecho, negativas)), contarFinal(final)]
+      const texto = [
+        ...hechos.map((hecho) => contarHecho(clase, hecho, negativas)),
+        contarFinal(final, clase),
+      ]
         .filter((frase) => frase !== '')
         .join(' ');
       return {

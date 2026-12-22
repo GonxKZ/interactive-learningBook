@@ -195,10 +195,7 @@ function dichoDelFinal(
   base: number,
   bytes: ReadonlyMap<string, number>,
 ): string {
-  if (final.clase === 'muere') {
-    if (base === 0) return '!nulo';
-    return memoria.clase === 'valores' ? '!no-existe' : '!terreno';
-  }
+  if (final.clase === 'muere') return base === 0 ? '!nulo' : '!terreno';
   if (final.clase !== 'avisa') return '';
   const { aviso } = final;
   switch (aviso.por) {
@@ -212,6 +209,10 @@ function dichoDelFinal(
       return '!bad-free@0';
     case 'sin-valor':
       return '!use-of-uninitialized-value';
+    // Los dos lo llaman `SEGV`. AddressSanitizer da además su propio nombre a la dirección.
+    case 'no-existe':
+      if (memoria.clase === 'valores') return '!SEGV';
+      return aviso.direccion < 0 ? '!wild-addr-read@0' : '!null-deref@0';
     case 'fugas': {
       const sumar = (cuales: readonly string[]): number =>
         cuales.reduce((suma, uno) => suma + (bytes.get(uno) ?? 0), 0);

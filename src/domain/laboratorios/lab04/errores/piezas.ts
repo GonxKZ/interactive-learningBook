@@ -628,7 +628,7 @@ function piezasDePuesto(puesto: Puesto): readonly PiezaViva[] {
       ultima === undefined
         ? 'No ha dicho nada'
         : `${COMO_VA[ultima.final.clase]} en la línea ${numero(ultima.linea)}`,
-    explicacion: ultima === undefined ? explicacion : `${explicacion} ${contarFinal(ultima.final)}`,
+    explicacion: ultima === undefined ? explicacion : `${explicacion} ${contarFinal(ultima.final, clase)}`,
     partes: suyas.filter(({ padre }) => padre === clase).map(({ id }) => id),
   };
   return [raiz, ...suyas].map((ficha) => ({

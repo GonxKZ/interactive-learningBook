@@ -186,7 +186,7 @@ function contarFugas({ directas, indirectas }: Extract<Aviso, { por: 'fugas' }>)
   return juntar('Al acabar, LeakSanitizer sigue los punteros desde las variables.', sueltas, enlazadas);
 }
 
-function contarAviso(aviso: Aviso): string {
+function contarAviso(aviso: Aviso, clase: Clase): string {
   switch (aviso.por) {
     case 'zona-roja':
       return `Antes de tocar \`${hexadecimal(aviso.direccion)}\` mira su sombra, en \`${hexadecimal(direccionDeSombra(aviso.direccion))}\`: es zona roja (\`${enHexadecimal(aviso.sombra)}\`). Para el programa y lo llama \`heap-buffer-overflow\`.`;
@@ -204,6 +204,8 @@ function contarAviso(aviso: Aviso): string {
       return `El procesador compara el byte ${numero(aviso.desde)} con los límites que lleva el puntero, ve que cae fuera y no hace el acceso.${aviso.bytes === BYTES_DE_UNA_CAPACIDAD ? ' Aquí un puntero mide 16 bytes.' : ''} El programa se para con una excepción.`;
     case 'sin-etiqueta':
       return 'La capacidad no tiene etiqueta, y el procesador no deja usarla. El programa se para con una excepción.';
+    case 'no-existe':
+      return `Esa dirección no existe, y el sistema operativo se lo hace saber al programa. ${NOMBRES[clase]} recoge la señal, dice en qué línea ha sido y lo llama \`SEGV\`.`;
   }
 }
 
@@ -216,14 +218,14 @@ const NEGATIVAS: Readonly<Record<Extract<Final, { clase: 'niega' }>['porque'], s
 };
 
 /** Cómo ha acabado la instrucción, si ha acabado mal. */
-export function contarFinal(final: Final): string {
+export function contarFinal(final: Final, clase: Clase): string {
   switch (final.clase) {
     case 'sigue':
       return '';
     case 'niega':
       return NEGATIVAS[final.porque];
     case 'avisa':
-      return contarAviso(final.aviso);
+      return contarAviso(final.aviso, clase);
     case 'muere':
       return 'Esa dirección no existe. Nadie lo comprueba, y el sistema operativo mata el programa.';
   }

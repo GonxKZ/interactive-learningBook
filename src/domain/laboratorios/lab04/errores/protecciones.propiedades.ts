@@ -103,7 +103,7 @@ describe('el primer error de un programa', () => {
       const suyo = hastaElError(programa, { clase: 'sombra', cuarentena: true });
       const { falta, final } = suyo;
       if (falta === null || falta === 'sin-inicializar') expect(final.clase).toBe('sigue');
-      else if (falta === 'puntero-nulo') expect(final.clase).toBe('muere');
+      else if (falta === 'puntero-nulo') expect(final).toMatchObject({ aviso: { por: 'no-existe' } });
       // Si se sale puede caer en otro bloque vivo, y entonces la sombra no ve nada raro.
       else if (falta !== 'fuera-del-bloque' && !seSale(suyo)) expect(final.clase).toBe('avisa');
     },

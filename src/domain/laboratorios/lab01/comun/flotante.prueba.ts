@@ -202,7 +202,9 @@ describe('el número más corto que vuelve al mismo patrón', () => {
       '8\u202F589\u202F934\u202F592',
     ]);
     expect(legible(F32, 0xcb80_0000n)).toBe('−16\u202F777\u202F216');
-    expect(legible(F64, 0x4440_0000_0000_0000n)).toBe('590\u202F295\u202F810\u202F358\u202F705\u202F651\u202F712');
+    expect(legible(F64, 0x4440_0000_0000_0000n)).toBe(
+      '590\u202F295\u202F810\u202F358\u202F705\u202F651\u202F712',
+    );
     expect([0x4450_0000_0000_0000n, 0xc450_0000_0000_0000n].map((patron) => legible(F64, patron))).toEqual([
       '1,1805916207174113 × 10²¹',
       '−1,1805916207174113 × 10²¹',

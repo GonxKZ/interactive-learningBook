@@ -156,7 +156,7 @@ function leer(estado: EstadoDeTexto, linea: LineaDe<'lee'>): Paso {
     leidos: sale === null ? leidos : [...leidos, sale],
     hechos: repite ? hechos : hechos + ancho,
   };
-  if (sale !== null && sale.punto === null && linea.alFallar === 'parar')
+  if (sale?.punto === null && linea.alFallar === 'parar')
     return parar(nuevo, { clase: 'no-se-puede-leer', leido: sale }, [leido]);
   // Con el último byte se acaba la línea, si no hay que volver a mirarlo ni queda nada a medias.
   return nuevo.hechos === bytes.length && lector.faltan === 0

@@ -424,7 +424,8 @@ function examinarMedidas({ texto }: EstadoDeTexto, id: IdPieza): PiezaViva | nul
   const cual = NOMBRES_DE_MEDIDA.find((una) => id === `medidas/${una}`);
   if (cual === undefined) return null;
   const [nombre, explicacion] = MEDIDAS[cual];
-  const separadas = cual === 'letras' && texto.length > 0 ? ` (${letrasDe(texto).map(dibujarLetra).join(' · ')})` : '';
+  const separadas =
+    cual === 'letras' && texto.length > 0 ? ` (${letrasDe(texto).map(dibujarLetra).join(' · ')})` : '';
   return pieza(id, 'medidas', nombre, `${medidas[cual]}${separadas}`, explicacion, {
     relaciones: [relacion('describe', 'texto', 'Lo mide.')],
   });
@@ -433,8 +434,7 @@ function examinarMedidas({ texto }: EstadoDeTexto, id: IdPieza): PiezaViva | nul
 export function examinar(estado: EstadoDeTexto, id: IdPieza): PiezaViva | null {
   if (id === 'programa') return programa(estado);
   if (id === 'lector') return lector(estado);
-  const [raiz] = id.split('/');
-  switch (raiz) {
+  switch (id.replace(/\/.*$/u, '')) {
     case 'programa':
       return examinarLinea(estado, id);
     case 'texto':

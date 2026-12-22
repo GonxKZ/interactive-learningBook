@@ -6,7 +6,7 @@
 
 1. **Rama corta** desde `main`, con el mismo tipo que sus commits por delante: `feat/lab03-memoria-virtual`, `feat/v4-tipos`, `fix/foco-cajon`, `docs/adr-busqueda`.
 2. **Commits atómicos.** Un commit es un cambio lógico que se entiende, se prueba y se revierte por sí solo.
-3. **Pull Request** con la plantilla rellena: qué cambia, por qué y cómo se ha comprobado, con resultados reales. Si tu rama sale de otra que aún no está en `main`, ábrelo contra esa otra (`gh pr create --base <rama>`): la revisión y la mutación miran entonces solo lo tuyo, y GitHub lo pasa a `main` cuando la otra se fusiona y se borra.
+3. **Pull Request** con la plantilla rellena: qué cambia, por qué y cómo se ha comprobado, con resultados reales. Si tu rama sale de otra que aún no está en `main`, ábrelo contra esa otra (`gh pr create --base <rama>`): la revisión mira entonces solo lo tuyo. La CI no lo comprueba hasta que su base es `main`, y empieza sola cuando GitHub la cambia al fusionar y borrar la otra rama.
 4. **Revisión** de alguien distinto de quien lo escribió, contra el encargo y contra la calidad.
 5. **Fusión con *merge commit*** cuando la CI está en verde. No aplastamos (*squash*): se perderían los commits atómicos.
 
@@ -44,7 +44,7 @@ La autoría es única: no se admiten tráileres `Co-Authored-By` ni firmas de he
 | Navegador | `pnpm navegador` | Lo que depende de Chrome, probado en Chrome |
 | Mutación | `pnpm mutacion --desde origin/main` | Las pruebas detectan al menos el 75 % de los errores que se introducen a propósito en cada archivo |
 
-`pnpm verificar` ejecuta todo eso menos la mutación, que tarda más y se pasa aparte. Las pruebas de navegador usan el Chrome instalado en la máquina.
+`pnpm verificar` ejecuta todo eso menos la mutación, que tarda más y se pasa aparte. En un PR la pasa la CI cuando alguien lo ha revisado y le pone la etiqueta `revisado`. Hasta entonces, «Lista para fusionar» sale en rojo si el PR toca lógica. Las pruebas de navegador usan el Chrome instalado en la máquina.
 
 ### Órdenes que todavía no funcionan
 

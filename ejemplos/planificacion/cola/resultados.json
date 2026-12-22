@@ -1,0 +1,29 @@
+{
+  "id": "planificacion/cola",
+  "huella": "146858b80fe9f8069c26d0499e2edc0ba244947ab99681e9f8a669a941eb232d",
+  "huellas": {
+    "manifiesto": "b581194a6cfc094361a141f05ba71f9697b73c14520b665952c5747c6da2cc77",
+    "archivos": [
+      {
+        "nombre": "cola.c",
+        "huella": "1f899af0e51968695c59594cc09b1dfdcfe21f3e5761a682b449c415e17c9ae4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:43:19.734Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 cola.c -o cola && ./cola",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 procesador,   1 cola:   0.24 s\n8 procesadores, 1 cola:   0.46 s\n8 procesadores, 8 colas:  0.11 s\n",
+      "errores": ""
+    }
+  ]
+}

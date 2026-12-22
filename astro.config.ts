@@ -1,9 +1,10 @@
 import mdx from '@astrojs/mdx';
-import { unified } from '@astrojs/markdown-remark';
+import { rehypeHeadingIds, unified } from '@astrojs/markdown-remark';
 import react from '@astrojs/react';
 import { defineConfig } from 'astro/config';
 import remarkMath from 'remark-math';
 import { biblioteca } from './integraciones/biblioteca.ts';
+import { cifrasSinPartir } from './integraciones/cifras-sin-partir.ts';
 import { contenido } from './integraciones/contenido.ts';
 import { formulas } from './integraciones/formulas.ts';
 import { salidasDeTerminal } from './integraciones/salidas-de-terminal.ts';
@@ -18,7 +19,7 @@ export default defineConfig({
   markdown: {
     processor: unified({
       remarkPlugins: [remarkMath],
-      rehypePlugins: [formulas],
+      rehypePlugins: [rehypeHeadingIds, cifrasSinPartir, formulas],
       // Convertiría el `--` de `--frozen-lockfile` en una raya. Las comillas ya se escriben bien a mano.
       smartypants: false,
     }),

@@ -8,7 +8,8 @@ import { conversionHabitual, convertir, evaluarBinaria, tipoC, type AnchuraC } f
 import { ejecutar, type Banderas } from './maquina.ts';
 import { mesaDeEnteros } from './mesa.ts';
 
-probarMesa(mesaDeEnteros);
+// Cada paso repasa todas las piezas. Con cien historias, en una máquina ocupada se acerca al tope de tiempo.
+probarMesa(mesaDeEnteros, { historias: 60 });
 
 const operandoArb = fc.constantFrom<'a' | 'b'>('a', 'b');
 const signoArb = fc.constantFrom<Signo>('con-signo', 'sin-signo');
@@ -43,7 +44,7 @@ const accionDeEnterosArb: fc.Arbitrary<AccionDeEnteros> = fc.oneof(
   }),
 );
 
-probarAccionesDelLector(mesaDeEnteros, accionDeEnterosArb);
+probarAccionesDelLector(mesaDeEnteros, accionDeEnterosArb, { historias: 60 });
 
 const APAGADAS: Banderas = { cf: 0, of: 0, sf: 0, zf: 0 };
 

@@ -13,7 +13,7 @@ export const fichaDeEnteros: FichaDeMesa = {
     'Un registro que se lee con signo y sin él a la vez, mientras el procesador opera con sus bits y C dice qué se puede dar por seguro.',
   representa: [
     'Veinte operaciones con registros de 8, 16, 32 y 64 bits. Todas las parejas de 8 bits y más de un millón de casos de las demás dan los mismos bits y las mismas banderas que un Ryzen 9 8945HS.',
-    'Las cuatro banderas que un programa consulta después de una cuenta: acarreo (CF), desbordamiento (OF), signo (SF) y cero (ZF).',
+    'Las cuatro banderas que un programa consulta después de una cuenta: acarreo (CF), desbordamiento (OF), signo (SF) y cero (ZF). Cuáles quedan sin definir sale de la tabla A-2 del manual de Intel y, al desplazar y al rotar, de las páginas de SHL y de ROL de su volumen 2B, que no está en la biblioteca.',
     'Lo que dice C23 de la misma cuenta con los tipos de Linux en x86-64: conversiones, valor y comportamiento indefinido, comprobado con GCC 15.2, Clang 21 y UBSan, el detector de comportamiento indefinido que traen los dos.',
   ],
   omite: [

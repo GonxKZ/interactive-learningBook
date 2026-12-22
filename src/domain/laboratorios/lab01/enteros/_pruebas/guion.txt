@@ -3,7 +3,7 @@ Un registro que se lee con signo y sin él a la vez, mientras el procesador oper
 
 Representa
   Veinte operaciones con registros de 8, 16, 32 y 64 bits. Todas las parejas de 8 bits y más de un millón de casos de las demás dan los mismos bits y las mismas banderas que un Ryzen 9 8945HS.
-  Las cuatro banderas que un programa consulta después de una cuenta: acarreo (CF), desbordamiento (OF), signo (SF) y cero (ZF).
+  Las cuatro banderas que un programa consulta después de una cuenta: acarreo (CF), desbordamiento (OF), signo (SF) y cero (ZF). Cuáles quedan sin definir sale de la tabla A-2 del manual de Intel y, al desplazar y al rotar, de las páginas de SHL y de ROL de su volumen 2B, que no está en la biblioteca.
   Lo que dice C23 de la misma cuenta con los tipos de Linux en x86-64: conversiones, valor y comportamiento indefinido, comprobado con GCC 15.2, Clang 21 y UBSan, el detector de comportamiento indefinido que traen los dos.
 Omite
   Cómo lo hace el circuito y lo que tarda. Aquí las columnas van de una en una. Un Zen 4 suma en un ciclo, tiene la mitad baja de un producto en tres y divide 64 bits en entre 10 y 18, así que saca varios bits del cociente en cada uno.
@@ -744,8 +744,8 @@ Historia: 240 × 254 con MUL
           Sin signo: 0
           En complemento a dos: 0
       [rueda/costura-sin-signo] Costura sin signo: sin cruzar. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo.
-          controla → banderas/cf. Si la aguja cruza esta costura, el producto no cabe en la mitad baja y se encienden las dos.
-          controla → banderas/of. Si la aguja cruza esta costura, el producto no cabe en la mitad baja y se encienden las dos.
+          controla → banderas/cf. Si al acabar la cuenta esta costura está cruzada, el producto no cabe en la mitad baja y se encienden las dos.
+          controla → banderas/of. Si al acabar la cuenta esta costura está cruzada, el producto no cabe en la mitad baja y se encienden las dos.
       [rueda/costura-con-signo] Costura con signo: no cuenta aquí. En complemento a dos, después de 127 viene −128. Está en el lado contrario de la rueda que la otra.
     [banderas] Banderas: CF = 0, OF = 0, SF = 0, ZF = 0. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
       [banderas/cf] Acarreo (CF): 0. Sigue como estaba antes de empezar. Se decide al terminar la cuenta.
@@ -770,8 +770,8 @@ Historia: 240 × 254 con MUL
           Sin signo: 224
           En complemento a dos: −32
       [rueda/costura-sin-signo] Costura sin signo: cruzada. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo.
-          controla → banderas/cf. Si la aguja cruza esta costura, el producto no cabe en la mitad baja y se encienden las dos.
-          controla → banderas/of. Si la aguja cruza esta costura, el producto no cabe en la mitad baja y se encienden las dos.
+          controla → banderas/cf. Si al acabar la cuenta esta costura está cruzada, el producto no cabe en la mitad baja y se encienden las dos.
+          controla → banderas/of. Si al acabar la cuenta esta costura está cruzada, el producto no cabe en la mitad baja y se encienden las dos.
   3. Sumar A desplazada 2 posiciones
      El bit 2 de B es 1: se suma A desplazada 2 posiciones, `0x03C0`. Van `0x05A0`.
   4. Sumar A desplazada 3 posiciones
@@ -794,8 +794,8 @@ Historia: 240 × 254 con MUL
           Sin signo: 32
           En complemento a dos: 32
       [rueda/costura-sin-signo] Costura sin signo: cruzada 118 veces. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo.
-          controla → banderas/cf. Si la aguja cruza esta costura, el producto no cabe en la mitad baja y se encienden las dos.
-          controla → banderas/of. Si la aguja cruza esta costura, el producto no cabe en la mitad baja y se encienden las dos.
+          controla → banderas/cf. Si al acabar la cuenta esta costura está cruzada, el producto no cabe en la mitad baja y se encienden las dos.
+          controla → banderas/of. Si al acabar la cuenta esta costura está cruzada, el producto no cabe en la mitad baja y se encienden las dos.
   8. Sumar A desplazada 7 posiciones
      El bit 7 de B es 1: se suma A desplazada 7 posiciones, `0x7800`. Van `0xEE20`.
      El producto es 60 960. En la mitad baja queda `0x20` y en la alta, `0xEE`. CF y OF se encienden las dos, porque 60 960 no cabe en la mitad baja.
@@ -818,8 +818,8 @@ Historia: 240 × 254 con MUL
           Sin signo: 32
           En complemento a dos: 32
       [rueda/costura-sin-signo] Costura sin signo: cruzada 238 veces. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo.
-          controla → banderas/cf. Si la aguja cruza esta costura, el producto no cabe en la mitad baja y se encienden las dos.
-          controla → banderas/of. Si la aguja cruza esta costura, el producto no cabe en la mitad baja y se encienden las dos.
+          controla → banderas/cf. Si al acabar la cuenta esta costura está cruzada, el producto no cabe en la mitad baja y se encienden las dos.
+          controla → banderas/of. Si al acabar la cuenta esta costura está cruzada, el producto no cabe en la mitad baja y se encienden las dos.
     [banderas] Banderas: CF = 1, OF = 1, SF = ?, ZF = ?. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
       [banderas/cf] Acarreo (CF): 1. El producto no cabe en la mitad baja. CF y OF se encienden las dos a la vez.
       [banderas/of] Desbordamiento (OF): 1. El producto no cabe en la mitad baja. CF y OF se encienden las dos a la vez.
@@ -862,8 +862,8 @@ Al lado: −16 × −2 con IMUL
           En complemento a dos: 0
       [rueda/costura-sin-signo] Costura sin signo: sin cruzar. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo.
       [rueda/costura-con-signo] Costura con signo: sin cruzar. En complemento a dos, después de 127 viene −128. Está en el lado contrario de la rueda que la otra.
-          controla → banderas/cf. Si la aguja cruza esta costura, el producto no cabe en la mitad baja y se encienden las dos.
-          controla → banderas/of. Si la aguja cruza esta costura, el producto no cabe en la mitad baja y se encienden las dos.
+          controla → banderas/cf. Si al acabar la cuenta esta costura está cruzada, el producto no cabe en la mitad baja y se encienden las dos.
+          controla → banderas/of. Si al acabar la cuenta esta costura está cruzada, el producto no cabe en la mitad baja y se encienden las dos.
     [banderas] Banderas: CF = 0, OF = 0, SF = 0, ZF = 0. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
       [banderas/cf] Acarreo (CF): 0. Sigue como estaba antes de empezar. Se decide al terminar la cuenta.
       [banderas/of] Desbordamiento (OF): 0. Sigue como estaba antes de empezar. Se decide al terminar la cuenta.
@@ -910,8 +910,8 @@ Al lado: −16 × −2 con IMUL
           En complemento a dos: 32
       [rueda/costura-sin-signo] Costura sin signo: cruzada 8 veces. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo.
       [rueda/costura-con-signo] Costura con signo: cruzada. En complemento a dos, después de 127 viene −128. Está en el lado contrario de la rueda que la otra.
-          controla → banderas/cf. Si la aguja cruza esta costura, el producto no cabe en la mitad baja y se encienden las dos.
-          controla → banderas/of. Si la aguja cruza esta costura, el producto no cabe en la mitad baja y se encienden las dos.
+          controla → banderas/cf. Si al acabar la cuenta esta costura está cruzada, el producto no cabe en la mitad baja y se encienden las dos.
+          controla → banderas/of. Si al acabar la cuenta esta costura está cruzada, el producto no cabe en la mitad baja y se encienden las dos.
   8. Restar A desplazada 7 posiciones
      El bit 7 de B es el de signo y pesa −2⁷, así que esta copia de A (`0xF800`) se resta. Van `0x0020`.
      El producto es 32. En la mitad baja queda `0x20` y en la alta, `0x00`. CF y OF quedan apagadas, porque 32 cabe en la mitad baja.
@@ -935,8 +935,8 @@ Al lado: −16 × −2 con IMUL
           En complemento a dos: 32
       [rueda/costura-sin-signo] Costura sin signo: sin cruzar. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo.
       [rueda/costura-con-signo] Costura con signo: sin cruzar. En complemento a dos, después de 127 viene −128. Está en el lado contrario de la rueda que la otra.
-          controla → banderas/cf. Si la aguja cruza esta costura, el producto no cabe en la mitad baja y se encienden las dos.
-          controla → banderas/of. Si la aguja cruza esta costura, el producto no cabe en la mitad baja y se encienden las dos.
+          controla → banderas/cf. Si al acabar la cuenta esta costura está cruzada, el producto no cabe en la mitad baja y se encienden las dos.
+          controla → banderas/of. Si al acabar la cuenta esta costura está cruzada, el producto no cabe en la mitad baja y se encienden las dos.
     [banderas] Banderas: CF = 0, OF = 0, SF = ?, ZF = ?. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
       [banderas/cf] Acarreo (CF): 0. El producto cabe entero en la mitad baja. CF y OF se apagan las dos a la vez.
       [banderas/of] Desbordamiento (OF): 0. El producto cabe entero en la mitad baja. CF y OF se apagan las dos a la vez.

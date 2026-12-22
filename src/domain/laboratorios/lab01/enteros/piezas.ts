@@ -523,7 +523,7 @@ function loQueDecide({ operacion, cuenta }: EstadoDeEnteros, costura: 'cf' | 'of
   }
   if (operacion !== (costura === 'cf' ? 'mul' : 'imul')) return [];
   const porque =
-    'Si la aguja cruza esta costura, el producto no cabe en la mitad baja y se encienden las dos.';
+    'Si al acabar la cuenta esta costura está cruzada, el producto no cabe en la mitad baja y se encienden las dos.';
   return [relacion('controla', 'banderas/cf', porque), relacion('controla', 'banderas/of', porque)];
 }
 

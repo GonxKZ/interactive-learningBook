@@ -30,9 +30,34 @@ export function decirConsecuencias({ quitadas, caidas }: Aspecto, indice: Indice
   return motivos.length === 0 ? `${sin} no cae nada más.` : `${sin} cae también: ${motivos.join('; ')}.`;
 }
 
+/** Cuántas relaciones de las partes se dicen: es una frase que se escucha seguida, y hay piezas con más de cuarenta. */
+const DE_LAS_PARTES = 4;
+
+/** De una pieza sin relaciones propias, las de lo que tiene dentro: antes las que salen de ella. */
+function decirPartes(pieza: IdPieza, { piezas, relaciones }: Anatomia, indice: IndiceDeAnatomia): string {
+  const dentro = new Set(
+    piezas.filter(({ id }) => indice.ancestros(id).some((madre) => madre.id === pieza)).map(({ id }) => id),
+  );
+  const deAqui = relaciones.filter(({ enLamina }) => enLamina === undefined);
+  const haciaFuera = deAqui.filter(({ desde, hacia }) => dentro.has(desde) !== dentro.has(hacia));
+  const entreEllas = deAqui.filter(({ desde, hacia }) => dentro.has(desde) && dentro.has(hacia));
+  const frases = new Set(
+    [...haciaFuera, ...entreEllas].map(({ tipo, desde, hacia }) =>
+      dentro.has(desde)
+        ? `${nombrar(indice, desde)} ${LECTURAS[tipo].directa} ${nombrar(indice, hacia)}`
+        : `${nombrar(indice, hacia)} ${LECTURAS[tipo].inversa} ${nombrar(indice, desde)}`,
+    ),
+  );
+  const quien = nombrar(indice, pieza);
+  if (frases.size === 0) return `${quien} no se relaciona con nada más en esta lámina.`;
+  const quedan = frases.size - DE_LAS_PARTES;
+  const resto = quedan <= 0 ? '' : ` Dentro hay ${quedan === 1 ? 'otra más' : `otras ${String(quedan)}`}.`;
+  return `Las partes de ${quien} se relacionan así: ${[...frases].slice(0, DE_LAS_PARTES).join('; ')}.${resto}`;
+}
+
 /** Con qué se relaciona la pieza que se mira, o qué une a las dos de la relación que se toca. */
-function decirFoco(aspecto: Aspecto, { relaciones }: Anatomia, indice: IndiceDeAnatomia): string {
-  const tocada = aspecto.relacion === null ? undefined : relaciones[aspecto.relacion];
+function decirFoco(aspecto: Aspecto, anatomia: Anatomia, indice: IndiceDeAnatomia): string {
+  const tocada = aspecto.relacion === null ? undefined : anatomia.relaciones[aspecto.relacion];
   if (tocada !== undefined) {
     const { tipo, desde, hacia, explicacion } = tocada;
     return `${nombrar(indice, desde)} ${LECTURAS[tipo].directa} ${nombrar(indice, hacia)}. ${explicacion}`;
@@ -45,10 +70,9 @@ function decirFoco(aspecto: Aspecto, { relaciones }: Anatomia, indice: IndiceDeA
       const { directa, inversa } = LECTURAS[relacion.tipo];
       return `${sentido === 'sale' ? directa : inversa} ${nombrar(indice, otra)}`;
     });
-  const quien = nombrar(indice, aspecto.foco);
   return frases.length === 0
-    ? `${quien} no se relaciona con nada más en esta lámina.`
-    : `${quien} ${frases.join('; ')}.`;
+    ? decirPartes(aspecto.foco, anatomia, indice)
+    : `${nombrar(indice, aspecto.foco)} ${frases.join('; ')}.`;
 }
 
 export function decirEstado(aspecto: Aspecto, anatomia: Anatomia, indice: IndiceDeAnatomia): string {

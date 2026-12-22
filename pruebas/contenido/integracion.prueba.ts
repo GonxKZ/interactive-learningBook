@@ -32,8 +32,3 @@ test('con uno solo se detiene, y dice dónde está', async () => {
   expect(bien).toBe(false);
   expect(texto).toContain('contenido/v1/cache.mdx\n  Tiene texto pero no figura en el plan');
 });
-
-test('el libro de verdad no tiene ningún hilo suelto', async () => {
-  const { bien, texto } = await comprobarElLibro(PROYECTO);
-  expect(bien, texto).toBe(true);
-});

@@ -123,10 +123,43 @@ const diseccion: Diseccion = {
       categoria: 'implementacion',
       queEs: 'Cuatro bytes detrás de `color`.',
       porQue: '`pahole` lo cuenta aparte, con la palabra «padding», y llama «holes» a los de en medio.',
+      sinElla:
+        'En un array, el segundo elemento empezaría en el byte 36, y sus `double`, en sitios que no son múltiplos de 8.',
       termino: 'relleno',
     },
   ],
   relaciones: [
+    {
+      tipo: 'describe',
+      desde: 'desplazamiento',
+      hacia: 'miembro',
+      explicacion: 'Dice en qué byte de la `struct` empieza.',
+    },
+    {
+      tipo: 'describe',
+      desde: 'tamano',
+      hacia: 'miembro',
+      explicacion: 'Dice cuántos bytes ocupa a partir de ahí.',
+    },
+    {
+      tipo: 'alimenta',
+      desde: 'desplazamiento',
+      hacia: 'hueco',
+      explicacion:
+        '`clase` acaba en el byte 16 y el miembro siguiente empieza en el 24. Lo de en medio está vacío.',
+    },
+    {
+      tipo: 'alimenta',
+      desde: 'tamano',
+      hacia: 'suma',
+      explicacion: 'Es la suma de los tamaños de los cinco miembros, contando los dos que aquí no se ven.',
+    },
+    {
+      tipo: 'alimenta',
+      desde: 'total',
+      hacia: 'lineas',
+      explicacion: 'Cuarenta bytes caben en una línea de 64.',
+    },
     {
       tipo: 'describe',
       desde: 'huecos',
@@ -140,7 +173,24 @@ const diseccion: Diseccion = {
       explicacion: 'Los miembros acaban en el byte 36, y sin estos cuatro el tamaño no sería múltiplo de 8.',
     },
   ],
-  recorridos: [],
+  recorridos: [
+    {
+      id: 'a-donde-van-los-bytes',
+      titulo: 'Dónde están los bytes que faltan',
+      pasos: [
+        { pieza: 'total', texto: 'La `struct` mide 40 bytes.' },
+        { pieza: 'suma', texto: 'Sus miembros solo ocupan 22. Hay que encontrar los otros 18.' },
+        { pieza: 'huecos', texto: 'Catorce están repartidos en dos huecos, entre unos miembros y otros.' },
+        { pieza: 'hueco', texto: 'Este es uno de los dos. Son siete bytes.' },
+        {
+          pieza: 'desplazamiento',
+          texto:
+            'Se puede comprobar restando. `clase` ocupa el byte 16 y el `double` no empieza hasta el 24.',
+        },
+        { pieza: 'final', texto: 'Los cuatro que quedan van detrás de `color`, el último miembro.' },
+      ],
+    },
+  ],
   fuentes: [{ recurso: DREPPER, lugar: '§6.2.1, p. 51 y 52, y fig. 6.3' }],
 };
 

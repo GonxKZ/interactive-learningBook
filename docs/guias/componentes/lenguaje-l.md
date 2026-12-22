@@ -116,7 +116,7 @@ La primera columna es el byte y la segunda, la línea del programa.
 `emitirIr` traduce un programa comprobado y `escribirModuloDeIr` lo pone en texto. La función `doble` de antes queda así:
 
 ```llvm
-define internal i64 @f.doble(ptr %entorno, i64 %n.arg) {
+define internal i64 @f.doble(ptr %l.entorno, i64 %n.arg) {
   %n = alloca i64
   store i64 %n.arg, ptr %n
   %1 = load i64, ptr %n

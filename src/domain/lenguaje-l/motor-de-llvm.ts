@@ -230,7 +230,7 @@ function examinar(vista: VistaDeIr, id: IdPieza): PiezaViva | null {
       nombre: etiqueta === null ? 'Primer bloque' : `Bloque ${codigo(etiqueta)}`,
       valor: instrucciones.length === 1 ? '1 instrucción' : `${instrucciones.length} instrucciones`,
       explicacion:
-        'Sus instrucciones se ejecutan siempre todas y en orden. La última dice por dónde sigue el programa.',
+        'Se ejecuta en orden, de la primera instrucción a la última, salvo que una llamada pare el programa. La última dice por dónde sigue.',
       partes: instrucciones.map((numero) => `instruccion-${numero}` as const),
     });
   }
@@ -269,12 +269,15 @@ const TERMINA = /^(?:br|ret|unreachable)\b/u;
 
 const INVARIANTES: readonly Invariante<VistaDeIr>[] = [
   {
-    nombre: 'cada registro se define una sola vez en su función',
+    nombre: 'cada registro se define una sola vez en su función, contando sus parámetros',
     seCumple: (vista) => {
+      const parametros = vista.funciones.flatMap(({ cabecera }, lugar) =>
+        nombresLocales(cabecera).map((nombre) => `${lugar + 1} ${nombre}`),
+      );
       const definidos = vista.instrucciones
         .filter(({ define }) => define !== null)
         .map((instruccion) => `${funcionDe(vista, instruccion)} ${instruccion.define}`);
-      return new Set(definidos).size === definidos.length;
+      return new Set([...parametros, ...definidos]).size === parametros.length + definidos.length;
     },
   },
   {

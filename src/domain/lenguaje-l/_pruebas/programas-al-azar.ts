@@ -45,7 +45,7 @@ const REALES = [
   '1.0e999',
 ];
 const TEXTOS = ['""', '"a"', '"ñ"', '"€𝛼"', '"a\\n\\"\\\\"', `"${'largo '.repeat(12)}"`];
-const NOMBRES = ['a', 'b', 'c', 'x', 'y', 'RADIO', 'raiz'];
+const NOMBRES = ['a', 'b', 'c', 'x', 'y', 'RADIO', 'raiz', 'entorno'];
 
 const escribir = (tipo: Tipo): string =>
   typeof tipo === 'string'

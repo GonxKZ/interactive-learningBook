@@ -104,25 +104,25 @@ no_cabe:
 }
 
 ; Las funciones nativas, con la forma de cualquier otra, por si el programa las usa como valor.
-define internal void @n.escribe(ptr %entorno, ptr %texto) {
+define internal void @n.escribe(ptr %l.entorno, ptr %texto) {
   %1 = load i32, ptr @l_linea
   %2 = load i32, ptr @l_columna
   call void @l_escribe(ptr %texto, i32 %1, i32 %2)
   ret void
 }
-define internal double @n.raiz(ptr %entorno, double %x) {
+define internal double @n.raiz(ptr %l.entorno, double %x) {
   %1 = call double @llvm.sqrt.f64(double %x)
   ret double %1
 }
-define internal double @n.suelo(ptr %entorno, double %x) {
+define internal double @n.suelo(ptr %l.entorno, double %x) {
   %1 = call double @llvm.floor.f64(double %x)
   ret double %1
 }
-define internal double @n.num(ptr %entorno, i64 %n) {
+define internal double @n.num(ptr %l.entorno, i64 %n) {
   %1 = sitofp i64 %n to double
   ret double %1
 }
-define internal i64 @n.ent(ptr %entorno, double %x) {
+define internal i64 @n.ent(ptr %l.entorno, double %x) {
   %1 = load i32, ptr @l_linea
   %2 = load i32, ptr @l_columna
   %3 = call i64 @l_ent(double %x, i32 %1, i32 %2)
@@ -134,7 +134,7 @@ define internal i64 @n.ent(ptr %entorno, double %x) {
 @t.2 = private unnamed_addr constant { i64, [9 x i8] } { i64 9, [9 x i8] c"principal" }
 
 ; region: contador
-define internal %l.fn @f.contador(ptr %entorno) {
+define internal %l.fn @f.contador(ptr %l.entorno) {
   %n.celda = call ptr @l_reserva(i64 8)
   store i64 0, ptr %n.celda
   %1 = call ptr @l_reserva(i64 8)
@@ -146,8 +146,8 @@ define internal %l.fn @f.contador(ptr %entorno) {
 ; endregion
 
 ; region: contador-1
-define internal i64 @f.contador.1(ptr %entorno) {
-  %1 = getelementptr ptr, ptr %entorno, i64 0
+define internal i64 @f.contador.1(ptr %l.entorno) {
+  %1 = getelementptr ptr, ptr %l.entorno, i64 0
   %2 = load ptr, ptr %1
   %3 = load i64, ptr %2
   %4 = call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %3, i64 1)
@@ -155,10 +155,10 @@ define internal i64 @f.contador.1(ptr %entorno) {
   br i1 %5, label %suma.1.no_cabe, label %suma.1.cabe
 suma.1.cabe:
   %6 = extractvalue { i64, i1 } %4, 0
-  %7 = getelementptr ptr, ptr %entorno, i64 0
+  %7 = getelementptr ptr, ptr %l.entorno, i64 0
   %8 = load ptr, ptr %7
   store i64 %6, ptr %8
-  %9 = getelementptr ptr, ptr %entorno, i64 0
+  %9 = getelementptr ptr, ptr %l.entorno, i64 0
   %10 = load ptr, ptr %9
   %11 = load i64, ptr %10
   ret i64 %11
@@ -169,7 +169,7 @@ suma.1.no_cabe:
 ; endregion
 
 ; region: principal
-define internal void @f.principal(ptr %entorno) {
+define internal void @f.principal(ptr %l.entorno) {
   %a = alloca %l.fn
   %b = alloca %l.fn
   %ra = alloca i64

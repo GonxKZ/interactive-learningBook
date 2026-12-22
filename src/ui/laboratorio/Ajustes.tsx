@@ -1,13 +1,21 @@
 /** Lo que se puede cambiar antes de empezar. Cada cambio vuelve al paso 0 con la configuración nueva. */
 import { useId, useState } from 'react';
 import { Aspa } from '../libro/papel/Casilla.tsx';
+import { anchoQuePiden } from '../libro/papel/lenguetas.ts';
+import { Marcado } from '../texto/Marcado.tsx';
 import type { Ajuste } from './vista.ts';
+
+/** Con `moviendo`, el valor es uno de los que da ese ajuste mientras se arrastra. */
+type AlCambiar<Configuracion> = (
+  cambiar: (configuracion: Configuracion) => Configuracion,
+  moviendo?: string,
+) => void;
 
 interface PropsDeAjuste<Configuracion, Suyo> {
   readonly ajuste: Suyo;
   readonly configuracion: Configuracion;
   /** Con dos historias a la vez, el cambio se aplica a la configuración de cada una. */
-  readonly alCambiar: (cambiar: (configuracion: Configuracion) => Configuracion) => void;
+  readonly alCambiar: AlCambiar<Configuracion>;
 }
 
 type DeClase<Configuracion, Clase extends Ajuste<Configuracion>['clase']> = Extract<
@@ -24,8 +32,10 @@ function Elegir<Configuracion>({
   const actual = ajuste.leer(configuracion);
   return (
     <fieldset className="banco-ajuste banco-ajuste--elegir">
-      <legend>{ajuste.rotulo}</legend>
-      <span className="lenguetas">
+      <legend>
+        <Marcado texto={ajuste.rotulo} />
+      </legend>
+      <span className="lenguetas" data-piden={anchoQuePiden(ajuste.opciones.map(({ rotulo }) => rotulo))}>
         {ajuste.opciones.map(({ valor, rotulo }) => (
           <label key={valor} className="lengueta">
             <input
@@ -37,11 +47,17 @@ function Elegir<Configuracion>({
                 alCambiar((suya) => ajuste.poner(suya, valor));
               }}
             />
-            <span>{rotulo}</span>
+            <span>
+              <Marcado texto={rotulo} />
+            </span>
           </label>
         ))}
       </span>
-      {ajuste.ayuda !== undefined && <p className="banco-ajuste__ayuda">{ajuste.ayuda}</p>}
+      {ajuste.ayuda !== undefined && (
+        <p className="banco-ajuste__ayuda">
+          <Marcado texto={ajuste.ayuda} />
+        </p>
+      )}
     </fieldset>
   );
 }
@@ -56,7 +72,9 @@ function Numero<Configuracion>({
   const escrito = ajuste.escribir?.(actual) ?? String(actual);
   return (
     <div className="banco-ajuste banco-ajuste--numero">
-      <label htmlFor={id}>{ajuste.rotulo}</label>
+      <label htmlFor={id}>
+        <Marcado texto={ajuste.rotulo} />
+      </label>
       <output htmlFor={id}>{escrito}</output>
       <input
         id={id}
@@ -68,10 +86,14 @@ function Numero<Configuracion>({
         aria-valuetext={escrito}
         onChange={(evento) => {
           const valor = evento.target.valueAsNumber;
-          alCambiar((suya) => ajuste.poner(suya, valor));
+          alCambiar((suya) => ajuste.poner(suya, valor), ajuste.id);
         }}
       />
-      {ajuste.ayuda !== undefined && <p className="banco-ajuste__ayuda">{ajuste.ayuda}</p>}
+      {ajuste.ayuda !== undefined && (
+        <p className="banco-ajuste__ayuda">
+          <Marcado texto={ajuste.ayuda} />
+        </p>
+      )}
     </div>
   );
 }
@@ -93,9 +115,15 @@ function Activar<Configuracion>({
           }}
         />
         <Aspa />
-        <span>{ajuste.rotulo}</span>
+        <span>
+          <Marcado texto={ajuste.rotulo} />
+        </span>
       </label>
-      {ajuste.ayuda !== undefined && <p className="banco-ajuste__ayuda">{ajuste.ayuda}</p>}
+      {ajuste.ayuda !== undefined && (
+        <p className="banco-ajuste__ayuda">
+          <Marcado texto={ajuste.ayuda} />
+        </p>
+      )}
     </div>
   );
 }
@@ -130,7 +158,9 @@ function Texto<Configuracion>({
         }
       }}
     >
-      <label htmlFor={id}>{ajuste.rotulo}</label>
+      <label htmlFor={id}>
+        <Marcado texto={ajuste.rotulo} />
+      </label>
       <textarea
         id={id}
         rows={ajuste.renglones}
@@ -140,6 +170,7 @@ function Texto<Configuracion>({
         aria-describedby={error === null ? undefined : `${id}-error`}
         onChange={(evento) => {
           escribir({ base: actual, texto: evento.target.value });
+          senalarError(null);
         }}
       />
       {error !== null && (
@@ -150,7 +181,11 @@ function Texto<Configuracion>({
       <button type="submit" className="toque">
         Empezar con esto
       </button>
-      {ajuste.ayuda !== undefined && <p className="banco-ajuste__ayuda">{ajuste.ayuda}</p>}
+      {ajuste.ayuda !== undefined && (
+        <p className="banco-ajuste__ayuda">
+          <Marcado texto={ajuste.ayuda} />
+        </p>
+      )}
     </form>
   );
 }
@@ -169,21 +204,27 @@ function Control<Configuracion>({ ajuste, ...resto }: PropsDeAjuste<Configuracio
 }
 
 export function Ajustes<Configuracion>({
+  apagados,
   ajustes,
   configuracion,
   alCambiar,
 }: {
+  readonly apagados: boolean;
   readonly ajustes: readonly Ajuste<Configuracion>[];
   readonly configuracion: Configuracion;
-  readonly alCambiar: (cambiar: (configuracion: Configuracion) => Configuracion) => void;
+  readonly alCambiar: AlCambiar<Configuracion>;
 }) {
   const disponibles = ajustes.filter(({ disponible }) => disponible?.(configuracion) ?? true);
   if (disponibles.length === 0) return null;
   return (
-    <div className="banco-ajustes" role="group" aria-label="Lo que puedes cambiar antes de empezar">
+    <fieldset
+      className="banco-ajustes"
+      disabled={apagados}
+      aria-label="Lo que puedes cambiar antes de empezar"
+    >
       {disponibles.map((ajuste) => (
         <Control key={ajuste.id} ajuste={ajuste} configuracion={configuracion} alCambiar={alCambiar} />
       ))}
-    </div>
+    </fieldset>
   );
 }

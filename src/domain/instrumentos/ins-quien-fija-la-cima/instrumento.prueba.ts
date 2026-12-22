@@ -87,7 +87,7 @@ describe('las respuestas de cada escena', () => {
   it('la segunda vez, los doscientos mil bytes se quedan en el montón', () => {
     const { opcion, explicacion } = respuesta('dos-veces-lo-mismo');
     expect(opcion).toBe('Se queda en el montón');
-    expect(explicacion).toContain('401_408 bytes');
+    expect(explicacion).toContain('401_376 bytes');
     expect(respuesta('dos-veces-lo-mismo', con('a=200000 -a')).opcion).toBe('Vuelve entera al sistema');
   });
 });

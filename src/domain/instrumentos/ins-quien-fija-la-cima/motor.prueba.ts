@@ -65,6 +65,7 @@ describe('hace lo mismo que el malloc de glibc', () => {
     ['escenas', 6],
     ['al-azar', 20],
     ['cache-llena', 11],
+    ['umbral-justo', 1],
   ])('en cada línea del paso «%s»', (paso, cuantas) => {
     const todas = trazas(paso);
     expect(todas).toHaveLength(cuantas);
@@ -172,7 +173,7 @@ describe('los umbrales', () => {
   });
 
   it('suben al liberar un bloque aparte, y el de recorte es el doble', () => {
-    expect(con('a=200000 -a')).toMatchObject({ umbralDeMmap: 200_704, umbralDeRecorte: 401_408, fin: 0 });
+    expect(con('a=200000 -a')).toMatchObject({ umbralDeMmap: 200_688, umbralDeRecorte: 401_376, fin: 0 });
   });
 
   it('no suben con un bloque de más de 32 MiB', () => {
@@ -181,7 +182,7 @@ describe('los umbrales', () => {
 
   it('no bajan con un bloque menor que el umbral', () => {
     const estado = con('a=200000 b=1000000 -b -a');
-    expect(estado).toMatchObject({ umbralDeMmap: 1_003_520, umbralDeRecorte: 2_007_040 });
+    expect(estado).toMatchObject({ umbralDeMmap: 1_003_504, umbralDeRecorte: 2_007_008 });
   });
 });
 
@@ -261,7 +262,7 @@ describe('cómo lo cuenta', () => {
     expect(relato('', 'a=200000 -a')).toEqual([
       'El programa pide 200_000 bytes para `a`. Para `a` hace falta un trozo de 200_016. No hay ningún hueco que valga, y el montón está vacío.',
       'Pedir memoria al sistema. Llega al umbral de `mmap`. El bloque `a` tendrá una zona para él solo, de 200_704 bytes.',
-      'El programa libera `a`. La zona de `a` era solo suya. `munmap` la quita, y sus 200_704 bytes vuelven al sistema. A partir de ahora, el umbral de `mmap` es 200_704 y el de recorte, el doble.',
+      'El programa libera `a`. La zona de `a` era solo suya. `munmap` la quita, y sus 200_704 bytes vuelven al sistema. A partir de ahora, el umbral de `mmap` es 200_688, lo que medía el bloque sin los 16 bytes de su cabecera, y el de recorte, el doble.',
     ]);
     expect(relato('', 'a=40000000 -a').at(-1)).not.toContain('A partir de ahora');
   });
@@ -285,7 +286,7 @@ describe('cómo lo cuenta', () => {
       /^Comparar la cima con el umbral de recorte\. El trozo superior mide 372_736 y pasa del umbral\. `brk` baja el final del montón 237_568 bytes/u,
     );
     expect(relato('a=200000 -a a=200000', '-a').at(-1)).toContain(
-      'menos que los 401_408 del umbral de recorte',
+      'menos que los 401_376 del umbral de recorte',
     );
     expect(relato('a=1 -a a=60000 b=60000 c=60000 d=60000', '-d').at(-1)).toContain(
       'no sobra ni una página entera',

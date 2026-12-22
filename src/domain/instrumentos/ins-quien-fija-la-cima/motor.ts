@@ -459,17 +459,19 @@ function ampliar(estado: Estado, { nombre, bytes, mide }: EnCurso & { fase: 'amp
 
 function liberarAparte(estado: Estado, bloque: Aparte): Efecto {
   const { nombre, mide } = bloque;
-  const sube = mide > estado.umbralDeMmap && mide <= UMBRAL_MAXIMO;
+  // El tamaño que glibc apunta en el bloque, y del que saca los umbrales, no cuenta los 16 bytes de su cabecera.
+  const trozo = mide - HASTA_LOS_DATOS;
+  const sube = trozo > estado.umbralDeMmap && trozo <= UMBRAL_MAXIMO;
   return {
     estado: {
       ...estado,
       aparte: estado.aparte.filter((otro) => otro !== bloque),
-      umbralDeMmap: sube ? mide : estado.umbralDeMmap,
-      umbralDeRecorte: sube ? 2 * mide : estado.umbralDeRecorte,
+      umbralDeMmap: sube ? trozo : estado.umbralDeMmap,
+      umbralDeRecorte: sube ? 2 * trozo : estado.umbralDeRecorte,
       llamadas: estado.llamadas + 1,
       hechas: estado.hechas + 1,
     },
-    hecho: { tipo: 'desmapea', nombre, mide, umbral: sube ? mide : null },
+    hecho: { tipo: 'desmapea', nombre, mide, umbral: sube ? trozo : null },
   };
 }
 
@@ -878,7 +880,7 @@ function contar(hecho: Hecho): string {
       return `La zona de \`${hecho.nombre}\` era solo suya. \`munmap\` la quita, y sus ${numeroEscrito(hecho.mide)} bytes vuelven al sistema.${
         hecho.umbral === null
           ? ''
-          : ` A partir de ahora, el umbral de \`mmap\` es ${numeroEscrito(hecho.umbral)} y el de recorte, el doble.`
+          : ` A partir de ahora, el umbral de \`mmap\` es ${numeroEscrito(hecho.umbral)}, lo que medía el bloque sin los 16 bytes de su cabecera, y el de recorte, el doble.`
       }`;
     case 'estrena':
       return `El bloque \`${hecho.nombre}\` es el primero pequeño que se libera. Para apuntarlo hacen falta las tablas de la caché, y glibc les da ahora ${TABLAS_DE_LA_CACHE} bytes del montón.`;

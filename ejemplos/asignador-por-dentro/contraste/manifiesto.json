@@ -28,6 +28,14 @@
       "espera": {
         "clase": "exito"
       }
+    },
+    {
+      "id": "umbral-justo",
+      "titulo": "Una cima que mide justo el umbral de recorte",
+      "orden": "echo '# justo' >&2 && ./monton b=200000 -b b=1000 m=3056 v=40 o=131000 q=3056 k=100000 e=33000 -q -e -k -o",
+      "espera": {
+        "clase": "exito"
+      }
     }
   ],
   "determinista": true

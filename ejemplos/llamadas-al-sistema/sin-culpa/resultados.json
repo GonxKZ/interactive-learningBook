@@ -1,0 +1,29 @@
+{
+  "id": "llamadas-al-sistema/sin-culpa",
+  "huella": "c0b91c5b63d49d50eb32ae0f184d896a75fae9307f7c9b167985651dd93323fc",
+  "huellas": {
+    "manifiesto": "40087572e2467e1ac84fcf39ad3097a3c0e013f9944811ef9c81d34e532df318",
+    "archivos": [
+      {
+        "nombre": "tocar.c",
+        "huella": "9e6c581e91b88244f75479e01ef59a5d24e545a571e50273f909b269084bf1b9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:14:59.327Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -O0 tocar.c -o tocar && ./tocar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "244 excepciones y ningún error\n",
+      "errores": ""
+    }
+  ]
+}

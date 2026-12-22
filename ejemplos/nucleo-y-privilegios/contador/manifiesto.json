@@ -1,0 +1,19 @@
+{
+  "id": "nucleo-y-privilegios/contador",
+  "titulo": "La misma instrucción, permitida y prohibida en el mismo programa",
+  "archivos": [
+    "contador.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=gnu23 -O0 contador.c -o contador && ./contador",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    }
+  ],
+  "determinista": true
+}

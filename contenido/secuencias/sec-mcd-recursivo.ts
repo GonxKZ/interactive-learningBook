@@ -1,0 +1,120 @@
+import type { Secuencia } from '#dominio/explicaciones/secuencia.ts';
+
+/** Cuatro llamadas: la última contesta y las demás entregan la respuesta sin tocarla. */
+const secuencia: Secuencia = {
+  id: 'sec-mcd-recursivo',
+  titulo: 'mcd(1071, 462) le pasa el trabajo al siguiente',
+  unidadDeTiempo: null,
+  participantes: [
+    {
+      id: 'primera',
+      nombre: 'mcd(1071, 462)',
+      queEs: 'La cuenta que has pedido tú.',
+      termino: 'recursion',
+    },
+    { id: 'segunda', nombre: 'mcd(462, 147)', queEs: 'La cuenta que pide la primera.' },
+    { id: 'tercera', nombre: 'mcd(147, 21)', queEs: 'La cuenta que pide la segunda.' },
+    { id: 'cuarta', nombre: 'mcd(21, 0)', queEs: 'El caso que se contesta sin pedir nada.' },
+  ],
+  intercambios: [
+    {
+      id: 'pide-462-147',
+      de: 'primera',
+      a: 'segunda',
+      sale: 1,
+      llega: 2,
+      texto: '462 y 147',
+      explicacion: '1071 entre 462 deja 147 de resto. Pide el mcd de 462 y 147.',
+    },
+    {
+      id: 'pide-147-21',
+      de: 'segunda',
+      a: 'tercera',
+      sale: 3,
+      llega: 4,
+      texto: '147 y 21',
+      explicacion: '462 entre 147 deja 21 de resto. Pide el mcd de 147 y 21.',
+    },
+    {
+      id: 'pide-21-0',
+      de: 'tercera',
+      a: 'cuarta',
+      sale: 5,
+      llega: 6,
+      texto: '21 y 0',
+      explicacion: '147 entre 21 no deja resto. Pide el mcd de 21 y 0.',
+    },
+    {
+      id: 'devuelve-cuarta',
+      de: 'cuarta',
+      a: 'tercera',
+      sale: 7,
+      llega: 8,
+      texto: '21',
+      explicacion: 'El segundo número es 0, así que la respuesta es el primero, 21.',
+    },
+    {
+      id: 'devuelve-tercera',
+      de: 'tercera',
+      a: 'segunda',
+      sale: 8,
+      llega: 9,
+      texto: '21',
+      explicacion: 'Entrega el 21 tal como le ha llegado.',
+    },
+    {
+      id: 'devuelve-segunda',
+      de: 'segunda',
+      a: 'primera',
+      sale: 9,
+      llega: 10,
+      texto: '21',
+      explicacion: 'Lo mismo. La respuesta final es la que dio la última, sin cambiar nada por el camino.',
+    },
+  ],
+  actividades: [
+    {
+      id: 'espera-primera',
+      de: 'primera',
+      desde: 1,
+      hasta: 10,
+      texto: 'Espera, sin nada pendiente',
+      explicacion:
+        'No le queda ninguna cuenta por hacer. Lo que reciba será su respuesta, así que 1071 y 462 ya no le hacen falta a nadie.',
+      espera: true,
+    },
+    {
+      id: 'espera-segunda',
+      de: 'segunda',
+      desde: 3,
+      hasta: 9,
+      texto: 'Espera, sin nada pendiente',
+      explicacion: 'Tampoco tiene nada que hacer con la respuesta, aparte de entregarla.',
+      espera: true,
+    },
+    {
+      id: 'espera-tercera',
+      de: 'tercera',
+      desde: 5,
+      hasta: 8,
+      texto: 'Espera, sin nada pendiente',
+      explicacion: 'Si paras la cuenta aquí, para seguir te basta con apuntar la pareja 21 y 0.',
+      espera: true,
+    },
+    {
+      id: 'contesta-cuarta',
+      de: 'cuarta',
+      desde: 6,
+      hasta: 7,
+      texto: 'Mira si el segundo es 0',
+      explicacion: 'Lo es, así que contesta sin pedir otro mcd.',
+      espera: false,
+    },
+  ],
+  citas: [
+    { recurso: 'dpv-2006-ch01', lugar: '§1.2.3, figura 1.5, p. 30' },
+    { recurso: '06-1996-abelson-sussman-sicp-2ed', lugar: '§1.2.1, pp. 44 y 45' },
+  ],
+};
+
+export default secuencia;

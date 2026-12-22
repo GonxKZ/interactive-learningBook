@@ -1,0 +1,21 @@
+{
+  "id": "nucleo-y-privilegios/modulos",
+  "titulo": "Los módulos que el núcleo de esta máquina ha cargado",
+  "archivos": [
+    "contar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Contarlos y sumar su tamaño",
+      "orden": "bash contar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "módulos"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

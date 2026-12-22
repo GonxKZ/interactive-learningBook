@@ -271,7 +271,9 @@
     padding: var(--hueco);
     --hueco: var(--e4);
     /* Lo que puede medir el dibujo para que la lámina entera quepa en una página. */
-    --alto-de-dibujo: calc(var(--caja-alto, 44rem) - 17rem);
+    --alto-de-dibujo: max(calc(var(--caja-alto, 44rem) - 17rem), var(--alto-minimo));
+    /* Con la letra al doble no caben también el título y el pie. El dibujo y su tira van juntos en su página. */
+    --alto-minimo: min(calc(var(--caja-alto, 44rem) - 7.5rem), 14rem);
     background: var(--papel-elevado);
     box-shadow:
       0 0 0 1px var(--sombra-leve),
@@ -333,11 +335,60 @@
       --alto-de-dibujo: calc(var(--caja-alto, 30rem) - 7.5rem);
     }
 
+    /*
+     * Cada historia es entonces su propia hoja. Si el papel fuera de las dos juntas, un trozo se quedaría vacío en la
+     * página en la que la primera no cabe.
+     */
     .banco__hoja:has(> .banco__historias[data-dos]) {
+      --alto-de-dibujo: calc(var(--caja-alto, 30rem) - 10rem);
+
       break-inside: auto;
+      padding: 0;
+      background: none;
+      box-shadow: none;
     }
 
-    .banco__historia {
+    .banco__hoja:has(> .banco__historias[data-dos])::before,
+    .banco__hoja:has(> .banco__historias[data-dos])::after {
+      content: none;
+    }
+
+    .banco__historias[data-dos] > .banco__historia {
+      break-inside: avoid;
+      padding: var(--e4);
+      background: var(--papel-elevado);
+      box-shadow:
+        0 0 0 1px var(--sombra-leve),
+        0 2px 3px -1px var(--sombra-leve);
+    }
+
+    /* La tira va con la segunda, que es la que tiene encima. */
+    .banco__historias[data-dos] + .tira {
+      break-before: avoid;
+    }
+  }
+
+  /*
+   * En un teléfono tumbado, o en uno pequeño con la letra al doble, el dibujo y la tira no caben juntos: el dibujo se
+   * lleva la página y la tira, la siguiente. Ninguno se parte.
+   */
+  @media (max-height: 26rem) {
+    .banco__hoja,
+    .banco__hoja:has(> .banco__historias[data-dos]) {
+      --alto-de-dibujo: calc(var(--caja-alto, 20rem) - 1rem);
+
+      break-inside: auto;
+      padding: 0;
+      background: none;
+      box-shadow: none;
+    }
+
+    .banco__hoja::before,
+    .banco__hoja::after {
+      content: none;
+    }
+
+    .banco__hoja .banco__historia {
       break-inside: avoid;
     }
   }
@@ -346,7 +397,7 @@
   @container banco (min-width: 28rem) {
     /* A media página, los renglones se parten más. La hoja se queda la página entera, y lo que se lee va enfrente. */
     .banco__hoja:has(> .banco__historias[data-dos]) {
-      --alto-de-dibujo: calc(var(--caja-alto, 44rem) - 11rem);
+      --alto-de-dibujo: max(calc(var(--caja-alto, 44rem) - 11rem), var(--alto-minimo));
     }
 
     .banco__historias[data-dos] {
@@ -391,7 +442,7 @@
 
     /* La cabeza y el pie están al margen: el dibujo tiene toda la página, menos la tira. */
     .banco:not([data-dos]) .banco__hoja {
-      --alto-de-dibujo: calc(var(--caja-alto, 44rem) - 8.5rem);
+      --alto-de-dibujo: max(calc(var(--caja-alto, 44rem) - 8.5rem), var(--alto-minimo));
     }
 
     .banco:not([data-dos]) .banco-apuesta .casilla {
@@ -438,6 +489,45 @@
   :where(.banco [data-pieza]:is([data-senalada], [data-elegida])) {
     outline: 1.5px solid var(--tinta);
     outline-offset: 3px;
+  }
+
+  /*
+   * La parte de un dibujo que no cabe y se recorre por dentro. La vista le pone su medida. No lleva barra: una sombra
+   * avisa de que queda algo por ese lado y se va al llegar, porque los cuatro primeros fondos se mueven con lo de
+   * dentro y la tapan. El margen es para el contorno de las piezas, que si no saldría cortado.
+   */
+  .banco__desliza {
+    --sombra-del-borde: color-mix(in oklch, var(--tinta) 22%, transparent);
+    --contorno: 5px;
+
+    min-inline-size: 0;
+    min-block-size: 0;
+    margin: calc(-1 * var(--contorno));
+    padding: var(--contorno);
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    touch-action: pan-x pan-y pinch-zoom;
+    background:
+      linear-gradient(to right, var(--papel-elevado) 40%, transparent) left / var(--e6) 100%,
+      linear-gradient(to left, var(--papel-elevado) 40%, transparent) right / var(--e6) 100%,
+      linear-gradient(to bottom, var(--papel-elevado) 40%, transparent) top / 100% var(--e6),
+      linear-gradient(to top, var(--papel-elevado) 40%, transparent) bottom / 100% var(--e6),
+      radial-gradient(farthest-side at 0 50%, var(--sombra-del-borde), transparent) left / var(--e3) 100%,
+      radial-gradient(farthest-side at 100% 50%, var(--sombra-del-borde), transparent) right / var(--e3) 100%,
+      radial-gradient(farthest-side at 50% 0, var(--sombra-del-borde), transparent) top / 100% var(--e3),
+      radial-gradient(farthest-side at 50% 100%, var(--sombra-del-borde), transparent) bottom / 100% var(--e3);
+    background-repeat: no-repeat;
+    background-attachment: local, local, local, local, scroll, scroll, scroll, scroll;
+  }
+
+  /* En papel no hay nada que deslizar: sale entero. */
+  .banco-fotogramas .banco__desliza {
+    max-inline-size: none;
+    max-block-size: none;
+    block-size: auto;
+    overflow: visible;
+    background: none;
   }
 
   .banco__encima {
@@ -521,6 +611,7 @@
 
   .banco__invariantes {
     display: grid;
+    break-inside: avoid;
     gap: var(--e1);
     align-content: end;
     padding-block-start: var(--e2);

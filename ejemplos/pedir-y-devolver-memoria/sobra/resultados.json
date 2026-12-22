@@ -1,0 +1,37 @@
+{
+  "id": "pedir-y-devolver-memoria/sobra",
+  "huella": "a18987e47d4f60ff907e2472ebaa960ca3649b751d103f8adcad540d4baaf338",
+  "huellas": {
+    "manifiesto": "e1784d0925fb998fff4af02c436004d31833b1e3590f4190cc0990e6b8f5c807",
+    "archivos": [
+      {
+        "nombre": "sobra.c",
+        "huella": "976e5c1b1d3bd9031671f751daa887f26c03a5800bffc5800b294ece9a7bec65"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:18:27.982Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "doble",
+      "orden": "gcc -std=c23 -Wall -Wextra sobra.c -o sobra && ./sobra 2 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "crece 18 veces y se muda 5\ncopias si se mudara siempre: 1048572\nal final caben 1048576\n",
+      "errores": ""
+    },
+    {
+      "id": "medio",
+      "orden": "./sobra 3 2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "crece 31 veces y se muda 5\ncopias si se mudara siempre: 2099747\nal final caben 1049869\n",
+      "errores": ""
+    }
+  ]
+}

@@ -15,6 +15,17 @@
           "contiene": "se ha mudado"
         }
       }
+    },
+    {
+      "id": "nucleo",
+      "titulo": "Lo que se le pide al sistema operativo",
+      "orden": "strace -e trace=mremap ./mudanzas 2>&1 > /dev/null",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "MREMAP_MAYMOVE"
+        }
+      }
     }
   ],
   "determinista": true

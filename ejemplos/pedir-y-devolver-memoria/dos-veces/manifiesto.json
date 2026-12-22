@@ -2,7 +2,8 @@
   "id": "pedir-y-devolver-memoria/dos-veces",
   "titulo": "Dos dueños y dos llamadas a `free`",
   "archivos": [
-    "dos-veces.c"
+    "dos-veces.c",
+    "con-otro-en-medio.c"
   ],
   "pasos": [
     {
@@ -21,6 +22,17 @@
       "espera": {
         "clase": "avisa",
         "diagnostico": "[-Wuse-after-free]"
+      }
+    },
+    {
+      "id": "en-medio",
+      "titulo": "Con una petición entre los dos `free`",
+      "orden": "gcc -std=c23 -w con-otro-en-medio.c -o con-otro-en-medio && ./con-otro-en-medio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "puntos: 3, vidas: 3"
+        }
       }
     }
   ],

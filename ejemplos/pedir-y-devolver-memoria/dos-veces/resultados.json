@@ -1,16 +1,20 @@
 {
   "id": "pedir-y-devolver-memoria/dos-veces",
-  "huella": "d49089b0b649ba0376f68c98ae2afbd7133c74dd9f6919c36315b41a5a198c47",
+  "huella": "aa2ae334eba4ec2bed4ef3877d6d365f1f23d43febb077b2d6a1039f7d84d29e",
   "huellas": {
-    "manifiesto": "da0aa5a980a34d8b171615a4404c05707db9970d3be5f6670042e2f2a8836868",
+    "manifiesto": "5c1313546407c8aea20b682955563dce8469615a76639bd5bac6b527cc600f5a",
     "archivos": [
       {
         "nombre": "dos-veces.c",
         "huella": "5da05fae3bff6d2b594ebc4baff904c2557e7f870368876d96f79380e182e30f"
+      },
+      {
+        "nombre": "con-otro-en-medio.c",
+        "huella": "f8739b3531bf8d3c17fa03e584694f6b3167dd956e023e8de379c9bf772bfa84"
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:56:02.946Z",
+  "ejecutado": "2026-12-22T00:26:02.815Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -32,6 +36,14 @@
       "senal": null,
       "salida": "",
       "errores": "dos-veces.c: In function ‘main’:\ndos-veces.c:8:3: warning: pointer ‘b’ used after ‘free’ [-Wuse-after-free]\n    8 |   free(b);\n      |   ^~~~~~~\ndos-veces.c:7:3: note: call to ‘free’ here\n    7 |   free(a);\n      |   ^~~~~~~\n"
+    },
+    {
+      "id": "en-medio",
+      "orden": "gcc -std=c23 -w con-otro-en-medio.c -o con-otro-en-medio && ./con-otro-en-medio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "puntos: 3, vidas: 3\n",
+      "errores": ""
     }
   ]
 }

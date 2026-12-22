@@ -22,6 +22,7 @@ import {
   interpretar,
   moverParticulas,
   PRELUDIO_DE_IR,
+  type Particula,
 } from '../../src/domain/lenguaje-l/index.ts';
 import {
   ANFITRION,
@@ -30,6 +31,7 @@ import {
   cintaDe,
   huellaDelEmisor,
   numerosDificiles,
+  particulaDe,
 } from './evidencia-de-llvm.ts';
 
 const [cuantos = 300, semilla = 1] = process.argv.slice(2).map(Number);
@@ -61,8 +63,10 @@ function esperado(fuente: string): { readonly salida: string; readonly error: st
   return { salida: conSalto(salida), error: `${aviso}gastado: ${gastado}\n` };
 }
 
-function esperadoConReglas(fuente: string): { readonly salida: string; readonly error: string } {
-  const particula = { id: 7n, x: 10, y: 1.5, vx: 2, vy: -3, edad: 0n };
+function esperadoConReglas(
+  fuente: string,
+  particula: Particula,
+): { readonly salida: string; readonly error: string } {
   const cargado = interpretar(comprobar(fuente));
   const { salida, fallos, particulas } = moverParticulas(cargado, [particula], 0.1);
   const [{ id, x, y, vx, vy, edad } = particula] = particulas;
@@ -83,7 +87,7 @@ function esperadoConReglas(fuente: string): { readonly salida: string; readonly 
 }
 
 const distintos: string[] = [];
-function comparar(fuente: string, optimizacion: string): void {
+function comparar(fuente: string, optimizacion: string, particula: Particula): void {
   const ir = join(carpeta, 'programa.ll');
   const programa = join(carpeta, 'programa');
   writeFileSync(ir, `${PRELUDIO_DE_IR}\n\n${escribirModuloDeIr(emitirIr(comprobar(fuente)))}\n`);
@@ -98,7 +102,13 @@ function comparar(fuente: string, optimizacion: string): void {
   };
   mirar(orden(programa, '--cuenta'), esperado(fuente), 'principal');
   if (fuente.includes('regla ') && interpretar(comprobar(fuente)).inicio.fallo === null) {
-    mirar(orden(programa, '--reglas', '0.1', '7,10,1.5,2,-3,0'), esperadoConReglas(fuente), 'reglas');
+    const { id, x, y, vx, vy, edad } = particula;
+    const escrita = [id, x, y, vx, vy, edad].join(',');
+    mirar(
+      orden(programa, '--reglas', '0.1', escrita),
+      esperadoConReglas(fuente, particula),
+      `reglas ${escrita}`,
+    );
   }
 }
 
@@ -107,10 +117,13 @@ try {
   const c = `${ANFITRION}/l_rt.c`;
   compilar('-std=c23', '-O2', '-Wconversion', '-c', c, '-o', join(carpeta, 'l_rt.o'));
   const fijos = [...Object.values(PROGRAMAS), ...numerosDificiles()];
-  for (const fuente of fijos) for (const nivel of ['-O0', '-O2']) comparar(fuente, nivel);
+  // 10,1 no cabe en 32 bits: así se ve si las reglas la reciben ya redondeada.
+  const primera = { id: 7n, x: 10.1, y: 1.5, vx: 2, vy: -3, edad: 0n };
+  for (const fuente of fijos) for (const nivel of ['-O0', '-O2']) comparar(fuente, nivel, primera);
   const siguiente = azar(semilla);
   for (let hechos = 0; hechos < cuantos; hechos += 1) {
-    comparar(programaDe(cintaDe(siguiente)), hechos % 2 === 0 ? '-O2' : '-O0');
+    const programa = programaDe(cintaDe(siguiente));
+    comparar(programa, hechos % 2 === 0 ? '-O2' : '-O0', particulaDe(siguiente));
   }
   const resumen = `${fijos.length} programas fijos y ${cuantos} al azar: ${distintos.length} distintos.`;
   process.stdout.write(`${resumen}\n`);

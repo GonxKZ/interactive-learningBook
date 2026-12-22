@@ -5,6 +5,7 @@ import { comprobar } from '../../src/domain/lenguaje-l/_pruebas/implementaciones
 import { programaDe } from '../../src/domain/lenguaje-l/_pruebas/programas-al-azar.ts';
 import type { ProgramaComprobado } from '../../src/domain/lenguaje-l/analisis.ts';
 import { escribirReal } from '../../src/domain/lenguaje-l/arbol.ts';
+import type { Particula } from '../../src/domain/lenguaje-l/index.ts';
 import {
   PRELUDIO_DE_IR,
   PROGRAMAS,
@@ -29,6 +30,19 @@ export function azar(semilla: number): () => number {
 /** La lista de decisiones de la que sale un programa. */
 export const cintaDe = (siguiente: () => number): readonly number[] =>
   Array.from({ length: 20 + (siguiente() % 380) }, () => siguiente() % 0x1_0000);
+
+/** Una partícula para probar las reglas. Casi ninguno de sus números cabe exacto en 32 bits. */
+export function particulaDe(siguiente: () => number): Particula {
+  const numero = (): number => {
+    const cual = siguiente() % 12;
+    if (cual === 0) return Infinity;
+    if (cual === 1) return NaN;
+    if (cual === 2) return 1e39;
+    return ((siguiente() % 20_001) - 10_000) / 10 ** (cual % 5);
+  };
+  const [x, y, vx, vy] = [numero(), numero(), numero(), numero()];
+  return { id: BigInt(siguiente() % 1000), x, y, vx, vy, edad: BigInt(siguiente() % 1000) };
+}
 
 /** Programas que escriben los números en los que es fácil equivocarse: las potencias de dos y las de diez. */
 export function numerosDificiles(): readonly string[] {

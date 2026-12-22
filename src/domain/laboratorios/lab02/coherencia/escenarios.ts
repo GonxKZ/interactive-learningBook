@@ -152,7 +152,7 @@ const dosContadoresUnaLinea: Escena = {
     correcta: ([{ estado }]) => cual([2, 4, 8], viajes(cuentasDe(estado))),
     explicacion: ([{ estado }]) => {
       const cuentas = cuentasDe(estado);
-      return `Cada suma cuesta un viaje, y son ${numeroEscrito(viajes(cuentas))}. En ${numeroEscrito(cuentas.falsas)} de ellos el núcleo encuentra su contador igual que lo dejó: se la habían quitado por el otro contador, que cae al lado. A eso se le llama compartición falsa. Lo hemos contado en un Ryzen 9 8945HS con sumas atómicas. De cada cien veces que la línea cambió de núcleo, en 97 o más sirvió para una sola suma. Si no son atómicas, las escrituras esperan en una cola mientras llega la línea, y cada viaje sirve para varias.`;
+      return `Cada suma cuesta un viaje, y son ${numeroEscrito(viajes(cuentas))}. En ${numeroEscrito(cuentas.falsas)} de ellos el núcleo encuentra su contador igual que lo dejó: se la habían quitado por el otro contador, que cae al lado. A eso se le llama compartición falsa. Lo hemos contado en un Ryzen 9 8945HS con sumas atómicas. Mientras los dos hilos estaban a la vez en el procesador, casi siempre fue así: de cada cien veces que la línea cambió de núcleo, en 97 o más sirvió para una sola suma. Cuando el sistema paraba a uno de los dos, el otro sumaba miles seguidas sin que la línea se moviera. Si las sumas no son atómicas, las escrituras esperan en una cola mientras llega la línea, y cada viaje sirve para varias.`;
     },
   },
 };

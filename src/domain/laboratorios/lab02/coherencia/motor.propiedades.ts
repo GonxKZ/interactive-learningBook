@@ -4,6 +4,8 @@ import { probarAccionesDelLector } from '#aplicacion/laboratorio/_pruebas/arnes.
 import { invariantes } from './invariantes.ts';
 import { mesaDeCoherencia } from './mesa.ts';
 import { motorDeCoherencia } from './motor.ts';
+import { memoriaAlDia } from './piezas.ts';
+import { lineaDe } from './protocolo.ts';
 import { PROTOCOLOS } from './tabla.ts';
 import type { Protocolo } from './tabla.ts';
 import type { Accion, Configuracion, Cuentas, Estado, Operacion, Variable } from './tipos.ts';
@@ -90,7 +92,46 @@ const accion: fc.Arbitrary<Accion> = fc.oneof(
 );
 probarAccionesDelLector(mesaDeCoherencia, accion);
 
+/** Lo que afirma una frase sobre la memoria o sobre las demás copias, y si es verdad antes o después del paso. */
+const PROMESAS: readonly {
+  readonly frase: RegExp;
+  readonly esVerdad: (antes: Estado, despues: Estado, linea: number, nucleo: number) => boolean;
+}[] = [
+  { frase: /memoria,? (?:que )?está al día/u, esVerdad: (antes, _, linea) => memoriaAlDia(antes, linea) },
+  { frase: /ya tenía lo mismo/u, esVerdad: (antes, _, linea) => memoriaAlDia(antes, linea) },
+  { frase: /vuelve a estar al día/u, esVerdad: (_, despues, linea) => memoriaAlDia(despues, linea) },
+  {
+    frase: /[Nn]o la tiene nadie\.|esta sea la única|sabe que nadie más la tiene/u,
+    esVerdad: ({ sistema }, _, linea, nucleo) =>
+      sistema.copias.every((suyas, cual) => cual === nucleo || (suyas[linea]?.estado ?? 'I') === 'I'),
+  },
+  {
+    frase: /[Yy]a no la tiene nadie\./u,
+    esVerdad: (_, { sistema }, linea) =>
+      sistema.copias.every((suyas) => (suyas[linea]?.estado ?? 'I') === 'I'),
+  },
+];
+
 describe('lo que la coherencia promete', () => {
+  test.prop([protocolo, variables, pedidos, fc.constantFrom('mensaje' as const, 'operacion' as const)])(
+    'lo que se lee de la memoria y de las demás copias es verdad en ese momento',
+    (cual, donde, lista, ritmo) => {
+      let estado = motorDeCoherencia.iniciar(configurar(cual, donde, ritmo));
+      for (const { nucleo, operacion: suya } of lista) {
+        const linea = lineaDe(donde[suya.variable] ?? { nombre: '', byte: 0 });
+        let accion: Accion | null = { tipo: 'pedir', nucleo, operacion: suya };
+        while (accion !== null) {
+          const { estado: despues, sucesos } = motorDeCoherencia.reducir(estado, accion);
+          const texto = sucesos.map((suceso) => motorDeCoherencia.narrar(suceso).texto).join(' ');
+          for (const { frase, esVerdad } of PROMESAS)
+            if (frase.test(texto)) expect(esVerdad(estado, despues, linea, nucleo), texto).toBe(true);
+          estado = despues;
+          accion = estado.sistema.enCurso === null ? null : { tipo: 'entregar' };
+        }
+      }
+    },
+  );
+
   test.prop([protocolo, variables, pedidos])(
     'todos los invariantes se cumplen después de cada mensaje',
     (cual, donde, lista) => {

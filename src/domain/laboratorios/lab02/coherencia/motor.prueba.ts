@@ -129,6 +129,43 @@ describe('las cuentas de una historia hecha a mano', () => {
 });
 
 describe('por qué se vuelve a pedir una línea', () => {
+  it('si no le da la E a quien la tiene solo, dice por qué', () => {
+    const pasos = [
+      [0, 'leer'],
+      [1, 'leer'],
+      [0, 'echar'],
+      [1, 'echar'],
+      [0, 'leer'],
+    ] as const;
+    const contar = (protocolo: Configuracion['protocolo']): string => {
+      let estado = motorDeCoherencia.iniciar({
+        protocolo,
+        variables: [{ nombre: 'a', byte: 0 }],
+        programas: [[], []],
+        turnos: [],
+        ritmo: 'mensaje',
+      });
+      let texto = '';
+      for (const [nucleo, tipo] of pasos) {
+        texto = '';
+        let accion: Accion | null = { tipo: 'pedir', nucleo, operacion: { tipo, variable: 0 } };
+        while (accion !== null) {
+          const paso = motorDeCoherencia.reducir(estado, accion);
+          estado = paso.estado;
+          texto += paso.sucesos.map((suceso) => motorDeCoherencia.narrar(suceso).texto).join(' ');
+          accion = estado.sistema.enCurso === null ? null : { tipo: 'entregar' };
+        }
+      }
+      return texto;
+    };
+    const PORQUE =
+      'nadie le dice cuándo se echa una copia en S, así que no puede asegurar que esta sea la única.';
+    expect(contar('mesi')).toContain(PORQUE);
+    // Sin el estado E no hay nada que explicar, y con directorio la memoria se entera.
+    expect(contar('msi')).not.toContain(PORQUE);
+    expect(contar('directorio')).toContain('no la tiene nadie');
+  });
+
   it('es compartición falsa si nadie ha tocado lo que se busca, y verdadera si ha cambiado', () => {
     const falsa = tras(configurar('mesi'), [0, sumar(0)], [1, sumar(1)], [0, sumar(0)]);
     expect(falsa.sistema.cuentas).toMatchObject({ falsas: 1, verdaderas: 0 });

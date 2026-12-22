@@ -22,13 +22,14 @@ const ficha: FichaDeMesa = {
     'No hay ciclos ni nanosegundos. Lo que tarda cada mensaje depende del procesador, y aquí solo se cuentan.',
     'Entre el núcleo y su caché no hay cola para las escrituras, y cada una espera a tener la línea. Lo que cambia con esa cola está en la mesa del orden de la memoria.',
     'Las cachés nunca se llenan. Una línea se va si se lo pides a un núcleo.',
+    'Por el bus, nadie avisa de que echa una copia en S. La memoria sigue creyendo que está repartida, y a quien la lee después le da S aunque sea el único.',
     'Los estados y los mensajes son los del libro de Nagarajan y otros. Los de un procesador concreto se parecen, y pueden ser más.',
   ],
   fuentes: [
     { recurso: PRIMER, lugar: '§6.4.1, pp. 97-99; §7.2-7.4, pp. 113-132; §8.3, pp. 162-166' },
     {
       recurso: 'ref-papamarcos-patel-1984-illinois-mesi',
-      lugar: 'el protocolo de Illinois, que hoy llamamos MESI',
+      lugar: 'ficha del catálogo',
     },
   ],
 };

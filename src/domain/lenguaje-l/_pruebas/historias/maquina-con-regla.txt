@@ -1,0 +1,143 @@
+Apuntar la función `frena`
+  Apunta la función `frena`. Su cuerpo no se ejecuta hasta que alguien la llame.
+Apuntar la función `suelo`
+  Apunta la función `suelo`. Su cuerpo no se ejecuta hasta que alguien la llame.
+Llamar a `suelo`
+  El anfitrión llama a `suelo` con `Particula { 7, 10.0, 1.5, 2.0, -3.0, 0 }` y `0.1`.
+Ejecutar `LOCAL_CARGA` con `p`
+  `LOCAL_CARGA` copia encima de la pila lo que vale `p`: `Particula { 7, 10.0, 1.5, 2.0, -3.0, 0 }`.
+Ejecutar `CAMPO` con `y`
+  `CAMPO` saca la estructura y deja su campo `y`: `1.5`.
+Ejecutar `CONST` con `2.0`
+  `CONST` deja `2.0` en la pila.
+Ejecutar `MAYOR_N`
+  `MAYOR_N` mira si `1.5` es mayor que `2.0` y deja `falso`.
+Ejecutar `SALTA_SI_FALSO_QUEDA`, que lleva al byte 15
+  `SALTA_SI_FALSO_QUEDA` mira lo de encima sin sacarlo y salta al byte 15.
+Ejecutar `SALTA_SI_FALSO`, que lleva al byte 22
+  `SALTA_SI_FALSO` saca `falso` y salta al byte 22.
+Ejecutar `GLOBAL_CARGA` con `frena`
+  `GLOBAL_CARGA` copia encima de la pila lo que vale `frena`: `fn frena`.
+Ejecutar `NUEVO` con `Golpe`
+  `NUEVO` prepara una estructura `Golpe` con los campos vacíos.
+Ejecutar `CONST` con `1`
+  `CONST` deja `1` en la pila.
+Ejecutar `FIJA` con `veces`
+  `FIJA` saca `1` y lo pone en el campo `veces`.
+Ejecutar `LOCAL_CARGA` con `p`
+  `LOCAL_CARGA` copia encima de la pila lo que vale `p`: `Particula { 7, 10.0, 1.5, 2.0, -3.0, 0 }`.
+Ejecutar `CAMPO` con `vy`
+  `CAMPO` saca la estructura y deja su campo `vy`: `-3.0`.
+Ejecutar `FIJA` con `vy`
+  `FIJA` saca `-3.0` y lo pone en el campo `vy`.
+Ejecutar `LLAMA`
+  `LLAMA` abre un marco nuevo para la función, con sus argumentos como primeras variables.
+Ejecutar `LOCAL_CARGA` con `g`
+  `LOCAL_CARGA` copia encima de la pila lo que vale `g`: `Golpe { -3.0, 1 }`.
+Ejecutar `COPIA`
+  `COPIA` cambia `Golpe { -3.0, 1 }` por una copia, para no tocar la original.
+Ejecutar `LOCAL_CARGA` con `g`
+  `LOCAL_CARGA` copia encima de la pila lo que vale `g`: `Golpe { -3.0, 1 }`.
+Ejecutar `CAMPO` con `vy`
+  `CAMPO` saca la estructura y deja su campo `vy`: `-3.0`.
+Ejecutar `NEG_N`
+  `NEG_N` saca `-3.0`, le cambia el signo y deja `3.0`.
+Ejecutar `CONST` con `0.9`
+  `CONST` deja `0.9` en la pila.
+Ejecutar `MUL_N`
+  `MUL_N` saca `3.0` y `0.9`, los multiplica y deja `2.7`.
+Ejecutar `FIJA` con `vy`
+  `FIJA` saca `2.7` y lo pone en el campo `vy`.
+Ejecutar `DEVUELVE`
+  `DEVUELVE` cierra el marco, quita de la pila todo lo que era suyo y deja `Golpe { 2.7, 1 }`.
+Ejecutar `LOCAL_CARGA` con `p`
+  `LOCAL_CARGA` copia encima de la pila lo que vale `p`: `Particula { 7, 10.0, 1.5, 2.0, -3.0, 0 }`.
+Ejecutar `COPIA`
+  `COPIA` cambia `Particula { 7, 10.0, 1.5, 2.0, -3.0, 0 }` por una copia, para no tocar la original.
+Ejecutar `LOCAL_CARGA` con `g`
+  `LOCAL_CARGA` copia encima de la pila lo que vale `g`: `Golpe { 2.7, 1 }`.
+Ejecutar `CAMPO` con `vy`
+  `CAMPO` saca la estructura y deja su campo `vy`: `2.7`.
+Ejecutar `FIJA` con `vy`
+  `FIJA` saca `2.7` y lo pone en el campo `vy`.
+Ejecutar `LOCAL_CARGA` con `p`
+  `LOCAL_CARGA` copia encima de la pila lo que vale `p`: `Particula { 7, 10.0, 1.5, 2.0, -3.0, 0 }`.
+Ejecutar `CAMPO` con `y`
+  `CAMPO` saca la estructura y deja su campo `y`: `1.5`.
+Ejecutar `GLOBAL_CARGA` con `RADIO`
+  `GLOBAL_CARGA` copia encima de la pila lo que vale `RADIO`: `1.0`.
+Ejecutar `NATIVA` con `max_n`
+  `NATIVA` llama a `max_n` con `1.5` y `1.0` y deja `1.5`.
+Ejecutar `FIJA` con `y`
+  `FIJA` saca `1.5` y lo pone en el campo `y`.
+Ejecutar `DEVUELVE`
+  `DEVUELVE` cierra el marco, quita de la pila todo lo que era suyo y deja `Particula { 7, 10.0, 1.5, 2.0, 2.7, 0 }`.
+Recoger la partícula de `suelo`
+  El anfitrión recoge la partícula que devuelve `suelo`. Al guardarla en 32 bits, `vy` pasa de `2.7` a `2.700000047683716`.
+
+--- Tras el paso 30
+presupuesto: Presupuesto = 2 de 1000000
+  Cada llamada a una función y cada vuelta de un `para` gastan una unidad. El anfitrión da el presupuesto entero en cada llamada que hace.
+  [quedan: 999998]
+  [niveles abiertos: 8]
+salida: Salida = 0 líneas
+  Lo que el programa ha escrito hasta ahora con `escribe`. Si después falla, no se borra.
+particula: Partícula 7 = `(10, 1.5)`
+  La tiene el anfitrión, con sus números en 32 bits. Cada regla recibe una copia y devuelve otra.
+  [x: 10.0]
+  [y: 1.5]
+  [vx: 2.0]
+  [vy: -3.0]
+  [edad: 0]
+instruccion: La instrucción que toca = `FIJA 4`
+  Su operando se refiere a `vy`. Sale de la línea 6 del programa.
+  [empieza en el byte: 55]
+  [ocupa: 3 B]
+marco-0: Marco 1 = `suelo`
+  Es el de la función que se está ejecutando.
+  [sigue por el byte: 55]
+  [empieza en el lugar: 1]
+  apunta -> instruccion: Es la que va a ejecutar ahora.
+    hueco-0: La función que se ejecuta, en el lugar 0 = `fn suelo`
+      Quien llama deja aquí la función, debajo de los argumentos. Al volver, el resultado ocupa su sitio.
+    hueco-1: Variable `p`, en el lugar 1 = `Particula { 7, 10.0, 1.5, 2.0, -3.0, 0 }`
+      Se quedó en la pila al declararla. Su sitio no cambia mientras dure su bloque.
+      [id: `7`]
+      [x: `10.0`]
+      [y: `1.5`]
+      [vx: `2.0`]
+      [vy: `-3.0`]
+      [edad: `0`]
+    hueco-2: Variable `dt`, en el lugar 2 = `0.1`
+      Se quedó en la pila al declararla. Su sitio no cambia mientras dure su bloque.
+    hueco-3: Variable `g`, en el lugar 3 = `Golpe { 2.7, 1 }`
+      Se quedó en la pila al declararla. Su sitio no cambia mientras dure su bloque.
+      [vy: `2.7`]
+      [veces: `1`]
+    hueco-4: Valor de paso, en el lugar 4 = `Particula { 7, 10.0, 1.5, 2.0, -3.0, 0 }`
+      Una operación lo ha dejado aquí, y la que lo necesite lo sacará.
+      [id: `7`]
+      [x: `10.0`]
+      [y: `1.5`]
+      [vx: `2.0`]
+      [vy: `-3.0`]
+      [edad: `0`]
+    hueco-5: Valor de paso, en el lugar 5 = `2.7`
+      Una operación lo ha dejado aquí, y la que lo necesite lo sacará.
+
+--- Tras el paso -1
+presupuesto: Presupuesto = 0 de 1000000
+  Cada llamada a una función y cada vuelta de un `para` gastan una unidad. El anfitrión da el presupuesto entero en cada llamada que hace.
+  [quedan: 1000000]
+  [niveles abiertos: 0]
+salida: Salida = 0 líneas
+  Lo que el programa ha escrito hasta ahora con `escribe`. Si después falla, no se borra.
+particula: Partícula 7 = `(10, 1.5)`
+  La tiene el anfitrión, con sus números en 32 bits. Cada regla recibe una copia y devuelve otra.
+  [x: 10.0]
+  [y: 1.5]
+  [vx: 2.0]
+  [vy: 2.700000047683716]
+  [edad: 0]
+pila: La pila = vacía
+  Aquí se dejan los valores y de aquí los sacan las operaciones. Ahora no hay ninguna función en marcha.

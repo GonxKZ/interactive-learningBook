@@ -1,0 +1,473 @@
+/** La máquina virtual de L, instrucción a instrucción (`ins-maquina-virtual-de-l`). */
+import type { IdPieza } from '../compartido/identificadores.ts';
+import type { PiezaViva, RelacionViva } from '../laboratorios/nucleo/motor.ts';
+import {
+  glosar,
+  leerInstruccion,
+  type FuncionCompilada,
+  type InstruccionLeida,
+  type NombreDeInstruccion,
+  type VariableDeCodigo,
+} from './bytecode.ts';
+import { codigo, enumerar } from './errores.ts';
+import type { Sitio } from './fallos.ts';
+import { numeroDe, pieza } from './guion.ts';
+import { nucleoDeMaquina, type Maquina } from './maquina-virtual.ts';
+import { cifrasDeCampos, motorDeEjecucion, type MotorDeEjecucion } from './motor-de-ejecucion.ts';
+import { OPERACIONES, type OperacionBinaria } from './operaciones.ts';
+import type { ProgramaPreparado } from './preparar.ts';
+import { buscar } from './tablas.ts';
+import { mostrarValor, type Valor } from './valores.ts';
+
+/** Lo que ha hecho una instrucción. */
+export interface DetalleDeInstruccion {
+  readonly nombre: NombreDeInstruccion;
+  /** Lo que significa su operando: el nombre de la variable, la constante, el campo. */
+  readonly glosa: string | null;
+  /** La función en la que está, y el byte por el que empieza. */
+  readonly funcion: number;
+  readonly donde: number;
+  /** El byte por el que sigue, si no es la instrucción de al lado. */
+  readonly salta: number | null;
+  readonly nodo: number;
+  readonly sitio: Sitio;
+  /** Lo que ha quitado de la pila, de abajo arriba. */
+  readonly saca: readonly string[];
+  /** Lo que ha dejado encima. */
+  readonly mete: readonly string[];
+}
+
+interface Lugar {
+  readonly funcion: FuncionCompilada;
+  readonly leida: InstruccionLeida;
+}
+
+/** La instrucción que toca, o `null` si no hay nada en marcha. */
+function lugarActual({ marcos }: Maquina, { modulo }: ProgramaPreparado): Lugar | null {
+  const marco = marcos.at(-1);
+  if (marco === undefined) return null;
+  const funcion = buscar(modulo.funciones, marco.funcion);
+  return { funcion, leida: leerInstruccion(modulo, funcion, marco.donde) };
+}
+
+/** La variable que ocupa una ranura cuando la función va por ese byte. */
+const variableEn = (
+  { variables }: FuncionCompilada,
+  ranura: number,
+  donde: number,
+): VariableDeCodigo | undefined =>
+  variables.find((v) => v.ranura === ranura && v.desde <= donde && donde < v.hasta);
+
+const nombrar = ({ nombre, oculta }: VariableDeCodigo): string => (oculta ? nombre : codigo(nombre));
+
+/** Lo que significa el operando de una instrucción. */
+function glosaDe(preparado: ProgramaPreparado, { funcion, leida }: Lugar): string | null {
+  const [operando] = leida.operandos;
+  if (operando === undefined) return null;
+  const nodo = preparado.nodo(buscar(funcion.origenes, leida.donde).nodo);
+  switch (operando.clase) {
+    case 'ranura': {
+      const variable = variableEn(funcion, operando.valor, leida.donde);
+      return variable === undefined ? null : nombrar(variable);
+    }
+    case 'global':
+    case 'captura':
+      return nodo.clase === 'identificador' || nodo.clase === 'asignacion' ? codigo(nodo.nombre) : null;
+    case 'campo': {
+      if (nodo.clase === 'campo') return codigo(nodo.campo);
+      const padre = preparado.lugares.get(nodo.id)?.padre ?? null;
+      const inicializador = padre === null ? null : preparado.nodo(padre);
+      return inicializador?.clase === 'inicializador' ? codigo(inicializador.nombre) : null;
+    }
+    case 'argumentos':
+      return null;
+    case 'salto':
+      return `el byte ${leida.fin + operando.valor}`;
+    case 'vuelta':
+      return `el byte ${leida.fin - operando.valor}`;
+    case 'constante':
+    case 'estructura':
+    case 'nativa': {
+      const glosa = glosar(preparado.modulo, funcion, leida, operando);
+      return glosa === null ? null : codigo(glosa);
+    }
+  }
+}
+
+/** Cuántos valores de la pila usa y quita cada instrucción. De las demás se dice aparte. */
+const QUITA: Readonly<Partial<Record<NombreDeInstruccion, number>>> = {
+  LOCAL_GUARDA: 1,
+  CAPTURA_GUARDA: 1,
+  CIERRA_CAPTURA: 1,
+  NEG_E: 1,
+  NEG_N: 1,
+  NO: 1,
+  SALTA_SI_FALSO: 1,
+  COPIA: 1,
+  FIJA: 2,
+  CAMPO: 1,
+  SACA: 1,
+};
+const esDeDos = (nombre: NombreDeInstruccion): nombre is OperacionBinaria => nombre in OPERACIONES;
+
+function cuantosQuita(antes: Maquina, { nombre, operandos }: InstruccionLeida): number {
+  if (esDeDos(nombre)) return 2;
+  const argumentos = operandos.at(-1)?.valor ?? 0;
+  if (nombre === 'NATIVA') return argumentos;
+  // La función que se llama está debajo de sus argumentos. Si es del programa, los dos se quedan en la pila.
+  if (nombre === 'LLAMA') {
+    const quien = antes.pila[antes.pila.length - argumentos - 1];
+    const esNativa = typeof quien === 'object' && quien?.clase === 'nativa';
+    return esNativa ? argumentos + 1 : 0;
+  }
+  if (nombre === 'DEVUELVE') return antes.pila.length - ((antes.marcos.at(-1)?.base ?? 1) - 1);
+  return QUITA[nombre] ?? 0;
+}
+
+function detallar(antes: Maquina, despues: Maquina, preparado: ProgramaPreparado): DetalleDeInstruccion {
+  const lugar = lugarActual(antes, preparado);
+  if (lugar === null) throw new TypeError('No hay ninguna instrucción que contar.');
+  const { funcion, leida } = lugar;
+  const quedan = antes.pila.length - cuantosQuita(antes, leida);
+  const mismoMarco = despues.marcos.length === antes.marcos.length;
+  const sigue = despues.marcos.at(-1)?.donde ?? leida.fin;
+  return {
+    nombre: leida.nombre,
+    glosa: glosaDe(preparado, lugar),
+    funcion: funcion.numero,
+    donde: leida.donde,
+    salta: mismoMarco && sigue !== leida.fin ? sigue : null,
+    ...buscar(funcion.origenes, leida.donde),
+    saca: antes.pila.slice(quedan).map(mostrarValor),
+    mete: despues.pila.slice(quedan).map(mostrarValor),
+  };
+}
+
+// Lo que se cuenta
+
+/** Qué pregunta hace una comparación, y qué hacen con sus dos operandos las demás. */
+const CON_DOS: Readonly<Record<OperacionBinaria, string>> = {
+  SUMA_E: 'los suma',
+  SUMA_N: 'los suma',
+  RESTA_E: 'resta el segundo del primero',
+  RESTA_N: 'resta el segundo del primero',
+  MUL_E: 'los multiplica',
+  MUL_N: 'los multiplica',
+  DIV_E: 'divide el primero entre el segundo',
+  DIV_N: 'divide el primero entre el segundo',
+  MOD_E: 'se queda con el resto de dividirlos',
+  MOD_N: 'se queda con el resto de dividirlos',
+  UNE: 'los une',
+  IGUAL_E: 'es igual que',
+  IGUAL_N: 'es igual que',
+  IGUAL_B: 'es igual que',
+  IGUAL_T: 'es igual que',
+  MENOR_E: 'es menor que',
+  MENOR_N: 'es menor que',
+  MENOR_IG_E: 'es menor o igual que',
+  MENOR_IG_N: 'es menor o igual que',
+  MAYOR_E: 'es mayor que',
+  MAYOR_N: 'es mayor que',
+  MAYOR_IG_E: 'es mayor o igual que',
+  MAYOR_IG_N: 'es mayor o igual que',
+};
+
+/** Qué hace la instrucción, sin su nombre delante. */
+function efectoDe({ nombre, glosa, saca, mete, salta }: DetalleDeInstruccion): string {
+  const de = saca.map(codigo);
+  const [primero = '', segundo = ''] = de;
+  const pone = codigo(mete.at(-1) ?? '');
+  const que = glosa ?? '';
+  if (esDeDos(nombre)) {
+    const hace = CON_DOS[nombre];
+    return hace.startsWith('es ')
+      ? `mira si ${primero} ${hace} ${segundo} y deja ${pone}`
+      : `saca ${primero} y ${segundo}, ${hace} y deja ${pone}`;
+  }
+  const sigue = salta === null ? 'y sigue con la siguiente' : `y salta al byte ${salta}`;
+  switch (nombre) {
+    case 'CONST':
+    case 'CIERTO':
+    case 'FALSO':
+      return `deja ${pone} en la pila`;
+    case 'NADA':
+      return 'deja `nada` en la pila, que es lo que devuelve una función sin resultado';
+    case 'LOCAL_CARGA':
+    case 'GLOBAL_CARGA':
+      return `copia encima de la pila lo que vale ${que}: ${pone}`;
+    case 'CAPTURA_CARGA':
+      return `busca ${que} en su celda y deja encima lo que vale: ${pone}`;
+    case 'LOCAL_GUARDA':
+      return `saca ${primero} y lo guarda en ${que}`;
+    case 'CAPTURA_GUARDA':
+      return `saca ${primero} y lo guarda en la celda de ${que}`;
+    case 'CIERRA_CAPTURA':
+      return `muda ${primero} de la pila a su celda, porque otra función todavía usa esa variable`;
+    case 'NEG_E':
+    case 'NEG_N':
+      return `saca ${primero}, le cambia el signo y deja ${pone}`;
+    case 'NO':
+      return `saca ${primero} y deja lo contrario`;
+    case 'SALTA':
+    case 'VUELTA':
+      return salta === null ? 'sigue con la siguiente' : `salta al byte ${salta}`;
+    case 'SALTA_SI_FALSO':
+      return `saca ${primero} ${sigue}`;
+    case 'SALTA_SI_FALSO_QUEDA':
+    case 'SALTA_SI_CIERTO_QUEDA':
+      return `mira lo de encima sin sacarlo ${sigue}`;
+    case 'GASTA':
+      return 'gasta una unidad de presupuesto, porque empieza otra vuelta';
+    case 'NUEVO':
+      return `prepara una estructura ${que} con los campos vacíos`;
+    case 'COPIA':
+      return `cambia ${primero} por una copia, para no tocar la original`;
+    case 'FIJA':
+      return `saca ${segundo} y lo pone en el campo ${que}`;
+    case 'CAMPO':
+      return `saca la estructura y deja su campo ${que}: ${pone}`;
+    case 'CLAUSURA':
+      return `crea una función y apunta en qué celdas están las variables que se lleva`;
+    case 'LLAMA':
+      return mete.length === 0
+        ? 'abre un marco nuevo para la función, con sus argumentos como primeras variables'
+        : `llama a una función de la biblioteca y deja ${pone}`;
+    case 'NATIVA':
+      return `llama a ${que}${de.length === 0 ? '' : ` con ${enumerar(de)}`} y deja ${pone}`;
+    case 'DEVUELVE':
+      return `cierra el marco, quita de la pila todo lo que era suyo y deja ${pone}`;
+    case 'SACA':
+      return `quita ${primero}, que ya no hace falta`;
+  }
+}
+
+// Las piezas
+
+/** En qué marco está cada lugar de la pila, y qué hay en él. */
+interface Hueco {
+  readonly lugar: number;
+  readonly valor: Valor;
+  readonly marco: number;
+  readonly variable: VariableDeCodigo | undefined;
+  readonly esFuncion: boolean;
+}
+
+function huecosDe({ pila, marcos }: Maquina, { modulo }: ProgramaPreparado): readonly Hueco[] {
+  return pila.map((valor, lugar) => {
+    // La función llamada está justo debajo de la base de su marco, y se va con él.
+    const marco = Math.max(
+      0,
+      marcos.findLastIndex(({ base }) => base - 1 <= lugar),
+    );
+    const { funcion = -1, base = 1, donde = 0 } = marcos[marco] ?? {};
+    const compilada = modulo.funciones.get(funcion);
+    // Mientras espera a otra, `donde` ya señala lo que hará después de la llamada.
+    const ahora = marco === marcos.length - 1 ? donde : donde - 1;
+    const ranura = lugar - base;
+    const variable = compilada === undefined || ranura < 0 ? undefined : variableEn(compilada, ranura, ahora);
+    return { lugar, valor, marco, variable, esFuncion: ranura < 0 };
+  });
+}
+
+const celdaAbiertaEn = ({ celdas }: Maquina, lugar: number): number =>
+  celdas.findIndex((celda) => celda.clase === 'abierta' && celda.lugar === lugar);
+
+function relacionesDeValor(valor: Valor): readonly RelacionViva[] {
+  if (typeof valor !== 'object' || valor?.clase !== 'clausura') return [];
+  return Array.from(new Set(valor.celdas), (numero) => ({
+    tipo: 'apunta',
+    hacia: `celda-${numero}`,
+    explicacion: 'La función usa una variable de fuera, y está en esa celda.',
+  }));
+}
+
+function examinarHueco(
+  maquina: Maquina,
+  preparado: ProgramaPreparado,
+  id: IdPieza,
+  numero: number,
+): PiezaViva | null {
+  const hueco = huecosDe(maquina, preparado)[numero];
+  if (hueco === undefined) return null;
+  const { valor, marco, variable, esFuncion } = hueco;
+  const nombre = esFuncion
+    ? 'La función que se ejecuta'
+    : variable === undefined
+      ? 'Valor de paso'
+      : variable.oculta
+        ? `E${variable.nombre.slice(1)}`
+        : `Variable ${codigo(variable.nombre)}`;
+  const celda = celdaAbiertaEn(maquina, numero);
+  return pieza({
+    id,
+    padre: maquina.marcos.length === 0 ? 'pila' : `marco-${marco}`,
+    nombre: `${nombre}, en el lugar ${numero}`,
+    valor: esFuncion && valor === null ? 'vacío' : codigo(mostrarValor(valor)),
+    cifras: cifrasDeCampos(preparado, valor),
+    explicacion: esFuncion
+      ? 'Quien llama deja aquí la función, debajo de los argumentos. Al volver, el resultado ocupa su sitio.'
+      : variable === undefined
+        ? 'Una operación lo ha dejado aquí, y la que lo necesite lo sacará.'
+        : 'Se quedó en la pila al declararla. Su sitio no cambia mientras dure su bloque.',
+    relaciones: [
+      ...relacionesDeValor(valor),
+      ...(celda === -1
+        ? []
+        : [
+            {
+              tipo: 'equivale' as const,
+              hacia: `celda-${celda}`,
+              explicacion: 'Otra función la comparte y la busca a través de esa celda.',
+            },
+          ]),
+    ],
+  });
+}
+
+function examinarMarco(
+  maquina: Maquina,
+  preparado: ProgramaPreparado,
+  id: IdPieza,
+  numero: number,
+): PiezaViva | null {
+  const marco = maquina.marcos[numero];
+  if (marco === undefined) return null;
+  const { nombre } = buscar(preparado.modulo.funciones, marco.funcion);
+  const esperaA = numero < maquina.marcos.length - 1;
+  return pieza({
+    id,
+    nombre: `Marco ${numero + 1}`,
+    valor: nombre === '' ? 'función sin nombre' : codigo(nombre),
+    explicacion: esperaA
+      ? 'Espera a que vuelva la función que ha llamado. Después sigue por donde iba.'
+      : 'Es el de la función que se está ejecutando.',
+    cifras: [
+      { nombre: 'sigue por el byte', valor: String(marco.donde), categoria: 'implementacion' },
+      { nombre: 'empieza en el lugar', valor: String(marco.base), categoria: 'implementacion' },
+    ],
+    partes: huecosDe(maquina, preparado)
+      .filter((hueco) => hueco.marco === numero)
+      .map(({ lugar }) => `hueco-${lugar}`),
+    relaciones: [
+      ...(esperaA
+        ? [
+            {
+              tipo: 'espera' as const,
+              hacia: `marco-${numero + 1}`,
+              explicacion: 'Ha llamado a esa función.',
+            },
+          ]
+        : [{ tipo: 'apunta' as const, hacia: 'instruccion', explicacion: 'Es la que va a ejecutar ahora.' }]),
+      ...Array.from(new Set(marco.capturas), (celda) => ({
+        tipo: 'apunta' as const,
+        hacia: `celda-${celda}`,
+        explicacion: 'Ahí está una variable de fuera que usa esta función.',
+      })),
+    ],
+  });
+}
+
+function examinar(maquina: Maquina, preparado: ProgramaPreparado, id: IdPieza): PiezaViva | null {
+  if (id === 'pila' && maquina.marcos.length === 0) {
+    const { length: altura } = maquina.pila;
+    return pieza({
+      id,
+      nombre: 'La pila',
+      valor: altura === 0 ? 'vacía' : `${altura} valor`,
+      explicacion:
+        'Aquí se dejan los valores y de aquí los sacan las operaciones. Ahora no hay ninguna función en marcha.',
+      partes: maquina.pila.map((_, lugar) => `hueco-${lugar}`),
+    });
+  }
+  const lugar = lugarActual(maquina, preparado);
+  if (id === 'instruccion' && lugar !== null) {
+    const { funcion, leida } = lugar;
+    const { sitio } = buscar(funcion.origenes, leida.donde);
+    const operandos = leida.operandos.map(({ valor }) => ` ${valor}`).join('');
+    const glosa = glosaDe(preparado, lugar);
+    return pieza({
+      id,
+      nombre: 'La instrucción que toca',
+      valor: codigo(`${leida.nombre}${operandos}`),
+      explicacion: `${glosa === null ? 'No lleva nada más que su número' : `Su operando se refiere a ${glosa}`}. Sale de la línea ${sitio.linea} del programa.`,
+      cifras: [
+        { nombre: 'empieza en el byte', valor: String(leida.donde), categoria: 'implementacion' },
+        { nombre: 'ocupa', valor: `${leida.fin - leida.donde} B`, categoria: 'implementacion' },
+      ],
+    });
+  }
+  const deHueco = numeroDe(id, 'hueco');
+  if (deHueco !== null) return examinarHueco(maquina, preparado, id, deHueco);
+  const deMarco = numeroDe(id, 'marco');
+  if (deMarco !== null) return examinarMarco(maquina, preparado, id, deMarco);
+  const deCelda = numeroDe(id, 'celda');
+  const celda = deCelda === null ? undefined : maquina.celdas[deCelda];
+  if (celda === undefined) return null;
+  const valor = celda.clase === 'abierta' ? (maquina.pila[celda.lugar] ?? null) : celda.valor;
+  return pieza({
+    id,
+    nombre: `Celda ${(deCelda ?? 0) + 1}`,
+    valor: codigo(mostrarValor(valor)),
+    explicacion:
+      celda.clase === 'abierta'
+        ? 'Está abierta: la variable sigue en la pila, y la celda dice en qué lugar.'
+        : 'Está cerrada: la variable ya no está en la pila, y su valor vive aquí.',
+    relaciones: [
+      ...(celda.clase === 'abierta'
+        ? [
+            {
+              tipo: 'apunta' as const,
+              hacia: `hueco-${celda.lugar}`,
+              explicacion: 'Ahí está todavía la variable.',
+            },
+          ]
+        : []),
+      ...relacionesDeValor(valor).filter(({ hacia }) => hacia !== id),
+    ],
+  });
+}
+
+/** La máquina virtual de pila, con sus marcos, sus celdas y su código. */
+export const motorDeMaquina: MotorDeEjecucion<Maquina, DetalleDeInstruccion> = motorDeEjecucion({
+  id: 'ins-maquina-virtual-de-l',
+  nucleo: nucleoDeMaquina,
+  hondura: ({ marcos }) => marcos.length,
+  sitio: (maquina, preparado) => {
+    const lugar = lugarActual(maquina, preparado);
+    return lugar === null ? null : buscar(lugar.funcion.origenes, lugar.leida.donde).sitio;
+  },
+  detallar,
+  anunciar: (maquina, preparado) => {
+    const lugar = lugarActual(maquina, preparado);
+    if (lugar === null) return 'Terminar';
+    const glosa = glosaDe(preparado, lugar);
+    const salta = ['salto', 'vuelta'].includes(lugar.leida.operandos[0]?.clase ?? '');
+    const con = glosa === null ? '' : salta ? `, que lleva a${glosa.slice(1)}` : ` con ${glosa}`;
+    return `Ejecutar ${codigo(lugar.leida.nombre)}${con}`;
+  },
+  narrar: (detalle) => ({ texto: `${codigo(detalle.nombre)} ${efectoDe(detalle)}.` }),
+  piezas: ({ marcos, celdas }) => [
+    ...(marcos.length === 0 ? ['pila'] : ['instruccion']),
+    ...marcos.map((_, numero) => `marco-${numero}`),
+    ...celdas.map((_, numero) => `celda-${numero}`),
+  ],
+  examinar,
+  invariantes: [
+    {
+      nombre: 'una celda abierta apunta a un lugar de la pila que existe',
+      seCumple: ({ celdas, pila }) => celdas.every((c) => c.clase === 'cerrada' || c.lugar < pila.length),
+    },
+    {
+      nombre: 'cada variable compartida tiene una sola celda abierta',
+      seCumple: ({ celdas }) => {
+        const lugares = celdas.flatMap((c) => (c.clase === 'abierta' ? [c.lugar] : []));
+        return new Set(lugares).size === lugares.length;
+      },
+    },
+    {
+      nombre: 'los marcos están en la pila en el orden en que se llamaron',
+      seCumple: ({ marcos, pila }) =>
+        marcos.every(({ base }, i) => base <= pila.length && base > (marcos[i - 1]?.base ?? 0)),
+    },
+  ],
+});

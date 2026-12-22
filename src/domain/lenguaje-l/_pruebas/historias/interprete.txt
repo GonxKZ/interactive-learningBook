@@ -1,0 +1,290 @@
+Calcular `dos`
+  Empieza a calcular cuánto vale `dos`.
+Entrar en `1 + 1`
+  Para calcular `1 + 1` hacen falta antes `1` y `1`, por ese orden.
+Entrar en `1`
+  `1` es un literal: vale lo que pone.
+Entrar en `1`
+  `1` es un literal: vale lo que pone.
+Acabar `1 + 1`
+  `1 + 1` vale `2`.
+Guardar el valor de `dos`
+  Guarda en `dos` el valor `2`, que ya no cambia.
+Apuntar la función `contador`
+  Apunta la función `contador`. Su cuerpo no se ejecuta hasta que alguien la llame.
+Apuntar la función `principal`
+  Apunta la función `principal`. Su cuerpo no se ejecuta hasta que alguien la llame.
+Llamar a `principal`
+  El anfitrión llama a `principal`.
+Entrar en el bloque
+  Entra en el bloque. Tiene 2 sentencias, que se hacen en orden.
+Entrar en `sea c = contador();`
+  Antes de dar valor a `c` hay que calcular `contador()`.
+Entrar en `contador()`
+  Para la llamada `contador()` solo hace falta la función.
+Entrar en `contador`
+  `contador` vale `fn contador`.
+Acabar `contador()`
+  Abre una llamada a `contador`. Sus variables empiezan de cero, y las de quien llama se quedan esperando.
+Entrar en el bloque
+  Entra en el bloque. Tiene 2 sentencias, que se hacen en orden.
+Entrar en `var n = 0;`
+  Antes de dar valor a `n` hay que calcular `0`.
+Entrar en `0`
+  `0` es un literal: vale lo que pone.
+Acabar `var n = 0;`
+  Desde aquí existe `n`, y vale `0`.
+Entrar en `devuelve fn() -> Ent { n = n + dos; dev…`
+  Antes de volver hay que calcular `fn() -> Ent { n = n + dos; devuelve n; }`.
+Entrar en `fn() -> Ent { n = n + dos; devuelve n; }`
+  Crea la función y le da las celdas de las variables que usa de fuera. Su cuerpo no se ejecuta todavía.
+Acabar `devuelve fn() -> Ent { n = n + dos; dev…`
+  Vuelve de la función con `fn`.
+Acabar `sea c = contador();`
+  Desde aquí existe `c`, y vale `fn`.
+Entrar en el `para`
+  Los límites del `para`, `0` y `2`, se calculan una sola vez, antes de la primera vuelta.
+Entrar en `0`
+  `0` es un literal: vale lo que pone.
+Entrar en `2`
+  `2` es un literal: vale lo que pone.
+Acabar el `para`
+  El bucle va desde `0` hasta antes de `2`.
+Otra vuelta de `para`, con `i` a `0`
+  Empieza una vuelta con `i` a `0`. Gasta una unidad de presupuesto.
+Entrar en el bloque
+  Entra en el bloque. Tiene una sentencia.
+Entrar en el `si`
+  Lo primero de un `si` es su condición, `i == 0 o falso`.
+Entrar en `i == 0 o falso`
+  Empieza por la izquierda, `i == 0`. Puede que la derecha no haga falta.
+Entrar en `i == 0`
+  Para calcular `i == 0` hacen falta antes `i` y `0`, por ese orden.
+Entrar en `i`
+  `i` vale `0`.
+Entrar en `0`
+  `0` es un literal: vale lo que pone.
+Acabar `i == 0`
+  `i == 0` vale `cierto`.
+Acabar `i == 0 o falso`
+  La izquierda es `cierto`, y con eso basta: `i == 0 o falso` vale `cierto` sin mirar la derecha.
+Acabar el `si`
+  La condición es cierta: entra en el primer bloque.
+Entrar en el bloque
+  Entra en el bloque. Tiene una sentencia.
+Entrar en `c();`
+  Calcula `c()` por lo que hace, no por lo que vale.
+Entrar en `c()`
+  Para la llamada `c()` solo hace falta la función.
+Entrar en `c`
+  `c` vale `fn`.
+Acabar `c()`
+  Abre una llamada a una función sin nombre. Sus variables empiezan de cero, y las de quien llama se quedan esperando.
+Entrar en el bloque
+  Entra en el bloque. Tiene 2 sentencias, que se hacen en orden.
+Entrar en `n = n + dos;`
+  Antes de dar valor a `n` hay que calcular `n + dos`.
+Entrar en `n + dos`
+  Para calcular `n + dos` hacen falta antes `n` y `dos`, por ese orden.
+Entrar en `n`
+  `n` vale `0`.
+Entrar en `dos`
+  `dos` vale `2`.
+Acabar `n + dos`
+  `n + dos` vale `2`.
+Acabar `n = n + dos;`
+  `n` pasa a valer `2`.
+Entrar en `devuelve n;`
+  Antes de volver hay que calcular `n`.
+Entrar en `n`
+  `n` vale `2`.
+Acabar `devuelve n;`
+  Vuelve de la función con `2`.
+Acabar `c();`
+  Olvida el resultado, `2`, porque nadie lo usa.
+Salir del bloque
+  Sale del bloque, que no había declarado nada.
+Salir del bloque
+  Sale del bloque, que no había declarado nada.
+Salir del bloque
+  Sale del bloque y olvida `i`.
+Otra vuelta de `para`, con `i` a `1`
+  Empieza una vuelta con `i` a `1`. Gasta una unidad de presupuesto.
+Entrar en el bloque
+  Entra en el bloque. Tiene una sentencia.
+Entrar en el `si`
+  Lo primero de un `si` es su condición, `i == 0 o falso`.
+Entrar en `i == 0 o falso`
+  Empieza por la izquierda, `i == 0`. Puede que la derecha no haga falta.
+Entrar en `i == 0`
+  Para calcular `i == 0` hacen falta antes `i` y `0`, por ese orden.
+Entrar en `i`
+  `i` vale `1`.
+Entrar en `0`
+  `0` es un literal: vale lo que pone.
+Acabar `i == 0`
+  `i == 0` vale `falso`.
+Acabar `i == 0 o falso`
+  La izquierda es `falso`, así que decide la derecha, `falso`.
+Entrar en `falso`
+  `falso` es un literal: vale lo que pone.
+Acabar el `si`
+  La condición es falsa: va por el `sino`.
+Entrar en el bloque
+  Entra en el bloque. Tiene una sentencia.
+Entrar en `escribe(texto(c()));`
+  Calcula `escribe(texto(c()))` por lo que hace, no por lo que vale.
+Entrar en `escribe(texto(c()))`
+  Para la llamada `escribe(texto(c()))` hace falta antes el argumento `texto(c())`.
+Entrar en `texto(c())`
+  Para la llamada `texto(c())` hace falta antes el argumento `c()`.
+Entrar en `c()`
+  Para la llamada `c()` solo hace falta la función.
+Entrar en `c`
+  `c` vale `fn`.
+Acabar `c()`
+  Abre una llamada a una función sin nombre. Sus variables empiezan de cero, y las de quien llama se quedan esperando.
+Entrar en el bloque
+  Entra en el bloque. Tiene 2 sentencias, que se hacen en orden.
+Entrar en `n = n + dos;`
+  Antes de dar valor a `n` hay que calcular `n + dos`.
+Entrar en `n + dos`
+  Para calcular `n + dos` hacen falta antes `n` y `dos`, por ese orden.
+Entrar en `n`
+  `n` vale `2`.
+Entrar en `dos`
+  `dos` vale `2`.
+Acabar `n + dos`
+  `n + dos` vale `4`.
+Acabar `n = n + dos;`
+  `n` pasa a valer `4`.
+Entrar en `devuelve n;`
+  Antes de volver hay que calcular `n`.
+Entrar en `n`
+  `n` vale `4`.
+Acabar `devuelve n;`
+  Vuelve de la función con `4`.
+Acabar `texto(c())`
+  `texto(c())` devuelve `"4"`.
+Acabar `escribe(texto(c()))`
+  `escribe(texto(c()))` devuelve `nada`.
+Acabar `escribe(texto(c()));`
+  Olvida el resultado, `nada`, porque nadie lo usa.
+Salir del bloque
+  Sale del bloque, que no había declarado nada.
+Salir del bloque
+  Sale del bloque, que no había declarado nada.
+Salir del bloque
+  Sale del bloque y olvida `i`.
+Otra vuelta de `para`, con `i` a `2`
+  Ya no quedan vueltas: `2` no es menor que `2`.
+Salir del bloque
+  Sale del bloque y olvida `c`.
+Volver de `principal`
+  La función ha llegado al final sin ningún `devuelve`: vuelve sin valor.
+Terminar con `principal`
+  `principal` ha terminado, y con ella el programa.
+
+--- Tras el paso 24
+presupuesto: Presupuesto = 2 de 1000000
+  Cada llamada a una función y cada vuelta de un `para` gastan una unidad. El anfitrión da el presupuesto entero en cada llamada que hace.
+  [quedan: 999998]
+  [niveles abiertos: 11]
+salida: Salida = 0 líneas
+  Lo que el programa ha escrito hasta ahora con `escribe`. Si después falla, no se borra.
+llamada-0: Llamada 1 = `principal`
+  Es la que se está ejecutando. Solo ve sus variables y las que se trajo de fuera.
+  [variables: 1]
+    variable-0-0: Variable `c` = `fn`
+      No cambia mientras exista.
+      apunta -> celda-0: La función usa una variable de fuera, y está en esa celda.
+tarea-0: Tarea 1: Función = Volver de `principal`
+  Se hará cuando terminen todas las que tiene encima. En un intérprete normal este recuerdo está en la pila de llamadas.
+  [línea: 6]
+  necesita -> llamada-0: Se hace con las variables de esa llamada.
+tarea-1: Tarea 2: Bloque = Salir del bloque
+  Se hará cuando terminen todas las que tiene encima. En un intérprete normal este recuerdo está en la pila de llamadas.
+  [línea: 6]
+  necesita -> llamada-0: Se hace con las variables de esa llamada.
+tarea-2: Tarea 3: Bucle = Acabar el `para`
+  Se hará cuando terminen todas las que tiene encima. En un intérprete normal este recuerdo está en la pila de llamadas.
+  [línea: 8]
+  necesita -> llamada-0: Se hace con las variables de esa llamada.
+tarea-3: Tarea 4: Entero = Entrar en `2`
+  Es la siguiente que se hace.
+  [línea: 8]
+  necesita -> llamada-0: Se hace con las variables de esa llamada.
+valor-0: Valor calculado 1 = `0`
+  Ya se sabe cuánto vale, y espera a que lo use la operación que lo pidió.
+celda-0: Celda 1 = `0`
+  Guarda una variable que usan varias funciones. Así sigue viva aunque termine la llamada que la declaró.
+
+--- Tras el paso 60
+presupuesto: Presupuesto = 5 de 1000000
+  Cada llamada a una función y cada vuelta de un `para` gastan una unidad. El anfitrión da el presupuesto entero en cada llamada que hace.
+  [quedan: 999995]
+  [niveles abiertos: 11]
+salida: Salida = 0 líneas
+  Lo que el programa ha escrito hasta ahora con `escribe`. Si después falla, no se borra.
+llamada-0: Llamada 1 = `principal`
+  Es la que se está ejecutando. Solo ve sus variables y las que se trajo de fuera.
+  [variables: 2]
+    variable-0-0: Variable `c` = `fn`
+      No cambia mientras exista.
+      apunta -> celda-0: La función usa una variable de fuera, y está en esa celda.
+    variable-0-1: Variable `i` = `1`
+      No cambia mientras exista.
+tarea-0: Tarea 1: Función = Volver de `principal`
+  Se hará cuando terminen todas las que tiene encima. En un intérprete normal este recuerdo está en la pila de llamadas.
+  [línea: 6]
+  necesita -> llamada-0: Se hace con las variables de esa llamada.
+tarea-1: Tarea 2: Bloque = Salir del bloque
+  Se hará cuando terminen todas las que tiene encima. En un intérprete normal este recuerdo está en la pila de llamadas.
+  [línea: 6]
+  necesita -> llamada-0: Se hace con las variables de esa llamada.
+tarea-2: Tarea 3: Bucle = Otra vuelta de `para`, con `i` a `2`
+  Se hará cuando terminen todas las que tiene encima. En un intérprete normal este recuerdo está en la pila de llamadas.
+  [línea: 8]
+  necesita -> llamada-0: Se hace con las variables de esa llamada.
+tarea-3: Tarea 4: Bucle = Salir del bloque
+  Se hará cuando terminen todas las que tiene encima. En un intérprete normal este recuerdo está en la pila de llamadas.
+  [línea: 8]
+  necesita -> llamada-0: Se hace con las variables de esa llamada.
+tarea-4: Tarea 5: Bloque = Salir del bloque
+  Se hará cuando terminen todas las que tiene encima. En un intérprete normal este recuerdo está en la pila de llamadas.
+  [línea: 8]
+  necesita -> llamada-0: Se hace con las variables de esa llamada.
+tarea-5: Tarea 6: Condicional = Acabar el `si`
+  Se hará cuando terminen todas las que tiene encima. En un intérprete normal este recuerdo está en la pila de llamadas.
+  [línea: 8]
+  necesita -> llamada-0: Se hace con las variables de esa llamada.
+tarea-6: Tarea 7: Operación = Acabar `i == 0 o falso`
+  Se hará cuando terminen todas las que tiene encima. En un intérprete normal este recuerdo está en la pila de llamadas.
+  [línea: 8]
+  necesita -> llamada-0: Se hace con las variables de esa llamada.
+tarea-7: Tarea 8: Operación = Acabar `i == 0`
+  Se hará cuando terminen todas las que tiene encima. En un intérprete normal este recuerdo está en la pila de llamadas.
+  [línea: 8]
+  necesita -> llamada-0: Se hace con las variables de esa llamada.
+tarea-8: Tarea 9: Entero = Entrar en `0`
+  Se hará cuando terminen todas las que tiene encima. En un intérprete normal este recuerdo está en la pila de llamadas.
+  [línea: 8]
+  necesita -> llamada-0: Se hace con las variables de esa llamada.
+tarea-9: Tarea 10: Nombre = Entrar en `i`
+  Es la siguiente que se hace.
+  [línea: 8]
+  necesita -> llamada-0: Se hace con las variables de esa llamada.
+celda-0: Celda 1 = `2`
+  Guarda una variable que usan varias funciones. Así sigue viva aunque termine la llamada que la declaró.
+
+--- Tras el paso -1
+presupuesto: Presupuesto = 0 de 1000000
+  Cada llamada a una función y cada vuelta de un `para` gastan una unidad. El anfitrión da el presupuesto entero en cada llamada que hace.
+  [quedan: 1000000]
+  [niveles abiertos: 0]
+salida: Salida = 1 línea
+  Lo que el programa ha escrito hasta ahora con `escribe`. Si después falla, no se borra.
+    salida-1: Línea 1 = `4`
+      Cada llamada a `escribe` añade una línea.
+celda-0: Celda 1 = `4`
+  Guarda una variable que usan varias funciones. Así sigue viva aunque termine la llamada que la declaró.

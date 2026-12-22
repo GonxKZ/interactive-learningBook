@@ -1,0 +1,123 @@
+Apuntar la función `frena`
+  Apunta la función `frena`. Su cuerpo no se ejecuta hasta que alguien la llame.
+Apuntar la función `suelo`
+  Apunta la función `suelo`. Su cuerpo no se ejecuta hasta que alguien la llame.
+Llamar a `suelo`
+  El anfitrión llama a `suelo` con `Particula { 7, 10.0, 1.5, 2.0, -3.0, 0 }` y `0.1`.
+Entrar en el bloque
+  Entra en el bloque. Tiene 3 sentencias, que se hacen en orden.
+Entrar en el `si`
+  Lo primero de un `si` es su condición, `p.y > 2.0 y cierto`.
+Entrar en `p.y > 2.0 y cierto`
+  Empieza por la izquierda, `p.y > 2.0`. Puede que la derecha no haga falta.
+Entrar en `p.y > 2.0`
+  Para calcular `p.y > 2.0` hacen falta antes `p.y` y `2.0`, por ese orden.
+Entrar en `p.y`
+  Para leer el campo `y` hace falta antes `p`.
+Entrar en `p`
+  `p` vale `Particula { 7, 10.0, 1.5, 2.0, -3.0, 0 }`.
+Acabar `p.y`
+  `p.y` vale `1.5`.
+Entrar en `2.0`
+  `2.0` es un literal: vale lo que pone.
+Acabar `p.y > 2.0`
+  `p.y > 2.0` vale `falso`.
+Acabar `p.y > 2.0 y cierto`
+  La izquierda es `falso`, y con eso basta: `p.y > 2.0 y cierto` vale `falso` sin mirar la derecha.
+Acabar el `si`
+  La condición es falsa y no hay `sino`: sigue adelante.
+Entrar en `sea g = frena(Golpe { veces: 1, vy: p.v…`
+  Antes de dar valor a `g` hay que calcular `frena(Golpe { veces: 1, vy: p.vy })`.
+Entrar en `frena(Golpe { veces: 1, vy: p.vy })`
+  Para la llamada `frena(Golpe { veces: 1, vy: p.vy })` hace falta antes el argumento `Golpe { veces: 1, vy: p.vy }`.
+Entrar en `frena`
+  `frena` vale `fn frena`.
+Entrar en `Golpe { veces: 1, vy: p.vy }`
+  Para hacer un `Golpe` calcula antes sus campos, en el orden en que están escritos.
+Entrar en `1`
+  `1` es un literal: vale lo que pone.
+Entrar en `p.vy`
+  Para leer el campo `vy` hace falta antes `p`.
+Entrar en `p`
+  `p` vale `Particula { 7, 10.0, 1.5, 2.0, -3.0, 0 }`.
+Acabar `p.vy`
+  `p.vy` vale `-3.0`.
+Acabar `Golpe { veces: 1, vy: p.vy }`
+  `Golpe { veces: 1, vy: p.vy }` vale `Golpe { -3.0, 1 }`.
+Acabar `frena(Golpe { veces: 1, vy: p.vy })`
+  Abre una llamada a `frena`. Sus variables empiezan de cero, y las de quien llama se quedan esperando.
+Entrar en el bloque
+  Entra en el bloque. Tiene una sentencia.
+Entrar en `devuelve g con { vy: -g.vy * 0.9 };`
+  Antes de volver hay que calcular `g con { vy: -g.vy * 0.9 }`.
+Entrar en `g con { vy: -g.vy * 0.9 }`
+  Para copiar `g` con cambios hacen falta antes el original y los valores nuevos.
+Entrar en `g`
+  `g` vale `Golpe { -3.0, 1 }`.
+Entrar en `-g.vy * 0.9`
+  Para calcular `-g.vy * 0.9` hacen falta antes `-g.vy` y `0.9`, por ese orden.
+Entrar en `-g.vy`
+  Para calcular `-g.vy` hace falta antes `g.vy`.
+Entrar en `g.vy`
+  Para leer el campo `vy` hace falta antes `g`.
+Entrar en `g`
+  `g` vale `Golpe { -3.0, 1 }`.
+Acabar `g.vy`
+  `g.vy` vale `-3.0`.
+Acabar `-g.vy`
+  `-g.vy` vale `3.0`.
+Entrar en `0.9`
+  `0.9` es un literal: vale lo que pone.
+Acabar `-g.vy * 0.9`
+  `-g.vy * 0.9` vale `2.7`.
+Acabar `g con { vy: -g.vy * 0.9 }`
+  `g con { vy: -g.vy * 0.9 }` vale `Golpe { 2.7, 1 }`.
+Acabar `devuelve g con { vy: -g.vy * 0.9 };`
+  Vuelve de la función con `Golpe { 2.7, 1 }`.
+Acabar `sea g = frena(Golpe { veces: 1, vy: p.v…`
+  Desde aquí existe `g`, y vale `Golpe { 2.7, 1 }`.
+Entrar en `devuelve p con { vy: g.vy, y: max(p.y, …`
+  Antes de volver hay que calcular `p con { vy: g.vy, y: max(p.y, RADIO) }`.
+Entrar en `p con { vy: g.vy, y: max(p.y, RADIO) }`
+  Para copiar `p` con cambios hacen falta antes el original y los valores nuevos.
+Entrar en `p`
+  `p` vale `Particula { 7, 10.0, 1.5, 2.0, -3.0, 0 }`.
+Entrar en `g.vy`
+  Para leer el campo `vy` hace falta antes `g`.
+Entrar en `g`
+  `g` vale `Golpe { 2.7, 1 }`.
+Acabar `g.vy`
+  `g.vy` vale `2.7`.
+Entrar en `max(p.y, RADIO)`
+  Para la llamada `max(p.y, RADIO)` hacen falta antes los argumentos `p.y` y `RADIO`.
+Entrar en `p.y`
+  Para leer el campo `y` hace falta antes `p`.
+Entrar en `p`
+  `p` vale `Particula { 7, 10.0, 1.5, 2.0, -3.0, 0 }`.
+Acabar `p.y`
+  `p.y` vale `1.5`.
+Entrar en `RADIO`
+  `RADIO` vale `1.0`.
+Acabar `max(p.y, RADIO)`
+  `max(p.y, RADIO)` devuelve `1.5`.
+Acabar `p con { vy: g.vy, y: max(p.y, RADIO) }`
+  `p con { vy: g.vy, y: max(p.y, RADIO) }` vale `Particula { 7, 10.0, 1.5, 2.0, 2.7, 0 }`.
+Acabar `devuelve p con { vy: g.vy, y: max(p.y, …`
+  Vuelve de la función con `Particula { 7, 10.0, 1.5, 2.0, 2.7, 0 }`.
+Recoger la partícula de `suelo`
+  El anfitrión recoge la partícula que devuelve `suelo`. Al guardarla en 32 bits, `vy` pasa de `2.7` a `2.700000047683716`.
+
+--- Tras el paso -1
+presupuesto: Presupuesto = 0 de 1000000
+  Cada llamada a una función y cada vuelta de un `para` gastan una unidad. El anfitrión da el presupuesto entero en cada llamada que hace.
+  [quedan: 1000000]
+  [niveles abiertos: 0]
+salida: Salida = 0 líneas
+  Lo que el programa ha escrito hasta ahora con `escribe`. Si después falla, no se borra.
+particula: Partícula 7 = `(10, 1.5)`
+  La tiene el anfitrión, con sus números en 32 bits. Cada regla recibe una copia y devuelve otra.
+  [x: 10.0]
+  [y: 1.5]
+  [vx: 2.0]
+  [vy: 2.700000047683716]
+  [edad: 0]

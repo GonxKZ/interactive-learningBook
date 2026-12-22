@@ -4,10 +4,10 @@ import type { PiezaViva, RelacionViva } from '../laboratorios/nucleo/motor.ts';
 import { analizarSintaxis } from './sintactico.ts';
 import { comprobarTipos, seSostiene, type Premisa } from './comprobador.ts';
 import { codigo, type ErrorDeL } from './errores.ts';
-import { motorDeGuion, numeroDe, pieza, type MotorDeGuion } from './guion.ts';
+import { citar, motorDeGuion, numeroDe, pieza, type MotorDeGuion } from './guion.ts';
 import { partirEnFichas } from './lexico.ts';
 import { examinarError, idsDeErrores } from './piezas-de-error.ts';
-import { decirPosicion, trozoDe, type Tramo } from './posicion.ts';
+import { decirPosicion, type Tramo } from './posicion.ts';
 import { REGLAS_DE_TIPO, type NombreDeRegla } from './reglas-de-tipo.ts';
 import { resolverNombres } from './resolutor.ts';
 import { escribirTipoDeL } from './tipos.ts';
@@ -39,12 +39,6 @@ export interface VistaDeTipos {
   readonly esperan: readonly { readonly nodo: number; readonly trozo: string }[];
   readonly juicios: readonly JuicioEscrito[];
   readonly errores: readonly ErrorDeL[];
-}
-
-const LARGO = 40;
-function citar(texto: string, tramo: Tramo): string {
-  const letras = Array.from(trozoDe(texto, tramo).replace(/\s+/gu, ' '));
-  return letras.length > LARGO ? `${letras.slice(0, LARGO - 1).join('')}…` : letras.join('');
 }
 
 function aplicar(vista: VistaDeTipos, suceso: SucesoDeComprobacion): VistaDeTipos {

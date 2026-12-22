@@ -1,7 +1,38 @@
 /** Lo que el resto del libro usa de L. Lo demás son piezas internas y pueden cambiar. */
-export { analizar, type Analisis, type ProgramaComprobado } from './analisis.ts';
+export { BYTES_MAXIMOS, analizar, type Analisis, type ProgramaComprobado } from './analisis.ts';
+export {
+  CONDICIONES,
+  NIVELES_ABIERTOS,
+  PRESUPUESTO,
+  ejecutar,
+  moverParticulas,
+  type Caja,
+  type Condiciones,
+  type Implementacion,
+  type Limites,
+  type Particula,
+  type PasoDeParticulas,
+  type ProgramaCargado,
+  type ReglaCargada,
+  type ReglaFallida,
+  type Resultado,
+} from './anfitrion.ts';
 export * from './arbol.ts';
 export * from './ast.ts';
+export {
+  INSTRUCCIONES,
+  desensamblar,
+  escribirCodigo,
+  escribirModulo,
+  glosar,
+  type ClaseDeOperando,
+  type Constante,
+  type FuncionCompilada,
+  type InstruccionLeida,
+  type Modulo,
+  type NombreDeInstruccion,
+} from './bytecode.ts';
+export { compilar } from './compilador.ts';
 export {
   comprobarTipos,
   seSostiene,
@@ -19,6 +50,7 @@ export {
   type ErrorDeL,
   type Etapa,
 } from './errores.ts';
+export { CLASES_DE_FALLO, EXPLICACION_DE_FALLO, type ClaseDeFallo, type FalloSituado } from './fallos.ts';
 export {
   PALABRAS_BLANDAS,
   PALABRAS_RESERVADAS,
@@ -30,7 +62,19 @@ export {
 export * from './gramatica.ts';
 export type { AccionDeGuion, EstadoDeGuion, MotorDeL } from './guion.ts';
 export { escribirExpresion, escribirPrograma, escribirSentencia, escribirTipo } from './impresor.ts';
+export { interpretar } from './interprete.ts';
+export type { EstadoDeInterprete, Tarea, Variable } from './interprete-a-pasos.ts';
 export { candidatas, partirEnFichas, type Candidata, type ResultadoLexico } from './lexico.ts';
+export { ejecutarEnMaquina, type Celda, type MarcoDeMaquina, type Maquina } from './maquina-virtual.ts';
+export type {
+  AccionDeEjecucion,
+  ConfiguracionDeEjecucion,
+  Encargo,
+  EstadoDeEjecucion,
+  SucesoDeEjecucion,
+} from './motor-de-ejecucion.ts';
+export { motorDeInterprete, type DetalleDeTarea } from './motor-de-interprete.ts';
+export { motorDeMaquina, type DetalleDeInstruccion } from './motor-de-maquina.ts';
 export { motorDeNombres, type VistaDeNombres } from './motor-de-nombres.ts';
 export { motorDeTipos, type JuicioEscrito, type VistaDeTipos } from './motor-de-tipos.ts';
 export { motorLexico, type EstadoLexico } from './motor-lexico.ts';
@@ -42,3 +86,4 @@ export { REGLAS_DE_TIPO, type NombreDeRegla, type ReglaDeTipo } from './reglas-d
 export { resolverNombres, type NombresResueltos, type Simbolo, type SucesoDeNombres } from './resolutor.ts';
 export { analizarExpresion, analizarSintaxis, type SucesoSintactico } from './sintactico.ts';
 export { escribirTipoDeL, type TipoDeL } from './tipos.ts';
+export { mismoValor, mostrarValor, type Valor } from './valores.ts';

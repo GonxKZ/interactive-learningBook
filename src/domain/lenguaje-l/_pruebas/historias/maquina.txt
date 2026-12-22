@@ -1,0 +1,238 @@
+Calcular `dos`
+  Empieza a calcular cuánto vale `dos`.
+Ejecutar `CONST` con `1`
+  `CONST` deja `1` en la pila.
+Ejecutar `CONST` con `1`
+  `CONST` deja `1` en la pila.
+Ejecutar `SUMA_E`
+  `SUMA_E` saca `1` y `1`, los suma y deja `2`.
+Ejecutar `DEVUELVE`
+  `DEVUELVE` cierra el marco, quita de la pila todo lo que era suyo y deja `2`.
+Guardar el valor de `dos`
+  Guarda en `dos` el valor `2`, que ya no cambia.
+Apuntar la función `contador`
+  Apunta la función `contador`. Su cuerpo no se ejecuta hasta que alguien la llame.
+Apuntar la función `principal`
+  Apunta la función `principal`. Su cuerpo no se ejecuta hasta que alguien la llame.
+Llamar a `principal`
+  El anfitrión llama a `principal`.
+Ejecutar `GLOBAL_CARGA` con `contador`
+  `GLOBAL_CARGA` copia encima de la pila lo que vale `contador`: `fn contador`.
+Ejecutar `LLAMA`
+  `LLAMA` abre un marco nuevo para la función, con sus argumentos como primeras variables.
+Ejecutar `CONST` con `0`
+  `CONST` deja `0` en la pila.
+Ejecutar `CLAUSURA` con `fn`
+  `CLAUSURA` crea una función y apunta en qué celdas están las variables que se lleva.
+Ejecutar `DEVUELVE`
+  `DEVUELVE` cierra el marco, quita de la pila todo lo que era suyo y deja `fn`.
+Ejecutar `CONST` con `0`
+  `CONST` deja `0` en la pila.
+Ejecutar `CONST` con `2`
+  `CONST` deja `2` en la pila.
+Ejecutar `LOCAL_CARGA` con el contador del bucle
+  `LOCAL_CARGA` copia encima de la pila lo que vale el contador del bucle: `0`.
+Ejecutar `LOCAL_CARGA` con el límite del bucle
+  `LOCAL_CARGA` copia encima de la pila lo que vale el límite del bucle: `2`.
+Ejecutar `MENOR_E`
+  `MENOR_E` mira si `0` es menor que `2` y deja `cierto`.
+Ejecutar `SALTA_SI_FALSO`, que lleva al byte 75
+  `SALTA_SI_FALSO` saca `cierto` y sigue con la siguiente.
+Ejecutar `GASTA`
+  `GASTA` gasta una unidad de presupuesto, porque empieza otra vuelta.
+Ejecutar `LOCAL_CARGA` con el contador del bucle
+  `LOCAL_CARGA` copia encima de la pila lo que vale el contador del bucle: `0`.
+Ejecutar `LOCAL_CARGA` con `i`
+  `LOCAL_CARGA` copia encima de la pila lo que vale `i`: `0`.
+Ejecutar `CONST` con `0`
+  `CONST` deja `0` en la pila.
+Ejecutar `IGUAL_E`
+  `IGUAL_E` mira si `0` es igual que `0` y deja `cierto`.
+Ejecutar `SALTA_SI_CIERTO_QUEDA`, que lleva al byte 37
+  `SALTA_SI_CIERTO_QUEDA` mira lo de encima sin sacarlo y salta al byte 37.
+Ejecutar `SALTA_SI_FALSO`, que lleva al byte 49
+  `SALTA_SI_FALSO` saca `cierto` y sigue con la siguiente.
+Ejecutar `LOCAL_CARGA` con `c`
+  `LOCAL_CARGA` copia encima de la pila lo que vale `c`: `fn`.
+Ejecutar `LLAMA`
+  `LLAMA` abre un marco nuevo para la función, con sus argumentos como primeras variables.
+Ejecutar `CAPTURA_CARGA` con `n`
+  `CAPTURA_CARGA` busca `n` en su celda y deja encima lo que vale: `0`.
+Ejecutar `GLOBAL_CARGA` con `dos`
+  `GLOBAL_CARGA` copia encima de la pila lo que vale `dos`: `2`.
+Ejecutar `SUMA_E`
+  `SUMA_E` saca `0` y `2`, los suma y deja `2`.
+Ejecutar `CAPTURA_GUARDA` con `n`
+  `CAPTURA_GUARDA` saca `2` y lo guarda en la celda de `n`.
+Ejecutar `CAPTURA_CARGA` con `n`
+  `CAPTURA_CARGA` busca `n` en su celda y deja encima lo que vale: `2`.
+Ejecutar `DEVUELVE`
+  `DEVUELVE` cierra el marco, quita de la pila todo lo que era suyo y deja `2`.
+Ejecutar `SACA`
+  `SACA` quita `2`, que ya no hace falta.
+Ejecutar `SALTA`, que lleva al byte 61
+  `SALTA` salta al byte 61.
+Ejecutar `SACA`
+  `SACA` quita `0`, que ya no hace falta.
+Ejecutar `LOCAL_CARGA` con el contador del bucle
+  `LOCAL_CARGA` copia encima de la pila lo que vale el contador del bucle: `0`.
+Ejecutar `CONST` con `1`
+  `CONST` deja `1` en la pila.
+Ejecutar `SUMA_E`
+  `SUMA_E` saca `0` y `1`, los suma y deja `1`.
+Ejecutar `LOCAL_GUARDA` con el contador del bucle
+  `LOCAL_GUARDA` saca `1` y lo guarda en el contador del bucle.
+Ejecutar `VUELTA`, que lleva al byte 11
+  `VUELTA` salta al byte 11.
+Ejecutar `LOCAL_CARGA` con el contador del bucle
+  `LOCAL_CARGA` copia encima de la pila lo que vale el contador del bucle: `1`.
+Ejecutar `LOCAL_CARGA` con el límite del bucle
+  `LOCAL_CARGA` copia encima de la pila lo que vale el límite del bucle: `2`.
+Ejecutar `MENOR_E`
+  `MENOR_E` mira si `1` es menor que `2` y deja `cierto`.
+Ejecutar `SALTA_SI_FALSO`, que lleva al byte 75
+  `SALTA_SI_FALSO` saca `cierto` y sigue con la siguiente.
+Ejecutar `GASTA`
+  `GASTA` gasta una unidad de presupuesto, porque empieza otra vuelta.
+Ejecutar `LOCAL_CARGA` con el contador del bucle
+  `LOCAL_CARGA` copia encima de la pila lo que vale el contador del bucle: `1`.
+Ejecutar `LOCAL_CARGA` con `i`
+  `LOCAL_CARGA` copia encima de la pila lo que vale `i`: `1`.
+Ejecutar `CONST` con `0`
+  `CONST` deja `0` en la pila.
+Ejecutar `IGUAL_E`
+  `IGUAL_E` mira si `1` es igual que `0` y deja `falso`.
+Ejecutar `SALTA_SI_CIERTO_QUEDA`, que lleva al byte 37
+  `SALTA_SI_CIERTO_QUEDA` mira lo de encima sin sacarlo y sigue con la siguiente.
+Ejecutar `SACA`
+  `SACA` quita `falso`, que ya no hace falta.
+Ejecutar `FALSO`
+  `FALSO` deja `falso` en la pila.
+Ejecutar `SALTA_SI_FALSO`, que lleva al byte 49
+  `SALTA_SI_FALSO` saca `falso` y salta al byte 49.
+Ejecutar `LOCAL_CARGA` con `c`
+  `LOCAL_CARGA` copia encima de la pila lo que vale `c`: `fn`.
+Ejecutar `LLAMA`
+  `LLAMA` abre un marco nuevo para la función, con sus argumentos como primeras variables.
+Ejecutar `CAPTURA_CARGA` con `n`
+  `CAPTURA_CARGA` busca `n` en su celda y deja encima lo que vale: `2`.
+Ejecutar `GLOBAL_CARGA` con `dos`
+  `GLOBAL_CARGA` copia encima de la pila lo que vale `dos`: `2`.
+Ejecutar `SUMA_E`
+  `SUMA_E` saca `2` y `2`, los suma y deja `4`.
+Ejecutar `CAPTURA_GUARDA` con `n`
+  `CAPTURA_GUARDA` saca `4` y lo guarda en la celda de `n`.
+Ejecutar `CAPTURA_CARGA` con `n`
+  `CAPTURA_CARGA` busca `n` en su celda y deja encima lo que vale: `4`.
+Ejecutar `DEVUELVE`
+  `DEVUELVE` cierra el marco, quita de la pila todo lo que era suyo y deja `4`.
+Ejecutar `NATIVA` con `texto_e`
+  `NATIVA` llama a `texto_e` con `4` y deja `"4"`.
+Ejecutar `NATIVA` con `escribe`
+  `NATIVA` llama a `escribe` con `"4"` y deja `nada`.
+Ejecutar `SACA`
+  `SACA` quita `nada`, que ya no hace falta.
+Ejecutar `SACA`
+  `SACA` quita `1`, que ya no hace falta.
+Ejecutar `LOCAL_CARGA` con el contador del bucle
+  `LOCAL_CARGA` copia encima de la pila lo que vale el contador del bucle: `1`.
+Ejecutar `CONST` con `1`
+  `CONST` deja `1` en la pila.
+Ejecutar `SUMA_E`
+  `SUMA_E` saca `1` y `1`, los suma y deja `2`.
+Ejecutar `LOCAL_GUARDA` con el contador del bucle
+  `LOCAL_GUARDA` saca `2` y lo guarda en el contador del bucle.
+Ejecutar `VUELTA`, que lleva al byte 11
+  `VUELTA` salta al byte 11.
+Ejecutar `LOCAL_CARGA` con el contador del bucle
+  `LOCAL_CARGA` copia encima de la pila lo que vale el contador del bucle: `2`.
+Ejecutar `LOCAL_CARGA` con el límite del bucle
+  `LOCAL_CARGA` copia encima de la pila lo que vale el límite del bucle: `2`.
+Ejecutar `MENOR_E`
+  `MENOR_E` mira si `2` es menor que `2` y deja `falso`.
+Ejecutar `SALTA_SI_FALSO`, que lleva al byte 75
+  `SALTA_SI_FALSO` saca `falso` y salta al byte 75.
+Ejecutar `SACA`
+  `SACA` quita `2`, que ya no hace falta.
+Ejecutar `SACA`
+  `SACA` quita `2`, que ya no hace falta.
+Ejecutar `NADA`
+  `NADA` deja `nada` en la pila, que es lo que devuelve una función sin resultado.
+Ejecutar `DEVUELVE`
+  `DEVUELVE` cierra el marco, quita de la pila todo lo que era suyo y deja `nada`.
+Terminar con `principal`
+  `principal` ha terminado, y con ella el programa.
+
+--- Tras el paso 16
+presupuesto: Presupuesto = 2 de 1000000
+  Cada llamada a una función y cada vuelta de un `para` gastan una unidad. El anfitrión da el presupuesto entero en cada llamada que hace.
+  [quedan: 999998]
+  [niveles abiertos: 11]
+salida: Salida = 0 líneas
+  Lo que el programa ha escrito hasta ahora con `escribe`. Si después falla, no se borra.
+instruccion: La instrucción que toca = `LOCAL_CARGA 1`
+  Su operando se refiere a el contador del bucle. Sale de la línea 8 del programa.
+  [empieza en el byte: 11]
+  [ocupa: 3 B]
+marco-0: Marco 1 = `principal`
+  Es el de la función que se está ejecutando.
+  [sigue por el byte: 11]
+  [empieza en el lugar: 1]
+  apunta -> instruccion: Es la que va a ejecutar ahora.
+    hueco-0: La función que se ejecuta, en el lugar 0 = `fn principal`
+      Quien llama deja aquí la función, debajo de los argumentos. Al volver, el resultado ocupa su sitio.
+    hueco-1: Variable `c`, en el lugar 1 = `fn`
+      Se quedó en la pila al declararla. Su sitio no cambia mientras dure su bloque.
+      apunta -> celda-0: La función usa una variable de fuera, y está en esa celda.
+    hueco-2: El contador del bucle, en el lugar 2 = `0`
+      Se quedó en la pila al declararla. Su sitio no cambia mientras dure su bloque.
+    hueco-3: El límite del bucle, en el lugar 3 = `2`
+      Se quedó en la pila al declararla. Su sitio no cambia mientras dure su bloque.
+celda-0: Celda 1 = `0`
+  Está cerrada: la variable ya no está en la pila, y su valor vive aquí.
+
+--- Tras el paso 40
+presupuesto: Presupuesto = 4 de 1000000
+  Cada llamada a una función y cada vuelta de un `para` gastan una unidad. El anfitrión da el presupuesto entero en cada llamada que hace.
+  [quedan: 999996]
+  [niveles abiertos: 11]
+salida: Salida = 0 líneas
+  Lo que el programa ha escrito hasta ahora con `escribe`. Si después falla, no se borra.
+instruccion: La instrucción que toca = `SUMA_E`
+  No lleva nada más que su número. Sale de la línea 8 del programa.
+  [empieza en el byte: 68]
+  [ocupa: 1 B]
+marco-0: Marco 1 = `principal`
+  Es el de la función que se está ejecutando.
+  [sigue por el byte: 68]
+  [empieza en el lugar: 1]
+  apunta -> instruccion: Es la que va a ejecutar ahora.
+    hueco-0: La función que se ejecuta, en el lugar 0 = `fn principal`
+      Quien llama deja aquí la función, debajo de los argumentos. Al volver, el resultado ocupa su sitio.
+    hueco-1: Variable `c`, en el lugar 1 = `fn`
+      Se quedó en la pila al declararla. Su sitio no cambia mientras dure su bloque.
+      apunta -> celda-0: La función usa una variable de fuera, y está en esa celda.
+    hueco-2: El contador del bucle, en el lugar 2 = `0`
+      Se quedó en la pila al declararla. Su sitio no cambia mientras dure su bloque.
+    hueco-3: El límite del bucle, en el lugar 3 = `2`
+      Se quedó en la pila al declararla. Su sitio no cambia mientras dure su bloque.
+    hueco-4: Valor de paso, en el lugar 4 = `0`
+      Una operación lo ha dejado aquí, y la que lo necesite lo sacará.
+    hueco-5: Valor de paso, en el lugar 5 = `1`
+      Una operación lo ha dejado aquí, y la que lo necesite lo sacará.
+celda-0: Celda 1 = `2`
+  Está cerrada: la variable ya no está en la pila, y su valor vive aquí.
+
+--- Tras el paso -1
+presupuesto: Presupuesto = 0 de 1000000
+  Cada llamada a una función y cada vuelta de un `para` gastan una unidad. El anfitrión da el presupuesto entero en cada llamada que hace.
+  [quedan: 1000000]
+  [niveles abiertos: 0]
+salida: Salida = 1 línea
+  Lo que el programa ha escrito hasta ahora con `escribe`. Si después falla, no se borra.
+    salida-1: Línea 1 = `4`
+      Cada llamada a `escribe` añade una línea.
+pila: La pila = vacía
+  Aquí se dejan los valores y de aquí los sacan las operaciones. Ahora no hay ninguna función en marcha.
+celda-0: Celda 1 = `4`
+  Está cerrada: la variable ya no está en la pila, y su valor vive aquí.

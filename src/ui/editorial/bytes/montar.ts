@@ -236,7 +236,7 @@ export function montar(figura: HTMLElement): void {
   /** Dónde se tocó por última vez. Si al tocar se mueven los bytes, lo que quede debajo no se ha señalado. */
   let tocado: { readonly x: number; readonly y: number } | null = null;
   const senalar = (evento: PointerEvent) => {
-    if (tocado !== null && tocado.x === evento.clientX && tocado.y === evento.clientY) return;
+    if (tocado?.x === evento.clientX && tocado.y === evento.clientY) return;
     tocado = null;
     const objetivo = evento.target instanceof Element ? evento.target : null;
     // Fuera de las casillas se sigue leyendo la última que se tocó, menos encima de las palabras que tapa.

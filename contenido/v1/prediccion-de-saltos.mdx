@@ -77,7 +77,7 @@ El cauce de cinco etapas de <C id="segmentacion" /> ya tenía este problema. Un 
 
 En un procesador de verdad, desde que se busca una instrucción hasta que se ejecuta hay bastante más camino. <Epi c="implementacion">En un núcleo Zen 4, equivocarse con un salto cuesta entre 11 y 18 ciclos, y lo más corriente son 13</Epi> <F id="amd-2023-sog-zen4-57647" en="§2.8, p. 21" />. Y no se pierde una instrucción por ciclo, porque ese núcleo puede poner en marcha seis <F id="amd-2023-sog-zen4-57647" en="§2.9.8, p. 31" />. En trece ciclos caben hasta 78.
 
-Esperar a saberlo costaría más o menos lo mismo, solo que en todos los saltos. Dan Luu hace la cuenta en una charla de 2017 con un procesador inventado y números redondos. Una de cada cinco instrucciones es un salto. Las demás cuestan un ciclo, y un salto que no se ha adivinado cuesta 20. De media, cada instrucción sale a 0,8 · 1 + 0,2 · 20 = 4,8 ciclos <F id="danluu-2017-branch-prediction" en="introducción" />. El cauce estaba pensado para terminar una por ciclo, y los saltos solos lo dejan casi cinco veces más lento.
+Esperar a saberlo costaría más o menos lo mismo, solo que en todos los saltos. En <C id="segmentacion" /> contamos un salto por cada cinco instrucciones y dos ciclos perdidos en cada uno, y el CPI pasaba de 1 a 1,4. Con los trece ciclos de un Zen 4 pasaría a 1 + 0,2 · 13 = 3,6. Para comparar predictores vamos a usar las cifras redondas de una charla de Dan Luu, un ciclo por instrucción y veinte por cada salto que no se ha adivinado <F id="danluu-2017-branch-prediction" en="introducción" />. Con ellas y sin predictor, cada instrucción sale a 0,8 · 1 + 0,2 · 20 = 4,8 ciclos.
 
 Si se adivinan todos, vuelve a ser un ciclo por instrucción. Entre los dos extremos manda la proporción de fallos, y se puede poner en una fórmula. Un salto fallado cuesta 20 ciclos donde uno acertado cuesta 1, así que lo que se pierde en cada fallo son 19:
 
@@ -195,7 +195,7 @@ El contador no puede verlo porque solo mira su propio salto. Hace falta recordar
 
 ¿Cómo se usa? Para elegir contador. En vez de un contador por salto hay uno por cada combinación de salto y de historia. El segundo `if` tiene ahora un contador para cuando el anterior se ha tomado y otro para cuando no, y cada uno de los dos ve siempre lo mismo. Un predictor de este tipo es el que propusieron Tse-Yu Yeh y Yale Patt en 1991 <F id="mutlu-eth-2022-lec18-branch-prediction" en="pp. 30 a 35" />.
 
-Falta encajar dos cosas en el número de la entrada, la dirección del salto y la historia. Si pones una detrás de otra, los bits que das a la historia se los quitas a la dirección. En 1993, Scott McFarling propuso mezclarlas con un XOR, y llamó *gshare* al predictor <F id="mutlu-eth-2022-lec18-branch-prediction" en="p. 40" />.
+Falta decidir en qué casilla está el contador de cada combinación. Con 1024 casillas hay diez bits para elegir una. Si cuatro son de la historia, a la dirección le quedan seis, y dos saltos que estén a 64 bytes uno de otro comparten contador cuando la historia es la misma. En 1993, Scott McFarling propuso no repartirlos. Haces un XOR de la dirección con la historia y usas los diez bits que salen. A su predictor lo llamó *gshare* <F id="mutlu-eth-2022-lec18-branch-prediction" en="p. 40" />.
 
 <Codigo ejemplo="prediccion-de-saltos/predictores" archivo="predictores.c" region="indices" />
 
@@ -268,11 +268,11 @@ El error de quien mide es fácil de cometer. Escribes la prueba con un array peq
 
 La historia global también estorba. Imagina un salto que alterna SNSN dentro de un bucle en el que hay otros cinco saltos, todos caprichosos. En la historia global, su último resultado está mezclado con los de los demás, y hay tantas combinaciones que ninguna se repite lo bastante para aprender. Un predictor con historia **local**, que guarda por separado los últimos resultados de cada salto, acabaría acertándolo siempre. A cambio, ese no vería que un `if` contesta lo contrario que el anterior.
 
-Cada uno es bueno en lo que el otro no ve, así que se ponen los dos. Falta decidir a quién se hace caso, y para eso hay otra tabla de contadores saturados de dos bits, indexada igual que las demás. Aquí el contador no dice sí o no. Dice «el de la historia local» o «el de la historia global», y se mueve hacia el que acierta cuando los dos no están de acuerdo <F id="danluu-2017-branch-prediction" en="«Hybrid»" />. Un predictor que elige entre predictores se llama **híbrido** o de torneo.
+Se pueden poner los dos y que un tercero decida a cuál se hace caso en cada salto. Ese árbitro también es un contador de 0 a 3 <F id="danluu-2017-branch-prediction" en="«Hybrid»" />. Si acierta el de historia local y falla el otro, sube uno. Si es al revés, baja uno. Si los dos aciertan o fallan juntos, se queda como está. Con 2 o 3 se escucha al local. El salto que alterna acabaría con su árbitro en 3, y el segundo de los `if` contrarios, con el suyo en 0. Un predictor que elige entre predictores se llama **híbrido** o de torneo.
 
 El Alpha 21264, de 1998, llevaba uno. Su parte local guardaba diez resultados de cada uno de 1024 saltos, y la global, los últimos doce de todo el programa <F id="danluu-2017-branch-prediction" en="«Hybrid»" />. Equivocarse le costaba siete ciclos como poco, y lo normal eran más de once <F id="mutlu-eth-2022-lec18-branch-prediction" en="p. 54" />.
 
-Con los porcentajes orientativos de Dan Luu se ve lo que ha ido dando cada idea. Usa el mismo procesador inventado, con uno de cada cinco saltos y 20 ciclos por fallo:
+Dan Luu da en su charla un porcentaje de aciertos orientativo para cada idea. Con ellos y la fórmula de antes se ve cuánto ha dado cada una:
 
 | Qué recuerda el predictor | Acierta | Ciclos por instrucción |
 | --- | --- | --- |
@@ -283,7 +283,7 @@ Con los porcentajes orientativos de Dan Luu se ve lo que ha ido dando cada idea.
 | La historia de todos, con gshare | 94 % | 1,23 |
 | Dos predictores y un árbitro | 96 % | 1,15 |
 
-Fuente: <F id="danluu-2017-branch-prediction" en="la cuenta con la que acaba cada apartado" />. Son números de ejemplo para comparar entre sí. Los de verdad dependen del programa y del tamaño de las tablas.
+Fuente de los porcentajes: <F id="danluu-2017-branch-prediction" en="la cuenta con la que acaba cada apartado" />. Son números redondos para comparar entre sí. Los de verdad dependen del programa y del tamaño de las tablas.
 
 ## Varias tablas, y cada una mira más atrás
 
@@ -295,15 +295,17 @@ El problema es que cada bit de historia duplica las combinaciones. Un salto que 
 
 En 2006, André Seznec y Pierre Michaud publicaron una solución que sigue en uso, <Hito id="ms-2006-tage-branch-prediction">TAGE</Hito>. Hay varias tablas, y cada una se consulta con una cantidad distinta de historia. La primera no usa ninguna y es la de siempre, con un contador de dos bits por salto. La siguiente usa la dirección y los dos últimos resultados, la otra los cuatro últimos, y así hasta la más larga. Se consultan todas a la vez.
 
-¿Y a cuál se hace caso? En las tablas con historia, cada entrada lleva además del contador una **etiqueta**, unos bits que resumen de qué salto y de qué historia se apuntó aquello. Si al consultarla la etiqueta no coincide, la tabla no opina. Manda la que coincide con la historia más larga <F id="seznec-michaud-2006-tage" en="§3.2.1, p. 5" />. Ella ha visto esta misma situación con más detalle que ninguna.
+Como cada una mira una cantidad distinta de historia, pueden decir cosas distintas. Vuelve al bucle de diez vueltas, en el momento de salir. Los dos, los cuatro y los ocho últimos resultados son todos S, y también lo eran en la vuelta anterior, cuando tocaba seguir. Los dieciséis últimos llegan hasta la salida de la vez pasada, y con ella dentro ya no se confunden. La tabla de dieciséis es la primera que puede saberlo.
 
-Así cada salto acaba usando la historia que necesita. Al principio todo se predice con la tabla sin historia. Cuando falla, se estrena una entrada en una tabla que mire un poco más atrás, y solo si vuelve a fallar se busca otra más larga <F id="seznec-michaud-2006-tage" en="§3.2.2, p. 7" />. A los saltos fáciles les basta con la primera, y no gastan sitio en las demás.
+Llegar a ella cuesta unos cuantos fallos. La primera vez contesta la tabla sin historia, que dice S y falla. Se estrena entonces una entrada en una tabla que mire más atrás, por ejemplo la de dos, que apunta «detrás de SS toca N». En cuanto el bucle vuelve a empezar, esa entrada también falla, y se estrena otra más larga <F id="seznec-michaud-2006-tage" en="§3.2.2, p. 7" />. Cuando le toca a la de dieciséis se acaban los fallos. Un salto que siempre hace lo mismo apenas falla con la primera, así que no gasta sitio en las demás.
+
+Cada entrada de las tablas con historia lleva una **etiqueta**, unos bits que resumen de qué salto y de qué historia se apuntó. Si al consultarla no coincide, lo que hay ahí es de otro y no cuenta. De las que sí coinciden, manda la de historia más larga <F id="seznec-michaud-2006-tage" en="§3.2.1, p. 5" />.
 
 Falta decidir cuánto mira cada tabla. Se usa una progresión geométrica, en la que cada longitud es la anterior multiplicada por un número fijo:
 
 <Ecuacion id="ec-historias-geometricas" />
 
-Con el doble cada vez, siete tablas llegan a 128 resultados. Es el ejemplo que ponen los autores, 0, 2, 4, 8, 16, 32, 64 y 128, y dicen que la fórmula exacta da igual mientras tenga esa forma <F id="seznec-michaud-2006-tage" en="§3.1, p. 5" />. Hay muchas tablas de historia corta, que es la que casi todos necesitan, y una llega lejísimos. El nombre lo cuenta entero, *TAgged GEometric history length*, historias de longitud geométrica con etiqueta.
+Con el doble cada vez, siete tablas llegan a 128 resultados, y es el ejemplo que ponen los autores <F id="seznec-michaud-2006-tage" en="§3.1, p. 5" />. Si se repartieran a distancias iguales, la primera tendría que mirar ya 18, y a un salto que solo depende del anterior le tocaría aprenderse un montón de casos que para él son el mismo. Con el doble, tres de las siete se quedan en 8 o menos. El nombre lo cuenta entero, *TAgged GEometric history length*, historias de longitud geométrica con etiqueta.
 
 En el laboratorio, un TAGE pequeño se enfrenta a un bucle de diez vueltas. El rival solo mira cuatro resultados, y desde ahí todas las vueltas del medio son iguales.
 
@@ -315,15 +317,15 @@ Las cuentas del artículo se dan en fallos por cada mil instrucciones, y no por 
 
 <Desarrolla tema="perceptrones" />
 
-Hay otra forma de aprovechar una historia larga sin que las combinaciones se disparen. En lugar de un contador para cada combinación, se guarda un número para cada **posición** de la historia, que dice cuánto pesa ese resultado en la decisión. Un peso grande y positivo quiere decir «cuando aquel se toma, este también». Uno negativo, «cuando aquel se toma, este no». Uno cercano a cero, que no tienen nada que ver.
+Vuelve a los dos `if` contrarios. Para acertar el segundo no hace falta ninguna tabla de casos. Basta con mirar lo que hizo el primero y decir lo contrario, y eso cabe en un número. Cuenta +1 cuando el primero se toma y −1 cuando no, y multiplícalo por −2. Si se tomó sale −2, y un resultado negativo quiere decir que no. Si no se tomó sale 2, que quiere decir que sí.
 
-Para apostar se hace una suma. Cada resultado de la historia vale +1 si se tomó y −1 si no, y se multiplica por su peso. Se añade un peso suelto, *w*₀, que recoge lo que hace el salto sin mirar a nadie. Si el total sale positivo, se apuesta que sí. Con dos resultados de historia queda así:
+Con una historia más larga se hace lo mismo con cada resultado. Todos tienen su número, que se llama **peso**, y al final se suman los productos. Los resultados que no tienen nada que ver acaban con un peso cercano a cero, y casi no cuentan. Queda un caso suelto, el del salto que hace casi siempre lo mismo pase lo que pase con los demás. Para ese hay un peso más, *w*₀, que se suma sin multiplicarlo por nada. Con dos resultados de historia queda así:
 
 <Ecuacion id="ec-perceptron" />
 
 A esto se le llama **perceptrón**. El nombre viene de un modelo de neurona que Frank Rosenblatt explicó en un libro de 1962, y Daniel Jiménez y Calvin Lin lo propusieron para predecir saltos en 2001 <F id="mutlu-eth-2022-lec18-branch-prediction" en="pp. 61 y 62" />.
 
-Aprende con una regla de una línea. Cuando se equivoca, o cuando acierta por muy poco, a cada peso se le suma 1 si su resultado coincidió con lo que ha hecho el salto y se le resta 1 si no. Al suelto se le suma cuando el salto se ha tomado y se le resta cuando no <F id="mutlu-eth-2022-lec18-branch-prediction" en="p. 63" />. Sigue a los dos `if` contrarios, con todos los pesos a cero y un solo resultado de historia:
+Los pesos se corrigen después de cada salto, si se ha fallado o si la suma ha salido cerca de cero. Cada resultado de la historia que ha hecho lo mismo que el salto gana 1, y el que ha hecho lo contrario pierde 1. El suelto gana 1 si el salto se ha tomado y lo pierde si no <F id="mutlu-eth-2022-lec18-branch-prediction" en="p. 63" />. Sigue a los dos `if` contrarios, con todos los pesos a cero y un solo resultado de historia:
 
 | Lo que hizo el primero | *w*₀ | *w*₁ | Suma | Apuesta | Lo que hace el segundo | Pesos después |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -368,7 +370,7 @@ La lámina junta las piezas que han ido saliendo, puestas como están en la part
 
 <Lamina id="lam-predictor-de-saltos" recorrido="un-salto-conocido" />
 
-La tabla tiene un tamaño, y un programa grande puede tener más saltos de los que caben. <Epi c="implementacion">En un Zen 4 hay dos niveles, uno pequeño y otro grande. En el primero caben 1536 entradas, y cuando el salto está ahí no se pierde ningún ciclo. En el segundo caben 7680, y corregir con él la apuesta del primero cuesta tres</Epi> <F id="amd-2023-sog-zen4-57647" en="§2.8.1.2, p. 22" />.
+La tabla tiene un tamaño, y un programa grande puede tener más saltos de los que caben. <Epi c="implementacion">En un Zen 4 hay dos niveles, uno pequeño y otro grande. En el primero caben 1536 entradas, y un salto que esté ahí y lleve su destino escrito no pierde ningún ciclo. En el segundo caben 7680, y corregir con él la apuesta del primero cuesta tres</Epi> <F id="amd-2023-sog-zen4-57647" en="§2.8.1.2, p. 22" />.
 
 Eso se puede medir desde un programa. Escribimos una fila de `jmp`, cada uno al siguiente, y la recorremos entera muchas veces. No hay nada que decidir, así que lo único que puede fallar es la tabla.
 

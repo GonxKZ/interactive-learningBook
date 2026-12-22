@@ -1,0 +1,55 @@
+{
+  "id": "rx-reservar-comprometer-residir",
+  "titulo": "Reservar, comprometer, tocar y soltar",
+  "archivo": "cuatro.c",
+  "capas": [
+    { "id": "ir-o2", "genera": "llvm-ir", "compilador": "clang", "opciones": "-std=gnu23 -O2" },
+    { "id": "x86-o2", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=gnu23 -O2" }
+  ],
+  "explicadas": [
+    {
+      "id": "cuentas-de-linux",
+      "explica": "maquina",
+      "variante": "Linux, lo que apunta en cada paso",
+      "categoria": "implementacion",
+      "cita": {
+        "recurso": "03-especificacion-2025-kdoc-mm_overcommit_accounting",
+        "lugar": "«How It Works»"
+      },
+      "lineas": [
+        {
+          "texto": "Una región más en la lista, sin permisos. Suben las direcciones reservadas en 1 MiB y nada más.",
+          "en": "mmap(NULL, UN_MIB, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0)"
+        },
+        {
+          "texto": "La región pasa a poder escribirse y es privada, así que cuenta entera como prometida. La memoria comprometida sube 1 MiB, y las tablas siguen vacías.",
+          "en": "mprotect(p, UN_MIB, PROT_READ | PROT_WRITE);",
+          "sigueEn": ["termino:memoria-comprometida"]
+        },
+        {
+          "texto": "Un fallo de página y un marco. La memoria residente sube 4 KiB, y las otras dos cuentas no se mueven.",
+          "en": "p[0] = 1;",
+          "sigueEn": ["termino:memoria-residente"]
+        },
+        {
+          "texto": "Se borra la entrada de la tabla y el marco queda libre. La región sigue igual, y lo prometido también.",
+          "en": "madvise(p, UN_MIB, MADV_DONTNEED);"
+        }
+      ]
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86-o2",
+      "de": "mmap(NULL, UN_MIB, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0)",
+      "contiene": "34",
+      "texto": "Las dos opciones ya son un número, 2 más 32. El tamaño es otro, 1048576. Pedir mil veces más solo cambiaría esa constante."
+    },
+    {
+      "capa": "x86-o2",
+      "de": "p[0] = 1;",
+      "contiene": "movb",
+      "texto": "Está entre dos llamadas y parece lo más barato de la función. Es lo único que gasta memoria."
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "formas-de-llegar-a-un-objeto/estrella",
+  "huella": "ece5a4f7e9febc589a0ec2db45697c49bdc55750f34d13a2c7a43daf940cf67c",
+  "huellas": {
+    "manifiesto": "42b46ace0788c542acad69932c30b307298fc0b171a5702e65ed12ca56816afc",
+    "archivos": [
+      {
+        "nombre": "estrella.c",
+        "huella": "3b3b55d37842286115234a065f43af265e4559dbad41e62e361120bf05cb905a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T08:03:45.490Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra estrella.c -o estrella && ./estrella",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x = 50, y = 1\n",
+      "errores": ""
+    }
+  ]
+}

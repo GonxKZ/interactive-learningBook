@@ -106,6 +106,139 @@ describe('la lista la puede cambiar el lector', () => {
   });
 });
 
+describe('lo que se lee en cada pieza', () => {
+  const con = (configuracion: Configuracion, turnos: number): Estado => {
+    let estado = motor.iniciar(configuracion);
+    for (let i = 0; i < turnos; i += 1) ({ estado } = motor.reducir(estado, turno));
+    return estado;
+  };
+  const DOS: Configuracion = { ...SEGUIDO, tubos: 2 };
+
+  it('con un tubo, por él pasan órdenes y datos', () => {
+    const inicial = motor.iniciar(BUCLE);
+    expect(motor.piezas(inicial)).toEqual([
+      'procesador',
+      'tubo',
+      'memoria',
+      'cuenta-ordenes',
+      'cuenta-direcciones',
+      'cuenta-datos',
+    ]);
+    expect(motor.examinar(inicial, 'tubo')).toMatchObject({
+      nombre: 'El tubo',
+      valor: 'vacío',
+      explicacion: 'Por aquí no ha pasado nada en este turno.',
+      relaciones: [{ hacia: 'procesador' }, { hacia: 'memoria' }],
+    });
+    expect(motor.examinar(con(BUCLE, 2), 'tubo')).toMatchObject({
+      valor: '5',
+      explicacion: 'De la celda 10 viene 5, un número de la cuenta.',
+    });
+    expect(motor.examinar(inicial, 'tubo-de-datos')).toBeNull();
+    expect(motor.examinar(inicial, 'nada')).toBeNull();
+  });
+
+  it('con dos, cada uno lleva lo suyo', () => {
+    const estado = con(DOS, 2);
+    expect(motor.piezas(estado).slice(0, 5)).toEqual([
+      'procesador',
+      'tubo-de-ordenes',
+      'memoria-de-ordenes',
+      'tubo-de-datos',
+      'memoria-de-datos',
+    ]);
+    expect(motor.examinar(estado, 'tubo-de-ordenes')).toMatchObject({
+      nombre: 'Tubo de órdenes',
+      valor: '59',
+      relaciones: [{ hacia: 'procesador' }],
+    });
+    expect(motor.examinar(estado, 'tubo-de-datos')).toMatchObject({
+      nombre: 'Tubo de datos',
+      valor: '5',
+      relaciones: [{ hacia: 'procesador' }, { hacia: 'memoria-de-datos' }],
+    });
+    expect(motor.examinar(estado, 'memoria-de-ordenes')?.valor).toBe(
+      'LOAD 10, ADD 11, ADD 12, ADD 13, ADD 14, STORE 9, HALT, HALT, HALT, HALT',
+    );
+    expect(motor.examinar(estado, 'memoria')).toBeNull();
+  });
+
+  it('la memoria, el procesador y las cuentas dicen cómo van', () => {
+    const fin = hastaPararse(BUCLE);
+    expect(motor.examinar(fin, 'memoria')).toMatchObject({
+      nombre: 'Memoria',
+      valor: '31 111 57 41 16 56 32 80 1 15 5 3 1 4 2 0',
+      explicacion: 'La suma está en la celda 9 y ahora vale 15.',
+    });
+    expect(motor.examinar(hastaPararse(DOS), 'memoria-de-datos')?.nombre).toBe('Memoria de datos');
+    expect(motor.examinar(fin, 'procesador')?.valor).toBe('parado');
+    expect(motor.examinar(con(BUCLE, 2), 'procesador')).toMatchObject({
+      valor: 'LOAD 10',
+      explicacion: 'Va por la orden LOAD 10 y tiene 5 en el acumulador.',
+    });
+    expect(
+      (['cuenta-ordenes', 'cuenta-direcciones', 'cuenta-datos'] as const).map((id) => {
+        const pieza = motor.examinar(fin, id);
+        return [pieza?.nombre, pieza?.valor];
+      }),
+    ).toEqual([
+      ['Órdenes', '43'],
+      ['Para saber dónde mirar', '15'],
+      ['Números de la cuenta', '16'],
+    ]);
+  });
+
+  it('en cada turno señala lo que ha cambiado', () => {
+    const { sucesos } = motor.reducir(motor.iniciar(BUCLE), turno);
+    expect(sucesos.flatMap((suceso) => motor.narrar(suceso).piezas ?? [])).toEqual([
+      'procesador',
+      'tubo',
+      'cuenta-ordenes',
+    ]);
+  });
+});
+
+describe('lo que dicen los botones y el final', () => {
+  it('describe cada acción y el momento', () => {
+    const inicial = motor.iniciar(BUCLE);
+    expect(motor.describir(turno, inicial)).toBe('Un turno del tubo');
+    expect(motor.describir({ tipo: 'lista', lista: [1, 2] }, inicial)).toBe('Prueba con la lista 1, 2');
+    expect(motor.describir({ tipo: 'lista', lista: [] }, inicial)).toBe('Prueba con una lista vacía');
+    expect(motor.reloj?.describir(3)).toBe('turno 3');
+    const { sucesos } = motor.reducir(inicial, { tipo: 'lista', lista: [1, 2] });
+    expect(sucesos.map((suceso) => motor.narrar(suceso))).toEqual([
+      { texto: 'En la memoria está ahora la lista 1, 2.', piezas: ['memoria'] },
+    ]);
+  });
+
+  it('una vez parada, por el tubo no pasa nada', () => {
+    const fin = hastaPararse(SEGUIDO);
+    const { estado, sucesos } = motor.reducir(fin, turno);
+    expect(estado).toBe(fin);
+    expect(sucesos.map((suceso) => motor.narrar(suceso).texto)).toEqual([
+      'La máquina está parada y por el tubo no pasa nada.',
+    ]);
+  });
+});
+
+describe('las comprobaciones que vigilan el motor', () => {
+  const seCumplen = (estado: Estado): readonly boolean[] =>
+    motor.invariantes.map(({ seCumple }) => seCumple(estado));
+
+  it('protestan si las cuentas no cuadran con los viajes o con los turnos', () => {
+    const uno = hastaPararse(SEGUIDO);
+    const dos = hastaPararse({ ...SEGUIDO, tubos: 2 });
+    expect([seCumplen(uno), seCumplen(dos)]).toEqual([
+      [true, true],
+      [true, true],
+    ]);
+    expect(seCumplen({ ...uno, cuenta: { ...uno.cuenta, datos: 5 } })).toEqual([false, false]);
+    expect(seCumplen({ ...uno, turnos: 14 })).toEqual([true, false]);
+    expect(seCumplen({ ...dos, turnos: 6 })).toEqual([true, false]);
+    expect(seCumplen({ ...dos, turnos: 9 })).toEqual([true, true]);
+  });
+});
+
 describe('las escenas contestan lo que cuenta el capítulo', () => {
   it.each([
     ['el-bucle', '74'],

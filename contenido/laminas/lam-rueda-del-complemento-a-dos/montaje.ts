@@ -216,7 +216,6 @@ function marcaDeLaRueda(marca: number, { avance, doblada }: EstadoDeLaRueda): re
   const bits = marca.toString(2).padStart(4, '0');
   const suya = {
     pieza: marca === MARCAS / 2 ? 'menos-ocho' : 'patron',
-    ejemplar: bits,
     forma: 'caja',
     material: 'papel',
     aparte: [0, 0.5, 0],
@@ -251,7 +250,6 @@ function marcaDeLaRueda(marca: number, { avance, doblada }: EstadoDeLaRueda): re
     {
       id: `vale-${bits}`,
       pieza: 'con-signo',
-      ejemplar: bits,
       forma: 'caja',
       en: sitioDe(marca, 'dentro', doblada),
       mide: [0.68, 0.09, 0.5],

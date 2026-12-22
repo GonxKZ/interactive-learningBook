@@ -47,6 +47,32 @@ for (const ancho of [320, 390, 516, 1024]) {
   });
 }
 
+test('lo que no cabe en la leyenda sigue a la vuelta, y la lámina no crece', async ({ page }) => {
+  await abrir(page, 320);
+  const uno = banco(page, 2);
+  const alto = await altoDe(uno);
+  // Con números así de largos, el último relato ocupa más renglones que ninguno de los de la historia del libro.
+  await uno.getByLabel('Lo que suma').fill('999999999999');
+  await boton(uno, 'Empezar con esto').click();
+  await tiraDe(uno).press('End');
+  const relato = uno.locator('.banco__relatos .hueco__caras');
+  /** En qué cara está lo último que se lee, contando desde la que se ve. */
+  const dondeAcaba = () =>
+    relato.evaluate((caras) => {
+      const renglones = [...(caras.querySelector('.banco__cierre')?.getClientRects() ?? [])];
+      return Math.floor(((renglones.at(-1)?.x ?? 0) - caras.getBoundingClientRect().x) / caras.clientWidth);
+    });
+  expect(await dondeAcaba()).toBe(1);
+  await boton(uno, 'Sigue a la vuelta').click();
+  await expect.poll(dondeAcaba).toBe(0);
+  await expect(boton(uno, 'Vuelve al principio')).toBeFocused();
+  // Si lo siguiente cabe, el botón se va y el teclado sigue en la lámina.
+  await page.keyboard.press(',');
+  await expect(boton(uno, 'Vuelve al principio')).toHaveCount(0);
+  await expect(relato).toBeFocused();
+  expect(await altoDe(uno)).toBe(alto);
+});
+
 test('arrastrar un ajuste se deshace de una vez', async ({ page }) => {
   await abrir(page, 548);
   const libre = banco(page, 2);

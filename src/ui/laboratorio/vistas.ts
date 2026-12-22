@@ -16,6 +16,10 @@ const VISTAS = import.meta.glob<{ readonly default: VistaRegistrada }>([
 export const carpetasDe = (id: IdMotor): readonly string[] =>
   ['instrumentos', 'laboratorios', 'laboratorio/_muestra'].map((lugar) => `/src/ui/${lugar}/${id}`);
 
+/** Todas las que ya tienen dibujo. Las carga enteras: es para las pruebas que recorren las láminas. */
+export const cargarTodas = (): Promise<readonly VistaRegistrada[]> =>
+  Promise.all(Object.values(VISTAS).map(async (cargar) => (await cargar()).default));
+
 /** La vista de una mesa, o `null` si todavía no tiene. */
 export async function cargarVista(id: IdMotor): Promise<VistaRegistrada | null> {
   const cargar = carpetasDe(id)

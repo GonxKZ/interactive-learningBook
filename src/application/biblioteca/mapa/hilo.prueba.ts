@@ -8,6 +8,7 @@ const momento = (k: number, obras: readonly number[] = [k]): Momento => ({
   id: `ms-${k}`,
   anio: 1936 + k,
   titulo: `Momento ${k}`,
+  asunto: 'Asunto',
   obras,
   capitulo: null,
 });
@@ -15,6 +16,7 @@ const va = (desde: number, hacia: number): Respuesta => ({ desde, hacia, porQue:
 const grafo = (cuantos: number, ...respuestas: readonly Respuesta[]): Respuestas => ({
   momentos: Array.from({ length: cuantos }, (_, k) => momento(k)),
   respuestas,
+  sucesiones: [],
 });
 const paradas = (pasos: readonly Paso[]): readonly number[] => pasos.map((paso) => paso.momento);
 
@@ -82,6 +84,7 @@ describe('el hilo de una obra', () => {
   const datos: Respuestas = {
     momentos: [momento(0, [7]), momento(1, [8]), momento(2, [7, 9]), momento(3, [8])],
     respuestas: [va(0, 1), va(1, 3)],
+    sucesiones: [],
   };
   const hilos = prepararHilos(datos);
 

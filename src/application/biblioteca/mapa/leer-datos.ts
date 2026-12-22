@@ -7,7 +7,7 @@ import type { NumeroDeVolumen } from '#dominio/compartido/identificadores.ts';
 import type { CatalogoCompacto } from '../catalogo.ts';
 import { esEntero, esLugarEntre, esObjeto, esTexto, listaDe } from '../leer-json.ts';
 import type { CapituloDelMapa, CarpetaDelMapa, DatosDelMapa, Pareja } from './datos.ts';
-import type { Momento, Respuesta } from './respuestas.ts';
+import type { Momento, Respuesta, Sucesion } from './respuestas.ts';
 
 const esVolumen = (valor: unknown): valor is NumeroDeVolumen => VOLUMENES.some((numero) => numero === valor);
 
@@ -31,6 +31,7 @@ export function leerDatosDelMapa(valor: unknown, catalogo: CatalogoCompacto): Da
     esIdHito(uno['id']) &&
     esEntero(uno['anio']) &&
     esTexto(uno['titulo']) &&
+    esTexto(uno['asunto']) &&
     sonObras(uno['obras']) &&
     (uno['capitulo'] === null || esTexto(uno['capitulo']));
 
@@ -51,14 +52,16 @@ export function leerDatosDelMapa(valor: unknown, catalogo: CatalogoCompacto): Da
     return null;
   }
   const esMomentoDeLaLista = esLugarEntre(momentos.length);
-  // Una respuesta va siempre a un momento posterior: si no, seguir el hilo podría no acabar nunca.
-  const esRespuesta = (uno: unknown): uno is Respuesta =>
+  // Todas van a un momento posterior: si no, seguir el hilo podría no acabar nunca.
+  const esSucesion = (uno: unknown): uno is Sucesion =>
     esObjeto(uno) &&
     esMomentoDeLaLista(uno['desde']) &&
     esMomentoDeLaLista(uno['hacia']) &&
-    uno['desde'] < uno['hacia'] &&
-    esTexto(uno['porQue']);
+    uno['desde'] < uno['hacia'];
+  const esRespuesta = (uno: unknown): uno is Respuesta =>
+    esSucesion(uno) && 'porQue' in uno && esTexto(uno.porQue);
   const respuestas = listaDe(valor['respuestas'], esRespuesta);
-  if (respuestas === null) return null;
-  return { carpetas, capitulos, momentos, respuestas, antes, relacionadas };
+  const sucesiones = listaDe(valor['sucesiones'], esSucesion);
+  if (respuestas === null || sucesiones === null) return null;
+  return { carpetas, capitulos, momentos, respuestas, sucesiones, antes, relacionadas };
 }

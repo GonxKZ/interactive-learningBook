@@ -3,6 +3,7 @@ import type { IdArista } from '#dominio/compartido/identificadores.ts';
 import { planificar } from '#dominio/curriculo/capitulo.ts';
 import type { PlanDeVolumen } from '#dominio/curriculo/capitulo.ts';
 import type { Arista, Hito } from '#dominio/hipergrafo/hipergrafo.ts';
+import { componer } from '#dominio/hipergrafo/textos.ts';
 import { carpeta, hipergrafo, obra } from '../../_pruebas/obras.ts';
 
 const SILICIO = '01_fundamentos_calculo_y_maquina';
@@ -31,6 +32,12 @@ export const responde = (id: Arista['id'], desde: Hito['id'], hacia: Hito['id'])
   desde,
   hacia,
   porQue: 'x',
+});
+
+/** Como los que añade el programa: el mismo tipo que una respuesta, y un texto pegado de los dos hitos. */
+export const sigue = (id: Arista['id'], desde: Hito['id'], hacia: Hito['id']): Arista => ({
+  ...responde(id, desde, hacia),
+  porQue: componer('Arco', 'Límite.', 'Mecanismo.'),
 });
 
 const capitulo = (
@@ -108,6 +115,8 @@ export const BIBLIOTECA = (() => {
         responde('e-2', 'ms-edvac', 'ms-relojes'),
         responde('e-3', 'ms-relojes', 'ms-suelto'),
         responde('e-4', 'ms-relojes', 'ms-calculo'),
+        sigue('e-7', 'ms-relojes', 'ms-suelto'),
+        sigue('e-8', 'ms-edvac', 'ms-calculo'),
       ],
     }),
   };

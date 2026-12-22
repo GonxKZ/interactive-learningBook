@@ -67,6 +67,18 @@ describe('los datos del mapa', () => {
     ]);
   });
 
+  it('ir detrás no es responder: las sucesiones van aparte, y solo hacia delante', () => {
+    expect(datos.sucesiones).toEqual([{ desde: 2, hacia: 3 }]);
+    expect(datos.momentos.map(({ asunto }) => asunto)).toEqual(['Arco', 'Arco', 'Arco', 'Arco']);
+  });
+
+  it('un vínculo compuesto por el programa no pasa por respuesta aunque alguien le escriba un porqué', () => {
+    const conTexto: typeof POR_QUE = new Map([...POR_QUE, ['e-7', 'Parece una respuesta.']]);
+    const otros = prepararDatosDelMapa(BIBLIOTECA, PLAN, catalogo, conTexto, ESCRITOS);
+    expect(otros.respuestas).toEqual(datos.respuestas);
+    expect(otros.sucesiones).toEqual(datos.sucesiones);
+  });
+
   it('las parejas van una vez, sin copias, sin obras que no existen y sin una obra consigo misma', () => {
     expect(datos.antes).toEqual([
       [obra('edvac'), obra('shannon')],
@@ -166,6 +178,10 @@ describe('leer los datos del mapa que llegan por la red', () => {
     ['una respuesta a sí misma', { ...datos, respuestas: [{ ...respuesta, desde: 1, hacia: 1 }] }],
     ['una respuesta desde un momento que no existe', { ...datos, respuestas: [{ ...respuesta, desde: -1 }] }],
     ['una respuesta a un momento que no existe', { ...datos, respuestas: [{ ...respuesta, hacia: 4 }] }],
+    ['un momento sin asunto', { ...datos, momentos: [{ ...momento, asunto: 1 }, ...otros(datos.momentos)] }],
+    ['una sucesión hacia atrás', { ...datos, sucesiones: [{ desde: 1, hacia: 0 }] }],
+    ['una sucesión que no es un objeto', { ...datos, sucesiones: [0] }],
+    ['unas sucesiones que no llegan', { ...datos, sucesiones: undefined }],
     ['una respuesta sin texto', { ...datos, respuestas: [{ ...respuesta, porQue: undefined }] }],
   ])('rechaza %s', (_, malo) => {
     expect(leerDatosDelMapa(comoLlega(malo), catalogo)).toBeNull();

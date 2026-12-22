@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { centroDe, disponer, filaDelAnio, obraEn, trazarHojas, vecina } from './disposicion.ts';
+import {
+  centroDe,
+  disponer,
+  filaDelAnio,
+  lugarEnSuAnio,
+  obraCercana,
+  obraEn,
+  trazarHojas,
+  vecina,
+} from './disposicion.ts';
 
 /*
  * Obras 0 a 6. 1938 tiene cuatro (capas 2, 0, 1 y 0), 1937 ninguna, y 1936 y 1940, una y dos.
@@ -59,6 +68,30 @@ describe('de un punto a su obra', () => {
     expect(obraEn(mapa, { x: 0, y: 1 }, 5)).toBeNull();
     expect(obraEn(mapa, { x: 0, y: -1 })).toBeNull();
     expect(obraEn(mapa, { x: 0, y: 5 })).toBeNull();
+  });
+});
+
+describe('la obra más cercana al dedo', () => {
+  it('prefiere la fila que toca, y si no tiene, la más próxima, primero hacia arriba', () => {
+    expect(obraCercana(mapa, { x: 0.5, y: 2.5 }, 3, 2)).toBe(1);
+    expect(obraCercana(mapa, { x: 0.5, y: 1.5 }, 3, 1)).toBe(6);
+    expect(obraCercana(mapa, { x: 0.2, y: 3.5 }, 3, 1)).toBe(1);
+  });
+
+  it('no salta más filas ni más hojas de las que se le dejan', () => {
+    expect(obraCercana(mapa, { x: 0.5, y: 1.5 }, 3, 0)).toBeNull();
+    expect(obraCercana(mapa, { x: 6, y: 2.5 }, 3, 9)).toBeNull();
+    // En 1938 cae a 0,5 hojas del borde; en 1940, a 1,5.
+    expect(obraCercana(mapa, { x: 2.5, y: 0.5 }, 1, 2)).toBe(2);
+  });
+});
+
+describe('el lugar de una obra en su año', () => {
+  it('cuenta desde uno, de izquierda a derecha', () => {
+    expect(lugarEnSuAnio(mapa, 0)).toEqual({ lugar: 1, de: 4 });
+    expect(lugarEnSuAnio(mapa, 2)).toEqual({ lugar: 4, de: 4 });
+    expect(lugarEnSuAnio(mapa, 4)).toEqual({ lugar: 1, de: 1 });
+    expect(lugarEnSuAnio(mapa, 99)).toEqual({ lugar: 0, de: 0 });
   });
 });
 

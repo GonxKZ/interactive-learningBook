@@ -7,7 +7,7 @@ import { centroDe, filaDelAnio } from './disposicion.ts';
 import type { Disposicion, Punto } from './disposicion.ts';
 import { prepararHilos } from './hilo.ts';
 import type { Hilos } from './hilo.ts';
-import type { Momento, Respuesta } from './respuestas.ts';
+import type { Momento, Respuesta, Sucesion } from './respuestas.ts';
 
 /** Dónde se marca un momento. */
 export interface Marca extends Punto {
@@ -64,12 +64,27 @@ export function prepararMapa(indice: Indice, datos: DatosDelMapa): Mapa {
   };
 }
 
-/** La curva de una respuesta, por el lado en el que está la obra que responde. */
-export function curvaDe({ marcas, disposicion }: Mapa, { desde, hacia }: Respuesta): string {
+/** La curva que une dos puntos del mapa, por el lado en el que está el segundo, el de la obra que responde. */
+export const curvaEntre = ({ disposicion }: Mapa, desde: Punto, hacia: Punto): string =>
+  trazarArco(desde, hacia, hacia.x >= 0 ? 'derecha' : 'izquierda', disposicion.ancho / 2);
+
+/** La curva de una respuesta, entre las marcas de sus dos momentos. */
+export function curvaDe(mapa: Mapa, { desde, hacia }: Respuesta): string {
+  const origen = mapa.marcas[desde];
+  const destino = mapa.marcas[hacia];
+  return origen === undefined || destino === undefined ? '' : curvaEntre(mapa, origen, destino);
+}
+
+/** Las sucesiones van más pegadas al tronco que las respuestas, para que no se confundan. */
+const HOJAS_POR_FILA_DE_UNA_SUCESION = 0.3;
+
+/** La curva de dos momentos seguidos, por el otro lado que la de una respuesta. */
+export function curvaDeSucesion({ marcas, disposicion }: Mapa, { desde, hacia }: Sucesion): string {
   const origen = marcas[desde];
   const destino = marcas[hacia];
   if (origen === undefined || destino === undefined) return '';
-  return trazarArco(origen, destino, destino.x >= 0 ? 'derecha' : 'izquierda', disposicion.ancho / 2);
+  const lado = destino.x >= 0 ? 'izquierda' : 'derecha';
+  return trazarArco(origen, destino, lado, disposicion.ancho / 2, HOJAS_POR_FILA_DE_UNA_SUCESION);
 }
 
 /** Las obras de cada volumen, para dar a cada uno su tono. Un volumen sin obras no sale. */

@@ -6,12 +6,13 @@
  * Todo va de lo más reciente a lo más antiguo, como el mapa: se baja hacia el origen.
  */
 import type { IdCapitulo, IdRecurso } from '#dominio/compartido/identificadores.ts';
+import type { Intervalo } from '#dominio/hipergrafo/hipergrafo.ts';
 import { autoresBreves } from '../fila.ts';
 import { coincide, palabrasDe, textoDeBusqueda } from '../texto.ts';
 import type { Pareja } from './datos.ts';
 import { centroDe } from './disposicion.ts';
 import type { Punto } from './disposicion.ts';
-import { hiloDeObra } from './hilo.ts';
+import { hiloDeObra, momentosDe, prepararHilos } from './hilo.ts';
 import type { Paso } from './hilo.ts';
 import type { Mapa, Marca } from './mapa.ts';
 import type { Respuesta } from './respuestas.ts';
@@ -46,7 +47,7 @@ export interface Rama {
 }
 
 export interface PasoDeFicha {
-  /** El año del momento. El de la obra puede ser otro. */
+  /** El de la obra o, si no cabe en el hilo, el del momento que documenta. */
   readonly anio: number;
   readonly obra: ObraNombrada;
   readonly marca: Marca;
@@ -55,16 +56,35 @@ export interface PasoDeFicha {
   readonly ramas: readonly Rama[];
 }
 
+/** Lo que va justo antes y justo después de un momento, en su mismo asunto. No dice que se respondieran. */
+export interface Asunto {
+  readonly nombre: string;
+  readonly antes: ObraNombrada | null;
+  readonly despues: ObraNombrada | null;
+}
+
 export interface FichaDeObra {
   readonly obra: ObraNombrada;
   /** Los pasos del hilo, si une dos momentos o más. */
   readonly pasos: readonly PasoDeFicha[];
+  /** Los asuntos de los momentos que documenta. */
+  readonly asuntos: readonly Asunto[];
   readonly capitulos: readonly UsoEnCapitulo[];
   /** Conviene leerlas antes que esta. */
   readonly antes: readonly ObraNombrada[];
   /** Esta conviene leerla antes que ellas. */
   readonly despues: readonly ObraNombrada[];
   readonly relacionadas: readonly ObraNombrada[];
+}
+
+/** Lo que se cuenta de las obras que deja un filtro. */
+export interface FichaDeSeleccion {
+  /** La cadena de respuestas más larga que hay entre ellas. */
+  readonly pasos: readonly PasoDeFicha[];
+  /** Las obras que respondieron a otra de la selección y no están en esa cadena. */
+  readonly otras: readonly ObraNombrada[];
+  /** Las respuestas entre obras de la selección, por su lugar en `datos.respuestas`. */
+  readonly respuestas: readonly number[];
 }
 
 export interface FichaDePregunta {
@@ -104,13 +124,25 @@ function nombrar(mapa: Mapa, posiciones: readonly number[]): readonly ObraNombra
 const companeras = (parejas: readonly Pareja[], obra: number, lado: 0 | 1): readonly number[] =>
   parejas.flatMap((pareja) => (pareja[lado] === obra ? [pareja[1 - lado] ?? obra] : []));
 
-function pasosDe(mapa: Mapa, hilo: readonly Paso[], elegida: number): readonly PasoDeFicha[] {
+/**
+ * Un hilo, contado. De cada momento se enseña la obra que `prefiere` o, si no hay ninguna, la principal, y
+ * se marca en su hoja si es del año del momento. La `elegida` se marca en la suya aunque sea de otro año,
+ * mientras quepa entre el paso de antes y el de después: si no, el hilo iría hacia atrás.
+ */
+function contarHilo(
+  mapa: Mapa,
+  hilo: readonly Paso[],
+  prefiere: (obra: number) => boolean,
+  elegida: number | null = null,
+): readonly PasoDeFicha[] {
   const { momentos } = mapa.datos;
   if (hilo.length < 2) return [];
   const obraDe = (momento: number): ObraNombrada | null => {
     const obras = momentos[momento]?.obras ?? [];
-    return nombrarObra(mapa, obras.includes(elegida) ? elegida : (obras[0] ?? -1));
+    return nombrarObra(mapa, obras.find(prefiere) ?? obras[0] ?? -1);
   };
+  const anioDelPaso = (k: number, siNoHay: number): number =>
+    momentos[hilo[k]?.momento ?? -1]?.anio ?? siNoHay;
   const rama = (momento: number, { desde, hacia }: Respuesta): readonly Rama[] => {
     const sentido = hacia === momento ? 'antes' : 'despues';
     const obra = obraDe(sentido === 'antes' ? desde : hacia);
@@ -122,17 +154,34 @@ function pasosDe(mapa: Mapa, hilo: readonly Paso[], elegida: number): readonly P
       const marca = mapa.marcas[momento];
       const obra = obraDe(momento);
       if (suyo === undefined || marca === undefined || obra === null) return [];
+      const hoja = centroDe(mapa.disposicion, obra.posicion);
+      const cabe =
+        obra.posicion === elegida &&
+        obra.anio > anioDelPaso(k - 1, Number.NEGATIVE_INFINITY) &&
+        obra.anio < anioDelPaso(k + 1, Number.POSITIVE_INFINITY);
+      const enSuHoja = hoja !== null && (obra.anio === suyo.anio || cabe);
       return [
         {
-          anio: suyo.anio,
+          anio: enSuHoja ? obra.anio : suyo.anio,
           obra,
-          marca,
+          marca: enSuHoja ? { ...hoja, enSuHoja } : marca,
           porQue: hilo[k - 1]?.sigue?.porQue ?? null,
           ramas: otras.flatMap((una) => rama(momento, una)),
         },
       ];
     })
     .reverse();
+}
+
+function asuntoDe(mapa: Mapa, momento: number): readonly Asunto[] {
+  const { momentos, sucesiones } = mapa.datos;
+  const suyo = momentos[momento];
+  const principal = (otro: number | undefined): ObraNombrada | null =>
+    nombrarObra(mapa, momentos[otro ?? -1]?.obras[0] ?? -1);
+  const antes = principal(sucesiones.find(({ hacia }) => hacia === momento)?.desde);
+  const despues = principal(sucesiones.find(({ desde }) => desde === momento)?.hacia);
+  if (suyo === undefined || (antes === null && despues === null)) return [];
+  return [{ nombre: suyo.asunto, antes, despues }];
 }
 
 export function fichaDeObra(mapa: Mapa, posicion: number): FichaDeObra | null {
@@ -146,7 +195,8 @@ export function fichaDeObra(mapa: Mapa, posicion: number): FichaDeObra | null {
   });
   return {
     obra,
-    pasos: pasosDe(mapa, hiloDeObra(datos, hilos, posicion), posicion),
+    pasos: contarHilo(mapa, hiloDeObra(datos, hilos, posicion), (otra) => otra === posicion, posicion),
+    asuntos: momentosDe(datos, posicion).flatMap((momento) => asuntoDe(mapa, momento)),
     capitulos: capitulos.sort((a, b) => Number(b.esFuente) - Number(a.esFuente)),
     antes: nombrar(mapa, companeras(datos.antes, posicion, 0)),
     despues: nombrar(mapa, companeras(datos.antes, posicion, 1)),
@@ -170,6 +220,42 @@ export function fichaDePregunta(mapa: Mapa, id: IdCapitulo): FichaDePregunta | n
       return hoja === null ? [] : [{ obra, hoja }];
     }),
     lecturas: (catalogo.miembros.capitulo[lugar]?.length ?? 0) - suyo.fuentes.length,
+  };
+}
+
+/**
+ * Un momento está en la selección si lo está alguna de sus obras y, cuando se han elegido años, si además
+ * ocurrió en ellos.
+ */
+export function fichaDeSeleccion(
+  mapa: Mapa,
+  obras: ReadonlySet<number>,
+  anios: Intervalo | null,
+): FichaDeSeleccion {
+  const { momentos, respuestas } = mapa.datos;
+  const dentro = momentos.map(
+    ({ anio, obras: suyas }) =>
+      (anios === null || (anio >= anios.desde && anio <= anios.hasta)) &&
+      suyas.some((obra) => obras.has(obra)),
+  );
+  const lugares = respuestas.flatMap(({ desde, hacia }, k) =>
+    dentro[desde] === true && dentro[hacia] === true ? [k] : [],
+  );
+  const suyas = respuestas.filter((_, k) => lugares.includes(k));
+  const hilos = prepararHilos({ momentos, respuestas: suyas });
+  const cadena = suyas
+    .map(({ desde }) => hilos.por(desde))
+    .reduce<readonly Paso[]>((larga, otra) => (otra.length > larga.length ? otra : larga), []);
+  const enLaCadena = new Set(cadena.map(({ momento }) => momento));
+  const fuera = [...new Set(suyas.map(({ hacia }) => hacia))].filter((momento) => !enLaCadena.has(momento));
+  const prefiere = (obra: number): boolean => obras.has(obra);
+  return {
+    pasos: contarHilo(mapa, cadena, prefiere),
+    otras: nombrar(
+      mapa,
+      fuera.flatMap((momento) => momentos[momento]?.obras.find(prefiere) ?? []),
+    ),
+    respuestas: lugares,
   };
 }
 

@@ -32,7 +32,7 @@ export interface Hilos {
  * Las respuestas van siempre de un momento a otro posterior de la lista, así que basta recorrerla una vez
  * en cada sentido para saber cuál es la línea más larga que llega a cada momento y la que sale de él.
  */
-export function prepararHilos({ momentos, respuestas }: Respuestas): Hilos {
+export function prepararHilos({ momentos, respuestas }: Omit<Respuestas, 'sucesiones'>): Hilos {
   const solo = (momento: number): Tramo => ({ largo: 0, extremo: momento, por: null });
   const antes = momentos.map((_, momento) => solo(momento));
   const despues = momentos.map((_, momento) => solo(momento));
@@ -96,7 +96,7 @@ export function prepararHilos({ momentos, respuestas }: Respuestas): Hilos {
 }
 
 /** Los momentos que documenta una obra, del más antiguo al más reciente. */
-export function momentosDe({ momentos }: Respuestas, obra: number): readonly number[] {
+export function momentosDe({ momentos }: Pick<Respuestas, 'momentos'>, obra: number): readonly number[] {
   return momentos.flatMap(({ obras }, momento) => (obras.includes(obra) ? [momento] : []));
 }
 
@@ -104,7 +104,11 @@ export function momentosDe({ momentos }: Respuestas, obra: number): readonly num
  * El hilo que se enseña al elegir una obra: el más largo de los que pasan por los momentos que documenta. Si
  * no documenta ninguno, ninguno.
  */
-export function hiloDeObra(respuestas: Respuestas, hilos: Hilos, obra: number): readonly Paso[] {
+export function hiloDeObra(
+  respuestas: Pick<Respuestas, 'momentos'>,
+  hilos: Hilos,
+  obra: number,
+): readonly Paso[] {
   return momentosDe(respuestas, obra)
     .map((momento) => hilos.por(momento))
     .reduce<readonly Paso[]>((largo, otro) => (otro.length > largo.length ? otro : largo), []);

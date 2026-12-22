@@ -4,7 +4,7 @@ import type { Punto } from './disposicion.ts';
 export type Lado = 'izquierda' | 'derecha';
 
 /** Cuánto se aparta una curva por cada fila que salta, en hojas. */
-const HOJAS_POR_FILA = 0.8;
+export const HOJAS_POR_FILA = 0.8;
 /** Lo que se aparta aunque una los dos años seguidos. */
 const MINIMO = 3;
 
@@ -14,10 +14,16 @@ const corto = (valor: number): string => String(Number(valor.toFixed(2)));
  * Una curva de `desde` a `hacia` que se abre hacia `lado` y nunca pasa de `medio` hojas del centro. Cuantos
  * más años salta, más se abre, y así las largas envuelven a las cortas.
  */
-export function trazarArco(desde: Punto, hacia: Punto, lado: Lado, medio: number): string {
+export function trazarArco(
+  desde: Punto,
+  hacia: Punto,
+  lado: Lado,
+  medio: number,
+  hojasPorFila = HOJAS_POR_FILA,
+): string {
   const signo = lado === 'derecha' ? 1 : -1;
   const borde = Math.max(signo * desde.x, signo * hacia.x);
-  const abertura = Math.min(medio, borde + MINIMO + HOJAS_POR_FILA * Math.abs(hacia.y - desde.y));
+  const abertura = Math.min(medio, borde + MINIMO + hojasPorFila * Math.abs(hacia.y - desde.y));
   const x = corto(signo * abertura);
   return `M${corto(desde.x)} ${corto(desde.y)}C${x} ${corto(desde.y)} ${x} ${corto(hacia.y)} ${corto(hacia.x)} ${corto(hacia.y)}`;
 }

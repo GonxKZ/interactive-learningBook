@@ -81,6 +81,27 @@ export function obraEn(mapa: Disposicion, { x, y }: Punto, margen = 0): number |
   return obras[Math.max(0, Math.min(obras.length - 1, Math.floor(lugar)))] ?? null;
 }
 
+/**
+ * La obra más cercana a un punto, para el dedo: la de su fila o, si cae lejos, la de la fila con hojas más
+ * próxima, sin alejarse más de `hojas` a los lados ni de `filas` arriba o abajo.
+ */
+export function obraCercana(mapa: Disposicion, { x, y }: Punto, hojas: number, filas: number): number | null {
+  for (let lejos = 0; lejos <= filas; lejos += 1) {
+    const obra = obraEn(mapa, { x, y: y - lejos }, hojas) ?? obraEn(mapa, { x, y: y + lejos }, hojas);
+    if (obra !== null) return obra;
+  }
+  return null;
+}
+
+/** Qué lugar ocupa una obra entre las de su año, contando desde 1 y de izquierda a derecha, y cuántas son. */
+export function lugarEnSuAnio(
+  mapa: Disposicion,
+  obra: number,
+): { readonly lugar: number; readonly de: number } {
+  const suya = mapa.filas[mapa.hojas[obra]?.y ?? -1] ?? [];
+  return { lugar: suya.indexOf(obra) + 1, de: suya.length };
+}
+
 export type Rumbo = 'izquierda' | 'derecha' | 'antes' | 'despues';
 
 /**

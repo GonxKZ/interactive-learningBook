@@ -66,7 +66,9 @@
 
     /* Los tres bloques y la memoria son lo que hay que ver: las cabeceras se quedan fuera. */
     .tyt[data-clase='parentesis'] {
-      --fila-de-ejes: 1.625rem;
+      --fila-de-ejes: 1.9375rem;
+      /* La ejecución empieza en el borde de arriba: que no roce los números. */
+      --bajo-los-numeros: 0.4375rem;
       --fila-andamio: 0;
       --fila-vacia: 0;
       --se-ve-el-andamio: none;
@@ -180,7 +182,7 @@
 
   .tyt__regla > span {
     position: absolute;
-    inset-block-end: 0.125rem;
+    inset-block-end: var(--bajo-los-numeros, 0.125rem);
     inset-inline-start: calc(100% * (var(--a) + 1) / var(--columnas));
     translate: -50% 0;
     color: var(--tinta-tenue);

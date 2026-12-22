@@ -1,0 +1,33 @@
+{
+  "id": "interrupciones/reentrada",
+  "titulo": "strtok, interrumpida a mitad de una frase",
+  "archivos": [
+    "frase.c",
+    "frase-r.c"
+  ],
+  "pasos": [
+    {
+      "id": "strtok",
+      "titulo": "Con strtok",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 frase.c -o frase && ./frase",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "encendida"
+        }
+      }
+    },
+    {
+      "id": "strtok-r",
+      "titulo": "Con strtok_r",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 frase-r.c -o frase-r && ./frase-r",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cuatro"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

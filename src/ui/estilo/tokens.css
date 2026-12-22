@@ -233,6 +233,16 @@
     color-scheme: dark;
   }
 
+  /*
+   * <code> trae de serie la letra del navegador, y la de código no tiene cursiva: dentro de una pregunta en
+   * cursiva saldría inclinada a la fuerza. Sin peso, para que cada componente pueda decir otra cosa.
+   */
+  :where(code, kbd, samp) {
+    font-family: var(--letra-codigo);
+    font-size: 0.9em;
+    font-style: normal;
+  }
+
   /* En papel, siempre el tema claro: tinta oscura sobre blanco, elija el lector lo que elija en pantalla. */
   @media print {
     :root,

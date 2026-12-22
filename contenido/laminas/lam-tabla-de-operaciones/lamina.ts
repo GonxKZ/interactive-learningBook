@@ -130,7 +130,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Las opciones con las que se abrió, como `O_NONBLOCK`.',
       porQue:
-        'Las funciones de la tabla las consultan mucho después de abrir. La de una tubería mira `O_NONBLOCK` en cada lectura.',
+        'Las funciones de la tabla las consultan mucho después de abrir. La de una tubería mira `O_NONBLOCK` cuando no encuentra nada que leer.',
       cifras: [enEsteNucleo('Sitio', 'a 40 bytes del principio')],
     },
     {

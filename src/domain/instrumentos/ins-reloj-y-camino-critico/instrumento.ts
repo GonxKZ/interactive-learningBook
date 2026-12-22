@@ -78,7 +78,7 @@ export const mesaDelReloj: Mesa<Configuracion, Estado, Accion, Suceso> = {
     },
     {
       id: 'sin-acarreos',
-      titulo: 'Una lista en la que nadie se lleva nada',
+      titulo: 'Otra lista, con el mismo reloj',
       invitacion:
         'La lista es 2, 4, 1 y 8, y el reloj va igual de rápido que cuando fallaba la primera escena.',
       configuracion: { cifras: 4, periodo: 8, lista: [2, 4, 1, 8] },
@@ -90,7 +90,7 @@ export const mesaDelReloj: Mesa<Configuracion, Estado, Accion, Suceso> = {
       prediccion: {
         segun: 'esta-historia',
         pregunta: '¿Cómo saldrá esta suma con un flanco cada 8 pasos?',
-        opciones: ['Mal, porque 8 pasos son pocos para cuatro cifras', 'Bien'],
+        opciones: ['Mal', 'Bien'],
         correcta: ([final]) => (haAcertado(final) ? 1 : 0),
         explicacion: ([final]) =>
           `Queda ${resultado(final)} y la suma es ${bueno(final)}. Ninguna de estas sumas se lleva nada, así que cada cifra acaba por su cuenta. Lo que tarda un circuito depende de los datos, y el reloj tiene que contar con los peores.`,

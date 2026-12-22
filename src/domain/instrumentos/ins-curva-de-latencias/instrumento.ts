@@ -1,5 +1,6 @@
 import { registrar } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Mesa } from '#dominio/laboratorios/nucleo/motor.ts';
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { TAMANOS, medidaDe, motor } from './motor.ts';
 import type { Accion, Configuracion, Estado, Suceso } from './motor.ts';
 
@@ -18,6 +19,8 @@ const dosCaches: Configuracion = {
 const conTlb: Configuracion = { ...dosCaches, tlb: { entradas: 72, ciclos: 10 } };
 
 const ENTERA = TAMANOS.length;
+
+const redondo = (ciclos: number): string => numeroEscrito(Math.round(ciclos));
 
 const cuesta = (estado: Estado, kib: number): number => medidaDe(estado, kib)?.ciclos ?? 0;
 
@@ -38,7 +41,7 @@ export const mesaDeLaCurva: Mesa<Configuracion, Estado, Accion, Suceso> = {
     ],
     omite: [
       'Lo que hacen los demás programas. Aquí nadie más usa las cachés, y en una máquina de verdad la última es de todos.',
-      'Que la L3 del Zen 4 sea de víctimas. Aquí cada caché guarda lo que le piden, y las de detrás pueden repetir líneas de las de delante.',
+      'La L3. En las dos primeras escenas, lo que no cabe en la L2 va a la memoria. Si pones tú una tercera caché, guarda lo que le piden y puede repetir líneas de las de delante. La del Zen 4 solo guarda lo que echa la L2.',
       'La prebúsqueda, que con saltos al azar no tiene nada que adivinar, y el segundo nivel de la TLB.',
       'La regla de reemplazo de cada procesador, que los fabricantes no publican. Con otra que no fuera LRU, los escalones saldrían menos afilados.',
       'Lo que cuesta de verdad la memoria y traducir una dirección. Los 400 y los 10 ciclos son de ejemplo, y se pueden cambiar.',
@@ -85,8 +88,14 @@ export const mesaDeLaCurva: Mesa<Configuracion, Estado, Accion, Suceso> = {
         pregunta: '¿Con qué lista empiezan a separarse las dos curvas, si en la TLB caben 72 traducciones?',
         opciones: ['Con la de 64 KiB', 'Con la de 512 KiB', 'Con la de 4 MiB'],
         correcta: ([una, otra]) => [64, 512, 4096].indexOf(seSeparan(una.estado, otra.estado)),
-        explicacion: ([una, otra]) =>
-          `Con la de ${seSeparan(una.estado, otra.estado)} KiB. Setenta y dos páginas de 4 KiB son 288 KiB, y esa es la primera lista que no cabe en ellas. Con páginas de 2 MiB la TLB cubre 144 MiB, más que toda la curva.`,
+        explicacion: ([una, otra]) => {
+          const { ciclos = 0, servidas = [], sinTraduccion = 0 } = medidaDe(una.estado, 1024) ?? {};
+          const porTraducir = sinTraduccion * (una.estado.tlb?.ciclos ?? 0);
+          return [
+            `Con la de ${seSeparan(una.estado, otra.estado)} KiB. Setenta y dos páginas de 4 KiB son 288 KiB, y esa es la primera lista que no cabe en ellas. Con páginas de 2 MiB la TLB cubre 144 MiB, más que toda la curva.`,
+            `Con la lista de 1 MiB la distancia es mucho mayor, de ${redondo(ciclos)} ciclos a ${redondo(cuesta(otra.estado, 1024))}, y la TLB solo explica ${redondo(porTraducir)}. Las páginas pequeñas caen en cualquier sitio y llenan unos conjuntos de la L2 antes que otros. De las ${numeroEscrito(1024 * 16)} líneas, ${numeroEscrito(servidas.at(-1) ?? 0)} se van a la memoria.`,
+          ].join(' ');
+        },
       },
     },
     {

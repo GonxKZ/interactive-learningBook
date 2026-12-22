@@ -173,10 +173,10 @@ const defectoDeCiclos = (ciclos: number): string | null =>
   Number.isInteger(ciclos) && ciclos >= 1 ? null : 'Contestar cuesta por lo menos un ciclo.';
 
 function defectoDeCache({ kib, vias, ciclos }: Cache): string | null {
-  if (!esPotenciaDeDos(kib)) return 'El tamaño tiene que ser una potencia de dos de KiB.';
-  if (kib > MAYOR) return 'La lista más larga mide 16 MiB, y una caché mayor no se notaría.';
+  if (!esPotenciaDeDos(kib)) return 'Aquí el tamaño es una potencia de dos de KiB.';
+  if (kib > MAYOR) return 'Aquí la mayor es de 16 MiB, lo mismo que la lista más larga.';
   if (!esPotenciaDeDos(vias) || vias > kib * LINEAS_POR_KIB)
-    return 'Las vías son una potencia de dos, y no puede haber más vías que líneas.';
+    return 'Aquí las vías son una potencia de dos, y no puede haber más vías que líneas.';
   return defectoDeCiclos(ciclos);
 }
 
@@ -209,7 +209,7 @@ function ponerCache(estado: Estado, nivel: number, cache: Cache): Transicion<Est
 function quitarCache(estado: Estado, nivel: number): Transicion<Estado, Suceso> {
   if (estado.caches[nivel] === undefined) return noProcede(estado, 'No hay ninguna caché en ese sitio.');
   if (estado.caches.length === 1)
-    return noProcede(estado, 'Es la única que queda. Sin cachés, todos los saltos costarían lo mismo.');
+    return noProcede(estado, 'Es la única que queda, y hace falta al menos una.');
   return otraMaquina(estado, `Se quita la ${nombreDe(nivel)}. Las de detrás suben un puesto.`, {
     caches: estado.caches.filter((_, cual) => cual !== nivel),
   });
@@ -254,11 +254,11 @@ function siguiente({ medidas }: Estado): Accion | null {
   return kib === undefined ? null : { tipo: 'medir', kib };
 }
 
+const conUnDecimal = escritor({ maximumFractionDigits: 1 });
+
 const nombreDe = (nivel: number): string => `L${nivel + 1}`;
 
-const tamano = (kib: number): string => (kib < 1024 ? `${kib} KiB` : `${kib / 1024} MiB`);
-
-const conUnDecimal = escritor({ maximumFractionDigits: 1 });
+const tamano = (kib: number): string => (kib < 1024 ? `${kib} KiB` : `${conUnDecimal(kib / 1024)} MiB`);
 
 const enCiclos = (ciclos: number): string => {
   const escritos = conUnDecimal(ciclos);
@@ -387,7 +387,8 @@ function examinarGrupo(estado: Estado, id: IdPieza): PiezaViva | null {
       ...comun,
       nombre: 'La curva',
       valor: `${medidas.filter((medida) => medida !== null).length} de ${TAMANOS.length} medidas`,
-      explicacion: 'Lo que cuesta un salto según lo que ocupa la lista. Los escalones son las cachés.',
+      explicacion:
+        'Lo que cuesta un salto según lo que ocupa la lista. Cada escalón es algo que se ha llenado: una caché o la TLB.',
       partes: TAMANOS.map(dePunto),
     };
   return null;

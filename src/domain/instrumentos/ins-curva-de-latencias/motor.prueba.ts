@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { responderEscena } from '#aplicacion/laboratorio/respuestas.ts';
 import { mesaDeLaCurva } from './instrumento.ts';
 import { TAMANOS, medidaDe, motor } from './motor.ts';
 import type { Accion, Configuracion, Estado } from './motor.ts';
@@ -143,6 +144,15 @@ describe('lo que cuenta', () => {
     );
   });
 
+  it('lo que cubre la TLB se escribe con un decimal como mucho', () => {
+    const cubre = (entradas: number): string | undefined =>
+      motor.examinar(motor.iniciar({ ...maquina, pagina: 4, tlb: { entradas, ciclos: 10 } }), 'tlb')
+        ?.explicacion;
+    expect(cubre(72)).toMatch(/cubre 288 KiB\./u);
+    expect(cubre(300)).toMatch(/cubre 1,2 MiB\./u);
+    expect(cubre(1024)).toMatch(/cubre 4 MiB\./u);
+  });
+
   it('enseña cada piso y cada punto de la curva', () => {
     const estado = tras(maquina, { tipo: 'medir', kib: 64 });
     expect(motor.piezas(estado)).toEqual(['cache/0', 'cache/1', 'memoria', 'curva']);
@@ -157,6 +167,14 @@ describe('lo que cuenta', () => {
 describe('las escenas', () => {
   it('son las que cita el capítulo', () => {
     expect(mesaDeLaCurva.escenarios.map(({ id }) => id)).toEqual(['escalones', 'dos-paginas', 'libre']);
+  });
+
+  it('la explicación de las dos páginas separa lo que es de la TLB de lo que es de la L2', () => {
+    const escena = mesaDeLaCurva.escenarios.find(({ id }) => id === 'dos-paginas');
+    const respuesta = escena === undefined ? null : responderEscena(motor, escena);
+    expect(respuesta !== null && 'explicacion' in respuesta ? respuesta.explicacion : '').toMatch(
+      /Con la de 512 KiB\..*de 247 ciclos a 14, y la TLB solo explica 7\..*líneas, 9600 se van a la memoria\.$/u,
+    );
   });
 
   it('en la libre, la TLB pone un escalón donde no hay ninguna caché', () => {

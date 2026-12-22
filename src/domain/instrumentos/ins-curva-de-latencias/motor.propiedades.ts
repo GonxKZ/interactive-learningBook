@@ -57,7 +57,7 @@ function paraElLaboratorio({ caches }: Configuracion): ConfiguracionDeCache {
   return { niveles: [primera, ...abajo], semilla: 1, clasificar: false };
 }
 
-test.prop([maquinas, potencia(2, 6)], { numRuns: 60 })(
+test.prop([maquinas, potencia(2, 6)])(
   'la cuenta por conjuntos da lo mismo que recorrer la lista con el motor de caché',
   (maquina, kib) => {
     const configuracion = paraElLaboratorio(maquina);
@@ -79,10 +79,7 @@ test.prop([maquinas, potencia(2, 6)], { numRuns: 60 })(
   },
 );
 
-test.prop([maquinas, potencia(2, 12)], { numRuns: 60 })(
-  'dos líneas de la lista no comparten dirección',
-  (maquina, kib) => {
-    const direcciones = Array.from({ length: kib * 16 }, (_, linea) => direccionDeLinea(maquina, linea));
-    expect(new Set(direcciones).size).toBe(direcciones.length);
-  },
-);
+test.prop([maquinas, potencia(2, 12)])('dos líneas de la lista no comparten dirección', (maquina, kib) => {
+  const direcciones = Array.from({ length: kib * 16 }, (_, linea) => direccionDeLinea(maquina, linea));
+  expect(new Set(direcciones).size).toBe(direcciones.length);
+});

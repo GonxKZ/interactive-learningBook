@@ -12,7 +12,8 @@ import type { Corte, Suelo } from '#dominio/instrumentos/ins-invariante-en-march
 import { Molde } from '../../laboratorio/Molde.tsx';
 import { registrarVista } from '../../laboratorio/vista.ts';
 import type { PropsDeVista } from '../../laboratorio/vista.ts';
-import { primeraALaVista, trozo } from './sitios.ts';
+import { useAsomar } from '../comun/asomar.ts';
+import { trozo } from './sitios.ts';
 
 type Props = PropsDeVista<typeof mesaDelBucle>;
 type Medidas<Nombre extends `--${string}`> = CSSProperties & Readonly<Record<Nombre, number>>;
@@ -119,10 +120,15 @@ function SueloDibujado({ estado, pieza, actuar }: Pick<Props, 'estado' | 'pieza'
 
 /** La tabla que el lector tiene hecha a lápiz, con una cuenta por vuelta. */
 function Cuentas({ estado: { vueltas }, pieza }: Pick<Props, 'estado' | 'pieza'>) {
+  const lista = useAsomar<HTMLDivElement>('[data-ultima]', vueltas.length);
   return (
-    <div className="bucle__cuentas" {...pieza('vueltas')}>
+    <div className="bucle__cuentas banco__desliza" ref={lista} {...pieza('vueltas')}>
       {vueltas.map(({ antes }, lugar) => (
-        <p key={lugar} {...pieza(`vueltas/vuelta-${lugar + 1}`)}>
+        <p
+          key={lugar}
+          data-ultima={lugar === vueltas.length - 1 ? '' : undefined}
+          {...pieza(`vueltas/vuelta-${lugar + 1}`)}
+        >
           {dividir(antes)}
         </p>
       ))}
@@ -140,8 +146,8 @@ function EnElSuelo(props: Props) {
       <SueloDibujado {...props} />
       <div className="bucle__alPie">
         <Cuentas {...props} />
-        <p>
-          <span {...pieza('baldosa')}>La baldosa más grande</span>{' '}
+        <p {...pieza('baldosa')}>
+          La baldosa más grande{' '}
           <span className="apilado">
             <b data-valor>{lado === null ? SIN_SABER : `mide ${lado} cm`}</b>
             <b className="apilado__moldes" aria-hidden="true">
@@ -192,10 +198,9 @@ function Lineas({ estado: { configuracion }, pieza }: Pick<Props, 'estado' | 'pi
 
 /** Una fila por vuelta, y la última es la pareja de ahora. A la derecha, las dos cosas que se vigilan. */
 function Vueltas({ estado: { vueltas, actual }, pieza }: Pick<Props, 'estado' | 'pieza'>) {
-  const primera = primeraALaVista(vueltas.length);
+  const lista = useAsomar<HTMLDivElement>('[data-ultima]', vueltas.length);
   return (
-    // Antes de la primera vuelta no tiene partes, y aun así lleva dentro otras piezas.
-    <div className="bucle__tabla" {...pieza('vueltas')} role="group">
+    <div className="bucle__tabla">
       <div className="bucle__cabecera">
         <span aria-hidden="true" />
         <i>a</i>
@@ -203,24 +208,30 @@ function Vueltas({ estado: { vueltas, actual }, pieza }: Pick<Props, 'estado' | 
         <span {...pieza('invariante')}>invariante</span>
         <span {...pieza('variante')}>tiene que bajar</span>
       </div>
-      {vueltas.slice(primera).map(({ antes, mcd, invariante, variante }, lugar) => {
-        const numero = primera + lugar + 1;
-        return (
-          <div key={numero} className="bucle__vuelta">
-            <span className="bucle__numero" {...pieza(`vueltas/vuelta-${numero}`)}>
-              {numero}
-            </span>
-            <span>{antes.a}</span>
-            <span>{antes.b}</span>
-            <span className="bucle__vigilada">
-              {mcd} <Marca bien={invariante} />
-            </span>
-            <span className="bucle__vigilada">
-              {variante.antes} → {variante.despues} <Marca bien={variante.baja} />
-            </span>
-          </div>
-        );
-      })}
+      <div className="bucle__vueltas banco__desliza" ref={lista} {...pieza('vueltas')}>
+        {vueltas.map(({ antes, mcd, invariante, variante }, lugar) => {
+          const numero = lugar + 1;
+          return (
+            <div
+              key={numero}
+              className="bucle__vuelta"
+              data-ultima={numero === vueltas.length ? '' : undefined}
+            >
+              <span className="bucle__numero" {...pieza(`vueltas/vuelta-${numero}`)}>
+                {numero}
+              </span>
+              <span>{antes.a}</span>
+              <span>{antes.b}</span>
+              <span className="bucle__vigilada">
+                {mcd} <Marca bien={invariante} />
+              </span>
+              <span className="bucle__vigilada">
+                {variante.antes} → {variante.despues} <Marca bien={variante.baja} />
+              </span>
+            </div>
+          );
+        })}
+      </div>
       <div className="bucle__vuelta" data-ahora="">
         <span aria-hidden="true" />
         <span data-valor {...pieza('a')}>
@@ -229,12 +240,6 @@ function Vueltas({ estado: { vueltas, actual }, pieza }: Pick<Props, 'estado' | 
         <span data-valor {...pieza('b')}>
           {actual.b}
         </span>
-        {/* En esta fila sobran dos columnas: aquí no le quitan sitio a ninguna vuelta. */}
-        {primera > 0 && (
-          <i className="bucle__saltadas">
-            {primera === 1 ? 'antes hubo otra vuelta' : `antes hubo otras ${primera}`}
-          </i>
-        )}
       </div>
     </div>
   );

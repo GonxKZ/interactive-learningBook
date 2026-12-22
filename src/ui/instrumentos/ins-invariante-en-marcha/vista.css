@@ -5,7 +5,7 @@
 @layer componentes {
   .bucle {
     /* Lo que deja la página, con la tira del tiempo debajo. Si no cabe, se desplaza por dentro. */
-    --pagina: max(var(--alto-de-dibujo, 100rem), min(calc(var(--caja-alto, 100rem) - 7.5rem), 14rem), 6rem);
+    --pagina: var(--alto-de-dibujo, 100rem);
     display: grid;
     gap: var(--e2);
     grid-template-columns: minmax(0, 1fr);
@@ -227,8 +227,12 @@
     }
   }
 
-  .bucle__cuentas {
-    min-block-size: calc(3 * 1.5em);
+  .bucle__alPie > .bucle__cuentas {
+    block-size: calc(3 * 1.5em);
+    margin: 0;
+    overflow: hidden auto;
+    padding: 0;
+    scrollbar-width: none;
     font: min(1rem, 7cqi) / 1.5 var(--letra-codigo);
   }
 
@@ -278,8 +282,9 @@
 
   .bucle__tabla {
     display: grid;
-    /* La cabecera, tres vueltas y la pareja de ahora. Con menos vueltas mide lo mismo. */
-    grid-template-rows: repeat(5, 1.55em);
+    --renglon: 1.55em;
+    /* La cabecera, tres vueltas y la pareja de ahora. Con menos vueltas mide lo mismo, y con más se desplazan. */
+    grid-template-rows: var(--renglon) calc(3 * var(--renglon)) var(--renglon);
     /* En un papel estrecho la letra encoge con él: si no, las columnas se saldrían por la derecha. */
     font-size: clamp(9px, 6.2cqi, 1rem);
     line-height: 1.2;
@@ -289,6 +294,20 @@
       0 0 0 1px var(--sombra-leve),
       0 2px 4px -2px var(--sombra-de-papel);
     font-family: var(--letra-codigo);
+  }
+
+  .bucle__tabla > .bucle__vueltas {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    grid-auto-rows: var(--renglon);
+    align-content: start;
+    margin: 0;
+    overflow: hidden auto;
+    padding: 0;
+    scrollbar-width: none;
+    /* Papel pautado: los renglones están antes que las cuentas. */
+    background: linear-gradient(transparent calc(100% - 1px), var(--linea) 0) 0 0 / 100% var(--renglon);
   }
 
   .bucle__cabecera,
@@ -346,12 +365,6 @@
     gap: 0.3em;
     align-items: center;
     white-space: nowrap;
-  }
-
-  .bucle__saltadas {
-    grid-column: 4 / -1;
-    color: var(--tinta-secundaria);
-    font: italic 0.875em / 1.2 var(--letra-prosa);
   }
 
   .bucle__marca {

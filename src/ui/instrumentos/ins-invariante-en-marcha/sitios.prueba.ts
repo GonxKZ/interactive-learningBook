@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FILAS, primeraALaVista, trozo } from './sitios.ts';
+import { trozo } from './sitios.ts';
 
 const suelo = { ancho: 1000, alto: 400 };
 
@@ -30,8 +30,4 @@ describe('el sitio de cada trozo', () => {
       height: '25%',
     });
   });
-});
-
-it('se leen las últimas vueltas que caben', () => {
-  expect([0, FILAS, FILAS + 1, 100].map(primeraALaVista)).toEqual([0, 0, 1, 100 - FILAS]);
 });

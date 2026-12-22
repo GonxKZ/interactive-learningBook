@@ -1,4 +1,4 @@
-/** Dónde cae cada trozo del suelo y cuántas vueltas caben en la tabla. */
+/** Dónde cae cada trozo del suelo. */
 import type { Corte, Tira } from '#dominio/instrumentos/ins-invariante-en-marcha/suelo.ts';
 
 interface Rectangulo {
@@ -26,9 +26,3 @@ export function trozo({ ancho, alto }: Pick<Tira, 'ancho' | 'alto'>, pedazo: Tir
     height: tanto(medidas.alto, alto),
   };
 }
-
-/** Las vueltas que caben sin que la tabla crezca más que la página. */
-export const FILAS = 3;
-
-/** La primera vuelta que se lee. Las de antes no caben. */
-export const primeraALaVista = (vueltas: number): number => Math.max(0, vueltas - FILAS);

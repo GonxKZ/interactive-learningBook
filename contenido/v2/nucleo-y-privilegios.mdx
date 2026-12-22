@@ -321,7 +321,7 @@ Despertar mil veces por segundo a un procesador que no tiene nada que hacer gast
 
 El reloj le devuelve el mando al núcleo, y no dice nada de a quién le toca ahora. Son dos problemas distintos y conviene escribirlos por separado. El *mecanismo* es cómo se hace algo: guardar los registros de un programa y cargar los de otro. La *política* es qué se elige: a cuál se le da el turno y por cuánto tiempo.
 
-En xv6 se ve en el código. El cambio de un programa a otro está en `swtch.S`, unas pocas líneas de ensamblador que guardan registros y no saben nada de turnos. Quién va después lo elige un bucle en C, en `proc.c`. Puedes cambiar ese bucle entero, como harás en <C id="planificacion" />, y no tocar una línea del ensamblador. También al revés, porque para llevar xv6 a otro procesador se reescribe `swtch.S` y se conservan los turnos.
+En xv6 se ve en el código. El cambio de un programa a otro está en `swtch.S`, unas pocas líneas de ensamblador que guardan registros y no saben nada de turnos. Quién va después lo elige un bucle en C, en `proc.c`. Puedes cambiar ese bucle entero, como verás en <C id="planificacion" />, y no tocar una línea del ensamblador. También al revés, porque para llevar xv6 a otro procesador se reescribe `swtch.S` y se conservan los turnos.
 
 Ya has visto otras dos parejas. El bit que prohíbe `rdtsc` es un mecanismo, y ponérselo solo al programa que lo pide es una política. El bit que atrapa `sidt` es un mecanismo. Contestar una mentira para que Wine siga funcionando es una política, y bastante discutible.
 

@@ -222,7 +222,7 @@ La orden recorre el capítulo como lo dibuja la página y llama a las mismas fun
 
 ### `<Predice>`: ninguna opción acierta
 
-Una opción con `salida` acierta si ese texto aparece entero en lo que escribió el programa. El mensaje enseña las dos cosas: qué esperaban las opciones y qué escribió el paso. Suele pasar cuando se vuelve a ejecutar el ejemplo y su salida cambia.
+Una opción con `salida` acierta si ese texto aparece entero en lo que escribió el programa, por la salida normal o por la de errores. El mensaje enseña las dos cosas: qué esperaban las opciones y qué escribió el paso. Suele pasar cuando se vuelve a ejecutar el ejemplo y su salida cambia.
 
 ```text
 contenido/v1/enteros.mdx:120

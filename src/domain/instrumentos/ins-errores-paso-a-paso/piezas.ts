@@ -25,8 +25,8 @@ function enCifras(numero: number | bigint): string {
 const enBytes = (cuantos: number | bigint): string =>
   Number(cuantos) === 1 ? '1 byte' : `${enCifras(cuantos)} bytes`;
 
-const enumerar = (cosas: readonly string[]): string =>
-  cosas.length < 2 ? cosas.join('') : `${cosas.slice(0, -1).join(', ')} y ${cosas.at(-1) ?? ''}`;
+const ENUMERACION = new Intl.ListFormat('es');
+const enumerar = (cosas: readonly string[]): string => ENUMERACION.format(cosas);
 
 /* Los bloques, que son lo que tienen en común las dos cuentas. */
 
@@ -54,8 +54,9 @@ function bloquesDe({ objetos }: Estado): readonly Bloque[] {
 const idDeBloque = (en: number): string => `bloque-${en.toString(16)}`;
 const idDeObjeto = (id: number): string => `objeto-${String(id + 1)}`;
 const idDeLista = (tamano: number): string => `lista-${String(tamano)}`;
+/** `a` y `A` son dos variables, así que lo que no es una minúscula o una cifra se cambia por su código. */
 const idDePuntero = (variable: string): string =>
-  `puntero-${variable.toLowerCase().replaceAll(/[^a-z\d]+/gu, '-')}`;
+  `puntero-${variable.replaceAll(/[^a-z\d]/gu, (signo) => `-${String(signo.codePointAt(0))}`)}`;
 
 const deC = { padre: null, relaciones: [], categoria: 'norma' } as const;
 
@@ -132,6 +133,11 @@ function piezasDePunteros({ punteros, objetos }: Estado): readonly PiezaViva[] {
   ];
 }
 
+function decirEscritos(escritos: number, bytes: number): string {
+  if (escritos === 0) return 'no ha escrito nada en él';
+  return escritos === bytes ? 'lo ha escrito entero' : `ha escrito ${enCifras(escritos)} de ellos`;
+}
+
 function piezaDeObjeto({ id, variable, en, bytes, nace, muere, escritos }: Objeto): PiezaViva {
   const vive = muere === null;
   return {
@@ -140,7 +146,7 @@ function piezaDeObjeto({ id, variable, en, bytes, nace, muere, escritos }: Objet
     nombre: `El objeto que pidió \`${variable}\` en la línea ${String(nace)}`,
     valor: vive ? 'vivo' : `terminado en la línea ${String(muere)}`,
     explicacion: vive
-      ? `Mide ${enBytes(bytes)}. El programa ${escritos.size === 0 ? 'no ha escrito ninguno' : `ha escrito ${enCifras(escritos.size)} de ellos`}.`
+      ? `Mide ${enBytes(bytes)}. El programa ${decirEscritos(escritos.size, bytes)}.`
       : 'Lo terminó `free`. Usarlo desde entonces es un error, aunque sus bytes sigan ahí.',
     cifras: [
       { nombre: 'Bytes pedidos', valor: enCifras(bytes), categoria: 'ilustracion' },

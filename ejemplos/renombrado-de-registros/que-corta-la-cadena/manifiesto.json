@@ -1,0 +1,14 @@
+{
+  "id": "renombrado-de-registros/que-corta-la-cadena",
+  "titulo": "Qué primera instrucción deja esperando a la multiplicación",
+  "archivos": ["cadenas.s", "medir.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ensamblar, compilar y medir",
+      "orden": "gcc -std=gnu23 -Wall -O2 medir.c cadenas.s -o medir && ./medir",
+      "espera": { "clase": "exito", "salida": { "patron": "^mov rax, \\[rdx\\] +1\\.\\d ciclos por multiplicación\\nlea rax, \\[rsi \\+ 3\\] +1\\.\\d ciclos por multiplicación\\nlea rax, \\[rax \\+ 3\\] +(3\\.9|4\\.\\d) ciclos por multiplicación\\nsub rax, rax +1\\.\\d ciclos por multiplicación\\nmov ax, 3 +(3\\.9|4\\.\\d) ciclos por multiplicación$" } }
+    }
+  ],
+  "determinista": false
+}

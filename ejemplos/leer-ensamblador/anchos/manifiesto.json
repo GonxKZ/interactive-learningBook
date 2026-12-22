@@ -1,0 +1,22 @@
+{
+  "id": "leer-ensamblador/anchos",
+  "titulo": "Escribir en un trozo de un registro",
+  "archivos": [
+    "anchos.s",
+    "principal.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Poner a cero 8, 16 y 32 bits",
+      "orden": "gcc -std=c23 -Wall -Wextra principal.c anchos.s -Wa,--noexecstack -o anchos && ./anchos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "eax: 0000000000000000"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

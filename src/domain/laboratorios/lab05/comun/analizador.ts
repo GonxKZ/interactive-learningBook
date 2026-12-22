@@ -116,6 +116,14 @@ export interface Analisis {
   readonly fallos: ReadonlyMap<number, ErrorDeAnalisis>;
 }
 
+/** Por qué se para el análisis. Con `limite`, porque aquí no se lee, y entonces no se sabe si está mal. */
+type Motivo = Pick<ErrorDeAnalisis, 'mensaje' | 'limite'>;
+const noSeLeeAqui = (mensaje: string): Motivo => ({ mensaje, limite: true });
+const noConoce = (nombre: string): Motivo =>
+  noSeLeeAqui(
+    `Esta mesa no conoce \`${nombre}\`: de la biblioteca solo sabe los nombres más corrientes, como \`std::vector\`.`,
+  );
+
 /** Un error de sintaxis: detiene la sentencia, que se salta hasta su `;`. */
 class FalloDeSintaxis extends Error {
   readonly error: ErrorDeAnalisis;
@@ -249,7 +257,9 @@ const COMO_PLANTILLA: Readonly<Partial<Record<ClaseDeNombre, ClaseDeNombre>>> = 
 
 const CIERRES: Readonly<Record<string, string>> = { '(': ')', '[': ']', '{': '}', '<': '>' };
 const ABIERTAS: Readonly<Record<string, string>> = { ')': '(', ']': '[', '}': '{' };
-const SIN_CONVERSIONES = 'Las funciones de conversión, como `operator int()`, no se analizan aquí.';
+const SIN_CONVERSIONES = noSeLeeAqui(
+  'Las funciones de conversión, como `operator int()`, no se analizan aquí.',
+);
 
 function calificador(palabra: string): Calificador {
   if (palabra === 'volatile' || palabra === 'restrict' || palabra === '_Atomic') return palabra;
@@ -364,8 +374,9 @@ class Analizador {
     return indice;
   }
 
-  private fallo(mensaje: string, simbolo: Simbolo = this.mirar()): FalloDeSintaxis {
-    return new FalloDeSintaxis({ mensaje, desde: simbolo.desde, hasta: simbolo.hasta });
+  private fallo(motivo: string | Motivo, simbolo: Simbolo = this.mirar()): FalloDeSintaxis {
+    const suyo = typeof motivo === 'string' ? { mensaje: motivo } : motivo;
+    return new FalloDeSintaxis({ ...suyo, desde: simbolo.desde, hasta: simbolo.hasta });
   }
 
   /** Consume lo que tiene que haber. Si no está, el error señala `culpable`, que suele ser lo que hay en su sitio. */
@@ -646,7 +657,7 @@ class Analizador {
       );
     if (this.es('{'))
       throw this.fallo(
-        'Un bloque entre llaves no se analiza aquí: el laboratorio lee declaraciones sueltas.',
+        noSeLeeAqui('Un bloque entre llaves no se analiza aquí: el laboratorio lee declaraciones sueltas.'),
       );
     // En C, `using` y `template` son nombres: solo se sabe lo que se quería escribir por lo que llevan detrás.
     const deCpp =
@@ -663,13 +674,17 @@ class Analizador {
       return this.etiqueta();
     if (this.es('static_assert') || this.es('_Static_assert')) {
       throw this.fallo(
-        'Las comprobaciones con `static_assert` no se analizan aquí: el laboratorio lee declaraciones.',
+        noSeLeeAqui(
+          'Las comprobaciones con `static_assert` no se analizan aquí: el laboratorio lee declaraciones.',
+        ),
       );
     }
     if (this.es('namespace')) this.sinLeer.add(this.mirar(1).texto);
     if (simbolo.clase === 'palabra' && NO_ANALIZADAS.has(simbolo.texto)) {
       throw this.fallo(
-        `\`${simbolo.texto}\` no se analiza aquí: el laboratorio lee declaraciones y expresiones sencillas.`,
+        noSeLeeAqui(
+          `\`${simbolo.texto}\` no se analiza aquí: el laboratorio lee declaraciones y expresiones sencillas.`,
+        ),
       );
     }
     const desconocido = simbolo.clase === 'identificador' && this.buscar(simbolo.texto) === null;
@@ -834,6 +849,8 @@ class Analizador {
     const adelante = desde - this.posicion;
     const detras = this.mirar(adelante);
     if (detras.clase === 'identificador') return true;
+    // `Entero auto x`, con un concepto que no se conoce.
+    if (detras.texto === 'auto' || detras.texto === 'decltype') return true;
     const prefijo = detras.clase === 'signo' && ['*', '&', '&&'].includes(detras.texto);
     return prefijo && this.mirar(adelante + 1).clase === 'identificador' && this.es(';', adelante + 2);
   }
@@ -947,7 +964,9 @@ class Analizador {
       }
       this.dentroDeAngulos = angulos;
       if (parametros.length === 0) {
-        throw this.fallo('Las especializaciones explícitas, con `template <>`, no se analizan aquí.');
+        throw this.fallo(
+          noSeLeeAqui('Las especializaciones explícitas, con `template <>`, no se analizan aquí.'),
+        );
       }
       this.cerrarPareja(abre);
       this.paso('cierra-plantilla', marco.id);
@@ -1019,7 +1038,7 @@ class Analizador {
       }));
     }
     if (this.es('template'))
-      throw this.fallo('Los parámetros que son a su vez plantillas no se analizan aquí.');
+      throw this.fallo(noSeLeeAqui('Los parámetros que son a su vez plantillas no se analizan aquí.'));
     const parametro = this.parametro(true);
     const declarado = nombreDe(parametro.declarador);
     if (declarado?.paquete === true) this.paquetes.add(declarado.nombre);
@@ -1042,7 +1061,9 @@ class Analizador {
     const marco = this.abrir();
     const especificadores = this.especificadores('declaracion');
     if (this.es('[') && especificadores.some(({ clase }) => clase === 'marcador'))
-      throw this.fallo('Los enlaces estructurados, como `auto [a, b] = …;`, no se analizan aquí.');
+      throw this.fallo(
+        noSeLeeAqui('Los enlaces estructurados, como `auto [a, b] = …;`, no se analizan aquí.'),
+      );
     const esTypedef = especificadores.some((uno) => uno.clase === 'suelto' && uno.palabra === 'typedef');
     const declaradores: DeclaradorCompleto[] = [];
     // `struct S;` o `struct S { … };`: una clase sin nombres que declarar.
@@ -1102,7 +1123,9 @@ class Analizador {
     const esFuncion = declaraFuncion(declarador);
     if (esFuncion && ['override', 'final'].includes(this.mirar().texto))
       throw this.fallo(
-        '`override` y `final` no se analizan aquí: hablan de la herencia, y el tipo es el mismo.',
+        noSeLeeAqui(
+          '`override` y `final` no se analizan aquí: hablan de la herencia, y el tipo es el mismo.',
+        ),
       );
     const bits = !esFuncion && this.claseActual !== null && this.es(':') ? this.bits(marco.id) : null;
     const definicion = esFuncion ? this.definicion() : null;
@@ -1276,7 +1299,7 @@ class Analizador {
     return lista;
   }
 
-  private porQueNoEsUnTipo(): string {
+  private porQueNoEsUnTipo(): string | Motivo {
     const { clase, texto } = this.mirar();
     if (this.es('operator') && this.mirar(1).clase !== 'signo') return SIN_CONVERSIONES;
     if (clase === 'identificador' && this.ambitos.some((ambito) => ambito.get(texto) === 'tipo'))
@@ -1291,7 +1314,7 @@ class Analizador {
   }
 
   /** `Caja<int> c;` sin que nadie haya declarado `Caja`: se nota por lo que va detrás de los `<…>`. */
-  private plantillaDesconocida(adelante = 0): string | null {
+  private plantillaDesconocida(adelante = 0): string | Motivo | null {
     let paso = adelante;
     while (this.mirar(paso).clase === 'identificador' && this.es('::', paso + 1)) paso += 2;
     if (this.lenguaje === 'c' || this.mirar(paso).clase !== 'identificador' || !this.es('<', paso + 1))
@@ -1300,7 +1323,7 @@ class Analizador {
     const cierre = this.buscar(nombre) === null ? this.saltarAngulos(paso + 1) : null;
     if (cierre === null || !this.pareceDeclarador(this.posicion + cierre)) return null;
     return nombre.startsWith('std::')
-      ? `Esta mesa no conoce \`${nombre}\`: de la biblioteca solo sabe los nombres más corrientes, como \`std::vector\`.`
+      ? noConoce(nombre)
       : `\`${nombre}\` no está declarado. Se lee como una plantilla porque detrás de los \`<…>\` viene un nombre.`;
   }
 
@@ -1344,7 +1367,9 @@ class Analizador {
         );
       if (this.es('{'))
         throw this.fallo(
-          `Un bloque \`${palabra} { … }\` no se analiza aquí. Escríbelo delante de cada declaración.`,
+          noSeLeeAqui(
+            `Un bloque \`${palabra} { … }\` no se analiza aquí. Escríbelo delante de cada declaración.`,
+          ),
         );
     }
     if (clase === 'calificador') {
@@ -1470,18 +1495,17 @@ class Analizador {
     if (nombre.clase === 'tipo' || nombre.clase === 'plantilla') return this.especificadorNombrado(nombre);
     if (nombre.clase !== null || !this.pareceDeclarador(nombre.fin)) return null;
     // De lo que hay en un espacio de nombres que no se ha leído no se puede decir que no esté.
-    if (!this.sinLeer.has(nombre.texto.split('::')[0] ?? ''))
-      this.errores.push({
-        mensaje: this.sinDeclarar(nombre.texto),
-        desde: this.mirar().desde,
-        hasta: this.mirar(tras - 1).hasta,
-      });
+    if (!this.sinLeer.has(nombre.texto.split('::')[0] ?? '')) {
+      const { error } = this.fallo(this.sinDeclarar(nombre.texto));
+      this.errores.push({ ...error, hasta: this.mirar(tras - 1).hasta });
+    }
     return this.especificadorNombrado({ ...nombre, clase: 'tipo' });
   }
 
   /** En C, `struct S;` no hace que `S` a secas sea un tipo (§6.2.3): hay que escribir `struct` siempre. */
-  private sinDeclarar(nombre: string): string {
+  private sinDeclarar(nombre: string): string | Motivo {
     if (this.lenguaje === 'cpp') {
+      if (nombre.startsWith('std::')) return noConoce(nombre);
       return (
         consejoDe(nombre, 'cpp') ??
         `\`${nombre}\` no está declarado. Se lee como un tipo porque detrás viene un declarador; si es una clase, declárala antes (por ejemplo, \`struct ${nombre};\`).`
@@ -1556,7 +1580,7 @@ class Analizador {
       else if (this.buscar(suyo) === null) this.ambitos[0]?.set(suyo, 'tipo');
     }
     if (this.es('<'))
-      throw this.fallo('Las especializaciones de una plantilla de clase no se analizan aquí.');
+      throw this.fallo(noSeLeeAqui('Las especializaciones de una plantilla de clase no se analizan aquí.'));
     if (this.es(':')) {
       if (this.lenguaje === 'c' && clave !== 'enum')
         throw this.fallo('En C una estructura no hereda de otra.');
@@ -1827,7 +1851,7 @@ class Analizador {
       if (simbolo.clase !== 'signo' && simbolo.texto !== 'new' && simbolo.texto !== 'delete') {
         throw this.fallo(
           simbolo.clase === 'cadena'
-            ? 'Los operadores de literal, como `operator""_km`, no se analizan aquí.'
+            ? noSeLeeAqui('Los operadores de literal, como `operator""_km`, no se analizan aquí.')
             : SIN_CONVERSIONES,
         );
       }
@@ -2308,7 +2332,9 @@ class Analizador {
         const conApellido = this.es('::') || this.es('::', 1) || this.es('~') || this.es('operator');
         if (conApellido && this.lenguaje === 'cpp')
           throw this.fallo(
-            `Los miembros llamados por su nombre completo, como \`a${operador}S::n\`, \`a${operador}~S()\` o \`a${operador}operator=(b)\`, aquí no se leen.`,
+            noSeLeeAqui(
+              `Los miembros llamados por su nombre completo, como \`a${operador}S::n\`, \`a${operador}~S()\` o \`a${operador}operator=(b)\`, aquí no se leen.`,
+            ),
           );
         if (this.mirar().clase !== 'identificador')
           throw this.fallo(`Detrás de \`${operador}\` va el nombre de un miembro.`);
@@ -2349,6 +2375,8 @@ class Analizador {
       elementos.push(this.es('...') ? this.expansion(elemento) : elemento);
       if (!this.es(',')) break;
       this.consumir();
+      // Entre llaves la última `,` puede quedarse suelta, y entre paréntesis no.
+      if (cierre === ')' && this.es(cierre)) throw this.fallo('Detrás de la última `,` falta un argumento.');
     }
     this.dentroDeAngulos = angulos;
     return elementos;
@@ -2385,20 +2413,29 @@ class Analizador {
     }
     if (this.es('{')) return this.llaves();
     if (this.es('...') && this.paquetes.size > 0)
-      throw this.fallo('Las expresiones de pliegue, como `(ts + ...)`, no se analizan aquí.');
+      throw this.fallo(noSeLeeAqui('Las expresiones de pliegue, como `(ts + ...)`, no se analizan aquí.'));
     if (this.es('requires')) return this.enSilencio(() => this.requiere());
     if (this.es('[')) return this.opaca();
     if (this.es('this')) return this.nombreEnExpresion(this.posicion + 1, 'this');
     if (simbolo.clase === 'palabra' && MOLDES.has(simbolo.texto)) return this.moldeConNombre();
     if (simbolo.clase === 'palabra' && NO_ANALIZADAS.has(simbolo.texto)) {
       throw this.fallo(
-        `\`${simbolo.texto}\` no se analiza aquí: el laboratorio lee declaraciones y expresiones sencillas.`,
+        noSeLeeAqui(
+          `\`${simbolo.texto}\` no se analiza aquí: el laboratorio lee declaraciones y expresiones sencillas.`,
+        ),
       );
     }
     const nombre = this.medirNombre(0);
     const esTipo =
       nombre === null ? this.empiezaEspecificador() : nombre.clase === 'tipo' || nombre.clase === 'plantilla';
     if (esTipo) return this.construccion();
+    // `std::three_way_comparable<T>`: si no se conoce el nombre, ese `<` no se sabe qué es.
+    if (
+      nombre?.clase === null &&
+      nombre.texto.startsWith('std::') &&
+      this.simbolos[nombre.fin]?.texto === '<'
+    )
+      throw this.fallo(noConoce(nombre.texto));
     if (nombre !== null) return this.nombreEnExpresion(nombre.fin, nombre.texto);
     throw this.fallo(
       simbolo.clase === 'fin'
@@ -2516,9 +2553,7 @@ class Analizador {
     if (!llaves && !this.es('(')) {
       const nombre = /^std::[\w:]+/u.exec(this.texto.slice(marco.desde).trimStart())?.[0];
       if (nombre !== undefined && nombreDeLaBiblioteca(nombre, this.lenguaje) === null)
-        throw this.fallo(
-          `Esta mesa no conoce \`${nombre}\`: aquí no se leen todos los nombres de la biblioteca.`,
-        );
+        throw this.fallo(noConoce(nombre));
       throw this.fallo('Aquí va un valor, y lo que hay es un tipo: le falta detrás un `(` o una `{`.');
     }
     const abre = this.consumir();

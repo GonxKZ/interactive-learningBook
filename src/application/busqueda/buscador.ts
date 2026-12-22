@@ -8,13 +8,29 @@ export interface Consulta {
   readonly maximo: number;
 }
 
+/**
+ * Por qué ha salido un resultado. De más a menos directo: se llama así, se conoce también así (en
+ * inglés, abreviado, por su número), explica un término que se llama así, lo dicen sus datos (autores,
+ * año) o lo menciona su texto.
+ */
+export type Coincidencia = 'titulo' | 'otro-nombre' | 'explica' | 'datos' | 'texto';
+
+export interface Fragmento {
+  readonly texto: string;
+  readonly coincide: boolean;
+}
+
 export interface Hallazgo {
   readonly elemento: Elemento;
   readonly titulo: string;
   /** Dónde está, para distinguir dos resultados con el mismo título: «2·15 Ámbito y vida útil». */
   readonly contexto: string;
-  /** El trozo de texto encontrado, partido para poder resaltar lo que coincide. */
-  readonly extracto: readonly { readonly texto: string; readonly coincide: boolean }[];
+  readonly coincidencia: Coincidencia;
+  /**
+   * El trozo de texto encontrado, partido para poder resaltar lo que coincide: el título, el otro
+   * nombre, el término que explica, el dato o la frase del texto, según la coincidencia.
+   */
+  readonly extracto: readonly Fragmento[];
 }
 
 export interface Buscador {

@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import lamina from '#contenido/laminas/lam-cinco-formas-de-llegar/lamina.ts';
 import {
-  INICIAL,
+  REPOSO,
+  estadoDelPaso,
   montaje,
   sitioDelNuevo,
   xDeCasilla,
@@ -54,7 +55,7 @@ const MARCOS = [
   { ancho: 1440, alto: 900 },
 ];
 const letras = (cual: 'viejo' | 'nuevo'): string =>
-  montaje(INICIAL)
+  montaje(REPOSO)
     .solidos.filter(({ id }) => id.startsWith(`casilla-${cual}-`))
     .map(({ impresos }) => impresos?.[0]?.texto ?? '.')
     .join('');
@@ -159,5 +160,44 @@ describe('los bloques', () => {
     expect(sitioDelNuevo({ mudanza: 1 })[0]).toBe(0);
     expect(sitioDelNuevo({ mudanza: 1 })[1]).toBeLessThan(-5);
     expect(sitioDelNuevo({ mudanza: 7 })).toEqual(sitioDelNuevo({ mudanza: 1 }));
+  });
+});
+
+describe('los recorridos', () => {
+  it.each(lamina.recorridos)(
+    'en «$titulo» se ve pasar algo, y cada paso tiene su dibujo',
+    ({ id, pasos }) => {
+      const dibujos = pasos.map((_, paso) => JSON.stringify(montaje(estadoDelPaso(id, paso)).solidos));
+      expect(new Set(dibujos).size).toBeGreaterThan(1);
+      expect(() => estadoDelPaso(id, pasos.length)).toThrow(RangeError);
+    },
+  );
+
+  it('uno que no existe es un error', () => {
+    expect(() => estadoDelPaso('un-recorrido-que-no-existe', 0)).toThrow(RangeError);
+  });
+
+  it('la caja ya se ha mudado cuando se dice que los hilos se han quedado atrás', () => {
+    expect(estadoDelPaso('los-que-se-quedan', 0).mudanza).toBeLessThan(1);
+    expect(estadoDelPaso('los-que-se-quedan', 4).mudanza).toBe(1);
+    expect([1, 2, 3, 4].map((paso) => estadoDelPaso('los-que-la-siguen', paso).mudanza)).toEqual([
+      1, 1, 1, 1,
+    ]);
+  });
+
+  it('el bloque nuevo nunca tapa la casilla en la que se quedaron los tres hilos', () => {
+    const tapada = [0, 1, 2, 3, 4].filter((paso) => {
+      const { pose, solidos } = montaje(estadoDelPaso('los-que-se-quedan', paso));
+      const casilla = solidos.find(({ id }) => id === 'casilla-viejo-2');
+      const encima = solidos.filter(({ id }) => id === 'bloque-nuevo' || id.startsWith('casilla-nuevo-'));
+      if (casilla === undefined) throw new Error('no está la casilla vieja');
+      const { ojo } = camaraDe(pose, { ancho: 1200, alto: 900 });
+      return esquinas(casilla).some((esquina) =>
+        Array.from({ length: 200 }, (_, i) => mezclaV(ojo, esquina, i / 200)).some((punto) =>
+          encima.some((otro) => toca(otro, punto)),
+        ),
+      );
+    });
+    expect(tapada).toEqual([]);
   });
 });

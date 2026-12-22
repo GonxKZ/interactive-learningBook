@@ -14,6 +14,8 @@
  */
 import { anadir, empezar, llevaA } from '#dominio/instrumentos/ins-cinco-maneras-de-llegar/caja.ts';
 import type { Bloque, Manera } from '#dominio/instrumentos/ins-cinco-maneras-de-llegar/caja.ts';
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Impreso, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 export interface Estado {
@@ -21,7 +23,18 @@ export interface Estado {
   readonly mudanza: number;
 }
 
-export const INICIAL: Estado = { mudanza: 1 };
+/** Como está en el papel: la caja ya se ha mudado. */
+export const REPOSO: Estado = { mudanza: 1 };
+
+/** Cuánto se ha apartado el bloque nuevo en cada paso de cada recorrido. A medias ya deja ver el viejo. */
+const PASOS = {
+  'los-que-se-quedan': [0.5, 0.5, 0.5, 0.5, 1],
+  'los-que-la-siguen': [0, 1, 1, 1, 1],
+} as const satisfies Readonly<Record<string, readonly number[]>>;
+
+export const estadoDelPaso = ((recorrido, paso) => ({
+  mudanza: suPaso(PASOS[suRecorrido(PASOS, recorrido)], paso),
+})) satisfies EstadoDelPaso<Estado>;
 
 /** La caja después de la mudanza. Es la que se dibuja. */
 const { mundo } = anadir(empezar('abcd', 4));

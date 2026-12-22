@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { responderEscena } from '#aplicacion/laboratorio/respuestas.ts';
+import { mcs } from './algoritmos.ts';
 import { escenas } from './escenas.ts';
 import { estaAtascada, haAcabado, hayDosDentro } from './maquina.ts';
 import { motor } from './motor.ts';
@@ -94,6 +95,13 @@ describe('las preguntas', () => {
     const respuesta = responder(id);
     expect(respuesta.opcion).toBe(opcion);
     expect(respuesta.porque).toContain(frase);
+  });
+
+  it('no contestan «no se puede» sin haberlo mirado todo', { timeout: 60_000 }, () => {
+    const pregunta = escenas.find(({ id }) => id === 'dekker')?.prediccion;
+    if (pregunta?.segun !== 'todas-las-historias') throw new Error('falta la pregunta de Dekker');
+    const estado = motor.iniciar({ algoritmo: mcs(5), memoria: 'x86', busca: null, cuenta: false });
+    expect(() => pregunta.correcta([{ estado, terminada: true }])).toThrow('demasiados estados');
   });
 
   it('cambian de respuesta si cambia lo que ocurre', () => {

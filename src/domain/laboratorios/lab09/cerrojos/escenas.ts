@@ -14,7 +14,7 @@ import {
   panaderia,
   peterson,
 } from './algoritmos.ts';
-import { buscar } from './busqueda.ts';
+import { buscar, type Tabla } from './busqueda.ts';
 import { estaAtascada, iniciarMaquina } from './maquina.ts';
 import type { Algoritmo } from './programa.ts';
 import { cuantos } from './textos.ts';
@@ -29,11 +29,18 @@ const jugar = (
   cuenta = false,
 ): Configuracion => ({ algoritmo, memoria, busca, cuenta });
 
-/** A cuántos pasos del principio está lo que se busca; `null` si no puede pasar. */
-const aCuantosPasos = ({ algoritmo, memoria }: Estado, meta: Meta): number | null =>
-  buscar(algoritmo, memoria)?.faltan(iniciarMaquina(algoritmo), meta) ?? null;
+/** Una pregunta sobre un algoritmo que no cabe en la búsqueda no tendría respuesta, y «no se puede» sería falso. */
+function tablaDe({ algoritmo, memoria }: Estado): Tabla {
+  const tabla = buscar(algoritmo, memoria);
+  if (tabla === null) throw new Error(`«${algoritmo.nombre}» tiene demasiados estados para preguntar por él`);
+  return tabla;
+}
 
-const estadosDe = ({ algoritmo, memoria }: Estado): number => buscar(algoritmo, memoria)?.estados ?? 0;
+/** A cuántos pasos del principio está lo que se busca; `null` si no puede pasar. */
+const aCuantosPasos = (estado: Estado, meta: Meta): number | null =>
+  tablaDe(estado).faltan(iniciarMaquina(estado.algoritmo), meta);
+
+const estadosDe = (estado: Estado): number => tablaDe(estado).estados;
 
 const seAtasca = ({ estado }: Final<Estado>): boolean => estaAtascada(estado.algoritmo, estado.maquina);
 
@@ -52,7 +59,7 @@ export const escenas: readonly [Escena, ...Escena[]] = [
     id: 'comprobar-y-entrar',
     titulo: 'Mirar y luego cerrar',
     invitacion:
-      'Cada hilo mira si está libre, cierra y entra. Elige quién da cada paso y consigue que haya dos dentro.',
+      'Cada hilo mira si está libre, cierra y entra. Elige quién da cada paso e intenta que haya dos dentro.',
     configuracion: jugar(comprobar, 'dos-dentro'),
     comparar: {
       rotulos: ['Mirar y después cerrar', 'Todo a la vez, con `exchange`'],
@@ -99,7 +106,7 @@ export const escenas: readonly [Escena, ...Escena[]] = [
   },
   {
     id: 'dekker',
-    titulo: 'El primero que lo consiguió',
+    titulo: 'Un turno para los choques',
     invitacion:
       'Dekker añadió un turno que solo se mira cuando hay choque. Haz que choquen y sigue al que tiene que ceder.',
     configuracion: jugar(dekker()),
@@ -119,7 +126,7 @@ export const escenas: readonly [Escena, ...Escena[]] = [
   },
   {
     id: 'peterson',
-    titulo: 'Tres líneas y no entran dos',
+    titulo: 'Tres líneas de Peterson',
     invitacion:
       'Levantar la mano, ceder el turno y esperar. Intenta que entren los dos: cada vez que cambies un paso verás a cuántos estás.',
     configuracion: jugar(peterson()),
@@ -187,7 +194,7 @@ export const escenas: readonly [Escena, ...Escena[]] = [
   },
   {
     id: 'cola-con-turno',
-    titulo: 'Con número, nadie se cuela',
+    titulo: 'Coger número y esperar',
     invitacion:
       'Tres hilos cogen número con `fetch_add` y esperan a que los llamen. Al lado, el cerrojo de `exchange`, en el que entra quien llega en buen momento.',
     configuracion: jugar(conTurno(3), null, 'en-orden', true),

@@ -36,6 +36,26 @@ function sinSignos(escrita: string): string {
     .replace(/#$/u, 'sharp');
 }
 
+/**
+ * El inglés británico escribe distinto algunas terminaciones, y las dos formas aparecen en las obras del
+ * libro: «behaviour» y «behavior», «graph colouring» y «graph coloring». Se comparan como las americanas.
+ * Las reglas piden delante una raíz de tres letras o una conocida, para no tocar «four», «rise» ni «filling».
+ */
+const BRITANICAS: readonly (readonly [RegExp, string])[] = [
+  [/(?<=\p{L}{3})our(s|ed|ing|al|hood)?$/u, 'or$1'],
+  [/(?<=\p{L}{3})is(e|es|ed|ing|er|ers|ation|ations)$/u, 'iz$1'],
+  [/(?<=\p{L}{2})ys(e|es|ed|ing|er|ers)$/u, 'yz$1'],
+  [/(model|label|signal|marshal|travel|cancel|tunnel|channel|level|fuel)l(ed|ing|er|ers)$/u, '$1$2'],
+  [/(def|off|lic)ence/u, '$1ense'],
+];
+
+function aLaAmericana(forma: string): string {
+  return BRITANICAS.reduce(
+    (cambiada, [britanica, americana]) => cambiada.replace(britanica, americana),
+    forma,
+  );
+}
+
 /** «SwissTable» → «Swiss Table»; «XMLHttpRequest» → «XML Http Request». «TLBs» no se parte. */
 function trozos(escrita: string): readonly string[] {
   return escrita
@@ -49,8 +69,8 @@ export function palabrasDe(texto: string): readonly Palabra[] {
     const escrita = sinSignos(encontrada[0]);
     const partes = trozos(escrita);
     return {
-      forma: plegar(escrita),
-      partes: partes.length > 1 ? partes.map(plegar) : [],
+      forma: aLaAmericana(plegar(escrita)),
+      partes: partes.length > 1 ? partes.map((parte) => aLaAmericana(plegar(parte))) : [],
       inicio: encontrada.index,
       fin: encontrada.index + encontrada[0].length,
     };
@@ -66,8 +86,7 @@ const MENOS_LETRAS_DE_UNA_RAIZ = 3;
  */
 export function raizDe(forma: string): string {
   let raiz = forma;
-  if (raiz.length >= MENOS_LETRAS_DE_UNA_RAIZ + 2 && raiz.endsWith('es')) raiz = raiz.slice(0, -2);
-  else if (raiz.length > MENOS_LETRAS_DE_UNA_RAIZ && /[^s]s$/u.test(raiz)) raiz = raiz.slice(0, -1);
+  if (raiz.length > MENOS_LETRAS_DE_UNA_RAIZ && /[^s]s$/u.test(raiz)) raiz = raiz.slice(0, -1);
   if (raiz.length > MENOS_LETRAS_DE_UNA_RAIZ && /[aeo]$/u.test(raiz)) raiz = raiz.slice(0, -1);
   return raiz;
 }

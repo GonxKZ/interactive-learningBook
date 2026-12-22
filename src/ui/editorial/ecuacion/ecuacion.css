@@ -71,6 +71,14 @@
     position: relative;
     display: inline-block;
   }
+  /* KaTeX monta las fracciones con capas que tapan lo de debajo: en la fórmula solo se tocan los símbolos. */
+  .ec-formula * {
+    pointer-events: none;
+  }
+  .ec-formula [data-simbolo],
+  .ec-formula [data-simbolo] * {
+    pointer-events: auto;
+  }
   .ec-formula [data-simbolo]::after {
     content: '';
     position: absolute;

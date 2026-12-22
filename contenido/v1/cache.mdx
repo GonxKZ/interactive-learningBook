@@ -56,7 +56,7 @@ Una memoria pequeña solo sirve de algo si los programas usan pocos datos cada v
 
 <Epi c="observacion">GCC lee o escribe datos 56 283 714 veces.</Epi> Si dividimos la memoria en trozos de 64 bytes, todas esas veces caen en 109 450 trozos, unos siete megabytes. Cada trozo se usa, de media, más de quinientas veces.
 
-Además se usan a rachas. Si en la memoria simulada solo caben 512 trozos, los últimos que se han tocado, el 98 % de las veces lo que GCC pide está entre ellos. Un programa que toca un dato suele volver a tocarlo enseguida, y suele tocar también los que tiene al lado. Es la <Define id="localidad">localidad</Define>, y las dos mitades de la frase tienen nombre propio <F id="cmu-15213-2015-11-memory-hierarchy" en="p. 44" />:
+Además se usan a rachas. Si en la memoria simulada solo caben 512 trozos, los últimos que se han tocado, el 98 % de las veces lo que GCC pide está entre ellos. Un programa que toca un dato suele volver a tocarlo enseguida, y suele tocar también los que tiene al lado. Es la <Define id="localidad">localidad</Define>, y las dos mitades de la frase tienen nombre propio <F id="cmu-15213-2015-11-memory-hierarchy" en="p. 44" />:
 
 - **Localidad temporal** es volver al mismo sitio poco después. El contador de un bucle, la variable en la que se va sumando y las instrucciones del propio bucle se usan una vez por vuelta.
 - **Localidad espacial** es ir a un sitio cercano al anterior. Pasa al recorrer un array, al leer los campos de una misma `struct` y al ejecutar una instrucción detrás de otra.
@@ -91,14 +91,14 @@ Con un número para los aciertos y otro para los fallos se puede calcular lo que
 
 <Predice
   id="noventa-y-siete-o-noventa-y-nueve"
-  pregunta="Dos cachés aciertan en 1 ciclo y pierden 100 más en cada fallo. La primera acierta el 97 % de las veces y la segunda, el 99 %. ¿Cuánto menos tarda la segunda, de media?"
+  pregunta="Dos cachés aciertan en 1 ciclo y pierden 100 más en cada fallo. La primera acierta el 97 % de las veces y la segunda, el 99 %. ¿Cuánto menos tarda la segunda, de media?"
 >
-  <Opcion>Un 2 % menos</Opcion>
-  <Opcion>Un 10 % menos</Opcion>
+  <Opcion>Un 2 % menos</Opcion>
+  <Opcion>Un 10 % menos</Opcion>
   <Opcion correcta>La mitad</Opcion>
   <Respuesta>
 
-Con un 3 % de fallos, la media es de 1 + 0,03 · 100, que son 4 ciclos. Con un 1 %, de 1 + 0,01 · 100, que son 2. La cuenta es de una clase de Bryant y O'Hallaron, y con ella explican por qué se habla de la **tasa de fallos** y no de la de aciertos <F id="cmu-15213-2015-12-cache-memories" en="p. 19" />. Un 97 y un 99 se parecen mucho, y un 3 y un 1, no.
+Con un 3 % de fallos, la media es de 1 + 0,03 · 100, que son 4 ciclos. Con un 1 %, de 1 + 0,01 · 100, que son 2. La cuenta es de una clase de Bryant y O'Hallaron, y con ella explican por qué se habla de la **tasa de fallos** y no de la de aciertos <F id="cmu-15213-2015-12-cache-memories" en="p. 19" />. Un 97 y un 99 se parecen mucho, y un 3 y un 1, no.
 
   </Respuesta>
 </Predice>
@@ -124,16 +124,16 @@ En una línea caben dieciséis `int`. Igor Ostrovsky propuso en 2010 una manera 
 
 <Salida ejemplo="cache/de-16-en-16" paso="resumen" />
 
-De 4 a 16 se hace la cuarta parte del trabajo y se ahorra un 9 % del tiempo.
+De 4 a 16 se hace la cuarta parte del trabajo y se ahorra un 9 % del tiempo. Con separación 4 se tocan cuatro enteros de cada línea y con 16, uno. En los dos casos hay que traer todas las líneas del array, que son cuatro millones, y traerlas cuesta tanto que las multiplicaciones salen casi gratis.
+
+<Medicion id="cache/de-16-en-16" />
 
   </Respuesta>
 </Predice>
 
-Con separación 4 se tocan cuatro enteros de cada línea. Con 16, uno. En los dos casos hay que traer todas las líneas del array, que son cuatro millones, y traerlas cuesta tanto que las multiplicaciones salen casi gratis. Cuando la separación pasa de 16 el bucle empieza a saltarse líneas enteras, y a partir de 64 el tiempo baja cada vez que la separación se dobla.
+Cuando la separación pasa de 16, el bucle empieza a saltarse líneas enteras. A partir de 64, el tiempo baja cada vez que la separación se dobla.
 
-<Medicion id="cache/de-16-en-16" />
-
-Hay dos filas que no encajan con esa explicación. Con separación 1 se tocan las mismas líneas y tarda más del doble. Son 67 millones de vueltas, y aquí las líneas llegan tan deprisa que lo lento pasa a ser el propio bucle. En el ordenador de Ostrovsky la memoria todavía mandaba, y sus bucles de separación 1 y de separación 16 tardaron 80 y 78 milisegundos <F id="ostrovsky-2010-gallery-cache-effects" en="ejemplo 1" />.
+Dos filas de la tabla no encajan con esa explicación. Con separación 1 se tocan las mismas líneas y tarda más del doble. Son 67 millones de vueltas, y aquí las líneas llegan tan deprisa que lo lento pasa a ser el propio bucle. En el ordenador de Ostrovsky la memoria todavía mandaba, y sus bucles de separación 1 y de separación 16 tardaron 80 y 78 milisegundos <F id="ostrovsky-2010-gallery-cache-effects" en="ejemplo 1" />.
 
 La otra es la de 32, que toca la mitad de las líneas y tarda *más* que la de 16. Lo probable es que el procesador, al ver que se piden líneas en orden, vaya trayendo por adelantado también las de en medio, que nadie va a usar. Eso se llama prebúsqueda, y la medirás en el capítulo siguiente.
 
@@ -155,20 +155,20 @@ En C, las filas de una matriz se guardan una detrás de otra. `m[3][7]` y `m[3][
 
 <Salida ejemplo="cache/filas-o-columnas" paso="grande" />
 
-Por filas, cada línea que llega trae los dieciséis enteros que tocan ahora. Hay un fallo y quince aciertos. Por columnas, de la línea que llega se usa un entero y se salta 20 000 bytes más allá. Los otros quince harían falta en las quince columnas siguientes, pero antes de volver a ellos hay que bajar por las 5000 filas, que son 5000 líneas y 320 000 bytes. En una L1 de 32 KiB no aguantan tanto. Cuando el bucle vuelve, la línea ya no está y hay que traerla otra vez.
+Por filas, cada línea que llega trae los dieciséis enteros que tocan ahora. Hay un fallo y quince aciertos. Por columnas, de la línea que llega se usa un entero y se salta 20 000 bytes más allá. Los otros quince harían falta en las quince columnas siguientes, pero antes de volver a ellos hay que bajar por las 5000 filas, que son 5000 líneas y 320 000 bytes. La L1 de datos del Zen 4 mide 32 KiB <F id="amd-2023-sog-zen4-57647" en="§2.6.2, p. 17" />, diez veces menos. Cuando el bucle vuelve, la línea ya no está y hay que traerla otra vez.
 
 En el laboratorio, la matriz es de 4 × 8 y la caché, de 64 bytes. Los dos recorridos avanzan a la vez.
 
 <Laboratorio id="lab02" escena="cache/por-filas-o-por-columnas" />
 
-Ahora la matriz pequeña. Una de 500 × 500 recorrida por columnas toca 500 líneas y vuelve a empezar. En la L1 caben 512, así que esta vez las líneas siguen ahí cuando el bucle regresa.
+Ahora la matriz pequeña. Una de 500 × 500 recorrida por columnas toca 500 líneas y vuelve a empezar. En 32 KiB caben 512, así que esta vez las líneas siguen ahí cuando el bucle regresa.
 
 <Predice
   id="doce-columnas-de-mas"
-  pregunta="Por columnas, la matriz de 500 × 500 se suma en 0,15 ms. La de 512 × 512 tiene un 5 % más de números y sus 512 líneas también caben, justas. ¿Cuánto tarda?"
+  pregunta="Por columnas, la matriz de 500 × 500 se suma en 0,15 ms. La de 512 × 512 tiene un 5 % más de números y sus 512 líneas también caben, justas. ¿Cuánto tarda?"
 >
-  <Opcion>Un 5 % más</Opcion>
-  <Opcion>Un 20 % más</Opcion>
+  <Opcion>Un 5 % más</Opcion>
+  <Opcion>Un 20 % más</Opcion>
   <Opcion correcta>Más del doble</Opcion>
   <Respuesta>
 
@@ -253,7 +253,7 @@ Por eso muchos procesadores la imitan <F id="mutlu-eth-2022-lec23-caches" en="p.
 
 <Codigo ejemplo="cache/echar-a-quien" archivo="echar.c" region="elegir" />
 
-En `la_que_dice_el_arbol`, el cruce 1 es la raíz y los dos que cuelgan del cruce `c` son el `2c` y el `2c + 1`. Los números del 8 al 15 son ya las vías.
+En `la_que_dice_el_arbol`, el cruce 1 es la raíz y los dos que cuelgan del cruce `c` son el `2c` y el `2c + 1`. Los números del 8 al 15 son ya las vías. Y `una_al_azar` revuelve los bits de un número consigo mismos hasta que el siguiente parece sorteado, y se queda con el resto de dividirlo entre ocho.
 
 Parece que LRU tiene que ganar a tirar un dado. Hemos simulado un conjunto de ocho vías por el que pasan, siempre en el mismo orden, ocho líneas, nueve, diez y así hasta dieciséis.
 
@@ -261,7 +261,7 @@ Parece que LRU tiene que ganar a tirar un dado. Hemos simulado un conjunto de oc
   id="lru-o-azar"
   pregunta="Nueve líneas se turnan en un conjunto de ocho vías, siempre en el mismo orden. ¿Qué regla acierta más?"
 >
-  <Opcion>LRU, con cerca del 89 % de aciertos, porque ocho de cada nueve caben</Opcion>
+  <Opcion>LRU, con cerca del 89 % de aciertos, porque ocho de cada nueve caben</Opcion>
   <Opcion>Las dos parecido, porque solo sobra una línea</Opcion>
   <Opcion correcta>El azar, y LRU no acierta ni una vez</Opcion>
   <Respuesta>
@@ -279,7 +279,7 @@ La última columna es la regla contraria, echar a la que se acaba de usar. En es
 
 <Desarrolla tema="nueve-que-se-estorban" />
 
-Ya están todas las piezas. Los datos del principio estaban en las direcciones 0, 4096, 8192 y así hasta 32 768, contando desde el comienzo de `memoria`, y `memoria` empieza en un múltiplo de 4096. Como 4096 es 2 elevado a 12, sumarlo a una dirección no toca sus doce bits de abajo. No cambia el desplazamiento y no cambia el índice. Los nueve datos están en nueve líneas distintas, todas del conjunto 0, que tiene ocho vías. Los otros 63 conjuntos están libres y no se usan.
+Ya están todas las piezas. Los datos del principio estaban en las direcciones 0, 4096, 8192 y así hasta 32 768, contando desde el comienzo de `memoria`, y `main` pidió ese bloque de modo que empezara en un múltiplo de 4096. Como 4096 es 2 elevado a 12, sumarlo a una dirección no toca sus doce bits de abajo. No cambia el desplazamiento y no cambia el índice. Los nueve datos están en nueve líneas distintas, todas del conjunto 0, que tiene ocho vías. Los otros 63 conjuntos están libres y no se usan.
 
 Con 4160 bytes la cuenta es otra. 4160 es 4096 más 64, así que cada dato avanza un conjunto respecto al anterior. Caen en el 0, el 1, el 2 y así hasta el 8, uno en cada uno.
 
@@ -351,10 +351,10 @@ Las 109 450 líneas distintas son los fallos obligatorios. La de 512 vías fal
 
 | Programa y caché                              | Obligatorios | De capacidad | De conflicto |
 | --------------------------------------------- | ------------ | ------------ | ------------ |
-| GCC, 8 vías y líneas de 64 bytes              | 11 %         | 85 %         | 4 %          |
-| GCC, 1 vía y líneas de 64 bytes               | 5 %          | 35 %         | 60 %         |
-| Los de Hill y Smith, 8 vías y líneas de 32 bytes | 24 %      | 74 %         | 2 %          |
-| Los de Hill y Smith, 1 vía y líneas de 32 bytes  | 18 %      | 55 %         | 27 %         |
+| GCC, 8 vías y líneas de 64 bytes              | 11 %         | 85 %         | 4 %          |
+| GCC, 1 vía y líneas de 64 bytes               | 5 %          | 35 %         | 60 %         |
+| Los de Hill y Smith, 8 vías y líneas de 32 bytes | 24 %      | 74 %         | 2 %          |
+| Los de Hill y Smith, 1 vía y líneas de 32 bytes  | 18 %      | 55 %         | 27 %         |
 
 </Comparativa>
 
@@ -370,13 +370,13 @@ La clasificación tiene una trampa, y los autores avisan de ella. Compara con un
 
 <Desarrolla tema="cuanto-ayudan-las-vias" />
 
-Si los conflictos se arreglan con vías, ¿por qué no poner treinta y dos? Hill y Smith contaron los fallos de cachés iguales en todo menos en eso. Al bajar de 8 vías a 4, los fallos suben cerca de un 5 %. De 4 a 2, otro 10 %. De 2 a correspondencia directa, un 30 % <F id="hill-smith-1989-cache-associativity" en="p. 1612 y §V.C, p. 1628" />. Les salía parecido con cachés grandes y pequeñas.
+Si los conflictos se arreglan con vías, ¿por qué no poner treinta y dos? Hill y Smith contaron los fallos de cachés iguales en todo menos en eso. Al bajar de 8 vías a 4, los fallos suben cerca de un 5 %. De 4 a 2, otro 10 %. De 2 a correspondencia directa, un 30 % <F id="hill-smith-1989-cache-associativity" en="p. 1612 y §V.C, p. 1628" />. Les salía parecido con cachés grandes y pequeñas.
 
 Con GCC en 32 KiB, las tres primeras cachés dan esto:
 
 <Salida ejemplo="cache/vias-con-gcc" paso="una-a-cuatro" />
 
-De 8 a 4 vías los fallos suben un 7 %, de 4 a 2 un 24 % y de 2 a 1 un 80 %. Los escalones son más altos que los suyos y tienen la misma forma. El primer hueco de más arregla casi todo, porque dos líneas que chocan son mucho más frecuentes que tres. Pasar de 8 a 16 solo quita un 3 % de los fallos, y la totalmente asociativa, que no tiene conflictos, apenas un 4 %.
+De 8 a 4 vías los fallos suben un 7 %, de 4 a 2 un 24 % y de 2 a 1 un 80 %. Los escalones son más altos que los suyos y tienen la misma forma. El primer hueco de más arregla casi todo, porque dos líneas que chocan son mucho más frecuentes que tres. Pasar de 8 a 16 solo quita un 3 % de los fallos, y la totalmente asociativa, que no tiene conflictos, apenas un 4 %.
 
 En el otro platillo está el coste. Más vías son más etiquetas que leer y que comparar en cada acceso, más circuitos y un acierto más lento <F id="mutlu-eth-2022-lec23-caches" en="p. 82" />. Hill y Smith advierten de que una caché de correspondencia directa puede ganar en tiempo aunque pierda en fallos <F id="hill-smith-1989-cache-associativity" en="§V.C, p. 1628" />. Entre una cosa y otra, las tres cachés del Zen 4 se han quedado en ocho, ocho y dieciséis vías <F id="amd-2023-sog-zen4-57647" en="§2.6.2 a §2.6.4, pp. 17 a 19" />.
 
@@ -479,9 +479,9 @@ Un acierto cuesta 4 ciclos y un fallo, 400 más. ¿Qué tasa de fallos hace que 
 
 <Solucion>
 
-El doble son 8 ciclos, así que los fallos tienen que aportar 4. Con 400 ciclos por fallo hace falta un 1 % de fallos, porque 0,01 · 400 son 4. Con un 99 % de aciertos, los accesos a la memoria tardan el doble que si acertaran todos.
+El doble son 8 ciclos, así que los fallos tienen que aportar 4. Con 400 ciclos por fallo hace falta un 1 % de fallos, porque 0,01 · 400 son 4. Con un 99 % de aciertos, los accesos a la memoria tardan el doble que si acertaran todos.
 
-Con 14 ciclos por fallo hay que llegar a 4 / 14, un 29 %. De ahí sale la idea del capítulo siguiente, que es poner otra caché detrás de esta para que los fallos cuesten 14 ciclos en lugar de 400.
+Con 14 ciclos por fallo hay que llegar a 4 / 14, un 29 %. De ahí sale la idea del capítulo siguiente, que es poner otra caché detrás de esta para que los fallos cuesten 14 ciclos en lugar de 400.
 
 </Solucion>
 
@@ -525,7 +525,7 @@ Las órdenes son las del capítulo, cambiando los números. Para cachegrind bast
 
 <Salida ejemplo="cache/mil-o-mil-veinticuatro" paso="tiempos" />
 
-La grande tiene un 5 % más de números y aquí tarda más del triple. En la L1, con 1000:
+La grande tiene un 5 % más de números y aquí tarda más del triple. En la L1, con 1000:
 
 <Salida ejemplo="cache/mil-o-mil-veinticuatro" paso="fallos-1000" />
 
@@ -535,7 +535,7 @@ Y con 1024:
 
 La línea de `D1`, que es la L1 de datos, dice lo mismo en las dos. Una columna de mil líneas no cabe en 512 huecos, y las lecturas fallan siempre. Con lo que hay en este capítulo, las dos deberían tardar igual.
 
-La diferencia está en la línea de `LLd`, y ahí le hemos dicho a cachegrind que ponga una caché de 1 MiB. En esa, la de 1000 falla un 6 % de las lecturas y la de 1024, todas. Detrás de la L1 hay otra caché, con sus propios conjuntos y sus propios conflictos.
+La diferencia está en la línea de `LLd`, y ahí le hemos dicho a cachegrind que ponga una caché de 1 MiB. En esa, la de 1000 falla un 6 % de las lecturas y la de 1024, todas. Detrás de la L1 hay otra caché, con sus propios conjuntos y sus propios conflictos.
 
 </Solucion>
 

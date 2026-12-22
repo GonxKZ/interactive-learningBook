@@ -16,6 +16,7 @@ import {
 import { sustituirDirecciones } from './direcciones.ts';
 import { cumple } from './evidencia.ts';
 import type {
+  EstadoDeLaMaquina,
   HuellasDeFuentes,
   ManifiestoDeEjemplo,
   PasoDeEjemplo,
@@ -41,6 +42,7 @@ export interface Ejecutado {
   readonly maquina: MaquinaDeEjecucion;
   readonly huella: { readonly valor: string; readonly fuentes: HuellasDeFuentes };
   readonly herramientas: Readonly<Record<string, string>>;
+  readonly estado?: EstadoDeLaMaquina;
   /** Fecha y hora en ISO 8601. */
   readonly ejecutado: string;
 }
@@ -164,6 +166,7 @@ export function juzgarEjemplo(ejecutado: Ejecutado): Veredicto {
       huellas: huella.fuentes,
       ejecutado: ejecutado.ejecutado,
       herramientas: ejecutado.herramientas,
+      ...(manifiesto.determinista || ejecutado.estado === undefined ? {} : { estado: ejecutado.estado }),
       pasos,
     },
   };

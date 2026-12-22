@@ -1,0 +1,14 @@
+{
+  "id": "leer-otros-lenguajes/en-ruby",
+  "titulo": "La misma partícula en Ruby",
+  "archivos": ["particula.rb"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "ruby particula.rb",
+      "espera": {"clase": "exito", "salida": {"contiene": "paso 3: x = 9"}}
+    }
+  ],
+  "determinista": true
+}

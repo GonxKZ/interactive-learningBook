@@ -11,7 +11,7 @@ import { gzipSync } from 'node:zlib';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { construir } from '../../construccion/construir.ts';
+import { construir, SIN_BIBLIOTECA } from '../../construccion/construir.ts';
 
 const RAIZ = fileURLToPath(new URL('../../../', import.meta.url));
 const SITIO = join(RAIZ, '.cache', 'construccion', 'biblioteca', 'dist');
@@ -38,9 +38,9 @@ const OBRAS_EXTREMAS = [
 test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async () => {
-  test.setTimeout(120_000);
-  const construccion = await construir('biblioteca', {});
-  expect(construccion.bien, construccion.registro).toBe(true);
+  test.setTimeout(180_000);
+  const { bien, avisos } = await construir('biblioteca', {}, SIN_BIBLIOTECA);
+  expect(bien, avisos).toBe(true);
 });
 
 interface Vista {
@@ -118,8 +118,7 @@ test('ningún enlace interno de la biblioteca lleva a una página que no existe'
   for await (const pagina of glob('biblioteca/**/*.html', { cwd: SITIO })) {
     const html = await readFile(join(SITIO, pagina), 'utf8');
     for (const [, ruta = ''] of html.matchAll(/<a\b[^>]*? href="(\/[^"#?]*)/gu)) {
-      // Los documentos los sirve el servidor del lector: no están en el sitio construido.
-      if (!ruta.startsWith('/documentos/')) destinos.set(ruta, pagina);
+      destinos.set(ruta, pagina);
     }
   }
   expect(destinos.size).toBeGreaterThan(1_800);
@@ -222,9 +221,10 @@ test('las obras extremas, comerciales, copias y carpetas se leen sin desborde y 
     '/biblioteca/drepper-2007-memory/',
   );
 
-  // Obra abierta con copia local y grafo rico.
+  // Obra abierta con grafo rico. El sitio se ha construido sin la biblioteca, así que no hay documento que
+  // abrir: queda el enlace oficial.
   await abrir(page, { ruta: '/biblioteca/17-2022-dao-flashattention/', ancho: 1024 });
-  await expect(page.locator('[data-abrir-local]')).toHaveAttribute('href', /^\/documentos\//u);
+  expect(await page.locator('[data-abrir-local]').count()).toBe(0);
   await expect(page.locator('[data-enlace-oficial]')).toBeVisible();
 
   // Carpeta: lista completa en orden de lectura y sin desborde en móvil.

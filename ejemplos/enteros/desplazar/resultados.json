@@ -1,0 +1,55 @@
+{
+  "id": "enteros/desplazar",
+  "huella": "95331874c3fd91b01755cc16de8f5fe6b2f31efafcdf001390250c8a72ce580b",
+  "huellas": {
+    "manifiesto": "cbff6c4f00ec16c6265ad63699f1ef61f0eea04aaf508ae3e4c1a9c3b4fa9030",
+    "archivos": [
+      {
+        "nombre": "desplazar.c",
+        "huella": "8a599ceab4aa3b432b1205aa91c45e0297e917829266b41a263c90db9b8a1d4c"
+      },
+      {
+        "nombre": "sin_signo.sh",
+        "huella": "6a85d36673be2ce6a485a15a6e2bd1a81e415f2504c83117a7963812c9caf5f0"
+      },
+      {
+        "nombre": "sin_signo.c",
+        "huella": "d2dee7448ace6ca65d90e12297e36fa1d69ac18ca72b18322e9df2115b59eafd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:54:39.856Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra desplazar.c -o desplazar && ./desplazar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "22 << 3 = 176\n22 >> 2 = 5\n-7 >> 1 = -4\n-7 / 2  = -3\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra desplazar.c -o desplazar && ./desplazar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "22 << 3 = 176\n22 >> 2 = 5\n-7 >> 1 = -4\n-7 / 2  = -3\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-signo",
+      "orden": "bash sin_signo.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "== x86_64\nmitad:\n\tmovl\t%edi, %eax\n\tshrl\t%eax\n\tretq\ndesplazado:\n\tmovl\t%edi, %eax\n\tshrl\t%eax\n\tretq\n== aarch64\nmitad:\n\tlsr\tw0, w0, #1\n\tret\ndesplazado:\n\tlsr\tw0, w0, #1\n\tret\n== riscv64\nmitad:\n\tsrliw\ta0, a0, 1\n\tret\ndesplazado:\n\tsrliw\ta0, a0, 1\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

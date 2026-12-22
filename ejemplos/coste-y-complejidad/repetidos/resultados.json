@@ -1,0 +1,29 @@
+{
+  "id": "coste-y-complejidad/repetidos",
+  "huella": "331c482ea1933ebae1b83c5612cdd92bd28ee13c019a791788ab62c92feac345",
+  "huellas": {
+    "manifiesto": "2479957907eec81ef2a76431c77f79ad28adb799ebf1dd24c6bf766af8d5e530",
+    "archivos": [
+      {
+        "nombre": "repetidos.c",
+        "huella": "bc5382ffcb72231d44d83da6df65a21dcc81618e58d89c05526476f25cbbc49b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:04:19.684Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 repetidos.c -o repetidos && ./repetidos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "     n   todos con todos   ordenando antes\n  1000            499500              9414\n  2000           1999000             20125\n  4000           7998000             42576\n  8000          31996000             89533\n 16000         127992000            212826\n 32000         511984000            467698\n",
+      "errores": ""
+    }
+  ]
+}

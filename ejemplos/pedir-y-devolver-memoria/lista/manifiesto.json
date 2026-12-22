@@ -1,0 +1,35 @@
+{
+  "id": "pedir-y-devolver-memoria/lista",
+  "titulo": "Leer una lista sin perder memoria por el camino",
+  "archivos": [
+    "lista.h",
+    "pedir.h",
+    "con-fugas.c",
+    "sin-fugas.c",
+    "probar.c"
+  ],
+  "pasos": [
+    {
+      "id": "con-fugas",
+      "titulo": "Hacer que falle cada petición",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -fsanitize=address con-fugas.c probar.c -o con-fugas && ./con-fugas",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "leak",
+        "aviso": "detected memory leaks"
+      }
+    },
+    {
+      "id": "sin-fugas",
+      "titulo": "Las mismas pruebas con una sola salida mala",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -fsanitize=address sin-fugas.c probar.c -o sin-fugas && ./sin-fugas 2>&1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "falla falla falla falla falla falla leida falla"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,661 @@
+Un procesador x86-64 tiene dieciséis registros de propósito general, y uno de ellos se llama `rax`. Estos dos bucles hacen lo mismo con él: lo multiplican una y otra vez por un número que está en `rsi`.
+
+<Codigo ejemplo="renombrado-de-registros/dos-bucles" archivo="bucles.s" region="encadenado" />
+
+<Codigo ejemplo="renombrado-de-registros/dos-bucles" archivo="bucles.s" region="desde-cero" />
+
+Están escritos con la sintaxis de Intel, que pone el destino delante. `imul rax, rsi` multiplica `rax` por `rsi` y deja el resultado en `rax`. Las líneas que empiezan por punto son órdenes para el ensamblador, el programa que traduce esto a bytes. `.rept 4` le dice que copie cuatro veces lo que hay hasta `.endr`, y así la resta y el salto que cierran cada vuelta pesan poco en la medida. `.p2align 6` hace que el bucle empiece en una dirección múltiplo de 64.
+
+El segundo bucle tiene una instrucción más por multiplicación. Antes de multiplicar, vuelve a poner un 3 en `rax`.
+
+<Predice
+  id="el-mismo-rax"
+  pregunta="Los dos bucles hacen 20 000 multiplicaciones, y todas dejan su resultado en `rax`. ¿Cuánto tarda el segundo?"
+  ejemplo="renombrado-de-registros/dos-bucles"
+  paso="ejecutar"
+>
+  <Opcion>Lo mismo que el primero, porque todas necesitan `rax` y `rax` solo hay uno</Opcion>
+  <Opcion>Algo más, porque tiene el doble de instrucciones</Opcion>
+  <Opcion salida="1.0 ciclos">La tercera parte</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="renombrado-de-registros/dos-bucles" paso="ejecutar" />
+
+Con el doble de instrucciones tarda tres veces menos.
+
+  </Respuesta>
+</Predice>
+
+## Varias multiplicaciones a la vez escriben en el mismo registro
+
+<Desarrolla tema="dos-bucles-un-registro" />
+
+Los dos números de la medida los conoces de <C id="segmentacion">La cadena de montaje</C>. Una multiplicación de enteros tarda tres ciclos en dar su resultado, y el multiplicador, que está segmentado, puede empezar otra en cada ciclo. En el primer bucle cada multiplicación espera a la anterior, así que pagas los tres ciclos de cada una. En el segundo sale una por ciclo.
+
+Fíjate en lo que eso obliga a aceptar. Si cada multiplicación tarda tres ciclos y sale una por ciclo, en todo momento hay tres dentro del multiplicador, y las tres van a dejar su resultado en `rax`. Hay a la vez tres valores de `rax` en camino, cada uno distinto de los demás para el procesador, aunque aquí todos acaben valiendo 15.
+
+En <C id="circuitos-con-memoria">los circuitos con memoria</C>, un registro era una fila de biestables que guarda un solo valor. Supón que `rax` es una de esas filas. Los atajos de <C id="segmentacion">La cadena de montaje</C> llevan cada resultado a quien lo espera sin pasar por ella, pero al final hay que escribirlo. Y ahí chocan. El segundo `mov` está listo en un ciclo, y la multiplicación que va delante tarda tres. Si el `mov` escribiera en la fila en cuanto puede, la multiplicación llegaría después y dejaría encima un valor que ya es viejo. Así que tiene que esperarla, y la multiplicación siguiente lo espera a él.
+
+Hay procesadores que se comportan así. LLVM trae el modelo de uno, el Cortex-A55 de Arm, que ejecuta las instrucciones en el orden del programa. `llvm-mca` calcula con ese modelo cuánto tardarían mil vueltas de los dos bucles, traducidos a AArch64:
+
+<Salida ejemplo="renombrado-de-registros/sin-renombrar" paso="simular" />
+
+Allí poner el 3 no sirve de nada. En este Ryzen sirve, así que `rax` tiene que ser otra cosa. Lo que queda de capítulo es averiguar cuál.
+
+<Nota titulo="Cómo está medido">
+
+Cada bucle da 5000 vueltas y se cronometra otras 5000 veces. Nos quedamos con la tanda más rápida, porque lo que estorba (otro programa, una interrupción, el reloj del procesador todavía subiendo) solo puede añadir tiempo. Los ciclos salen de dividir entre lo que tarda una suma encadenada, que es un ciclo. <Epi c="observacion">Es un Ryzen 9 8945HS, con núcleos Zen 4, y GCC 15.2.0.</Epi>
+
+Lo de alinear a 64 tiene su motivo. El núcleo lee las instrucciones en trozos, y un bucle diminuto que queda partido entre dos puede perder un ciclo por vuelta solo en leerse. <Epi c="observacion">A nosotros nos pasó: en una primera versión, sin esa línea y con una sola multiplicación por vuelta, el segundo bucle tardaba el doble de lo que le tocaba.</Epi>
+
+</Nota>
+
+## Esperar a un dato que todavía no existe
+
+<Desarrolla tema="dependencia-verdadera" />
+
+Este es el segundo bucle como lo recibe el núcleo, con dos de sus copias puestas en fila:
+
+```asm
+1   mov   rax, 3
+2   imul  rax, rsi
+3   mov   rax, 3
+4   imul  rax, rsi
+```
+
+La 2 multiplica lo que ha dejado la 1. Hasta que la 1 no dé su resultado, la 2 no tiene con qué trabajar, haya en el chip los multiplicadores que haya. Decimos que la 2 tiene una <Define id="dependencia-verdadera">dependencia verdadera</Define> de la 1: necesita leer un valor que produce la otra. En los libros en inglés aparece como *true dependence* o *flow dependence*, y abreviada, RAW, por *read after write*, leer después de escribir <F id="mutlu-eth-2021-lec15b-ooo" en="diap. 5" />. Es lo que provocaba los <T id="riesgo-de-datos">riesgos de datos</T> de la cadena de montaje. La dependencia está en el programa, y el riesgo aparece cuando un cauce concreto intenta ejecutarlo.
+
+En el primer bucle no hay `mov`, y las cuatro multiplicaciones de cada vuelta forman una cadena:
+
+```asm
+1   imul  rax, rsi
+2   imul  rax, rsi
+3   imul  rax, rsi
+4   imul  rax, rsi
+```
+
+Cada una lee el `rax` que ha escrito la de arriba, y la primera de una vuelta lee el de la última de la vuelta anterior. Son 20 000 multiplicaciones en fila india. El <T id="adelantamiento">adelantamiento</T> acorta el viaje entre una y la siguiente, porque lleva el resultado derecho a la unidad que lo espera, pero la cuenta hay que hacerla y dura tres ciclos.
+
+Para saber de quién depende una instrucción se busca hacia atrás, en el orden del programa, la última que escribió lo que ella lee. En el trozo de antes, la 4 lee el `rax` de la 3. La 1 también escribió un `rax`, y además el mismo número, pero a la 4 ya no le importa.
+
+## Esperar solo porque se repite un nombre
+
+<Desarrolla tema="dependencias-de-nombre" />
+
+Este otro trozo se parece más a lo que sale de un compilador. Multiplica por un factor dos números de un array `x` y guarda los resultados en otro, `y`. Los corchetes quieren decir «lo que hay en memoria en esa dirección».
+
+```asm
+1   mov   rax, [rdi]        ; rax = x[0]
+2   imul  rax, rsi          ; rax = x[0] por el factor
+3   mov   [rdx], rax        ; y[0] = rax
+4   mov   rax, [rdi + 8]    ; rax = x[1]
+5   imul  rax, rsi          ; rax = x[1] por el factor
+6   mov   [rdx + 8], rax    ; y[1] = rax
+```
+
+Las tres primeras líneas son una cadena de dependencias verdaderas, y las tres últimas, otra. Si `x` e `y` son arrays distintos, que no se pisan en la memoria, de una mitad a la otra no pasa ningún dato. Para multiplicar `x[1]` no hace falta saber nada de `x[0]`.
+
+<Predice
+  id="adelantar-la-cuatro"
+  pregunta="La línea 4 no lee nada de lo que calculan las tres primeras. Si el procesador tuviera un solo `rax` y la ejecutara antes que la 3, ¿qué pasaría?"
+>
+  <Opcion>Nada, porque la 4 no necesita ningún dato de la 3</Opcion>
+  <Opcion correcta>En `y[0]` acabaría un número que no es</Opcion>
+  <Opcion>La 5 multiplicaría un número que no es</Opcion>
+  <Respuesta>
+
+La 4 no lee `rax`, pero lo escribe. Al adelantarse machaca el producto que la 3 tenía que guardar, y en `y[0]` acaba `x[1]` sin multiplicar. La 5 sale bien, porque encuentra en `rax` justo lo que quería.
+
+  </Respuesta>
+</Predice>
+
+Entre la 3 y la 4 hay una <Define id="antidependencia">antidependencia</Define>. La 4 escribe donde la 3 todavía tiene que leer, así que no puede pasarle por delante. En inglés es *anti dependence*, y sus siglas, WAR, *write after read*.
+
+Hay otra pareja que tampoco se puede cruzar. La 2 y la 4 escriben las dos en `rax`. La 2 tiene que esperar a que la 1 traiga `x[0]`, y si ese dato está lejos y `x[1]` está cerca, la 2 puede acabar mucho después que la 4. Entonces `rax` se quedaría con el producto de `x[0]`, el viejo, y la 5 lo multiplicaría otra vez. Eso es una <Define id="dependencia-de-salida">dependencia de salida</Define>, *output dependence* o WAW, *write after write*.
+
+Las tres obligan a respetar el orden, pero no por lo mismo. En la verdadera viaja un dato de una instrucción a otra. En las otras dos no viaja nada. Se ve enseguida si cambias `rax` por `rcx` en las líneas 4, 5 y 6: el resultado es el mismo y las dos dependencias han desaparecido. Esa es la prueba para reconocerlas. Si se arregla cambiando un nombre, el problema era el nombre.
+
+<Comparativa titulo="Las tres maneras de no poder adelantar a otra instrucción">
+
+| Dependencia | En el ejemplo | Qué se estropea si la segunda se adelanta | ¿Se quita con otro nombre? |
+| --- | --- | --- | --- |
+| Verdadera, RAW | la 5 lee lo que escribe la 4 | La 5 multiplica un valor que no es el suyo | No |
+| Antidependencia, WAR | la 4 escribe lo que lee la 3 | La 3 guarda un valor que llegó después | Sí |
+| De salida, WAW | la 4 escribe lo que escribió la 2 | `rax` se queda con el valor antiguo | Sí |
+
+</Comparativa>
+
+Dos lecturas seguidas del mismo registro no estorban a nadie, y por eso no tienen fila.
+
+En el ejemplo hay dos productos que guardar, y el compilador los ha llamado `rax` a los dos. No es un descuido. Con dieciséis nombres para todo el programa, tarde o temprano hay que repetir. Onur Mutlu, que da clase de arquitectura de computadores en la ETH de Zúrich, lo resume en media línea: las dos últimas están ahí «due to lack of register ID's (i.e. names) in the ISA» <F id="mutlu-eth-2021-lec15b-ooo" en="diap. 6" />.
+
+### Lo que el compilador no puede repartir
+
+Con otros registros libres, el compilador podría haber usado `rcx` para la segunda mitad, y muchas veces lo hace. Donde no llega es a las vueltas de un bucle. El cuerpo está escrito una vez y se ejecuta miles, así que si dice `rax`, dice `rax` en todas las vueltas, y cada una pisa el registro de la anterior.
+
+Puede copiar el cuerpo cuatro u ocho veces y dar a cada copia sus propios registros. Eso se llama desenrollar el bucle y ayuda, pero ocupa más sitio, y con dieciséis nombres para todo el programa se acaba pronto.
+
+## El nombre es de la ISA, y el sitio es del núcleo
+
+<Desarrolla tema="arquitectonicos-y-fisicos" />
+
+Piensa en lo que promete la ISA cuando describe `mov rax, 3`. Promete que la siguiente instrucción que lea `rax` verá un 3. No dice en qué fila de biestables va a estar ese 3, ni que vaya a ser la misma que la última vez.
+
+Esa rendija basta. `rax` es un <Define id="registro-arquitectonico">registro arquitectónico</Define>, un nombre que define la ISA y que los programas usan para pasarse valores de una instrucción a otra. Los valores se guardan en los <Define id="registro-fisico">registros físicos</Define>, que son filas de celdas numeradas dentro del núcleo. Ninguna instrucción puede nombrar uno, y el programa no sabe que existen.
+
+<Epi c="implementacion">Un núcleo Zen 4 tiene 224 registros físicos para enteros</Epi>, frente a los dieciséis nombres de x86-64 <F id="amd-2023-sog-zen4-57647" en="§2.10.3, pág. 34" />. Agner Fog, que mide procesadores por su cuenta y publica lo que encuentra, da la misma cifra <F id="agner-fog-2026-microarchitecture" en="§24, pág. 249" />.
+
+¿Y por qué no poner los 224 en la ISA y que el compilador los reparta? Cuesta dos cosas. La primera son bits. Para elegir uno entre dieciséis hacen falta 4 bits, porque $2^4$ es 16, y para elegir entre 224 harían falta 8. Cada registro que nombra una instrucción ocuparía el doble, y todos los programas crecerían, también los que se arreglan con cinco registros. La segunda es que la cifra cambia de un chip al siguiente. Zen 5 tiene 240 <F id="amd-2024-sog-zen5-58455" en="§2.10.3, pág. 42" />. Un programa compilado para los nombres de Zen 4 no aprovecharía los nuevos, y uno compilado para Zen 5 no funcionaría en Zen 4.
+
+A veces sí se añaden nombres, pero pocos. Intel ha anunciado una extensión, APX, que pasa de dieciséis a treinta y dos <F id="02-bakhvalov-2024-perf-book-2ed" en="§12.1, pág. 261" />, los mismos que tiene RISC-V.
+
+## La tabla que dice dónde está cada nombre
+
+<Desarrolla tema="tabla-de-renombrado" />
+
+Falta el que reparte. Cada vez que una instrucción va a escribir en un registro, el núcleo le da uno físico que no esté usando nadie y apunta que el valor de ese nombre está ahí desde ese momento. A eso se le llama <Define id="renombrado-de-registros">renombrado de registros</Define>.
+
+Hacen falta dos cosas. Una es la **tabla de renombrado** (*register alias table*, o RAT), con una fila por nombre, que dice en qué registro físico está ahora su valor. La otra es la lista de los registros físicos que están libres. Con cada instrucción se dan tres pasos, y en este orden:
+
+1. Buscar en la tabla los nombres que lee y cambiarlos por sus números.
+2. Coger un registro físico de la lista de libres para el resultado, si lo hay.
+3. Apuntar en la tabla que el nombre del destino está ahora en ese registro.
+
+Hazlo a mano con el trozo de antes. Supón que al llegar a él `rax` está en P1, `rdx` en P2, `rsi` en P3 y `rdi` en P4, y que los primeros libres son P5, P6, P7 y P8.
+
+| | Lo que dice el programa | Lo que queda después de renombrar | `rax` está en |
+| --- | --- | --- | --- |
+| 1 | `mov rax, [rdi]` | P5 = lo que hay en [P4] | P5 |
+| 2 | `imul rax, rsi` | P6 = P5 × P3 | P6 |
+| 3 | `mov [rdx], rax` | en [P2] se guarda P6 | P6 |
+| 4 | `mov rax, [rdi + 8]` | P7 = lo que hay en [P4 + 8] | P7 |
+| 5 | `imul rax, rsi` | P8 = P7 × P3 | P8 |
+| 6 | `mov [rdx + 8], rax` | en [P2 + 8] se guarda P8 | P8 |
+
+Lee ahora la tercera columna sin mirar la segunda. La 3 lee P6 y la 4 escribe en P7, así que la antidependencia ya no está. La 2 escribe en P6 y la 4 en P7, y la dependencia de salida tampoco. Quedan las verdaderas, que se ven muy bien, porque un número que aparece a la derecha del igual lo ha escrito alguna línea de más arriba.
+
+Hay otra cosa que ver en esa columna. Cada número aparece a la izquierda una sola vez. Escribir dos veces en el mismo sitio era lo que daba problemas, y aquí nadie lo hace. Los compiladores llegaron por su lado a la misma idea para razonar sobre tus variables, y la usarás en <C id="representacion-intermedia">La representación intermedia</C>.
+
+<Instrumento id="ins-renombrador" escena="dos-productos" />
+
+Es una máquina de juguete, en la que entran dos instrucciones por ciclo, y hace lo mismo que has hecho tú. Avanza paso a paso y sigue la fila de `rax` en la tabla. Cambia cuatro veces, una por cada instrucción que lo escribe. En el ciclo 2 empieza la carga de la línea 4, cuando la multiplicación de la 2 ni siquiera ha arrancado, y desde ahí las dos mitades van a la vez.
+
+La otra historia es la misma máquina sin renombrado. Allí la carga de la 4 espera hasta el ciclo 9, cuando la 3 ya ha leído `rax`, y el programa acaba siete ciclos más tarde. Señala la instrucción 4 mientras espera y verás a quién, y para qué.
+
+### El orden de los tres pasos
+
+<Predice
+  id="la-tabla-antes-de-leer"
+  pregunta="`rax` está en P5, `rsi` en P3 y el primer libre es P6. Llega `imul rax, rsi` y un diseñador despistado apunta el destino en la tabla *antes* de buscar lo que la instrucción lee. ¿Qué ejecuta el núcleo?"
+>
+  <Opcion>P6 = P5 × P3, lo mismo que en el orden bueno</Opcion>
+  <Opcion>P5 = P5 × P3, sin gastar un registro nuevo</Opcion>
+  <Opcion correcta>P6 = P6 × P3, y se queda esperando para siempre</Opcion>
+  <Respuesta>
+
+Al apuntar primero, la tabla dice que `rax` está en P6, y eso es lo que encuentra la instrucción cuando va a buscar su operando. Espera un valor que tiene que producir ella misma. Pasa con las instrucciones que leen y escriben el mismo registro, como casi toda la aritmética de x86-64.
+
+  </Respuesta>
+</Predice>
+
+Si contestaste la primera, prueba el orden malo en la máquina y mira dónde se atasca.
+
+<Instrumento id="ins-renombrador" escena="la-tabla-antes-de-leer" />
+
+El orden manda también entre instrucciones. La tabla dice dónde está `rax` *en este punto del programa*, así que hay que renombrar las instrucciones una detrás de otra, tal como están escritas, aunque después se ejecuten en otro orden.
+
+Y hay que hacerlo deprisa. <Epi c="implementacion">Zen 4 renombra y reparte hasta seis operaciones por ciclo</Epi> <F id="amd-2023-sog-zen4-57647" en="§2.9.8, pág. 31" />, y Agner Fog comprobó, con copias entre registros, que un mismo nombre puede cambiar de sitio varias veces dentro del mismo ciclo <F id="agner-fog-2026-microarchitecture" en="§24.13, pág. 251" />. Eso no se consigue consultando seis veces la tabla. Si la segunda de las seis lee lo que escribe la primera, la tabla todavía no lo sabe. El circuito tiene que comparar los nombres que lee cada una con los que escriben las que van delante en el grupo. Son quince parejas (la segunda mira a una, la tercera a dos y la sexta a cinco), y en el ciclo siguiente entran otras seis.
+
+### Lo que hay en la tabla y a dónde apunta
+
+<Lamina id="lam-tabla-de-renombrado" recorrido="el-mismo-nombre-dos-veces" />
+
+Sigue primero el recorrido y después toca las piezas sueltas. Abre un registro físico y mira que, además de los 64 bits del valor, tiene uno que dice si ese valor ha llegado ya. Con ese bit una instrucción sabe si puede empezar. Mientras alguno de sus registros esté sin llegar, espera en una cola con las demás, y si la que viene detrás tiene los suyos, le pasa por delante.
+
+## Lo que el renombrado no puede quitar
+
+<Desarrolla tema="lo-que-no-se-puede-quitar" />
+
+Ya puedes explicar los dos bucles. Renombra el primero:
+
+```txt
+P5 = P1 × P3
+P6 = P5 × P3
+P7 = P6 × P3
+P8 = P7 × P3
+```
+
+Cada multiplicación tiene ahora su registro, y no ha servido de nada, porque cada una lee el de la línea de arriba. Las dependencias eran verdaderas y siguen ahí. Tres ciclos por multiplicación es lo mejor que se puede hacer con este bucle en este procesador, y lo sería también con dos mil registros.
+
+Ahora el segundo:
+
+```txt
+P5 = 3
+P6 = P5 × P3
+P7 = 3
+P8 = P7 × P3
+```
+
+La segunda pareja no lee nada de la primera. Su `mov` ha recibido un registro nuevo en lugar de pisar el que había, y con eso empieza una cadena que no sabe nada de lo anterior. Mientras una multiplicación está a medias, el núcleo ha renombrado las siguientes y pone en marcha una por ciclo.
+
+No pone dos porque no tiene dónde. <Epi c="implementacion">En Zen 4 solo una de las cuatro unidades de enteros sabe multiplicar</Epi> <F id="amd-2023-sog-zen4-57647" en="§2.10.2, pág. 33" />. Quitadas las esperas por el nombre, y sin esperas por datos, lo que frena ahora es el número de unidades.
+
+Con una sola unidad de multiplicar, quitar esperas puede incluso alargar un programa. En estas cinco líneas hay dos cuentas que no se tocan, la de `rax` y la de `rcx`:
+
+```asm
+1   mov   rax, 3
+2   mov   rax, 7
+3   imul  rax, rax
+4   imul  rcx, rcx
+5   imul  rcx, rcx
+```
+
+En el núcleo del instrumento de abajo entran dos instrucciones por ciclo. Un `mov` tarda uno y un `imul` tarda tres. El multiplicador puede empezar uno en cada ciclo, y se lo lleva la más antigua de las que están listas. Con esas reglas, cada línea empieza en este ciclo:
+
+| Línea | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| Sin renombrado | 1 | 2 | 3 | 2 | 5 |
+| Con renombrado | 1 | 1 | 2 | 3 | 6 |
+
+Sin renombrado, la 2 espera a la 1 por el nombre, la 3 llega tarde y la 4 coge el multiplicador. Con renombrado, la 3 y la 4 están listas a la vez y pasa la 3. La 4 empieza un ciclo después, y la 5, que la necesita, también. La 5 tiene el resultado a los tres ciclos de empezar y se retira en el siguiente. Salen 9 ciclos sin renombrado y 10 con él.
+
+La espera que se ha quitado estaba dejando pasar primero a la que tenía a otra detrás. Aquí se pierde un ciclo. Cuesta encontrar un programa al que le pase, pero los hay.
+
+Hay otras dependencias que la tabla no ve, y son las que pasan por la memoria. En el trozo de los dos productos, si `y` empezara justo donde está `x[1]`, la línea 3 escribiría lo que va a leer la 4, y adelantarla cambiaría el resultado. La tabla compara nombres de registros, y `[rdx]` y `[rdi + 8]` no se parecen en nada aunque lleven al mismo sitio. De vigilar las direcciones se encarga otra parte del núcleo, que se cuenta en <C id="fuera-de-orden" a="lecturas-que-adelantan-a-escrituras">Ejecutar fuera de orden</C>.
+
+<Instrumento id="ins-renombrador" escena="dos-bucles" />
+
+Las dos historias tienen el renombrado puesto. Compara cuántas multiplicaciones hay en marcha a la vez en cada una cuando ya llevan unos cuantos ciclos. La del `mov` llega a tener tres. La otra no pasa de una, y le sobran registros.
+
+## Robert Tomasulo y una máquina con pocos registros
+
+<Desarrolla tema="model-91" />
+
+En enero de 1967 la revista de investigación de IBM publicó un artículo de nueve páginas firmado por <Hito id="ms-1967-tomasulo-ooo">Robert Tomasulo</Hito>. Contaba cómo funcionaba la unidad de coma flotante del System/360 Model 91, y es donde nació lo que acabas de ver <F id="mutlu-eth-2021-lec15b-ooo" en="diap. 15" />.
+
+El Model 91 tenía un sumador y un multiplicador que podían trabajar a la vez. Una suma tardaba dos ciclos, una multiplicación, tres, y una división, doce <F id="tomasulo-1967-multiple-arithmetic-units" en="pág. 25, nota al pie" />. Para tenerlos ocupados hacía falta encontrar instrucciones que no dependieran unas de otras. Y la arquitectura System/360 definía cuatro registros de coma flotante <F id="tomasulo-1967-multiple-arithmetic-units" en="pág. 26" />. Con cuatro nombres, casi todo choca.
+
+¿Cómo le habría ido allí a nuestro segundo bucle? Con sus instrucciones, y con F0 en el papel de `rax`, dos copias seguidas quedan así. `LD` carga y `MD` multiplica:
+
+```txt
+1   LD   F0, tres       F0 = 3
+2   MD   F0, F2         F0 = F0 × F2
+3   LD   F0, tres       F0 = 3
+4   MD   F0, F2         F0 = F0 × F2
+```
+
+La 3 no necesita nada de la 2. Pero si deja su 3 en F0 antes de que salga el producto, el producto le cae encima, igual que pasaba con la fila de `rax`. El remedio más simple es poner una marca en F0 mientras alguien le deba un valor, y no dejar salir a nadie más que quiera escribir en él. El artículo empieza por ahí, y a la marca la llama **bit de ocupado** <F id="tomasulo-1967-multiple-arithmetic-units" en="pág. 28" />. El resultado es siempre bueno, y nuestro bucle no gana nada. La 3 espera en la puerta a que acabe la 2, aunque lo que trae sea un número nuevo.
+
+Quien tuviera prisa podía repartir los registros a mano y escribir una copia con F0 y otra con F4 <F id="tomasulo-1967-multiple-arithmetic-units" en="págs. 29 y 30" />. Es el desenrollado de antes, y con cuatro nombres se acaba enseguida.
+
+Un bit dice que falta un valor, y no dice cuál. Ese es todo el problema. Si en la marca de F0 pusiera «lo trae la multiplicación de la 2», la 3 podría tacharlo y escribir «lo traigo yo». Cuando apareciera el producto, nadie lo tomaría por el valor nuevo. Tomasulo se había fijado en lo que tienen de especial las cargas. Cada una, escribe, «launches a new, independent string», empieza una cadena que no le debe nada a la anterior <F id="tomasulo-1967-multiple-arithmetic-units" en="págs. 29 y 30" />. Es lo que hace `mov rax, 3` en nuestro bucle, casi sesenta años después.
+
+Falta decidir qué se escribe en la marca. Un nombre en condiciones tiene que ser distinto para cada instrucción que esté a medias, y el Model 91 no tenía más registros que repartir. Pero sí tenía sitios donde esperar. Delante de las unidades hay unos puestos en los que una instrucción aguarda sus operandos, las <Define id="estacion-de-reserva">estaciones de reserva</Define>, tres para sumar y dos para multiplicar y dividir <F id="tomasulo-1967-multiple-arithmetic-units" en="pág. 29" />. En un puesto no caben dos instrucciones a la vez, así que su número sirve de nombre.
+
+Ese número es la **etiqueta** (*tag*). También puede faltar un valor que viene de memoria, y por eso se numeran igual los seis búferes a los que llega. Once números en total, que caben en 4 bits <F id="tomasulo-1967-multiple-arithmetic-units" en="pág. 30" />. La etiqueta de quien debe un valor se apunta en todos los sitios que lo esperan, que son el registro y, en las estaciones, el hueco de cada operando que aún no ha llegado. Los cuatro registros con sus cuatro etiquetas son la tabla de renombrado de 1967.
+
+<Lamina id="lam-maquina-de-tomasulo" />
+
+Busca en la lámina las diecisiete etiquetas. Hay una por registro, dos por estación y una por cada uno de los tres búferes que esperan un dato para guardarlo en memoria.
+
+<Comparativa titulo="La misma idea con casi sesenta años de diferencia">
+
+| | Model 91, 1967 | Zen 4 |
+| --- | --- | --- |
+| Nombres que ve el programa | 4 de coma flotante | 16 enteros |
+| Nombre nuevo de cada resultado | La etiqueta de la estación o del búfer que lo dará | El número de uno de los 224 registros físicos |
+| Dónde se apunta | En la etiqueta de cada registro | En la tabla de renombrado |
+| Dónde está el valor mientras alguien lo espera | Copiado en cada estación que lo necesita | Una vez, en su registro físico |
+
+</Comparativa>
+
+## Esperar con el oído puesto en el bus
+
+<Desarrolla tema="esperar-escuchando-el-bus" />
+
+Con la etiqueta apuntada en todas partes, avisar es fácil. Una unidad que acaba no tiene que averiguar quién necesitaba su resultado. Lo pone en un cable que llega a todos, el **bus común de datos** (*common data bus*, CDB), y con él pone su etiqueta <F id="tomasulo-1967-multiple-arithmetic-units" en="págs. 30 y 31" />. Quien tenga ese número apuntado se queda el valor y borra la nota, sea un registro o una estación. Los demás lo dejan pasar.
+
+Uno de los ejemplos del artículo cabe en cinco líneas <F id="tomasulo-1967-multiple-arithmetic-units" en="pág. 32" />. `B1` a `B4` son los búferes en los que caen los números que vienen de memoria:
+
+```txt
+1   LD   F0, B1       F0 = B1
+2   DD   F0, B2       F0 = F0 / B2
+3   STD  F0, A        A = F0
+4   LD   F0, B3       F0 = B3
+5   AD   F0, B4       F0 = F0 + B4
+```
+
+Las cinco usan F0. Mira lo que pasa con la etiqueta de F0 mientras salen, una por ciclo:
+
+1. La carga la pone a 1, el número del búfer B1.
+2. La división se instala en la estación 8. No encuentra el valor de F0, porque aún no ha llegado, así que se lleva apuntado «el que dará el 1». La etiqueta de F0 pasa a 8.
+3. El guardado apunta en su búfer que espera al 8.
+4. La segunda carga pone la etiqueta a 3, sin mirar cuál había.
+5. La suma se instala en la estación 10 con «el que dará el 3», y la etiqueta de F0 pasa a 10.
+
+Llega B1 al bus. La estación 8 reconoce su etiqueta, lo recoge y empieza a dividir. Llega B3, lo recoge la 10 y empieza a sumar. La suma acaba en dos ciclos y sale por el bus con un 10, que es lo que F0 esperaba. Bastante después termina la división, sale con un 8 y lo recoge el búfer que tiene que guardarlo. F0 también lo ve pasar y no le hace caso, porque su etiqueta ya no es 8.
+
+<Lamina id="lam-maquina-de-tomasulo" recorrido="la-suma-adelanta-a-la-division" />
+
+La última instrucción del programa ha terminado antes que la segunda, y el resultado es el correcto. Nadie ha decidido adelantarla. Cada una ha empezado cuando ha tenido sus datos, y el orden ha salido de ahí. Es la primera forma de lo que hoy se llama <T id="ejecucion-fuera-de-orden" adelanto="empezar cada instrucción cuando tiene sus operandos, aunque otras anteriores sigan esperando">ejecución fuera de orden</T>.
+
+Tiene sus costes. Las diecisiete etiquetas se comparan con la del bus cada vez que pasa algo, y eso son diecisiete comparadores trabajando a la vez. Por el bus solo cabe un resultado en cada turno, así que si dos unidades acaban juntas, una espera. A cambio, en un bucle típico de los que resuelven ecuaciones en derivadas parciales, la vuelta pasaba de 17 ciclos a 11 <F id="tomasulo-1967-multiple-arithmetic-units" en="pág. 33" />. Sin tocar el programa.
+
+## Qué pasaba si una instrucción fallaba
+
+<Desarrolla tema="lo-que-le-faltaba-a-tomasulo" />
+
+Vuelve al ejemplo y pon un cero en B2. Supón que la unidad tarda unos ciclos en descubrir que no puede dividir. Para entonces la suma ha terminado y F0 vale B3 + B4.
+
+Alguien tiene que atender ese fallo, y lo razonable es que encuentre la máquina como la dejaría el programa si se hubiera parado justo en la línea 2, con la 1 hecha y la 3, la 4 y la 5 sin empezar. En ese punto F0 debería valer B1. Pero F0 no llegó a guardar nunca ese número, porque la etiqueta cambió antes de que apareciera por el bus. Lo tuvo la estación 8, y nadie más. No hay forma de volver a ese punto del programa.
+
+La máquina de 1967 lo dejaba así. Dieciocho años después, Yale Patt, Wen-mei Hwu y Michael Shebanow publicaron un diseño, HPS, que por dentro ejecuta en desorden y por fuera da <T id="excepcion-precisa" adelanto="cuando una instrucción falla, se ve el estado exacto que había antes de ella, con todas las anteriores hechas y ninguna posterior empezada">excepciones precisas</T>. A los ordenadores personales llegó esa mezcla con el Pentium Pro de Intel y el K5 de AMD <F id="mutlu-eth-2021-lec15b-ooo" en="diap. 15" />.
+
+En un núcleo de hoy también acaban unas instrucciones antes que otras, y la tabla de renombrado se sigue cambiando antes de saber si todo irá bien. Lo que se ha añadido es una lista con el orden del programa y la manera de volver atrás. Es la mitad de <C id="fuera-de-orden">Ejecutar fuera de orden</C>.
+
+## Poner a cero sin preguntar qué había
+
+<Desarrolla tema="poner-a-cero-sin-esperar" />
+
+Con el mecanismo entendido, puedes ponerlo a prueba. En este bucle, la vuelta tiene dos multiplicaciones encadenadas y tarda seis ciclos. Quieres separarlas, y entre las dos pones a cero el registro, para que la segunda no necesite nada de la primera.
+
+<Codigo ejemplo="renombrado-de-registros/poner-a-cero" archivo="cero.s" region="con-and" />
+
+<Predice
+  id="cero-con-and"
+  pregunta="Cualquier número `and` 0 es 0. ¿Cuánto tarda la vuelta con ese `and` en medio?"
+  ejemplo="renombrado-de-registros/poner-a-cero"
+  paso="ejecutar"
+>
+  <Opcion>Menos de seis ciclos, porque la segunda multiplicación ya no depende de la primera</Opcion>
+  <Opcion>Los seis de antes, porque el `and` se hace a la vez que lo demás</Opcion>
+  <Opcion salida="7.0 ciclos">Siete ciclos, uno más que sin él</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="renombrado-de-registros/poner-a-cero" paso="ejecutar" />
+
+El `and` no ha cortado nada. Ha añadido un eslabón de un ciclo.
+
+Tú sabes que el resultado va a ser cero valga lo que valga `eax`. El núcleo no se para a pensarlo. Al renombrar mira nombres y no valores, ve que la instrucción lee `eax`, le pone el registro físico de la primera multiplicación como operando y la deja esperando. Cuando llega el dato, hace la cuenta, y solo entonces puede empezar la segunda multiplicación. Tres ciclos, más uno, más tres.
+
+  </Respuesta>
+</Predice>
+
+El programa prueba otras dos maneras de poner el cero. `mov eax, 0` no lee nada, así que recibe un registro nuevo y empieza otra cadena. Con él, la vuelta baja a dos ciclos, que es lo que tardan dos multiplicaciones independientes en pasar por el único multiplicador.
+
+La otra es más rara. `xor eax, eax` combina `eax` consigo mismo. El resultado es cero, y lo sería con cualquier valor, pero leer lo lee, y dos veces. Por lo que hemos dicho hasta ahora tendría que esperar a que llegara el valor viejo. Y tarda dos ciclos, como el `mov`.
+
+<Epi c="implementacion">Este caso está previsto en el circuito que renombra.</Epi> Si ve un `xor` o un `sub` de un registro consigo mismo, sabe el resultado sin conocer el valor. AMD los llama *zeroing idioms*, modismos de puesta a cero, y dice que en Zen 4 son operaciones de 0 ciclos <F id="amd-2023-sog-zen4-57647" en="§2.9.2, pág. 28" />. No pasan por ninguna unidad, porque no hay nada que calcular. Basta con dejar apuntado que ese nombre vale cero. (Las banderas quedan como tras cualquier cuenta que da cero, con la de cero encendida, así que `xor` no es un `mov` más corto.)
+
+De ahí que los compiladores escriban `xor eax, eax` para poner un cero, cosa que extraña mucho la primera vez que se lee ensamblador. Ocupa 2 bytes, y `mov eax, 0`, que lleva dentro los cuatro bytes del cero, ocupa 5.
+
+### Copiar un registro es cambiar una fila de la tabla
+
+La misma idea vale para las copias. En `mov rcx, rax` no hay nada que calcular. Los dos nombres van a valer lo mismo, y para eso basta con que sus dos filas señalen al mismo registro físico. Este bucle hace dieciséis copias por vuelta, cada una de la anterior:
+
+<Codigo ejemplo="renombrado-de-registros/copiar-sin-mover" archivo="copias.s" region="copias" />
+
+Hay otro igual con dieciséis sumas en lugar de copias, para comparar:
+
+<Salida ejemplo="renombrado-de-registros/copiar-sin-mover" paso="ejecutar" />
+
+Las sumas tardan dieciséis ciclos, uno cada una, como cualquier cadena. Las copias están igual de encadenadas y tardan menos de tres. Ese tiempo lo pone la entrada de instrucciones y no la cadena. Son dieciséis copias y la pareja `sub` y `jnz`, que Zen 4 junta en una sola operación <F id="amd-2023-sog-zen4-57647" en="§2.9.3, págs. 28 y 29" />. Diecisiete operaciones, a seis por ciclo, dan 2,83.
+
+Tomasulo ya se había dado cuenta. En su máquina, copiar un registro en otro que todavía esperaba su valor era copiarle la etiqueta, y presumía de que algunas instrucciones se ejecutaban «in, effectively, no time at all», prácticamente en nada de tiempo <F id="tomasulo-1967-multiple-arithmetic-units" en="pág. 32" />.
+
+### Escribir un trozo obliga a esperar al resto
+
+`al` son los 8 bits bajos de `rax`. ¿Qué hace el núcleo con una instrucción que escribe solo esos ocho? Los otros 56 tienen que conservar lo que tenían, así que no puede dar un registro nuevo y desentenderse del viejo. El problema es tan antiguo como el renombrado. En el Model 91, un número de precisión simple ocupaba media fila, y si las dos escrituras pendientes de un registro no medían lo mismo, el decodificador se paraba. Tomasulo escribió que no habían encontrado manera de evitarlo <F id="tomasulo-1967-multiple-arithmetic-units" en="pág. 32" />.
+
+<Codigo ejemplo="renombrado-de-registros/solo-un-trozo" archivo="trozo.s" region="al" />
+
+`movzx eax, al` copia `al` en `eax` y rellena con ceros, de modo que lo único que se usa después es ese 3 recién escrito. El segundo bucle del programa es idéntico, salvo que empieza con `mov eax, 3`.
+
+<Salida ejemplo="renombrado-de-registros/solo-un-trozo" paso="ejecutar" />
+
+Cinco ciclos contra uno. <Epi c="implementacion">En Zen 4, `al` no se renombra por su cuenta.</Epi> Quien lo escribe depende del último que escribió cualquier parte de `rax`, como también vio Agner Fog <F id="agner-fog-2026-microarchitecture" en="§24.13, pág. 251" />. El núcleo lee el `rax` viejo, le cambia ocho bits y escribe el resultado en un registro nuevo. La cadena es el `mov` a `al`, el `movzx` y el `imul`, que tardan uno, uno y tres.
+
+Con `eax` no ocurre, aunque también sea un trozo. <Epi c="norma">En x86-64, una instrucción que escribe los 32 bits bajos pone a cero los 32 altos</Epi> <F id="intel-2026-sdm-vol1" en="§3.4.1.1, pág. 3-13" />. Como no queda nada que conservar, el registro es nuevo entero y no hay que esperar a nadie.
+
+Por eso los compiladores hacen esto con `return a > b;`:
+
+<Salida ejemplo="renombrado-de-registros/comparar" paso="gcc" />
+
+`setg al` escribe un 1 o un 0 en `al` según lo que haya dicho la comparación, y solo ahí. El `xor` de delante limpia los otros 56 bits y de paso corta la cadena con lo que hubiera en `rax`. Clang 21.1.8 genera las mismas cuatro instrucciones.
+
+## Las banderas también son un registro
+
+<Desarrolla tema="banderas-renombradas" />
+
+Mira cuántas instrucciones de estos bucles tocan las <T id="bandera">banderas</T>. `sub rdi, 1` las escribe para que `jnz` sepa si ha llegado a cero. `imul` escribe la de acarreo y la de desbordamiento. `xor` y `add` también las escriben, y nadie les ha preguntado. En x86-64 casi toda la aritmética deja banderas, aunque casi ninguna se lea.
+
+Si hubiera un solo juego de banderas en el núcleo, todas esas instrucciones tendrían entre sí dependencias de salida, y de nada serviría renombrar los demás registros. Así que se renombran igual. <Epi c="implementacion">En Zen 4 van en un banco aparte, con unos 108 registros disponibles para renombrar</Epi> <F id="amd-2023-sog-zen4-57647" en="§2.10.3, pág. 34" />.
+
+Que se renombren quita las dependencias de nombre. Las verdaderas siguen contando, y con las banderas cuesta verlas, porque no están escritas en la instrucción. Este bucle tiene una:
+
+<Codigo ejemplo="renombrado-de-registros/quien-escribe-el-acarreo" archivo="acarreo.s" region="con-sub" />
+
+`sbb rax, rax` resta `rax` de sí mismo y le quita además el acarreo, así que da 0 si no había acarreo y −1 si lo había. AMD avisa de que no depende del valor anterior de `rax`, pero sí del acarreo <F id="amd-2023-sog-zen4-57647" en="§2.9.2, pág. 28" />. Y el acarreo lo ha escrito el `imul` de encima, que lo enciende cuando el producto no cabe en 64 bits <F id="intel-2025-sdm-vol2a" en="«IMUL», pág. 3-445" />. De `imul` a `sbb` va el acarreo y de `sbb` a `imul` va `rax`. Son cuatro parejas encadenadas, a cuatro ciclos cada una.
+
+<Predice
+  id="sub-o-dec"
+  pregunta="`dec rdi` también resta uno a `rdi`, deja la bandera de cero igual y ocupa menos bytes. ¿Qué pasa si lo ponemos en lugar de `sub rdi, 1`?"
+  ejemplo="renombrado-de-registros/quien-escribe-el-acarreo"
+  paso="ejecutar"
+>
+  <Opcion>Nada que se note: las dos restan uno en un ciclo</Opcion>
+  <Opcion>La vuelta tarda algo menos, porque hay menos bytes que leer</Opcion>
+  <Opcion salida="cuenta con dec: 16.0">La vuelta tarda cuatro veces más</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="renombrado-de-registros/quien-escribe-el-acarreo" paso="ejecutar" />
+
+`sub` escribe todas las banderas y `dec` escribe todas menos una. <Epi c="norma">El manual de Intel dice que `dec` conserva el acarreo, justamente para que se pueda llevar la cuenta de un bucle sin perderlo</Epi> <F id="intel-2025-sdm-vol2a" en="«DEC», pág. 3-262" />.
+
+Con `sub`, el primer `sbb` de cada vuelta lee el acarreo que acaba de dejar la resta, y la vuelta empieza una cadena nueva. Esa cadena dura dieciséis ciclos, pero la de la vuelta siguiente no la necesita y se solapa con ella, y con la otra, y con la otra. Hay cuatro vueltas en marcha a la vez y termina una cada cuatro ciclos.
+
+Con `dec`, el acarreo que lee el primer `sbb` es el del último `imul` de la vuelta anterior. El programa entero se convierte en una sola cadena de 20 000 multiplicaciones, y cada vuelta paga sus dieciséis ciclos. Los dos bucles dan el mismo resultado.
+
+  </Respuesta>
+</Predice>
+
+No hay que evitar `dec` por sistema. En un bucle que no use el acarreo, las dos van igual de bien. Pero cuando un bucle va mucho más lento de lo que sale al contar sus dependencias, busca una que no esté escrita.
+
+## Cuándo queda libre un registro físico
+
+<Desarrolla tema="liberar-un-registro-fisico" />
+
+Si cada escritura gasta un registro físico, alguna vez hay que devolverlos a la lista. ¿Cuándo se puede soltar P5 en el ejemplo de los productos?
+
+Cuando la 2 se renombra, `rax` pasa a P6 y ninguna instrucción posterior podrá encontrar P5 en la tabla. Pero la 2 todavía tiene que leerlo. Se podría soltar cuando lo haya leído el último que lo necesita, y habría que llevar esa cuenta. Aun así quedaría un caso peor. Si la 2 falla, hay que volver al estado anterior a ella, y en ese estado `rax` es P5.
+
+La regla que se usa cubre los dos casos. P5 se suelta cuando la instrucción que lo sustituyó, la 2, ha terminado y también han terminado todas las que iban antes. En ese momento ya no queda nadie que lo necesite ni manera de volver atrás. A dar por terminada una instrucción así, en el orden del programa, se le llama <T id="retiro" adelanto="dar por definitiva una instrucción cuando ella y todas las anteriores han acabado">retirarla</T>, y tiene su apartado en el capítulo siguiente.
+
+<Instrumento id="ins-renombrador" escena="pocos-registros" />
+
+Aquí hay ocho registros físicos para cuatro nombres. La lista de libres se vacía en cuanto entran las dos primeras vueltas, y la instrucción 7 se queda en la puerta. Es una carga que no depende de nadie y podría empezar ya, pero no tiene dónde dejar su resultado. Entra en el ciclo 6, cuando se retira la primera y suelta P1. Con dieciséis registros, el mismo programa acaba seis ciclos antes.
+
+### Contar los registros desde fuera
+
+¿Se nota eso en un procesador de verdad? Con 224 registros parece difícil quedarse sin ninguno, pero basta con que una instrucción tarde mucho y bloquee a las demás. Una lectura que tiene que ir hasta la memoria principal tarda unos 100 ns <F id="02-bakhvalov-2024-perf-book-2ed" en="§4.7, pág. 83" />, casi 400 ciclos. Hasta que no llegue, nada de lo que va detrás se retira y nadie suelta un registro.
+
+Con eso se puede hacer un experimento. El programa repite esta secuencia, con dos lecturas lentas que no dependen una de otra y *n* instrucciones de relleno detrás de cada una:
+
+```asm
+mov   rdi, [rdi]        ; lectura lenta A
+lea   r8, [r9 + 1]      ; relleno: r8 = r9 + 1
+...                     ; n en total
+mov   rsi, [rsi]        ; lectura lenta B
+lea   r8, [r9 + 1]
+...                     ; otras n
+```
+
+Mientras A espera su dato, el núcleo sigue metiendo instrucciones. Si llega a meter B, las dos lecturas van a la vez y la vuelta tarda poco más que una. Si algo se agota antes, B no puede ni empezar hasta que A termina, y se pagan las dos. Al ir subiendo *n*, el tiempo dará un salto de golpe en el momento en que se acabe algo.
+
+El relleno escribe un registro en cada instrucción. De los 224 registros enteros, AMD dice que hasta 38 por hilo están ocupados por lo que valen ahora los nombres y por apuntes internos del núcleo <F id="amd-2023-sog-zen4-57647" en="§2.10.3, pág. 34" />.
+
+<Predice id="cuando-se-acaban" pregunta="¿Con cuántos `lea` entre A y B dejan de ir a la vez las dos lecturas?">
+  <Opcion>Con ninguno: todos escriben en `r8`, que es un solo registro, y no gastan más</Opcion>
+  <Opcion>Con unos 16, que son los nombres que hay</Opcion>
+  <Opcion correcta>Con algo menos de 200</Opcion>
+  <Opcion>Con más de 224</Opcion>
+  <Respuesta>
+
+Cada `lea` gasta un registro físico, aunque todos escriban en `r8`. Si los 38 estuvieran ocupados quedarían 224 − 38 = 186 libres. Pero 38 es el máximo, y con menos ocupados quedan más, así que el salto debería estar en 186 o algo después.
+
+<Salida ejemplo="renombrado-de-registros/cuando-se-acaban" paso="ejecutar" />
+
+Mira la última columna. Divide el tiempo con `lea` entre el de un relleno que no gasta registros, el de la columna de al lado. <Epi c="observacion">Hasta 190 instrucciones de relleno no llega a una vez y media, y con 200 es el doble.</Epi> Entre esas dos filas se ha vaciado la lista de libres. <Epi c="observacion">Aquí el procesador iba a 1,4 GHz, en modo de ahorro. A 4 GHz los nanosegundos son menos, y el salto cae entre las mismas dos filas.</Epi> Hemos contado, con un cronómetro, unas piezas que ningún programa puede nombrar, y sale lo que dice el manual.
+
+  </Respuesta>
+</Predice>
+
+El programa repite la prueba con otro relleno, `xor r8d, r8d`. Escribe `r8` las mismas veces, pero la tabla se limita a apuntar un cero y no gasta registros, así que en toda la medida no aparece ningún salto. No quiere decir que se puedan meter instrucciones sin fin. Hay otra cola más larga, que también se llena, y con ella empieza <C id="fuera-de-orden">Ejecutar fuera de orden</C>.
+
+## Seguir un nombre por un núcleo entero
+
+<Desarrolla tema="renombrado-en-el-laboratorio" />
+
+En el instrumento de este capítulo solo hay una tabla, unos registros y unas pocas unidades. El laboratorio de microarquitectura pone la misma tabla dentro de un núcleo completo, con sus colas, sus unidades y el orden en que se retira cada instrucción. Los programas están en RISC-V, donde los registros se llaman `t0`, `a0` y así, y el mecanismo es el mismo.
+
+<Laboratorio id="lab02" escena="fuera-de-orden/el-mismo-nombre-dos-veces" />
+
+En esta escena dos instrucciones escriben en el mismo registro. Sigue su fila en la tabla de renombrado. Con la primera escritura pasa a un registro físico, y con la segunda a otro, mientras el primero sigue ocupado por quienes todavía lo tienen que leer. Fíjate en el momento en que se suelta. No es cuando se calcula el valor nuevo, ni cuando lo lee el último, y el motivo ya lo sabes.
+
+Después cambia tú el programa. Dale a la segunda mitad un registro con otro nombre y vuelve a ejecutarlo. Si has seguido el capítulo, sabes lo que va a pasar con el tiempo antes de darle.
+
+## Para practicar
+
+<Ejercicio id="renombrar-a-mano" titulo="Renombra dos vueltas de una suma de productos" tipo="lapiz">
+
+Estas son dos vueltas de un bucle que va sumando en `rax` los productos de un array por un factor. Al empezar, `rax` está en P1, `rcx` en P2, `rdx` en P3 y `rdi` en P4, y están libres de P5 a P12.
+
+```asm
+1   mov   rcx, [rdi]
+2   imul  rcx, rdx
+3   add   rax, rcx
+4   mov   rcx, [rdi + 8]
+5   imul  rcx, rdx
+6   add   rax, rcx
+```
+
+Marca las dependencias que hay entre las seis, di de qué clase es cada una y renombra el trozo. Después calcula cuántos ciclos tarda como mínimo, con cargas de 4 ciclos, multiplicaciones de 3, sumas de 1 y un solo multiplicador segmentado.
+
+<Pista>
+
+Para las verdaderas, busca hacia atrás desde cada lectura la última escritura del mismo nombre. Para las otras, pregúntate qué desaparecería si la segunda mitad usara `r8` en vez de `rcx`.
+
+</Pista>
+
+<Solucion>
+
+Las verdaderas son cinco. La 2 lee el `rcx` de la 1, la 3 lee el de la 2, la 5 lee el de la 4, la 6 lee el de la 5, y la 6 lee también el `rax` de la 3. Esa última es la que se escapa. Une las dos vueltas y no hay nombre que la quite, porque la suma necesita lo que llevas sumado.
+
+Las de nombre que estorban salen de que la segunda mitad vuelve a usar `rcx`. La 4 y la 5 escriben donde leen la 2 y la 3, y son cuatro antidependencias. También escriben donde escribieron la 1 y la 2, y son otras cuatro, de salida. Todas desaparecen si la segunda mitad usa `r8`.
+
+Quedan otras cuatro que van encima de una verdadera y no añaden ninguna espera. Hay una de salida entre la 1 y la 2 y otra entre la 4 y la 5. Y en `rax`, la 6 escribe donde la 3 lee y donde la 3 escribe.
+
+Renombrado queda así:
+
+```txt
+1   P5  = lo que hay en [P4]
+2   P6  = P5 × P3
+3   P7  = P1 + P6
+4   P8  = lo que hay en [P4 + 8]
+5   P9  = P8 × P3
+6   P10 = P7 + P9
+```
+
+Las dos cargas empiezan en el ciclo 0 y acaban en el 4. La 2 multiplica del 4 al 7 y la 5, que tiene que esperar un turno porque solo hay un multiplicador, del 5 al 8. La 3 suma del 7 al 8 y la 6 del 8 al 9. Son 9 ciclos. Sin renombrar, y si la 4 tuviera que esperar a que empezara la 3, como en el instrumento de este capítulo, no saldría hasta el ciclo 7 y el trozo acabaría en el 15. Hay máquinas menos estrictas, que dejan empezar a la carga y solo la hacen esperar para escribir, y pierden menos.
+
+El fallo más frecuente es darle a la 6 el P1 del principio, por mirar cómo estaba `rax` al empezar y no cómo lo dejó la 3.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuantos-registros-bastan" titulo="¿Con cuántos registros físicos basta?" tipo="instrumento">
+
+En esta escena, el bucle del `mov` y el `imul` da ocho vueltas con solo seis registros físicos y tarda 22 ciclos. Busca el menor número de registros con el que ya no se nota la falta. Antes de probar, calcúlalo.
+
+<Instrumento id="ins-renombrador" escena="cuantos-bastan" />
+
+<Pista>
+
+Cuenta cuántas instrucciones que escriben un registro hay a la vez entre que entran y se retiran, cuando todo va a pleno ritmo. Súmale los registros que están ocupados por los nombres aunque no haya nada en marcha.
+
+</Pista>
+
+<Solucion>
+
+Bastan doce. Con once ya se pierde algún ciclo, y con trece no se gana nada.
+
+Se puede calcular siguiendo una pareja. El `mov` entra en un ciclo cualquiera, empieza en el siguiente y tarda uno. Después la multiplicación tarda tres, y en el ciclo de después se retira y suelta el registro del `mov`. Ese registro ha estado ocupado 1 + 1 + 3 + 1 = 6 ciclos. El de la multiplicación lo suelta el `mov` de la pareja siguiente, y como el `imul` puede entrar un ciclo más tarde sin retrasar a nadie, le bastan cinco.
+
+Entra una pareja por ciclo, así que en cada momento hay ocupados 6 + 5 = 11 registros. Falta el de `rsi`, que no se suelta nunca. Son doce.
+
+La cuenta vale para cualquier máquina. Lo que hace falta es, por cada registro que se pide en un ciclo, los ciclos que va a estar ocupado. Si una instrucción tarda cuatrocientos en lugar de tres, el número se dispara, y es lo que has visto en el experimento de las lecturas lentas.
+
+El error habitual es contestar 3, por las tres multiplicaciones que hay dentro de la unidad. Se olvidan los registros de los `mov` y, sobre todo, los que ya tienen su valor y no se pueden soltar todavía.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-corta-la-cadena" titulo="Adivina quién corta la cadena, y después mídelo" tipo="codigo">
+
+Toma el bucle `desde_cero` del principio y sustituye `mov rax, 3` por cada una de estas instrucciones. Antes de ejecutar nada, escribe cuántos ciclos por multiplicación esperas con cada una.
+
+- `mov rax, [rdx]`, con la dirección de un 3 en `rdx`
+- `lea rax, [rsi + 3]`
+- `lea rax, [rax + 3]`
+- `sub rax, rax`
+- `mov ax, 3`
+
+<Pista>
+
+Hazte la misma pregunta con las cinco: para saber cuánto va a valer `rax`, ¿hace falta algo del `rax` anterior?
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="renombrado-de-registros/que-corta-la-cadena" paso="ejecutar" />
+
+La carga trae un valor entero de fuera y no mira el que había. Leer de memoria tarda más que un `mov` con un número, pero las cargas no se esperan unas a otras y no se nota. `lea rax, [rsi + 3]` tampoco mira el `rax` viejo. `sub rax, rax` lo lee, pero es uno de los modismos que el núcleo reconoce.
+
+Las otras dos sí arrastran el pasado. `lea rax, [rax + 3]` suma 3 a lo que hubiera, y la cadena es de tres ciclos más uno. `mov ax, 3` parece tan nueva como `mov rax, 3`, pero escribe 16 bits y tiene que conservar los otros 48.
+
+El fallo más frecuente es dar por bueno `mov ax, 3`, porque dentro de la instrucción no aparece ninguna lectura. Está implícita en que solo escribe una parte.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="etiquetas-para-otra-maquina" titulo="Las etiquetas de una máquina más grande" tipo="diseno">
+
+Te encargan una versión del Model 91 con ocho estaciones de reserva, cuatro búferes de carga, tres de guardado y los mismos cuatro registros. ¿Cuántos bits necesita la etiqueta, cuántas etiquetas hay en total y cuántos comparadores escuchan el bus? Después decide en qué gastarías un poco más de circuito, en un segundo bus o en cuatro estaciones más.
+
+<Pista>
+
+La etiqueta nombra a quien *produce* un valor. Los búferes de guardado esperan valores y no producen ninguno.
+
+</Pista>
+
+<Solucion>
+
+Producen valores las ocho estaciones y los cuatro búferes de carga, doce en total, y con 4 bits basta para numerarlos. Sobran cuatro números. Uno de ellos puede significar «no espero a nadie», y entonces el bit de ocupado ya no hace falta. El artículo lo comenta en una nota al pie, y dice que lo conservaron por comodidad.
+
+Llevan etiqueta los cuatro registros, los dos operandos de cada una de las ocho estaciones y los tres búferes de guardado. Son 4 + 16 + 3 = 23, y cada una necesita su comparador.
+
+Un segundo bus permite que dos resultados salgan en el mismo ciclo, pero obliga a comparar cada etiqueta con los dos buses. Son 46 comparadores, y más cables pasando por todas las estaciones. Cuatro estaciones más suben los productores a dieciséis. Los números de 4 bits quedan todos ocupados, así que hay que mantener el bit de ocupado o pasar a 5 bits, y se añaden ocho comparadores.
+
+La respuesta depende de qué frena el programa. Si hay muchas instrucciones esperando y las unidades están paradas, faltan estaciones, porque las que podrían empezar ni siquiera han entrado. Si las unidades terminan y sus resultados hacen cola, falta bus. Lo que no se puede hacer es añadir de todo sin pagar. El número de comparadores es el de etiquetas por el de buses, y todos tienen que contestar dentro del mismo ciclo. Los diseños de hoy tienen ese mismo problema, con números mayores.
+
+</Solucion>
+
+</Ejercicio>
+
+## Lo que hay que recordar para poder volver atrás
+
+Con el renombrado, las instrucciones dejan de estorbarse por usar el mismo nombre y cada una empieza cuando tiene sus datos. Queda pendiente todo lo que hemos ido apartando. Hay que saber cuándo se puede soltar un registro, qué hacer con una división entre cero que se descubre cuando la suma de detrás ya ha terminado, y cómo deshacer las instrucciones que se empezaron por el camino equivocado de un salto. Las tres cosas piden que alguien recuerde en qué orden estaba escrito el programa. En <C id="fuera-de-orden">Ejecutar fuera de orden</C> está quien lo recuerda, y cuántas instrucciones caben en su memoria.

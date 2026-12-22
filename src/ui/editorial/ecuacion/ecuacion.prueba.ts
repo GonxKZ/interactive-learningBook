@@ -32,7 +32,8 @@ async function dibujar(id: string, ecuaciones = ecuacionesDePrueba) {
 const leido = (html: string) =>
   html
     .replace(/<annotation[\s\S]*?<\/annotation>/gu, ' ')
-    .replace(/<[^>]+>/gu, ' ')
+    .replace(/<\/(?:p|li|h\d|div|figcaption)>/gu, ' ')
+    .replace(/<[^>]+>/gu, '')
     .replace(/\s+/gu, ' ')
     .trim();
 /** Los valores de la línea de números, por el nombre de su símbolo. */
@@ -58,7 +59,7 @@ describe('<Ecuacion>', () => {
 
   it('dice qué es cada símbolo, cómo se lee, un caso resuelto, los límites y de dónde sale', async () => {
     const texto = leido((await dibujar('ec-amdahl')).html);
-    expect(texto).toContain('parte que se reparte , que se lee «efe». Qué parte del tiempo');
+    expect(texto).toContain('parte que se reparte, que se lee «efe». Qué parte del tiempo');
     expect(texto).toContain('La aceleración es uno partido por');
     expect(texto).toContain('1 − 0,9 = 0,1');
     expect(texto).toContain('Supone que el trabajo mide siempre lo mismo');
@@ -78,6 +79,13 @@ describe('<Ecuacion>', () => {
     const { html, una } = await dibujar('ec-amdahl');
     expect(html.match(/<link rel="stylesheet"/gu)).toHaveLength(1);
     expect(await una()).not.toContain('<link');
+  });
+
+  it('lo que va en código no enseña sus comillas invertidas, ni en el dibujo ni en lo que se oye', async () => {
+    const { html } = await dibujar('ec-prueba-muchos-simbolos');
+    expect(html).not.toContain('`');
+    expect(html).toContain('aria-label="veces que sale fork"');
+    expect(html).toMatch(/class="ec-nombre"[^>]*>veces que sale <code>fork<\/code>/u);
   });
 
   it('sin libro se queda en su sitio y no detiene nada', async () => {

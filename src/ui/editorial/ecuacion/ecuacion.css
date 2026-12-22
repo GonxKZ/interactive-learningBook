@@ -87,6 +87,10 @@
     font: 0.8125rem / var(--renglon) var(--letra-interfaz);
     white-space: nowrap;
   }
+  .ec-rotulo code,
+  .ec-nombre code {
+    font-size: 0.95em;
+  }
   .ec-linea {
     position: absolute;
     width: 0;

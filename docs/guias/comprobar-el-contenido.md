@@ -15,7 +15,7 @@ Divide lo que encuentra en tres partes, según quién tiene que hacer algo.
 
 1. **Hilos sueltos.** Los atas tú. Cada uno lleva el archivo, la línea, lo que pasa y cómo se arregla. Con uno solo, la orden falla y la construcción del sitio se detiene.
 2. **Por hacer en este capítulo.** Láminas, instrumentos y rayos X tuyos que ya están en el texto y cuyo archivo falta. Puedes entregar el texto sin ellos.
-3. **Lo harán otros.** Términos, apartados y laboratorios que nombras y que otra persona no ha escrito todavía. No tienes que tocar nada: el aviso desaparece cuando lleguen.
+3. **Lo harán otros.** Términos, apartados, laboratorios y mesas de un laboratorio que nombras y que otra persona no ha escrito todavía. No tienes que tocar nada: el aviso desaparece cuando lleguen.
 
 ```text
 contenido/v1/cache.mdx:3
@@ -152,6 +152,12 @@ Después: <C id="memoria" a="bytes-con-dirección" />
 ### «x» no tiene ninguna pieza «y», ninguna escena que se llame «y» o ningún recorrido «y»
 
 La lámina, el laboratorio o el instrumento existen, y esa parte no. Los nombres están en sus archivos.
+
+### «x» no tiene ninguna mesa que se llame «y»
+
+El laboratorio existe, y en su portada no hay ninguna mesa con ese nombre, ni hecha ni prevista. Casi siempre es una errata. Si la mesa está por hacer, quien lleva el laboratorio la añade a `previstas` en `src/domain/laboratorios/x/laboratorio.ts`, y desde ese momento tus escenas se esperan sin que fallen.
+
+De una mesa prevista hay que escribir la escena con su mesa delante, `orden/libre`, porque todavía no se sabe qué escenas tiene.
 
 ### El ejemplo «x» no tiene medidas
 

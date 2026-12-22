@@ -75,4 +75,12 @@ export function escribirPie(adorno: HTMLElement, notas: readonly Nota[]): void {
     );
     if (lista.scrollHeight <= lista.clientHeight + 1) return;
   }
+  // Con la letra muy grande no caben ni así. Las obras están todas al final del capítulo.
+  const resto = document.createElement('li');
+  resto.textContent = '…';
+  while (lista.children.length > 1 && lista.scrollHeight > lista.clientHeight + 1) {
+    resto.remove();
+    lista.lastElementChild?.remove();
+    lista.append(resto);
+  }
 }

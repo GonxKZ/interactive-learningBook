@@ -55,6 +55,9 @@ const indice = apartados.flatMap((apartado, lugar) => {
   const suyos = apartados.slice(lugar + 1, siguiente === -1 ? undefined : siguiente);
   return [{ ...apartado, dentro: suyos.filter(({ depth }) => depth === 3) }];
 });
+/** Con más de estos, el índice no cabe en su página: se queda en los apartados principales. */
+const CABEN = 16;
+const detallado = indice.reduce((suma, { dentro }) => suma + 1 + dentro.length, 0) <= CABEN;
 ---
 
 <Documento
@@ -102,7 +105,7 @@ const indice = apartados.flatMap((apartado, lugar) => {
                     {text}
                     <b data-pagina-de={slug} />
                   </a>
-                  {dentro.length > 0 && (
+                  {detallado && dentro.length > 0 && (
                     <ol>
                       {dentro.map((apartado) => (
                         <li>

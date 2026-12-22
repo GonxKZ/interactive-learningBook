@@ -19,8 +19,8 @@ interface Props {
   /** Lo que dice la cabecera de la página izquierda y la de la derecha. */
   readonly cabeceras: readonly [izquierda: string, derecha: string];
   /** A dónde se llega pasando la última página, y la primera hacia atrás. */
-  readonly siguiente?: string | null;
-  readonly anterior?: string | null;
+  readonly siguiente?: string | null | undefined;
+  readonly anterior?: string | null | undefined;
 }
 
 const { volumen, leido, cabeceras, siguiente = null, anterior = null } = Astro.props;

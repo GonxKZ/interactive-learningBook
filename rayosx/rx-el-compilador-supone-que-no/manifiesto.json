@@ -4,7 +4,7 @@
   "archivo": "supone.c",
   "capas": [
     { "id": "arbol", "genera": "arbol-clang", "opciones": "-std=c23" },
-    { "id": "ir-o2", "genera": "llvm-ir", "compilador": "clang", "opciones": "-std=c23 -O2" },
+    { "id": "ir-o2", "genera": "llvm-ir", "compilador": "clang", "opciones": "-std=c23 -O2", "fichas": ["tbaa"] },
     { "id": "x86-o0", "genera": "ensamblador", "compilador": "clang", "opciones": "-std=c23 -O0" },
     { "id": "x86-o2", "genera": "ensamblador", "compilador": "clang", "opciones": "-std=c23 -O2" },
     { "id": "bytes-o2", "genera": "codigo-maquina", "compilador": "clang", "opciones": "-std=c23 -O2" }
@@ -46,6 +46,11 @@
       "de": "*real = 0.0f;",
       "contiene": "store float",
       "texto": "La misma etiqueta, con otro número, que lleva a la ficha de `float`. Con las dos delante, el optimizador puede descartar que caigan en el mismo sitio."
+    },
+    {
+      "capa": "ir-o2",
+      "contiene": "omnipotent char",
+      "texto": "De esta ficha cuelgan la de `int` y la de `float`. Es la de `char`, con el que se puede llegar a cualquier objeto."
     },
     {
       "capa": "ir-o2",

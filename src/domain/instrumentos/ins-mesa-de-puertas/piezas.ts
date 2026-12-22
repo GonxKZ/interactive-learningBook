@@ -42,9 +42,19 @@ interface Indice {
   readonly hilosEn: ReadonlyMap<string, readonly Nodo[]>;
   readonly nodos: ReadonlySet<Nodo>;
   readonly terminales: ReadonlyMap<Nodo, number>;
+  /** Los interruptores que tienen el mando en cada hilo. */
+  readonly mandados: ReadonlyMap<Nodo, readonly Interruptor[]>;
+  /** Cuántos interruptores hay dentro de cada caja, contando los de las cajas que lleva dentro. */
+  readonly transistores: ReadonlyMap<string, number>;
+  readonly puertos: ReadonlyMap<string, Red['cajas'][number]['puertos']>;
 }
 
 const indices = new WeakMap<Red, Indice>();
+
+const padreDe = (ruta: string): string | null => {
+  const corte = ruta.lastIndexOf('/');
+  return corte === -1 ? null : ruta.slice(0, corte);
+};
 
 /** El nivel en el que está cableado un hilo: su terminal pertenece a una pieza, y la pieza, a un nivel. */
 const nivelDeHilo = (nodo: Nodo): string => nodo.split('/').slice(0, -2).join('/');
@@ -54,12 +64,19 @@ function indiceDe(red: Red): Indice {
   if (guardado !== undefined) return guardado;
   const terminales = new Map<Nodo, number>();
   for (const nodo of Object.values(red.nodoDe)) terminales.set(nodo, (terminales.get(nodo) ?? 0) + 1);
+  const transistores = new Map<string, number>();
+  for (const { id } of red.interruptores)
+    for (let ruta = padreDe(id); ruta !== null; ruta = padreDe(ruta))
+      transistores.set(ruta, (transistores.get(ruta) ?? 0) + 1);
   const indice: Indice = {
     interruptores: new Map(red.interruptores.map((interruptor) => [interruptor.id, interruptor])),
     resistencias: new Map(red.resistencias.map((resistencia) => [resistencia.id, resistencia])),
     hilosEn: Map.groupBy(red.nodos, nivelDeHilo),
     nodos: new Set(red.nodos),
     terminales,
+    mandados: Map.groupBy(red.interruptores, ({ mando }) => mando),
+    transistores,
+    puertos: new Map(red.cajas.map(({ ruta, puertos }) => [ruta, puertos])),
   };
   indices.set(red, indice);
   return indice;
@@ -91,11 +108,6 @@ export const piezas = (estado: Estado): readonly string[] => [
   ...contenidoDe(estado, ''),
   ...(conTabla(estado) ? [TABLA] : []),
 ];
-
-const padreDe = (ruta: string): string | null => {
-  const corte = ruta.lastIndexOf('/');
-  return corte === -1 ? null : ruta.slice(0, corte);
-};
 
 /** «nand-3 de m1»: primero lo que se señala y luego dónde está. */
 const conSuSitio = (ruta: string): string => {
@@ -156,7 +168,7 @@ function explicarHilo(estado: Estado, nodo: Nodo, lectura: Lectura | undefined):
 
 function hilo(estado: Estado, red: Red, nodo: Nodo): PiezaViva {
   const lectura = estado.lecturas[nodo];
-  const mandaEn = red.interruptores.filter(({ mando }) => mando === nodo);
+  const mandaEn = indiceDe(red).mandados.get(nodo) ?? [];
   return {
     id: nodo,
     padre: nivelDeHilo(nodo) || null,
@@ -237,13 +249,14 @@ function resistencia({ id, arriba, abajo }: Resistencia, estado: Estado): PiezaV
 
 function caja(estado: Estado, red: Red, ruta: string, { clase }: PiezaPuesta): PiezaViva {
   const cajon = cajonDe(estado.cajas);
-  const puertos = red.cajas.find((puesta) => puesta.ruta === ruta)?.puertos ?? {};
+  const indice = indiceDe(red);
+  const puertos = indice.puertos.get(ruta) ?? {};
   const { entradas = [], salidas = [] } = cajon[clase]?.tablero ?? {};
   const decir = (nombres: readonly string[]): string =>
     nombres
       .map((nombre) => cifra(bitDe(estado.lecturas[puertos[nombre] ?? ''])))
       .join(nombres.length > 4 ? '' : ' ');
-  const transistores = red.interruptores.filter(({ id }) => id.startsWith(`${ruta}/`)).length;
+  const transistores = indice.transistores.get(ruta) ?? 0;
   const cifras: readonly Cifra[] = [
     { nombre: 'Transistores', valor: String(transistores), categoria: 'ilustracion' },
   ];

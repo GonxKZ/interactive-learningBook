@@ -421,7 +421,7 @@ export const escenarios: readonly [Escena, ...Escena[]] = [
       segun: 'esta-historia',
       correcta: ([final]) => [0, 9, 2].indexOf(loQueSuma(final.estado)),
       explicacion: ([final]) =>
-        `Sus salidas dicen ${loQueSuma(final.estado)}. El bit que ha cambiado no llega al sumador, solo a los multiplexores que eligen qué resultado sale. La suma, la Y y la O se siguen haciendo, y por la salida se ve la Y, ${numeroEnLaSalida(final.estado)}.`,
+        `Sus salidas dicen ${loQueSuma(final.estado)}. El bit que ha cambiado no llega al sumador, solo a los multiplexores que eligen qué resultado sale. La suma y la O se siguen haciendo, y por la salida se ve la Y, ${numeroEnLaSalida(final.estado)}.`,
     },
   },
   {

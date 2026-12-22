@@ -1,0 +1,637 @@
+Un programa suma 1 a una variable doscientos millones de veces. Mientras tanto, cada 20 microsegundos, un temporizador lo detiene y otra función suma 1 a esa misma variable. Al terminar, `total` tendría que ser la suma de lo que ha hecho cada uno.
+
+<Codigo ejemplo="interrupciones/senal" archivo="sumas.c" resalta="11,24" />
+
+En un PC el temporizador del chip lo maneja Linux y no nos deja tocarlo, así que le pedimos el favor a él. `sigaction` le dice qué función hay que ejecutar y `setitimer`, cada cuánto. El aviso llega en forma de <T id="senal" adelanto="un aviso que el sistema operativo entrega a un programa, deteniéndolo entre dos instrucciones para ejecutar una función suya">señal</T>. El programa se queda parado, corre `al_avisar` y después el programa sigue por donde iba.
+
+La variable `avisos` solo la toca `al_avisar`, así que esa cuenta es de fiar. Restando sale cuántas sumas faltan en `total`.
+
+<Predice id="cuantas-se-pierden" pregunta="`al_avisar` suma 1 decenas de miles de veces. De cada cien sumas suyas, ¿cuántas faltan al final?">
+  <Opcion>Ninguna. Los dos suman en la misma variable y nunca a la vez</Opcion>
+  <Opcion>Una o dos. Hay que tener mala suerte para caer justo donde molesta</Opcion>
+  <Opcion correcta>Más de noventa</Opcion>
+  <Respuesta>
+  Se han hecho y no están.
+
+  <Salida ejemplo="interrupciones/senal" paso="perder" />
+
+  Los números cambian cada vez que se ejecuta, y siempre faltan casi todas. Repasa el programa y no encontrarás ninguna línea que reste.
+
+  </Respuesta>
+</Predice>
+
+## Dónde cae el aviso
+
+<Desarrolla tema="sumas-que-desaparecen" />
+
+`total = total + 1` es una línea de C y son tres pasos en la máquina: <T id="leer-modificar-escribir">leer, modificar y escribir</T>. Linux detiene el programa entre dos instrucciones cualesquiera, y al llegar a `al_avisar` se puede saber entre cuáles, porque la dirección por la que iba el programa está guardada. Este otro programa las cuenta.
+
+<Salida ejemplo="interrupciones/senal" paso="donde" />
+
+El bucle son las seis instrucciones que hay entre `12a0` y `12b9`. La primera lee `total` y la cuarta lo escribe. De cada cien avisos, unos noventa llegan con la lectura hecha y la escritura pendiente. La cuenta no tiene por qué coincidir con la de antes, porque este programa es otro y anota dónde cae cada uno. El programa tiene entonces en `rax` un valor viejo, y cuando siga lo escribirá encima de lo que haya dejado `al_avisar`. No hemos medido por qué se amontonan ahí, y para entender el fallo no hace falta. Con que caiga una sola vez en ese hueco, la cuenta está mal.
+
+Un PC tiene demasiadas cosas en marcha para mirar esto despacio. En un microcontrolador se puede colocar el aviso exactamente donde se quiera. Aquí está la misma suma, compilada para un Cortex-M4, y a su lado una función que hace otra y que correrá cuando venza el reloj que lleva el procesador dentro, `SysTick`.
+
+<Codigo ejemplo="interrupciones/en-cortex-m4" archivo="contar.c" />
+
+<Salida ejemplo="interrupciones/en-cortex-m4" paso="manejador" />
+
+Este `main` tiene siete instrucciones, contando el `bx lr` con el que se va y sin contar el `nop` de relleno. Hemos ejecutado el programa siete veces, y en cada una el reloj vence antes de una instrucción distinta.
+
+<Predice id="en-que-huecos" pregunta="`total` empieza en 0 y cada uno le suma 1, así que debería acabar en 2. ¿En cuántas de las siete veces se pierde una suma?">
+  <Opcion>En una, cuando el aviso cae justo antes del `str`</Opcion>
+  <Opcion correcta>En tres</Opcion>
+  <Opcion>En las siete, porque los dos tocan la misma variable</Opcion>
+  <Respuesta>
+  En todas las que caen después de leer y antes de escribir.
+
+  <Salida ejemplo="interrupciones/en-cortex-m4" paso="en-cada-hueco" />
+
+  El `movs r0, #0` no tiene nada que ver con la suma. Prepara el 0 que devuelve `main`, y el compilador lo ha metido en medio porque le venía bien. También ensancha el hueco.
+
+  </Respuesta>
+</Predice>
+
+<Lamina id="lam-carrera-con-un-manejador" recorrido="en-medio" />
+
+Sigue en la lámina el recorrido «Entra después de leer». El procesador hace todo lo que tiene que hacer, incluida la parte de devolver a R0 el valor que tenía. Ese es el problema, porque lo que le devuelve se ha quedado viejo.
+
+<Nota titulo="Quién hace qué en estas trazas">
+
+No teníamos una placa. Los programas del Cortex-M4 de este capítulo se compilan sin cambiarles nada y se ejecutan en Unicorn, un emulador que interpreta las instrucciones de Arm de una en una.
+
+Unicorn no atiende interrupciones de Cortex-M. Entrar en la función, apilar, volver, hacer sonar el reloj y elegir entre dos avisos lo hace un programa nuestro, escrito a partir de la guía de Arm. Por eso las trazas enseñan qué hacen las instrucciones cuando el aviso cae en un sitio, y no demuestran cómo se porta el chip. Lo que decimos del chip lleva su cita. Unicorn tampoco mide el tiempo, así que las trazas cuentan instrucciones y no ciclos.
+
+El programa de Linux tiene otra pega. <Epi c="norma">De las variables globales y estáticas, la norma de C solo deja que el manejador de una señal use las atómicas sin cerrojo y que escriba en las de tipo `volatile sig_atomic_t`</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.2.4, párr. 5, y §7.14.1.1, párr. 5" />. El nuestro lee y escribe dos `volatile long`. Lo hemos hecho a propósito para ver qué pasa, y lo que pasa es lo de GCC 15 en este PC.
+
+</Nota>
+
+## Preguntar o que te avisen
+
+<Desarrolla tema="sondeo-o-aviso" />
+
+En <C id="registros-del-hardware">el capítulo anterior</C> el programa esperaba cada letra del puerto serie preguntando por ella, y entre letra y letra se le iban 25 000 ciclos en oír que no. Si se iba a hacer otra cosa, perdía letras. El <T id="sondeo">sondeo</T> obliga a elegir entre las dos.
+
+La salida es que sea el circuito quien avise. Jonathan Valvano define la <Define id="interrupcion">interrupción</Define> como «the automatic transfer of software execution in response to a hardware event that is asynchronous with the current software execution» <F id="valvano-2014-ebook-c12-interrupts" en="§12.1" />. El procesador se va él solo a ejecutar otro código porque ha ocurrido algo en el hardware, y ese algo ocurre cuando quiere, sin mirar por dónde va el programa. *Asynchronous* es la palabra que trae los problemas. Una llamada a función está escrita en una línea y se sabe qué hay antes y qué hay después. Una interrupción puede llegar en cualquiera.
+
+Para verlo por dentro, Geoffrey Brown propone escribir en C un procesador de mentira, que es un bucle <F id="brown-2016-discovering-stm32" en="p. 153" />. Este es el nuestro. Sin interrupciones, lee una instrucción, la ejecuta y pasa a la siguiente. Con ellas, antes de cada instrucción mira si hay alguien pidiendo paso.
+
+```c
+for (;;) {
+    int quien = alguien_pide_paso(); // recoge la petición; 0 si no hay ninguna
+    if (quien != 0) {
+        donde_iba = pc;
+        pc = funcion_de[quien];
+    }
+    ejecutar(siguiente_instruccion(&pc));
+}
+```
+
+Le faltan dos cosas, cómo se vuelve a `donde_iba` y qué pasa si piden paso dos a la vez. Las iremos poniendo.
+
+Mirar no cuesta tiempo, porque lo hace el circuito a la vez que todo lo demás. El programa deja de preguntar y el procesador queda libre entre letra y letra.
+
+Eso no convierte al sondeo en un error. Valvano se ríe de las dos manías, la de sondear siempre por pereza y la de usar siempre interrupciones «because they are fun and exciting» <F id="valvano-2014-ebook-c12-interrupts" en="§12.1" />. Si un programa manda la última letra de un mensaje y después se apaga, el bucle que pregunta si ha salido está bien, porque mientras tanto no hay otra cosa que hacer. La letra que esperamos nosotros puede tardar una hora.
+
+## Del cable a la función
+
+<Desarrolla tema="ciclo-de-una-interrupcion" />
+
+Sigue una letra desde que entra por el cable. El puerto serie la recibe bit a bit y, cuando la tiene entera, pone a 1 la bandera `RXNE` de su registro de estado. Hasta aquí es lo de siempre. Ahora esa bandera va conectada además a un cable que sale del periférico.
+
+El cable llega al <Define id="controlador-de-interrupciones">controlador de interrupciones</Define>, que en los Cortex-M se llama NVIC, *nested vectored interrupt controller*. Le llegan muchos cables como ese, y cada uno tiene su número. En el STM32F100 el puerto serie `USART1` es la 37 y el botón de la placa, la 6. El NVIC enciende un bit que dice que la 37 está **pendiente** y, si no hay nada más urgente, se lo dice al procesador.
+
+El procesador acaba la instrucción que tenía entre manos. Si es de las que mueven varios registros de golpe, como `push`, puede dejarla a medias y retomarla después <F id="arm-2010-cortex-m4-dgug" en="p. 2-7" />. Apunta por dónde iba y va a buscar una dirección a la <T id="tabla-de-vectores">tabla de vectores</T>. Las 16 primeras casillas son suyas, así que la interrupción 37 está en la 53. Allí encuentra la dirección de una función, `USART1_IRQHandler`, y salta. A esa función se la llama <Define id="manejador-de-interrupcion">manejador de interrupción</Define>, o ISR en los libros en inglés, por *interrupt service routine*.
+
+Este es el manejador del puerto serie, junto con otros dos. La cola en la que deja la letra la miraremos más adelante.
+
+<Codigo ejemplo="interrupciones/en-cortex-m4" archivo="superbucle.c" region="manejadores" />
+
+Fíjate en la primera línea de cada uno. El de la letra empieza leyendo `USART1_DR`, y leer ese registro baja la bandera. El del botón escribe un 1 en `EXTI_PR`, y con eso baja la suya. Al primero le hace falta el dato. El segundo no saca nada de esa línea, y es la que más se olvida.
+
+<Predice id="sin-quitar-el-aviso" pregunta="Borramos la línea de `EXTI_PR`. Alguien pulsa el botón una vez. ¿Qué hace el aparato?">
+  <Opcion>Funciona la primera vez y no vuelve a hacer caso al botón</Opcion>
+  <Opcion>Nada raro, porque el NVIC ya sabe que la ha atendido</Opcion>
+  <Opcion correcta>Entra en el manejador una y otra vez y el programa se queda parado</Opcion>
+  <Respuesta>
+  El periférico mantiene la petición mientras la bandera esté a 1. Al volver del manejador, el NVIC mira el cable, lo encuentra encendido y vuelve a apuntar la interrupción <F id="arm-2010-cortex-m4-dgug" en="§4.2.9, p. 4-8 y 4-9" />. El manejador no tarda nada y no falla nada. Entra, sale y vuelve a entrar.
+
+  Con un depurador se ve un programa que no avanza de una instrucción cualquiera, y esa instrucción no tiene la culpa. Esto no lo hemos ejecutado. Nuestro emulador no lleva el periférico del botón y lo contamos con lo que dice la guía.
+
+  </Respuesta>
+</Predice>
+
+Brown pide tres cosas a un manejador. Que sea corto, que se sepa lo que va a tardar y que tenga cuidado con los datos que comparte <F id="brown-2016-discovering-stm32" en="p. 154" />. Por la segunda, un manejador no espera a nadie. Mientras corre, el programa está parado, y si se queda esperando a que el programa haga algo, no lo hará nunca. La tercera ya nos ha costado casi todas las sumas de `al_avisar`.
+
+## Una función a la que nadie llama
+
+<Desarrolla tema="apilado-automatico" />
+
+Cuando tu código llama a una función, el compilador se prepara. Sabe que la función puede machacar R0, R1, R2, R3 y R12, y no deja en ellos nada que vaya a necesitar después. Es <T id="convencion-de-llamada">la convención de llamada</T>. Vuelve ahora al ensamblador de `SysTick_Handler`. Usa R0 y R1 sin guardarlos en ningún sitio, como puede hacer cualquier función. Y `main` tenía en R1 la dirección de `total`, que le hace falta para el `str`.
+
+En el ensamblador no hay ni un `push`, así que el compilador no ha hecho nada especial. Quien salva esos registros es el procesador, y no gasta en ello ninguna instrucción del programa. Antes de entrar en el manejador, el Cortex-M4 deja en la <T id="pila">pila</T> ocho palabras de 32 bits <F id="arm-2010-cortex-m4-dgug" en="§2.3.7, p. 2-26 y 2-27" />. Seis son los registros que una función puede estropear, con LR entre ellos. La séptima es el PC, la dirección de la instrucción por la que hay que seguir. La octava, xPSR, lleva las banderas de la última comparación, porque el aviso puede caer entre un `cmp` y el salto que lo mira. A veces hay una novena palabra de relleno, para que la pila quede en una dirección múltiplo de 8 <F id="arm-2010-cortex-m4-dgug" en="p. 2-27" />. Los demás registros, de R4 a R11, no hace falta tocarlos. Si el manejador los quiere usar, los guardará él, como hace <T id="registro-preservado">cualquier función</T>.
+
+Falta el camino de vuelta. La última instrucción de `SysTick_Handler` es `bx lr`, la misma con la que vuelve una función de C. Salta a la dirección que haya en LR, y ahí la deja quien llama. Esta vez no ha llamado nadie.
+
+<Predice id="que-hay-en-lr" pregunta="¿Qué hay en LR mientras corre el manejador?">
+  <Opcion>La dirección de la instrucción de `main` por la que hay que seguir</Opcion>
+  <Opcion>Lo que tuviera `main`, porque nadie lo ha cambiado</Opcion>
+  <Opcion correcta>Un número en el que no hay código</Opcion>
+  <Respuesta>
+  Es `0xFFFFFFF9`. Mira lo que ocurre cuando el manejador salta ahí.
+
+  <Salida ejemplo="interrupciones/en-cortex-m4" paso="entrada" />
+
+  </Respuesta>
+</Predice>
+
+El procesador reconoce ese número y entiende que el manejador ha terminado. Saca las ocho palabras, las devuelve a sus registros y el programa sigue. A ese número lo llaman `EXC_RETURN`, y tiene varias versiones que dicen adónde se vuelve <F id="arm-2010-cortex-m4-dgug" en="tabla 2-17, p. 2-28" />.
+
+<Comparativa titulo="Lo que puede haber en LR al entrar">
+
+| `EXC_RETURN` | A quién se vuelve | De qué pila salen las ocho palabras |
+|---|---|---|
+| `0xFFFFFFF1` | A otro manejador | La principal, MSP |
+| `0xFFFFFFF9` | Al programa | La principal, MSP |
+| `0xFFFFFFFD` | Al programa | La de las tareas, PSP |
+
+</Comparativa>
+
+La segunda pila la usan <C id="rtos-por-dentro">los sistemas operativos</C>. Hay otras tres versiones para cuando el programa está usando la coma flotante. Entonces el procesador aparta 18 palabras más y son 26 en total <F id="valvano-2014-ebook-c12-interrupts" en="§12.1" />.
+
+<Lamina id="lam-camino-de-una-interrupcion" recorrido="una-sola" />
+
+Con esos dos trucos, el manejador es una función normal y corriente. No todos los procesadores son tan amables. Un RISC-V guarda el PC y nada más, y todo lo demás es cosa del programa <F id="03-libro-2025-xv6-riscv-rev5" en="cap. 4, p. 45" />. Allí el manejador sí lleva un atributo que avisa al compilador, o empieza con unas líneas de ensamblador.
+
+## Tres permisos
+
+<Desarrolla tema="tres-permisos" />
+
+Hasta ahora hemos dado por hecho que el aviso llega. Recién encendido el chip, no llega ninguno. Hay que abrir tres puertas, una detrás de otra.
+
+<Codigo ejemplo="interrupciones/en-cortex-m4" archivo="superbucle.c" region="preparar" />
+
+**La del periférico.** Un puerto serie puede avisar de que ha llegado una letra, de que se ha vaciado el hueco de envío o de que ha habido un error. Con `RXNEIE` se elige lo primero. Valvano lo llama armar el periférico y avisa de que los nombres no están normalizados. Lo que un manual llama *mask*, otro lo llama *enable* <F id="valvano-2014-ebook-c12-interrupts" en="§12.1" />.
+
+**La del NVIC.** Un bit por fuente, en los registros `ISER`. Son registros de los que solo hacen caso a los unos, así que se escriben de una vez y sin leer antes <F id="arm-2010-cortex-m4-dgug" en="§4.2.2, p. 4-4" />. La 37 está en el segundo, en el bit 5. `SysTick` no tiene ninguno. Nace dentro del procesador y esta puerta no le toca, y por eso en `contar.c` entraba sin que nadie la abriera.
+
+**La del procesador.** Un solo bit, el I del registro `PRIMASK`, para todas a la vez. A 1 están cerradas. Dos entran de todos modos, la NMI, que es la interrupción pensada para que nadie la pueda tapar, y el HardFault, que es un fallo del programa y lo verás más adelante <F id="arm-2010-cortex-m4-dgug" en="p. 2-8" />. Al encender vale 0 <F id="arm-2010-cortex-m4-dgug" en="tabla 2-2, p. 2-3" />, así que en un Cortex-M esta puerta empieza abierta, y `cpsie i` está por si alguien la había cerrado antes. En el libro de Valvano se hace con dos funciones, `EnableInterrupts()` y `DisableInterrupts()`. Dentro llevan una instrucción cada una, `cpsie i` y `cpsid i` <F id="valvano-2014-ebook-c12-interrupts" en="programa 12.3" />.
+
+Valvano suma otras dos condiciones hasta hacer cinco. Que la prioridad sea mayor que la de lo que está corriendo y, claro, que el periférico avise. Tienen que cumplirse las cinco a la vez y da igual en qué orden <F id="valvano-2014-ebook-c12-interrupts" en="§12.1" />.
+
+<Predice id="sin-permiso" pregunta="Se nos olvida la línea de `NVIC_ISER0`. Alguien pulsa el botón. ¿Qué ha sido de esa petición?">
+  <Opcion>Se ha perdido, porque no tenía permiso</Opcion>
+  <Opcion correcta>Está apuntada en el NVIC, esperando</Opcion>
+  <Opcion>Ha hecho fallar al programa</Opcion>
+  <Respuesta>
+  Quitar el permiso impide que el procesador la atienda. No impide que se apunte <F id="arm-2010-cortex-m4-dgug" en="§4.2.10, p. 4-9" />. Si diez minutos después el programa da el permiso, el manejador entra en ese momento, por una pulsación de hace diez minutos.
+
+  A veces es lo que quieres. Cuando no, se borra lo pendiente antes de abrir, en el periférico y en el registro `ICPR` del NVIC.
+
+  </Respuesta>
+</Predice>
+
+Con la puerta del procesador pasa lo mismo. Con la del periférico, quien espera es la bandera, y al NVIC no le llega nada. Un manejador que no entra nunca se busca siguiendo el camino. ¿Está la bandera a 1? ¿Está armado el periférico? ¿Está pendiente en el NVIC? ¿Tiene permiso? ¿Está `PRIMASK` a 0? Las cinco respuestas están en registros que se pueden leer con el depurador.
+
+## Quién pasa delante
+
+<Desarrolla tema="prioridades-y-anidamiento" />
+
+Está corriendo el manejador del botón y llega una letra, que corre más prisa. Mira qué hace el procesador.
+
+<Instrumento id="ins-cronograma-de-interrupciones" escena="adelantar" />
+
+Para él, un manejador es un programa más y se puede interrumpir. Lo que decide es la <Define id="prioridad-de-interrupcion">prioridad</Define>, un número que se da a cada fuente en los registros `IPR` del NVIC. Manda el más bajo, así que la prioridad 1 es más urgente que la 2. Si la que llega tiene un número menor que la que está corriendo, entra. Si es igual o mayor, se queda pendiente <F id="arm-2010-cortex-m4-dgug" en="§2.3.5, p. 2-24 y 2-25" />.
+
+Cuando un manejador interrumpe a otro hay dos marcos de ocho palabras en la pila, el del programa y, encima, el del primer manejador. Al terminar el segundo se deshace en orden inverso. Se dice que están **anidados**, y puede haber tantos como niveles de prioridad haya en uso, más la NMI y el HardFault. Por eso la pila se calcula contando con todos.
+
+Si varias esperan a la vez, pasa la del número más bajo. Si empatan, la que tenga el número de interrupción más bajo, que es una forma como otra cualquiera de desempatar.
+
+El NVIC admite hasta 256 niveles, y cada fabricante pone los que quiere. El STM32 tiene 16 <F id="brown-2016-discovering-stm32" en="p. 38" />, o sea que de los ocho bits de la prioridad usa cuatro. Son los de arriba. Los de abajo no existen, se leen como 0 y lo que escribas en ellos se ignora <F id="arm-2010-cortex-m4-dgug" en="tabla 4-9, p. 4-7" />.
+
+Esos cuatro se pueden repartir. El campo PRIGROUP del registro AIRCR dice cuántos son de grupo y cuántos de subprioridad. Para interrumpir a otra solo cuenta el grupo, y la subprioridad ordena a las que están esperando <F id="arm-2010-cortex-m4-dgug" en="§2.3.6, p. 2-25" />. Al encender, los cuatro son de grupo, y así los usamos aquí. Si una biblioteca cambia el reparto al arrancar, puede que la letra deje de interrumpir al botón sin que nadie haya tocado sus prioridades.
+
+<Predice id="prioridad-en-los-bits-de-abajo" pregunta="Alguien lee lo anterior deprisa y escribe `NVIC_IPR[USART1] = 1` y `NVIC_IPR[EXTI0] = 2`. En un STM32, ¿quién es más urgente?">
+  <Opcion>El puerto serie, que tiene el número más bajo</Opcion>
+  <Opcion>El botón, porque los bits se leen al revés</Opcion>
+  <Opcion correcta>Los dos igual</Opcion>
+  <Respuesta>
+  El 1 y el 2 caen en los cuatro bits que no existen, y las dos prioridades se quedan en 0. La letra no puede interrumpir al botón, no hay ningún error y el aparato funciona hasta el día en que las dos cosas coinciden. En nuestro programa pone `0x10` y `0x20`, que son un 1 y un 2 en los bits de arriba.
+
+  </Respuesta>
+</Predice>
+
+Este es el byte de la prioridad del puerto serie. Enciende bits de la mitad derecha y piensa cuáles llegarían al NVIC.
+
+<Bytes valor={16} tipo="uint8" editable />
+
+Los números al revés despistan a todo el mundo alguna vez. FreeRTOS los usa en el otro sentido para sus tareas, y el controlador de RISC-V que verás luego, también.
+
+## Dos avisos casi a la vez
+
+<Desarrolla tema="encadenar-y-llegar-tarde" />
+
+Apilar ocho palabras y sacarlas cuesta tiempo, y hay dos situaciones en las que se haría para nada. Míralas primero en el cronograma. En la primera, el botón pide paso mientras corre el manejador de la letra y tiene que esperar a que acabe.
+
+<Instrumento id="ins-cronograma-de-interrupciones" escena="encadenar" />
+
+Al acabar el primer manejador, lo normal sería sacar las ocho palabras del programa. El siguiente las volvería a meter una por una, iguales, porque el programa no ha llegado a moverse. El Cortex-M se lo salta, deja la pila como está y pasa de un manejador al otro. Arm lo llama *tail-chaining* <F id="arm-2010-cortex-m4-dgug" en="p. 2-25" />, y aquí diremos que los **encadena**.
+
+En la segunda situación el botón pide paso y, mientras el procesador está apilando para él, llega una letra, que es más urgente.
+
+<Instrumento id="ins-cronograma-de-interrupciones" escena="llegar-tarde" />
+
+Lo que se está apilando es el estado del programa, y hay que guardarlo entre quien entre. Así que el procesador sigue apilando y cambia el destino. Lee en la tabla la dirección del otro manejador y entra en él <F id="arm-2010-cortex-m4-dgug" en="p. 2-26" />. Es la **llegada tardía**, *late-arriving*. El botón se queda pendiente y va después, encadenado.
+
+En tu programa no hay que hacer nada para que esto ocurra. Conviene saberlo cuando midas tiempos, porque pasar de un manejador al siguiente cuesta menos que entrar desde el programa.
+
+## Lo que tarda en entrar
+
+<Desarrolla tema="latencia-de-interrupcion" />
+
+El tiempo que pasa desde que un periférico avisa hasta que empieza su manejador es la <Define id="latencia-de-interrupcion">latencia de la interrupción</Define>. Valvano la mide hasta que el programa lee el dato, y a esa la llama *interface latency* <F id="valvano-2014-ebook-c12-interrupts" en="§12.1, «Performance measures»" />. Son unas pocas instrucciones más.
+
+Una parte la pone el hardware. Hay que dejar la instrucción en curso, acabada o a medias, apilar y leer la tabla. En un procesador dado es corta y casi fija. El resto depende de lo que hayan escrito los demás. Si el programa ha cerrado las interrupciones, toca esperar a que las abra. Si corre un manejador igual de urgente o más, toca esperar a que acabe, y puede que detrás venga otro.
+
+<Ecuacion id="ec-latencia-de-interrupcion" />
+
+Lo que interesa es el peor caso, con todo en contra a la vez. Un puerto serie a 115 200 bits por segundo mete una letra cada 86,8 µs, y si en ese rato nadie ha recogido la anterior, se pierde. Mueve los valores de la fórmula y mira cuándo te pasas. Con los del principio cabe. Pon 60 µs de puerta cerrada y ya no.
+
+Valvano define un sistema de tiempo real por esto mismo, como uno que puede garantizar una latencia máxima <F id="valvano-2014-ebook-c12-interrupts" en="§12.1" />. No dice que sea pequeña. Dice que hay un número y que nunca se pasa de él. En <C id="tiempo-real">el capítulo sobre tiempo real</C> se hacen esas cuentas con cuidado.
+
+## Cerrar la puerta un momento
+
+<Desarrolla tema="seccion-critica" />
+
+Volvamos a la suma. Si el manejador no puede entrar entre la lectura y la escritura, no hay nada que perder. Y ya sabemos cerrar la puerta.
+
+<Codigo ejemplo="interrupciones/en-cortex-m4" archivo="contar-protegido.c" resalta="11-14" />
+
+Un trozo de programa en el que nadie más puede tocar lo que se está tocando se llama <Define id="seccion-critica">sección crítica</Define>. Valvano da los cuatro pasos en ese orden: guardar `PRIMASK`, cerrar, hacer lo que haya que hacer y dejar `PRIMASK` como estaba <F id="valvano-2014-ebook-c12-interrupts" en="§12.1" />. Repetimos el experimento, con el reloj venciendo antes de cada una de las diez instrucciones de este `main`.
+
+<Predice id="con-la-puerta-cerrada" pregunta="¿En cuántas de las diez veces acaba `total` en 2?">
+  <Opcion>En las que vence fuera de la sección. Con la puerta cerrada, ese aviso no llega</Opcion>
+  <Opcion correcta>En las diez</Opcion>
+  <Opcion>En todas menos en la que vence justo antes de cerrar, que se cuela</Opcion>
+  <Respuesta>
+  Con la puerta cerrada el aviso se queda pendiente, y entra en cuanto se abre. Si se cuela antes de cerrar, el programa todavía no ha leído nada.
+
+  <Salida ejemplo="interrupciones/en-cortex-m4" paso="protegido" />
+
+  La segunda columna dice cuántas instrucciones ha esperado. El que peor lo pasa es el que llega recién cerrada la puerta, y son cinco.
+
+  </Respuesta>
+</Predice>
+
+El primer y el último paso parecen de más. Con `cpsid i` al empezar y `cpsie i` al acabar funcionaría, hasta el día en que a tu función la llame otra que ya había cerrado. Al salir de la tuya, `cpsie i` abriría la puerta de la de fuera, a mitad de su sección. Dejándolo como estaba no pasa.
+
+En Linux se hace lo mismo con otra puerta. `sigprocmask` bloquea la señal durante la suma.
+
+<Codigo ejemplo="interrupciones/senal" archivo="seccion.c" resalta="27-29" />
+
+<Salida ejemplo="interrupciones/senal" paso="seccion" />
+
+El programa ha dado dos millones de vueltas y `al_avisar` ha sumado cientos de miles de veces. No falta ninguna. A cambio, cada vuelta lleva dos <T id="llamada-al-sistema" adelanto="la manera que tiene un programa de pedirle algo al sistema operativo, bastante más cara que llamar a una función">llamadas al sistema</T>. Por eso son dos millones de vueltas y no doscientos. En el Cortex-M4, cerrar y abrir son tres instrucciones.
+
+Cuesta poco, así que tienta ponerlo en todas partes. Mira qué pasa si la sección es larga.
+
+<Instrumento id="ins-cronograma-de-interrupciones" escena="seccion" />
+
+El bit de pendiente es uno por fuente. Recuerda que alguien ha llamado y no cuántas veces. Mientras la puerta se abra con tiempo para que el manejador empiece antes del aviso siguiente, no se pierde nada y solo se llega tarde. Si no, se pierden avisos, y el que los pierde suele ser un manejador que no ha tocado nadie.
+
+La sección tiene que durar lo que dura el dato compartido y ni una línea más. Se calcula fuera, se cierra, se copia y se abre. A veces no hace falta cerrar nada, porque el procesador tiene instrucciones que <T id="operacion-atomica" adelanto="una operación que otros ven hecha o sin hacer, y nunca a medias">hacen la suma sin dejar hueco</T>. Lo probarás en un ejercicio.
+
+<Nota titulo="Una puerta que se cierra a medias">
+
+`PRIMASK` deja fuera a todas las que tienen una prioridad que se pueda cambiar. El Cortex-M4 tiene otro registro, `BASEPRI`, al que se le da un nivel, y solo deja fuera a las que tienen ese número o uno mayor. Con un 0, que es como empieza, no deja fuera a ninguna <F id="arm-2010-cortex-m4-dgug" en="p. 2-9" />. FreeRTOS cierra así cuando el chip lo permite. Richard Barry pone el ejemplo de un motor, cuyo control puede seguir interrumpiendo mientras el sistema arregla sus listas, siempre que ese manejador no llame a ninguna función de FreeRTOS <F id="barry-2024-mastering-freertos" en="§7.8, p. 195" />.
+
+</Nota>
+
+## Un solo dueño para cada dato
+
+<Desarrolla tema="compartir-datos-con-un-manejador" />
+
+Lo mejor que se puede hacer con una sección crítica es no necesitarla. Mira qué comparte cada manejador de nuestro programa con el bucle principal, y quién escribe en cada cosa.
+
+| Variable | La escribe | La lee |
+|---|---|---|
+| `tics` | El reloj | El bucle |
+| `entra` y el hueco que señala | El puerto serie | El bucle |
+| `sale` | El bucle | El puerto serie |
+| `pulsado` | El botón pone `true` y el bucle, `false` | El bucle |
+
+La carrera del principio necesitaba dos que leyeran, sumaran y escribieran la misma variable. Con `tics` no puede pasar. El reloj suma y nadie más la escribe, así que el bucle leerá el valor de antes o el de después, y los dos son buenos.
+
+Eso vale mientras la variable se lea con una sola instrucción. En un procesador de 32 bits, un `uint32_t` se lee de una vez. En uno de 8, no. Edward Lee y Sanjit Seshia ponen el ejemplo de `timerCount = 2000` en un micro de 8 bits, donde esa línea son dos escrituras. Si el manejador escribe entre las dos, queda un número con una mitad de cada uno, que no ha escrito nadie <F id="lee-seshia-2025-embedded-systems-2ed" en="§10.2.2, p. 272" />. Con un contador de 64 bits te pasa lo mismo en el Cortex-M4.
+
+`pulsado` tiene dos que escriben, y aun así aguanta, porque ninguno de los dos necesita leer para saber qué poner. Lo que puede ocurrir es que alguien pulse entre la comprobación y el `false`, y entonces dos pulsaciones cuentan como una. Para encender una luz da igual. Para contar pulsaciones habría que usar un contador que escriba solo el botón.
+
+La cola es la pieza con más trabajo. Es un <T id="bufer-circular" adelanto="un array en el que, al llegar al final, se sigue por el principio, con un índice por donde se mete y otro por donde se saca">búfer circular</T> con dos índices. El puerto serie mete y mueve `entra`. El bucle saca y mueve `sale`. Cada índice tiene un solo dueño, y el otro solo lo mira. Vuelve al código del manejador y fíjate en que primero guarda la letra y después mueve `entra`. Si fuera al revés, habría un momento en que el índice dice «aquí hay una letra» y todavía no está. En la cola de Brown el orden es el mismo, y él lo subraya con un signo de admiración <F id="brown-2016-discovering-stm32" en="p. 167" />.
+
+Las tres llevan `volatile`, y ya conoces los dos motivos. Sin él, el bucle podría leer `entra` una vez y no volver a mirar, y el compilador podría mover la escritura de la letra detrás de la del índice. No pongas a `volatile` a hacer más de eso. En `total = total + 1` también estaba.
+
+## Volver a empezar sin haber terminado
+
+<Desarrolla tema="reentrada" />
+
+Los datos compartidos no siempre están a la vista. Este programa parte una frase en palabras con `strtok`, y en mitad del trabajo le llega un aviso cuyo manejador parte otra.
+
+<Codigo ejemplo="interrupciones/reentrada" archivo="frase.c" />
+
+`raise` provoca la señal en ese punto exacto, para no depender de la suerte. Las dos frases son arrays distintos y ninguna función toca el de la otra.
+
+<Predice id="strtok-interrumpida" pregunta="El aviso llega después de «dos». ¿Qué palabra sale a continuación?" ejemplo="interrupciones/reentrada" paso="strtok">
+  <Opcion salida="tres">«tres», porque cada una tiene su frase</Opcion>
+  <Opcion salida="encendida">«encendida», que es de la frase del manejador</Opcion>
+  <Opcion salida="cuatro">«cuatro», porque se salta una</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="interrupciones/reentrada" paso="strtok" />
+
+  La segunda vez que se llama a `strtok` se le pasa `NULL`, que quiere decir «sigue con la de antes». Para saber cuál era, la función se lo apunta en una variable suya, y <Epi c="norma">solo tiene una</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.26.5.9" />. El manejador la ha usado y ha dejado apuntada su frase.
+
+  </Respuesta>
+</Predice>
+
+Una función es <Define id="reentrada">reentrante</Define> si se puede volver a empezar antes de que haya terminado una llamada anterior sin que ninguna de las dos se estropee. Barry da la regla corta. Si solo toca lo que tiene en la pila y en los registros, lo es <F id="barry-2024-mastering-freertos" en="§8.1, «Function Reentrancy»" />. Cada llamada tiene su trozo de pila, y los registros los salva el procesador. Lo que la estropea es cualquier cosa que haya una vez y no una por llamada, como una variable `static` o global, o un periférico.
+
+`strtok_r` hace lo mismo y le pide a quien la llama un sitio donde apuntar por dónde va. La `r` es de *reentrant*. Cambiando una por otra, el programa acaba su frase.
+
+<Salida ejemplo="interrupciones/reentrada" paso="strtok-r" />
+
+Muchas funciones de la biblioteca de C apuntan cosas por dentro, y no se nota desde fuera. `malloc` y `printf` están entre ellas. La norma no deja llamar a casi ninguna desde el manejador de una señal que llega por su cuenta <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.14.1.1, párr. 5" />, y en un microcontrolador la costumbre es la misma. El manejador deja una nota y el bucle, que no puede interrumpir a nadie, hace la llamada.
+
+## Cuando quien avisa es el propio procesador
+
+<Desarrolla tema="excepciones-y-hardfault" />
+
+Hay avisos que no vienen de fuera. Si el programa lee una dirección en la que no hay nada, el bus responde que ahí no contesta nadie y la instrucción no se puede terminar. El procesador usa la misma maquinaria. Apila ocho palabras, busca en la tabla y salta. Arm llama <T id="excepcion-del-procesador" adelanto="lo que hace que el procesador deje lo que está ejecutando y salte a un manejador porque una instrucción no se puede terminar">excepciones</T> a todo lo que entra por ahí, incluidas las interrupciones. Las que nos interesan ahora son los fallos.
+
+| Fallo | Qué ha pasado |
+|---|---|
+| MemManage | El programa ha tocado una zona que la <T id="mpu">MPU</T> le prohíbe, o ha saltado a una desde la que no se puede ejecutar |
+| BusFault | El bus no ha podido hacer el acceso. Casi siempre, una dirección en la que no hay nada |
+| UsageFault | La instrucción no existe, o no se puede ejecutar así |
+| HardFault | Cualquiera de los tres anteriores, si su manejador está apagado o no puede entrar |
+
+Los tres primeros vienen apagados de fábrica, así que en un programa que no los enciende todo acaba en el HardFault <F id="arm-2010-cortex-m4-dgug" en="§2.4.2, p. 2-30" />. El manejador que traen muchos proyectos es un bucle vacío, y el aparato se queda tieso sin decir por qué. Es una pena, porque la respuesta está en la pila.
+
+El programa que hay al final de este archivo lee tres sensores. Uno no existe.
+
+<Codigo ejemplo="interrupciones/en-cortex-m4" archivo="fallo.c" />
+
+El manejador empieza en ensamblador porque necesita saber en qué pila están las ocho palabras, y eso lo dice el bit 2 de LR. Cuando lo sabe, le pasa la dirección a una función de C, que las lee como un <T id="struct">`struct`</T>. La que buscamos es la séptima, el PC.
+
+<Salida ejemplo="interrupciones/en-cortex-m4" paso="fallo" />
+
+La dirección `0x0800013a` es la de la instrucción que ha fallado. Con el ejecutable en la mano, una herramienta dice a qué línea corresponde.
+
+<Salida ejemplo="interrupciones/en-cortex-m4" paso="culpable" />
+
+El motivo está en un registro que se llama CFSR, y en este ejemplo vale `0x00008200`. Son dos bits a 1. El 9 dice que ha sido un acceso a un dato y que se sabe exactamente cuál. El 15, que en otro registro, BFAR, está la dirección que se quería leer <F id="arm-2010-cortex-m4-dgug" en="tabla 4-26, p. 4-26 y 4-27" />. Búscalos.
+
+<Bytes valor={33280} tipo="uint16" editable />
+
+Chris Coleman explica este recorrido con detalle en el blog de Memfault, y lo aplica a seis fallos distintos <F id="memfault-2019-cortex-m-hardfault" en="«Recovering the Call Stack» y «Examples»" />. Nuestro fallo era de los fáciles, porque el bit 9 dice que el PC apilado es el de la culpable. Con una escritura habría podido salir el bit 10, IMPRECISERR. El procesador deja el dato en un búfer, sigue con lo suyo y se entera tarde de que en esa dirección no hay nadie, así que el PC apilado es el de una inocente <F id="memfault-2019-cortex-m-hardfault" en="«Imprecise Bus Error Debug Tips»" />.
+
+<Nota titulo="Qué hay de verdad en esta traza">
+
+La lectura falla de verdad en el emulador, porque en `0x60000000` no hemos puesto memoria. Los valores de CFSR y de BFAR los escribe nuestro programa, siguiendo la guía de Arm, y el salto al manejador también lo hace él. Las instrucciones de `HardFault_Handler` y de `anotar_fallo`, y la dirección que encuentran en la pila, son del Cortex-M4 emulado.
+
+</Nota>
+
+## El bucle que lo junta todo
+
+<Desarrolla tema="superbucle" />
+
+Los manejadores dejan notas y alguien tiene que leerlas. Este es el resto del programa.
+
+<Codigo ejemplo="interrupciones/en-cortex-m4" archivo="superbucle.c" region="bucle" />
+
+`main` no termina nunca. Da vueltas y en cada una mira si el botón ha dejado su nota, si hay alguna letra en la cola y si toca dibujar. Es la forma más sencilla de organizar un aparato sin sistema operativo, y se llama <Define id="superbucle">superbucle</Define>. Lo urgente y corto se hace en los manejadores. Lo que tarda, en el bucle. Con poco trabajo va de sobra.
+
+<Salida ejemplo="interrupciones/en-cortex-m4" paso="desahogado" />
+
+Ninguna letra tarda más de 39 instrucciones en salir de vuelta. Ahora repetimos con peor suerte. El bucle acaba de ponerse a dibujar, que le lleva más de mil instrucciones. Mientras tanto pulsan el botón y llegan nueve letras seguidas. Los manejadores sí entran, porque nadie ha cerrado la puerta.
+
+<Predice id="cola-de-ocho" pregunta="La cola es un array de ocho sitios y han llegado nueve letras sin que nadie saque ninguna. ¿Cuántas se pierden?">
+  <Opcion>Ninguna</Opcion>
+  <Opcion>Una, la novena</Opcion>
+  <Opcion correcta>Dos</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="interrupciones/en-cortex-m4" paso="ocupado" />
+
+  En una cola de ocho sitios caben siete letras. Si se llenaran los ocho, `entra` daría la vuelta entera y acabaría igual que `sale`, y eso es también lo que se ve cuando está vacía. Para distinguirlas, el manejador deja un hueco sin usar. Lo dice la comparación `siguiente == sale`.
+
+  </Respuesta>
+</Predice>
+
+La luz del botón se enciende en la instrucción 3553, y lo pulsaron en la 2350. La nota estaba puesta desde el principio y el bucle no la ha mirado hasta terminar de dibujar. Encender una luz es una sola escritura, y la podría haber hecho el propio manejador. La dejamos en el bucle para ver qué le pasa a cualquier trabajo que se quede ahí. En el peor caso espera lo que dure la vuelta más larga, y cada función que añades alarga la vuelta de todas. Las letras esperan todavía más, porque sale una por vuelta y la séptima lleva seis delante.
+
+Se puede ir tirando. Una cola más grande aguanta más letras. El dibujo se puede partir en trozos. Las letras las puede copiar el <C id="registros-del-hardware" a="el-dma-escribe-en-tu-memoria-y-la-caché-no-se-entera">DMA</C>. Y cuando el bucle no tiene nada que hacer, la instrucción `wfi` duerme al procesador hasta la próxima interrupción, para que gaste menos <F id="arm-2010-cortex-m4-dgug" en="§2.5, p. 2-32" />. Ese `wfi` tiene una carrera propia, y la encontrarás en un ejercicio. Lo que no se puede es dejar el dibujo a medias para hacer otro trabajo largo y seguir luego dibujando. Para eso hace falta que cada trabajo tenga su propia pila y que alguien reparta el procesador. De eso va <C id="rtos-por-dentro">un sistema operativo de bolsillo</C>.
+
+## En RISC-V hay que preguntar quién ha sido
+
+<Desarrolla tema="plic-de-risc-v" />
+
+El NVIC es parte del Cortex-M, y todos los chips de Arm de esa familia llevan uno. En RISC-V el controlador está fuera del procesador y tiene su propia especificación. El que se describe aquí es el PLIC, *platform-level interrupt controller*. Admite hasta 1023 fuentes, porque el número 0 está reservado para decir «nadie», y 15 872 contextos <F id="riscv-2023-plic-spec" en="§1, p. 5" />. Un contexto es un núcleo en un modo de privilegio, así que un chip con cuatro núcleos y dos modos usa ocho. Cada uno elige qué fuentes quiere oír y desde qué prioridad.
+
+Al núcleo le llega un solo cable que dice «hay una externa». No dice cuál. El manejador tiene que preguntarlo, y se pregunta leyendo un registro.
+
+<Codigo ejemplo="interrupciones/plic" archivo="atender.c" />
+
+Esa lectura no es inocente. El PLIC contesta con el número de la pendiente de más prioridad y, a la vez, la da por entregada. Se llama **reclamar** la interrupción. Si hay dos núcleos despiertos por el mismo aviso, los dos preguntan. Al primero le toca el número y al segundo, si no queda nada pendiente, un 0. Por eso el `if`. Al terminar, el manejador escribe el mismo número en el mismo registro, y eso es **completar** <F id="riscv-2023-plic-spec" en="§8 y §9, p. 15 y 16" />.
+
+<Secuencia id="sec-reclamar-y-completar" />
+
+Entre cada fuente y el PLIC hay una **pasarela**, *gateway*. Deja pasar una petición y no deja pasar la siguiente de la misma fuente hasta que alguien completa la primera <F id="riscv-2023-plic-spec" en="§1.2, p. 6" />. Si el manejador se olvida de esa última línea, el aparato no se queda dando vueltas como en el Cortex-M sin `EXTI_PR`. Le pasa lo contrario. Atiende la primera letra y no vuelve a oír otra.
+
+Las prioridades van en el otro sentido. Un número mayor es más urgente, y el 0 significa «nunca» <F id="riscv-2023-plic-spec" en="§4, p. 11" />. Cada contexto tiene además un umbral, y solo oye a las que lo superan.
+
+## Con un sistema operativo, el aviso da un rodeo
+
+<Desarrolla tema="interrupciones-con-sistema-operativo" />
+
+En tu PC hay interrupciones a todas horas, y ninguno de tus programas ha visto una. Las atiende el <T id="nucleo-del-sistema-operativo" adelanto="la parte del sistema operativo que corre con todos los permisos y maneja el hardware">núcleo</T>, que es el único al que el procesador le deja tocar la tabla de vectores. El manejador es de un controlador, y tiene las limitaciones que ya conoces. Los autores de *Linux Device Drivers* lo resumen en que es código C corriente al que no se le permite dormir <F id="corbet-rubini-kroah-hartman-2005-ldd3" en="cap. 10, «Implementing a Handler»" />.
+
+Linux parte el trabajo en dos, como el superbucle. Una parte corre en el momento, recoge el dato y se va. La otra queda apuntada para después, con las interrupciones abiertas. Las llaman mitad de arriba y mitad de abajo <F id="corbet-rubini-kroah-hartman-2005-ldd3" en="cap. 10, «Top and Bottom Halves»" />. Cuidado con esos nombres si lees sobre xv6, el sistema con el que se enseña en el MIT. Allí la mitad de abajo es la que corre en el momento <F id="03-libro-2025-xv6-riscv-rev5" en="cap. 5, p. 57" />.
+
+Lo que le llega a un programa es una señal, y las usamos al principio porque imitan bien a una interrupción. El manual de Linux explica qué hace el núcleo para ejecutar el manejador de una <F id="03-especificacion-2025-man-man7_signal" en="«Execution of signal handlers»" />. Compáralo con lo que hace un Cortex-M4.
+
+<Comparativa titulo="La misma jugada en dos sitios">
+
+| | En el Cortex-M4 | Con una señal de Linux |
+|---|---|---|
+| Quién la hace | El procesador | El núcleo del sistema operativo |
+| Dónde se apunta que hay un aviso | Un bit en el NVIC | Un bit en el núcleo, por cada señal |
+| Si llegan dos iguales antes de atenderla | Queda una | Queda una, salvo en las de tiempo real |
+| Qué se guarda en la pila | Ocho palabras | Todos los registros, con su PC |
+| Cómo se cierra la puerta | `PRIMASK` | `sigprocmask` |
+| Cómo se vuelve | Un número especial en LR | Una llamada al sistema, `sigreturn` |
+
+</Comparativa>
+
+Las diferencias están en cuándo y en cuánto. El núcleo mira si hay señales pendientes al volver al programa, después de una llamada al sistema o de haberle quitado el procesador. Una señal puede esperar a que le toque el turno a su programa, y tarda mucho más que apilar ocho palabras.
+
+En los dos sitios basta un solo núcleo para tener una carrera. Con <C id="hilos">hilos</C> en varios núcleos, el otro no está parado mientras tú corres, y cerrarle la puerta a las interrupciones del tuyo no le afecta. Para eso están los cerrojos de <C id="exclusion-mutua" />.
+
+<Hito id="ms-2014-valvano-stm32-embedded-pedagogy">Los libros de Valvano y Brown</Hito> enseñan todo esto para que se haga con una placa delante. La de Brown costaba unos diez dólares <F id="brown-2016-discovering-stm32" en="p. 15 y 16" />. Si tienes una a mano, su capítulo 11 lleva el puerto serie con interrupciones y dos colas, y es buen sitio por donde seguir.
+
+## Ejercicios
+
+<Ejercicio id="cronograma-a-mano" titulo="Dos fuentes en un papel" tipo="lapiz">
+
+Apilar cuesta 4 unidades de tiempo, desapilar otras 4 y pasar de un manejador a otro sin tocar la pila, 2. El programa corre desde el instante 0. El sensor tiene prioridad 3, pide paso en el instante 10 y su manejador dura 8. El motor tiene prioridad 1, pide paso en el 12 y el suyo dura 5.
+
+1. Dibuja qué hace el procesador desde el 10 hasta que vuelve al programa.
+2. ¿Cuánto espera cada manejador, desde que se pide hasta que empieza?
+3. ¿Cuántas palabras llega a haber en la pila por culpa de las interrupciones?
+4. Repite las tres si el motor pide paso en el 16 en lugar del 12.
+
+<Pista>
+
+En el instante 12 el procesador está apilando. ¿De quién es lo que apila?
+
+</Pista>
+
+<Solucion>
+
+1. Del 10 al 14 apila el estado del programa. En el 12 llega el motor, que es más urgente, y el apilado sirve igual. Del 14 al 19 corre el motor. Del 19 al 21 encadena. Del 21 al 29, el sensor. Del 29 al 33 desapila y vuelve al programa.
+2. El motor espera 2 y el sensor, 11.
+3. Ocho. Los dos manejadores han usado el mismo marco.
+4. En el 16 el sensor ya está corriendo, así que lo interrumpe. El sensor corre del 14 al 16, se apila su estado del 16 al 20, corre el motor del 20 al 25, se desapila del 25 al 29 y el sensor sigue del 29 al 35, porque le quedaban 6. Del 35 al 39 desapila y vuelve. El motor espera 4 y el sensor, también 4. En la pila llega a haber 16 palabras.
+
+Compruébalo aquí. Escribe las dos fuentes, `Sensor, 3, 10, 8` y `Motor, 1, 12, 5`, y deja en «nunca» el rato con las interrupciones cerradas.
+
+<Instrumento id="ins-cronograma-de-interrupciones" escena="libre" />
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-seccion-mas-larga" titulo="Cuánto se puede cerrar" tipo="instrumento">
+
+En la escena «Demasiado rato con la puerta cerrada» del cronograma llega una letra cada 20 unidades, la primera en el instante 10, y el programa cierra en el 5. Busca la sección más larga que no pierde ninguna letra. ¿Por qué no es 25, que es lo que hay entre el 5 y la segunda letra?
+
+<Pista>
+
+El bit de pendiente no se apaga cuando se abre la puerta. ¿Cuándo se apaga?
+
+</Pista>
+
+<Solucion>
+
+Son 20 unidades.
+
+La primera letra llega en el 10 y se queda apuntada. La segunda llega en el 30, y para entonces el bit tiene que estar libre. Se libera cuando empieza el manejador, y antes hay que apilar, que son 4 unidades. Con 20, la puerta se abre en el 25 y el manejador empieza en el 29, una unidad antes de que llegue la segunda. Con 21 empezaría en el 30, justo cuando llega, y el cronograma la da por perdida.
+
+En un chip se hace la misma cuenta. La sección más larga que aguanta una fuente es lo que tarda en repetirse, menos lo que tarda en entrar su manejador, menos lo que pueda haber delante.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="sin-cerrar-nada" titulo="La suma sin puerta" tipo="codigo">
+
+Cambia `sumas.c` para que no se pierda ninguna suma, sin bloquear la señal y sin llamadas al sistema dentro del bucle. Comprueba el resultado con doscientos millones de vueltas y explica qué ha cambiado en el ensamblador.
+
+<Pista>
+
+La biblioteca `<stdatomic.h>` tiene un tipo `atomic_long`.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="interrupciones/senal" archivo="atomico.c" resalta="7,12,25" />
+
+<Salida ejemplo="interrupciones/senal" paso="atomico" />
+
+En x86-64, `atomic_fetch_add` acaba siendo una sola instrucción que suma en la memoria, y una señal no puede caer dentro de una instrucción. Aquí el hueco no existe. En un Cortex-M4 el compilador usa la pareja `ldrex` y `strex`. El hueco sigue ahí, y el procesador se entera de que alguien ha entrado. Cualquier interrupción borra la marca que dejó `ldrex` <F id="arm-2010-cortex-m4-dgug" en="§2.2.7, p. 2-19" />, `strex` responde que no ha escrito y el bucle vuelve a empezar.
+
+Además, este programa sí cumple la norma de C en lo que toca a `total`, porque un `atomic_long` se puede usar desde el manejador de una señal si no lleva un cerrojo dentro. A `avisos` le falta lo mismo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="dormir-con-una-letra-dentro" titulo="Dormido con una letra dentro" tipo="codigo">
+
+Este programa devuelve cada letra que le llega, cambiada de mayúscula a minúscula o al revés. Cuando no hay ninguna, duerme.
+
+<Codigo ejemplo="interrupciones/en-cortex-m4" archivo="dormir.c" resalta="15-17" />
+
+De vez en cuando se queda dormido con una letra recogida y no la contesta hasta que llega otra. ¿En qué momento tiene que llegar la letra para que pase? Arréglalo.
+
+<Pista>
+
+Al volver del manejador, el programa sigue por donde iba. ¿Qué había mirado ya? Te hará falta un dato de la guía. Con `PRIMASK` a 1 la petición no entra, pero despierta al procesador igual <F id="arm-2010-cortex-m4-dgug" en="§2.5.2, p. 2-33" />.
+
+</Pista>
+
+<Solucion>
+
+Tiene que llegar después de leer `hay` y antes de dormirse. El programa ha leído un `false`. Entonces entra el manejador, recoge la letra y pone `hay` a `true`, y al volver toca el `wfi`. Lo hemos ejecutado con la letra llegando antes de cada instrucción, y la traza cuenta cuánto tarda la respuesta.
+
+<Salida ejemplo="interrupciones/en-cortex-m4" paso="dormir" />
+
+Es la carrera de la suma, con una lectura que se ha quedado vieja. Y se arregla igual, cerrando antes de leer.
+
+<Codigo ejemplo="interrupciones/en-cortex-m4" archivo="dormir-protegido.c" resalta="15-19" />
+
+Si la letra llega con la puerta cerrada, se queda pendiente. `wfi` no se duerme con una petición pendiente, y el manejador entra en la instrucción que abre.
+
+<Salida ejemplo="interrupciones/en-cortex-m4" paso="dormir-protegido" />
+
+El fallo más común es abrir antes de dormir, porque da miedo dormirse con las interrupciones cerradas. Entre `cpsie i` y `wfi` vuelve a haber un hueco, y es el mismo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="sensor-y-particulas" titulo="Un sensor que alimenta partículas" tipo="diseno">
+
+Un sensor mide el viento y avisa mil veces por segundo. Cada medida son dos números de 16 bits. El bucle principal mueve con ellas unas partículas en una pantalla, y cada fotograma le lleva 16 ms. Diseña lo que hay entre los dos. ¿Qué estructura usas, quién escribe cada variable, qué tamaño le das y qué haces cuando se llena? ¿Necesitas alguna sección crítica?
+
+<Pista>
+
+Cuenta cuántas medidas llegan mientras el bucle dibuja un fotograma, y piensa qué prefieres perder cuando no quepan, la medida nueva o la más vieja.
+
+</Pista>
+
+<Solucion>
+
+Una cola circular de medidas, con los dos números juntos en un `struct`. El manejador escribe el hueco y después `entra`. El bucle lee el hueco y después mueve `sale`. Cada índice es un `uint32_t`, que se escribe de una vez, y tiene un solo dueño. La cola y los dos índices llevan `volatile`, para que el compilador no cambie ese orden. No hace falta cerrar nada.
+
+En 16 ms llegan 16 medidas, y una cola que las guarde necesita 17 sitios, porque uno queda siempre libre. Es el caso justo. Si un fotograma tarda el doble, llegan 32, así que 64 sitios dan margen y además hacen que el resto de dividir por el tamaño salga con un `&`.
+
+Cuando se llena, lo fácil es tirar la medida nueva y contar cuántas se han tirado, como hace `superbucle.c`. Para mover partículas sería mejor tirar la más vieja, y ahí está la trampa. Para tirarla, el manejador tendría que mover `sale`, y `sale` ya no tendría un solo dueño. Habría que cerrar las interrupciones mientras el bucle saca. Otra salida es que el bucle, al empezar cada fotograma, mire cuántas hay y se salte las que le sobren. Así sigue siendo él quien mueve `sale`.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="fallo-impreciso" titulo="El culpable que no lo es" tipo="lapiz">
+
+Un aparato se ha quedado en el HardFault. En CFSR hay un `0x00000400` y el PC apilado señala a una instrucción que suma dos registros. En BFAR hay un `0x20001000`, que es una dirección buena de la SRAM.
+
+1. ¿Puede haber fallado esa suma?
+2. ¿Qué haces con lo que hay en BFAR?
+3. ¿Dónde buscas?
+
+<Pista>
+
+Escribe el número en binario y mira qué bit está a 1. Después mira cuál no lo está.
+
+</Pista>
+
+<Solucion>
+
+1. No. Una suma entre registros no usa el bus. Está a 1 el bit 10, IMPRECISERR, que dice que el error es de un acceso anterior.
+2. Nada. El bit 15 está a 0, así que en BFAR hay lo que hubiera antes, y no la dirección que falló.
+3. Un poco más arriba, en las escrituras. Las lecturas no pueden quedarse pendientes de esa manera, porque el programa necesita el dato para seguir. Coleman enseña un truco para los Cortex-M3 y M4. El bit 1 del registro ACTLR apaga ese búfer, y con él apagado el fallo salta en su sitio, a cambio de ir más despacio <F id="memfault-2019-cortex-m-hardfault" en="«Auxiliary Control Register (ACTLR)»" />.
+
+</Solucion>
+
+</Ejercicio>

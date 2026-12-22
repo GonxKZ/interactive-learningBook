@@ -68,61 +68,61 @@ Apuntar el tipo de `f`
 --- Tras el paso 12
 conocidos: Nombres con su tipo = 7
   Lo que el comprobador sabe hasta ahora. En los libros esta lista se llama Γ, gamma.
-    conocido-1: Nombre `RADIO` = Num
+    conocido-1: Nombre `RADIO` = `Num`
       Cada vez que aparezca este nombre tendrá este tipo.
-    conocido-2: Nombre `LADO` = Num
+    conocido-2: Nombre `LADO` = `Num`
       Cada vez que aparezca este nombre tendrá este tipo.
-    conocido-3: Nombre `escribe` = fn(Texto)
+    conocido-3: Nombre `escribe` = `fn(Texto)`
       Cada vez que aparezca este nombre tendrá este tipo.
-    conocido-4: Nombre `raiz` = fn(Num) -> Num
+    conocido-4: Nombre `raiz` = `fn(Num) -> Num`
       Cada vez que aparezca este nombre tendrá este tipo.
-    conocido-5: Nombre `suelo` = fn(Num) -> Num
+    conocido-5: Nombre `suelo` = `fn(Num) -> Num`
       Cada vez que aparezca este nombre tendrá este tipo.
-    conocido-6: Nombre `num` = fn(Ent) -> Num
+    conocido-6: Nombre `num` = `fn(Ent) -> Num`
       Cada vez que aparezca este nombre tendrá este tipo.
-    conocido-7: Nombre `ent` = fn(Num) -> Ent
+    conocido-7: Nombre `ent` = `fn(Num) -> Ent`
       Cada vez que aparezca este nombre tendrá este tipo.
-espera-4: Trozo por comprobar = sea a = 1 + 2.0;
+espera-4: Trozo por comprobar = `sea a = 1 + 2.0;`
   Se ha entrado en él, y espera a que se comprueben sus partes.
   espera -> espera-3: Es una de sus partes.
-espera-3: Trozo por comprobar = 1 + 2.0
+espera-3: Trozo por comprobar = `1 + 2.0`
   Se ha entrado en él, y espera a que se comprueben sus partes.
   espera -> espera-2: Es una de sus partes.
-espera-2: Trozo por comprobar = 2.0
+espera-2: Trozo por comprobar = `2.0`
   Se ha entrado en él, y espera a que se comprueben sus partes.
-juicio-1: Regla de entero = Ent
+juicio-1: Regla de entero = `Ent`
   Un número sin punto es `Ent`. Aquí se mira `1`.
   [empieza en: línea 1, columna 9]
 
 --- Al final
 conocidos: Nombres con su tipo = 11
   Lo que el comprobador sabe hasta ahora. En los libros esta lista se llama Γ, gamma.
-    conocido-1: Nombre `RADIO` = Num
+    conocido-1: Nombre `RADIO` = `Num`
       Cada vez que aparezca este nombre tendrá este tipo.
-    conocido-2: Nombre `LADO` = Num
+    conocido-2: Nombre `LADO` = `Num`
       Cada vez que aparezca este nombre tendrá este tipo.
-    conocido-3: Nombre `escribe` = fn(Texto)
+    conocido-3: Nombre `escribe` = `fn(Texto)`
       Cada vez que aparezca este nombre tendrá este tipo.
-    conocido-4: Nombre `raiz` = fn(Num) -> Num
+    conocido-4: Nombre `raiz` = `fn(Num) -> Num`
       Cada vez que aparezca este nombre tendrá este tipo.
-    conocido-5: Nombre `suelo` = fn(Num) -> Num
+    conocido-5: Nombre `suelo` = `fn(Num) -> Num`
       Cada vez que aparezca este nombre tendrá este tipo.
-    conocido-6: Nombre `num` = fn(Ent) -> Num
+    conocido-6: Nombre `num` = `fn(Ent) -> Num`
       Cada vez que aparezca este nombre tendrá este tipo.
-    conocido-7: Nombre `ent` = fn(Num) -> Ent
+    conocido-7: Nombre `ent` = `fn(Num) -> Ent`
       Cada vez que aparezca este nombre tendrá este tipo.
-    conocido-8: Nombre `a` = ?
+    conocido-8: Nombre `a` = `?`
       Cada vez que aparezca este nombre tendrá este tipo.
-    conocido-9: Nombre `b` = Ent
+    conocido-9: Nombre `b` = `Ent`
       Cada vez que aparezca este nombre tendrá este tipo.
-    conocido-10: Nombre `c` = Ent
+    conocido-10: Nombre `c` = `Ent`
       Cada vez que aparezca este nombre tendrá este tipo.
-    conocido-11: Nombre `f` = fn(Ent) -> Num
+    conocido-11: Nombre `f` = `fn(Ent) -> Num`
       Cada vez que aparezca este nombre tendrá este tipo.
-juicio-1: Regla de entero = Ent
+juicio-1: Regla de entero = `Ent`
   Un número sin punto es `Ent`. Aquí se mira `1`.
   [empieza en: línea 1, columna 9]
-juicio-2: Regla de real = Num
+juicio-2: Regla de real = `Num`
   Un número con punto es `Num`. Aquí se mira `2.0`.
   [empieza en: línea 1, columna 13]
 juicio-3: Regla de aritmética = no se puede aplicar
@@ -134,10 +134,10 @@ juicio-4: Regla de declaración = no se puede aplicar
   La variable queda apuntada con el tipo de su valor. Si lleva un tipo escrito, es el mismo. Aquí se mira `sea a = 1 + 2.0;`.
   [empieza en: línea 1, columna 1]
   necesita -> juicio-3: De ahí sale que `1 + 2.0` ya tiene un error.
-juicio-8: Regla de nombre = Ent
+juicio-8: Regla de nombre = `Ent`
   Un nombre tiene el tipo con el que se declaró. Aquí se mira `b`.
   [empieza en: línea 1, columna 49]
-juicio-9: Regla de cambio de signo = Ent
+juicio-9: Regla de cambio de signo = `Ent`
   El `-` delante de un número da otro del mismo tipo. Aquí se mira `-b`.
   [empieza en: línea 1, columna 48]
   necesita -> juicio-8: De ahí sale que `b` es `Ent`.
@@ -145,14 +145,14 @@ juicio-10: Regla de declaración que cambia = está bien
   Como `sea`, y además su tipo no puede llevar funciones dentro. Aquí se mira `var c = -b;`.
   [empieza en: línea 1, columna 40]
   necesita -> juicio-9: De ahí sale que `-b` es `Ent`.
-juicio-11: Regla de nombre = Ent
+juicio-11: Regla de nombre = `Ent`
   Un nombre tiene el tipo con el que se declaró. Aquí se mira `c`.
   [empieza en: línea 1, columna 61]
 juicio-12: Regla de devolución = no se puede aplicar
   Se devuelve un valor del tipo que promete la función. Aquí se mira `devuelve c;`.
   [empieza en: línea 1, columna 52]
   necesita -> juicio-11: De ahí sale que `c` es `Ent`, y aquí va `Num`.
-juicio-14: Regla de función = fn(Ent) -> Num
+juicio-14: Regla de función = `fn(Ent) -> Num`
   Con los parámetros apuntados, el cuerpo devuelve por todos los caminos lo que se ha prometido. Aquí se mira `fn f(b: Ent) -> Num { var c = -b; devue…`.
   [empieza en: línea 1, columna 18]
 error-0: Error en la línea 1, columna 9 = `+` no puede con un `Ent` y un `Num`.

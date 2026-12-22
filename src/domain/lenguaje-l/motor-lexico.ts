@@ -73,7 +73,7 @@ const examinarFicha = (id: IdPieza, ficha: Ficha): PiezaViva =>
   pieza({
     id,
     nombre: ficha.regla === null ? 'Final' : `Ficha de ${NOMBRE_DE_REGLA_LEXICA[ficha.regla]}`,
-    valor: ficha.regla === null ? 'fin' : ficha.lexema,
+    valor: ficha.regla === null ? 'fin' : codigo(ficha.lexema),
     explicacion: queEs(ficha),
     cifras: [
       { nombre: 'empieza en', valor: decirPosicion(ficha.tramo.inicio), categoria: 'implementacion' },
@@ -91,7 +91,7 @@ function examinarCandidata(id: IdPieza, { regla, lexema }: Candidata, lugar: num
     id,
     padre: 'cursor',
     nombre: `Regla de ${NOMBRE_DE_REGLA_LEXICA[regla]}`,
-    valor: lexema,
+    valor: codigo(lexema),
     explicacion:
       lugar === 0
         ? 'Ha ganado: es la que cubre más texto y, a igual longitud, la que va antes en la lista.'

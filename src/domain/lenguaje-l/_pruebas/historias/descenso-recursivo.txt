@@ -218,16 +218,16 @@ ficha-22: Ficha 23 = `}`
   Queda por leer.
 ficha-23: Ficha 24 = el final del programa
   Queda por leer.
-nodo-2: Parámetro = a
+nodo-2: Parámetro = `a`
   Todavía no cuelga de ningún otro nodo.
   [empieza en: línea 1, columna 6]
-    nodo-1: Tipo = Ent
+    nodo-1: Tipo = `Ent`
       En el nodo que lo contiene hace de «tipo».
       [empieza en: línea 1, columna 9]
-nodo-3: Nombre = a
+nodo-3: Nombre = `a`
   Todavía no cuelga de ningún otro nodo.
   [empieza en: línea 1, columna 19]
-nodo-4: Entero = 2
+nodo-4: Entero = `2`
   Todavía no cuelga de ningún otro nodo.
   [empieza en: línea 1, columna 23]
 
@@ -289,49 +289,49 @@ ficha-22: Ficha 23 = `}`
   Ya está leída.
 ficha-23: Ficha 24 = el final del programa
   Es la que está mirando.
-nodo-10: Nombre = b
+nodo-10: Nombre = `b`
   Todavía no cuelga de ningún otro nodo.
   [empieza en: línea 1, columna 32]
-nodo-15: Programa = programa
+nodo-15: Programa = `programa`
   Todavía no cuelga de ningún otro nodo.
   [empieza en: línea 1, columna 1]
-    nodo-14: Función = fn f
+    nodo-14: Función = `fn f`
       En el nodo que lo contiene hace de «declaración».
       [empieza en: línea 1, columna 1]
-        nodo-2: Parámetro = a
+        nodo-2: Parámetro = `a`
           En el nodo que lo contiene hace de «parámetro».
           [empieza en: línea 1, columna 6]
-            nodo-1: Tipo = Ent
+            nodo-1: Tipo = `Ent`
               En el nodo que lo contiene hace de «tipo».
               [empieza en: línea 1, columna 9]
-        nodo-13: Bloque = { }
+        nodo-13: Bloque = `{ }`
           En el nodo que lo contiene hace de «cuerpo».
           [empieza en: línea 1, columna 14]
-            nodo-9: Condicional = si
+            nodo-9: Condicional = `si`
               En el nodo que lo contiene hace de «sentencia 1».
               [empieza en: línea 1, columna 16]
-                nodo-7: Operación = <
+                nodo-7: Operación = `<`
                   En el nodo que lo contiene hace de «condición».
                   [empieza en: línea 1, columna 19]
-                    nodo-3: Nombre = a
+                    nodo-3: Nombre = `a`
                       En el nodo que lo contiene hace de «izquierdo».
                       [empieza en: línea 1, columna 19]
-                    nodo-6: Operación = *
+                    nodo-6: Operación = `*`
                       En el nodo que lo contiene hace de «derecho».
                       [empieza en: línea 1, columna 23]
-                        nodo-4: Entero = 2
+                        nodo-4: Entero = `2`
                           En el nodo que lo contiene hace de «izquierdo».
                           [empieza en: línea 1, columna 23]
-                        nodo-5: Entero = 3
+                        nodo-5: Entero = `3`
                           En el nodo que lo contiene hace de «derecho».
                           [empieza en: línea 1, columna 27]
-                nodo-8: Bloque = { }
+                nodo-8: Bloque = `{ }`
                   En el nodo que lo contiene hace de «si se cumple».
                   [empieza en: línea 1, columna 29]
-            nodo-12: Asignación = c =
+            nodo-12: Asignación = `c =`
               En el nodo que lo contiene hace de «sentencia 2».
               [empieza en: línea 1, columna 36]
-                nodo-11: Entero = 1
+                nodo-11: Entero = `1`
                   En el nodo que lo contiene hace de «valor».
                   [empieza en: línea 1, columna 40]
 error-0: Error en la línea 1, columna 34 = Falta un valor después de `(`, y hay `;`.

@@ -26,11 +26,11 @@ cursor: Cursor = línea 1, columna 3
   Lo que hay a su izquierda ya está leído. Quedan 40 caracteres.
   [byte: 2]
   apunta -> ficha-0: La última ficha que ha salido.
-    candidata-0: Regla de palabra reservada = si
+    candidata-0: Regla de palabra reservada = `si`
       Ha ganado: es la que cubre más texto y, a igual longitud, la que va antes en la lista.
-    candidata-1: Regla de nombre = si
+    candidata-1: Regla de nombre = `si`
       Encajaba en el mismo sitio y ha perdido.
-ficha-0: Ficha de palabra reservada = si
+ficha-0: Ficha de palabra reservada = `si`
   Es una palabra de L, y ningún nombre se puede llamar así.
   [empieza en: línea 1, columna 1]
   [ocupa: 2 B en UTF-8]
@@ -40,15 +40,15 @@ cursor: Cursor = línea 1, columna 6
   Lo que hay a su izquierda ya está leído. Quedan 37 caracteres.
   [byte: 5]
   apunta -> ficha-1: La última ficha que ha salido.
-    candidata-0: Regla de palabra blanda = y
+    candidata-0: Regla de palabra blanda = `y`
       Ha ganado: es la que cubre más texto y, a igual longitud, la que va antes en la lista.
-    candidata-1: Regla de nombre = y
+    candidata-1: Regla de nombre = `y`
       Encajaba en el mismo sitio y ha perdido.
-ficha-0: Ficha de palabra reservada = si
+ficha-0: Ficha de palabra reservada = `si`
   Es una palabra de L, y ningún nombre se puede llamar así.
   [empieza en: línea 1, columna 1]
   [ocupa: 2 B en UTF-8]
-ficha-1: Ficha de palabra blanda = y
+ficha-1: Ficha de palabra blanda = `y`
   Es un nombre corriente, salvo detrás de una expresión completa: ahí hace de operador.
   [empieza en: línea 1, columna 5]
   [ocupa: 1 B en UTF-8]
@@ -58,27 +58,27 @@ cursor: Cursor = línea 2, columna 7
   Lo que hay a su izquierda ya está leído. Quedan 14 caracteres.
   [byte: 29]
   apunta -> ficha-4: La última ficha que ha salido.
-    candidata-0: Regla de número con decimales = 2.5
+    candidata-0: Regla de número con decimales = `2.5`
       Ha ganado: es la que cubre más texto y, a igual longitud, la que va antes en la lista.
-    candidata-1: Regla de número entero = 2
+    candidata-1: Regla de número entero = `2`
       Encajaba en el mismo sitio y ha perdido.
-ficha-0: Ficha de palabra reservada = si
+ficha-0: Ficha de palabra reservada = `si`
   Es una palabra de L, y ningún nombre se puede llamar así.
   [empieza en: línea 1, columna 1]
   [ocupa: 2 B en UTF-8]
-ficha-1: Ficha de palabra blanda = y
+ficha-1: Ficha de palabra blanda = `y`
   Es un nombre corriente, salvo detrás de una expresión completa: ahí hace de operador.
   [empieza en: línea 1, columna 5]
   [ocupa: 1 B en UTF-8]
-ficha-2: Ficha de nombre = sinónimo
+ficha-2: Ficha de nombre = `sinónimo`
   Es un nombre. A qué se refiere lo dirá el resolutor de nombres.
   [empieza en: línea 1, columna 7]
   [ocupa: 9 B en UTF-8]
-ficha-3: Ficha de símbolo = <=
+ficha-3: Ficha de símbolo = `<=`
   Es un símbolo de L.
   [empieza en: línea 2, columna 1]
   [ocupa: 2 B en UTF-8]
-ficha-4: Ficha de número con decimales = 2.5
+ficha-4: Ficha de número con decimales = `2.5`
   Vale `2.5`.
   [empieza en: línea 2, columna 4]
   [ocupa: 3 B en UTF-8]
@@ -88,40 +88,40 @@ cursor: Cursor = línea 2, columna 21
   Ha llegado al final del programa.
   [byte: 43]
   apunta -> ficha-9: La última ficha que ha salido.
-ficha-0: Ficha de palabra reservada = si
+ficha-0: Ficha de palabra reservada = `si`
   Es una palabra de L, y ningún nombre se puede llamar así.
   [empieza en: línea 1, columna 1]
   [ocupa: 2 B en UTF-8]
-ficha-1: Ficha de palabra blanda = y
+ficha-1: Ficha de palabra blanda = `y`
   Es un nombre corriente, salvo detrás de una expresión completa: ahí hace de operador.
   [empieza en: línea 1, columna 5]
   [ocupa: 1 B en UTF-8]
-ficha-2: Ficha de nombre = sinónimo
+ficha-2: Ficha de nombre = `sinónimo`
   Es un nombre. A qué se refiere lo dirá el resolutor de nombres.
   [empieza en: línea 1, columna 7]
   [ocupa: 9 B en UTF-8]
-ficha-3: Ficha de símbolo = <=
+ficha-3: Ficha de símbolo = `<=`
   Es un símbolo de L.
   [empieza en: línea 2, columna 1]
   [ocupa: 2 B en UTF-8]
-ficha-4: Ficha de número con decimales = 2.5
+ficha-4: Ficha de número con decimales = `2.5`
   Vale `2.5`.
   [empieza en: línea 2, columna 4]
   [ocupa: 3 B en UTF-8]
-ficha-5: Ficha de símbolo = +
+ficha-5: Ficha de símbolo = `+`
   Es un símbolo de L.
   [empieza en: línea 2, columna 8]
   [ocupa: 1 B en UTF-8]
-ficha-6: Ficha de número entero = 7
+ficha-6: Ficha de número entero = `7`
   Vale `7`.
   [empieza en: línea 2, columna 10]
   [ocupa: 1 B en UTF-8]
-ficha-7: Ficha de texto = "a\n"
+ficha-7: Ficha de texto = `"a\n"`
   Vale el texto `a
 `.
   [empieza en: línea 2, columna 12]
   [ocupa: 5 B en UTF-8]
-ficha-8: Ficha de símbolo = -
+ficha-8: Ficha de símbolo = `-`
   Es un símbolo de L.
   [empieza en: línea 2, columna 20]
   [ocupa: 1 B en UTF-8]

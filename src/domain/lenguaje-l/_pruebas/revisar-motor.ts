@@ -19,10 +19,9 @@ function defectosDePieza(pieza: PiezaViva, examinar: (id: string) => PiezaViva |
   const { id, nombre, valor, explicacion, padre, partes, relaciones } = pieza;
   const defectos: string[] = [];
   if (!ID.test(id)) defectos.push(`${id}: el identificador no vale`);
-  for (const [cual, texto] of Object.entries({ nombre, explicacion })) {
+  for (const [cual, texto] of Object.entries({ nombre, valor, explicacion })) {
     if (malEscrito(texto)) defectos.push(`${id}: ${cual} mal escrito: ${texto}`);
   }
-  if (valor.trim() === '') defectos.push(`${id}: no tiene valor`);
   if (padre !== null && examinar(padre)?.partes.includes(id) !== true)
     defectos.push(`${id}: su padre no lo tiene`);
   for (const parte of partes) {

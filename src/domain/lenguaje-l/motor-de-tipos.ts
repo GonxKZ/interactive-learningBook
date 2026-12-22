@@ -108,7 +108,7 @@ function examinarJuicio({ juicios }: VistaDeTipos, id: IdPieza, numero: number):
   return pieza({
     id,
     nombre: `Regla de ${nombre}`,
-    valor: vale ? (tipo ?? 'está bien') : 'no se puede aplicar',
+    valor: vale ? (tipo === null ? 'está bien' : codigo(tipo)) : 'no se puede aplicar',
     explicacion: `${enunciado} Aquí se mira ${codigo(juicio.trozo)}.`,
     cifras: [{ nombre: 'empieza en', valor: decirPosicion(tramo.inicio), categoria: 'implementacion' }],
     relaciones: apoyos,
@@ -133,7 +133,7 @@ function examinar(vista: VistaDeTipos, id: IdPieza): PiezaViva | null {
       id,
       padre: 'conocidos',
       nombre: `Nombre ${codigo(conocido.nombre)}`,
-      valor: conocido.tipo,
+      valor: codigo(conocido.tipo),
       explicacion: 'Cada vez que aparezca este nombre tendrá este tipo.',
     });
   }
@@ -145,7 +145,7 @@ function examinar(vista: VistaDeTipos, id: IdPieza): PiezaViva | null {
     return pieza({
       id,
       nombre: 'Trozo por comprobar',
-      valor: espera.trozo,
+      valor: codigo(espera.trozo),
       explicacion: 'Se ha entrado en él, y espera a que se comprueben sus partes.',
       relaciones:
         dentro === undefined

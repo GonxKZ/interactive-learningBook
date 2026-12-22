@@ -96,7 +96,8 @@
   /* Lo de antes tapa a lo nuevo hasta que llega lo que viaja. Con el paso acabado no se ve nunca. */
   .ord-antes {
     position: absolute;
-    inset: 0;
+    inset: 0 -1px;
+    padding-inline: 1px;
     display: grid;
     background: var(--papel);
     opacity: clamp(0, (var(--hasta) + 0.05 - var(--parte)) * 25, 1);

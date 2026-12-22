@@ -30,11 +30,11 @@ Si una dirección fuera el número de un byte en los chips de memoria, esto no p
 
 Ponte en el lugar de quien escribe el programa de un banco para una máquina que va a ser solo para él. Decides que el código empiece en la dirección 65 536 y que el saldo vaya 200 bytes después. La instrucción que lo lee lleva escrito un 65 736, y ese número llega tal cual a los chips. No hay nadie a quien estorbar, salvo unas pocas rutinas del sistema operativo que ocupan el principio de la memoria <F id="03-libro-2023-ostep-13-vm-intro" en="§13.1" />.
 
-Ahora aparece el programa de las nóminas. Lo ha escrito otra persona, que hizo las mismas cuentas y también empieza en el 65 536. Los dos quieren los mismos chips, así que no pueden estar dentro a la vez, y hacen falta los dos. Quien consulta un saldo está esperando la respuesta, y quien hace las nóminas también.
+Ahora aparece el programa de las nóminas. Lo ha escrito otra persona, que hizo las mismas cuentas y también empieza en el 65 536. Los dos quieren los mismos chips. O se turnan, o uno se cambia de sitio.
 
-Sin tocar ninguno, solo queda turnarse. El que no corre espera en el disco, entero, y en cada cambio hay que sacar uno y meter el otro. Algunos sistemas funcionaron así, y era lentísimo <F id="03-libro-2023-ostep-13-vm-intro" en="§13.2" />. Haz la cuenta con tu ordenador. Con programas de 1 GiB y un disco que lee y escribe 4 GiB por segundo, cada cambio cuesta medio segundo, y un <C id="planificacion">planificador</C> cambia de proceso muchas veces por segundo.
+Turnarse es sacar al disco un programa entero y traer el otro <F id="03-libro-2023-ostep-13-vm-intro" en="§13.2" />. Haz la cuenta con tu ordenador. Con programas de 1 GiB y un disco que lee y escribe 4 GiB por segundo, cada cambio cuesta medio segundo, y un <C id="planificacion">planificador</C> cambia de proceso muchas veces por segundo.
 
-Entre dos hilos no pasa nada parecido, porque nadie se mueve de donde está. Como viste en <C id="hilos">Hilos y cambios de contexto</C>, cuesta guardar unos registros y cargar otros. Para que con dos programas sea igual de barato tienen que caber los dos, y entonces uno, por lo menos, irá en un sitio que no es el 65 536 para el que se escribió. Además, desde ese momento un puntero mal calculado en las nóminas puede cambiar un saldo.
+Queda lo otro. Los dos se quedan dentro, y las nóminas empiezan donde acaba el banco, en una dirección que no es la 65 536 para la que se escribieron.
 
 ## Un programa lleva sus direcciones escritas dentro
 
@@ -80,7 +80,7 @@ Ahora hay dos clases de direcciones y conviene ponerles nombre. La que escribe e
 
 Con números. Tenemos una máquina con 256 KiB de RAM, el sistema operativo en los 64 primeros y dos programas, un editor y un reloj, con un espacio de 48 KiB cada uno. El editor ha quedado a partir de los 64 KiB, así que su base es 65 536. El reloj, justo detrás, con base 114 688. Los dos leen la dirección 100. La del editor acaba en 65 536 + 100 = 65 636 y la del reloj en 114 688 + 100 = 114 788. La misma dirección, dos bytes distintos.
 
-¿Y si el editor pide la 49 252? La suma da 114 788, el byte 100 del reloj, y nadie se ha dado cuenta de nada. Antes de sumar hay que preguntar si esa dirección es del programa. Para eso hace falta otro número, el **límite**, que es la primera que ya no es suya. Si la que pide no es menor, el procesador no suma. Lanza una <T id="excepcion-del-procesador">excepción del procesador</T> y le pasa el problema al sistema operativo.
+Pon que el editor pide la 49 252. La suma da 114 788, el byte 100 del reloj, y nadie se ha dado cuenta de nada. Antes de sumar hay que preguntar si esa dirección es del programa. Para eso hace falta otro número, el **límite**, que es la primera que ya no es suya. Si la que pide no es menor, el procesador no suma. Lanza una <T id="excepcion-del-procesador">excepción del procesador</T> y le pasa el problema al sistema operativo.
 
 <Instrumento id="ins-base-y-limite" escena="una-suma-por-acceso" />
 
@@ -118,9 +118,9 @@ Con tres bases, la MMU necesita saber cuál tiene que sumar. Nuestra máquina lo
 
 La pila del editor ocupa los 3 últimos KiB de su espacio, y si necesita un cuarto lo cogerá por debajo. En ella, entonces, la MMU mide desde el final, y el límite dice hasta dónde se puede bajar <F id="03-libro-2023-ostep-16-vm-segmentation" en="§16.3" />.
 
-Al separar las piezas aparece algo que nadie buscaba. Supón que se abren dos editores a la vez. Los 10 KiB de código son iguales en los dos y no cambian mientras corren. Se marca ese segmento como de solo lectura, se pone la misma base en los dos procesos y sobra un ejemplar <F id="03-libro-2023-ostep-16-vm-segmentation" en="§16.4" />. Con una sola base para todo no se podía, porque detrás del código va el montón, y ese tiene que ser de cada uno.
+Separar las piezas sirve para algo más. Supón que se abren dos editores a la vez. Los 10 KiB de código son iguales en los dos y no cambian mientras corren. Se marca ese segmento como de solo lectura, se pone la misma base en los dos procesos y sobra un ejemplar <F id="03-libro-2023-ostep-16-vm-segmentation" en="§16.4" />. Con una sola base para todo no se podía, porque detrás del código va el montón, y ese tiene que ser de cada uno.
 
-El `SIGSEGV` que mata a tantos programas en C lleva el nombre de esta época. Son las siglas de una *segmentation violation*, salirse de un segmento, y se sigue usando en máquinas que no tienen ninguno <F id="03-libro-2023-ostep-16-vm-segmentation" en="§16.1, recuadro" />. La tuya casi no los tiene. <Epi c="implementacion">En el modo de 64 bits de x86, el procesador toma como cero la base de los segmentos de código, de datos y de pila, y ya no comprueba sus límites</Epi> <F id="intel-2026-sdm-vol3a" en="§3.2.4" />.
+El `SIGSEGV` que mata a tantos programas en C lleva el nombre de esta época. Viene de *segmentation violation*, salirse de un segmento, y se sigue usando en máquinas que no tienen ninguno <F id="03-libro-2023-ostep-16-vm-segmentation" en="§16.1, recuadro" />. La tuya casi no los tiene. <Epi c="implementacion">En el modo de 64 bits de x86, el procesador toma como cero la base de los segmentos de código, de datos y de pila, y ya no comprueba sus límites</Epi> <F id="intel-2026-sdm-vol3a" en="§3.2.4" />.
 
 ### Hay sitio de sobra y no cabe
 
@@ -130,7 +130,7 @@ Con segmentos han entrado los cinco. Dejemos la máquina encendida un rato, con 
 
 Su código son 16 KiB que tienen que ir seguidos, y los 60 están en cuatro huecos de 15. Le ha faltado uno. Nadie ha hecho nada mal. Cada hueco es lo que dejó un programa al terminar, y no tiene por qué medir lo que pide el siguiente. A la memoria libre que no sirve porque está en pedazos se la llama **fragmentación externa** <F id="03-libro-2023-ostep-16-vm-segmentation" en="§16.6" />.
 
-En la escena libre del instrumento tienes una orden que junta los huecos. Úsala y mira cuántos KiB ha habido que copiar, con los programas parados hasta que acabe. Al cabo de un rato hará falta otra vez. También puedes pensar una regla mejor para elegir en qué hueco va cada trozo, como el más justo o el más grande. Hay cientos, y todas dejan huecos <F id="03-libro-2023-ostep-16-vm-segmentation" en="§16.6" />. Las verás en <C id="asignador-por-dentro">Un asignador por dentro</C>, porque `malloc` tiene este mismo problema.
+En la escena libre del instrumento tienes una orden que junta los huecos. Con los cuatro de antes en uno, el dibujo habría entrado, a cambio de copiar los programas que había en medio y de tenerlos parados mientras tanto. Elegir con más cuidado el hueco de cada trozo es otra manera de atacarlo. `malloc` tiene este mismo problema, y se cuenta en <C id="asignador-por-dentro">Un asignador por dentro</C>.
 
 La otra mitad de la escena, la que sí ha metido el dibujo, no ha elegido mejor los huecos. Ha cambiado lo que se coloca.
 
@@ -424,7 +424,7 @@ Y una máquina virtual lleva su propia memoria virtual dentro. Allí hay dos tra
 
 <Desarrolla tema="el-precio-de-traducir" />
 
-Queda por ver cuánto cuesta. Vuelve al mapa y busca `local`, en la dirección `7fffffffeb0c`. Su página es la número 34 359 738 366. Si la tabla es una lista con una línea para cada página, antes de la suya tiene que haber otras 34 359 738 366, casi todas vacías. A 8 bytes por línea son 256 GiB de tabla, para un programa que no llega a usar ni 3 MiB de direcciones, y cada proceso necesita la suya. Con direcciones de 32 bits la lista se quedaba en 4 MiB por proceso <F id="03-libro-2023-ostep-18-vm-paging" en="§18.2" />, que ya era mucho.
+Queda por ver cuánto cuesta. Vuelve al mapa y busca `local`, en la dirección `7fffffffeb0c`. Su página es la número 34 359 738 366. Si la tabla es una lista con una línea para cada página, antes de la suya tiene que haber otras 34 359 738 366, casi todas vacías. A 8 bytes por línea son 256 GiB, y la lista entera, con la mitad que se queda el núcleo, el doble. Este programa no llega a usar ni 3 MiB de direcciones, y cada proceso necesita su lista. Con direcciones de 32 bits la lista se quedaba en 4 MiB por proceso <F id="03-libro-2023-ostep-18-vm-paging" en="§18.2" />, que ya era mucho.
 
 La otra cuenta es de tiempo. Una lista así no cabe en el procesador, de modo que está en la RAM. Para leer `local` hay que leer primero su línea, y después el dato <F id="03-libro-2023-ostep-18-vm-paging" en="§18.4" />. La instrucción que lo pide también está en una página, con otra línea que leer. Lo que eran dos viajes a la memoria son cuatro.
 

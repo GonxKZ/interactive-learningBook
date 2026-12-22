@@ -11,6 +11,21 @@ const m = (nombre: string, tipo: string, resto: Partial<Miembro> = {}): Miembro 
   tipo,
   ...resto,
 });
+/** Hay demasiados órdenes para mirarlos todos. */
+const DOCE_DISTINTOS = [
+  m('a', 'char', { alinear: 16 }),
+  m('b', 'short', { alinear: 16 }),
+  m('c', 'int', { alinear: 16 }),
+  m('d', 'char', { alinear: 16 }),
+  m('e', 'double'),
+  m('f', 'int'),
+  m('g', 'short'),
+  m('h', 'char'),
+  m('i', 'unsigned', { bits: 11 }),
+  m('j', 'long', { bits: 23 }),
+  m('k', 'char', { cuantos: 3 }),
+  m('l', 'short', { cuantos: 3 }),
+];
 const nombres = ({ miembros }: { readonly miembros: readonly Miembro[] }): string =>
   miembros.map(({ nombre }) => nombre).join(' ');
 
@@ -67,7 +82,12 @@ describe('el mejor orden de los miembros', () => {
 
   it('deja el orden como estaba si ninguno ocupa menos', () => {
     const suya = struct(m('a', 'char'), m('b', 'int'));
-    expect(mejorOrden(suya, c)).toEqual({ miembros: suya.miembros, bytes: 8, demostrado: true });
+    expect(mejorOrden(suya, c)).toEqual({
+      miembros: suya.miembros,
+      bytes: 8,
+      demostrado: true,
+      pasos: 0,
+    });
   });
 
   it('mantiene el array flexible al final', () => {
@@ -81,7 +101,12 @@ describe('el mejor orden de los miembros', () => {
 
   it('en una unión da igual el orden', () => {
     const union: Agregado = { nombre: 'U', clase: 'union', miembros: [m('c', 'char'), m('d', 'double')] };
-    expect(mejorOrden(union, c)).toEqual({ miembros: union.miembros, bytes: 8, demostrado: true });
+    expect(mejorOrden(union, c)).toEqual({
+      miembros: union.miembros,
+      bytes: 8,
+      demostrado: true,
+      pasos: 0,
+    });
   });
 
   it('mete lo pequeño en el hueco que obliga a dejar un alignas, que ordenar por alineación desperdicia', () => {
@@ -95,6 +120,86 @@ describe('el mejor orden de los miembros', () => {
     );
     const mejor = mejorOrden(suya, c);
     expect(mejor).toMatchObject({ bytes: 32, demostrado: true });
+  });
+
+  it('ordena por alineación, la pedida incluida, deja los empates como estaban y pone los bits al final', () => {
+    const mejor = mejorOrden(
+      struct(
+        m('a', 'char'),
+        m('x', 'int', { bits: 5 }),
+        m('b', 'int'),
+        m('c', 'double'),
+        m('d', 'short'),
+        m('e', 'char', { alinear: 16 }),
+        m('f', 'char'),
+      ),
+      c,
+    );
+    expect(nombres(mejor)).toBe('e c b d a f x');
+    expect(mejor).toMatchObject({ bytes: 32, demostrado: true, pasos: 0 });
+  });
+
+  describe('cuánto busca', () => {
+    const cpp = (tipos: readonly Agregado[]) =>
+      ({ lenguaje: 'c++', entorno: disponerTipos(tipos, 'c++') }) as const;
+    const vacia: Agregado = { nombre: 'E', clase: 'struct', miembros: [] };
+    /** Ocupa 8 bytes y es dueña de 5: los otros tres los puede usar lo que venga detrás. */
+    const presta: Agregado = {
+      nombre: 'P',
+      clase: 'struct',
+      bases: ['E'],
+      miembros: [m('i', 'int'), m('c', 'char')],
+    };
+
+    it('nada si al ordenar por alineación ya no sobra más que el redondeo', () => {
+      expect(mejorOrden(struct(m('a', 'char'), m('b', 'double'), m('c', 'char')), c).pasos).toBe(0);
+      expect(
+        mejorOrden({ ...struct(m('x', 'char'), m('y', 'char')), bases: ['P'] }, cpp([vacia, presta])),
+      ).toMatchObject({ bytes: 8, pasos: 0 });
+      expect(mejorOrden(struct(m('p', 'P'), m('x', 'char')), cpp([vacia, presta]))).toMatchObject({
+        bytes: 12,
+        pasos: 0,
+      });
+    });
+
+    it('sigue mientras un miembro solapable pueda prestar su relleno', () => {
+      const suya = struct(
+        m('p', 'P', { solapable: true }),
+        m('i', 'int'),
+        m('x', 'char'),
+        m('y', 'char'),
+        m('z', 'char'),
+      );
+      const mejor = mejorOrden(suya, cpp([vacia, presta]));
+      expect(nombres(mejor)).toBe('p x y z i');
+      expect(mejor).toMatchObject({ bytes: 12, demostrado: true, pasos: 9 });
+    });
+
+    it('de los miembros iguales prueba solo uno', () => {
+      const iguales = struct(...['a', 'b', 'c', 'd', 'e', 'f'].map((uno) => m(uno, 'char', { alinear: 16 })));
+      // Uno por cada cuántos hay puestos, de cero a seis: probarlos todos serían 720 órdenes.
+      expect(mejorOrden(iguales, c)).toMatchObject({ bytes: 96, demostrado: true, pasos: 7 });
+    });
+
+    it('no vuelve a mirar lo que hay detrás de dos principios que dejan lo mismo', () => {
+      const suya = struct(
+        m('g', 'char', { alinear: 16 }),
+        m('h', 'char', { alinear: 16 }),
+        m('d', 'double'),
+        m('s', 'short'),
+        m('i', 'int'),
+      );
+      // Mirar los 60 órdenes distintos de principio a fin serían más de cien pasos.
+      expect(mejorOrden(suya, c)).toMatchObject({ bytes: 32, demostrado: true, pasos: 40 });
+    });
+
+    it('se para a los 2000 pasos y dice que no lo ha demostrado', () => {
+      expect(mejorOrden(struct(...DOCE_DISTINTOS), c)).toMatchObject({
+        bytes: 64,
+        demostrado: false,
+        pasos: 2000,
+      });
+    });
   });
 
   it('ningún otro orden ocupa menos: probados todos en las structs de hasta seis miembros', () => {

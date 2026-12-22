@@ -7,10 +7,11 @@ import { responderEscena } from '#aplicacion/laboratorio/respuestas.ts';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { Escenario, Mesa, Motor, PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
 
-function leerPieza({ id, nombre, valor, explicacion, cifras = [], relaciones }: PiezaViva): string[] {
+function leerPieza({ id, nombre, valor, explicacion, cita, cifras = [], relaciones }: PiezaViva): string[] {
   return [
     `[${id}] ${nombre}: ${valor}`,
     `  ${explicacion}`,
+    ...(cita === undefined ? [] : [`  Fuente: ${cita.recurso}, ${cita.lugar}`]),
     ...cifras.map((cifra) =>
       [`  · ${cifra.nombre}: ${cifra.valor}`, cifra.matiz].filter((uno) => uno !== undefined).join(', '),
     ),
@@ -38,7 +39,7 @@ function leerHistoria<Configuracion, Estado, Accion, Suceso>(
   motor: Motor<Configuracion, Estado, Accion, Suceso>,
   configuracion: Configuracion,
   preparacion: readonly Accion[],
-  horizonte: number,
+  { pasos, conPiezas }: { readonly pasos: number; readonly conPiezas: boolean },
 ): readonly string[] {
   const lineas: string[] = [];
   let estado = motor.iniciar(configuracion);
@@ -54,19 +55,21 @@ function leerHistoria<Configuracion, Estado, Accion, Suceso>(
   preparacion.forEach((accion, indice) => {
     dar(accion, `preparación ${indice + 1}`);
   });
-  for (let paso = 1; paso <= horizonte; paso += 1) {
+  for (let paso = 1; paso <= pasos; paso += 1) {
     const accion = motor.siguiente(estado);
     if (accion === null) break;
     dar(accion, String(paso));
   }
-  return [...lineas, '', ...leerPiezas(motor, estado)];
+  return conPiezas ? [...lineas, '', ...leerPiezas(motor, estado)] : lineas;
 }
 
 function leerEscena<Configuracion, Estado, Accion, Suceso>(
   motor: Motor<Configuracion, Estado, Accion, Suceso>,
   escena: Escenario<Configuracion, Estado, Accion>,
+  pasosDeMuestra: number | undefined,
 ): readonly string[] {
   const { id, titulo, invitacion, prediccion, comparar, preparacion = [], horizonte } = escena;
+  const medida = { pasos: pasosDeMuestra ?? horizonte, conPiezas: pasosDeMuestra === undefined };
   const respuesta = responderEscena(motor, escena);
   return [
     `## ${id}: ${titulo}`,
@@ -84,29 +87,29 @@ function leerEscena<Configuracion, Estado, Accion, Suceso>(
         ]),
     '',
     ...(comparar === undefined ? [] : [`### ${comparar.rotulos[0]}`]),
-    ...leerHistoria(motor, escena.configuracion, preparacion, horizonte),
+    ...leerHistoria(motor, escena.configuracion, preparacion, medida),
     ...(comparar === undefined
       ? []
       : [
           '',
           `### ${comparar.rotulos[1]}`,
-          ...leerHistoria(motor, comparar.configuracion, comparar.preparacion ?? preparacion, horizonte),
+          ...leerHistoria(motor, comparar.configuracion, comparar.preparacion ?? preparacion, medida),
         ]),
   ];
 }
 
-export function leerMesa<Configuracion, Estado, Accion, Suceso>({
-  ficha,
-  motor,
-  escenarios,
-}: Mesa<Configuracion, Estado, Accion, Suceso>): string {
+/** De las escenas de `muestras` solo se leen los primeros pasos, los que se digan, y ninguna pieza. */
+export function leerMesa<Configuracion, Estado, Accion, Suceso>(
+  { ficha, motor, escenarios }: Mesa<Configuracion, Estado, Accion, Suceso>,
+  muestras: Readonly<Record<string, number>> = {},
+): string {
   const cabecera = [
     `# ${ficha.titulo}`,
     ficha.resumen,
     ...ficha.representa.map((frase) => `+ ${frase}`),
     ...ficha.omite.map((frase) => `- ${frase}`),
   ];
-  return [cabecera, ...escenarios.map((escena) => leerEscena(motor, escena))]
+  return [cabecera, ...escenarios.map((escena) => leerEscena(motor, escena, muestras[escena.id]))]
     .map((lineas) => `${lineas.join('\n')}\n`)
     .join('\n');
 }

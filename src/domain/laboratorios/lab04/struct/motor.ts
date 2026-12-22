@@ -17,6 +17,7 @@ import type { MejorOrden } from './optimizar.ts';
 import {
   cuanto,
   esUno,
+  estaDesalineado,
   examinarPieza,
   idDeBase,
   idDeMiembro,
@@ -57,7 +58,7 @@ export type AccionDeStruct =
 /** Qué ha hecho cambiar la declaración, para contarlo. */
 type Cambio =
   | { readonly por: 'mover'; readonly miembro: string; readonly detrasDe: string | null }
-  | { readonly por: 'ordenar' }
+  | { readonly por: 'ordenar'; readonly demostrado: boolean }
   | { readonly por: 'empaquetar'; readonly empaquetado: boolean; readonly desalineados: number }
   | { readonly por: 'escribir' };
 
@@ -149,10 +150,7 @@ const bytesDeTodo = (estado: EstadoDeStruct): number =>
   (estado.disposicion ?? terminar(estado).disposicion)?.bytes ?? 0;
 
 const desalineados = ({ parcial }: EstadoDeStruct): number =>
-  parcial.colocados.filter(
-    ({ clase, unidad, bits, desde, natural }) =>
-      clase === 'miembro' && unidad === 0 && bits > 0 && desde % (8 * natural) !== 0,
-  ).length;
+  parcial.colocados.filter((colocacion) => estaDesalineado({ colocacion, desde: colocacion.desde })).length;
 
 /** Vuelve a colocar la declaración con otro texto, si es una declaración que se puede compilar. */
 function redeclarar(
@@ -255,12 +253,18 @@ function moverMiembro(estado: EstadoDeStruct, desde: number, hacia: number): Pas
 function ordenar(estado: EstadoDeStruct): Paso {
   const { agregado, optimo } = estado;
   if (bytesDeTodo(estado) <= optimo.bytes) {
+    const ocupa = cantidad(optimo.bytes, 'byte', 'bytes');
     return rechazar(
       estado,
-      `Ningún orden baja de ${cantidad(optimo.bytes, 'byte', 'bytes')}, y este ya los ocupa.`,
+      optimo.demostrado
+        ? `Ningún orden baja de ${ocupa}, y este ya los ocupa.`
+        : `Ocupa ${ocupa} y no se ha encontrado un orden que ocupe menos, aunque quedan muchos sin probar.`,
     );
   }
-  return redeclarar(estado, { ...agregado, miembros: optimo.miembros }, () => ({ por: 'ordenar' }));
+  return redeclarar(estado, { ...agregado, miembros: optimo.miembros }, () => ({
+    por: 'ordenar',
+    demostrado: optimo.demostrado,
+  }));
 }
 
 function alternarEmpaquetado(estado: EstadoDeStruct): Paso {
@@ -426,7 +430,7 @@ function narrarCambio({
       case 'mover':
         return `Con \`${cambio.miembro}\` ${cambio.detrasDe === null ? 'el primero' : `detrás de \`${cambio.detrasDe}\``}, ${ahora}.`;
       case 'ordenar':
-        return `En el orden que menos ocupa, ${ahora}. En un array de un millón se ahorran ${tamano((antes - despues) * UN_MILLON)}.`;
+        return `En el ${cambio.demostrado ? 'orden que menos ocupa' : 'mejor orden que se ha encontrado'}, ${ahora}. En un array de un millón se ahorran ${tamano((antes - despues) * UN_MILLON)}.`;
       case 'empaquetar': {
         const cuantos = cambio.desalineados;
         const precio =

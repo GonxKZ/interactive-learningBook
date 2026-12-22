@@ -6,7 +6,7 @@
 import type { Cita, IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import { escribirAgregado, escribirMiembro } from '../comun/codigo.ts';
-import type { Agregado, Miembro } from '../comun/declaracion.ts';
+import type { Agregado, Lenguaje, Miembro } from '../comun/declaracion.ts';
 import { bytesDe, formaDeTipo } from '../comun/disposicion.ts';
 import type { Colocacion } from '../comun/disposicion.ts';
 import { cantidad, enumerar, numero, tamano } from '../comun/textos.ts';
@@ -21,7 +21,14 @@ export const CITA_C23: Cita = {
   recurso: '04-especificacion-2024-wg14-c23-n3220',
   lugar: '§6.7.3.2, p. 117-120',
 };
+export const CITA_CPP23: Cita = {
+  recurso: '07-spec-2023-wg21-cpp23-n4950',
+  lugar: '§11.4.1, párr. 20, p. 273',
+};
 export const CITA_CACHE: Cita = { recurso: 'drepper-2007-memory', lugar: '§6.2.1, p. 51-53' };
+
+/** Quién dice que los miembros van en el orden en que se escriben. */
+const citaDelOrden = (lenguaje: Lenguaje): Cita => (lenguaje === 'c' ? CITA_C23 : CITA_CPP23);
 
 /** Cuántas líneas de caché del array se enseñan una a una. De las demás se dan los totales. */
 export const LINEAS_A_LA_VISTA = 8;
@@ -86,7 +93,7 @@ interface Lugar {
 /** Los nudos de un componente ya colocado: su hueco de delante, él y todo lo que lleva dentro. */
 function nudosDeComponente(
   colocacion: Colocacion,
-  dentroDe: Pick<Agregado, 'miembros' | 'clase'>,
+  dentroDe: Pick<Agregado, 'miembros'>,
   { padre, camino, desde }: Lugar,
   id: IdPieza,
   contexto: Declaraciones,
@@ -101,9 +108,9 @@ function nudosDeComponente(
   const principio = desde + colocacion.desde;
   const tipo = miembro?.tipo ?? colocacion.componente;
   const interior =
-    miembro?.bits === undefined && miembro?.flexible !== true
-      ? nudosDeTipo(tipo, miembro?.cuantos, { padre: id, camino: suyo, desde: principio }, contexto)
-      : [];
+    miembro?.flexible === true
+      ? []
+      : nudosDeTipo(tipo, miembro?.cuantos, { padre: id, camino: suyo, desde: principio }, contexto);
   const nudo: Nudo = {
     id,
     padre,
@@ -116,7 +123,8 @@ function nudosDeComponente(
     partes: interior.filter((otro) => otro.padre === id).map((otro) => otro.id),
   };
   const hueco = colocacion.desde - colocacion.antes;
-  if (dentroDe.clase === 'union' || hueco <= 0) return [nudo, ...interior];
+  // Un vacío que se pone en el byte 0 queda antes del primer sitio libre: no deja hueco.
+  if (hueco <= 0) return [nudo, ...interior];
   const relleno: Nudo = {
     id: idDeRelleno(id),
     padre,
@@ -243,14 +251,14 @@ export function idsDe(estado: EstadoDeStruct): readonly IdPieza[] {
   ];
 }
 
-/** Por qué ha caído ahí, en una frase. */
-export function porQue(colocacion: Colocacion): string {
+/** Por qué ha caído ahí, en una frase. Dentro de otro, la alineación se cuenta desde donde empieza ese. */
+export function porQue(colocacion: Colocacion, dentroDe = ''): string {
   const { motivo, alineacion, desde, antes, unidad, choques } = colocacion;
   switch (motivo) {
     case 'seguido':
       return 'Empieza en el primer sitio libre, que ya le vale.';
     case 'alineado':
-      return `Tiene que empezar en un múltiplo de ${alineacion}, y el primero libre queda ${cuanto(desde - antes)} más allá.`;
+      return `Tiene que empezar en un múltiplo de ${alineacion}${dentroDe === '' ? ', y' : `, contando desde el principio de \`${dentroDe}\`, y`} el primero libre queda ${cuanto(desde - antes)} más allá.`;
     case 'choque':
       return `En ${cantidad(choques, 'sitio anterior', 'sitios anteriores')} ya había otra clase vacía de su mismo tipo, y dos objetos del mismo tipo no pueden tener la misma dirección.`;
     case 'otra-unidad':
@@ -264,8 +272,9 @@ export function porQue(colocacion: Colocacion): string {
   }
 }
 
-const estaDesalineado = ({ colocacion, desde, bits, clase }: Nudo): boolean =>
-  clase === 'miembro' && colocacion?.unidad === 0 && bits > 0 && desde % (8 * colocacion.natural) !== 0;
+/** Lo que no es un campo de bits y ha caído fuera de los múltiplos que pide su tipo. */
+export const estaDesalineado = ({ colocacion, desde }: Pick<Nudo, 'colocacion' | 'desde'>): boolean =>
+  colocacion?.unidad === 0 && desde % (8 * colocacion.natural) !== 0;
 
 function examinarNudo(nudo: Nudo, estado: EstadoDeStruct): PiezaViva {
   const { id, padre, clase, camino, tipo, desde, bits, colocacion, partes } = nudo;
@@ -285,7 +294,7 @@ function examinarNudo(nudo: Nudo, estado: EstadoDeStruct): PiezaViva {
       relaciones: [
         {
           tipo: 'precede',
-          hacia: id.replace(/^relleno\//u, ''),
+          hacia: id.slice('relleno/'.length),
           explicacion: `Detrás empieza \`${camino}\`.`,
         },
       ],
@@ -302,19 +311,22 @@ function examinarNudo(nudo: Nudo, estado: EstadoDeStruct): PiezaViva {
   }
   const desalineado = estaDesalineado(nudo);
   const cruces =
-    clase === 'miembro' && padre === 'regla' && estado.disposicion !== null && bits > 0
+    padre === 'regla' && estado.disposicion !== null
       ? crucesDeLinea(
           { desde: desde / 8, bytes: bits / 8, paso: estado.disposicion.bytes },
           estado.elementosEnArray,
           estado.bytesPorLinea,
         )
       : 0;
-  const porQueAhi = colocacion === null ? 'Los elementos de un array van seguidos.' : porQue(colocacion);
+  const porQueAhi =
+    colocacion === null
+      ? 'Los elementos de un array van seguidos.'
+      : porQue(colocacion, camino.slice(0, Math.max(0, camino.lastIndexOf('.'))));
   const aviso = desalineado
     ? ` Queda desalineado: su tipo pide un múltiplo de ${colocacion?.natural ?? 1}.`
     : '';
   const relaciones: RelacionViva[] =
-    clase === 'miembro' && estado.agregado.clase === 'union' && padre === 'regla'
+    estado.agregado.clase === 'union' && padre === 'regla'
       ? estado.agregado.miembros
           .filter(({ nombre }) => idDeMiembro(nombre) !== id)
           .map(({ nombre }) => ({
@@ -348,18 +360,24 @@ function examinarNudo(nudo: Nudo, estado: EstadoDeStruct): PiezaViva {
 }
 
 function examinarPendiente(estado: EstadoDeStruct, id: IdPieza): PiezaViva | null {
-  const base = (estado.agregado.bases ?? []).find((una) => idDeBase(una) === id);
-  const miembro = estado.agregado.miembros.find(({ nombre }) => idDeMiembro(nombre) === id);
-  if (base === undefined && miembro === undefined) return null;
-  const nombre = base ?? (miembro?.anonimo === true ? 'sin nombre' : (miembro?.nombre ?? ''));
+  const { bases = [], miembros } = estado.agregado;
+  const pendiente = [
+    ...bases.map((base) => ({ suyo: idDeBase(base), nombre: `Clase base \`${base}\``, tipo: base })),
+    ...miembros.map(({ nombre, tipo, anonimo }) => ({
+      suyo: idDeMiembro(nombre),
+      nombre: `\`${anonimo === true ? 'sin nombre' : nombre}\``,
+      tipo,
+    })),
+  ].find(({ suyo }) => suyo === id);
+  if (pendiente === undefined) return null;
   return {
     id,
     padre: 'regla',
-    nombre: base === undefined ? `\`${nombre}\`` : `Clase base \`${nombre}\``,
+    nombre: pendiente.nombre,
     valor: 'Sin colocar',
-    explicacion: `Es de tipo \`${base ?? miembro?.tipo ?? ''}\` y espera su turno: los miembros se colocan en el orden en que se declaran.`,
+    explicacion: `Es de tipo \`${pendiente.tipo}\` y espera su turno: los miembros se colocan en el orden en que se declaran.`,
     categoria: 'norma',
-    cita: CITA_C23,
+    cita: citaDelOrden(estado.lenguaje),
     partes: [],
     relaciones: [],
   };
@@ -416,7 +434,7 @@ function examinarRegla(estado: EstadoDeStruct): PiezaViva {
 
 function examinarRellenoFinal(estado: EstadoDeStruct): PiezaViva | null {
   const bits = rellenoFinal(estado);
-  if (bits <= 0 || estado.disposicion === null) return null;
+  if (bits === 0 || estado.disposicion === null) return null;
   const { alineacion, bytes } = estado.disposicion;
   return {
     id: 'relleno-final',
@@ -533,7 +551,7 @@ function examinarCodigo(estado: EstadoDeStruct): PiezaViva {
     valor: `\`${escribirAgregado(agregado, lenguaje, tipos)}\``,
     explicacion: `En ${lenguaje === 'c' ? 'C' : 'C++'} los miembros van en memoria en el orden en que se escriben, y el compilador no puede cambiarlo.`,
     categoria: 'norma',
-    cita: CITA_C23,
+    cita: citaDelOrden(lenguaje),
     partes: agregado.miembros.map(({ nombre }) => idDeCodigo(nombre)),
     relaciones: [
       { tipo: 'describe', hacia: 'regla', explicacion: 'De este texto sale la posición de cada byte.' },
@@ -549,7 +567,7 @@ function examinarLineaDeCodigo(estado: EstadoDeStruct, miembro: Miembro): PiezaV
     valor: `\`${escribirMiembro(miembro, estado.lenguaje, estado.tipos)}\``,
     explicacion: 'Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.',
     categoria: 'norma',
-    cita: CITA_C23,
+    cita: citaDelOrden(estado.lenguaje),
     partes: [],
     relaciones: [
       {

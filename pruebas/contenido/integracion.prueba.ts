@@ -1,5 +1,5 @@
 /** Lo que la construcción y el servidor de desarrollo preguntan antes de seguir: si el libro está entero. */
-import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,12 +11,14 @@ vi.setConfig({ testTimeout: 60_000 });
 
 const PROYECTO = fileURLToPath(new URL('../../', import.meta.url));
 
-/** Un libro sin nada escrito, con la biblioteca de verdad. */
+/** Un libro sin nada escrito, con la biblioteca de verdad. Las obras añadidas piden capítulos que este no tiene. */
 let libro: string;
 beforeEach(async () => {
   libro = await mkdtemp(join(tmpdir(), 'integracion-'));
   await mkdir(join(libro, 'contenido/v1'), { recursive: true });
-  await symlink(join(PROYECTO, 'datos'), join(libro, 'datos'));
+  await mkdir(join(libro, 'datos'));
+  for (const uno of await readdir(join(PROYECTO, 'datos')))
+    if (uno !== 'anadidas') await symlink(join(PROYECTO, 'datos', uno), join(libro, 'datos', uno));
 });
 afterEach(() => rm(libro, { recursive: true, force: true }));
 

@@ -4,9 +4,7 @@
 #include <memory>
 #include <vector>
 #include "arquitecturas.h"
-#include "clases_lab10.hpp"
-
-using namespace particulas_lab10;
+#include "clases.hpp"
 
 namespace {
 
@@ -15,7 +13,9 @@ struct Particula {
     virtual void actualizar(float lado) = 0;
     virtual ~Particula() = default;
     uint32_t id;
-    float x, y, vx, vy, brillo;
+    float x, y, vx, vy;
+    float fx, fy; // lo que la empujan sus vecinas
+    float brillo;
     uint32_t color, edad;
 #if PALABRAS_FRIAS > 0
     uint32_t frio[PALABRAS_FRIAS];
@@ -25,21 +25,21 @@ struct Particula {
 struct Chispa : Particula {
     float propio[PROPIAS_CHISPA];
     void actualizar(float lado) override {
-        integrar_con_clase(x, y, vx, vy, brillo, 0.0f, 0.0f, lado, regla_de(Clase::chispa));
+        integrar(x, y, vx, vy, fx, fy, brillo, lado, regla_de(Clase::chispa));
     }
 };
 
 struct Humo : Particula {
     float propio[PROPIAS_HUMO];
     void actualizar(float lado) override {
-        integrar_con_clase(x, y, vx, vy, brillo, 0.0f, 0.0f, lado, regla_de(Clase::humo));
+        integrar(x, y, vx, vy, fx, fy, brillo, lado, regla_de(Clase::humo));
     }
 };
 
 struct Metralla : Particula {
     float propio[PROPIAS_METRALLA];
     void actualizar(float lado) override {
-        integrar_con_clase(x, y, vx, vy, brillo, 0.0f, 0.0f, lado, regla_de(Clase::metralla));
+        integrar(x, y, vx, vy, fx, fy, brillo, lado, regla_de(Clase::metralla));
     }
 };
 // endregion
@@ -49,7 +49,7 @@ struct Metralla : Particula {
 struct Brasa : Particula {
     float propio[PROPIAS_BRASA];
     void actualizar(float lado) override {
-        integrar_con_clase(x, y, vx, vy, brillo, 0.0f, 0.0f, lado, regla_de(Clase::brasa));
+        integrar(x, y, vx, vy, fx, fy, brillo, lado, regla_de(Clase::brasa));
     }
 };
 // endregion
@@ -79,6 +79,14 @@ std::unique_ptr<Particula> crear(const partida &d) {
 }
 
 std::vector<std::unique_ptr<Particula>> particulas;
+
+// El generador del modelo, para barajar los punteros siempre igual.
+uint32_t mulberry32(uint32_t &estado) {
+    uint32_t z = (estado += 0x6D2B79F5u);
+    z = (z ^ (z >> 15)) * (z | 1u);
+    z ^= z + (z ^ (z >> 7)) * (z | 61u);
+    return z ^ (z >> 14);
+}
 
 } // namespace
 
@@ -110,6 +118,13 @@ void objetos_leer(partida *por_id) {
         d.vx = p->vx;
         d.vy = p->vy;
         d.brillo = p->brillo;
+    }
+}
+
+void objetos_empujar(const partida *por_id) {
+    for (auto &p : particulas) {
+        p->fx = por_id[p->id].fx;
+        p->fy = por_id[p->id].fy;
     }
 }
 

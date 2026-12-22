@@ -25,3 +25,8 @@ void mezcla_leer(partida *por_id) {
     ecs_leer(por_id);
     objetos_leer(por_id);
 }
+
+void mezcla_empujar(const partida *por_id) {
+    ecs_empujar(por_id);
+    objetos_empujar(por_id);
+}

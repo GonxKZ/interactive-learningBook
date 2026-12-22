@@ -4,23 +4,23 @@
 #include <variant>
 #include <vector>
 #include "arquitecturas.h"
-#include "clases_lab10.hpp"
-
-using namespace particulas_lab10;
+#include "clases.hpp"
 
 namespace {
 
 // region: clases
 template <Clase clase, int propias> struct De {
     uint32_t id;
-    float x, y, vx, vy, brillo;
+    float x, y, vx, vy;
+    float fx, fy; // lo que la empujan sus vecinas
+    float brillo;
     uint32_t color, edad;
 #if PALABRAS_FRIAS > 0
     uint32_t frio[PALABRAS_FRIAS];
 #endif
     float propio[propias];
     void actualizar(float lado) {
-        integrar_con_clase(x, y, vx, vy, brillo, 0.0f, 0.0f, lado, regla_de(clase));
+        integrar(x, y, vx, vy, fx, fy, brillo, lado, regla_de(clase));
     }
 };
 
@@ -43,7 +43,7 @@ using Particula = std::variant<Chispa, Humo, Metralla>;
 std::vector<Particula> particulas;
 
 template <typename T> T con(const partida &d) {
-    return {d.id, d.x, d.y, d.vx, d.vy, d.brillo, d.color, d.edad,
+    return {d.id, d.x, d.y, d.vx, d.vy, 0.0f, 0.0f, d.brillo, d.color, d.edad,
 #if PALABRAS_FRIAS > 0
             {},
 #endif
@@ -86,6 +86,17 @@ void variante_leer(partida *por_id) {
                 d.vx = q.vx;
                 d.vy = q.vy;
                 d.brillo = q.brillo;
+            },
+            p);
+    }
+}
+
+void variante_empujar(const partida *por_id) {
+    for (Particula &p : particulas) {
+        std::visit(
+            [por_id](auto &q) {
+                q.fx = por_id[q.id].fx;
+                q.fy = por_id[q.id].fy;
             },
             p);
     }

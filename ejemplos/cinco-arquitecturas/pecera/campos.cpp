@@ -2,9 +2,7 @@
 // arrays de esa clase, así que el bucle ya sabe qué hacer con cada una sin preguntar nada.
 #include <cstdlib>
 #include "arquitecturas.h"
-#include "clases_lab10.hpp"
-
-using namespace particulas_lab10;
+#include "clases.hpp"
 
 namespace {
 
@@ -12,7 +10,9 @@ namespace {
 struct Arrays {
     size_t cuantas;
     uint32_t *id;
-    float *x, *y, *vx, *vy, *brillo;
+    float *x, *y, *vx, *vy;
+    float *fx, *fy; // lo que las empujan sus vecinas
+    float *brillo;
     uint32_t *color, *edad;
     uint32_t *frio;
     float *propio;
@@ -38,6 +38,8 @@ void crear(Arrays &a, int clase, size_t propias, const partida *p, int total) {
     a.y = pedir<float>(a.cuantas);
     a.vx = pedir<float>(a.cuantas);
     a.vy = pedir<float>(a.cuantas);
+    a.fx = pedir<float>(a.cuantas);
+    a.fy = pedir<float>(a.cuantas);
     a.brillo = pedir<float>(a.cuantas);
     a.color = pedir<uint32_t>(a.cuantas);
     a.edad = pedir<uint32_t>(a.cuantas);
@@ -70,13 +72,20 @@ void leer(const Arrays &a, partida *por_id) {
     }
 }
 
+void empujar(const Arrays &a, const partida *por_id) {
+    for (size_t j = 0; j < a.cuantas; ++j) {
+        a.fx[j] = por_id[a.id[j]].fx;
+        a.fy[j] = por_id[a.id[j]].fy;
+    }
+}
+
 } // namespace
 
 // region: fotograma
 template <Clase clase> static void mover(const Arrays &a, float lado) {
-    const auto [n, id, x, y, vx, vy, brillo, color, edad, frio, propio] = a;
+    const auto [n, id, x, y, vx, vy, fx, fy, brillo, color, edad, frio, propio] = a;
     for (size_t i = 0; i < n; ++i)
-        integrar_con_clase(x[i], y[i], vx[i], vy[i], brillo[i], 0.0f, 0.0f, lado, regla_de(clase));
+        integrar(x[i], y[i], vx[i], vy[i], fx[i], fy[i], brillo[i], lado, regla_de(clase));
 }
 
 void campos_fotograma(float lado) {
@@ -109,6 +118,17 @@ void campos_leer(partida *por_id) {
 #if CON_BRASA
     // region: brasa-leer
     leer(brasas, por_id);
+    // endregion
+#endif
+}
+
+void campos_empujar(const partida *por_id) {
+    empujar(chispas, por_id);
+    empujar(humos, por_id);
+    empujar(metrallas, por_id);
+#if CON_BRASA
+    // region: brasa-empujar
+    empujar(brasas, por_id);
     // endregion
 #endif
 }

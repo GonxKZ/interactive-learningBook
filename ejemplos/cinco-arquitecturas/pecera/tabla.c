@@ -9,7 +9,9 @@
 struct particula {
     uint8_t clase;
     uint32_t id;
-    float x, y, vx, vy, brillo;
+    float x, y, vx, vy;
+    float fx, fy; /* lo que la empujan sus vecinas */
+    float brillo;
     uint32_t color, edad;
 #if PALABRAS_FRIAS > 0
     uint32_t frio[PALABRAS_FRIAS];
@@ -27,47 +29,51 @@ struct particula {
 };
 /* endregion */
 
-/* Las mismas cuentas que clases_lab10.hpp, en C: allí hay referencias y aquí punteros. */
+/* Las mismas cuentas que clases.hpp, en C: allí hay referencias y aquí punteros. */
 static bool rebotar(float *x, float *v, float lado, float restitucion) {
-    bool reboto = false;
+    bool rebota = false;
     if (*x < 0.0f) {
         *x = -*x;
-        *v = restitucion == 1.0f ? -*v : -*v * restitucion;
-        reboto = true;
+        *v = -*v;
+        rebota = true;
     }
     if (*x > lado) {
         *x = (lado + lado) - *x;
-        *v = restitucion == 1.0f ? -*v : -*v * restitucion;
-        reboto = true;
+        *v = -*v;
+        rebota = true;
     }
-    return reboto;
+    if (rebota) *v = *v * restitucion;
+    return rebota;
 }
 
-static void integrar(struct particula *p, float lado, float gravedad, float arrastre, float restitucion) {
+struct regla {
+    float gravedad, arrastre, restitucion, escala_fuerza;
+};
+
+static void integrar(struct particula *p, float lado, struct regla r) {
     constexpr float DT = 1.0f / 128.0f;
-    const float sin_empuje = 0.0f;
-    p->vx = p->vx + sin_empuje * DT;
-    p->vy = p->vy + (sin_empuje - gravedad) * DT;
-    if (arrastre != 1.0f) {
-        p->vx = p->vx * arrastre;
-        p->vy = p->vy * arrastre;
+    p->vx = p->vx + (p->fx * r.escala_fuerza) * DT;
+    p->vy = p->vy + (p->fy * r.escala_fuerza - r.gravedad) * DT;
+    if (r.arrastre != 1.0f) {
+        p->vx = p->vx * r.arrastre;
+        p->vy = p->vy * r.arrastre;
     }
     p->x = p->x + p->vx * DT;
     p->y = p->y + p->vy * DT;
-    bool en_x = rebotar(&p->x, &p->vx, lado, restitucion);
-    bool en_y = rebotar(&p->y, &p->vy, lado, restitucion);
+    const bool en_x = rebotar(&p->x, &p->vx, lado, r.restitucion);
+    const bool en_y = rebotar(&p->y, &p->vy, lado, r.restitucion);
     p->brillo = en_x || en_y ? 1.0f : p->brillo * (127.0f / 128.0f);
 }
 
-static void mover_chispa(struct particula *p, float lado) { integrar(p, lado, 1.0f, 1.0f, 1.0f); }
+static void mover_chispa(struct particula *p, float lado) { integrar(p, lado, (struct regla){1.0f, 1.0f, 1.0f, 1.0f}); }
 
-static void mover_humo(struct particula *p, float lado) { integrar(p, lado, -0.5f, 127.0f / 128.0f, 0.5f); }
+static void mover_humo(struct particula *p, float lado) { integrar(p, lado, (struct regla){-0.5f, 127.0f / 128.0f, 0.5f, 1.0f}); }
 
-static void mover_metralla(struct particula *p, float lado) { integrar(p, lado, 4.0f, 1.0f, 0.75f); }
+static void mover_metralla(struct particula *p, float lado) { integrar(p, lado, (struct regla){4.0f, 1.0f, 0.75f, 0.25f}); }
 
 #if CON_BRASA
 /* region: brasa */
-static void mover_brasa(struct particula *p, float lado) { integrar(p, lado, 0.25f, 255.0f / 256.0f, 0.875f); }
+static void mover_brasa(struct particula *p, float lado) { integrar(p, lado, (struct regla){0.25f, 255.0f / 256.0f, 0.875f, 0.5f}); }
 /* endregion */
 #endif
 
@@ -113,6 +119,13 @@ void tabla_leer(struct partida *por_id) {
         d->vx = p->vx;
         d->vy = p->vy;
         d->brillo = p->brillo;
+    }
+}
+
+void tabla_empujar(const struct partida *por_id) {
+    for (size_t i = 0; i < cuantas; ++i) {
+        particulas[i].fx = por_id[particulas[i].id].fx;
+        particulas[i].fy = por_id[particulas[i].id].fy;
     }
 }
 

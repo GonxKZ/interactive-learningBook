@@ -152,6 +152,13 @@ describe('la clase de cada instrucción', () => {
   it.each([
     ['add', 'entera'],
     ['lui', 'entera'],
+    ['sltu', 'entera'],
+    ['sll', 'desplazamiento'],
+    ['srl', 'desplazamiento'],
+    ['sra', 'desplazamiento'],
+    ['slli', 'desplazamiento'],
+    ['srli', 'desplazamiento'],
+    ['srai', 'desplazamiento'],
     ['mul', 'multiplicacion'],
     ['mulhu', 'multiplicacion'],
     ['divu', 'division'],

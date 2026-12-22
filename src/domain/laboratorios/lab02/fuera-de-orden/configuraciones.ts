@@ -33,8 +33,8 @@ export const NUCLEO_PEQUENO: Nucleo = {
   almacenamientos: 4,
   fisicos: { x: 44, f: 40 },
   puertos: [
-    { nombre: 'Entero A', clases: ['entera', 'division', 'bifurcacion', 'salto'] },
-    { nombre: 'Entero B', clases: ['entera', 'multiplicacion'] },
+    { nombre: 'Entero A', clases: ['entera', 'desplazamiento', 'division', 'bifurcacion', 'salto'] },
+    { nombre: 'Entero B', clases: ['entera', 'desplazamiento', 'multiplicacion'] },
     { nombre: 'Memoria', clases: ['carga', 'almacenamiento'] },
     {
       nombre: 'Coma flotante',
@@ -43,6 +43,7 @@ export const NUCLEO_PEQUENO: Nucleo = {
   ],
   latencias: {
     entera: 1,
+    desplazamiento: 1,
     multiplicacion: 3,
     division: 12,
     carga: 2,
@@ -72,10 +73,13 @@ export const NUCLEO_PEQUENO: Nucleo = {
  * - Cuatro ALU: la 1 multiplica, la 0 divide y salta. Otra unidad solo para saltos y tres para calcular
  *   direcciones (págs. 32 y 33); como mucho tres accesos a la memoria por ciclo, dos de ellos escrituras
  *   (pág. 39). Dos tubos de coma flotante multiplican, y el segundo divide; otros dos suman (pág. 36).
+ * - Por ciclo empiezan dos desplazamientos (Agner Fog, «Instruction tables», pág. 127, y medido). Según el
+ *   modelo `znver4` de LLVM los hacen la ALU1 y la ALU2.
  * - 224 registros físicos enteros (pág. 34) y 192 de coma flotante (Agner Fog, «The microarchitecture of
  *   Intel, AMD, and VIA CPUs», pág. 249). Colas de 88 cargas y 64 almacenamientos (AMD, pág. 39).
  * - 64 sitios de espera de coma flotante (AMD, pág. 34). De los enteros la guía no dice el número: los 96
- *   son los del modelo `znver4` de LLVM 21.1.8, que se pueden ver con `llvm-mca -scheduler-stats`.
+ *   son los del modelo `znver4` de LLVM 21.1.8, que se pueden ver con `llvm-mca -scheduler-stats`. Medido en
+ *   la máquina, el núcleo se para entre 80 y 100 instrucciones que esperan el mismo dato.
  * - Latencias: AMD, págs. 17, 19, 33 y 47 a 50, y Agner Fog, «Instruction tables», págs. 125 a 142.
  * - Un salto mal previsto cuesta 13 ciclos en el caso corriente (AMD, pág. 21). Aquí salen de `demora`: dos
  *   ciclos los pone el modelo, entre que el salto acaba y vuelve a haber algo que renombrar.
@@ -95,8 +99,8 @@ export const NUCLEO_ZEN4: Nucleo = {
   fisicos: { x: 224, f: 192 },
   puertos: [
     { nombre: 'ALU0', clases: ['entera', 'division', 'bifurcacion', 'salto'] },
-    { nombre: 'ALU1', clases: ['entera', 'multiplicacion'] },
-    { nombre: 'ALU2', clases: ['entera'] },
+    { nombre: 'ALU1', clases: ['entera', 'desplazamiento', 'multiplicacion'] },
+    { nombre: 'ALU2', clases: ['entera', 'desplazamiento'] },
     { nombre: 'ALU3', clases: ['entera'] },
     { nombre: 'BRU1', clases: ['bifurcacion', 'salto'] },
     { nombre: 'AGU0', clases: ['carga', 'almacenamiento'] },
@@ -109,6 +113,7 @@ export const NUCLEO_ZEN4: Nucleo = {
   ],
   latencias: {
     entera: 1,
+    desplazamiento: 1,
     multiplicacion: 3,
     division: 12,
     carga: 4,

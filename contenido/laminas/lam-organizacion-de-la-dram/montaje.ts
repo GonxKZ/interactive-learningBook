@@ -55,6 +55,7 @@ const CARA = PLACA.alto;
 const MUESCA = -PLACA.ancho / 2 + 54.68;
 /** Centro de cada chip. Los números van de izquierda a derecha, y en el 4 está la primera letra de una palabra. */
 const CHIPS_X = [-56.5, -43, -29.5, -16, 16, 29.5, 43, 56.5] as const;
+const PASO_DE_CHIPS = 13.5;
 const CHIP_Z = -5.2;
 export const CHIP_ABIERTO = 4;
 const FRENTE = PLACA.fondo / 2;
@@ -172,6 +173,67 @@ const sueltos: readonly Solido[] = [
   ),
 ];
 
+/** Lo impreso en la placa: las cuatro esquinas de cada chip y el punto que dice por qué lado va. */
+const serigrafia: readonly Solido[] = [CHIPS_X[0], CHIPS_X[4]].flatMap((x, mitad): Solido[] => {
+  const comun = { pieza: 'modulo', material: 'papel', canto: 0.002 } as const;
+  const [medioAncho, medioFondo] = [4.4, 5.65];
+  return [
+    ...[-1, 1].flatMap((lado): Solido[] => [
+      {
+        ...comun,
+        id: `esquina-${mitad}-${lado}-x`,
+        forma: 'caja',
+        en: [x + lado * (medioAncho - 0.7), CARA, CHIP_Z - medioFondo],
+        mide: [1.4, 0.012, 0.13],
+        copias: { cuantas: [4, 1, 2], paso: [PASO_DE_CHIPS, 1, medioFondo * 2] },
+      },
+      {
+        ...comun,
+        id: `esquina-${mitad}-${lado}-z`,
+        forma: 'caja',
+        en: [x - medioAncho, CARA, CHIP_Z + lado * (medioFondo - 0.7)],
+        mide: [0.13, 0.012, 1.4],
+        copias: { cuantas: [4, 1, 1], paso: [PASO_DE_CHIPS, 1, 1] },
+      },
+      {
+        ...comun,
+        id: `esquina-${mitad}-${lado}-z2`,
+        forma: 'caja',
+        en: [x + medioAncho, CARA, CHIP_Z + lado * (medioFondo - 0.7)],
+        mide: [0.13, 0.012, 1.4],
+        copias: { cuantas: [4, 1, 1], paso: [PASO_DE_CHIPS, 1, 1] },
+      },
+    ]),
+    {
+      ...comun,
+      id: `primera-pata-${mitad}`,
+      forma: 'cilindro',
+      en: [x - medioAncho - 0.55, CARA, CHIP_Z - medioFondo + 0.5],
+      mide: [0.5, 0.012, 0.5],
+      copias: { cuantas: [4, 1, 1], paso: [PASO_DE_CHIPS, 1, 1] },
+    },
+  ];
+});
+
+/** Los taladros con cobre por los que una pista pasa a otra cara. Dónde cae cada uno es ilustración. */
+const vias: readonly Solido[] = [-9.4, 5.4].flatMap((x, i): Solido[] =>
+  (
+    [
+      ['corona', 0.56, 0.014, 'oro'],
+      ['hueco', 0.28, 0.016, 'resina'],
+    ] as const
+  ).map(([que, ancho, alto, material]) => ({
+    id: `vias-${i}-${que}`,
+    pieza: 'modulo',
+    forma: 'cilindro',
+    en: [x, CARA, -11.6],
+    mide: [ancho, alto, ancho],
+    material,
+    canto: 0.002,
+    copias: { cuantas: [5, 1, 9], paso: [1, 1, 1.3] },
+  })),
+);
+
 /** La ficha del módulo: una memoria pequeña que dice qué es y a qué velocidad va. */
 const spd: readonly Solido[] = [
   {
@@ -262,7 +324,6 @@ function chip(i: number, luz: number): Solido[] {
       {
         id: `pistillos-${i}-${lado}`,
         pieza: 'modulo',
-
         forma: 'cilindro',
         en: [x0, CARA, z - 4.8],
         mide: [0.42, 0.025, 0.42],
@@ -389,6 +450,19 @@ function chip(i: number, luz: number): Solido[] {
       ],
       ...CAPAS.capsula,
     },
+    {
+      // El hoyo del molde: marca la esquina de la primera bola, y así no se suelda del revés.
+      id: `orientacion-${i}`,
+      pieza: 'chip',
+      ejemplar: String(i),
+      forma: 'cilindro',
+      en: [x - 3.2, SUSTRATO + 0.85, z - 4.45],
+      mide: [0.8, 0.008, 0.8],
+      canto: 0.002,
+      material: 'resina',
+      tono: 0.7,
+      ...CAPAS.capsula,
+    },
   ];
 }
 
@@ -425,6 +499,8 @@ export function dram(estado: EstadoDeDram): Montaje {
     solidos: [
       ...placa,
       ...pistas(chips),
+      ...serigrafia,
+      ...vias,
       ...sueltos,
       ...spd,
       ...CHIPS_X.flatMap((_, i) => chip(i, chips[i] ?? 0)),

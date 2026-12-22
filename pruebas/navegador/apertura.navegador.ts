@@ -241,6 +241,50 @@ function unMilisegundo(): number {
 const mediana = (valores: readonly number[]): number =>
   valores.toSorted((a, b) => a - b)[Math.floor(valores.length / 2)] ?? 0;
 
+test('la película sale del grabado y vuelve a él fundiéndose, sin cambiar un dibujo por otro de golpe', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.goto(`${servidor.origen}#p1`);
+  await abierto(page);
+  /** Lo que se ve la película y lo que se ve el grabado, en cada imagen, hasta que pasa lo que diga `hasta`. */
+  const apuntar = (hasta: 'relevado' | 'sin rodar') =>
+    page.evaluate(
+      (cuando) =>
+        new Promise<number[][]>((listo) => {
+          const vistas: number[][] = [];
+          const mirar = (): void => {
+            const { rodando, relevado } = document.documentElement.dataset;
+            const [aire, impresa] = [
+              document.querySelector('.escenario'),
+              document.querySelector('.paginas .plancha'),
+            ];
+            if (aire !== null && impresa !== null && rodando !== undefined)
+              vistas.push([aire, impresa].map((uno) => Number(getComputedStyle(uno).opacity)));
+            const ya = cuando === 'relevado' ? relevado !== undefined : rodando === undefined;
+            if (ya && vistas.length > 0) listo(vistas);
+            else requestAnimationFrame(mirar);
+          };
+          mirar();
+        }),
+      hasta,
+    );
+  const alSalir = apuntar('relevado');
+  await page.keyboard.press('Enter');
+  const sale = await saleLaPelicula(page);
+  test.skip(!sale, 'aquí no se puede pintar en 3D');
+  const alVolver = alSalir.then(() => apuntar('sin rodar'));
+  const salida = await alSalir;
+  await page.keyboard.press('Escape');
+  const vuelta = await alVolver;
+  for (const vistas of [salida, vuelta]) {
+    for (const [pelicula = 0, grabado = 0] of vistas) expect(pelicula + grabado).toBeCloseTo(1, 2);
+    // Al menos una imagen con los dos a la vez.
+    expect(vistas.some(([pelicula = 0]) => pelicula > 0 && pelicula < 1)).toBe(true);
+  }
+  await expect(page.locator('.paginas .plancha[data-plancha="ancha"]')).toHaveCSS('opacity', '1');
+});
+
 /** A qué altura están el título de los grabados y los tres de su página, en cuanto se ven dentro de `donde`. */
 const alturasDeLosGrabados = (pagina: Page, donde: string): Promise<readonly (readonly number[])[]> =>
   pagina.evaluate(

@@ -625,8 +625,8 @@
     cursor: grabbing;
   }
 
-  /* El grabado deja su sitio al lienzo, que empieza siendo el mismo dibujo. */
-  html[data-rodando] .paginas .plancha {
+  /* El grabado se funde con el lienzo (`pase.ts`) y, cuando ya no se ve, deja de estar. */
+  html[data-relevado] .paginas .plancha {
     visibility: hidden;
   }
 

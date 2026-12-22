@@ -10,8 +10,10 @@ import { Rotulo } from './rotulo.ts';
 const GRADOS_POR_PIXEL = 0.25;
 const TOPE = { gira: 70, sube: 35 } as const;
 const DE_FRENTE: Giro = { gira: 0, sube: 0 };
-/** Segundos que tarda en posarse si se deja a medias. */
+/** Segundos que tarda en posarse si se deja a medias, con el fundido. */
 const VUELTA = 1.1;
+/** Segundos en los que el grabado se funde con la primera imagen, y la última con el grabado. No son iguales del todo. */
+const FUNDIDO = 0.22;
 
 const limitar = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
 const suave = (u: number): number => u * u * (3 - 2 * u);
@@ -21,8 +23,9 @@ export const pedirRodaje = () => import('./rodaje.ts');
 interface Vuelta {
   readonly pintar: (parte: number) => void;
   readonly desde: number;
-  /** En milisegundos, como el reloj. */
+  /** En milisegundos, como el reloj: lo que tarda en llegar a su sitio y, después, en ser papel. */
   readonly dura: number;
+  readonly funde: number;
   readonly acabar: () => void;
 }
 
@@ -37,6 +40,9 @@ export class Pase {
   /** A dónde lleva el dedo en el perfil. */
   private hacia: number | null = null;
   private enElPerfil = false;
+  /** Cuánto se ve la película y no el grabado, de 0 a 1. */
+  private relevo = 0;
+  private impresas: readonly HTMLElement[] = [];
   private giro = DE_FRENTE;
   private enLaMano = false;
   private vuelta: Vuelta | null = null;
@@ -91,7 +97,7 @@ export class Pase {
     this.callar();
     if (this.quieto.matches) {
       const siguiente = PARADAS.find(({ t }) => t > this.t + 0.01)?.t;
-      if (siguiente === undefined) this.recoger(true);
+      if (siguiente === undefined) this.t = this.fin;
       else this.t = siguiente;
     } else this.corre = !this.corre;
     this.seguir();
@@ -142,12 +148,19 @@ export class Pase {
     if (rodaje === null) return Promise.resolve();
     this.callar();
     if (this.quieto.matches) {
-      this.recoger(false);
+      this.recoger();
       return Promise.resolve();
     }
     const pintar = rodaje.posar(this.t, this.giro);
+    const funde = Math.min(FUNDIDO, segundos * 0.4);
     return new Promise((acabar) => {
-      this.vuelta = { pintar, desde: performance.now(), dura: segundos * 1000, acabar };
+      this.vuelta = {
+        pintar,
+        desde: performance.now(),
+        dura: (segundos - funde) * 1000,
+        funde: funde * 1000,
+        acabar,
+      };
       this.seguir();
     });
   }
@@ -168,8 +181,10 @@ export class Pase {
     if (this.rodaje === null) return false;
     delete document.documentElement.dataset['contada'];
     this.apuntar(this.rodaje.poner(this.t, this.giro));
-    // El lienzo ya tiene el dibujo cuando se quita el impreso: ni un parpadeo.
+    // El lienzo ya tiene el dibujo cuando empieza a verse: ni un parpadeo.
     this.rodaje.pintarYa();
+    this.impresas = [...document.querySelectorAll<HTMLElement>('.paginas .plancha')];
+    this.relevar(this.quieto.matches ? 1 : 0);
     document.documentElement.dataset['rodando'] = '';
     return true;
   }
@@ -188,14 +203,18 @@ export class Pase {
     }
     const dt = this.antes === 0 ? 1 / 60 : Math.min(0.05, (ahora - this.antes) / 1000);
     this.antes = ahora;
-    this.avanzar(dt);
-    if (this.t >= this.fin) {
-      this.recoger(true);
+    // Mientras el grabado se funde con ella, la cámara espera.
+    if (this.relevo === 1 || this.hacia !== null) this.avanzar(dt);
+    const acaba = this.t >= this.fin;
+    if (acaba) document.documentElement.dataset['contada'] = '';
+    this.relevar(this.quieto.matches ? Number(!acaba) : this.relevo + (acaba ? -dt : dt) / FUNDIDO);
+    if (this.relevo === 0) {
+      this.recoger();
       return;
     }
-    this.apuntar(rodaje.poner(this.t, this.giro));
+    this.apuntar(rodaje.poner(Math.min(this.t, this.fin), this.giro));
     // Parada y sin que nadie la toque no gasta nada: el motor afina la imagen y se calla.
-    if (this.corre || this.hacia !== null) this.seguir();
+    if (this.corre || this.hacia !== null || this.relevo < 1) this.seguir();
     else this.antes = 0;
   };
 
@@ -214,25 +233,39 @@ export class Pase {
     }
   }
 
-  private volver({ pintar, desde, dura, acabar }: Vuelta, ahora: number): void {
-    const parte = limitar((ahora - desde) / dura, 0, 1);
-    pintar(suave(parte));
-    if (parte < 1) {
+  private volver({ pintar, desde, dura, funde, acabar }: Vuelta, ahora: number): void {
+    const pasado = ahora - desde;
+    pintar(suave(limitar(pasado / dura, 0, 1)));
+    this.relevar(Math.min(this.relevo, 1 - (pasado - dura) / funde));
+    if (this.relevo > 0) {
       this.seguir();
       return;
     }
-    this.recoger(false);
+    this.recoger();
     acabar();
   }
 
-  /** Quita el lienzo y deja el grabado. `contada` es que ha llegado al final: en la pantalla queda la respuesta. */
-  private recoger(contada: boolean): void {
+  /** Reparte lo que se ve entre la película y el grabado que hay debajo. */
+  private relevar(cuanto: number): void {
+    this.relevo = limitar(cuanto, 0, 1);
+    // Directamente en ellos: una propiedad en la raíz obligaría a recalcular el libro entero en cada imagen.
+    this.aire.style.opacity = this.relevo.toFixed(3);
+    for (const impresa of this.impresas) impresa.style.opacity = (1 - this.relevo).toFixed(3);
+    document.documentElement.toggleAttribute('data-relevado', this.relevo === 1);
+  }
+
+  /** Quita el lienzo y deja el grabado. */
+  private recoger(): void {
     this.callar();
     cancelAnimationFrame(this.pendiente);
     this.pendiente = 0;
     const { dataset } = document.documentElement;
-    if (contada) dataset['contada'] = '';
     delete dataset['rodando'];
+    delete dataset['relevado'];
+    this.aire.style.opacity = '';
+    for (const impresa of this.impresas) impresa.style.opacity = '';
+    this.impresas = [];
+    this.relevo = 0;
     this.rodaje?.retirar();
     this.rodaje = null;
     this.vuelta = null;

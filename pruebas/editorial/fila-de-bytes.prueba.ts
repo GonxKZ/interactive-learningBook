@@ -30,8 +30,8 @@ describe('la fila de bytes', () => {
   });
 
   it('guarda el entero en los dos órdenes, como en los programas del capítulo', () => {
-    expect(volcar('little', 1000, 4)).toBe('67 45 23 01');
-    expect(volcar('big', 1000, 4)).toBe('01 23 45 67');
+    expect(volcar('little', 1000, 4)).toBe('cd 34 ab 12');
+    expect(volcar('big', 1000, 4)).toBe('12 ab 34 cd');
   });
 
   it('da la vuelta a cada número por separado y deja quietos el texto y los char', () => {
@@ -53,8 +53,8 @@ describe('la fila de bytes', () => {
   });
 
   it('lee lo mismo que se guardó con el mismo orden, y un número ajeno donde había texto', () => {
-    expect(leer(conOrden('little'), 1000)).toBe(0x01234567);
-    expect(leer(conOrden('big'), 1000)).toBe(0x01234567);
+    expect(leer(conOrden('little'), 1000)).toBe(0x12ab34cd);
+    expect(leer(conOrden('big'), 1000)).toBe(0x12ab34cd);
     expect(leer(conOrden('little'), 1004)).toBe(3_278_266_723);
     expect(leer(conOrden('big'), 1004)).toBe(0x636166c3);
   });

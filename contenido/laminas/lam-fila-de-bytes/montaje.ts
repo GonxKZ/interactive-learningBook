@@ -24,7 +24,7 @@ export const EN_REPOSO: EstadoDeLaFila = { orden: 'little', abierta: null, lectu
 
 export const PRIMERA = 1000;
 const POR_RENGLON = 8;
-const ENTERO = 0x0123_4567;
+const ENTERO = 0x12ab_34cd;
 
 export interface Casilla {
   readonly id: string;
@@ -148,7 +148,7 @@ export const cabeElMarco = (desde: number): boolean =>
 /* ---- Medidas. Una unidad, un centímetro de papel ---- */
 
 const PASO = 1.1;
-const PASO_Z = 2.1;
+const PASO_Z = 2.35;
 const MESA = 0.3;
 const TARJETA = { ancho: 0.98, alto: 0.12, fondo: 0.92 } as const;
 const ALTO_DE_CARTELA = 0.62;
@@ -173,8 +173,8 @@ const FIJOS: readonly Solido[] = [
     material: 'carton',
     impresos: DIRECCIONES.map((direccion) => ({
       texto: String(direccion),
-      en: [xDe(direccion), zDe(direccion) + 0.72 - 0.15],
-      cuerpo: 0.24,
+      en: [xDe(direccion), zDe(direccion) + 0.66 - 0.15],
+      cuerpo: 0.26,
       letra: 'codigo',
     })),
   },
@@ -242,8 +242,8 @@ const CARTELAS: readonly Cartela[] = [
     id: 'medida',
     pieza: 'medida',
     desde: 1024,
-    casillas: 1,
-    cuando: { cerrada: "'m'", abierta: ["'m'"] },
+    casillas: 4,
+    cuando: { cerrada: 'struct medida', abierta: ["'m'", 'nada', 'nada', 'nada'] },
     hilos: () => [{ columna: 0, hacia: 1024 }],
   },
 ];
@@ -257,7 +257,7 @@ function cartela(una: Cartela, { orden, abierta }: EstadoDeLaFila): readonly Sol
   const esta = abierta === una.cosa;
   const centro = xDe(desde) + ((cuantas - 1) * PASO) / 2;
   const base: V3 = [centro, MESA + 0.27 + (esta ? SUBE : 0), zDe(desde) - 0.72];
-  const apartada = { aparte: [0, 3.4, -0.4] as const, turno: TURNOS.cartelas };
+  const apartada = { aparte: [0, 1.6, 0] as const, turno: TURNOS.cartelas };
   const letra = { cuerpo: 0.42, tinta: 'tinta', letra: 'codigo' } as const;
   const impresos: readonly Impreso[] = esta
     ? cuando.abierta.map((texto, i) => ({ ...letra, texto, en: [(i - (cuantas - 1) / 2) * PASO, 0] }))
@@ -322,9 +322,9 @@ const mandoDelOrden = (orden: Orden): readonly Solido[] => [
   },
 ];
 
-const MARCO = { ancho: 4 * PASO + 0.12, fondo: 1.12, borde: 0.1, faldon: 0.6 } as const;
+const MARCO = { ancho: 4 * PASO, fondo: 1, borde: 0.07, faldon: 0.6 } as const;
 
-/** El marco del tipo: se posa sobre cuatro bytes y dice cuánto valen. Mientras no se usa, está fuera, a la derecha. */
+/** El marco del tipo: se posa sobre cuatro bytes y dice cuánto valen. Mientras no se usa, está fuera, delante. */
 function marcoDelTipo(estado: EstadoDeLaFila): Solido {
   const { lectura } = estado;
   const numero = lectura === null ? null : leer(estado, lectura);
@@ -337,12 +337,12 @@ function marcoDelTipo(estado: EstadoDeLaFila): Solido {
     forma: 'hoja',
     en:
       lectura === null
-        ? [FUERA_X + 1.2, 0, zDe(1016)]
-        : [xDe(lectura) + 1.5 * PASO, MESA + TARJETA.alto + 0.35, zDe(lectura)],
+        ? [2 * PASO, 0, zDe(1024) + 2.2]
+        : [xDe(lectura) + 1.5 * PASO, MESA + TARJETA.alto + 0.02, zDe(lectura)],
     grosor: 0.04,
     material: 'papel',
     luz: lectura === null ? 0 : 0.35,
-    aparte: [0, 1.7, 0],
+    aparte: [0, 0.6, 0],
     turno: TURNOS.cartelas,
     hoja: {
       contorno: [
@@ -384,7 +384,7 @@ function tarjeta({ id, pieza, direccion, valor }: Casilla, { lectura, abierta }:
     material: 'papel',
     tono: pieza === 'relleno' ? -0.4 : 0.2,
     luz: leida || suya ? 1 : 0.15,
-    aparte: [0, 1.5, 0],
+    aparte: [0, 0.5, 0],
     turno: TURNOS.bytes,
     impresos: [{ texto: enHexadecimal(valor), en: [0, 0], cuerpo: 0.5, letra: 'codigo' }],
   };
@@ -392,7 +392,7 @@ function tarjeta({ id, pieza, direccion, valor }: Casilla, { lectura, abierta }:
 
 export const montaje = (estado: EstadoDeLaFila): Montaje => ({
   metros: 1e-2,
-  pose: { mira: [0, 0.6, 0.2], distancia: 21, grados: -16, altura: 48 },
+  pose: { mira: [-0.9, 0.5, 0.5], distancia: 26, grados: -10, altura: 50 },
   solidos: [
     ...FIJOS,
     ...casillas(estado.orden).map((una) => tarjeta(una, estado)),

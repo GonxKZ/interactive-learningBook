@@ -119,7 +119,7 @@ function bandeja(estado: EstadoDelReparto, byte: number, valor: number): readonl
   const pieza = byte === 0 ? 'primer-byte' : 'byte-que-sigue';
   const marca = marcaDe(bytes, byte);
   const centro = (byte - (bytes - 1) / 2) * ENTRE_BYTES;
-  const abajo = { aparte: [0, 0.9, 1.2], turno: TURNOS.bandejas } as const;
+  const abajo = { aparte: [0, 0.35, 0.4], turno: TURNOS.bandejas } as const;
   return [
     {
       id: `bandeja-${byte}`,
@@ -138,7 +138,7 @@ function bandeja(estado: EstadoDelReparto, byte: number, valor: number): readonl
       mide: [TARJETA.ancho, TARJETA.alto, TARJETA.fondo],
       material: 'papel',
       tono: -0.45,
-      aparte: [0, 2.3, 1.2],
+      aparte: [0, 1.1, 0.4],
       turno: TURNOS.marcas,
       impresos: letrero(cifra),
     })),
@@ -183,7 +183,7 @@ function tarjetaDelBit(bit: Bit, { bytes, repartido }: EstadoDelReparto): Solido
     material: 'papel',
     tono: bit.sobra ? -0.1 : 0.3,
     luz: bit.valor === 1 ? 1 : 0.12,
-    aparte: [0, repartido ? 3.6 : 1.8, repartido ? 1.2 : 0],
+    aparte: repartido ? [0, 1.9, 0.4] : [0, 1.75, 0],
     turno: TURNOS.bits,
     impresos: letrero(String(bit.valor)),
   };
@@ -253,18 +253,40 @@ function reglaDelTamano(estado: EstadoDelReparto, x: number): readonly Solido[] 
   ];
 }
 
+const CARA = 0x1_f600;
+/** La cara sonriente va recortada en papel: impresa en un solo color sería un disco negro. */
+const CARA_DE_PAPEL: readonly Solido[] = (
+  [
+    ['cara', [0, 0], [2.2, 0.14, 2.2], -0.25],
+    ['ojo-izquierdo', [-0.42, -0.3], [0.26, 0.2, 0.42], -1],
+    ['ojo-derecho', [0.42, -0.3], [0.26, 0.2, 0.42], -1],
+    ['boca', [0, 0.38], [1.15, 0.2, 0.52], -1],
+  ] as const
+).map(([id, [x, z], mide, tono]) => ({
+  id,
+  pieza: 'caracter',
+  forma: 'cilindro',
+  en: [-6 + x, MESA + 0.1, Z.caracter + 0.2 + z],
+  mide,
+  material: id === 'cara' ? 'papel' : 'carton',
+  tono,
+  aparte: [0, 1.6, 0],
+  turno: TURNOS.caracter,
+}));
+
 const comoPunto = (codigo: number): string => `U+${codigo.toString(16).toUpperCase().padStart(4, '0')}`;
 
 export function montaje(estado: EstadoDelReparto): Montaje {
   const { codigo, bytes } = estado;
   const ancho = Math.max(bytes * ENTRE_BYTES, 17) + 1;
   const valores = bytesDe(estado);
+  const bits = reparto(estado);
   const arriba = { material: 'papel', aparte: [0, 1.6, 0], turno: TURNOS.caracter } as const;
   return {
     metros: 1e-2,
     pose: {
       mira: [0, 0.4, -0.8],
-      distancia: Math.max(26, ancho * 1.32),
+      distancia: Math.max(31, ancho * 1.4),
       grados: 0,
       altura: 56,
     },
@@ -279,8 +301,9 @@ export function montaje(estado: EstadoDelReparto): Montaje {
         ...arriba,
         tono: 0.4,
         luz: 0.5,
-        impresos: [{ texto: String.fromCodePoint(codigo), en: [0, 0], cuerpo: 2 }],
+        impresos: codigo === CARA ? [] : [{ texto: String.fromCodePoint(codigo), en: [0, 0], cuerpo: 2 }],
       },
+      ...(codigo === CARA ? CARA_DE_PAPEL : []),
       {
         id: 'punto',
         pieza: 'punto',
@@ -301,10 +324,17 @@ export function montaje(estado: EstadoDelReparto): Montaje {
         mide: [plantillaDe(bytes).huecos * PASO + bytes * 0.6 + 0.3, 0.1, 1.5],
         material: 'papel',
         tono: -0.3,
-        aparte: [0, 0.7, 0],
+        aparte: [0, 0.35, 0],
         turno: TURNOS.bandejas,
+        // Al irse las tarjetas queda escrito lo que había en cada sitio.
+        impresos: bits.map((bit): Impreso => ({
+          texto: String(bit.valor),
+          en: [xEnLaTira(bit, bytes), 0],
+          cuerpo: 0.5,
+          letra: 'codigo',
+        })),
       },
-      ...reparto(estado).map((bit) => tarjetaDelBit(bit, estado)),
+      ...bits.map((bit) => tarjetaDelBit(bit, estado)),
       ...hilos(estado),
       ...valores.flatMap((valor, byte) => bandeja(estado, byte, valor)),
     ],

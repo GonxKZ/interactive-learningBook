@@ -35,7 +35,7 @@ Un asignador no tiene cuerpo, así que todo es papel (`papel` para los datos, `c
 
 ## Medidas
 
-**1.440 px** (doble página, 1.200 px útiles). Programa al borde izquierdo, 208 px. Tiras a la derecha, 968 px, cruzando el lomo: con 2048 bytes, 0,47 px por byte; con 4096, dos filas de 2048. Cada tira mide 72 px de alto, con su nombre y su cuenta encima (24 px) y 16 px de separación: los cinco caben en 560 px. Una tira desplegada ocupa el ancho entero, con 1024 bytes a 1,17 px por byte y 160 px de alto, y las cabeceras de 8 bytes se ven y se tocan.
+**1440 px** (doble página, 1200 px útiles). Programa al borde izquierdo, 208 px. Tiras a la derecha, 968 px, cruzando el lomo: con 2048 bytes, 0,47 px por byte; con 4096, dos filas de 2048. Cada tira mide 72 px de alto, con su nombre y su cuenta encima (24 px) y 16 px de separación: los cinco caben en 560 px. Una tira desplegada ocupa el ancho entero, con 1024 bytes a 1,17 px por byte y 160 px de alto, y las cabeceras de 8 bytes se ven y se tocan.
 
 **320 px** (una página, 288 px útiles). El programa se convierte en una sola línea con la orden de ahora, y al tocarla se despliega. Las tiras se pliegan en acordeón, en filas de 512 bytes (0,56 px por byte), cuatro filas de 20 px cada una. Se enseña una, con las otras cuatro reducidas a su barra de cuentas, y se cambia de una a otra tocando su barra o con las flechas. Una pieza de menos de 12 px no se toca directamente: al acercar el dedo se abre una franja ampliada de 128 bytes.
 

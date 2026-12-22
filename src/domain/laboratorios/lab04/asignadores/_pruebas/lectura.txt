@@ -70,6 +70,7 @@ Detrás de `c`, y por eso la arena ha llegado hasta el byte 534. No apunta dónd
       Pide 40 bytes seguidos y apunta en `e` dónde están.
 [arena] Arena: Ocupados 40 de 1024 bytes, el 4 %
   Un puntero marca hasta dónde se ha entregado. Pedir es moverlo y liberar un bloque suelto no hace nada: se vacía entera, llevando el puntero al principio.
+  Fuente: 04-paper-1988-hanson-arena-1990, p. 1
   · Lo que pidió el programa: 40 bytes
   · De más dentro de los bloques: 0 bytes, cabeceras y redondeos
   · Fuera de los bloques y sin poder usarse: 0 bytes
@@ -84,6 +85,7 @@ Detrás de `c`, y por eso la arena ha llegado hasta el byte 534. No apunta dónd
       Lo que queda por entregar. El próximo bloque saldrá del principio.
     [arena/puntero] El puntero: En el byte 40
       Es lo único que la arena tiene que recordar. Todo lo que queda a su izquierda está entregado; todo lo de la derecha, libre.
+      Fuente: 04-paper-1988-hanson-arena-1990, p. 1
       → apunta arena/hueco/40. De aquí saldrá el próximo bloque.
 
 ## un-hueco-que-no-sirve: Sobra sitio y no cabe
@@ -171,6 +173,7 @@ No. Hay 384 bytes libres, pero repartidos en tres huecos, y en el mayor caben 12
       Pide 300 bytes seguidos y apunta en `h` dónde están.
 [lista] El primer hueco que sirva: Ocupados 640 de 1024 bytes, el 63 %
   Los huecos están apuntados y cada bloque lleva delante una cabecera con su tamaño, que es lo que permite encontrar a sus vecinos al liberarlo.
+  Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
   · Lo que pidió el programa: 592 bytes
   · De más dentro de los bloques: 32 bytes, cabeceras y redondeos
   · Fuera de los bloques y sin poder usarse: 16 bytes
@@ -187,6 +190,7 @@ No. Hay 384 bytes libres, pero repartidos en tres huecos, y en el mayor caben 12
       Ocupa los bytes 136 a 263. El programa tiene un puntero al 144 y cuenta con 120 bytes.
         [lista/bloque/b/cabecera] Cabecera de `b`: 8 bytes: el trozo mide 128
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/b/datos] Datos de `b`: 120 bytes, desde el byte 144
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [lista/hueco/264] Hueco del byte 264: 128 bytes libres
@@ -196,6 +200,7 @@ No. Hay 384 bytes libres, pero repartidos en tres huecos, y en el mayor caben 12
       Ocupa los bytes 392 a 519. El programa tiene un puntero al 400 y cuenta con 120 bytes.
         [lista/bloque/d/cabecera] Cabecera de `d`: 8 bytes: el trozo mide 128
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/d/datos] Datos de `d`: 120 bytes, desde el byte 400
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [lista/hueco/520] Hueco del byte 520: 128 bytes libres
@@ -204,12 +209,14 @@ No. Hay 384 bytes libres, pero repartidos en tres huecos, y en el mayor caben 12
       Ocupa los bytes 648 a 775. El programa tiene un puntero al 656 y cuenta con 120 bytes.
         [lista/bloque/f/cabecera] Cabecera de `f`: 8 bytes: el trozo mide 128
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/f/datos] Datos de `f`: 120 bytes, desde el byte 656
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [lista/bloque/g] `g`: 232 bytes pedidos, 240 ocupados
       Ocupa los bytes 776 a 1015. El programa tiene un puntero al 784 y cuenta con 232 bytes.
         [lista/bloque/g/cabecera] Cabecera de `g`: 8 bytes: el trozo mide 240
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/g/datos] Datos de `g`: 232 bytes, desde el byte 784
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [lista/gestion/1016] Orilla del terreno, byte 1016: 8 bytes: bytes 1016 a 1023
@@ -299,6 +306,7 @@ Los dos tienen los mismos bytes libres, pero al que no junta le quedan en trozos
       Pide 300 bytes seguidos y apunta en `h` dónde están.
 [lista] El primer hueco que sirva: Ocupados 960 de 1024 bytes, el 94 %
   Los huecos están apuntados y cada bloque lleva delante una cabecera con su tamaño, que es lo que permite encontrar a sus vecinos al liberarlo.
+  Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
   · Lo que pidió el programa: 892 bytes
   · De más dentro de los bloques: 52 bytes, cabeceras y redondeos
   · Fuera de los bloques y sin poder usarse: 16 bytes
@@ -312,34 +320,40 @@ Los dos tienen los mismos bytes libres, pero al que no junta le quedan en trozos
       Ocupa los bytes 8 a 135. El programa tiene un puntero al 16 y cuenta con 120 bytes.
         [lista/bloque/a/cabecera] Cabecera de `a`: 8 bytes: el trozo mide 128
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/a/datos] Datos de `a`: 120 bytes, desde el byte 16
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [lista/bloque/h] `h`: 300 bytes pedidos, 320 ocupados
       Ocupa los bytes 136 a 455. El programa tiene un puntero al 144 y cuenta con 300 bytes.
         [lista/bloque/h/cabecera] Cabecera de `h`: 8 bytes: el trozo mide 320
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/h/datos] Datos de `h`: 300 bytes, desde el byte 144
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
         [lista/bloque/h/sobra] Lo que le sobra a `h`: 12 bytes
           El programa no los pidió y no debe escribir aquí, y mientras el bloque esté vivo tampoco los puede usar nadie más. Es la fragmentación interna.
+          Fuente: 04-paper-1995-wilson-alloc-1995, §2.1, p. 8
     [lista/hueco/456] Hueco del byte 456: 64 bytes libres
       Libre. Guarda dentro su tamaño, otra vez al final, y los enlaces con los huecos anterior y siguiente: por eso ningún trozo puede medir menos de 32 bytes.
     [lista/bloque/e] `e`: 120 bytes pedidos, 128 ocupados
       Ocupa los bytes 520 a 647. El programa tiene un puntero al 528 y cuenta con 120 bytes.
         [lista/bloque/e/cabecera] Cabecera de `e`: 8 bytes: el trozo mide 128
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/e/datos] Datos de `e`: 120 bytes, desde el byte 528
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [lista/bloque/f] `f`: 120 bytes pedidos, 128 ocupados
       Ocupa los bytes 648 a 775. El programa tiene un puntero al 656 y cuenta con 120 bytes.
         [lista/bloque/f/cabecera] Cabecera de `f`: 8 bytes: el trozo mide 128
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/f/datos] Datos de `f`: 120 bytes, desde el byte 656
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [lista/bloque/g] `g`: 232 bytes pedidos, 240 ocupados
       Ocupa los bytes 776 a 1015. El programa tiene un puntero al 784 y cuenta con 232 bytes.
         [lista/bloque/g/cabecera] Cabecera de `g`: 8 bytes: el trozo mide 240
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/g/datos] Datos de `g`: 232 bytes, desde el byte 784
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [lista/gestion/1016] Orilla del terreno, byte 1016: 8 bytes: bytes 1016 a 1023
@@ -423,6 +437,7 @@ Los dos tienen los mismos bytes libres, pero al que no junta le quedan en trozos
       Pide 300 bytes seguidos y apunta en `h` dónde están.
 [lista] El primer hueco que sirva, sin juntar: Ocupados 640 de 1024 bytes, el 63 %
   Los huecos están apuntados y cada bloque lleva delante una cabecera con su tamaño, que es lo que permite encontrar a sus vecinos al liberarlo.
+  Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
   · Lo que pidió el programa: 592 bytes
   · De más dentro de los bloques: 32 bytes, cabeceras y redondeos
   · Fuera de los bloques y sin poder usarse: 16 bytes
@@ -436,6 +451,7 @@ Los dos tienen los mismos bytes libres, pero al que no junta le quedan en trozos
       Ocupa los bytes 8 a 135. El programa tiene un puntero al 16 y cuenta con 120 bytes.
         [lista/bloque/a/cabecera] Cabecera de `a`: 8 bytes: el trozo mide 128
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/a/datos] Datos de `a`: 120 bytes, desde el byte 16
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [lista/hueco/136] Hueco del byte 136: 128 bytes libres
@@ -450,18 +466,21 @@ Los dos tienen los mismos bytes libres, pero al que no junta le quedan en trozos
       Ocupa los bytes 520 a 647. El programa tiene un puntero al 528 y cuenta con 120 bytes.
         [lista/bloque/e/cabecera] Cabecera de `e`: 8 bytes: el trozo mide 128
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/e/datos] Datos de `e`: 120 bytes, desde el byte 528
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [lista/bloque/f] `f`: 120 bytes pedidos, 128 ocupados
       Ocupa los bytes 648 a 775. El programa tiene un puntero al 656 y cuenta con 120 bytes.
         [lista/bloque/f/cabecera] Cabecera de `f`: 8 bytes: el trozo mide 128
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/f/datos] Datos de `f`: 120 bytes, desde el byte 656
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [lista/bloque/g] `g`: 232 bytes pedidos, 240 ocupados
       Ocupa los bytes 776 a 1015. El programa tiene un puntero al 784 y cuenta con 232 bytes.
         [lista/bloque/g/cabecera] Cabecera de `g`: 8 bytes: el trozo mide 240
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/g/datos] Datos de `g`: 232 bytes, desde el byte 784
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [lista/gestion/1016] Orilla del terreno, byte 1016: 8 bytes: bytes 1016 a 1023
@@ -631,6 +650,7 @@ No. `b` salió del mismo corte que `a`, y `c` del mismo que `d`, así que no son
       Pide 200 bytes seguidos y apunta en `g` dónde están.
 [buddy] Parejas: Ocupados 896 de 1024 bytes, el 88 %
   Todos los bloques miden una potencia de dos. Uno grande se parte por la mitad las veces que haga falta, y al liberar solo se puede juntar con la mitad de la que salió.
+  Fuente: 04-paper-1995-wilson-alloc-1995, §3.7, p. 38
   · Lo que pidió el programa: 800 bytes
   · De más dentro de los bloques: 96 bytes, cabeceras y redondeos
   · Fuera de los bloques y sin poder usarse: 0 bytes
@@ -644,6 +664,7 @@ No. `b` salió del mismo corte que `a`, y `c` del mismo que `d`, así que no son
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
         [buddy/bloque/g/sobra] Lo que le sobra a `g`: 56 bytes
           El programa no los pidió y no debe escribir aquí, y mientras el bloque esté vivo tampoco los puede usar nadie más. Es la fragmentación interna.
+          Fuente: 04-paper-1995-wilson-alloc-1995, §2.1, p. 8
     [buddy/hueco/256] Hueco del byte 256: 128 bytes libres
       Libre. Atiende peticiones de hasta su tamaño, y si son mucho más pequeñas se partirá otra vez.
       → necesita buddy/bloque/d. Es su pareja: solo juntos pueden volver a ser un bloque de 256.
@@ -654,6 +675,7 @@ No. `b` salió del mismo corte que `a`, y `c` del mismo que `d`, así que no son
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
         [buddy/bloque/d/sobra] Lo que le sobra a `d`: 28 bytes
           El programa no los pidió y no debe escribir aquí, y mientras el bloque esté vivo tampoco los puede usar nadie más. Es la fragmentación interna.
+          Fuente: 04-paper-1995-wilson-alloc-1995, §2.1, p. 8
     [buddy/bloque/e] `e`: 500 bytes pedidos, 512 ocupados
       Ocupa los bytes 512 a 1023. El programa tiene un puntero al 512 y cuenta con 500 bytes.
       → necesita buddy/bloque/g. Es su pareja, que está partida: solo juntos pueden volver a ser un bloque de 1024.
@@ -661,6 +683,7 @@ No. `b` salió del mismo corte que `a`, y `c` del mismo que `d`, así que no son
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
         [buddy/bloque/e/sobra] Lo que le sobra a `e`: 12 bytes
           El programa no los pidió y no debe escribir aquí, y mientras el bloque esté vivo tampoco los puede usar nadie más. Es la fragmentación interna.
+          Fuente: 04-paper-1995-wilson-alloc-1995, §2.1, p. 8
 
 ## objetos-que-se-repiten: Objetos que se quedan hechos
 El programa crea y destruye objetos `inodo` sin parar. Cuenta cuántas veces hay que construir uno.
@@ -759,6 +782,7 @@ Los 3 que caben en una página, y se construyen todos al cortarla. Al liberar un
       Pide 320 bytes seguidos y apunta en `f` dónde están. Son para un objeto `inodo`.
 [slab] Slab: Ocupados 1024 de 4096 bytes, el 25 %
   Cada clase de objeto tiene su caché, hecha de páginas cortadas en objetos iguales. Un objeto liberado se queda construido, listo para el siguiente que lo pida.
+  Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
   · Lo que pidió el programa: 960 bytes
   · De más dentro de los bloques: 0 bytes, cabeceras y redondeos
   · Fuera de los bloques y sin poder usarse: 64 bytes
@@ -768,6 +792,7 @@ Los 3 que caben en una página, y se construyen todos al cortarla. Al liberar un
   · Objetos construidos: 3, desde el principio
     [slab/pagina/0] Slab de la página 0: 3 de 3 objetos en uso
       Una página cortada en 3 objetos de 320 bytes, con 32 bytes de cuentas al final. Mientras quede uno en uso, la página es de su caché.
+      Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
       → alimenta slab/cache/inodo-de-320-bytes. Sus objetos son de la caché `inodo` de 320 bytes.
         [slab/bloque/d] `d`: 320 bytes pedidos, 320 ocupados
           Ocupa los bytes 0 a 319. El programa tiene un puntero al 0 y cuenta con 320 bytes.
@@ -787,18 +812,22 @@ Los 3 que caben en una página, y se construyen todos al cortarla. Al liberar un
           Aquí apunta el slab cuál es su primer objeto libre y cuántos tiene en uso. Al estar siempre al final de la página, se encuentran sin buscar.
     [slab/pagina/1] Página 1: Sin dueño
       Cualquier caché que se quede sin objetos libres puede tomarla.
+      Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
         [slab/hueco/1024] Hueco del byte 1024: 1024 bytes libres
           Una página que no es de ninguna caché. Se la quedará la primera que se quede sin objetos.
     [slab/pagina/2] Página 2: Sin dueño
       Cualquier caché que se quede sin objetos libres puede tomarla.
+      Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
         [slab/hueco/2048] Hueco del byte 2048: 1024 bytes libres
           Una página que no es de ninguna caché. Se la quedará la primera que se quede sin objetos.
     [slab/pagina/3] Página 3: Sin dueño
       Cualquier caché que se quede sin objetos libres puede tomarla.
+      Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
         [slab/hueco/3072] Hueco del byte 3072: 1024 bytes libres
           Una página que no es de ninguna caché. Se la quedará la primera que se quede sin objetos.
     [slab/cache/inodo-de-320-bytes] Caché `inodo` de 320 bytes: 3 objetos en uso y 0 sin usar, en 1 slab
       Todos sus objetos son iguales y ya están construidos: pedir uno es sacarlo de la lista de libres.
+      Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
 
 ## un-solo-objeto-la-retiene: Un solo objeto retiene la página
 Cada página tiene tres objetos. El programa libera dos de cada tres y luego pide algo de otro tamaño.
@@ -886,6 +915,7 @@ No. Los ocho objetos libres siguen siendo de la caché `mensaje`, y una página 
       Pide 320 bytes seguidos y apunta en `n` dónde están. Son para un objeto `inodo`.
 [slab] Slab: Ocupados 1088 de 2048 bytes, el 53 %
   Cada clase de objeto tiene su caché, hecha de páginas cortadas en objetos iguales. Un objeto liberado se queda construido, listo para el siguiente que lo pida.
+  Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
   · Lo que pidió el programa: 800 bytes
   · De más dentro de los bloques: 0 bytes, cabeceras y redondeos
   · Fuera de los bloques y sin poder usarse: 288 bytes
@@ -895,6 +925,7 @@ No. Los ocho objetos libres siguen siendo de la caché `mensaje`, y una página 
   · Objetos construidos: 13, desde el principio
     [slab/pagina/0] Slab de la página 0: 1 de 1 objeto en uso
       Una página cortada en 1 objeto de 320 bytes, con 32 bytes de cuentas al final. Mientras quede uno en uso, la página es de su caché.
+      Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
       → alimenta slab/cache/inodo-de-320-bytes. Sus objetos son de la caché `inodo` de 320 bytes.
         [slab/bloque/n] `n`: 320 bytes pedidos, 320 ocupados
           Ocupa los bytes 0 a 319. El programa tiene un puntero al 0 y cuenta con 320 bytes.
@@ -906,6 +937,7 @@ No. Los ocho objetos libres siguen siendo de la caché `mensaje`, y una página 
           Aquí apunta el slab cuál es su primer objeto libre y cuántos tiene en uso. Al estar siempre al final de la página, se encuentran sin buscar.
     [slab/pagina/1] Slab de la página 1: 1 de 3 objetos en uso
       Una página cortada en 3 objetos de 160 bytes, con 32 bytes de cuentas al final. Mientras quede uno en uso, la página es de su caché.
+      Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
       → alimenta slab/cache/mensaje-de-160-bytes. Sus objetos son de la caché `mensaje` de 160 bytes.
         [slab/bloque/d] `d`: 160 bytes pedidos, 160 ocupados
           Ocupa los bytes 512 a 671. El programa tiene un puntero al 512 y cuenta con 160 bytes.
@@ -920,6 +952,7 @@ No. Los ocho objetos libres siguen siendo de la caché `mensaje`, y una página 
           Aquí apunta el slab cuál es su primer objeto libre y cuántos tiene en uso. Al estar siempre al final de la página, se encuentran sin buscar.
     [slab/pagina/2] Slab de la página 2: 1 de 3 objetos en uso
       Una página cortada en 3 objetos de 160 bytes, con 32 bytes de cuentas al final. Mientras quede uno en uso, la página es de su caché.
+      Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
       → alimenta slab/cache/mensaje-de-160-bytes. Sus objetos son de la caché `mensaje` de 160 bytes.
         [slab/bloque/g] `g`: 160 bytes pedidos, 160 ocupados
           Ocupa los bytes 1024 a 1183. El programa tiene un puntero al 1024 y cuenta con 160 bytes.
@@ -934,6 +967,7 @@ No. Los ocho objetos libres siguen siendo de la caché `mensaje`, y una página 
           Aquí apunta el slab cuál es su primer objeto libre y cuántos tiene en uso. Al estar siempre al final de la página, se encuentran sin buscar.
     [slab/pagina/3] Slab de la página 3: 1 de 3 objetos en uso
       Una página cortada en 3 objetos de 160 bytes, con 32 bytes de cuentas al final. Mientras quede uno en uso, la página es de su caché.
+      Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
       → alimenta slab/cache/mensaje-de-160-bytes. Sus objetos son de la caché `mensaje` de 160 bytes.
         [slab/bloque/j] `j`: 160 bytes pedidos, 160 ocupados
           Ocupa los bytes 1536 a 1695. El programa tiene un puntero al 1536 y cuenta con 160 bytes.
@@ -948,8 +982,10 @@ No. Los ocho objetos libres siguen siendo de la caché `mensaje`, y una página 
           Aquí apunta el slab cuál es su primer objeto libre y cuántos tiene en uso. Al estar siempre al final de la página, se encuentran sin buscar.
     [slab/cache/mensaje-de-160-bytes] Caché `mensaje` de 160 bytes: 3 objetos en uso y 6 sin usar, en 3 slabs
       Todos sus objetos son iguales y ya están construidos: pedir uno es sacarlo de la lista de libres.
+      Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
     [slab/cache/inodo-de-320-bytes] Caché `inodo` de 320 bytes: 1 objeto en uso y 0 sin usar, en 1 slab
       Todos sus objetos son iguales y ya están construidos: pedir uno es sacarlo de la lista de libres.
+      Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
 
 ## el-primero-que-sirva: Coger el primero o buscar el más justo
 Los dos tienen los mismos tres huecos. Uno se queda con el primero que sirva; el otro los mira todos y elige el más ajustado.
@@ -1016,6 +1052,7 @@ Solo en el que busca el más justo, que puso `e` en el byte 360, en un hueco de 
       Pide 168 bytes seguidos y apunta en `f` dónde están.
 [lista] El primer hueco que sirva: Ocupados 288 de 512 bytes, el 56 %
   Los huecos están apuntados y cada bloque lleva delante una cabecera con su tamaño, que es lo que permite encontrar a sus vecinos al liberarlo.
+  Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
   · Lo que pidió el programa: 248 bytes
   · De más dentro de los bloques: 24 bytes, cabeceras y redondeos
   · Fuera de los bloques y sin poder usarse: 16 bytes
@@ -1032,12 +1069,14 @@ Solo en el que busca el más justo, que puso `e` en el byte 360, en un hueco de 
       Ocupa los bytes 56 a 103. El programa tiene un puntero al 64 y cuenta con 40 bytes.
         [lista/bloque/b/cabecera] Cabecera de `b`: 8 bytes: el trozo mide 48
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/b/datos] Datos de `b`: 40 bytes, desde el byte 64
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [lista/bloque/e] `e`: 136 bytes pedidos, 144 ocupados
       Ocupa los bytes 104 a 247. El programa tiene un puntero al 112 y cuenta con 136 bytes.
         [lista/bloque/e/cabecera] Cabecera de `e`: 8 bytes: el trozo mide 144
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/e/datos] Datos de `e`: 136 bytes, desde el byte 112
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [lista/hueco/248] Hueco del byte 248: 32 bytes libres
@@ -1047,6 +1086,7 @@ Solo en el que busca el más justo, que puso `e` en el byte 360, en un hueco de 
       Ocupa los bytes 280 a 359. El programa tiene un puntero al 288 y cuenta con 72 bytes.
         [lista/bloque/d/cabecera] Cabecera de `d`: 8 bytes: el trozo mide 80
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/d/datos] Datos de `d`: 72 bytes, desde el byte 288
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [lista/hueco/360] Hueco del byte 360: 144 bytes libres
@@ -1107,6 +1147,7 @@ Solo en el que busca el más justo, que puso `e` en el byte 360, en un hueco de 
       Pide 168 bytes seguidos y apunta en `f` dónde están.
 [lista] El hueco más justo: Ocupados 464 de 512 bytes, el 91 %
   Los huecos están apuntados y cada bloque lleva delante una cabecera con su tamaño, que es lo que permite encontrar a sus vecinos al liberarlo.
+  Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
   · Lo que pidió el programa: 416 bytes
   · De más dentro de los bloques: 32 bytes, cabeceras y redondeos
   · Fuera de los bloques y sin poder usarse: 16 bytes
@@ -1122,24 +1163,28 @@ Solo en el que busca el más justo, que puso `e` en el byte 360, en un hueco de 
       Ocupa los bytes 56 a 103. El programa tiene un puntero al 64 y cuenta con 40 bytes.
         [lista/bloque/b/cabecera] Cabecera de `b`: 8 bytes: el trozo mide 48
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/b/datos] Datos de `b`: 40 bytes, desde el byte 64
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [lista/bloque/f] `f`: 168 bytes pedidos, 176 ocupados
       Ocupa los bytes 104 a 279. El programa tiene un puntero al 112 y cuenta con 168 bytes.
         [lista/bloque/f/cabecera] Cabecera de `f`: 8 bytes: el trozo mide 176
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/f/datos] Datos de `f`: 168 bytes, desde el byte 112
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [lista/bloque/d] `d`: 72 bytes pedidos, 80 ocupados
       Ocupa los bytes 280 a 359. El programa tiene un puntero al 288 y cuenta con 72 bytes.
         [lista/bloque/d/cabecera] Cabecera de `d`: 8 bytes: el trozo mide 80
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/d/datos] Datos de `d`: 72 bytes, desde el byte 288
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [lista/bloque/e] `e`: 136 bytes pedidos, 144 ocupados
       Ocupa los bytes 360 a 503. El programa tiene un puntero al 368 y cuenta con 136 bytes.
         [lista/bloque/e/cabecera] Cabecera de `e`: 8 bytes: el trozo mide 144
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/e/datos] Datos de `e`: 136 bytes, desde el byte 368
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [lista/gestion/504] Orilla del terreno, byte 504: 8 bytes: bytes 504 a 511
@@ -1229,6 +1274,7 @@ Esta vez gana el que coge el primero. Eligiendo siempre lo más ajustado, al otr
       Pide 72 bytes seguidos y apunta en `g` dónde están.
 [lista] El primer hueco que sirva: Ocupados 432 de 512 bytes, el 84 %
   Los huecos están apuntados y cada bloque lleva delante una cabecera con su tamaño, que es lo que permite encontrar a sus vecinos al liberarlo.
+  Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
   · Lo que pidió el programa: 360 bytes
   · De más dentro de los bloques: 56 bytes, cabeceras y redondeos
   · Fuera de los bloques y sin poder usarse: 16 bytes
@@ -1245,32 +1291,38 @@ Esta vez gana el que coge el primero. Eligiendo siempre lo más ajustado, al otr
       Ocupa los bytes 56 a 103. El programa tiene un puntero al 64 y cuenta con 40 bytes.
         [lista/bloque/b/cabecera] Cabecera de `b`: 8 bytes: el trozo mide 48
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/b/datos] Datos de `b`: 40 bytes, desde el byte 64
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [lista/bloque/e] `e`: 72 bytes pedidos, 80 ocupados
       Ocupa los bytes 104 a 183. El programa tiene un puntero al 112 y cuenta con 72 bytes.
         [lista/bloque/e/cabecera] Cabecera de `e`: 8 bytes: el trozo mide 80
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/e/datos] Datos de `e`: 72 bytes, desde el byte 112
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [lista/bloque/g] `g`: 72 bytes pedidos, 96 ocupados
       Ocupa los bytes 184 a 279. El programa tiene un puntero al 192 y cuenta con 72 bytes.
         [lista/bloque/g/cabecera] Cabecera de `g`: 8 bytes: el trozo mide 96
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/g/datos] Datos de `g`: 72 bytes, desde el byte 192
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
         [lista/bloque/g/sobra] Lo que le sobra a `g`: 16 bytes
           El programa no los pidió y no debe escribir aquí, y mientras el bloque esté vivo tampoco los puede usar nadie más. Es la fragmentación interna.
+          Fuente: 04-paper-1995-wilson-alloc-1995, §2.1, p. 8
     [lista/bloque/d] `d`: 72 bytes pedidos, 80 ocupados
       Ocupa los bytes 280 a 359. El programa tiene un puntero al 288 y cuenta con 72 bytes.
         [lista/bloque/d/cabecera] Cabecera de `d`: 8 bytes: el trozo mide 80
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/d/datos] Datos de `d`: 72 bytes, desde el byte 288
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [lista/bloque/f] `f`: 104 bytes pedidos, 112 ocupados
       Ocupa los bytes 360 a 471. El programa tiene un puntero al 368 y cuenta con 104 bytes.
         [lista/bloque/f/cabecera] Cabecera de `f`: 8 bytes: el trozo mide 112
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/f/datos] Datos de `f`: 104 bytes, desde el byte 368
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [lista/hueco/472] Hueco del byte 472: 32 bytes libres
@@ -1359,6 +1411,7 @@ Esta vez gana el que coge el primero. Eligiendo siempre lo más ajustado, al otr
       Pide 72 bytes seguidos y apunta en `g` dónde están.
 [lista] El hueco más justo: Ocupados 336 de 512 bytes, el 66 %
   Los huecos están apuntados y cada bloque lleva delante una cabecera con su tamaño, que es lo que permite encontrar a sus vecinos al liberarlo.
+  Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
   · Lo que pidió el programa: 288 bytes
   · De más dentro de los bloques: 32 bytes, cabeceras y redondeos
   · Fuera de los bloques y sin poder usarse: 16 bytes
@@ -1375,12 +1428,14 @@ Esta vez gana el que coge el primero. Eligiendo siempre lo más ajustado, al otr
       Ocupa los bytes 56 a 103. El programa tiene un puntero al 64 y cuenta con 40 bytes.
         [lista/bloque/b/cabecera] Cabecera de `b`: 8 bytes: el trozo mide 48
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/b/datos] Datos de `b`: 40 bytes, desde el byte 64
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [lista/bloque/f] `f`: 104 bytes pedidos, 112 ocupados
       Ocupa los bytes 104 a 215. El programa tiene un puntero al 112 y cuenta con 104 bytes.
         [lista/bloque/f/cabecera] Cabecera de `f`: 8 bytes: el trozo mide 112
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/f/datos] Datos de `f`: 104 bytes, desde el byte 112
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [lista/hueco/216] Hueco del byte 216: 64 bytes libres
@@ -1390,12 +1445,14 @@ Esta vez gana el que coge el primero. Eligiendo siempre lo más ajustado, al otr
       Ocupa los bytes 280 a 359. El programa tiene un puntero al 288 y cuenta con 72 bytes.
         [lista/bloque/d/cabecera] Cabecera de `d`: 8 bytes: el trozo mide 80
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/d/datos] Datos de `d`: 72 bytes, desde el byte 288
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [lista/bloque/e] `e`: 72 bytes pedidos, 80 ocupados
       Ocupa los bytes 360 a 439. El programa tiene un puntero al 368 y cuenta con 72 bytes.
         [lista/bloque/e/cabecera] Cabecera de `e`: 8 bytes: el trozo mide 80
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/e/datos] Datos de `e`: 72 bytes, desde el byte 368
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [lista/hueco/440] Hueco del byte 440: 64 bytes libres
@@ -1610,6 +1667,7 @@ El de `c`, que fue el último en irse: `d` empieza en el byte 104, y `e` en el 5
       Pide 40 bytes seguidos y apunta en `e` dónde están.
 [glibc] El `malloc` de glibc: Ocupados 872 de 135 168 bytes, el 1 %
   Lo pequeño se guarda en una caché del hilo; lo mediano, en listas por tamaños; y lo que no hay se corta de la cima, que crece y encoge con `brk`. Un bloque muy grande va aparte, con `mmap`.
+  Fuente: 04-especificacion-2025-man3-mallopt, M_MMAP_THRESHOLD y M_TRIM_THRESHOLD
   · Lo que pidió el programa: 80 bytes
   · De más dentro de los bloques: 16 bytes, cabeceras y redondeos
   · Fuera de los bloques y sin poder usarse: 776 bytes
@@ -1626,12 +1684,14 @@ El de `c`, que fue el último en irse: `d` empieza en el byte 104, y `e` en el 5
       Ocupa los bytes 56 a 103. El programa tiene un puntero al 64 y cuenta con 40 bytes.
         [glibc/bloque/e/cabecera] Cabecera de `e`: 8 bytes: el trozo mide 48
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [glibc/bloque/e/datos] Datos de `e`: 40 bytes, desde el byte 64
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [glibc/bloque/d] `d`: 40 bytes pedidos, 48 ocupados
       Ocupa los bytes 104 a 151. El programa tiene un puntero al 112 y cuenta con 40 bytes.
         [glibc/bloque/d/cabecera] Cabecera de `d`: 8 bytes: el trozo mide 48
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [glibc/bloque/d/datos] Datos de `d`: 40 bytes, desde el byte 112
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [glibc/cache-del-hilo] Caché del hilo: 1 trozo guardado, de 48 bytes
@@ -1680,6 +1740,7 @@ Cuando es el último, `v` crece hacia la parte libre del montón y sigue en el b
       Pide que el bloque mida 400 bytes y conserve lo que tenía. Puede cambiar de sitio, y entonces la dirección anterior deja de valer.
 [glibc] El `malloc` de glibc: Ocupados 472 de 135 168 bytes, el 0 %
   Lo pequeño se guarda en una caché del hilo; lo mediano, en listas por tamaños; y lo que no hay se corta de la cima, que crece y encoge con `brk`. Un bloque muy grande va aparte, con `mmap`.
+  Fuente: 04-especificacion-2025-man3-mallopt, M_MMAP_THRESHOLD y M_TRIM_THRESHOLD
   · Lo que pidió el programa: 440 bytes
   · De más dentro de los bloques: 24 bytes, cabeceras y redondeos
   · Fuera de los bloques y sin poder usarse: 8 bytes
@@ -1694,16 +1755,19 @@ Cuando es el último, `v` crece hacia la parte libre del montón y sigue en el b
       Ocupa los bytes 8 a 55. El programa tiene un puntero al 16 y cuenta con 40 bytes.
         [glibc/bloque/n/cabecera] Cabecera de `n`: 8 bytes: el trozo mide 48
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [glibc/bloque/n/datos] Datos de `n`: 40 bytes, desde el byte 16
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [glibc/bloque/v] `v`: 400 bytes pedidos, 416 ocupados
       Ocupa los bytes 56 a 471. El programa tiene un puntero al 64 y cuenta con 400 bytes.
         [glibc/bloque/v/cabecera] Cabecera de `v`: 8 bytes: el trozo mide 416
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [glibc/bloque/v/datos] Datos de `v`: 400 bytes, desde el byte 64
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
         [glibc/bloque/v/sobra] Lo que le sobra a `v`: 8 bytes
           El programa no los pidió y no debe escribir aquí, y mientras el bloque esté vivo tampoco los puede usar nadie más. Es la fragmentación interna.
+          Fuente: 04-paper-1995-wilson-alloc-1995, §2.1, p. 8
     [glibc/cima] La cima: 134 696 bytes libres
       La parte del montón que no se ha repartido todavía. Es el único hueco que puede crecer, pidiéndole más páginas al sistema, y el único por el que `free` se las entrega.
 
@@ -1747,6 +1811,7 @@ Cuando es el último, `v` crece hacia la parte libre del montón y sigue en el b
       Pide que el bloque mida 400 bytes y conserve lo que tenía. Puede cambiar de sitio, y entonces la dirección anterior deja de valer.
 [glibc] El `malloc` de glibc: Ocupados 472 de 135 168 bytes, el 0 %
   Lo pequeño se guarda en una caché del hilo; lo mediano, en listas por tamaños; y lo que no hay se corta de la cima, que crece y encoge con `brk`. Un bloque muy grande va aparte, con `mmap`.
+  Fuente: 04-especificacion-2025-man3-mallopt, M_MMAP_THRESHOLD y M_TRIM_THRESHOLD
   · Lo que pidió el programa: 440 bytes
   · De más dentro de los bloques: 24 bytes, cabeceras y redondeos
   · Fuera de los bloques y sin poder usarse: 8 bytes
@@ -1763,16 +1828,19 @@ Cuando es el último, `v` crece hacia la parte libre del montón y sigue en el b
       Ocupa los bytes 56 a 103. El programa tiene un puntero al 64 y cuenta con 40 bytes.
         [glibc/bloque/n/cabecera] Cabecera de `n`: 8 bytes: el trozo mide 48
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [glibc/bloque/n/datos] Datos de `n`: 40 bytes, desde el byte 64
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [glibc/bloque/v] `v`: 400 bytes pedidos, 416 ocupados
       Ocupa los bytes 104 a 519. El programa tiene un puntero al 112 y cuenta con 400 bytes.
         [glibc/bloque/v/cabecera] Cabecera de `v`: 8 bytes: el trozo mide 416
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [glibc/bloque/v/datos] Datos de `v`: 400 bytes, desde el byte 112
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
         [glibc/bloque/v/sobra] Lo que le sobra a `v`: 8 bytes
           El programa no los pidió y no debe escribir aquí, y mientras el bloque esté vivo tampoco los puede usar nadie más. Es la fragmentación interna.
+          Fuente: 04-paper-1995-wilson-alloc-1995, §2.1, p. 8
     [glibc/cima] La cima: 134 648 bytes libres
       La parte del montón que no se ha repartido todavía. Es el único hueco que puede crecer, pidiéndole más páginas al sistema, y el único por el que `free` se las entrega.
 
@@ -1833,6 +1901,7 @@ Solo la primera. `a` pasaba del umbral de 128 KiB, tuvo su propia zona y desapar
       Promete que no va a volver a usar el bloque `b`.
 [glibc] El `malloc` de glibc: Ocupados 8 de 339 968 bytes, el 0 %
   Lo pequeño se guarda en una caché del hilo; lo mediano, en listas por tamaños; y lo que no hay se corta de la cima, que crece y encoge con `brk`. Un bloque muy grande va aparte, con `mmap`.
+  Fuente: 04-especificacion-2025-man3-mallopt, M_MMAP_THRESHOLD y M_TRIM_THRESHOLD
   · Lo que pidió el programa: 0 bytes
   · De más dentro de los bloques: 0 bytes, cabeceras y redondeos
   · Fuera de los bloques y sin poder usarse: 8 bytes
@@ -2059,6 +2128,7 @@ Con `z` abajo, todo lo liberado se junta con la cima; en cuanto pasa de 128 KiB,
       Promete que no va a volver a usar el bloque `h`.
 [glibc] El `malloc` de glibc: Ocupados 488 de 135 168 bytes, el 0 %
   Lo pequeño se guarda en una caché del hilo; lo mediano, en listas por tamaños; y lo que no hay se corta de la cima, que crece y encoge con `brk`. Un bloque muy grande va aparte, con `mmap`.
+  Fuente: 04-especificacion-2025-man3-mallopt, M_MMAP_THRESHOLD y M_TRIM_THRESHOLD
   · Lo que pidió el programa: 472 bytes
   · De más dentro de los bloques: 8 bytes, cabeceras y redondeos
   · Fuera de los bloques y sin poder usarse: 8 bytes
@@ -2073,6 +2143,7 @@ Con `z` abajo, todo lo liberado se junta con la cima; en cuanto pasa de 128 KiB,
       Ocupa los bytes 8 a 487. El programa tiene un puntero al 16 y cuenta con 472 bytes.
         [glibc/bloque/z/cabecera] Cabecera de `z`: 8 bytes: el trozo mide 480
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [glibc/bloque/z/datos] Datos de `z`: 472 bytes, desde el byte 16
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [glibc/cima] La cima: 134 680 bytes libres
@@ -2277,6 +2348,7 @@ Con `z` abajo, todo lo liberado se junta con la cima; en cuanto pasa de 128 KiB,
       Promete que no va a volver a usar el bloque `h`.
 [glibc] El `malloc` de glibc: Ocupados 488 de 851 968 bytes, el 0 %
   Lo pequeño se guarda en una caché del hilo; lo mediano, en listas por tamaños; y lo que no hay se corta de la cima, que crece y encoge con `brk`. Un bloque muy grande va aparte, con `mmap`.
+  Fuente: 04-especificacion-2025-man3-mallopt, M_MMAP_THRESHOLD y M_TRIM_THRESHOLD
   · Lo que pidió el programa: 472 bytes
   · De más dentro de los bloques: 8 bytes, cabeceras y redondeos
   · Fuera de los bloques y sin poder usarse: 8 bytes
@@ -2293,6 +2365,7 @@ Con `z` abajo, todo lo liberado se junta con la cima; en cuanto pasa de 128 KiB,
       Ocupa los bytes 819 336 a 819 815. El programa tiene un puntero al 819 344 y cuenta con 472 bytes.
         [glibc/bloque/z/cabecera] Cabecera de `z`: 8 bytes: el trozo mide 480
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [glibc/bloque/z/datos] Datos de `z`: 472 bytes, desde el byte 819 344
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [glibc/cima] La cima: 32 152 bytes libres
@@ -2356,6 +2429,7 @@ El montón mide 804 KiB y solo gasta 8 KiB de memoria física. `malloc_trim` rep
       Le pide a glibc que entregue al sistema todas las páginas enteras que no usa.
 [glibc] El `malloc` de glibc: Ocupados 488 de 823 296 bytes, el 0 %
   Lo pequeño se guarda en una caché del hilo; lo mediano, en listas por tamaños; y lo que no hay se corta de la cima, que crece y encoge con `brk`. Un bloque muy grande va aparte, con `mmap`.
+  Fuente: 04-especificacion-2025-man3-mallopt, M_MMAP_THRESHOLD y M_TRIM_THRESHOLD
   · Lo que pidió el programa: 472 bytes
   · De más dentro de los bloques: 8 bytes, cabeceras y redondeos
   · Fuera de los bloques y sin poder usarse: 8 bytes
@@ -2372,6 +2446,7 @@ El montón mide 804 KiB y solo gasta 8 KiB de memoria física. `malloc_trim` rep
       Ocupa los bytes 819 336 a 819 815. El programa tiene un puntero al 819 344 y cuenta con 472 bytes.
         [glibc/bloque/z/cabecera] Cabecera de `z`: 8 bytes: el trozo mide 480
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [glibc/bloque/z/datos] Datos de `z`: 472 bytes, desde el byte 819 344
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [glibc/cima] La cima: 3480 bytes libres
@@ -2699,6 +2774,7 @@ Consigue que falle una petición de 200 bytes con más de la mitad del terreno l
       Pide 200 bytes seguidos y apunta en `p` dónde están.
 [lista] Listas por tamaños: Ocupados 336 de 1024 bytes, el 33 %
   Los huecos están apuntados y cada bloque lleva delante una cabecera con su tamaño, que es lo que permite encontrar a sus vecinos al liberarlo.
+  Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
   · Lo que pidió el programa: 280 bytes
   · De más dentro de los bloques: 40 bytes, cabeceras y redondeos
   · Fuera de los bloques y sin poder usarse: 16 bytes
@@ -2715,6 +2791,7 @@ Consigue que falle una petición de 200 bytes con más de la mitad del terreno l
       Ocupa los bytes 136 a 199. El programa tiene un puntero al 144 y cuenta con 56 bytes.
         [lista/bloque/c/cabecera] Cabecera de `c`: 8 bytes: el trozo mide 64
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/c/datos] Datos de `c`: 56 bytes, desde el byte 144
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [lista/hueco/200] Hueco del byte 200: 128 bytes libres
@@ -2724,6 +2801,7 @@ Consigue que falle una petición de 200 bytes con más de la mitad del terreno l
       Ocupa los bytes 328 a 391. El programa tiene un puntero al 336 y cuenta con 56 bytes.
         [lista/bloque/f/cabecera] Cabecera de `f`: 8 bytes: el trozo mide 64
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/f/datos] Datos de `f`: 56 bytes, desde el byte 336
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [lista/hueco/392] Hueco del byte 392: 128 bytes libres
@@ -2733,6 +2811,7 @@ Consigue que falle una petición de 200 bytes con más de la mitad del terreno l
       Ocupa los bytes 520 a 583. El programa tiene un puntero al 528 y cuenta con 56 bytes.
         [lista/bloque/i/cabecera] Cabecera de `i`: 8 bytes: el trozo mide 64
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/i/datos] Datos de `i`: 56 bytes, desde el byte 528
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [lista/hueco/584] Hueco del byte 584: 128 bytes libres
@@ -2742,6 +2821,7 @@ Consigue que falle una petición de 200 bytes con más de la mitad del terreno l
       Ocupa los bytes 712 a 775. El programa tiene un puntero al 720 y cuenta con 56 bytes.
         [lista/bloque/l/cabecera] Cabecera de `l`: 8 bytes: el trozo mide 64
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/l/datos] Datos de `l`: 56 bytes, desde el byte 720
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [lista/hueco/776] Hueco del byte 776: 128 bytes libres
@@ -2750,6 +2830,7 @@ Consigue que falle una petición de 200 bytes con más de la mitad del terreno l
       Ocupa los bytes 904 a 967. El programa tiene un puntero al 912 y cuenta con 56 bytes.
         [lista/bloque/o/cabecera] Cabecera de `o`: 8 bytes: el trozo mide 64
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/o/datos] Datos de `o`: 56 bytes, desde el byte 912
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
     [lista/hueco/968] Hueco del byte 968: 48 bytes libres
@@ -2906,6 +2987,7 @@ Pide, libera, vacíalo todo. Los cinco atienden lo mismo a la vez: busca un prog
       Pide 250 bytes seguidos y apunta en `f` dónde están.
 [arena] Arena: Ocupados 1050 de 2048 bytes, el 51 %
   Un puntero marca hasta dónde se ha entregado. Pedir es moverlo y liberar un bloque suelto no hace nada: se vacía entera, llevando el puntero al principio.
+  Fuente: 04-paper-1988-hanson-arena-1990, p. 1
   · Lo que pidió el programa: 710 bytes
   · De más dentro de los bloques: 0 bytes, cabeceras y redondeos
   · Fuera de los bloques y sin poder usarse: 340 bytes
@@ -2914,14 +2996,17 @@ Pide, libera, vacíalo todo. Los cinco atienden lo mismo a la vez: busca un prog
   · Lo más grande que se puede pedir: 992 bytes
     [arena/bloque/a] `a` en la arena: 100 bytes que ya no usa nadie
       El programa lo ha liberado y la arena no se ha enterado: no apunta dónde está cada bloque. Volverá a estar libre cuando se vacíe todo.
+      Fuente: 04-paper-1988-hanson-arena-1990, p. 1
     [arena/gestion/100] Hueco de alineación, byte 100 en la arena: 12 bytes: bytes 100 a 111
       Se han saltado para que el bloque de detrás empiece en un múltiplo de 16.
     [arena/bloque/b] `b` en la arena: 100 bytes que ya no usa nadie
       El programa lo ha liberado y la arena no se ha enterado: no apunta dónde está cada bloque. Volverá a estar libre cuando se vacíe todo.
+      Fuente: 04-paper-1988-hanson-arena-1990, p. 1
     [arena/gestion/212] Hueco de alineación, byte 212 en la arena: 12 bytes: bytes 212 a 223
       Se han saltado para que el bloque de detrás empiece en un múltiplo de 16.
     [arena/bloque/c] `c` en la arena: 100 bytes que ya no usa nadie
       El programa lo ha liberado y la arena no se ha enterado: no apunta dónde está cada bloque. Volverá a estar libre cuando se vacíe todo.
+      Fuente: 04-paper-1988-hanson-arena-1990, p. 1
     [arena/gestion/324] Hueco de alineación, byte 324 en la arena: 12 bytes: bytes 324 a 335
       Se han saltado para que el bloque de detrás empiece en un múltiplo de 16.
     [arena/bloque/d] `d` en la arena: 60 bytes pedidos, 60 ocupados
@@ -2942,9 +3027,11 @@ Pide, libera, vacíalo todo. Los cinco atienden lo mismo a la vez: busca un prog
       Lo que queda por entregar. El próximo bloque saldrá del principio.
     [arena/puntero] El puntero: En el byte 1050
       Es lo único que la arena tiene que recordar. Todo lo que queda a su izquierda está entregado; todo lo de la derecha, libre.
+      Fuente: 04-paper-1988-hanson-arena-1990, p. 1
       → apunta arena/hueco/1050. De aquí saldrá el próximo bloque.
 [pool] Pool de 128: Ocupados 128 de 2048 bytes, el 6 %
   El terreno está cortado en casillas iguales y las libres están enlazadas entre sí. Pedir es coger la primera y liberar es ponerla la primera.
+  Fuente: 04-guia_curso-2019-gingerbill-4, Pool Allocators
   · Lo que pidió el programa: 60 bytes
   · De más dentro de los bloques: 68 bytes, cabeceras y redondeos
   · Fuera de los bloques y sin poder usarse: 0 bytes
@@ -2960,6 +3047,7 @@ Pide, libera, vacíalo todo. Los cinco atienden lo mismo a la vez: busca un prog
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
         [pool/bloque/d/sobra] Lo que le sobra a `d` en el pool: 68 bytes
           El programa no los pidió y no debe escribir aquí, y mientras el bloque esté vivo tampoco los puede usar nadie más. Es la fragmentación interna.
+          Fuente: 04-paper-1995-wilson-alloc-1995, §2.1, p. 8
     [pool/hueco/256] Hueco del byte 256 en el pool: 128 bytes libres
       Una casilla libre. Mientras lo está, guarda dentro el número de la siguiente libre, así que la lista no gasta memoria aparte.
       → apunta pool/hueco/0. Es el siguiente de su lista de libres.
@@ -3003,6 +3091,7 @@ Pide, libera, vacíalo todo. Los cinco atienden lo mismo a la vez: busca un prog
       Una casilla libre. Mientras lo está, guarda dentro el número de la siguiente libre, así que la lista no gasta memoria aparte.
 [slab] Slab: Ocupados 768 de 2048 bytes, el 38 %
   Cada clase de objeto tiene su caché, hecha de páginas cortadas en objetos iguales. Un objeto liberado se queda construido, listo para el siguiente que lo pida.
+  Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
   · Lo que pidió el programa: 310 bytes
   · De más dentro de los bloques: 10 bytes, cabeceras y redondeos
   · Fuera de los bloques y sin poder usarse: 448 bytes
@@ -3012,6 +3101,7 @@ Pide, libera, vacíalo todo. Los cinco atienden lo mismo a la vez: busca un prog
   · Objetos construidos: 11, desde el principio
     [slab/pagina/0] Slab de la página 0: 0 de 3 objetos en uso
       Una página cortada en 3 objetos de 128 bytes, con 32 bytes de cuentas al final. Nadie usa ninguno, así que otra caché puede quedarse la página.
+      Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
       → alimenta slab/cache/de-128-bytes. Sus objetos son de la caché de 128 bytes.
         [slab/hueco/0] Hueco del byte 0 en el slab: 128 bytes libres
           Un objeto libre que ya está construido. Quien lo pida se ahorra prepararlo.
@@ -3027,6 +3117,7 @@ Pide, libera, vacíalo todo. Los cinco atienden lo mismo a la vez: busca un prog
           Aquí apunta el slab cuál es su primer objeto libre y cuántos tiene en uso. Al estar siempre al final de la página, se encuentran sin buscar.
     [slab/pagina/1] Slab de la página 1: 1 de 7 objetos en uso
       Una página cortada en 7 objetos de 64 bytes, con 32 bytes de cuentas al final. Mientras quede uno en uso, la página es de su caché.
+      Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
       → alimenta slab/cache/de-64-bytes. Sus objetos son de la caché de 64 bytes.
         [slab/bloque/d] `d` en el slab: 60 bytes pedidos, 64 ocupados
           Ocupa los bytes 512 a 575. El programa tiene un puntero al 512 y cuenta con 60 bytes.
@@ -3034,6 +3125,7 @@ Pide, libera, vacíalo todo. Los cinco atienden lo mismo a la vez: busca un prog
               Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
             [slab/bloque/d/sobra] Lo que le sobra a `d` en el slab: 4 bytes
               El programa no los pidió y no debe escribir aquí, y mientras el bloque esté vivo tampoco los puede usar nadie más. Es la fragmentación interna.
+              Fuente: 04-paper-1995-wilson-alloc-1995, §2.1, p. 8
         [slab/hueco/576] Hueco del byte 576 en el slab: 64 bytes libres
           Un objeto libre que ya está construido. Quien lo pida se ahorra prepararlo.
           → apunta slab/hueco/640. Es el siguiente de su lista de libres.
@@ -3057,6 +3149,7 @@ Pide, libera, vacíalo todo. Los cinco atienden lo mismo a la vez: busca un prog
           Aquí apunta el slab cuál es su primer objeto libre y cuántos tiene en uso. Al estar siempre al final de la página, se encuentran sin buscar.
     [slab/pagina/2] Slab de la página 2: 1 de 1 objeto en uso
       Una página cortada en 1 objeto de 256 bytes, con 32 bytes de cuentas al final. Mientras quede uno en uso, la página es de su caché.
+      Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
       → alimenta slab/cache/de-256-bytes. Sus objetos son de la caché de 256 bytes.
         [slab/bloque/f] `f` en el slab: 250 bytes pedidos, 256 ocupados
           Ocupa los bytes 1024 a 1279. El programa tiene un puntero al 1024 y cuenta con 250 bytes.
@@ -3064,22 +3157,28 @@ Pide, libera, vacíalo todo. Los cinco atienden lo mismo a la vez: busca un prog
               Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
             [slab/bloque/f/sobra] Lo que le sobra a `f` en el slab: 6 bytes
               El programa no los pidió y no debe escribir aquí, y mientras el bloque esté vivo tampoco los puede usar nadie más. Es la fragmentación interna.
+              Fuente: 04-paper-1995-wilson-alloc-1995, §2.1, p. 8
         [slab/gestion/1280] Lo que sobra al final, byte 1280 en el slab: 224 bytes: bytes 1280 a 1503
           No llegan para otro bloque del mismo tamaño, así que no se usan nunca.
         [slab/gestion/1504] Datos del slab, byte 1504 en el slab: 32 bytes: bytes 1504 a 1535
           Aquí apunta el slab cuál es su primer objeto libre y cuántos tiene en uso. Al estar siempre al final de la página, se encuentran sin buscar.
     [slab/pagina/3] Página 3: Sin dueño
       Cualquier caché que se quede sin objetos libres puede tomarla.
+      Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
         [slab/hueco/1536] Hueco del byte 1536 en el slab: 512 bytes libres
           Una página que no es de ninguna caché. Se la quedará la primera que se quede sin objetos.
     [slab/cache/de-128-bytes] Caché de 128 bytes: 0 objetos en uso y 3 sin usar, en 1 slab
       Todos sus objetos son iguales y ya están construidos: pedir uno es sacarlo de la lista de libres.
+      Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
     [slab/cache/de-64-bytes] Caché de 64 bytes: 1 objeto en uso y 6 sin usar, en 1 slab
       Todos sus objetos son iguales y ya están construidos: pedir uno es sacarlo de la lista de libres.
+      Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
     [slab/cache/de-256-bytes] Caché de 256 bytes: 1 objeto en uso y 0 sin usar, en 1 slab
       Todos sus objetos son iguales y ya están construidos: pedir uno es sacarlo de la lista de libres.
+      Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
 [buddy] Parejas: Ocupados 832 de 2048 bytes, el 41 %
   Todos los bloques miden una potencia de dos. Uno grande se parte por la mitad las veces que haga falta, y al liberar solo se puede juntar con la mitad de la que salió.
+  Fuente: 04-paper-1995-wilson-alloc-1995, §3.7, p. 38
   · Lo que pidió el programa: 710 bytes
   · De más dentro de los bloques: 122 bytes, cabeceras y redondeos
   · Fuera de los bloques y sin poder usarse: 0 bytes
@@ -3096,6 +3195,7 @@ Pide, libera, vacíalo todo. Los cinco atienden lo mismo a la vez: busca un prog
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
         [buddy/bloque/d/sobra] Lo que le sobra a `d` en las parejas: 4 bytes
           El programa no los pidió y no debe escribir aquí, y mientras el bloque esté vivo tampoco los puede usar nadie más. Es la fragmentación interna.
+          Fuente: 04-paper-1995-wilson-alloc-1995, §2.1, p. 8
     [buddy/hueco/192] Hueco del byte 192 en las parejas: 64 bytes libres
       Libre. Atiende peticiones de hasta su tamaño, y si son mucho más pequeñas se partirá otra vez.
       → necesita buddy/bloque/d. Es su pareja: solo juntos pueden volver a ser un bloque de 128.
@@ -3106,6 +3206,7 @@ Pide, libera, vacíalo todo. Los cinco atienden lo mismo a la vez: busca un prog
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
         [buddy/bloque/f/sobra] Lo que le sobra a `f` en las parejas: 6 bytes
           El programa no los pidió y no debe escribir aquí, y mientras el bloque esté vivo tampoco los puede usar nadie más. Es la fragmentación interna.
+          Fuente: 04-paper-1995-wilson-alloc-1995, §2.1, p. 8
     [buddy/bloque/e] `e` en las parejas: 400 bytes pedidos, 512 ocupados
       Ocupa los bytes 512 a 1023. El programa tiene un puntero al 512 y cuenta con 400 bytes.
       → necesita buddy/hueco/0. Es su pareja, que está partida: solo juntos pueden volver a ser un bloque de 1024.
@@ -3113,11 +3214,13 @@ Pide, libera, vacíalo todo. Los cinco atienden lo mismo a la vez: busca un prog
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
         [buddy/bloque/e/sobra] Lo que le sobra a `e` en las parejas: 112 bytes
           El programa no los pidió y no debe escribir aquí, y mientras el bloque esté vivo tampoco los puede usar nadie más. Es la fragmentación interna.
+          Fuente: 04-paper-1995-wilson-alloc-1995, §2.1, p. 8
     [buddy/hueco/1024] Hueco del byte 1024 en las parejas: 1024 bytes libres
       Libre. Atiende peticiones de hasta su tamaño, y si son mucho más pequeñas se partirá otra vez.
       → necesita buddy/hueco/0. Es su pareja, que está partida: solo juntos pueden volver a ser un bloque de 2048.
 [lista] Listas por tamaños: Ocupados 784 de 2048 bytes, el 38 %
   Los huecos están apuntados y cada bloque lleva delante una cabecera con su tamaño, que es lo que permite encontrar a sus vecinos al liberarlo.
+  Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
   · Lo que pidió el programa: 710 bytes
   · De más dentro de los bloques: 58 bytes, cabeceras y redondeos
   · Fuera de los bloques y sin poder usarse: 16 bytes
@@ -3133,28 +3236,34 @@ Pide, libera, vacíalo todo. Los cinco atienden lo mismo a la vez: busca un prog
       Ocupa los bytes 120 a 199. El programa tiene un puntero al 128 y cuenta con 60 bytes.
         [lista/bloque/d/cabecera] Cabecera de `d` en las listas: 8 bytes: el trozo mide 80
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/d/datos] Datos de `d` en las listas: 60 bytes, desde el byte 128
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
         [lista/bloque/d/sobra] Lo que le sobra a `d` en las listas: 12 bytes
           El programa no los pidió y no debe escribir aquí, y mientras el bloque esté vivo tampoco los puede usar nadie más. Es la fragmentación interna.
+          Fuente: 04-paper-1995-wilson-alloc-1995, §2.1, p. 8
     [lista/hueco/200] Hueco del byte 200 en las listas: 144 bytes libres
       Libre. Guarda dentro su tamaño, otra vez al final, y los enlaces con los huecos anterior y siguiente: por eso ningún trozo puede medir menos de 32 bytes.
     [lista/bloque/e] `e` en las listas: 400 bytes pedidos, 416 ocupados
       Ocupa los bytes 344 a 759. El programa tiene un puntero al 352 y cuenta con 400 bytes.
         [lista/bloque/e/cabecera] Cabecera de `e` en las listas: 8 bytes: el trozo mide 416
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/e/datos] Datos de `e` en las listas: 400 bytes, desde el byte 352
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
         [lista/bloque/e/sobra] Lo que le sobra a `e` en las listas: 8 bytes
           El programa no los pidió y no debe escribir aquí, y mientras el bloque esté vivo tampoco los puede usar nadie más. Es la fragmentación interna.
+          Fuente: 04-paper-1995-wilson-alloc-1995, §2.1, p. 8
     [lista/bloque/f] `f` en las listas: 250 bytes pedidos, 272 ocupados
       Ocupa los bytes 760 a 1031. El programa tiene un puntero al 768 y cuenta con 250 bytes.
         [lista/bloque/f/cabecera] Cabecera de `f` en las listas: 8 bytes: el trozo mide 272
           Está justo delante de la dirección que recibe el programa. Guarda el tamaño del trozo y si el de delante está en uso, y por eso a `free` le basta con la dirección.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 28
         [lista/bloque/f/datos] Datos de `f` en las listas: 250 bytes, desde el byte 768
           Lo que pidió el programa. El puntero que recibe apunta al primero de estos bytes.
         [lista/bloque/f/sobra] Lo que le sobra a `f` en las listas: 14 bytes
           El programa no los pidió y no debe escribir aquí, y mientras el bloque esté vivo tampoco los puede usar nadie más. Es la fragmentación interna.
+          Fuente: 04-paper-1995-wilson-alloc-1995, §2.1, p. 8
     [lista/hueco/1032] Hueco del byte 1032 en las listas: 1008 bytes libres
       Libre. Guarda dentro su tamaño, otra vez al final, y los enlaces con los huecos anterior y siguiente: por eso ningún trozo puede medir menos de 32 bytes.
     [lista/gestion/2040] Orilla del terreno, byte 2040 en las listas: 8 bytes: bytes 2040 a 2047

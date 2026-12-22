@@ -1,5 +1,6 @@
 /** El HTML de la mesa y lo que se prepara al construir, con programas grabados con GDB. */
 import { describe, expect, it } from 'vitest';
+import type { DatoEnMemoria } from '#dominio/evidencia/evidencia.ts';
 import { evidenciaDePrueba } from '../../../../pruebas/visores/evidencia.ts';
 import { Historia } from './cambios.ts';
 import { Disposicion } from './escena.ts';
@@ -83,6 +84,32 @@ describe('las hojas de la mesa', () => {
       .flatMap(({ impresos }) => impresos)
       .filter(({ clase }) => clase === 'rotulo');
     expect(rotulos).toMatchObject([{ alReves: true, caja: { x: 4, ancho: 4 } }]);
+  });
+
+  describe('un array que empieza en la fila de otro dato', () => {
+    const otro = dato('lugar', { bytes: 4, desplazamiento: -24, valor: '7' });
+    const dibujar = (array: DatoEnMemoria): string => {
+      const historia = new Historia([instante({ pila: [marco('m', 'main', [otro, array])] })], new Map());
+      const [hoja] = new Disposicion(historia, MESAS.estrecha).escena(0).hojas.values();
+      return hoja === undefined ? '' : hojaHtml(historia.memoria(0), hoja);
+    };
+    const texto = (bytes: number, cambios: Partial<DatoEnMemoria> = {}): DatoEnMemoria =>
+      dato('cifras', { tipo: `char [${bytes}]`, bytes, desplazamiento: -17, ...cambios });
+
+    it('no dice que falta lo que ya se ve en esa fila', () => {
+      expect(dibujar(texto(9, { representacion: '30'.repeat(9) }))).not.toContain('más abajo');
+    });
+
+    it('y si de verdad queda algo sin enseñar, cuenta solo eso', () => {
+      // De las 40 letras, una está en la fila de `lugar` y caben tres filas de ocho.
+      expect(dibujar(texto(40, { representacion: '30'.repeat(40) }))).toContain('>y 15 más abajo<');
+    });
+
+    it('si nadie ha escrito en él, ninguna de sus filas queda en blanco', () => {
+      const html = dibujar(texto(9, { estado: 'sin-inicializar' }));
+      expect(html.match(/<span class="ej-valor">\?<\/span>/gu)).toHaveLength(2);
+      expect(html).not.toContain('<span class="ej-valor"></span>');
+    });
   });
 });
 

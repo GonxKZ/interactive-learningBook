@@ -105,21 +105,24 @@ function cuantosHay(filas: readonly FilaDeDatos[], raiz: DatoEnMemoria): number 
   );
 }
 
-function elementosDe(raiz: DatoEnMemoria): number {
+/** Los elementos de un array largo que el depurador no llegó a grabar. */
+function sinGrabar(raiz: DatoEnMemoria): number {
   const [primera] = raiz.partes;
-  if (esTexto(raiz)) return raiz.bytes;
-  // En una estructura, o si no se sabe lo que ocupa cada parte, están todas.
-  if (primera?.nombre !== '[0]' || primera.bytes === 0) return 0;
-  return Math.round(raiz.bytes / primera.bytes) * hojasDe(primera, primera, '').length;
+  // En un texto, en una estructura, o si no se sabe lo que ocupa cada parte, están todos.
+  if (esTexto(raiz) || primera?.nombre !== '[0]' || primera.bytes === 0) return 0;
+  const todos = Math.round(raiz.bytes / primera.bytes) * hojasDe(primera, primera, '').length;
+  return Math.max(0, todos - hojasDe(raiz, raiz, '').length);
 }
 
-/** Si un compuesto es largo, solo las filas que rodean lo que interesa, y cuánto queda a cada lado. */
+/**
+ * Si un compuesto es largo, solo las filas que rodean lo que interesa, y cuánto queda a cada lado. Son sus filas y
+ * de nadie más: si empieza en la de otro dato, lo que hay en ella ya se ve.
+ */
 function recortar(
   filas: readonly FilaDeDatos[],
   raiz: DatoEnMemoria,
   { maximo, interes }: OpcionesDeFilas,
 ): readonly Fila[] {
-  const total = Math.max(elementosDe(raiz), cuantosHay(filas, raiz));
   const resto = (cuantos: number, lugar: 'antes' | 'despues'): readonly Fila[] =>
     cuantos > 0 ? [{ clase: 'resto', de: raiz, cuantos, lugar }] : [];
   const visibles = Math.min(filas.length, maximo);
@@ -133,7 +136,7 @@ function recortar(
     ...filas
       .slice(primera, ultima)
       .map((fila, i) => (i === 0 && primera > 0 ? { ...fila, rotulos: titulo?.rotulos ?? [] } : fila)),
-    ...resto(total - cuantosHay(filas.slice(0, ultima), raiz), 'despues'),
+    ...resto(cuantosHay(filas.slice(ultima), raiz) + sinGrabar(raiz), 'despues'),
   ];
 }
 

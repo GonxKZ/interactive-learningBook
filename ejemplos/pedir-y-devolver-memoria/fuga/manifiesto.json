@@ -25,6 +25,26 @@
         "herramienta": "leak",
         "aviso": "detected memory leaks"
       }
+    },
+    {
+      "id": "con-clang",
+      "titulo": "El mismo programa con Clang",
+      "orden": "clang -std=c23 -g -fsanitize=address fuga.c -o fuga && ./fuga",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "leak",
+        "aviso": "40 byte(s) leaked in 1 allocation(s)"
+      }
+    },
+    {
+      "id": "sin-mirar-la-pila",
+      "titulo": "Con Clang y sin buscar punteros en la pila",
+      "orden": "LSAN_OPTIONS=use_stacks=0 ./fuga",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "leak",
+        "aviso": "80 byte(s) leaked in 2 allocation(s)"
+      }
     }
   ],
   "determinista": true

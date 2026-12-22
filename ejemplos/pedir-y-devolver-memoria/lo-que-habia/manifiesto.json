@@ -15,6 +15,14 @@
           "contiene": "verde-1984"
         }
       }
+    },
+    {
+      "id": "optimizado",
+      "titulo": "El mismo programa con -O2",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 lo-que-habia.c -o lo-que-habia && ./lo-que-habia",
+      "espera": {
+        "clase": "exito"
+      }
     }
   ],
   "determinista": true

@@ -20,9 +20,11 @@ export const PASOS = CASILLAS - 1;
 
 export interface Estado {
   readonly paso: number;
+  /** Si se está comparando con el principio. Se enciende la ficha, que es donde se ve. */
+  readonly comparando?: true;
 }
 
-export const INICIAL: Estado = { paso: 0 };
+export const REPOSO: Estado = { paso: 0 };
 
 /** La máquina cuando ha dado esos pasos. */
 export const trasDar = ({ paso }: Estado): Ejecucion =>
@@ -281,7 +283,7 @@ function tabla(ejecucion: Ejecucion): readonly Solido[] {
 }
 
 /** La ficha en la que cabe todo lo que hace falta para seguir otro día. */
-function configuracion({ cinta, cabeza: casilla, estado }: Ejecucion): Solido {
+function configuracion({ cinta, cabeza: casilla, estado }: Ejecucion, comparando: boolean): Solido {
   const escrito = Array.from({ length: CASILLAS }, (_, i) => {
     const simbolo = mirar(cinta, i);
     return simbolo === BLANCO ? '_' : simbolo;
@@ -301,6 +303,7 @@ function configuracion({ cinta, cabeza: casilla, estado }: Ejecucion): Solido {
     },
     grosor: 0.12,
     material: 'papel',
+    luz: comparando ? 1 : 0,
     aparte: [0, 1, 4],
     turno: 0.8,
   };
@@ -310,13 +313,23 @@ export function montaje(estado: Estado): Montaje {
   const ejecucion = trasDar(estado);
   return {
     metros: 0.01,
-    pose: { mira: [0, 5.4, -2], distancia: 67, grados: -13, altura: 27 },
+    pose: { mira: [-0.7, 6.6, -2], distancia: 78, grados: -13, altura: 27 },
     solidos: [
       ...MESA,
       ...casillas(ejecucion),
       ...cabeza(ejecucion),
       ...tabla(ejecucion),
-      configuracion(ejecucion),
+      configuracion(ejecucion, estado.comparando === true),
     ],
   };
+}
+
+/** Los pasos que cuenta el recorrido, dos vueltas enteras a la tabla. Después mira cómo ha quedado todo. */
+const CONTADOS = 8;
+
+/** En qué estado está el dibujo en cada paso del recorrido: cada uno cuenta el paso que se acaba de dar. */
+export function estadoDelPaso(recorrido: string, paso: number): Estado {
+  if (recorrido !== 'ocho-pasos' || paso < 0 || paso > CONTADOS + 1)
+    throw new RangeError(`El montaje no conoce el paso ${String(paso + 1)} de «${recorrido}»`);
+  return paso > CONTADOS ? { paso: CONTADOS, comparando: true } : { paso };
 }

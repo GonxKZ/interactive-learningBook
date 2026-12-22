@@ -27,7 +27,11 @@ const conOpciones = (...opciones: readonly [OpcionDeMito, OpcionDeMito]): Libro 
 describe('preparar un mito', () => {
   it('la opción buena la decide lo que escribió el contraejemplo', async () => {
     const alcance = abrir();
-    expect(await prepararMito(alcance, 10)).toEqual({ mito: mitoDePrueba, acierta: 1 });
+    expect(await prepararMito(alcance, 10)).toEqual({
+      mito: mitoDePrueba,
+      acierta: 1,
+      archivo: 'Paso.java',
+    });
     expect(alcance.informe()).toBeNull();
     // Las obras que cita se abren en el cajón sin salir de la página.
     expect(alcance.pendientes()).toEqual(['recurso:09-2026-jls27']);
@@ -76,9 +80,44 @@ describe('preparar un mito', () => {
     ]);
   });
 
+  it('con varios archivos enseña el que dice el mito, aunque no sea el primero', async () => {
+    const [mala, buena] = mitoDePrueba.reto.opciones;
+    const deRust = { ejemplo: '_modelos/prestamo-que-no-compila', paso: 'arreglado' } as const;
+    const opciones = {
+      ...mitoDePrueba.reto,
+      opciones: [
+        { ...mala, ocurriria: { clase: 'no-compila' as const, diagnostico: 'E0382' } },
+        { ...buena, ocurriria: { clase: 'exito' as const } },
+      ] as const,
+    };
+    const preparar = async (archivo?: string) => {
+      const alcance = abrir(
+        conMito({ reto: opciones, contraejemplo: { ...deRust, ...(archivo !== undefined && { archivo }) } }),
+      );
+      return { preparado: await prepararMito(alcance, 10), avisos: problemas(alcance) };
+    };
+    expect(await preparar('arreglado.rs')).toMatchObject({
+      preparado: { acierta: 1, archivo: 'arreglado.rs' },
+      avisos: [],
+    });
+    // Elegir por él sería enseñar un programa con la salida de otro.
+    expect(await preparar()).toMatchObject({
+      preparado: { archivo: null },
+      avisos: [
+        '<Mito n="10">: «_modelos/prestamo-que-no-compila» tiene 2 archivos y no dice cuál enseña. Se esperaba contraejemplo.archivo, con uno de ellos: «prestamo.rs» y «arreglado.rs».',
+      ],
+    });
+    expect(await preparar('areglado.rs')).toMatchObject({
+      preparado: { archivo: null },
+      avisos: [
+        '<Mito n="10">: «_modelos/prestamo-que-no-compila» no tiene ningún archivo «areglado.rs». Se esperaba uno de los suyos. El más parecido es «arreglado.rs».',
+      ],
+    });
+  });
+
   it('sin resultados en la página no se sabe cuál acierta, y no es un error', async () => {
     const alcance = abrir(libroDePrueba, false);
-    expect(await prepararMito(alcance, 10)).toEqual({ mito: mitoDePrueba, acierta: null });
+    expect(await prepararMito(alcance, 10)).toEqual({ mito: mitoDePrueba, acierta: null, archivo: null });
     expect(alcance.informe()).toBeNull();
   });
 });

@@ -5,7 +5,7 @@ const portada: Laboratorio = {
   titulo: 'El mismo problema en C, C++, Java y Rust',
   resumen:
     'Una lista con cosas de varios tipos y una función que tiene que servir para todas. Qué hace cada lenguaje con ella en la memoria, qué gana y qué paga.',
-  mesas: ['llamar-sin-saber-a-quien'],
+  mesas: ['llamar-sin-saber-a-quien', 'una-lista-de-numeros'],
 };
 
 export default portada;

@@ -262,14 +262,11 @@ const lamina: Lamina = {
       nombre: 'Las ocho palabras',
       ingles: 'stack frame',
       categoria: 'implementacion',
-      queEs: 'Lo que el procesador apila por su cuenta antes de entrar en el manejador.',
+      queEs:
+        'Las ocho palabras de 4 bytes que el procesador apila por su cuenta antes de entrar en el manejador.',
       porQue:
         'Son los registros que una función de C puede machacar, más los dos que hacen falta para seguir por el mismo sitio.',
       sinElla: 'El programa volvería con los registros cambiados.',
-      cabida: [
-        { cuantos: 8, de: 'palabras' },
-        { cuantos: 4, de: 'bytes' },
-      ],
       cita: arm('p. 2-26'),
     },
     ...palabras,

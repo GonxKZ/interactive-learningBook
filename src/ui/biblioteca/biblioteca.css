@@ -17,6 +17,11 @@
   padding: var(--e5) var(--e3) var(--e7);
 }
 
+.biblioteca__pagina--mapa {
+  max-inline-size: 90rem;
+  padding-inline: clamp(var(--e3), 2.5vw, var(--e6));
+}
+
 .biblioteca__pagina--ficha {
   max-inline-size: 52rem;
 }
@@ -450,7 +455,7 @@ a:focus-visible {
   overflow-wrap: anywhere;
 }
 
-.ficha__prosa code {
+:is(.ficha__prosa, .ficha__pregunta, .mapa__ficha-titulo, .mapa__pregunta, .preguntas__texto) code {
   font-family: var(--letra-codigo);
   font-size: 0.875em;
 }
@@ -490,10 +495,20 @@ a:focus-visible {
   gap: var(--e2);
 }
 
-.ficha__lista a {
+.ficha__lista a,
+.ficha__en-el-mapa a {
   color: var(--tinta);
   text-underline-offset: 0.2em;
   overflow-wrap: anywhere;
+}
+
+.ficha__pregunta {
+  display: block;
+  color: var(--tinta-secundaria);
+}
+
+.ficha__lista + .ficha__en-el-mapa {
+  margin-block-start: var(--e3);
 }
 
 .ficha__lista-anios,

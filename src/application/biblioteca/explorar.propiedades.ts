@@ -33,6 +33,7 @@ function filtroPara(catalogo: CatalogoCompacto): fc.Arbitrary<Filtro> {
       licencia: elegidas(catalogo.opciones.licencia),
       tema: elegidas(catalogo.opciones.tema),
       ruta: elegidas(catalogo.opciones.ruta),
+      capitulo: elegidas(catalogo.opciones.capitulo),
     }),
     anios: fc.option(
       fc.record({

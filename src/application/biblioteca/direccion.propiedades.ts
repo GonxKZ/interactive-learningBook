@@ -13,6 +13,7 @@ const universo: Universo = {
     licencia: ['mit', 'cc-by', 'gpl'],
     tema: ['concurrency-and-memory-models', 'gpu-cuda-simt-and-ai-kernels'],
     ruta: ['1', '2', '10'],
+    capitulo: ['cache', 'tlb'],
   },
   anios: { desde: 1936, hasta: 2026 },
 };
@@ -45,6 +46,7 @@ const filtro: fc.Arbitrary<Filtro> = fc.record({
     licencia: elegidas(universo.opciones.licencia),
     tema: elegidas(universo.opciones.tema),
     ruta: elegidas(universo.opciones.ruta),
+    capitulo: elegidas(universo.opciones.capitulo),
   }),
   anios: fc.option(
     fc.record({ desde: fc.integer({ min: 1800, max: 2200 }), hasta: fc.integer({ min: 1800, max: 2200 }) }),

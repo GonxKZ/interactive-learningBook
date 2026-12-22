@@ -1,29 +1,39 @@
 ---
+import { fichaDeObra } from '#aplicacion/biblioteca/mapa/ficha.ts';
+import type { UsoEnCapitulo } from '#aplicacion/biblioteca/mapa/ficha.ts';
 import { cifra } from '#aplicacion/biblioteca/nombres.ts';
 import { obrasPublicables, prepararObra } from '#aplicacion/biblioteca/paginas.ts';
 import type { PaginaDeObra } from '#aplicacion/biblioteca/paginas.ts';
 import { direccionDe } from '#aplicacion/direcciones.ts';
-import { abrirBiblioteca } from '#infra/biblioteca/biblioteca.ts';
 import { enlaceDeHito, enlaceDeRuta, enlaceDeTema } from '#ui/biblioteca/enlaces.ts';
 import '#ui/biblioteca/biblioteca.css';
 import PrecargaDeLetra from '#ui/estilo/PrecargaDeLetra.astro';
 import '#ui/estilo/tokens.css';
 import { Marcado } from '#ui/texto/Marcado.tsx';
+import { abrirMapa } from './_mapa.ts';
 
 export async function getStaticPaths() {
-  const biblioteca = await abrirBiblioteca();
+  const { biblioteca, mapa } = await abrirMapa();
   const base = import.meta.env.BASE_URL;
+  const { ids } = mapa.indice.catalogo.obras;
+  const posiciones = new Map(ids.map((id, posicion) => [id, posicion]));
   return obrasPublicables(biblioteca).flatMap((recurso) => {
     const pagina = prepararObra(biblioteca, recurso.id, { base });
-    return pagina === null ? [] : [{ params: { obra: recurso.id }, props: { pagina } }];
+    // En el mapa, una copia es su original.
+    const enElMapa = recurso.copiaDe ?? recurso.id;
+    const capitulos = fichaDeObra(mapa, posiciones.get(enElMapa) ?? -1)?.capitulos ?? [];
+    return pagina === null ? [] : [{ params: { obra: recurso.id }, props: { pagina, capitulos, enElMapa } }];
   });
 }
 
 interface Props {
   readonly pagina: PaginaDeObra;
+  readonly capitulos: readonly UsoEnCapitulo[];
+  /** Con qué identificador está en el mapa. */
+  readonly enElMapa: string;
 }
 
-const { pagina } = Astro.props;
+const { pagina, capitulos, enElMapa } = Astro.props;
 const { recurso } = pagina;
 const base = import.meta.env.BASE_URL;
 
@@ -127,6 +137,36 @@ const detallesDeArchivo = [
             </p>
           </section>
         )}
+
+        <section class="ficha__seccion">
+          <h2>Para qué sirve en este libro</h2>
+          {capitulos.length > 0 && (
+            <ul class="ficha__lista">
+              {capitulos.map(({ id, numero, titulo, pregunta, escrito, esFuente }) => (
+                <li>
+                  {escrito ? (
+                    <a href={direccionDe(`capitulo:${id}`, base)}>
+                      {numero} {titulo}
+                    </a>
+                  ) : (
+                    <>
+                      {numero} {titulo}
+                    </>
+                  )}
+                  <span class="ficha__pregunta">
+                    <Marcado texto={pregunta} />
+                    {!esFuente && ' El capítulo la propone para seguir leyendo.'}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p class="ficha__en-el-mapa">
+            <a href={`${base}biblioteca/?obra=${encodeURIComponent(enElMapa)}`}>
+              Verla en el mapa de la biblioteca, con lo que se publicó antes y después
+            </a>
+          </p>
+        </section>
 
         <section class="ficha__seccion">
           <h2>Acceso y licencia</h2>

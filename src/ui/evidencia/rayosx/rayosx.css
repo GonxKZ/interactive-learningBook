@@ -248,6 +248,7 @@
 
   /* — Al pie ————————————————————————————————————————————————————————————————— */
   .rx-pie {
+    container: rayosx / inline-size;
     margin-block-start: var(--e4);
     break-inside: avoid;
   }
@@ -321,6 +322,13 @@
     gap: 0 var(--e5);
     justify-content: space-between;
     min-height: 2.75rem;
+  }
+  /* En una página estrecha las dos citas no caben en un renglón: el sitio de la segunda está desde el principio. */
+  @container rayosx (width < 30rem) {
+    .rx-seguir {
+      align-content: start;
+      min-height: 5.5rem;
+    }
   }
   .rayosx .rx-cita {
     min-height: 2.75rem;

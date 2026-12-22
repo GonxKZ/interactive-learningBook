@@ -163,7 +163,8 @@ class RayosX extends HTMLElement {
     });
     new ResizeObserver(() => {
       const ancho = this.#fondo?.clientWidth ?? 0;
-      if (ancho === this.#ancho || this.#ancho === 0) return;
+      // Sin ancho, la página está oculta: al volver tendrá el suyo. Y sin tocar no hay nada que rehacer.
+      if (ancho === 0 || ancho === this.#ancho || this.#ancho === 0) return;
       const [capa] = this.#paginas[this.#destino - 1]?.capas ?? [];
       this.#preparar();
       this.#t = this.#destino = capa === undefined ? 0 : this.#paginaDe(capa);
@@ -191,8 +192,9 @@ class RayosX extends HTMLElement {
   /** Mide el sitio que hay debajo del código y reparte en él cada capa entera. Solo cuando cambia el ancho. */
   #preparar(): void {
     const [fondo, tiras] = [this.#fondo, this.#tiras];
-    if (fondo === null || tiras === null || fondo.clientWidth === this.#ancho) return;
-    this.#ancho = fondo.clientWidth;
+    const ancho = fondo?.clientWidth ?? 0;
+    if (fondo === null || tiras === null || ancho === 0 || ancho === this.#ancho) return;
+    this.#ancho = ancho;
     // El alto es el de la página impresa: elegir otro trozo no mueve lo de debajo.
     tiras.style.height = '';
     this.#componer(this.#inicial, TOPE);

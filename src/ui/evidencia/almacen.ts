@@ -38,7 +38,7 @@ export async function siEstaLista<T>(pedido: Promise<T>): Promise<T | null> {
     return await pedido;
   } catch (error) {
     if (!(error instanceof EvidenciaPendiente)) throw error;
-    console.warn(`aviso: ${error.message}`);
+    process.emitWarning(error.message);
     return null;
   }
 }

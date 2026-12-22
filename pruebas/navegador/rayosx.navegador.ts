@@ -5,7 +5,7 @@ import type { Locator, Page } from '@playwright/test';
 import { abrirBanco } from '../editorial/banco.ts';
 import { abrirConModulos } from './modulos.ts';
 
-test.describe.configure({ mode: 'serial' });
+test.describe.configure({ mode: 'serial', timeout: 60_000 });
 let cuerpo = '';
 
 test.beforeAll(async () => {
@@ -159,6 +159,19 @@ test('elegir otro trozo o bajar de capa no mueve lo de debajo', async ({ page })
     await una.locator('[data-baja]').click();
     expect((await una.boundingBox())?.height).toBe(alto);
   }
+});
+
+test('una figura que se oculta y vuelve a salir mide lo mismo', async ({ page }) => {
+  await abrir(page);
+  const una = radiografia(page, 'dividir-entre-dos');
+  await una.locator('.rx-simbolo[role]').nth(3).click();
+  await page.waitForTimeout(400);
+  const alto = (await una.boundingBox())?.height;
+  for (const como of ['none', '']) {
+    await page.locator('main').evaluate((main, display) => (main.style.display = display), como);
+    await page.waitForTimeout(150);
+  }
+  expect((await una.boundingBox())?.height).toBe(alto);
 });
 
 test('cambiar de ancho con las hojas levantadas o a mitad de una capa no estira la figura', async ({

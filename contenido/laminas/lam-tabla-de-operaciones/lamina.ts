@@ -263,8 +263,9 @@ const lamina: Lamina = {
       padre: 'tabla',
       nombre: '`open`',
       categoria: 'implementacion',
-      queEs: 'La que se llama justo después de crear la `struct file`, para preparar lo que haga falta.',
-      porQue: 'Es el momento de rellenar `private_data`.',
+      queEs: 'La primera que se ejecuta con un archivo recién abierto, antes de que nadie lea.',
+      porQue:
+        'Un controlador que lleva varios aparatos iguales apunta aquí, en `private_data`, cuál le han abierto.',
       cifras: [enEsteNucleo('Sitio', 'a 104 bytes del principio')],
       cita: { recurso: VFS, lugar: '«struct file_operations», `open`' },
     },
@@ -273,7 +274,7 @@ const lamina: Lamina = {
       padre: 'tabla',
       nombre: '`release`',
       categoria: 'implementacion',
-      queEs: 'La que se llama cuando se cierra la última referencia al archivo abierto.',
+      queEs: 'La que recoge cuando ya no queda nadie usando el archivo abierto.',
       porQue:
         'Lo que se preparó en `open` hay que deshacerlo, y puede haber varios descriptores para la misma `struct file`.',
       cifras: [enEsteNucleo('Sitio', 'a 120 bytes del principio')],

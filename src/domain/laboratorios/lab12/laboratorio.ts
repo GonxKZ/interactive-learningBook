@@ -7,7 +7,7 @@ const laboratorio: Laboratorio = {
   resumen:
     'Cómo avanzan juntos los 32 hilos de un warp y cómo se reparten la memoria compartida y la memoria global.',
   mesas: ['simt', 'bancos', 'accesos'],
-  previstas: ['envios', 'techo'],
+  previstas: ['ocupacion', 'teselas', 'envios', 'techo'],
 };
 
 export default laboratorio;

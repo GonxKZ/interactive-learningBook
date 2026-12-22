@@ -1,0 +1,29 @@
+{
+  "id": "punteros-y-arrays/expresiones-de-matriz",
+  "huella": "9d9215e7a45d6dc1bb101cfcae52126953053cfb35d0380b019af7e8a552247c",
+  "huellas": {
+    "manifiesto": "98e400f53824d1dc7921430506b439fe7a0abaa805b3569b75f19dda6c661afb",
+    "archivos": [
+      {
+        "nombre": "seis.c",
+        "huella": "c02a2c69c59af000ec095fa6a888f103f164d14b9e4651d78cf0bec514907d19"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:55:22.307Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra seis.c -o seis && ./seis",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "m              0\n*m             0\nm[2]          32\n&m[2]         32\nm + 2         32\n*(m + 2) + 3  44\n",
+      "errores": ""
+    }
+  ]
+}

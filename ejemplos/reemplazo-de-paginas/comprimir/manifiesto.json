@@ -1,0 +1,21 @@
+{
+  "id": "reemplazo-de-paginas/comprimir",
+  "titulo": "Lo que ocupa una página comprimida",
+  "archivos": [
+    "comprimir.sh"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Comprimir tres páginas de 4096 bytes",
+      "orden": "bash comprimir.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ceros"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

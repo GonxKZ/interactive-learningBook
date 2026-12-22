@@ -1,8 +1,8 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
-import { sitioDeLaNota } from './sitio-de-la-nota.ts';
+import { sitioAlMargen, sitioDeLaNota } from './sitio-de-la-nota.ts';
 
-const lamina = { alto: 600, hoja: { desde: 80, hasta: 430 } };
+const lamina = { alto: 600, hoja: { desde: 80, hasta: 430 }, aLaVista: { desde: -100, hasta: 800 } };
 
 describe('dónde se pega la nota de una pieza', () => {
   it('encima de la leyenda, que es lo que menos falta hace', () => {
@@ -11,6 +11,21 @@ describe('dónde se pega la nota de una pieza', () => {
 
   it('arriba, si abajo taparía la pieza', () => {
     expect(sitioDeLaNota({ ...lamina, nota: 200, pieza: { desde: 380, hasta: 420 } })).toBe(80);
+  });
+
+  it('en la pantalla en la que se ha tocado, si la lámina es más alta', () => {
+    const larga = { alto: 1500, hoja: { desde: 300, hasta: 1200 }, nota: 200 };
+    const enPantalla = (desde: number) => ({ desde, hasta: desde + 700 });
+    const pieza = { desde: 420, hasta: 460 };
+    expect(sitioDeLaNota({ ...larga, aLaVista: enPantalla(350), pieza })).toBe(850);
+    expect(sitioDeLaNota({ ...larga, aLaVista: enPantalla(500), pieza: { desde: 1050, hasta: 1090 } })).toBe(
+      500,
+    );
+  });
+
+  it('justo debajo, asomando, si en la pantalla no cabe sin taparla', () => {
+    const baja = { ...lamina, alto: 1000, aLaVista: { desde: 100, hasta: 500 } };
+    expect(sitioDeLaNota({ ...baja, nota: 320, pieza: { desde: 250, hasta: 290 } })).toBe(290);
   });
 
   it('en el lado con más sitio, si no cabe en ninguno sin tapar nada', () => {
@@ -32,5 +47,13 @@ describe('dónde se pega la nota de una pieza', () => {
     const cabe = lamina.alto - nota >= pieza.hasta || nota <= pieza.desde;
     const tapa = arriba < pieza.hasta && pieza.desde < arriba + nota;
     if (cabe) expect(tapa).toBe(false);
+  });
+});
+
+describe('dónde se pega al margen', () => {
+  it('nunca encima de la rueda, si hay sitio: debajo o, si no, arriba', () => {
+    expect(sitioAlMargen({ alto: 600, nota: 200, rueda: { desde: 120, hasta: 204 } })).toBe(400);
+    expect(sitioAlMargen({ alto: 600, nota: 250, rueda: { desde: 330, hasta: 414 } })).toBe(80);
+    expect(sitioAlMargen({ alto: 600, nota: 500, rueda: { desde: 330, hasta: 414 } })).toBe(0);
   });
 });

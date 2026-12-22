@@ -1,0 +1,14 @@
+{
+  "id": "procesos/limite",
+  "titulo": "Un proceso que solo puede tener seis archivos abiertos",
+  "archivos": ["limite.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra limite.c -o limite && ./limite 2>&1",
+      "espera": { "clase": "exito", "salida": { "patron": "descriptor 3\\ndescriptor 4\\ndescriptor 5\\nopen: Too many open files" } }
+    }
+  ],
+  "determinista": true
+}

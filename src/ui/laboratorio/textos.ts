@@ -15,6 +15,8 @@ export const CIERRES = {
   cortada: 'La escena se corta aquí, pero la simulación puede seguir.',
 } as const;
 
+export const LO_ELIGES_TU = 'Lo siguiente lo eliges tú:';
+export const ESTA_ES_TU_HISTORIA = 'Esta ya es tu historia.';
 export const SIN_EMPEZAR = 'Todavía no ha ocurrido nada.';
 
 const citada = (opciones: readonly string[], cual: number): string => `«${opciones[cual] ?? ''}»`;

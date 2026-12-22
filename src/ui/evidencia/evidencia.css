@@ -483,7 +483,8 @@
   }
 
   .evidencia-pie li + li,
-  .evidencia-pie ul + p {
+  .evidencia-pie ul + p,
+  .evidencia-pie p + p {
     margin-block-start: var(--e1);
   }
 

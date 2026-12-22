@@ -1,0 +1,29 @@
+{
+  "id": "coste-y-complejidad/buscar",
+  "huella": "619d570c9d0282cb65a54fcdef7a7c8fb27a5ac2d51332f7d56432e334489eb9",
+  "huellas": {
+    "manifiesto": "b4614c5c951dd27edcfb7e48c37ea33a67c4b1955060ad22f0729d6854f538bc",
+    "archivos": [
+      {
+        "nombre": "buscar.c",
+        "huella": "e8e39fce3a658ea860f0d3cfa740807fc97122035bbe73e4145b70362887f8e8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:10:56.328Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 buscar.c -o buscar && ./buscar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "casillas miradas de media, con 1000 numeros\n  se piden todos por igual:              500.5\n  casi siempre uno de los 100 primeros:   95.6\n  se pide uno que no esta:              1000.0\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mesaDeLaPila } from './instrumento.ts';
+import { aLaVista, mesaDeLaPila } from './instrumento.ts';
 import type { Configuracion, Estado } from './instrumento.ts';
 import { SALUDA, SALUDA_CON_CANARIO } from './programas.ts';
 
@@ -27,7 +27,7 @@ function escena(id: string) {
 const alPaso = (id: string, pasos: number): Estado => avanzar(motor.iniciar(escena(id).configuracion), pasos);
 function respuesta(id: string): string {
   const { prediccion, configuracion, comparar } = escena(id);
-  const acabar = (una: Configuracion) => ({ estado: avanzar(motor.iniciar(una)) });
+  const acabar = (una: Configuracion) => ({ estado: avanzar(motor.iniciar(una)), terminada: true });
   const uno = acabar(configuracion);
   if (prediccion?.segun === 'esta-historia') {
     return `${String(prediccion.opciones[prediccion.correcta([uno])])}. ${prediccion.explicacion([uno])}`;
@@ -70,9 +70,9 @@ describe('los marcos', () => {
       alPaso('entrar-y-volver', pasos).marcos.map(({ funcion }) => funcion);
     expect(funciones(0)).toEqual(['_start']);
     expect(funciones(1)).toEqual(['_start', 'main']);
-    expect(funciones(5)).toEqual(['_start', 'main', 'suma_de_cuadrados']);
-    expect(funciones(10)).toEqual(['_start', 'main', 'suma_de_cuadrados', 'cuadrado']);
-    expect(funciones(13)).toEqual(['_start', 'main', 'suma_de_cuadrados']);
+    expect(funciones(5)).toEqual(['_start', 'main', 'dos_cuadrados']);
+    expect(funciones(10)).toEqual(['_start', 'main', 'dos_cuadrados', 'cuadrado']);
+    expect(funciones(13)).toEqual(['_start', 'main', 'dos_cuadrados']);
     expect(funciones(200)).toEqual(['_start']);
   });
   it('dos llamadas a la misma función son dos marcos', () => {
@@ -90,7 +90,7 @@ describe('los marcos', () => {
       'del sistema: 0',
       'vuelta de main: 0x401005',
       'sin usar: 0',
-      expect.stringMatching(/^vuelta de suma_de_cuadrados: 0x4010/u),
+      expect.stringMatching(/^vuelta de dos_cuadrados: 0x4010/u),
       'rbp guardado: 0',
       'rbx guardado: 0',
       'sin usar: 0',
@@ -111,15 +111,80 @@ describe('los marcos', () => {
   });
 });
 
+describe('lo que se ve del programa', () => {
+  const texto = (estado: Estado): readonly string[] => aLaVista(estado).lineas.map((linea) => linea.texto);
+  it('es la función en marcha, y cambia al entrar en otra', () => {
+    expect(aLaVista(alPaso('entrar-y-volver', 0)).nombre).toBe('_start');
+    expect(aLaVista(alPaso('entrar-y-volver', 1)).nombre).toBe('main');
+    expect(texto(alPaso('entrar-y-volver', 1))).toEqual([
+      'subq $8, %rsp',
+      'movl $3, %edi',
+      'movl $4, %esi',
+      'call dos_cuadrados',
+      'addq $8, %rsp',
+      'ret',
+    ]);
+    expect(pieza(alPaso('entrar-y-volver', 1), 'programa')).toMatchObject({
+      valor: '`main`',
+      partes: [7, 8, 9, 10, 11, 12].map((linea) => `linea-${linea}`),
+    });
+  });
+  it('una función larga se ve de ocho en ocho', () => {
+    const [antes, despues] = [avanzar(con(SALUDA_CON_CANARIO), 11), avanzar(con(SALUDA_CON_CANARIO), 19)];
+    expect([antes, despues].map((estado) => aLaVista(estado).nombre)).toEqual(['saluda', 'saluda']);
+    expect(texto(antes)).toHaveLength(8);
+    expect(texto(antes).at(-1)).toBe('call lee');
+    expect(texto(despues)).toEqual([
+      'movq -8(%rbp), %rax',
+      'subq %fs:40, %rax',
+      'je intacto',
+      'call aborta',
+      'leave',
+      'ret',
+    ]);
+  });
+  it('una etiqueta a la que se salta no empieza otra función', () => {
+    expect(con(SALUDA_CON_CANARIO).funciones.map(({ nombre }) => nombre)).toEqual([
+      '_start',
+      'main',
+      'saluda',
+      'lee',
+      'aborta',
+      'nadie_la_llama',
+    ]);
+  });
+  it('si el programa se ha perdido, es la función en la que debería estar', () => {
+    // Tres letras de más dejan 0x414141, una dirección posible en la que no hay nada: `ret` salta y se pierde.
+    const perdido = avanzar(con(SALUDA, 'A'.repeat(27)));
+    expect(perdido.maquina).toMatchObject({ pc: '0000000000414141', final: { tipo: 'muere' } });
+    expect(aLaVista(perdido).nombre).toBe('main');
+    expect(pieza(perdido, 'contador')?.relaciones).toEqual([]);
+    // Con todos los bytes cambiados la dirección no puede existir, y es `ret` quien falla, todavía en `saluda`.
+    expect(aLaVista(avanzar(con(SALUDA, 'A'.repeat(48)))).nombre).toBe('saluda');
+  });
+  it('no enseña los registros que no hacen falta para seguir una llamada', () => {
+    expect(pieza(con(SALUDA_CON_CANARIO), 'registros')?.partes).toEqual(['rax', 'rsp', 'rbp', 'rsi', 'rdi']);
+  });
+});
+
 describe('las palabras y los bytes', () => {
   const dentro = alPaso('entrar-y-volver', 1);
-  it('la dirección de vuelta apunta a la línea por la que se seguirá', () => {
+  it('la dirección de vuelta dice por dónde se seguirá', () => {
     expect(pieza(dentro, 'palabra-3')).toMatchObject({
       nombre: '0x7fffffffdfe8, vuelta de main',
       valor: '0x401005',
       padre: 'marco-1',
       termino: 'direccion-de-vuelta',
-      relaciones: [{ tipo: 'apunta', hacia: 'linea-3' }],
+      relaciones: [],
+    });
+    expect(pieza(dentro, 'palabra-3')?.explicacion).toMatch(
+      /apiló el `call`\. Se seguirá por `movl %eax, %edi`\.$/u,
+    );
+  });
+  it('y apunta a esa línea si se está viendo', () => {
+    expect(pieza(alPaso('factorial', 8), 'palabra-5')).toMatchObject({
+      nombre: '0x7fffffffdfd8, vuelta de factorial',
+      relaciones: [{ tipo: 'apunta', hacia: 'linea-14' }],
     });
   });
   it('lo que queda por debajo de la cima está libre y conserva su valor', () => {

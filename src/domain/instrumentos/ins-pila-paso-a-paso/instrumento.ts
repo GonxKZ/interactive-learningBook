@@ -5,17 +5,18 @@ import { enBytes } from '../ins-paso-a-paso/ensamblar.ts';
 import { ejecutar, encender, valorDe } from '../ins-paso-a-paso/maquina.ts';
 import type { Zona } from '../ins-paso-a-paso/maquina.ts';
 import { comoDireccion, deHex, enUtf8 } from '../ins-paso-a-paso/numeros.ts';
-import { examinarComun, PRIMERAS, piezasDistintas } from '../ins-paso-a-paso/piezas.ts';
+import { examinarComun, piezasDistintas } from '../ins-paso-a-paso/piezas.ts';
 import type { Vista } from '../ins-paso-a-paso/piezas.ts';
 import {
   comoSeLlama,
+  funcionesDe,
   idDeLinea,
   lineaEn,
   prepararPrograma,
   registrosEnJuego,
   zonaDeCodigo,
 } from '../ins-paso-a-paso/programa.ts';
-import type { Programa } from '../ins-paso-a-paso/programa.ts';
+import type { Funcion, Linea, Programa } from '../ins-paso-a-paso/programa.ts';
 import { deFinal, legible, relatar } from '../ins-paso-a-paso/relato.ts';
 import { marcoDe, palabraEn, RSP, seguir, zonaDeLaPila } from './marcos.ts';
 import type { Contenido, Marco, Nota, Seguimiento } from './marcos.ts';
@@ -31,6 +32,7 @@ export interface Configuracion {
 }
 
 export interface Estado extends Vista, Seguimiento {
+  readonly funciones: readonly Funcion[];
   readonly sinRed: boolean;
   /** La dirección más baja a la que ha llegado rsp. */
   readonly masHondo: number;
@@ -63,6 +65,9 @@ const deEntrada = (texto: string): readonly number[] =>
     trozo.length === 4 && trozo.startsWith('\\x') ? [Number.parseInt(trozo.slice(2), 16)] : enUtf8(trozo),
   );
 
+/** Los que hacen falta para seguir una llamada. Los demás se usan, y no se enseñan. */
+const A_LA_LARGA = new Set(['rax', 'rbx', 'rsp', 'rbp', 'rsi', 'rdi']);
+
 const ceros = (cuantos: number): readonly number[] => Array.from({ length: cuantos }, () => 0);
 const zonasDe = (programa: Programa): readonly Zona[] => [
   zonaDeCodigo(programa),
@@ -76,6 +81,24 @@ const zonasDe = (programa: Programa): readonly Zona[] => [
     ejecutar: false,
   },
 ];
+
+/** Cuántas instrucciones se ven a la vez. Caben todas las de una función corta, y las largas se ven por partes. */
+export const A_LA_VISTA = 8;
+/** Lo que se ve del programa: la función en marcha y sus instrucciones, de ocho en ocho. */
+export function aLaVista({ maquina, funciones, marcos }: Estado): Funcion {
+  const toca = deHex(maquina.pc);
+  const lugarEn = ({ lineas }: Funcion): number =>
+    lineas.findIndex(({ direccion }) => BigInt(direccion) === toca);
+  // Si se ha perdido, se enseña la función en la que debería estar.
+  const funcion =
+    funciones.find((una) => lugarEn(una) !== -1) ??
+    funciones.find(({ nombre }) => nombre === marcos.at(-1)?.funcion);
+  if (funcion === undefined) return { nombre: '', lineas: [] };
+  const lugar = Math.max(0, lugarEn(funcion));
+  const desde = lugar - (lugar % A_LA_VISTA);
+  return { nombre: funcion.nombre, lineas: funcion.lineas.slice(desde, desde + A_LA_VISTA) };
+}
+const seVe = (estado: Estado, linea: Linea): boolean => aLaVista(estado).lineas.includes(linea);
 
 const cimaDe = ({ maquina }: Vista): number => Number(valorDe(maquina, RSP));
 const enLaPila = (direccion: number): boolean => direccion >= BASE && direccion < TECHO;
@@ -139,16 +162,17 @@ function dePalabra(estado: Estado, id: string): PiezaViva | null {
   const valor = palabraEn(maquina, direccion);
   const linea = lineaEn(programa, valor);
   const esVuelta = !libre && nota?.contenido.tipo === 'vuelta';
+  const porDonde = esVuelta && linea !== null ? ` Se seguirá por \`${linea.texto}\`.` : '';
   return {
     id,
     padre: marco === null ? 'libre' : `marco-${marco.numero}`,
     nombre: `${comoDireccion(direccion)}, ${rotulo}`,
     valor: legible(valor),
-    explicacion,
+    explicacion: `${explicacion}${porDonde}`,
     ...(esVuelta ? { termino: 'direccion-de-vuelta' } : {}),
     partes: Array.from({ length: 8 }, (_, lugar) => `byte-${numero}-${lugar}`),
     relaciones:
-      esVuelta && linea !== null
+      esVuelta && linea !== null && seVe(estado, linea)
         ? [
             {
               tipo: 'apunta',
@@ -240,17 +264,34 @@ function dePila(estado: Estado, id: string): PiezaViva | null {
   };
 }
 
-const piezas = (): readonly string[] => [...PRIMERAS, 'pila'];
+function delPrograma(estado: Estado, id: string): PiezaViva | null {
+  if (id !== 'programa') return null;
+  const { nombre, lineas } = aLaVista(estado);
+  return {
+    id,
+    padre: null,
+    nombre: 'El programa',
+    valor: `\`${nombre}\``,
+    explicacion: 'Las instrucciones de la función en marcha. Si son muchas, se ven de ocho en ocho.',
+    partes: lineas.map(idDeLinea),
+    relaciones: [],
+  };
+}
+
+const piezas = (): readonly string[] => ['contador', 'registros', 'programa', 'pila'];
 const examinar = (estado: Estado, id: string): PiezaViva | null =>
+  delPrograma(estado, id) ??
   examinarComun(estado, id) ??
   dePila(estado, id) ??
   deMarco(estado, id) ??
   dePalabra(estado, id) ??
   deByte(estado, id);
 
-/** El programa no cambia, y los bytes de una palabra solo cambian si cambia ella. */
-function sinCambios({ maquina: antes }: Estado, { maquina: ahora }: Estado, id: string): boolean {
-  if (id === 'programa') return true;
+/** Las instrucciones no cambian, y los bytes de una palabra solo cambian si cambia ella. */
+function sinCambios(anterior: Estado, siguiente: Estado, id: string): boolean {
+  const { maquina: antes } = anterior;
+  const { maquina: ahora } = siguiente;
+  if (id === 'programa') return aLaVista(anterior).lineas[0] === aLaVista(siguiente).lineas[0];
   const numero = /^palabra-(\d+)$/u.exec(id)?.[1];
   if (numero === undefined) return false;
   const direccion = direccionDePalabra(Number(numero));
@@ -309,7 +350,8 @@ const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
     return {
       maquina: encender(zonasDe(programa), pc, new Map([['rsp', BigInt(PRINCIPIO)]]), deEntrada(entrada)),
       programa,
-      enJuego: registrosEnJuego(programa, ['rsp']),
+      funciones: funcionesDe(programa),
+      enJuego: registrosEnJuego(programa, ['rsp']).filter((numero) => A_LA_LARGA.has(registro64(numero))),
       marcos: [{ numero: 0, funcion: nombreDeFuncion(programa, BigInt(pc)), techo: null, vuelta: '' }],
       notas: [],
       llamadas: 0,
@@ -369,6 +411,7 @@ export const mesaDeLaPila: Mesa<Configuracion, Estado, Accion, Suceso> = {
     ],
     omite: [
       'La pila mide 112 bytes, para que quepa entera en el dibujo. En Linux puede crecer hasta 8 MiB.',
+      'Las banderas y algunos registros están, porque el programa los usa, y no se dibujan.',
       'Las direcciones son las mismas en cada ejecución. En Linux cambian, y eso estorba a quien quiere escribir una dirección falsa.',
       'El canario también es siempre el mismo. En Ubuntu es un número al azar en cada proceso, y solo su primer byte es fijo, un cero.',
       'Cuando el canario está roto, Linux escribe un mensaje y aborta. Aquí el programa solo termina con el código 134, que es el que se ve en la terminal.',

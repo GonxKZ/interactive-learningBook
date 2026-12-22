@@ -1,0 +1,38 @@
+{
+  "id": "rx-misma-direccion-dos-valores",
+  "titulo": "Las mismas instrucciones, la misma dirección y dos valores",
+  "archivo": "misma.c",
+  "capas": [
+    { "id": "ir-o0", "genera": "llvm-ir", "opciones": "-std=c23 -O0" },
+    { "id": "x86-o0", "genera": "ensamblador", "opciones": "-std=c23 -O0 -fcf-protection=none" },
+    { "id": "bytes-o0", "genera": "codigo-maquina", "opciones": "-std=c23 -O0 -fcf-protection=none" }
+  ],
+  "explicadas": [
+    {
+      "id": "traduccion",
+      "explica": "maquina",
+      "variante": "Lo que hace el procesador con la dirección de x",
+      "categoria": "implementacion",
+      "cita": { "recurso": "intel-2026-sdm-vol3a", "lugar": "§5.2" },
+      "lineas": [
+        { "texto": "El registro CR3 dice dónde empiezan las tablas del proceso que tiene el turno." },
+        {
+          "texto": "En el hijo, la dirección de x se busca en las tablas del hijo y sale su marco.",
+          "en": "x = 2;"
+        },
+        {
+          "texto": "En el padre, la misma dirección se busca en las tablas del padre y sale otro marco.",
+          "en": "wait(NULL);"
+        }
+      ]
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86-o0",
+      "de": "x = 2;",
+      "contiene": "x",
+      "texto": "Escribe un 2 en la dirección de `x`. Es una dirección virtual, calculada a partir de la propia instrucción, y es la misma en los dos procesos."
+    }
+  ]
+}

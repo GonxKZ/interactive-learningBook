@@ -63,6 +63,32 @@ export const comoSeLlama = ({ etiquetas }: Programa, direccion: bigint): string 
   return etiqueta === undefined ? comoDireccion(direccion) : `\`${etiqueta.nombre}\``;
 };
 
+export interface Funcion {
+  readonly nombre: string;
+  readonly lineas: readonly Linea[];
+}
+
+/** El programa repartido en funciones. Si algún salto va a una etiqueta, está dentro de una y no empieza otra. */
+export function funcionesDe({ lineas, etiquetas }: Programa): readonly Funcion[] {
+  const saltos = new Set(
+    lineas.flatMap((linea) => {
+      const instruccion = linea.esInstruccion ? instruccionDe(linea) : null;
+      const [destino] = instruccion?.operandos ?? [];
+      return instruccion?.operacion !== 'call' && destino?.tipo === 'destino'
+        ? [Number(destino.direccion)]
+        : [];
+    }),
+  );
+  const principios = etiquetas.filter(({ direccion }) => !saltos.has(direccion));
+  return principios.map(({ nombre, direccion }, cual) => {
+    const hasta = principios[cual + 1]?.direccion ?? Infinity;
+    return {
+      nombre,
+      lineas: lineas.filter((linea) => linea.direccion >= direccion && linea.direccion < hasta),
+    };
+  });
+}
+
 /** Los que usan algunas instrucciones sin nombrarlos. */
 const A_ESCONDIDAS: Partial<Record<Operacion, readonly number[]>> = {
   push: [4],

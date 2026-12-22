@@ -109,11 +109,14 @@ export function escribirAtt(instruccion: InstruccionX86): string {
   return `${nombre} ${indirecta}${operandos.toReversed().map(operandoAtt).join(', ')}`;
 }
 
+/** Al es el único registro que también es una palabra: «Suma `al` al byte…». */
+const enPalabras = (registro: string): string => (registro === 'al' ? '`al`' : registro);
+
 /** Dónde está un operando, con palabras. */
 function operandoEnFrase(operando: Operando, siguiente: bigint): string {
   switch (operando.tipo) {
     case 'registro':
-      return nombreDeRegistro(operando);
+      return enPalabras(nombreDeRegistro(operando));
     case 'inmediato':
       return String(operando.valor).replace('-', '−');
     case 'destino':
@@ -208,9 +211,8 @@ const bitsQue = (b: string): string =>
   b === 'cl' ? 'los bits que diga cl' : b === '1' ? '1 bit' : `${b} bits`;
 
 const doble = (ancho: Ancho): readonly [string, string] => {
-  const alto = nombreDeRegistro({ numero: 2, ancho, segundoByte: false });
-  const bajo = acumulador(ancho);
-  return ancho === 1 ? ['ah', 'al'] : [alto, bajo];
+  const alto = ancho === 1 ? 'ah' : nombreDeRegistro({ numero: 2, ancho, segundoByte: false });
+  return [alto, enPalabras(acumulador(ancho))];
 };
 
 function multiplicarODividir({ operacion, ancho }: InstruccionX86, a: string): string | null {
@@ -235,7 +237,7 @@ function deBloque({ operacion, ancho, repite }: InstruccionX86): string {
   const que =
     operacion === 'copiar-bloque'
       ? `Copia ${bytes} de la dirección rsi a la dirección rdi y avanza las dos`
-      : `Escribe ${acumulador(ancho)} en la dirección rdi y la avanza ${bytes}`;
+      : `Escribe ${enPalabras(acumulador(ancho))} en la dirección rdi y la avanza ${bytes}`;
   return veces === '' ? que : `${que}.${veces}`;
 }
 
@@ -255,7 +257,7 @@ const CON_DETALLE: Partial<
       : '',
   enter: (_instruccion, _siguiente, a) => `Guarda rbp en la pila, copia rsp en rbp y resta ${a} a rsp`,
   extender: ({ ancho }) =>
-    `Extiende el signo de ${acumulador(MITAD[ancho])} hasta llenar ${acumulador(ancho)}`,
+    `Extiende el signo de ${enPalabras(acumulador(MITAD[ancho]))} hasta llenar ${acumulador(ancho)}`,
   'extender-en-dos': ({ ancho }) => {
     const [alto, bajo] = doble(ancho);
     return `Llena ${alto} con el bit de signo de ${bajo}, para preparar una división`;

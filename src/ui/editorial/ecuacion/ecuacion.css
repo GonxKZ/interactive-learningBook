@@ -168,8 +168,9 @@
   .ec-valor {
     display: grid;
     grid-column: 3;
-    font-size: 0.875rem;
-    line-height: 1.25;
+    /* La misma letra que en la fórmula con números. La de los rótulos no tiene todas las cifras de los exponentes. */
+    font: 0.9375rem / 1.25 var(--letra-prosa);
+    font-variant-numeric: lining-nums tabular-nums;
     overflow-wrap: anywhere;
   }
   .ec-valor > *,

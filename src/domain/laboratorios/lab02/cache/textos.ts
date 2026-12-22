@@ -1,7 +1,8 @@
 /** Las frases de la mesa `lab02/cache`: qué va a pasar, qué ha pasado y por qué. */
-import { bitsDe, conjuntosDe, partirDireccion } from '../comun/cache.ts';
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
+import { bitsDe, conjuntosDe, partirDireccion, ubicar } from '../comun/cache.ts';
 import type { ClaseDeFallo, Nivel, Procedencia, SucesoDeCache } from '../comun/cache.ts';
-import { contar, enumerar, hexadecimal, numero } from '../comun/palabras.ts';
+import { contar, enumerar, hexadecimal } from '../comun/palabras.ts';
 import { datosPorLinea } from './datos.ts';
 import { prepararPrograma } from './programas.ts';
 import type { PasoDePrograma } from './programas.ts';
@@ -17,19 +18,31 @@ import type {
 
 export const NOMBRE_DE_MARCA: Readonly<Record<Marca, string>> = {
   acierto: 'acierto',
-  'primera-vez': 'fallo forzoso',
+  'primera-vez': 'fallo obligatorio',
   capacidad: 'fallo de capacidad',
   conflicto: 'fallo de conflicto',
   inclusion: 'fallo de inclusión',
 };
 
 const PORQUE_DEL_FALLO: Readonly<Record<ClaseDeFallo, string>> = {
-  'primera-vez': 'Fallo forzoso: es la primera vez que alguien pide esa línea.',
+  'primera-vez': 'Fallo obligatorio: esa línea no ha estado nunca aquí.',
   capacidad:
     'Fallo de capacidad: estuvo aquí, pero desde entonces han pasado más líneas de las que caben, y habría salido aunque pudiera ponerse en cualquier hueco.',
   conflicto:
     'Fallo de conflicto: estuvo aquí y la echó otra de su mismo conjunto. Si pudiera ponerse en cualquier hueco, seguiría dentro.',
   inclusion: 'Fallo de inclusión: estuvo aquí, y salió porque la echó un nivel de más abajo.',
+};
+
+/**
+ * La caché con la que se decide la clase echa siempre la que lleva más sin usarse. Si la de verdad elige de
+ * otra manera, la culpa de un fallo puede ser de esa elección aunque no haya conjuntos.
+ */
+const PORQUE_SIN_LRU: Readonly<Record<ClaseDeFallo, string>> = {
+  ...PORQUE_DEL_FALLO,
+  capacidad:
+    'Fallo de capacidad: estuvo aquí, pero desde entonces han pasado más líneas de las que caben. También habría salido de una caché sin conjuntos que echara siempre la que lleva más tiempo sin usarse.',
+  conflicto:
+    'Fallo de conflicto: estuvo aquí y salió antes de tiempo. En una caché sin conjuntos que echara siempre la que lleva más tiempo sin usarse, seguiría dentro.',
 };
 
 export const codigo = (texto: string): string => `\`${texto}\``;
@@ -72,7 +85,7 @@ export function datosDeLaLinea({ programa, cache }: CarrilConfigurado, linea: nu
 export function valorLegible(configurado: CarrilConfigurado, celda: number | null, valor: number): string {
   const esPuntero =
     celda !== null && prepararPrograma(configurado.programa).celdas[celda]?.esPuntero === true;
-  return esPuntero ? codigo(hexadecimal(valor, cifrasDe(configurado))) : numero(valor);
+  return esPuntero ? codigo(hexadecimal(valor, cifrasDe(configurado))) : numeroEscrito(valor);
 }
 
 const nombreDelNivel = ({ cache }: CarrilConfigurado, nivel: number): string =>
@@ -112,7 +125,7 @@ export function contarPeticion(configurado: CarrilConfigurado, peticion: Peticio
       ? `El núcleo pide ${dato}${donde}.`
       : `El núcleo va a escribir ${valorLegible(configurado, celda, valor ?? 0)} en ${dato}${donde}.`;
   const hayConjuntos = bitsDe(primero).indice > 0;
-  return `${inicio} Es el byte ${desplazamiento} de la línea ${numero(linea)}${
+  return `${inicio} Es el byte ${desplazamiento} de la línea ${numeroEscrito(linea)}${
     hayConjuntos ? `, y esa línea solo puede estar en el conjunto ${conjunto}` : ''
   }.`;
 }
@@ -129,7 +142,8 @@ function contarConsulta(
       : `La línea ${linea} baja a la ${nombre}, que tiene una copia atrasada en la vía ${via}.`;
   }
   if (via !== null) return `Está: la vía ${via} ${de(donde)} guarda la línea ${linea}. Acierto.`;
-  const porque = clase === null ? 'Es un fallo.' : PORQUE_DEL_FALLO[clase];
+  const porques = configurado.cache.niveles[nivel]?.reemplazo === 'lru' ? PORQUE_DEL_FALLO : PORQUE_SIN_LRU;
+  const porque = clase === null ? 'Es un fallo.' : porques[clase];
   return `En ${donde} no está la línea ${linea}. ${porque}`;
 }
 
@@ -156,15 +170,16 @@ function contarEleccion(
 function contarExpulsion(
   configurado: CarrilConfigurado,
   { nivel, linea, sucia }: Extract<SucesoDeCache, { tipo: 'expulsion' }>,
+  { cache }: EstadoDeCarril,
 ): string {
   const { niveles } = configurado.cache;
   const debajo = niveles[nivel + 1];
   const bajaEntera = debajo !== undefined && 'inclusion' in debajo && debajo.inclusion === 'exclusiva';
   const sale = `La línea ${linea} sale de la ${nombreDelNivel(configurado, nivel)}`;
   if (sucia) return `${sale} sucia: tiene escrituras que aún no están en la memoria y no se pueden perder.`;
-  return bajaEntera
-    ? `${sale}. La ${debajo.nombre} se queda con ella, por si vuelve a hacer falta.`
-    : `${sale}. Nadie ha escrito en ella, así que basta con olvidarla: la memoria tiene lo mismo.`;
+  if (bajaEntera) return `${sale}. La ${debajo.nombre} se queda con ella, por si vuelve a hacer falta.`;
+  const quien = ubicar(configurado.cache, cache, nivel + 1, linea) === null ? 'memoria' : nivel + 1;
+  return `${sale}. Basta con olvidarla, porque ${nombreDelSitio(configurado, quien)} tiene lo mismo.`;
 }
 
 function contarRelleno(
@@ -213,7 +228,7 @@ function contarEnvio(
       return `La ${nombre} no trae la línea ${linea} para escribir en ella: la escritura sigue de largo hacia ${destino}.`;
     case 'expulsion':
       return hacia === 'memoria'
-        ? `La línea ${linea} llega a la memoria, que hasta ahora tenía los valores viejos.`
+        ? `La línea ${linea} llega a la memoria con lo que se había escrito en ella.`
         : `La línea ${linea} baja a ${destino} con lo que se había escrito en ella.`;
   }
 }
@@ -235,7 +250,7 @@ function contarFin(
       ? `El núcleo recibe ${dato}.`
       : `El núcleo recibe ${dato}, que vale ${valorLegible(configurado, peticion.celda, leido)}${
           peticion.efecto === 'sumar' || peticion.efecto === 'sumar-el-producto'
-            ? `, y la suma llega a ${numero(suma)}`
+            ? `, y la suma llega a ${numeroEscrito(suma)}`
             : ''
         }.`;
   return `${recibe} Son ${cuesta}.`;
@@ -254,7 +269,7 @@ export function contarMovimiento(
     case 'eleccion':
       return contarEleccion(configurado, movimiento);
     case 'expulsion':
-      return contarExpulsion(configurado, movimiento);
+      return contarExpulsion(configurado, movimiento, despues);
     case 'invalidacion': {
       const { nivel, linea, por } = movimiento;
       return `La ${nombreDelNivel(configurado, por)} va a echar la línea ${linea}, y la ${nombreDelNivel(configurado, nivel)} tiene que soltarla antes: no puede guardar nada que no esté también en la ${nombreDelNivel(configurado, por)}.`;
@@ -430,5 +445,7 @@ export function describirPeticion(
     Number.isInteger(direccion) && direccion >= 0
       ? nombreDelDato(configurado, celda, direccion)
       : 'una dirección que no existe';
-  return accion.tipo === 'leer' ? `Tú lees ${donde}` : `Tú escribes ${numero(accion.valor)} en ${donde}`;
+  return accion.tipo === 'leer'
+    ? `Tú lees ${donde}`
+    : `Tú escribes ${numeroEscrito(accion.valor)} en ${donde}`;
 }

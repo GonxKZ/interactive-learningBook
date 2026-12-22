@@ -1,0 +1,21 @@
+{
+  "id": "segmentacion/hueco-de-retardo",
+  "titulo": "En MIPS, la instrucción de después del salto se ejecuta antes de saltar",
+  "archivos": [
+    "suma.c"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar para MIPS y desensamblar",
+      "orden": "clang --target=mips -O1 -fomit-frame-pointer -c suma.c -o suma.o && llvm-objdump -d --no-show-raw-insn suma.o | sed -n '/^0/,$p' | sed 's/ <[a-z+0-9x]*>$//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "jr\t$ra"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

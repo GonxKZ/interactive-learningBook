@@ -7,43 +7,43 @@ Si `a` se lee por filas, `b` se escribe por columnas, y al revés. Mira qué cam
   (x) Dos y pico
   ( ) Cuatro o más
 
-Fila a fila hay 72 fallos y con teselas 30. Una tesela de 4 por 4 toca cuatro líneas de `a` y cuatro de `b`, que son las ocho que caben, y ninguna sale hasta que se ha copiado entera.
+Fila a fila hay 72 fallos y con teselas 30. Una tesela de 4 por 4 toca cuatro líneas de `a` y cuatro de `b`, que son las ocho que caben. La primera falla 8 veces. La segunda usa las mismas filas de `a`, pero al entrar las de `b` salen tres antes de que les toque, y falla 7 en vez de 4.
 
 Fila a fila (128 pasos)
 1. El núcleo lee `a[0][0]`
-   El núcleo lee `a[0][0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 0 entera. Son 240 ciclos.
+   El núcleo lee `a[0][0]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 0 entera. Son 240 ciclos.
 2. El núcleo escribe en `b[0][0]`
-   El núcleo escribe 0 en `b[0][0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 8 entera. Son 240 ciclos.
+   El núcleo escribe 0 en `b[0][0]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 8 entera. Son 240 ciclos.
 3. El núcleo lee `a[0][1]`
    El núcleo lee `a[0][1]`. Está en la L1d: 3 ciclos.
 4. El núcleo escribe en `b[1][0]`
-   El núcleo escribe 1 en `b[1][0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 9 entera. Son 240 ciclos. En la memoria todavía vale 0.
+   El núcleo escribe 1 en `b[1][0]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 9 entera. Son 240 ciclos. En la memoria todavía vale 0.
 5. El núcleo lee `a[0][2]`
    El núcleo lee `a[0][2]`. Está en la L1d: 3 ciclos.
 6. El núcleo escribe en `b[2][0]`
-   El núcleo escribe 2 en `b[2][0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 10 entera. Son 240 ciclos. En la memoria todavía vale 0.
+   El núcleo escribe 2 en `b[2][0]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 10 entera. Son 240 ciclos. En la memoria todavía vale 0.
 7. El núcleo lee `a[0][3]`
    El núcleo lee `a[0][3]`. Está en la L1d: 3 ciclos.
 8. El núcleo escribe en `b[3][0]`
-   El núcleo escribe 3 en `b[3][0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 11 entera. Son 240 ciclos. En la memoria todavía vale 0.
+   El núcleo escribe 3 en `b[3][0]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 11 entera. Son 240 ciclos. En la memoria todavía vale 0.
 9. El núcleo lee `a[0][4]`
    El núcleo lee `a[0][4]`. Está en la L1d: 3 ciclos.
 10. El núcleo escribe en `b[4][0]`
-   El núcleo escribe 4 en `b[4][0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 12 entera. Son 240 ciclos. En la memoria todavía vale 0.
+   El núcleo escribe 4 en `b[4][0]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 12 entera. Son 240 ciclos. En la memoria todavía vale 0.
 11. El núcleo lee `a[0][5]`
    El núcleo lee `a[0][5]`. Está en la L1d: 3 ciclos.
 12. El núcleo escribe en `b[5][0]`
-   El núcleo escribe 5 en `b[5][0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 13 entera. Son 240 ciclos. En la memoria todavía vale 0.
+   El núcleo escribe 5 en `b[5][0]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 13 entera. Son 240 ciclos. En la memoria todavía vale 0.
 13. El núcleo lee `a[0][6]`
    El núcleo lee `a[0][6]`. Está en la L1d: 3 ciclos.
 14. El núcleo escribe en `b[6][0]`
-   El núcleo escribe 6 en `b[6][0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 14 entera. Son 240 ciclos. En la memoria todavía vale 0.
+   El núcleo escribe 6 en `b[6][0]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 14 entera. Son 240 ciclos. En la memoria todavía vale 0.
 15. El núcleo lee `a[0][7]`
    El núcleo lee `a[0][7]`. Está en la L1d: 3 ciclos.
 16. El núcleo escribe en `b[7][0]`
-   El núcleo escribe 7 en `b[7][0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 15 entera, que ocupa el sitio de la 8. La 8 baja a la memoria con lo que se había escrito en ella. Son 240 ciclos. En la memoria todavía vale 0.
+   El núcleo escribe 7 en `b[7][0]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 15 entera, que ocupa el sitio de la 8. La 8 baja a la memoria con lo que se había escrito en ella. Son 240 ciclos. En la memoria todavía vale 0.
 17. El núcleo lee `a[1][0]`
-   El núcleo lee `a[1][0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 1 entera, que ocupa el sitio de la 9. La 9 baja a la memoria con lo que se había escrito en ella. Son 240 ciclos.
+   El núcleo lee `a[1][0]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 1 entera, que ocupa el sitio de la 9. La 9 baja a la memoria con lo que se había escrito en ella. Son 240 ciclos.
 18. El núcleo escribe en `b[0][1]`
    El núcleo escribe 10 en `b[0][1]`. No está en la L1d (fallo de capacidad). De la memoria llega la línea 8 entera, que ocupa el sitio de la 10. La 10 baja a la memoria con lo que se había escrito en ella. Son 240 ciclos. En la memoria todavía vale 0.
 19. El núcleo lee `a[1][1]`
@@ -75,7 +75,7 @@ Fila a fila (128 pasos)
 32. El núcleo escribe en `b[7][1]`
    El núcleo escribe 17 en `b[7][1]`. No está en la L1d (fallo de capacidad). De la memoria llega la línea 15 entera, que ocupa el sitio de la 8. La 8 baja a la memoria con lo que se había escrito en ella. Son 240 ciclos. En la memoria todavía vale 0.
 33. El núcleo lee `a[2][0]`
-   El núcleo lee `a[2][0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 2 entera, que ocupa el sitio de la 9. La 9 baja a la memoria con lo que se había escrito en ella. Son 240 ciclos.
+   El núcleo lee `a[2][0]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 2 entera, que ocupa el sitio de la 9. La 9 baja a la memoria con lo que se había escrito en ella. Son 240 ciclos.
 34. El núcleo escribe en `b[0][2]`
    El núcleo escribe 20 en `b[0][2]`. No está en la L1d (fallo de capacidad). De la memoria llega la línea 8 entera, que ocupa el sitio de la 10. La 10 baja a la memoria con lo que se había escrito en ella. Son 240 ciclos. En la memoria todavía vale 0.
 35. El núcleo lee `a[2][1]`
@@ -93,23 +93,23 @@ Fila a fila (128 pasos)
 
 En teselas de 4 (128 pasos)
 1. El núcleo lee `a[0][0]`
-   El núcleo lee `a[0][0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 0 entera. Son 240 ciclos.
+   El núcleo lee `a[0][0]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 0 entera. Son 240 ciclos.
 2. El núcleo escribe en `b[0][0]`
-   El núcleo escribe 0 en `b[0][0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 8 entera. Son 240 ciclos.
+   El núcleo escribe 0 en `b[0][0]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 8 entera. Son 240 ciclos.
 3. El núcleo lee `a[0][1]`
    El núcleo lee `a[0][1]`. Está en la L1d: 3 ciclos.
 4. El núcleo escribe en `b[1][0]`
-   El núcleo escribe 1 en `b[1][0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 9 entera. Son 240 ciclos. En la memoria todavía vale 0.
+   El núcleo escribe 1 en `b[1][0]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 9 entera. Son 240 ciclos. En la memoria todavía vale 0.
 5. El núcleo lee `a[0][2]`
    El núcleo lee `a[0][2]`. Está en la L1d: 3 ciclos.
 6. El núcleo escribe en `b[2][0]`
-   El núcleo escribe 2 en `b[2][0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 10 entera. Son 240 ciclos. En la memoria todavía vale 0.
+   El núcleo escribe 2 en `b[2][0]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 10 entera. Son 240 ciclos. En la memoria todavía vale 0.
 7. El núcleo lee `a[0][3]`
    El núcleo lee `a[0][3]`. Está en la L1d: 3 ciclos.
 8. El núcleo escribe en `b[3][0]`
-   El núcleo escribe 3 en `b[3][0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 11 entera. Son 240 ciclos. En la memoria todavía vale 0.
+   El núcleo escribe 3 en `b[3][0]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 11 entera. Son 240 ciclos. En la memoria todavía vale 0.
 9. El núcleo lee `a[1][0]`
-   El núcleo lee `a[1][0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 1 entera. Son 240 ciclos.
+   El núcleo lee `a[1][0]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 1 entera. Son 240 ciclos.
 10. El núcleo escribe en `b[0][1]`
    El núcleo escribe 10 en `b[0][1]`. Está en la L1d: 3 ciclos. En la memoria todavía vale 0.
 11. El núcleo lee `a[1][1]`
@@ -125,7 +125,7 @@ En teselas de 4 (128 pasos)
 16. El núcleo escribe en `b[3][1]`
    El núcleo escribe 13 en `b[3][1]`. Está en la L1d: 3 ciclos. En la memoria todavía vale 0.
 17. El núcleo lee `a[2][0]`
-   El núcleo lee `a[2][0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 2 entera. Son 240 ciclos.
+   El núcleo lee `a[2][0]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 2 entera. Son 240 ciclos.
 18. El núcleo escribe en `b[0][2]`
    El núcleo escribe 20 en `b[0][2]`. Está en la L1d: 3 ciclos. En la memoria todavía vale 0.
 19. El núcleo lee `a[2][1]`
@@ -141,7 +141,7 @@ En teselas de 4 (128 pasos)
 24. El núcleo escribe en `b[3][2]`
    El núcleo escribe 23 en `b[3][2]`. Está en la L1d: 3 ciclos. En la memoria todavía vale 0.
 25. El núcleo lee `a[3][0]`
-   El núcleo lee `a[3][0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 3 entera. Son 240 ciclos.
+   El núcleo lee `a[3][0]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 3 entera. Son 240 ciclos.
 26. El núcleo escribe en `b[0][3]`
    El núcleo escribe 30 en `b[0][3]`. Está en la L1d: 3 ciclos. En la memoria todavía vale 0.
 27. El núcleo lee `a[3][1]`
@@ -159,16 +159,16 @@ En teselas de 4 (128 pasos)
 33. El núcleo lee `a[0][4]`
    El núcleo lee `a[0][4]`. Está en la L1d: 3 ciclos.
 34. El núcleo escribe en `b[4][0]`
-   El núcleo escribe 4 en `b[4][0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 12 entera, que ocupa el sitio de la 1. Son 240 ciclos. En la memoria todavía vale 0.
+   El núcleo escribe 4 en `b[4][0]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 12 entera, que ocupa el sitio de la 1. Son 240 ciclos. En la memoria todavía vale 0.
 35. El núcleo lee `a[0][5]`
    El núcleo lee `a[0][5]`. Está en la L1d: 3 ciclos.
 36. El núcleo escribe en `b[5][0]`
-   El núcleo escribe 5 en `b[5][0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 13 entera, que ocupa el sitio de la 2. Son 240 ciclos. En la memoria todavía vale 0.
+   El núcleo escribe 5 en `b[5][0]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 13 entera, que ocupa el sitio de la 2. Son 240 ciclos. En la memoria todavía vale 0.
 37. El núcleo lee `a[0][6]`
    El núcleo lee `a[0][6]`. Está en la L1d: 3 ciclos.
 38. El núcleo escribe en `b[6][0]`
-   El núcleo escribe 6 en `b[6][0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 14 entera, que ocupa el sitio de la 8. La 8 baja a la memoria con lo que se había escrito en ella. Son 240 ciclos. En la memoria todavía vale 0.
+   El núcleo escribe 6 en `b[6][0]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 14 entera, que ocupa el sitio de la 8. La 8 baja a la memoria con lo que se había escrito en ella. Son 240 ciclos. En la memoria todavía vale 0.
 39. El núcleo lee `a[0][7]`
    El núcleo lee `a[0][7]`. Está en la L1d: 3 ciclos.
 40. El núcleo escribe en `b[7][0]`
-   El núcleo escribe 7 en `b[7][0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 15 entera, que ocupa el sitio de la 9. La 9 baja a la memoria con lo que se había escrito en ella. Son 240 ciclos. En la memoria todavía vale 0.
+   El núcleo escribe 7 en `b[7][0]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 15 entera, que ocupa el sitio de la 9. La 9 baja a la memoria con lo que se había escrito en ella. Son 240 ciclos. En la memoria todavía vale 0.

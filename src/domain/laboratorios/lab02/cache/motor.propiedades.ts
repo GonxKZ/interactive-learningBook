@@ -3,6 +3,7 @@ import { describe, expect } from 'vitest';
 import { probarAccionesDelLector } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
 import { ESCRITURAS, INCLUSIONES, REEMPLAZOS, defectosDeConfiguracion } from '../comun/cache.ts';
 import type { ConfiguracionDeCache, Nivel, NivelDeAbajo } from '../comun/cache.ts';
+import { copiaDe, datosPorLinea } from './datos.ts';
 import { mesaDeCache } from './mesa.ts';
 import { direccionesDe, motorDeCache } from './motor.ts';
 import { circuloAlAzar, prepararPrograma } from './programas.ts';
@@ -138,6 +139,39 @@ describe('con cualquier caché y cualquier programa', () => {
         estado = motorDeCache.reducir(estado, accion).estado;
         for (const { nombre, seCumple } of motorDeCache.invariantes) {
           expect(seCumple(estado), nombre).toBe(true);
+        }
+      }
+    },
+  );
+
+  test.prop([configuracion, fc.array(cualquiera, { maxLength: 60 })])(
+    'una línea que se olvida la tiene igual el sitio que dice la frase',
+    (una, acciones) => {
+      const [{ cache: suya }] = una.carriles;
+      let estado = motorDeCache.iniciar(una);
+      for (const accion of acciones) {
+        const antes = estado.carriles[0]?.datos;
+        const transicion = motorDeCache.reducir(estado, accion);
+        estado = transicion.estado;
+        for (const { texto } of transicion.sucesos) {
+          const partes = /línea (\d+) sale de la (\S+)\. Basta con olvidarla, porque la (\S+) tiene/u.exec(
+            texto,
+          );
+          if (partes === null || antes === undefined) continue;
+          const linea = Number(partes[1]);
+          const nivelDe = (nombre: string | undefined): number =>
+            suya.niveles.findIndex((uno) => uno.nombre === nombre);
+          const sale = copiaDe(antes, nivelDe(partes[2]), linea)?.valores;
+          expect(sale).toBeDefined();
+          const celdas = datosPorLinea(
+            prepararPrograma(una.carriles[0].programa),
+            suya.niveles[0].bytesPorLinea,
+          );
+          expect(sale).toEqual(
+            partes[3] === 'memoria'
+              ? (celdas.get(linea) ?? []).map((celda) => antes.memoria[celda])
+              : copiaDe(antes, nivelDe(partes[3]), linea)?.valores,
+          );
         }
       }
     },

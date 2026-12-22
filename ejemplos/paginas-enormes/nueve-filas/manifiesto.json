@@ -1,0 +1,33 @@
+{
+  "id": "paginas-enormes/nueve-filas",
+  "titulo": "Recorrer por columnas una matriz con filas de 128 KiB",
+  "archivos": [
+    "columnas.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y medir, sin salir de un núcleo",
+      "orden": "gcc -std=gnu23 -O2 -Wall -Wextra columnas.c -o columnas && taskset -c 2 ./columnas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "16392 números por fila"
+        }
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "ejecutar",
+    "pregunta": "¿Cuánto cuesta cada elemento al sumar por columnas?",
+    "magnitud": "tiempo por elemento",
+    "unidad": "ns",
+    "variable": "filas de la matriz",
+    "amenazas": [
+      "La máquina estaba compartida con otros trabajos.",
+      "El resultado depende de cómo elige el conjunto cada caché: en un procesador con otra L2 el corte sale en otro número de filas.",
+      "Se toma la mejor de cincuenta repeticiones, que quita el ruido y esconde los casos malos."
+    ]
+  }
+}

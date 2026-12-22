@@ -1,11 +1,13 @@
+/** Portada del laboratorio 2. La comparten dos equipos, y cada uno pasa sus mesas de `previstas` a `mesas` al entregarlas. */
 import type { Laboratorio } from '../nucleo/motor.ts';
 
-const laboratorio: Laboratorio = {
+const portada: Laboratorio = {
   id: 'lab02',
-  titulo: 'La memoria que ven los núcleos',
+  titulo: 'Los núcleos y la memoria',
   resumen:
-    'Entre un núcleo y sus datos hay copias, y cada copia tiene sus reglas. Aquí se ve qué guarda una caché, cuándo falla y por qué el orden en que se leen los datos cambia lo que tarda un programa.',
-  mesas: ['cache'],
+    'Cómo reparte su trabajo un núcleo, qué adivina, de dónde saca los datos y qué pasa cuando otro núcleo quiere los mismos.',
+  mesas: ['canal', 'cache'],
+  previstas: ['coherencia', 'orden', 'prediccion', 'fuera-de-orden'],
 };
 
-export default laboratorio;
+export default portada;

@@ -3,7 +3,7 @@
  * mismas frases; aquí solo están la ficha y las escenas que pide el capítulo.
  */
 import type { ConfiguracionDeCache, Nivel, NivelDeAbajo } from '#dominio/laboratorios/lab02/comun/cache.ts';
-import { conMayuscula, numero } from '#dominio/laboratorios/lab02/comun/palabras.ts';
+import { conMayuscula } from '#dominio/laboratorios/lab02/comun/palabras.ts';
 import { motorDeCache } from '#dominio/laboratorios/lab02/cache/motor.ts';
 import type {
   AccionDeMesa,
@@ -13,6 +13,7 @@ import type {
 } from '#dominio/laboratorios/lab02/cache/tipos.ts';
 import { registrar } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Mesa, Motor } from '#dominio/laboratorios/nucleo/motor.ts';
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 
 /** Cuatro huecos de 64 bytes, y cada línea solo puede ir a uno. */
 const DE_UN_HUECO: Nivel = {
@@ -93,7 +94,7 @@ export const mesaDelSimulador: Mesa<ConfiguracionDeMesa, EstadoDeMesa, AccionDeM
     ],
     omite: [
       'El tamaño de verdad. Con cuatro líneas de 64 bytes se puede seguir cada una a ojo. En una L1 como la del capítulo hay 512.',
-      `Lo que se tarda en una máquina concreta. Los ${numero(CICLOS.cache)}, ${numero(CICLOS.rincon)} y ${numero(CICLOS.memoria)} ciclos son de ejemplo.`,
+      `Lo que se tarda en una máquina concreta. Los ${numeroEscrito(CICLOS.cache)}, ${numeroEscrito(CICLOS.rincon)} y ${numeroEscrito(CICLOS.memoria)} ciclos son de ejemplo.`,
       'Que el procesador adelante trabajo. Aquí espera cada dato antes de pedir el siguiente.',
     ],
     fuentes: [
@@ -121,7 +122,7 @@ export const mesaDelSimulador: Mesa<ConfiguracionDeMesa, EstadoDeMesa, AccionDeM
         opciones: ['16, la mitad', '4, una por cada línea', '31, todas menos una'],
         correcta: ([, con]) => [16, 4, 31].indexOf(deMemoria(con.estado)),
         explicacion: ([sin, con]) =>
-          `De ${numero(deMemoria(sin.estado))} viajes a la memoria se pasa a ${numero(deMemoria(con.estado))}, los de la primera vez que se pide cada línea. Las demás veces, la que hace falta está en el rincón, porque es la que se acaba de echar. Sube a su hueco, y la que estaba en él baja al rincón.`,
+          `De ${numeroEscrito(deMemoria(sin.estado))} viajes a la memoria se pasa a ${numeroEscrito(deMemoria(con.estado))}, los de la primera vez que se pide cada línea. Las demás veces, la que hace falta está en el rincón, porque es la que se acaba de echar. Sube a su hueco, y la que estaba en él baja al rincón.`,
       },
     },
     {

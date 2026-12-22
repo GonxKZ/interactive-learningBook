@@ -8,11 +8,12 @@
  * Con varios carriles, el siguiente en moverse es siempre el que va más atrasado en ciclos. Así, en cada
  * instante, todos han tenido el mismo tiempo y se ve hasta dónde ha llegado cada uno.
  */
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { Motor } from '#dominio/laboratorios/nucleo/motor.ts';
 import { acceder, aplicar, crearCache, defectosDeConfiguracion } from '../comun/cache.ts';
 import type { ClaseDeFallo, SucesoDeCache } from '../comun/cache.ts';
-import { numero } from '../comun/palabras.ts';
+import { contar } from '../comun/palabras.ts';
 import { rastrearCambios } from '../comun/piezas.ts';
 import { copiaDe, datosIniciales, datosPorLinea, seguirDatos } from './datos.ts';
 import { invariantes } from './invariantes.ts';
@@ -399,7 +400,7 @@ function pedir(
     return noProcede(
       estado,
       accion.carril,
-      `Esa dirección no existe aquí: van de 0 a ${numero(tope - 1)}, sin decimales.`,
+      `Esa dirección no existe aquí: van de 0 a ${numeroEscrito(tope - 1)}, sin decimales.`,
     );
   }
   const celda = celdaEn(configurado, direccion);
@@ -423,6 +424,14 @@ function pedir(
     }
     if (!Number.isSafeInteger(accion.valor)) {
       return noProcede(estado, accion.carril, 'En ese dato solo cabe un número entero.');
+    }
+    const limite = 2 ** (8 * dato.bytes - 1);
+    if (accion.valor < -limite || accion.valor >= limite) {
+      return noProcede(
+        estado,
+        accion.carril,
+        `En ${contar(dato.bytes, 'byte')} no cabe ese número: van de ${numeroEscrito(-limite)} a ${numeroEscrito(limite - 1)}.`,
+      );
     }
     peticion = {
       ...peticion,
@@ -496,7 +505,7 @@ export const motorDeCache: Motor<ConfiguracionDeMesa, EstadoDeMesa, AccionDeMesa
       const ciclos = estado.carriles.map((carril) => carril.ciclos);
       return indice === null ? Math.max(...ciclos) : (ciclos[indice] ?? 0);
     },
-    describir: (ciclos) => `ciclo ${numero(ciclos)}`,
+    describir: (ciclos) => `ciclo ${numeroEscrito(ciclos)}`,
   },
   narrar: ({ texto, piezas: citadas }) => ({ texto, piezas: citadas }),
   piezas,

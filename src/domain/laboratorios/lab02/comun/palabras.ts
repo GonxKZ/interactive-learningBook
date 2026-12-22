@@ -1,27 +1,12 @@
 /**
  * Lo que comparten las frases de las mesas del laboratorio 2: contar cosas, enumerarlas y escribir
- * números y direcciones como se escriben en el resto del libro.
+ * direcciones. Los números los escribe `numeroEscrito`, como en el resto del libro.
  */
-
-/** Espacio que no se parte al final de un renglón. */
-const FIJO = '\u00a0';
-
-/** Un entero con sus cifras de tres en tres a partir de cinco: «4096», «56 320». */
-export function numero(valor: number): string {
-  const cifras = Math.abs(valor).toString();
-  const agrupadas = cifras.length < 5 ? cifras : cifras.replace(/\B(?=(?:\d{3})+$)/gu, FIJO);
-  return valor < 0 ? `−${agrupadas}` : agrupadas;
-}
-
-/** Un número con un decimal como mucho, y con coma: «0,9», «27». */
-export function decimal(valor: number): string {
-  const [entera = '0', decima = ''] = (Math.round(valor * 10) / 10).toString().split('.');
-  return `${numero(Number(entera))}${decima === '' ? '' : `,${decima}`}`;
-}
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 
 /** «1 fallo», «8 fallos». */
 export function contar(cuantos: number, singular: string, plural = `${singular}s`): string {
-  return `${numero(cuantos)} ${cuantos === 1 ? singular : plural}`;
+  return `${numeroEscrito(cuantos)} ${cuantos === 1 ? singular : plural}`;
 }
 
 /** «a», «a y b», «a, b y c». */

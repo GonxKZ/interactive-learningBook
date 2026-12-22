@@ -1,0 +1,21 @@
+{
+  "id": "hilos/un-pid",
+  "titulo": "Un solo PID y tres procesadores ocupados",
+  "archivos": [
+    "gira.c"
+  ],
+  "pasos": [
+    {
+      "id": "ps",
+      "titulo": "Lo que dice ps mientras gira",
+      "orden": "gcc -std=gnu23 -Wall -Wextra gira.c -o gira && (./gira & sleep 1.7; ps -o pid,pcpu,comm -C gira; echo; ps -L -o pid,lwp,pcpu,comm -C gira; wait)",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "[1-9]\\d\\d gira\\n"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

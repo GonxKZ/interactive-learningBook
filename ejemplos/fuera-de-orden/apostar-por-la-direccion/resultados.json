@@ -1,0 +1,33 @@
+{
+  "id": "fuera-de-orden/apostar-por-la-direccion",
+  "huella": "5bbf7ab45f08daccc99420cd6d2b17aaf7f2485b1b783bbb64c9b5342bf75f78",
+  "huellas": {
+    "manifiesto": "0a41e4b0028cf7e5011e99b7d1c9b25df1c035f92544cc61d93d83887e9d2ce9",
+    "archivos": [
+      {
+        "nombre": "apuesta.s",
+        "huella": "0b33836e0ed8df7bbd67bf922a3ed7642cadf90ca15a54fbf7ae8665c2091a2a"
+      },
+      {
+        "nombre": "medir.c",
+        "huella": "83a49057e22e432802349031ff45fb947e9e8c6bff9966c5839386c73e579e65"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T07:15:41.090Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 medir.c apuesta.s -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "escribe en otro sitio:           10.0 ciclos por vuelta\nla lectura, obligada a esperar:  34.0 ciclos por vuelta\n",
+      "errores": ""
+    }
+  ]
+}

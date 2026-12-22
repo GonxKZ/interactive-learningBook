@@ -101,8 +101,7 @@ const diseccion: Diseccion = {
       categoria: 'norma',
       queEs: 'La memoria en la que se carga la sección, detrás de lo que ya haya.',
       porQue: 'Es la LMA. La SRAM se borra al apagar, y estos bytes tienen que seguir ahí.',
-      sinElla:
-        'El programa enlaza igual. La caja no se graba en ninguna parte y `main` la encuentra con ruido.',
+      sinElla: 'La dirección de carga sería la misma que la otra, una dirección de la SRAM.',
       termino: 'lma',
       cita: { recurso: LD, lugar: '§3.6.8.2, p. 85' },
     },

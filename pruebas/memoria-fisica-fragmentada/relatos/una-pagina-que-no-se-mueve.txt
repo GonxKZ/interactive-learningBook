@@ -1,0 +1,104 @@
+m..f..m......... ..m....f...m.... m....f....m..... ....m....f.....m
+— La compactación mueve una página
+  La compactación copia la página del marco 0 al marco 62 y corrige la entrada que apuntaba a ella. (otro-1, marco-0, marco-62)
+— La compactación mueve una página
+  La compactación copia la página del marco 6 al marco 61 y corrige la entrada que apuntaba a ella. (otro-2, marco-6, marco-61)
+— La compactación mueve una página
+  La compactación copia la página del marco 18 al marco 60 y corrige la entrada que apuntaba a ella. (otro-3, marco-18, marco-60)
+— La compactación mueve una página
+  La compactación copia la página del marco 27 al marco 59 y corrige la entrada que apuntaba a ella. (otro-4, marco-27, marco-59)
+— La compactación mueve una página
+  La compactación copia la página del marco 32 al marco 58 y corrige la entrada que apuntaba a ella. (otro-5, marco-32, marco-58)
+— La compactación mueve una página
+  La compactación copia la página del marco 42 al marco 56 y corrige la entrada que apuntaba a ella. (otro-6, marco-42, marco-56)
+— La compactación mueve una página
+  La compactación copia la página del marco 52 al marco 55 y corrige la entrada que apuntaba a ella. (otro-7, marco-52, marco-55)
+— El proceso escribe en la página 0 de la región A
+  Fallo de página. El sistema pone una página pequeña en el marco 0. (tuya-0-0, marco-0, region-0)
+t..f............ .......f........ .....f.......... .......mmfmmmmmm
+
+[proceso] El proceso que miramos · 1 marco, 1 página usada · Va escribiendo en sus páginas. Los marcos que tiene son su memoria residente, los haya usado o no. · Marcos que tiene: 1; Páginas que ha tocado: 1; Fallos de página: 1
+  [region-0] Región A · 1 página pequeña · Cada página tiene su marco, su entrada en la tabla y su traducción en la TLB.
+    → posee tuya-0-0: Es una de las páginas que ocupan memoria.
+[memoria] La memoria física · 51 marcos libres, 0 bloques enteros · Una fila de marcos. Para una página pequeña vale cualquiera que esté libre. Para una enorme hace falta un bloque entero. · Marcos libres: 51; Bloques libres enteros: 0; Páginas copiadas: 7
+  [bloque-0] Bloque 0 · 14 libres de 16 · Tiene memoria del sistema operativo, que no se puede mover. Ni compactando servirá para una página enorme.
+    [marco-0] Marco 0 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-0] Página 0 de la región A · usada · El proceso ha escrito en ella.
+    [marco-1] Marco 1 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-2] Marco 2 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-3] Marco 3 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [sistema-1] Página 1 del sistema operativo · no se puede mover · El sistema operativo la usa por su dirección física. Si la cambiara de sitio, sus punteros dejarían de valer.
+    [marco-4] Marco 4 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-5] Marco 5 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-6] Marco 6 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-7] Marco 7 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-8] Marco 8 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-9] Marco 9 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-10] Marco 10 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-11] Marco 11 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-12] Marco 12 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-13] Marco 13 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-14] Marco 14 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-15] Marco 15 · libre · Un trozo de memoria física que no usa nadie.
+  [bloque-1] Bloque 1 · 15 libres de 16 · Tiene memoria del sistema operativo, que no se puede mover. Ni compactando servirá para una página enorme.
+    [marco-16] Marco 16 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-17] Marco 17 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-18] Marco 18 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-19] Marco 19 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-20] Marco 20 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-21] Marco 21 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-22] Marco 22 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-23] Marco 23 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [sistema-2] Página 2 del sistema operativo · no se puede mover · El sistema operativo la usa por su dirección física. Si la cambiara de sitio, sus punteros dejarían de valer.
+    [marco-24] Marco 24 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-25] Marco 25 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-26] Marco 26 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-27] Marco 27 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-28] Marco 28 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-29] Marco 29 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-30] Marco 30 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-31] Marco 31 · libre · Un trozo de memoria física que no usa nadie.
+  [bloque-2] Bloque 2 · 15 libres de 16 · Tiene memoria del sistema operativo, que no se puede mover. Ni compactando servirá para una página enorme.
+    [marco-32] Marco 32 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-33] Marco 33 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-34] Marco 34 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-35] Marco 35 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-36] Marco 36 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-37] Marco 37 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [sistema-3] Página 3 del sistema operativo · no se puede mover · El sistema operativo la usa por su dirección física. Si la cambiara de sitio, sus punteros dejarían de valer.
+    [marco-38] Marco 38 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-39] Marco 39 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-40] Marco 40 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-41] Marco 41 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-42] Marco 42 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-43] Marco 43 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-44] Marco 44 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-45] Marco 45 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-46] Marco 46 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-47] Marco 47 · libre · Un trozo de memoria física que no usa nadie.
+  [bloque-3] Bloque 3 · 7 libres de 16 · Tiene memoria del sistema operativo, que no se puede mover. Ni compactando servirá para una página enorme.
+    [marco-48] Marco 48 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-49] Marco 49 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-50] Marco 50 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-51] Marco 51 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-52] Marco 52 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-53] Marco 53 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-54] Marco 54 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-55] Marco 55 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-7] Página 7 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-56] Marco 56 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-6] Página 6 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-57] Marco 57 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [sistema-4] Página 4 del sistema operativo · no se puede mover · El sistema operativo la usa por su dirección física. Si la cambiara de sitio, sus punteros dejarían de valer.
+    [marco-58] Marco 58 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-5] Página 5 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-59] Marco 59 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-4] Página 4 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-60] Marco 60 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-3] Página 3 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-61] Marco 61 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-2] Página 2 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-62] Marco 62 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-1] Página 1 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-63] Marco 63 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-8] Página 8 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.

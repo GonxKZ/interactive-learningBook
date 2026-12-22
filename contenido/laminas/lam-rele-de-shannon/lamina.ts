@@ -107,6 +107,15 @@ const lamina: Lamina = {
       cita: shannon('p. 473'),
     },
   ],
+  matices: [
+    {
+      id: 'lleva-corriente',
+      verbo: 'alimenta',
+      directa: 'lleva corriente a',
+      inversa: 'recibe corriente de',
+      queSignifica: 'Por ahí pasa la carga cuando el camino está cerrado.',
+    },
+  ],
   relaciones: [
     {
       tipo: 'controla',
@@ -131,12 +140,14 @@ const lamina: Lamina = {
     },
     {
       tipo: 'alimenta',
+      matiz: 'lleva-corriente',
       desde: 'lamina-movil',
       hacia: 'contacto-de-reposo',
       explicacion: 'En reposo se tocan, y la corriente del segundo circuito sale por aquí.',
     },
     {
       tipo: 'alimenta',
+      matiz: 'lleva-corriente',
       desde: 'lamina-movil',
       hacia: 'contacto-de-trabajo',
       explicacion: 'Con el relé accionado se tocan, y la corriente cambia de salida.',
@@ -176,7 +187,8 @@ const lamina: Lamina = {
         { pieza: 'muelle', texto: 'El muelle, que llevaba todo este tiempo tirando, sube la lámina.' },
         {
           pieza: 'contacto-de-reposo',
-          texto: 'Todo queda como al principio. El relé no recuerda que lo han accionado.',
+          texto:
+            'Todo queda como al principio. Un relé así no recuerda que lo han accionado. Para eso, uno de sus contactos tendría que mantener la corriente de su propia bobina.',
         },
       ],
     },

@@ -13,6 +13,7 @@ import { prefiereMenosMovimiento } from '../movimiento/movil.ts';
 import { Cabezal } from './cabezal.ts';
 import { enElCamino, parteDelTramo, saltosDe } from './toma.ts';
 import type { Caja, Punto } from './toma.ts';
+import { trozosDe } from './trozos.ts';
 import type { Viaje } from './vista.ts';
 
 /** Con más piezas a la vista, medirlas todas en cada paso ya se nota: el estado cambia sin trayecto. */
@@ -64,10 +65,13 @@ function escalaDe(elemento: Element): number {
   return matriz === null || matriz === undefined || matriz.a === 0 ? 1 : matriz.a;
 }
 
+/** Los datos que viajan salen de la esquina del dibujo. Si se ha partido entre dos páginas, de la del primer trozo. */
+const esquinaDe = (dibujo: HTMLElement): Punto => trozosDe(dibujo)[0] ?? { x: 0, y: 0 };
+
 function medir({ dibujo }: Lienzo): Medida | null {
   const elementos = dibujo.querySelectorAll<HTMLElement | SVGElement>('[data-pieza]');
   if (elementos.length > MAXIMO_DE_PIEZAS) return null;
-  const origen = dibujo.getBoundingClientRect();
+  const origen = esquinaDe(dibujo);
   const cajaDe = (elemento: Element): Caja => {
     const { x, y, width: ancho, height: alto } = elemento.getBoundingClientRect();
     return { x: x - origen.x, y: y - origen.y, ancho, alto };
@@ -102,7 +106,7 @@ function flechaDe(dibujo: HTMLElement, { desde, hacia }: Viaje): ((parte: number
   const matriz = flecha.getScreenCTM();
   const largo = flecha.getTotalLength();
   if (matriz === null || largo === 0) return null;
-  const origen = dibujo.getBoundingClientRect();
+  const origen = esquinaDe(dibujo);
   return (parte) => {
     const punto = flecha
       .getPointAtLength(largo * (directa === null ? 1 - parte : parte))

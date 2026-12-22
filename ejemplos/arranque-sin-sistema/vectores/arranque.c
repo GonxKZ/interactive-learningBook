@@ -1,0 +1,4 @@
+void arrancar(void) {
+  for (;;) {
+  }
+}

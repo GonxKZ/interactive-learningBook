@@ -1,0 +1,20 @@
+{
+  "id": "formas-de-llegar-a-un-objeto/misma-direccion",
+  "titulo": "Dos punteros con la misma dirección",
+  "archivos": ["seguidas.c"],
+  "pasos": [
+    {
+      "id": "gcc-o2",
+      "titulo": "Con GCC y -O2",
+      "orden": "gcc -std=c23 -O2 seguidas.c -o seguidas && ./seguidas",
+      "espera": {"clase": "exito", "salida": {"contiene": "*p = 40, *q = 7"}}
+    },
+    {
+      "id": "avisar",
+      "titulo": "Los avisos de GCC",
+      "orden": "gcc -std=c23 -O2 -Wall -c seguidas.c -o seguidas.o",
+      "espera": {"clase": "avisa", "diagnostico": "-Warray-bounds"}
+    }
+  ],
+  "determinista": true
+}

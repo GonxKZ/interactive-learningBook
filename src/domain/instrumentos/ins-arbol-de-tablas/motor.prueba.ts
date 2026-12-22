@@ -327,6 +327,7 @@ describe('lo que se cuenta', () => {
     expect(cada(10_000_000_000)).toBe('Poner 2 páginas, una cada unos 37 TiB');
     expect(cada(2499)).toBe('Poner 2 páginas, una cada 9996 KiB');
     expect(cada(2501)).toBe('Poner 2 páginas, una cada unos 10 MiB');
+    expect(cada(367_002)).toBe('Poner 2 páginas, una cada unos 1434 MiB');
     expect(cada(512 ** 3)).toBe('Poner 2 páginas, una cada 512 GiB');
   });
 

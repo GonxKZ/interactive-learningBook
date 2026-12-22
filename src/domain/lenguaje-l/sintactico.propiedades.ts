@@ -1,5 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
+import { casos } from '#dominio/compartido/_pruebas/casos.ts';
 import { crearReconocedor } from './_pruebas/earley.ts';
 import { fraseDe } from './_pruebas/frases.ts';
 import { mismoArbol } from './arbol.ts';
@@ -66,7 +67,7 @@ function todos(nodo: Nodo): readonly Nodo[] {
 }
 
 describe('el analizador sintáctico acepta la gramática y nada más', () => {
-  test.prop([fraseDe('programa')], { numRuns: 400 })(
+  test.prop([fraseDe('programa')], { numRuns: casos(400) })(
     'lee sin errores cualquier frase de la gramática',
     (frase) => {
       const leido = analizarSintaxis(partirEnFichas(juntar(frase)));
@@ -74,7 +75,7 @@ describe('el analizador sintáctico acepta la gramática y nada más', () => {
     },
   );
 
-  test.prop([conDescuidos], { numRuns: 600 })(
+  test.prop([conDescuidos], { numRuns: casos(600) })(
     'en una frase con descuidos da errores si, y solo si, la gramática no la admite',
     (lexemas) => {
       const { texto, fichas, errores } = partirEnFichas(juntar(lexemas));
@@ -85,7 +86,7 @@ describe('el analizador sintáctico acepta la gramática y nada más', () => {
 });
 
 describe('escribir un programa y volver a leerlo', () => {
-  test.prop([fraseDe('programa')], { numRuns: 400 })('da el mismo árbol', (frase) => {
+  test.prop([fraseDe('programa')], { numRuns: casos(400) })('da el mismo árbol', (frase) => {
     const { programa } = analizarSintaxis(partirEnFichas(juntar(frase)));
     const escrito = escribirPrograma(programa);
     const releido = analizarSintaxis(partirEnFichas(escrito));
@@ -96,7 +97,7 @@ describe('escribir un programa y volver a leerlo', () => {
 });
 
 describe('el árbol que sale', () => {
-  test.prop([fraseDe('programa')], { numRuns: 200 })(
+  test.prop([fraseDe('programa')], { numRuns: casos(200) })(
     'numera cada nodo una sola vez y mete el tramo de cada hijo en el de su padre',
     (frase) => {
       const { programa } = analizarSintaxis(partirEnFichas(juntar(frase)));
@@ -108,7 +109,7 @@ describe('el árbol que sale', () => {
     },
   );
 
-  test.prop([fc.string({ unit: 'grapheme', maxLength: 200 })], { numRuns: 300 })(
+  test.prop([fc.string({ unit: 'grapheme', maxLength: 200 })], { numRuns: casos(300) })(
     'existe para cualquier texto, con los errores en orden',
     (fuente) => {
       const { programa, errores } = analizarSintaxis(partirEnFichas(fuente));

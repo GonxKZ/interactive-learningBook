@@ -148,7 +148,9 @@ const laminas = montadas
         const [cargarMontaje, cargarLamina] = [montajes[`/contenido/laminas/${id}/montaje.ts`], laminas[`/contenido/laminas/${id}/lamina.ts`]];
         if (motor === null || cargarMontaje === undefined || cargarLamina === undefined) return;
         [m, lamina] = await Promise.all([cargarMontaje(), cargarLamina()]);
-        const nombre = FUNCIONES.find((f) => typeof m[f] === 'function') ?? 'montaje'; dibuja = m[nombre];
+        const suya = m[FUNCIONES.find((f) => f in m) ?? 'montaje'];
+        // Las que no cambian con los pasos son un montaje y no una función.
+        dibuja = typeof suya === 'function' ? suya : () => suya;
         inicial = typeof m.enReposo === 'function' ? m.enReposo() : (m[REPOSOS.find((r) => r in m) ?? ''] ?? Object.values(m.PASOS ?? {}).flat()[0] ?? { ordenador: null, chip: null, direccion: null });
         escena?.retirar(); figura.replaceChildren();
         $('titulo').innerHTML = marcado(lamina.titulo); $('pregunta').innerHTML = marcado(lamina.pregunta);

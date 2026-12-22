@@ -19,8 +19,8 @@ const cifras = (estado: Estado, id: string) => motor.examinar(estado, id)?.cifra
 
 /** Lo que el capítulo afirma al lado de cada escena. */
 describe('las escenas cuentan lo que dice el capítulo', () => {
-  it('las dos versiones del semáforo acaban en rojo, con 5 transiciones escritas y con 7', () => {
-    expect([0, 1].map((i) => hojaActiva(final('averia', i === 0 ? 0 : 1)))).toEqual(['rojo', 'rojo']);
+  it('las dos versiones del semáforo acaban en verde, con 5 transiciones escritas y con 7', () => {
+    expect([0, 1].map((i) => hojaActiva(final('averia', i === 0 ? 0 : 1)))).toEqual(['verde', 'verde']);
     expect(cifras(final('averia', 0), 'maquina')).toEqual(['5', '7']);
     expect(cifras(final('averia', 1), 'maquina')).toEqual(['7', '7']);
   });
@@ -45,16 +45,16 @@ describe('las escenas cuentan lo que dice el capítulo', () => {
 });
 
 describe('las preguntas de las escenas', () => {
-  it('las dos acaban en rojo, y contestaría otra cosa si no', () => {
+  it('las dos acaban en verde, y contestaría otra cosa si no', () => {
     const [una, otra] = [final('averia', 0), final('averia', 1)];
     const { opcion, explicacion } = contestar('averia', una, otra);
-    expect(opcion).toBe('Sí, en rojo');
+    expect(opcion).toBe('Sí, en verde');
     expect(explicacion).toBe(
-      'La primera acaba en «rojo» y la segunda, en «rojo». Una tiene 5 transiciones escritas y la otra, 7, porque sin estados dentro de otros la avería hay que escribirla en cada luz.',
+      'La primera acaba en «verde» y la segunda, en «verde». Una tiene 5 transiciones escritas y la otra, 7, porque sin estados dentro de otros la avería hay que escribirla en cada luz.',
     );
-    const verde = enElPaso('averia', 0, 0);
-    expect(contestar('averia', verde, verde).opcion).toBe('Sí, en verde');
-    expect(contestar('averia', una, verde).opcion).toBe('No');
+    const rojo = final('libre', 0);
+    expect(contestar('averia', rojo, rojo).opcion).toBe('Sí, en rojo');
+    expect(contestar('averia', una, rojo).opcion).toBe('No');
   });
 
   it('de noche se hace cargo el de fuera, y contestaría otra cosa si no', () => {

@@ -100,7 +100,7 @@ export const mesaDeMaquinas: Mesa<Configuracion, Estado, Accion, Suceso> = {
     id: 'ins-maquina-de-estados-jerarquica',
     titulo: '¿Quién sabe qué hacer con este evento?',
     resumen:
-      'Un semáforo escrito con estados que contienen a otros. Cada evento se le pregunta al de más adentro y va subiendo hasta que alguno lo trata.',
+      'Un semáforo escrito con estados que contienen a otros. Por cada evento se pregunta al de más adentro, y se va subiendo hasta que alguno lo trata.',
     representa: [
       'Un evento se trata entero antes de sacar el siguiente de la cola.',
       'Al cambiar, primero se sale de los estados que se dejan, de dentro afuera, y después se entra en los nuevos, de fuera adentro.',
@@ -124,8 +124,8 @@ export const mesaDeMaquinas: Mesa<Configuracion, Estado, Accion, Suceso> = {
       id: 'averia',
       titulo: 'Una avería con el semáforo en verde',
       invitacion:
-        'Llegan una avería, el final de un rato y el aviso de que está reparado. Fíjate en a quién se le pregunta y en qué orden se sale y se entra.',
-      ...enLasDos(SEMAFORO, ['avería', 'tiempo', 'reparado']),
+        'Llegan una avería, el final de un rato, el aviso de que está reparado y el final de otro rato. Fíjate en a quién se le pregunta y en qué orden se sale y se entra.',
+      ...enLasDos(SEMAFORO, ['avería', 'tiempo', 'reparado', 'tiempo']),
       horizonte: 24,
       fotogramas: [0, 2, 5, 12],
       prediccion: {

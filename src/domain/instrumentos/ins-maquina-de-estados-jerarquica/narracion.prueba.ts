@@ -32,6 +32,10 @@ describe('la historia de la avería', () => {
       'Sale de «averiado».',
       'Entra en «funcionando».',
       'Entra en «rojo».',
+      'Sale de la cola «tiempo». Se le pregunta primero a «rojo», el estado de más adentro.',
+      'Lo trata «rojo». Con «tiempo» hay que ir a «verde».',
+      'Sale de «rojo».',
+      'Entra en «verde».',
     ]);
   });
 
@@ -43,7 +47,7 @@ describe('la historia de la avería', () => {
       'Se sale de «verde»',
       'Se entra en «averiado»',
     ]);
-    expect(motor.describir(SEGUIR, paso('averia', 13))).toBe('No queda ningún evento');
+    expect(motor.describir(SEGUIR, paso('averia', 17))).toBe('No queda ningún evento');
   });
 });
 

@@ -5,7 +5,7 @@ import { aplicarPlan, planear } from '#dominio/laboratorios/lab08/tablas/planes.
 import type { OperacionObservada } from '../comun/huella.ts';
 import type { Caso } from './casos.ts';
 
-const SALE_BIEN = new Set(['puesta', 'esta', 'quitada']);
+const SALE_BIEN = new Set(['puesta', 'esta', 'quitada', 'queda-otra']);
 
 export function observarMotor({ forma, operaciones }: Caso): readonly OperacionObservada[] {
   let estado = iniciarTabla(forma);

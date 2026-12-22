@@ -116,8 +116,42 @@ describe('lo que cuentan las fichas en los casos raros', () => {
     expect(motor.examinar(estado, 'clave-24')?.padre).toBe('casillas/19');
     expect(ficha(estado, 'casillas/19')).toBe('Por su huella le toca el grupo 1, y ahí está.');
     expect(ficha(estado, 'casillas/0')).toBe(
-      'La 24 está también en otra casilla, y las búsquedas encuentran la otra.',
+      'La 24 está repetida, y las búsquedas encuentran la de la casilla 19.',
     );
+  });
+
+  it('una clave puede quedar más de dos veces, y dejar de encontrarse aunque esté tres', () => {
+    const programa = [
+      ...(['quitar', 'poner', 'quitar', 'poner', 'quitar', 'quitar', 'poner', 'quitar'] as const).map(
+        (tipo, orden) => ({ tipo, clave: [0, 5, 1, 5, 2, 3, 5, 4][orden] ?? 0 }),
+      ),
+    ];
+    const forma = {
+      estrategia: 'lineal',
+      capacidad: 8,
+      semilla: 19,
+      carga: 95,
+      borrado: 'a-lo-bruto',
+    } as const;
+    const cuatro = tras({ ...forma, inicial: [0, 1, 2, 3, 4, 5], programa });
+    expect(ficha(cuatro, 'casillas/7')).toBe('Por su huella le toca la casilla 7, y ahí está.');
+    for (const casilla of [0, 1, 2])
+      expect(ficha(cuatro, `casillas/${casilla}`)).toBe(
+        'La 5 está repetida, y las búsquedas encuentran la de la casilla 7.',
+      );
+    const tres = tras({
+      ...forma,
+      inicial: [0, 1, 2, 3, 4, 5],
+      programa: [...programa, { tipo: 'quitar', clave: 5 }, { tipo: 'buscar', clave: 5 }],
+    });
+    expect(tres.terminadas.slice(-2).map(({ resultado }) => resultado.tipo)).toEqual([
+      'queda-otra',
+      'no-aparece',
+    ]);
+    for (const casilla of [0, 1, 2])
+      expect(ficha(tres, `casillas/${casilla}`)).toBe(
+        'La 5 está repetida, y las búsquedas no llegan a ninguna de las copias.',
+      );
   });
 
   it.each([

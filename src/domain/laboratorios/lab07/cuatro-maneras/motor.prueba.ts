@@ -11,6 +11,26 @@ const PASA: Accion = { tipo: 'pasa-el-recolector' };
 const escribir = (instruccion: Instruccion): Accion => ({ tipo: 'escribir', instruccion });
 const TODOS = ['c', 'cpp', 'java', 'python', 'rust'] as const;
 
+describe('lo que se dice de Python y de Java', () => {
+  it('en un ciclo, el puntero sigue ahí y el objeto se va: ninguno de los dos promete que lo conserva', () => {
+    const programa = '{ a* b* a.izq=b b.izq=a } gc';
+    const antes = ejecutar(configurar(['cpp', 'rust', 'python', 'java'], programa), 6);
+    const dice = (lenguaje: Lenguaje): string | undefined =>
+      motor.examinar(antes, `${lenguaje}/objeto-b/izq`)?.relaciones[0]?.explicacion;
+    expect(dice('cpp')).toBe('Mientras exista, `a` no se libera.');
+    expect(dice('rust')).toBe('Mientras exista, `a` no se libera.');
+    expect(dice('python')).toBe('Mientras exista, el contador de `a` no llega a cero.');
+    expect(dice('java')).toBe('Mientras el programa pueda llegar a `a` por aquí, no se libera.');
+  });
+
+  it('las variables de Python no se acaban en ninguna llave: las borra el programa', () => {
+    const estado = ejecutar(configurar(['python'], '{ a* b*'), 3);
+    expect(motor.examinar(estado, 'python/marco-1')?.explicacion).toBe(
+      'Python no tiene bloques: al acabar, el programa las borra con `del`.',
+    );
+  });
+});
+
 describe('cuándo se destruye cada cosa', () => {
   const programa = '{ a^ b^ c^ a.izq<-b a.der<-c }';
   const unicos = configurar(['cpp'], programa, { clase: UNICOS });

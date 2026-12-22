@@ -77,7 +77,7 @@ function verLinea(estado: Estado, numero: number): Resto | null {
 
 const MANERA: Readonly<Record<Lenguaje, string>> = {
   c: 'La memoria se devuelve a mano, con `free`. Un puntero es una dirección, y nada en él dice quién tiene que liberarla.',
-  cpp: 'Cada objeto tiene un dueño, o varios que llevan la cuenta. Cuando desaparece el último, el destructor pasa en ese mismo momento.',
+  cpp: 'Cada objeto tiene un dueño, o varios que llevan la cuenta. Cuando desaparece el último, el destructor se ejecuta en ese mismo momento.',
   java: 'Nadie libera nada. De vez en cuando un recolector sale de las variables, sigue los punteros y se queda con lo que encuentra.',
   python:
     'Cada objeto lleva la cuenta de los punteros que lo sujetan y desaparece cuando llega a cero. Para los ciclos hay además un recolector.',
@@ -125,6 +125,13 @@ function verMarco({ lenguaje, marcos }: Ejecucion, numero: number): Resto | null
   };
 }
 
+/** Qué consigue un puntero que sujeta. En un ciclo al que nadie llega, ni Java ni Python se quedan con el objeto. */
+function porQueSujeta(lenguaje: Lenguaje, objeto: string): string {
+  if (lenguaje === 'java') return `Mientras el programa pueda llegar a ${objeto} por aquí, no se libera.`;
+  if (lenguaje === 'python') return `Mientras exista, el contador de ${objeto} no llega a cero.`;
+  return `Mientras exista, ${objeto} no se libera.`;
+}
+
 function relacionDe({ lenguaje }: Ejecucion, { objeto, vinculo }: Puntero): RelacionViva {
   const manda = sujeta(lenguaje, vinculo);
   const esDueno = manda && (lenguaje === 'cpp' || lenguaje === 'rust');
@@ -132,7 +139,7 @@ function relacionDe({ lenguaje }: Ejecucion, { objeto, vinculo }: Puntero): Rela
     tipo: esDueno ? 'posee' : 'apunta',
     hacia: `${lenguaje}/objeto-${objeto}`,
     explicacion: manda
-      ? `Mientras exista, ${codigo(objeto)} no se libera.`
+      ? porQueSujeta(lenguaje, codigo(objeto))
       : `Lleva a ${codigo(objeto)}, pero no impide que se libere.`,
   };
 }
@@ -202,8 +209,8 @@ function explicarObjeto(ejecucion: Ejecucion, { id, ocupa, destruido, cuentas, b
   }
   if (destruido) {
     return (cuentas?.debiles ?? 0) > 0
-      ? 'Su destructor ya ha pasado y no se puede usar, pero su memoria no se devuelve hasta que desaparezca el último puntero débil.'
-      : 'Su destructor ya ha pasado. Falta devolver su memoria.';
+      ? 'Su destructor ya se ha ejecutado y no se puede usar, pero su memoria no se devuelve hasta que desaparezca el último puntero débil.'
+      : 'Su destructor ya se ha ejecutado. Falta devolver su memoria.';
   }
   if (ejecucion.perdidos.includes(id)) {
     return ejecucion.lenguaje === 'java' || ejecucion.lenguaje === 'python'

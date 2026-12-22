@@ -23,7 +23,7 @@ const lamina: Lamina = {
       porQue: 'Es lo que la máquina va a hacer más a menudo, y merece órganos propios.',
       sinElla: 'La máquina no podría calcular nada.',
       termino: 'alu',
-      cita: cita('§2.2, p. 1'),
+      cita: cita('§2.2, p. 1, y §11.4, p. 24'),
     },
     {
       id: 'cc',
@@ -74,7 +74,7 @@ const lamina: Lamina = {
         'Su primera cifra es un 1. Lleva qué hay que hacer y, en trece cifras, con qué palabra de la memoria.',
       porQue: 'Las órdenes son números para poder guardarlas en el mismo sitio.',
       detalle: [
-        'Si una orden manda guardar un número encima de otra orden, solo cambian esas trece cifras. Era la manera prevista de recorrer una lista.',
+        'Si una orden manda guardar un número encima de otra orden, solo cambian esas trece cifras. Un programa puede mover la dirección de una orden y no convertirla en otra.',
       ],
       termino: 'instruccion',
       cita: cita('§15.3, p. 40, y nota al pie de la tabla, p. 43'),

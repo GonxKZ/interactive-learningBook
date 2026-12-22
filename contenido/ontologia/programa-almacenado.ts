@@ -6,7 +6,7 @@ export default definirTermino({
   ingles: 'stored program',
   variantes: ['programas almacenados', 'stored program', 'stored-program'],
   necesidad:
-    'Si la lista de lo que hay que hacer está en unas clavijas o en una tarjeta, cambiar de tarea es cambiar la máquina, y la máquina no puede ir más deprisa que quien le pasa las tarjetas.',
+    'Si la lista de lo que hay que hacer está en unas clavijas, cambiar de tarea es volver a cablear la máquina. Si está en tarjetas, la máquina no puede ir más deprisa que quien se las pasa.',
   definicion:
     'Programa cuyas [[instruccion|instrucciones]] están escritas como números en la misma [[memoria]] que los datos. La máquina las lee de ahí una a una, y para cambiar de tarea basta con escribir otros números.',
   frontera:

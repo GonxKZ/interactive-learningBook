@@ -302,7 +302,7 @@ También se paga con sitio. Una entrada necesita 2 bits para el estado, los que 
 
 <Ecuacion id="ec-bits-del-directorio" />
 
-Esto no es cosa solo de máquinas enormes. <Epi c="implementacion">El procesador con el que hemos medido lo lleva dentro.</Epi> Cuando un núcleo pide la línea que acaba de cambiar otro, alguien tiene que saber en cuál de las otras siete L2 buscarla. En Zen 4 lo sabe la <T id="jerarquia-de-memoria">L3</T>, que tiene repetidas las etiquetas de todas <F id="amd-2023-sog-zen4-57647" en="§2.6.4, p. 19" />. Con ocho L2 de 16 384 líneas, son 131 072 etiquetas. Es un directorio, aunque AMD no lo llame así, y repetir las etiquetas es una de las formas de hacerlo <F id="nagarajan-sorin-hill-wood-2020-primer-2ed" en="§8.6.2" />. La guía no dice qué estados usa el protocolo, así que nosotros tampoco.
+Esto no es cosa solo de máquinas enormes. <Epi c="implementacion">El procesador con el que hemos medido lo lleva dentro.</Epi> Cuando un núcleo pide la línea que acaba de cambiar otro, alguien tiene que saber en cuál de las otras siete L2 buscarla. En Zen 4 lo sabe la <T id="jerarquia-de-memoria">L3</T>, que tiene repetidas las etiquetas de todas <F id="amd-2023-sog-zen4-57647" en="§2.6.4, p. 19" />. Con ocho L2 de 16 384 líneas, son 131 072 etiquetas. Es un directorio, aunque AMD no lo llame así, y repetir las etiquetas es una de las formas de hacerlo <F id="nagarajan-sorin-hill-wood-2020-primer-2ed" en="§8.6.2" />. La guía no dice qué estados usa el protocolo, así que nosotros tampoco.
 
 <Laboratorio id="lab02" escena="coherencia/muchos-nucleos" />
 

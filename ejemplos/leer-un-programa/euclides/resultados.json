@@ -1,0 +1,29 @@
+{
+  "id": "leer-un-programa/euclides",
+  "huella": "a3f5f50985febd725dba05758eb38d11304f6a5b3cdb18376cffb0b95449da4b",
+  "huellas": {
+    "manifiesto": "03793bfd834729c90f17c167c2327fee65dedfdf58352eb5b92be3fb90b3ff40",
+    "archivos": [
+      {
+        "nombre": "euclides.c",
+        "huella": "982adeefca1e1fd8ddfea288e2da02e4405dbd60fa07afc10f56e9e901c7e491"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T04:07:38.780Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 euclides.c -o euclides && ./euclides",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a = 1071, b = 462\na = 462, b = 147\na = 147, b = 21\nel maximo comun divisor es 21\n",
+      "errores": ""
+    }
+  ]
+}

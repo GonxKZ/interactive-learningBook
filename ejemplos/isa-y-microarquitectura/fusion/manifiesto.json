@@ -1,0 +1,14 @@
+{
+  "id": "isa-y-microarquitectura/fusion",
+  "titulo": "Las mismas ocho instrucciones en otro orden",
+  "archivos": ["bloques.s", "medir.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Medir los dos órdenes",
+      "orden": "gcc -std=gnu23 -O1 -Wall -Wextra medir.c bloques.s -o medir && ./medir",
+      "espera": { "clase": "exito", "salida": { "patron": "juntas: +1[.]0\\d ciclos por bloque\\n.*medio: +1[.][34]\\d ciclos" } }
+    }
+  ],
+  "determinista": false
+}

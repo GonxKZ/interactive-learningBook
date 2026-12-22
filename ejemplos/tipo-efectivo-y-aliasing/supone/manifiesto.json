@@ -1,0 +1,32 @@
+{
+  "id": "tipo-efectivo-y-aliasing/supone",
+  "titulo": "Dos escrituras y una lectura",
+  "archivos": [
+    "supone.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc-o0",
+      "titulo": "GCC sin optimizar",
+      "orden": "gcc -std=c23 -O0 supone.c -o supone && ./supone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "f devuelve 0 y x vale 0"
+        }
+      }
+    },
+    {
+      "id": "gcc-o2",
+      "titulo": "GCC con -O2",
+      "orden": "gcc -std=c23 -O2 supone.c -o supone && ./supone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "f devuelve 1 y x vale 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

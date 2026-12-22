@@ -3014,6 +3014,11 @@ const tipoEfectivoYAliasing = planificar({
         'Comparar la regla de C++ ([basic.lval]) con la de C y decir en qué se diferencian para las clases y las uniones.',
     },
     {
+      id: 'cuando-falla-el-compilador',
+      compromiso:
+        'Seguir los accesos de un programa correcto que Clang 21 compila mal, porque invierte dos escrituras de tipos distintos en memoria de `malloc`, y saber distinguirlo de un programa que se salta la regla.',
+    },
+    {
       id: 'tres-reglas-distintas',
       compromiso:
         'Separar el tipo efectivo, el aliasing estricto y la procedencia de los punteros como tres reglas distintas que a menudo se confunden en una.',
@@ -3040,7 +3045,7 @@ const tipoEfectivoYAliasing = planificar({
   ],
   hiperaristas: ['he-provenance-aliasing-and-memory-safety'],
   laminas: ['lam-quien-puede-leer-este-objeto'],
-  instrumentos: ['ins-el-compilador-supone'],
+  instrumentos: ['ins-el-compilador-supone', 'ins-tipo-efectivo'],
   rayosx: ['rx-el-compilador-supone-que-no'],
   terminos: ['tipo-efectivo', 'aliasing-estricto'],
   fuentes: [
@@ -3054,12 +3059,9 @@ const tipoEfectivoYAliasing = planificar({
     '04-paper-2013-wang-stack-2013',
     '04-paper-2020-jung-stacked-borrows-2020',
     '04-especificacion-2003-wg14-c99-rationale',
-  ],
-  lecturas: [
     '04-paper-2016-memarian-pldi-2016',
-    '04-paper-2018-lee-llvm-mem-2018',
-    '04-especificacion-2023-c23-n3096',
   ],
+  lecturas: ['04-paper-2018-lee-llvm-mem-2018', '04-especificacion-2023-c23-n3096'],
 });
 
 const procedenciaDePunteros = planificar({

@@ -145,12 +145,14 @@ describe('«tres-valores»', () => {
     estado.disco[0],
   ];
   const escribeA: Accion = { tipo: 'escribir', quien: 'a', pagina: 0, valor: 'A' };
+  const escribeC: Accion = { tipo: 'escribir', quien: 'a', pagina: 0, valor: 'C' };
   const escribeB: Accion = { tipo: 'escribir', quien: 'b', pagina: 0, valor: 'B' };
+  const guarda: Accion = { tipo: 'guardar', quien: 'a' };
 
-  it('empieza con los dos leyendo lo mismo que hay en el disco, y con dos cosas que elegir', () => {
+  it('empieza con los dos leyendo lo mismo que hay en el disco, y sin nada que guardar', () => {
     const inicio = partida('tres-valores');
     expect(tres(inicio)).toEqual(['a', 'a', 'a']);
-    expect(motor.alternativas?.(inicio)).toEqual([escribeA, escribeB]);
+    expect(motor.alternativas?.(inicio)).toEqual([escribeA, escribeC, escribeB]);
   });
 
   it('sale empezando por cualquiera de los dos', () => {
@@ -161,12 +163,45 @@ describe('«tres-valores»', () => {
 
   it('se estropea con `msync`, y el piloto no enseña la solución', () => {
     const conseguido = hacer(partida('tres-valores'), escribeA, escribeB);
-    expect(tres(hacer(conseguido, { tipo: 'guardar', quien: 'a' }))).toEqual(['A', 'B', 'A']);
+    const estropeado = hacer(conseguido, guarda);
+    expect(tres(estropeado)).toEqual(['A', 'B', 'A']);
+    expect(tres(hacer(estropeado, escribeC))).toEqual(['C', 'B', 'A']);
     expect(new Set(tres(mirar('tres-valores').estado)).size).toBeLessThan(3);
   });
 });
 
+describe('«tres-valores» no tiene callejones', () => {
+  it('se haga lo que se haga, todavía se puede conseguir', () => {
+    const conseguido = (estado: Estado): boolean =>
+      new Set([loQueVe(estado, 'a', 0), loQueVe(estado, 'b', 0), estado.disco[0]]).size === 3;
+    const clave = ({ cuentas: _, ...resto }: Estado): string => JSON.stringify(resto);
+    const alcanza = (inicio: Estado): ReadonlyMap<string, Estado> => {
+      const vistos = new Map([[clave(inicio), inicio]]);
+      for (const estado of vistos.values())
+        for (const accion of motor.alternativas?.(estado) ?? []) {
+          const despues = hacer(estado, accion);
+          if (!vistos.has(clave(despues))) vistos.set(clave(despues), despues);
+        }
+      return vistos;
+    };
+    const todos = [...alcanza(partida('tres-valores')).values()];
+    expect(todos.length).toBeGreaterThan(8);
+    expect(todos.filter((estado) => ![...alcanza(estado).values()].some(conseguido))).toEqual([]);
+  });
+});
+
 describe('las piezas', () => {
+  it('con el permiso recién dado, no dicen que se haya escrito ni que se pierda nada', () => {
+    let estado = partida('dos-procesos');
+    while (estado.cache[0]?.sucia !== true) estado = motor.reducir(estado, { tipo: 'seguir' }).estado;
+    expect(estado.cache[0].valor).toBe(estado.disco[0]);
+    expect(motor.examinar(estado, 'cache/pagina-0')?.explicacion).toContain('Lo que se haya escrito');
+    const contado = motor.reducir(estado, { tipo: 'apagon' }).sucesos.map((uno) => motor.narrar(uno).texto);
+    expect(contado).toEqual([
+      'Se va la luz. La memoria se borra, y no se pierde nada porque el disco ya lo tenía todo.',
+    ]);
+  });
+
   it('dicen adónde lleva cada entrada y qué guarda cada sitio', () => {
     const estado = mirar('dos-procesos').estado;
     expect(motor.examinar(estado, 'proceso-a/entrada-0')).toMatchObject({

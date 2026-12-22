@@ -87,11 +87,11 @@ const dondeLleva = (entrada: Entrada | null): string => {
 
 const queSignifica = (entrada: Entrada | null): string => {
   if (entrada === null)
-    return 'El proceso no ha tocado aún esta página. La primera vez que lo haga habrá un fallo, y el sistema la rellenará.';
+    return 'Todavía no lleva a ningún sitio. La primera vez que el proceso toca esta página hay un fallo, y el sistema la rellena.';
   if (entrada.lleva === 'copia')
-    return 'El proceso ya ha escrito aquí. Desde entonces lee y escribe en su copia sin que intervenga nadie.';
+    return 'Lleva a una copia que es solo de este proceso. Lee y escribe en ella sin que intervenga nadie.';
   return entrada.escribe
-    ? 'El sistema ya sabe que esta página está sucia, así que las siguientes escrituras van directas a la caché.'
+    ? 'El sistema ya ha apuntado esta página como sucia, así que las escrituras van directas a la caché.'
     : 'Las lecturas van directas a la caché. Una escritura provoca un fallo, y así se entera el sistema.';
 };
 
@@ -161,7 +161,7 @@ function examinarPaginaEnCache({ cache }: Estado, numero: number): PiezaViva | n
     nombre: `Página ${numero} en la caché`,
     valor: `\`${pagina.valor}\`, ${pagina.sucia ? 'sucia' : 'limpia'}`,
     explicacion: pagina.sucia
-      ? 'Alguien ha escrito en ella y el disco no lo sabe todavía. Si se va la luz, eso se pierde.'
+      ? 'El sistema la tiene apuntada para llevarla al disco. Lo que se haya escrito en ella se pierde si se va la luz.'
       : 'Es igual que la del disco. Tirarla solo cuesta volver a leerla.',
     partes: [],
     relaciones: pagina.sucia

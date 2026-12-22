@@ -326,7 +326,7 @@ function continuar(estado: Estado, { paso, fallado }: EnCurso): Resultado {
   return paso.tipo === 'guardar' ? guardarUna(estado, paso) : mover(estado, { paso, fallado });
 }
 
-/** Se va la luz: solo queda el disco. */
+/** Se va la luz: solo queda el disco. Una página sucia en la que nadie ha llegado a escribir no pierde nada. */
 function apagar(estado: Estado): Resultado {
   const sinNada = (proceso: Proceso): Proceso => ({ ...nuevoProceso(proceso.acceso), vivo: false });
   return {
@@ -337,7 +337,10 @@ function apagar(estado: Estado): Resultado {
       enCurso: null,
       luz: false,
     },
-    hecho: { tipo: 'apagon', perdidas: sucias(estado) },
+    hecho: {
+      tipo: 'apagon',
+      perdidas: sucias(estado).filter((pagina) => estado.cache[pagina]?.valor !== estado.disco[pagina]),
+    },
   };
 }
 

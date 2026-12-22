@@ -197,7 +197,13 @@ const tresValores: Escena = {
     a: 'compartida',
     b: 'privada',
     guion: [],
-    opciones: [{ tipo: 'guardar', quien: 'a' }, escribir('a', 0, 'A'), escribir('b', 0, 'B')],
+    // Con dos letras para A siempre se puede salir de un `msync`. Quien solo pulsa «siguiente» no ve la solución.
+    opciones: [
+      escribir('a', 0, 'A'),
+      escribir('a', 0, 'C'),
+      escribir('b', 0, 'B'),
+      { tipo: 'guardar', quien: 'a' },
+    ],
   },
   preparacion: [leer('a', 0), SEGUIR, SEGUIR, SEGUIR, leer('b', 0), SEGUIR, SEGUIR],
   horizonte: 16,
@@ -222,13 +228,15 @@ const ficha: FichaDeMesa = {
     'Las operaciones van una detrás de otra. Dos procesos de verdad se cruzan, y uno puede encontrarse a medias lo que escribe el otro.',
     'Que una proyección privada vea lo que otros escriben en el archivo es lo que hace Linux. La norma no lo promete.',
     'De cada página se sigue una letra. En una de verdad, un byte escrito ensucia o copia los 4096.',
-    'Un `fsync` que vuelve deja aquí los datos a salvo. Un disco con su propia caché puede tardar algo más.',
+    'Un `fsync` que vuelve deja aquí los datos a salvo. Se han encontrado discos que contestan que ya lo han guardado cuando todavía no.',
+    'Con varias páginas sucias, `fsync` las lleva en orden, de la 0 a la 3. En una máquina de verdad ese orden no lo elige el programa, y un corte a la mitad puede dejar guardada la última y no la primera.',
   ],
   fuentes: [
     { recurso: '03-especificacion-2025-man-man2_mmap', lugar: 'MAP_SHARED y MAP_PRIVATE' },
     { recurso: '03-especificacion-2025-kdoc-mm_page_cache', lugar: 'Page Cache' },
     { recurso: '03-guia_curso-2009-duarte-pagecache', lugar: 'A Tale of Two Processes' },
     { recurso: '03-libro-2023-ostep-39-file-intro', lugar: '§39.7' },
+    { recurso: '03-libro-2023-ostep-42-file-journaling', lugar: '§42.3, p. 9' },
   ],
 };
 

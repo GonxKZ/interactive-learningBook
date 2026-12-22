@@ -11,14 +11,12 @@
   "notas": [
     {
       "capa": "pie",
-      "de": "return &contador;",
       "contiene": "lea",
       "texto": "Calcula la dirección sumando a rip la distancia hasta contador. La distancia es la misma esté donde esté el programa."
     },
     {
       "capa": "fija",
-      "de": "return &contador;",
-      "contiene": "mov",
+      "contiene": "$contador",
       "texto": "Escribe la dirección como una constante de 32 bits dentro de la propia instrucción. Solo vale si el programa se carga donde dijo el enlazador."
     }
   ]

@@ -214,11 +214,11 @@ for (const [nombre, ventana] of [
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
         const vuelo = document.querySelector('.vuelo');
         if (vuelo === null) break;
-        const copias = ['.cara[data-quieta]', '.cara[data-cara="anverso"]', '.cara[data-cara="reverso"]']
-          .map((cual) => vuelo.querySelector<HTMLElement>(cual))
-          .filter((copia) => copia?.querySelector('.paginas') != null);
+        const copias = ['.cara[data-quieta]', '.cara[data-cara="anverso"]', '.cara[data-cara="reverso"]'].map(
+          (cual) => vuelo.querySelector<HTMLElement>(cual),
+        );
         for (const copia of copias) {
-          if (copia === null) continue;
+          if ((copia?.querySelector('.paginas') ?? null) === null || copia === null) continue;
           copia.hidden = false;
           if (copia.parentElement !== null) copia.parentElement.hidden = false;
           const cual = Number(copia.querySelector('.adorno b')?.textContent) - 2;
@@ -313,7 +313,7 @@ test('nada se sale de su página, tampoco con la letra al 200 %', async ({ page 
   }
 });
 
-test('en un teléfono de 320 px ni el código corto ni una cifra con su unidad se parten en dos', async ({
+test('en un teléfono de 320 px ni el código corto, ni una cifra con su unidad, ni «x86-64» se parten en dos', async ({
   page,
 }) => {
   await abrir(page, { width: 320, height: 640 });
@@ -341,13 +341,23 @@ test('en un teléfono de 320 px ni el código corto ni una cifra con su unidad s
         cifras.push([cifra, renglones(tramo)]);
       }
     }
-    return { codigos, cifras };
+    const nombres = [...document.querySelectorAll('.paginas .entero:not(:has(code))')].map((nombre) => {
+      const tramo = document.createRange();
+      tramo.selectNodeContents(nombre);
+      return [nombre.textContent, renglones(tramo)] as const;
+    });
+    return { codigos, cifras, nombres };
   });
+  expect(trozos.nombres.map(([nombre]) => nombre)).toContain('x86-64');
+  // El título lleva dentro el nombre en su caja, y su dirección es la de siempre.
+  await expect(page.locator('#lo-que-cuenta-linux-de-un-proceso-en-x86-64')).toHaveCount(1);
   expect(trozos.codigos.map(([codigo]) => codigo)).toContain('xor eax, eax');
   expect(trozos.cifras.map(([cifra]) => cifra)).toEqual(
     expect.arrayContaining(['4\u00A0KiB', '0\u00A0ciclos']),
   );
-  expect([...trozos.codigos, ...trozos.cifras].filter(([, cuantos]) => cuantos > 1)).toEqual([]);
+  expect(
+    [...trozos.codigos, ...trozos.cifras, ...trozos.nombres].filter(([, cuantos]) => cuantos > 1),
+  ).toEqual([]);
 });
 
 test('en papel sale el capítulo entero, sin el libro alrededor', async ({ page }) => {

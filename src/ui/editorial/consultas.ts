@@ -17,12 +17,16 @@ export function numeracionDe(plan: readonly PlanDeVolumen[]): ReadonlyMap<IdCapi
   return nueva;
 }
 
-/** Cómo se llama cada término, para el marcado de los datos. Uno que no existe es un error de los datos. */
+/**
+ * Cómo se llama cada término, para el marcado de los datos. De uno que otro capítulo aún no ha escrito
+ * solo se sabe su identificador. Uno que no está ni en el plan es un error de los datos.
+ */
 export function nombrador({ contenido }: Libro): (id: IdTermino) => string {
   return (id) => {
-    const termino = contenido.terminos.get(id);
-    if (termino === undefined) throw new Error(`Los datos enlazan con «${id}», que no es ningún término.`);
-    return termino.nombre;
+    const nombre = contenido.terminos.get(id)?.nombre;
+    if (nombre !== undefined) return nombre;
+    if (responsableDe(contenido.plan, 'terminos', id) !== null) return id.replaceAll('-', ' ');
+    throw new Error(`Los datos enlazan con «${id}», que no es ningún término.`);
   };
 }
 

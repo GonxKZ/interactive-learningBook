@@ -26,7 +26,7 @@
     },
     {
       "id": "huella",
-      "titulo": "La huella de 4.096 partículas después de 100 pasos",
+      "titulo": "La huella de 4096 partículas después de 100 pasos",
       "orden": "./particulas 4096 100 2026 | sha256sum",
       "espera": {
         "clase": "exito",

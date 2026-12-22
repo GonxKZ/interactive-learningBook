@@ -316,6 +316,10 @@ async function preparar(): Promise<void> {
           },
         };
         reglas.push(reglaDeCara(web));
+        // El «+» de la letra de lectura es tan ancho que «C++» parece «C + +»: el del texto sale de aquí.
+        if (familia.clave === 'interfaz' && parte === 'nucleo') {
+          reglas.push(reglaDeCara({ ...web, familia: 'Estratos Signos', rango: rangoUnicode([0x2b]) }));
+        }
         if (parte === 'nucleo') {
           for (const respaldo of await respaldosDe(familia, cara, medidas))
             respaldos.push(reglaDeRespaldo(respaldo));
@@ -364,9 +368,8 @@ async function preparar(): Promise<void> {
     `export const LETRA_ESENCIAL = ${JSON.stringify(esenciales.map(({ ruta }) => ruta))} as const;`,
     '',
     '/**',
-    ' * Todos los archivos, con los caracteres que trae cada uno. Con `font-display: optional`, un archivo',
-    ' * que no llega a tiempo no se usa en toda la visita: la página que lleve caracteres de una parte que',
-    ' * no es esencial (una «ł», una flecha rara) precarga también ese archivo.',
+    ' * Todos los archivos, con los caracteres que trae cada uno. La página que lleve caracteres de una parte',
+    ' * que no es esencial (una «ł», una flecha rara) puede precargar también ese archivo.',
     ' */',
     `export const ARCHIVOS_DE_LETRA = ${JSON.stringify(archivos)} as const;`,
   ].join('\n');

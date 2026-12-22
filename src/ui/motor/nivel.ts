@@ -18,7 +18,7 @@ import type { Letrero, Malla } from './mallas.ts';
 import type { Caja } from './ventanas.ts';
 
 /** Números por sólido en la tarjeta. */
-export const POR_SOLIDO = 25;
+export const POR_SOLIDO = 26;
 /** Con estas copias o menos, una retícula va junto a las demás de su forma: un solo dibujo para todas. */
 const POCAS = 256;
 const ANCHO_DE_LUCES = 1024;
@@ -39,6 +39,8 @@ const VIVOS = 18;
 /** De los que lee la tarjeta: la presencia, y qué copia es (desde 1; 0 si no es copia de nada). */
 const SU_PRESENCIA = 16;
 const SU_COPIA = 24;
+/** Sólidos que puede haber en un nivel. El orden de los de dentro sigue al de los de fuera. */
+export const POR_NIVEL = 4096;
 
 export interface MallaEnGpu {
   readonly vertices: WebGLBuffer;
@@ -54,6 +56,8 @@ export interface Vivo {
   readonly destino: Float64Array;
   readonly velocidad: Float64Array;
   puesto: number;
+  /** En qué orden se ha declarado, desde 1. Donde dos se tocan o comparten un corte, manda el que va después. */
+  orden: number;
   quieto: boolean;
   sobra: boolean;
   /** Lo que se dibuja aparte: copias, hojas y nubes. */
@@ -168,7 +172,7 @@ const SITIOS = [
   [5, 4],
   [6, 4],
   [7, 4],
-  [8, 3],
+  [8, 4],
 ] as const;
 
 function medidas(solido: Solido): { semi: V3; canto: number; pared: number; lleno: number } {
@@ -242,9 +246,12 @@ export class NivelVivo {
   /** La última lista de sólidos que se ha puesto. */
   private puestos: readonly Solido[] | null = null;
   private readonly taller: Taller;
+  /** Cuántos sólidos se reservan para los niveles de fuera. */
+  private readonly deFuera: number;
 
-  constructor(taller: Taller, montaje: Montaje) {
+  constructor(taller: Taller, montaje: Montaje, cual = 0) {
     this.taller = taller;
+    this.deFuera = cual * POR_NIVEL;
     this.montaje = montaje;
     this.poner(montaje, true);
   }
@@ -263,15 +270,21 @@ export class NivelVivo {
     const puestos = new Map(turnos.map((turno, puesto) => [turno, puesto]));
     this.turnos = Math.max(1, turnos.length);
     const vistos = new Set<string>();
-    for (const solido of montaje.solidos) {
+    if (montaje.solidos.length >= POR_NIVEL) throw new Error(`Más de ${POR_NIVEL} sólidos en un nivel`);
+    for (const [i, solido] of montaje.solidos.entries()) {
+      const orden = this.deFuera + i + 1;
       if (vistos.has(solido.id)) throw new Error(`Hay dos sólidos que se llaman «${solido.id}»`);
       vistos.add(solido.id);
       const puesto = puestos.get(solido.turno ?? 0) ?? 0;
       const vivo = this.vivos.get(solido.id);
       if (vivo === undefined || !this.sirve(vivo, solido)) {
         if (vivo !== undefined) this.quitar(vivo);
-        this.nacer(solido, puesto, deGolpe);
+        this.nacer(solido, puesto, orden, deGolpe);
         continue;
+      }
+      if (vivo.orden !== orden) {
+        vivo.orden = orden;
+        this.ensuciar(vivo);
       }
       const yaEsta = !vivo.sobra && vivo.puesto === puesto && (vivo.quieto || !deGolpe);
       if (yaEsta && dicenLoMismo(vivo.solido, solido)) continue;
@@ -362,6 +375,7 @@ export class NivelVivo {
     datos[21] = vivo.puesto;
     datos[22] = vivo.quien;
     datos[23] = (solido.senal === true ? -1 : 1) * (solido.minimo ?? 0);
+    datos[25] = vivo.orden;
     return datos;
   }
 
@@ -560,7 +574,7 @@ export class NivelVivo {
     );
   }
 
-  private nacer(solido: Solido, puesto: number, deGolpe: boolean): void {
+  private nacer(solido: Solido, puesto: number, orden: number, deGolpe: boolean): void {
     const destino = numerosDe(solido);
     const ahora = Float64Array.from(destino);
     if (!deGolpe) ahora[PRESENCIA] = 0;
@@ -572,6 +586,7 @@ export class NivelVivo {
       destino,
       velocidad: new Float64Array(VIVOS),
       puesto,
+      orden,
       quieto: deGolpe,
       sobra: false,
       propio: seDibujaAparte(solido) ? this.crearPropio(solido) : null,

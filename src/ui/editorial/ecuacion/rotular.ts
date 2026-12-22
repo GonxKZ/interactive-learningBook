@@ -1,6 +1,9 @@
 /** Escribe el nombre de cada símbolo junto a la fórmula, con una línea que baja o sube hasta él. */
 import { repartirRotulos } from '#dominio/explicaciones/formula/rotulos.ts';
 
+/** Más corta, la línea no lleva a ningún sitio: es un punto junto al nombre, y se lee como un apóstrofo. */
+const LINEA_MINIMA = 5;
+
 const corta = (uno: DOMRect, x: number): boolean => uno.left - 1 < x && x < uno.right + 1;
 
 export function rotular(figura: HTMLElement): void {
@@ -87,12 +90,13 @@ export function rotular(figura: HTMLElement): void {
     const [desde, hasta] = puesto.abajo
       ? [techo + bottom - deFormula.top + 2, arriba + 3]
       : [arriba + alto - 3, techo + top - deFormula.top - 2];
+    if (hasta - desde < LINEA_MINIMA) return;
     const linea = document.createElement('span');
     linea.className = 'ec-linea';
     linea.dataset['simbolo'] = simbolo;
     linea.style.left = `${x - caja.left}px`;
     linea.style.top = `${desde}px`;
-    linea.style.height = `${Math.max(0, hasta - desde)}px`;
+    linea.style.height = `${hasta - desde}px`;
     hueco.append(linea);
   });
 }

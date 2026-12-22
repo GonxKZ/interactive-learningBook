@@ -145,9 +145,15 @@
   }
 
   .ec .ec-tiras {
+    --asoma: 4px;
+
     display: grid;
-    gap: var(--e2);
-    margin-block-start: var(--e2);
+    gap: calc(var(--e2) - 2 * var(--asoma));
+    margin-block-start: calc(var(--e2) - var(--asoma));
+  }
+  /* La señal asoma por arriba y por abajo. Sin este sitio, si la tira abre página, asomaría al pie de la anterior. */
+  .ec-tira {
+    padding-block: var(--asoma);
   }
   .ec-tira,
   .ec .ec-resultado {
@@ -281,6 +287,12 @@
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+  .ed-donde-sale li {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--e3);
+    align-items: baseline;
   }
   .ed-donde-sale a {
     display: inline-block;

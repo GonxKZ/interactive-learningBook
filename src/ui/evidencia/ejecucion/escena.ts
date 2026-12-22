@@ -12,7 +12,7 @@ import type { DatoEnMemoria, InstanteDeEjecucion, MarcoDeLlamada } from '#domini
 import type { Historia } from './cambios.ts';
 import { filasDe, PALABRA } from './filas.ts';
 import type { Fila } from './filas.ts';
-import { destinoDe, esPuntero, esRaizDeBloque, hojas } from './memoria.ts';
+import { destinoDe, esRaizDeBloque, hojas } from './memoria.ts';
 import type { Memoria } from './memoria.ts';
 
 export interface Caja {
@@ -31,7 +31,12 @@ export type Impreso = { readonly id: string; readonly caja: Caja } & (
       /** El primer byte del dato que hay en esta casilla. */
       readonly byte: number;
     }
-  | { readonly clase: 'rotulo'; readonly dato: DatoEnMemoria }
+  | {
+      readonly clase: 'rotulo';
+      readonly dato: DatoEnMemoria;
+      /** Lo que nombra es tan estrecho que el nombre se escribe hacia la izquierda. */
+      readonly alReves: boolean;
+    }
   | { readonly clase: 'relleno'; readonly bytes: number }
   | { readonly clase: 'hueco'; readonly bytes: number }
   | { readonly clase: 'guardados'; readonly vuelveA: MarcoDeLlamada | null; readonly bytes: number }
@@ -53,8 +58,6 @@ export interface Hoja {
         readonly clase: 'marco';
         readonly marco: MarcoDeLlamada;
         readonly activo: boolean;
-        /** Con la hoja cerrada, sus valores en una línea. */
-        readonly resumen: string;
       }
     | {
         readonly clase: 'bloque';
@@ -124,8 +127,6 @@ export interface Mesa {
   readonly conBytes: boolean;
   /** El alto que no se puede pasar, en cuartos de rem. */
   readonly alto: number;
-  /** Cuántas letras caben en una línea de ocho bytes de ancho. */
-  readonly letras: number;
 }
 
 const MARGEN = 1.5;
@@ -142,6 +143,8 @@ const ALTO = {
   devuelto: 11,
   separacion: 2,
 } as const;
+/** Los bytes de ancho en los que cabe el nombre de casi cualquier variable. */
+const NOMBRE_MINIMO = 4;
 /** Lo mínimo para que se lea cuántas hojas hay de canto. */
 const CANTOS_CON_LETRERO = 6;
 /** Cuántas filas de un mismo array se enseñan, si hay sitio. */
@@ -190,12 +193,15 @@ function imprimir(id: string, filas: readonly Fila[], y: number, altoDeUna: numb
     }
     if (fila.rotulos.length > 0) {
       fila.rotulos.forEach(({ dato, x }, i) => {
-        const ancho = (fila.rotulos[i + 1]?.x ?? PALABRA) - x;
+        const hasta = fila.rotulos[i + 1]?.x ?? PALABRA;
+        const alReves = i === 0 && hasta - x < NOMBRE_MINIMO;
+        const desde = alReves ? Math.max(0, hasta - NOMBRE_MINIMO) : x;
         poner({
           id: `${dato.id}~rotulo`,
           clase: 'rotulo',
           dato,
-          caja: { x, y: cursor, ancho, alto: ALTO.rotulo },
+          alReves,
+          caja: { x: desde, y: cursor, ancho: hasta - desde, alto: ALTO.rotulo },
         });
       });
       cursor += ALTO.rotulo;
@@ -211,18 +217,6 @@ function imprimir(id: string, filas: readonly Fila[], y: number, altoDeUna: numb
     cursor += altoDeUna;
   }
   return { impresos, alto: cursor };
-}
-
-/** Los valores de una función en una línea: «n = 29, total = 4», hasta donde quepan. */
-function resumir(marco: MarcoDeLlamada, letras: number): string {
-  let resumen = '';
-  for (const dato of marco.datos.flatMap(hojas)) {
-    if (dato.valor === '' || esPuntero(dato) || dato.nombre.startsWith('[')) continue;
-    const siguiente = `${resumen === '' ? '' : ', '}${dato.nombre} = ${dato.valor}`;
-    if (resumen.length + siguiente.length > letras) break;
-    resumen += siguiente;
-  }
-  return resumen;
 }
 
 /** Lo que no cambia de un instante a otro: qué zonas hay y en qué orden están los bloques. */
@@ -596,7 +590,6 @@ export class Disposicion {
             clase: 'marco',
             marco,
             activo: activo && lugar === 0,
-            resumen: resumir(marco, this.mesa.letras),
           },
         });
         borde += suyo;
@@ -657,6 +650,8 @@ export class Disposicion {
       const destino = destinoDe(memoria, apuntaA);
       const meta = destino === null ? null : this.#lugarDe(memoria, puestas, destino.id, destino.byte);
       if (meta === null || origen.oculto || origen.hoja.detalle === 'canto') return;
+      // Con la hoja cerrada, los dos cabos caen en el mismo sitio y no hay nada que atar.
+      if (origen.hoja === meta.hoja && origen.hoja.detalle === 'cerrada') return;
       const centro = (caja: Caja): number => caja.y + caja.alto / 2;
       const mismaColumna = origen.hoja.caja.x === meta.hoja.caja.x;
       const { hoja, caja } = meta;

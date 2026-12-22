@@ -185,17 +185,6 @@
     flex: none;
     font-size: var(--cuerpo-rotulo);
   }
-  .ej-resumen {
-    position: absolute;
-    inset: auto 0.5rem 0.3rem;
-    overflow: hidden;
-    font: var(--cuerpo-rotulo) / 1.2 var(--letra-codigo);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .ej-hoja[data-detalle='cerrada'] .ej-resumen {
-    display: none;
-  }
   .ej-devuelto {
     padding: 0 0.5rem;
     font: var(--peso-fuerte) 1rem / 1 var(--letra-codigo);
@@ -248,6 +237,9 @@
     overflow: hidden;
     font: var(--cuerpo-rotulo) / 1.2 var(--letra-interfaz);
     white-space: nowrap;
+  }
+  .ej-rotulo.es-al-reves {
+    justify-content: end;
   }
   /* La trama, a la derecha del texto y sin tocar los bordes de la hoja. */
   .ej-hueco {
@@ -423,7 +415,7 @@
   :is(.ej-archivo, .ej-salida-rotulo, .ej-letrero, .ej-pestana span, .ej-nombre, .ej-rotulo) {
     color: var(--tinta-secundaria);
   }
-  :is(.ej-hueco, .ej-guardados, .ej-resto, .ej-resumen, .ej-linea::before, .ej-paso-linea) {
+  :is(.ej-hueco, .ej-guardados, .ej-resto, .ej-linea::before, .ej-paso-linea) {
     color: var(--tinta-secundaria);
   }
   .ej-linea::before {

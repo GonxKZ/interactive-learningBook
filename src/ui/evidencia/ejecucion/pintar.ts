@@ -7,11 +7,12 @@
  */
 import type { DatoEnMemoria } from '#dominio/evidencia/evidencia.ts';
 import { aTextoPlano } from '#dominio/texto/marcado.ts';
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { escapar } from '../codigo/html.ts';
 import type { Caja, Hoja, Impreso, Letrero } from './escena.ts';
 import { hebraDe } from './hebra.ts';
 import type { Punto } from './hebra.ts';
-import { destinoDe, esPuntero, nombrar } from './memoria.ts';
+import { destinoDe, esNulo, esPuntero, nombrar } from './memoria.ts';
 import type { Memoria } from './memoria.ts';
 import { caracterDe } from './movimiento.ts';
 import type { HiloEnEscena } from './movimiento.ts';
@@ -24,11 +25,17 @@ export const cajaEn = ({ x, y, ancho, alto }: Caja): string =>
 /** GDB escribe un `char` con su número y su letra. */
 const sinNumero = (valor: string): string => valor.replace(/^-?\d+ ('.*')$/u, '$1');
 
+/** Una dirección que no es la de ningún dato de la mesa. La grabación le pone letra: la misma, la misma dirección. */
+const direccionDe = (valor: string): string | null =>
+  /^‹(?<letra>.+)›$/u.exec(valor)?.groups?.['letra'] ?? null;
+
 /** Lo que se lee en la casilla de un dato: su valor o, en un puntero, si señala algo. */
 export function valorVisible(dato: DatoEnMemoria): string {
   if (dato.estado === 'sin-inicializar') return '?';
-  if (!esPuntero(dato)) return sinNumero(dato.valor);
-  return dato.apuntaA === null ? 'nulo' : '';
+  if (esPuntero(dato) && dato.apuntaA !== null) return '';
+  if (esPuntero(dato) && esNulo(dato)) return 'nulo';
+  const direccion = direccionDe(dato.valor);
+  return direccion === null ? sinNumero(dato.valor) : `dirección ${direccion}`;
 }
 
 /** Lo que oye quien no ve la casilla: «total, int, vale 12». */
@@ -39,7 +46,10 @@ export function decirDato(memoria: Memoria, dato: DatoEnMemoria, nombre: string)
     const hay = destinoDe(memoria, dato.apuntaA) !== null;
     return `${nombre}${tipo}, ${hay ? `apunta a ${aTextoPlano(nombrar(memoria, dato.apuntaA), (termino) => termino)}` : 'apunta a algo que ya no existe'}`;
   }
-  return `${nombre}${tipo}, ${esPuntero(dato) ? 'en nulo' : `vale ${sinNumero(dato.valor)}`}`;
+  if (esPuntero(dato) && esNulo(dato)) return `${nombre}${tipo}, en nulo`;
+  const direccion = direccionDe(dato.valor);
+  if (direccion === null) return `${nombre}${tipo}, vale ${sinNumero(dato.valor)}`;
+  return `${nombre}${tipo}, guarda la dirección ${direccion}, que no es la de ningún dato de los que se ven`;
 }
 
 function casillaHtml(memoria: Memoria, impreso: Extract<Impreso, { clase: 'casilla' }>): string {
@@ -67,8 +77,8 @@ function casillaHtml(memoria: Memoria, impreso: Extract<Impreso, { clase: 'casil
   return `<button type="button" tabindex="-1" ${atributos} aria-label="${escapar(decirDato(memoria, dato, nombre))}">${rotulo}${valor}</button>`;
 }
 
-const plural = (cuantos: number, uno: string, varios: string): string =>
-  `${cuantos} ${cuantos === 1 ? uno : varios}`;
+export const plural = (cuantos: number, uno: string, varios: string): string =>
+  `${numeroEscrito(cuantos)} ${cuantos === 1 ? uno : varios}`;
 
 function impresoHtml(memoria: Memoria, impreso: Impreso): string {
   const suelto = (clase: string, texto: string): string =>
@@ -77,7 +87,7 @@ function impresoHtml(memoria: Memoria, impreso: Impreso): string {
     case 'casilla':
       return casillaHtml(memoria, impreso);
     case 'rotulo':
-      return suelto('ej-rotulo', impreso.dato.nombre);
+      return suelto(impreso.alReves ? 'ej-rotulo es-al-reves' : 'ej-rotulo', impreso.dato.nombre);
     case 'relleno':
       return `<span class="ej-relleno" style="${cajaEn(impreso.caja)}" aria-hidden="true"></span>`;
     case 'hueco':
@@ -90,9 +100,29 @@ function impresoHtml(memoria: Memoria, impreso: Impreso): string {
           : `vuelve a ${impreso.vuelveA.funcion}, línea ${impreso.vuelveA.linea}`,
       );
     case 'resto':
-      return suelto('ej-resto', `y ${impreso.cuantos} más ${impreso.lugar === 'antes' ? 'arriba' : 'abajo'}`);
+      return suelto(
+        'ej-resto',
+        `y ${numeroEscrito(impreso.cuantos)} más ${impreso.lugar === 'antes' ? 'arriba' : 'abajo'}`,
+      );
   }
 }
+
+const loDevuelto = ({
+  valor,
+  apuntaA,
+}: {
+  readonly valor: string;
+  readonly apuntaA: string | null;
+}): string => (apuntaA === null && direccionDe(valor) === null ? sinNumero(valor) : 'una dirección');
+
+/** Qué guarda cada sección, en lo que cabe en su pestaña. Entero lo oye quien no la ve. */
+const EN_BREVE: Readonly<Record<string, string>> = {
+  '.data': 'con valor inicial',
+  '.bss': 'empieza a cero',
+  '.rodata': 'constantes',
+  '.data.rel.ro': 'direcciones fijas',
+  '.tdata': 'de cada hilo',
+};
 
 /** Lo que se lee en la pestaña de una hoja, y lo que la nombra para quien no la ve. */
 function pestanaDe({ que }: Hoja): { readonly titulo: string; readonly nota: string; readonly dice: string } {
@@ -110,9 +140,17 @@ function pestanaDe({ que }: Hoja): { readonly titulo: string; readonly nota: str
         dice: `Bloque ${que.numero}, ${plural(que.bytes, 'byte', 'bytes')}${que.libre ? ', ya libre' : ''}`,
       };
     case 'region':
-      return { titulo: que.nombre, nota: que.queGuarda, dice: `${que.nombre}, ${que.queGuarda}` };
+      return {
+        titulo: que.nombre,
+        nota: EN_BREVE[que.nombre] ?? '',
+        dice: `${que.nombre}, ${que.queGuarda}`,
+      };
     case 'devuelto':
-      return { titulo: 'devuelve', nota: que.funcion, dice: `Lo que devuelve ${que.funcion}: ${que.valor}` };
+      return {
+        titulo: 'devuelve',
+        nota: que.funcion,
+        dice: `Lo que devuelve ${que.funcion}: ${loDevuelto(que)}`,
+      };
   }
 }
 
@@ -122,14 +160,9 @@ export function contenidoDeHoja(memoria: Memoria, hoja: Hoja): string {
   if (hoja.detalle === 'canto') return '';
   const cabecera = `<p class="ej-pestana" aria-hidden="true"><b>${escapar(titulo)}</b>${nota === '' ? '' : `<span>${escapar(nota)}</span>`}</p>`;
   if (hoja.que.clase === 'devuelto') {
-    const valor = hoja.que.apuntaA === null ? sinNumero(hoja.que.valor) : 'una dirección';
-    return `${cabecera}<p class="ej-devuelto">${escapar(valor)}</p>`;
+    return `${cabecera}<p class="ej-devuelto">${escapar(loDevuelto(hoja.que))}</p>`;
   }
-  const resumen =
-    hoja.detalle === 'cerrada' && hoja.que.clase === 'marco'
-      ? `<p class="ej-resumen">${escapar(hoja.que.resumen)}</p>`
-      : '';
-  return `${cabecera}${resumen}${hoja.impresos.map((impreso) => impresoHtml(memoria, impreso)).join('')}`;
+  return `${cabecera}${hoja.impresos.map((impreso) => impresoHtml(memoria, impreso)).join('')}`;
 }
 
 export function atributosDeHoja(hoja: Hoja): Readonly<Record<string, string>> {

@@ -8,7 +8,8 @@
 import { evaluar, RESORTES } from '#dominio/fisica/resorte.ts';
 import type { InstanteDeEjecucion } from '#dominio/evidencia/evidencia.ts';
 import { escapar } from '../codigo/html.ts';
-import { crearProyeccion, SOMBRA, transformacion } from './camara.ts';
+import { ajusteDe, crearProyeccion, SOMBRA, transformacion } from './camara.ts';
+import type { Camara } from './camara.ts';
 import { Historia } from './cambios.ts';
 import { esCompartido, repartir } from './compartir.ts';
 import { Disposicion } from './escena.ts';
@@ -17,7 +18,7 @@ import { hebraDe } from './hebra.ts';
 import { hojas, nombrar } from './memoria.ts';
 import { Pelicula, viajar } from './movimiento.ts';
 import type { Fotograma, HojaEnEscena, Lugar } from './movimiento.ts';
-import { atributosDeHoja, cajaEn, contenidoDeHoja, letreroHtml } from './pintar.ts';
+import { atributosDeHoja, cajaEn, contenidoDeHoja, letreroHtml, plural } from './pintar.ts';
 import { MESAS } from './mesas.ts';
 import type { CualMesa } from './mesas.ts';
 
@@ -134,24 +135,33 @@ class MesaViva {
       for (const viejo of this.#plano.querySelectorAll('.ej-letrero')) viejo.remove();
       this.#suelo.insertAdjacentHTML('afterend', letreros);
     }
-    this.#subirLetreros(disposicion.escena(destino).letreros, fotograma, unidades.cuarto * levanta);
+    this.#subirLetreros(disposicion.escena(destino).letreros, fotograma, { levanta, ancho, alto });
     this.#pintarHilos(fotograma, crearProyeccion({ levanta, ancho, alto }), { ...unidades, cambiados });
   }
 
-  /** Cada letrero sube con la hoja más alta de su zona; si no, ella lo taparía. */
-  #subirLetreros(letreros: readonly Letrero[], { hojas: puestas }: Fotograma, cuarto: number): void {
+  /**
+   * Una hoja levantada se ve más arriba de donde está. Si llega a tapar el letrero de su zona, el letrero sube lo
+   * justo para seguir encima: más, y taparía él a la zona de antes.
+   */
+  #subirLetreros(letreros: readonly Letrero[], { hojas: puestas }: Fotograma, camara: Camara): void {
+    const cuarto = camara.alto / this.pelicula.disposicion.alto;
+    const { inclina, crece } = ajusteDe(camara);
+    const cae = Math.tan((inclina * Math.PI) / 180) / crece;
     for (const { id, caja } of letreros) {
       const siguiente = letreros
         .filter((otro) => otro.caja.x === caja.x && otro.caja.y > caja.y)
         .reduce((y, otro) => Math.min(y, otro.caja.y), Infinity);
+      const pie = caja.y + caja.alto;
       const alturas = puestas.map(({ antes, despues, grueso, postura }) => {
         const hoja = despues ?? antes;
         if (hoja?.caja.x !== caja.x) return 0;
         if (hoja.caja.y < caja.y || hoja.caja.y >= siguiente) return 0;
         // La que llega volando cuenta por la altura a la que se va a quedar.
-        return Math.min(postura.z, hoja.nivel * grueso) * postura.opacidad;
+        const z = Math.min(postura.z, hoja.nivel * grueso) * camara.levanta;
+        const y = antes === null ? hoja.caja.y : postura.y;
+        return (z * cae - (y - pie)) * postura.opacidad;
       });
-      const alza = Math.max(0, ...alturas) * cuarto;
+      const alza = cae === 0 ? 0 : (Math.max(0, ...alturas) / cae) * cuarto;
       const nodo = this.#plano.querySelector<HTMLElement>(`[data-letrero="${CSS.escape(id)}"]`);
       if (nodo !== null) nodo.style.transform = `translateZ(${alza.toFixed(2)}px)`;
     }
@@ -440,7 +450,7 @@ class Ejecucion extends HTMLElement {
     const suyos = new Set([id, ...hojas(dato).map((hoja) => hoja.id)]);
     while (paso >= 0 && !historia.cambios(paso).escrituras.some((una) => suyos.has(una.id))) paso--;
     const nombre = escapar(nombrar(memoria, id)).replace(/`([^`]*)`/gu, '<code>$1</code>');
-    const que = `${nombre} es un <code>${escapar(dato.tipo)}</code> de ${dato.bytes} ${dato.bytes === 1 ? 'byte' : 'bytes'}.`;
+    const que = `${nombre} es un <code>${escapar(dato.tipo)}</code> de ${plural(dato.bytes, 'byte', 'bytes')}.`;
     const linea = this.#datos?.pasos[paso]?.linea ?? null;
     const quien =
       paso >= 0 && linea !== null
@@ -670,9 +680,14 @@ class Ejecucion extends HTMLElement {
       const texto = historia.cambios(i).impresion?.texto ?? '';
       if (texto === '') continue;
       const linea = this.#datos?.pasos[i]?.linea ?? '';
-      trozos.push(
-        `<button type="button" data-paso="${i}" aria-label="${escapar(texto.trim())}, escrito por la línea ${linea}">${escapar(texto)}</button>`,
-      );
+      // Un botón es una caja, y al final de una caja un salto de línea no salta: va fuera.
+      const [saltos = ''] = /\n*$/u.exec(texto) ?? [];
+      const letra = texto.slice(0, texto.length - saltos.length);
+      const boton =
+        letra === ''
+          ? ''
+          : `<button type="button" data-paso="${i}" aria-label="${escapar(letra.trim())}, escrito por la línea ${linea}">${escapar(letra)}</button>`;
+      trozos.push(boton + saltos);
     }
     caja.innerHTML = trozos.join('');
     const rotulo = this.querySelector('[data-rotulo-de-salida]');

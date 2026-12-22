@@ -6,7 +6,7 @@ import { Disposicion } from './escena.ts';
 import { MESAS } from './mesas.ts';
 import { contenidoDeHoja, hojaHtml, valorVisible } from './pintar.ts';
 import { prepararEjecucion } from './preparar.ts';
-import { dato } from './_pruebas/fabrica.ts';
+import { dato, instante, marco } from './_pruebas/fabrica.ts';
 
 const evidencia = evidenciaDePrueba();
 
@@ -58,6 +58,31 @@ describe('las hojas de la mesa', () => {
     expect(valorVisible(dato('a', { valor: '32767', estado: 'sin-inicializar' }))).toBe('?');
     expect(valorVisible(dato('p', { valor: '0x0', tipo: 'int *' }))).toBe('nulo');
     expect(valorVisible(dato('p', { valor: '‹A›', tipo: 'int *', apuntaA: 'a' }))).toBe('');
+    // Justo detrás de un array no hay ningún dato, pero no es el puntero nulo.
+    expect(valorVisible(dato('fin', { valor: '‹A›', tipo: 'int *' }))).toBe('dirección A');
+    expect(valorVisible(dato('n', { valor: '‹B›', tipo: 'uintptr_t' }))).toBe('dirección B');
+    expect(valorVisible(dato('f', { valor: 'suma', tipo: 'double (*)(double, double)' }))).toBe('suma');
+  });
+
+  it('en la pestaña de una región cabe lo que guarda, y quien no la ve lo oye entero', () => {
+    const queGuarda =
+      'Constantes que guardan direcciones: se rellenan al cargar el programa y no cambian más';
+    const region = { id: 'r', nombre: '.data.rel.ro', queGuarda, datos: [dato('r/n', { valor: '1' })] };
+    const historia = new Historia([instante({ regiones: [region] })], new Map());
+    const [hoja] = new Disposicion(historia, MESAS.estrecha).escena(0).hojas.values();
+    const html = hoja === undefined ? '' : hojaHtml(historia.memoria(0), hoja);
+    expect(html).toContain('<b>.data.rel.ro</b><span>direcciones fijas</span>');
+    expect(html).toContain(`aria-label=".data.rel.ro, ${queGuarda}"`);
+  });
+
+  it('el nombre de un texto que empieza en el último byte se escribe hacia la izquierda', () => {
+    const cifras = dato('cifras', { tipo: 'char [2]', bytes: 2, desplazamiento: -1, representacion: '3700' });
+    const n = dato('n', { tipo: 'int', bytes: 4, desplazamiento: -8, valor: '1' });
+    const historia = new Historia([instante({ pila: [marco('m', 'main', [n, cifras])] })], new Map());
+    const rotulos = [...new Disposicion(historia, MESAS.estrecha).escena(0).hojas.values()]
+      .flatMap(({ impresos }) => impresos)
+      .filter(({ clase }) => clase === 'rotulo');
+    expect(rotulos).toMatchObject([{ alReves: true, caja: { x: 4, ancho: 4 } }]);
   });
 });
 

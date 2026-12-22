@@ -14,7 +14,7 @@ export default definirTermino({
   necesidad:
     'Si un aparato hace lo mismo con una avería esté como esté, una máquina corriente obliga a escribirlo una vez por estado. Con treinta estados son treinta copias, y al cambiar el comportamiento alguna se queda atrás.',
   definicion:
-    'Máquina de estados en la que un estado puede contener a otros. Estar en uno de dentro es estar también en los que lo contienen. Cada evento se le pregunta primero al de más adentro y, si no tiene nada escrito para él, al que lo contiene, hasta que alguno lo trata o no queda ninguno.',
+    'Máquina de estados en la que un estado puede contener a otros. Estar en uno de dentro es estar también en los que lo contienen. Por cada evento se pregunta primero al de más adentro y, si no tiene nada escrito para él, al que lo contiene, hasta que alguno lo trata o no queda ninguno.',
   frontera:
     'No permite nada que no se pudiera hacer con una máquina corriente. Cualquiera de ellas se puede aplanar, y el resultado hace lo mismo con más transiciones escritas. Lo que se gana es no repetirse. Y meter estados unos dentro de otros sin que compartan comportamiento solo añade cajas.',
   falsosAmigos: [

@@ -23,8 +23,7 @@ const lamina: Lamina = {
       queEs: 'Donde esperan los eventos que han llegado y todavía no se han atendido.',
       porQue:
         'Un evento puede llegar mientras la máquina está saliendo de un estado, y entonces no hay a quién preguntarle.',
-      sinElla:
-        'Una bombilla fundida, descubierta al encenderla, empezaría una avería en mitad de un cambio. El programa acabaría creyendo que está en rojo con el reloj parado.',
+      sinElla: 'Un evento que llegara en mitad de un cambio se atendería sin saber desde qué estado.',
       termino: 'ejecucion-hasta-completar',
       cita: samek('§2.2.8, p. 84 y 85 del PDF'),
     },
@@ -310,7 +309,10 @@ const lamina: Lamina = {
       titulo: 'La vuelta después de repararlo',
       pasos: [
         { pieza: 'averiado', texto: 'Llega «reparado», y esta vez contesta el primero al que se pregunta.' },
-        { pieza: 'con-reparado', texto: 'Lleva a «funcionando», que no es una luz.' },
+        {
+          pieza: 'con-reparado',
+          texto: 'Lleva a «funcionando», que no es una luz. Se sale de «averiado» y deja de parpadear.',
+        },
         { pieza: 'arranca-el-reloj', texto: 'Se entra en «funcionando» y el reloj se pone en marcha.' },
         { pieza: 'empieza-por-rojo', texto: 'Falta saber en cuál de las tres luces se entra.' },
         { pieza: 'rojo', texto: 'Se enciende la roja, y `actual` apunta aquí.' },

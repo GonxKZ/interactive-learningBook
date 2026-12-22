@@ -42,7 +42,7 @@ Lo que llega de fuera (un rato que se acaba, una avería, una reparación) son l
 
 <Codigo ejemplo="patrones-empotrados/semaforo" archivo="plana.c" region="siguiente" />
 
-Con los mismos eventos de antes, ahora vuelve en rojo:
+Con los mismos eventos de antes y tres más, ahora vuelve en rojo:
 
 <Salida ejemplo="patrones-empotrados/semaforo" paso="con-switch" />
 
@@ -98,9 +98,7 @@ El problema de repetir una regla veinte veces no es teclearla. Un día cambia, a
 
 En la conversación nadie repite. Se dice «si está funcionando y hay una avería, parpadea», y «funcionando» quiere decir verde, ámbar o rojo. Es un estado que contiene a otros tres. David Harel llevó esa idea al dibujo en los años ochenta, metiendo unas burbujas dentro de otras <F id="samek-2009-uml-statecharts-cpp-2ed" en="§2.3, p. 86 del PDF" />.
 
-Cuando el semáforo está en verde, está también en «funcionando». Cada evento se le pregunta primero al estado de más adentro. Si no tiene nada escrito para él, se le pregunta al que lo contiene, y así hasta que alguno lo trata o ya no queda nadie. Una máquina que funciona así es una <Define id="maquina-de-estados-jerarquica">máquina de estados jerárquica</Define>.
-
-<Lamina id="lam-maquina-jerarquica" recorrido="una-averia-en-verde" />
+Cuando el semáforo está en verde, está también en «funcionando». Por cada evento se pregunta primero al estado de más adentro. Si no tiene nada escrito para él, se pregunta al que lo contiene, y así hasta que alguno lo trata o ya no queda nadie. Una máquina que funciona así es una <Define id="maquina-de-estados-jerarquica">máquina de estados jerárquica</Define>.
 
 El dibujo de Harel no dice cómo se programa. Hay herramientas grandes que sacan el código del dibujo, y mucha gente cree que hacen falta. El libro de <Hito id="ms-2009-samek-embedded-statecharts">Miro Samek</Hito> enseña a escribirlo a mano en C y C++ para aparatos pequeños <F id="samek-2009-uml-statecharts-cpp-2ed" en="p. 56 del PDF" />. Nuestra versión es más corta que la suya y sigue la misma idea. Cada estado es una estructura que apunta a la que lo contiene:
 
@@ -131,6 +129,10 @@ Los otros dos campos, `entrar` y `salir`, son lo que se hace al llegar a un esta
   </Respuesta>
 </Predice>
 
+En la lámina puedes seguir esa misma avería, desde que llega hasta que el ámbar parpadea:
+
+<Lamina id="lam-maquina-jerarquica" recorrido="una-averia-en-verde" />
+
 La función que hace el cambio busca primero hasta dónde hay que salir, que es el primer estado que contenga también al destino:
 
 <Codigo ejemplo="patrones-empotrados/jerarquia" archivo="motor.c" region="ir" />
@@ -145,7 +147,7 @@ La versión plana tiene tres transiciones para la vuelta, tres para la avería (
 
 <Instrumento id="ins-maquina-de-estados-jerarquica" escena="averia" />
 
-Eso se puede hacer con cualquier máquina jerárquica, y por eso no permite nada que antes no se pudiera. Lo que cambia es cuántas veces se dice cada cosa. La diferencia crece con la máquina. Con el modo de noche eran 12 transiciones planas. En la jerárquica, «noche» se pone al lado de «funcionando», las dos se meten en «encendido» y la avería pasa a ser cosa de «encendido»:
+Eso se puede hacer con cualquier máquina jerárquica, y por eso no permite nada que antes no se pudiera. Lo que cambia es cuántas veces se dice cada cosa. La diferencia crece con la máquina. Con el modo de noche eran 12 transiciones planas. En la jerárquica, «noche» se pone al lado de «funcionando» y los dos se meten en otro estado, «encendido». La avería se escribe una sola vez. Busca dónde:
 
 <Instrumento id="ins-maquina-de-estados-jerarquica" escena="noche" />
 
@@ -392,7 +394,6 @@ Esta otra versión la ha escrito alguien con prisa, y en una demostración nadie
   ejemplo="patrones-empotrados/semaforo"
   paso="probar-con-prisas"
 >
-  <Opcion salida="12 casos, 1 fallos">1</Opcion>
   <Opcion salida="12 casos, 2 fallos">2</Opcion>
   <Opcion salida="12 casos, 3 fallos">3</Opcion>
   <Opcion salida="12 casos, 4 fallos">4</Opcion>
@@ -415,7 +416,7 @@ Nada de lo anterior es solo para aparatos. El personaje de un videojuego está q
 
 Cambia las colas del bucle por colas entre hilos, o entre ordenadores, y los objetos activos son los de <C id="patrones-de-concurrencia">los patrones de concurrencia</C>. La regla sigue siendo la misma, que cada dato tenga un dueño y que los demás se lo pidan. Y un programa con ventanas es dirigido por eventos de arriba abajo. La calculadora de Horrocks lo era, y lo que le faltaba era el estado.
 
-Con este capítulo termina el volumen. Empezó con un interruptor y ha llegado a un aparato que atiende varias cosas a la vez, llega a tiempo y se levanta solo cuando se cae. Lo ha hecho con un pacto. Todas las tareas ven la misma memoria, y se confía en que ninguna toque lo de las demás. En tu ordenador hay programas de gente que no se conoce y que no ha pactado nada. El volumen siguiente trata de lo que hace falta para que convivan.
+Con este capítulo termina el volumen. Empezó con un interruptor y ha llegado a un aparato que atiende varias cosas a la vez, llega a tiempo y se levanta solo cuando se cae. Lo ha hecho con un pacto. Todas las tareas ven la misma memoria, y se confía en que ninguna toque lo de las demás. Algún chip lleva un circuito que vigila unos trozos, como viste en <C id="sin-sistema-operativo" />, y poco más. En tu ordenador hay programas de gente que no se conoce y que no ha pactado nada. El volumen siguiente trata de lo que hace falta para que convivan.
 
 ## Ejercicios
 

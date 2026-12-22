@@ -55,7 +55,7 @@ const reposo = enReposo();
 const LLENA = reposo.carga.slice();
 const viva = reposo.carga;
 
-const LLENO = Math.max(...LLENA);
+const LLENO = LLENA.reduce((mayor, carga) => Math.max(mayor, carga), 0);
 
 /**
  * La fila abierta reparte su carga y la recupera entera, no solo la letra que se sigue. Las celdas que guardan un 0

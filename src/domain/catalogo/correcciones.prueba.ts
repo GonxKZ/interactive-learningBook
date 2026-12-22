@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DATOS } from '../hipergrafo/_pruebas/datos.ts';
-import { corregirObras } from './correcciones.ts';
+import { corregirObras, defectosTrasCorregir } from './correcciones.ts';
 import type { CorreccionDeObra } from './correcciones.ts';
 
 const TITULO: CorreccionDeObra = {
@@ -147,5 +147,50 @@ describe('las correcciones del catálogo', () => {
       'La corrección de «libro-abierto-copia».license va en su original, «libro-abierto»: una copia toma su licencia.',
       'La corrección de «libro-abierto-copia».license_family va en su original, «libro-abierto»: una copia toma su licencia.',
     ]);
+  });
+});
+
+describe('tras corregir', () => {
+  const trasCorregir = (filas: readonly CorreccionDeObra[]) =>
+    defectosTrasCorregir(corregirObras(DATOS.obras, filas));
+  const comun = { id: 'libro-abierto', motivo: 'Lo dice la portada.', prueba: 'Página 1.' } as const;
+
+  it('no hay nada que objetar a unos años posibles, ni siquiera iguales', () => {
+    expect(trasCorregir([{ ...comun, campo: 'year', dice: 1990, debeDecir: 1985 }])).toEqual([]);
+    expect(trasCorregir([])).toEqual([]);
+  });
+
+  it('una edición no puede ser anterior a la primera', () => {
+    expect(trasCorregir([{ ...comun, campo: 'year', dice: 1990, debeDecir: 1984 }])).toEqual([
+      'Tras corregirla, «libro-abierto» es de 1984 y se publicó por primera vez en 1985.',
+    ]);
+  });
+
+  it('una obra que pierde su archivo no lo deja en su copia, ni al revés', () => {
+    const original: CorreccionDeObra = {
+      ...comun,
+      campo: 'local_path',
+      dice: '01_fundamentos_calculo_y_maquina/libros/abierto.pdf',
+      debeDecir: null,
+    };
+    const copia: CorreccionDeObra = {
+      ...original,
+      id: 'libro-abierto-copia',
+      dice: '07_c_y_cpp_estandares_y_modelo_de_objetos/libros/abierto.pdf',
+    };
+    expect(trasCorregir([original])).toEqual([
+      '«libro-abierto» se queda sin archivo y «libro-abierto-copia», que tiene el mismo, no.',
+    ]);
+    expect(trasCorregir([copia])).toEqual([
+      '«libro-abierto-copia» se queda sin archivo y «libro-abierto», que tiene el mismo, no.',
+    ]);
+    expect(trasCorregir([original, copia])).toEqual([]);
+  });
+
+  it('no repite los defectos que ya traía el catálogo', () => {
+    const [primera, ...resto] = DATOS.obras;
+    if (primera === undefined) throw new Error('Faltan los datos de prueba.');
+    const obras = [{ ...primera, first_year: primera.year + 1 }, ...resto];
+    expect(defectosTrasCorregir(corregirObras(obras, []))).toEqual([]);
   });
 });

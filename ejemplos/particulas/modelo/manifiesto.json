@@ -1,0 +1,73 @@
+{
+  "id": "particulas/modelo",
+  "titulo": "Las partículas del libro, en C",
+  "archivos": [
+    "particulas.c"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar sin un solo aviso",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off particulas.c -o particulas -lm",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "cuatro",
+      "titulo": "Cuatro partículas después de un paso",
+      "orden": "./particulas 4 1 0",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 3e86bf03 3b972996 bed53263 3f21f796"
+        }
+      }
+    },
+    {
+      "id": "huella",
+      "titulo": "La huella de 4096 partículas después de 100 pasos",
+      "orden": "./particulas 4096 100 2026 | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472"
+        }
+      }
+    },
+    {
+      "id": "otras-optimizaciones",
+      "titulo": "La misma huella sin optimizar y con todas las optimizaciones",
+      "orden": "for nivel in '-O0' '-O3 -march=znver4'; do gcc -std=c23 $nivel -ffp-contract=off particulas.c -o otra -lm && ./otra 4096 100 2026 | sha256sum; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^(?:a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472  -\\n){2}"
+        }
+      }
+    },
+    {
+      "id": "con-clang",
+      "titulo": "Y con otro compilador",
+      "orden": "clang -std=c23 -O2 -ffp-contract=off particulas.c -o otra -lm && ./otra 4096 100 2026 | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472"
+        }
+      }
+    },
+    {
+      "id": "con-fma",
+      "titulo": "Si el compilador junta la multiplicación y la suma, la huella es otra",
+      "orden": "gcc -std=c23 -O2 -march=znver4 -ffp-contract=fast particulas.c -o junta -lm && ./junta 4096 100 2026 | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0d29c14e7972b9c9af7b86d17eff9bd7db98867c14b20656459931404c71fb70"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -21,6 +21,8 @@ export interface Fila {
   readonly fragmentos: readonly Fragmento[];
   /** `andamio` es lo que ni se ejecuta ni declara nada: cabeceras y lo que envuelve a una estructura. */
   readonly clase: 'viva' | 'andamio' | 'vacia';
+  /** A su altura habrá alguna barra, aunque todavía no haya empezado. */
+  readonly conBarra: boolean;
   /** Primer carril, contando desde 1, y cuántos ocupa. */
   readonly carril: number;
   readonly carriles: number;
@@ -182,7 +184,7 @@ function barraDe(objeto: Objeto, carril: number, ahora: number): Barra {
         : objeto.valores.map(({ paso }, lugar) => ({
             desde: paso,
             hasta: objeto.valores[lugar + 1]?.paso ?? sitio.hasta,
-            texto: tipo === 'bytes' ? `${objeto.bytes} bytes` : textoDelValor(objeto, lugar),
+            texto: tipo === 'bytes' ? `${objeto.bytes} B` : textoDelValor(objeto, lugar),
             ultimo: lugar === ultimo && objeto.sitio.hasta === null,
           })),
   };
@@ -199,7 +201,14 @@ export function disponer(maquina: Maquina): Plano {
   for (const { numero, fragmentos } of texto.lineas) {
     const carriles = porLinea.get(numero) ?? 1;
     const clase = vivas.has(numero) ? 'viva' : fragmentos.length === 0 ? 'vacia' : 'andamio';
-    filas.push({ numero, fragmentos, clase, carril: siguiente, carriles });
+    filas.push({
+      numero,
+      fragmentos,
+      clase,
+      conBarra: porLinea.has(numero),
+      carril: siguiente,
+      carriles,
+    });
     siguiente += carriles;
   }
   const primerCarril = (linea: number): number => filas[linea - 1]?.carril ?? 1;

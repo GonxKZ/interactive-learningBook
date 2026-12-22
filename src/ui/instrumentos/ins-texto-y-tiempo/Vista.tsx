@@ -41,14 +41,13 @@ const largoDe = ({ desde, hasta }: Trozo): number => hasta - desde;
 const marca = (puesta: boolean): '' | undefined => (puesta ? '' : undefined);
 
 /** Lo alta que es cada fila la dice la hoja de estilos según lo que lleva. */
-function claseDeCarril({ clase, carril, carriles }: Fila, conBarra: ReadonlySet<number>): readonly string[] {
-  return Array.from({ length: carriles }, (_, lugar) =>
-    lugar > 0 ? 'var(--fila-extra)' : conBarra.has(carril) ? 'var(--fila-con-barra)' : `var(--fila-${clase})`,
+const altosDe = ({ clase, conBarra, carriles }: Fila): readonly string[] =>
+  Array.from({ length: carriles }, (_, lugar) =>
+    lugar > 0 ? 'var(--fila-extra)' : `var(--fila-${conBarra ? 'con-barra' : clase})`,
   );
-}
 
 function Linea({ fila, maquina, pieza }: Repartir & { readonly fila: Fila; readonly maquina: Maquina }) {
-  const { numero, fragmentos, clase, carril, carriles } = fila;
+  const { numero, fragmentos, clase, conBarra, carril } = fila;
   const { resoluciones, errores } = maquina.analisis;
   const espera = maquina.marcos.some(({ lineaDeLlamada }) => lineaDeLlamada === numero);
   const [primero, ...resto] = fragmentos;
@@ -58,10 +57,11 @@ function Linea({ fila, maquina, pieza }: Repartir & { readonly fila: Fila; reado
     <p
       className="tyt__linea"
       data-clase={clase}
+      data-con-barra={marca(conBarra)}
       data-ahora={marca(lineaActual(maquina) === numero)}
       data-espera={marca(espera)}
       data-error={marca(errores.some(({ linea }) => linea === numero))}
-      style={con({ sangria: sangria / 4 }, enFilas(carril, carril + carriles - 1))}
+      style={con({ sangria: sangria / 4 }, enFilas(carril, carril))}
       {...(clase === 'viva' ? pieza(piezaDeLinea(numero)) : {})}
     >
       <span className="tyt__numero" aria-hidden="true">
@@ -88,7 +88,7 @@ function Ambito({ franja, pieza }: Repartir & { readonly franja: Franja }) {
   return (
     <>
       <span className="tyt__ambito" style={con({ columna }, enFilas(desde, hasta))} {...pieza(id)}>
-        <span>{declaracion.nombre}</span>
+        <span data-corto={marca(declaracion.nombre.length === 1)}>{declaracion.nombre}</span>
       </span>
       {huecos.map((suyo, lugar) => (
         <span
@@ -205,8 +205,14 @@ function rotuloDeBloque({ objetos, analisis }: Maquina, id: number): string {
 }
 
 /** La memoria de la que salen los bloques, de izquierda a derecha. */
-function Memoria({ maquina, pieza }: Repartir & { readonly maquina: Maquina }) {
+function Memoria({
+  maquina,
+  anterior,
+  pieza,
+}: Repartir & { readonly maquina: Maquina; readonly anterior: Maquina | null }) {
   const { trozos, marca: hastaDonde, huecos } = repartoDe(maquina);
+  const siguen = new Set(trozos.map(({ objeto }) => objeto));
+  const devueltos = anterior === null ? [] : repartoDe(anterior).trozos;
   return (
     <div className="tyt__memoria" style={con({ caben: CABEN })} {...pieza('memoria')}>
       {huecos.map(({ desde, bytes }) => (
@@ -217,6 +223,17 @@ function Memoria({ maquina, pieza }: Repartir & { readonly maquina: Maquina }) {
           {...pieza(`memoria/hueco-${desde}`)}
         />
       ))}
+      {/* Lo que se acaba de devolver se borra a lo largo del paso, y no de golpe. */}
+      {devueltos
+        .filter(({ objeto }) => !siguen.has(objeto))
+        .map(({ objeto, desde, bytes }) => (
+          <span
+            key={objeto}
+            className="tyt__trozo tyt__trozo--devuelto"
+            aria-hidden="true"
+            style={con({ desde, bytes, en: maquina.paso })}
+          />
+        ))}
       {trozos.map(({ objeto, desde, bytes }) => (
         <span
           key={objeto}
@@ -224,7 +241,7 @@ function Memoria({ maquina, pieza }: Repartir & { readonly maquina: Maquina }) {
           style={con({ desde, bytes })}
           {...pieza(`memoria/trozo-${objeto}`)}
         >
-          <i>{rotuloDeBloque(maquina, objeto)}</i> {bytes}
+          <i>{rotuloDeBloque(maquina, objeto)}</i> {bytes} B
         </span>
       ))}
       <span className="tyt__marca" style={con({ desde: hastaDonde })} {...pieza('memoria/marca')}>
@@ -241,10 +258,9 @@ const numerosHasta = (pasos: number): readonly number[] =>
 /** Con renglones de más caracteres, en una página no queda sitio para el tiempo a su derecha. */
 const CABE_AL_LADO = 36;
 
-function Vista({ estado, configuracion, pasos, pieza, relacion }: Props) {
+function Vista({ estado, anterior, configuracion, pasos, pieza, relacion }: Props) {
   const { maquina } = estado;
   const plano = disponer(maquina);
-  const conBarra = new Set(plano.barras.map(({ carril }) => carril));
   const fin = maquina.final?.clase ?? '';
   return (
     <div
@@ -257,10 +273,7 @@ function Vista({ estado, configuracion, pasos, pieza, relacion }: Props) {
       <div
         className="tyt__plano"
         style={{
-          gridTemplateRows: [
-            'var(--fila-de-ejes)',
-            ...plano.filas.flatMap((fila) => claseDeCarril(fila, conBarra)),
-          ].join(' '),
+          gridTemplateRows: ['var(--fila-de-ejes)', ...plano.filas.flatMap(altosDe)].join(' '),
         }}
       >
         <span className="tyt__eje" aria-hidden="true">
@@ -283,9 +296,11 @@ function Vista({ estado, configuracion, pasos, pieza, relacion }: Props) {
             {...pieza(piezaDeLlamada(llamada))}
           />
         ))}
-        {plano.filas.map((fila) => (
-          <Linea key={fila.numero} fila={fila} maquina={maquina} pieza={pieza} />
-        ))}
+        {plano.filas
+          .filter(({ clase }) => clase !== 'vacia')
+          .map((fila) => (
+            <Linea key={fila.numero} fila={fila} maquina={maquina} pieza={pieza} />
+          ))}
         {plano.franjas.map((franja) => (
           <Ambito key={franja.declaracion.id} franja={franja} pieza={pieza} />
         ))}
@@ -315,7 +330,7 @@ function Vista({ estado, configuracion, pasos, pieza, relacion }: Props) {
         ))}
       </div>
       {configuracion.clase === 'parentesis' ? (
-        <Memoria maquina={maquina} pieza={pieza} />
+        <Memoria maquina={maquina} anterior={anterior?.maquina ?? null} pieza={pieza} />
       ) : (
         <Salida maquina={maquina} salida={plano.salida} pieza={pieza} />
       )}

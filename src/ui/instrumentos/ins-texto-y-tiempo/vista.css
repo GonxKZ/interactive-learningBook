@@ -13,9 +13,9 @@
     /* Del pie de la fila al trazo de la ejecución, y a la barra que va encima. */
     --trazo-a: 2px;
     --barra-a: 5px;
-    --fila-de-ejes: 1.625rem;
-    --fila-viva: minmax(1.25rem, auto);
-    --fila-con-barra: minmax(2.25rem, auto);
+    --fila-de-ejes: 1.875rem;
+    --fila-viva: minmax(1.1875rem, auto);
+    --fila-con-barra: auto;
     --fila-extra: 1.25rem;
     --fila-andamio: minmax(1rem, auto);
     --fila-vacia: 0.375rem;
@@ -26,6 +26,13 @@
       minmax(0, 1fr) [cola] var(--cola) [fin];
     --acaba-la-linea: cola;
     --se-ve-el-futuro: none;
+    --se-ve-el-andamio: grid;
+    /* Lo que la barra necesita debajo del renglón. */
+    --bajo-el-renglon: 1.25rem;
+    /* De un renglón a otro se pasa por encima del texto, y ahí el trazo tiene que estorbar poco. */
+    --trazo-que-cruza: 1px;
+    --tinta-que-cruza: var(--linea-firme);
+    --fondo-de-llamada: transparent;
 
     display: grid;
     gap: var(--e2);
@@ -34,14 +41,38 @@
     font: var(--letra);
   }
 
+  /* Un programa largo se queda en un teléfono con las líneas en las que pasa algo. El número dice cuáles faltan. */
+  @container vista (max-width: 27.99rem) {
+    .tyt[data-largo] {
+      --fila-de-ejes: 1.625rem;
+      --fila-viva: minmax(1.0625rem, auto);
+      --fila-andamio: 0;
+      --fila-vacia: 0;
+      --se-ve-el-andamio: none;
+      --bajo-el-renglon: 1.125rem;
+    }
+
+    /* Y de lo que imprime, lo último. */
+    .tyt[data-largo] .tyt__salida {
+      flex-wrap: nowrap;
+      justify-content: end;
+      overflow: clip;
+      white-space: nowrap;
+    }
+
+    .tyt[data-largo] .tyt__salida > [data-falta] {
+      display: none;
+    }
+  }
+
   @container vista (min-width: 28rem) {
     .tyt {
       --tab: 4ch;
       --cola: 1.25rem;
-      --letra: 0.8125rem / 1.125rem var(--letra-codigo);
-      --fila-viva: minmax(1.375rem, auto);
-      --fila-andamio: minmax(1.125rem, auto);
-      --fila-vacia: 0.5rem;
+      --letra: 0.8125rem / 1.0625rem var(--letra-codigo);
+      --fila-viva: minmax(1.25rem, auto);
+      --fila-andamio: minmax(1.0625rem, auto);
+      --fila-vacia: 0.375rem;
     }
 
     /* Si los renglones son cortos, el tiempo cabe a su derecha. */
@@ -53,6 +84,10 @@
         [tiempo] minmax(0, 1fr) [cola] var(--cola) [fin];
       --acaba-la-linea: tiempo;
       --se-ve-el-futuro: block;
+      --bajo-el-renglon: 0;
+      --trazo-que-cruza: 1.5px;
+      --tinta-que-cruza: var(--tinta);
+      --fondo-de-llamada: var(--papel-hundido);
     }
   }
 
@@ -64,7 +99,16 @@
         [tiempo] minmax(0, 1fr) [cola] var(--cola) [fin];
       --acaba-la-linea: tiempo;
       --se-ve-el-futuro: block;
+      --bajo-el-renglon: 0;
+      --trazo-que-cruza: 1.5px;
+      --tinta-que-cruza: var(--tinta);
+      --fondo-de-llamada: var(--papel-hundido);
     }
+  }
+
+  .tyt,
+  .tyt * {
+    box-sizing: border-box;
   }
 
   .tyt :is(p, dl, dd) {
@@ -116,6 +160,8 @@
   /* — El texto ————————————————————————————————————————————————————————— */
 
   .tyt__linea {
+    position: relative;
+    z-index: 1;
     display: grid;
     grid-column: numero / var(--acaba-la-linea);
     grid-template-columns: subgrid;
@@ -131,7 +177,25 @@
     text-align: end;
   }
 
+  .tyt__linea[data-clase='andamio'] {
+    display: var(--se-ve-el-andamio);
+  }
+
+  .tyt__linea[data-con-barra] {
+    padding-block-end: var(--bajo-el-renglon);
+  }
+
+  /* Como los nombres de un mapa: el papel asoma alrededor de cada letra y corta los trazos que pasan por debajo. */
   .tyt__linea > code {
+    text-shadow:
+      1.5px 0 var(--papel-elevado),
+      -1.5px 0 var(--papel-elevado),
+      0 1.5px var(--papel-elevado),
+      0 -1.5px var(--papel-elevado),
+      1px 1px var(--papel-elevado),
+      -1px 1px var(--papel-elevado),
+      1px -1px var(--papel-elevado),
+      -1px -1px var(--papel-elevado);
     padding-inline: calc(var(--sangria) * var(--tab) + 1.5ch) 1ch;
     font: inherit;
     text-indent: -1.5ch;
@@ -194,10 +258,17 @@
 
   .tyt__ambito > span {
     position: absolute;
-    inset-block-start: 0.1875rem;
-    inset-inline-start: 0;
+    inset-block-start: 0.25rem;
+    inset-inline: 0;
+    font-size: 0.6875rem;
     writing-mode: vertical-rl;
     rotate: 180deg;
+  }
+
+  .tyt__ambito > [data-corto] {
+    writing-mode: horizontal-tb;
+    text-align: center;
+    rotate: none;
   }
 
   .tyt__hueco {
@@ -230,10 +301,13 @@
 
   /* Desde aquí la norma no dice qué ocurre: el papel está roto. */
   .tyt:is([data-final='indefinido'], [data-final='indeterminado']) .tyt__ahora {
-    inline-size: 0.5rem;
+    inline-size: 0.375rem;
     border: 0;
-    background: conic-gradient(from 45deg at 0 50%, var(--tinta) 0 90deg, transparent 0) 0 0 / 0.375rem
-      0.75rem repeat-y;
+    /* Dientes de tinta y, un poco más a la derecha, los mismos en papel: queda solo el filo. */
+    background:
+      conic-gradient(from 45deg at 0 50%, var(--papel-elevado) 0 90deg, transparent 0) 1.5px 0 / 0.375rem
+        0.75rem repeat-y,
+      conic-gradient(from 45deg at 0 50%, var(--tinta) 0 90deg, transparent 0) 0 0 / 0.375rem 0.75rem repeat-y;
   }
 
   .tyt__llamada {
@@ -241,7 +315,7 @@
     inline-size: calc(100% * min(var(--w), var(--ahora) - var(--a)) / var(--columnas));
     margin-inline-start: calc(100% * var(--a) / var(--columnas));
     border-inline-start: 1px solid var(--linea-firme);
-    background: var(--papel-hundido);
+    background: var(--fondo-de-llamada);
   }
 
   /* La línea quebrada: un trazo al pie del renglón que se ejecuta y otro de ese renglón al siguiente. */
@@ -265,8 +339,8 @@
 
   .tyt__salto {
     justify-self: start;
-    inline-size: 1.5px;
-    background: var(--tinta);
+    inline-size: var(--trazo-que-cruza);
+    background: var(--tinta-que-cruza);
     transform: translateY(calc(-1 * var(--trazo-a))) scaleY(clamp(0, var(--va) * 4, 1));
     transform-origin: 50% 0;
   }
@@ -460,6 +534,10 @@
     place-content: center;
     background: var(--acento-suave);
     box-shadow: inset 0 0 0 1px var(--acento);
+  }
+
+  .tyt__trozo--devuelto {
+    opacity: calc(var(--en) - var(--paso, 0));
   }
 
   .tyt__libre {

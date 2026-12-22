@@ -701,20 +701,20 @@ test('la lista virtual mantiene aria-setsize, aria-posinset y nunca suelta el fo
   expect(sesion.errores).toEqual([]);
 });
 
-test('accesibilidad automática (axe) sin infracciones en claro y oscuro', async ({ page }) => {
-  for (const tema of TEMAS) {
-    for (const ruta of [
-      '/biblioteca/',
-      '/biblioteca/carpetas/01_fundamentos_calculo_y_maquina/',
-      '/biblioteca/amdahl-1967-ref/',
-      '/biblioteca/17-2022-dao-flashattention/',
-    ]) {
+for (const tema of TEMAS) {
+  for (const ruta of [
+    '/biblioteca/',
+    '/biblioteca/carpetas/01_fundamentos_calculo_y_maquina/',
+    '/biblioteca/amdahl-1967-ref/',
+    '/biblioteca/17-2022-dao-flashattention/',
+  ]) {
+    test(`accesibilidad automática (axe): ${ruta} sin infracciones en tema ${tema}`, async ({ page }) => {
       await abrir(page, { ruta, ancho: 1280, tema });
       const informe = await new AxeBuilder({ page }).analyze();
-      expect(informe.violations, `${ruta} (${tema})`).toEqual([]);
-    }
+      expect(informe.violations).toEqual([]);
+    });
   }
-});
+}
 
 test.describe('sin JavaScript', () => {
   test.use({ javaScriptEnabled: false });

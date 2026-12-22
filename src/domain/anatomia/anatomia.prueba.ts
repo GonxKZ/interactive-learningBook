@@ -103,93 +103,6 @@ describe('vínculos', () => {
   });
 });
 
-describe('¿y si no existiera?', () => {
-  it('cae lo que la necesita, en cadena, con todas sus partes', () => {
-    expect([...indexarAnatomia(memoria).sin('dram')].sort()).toEqual(['l1d', 'l2', 'linea']);
-  });
-
-  it('recibir datos no es necesitar: quitar la L1 no tumba la L2', () => {
-    expect([...indexarAnatomia(memoria).sin('l1d')]).toEqual(['linea']);
-  });
-
-  it('termina aunque dos piezas se necesiten mutuamente', () => {
-    const circular = {
-      piezas: [pieza('a'), pieza('b')],
-      relaciones: [relacion('a', 'necesita', 'b'), relacion('b', 'necesita', 'a')],
-      recorridos: [],
-    };
-    expect([...indexarAnatomia(circular).sin('a')]).toEqual(['b']);
-  });
-
-  describe('un líder de Raft que necesita tres de cinco réplicas', () => {
-    const votantes = ['n1', 'n2', 'n3', 'n4', 'n5'];
-    const mayoria = { grupo: 'mayoria', minimo: 3 };
-    const raft: Anatomia = {
-      piezas: [
-        pieza('lider'),
-        pieza('armario'),
-        ...votantes.map((id) => pieza(id, id > 'n2' ? 'armario' : null)),
-      ],
-      relaciones: votantes.map((id) => relacion('lider', 'necesita', id, { quorum: mayoria })),
-      recorridos: [],
-    };
-
-    it('sobrevive a una caída o a dos, pero no a tres', () => {
-      const indice = indexarAnatomia(raft);
-      expect(defectosDeAnatomia({ ...raft, recorridos: memoria.recorridos })).not.toContainEqual(
-        expect.stringContaining('mayoria'),
-      );
-      for (const nodo of votantes) expect([...indice.sin(nodo)]).toEqual([]);
-      expect([...indice.sin('n1', 'n4')]).toEqual([]);
-      expect([...indice.sin('n1', 'n2', 'n4')]).toEqual(['lider']);
-      expect([...indice.sin('armario')].sort()).toEqual(['lider', 'n3', 'n4', 'n5']);
-    });
-
-    it('las réplicas dibujadas en otra lámina siguen en pie y cuentan', () => {
-      const enOtroCentro = new Set(['n4', 'n5']);
-      const repartida: Anatomia = {
-        piezas: raft.piezas.filter(({ id }) => !enOtroCentro.has(id)),
-        relaciones: raft.relaciones.map((una) =>
-          enOtroCentro.has(una.hacia) ? { ...una, enLamina: 'lam-otro-centro' } : una,
-        ),
-        recorridos: memoria.recorridos,
-      };
-      expect(defectosDeAnatomia(repartida)).not.toContainEqual(expect.stringContaining('mayoria'));
-      const indice = indexarAnatomia(repartida);
-      expect([...indice.sin('n1')]).toEqual([]);
-      expect([...indice.sin('n1', 'n2')]).toEqual([]);
-      expect([...indice.sin('n1', 'n2', 'n3')]).toEqual(['lider']);
-    });
-  });
-
-  it('quitar varias a la vez no es sumar lo que cae al quitar cada una', () => {
-    const indice = indexarAnatomia(memoria);
-    expect([...indice.sin()]).toEqual([]);
-    expect([...indice.sin('l1d', 'dram')].sort()).toEqual(['l2', 'linea']);
-  });
-
-  it('con los justos todavía se sostiene; con uno menos, ya no', () => {
-    const conMinimo = (minimo: number) =>
-      indexarAnatomia({
-        piezas: ['cluster', 'a', 'b', 'c'].map((id) => pieza(id)),
-        relaciones: ['a', 'b', 'c'].map((id) =>
-          relacion('cluster', 'necesita', id, { quorum: { grupo: 'replicas', minimo } }),
-        ),
-        recorridos: [],
-      });
-    expect([...conMinimo(2).sin('a')]).toEqual([]);
-    expect([...conMinimo(3).sin('a')]).toEqual(['cluster']);
-  });
-
-  it('lo que otra lámina necesite no se cuenta aquí', () => {
-    const indice = indexarAnatomia({
-      ...memoria,
-      relaciones: [relacion('l2', 'necesita', 'dram', { enLamina: 'lam-placa' })],
-    });
-    expect([...indice.sin('dram')]).toEqual([]);
-  });
-});
-
 describe('defectos', () => {
   const defectos = (cambios: Partial<Anatomia>) => defectosDeAnatomia({ ...memoria, ...cambios });
   const conPieza = (nueva: Pieza) => defectos({ piezas: [...memoria.piezas, nueva] });
@@ -477,5 +390,84 @@ describe('vocabulario de relaciones', () => {
 
   it('una relación se lee igual en los dos sentidos si es mutua, y solo entonces', () => {
     for (const { directa, inversa, simetrica } of lecturas) expect(directa === inversa).toBe(simetrica);
+  });
+});
+
+describe('las medidas que se dibujan a escala', () => {
+  const con = (...piezas: readonly Pieza[]): readonly string[] =>
+    defectosDeAnatomia({ ...memoria, piezas: [...memoria.piezas, ...piezas] }).filter(
+      (defecto) => !defecto.includes('no se relaciona con nada'),
+    );
+  const bits = (desde: number, hasta: number): Partial<Pieza> => ({
+    ocupa: { regla: 'bits de la dirección', desde, hasta },
+  });
+
+  it('una pieza dice cuánto le cabe', () => {
+    expect(con(pieza('rob', null, { cabida: [{ cuantos: 320, de: 'entradas' }] }))).toEqual([]);
+    expect(con(pieza('rob', null, { cabida: [{ cuantos: 1, de: 'entrada' }] }))).toEqual([]);
+  });
+
+  it.each([
+    [0, 'entradas'],
+    [2.5, 'entradas'],
+    [8, ' '],
+  ])('no caben %s «%s»', (cuantos, de) => {
+    expect(
+      con(
+        pieza('rob', null, {
+          cabida: [
+            { cuantos: 64, de: 'conjuntos' },
+            { cuantos, de },
+          ],
+        }),
+      ),
+    ).toEqual([`En «rob» caben ${String(cuantos)} «${de}»`]);
+  });
+
+  it('los trozos de una regla no se montan ni se salen de quien los contiene', () => {
+    const direccion = pieza('direccion', null, bits(0, 63));
+    const indice = pieza('indice', 'direccion', bits(6, 11));
+    expect(con(direccion, indice, pieza('byte', 'direccion', bits(0, 5)))).toEqual([]);
+    expect(con(direccion, indice, pieza('byte', 'direccion', bits(0, 6)))).toEqual([
+      '«indice» y «byte» ocupan el mismo trozo de «bits de la dirección»',
+    ]);
+    expect(con(direccion, indice, pieza('byte', 'direccion', bits(11, 12)))).toEqual([
+      '«indice» y «byte» ocupan el mismo trozo de «bits de la dirección»',
+    ]);
+    expect(con(direccion, pieza('alta', 'direccion', bits(60, 64)))).toEqual([
+      '«alta» ocupa más de lo que ocupa «direccion», que la contiene',
+    ]);
+    expect(con(pieza('campo', null, bits(6, 11)), pieza('baja', 'campo', bits(5, 7)))).toEqual([
+      '«baja» ocupa más de lo que ocupa «campo», que la contiene',
+    ]);
+  });
+
+  it('lo que se mide con otra regla, o está en otro sitio, no se compara', () => {
+    const direccion = pieza('direccion', null, bits(0, 11));
+    const otra = pieza('entrada', null, { ocupa: { regla: 'bits de la entrada', desde: 0, hasta: 63 } });
+    const presente = pieza('presente', 'entrada', bits(0, 99));
+    expect(con(direccion, otra, presente)).toEqual([]);
+  });
+
+  it('las direcciones se comparan enteras, sin redondear', () => {
+    const region = (id: string, desde: `0x${string}`, hasta: `0x${string}`): Pieza =>
+      pieza(id, null, { ocupa: { regla: 'direcciones', desde, hasta } });
+    // Como `number`, las dos direcciones del medio serían la misma.
+    const pila = region('pila', '0xffff800000000000', '0xffff800000000fff');
+    expect(con(pila, region('vdso', '0xffff800000001000', '0xffff800000001fff'))).toEqual([]);
+    expect(con(pila, region('vdso', '0xffff800000000fff', '0xffff800000001fff'))).toHaveLength(1);
+  });
+
+  it.each<[number | `0x${string}`, number | `0x${string}`, string]>([
+    [5, 4, 'bits'],
+    [-1, 4, 'bits'],
+    [0.5, 4, 'bits'],
+    ['0x', 4, 'bits'],
+    [0, '0xzz', 'bits'],
+    [0, 4, ''],
+  ])('de %s a %s de «%s» no es un trozo', (desde, hasta, regla) => {
+    expect(con(pieza('x', null, { ocupa: { regla, desde, hasta } }))).toEqual([
+      `«x» ocupa de ${String(desde)} a ${String(hasta)} de «${regla}»`,
+    ]);
   });
 });

@@ -1,0 +1,46 @@
+{
+  "id": "cache/cuantos-vecinos",
+  "titulo": "Lo que cuesta un paso según cuántos vecinos se reparten el conjunto",
+  "archivos": [
+    "vecinos.c",
+    "resumen.awk"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Medir de uno a veinticuatro vecinos, quince veces cada caso",
+      "orden": "gcc -Wall -Wextra -O2 vecinos.c -o vecinos && ./vecinos | tee medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^4160 24( \\d+\\.\\d\\d){15}$"
+        }
+      }
+    },
+    {
+      "id": "resumen",
+      "titulo": "La mediana de cada caso",
+      "orden": "awk -f resumen.awk medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +9 "
+        }
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "medir",
+    "pregunta": "¿Cuánto tarda cada paso cuando varios datos se turnan y están separados 4096 o 4160 bytes?",
+    "magnitud": "Tiempo por paso",
+    "unidad": "ns",
+    "variable": "Datos en el círculo",
+    "amenazas": [
+      "La máquina estaba ocupada con otros trabajos. Cada medida es la más rápida de veinte tandas de cien mil pasos, para quedarse con los ratos en que nadie estorbaba.",
+      "El otro hilo del mismo núcleo comparte la caché de datos. Con siete y ocho vecinos basta con que ocupe una vía para que alguno se quede fuera, y por eso esos puntos se dispersan.",
+      "El recorrido va siempre a la misma distancia, así que los prebuscadores del procesador lo adivinan en parte y abaratan los fallos cuando hay muchos vecinos.",
+      "Vale para la caché L1 de datos de un Zen 4, con 64 conjuntos de 8 vías. En otro procesador el escalón cae en otro sitio."
+    ]
+  }
+}

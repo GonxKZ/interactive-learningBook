@@ -1,0 +1,20 @@
+{
+  "id": "datos-y-operaciones/acceso",
+  "titulo": "Un acceso por puntero y otro por número",
+  "archivos": ["acceso.c"],
+  "pasos": [
+    {
+      "id": "puntero",
+      "titulo": "Por puntero",
+      "orden": "gcc -std=c23 -O2 -fcf-protection=none -c acceso.c && objdump -d -M intel --no-show-raw-insn --disassemble=cuantos_por_puntero acceso.o | sed -n '/>:/,$p'",
+      "espera": { "clase": "exito" }
+    },
+    {
+      "id": "handle",
+      "titulo": "Por número",
+      "orden": "gcc -std=c23 -O2 -fcf-protection=none -c acceso.c && objdump -d -M intel --no-show-raw-insn --disassemble=cuantos_por_handle acceso.o | sed -n '/>:/,$p'",
+      "espera": { "clase": "exito" }
+    }
+  ],
+  "determinista": true
+}

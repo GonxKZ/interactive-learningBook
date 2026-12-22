@@ -48,7 +48,7 @@ La autoría es única: no se admiten tráileres `Co-Authored-By` ni firmas de he
 
 ### Órdenes que todavía no funcionan
 
-Varias partes del proyecto se escriben a la vez en ramas distintas. Para que no choquen al tocar `package.json`, sus órdenes y sus dependencias se declararon al principio. Hasta que se fusione la rama de cada una, estas terminan con un error porque su archivo no existe: `servir`, `visual`, `rendimiento`, `instantanea`, `contenido:comprobar`, `ejemplos`, `ejecuciones`, `rayosx`, `mediciones`, `evidencia:comprobar` y `fuentes`.
+Varias partes del proyecto se escriben a la vez en ramas distintas. Para que no choquen al tocar `package.json`, sus órdenes y sus dependencias se declararon al principio. Hasta que se fusione la rama de cada una, estas terminan con un error porque su archivo no existe: `servir`, `visual`, `rendimiento`, `instantanea`, `ejemplos`, `ejecuciones`, `rayosx`, `mediciones`, `evidencia:comprobar` y `fuentes`.
 
 ### Dos clases de prueba
 

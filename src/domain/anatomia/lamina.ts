@@ -1,6 +1,6 @@
 /** Lámina: una anatomía dibujada, con su escala, sus fuentes y sus límites declarados. */
-import type { Cita, IdLamina } from '../compartido/identificadores.ts';
-import type { Anatomia } from './anatomia.ts';
+import type { Cita, IdLamina, IdPieza } from '../compartido/identificadores.ts';
+import type { Anatomia, Vinculo } from './anatomia.ts';
 
 export interface Lamina extends Anatomia {
   readonly id: IdLamina;
@@ -58,4 +58,29 @@ export function defectosDeLaminas(laminas: readonly Lamina[]): readonly string[]
     if (alcanzadas.has(id)) defectos.push(`Acercándose desde ${id} se vuelve a ${id}`);
   }
   return defectos;
+}
+
+/**
+ * Vínculos que otras láminas declaran hacia piezas de esta.
+ *
+ * Una relación se lee desde sus dos extremos. Si la lámina de la L2 dice que alimenta a las líneas de la
+ * L1, quien mira esas líneas en la lámina de la L1 tiene que verlo también, leído al revés y con el
+ * camino a la otra lámina. Se ignoran las que apuntan a piezas que no existen o a la lámina de la que
+ * salen: son defectos que `defectosDeLaminas` ya señala.
+ */
+export function vinculosQueLlegan(
+  laminas: readonly Lamina[],
+  destino: IdLamina,
+): ReadonlyMap<IdPieza, readonly Vinculo[]> {
+  const piezas = new Set(laminas.find(({ id }) => id === destino)?.piezas.map(({ id }) => id));
+  const llegan = new Map<IdPieza, Vinculo[]>();
+  for (const { id, relaciones } of laminas) {
+    if (id === destino) continue;
+    for (const relacion of relaciones) {
+      if (relacion.enLamina !== destino || !piezas.has(relacion.hacia)) continue;
+      const vinculo: Vinculo = { relacion, otra: relacion.desde, lamina: id, sentido: 'llega' };
+      llegan.set(relacion.hacia, [...(llegan.get(relacion.hacia) ?? []), vinculo]);
+    }
+  }
+  return llegan;
 }

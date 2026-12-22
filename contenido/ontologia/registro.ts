@@ -56,6 +56,6 @@ export default definirTermino({
   citas: [
     { recurso: 'valvano-2014-ebook-c04-digital-logic', lugar: '§4.5, fig. 4.13' },
     { recurso: 'dive-into-systems-2020-c5-cpu', lugar: '§5.5.2' },
-    { recurso: '07-spec-2024-wg14-c23-n3220', lugar: '§6.7.2' },
+    { recurso: '04-especificacion-2024-wg14-c23-n3220', lugar: '§6.7.2' },
   ],
 });

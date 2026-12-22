@@ -13,6 +13,7 @@ import type {
   IdDiseccion,
   IdEcuacion,
   IdEjemplo,
+  IdLaboratorio,
   IdLamina,
   IdMito,
   IdMotor,
@@ -34,7 +35,7 @@ import type {
 import type { Ecuacion } from '#dominio/explicaciones/ecuacion.ts';
 import type { Secuencia } from '#dominio/explicaciones/secuencia.ts';
 import type { Hipergrafo } from '#dominio/hipergrafo/hipergrafo.ts';
-import type { FichaDeLaboratorio } from '#dominio/laboratorios/nucleo/motor.ts';
+import type { FichaDeMesa, Laboratorio } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Mito } from '#dominio/mitos/mito.ts';
 import type { Termino } from '#dominio/ontologia/termino.ts';
 
@@ -55,7 +56,10 @@ export interface Contenido {
   readonly disecciones: ReadonlyMap<IdDiseccion, Diseccion>;
   readonly ecuaciones: ReadonlyMap<IdEcuacion, Ecuacion>;
   readonly secuencias: ReadonlyMap<IdSecuencia, Secuencia>;
-  readonly laboratorios: ReadonlyMap<IdMotor, FichaDeLaboratorio>;
+  /** Portada de cada laboratorio: título, resumen y orden de sus mesas. */
+  readonly laboratorios: ReadonlyMap<IdLaboratorio, Laboratorio>;
+  /** Ficha de cada mesa de un laboratorio y de cada instrumento. */
+  readonly mesas: ReadonlyMap<IdMotor, FichaDeMesa>;
   /** Título de lo que va dentro de un capítulo: programas, mediciones, rayos X, predicciones, ejercicios. */
   readonly incrustados: ReadonlyMap<Elemento, string>;
   readonly conexiones: IndiceDeConexiones;

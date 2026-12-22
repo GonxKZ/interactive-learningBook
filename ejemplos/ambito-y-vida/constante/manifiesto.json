@@ -1,0 +1,33 @@
+{
+  "id": "ambito-y-vida/constante",
+  "titulo": "La misma línea en C y en C++",
+  "archivos": [
+    "tope.c",
+    "tope.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "c",
+      "titulo": "En C",
+      "orden": "gcc -std=c23 -c tope.c && nm tope.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "R tope"
+        }
+      }
+    },
+    {
+      "id": "cpp",
+      "titulo": "En C++",
+      "orden": "g++ -std=c++23 -c tope.cpp && nm tope.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "r _ZL4tope"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

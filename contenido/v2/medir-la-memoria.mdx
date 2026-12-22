@@ -367,13 +367,15 @@ La herramienta que envuelve a tus programas en grupos sin que se lo pidas suele 
 
 Un grupo en su máximo puede estar estupendamente o estar parado, y la cuenta de bytes es la misma en los dos casos. Lo que los distingue es si los procesos se pasan el rato esperando a que haya memoria.
 
-Para verlo, este programa lee páginas al azar de un archivo dentro de un grupo de 128 MiB. Primero de los 60 MiB iniciales, luego de los 90, y así hasta los 150 enteros. Hace 200 000 lecturas de cada tamaño, después de haber leído el trozo una vez para que ya esté en la memoria, si es que cabe:
+Para verlo, este programa proyecta en su memoria un archivo de 150 MiB, como en <C id="archivos-en-memoria">Archivos en memoria</C>, y lee bytes al azar dentro de un grupo de 128. Primero de los 60 MiB iniciales, luego de los 90, y así hasta los 150 enteros. Hace 100 000 lecturas de cada tamaño, después de haber recorrido el trozo una vez para que ya esté en la RAM, si es que cabe:
 
 <Codigo ejemplo="medir-la-memoria/presion-del-grupo" archivo="aprieto.c" region="leer" />
 
 <Salida ejemplo="medir-la-memoria/presion-del-grupo" paso="ejecutar" />
 
-Con 150 MiB, unas cuantas de las lecturas caen en páginas que el grupo tuvo hace un momento y ha tenido que tirar. Cada una espera al disco, y para traerla hay que echar otra que también hará falta. El programa hace lo mismo que antes y casi todo su tiempo se va en esperar.
+Hasta 120 MiB las lecturas acaban en un par de centésimas. Con 150 tardan más de nueve segundos. Como solo caben 128, al menos una de cada siete cae en una página que el grupo tuvo hace un momento y ha tenido que tirar. Hay que traerla otra vez del disco, y para hacerle sitio se echa otra que también hará falta.
+
+La última columna es la que distingue a este grupo de otro que esté en su máximo sin sufrir. Un 20 % del tiempo el programa ha estado parado hasta que hubo memoria. El resto se ha ido en traer páginas y en echar otras, así que ese 20 % no dice cuánto más lento va, que son cientos de veces. Dice que le falta sitio.
 
 La función `esperado` saca ese tiempo de un archivo del grupo, `memory.pressure`, que tiene el mismo formato que el `/proc/pressure/memory` de la máquina entera <F id="03-especificacion-2025-kdoc-psi" en="«Cgroup2 interface»" />:
 
@@ -384,7 +386,7 @@ full avg10=0.00 avg60=0.00 avg300=0.00 total=0
 
 `some` es la parte del tiempo en la que **al menos un** proceso estaba parado esperando memoria. `full`, la parte en la que lo estaban **todos** a la vez y nadie trabajaba. Los tres `avg` son porcentajes de los últimos 10, 60 y 300 segundos, y `total` son los microsegundos acumulados, que es lo que resta nuestro programa <F id="03-especificacion-2025-kdoc-psi" en="«Pressure interface»" />. En inglés esto se llama *pressure stall information*, PSI.
 
-Una buena señal de alarma tiene que sonar cuando todavía se puede hacer algo. La ocupación suena siempre, porque la caché llena cualquier hueco. La muerte de un proceso suena tarde. La presión sube cuando los programas empiezan a sufrir y aún no ha muerto nadie. Se le puede pedir a Linux que avise. Un programa abre el archivo de presión, escribe en él `some 150000 1000000` y se duerme con `poll`. Despertará cuando en un segundo se hayan perdido 150 milisegundos esperando memoria <F id="03-especificacion-2025-kdoc-psi" en="«Monitoring for pressure thresholds»" />. Entonces puede vaciar una caché propia, dejar de aceptar trabajo o cerrar lo menos importante, y elegir él qué se cierra.
+Una buena señal de alarma tiene que sonar cuando todavía se puede hacer algo. La ocupación suena siempre, porque la caché llena cualquier hueco. La muerte de un proceso suena tarde. La presión sube cuando los programas empiezan a sufrir y aún no ha muerto nadie. Se le puede pedir a Linux que avise. Un programa abre el archivo de presión, escribe en él `some 150000 1000000` y se duerme con `poll`. Despertará cuando en un segundo se hayan perdido 150 milisegundos esperando memoria <F id="03-especificacion-2025-kdoc-psi" en="«Monitoring for pressure thresholds»" />. Con nuestro programa habría despertado, porque un 20 % son 200. Entonces puede vaciar una caché propia, dejar de aceptar trabajo o cerrar lo menos importante, y elegir él qué se cierra.
 
 ## Una memoria que no está igual de lejos
 
@@ -583,7 +585,7 @@ Cuando el proceso termine, su carpeta de `/proc` desaparecerá y `fopen` devolve
 
 <Salida ejemplo="medir-la-memoria/cada-segundo" />
 
-Los 128 MiB residentes no han cambiado en ningún momento. En el primer segundo salen todos porque el programa acababa de escribirlos. Después se ven las tres fases. En los segundos en los que cambia de fase, el resultado mezcla las dos, y se queda con la mayor, porque la memoria pequeña está dentro de la grande.
+Los 128 MiB residentes no han cambiado en ningún momento. En el primer segundo salen todos porque el programa acababa de escribirlos. Después se ven las tres fases, con cerca de 1 MiB más en cada línea, que es lo que usa el propio programa para funcionar. Un segundo en el que cambia de fase mezcla las dos, y sale la mayor, porque el trozo pequeño está dentro del grande. Por eso la fase de 4 MiB dura tres segundos y solo se ve en dos.
 
 Si alargas la espera a tres segundos, la fase de 4 MiB puede desaparecer entre las otras dos. Para un programa que cambia mucho, un intervalo largo enseña el máximo y esconde los ratos tranquilos.
 

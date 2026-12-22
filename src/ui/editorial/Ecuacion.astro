@@ -113,9 +113,7 @@ const medidas = ecuacion === null ? {} : medidasDe(ecuacion, numeros);
           <p id={`${ecuacion.id}-${uno.id}`} data-de={uno.id}>
             {/* En una lista: entre dos trozos sueltos, un salto de línea al dar formato se vería como un espacio. */}
             {[
-              <b>
-                <Marcado texto={uno.nombre} nombrar={nombrar} />
-              </b>,
+              <b>{[<Marcado texto={uno.nombre} nombrar={nombrar} />]}</b>,
               ', que se lee «',
               <Marcado texto={uno.seLee} nombrar={nombrar} />,
               '».',

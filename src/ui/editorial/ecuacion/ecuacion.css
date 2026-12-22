@@ -39,7 +39,11 @@
     break-inside: avoid;
     break-after: avoid;
   }
-  .ec .katex-display {
+  /*
+   * Lo que hay dentro son los dos envoltorios de KaTeX. Van por su sitio y no por su clase: esta hoja llega a todas las
+   * páginas, y la de KaTeX, solo a las que tienen fórmulas.
+   */
+  .ec :is(.ec-formula, .ec-numeros) > span {
     margin: 0;
     overflow: visible;
   }
@@ -47,8 +51,7 @@
     font-size: min(1.75rem, 100cqi / var(--ancho));
     line-height: 1.2;
   }
-  .ec-formula .katex,
-  .ec-numeros .katex {
+  .ec :is(.ec-formula, .ec-numeros) > span > span {
     font-size: 1em;
   }
   .ec-numeros {

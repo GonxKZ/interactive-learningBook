@@ -55,7 +55,8 @@ const diseccion: Diseccion = {
       categoria: 'implementacion',
       queEs:
         'La orden que se ejecuta. Una función se llama igual que un programa, por su nombre y sin paréntesis.',
-      porQue: 'Bash mira primero si hay una función con ese nombre y, si no, busca un programa.',
+      porQue:
+        'Bash mira primero si hay una función con ese nombre, después si es una de sus propias órdenes, como `echo`, y al final busca un programa.',
     },
     {
       id: 'sustitucion/primer-argumento',

@@ -53,7 +53,7 @@ const diseccion: Diseccion = {
       categoria: 'norma',
       queEs: 'No devuelve nada, como en C.',
       porQue:
-        'El código de salida de un programa de Java no sale de `main`. Se da con `System.exit(n)`, y si nadie la llama es 0.',
+        'El código de salida de un programa de Java no lo devuelve `main`. Es 0 si acaba bien y 1 si lo para una excepción que nadie ha atendido. Para dar otro se llama a `System.exit(n)`.',
     },
     {
       id: 'main',

@@ -181,7 +181,8 @@ const diseccion: Diseccion = {
       padre: null,
       nombre: '`private:`',
       categoria: 'norma',
-      queEs: 'Desde aquí, lo que se declara solo lo pueden usar las funciones de la propia clase.',
+      queEs:
+        'Desde aquí, lo que se declara solo lo pueden usar las funciones de la propia clase y las que ella nombre como amigas, con `friend`.',
       porQue: 'Si `p1.x_ = 1000` no compila, la única posición posible es la que resulta de mover.',
       sinElla:
         'Cualquier línea del programa podría cambiar la posición, y habría que mirarlas todas para saber quién ha sido.',

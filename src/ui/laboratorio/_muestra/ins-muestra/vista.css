@@ -1,9 +1,18 @@
 @layer componentes {
-  /* En un teléfono, la cuenta va arriba y los dos hilos cuelgan de ella; con sitio, queda en medio. */
+  /*
+   * En un teléfono, la cuenta va arriba y los dos hilos cuelgan de ella; con sitio, queda en medio. Con la letra muy
+   * grande no caben dos hilos a la par, y van uno debajo del otro.
+   */
   .muestra-hilos {
     display: grid;
     gap: var(--e3) var(--e4);
-    grid-template: 'memoria memoria' auto 'uno dos' auto / minmax(0, 1fr) minmax(0, 1fr);
+    grid-template: 'memoria' auto 'uno' auto 'dos' auto / minmax(0, 1fr);
+  }
+
+  @container vista (min-width: 15rem) {
+    .muestra-hilos {
+      grid-template: 'memoria memoria' auto 'uno dos' auto / minmax(0, 1fr) minmax(0, 1fr);
+    }
   }
 
   .muestra-hilo:first-child {
@@ -73,6 +82,7 @@
 
   .muestra-cerrojo {
     display: block;
+    box-sizing: border-box;
     inline-size: 1.75rem;
     block-size: 1.25rem;
     border: var(--trazo-firme) solid var(--tinta);

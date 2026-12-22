@@ -55,17 +55,24 @@ interface PortadaLeida {
   readonly titulo: string;
   readonly resumen: string;
   readonly mesas: readonly string[];
+  readonly previstas: readonly string[];
+}
+
+/** Una lista en la que todo son textos; `null` si no lo es. */
+function leerNombres(valor: unknown): readonly string[] | null {
+  if (!Array.isArray(valor)) return null;
+  const nombres = valor.filter((nombre): nombre is string => typeof nombre === 'string');
+  return nombres.length === valor.length ? nombres : null;
 }
 
 function leerPortada(valor: unknown): PortadaLeida | null {
   if (typeof valor !== 'object' || valor === null) return null;
   if (!('id' in valor && 'titulo' in valor && 'resumen' in valor && 'mesas' in valor)) return null;
-  const { id, titulo, resumen, mesas } = valor;
+  const { id, titulo, resumen } = valor;
   if (typeof id !== 'string' || typeof titulo !== 'string' || typeof resumen !== 'string') return null;
-  if (!Array.isArray(mesas)) return null;
-  const nombres = mesas.filter((mesa): mesa is string => typeof mesa === 'string');
-  if (nombres.length !== mesas.length) return null;
-  return { id, titulo, resumen, mesas: nombres };
+  const mesas = leerNombres(valor.mesas);
+  const previstas = leerNombres('previstas' in valor ? (valor.previstas ?? []) : []);
+  return mesas === null || previstas === null ? null : { id, titulo, resumen, mesas, previstas };
 }
 
 /** Si un valor es lo que devuelve `registrar`. Lo demás de la ficha lo comprueba el arnés. */
@@ -113,13 +120,15 @@ export function registrarModulos({ portadas, mesas, instrumentos }: Modulos): Re
     for (const falta of faltasDeTexto(portada.titulo, 'rotulo')) anotar(`El título de «${carpeta}» ${falta}`);
     for (const falta of faltasDeTexto(portada.resumen, 'frase'))
       anotar(`El resumen de «${carpeta}» ${falta}`);
-    portada.mesas.forEach((nombre, posicion) => {
-      if (nombre === COMUN) anotar(esComun);
-      else if (!esNombreEstable(nombre)) anotar(nombreInestable(nombre));
-      else if (portada.mesas.indexOf(nombre) !== posicion) {
-        anotar(`La portada de «${carpeta}» nombra dos veces la mesa «${nombre}»`);
-      }
-    });
+    for (const lista of [portada.mesas, portada.previstas]) {
+      lista.forEach((nombre, posicion) => {
+        if (nombre === COMUN) anotar(esComun);
+        else if (!esNombreEstable(nombre)) anotar(nombreInestable(nombre));
+        else if (lista.indexOf(nombre) !== posicion) {
+          anotar(`La portada de «${carpeta}» nombra dos veces la mesa «${nombre}»`);
+        }
+      });
+    }
     const [primera, ...resto] = portada.mesas;
     if (primera === undefined) {
       anotar(`La portada de «${carpeta}» no nombra ninguna mesa`);
@@ -130,6 +139,7 @@ export function registrarModulos({ portadas, mesas, instrumentos }: Modulos): Re
       titulo: portada.titulo,
       resumen: portada.resumen,
       mesas: [primera, ...resto],
+      previstas: portada.previstas,
     });
   }
 
@@ -156,6 +166,7 @@ export function registrarModulos({ portadas, mesas, instrumentos }: Modulos): Re
       if (suyas.size > 0) anotar(`Hay mesas en «${id}», pero falta su portada, «${id}/laboratorio.ts»`);
       continue;
     }
+    const previstas = new Set(portada.previstas);
     const ordenadas = new Map<IdMesa, MesaRegistrada>();
     for (const nombre of portada.mesas) {
       const mesa = suyas.get(nombre);
@@ -165,7 +176,11 @@ export function registrarModulos({ portadas, mesas, instrumentos }: Modulos): Re
       }
     }
     for (const nombre of suyas.keys()) {
-      if (!portada.mesas.includes(nombre)) {
+      const estaEnMesas = portada.mesas.includes(nombre);
+      if (previstas.has(nombre)) {
+        const cambio = estaEnMesas ? 'quítala de «previstas»' : 'pásala de «previstas» a «mesas»';
+        anotar(`La mesa «${id}/${nombre}» ya está hecha: ${cambio} en «${id}/laboratorio.ts»`);
+      } else if (!estaEnMesas) {
         anotar(`La mesa «${id}/${nombre}» no está en la lista de mesas de «${id}/laboratorio.ts»`);
       }
     }
@@ -210,6 +225,11 @@ export interface EscenaEncontrada {
   readonly escena: string;
 }
 
+export interface EscenaPrevista {
+  /** La mesa, que está por hacer. Hasta que llegue no se sabe si tendrá esa escena. */
+  readonly prevista: IdMesa;
+}
+
 export interface EscenaPerdida {
   /** Por qué no se encuentra, con lo que habría que escribir. */
   readonly error: string;
@@ -227,11 +247,13 @@ function enumerar(opciones: readonly string[]): string {
 /**
  * La escena que pide un capítulo: «cache/libre» siempre vale; «cuatro-recorridos» vale si ninguna
  * otra mesa del laboratorio tiene una escena con ese nombre. Sin escena, la primera de la primera mesa.
+ * Las de una mesa prevista solo se encuentran con su mesa delante.
  */
 export function buscarEscena(
   { portada, mesas }: LaboratorioRegistrado,
   cita?: string,
-): EscenaEncontrada | EscenaPerdida {
+): EscenaEncontrada | EscenaPrevista | EscenaPerdida {
+  const { previstas = [] } = portada;
   const todas = [...mesas].flatMap(([mesa, registrada]) =>
     escenasDe(registrada).map((escena): EscenaEncontrada => ({ mesa, escena })),
   );
@@ -244,13 +266,16 @@ export function buscarEscena(
   if (escena === undefined) {
     const candidatas = todas.filter((una) => una.escena === nombre);
     const [unica, ...otras] = candidatas;
-    if (unica === undefined)
-      return { error: `En «${portada.id}» no hay ninguna escena que se llame «${cita}»` };
+    if (unica === undefined) {
+      const pista = previstas.length === 0 ? '' : `. Si es de una mesa prevista, escribe «mesa/${cita}»`;
+      return { error: `En «${portada.id}» no hay ninguna escena que se llame «${cita}»${pista}` };
+    }
     if (otras.length === 0) return unica;
     const formas = candidatas.map(({ mesa }) => `«${mesa.slice(portada.id.length + 1)}/${cita}»`);
     return { error: `«${cita}» está en varias mesas de «${portada.id}»: escribe ${enumerar(formas)}` };
   }
   const mesa: IdMesa = `${portada.id}/${nombre}`;
+  if (!mesas.has(mesa) && previstas.includes(nombre)) return { prevista: mesa };
   if (!mesas.has(mesa)) return { error: `«${portada.id}» no tiene ninguna mesa que se llame «${nombre}»` };
   return (
     todas.find((una) => una.mesa === mesa && una.escena === escena) ?? {

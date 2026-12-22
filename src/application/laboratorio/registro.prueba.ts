@@ -22,11 +22,12 @@ const mesa = (id: MesaDeCuenta['ficha']['id'], ...escenas: readonly string[]): M
     ],
   });
 
-const portada = (mesas: Laboratorio['mesas']): Laboratorio => ({
+const portada = (mesas: Laboratorio['mesas'], ...previstas: readonly string[]): Laboratorio => ({
   id: 'lab02',
   titulo: 'La CPU por dentro',
   resumen: 'Cinco mesas para ver qué hace un núcleo.',
   mesas,
+  ...(previstas.length === 0 ? {} : { previstas }),
 });
 
 const RAIZ = '/src/domain';
@@ -256,6 +257,44 @@ describe('el registro de laboratorios', () => {
     expect(registrarModulos(modulos).defectos).toContain(defecto);
   });
 
+  describe('las mesas previstas', () => {
+    const defectosCon = (suya: unknown): readonly string[] =>
+      registrarModulos({ ...bien, portadas: { [`${RAIZ}/laboratorios/lab02/laboratorio.ts`]: suya } }).defectos;
+
+    it('no son un defecto mientras están por hacer', () => {
+      expect(defectosCon(portada(['cache', 'coherencia'], 'orden', 'canal'))).toEqual([]);
+    });
+
+    it('la que ya está hecha tiene que pasar a la lista de mesas, y solo se dice una vez', () => {
+      expect(defectosCon(portada(['cache'], 'coherencia'))).toEqual([
+        'La mesa «lab02/coherencia» ya está hecha: pásala de «previstas» a «mesas» en «lab02/laboratorio.ts»',
+      ]);
+    });
+
+    it('la que está en las dos listas sobra en la de previstas', () => {
+      expect(defectosCon(portada(['cache', 'coherencia'], 'orden', 'cache'))).toEqual([
+        'La mesa «lab02/cache» ya está hecha: quítala de «previstas» en «lab02/laboratorio.ts»',
+      ]);
+    });
+
+    it('siguen las reglas de los nombres de las demás', () => {
+      expect(defectosCon(portada(['cache', 'coherencia'], 'comun', 'Orden', 'canal', 'canal'))).toEqual([
+        '«comun» es la carpeta de lo que comparten las mesas de un laboratorio, no una mesa',
+        '«Orden» no es un nombre estable para una mesa',
+        'La portada de «lab02» nombra dos veces la mesa «canal»',
+      ]);
+    });
+
+    it.each([
+      ['un texto', 'orden'],
+      ['una lista con un número', ['orden', 2]],
+    ])('%s en lugar de una lista de nombres no vale', (_, previstas) => {
+      expect(defectosCon({ ...portada(['cache', 'coherencia']), previstas })).toContain(
+        '«lab02/laboratorio.ts» no exporta por defecto la portada del laboratorio',
+      );
+    });
+  });
+
   it('una portada con faltas en su título o su resumen no pasa', () => {
     const conFaltas = { ...portada(['cache', 'coherencia']), titulo: 'la CPU', resumen: 'Cinco mesas' };
     expect(
@@ -312,6 +351,28 @@ describe('buscar una escena', () => {
   ])('«%s» no lleva a ningún sitio', (cita, error) => {
     expect(lab02 === undefined ? null : buscarEscena(lab02, cita)).toEqual({ error });
   });
+  it('la de una mesa prevista se espera, y la de una que no está ni prevista es un error', () => {
+    const conPrevistas = registrarModulos({
+      ...bien,
+      portadas: {
+        [`${RAIZ}/laboratorios/lab02/laboratorio.ts`]: portada(['cache', 'coherencia'], 'orden'),
+      },
+    }).laboratorios.get('lab02');
+    const buscar = (cita: string) => (conPrevistas === undefined ? null : buscarEscena(conPrevistas, cita));
+    expect(buscar('orden/libre')).toEqual({ prevista: 'lab02/orden' });
+    expect(buscar('ordne/libre')).toEqual({
+      error: '«lab02» no tiene ninguna mesa que se llame «ordne»',
+    });
+    expect(buscar('cache/nada')).toEqual({
+      error: 'La mesa «lab02/cache» no tiene ninguna escena que se llame «nada»',
+    });
+    expect(buscar('cache/libre')).toEqual({ mesa: 'lab02/cache', escena: 'libre' });
+    expect(buscar('los-dos-ven-cero')).toEqual({
+      error:
+        'En «lab02» no hay ninguna escena que se llame «los-dos-ven-cero». Si es de una mesa prevista, escribe «mesa/los-dos-ven-cero»',
+    });
+  });
+
   it('avisa si un laboratorio no tiene ninguna escena al pedir la primera', () => {
     const vacio = registrarModulos({
       portadas: { [`${RAIZ}/laboratorios/lab02/laboratorio.ts`]: portada(['cache']) },

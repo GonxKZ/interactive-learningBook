@@ -77,6 +77,12 @@
     resize: none;
     field-sizing: content;
   }
+  /* Donde los renglones no crecen solos, se agrandan a mano. */
+  @supports not (field-sizing: content) {
+    .ed-respuesta-texto {
+      resize: block;
+    }
+  }
   .ed-ejercicio[data-tipo='codigo'] .ed-respuesta-texto {
     --renglon: 1.8em;
 
@@ -131,9 +137,6 @@
   /* — Tinta ——————————————————————————————————————————————————————————————— */
   .ed-ejercicio {
     border-color: var(--tinta);
-  }
-  .ed-ejercicio :is(p, legend) {
-    text-indent: 0;
   }
   .ed-ejercicio-tipo {
     color: var(--acento);

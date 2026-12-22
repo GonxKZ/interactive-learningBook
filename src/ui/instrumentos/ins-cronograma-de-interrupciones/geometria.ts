@@ -72,6 +72,31 @@ export function deLaFuente({ diario, ahora, activas, fuentes }: Estado, fuente: 
   return { bloques, aMedias };
 }
 
+export interface Espera extends Trecho {
+  /** Si mientras espera está dentro el manejador de la misma fuente, que ocupa la calle entera. */
+  readonly conElSuyoDentro: boolean;
+}
+
+/**
+ * Lo que espera una fuente cada vez que pide paso. Puede volver a pedirlo con su propio manejador dentro, y ese rato va
+ * aparte del que pasa después.
+ */
+export function esperasDe(estado: Estado, fuente: number): readonly Espera[] {
+  const { bloques, aMedias } = deLaFuente(estado, fuente);
+  const dentro = [...bloques, ...aMedias];
+  return (estado.fuentes[fuente]?.peticiones ?? []).flatMap(({ desde, entra, perdida }) => {
+    if (perdida) return [];
+    const hasta = entra ?? estado.ahora;
+    const sale = dentro
+      .filter((trecho) => trecho.desde < hasta && trecho.hasta > desde)
+      .reduce((ultimo, trecho) => Math.max(ultimo, Math.min(trecho.hasta, hasta)), desde);
+    return [
+      { desde, hasta: sale, conElSuyoDentro: true },
+      { desde: sale, hasta, conElSuyoDentro: false },
+    ].filter((espera) => espera.hasta > espera.desde);
+  });
+}
+
 /** Lo que tarda el procesador en pasar de una cosa a otra. */
 export const delProcesador = ({ diario }: Estado): readonly Bloque[] =>
   diario.filter(({ hace }) => hace === 'apila' || hace === 'desapila' || hace === 'encadena');
@@ -83,3 +108,7 @@ export const cuantosMarcos = ({ activas, fase }: Estado): number =>
 /** De quién es cada marco, de abajo arriba: `null`, el programa; un número, el manejador de esa fuente. */
 export const deQuienEsCadaMarco = (estado: Estado): readonly (number | null)[] =>
   [null, ...estado.activas.map(({ fuente }) => fuente)].slice(0, cuantosMarcos(estado));
+
+/** El marco al que van las ocho palabras mientras se apilan, o `null` si no se está apilando. */
+export const seEstaLlenando = (estado: Estado): number | null =>
+  estado.fase.tipo === 'apila' ? cuantosMarcos(estado) - 1 : null;

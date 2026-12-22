@@ -5,6 +5,8 @@
    */
   .crono {
     --parte: clamp(0, var(--paso) - var(--este-paso) + 1, 1);
+    /* De 0 a 1 en el último décimo del paso, que es cuando llega lo que viaja. */
+    --llega: clamp(0, (var(--parte) - 0.9) * 10, 1);
     --instante: calc(var(--antes) + (var(--ahora) - var(--antes)) * var(--parte));
     /* 40 unidades a lo ancho, y 5 en blanco cuando la historia ya no cabe. */
     --principio: max(0, var(--instante) - 35);
@@ -74,6 +76,10 @@
   }
 
   .crono-rotulo b {
+    /* Doce letras anchas no caben, y encima de la calle taparían el principio. */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-weight: var(--peso-fuerte);
   }
 
@@ -94,14 +100,33 @@
     block-size: 1.25em;
     border: var(--trazo) solid color-mix(in oklab, var(--acento) calc(var(--luz) * 100%), var(--linea-firme));
     background: color-mix(in oklab, var(--acento) calc(var(--luz) * 100%), var(--papel));
-    /* Mientras la casilla cambia de color, el número nuevo no se ve. */
-    color: color-mix(in oklab, var(--acento) calc(var(--luz) * 100%), var(--tinta));
+    color: var(--tinta);
     font-family: var(--letra-codigo);
     line-height: 1;
   }
 
+  /* Cuando cambia están los dos números, uno encima de otro, y el nuevo sale al llegar el instante. */
+  .crono-bit > i {
+    grid-area: 1 / 1;
+  }
+
+  .crono-bit > i:nth-last-child(2) {
+    opacity: calc(1 - var(--llega));
+  }
+
+  .crono-bit[data-cambia] > i:last-child {
+    opacity: var(--llega);
+  }
+
+  .crono-bit[data-cambia='apaga'] > i:first-child {
+    color: var(--papel);
+  }
+
+  .crono-bit[data-cambia='enciende'] > i:first-child {
+    color: var(--tinta);
+  }
+
   .crono-bit {
-    --llega: clamp(0, (var(--parte) - 0.9) * 10, 1);
     --luz: 0;
   }
 
@@ -196,6 +221,12 @@
     inset-block: 0.5rem 0;
     border: var(--trazo) solid var(--acento);
     background: repeating-linear-gradient(135deg, var(--acento-suave) 0 3px, var(--papel) 3px 6px);
+  }
+
+  /* Si la fuente vuelve a pedir paso con su manejador dentro, los dos caben: la espera arriba y el manejador debajo. */
+  .crono-espera[data-dentro] {
+    inset-block: 0.5rem auto;
+    block-size: 0.625rem;
   }
 
   .crono-a-medias {
@@ -299,12 +330,22 @@
     box-sizing: border-box;
     block-size: 2.5625rem;
     border: var(--trazo) solid var(--linea-firme);
+    --lleno: 1;
     background: repeating-linear-gradient(
       var(--papel) 0 calc(12.5% - 1px),
-      var(--linea) calc(12.5% - 1px) 12.5%
+      color-mix(in oklab, var(--linea) calc(var(--lleno) * 100%), var(--papel)) calc(12.5% - 1px) 12.5%
     );
     font-size: var(--cuerpo-rotulo);
     line-height: 1.125;
+  }
+
+  /* El sitio está reservado desde que se empieza a apilar, y las ocho rayas salen con las palabras. */
+  .crono-marco[data-palabras='por llegar'] {
+    --lleno: 0;
+  }
+
+  .crono-marco[data-palabras='llegan'] {
+    --lleno: var(--llega);
   }
 
   .crono-marco span {

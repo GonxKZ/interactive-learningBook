@@ -14,9 +14,11 @@ import {
   delProcesador,
   deMasAMenosUrgente,
   deQuienEsCadaMarco,
+  esperasDe,
   MARGEN,
   numerados,
   principio,
+  seEstaLlenando,
   VENTANA,
 } from './geometria.ts';
 
@@ -84,6 +86,43 @@ describe('las calles', () => {
     expect(enTrechos(deLaFuente(estado, 0).aMedias)).toBe(`6-${estado.ahora}`);
   });
 
+  it('lo que espera una fuente con su propio manejador dentro va aparte de lo que espera después', () => {
+    const { estado } = correr(conFuentes([fuente('A', { dura: 10, cada: 9 })]), 6);
+    const enLetra = esperasDe(estado, 0).map(
+      ({ desde, hasta, conElSuyoDentro }) => `${desde}-${hasta}${conElSuyoDentro ? ' dentro' : ''}`,
+    );
+    expect(enTrechos(deLaFuente(estado, 0).bloques)).toBe('6-16 18-20');
+    expect(enLetra).toEqual(['2-6', '11-16 dentro', '16-18']);
+  });
+
+  it('también es suyo el rato que su manejador pasa a medias', () => {
+    let { estado } = correr(conFuentes([LENTA, URGENTE]), 4);
+    estado = reducir(estado, { tipo: 'pedir', fuente: 0 }).estado;
+    const pide = estado.ahora;
+    for (let i = 0; i < 3; i += 1) ({ estado } = reducir(estado, { tipo: 'seguir' }));
+    expect(enTrechos(esperasDe(estado, 0).filter(({ conElSuyoDentro }) => conElSuyoDentro))).toBe(
+      `${pide}-27`,
+    );
+  });
+
+  it.each(
+    mesaDelCronograma.escenarios.map(({ id, configuracion, horizonte }) => ({
+      id,
+      configuracion,
+      horizonte,
+    })),
+  )('en «$id», las esperas suman lo que se ha esperado y no se repiten', ({ configuracion, horizonte }) => {
+    for (const estado of historiaDe(iniciar(configuracion), horizonte))
+      for (const [i, { peticiones }] of estado.fuentes.entries()) {
+        const esperado = peticiones
+          .filter(({ perdida }) => !perdida)
+          .reduce((suma, { desde, entra }) => suma + (entra ?? estado.ahora) - desde, 0);
+        const esperas = esperasDe(estado, i);
+        expect(esperas.reduce((suma, { desde, hasta }) => suma + hasta - desde, 0)).toBe(esperado);
+        expect(new Set(esperas.map(({ desde }) => desde)).size).toBe(esperas.length);
+      }
+  });
+
   it('la del procesador enseña lo que tarda en cambiar', () => {
     const { estado } = correr(conFuentes([fuente('A'), fuente('B')]));
     expect(delProcesador(estado).map(({ hace }) => hace)).toEqual(['apila', 'encadena', 'desapila']);
@@ -115,6 +154,12 @@ describe('la pila', () => {
         expect(cuantosMarcos(estado)).toBe(partes.length);
         expect(deQuienEsCadaMarco(estado)).toHaveLength(partes.length);
       }
+  });
+
+  it('mientras se apila, el marco de arriba espera sus palabras', () => {
+    const { estado } = correr(conFuentes([LENTA, URGENTE]), 1);
+    expect([estado.fase.tipo, seEstaLlenando(estado)]).toEqual(['apila', 0]);
+    expect(seEstaLlenando(reducir(estado, { tipo: 'seguir' }).estado)).toBeNull();
   });
 
   it('el de abajo es del programa y encima va el del manejador interrumpido', () => {

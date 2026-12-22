@@ -8,19 +8,20 @@ import {
   leerFuentes,
 } from '#dominio/instrumentos/ins-cronograma-de-interrupciones/fuentes-escritas.ts';
 import { mesaDelCronograma } from '#dominio/instrumentos/ins-cronograma-de-interrupciones/instrumento.ts';
-import type { Ocurrido } from '#dominio/instrumentos/ins-cronograma-de-interrupciones/instrumento.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
-import type { PropsDeVista, Viaje } from '#ui/laboratorio/vista.ts';
+import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
 import {
-  cuantosMarcos,
   deLaFuente,
   delPrograma,
   delProcesador,
   deMasAMenosUrgente,
   deQuienEsCadaMarco,
+  esperasDe,
   numerados,
+  seEstaLlenando,
 } from './geometria.ts';
-import type { Bloque, Calle, Trecho } from './geometria.ts';
+import type { Bloque, Calle, Espera, Trecho } from './geometria.ts';
+import { viajes } from './viajes.ts';
 
 type Props = PropsDeVista<typeof mesaDelCronograma>;
 type Medidas = CSSProperties & Readonly<Record<`--${string}`, number>>;
@@ -74,10 +75,10 @@ function Senal({ perdida, estilo }: { readonly perdida: boolean; readonly estilo
 /** Los instantes en que una fuente ha pedido paso, y lo que ha esperado cada vez. */
 function Peticiones({
   peticiones,
-  ahora,
+  esperas,
 }: {
   readonly peticiones: readonly Peticion[];
-  readonly ahora: number;
+  readonly esperas: readonly Espera[];
 }) {
   // Si pide varias veces en el mismo instante, se ven las que se pierden: la otra ya tiene su espera.
   const perdidas = new Map<number, number>();
@@ -87,11 +88,14 @@ function Peticiones({
   return (
     <span className="crono-calle" aria-hidden>
       <span className="crono-tira">
-        {peticiones
-          .filter(({ perdida }) => !perdida)
-          .map(({ desde, entra }) => (
-            <i key={desde} className="crono-espera" style={enElTiempo({ desde, hasta: entra ?? ahora })} />
-          ))}
+        {esperas.map((espera) => (
+          <i
+            key={espera.desde}
+            className="crono-espera"
+            data-dentro={espera.conElSuyoDentro ? '' : undefined}
+            style={enElTiempo(espera)}
+          />
+        ))}
       </span>
       <span className="crono-senales">
         {[...perdidas].map(([desde, cuantas]) => {
@@ -120,7 +124,8 @@ function Bit({ antes, ahora }: { readonly antes: boolean; readonly ahora: boolea
       data-puesto={ahora ? '' : undefined}
       data-cambia={antes === ahora ? undefined : ahora ? 'enciende' : 'apaga'}
     >
-      {ahora ? 1 : 0}
+      {antes !== ahora && <i>{antes ? 1 : 0}</i>}
+      <i>{ahora ? 1 : 0}</i>
     </span>
   );
 }
@@ -145,15 +150,17 @@ function FuenteDibujada({
         </span>
       </span>
       <span className="crono-pista">
-        <Peticiones peticiones={fuente?.peticiones ?? []} ahora={estado.ahora} />
         <Tira calle={deLaFuente(estado, cual)} />
+        <Peticiones peticiones={fuente?.peticiones ?? []} esperas={esperasDe(estado, cual)} />
       </span>
     </div>
   );
 }
 
-function Pila({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
+function Pila({ estado, anterior, pieza }: Pick<Props, 'estado' | 'anterior' | 'pieza'>) {
   const marcos = deQuienEsCadaMarco(estado);
+  const seLlena = seEstaLlenando(estado);
+  const acabaDeLlenarse = anterior === null ? null : seEstaLlenando(anterior);
   return (
     <div className="crono-pila" {...pieza('pila')}>
       <span className="crono-rotulo">
@@ -167,7 +174,14 @@ function Pila({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
       </span>
       <span className="crono-marcos">
         {marcos.map((de, lugar) => (
-          <span key={lugar} className="crono-marco" {...pieza(`pila/marco-${lugar}`)}>
+          <span
+            key={lugar}
+            className="crono-marco"
+            data-palabras={
+              lugar === seLlena ? 'por llegar' : lugar === acabaDeLlenarse ? 'llegan' : undefined
+            }
+            {...pieza(`pila/marco-${lugar}`)}
+          >
             <span>{de === null ? 'Programa' : estado.fuentes[de]?.nombre}</span>
           </span>
         ))}
@@ -237,7 +251,7 @@ function Vista({ estado, anterior, paso, pieza }: Props) {
           </span>
         </span>
       </div>
-      <Pila estado={estado} pieza={pieza} />
+      <Pila estado={estado} anterior={anterior} pieza={pieza} />
       <ul className="crono-leyenda">
         <li>
           <i className="crono-bloque" data-hace="manejador" /> corre
@@ -257,30 +271,6 @@ function Vista({ estado, anterior, paso, pieza }: Props) {
       </ul>
     </div>
   );
-}
-
-const PALABRAS = '8 palabras';
-const marcoDeArriba = (estado: Estado): string => `pila/marco-${cuantosMarcos(estado) - 1}`;
-const piezaDe = (fuente: number | null): string =>
-  fuente === null ? 'programa' : `controlador/fuente-${fuente}`;
-
-/** Las ocho palabras de lo que se interrumpe van a la pila, y al volver salen de ella. */
-function viajes({
-  sucesos,
-  anterior,
-  estado,
-}: {
-  readonly sucesos: readonly Ocurrido[];
-  readonly anterior: Estado;
-  readonly estado: Estado;
-}): readonly Viaje[] {
-  return sucesos.flatMap(({ suceso }) => {
-    if (suceso.tipo === 'apila')
-      return [{ desde: piezaDe(suceso.deja?.fuente ?? null), hacia: marcoDeArriba(estado), que: PALABRAS }];
-    return suceso.tipo === 'vuelve'
-      ? [{ desde: marcoDeArriba(anterior), hacia: piezaDe(suceso.a?.fuente ?? null), que: PALABRAS }]
-      : [];
-  });
 }
 
 /** Cuándo cierra el programa las interrupciones si la escena no las cerraba. */

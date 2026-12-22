@@ -1,0 +1,33 @@
+{
+  "id": "rx-bucle-for",
+  "titulo": "El mismo bucle sin optimizar y optimizado",
+  "archivo": "suma.c",
+  "capas": [
+    {
+      "id": "sin-optimizar",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O0 -fcf-protection=none"
+    },
+    {
+      "id": "optimizado",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2 -fcf-protection=none"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "sin-optimizar",
+      "de": "s += v[i];",
+      "contiene": "addq",
+      "texto": "La suma se hace en la memoria, en el sitio de s."
+    },
+    {
+      "capa": "optimizado",
+      "de": "s += v[i];",
+      "contiene": "addq",
+      "texto": "Todo el trabajo de la vuelta en una instrucción. La i ha desaparecido."
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "error-numerico/parciales",
+  "huella": "9b25ad16c743a62998dc26e0d0523fbd0b53479fde3b2f4db7bba90a8ea97ecd",
+  "huellas": {
+    "manifiesto": "b008a1dbc972e246da85f56fb50d4d48b9e6f3c50dcc93db550988432a3d78b4",
+    "archivos": [
+      {
+        "nombre": "parciales.c",
+        "huella": "c829da6465547488bc7fe9bf351173f42585ae8c61fbbc679065fa1eb037456b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:40:25.225Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 parciales.c -o parciales -lm && ./parciales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 1 parciales: 1087937.0000\n 2 parciales: 956549.5625\n 4 parciales: 975599.1250\n 8 parciales: 1010791.7500\n16 parciales: 1005958.5625\n",
+      "errores": ""
+    }
+  ]
+}

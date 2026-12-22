@@ -59,7 +59,11 @@ export function leerAlias(imports: Readonly<Record<string, string>>): Alias {
 const EXTENSIONES = ['.ts', '.tsx', '.d.ts', '.js', '.mjs', '.astro', '.json'];
 const INDICES = ['/index.ts', '/index.tsx', '/index.js'];
 
+/** Astro saca de aquí los tipos de los capítulos que devuelve `astro:content`. */
+const CONTENIDO = 'src/content.config.ts';
+
 function rutaSinResolver(especificador: string, desde: string, alias: Alias): string | null {
+  if (especificador === 'astro:content') return CONTENIDO;
   if (especificador.startsWith('#')) {
     const usado = alias.find(({ prefijo, exacto }) =>
       exacto ? especificador === prefijo : especificador.startsWith(prefijo),

@@ -134,6 +134,10 @@ describe('a qué archivo apunta', () => {
   });
 });
 
+it('quien usa `astro:content` depende de cómo se define el contenido', () => {
+  expect(resolver('astro:content', 'src/pages/libro.astro', () => false, [])).toBe('src/content.config.ts');
+});
+
 describe('de qué depende un archivo', () => {
   const alias = leerAlias({ '#dominio/*': './src/domain/*' });
   const grafo = crearGrafo(

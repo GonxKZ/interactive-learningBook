@@ -16,8 +16,10 @@ function desplegar(guion: string): readonly string[] {
 }
 
 describe('hace todo lo que hace la comprobación entera', () => {
-  it('los pasos de `pnpm verificar` y la construcción del libro', () => {
-    expect([...FILAS.flat()].sort()).toEqual([...desplegar('verificar'), 'build'].sort());
+  it('los pasos de `pnpm verificar`, los hilos sueltos y la construcción del libro', () => {
+    expect([...FILAS.flat()].sort()).toEqual(
+      [...desplegar('verificar'), 'contenido:comprobar', 'build'].sort(),
+    );
   });
 
   // Si esta falla, cambia también cómo lo hace `pnpm rapido`: lanza las herramientas sin pasar por aquí.
@@ -31,6 +33,7 @@ describe('hace todo lo que hace la comprobación entera', () => {
       lint: 'eslint . --max-warnings 0',
       'pruebas:cobertura': 'vitest run --coverage',
       'pruebas:construccion': 'vitest run --config vitest.construccion.config.ts',
+      'contenido:comprobar': 'node herramientas/contenido/comprobar.ts',
       build: 'astro build && node herramientas/busqueda/indexar.ts',
       navegador: 'NODE_OPTIONS=--disable-warning=ExperimentalWarning playwright test',
     });
@@ -44,9 +47,10 @@ describe('hace todo lo que hace la comprobación entera', () => {
       // El nombre de la rama y los mensajes: aquí los miran los ganchos de git.
       expect.stringContaining('verificar-rama.ts'),
       expect.stringContaining('verificar-mensajes.ts'),
-      // Los tiempos, que en una máquina ocupada no dicen nada.
       expect.stringContaining('partes-de-mutacion.ts'),
+      // Los tiempos, que en una máquina ocupada no dicen nada.
       expect.stringContaining('pruebas/explorador/medidas.prueba.ts'),
+      expect.stringContaining('pruebas/contenido/medidas.prueba.ts'),
       // La mutación, que tarda minutos.
       expect.stringContaining('herramientas/calidad/mutacion.ts'),
     ]);

@@ -26,7 +26,7 @@ const DEL_FORMATO =
 const FUERA_DEL_SITIO = /^(?:docs\/(?!guias\/componentes\/)|\.github\/|\.githooks\/|[^/]+\.md$)/u;
 /** Declara tipos para todos los archivos, también para los que no lo importan. */
 const PARA_TODOS = /\.d\.(?:[^/]+\.)?[cm]?ts$/u;
-const AMPLIA_LO_GLOBAL = /^\s*(?:export\s+)?declare\s+(?:global|module)\b/mu;
+const AMPLIA_LO_GLOBAL = /^[ \t]*(?:export[ \t]+)?declare[ \t]+(?:global|module)\b/mu;
 /** Con esto, lo que carga un módulo depende de qué archivos haya, y no solo de lo que diga. */
 const BUSCA_ARCHIVOS = /\bimport\.meta\.glob\s*[(<]/u;
 
@@ -42,6 +42,8 @@ export interface Proyecto {
   readonly entorno: string;
   /** Las rutas que se dibujan, con todo lo que importan y todo lo que no es código. */
   readonly interfaz: ReadonlySet<string>;
+  /** Los archivos cuyos tipos ven todos los demás, los importen o no, y la configuración del compilador. */
+  readonly globales: ReadonlySet<string>;
   /** Huellas ya calculadas: cientos de pruebas leen los mismos archivos. */
   readonly medidas: Map<string, string>;
 }
@@ -79,7 +81,19 @@ export function leerProyecto(arbol: Arbol, imports: Readonly<Record<string, stri
       rutas.filter((ruta) => ruta.startsWith(carpeta)),
     ),
   ]);
-  return { arbol, grafo, textos, entorno, interfaz, medidas: new Map() };
+  const declaran = [...textos].filter(
+    ([ruta, texto]) => PARA_TODOS.test(ruta) || (TYPESCRIPT.test(ruta) && AMPLIA_LO_GLOBAL.test(texto)),
+  );
+  const globales = new Set([
+    ...cierre(
+      grafo,
+      declaran.map(([ruta]) => ruta),
+    ),
+    ...rutas.filter((ruta) => /^tsconfig[^/]*\.json$/u.test(ruta)),
+    '.astro/types.d.ts',
+    '.astro/content.d.ts',
+  ]);
+  return { arbol, grafo, textos, entorno, interfaz, globales, medidas: new Map() };
 }
 
 const rutasDe = ({ arbol }: Proyecto): readonly string[] => [...arbol.huellas.keys()];
@@ -87,29 +101,19 @@ const rutasDe = ({ arbol }: Proyecto): readonly string[] => [...arbol.huellas.ke
 const con = (proyecto: Proyecto, nombre: string, rutas: Iterable<string>): string =>
   resumir([nombre, proyecto.entorno, huellaDeGrupo(proyecto.arbol, rutas)]);
 
-/** Los archivos cuyos tipos ven todos los demás, y los que genera Astro. */
-function globales({ textos, grafo, arbol }: Proyecto): ReadonlySet<string> {
-  const declaran = [...textos]
-    .filter(
-      ([ruta, texto]) => PARA_TODOS.test(ruta) || (TYPESCRIPT.test(ruta) && AMPLIA_LO_GLOBAL.test(texto)),
-    )
-    .map(([ruta]) => ruta);
-  const configuraciones = [...arbol.huellas.keys()].filter((ruta) => /^tsconfig[^/]*\.json$/u.test(ruta));
-  return new Set([
-    ...cierre(grafo, declaran),
-    ...cierre(grafo, ['src/content.config.ts', 'astro.config.ts']),
-    ...configuraciones,
-    '.astro/types.d.ts',
-    '.astro/content.d.ts',
-  ]);
+export function clavesDeFormato(proyecto: Proyecto): ReadonlyMap<string, string> {
+  const rutas = rutasDe(proyecto);
+  const opciones = con(
+    proyecto,
+    'formato',
+    rutas.filter((ruta) => DEL_FORMATO.test(ruta)),
+  );
+  return new Map(rutas.map((ruta) => [ruta, resumir([opciones, ruta, huellaDe(proyecto.arbol, ruta)])]));
 }
-
-export const claveDeFormato = (proyecto: Proyecto, ruta: string): string =>
-  con(proyecto, `formato ${ruta}`, [ruta, ...rutasDe(proyecto).filter((otra) => DEL_FORMATO.test(otra))]);
 
 export function claveDeTipos(proyecto: Proyecto, dondeEmpieza: (ruta: string) => boolean): string {
   const suyos = [...proyecto.textos.keys()].filter((ruta) => TYPESCRIPT.test(ruta) && dondeEmpieza(ruta));
-  return con(proyecto, 'tipos', [...cierre(proyecto.grafo, suyos), ...globales(proyecto)]);
+  return con(proyecto, 'tipos', [...cierre(proyecto.grafo, suyos), ...proyecto.globales]);
 }
 
 /**
@@ -121,7 +125,7 @@ export function claveDeAstro(proyecto: Proyecto): string {
   const suyos = [...proyecto.textos.keys()].filter((ruta) =>
     [...cierre(proyecto.grafo, [ruta])].some(esAstro),
   );
-  return con(proyecto, 'astro', [...cierre(proyecto.grafo, suyos), ...globales(proyecto)]);
+  return con(proyecto, 'astro', [...cierre(proyecto.grafo, suyos), ...proyecto.globales]);
 }
 
 /**
@@ -130,7 +134,7 @@ export function claveDeAstro(proyecto: Proyecto): string {
  */
 export function clavesDeEstilo(proyecto: Proyecto): ReadonlyMap<string, string> {
   const comunes = huellaDeGrupo(proyecto.arbol, [
-    ...globales(proyecto),
+    ...proyecto.globales,
     ...cierre(proyecto.grafo, ['eslint.config.js']),
   ]);
   return new Map(
@@ -192,6 +196,17 @@ export const claveDelSitio = (proyecto: Proyecto): string =>
     ...proyecto.interfaz,
     ...rutasDe(proyecto).filter((ruta) => CAPITULO.test(ruta)),
     ...cierre(proyecto.grafo, ['herramientas/busqueda/indexar.ts']),
+  ]);
+
+/** Los hilos sueltos: lo que se enlaza puede ser cualquier cosa del libro, y lo busca en varios hilos a la vez. */
+export const claveDelContenido = (proyecto: Proyecto): string =>
+  con(proyecto, 'contenido', [
+    ...proyecto.interfaz,
+    ...rutasDe(proyecto).filter((ruta) => CAPITULO.test(ruta)),
+    ...cierre(
+      proyecto.grafo,
+      rutasDe(proyecto).filter((ruta) => ruta.startsWith('herramientas/contenido/')),
+    ),
   ]);
 
 /** Los tipos que genera Astro salen de aquí. */

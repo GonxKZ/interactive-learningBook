@@ -44,7 +44,19 @@ La autoría es única: no se admiten tráileres `Co-Authored-By` ni firmas de he
 | Navegador | `pnpm navegador` | Lo que depende de Chrome, probado en Chrome |
 | Mutación | `pnpm mutacion --desde origin/main` | Las pruebas detectan al menos el 75 % de los errores que se introducen a propósito en cada archivo |
 
-`pnpm verificar` ejecuta todo eso menos la mutación, que tarda más y se pasa aparte. Mientras trabajas en una rama, `pnpm rapido` comprueba solo los archivos afectados desde la base (admite `--desde <ref>`, `--plan` y `--arreglar`). Las pruebas de navegador usan el Chrome instalado en la máquina.
+`pnpm verificar` ejecuta todo eso menos la mutación, que tarda más y se pasa aparte. Las pruebas de navegador usan el Chrome instalado en la máquina.
+
+### Lo mismo, sin repetir lo que ya pasó
+
+`pnpm rapido` hace los pasos de `pnpm verificar` y la construcción del libro, y se salta lo que ya pasó con el mismo contenido. Recuerda qué archivos leyó cada comprobación la última vez que salió bien, y la repite si alguno ha cambiado. Lo recordado está en `.git/estratos-comprobado` y sirve para todos los árboles de trabajo. La primera vez tarda como la comprobación entera.
+
+- `pnpm rapido --plan` dice qué repetiría, sin hacerlo.
+- `pnpm rapido --arreglar` da formato antes de empezar.
+- `pnpm rapido --sin-memoria` lo comprueba todo otra vez.
+
+No sabe nada del reloj ni del azar. Una prueba de propiedades que pasó no se repite con otra semilla hasta que cambie algo de lo que lee. Con semillas nuevas prueban `pnpm verificar` y la CI.
+
+Si añades un paso a `verificar` o a la CI, enséñaselo también a `herramientas/calidad/rapido.ts`; hay una prueba que falla mientras no lo hagas. Y si encuentras algo que la entera rechaza y la rápida no, añádelo a `herramientas/calidad/defectos-sembrados.ts`. Con `node herramientas/calidad/contraste-rapido.ts --solo <nombre>` se siembra ese defecto y se comparan las dos. La lista completa se pasa cada semana en la CI, junto con cambios al azar.
 
 ### Órdenes que todavía no funcionan
 

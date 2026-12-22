@@ -5,7 +5,7 @@
  */
 export const FILAS = [
   ['guardia', 'formato:comprobar', 'tipos:dominio', 'tipos:app', 'lint'],
-  ['pruebas:cobertura', 'tipos:astro', 'build', 'pruebas:construccion', 'navegador'],
+  ['pruebas:cobertura', 'contenido:comprobar', 'tipos:astro', 'build', 'pruebas:construccion', 'navegador'],
 ] as const;
 
 export type Paso = (typeof FILAS)[number][number];

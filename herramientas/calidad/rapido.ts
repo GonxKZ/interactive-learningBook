@@ -1,5 +1,5 @@
 /**
- * Lo mismo que `pnpm verificar` y la construcción de la CI, sin repetir lo que ya pasó con el mismo
+ * Lo mismo que `pnpm verificar` y lo que además hace la CI con el libro, sin repetir lo que ya pasó con el mismo
  * contenido. Si aquí sale todo en verde, cada comprobación ha pasado alguna vez con exactamente lo que
  * hay ahora en cada archivo del que depende.
  *
@@ -26,6 +26,7 @@ import { estilo, formato } from './rapido/por-archivos.ts';
 import {
   claveDeAstro,
   claveDeConstruccion,
+  claveDelContenido,
   claveDelSitio,
   claveDeSincronia,
   claveDeTipos,
@@ -73,6 +74,9 @@ function planificar(proyecto: Proyecto, memoria: Memoria): Readonly<Record<Paso,
     }),
     lint: estilo(proyecto, memoria),
     'pruebas:cobertura': pruebas(proyecto, memoria),
+    'contenido:comprobar': entera('contenido:comprobar', claveDelContenido(proyecto), {
+      argumentos: ['herramientas/contenido/comprobar.ts'],
+    }),
     // En otra carpeta, para no pisar el sitio que alguien esté mirando.
     build: entera(
       'build',

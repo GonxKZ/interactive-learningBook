@@ -4,7 +4,7 @@ import { join, relative } from 'node:path';
 import { z } from 'zod';
 import { ejecutar, ESLINT, PRETTIER, RAIZ, TEMPORAL } from './ejecutar.ts';
 import type { Memoria } from './memoria.ts';
-import { claveDeFormato, clavesDeEstilo } from './proyecto.ts';
+import { clavesDeEstilo, clavesDeFormato } from './proyecto.ts';
 import type { Proyecto } from './proyecto.ts';
 import { contar, nada } from './tarea.ts';
 import type { Tarea } from './tarea.ts';
@@ -14,9 +14,7 @@ type Pendientes = readonly (readonly [ruta: string, clave: string])[];
 const rutasDe = (pendientes: Pendientes): readonly string[] => pendientes.map(([ruta]) => ruta);
 
 export function formato(proyecto: Proyecto, memoria: Memoria): Tarea {
-  const pendientes = [...proyecto.arbol.huellas.keys()]
-    .map((ruta) => [ruta, claveDeFormato(proyecto, ruta)] as const)
-    .filter(([, clave]) => !memoria.vale(clave));
+  const pendientes = [...clavesDeFormato(proyecto)].filter(([, clave]) => !memoria.vale(clave));
   return {
     nombre: 'formato:comprobar',
     detalle: contar(pendientes.length, 'archivo', 'archivos'),

@@ -11,10 +11,10 @@ import { leerArbol } from './arbol.ts';
 import {
   claveDeAstro,
   claveDeConstruccion,
-  claveDeFormato,
   claveDelSitio,
   claveDeTipos,
   clavesDeEstilo,
+  clavesDeFormato,
   configuracionDeVitest,
   leerProyecto,
 } from './proyecto.ts';
@@ -70,10 +70,7 @@ function claves(proyecto: Proyecto): ReadonlyMap<string, string> {
     ['construccion', claveDeConstruccion(proyecto)],
     ['vitest', configuracionDeVitest(proyecto)],
     ...[...clavesDeEstilo(proyecto)].map(([ruta, clave]): [string, string] => [`estilo ${ruta}`, clave]),
-    ...[...proyecto.arbol.huellas.keys()].map((ruta): [string, string] => [
-      `formato ${ruta}`,
-      claveDeFormato(proyecto, ruta),
-    ]),
+    ...[...clavesDeFormato(proyecto)].map(([ruta, clave]): [string, string] => [`formato ${ruta}`, clave]),
   ]);
 }
 const ANTES = claves(leer());

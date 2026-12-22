@@ -1,0 +1,29 @@
+name: Contraste de la comprobación rápida
+
+on:
+  schedule:
+    - cron: '43 3 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+
+jobs:
+  contraste:
+    name: Defectos sembrados (${{ matrix.parte }} de ${{ strategy.job-total }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/preparar
+      - env:
+          PARTE: ${{ matrix.parte }}/${{ strategy.job-total }}
+          SEMILLA_DEL_CONTRASTE: ${{ github.run_number }}
+        run: node herramientas/calidad/contraste-rapido.ts --parte "$PARTE" --azar 24 --semilla "$SEMILLA_DEL_CONTRASTE"

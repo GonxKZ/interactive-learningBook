@@ -299,6 +299,12 @@ export const DEFECTOS: readonly Defecto[] = [
     loVe: ['pruebas:construccion'],
   },
 
+  {
+    nombre: 'un enlace del libro a algo que no existe',
+    sembrar: anadir(CAPITULO, '\n<Desarrolla tema="tema-que-no-existe" />\n'),
+    loVe: ['contenido:comprobar'],
+  },
+
   // Chrome.
   {
     nombre: 'una hoja que solo se nota dibujada',

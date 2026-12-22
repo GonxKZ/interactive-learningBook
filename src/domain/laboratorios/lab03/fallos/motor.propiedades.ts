@@ -55,7 +55,7 @@ const paginasDe = (regiones: readonly Region[]) =>
         .map(([{ inicio }, indice]) => inicio + indice),
     },
     { weight: 1, arbitrary: fc.constantFrom(BASE + 5, BASE + 0x1005, BASE + 0x1014) },
-    { weight: 1, arbitrary: fc.constantFrom(-1, 0.5, 0, 2 ** 35, Number.NaN) },
+    { weight: 1, arbitrary: fc.constantFrom(-1, 0.5, 0, 2 ** 35 - 1, Number.NaN) },
   );
 const paginas = paginasDe(REGIONES);
 const contenidos = fc.constantFrom('uno', 'dos', 'tres');

@@ -299,8 +299,11 @@ export type SucesoDeFallos = Ocurrido & { readonly deUnaVez?: boolean };
 
 export const MARCOS_MAXIMOS = 64;
 export const PAGINAS_MAXIMAS_POR_REGION = 4096;
-/** La página más alta de un proceso en x86-64 con cuatro niveles. */
-export const PAGINA_MAXIMA = 2 ** 35 - 1;
+/**
+ * La página más alta de un proceso en x86-64 con cuatro niveles. De sus 2³⁵ páginas, Linux no deja usar la última, la
+ * que empieza en 0x7ffffffff000.
+ */
+export const PAGINA_MAXIMA = 2 ** 35 - 2;
 
 type Opcionales =
   'marcos' | 'archivos' | 'compromiso' | 'alrededor' | 'fork' | 'protegerAlCopiar' | 'detalle';

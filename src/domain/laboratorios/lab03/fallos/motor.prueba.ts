@@ -444,12 +444,12 @@ describe('lo que no procede', () => {
       sucesos: [{ tipo: 'no-procede', motivo }],
     });
   });
-  it('se puede pedir la última página de los 47 bits de un proceso, y la siguiente no', () => {
+  it('se puede pedir la penúltima página de los 47 bits de un proceso, y la última no', () => {
     const pedir = (pagina: number) =>
       motor.reducir(partir([]), { tipo: 'mandar', orden: leer(pagina) }).sucesos;
     const imposible = { tipo: 'no-procede', motivo: 'pagina-imposible' };
-    expect(pedir(0x7_ffff_ffff)).not.toContainEqual(imposible);
-    expect(pedir(0x8_0000_0000)).toEqual([imposible]);
+    expect(pedir(0x7_ffff_fffe)).not.toContainEqual(imposible);
+    expect(pedir(0x7_ffff_ffff)).toEqual([imposible]);
   });
   it('dos regiones no pueden pisarse ni llamarse igual', () => {
     const estado = correr([reservar(anonima())]);

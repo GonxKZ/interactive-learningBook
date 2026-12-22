@@ -4,7 +4,7 @@
  */
 
 /** Recuerda lo último que ha dado `calcular`, hasta `cuantos` resultados. `claveDe` distingue las preguntas. */
-export function recordar<Pregunta extends readonly unknown[], Respuesta extends object>(
+export function recordar<Pregunta extends readonly unknown[], Respuesta extends object | string>(
   claveDe: (...pregunta: Pregunta) => string,
   calcular: (...pregunta: Pregunta) => Respuesta,
   cuantos = 256,

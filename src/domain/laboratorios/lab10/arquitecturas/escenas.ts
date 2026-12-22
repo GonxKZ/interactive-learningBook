@@ -184,7 +184,7 @@ const cuandoNoCabe: Escena = {
     pregunta:
       '¿Con cuántas partículas deja de caber en los 32 KiB de L1 lo que recorre el programa de objetos?',
     opciones: [
-      'Con unas 1.170, porque de cada una usa 28 bytes',
+      'Con unas 1170, porque de cada una usa 28 bytes',
       'Con unas 585, porque una chispa ocupa 56 bytes',
       'Con menos de 500',
     ],

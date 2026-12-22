@@ -98,7 +98,7 @@ describe('lo que cuenta de cada suceso', () => {
   it('un fotograma dice si los programas coinciden', () => {
     const fotograma = { tipo: 'fotograma', numero: 1200, cuantas: 1 } as const;
     expect(narrar({ ...fotograma, iguales: true })).toEqual({
-      texto: 'Fotograma 1.200: 1 partícula un paso más allá, con los mismos bits en todos los programas.',
+      texto: 'Fotograma 1200: 1 partícula un paso más allá, con los mismos bits en todos los programas.',
       piezas: ['pecera'],
     });
     expect(narrar({ ...fotograma, iguales: false }).texto).toContain(
@@ -146,7 +146,7 @@ describe('lo que cuenta de cada suceso', () => {
       ],
     });
     expect(texto).toBe(
-      'Con 4.096 partículas, en un Zen 4. En L1 cabe lo que recorre el de los arrays por campo (1 KiB) y el ECS (2 KiB). ' +
+      'Con 4096 partículas, en un Zen 4. En L1 cabe lo que recorre el de los arrays por campo (1 KiB) y el ECS (2 KiB). ' +
         'En L2, lo que recorre el programa de objetos (312,5 KiB).',
     );
     expect(piezas).toEqual(['escala']);
@@ -164,7 +164,7 @@ describe('lo que cuenta de cada suceso', () => {
 
   it('dice hasta dónde llega la escala', () => {
     expect(narrar({ tipo: 'sin-mas-poblacion', cuantas: 64 }).texto).toBe(
-      'La cuenta se queda en 64 partículas. Se puede contar desde 64 hasta 2.097.152.',
+      'La cuenta se queda en 64 partículas. Se puede contar desde 64 hasta 2\u202F097\u202F152.',
     );
   });
 

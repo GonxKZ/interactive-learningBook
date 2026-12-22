@@ -260,7 +260,7 @@ describe('la escala', () => {
   it('dice en qué nivel cabe cada programa', () => {
     const [suceso] = sucesos(seguir(de(), ...repetir(3, { tipo: 'duplicar' })), { tipo: 'duplicar' });
     if (suceso?.tipo !== 'poblacion') throw new Error('Tenía que contar la población');
-    // Con 1.024, los objetos y las dos tablas de elementos se salen de los 32 KiB de L1.
+    // Con 1024, los objetos y las dos tablas de elementos se salen de los 32 KiB de L1.
     expect(suceso.programas.map(({ programa, nivel }) => `${programa} ${nivel}`)).toEqual([
       'objetos L2',
       'tabla L2',

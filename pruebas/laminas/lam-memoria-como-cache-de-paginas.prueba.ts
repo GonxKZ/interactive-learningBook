@@ -3,7 +3,9 @@ import type { Solido } from '#dominio/montaje/montaje.ts';
 import lamina from '#contenido/laminas/lam-memoria-como-cache-de-paginas/lamina.ts';
 import {
   DEL_QUE_MUERE,
-  INICIAL,
+  RECORRIDOS,
+  REPOSO,
+  estadoDelPaso,
   MARCOS,
   marcosDe,
   montaje,
@@ -11,11 +13,10 @@ import {
 import type { Estado } from '#contenido/laminas/lam-memoria-como-cache-de-paginas/montaje.ts';
 import { hilosSueltos, letrerosQueNoCaben, seSalen } from './sobre-la-hoja.ts';
 
-const RECORRIDOS: readonly Estado['recorrido'][] = ['falta-un-marco', 'no-queda-nada'];
 const pasosDe = (recorrido: string) => lamina.recorridos.find(({ id }) => id === recorrido)?.pasos ?? [];
 const ESTADOS: readonly Estado[] = [
-  INICIAL,
-  ...RECORRIDOS.flatMap((recorrido) => pasosDe(recorrido).map((_, paso) => ({ recorrido, paso }))),
+  REPOSO,
+  ...RECORRIDOS.flatMap((recorrido) => pasosDe(recorrido).map((_, paso) => estadoDelPaso(recorrido, paso))),
 ];
 const buscar = (estado: Estado, id: string): Solido | undefined =>
   montaje(estado).solidos.find((solido) => solido.id === id);
@@ -24,6 +25,7 @@ const vacios = (estado: Estado): number => marcosDe(estado).filter(({ lista }) =
 describe('el montaje de la memoria', () => {
   it('cubre los dos recorridos de la lámina', () => {
     expect(lamina.recorridos.map(({ id }) => id)).toEqual(RECORRIDOS);
+    expect(() => estadoDelPaso('otro', 0)).toThrow(RangeError);
   });
 
   it.each(ESTADOS)('no repite sólidos y todos son piezas de la lámina: %o', (estado) => {
@@ -49,7 +51,7 @@ describe('el montaje de la memoria', () => {
   });
 
   it('en reposo se ven todas las piezas, y ninguna lleva luz', () => {
-    const { solidos } = montaje(INICIAL);
+    const { solidos } = montaje(REPOSO);
     const vistas = new Set(solidos.map(({ pieza }) => pieza));
     expect(lamina.piezas.filter(({ id }) => !vistas.has(id))).toEqual([]);
     expect(solidos.filter(({ luz }) => luz !== undefined)).toEqual([]);
@@ -81,7 +83,7 @@ describe('el montaje de la memoria', () => {
       'intercambio',
       'intercambio',
     ]);
-    expect([INICIAL, ...pasos.map(estado)].map(vacios)).toEqual([4, 3, 3, 3, 3, 3, 5]);
+    expect([REPOSO, ...pasos.map(estado)].map(vacios)).toEqual([4, 3, 3, 3, 3, 3, 5]);
   });
 
   it('cuando no se puede vaciar ninguno, solo aparecen marcos al morir un proceso', () => {

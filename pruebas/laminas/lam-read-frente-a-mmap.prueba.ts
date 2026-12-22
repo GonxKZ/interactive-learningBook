@@ -1,15 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import type { Solido } from '#dominio/montaje/montaje.ts';
 import lamina from '#contenido/laminas/lam-read-frente-a-mmap/lamina.ts';
-import { INICIAL, montaje } from '#contenido/laminas/lam-read-frente-a-mmap/montaje.ts';
+import {
+  estadoDelPaso,
+  montaje,
+  RECORRIDOS,
+  REPOSO,
+} from '#contenido/laminas/lam-read-frente-a-mmap/montaje.ts';
 import type { Estado } from '#contenido/laminas/lam-read-frente-a-mmap/montaje.ts';
 import { hilosSueltos, letrerosQueNoCaben, seSalen } from './sobre-la-hoja.ts';
 
-const RECORRIDOS: readonly Estado['recorrido'][] = ['con-read', 'con-mmap', 'escribir'];
 const pasosDe = (recorrido: string) => lamina.recorridos.find(({ id }) => id === recorrido)?.pasos ?? [];
 const ESTADOS: readonly Estado[] = [
-  INICIAL,
-  ...RECORRIDOS.flatMap((recorrido) => pasosDe(recorrido).map((_, paso) => ({ recorrido, paso }))),
+  REPOSO,
+  ...RECORRIDOS.flatMap((recorrido) => pasosDe(recorrido).map((_, paso) => estadoDelPaso(recorrido, paso))),
 ];
 const buscar = (estado: Estado, id: string): Solido | undefined =>
   montaje(estado).solidos.find((solido) => solido.id === id);
@@ -18,6 +22,7 @@ const texto = (solido: Solido | undefined): readonly string[] => (solido?.impres
 describe('el montaje de `read` frente a `mmap`', () => {
   it('cubre los tres recorridos de la lámina', () => {
     expect(lamina.recorridos.map(({ id }) => id)).toEqual(RECORRIDOS);
+    expect(() => estadoDelPaso('otro', 0)).toThrow(RangeError);
   });
 
   it.each(ESTADOS)('no repite sólidos y todos son piezas de la lámina: %o', (estado) => {
@@ -35,7 +40,7 @@ describe('el montaje de `read` frente a `mmap`', () => {
   });
 
   it('en reposo se ven todas las piezas, y ninguna lleva luz', () => {
-    const { solidos } = montaje(INICIAL);
+    const { solidos } = montaje(REPOSO);
     const vistas = new Set(solidos.map(({ pieza }) => pieza));
     expect(lamina.piezas.filter(({ id }) => !vistas.has(id))).toEqual([]);
     expect(solidos.filter(({ luz }) => luz !== undefined)).toEqual([]);

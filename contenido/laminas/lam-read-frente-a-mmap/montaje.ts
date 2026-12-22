@@ -19,7 +19,16 @@ export interface Estado {
   readonly paso: number | null;
 }
 
-export const INICIAL: Estado = { recorrido: 'con-read', paso: null };
+export const REPOSO: Estado = { recorrido: 'con-read', paso: null };
+
+export const RECORRIDOS: readonly Estado['recorrido'][] = ['con-read', 'con-mmap', 'escribir'];
+
+/** Cada paso de los recorridos de la lámina, contado desde 0. */
+export function estadoDelPaso(recorrido: string, paso: number): Estado {
+  const conocido = RECORRIDOS.find((uno) => uno === recorrido);
+  if (conocido === undefined) throw new RangeError(`El montaje no conoce el recorrido «${recorrido}»`);
+  return { recorrido: conocido, paso };
+}
 
 /** Lo que hay en cada sitio cuando ese paso ya ha ocurrido. */
 interface Reparto {

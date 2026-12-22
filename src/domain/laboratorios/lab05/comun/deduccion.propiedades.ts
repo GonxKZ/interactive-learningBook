@@ -1,7 +1,7 @@
 /** Lo que tiene que cumplirse en cualquier deducción que salga bien, sin preguntar a ningún compilador. */
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
-import { COMUN, escribirCaso } from '../../../../../pruebas/lab05/deduccion/generador.ts';
+import { COMUN, escribirCaso, escribirCasoRaro } from '../../../../../pruebas/lab05/deduccion/generador.ts';
 import { valoresDe } from './deduccion.ts';
 import type { Deduccion, Pareja } from './deduccion.ts';
 import { rellenar } from './huecos.ts';
@@ -12,6 +12,8 @@ import { Taller } from './taller.ts';
 import { escribirTipo } from './tipos.ts';
 
 const DE_SIEMPRE = COMUN.split('\n').filter((linea) => !linea.startsWith('#'));
+
+const casoDe = (semilla: number) => (semilla % 3 === 0 ? escribirCasoRaro(semilla) : escribirCaso(semilla));
 
 const seDeduce = ({ encaje, dentro }: CapaPuesta): boolean =>
   encaje !== 'sin-deducir' && dentro.every(seDeduce);
@@ -34,7 +36,7 @@ const enEsqueleto = (texto: string): string => texto.replaceAll(/\b(?:const|vola
 
 describe('en cualquier línea', () => {
   test.prop([fc.nat(1_000_000)])('con los huecos llenos, el molde tapa el tipo entero', (semilla) => {
-    const { cabecera, linea } = escribirCaso(semilla);
+    const { cabecera, linea } = casoDe(semilla);
     const antes = [...DE_SIEMPRE, ...cabecera].join('\n');
     const estudiada = estudiarLinea(antes, linea);
     if (estudiada.clase !== 'deduccion') return;
@@ -55,7 +57,7 @@ describe('en cualquier línea', () => {
   });
 
   test.prop([fc.nat(1_000_000)])('escribir a mano lo que se deduce da la misma función', (semilla) => {
-    const { cabecera, linea, que } = escribirCaso(semilla);
+    const { cabecera, linea, que } = casoDe(semilla);
     const antes = [...DE_SIEMPRE, ...cabecera].join('\n');
     const estudiada = estudiarLinea(antes, linea);
     if (que !== 'llamada' || estudiada.clase !== 'deduccion' || estudiada.candidatas.length > 1) return;

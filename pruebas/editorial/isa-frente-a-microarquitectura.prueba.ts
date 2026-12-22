@@ -15,7 +15,10 @@ import type { Solido } from '#dominio/montaje/montaje.ts';
 const solido = (ciclo: number, id: string): Solido | undefined =>
   montaje({ ciclo }).solidos.find((uno) => uno.id === id);
 const registros = (ciclo: number, letra: 's' | 'z'): readonly (string | undefined)[] =>
-  Array.from({ length: 16 }, (_, cual) => solido(ciclo, `${letra}-registro-${cual}`)?.impresos?.[1]?.texto);
+  Array.from(
+    { length: 16 },
+    (_, cual) => solido(ciclo, `${letra}-registro-${cual}-letrero`)?.impresos?.[1]?.texto,
+  );
 
 describe('el programa', () => {
   it('deja lo que dice la ISA', () => {

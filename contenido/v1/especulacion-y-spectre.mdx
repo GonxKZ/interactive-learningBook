@@ -74,7 +74,7 @@ Avanza hasta que se resuelva el salto y compara los registros con los de antes. 
 
 Imagina que quieres saber si hay alguien en una casa y no te abren. Miras el contador de la luz, y gira deprisa. Nadie te ha dicho nada, y la casa no ha hecho nada mal. El consumo es una consecuencia de lo que pasa dentro, y está a la vista de cualquiera.
 
-En informática, a una salida así se le llama <Define id="canal-lateral">canal lateral</Define> (*side channel*). Es información que se escapa por el tiempo que tarda algo, por la electricidad que gasta o por el ruido que hace, y no por los datos que el programa entrega. Se estudian desde finales de los noventa. Se han sacado claves de cifrado midiendo el consumo, las ondas de radio que emite un aparato y hasta el sonido que hace al calcular <F id="kocher-2019-spectre" en="§I, pág. 1" />. Uno de los primeros trabajos, de 1996, sacaba claves midiendo solo el tiempo. Lo firmaba Paul Kocher, el mismo que encabeza el artículo de Spectre.
+En informática, a una salida así se le llama <Define id="canal-lateral">canal lateral</Define> (*side channel*). Es información que se escapa por el tiempo que tarda algo, por la electricidad que gasta o por el ruido que hace, y no por los datos que el programa entrega. Los primeros trabajos son de finales de los noventa <F id="kocher-2019-spectre" en="§I, pág. 1" />. Uno, de 1996, averiguaba claves de cifrado con un cronómetro y nada más. Lo firmaba Paul Kocher, el mismo que encabeza el artículo de Spectre.
 
 La caché es un canal lateral muy cómodo, por dos razones. Se puede leer con un programa, sin acercarse a la máquina. Y la comparten todos los que usan el mismo procesador. Si dos programas tienen en su memoria el mismo trozo de una biblioteca, lo normal es que haya una sola copia en la memoria física, y una sola en la caché. Cuando uno la lee, la acerca también para el otro.
 
@@ -116,30 +116,30 @@ La segunda medida sale rápida, la leyera la víctima o no, porque la primera ha
 
 <Desarrolla tema="spectre-variante-1" />
 
-Estas dos líneas son el ejemplo del artículo, y conviene leerlas como las leería quien revisa un programa <F id="kocher-2019-spectre" en="§IV, pág. 5" />:
+Estas dos líneas son el ejemplo del artículo <F id="kocher-2019-spectre" en="§IV, pág. 5" />:
 
 ```c
 if (x < array1_size)
     y = array2[array1[x] * 4096];
 ```
 
-`x` viene de fuera, y puede valer cualquier cosa. La primera línea lo comprueba, y si se sale del array no se lee nada. Está bien. Ninguna revisión le encontraría un fallo.
+Mira primero la segunda. Es la función `apuntar` del principio, con 256 casillas en vez de dieciséis. Quien la ejecuta con un número deja una línea en la caché, y con un cronómetro se sabe cuál. Lo que cambia es de dónde sale el número, que aquí es el byte que haya en `array1[x]`. Y `x` la elige otro. Si cae fuera del array, el número es un byte cualquiera de la memoria de este programa.
 
-Ahora piensa como el núcleo. Para saber si `x < array1_size` necesita `array1_size`. Si no está en la caché, tardará cientos de ciclos en llegar. Mientras tanto hay un salto sin resolver, y lo que hace con los saltos sin resolver es preguntar al <T id="prediccion-de-saltos">predictor</T>. Si las últimas veces la comprobación se ha pasado, el predictor dirá que se pasa. Y el núcleo ejecuta la segunda línea con el valor de `x` que le hayan dado.
+La primera línea está para que eso no pase, y está bien escrita. Ninguna revisión le encontraría un fallo. Solo tiene que llegar tarde.
+
+Para contestar, necesita `array1_size`. Si está en la caché, son unos ciclos. Si hay que traerlo de la memoria, unos cientos, y ya sabes que un núcleo fuera de orden no los pasa mirando. Le pregunta al <T id="prediccion-de-saltos">predictor</T>, que solo sabe lo que ha ocurrido otras veces, y sigue por donde le diga con la `x` que le hayan dado.
 
 <Lamina id="lam-ataque-spectre-v1" recorrido="cuatro-tiempos" />
 
-Sigue el recorrido con calma. Quien ataca llama a la función muchas veces con índices buenos, y luego una con un índice que cae, desde el principio de `array1`, justo encima de un byte secreto de la víctima. La comprobación lo va a rechazar, pero todavía no lo sabe nadie.
+Sigue el recorrido con calma. Las primeras llamadas traen índices buenos y sirven para una sola cosa, que el predictor se acostumbre. La última trae el malo.
 
-La primera lectura, `array1[x]`, trae el byte secreto a un registro. Ese registro se va a deshacer, así que con eso solo no se gana nada. Lo que hace daño es la segunda. `array2[… * 4096]` usa el byte como posición. Si el secreto vale 65, se lee la casilla 65, y la línea de la casilla 65 viene a la caché.
-
-Llega `array1_size`, la comparación da falso y el núcleo lo tira todo. `y` no ha cambiado. La función contesta que ese índice no vale. En la caché hay una línea más, y su posición es el secreto. Falta cronometrar las 256 casillas de `array2`, una por cada valor que puede tener un byte, y ver cuál es la rápida.
+Cuando por fin llega `array1_size`, la comparación da falso y el núcleo lo tira todo. `y` no ha cambiado, y la función contesta que ese índice no vale. Pero en el tablero hay una casilla encendida. Si el secreto valía 65, es la 65, y quien sepa cronometrar casillas ya lo tiene.
 
 Eso es <Define id="spectre">Spectre</Define> en su variante 1. La víctima ha leído un dato al que tenía derecho, porque es suyo. El procesador no ha dejado a nadie leer nada prohibido. Y quien ataca ha acabado sabiendo el byte.
 
 El rato que hay para hacer todo eso lo mide el <T id="bufer-de-reordenacion">búfer de reordenación</T>. Los autores probaron a meter instrucciones entre el `if` y las lecturas, y en un Haswell, que tiene 192 entradas, seguía funcionando con 188 <F id="kocher-2019-spectre" en="§IV.A, pág. 6" />. Su programa de demostración, sin afinar, leía unos 10 KB por segundo con menos de un error cada diez mil bytes <F id="kocher-2019-spectre" en="§IV.B, pág. 6" />.
 
-El 4096 no es casual. Si las casillas estuvieran juntas, varias caerían en la misma línea y no se podrían distinguir, y la precarga, que trae líneas vecinas por si acaso, encendería otras.
+El 4096 es el de nuestro tablero, y está por lo mismo. En una línea caben 64 bytes. Con las casillas pegadas, tocar una encendería las 64 de su línea, y del secreto solo se sabría entre cuáles está. Una página entera de separación evita además que la precarga encienda la de al lado.
 
 Hacen falta varias coincidencias. La función tiene que existir en la víctima, quien ataca tiene que poder elegir el índice, `array1_size` tiene que estar lejos y las líneas de `array2` tienen que poder cronometrarse desde fuera. En un programa pequeño es raro que se junten. Un sistema operativo es muchísimo más grande, y está lleno de funciones que reciben un índice de fuera.
 
@@ -165,9 +165,9 @@ Hasta aquí, el atacante es un programa que ya se ejecuta en tu ordenador. Pero 
 
 Una comprobación de límites es justo lo que se salta la variante 1. El artículo cuenta un programa de JavaScript que leía, en Chrome 62, memoria del proceso del navegador en el que se ejecutaba <F id="kocher-2019-spectre" en="§IV.C, pág. 7" />. En ese proceso podía haber datos de otras páginas abiertas.
 
-Los obstáculos que encontraron, y cómo los rodearon, dicen mucho de lo difícil que es tapar un canal lateral. En JavaScript no hay `clflush`. Para echar una línea leían muchas otras, hasta que no cabía. Tampoco hay `rdtscp`, y los navegadores ya daban la hora con poca precisión a propósito, para estorbar a este tipo de ataques. Lo que hicieron fue poner a otro hilo a cambiar un contador sin parar, en una memoria compartida. Mirar por dónde iba el contador era mirar un reloj.
+¿Cómo se cronometra una casilla desde JavaScript? Nuestro programa usa `clflush` y `rdtscp`, y ninguna de las dos se puede escribir ahí. No bastó con eso. Una línea también se va de la caché cuando otras ocupan su sitio, y dos hilos que compartan memoria hacen un reloj, uno contando sin parar y otro mirando por qué número va. Los autores se arreglaron con esas dos cosas.
 
-Por eso los navegadores quitaron durante un tiempo esa memoria compartida, `SharedArrayBuffer`, y empeoraron todavía más sus relojes <F id="kocher-2019-spectre" en="§VII.D, pág. 13" />. Ayuda, y no lo resuelve. Con un reloj malo hay que repetir más veces, y se tarda más en sacar lo mismo. La solución de fondo fue otra. Chrome ejecuta cada sitio web en su propio proceso, de manera que en la memoria que se pueda llegar a leer no haya nada de nadie más <F id="kocher-2019-spectre" en="§VII.B, pág. 12" />.
+La respuesta de los navegadores fue quitar por un tiempo la memoria compartida, `SharedArrayBuffer`, y redondear más la hora <F id="kocher-2019-spectre" en="§VII.D, pág. 13" />. Con un reloj peor se tarda más, y se llega igual. Nuestro tablero necesitó mil una rondas con uno bueno. Con uno malo harían falta más. La solución de fondo fue otra. Chrome ejecuta cada sitio web en su propio proceso, de manera que en la memoria que se pueda llegar a leer no haya nada de nadie más <F id="kocher-2019-spectre" en="§VII.B, pág. 12" />.
 
 ## Leer antes de que digan que no
 
@@ -181,7 +181,7 @@ En ese intervalo está <Define id="meltdown">Meltdown</Define>. En los procesado
 
 El resultado era peor que una fuga pequeña. En Linux y en macOS, el mapa del sistema operativo incluía toda la memoria física, así que un programa sin permisos podía leerla entera, con los datos de los demás, a velocidades de entre 3,2 y 503 KB por segundo <F id="lipp-2018-meltdown" en="§1, pág. 2" />.
 
-¿Por qué en unos procesadores sí y en otros no? Funcionó en los Core y los Xeon de Intel, y en un núcleo de Samsung para teléfonos. No lo consiguieron en ningún AMD, ni en otros de Arm como el Cortex-A53 <F id="lipp-2018-meltdown" en="§6.1 y §6.3, págs. 11 a 13" />. En los demás también se ejecutaban por adelantado las instrucciones que iban detrás de la lectura prohibida <F id="lipp-2018-meltdown" en="§6.3, pág. 13" />. Lo que no conseguían era el dato. Quizá no se entrega hasta que se ha mirado el permiso, pero los fabricantes no publican ese detalle. Las dos maneras de hacerlo cumplen el manual. Una es más rápida.
+¿Por qué en unos procesadores sí y en otros no? Funcionó en los Core y los Xeon de Intel, y en un núcleo de Samsung para teléfonos. No lo consiguieron en ningún AMD, ni en otros de Arm como el Cortex-A53 <F id="lipp-2018-meltdown" en="§6.1 y §6.3, págs. 11 a 13" />. En los demás también se ejecutaban por adelantado las instrucciones que iban detrás de la lectura prohibida <F id="lipp-2018-meltdown" en="§6.3, pág. 13" />. Lo que no conseguían era el dato. Los autores suponen que en esos procesadores se mira el permiso antes de entregarlo, y sin los planos del fabricante no pasa de suposición. Para el manual da igual, porque de las dos maneras el programa acaba con la misma excepción.
 
 Spectre y Meltdown se confunden mucho, porque salieron el mismo día y comparten el final:
 
@@ -284,7 +284,7 @@ La lista es más larga de lo que promete el título del capítulo. Los demás no
 
 Lo habitual es la **divulgación coordinada**. Se avisa en privado a quien puede arreglarlo, se acuerda una fecha y hasta entonces nadie publica nada. A ese silencio se le llama embargo. En este caso hubo que avisar a varios fabricantes de procesadores y a otras empresas afectadas, entre ellas las que hacen los sistemas operativos. Varios grupos habían encontrado lo mismo por separado, y cada uno había avisado a algunos <F id="kocher-2019-spectre" en="§I.C, pág. 3, y §IX, pág. 13" />.
 
-Los arreglos de un sistema de código abierto se escriben a la vista de todos, y quien los lee puede atar cabos. A finales de octubre de 2017 se propusieron los cambios que separaban las tablas de páginas en Linux. Eran 51 parches que tocaban lo más delicado del sistema y le costaban rendimiento, y avanzaban a toda prisa. El 20 de diciembre, Jonathan Corbet escribió en LWN que aquello tenía todo el aspecto de un parche de seguridad preparado contra reloj <F id="03-guia_curso-2017-lwn-pti" en="20 de diciembre de 2017" />. Acertó. Dos semanas después se publicaron los dos ataques.
+Con un sistema de código abierto, el arreglo mismo puede ser la pista. Los cambios de Linux se discuten en público, y en el otoño de 2017 había 51 parches en marcha para separar las tablas de páginas. Jonathan Corbet los explicó el 20 de diciembre en LWN y escribió que aquello tenía «all the markings of a security patch being readied under pressure from a deadline», toda la pinta de un parche de seguridad con una fecha encima <F id="03-guia_curso-2017-lwn-pti" en="20 de diciembre de 2017" />. Acertó. Dos semanas después se publicaron los dos ataques.
 
 Un embargo tiene límites. Protege mientras lo conoce poca gente, y aquí eran muchos. También deja fuera a alguien. Quien no estaba en la lista de avisados se enteró el mismo día que los atacantes. A cambio, cuando se hizo público, los tres sistemas operativos principales tenían ya preparada su defensa contra Meltdown <F id="lipp-2018-meltdown" en="§1, pág. 2" />.
 

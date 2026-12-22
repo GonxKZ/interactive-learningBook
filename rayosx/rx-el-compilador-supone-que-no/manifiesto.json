@@ -56,13 +56,13 @@
     {
       "capa": "x86-o0",
       "de": "return *entero;",
-      "contiene": "dword ptr [rax]",
+      "contiene": "movl (%rax), %eax",
       "texto": "Esta es la lectura que falta en la versión optimizada."
     },
     {
       "capa": "x86-o2",
       "de": "return *entero;",
-      "contiene": "eax, 1",
+      "contiene": "movl $1, %eax",
       "texto": "El 1 está escrito dentro de la instrucción. Da igual lo que haya en la memoria."
     },
     {

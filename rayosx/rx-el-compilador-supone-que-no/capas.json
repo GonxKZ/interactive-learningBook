@@ -1,0 +1,61 @@
+{"id":"rx-el-compilador-supone-que-no","huella":"f165ed342f21f5b8df03a5796b19d7ff62d8ee96badc11ddfee09dfed5171260","huellas":{"manifiesto":"b2685e9e98ed45ab583905b0a8e349b993e2af0f343479ed45bf0ef488bed33f","archivos":[{"nombre":"supone.c","huella":"4929251b82e416e136d2485be246545f43abe75da4236821bbe0949541111bd8"}]},"generado":"2026-12-22T10:09:07.055Z","herramientas":{"clang":"Ubuntu clang version 21.1.8 (6ubuntu1)","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic","objdump":"GNU objdump (GNU Binutils for Ubuntu) 2.46"},"capas":[
+{"id":"arbol","profundidad":"arbol","variante":"Clang 21.1","gramatica":"texto","procedencia":{"clase":"generada","orden":"clang -std=c23 -fsyntax-only -Xclang -ast-dump supone.c"},"lineas":[
+{"texto":"FunctionDecl f 'int (int *, float *)'","origenes":[{"linea":1,"columna":1,"lineaFinal":5,"columnaFinal":2}]},
+{"texto":"|-ParmVarDecl used entero 'int *'","origenes":[{"linea":1,"columna":7,"lineaFinal":1,"columnaFinal":18}]},
+{"texto":"|-ParmVarDecl used real 'float *'","origenes":[{"linea":1,"columna":20,"lineaFinal":1,"columnaFinal":31}]},
+{"texto":"`-CompoundStmt","origenes":[{"linea":1,"columna":33,"lineaFinal":5,"columnaFinal":2}]},
+{"texto":"  |-BinaryOperator 'int' '='","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":16}]},
+{"texto":"  | |-UnaryOperator 'int' lvalue prefix '*' cannot overflow","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":12}]},
+{"texto":"  | | `-ImplicitCastExpr 'int *' <LValueToRValue>","origenes":[{"linea":2,"columna":6,"lineaFinal":2,"columnaFinal":12}]},
+{"texto":"  | |   `-DeclRefExpr 'int *' lvalue ParmVar 'entero' 'int *'","origenes":[{"linea":2,"columna":6,"lineaFinal":2,"columnaFinal":12}]},
+{"texto":"  | `-IntegerLiteral 'int' 1","origenes":[{"linea":2,"columna":15,"lineaFinal":2,"columnaFinal":16}]},
+{"texto":"  |-BinaryOperator 'float' '='","origenes":[{"linea":3,"columna":5,"lineaFinal":3,"columnaFinal":17}]},
+{"texto":"  | |-UnaryOperator 'float' lvalue prefix '*' cannot overflow","origenes":[{"linea":3,"columna":5,"lineaFinal":3,"columnaFinal":10}]},
+{"texto":"  | | `-ImplicitCastExpr 'float *' <LValueToRValue>","origenes":[{"linea":3,"columna":6,"lineaFinal":3,"columnaFinal":10}]},
+{"texto":"  | |   `-DeclRefExpr 'float *' lvalue ParmVar 'real' 'float *'","origenes":[{"linea":3,"columna":6,"lineaFinal":3,"columnaFinal":10}]},
+{"texto":"  | `-FloatingLiteral 'float' 0.000000e+00","origenes":[{"linea":3,"columna":13,"lineaFinal":3,"columnaFinal":17}]},
+{"texto":"  `-ReturnStmt","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":19}]},
+{"texto":"    `-ImplicitCastExpr 'int' <LValueToRValue>","origenes":[{"linea":4,"columna":12,"lineaFinal":4,"columnaFinal":19}]},
+{"texto":"      `-UnaryOperator 'int' lvalue prefix '*' cannot overflow","origenes":[{"linea":4,"columna":12,"lineaFinal":4,"columnaFinal":19}]},
+{"texto":"        `-ImplicitCastExpr 'int *' <LValueToRValue>","origenes":[{"linea":4,"columna":13,"lineaFinal":4,"columnaFinal":19}]},
+{"texto":"          `-DeclRefExpr 'int *' lvalue ParmVar 'entero' 'int *'","origenes":[{"linea":4,"columna":13,"lineaFinal":4,"columnaFinal":19}]}
+]},
+{"id":"ir-o2","profundidad":"intermedia","variante":"Clang 21.1 · -O2","gramatica":"llvm","procedencia":{"clase":"generada","orden":"clang -std=c23 -O2 -fno-discard-value-names -S -emit-llvm -o - supone.c"},"lineas":[
+{"texto":"define dso_local noundef i32 @f(ptr noundef writeonly captures(none) initializes((0, 4)) %entero, ptr noundef writeonly captures(none) initializes((0, 4)) %real) local_unnamed_addr {","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":32}]},
+{"texto":"entry:","origenes":[]},
+{"texto":"  store i32 1, ptr %entero, align 4","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":16}]},
+{"texto":"  store float 0.000000e+00, ptr %real, align 4","origenes":[{"linea":3,"columna":5,"lineaFinal":3,"columnaFinal":17}]},
+{"texto":"  ret i32 1","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":19}]},
+{"texto":"}","origenes":[]}
+]},
+{"id":"x86-o0","profundidad":"ensamblador","variante":"x86-64 · Clang 21.1 · -O0","gramatica":"asm","procedencia":{"clase":"generada","orden":"clang -std=c23 -O0 -fno-verbose-asm -S -o - supone.c"},"lineas":[
+{"texto":"f:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":32}]},
+{"texto":"\tpushq\t%rbp","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":32}]},
+{"texto":"\tmovq\t%rsp, %rbp","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":32}]},
+{"texto":"\tmovq\t%rdi, -8(%rbp)","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":32}]},
+{"texto":"\tmovq\t%rsi, -16(%rbp)","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":32}]},
+{"texto":"\tmovq\t-8(%rbp), %rax","origenes":[{"linea":2,"columna":6,"lineaFinal":2,"columnaFinal":12}]},
+{"texto":"\tmovl\t$1, (%rax)","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":16}]},
+{"texto":"\tmovq\t-16(%rbp), %rax","origenes":[{"linea":3,"columna":6,"lineaFinal":3,"columnaFinal":10}]},
+{"texto":"\txorps\t%xmm0, %xmm0","origenes":[{"linea":3,"columna":5,"lineaFinal":3,"columnaFinal":17}]},
+{"texto":"\tmovss\t%xmm0, (%rax)","origenes":[{"linea":3,"columna":5,"lineaFinal":3,"columnaFinal":17}]},
+{"texto":"\tmovq\t-8(%rbp), %rax","origenes":[{"linea":4,"columna":13,"lineaFinal":4,"columnaFinal":19}]},
+{"texto":"\tmovl\t(%rax), %eax","origenes":[{"linea":4,"columna":12,"lineaFinal":4,"columnaFinal":19}]},
+{"texto":"\tpopq\t%rbp","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":19}]},
+{"texto":"\tretq","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":19}]}
+]},
+{"id":"x86-o2","profundidad":"ensamblador","variante":"x86-64 · Clang 21.1 · -O2","gramatica":"asm","procedencia":{"clase":"generada","orden":"clang -std=c23 -O2 -fno-verbose-asm -S -o - supone.c"},"lineas":[
+{"texto":"f:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":32}]},
+{"texto":"\tmovl\t$1, (%rdi)","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":16}]},
+{"texto":"\tmovl\t$0, (%rsi)","origenes":[{"linea":3,"columna":5,"lineaFinal":3,"columnaFinal":17}]},
+{"texto":"\tmovl\t$1, %eax","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":19}]},
+{"texto":"\tretq","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":19}]}
+]},
+{"id":"bytes-o2","profundidad":"bytes","variante":"x86-64 · Clang 21.1 · -O2","gramatica":"asm","procedencia":{"clase":"generada","orden":"clang -std=c23 -O2 -c -o supone.o supone.c && objdump -drw supone.o"},"lineas":[
+{"texto":"0000000000000000 <f>:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":32}]},
+{"texto":"   0:\tc7 07 01 00 00 00    \tmovl   $0x1,(%rdi)","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":16}]},
+{"texto":"   6:\tc7 06 00 00 00 00    \tmovl   $0x0,(%rsi)","origenes":[{"linea":3,"columna":5,"lineaFinal":3,"columnaFinal":17}]},
+{"texto":"   c:\tb8 01 00 00 00       \tmov    $0x1,%eax","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":19}]},
+{"texto":"  11:\tc3                   \tret","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":19}]}
+]}
+]}

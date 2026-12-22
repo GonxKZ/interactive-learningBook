@@ -12,8 +12,7 @@
   "notas": [
     {
       "capa": "x86-o2",
-      "de": "int saldo = 100;",
-      "contiene": "100",
+      "contiene": "$100",
       "texto": "El valor 100 va directo al registro de retorno, sin reservar sitio en la pila ni conservar el nombre saldo."
     },
     {

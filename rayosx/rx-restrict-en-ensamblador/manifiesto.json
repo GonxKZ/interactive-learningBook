@@ -11,7 +11,7 @@
     {
       "capa": "x86-o2",
       "de": "v[i] += *n;",
-      "contiene": "[rsi]",
+      "contiene": "(%rsi)",
       "texto": "Está dentro del bucle, así que `*n` se vuelve a leer en cada vuelta. La suma anterior podría haberlo cambiado."
     },
     {

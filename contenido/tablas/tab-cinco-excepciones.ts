@@ -14,7 +14,8 @@ const tabla: TablaExplicada = {
       nombre: 'Excepción 0, división imposible',
       causa:
         'El resultado no se puede escribir en el registro. Entre 0 no hay resultado, y en algún otro caso sale un número que no cabe.',
-      cuando: 'Al ejecutar `div` o `idiv`, que dividen enteros. Una división con decimales no la provoca nunca.',
+      cuando:
+        'Al ejecutar `div` o `idiv`, que dividen enteros. Una división con decimales no la provoca nunca.',
       despues: [
         'El procesador deja los registros como estaban, apunta la dirección de la división y entra en el núcleo por la puerta 0.',
         'Linux manda la señal 8, `SIGFPE`, con el motivo y con la dirección de la instrucción.',
@@ -272,7 +273,8 @@ const tabla: TablaExplicada = {
         },
         {
           con: 'division',
-          explicacion: 'Repetir la instrucción solo sirve si antes se ha arreglado el motivo, y aquí se puede.',
+          explicacion:
+            'Repetir la instrucción solo sirve si antes se ha arreglado el motivo, y aquí se puede.',
         },
       ],
       citas: [{ recurso: SDM, lugar: '«Event 14» y fig. 7-11, págs. 7-47 a 7-50' }],

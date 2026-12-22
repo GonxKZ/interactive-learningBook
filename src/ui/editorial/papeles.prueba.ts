@@ -24,7 +24,9 @@ const escrita =
 
 describe('textoDe', () => {
   it('quita las etiquetas, junta los espacios y lee las entidades', () => {
-    expect(textoDe('<code>a &lt; b</code>\n  &amp;&nbsp;c &#8722;1 &#x41; &quot;x&quot;')).toBe('a < b & c −1 A "x"');
+    expect(textoDe('<code>a &lt; b</code>\n  &amp;&nbsp;c &#8722;1 &#x41; &quot;x&quot;')).toBe(
+      'a < b & c −1 A "x"',
+    );
   });
 
   it('una entidad que no conoce la deja como está', () => {

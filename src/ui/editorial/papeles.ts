@@ -38,7 +38,9 @@ const celdasDe = (fila: string): readonly string[] =>
 export function leerTabla(html: string): TablaImpresa {
   return {
     cabeceras: celdasDe(CABEZA.exec(html)?.[0] ?? ''),
-    rotulos: [...(CUERPO.exec(html)?.[0] ?? '').matchAll(FILA)].map(([, , dentro]) => celdasDe(dentro ?? '')[0] ?? ''),
+    rotulos: [...(CUERPO.exec(html)?.[0] ?? '').matchAll(FILA)].map(
+      ([, , dentro]) => celdasDe(dentro ?? '')[0] ?? '',
+    ),
   };
 }
 
@@ -47,7 +49,10 @@ const idDePapel = (tabla: TablaExplicada, fila: FilaExplicada, columna: number):
   `${tabla.id}--${fila.id}${columna === 0 ? '' : `--${columna}`}`;
 
 /** Dónde está el papel de cada clave: «cli» y «cli/Quién lo impide». */
-export function idsDePapeles(tabla: TablaExplicada, { cabeceras }: TablaImpresa): ReadonlyMap<string, string> {
+export function idsDePapeles(
+  tabla: TablaExplicada,
+  { cabeceras }: TablaImpresa,
+): ReadonlyMap<string, string> {
   return new Map(
     tabla.filas.flatMap((fila) => [
       [fila.id, idDePapel(tabla, fila, 0)] as const,

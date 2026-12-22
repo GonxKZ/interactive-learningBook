@@ -34,7 +34,8 @@ const memoria: TablaExplicada = {
     {
       id: 'dinamica',
       rotulo: 'Lo que devuelve `malloc`',
-      causa: 'El programa pide un trozo y se queda con su dirección. Nadie más sabe cuándo deja de hacer falta.',
+      causa:
+        'El programa pide un trozo y se queda con su dirección. Nadie más sabe cuándo deja de hacer falta.',
       cuando: 'Cuando se llama a `free`, una sola vez.',
       casos: [
         { cuando: 'Se llama dos veces', pasa: 'Puede romperse la lista de trozos libres.', visto: null },

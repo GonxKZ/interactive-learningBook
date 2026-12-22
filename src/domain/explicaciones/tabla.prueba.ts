@@ -10,7 +10,12 @@ const explicacion = (con: string): Explicacion => ({
   citas: [],
 });
 const celda = (columna: string, con: string): CeldaExplicada => ({ columna, ...explicacion(con) });
-const fila = (id: string, rotulo: string, con: string, celdas?: readonly CeldaExplicada[]): FilaExplicada => ({
+const fila = (
+  id: string,
+  rotulo: string,
+  con: string,
+  celdas?: readonly CeldaExplicada[],
+): FilaExplicada => ({
   id,
   rotulo,
   ...explicacion(con),
@@ -23,10 +28,7 @@ const impresa: TablaImpresa = {
 };
 const buena: TablaExplicada = {
   id: 'tab-quien-decide',
-  filas: [
-    fila('c', 'C, con `free`', 'java', [celda('Cuándo', 'java')]),
-    fila('java', 'Java', 'c/Cuándo'),
-  ],
+  filas: [fila('c', 'C, con `free`', 'java', [celda('Cuándo', 'java')]), fila('java', 'Java', 'c/Cuándo')],
 };
 
 const defectos = (...filas: TablaExplicada['filas']): readonly string[] =>
@@ -109,7 +111,11 @@ describe('defectosDeTabla', () => {
 
   it('dos filas con el mismo nombre se dicen una vez', () => {
     expect(
-      defectos(fila('c', 'C, con `free`', 'java'), fila('c', 'C, con `free`', 'java'), fila('c', 'Java', 'java')),
+      defectos(
+        fila('c', 'C, con `free`', 'java'),
+        fila('c', 'C, con `free`', 'java'),
+        fila('c', 'Java', 'java'),
+      ),
     ).toEqual([
       '«c» está explicada dos veces',
       ...Array.from({ length: 3 }, () => '«c» se relaciona con «java», que no se explica'),

@@ -233,7 +233,8 @@ const tabla: TablaExplicada = {
         },
         {
           con: 'llamada',
-          explicacion: 'Suele ser la que despierta al programa que se quedó esperando dentro de una petición.',
+          explicacion:
+            'Suele ser la que despierta al programa que se quedó esperando dentro de una petición.',
         },
         {
           con: 'interrupcion/Cuándo llega',

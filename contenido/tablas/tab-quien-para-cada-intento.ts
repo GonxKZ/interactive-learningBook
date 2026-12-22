@@ -62,7 +62,8 @@ const tabla: TablaExplicada = {
           columna: 'Lo que ve el programa',
           causa:
             'El procesador ha dicho «13, protección general». El núcleo tiene que convertirlo en una de sus señales y usa la misma que para una dirección mala, `SIGSEGV`. Por eso el mensaje habla de una violación de segmento y aquí nadie ha tocado la memoria.',
-          cuando: 'Cuando el núcleo no tiene otra respuesta para esa instrucción y el programa no atiende la señal.',
+          cuando:
+            'Cuando el núcleo no tiene otra respuesta para esa instrucción y el programa no atiende la señal.',
           casos: [
             {
               cuando: 'No la atiende',
@@ -333,7 +334,8 @@ const tabla: TablaExplicada = {
           columna: 'Lo que ve el programa',
           causa:
             'El núcleo contesta −13. La biblioteca de C mira si la respuesta es negativa, guarda el 13 en `errno` y le devuelve al programa un −1.',
-          cuando: 'En cada petición que sale mal, sea cual sea. El número cambia y el −1 es siempre el mismo.',
+          cuando:
+            'En cada petición que sale mal, sea cual sea. El número cambia y el −1 es siempre el mismo.',
           casos: [
             {
               cuando: 'No tiene permiso',

@@ -18,7 +18,12 @@ const cajaDe = (elemento: Element): Caja => {
 
 /** Lo que se ve de la página del libro o, si la tabla no está en un libro, de la ventana. */
 function hojaDe(figura: Element): Caja {
-  const ventana = { izquierda: 0, arriba: 0, derecha: document.documentElement.clientWidth, abajo: window.innerHeight };
+  const ventana = {
+    izquierda: 0,
+    arriba: 0,
+    derecha: document.documentElement.clientWidth,
+    abajo: window.innerHeight,
+  };
   const libro = figura.closest('[data-libro]');
   if (libro === null) return ventana;
   const caja = cajaDe(libro);
@@ -48,7 +53,8 @@ export function montarPapeles(figura: HTMLElement): (() => void) | null {
     const celda = celdaDe(papel);
     const fila = celda?.closest('tr');
     const marco = celda?.closest('.ed-comparativa-marco');
-    if (celda === null || fila === null || fila === undefined || marco === null || marco === undefined) return;
+    if (celda === null || fila === null || fila === undefined || marco === null || marco === undefined)
+      return;
     const hoja = hojaDe(figura);
     // La tabla puede ser más ancha que su marco: el papel sale a lo ancho de lo que se ve.
     const { izquierda, derecha } = cajaDe(marco);
@@ -83,7 +89,9 @@ export function montarPapeles(figura: HTMLElement): (() => void) | null {
   };
 
   const abrir = (papel: HTMLElement) => {
-    const boton = figura.querySelector<HTMLButtonElement>(`.ed-toca[popovertarget="${CSS.escape(papel.id)}"]`);
+    const boton = figura.querySelector<HTMLButtonElement>(
+      `.ed-toca[popovertarget="${CSS.escape(papel.id)}"]`,
+    );
     cerrar();
     papel.showPopover(boton === null ? {} : { source: boton });
     situar(papel);
@@ -111,11 +119,13 @@ export function montarPapeles(figura: HTMLElement): (() => void) | null {
       const objetivo = evento.target instanceof Element ? evento.target : null;
       const boton = objetivo?.closest<HTMLElement>('[popovertarget]');
       const dentro = objetivo?.closest('.ed-papel');
-      if (evento.button !== 0 || (boton === null && (dentro !== null || objetivo?.closest('a') !== null))) return;
+      if (evento.button !== 0 || (boton === null && (dentro !== null || objetivo?.closest('a') !== null)))
+        return;
       // Quien está seleccionando texto de la tabla no quiere abrir nada.
       if (boton === null && document.getSelection()?.isCollapsed === false) return;
       const papel = papelDe(
-        boton?.getAttribute('popovertarget') ?? objetivo?.closest<HTMLElement>('[data-papel]')?.dataset['papel'],
+        boton?.getAttribute('popovertarget') ??
+          objetivo?.closest<HTMLElement>('[data-papel]')?.dataset['papel'],
       );
       if (papel === undefined) return;
       evento.preventDefault();

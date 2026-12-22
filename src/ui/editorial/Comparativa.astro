@@ -47,7 +47,9 @@ const columnas = primeraFila.match(/<t[hd]\b/giu)?.length ?? 0;
       </button>
     )}
     <div class="ed-comparativa-marco" role="region" aria-label={titulo} tabindex="0" set:html={tabla} />
-    {papeles.map((papel) => <Papel papel={papel} papeles={papeles} ids={ids} />)}
+    {papeles.map((papel) => (
+      <Papel papel={papel} papeles={papeles} ids={ids} />
+    ))}
   </figure>
 </ed-comparativa>
 

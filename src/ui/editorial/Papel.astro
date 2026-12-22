@@ -51,7 +51,9 @@ const relaciones = explicacion.relaciones.flatMap(({ con, explicacion: porque })
   </p>
   {explicacion.despues !== undefined && (
     <>
-      <p class="ed-papel-entrada"><b>Qué pasa después.</b></p>
+      <p class="ed-papel-entrada">
+        <b>Qué pasa después.</b>
+      </p>
       <ol>
         {explicacion.despues.map((paso) => (
           <li>
@@ -67,7 +69,9 @@ const relaciones = explicacion.relaciones.flatMap(({ con, explicacion: porque })
       <Marcado texto={explicacion.sinEllo} nombrar={nombrar} abre />
     </p>
   )}
-  <p class="ed-papel-entrada"><b>Los casos.</b></p>
+  <p class="ed-papel-entrada">
+    <b>Los casos.</b>
+  </p>
   <dl class="ed-papel-casos">
     {explicacion.casos.map(({ cuando, pasa, visto }) => (
       <div>
@@ -81,13 +85,16 @@ const relaciones = explicacion.relaciones.flatMap(({ con, explicacion: porque })
       </div>
     ))}
   </dl>
-  <p class="ed-papel-entrada"><b>Con qué se relaciona.</b></p>
+  <p class="ed-papel-entrada">
+    <b>Con qué se relaciona.</b>
+  </p>
   <ul>
     {relaciones.map((relacion) => (
       <li>
         <button type="button" class="ed-papel-enlace" popovertarget={relacion.id}>
           <Marcado texto={relacion.nombre} nombrar={nombrar} />
-        </button>. <Marcado texto={relacion.porque} nombrar={nombrar} abre />
+        </button>
+        . <Marcado texto={relacion.porque} nombrar={nombrar} abre />
       </li>
     ))}
   </ul>

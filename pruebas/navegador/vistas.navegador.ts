@@ -181,11 +181,12 @@ for (const mesa of dibujadas) {
 
   test(`${mesa}: el dibujo cabe en su página y no cambia de alto`, async ({ page }) => {
     const { origen, pagina } = await dibujar(mesa);
+    const defectos: string[] = [];
     for (const caja of PAGINAS) {
       await abrirComoPagina(page, `${origen}${pagina}`, caja);
-      expect(await page.evaluate(dibujosFueraDePagina), `página de ${caja.ancho} × ${caja.alto} px`).toEqual(
-        [],
-      );
+      const suyos = await page.evaluate(dibujosFueraDePagina);
+      defectos.push(...suyos.map((defecto) => `página de ${caja.ancho} × ${caja.alto} px · ${defecto}`));
     }
+    expect(defectos).toEqual([]);
   });
 }

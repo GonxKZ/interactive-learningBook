@@ -673,7 +673,7 @@
     "campo": "rationale",
     "clase": "contenido",
     "dice": "Punteros coloreados y compactacion concurrente -> ZGC Generacional y Project Valhalla",
-    "debeDecir": "Pauseless introdujo las barreras de lectura que dejan mover objetos sin parar el programa, y ZGC las usa.",
+    "debeDecir": "Pauseless abrió el camino de mover objetos sin parar el programa, vigilando cada lectura de un puntero, y ZGC trabaja así.",
     "motivo": "La tesis de Yang lo dice de Pauseless, C4, Shenandoah y ZGC: «It is important to acknowledge Pauseless for pioneering this technique». Project Valhalla trata de otra cosa.",
     "fuentes": ["09-2024-yang-temperature-aware-gc-thesis-with-zgc"]
   },
@@ -709,9 +709,12 @@
     "campo": "rationale",
     "clase": "contenido",
     "dice": "El equipo de Self (Chambers/Holzle/Ungar) traslada compilacion adaptativa a HotSpot",
-    "debeDecir": "HotSpot deshace el código optimizado cuando deja de valer con la técnica que Hölzle, Chambers y Ungar publicaron para Self.",
-    "motivo": "Paleczny, Vick y Click citan ese trabajo de 1992 al explicar la desoptimización. No dicen que el equipo de Self trasladara la compilación adaptativa a HotSpot.",
-    "fuentes": ["09-2001-paleczny-vick-click-java-hotspot-server-compiler"]
+    "debeDecir": "Cuando el código optimizado deja de valer, HotSpot lo deshace con la técnica de Hölzle, Chambers y Ungar, tres de los autores de la implementación de Self.",
+    "motivo": "Paleczny, Vick y Click citan ese trabajo de 1992 al explicar la desoptimización. No dicen que el equipo de Self trasladara la compilación adaptativa a HotSpot. Que los tres trabajaron en Self consta en la bibliografía de la tesis de Bolz.",
+    "fuentes": [
+      "09-2001-paleczny-vick-click-java-hotspot-server-compiler",
+      "05-2012-bolz-meta-tracing-jit-rpython-thesis"
+    ]
   },
   {
     "id": "e-095",

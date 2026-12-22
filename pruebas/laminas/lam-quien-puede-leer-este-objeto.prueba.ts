@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import lamina from '#contenido/laminas/lam-quien-puede-leer-este-objeto/lamina.ts';
 import {
   caminoDe,
-  INICIAL,
+  estadoDelPaso,
+  REPOSO,
   LECTORES,
   montaje,
   PASO,
@@ -14,7 +15,8 @@ import { encimadas, letrasQueSeSalen, piezasDibujadas } from './solidos.ts';
 
 const NORMAS = ['c', 'cpp'] as const;
 const ESTADOS: readonly Estado[] = NORMAS.flatMap((norma) => [
-  { ...INICIAL, norma },
+  { ...REPOSO, norma, sinLista: true },
+  { ...REPOSO, norma },
   ...LECTORES.flatMap((lector) => [0, 0.5, 1].map((llegada) => ({ norma, lector, llegada }))),
 ]);
 
@@ -37,7 +39,7 @@ describe('el montaje del objeto y la lista', () => {
   });
 
   it('la hoja que está de pie no tapa ni los bytes ni la etiqueta', () => {
-    const dibujo = montaje(INICIAL);
+    const dibujo = montaje(REPOSO);
     const ojo = ojoDe(dibujo);
     const hoja = dibujo.solidos.find(({ id }) => id === 'lista-c');
     if (hoja?.forma !== 'hoja') throw new Error('Falta la hoja');
@@ -83,7 +85,7 @@ describe('el montaje del objeto y la lista', () => {
   });
 
   it('al separar las piezas no se mueve nada que tenga un hilo atado', () => {
-    const atados = montaje(INICIAL).solidos.filter(
+    const atados = montaje(REPOSO).solidos.filter(
       ({ id, pieza, forma }) =>
         id === 'bandeja' ||
         id === 'lista-c' ||
@@ -91,6 +93,34 @@ describe('el montaje del objeto y la lista', () => {
     );
     expect(atados).toHaveLength(LECTORES.length + 3);
     expect(atados.filter((solido) => 'aparte' in solido)).toEqual([]);
+  });
+});
+
+describe('cada paso enseña lo que cuenta', () => {
+  it('antes de poner la lista, las dos hojas están tumbadas y no hay hilos en el aire', () => {
+    for (const paso of [0, 1, 2]) {
+      const { solidos } = montaje(estadoDelPaso('desmontar', paso));
+      const hojas = solidos.filter(({ id }) => id === 'lista-c' || id === 'lista-cpp');
+      expect(hojas.map((hoja) => ('giro' in hoja ? hoja.giro : null))).toEqual([
+        [0, 0, 0],
+        [0, 0, 0],
+      ]);
+      expect(new Set(hojas.map(({ en }) => en[1])).size).toBe(2);
+      expect(solidos.filter(({ id }) => id.startsWith('hilo-lee-'))).toEqual([]);
+    }
+  });
+
+  it('`unsigned` llega al objeto y `float` se queda delante del cartón', () => {
+    expect(estadoDelPaso('como-unsigned', 3)).toEqual({ norma: 'c', lector: 'lee-unsigned', llegada: 1 });
+    expect(PASO['lee-unsigned'].c).not.toBeNull();
+    expect(estadoDelPaso('como-float', 2)).toEqual({ norma: 'c', lector: 'lee-float', llegada: 1 });
+    expect(PASO['lee-float'].c).toBeNull();
+  });
+
+  it('un recorrido o un paso que no existen son un error', () => {
+    expect(() => estadoDelPaso('otro', 0)).toThrow(RangeError);
+    for (const { id, pasos } of lamina.recorridos)
+      expect(() => estadoDelPaso(id, pasos.length)).toThrow(RangeError);
   });
 });
 

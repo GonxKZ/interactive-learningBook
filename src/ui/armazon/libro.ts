@@ -25,6 +25,7 @@ import { canal } from './canal.ts';
 import { llevarElTabulador } from './foco.ts';
 import { seguirElPuntero } from './gesto.ts';
 import type { QueHacer } from './gesto.ts';
+import { ponerEnSuPliego } from '../libro/en-su-pliego.ts';
 import { levantarHoja } from './hoja.ts';
 import type { HojaEnElAire } from './hoja.ts';
 import { atenderMandos } from './mandos.ts';
@@ -122,6 +123,7 @@ export function abrirLibro(libro: HTMLElement): void {
     hojas = getComputedStyle(libro).getPropertyValue('--hojas').trim() === '2' ? 2 : 1;
     ancho = paginas.clientWidth / hojas;
     alto = paginas.clientHeight;
+    ponerEnSuPliego(paginas, ancho, hojas);
     total = cuantasPaginas(paginas.scrollWidth, ancho);
     libro.style.setProperty('--pliegos', String(Math.ceil(total / hojas)));
     bloques = medirBloques(paginas, ancho);

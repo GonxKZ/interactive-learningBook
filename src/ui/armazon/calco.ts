@@ -23,7 +23,12 @@ export function medirBloques(paginas: HTMLElement, anchoDeHoja: number): readonl
     const trozos = [...elemento.getClientRects()].filter(({ width, height }) => width > 0 && height > 0);
     const primero = trozos[0];
     if (primero === undefined) return [];
-    const suyas = trozos.map(({ left }) => paginaDe(left));
+    // Una lámina de lado a lado del libro está en dos páginas, aunque sea un solo trozo.
+    const doble = elemento.dataset['caja'] === 'doble';
+    const suyas = trozos.flatMap(({ left, right }) => [
+      paginaDe(left),
+      ...(doble ? [paginaDe(right - 1)] : []),
+    ]);
     return [
       {
         elemento,

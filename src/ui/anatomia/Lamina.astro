@@ -7,12 +7,20 @@
  * con un aviso.
  */
 import { alcanceDe } from '../editorial/alcance.ts';
+import EnElCapitulo from '../libro/EnElCapitulo.astro';
+import { levantadaDe } from '../libro/guiones.ts';
 import EnObras from '../texto/EnObras.astro';
 import dibujoCss from '../dibujo/dibujo.css?inline';
 import laminaCss from './lamina.css?inline';
 import { LaminaViva } from './LaminaViva.tsx';
 import { defectosAlNombrar, explicarDefectos } from './previstas.ts';
-import { laminaCompuesta, laminasConDatos, nombresDePiezas, planDeLasLaminas } from './registro.ts';
+import {
+  datosDeLamina,
+  laminaCompuesta,
+  laminasConDatos,
+  nombresDePiezas,
+  planDeLasLaminas,
+} from './registro.ts';
 
 /** Evita repetir las hojas de dibujo y lámina si una página lleva varias láminas. */
 const conEstilos = new WeakSet<Request>();
@@ -36,7 +44,9 @@ if (defectos.length > 0) {
   if (alcance === null) throw new Error(await explicarDefectos(defectos, Astro.url.pathname, plan));
   for (const defecto of defectos) alcance.anotar(defecto);
 }
-const compuesta = laminasConDatos().has(id) ? laminaCompuesta(id) : null;
+/** Dentro de un capítulo, la que tiene guion se levanta del papel. En su propia página sigue siendo la de siempre. */
+const levantada = modo === 'incrustada' && laminasConDatos().has(id) ? levantadaDe(id) : null;
+const compuesta = levantada === null && laminasConDatos().has(id) ? laminaCompuesta(id) : null;
 const primeraEnPagina = compuesta !== null && !conEstilos.has(Astro.request);
 if (primeraEnPagina) conEstilos.add(Astro.request);
 const estilosBase = `${dibujoCss}\n${laminaCss}`;
@@ -45,7 +55,9 @@ const estilos = compuesta?.estampa?.estilos ?? '';
 
 {primeraEnPagina && <style is:inline set:html={estilosBase}></style>}
 {estilos !== '' && <style is:inline set:html={estilos}></style>}
-{compuesta === null ? (
+{levantada !== null ? (
+  <EnElCapitulo lamina={datosDeLamina(id)} levantada={levantada} pieza={pieza} recorrido={recorrido} />
+) : compuesta === null ? (
   <EnObras frase="Aquí irá una lámina que todavía se está dibujando." data-lamina={id} />
 ) : (
   <>

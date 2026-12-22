@@ -1,0 +1,49 @@
+---
+/**
+ * Una lámina que se levanta, dentro de un capítulo. La primera vez que se nombra ocupa un pliego entero. Las demás
+ * veces es una línea que pasa la hoja hasta ella y enseña la pieza o el caso del que se habla.
+ */
+import type { Lamina } from '#dominio/anatomia/lamina.ts';
+import { numerar } from './guiones.ts';
+import type { Levantada } from './guiones.ts';
+import Levantable from './Levantable.astro';
+import './pliego.css';
+
+interface Props {
+  readonly lamina: Lamina;
+  readonly levantada: Levantada;
+  readonly pieza?: string | undefined;
+  readonly recorrido?: string | undefined;
+}
+
+const { lamina, levantada, pieza, recorrido } = Astro.props;
+const { guion, relatos } = levantada;
+
+const { numero, primera } = numerar(Astro.request, lamina.id);
+const caso = lamina.recorridos.find(({ id }) => id === recorrido && guion.casos[id] !== undefined);
+const cual = lamina.piezas.find(({ id }) => id === (pieza ?? guion.paradas[0]?.pieza));
+---
+
+{primera ? (
+  <>
+    <Levantable
+      lamina={lamina}
+      guion={guion}
+      numero={numero}
+      {...(relatos === undefined ? {} : { relatos: relatos.RELATOS, obras: relatos.OBRAS })}
+    />
+    <div class="otra-mitad" aria-hidden="true"></div>
+  </>
+) : (
+  <p class="a-la-lamina">
+    {caso !== undefined ? (
+      <a href={`#${lamina.id}-${caso.id}`} data-caso={caso.id} data-de-lamina={lamina.id}>
+        <b>Lámina {numero}.</b> {caso.titulo}
+      </a>
+    ) : (
+      <a href={`#${lamina.id}-${cual?.id ?? ''}`} data-senala={cual?.id} data-de-lamina={lamina.id}>
+        <b>Lámina {numero}.</b> {cual?.nombre}
+      </a>
+    )}
+  </p>
+)}

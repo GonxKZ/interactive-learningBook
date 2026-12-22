@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { estadosDeEscena } from './_pruebas/escena.ts';
+import { contestar, estadosDeEscena } from './_pruebas/escena.ts';
 import { mesaDelPlanificador } from './instrumento.ts';
 import type { Estado } from './planificador.ts';
 
@@ -185,5 +185,118 @@ describe('lo que se lee al señalar cada pieza', () => {
       partes: ['tarea-3'],
     });
     expect(motor.examinar(apartada, 'tarea-3')).toMatchObject({ valor: 'suspendida', relaciones: [] });
+  });
+});
+
+describe('las preguntas de las escenas', () => {
+  const finales = (escena: string) => estadosDeEscena(escena).map((estados) => estados.at(-1));
+
+  it('el dibujo de la pantalla acaba en el 25', () => {
+    const [bucle, prioridades] = finales('superbucle');
+    const { opcion, explicacion } = contestar('superbucle', bucle, prioridades);
+    expect(opcion).toBe('En el 25');
+    expect(explicacion).toMatch(/^Con el superbucle acaba en el 21 y con prioridades, en el 25\. /u);
+  });
+
+  it('acabaría en el 21 si el motor no le quitara el procesador, y en ninguno si no diera tiempo', () => {
+    const [bucle] = finales('superbucle');
+    expect(contestar('superbucle', bucle, bucle).opcion).toBe('En el 21, como con el superbucle');
+    const [, prioridades] = estadosDeEscena('superbucle');
+    const pronto = prioridades.find(({ ahora }) => ahora === 10);
+    const { opcion, explicacion } = contestar('superbucle', pronto, pronto);
+    expect(opcion).toBe('No termina, porque empieza de nuevo cada vez que se lo quitan');
+    expect(explicacion).toContain('en el horizonte y con prioridades, en el horizonte.');
+  });
+
+  it('cuenta los 20 ms justos aunque la pantalla siga corriendo después', () => {
+    const [bucle] = finales('superbucle');
+    if (bucle === undefined) throw new Error('la escena no tiene final');
+    const con = (diario: readonly (readonly [tarea: number, desde: number, hasta: number])[]): Estado => ({
+      ...bucle,
+      diario: diario.map(([tarea, desde, hasta], reparto) => ({ tarea, desde, hasta, reparto })),
+    });
+    const seguido = con([
+      [1, 0, 12],
+      [0, 12, 20],
+      [1, 20, 40],
+    ]);
+    expect(contestar('superbucle', seguido, seguido).explicacion).toContain('acaba en el 28 y');
+    const corto = con([
+      [1, 0, 12],
+      [0, 12, 40],
+      [1, 40, 47],
+    ]);
+    expect(contestar('superbucle', corto, corto).explicacion).toContain('acaba en el horizonte y');
+  });
+
+  it('sin turnos corre una de las tres', () => {
+    const [turnos, sin] = finales('turnos');
+    const { opcion, explicacion } = contestar('turnos', turnos, sin);
+    expect(opcion).toBe('Una');
+    expect(explicacion).toMatch(/^Con turnos han corrido (\d+), \1, \1 ms\. Sin ellos, \d+, 0, 0\. /u);
+    expect(contestar('turnos', sin, turnos).opcion).toBe('Las tres, a otro ritmo');
+  });
+
+  it('el motor no da ni un paso si «calcula» está por encima', () => {
+    const [encima, debajo] = finales('inanicion');
+    const { opcion, explicacion } = contestar('inanicion', encima, debajo);
+    expect(opcion).toBe('Ninguno');
+    expect(explicacion).toMatch(/^Le han tocado 5 y ha dado 0\. /u);
+  });
+
+  it('los daría todos o alguno si «calcula» estuviera por debajo', () => {
+    const [, debajo] = estadosDeEscena('inanicion');
+    const alDia = debajo.findLast(({ tareas }) => tareas[1]?.vencidas.length === 0);
+    const atrasado = debajo.find(({ tareas }) => tareas[1]?.hechas === 1 && tareas[1].vencidas.length === 1);
+    expect(contestar('inanicion', alDia, alDia).opcion).toBe('Todos, aunque tarde');
+    expect(contestar('inanicion', atrasado, atrasado).opcion).toBe(
+      'Alguno, cuando el planificador le haga un hueco',
+    );
+  });
+});
+
+describe('cada escena llama a sus tareas por su nombre', () => {
+  it.each([
+    ['superbucle', ['motor', 'pantalla']],
+    ['turnos', ['filtra', 'comprime', 'cifra']],
+    ['inanicion', ['calcula', 'motor', 'pantalla']],
+    ['libre', ['motor', 'sensor', 'pantalla']],
+  ])('%s', (escena, nombres) => {
+    for (const [inicio] of estadosDeEscena(escena)) {
+      expect(inicio?.tareas.map(({ nombre }) => nombre)).toEqual(nombres);
+    }
+  });
+});
+
+describe('las reglas que se vigilan pueden romperse', () => {
+  const [una, cuentas, urgente] = motor.invariantes;
+  const [, estados] = estadosDeEscena('superbucle');
+  const corriendo = estados.find(({ actual, diario }) => actual === 1 && diario.length > 1);
+  if (una === undefined || cuentas === undefined || urgente === undefined || corriendo === undefined) {
+    throw new Error('faltan reglas o la pantalla no corre');
+  }
+  const primera = (cambio: Partial<Estado['tareas'][number]>): Estado => ({
+    ...corriendo,
+    tareas: corriendo.tareas.map((tarea, i) => (i === 0 ? { ...tarea, ...cambio } : tarea)),
+  });
+
+  it('se cumplen mientras nadie toca nada', () => {
+    expect([una, cuentas, urgente].every(({ seCumple }) => seCumple(corriendo))).toBe(true);
+  });
+
+  it('no pueden correr dos tareas, ni una que nadie ha elegido', () => {
+    expect(una.seCumple(primera({ estado: 'en-ejecucion' }))).toBe(false);
+    expect(una.seCumple({ ...corriendo, actual: null })).toBe(false);
+  });
+
+  it('no se puede perder ni inventar tiempo', () => {
+    expect(cuentas.seCumple(primera({ corrido: 99 }))).toBe(false);
+    expect(cuentas.seCumple({ ...corriendo, ahora: corriendo.ahora + 1 })).toBe(false);
+  });
+
+  it('no puede esperar una más urgente que la que acaba de correr', () => {
+    expect(urgente.seCumple(primera({ estado: 'lista', desde: 0 }))).toBe(false);
+    expect(urgente.seCumple(primera({ estado: 'lista', desde: corriendo.ahora }))).toBe(true);
+    expect(urgente.seCumple(primera({ estado: 'lista', desde: 0, prioridad: 1 }))).toBe(true);
   });
 });

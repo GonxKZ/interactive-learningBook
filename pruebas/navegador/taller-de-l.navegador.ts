@@ -207,19 +207,21 @@ test('una regla que falla dice cuántas partículas se han quedado quietas y por
   await expect(taller(page).locator('.tl-avisos')).toContainText('200 partículas se han quedado quietas');
 });
 
-test('cabe en todos los anchos y no tiene fallos de accesibilidad en ningún tema', async ({ page }) => {
+test('cabe en todos los anchos', async ({ page }) => {
   for (const ancho of [320, 390, 768, 1024, 1440]) {
     await abrir(page, ancho);
     const sobra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(sobra, `a ${ancho} px`).toBeLessThanOrEqual(0);
   }
-  for (const colorScheme of ['light', 'dark'] as const) {
+});
+
+for (const colorScheme of ['light', 'dark'] as const)
+  test(`no tiene fallos de accesibilidad en el tema ${colorScheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
     await abrir(page);
     const { violations } = await new AxeBuilder({ page }).include('estratos-taller').analyze();
     expect(violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)])).toEqual([]);
-  }
-});
+  });
 
 test('sin JavaScript y en papel quedan el programa, el grabado y lo que da el trozo elegido', async ({
   browser,

@@ -1,5 +1,5 @@
 /** Lo que hacen igual todas las tablas cuando se llenan: pedir otra, pasar las claves y soltar la vieja. */
-import type { GrabadoraDeTabla } from './hechos.ts';
+import type { ClaveMudada, GrabadoraDeTabla } from './hechos.ts';
 import {
   CAPACIDAD_MAXIMA,
   bytesDeTabla,
@@ -23,7 +23,7 @@ export interface Traslado {
     nueva: Tabla,
     desde: number,
     hasta: number,
-  ) => readonly number[];
+  ) => readonly ClaveMudada[];
 }
 
 /**
@@ -36,17 +36,18 @@ export function crecer(g: GrabadoraDeTabla, forma: Forma, { tanda, limpiar, muda
   const bastaLimpiar = 2 * (n + 1) <= maximoDe(forma, antes);
   const capacidad = bastaLimpiar ? antes : Math.min(CAPACIDAD_MAXIMA, 2 * antes);
   const bytes = bytesDeTabla(forma, capacidad);
+  const que = forma.estrategia === 'listas' ? 'cubos' : 'casillas';
   const tabla = tablaEn(forma, capacidad, reservar(g, bytes));
   limpiar(g, tabla);
   g.ponerCabecera({ tabla, vieja, libres: maximoDe(forma, capacidad) });
-  g.paso({ tipo: 'pide-tabla', antes, capacidad, bytes, n });
+  g.paso({ tipo: 'pide-tabla', que, antes, capacidad, bytes, n });
   for (let desde = 0; desde < antes; desde += tanda) {
     const hasta = Math.min(antes, desde + tanda);
     const claves = mudar(g, vieja, tabla, desde, hasta);
     g.ponerCabecera({ libres: g.cabecera().libres - claves.length });
-    g.paso({ tipo: 'muda', desde, hasta: hasta - 1, claves });
+    g.paso({ tipo: 'muda', que, desde, hasta: hasta - 1, claves });
   }
   devolver(g, principioDe(vieja));
   g.ponerCabecera({ vieja: null });
-  g.paso({ tipo: 'suelta-vieja', capacidad: antes });
+  g.paso({ tipo: 'suelta-vieja', que, capacidad: antes });
 }

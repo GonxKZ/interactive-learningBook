@@ -1,5 +1,5 @@
 /** La tabla con listas: un array de punteros y, de cada uno, una lista de nodos pedidos con `malloc`. */
-import type { GrabadoraDeTabla, Manera } from './hechos.ts';
+import type { ClaveMudada, GrabadoraDeTabla, Manera } from './hechos.ts';
 import { crecer } from './mudanza.ts';
 import type { Traslado } from './mudanza.ts';
 import {
@@ -52,7 +52,7 @@ const traslado = (forma: Forma): Traslado => ({
   },
   // Los nodos no se mueven: se descuelgan de un cubo y se cuelgan de otro.
   mudar: (g, vieja, nueva, desde, hasta) => {
-    const claves: number[] = [];
+    const claves: ClaveMudada[] = [];
     for (let cubo = desde; cubo < hasta; cubo += 1) {
       let nodo = g.leer(direccionDeCasilla(vieja, cubo), CASILLA);
       while (nodo !== NINGUNO) {
@@ -61,7 +61,7 @@ const traslado = (forma: Forma): Traslado => ({
         const destino = direccionDeCasilla(nueva, sitioDe(forma, nueva, clave));
         g.escribir(nodo, CASILLA, g.leer(destino, CASILLA));
         g.escribir(destino, CASILLA, nodo);
-        claves.push(clave);
+        claves.push({ clave, nodo });
         nodo = siguiente;
       }
     }

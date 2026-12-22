@@ -85,6 +85,7 @@ export async function grabar({ fuente, generados, simbolos }: Programa): Promise
       return direccion;
     };
     const [empieza, acaba] = [buscar('marca_empieza'), buscar('marca_acaba')];
+    const [pausa, sigue] = [buscar('marca_pausa'), buscar('marca_sigue')];
 
     // De cada diez líneas de la traza, ocho son instrucciones: se quitan antes de que lleguen aquí. La
     // traza va por el descriptor 9 para que no se mezcle con lo que escribe el programa.
@@ -100,6 +101,7 @@ export async function grabar({ fuente, generados, simbolos }: Programa): Promise
     );
     const operaciones: AccesoGrabado[][] = [];
     let actual: AccesoGrabado[] | null = null;
+    let enPausa = false;
     let salida = '';
     proceso.stdout.setEncoding('utf8').on('data', (trozo: string) => {
       salida += trozo;
@@ -117,7 +119,9 @@ export async function grabar({ fuente, generados, simbolos }: Programa): Promise
         if (actual === null) throw new Error('Hay una marca de final sin su principio.');
         operaciones.push(actual);
         actual = null;
-      } else if (actual !== null) {
+      } else if (acceso.direccion === pausa || acceso.direccion === sigue) {
+        enPausa = acceso.direccion === pausa;
+      } else if (actual !== null && !enPausa) {
         if (letra !== 'S') actual.push({ tipo: 'lectura', ...acceso });
         if (letra !== 'L') actual.push({ tipo: 'escritura', ...acceso });
       }

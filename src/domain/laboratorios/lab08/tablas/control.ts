@@ -2,7 +2,7 @@
  * La tabla con bytes de control: por cada casilla hay un byte que dice si está vacía y, si no, guarda siete
  * bits de la huella de su clave. Las casillas se miran de dieciséis en dieciséis con una instrucción.
  */
-import type { GrabadoraDeTabla, Manera } from './hechos.ts';
+import type { ClaveMudada, GrabadoraDeTabla, Manera } from './hechos.ts';
 import { crecer } from './mudanza.ts';
 import type { Traslado } from './mudanza.ts';
 import {
@@ -110,12 +110,12 @@ const traslado = (forma: Forma): Traslado => ({
       );
   },
   mudar: (g, vieja, nueva, desde) => {
-    const claves: number[] = [];
+    const claves: ClaveMudada[] = [];
     for (const [orden, control] of leerGrupo(g, forma.deUnVistazo, vieja, desde / GRUPO).entries()) {
       if (control >= CONTROL_VACIA) continue;
       const clave = g.leer(direccionDeCasilla(vieja, desde + orden), CASILLA);
       escribir(g, forma, nueva, buscarHueco(g, forma, nueva, clave).casilla, clave);
-      claves.push(clave);
+      claves.push({ clave, nodo: null });
     }
     return claves;
   },
@@ -131,8 +131,7 @@ export const control: Manera = {
       crecer(g, forma, traslado(forma));
       const { tabla } = g.cabecera();
       donde = buscarHueco(g, forma, tabla, clave);
-      const desde = sitioDe(forma, tabla, clave) * GRUPO;
-      g.paso({ tipo: 'busca-hueco', clave, desde, hasta: donde.casilla });
+      g.paso({ tipo: 'busca-hueco', clave, casilla: donde.casilla, conControl: true });
     }
     const { tabla, n, libres } = g.cabecera();
     const { casilla, control: antes } = donde;
@@ -151,7 +150,7 @@ export const control: Manera = {
     const queda = hayVacia || forma.borrado === 'a-lo-bruto' ? 'vacia' : 'lapida';
     g.escribir(direccionDeControl(tabla, casilla), 1, queda === 'vacia' ? CONTROL_VACIA : CONTROL_LAPIDA);
     g.ponerCabecera({ n: n - 1, libres: queda === 'vacia' ? libres + 1 : libres });
-    g.paso({ tipo: 'borra', clave, casilla, queda });
+    g.paso({ tipo: 'borra', clave, casilla, queda, nadiePasa: hayVacia });
     return true;
   },
 };

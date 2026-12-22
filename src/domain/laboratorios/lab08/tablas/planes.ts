@@ -47,7 +47,8 @@ export function planear(estado: EstadoDeTabla, { tipo, clave }: Operacion): Plan
   return { pasos: g.pasos(), resultado };
 }
 
-export const aplicarPaso = (estado: EstadoDeTabla, paso: Paso): EstadoDeTabla => aplicarGrabados(estado, [paso]);
+export const aplicarPaso = (estado: EstadoDeTabla, paso: Paso): EstadoDeTabla =>
+  aplicarGrabados(estado, [paso]);
 
 export const aplicarPlan = (estado: EstadoDeTabla, { pasos }: Plan): EstadoDeTabla =>
   aplicarGrabados(estado, pasos);
@@ -55,3 +56,12 @@ export const aplicarPlan = (estado: EstadoDeTabla, { pasos }: Plan): EstadoDeTab
 /** Dónde se encuentra una clave al buscarla: su casilla, la dirección de su nodo o `null`. */
 export const dondeSeEncuentra = (estado: EstadoDeTabla, clave: number): number | null =>
   MANERAS[estado.forma.estrategia].buscar(crearGrabadora<Hecho, Cabecera>(estado), estado.forma, clave);
+
+/** La dirección de memoria en la que está una clave, o `null` si no se encuentra. */
+export function direccionDe(estado: EstadoDeTabla, clave: number): number | null {
+  const lugar = dondeSeEncuentra(estado, clave);
+  if (lugar === null) return null;
+  return estado.forma.estrategia === 'listas'
+    ? lugar + CLAVE_DE_NODO
+    : direccionDeCasilla(estado.cabecera.tabla, lugar);
+}

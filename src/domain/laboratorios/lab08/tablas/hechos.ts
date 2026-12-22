@@ -11,6 +11,15 @@ export type FinDeSondeo =
   | 'mas-cerca'
   | 'sigue';
 
+/** Lo que hay en el array de la tabla: las propias claves o el principio de una lista. */
+export type Sitios = 'casillas' | 'cubos';
+
+export interface ClaveMudada {
+  readonly clave: number;
+  /** La dirección de su nodo, que no cambia, o `null` si la clave se copia de una casilla a otra. */
+  readonly nodo: number | null;
+}
+
 export type Hecho =
   | { readonly tipo: 'mira-cubo'; readonly clave: number; readonly cubo: number; readonly nodo: number }
   | {
@@ -70,6 +79,8 @@ export type Hecho =
       readonly clave: number;
       readonly casilla: number;
       readonly queda: 'vacia' | 'lapida';
+      /** Si se sabe que ninguna búsqueda pasa por la casilla para llegar más lejos. */
+      readonly nadiePasa: boolean;
     }
   | {
       readonly tipo: 'mira-grupo';
@@ -91,6 +102,7 @@ export type Hecho =
     }
   | {
       readonly tipo: 'pide-tabla';
+      readonly que: Sitios;
       readonly antes: number;
       readonly capacidad: number;
       readonly bytes: number;
@@ -98,13 +110,19 @@ export type Hecho =
     }
   | {
       readonly tipo: 'muda';
+      readonly que: Sitios;
       readonly desde: number;
       readonly hasta: number;
-      readonly claves: readonly number[];
+      readonly claves: readonly ClaveMudada[];
     }
-  | { readonly tipo: 'suelta-vieja'; readonly capacidad: number }
+  | { readonly tipo: 'suelta-vieja'; readonly que: Sitios; readonly capacidad: number }
   /** En la tabla recién mudada, la clave que esperaba busca su primera casilla libre. */
-  | { readonly tipo: 'busca-hueco'; readonly clave: number; readonly desde: number; readonly hasta: number };
+  | {
+      readonly tipo: 'busca-hueco';
+      readonly clave: number;
+      readonly casilla: number;
+      readonly conControl: boolean;
+    };
 
 export type Paso = PasoGrabado<Hecho, Cabecera>;
 export type GrabadoraDeTabla = Grabadora<Hecho, Cabecera>;

@@ -1,0 +1,49 @@
+/** La mesa `lab08/tablas`: cuatro maneras de guardar claves según su huella. */
+import { registrar } from '#dominio/laboratorios/nucleo/motor.ts';
+import { GUARDA } from '../comun/piezas.ts';
+import { escenarios } from './escenarios.ts';
+import { motor } from './motor.ts';
+import type { MesaDeTablas } from './tipos.ts';
+
+export const mesaDeTablas: MesaDeTablas = {
+  ficha: {
+    id: 'lab08/tablas',
+    titulo: 'Tablas hash por dentro',
+    resumen:
+      'Una tabla con listas enlazadas y tres que guardan las claves en sus propias casillas: con bytes de control, como las de Abseil, con sondeo lineal y con Robin Hood.',
+    representa: [
+      'Cada lectura y cada escritura del programa equivalente en C++, en el mismo orden y en los mismos bytes.',
+      'Dónde deja el `malloc` de glibc 2.43 los arrays y los nodos, también cuando el montón ya se ha usado.',
+      'Los bytes de control con siete bits de la huella, la comparación de dieciséis a la vez, las lápidas y el límite de siete octavos.',
+      'El crecimiento entero: la tabla nueva, el traslado de cada clave y la devolución de la vieja.',
+      'Una caché de un nivel con LRU, la del laboratorio de microarquitectura, por la que pasan todos los accesos.',
+    ],
+    omite: [
+      'Lo que tarda cada acceso, y lo que el procesador adelanta mientras espera.',
+      'Que en Abseil un grupo puede empezar en cualquier casilla. Aquí empiezan de dieciséis en dieciséis, que es como se explican mejor.',
+      'Que Abseil limpia las lápidas en el sitio si la tabla está medio vacía. Aquí se muda a otra del mismo tamaño.',
+      'Los accesos del propio asignador, y los de la cabecera de la tabla, que se supone en registros.',
+      'Una función hash resistente. La de la mesa mezcla bien, pero quien viera bastantes huellas podría averiguar la semilla. Para eso están funciones como SipHash.',
+    ],
+    matices: [GUARDA],
+    fuentes: [
+      {
+        recurso: 'abseil-2026-swisstables',
+        lugar: '«Metadata Layout», «Metadata Information» y «Metadata Lookup»',
+      },
+      {
+        recurso: 'abseil-2026-containers',
+        lugar: 'apartados sobre `flat_hash_map` y la estabilidad de los punteros',
+      },
+      {
+        recurso: 'mehlhorn-sanders-2007-toolbox',
+        lugar: '§4.3, borrado con marcas y borrado que cierra el hueco',
+      },
+      { recurso: 'celis-1986-robin-hood', lugar: 'capítulos sobre inserción y búsqueda' },
+    ],
+  },
+  motor,
+  escenarios,
+};
+
+export default registrar(mesaDeTablas);

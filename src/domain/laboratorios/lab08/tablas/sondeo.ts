@@ -3,7 +3,7 @@
  * siguiente: el sondeo lineal de toda la vida y el de Robin Hood, que le quita el sitio a quien esté más
  * cerca del suyo.
  */
-import type { FinDeSondeo, GrabadoraDeTabla, Manera } from './hechos.ts';
+import type { ClaveMudada, FinDeSondeo, GrabadoraDeTabla, Manera } from './hechos.ts';
 import { crecer } from './mudanza.ts';
 import type { Traslado } from './mudanza.ts';
 import { CASILLA, LAPIDA, VACIA, direccionDeCasilla, distancia, sitioDe } from './modelo.ts';
@@ -106,12 +106,12 @@ const traslado = (forma: Forma): Traslado => ({
     for (let casilla = 0; casilla < tabla.capacidad; casilla += 1) escribe(g, tabla, casilla, VACIA);
   },
   mudar: (g, vieja, nueva, desde, hasta) => {
-    const claves: number[] = [];
+    const claves: ClaveMudada[] = [];
     for (let casilla = desde; casilla < hasta; casilla += 1) {
       const clave = lee(g, vieja, casilla);
       if (clave >= LAPIDA) continue;
       colocar(g, forma, nueva, clave, buscarHueco(g, forma, nueva, clave));
-      claves.push(clave);
+      claves.push({ clave, nodo: null });
     }
     return claves;
   },
@@ -155,7 +155,7 @@ export const sondeo: Manera = {
       crecer(g, forma, traslado(forma));
       const { tabla } = g.cabecera();
       donde = buscarHueco(g, forma, tabla, clave);
-      g.paso({ tipo: 'busca-hueco', clave, desde: sitioDe(forma, tabla, clave), hasta: donde.casilla });
+      g.paso({ tipo: 'busca-hueco', clave, casilla: donde.casilla, conControl: false });
     }
     const { tabla, n, libres } = g.cabecera();
     if (donde.contenido === LAPIDA) {
@@ -197,7 +197,7 @@ export const sondeo: Manera = {
     escribe(g, tabla, casilla, conLapida ? LAPIDA : VACIA);
     // Una marca sigue ocupando sitio: las búsquedas tienen que pasar por encima.
     g.ponerCabecera({ n: n - 1, libres: conLapida ? libres : libres + 1 });
-    g.paso({ tipo: 'borra', clave, casilla, queda: conLapida ? 'lapida' : 'vacia' });
+    g.paso({ tipo: 'borra', clave, casilla, queda: conLapida ? 'lapida' : 'vacia', nadiePasa: false });
     return true;
   },
 };

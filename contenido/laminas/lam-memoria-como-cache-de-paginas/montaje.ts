@@ -245,17 +245,25 @@ const QUIETOS: readonly Solido[] = [
   hilo('hilo-del-asesino', 'asesino', [17.7, 0.2, 6.5], alExtremo('libres', 'viejo', 0.9), 1.2, 0.95),
 ];
 
-const hoja = (numero: number, guarda: Pagina, pieza: string, en: V3, tenida: boolean): Solido => ({
+/** La de archivo es blanca y la anónima, parda. Las del proceso que va a morir se ponen negras. */
+const hoja = (numero: number, guarda: Pagina, pieza: string, en: V3, condenada: boolean): Solido => ({
   id: `hoja-${String(numero)}`,
   pieza,
   forma: 'caja',
   en,
-  mide: [2.2, 0.14, 2.2],
-  material: 'papel',
-  tono: tenida ? -0.8 : guarda === 'archivo' ? 0.3 : -0.2,
+  mide: [2.3, 0.14, 2.3],
+  material: condenada ? 'resina' : 'papel',
+  tono: condenada ? 0 : guarda === 'archivo' ? 0.3 : -0.45,
   aparte: [0, 1.6, 0],
   turno: 0.35,
-  impresos: [{ texto: guarda === 'archivo' ? 'archivo' : 'anónima', en: [0, 0], cuerpo: 0.5 }],
+  impresos: [
+    {
+      texto: guarda === 'archivo' ? 'archivo' : 'anónima',
+      en: [0, 0],
+      cuerpo: 0.52,
+      ...(condenada ? { tinta: 'claro' as const } : {}),
+    },
+  ],
 });
 
 function solidosDe(estado: Estado): readonly Solido[] {
@@ -293,7 +301,10 @@ function solidosDe(estado: Estado): readonly Solido[] {
     : enLaMemoria;
 }
 
-/** La luz entera en la pieza de la que se habla, y un rastro en las que ya han salido. */
+/**
+ * La luz entera en la pieza de la que se habla, y un rastro en las que ya han salido. La llevan los sitios y no las
+ * hojas que hay en ellos: una hoja encendida sobre un disco encendido no se ve.
+ */
 function luces({ recorrido, paso }: Estado): ReadonlyMap<string, number> {
   const pasos = lamina.recorridos.find(({ id }) => id === recorrido)?.pasos ?? [];
   const recorridas = paso === null ? [] : pasos.slice(0, paso + 1);
@@ -303,7 +314,8 @@ function luces({ recorrido, paso }: Estado): ReadonlyMap<string, number> {
 export function montaje(estado: Estado): Montaje {
   const luz = luces(estado);
   const conLuz = (solido: Solido): Solido => {
-    const cuanta = solido.pieza === undefined ? undefined : luz.get(solido.pieza);
+    const esHoja = solido.id.startsWith('hoja-');
+    const cuanta = solido.pieza === undefined || esHoja ? undefined : luz.get(solido.pieza);
     return cuanta === undefined ? solido : { ...solido, luz: cuanta };
   };
   return {

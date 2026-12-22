@@ -57,12 +57,19 @@ describe('el montaje de la memoria', () => {
     expect(solidos.filter(({ luz }) => luz !== undefined)).toEqual([]);
   });
 
-  it.each(ESTADOS.slice(1))('la pieza del paso lleva toda la luz: %o', ({ recorrido, paso }) => {
-    const pieza = pasosDe(recorrido)[paso ?? 0]?.pieza;
-    const suyos = montaje({ recorrido, paso }).solidos.filter((solido) => solido.pieza === pieza);
-    expect(suyos.length).toBeGreaterThan(0);
-    expect(suyos.every(({ luz }) => luz === 1)).toBe(true);
-  });
+  it.each(ESTADOS.slice(1))(
+    'el sitio del paso lleva toda la luz, y sus hojas ninguna: %o',
+    ({ recorrido, paso }) => {
+      const pieza = pasosDe(recorrido)[paso ?? 0]?.pieza;
+      const suyos = montaje({ recorrido, paso }).solidos.filter((solido) => solido.pieza === pieza);
+      const [hojas, sitios] = [true, false].map((si) =>
+        suyos.filter(({ id }) => id.startsWith('hoja-') === si),
+      );
+      expect(sitios?.length).toBeGreaterThan(0);
+      expect(sitios?.every(({ luz }) => luz === 1)).toBe(true);
+      expect(hojas?.every(({ luz }) => luz === undefined)).toBe(true);
+    },
+  );
 
   it('la hoja de archivo se tira, la anónima va al intercambio y los dos marcos vuelven a la reserva', () => {
     const estado = (paso: number): Estado => ({ recorrido: 'falta-un-marco', paso });
@@ -90,5 +97,7 @@ describe('el montaje de la memoria', () => {
     const estado = (paso: number): Estado => ({ recorrido: 'no-queda-nada', paso });
     expect([0, 1, 2, 3].map((paso) => vacios(estado(paso)))).toEqual([0, 0, 0, DEL_QUE_MUERE.length]);
     expect(marcosDe(estado(0)).every(({ guarda }) => guarda === 'anonima')).toBe(true);
+    const negras = montaje(estado(2)).solidos.filter(({ material }) => material === 'resina');
+    expect(negras.map(({ id }) => id)).toEqual(DEL_QUE_MUERE.map((numero) => `hoja-${String(numero)}`));
   });
 });

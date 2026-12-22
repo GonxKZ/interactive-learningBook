@@ -68,13 +68,13 @@ const CAMBIAN: readonly (readonly [lugar: RegExp, arreglo: string])[] = [
   [/^docs\.kernel\.org|^kernel\.org\/doc\/html(?!\/v\d)/u, 'está en «www.kernel.org/doc/html/v6.18/»'],
   [/^arxiv\.org\/(?:abs|pdf|html)\/(?!.*v\d+$)/u, 'acaba en la versión, como «1812.07527v3»'],
   [
-    // Una rama se mueve, aunque se llame «3.15» o «v20.x». Una etiqueta de versión o un commit, no.
-    /^(?:github\.com\/[^/]+\/[^/]+\/(?:blob|tree|raw)|raw\.githubusercontent\.com\/[^/]+\/[^/]+)\/(?!(?:refs\/tags\/[^/]+|(?![^/]*\.x(?:\/|$))(?:v\d+(?:\.\d+)+[^/]*|[^/]*\d\.\d+\.\d[^/]*)|[0-9a-f]{40})(?:\/|$))/u,
-    'lleva una etiqueta de versión o un commit, como «blob/v3.15.3/»',
+    // Por el nombre, una rama («3.15», «v0.10») no se distingue de una etiqueta. Con «refs/tags/», sí.
+    /^(?:github\.com\/[^/]+\/[^/]+\/(?:blob|tree|raw)|raw\.githubusercontent\.com\/[^/]+\/[^/]+)\/(?!(?:refs\/tags\/[^/]+|[0-9a-f]{40})(?:\/|$))/u,
+    'lleva «refs/tags/» y la etiqueta, como «blob/refs/tags/v3.15.3/», o el commit entero',
   ],
   [
     /^github\.com\/[^/]+\/[^/]+(?:\/wiki(?:\/.*)?)?$/u,
-    'es la de un archivo con su etiqueta de versión o su commit, como «blob/v3.15.3/»',
+    'es la de un archivo con su etiqueta, como «blob/refs/tags/v3.15.3/», o con el commit entero',
   ],
   [
     /^(?:[a-z.-]+\.)?(?:cppreference\.com|wikipedia\.org)\/(?!.*[?&]oldid=\d)/u,

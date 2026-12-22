@@ -12,7 +12,7 @@
   "subtopics": ["cpython", "changelog"],
   "level": "referencia",
   "language": "en",
-  "canonical_url": "https://github.com/python/cpython/blob/v3.15.0a1/Misc/NEWS.d/3.15.0a1.rst",
+  "canonical_url": "https://github.com/python/cpython/blob/refs/tags/v3.15.0a1/Misc/NEWS.d/3.15.0a1.rst",
   "access_group": "official_spec_or_docs",
   "access_type": "official_open_source",
   "license": "PSF License Version 2",

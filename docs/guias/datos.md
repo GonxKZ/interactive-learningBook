@@ -164,7 +164,7 @@ El archivo se llama como la obra. Lleva los campos del catálogo que tienen sent
 | `opened` | El día en que la abriste. Los datos se copian de su portada, no de un buscador |
 | `chapters` | Los capítulos que la piden |
 
-- **La dirección no puede cambiar de contenido.** La documentación de Python lleva su versión entera (`/release/3.15.3/`, y no `/3/` ni `/3.15/`), la de Linux está en `www.kernel.org/doc/html/v6.18/`, un artículo de arXiv acaba en `v3` y un archivo de GitHub va con su etiqueta o su commit. `latest`, `stable`, `main`, las ramas, Wikipedia y cppreference sin enlace permanente no se admiten.
+- **La dirección no puede cambiar de contenido.** La documentación de Python lleva su versión entera (`/release/3.15.3/`, y no `/3/` ni `/3.15/`), la de Linux está en `www.kernel.org/doc/html/v6.18/`, un artículo de arXiv acaba en `v3` y un archivo de GitHub va con su etiqueta (`blob/refs/tags/v3.15.3/`) o con el commit entero: `blob/v3.15.3/` no vale, porque una rama puede llamarse así. `latest`, `stable`, `main`, las ramas, Wikipedia y cppreference sin enlace permanente no se admiten.
 - **La licencia se comprueba en la propia obra**, y `license` dice cuál es.
 - **`first_year`** es el año de la primera edición si la obra lo dice. Si no, el de esta.
 - **Alguien la tiene que citar.** `pnpm contenido:comprobar` falla si los capítulos de `chapters` están escritos y nadie la cita. Mientras alguno esté sin escribir, la obra queda a la espera.

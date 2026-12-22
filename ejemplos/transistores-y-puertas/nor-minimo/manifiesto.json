@@ -1,0 +1,14 @@
+{
+  "id": "transistores-y-puertas/nor-minimo",
+  "titulo": "La misma búsqueda con puertas NOR",
+  "archivos": ["minimo.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra minimo.c -o minimo && ./minimo",
+      "espera": { "clase": "exito", "salida": { "contiene": "con 5 NOR: 56700 circuitos, 32 hacen la O exclusiva" } }
+    }
+  ],
+  "determinista": true
+}

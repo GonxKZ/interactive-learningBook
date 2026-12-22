@@ -4,7 +4,7 @@
 
 enum { LARGO = 32, VUELTAS = 2000, TANDAS = 2000 };
 
-// region deprisa
+// region: deprisa
 [[gnu::noinline]] static bool iguales_deprisa(const unsigned char *a, const unsigned char *b) {
     for (int i = 0; i < LARGO; i++)
         if (a[i] != b[i]) return false;     // en cuanto uno falla, ya lo sabe
@@ -12,7 +12,7 @@ enum { LARGO = 32, VUELTAS = 2000, TANDAS = 2000 };
 }
 // endregion
 
-// region siempre
+// region: siempre
 [[gnu::noinline]] static bool iguales_siempre(const unsigned char *a, const unsigned char *b) {
     unsigned char distintos = 0;
     for (int i = 0; i < LARGO; i++)

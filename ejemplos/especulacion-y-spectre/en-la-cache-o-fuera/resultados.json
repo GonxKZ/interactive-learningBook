@@ -1,16 +1,16 @@
 {
   "id": "especulacion-y-spectre/en-la-cache-o-fuera",
-  "huella": "c5f5fab06ad688fe487ada0aea8bdd2d4bc93c7f09e0451971ffbb11aa25b6d5",
+  "huella": "62fc6ffd0c03b8f359dedc21997b84e9e38f7ce40c63c4ac0da9b8e4002d01d0",
   "huellas": {
     "manifiesto": "dd605214bcd776076e823cdaae0b9262d4135d50051602cc00f23a6bfc4d8a6c",
     "archivos": [
       {
         "nombre": "huella.c",
-        "huella": "d36d1e1a75b1d1944304da3be807f9a17396e41fcc9cd40d46dbee3065bf4b38"
+        "huella": "aa76268c1f287d588bf5526bb4839c7f2be3cf72584da9309fd13367fbdf2202"
       }
     ]
   },
-  "ejecutado": "2026-12-22T04:50:03.082Z",
+  "ejecutado": "2026-12-22T05:29:01.818Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -22,7 +22,7 @@
       "orden": "gcc -std=gnu23 -Wall -Wextra -O2 huella.c -o huella && ./huella",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "en la caché         mediana  200, nueve de cada diez entre 160 y 240\nrecién expulsada    mediana  920, nueve de cada diez entre 680 y 1360\n",
+      "salida": "en la caché         mediana  200, nueve de cada diez entre 160 y 240\nrecién expulsada    mediana  880, nueve de cada diez entre 640 y 1800\n",
       "errores": ""
     }
   ]

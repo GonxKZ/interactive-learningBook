@@ -1,6 +1,6 @@
 {
   "id": "especulacion-y-spectre/lo-que-cuesta-la-barrera",
-  "huella": "c9383d077aa25bb9333802dfbf28d31f0aef40328bbea7a8ad1daf50a6526db2",
+  "huella": "c23a8b2cb33dfefededef8ea61403fc363f508f57bc78fdb2521492474c1dc82",
   "huellas": {
     "manifiesto": "b2816d97fe6fbdd76b9f1be31edfe629db17b904c50e08a6caea1645295b346c",
     "archivos": [
@@ -10,7 +10,7 @@
       },
       {
         "nombre": "leer.c",
-        "huella": "e4c3b94a66f9748f7af5ced56b3183c401776ccbade32d667d659a0efcdd65a7"
+        "huella": "966816911d57c9a5697285de6196e6f2d51b1b24e13e563231eca55e16e67e43"
       },
       {
         "nombre": "medir.c",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-22T04:50:07.400Z",
+  "ejecutado": "2026-12-22T05:29:06.373Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -30,7 +30,7 @@
       "orden": "gcc -std=gnu23 -Wall -Wextra -O2 medir.c leer.c -o medir && ./medir",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "solo el if:           1.6 ciclos por lectura\nif y máscara:         3.3 ciclos por lectura\nif y lfence:         23.0 ciclos por lectura\n",
+      "salida": "solo el if:           1.6 ciclos por lectura\nif y máscara:         3.3 ciclos por lectura\nif y lfence:         23.1 ciclos por lectura\n",
       "errores": ""
     }
   ]

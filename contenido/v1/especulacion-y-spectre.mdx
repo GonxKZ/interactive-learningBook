@@ -19,7 +19,7 @@ El programa cronometra una lectura de cada casilla, y repite todo mil una veces.
 
 <Salida ejemplo="especulacion-y-spectre/la-casilla-tocada" paso="ejecutar" />
 
-La 11 tarda casi cinco veces menos que las otras quince. La habían llamado con un 11.
+La 11 tarda más de cuatro veces menos que las otras quince. La habían llamado con un 11.
 
   </Respuesta>
 </Predice>
@@ -268,7 +268,7 @@ En el ordenador del libro, con un Ryzen de 2023, sale esto:
 
 En la línea de `meltdown` pone que no le afecta. Es de AMD, así que en esta máquina las tablas de páginas no se separan y no se paga ese coste. En la de `spectre_v1` pone lo que ya conoces, barreras en unos sitios concretos y punteros saneados cuando vienen de un programa. No hay nada que activar en el procesador, porque esa variante se arregla en el código. Y en la de `spectre_v2` están las siglas de la sección anterior. IBRS está puesto, STIBP también, siempre, e IBPB se usa solo en algunos cambios de programa.
 
-La lista es más larga de lo que promete el título del capítulo. Los demás nombres son de ataques que se han ido publicando después, y la carpeta crece con las versiones de Linux. En `tsa` y en `vmscape` pone «Mitigation», así que a este procesador le afectan, y se empezó a vender cinco años después de que se conociera Spectre.
+La lista es más larga de lo que promete el título del capítulo. Los demás nombres son de ataques que se han ido publicando después, y la carpeta crece con las versiones de Linux. En `tsa` y en `vmscape` pone «Mitigation», así que a este procesador le afectan, aunque es varios años posterior a Spectre.
 
 ## Guardar el secreto hasta que haya arreglo
 
@@ -314,7 +314,7 @@ La otra columna es de esta versión, que mira todas las letras aunque ya sepa la
 
 <Codigo ejemplo="especulacion-y-spectre/comparar-a-ciegas" archivo="comparar.c" region="siempre" />
 
-Hace más trabajo del necesario, y ahí está la gracia. A esta manera de programar se la llama **en tiempo constante**. No quiere decir que tarde siempre lo mismo hasta el último nanosegundo, porque la máquina tiene su propio ruido. Quiere decir que ni los saltos ni las direcciones que se leen dependen del secreto. Las bibliotecas de cifrado se escriben así, y no hay que hacerlo a mano. Ya traen su función de comparar.
+Hace más trabajo del necesario, y ahí está la gracia. A esta manera de programar se la llama **en tiempo constante**. No quiere decir que tarde siempre lo mismo hasta el último nanosegundo, porque la máquina tiene su propio ruido. Quiere decir que ni los saltos ni las direcciones que se leen dependen del secreto. Las bibliotecas de cifrado procuran cumplirlo, y muchas traen ya su función de comparar. Mejor usar esa que escribir otra.
 
 Para el resto de programas, el tiempo de una operación no es un secreto, y sería absurdo renunciar a que vaya deprisa. La pregunta que queda es quién está mirando y qué puede deducir.
 
@@ -432,4 +432,4 @@ También se puede mover la clave a otro proceso. Es la solución más cara de es
 
 ## Una memoria que se acuerda
 
-En todo el capítulo hemos usado la caché como si fuera una luz que se enciende al leer. Hemos dicho que guarda líneas, que hay varias, que se llenan y que lo que no cabe se va, y no hemos explicado nada de eso. Una lectura que encuentra su dato allí tarda casi cinco veces menos que una que no. Merece más que un cronómetro. Por qué hace falta y cómo decide qué guarda es el asunto de <C id="cache">El muro de memoria</C>.
+En todo el capítulo hemos usado la caché como si fuera una luz que se enciende al leer. Hemos dicho que guarda líneas, que hay varias, que se llenan y que lo que no cabe se va, y no hemos explicado nada de eso. Una lectura que encuentra su dato allí tarda más de cuatro veces menos que una que no. Merece más que un cronómetro. Por qué hace falta y cómo decide qué guarda es el asunto de <C id="cache">El muro de memoria</C>.

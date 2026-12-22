@@ -1,7 +1,7 @@
 #include "leer.h"
 #include <x86intrin.h>
 
-// region comprobar
+// region: comprobar
 long sumar_comprobando(const long *tabla, size_t tam, const size_t *indices, size_t n) {
     long suma = 0;
     for (size_t i = 0; i < n; i++) {
@@ -12,7 +12,7 @@ long sumar_comprobando(const long *tabla, size_t tam, const size_t *indices, siz
 }
 // endregion
 
-// region barrera
+// region: barrera
 long sumar_con_barrera(const long *tabla, size_t tam, const size_t *indices, size_t n) {
     long suma = 0;
     for (size_t i = 0; i < n; i++) {
@@ -26,7 +26,7 @@ long sumar_con_barrera(const long *tabla, size_t tam, const size_t *indices, siz
 }
 // endregion
 
-// region mascara
+// region: mascara
 // Todo unos si x < tam y todo ceros si no. Sale de una resta, sin ningún salto.
 static inline size_t mascara(size_t x, size_t tam) {
     size_t m;

@@ -8,7 +8,7 @@ enum { CASILLAS = 16, SEPARACION = 4096, REPETICIONES = 1001 };
 
 alignas(4096) static volatile unsigned char tablero[CASILLAS * SEPARACION];
 
-// region apuntar
+// region: apuntar
 [[gnu::noinline]] static void apuntar(unsigned numero) {
     (void)tablero[numero * SEPARACION];     // no devuelve nada ni escribe nada
 }
@@ -55,7 +55,7 @@ int main(void) {
     uint64_t umbral = calibrar();
     static uint64_t t[CASILLAS][REPETICIONES];
 
-    // region averiguar
+    // region: averiguar
     for (int r = 0; r < REPETICIONES; r++)
         for (unsigned n = 0; n < CASILLAS; n++) {
             for (unsigned c = 0; c < CASILLAS; c++) echar(c);

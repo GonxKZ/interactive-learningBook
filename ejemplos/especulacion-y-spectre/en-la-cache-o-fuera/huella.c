@@ -7,7 +7,7 @@ enum { MEDIDAS = 10001 };
 
 alignas(64) static volatile unsigned char linea[64];    // una línea de caché entera, y es nuestra
 
-// region reloj
+// region: reloj
 static uint64_t cronometrar(const volatile unsigned char *p) {
     unsigned nucleo;
     _mm_mfence();                       // espera a que acabe todo lo anterior
@@ -33,7 +33,7 @@ static void resumir(const char *nombre, uint64_t *t) {
 
 int main(void) {
     static uint64_t dentro[MEDIDAS], fuera[MEDIDAS];
-    // region medir
+    // region: medir
     for (int i = 0; i < MEDIDAS; i++) {
         (void)*linea;                   // la leemos, y se queda en la caché
         dentro[i] = cronometrar(linea);

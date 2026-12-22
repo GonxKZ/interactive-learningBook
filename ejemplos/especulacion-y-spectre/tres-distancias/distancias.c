@@ -11,7 +11,7 @@ alignas(4096) static unsigned char cadena[ESLABONES * SEPARACION];
 
 static void *volatile *eslabon(int i) { return (void *volatile *)&cadena[i * SEPARACION]; }
 
-// region reloj
+// region: reloj
 static uint64_t cronometrar(int cuantas) {
     unsigned nucleo;
     void *volatile *p = eslabon(0);

@@ -1,8 +1,8 @@
 {
   "id": "pedir-y-devolver-memoria/sobra",
-  "huella": "a18987e47d4f60ff907e2472ebaa960ca3649b751d103f8adcad540d4baaf338",
+  "huella": "2ecd28635df73d1ccc34886f7e2048d7287ab1f7528b5be33a9bfcd796c33662",
   "huellas": {
-    "manifiesto": "e1784d0925fb998fff4af02c436004d31833b1e3590f4190cc0990e6b8f5c807",
+    "manifiesto": "a8855ee5e579e95e3fbadfb463dbacd4b6bda3a3825af308ec3c261a40ab1b59",
     "archivos": [
       {
         "nombre": "sobra.c",
@@ -10,7 +10,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-22T00:18:27.982Z",
+  "ejecutado": "2026-12-22T08:28:43.913Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -19,7 +19,7 @@
   "pasos": [
     {
       "id": "doble",
-      "orden": "gcc -std=c23 -Wall -Wextra sobra.c -o sobra && ./sobra 2 1",
+      "orden": "gcc -std=c23 -Wall -Wextra sobra.c -o sobra && setarch -R ./sobra 2 1",
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "crece 18 veces y se muda 5\ncopias si se mudara siempre: 1048572\nal final caben 1048576\n",
@@ -27,10 +27,10 @@
     },
     {
       "id": "medio",
-      "orden": "./sobra 3 2",
+      "orden": "setarch -R ./sobra 3 2",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "crece 31 veces y se muda 5\ncopias si se mudara siempre: 2099747\nal final caben 1049869\n",
+      "salida": "crece 31 veces y se muda 6\ncopias si se mudara siempre: 2099747\nal final caben 1049869\n",
       "errores": ""
     }
   ]

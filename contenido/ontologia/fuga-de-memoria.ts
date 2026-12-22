@@ -14,7 +14,7 @@ export default definirTermino({
   falsosAmigos: [],
   lenguajes: {
     c: {
-      como: 'Un puntero que se pierde sin haber llamado a `free`. Las más frecuentes están en las salidas por error de una función.',
+      como: 'Un puntero que se pierde sin haber llamado a `free`. Las que más cuesta encontrar están en las salidas por error de una función.',
       codigo: 'p = realloc(p, n);   /* si falla, p es nulo y lo de antes se ha perdido */',
     },
     cpp: {

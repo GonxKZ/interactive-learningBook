@@ -156,7 +156,10 @@ describe('de estructura', () => {
     const cita = (en: string) =>
       dibujar('en-linea/F', { locals, props: { id: '04-especificacion-2024-wg14-c23-n3220', en } });
     expect(await cita('§3.9, `-Wall`')).toContain('data-lugar="§3.9, -Wall"');
-    expect(await cita('§3.9, `-Wall`')).toContain('[1, §3.9, <code>-Wall</code>]');
+    // El código corto va envuelto para que no se parta entre dos renglones.
+    expect(await cita('§3.9, `-Wall`')).toContain(
+      '[1, §3.9, <span class="entero"><code>-Wall</code></span>]',
+    );
     // Lo que se copia de la obra puede llevar signos que no son marcas.
     expect(await cita('p. 17, [K65]')).toContain('[1, p. 17, [K65]]');
   });

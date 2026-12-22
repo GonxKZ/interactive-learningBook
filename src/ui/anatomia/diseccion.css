@@ -151,10 +151,11 @@
 
   /* — Las llaves del margen —————————————————————————————————————————————————————————————————— */
 
-  /* Va dentro de su pieza y mide lo que ella, se partan las líneas que se partan. Queda por debajo de las letras. */
+  /* Va dentro de su pieza y mide lo que ella, se partan las líneas que se partan. Queda por debajo de las letras,
+     y la de dentro por encima de la de fuera, para que se toque ella. */
   .llave {
     position: absolute;
-    z-index: -1;
+    z-index: calc(var(--nivel) - 9);
     inset-block: 0;
     inset-inline: calc(var(--nivel) * 1.25rem - var(--margen-de-llaves)) 0;
     border-radius: var(--radio);

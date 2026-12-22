@@ -1,0 +1,41 @@
+{
+  "id": "isa-y-microarquitectura/quince-bytes",
+  "huella": "798b4e8be35c3440b57f658ecafb5ddca3adaa8cdc78958c0093b3aec3a56e14",
+  "huellas": {
+    "manifiesto": "be64543cc6eac9e99c1ae9d3298999d8d64cc07e087488421707cc15cd1d56e1",
+    "archivos": [
+      {
+        "nombre": "quince.s",
+        "huella": "9bd45bcf1cba8ffc5809829f2ecaa034de2543bdec8af322602ccbc7a927b253"
+      },
+      {
+        "nombre": "dieciseis.s",
+        "huella": "4229e062db0bff1bc7cb96e7182deff6c29ee184769a09fca214422422a831de"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:53:04.760Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "quince",
+      "orden": "gcc -nostdlib -static quince.s -o quince && ./quince",
+      "codigoDeSalida": 42,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "dieciseis",
+      "orden": "gcc -nostdlib -static dieciseis.s -o dieciseis && ./dieciseis",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    }
+  ]
+}

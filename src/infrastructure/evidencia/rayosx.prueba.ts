@@ -2,7 +2,9 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { leerRayosX, revisarRayosX } from './rayosx.ts';
+import type { RayosX } from '#dominio/evidencia/evidencia.ts';
+import { abrirEvidencia, EvidenciaInservible } from './evidencia.ts';
+import { buscarRayosX, leerRayosX, revisarRayosX } from './rayosx.ts';
 
 let raiz = '';
 const escribir = async (ruta: string, contenido: string): Promise<void> => {
@@ -27,10 +29,42 @@ const manifiesto = {
   notas: [{ capa: 'o2', contiene: 'lea', de: 'a + b', texto: 'Suma sin tocar las banderas.' }],
 };
 
+/** Lo que dejaría «pnpm rayosx» con el manifiesto y el código que hay ahora en disco. */
+async function sellar(): Promise<void> {
+  const lectura = await leerRayosX(raiz, 'rx-suma', []);
+  if (!lectura.bien || lectura.carpeta.huella === null) throw new Error('los rayos X de prueba están mal');
+  const { huella } = lectura.carpeta;
+  const generado: RayosX = {
+    id: 'rx-suma',
+    huella: huella.valor,
+    huellas: huella.fuentes,
+    generado: '2026-12-22T00:00:00.000Z',
+    herramientas: { gcc: '15.2.0' },
+    capas: [
+      {
+        id: 'o2',
+        profundidad: 'ensamblador',
+        variante: 'x86-64 · GCC 15.2 · -O2',
+        gramatica: 'asm',
+        procedencia: { clase: 'generada', orden: 'gcc -O2 -S -o - suma.c' },
+        lineas: [
+          { texto: 'suma:', origenes: [{ linea: 1, columna: 1, lineaFinal: 1, columnaFinal: 23 }] },
+          {
+            texto: '\tleal\t(%rdi,%rsi), %eax',
+            origenes: [{ linea: 2, columna: 10, lineaFinal: 2, columnaFinal: 15 }],
+          },
+        ],
+      },
+    ],
+  };
+  await escribir('rayosx/rx-suma/capas.json', JSON.stringify(generado));
+}
+
 beforeEach(async () => {
   raiz = await mkdtemp(join(tmpdir(), 'estratos-rayosx-'));
   await escribir('rayosx/rx-suma/manifiesto.json', JSON.stringify(manifiesto));
   await escribir('rayosx/rx-suma/suma.c', 'int suma(int a, int b) {\n  return a + b;\n}\n');
+  await sellar();
 });
 afterEach(() => rm(raiz, { recursive: true, force: true }));
 
@@ -43,6 +77,47 @@ describe('revisar los rayos X del repositorio', () => {
     expect(await revisarRayosX(raiz)).toEqual([]);
     const lectura = await leerRayosX(raiz, 'rx-suma');
     expect(lectura.bien && lectura.carpeta.codigo).toBe('int suma(int a, int b) {\n  return a + b;\n}\n');
+  });
+
+  it('sin generar, con el código cambiado o con un capas.json roto, dice qué orden dar', async () => {
+    await escribir('rayosx/rx-suma/suma.c', '/* suma */\nint suma(int a, int b) { return a + b; }\n');
+    expect(await revisarRayosX(raiz)).toEqual([
+      'rayosx/rx-suma: capas.json es de una versión anterior (ha cambiado suma.c): vuelve a generarlo con «pnpm rayosx rx-suma»',
+    ]);
+    await escribir('rayosx/rx-suma/capas.json', '{ "id": "rx-suma" }');
+    expect(await revisarRayosX(raiz)).toEqual([
+      expect.stringMatching(/^rayosx\/rx-suma: capas\.json no se puede leer \(huella: /u),
+    ]);
+    await rm(join(raiz, 'rayosx/rx-suma/capas.json'));
+    expect(await revisarRayosX(raiz)).toEqual([
+      'rayosx/rx-suma: falta capas.json: genéralo con «pnpm rayosx rx-suma»',
+    ]);
+  });
+
+  it('corregir un texto no obliga a generar nada; cambiar una opción, sí', async () => {
+    const nuevas = manifiesto.notas.map((nota) => ({ ...nota, texto: 'Suma sin acarreo.' }));
+    await escribir(
+      'rayosx/rx-suma/manifiesto.json',
+      JSON.stringify({ ...manifiesto, titulo: 'Otra suma', notas: nuevas, explicadas: [] }),
+    );
+    expect(await revisarRayosX(raiz)).toEqual([]);
+    const capas = [{ id: 'o2', genera: 'ensamblador', opciones: '-O3' }];
+    await escribir('rayosx/rx-suma/manifiesto.json', JSON.stringify({ ...manifiesto, capas }));
+    expect(await revisarRayosX(raiz)).toEqual([
+      expect.stringContaining('ha cambiado el manifiesto en algo que afecta al resultado'),
+    ]);
+  });
+
+  it('avisa del nombre de la máquina en lo guardado', async () => {
+    expect(await revisarRayosX(raiz, ['leal'])).toEqual([
+      expect.stringContaining('capas.json guarda el nombre «leal»'),
+    ]);
+  });
+
+  it('separa los rayos X de lo que sobra', async () => {
+    await escribir('rayosx/rx-antes/manifiesto.json', '{}');
+    await escribir('rayosx/notas.txt', '');
+    expect(await buscarRayosX(raiz)).toEqual({ ids: ['rx-antes', 'rx-suma'], sueltos: ['notas.txt'] });
   });
 
   it('una clave mal escrita dice qué campo falla', async () => {
@@ -95,5 +170,23 @@ describe('revisar los rayos X del repositorio', () => {
       'rayosx/notas.txt: no es la carpeta de unos rayos X, porque le falta manifiesto.json; bórralo o escribe su manifiesto',
       'rayosx/rx-resta: no es la carpeta de unos rayos X, porque le falta manifiesto.json; bórralo o escribe su manifiesto',
     ]);
+  });
+});
+
+describe('abrir unos rayos X', () => {
+  const abrir = () => abrirEvidencia({ raiz, nombresDeLaMaquina: [] }).rayosX('rx-suma');
+
+  it('trae el código, las capas con sus notas y lo que explica el autor', async () => {
+    const { capas } = await abrir();
+    expect(capas.map(({ id }) => id)).toEqual(['fuente', 'norma', 'o2']);
+    expect(capas[2]?.lineas[1]?.nota).toBe('Suma sin tocar las banderas.');
+  });
+
+  it('se niega si algo no cuadra, y dice qué es', async () => {
+    await rm(join(raiz, 'rayosx/rx-suma/capas.json'));
+    await expect(abrir()).rejects.toThrow(EvidenciaInservible);
+    await expect(abrir()).rejects.toThrow('falta capas.json: genéralo con «pnpm rayosx rx-suma»');
+    await rm(join(raiz, 'rayosx/rx-suma'), { recursive: true });
+    await expect(abrir()).rejects.toThrow('no hay ningunos rayos X «rx-suma»');
   });
 });

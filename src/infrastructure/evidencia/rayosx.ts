@@ -1,21 +1,28 @@
 /**
- * Los rayos X del repositorio: `rayosx/<id>/manifiesto.json` y el archivo que declara. Hasta que
- * `pnpm rayosx` genere `capas.json`, se revisa lo que se puede ver sin generar nada.
+ * Los rayos X del repositorio: `rayosx/<id>/`, con su manifiesto, el archivo de la construcción y, cuando
+ * `pnpm rayosx` lo ha generado, `capas.json`.
  */
-import type { Dirent } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
+import type { Dirent } from 'node:fs';
 import { join } from 'node:path';
-import { defectosDeRayosX } from '#dominio/evidencia/rayosx.ts';
-import type { CarpetaDeRayosX } from '#dominio/evidencia/rayosx.ts';
-import { archivosDe, esFalta, leerJson } from './carpetas.ts';
-import { leerManifiestoDeRayosX } from './esquemas.ts';
+import { queSeRadiografia } from '#dominio/evidencia/huella.ts';
+import { defectosDeRadiografia } from '#dominio/evidencia/radiografia.ts';
+import type { CarpetaDeRadiografia } from '#dominio/evidencia/radiografia.ts';
+import { archivosDe, esFalta, huellaDe, leerJson, nombresDeEstaMaquina, sha256 } from './carpetas.ts';
+import { leerCapas, leerManifiestoDeRayosX } from './esquemas.ts';
 
 export type LecturaDeRayosX =
-  | { readonly bien: true; readonly carpeta: CarpetaDeRayosX }
+  | { readonly bien: true; readonly carpeta: CarpetaDeRadiografia }
   | { readonly bien: false; readonly defectos: readonly string[] };
 
-export async function leerRayosX(raiz: string, id: string): Promise<LecturaDeRayosX> {
-  const carpeta = join(raiz, 'rayosx', id);
+export const carpetaDeRayosX = (raiz: string, id: string): string => join(raiz, 'rayosx', id);
+
+export async function leerRayosX(
+  raiz: string,
+  id: string,
+  nombresDeLaMaquina: readonly string[] = nombresDeEstaMaquina(),
+): Promise<LecturaDeRayosX> {
+  const carpeta = carpetaDeRayosX(raiz, id);
   const datos = await leerJson(join(carpeta, 'manifiesto.json'));
   if (datos.estado === 'falta') {
     return { bien: false, defectos: [`no hay ningunos rayos X «${id}»: falta su manifiesto.json`] };
@@ -27,34 +34,71 @@ export async function leerRayosX(raiz: string, id: string): Promise<LecturaDeRay
   if (!leido.bien) {
     return { bien: false, defectos: [`manifiesto.json no encaja con lo esperado (${leido.motivo})`] };
   }
+  const manifiesto = leido.valor;
   const presentes = await archivosDe(carpeta);
-  const { archivo } = leido.valor;
-  const codigo = presentes.includes(archivo) ? await readFile(join(carpeta, archivo), 'utf8') : null;
-  return { bien: true, carpeta: { id, manifiesto: leido.valor, presentes, codigo } };
+  const { archivo } = manifiesto;
+  const bytes = presentes.includes(archivo) ? await readFile(join(carpeta, archivo)) : null;
+  const guardadas = await leerJson(join(carpeta, 'capas.json'));
+  const capas = ((): CarpetaDeRadiografia['capas'] => {
+    if (guardadas.estado !== 'leido') return guardadas;
+    const validas = leerCapas(guardadas.valor);
+    return validas.bien
+      ? { estado: 'leido', valor: validas.valor }
+      : { estado: 'ilegible', motivo: validas.motivo };
+  })();
+  return {
+    bien: true,
+    carpeta: {
+      id,
+      manifiesto,
+      presentes,
+      codigo: bytes === null ? null : bytes.toString('utf8'),
+      capas,
+      huella:
+        bytes === null
+          ? null
+          : huellaDe(queSeRadiografia(manifiesto), [{ nombre: archivo, huella: sha256(bytes) }]),
+      nombresDeLaMaquina,
+    },
+  };
 }
 
-/** Todo lo que está mal en los rayos X del repositorio, con la carpeta delante. */
-export async function revisarRayosX(raiz: string): Promise<readonly string[]> {
+/** Los rayos X que hay y lo que sobra en rayosx/. */
+export async function buscarRayosX(
+  raiz: string,
+): Promise<{ readonly ids: readonly string[]; readonly sueltos: readonly string[] }> {
   const base = join(raiz, 'rayosx');
   let entradas: readonly Dirent[];
   try {
     entradas = await readdir(base, { withFileTypes: true });
   } catch (error) {
-    if (esFalta(error)) return [];
+    if (esFalta(error)) return { ids: [], sueltos: [] };
     throw error;
   }
-  const problemas: string[] = [];
+  const ids: string[] = [];
+  const sueltos: string[] = [];
   for (const entrada of [...entradas].sort((una, otra) => (una.name < otra.name ? -1 : 1))) {
-    const nombre = entrada.name;
-    if (!entrada.isDirectory() || !(await archivosDe(join(base, nombre))).includes('manifiesto.json')) {
-      problemas.push(
-        `rayosx/${nombre}: no es la carpeta de unos rayos X, porque le falta manifiesto.json; bórralo o escribe su manifiesto`,
-      );
-      continue;
-    }
-    const lectura = await leerRayosX(raiz, nombre);
-    const defectos = lectura.bien ? defectosDeRayosX(lectura.carpeta) : lectura.defectos;
-    problemas.push(...defectos.map((defecto) => `rayosx/${nombre}: ${defecto}`));
+    const suya =
+      entrada.isDirectory() && (await archivosDe(join(base, entrada.name))).includes('manifiesto.json');
+    (suya ? ids : sueltos).push(entrada.name);
+  }
+  return { ids, sueltos };
+}
+
+/** Todo lo que está mal en los rayos X del repositorio, con la carpeta delante. */
+export async function revisarRayosX(
+  raiz: string,
+  nombresDeLaMaquina: readonly string[] = nombresDeEstaMaquina(),
+): Promise<readonly string[]> {
+  const { ids, sueltos } = await buscarRayosX(raiz);
+  const problemas = sueltos.map(
+    (nombre) =>
+      `rayosx/${nombre}: no es la carpeta de unos rayos X, porque le falta manifiesto.json; bórralo o escribe su manifiesto`,
+  );
+  for (const id of ids) {
+    const lectura = await leerRayosX(raiz, id, nombresDeLaMaquina);
+    const defectos = lectura.bien ? defectosDeRadiografia(lectura.carpeta) : lectura.defectos;
+    problemas.push(...defectos.map((defecto) => `rayosx/${id}: ${defecto}`));
   }
   return problemas;
 }

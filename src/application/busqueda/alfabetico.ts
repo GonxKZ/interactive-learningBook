@@ -30,9 +30,15 @@ export const LETRAS: readonly string[] = [OTROS, ...Array.from('ABCDEFGHIJKLMNÑ
 
 const enEspanol = new Intl.Collator('es', { numeric: true, ignorePunctuation: true });
 
-/** «El muro de memoria» se busca en la eme: «muro de memoria, El». */
+/**
+ * «El muro de memoria» se busca en la eme: «muro de memoria, El». Un título largo es ya una frase, y dada la
+ * vuelta no se entiende: «Un acceso es un punto en el espacio y en el tiempo» se queda como está. Con una
+ * cifra detrás del artículo, igual.
+ */
 export function paraOrdenar(titulo: string): string {
-  const partes = /^(?<articulo>El|La|Los|Las|Un|Una|Unos|Unas) (?<resto>.+)$/u.exec(titulo)?.groups;
+  const partes = /^(?<articulo>El|La|Los|Las|Un|Una|Unos|Unas) (?<resto>[^\s\d]\S*(?: \S+){0,5})$/u.exec(
+    titulo,
+  )?.groups;
   return partes === undefined ? titulo : `${partes['resto'] ?? ''}, ${partes['articulo'] ?? ''}`;
 }
 

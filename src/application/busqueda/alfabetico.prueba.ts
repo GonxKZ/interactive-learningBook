@@ -7,6 +7,18 @@ describe('dónde se busca un título', () => {
     expect(paraOrdenar('El muro de memoria')).toBe('muro de memoria, El');
     expect(paraOrdenar('La TLB por dentro')).toBe('TLB por dentro, La');
     expect(paraOrdenar('Una caché para las traducciones')).toBe('caché para las traducciones, Una');
+    expect(paraOrdenar('Las seis palabras que aún se giran')).toBe('seis palabras que aún se giran, Las');
+  });
+
+  it('no da la vuelta a una frase ni a una cifra', () => {
+    for (const titulo of [
+      'Las siete palabras que ya no se giran',
+      'Un acceso es un punto en el espacio y en el tiempo',
+      'El 6,5 en 32 bits',
+      'El',
+    ]) {
+      expect(paraOrdenar(titulo)).toBe(titulo);
+    }
     expect(paraOrdenar('línea de caché')).toBe('línea de caché');
   });
 

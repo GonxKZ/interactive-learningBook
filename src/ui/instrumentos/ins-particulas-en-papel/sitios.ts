@@ -18,19 +18,39 @@ export function filasALaVista(
   return { primera, enBlanco: caben - 1 - (t - primera) };
 }
 
-const conElla = (particulas: readonly Particula[], { x }: Particula): readonly Particula[] =>
-  particulas.filter((otra) => otra.x === x);
-
-/** A qué altura se dibuja cuando comparte casilla: la primera, en el suelo, y las demás, encima. */
-export const nivelDe = (particulas: readonly Particula[], una: Particula): number =>
-  conElla(particulas, una).findIndex(({ nombre }) => nombre === una.nombre);
-
-export const cuantasJuntas = (particulas: readonly Particula[], una: Particula): number =>
-  conElla(particulas, una).length;
-
 /** La columna de una casilla, contando desde 1 y con `margen` columnas fuera de la caja a cada lado. */
 export const columnaDe = (x: number, ancho: number, margen: number): number =>
   Math.min(ancho + 2 * margen, Math.max(1, x + 1 + margen));
+
+/** Las que se dibujan en su misma columna. Fuera de la caja hay una sola, y ahí se juntan las que van a sitios distintos. */
+const conElla = (
+  particulas: readonly Particula[],
+  { x }: Particula,
+  ancho: number,
+  margen: number,
+): readonly Particula[] => {
+  const columna = columnaDe(x, ancho, margen);
+  return particulas.filter((otra) => columnaDe(otra.x, ancho, margen) === columna);
+};
+
+/** A qué altura se dibuja cuando comparte columna: la primera, en el suelo, y las demás, encima. */
+export const nivelDe = (
+  particulas: readonly Particula[],
+  una: Particula,
+  ancho: number,
+  margen: number,
+): number => conElla(particulas, una, ancho, margen).findIndex(({ nombre }) => nombre === una.nombre);
+
+export const cuantasJuntas = (
+  particulas: readonly Particula[],
+  una: Particula,
+  ancho: number,
+  margen: number,
+): number => conElla(particulas, una, ancho, margen).length;
+
+/** La casilla de al lado. Una que se ha salido de la caja vuelve a la última. */
+export const alLado = (x: number, lado: 1 | -1, casillas: number): number =>
+  Math.min(casillas - 1, Math.max(0, x + lado));
 
 /** La casilla que hay en ese punto de la pantalla. Más allá de la pared cuenta la última. */
 export const casillaBajo = (x: number, izquierda: number, ancho: number, casillas: number): number =>

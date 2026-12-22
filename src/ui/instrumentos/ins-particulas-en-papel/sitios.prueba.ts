@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cajaDelCapitulo, darPaso } from '#dominio/instrumentos/ins-particulas-en-papel/caja.ts';
-import { camino, casillaBajo, columnaDe, cuantasJuntas, filasALaVista, nivelDe } from './sitios.ts';
+import { alLado, camino, casillaBajo, columnaDe, cuantasJuntas, filasALaVista, nivelDe } from './sitios.ts';
 
 const en = (nombre: string, x: number, v: 1 | -1 = 1) => ({ nombre, x, v });
 
@@ -18,15 +18,34 @@ describe('las filas que se ven de la hoja', () => {
   });
 });
 
+describe('la casilla de al lado', () => {
+  it.each([
+    [5, 1, 6],
+    [5, -1, 4],
+    [0, -1, 0],
+    [9, 1, 9],
+    [13, 1, 9],
+    [-3, 1, 0],
+  ] as const)('desde %i hacia %i es %i', (x, lado, casilla) => {
+    expect(alLado(x, lado, 10)).toBe(casilla);
+  });
+});
+
 describe('las que comparten casilla', () => {
   const particulas = [en('A', 3), en('B', 8), en('C', 3), en('D', 3)];
 
   it('se apilan por orden', () => {
-    expect(particulas.map((una) => nivelDe(particulas, una))).toEqual([0, 0, 1, 2]);
+    expect(particulas.map((una) => nivelDe(particulas, una, 10, 0))).toEqual([0, 0, 1, 2]);
+  });
+
+  it('también fuera de la caja, aunque vayan a sitios distintos: allí hay una sola columna', () => {
+    const fuera = [en('A', -2), en('C', 11), en('D', 13)];
+    expect(fuera.map((una) => nivelDe(fuera, una, 10, 1))).toEqual([0, 0, 1]);
+    expect(fuera.map((una) => cuantasJuntas(fuera, una, 10, 1))).toEqual([1, 2, 2]);
   });
 
   it('se cuentan para que quepan', () => {
-    expect(particulas.map((una) => cuantasJuntas(particulas, una))).toEqual([3, 1, 3, 3]);
+    expect(particulas.map((una) => cuantasJuntas(particulas, una, 10, 0))).toEqual([3, 1, 3, 3]);
   });
 });
 

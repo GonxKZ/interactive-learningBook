@@ -169,6 +169,44 @@ test('con el teclado se hace lo mismo que con la mano', async ({ page }) => {
   await expect(pieza(caja, 'particula-a/v')).toHaveText('+1');
 });
 
+test('con el teclado se mueve desde donde se la ve', async ({ page }) => {
+  const caja = await abrir(page, 'la-caja');
+  await caja.getByRole('slider').focus();
+  for (let paso = 0; paso < 5; paso += 1) await page.keyboard.press('ArrowRight');
+  await expect(pieza(caja, 'particula-a/x')).toHaveText('5');
+  await pieza(caja, 'particula-a').focus();
+  await page.keyboard.press('Shift+ArrowRight');
+  await expect(pieza(caja, 'particula-a/x')).toHaveText('6');
+  await expect(fila(caja, 0)).toBeVisible();
+});
+
+test('al escribirse la última fila, la hoja mide lo mismo', async ({ page }) => {
+  const hoja = await abrir(page, 'diez-filas');
+  const alto = async () => (await hoja.locator('.caja-papel__hoja').boundingBox())?.height;
+  const antes = await alto();
+  await hoja.getByRole('slider').focus();
+  await page.keyboard.press('End');
+  await expect(siguiente(hoja)).toHaveCount(0);
+  expect(await alto()).toBe(antes);
+});
+
+test('si dos se salen por el mismo lado, se ven las dos', async ({ page }) => {
+  const caja = await abrir(page, 'sin-rebote');
+  await caja.getByRole('button', { name: 'C', exact: true }).click();
+  await caja.getByRole('button', { name: 'Que D salga hacia la derecha' }).first().click();
+  await expect(pieza(caja, 'particula-d/v').first()).toHaveText('+1');
+  await caja.getByRole('slider').focus();
+  for (let paso = 0; paso < 4; paso += 1) await page.keyboard.press('ArrowRight');
+  await expect(pieza(caja, 'particula-c/x').first()).toHaveText('11');
+  const [c, d] = [pieza(caja, 'particula-c').first(), pieza(caja, 'particula-d').first()];
+  await expect
+    .poll(async () => {
+      const [una, otra] = [await c.boundingBox(), await d.boundingBox()];
+      return (una?.y ?? 0) - (otra?.y ?? 0) - (otra?.height ?? 0);
+    })
+    .toBeGreaterThanOrEqual(0);
+});
+
 test('una frase se pone a prueba y enseña el estado que la hace fallar', async ({ page }) => {
   const prueba = await abrir(page, 'tu-invariante');
   await prueba.getByRole('button', { name: 'La suma de las cuatro posiciones es impar' }).click();
@@ -206,6 +244,34 @@ test.describe('con el dedo', () => {
     // La fila se toca por cualquier sitio, aunque su nombre esté en el margen.
     await tocar(page, fila(caja, 0));
     await expect(caja.locator('.nota')).toContainText('Fila de t = 0');
+  });
+
+  test('con dos dedos, solo cuenta el primero', async ({ page }) => {
+    const caja = await abrir(page, 'la-caja');
+    await pieza(caja, 'caja').scrollIntoViewIfNeeded();
+    const a = await centro(pieza(caja, 'particula-a'));
+    const c = await centro(pieza(caja, 'particula-c'));
+    const cuatro = await centro(pieza(caja, 'casilla-4'));
+    const dedos = await page.context().newCDPSession(page);
+    const enviar = async (
+      type: 'touchStart' | 'touchMove' | 'touchEnd',
+      ...sitios: readonly { readonly x: number; readonly y: number }[]
+    ): Promise<void> => {
+      await dedos.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: sitios.map((sitio, id) => ({ ...sitio, id })),
+      });
+    };
+    await enviar('touchStart', a);
+    await enviar('touchMove', cuatro);
+    await enviar('touchStart', cuatro, c);
+    await enviar('touchMove', cuatro, { x: c.x - 60, y: c.y });
+    await enviar('touchEnd', cuatro);
+    await enviar('touchEnd');
+    await enLaCasilla(caja, 'a', 4);
+    await enLaCasilla(caja, 'c', 7);
+    await expect(fila(caja, 0)).toHaveText('0...oo..o.o');
+    await expect(caja.locator('[data-destino], [data-en-la-mano]')).toHaveCount(0);
   });
 
   test('se lleva una partícula sin que la página se mueva', async ({ page }) => {

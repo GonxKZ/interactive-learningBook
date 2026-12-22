@@ -23,7 +23,7 @@ import { useEfectoDeDibujo } from '../../laboratorio/Lienzos.tsx';
 import { registrarVista } from '../../laboratorio/vista.ts';
 import type { PropsDeVista } from '../../laboratorio/vista.ts';
 import { Aspa, Casilla } from '../../libro/papel/Casilla.tsx';
-import { camino, casillaBajo, columnaDe, cuantasJuntas, filasALaVista, nivelDe } from './sitios.ts';
+import { alLado, camino, casillaBajo, columnaDe, cuantasJuntas, filasALaVista, nivelDe } from './sitios.ts';
 
 type Props = PropsDeVista<typeof mesaDeLaCaja>;
 type Medidas<Nombre extends `--${string}`> = CSSProperties & Readonly<Record<Nombre, number>>;
@@ -34,6 +34,8 @@ const TEMBLOR = 5;
 interface Gesto {
   readonly nombre: string;
   readonly elemento: HTMLElement;
+  /** El dedo que la lleva. Los demás no la mueven ni cogen otra. */
+  readonly dedo: number;
   readonly x: number;
   readonly y: number;
   llevando: boolean;
@@ -77,6 +79,8 @@ function useMano({ estado, actuar }: Pick<Props, 'estado' | 'actuar'>) {
 
   return {
     onPointerDown: (evento: PointerEvent<HTMLDivElement>) => {
+      // Una que no se ha movido no está en la mano. Si se soltó fuera de la lámina, aquí no se ha sabido.
+      if (gesto.current?.llevando === true) return;
       vieneDeSoltar.current = false;
       const elemento =
         evento.target instanceof Element ? evento.target.closest<HTMLElement>('[data-nombre]') : null;
@@ -85,11 +89,18 @@ function useMano({ estado, actuar }: Pick<Props, 'estado' | 'actuar'>) {
       // El libro pasa la página con el mismo gesto: este ya tiene dueño.
       evento.preventDefault();
       elemento.focus({ preventScroll: true });
-      gesto.current = { nombre, elemento, x: evento.clientX, y: evento.clientY, llevando: false };
+      gesto.current = {
+        nombre,
+        elemento,
+        dedo: evento.pointerId,
+        x: evento.clientX,
+        y: evento.clientY,
+        llevando: false,
+      };
     },
     onPointerMove: ({ currentTarget: marco, pointerId, clientX, clientY }: PointerEvent<HTMLDivElement>) => {
       const suyo = gesto.current;
-      if (suyo === null) return;
+      if (suyo?.dedo !== pointerId) return;
       const [x, y] = [clientX - suyo.x, clientY - suyo.y];
       if (!suyo.llevando) {
         if (Math.hypot(x, y) < TEMBLOR) return;
@@ -100,10 +111,11 @@ function useMano({ estado, actuar }: Pick<Props, 'estado' | 'actuar'>) {
       suyo.elemento.style.transform = `translate(${x}px, ${y}px)`;
       senalar(marco, casillaDe(marco, suyo.elemento));
     },
-    onPointerUp: ({ currentTarget: marco }: PointerEvent<HTMLDivElement>) => {
+    onPointerUp: ({ currentTarget: marco, pointerId }: PointerEvent<HTMLDivElement>) => {
       const suyo = gesto.current;
+      if (suyo?.dedo !== pointerId) return;
       gesto.current = null;
-      if (suyo?.llevando !== true) return;
+      if (!suyo.llevando) return;
       vieneDeSoltar.current = true;
       senalar(marco, null);
       const casilla = casillaDe(marco, suyo.elemento);
@@ -115,11 +127,12 @@ function useMano({ estado, actuar }: Pick<Props, 'estado' | 'actuar'>) {
       soltada.current = suyo.elemento;
       actuar?.({ tipo: 'poner', nombre: suyo.nombre, casilla });
     },
-    onPointerCancel: ({ currentTarget: marco }: PointerEvent<HTMLDivElement>) => {
+    onPointerCancel: ({ currentTarget: marco, pointerId }: PointerEvent<HTMLDivElement>) => {
       const suyo = gesto.current;
+      if (suyo?.dedo !== pointerId) return;
       gesto.current = null;
       senalar(marco, null);
-      if (suyo !== null) posar(suyo.elemento, { deGolpe: false });
+      posar(suyo.elemento, { deGolpe: false });
     },
     /** Soltarla no es tocarla: no se abre su nota. */
     onClickCapture: (evento: MouseEvent<HTMLDivElement>) => {
@@ -132,11 +145,13 @@ function useMano({ estado, actuar }: Pick<Props, 'estado' | 'actuar'>) {
       const { target, key, shiftKey } = evento;
       if (actuar === null || !shiftKey || !(target instanceof Element)) return;
       const nombre = target.closest<HTMLElement>('[data-nombre]')?.dataset['nombre'];
-      const particula = estado.inicial.particulas.find((una) => una.nombre === nombre);
+      // Como con la mano: se mueve desde donde se la ve, que no siempre es de donde salió.
+      const particula = estado.ahora.particulas.find((una) => una.nombre === nombre);
       if (nombre === undefined || particula === undefined) return;
-      if (key === 'ArrowLeft') actuar({ tipo: 'poner', nombre, casilla: particula.x - 1 });
-      else if (key === 'ArrowRight') actuar({ tipo: 'poner', nombre, casilla: particula.x + 1 });
-      else if (key === 'ArrowUp' || key === 'ArrowDown') actuar({ tipo: 'girar', nombre });
+      if (key === 'ArrowLeft' || key === 'ArrowRight') {
+        const casilla = alLado(particula.x, key === 'ArrowLeft' ? -1 : 1, estado.ahora.ancho);
+        if (casilla !== particula.x) actuar({ tipo: 'poner', nombre, casilla });
+      } else if (key === 'ArrowUp' || key === 'ArrowDown') actuar({ tipo: 'girar', nombre });
       else return;
       evento.preventDefault();
       evento.stopPropagation();
@@ -199,8 +214,8 @@ function ParticulaDibujada({
   const { nombre, x, v } = particula;
   const sitio: Medidas<'--nivel' | '--juntas'> = {
     gridColumn: columnaDe(x, ancho, margen),
-    '--nivel': nivelDe(particulas, particula),
-    '--juntas': cuantasJuntas(particulas, particula),
+    '--nivel': nivelDe(particulas, particula, ancho, margen),
+    '--juntas': cuantasJuntas(particulas, particula, ancho, margen),
   };
   return (
     <div

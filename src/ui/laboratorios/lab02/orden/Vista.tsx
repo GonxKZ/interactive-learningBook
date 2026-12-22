@@ -426,7 +426,7 @@ function Vista({ estado, anterior, paso, pieza, relacion }: Props) {
   const alLado = programas.length <= 2 && columnas.length <= COLUMNAS_CON_LETRA;
   return (
     <div
-      className="ord"
+      className="ord banco__desliza"
       style={con({ '--este-paso': paso, '--nucleos': programas.length })}
       data-nucleos={programas.length}
       data-al-lado={alLado ? '' : undefined}

@@ -5,6 +5,7 @@
    * y de ahí baja a la memoria. Mientras está dentro del canal, nadie más la ve.
    */
   .ord {
+    max-block-size: var(--alto-de-dibujo, none);
     --parte: clamp(0, var(--paso, var(--este-paso)) - var(--este-paso) + 1, 1);
     /* De 0 a 1 en el último décimo del paso, que es cuando llega lo que viaja. */
     --llega: clamp(0, (var(--parte) - 0.9) * 10, 1);
@@ -575,35 +576,42 @@
    * Si no caben una encima de otro, la máquina y el tablero van uno al lado del otro y se pasa con el dedo: con la
    * letra al doble, y con un tablero de muchas filas en cualquier pantalla estrecha. El tablero asoma por el borde.
    */
-  @container vista (max-width: 12rem) {
-    .ord {
-      grid-template-columns: 94% 94%;
-      align-items: start;
-      overflow-x: auto;
-      scroll-snap-type: x proximity;
-      scrollbar-width: thin;
-    }
-
-    .ord > * {
-      max-block-size: var(--alto-de-dibujo, none);
-      overflow-y: auto;
-      scroll-snap-align: start;
-    }
-  }
 
   @container vista (max-width: 36rem) {
     .ord[data-grande] {
       grid-template-columns: 94% 94%;
       align-items: start;
-      overflow-x: auto;
       scroll-snap-type: x proximity;
-      scrollbar-width: thin;
     }
 
     .ord[data-grande] > * {
-      max-block-size: var(--alto-de-dibujo, none);
-      overflow-y: auto;
       scroll-snap-align: start;
+    }
+  }
+
+  @container vista (max-width: 12rem) {
+    .ord {
+      grid-template-columns: 94% 94%;
+      align-items: start;
+      scroll-snap-type: x proximity;
+    }
+
+    .ord > * {
+      scroll-snap-align: start;
+    }
+  }
+
+  @media (max-height: 40rem) {
+    @container vista (max-width: 26rem) {
+      .ord {
+        grid-template-columns: 94% 94%;
+        align-items: start;
+        scroll-snap-type: x proximity;
+      }
+
+      .ord > * {
+        scroll-snap-align: start;
+      }
     }
   }
 }

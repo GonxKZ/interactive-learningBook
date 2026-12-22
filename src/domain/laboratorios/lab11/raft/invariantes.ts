@@ -1,0 +1,64 @@
+/** Las cinco garantías de la figura 3 del artículo, comprobadas en cada estado. */
+import type { Invariante } from '#dominio/laboratorios/nucleo/motor.ts';
+import type { EstadoDeRaft } from './estado.ts';
+import type { Entrada, Regla } from './reglas.ts';
+
+const unLiderPorMandato = ({ historia }: EstadoDeRaft): boolean =>
+  historia.lideres.every(({ quienes }) => quienes.length === 1);
+
+const igual = (una: Entrada | undefined, otra: Entrada | undefined): boolean =>
+  una !== undefined && una.orden === otra?.orden && una.mandato === otra.mandato;
+
+/** Si comparten una entrada con la misma posición y el mismo mandato, son iguales de ahí para atrás. */
+function coinciden(uno: readonly Entrada[], otro: readonly Entrada[]): boolean {
+  let posicion = Math.min(uno.length, otro.length);
+  while (posicion > 0 && uno[posicion - 1]?.mandato !== otro[posicion - 1]?.mandato) posicion -= 1;
+  return uno.slice(0, posicion).every((entrada, indice) => igual(entrada, otro[indice]));
+}
+
+const registrosQueCoinciden = ({ servidores }: EstadoDeRaft): boolean =>
+  servidores.every((uno, orden) =>
+    servidores.slice(orden + 1).every((otro) => coinciden(uno.registro, otro.registro)),
+  );
+
+const elLiderEstaCompleto = ({ servidores, historia }: EstadoDeRaft): boolean =>
+  servidores
+    .filter(({ papel }) => papel === 'lider')
+    .every(({ registro, mandato }) =>
+      historia.confirmadas.every(
+        (confirmada, indice) => confirmada.en >= mandato || registro[indice]?.orden === confirmada.orden,
+      ),
+    );
+
+/** Lo que cada regla sostiene. Al quitarla, deja de exigirse, y la mesa enseña cómo se rompe. */
+const SOSTIENE: Readonly<Record<Regla, readonly string[]>> = {
+  'un-voto-por-mandato': [],
+  'votar-al-que-esta-al-dia': [],
+  'esperar-a-la-mayoria': [],
+  'rechazar-al-lider-viejo': [],
+  'comprobar-la-anterior': [],
+  'borrar-lo-que-choca': [],
+  'contar-solo-lo-de-su-mandato': [],
+  'guardar-el-voto': [],
+  'guardar-el-registro': [],
+};
+
+const vigilar = (nombre: string, seCumple: (estado: EstadoDeRaft) => boolean): Invariante<EstadoDeRaft> => ({
+  nombre,
+  seCumple,
+  exigible: ({ escena }) => !escena.quitadas.some((regla) => SOSTIENE[regla].includes(nombre)),
+});
+
+export const UN_LIDER = 'un líder por mandato';
+export const SOLO_ANADE = 'el líder solo añade';
+export const COINCIDEN = 'registros que coinciden';
+export const COMPLETO = 'el líder está completo';
+export const IGUALES = 'máquinas de estado iguales';
+
+export const invariantesDeRaft: readonly Invariante<EstadoDeRaft>[] = [
+  vigilar(UN_LIDER, unLiderPorMandato),
+  vigilar(SOLO_ANADE, ({ historia }) => historia.borro === null),
+  vigilar(COINCIDEN, registrosQueCoinciden),
+  vigilar(COMPLETO, elLiderEstaCompleto),
+  vigilar(IGUALES, ({ historia }) => historia.choques.length === 0),
+];

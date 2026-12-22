@@ -31,6 +31,8 @@ export interface Programa {
   /** Archivos que se generan al lado del ejecutable y que el programa incluye. */
   readonly generados: Readonly<Record<string, string>>;
   readonly simbolos: readonly string[];
+  /** Opciones del compilador que solo necesita este programa. */
+  readonly opciones?: readonly string[];
 }
 
 const COMUN = dirname(fileURLToPath(import.meta.url));
@@ -61,13 +63,13 @@ export const versiones = (): { readonly compilador: string; readonly herramienta
 
 const APUNTE = /^ ([LSM]) ([0-9a-f]+),(\d+)$/u;
 
-export async function grabar({ fuente, generados, simbolos }: Programa): Promise<Grabacion> {
+export async function grabar({ fuente, generados, simbolos, opciones = [] }: Programa): Promise<Grabacion> {
   const carpeta = mkdtempSync(join(tmpdir(), 'lab08-'));
   try {
     for (const [nombre, contenido] of Object.entries(generados))
       writeFileSync(join(carpeta, nombre), contenido);
     const ejecutable = join(carpeta, 'programa');
-    execFileSync('g++', [...OPCIONES, `-I${COMUN}`, `-I${carpeta}`, fuente, '-o', ejecutable], {
+    execFileSync('g++', [...OPCIONES, ...opciones, `-I${COMUN}`, `-I${carpeta}`, fuente, '-o', ejecutable], {
       stdio: 'inherit',
     });
     const tabla = new Map(

@@ -17,6 +17,7 @@
 #include <set>
 
 #include "marcas.hpp"
+#include "monton.hpp"
 
 using u8 = std::uint8_t;
 using u32 = std::uint32_t;
@@ -485,27 +486,6 @@ static bool ordenado(const Operacion& op) {
 // ---------------------------------------------------------------------------------------------------
 static const char* origen;
 
-static void preparar_el_monton() {
-    // La caché del hilo se crea con la primera liberación: véase pruebas/lab08/asignador.
-    void* volatile antes = std::malloc(700);
-    std::free(antes);
-    antes = std::malloc(700);
-    // El arranque de un programa estático deja huecos libres de varios tamaños. Se gastan todos.
-    void* volatile ultimo = antes;
-    for (std::size_t bytes = 24; bytes <= 1032; bytes += 16) {
-        for (bool hueco = true; hueco;) {
-            void* volatile trozo = std::malloc(bytes);
-            hueco = trozo < ultimo;
-            if (!hueco) ultimo = trozo;
-        }
-    }
-    // Un trozo grande no cabe en la caché del hilo: al devolverlo se junta con la cima, y lo siguiente que
-    // se pida quedará donde estaba él.
-    void* volatile sonda = std::malloc(5000);
-    origen = static_cast<char*>(sonda);
-    std::free(sonda);
-}
-
 static char texto[1 << 20];
 static int largo;
 
@@ -536,7 +516,7 @@ static u64 forma(const Nodo* x, const Nodo* padre, u64 h = 0xcbf29ce484222325) {
 }
 
 static void hacer(const Caso& caso) {
-    preparar_el_monton();
+    origen = preparar_el_monton();
     H = caso.hijos;
     siguiente_hueco = reserva;
     escribir("%lu", reinterpret_cast<unsigned long>(caso.estrategia == B ? reinterpret_cast<char*>(reserva) : origen));
@@ -560,7 +540,7 @@ static void hacer(const Caso& caso) {
 
 // Las mismas operaciones con `std::set`. La forma se lee de sus nodos, que tienen los campos en el mismo sitio.
 static void hacer_con_set(const Caso& caso) {
-    preparar_el_monton();
+    origen = preparar_el_monton();
     std::set<u64> claves;
     u64 formas = 0;
     for (u32 k = caso.primera; k < caso.primera + caso.cuantas; ++k) {

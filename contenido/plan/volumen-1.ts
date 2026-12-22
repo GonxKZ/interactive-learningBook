@@ -755,7 +755,7 @@ const transistoresYPuertas = planificar({
     {
       id: 'nand-y-nor',
       compromiso:
-        'Cómo se construyen las puertas NAND y NOR con transistores CMOS y por qué la NAND es la más barata.',
+        'Cómo se construyen las puertas NAND y NOR con cuatro transistores CMOS, por qué los pMOS van arriba y los nMOS abajo, qué se estropea si se cambian de sitio y por qué una Y cuesta dos transistores más que una NAND.',
     },
     {
       id: 'universalidad',
@@ -775,7 +775,7 @@ const transistoresYPuertas = planificar({
     {
       id: 'ley-de-moore',
       compromiso:
-        'Qué observó Moore sobre cuántos transistores caben en un chip, con sus palabras tal como las cita Intel, y cuántos tienen los chips de los últimos años.',
+        'Qué observó Moore sobre cuántos transistores caben en un chip, con sus palabras tal como las cita Intel, cada cuánto se duplicaron de verdad según la tabla del propio manual y cuántos tienen los chips de los últimos años.',
     },
   ],
   prerrequisitos: ['enteros'],
@@ -800,6 +800,8 @@ const transistoresYPuertas = planificar({
     'shannon-1948-mathematical-theory-communication',
     'intel-2026-sdm-vol1',
     '02-bakhvalov-2024-perf-book-2ed',
+    '17-2025-eijkhout-intro-hpc-vol1',
+    '17-2025-nvidia-rtx-blackwell-whitepaper',
   ],
 });
 

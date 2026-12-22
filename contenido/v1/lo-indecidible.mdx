@@ -133,7 +133,7 @@ Y este trozo da un paso:
 
 <Codigo ejemplo="lo-indecidible/maquinas" archivo="maquinas.c" region="paso" />
 
-El `while` recorre la tabla hasta dar con la fila de este estado y este símbolo. Las tres líneas que siguen hacen lo que dice esa fila. En ninguna pone qué máquina es. Para ejecutar otra se le da otra tabla, y el programa no cambia ni una letra. Tiene un solo defecto como máquina universal, y es que su cinta se acaba. Son 110 millones de casillas.
+El `while` recorre la tabla hasta dar con la fila de este estado y este símbolo. Las tres líneas que siguen hacen lo que dice esa fila. En ninguna pone qué máquina es. Para ejecutar otra se le da otra tabla, y el programa no cambia ni una letra. Tiene dos defectos como máquina universal. Su cinta se acaba, a los 110 millones de casillas. Y si a la tabla le falta la fila que toca, el `while` la sigue buscando más allá del final.
 
 Los ordenadores que usas están hechos así. El procesador es la parte que no cambia, y los programas son datos que alguien le deja en la memoria. Cómo se llegó de la idea de 1936 a un aparato que la cumple lo cuenta <C id="programa-almacenado">La máquina que guarda sus propias instrucciones</C>. Un compilador también sale de aquí. Es un programa que recibe un programa y escribe otro.
 
@@ -184,7 +184,7 @@ Toda la máquina son estas diez líneas, y si las lees no encontrarás nada que 
 
 <Codigo ejemplo="lo-indecidible/maquinas" archivo="maquinas.c" region="cinco-estados" />
 
-Con la de Turing pasa lo contrario. El programa se rinde después de cincuenta millones de pasos, y tú sabes desde el principio que no se para, porque en su tabla no hay ninguna fila que lleve a pararse. Es fácil añadirle esa comprobación. Después vendrá otra máquina que tampoco se para por otro motivo, y habrá que añadirle otra. ¿Se acaba alguna vez la lista?
+Con la de Turing pasa lo contrario. El programa se rinde después de cincuenta millones de pasos, y tú sabes desde el principio que no se para. Va siempre hacia la derecha, así que siempre encuentra una casilla en blanco, y sus cuatro letras tienen fila para eso. Es fácil añadirle esa comprobación. Después vendrá otra máquina que tampoco se para por otro motivo, y habrá que añadirle otra. ¿Se acaba alguna vez la lista?
 
 Supón que sí y que alguien te trae la función terminada. Da igual cómo esté hecha por dentro. Recibe el texto de un programa y el de su entrada, y devuelve 1 si se para y 0 si no.
 
@@ -225,7 +225,7 @@ A esta forma de razonar se la llama diagonal, y en una tabla se ve por qué. Pon
 
 Turing advirtió de que una demostración tan corta puede dejar al lector con la sensación de que «tiene que haber algo mal», y en su artículo dio otra más larga <F id="turing-1936-computable-numbers" en="§8, p. 246" />. Lo suyo no era exactamente pararse. Él preguntaba si una máquina seguiría escribiendo cifras para siempre. El argumento es el mismo.
 
-Si a ti también te ha quedado esa sensación, prueba con decisores que sí existen. Uno que ejecuta el programa mil pasos y, si no se ha parado, contesta que no. Otro que busca configuraciones repetidas. Elige el que quieras. Su `contraria` está escrita al lado, y al ponerla en marcha se ve dónde se equivoca.
+Si a ti también te ha quedado esa sensación, prueba con decisores, que es como se llama a los programas que contestan sí o no a una pregunta así. Hay algunos que sí existen. Uno ejecuta el programa mil pasos y, si no se ha parado, contesta que no. Otro busca configuraciones repetidas. Elige el que quieras. Su `contraria` está escrita al lado, y al ponerla en marcha se ve si se equivoca o si ni siquiera contesta.
 
 <Instrumento id="ins-diagonal-contra-un-decisor" escena="elige-decisor" />
 
@@ -252,13 +252,13 @@ Conviene tener claro qué se ha demostrado. De muchos programas se sabe perfecta
 
 ¿Y otras preguntas más modestas? Por ejemplo, si un programa llegará a escribir algo en la pantalla. No hace falta inventar otra diagonal. Se puede aprovechar la que ya hay.
 
-Supón que te traen `escribe_algo`, que recibe un programa y su entrada y acierta siempre. Coge el programa que quieras y hazle dos cambios. Quítale todos los `printf`, para que trabaje callado, y añade uno al final, cuando ya ha acabado. Con la receta del 27, que en el primer capítulo daba 111 pasos, queda así:
+Supón que te traen `escribe_algo`, que recibe un programa y su entrada y acierta siempre. Coge el programa que quieras y hazle tres cambios. Quítale todos los `printf`, para que trabaje callado, y añade uno al final, cuando ya ha acabado. Un programa también puede acabar a mitad de camino, llamando a `exit`, y delante de cada `exit` pon otro. Con la receta del 27, que en el primer capítulo daba 111 pasos y no lleva ningún `exit`, queda así:
 
 <Codigo ejemplo="lo-indecidible/adaptar" archivo="adaptado.c" region="original" />
 
 <Codigo ejemplo="lo-indecidible/adaptar" archivo="adaptado.c" region="anuncio" />
 
-El programa adaptado escribe algo si el original se para, y no escribe nada si no se para. Los dos cambios son mecánicos, así que también los puede hacer un programa. Llámalo `adaptar`. Entonces esto sería un decisor de la parada:
+El programa adaptado escribe algo si el original se para, y no escribe nada si no se para. Los tres cambios son mecánicos, así que también los puede hacer un programa. Llámalo `adaptar`. Entonces esto sería un decisor de la parada:
 
 ```c
 int se_para(const char *programa, const char *entrada) {
@@ -285,7 +285,7 @@ Turing también redujo. Del problema de las cifras pasó a otro, si una máquina
 
 Un problema es <Define id="decidible">decidible</Define> si hay un programa que siempre termina y siempre acierta. Saber si un número es par es decidible. Saber si un programa se para antes de dar mil pasos, también. Se ejecutan los mil y se mira.
 
-El de la parada no lo es, pero se queda a medio camino. Si un programa se para, basta con ejecutarlo para enterarse. Puede que haya que esperar 47 millones de pasos, pero el sí llega. Lo que no llega nunca es el no, porque un programa que sigue en marcha se ve igual que uno que está a punto de acabar. Los problemas así, con un programa que confirma todos los síes y no promete nada de los noes, se llaman semidecidibles.
+El de la parada no lo es, pero se queda a medio camino. Si un programa se para, basta con ejecutarlo para enterarse. Puede que haya que esperar 47 millones de pasos, pero el sí llega. Lo que puede no llegar es el no, porque un programa que sigue en marcha se ve igual que uno que está a punto de acabar. Los problemas así, con un programa que confirma todos los síes y no promete nada de los noes, se llaman semidecidibles.
 
 <Predice id="confirmar-los-noes" pregunta="¿Podría haber un programa que confirmara los noes, uno que terminara siempre que le dieran un programa que no se para, y que con los demás no prometiera nada?">
   <Opcion>Sí</Opcion>
@@ -298,7 +298,7 @@ Así que «este programa no se para nunca» no es ni siquiera semidecidible. Nin
 
 <Lamina id="lam-mapa-de-lo-decidible" pieza="parada" />
 
-Quizá estés pensando que tu ordenador no tiene la cinta infinita, y que con memoria finita los estados son finitos. Es verdad. Un programa que solo usa 1 KiB de memoria, 8192 bits, puede estar en 2<sup>8192</sup> estados. Si da más pasos que esos sin pararse, ha repetido alguno y no se parará nunca. En teoría, por tanto, se decide mirando, como con la caja de partículas. Allí había 160 000 estados. Aquí el número tiene 2467 cifras. A mil millones de pasos por segundo, los segundos que harían falta se escriben con 2458.
+Quizá estés pensando que tu ordenador no tiene la cinta infinita, y que con memoria finita los estados son finitos. Es verdad. Un programa que solo usa 1 KiB de memoria, 8192 bits, puede tenerla de 2<sup>8192</sup> maneras, y su estado es una de ellas junto con la línea por la que va. Si da más pasos que estados hay sin pararse, ha repetido alguno y no se parará nunca. En teoría, por tanto, se decide mirando, como con la caja de partículas. Allí había 160 000 estados. Aquí, sin contar siquiera las líneas, el número tiene 2467 cifras. A mil millones de pasos por segundo, los segundos que harían falta se escriben con 2458.
 
 ## Lo que un programa dice y lo que hace
 
@@ -308,25 +308,29 @@ Quizá estés pensando que tu ordenador no tiene la cinta infinita, y que con me
   <Opcion>¿Devuelve 0 cuando recibe un 7?</Opcion>
   <Opcion correcta>¿Contiene algún `goto`?</Opcion>
   <Opcion>¿Devuelve siempre lo mismo que esta otra función?</Opcion>
-  <Respuesta>La del `goto`, que es una palabra de C para saltar a otra línea. Se lee el texto de principio a fin y se busca. Las otras dos preguntan qué ocurrirá al ejecutar la función.</Respuesta>
+  <Respuesta>La del `goto`, que es una palabra de C para saltar a otra línea. Se lee el texto de principio a fin y se busca. Las otras dos preguntan qué dará la función al ejecutarla, tarde lo que tarde.</Respuesta>
 </Predice>
 
-Henry Rice demostró en 1953 que la diferencia es esa <F id="erickson-2018-undecidable" en="§7.11, p. 11" />. Toma una pregunta de sí o no sobre lo que calcula un programa, es decir, sobre qué resultado da con cada entrada. Si de unos programas la respuesta es sí y de otros es no, no hay decisor para ella. Ese es el <Define id="teorema-de-rice">teorema de Rice</Define>. Las que se libran son aquellas en las que la respuesta es la misma para todos, que no preguntan nada.
+Henry Rice demostró en 1953 que con las preguntas como esas dos no hay nada que hacer <F id="erickson-2018-undecidable" en="§7.11, p. 11" />. Coge un lenguaje en el que se pueda escribir cualquier cálculo, como C, y una pregunta de sí o no sobre lo que calcula un programa, es decir, sobre qué resultado da con cada entrada. Si de unos programas la respuesta es sí y de otros es no, no hay decisor para ella. Ese es el <Define id="teorema-de-rice">teorema de Rice</Define>. Las que se libran son aquellas en las que la respuesta es la misma para todos, que no preguntan nada.
+
+Fíjate en que el resultado es lo que sale si se le deja acabar. «¿Devuelve 0 antes de mil pasos cuando recibe un 7?» también depende de lo que ocurra al ejecutar, y se contesta siempre. Se le dan mil pasos y se mira.
 
 La demostración es una sola reducción que vale para todas esas preguntas. Se ve con «¿devuelve 0 cuando recibe un 7?». De una función que no termina nunca, la respuesta es no, porque no devuelve nada. De `cero`, que devuelve 0 con cualquier entrada, es sí. Coge ahora el programa `P` del que quieras saber si se para, y escribe esto:
 
 ```c
 int mezcla(int x) {
-    P();             // lo que salga de aquí no importa
+    P(); // lo que salga de aquí no importa
     return cero(x);
 }
 ```
 
-Si `P` se para, `mezcla` hace lo mismo que `cero` y la respuesta es sí. Si `P` no se para, `mezcla` no llega nunca a la segunda línea y la respuesta es no. Quien supiera contestar de `mezcla` sabría si `P` se para. Pon otra pregunta, cambia `cero` por una función de la que la respuesta sea sí y tendrás la demostración para ella <F id="erickson-2018-undecidable" en="§7.11, pp. 11 y 12" />. Si con la función que no termina la respuesta también es sí, se pone en la segunda línea una con la que sea no.
+Si `P` se para, `mezcla` hace lo mismo que `cero` y la respuesta es sí. Si `P` no se para, `mezcla` no llega nunca a la segunda línea y la respuesta es no. Los `exit` que hubiera en `P` se cambian por un salto a esa segunda línea, para que acabar sea siempre llegar a ella. Quien supiera contestar de `mezcla` sabría si `P` se para. Pon otra pregunta, cambia `cero` por una función de la que la respuesta sea sí y tendrás la demostración para ella <F id="erickson-2018-undecidable" en="§7.11, pp. 11 y 12" />. Si con la función que no termina la respuesta también es sí, se pone en la segunda línea una con la que sea no.
 
-El teorema no dice nada del texto. Contar líneas, buscar un `goto` o ver si los paréntesis están emparejados se puede hacer siempre. Tampoco dice que no se pueda demostrar nada de un programa concreto. Tú demostraste que el bucle de Euclides acaba y que da lo que tiene que dar, y a Hoare le parecía en 1969 que con ese método se llega, al menos en principio, a cualquier cosa que se quiera saber de un programa <F id="06-1969-hoare-axiomatic-basis-computer-programming" en="§1, p. 576" />. Pero cada demostración es de un programa. Un decisor tendría que hacerlas todas.
+El teorema no dice nada del texto. Contar líneas, buscar un `goto` o ver si los paréntesis están emparejados se puede hacer siempre. Tampoco dice que no se pueda demostrar nada de un programa concreto. Tú demostraste que el bucle de Euclides acaba y que da lo que tiene que dar. A Hoare le parecía en 1969 que con ese método se llega, al menos en principio, a cualquier cosa que se quiera saber de un programa <F id="06-1969-hoare-axiomatic-basis-computer-programming" en="§1, p. 576" />.
 
-Falta la pregunta del principio, si una función llega a usar una variable sin valor. Pregunta por algo que ocurre por el camino, y el teorema habla solo del resultado, así que tal como está enunciado no la cubre. La misma reducción sí. Coge `P`, dale un valor a todas sus variables al declararlas, para que él no tenga ese problema, y detrás pon esto:
+No puede ser, y ya tienes con qué demostrarlo. Fija las reglas que quieras para hacer demostraciones, con dos condiciones, que no dejen demostrar nada falso y que un programa pueda comprobar si un texto las sigue. Pon `P` en marcha y, entre paso y paso, ve leyendo textos, de los más cortos a los más largos, hasta dar con una demostración de que `P` no se para. Si la hubiera para todos los programas que no se paran, siempre acabaría ocurriendo una de las dos cosas, y eso sería un decisor de la parada. Así que, elijas las reglas que elijas, hay algún programa que no se para y del que no lo podrás demostrar con ellas.
+
+Falta la pregunta del principio, si una función llega a usar una variable sin valor. Pregunta por algo que ocurre por el camino, y el teorema habla solo del resultado, así que tal como está enunciado no la cubre. La misma reducción sí. Coge `P`, dale un valor a todas sus variables al declararlas, para que él no tenga ese problema, cambia sus `exit` como antes y detrás pon esto:
 
 ```c
     P();
@@ -342,7 +346,7 @@ Esta función usa `x` sin valor exactamente cuando `P` se para. Un aviso que ace
 
 El <T id="compilador">compilador</T> lee un programa para traducirlo. Un analizador estático lo lee para decir algo de lo que hará al ejecutarse, sin ejecutarlo. A ese trabajo se le llama <Define id="analisis-estatico">análisis estático</Define>, y muchos avisos del compilador salen de analizadores pequeños que lleva dentro.
 
-A los dos les pedimos algo que se suele dar por sabido, que acaben. Pero un analizador que siempre acaba y que contesta sí o no a una pregunta de las de Rice se equivocará con algún programa. Eso ya está demostrado. Lo que queda por elegir es hacia qué lado se equivoca.
+A los dos les pedimos algo que se suele dar por sabido, que acaben. Pero un analizador que siempre acaba y que contesta sí o no a una pregunta de las de Rice, o a la de las variables sin valor, se equivocará con algún programa. Eso ya está demostrado. Lo que queda por elegir es hacia qué lado se equivoca.
 
 Mira lo que le ha pasado a Clang con `abrigo`. El aviso se comporta como si dibujara la función con flechas, igual que una máquina de estados, y en cada `if` abriera dos caminos, uno por si la condición se cumple y otro por si no. Con dos `if` salen cuatro:
 
@@ -376,7 +380,7 @@ Si solo habla cuando está seguro, aproxima por defecto. Entonces lo que vale es
 
 Los avisos de Clang y de GCC mezclan las dos cosas. El de Clang avisa de más con las variables sueltas y no mira qué casillas de un array tienen valor, así que con `litros` calla. El manual de GCC reconoce en el suyo, `-Wmaybe-uninitialized`, las dos clases de error. De los fallos que se le escapan dice que «se sabe que no avisa en muchas situaciones (falsos negativos)». Y para los avisos de más trae un ejemplo que se parece a `abrigo`. Está bien, «pero GCC no lo sabe» <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.9, `-Wmaybe-uninitialized`, pp. 130 y 131" />.
 
-Ahora te toca a ti. Van a ser doce funciones pequeñas como `litros` y `abrigo`. Cada una se ha ejecutado con todas las entradas que admite, así que se sabe cuáles fallan.
+Ahora te toca a ti. Van a ser doce funciones pequeñas como `abrigo`, con una sola variable y sin bucles. Cada una se ha ejecutado con todas las entradas que admite, así que se sabe cuáles fallan.
 
 <Predice id="doce-de-doce" pregunta="¿Puede haber un analizador que acierte con las doce, sin un falso positivo ni un falso negativo?">
   <Opcion>No</Opcion>
@@ -425,7 +429,17 @@ Queda otra salida, que es no razonar sobre el programa y ejecutarlo. Los sanitiz
 
 <Salida ejemplo="lo-indecidible/avisos" paso="ejecutando" />
 
-Ha pasado por `abrigo` sin decir nada y ha pillado `litros`, con el nombre del array. Acierta las dos porque no predice. Mira una ejecución que ha ocurrido, y a una ejecución que ha ocurrido no se le aplica nada de lo que hemos demostrado. A cambio no sabe nada de las que no han ocurrido. Si en esta prueba nadie llamara a `litros`, no habría dicho ni palabra. Y cuesta tiempo. Sus autores miden que el programa tarda unas 2,5 veces más y usa el doble de memoria <F id="04-paper-2015-stepanov-msan-2015" en="resumen, p. 1" />. Cómo hacer que las pruebas pasen por más sitios es el tema de <C id="pruebas-que-buscan">Pruebas que encuentran lo que no imaginas</C>.
+Ha pasado por `abrigo` sin decir nada y ha pillado `litros`, con el nombre del array. Acierta las dos porque no predice. Mira una ejecución que ha ocurrido, y a una ejecución que ha ocurrido no se le aplica nada de lo que hemos demostrado.
+
+A cambio no sabe nada de las que no han ocurrido. Si en esta prueba nadie llamara a `litros`, no habría dicho ni palabra. Y lo que mira es el programa que ha dejado el compilador, que puede no ser ya el que escribiste. En esta función los dos `if` no preguntan lo mismo, y con 17 grados se devuelve `capas` sin valor:
+
+<Codigo ejemplo="lo-indecidible/al-optimizar" archivo="abrigo.c" region="abrigo" />
+
+<Salida ejemplo="lo-indecidible/al-optimizar" paso="los-dos" />
+
+Sin optimizar, avisa. Con `-O1` ya no hay fallo que ver. Al optimizador le han llegado dos posibilidades para `capas`, que valga 2 o que no tenga valor, y ante un valor que falta puede poner el que quiera. Ha puesto 2.
+
+Y cuesta tiempo. Sus autores miden que el programa tarda unas 2,5 veces más y usa el doble de memoria <F id="04-paper-2015-stepanov-msan-2015" en="resumen, p. 1" />. Cómo hacer que las pruebas pasen por más sitios es el tema de <C id="pruebas-que-buscan">Pruebas que encuentran lo que no imaginas</C>.
 
 ### Y quien lo da por hecho
 
@@ -458,13 +472,13 @@ Todo lo que hace un optimizador con tu programa pasa por aquí. Solo puede cambi
 
 En el volumen 3 construirás un lenguaje pequeño, L, para escribir las reglas que mueven las partículas. Quien use la simulación podrá escribir las suyas, y el programa las ejecutará para cada partícula en cada paso. Si una regla no acaba, la caja se queda congelada. Antes de escribir una línea hay que decidir qué bucles tendrá L.
 
-Se le puede poner un `while` como el de C. Con él se podrá escribir cualquier cálculo, y a cambio nadie podrá comprobar, antes de ejecutarla, si una regla ajena se colgará. Quedaría ponerle un reloj y cortarla a medias, con la partícula a medio mover.
+Se le puede poner un `while` como el de C. Con él se podrá escribir cualquier cálculo, y a cambio no habrá manera de comprobar siempre, antes de ejecutarla, si una regla ajena se colgará. Quedaría ponerle un reloj y cortarla a medias, con la partícula a medio mover.
 
-O se le pueden poner solo bucles que sepan, antes de empezar, cuántas vueltas van a dar, `para i en 0..10`, y prohibir que una función se llame a sí misma. Entonces todas las reglas acaban, y la demostración es la del primer capítulo. La variante son las vueltas que faltan. Lo que se pierde también se sabe. No se puede escribir «repite hasta que llegue a 1», como pide la receta del 27, porque nadie sabe cuántas vueltas son. Lo más parecido es dar un tope de mil y rendirse si no ha llegado.
+O se le pueden poner solo bucles que sepan, antes de empezar, cuántas vueltas van a dar, `para i en 0..10`, y dejar que una función solo llame a las que están escritas antes que ella. Entonces todas las reglas acaban, y la demostración es la del primer capítulo. La variante son las vueltas que faltan. Lo que se pierde también se sabe. No se puede escribir «repite hasta que llegue a 1», como pide la receta del 27, porque nadie sabe cuántas vueltas son. Lo más parecido es dar un tope de mil y rendirse si no ha llegado.
 
 Decide tú antes de seguir. ¿Qué te importa más, que se pueda escribir cualquier regla o que ninguna pueda congelar la caja?
 
-En este libro hemos elegido lo segundo. L no tendrá bucles sin tope ni recursión, y cualquier regla que se pueda escribir en él acabará. Es otra vez lo que hizo Java con los arrays. En lugar de averiguar si un programa cumple algo, se quitan del lenguaje los que podrían no cumplirlo. Si habías elegido lo primero no te equivocabas. Es lo que eligen C, Java y Rust, que están hechos para escribir de todo.
+En este libro hemos elegido lo segundo. L no tendrá bucles sin tope ni recursión, y cualquier regla que se pueda escribir en él acabará. Con eso se gana algo más. «¿Devuelve 0 cuando recibe un 7?», que en C no tiene decisor, en L se contesta ejecutando la función, porque acaba. Es otra vez lo que hizo Java con los arrays. En lugar de averiguar si un programa cumple algo, se quitan del lenguaje los que podrían no cumplirlo. Si habías elegido lo primero no te equivocabas. Es lo que eligen C, Java y Rust, que están hechos para escribir de todo.
 
 Que una regla acabe no quiere decir que acabe pronto, y ya lo viste con las restas. Cuatro bucles de mil vueltas, uno dentro de otro, son un billón de vueltas. Así que L llevará además un presupuesto de pasos, y la regla que lo gaste se detendrá con un aviso.
 
@@ -484,7 +498,7 @@ Da por hecho que `abre` existe y escribe con él un decisor de la parada. Fíjat
 
 <Solucion>
 
-Llama `P` al programa del que quieres saber si se para. Un programa que puedes escribir, `con_puerta`, quita de `P` todas las llamadas a `abrir_puerta` y pone una al final. Llama `Q` a lo que sale. `Q` llama a `abrir_puerta` exactamente cuando `P` se para. Entonces `abre`, con `Q`, contestaría si `P` se para, y eso no lo puede hacer nadie. Por tanto `abre` no existe.
+Llama `P` al programa del que quieres saber si se para. Un programa que puedes escribir, `con_puerta`, quita de `P` todas las llamadas a `abrir_puerta` y pone una al final y otra delante de cada `exit`. Llama `Q` a lo que sale. `Q` llama a `abrir_puerta` exactamente cuando `P` se para. Entonces `abre`, con `Q`, contestaría si `P` se para, y eso no lo puede hacer nadie. Por tanto `abre` no existe.
 
 El error habitual es olvidarse de quitar las llamadas que ya hubiera en `P`. Si `P` abre la puerta y después se queda dando vueltas, `abre` dirá que sí y `P` no se para.
 
@@ -602,9 +616,16 @@ Repasa todas las formas de volver a pasar por la misma línea. Los bucles son un
 
 <Solucion>
 
-Una lista que funciona tiene tres reglas. Todos los bucles recorren un intervalo cuyos extremos se calculan una sola vez, antes de empezar, y el cuerpo no puede cambiar la cuenta. Una función solo puede llamar a otras que estén escritas antes que ella. Y no se puede guardar una función en una variable que cambie.
+Una lista que funciona tiene cuatro reglas. Todos los bucles recorren un intervalo cuyos extremos se calculan una sola vez, antes de empezar, y el cuerpo no puede cambiar la cuenta. Una función solo puede llamar a otras que estén escritas antes que ella. No se puede guardar una función en una variable que cambie. Y cada parámetro lleva escrito su tipo, que no puede contenerse a sí mismo.
 
-La tercera es la que se suele olvidar. Sin ella, una función puede llamar a la que haya guardada en `f`, y otra línea guardar después en `f` a la primera. Ha vuelto la recursión sin que nadie la escribiera.
+Las dos últimas son las que se suelen olvidar. Sin la tercera, una función puede llamar a la que haya guardada en `f`, y otra línea guardar después en `f` a la primera. Ha vuelto la recursión sin que nadie la escribiera. Sin la cuarta basta con que las funciones se puedan pasar como datos. Esto es JavaScript, que no pide tipos:
+
+```js
+function w(g) { g(g); }
+w(w);
+```
+
+No hay bucles, ninguna función llama a otra que venga después y ninguna variable cambia. Pero `w` se recibe a sí misma, se llama y se vuelve a pasar. Con tipos no se puede escribir, porque el de `g` sería «función que recibe algo del tipo de `g`», y al ir a escribirlo no se acaba nunca.
 
 Un programa útil que se queda fuera es el algoritmo de Euclides tal como lo escribiste, con `while (b != 0)`. Siempre acaba, y tú lo has demostrado, pero el lenguaje no sabe leer demostraciones. Se puede volver a escribir con un tope, porque el número de vueltas nunca pasa del valor de `b` al empezar. Es lo que pasa siempre que se aproxima por exceso. Para no aceptar ninguno malo se rechazan algunos buenos.
 

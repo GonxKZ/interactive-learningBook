@@ -1,0 +1,16 @@
+---
+/**
+ * Todas las disecciones del libro, una debajo de otra, y el sitio que deja una que solo está en el plan.
+ * Con esta página se comprueba en Chrome que cada pieza se puede tocar.
+ */
+import Diseccion from './Diseccion.astro';
+import { disecciones, diseccionesPrevistas } from './disecciones.ts';
+
+const sinHacer = diseccionesPrevistas.find((id) => !disecciones.has(id));
+---
+
+{[...disecciones.keys()].map((id) => (
+  <Diseccion id={id} />
+))}
+
+{sinHacer !== undefined && <Diseccion id={sinHacer} />}

@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { componerPorId } from './registro.ts';
+import { componerPorId, idsDeLaminas } from './registro.ts';
 import { LaminaViva } from './LaminaViva.tsx';
 
 describe('LaminaViva en HTML estático', () => {
@@ -88,5 +88,13 @@ describe('LaminaViva en HTML estático', () => {
     expect(html).toContain('16\u202F384 líneas × 64 bytes');
     expect(html).toContain('data-regla="bits de la dirección" data-desde="0" data-hasta="0x3f"');
     expect(html).toContain('<dt>Bits de la dirección</dt><dd class="cifra__valor">0 a 0x3f</dd>');
+  });
+
+  it.each(idsDeLaminas())('de «%s» no enseña ninguna marca sin interpretar', (id) => {
+    const { compuesta } = componerPorId(id);
+    const html = renderToStaticMarkup(
+      createElement(LaminaViva, { compuesta, modo: 'pagina', raiz: '/', ajenas: new Map() }),
+    );
+    expect(html).not.toMatch(/`|\*\*|\[\[/u);
   });
 });

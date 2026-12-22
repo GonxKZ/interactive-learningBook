@@ -12,6 +12,7 @@ import type { OrdenDePuertas } from '#dominio/circuitos/puertas.ts';
 import type { Tablero } from '#dominio/circuitos/red.ts';
 import { deEntero } from '#dominio/circuitos/tabla.ts';
 import type { Montaje, Solido } from '#dominio/montaje/montaje.ts';
+import { seSalen } from './encuadre.ts';
 
 const preparar = <Estado>(
   lamina: Lamina,
@@ -52,6 +53,11 @@ describe.each([
     expect(pasos.map(({ recorrido, montajes }) => [recorrido, montajes.length])).toEqual(
       lamina.recorridos.map((recorrido) => [recorrido.id, recorrido.pasos.length]),
     );
+  });
+
+  it('cabe en la pantalla de un móvil en todos los pasos, armado y descompuesto', () => {
+    for (const montaje of [reposo, ...pasos.flatMap(({ montajes }) => montajes)])
+      expect([...seSalen(montaje, 0), ...seSalen(montaje, 1)]).toEqual([]);
   });
 
   it('cada sólido conserva su nombre de un paso a otro, y no hay dos con el mismo', () => {

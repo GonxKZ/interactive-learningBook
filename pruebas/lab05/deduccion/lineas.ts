@@ -372,17 +372,192 @@ const GRUPOS: readonly (readonly [string, readonly string[]])[] = [
   ['template <std::integral T> struct Num { Num(T); };', ['Num c(3);', 'Num c(2.5);']],
 ];
 
+/** Una línea por cada tipo que calcula la biblioteca, cada rasgo y cada manera de fallar una condición. */
+const DE_CONDICIONES: readonly (readonly [string, readonly string[]])[] = [
+  ['template <class T> std::remove_const_t<T> *f(T &x);', ['f(ci);', 'f(vi);', 'f(i);']],
+  ['template <class T> std::remove_volatile_t<T> *f(T &x);', ['f(vi);', 'f(ci);']],
+  ['template <class T> std::remove_cv_t<T> *f(T &x);', ['f(vi);', 'f(ci);', 'f(cp);']],
+  ['template <class T> std::remove_cvref_t<T> *f(T &&x);', ['f(ci);', 'f(3);', 'f(vi);']],
+  ['template <class T> std::remove_reference_t<T> *f(T &&x);', ['f(ci);', 'f(3);']],
+  ['template <class T> std::add_const_t<T> *f(T x);', ['f(i);', 'f(p);']],
+  ['template <class T> std::remove_pointer_t<T> &f(T x);', ['f(p);', 'f(pc);', 'f(i);']],
+  ['template <class T> std::remove_extent_t<T> *f(T &x);', ['f(a);', 'f(m);', 'f(i);', 'f(ca);']],
+  ['template <class T> std::add_lvalue_reference_t<T> f(T &&x);', ['f(i);', 'f(3);']],
+  ['template <class T> std::add_rvalue_reference_t<T> f(T &&x);', ['f(i);', 'f(3);']],
+  ['template <class T> std::add_pointer_t<T> f(T &&x);', ['f(i);', 'f(3);', 'f(g);', 'f(a);']],
+  ['template <class T> std::decay_t<T> f(T &&x);', ['f(ci);', 'f(a);', 'f(g);', 'f(m);', 'f(cp);']],
+  ['template <class T> typename std::decay<T>::type f(T &&x);', ['f(ci);', 'f(a);']],
+  ['template <class T> typename std::remove_pointer<T>::type f(T x);', ['f(p);', 'f(i);']],
+  ['template <class T> using Lejos = const T *; template <class T> Lejos<T> f(T x);', ['f(i);', 'f(p);']],
+  ['template <class T> using Lejos = const T *; template <class T> void f(Lejos<T> x);', ['f(p);', 'f(i);']],
+  [
+    'template <class T> struct Con { using tipo = T *; }; template <class T> typename Con<T>::tipo f(T x);',
+    ['f(i);', 'f(p);'],
+  ],
+  [
+    'template <class T, class U = T> struct Con { using tipo = U; }; template <class T> typename Con<T>::tipo f(T x);',
+    ['f(i);'],
+  ],
+  [
+    'template <class T> struct Con { using tipo = T *; }; template <class T> typename Con<T>::otro f(T x);',
+    ['f(i);'],
+  ],
+  ['template <class T> T *f(T &&x);', ['f(3);', 'f(i);']],
+  ['template <class T> void f(int (*x)(T));', ['f<int>(nullptr);', 'f<void>(nullptr);', 'f<double>(g);']],
+  ['template <class T> void f(T S::*x);', ['f<int>(pm);', 'f<int &>(pm);', 'f<void>(nullptr);']],
+  ['template <class C> void f(int C::*x);', ['f<S>(pm);', 'f<int>(nullptr);', 'f<E>(nullptr);', 'f(pm);']],
+  ['template <class T> void f(T (&x)[3]);', ['f<int>(a);', 'f<void>(a);', 'f<int &>(a);']],
+  ['template <class T> T f(int x);', ['f<int(int)>(i);', 'f<int (*)(int)>(i);', 'f<void>(i);']],
+  ['template <int N> void f(int (&x)[N * 3]);', ['f<1>(a);', 'f<2>(a);']],
+  ['template <int N> void f(int x);', ['f<3>(i);', 'f<int>(i);', 'f<2 + 1>(i);']],
+  ['template <class T> void f(int x);', ['f<int>(i);', 'f<3>(i);']],
+  ['template <class... Ts> void f(std::pair<Ts, int>... x);', ['f(par);', 'f();']],
+  ['template <class... As, class... Bs> void f(std::pair<As, Bs>... x);', ['f(par, par);', 'f(par, i);']],
+  ['template <class... Ts> void f(Ts (*...x)(double));', ['f(g, pg);', 'f(g, h);']],
+  ['template <class T> void f(T &&x) requires std::is_rvalue_reference_v<T &&>;', ['f(3);', 'f(i);']],
+  ['template <class T> void f(T x) requires std::is_member_pointer_v<T>;', ['f(pm);', 'f(p);', 'f(pf);']],
+  ['template <class T> void f(T *x) requires std::is_void_v<T>;', ['f<void>(p);', 'f(p);']],
+  ['template <class T> void f(T x) requires std::is_integral_v<T>;', ['f(i);', 'f(d);', 'f(E::uno);']],
+  ['template <class T> void f(T x) requires std::is_floating_point_v<T>;', ['f(i);', 'f(d);']],
+  ['template <class T> void f(T x) requires std::is_class_v<T>;', ['f(v);', 'f(p);']],
+  ['template <class T> void f(T &&x) requires std::is_pointer_v<T>;', ['f(p);', 'f(&i);']],
+  ['template <class T> void f(T &&x) requires std::integral<T>;', ['f(i);', 'f(3);']],
+  ['template <std::equality_comparable T> void f(T &x);', ['f(a);', 'f(pm);', 'f(s);', 'f(g);']],
+  ['template <std::totally_ordered T> void f(T &x);', ['f(a);', 'f(i);', 'f(pc);']],
+  [
+    'template <class T, class U> void f(T *a, U b) requires std::convertible_to<T, U>;',
+    ['f<void>(p, i);', 'f(p, d);', 'f(&p, pc);', 'f(&pc, p);'],
+  ],
+  ['template <class T> void f(T *x) requires std::convertible_to<T, void>;', ['f<void>(p);', 'f(p);']],
+  ['template <class T> void f(T x) requires std::convertible_to<T, S>;', ['f(i);', 'f(s);']],
+  ['template <class T> requires true void f(T x);', ['f(i);']],
+  ['template <class T> requires false void f(T x);', ['f(i);']],
+  ['template <class T> requires (sizeof(T) == 4) void f(T x);', ['f(i);', 'f(d);']],
+  ['template <class T> requires (!(sizeof(T) == 4)) void f(T x);', ['f(i);', 'f(d);']],
+  [
+    'template <class T> requires (!std::integral<T> && !std::floating_point<T>) void f(T x);',
+    ['f(i);', 'f(d);', 'f(p);'],
+  ],
+  ['template <class T> requires (sizeof(T) == 4 ? true : false) void f(T x);', ['f(i);', 'f(d);']],
+  [
+    'template <class T> concept Grande = sizeof(T) >= 8; template <class T> requires Grande<T> || std::integral<T> void f(T x);',
+    ['f(d);', 'f(i);', 'f(3.0f);'],
+  ],
+  [
+    'template <class T> requires std::same_as<typename T::tipo, int> void f(T x); struct Con { using tipo = int; };',
+    ['f(Con{});', 'f(i);', 'f(s);'],
+  ],
+  [
+    'template <class T> concept Suma = requires (T &a, typename T::tipo b) { a + b; }; template <Suma T> void f(T x);',
+    ['f(i);', 'f(s);'],
+  ],
+  [
+    'template <class T> concept Dos = requires (T a) { *a; a + 1; }; template <Dos T> void f(T x);',
+    ['f(p);', 'f(i);', 'f(pm);'],
+  ],
+  [
+    'template <class T> concept Da = requires (T a) { { a + 1 } -> std::convertible_to<double>; }; template <Da T> void f(T x);',
+    ['f(i);', 'f(p);', 'f(s);'],
+  ],
+  [
+    'template <class T> concept Da = requires (T a) { { *a } -> std::same_as<typename T::tipo>; }; template <Da T> void f(T x);',
+    ['f(p);', 'f(i);'],
+  ],
+  [
+    'template <class T> concept Corto = sizeof(T) < 4; template <class T> concept Da = requires (T a) { { *a } -> Corto; }; template <Da T> void f(T x);',
+    ['f(&*"ab");', 'f(p);'],
+  ],
+  [
+    'template <class T> concept Hecho = requires { requires std::integral<T>; typename std::vector<T>; }; template <Hecho T> void f(T x);',
+    ['f(i);', 'f(d);'],
+  ],
+  [
+    'template <class T> concept Entero = std::integral<T>; void f(Entero auto x); void f(auto x);',
+    ['f(i);', 'f(d);'],
+  ],
+  [
+    'template <class T> requires std::integral<T> int f(T x); template <class T> requires std::integral<T> && (sizeof(T) == 4) double f(T x);',
+    ['f(i);', 'f(3L);'],
+  ],
+  [
+    'template <class T> concept Uno = std::integral<T>; template <class T> concept Los2 = Uno<T> && (sizeof(T) == 4); template <Uno T> int f(T x); template <Los2 T> double f(T x);',
+    ['f(i);', 'f(3L);', 'f(d);'],
+  ],
+  ['template <class T> int f(T x); double f(int x);', ['f(i);', 'f(d);', 'f<>(i);']],
+  ['template <class T> int f(T x); template <class T> double f(T x, int y = 0);', ['f(i);', 'f(i, i);']],
+  [
+    'template <class... Ts> int f(Ts... xs); template <class T> double f(T x);',
+    ['f(i);', 'f(i, i);', 'f();'],
+  ],
+  [
+    'template <class T, class... Ts> int f(T x, Ts... xs); template <class T, class U, class... Ts> double f(T x, U y, Ts... xs);',
+    ['f(i);', 'f(i, i);', 'f(i, i, i);'],
+  ],
+  [
+    'template <class... Ts> int f(Ts... xs); template <class... Ts> double f(Ts *...xs);',
+    ['f(p, pc);', 'f(p, i);'],
+  ],
+  [
+    'template <class... Ts> int f(Ts &&...xs); template <class... Ts> double f(const Ts &...xs);',
+    ['f(i, ci);', 'f(ci, ci);', 'f(3);'],
+  ],
+  [
+    'template <class... Ts> int f(Ts... xs); template <class T, class... Ts> double f(T x, Ts... xs);',
+    ['f();', 'f(i);', 'f(i, d, p);'],
+  ],
+  [
+    'template <class... Ts> int f(Ts... xs); template <class... Ts> double f(std::vector<Ts>... xs);',
+    ['f(v, vc);', 'f(v, i);'],
+  ],
+  [
+    'template <class T> using Lejos = const T *; template <class T> void f(Lejos<T> x, T y);',
+    ['f(p, i);', 'f(p, d);', 'f(pc, 3);'],
+  ],
+  [
+    'template <class A, class B> using Vuelta = std::pair<B, A>; template <class A, class B> A f(Vuelta<A, B> x);',
+    ['f(par);', 'f(v);'],
+  ],
+  [
+    'template <class T, class U = T *> using Junto = std::pair<T, U>; template <class T> T f(Junto<T> x);',
+    ['f(par);'],
+  ],
+  ['template <class T> using Mismo = T; template <class T> T *f(Mismo<T> x);', ['f(i);', 'f(cp);']],
+  ['template <class T> using Mismo = T; template <class T> void f(Mismo<T &&> x);', ['f(i);', 'f(3);']],
+  ['template <class T> using Nada = int; template <class T> void f(Nada<T> x);', ['f(i);', 'f<double>(i);']],
+  [
+    'template <class T> using Dentro = std::type_identity_t<T>; template <class T> void f(Dentro<T> x);',
+    ['f(i);', 'f<int>(d);'],
+  ],
+  [
+    'template <class... Ts> using Dos = std::pair<Ts...>; template <class T> T f(Dos<T, double> x);',
+    ['f(par);', 'f(i);'],
+  ],
+  ['template <class T> int f(std::vector<T> x); template <class T> double f(T x);', ['f(v);', 'f(i);']],
+  [
+    'template <class T> int f(T x, T y); template <class T, class U> double f(T x, U y);',
+    ['f(i, i);', 'f(i, d);'],
+  ],
+  [
+    'template <class T> int f(T x, int y); template <class T> double f(int x, T y);',
+    ['f(i, i);', 'f(d, i);'],
+  ],
+];
+
 const queEs = (linea: string): Caso['que'] =>
   /^[A-Z]\w* c\b/u.test(linea) ? 'clase' : /\bauto\b/u.test(linea) ? 'variable' : 'llamada';
 
+const deUnGrupo = ([cabecera, lineas]: readonly [string, readonly string[]]): readonly Caso[] =>
+  lineas.map((linea) => ({
+    cabecera: [
+      ...loQueUsa(/\bS\b/u.test(cabecera) ? `S ${linea}` : linea),
+      ...(cabecera === '' ? [] : [cabecera]),
+    ],
+    linea,
+    que: queEs(linea),
+  }));
+
 export const LINEAS: readonly Caso[] = [
-  ...GRUPOS.flatMap(([cabecera, lineas]) =>
-    lineas.map((linea) => ({
-      cabecera: [...loQueUsa(linea), ...(cabecera === '' ? [] : [cabecera])],
-      linea,
-      que: queEs(linea),
-    })),
-  ),
+  ...GRUPOS.flatMap(deUnGrupo),
   ...escenas.flatMap(({ configuracion, comparar }) =>
     [configuracion, comparar?.configuracion].flatMap((una) =>
       una?.actividad === 'encajar'
@@ -390,6 +565,7 @@ export const LINEAS: readonly Caso[] = [
         : [],
     ),
   ),
+  ...DE_CONDICIONES.flatMap(deUnGrupo),
 ];
 
 /** Una línea suelta con lo que necesita, para probarla aparte. */

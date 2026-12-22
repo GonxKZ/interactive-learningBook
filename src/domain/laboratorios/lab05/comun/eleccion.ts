@@ -160,8 +160,8 @@ type Respuestas = ReturnType<typeof respuestasDe>;
 function ponerEncima(una: Molde, otra: Molde, taller: Taller): (posicion: number) => Respuestas | null {
   const inventados = una.huecos.map((_, posicion) => `struct ${unico(posicion)};`).join(' ');
   const suTaller = new Taller(`${taller.analisis.texto}\n${inventados}`);
-  const valores = new Map(
-    una.huecos.map(({ nombre, forma, paquete }, posicion): [string, Valor] => {
+  const inventado = new Map(
+    una.huecos.map(({ nombre, forma }, posicion): [string, Valor] => {
       const propio: Valor =
         forma === 'valor'
           ? { clase: 'numero', numero: NUMERO_INVENTADO + posicion }
@@ -169,7 +169,15 @@ function ponerEncima(una: Molde, otra: Molde, taller: Taller): (posicion: number
               clase: 'tipo',
               tipo: { clase: 'nombrado', nombre: unico(posicion), clave: 'struct', completo: false, cv: [] },
             };
-      return [nombre, paquete ? { clase: 'lista', valores: [propio] } : propio];
+      return [nombre, propio];
+    }),
+  );
+  /** En `std::tuple<Ts...>` el paquete va entero. En `Ts... xs`, cada parámetro lleva uno de los suyos. */
+  const enteros = new Map(
+    una.huecos.flatMap(({ nombre, paquete }): [string, Valor][] => {
+      const propio = inventado.get(nombre);
+      if (propio === undefined) return [];
+      return [[nombre, paquete ? { clase: 'lista', valores: [propio] } : propio]];
     }),
   );
   const tablero = {
@@ -182,7 +190,7 @@ function ponerEncima(una: Molde, otra: Molde, taller: Taller): (posicion: number
     if (suyo === undefined || molde === undefined) return null;
     // Un paquete puede traer cualquier número de cosas: sobre un parámetro suelto no encaja.
     if (suyo.paquete && !molde.paquete) return null;
-    const relleno = rellenar(suyo.tipo, valores, biblioteca);
+    const relleno = rellenar(suyo.tipo, suyo.paquete ? inventado : enteros, biblioteca);
     if (!relleno.ok) return null;
     const puesta = superponer(sinAdornos(molde.tipo), sinAdornos(relleno.tipo), tablero, true);
     return dondeChoca(puesta) === null ? respuestasDe(puesta) : null;

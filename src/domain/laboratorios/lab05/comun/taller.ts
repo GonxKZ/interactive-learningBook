@@ -114,7 +114,14 @@ export class Taller implements Biblioteca {
    * El tipo que hay detrás de un nombre con argumentos: un alias de la biblioteca, una plantilla de alias del
    * lector o el alias que una clase guarda dentro. `null` si el nombre ya es el tipo, o si no se sabe.
    */
-  readonly resolver = (nombre: string): Construido | null => {
+  readonly resolver = (nombre: string): Construido | null => this.resolverCon(nombre, this.leerArgumento);
+
+  /**
+   * Un alias del lector se deshace aunque sus argumentos sean todavía huecos: `Lejos<T>` y `const T *` son el
+   * mismo tipo ([temp.alias] ¶2). Con lo que hay dentro de una clase no se puede: puede haber otra versión de
+   * la clase para algún `T`.
+   */
+  private resolverCon(nombre: string, leer: LeerArgumento): Construido | null {
     const directo = transformar(nombre, this.leerArgumento);
     if (directo !== null) return { ok: true, tipo: directo };
     const suyo = nombre.replace(/^typename /u, '');
@@ -124,7 +131,7 @@ export class Taller implements Biblioteca {
       const alias = declarados.find(
         (uno) => uno.ruta === '' && uno.nombre === partes.plantilla && uno.enPlantilla,
       );
-      return alias === undefined ? null : this.conSusArgumentos(alias, alias.nodo, partes.argumentos);
+      return alias === undefined ? null : this.conSusArgumentos(alias, alias.nodo, partes.argumentos, leer);
     }
     const [, clase, miembro] = /^(.*)::(\w+)$/su.exec(suyo) ?? [];
     if (clase === undefined || miembro === undefined) return null;
@@ -136,15 +143,17 @@ export class Taller implements Biblioteca {
         alias,
         padres[alias.sentencia] ?? null,
         desglosar(clase)?.argumentos ?? [],
+        this.leerArgumento,
       );
     }
     return this.noEsta(clase, plantilla, miembro);
-  };
+  }
 
   private conSusArgumentos(
     { lectura: { tipo } }: Declarado,
     desde: string | null,
     argumentos: readonly string[],
+    leer: LeerArgumento,
   ): Construido | null {
     if (tipo === null) return null;
     const { nodos, padres, texto } = this.analisis;
@@ -154,6 +163,7 @@ export class Taller implements Biblioteca {
       const valores = this.repartir(
         nodo.parametros.map((uno) => huecoDe(uno, texto, true)),
         argumentos,
+        leer,
       );
       return valores === null ? null : rellenar(tipo, valores, this);
     }
@@ -161,22 +171,31 @@ export class Taller implements Biblioteca {
   }
 
   /** Cada argumento escrito, con su hueco. Lo que no se escribe vale lo que diga la plantilla. */
-  repartir(huecos: readonly Hueco[], argumentos: readonly string[]): Valores | null {
+  repartir(
+    huecos: readonly Hueco[],
+    argumentos: readonly string[],
+    leer: LeerArgumento = this.leerArgumento,
+  ): Valores | null {
     const valores = new Map<string, Valor>();
     for (const [posicion, hueco] of huecos.entries()) {
-      const escrito = argumentos[posicion] ?? hueco.porDefecto;
       if (hueco.paquete) {
-        const leidos = argumentos.slice(posicion).map(this.leerArgumento);
+        const leidos = argumentos.slice(posicion).map(leer);
         const buenos = leidos.flatMap((uno) => (uno === null ? [] : [uno]));
         if (buenos.length < leidos.length) return null;
         valores.set(hueco.nombre, { clase: 'lista', valores: buenos });
         continue;
       }
-      const leido = escrito === null ? null : this.valorDe(escrito, valores);
+      const escrito = argumentos[posicion];
+      const leido = escrito === undefined ? this.porDefecto(hueco, valores) : leer(escrito);
       if (leido === null) return null;
       valores.set(hueco.nombre, leido);
     }
     return valores;
+  }
+
+  /** Lo que vale un hueco del que no se dice nada. Puede nombrar a los de antes: `class U = T *`. */
+  private porDefecto({ porDefecto }: Hueco, valores: Valores): Valor | null {
+    return porDefecto === null ? null : this.valorDe(porDefecto, valores);
   }
 
   /** De lo que se sabe todo, se puede decir que algo no está. */
@@ -197,7 +216,11 @@ export class Taller implements Biblioteca {
 
   /** Los nombres con argumentos, siempre escritos igual y con los alias deshechos. */
   canonico(tipo: Tipo, huecos: readonly Hueco[] = []): Tipo {
-    const suyo = rellenar(tipo, new Map(), { leerArgumento: this.leerCon(huecos), resolver: this.resolver });
+    const leerArgumento = this.leerCon(huecos);
+    const suyo = rellenar(tipo, new Map(), {
+      leerArgumento,
+      resolver: (nombre) => this.resolverCon(nombre, leerArgumento),
+    });
     return suyo.ok ? suyo.tipo : tipo;
   }
 

@@ -54,18 +54,20 @@ export class Programas {
 
   /**
    * Si el último ya está, empieza el siguiente; los de aparte, solo si se piden. Se llama en cada fotograma y no espera a
-   * nadie.
+   * nadie. Devuelve si ha empezado uno.
    */
-  avanzar(tambien: readonly Aparte[] = []): void {
+  avanzar(tambien: readonly Aparte[] = []): boolean {
     if (this.enMarcha !== null) {
       const { programa } = this.enMarcha;
-      if (!programa.listo()) return;
+      if (!programa.listo()) return false;
       this.enMarcha = null;
       // La primera vez que se le pide un nombre se espera a la tarjeta: mejor ahora, que no tiene nada encargado.
       programa.u('u_vp');
     }
     const nombre = this.quedan.find((uno) => haceFalta(uno, tambien));
-    if (nombre !== undefined) this.enMarcha = { nombre, programa: this.crear(nombre) };
+    if (nombre === undefined) return false;
+    this.enMarcha = { nombre, programa: this.crear(nombre) };
+    return true;
   }
 
   /** El que se pide. Si aún no está, la página se para hasta que esté. */

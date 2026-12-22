@@ -217,31 +217,36 @@ function tubo(tramos: number, lados: number): Malla {
   return { vertices: new Float32Array(vertices), indices: new Uint16Array(indices) };
 }
 
-export const crearMallas = (): Readonly<Record<string, Malla>> => ({
-  caja: cajaBiselada(),
-  cajaSombra: paraLaSombra([
-    [1, 1],
-    [-1, 1],
-    [-1, -1],
-    [1, -1],
-  ]),
-  cilindro: cilindroBiselado(30),
-  cilindroMedio: cilindroBiselado(14),
-  cilindroLejos: cilindroBiselado(9),
-  cilindroMinimo: cilindroBiselado(5, { pared: true, base: false }),
-  cilindroSombra: paraLaSombra(enRedondo(9)),
-  esfera: bola(18, 10),
-  esferaMedio: bola(10, 6),
-  esferaLejos: bola(6, 4),
-  vaso: vasoHueco(26),
-  vasoMedio: vasoHueco(14),
-  vasoLejos: vasoHueco(9),
-  vasoMinimo: vasoHueco(6, false),
+/** Cada malla, y cómo se hace. */
+export const MALLAS: ReadonlyMap<string, () => Malla> = new Map([
+  ['caja', cajaBiselada],
+  [
+    'cajaSombra',
+    () =>
+      paraLaSombra([
+        [1, 1],
+        [-1, 1],
+        [-1, -1],
+        [1, -1],
+      ]),
+  ],
+  ['cilindro', () => cilindroBiselado(30)],
+  ['cilindroMedio', () => cilindroBiselado(14)],
+  ['cilindroLejos', () => cilindroBiselado(9)],
+  ['cilindroMinimo', () => cilindroBiselado(5, { pared: true, base: false })],
+  ['cilindroSombra', () => paraLaSombra(enRedondo(9))],
+  ['esfera', () => bola(18, 10)],
+  ['esferaMedio', () => bola(10, 6)],
+  ['esferaLejos', () => bola(6, 4)],
+  ['vaso', () => vasoHueco(26)],
+  ['vasoMedio', () => vasoHueco(14)],
+  ['vasoLejos', () => vasoHueco(9)],
+  ['vasoMinimo', () => vasoHueco(6, false)],
   // De lo que llena un vaso entero solo se ve la superficie. Lleva los mismos lados que su vaso, para no dejar rendijas.
-  superficie: cilindroBiselado(26, { pared: false, base: false }),
-  superficieMedio: cilindroBiselado(14, { pared: false, base: false }),
-  superficieLejos: cilindroBiselado(9, { pared: false, base: false }),
-  superficieMinimo: cilindroBiselado(6, { pared: false, base: false }),
-  hilo: tubo(16, 8),
-  hiloLejos: tubo(8, 4),
-});
+  ['superficie', () => cilindroBiselado(26, { pared: false, base: false })],
+  ['superficieMedio', () => cilindroBiselado(14, { pared: false, base: false })],
+  ['superficieLejos', () => cilindroBiselado(9, { pared: false, base: false })],
+  ['superficieMinimo', () => cilindroBiselado(6, { pared: false, base: false })],
+  ['hilo', () => tubo(16, 8)],
+  ['hiloLejos', () => tubo(8, 4)],
+]);

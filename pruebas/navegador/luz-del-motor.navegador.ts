@@ -34,11 +34,11 @@ const PAGINA = `
   <script type="module">
     import { alCambiarDeTema, crearAmbiente } from '#ui/motor/ambiente.ts';
     import { Letras } from '#ui/motor/letras.ts';
-    import { crearMallas } from '#ui/motor/mallas.ts';
+    import { MALLAS } from '#ui/motor/mallas.ts';
     import { NivelVivo, subirMalla } from '#ui/motor/nivel.ts';
     import { NOMBRES, Programas } from '#ui/motor/programas.ts';
     const gl = document.createElement('canvas').getContext('webgl2');
-    const mallas = new Map(Object.entries(crearMallas()).map(([nombre, malla]) => [nombre, subirMalla(gl, malla)]));
+    const mallas = new Map([...MALLAS].map(([nombre, crear]) => [nombre, subirMalla(gl, crear())]));
     const taller = { gl, mallas, siguiente: 0, piezaDe: () => 0, numerar: () => {} };
     Object.assign(globalThis, {
       tarjeta: gl, crearAmbiente, alCambiarDeTema, letras: new Letras(gl), programas: new Programas(gl), NOMBRES,
@@ -170,40 +170,43 @@ test('un texto se dibuja una vez, y cuando no caben más empieza la lámina con 
   expect(visto).toEqual({ deDos: 24, alRepetir: 0, alEstrenar: 1, faltan: 0, error: 0 });
 });
 
-test('si no caben todos los que se ven, los imprime más pequeños y no vuelve a empezar en cada imagen', async ({
-  page,
-}) => {
-  const visto = await page.evaluate(() => {
-    const { tarjeta: gl, letras, nivelEscrito, chip } = window;
-    const nivel = nivelEscrito(Array.from({ length: 400 }, (_, i) => chip(`letrero número ${String(i)}`)));
-    const partes = new Set<string>();
-    const subir = gl.bufferData.bind(gl);
-    let vertices = new Float32Array();
-    gl.bufferData = new Proxy(subir, {
-      apply(hacer, _, orden: [number, Float32Array<ArrayBuffer>, number]) {
-        if (orden[1] instanceof Float32Array) [, vertices] = orden;
-        hacer(...orden);
-      },
-    });
-    letras.deTodos([nivel]);
-    // Primero van los 400 huecos.
-    const porVertice = vertices.length / 800 / 6;
-    // La esquina de cada texto en la lámina: si a alguno le faltara sitio, estaría en la de otro.
-    for (let i = 0; i < 400; i += 1) {
-      const suyo = vertices.subarray((400 + i) * 6 * porVertice);
-      partes.add(`${String(suyo[3])} ${String(suyo[4])}`);
-    }
-    const crear = gl.createBuffer.bind(gl);
-    let otraVez = 0;
-    gl.createBuffer = () => {
-      otraVez += 1;
-      return crear();
-    };
-    for (let i = 0; i < 5; i += 1) letras.deTodos([nivel]);
-    return { sitios: partes.size, otraVez, error: gl.getError() };
+for (const como of ['de una vez', 'a trozos'])
+  test(`si no caben todos los que se ven, los imprime más pequeños ${como} y no vuelve a empezar en cada imagen`, async ({
+    page,
+  }) => {
+    const visto = await page.evaluate((aTrozos) => {
+      const { tarjeta: gl, letras, nivelEscrito, chip } = window;
+      const nivel = nivelEscrito(Array.from({ length: 400 }, (_, i) => chip(`letrero número ${String(i)}`)));
+      const partes = new Set<string>();
+      const subir = gl.bufferData.bind(gl);
+      let vertices = new Float32Array();
+      gl.bufferData = new Proxy(subir, {
+        apply(hacer, _, orden: [number, Float32Array<ArrayBuffer>, number]) {
+          if (orden[1] instanceof Float32Array) [, vertices] = orden;
+          hacer(...orden);
+        },
+      });
+      let trozos = 0;
+      if (aTrozos) while (letras.adelantar([nivel])) trozos += 1;
+      else letras.deTodos([nivel]);
+      // Primero van los 400 huecos.
+      const porVertice = vertices.length / 800 / 6;
+      // La esquina de cada texto en la lámina: si a alguno le faltara sitio, estaría en la de otro.
+      for (let i = 0; i < 400; i += 1) {
+        const suyo = vertices.subarray((400 + i) * 6 * porVertice);
+        partes.add(`${String(suyo[3])} ${String(suyo[4])}`);
+      }
+      const crear = gl.createBuffer.bind(gl);
+      let otraVez = 0;
+      gl.createBuffer = () => {
+        otraVez += 1;
+        return crear();
+      };
+      for (let i = 0; i < 5; i += 1) letras.deTodos([nivel]);
+      return { sitios: partes.size, otraVez, deUnoEnUno: trozos > 400, error: gl.getError() };
+    }, como === 'a trozos');
+    expect(visto).toEqual({ sitios: 400, otraVez: 0, deUnoEnUno: como === 'a trozos', error: 0 });
   });
-  expect(visto).toEqual({ sitios: 400, otraVez: 0, error: 0 });
-});
 
 test('no deja en la tarjeta los textos de la escena anterior', async ({ page }) => {
   const quedan = await page.evaluate(() => {

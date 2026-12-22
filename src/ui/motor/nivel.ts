@@ -60,8 +60,9 @@ export interface Vivo {
   orden: number;
   quieto: boolean;
   sobra: boolean;
-  /** Lo que se dibuja aparte: copias, hojas y nubes. */
-  readonly propio: Propio | null;
+  /** Si se dibuja aparte: copias, hojas y nubes. Lo suyo se arma en la tarjeta después de nacer. */
+  readonly suelto: boolean;
+  propio: Propio | null;
   /** Sus números como los lee la tarjeta. Se vuelven a escribir solo si ha cambiado algo. */
   readonly datos: Float32Array;
   sucio: boolean;
@@ -101,15 +102,21 @@ interface Propio {
   ocupa: readonly [desde: V3, hasta: V3] | null;
 }
 
+/** Lo de un grupo en la tarjeta: su forma con más o menos lados, y los números de cada miembro. */
+interface Armado {
+  readonly entero: MallaArmada;
+  readonly medio: MallaArmada;
+  readonly lejos: MallaArmada;
+  readonly buffer: WebGLBuffer;
+}
+
 export interface Grupo {
   readonly forma: Solido['forma'];
   readonly corta: Corta | null;
   readonly deCopias: boolean;
   readonly miembros: Vivo[];
-  readonly entero: MallaArmada;
-  readonly medio: MallaArmada;
-  readonly lejos: MallaArmada;
-  readonly buffer: WebGLBuffer;
+  /** `null` hasta que se arma. */
+  armado: Armado | null;
   datos: Float32Array<ArrayBuffer>;
   cuantos: number;
   /** Algún miembro ha cambiado, o ha cambiado quiénes son y hay que recolocarlos a todos. */
@@ -250,6 +257,8 @@ export class NivelVivo {
   readonly vivos = new Map<string, Vivo>();
   turnos = 1;
   letrasSucias = true;
+  /** Lo que aún no tiene nada en la tarjeta. */
+  private readonly porArmar = new Set<Vivo | Grupo>();
   /** La última lista de sólidos que se ha puesto. */
   private puestos: readonly Solido[] | null = null;
   private readonly taller: Taller;
@@ -264,12 +273,12 @@ export class NivelVivo {
   }
 
   poner(montaje: Montaje, deGolpe: boolean): void {
-    if (montaje.solidos !== this.puestos) this.comprobar(montaje.solidos);
+    const numeros = montaje.solidos === this.puestos ? null : this.comprobar(montaje.solidos);
     if (montaje.dentro?.releva !== this.montaje.dentro?.releva)
       for (const vivo of this.vivos.values()) this.ensuciar(vivo);
     this.montaje = montaje;
     // Quien anima suele traer la misma lista en cada imagen: recorrerla otra vez no cambiaría nada.
-    if (montaje.solidos === this.puestos) {
+    if (numeros === null) {
       if (deGolpe) this.asentarTodo();
       return;
     }
@@ -284,7 +293,7 @@ export class NivelVivo {
       const vivo = this.vivos.get(solido.id);
       if (vivo === undefined || !this.sirve(vivo, solido)) {
         if (vivo !== undefined) this.quitar(vivo);
-        this.nacer(solido, puesto, orden, deGolpe);
+        this.nacer(solido, numeros.get(solido) ?? numerosDe(solido), { puesto, orden, deGolpe });
         continue;
       }
       if (vivo.orden !== orden) {
@@ -300,7 +309,7 @@ export class NivelVivo {
       vivo.puesto = puesto;
       vivo.sobra = false;
       vivo.quieto = false;
-      vivo.destino.set(numerosDe(solido));
+      vivo.destino.set(numeros.get(solido) ?? numerosDe(solido));
       if (cuantasCopias(antes) !== cuantasCopias(solido)) this.ensuciar(vivo, true);
       if (deGolpe) this.asentar(vivo);
       this.refrescarPropio(vivo, antes);
@@ -316,8 +325,12 @@ export class NivelVivo {
     }
   }
 
-  /** Un montaje mal escrito se rechaza entero, antes de tocar nada: a medias dejaría cosas sueltas en la tarjeta. */
-  private comprobar(solidos: readonly Solido[]): void {
+  /**
+   * Un montaje mal escrito se rechaza entero, antes de tocar nada: a medias dejaría cosas sueltas en la tarjeta. Devuelve
+   * los números de los sólidos que cambian.
+   */
+  private comprobar(solidos: readonly Solido[]): ReadonlyMap<Solido, Float64Array> {
+    const numeros = new Map<Solido, Float64Array>();
     if (solidos.length >= POR_NIVEL) throw new Error(`Hay más de ${String(POR_NIVEL)} sólidos en un nivel`);
     const vistos = new Set<string>();
     for (const solido of solidos) {
@@ -326,9 +339,35 @@ export class NivelVivo {
       // El que ya está puesto se comprobó al llegar, y quien anima trae los mismos en cada imagen.
       if (this.vivos.get(solido.id)?.solido === solido) continue;
       // Un número que no lo es no llega nunca a su sitio: el nivel no se pararía jamás.
-      if (!numerosDe(solido).every(Number.isFinite))
+      const suyos = numerosDe(solido);
+      if (!suyos.every(Number.isFinite))
         throw new Error(`A «${solido.id}» le sale una medida que no es un número`);
+      numeros.set(solido, suyos);
     }
+    return numeros;
+  }
+
+  /**
+   * Arma en la tarjeta una cosa de las que faltan. Devuelve si faltaba alguna. Todas seguidas pueden ocupar a la página
+   * más de un fotograma: la primera vez se arman poco a poco.
+   */
+  armarUna(): boolean {
+    const [una] = this.porArmar;
+    if (una === undefined) return false;
+    this.armarla(una);
+    return true;
+  }
+
+  private armarla(una: Vivo | Grupo): void {
+    this.porArmar.delete(una);
+    if ('miembros' in una) {
+      una.armado = this.armarGrupo(una.forma);
+      return;
+    }
+    una.propio = this.crearPropio(una.solido);
+    if (llevaLetra(una)) this.letrasSucias = true;
+    // La malla de una hoja ya la ha hecho `crearPropio`.
+    this.refrescarPropio(una, una.solido);
   }
 
   /** Avanza los resortes. Devuelve si algo se ha movido. */
@@ -402,11 +441,12 @@ export class NivelVivo {
 
   /** Sube lo que ha cambiado, y nada más. */
   subir(): void {
+    while (this.armarUna());
     for (const grupo of this.grupos.values()) {
-      if (!grupo.sucio) continue;
+      if (!grupo.sucio || grupo.armado === null) continue;
       const { gl } = this.taller;
       gl.bindVertexArray(null);
-      gl.bindBuffer(gl.ARRAY_BUFFER, grupo.buffer);
+      gl.bindBuffer(gl.ARRAY_BUFFER, grupo.armado.buffer);
       if (grupo.recolocar) this.recolocar(grupo);
       let [primero, ultimo] = [Infinity, 0];
       for (const vivo of grupo.miembros) {
@@ -509,6 +549,8 @@ export class NivelVivo {
       desde = [Math.min(0, x) - r, Math.min(0, y, cima) - r, Math.min(0, z) - r];
       hasta = [Math.max(0, x) + r, Math.max(0, y, cima) + r, Math.max(0, z) + r];
     } else if (solido.forma === 'hoja' || solido.forma === 'nube') {
+      // Lo que ocupa no se sabe hasta que se dobla.
+      if (this.porArmar.has(vivo)) this.armarla(vivo);
       [desde, hasta] = vivo.propio?.ocupa ?? NADA;
     }
     const { copias } = solido;
@@ -555,6 +597,15 @@ export class NivelVivo {
     );
   }
 
+  /** Lo que hay escrito en las piezas. */
+  *textos(): Generator<Impreso, void> {
+    for (const { solido, propio, sobra } of this.vivos.values()) {
+      if (sobra) continue;
+      for (const { impreso } of propio?.letreros ?? []) yield impreso;
+      yield* solido.impresos ?? [];
+    }
+  }
+
   /** Todos los textos impresos, con su sitio en el montaje. */
   letreros(): Impresa[] {
     const salida: Impresa[] = [];
@@ -597,11 +648,14 @@ export class NivelVivo {
   retirar(): void {
     for (const vivo of [...this.vivos.values()]) this.quitar(vivo);
     const { gl } = this.taller;
-    for (const grupo of this.grupos.values()) {
-      gl.deleteBuffer(grupo.buffer);
-      for (const { vao } of new Set([grupo.entero, grupo.medio, grupo.lejos])) gl.deleteVertexArray(vao);
+    for (const { armado } of this.grupos.values()) {
+      if (armado === null) continue;
+      const { entero, medio, lejos, buffer } = armado;
+      gl.deleteBuffer(buffer);
+      for (const { vao } of new Set([entero, medio, lejos])) gl.deleteVertexArray(vao);
     }
     this.grupos.clear();
+    this.porArmar.clear();
   }
 
   private sirve(vivo: Vivo, solido: Solido): boolean {
@@ -614,8 +668,15 @@ export class NivelVivo {
     );
   }
 
-  private nacer(solido: Solido, puesto: number, orden: number, deGolpe: boolean): void {
-    const destino = numerosDe(solido);
+  private nacer(
+    solido: Solido,
+    destino: Float64Array,
+    {
+      puesto,
+      orden,
+      deGolpe,
+    }: { readonly puesto: number; readonly orden: number; readonly deGolpe: boolean },
+  ): void {
     const ahora = Float64Array.from(destino);
     if (!deGolpe) ahora[PRESENCIA] = 0;
     const vivo: Vivo = {
@@ -629,7 +690,8 @@ export class NivelVivo {
       orden,
       quieto: deGolpe,
       sobra: false,
-      propio: seDibujaAparte(solido) ? this.crearPropio(solido) : null,
+      suelto: seDibujaAparte(solido),
+      propio: null,
       datos: new Float32Array(POR_SOLIDO),
       sucio: true,
       girado: new Float64Array([NaN, NaN, NaN]),
@@ -640,43 +702,44 @@ export class NivelVivo {
     this.taller.siguiente += 1;
     this.taller.numerar(vivo, this);
     this.vivos.set(solido.id, vivo);
-    if (vivo.propio !== null) {
+    if (vivo.suelto) {
       this.propios.push(vivo);
-      // La malla de una hoja ya la ha hecho `crearPropio`.
-      this.refrescarPropio(vivo, solido);
+      this.porArmar.add(vivo);
       return;
     }
     const clave = claveDeGrupo(solido);
     let grupo = this.grupos.get(clave);
     if (grupo === undefined) {
-      const { gl, mallas } = this.taller;
-      const buffer = gl.createBuffer();
-      const armada = (nombre: string): MallaArmada | null => {
-        const malla = mallas.get(nombre);
-        return malla === undefined ? null : { vao: armar(gl, malla, buffer), cuantos: malla.cuantos };
-      };
-      const entero = armada(solido.forma);
-      if (entero === null) throw new Error(`No hay malla para «${solido.forma}»`);
-      const lejos = armada(`${solido.forma}Lejos`) ?? entero;
       grupo = {
         forma: solido.forma,
         corta: solido.corta ?? null,
         deCopias: solido.copias !== undefined,
         miembros: [],
-        entero,
-        medio: armada(`${solido.forma}Medio`) ?? lejos,
-        lejos,
-        buffer,
+        armado: null,
         datos: new Float32Array(0),
         cuantos: 0,
         sucio: true,
         recolocar: true,
       };
       this.grupos.set(clave, grupo);
+      this.porArmar.add(grupo);
     }
     grupo.miembros.push(vivo);
     grupo.sucio = true;
     grupo.recolocar = true;
+  }
+
+  private armarGrupo(forma: Solido['forma']): Armado {
+    const { gl, mallas } = this.taller;
+    const buffer = gl.createBuffer();
+    const armada = (nombre: string): MallaArmada | null => {
+      const malla = mallas.get(nombre);
+      return malla === undefined ? null : { vao: armar(gl, malla, buffer), cuantos: malla.cuantos };
+    };
+    const entero = armada(forma);
+    if (entero === null) throw new Error(`No hay malla para «${forma}»`);
+    const lejos = armada(`${forma}Lejos`) ?? entero;
+    return { entero, medio: armada(`${forma}Medio`) ?? lejos, lejos, buffer };
   }
 
   private crearPropio(solido: Solido): Propio {
@@ -804,7 +867,7 @@ export class NivelVivo {
     vivo.sucio = true;
     vivo.porSubir = true;
     if (llevaLetra(vivo)) this.letrasSucias = true;
-    if (vivo.propio !== null) return;
+    if (vivo.suelto) return;
     const grupo = this.grupos.get(claveDeGrupo(vivo.solido));
     if (grupo === undefined) return;
     grupo.sucio = true;
@@ -816,8 +879,10 @@ export class NivelVivo {
     this.taller.olvidar(vivo);
     if (llevaLetra(vivo)) this.letrasSucias = true;
     if (this.vivos.get(vivo.solido.id) === vivo) this.vivos.delete(vivo.solido.id);
-    if (vivo.propio !== null) {
+    if (vivo.suelto) {
       this.propios.splice(this.propios.indexOf(vivo), 1);
+      this.porArmar.delete(vivo);
+      if (vivo.propio === null) return;
       const { vao, medio, lejos, minimo, sombra, luces, puntos, mallaPropia } = vivo.propio;
       for (const suyo of [vao, medio?.vao, lejos?.vao, minimo?.vao, sombra?.vao])
         gl.deleteVertexArray(suyo ?? null);

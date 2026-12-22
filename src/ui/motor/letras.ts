@@ -40,28 +40,29 @@ interface Tramo {
   readonly corta: Corta | null;
 }
 
+const claveDe = (texto: string, letra: 'interfaz' | 'codigo'): string => `${letra}/${texto}`;
 const luzDe = ({ solido, ahora }: Vivo): number => (solido.material === 'dato' ? 1 : (ahora[LUZ] ?? 0));
 
 export class Letras {
   readonly textura: WebGLTexture;
   private readonly gl: Gl;
-  private readonly lamina: HTMLCanvasElement;
   private readonly sitios = new Map<string, Sitio>();
   private readonly impresos = new Map<NivelVivo, Impresos>();
   private alto = ALTO;
   private x = HUECO;
   private y = HUECO;
+  /** Escribe en una tira en la que cabe un renglón. La lámina entera serían 16 MB, y solo hace falta en la tarjeta. */
   private readonly pincel: CanvasRenderingContext2D | null;
-  /** Lo que se ha escrito en la lámina y todavía no está en la tarjeta. */
-  private recientes: Sitio[] = [];
+  /** Si hay textos nuevos de los que la tarjeta aún no tiene la versión reducida, que es la que se ve de lejos. */
+  private porReducir = false;
   private llena = false;
 
   constructor(gl: Gl) {
     this.gl = gl;
-    this.lamina = document.createElement('canvas');
-    this.lamina.width = LADO;
-    this.lamina.height = LADO;
-    this.pincel = this.lamina.getContext('2d', { willReadFrequently: true });
+    const tira = document.createElement('canvas');
+    tira.width = LADO;
+    tira.height = ALTO + HUECO * 2;
+    this.pincel = tira.getContext('2d', { willReadFrequently: true });
     this.textura = crearTextura(gl, gl.LINEAR);
     gl.texStorage2D(gl.TEXTURE_2D, Math.log2(LADO) + 1, gl.RGBA8, LADO, LADO);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
@@ -87,9 +88,28 @@ export class Letras {
     this.sitios.clear();
     this.x = HUECO;
     this.y = HUECO;
-    this.pincel?.clearRect(0, 0, LADO, LADO);
-    this.recientes = [];
     this.llena = false;
+  }
+
+  /**
+   * Un trozo de lo que falta para poder dibujar los textos de estos niveles: imprimir uno, preparar los de un nivel o
+   * reducir la lámina. Devuelve si faltaba algo.
+   */
+  adelantar(niveles: readonly NivelVivo[]): boolean {
+    if (this.llena) {
+      if (this.alto <= ALTO_MINIMO) return false;
+      this.alto /= 2;
+      this.vaciar();
+    }
+    const nivel = niveles.find((uno) => uno.letrasSucias || !this.impresos.has(uno));
+    if (nivel === undefined) return this.reducir();
+    for (const { texto, letra = 'interfaz' } of nivel.textos()) {
+      if (this.sitios.has(claveDe(texto, letra))) continue;
+      this.imprimir(texto, letra);
+      return true;
+    }
+    this.de(nivel);
+    return true;
   }
 
   /**
@@ -103,6 +123,7 @@ export class Letras {
       this.vaciar();
       tramos = niveles.map((nivel) => this.de(nivel));
     }
+    this.reducir();
     return tramos;
   }
 
@@ -142,7 +163,6 @@ export class Letras {
       inicio += cuantos;
     }
     gl.bindVertexArray(null);
-    if (this.recientes.length > 0) this.subir();
     const tramos = trozos.map((trozo) => ({ ...trozo, vao }));
     this.impresos.set(nivel, { tramos, buffer, vao });
     return tramos;
@@ -194,7 +214,7 @@ export class Letras {
   }
 
   private imprimir(texto: string, letra: 'interfaz' | 'codigo'): Sitio {
-    const clave = `${letra}/${texto}`;
+    const clave = claveDe(texto, letra);
     const ya = this.sitios.get(clave);
     if (ya !== undefined) return ya;
     const { pincel, alto } = this;
@@ -214,30 +234,41 @@ export class Letras {
     const sitio: Sitio = [this.x, this.y, ancho, medido];
     this.x += ancho + HUECO * 2;
     this.sitios.set(clave, sitio);
-    this.recientes.push(sitio);
-    if (pincel !== null) {
-      pincel.textAlign = 'center';
-      pincel.textBaseline = 'alphabetic';
-      pincel.fillStyle = '#fff';
-      pincel.fillText(texto, sitio[0] + ancho / 2, sitio[1] + alto * (0.5 + LINEA_BASE), ancho);
-    }
+    if (pincel === null) return sitio;
+    // Va a la tarjeta con el hueco que lo rodea, por si ahí queda algo de la lámina anterior.
+    const [w, h] = [ancho + HUECO * 2, alto + HUECO * 2];
+    pincel.clearRect(0, 0, w, h);
+    pincel.textAlign = 'center';
+    pincel.textBaseline = 'alphabetic';
+    pincel.fillStyle = '#fff';
+    pincel.fillText(texto, HUECO + ancho / 2, HUECO + alto * (0.5 + LINEA_BASE), ancho);
+    const escrito = pincel.getImageData(0, 0, w, h);
+    const { gl } = this;
+    this.enSuSitio();
+    gl.texSubImage2D(
+      gl.TEXTURE_2D,
+      0,
+      sitio[0] - HUECO,
+      sitio[1] - HUECO,
+      gl.RGBA,
+      gl.UNSIGNED_BYTE,
+      escrito,
+    );
+    this.porReducir = true;
     return sitio;
   }
 
-  private subir(): void {
-    const { gl } = this;
-    // En su sitio, y no en el que esté puesto: ahí hay otra textura que se va a leer a continuación.
-    gl.activeTexture(gl.TEXTURE0 + SITIO_DEL_ATLAS);
-    gl.bindTexture(gl.TEXTURE_2D, this.textura);
-    const { pincel, recientes } = this;
-    // Cada texto por su cuenta: la lámina entera son 16 MB, casi todos en blanco. Va con el hueco que lo rodea, por si
-    // ahí queda algo de la lámina anterior.
-    for (const [x, y, ancho] of recientes) {
-      const [enX, enY] = [x - HUECO, y - HUECO];
-      const trozo = pincel?.getImageData(enX, enY, ancho + HUECO * 2, this.alto + HUECO * 2);
-      if (trozo !== undefined) gl.texSubImage2D(gl.TEXTURE_2D, 0, enX, enY, gl.RGBA, gl.UNSIGNED_BYTE, trozo);
-    }
-    this.recientes = [];
-    gl.generateMipmap(gl.TEXTURE_2D);
+  private reducir(): boolean {
+    if (!this.porReducir) return false;
+    this.porReducir = false;
+    this.enSuSitio();
+    this.gl.generateMipmap(this.gl.TEXTURE_2D);
+    return true;
+  }
+
+  /** En su unidad, y no en la que esté puesta: ahí hay otra textura que se va a leer a continuación. */
+  private enSuSitio(): void {
+    this.gl.activeTexture(this.gl.TEXTURE0 + SITIO_DEL_ATLAS);
+    this.gl.bindTexture(this.gl.TEXTURE_2D, this.textura);
   }
 }

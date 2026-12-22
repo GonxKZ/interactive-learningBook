@@ -85,7 +85,9 @@ function principal(): void {
       entt,
       flecs,
     };
-    writeFileSync(join(CARPETA, 'resultados.json'), `${JSON.stringify(resultados, null, 1)}\n`);
+    const destino = join(CARPETA, 'resultados.json');
+    writeFileSync(destino, `${JSON.stringify(resultados)}\n`);
+    execFileSync('pnpm', ['exec', 'prettier', '--write', destino], { stdio: 'inherit' });
   } finally {
     rmSync(temporal, { recursive: true, force: true });
   }

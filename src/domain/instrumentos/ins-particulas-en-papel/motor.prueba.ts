@@ -89,6 +89,26 @@ describe('dar pasos', () => {
       'Todo está como en t = 1. Desde aquí se repite lo mismo cada 18 pasos.',
     );
   });
+
+  it('sin paredes que devuelvan a nadie, no se repite nada', () => {
+    expect(contar(pasos(19), { rebote: false })).toEqual(['En t = 19 cada una ha avanzado una casilla.']);
+  });
+
+  it('si el dibujo es el mismo pero ha cambiado quién está en cada sitio, lo dice', () => {
+    // A y B se cambian la casilla, y C va a la pared y vuelve a la suya.
+    const caja: Configuracion['caja'] = {
+      ancho: 4,
+      particulas: [
+        { nombre: 'A', x: 0, v: 1 },
+        { nombre: 'B', x: 2, v: -1 },
+        { nombre: 'C', x: 2, v: 1 },
+      ],
+    };
+    expect(tras(pasos(2), { caja }).ahora.particulas.map(({ x }) => x)).toEqual([2, 0, 2]);
+    expect(contar(pasos(2), { caja })).toContain(
+      'El dibujo es el de t = 0, pero no el estado, porque en alguna casilla hay otra partícula.',
+    );
+  });
 });
 
 describe('mover una partícula con la mano', () => {
@@ -118,6 +138,15 @@ describe('mover una partícula con la mano', () => {
     const estado = tras([...pasos(2), { tipo: 'girar', nombre: 'B' }]);
     expect(estado).toMatchObject({ t: 0 });
     expect(estado.ahora.particulas[1]).toEqual({ nombre: 'B', x: 3, v: 1 });
+    expect(contar([...pasos(2), { tipo: 'girar', nombre: 'B' }])).toEqual([
+      'B sale ahora hacia la derecha, y todo vuelve a empezar en t = 0.',
+    ]);
+  });
+
+  it('dejarla en su casilla de salida cuando ya se ha movido la devuelve allí', () => {
+    const estado = tras([...pasos(2), ponA(0)]);
+    expect(estado.t).toBe(0);
+    expect(estado.ahora).toEqual(cajaDelCapitulo);
   });
 
   it.each<[string, Accion, string]>([
@@ -192,6 +221,59 @@ describe('lo que se puede señalar', () => {
   });
 });
 
+describe('lo que se anuncia antes de hacerlo', () => {
+  it.each<[Accion, string]>([
+    [PASO, 'Todas avanzan una casilla y se llega a t = 3'],
+    [{ tipo: 'poner', nombre: 'D', casilla: 5 }, 'D pasa a salir de la casilla 5'],
+    [{ tipo: 'girar', nombre: 'A' }, 'A pasa a salir hacia la izquierda'],
+    [{ tipo: 'girar', nombre: 'B' }, 'B pasa a salir hacia la derecha'],
+    [
+      { tipo: 'proponer', conjetura: 'suma-impar' },
+      'Se pone a prueba «La suma de las cuatro posiciones es impar»',
+    ],
+  ])('%o', (accion, texto) => {
+    expect(motor.describir(accion, tras(pasos(2)))).toBe(texto);
+  });
+
+  it('cada uno de los tres pasos de la prueba, y que ya no quedan más', () => {
+    const probar: Accion = { tipo: 'probar' };
+    const anuncios = [0, 1, 2, 3].map((dados) =>
+      motor.describir(
+        probar,
+        tras(
+          Array.from({ length: dados }, () => probar),
+          { conjetura: 'bandos' },
+        ),
+      ),
+    );
+    expect(anuncios).toEqual([
+      'Se mira si la frase vale al empezar',
+      'Se mira si cada paso la conserva',
+      'Se mira si con ella basta',
+      'La prueba ya ha terminado',
+    ]);
+  });
+});
+
+describe('las leyes que vigila la mesa', () => {
+  const seCumplen = (estado: Estado) => motor.invariantes.map(({ seCumple }) => seCumple(estado));
+
+  it('notan que una sola partícula está donde no puede estar', () => {
+    const bien = tras(pasos(3));
+    expect(seCumplen(bien)).toEqual([true, true]);
+    const con = (x: number): Estado => ({
+      ...bien,
+      ahora: {
+        ...bien.ahora,
+        particulas: bien.ahora.particulas.map((una) => (una.nombre === 'D' ? { ...una, x } : una)),
+      },
+    });
+    // En t = 3, D ha dado tres pasos desde la 9 y tiene que estar en una casilla par.
+    expect(seCumplen(con(7))).toEqual([true, false]);
+    expect(seCumplen(con(10))).toEqual([false, true]);
+  });
+});
+
 describe('poner a prueba una frase', () => {
   const probar: Accion = { tipo: 'probar' };
   const prueba = (cuantas: number, conjetura: Configuracion['conjetura']) =>
@@ -230,6 +312,40 @@ describe('poner a prueba una frase', () => {
     const acabada = tras([probar, probar, probar], { conjetura: 'bandos' });
     expect(motor.siguiente(acabada)).toBeNull();
     expect(motor.reducir(acabada, probar).estado).toBe(acabada);
+    expect(contar([probar, probar, probar, probar], { conjetura: 'bandos' })).toEqual([
+      'Los tres pasos ya están dados. Propón otra frase para empezar de nuevo.',
+    ]);
+  });
+
+  it('sin frase no hay nada que probar', () => {
+    expect(contar([probar])).toEqual(['No hay ninguna frase puesta a prueba.']);
+  });
+
+  it('si la frase es falsa al empezar, lo dice en el primer paso', () => {
+    // Con A en la 1, las posiciones suman 20.
+    const conAEnLaUno: Configuracion['caja'] = {
+      ...cajaDelCapitulo,
+      particulas: cajaDelCapitulo.particulas.map((una) => (una.nombre === 'A' ? { ...una, x: 1 } : una)),
+    };
+    expect(contar([probar], { caja: conAEnLaUno, conjetura: 'suma-impar' })).toEqual([
+      'Primer paso. En t = 0 la frase es falsa, así que no puede ser un invariante de esta caja.',
+    ]);
+  });
+
+  it('proponer la que ya está puesta solo sirve para volver a empezar su prueba', () => {
+    const bandos: Accion = { tipo: 'proponer', conjetura: 'bandos' };
+    const sinProbar = tras([], { conjetura: 'bandos' });
+    expect(motor.reducir(sinProbar, bandos).estado).toBe(sinProbar);
+    expect(contar([bandos], { conjetura: 'bandos' })).toEqual([
+      'Esa frase ya está puesta, y no se ha probado todavía.',
+    ]);
+    expect(tras([probar, bandos], { conjetura: 'bandos' }).probados).toBe(0);
+    expect(contar([probar, bandos], { conjetura: 'bandos' })).toEqual([
+      'Se va a poner a prueba «A está en una casilla par y las otras tres en impares, o al revés».',
+    ]);
+    expect(tras([{ tipo: 'proponer', conjetura: 'dentro' }], { conjetura: 'bandos' }).conjetura).toBe(
+      'dentro',
+    );
   });
 
   it('cambiar de frase empieza su prueba desde el primer paso', () => {

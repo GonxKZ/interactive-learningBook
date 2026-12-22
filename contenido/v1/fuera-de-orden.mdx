@@ -159,7 +159,7 @@ La latencia son los ciclos que añade la instrucción a una cadena de dependenci
 
 Fíjate en la multiplicación. Tarda 3 y tiene un caudal recíproco de 1, así que hay un solo multiplicador y está segmentado. En la división, los dos números se parecen, porque el divisor casi no puede empezar una hasta que acaba la anterior. Y `MOV` entre registros tiene latencia 0, porque se resuelve en la tabla de renombrado, con seis por ciclo, que es el ancho del despacho.
 
-Con las dos columnas se estima un bucle. Busca primero las cadenas que pasan de una vuelta a la siguiente, y suma las latencias de cada una. Las que empiezan y acaban en la misma vuelta no cuentan, porque el núcleo empieza la siguiente sin esperarlas. Después mira los grupos de unidades. Cuenta cuántas operaciones necesitan cada grupo y divide entre las unidades que tiene. La vuelta no puede tardar menos que el mayor de todos esos números.
+Con las dos columnas se estima un bucle. Busca primero las cadenas que pasan de una vuelta a la siguiente, y suma las latencias de cada una. Las que empiezan y acaban en la misma vuelta no cuentan, porque el núcleo empieza la siguiente sin esperarlas. Después mira los grupos de unidades. Cuenta cuántas operaciones necesitan cada grupo y divide entre las unidades que tiene. (Una multiplicación cuenta dos veces, para el multiplicador y para las cuatro ALU, porque va por una de ellas.) La vuelta no puede tardar menos que el mayor de todos esos números.
 
 En la primera medida del capítulo, la cadena de ocho sumas da 8 × 1 = 8 ciclos. Las ocho sumas y la pareja `sub` y `jnz` son nueve operaciones para cuatro ALU, 2,25 ciclos. Gana el 8. Con cuatro cadenas, cada una da 2, y gana el 2,25.
 

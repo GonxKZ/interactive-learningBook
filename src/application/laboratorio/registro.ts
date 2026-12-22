@@ -267,7 +267,8 @@ export function buscarEscena(
     const candidatas = todas.filter((una) => una.escena === nombre);
     const [unica, ...otras] = candidatas;
     if (unica === undefined) {
-      const pista = previstas.length === 0 ? '' : `. Si es de una mesa prevista, escribe «mesa/${cita}»`;
+      const formas = previstas.map((prevista) => `«${prevista}/${cita}»`);
+      const pista = formas.length === 0 ? '' : `. Si es de una mesa prevista, escribe ${enumerar(formas)}`;
       return { error: `En «${portada.id}» no hay ninguna escena que se llame «${cita}»${pista}` };
     }
     if (otras.length === 0) return unica;

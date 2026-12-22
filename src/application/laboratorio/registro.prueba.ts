@@ -355,7 +355,7 @@ describe('buscar una escena', () => {
     const conPrevistas = registrarModulos({
       ...bien,
       portadas: {
-        [`${RAIZ}/laboratorios/lab02/laboratorio.ts`]: portada(['cache', 'coherencia'], 'orden'),
+        [`${RAIZ}/laboratorios/lab02/laboratorio.ts`]: portada(['cache', 'coherencia'], 'orden', 'canal'),
       },
     }).laboratorios.get('lab02');
     const buscar = (cita: string) => (conPrevistas === undefined ? null : buscarEscena(conPrevistas, cita));
@@ -369,7 +369,7 @@ describe('buscar una escena', () => {
     expect(buscar('cache/libre')).toEqual({ mesa: 'lab02/cache', escena: 'libre' });
     expect(buscar('los-dos-ven-cero')).toEqual({
       error:
-        'En «lab02» no hay ninguna escena que se llame «los-dos-ven-cero». Si es de una mesa prevista, escribe «mesa/los-dos-ven-cero»',
+        'En «lab02» no hay ninguna escena que se llame «los-dos-ven-cero». Si es de una mesa prevista, escribe «orden/los-dos-ven-cero» o «canal/los-dos-ven-cero»',
     });
   });
 

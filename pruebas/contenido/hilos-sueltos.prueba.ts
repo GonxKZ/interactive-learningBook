@@ -212,7 +212,7 @@ const ESPERADOS = [
     ['capa="0"', '<RayosX> no admite «capa»'],
     [
       'conflictos',
-      'En «lab01» no hay ninguna escena que se llame «conflictos». Si es de una mesa prevista, escribe «mesa/conflictos»',
+      'En «lab01» no hay ninguna escena que se llame «conflictos». Si es de una mesa prevista, escribe «tlb/conflictos»',
     ],
     ['tbl/entera', '«lab01» no tiene ninguna mesa que se llame «tbl»'],
     ['lunar', '«ins-texto» no tiene ninguna escena que se llame «lunar»'],

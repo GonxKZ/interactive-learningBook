@@ -1,0 +1,14 @@
+{
+  "id": "planificacion/cola",
+  "titulo": "Sacar ocho millones de tareas de una cola o de ocho",
+  "archivos": ["cola.c"],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Una cola para todos y una para cada uno",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 cola.c -o cola && ./cola",
+      "espera": { "clase": "exito", "salida": { "contiene": "8 colas" } }
+    }
+  ],
+  "determinista": false
+}

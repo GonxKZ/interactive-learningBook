@@ -114,6 +114,24 @@ describe('los recorridos', () => {
     expect(historia('en-medio').at(-1)?.total).toEqual(['programa']);
   });
 
+  it('la suma que se pisa es la misma ficha que estaba en `total`, y se cae apagada', () => {
+    const suma = (paso: number) => solido(historia('en-medio')[paso] ?? REPOSO, 'total-0-manejador');
+    expect([suma(1), suma(5)?.material, suma(6)?.material]).toEqual([undefined, 'dato', 'papel']);
+    expect(suma(6)?.en[1]).toBeLessThan(suma(5)?.en[1] ?? 0);
+    const [x = 0, , z = 0] = suma(6)?.en ?? [];
+    const tarjeta = solido(REPOSO, 'total');
+    const fondo = tarjeta !== undefined && 'mide' in tarjeta ? tarjeta.mide[2] : Number.NaN;
+    expect(z - 0.75).toBeGreaterThan((tarjeta?.en[2] ?? 0) + fondo / 2);
+    expect(x).toBe(tarjeta?.en[0]);
+  });
+
+  it('solo se cae alguna cuando el manejador se cuela en el hueco', () => {
+    for (let i = 0; i <= INSTRUCCIONES.length; i += 1) {
+      const { total, perdidas } = conElAvisoTras(i);
+      expect([...total, ...perdidas].sort()).toEqual(['manejador', 'programa']);
+    }
+  });
+
   it('«Entra antes de leer» acaba en 2', () => {
     expect(historia('antes').map(seLee)).toEqual([
       'total 1, R0 0x20000000, R2, guarda R0',

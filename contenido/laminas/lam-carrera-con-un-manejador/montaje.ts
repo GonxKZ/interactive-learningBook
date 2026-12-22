@@ -32,6 +32,8 @@ export interface EstadoDeLaCarrera {
   readonly pendiente: boolean;
   /** El R0 que se guardó en la pila, mientras el manejador está dentro. */
   readonly guardada: { readonly r0: EnR0 } | null;
+  /** Las sumas que había en `total` y no llevaba el número que se ha escrito encima. Ya no están en ningún sitio. */
+  readonly perdidas: Numero;
   /** Por dónde acaba de pasar un número. */
   readonly viaje: 'a-r0' | 'a-r2' | 'a-total' | 'del-manejador' | null;
 }
@@ -45,6 +47,7 @@ export const REPOSO: EstadoDeLaCarrera = {
   primask: 0,
   pendiente: false,
   guardada: null,
+  perdidas: [],
   viaje: null,
 };
 
@@ -57,7 +60,15 @@ const EJECUTAR: Readonly<Record<Instruccion, Paso>> = {
   adds: (estado) => ({ ...estado, r2: [...sumasDe(estado.r0), 'programa'], viaje: 'a-r2' }),
   // Prepara el 0 que devuelve `main`. No tiene que ver con la suma.
   movs: (estado) => ({ ...estado, r0: [], viaje: null }),
-  str: (estado) => ({ ...estado, total: estado.r2 ?? estado.total, viaje: 'a-total' }),
+  str: (estado) => {
+    const total = estado.r2 ?? estado.total;
+    return {
+      ...estado,
+      total,
+      perdidas: estado.total.filter((quien) => !total.includes(quien)),
+      viaje: 'a-total',
+    };
+  },
 };
 
 /** El programa ejecuta su siguiente instrucción. Con el manejador dentro está parado. */
@@ -278,6 +289,23 @@ const fichas = (
     luz: 0.8,
     aparte: [aparte[0], aparte[1] + (i + 1) * 0.5, aparte[2]],
     turno,
+  }));
+
+/**
+ * La suma que se pisa cae de la tarjeta y se queda delante, apagada. Lleva el mismo nombre que tenía encima de `total`,
+ * y así es ella la que se cae y no otra que aparece.
+ */
+const caidas = ({ perdidas }: EstadoDeLaCarrera): readonly Solido[] =>
+  perdidas.map((quien, i) => ({
+    id: `total-${i}-${quien}`,
+    pieza: 'total',
+    forma: FORMA[quien],
+    en: [SITIO.total + i * 2, SUELO, FONDO_Z + TARJETA[1] / 2 + 1.6],
+    mide: FICHA,
+    material: 'papel',
+    tono: -0.7,
+    aparte: [0, 1, 0],
+    turno: TURNO_DEL_FONDO,
   }));
 
 /* El manejador. */
@@ -522,6 +550,7 @@ export const montaje = (estado: EstadoDeLaCarrera): Montaje => ({
     laPuerta(estado),
     ...manejador(estado),
     ...numero('total', 'total', estado.total),
+    ...caidas(estado),
     ...numero('r0', 'copia', estado.r0),
     ...numero('r2', 'sumar', estado.r2),
     ...pila(estado),

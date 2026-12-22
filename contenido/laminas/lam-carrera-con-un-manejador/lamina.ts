@@ -12,7 +12,8 @@ const lamina: Lamina = {
     'Del programa faltan las dos instrucciones que ponen en R1 la dirección de `total`, y la de volver. R1 tampoco se dibuja.',
     'Con la puerta cerrada, Clang genera otras instrucciones y usa otros registros. Aquí se cuenta con las mismas.',
     'De las ocho palabras que se apilan solo se ve R0, que es la que importa aquí.',
-    'Las fichas que lleva cada número dicen quién hizo cada suma. En la memoria y en los registros solo hay un número. El sitio y el tamaño de cada cosa también son ilustración.',
+    'Las fichas que lleva cada número dicen quién hizo cada suma: redondas las del programa y cuadradas las del manejador. En la memoria y en los registros solo hay un número. El sitio y el tamaño de cada cosa también son ilustración.',
+    'La ficha que se cae de `total` es la suma que se pierde. Se dibuja al lado para que se note que falta. En el chip no queda en ningún sitio.',
     'Se dibuja una suma. En el programa del principio hay doscientos millones, y cada una tiene el mismo hueco.',
   ],
   fuentes: [
@@ -194,7 +195,8 @@ const lamina: Lamina = {
         { pieza: 'sumar', texto: '0 más 1, 1.' },
         {
           pieza: 'escribir',
-          texto: 'Escribe un 1 donde ya había un 1. Se han hecho dos sumas y se nota una.',
+          texto:
+            'Escribe un 1 donde ya había un 1, y la suma del manejador se pierde. Se han hecho dos y se nota una.',
         },
       ],
     },

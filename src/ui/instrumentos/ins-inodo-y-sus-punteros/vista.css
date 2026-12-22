@@ -4,10 +4,7 @@
  */
 @layer componentes {
   .inodo {
-    max-block-size: max(9rem, var(--alto-de-dibujo, 30rem));
-    margin: -3px;
-    padding: 3px;
-    overflow: auto;
+    max-block-size: var(--alto-de-dibujo);
     font-size: 0.625rem;
     line-height: 1.2;
   }
@@ -17,7 +14,7 @@
     grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
     gap: 0.25rem;
     min-inline-size: 15.5rem;
-    block-size: clamp(17rem, calc(var(--alto-de-dibujo, 30rem) - 6px), 24rem);
+    block-size: clamp(17rem, calc(var(--alto-de-dibujo) - 10px), 24rem);
   }
 
   .inodo p {
@@ -81,7 +78,7 @@
 
   .inodo__abanico {
     inline-size: 100%;
-    block-size: clamp(0.625rem, calc((var(--alto-de-dibujo, 30rem) - 15rem) / 6), 2rem);
+    block-size: clamp(0.625rem, calc((var(--alto-de-dibujo) - 15.25rem) / 6), 2rem);
   }
 
   .inodo__abanico path {

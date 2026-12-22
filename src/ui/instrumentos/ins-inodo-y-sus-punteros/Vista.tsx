@@ -146,7 +146,7 @@ function Vista(props: Props) {
   const { estado, paso, actuar } = props;
   const medidas: Medidas = { '--este': paso };
   return (
-    <div className="inodo" style={medidas}>
+    <div className="inodo banco__desliza" style={medidas}>
       <div className="inodo__lamina">
         <Inodo {...props} />
         <Camino {...props} />

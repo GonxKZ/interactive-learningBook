@@ -6,11 +6,13 @@
 import type { MouseEvent } from 'react';
 import type { AtributosDePieza } from '#ui/laboratorio/vista.ts';
 import { formaDe, partir } from './bits.ts';
-import type { Bit, GrupoDeBits } from './bits.ts';
+import type { Bit, Forma, GrupoDeBits } from './bits.ts';
 
 interface Props {
   readonly grupos: readonly GrupoDeBits[];
   readonly pieza: (id: string) => AtributosDePieza;
+  /** Por omisión, la que mejor le va. En `cinta` no se dobla nunca y mide lo que mida: la coloca quien la usa. */
+  readonly forma?: Forma;
 }
 
 interface PropsDeCasilla extends Pick<Props, 'pieza'> {
@@ -20,14 +22,12 @@ interface PropsDeCasilla extends Pick<Props, 'pieza'> {
 
 function Casilla({ bit, pieza, conPeso }: PropsDeCasilla) {
   const { id, valor, peso, alTocar } = bit;
-  const suya = pieza(id);
-  const nombre = suya['aria-label'];
   return (
     <span
       className="bits__bit"
       data-bit={valor ?? 'vacio'}
-      {...suya}
-      aria-label={nombre === undefined || peso === null ? nombre : `${nombre}. En este sitio vale ${peso}`}
+      {...pieza(id)}
+      aria-description={peso === null ? undefined : `En este sitio vale ${peso}`}
       onClick={
         alTocar
           ? (evento: MouseEvent) => {
@@ -48,8 +48,7 @@ function Casilla({ bit, pieza, conPeso }: PropsDeCasilla) {
   );
 }
 
-export function Bits({ grupos, pieza }: Props) {
-  const forma = formaDe(grupos);
+export function Bits({ grupos, pieza, forma = formaDe(grupos) }: Props) {
   return (
     <div className="bits" data-forma={forma}>
       <div className="bits__grupos">

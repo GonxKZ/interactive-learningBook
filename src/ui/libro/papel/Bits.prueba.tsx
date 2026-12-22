@@ -36,7 +36,7 @@ describe('Bits', () => {
       'n/bit-1',
       'n/bit-0',
     ]);
-    expect(html).toContain('aria-label="Pieza n/bit-1. En este sitio vale −2"');
+    expect(html).toContain('aria-label="Pieza n/bit-1" aria-description="En este sitio vale −2"');
     expect([...html.matchAll(/data-bit="([^"]+)"/gu)].map(([, valor]) => valor)).toEqual(['1', '0']);
     expect(html).toContain('0x2');
   });
@@ -46,9 +46,18 @@ describe('Bits', () => {
     expect(html).toContain('data-bit="vacio"');
     expect(html).toContain('<b data-valor="true">·</b>');
     expect(html).toContain('aria-label="Pieza x"');
+    expect(html).not.toContain('aria-description');
     expect(html).not.toContain('bits__nombre');
     expect(html).not.toContain('bits__pie');
   });
+
+  it('en cinta no lleva pesos: los pone quien la coloca', () => {
+    const grupos = [{ id: null, nombre: null, bits: [{ id: 'x', valor: 1, peso: '1' }] }] as const;
+    const html = renderToStaticMarkup(createElement(Bits, { grupos, pieza, forma: 'cinta' }));
+    expect(html).toContain('data-forma="cinta"');
+    expect(html).not.toContain('bits__peso');
+  });
+
   it('en una larga, cada ocho bits dicen lo que vale el primero', () => {
     const bits = Array.from({ length: 23 }, (_, lugar) => {
       const k = 22 - lugar;
@@ -61,6 +70,6 @@ describe('Bits', () => {
       '2^7',
     ]);
     expect(html).not.toContain('bits__peso');
-    expect(html).toContain('aria-label="Pieza f/bit-3. En este sitio vale 2^3"');
+    expect(html).toContain('aria-label="Pieza f/bit-3" aria-description="En este sitio vale 2^3"');
   });
 });

@@ -1,8 +1,8 @@
 {
   "id": "asignador-por-dentro/politicas",
-  "huella": "c6394e1071a7384755713234145b529e07db492a66a4affd777668e7e2f73f85",
+  "huella": "497e6bc141a4489c4435fe326899fc830c62fb3a99b3b2d3ebd806c81816447d",
   "huellas": {
-    "manifiesto": "551df1ac71c3d53ea6a4e27ec2400d2a78ded070938f0b30e0d9b69054f81967",
+    "manifiesto": "9937a91e4bfdac420af2d78fb31bf16f02f5531d63ed78d7806a3613dc80b07b",
     "archivos": [
       {
         "nombre": "asignador.h",
@@ -10,7 +10,7 @@
       },
       {
         "nombre": "asignador.c",
-        "huella": "a0f1fdb65af5f7fde2cc44cfc2e426012e6203169832d6db8131ea8290afe26e"
+        "huella": "ca1b4eee06382b0bbab44a3edd709055e66b2430fd7a8f39f2f332a334621f3a"
       },
       {
         "nombre": "elegir.c",
@@ -25,12 +25,16 @@
         "huella": "499f00a1e348be5af35220c41803619bfb80397961ddd6dc66453721b5eac782"
       },
       {
+        "nombre": "cuantas.c",
+        "huella": "dc355c93d912c33f4d0d86cd7ae6c7eff2b694b3a4739cde857e7965e64fd27b"
+      },
+      {
         "nombre": "repartir.c",
         "huella": "e9dbe696eda1d155393e7a4dfa5d4d0233f828a038fa979fd37b161f4cfc2af7"
       }
     ]
   },
-  "ejecutado": "2026-12-22T04:07:43.966Z",
+  "ejecutado": "2026-12-22T06:43:10.103Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -50,7 +54,7 @@
       "orden": "gcc -std=gnu23 -Wall -Wextra -O2 -shared -fPIC apunta.c -o apunta.so && gcc -std=gnu23 -E asignador.c -o asignador.i && TRAZA=gcc.traza LD_PRELOAD=./apunta.so $(gcc -print-prog-name=cc1) -O2 -quiet -fpreprocessed asignador.i -o /dev/null && stat -c '%s bytes de traza' gcc.traza",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "1167120 bytes de traza\n",
+      "salida": "1174912 bytes de traza\n",
       "errores": ""
     },
     {
@@ -58,7 +62,7 @@
       "orden": "gcc -std=gnu23 -Wall -Wextra -O2 asignador.c repite.c -o repite && ./repite gcc.traza",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "38259 peticiones. En el peor momento hacían falta 3176 kB\nprimer ajuste               3992 kB   25.7 % de más     2.1 huecos mirados\nprimero por dirección       3202 kB    0.8 % de más    13.1 huecos mirados\nsiguiente ajuste            3852 kB   21.3 % de más     3.5 huecos mirados\nmejor ajuste                3202 kB    0.8 % de más    26.9 huecos mirados\npeor ajuste                 6890 kB  116.9 % de más   511.6 huecos mirados\nglibc                       3307 kB    4.1 % de más\n",
+      "salida": "38519 peticiones. En el peor momento hacían falta 3184 kB\nprimer ajuste               3992 kB   25.4 % de más     2.1 huecos mirados\nprimero por dirección       3212 kB    0.9 % de más    13.3 huecos mirados\nsiguiente ajuste            3893 kB   22.3 % de más     3.6 huecos mirados\nmejor ajuste                3211 kB    0.8 % de más    22.2 huecos mirados\npeor ajuste                 7116 kB  123.5 % de más   518.5 huecos mirados\nglibc                       3319 kB    4.2 % de más\n",
       "errores": ""
     },
     {
@@ -66,7 +70,15 @@
       "orden": "./repite gcc.traza barajada",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "38259 peticiones. En el peor momento hacían falta 2313 kB\nprimer ajuste               6088 kB  163.2 % de más     3.4 huecos mirados\nprimero por dirección       2676 kB   15.7 % de más    96.8 huecos mirados\nsiguiente ajuste            8993 kB  288.8 % de más     1.1 huecos mirados\nmejor ajuste                2567 kB   11.0 % de más   147.0 huecos mirados\npeor ajuste                20246 kB  775.3 % de más  1630.0 huecos mirados\nglibc                       2859 kB   23.6 % de más\n",
+      "salida": "38519 peticiones. En el peor momento hacían falta 2214 kB\nprimer ajuste               5170 kB  133.5 % de más     3.5 huecos mirados\nprimero por dirección       2518 kB   13.8 % de más    99.3 huecos mirados\nsiguiente ajuste            9261 kB  318.3 % de más     1.3 huecos mirados\nmejor ajuste                2409 kB    8.8 % de más   149.3 huecos mirados\npeor ajuste                19158 kB  765.3 % de más  1642.1 huecos mirados\nglibc                       2504 kB   13.1 % de más\n",
+      "errores": ""
+    },
+    {
+      "id": "cuantas",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 cuantas.c -o cuantas && ./cuantas gcc.traza",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "peticiones                38519\nde 1032 bytes o menos     35963\nservidas desde la caché   29506\n",
       "errores": ""
     },
     {

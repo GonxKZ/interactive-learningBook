@@ -7,6 +7,7 @@
     "elegir.c",
     "apunta.c",
     "repite.c",
+    "cuantas.c",
     "repartir.c"
   ],
   "pasos": [
@@ -55,6 +56,17 @@
       },
       "limites": {
         "segundos": 300
+      }
+    },
+    {
+      "id": "cuantas",
+      "titulo": "Contar cuántas peticiones de GCC contestaría la caché",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 cuantas.c -o cuantas && ./cuantas gcc.traza",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "servidas desde la caché"
+        }
       }
     },
     {

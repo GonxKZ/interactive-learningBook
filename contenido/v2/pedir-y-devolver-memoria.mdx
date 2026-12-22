@@ -49,7 +49,7 @@ El segundo motivo se ve con una función que crea una partícula y la entrega. L
 
 `sizeof *p` es lo que mide una `struct particula`. El operando de `sizeof` no se ejecuta, solo se mira su tipo, y por eso se puede escribir `*p` antes de que `p` valga nada. Escribirlo así tiene una ventaja sobre `sizeof(struct particula)`. Si mañana `p` pasa a ser de otro tipo, la cuenta cambia con él.
 
-`malloc` devuelve un `void *`, que en C se convierte solo al tipo de `p`. La flecha de `p->x` es la de siempre, el campo `x` de la estructura a la que apunta `p`. Quien llama recibe la dirección, usa la partícula y la libera:
+`malloc` devuelve un `void *`, que en C se convierte solo al tipo de `p`. En mucho código verás la conversión escrita, `(struct particula *)malloc(…)`. En C sobra, y en C++ es obligatoria. La flecha de `p->x` es la de siempre, el campo `x` de la estructura a la que apunta `p`. Quien llama recibe la dirección, usa la partícula y la libera:
 
 <Codigo ejemplo="pedir-y-devolver-memoria/nacer" archivo="nacer.c" region="main" resalta="8" />
 
@@ -134,7 +134,7 @@ El número siguiente está elegido a propósito. Es 2⁶¹ + 2, y 2⁶¹ por och
   </Respuesta>
 </Predice>
 
-El programa comprobaría el nulo, no lo encontraría y seguiría adelante convencido de tener sitio para dos trillones de partículas, cuando solo caben dos. La tercera ya se escribe encima de otra cosa. Si `n` viene en la cabecera de un archivo, quien haya escrito el archivo elige lo que se pisa.
+El programa comprobaría el nulo, no lo encontraría y seguiría adelante convencido de tener sitio para dos trillones de partículas, cuando ha pedido sitio para dos. La tercera cae en los ocho bytes que glibc da de más, y la cuarta, encima de los apuntes que lleva del trozo siguiente. Si `n` viene en la cabecera de un archivo, quien haya escrito el archivo elige lo que se pisa.
 
 `calloc` está obligada a devolver un nulo cuando el producto no cabe en un `size_t` <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.24.3.2, párr. 3" />. Mira dónde se multiplica en cada caso:
 
@@ -221,7 +221,7 @@ El segundo parámetro de `contar`, `size_t (*crecer)(size_t)`, es un puntero a f
 
 De uno en uno se copian medio billón de elementos para guardar un millón. De mil en mil se copian mil veces menos, y siguen siendo unas 500 copias por cada elemento guardado. Además empeora con el tamaño. Si se suma una cantidad fija, guardar el doble de elementos cuesta el cuádruple de copias.
 
-Duplicando salen entre una y dos copias por elemento, haya mil o mil millones. La última mudanza copia como mucho todo lo que hay, la anterior la mitad, la de antes un cuarto, y esa suma no llega nunca al doble de la primera. Lo que se paga es sitio. Justo después de crecer, medio trozo está vacío.
+Duplicando no se llega a dos copias por elemento, haya mil o mil millones. La última mudanza copia como mucho todo lo que hay, la anterior la mitad, la de antes un cuarto, y esa suma no llega nunca al doble de la primera. Lo que se paga es sitio. Justo después de crecer, medio trozo está vacío.
 
 Esas eran copias contadas sobre el papel. Las mudanzas de verdad se ven mirando si cambia la dirección:
 
@@ -269,7 +269,7 @@ Quien lleva la cuenta puede ahorrarle al asignador el trabajo de buscarla, y la 
 
 <Desarrolla tema="alineacion-a-medida" />
 
-Las direcciones de `malloc` son múltiplos de 16 en esta máquina, y eso basta para cualquier tipo corriente. Hay casos en los que se necesita más. Para que un dato no comparta <T id="linea-de-cache">línea de caché</T> con nada, tiene que empezar en un múltiplo de 64. `aligned_alloc(alineación, bytes)` lo consigue, y lo que da se libera con `free`:
+Las direcciones de `malloc` son múltiplos de 16 en esta máquina, y eso basta para cualquier tipo corriente. Hay casos en los que se necesita más. Para que un dato no comparta <T id="linea-de-cache">línea de caché</T> con nada, en x86-64 tiene que empezar en un múltiplo de 64 y ocupar líneas enteras. `aligned_alloc(alineación, bytes)` lo consigue, y lo que da se libera con `free`:
 
 <Codigo ejemplo="pedir-y-devolver-memoria/a-medida" archivo="a-medida.c" resalta="10,15,20" />
 

@@ -2,8 +2,9 @@
 import { BIBLIOTECA, enCascada, tablero } from '../../circuitos/biblioteca.ts';
 import { bitDe, TENSIONES } from '../../circuitos/conduccion.ts';
 import type { Tablero } from '../../circuitos/red.ts';
-import { deEntero } from '../../circuitos/tabla.ts';
+import { aEntero, deEntero } from '../../circuitos/tabla.ts';
 import type { Escenario } from '../../laboratorios/nucleo/motor.ts';
+import { redDe } from './circuito.ts';
 import { gasta } from './piezas.ts';
 import { voltios } from './textos.ts';
 import type { Accion, Configuracion, Estado } from './tipos.ts';
@@ -137,6 +138,20 @@ function aguanta({ tablero: { salidas }, lecturas }: Estado): number {
   const primera = salidas.findIndex((salida) => bitDe(lecturas[salida]) !== 1);
   return primera === -1 ? salidas.length : primera;
 }
+
+/** El número que dicen los sumadores de la ALU, se esté pidiendo una suma o no. */
+function loQueSuma(estado: Estado): number {
+  const { nodoDe } = redDe(estado);
+  const cifras = [0, 1, 2, 3].map((i) => [
+    `s${i}`,
+    bitDe(estado.lecturas[nodoDe[`cifra-${i}/suma/s`] ?? '']),
+  ]);
+  return aEntero('s', cifras.length, Object.fromEntries(cifras));
+}
+
+/** El número de cuatro cifras que se lee en `s3 s2 s1 s0`. */
+const numeroEnLaSalida = ({ lecturas }: Estado): number =>
+  aEntero('s', 4, Object.fromEntries([0, 1, 2, 3].map((i) => [`s${i}`, bitDe(lecturas[`s${i}`])])));
 
 const saleComoUnaNand = ({ tabla }: Estado): boolean =>
   tabla.length === 4 && tabla.every(({ fila, salidas }) => salidas[0]?.bit === (fila === 3 ? 0 : 1));
@@ -331,10 +346,92 @@ export const escenarios: readonly [Escena, ...Escena[]] = [
     fotogramas: [0, 4, 8],
   },
   {
+    id: 'restar-con-el-mismo',
+    titulo: 'De sumar a restar cambiando un hilo',
+    invitacion:
+      'La mesa tenía hecha la suma 5 + 3 y acaba de ponerse `resta` a 1. Ese hilo entra en las cuatro XOR y también en el acarreo de la primera cifra.',
+    configuracion: con(BIBLIOTECA['sumador-restador-4'].tablero, {
+      entradas: { ...deEntero('a', 4, 5), ...deEntero('b', 4, 3), resta: 0 },
+      filas: [],
+    }),
+    preparacion: [{ tipo: 'asienta' }, { tipo: 'entrada', entrada: 'resta', mv: TENSIONES.vdd }],
+    horizonte: 10,
+    fotogramas: [0, 5, 10],
+  },
+  {
+    id: 'multiplexor',
+    titulo: 'Elegir uno de dos',
+    invitacion:
+      '`elige` decide qué entrada llega a la salida. Fíjate en las dos NAND de en medio: una deja pasar su entrada y la otra se queda en 1 haga lo que haga la suya.',
+    configuracion: con(BIBLIOTECA['mux-2'].tablero, { filas: [4, 5, 2, 3] }),
+    horizonte: 20,
+    fotogramas: [0, 7, 20],
+  },
+  {
+    id: 'decodificador',
+    titulo: 'Un número que enciende un solo hilo',
+    invitacion:
+      'Pon en `a1` y `a0` un número del 0 al 3 en binario y mira qué salida se enciende. Las otras tres están apagadas.',
+    configuracion: con(BIBLIOTECA['decodificador-2'].tablero, { filas: [2, 1, 3] }),
+    horizonte: 19,
+    fotogramas: [0, 4, 19],
+  },
+  {
+    id: 'iguales',
+    titulo: 'Son el mismo número',
+    invitacion:
+      'Las dos entradas valían 9 y acaba de cambiar la cifra de la derecha de `b`. Cada XOR señala si su pareja de cifras es distinta.',
+    configuracion: con(BIBLIOTECA['iguales-4'].tablero, {
+      entradas: { ...deEntero('a', 4, 9), ...deEntero('b', 4, 9) },
+      filas: [],
+    }),
+    preparacion: [{ tipo: 'asienta' }, { tipo: 'entrada', entrada: 'b0', mv: 0 }],
+    horizonte: 6,
+    fotogramas: [0, 6],
+  },
+  {
+    id: 'desplazador',
+    titulo: 'Tres sitios en dos capas',
+    invitacion:
+      'Entra un 0011 y hay que moverlo tres sitios. La capa de arriba mueve uno y la de abajo dos. Sigue a cada 1 por los multiplexores.',
+    configuracion: con(BIBLIOTECA['desplazador-4'].tablero, {
+      entradas: { ...deEntero('a', 4, 3), mueve0: 0, mueve1: 0 },
+      filas: [],
+    }),
+    preparacion: [
+      { tipo: 'asienta' },
+      { tipo: 'entrada', entrada: 'mueve0', mv: TENSIONES.vdd },
+      { tipo: 'entrada', entrada: 'mueve1', mv: TENSIONES.vdd },
+    ],
+    horizonte: 5,
+    fotogramas: [0, 5],
+  },
+  {
+    id: 'alu',
+    titulo: 'De sumar a hacer la Y',
+    invitacion:
+      'Con 6 y 3 en las entradas, el código de operación acaba de pasar de 00, que suma, a 10, que hace la Y. Abre una cifra y busca qué hace ahora el sumador.',
+    configuracion: con(BIBLIOTECA['alu-4'].tablero, {
+      entradas: { ...deEntero('a', 4, 6), ...deEntero('b', 4, 3), op0: 0, op1: 0 },
+      filas: [],
+    }),
+    preparacion: [{ tipo: 'asienta' }, { tipo: 'entrada', entrada: 'op1', mv: TENSIONES.vdd }],
+    horizonte: 5,
+    fotogramas: [0, 5],
+    prediccion: {
+      pregunta: 'Se ha pedido la Y de 6 y 3. ¿Qué hace mientras tanto el sumador de la ALU?',
+      opciones: ['Se para y sus salidas quedan a 0', 'Sigue dando la suma, 9', 'Da también la Y, 2'],
+      segun: 'esta-historia',
+      correcta: ([final]) => [0, 9, 2].indexOf(loQueSuma(final.estado)),
+      explicacion: ([final]) =>
+        `Sus salidas dicen ${loQueSuma(final.estado)}. El bit que ha cambiado no llega al sumador, solo a los multiplexores que eligen qué resultado sale. Las cuatro cuentas se siguen haciendo, y por la salida se ve la de la Y, ${numeroEnLaSalida(final.estado)}.`,
+    },
+  },
+  {
     id: 'libre',
     titulo: 'La mesa vacía',
     invitacion:
-      'En el cajón están los dos transistores, los contactos de un relé y todas las cajas del capítulo. Construye lo que quieras y mételo en una caja tuya.',
+      'En el cajón están los dos transistores, los contactos de un relé y todas las cajas ya hechas, de la NAND a la ALU. Construye lo que quieras y mételo en una caja tuya.',
     configuracion: con(LIBRE, { filas: [] }),
     horizonte: 20,
     fotogramas: [0],

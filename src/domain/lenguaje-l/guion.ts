@@ -133,5 +133,8 @@ const LARGO = 40;
 /** Un trozo del programa en una sola línea y sin pasarse de largo, para nombrarlo dentro de una frase. */
 export function citar(texto: string, tramo: Tramo): string {
   const letras = Array.from(trozoDe(texto, tramo).replace(/\s+/gu, ' '));
-  return letras.length > LARGO ? `${letras.slice(0, LARGO - 1).join('')}…` : letras.join('');
+  if (letras.length <= LARGO) return letras.join('');
+  // Con un acento grave dentro no se puede escribir como código, y se leería un paréntesis sin cerrar.
+  const [antesDelAcento = ''] = letras.slice(0, LARGO - 1).join('').split('`');
+  return `${antesDelAcento}…`;
 }

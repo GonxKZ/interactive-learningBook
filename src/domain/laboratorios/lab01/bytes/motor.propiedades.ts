@@ -1,5 +1,5 @@
 import { fc, test } from '@fast-check/vitest';
-import { describe, expect } from 'vitest';
+import { describe, expect, vi } from 'vitest';
 import { probarAccionesDelLector, probarMesa } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
 import type { Acceso, AccionDeBytes, AMano, Linea, Orden } from './estado.ts';
 import { mesaDeBytes } from './mesa.ts';
@@ -7,7 +7,9 @@ import { motorDeBytes as motor } from './motor.ts';
 import { variableDe } from './programa.ts';
 import { bitsDe, bytesDe, esEnteroSinSigno, TIPOS, type Tipo } from './tipos.ts';
 
-// Cada paso repasa todas las piezas. Con cien historias, en una máquina ocupada se acerca al tope de tiempo.
+// Cada paso repasa todas las piezas. En una máquina ocupada, sesenta historias se acercan a los veinte segundos, que es
+// el tope de siempre.
+vi.setConfig({ testTimeout: 120_000 });
 probarMesa(mesaDeBytes, { historias: 60 });
 
 const ordenArb = fc.constantFrom<Orden>('little', 'big');

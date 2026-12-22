@@ -1,5 +1,5 @@
 import { fc, test } from '@fast-check/vitest';
-import { describe, expect } from 'vitest';
+import { describe, expect, vi } from 'vitest';
 import { probarAccionesDelLector, probarMesa } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
 import type { Operacion } from '../comun/camino.ts';
 import { decodificar, FORMATOS, MODOS, valorDe } from '../comun/flotante.ts';
@@ -9,8 +9,9 @@ import { mesaDeFlotante } from './mesa.ts';
 import { motorDeFlotante as motor } from './motor.ts';
 import { bitsDe } from './programa.ts';
 
-// Cada estado se examina entero, con decimales de cientos de cifras. Con cien historias, en una máquina ocupada
-// se acerca al tope de tiempo.
+// Cada estado se examina entero, con decimales de cientos de cifras. En una máquina ocupada, cincuenta historias
+// tardan unos veinte segundos, que es el tope de siempre.
+vi.setConfig({ testTimeout: 120_000 });
 probarMesa(mesaDeFlotante, { historias: 50 });
 
 const OPERACIONES: readonly Operacion[] = ['sumar', 'restar', 'multiplicar', 'dividir'];

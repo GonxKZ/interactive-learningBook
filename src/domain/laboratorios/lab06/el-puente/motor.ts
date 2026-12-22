@@ -24,7 +24,14 @@ import {
 } from './estado.ts';
 import type { EnMarcha, Estado, Resultado } from './estado.ts';
 import { narrar } from './narrar.ts';
-import { borrarMetodo, enId, escribirMetodo, metodoDelDescriptor, porQueQueda } from './nombres.ts';
+import {
+  borrarMetodo,
+  declaracionDe,
+  enId,
+  escribirMetodo,
+  metodoDelDescriptor,
+  porQueQueda,
+} from './nombres.ts';
 import { examinar, piezas } from './piezas.ts';
 import { programaDe, VALORES } from './programas.ts';
 import type { Valor } from './programas.ts';
@@ -97,18 +104,19 @@ function empezar(estado: Estado, linea: Linea): Paso {
   const compilada = compilarLinea(estado.configuracion.programa, linea);
   const pieza = lineaActual(estado);
   if (compilada === null) return { estado, sucesos: [{ tipo: 'sin-variable' }] };
+  const variable = declaracionDe(estado.configuracion.programa, linea);
   if (!compilada.compila) {
     const { escrita, error } = compilada;
     return {
       estado: terminar(estado, { acaba: 'sin-compilar', error }),
-      sucesos: [{ tipo: 'no-compila', escrita, error, piezas: [pieza] }],
+      sucesos: [{ tipo: 'no-compila', variable, escrita, error, piezas: [pieza] }],
     };
   }
   const { llamada } = compilada;
   const { escrita, instruccion, alVolver, sinComprobar } = llamada;
   return {
     estado: { ...estado, enMarcha: { llamada, fase: 'busca' } },
-    sucesos: [{ tipo: 'compila', escrita, instruccion, alVolver, sinComprobar, piezas: [pieza] }],
+    sucesos: [{ tipo: 'compila', variable, escrita, instruccion, alVolver, sinComprobar, piezas: [pieza] }],
   };
 }
 
@@ -179,7 +187,7 @@ function cruzar(estado: Estado, { llamada, por }: EnFase<'convierte'>): Paso {
 
 function guardar(estado: Estado, clase: string, metodo: string, valor: Valor): Paso {
   const { cuenta: nombre, promete } = programaDe(estado.configuracion.programa);
-  const sube = nombre !== null && clase !== 'Nodo';
+  const sube = nombre !== null && clase !== 'Buzon';
   const cuenta = estado.cuenta + (sube ? VALORES[valor].cuenta : 0);
   const despues = terminar({ ...estado, dentro: valor, cuenta }, { acaba: 'bien', ejecuta: clase, da: null });
   return {
@@ -201,7 +209,7 @@ function guardar(estado: Estado, clase: string, metodo: string, valor: Valor): P
 function ejecutar(estado: Estado, { llamada, clase, descriptor }: EnFase<'ejecuta'>): Paso {
   const metodo = metodoDelDescriptor(llamada.metodo, descriptor);
   const argumento = argumentoDe(estado);
-  if (llamada.metodo === 'poner' && argumento !== null) return guardar(estado, clase, metodo, argumento);
+  if (llamada.metodo === 'echa' && argumento !== null) return guardar(estado, clase, metodo, argumento);
   // Las dos cajas guardan un 42: compararlas da cero.
   const valor = llamada.metodo === 'dame' ? escribirValor(estado.dentro) : '0';
   const { alVolver } = llamada;
@@ -210,7 +218,16 @@ function ejecutar(estado: Estado, { llamada, clase, descriptor }: EnFase<'ejecut
       alVolver === null
         ? terminar(estado, { acaba: 'bien', ejecuta: clase, da: valor })
         : { ...estado, enMarcha: { llamada, fase: 'comprueba', clase } },
-    sucesos: [{ tipo: 'devuelve', metodo, valor, queda: alVolver !== null, piezas: [lineaActual(estado)] }],
+    sucesos: [
+      {
+        tipo: 'devuelve',
+        compara: llamada.metodo === 'compareTo',
+        metodo,
+        valor,
+        queda: alVolver !== null,
+        piezas: [lineaActual(estado)],
+      },
+    ],
   };
 }
 

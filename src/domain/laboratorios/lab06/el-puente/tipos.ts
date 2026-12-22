@@ -3,7 +3,7 @@ import type { NombreDePrograma, Valor, Vista } from './programas.ts';
 
 /** Una línea que llama a un método del objeto, con una variable declarada de una manera. */
 export type Linea = { readonly como: Vista } & (
-  { readonly metodo: 'dame' } | { readonly metodo: 'poner' | 'compareTo'; readonly argumento: Valor }
+  { readonly metodo: 'dame' } | { readonly metodo: 'echa' | 'compareTo'; readonly argumento: Valor }
 );
 
 export interface Configuracion {

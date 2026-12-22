@@ -101,13 +101,13 @@ const metodos = CASOS.map(({ programa, lineas: suyas }, cual) => {
     if (lineaDelModelo({ programa, linea }).startsWith('error')) return 'System.out.println("no compila");';
     const llamada = `((${tipoDe(programa, linea)}) ${variable}).${escribirLlamada(programa, linea).slice(variable.length + 1)}`;
     const hace =
-      linea.metodo === 'poner'
+      linea.metodo === 'echa'
         ? `${llamada}; System.out.println("bien hecha");`
         : `${linea.metodo === 'dame' ? dato({ programa, linea }) : 'int'} dato = ${llamada}; System.out.println("bien " + escribir(dato));`;
     return `try { ${hace} } catch (Throwable fallo) { contar(fallo); }`;
   });
   const nuevo = `${escribirTipo(crea)} ${variable} = new ${escribirTipo(crea)}(${programa === 'caja' ? '42' : ''});`;
-  const queda = programa === 'caja' ? 'caja.dame()' : '((Nodo) nodo).dame()';
+  const queda = programa === 'caja' ? 'caja.dame()' : `((Buzon) ${variable}).dame()`;
   return `static void caso${cual}(Caja<Integer> otra) {
     ${nuevo}
     ${cuerpo.join('\n    ')}

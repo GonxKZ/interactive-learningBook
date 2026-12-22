@@ -97,9 +97,9 @@ export const claseDe = (valor: Valor): string => escribirTipo(borrar(VALORES[val
 
 /** Si una línea va a meter en el objeto algo que su tipo no admite sin que nada lo impida. */
 export function contamina(estado: Estado, linea: Linea): boolean {
-  if (linea.metodo !== 'poner') return false;
+  if (linea.metodo !== 'echa') return false;
   const { promete } = programaDe(estado.configuracion.programa);
   const compilada = compilarLinea(estado.configuracion.programa, linea);
   if (compilada?.compila !== true || linea.argumento === promete) return false;
-  return buscar(estado, 'poner', compilada.llamada.descriptor)?.puente === null;
+  return buscar(estado, 'echa', compilada.llamada.descriptor)?.puente === null;
 }

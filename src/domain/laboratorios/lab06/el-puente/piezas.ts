@@ -52,7 +52,7 @@ const examinarEscrita = (clase: ClaseGenerica): PiezaViva => ({
   valor: `\`${cabeceraDe(clase)}\``,
   explicacion:
     clase.variables.length === 0
-      ? 'Ya no es genérica: dice de qué es su nodo. Al sobrescribir `poner` puede pedir justo ese tipo.'
+      ? 'Ya no es genérica: dice qué se echa en su buzón. Al sobrescribir `echa` puede pedir justo ese tipo.'
       : clase.interfaces.length === 0
         ? '`T` puede ser cualquier cosa. Quien use la clase dirá qué es.'
         : '`T` puede ser cualquier tipo que sepa compararse consigo mismo. La clase también se compara: con otras cajas iguales que ella.',
@@ -164,7 +164,7 @@ function examinarPuente(clase: ClaseGenerica, puente: Puente): PiezaViva {
     padre: `clases/${enId(clase.nombre)}`,
     nombre: `El puente \`${metodoDelDescriptor(nombre, descriptor)}\``,
     valor: `\`${nombre}:${descriptor}\``,
-    explicacion: `Tiene el descriptor que usa quien llama a través de \`${por}\`. Comprueba el argumento y llama al método que escribiste. En el código fuente no aparece, y no puedes llamarlo por su cuenta.`,
+    explicacion: `Tiene el descriptor que usa quien llama a través de \`${por}\`. Comprueba el argumento y llama al método que escribiste. En el código fuente no aparece, y a través de \`${clase.nombre}\` \`javac\` no te deja llamarlo.`,
     cifras: [
       compilada('Descriptor', `\`${descriptor}\``),
       compilada('Banderas', '`ACC_PUBLIC`, `ACC_BRIDGE`, `ACC_SYNTHETIC`'),
@@ -228,7 +228,7 @@ function examinarCuenta(estado: Estado): PiezaViva | null {
     padre: 'objeto',
     nombre: `El campo \`${campo}\``,
     valor: String(estado.cuenta),
-    explicacion: 'Solo lo mueve el `poner` de la clase hija. Si no cambia, es que se ha ejecutado otro.',
+    explicacion: 'Solo lo mueve el `echa` de la clase hija. Si no cambia, es que se ha ejecutado otro.',
     partes: [],
     relaciones: [],
   };
@@ -246,7 +246,8 @@ const examinarLineas = ({ configuracion, resultados }: Estado): PiezaViva => ({
 });
 
 const DONDE_FALLA = {
-  puente: 'Ha fallado dentro del puente.',
+  puente:
+    'Ha fallado dentro del puente. En la traza sale como un método más de la clase, y con la línea en la que empieza la clase: el puente no está escrito en ninguna.',
   linea: 'Ha fallado aquí, al comprobar lo que volvía.',
   busqueda: 'No se ha encontrado ningún método con ese descriptor.',
 } as const;

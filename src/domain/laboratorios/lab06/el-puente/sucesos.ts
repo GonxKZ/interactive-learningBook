@@ -32,12 +32,19 @@ export type Suceso =
     })
   | (ConPiezas & {
       readonly tipo: 'compila';
+      /** La variable con su tipo: de él depende lo que escribe `javac`. */
+      readonly variable: string;
       readonly escrita: string;
       readonly instruccion: string;
       readonly alVolver: string | null;
       readonly sinComprobar: boolean;
     })
-  | (ConPiezas & { readonly tipo: 'no-compila'; readonly escrita: string; readonly error: string })
+  | (ConPiezas & {
+      readonly tipo: 'no-compila';
+      readonly variable: string;
+      readonly escrita: string;
+      readonly error: string;
+    })
   | (ConPiezas & {
       readonly tipo: 'encuentra';
       /** La clase del objeto. */
@@ -67,6 +74,8 @@ export type Suceso =
     })
   | (ConPiezas & {
       readonly tipo: 'devuelve';
+      /** Si ha comparado las dos cajas. */
+      readonly compara: boolean;
       readonly metodo: string;
       readonly valor: string;
       /** Si queda por comprobar de qué clase es. */

@@ -57,34 +57,61 @@ const dato = ({ programa, linea }: LineaSuelta): string => {
   return linea.metodo === 'dame' && escrita !== '' ? (escrita.split(' ')[0] ?? 'Object') : 'Object';
 };
 
-function compilarSuelta(suelta: LineaSuelta, cual: number): string {
+/** Un archivo con una sola línea, como la escribe quien usa la mesa. */
+function escribirSuelta(suelta: LineaSuelta, cual: number): string {
   const { programa, linea } = suelta;
-  const llamada = `${escribirLlamada(programa, linea)};`;
   const { variable } = programaDe(programa);
+  const archivo = `Linea${cual}.java`;
   guardar(
-    `Linea${cual}.java`,
+    archivo,
     `class Linea${cual} { static void linea(${tipoDe(programa, linea)} ${variable}, Caja<Integer> otra) {
-      ${linea.metodo === 'dame' ? `${dato(suelta)} dato = ` : ''}${llamada} } }`,
+      ${linea.metodo === 'dame' ? `${dato(suelta)} dato = ` : ''}${escribirLlamada(programa, linea)}; } }`,
   );
-  const { stderr, status } = spawnSync('javac', ['-Xlint:unchecked', '-cp', '.', `Linea${cual}.java`], {
-    cwd: carpeta,
-    encoding: 'utf8',
-  });
-  if (status !== 0) return `error: ${/error: (.*)/u.exec(stderr)?.[1] ?? stderr}`;
+  return archivo;
+}
+
+/** Lo que dice `javac` de cada archivo. Van todos juntos porque arrancarlo cuesta más que compilarlos. */
+function compilarJuntos(archivos: readonly string[]): (archivo: string) => readonly string[] {
+  const { stderr } = spawnSync(
+    'javac',
+    ['-Xlint:unchecked', '-Xmaxerrs', '1000', '-Xmaxwarns', '1000', '-cp', '.', ...archivos],
+    { cwd: carpeta, encoding: 'utf8', maxBuffer: 1 << 28 },
+  );
+  const dichos = stderr.split('\n');
+  return (archivo) =>
+    dichos.filter((dicho) => dicho.startsWith(`${archivo}:`)).map((dicho) => dicho.replace(/^\S+ /u, ''));
+}
+
+const archivos = LINEAS.map(escribirSuelta);
+const errores = compilarJuntos(archivos);
+const errorDe = (archivo: string): string | undefined =>
+  errores(archivo).find((dicho) => dicho.startsWith('error: '));
+// Con un solo error no se escribe ninguna clase, así que los que compilan van otra vez, solos.
+const compilan = archivos.filter((archivo) => errorDe(archivo) === undefined);
+const avisos = compilarJuntos(compilan);
+const instrucciones = new Map(
+  correr('javap', '-c', '-p', ...compilan.map((archivo) => archivo.replace('.java', '.class')))
+    .split(/^Compiled from "/mu)
+    .slice(1)
+    .map((clase) => [clase.slice(0, clase.indexOf('"')), clase]),
+);
+
+const lineas = archivos.map((archivo) => {
+  const error = errorDe(archivo);
+  if (error !== undefined) return error;
   const ordenes = [
-    ...correr('javap', '-c', '-p', `Linea${cual}.class`).matchAll(
-      /^\s+\d+: (invoke\w+|checkcast)\s.*\/\/ \w+ (\S+)$/gmu,
-    ),
+    ...(instrucciones.get(archivo) ?? '').matchAll(/^\s+\d+: (invoke\w+|checkcast)\s.*\/\/ \w+ (\S+)$/gmu),
   ]
     .map(
       ([, orden = '', que = '']) =>
         `${orden} ${orden === 'checkcast' ? que.replace('java/lang/', '') : que.replace(/^java\/lang\/(?=Comparable\.)/u, '')}`,
     )
     .filter((una) => !/<init>|valueOf/u.test(una));
-  return [...ordenes, ...(stderr.includes('[unchecked]') ? ['aviso'] : [])].join('; ');
-}
-
-const lineas = LINEAS.map(compilarSuelta);
+  return [
+    ...ordenes,
+    ...(avisos(archivo).some((dicho) => dicho.includes('[unchecked]')) ? ['aviso'] : []),
+  ].join('; ');
+});
 const lineasDistintas = LINEAS.filter((suelta, cual) => {
   const modelo = lineaDelModelo(suelta);
   if (modelo === lineas[cual]) return false;

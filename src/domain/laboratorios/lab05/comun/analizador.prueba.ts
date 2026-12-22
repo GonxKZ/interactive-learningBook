@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { analizar } from './analizador.ts';
 import type { Analisis } from './analizador.ts';
 import type { Declarador, Sentencia } from './arbol.ts';
+import { noSeLee } from './consejos.ts';
 
 /** El declarador en forma de lista, de fuera hacia dentro: `(puntero (array 3 a))`. */
 function resumir(texto: string, declarador: Declarador): string {
@@ -276,5 +277,29 @@ describe('el analizador de declaraciones', () => {
       'declarador:array',
       'sentencia',
     ]);
+  });
+});
+
+describe('los miembros llamados por su nombre completo', () => {
+  it.each([
+    'int a = s.S::z;',
+    'int a = p->S::z;',
+    'int a = (s.~S(), 1);',
+    'int a = (s.operator=(t), 1);',
+    'int a = s.::S::z;',
+  ])('`%s` puede estar bien, y dice que no se lee', (texto) => {
+    const { errores } = analizar(texto, 'cpp');
+    expect(errores.length).toBeGreaterThan(0);
+    expect(errores.map(noSeLee)[0]).toBe(true);
+  });
+
+  it('en C, `operator` es un nombre como otro cualquiera', () => {
+    expect(analizar('int a = s.operator;', 'c').errores).toEqual([]);
+  });
+
+  it('lo que no es un nombre sigue siendo un error', () => {
+    const { errores } = analizar('int a = s.3;', 'cpp');
+    expect(errores.map(noSeLee)).not.toContain(true);
+    expect(errores).not.toEqual([]);
   });
 });

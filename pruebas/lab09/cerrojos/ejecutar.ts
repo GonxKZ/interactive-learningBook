@@ -9,10 +9,11 @@
  *   hasta que se quede parado.
  * - ThreadSanitizer no puede avisar de una carrera en los que funcionan con las reglas de C++.
  *
- * Deja el resumen en `resultados/ejecuciones.json`.
+ * Deja el resumen en `resultados/ejecuciones.json`, y lo guarda con cada algoritmo que acaba. Con
+ * `--desde 11` respeta los once primeros que haya guardados y sigue por el siguiente.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { cpus, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -29,10 +30,16 @@ import { esDeUnoEnUno, type Algoritmo } from '#dominio/laboratorios/lab09/cerroj
 import { generar } from './generar.ts';
 
 const { values } = parseArgs({
-  options: { vueltas: { type: 'string', default: '1000000' }, intentos: { type: 'string', default: '20' } },
+  options: {
+    vueltas: { type: 'string', default: '1000000' },
+    intentos: { type: 'string', default: '20' },
+    desde: { type: 'string', default: '0' },
+  },
 });
 const VUELTAS = Number(values.vueltas);
 const INTENTOS = Number(values.intentos);
+const DESDE = Number(values.desde);
+const RESULTADOS = new URL('resultados/ejecuciones.json', import.meta.url);
 const VUELTAS_CON_TSAN = 3000;
 /** Cada programa lleva las mismas funciones y una etiqueta por línea, y casi ninguno las usa todas. */
 const OPCIONES = ['-std=c++20', '-Wall', '-Wextra', '-Wno-unused-label', '-Wno-unused-function', '-pthread'];
@@ -43,6 +50,8 @@ const salidaDelPrograma = z.object({
   choques: z.number(),
   perdidas: z.number(),
 });
+
+const guardados = z.object({ algoritmos: z.array(z.unknown()) });
 
 /**
  * Los que hay que empezar juntos en cada vuelta: aquellos en los que cada hilo hace un papel distinto, y los
@@ -61,7 +70,12 @@ try {
     filosofos(5, false),
     filosofos(5, true),
   ];
-  const resultados = programas.map((algoritmo, numero) => {
+  const resultados: unknown[] =
+    DESDE === 0
+      ? []
+      : guardados.parse(JSON.parse(readFileSync(RESULTADOS, 'utf8'))).algoritmos.slice(0, DESDE);
+  for (const [numero, algoritmo] of programas.entries()) {
+    if (numero < DESDE) continue;
     const fuente = join(carpeta, `${numero}.cpp`);
     writeFileSync(fuente, generar(algoritmo, aLaPar(algoritmo)));
     const compilar = (nombre: string, opciones: readonly string[]): string => {
@@ -98,20 +112,17 @@ try {
       avisaThreadSanitizer: conTsan,
     };
     process.stdout.write(`${JSON.stringify(linea)}\n`);
-    return linea;
-  });
-  const resumen = {
-    compilador: execFileSync('g++', ['--version'], { encoding: 'utf8' }).split('\n')[0],
-    procesador: cpus()[0]?.model.trim(),
-    vueltasPorHilo: VUELTAS,
-    intentosComoMucho: INTENTOS,
-    vueltasConThreadSanitizer: VUELTAS_CON_TSAN,
-    algoritmos: resultados,
-  };
-  writeFileSync(
-    new URL('resultados/ejecuciones.json', import.meta.url),
-    `${JSON.stringify(resumen, null, 2)}\n`,
-  );
+    resultados.push(linea);
+    const resumen = {
+      compilador: execFileSync('g++', ['--version'], { encoding: 'utf8' }).split('\n')[0],
+      procesador: cpus()[0]?.model.trim(),
+      vueltasPorHilo: VUELTAS,
+      intentosComoMucho: INTENTOS,
+      vueltasConThreadSanitizer: VUELTAS_CON_TSAN,
+      algoritmos: resultados,
+    };
+    writeFileSync(RESULTADOS, `${JSON.stringify(resumen, null, 2)}\n`);
+  }
 } finally {
   rmSync(carpeta, { recursive: true, force: true });
 }

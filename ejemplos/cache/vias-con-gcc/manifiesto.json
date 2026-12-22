@@ -1,0 +1,39 @@
+{
+  "id": "cache/vias-con-gcc",
+  "titulo": "Los fallos de GCC al compilar un programa corto, según las vías de la caché",
+  "archivos": [
+    "vecinos.c",
+    "fallos.awk"
+  ],
+  "pasos": [
+    {
+      "id": "una-a-cuatro",
+      "titulo": "Con una, dos y cuatro vías",
+      "orden": "for v in 1 2 4; do valgrind --tool=cachegrind --cache-sim=yes --cachegrind-out-file=/dev/null --I1=32768,8,64 --D1=32768,$v,64 --LL=1073741824,16,64 $(gcc -print-prog-name=cc1) -quiet -imultiarch x86_64-linux-gnu -O2 vecinos.c -o /dev/null 2>&1 | awk -v vias=$v -f fallos.awk; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +1 vías "
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    },
+    {
+      "id": "ocho-o-mas",
+      "titulo": "Con ocho, dieciséis y con las 512 líneas en un solo conjunto",
+      "orden": "for v in 8 16 512; do valgrind --tool=cachegrind --cache-sim=yes --cachegrind-out-file=/dev/null --I1=32768,8,64 --D1=32768,$v,64 --LL=1073741824,16,64 $(gcc -print-prog-name=cc1) -quiet -imultiarch x86_64-linux-gnu -O2 vecinos.c -o /dev/null 2>&1 | awk -v vias=$v -f fallos.awk; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +512 vías "
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    }
+  ],
+  "determinista": true
+}

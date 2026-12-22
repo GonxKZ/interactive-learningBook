@@ -226,6 +226,37 @@ describe('cargar', () => {
     ]);
   });
 
+  test('sin exportación por defecto, se rescata la única con nombre que sirve, y el defecto se dice igual', async () => {
+    const ruta = join(carpeta, 'rescate.ts');
+    await writeFile(
+      ruta,
+      `${termino('').replace('export default {', 'export const pila = {')}\nexport const otra = { id: 1 };\n`,
+    );
+    const carga = await cargar(ruta, 'rescate.ts', esquemas.termino);
+    expect(carga.defectos).toEqual([
+      {
+        archivo: 'rescate.ts',
+        linea: null,
+        que: 'No exporta nada por defecto',
+        arreglo: 'Acaba el archivo con «export default pila;»',
+      },
+    ]);
+    expect(carga.rescatado?.valor.id).toBe('pila');
+    expect(carga.rescatado?.exportacion).toBe('pila');
+    expect(carga.rescatado?.fuente.startsWith('export const pila = {')).toBe(true);
+  });
+
+  test('si sirven dos exportaciones con nombre, no se rescata ninguna', async () => {
+    const ruta = join(carpeta, 'dos.ts');
+    const uno = termino('').replace('export default {', 'export const a = {');
+    await writeFile(ruta, `${uno}\n${uno.replace('export const a', 'export const b')}\n`);
+    const carga = await cargar(ruta, 'dos.ts', esquemas.termino);
+    expect(carga.defectos?.map(({ arreglo }) => arreglo)).toEqual([
+      'Acaba el archivo con «export default …»',
+    ]);
+    expect(carga.rescatado).toBeUndefined();
+  });
+
   test('un archivo que no existe', async () => {
     const carga = await cargar(join(carpeta, 'no-existe.ts'), 'no-existe.ts', esquemas.termino);
     expect(carga.defectos?.[0]?.que.startsWith('No se puede cargar: ')).toBe(true);

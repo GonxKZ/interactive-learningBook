@@ -1,0 +1,46 @@
+{
+  "id": "leer-un-programa/sin-cero",
+  "huella": "d2c4b221866216e64ee1786ee42d124c1445a7c562c11b5b22fb625631eb2b30",
+  "huellas": {
+    "manifiesto": "987c5ec50d9fa7f49becc5e245af75b706c1fdc3dea081107f3520f49436da07",
+    "archivos": [
+      {
+        "nombre": "sin-cero.c",
+        "huella": "e81a8ecfc539a232eb6332803995858b433e5fb0cb35013a11226c440accc9f5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T04:07:42.723Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 sin-cero.c -o sin-cero && ./sin-cero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con el cero: [o.o], strlen da 3\nsin el cero: [o.o.hola]\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc-optimizado",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 sin-cero.c -o sin-cero && ./sin-cero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con el cero: [o.o], strlen da 3\nsin el cero: [o.o.hola]\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-optimizado",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 sin-cero.c -o sin-cero && ./sin-cero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con el cero: [o.o], strlen da 3\nsin el cero: [o.o.hola]\n",
+      "errores": ""
+    }
+  ]
+}

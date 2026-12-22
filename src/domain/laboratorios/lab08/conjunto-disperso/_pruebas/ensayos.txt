@@ -729,10 +729,10 @@ Al final: 3 líneas traídas.
 # lo que no se puede hacer con números sueltos
 1. Meter el 16
    No se puede meter el 16. Aquí solo caben números del 0 al 15.
-2. Meter el -1
-   No se puede meter el -1. Aquí solo caben números del 0 al 15.
-3. Meter el 1.5
-   No se puede meter el 1.5. Aquí solo caben números del 0 al 15.
+2. Meter el −1
+   No se puede meter el −1. Aquí solo caben números del 0 al 15.
+3. Meter el 1,5
+   No se puede meter el 1,5. Aquí solo caben números del 0 al 15.
 4. Meter el NaN
    No se puede meter el NaN. Aquí solo caben números del 0 al 15.
 5. Crear un objeto en la ranura 2

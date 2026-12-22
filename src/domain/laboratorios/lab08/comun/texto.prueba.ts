@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { conMayuscula, conMinuscula, cuantas, decimal, entero, enumerar, hex, tamano } from './texto.ts';
+import { conMayuscula, conMinuscula, cuantas, decimal, enumerar, hex, loPedido, tamano } from './texto.ts';
 
 describe('enumerar', () => {
   it('junta los dos últimos con «y» y los demás con comas', () => {
@@ -26,17 +26,10 @@ describe('hex', () => {
   });
 });
 
-describe('entero', () => {
-  it('separa los millares con un punto y deja en paz los números cortos', () => {
-    expect([0, 7, 512, 1000, 8192, 65_536, 1_048_576].map(entero)).toEqual([
-      '0',
-      '7',
-      '512',
-      '1000',
-      '8192',
-      '65\u202F536',
-      '1\u202F048\u202F576',
-    ]);
+describe('loPedido', () => {
+  it('escribe el número como en el libro, o lo que haya llegado si no lo es', () => {
+    expect([4096, 65_536, -1, 0.5].map(loPedido)).toEqual(['4096', '65\u202F536', '−1', '0,5']);
+    expect([Number.NaN, Infinity].map(loPedido)).toEqual(['NaN', 'Infinity']);
   });
 });
 

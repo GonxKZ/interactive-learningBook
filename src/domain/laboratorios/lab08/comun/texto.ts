@@ -1,4 +1,5 @@
 /** Piezas de texto que repiten las narraciones de todas las mesas. */
+import { escritor, numeroEscrito } from '#dominio/texto/numeros.ts';
 
 /** «3, 9 y 12». */
 export function enumerar(partes: readonly string[]): string {
@@ -6,20 +7,16 @@ export function enumerar(partes: readonly string[]): string {
   return `${partes.slice(0, -1).join(', ')} y ${partes.at(-1) ?? ''}`;
 }
 
-/** Un entero como en el resto del libro: «4096» y, desde cinco cifras, de tres en tres: «65 536». */
-export function entero(numero: number): string {
-  return Math.abs(numero) < 10_000 ? String(numero) : String(numero).replace(/\B(?=(?:\d{3})+$)/gu, '\u202F');
-}
+/** Un número con un decimal como mucho: «1,5», «2». */
+export const decimal = escritor({ maximumFractionDigits: 1 });
 
-/** Un número con un decimal y coma, o sin él si es entero: «1,5», «2». */
-export function decimal(numero: number): string {
-  const [entera = '0', fraccion = '0'] = numero.toFixed(1).split('.');
-  return fraccion === '0' ? entero(Number(entera)) : `${entero(Number(entera))},${fraccion}`;
-}
+/** Un número que ha pedido el lector. Puede no ser ninguno, y entonces se dice lo que ha llegado. */
+export const loPedido = (numero: number): string =>
+  Number.isFinite(numero) ? numeroEscrito(numero) : String(numero);
 
 /** «1 línea», «3 líneas». */
 export function cuantas(numero: number, singular: string, plural: string): string {
-  return `${entero(numero)} ${numero === 1 ? singular : plural}`;
+  return `${numeroEscrito(numero)} ${numero === 1 ? singular : plural}`;
 }
 
 /** Una dirección como la escribe un depurador: «0x1c». */
@@ -29,7 +26,7 @@ export function hex(direccion: number): string {
 
 /** «32 KiB», «48 bytes». */
 export function tamano(bytes: number): string {
-  if (bytes >= 1024 && bytes % 1024 === 0) return `${entero(bytes / 1024)} KiB`;
+  if (bytes >= 1024 && bytes % 1024 === 0) return `${numeroEscrito(bytes / 1024)} KiB`;
   return cuantas(bytes, 'byte', 'bytes');
 }
 

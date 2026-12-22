@@ -1,10 +1,11 @@
 /** Las piezas del conjunto: sus arrays, cada casilla y cada elemento, que cambia de casilla sin dejar de ser él. */
 import type { IdPieza, IdTermino } from '#dominio/compartido/identificadores.ts';
 import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor.ts';
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { cifrasDeAcceso } from '../comun/piezas.ts';
 import type { Tramo } from '../comun/piezas.ts';
 import type { Anatomia } from '../comun/taller.ts';
-import { cuantas, entero } from '../comun/texto.ts';
+import { cuantas } from '../comun/texto.ts';
 import { VACIA, casillaIdeal, direccion, disposicionDe, elementos, leer } from './modelo.ts';
 import type { EstadoDelConjunto, Handle, Operacion, RegionConCasillas } from './modelo.ts';
 import { handleAbre } from './planes.ts';
@@ -112,30 +113,30 @@ function explicarRegion(
   switch (region) {
     case 'denso':
       return {
-        valor: `${entero(memoria.n)} de ${entero(casillas)} casillas cuentan`,
+        valor: `${numeroEscrito(memoria.n)} de ${numeroEscrito(casillas)} casillas cuentan`,
         explicacion: 'Guarda los elementos juntos, sin huecos, en el orden en que han quedado.',
       };
     case 'disperso':
       return {
-        valor: `${entero(casillas)} casillas`,
+        valor: `${numeroEscrito(casillas)} casillas`,
         explicacion:
           'Tiene una casilla por cada valor posible, y en ella el índice de `denso` donde habría que buscarlo.',
       };
     case 'generaciones':
       return {
-        valor: `${entero(casillas)} ranuras`,
+        valor: `${numeroEscrito(casillas)} ranuras`,
         explicacion:
           `Un contador por ranura, de ${cuantas(configuracion.generacion, 'bit', 'bits')}. Sube cada vez que se destruye ` +
           `el objeto que hay en ella, y después del ${2 ** configuracion.generacion - 1} vuelve al 0.`,
       };
     case 'palabras':
       return {
-        valor: `${cuantas(total, 'bit encendido', 'bits encendidos')} de ${entero(configuracion.universo)}`,
+        valor: `${cuantas(total, 'bit encendido', 'bits encendidos')} de ${numeroEscrito(configuracion.universo)}`,
         explicacion: 'Tiene un bit por cada valor posible, de 32 en 32: encendido si el valor está.',
       };
     case 'casillas':
       return {
-        valor: `${entero(total)} de ${entero(casillas)} casillas ocupadas`,
+        valor: `${numeroEscrito(total)} de ${numeroEscrito(casillas)} casillas ocupadas`,
         explicacion:
           'Cada valor va a la casilla que dice su hash o, si está ocupada, a la primera vacía que haya detrás.',
       };
@@ -166,7 +167,7 @@ function contarDenso(estado: Estado, indice: number, contenido: number): Conteni
   const { n } = estado.datos.memoria;
   if (indice >= n)
     return {
-      valor: `${entero(contenido)}, y no cuenta`,
+      valor: `${numeroEscrito(contenido)}, y no cuenta`,
       explicacion: `Solo cuentan las casillas por debajo de \`n\`, que vale ${n}. Lo que haya aquí da igual.`,
       relaciones: [],
     };
@@ -175,13 +176,13 @@ function contarDenso(estado: Estado, indice: number, contenido: number): Conteni
         {
           tipo: 'apunta',
           hacia: `disperso/${contenido}`,
-          explicacion: `Al llegar aquí se sabe a qué casilla de \`disperso\` hay que avisar si el ${entero(contenido)} se mueve.`,
+          explicacion: `Al llegar aquí se sabe a qué casilla de \`disperso\` hay que avisar si el ${numeroEscrito(contenido)} se mueve.`,
         },
       ]
     : [];
   return {
-    valor: entero(contenido),
-    explicacion: `Guarda el ${entero(contenido)}, y \`disperso[${contenido}]\` dice que está aquí.`,
+    valor: numeroEscrito(contenido),
+    explicacion: `Guarda el ${numeroEscrito(contenido)}, y \`disperso[${contenido}]\` dice que está aquí.`,
     relaciones: apunta,
   };
 }
@@ -197,22 +198,22 @@ function contarDisperso(estado: Estado, indice: number, contenido: number): Cont
     : '';
   if (contenido >= n)
     return {
-      valor: entero(contenido),
-      explicacion: `${origen}Dice ${entero(contenido)}, que no está por debajo de \`n\`, así que el ${entero(indice)} no está en el conjunto.`,
+      valor: numeroEscrito(contenido),
+      explicacion: `${origen}Dice ${numeroEscrito(contenido)}, que no está por debajo de \`n\`, así que el ${numeroEscrito(indice)} no está en el conjunto.`,
       relaciones: [],
     };
   const alli = leer(datos, 'denso', contenido);
   return {
-    valor: entero(contenido),
+    valor: numeroEscrito(contenido),
     explicacion:
       alli === indice
-        ? `Dice que el ${entero(indice)} está en \`denso[${contenido}]\`, y allí está.`
-        : `${origen}Dice que el ${entero(indice)} está en \`denso[${contenido}]\`, pero allí está el ${entero(alli)}: no hay que creerle.`,
+        ? `Dice que el ${numeroEscrito(indice)} está en \`denso[${contenido}]\`, y allí está.`
+        : `${origen}Dice que el ${numeroEscrito(indice)} está en \`denso[${contenido}]\`, pero allí está el ${numeroEscrito(alli)}: no hay que creerle.`,
     relaciones: [
       {
         tipo: 'apunta',
         hacia: `denso/${contenido}`,
-        explicacion: `Es el único sitio donde podría estar el ${entero(indice)}.`,
+        explicacion: `Es el único sitio donde podría estar el ${numeroEscrito(indice)}.`,
       },
     ],
   };
@@ -235,7 +236,7 @@ function contarCasilla(estado: Estado, region: RegionConCasillas, indice: number
     case 'palabras':
       return {
         valor: `0x${contenido.toString(16).padStart(8, '0')}`,
-        explicacion: `Sus 32 bits dicen si están los valores del ${entero(indice * 32)} al ${entero(indice * 32 + 31)}.`,
+        explicacion: `Sus 32 bits dicen si están los valores del ${numeroEscrito(indice * 32)} al ${numeroEscrito(indice * 32 + 31)}.`,
         relaciones: [],
       };
     case 'casillas': {
@@ -247,11 +248,11 @@ function contarCasilla(estado: Estado, region: RegionConCasillas, indice: number
         };
       const ideal = casillaIdeal(contenido, datos.configuracion.casillas);
       return {
-        valor: entero(contenido),
+        valor: numeroEscrito(contenido),
         explicacion:
           ideal === indice
-            ? `Guarda el ${entero(contenido)}, que cae aquí según su hash.`
-            : `Guarda el ${entero(contenido)}, que según su hash iba en la casilla ${ideal} y la encontró ocupada.`,
+            ? `Guarda el ${numeroEscrito(contenido)}, que cae aquí según su hash.`
+            : `Guarda el ${numeroEscrito(contenido)}, que según su hash iba en la casilla ${ideal} y la encontró ocupada.`,
         relaciones: [],
       };
     }
@@ -283,7 +284,7 @@ function examinarElemento({ datos }: Estado, valor: number): PiezaViva | null {
   return {
     id: piezaDeElemento(valor),
     padre,
-    nombre: handles ? `El objeto de la ranura ${valor}` : `El ${entero(valor)}`,
+    nombre: handles ? `El objeto de la ranura ${valor}` : `El ${numeroEscrito(valor)}`,
     valor: 'Dentro',
     explicacion: handles
       ? 'Su ranura no cambia mientras vive, aunque el array denso la mueva de sitio.'
@@ -301,7 +302,7 @@ function examinarN(estado: Estado): PiezaViva {
     id: 'n',
     padre: null,
     nombre: '`n`',
-    valor: entero(n),
+    valor: numeroEscrito(n),
     explicacion: disperso
       ? 'Cuántos elementos hay. Ponerla a cero vacía el conjunto sin tocar nada más.'
       : 'Cuántas casillas están ocupadas. Sirve para saber si cabe otro.',

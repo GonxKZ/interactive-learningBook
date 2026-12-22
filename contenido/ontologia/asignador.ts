@@ -25,11 +25,11 @@ export default definirTermino({
       codigo: 'char *p = malloc(100);\nfree(p);',
     },
     cpp: {
-      como: '`new` y `delete` acaban casi siempre en `malloc` y `free`. Además, los contenedores de la biblioteca reciben como parámetro el asignador que tienen que usar.',
+      como: 'En las bibliotecas de GCC y de Clang, `new` y `delete` acaban llamando a `malloc` y `free`. Además, los contenedores de la biblioteca reciben como parámetro el asignador que tienen que usar.',
       codigo: 'std::vector<int, MiAsignador<int>> v;',
     },
     java: {
-      como: 'Está dentro de la máquina virtual y no se ve. `new` suele ser avanzar un puntero, porque el recolector deja la memoria libre toda junta.',
+      como: 'Está dentro de la máquina virtual y no se ve. `new` puede quedarse en avanzar un puntero, cuando el recolector deja la memoria libre toda junta.',
     },
     python: {
       como: 'CPython tiene uno propio para objetos pequeños, por encima de `malloc`.',

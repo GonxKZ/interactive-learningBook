@@ -34,11 +34,11 @@ export default definirMito({
   },
   contraejemplo: { ejemplo: 'asignador-por-dentro/cien-megas', paso: 'en-trozos' },
   queHaPasado:
-    'Los bloques han vuelto al [[asignador]], que los ha juntado en un hueco enorme. El montón solo puede encoger por arriba, y encima de ese hueco se han quedado las tablas que glibc crea para su caché. Con una línea más al principio del programa, esas tablas nacen en el fondo, y la misma serie de `free` devuelve cien megas.',
+    'Los bloques han vuelto al [[asignador]], que los ha juntado en un hueco enorme. El montón solo puede encoger por arriba, y encima de ese hueco se ha quedado un trozo ocupado que el programa no ha pedido. El sistema sigue contando los 107 MB como memoria del proceso.',
   verdad:
     '`free` devuelve el bloque al asignador. Que la memoria llegue al sistema depende de cómo se pidió y de lo que siga ocupado por encima.',
   dondeSeRompe:
-    'Acierta con los bloques que glibc pide con `mmap`, los que al empezar pasan de 128 KiB. Cada uno tiene su zona y vuelve entero en cuanto se libera. También baja la memoria si lo liberado llega hasta la cima del montón y la cima pasa del umbral de recorte. Los dos umbrales cambian mientras el programa corre, así que ni con el mismo tamaño se puede dar por seguro.',
+    'Acierta con los bloques que glibc pide con `mmap`. Al empezar son los de 128 KiB o más que no caben en ningún hueco. Cada uno tiene su zona y vuelve entero en cuanto se libera. También baja la memoria si lo liberado llega hasta la cima del montón y la cima pasa del umbral de recorte. Los dos umbrales cambian mientras el programa corre, así que ni con el mismo tamaño se puede dar por seguro.',
   citas: [
     { recurso: MALLOPT, lugar: '«M_MMAP_THRESHOLD» y «M_TRIM_THRESHOLD»' },
     { recurso: '04-especificacion-2025-man3-malloc_trim', lugar: '«NOTES»' },

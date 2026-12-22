@@ -20,7 +20,7 @@ const lamina: Lamina = {
   titulo: 'Un malloc de principio a fin',
   pregunta: '¿Por dónde pasa `malloc(100)` hasta que hay memoria detrás de la dirección que devuelve?',
   omite: [
-    'Se sigue un programa con un solo hilo. Con varios, cada uno tiene su caché y casi siempre su arena.',
+    'Se sigue un programa con un solo hilo. Con varios, cada uno tiene su caché y puede tocarle otra arena.',
     'De los 128 contenedores se dibujan tres, y de la caché, la lista de un tamaño.',
     'Los bloques no guardan la escala con las páginas. En una página caben 36 bloques de 112 bytes.',
     'No se ven las comprobaciones con las que glibc detecta algunas listas estropeadas.',
@@ -71,7 +71,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Unas listas que solo usa este hilo, con bloques recién liberados y separados por tamaños.',
       porQue:
-        'Casi todos los programas liberan un bloque y piden enseguida otro igual. Guardarlo a mano evita el cerrojo, la búsqueda y las fusiones.',
+        'GCC pide 38 519 bloques para compilar un archivo, y 77 de cada 100 podrían salir de aquí, sin tomar el cerrojo ni buscar en los contenedores.',
       sinElla: 'Cada `malloc` tendría que tomar el cerrojo de la arena y buscar en los contenedores.',
       cifras: [medido('Bloques de cada tamaño', '16'), medido('Trozo más grande', '1040 bytes')],
       capitulo: 'asignadores-multinucleo',
@@ -86,7 +86,7 @@ const lamina: Lamina = {
       sinElla: 'La caché no sabría qué tiene guardado.',
       cifras: [medido('Lo que ocupan en el montón', '768 bytes')],
       detalle: [
-        'Ocupan un trozo del propio montón y se crean cuando hacen falta, casi siempre con el primer `free` de un bloque pequeño. Si para entonces el montón está lleno, quedan encima de todo y no lo dejan encoger.',
+        'Ocupan un trozo del propio montón y se crean cuando hacen falta, por ejemplo con el primer `free` de un bloque pequeño. Si para entonces el montón está lleno, quedan encima de todo y no lo dejan encoger.',
       ],
     },
     {
@@ -106,7 +106,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'El registro donde glibc apunta el estado de un montón, con su cerrojo y sus listas.',
       porQue:
-        'Con un solo registro, los hilos se esperarían unos a otros en cada petición. glibc crea más cuando ve que se estorban.',
+        'Con un solo registro, los hilos se esperarían unos a otros en cada petición. Por eso glibc da otra arena a cada hilo nuevo, hasta un límite.',
       sinElla: 'No habría manera de encontrar un hueco sin recorrer el montón entero.',
       cita: { recurso: MANUAL, lugar: '«The GNU Allocator»' },
       capitulo: 'asignadores-multinucleo',
@@ -127,7 +127,7 @@ const lamina: Lamina = {
       ingles: 'small bins',
       categoria: 'implementacion',
       queEs: 'Listas de huecos pequeños. En cada una, todos miden lo mismo.',
-      porQue: 'Casi todas las peticiones son pequeñas, y aquí el primer hueco ya vale.',
+      porQue: 'Si todos miden lo mismo, el primero ya vale y no hay que compararlo con los demás.',
       cita: { recurso: LEA, lugar: '«Binning»' },
     },
     {
@@ -147,9 +147,10 @@ const lamina: Lamina = {
       nombre: 'El contenedor sin ordenar',
       ingles: 'unsorted bin',
       categoria: 'implementacion',
-      queEs: 'Donde caen los huecos recién hechos, sin mirar cuánto miden.',
+      queEs:
+        'Donde esperan los huecos de 1024 bytes o más y los restos de partir otro, hasta que alguien los clasifica.',
       porQue:
-        'Un hueco reciente se vuelve a usar a menudo enseguida. Clasificarlo antes sería trabajo perdido, así que se deja para el siguiente `malloc` que busque.',
+        'Si la petición siguiente mide justo lo mismo, se lo lleva sin que nadie lo haya clasificado. Si no, lo pone en su sitio el `malloc` que pase por aquí buscando.',
     },
     {
       id: 'monton',
@@ -161,7 +162,7 @@ const lamina: Lamina = {
       porQue:
         'El sistema operativo reparte páginas de 4096 bytes. Aquí se trocean para dar bloques de cualquier tamaño.',
       sinElla: 'No habría de dónde cortar los bloques pequeños.',
-      cifras: [medido('Lo que crece la primera vez', '135 168 bytes')],
+      cifras: [medido('Lo que crece la primera vez', '135 168 bytes')],
     },
     {
       id: 'monton/etiqueta',
@@ -217,8 +218,8 @@ const lamina: Lamina = {
       porQue:
         'Cada llamada cuesta. Con ellos se elige entre devolver pronto la memoria y no pedirla dos veces.',
       cifras: [
-        medido('`M_MMAP_THRESHOLD`', '131 072 bytes al empezar'),
-        medido('`M_TRIM_THRESHOLD`', '131 072 bytes al empezar'),
+        medido('`M_MMAP_THRESHOLD`', '131 072 bytes al empezar'),
+        medido('`M_TRIM_THRESHOLD`', '131 072 bytes al empezar'),
       ],
       detalle: [
         'Los dos suben solos cuando el programa libera un bloque de `mmap`. El primero toma su tamaño y el segundo, el doble.',
@@ -434,7 +435,7 @@ const lamina: Lamina = {
         { pieza: 'umbrales', texto: 'Los 112 bytes quedan muy lejos del umbral de `mmap`.' },
         {
           pieza: 'nucleo/brk',
-          texto: 'Se sube el final del montón 135 168 bytes, para no volver enseguida.',
+          texto: 'Se sube el final del montón 135 168 bytes, para no volver enseguida.',
         },
         { pieza: 'monton/cima', texto: 'Ahora hay cima. De ella se cortan los 112.' },
         { pieza: 'programa/puntero', texto: '`malloc` ha terminado y devuelve la dirección.' },

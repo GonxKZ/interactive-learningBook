@@ -1,5 +1,5 @@
 import type { Escenario, Final } from '../../nucleo/motor.ts';
-import { codigo, contar, enObjetos, enumerar, juntar } from '../comun/lenguaje.ts';
+import { codigo, contar, enCeldas, enObjetos, enumerar, juntar } from '../comun/lenguaje.ts';
 import { buscar } from './ejecucion.ts';
 import { nombrar } from './textos.ts';
 import type {
@@ -61,6 +61,13 @@ const de = ({ estado }: Final<Estado>, lenguaje: Lenguaje): Ejecucion | undefine
 /** Los objetos que un lenguaje deja en memoria al acabar. */
 const quedan = (final: Final<Estado>, lenguaje: Lenguaje): readonly string[] =>
   (de(final, lenguaje)?.objetos ?? []).filter(({ ocupa }) => ocupa).map(({ id }) => id);
+/** «siguen ocupadas las 3 celdas del objeto», «no sigue ocupada ninguna celda del objeto». */
+const celdasQueSiguen = (final: Final<Estado>): string => {
+  const [objeto] = de(final, 'cpp')?.objetos.filter(({ ocupa }) => ocupa) ?? [];
+  return objeto === undefined
+    ? 'no sigue ocupada ninguna celda del objeto'
+    : `siguen ocupadas las ${enCeldas(objeto.tamano)} del objeto`;
+};
 /** Los lenguajes que dejan algo en memoria. */
 const conRestos = (final: Final<Estado>): readonly Lenguaje[] =>
   final.estado.ejecuciones.map(({ lenguaje }) => lenguaje).filter((uno) => quedan(final, uno).length > 0);
@@ -138,7 +145,8 @@ const elUltimoApagaLaLuz: Escena = {
   horizonte: 8,
   fotogramas: [0, 3, 4, 6, 7, 8],
   prediccion: {
-    pregunta: '`w` sigue mirando cuando se va el último dueño. ¿Cuándo se devuelven las celdas del objeto?',
+    pregunta:
+      '¿Cuándo se devuelven las celdas del objeto, si `w` sigue mirando cuando se va el último dueño?',
     opciones: [
       'En las dos historias, en cuanto se va el último dueño',
       'Con `make_shared` hay que esperar a que se vaya también `w`',
@@ -150,8 +158,8 @@ const elUltimoApagaLaLuz: Escena = {
       const esperan = [junto, aparte].filter((final) => quedan(final, 'cpp').length > 0).length;
       return esperan === 0 ? 0 : esperan;
     },
-    explicacion: () =>
-      'El destructor pasa en el mismo momento en las dos. Con `make_shared`, el objeto y sus contadores son una sola petición de memoria, y `w` todavía necesita los contadores. Con dos peticiones, las celdas del objeto se devuelven y solo queda el bloque de control.',
+    explicacion: ([junto, aparte]) =>
+      `El destructor pasa en el mismo momento en las dos. Con \`make_shared\`, el objeto y sus contadores son una sola petición de memoria. Como \`w\` todavía necesita los contadores, ${celdasQueSiguen(junto)}. Con dos peticiones, ${celdasQueSiguen(aparte)}: solo queda el bloque de control.`,
   },
 };
 
@@ -266,7 +274,7 @@ const rcCicloYWeak: Escena = {
   horizonte: 16,
   fotogramas: [0, 4, 6, 8, 9],
   prediccion: {
-    pregunta: 'Rust comprueba quién es dueño de cada cosa. ¿Puede quedarse aquí memoria sin liberar?',
+    pregunta: '¿Puede quedarse aquí memoria sin liberar, aunque Rust compruebe quién es dueño de cada cosa?',
     opciones: ['No, en ninguna de las dos', 'Sí, en la que usa `Rc` en los dos sentidos', 'Sí, en las dos'],
     segun: 'las-dos-historias',
     correcta: ([debil, fuerte]) =>
@@ -308,7 +316,8 @@ const raicesYAlcanzables: Escena = {
   horizonte: 16,
   fotogramas: [0, 2, 5, 6, 8],
   prediccion: {
-    pregunta: 'Python se lleva a `b` y a `c` en la misma línea en que se corta el hilo. ¿Y Java?',
+    pregunta:
+      '¿Cuándo se lleva Java a `b` y a `c`, si Python lo hace en la misma línea en que se corta el camino?',
     opciones: [
       'También en esa línea',
       'Depende de si el recolector pasa después, y puede que no pase',
@@ -364,7 +373,7 @@ const cacheQueNuncaOlvida: Escena = {
   fotogramas: [0, 4, 8, 12, 13],
   prediccion: {
     pregunta:
-      'En memoria caben cuatro objetos y se crean cinco. ¿Qué hace el recolector de Java en la primera historia?',
+      '¿Qué hace el recolector de Java en la primera historia, si en memoria caben cuatro objetos y se crean cinco?',
     opciones: [
       'Se lleva los que no se van a volver a usar',
       'Pasa y no se lleva nada: el programa se queda sin memoria',
@@ -392,7 +401,7 @@ const recursoSinCerrar: Escena = {
   horizonte: 16,
   fotogramas: [0, 1, 3, 5, 7],
   prediccion: {
-    pregunta: 'En Java hay memoria de sobra. ¿Consigue abrir los cinco archivos?',
+    pregunta: '¿Consigue abrir los cinco archivos el programa de Java, que tiene memoria de sobra?',
     opciones: [
       'Sí: al quinto, el recolector cierra los que ya no se usan',
       'No, haga lo que haga el recolector',

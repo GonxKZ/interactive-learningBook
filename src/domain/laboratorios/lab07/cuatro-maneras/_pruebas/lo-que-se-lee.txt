@@ -100,7 +100,7 @@
    Línea 7: se usa lo de `w`.
    En C++, `w` no lleva a ningún objeto, y no se lee nada.
 
-2. El destructor pasa en el mismo momento en las dos. Con `make_shared`, el objeto y sus contadores son una sola petición de memoria, y `w` todavía necesita los contadores. Con dos peticiones, las celdas del objeto se devuelven y solo queda el bloque de control.
+2. El destructor pasa en el mismo momento en las dos. Con `make_shared`, el objeto y sus contadores son una sola petición de memoria. Como `w` todavía necesita los contadores, siguen ocupadas las 4 celdas del objeto. Con dos peticiones, no sigue ocupada ninguna celda del objeto: solo queda el bloque de control.
 
 # Dos que se sujetan
 

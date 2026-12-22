@@ -443,6 +443,24 @@ const lamina: Lamina = {
     },
     {
       tipo: 'alimenta',
+      desde: 'alu-0',
+      hacia: 'registros',
+      explicacion: 'Si divide, el cociente tarda en llegar diez ciclos o más.',
+    },
+    {
+      tipo: 'alimenta',
+      desde: 'alu-1',
+      hacia: 'registros',
+      explicacion: 'Si multiplica, el producto llega tres ciclos después de empezar.',
+    },
+    {
+      tipo: 'alimenta',
+      desde: 'alu-2-y-3',
+      hacia: 'registros',
+      explicacion: 'El resultado está listo en el ciclo siguiente.',
+    },
+    {
+      tipo: 'alimenta',
       desde: 'unidades',
       hacia: 'registros',
       explicacion: 'Dejan el resultado, y con él despiertan a las que lo esperaban.',

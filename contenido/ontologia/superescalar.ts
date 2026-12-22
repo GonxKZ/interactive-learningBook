@@ -22,7 +22,7 @@ export default definirTermino({
   lenguajes: null,
   vecinos: [
     {
-      termino: 'segmentacion',
+      termino: 'segmentacion-de-instrucciones',
       vinculo: 'se-distingue-de',
       explicacion:
         'La segmentación solapa las etapas de instrucciones seguidas. Un núcleo superescalar mete además varias en cada etapa, y casi todos hacen las dos cosas.',

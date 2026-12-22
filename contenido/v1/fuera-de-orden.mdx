@@ -26,7 +26,7 @@ El programa mide la vuelta con una, dos, cuatro y ocho cadenas, y al final repit
   </Respuesta>
 </Predice>
 
-Nadie ha escrito que esas sumas puedan ir a la vez. El programa es una lista, y el procesador ha encontrado por su cuenta tres o cuatro líneas que podía hacer juntas, en cada ciclo, durante todo el bucle. Este capítulo trata de cómo las encuentra, de por qué nadie nota el desorden y de qué le impide encontrar más.
+El programa es una lista, y en ningún sitio dice qué líneas se pueden hacer a la vez. Si salen varias por ciclo es porque el procesador las ha encontrado por su cuenta. Este capítulo trata de cómo las encuentra, de por qué nadie nota el desorden y de qué le impide encontrar más.
 
 ## Contar las sumas que caben en un ciclo
 
@@ -34,7 +34,7 @@ Nadie ha escrito que esas sumas puedan ir a la vez. El programa es una lista, y 
 
 Con una cadena, el límite son los datos. Cada suma tarda un ciclo y la siguiente la necesita. Con dos cadenas hay siempre dos sumas que no se deben nada, y salen dos por ciclo. Con cuatro cabría esperar cuatro, y salen 3,5. Con ocho, las mismas 3,5.
 
-Lo que falta para llegar a cuatro se lo lleva el propio bucle. Zen 4 tiene cuatro unidades que saben sumar enteros. Una vuelta son ocho sumas más la pareja `sub` y `jnz`, que el decodificador junta en una sola operación y que también necesita una de esas unidades. Son nueve operaciones para cuatro unidades, y nueve entre cuatro son 2,25 ciclos por vuelta. Ocho sumas en 2,25 ciclos dan 3,56 por ciclo, y la medida se queda muy cerca.
+Lo que falta para llegar a cuatro se lo lleva el propio bucle. Zen 4 tiene cuatro unidades que saben sumar enteros. Una vuelta son ocho sumas más la pareja `sub` y `jnz`, que el decodificador junta en una sola operación <F id="amd-2023-sog-zen4-57647" en="§2.9.3, pág. 28" /> y que también necesita una de esas unidades. Son nueve operaciones para cuatro unidades, y nueve entre cuatro son 2,25 ciclos por vuelta. Ocho sumas en 2,25 ciclos dan 3,56 por ciclo, y la medida se queda muy cerca.
 
 La última fila de la medida lo confirma. Con 48 sumas por vuelta, el `sub` y el `jnz` se reparten entre muchas más, y salen 3,92.
 
@@ -101,14 +101,14 @@ El programa mide cada tamaño dos veces, primero *solo* y después *acompañado*
 
 <Salida ejemplo="fuera-de-orden/cuantas-caben" paso="ejecutar" />
 
-  </Respuesta>
-</Predice>
-
 Baja primero por las columnas de `xor`. <Epi c="observacion">Solo, el salto está entre 280 y 320 instrucciones. Acompañado, entre 140 y 160.</Epi> Son las dos cifras de AMD, y la segunda dice algo que conviene saber antes de medir nada: basta con que otro programa ocupe la otra mitad del núcleo para que el tuyo vea la mitad de lejos.
 
 Con `nop` los saltos están en 1280 y en 640, cuatro veces más allá. Un `nop` ocupa sitio, aunque no haga nada, porque también hay que retirarlo en su turno. Pero la guía de AMD cuenta dos cosas que lo abaratan. Dos `nop` seguidos se juntan en una sola macro op <F id="amd-2023-sog-zen4-57647" en="§2.9.5, pág. 29" />, y a veces una entrada lleva la cuenta de dos macro ops de instrucciones vecinas <F id="amd-2023-sog-zen4-57647" en="§2.10.3, pág. 34" />. Dos por dos son cuatro `nop` en cada entrada.
 
-Así que lo que se acaba son entradas, y en una entrada puede ir más de una instrucción. Cuando un fabricante dice que su ventana es de tantas, pregunta de tantas qué.
+  </Respuesta>
+</Predice>
+
+Lo que se acaba en la ventana son entradas, y en una entrada puede ir más de una instrucción. Cuando un fabricante dice que su ventana es de tantas, pregunta de tantas qué.
 
 ## Una cola delante de cada grupo de unidades
 
@@ -223,14 +223,14 @@ La lectura de la dirección 0 no está permitida, y el sistema operativo para el
 
 <Salida ejemplo="fuera-de-orden/estado-al-fallar" paso="depurar" />
 
+`rax` vale 10, así que la multiplicación de antes está hecha. `rcx` vale 1. La flecha señala la siguiente instrucción por ejecutar, y es la lectura. El estado es justo el que habría en una máquina que hiciera las cosas de una en una y se hubiera parado ahí.
+
   </Respuesta>
 </Predice>
 
-`rax` vale 10, así que la multiplicación de antes está hecha. `rcx` vale 1. La flecha señala la siguiente instrucción por ejecutar, y es la lectura. El estado es justo el que habría en una máquina que hiciera las cosas de una en una y se hubiera parado ahí.
+Un núcleo como este garantiza una <Define id="excepcion-precisa">excepción precisa</Define>. Cuando una instrucción falla, todas las anteriores han terminado y ninguna de las posteriores ha dejado nada en los registros ni en la memoria que ve el programa. Las sumas pudieron hacerse, y casi seguro que se hicieron, pero no llegaron a retirarse.
 
-Eso es una <Define id="excepcion-precisa">excepción precisa</Define>. Cuando una instrucción falla, todas las anteriores han terminado y ninguna de las posteriores ha dejado nada en los registros ni en la memoria que ve el programa. Las sumas pudieron hacerse, y casi seguro que se hicieron, pero no llegaron a retirarse.
-
-El mecanismo es el mismo de antes. La lectura no avisa del fallo en cuanto lo descubre. Lo apunta en su entrada del búfer y espera su turno. Cuando le toca retirarse, todas las de delante se han retirado ya, porque así funciona la lista, y el núcleo tira todo lo que hay detrás. La tabla de renombrado vuelve a decir lo que decía en ese punto, y `rcx` vuelve a ser el registro físico que guarda un 1.
+El mecanismo es el mismo de antes. La lectura no avisa del fallo en cuanto lo descubre. Lo apunta en su entrada del búfer y espera su turno. Cuando le toca retirarse, todas las de delante se han retirado ya, porque así funciona la lista, y el núcleo tira todo lo que hay detrás. La tabla de renombrado vuelve a decir lo que decía en ese punto, y `rcx` vuelve a ser el registro físico que era antes de las sumas.
 
 Tener esto o no tenerlo decide qué se puede construir encima. La <T id="memoria-virtual" adelanto="el mecanismo por el que cada programa cree tener la memoria para él solo, y sus páginas se traen del disco cuando hacen falta">memoria virtual</T> se apoya en que un acceso falle, el sistema operativo lo arregle y la instrucción se repita como si nada. Sin excepciones precisas no se sabría qué hay que repetir. La idea de juntarlas con el renombrado de Tomasulo es de 1985, del diseño HPS de Patt, Hwu y Shebanow <F id="mutlu-eth-2021-lec15b-ooo" en="diap. 15" />.
 
@@ -249,7 +249,7 @@ mov   rcx, [rsi]     ; lee de otra
 
 Mutlu ordena las salidas posibles en tres. Una es esperar a que se conozcan todas las direcciones de las escrituras anteriores, que es seguro y frena lecturas que casi nunca chocan. Otra es suponer que no chocan y adelantarse siempre. Y la tercera es predecirlo, según lo que hizo esa misma lectura las veces anteriores <F id="mutlu-eth-2022-lec16b-ooo-ldst" en="diaps. 5 y 7" />. Las dos últimas son apuestas, y si salen mal hay que tirar la lectura, lo que se calculó con ella y repetirlo.
 
-Zen 4 deja que una lectura adelante a escrituras anteriores con las que no choque, y lleva dos listas para vigilarlo. En una hay sitio para 88 lecturas terminadas y 48 sin terminar, y en la otra, para 64 escrituras que todavía no han llegado a la caché <F id="amd-2023-sog-zen4-57647" en="§2.12, pág. 39" />. Cada lectura, al conocer su dirección, busca en la lista de escrituras. Si encuentra una más antigua que contiene todos los bytes que quiere, se lleva el dato de allí, sin esperar a que pase por la caché. Es el **adelanto de una escritura a una lectura** (*store-to-load forwarding*).
+Zen 4 deja que una lectura adelante a escrituras anteriores con las que no choque, y lleva dos listas para vigilarlo. En una hay sitio para 88 lecturas terminadas y 48 sin terminar, y en la otra, para 64 escrituras que todavía no han llegado a la caché <F id="amd-2023-sog-zen4-57647" en="§2.12, pág. 39" />. Cada lectura, al conocer su dirección, busca en la lista de escrituras. Si encuentra una más antigua que contiene todos los bytes que quiere, se lleva el dato de allí, sin esperar a que pase por la caché. Es el adelanto de una escritura a una lectura, *store-to-load forwarding*.
 
 Eso ocurre continuamente, cada vez que una función guarda algo en la pila y lo recupera. Aquí hay dos maneras de pasar por memoria una cuenta que podría quedarse en un registro. La primera guarda ocho bytes y lee los mismos ocho:
 
@@ -272,18 +272,18 @@ La segunda guarda los ocho bytes en dos mitades y los lee de una vez:
 
 <Salida ejemplo="fuera-de-orden/pasar-por-memoria" paso="ejecutar" />
 
-  </Respuesta>
-</Predice>
-
 La segunda línea es casi mágica. Escribe en memoria, lee de memoria y suma, y tarda lo que la suma sola. Según Agner Fog, Zen 4 puede reflejar en registros algunos operandos de memoria, de modo que no añaden nada <F id="agner-fog-2026-microarchitecture" en="§24.18, pág. 253" />. Cuando no puede, el adelanto normal cuesta unos ocho ciclos entre escribir y leer <F id="agner-fog-2026-microarchitecture" en="§24.17, pág. 252" />.
 
 En la tercera, ninguna de las dos escrituras contiene los ocho bytes que busca la lectura. El dato está repartido, y no hay adelanto que valga. Tiene que esperar a que las dos hayan salido hacia la caché. Fog mide una penalización de unos 11 ciclos sobre los ocho del adelanto, y con el de la suma salen veinte. Es el tipo de cosa que hace un programa que rellena una estructura campo a campo y luego la copia entera.
+
+  </Respuesta>
+</Predice>
 
 ## Seguir por un camino que quizá no era
 
 <Desarrolla tema="ejecutar-lo-predicho" />
 
-Un programa corriente tiene un salto cada pocas instrucciones. Si la ventana es de 320 y el núcleo se parara en el primer salto sin resolver, no la llenaría nunca. Así que hace caso a la <T id="prediccion-de-saltos">predicción</T> y sigue metiendo, renombrando y ejecutando instrucciones del camino que cree que se va a tomar. Dentro de la ventana puede haber muchos saltos a la vez, cada uno apoyado en la apuesta del anterior. En los Intel de 2019 cabían 48 sin retirar <F id="travisdowns-2019-speed-limits" en="«Branches in Flight»" />.
+Un programa corriente tiene un salto cada pocas instrucciones. Si la ventana es de 320 y el núcleo se parara en el primer salto sin resolver, estaría casi siempre medio vacía. Así que hace caso a la <T id="prediccion-de-saltos">predicción</T> y sigue metiendo, renombrando y ejecutando instrucciones del camino que cree que se va a tomar. Dentro de la ventana puede haber muchos saltos a la vez, cada uno apoyado en la apuesta del anterior. En los Intel de 2019 cabían 48 sin retirar <F id="travisdowns-2019-speed-limits" en="«Branches in Flight»" />.
 
 Para el búfer de reordenación, un salto mal predicho se parece mucho a una instrucción que falla. Todo lo que va delante vale y todo lo que va detrás sobra. Hay una diferencia de prisa. Un fallo espera a su turno para retirarse. El salto, en cuanto se resuelve, descarta lo que tiene detrás, devuelve la tabla de renombrado al estado que tenía al pasar por él y pide las instrucciones del camino bueno. Mientras llegan, las de delante siguen trabajando.
 
@@ -323,7 +323,7 @@ Travis Downs reunió en 2019 una lista de los límites que ponen los núcleos de
 | El despacho | 6 macro ops por ciclo | Solo mejora si se quitan instrucciones |
 | Un puerto | 1 multiplicación, 4 sumas, 3 lecturas o 2 escrituras por ciclo | Cambiar unas instrucciones por otras lo mejora |
 | La ventana | 320 entradas, y unos 186 registros enteros | Aparece solo cuando algo tarda mucho |
-| Un salto que no se deja predecir | Más de veinte ciclos cada fallo | El tiempo depende de los datos, no de cuántos hay |
+| Un salto que no se deja predecir | Más de veinte ciclos cada fallo | El tiempo cambia si cambian los datos, aunque haya los mismos |
 | Una lectura lenta | Hasta cientos de ciclos | El tiempo depende de cuánta memoria se toca |
 
 </Comparativa>
@@ -340,7 +340,7 @@ Quizá te haya extrañado ese ciclo, porque en el capítulo anterior duraba 0,25
 
 La versión de una cadena tarda ocho ciclos con las mismas diez instrucciones, 1,25 por ciclo. Los dos bucles hacen la misma cantidad de sumas, y como la cuenta de instrucciones no cambia, el IPC dice cuál va mejor. Entre programas distintos hay que andarse con ojo, porque uno que dé vueltas esperando a otro puede tener un IPC altísimo sin hacer nada útil <F id="02-bakhvalov-2024-perf-book-2ed" en="§6.1" />.
 
-El procesador lleva sus propios contadores, y herramientas como `perf` los leen. Además del IPC, saben en qué se fue el resto. Ahmad Yasin, de Intel, propuso en 2014 una forma de ordenarlo que se llama *top-down*, de arriba abajo. Cada ciclo ofrece tantos huecos como operaciones caben en el despacho, seis en nuestro caso, y cada hueco va a uno de cuatro montones <F id="02-bakhvalov-2024-perf-book-2ed" en="§6.1, págs. 130 y 131" />:
+El procesador lleva sus propios contadores, y herramientas como `perf` los leen. Además del IPC, saben en qué se fue el resto. Ahmad Yasin, de Intel, propuso en 2014 una forma de ordenarlo que se llama *top-down*, de arriba abajo. Cada ciclo ofrece tantos huecos como operaciones caben en el despacho, seis en nuestro caso, y cada hueco va a uno de cuatro montones <F id="intel-2026-optimization-manual-vol1" en="§22.1" /> <F id="02-bakhvalov-2024-perf-book-2ed" en="§6.1, págs. 130 y 131" />:
 
 1. Se usó para una operación que acabó retirándose.
 2. Se usó para una operación que luego se tiró, porque iba detrás de un salto mal predicho.
@@ -357,7 +357,7 @@ Quien programa no puede cambiar la ventana ni los puertos. Puede cambiar las dep
 
 <Codigo ejemplo="fuera-de-orden/acumuladores" archivo="sumar.c" region="uno" />
 
-Cada `s += x[i]` necesita la `s` anterior, y sumar dos `double` tarda tres ciclos en Zen 4 <F id="agner-fog-2026-microarchitecture" en="§24.21, pág. 253" />. El bucle paga tres ciclos por elemento, con un núcleo capaz de hacer dos de esas sumas por ciclo. La receta de CS:APP, el libro de sistemas de Bryant y O'Hallaron, es llevar varias sumas parciales y juntarlas al final <F id="cmu-15213-2015-10-optimization" en="diaps. 36 a 40" />:
+Cada `s += x[i]` necesita la `s` anterior. En Zen 4, sumar dos `double` tarda tres ciclos y pueden empezar dos sumas por ciclo <F id="agner-fog-2025-instruction-tables" en="«AMD Zen 4», pág. 139" />. El bucle paga los tres ciclos en cada elemento y deja casi todo el sumador sin usar. La receta de CS:APP, el libro de sistemas de Bryant y O'Hallaron, es llevar varias sumas parciales y juntarlas al final <F id="cmu-15213-2015-10-optimization" en="diaps. 39 a 44" />:
 
 <Codigo ejemplo="fuera-de-orden/acumuladores" archivo="sumar.c" region="cuatro" />
 
@@ -371,7 +371,7 @@ Mira ahora los totales. No son iguales. Cambiar el orden de las sumas cambia los
 
 <Salida ejemplo="fuera-de-orden/acumuladores" paso="reordenar" />
 
-La primera fila es la función de un solo acumulador, la que no hemos tocado. Su total ya no acaba en 433, acaba en 335, igual que el de dos acumuladores de la tabla anterior. El compilador ha partido la suma en dos. Con el permiso puesto, el resultado del programa depende de cuántas partes decida hacer.
+La primera fila es la función de un solo acumulador, la que no hemos tocado. Su total acababa en 433 y ahora acaba en 335, igual que el de dos acumuladores de la tabla anterior. El compilador ha partido la suma en dos. Con el permiso puesto, el resultado del programa depende de cuántas partes decida hacer.
 
 Antes de desenrollar nada a mano, mide. Si el bucle espera a la memoria, o si los datos no caben en la caché, cuatro acumuladores tardan lo mismo que uno y el código es peor.
 

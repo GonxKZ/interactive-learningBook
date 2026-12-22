@@ -54,7 +54,8 @@ const lamina: Lamina = {
       padre: 'ram',
       nombre: 'Dieciséis celdas',
       categoria: 'ilustracion',
-      queEs: 'Una celda por número. En este modelo caben en ella las treinta cifras, y cabrían treinta mil.',
+      queEs:
+        'Una celda por número. Caben en ella las treinta cifras y, en este modelo, tal como lo hemos usado hasta ahora, cabrían también treinta mil.',
       porQue: 'Si no importa lo que ocupa un número, basta con contar cuántos hay.',
       sinElla: 'No habría de dónde leer los números.',
       cabida: [{ cuantos: 16, de: 'números' }],
@@ -178,7 +179,7 @@ const lamina: Lamina = {
       padre: 'externa',
       nombre: 'Un bloque',
       categoria: 'ilustracion',
-      queEs: 'Cuatro números seguidos, que viajan siempre juntos. Sus tamaños son la `B` del modelo.',
+      queEs: 'Cuatro números seguidos, que viajan siempre juntos. Su tamaño es la `B` del modelo.',
       porQue: 'Ir a por un número cuesta casi lo mismo que ir a por cuatro que están al lado.',
       sinElla: 'Habría que hacer un viaje por número, en cualquier orden.',
       familia: { cuantas: 4, seDistinguenPor: 'los cuatro números que llevan' },
@@ -265,13 +266,13 @@ const lamina: Lamina = {
       desde: 'palabra/memoria',
       hacia: 'palabra/total',
       explicacion:
-        'Las cuatro celdas de un número se suman a las cuatro del total, empezando por las cifras de la derecha.',
+        'Las cuatro celdas de un número se suman a las cuatro del total, empezando por las últimas cifras, que están en la de delante.',
     },
     {
       tipo: 'necesita',
       desde: 'palabra/total',
       hacia: 'palabra/llevada',
-      explicacion: 'Cada celda espera a saber si la de su derecha le pasa un 1.',
+      explicacion: 'Cada celda espera a saber si la de delante le pasa un 1.',
     },
     {
       tipo: 'alimenta',
@@ -315,7 +316,8 @@ const lamina: Lamina = {
         { pieza: 'palabra/memoria', texto: 'En la palabra-RAM está repartido en cuatro celdas.' },
         {
           pieza: 'palabra/llevada',
-          texto: 'Se suman de derecha a izquierda, pasando lo que se lleva de una a otra.',
+          texto:
+            'Se suman de delante hacia atrás. Delante están las últimas cifras, y cada celda le pasa a la de detrás lo que se lleva.',
         },
         { pieza: 'palabra/total', texto: 'Cuatro sumas de celdas. Cuatro fichas.' },
         { pieza: 'externa/lejos', texto: 'En la memoria externa, el número está lejos, en el bloque 0.' },

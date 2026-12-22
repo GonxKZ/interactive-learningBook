@@ -3,6 +3,7 @@ import lamina from '#contenido/laminas/lam-curvas-de-crecimiento/lamina.ts';
 import {
   altura,
   alturaDelPlazo,
+  estadoDelPaso,
   INICIAL,
   medida,
   montaje,
@@ -11,7 +12,7 @@ import {
   TECHO,
   VELOCIDADES,
 } from '#contenido/laminas/lam-curvas-de-crecimiento/montaje.ts';
-import type { Estado } from '#contenido/laminas/lam-curvas-de-crecimiento/montaje.ts';
+import type { Estado, Orden } from '#contenido/laminas/lam-curvas-de-crecimiento/montaje.ts';
 
 const TODOS: readonly Estado[] = TAMANOS.flatMap((n) => VELOCIDADES.map((velocidad) => ({ n, velocidad })));
 
@@ -74,5 +75,33 @@ describe('el montaje', () => {
     expect(solidos.filter(({ id }) => id.startsWith('roto-dos-elevado-a-n'))).toHaveLength(4);
     const letrero = solidos.find(({ id }) => id === 'letrero-dos-elevado-a-n');
     expect(letrero?.impresos?.map(({ texto }) => texto)).toEqual(['2ⁿ', '3 m']);
+  });
+});
+
+describe('los recorridos', () => {
+  it('cada paso habla de algo que está dibujado en ese momento', () => {
+    for (const { id, pasos } of lamina.recorridos)
+      for (const [paso, { pieza }] of pasos.entries())
+        expect(montaje(estadoDelPaso(id, paso)).solidos.map((uno) => uno.pieza)).toContain(pieza);
+  });
+
+  it('las torres miden lo que dice cada paso', () => {
+    const torre = (paso: number, orden: Orden): number =>
+      altura(orden, estadoDelPaso('de-diez-a-un-millon', paso).n);
+    expect(torre(0, 'dos-elevado-a-n')).toBeCloseTo(3, 1);
+    expect(torre(1, 'n-cuadrado')).toBeCloseTo(4);
+    expect(torre(2, 'dos-elevado-a-n')).toBeGreaterThan(TECHO);
+    expect(torre(3, 'n-log-n')).toBeCloseTo(7.3, 1);
+    expect(torre(4, 'n-cuadrado') - plazo('segundo')).toBeCloseTo(3);
+    expect(torre(5, 'log-n') - torre(0, 'log-n')).toBeLessThan(1);
+  });
+
+  it('con la máquina rápida, 60 datos son lo que eran 50', () => {
+    const { n, velocidad } = estadoDelPaso('una-maquina-mil-veces-mejor', 3);
+    expect([n, velocidad]).toEqual([60, 1000]);
+    expect(altura('dos-elevado-a-n', n) - plazo('dia', velocidad)).toBeCloseTo(
+      altura('dos-elevado-a-n', 50) - plazo('dia'),
+      1,
+    );
   });
 });

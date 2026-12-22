@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import lamina from '#contenido/laminas/lam-tres-modelos-de-coste/lamina.ts';
 import {
   contar,
+  estadoDelPaso,
   INICIAL,
   montaje,
   numeroEn,
@@ -80,5 +81,53 @@ describe('el montaje', () => {
     const fichas = (id: string): number | undefined =>
       solido({ sumados: 16, orden: 'a-saltos' }, id)?.copias?.cuantas[1];
     expect([fichas('pila-ram'), fichas('pila-palabra'), fichas('pila-externa')]).toEqual([16, 64, 16]);
+  });
+});
+
+/** Qué copias de un sólido llevan luz. */
+const encendidas = (copias: Solido['copias']): string => String(copias?.luces ?? []);
+
+describe('al cambiar de estado', () => {
+  it('si cambia la luz de unas copias, cambia también su edición', () => {
+    const montados = TODOS.map(
+      (estado) => new Map(montaje(estado).solidos.map((uno) => [uno.id, uno.copias])),
+    );
+    const seQuedanIgual = montados.flatMap((antes) =>
+      montados.flatMap((despues) =>
+        [...despues].filter(([id, copias]) => {
+          const previas = antes.get(id);
+          return encendidas(previas) !== encendidas(copias) && previas?.edicion === copias?.edicion;
+        }),
+      ),
+    );
+    expect(seQuedanIgual.map(([id]) => id)).toEqual([]);
+  });
+});
+
+describe('los recorridos', () => {
+  it('cada paso habla de algo que está dibujado en ese momento', () => {
+    for (const { id, pasos } of lamina.recorridos)
+      for (const [paso, { pieza }] of pasos.entries())
+        expect(montaje(estadoDelPaso(id, paso)).solidos.map((uno) => uno.pieza)).toContain(pieza);
+  });
+
+  it('las cuentas que se dicen son las que hay en las pilas', () => {
+    const dicen = [
+      ['uno-detras-de-otro', 1, 'sumas', 16],
+      ['uno-detras-de-otro', 2, 'sumasDeCeldas', 64],
+      ['uno-detras-de-otro', 4, 'viajes', 4],
+      ['a-saltos', 1, 'sumas', 16],
+      ['a-saltos', 2, 'sumasDeCeldas', 64],
+      ['a-saltos', 5, 'viajes', 16],
+    ] as const;
+    for (const [recorrido, paso, cual, cuantas] of dicen) {
+      expect(contar(estadoDelPaso(recorrido, paso))[cual]).toBe(cuantas);
+      const texto = lamina.recorridos.find(({ id }) => id === recorrido)?.pasos.at(paso)?.texto ?? '';
+      expect(texto.replace('Cuatro bloques, cuatro', '4')).toContain(String(cuantas));
+    }
+  });
+
+  it('cuando toca el número 1 a saltos, el bloque 0 ya no está cerca', () => {
+    expect(contar(estadoDelPaso('a-saltos', 4)).huecos).not.toContain(0);
   });
 });

@@ -93,6 +93,9 @@ function luces(encendido: (numero: number) => boolean): Uint8Array {
   );
 }
 
+/** El motor solo vuelve a leer las luces si cambia este número, así que sale de lo que está encendido. */
+const edicionDe = (encendido: number | null | undefined): number => (encendido ?? -1) + 1;
+
 const turnoDe = (mesa: Mesa, paso: number): number =>
   ({ ram: 0, palabra: 0.3, externa: 0.62 })[mesa] + 0.1 * paso;
 
@@ -159,7 +162,7 @@ function mesaRam({ sumas, ultimo }: Cuentas): readonly Solido[] {
       cuantas: [NUMEROS, 1, 1],
       paso: [ANCHO_DE_NUMERO, 0, 0],
       luces: Uint8Array.from({ length: NUMEROS }, (_, n) => (n === ultimo?.numero ? 255 : 0)),
-      edicion: sumas,
+      edicion: edicionDe(ultimo?.numero),
     },
     aparte: [0, 4, -2],
     turno: turnoDe('ram', 0),
@@ -199,7 +202,7 @@ function celdas(copias: Omit<Copias, 'cuantas' | 'paso'>, columnas: number): Cop
   };
 }
 
-function mesaPalabra({ sumas, sumasDeCeldas, ultimo }: Cuentas): readonly Solido[] {
+function mesaPalabra({ sumasDeCeldas, ultimo }: Cuentas): readonly Solido[] {
   const primeraCelda = -((CELDAS_POR_NUMERO - 1) / 2) * FONDO_DE_CELDA;
   const mide: V3 = [ANCHO_DE_NUMERO - AIRE, GROSOR, FONDO_DE_CELDA - AIRE];
   const memoria: Solido = {
@@ -209,7 +212,13 @@ function mesaPalabra({ sumas, sumasDeCeldas, ultimo }: Cuentas): readonly Solido
     en: [xDe('palabra', 0), 0, FONDO.memoria + primeraCelda],
     mide,
     material: 'papel',
-    copias: celdas({ luces: luces((n) => n === ultimo?.numero), edicion: sumas }, NUMEROS),
+    copias: celdas(
+      {
+        luces: luces((n) => n === ultimo?.numero),
+        edicion: edicionDe(ultimo?.numero),
+      },
+      NUMEROS,
+    ),
     aparte: [0, 4, -2],
     turno: turnoDe('palabra', 0),
   };
@@ -284,7 +293,7 @@ function bandeja(
   { id, pieza, turno, aparte }: Bandeja,
   centro: V3,
   tono: number,
-  luz: { readonly numero: number | null; readonly edicion: number },
+  encendido: number | null,
 ): readonly Solido[] {
   const [x, y, z] = centro;
   const comun = { pieza, turno, aparte };
@@ -313,15 +322,15 @@ function bandeja(
         cuantas: [POR_BLOQUE, 1, CELDAS_POR_NUMERO],
         paso: [ANCHO_DE_NUMERO, 0, FONDO_DE_CELDA],
         luces: Uint8Array.from({ length: POR_BLOQUE * CELDAS_POR_NUMERO }, (_, i) =>
-          i % POR_BLOQUE === luz.numero ? 255 : 0,
+          i % POR_BLOQUE === encendido ? 255 : 0,
         ),
-        edicion: luz.edicion,
+        edicion: edicionDe(encendido),
       },
     },
   ];
 }
 
-function mesaExterna({ sumas, viajes, huecos, ultimo }: Cuentas): readonly Solido[] {
+function mesaExterna({ viajes, huecos, ultimo }: Cuentas): readonly Solido[] {
   const estante: Solido = {
     id: 'externa-estante',
     pieza: 'externa/lejos',
@@ -343,7 +352,7 @@ function mesaExterna({ sumas, viajes, huecos, ultimo }: Cuentas): readonly Solid
       },
       [xDelBloque(bloque), 0.2, FONDO.memoria],
       bloque % 2 === 0 ? 0.2 : -0.1,
-      { numero: null, edicion: 0 },
+      null,
     ),
   ).flat();
   // La copia de un bloque existe siempre. Mientras no hace falta está encima de su original, y desde ahí viaja.
@@ -359,7 +368,7 @@ function mesaExterna({ sumas, viajes, huecos, ultimo }: Cuentas): readonly Solid
       },
       hueco === -1 ? [xDelBloque(bloque), 0.7, FONDO.memoria] : [xDelHueco(hueco), 0.2, FONDO.medio],
       0.5,
-      { numero: esEste ? ultimo.numero % POR_BLOQUE : null, edicion: sumas },
+      esEste ? ultimo.numero % POR_BLOQUE : null,
     );
   }).flat();
   const huecosDeCerca = Array.from({ length: CABEN }, (_, hueco): Solido => ({
@@ -399,7 +408,10 @@ function mesaExterna({ sumas, viajes, huecos, ultimo }: Cuentas): readonly Solid
   ];
 }
 
-/** La tira de arriba, con los números en el orden en que se piden. La raya marca por dónde va. */
+/** Al separarse sube más que las memorias, que si no la taparían. */
+const SUBE_EL_ENCARGO: V3 = [0, 6, -4];
+
+/** La tira de arriba, con los números en el orden en que se piden. El que lleva luz es el último que se ha sumado. */
 function encargo({ sumados, orden }: Estado): readonly Solido[] {
   const z = -13;
   const ancho = 1.9;
@@ -415,6 +427,7 @@ function encargo({ sumados, orden }: Estado): readonly Solido[] {
       tono: lugar < sumados ? -0.35 : 0.4,
       luz: lugar === sumados - 1 ? 1 : 0,
       impresos: [{ texto: String(numero), en: [0, 0], cuerpo: 1, letra: 'codigo' }],
+      aparte: SUBE_EL_ENCARGO,
     };
   });
   return [
@@ -425,6 +438,7 @@ function encargo({ sumados, orden }: Estado): readonly Solido[] {
       en: [0, 0, z],
       mide: [NUMEROS * ancho + 1, 0.2, 2.8],
       material: 'carton',
+      aparte: SUBE_EL_ENCARGO,
     },
     ...fichas,
   ];
@@ -434,7 +448,22 @@ export function montaje(estado: Estado): Montaje {
   const cuentas = contar(estado);
   return {
     metros: 0.01,
-    pose: { mira: [0, 1, 0], distancia: 88, grados: -10, altura: 46 },
+    pose: { mira: [0.7, 1, 0], distancia: 110, grados: -10, altura: 46 },
     solidos: [...encargo(estado), ...mesaRam(cuentas), ...mesaPalabra(cuentas), ...mesaExterna(cuentas)],
   };
+}
+
+const PASOS: Readonly<
+  Record<string, { readonly orden: Estado['orden']; readonly sumados: readonly number[] }>
+> = {
+  'un-numero': { orden: 'seguidos', sumados: [0, 1, 1, 1, 1, 1, 0, 1, 1] },
+  'uno-detras-de-otro': { orden: 'seguidos', sumados: [4, 16, 16, 5, 16] },
+  'a-saltos': { orden: 'a-saltos', sumados: [5, 16, 16, 4, 4, 16] },
+};
+
+/** En qué estado está el dibujo en cada paso de los recorridos de la lámina. */
+export function estadoDelPaso(recorrido: string, paso: number): Estado {
+  const pasos = PASOS[recorrido];
+  const sumados = pasos?.sumados[paso];
+  return pasos === undefined || sumados === undefined ? INICIAL : { orden: pasos.orden, sumados };
 }

@@ -409,7 +409,7 @@ Los manejadores dejan notas y alguien tiene que leerlas. Este es el resto del pr
 
 <Salida ejemplo="interrupciones/en-cortex-m4" paso="desahogado" />
 
-Ninguna letra tarda más de 36 instrucciones en salir de vuelta. Ahora repetimos con peor suerte. El bucle acaba de ponerse a dibujar, que le lleva más de 1200 instrucciones. Mientras tanto pulsan el botón y llegan nueve letras seguidas. Los manejadores sí entran, porque nadie ha cerrado la puerta.
+Ninguna letra tarda más de 39 instrucciones en salir de vuelta. Ahora repetimos con peor suerte. El bucle acaba de ponerse a dibujar, que le lleva más de mil instrucciones. Mientras tanto pulsan el botón y llegan nueve letras seguidas. Los manejadores sí entran, porque nadie ha cerrado la puerta.
 
 <Predice id="cola-de-ocho" pregunta="La cola es un array de ocho sitios y han llegado nueve letras sin que nadie saque ninguna. ¿Cuántas se pierden?">
   <Opcion>Ninguna</Opcion>
@@ -424,7 +424,7 @@ Ninguna letra tarda más de 36 instrucciones en salir de vuelta. Ahora repetimos
   </Respuesta>
 </Predice>
 
-La luz del botón se enciende en la instrucción 3295, y lo pulsaron en la 2150. La nota estaba puesta desde el principio y el bucle no la ha mirado hasta terminar de dibujar. Ese es el límite de un superbucle. Lo que tarda en contestar a cualquiera es lo que dure la vuelta más larga, y cada función que añades alarga la vuelta de todas.
+La luz del botón se enciende en la instrucción 3553, y lo pulsaron en la 2350. La nota estaba puesta desde el principio y el bucle no la ha mirado hasta terminar de dibujar. Ese es el límite de un superbucle. Lo que tarda en contestar a cualquiera es lo que dure la vuelta más larga, y cada función que añades alarga la vuelta de todas.
 
 Se puede ir tirando. Una cola más grande aguanta más letras. El dibujo se puede partir en trozos. Las letras las puede copiar el <C id="registros-del-hardware" a="encargar-la-copia-al-dma">DMA</C>. Y cuando el bucle no tiene nada que hacer, la instrucción `wfi` duerme al procesador hasta la próxima interrupción, para que gaste menos <F id="arm-2010-cortex-m4-dgug" en="§2.5, p. 2-32" />. Lo que no se puede es dejar el dibujo a medias para encender la luz y seguir luego dibujando. Para eso hace falta que cada trabajo tenga su propia pila y que alguien reparta el procesador. De eso va <C id="rtos-por-dentro">un sistema operativo de bolsillo</C>.
 

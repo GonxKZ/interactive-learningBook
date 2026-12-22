@@ -1,6 +1,6 @@
 {
   "id": "interrupciones/en-cortex-m4",
-  "huella": "b3d71b037f3249eb5dbba49e7228d99f9856920ec8c21ca535480adf793b01d1",
+  "huella": "5cc8305733de964cece3f7bfaba60376c886db1deda56be76ac6d25c660be2b0",
   "huellas": {
     "manifiesto": "5df440aa157f77ff7e2a9ebee047e9a7034e302a737f5bdc07ec661117e0d562",
     "archivos": [
@@ -50,11 +50,11 @@
       },
       {
         "nombre": "traza-desahogado.txt",
-        "huella": "98b5dd0d05be8cd6b3302b752780a8ef0080e3267f3fae571c161231191a6ee4"
+        "huella": "b2240838f9949288974dbfda597b83e60479aebbb90fba504c65be62ddcddca6"
       },
       {
         "nombre": "traza-ocupado.txt",
-        "huella": "6572401ded40650e752b2bd7c80a9bce69919d20be904330679d51a553d2bcf7"
+        "huella": "496005c74087aad72479d4c3103afae4cd161d55607994a0ee23ed4be99c6c7c"
       },
       {
         "nombre": "traza-fallo.txt",
@@ -62,7 +62,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-22T06:50:47.886Z",
+  "ejecutado": "2026-12-22T09:06:48.063Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -115,7 +115,7 @@
       "orden": "sha256sum -c --quiet huellas.txt && cat traza-desahogado.txt",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "instrucción  qué ocurre\n        600  alguien pulsa el botón\n        604    entra EXTI0 y deja una nota\n        616      el bucle enciende la luz\n        700  llega «h»\n        701    entra USART1 y recoge la letra\n        735      el bucle manda «H»\n        760  llega «o»\n        761    entra USART1 y recoge la letra\n        796      el bucle manda «O»\n        820  llega «l»\n        821    entra USART1 y recoge la letra\n        852      el bucle manda «L»\n        880  llega «a»\n        881    entra USART1 y recoge la letra\n        913      el bucle manda «A»\n\nletras perdidas: 0\n",
+      "salida": "instrucción  qué ocurre\n        600  alguien pulsa el botón\n        604    entra EXTI0 y deja una nota\n        616      el bucle enciende la luz\n        700  llega «h»\n        701    entra USART1 y recoge la letra\n        731      el bucle manda «H»\n        760  llega «o»\n        761    entra USART1 y recoge la letra\n        798      el bucle manda «O»\n        820  llega «l»\n        821    entra USART1 y recoge la letra\n        852      el bucle manda «L»\n        880  llega «a»\n        881    entra USART1 y recoge la letra\n        919      el bucle manda «A»\n\nletras perdidas: 0\n",
       "errores": ""
     },
     {
@@ -123,7 +123,7 @@
       "orden": "sha256sum -c --quiet huellas.txt && cat traza-ocupado.txt",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "instrucción  qué ocurre\n       2019      el bucle empieza a dibujar\n       2150  alguien pulsa el botón\n       2154    entra EXTI0 y deja una nota\n       2200  llega «a»\n       2201    entra USART1 y recoge la letra\n       2290  llega «b»\n       2291    entra USART1 y recoge la letra\n       2380  llega «c»\n       2381    entra USART1 y recoge la letra\n       2470  llega «d»\n       2471    entra USART1 y recoge la letra\n       2560  llega «e»\n       2561    entra USART1 y recoge la letra\n       2650  llega «f»\n       2651    entra USART1 y recoge la letra\n       2740  llega «g»\n       2741    entra USART1 y recoge la letra\n       2830  llega «h»\n       2831    entra USART1 y recoge la letra\n       2848      la cola está llena y se pierde\n       2920  llega «i»\n       2921    entra USART1 y recoge la letra\n       2938      la cola está llena y se pierde\n       3283      termina de dibujar\n       3295      el bucle enciende la luz\n       3307      el bucle manda «A»\n       3327      el bucle manda «B»\n       3347      el bucle manda «C»\n       3367      el bucle manda «D»\n       3387      el bucle manda «E»\n       3407      el bucle manda «F»\n       3427      el bucle manda «G»\n\nletras perdidas: 2\n",
+      "salida": "instrucción  qué ocurre\n       2277      el bucle empieza a dibujar\n       2350  alguien pulsa el botón\n       2354    entra EXTI0 y deja una nota\n       2400  llega «a»\n       2401    entra USART1 y recoge la letra\n       2490  llega «b»\n       2491    entra USART1 y recoge la letra\n       2580  llega «c»\n       2581    entra USART1 y recoge la letra\n       2670  llega «d»\n       2671    entra USART1 y recoge la letra\n       2760  llega «e»\n       2761    entra USART1 y recoge la letra\n       2850  llega «f»\n       2851    entra USART1 y recoge la letra\n       2940  llega «g»\n       2941    entra USART1 y recoge la letra\n       3030  llega «h»\n       3031    entra USART1 y recoge la letra\n       3048      la cola está llena y se pierde\n       3120  llega «i»\n       3121    entra USART1 y recoge la letra\n       3138      la cola está llena y se pierde\n       3541      termina de dibujar\n       3553      el bucle enciende la luz\n       3565      el bucle manda «A»\n       3587      el bucle manda «B»\n       3609      el bucle manda «C»\n       3631      el bucle manda «D»\n       3653      el bucle manda «E»\n       3675      el bucle manda «F»\n       3697      el bucle manda «G»\n\nletras perdidas: 2\n",
       "errores": ""
     },
     {

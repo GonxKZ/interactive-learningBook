@@ -130,7 +130,7 @@ describe('las piezas', () => {
     const explicar = (politica: IdPolitica) =>
       motor.examinar(motor.iniciar({ politica }), 'analizador')?.explicacion;
     expect(explicar('todos-los-caminos')).toBe(
-      `${POLITICAS['todos-los-caminos'].explicacion} Aproxima por exceso, así que no tendrá falsos negativos con ninguna función.`,
+      `${POLITICAS['todos-los-caminos'].explicacion} Aproxima por exceso, así que no tendrá falsos negativos con ninguna función como estas, de una sola variable y sin bucles.`,
     );
     expect(explicar('solo-seguro')).toContain('Aproxima por defecto');
     expect(explicar('se-fia-de-las-llamadas')).toBe(

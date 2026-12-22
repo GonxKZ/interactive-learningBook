@@ -96,6 +96,21 @@ describe('la cabeza', () => {
   });
 });
 
+describe('las letras', () => {
+  it('son femeninas, y las cifras no', () => {
+    const conLetras = ejecutar(
+      {
+        ...idaYVuelta,
+        entrada: 'a',
+        tabla: [{ estado: 'a', lee: 'a', escribe: '7', mueve: 1, sigue: 'a' }],
+      },
+      0,
+    );
+    expect(dice(conLetras, 'cabeza')).toContain('que tiene una a.');
+    expect(dice(conLetras, 'tabla/fila-1')).toContain('si la casilla tiene una a, escribe un 7,');
+  });
+});
+
 describe('la tabla', () => {
   it('escribe cada fila entera, con lo que está en blanco y lo que se para', () => {
     const filas = (ejecucion: Ejecucion) =>

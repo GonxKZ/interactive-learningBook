@@ -6,9 +6,12 @@ export const conSigno = (casilla: number): string => (casilla < 0 ? `−${-casil
 
 export const haciaDonde = ({ mueve }: Orden): string => (mueve === 1 ? 'a la derecha' : 'a la izquierda');
 
-/** «está en blanco», «tiene un 0». */
+/** Las cifras son «un 7» y las letras, «una a». */
+const unSimbolo = (simbolo: string): string => `${/\p{L}/u.test(simbolo) ? 'una' : 'un'} ${simbolo}`;
+
+/** «está en blanco», «tiene un 0», «tiene una a». */
 export const loQueHay = (simbolo: string): string =>
-  simbolo === BLANCO ? 'está en blanco' : `tiene un ${simbolo}`;
+  simbolo === BLANCO ? 'está en blanco' : `tiene ${unSimbolo(simbolo)}`;
 
 /** Lo que manda una fila, con el verbo en el modo que pida la frase. */
 export function loQueManda(orden: Orden, modo: 'hace' | 'que-haga'): string {
@@ -23,7 +26,7 @@ export function loQueManda(orden: Orden, modo: 'hace' | 'que-haga'): string {
         ? hace
           ? 'la borra'
           : 'la borre'
-        : `${hace ? 'escribe' : 'escriba'} un ${escribe}`;
+        : `${hace ? 'escribe' : 'escriba'} ${unSimbolo(escribe)}`;
   const paso =
     sigue === SE_PARA ? (hace ? 'se para' : 'se pare') : `${hace ? 'pasa' : 'pase'} al estado ${sigue}`;
   return `${escritura}, ${hace ? 'va' : 'vaya'} ${haciaDonde(orden)} y ${paso}`;

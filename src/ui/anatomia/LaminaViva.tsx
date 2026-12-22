@@ -453,7 +453,9 @@ export function LaminaViva({ compuesta, modo, raiz, ajenas }: PropsLaminaViva) {
             {lamina.titulo}
           </span>
         )}
-        <span className="lamina__pregunta">{lamina.pregunta}</span>
+        <span className="lamina__pregunta">
+          <Marcado texto={lamina.pregunta} />
+        </span>
       </figcaption>
       {estampa === null ? (
         <p className="lamina__sin-dibujo">

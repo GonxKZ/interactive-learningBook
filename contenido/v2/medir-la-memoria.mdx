@@ -17,7 +17,7 @@ Este programa escribe una tabla de 100 MiB y después saca tres copias de sí mi
 
 <Salida ejemplo="medir-la-memoria/cuatro-copias" paso="gastado" />
 
-Los 100 MiB de la tabla y nada más. Lo que han añadido los tres hijos no llega a 1 MiB.
+Los 100 MiB de la tabla. Lo que han añadido los tres hijos apenas se nota.
 
   </Respuesta>
 </Predice>
@@ -278,13 +278,13 @@ Hay que contar con cuatro errores del método:
 - Borra una información que el sistema también usa. Después de llamar a `olvidar`, los 200 MiB parecen igual de abandonados. Si en ese momento faltara memoria, Linux podría expulsar los 20 que se van a leer enseguida.
 - Se le escapa lo que más se usa. Si la traducción está en la <T id="tlb">TLB</T>, el procesador no va a la tabla y no pone el bit. Y Linux, al borrar los bits, no vacía la TLB.
 
-El último se ve con un programa que borra los bits y lee sin parar las mismas 32 páginas, primero durante una décima de milisegundo y después durante un segundo. El rato corto lo repite veinte veces y se queda con la vez que menos sale, porque si en medio le quitan el procesador ya no vale la prueba:
+El último se ve con un programa que borra los bits y lee sin parar las mismas 32 páginas, primero durante una décima de milisegundo y después durante un segundo. El rato corto lo repite veinte veces y se queda con la vez que menos sale, porque basta con que otro programa ocupe la TLB en medio para que los bits vuelvan a ponerse:
 
 <Codigo ejemplo="medir-la-memoria/lo-que-se-escapa" archivo="insiste.c" region="insistir" />
 
 <Salida ejemplo="medir-la-memoria/lo-que-se-escapa" />
 
-En la primera línea ha leído cada página más de cien veces, y la cuenta dice que no las ha tocado nadie. En un segundo la TLB se ha vaciado unas cuantas veces, al cambiar de proceso, y los bits han vuelto a ponerse. Es una razón más para no medir ratos muy cortos.
+En la primera línea ha leído cada página más de cien veces, y la cuenta dice que no las ha tocado nadie. En un segundo, esas traducciones han tenido que salir de la TLB más de una vez, para dejar sitio a otras o al cambiar de proceso. Al volver a buscarlas, el procesador ha puesto los bits. Es una razón más para no medir ratos muy cortos.
 
 ## Las páginas que nadie toca
 

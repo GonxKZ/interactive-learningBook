@@ -1,0 +1,33 @@
+{
+  "id": "nucleo-y-privilegios/en-silencio",
+  "huella": "8c26657bab2ec7e0b61f3400d4d3d0eb65916114170bb336c8dc98a55612e34b",
+  "huellas": {
+    "manifiesto": "9dccb9a650e34ad67df02f32403f3032a58876aebf629299f85fb855116ea08b",
+    "archivos": [
+      {
+        "nombre": "silencio.c",
+        "huella": "fc54b9f0068135502b034d0db77acb4dff9e6b9efbfabfd0547a3e229a4b5278"
+      },
+      {
+        "nombre": "banderas.s",
+        "huella": "55895f05ea21586a214b194063d0a3c9ff98288f864cec63e9c2d03db0c255d0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:52:45.573Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -O0 silencio.c banderas.s -o silencio && ./silencio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no ha protestado nadie\ny las interrupciones siguen encendidas\n",
+      "errores": ""
+    }
+  ]
+}

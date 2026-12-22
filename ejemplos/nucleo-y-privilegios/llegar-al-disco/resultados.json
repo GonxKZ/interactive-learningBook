@@ -1,0 +1,41 @@
+{
+  "id": "nucleo-y-privilegios/llegar-al-disco",
+  "huella": "dab6b8bfcfa74cd36ef3856d7d863b59104a74790b01aed300e8fbf32fc521f6",
+  "huellas": {
+    "manifiesto": "b47cf5d717a0fcb7f211e0e890e14a07604b6aded1191f31afe24482f7b890ff",
+    "archivos": [
+      {
+        "nombre": "puerto.c",
+        "huella": "7415ab1874b22303d5ae01e6a02a532f304564765bd8baf1c63384f4af8a9a7d"
+      },
+      {
+        "nombre": "archivo.c",
+        "huella": "70de8138c0246ee1745d92b19f5c448e9276f8648c2401eda2d1dc2491f4bcfd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:55:00.477Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "puerto",
+      "orden": "gcc -std=gnu23 -O0 puerto.c -o puerto && ./puerto",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": "voy a mandar una orden al puerto 0x1f7\n"
+    },
+    {
+      "id": "archivo",
+      "orden": "gcc -std=c23 -O0 archivo.c -o archivo && ./archivo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "no lo abro: Permission denied\n"
+    }
+  ]
+}

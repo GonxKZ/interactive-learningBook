@@ -98,7 +98,7 @@ const tieneSuperficie = ({ solido: { copias } }: Vivo): boolean =>
  * sol, todavía se ve entre ellas.
  */
 const esInmensa = ({ solido: { copias } }: Vivo): boolean =>
-  copias !== undefined && copias.cuantas[1] === 1 && copias.cuantas[0] * copias.cuantas[2] > CON_CUERPO;
+  copias?.cuantas[1] === 1 && copias.cuantas[0] * copias.cuantas[2] > CON_CUERPO;
 /** Un plano que no quita nada, para los programas que cortan cuando no hay corte. */
 const SIN_CORTE: Plano = [0, 0, 0, -1];
 /** El corte se dice mirando hacia lo que se quita. */

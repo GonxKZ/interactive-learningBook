@@ -1,0 +1,41 @@
+{
+  "id": "ambito-y-vida/tipos-distintos",
+  "huella": "0b9b7861f2b1d5b279673c647c6ef088df841d1aeee48f1890d7937b07a40a8f",
+  "huellas": {
+    "manifiesto": "97270a3e2ba3183031557ee006065855402d7c40dd1192aed05f46343631de6e",
+    "archivos": [
+      {
+        "nombre": "banco.c",
+        "huella": "ceae39140db300d8acd7d5a8b05289e0d8c6cebad937d57b46ac327a691d88aa"
+      },
+      {
+        "nombre": "cajero.c",
+        "huella": "089cd8c4249a2861d0a762ef7e507c538b1830c89efe675e39f84a5baa4c6bd0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:52:44.646Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra banco.c cajero.c -o cajero && ./cajero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0\n",
+      "errores": ""
+    },
+    {
+      "id": "con-lto",
+      "orden": "gcc -std=c23 -Wall -Wextra -flto banco.c cajero.c -o cajero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "cajero.c:3:12: warning: type of ‘saldo’ does not match original declaration [-Wlto-type-mismatch]\n    3 | extern int saldo;\n      |            ^\nbanco.c:1:8: note: type ‘double’ should match type ‘int’\n    1 | double saldo = 100.0;\n      |        ^\nbanco.c:1:8: note: ‘saldo’ was previously declared here\nbanco.c:1:8: note: code may be misoptimized unless ‘-fno-strict-aliasing’ is used\n"
+    }
+  ]
+}

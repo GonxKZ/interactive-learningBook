@@ -1,0 +1,124 @@
+---
+/**
+ * Un ejercicio de cada tipo: con varias pistas, con una, sin ninguna, con un título que no cabe en una
+ * línea y con código dentro del enunciado, de una pista y de la solución.
+ */
+import { libroDePrueba } from '../../../pruebas/editorial/libro.ts';
+import Editorial from './Editorial.astro';
+import Ejercicio from './Ejercicio.astro';
+import T from './en-linea/T.astro';
+import Pista from './Pista.astro';
+import Solucion from './Solucion.astro';
+
+const suma = `int x = 1;
+
+int suma(int n) {
+  int x = n;
+  if (n > 1) x += suma(n - 1);
+  return x;
+}`;
+---
+
+<section class="muestra-editorial" aria-labelledby="muestra-ejercicio">
+  <h2 id="muestra-ejercicio">Ejercicios</h2>
+  <Editorial libro={libroDePrueba} capitulo="ambito-y-vida" terminos="incrustados">
+    <Ejercicio id="cuenta-los-objetos" titulo="Cuenta los objetos" tipo="lapiz">
+      <p>
+        El programa llama una vez a <code>suma(3)</code>. ¿Cuántos <T id="objeto">objetos</T> llamados{' '}
+        <code>x</code>
+        llegan a existir? ¿Cuántos viven a la vez, como mucho?
+      </p>
+      <pre tabindex="0"><code>{suma}</code></pre>
+      <Pista>
+        <p>
+          Cuenta primero las llamadas a <code>suma</code>, no las declaraciones.
+        </p>
+      </Pista>
+      <Pista>
+        <p>
+          Cada llamada tiene su propia <code>x</code>. Pregúntate cuál no ha vuelto todavía cuando empieza la
+          siguiente.
+        </p>
+      </Pista>
+      <Pista>
+        <p>Falta una: la de la primera línea no es de ninguna llamada.</p>
+      </Pista>
+      <Solucion>
+        <p>
+          Cuatro. Una dura todo el programa, la de la primera línea, y hay otra por cada una de las tres
+          llamadas: <code>suma(3)</code>, <code>suma(2)</code> y <code>suma(1)</code>.
+        </p>
+        <p>
+          En el momento más hondo viven las cuatro a la vez, porque ninguna llamada ha vuelto cuando empieza
+          la siguiente. El error más frecuente es contestar «dos», una por declaración. La declaración de
+          dentro se ejecuta tres veces.
+        </p>
+      </Solucion>
+    </Ejercicio>
+    <Ejercicio
+      id="tres-casillas"
+      titulo="Un nombre que se ve sin nada vivo detrás, un objeto al que ya nadie puede llegar y un puntero que acaba en el vacío"
+      tipo="instrumento"
+    >
+      <p>Consigue los tres casos en el dibujo de dos ejes. ¿En cuál te avisaría el compilador?</p>
+      <Pista>
+        <p>
+          Para el primero, piensa en qué momento empieza el <T id="ambito">ámbito</T> dentro de la propia
+          línea de la declaración.
+        </p>
+      </Pista>
+      <Solucion>
+        <ol>
+          <li>
+            Leer la variable dentro de su propio inicializador: <code>int x = x;</code> en C++.
+          </li>
+          <li>
+            Guardar en una variable automática lo que devuelve <code>malloc</code> y salir sin liberarlo.
+          </li>
+          <li>Devolver la dirección de una variable automática.</li>
+        </ol>
+        <p>
+          Avisa en los casos sencillos del primero y del tercero, que se ven leyendo una sola función. En el
+          segundo tendría que demostrar que nadie guardó la dirección en otro sitio.
+        </p>
+      </Solucion>
+    </Ejercicio>
+    <Ejercicio id="dos-contadores" titulo="Dos contadores en una función" tipo="codigo">
+      <p>
+        Escribe una función <code>void pulsar(void)</code> que cuente cuántas veces la ha llamado cada hilo y
+        cuántas la han llamado entre todos.
+      </p>
+      <Pista>
+        <p>
+          En C, una variable <code>thread_local</code> dentro de una función necesita también{' '}
+          <code>static</code>.
+        </p>
+        <pre tabindex="0"><code>static thread_local int mias = 0;</code></pre>
+      </Pista>
+      <Solucion>
+        <pre tabindex="0"><code>{`void pulsar(void) {
+  static thread_local int mias = 0;
+  static atomic_int todas = 0;
+  mias += 1;
+  printf("de este hilo %d, de todos %d\\n", mias, atomic_fetch_add(&todas, 1) + 1);
+}`}</code></pre>
+        <p>
+          Hay una <code>mias</code> por hilo y una sola <code>todas</code>, que varios hilos tocan a la vez.
+          Por eso la suma de <code>todas</code> tiene que ser indivisible.
+        </p>
+      </Solucion>
+    </Ejercicio>
+    <Ejercicio id="guardar-el-estado" titulo="Quién guarda el estado entre llamadas" tipo="diseno">
+      <p>
+        Vas a escribir una función que trocea un texto y devuelve un trozo en cada llamada. ¿Dónde guardas por
+        dónde ibas, para que se puedan trocear dos textos a la vez?
+      </p>
+      <Solucion>
+        <p>
+          En una estructura que crea quien llama y pasa en cada llamada. Hay tantos estados como recorridos, y
+          se ve en el código quién decide cuándo empieza y cuándo acaba cada uno.
+        </p>
+      </Solucion>
+    </Ejercicio>
+  </Editorial>
+</section>

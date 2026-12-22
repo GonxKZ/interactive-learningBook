@@ -108,6 +108,8 @@ for (const { donde, opciones } of SITIOS) {
     test('leer una pieza en la lámina no recompone el libro, y al pasar la hoja se olvida', async ({
       page,
     }) => {
+      // Levantarla trae el motor y compila sus sombreadores: sin tarjeta gráfica tarda.
+      test.slow();
       await page.goto(`${servidor.origen}/libro/dram/#lam-celda-dram`);
       const dar = await contar(page);
       const lamina = page.locator('.levantable');

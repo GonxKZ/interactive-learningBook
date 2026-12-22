@@ -322,7 +322,7 @@ export const escenariosDeStruct: readonly [EscenaDeStruct, ...EscenaDeStruct[]] 
     invitacion:
       'Arrastra los miembros, cambia sus tipos, empaquétala o haz el array más largo. Intenta bajar del tamaño que da el mejor orden.',
     configuracion: enC(MEDIDA, 16),
-    horizonte: 12,
+    horizonte: 40,
     fotogramas: [3, 7],
   },
 ];

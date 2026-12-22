@@ -20,7 +20,7 @@ Se ejecuta `c = NULL;`.
 `c` deja de llevar a ninguna parte.
 
 [programa] El programa: 10 líneas ejecutadas de 10
-  Todas las protecciones ejecutan las mismas líneas. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
+  Todas las protecciones ejecutan las mismas líneas. Las variables son globales, así que siguen ahí cuando `main` termina. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
   Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
     [programa/1] Línea 1: `a = malloc(13);`
       Ya se ha ejecutado.

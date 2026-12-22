@@ -42,7 +42,7 @@ export const FALTAS_EN_CORTO: Readonly<Record<Falta, string>> = {
   'doble-liberacion': 'Doble liberación',
   'fuera-del-bloque': 'Se sale del bloque',
   'sin-inicializar': 'Lee lo que nadie ha escrito',
-  fuga: 'Fuga',
+  fuga: 'Está bien para C. Es una fuga',
   'puntero-nulo': 'Usa un puntero nulo',
   'puntero-caducado': 'Usa un puntero que ya no vale',
   'malloc-sin-mirar': 'No mira si `malloc` ha fallado',
@@ -56,7 +56,7 @@ const FALTAS: Readonly<Record<Falta, (variable: string) => string>> = {
     `El bloque de \`${variable}\` ya estaba liberado: es una doble liberación.`,
   'fuera-del-bloque': (variable) => `Se sale del bloque de \`${variable}\`: es un acceso fuera de límites.`,
   'sin-inicializar': (variable) =>
-    `Decide con bytes de \`${variable}\` en los que nadie ha escrito: es una lectura sin inicializar.`,
+    `Decide con bytes de \`${variable}\` a los que no ha dado ningún valor: es una lectura sin inicializar.`,
   fuga: () => 'Quedan bloques vivos a los que ya no llega ningún puntero: es una fuga.',
   'puntero-nulo': (variable) => `\`${variable}\` es \`NULL\` y no lleva a ningún bloque.`,
   'puntero-caducado': (variable) =>
@@ -192,18 +192,16 @@ export function contarHecho(clase: Clase, hecho: Hecho, negativas: number): stri
 }
 
 function contarFugas({ directas, indirectas }: Extract<Aviso, { por: 'fugas' }>): string {
-  const lista = (cuales: readonly string[]): string => enumerar(cuales.map((uno) => uno));
   const sueltas =
     directas.length === 0
       ? ''
-      : `A ${directas.length === 1 ? `el bloque ${lista(directas)}` : `los bloques ${lista(directas)}`} no apunta nadie: es una fuga directa.`.replace(
-          'A el',
-          'Al',
-        );
+      : directas.length === 1
+        ? `Al bloque ${enumerar(directas)} no apunta ningún otro: es una fuga directa.`
+        : `A los bloques ${enumerar(directas)} no apunta ningún otro: son fugas directas.`;
   const enlazadas =
     indirectas.length === 0
       ? ''
-      : `${directas.length === 0 ? 'A' : 'Y a'} ${indirectas.length === 1 ? 'uno' : numero(indirectas.length)} solo ${indirectas.length === 1 ? 'le' : 'les'} apuntan bloques que también se han perdido (${lista(indirectas)}): son fugas indirectas.`;
+      : `${directas.length === 0 ? 'A' : 'Y a'} ${indirectas.length === 1 ? 'uno' : numero(indirectas.length)} solo ${indirectas.length === 1 ? 'le' : 'les'} apuntan bloques que también se han perdido (${enumerar(indirectas)}): ${indirectas.length === 1 ? 'es una fuga indirecta' : 'son fugas indirectas'}.`;
   return juntar('Al acabar, LeakSanitizer sigue los punteros desde las variables.', sueltas, enlazadas);
 }
 

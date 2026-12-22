@@ -1,7 +1,7 @@
 no queda sitio (nada)
   Se ejecuta `c = malloc(96);`.
   No quedan 96 bytes seguidos, así que `malloc` devuelve `NULL`.
-  Se ejecuta `if (c[1]) puts("distinto de cero");`. Decide con bytes de `c` en los que nadie ha escrito: es una lectura sin inicializar.
+  Se ejecuta `if (c[1]) puts("distinto de cero");`. Decide con bytes de `c` a los que no ha dado ningún valor: es una lectura sin inicializar.
   Esa dirección no existe. Nadie lo comprueba, y el sistema operativo mata el programa.
 doble liberación (nada)
   Se ejecuta `c = malloc(16);`.
@@ -77,26 +77,26 @@ una fuga (sombra)
   Se ejecuta `a = NULL;`.
   `a` deja de llevar a ninguna parte.
   Se ejecuta `return 0;`. Quedan bloques vivos a los que ya no llega ningún puntero: es una fuga.
-  Al acabar, LeakSanitizer sigue los punteros desde las variables. Al bloque a1 no apunta nadie: es una fuga directa.
+  Al acabar, LeakSanitizer sigue los punteros desde las variables. Al bloque a1 no apunta ningún otro: es una fuga directa.
 tres fugas, una de ellas indirecta (sombra)
   Se ejecuta `c = NULL;`.
   `c` deja de llevar a ninguna parte.
   Se ejecuta `return 0;`. Quedan bloques vivos a los que ya no llega ningún puntero: es una fuga.
-  Al acabar, LeakSanitizer sigue los punteros desde las variables. A los bloques a1 y c3 no apunta nadie: es una fuga directa. Y a uno solo le apuntan bloques que también se han perdido (b2): son fugas indirectas.
+  Al acabar, LeakSanitizer sigue los punteros desde las variables. A los bloques a1 y c3 no apunta ningún otro: son fugas directas. Y a uno solo le apuntan bloques que también se han perdido (b2): es una fuga indirecta.
 dos fugas indirectas de una directa (sombra)
   Se ejecuta `c = NULL;`.
   `c` deja de llevar a ninguna parte.
   Se ejecuta `return 0;`. Quedan bloques vivos a los que ya no llega ningún puntero: es una fuga.
-  Al acabar, LeakSanitizer sigue los punteros desde las variables. Al bloque a1 no apunta nadie: es una fuga directa. Y a 2 solo les apuntan bloques que también se han perdido (b2 y c3): son fugas indirectas.
+  Al acabar, LeakSanitizer sigue los punteros desde las variables. Al bloque a1 no apunta ningún otro: es una fuga directa. Y a 2 solo les apuntan bloques que también se han perdido (b2 y c3): son fugas indirectas.
 un byte sin valor (valores)
   Se ejecuta `a = malloc(16);`.
   `a` recibe 16 bytes en `0x7010 0000 0000`: es el bloque a1.
-  Se ejecuta `if (a[3]) puts("distinto de cero");`. Decide con bytes de `a` en los que nadie ha escrito: es una lectura sin inicializar.
+  Se ejecuta `if (a[3]) puts("distinto de cero");`. Decide con bytes de `a` a los que no ha dado ningún valor: es una lectura sin inicializar.
   El byte 3 no tiene ningún valor, y de él depende la decisión. Para el programa y lo llama `use-of-uninitialized-value`.
 cuatro bytes sin valor (valores)
   Se ejecuta `a = malloc(16);`.
   `a` recibe 16 bytes en `0x7010 0000 0000`: es el bloque a1.
-  Se ejecuta `if (((uint32_t *)a)[1]) puts("distinto de cero");`. Decide con bytes de `a` en los que nadie ha escrito: es una lectura sin inicializar.
+  Se ejecuta `if (((uint32_t *)a)[1]) puts("distinto de cero");`. Decide con bytes de `a` a los que no ha dado ningún valor: es una lectura sin inicializar.
   4 bytes no tienen ningún valor, y de ellos depende la decisión. Para el programa y lo llama `use-of-uninitialized-value`.
 delante de todo (valores)
   Se ejecuta `a = malloc(16);`.

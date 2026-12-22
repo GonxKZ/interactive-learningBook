@@ -14,7 +14,7 @@ Se ejecuta `((char **)b)[1] = c;`. Da por hecho que un puntero mide 8 bytes, y C
 El procesador compara el byte 16 con los límites que lleva el puntero, ve que cae fuera y no hace el acceso. Aquí un puntero mide 16 bytes. El programa se para con una excepción.
 
 [programa] El programa: 7 líneas ejecutadas de 10
-  Todas las protecciones ejecutan las mismas líneas. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
+  Todas las protecciones ejecutan las mismas líneas. Las variables son globales, así que siguen ahí cuando `main` termina. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
   Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
     [programa/1] Línea 1: `a = malloc(13);`
       Ya se ha ejecutado.

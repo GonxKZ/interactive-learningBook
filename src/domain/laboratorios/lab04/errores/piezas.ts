@@ -80,7 +80,7 @@ const COMO_FUNCIONA: Readonly<Record<Clase, { readonly explicacion: string; read
   },
   valores: {
     explicacion:
-      'Lleva apuntado qué bytes tienen un valor, y solo avisa cuando el programa decide algo con uno que no lo tiene.',
+      'Lleva apuntado qué bytes tienen un valor. Copiar uno que no lo tiene está bien. Avisa cuando el programa decide algo con él, lo usa como dirección o se lo pasa al sistema operativo.',
     cita: CITA_MSAN,
   },
   generaciones: {
@@ -687,7 +687,7 @@ function piezasDelPrograma({ programa, hechas, faltas, puestos }: EstadoDeErrore
       nombre: 'El programa',
       valor: `${cantidad(hechas, 'línea ejecutada', 'líneas ejecutadas')} de ${numero(programa.length)}`,
       explicacion:
-        'Todas las protecciones ejecutan las mismas líneas. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.',
+        'Todas las protecciones ejecutan las mismas líneas. Las variables son globales, así que siguen ahí cuando `main` termina. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.',
       partes: lineas.map(({ id }) => id),
     },
     ...lineas,

@@ -6,6 +6,8 @@ Un programa usa mal su memoria. Se ve qué queda en esos bytes, a quién se entr
 + Una tabla de handles con generación, y capacidades con límites y etiqueta, con revocación o sin ella.
 - Lo que hace un compilador cuando un programa tiene comportamiento indefinido. Aquí cada línea se ejecuta tal como está escrita; uno de verdad puede dar por hecho que el error no ocurre y quitar código.
 - Las comprobaciones de los asignadores de verdad. El de glibc, por ejemplo, detecta algunas dobles liberaciones y para el programa.
+- Un acceso sin alinear que se sale solo a medias. A AddressSanitizer se le escapan algunos, y esta mesa no deja escribirlos.
+- Que LeakSanitizer también mira la pila y los registros. Una dirección vieja que se haya quedado ahí puede esconder una fuga. Y si la variable es de `main`, al acabar ya no existe, y su bloque cuenta como perdido.
 - La pila y las variables globales, que AddressSanitizer también vigila. Tampoco se ve la memoria que el proceso ya ha pedido cuando empieza `main`, que ocupa el primer trozo de alguna región.
 - El tamaño exacto con el que CHERI puede guardar unos límites: los de un bloque muy grande se redondean.
 
@@ -76,7 +78,7 @@ Hay una `X`. `vieja` y `benito` guardan la misma dirección, el byte 8, así que
    ()
 
 [programa] El programa: 11 líneas ejecutadas de 11
-  Todas las protecciones ejecutan las mismas líneas. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
+  Todas las protecciones ejecutan las mismas líneas. Las variables son globales, así que siguen ahí cuando `main` termina. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
   Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
     [programa/1] Línea 1: `ana = malloc(24);`
       Ya se ha ejecutado.
@@ -200,7 +202,7 @@ Hay una `X`. `vieja` y `benito` guardan la misma dirección, el byte 8, así que
    (sombra)
 
 [programa] El programa: 5 líneas ejecutadas de 11
-  Todas las protecciones ejecutan las mismas líneas. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
+  Todas las protecciones ejecutan las mismas líneas. Las variables son globales, así que siguen ahí cuando `main` termina. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
   Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
     [programa/1] Línea 1: `ana = malloc(24);`
       Ya se ha ejecutado.
@@ -383,7 +385,7 @@ En el byte 8 viven ahora b2 y c3. Al liberarlo dos veces, el bloque se quedó en
    ()
 
 [programa] El programa: 8 líneas ejecutadas de 8
-  Todas las protecciones ejecutan las mismas líneas. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
+  Todas las protecciones ejecutan las mismas líneas. Las variables son globales, así que siguen ahí cuando `main` termina. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
   Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
     [programa/1] Línea 1: `a = malloc(16);`
       Ya se ha ejecutado.
@@ -482,7 +484,7 @@ En el byte 8 viven ahora b2 y c3. Al liberarlo dos veces, el bloque se quedó en
    (sombra)
 
 [programa] El programa: 3 líneas ejecutadas de 8
-  Todas las protecciones ejecutan las mismas líneas. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
+  Todas las protecciones ejecutan las mismas líneas. Las variables son globales, así que siguen ahí cuando `main` termina. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
   Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
     [programa/1] Línea 1: `a = malloc(16);`
       Ya se ha ejecutado.
@@ -630,7 +632,7 @@ En el byte 8 viven ahora b2 y c3. Al liberarlo dos veces, el bloque se quedó en
    (nada/trozo/8, nada/trozo/8/0, nada/listas, nada/listas/24)
 
 [programa] El programa: 8 líneas ejecutadas de 8
-  Todas las protecciones ejecutan las mismas líneas. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
+  Todas las protecciones ejecutan las mismas líneas. Las variables son globales, así que siguen ahí cuando `main` termina. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
   Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
     [programa/1] Línea 1: `nombre = malloc(24);`
       Ya se ha ejecutado.
@@ -771,7 +773,7 @@ En el byte 8 viven ahora b2 y c3. Al liberarlo dos veces, el bloque se quedó en
    (sombra)
 
 [programa] El programa: 3 líneas ejecutadas de 8
-  Todas las protecciones ejecutan las mismas líneas. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
+  Todas las protecciones ejecutan las mismas líneas. Las variables son globales, así que siguen ahí cuando `main` termina. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
   Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
     [programa/1] Línea 1: `nombre = malloc(24);`
       Ya se ha ejecutado.
@@ -967,7 +969,7 @@ Un cero querría decir que valen los ocho, y un número del 1 al 7, que solo val
    (sombra)
 
 [programa] El programa: 5 líneas ejecutadas de 6
-  Todas las protecciones ejecutan las mismas líneas. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
+  Todas las protecciones ejecutan las mismas líneas. Las variables son globales, así que siguen ahí cuando `main` termina. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
   Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
     [programa/1] Línea 1: `v = malloc(13);`
       Ya se ha ejecutado.
@@ -1108,7 +1110,7 @@ La sombra contesta si esa dirección se puede tocar, y se puede: es un byte de `
    ()
 
 [programa] El programa: 8 líneas ejecutadas de 8
-  Todas las protecciones ejecutan las mismas líneas. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
+  Todas las protecciones ejecutan las mismas líneas. Las variables son globales, así que siguen ahí cuando `main` termina. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
   Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
     [programa/1] Línea 1: `a = malloc(24);`
       Ya se ha ejecutado.
@@ -1311,7 +1313,7 @@ La sombra contesta si esa dirección se puede tocar, y se puede: es un byte de `
    (capacidades)
 
 [programa] El programa: 4 líneas ejecutadas de 8
-  Todas las protecciones ejecutan las mismas líneas. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
+  Todas las protecciones ejecutan las mismas líneas. Las variables son globales, así que siguen ahí cuando `main` termina. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
   Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
     [programa/1] Línea 1: `a = malloc(24);`
       Ya se ha ejecutado.
@@ -1451,7 +1453,7 @@ La sombra solo dice cómo está ese sitio ahora. Si ya es de otro bloque, está 
    (sombra)
 
 [programa] El programa: 5 líneas ejecutadas de 7
-  Todas las protecciones ejecutan las mismas líneas. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
+  Todas las protecciones ejecutan las mismas líneas. Las variables son globales, así que siguen ahí cuando `main` termina. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
   Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
     [programa/1] Línea 1: `vieja = malloc(16);`
       Ya se ha ejecutado.
@@ -1627,7 +1629,7 @@ La sombra solo dice cómo está ese sitio ahora. Si ya es de otro bloque, está 
    ()
 
 [programa] El programa: 7 líneas ejecutadas de 7
-  Todas las protecciones ejecutan las mismas líneas. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
+  Todas las protecciones ejecutan las mismas líneas. Las variables son globales, así que siguen ahí cuando `main` termina. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
   Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
     [programa/1] Línea 1: `vieja = malloc(16);`
       Ya se ha ejecutado.
@@ -1766,7 +1768,7 @@ Sin protección, el programa lee `4`, un resto de la clave que había antes. Add
    MemorySanitizer. `total` recibe 24 bytes en `0x7020 0000 0000`: es el bloque total2. Ahí estuvo antes el bloque clave1.
    (valores/variables, valores/trozo/702000000000, valores/variable/total)
 5. Ejecutar `if (total[18]) puts("distinto de cero");`
-   Se ejecuta `if (total[18]) puts("distinto de cero");`. Decide con bytes de `total` en los que nadie ha escrito: es una lectura sin inicializar.
+   Se ejecuta `if (total[18]) puts("distinto de cero");`. Decide con bytes de `total` a los que no ha dado ningún valor: es una lectura sin inicializar.
    (programa, programa/5)
    Sin protección. Lee 52.
    ()
@@ -1790,7 +1792,7 @@ Sin protección, el programa lee `4`, un resto de la clave que había antes. Add
    ()
 
 [programa] El programa: 7 líneas ejecutadas de 7
-  Todas las protecciones ejecutan las mismas líneas. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
+  Todas las protecciones ejecutan las mismas líneas. Las variables son globales, así que siguen ahí cuando `main` termina. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
   Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
     [programa/1] Línea 1: `clave = malloc(24);`
       Ya se ha ejecutado.
@@ -2013,7 +2015,7 @@ Sin protección, el programa lee `4`, un resto de la clave que había antes. Add
       → posee sombra/trozo/3-0. No se puede volver a entregar todavía.
       → posee sombra/trozo/3-1. No se puede volver a entregar todavía.
 [valores] MemorySanitizer: Avisa y para en la línea 5
-  Lleva apuntado qué bytes tienen un valor, y solo avisa cuando el programa decide algo con uno que no lo tiene. El byte 18 no tiene ningún valor, y de él depende la decisión. Para el programa y lo llama `use-of-uninitialized-value`.
+  Lleva apuntado qué bytes tienen un valor. Copiar uno que no lo tiene está bien. Avisa cuando el programa decide algo con él, lo usa como dirección o se lo pasa al sistema operativo. El byte 18 no tiene ningún valor, y de él depende la decisión. Para el programa y lo llama `use-of-uninitialized-value`.
   Fuente: 04-paper-2015-stepanov-msan-2015, §3.1, p. 2
     [valores/variables] Las variables del programa: 2 variables
       Liberar un bloque no cambia ninguna: las copias de un puntero no se enteran.
@@ -2119,7 +2121,7 @@ Al soltar las dos variables, a cada bloque todavía lo sujeta el otro, y ninguna
    (sombra)
 
 [programa] El programa: 13 líneas ejecutadas de 13
-  Todas las protecciones ejecutan las mismas líneas. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
+  Todas las protecciones ejecutan las mismas líneas. Las variables son globales, así que siguen ahí cuando `main` termina. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
   Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
     [programa/1] Línea 1: `a = malloc(16);`
       Ya se ha ejecutado.
@@ -2172,7 +2174,7 @@ Al soltar las dos variables, a cada bloque todavía lo sujeta el otro, y ninguna
     [programa/13] Línea 13: `return 0;`
       Ya se ha ejecutado.
       Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
-      · Según C: Fuga
+      · Según C: Está bien para C. Es una fuga
       · AddressSanitizer: Avisa y para
 [sombra] AddressSanitizer: Avisa y para en la línea 13
   El compilador añade una comprobación antes de cada acceso. Un byte de sombra dice, por cada ocho de memoria, cuáles se pueden tocar. Al acabar, LeakSanitizer sigue los punteros desde las variables. A 2 solo les apuntan bloques que también se han perdido (a1 y b2): son fugas indirectas.
@@ -2346,7 +2348,7 @@ Al soltar las dos variables, a cada bloque todavía lo sujeta el otro, y ninguna
    ()
 
 [programa] El programa: 13 líneas ejecutadas de 13
-  Todas las protecciones ejecutan las mismas líneas. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
+  Todas las protecciones ejecutan las mismas líneas. Las variables son globales, así que siguen ahí cuando `main` termina. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
   Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
     [programa/1] Línea 1: `a = malloc(16);`
       Ya se ha ejecutado.
@@ -2578,7 +2580,7 @@ Al liberar `a`, el hueco cambió de generación, y `viejo` se quedó con la ante
    ()
 
 [programa] El programa: 12 líneas ejecutadas de 12
-  Todas las protecciones ejecutan las mismas líneas. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
+  Todas las protecciones ejecutan las mismas líneas. Las variables son globales, así que siguen ahí cuando `main` termina. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
   Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
     [programa/1] Línea 1: `a = malloc(16);`
       Ya se ha ejecutado.
@@ -2763,7 +2765,7 @@ Al liberar `a`, el hueco cambió de generación, y `viejo` se quedó con la ante
    ()
 
 [programa] El programa: 12 líneas ejecutadas de 12
-  Todas las protecciones ejecutan las mismas líneas. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
+  Todas las protecciones ejecutan las mismas líneas. Las variables son globales, así que siguen ahí cuando `main` termina. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
   Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
     [programa/1] Línea 1: `a = malloc(16);`
       Ya se ha ejecutado.
@@ -2944,7 +2946,7 @@ Después de dos liberaciones, un contador de un bit vale lo mismo que al princip
    ()
 
 [programa] El programa: 10 líneas ejecutadas de 10
-  Todas las protecciones ejecutan las mismas líneas. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
+  Todas las protecciones ejecutan las mismas líneas. Las variables son globales, así que siguen ahí cuando `main` termina. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
   Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
     [programa/1] Línea 1: `a = malloc(16);`
       Ya se ha ejecutado.
@@ -3109,7 +3111,7 @@ Después de dos liberaciones, un contador de un bit vale lo mismo que al princip
    ()
 
 [programa] El programa: 10 líneas ejecutadas de 10
-  Todas las protecciones ejecutan las mismas líneas. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
+  Todas las protecciones ejecutan las mismas líneas. Las variables son globales, así que siguen ahí cuando `main` termina. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
   Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
     [programa/1] Línea 1: `a = malloc(16);`
       Ya se ha ejecutado.
@@ -3280,7 +3282,7 @@ Los límites dicen qué bytes puede tocar un puntero, y esos bytes son los mismo
    ()
 
 [programa] El programa: 9 líneas ejecutadas de 9
-  Todas las protecciones ejecutan las mismas líneas. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
+  Todas las protecciones ejecutan las mismas líneas. Las variables son globales, así que siguen ahí cuando `main` termina. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
   Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
     [programa/1] Línea 1: `p = malloc(16);`
       Ya se ha ejecutado.
@@ -3396,7 +3398,7 @@ Los límites dicen qué bytes puede tocar un puntero, y esos bytes son los mismo
    (capacidades)
 
 [programa] El programa: 7 líneas ejecutadas de 9
-  Todas las protecciones ejecutan las mismas líneas. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
+  Todas las protecciones ejecutan las mismas líneas. Las variables son globales, así que siguen ahí cuando `main` termina. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
   Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
     [programa/1] Línea 1: `p = malloc(16);`
       Ya se ha ejecutado.
@@ -3515,7 +3517,7 @@ Los errores están en las líneas 3, 5 y 7. El primero, decidir con un byte sin 
    CHERI. `b` recibe 16 bytes en el byte 48 del montón: es el bloque b2.
    (capacidades/variables, capacidades/memoria, capacidades/sin-cortar, capacidades/variable/b, capacidades/trozo/48, capacidades/trozo/48/cabecera, capacidades/trozo/48/0, capacidades/trozo/48/8)
 3. Ejecutar `if (a[0]) puts("distinto de cero");`
-   Se ejecuta `if (a[0]) puts("distinto de cero");`. Decide con bytes de `a` en los que nadie ha escrito: es una lectura sin inicializar.
+   Se ejecuta `if (a[0]) puts("distinto de cero");`. Decide con bytes de `a` a los que no ha dado ningún valor: es una lectura sin inicializar.
    (programa, programa/3)
    Sin protección. Lee 0.
    ()

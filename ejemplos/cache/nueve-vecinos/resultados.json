@@ -1,0 +1,29 @@
+{
+  "id": "cache/nueve-vecinos",
+  "huella": "ede1656c3b39cd0777545c0031fed9062a478b164024844ba94f121d4f376e62",
+  "huellas": {
+    "manifiesto": "8be7790f135d1689c0b3db3d876d90f73b7e8596094175d8b9c2202ebb18457c",
+    "archivos": [
+      {
+        "nombre": "vecinos.c",
+        "huella": "d78a1ba383490ab1552bba5246f5a908681c138cfaf740406ef23a6f9fdd2783"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:20:00.111Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -Wall -Wextra -O2 vecinos.c -o vecinos && ./vecinos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cada 4096 bytes: 0.55 s   cada 4160 bytes: 0.11 s\ncada 4096 bytes: 0.57 s   cada 4160 bytes: 0.11 s\ncada 4096 bytes: 0.64 s   cada 4160 bytes: 0.10 s\ncada 4096 bytes: 0.67 s   cada 4160 bytes: 0.11 s\ncada 4096 bytes: 0.58 s   cada 4160 bytes: 0.11 s\n",
+      "errores": ""
+    }
+  ]
+}

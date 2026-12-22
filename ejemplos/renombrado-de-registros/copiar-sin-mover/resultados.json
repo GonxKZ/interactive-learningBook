@@ -1,0 +1,33 @@
+{
+  "id": "renombrado-de-registros/copiar-sin-mover",
+  "huella": "9547b332ec0629af6c41d9cb64f45e8d08a552ce0be0980ea38d4e0fcb37219c",
+  "huellas": {
+    "manifiesto": "afdd22ea877d0b35af68b09425711679cd586a79bd0fe09b6577a5a51aa08e5f",
+    "archivos": [
+      {
+        "nombre": "copias.s",
+        "huella": "c324282eb38866784dd734b53b17340c590370fe9b5ce73d177c17143c8b3968"
+      },
+      {
+        "nombre": "medir.c",
+        "huella": "f874a1dac018f3d34b39f11211fd4eb0f791b585ea0e9adaf2bbe3e8151d58d5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:02:45.129Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O2 medir.c copias.s -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "16 sumas encadenadas:  16.0 ciclos por vuelta\n16 copias encadenadas: 2.9 ciclos por vuelta\n",
+      "errores": ""
+    }
+  ]
+}

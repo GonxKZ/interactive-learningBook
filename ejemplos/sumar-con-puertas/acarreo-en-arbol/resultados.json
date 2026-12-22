@@ -1,0 +1,29 @@
+{
+  "id": "sumar-con-puertas/acarreo-en-arbol",
+  "huella": "e5e49679b810c662db07cf50614883ebfec552bca9f1e029b374cb77d74ae0d5",
+  "huellas": {
+    "manifiesto": "bdcd2adc4d3c16fa977b428165b29a70d5840d92d1f96b5efdc64dc3a4a0c25f",
+    "archivos": [
+      {
+        "nombre": "arbol.c",
+        "huella": "1d767be04c89f8ee2bb9d03ca3bfee1d5fd55b6e6e01f675020765d623975117"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:39:18.546Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra arbol.c -o arbol && ./arbol",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6 vueltas en cada suma, 0 sumas mal hechas\n",
+      "errores": ""
+    }
+  ]
+}

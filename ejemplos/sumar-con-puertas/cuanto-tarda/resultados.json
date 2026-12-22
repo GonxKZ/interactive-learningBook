@@ -1,0 +1,29 @@
+{
+  "id": "sumar-con-puertas/cuanto-tarda",
+  "huella": "d1465142629f342f1ab553f18727299bae43ccec6167254c568c35a71b4366a4",
+  "huellas": {
+    "manifiesto": "4f6e1757691f465565e28f966f3b8ec7637c2474e51e3fd8dbdd161f51b0fe42",
+    "archivos": [
+      {
+        "nombre": "medir.c",
+        "huella": "0d514604a3560548a6b8ba1296c2fe9405e21467e716d87bd3f33486cb2ee913"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:39:24.088Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra medir.c -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la suma con 64 acarreos en fila tarda 1.0 veces lo que la que no tiene ninguno\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "sumar-con-puertas/sumar-bytes",
+  "huella": "2ef6034374f130bb484cf3c3b1ccd422979b924c1d30365bb4c9e9f8173d172b",
+  "huellas": {
+    "manifiesto": "cb07d36204c5c28ea8c3a0f865034346ba438f4d4b62dbd192aba89863558b63",
+    "archivos": [
+      {
+        "nombre": "bytes.c",
+        "huella": "7b1f2d19fe19b188e5fc40d7d9c2b162502d1df7744a3630de3882fd82caced0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:39:26.767Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra bytes.c -o bytes && ./bytes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "224 + 64: quedan 32 y sale un acarreo de 1\nparejas de bytes: 65536, sumas mal hechas: 0\n",
+      "errores": ""
+    }
+  ]
+}

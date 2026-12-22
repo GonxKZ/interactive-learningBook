@@ -1,0 +1,55 @@
+{
+  "id": "sumar-con-puertas/elegir",
+  "huella": "64dc90d4057d1e8524738664f96612bbff6d2c7871f4589bb3e520d665be4345",
+  "huellas": {
+    "manifiesto": "77006385db212f5b35502a2f982357141aef3726ca6d128070003c6e8eec531d",
+    "archivos": [
+      {
+        "nombre": "elegir.c",
+        "huella": "20244f413a62700b50308927cbc6d4f3d04b68a98249f9707f255ec8cd336eb3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:42:32.287Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "gcc-elegir",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -c elegir.c -o gcc.o && objdump -d -j .text -M intel --no-show-raw-insn --disassemble=elegir gcc.o | tail -n +7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <elegir>:\n   0:\tendbr64\n   4:\ttest   edi,edi\n   6:\tmov    eax,edx\n   8:\tcmove  eax,esi\n   b:\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-elegir",
+      "orden": "clang -std=c23 -O2 -Wall -Wextra -c elegir.c -o clang.o && objdump -d -j .text -M intel --no-show-raw-insn --disassemble=elegir clang.o | tail -n +7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <elegir>:\n   0:\tmov    eax,esi\n   2:\ttest   edi,edi\n   4:\tcmovne eax,edx\n   7:\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc-puntero",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -c elegir.c -o gcc.o && objdump -d -j .text -M intel --no-show-raw-insn --disassemble=valor_o_cero gcc.o | tail -n +7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000010 <valor_o_cero>:\n  10:\tendbr64\n  14:\txor    eax,eax\n  16:\ttest   rdi,rdi\n  19:\tje     1d <valor_o_cero+0xd>\n  1b:\tmov    eax,DWORD PTR [rdi]\n  1d:\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-puntero",
+      "orden": "clang -std=c23 -O2 -Wall -Wextra -c elegir.c -o clang.o && objdump -d -j .text -M intel --no-show-raw-insn --disassemble=valor_o_cero clang.o | tail -n +7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000010 <valor_o_cero>:\n  10:\ttest   rdi,rdi\n  13:\tje     18 <valor_o_cero+0x8>\n  15:\tmov    eax,DWORD PTR [rdi]\n  17:\tret\n  18:\txor    eax,eax\n  1a:\tret\n",
+      "errores": ""
+    }
+  ]
+}

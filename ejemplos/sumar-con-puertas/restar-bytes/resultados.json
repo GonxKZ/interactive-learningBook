@@ -1,0 +1,29 @@
+{
+  "id": "sumar-con-puertas/restar-bytes",
+  "huella": "8d3416eccc35e74dc11728ec686a2ca6b2691339b65eaee9fe363714a52e0662",
+  "huellas": {
+    "manifiesto": "c98bf352d991369d6703bdb44a617de3da7cfb6cc96b57c26b02493e6ec47617",
+    "archivos": [
+      {
+        "nombre": "restar.c",
+        "huella": "32fa3b98b4edcae3cdcf7f0795eea613accee4ca8c2d146e24d4367c4c0b1832"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:39:25.644Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra restar.c -o restar && ./restar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "65536 restas, 16384 no caben en ocho bits\nde las que caben, mal hechas: 0\nveces que el aviso se equivoca: 0\n",
+      "errores": ""
+    }
+  ]
+}

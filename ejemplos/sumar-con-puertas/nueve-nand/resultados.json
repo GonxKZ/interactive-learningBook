@@ -1,0 +1,29 @@
+{
+  "id": "sumar-con-puertas/nueve-nand",
+  "huella": "4aff746550321bf131af22c032608d60aaa0b00f6e2da29285ebac29a72a0cdb",
+  "huellas": {
+    "manifiesto": "30f69b3106ecccb07df88240147577f8d1a1ea328aa3a6693a309c57ed3924c2",
+    "archivos": [
+      {
+        "nombre": "nueve.c",
+        "huella": "f697735cadb4502d64e0c5cb408804a4e251291c32c16468ad2422f03dd5e165"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:39:24.820Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra nueve.c -o nueve && ./nueve",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con 5 NAND: 0 circuitos\ncon 6 NAND: 0 circuitos\ncon 7 NAND: 0 circuitos\ncon 8 NAND: 0 circuitos\ncon 9 NAND: 3 circuitos\n",
+      "errores": ""
+    }
+  ]
+}

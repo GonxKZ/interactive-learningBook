@@ -1,0 +1,21 @@
+{
+  "id": "sumar-con-puertas/cuanto-tarda",
+  "titulo": "Cronometrar sumas con acarreos y sin ellos",
+  "archivos": [
+    "medir.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra medir.c -o medir && ./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tarda 1.0 veces"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

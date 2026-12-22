@@ -1,0 +1,21 @@
+{
+  "id": "sumar-con-puertas/multiplicar",
+  "titulo": "Multiplicar con sumas y desplazamientos",
+  "archivos": [
+    "multiplicar.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra multiplicar.c -o multiplicar && ./multiplicar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mal: 0 de 4000000"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

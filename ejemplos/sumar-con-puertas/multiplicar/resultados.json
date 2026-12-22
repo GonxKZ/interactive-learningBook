@@ -1,0 +1,29 @@
+{
+  "id": "sumar-con-puertas/multiplicar",
+  "huella": "1044ec93238d8fee114e461a1c5a616c154f4118c322e6e4a1555cfb0dc6491e",
+  "huellas": {
+    "manifiesto": "c790fac72f393b1901e572f10bb4ba4d3a44159f571b6d98d88f28d9f0f1b35d",
+    "archivos": [
+      {
+        "nombre": "multiplicar.c",
+        "huella": "d947470a1930e9ea0abe70c8c820203352ba1792aae08e801a035bff5505532a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:39:19.827Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra multiplicar.c -o multiplicar && ./multiplicar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mal: 0 de 4000000\n12345 por 1024: 1 suma\n12345 por el mayor uint32_t: 32 sumas\n",
+      "errores": ""
+    }
+  ]
+}

@@ -30,6 +30,16 @@ function tras(
 }
 const CORTAR: Accion = { tipo: 'cortar' };
 const ENCENDER: Accion = { tipo: 'encender' };
+const COPIAR: Accion = { tipo: 'copiar' };
+const MIRAR: Accion = { tipo: 'mirar' };
+
+const APUNTADO: readonly IdEscritura[] = [
+  'lista',
+  'copia-mapa',
+  'copia-inodo',
+  'copia-datos',
+  'confirmacion',
+];
 
 function pieza(estado: Estado, id: string): PiezaViva {
   const encontrada = motor.examinar(estado, id);
@@ -51,13 +61,42 @@ describe('lo que se cuenta', () => {
     [{ tipo: 'corte', llegadas: 0, perdidas: 3 }, 'Se va la luz. No había llegado nada, y se pierden 3.'],
     [{ tipo: 'corte', llegadas: 2, perdidas: 1 }, 'Se va la luz. Han llegado 2, y se pierde una.'],
     [{ tipo: 'corte', llegadas: 3, perdidas: 0 }, 'Se va la luz. Han llegado 3, y no se pierde ninguna.'],
+    [{ tipo: 'corte', llegadas: 1, perdidas: 2 }, 'Se va la luz. Ha llegado una, y se pierden 2.'],
     [
-      { tipo: 'repaso', repaso: 'vacio', copiados: [] },
+      { tipo: 'corte-en-el-repaso', copiados: 0, faltan: 3 },
+      'Se va la luz otra vez, antes de copiar nada. El diario sigue igual, así que el repaso volverá a empezar.',
+    ],
+    [
+      { tipo: 'corte-en-el-repaso', copiados: 1, faltan: 2 },
+      'Se va la luz otra vez, con un bloque ya en su sitio. El diario sigue igual, así que el repaso volverá a empezar.',
+    ],
+    [
+      { tipo: 'corte-en-el-repaso', copiados: 0, faltan: 0 },
+      'Se va la luz otra vez. No se estaba escribiendo nada, así que da igual.',
+    ],
+    [
+      { tipo: 'repaso', repaso: 'vacio', porCopiar: 0 },
       'En el diario no hay ninguna lista. No se toca nada.',
     ],
     [
+      { tipo: 'repaso', repaso: 'repetido', porCopiar: 2 },
+      'El diario tiene un cambio confirmado. Hay que copiar dos bloques a su sitio, hayan llegado antes o no.',
+    ],
+    [
+      { tipo: 'copia', sitio: 'mapa', antes: 'nuevo', despues: 'nuevo' },
+      'El mapa de libres ya había llegado a su sitio. Se copia otra vez y queda igual.',
+    ],
+    [
+      { tipo: 'copia', sitio: 'datos', antes: 'viejo', despues: 'nuevo' },
+      'El texto nuevo no había llegado a su sitio. Se copia ahora desde el diario.',
+    ],
+    [
+      { tipo: 'copia', sitio: 'inodo', antes: 'nuevo', despues: 'ceros' },
+      'La copia del inodo no llegó al diario. En su hueco hay ceros, y eso es lo que se copia.',
+    ],
+    [
       { tipo: 'dictamen', dictamen: { nota: 'nueva', queja: 'bloque-sin-marcar' } },
-      'En la nota se lee esto. La nota nueva, entera. Al revisar el disco, `fsck` encuentra un bloque en uso que figura como libre.',
+      'Se abre la nota y sale la nueva, entera. Al revisar el disco, `fsck` encuentra un bloque en uso que figura como libre.',
     ],
     [{ tipo: 'empieza', configuracion: con('sin-diario') }, 'Se añade un bloque a la nota, sin diario.'],
     [
@@ -72,27 +111,42 @@ describe('lo que se cuenta', () => {
 
   test('señala las piezas que ha tocado', () => {
     const piezas = (suceso: Suceso): readonly string[] => motor.narrar(suceso).piezas;
-    expect(piezas({ tipo: 'llega', escritura: 'mapa', faltan: 2 })).toEqual(['disco', 'mapa']);
-    expect(piezas({ tipo: 'tiene-que-esperar', escritura: 'inodo' })).toEqual(['inodo']);
-    expect(piezas({ tipo: 'corte', llegadas: 0, perdidas: 3 })).toEqual(['disco']);
+    expect(piezas({ tipo: 'llega', escritura: 'mapa', faltan: 2 })).toEqual([
+      'memoria',
+      'memoria/mapa',
+      'mapa',
+    ]);
+    expect(piezas({ tipo: 'tiene-que-esperar', escritura: 'inodo' })).toEqual(['memoria/inodo']);
+    expect(piezas({ tipo: 'corte', llegadas: 0, perdidas: 3 })).toEqual(['disco', 'memoria']);
+    expect(piezas({ tipo: 'corte', llegadas: 3, perdidas: 0 })).toEqual(['disco', 'nota', 'revision']);
+    expect(piezas({ tipo: 'corte-en-el-repaso', copiados: 0, faltan: 3 })).toEqual(['disco']);
     expect(piezas({ tipo: 'no-procede', motivo: 'sin-luz' })).toEqual(['disco']);
     expect(piezas({ tipo: 'empieza', configuracion: con('sin-diario') })).toEqual([]);
-    expect(piezas({ tipo: 'repaso', repaso: 'no-hay', copiados: [] })).toEqual(['disco']);
-    expect(piezas({ tipo: 'repaso', repaso: 'no-cuadra', copiados: [] })).toEqual(['disco', 'diario']);
-    expect(piezas({ tipo: 'repaso', repaso: 'repetido', copiados: ['mapa', 'inodo'] })).toEqual([
-      'disco',
-      'diario',
-      'mapa',
+    expect(piezas({ tipo: 'repaso', repaso: 'no-hay', porCopiar: 0 })).toEqual(['disco']);
+    expect(piezas({ tipo: 'repaso', repaso: 'no-cuadra', porCopiar: 0 })).toEqual(['disco', 'diario']);
+    expect(piezas({ tipo: 'copia', sitio: 'inodo', antes: 'viejo', despues: 'nuevo' })).toEqual([
+      'copia-inodo',
       'inodo',
     ]);
-    expect(piezas({ tipo: 'dictamen', dictamen: { nota: 'nueva', queja: 'ninguna' } })).toEqual(['nota']);
+    expect(piezas({ tipo: 'dictamen', dictamen: { nota: 'nueva', queja: 'ninguna' } })).toEqual([
+      'nota',
+      'revision',
+    ]);
   });
 
   test('nombra cada acción antes de hacerla', () => {
-    expect(motor.describir({ tipo: 'llega', escritura: 'copia-mapa' })).toBe('Que llegue la copia del mapa');
-    expect(motor.describir(CORTAR)).toBe('Cortar la luz');
-    expect(motor.describir(ENCENDER)).toBe('Encender y mirar');
-    expect(motor.describir({ tipo: 'empezar', configuracion: con('diario-completo') })).toBe(
+    const alEmpezar = motor.iniciar(con('diario-completo'));
+    const repasando = tras(con('diario-completo'), APUNTADO, CORTAR, ENCENDER);
+    expect(motor.describir({ tipo: 'llega', escritura: 'copia-mapa' }, alEmpezar)).toBe(
+      'Que llegue la copia del mapa',
+    );
+    expect(motor.describir(CORTAR, alEmpezar)).toBe('Cortar la luz');
+    expect(motor.describir(CORTAR, repasando)).toBe('Cortar la luz otra vez');
+    expect(motor.describir(ENCENDER, alEmpezar)).toBe('Encender');
+    expect(motor.describir(COPIAR, repasando)).toBe('Copiar el mapa de libres desde el diario');
+    expect(motor.describir(COPIAR, alEmpezar)).toBe('Copiar un bloque del diario');
+    expect(motor.describir(MIRAR, repasando)).toBe('Abrir la nota');
+    expect(motor.describir({ tipo: 'empezar', configuracion: con('diario-completo') }, alEmpezar)).toBe(
       'Empezar otra vez, con todo apuntado en el diario',
     );
   });
@@ -101,10 +155,10 @@ describe('lo que se cuenta', () => {
 describe('las piezas', () => {
   test('sin diario no hay diario', () => {
     const estado = motor.iniciar(con('sin-diario'));
-    expect(motor.piezas(estado)).toEqual(['disco', 'en-su-sitio', 'nota']);
-    expect(motor.examinar(estado, 'diario')).toBeNull();
-    expect(motor.examinar(estado, 'lista')).toBeNull();
-    expect(motor.examinar(estado, 'otra')).toBeNull();
+    expect(motor.piezas()).toEqual(['disco', 'nota', 'revision']);
+    expect(pieza(estado, 'disco').partes).toEqual(['memoria', 'en-su-sitio']);
+    for (const id of ['diario', 'lista', 'memoria/lista', 'barrera-antes', 'barrera-despues', 'otra'])
+      expect(motor.examinar(estado, id)).toBeNull();
   });
 
   test('el diario pasa de vacío a confirmado', () => {
@@ -117,7 +171,21 @@ describe('las piezas', () => {
     expect(diario().partes).toEqual(['lista', 'copia-mapa', 'copia-inodo', 'confirmacion']);
   });
 
-  test('cada copia dice a qué bloque va', () => {
+  test.each([
+    [con('diario-completo'), [], 'Vacío'],
+    [con('diario-completo'), ['lista', 'copia-mapa'], 'Descartado, sin confirmar'],
+    [con('diario-completo'), APUNTADO, 'Confirmado, se repite'],
+    [
+      con('diario-completo', { esperaAntesDeConfirmar: false, conSuma: true }),
+      ['lista', 'confirmacion'],
+      'Descartado, la suma no cuadra',
+    ],
+  ] as const)('al encender dice qué se hace con él (%#)', (configuracion, llegadas, valor) => {
+    const encendido = tras(configuracion, llegadas, CORTAR, ENCENDER);
+    expect(pieza(encendido, 'diario').valor).toBe(valor);
+  });
+
+  test('cada copia dice a qué bloque va y si falta', () => {
     const estado = tras(con('diario-completo'), ['copia-inodo']);
     expect(pieza(estado, 'copia-inodo')).toMatchObject({
       padre: 'diario',
@@ -125,6 +193,12 @@ describe('las piezas', () => {
       relaciones: [{ tipo: 'copia', hacia: 'inodo' }],
     });
     expect(pieza(estado, 'lista')).toMatchObject({ valor: 'Sin llegar', relaciones: [] });
+    const { explicacion } = pieza(estado, 'copia-mapa');
+    const apagado = tras(con('diario-completo'), ['copia-inodo'], CORTAR);
+    expect(pieza(apagado, 'copia-mapa').explicacion).toBe(
+      `${explicacion} No llegó, y en su hueco hay ceros.`,
+    );
+    expect(pieza(apagado, 'copia-inodo').explicacion).toBe(pieza(estado, 'copia-inodo').explicacion);
   });
 
   test('la confirmación dice si lleva suma', () => {
@@ -151,46 +225,108 @@ describe('las piezas', () => {
     expect(pieza(motor.iniciar(con('sin-diario')), 'inodo').relaciones).toEqual([]);
   });
 
-  test('al encender, los bloques son los que deja el repaso del diario', () => {
-    const confirmado: readonly IdEscritura[] = [
-      'lista',
-      'copia-mapa',
-      'copia-inodo',
-      'copia-datos',
-      'confirmacion',
-    ];
-    const aOscuras = tras(con('diario-completo'), confirmado, CORTAR);
-    expect(pieza(aOscuras, 'datos').valor).toBe('Una carta borrada');
-    expect(pieza(tras(con('diario-completo'), confirmado, CORTAR, ENCENDER), 'datos').valor).toBe(
-      'El texto nuevo',
+  test('con la luz fuera, cada bloque dice de dónde sale lo que tiene', () => {
+    const apagado = tras(con('diario-completo'), [...APUNTADO, 'mapa'], CORTAR);
+    expect(pieza(apagado, 'mapa').explicacion).toContain('Llegó antes de que se fuera la luz.');
+    expect(pieza(apagado, 'inodo').explicacion).toContain('Sigue como estaba.');
+    const repasado = tras(con('diario-completo'), APUNTADO, CORTAR, ENCENDER, COPIAR, COPIAR);
+    expect(pieza(repasado, 'inodo')).toMatchObject({ valor: 'La nota tiene dos bloques' });
+    expect(pieza(repasado, 'inodo').explicacion).toContain('Lo ha puesto el repaso del diario.');
+    expect(pieza(repasado, 'datos').explicacion).toContain('Sigue como estaba.');
+  });
+
+  test('un hueco copiado también viene del diario', () => {
+    const suelto = con('diario-completo', { esperaAntesDeConfirmar: false });
+    const repasado = tras(suelto, ['lista', 'confirmacion'], CORTAR, ENCENDER, COPIAR);
+    expect(pieza(repasado, 'mapa')).toMatchObject({ valor: 'A ceros' });
+    expect(pieza(repasado, 'mapa').explicacion).toContain('Lo ha puesto el repaso del diario.');
+  });
+
+  test('la memoria dice qué falta, qué puede llegar y qué se ha perdido', () => {
+    const empezado = tras(con('sin-diario'), ['mapa']);
+    expect(pieza(empezado, 'memoria')).toMatchObject({
+      valor: '2 escrituras sin llegar',
+      explicacion: 'Lo siguiente puede ser el inodo de la nota o el bloque nuevo. Lo elige el disco.',
+    });
+    expect(pieza(tras(con('sin-diario'), ['mapa', 'inodo']), 'memoria').valor).toBe(
+      'Una escritura sin llegar',
+    );
+    expect(pieza(tras(con('sin-diario'), ['mapa', 'inodo', 'datos']), 'memoria')).toMatchObject({
+      valor: 'Vacía',
+      explicacion: 'Todo lo que había que escribir está ya en el disco.',
+    });
+    const perdido = (...llegadas: IdEscritura[]): string =>
+      pieza(tras(con('sin-diario'), llegadas, CORTAR), 'memoria').explicacion;
+    expect(perdido('mapa')).toBe(
+      'Se ha borrado al irse la luz, y con ella 2 escrituras que no habían llegado.',
+    );
+    expect(perdido('mapa', 'datos')).toBe(
+      'Se ha borrado al irse la luz, y con ella una escritura que no había llegado.',
+    );
+    expect(perdido('mapa', 'inodo', 'datos')).toBe(
+      'Se ha borrado al irse la luz, y no tenía nada pendiente.',
     );
   });
 
-  test('el disco dice por dónde va y qué puede hacer', () => {
-    const empezado = tras(con('sin-diario'), ['mapa']);
-    expect(pieza(empezado, 'disco')).toMatchObject({
-      valor: '1 de 3 escritas',
-      explicacion: 'Lo siguiente puede ser el inodo de la nota o el bloque nuevo. Lo elige él.',
-    });
+  test('cada escritura espera, puede llegar, está escrita o se ha perdido', () => {
+    const estado = tras(con('diario-completo'), ['lista']);
+    const valor = (cual: Estado, id: IdEscritura): string => pieza(cual, `memoria/${id}`).valor;
+    expect(['lista', 'copia-mapa', 'confirmacion'].map((id) => pieza(estado, `memoria/${id}`).valor)).toEqual(
+      ['Escrita', 'Puede llegar ya', 'Espera'],
+    );
+    const apagado = tras(con('diario-completo'), ['lista'], CORTAR);
+    expect(valor(apagado, 'lista')).toBe('Escrita');
+    expect(valor(apagado, 'confirmacion')).toBe('Perdida');
+    expect(pieza(apagado, 'memoria/confirmacion').relaciones).toEqual([]);
+    expect(pieza(estado, 'memoria/lista').relaciones).toMatchObject([{ tipo: 'alimenta', hacia: 'lista' }]);
+  });
+
+  test('las barreras se abren cuando está escrito lo de antes', () => {
+    const barreras = (
+      configuracion: Configuracion,
+      ...llegadas: IdEscritura[]
+    ): readonly (string | undefined)[] =>
+      ['barrera-antes', 'barrera-despues'].map(
+        (id) => motor.examinar(tras(configuracion, llegadas), id)?.valor,
+      );
+    const completo = con('diario-completo');
+    expect(barreras(completo)).toEqual(['Cerrada', 'Cerrada']);
+    expect(barreras(completo, ...APUNTADO.slice(0, 4))).toEqual(['Abierta', 'Cerrada']);
+    expect(barreras(completo, ...APUNTADO)).toEqual(['Abierta', 'Abierta']);
+    expect(barreras(con('diario-completo', { esperaAntesDeConfirmar: false }))).toEqual([
+      undefined,
+      'Cerrada',
+    ]);
+    expect(barreras(con('diario-completo', { esperaAntesDeSuSitio: false }))).toEqual(['Cerrada', undefined]);
+    expect(pieza(tras(completo, [], CORTAR), 'barrera-antes').valor).toBe('Se fue la luz');
+  });
+
+  test('el disco dice por dónde va', () => {
+    const apuntado = tras(con('diario-completo'), APUNTADO);
+    expect(pieza(apuntado, 'disco').valor).toBe('5 de 8 escritas');
+    const { estado: apagado } = motor.reducir(apuntado, CORTAR);
+    expect(pieza(apagado, 'disco').valor).toBe('Sin corriente, con 5 de 8 escritas');
+    const repasando = tras(con('diario-completo'), APUNTADO, CORTAR, ENCENDER, COPIAR);
+    expect(pieza(repasando, 'disco').valor).toBe('Repasando el diario, 1 de 3 copiados');
     expect(pieza(tras(con('sin-diario'), ['mapa', 'inodo', 'datos']), 'disco').valor).toBe('Todo escrito');
-    const apagado = tras(con('sin-diario'), ['mapa'], CORTAR);
-    expect(pieza(apagado, 'disco')).toMatchObject({
-      valor: 'Sin corriente, con 1 de 3 escritas',
-      explicacion: 'Lo que no había llegado cuando se fue la luz estaba en su memoria, y se ha perdido.',
-    });
-    expect(pieza(tras(con('sin-diario'), ['mapa'], CORTAR, ENCENDER), 'disco').valor).toBe(
+    expect(pieza(tras(con('sin-diario'), [], CORTAR, ENCENDER), 'disco').valor).toBe('Encendido otra vez');
+    expect(pieza(tras(con('sin-diario'), [], CORTAR, ENCENDER, MIRAR), 'disco').valor).toBe(
       'Encendido otra vez',
     );
   });
 
-  test('la nota no se sabe hasta encender', () => {
-    expect(pieza(tras(con('sin-diario'), ['mapa', 'inodo'], CORTAR), 'nota').valor).toBe(
-      'Se sabrá al encender',
-    );
-    expect(pieza(tras(con('sin-diario'), ['mapa', 'inodo'], CORTAR, ENCENDER), 'nota')).toMatchObject({
+  test('la nota y la revisión no se saben hasta abrirla, o hasta que ha llegado todo', () => {
+    const cortado = tras(con('sin-diario'), ['mapa', 'inodo'], CORTAR);
+    for (const id of ['nota', 'revision']) expect(pieza(cortado, id).valor).toBe('Se sabrá al encender');
+    const abierto = tras(con('sin-diario'), ['mapa', 'inodo'], CORTAR, ENCENDER, MIRAR);
+    expect(pieza(abierto, 'nota')).toMatchObject({
       valor: 'La nota de antes y, detrás, la carta que borró otra persona',
-      explicacion: 'Al revisar el disco, `fsck` no encuentra nada raro.',
+      relaciones: [{ hacia: 'inodo' }, { hacia: 'datos' }],
     });
+    expect(pieza(abierto, 'revision').valor).toBe('Nada raro');
+    const completo = tras(con('sin-diario'), ['mapa', 'inodo', 'datos']);
+    expect(pieza(completo, 'nota').valor).toBe('La nota nueva, entera');
+    expect(pieza(completo, 'revision').valor).toBe('Nada raro');
   });
 });
 

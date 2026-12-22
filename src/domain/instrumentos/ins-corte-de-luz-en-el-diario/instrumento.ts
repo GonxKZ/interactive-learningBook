@@ -1,22 +1,16 @@
 /**
  * Instrumento «Un corte de luz a mitad de guardar»: el lector decide qué escritura llega y cuándo se va la
- * corriente, enciende y mira qué ha quedado. Sin diario, con él, y con un disco que cambia el orden.
+ * corriente, enciende, sigue el repaso bloque a bloque y mira qué ha quedado. Sin diario, con él, y con un disco
+ * que cambia el orden.
  */
 import type { IdPieza } from '../../compartido/identificadores.ts';
 import { registrar } from '../../laboratorios/nucleo/motor.ts';
 import type { Escenario, FichaDeMesa, Finales, Invariante } from '../../laboratorios/nucleo/motor.ts';
-import { dictaminar, encender, escriturasDe, estaBien } from './disco.ts';
-import type { Configuracion, Dictamen, Metodo } from './disco.ts';
+import { dictaminar, encender, escriturasDe, estaBien, SITIOS } from './disco.ts';
+import type { Configuracion, Dictamen, Metodo, Nota, Queja, Repaso, Sitio } from './disco.ts';
 import { alternativas, iniciar, reducir, siguiente } from './historia.ts';
 import type { Accion, Estado, Suceso } from './historia.ts';
-import {
-  examinar,
-  LO_QUE_DICE_FSCK,
-  LO_QUE_HACE_EL_REPASO,
-  LO_QUE_SE_LEE,
-  NOMBRES,
-  piezas,
-} from './piezas.ts';
+import { examinar, NOMBRES, piezas } from './piezas.ts';
 
 const ID = 'ins-corte-de-luz-en-el-diario';
 
@@ -25,6 +19,9 @@ const NO_PROCEDE = {
   'no-la-hay': 'Con esta manera de guardar no se escribe eso.',
   'sin-luz': 'No hay corriente. Enciende primero.',
   'con-luz': 'El disco está encendido.',
+  repasando: 'El disco está repasando el diario, y hasta que acabe no se escribe nada nuevo.',
+  'nada-que-copiar': 'En el diario no queda nada por copiar.',
+  'queda-por-copiar': 'Antes hay que acabar de copiar lo que está en el diario.',
   acabado: 'El corte ya ha pasado. Empieza otra vez para probar otro.',
 } as const;
 
@@ -35,6 +32,57 @@ const METODO: Readonly<Record<Metodo, string>> = {
   'metadatos-sin-orden': 'con los metadatos en el diario y los datos cuando toque',
 };
 
+const EL_REPASO: Readonly<Record<Exclude<Repaso, 'repetido'>, string>> = {
+  'no-hay': 'Este disco no tiene diario, así que se queda como lo dejó el corte.',
+  vacio: 'En el diario no hay ninguna lista. No se toca nada.',
+  'sin-confirmar': 'En el diario hay algo apuntado y sin confirmar. Se descarta entero.',
+  'no-cuadra': 'La confirmación está, pero la suma no cuadra con las copias. Se descarta entero.',
+};
+
+const LO_QUE_SALE: Readonly<Record<Nota, string>> = {
+  antigua: 'Se abre la nota y sale la de antes, entera.',
+  nueva: 'Se abre la nota y sale la nueva, entera.',
+  'con-la-carta': 'Se abre la nota y sale la de antes. Detrás viene la carta que borró otra persona.',
+  'con-ceros': 'Se abre la nota y sale la de antes. Detrás viene un bloque de ceros.',
+  ilegible: 'La nota no se puede abrir, porque su inodo está a ceros.',
+};
+
+const LO_QUE_ENCUENTRA: Readonly<Record<Queja, string>> = {
+  ninguna: 'no encuentra nada raro',
+  'bloque-perdido': 'encuentra un bloque ocupado que no es de ningún archivo',
+  'bloque-sin-marcar': 'encuentra un bloque en uso que figura como libre',
+  'mapa-borrado': 'encuentra el mapa de libres a ceros',
+  'inodo-borrado': 'encuentra un nombre que lleva a un inodo a ceros',
+};
+
+/** Lo que va del diario a su sitio. */
+const LO_COPIADO: Readonly<Record<Sitio, string>> = {
+  mapa: 'El mapa de libres',
+  inodo: 'El inodo de la nota',
+  datos: 'El texto nuevo',
+};
+
+const bloques = (cuantos: number): string =>
+  ({ 1: 'un bloque', 2: 'dos bloques', 3: 'tres bloques' })[cuantos] ?? `${cuantos} bloques`;
+
+function contarCopia({ sitio, antes, despues }: Extract<Suceso, { readonly tipo: 'copia' }>): string {
+  if (despues === 'ceros')
+    return `${NOMBRES[`copia-${sitio}`]} no llegó al diario. En su hueco hay ceros, y eso es lo que se copia.`;
+  return antes === despues
+    ? `${LO_COPIADO[sitio]} ya había llegado a su sitio. Se copia otra vez y queda igual.`
+    : `${LO_COPIADO[sitio]} no había llegado a su sitio. Se copia ahora desde el diario.`;
+}
+
+function contarOtroCorte({
+  copiados,
+  faltan,
+}: Extract<Suceso, { readonly tipo: 'corte-en-el-repaso' }>): string {
+  if (copiados + faltan === 0)
+    return 'Se va la luz otra vez. No se estaba escribiendo nada, así que da igual.';
+  const cuanto = copiados === 0 ? 'antes de copiar nada' : `con ${bloques(copiados)} ya en su sitio`;
+  return `Se va la luz otra vez, ${cuanto}. El diario sigue igual, así que el repaso volverá a empezar.`;
+}
+
 function contar(suceso: Suceso): string {
   switch (suceso.tipo) {
     case 'llega': {
@@ -44,15 +92,26 @@ function contar(suceso: Suceso): string {
     }
     case 'corte': {
       const { llegadas, perdidas } = suceso;
-      const escritas = llegadas === 0 ? 'No había llegado nada' : `Han llegado ${llegadas}`;
+      const escritas =
+        llegadas === 0
+          ? 'No había llegado nada'
+          : llegadas === 1
+            ? 'Ha llegado una'
+            : `Han llegado ${llegadas}`;
       const resto =
         perdidas === 0 ? 'no se pierde ninguna' : perdidas === 1 ? 'se pierde una' : `se pierden ${perdidas}`;
       return `Se va la luz. ${escritas}, y ${resto}.`;
     }
+    case 'corte-en-el-repaso':
+      return contarOtroCorte(suceso);
     case 'repaso':
-      return LO_QUE_HACE_EL_REPASO[suceso.repaso];
+      return suceso.repaso === 'repetido'
+        ? `El diario tiene un cambio confirmado. Hay que copiar ${bloques(suceso.porCopiar)} a su sitio, hayan llegado antes o no.`
+        : EL_REPASO[suceso.repaso];
+    case 'copia':
+      return contarCopia(suceso);
     case 'dictamen':
-      return `En la nota se lee esto. ${LO_QUE_SE_LEE[suceso.dictamen.nota]}. Al revisar el disco, \`fsck\` ${LO_QUE_DICE_FSCK[suceso.dictamen.queja]}.`;
+      return `${LO_QUE_SALE[suceso.dictamen.nota]} Al revisar el disco, \`fsck\` ${LO_QUE_ENCUENTRA[suceso.dictamen.queja]}.`;
     case 'empieza':
       return `Se añade un bloque a la nota, ${METODO[suceso.configuracion.metodo]}.`;
     case 'tiene-que-esperar':
@@ -65,29 +124,42 @@ function contar(suceso: Suceso): string {
 function afectadas(suceso: Suceso): readonly IdPieza[] {
   switch (suceso.tipo) {
     case 'llega':
-      return ['disco', suceso.escritura];
+      return ['memoria', `memoria/${suceso.escritura}`, suceso.escritura];
     case 'tiene-que-esperar':
-      return [suceso.escritura];
+      return [`memoria/${suceso.escritura}`];
     case 'corte':
+      // Si ya había llegado todo, en la memoria no quedaba nada, y la nota se podía leer.
+      return suceso.perdidas > 0 ? ['disco', 'memoria'] : ['disco', 'nota', 'revision'];
+    case 'corte-en-el-repaso':
     case 'no-procede':
       return ['disco'];
     case 'repaso':
-      return ['disco', ...(suceso.repaso === 'no-hay' ? [] : ['diario']), ...suceso.copiados];
+      return suceso.repaso === 'no-hay' ? ['disco'] : ['disco', 'diario'];
+    case 'copia':
+      return [`copia-${suceso.sitio}`, suceso.sitio];
     case 'dictamen':
-      return ['nota'];
+      return ['nota', 'revision'];
     case 'empieza':
       return [];
   }
 }
 
-function describir(accion: Accion): string {
+function describir(accion: Accion, estado: Estado): string {
   switch (accion.tipo) {
     case 'llega':
       return `Que llegue ${NOMBRES[accion.escritura].toLowerCase()}`;
     case 'cortar':
-      return 'Cortar la luz';
+      return estado.fase.tipo === 'repasando' ? 'Cortar la luz otra vez' : 'Cortar la luz';
     case 'encender':
-      return 'Encender y mirar';
+      return 'Encender';
+    case 'copiar': {
+      const sitio = estado.fase.tipo === 'repasando' ? estado.fase.faltan[0] : undefined;
+      return sitio === undefined
+        ? 'Copiar un bloque del diario'
+        : `Copiar ${NOMBRES[sitio].toLowerCase()} desde el diario`;
+    }
+    case 'mirar':
+      return 'Abrir la nota';
     case 'empezar':
       return `Empezar otra vez, ${METODO[accion.configuracion.metodo]}`;
   }
@@ -116,6 +188,14 @@ const invariantes: readonly Invariante<Estado>[] = [
     nombre:
       'con el diario bien hecho, un corte deja la nota de antes o la nueva, y el disco sin contradicciones',
     seCumple: (estado) => !cumpleSiempre(estado.configuracion) || estaBien(desenlace(estado)),
+  },
+  {
+    nombre: 'por muchas veces que se vaya la luz en pleno repaso, al final queda lo mismo',
+    seCumple: ({ configuracion, llegadas, fase }) => {
+      if (fase.tipo !== 'encendido') return true;
+      const { disco } = encender(configuracion, llegadas);
+      return SITIOS.every((sitio) => fase.disco[sitio] === disco[sitio]);
+    },
   },
   {
     nombre: 'cuando ha llegado todo, la nota es la nueva',
@@ -160,9 +240,10 @@ const ficha: FichaDeMesa = {
   representa: [
     'Las tres escrituras que hacen falta para añadir un bloque a un archivo, y las del diario.',
     'La libertad del disco para ordenar lo que tiene pendiente, y las esperas con las que el sistema se la quita.',
-    'El repaso del diario al encender, con suma de comprobación o sin ella.',
+    'El repaso del diario al encender, bloque a bloque, con suma de comprobación o sin ella. También se puede ir la luz a mitad.',
   ],
   omite: [
+    'Lo que hubiera antes en el diario. Aquí está recién estrenado, y en el hueco de una copia que no llega hay ceros. En uno usado habría un trozo de otro cambio.',
     'Las cuentas de bloques libres, que van con el mapa. El disco de verdad las lleva en otros dos bloques.',
     'Que el diario agrupa los cambios de varios segundos y reaprovecha su sitio cuando se llena.',
     'Los programas que llaman a `fsync`. Con esa llamada los datos se escriben antes de seguir, también sin orden.',
@@ -227,7 +308,7 @@ const escenarios: readonly [
     invitacion:
       'Deja que lleguen las que quieras, corta la luz y enciende. En el bloque que va a estrenar la nota había una carta que alguien borró.',
     configuracion: con('sin-diario'),
-    horizonte: 6,
+    horizonte: 12,
     fotogramas: [0, 1, 3],
     prediccion: {
       pregunta: '¿Qué es lo peor que puede quedar en la nota sin que `fsck` encuentre nada raro?',
@@ -244,7 +325,7 @@ const escenarios: readonly [
     invitacion:
       'Todo se escribe dos veces, primero en el diario y después en su sitio. Busca un corte que lo estropee.',
     configuracion: con('diario-completo'),
-    horizonte: 11,
+    horizonte: 20,
     fotogramas: [0, 4, 5, 8],
     prediccion: {
       pregunta: PREGUNTA,
@@ -261,7 +342,7 @@ const escenarios: readonly [
     invitacion:
       'Las mismas ocho escrituras, pero el sistema las manda todas a la vez y el disco las hace en el orden que más le conviene.',
     configuracion: con('diario-completo', { esperaAntesDeConfirmar: false, esperaAntesDeSuSitio: false }),
-    horizonte: 11,
+    horizonte: 20,
     fotogramas: [0, 4],
     prediccion: {
       pregunta: PREGUNTA,
@@ -278,7 +359,7 @@ const escenarios: readonly [
     invitacion:
       'La confirmación lleva una suma hecha con las copias, y puede viajar con ellas. Solo se espera antes de escribir en su sitio.',
     configuracion: con('diario-completo', { esperaAntesDeConfirmar: false, conSuma: true }),
-    horizonte: 11,
+    horizonte: 20,
     fotogramas: [0, 5],
     prediccion: {
       pregunta: PREGUNTA,
@@ -295,7 +376,7 @@ const escenarios: readonly [
     invitacion:
       'En el diario van el mapa y el inodo. Los datos van derechos a su sitio, y la confirmación los espera.',
     configuracion: con('metadatos-ordenado'),
-    horizonte: 10,
+    horizonte: 20,
     fotogramas: [0, 1, 5],
     prediccion: {
       pregunta: PREGUNTA,
@@ -311,7 +392,7 @@ const escenarios: readonly [
     titulo: 'Los datos, cuando toque',
     invitacion: 'Es el mismo diario, pero nadie espera a los datos. Busca la carta.',
     configuracion: con('metadatos-sin-orden'),
-    horizonte: 10,
+    horizonte: 20,
     fotogramas: [0, 4],
     prediccion: {
       pregunta: '¿Qué es lo peor que puede quedar en la nota sin que `fsck` encuentre nada raro?',
@@ -327,7 +408,7 @@ const escenarios: readonly [
     titulo: 'A tu manera',
     invitacion: 'Elige qué va al diario, qué esperas hace el sistema y si la confirmación lleva suma.',
     configuracion: con('metadatos-ordenado', { esperaAntesDeConfirmar: false, conSuma: true }),
-    horizonte: 11,
+    horizonte: 20,
     fotogramas: [0],
   },
 ];

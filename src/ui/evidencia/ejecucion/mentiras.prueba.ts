@@ -148,7 +148,7 @@ describe('dos escrituras posibles', () => {
     expect(pasar(5, 2, 3)).toBe("'0'");
   });
 
-  it('un bucle de una línea hecho de golpe no se explica con su primera vuelta', () => {
+  it('un bucle de una línea hecho de golpe se explica con su última vuelta', () => {
     const nada = dato('i', { estado: 'sin-inicializar' });
     expect(
       origenes(
@@ -156,7 +156,7 @@ describe('dos escrituras posibles', () => {
         [nada, entero('x', 0), entero('v', 3)],
         [entero('i', 4), entero('x', 3), entero('v', 3)],
       ),
-    ).toEqual({ i: 'linea', x: 'linea' });
+    ).toEqual({ i: 'i', x: 'v' });
     expect(
       origenes(
         'for (i = 0; i < 4; i++) x = i;',
@@ -207,6 +207,75 @@ describe('dos escrituras posibles', () => {
         [texto('a', 'uno'), texto('b', 'uno'), texto('c', 'uno')],
       ),
     ).toEqual({ a: `'"uno"'`, b: 'linea' });
+  });
+});
+
+describe('un bucle en una sola línea, con varias vueltas en un paso', () => {
+  const pasar = (
+    codigo: string,
+    antes: Readonly<Record<string, number>>,
+    despues: Readonly<Record<string, number>>,
+  ) =>
+    origenes(
+      codigo,
+      Object.entries(antes).map(([id, valor]) => entero(id, valor)),
+      Object.entries({ ...antes, ...despues }).map(([id, valor]) => entero(id, valor)),
+    );
+
+  it.each<
+    readonly [
+      codigo: string,
+      antes: Readonly<Record<string, number>>,
+      despues: Readonly<Record<string, number>>,
+      origen: Readonly<Record<string, string>>,
+    ]
+  >([
+    ['while (a < 3) a++;', { a: 0 }, { a: 2 }, { a: 'a' }],
+    ['do { x = a; a++; } while (a < 3);', { a: 0, x: 9 }, { a: 3, x: 2 }, { a: 'a', x: 'a' }],
+    [
+      'for (i = 0; i < 9; i++) { if (i == 2) break; x = i; }',
+      { i: 5, x: 7 },
+      { i: 2, x: 1 },
+      { i: 'i', x: 'i' },
+    ],
+    [
+      'for (i = 0; i < 3; i++) { if (i == 1) continue; x = v; }',
+      { i: 9, x: 0, v: 5 },
+      { i: 3, x: 5 },
+      { i: 'i', x: 'v' },
+    ],
+    // No acaba nunca, pero siempre hace lo mismo.
+    ['for (;;) x = v;', { x: 0, v: 3 }, { x: 3 }, { x: 'v' }],
+  ])('%s', (codigo, antes, despues, origen) => {
+    expect(pasar(codigo, antes, despues)).toEqual(origen);
+  });
+
+  it('si dos caminos dejan la memoria igual y no dicen lo mismo, no se elige', () => {
+    const codigo = 'for (i = 0; i < 2; i++) { if (i) x = v; else x = w; }';
+    expect(pasar(codigo, { i: 9, x: 0, v: 4, w: 4 }, { i: 1, x: 4 })).toEqual({ i: 'i', x: 'linea' });
+    expect(pasar(codigo, { i: 9, x: 0, v: 4, w: 5 }, { i: 1, x: 4 })).toEqual({ i: 'i', x: 'v' });
+  });
+
+  it.each([
+    'for (i = 0; i < 2; i++) x = otra(v);',
+    'for (i = 0; i < 2; i++) switch (i) { case 0: x = v; }',
+    'for (i = 0; i < 2; i++) { int &r = x; r = v; }',
+    'for (i = 0; i < 2; i++) { x = v;',
+    'for (i = 0; i < 100000; i++) x = v;',
+  ])('lo que no se sabe seguir hasta el final no se afirma: %s', (codigo) => {
+    const lejos = codigo.includes('100000') ? 99_999 : 2;
+    expect(pasar(codigo, { i: 9, x: 0, v: 4 }, { i: lejos, x: 4 })).toEqual({ i: 'linea', x: 'linea' });
+  });
+
+  it('un `return` dentro del bucle devuelve lo de la vuelta en la que se sale', () => {
+    const main = marco('m', 'main', [], 5);
+    const busca = marco('f', 'busca', [entero('f/n', 2, 'n'), entero('f/i', 9, 'i')], 2);
+    const h = historia(
+      'int busca(int n) {\n  int i; for (i = 0; ; i++) if (i == n) return i;\n}\nint main(void) {\n  busca(2);\n}',
+      { linea: 2, pila: [main, busca] },
+      { linea: 5, pila: [main], devuelto: { marco: 'f', valor: '2', apuntaA: null } },
+    );
+    expect(deFuentes(h.cambios(0).devuelto)).toBe('f/i');
   });
 });
 

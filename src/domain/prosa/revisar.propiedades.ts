@@ -1,8 +1,8 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
 import { documento } from './_pruebas/documentos.ts';
+import { revisarConTodas } from './catalogo.ts';
 import type { Hallazgo } from './documento.ts';
-import { revisar } from './revisar.ts';
 
 /** Frases que disparan reglas de todas las familias, mezcladas con frases que no disparan ninguna. */
 const FRASES = [
@@ -52,8 +52,14 @@ const opacos = fc.oneof(
 /** Lo que importa de un hallazgo para saber si señala lo mismo en el mismo sitio. */
 const lugar = ({ regla, gravedad, inicio, fin }: Hallazgo): string => `${regla} ${gravedad} ${inicio}-${fin}`;
 
+/**
+ * Con mutation testing esto se repite entero por cada mutante de cualquier regla, siempre con la misma
+ * semilla. Ahí bastan unos pocos casos: los demás ya los explora cada ejecución normal.
+ */
+const CASOS = { numRuns: process.env['STRYKER_MUTATOR_WORKER'] === undefined ? 100 : 10 };
+
 describe('leyes de la revisión', () => {
-  test.prop([parrafos, fc.nat(), fc.nat(), opacos])(
+  test.prop([parrafos, fc.nat(), fc.nat(), opacos], CASOS)(
     'meter código, una cita o una dirección entre dos palabras no cambia lo que se señala en el resto del texto',
     (frasesPorParrafo, cualParrafo, cualEspacio, opaco) => {
       const textos = frasesPorParrafo.map((frases) => frases.join(' '));
@@ -75,19 +81,19 @@ describe('leyes de la revisión', () => {
       const fin = corte + desplazamiento;
       const lejos = ({ inicio, fin: final }: Hallazgo, desde: number, hasta: number): boolean =>
         final <= desde || inicio >= hasta;
-      const esperados = revisar(antes)
+      const esperados = revisarConTodas(antes)
         .filter((hallazgo) => lejos(hallazgo, corte - 1, corte))
         .map((hallazgo) => lugar({ ...hallazgo, inicio: mover(hallazgo.inicio), fin: mover(hallazgo.fin) }));
-      const obtenidos = revisar(despues).filter((hallazgo) => lejos(hallazgo, corte - 1, fin));
+      const obtenidos = revisarConTodas(despues).filter((hallazgo) => lejos(hallazgo, corte - 1, fin));
       expect(obtenidos.map(lugar).sort()).toEqual(esperados.sort());
     },
   );
 
-  test.prop([parrafos])(
+  test.prop([parrafos], CASOS)(
     'cada hallazgo cita exactamente lo que hay en su sitio del archivo',
     (frasesPorParrafo) => {
       const escrito = documento(...frasesPorParrafo.map((frases) => frases.join(' ')));
-      for (const { inicio, fin, fragmento } of revisar(escrito)) {
+      for (const { inicio, fin, fragmento } of revisarConTodas(escrito)) {
         expect(fragmento).toBe(escrito.archivo.slice(inicio, fin));
       }
     },

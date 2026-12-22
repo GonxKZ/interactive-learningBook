@@ -9,18 +9,29 @@
  * - Lo que está en la capa superior con lo que no: una ficha abierta tapa la página a propósito.
  * - Lo fijo con lo que se desplaza: eso lo decide `fijos.ts`, que sabe si el lector puede apartarlo.
  * - Las piezas de un dibujo: su caja no es su forma, y las mide `cruces` con la geometría real.
+ * - Lo que ha quedado fuera de la vista en algo que se desplaza con lo que hay fuera de ello.
  */
 import { area, interseccion, union } from '../caja.ts';
 import type { Caja } from '../caja.ts';
 import type { Defecto, Implicado } from '../defectos.ts';
 import { cifra, fragmento } from '../formato.ts';
-import type { Control, Instantanea, TrozoDeTexto } from '../instantanea.ts';
+import type { Control, Desplazable, Instantanea, TrozoDeTexto } from '../instantanea.ts';
+import { loQueAsoma } from './desplazados.ts';
 
 /** Píxeles en común, en las dos direcciones, para que dos tintas cuenten como un choque. */
 const MINIMO = 2;
 
-function cruce(a: Caja, b: Caja): Caja | null {
-  const comun = interseccion(a, b);
+interface Mancha {
+  readonly caja: Caja;
+  readonly desplazables: readonly Desplazable[];
+}
+
+const manchaDe = ({ tinta, desplazables }: TrozoDeTexto): Mancha => ({ caja: tinta, desplazables });
+
+function cruce(a: Mancha, b: Mancha): Caja | null {
+  const deA = loQueAsoma(a.caja, a, b);
+  const deB = loQueAsoma(b.caja, b, a);
+  const comun = deA === null || deB === null ? null : interseccion(deA, deB);
   return comun !== null && comun.ancho >= MINIMO && comun.alto >= MINIMO ? comun : null;
 }
 
@@ -118,7 +129,7 @@ export function solapes(instantanea: Instantanea): readonly Defecto[] {
       if (a.grupo === b.grupo || !mismaCapa(a, b)) continue;
       if (antepasados(porElemento, a.dentroDe).includes(b.elemento)) continue;
       if (antepasados(porElemento, b.dentroDe).includes(a.elemento)) continue;
-      const comun = cruce(a.caja, b.caja);
+      const comun = cruce(a, b);
       if (comun === null) continue;
       controlesQueChocan.add(`${a.elemento}:${b.elemento}`).add(`${b.elemento}:${a.elemento}`);
       choques.anotar(a.elemento, a.caja, nombreDeControl(a), b.elemento, b.caja, nombreDeControl(b), comun);
@@ -135,7 +146,7 @@ export function solapes(instantanea: Instantanea): readonly Defecto[] {
       if (b === undefined || b.tinta.y >= a.tinta.y + a.tinta.alto) break;
       if (a.grupo === b.grupo || a.elemento === b.elemento || !mismaCapa(a, b)) continue;
       if (yaContado(a.control, b.control)) continue;
-      const comun = cruce(a.tinta, b.tinta);
+      const comun = cruce(manchaDe(a), manchaDe(b));
       if (comun === null) continue;
       const [primero, segundo] = a.elemento < b.elemento ? [a, b] : [b, a];
       choques.anotar(
@@ -156,7 +167,7 @@ export function solapes(instantanea: Instantanea): readonly Defecto[] {
       if (propios.includes(control.elemento) || control.grupo === trozo.grupo || !mismaCapa(trozo, control))
         continue;
       if (trozo.enSvg || yaContado(trozo.control, control.elemento)) continue;
-      const comun = cruce(trozo.tinta, control.caja);
+      const comun = cruce(manchaDe(trozo), control);
       if (comun === null) continue;
       choques.anotar(
         trozo.elemento,

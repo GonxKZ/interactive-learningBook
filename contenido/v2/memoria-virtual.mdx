@@ -128,7 +128,7 @@ Con segmentos han entrado los cinco. Dejemos la máquina encendida un rato, con 
 
 <Instrumento id="ins-base-y-limite" escena="no-cabe" />
 
-Su código son 16 KiB que tienen que ir seguidos, y los 60 están en cuatro huecos de 15. Le ha faltado uno. Nadie ha hecho nada mal. Cada hueco es lo que dejó un programa al terminar, y no tiene por qué medir lo que pide el siguiente. A la memoria libre que no sirve porque está en pedazos se la llama **fragmentación externa** <F id="03-libro-2023-ostep-16-vm-segmentation" en="§16.6" />.
+Su código son 16 KiB que tienen que ir seguidos, y los 60 están en cuatro huecos de 15. Le ha faltado uno. Nadie ha hecho nada mal. Tres huecos los dejaron programas al terminar y el cuarto es lo que sobraba al final de la memoria. Ninguno tiene por qué medir lo que pide el siguiente. A la memoria libre que no sirve porque está en pedazos se la llama **fragmentación externa** <F id="03-libro-2023-ostep-16-vm-segmentation" en="§16.6" />.
 
 En la escena libre del instrumento tienes una orden que junta los huecos. Con los cuatro de antes en uno, el dibujo habría entrado, a cambio de copiar los programas que había en medio y de tenerlos parados mientras tanto. Elegir con más cuidado el hueco de cada trozo es otra manera de atacarlo. `malloc` tiene este mismo problema, y se cuenta en <C id="asignador-por-dentro">Un asignador por dentro</C>.
 
@@ -424,7 +424,7 @@ Y una máquina virtual lleva su propia memoria virtual dentro. Allí hay dos tra
 
 <Desarrolla tema="el-precio-de-traducir" />
 
-Queda por ver cuánto cuesta. Vuelve al mapa y busca `local`, en la dirección `7fffffffeb0c`. Su página es la número 34 359 738 366. Si la tabla es una lista con una línea para cada página, antes de la suya tiene que haber otras 34 359 738 366, casi todas vacías. A 8 bytes por línea son 256 GiB, y la lista entera, con la mitad que se queda el núcleo, el doble. Este programa no llega a usar ni 3 MiB de direcciones, y cada proceso necesita su lista. Con direcciones de 32 bits la lista se quedaba en 4 MiB por proceso <F id="03-libro-2023-ostep-18-vm-paging" en="§18.2" />, que ya era mucho.
+Queda por ver cuánto cuesta. Vuelve al mapa y busca `local`, en la dirección `7fffffffeb0c`. Su página es la número 34 359 738 366. Si la tabla es una lista con una línea para cada página, antes de la suya tiene que haber otras 34 359 738 366, casi todas vacías. A 8 bytes por línea son 256 GiB, y la lista entera, con la mitad que se queda el sistema operativo, el doble. Este programa no llega a usar ni 3 MiB de direcciones, y cada proceso necesita su lista. Con direcciones de 32 bits la lista se quedaba en 4 MiB por proceso <F id="03-libro-2023-ostep-18-vm-paging" en="§18.2" />, que ya era mucho.
 
 La otra cuenta es de tiempo. Una lista así no cabe en el procesador, de modo que está en la RAM. Para leer `local` hay que leer primero su línea, y después el dato <F id="03-libro-2023-ostep-18-vm-paging" en="§18.4" />. La instrucción que lo pide también está en una página, con otra línea que leer. Lo que eran dos viajes a la memoria son cuatro.
 

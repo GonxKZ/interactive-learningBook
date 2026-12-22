@@ -3,8 +3,8 @@
  *
  * Las instrucciones buscadas son tarjetas de papel que hacen cola delante. Detrás están las tablas que proponen
  * por dónde seguir, y un cambio de vías de cobre deja pasar una sola propuesta. Lo que hay guardado se ve: la
- * BTB tiene sus 1536 fichas y la tabla de indirectos, sus 3072; los dieciséis contadores son vasos que se llenan
- * de 0 a 3, y la pila de vueltas es un montón de tarjetas que crece y mengua.
+ * BTB tiene sus 1536 fichas y la tabla de indirectos, sus 3072; cada contador es un montón de 0 a 3 monedas, y la
+ * pila de vueltas, un casillero de 32 huecos que se llena por arriba.
  *
  * Ejes: x a la derecha, y hacia arriba, z hacia quien mira. Una unidad es un centímetro de papel.
  */
@@ -77,44 +77,57 @@ const PASOS: Readonly<Record<Estado['recorrido'], (paso: number) => Momento>> = 
   }),
 };
 
-const impreso = (texto: string, cuerpo: number): readonly Impreso[] => [
-  { texto, en: [0, 0], cuerpo, letra: 'codigo' },
+const impreso = (texto: string, cuerpo: number, en: Impreso['en'] = [0, 0]): readonly Impreso[] => [
+  { texto, en, cuerpo, letra: 'codigo' },
 ];
 const enBinario = (numero: number): string => numero.toString(2).padStart(7, '0');
 
-const DELANTE = 11;
 const SUELO = 0.4;
+const DELANTE = 11.4;
 
-/** El tapete en el que se apoya todo, y las dos tablas grandes con todas sus fichas. */
-const BTB: V3 = [-15, SUELO, -4];
+/** Cuatro losas: a la izquierda, dónde se busca; en medio, si se toma; a la derecha, los otros destinos; delante, la cola. */
+const LOSAS: readonly Solido[] = (
+  [
+    { id: 'losa-izquierda', en: [-16, 0, -2.4], mide: [17, SUELO, 19.6] },
+    { id: 'losa-del-medio', en: [0, 0, -2.4], mide: [13.4, SUELO, 19.6] },
+    { id: 'losa-derecha', en: [15.6, 0, -2.4], mide: [16.2, SUELO, 19.6] },
+    { id: 'losa-de-la-cola', en: [-0.4, 0, DELANTE], mide: [48.2, SUELO, 6] },
+  ] as const
+).map((losa, i) => ({
+  ...losa,
+  forma: 'caja',
+  material: 'carton',
+  tono: i % 2 === 0 ? 0.1 : -0.15,
+  turno: 1,
+}));
+
+const BTB: V3 = [-16, SUELO, -7];
 const FILAS_DE_LA_BTB = 24;
 const COLUMNAS_DE_LA_BTB = 64;
-const INDIRECTOS: V3 = [15, SUELO, -9];
+const INDIRECTOS: V3 = [15.6, SUELO, -8.6];
 const QUIETOS: readonly Solido[] = [
-  { id: 'tapete', forma: 'caja', en: [0, 0, 1], mide: [52, SUELO, 32], material: 'carton', turno: 1 },
+  ...LOSAS,
   {
     id: 'mueble-de-la-btb',
     pieza: 'btb',
     forma: 'caja',
     en: BTB,
-    mide: [COLUMNAS_DE_LA_BTB * 0.2 + 1, 0.4, FILAS_DE_LA_BTB * 0.28 + 0.8],
+    mide: [COLUMNAS_DE_LA_BTB * 0.22 + 1, 0.4, FILAS_DE_LA_BTB * 0.3 + 0.8],
     material: 'silicio',
-    aparte: [-3, 0.6, 0],
-    turno: 0.2,
   },
   {
     id: 'fichas-de-la-btb',
     pieza: 'btb',
     forma: 'caja',
     en: [
-      BTB[0] - ((COLUMNAS_DE_LA_BTB - 1) * 0.2) / 2,
+      BTB[0] - ((COLUMNAS_DE_LA_BTB - 1) * 0.22) / 2,
       SUELO + 0.4,
-      BTB[2] - ((FILAS_DE_LA_BTB - 1) * 0.28) / 2,
+      BTB[2] - ((FILAS_DE_LA_BTB - 1) * 0.3) / 2,
     ],
-    mide: [0.12, 0.55, 0.2],
+    mide: [0.13, 0.6, 0.21],
     material: 'papel',
-    copias: { cuantas: [COLUMNAS_DE_LA_BTB, 1, FILAS_DE_LA_BTB], paso: [0.2, 0, 0.28] },
-    aparte: [-3, 2, 0],
+    copias: { cuantas: [COLUMNAS_DE_LA_BTB, 1, FILAS_DE_LA_BTB], paso: [0.22, 0, 0.3] },
+    aparte: [0, 2, 0],
     turno: 0.25,
   },
   {
@@ -122,34 +135,32 @@ const QUIETOS: readonly Solido[] = [
     pieza: 'indirectos',
     forma: 'caja',
     en: INDIRECTOS,
-    mide: [13.6, 0.4, 5.6],
+    mide: [14.4, 0.4, 5.6],
     material: 'silicio',
     tono: 0.2,
-    aparte: [3, 0.6, -1],
-    turno: 0.5,
   },
   {
     id: 'fichas-de-los-indirectos',
     pieza: 'indirectos',
     forma: 'caja',
-    en: [INDIRECTOS[0] - (127 * 0.1) / 2, SUELO + 0.4, INDIRECTOS[2] - (23 * 0.21) / 2],
+    en: [INDIRECTOS[0] - (127 * 0.106) / 2, SUELO + 0.4, INDIRECTOS[2] - (23 * 0.21) / 2],
     mide: [0.06, 0.45, 0.15],
     material: 'papel',
-    copias: { cuantas: [128, 1, 24], paso: [0.1, 0, 0.21] },
-    aparte: [3, 1.8, -1],
+    copias: { cuantas: [128, 1, 24], paso: [0.106, 0, 0.21] },
+    aparte: [0, 2, 0],
     turno: 0.55,
   },
 ];
 
-/** La ficha de la BTB que toca, sacada y ampliada, con sus tres campos. */
+/** La ficha de la BTB que toca, sacada y ampliada delante del mueble, con sus tres campos. */
 function entrada({ direccion }: Momento): readonly Solido[] {
   const [texto, clase, destino] = direccion === 212 ? ['212', 'ret', '148'] : ['100', 'si/no', '88'];
   const campos = [
-    { nombre: 'sitio', texto, ancho: 2.4 },
-    { nombre: 'clase', texto: clase, ancho: 3 },
-    { nombre: 'destino', texto: destino, ancho: 2.4 },
+    { nombre: 'sitio', texto, ancho: 4 },
+    { nombre: 'clase', texto: clase, ancho: 4.8 },
+    { nombre: 'destino', texto: destino, ancho: 4 },
   ];
-  let borde = BTB[0] - 4;
+  let borde = BTB[0] - 6.5;
   return campos.map(({ nombre, texto: escrito, ancho }, lugar): Solido => {
     const centro = borde + ancho / 2;
     borde += ancho + 0.1;
@@ -157,52 +168,57 @@ function entrada({ direccion }: Momento): readonly Solido[] {
       id: `entrada-${nombre}`,
       pieza: 'entrada',
       forma: 'caja',
-      en: [centro, 3.4, BTB[2] + 1],
-      mide: [ancho, 0.18, 1.8],
-      giro: [18, 0, 0],
+      en: [centro, SUELO, 1.4],
+      mide: [ancho, 0.3, 2.8],
       material: 'papel',
-      tono: lugar === 1 ? -0.25 : 0.2,
-      aparte: [(lugar - 1) * 0.8, 1.6, 0.6],
+      tono: lugar === 1 ? -0.25 : 0.3,
+      aparte: [(lugar - 1) * 0.6, 0, 0],
       turno: 0.1,
-      impresos: impreso(escrito, 0.95),
+      impresos: impreso(escrito, 1.4),
     };
   });
 }
 
+const X_DE_LA_DIRECCION = -19;
 const direccion = ({ direccion: numero }: Momento): readonly Solido[] => [
   {
     id: 'direccion',
     pieza: 'direccion',
     forma: 'caja',
-    en: [-17, SUELO, DELANTE],
-    mide: [9, 0.3, 3],
+    en: [X_DE_LA_DIRECCION, SUELO, DELANTE],
+    mide: [9.4, 0.6, 4.4],
     material: 'laca',
-    aparte: [-1.5, 1, 1],
+  },
+  {
+    id: 'numero-de-la-direccion',
+    pieza: 'direccion',
+    forma: 'caja',
+    en: [X_DE_LA_DIRECCION, SUELO + 0.6, DELANTE],
+    mide: [8.6, 0.12, 3.6],
+    material: 'papel',
+    aparte: [0, 0.9, 0],
     turno: 0,
     impresos: [
-      { texto: String(numero), en: [0, -0.5], cuerpo: 1.3, letra: 'codigo', tinta: 'claro' },
-      { texto: enBinario(numero), en: [0, 0.8], cuerpo: 0.7, letra: 'codigo', tinta: 'claro' },
+      { texto: String(numero), en: [0, -0.65], cuerpo: 1.7, letra: 'codigo' },
+      { texto: enBinario(numero), en: [0, 0.95], cuerpo: 1, letra: 'codigo' },
     ],
   },
 ];
 
-const PRIMER_BIT = -3.6;
-const ENTRE_BITS = 1.7;
+const PRIMER_BIT = -3.9;
+const ENTRE_BITS = 2.6;
 
-/** Cuatro lengüetas: de pie cuando el salto se tomó, tumbadas cuando no. */
+/** Cuatro bloques: altos cuando el salto se tomó, bajos cuando no. */
 const historia = ({ historia: bits }: Momento): readonly Solido[] =>
   Array.from(bits, (bit, i): Solido => ({
     id: `bit-${String(i)}`,
     pieza: 'historia',
     forma: 'caja',
-    en: [PRIMER_BIT + i * ENTRE_BITS, SUELO, -11],
-    mide: [1.4, 0.2, 2],
-    giro: [bit === '1' ? 62 : 0, 0, 0],
+    en: [PRIMER_BIT + i * ENTRE_BITS, SUELO, -10.4],
+    mide: [2.2, bit === '1' ? 1.3 : 0.25, 2],
     material: 'papel',
-    tono: bit === '1' ? 0.4 : -0.3,
-    aparte: [0, 1.5, -1.5],
-    turno: 0.3,
-    impresos: impreso(bit === '1' ? 'S' : 'N', 1),
+    tono: bit === '1' ? 0.4 : -0.35,
+    impresos: impreso(bit === '1' ? 'S' : 'N', 1.4),
   }));
 
 const PUERTAS: readonly Solido[] = Array.from({ length: 4 }, (_, i): readonly Solido[] => {
@@ -212,34 +228,30 @@ const PUERTAS: readonly Solido[] = Array.from({ length: 4 }, (_, i): readonly So
       id: `puerta-${String(i)}`,
       pieza: 'mezcla',
       forma: 'cilindro',
-      en: [x, SUELO, -7.4],
-      mide: [1.1, 0.7, 1.1],
+      en: [x, SUELO, -6.6],
+      mide: [1.7, 0.7, 1.7],
       material: 'cobre',
-      aparte: [0, 1.2, 0],
-      turno: 0.35,
-      impresos: impreso('⊕', 0.8),
+      impresos: impreso('⊕', 1.2),
     },
     {
       id: `hilo-de-historia-${String(i)}`,
       pieza: 'historia',
       forma: 'hilo',
-      en: [x, SUELO + 0.2, -9.9],
-      hasta: [x, SUELO + 0.6, -7.9],
-      radio: 0.06,
-      arco: 0.3,
+      en: [x, SUELO + 0.2, -9.4],
+      hasta: [x, SUELO + 0.5, -7.4],
+      radio: 0.09,
+      arco: 0.2,
       material: 'cobre',
-      turno: 0.3,
     },
     {
       id: `hilo-de-direccion-${String(i)}`,
       pieza: 'direccion',
       forma: 'hilo',
-      en: [-14.6 + i * 0.5, SUELO + 0.4, DELANTE - 1.4],
-      hasta: [x - 0.3, SUELO + 0.7, -7.2],
-      radio: 0.05,
-      arco: 4,
+      en: [X_DE_LA_DIRECCION + 2.6 + i * 0.5, SUELO + 0.6, DELANTE - 2.1],
+      hasta: [x - 0.4, SUELO + 0.7, -6.3],
+      radio: 0.06,
+      arco: 5,
       material: 'estaño',
-      turno: 0.05,
     },
   ];
 }).flat();
@@ -253,171 +265,212 @@ const APRENDIDOS: ReadonlyMap<number, number> = new Map([
   [105, 3],
   [106, 3],
 ]);
-const sitioDelContador = (i: number): V3 => [-4.1 + (i % 8) * 1.18, SUELO, -4.2 + Math.floor(i / 8) * 1.9];
+/** Cuánto vale cada contador, de 0 a 3. */
+export const loQueVale = ({ contador }: Momento, numero: number): number =>
+  numero === MIRADO ? contador : (APRENDIDOS.get(numero) ?? 1);
 
-const contadores = ({ contador }: Momento): readonly Solido[] => [
-  {
-    id: 'bandeja-de-contadores',
-    pieza: 'contadores',
-    forma: 'caja',
-    en: [0.03, SUELO, -3.25],
-    mide: [10, 0.15, 4.2],
-    material: 'silicio',
-    tono: 0.3,
-    aparte: [0, 0.4, 0],
-    turno: 0.4,
-  },
-  ...Array.from({ length: CONTADORES }, (_, i): Solido => {
+const MONEDA = 0.34;
+/** Dos filas de ocho platos con su número. En cada uno hay tantas monedas como vale el contador. */
+const contadores = (momento: Momento): readonly Solido[] =>
+  Array.from({ length: CONTADORES }, (_, i): readonly Solido[] => {
     const numero = PRIMERO + i;
-    const vale = numero === MIRADO ? contador : (APRENDIDOS.get(numero) ?? 1);
-    const [x, y, z] = sitioDelContador(i);
-    return {
-      id: `contador-${String(numero)}`,
-      pieza: numero === MIRADO ? 'contador' : 'contadores',
-      forma: 'vaso',
-      en: [x, y + 0.15, z],
-      mide: [0.95, 1.2, 0.95],
-      pared: 0.1,
-      lleno: vale / 3,
-      material: 'vidrio',
-      aparte: [0, 1.6 + (numero === MIRADO ? 1.6 : 0), 0],
-      turno: 0.45,
-    };
-  }),
-];
+    const pieza = numero === MIRADO ? 'contador' : 'contadores';
+    const x = -5.6 + (i % 8) * 1.6;
+    const z = -3.2 + Math.floor(i / 8) * 2.9;
+    const alto = numero === MIRADO ? 1.6 : 0;
+    return [
+      {
+        id: `plato-${String(numero)}`,
+        pieza,
+        forma: 'caja',
+        en: [x, SUELO, z],
+        mide: [1.46, 0.16, 2.6],
+        material: 'papel',
+        tono: numero === MIRADO ? 0.4 : -0.1,
+        impresos: impreso(String(numero), 0.62, [0, 0.9]),
+      },
+      ...Array.from({ length: loQueVale(momento, numero) }, (__, cual): Solido => ({
+        id: `moneda-${String(numero)}-${String(cual)}`,
+        pieza,
+        forma: 'cilindro',
+        en: [x, SUELO + 0.16 + cual * MONEDA, z - 0.35],
+        mide: [1.15, MONEDA * 0.85, 1.15],
+        material: 'oro',
+        aparte: [0, 0.5 + alto + cual * 0.45, 0],
+        turno: 0.45,
+      })),
+    ];
+  }).flat();
 
-const PILA: V3 = [12, SUELO, 0.5];
+const PILA: V3 = [17.6, SUELO, 1.2];
 const GROSOR = 0.22;
+/** Treinta y dos huecos por hilo, como en Zen 4. */
+const HUECOS = 32;
 const VUELTAS = ['40', '148', '96', '104'];
+/** Cada hoja asoma por delante de la que tiene encima, para que se lean todas. */
+const ASOMA = 1.15;
 
 const pila = ({ apiladas }: Momento): readonly Solido[] => [
-  {
-    id: 'hueco-de-la-pila',
+  ...[-2.45, 2.45].map((x, i): Solido => ({
+    id: `lado-de-la-pila-${String(i)}`,
     pieza: 'pila',
-    forma: 'vaso',
-    en: PILA,
-    mide: [4.6, 32 * GROSOR, 3.4],
-    pared: 0.12,
-    material: 'vidrio',
-    aparte: [2, 0.5, 0],
-    turno: 0.6,
+    forma: 'caja',
+    en: [PILA[0] + x, SUELO, PILA[2] - 0.6],
+    mide: [0.35, HUECOS * GROSOR, 2.2],
+    material: 'aluminio',
+  })),
+  {
+    id: 'huecos-de-la-pila',
+    pieza: 'pila',
+    forma: 'caja',
+    en: [PILA[0], SUELO + 0.02, PILA[2] - 1.6],
+    mide: [4.55, 0.04, 0.2],
+    material: 'aluminio',
+    tono: -0.3,
+    copias: { cuantas: [1, HUECOS, 1], paso: [0, GROSOR, 0] },
   },
   ...VUELTAS.slice(0, apiladas).map((texto, i): Solido => ({
     id: `vuelta-${String(i)}`,
     pieza: 'pila',
     forma: 'caja',
-    en: [PILA[0], SUELO + 0.15 + i * GROSOR, PILA[2]],
-    mide: [4, GROSOR * 0.8, 2.8],
+    en: [PILA[0], SUELO + 0.08 + i * GROSOR, PILA[2] + 0.4 + (VUELTAS.length - 1 - i) * ASOMA],
+    mide: [4.4, GROSOR * 0.7, 3.6],
     material: 'papel',
-    tono: i % 2 === 0 ? 0.2 : -0.1,
-    aparte: [2, 0.9 + i * 0.9, 1.4],
+    tono: i % 2 === 0 ? 0.3 : -0.15,
+    aparte: [0, 0.6 + i * 0.9, 0],
     turno: 0.65,
-    impresos: impreso(texto, 1.1),
+    impresos: impreso(texto, 0.95, [0, 1.2]),
   })),
 ];
 
-/** Las cuatro vías acaban en el mismo punto. La aguja, de oro, une ese punto con la elegida. */
-const CAMBIO: V3 = [2, SUELO, 5.6];
+/** Las cuatro vías llegan casi hasta el eje. La aguja, de oro, une el eje con la elegida. */
+const CAMBIO: V3 = [0, SUELO, 4.6];
 const ENTRADAS: Readonly<Record<Via, V3>> = {
-  btb: [-7.5, SUELO, 1.6],
-  debajo: [-3, SUELO, 1.2],
-  pila: [7.6, SUELO, 1.4],
-  indirectos: [10, SUELO, -5.6],
+  btb: [-8.6, SUELO + 0.5, 1.6],
+  debajo: [-4.6, SUELO + 0.4, 5.4],
+  pila: [15, SUELO + 0.5, 2.4],
+  indirectos: [9.2, SUELO + 0.7, -5.6],
 };
-const a = (desde: V3, hasta: V3, parte: number): V3 => [
+const entre = (desde: V3, hasta: V3, parte: number): V3 => [
   desde[0] + (hasta[0] - desde[0]) * parte,
   desde[1] + (hasta[1] - desde[1]) * parte,
   desde[2] + (hasta[2] - desde[2]) * parte,
 ];
-const VIAS: readonly Solido[] = Object.entries(ENTRADAS).map(([via, desde]): Solido => ({
-  id: `via-${via}`,
-  pieza: 'eleccion',
-  forma: 'hilo',
-  en: [desde[0], SUELO + 0.15, desde[2]],
-  hasta: a([desde[0], SUELO + 0.15, desde[2]], [CAMBIO[0], SUELO + 0.15, CAMBIO[2]], 0.62),
-  radio: 0.12,
-  arco: 0,
-  material: 'cobre',
-  turno: 0.7,
-}));
-
-function cambio({ via }: Momento): readonly Solido[] {
+const EJE: V3 = [CAMBIO[0], SUELO + 0.8, CAMBIO[2]];
+/** A cuánto del eje se queda cada vía. */
+const HASTA_LA_AGUJA = 2.6;
+const finDe = (via: Via): V3 => {
   const desde = ENTRADAS[via];
-  return [
-    ...VIAS,
-    {
-      id: 'eje-del-cambio',
-      pieza: 'eleccion',
-      forma: 'cilindro',
-      en: CAMBIO,
-      mide: [1.4, 0.7, 1.4],
-      material: 'cobre',
-      aparte: [0, 1.4, 0],
-      turno: 0.7,
-    },
-    {
-      id: 'aguja',
-      pieza: 'eleccion',
-      forma: 'hilo',
-      en: [CAMBIO[0], SUELO + 0.75, CAMBIO[2]],
-      hasta: a([desde[0], SUELO + 0.2, desde[2]], [CAMBIO[0], SUELO + 0.75, CAMBIO[2]], 0.36),
-      radio: 0.2,
-      arco: 0,
-      material: 'oro',
-      aparte: [0, 1.4, 0],
-      turno: 0.7,
-    },
-    {
-      id: 'vuelta-a-la-direccion',
-      pieza: 'eleccion',
-      forma: 'hilo',
-      en: [CAMBIO[0], SUELO + 0.4, CAMBIO[2] + 0.6],
-      hasta: [-14, SUELO + 0.4, DELANTE - 1.2],
-      radio: 0.12,
-      arco: 1.2,
-      material: 'cobre',
-      turno: 0.7,
-    },
-  ];
-}
+  const largo = Math.hypot(desde[0] - EJE[0], desde[2] - EJE[2]);
+  return entre(EJE, desde, HASTA_LA_AGUJA / largo);
+};
+const LAS_VIAS = ['btb', 'debajo', 'pila', 'indirectos'] as const;
+const VIAS: readonly Solido[] = [
+  ...LAS_VIAS.map((via): Solido => ({
+    id: `via-${via}`,
+    pieza: 'eleccion',
+    forma: 'hilo',
+    en: ENTRADAS[via],
+    hasta: finDe(via),
+    radio: 0.13,
+    arco: via === 'indirectos' ? 1.6 : 0.3,
+    material: 'cobre',
+    turno: 0.7,
+  })),
+  {
+    id: 'bloque-de-debajo',
+    pieza: 'eleccion',
+    forma: 'caja',
+    en: [-5.4, SUELO, 5.6],
+    mide: [2.2, 0.25, 1.6],
+    material: 'papel',
+    turno: 0.7,
+    impresos: impreso('+64', 0.9),
+  },
+  {
+    id: 'eje-del-cambio',
+    pieza: 'eleccion',
+    forma: 'cilindro',
+    en: CAMBIO,
+    mide: [1.8, 0.7, 1.8],
+    material: 'cobre',
+    turno: 0.7,
+  },
+  {
+    id: 'camino-hasta-la-direccion',
+    pieza: 'eleccion',
+    forma: 'hilo',
+    en: [CAMBIO[0], SUELO + 0.4, CAMBIO[2] + 0.8],
+    hasta: [X_DE_LA_DIRECCION + 4.6, SUELO + 0.4, DELANTE - 0.6],
+    radio: 0.13,
+    arco: 1,
+    material: 'cobre',
+    turno: 0.7,
+  },
+];
 
-const HUECO = 3.2;
+const cambio = ({ via }: Momento): readonly Solido[] => [
+  ...VIAS,
+  {
+    id: 'aguja',
+    pieza: 'eleccion',
+    forma: 'hilo',
+    en: EJE,
+    hasta: finDe(via),
+    radio: 0.24,
+    arco: 0,
+    material: 'oro',
+    turno: 0.7,
+  },
+];
+
+const X_DE_LA_PRIMERA = 13.4;
+const ENTRE_TARJETAS = 3.7;
 const cola = ({ cola: tarjetas }: Momento): readonly Solido[] =>
   tarjetas.map(({ texto, sobra = false }, i): Solido => ({
     id: `tarjeta-${String(i)}`,
     pieza: 'cola',
     forma: 'caja',
-    en: [12.4 - i * HUECO, SUELO + (sobra ? 0.5 : 0.1), DELANTE],
-    mide: [2.8, 0.14, 2.2],
-    giro: [sobra ? 16 : 0, 0, 0],
+    en: [X_DE_LA_PRIMERA - i * ENTRE_TARJETAS, SUELO, DELANTE + (sobra ? 0.9 : 0)],
+    mide: [3.4, 0.16, 3],
+    giro: [0, sobra ? (i % 2 === 0 ? 7 : -6) : 0, 0],
     material: 'papel',
-    tono: sobra ? -0.6 : 0.3,
-    aparte: [0, 1.2 + 0.2 * i, 1.5],
+    tono: sobra ? -0.7 : 0.3,
+    aparte: [0, 0.8, 0],
     turno: 0.8,
-    impresos: impreso(texto, 0.9),
+    impresos: impreso(texto, 1.05),
   }));
 
+const X_DE_LA_UNIDAD = 20;
 const COMPROBACION: readonly Solido[] = [
   {
     id: 'unidad-de-saltos',
     pieza: 'comprobacion',
     forma: 'caja',
-    en: [19, SUELO, DELANTE - 0.5],
-    mide: [4.6, 1.6, 4.6],
+    en: [X_DE_LA_UNIDAD, SUELO, DELANTE],
+    mide: [6.4, 1.2, 4.6],
     material: 'silicio',
     tono: 0.6,
-    aparte: [2, 1, 1],
+  },
+  {
+    id: 'pregunta-de-la-unidad',
+    pieza: 'comprobacion',
+    forma: 'caja',
+    en: [X_DE_LA_UNIDAD, SUELO + 1.2, DELANTE],
+    mide: [5.6, 0.1, 1.9],
+    material: 'papel',
+    aparte: [0, 1, 0],
     turno: 0.9,
-    impresos: [{ texto: '¿acertó?', en: [0, 0], cuerpo: 0.9, letra: 'interfaz', tinta: 'claro' }],
+    impresos: [{ texto: '¿acertó?', en: [0, 0], cuerpo: 1.1, letra: 'interfaz' }],
   },
   {
     id: 'aviso-de-la-unidad',
     pieza: 'comprobacion',
     forma: 'hilo',
-    en: [19, SUELO + 1.7, DELANTE - 2],
-    hasta: [4.6, SUELO + 1.2, -2.2],
-    radio: 0.06,
-    arco: 5,
+    en: [X_DE_LA_UNIDAD - 1.6, SUELO + 1.2, DELANTE - 2.1],
+    hasta: [6.1, SUELO + 0.3, 0.6],
+    radio: 0.08,
+    arco: 4.5,
     material: 'estaño',
     turno: 0.9,
   },
@@ -429,7 +482,7 @@ export const momentoDe = ({ recorrido, paso }: Estado): Momento => PASOS[recorri
 function luces({ recorrido, paso }: Estado): ReadonlyMap<string, number> {
   const pasos = lamina.recorridos.find(({ id }) => id === recorrido)?.pasos ?? [];
   const vistos = paso === null ? [] : pasos.slice(0, paso + 1);
-  return new Map(vistos.map(({ pieza }, lugar) => [pieza, lugar === paso ? 1 : 0.2]));
+  return new Map(vistos.map(({ pieza }, lugar) => [pieza, lugar === paso ? 1 : 0.1]));
 }
 
 export function montaje(estado: Estado): Montaje {
@@ -453,7 +506,7 @@ export function montaje(estado: Estado): Montaje {
   ];
   return {
     metros: 0.01,
-    pose: { mira: [0, 0.5, 1], distancia: 66, grados: -14, altura: 46 },
+    pose: { mira: [0, 0.5, 2.5], distancia: 92, grados: -10, altura: 50 },
     solidos: solidos.map(conLuz),
   };
 }

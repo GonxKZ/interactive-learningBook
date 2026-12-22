@@ -5,7 +5,8 @@ import type { Estado } from '../../contenido/laminas/lam-predictor-de-saltos/mon
 import { indexarAnatomia } from '#dominio/anatomia/anatomia.ts';
 import { defectosDeAnatomia } from '#dominio/anatomia/defectos.ts';
 import { PREDICTORES } from '#dominio/instrumentos/ins-predictores-en-carrera/predictores.ts';
-import type { Solido } from '#dominio/montaje/montaje.ts';
+import { camaraDe, proyectar } from '#dominio/montaje/camara.ts';
+import type { Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 const RECORRIDOS = ['un-salto-conocido', 'una-llamada-y-su-vuelta', 'un-fallo'] as const;
 const pasosDe = (recorrido: Estado['recorrido']) =>
@@ -16,10 +17,25 @@ const TODOS: readonly Estado[] = [
 ];
 const solido = (estado: Estado, id: string): Solido | undefined =>
   montaje(estado).solidos.find((candidato) => candidato.id === id);
-const lleno = (estado: Estado, numero: number): number | undefined => {
-  const vaso = solido(estado, `contador-${String(numero)}`);
-  return vaso?.forma === 'vaso' ? vaso.lleno : undefined;
-};
+/** Cuántas monedas hay en un contador: es lo que vale. */
+const monedas = (estado: Estado, numero: number): number =>
+  montaje(estado).solidos.filter(({ id }) => id.startsWith(`moneda-${String(numero)}-`)).length;
+
+/** Las esquinas de lo que ocupa un sólido, desde su primera copia hasta la última, cerrado o con la lámina abierta. */
+function esquinas(solido: Solido, abierta: boolean): readonly V3[] {
+  const [dx, dy, dz] = abierta && solido.aparte !== undefined ? solido.aparte : [0, 0, 0];
+  const [x, y, z] = [solido.en[0] + dx, solido.en[1] + dy, solido.en[2] + dz];
+  if (!('mide' in solido)) return [[x, y, z]];
+  const [ancho, alto, fondo] = solido.mide;
+  const cuantas = solido.copias?.cuantas ?? [1, 1, 1];
+  const paso = solido.copias?.paso ?? [0, 0, 0];
+  const hasta = (eje: 0 | 1 | 2): number => (cuantas[eje] - 1) * paso[eje];
+  return [x - ancho / 2, x + ancho / 2 + hasta(0)].flatMap((a) =>
+    [y, y + alto + hasta(1)].flatMap((b) =>
+      [z - fondo / 2, z + fondo / 2 + hasta(2)].map((c): V3 => [a, b, c]),
+    ),
+  );
+}
 
 describe('la lámina', () => {
   it('no tiene piezas sueltas ni relaciones rotas', () => {
@@ -38,6 +54,21 @@ describe('el montaje', () => {
     expect(new Set(ids).size).toBe(ids.length);
     const { pieza: buscar } = indexarAnatomia(lamina);
     for (const { pieza } of solidos) if (pieza !== undefined) expect(buscar(pieza)).not.toBeNull();
+  });
+
+  it.each(TODOS)('en %j cabe entera en el marco más estrecho, cerrada y abierta', (estado) => {
+    const { pose, solidos } = montaje(estado);
+    // En un marco más estrecho que 4:3 la cámara abre el campo, y en uno más ancho sobra sitio. Al levantarse del
+    // papel, el motor acerca la lámina un 5 % (`situar`, en src/ui/motor/motor.ts).
+    const cerca = { ...pose, distancia: pose.distancia * 0.95 };
+    const camara = camaraDe(cerca, { ancho: 1200, alto: 900 });
+    const seSale = (solido: Solido, abierta: boolean): boolean =>
+      esquinas(solido, abierta).some((esquina) => {
+        const { x, y } = proyectar(camara, esquina);
+        return Math.min(x, y) < 0 || Math.max(x, y) > 1;
+      });
+    for (const abierta of [false, true])
+      expect(solidos.filter((solido) => seSale(solido, abierta)).map(({ id }) => id)).toEqual([]);
   });
 
   it.each(TODOS)('en %j se ven todas las piezas', (estado) => {
@@ -74,7 +105,7 @@ describe('el montaje', () => {
       historia = [...historia.slice(1), tomado];
     }
     for (let numero = 96; numero < 112; numero++)
-      expect(lleno(INICIAL, numero)).toBeCloseTo(((tabla.get(numero) ?? alEmpezar)[0] ?? 0) / 3);
+      expect(monedas(INICIAL, numero)).toBe((tabla.get(numero) ?? alEmpezar)[0]);
   });
 });
 
@@ -91,8 +122,8 @@ describe('un fallo', () => {
   });
 
   it('baja el contador una vez, y sigue apostando que sí', () => {
-    expect(lleno(en(3), 111)).toBe(1);
-    expect(lleno(en(4), 111)).toBeCloseTo(2 / 3);
+    expect(monedas(en(3), 111)).toBe(3);
+    expect(monedas(en(4), 111)).toBe(2);
   });
 
   it('acaba buscando en la instrucción de debajo', () => {
@@ -102,8 +133,8 @@ describe('un fallo', () => {
 
 it('una llamada apila su vuelta, y el `ret` la saca', () => {
   const alto = (paso: number): number =>
-    montaje({ recorrido: 'una-llamada-y-su-vuelta', paso }).solidos.filter(
-      ({ id }) => id.startsWith('vuelta-') && id !== 'vuelta-a-la-direccion',
+    montaje({ recorrido: 'una-llamada-y-su-vuelta', paso }).solidos.filter(({ id }) =>
+      id.startsWith('vuelta-'),
     ).length;
   expect([0, 1, 3, 4, 5].map(alto)).toEqual([3, 4, 4, 3, 3]);
 });

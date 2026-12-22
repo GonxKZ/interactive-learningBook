@@ -1,0 +1,230 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`cada línea en cada lenguaje > con dueños compartidos y punteros débiles 1`] = `
+"c
+{
+struct Nodo *a = nuevo("a");
+struct Nodo *b = a;
+struct Nodo *w = a;
+struct Nodo *v = w;
+a->izq = b;
+a->der = b;
+a->der = w;
+b = a;
+struct Nodo *r = b;
+struct Nodo *s = r;
+r = s;
+usar(b);
+usar(w);
+usar(r);
+usar(b->izq);
+usar(b->der);
+b->izq = NULL;
+b->der = NULL;
+w = NULL;
+b = NULL;
+b = nuevo("n");
+·
+free(s);
+free(s->izq);
+}
+
+cpp
+{
+auto a = std::make_shared<Nodo>("a");
+auto b = a;
+std::weak_ptr<Nodo> w = a;
+auto v = w;
+a->izq = b;
+a->der = b;
+a->der = w;
+b = std::move(a);
+Nodo *r = b.get();
+Nodo *s = r;
+r = s;
+usar(b.get());
+usar(w.lock().get());
+usar(r);
+usar(b->izq.get());
+usar(b->der.lock().get());
+b->izq.reset();
+b->der.reset();
+w.reset();
+b.reset();
+b = std::make_shared<Nodo>("n");
+·
+·
+·
+}
+
+java
+{
+Nodo a = new Nodo("a");
+Nodo b = a;
+var w = new WeakReference<>(a);
+var v = w;
+a.izq = b;
+a.der = new WeakReference<>(b);
+a.der = w;
+b = a;
+Nodo r = b;
+Nodo s = r;
+r = s;
+usar(b);
+usar(w);
+usar(r);
+usar(b.izq);
+usar(b.der);
+b.izq = null;
+b.der = null;
+w = null;
+b = null;
+b = new Nodo("n");
+System.gc();
+·
+·
+}
+
+python
+·
+a = Nodo("a")
+b = a
+w = weakref.ref(a)
+v = w
+a.izq = b
+a.der = weakref.ref(b)
+a.der = w
+b = a
+r = b
+s = r
+r = s
+usar(b)
+usar(w)
+usar(r)
+usar(b.izq)
+usar(b.der)
+b.izq = None
+b.der = None
+w = None
+b = None
+b = Nodo("n")
+gc.collect()
+·
+·
+del a, b, w, v, r, s
+
+rust
+{
+let a = Rc::new(Nodo::nuevo("a"));
+let mut b = Rc::clone(&a);
+let w = Rc::downgrade(&a);
+let v = Weak::clone(&w);
+a.izq.replace(Some(Rc::clone(&b)));
+a.der.replace(Rc::downgrade(&b));
+a.der.replace(Weak::clone(&w));
+b = a;
+let mut r: &Nodo = &b;
+let s: &Nodo = r;
+r = s;
+usar(&b);
+if let Some(n) = w.upgrade() { usar(&n); }
+usar(r);
+if let Some(n) = &*b.izq.borrow() { usar(n); }
+if let Some(n) = b.der.borrow().upgrade() { usar(&n); }
+drop(b.izq.take());
+drop(b.der.take());
+drop(w);
+drop(b);
+b = Rc::new(Nodo::nuevo("n"));
+·
+·
+·
+}"
+`;
+
+exports[`cada línea en cada lenguaje > con dueños únicos 1`] = `
+"c
+struct Nodo *a = nuevo("a");
+struct Nodo *b = nuevo("b");
+a->izq = b;
+struct Nodo *c = a;
+a = nuevo("d");
+usar(c);
+usar(c->izq);
+struct Nodo *r = c;
+c->izq = NULL;
+c = NULL;
+
+cpp
+auto a = std::make_unique<Nodo>("a");
+auto b = std::make_unique<Nodo>("b");
+a->izq = std::move(b);
+auto c = std::move(a);
+a = std::make_unique<Nodo>("d");
+usar(c.get());
+usar(c->izq.get());
+Nodo *r = c.get();
+c->izq.reset();
+c.reset();
+
+java
+Nodo a = new Nodo("a");
+Nodo b = new Nodo("b");
+a.izq = b;
+Nodo c = a;
+a = new Nodo("d");
+usar(c);
+usar(c.izq);
+Nodo r = c;
+c.izq = null;
+c = null;
+
+python
+a = Nodo("a")
+b = Nodo("b")
+a.izq = b
+c = a
+a = Nodo("d")
+usar(c)
+usar(c.izq)
+r = c
+c.izq = None
+c = None
+
+rust
+let mut a = Box::new(Nodo::nuevo("a"));
+let b = Box::new(Nodo::nuevo("b"));
+a.izq.replace(Some(b));
+let c = a;
+a = Box::new(Nodo::nuevo("d"));
+usar(&c);
+if let Some(n) = &*c.izq.borrow() { usar(n); }
+let r: &Nodo = &c;
+drop(c.izq.take());
+drop(c);"
+`;
+
+exports[`cada línea en cada lenguaje > cómo se piden un tamaño, un archivo y un bloque de control aparte 1`] = `
+[
+  [
+    "struct Nodo *f = nuevo_con_archivo("a", abrir());",
+    "struct Nodo *g = nuevo_de("g", 9);",
+  ],
+  [
+    "auto f = std::make_unique<Nodo>("a", abrir());",
+    "auto g = std::shared_ptr<Nodo>(new Nodo("g", 9));",
+  ],
+  [
+    "Nodo f = new Nodo("a", abrir());",
+    "Nodo g = new Nodo("g", 9);",
+  ],
+  [
+    "f = Nodo("a", abrir())",
+    "g = Nodo("g", 9)",
+  ],
+  [
+    "let f = Box::new(Nodo::con_archivo("a", abrir()));",
+    "let g = Rc::new(Nodo::de_tamano("g", 9));",
+  ],
+]
+`;

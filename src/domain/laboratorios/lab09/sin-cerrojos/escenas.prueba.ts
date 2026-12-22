@@ -123,9 +123,12 @@ describe('las preguntas', () => {
       ({ configuracion }: (typeof escenas)[number]): Partial<(typeof escenas)[number]> => ({
         configuracion: { ...configuracion, recuperacion },
       });
-    expect(responder('leer-lo-borrado', con('peligro')).opcion).toBe(
-      'No, si lo ha leído es que estaba en la pila',
-    );
+    // Anotar y comprobar son pasos de más, y la historia se alarga.
+    const anotando = (escena: (typeof escenas)[number]): Partial<(typeof escenas)[number]> => ({
+      ...con('peligro')(escena),
+      horizonte: 40,
+    });
+    expect(responder('leer-lo-borrado', anotando).opcion).toBe('No, si lo ha leído es que estaba en la pila');
     expect(responder('todo-parece-igual', con('contador')).opcion).toBe('Sí, falla y vuelve a empezar');
     const alReves = ({ configuracion }: (typeof escenas)[number]): Partial<(typeof escenas)[number]> => ({
       configuracion: { ...configuracion, turnos: [{ hilo: 2, acabadas: 1 }] },

@@ -1,6 +1,6 @@
 /**
- * Mide el índice de nombres con un libro del tamaño del terminado: cuánto pesa el archivo que descarga el
- * navegador, cuánto se tarda en prepararlo y cuánto cuesta cada pulsación.
+ * Mide el índice de nombres con un libro del tamaño del terminado: cuánto pesa cada parte de las que descarga
+ * el navegador, cuánto se tarda en poder buscar con las que han llegado y cuánto cuesta cada pulsación.
  *
  * Las pulsaciones imitan a quien escribe: nombres del propio índice tecleados letra a letra, y algunos con
  * una errata. Antes de medir se calienta el motor con unas consultas, como hará el buscador al cargar.
@@ -9,8 +9,9 @@
  */
 import { performance } from 'node:perf_hooks';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
-import { codificarNombrados, decodificarNombrados } from '#aplicacion/busqueda/formato.ts';
-import { prepararMotor } from '#aplicacion/busqueda/motor.ts';
+import { escribirIndice, leerIndice, parteDe } from '#aplicacion/busqueda/formato.ts';
+import type { ParteDelIndice } from '#aplicacion/busqueda/formato.ts';
+import { crearMotor } from '#aplicacion/busqueda/motor.ts';
 import { nombrarLibro } from '#aplicacion/busqueda/nombrados.ts';
 import type { Nombrado } from '#aplicacion/busqueda/nombrados.ts';
 import { claseDe } from '#dominio/conexiones/conexiones.ts';
@@ -24,9 +25,10 @@ const CON_ERRATA = 40;
 
 const kb = (bytes: number): string => `${(bytes / 1024).toFixed(1)} KB`;
 const ms = (tiempo: number): string => `${tiempo.toFixed(1)} ms`;
-const comprimido = (texto: string): { gzip: number; brotli: number } => {
-  const bytes = Buffer.from(texto);
+const pesar = ({ texto, numeros }: ParteDelIndice) => {
+  const bytes = Buffer.concat([Buffer.from(texto), numeros]);
   return {
+    crudo: bytes.length,
     gzip: gzipSync(bytes, { level: 9 }).length,
     brotli: brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length,
   };
@@ -73,39 +75,40 @@ function textosQueSeTeclean(nombrados: readonly Nombrado[]): readonly string[] {
 
 const { libro, escenas } = libroSintetico(undefined, semilla);
 const [nombrados, alNombrar] = cronometrar(() => nombrarLibro(libro, escenas));
-const [archivo, alEscribir] = cronometrar(() => codificarNombrados(nombrados));
-const { gzip, brotli } = comprimido(archivo);
+const [partes, alEscribir] = cronometrar(() => escribirIndice(nombrados));
 
 console.log(`Libro sintético del tamaño del terminado (semilla ${semilla})`);
 console.log(`  cosas con nombre: ${nombrados.length}`);
 console.log(`  al construir el sitio: nombrar ${ms(alNombrar)}, escribir el índice ${ms(alEscribir)}`);
-console.log(
-  `  índice: ${kb(Buffer.byteLength(archivo))} sin comprimir, ${kb(gzip)} gzip, ${kb(brotli)} brotli`,
-);
-
-const porClase = new Map<string, Nombrado[]>();
-for (const nombrado of nombrados) {
-  const clase = claseDe(nombrado.elemento);
-  porClase.set(clase, [...(porClase.get(clase) ?? []), nombrado]);
-}
-const pesos = [...porClase].map(([clase, suyos]) => {
-  const sinReferencias = suyos.map((suyo) => ({ ...suyo, explica: [] }));
-  return [clase, suyos.length, comprimido(codificarNombrados(sinReferencias)).gzip] as const;
+const total = { crudo: 0, gzip: 0, brotli: 0 };
+partes.forEach((parte, cual) => {
+  const { crudo, gzip, brotli } = pesar(parte);
+  total.crudo += crudo;
+  total.gzip += gzip;
+  total.brotli += brotli;
+  const suyas = nombrados.filter(({ elemento }) => parteDe(claseDe(elemento)) === cual).length;
+  console.log(
+    `  parte ${cual + 1}: ${suyas} entradas, ${kb(crudo)} sin comprimir, ${kb(gzip)} gzip, ${kb(brotli)} brotli · llevamos ${kb(total.brotli)}`,
+  );
 });
-console.log('  lo que más pesa (gzip de cada clase por separado):');
-for (const [clase, cuantos, bytes] of pesos.sort((una, otra) => otra[2] - una[2]).slice(0, 6)) {
-  console.log(`    ${clase.padEnd(12)} ${String(cuantos).padStart(6)} · ${kb(bytes)}`);
-}
+console.log(`  entero: ${kb(total.crudo)} sin comprimir, ${kb(total.gzip)} gzip, ${kb(total.brotli)} brotli`);
 
-// Lo que hará el navegador: leer el archivo, preparar el motor y contestar.
+// Lo que hará el navegador, con el motor de JavaScript recién arrancado: leer lo que llega, preparar el
+// buscador y contestar. Cada parte que llega se junta con las anteriores y se prepara todo de nuevo.
 const textos = textosQueSeTeclean(nombrados);
 recoger();
 const memoriaAntes = process.memoryUsage().heapUsed;
-const [leidos, alLeer] = cronometrar(() => decodificarNombrados(archivo));
-const [motor, alPreparar] = cronometrar(() => prepararMotor(leidos));
+for (let cuantas = 1; cuantas < partes.length; cuantas += 1) {
+  const [, alPreparar] = cronometrar(() => crearMotor(leerIndice(partes.slice(0, cuantas))));
+  console.log(`  buscar con ${cuantas} de ${partes.length} partes: listo en ${ms(alPreparar)}`);
+}
+const [leidos, alLeer] = cronometrar(() => leerIndice(partes));
+const [motor, alPreparar] = cronometrar(() => crearMotor(leidos));
 recoger();
-const memoria = process.memoryUsage().heapUsed - memoriaAntes;
-console.log(`  en el navegador: leer ${ms(alLeer)}, preparar ${ms(alPreparar)}, memoria ${kb(memoria)}`);
+const { heapUsed, arrayBuffers } = process.memoryUsage();
+console.log(
+  `  buscar con todo: leer ${ms(alLeer)}, preparar ${ms(alPreparar)}, memoria ${kb(heapUsed - memoriaAntes + arrayBuffers)}`,
+);
 
 for (const texto of textos.slice(0, 30)) motor.buscar({ texto, clases: [], maximo: 50 });
 const tiempos: (readonly [number, string])[] = [];

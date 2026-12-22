@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { libroDePrueba } from '../../../pruebas/editorial/libro.ts';
-import { apariciones, posicionDe, responsableDe } from './consultas.ts';
+import { apariciones, nombrador, posicionDe, responsableDe } from './consultas.ts';
 
 const { plan } = libroDePrueba.contenido;
 
@@ -17,6 +17,19 @@ describe('quién se encarga de cada cosa', () => {
     expect(posicionDe(plan, 'objetos-y-valores')).toBe(3);
     expect(posicionDe(plan, 'lisp')).toBe(6);
     expect(posicionDe(plan, 'no-existe')).toBeNull();
+  });
+});
+
+describe('cómo se llama un término', () => {
+  const nombrar = nombrador(libroDePrueba);
+
+  it('por su ficha y, si aún no la tiene, por su identificador', () => {
+    expect(nombrar('vida-util')).toBe('vida útil');
+    expect(nombrar('marco-de-llamada')).toBe('marco de llamada');
+  });
+
+  it('uno que ningún capítulo se compromete a construir es un error', () => {
+    expect(() => nombrar('nadie')).toThrow('Los datos enlazan con «nadie», que no es ningún término.');
   });
 });
 

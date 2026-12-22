@@ -45,8 +45,8 @@
   /* — Llamadas a las fuentes ———————————————————————————————————————————— */
   .ed-f {
     position: relative;
-    margin-inline-start: 0.25em;
-    padding-inline: 0.3em;
+    margin-inline-start: 0.12em;
+    padding-inline: 0.06em;
     color: var(--acento);
     font-family: var(--letra-interfaz);
     font-variant-numeric: tabular-nums;
@@ -57,7 +57,7 @@
   .ed-f::after {
     content: '';
     position: absolute;
-    inset: -0.55em -0.05em -0.2em;
+    inset: -0.55em -0.35em -0.2em;
   }
   .ed-f sup,
   .ed-f-coma {
@@ -218,6 +218,12 @@
     border-inline-start: var(--trazo-firme) solid var(--linea-firme);
     border-radius: 0 var(--radio) var(--radio) 0;
   }
+  .ed-nota > p {
+    margin-block: 0;
+  }
+  .ed-nota > * + p {
+    margin-block-start: var(--e2);
+  }
   .ed-nota > :first-child {
     margin-block-start: 0;
   }
@@ -225,9 +231,26 @@
     margin-block-end: 0;
   }
   .ed-nota-titulo {
-    margin: 0 0 var(--e2);
     color: var(--tinta-secundaria);
     font: 600 var(--cuerpo-interfaz) / var(--interlinea-interfaz) var(--letra-interfaz);
+  }
+  /* Al margen, una nota es texto pequeño con una raya encima. No necesita caja. */
+  @container lectura (min-width: 57rem) {
+    .ed-nota[data-hueco='margen'] {
+      margin-block: 0 var(--e5);
+      padding: var(--e2) 0 0;
+      color: var(--tinta-secundaria);
+      font-size: 0.82em;
+      line-height: 1.5;
+      hyphens: auto;
+      background: none;
+      border-inline-start: 0;
+      border-block-start: var(--trazo) solid var(--linea-firme);
+      border-radius: 0;
+    }
+    .ed-nota[data-hueco='margen'] > .ed-nota-titulo {
+      color: var(--tinta);
+    }
   }
 
   /* — El visor ——————————————————————————————————————————————————————————— */
@@ -615,8 +638,8 @@
     align-items: baseline;
     box-sizing: border-box;
     width: 100%;
-    min-height: 2.75rem;
-    padding: var(--e2) var(--e3);
+    /* Una línea y su relleno miden 44 px, lo que pide un dedo, con el texto centrado. */
+    padding: calc((2.75rem - 1lh) / 2 - var(--trazo)) var(--e3);
     color: var(--tinta);
     font: var(--cuerpo-interfaz) / 1.45 var(--letra-interfaz);
     text-align: start;
@@ -745,6 +768,10 @@
     overscroll-behavior-x: contain;
     border: var(--trazo) solid var(--linea);
     border-radius: var(--radio);
+  }
+  /* Aquí la tabla ya tiene marco: el que lleva cualquier tabla del texto sobra. */
+  .ed-comparativa .tabla {
+    display: contents;
   }
   .ed-comparativa table {
     min-width: 100%;
@@ -966,6 +993,15 @@
   :is(.ed-comparativa-marco, .ed-comparativa-orden, .ed-comparativa-diferencias):focus-visible {
     outline: var(--trazo-firme) solid var(--acento);
     outline-offset: 2px;
+  }
+
+  /* — Lo que falta por arreglar en un borrador. Nunca se publica —————————————————— */
+  .ed-borrador {
+    padding: var(--e4);
+    border: var(--trazo-firme) dashed var(--acento);
+    background: var(--acento-tenue);
+    font: var(--cuerpo-nota) / 1.5 var(--letra-codigo);
+    white-space: pre-wrap;
   }
 
   /* — Lo que solo existe al imprimir ————————————————————————————————————— */

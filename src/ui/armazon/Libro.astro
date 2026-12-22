@@ -1,0 +1,94 @@
+---
+/**
+ * El libro abierto: la mesa, las tapas del color de su volumen, las hojas con su lomo y su canto, las uñas
+ * de los ocho volúmenes y el texto compuesto en páginas. Lo que en una web sería la barra del sitio, aquí es
+ * la cabecera de cada página.
+ *
+ * El HTML es una sola tira de texto, en orden, para quien lo oye o lo busca. Las cabeceras, los números y
+ * las notas al pie que se repiten en cada página los pone `libro.ts`, y para esos lectores no existen.
+ */
+import { direccionDeVolumen, ROMANOS } from '#aplicacion/lectura/volumenes.ts';
+import { VOLUMENES } from '#dominio/compartido/identificadores.ts';
+import type { NumeroDeVolumen } from '#dominio/compartido/identificadores.ts';
+
+interface Props {
+  /** El volumen abierto. Las uñas de los anteriores quedan a la izquierda. */
+  readonly volumen?: NumeroDeVolumen;
+  /** Qué parte del libro queda atrás, de 0 a 1: es el grosor de las hojas de cada lado. */
+  readonly leido: number;
+  /** Lo que dice la cabecera de la página izquierda y la de la derecha. */
+  readonly cabeceras: readonly [izquierda: string, derecha: string];
+  /** A dónde se llega pasando la última página, y la primera hacia atrás. */
+  readonly siguiente?: string | null;
+  readonly anterior?: string | null;
+}
+
+const { volumen, leido, cabeceras, siguiente = null, anterior = null } = Astro.props;
+const raiz = import.meta.env.BASE_URL;
+const LADOS = ['izquierda', 'derecha'] as const;
+---
+
+<div
+  class="libro"
+  data-libro
+  data-siguiente={siguiente}
+  data-anterior={anterior}
+  style={`--leido: ${leido.toFixed(4)}`}
+>
+  <div class="tapas" aria-hidden="true"></div>
+  {LADOS.map((lado) => (
+    <div class="canto" data-lado={lado} aria-hidden="true" />
+  ))}
+  <div class="hojas">
+    <main id="texto" class="paginas prosa" tabindex="-1">
+      <slot />
+    </main>
+    {LADOS.map((lado, i) => (
+      <div class="adorno" data-lado={lado} aria-hidden="true">
+        <div class="adorno__cabecera">
+          <span>{cabeceras[i]}</span>
+          <b />
+        </div>
+      </div>
+    ))}
+    <div class="lomo" aria-hidden="true"></div>
+    <button
+      type="button"
+      class="agarre"
+      data-paso="anterior"
+      data-solo-js
+      aria-label="Página anterior"
+    ></button>
+    <button
+      type="button"
+      class="agarre"
+      data-paso="siguiente"
+      data-solo-js
+      aria-label="Página siguiente"
+    ></button>
+  </div>
+  <nav aria-label="Volúmenes">
+    <ul class="unas">
+      {VOLUMENES.map((numero) => (
+        <li>
+          <a
+            href={direccionDeVolumen(numero, raiz)}
+            data-volumen={numero}
+            data-pasado={volumen !== undefined && numero < volumen ? '' : undefined}
+            aria-current={numero === volumen ? 'true' : undefined}
+            aria-label={`Volumen ${ROMANOS[numero]}`}
+            style={`--orden: ${numero}`}
+          >
+            {ROMANOS[numero]}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</div>
+
+<script>
+  import { abrirLibro } from './libro.ts';
+  const libro = document.querySelector<HTMLElement>('[data-libro]');
+  if (libro !== null) abrirLibro(libro);
+</script>

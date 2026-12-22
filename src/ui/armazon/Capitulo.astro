@@ -1,7 +1,7 @@
 ---
 /**
- * La página de un capítulo: el índice de sus apartados, la apertura con su pregunta, el texto con su
- * margen y los capítulos vecinos.
+ * Un capítulo en su libro: la portadilla en la primera página, el texto compuesto en las siguientes y, al
+ * final, a qué capítulo se pasa.
  */
 import type { MarkdownHeading } from 'astro';
 import katexAms from 'katex/dist/fonts/KaTeX_AMS-Regular.woff2?url';
@@ -14,15 +14,12 @@ import katexTamano1 from 'katex/dist/fonts/KaTeX_Size1-Regular.woff2?url';
 import katexTamano2 from 'katex/dist/fonts/KaTeX_Size2-Regular.woff2?url';
 import { direccionDe } from '#aplicacion/direcciones.ts';
 import type { FichaDeCapitulo, Vecino } from '#aplicacion/lectura/capitulo.ts';
-import { ROMANOS } from '#aplicacion/lectura/volumenes.ts';
-import huecos from '#ui/estilo/huecos.css?inline';
-import prosa from '#ui/estilo/prosa.css?inline';
-import capitulo from './capitulo.css?inline';
+import { direccionDeVolumen, ROMANOS } from '#aplicacion/lectura/volumenes.ts';
 import Documento from './Documento.astro';
 import { letrasDeKatex } from './formulas.ts';
 import type { LetraDeKatex } from './formulas.ts';
+import Libro from './Libro.astro';
 import Otros from './Otros.astro';
-import Vecinos from './Vecinos.astro';
 
 interface Props {
   readonly ficha: FichaDeCapitulo;
@@ -45,12 +42,11 @@ const { ficha, apartados } = Astro.props;
 const texto = await Astro.slots.render('default');
 const letras = letrasDeKatex(texto).map((letra) => KATEX[letra]);
 
-const vecindad = (cual: string, vecino: Vecino | null) =>
-  vecino && {
-    rotulo: `${cual} · ${vecino.etiqueta}`,
-    titulo: vecino.titulo,
-    href: vecino.escrito ? direccionDe(`capitulo:${vecino.id}`, import.meta.env.BASE_URL) : null,
-  };
+const raiz = import.meta.env.BASE_URL;
+const irA = (vecino: Vecino | null) =>
+  vecino?.escrito === true ? direccionDe(`capitulo:${vecino.id}`, raiz) : null;
+const { volumen, numeracion, siguiente } = ficha;
+const nombreDeVolumen = [`Volumen ${ROMANOS[volumen.numero]}`, volumen.nombre].filter(Boolean).join('. ');
 
 /** Cada apartado con los que cuelgan de él. */
 const indice = apartados.flatMap((apartado, lugar) => {
@@ -64,61 +60,79 @@ const indice = apartados.flatMap((apartado, lugar) => {
 <Documento
   titulo={ficha.titulo}
   descripcion={ficha.pregunta}
-  volumen={ficha.volumen}
+  volumen={volumen}
   capitulo={ficha.id}
-  estilos={[huecos, prosa, capitulo]}
   letras={letras}
-  saltar="Ir al texto"
 >
-  <div class="pagina">
-    {indice.length > 0 && (
-      <nav class="indice" aria-label="En este capítulo">
-        <details>
-          <summary>En este capítulo</summary>
-          <ol>
-            {indice.map(({ slug, text, dentro }) => (
-              <li>
-                <a href={`#${slug}`}>{text}</a>
-                {dentro.length > 0 && (
-                  <ol>
-                    {dentro.map((apartado) => (
-                      <li>
-                        <a href={`#${apartado.slug}`}>{apartado.text}</a>
-                      </li>
-                    ))}
-                  </ol>
-                )}
-              </li>
-            ))}
-          </ol>
-        </details>
-      </nav>
-    )}
-    <main id="texto" class="lectura" tabindex="-1">
-      <article class="prosa" data-huecos>
-        <header class="apertura" data-hueco="ancho">
-          <p class="numero">
-            <span data-trama aria-hidden="true"></span>
-            {ficha.numeracion.etiqueta === ''
-              ? `Volumen ${ROMANOS[ficha.volumen.numero]}`
-              : `Capítulo\u00a0${ficha.numeracion.etiqueta}`}
-          </p>
-          <h1>{ficha.titulo}</h1>
-          {ficha.pregunta !== '' && <p class="pregunta">{ficha.pregunta}</p>}
-          <Otros
-            clase="antes"
-            entrada="Si llegas directamente aquí, conviene leer antes"
-            capitulos={ficha.prerrequisitos}
-          />
-        </header>
-        <Fragment set:html={texto} />
-      </article>
-      <Otros clase="junto" entrada="Se lee bien junto a" capitulos={ficha.dialogaCon} />
-      <Vecinos
-        etiqueta="Capítulos vecinos"
-        anterior={vecindad('Anterior', ficha.anterior)}
-        siguiente={vecindad('Siguiente', ficha.siguiente)}
+  <Libro
+    volumen={volumen.numero}
+    leido={ficha.leido}
+    cabeceras={[nombreDeVolumen, ficha.titulo]}
+    siguiente={irA(siguiente)}
+    anterior={irA(ficha.anterior)}
+  >
+    <header class="portadilla">
+      <p class="portadilla__volumen">
+        <a href={direccionDeVolumen(volumen.numero, raiz)}>{nombreDeVolumen}</a>
+      </p>
+      <div class="portadilla__trama" data-trama aria-hidden="true"></div>
+      {numeracion.numero > 0 && (
+        <p class="portadilla__numero">
+          <span class="solo-lectores">Capítulo </span>
+          {numeracion.numero}
+        </p>
+      )}
+      <h1>{ficha.titulo}</h1>
+      {ficha.pregunta !== '' && <p class="portadilla__pregunta">{ficha.pregunta}</p>}
+      <Otros
+        clase="portadilla__antes"
+        entrada="Si llegas directamente aquí, conviene leer antes"
+        capitulos={ficha.prerrequisitos}
       />
-    </main>
-  </div>
+    </header>
+    {(ficha.promesa !== '' || indice.length > 1) && (
+      <section class="guion" aria-label="Qué hay en este capítulo">
+        {ficha.promesa !== '' && <p class="guion__promesa">{ficha.promesa}</p>}
+        {indice.length > 1 && (
+          <nav class="portadilla__indice" aria-label="En este capítulo">
+            <ol>
+              {indice.map(({ slug, text, dentro }) => (
+                <li>
+                  <a href={`#${slug}`}>
+                    {text}
+                    <b data-pagina-de={slug} />
+                  </a>
+                  {dentro.length > 0 && (
+                    <ol>
+                      {dentro.map((apartado) => (
+                        <li>
+                          <a href={`#${apartado.slug}`}>
+                            {apartado.text}
+                            <b data-pagina-de={apartado.slug} />
+                          </a>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
+      </section>
+    )}
+    <Fragment set:html={texto} />
+    {(siguiente !== null || ficha.dialogaCon.length > 0) && (
+      <footer class="cierre">
+        <Otros clase="junto" entrada="Se lee bien junto a" capitulos={ficha.dialogaCon} />
+        {siguiente !== null && (
+          <p class="sigue">
+            Sigue en el capítulo {siguiente.etiqueta},{' '}
+            {siguiente.escrito ? <a href={irA(siguiente)}>{siguiente.titulo}</a> : siguiente.titulo}
+            {siguiente.escrito ? '.' : ', todavía sin escribir.'}
+          </p>
+        )}
+      </footer>
+    )}
+  </Libro>
 </Documento>

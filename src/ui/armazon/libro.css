@@ -1,0 +1,548 @@
+/*
+ * El libro como objeto: la mesa, las tapas, las hojas abiertas con su lomo, el canto que mengua y las uñas
+ * de los ocho volúmenes. Todo sale de dos medidas, el ancho y el alto de una hoja, que salen de la ventana.
+ *
+ * El texto se compone en columnas del tamaño de una página (.paginas). Eso lo hace el navegador al
+ * maquetar, sin JavaScript, y por eso nada se mueve al cargar. Sin JavaScript se pasa de página deslizando.
+ */
+@layer armazon {
+  html,
+  body {
+    block-size: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    display: grid;
+    place-items: center;
+    background: radial-gradient(120% 90% at 50% 38%, var(--mesa-clara), var(--mesa)) var(--mesa);
+  }
+
+  .libro {
+    /* Una página cada vez, que ocupa el teléfono entero. */
+    --hojas: 1;
+    --ancho-hoja: calc(100vw - 6px);
+    --alto-hoja: 100svh;
+    --blanco: 1.375rem;
+    --cuerpo-prosa: 1.0625rem;
+    --renglon: round(down, calc(1.5 * var(--cuerpo-prosa)), 1px);
+    --arriba: 3.5rem;
+    /* Alto del texto: renglones enteros, para que los de una página caigan a la altura de los de la otra. */
+    --caja-alto: round(down, calc(var(--alto-hoja) - var(--arriba) - var(--pie)), var(--renglon));
+    /* Lo que se guarda abajo para las notas de la página, haya o no. */
+    --pie: calc(1.25rem + 5 * var(--renglon-nota));
+    --cuerpo-pie: max(0.75rem, calc(0.7 * var(--cuerpo-prosa)));
+    --renglon-nota: calc(1.36 * var(--cuerpo-pie));
+    --caja-ancho: calc(var(--ancho-hoja) - 2 * var(--blanco));
+    --ancho-prosa: var(--caja-ancho);
+    --canto-izquierdo: 0px;
+    --canto-derecho: 6px;
+
+    position: relative;
+    inline-size: calc(var(--hojas) * var(--ancho-hoja));
+    block-size: var(--alto-hoja);
+    margin-inline-end: 6px;
+    font-family: var(--letra-prosa);
+  }
+
+  /* Una tableta de pie: una página, con mesa alrededor. */
+  @media (min-width: 40rem) {
+    .libro {
+      --alto-hoja: round(down, calc(100svh - 2.75rem), 1px);
+      --ancho-hoja: round(down, min(100vw - 5rem, 0.8 * var(--alto-hoja)), 1px);
+      --blanco: round(down, calc(0.11 * var(--ancho-hoja)), 1px);
+      --cuerpo-prosa: clamp(1.0625rem, calc(var(--ancho-hoja) / 37), 1.75rem);
+      --arriba: round(down, calc(0.085 * var(--alto-hoja)), 1px);
+      --canto-derecho: calc(4px + 12px * (1 - var(--leido, 0)));
+
+      margin: 0;
+    }
+  }
+
+  /* El libro abierto: dos páginas. */
+  @media (min-width: 64rem) and (min-aspect-ratio: 6/5) {
+    .libro {
+      --hojas: 2;
+      --ancho-hoja: round(down, min(50vw - 3.75rem, 0.86 * var(--alto-hoja)), 1px);
+      --cuerpo-prosa: clamp(1rem, calc(var(--ancho-hoja) / 37), 1.75rem);
+      --canto-izquierdo: calc(3px + 13px * var(--leido, 0));
+      --canto-derecho: calc(3px + 13px * (1 - var(--leido, 0)));
+    }
+  }
+
+  /* — Tapas y canto ————————————————————————————————————————————————————— */
+  .tapas {
+    position: absolute;
+    inset: -7px calc(-9px - var(--canto-derecho)) -9px calc(-9px - var(--canto-izquierdo));
+    border-radius: 5px;
+    background:
+      linear-gradient(
+        90deg,
+        transparent calc(50% - 18px),
+        color-mix(in oklab, var(--sombra) 35%, transparent) calc(50% - 14px),
+        transparent calc(50% - 6px) calc(50% + 6px),
+        color-mix(in oklab, var(--sombra) 35%, transparent) calc(50% + 14px),
+        transparent calc(50% + 18px)
+      ),
+      color-mix(in oklab, var(--acento) 72%, var(--sombra));
+    box-shadow:
+      0 2px 3px color-mix(in oklab, var(--sombra) 35%, transparent),
+      0 34px 60px -24px color-mix(in oklab, var(--sombra) 65%, transparent);
+  }
+
+  .canto {
+    position: absolute;
+    inset-block: 2px -4px;
+    background: repeating-linear-gradient(90deg, var(--canto) 0 1px, var(--canto-hondo) 1px 2px);
+  }
+
+  .canto[data-lado='izquierda'] {
+    inset-inline-end: 100%;
+    inline-size: var(--canto-izquierdo);
+  }
+
+  .canto[data-lado='derecha'] {
+    inset-inline-start: 100%;
+    inline-size: var(--canto-derecho);
+  }
+
+  @media not ((min-width: 64rem) and (min-aspect-ratio: 6/5)) {
+    .tapas {
+      inset-inline-start: 0;
+      background: color-mix(in oklab, var(--acento) 72%, var(--sombra));
+      border-start-start-radius: 0;
+      border-end-start-radius: 0;
+    }
+  }
+
+  @media (max-width: 39.99rem) {
+    .tapas {
+      display: none;
+    }
+
+    .canto {
+      inset-block: 0;
+    }
+  }
+
+  /* — Las hojas ————————————————————————————————————————————————————————— */
+  .hojas {
+    position: absolute;
+    inset: 0;
+    background: var(--papel);
+  }
+
+  /* La curva del papel al entrar en el lomo. Va encima del texto, como la sombra que es. */
+  .lomo {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--sombra) 16%, transparent),
+      color-mix(in oklab, var(--sombra) 4%, transparent) 3%,
+      transparent 9%
+    );
+  }
+
+  @media (min-width: 64rem) and (min-aspect-ratio: 6/5) {
+    .lomo {
+      background: linear-gradient(
+        90deg,
+        transparent 41%,
+        color-mix(in oklab, var(--sombra) 3%, transparent) 46%,
+        color-mix(in oklab, var(--sombra) 11%, transparent) 49.4%,
+        color-mix(in oklab, var(--sombra) 24%, transparent) 50%,
+        color-mix(in oklab, var(--sombra) 9%, transparent) 50.6%,
+        color-mix(in oklab, var(--sombra) 2%, transparent) 54%,
+        transparent 59%
+      );
+    }
+  }
+
+  .paginas {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    inline-size: auto;
+    block-size: var(--alto-hoja);
+    padding: var(--arriba) var(--blanco) calc(var(--alto-hoja) - var(--arriba) - var(--caja-alto));
+    column-width: var(--caja-ancho);
+    column-gap: calc(2 * var(--blanco));
+    column-fill: auto;
+    overflow: auto hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--blanco);
+  }
+
+  .paginas:focus {
+    outline: 0;
+  }
+
+  .paginas::column {
+    scroll-snap-align: start;
+  }
+
+  /* Con JavaScript, pasar de página es cosa suya: el desplazamiento queda solo para el navegador. */
+  html[data-js] .hojas > .paginas {
+    overflow-x: hidden;
+    scroll-snap-type: none;
+  }
+
+  /* Sin esto, a un número impar de páginas le faltaría sitio para dejar la última a la izquierda. */
+  .paginas::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: calc(var(--pliegos, 1) * 100% - 1px);
+    inline-size: 1px;
+    block-size: 1px;
+  }
+
+  /* — Cabecera, número y notas al pie: una por página ————————————————————— */
+  .adorno {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 1;
+    inline-size: var(--ancho-hoja);
+    box-sizing: border-box;
+    padding-inline: var(--blanco);
+    pointer-events: none;
+    color: var(--tinta-secundaria);
+  }
+
+  .adorno[data-lado='derecha'] {
+    inset-inline-start: calc(100% - var(--ancho-hoja));
+  }
+
+  /* Con una sola página, el nombre del volumen sobra: basta con el del capítulo. */
+  @media not ((min-width: 64rem) and (min-aspect-ratio: 6/5)) {
+    .hojas > .adorno[data-lado='izquierda'] {
+      display: none;
+    }
+  }
+
+  .adorno__cabecera {
+    position: absolute;
+    inset-block-start: calc(var(--arriba) * 0.46);
+    inset-inline: var(--blanco);
+    display: flex;
+    gap: 1.2em;
+    justify-content: space-between;
+    font: italic var(--cuerpo-pie) / 1.3 var(--letra-prosa);
+    white-space: nowrap;
+  }
+
+  .adorno[data-lado='izquierda'] .adorno__cabecera {
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+  }
+
+  .adorno__cabecera span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .adorno__cabecera b {
+    font: 600 1em/1.3 var(--letra-interfaz);
+    font-style: normal;
+    font-variant-numeric: tabular-nums;
+    color: var(--tinta);
+  }
+
+  .adorno__notas {
+    position: absolute;
+    inset-block-start: calc(var(--arriba) + var(--caja-alto) + 0.6rem);
+    inset-inline: var(--blanco);
+    margin: 0;
+    padding: 0.4rem 0 0;
+    max-block-size: calc(5 * var(--renglon-nota));
+    overflow: hidden;
+    list-style: none;
+    font: var(--cuerpo-pie) / 1.36 var(--letra-prosa);
+  }
+
+  .adorno__notas::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto auto 0;
+    inline-size: 22%;
+    border-block-start: var(--trazo) solid var(--linea-firme);
+  }
+
+  .adorno__notas li {
+    display: inline;
+    margin-inline-end: 0.8em;
+  }
+
+  .adorno__notas b {
+    color: var(--acento);
+    font: 600 0.9em var(--letra-interfaz);
+  }
+
+  /* — Las uñas: un corte en el canto por cada volumen ————————————————————— */
+  .unas {
+    display: none;
+  }
+
+  @media (min-width: 64rem) and (min-aspect-ratio: 6/5) {
+    .unas {
+      display: block;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .unas a {
+      --alto-una: min(3.5rem, 9.5%);
+
+      position: absolute;
+      inset-block-start: calc(7% + (var(--orden) - 1) * 11%);
+      inset-inline-start: calc(100% + var(--canto-derecho));
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      inline-size: 1.35rem;
+      block-size: max(2.75rem, 9%);
+      border-radius: 0 4px 4px 0;
+      background:
+        linear-gradient(90deg, color-mix(in oklab, var(--sombra) 34%, transparent), transparent 32%),
+        var(--acento);
+      color: var(--papel);
+      font: 600 0.6875rem/1 var(--letra-interfaz);
+      letter-spacing: 0.02em;
+      text-decoration: none;
+      transition: inline-size var(--cambio);
+    }
+
+    /* Lo que ya queda atrás se corta en las hojas de la izquierda. */
+    .unas a[data-pasado] {
+      inset-inline: auto calc(100% + var(--canto-izquierdo));
+      border-radius: 4px 0 0 4px;
+      background:
+        linear-gradient(270deg, color-mix(in oklab, var(--sombra) 34%, transparent), transparent 32%),
+        var(--acento);
+    }
+
+    .unas a::after {
+      content: '';
+      position: absolute;
+      inset: 0 -1.5rem 0 0;
+    }
+
+    .unas a[data-pasado]::after {
+      inset: 0 0 0 -1.5rem;
+    }
+
+    .unas a:is(:hover, [aria-current]) {
+      inline-size: 1.85rem;
+    }
+  }
+
+  /* — Por dónde se coge la hoja ————————————————————————————————————————— */
+  .agarre {
+    position: absolute;
+    inset-block: 0;
+    z-index: 3;
+    inline-size: max(2.75rem, calc(0.8 * var(--blanco)));
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .agarre:active {
+    cursor: grabbing;
+  }
+
+  .agarre[data-paso='siguiente'] {
+    inset-inline-end: 0;
+  }
+
+  .agarre[data-paso='anterior'] {
+    inset-inline-start: 0;
+  }
+
+  .agarre[hidden] {
+    display: none;
+  }
+
+  /* La esquina siempre está un poco levantada, y más al acercarse. Es lo que dice que ahí se tira. */
+  .agarre::after {
+    --pliegue: 14px;
+
+    content: '';
+    position: absolute;
+    inset-block-end: 0;
+    inline-size: var(--pliegue);
+    block-size: var(--pliegue);
+    transition:
+      inline-size 0.28s var(--curva, ease-out),
+      block-size 0.28s var(--curva, ease-out);
+  }
+
+  .agarre[data-paso='siguiente']::after {
+    inset-inline-end: 0;
+    background: linear-gradient(
+      315deg,
+      var(--canto-hondo) 46%,
+      color-mix(in oklab, var(--sombra) 30%, transparent) 50%,
+      var(--papel-elevado) 54%,
+      var(--papel-hundido)
+    );
+  }
+
+  .agarre[data-paso='anterior']::after {
+    inset-inline-start: 0;
+    background: linear-gradient(
+      45deg,
+      var(--canto-hondo) 46%,
+      color-mix(in oklab, var(--sombra) 30%, transparent) 50%,
+      var(--papel-elevado) 54%,
+      var(--papel-hundido)
+    );
+  }
+
+  .agarre:is(:hover, :focus-visible)::after {
+    --pliegue: 38px;
+  }
+
+  .agarre:focus-visible {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: -4px;
+  }
+
+  @media (max-width: 39.99rem) {
+    .agarre {
+      inset-block-start: auto;
+      block-size: 3rem;
+    }
+  }
+
+  /* — La hoja en el aire ———————————————————————————————————————————————— */
+  .vuelo {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    perspective: calc(2.6 * var(--alto-hoja));
+    perspective-origin: 50% 50%;
+  }
+
+  /* Con una página, el lomo está en su borde izquierdo y la hoja se va por ahí. */
+  @media not ((min-width: 64rem) and (min-aspect-ratio: 6/5)) {
+    .vuelo {
+      inset-inline-start: -100%;
+    }
+  }
+
+  .cara,
+  .franja {
+    position: absolute;
+    inset-block-start: 0;
+    inline-size: var(--ancho-hoja);
+    block-size: var(--alto-hoja);
+  }
+
+  .cara {
+    inset-inline-start: 0;
+    overflow: clip;
+    contain: strict;
+    background: var(--papel);
+  }
+
+  .cara > .paginas {
+    inline-size: var(--ancho-hoja);
+    inset-inline-end: auto;
+    overflow: visible;
+  }
+
+  .cara > .paginas::after {
+    content: none;
+  }
+
+  .franja {
+    inset-inline-start: 50%;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+
+  .franja .cara[data-cara='reverso'] {
+    transform: scaleX(-1);
+  }
+
+  .franja__luz {
+    position: absolute;
+    inset: 0;
+  }
+
+  .cara > .adorno {
+    display: block;
+    inset-inline-start: 0;
+  }
+
+  .cara[data-quieta='derecha'] {
+    inset-inline-start: 50%;
+  }
+
+  .sombra-de-hoja {
+    position: absolute;
+    inset-block: 0;
+    inline-size: 50%;
+    overflow: clip;
+  }
+
+  .sombra-de-hoja > div,
+  .sombra-de-hoja > div > div {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* — En papel de verdad, las páginas las pone la impresora ————————————————— */
+  @media print {
+    @page {
+      size: A4;
+      margin: 18mm 16mm 20mm;
+    }
+
+    html,
+    body {
+      display: block;
+      block-size: auto;
+      overflow: visible;
+      background: none;
+    }
+
+    .libro {
+      --cuerpo-prosa: 10.5pt;
+      --ancho-prosa: auto;
+
+      inline-size: auto;
+      block-size: auto;
+    }
+
+    .hojas,
+    .paginas {
+      position: static;
+      block-size: auto;
+      padding: 0;
+      columns: auto;
+      overflow: visible !important;
+    }
+
+    .tapas,
+    .canto,
+    .lomo,
+    .unas,
+    .agarre,
+    .adorno,
+    .vuelo {
+      display: none;
+    }
+  }
+}

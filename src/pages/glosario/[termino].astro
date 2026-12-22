@@ -7,7 +7,7 @@
 import { getCollection } from 'astro:content';
 import { capitulosDe } from '#dominio/curriculo/capitulo.ts';
 import Documento from '#ui/armazon/Documento.astro';
-import volumenesCss from '#ui/armazon/volumenes.css?inline';
+import Libro from '#ui/armazon/Libro.astro';
 import { abrirLibro, plan } from '#ui/composicion/libro.ts';
 import Editorial from '#ui/editorial/Editorial.astro';
 import Ficha from '#ui/editorial/fichas/Ficha.astro';
@@ -29,13 +29,11 @@ const libro = await abrirLibro();
 const nombre = libro.contenido.terminos.get(termino)?.nombre ?? termino;
 ---
 
-<Documento titulo={nombre} descripcion={`Qué quiere decir «${nombre}» en Estratos.`} estilos={[volumenesCss]}>
-  <main id="texto" class="hoja" tabindex="-1">
+<Documento titulo={nombre} descripcion={`Qué quiere decir «${nombre}» en Estratos.`}>
+  <Libro leido={1} cabeceras={['Estratos', 'Glosario']}>
     <h1 class="solo-lectores">{nombre}</h1>
-    <div class="termino">
-      <Editorial libro={libro}>
-        <Ficha elemento={`termino:${termino}`} />
-      </Editorial>
-    </div>
-  </main>
+    <Editorial libro={libro}>
+      <Ficha elemento={`termino:${termino}`} />
+    </Editorial>
+  </Libro>
 </Documento>

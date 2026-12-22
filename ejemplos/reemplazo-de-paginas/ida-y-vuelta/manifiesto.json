@@ -1,0 +1,74 @@
+{
+  "id": "reemplazo-de-paginas/ida-y-vuelta",
+  "titulo": "El mismo trabajo en un orden que LRU no estropea",
+  "archivos": [
+    "recorrer.c",
+    "simular.c"
+  ],
+  "pasos": [
+    {
+      "id": "preparar",
+      "titulo": "Compilar y crear un archivo de 144 MiB en un disco",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 recorrer.c -o recorrer && stat -f -c %T . && head -c 144M /dev/urandom > datos && sync datos && dd of=datos oflag=nocache conv=notrunc count=0 status=none && fincore -n datos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ext2/ext3"
+        }
+      }
+    },
+    {
+      "id": "siempre-igual",
+      "titulo": "Cuatro vueltas en el mismo sentido con un límite de 128 MiB",
+      "orden": "./recorrer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vuelta 4:"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 128
+      }
+    },
+    {
+      "id": "olvidar",
+      "titulo": "Sacar el archivo de la memoria",
+      "orden": "dd of=datos oflag=nocache conv=notrunc count=0 status=none && fincore -n datos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "datos"
+        }
+      }
+    },
+    {
+      "id": "ida-y-vuelta",
+      "titulo": "Cuatro vueltas alternando el sentido",
+      "orden": "./recorrer ida-y-vuelta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vuelta 4:"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 128
+      }
+    },
+    {
+      "id": "simular",
+      "titulo": "El mismo recorrido con LRU y con FIFO exactos",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 simular.c -o simular && ./simular",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "LRU:  36864  5720  5720  5720 fallos"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

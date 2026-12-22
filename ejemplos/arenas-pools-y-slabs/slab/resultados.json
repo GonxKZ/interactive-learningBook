@@ -1,16 +1,16 @@
 {
   "id": "arenas-pools-y-slabs/slab",
-  "huella": "e8b7b822e60a1b30a55f8991b38d93e74e9b9ef1e4138cc592089639d08857d8",
+  "huella": "c9ce834f3be38f6589050ff9103cd64084b1d91cc3c98e5fe1b87828485effa9",
   "huellas": {
     "manifiesto": "77b24e19333c6683351ad50f1fb0ade0d79f4f68bf122805d8da1649c2f4a241",
     "archivos": [
       {
         "nombre": "slab.c",
-        "huella": "5b59d76dbb9cf0bca25c8238d704f264904b9ee5dda35e0740a605b49c2d64bd"
+        "huella": "6d5046b49bf4ed3412dd36cff645b27f40d10665b4022638c2f2fc4d9aae7f75"
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:13:05.290Z",
+  "ejecutado": "2026-12-22T07:10:10.028Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

@@ -14,8 +14,8 @@ static size_t avance = 0;
 
 // region: arena
 static void *pedir(size_t n) {
-    n = (n + 15) & ~(size_t)15;
     if (n > CABIDA - avance) return nullptr;
+    n = (n + 15) & ~(size_t)15;
     void *p = zona + avance;
     avance += n;
     ASAN_UNPOISON_MEMORY_REGION(p, n);

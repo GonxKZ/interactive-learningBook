@@ -119,6 +119,7 @@ int main(void) {
         int cual = i * 7 % 60;
         liberar(vivas[cual]);
         vivas[cual] = pedir();
+        if (vivas[cual] == nullptr) return 1;
     }
     printf("%d peticiones, %d construcciones\n", 100'060, construidas);
     for (int i = 0; i < 60; i++) if (i != 30) liberar(vivas[i]);
@@ -127,5 +128,6 @@ int main(void) {
     vivas[30]->referencias = 3;
     liberar(vivas[30]);
     struct conexion *nueva = pedir();
+    if (nueva == nullptr) return 1;
     printf("la siguiente conexión nace con %d referencias\n", nueva->referencias);
 }

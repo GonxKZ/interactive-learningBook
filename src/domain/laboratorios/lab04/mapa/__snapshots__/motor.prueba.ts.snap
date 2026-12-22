@@ -16,6 +16,8 @@ exports[`escrito en C > no compila un malloc fuera de una función 1`] = `"un ma
 
 exports[`escrito en C > no compila un parámetro con valor 1`] = `"un parámetro con valor: En C, un parámetro no lleva valor inicial: se lo da quien llama"`;
 
+exports[`escrito en C > no compila un parámetro de main 1`] = `"un parámetro de main: \`main\` solo puede recibir los argumentos con los que se lanza el programa"`;
+
 exports[`escrito en C > no compila un parámetro fuera 1`] = `"un parámetro fuera: \`x\` no puede ser un parámetro fuera de una función"`;
 
 exports[`escrito en C > no compila un parámetro que es un array 1`] = `"un parámetro que es un array: Un parámetro no puede ser un array: C lo convierte en un puntero"`;

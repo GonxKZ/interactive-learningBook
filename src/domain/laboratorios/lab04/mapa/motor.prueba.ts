@@ -70,6 +70,7 @@ describe('escrito en C', () => {
   it.each<[string, Partial<Objeto>]>([
     ['un parámetro fuera', { parametro: true }],
     ['un parámetro static', { parametro: true, donde: 'f', almacen: 'static' }],
+    ['un parámetro de main', { parametro: true, donde: 'main' }],
     ['un parámetro que es un array', { parametro: true, donde: 'f', cuantos: 3 }],
     ['un parámetro con valor', { parametro: true, donde: 'f', valor: 'otro' }],
     ['un array de textos', { tipo: 'texto', cuantos: 3 }],

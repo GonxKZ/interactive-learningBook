@@ -105,6 +105,7 @@ export function porQueNoCompila(objeto: Objeto): string | null {
   const { nombre, donde, parametro = false, almacen, cuantos, tipo, valor } = objeto;
   if (parametro) {
     if (donde === FUERA) return `\`${nombre}\` no puede ser un parámetro fuera de una función`;
+    if (donde === 'main') return '`main` solo puede recibir los argumentos con los que se lanza el programa';
     if (almacen !== undefined) return 'Un parámetro no puede ser `static` ni `_Thread_local`';
     if (cuantos !== undefined) return 'Un parámetro no puede ser un array: C lo convierte en un puntero';
     if (valor !== 'ninguno') return 'En C, un parámetro no lleva valor inicial: se lo da quien llama';

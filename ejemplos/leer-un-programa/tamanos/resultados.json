@@ -1,0 +1,29 @@
+{
+  "id": "leer-un-programa/tamanos",
+  "huella": "eb94b09405601d78a8c61482c708069db798770ff9f9da80c3713823e5c465c3",
+  "huellas": {
+    "manifiesto": "9e4182d8164b2842c5ab4934b975a3b263f0592a6054402c7c15a734c8116e94",
+    "archivos": [
+      {
+        "nombre": "tamanos.c",
+        "huella": "ceceb0d3fde7cdd50d501aacbd55d6f2241608c86bd40e4b657ae3baf9c0fbef"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:49:41.481Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 tamanos.c -o tamanos && ./tamanos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un char:           1 byte\nun int:            4 bytes\nun double:         8 bytes\nuna particula:     8 bytes\ntoda la caja:      32 bytes\nparticulas:        4\nfila, con su cero: 11 bytes\nstrlen(fila):      10 letras\n",
+      "errores": ""
+    }
+  ]
+}

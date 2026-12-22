@@ -1,0 +1,18 @@
+{
+  "id": "datos-y-operaciones/resta",
+  "titulo": "Comparar restando",
+  "archivos": [
+    "resta.c"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar con todos los avisos",
+      "orden": "gcc -std=c23 -Wall -Wextra -c resta.c",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -16,14 +16,17 @@ function hastaElHorizonte(configuracion: Configuracion, horizonte: number) {
 
 function contestar(id: string, cambio: Partial<Configuracion> = {}) {
   const escena = escenarios.find((una) => una.id === id);
-  if (escena?.prediccion === undefined) throw new Error(`${id} no pregunta nada`);
-  const { configuracion, comparar, horizonte, prediccion } = escena;
+  const prediccion = escena?.prediccion;
+  if (escena === undefined || prediccion === undefined || prediccion.segun === 'todas-las-historias')
+    throw new Error(`${id} no pregunta por una historia ni por dos`);
+  const { configuracion, comparar, horizonte } = escena;
   const una = hastaElHorizonte({ ...configuracion, ...cambio }, horizonte);
   const otra = hastaElHorizonte(comparar?.configuracion ?? configuracion, horizonte);
-  return {
-    respuesta: prediccion.opciones[prediccion.correcta([una, otra])],
-    explicacion: prediccion.explicacion([una, otra]),
-  };
+  const [cual, explicacion] =
+    prediccion.segun === 'las-dos-historias'
+      ? [prediccion.correcta([una, otra]), prediccion.explicacion([una, otra])]
+      : [prediccion.correcta([una]), prediccion.explicacion([una])];
+  return { respuesta: prediccion.opciones[cual], explicacion };
 }
 
 describe('la respuesta de cada escena', () => {

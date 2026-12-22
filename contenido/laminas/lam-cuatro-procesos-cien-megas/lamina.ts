@@ -78,8 +78,7 @@ const piezasDe = ({ id, nombre, queEs }: Proceso): readonly Pieza[] => [
     categoria: 'observacion',
     queEs:
       'Las páginas que no ve nadie más. Son sobre todo las de su pila y las de los datos de la biblioteca de C en las que ha escrito.',
-    porQue:
-      'Son su memoria única. Si el proceso muere ahora, esto es lo que `smaps` dice que se va a recuperar.',
+    porQue: 'Son su memoria única. Como no vienen de ningún archivo, se recuperan si el proceso muere ahora.',
     cifras: [
       { nombre: 'Con los cuatro vivos, en el padre', valor: '48 kB, 12 páginas', categoria: 'observacion' },
     ],
@@ -207,7 +206,8 @@ const lamina: Lamina = {
       ingles: 'USS',
       categoria: 'observacion',
       queEs: 'Solo las páginas que no ve nadie más.',
-      porQue: 'Dice lo que se recupera si este proceso muere y los demás siguen.',
+      porQue:
+        'Dice lo que se recupera si este proceso muere y los demás siguen, mientras no sean páginas de un archivo. Esas se quedan en la caché.',
       cifras: [
         { nombre: 'Con cuatro vivos', valor: '48 kB', categoria: 'observacion' },
         { nombre: 'Con tres', valor: '52 kB', categoria: 'observacion' },

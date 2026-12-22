@@ -137,7 +137,8 @@ const diseccion: Diseccion = {
       nombre: 'De quién es',
       categoria: 'implementacion',
       queEs: 'Las páginas residentes, repartidas en cuatro montones. Los cuatro suman siempre `Rss`.',
-      porQue: 'Las dos líneas `Private` son lo que se recuperaría si el proceso terminara ahora.',
+      porQue:
+        'Las dos líneas `Private` son las páginas que no ve nadie más. En una región anónima como esta, es lo que se recuperaría si el proceso terminara ahora.',
       cita: { recurso: SMAPS, lugar: 'DESCRIPTION' },
     },
     {
@@ -164,7 +165,7 @@ const diseccion: Diseccion = {
       categoria: 'implementacion',
       queEs: 'Páginas que solo ve este proceso y están igual que en su archivo.',
       porQue:
-        'Si un programa es el único que usa una biblioteca, su código aparece aquí. Son las más baratas de recuperar, porque basta con olvidarlas.',
+        'Si un programa es el único que usa una biblioteca, su código aparece aquí. Son las más baratas de recuperar, porque basta con olvidarlas, y por eso el sistema ya las da por disponibles antes de que el programa termine.',
     },
     {
       id: 'de-quien/private-dirty',

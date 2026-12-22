@@ -20,6 +20,7 @@ export const mesaDeQueNumeroMirar: Mesa<Configuracion, Estado, Accion, Suceso> =
       'La tabla va en trozos de 10 MiB para que se vean. En realidad se comparte y se copia página a página, de 4 KiB en x86-64.',
       'Faltan el código del programa y sus bibliotecas, que también se comparten, las tablas de páginas y lo que el sistema operativo gasta en cada proceso. Todo eso también se apunta al grupo.',
       'Aquí se puede olvidar cualquier archivo. Linux guarda algo de caché porque sin ella el sistema va a tirones, y por eso su memoria disponible es una estimación.',
+      'Toda la memoria de los programas es anónima. Con archivos proyectados, cerrar un programa recupera menos de lo que dice su memoria única, y con memoria compartida hay parte de la cuenta de archivos que no se puede olvidar.',
       'No hay espacio de intercambio. Con él, parte de la memoria de los programas podría salir al disco antes de matar a nadie.',
       'El asesino de procesos de Linux puntúa a cada uno por la memoria que tiene y admite preferencias. Aquí todas las copias empatan y cae la más reciente.',
     ],

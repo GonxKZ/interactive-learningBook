@@ -2,22 +2,22 @@ Este programa escribe una tabla de 100 MiB y después saca tres copias de sí mi
 
 <Codigo ejemplo="medir-la-memoria/cuatro-copias" archivo="tabla.c" region="copias" />
 
-`disponible` lee de `/proc/meminfo` cuánta memoria le queda a la máquina para programas nuevos. El programa la mira antes de empezar y cuando ya están los cuatro procesos en marcha. Entre medias ejecuta `ps`, que escribe lo que el sistema operativo sabe de cada proceso. La columna `RSS` es la memoria que ocupa cada uno, en kB:
+`gastado` lee una cuenta que Linux lleva de lo que gastan juntos este programa y los procesos que saque. Está en un archivo, y la variable de entorno `CUENTA` dice en cuál. Más abajo tiene su propio apartado. El programa la mira antes de empezar y cuando ya están los cuatro procesos en marcha. Después ejecuta `ps`, que escribe lo que el sistema operativo sabe de cada proceso. La columna `RSS` es la memoria que ocupa cada uno, en kB:
 
 <Salida ejemplo="medir-la-memoria/cuatro-copias" paso="ejecutar" />
 
 <Predice
   id="cuanta-se-gasta"
-  pregunta="Cada proceso marca algo más de 100 MiB. ¿Cuánta memoria disponible ha perdido la máquina?"
+  pregunta="Cada proceso marca algo más de 100 MiB. ¿Cuánta memoria gastan entre los cuatro?"
 >
   <Opcion>Unos 400 MiB, cuatro veces cien</Opcion>
   <Opcion correcta>Unos 100 MiB</Opcion>
   <Opcion>Unos 25 MiB, porque cada uno ha escrito la cuarta parte</Opcion>
   <Respuesta>
 
-<Salida ejemplo="medir-la-memoria/cuatro-copias" paso="repetir" />
+<Salida ejemplo="medir-la-memoria/cuatro-copias" paso="gastado" />
 
-Es la medida del medio de nueve intentos, porque otros programas piden y sueltan memoria mientras este se mira. Los tres hijos no han gastado casi nada.
+Los 100 MiB de la tabla y nada más. Lo que han añadido los tres hijos no llega a 1 MiB.
 
   </Respuesta>
 </Predice>
@@ -25,8 +25,6 @@ Es la medida del medio de nueve intentos, porque otros programas piden y sueltan
 La explicación la conoces de <C id="fallos-de-pagina">La página que no estaba</C>. `fork` no copia la tabla. Le da a cada hijo una <T id="tabla-de-paginas">tabla de páginas</T> que apunta a los mismos <T id="marco-de-pagina">marcos</T>, y la <T id="copia-en-escritura">copia en escritura</T> se encarga de separarlos si alguien escribe. Los 100 MiB están una vez en la RAM y los ven cuatro.
 
 Entonces `ps` tampoco se equivoca. Cada proceso puede leer 100 MiB sin que falle una sola página, y eso es lo que la columna cuenta. Lo que falla es la suma.
-
-<Lamina id="lam-cuatro-procesos-cien-megas" recorrido="mueren-uno-a-uno" />
 
 ## Cinco cifras para un mismo programa
 
@@ -46,7 +44,7 @@ La pregunta «¿cuánta memoria usa esto?» tiene varias respuestas porque son v
 | La del grupo | 162 964 | Lo que han gastado sus procesos, con los archivos que han leído | El límite de un contenedor o de un servicio |
 | Residente, `RSS` | 53 972 | Las páginas suyas que están ahora en la RAM | `RES` en `top` y en `htop` |
 | Proporcional, `PSS` | 52 335 | Lo mismo, con lo compartido dividido entre los que lo comparten | `ps` y `/proc/PID/smaps` |
-| Única, `USS` | 52 332 | Solo las páginas que no comparte con nadie | `ps` y `/proc/PID/smaps` |
+| Única, `USS` | 52 332 | Solo las páginas a las que lleva una única entrada en todo el sistema | `ps` y `/proc/PID/smaps` |
 
 </Comparativa>
 
@@ -54,21 +52,22 @@ La primera cuenta direcciones y no memoria. En <C id="fallos-de-pagina">La pági
 
 La del grupo es tres veces la residente, y la diferencia son los 100 MiB del archivo. `read` ha ido copiando cada trozo encima del anterior, en un array de 1 MiB, así que en el proceso no queda rastro de ellos. Los tiene la <T id="cache-de-paginas">caché de páginas</T>, y esa cuenta no la lleva el proceso. Un contenedor enseña la cifra del grupo, y por eso un programa que lee muchos archivos parece gastar dentro de un contenedor el triple de lo que `top` dice de él desde fuera.
 
-Las tres últimas salen casi iguales porque este programa está solo y no comparte más que la biblioteca de C. Con cuatro copias, como en el primer ejemplo, se separan mucho. Un monitor del sistema tiene que elegir una para su columna de «memoria», y dos programas pueden elegir distinto. Cuando te den números que no casan para el mismo proceso, busca en su documentación cuál de estas cinco es cada uno.
+Las tres últimas salen casi iguales porque este programa está solo y no comparte más que la biblioteca de C. Con cuatro copias, como en el primer ejemplo, se separan mucho. Un monitor del sistema tiene que elegir una para su columna de «memoria». <Epi c="observacion">El que trae el escritorio de esta máquina, Recursos 1.10, da la residente</Epi>, como `top`, pero otro puede elegir distinto. Cuando te den números que no casan para el mismo proceso, busca en su documentación cuál de estas cinco es cada uno.
 
 ## Lo que está ahora en la RAM
 
 <Desarrolla tema="memoria-residente" />
 
-La <T id="memoria-residente">memoria residente</T> de un proceso es la suma de las páginas de su espacio que tienen marco en este momento. Entra cualquiera que esté en su tabla de páginas con el bit de presente a 1, venga de donde venga. Linux la reparte en tres y las enseña en `/proc/PID/status`: `RssAnon` es la memoria anónima, `RssFile` la de archivos proyectados, donde están el código del programa y el de sus bibliotecas, y `RssShmem` la memoria compartida <F id="03-especificacion-2025-man-man5_proc_pid_status" en="VmRSS, RssAnon, RssFile y RssShmem" />.
+La <T id="memoria-residente">memoria residente</T> de un proceso es la suma de las páginas de su espacio que tienen marco en este momento. Entra casi cualquiera que esté en su tabla de páginas con el bit de presente a 1, venga de donde venga. No cuenta la página de ceros, y por eso leer una región recién pedida, en la que nadie ha escrito, no hace subir la residente, como viste en <C id="fallos-de-pagina">La página que no estaba</C>. Linux la reparte en tres y las enseña en `/proc/PID/status`: `RssAnon` es la memoria anónima, `RssFile` la de archivos proyectados, donde están el código del programa y el de sus bibliotecas, y `RssShmem` la memoria compartida <F id="03-especificacion-2025-man-man5_proc_pid_status" en="VmRSS, RssAnon, RssFile y RssShmem" />.
 
 Se quedan fuera bastantes cosas que también se gastan por culpa del proceso:
 
 - Lo que se ha ido al <T id="espacio-de-intercambio">espacio de intercambio</T>, que tiene su propia línea, `VmSwap`. Un proceso al que el sistema ha echado de la RAM enseña una residente muy pequeña y puede estar pasándolo muy mal.
 - Sus tablas de páginas, en `VmPTE`, y todo lo demás que el <T id="nucleo-del-sistema-operativo">núcleo del sistema operativo</T> guarda sobre él.
 - Los archivos que lee con `read`, como acabas de ver.
+- Las páginas enormes que el administrador haya apartado con *hugetlbfs*. La documentación dice que no entran ni en la residente ni en la proporcional «por razones históricas» <F id="03-especificacion-2025-linux-proc" en="apartado de smaps, «for historical reasons»" />. Tienen su propia línea en `status`, `HugetlbPages`, y una base de datos que las use puede tener ahí decenas de gigas que ninguna de las otras cifras enseña.
 
-Y dentro entra memoria que no es solo suya. En la salida de `ps` del principio, el padre marca 1648 kB más que cada hijo. Ha ejecutado `printf`, `system` y otras funciones de la biblioteca de C, y las páginas de ese código han ido entrando en su cuenta al usarlas. Los hijos se durmieron nada más nacer y han tocado menos. Es el mismo código, en los mismos marcos, y está apuntado en los cuatro.
+Y dentro entra memoria que no es solo suya. En la salida de `ps` del principio, el padre marca 1648 kB más que cada hijo. Ha ejecutado `printf`, `system` y otras funciones de la biblioteca de C, y las páginas de ese código han ido entrando en su cuenta al usarlas. Los hijos se durmieron nada más nacer y han tocado menos. <Epi c="implementacion">`fork` les copió las entradas de la tabla de 100 MiB y no las del código, que se van rellenando según lo usan.</Epi> Es el mismo código, en los mismos marcos, y está apuntado en los cuatro.
 
 Como cada página compartida se apunta tantas veces como procesos la tengan, la suma de todas las residentes puede ser mayor que la RAM. Con 310 copias de nuestro programa, la columna `RSS` sumaría más de 30 GiB, toda la memoria de esta máquina. La tabla seguiría ocupando 100 MiB.
 
@@ -110,7 +109,9 @@ La tabla de 100 MiB, que son 102 400 kB, se reparte ahora entre tres. Con dos 
   </Respuesta>
 </Predice>
 
-Por eso una gráfica de PSS puede subir de golpe sin que el programa haya hecho nada. Antes de buscar una fuga de memoria, mira si ha muerto alguno de sus hermanos.
+<Lamina id="lam-cuatro-procesos-cien-megas" recorrido="mueren-uno-a-uno" />
+
+Así que una gráfica de PSS puede subir de golpe sin que el programa haya hecho nada. Antes de buscar una fuga de memoria, mira si ha muerto alguno de sus hermanos.
 
 <RayosX id="rx-pss-al-morir-los-hermanos" />
 
@@ -124,11 +125,13 @@ En el laboratorio puedes hacer la misma prueba con los marcos a la vista, y eleg
 
 La máquina va justa de memoria y hay que cerrar algo. Lo que apetece es ordenar `top` por la columna `RES` y cerrar el primero. Mira otra vez la salida anterior y compara dos columnas. Con cuatro copias vivas, el padre tiene 104 476 kB residentes. La última columna es la cuenta de memoria del grupo entero, y al morir cada hijo baja 300 o 400 kB.
 
-Lo que se libera al terminar un proceso son los marcos que no usa nadie más. A esa suma se le llama **memoria única** (en inglés, *unique set size* o USS, que es como la abrevian `ps` y `top`). Linux no la enseña con ese nombre en `/proc`. Hay que sumar dos campos de `smaps`, `Private_Clean` y `Private_Dirty`, y es lo que hace la función `fila` de nuestro programa:
+Al terminar un proceso, los marcos que comparte se quedan donde están, porque los otros los siguen usando. Solo se puede ganar algo con las páginas que no ve nadie más. A esa suma se le llama **memoria única** (en inglés, *unique set size* o USS, que es como la abrevian `ps` y `top`). Linux no la enseña con ese nombre en `/proc`. Hay que sumar dos campos de `smaps`, `Private_Clean` y `Private_Dirty`, y es lo que hace la función `fila` de nuestro programa:
 
 <Codigo ejemplo="medir-la-memoria/morir-uno-a-uno" archivo="hermanos.c" region="fila" />
 
 `campo` abre un archivo, busca las líneas que encajan con el formato que le pasas y suma los números que encuentra. La columna de la única dice 48 kB con los cuatro vivos. El grupo ha bajado algo más porque también se han soltado las tablas de páginas del hijo y lo que el sistema operativo guardaba de él, que no están en `smaps`.
+
+Con las páginas de un archivo hay que andarse con cuidado. Si un proceso proyecta un archivo que nadie más usa, sus páginas también salen en la única, en la parte de `Private_Clean`. Al cerrarlo no se gana nada. Se quedan en la caché de páginas, por si alguien vuelve a pedir el archivo, y el sistema ya contaba con poder tirarlas. Para saber cuánto vas a recuperar, quédate con `Private_Dirty`, que en un programa corriente es casi toda memoria anónima.
 
 Prueba a cerrar las copias una a una y compara lo que queda disponible con lo que decía cada cifra justo antes:
 
@@ -180,7 +183,7 @@ Un bloque de estos se lee de arriba abajo con tres preguntas. Cuánto mide la re
 
 `Clean` y `Dirty` dicen si la página ha cambiado desde que se trajo. Una página limpia de un archivo se puede tirar y volver a leer. Una modificada hay que guardarla antes en algún sitio, y si es anónima ese sitio solo puede ser el espacio de intercambio.
 
-La distinción entre compartida y privada se hace contando cuántas tablas apuntan al marco, y no tiene que ver con haber pedido la memoria con `MAP_SHARED` o con `MAP_PRIVATE` <F id="03-especificacion-2025-linux-proc" en="apartado de smaps, «Traditionally, a page is accounted as private»" />. Nuestra región se pidió con `MAP_PRIVATE` y tiene 280 kB compartidos.
+La distinción entre compartida y privada se hace contando cuántas entradas de tablas de páginas apuntan al marco, y no tiene que ver con haber pedido la memoria con `MAP_SHARED` o con `MAP_PRIVATE` <F id="03-especificacion-2025-linux-proc" en="apartado de smaps, «Traditionally, a page is accounted as private»" />. Nuestra región se pidió con `MAP_PRIVATE` y tiene 280 kB compartidos. Lo que se cuenta son entradas y no procesos. Un programa que proyecta la misma memoria en dos sitios la tiene dos veces en su residente, y en la única no sale, aunque nadie más la use.
 
 La página de manual trae el bloque del código de `bash` en otra máquina. Dice `Rss: 460 kB`, `Shared_Clean: 452 kB`, `Private_Clean: 8 kB` y `Pss: 100 kB`. Quita los 8 que son solo suyos y quedan 92 de los 452. Cada página compartida se está pagando entre unos cinco procesos, y eso que nadie te ha dicho cuántos `bash` había abiertos.
 
@@ -225,7 +228,7 @@ Hasta aquí, cada proceso por su lado. Para la máquina entera está `/proc/memi
 
 `MemAvailable`, que existe desde Linux 3.14, responde a otra pregunta, cuánta memoria se le puede dar a un programa nuevo sin mandar nada al espacio de intercambio <F id="03-especificacion-2025-man-man5_proc_meminfo" en="MemAvailable" />. Cuenta la libre y la que se puede recuperar tirando páginas de archivos, y le resta un margen, porque sin nada de caché el sistema va a tirones y porque no todo lo que parece recuperable lo es <F id="03-especificacion-2025-linux-proc" en="«meminfo», MemAvailable" />. Es una estimación. Para decidir si cabe un programa más, es la que hay que mirar.
 
-`Cached` tiene su propia trampa. También suma la memoria compartida y los archivos de un sistema de archivos que vive en la RAM, como suele ser `/tmp` <F id="03-especificacion-2025-linux-proc" en="«meminfo», Cached y Shmem" />. Esas páginas no tienen copia en ningún disco y no se pueden tirar. La línea `Shmem` dice cuántas son. Si `Cached` es enorme y `MemAvailable` muy pequeña, empieza por ahí.
+`Cached` tiene su propia trampa. También suma la memoria compartida y los archivos de un sistema de archivos que vive en la RAM, como suele ser `/tmp` <F id="03-especificacion-2025-linux-proc" en="«meminfo», Cached y Shmem" />. Esas páginas no tienen copia en ningún disco y no se pueden tirar. Como mucho, pueden ir al espacio de intercambio. La línea `Shmem` dice cuántas son. Si `Cached` es enorme y `MemAvailable` muy pequeña, empieza por ahí.
 
 ## Cuánta necesita
 
@@ -233,7 +236,7 @@ Hasta aquí, cada proceso por su lado. Para la máquina entera está `/proc/memi
 
 Ninguna de las cifras anteriores dice si el programa necesita la memoria que tiene. Un proceso puede haber cargado un catálogo de 200 MiB al arrancar y estar consultando siempre las mismas pocas páginas. Todo lo demás es residente, es suyo, y podría irse al disco sin que nadie lo notara.
 
-Lo que hace falta es el <T id="conjunto-de-trabajo">conjunto de trabajo</T>, las páginas que el programa toca durante un rato. En <C id="reemplazo-de-paginas">Cuando no cabe todo</C> está la definición de Denning. Medirlo desde fuera parece difícil, porque el programa lee y escribe en su memoria sin pedir permiso a nadie. El que sí se entera es el procesador, que pone a 1 un bit en la entrada de la tabla de páginas la primera vez que usa cada traducción. El sistema operativo puede ponerlos todos a 0, esperar y contar cuántos han vuelto a 1.
+Lo que hace falta es el <T id="conjunto-de-trabajo">conjunto de trabajo</T>, las páginas que el programa toca durante un rato. En <C id="reemplazo-de-paginas">Cuando no cabe todo</C> está la definición de Denning. Medirlo desde fuera parece difícil, porque el programa lee y escribe en su memoria sin pedir permiso a nadie. El que sí se entera es el procesador, que pone a 1 un bit en la entrada de la tabla de páginas la primera vez que va a buscar cada traducción. El sistema operativo puede ponerlos todos a 0, esperar y contar cuántos han vuelto a 1.
 
 Brendan Gregg describió en 2018 cómo hacerlo en Linux sin instalar nada <F id="03-guia_curso-2018-gregg-wss" en="§6.1" />. Escribir un `1` en `/proc/PID/clear_refs` borra esos bits en todas las páginas del proceso. Pasado el tiempo que elijas, la línea `Referenced` de `smaps` dice cuánta memoria los tiene puestos. Aquí el programa se lo hace a sí mismo:
 
@@ -268,11 +271,20 @@ El resultado depende de cuánto esperes. Gregg lo probó con un servidor MySQL q
 
 La primera fila sirve para saber si lo que usa a cada momento cabe en una caché del procesador. La última, para decidir cuánta RAM darle. A partir de cierto punto la cifra casi deja de crecer, y ese es el sitio donde merece la pena parar. En aquel servidor, 319 MB de los 404 no se tocaron en un minuto entero.
 
-Hay que contar con tres errores del método:
+Hay que contar con cuatro errores del método:
 
-- Cuenta páginas enteras. Leer un byte de cada página da el mismo resultado que leerlas completas, y con <C id="paginas-enormes">páginas de 2 MiB</C> el redondeo es quinientas veces mayor.
+- Cuenta páginas enteras. Leer un byte de cada página da el mismo resultado que leerlas completas, y con <C id="paginas-enormes">páginas de 2 MiB</C> el redondeo es 512 veces mayor.
 - Molesta al programa. Mientras el sistema operativo recorre las tablas, el proceso puede ir en torno a un 10 % más lento, y en uno de más de 100 GB eso puede durar más de un segundo <F id="03-guia_curso-2018-gregg-wss" en="§6.1.2" />.
 - Borra una información que el sistema también usa. Con esos bits decide qué páginas expulsar cuando falta memoria. Si los pones a 0 justo entonces, elegirá peor.
+- Se le escapa lo que más se usa. Si la traducción está en la <T id="tlb">TLB</T>, el procesador no va a la tabla y no pone el bit. Y Linux, al borrar los bits, no vacía la TLB.
+
+El último se ve con un programa que borra los bits y lee sin parar las mismas 32 páginas, primero durante una décima de milisegundo y después durante un segundo:
+
+<Codigo ejemplo="medir-la-memoria/lo-que-se-escapa" archivo="insiste.c" region="insistir" />
+
+<Salida ejemplo="medir-la-memoria/lo-que-se-escapa" />
+
+En la primera línea ha leído cada página cientos de veces, y la cuenta dice que no las ha tocado nadie. En un segundo la TLB se ha vaciado unas cuantas veces, al cambiar de proceso, y los bits han vuelto a ponerse. Es una razón más para no medir ratos muy cortos.
 
 ## Las páginas que nadie toca
 
@@ -318,7 +330,7 @@ Un <Define id="grupo-de-control">grupo de control</Define> (*control group* o *c
 | `memory.peak` | Lo más que ha gastado |
 | `memory.max` | Lo más que puede gastar. `max` quiere decir sin límite |
 | `memory.high` | A partir de aquí se frena a sus procesos |
-| `memory.stat` | El desglose: `anon`, `file`, `pagetables`… |
+| `memory.stat` | El desglose: `anon`, `file`, `shmem`, `pagetables`… |
 | `memory.events` | Cuántas veces ha chocado con cada límite, y cuántos procesos han muerto por ello |
 
 </Comparativa>
@@ -355,7 +367,7 @@ Fíjate en el último paso. El programa suelta sus 64 MiB y la cuenta de los arc
 
 <Instrumento id="ins-que-numero-mirar" escena="el-grupo-esta-lleno" />
 
-Mira `memory.stat` antes de asustarte. Si lo que llena el grupo es `file`, casi todo se puede recuperar. Si es `anon` y no hay espacio de intercambio, no se puede tirar nada, y al llegar al máximo Linux llama al <C id="reemplazo-de-paginas">asesino de procesos</C>. Lo hace solo dentro del grupo. El resto de la máquina sigue como si nada, y para eso se puso el límite.
+Mira `memory.stat` antes de asustarte. Si lo que llena el grupo es `file`, casi todo se puede recuperar, menos lo que diga la línea `shmem`. Es la memoria compartida, que va contada dentro de `file` y no tiene copia en ningún disco, igual que en `Cached`. Si lo que lo llena es `anon` o `shmem` y no hay espacio de intercambio, no se puede tirar nada, y al llegar al máximo Linux llama al <C id="reemplazo-de-paginas">asesino de procesos</C>. Lo hace solo dentro del grupo. El resto de la máquina sigue como si nada, y para eso se puso el límite.
 
 `memory.high` es el aviso previo. <Epi c="implementacion">Quien lo pasa no muere. Sus procesos se frenan y se les obliga a recuperar memoria antes de seguir pidiendo.</Epi> La documentación de Linux lo recomienda cuando hay alguien vigilando el grupo que pueda hacer algo mientras tanto, abrir otra copia en otra máquina o dejar de aceptar peticiones. Sin nadie vigilando, un programa que se pasa de `high` va cada vez más despacio y nadie sabe por qué.
 
@@ -375,7 +387,7 @@ Para verlo, este programa proyecta en su memoria un archivo de 150 MiB, como en 
 
 Hasta 120 MiB las lecturas acaban en un par de centésimas. Con 150 tardan más de nueve segundos. Como solo caben 128, al menos una de cada siete cae en una página que el grupo tuvo hace un momento y ha tenido que tirar. Hay que traerla otra vez del disco, y para hacerle sitio se echa otra que también hará falta.
 
-La última columna es la que distingue a este grupo de otro que esté en su máximo sin sufrir. Un 20 % del tiempo el programa ha estado parado hasta que hubo memoria. El resto se ha ido en traer páginas y en echar otras, así que ese 20 % no dice cuánto más lento va, que son cientos de veces. Dice que le falta sitio.
+La última columna es la que distingue a este grupo de otro que esté en su máximo sin sufrir. Un 20 % del tiempo ha quedado apuntado como espera de memoria. Las esperas del disco van en otra cuenta, `io.pressure`, y echar unas páginas para traer otras también da trabajo, así que ese 20 % no dice cuánto más lento va, que son cientos de veces. Dice que le falta sitio.
 
 La función `esperado` saca ese tiempo de un archivo del grupo, `memory.pressure`, que tiene el mismo formato que el `/proc/pressure/memory` de la máquina entera <F id="03-especificacion-2025-kdoc-psi" en="«Cgroup2 interface»" />:
 
@@ -386,13 +398,13 @@ full avg10=0.00 avg60=0.00 avg300=0.00 total=0
 
 `some` es la parte del tiempo en la que **al menos un** proceso estaba parado esperando memoria. `full`, la parte en la que lo estaban **todos** a la vez y nadie trabajaba. Los tres `avg` son porcentajes de los últimos 10, 60 y 300 segundos, y `total` son los microsegundos acumulados, que es lo que resta nuestro programa <F id="03-especificacion-2025-kdoc-psi" en="«Pressure interface»" />. En inglés esto se llama *pressure stall information*, PSI.
 
-Una buena señal de alarma tiene que sonar cuando todavía se puede hacer algo. La ocupación suena siempre, porque la caché llena cualquier hueco. La muerte de un proceso suena tarde. La presión sube cuando los programas empiezan a sufrir y aún no ha muerto nadie. Se le puede pedir a Linux que avise. Un programa abre el archivo de presión, escribe en él `some 150000 1000000` y se duerme con `poll`. Despertará cuando en un segundo se hayan perdido 150 milisegundos esperando memoria <F id="03-especificacion-2025-kdoc-psi" en="«Monitoring for pressure thresholds»" />. Con nuestro programa habría despertado, porque un 20 % son 200. Entonces puede vaciar una caché propia, dejar de aceptar trabajo o cerrar lo menos importante, y elegir él qué se cierra.
+Una buena señal de alarma tiene que sonar cuando todavía se puede hacer algo. La ocupación suena siempre, porque la caché llena cualquier hueco. La muerte de un proceso suena tarde. La presión sube cuando los programas empiezan a sufrir y aún no ha muerto nadie. Se le puede pedir a Linux que avise. Un programa abre el archivo de presión, escribe en él `some 300000 2000000` y se duerme con `poll`. Despertará cuando en dos segundos se hayan perdido 300 milisegundos esperando memoria. La ventana puede ser más corta si quien la pide es administrador. A los demás se les exige un múltiplo de dos segundos, para que nadie cargue la máquina a base de avisos <F id="03-especificacion-2025-kdoc-psi" en="«Monitoring for pressure thresholds»" />. Con nuestro programa habría despertado, porque un 20 % de dos segundos son 400 milisegundos. Entonces puede vaciar una caché propia, dejar de aceptar trabajo o cerrar lo menos importante, y elegir él qué se cierra.
 
 ## Una memoria que no está igual de lejos
 
 <Desarrolla tema="acceso-no-uniforme" />
 
-Todas las cuentas anteriores tratan la RAM como si un marco diera igual que otro. En una máquina con varios procesadores, cada uno en su zócalo y con sus propios chips de memoria, no da igual. Un núcleo llega a los de su zócalo directamente y a los del otro a través de un cable entre procesadores. Es el acceso no uniforme, <T id="numa">NUMA</T>, que viste en <C id="mover-datos">Mover datos</C>.
+Todas las cuentas anteriores tratan la RAM como si un marco diera igual que otro. En una máquina con varios procesadores, cada uno en su zócalo y con sus propios chips de memoria, no da igual. Un núcleo llega a los de su zócalo directamente y a los del otro a través de un enlace entre procesadores. Es el acceso no uniforme, <T id="numa">NUMA</T>, que viste en <C id="mover-datos">Mover datos</C>.
 
 Linux llama **nodo** a cada grupo de memoria con los núcleos que tiene cerca, y da entre cada dos nodos una distancia. `numactl -H` enseña el mapa. En la máquina con la que hacemos las pruebas de este libro sale esto:
 
@@ -426,7 +438,7 @@ El efecto es traicionero porque depende de en qué núcleo caiga el programa. La
 
 <Desarrolla tema="politicas-numa" />
 
-Mientras nadie diga otra cosa, Linux pone cada página en el nodo del núcleo que la pide <F id="03-especificacion-2025-kdoc-mm_numa" en="«local allocation»" />. Y una página se pide cuando se toca, como sabes por la <T id="paginacion-por-demanda">paginación por demanda</T>. De ahí sale el fallo más corriente en programas con muchos hilos. Un hilo pone a cero toda la tabla al arrancar, con lo que la tabla entera acaba en su nodo, y después trabajan sobre ella hilos de todos los demás. La solución es que cada hilo inicialice la parte que va a usar.
+Mientras nadie diga otra cosa, Linux pone cada página en el nodo del núcleo que la pide <F id="03-especificacion-2025-kdoc-mm_numa" en="«local allocation»" />. Y una página se pide cuando se toca, como sabes por la <T id="paginacion-por-demanda">paginación por demanda</T>. De ahí sale el fallo más corriente en programas con muchos hilos. Un hilo pone a cero toda la tabla al arrancar, con lo que la tabla entera acaba en su nodo, y después trabajan sobre ella hilos de todos los demás. La solución es que cada hilo inicialice la parte que va a usar. <Epi c="implementacion">Linux puede llevarse después las páginas al nodo desde el que más se usan, si `/proc/sys/kernel/numa_balancing` vale 1</Epi>, pero antes tiene que darse cuenta, y moverlas también cuesta.
 
 Cuando eso no basta, se le puede dar al sistema una **política**, para el proceso entero o para una región <F id="03-especificacion-2025-kdoc-admin_mm_numa_policy" en="«Memory Policy Concepts»" />:
 
@@ -436,7 +448,7 @@ Cuando eso no basta, se le puede dar al sistema una **política**, para el proce
 |---|---|---|---|
 | Local | Del nodo del núcleo que las toca. Si no hay sitio, del más cercano | Lo que hace Linux solo | `--localalloc` |
 | Preferida | De un nodo que elijas. Si no hay sitio, de otro | Tener la memoria cerca sin arriesgarse a quedarse sin ella | `--preferred=0` |
-| Ligada | Solo de los nodos que digas. Si no hay sitio, falla | Cuando es peor ir lento que no ir | `--membind=0` |
+| Ligada | Solo de los nodos que digas. Si no hay sitio, no busca en otro | Cuando es peor ir lento que no ir | `--membind=0` |
 | Entrelazada | Una página de cada nodo, por turnos | Una tabla que usan todos por igual | `--interleave=all` |
 
 </Comparativa>
@@ -449,9 +461,9 @@ Desde un programa, la llamada es `mbind`, que recibe la región, la política y 
 
 <Salida ejemplo="medir-la-memoria/repartir-entre-nodos" />
 
-En cada línea, primero va la política con sus nodos. `anon=64` son las 64 páginas, todas anónimas. Lo que interesa es el final, `N0=64`, que dice que las 64 están en el nodo 0. En una máquina con dos, la línea entrelazada acabaría en `N0=32 N1=32`. Para saber dónde ha caído la memoria de un proceso que va más lento de la cuenta, este es el archivo.
+En cada línea, primero va la política con sus nodos. `anon=64` son las 64 páginas, todas anónimas. Lo que interesa es el final, `N0=64`, que dice que las 64 están en el nodo 0. En una máquina con dos nodos, y con `nodos = 3` para que estén a 1 los dos primeros bits, la línea entrelazada acabaría en `N0=32 N1=32`. Para saber dónde ha caído la memoria de un proceso que va más lento de la cuenta, este es el archivo.
 
-Ligar la memoria a un nodo tiene su propio peligro. Con la otra mitad de la RAM vacía, un proceso ligado a un nodo lleno se queda sin memoria. El error lo recibe el programa, que a lo mejor no sabe que alguien lo ligó al ponerlo en marcha.
+Ligar la memoria a un nodo tiene su propio peligro. Un proceso ligado a un nodo lleno se queda sin memoria aunque la otra mitad de la RAM esté vacía. Como las páginas se piden al tocarlas, no hay ninguna función que pueda devolver un error. Actúa el asesino de procesos, que en ese caso solo tiene en cuenta la memoria de los nodos permitidos <F id="03-especificacion-2025-linux-proc" en="§3.1, «mempolicy»" />. Y quien encuentre el proceso muerto, con media máquina libre, a lo mejor no sabe que alguien lo ligó al ponerlo en marcha.
 
 ## Cómo lleva Linux la cuenta de los marcos
 
@@ -469,6 +481,7 @@ Dentro de cada nodo, los marcos se reparten en **zonas** según lo que se puede 
 - `DMA32` llega hasta los 4 GiB, para los que manejan direcciones de 32 bits.
 - `Normal` es todo lo demás, y de ahí sale casi cualquier página que pidas.
 - `Movable` está vacía en esta máquina. Se usa cuando se quiere poder desenchufar un módulo de memoria en marcha, y solo admite páginas que se puedan cambiar de sitio.
+- `Device` también está vacía. Es para la memoria que llevan dentro algunos dispositivos <F id="03-especificacion-2025-kdoc-mm_physical_memory" en="ZONE_DEVICE" />.
 
 Si una zona se queda sin marcos, Linux prueba en la siguiente del mismo nodo y, si tampoco, en otro nodo.
 
@@ -490,12 +503,12 @@ El primer programa del capítulo tenía cuatro procesos de 100 MiB que gastaban 
 
 | Quieres saber | Mira | Dónde está |
 |---|---|---|
-| Cuánto recuperas si cierras este proceso | La memoria única | `Private_Clean` + `Private_Dirty` en `smaps_rollup`, o `ps -o uss` |
+| Cuánto recuperas si cierras este proceso | La memoria única, sin las páginas de archivos | `Private_Dirty` en `smaps_rollup` |
 | Cuánto gastan entre todos los de un programa | La suma de las proporcionales | `Pss` en `smaps_rollup`, o `ps -o pss` |
-| Si el proceso crece con el tiempo | La única, y la residente para comparar | Lo mismo, cada pocos minutos |
-| Cuánta memoria llegó a tener | El máximo de la residente | `VmHWM` en `status`, o `memory.peak` del grupo |
+| Si el proceso crece con el tiempo | La única, y la residente para comparar | `ps -o uss,rss`, cada pocos minutos |
+| Cuánta memoria llegó a tener | El máximo de la residente | `VmHWM` en `status`. `memory.peak` cuenta también los archivos que haya leído el grupo |
 | Si cabe otro programa en la máquina | La disponible | `MemAvailable` en `/proc/meminfo` |
-| Cuánto le falta a un servicio para su límite | La del grupo, sin los archivos que se pueden tirar | `memory.current`, y `anon` en `memory.stat` |
+| Cuánto le falta a un servicio para su límite | La del grupo, sin los archivos que se pueden tirar | `memory.current`, y `anon` más `shmem` en `memory.stat` |
 | Cuánta memoria necesita de verdad | La que toca en un rato | `clear_refs` y `Referenced`, o DAMON |
 | Si le está faltando memoria | El tiempo que pasa esperándola | `memory.pressure` |
 
@@ -611,7 +624,7 @@ Con `memory.max` en 1 GiB, el primer informe lo mata. La memoria es anónima, no
 
 El máximo tiene que quedar por encima del pico, con margen para lo que no has medido, por ejemplo 2,5 GiB. Está para que un fallo no se lleve por delante a los demás, y ellos necesitan 4 de los 8, así que en el peor momento sobran 1,5. `memory.high` puede ir cerca del pico, en 2,2 GiB. En un día normal no se toca, y si algún informe crece de más, frena al servicio y da tiempo a que alguien lo mire antes de que muera.
 
-La memoria media, unos 315 MiB, no sirve para nada en esta decisión. Tampoco una muestra cada minuto, que casi nunca coincidirá con un pico de 3 segundos. Lo que hay que leer a la semana es `memory.peak`, que guarda el máximo aunque nadie estuviera mirando, y en `memory.events` cuántas veces se han pasado `high` y `max`. Si `high` ha saltado a menudo y `memory.pressure` marca tiempo perdido, el límite aprieta. Si el pico no ha pasado de 1,8 GiB, puedes bajar los dos y dejarle el sitio a otro.
+La memoria media, unos 315 MiB, no sirve para nada en esta decisión. Tampoco una muestra cada minuto, que casi nunca coincidirá con un pico de 3 segundos. Lo que hay que leer a la semana es `VmHWM`, que guarda la mayor residente del proceso aunque nadie estuviera mirando, y en `memory.events` cuántas veces se han pasado `high` y `max`. `memory.peak` engaña si el servicio lee archivos, porque la caché ocupa el sitio que haya y el pico acaba en el límite sin que falte nada. Si `high` ha saltado a menudo y `memory.pressure` marca tiempo perdido, el límite aprieta. Si el pico no ha pasado de 1,8 GiB, puedes bajar los dos y dejarle el sitio a otro.
 
 Hay otra solución que no toca los límites. Si los informes se generan en un proceso aparte, con su propio grupo, un pico que se desmadra mata un informe y no el servicio.
 

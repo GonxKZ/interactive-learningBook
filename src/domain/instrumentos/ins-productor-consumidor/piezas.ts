@@ -149,7 +149,7 @@ function examinarBloque(estado: Estado, sitio: Sitio): PiezaViva | null {
         ? 'Lo recibirá quien pida a este trozo.'
         : 'Mientras está libre, guarda dentro la dirección del siguiente de su lista.',
     relaciones:
-      lista?.siguiente == null
+      lista === null || lista.siguiente === null
         ? []
         : [{ tipo: 'apunta', hacia: deBloque(lista.siguiente), explicacion: 'Es el siguiente de la lista.' }],
   };

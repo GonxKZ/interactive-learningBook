@@ -10,7 +10,7 @@ const { motor, escenarios } = mesaDelProductor;
 
 const REPARTOS: readonly Reparto[] = ['se-lo-queda', 'a-su-dueno', 'hoard'];
 const HILOS: readonly Hilo[] = [1, 2];
-const LETRAS = [...'abcdefghijklmnopqrstuvwxyz'];
+const LETRAS = Array.from('abcdefghijklmnopqrstuvwxyz');
 
 const pedir = (hilo: Hilo, cuantos: number): Accion => ({ tipo: 'pedir', hilo, cuantos });
 const liberar = (hilo: Hilo, objeto: string): Accion => ({ tipo: 'liberar', hilo, objeto });
@@ -109,7 +109,7 @@ describe('Hoard', () => {
 
   it('con cinco trozos ya manda la fracción', () => {
     const llenos = Array.from({ length: 5 }, () => pedir(1, 4));
-    const letras = [...'aeimq'];
+    const letras = Array.from('aeimq');
     const cinco = [...llenos, ...letras.map((letra) => liberar(1, letra))];
     expect(desde('hoard', ...cinco).trozos.map(({ de }) => de)).toEqual([1, 1, 1, 1, 1]);
     expect(desde('hoard', ...cinco, liberar(1, 'f')).trozos.map(({ de }) => de)).toEqual([
@@ -133,7 +133,7 @@ describe('Hoard', () => {
   });
 
   it('un bloque liberado en un trozo del global se queda en él', () => {
-    const acciones = [pedir(1, 4), pedir(1, 4), ...[...'abefc'].map((letra) => liberar(1, letra))];
+    const acciones = [pedir(1, 4), pedir(1, 4), ...Array.from('abefc').map((letra) => liberar(1, letra))];
     const estado = desde('hoard', ...acciones, liberar(2, 'd'));
     expect(dibujo(estado)).toEqual(['global:····', '1:··gh']);
   });

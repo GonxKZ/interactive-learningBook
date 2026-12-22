@@ -70,7 +70,7 @@ La diferencia entre los dos ceros llega hasta las instrucciones. Compara cómo s
 
 <RayosX id="rx-mismo-valor-distintos-bytes" />
 
-Para el 0 basta con borrar un registro. El −0 hay que traerlo de la memoria, porque ninguna operación de borrado deja un 1 en el primer bit. La función que los compara no hace nada especial, porque la propia instrucción del procesador los toma por iguales.
+Para el 0 basta con borrar un registro. El −0 lo ha dejado el compilador en la memoria y lo trae de allí, porque borrar un registro no deja ningún bit a 1. La función que los compara no hace nada especial, porque la propia instrucción del procesador los toma por iguales.
 
 Los cuatro casos que han salido hasta aquí:
 
@@ -105,7 +105,7 @@ Ese «mayor» se refiere a los bytes. Con dos `int` que valen 1 y 256, el result
 
 <Salida ejemplo="objetos-y-valores/mayor" paso="ejecutar" />
 
-El 1 empieza por `01` y el 256, por `00`. Con la primera pareja, `memcmp` ya ha decidido que el 1 es mayor. Si ordenas una lista de números con él, los que pasen de 255 no quedarán en su sitio.
+El 1 empieza por `01` y el 256, por `00`. Con la primera pareja, `memcmp` ya ha decidido que el 1 es mayor. Si ordenas una lista de números con él, en cuanto haya alguno que pase de 255 es fácil que quede desordenada.
 
 Lo que la norma no te promete es qué bytes vas a ver. El orden y la forma de guardar cada tipo dependen de la máquina y del compilador. Si copias los bytes de un `int` en un archivo y lo abres en un ordenador que los guarda al revés, el 1 se convierte en 16 777 216.
 
@@ -146,11 +146,11 @@ Las partículas ahora tienen color, que cabe en un `char`, así que cada una lle
 
 <Epi c="observacion">Que los `aa` sigan ahí es lo que ha pasado esta vez, con GCC 15.2.</Epi> La norma no dice qué queda en el relleno después de escribir en una `struct`, ni siquiera si solo se ha tocado un miembro <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.6.1, párr. 6" />. Otro compilador, o este mismo con otras opciones, puede escribir cuatro bytes donde solo hacía falta uno. Por eso comparar dos `struct` con `memcmp` puede dar bien en todas tus pruebas y mal en el ordenador de otra persona, y la norma lo advierte en la propia descripción de `memcmp` <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.26.4.1, nota 363" />.
 
-En C no hay `==` para las `struct`, así que se comparan sus miembros de uno en uno. En C++ se puede pedir al compilador que lo haga él. Dentro de la clase se escribe `bool operator==(const Particula&) const = default;`, y desde entonces `a == b` compara cada miembro con el suyo <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.10.2, párr. 3" />.
+En C no hay `==` para las `struct`, así que se comparan sus miembros de uno en uno. Desde C++20 se puede pedir al compilador que lo haga él. Dentro de la clase se escribe `bool operator==(const Particula&) const = default;`, y desde entonces `a == b` compara cada miembro con el suyo <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.10.2, párr. 3" />.
 
 ### Una combinación que no significa nada
 
-Un `bool` ocupa 8 bits y solo uno cuenta <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.6.2, párr. 1" />. Los otros siete tendrían que estar a cero, pero nadie te impide poner otra cosa, y aquí el byte de `parada` vale 2. Después se le hacen las dos preguntas posibles.
+Un `bool` ocupa 8 bits y solo uno cuenta <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.6.2, párr. 1" />. En x86-64 con Linux, el byte entero vale siempre 0 o 1 <F id="system-v-2025-amd64-psabi" en="§3.1.2, pág. 17" />. Nadie te impide poner otra cosa, y aquí el de `parada` vale 2. Después se le hacen las dos preguntas posibles.
 
 <Codigo ejemplo="objetos-y-valores/ni-cierto-ni-falso" archivo="dos.c" />
 
@@ -171,7 +171,7 @@ Un `bool` ocupa 8 bits y solo uno cuenta <F id="04-especificacion-2024-wg14-c23-
   </Respuesta>
 </Predice>
 
-Este GCC contesta que sí a las dos preguntas. Un 2 en ese byte no es ningún valor de `bool`. A las combinaciones así la norma las llama *representaciones sin valor* <F id="04-especificacion-2024-wg14-c23-n3220" en="§3.24" />, y leer una con su tipo es comportamiento indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.6.1, párr. 5" />. El compilador da por hecho que no va a pasar, y cada uno lo aprovecha a su manera. El mismo programa con GCC y `-O2`:
+Este GCC contesta que sí a las dos preguntas. En esta máquina, un 2 en ese byte no es ningún valor de `bool`. C23 llama a las combinaciones así *representaciones sin valor* <F id="04-especificacion-2024-wg14-c23-n3220" en="§3.24" />, y en las ediciones anteriores, que es lo que encontrarás en casi todas partes, son *trap representations* <F id="04-especificacion-2011-wg14-c11-n1570" en="§3.19.4" />. Leer una con su tipo es comportamiento indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.6.1, párr. 5" />. El compilador da por hecho que no va a pasar, y cada uno lo aprovecha a su manera. El mismo programa con GCC y `-O2`:
 
 <Salida ejemplo="objetos-y-valores/ni-cierto-ni-falso" paso="gcc-o2" />
 
@@ -210,7 +210,7 @@ Mira lo que pasa al sumar 1. Las dos sumas se escriben igual, `entero + 1` y `re
 
 En C, los tipos sirven para elegir esas instrucciones y después desaparecen. Salvo que pidas datos para el depurador, en el programa compilado no queda nada que diga que ahí había un `float`. Otros lenguajes guardan el tipo junto a cada objeto, y así puede Python contestar a `type(x)` mientras el programa corre (<C id="pyobject">Qué hay dentro de un objeto de Python</C>).
 
-Los bytes se han copiado con `memcpy`, que copia de una dirección a otra tantos bytes como se le pidan. Convertir el puntero y leer, `*(float *)&entero`, parece más corto y choca con la regla del apartado anterior, porque un `float` no puede leer lo que se guardó como `int`.
+Los bytes se han copiado con `memcpy`, que copia de una dirección a otra tantos bytes como se le pidan. Convertir el puntero y leer, `*(float *)&entero`, parece más corto y choca con la regla de «Mirar un objeto byte a byte», porque a través de un `float` no se puede leer lo que se declaró como `int`.
 
 En el instrumento, cambia de tipo sin tocar los bytes:
 
@@ -226,7 +226,7 @@ Aquí están una partícula roja en la casilla 7 y un −0, guardados uno detrá
 
 <Lamina id="lam-objeto-valor-y-representacion" />
 
-La definición de objeto pide muy poco. Un objeto puede no tener nombre ni clase, y puede que ahora mismo no guarde nada con sentido, porque basta con que *pueda* representar valores. `int x;` reserva 4 bytes sin escribir nada en ellos, y desde ese momento hay un objeto que aún no tiene un valor que se pueda leer.
+La definición de objeto pide muy poco. Un objeto puede no tener nombre ni clase, y puede que ahora mismo no guarde nada con sentido, porque basta con que *pueda* representar valores. Con `int x;` hay 4 bytes reservados y nada escrito en ellos. Ya son un objeto, aunque todavía no guarden un valor que se pueda leer.
 
 Hay dos caminos habituales para conseguir almacenamiento. Uno es declarar una variable. El otro es pedirlo con `malloc(8)`, que da la dirección de 8 bytes en los que cabe un objeto, y sin nada útil escrito <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.24.3.6, párr. 2" />. En el primer caso el tipo lo pone la declaración, y en el segundo, donde no hay ninguna, lo pone quien escribe. Si guardas ahí una `struct particula`, eso es lo que hay hasta que alguien escriba otra cosa <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.1, párr. 6" />.
 
@@ -264,7 +264,7 @@ Compila, y GCC avisa de que ese tipo no es de los que se pueden copiar byte a by
 | ¿Cuándo empieza? | Al reservarse el sitio | Cuando hay sitio y termina su inicialización |
 | ¿Cuándo acaba? | Al dejar de estar reservado | Cuando empieza su destructor, o cuando el sitio se libera o se reutiliza |
 | ¿Quién pone el tipo? | La declaración o, si no la hay, quien escribe | Lo que se creó |
-| ¿Se puede copiar byte a byte? | Sí | Solo si el tipo es trivialmente copiable |
+| ¿Se puede copiar byte a byte? | Sí, los bytes | Solo si el tipo es trivialmente copiable |
 
 </Comparativa>
 
@@ -292,7 +292,7 @@ Vuelve la caja con dos partículas. El programa escribe la dirección y el tama�
 
 Un objeto que está dentro de otro es un *subobjeto*. Puede ser un miembro, un elemento de un array o, en C++, la clase base de otra <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.2, párr. 2" />. En esa caja hay siete objetos, la caja, las dos partículas y cuatro enteros, y con $n$ partículas serían $1 + 3n$.
 
-Para que dos objetos vivos compartan dirección, uno tiene que estar dentro del otro, como aquí. C++ hace otra excepción, con los subobjetos que no ocupan ningún byte <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.2, párr. 9" />. En C, la norma garantiza además que delante del primer miembro de una `struct` no hay relleno <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.3.2, párr. 17" />, así que la `struct` y ese miembro empiezan siempre juntos. Una dirección sola no dice de qué objeto se habla. Hace falta también el tipo, y eso lo aprovecha <C id="formas-de-llegar-a-un-objeto">Cómo se llega a un objeto</C>.
+Dos objetos vivos pueden compartir dirección cuando uno está dentro del otro, como aquí. En C la comparten también los miembros de una `union`, que empiezan todos en el mismo byte <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.3.2, párr. 18" />, y en C++, los subobjetos que no ocupan ninguno <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.2, párr. 9" />. En C, la norma garantiza además que delante del primer miembro de una `struct` no hay relleno <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.3.2, párr. 17" />, así que la `struct` y ese miembro empiezan siempre juntos. Una dirección sola no dice de qué objeto se habla. Hace falta también el tipo, y eso lo aprovecha <C id="formas-de-llegar-a-un-objeto">Cómo se llega a un objeto</C>.
 
 Las partes viven dentro de la vida del todo. En C empiezan y acaban con él. En C++, cada una se construye y se destruye, y el orden se puede ver:
 
@@ -327,13 +327,13 @@ Si has programado en Java o en Python, es fácil que *objeto* te suene a algo cr
 
 Para la idea que traes hay otra palabra. Una <Define id="instancia">instancia</Define> es un objeto visto como ejemplar de un tipo. Decir «`p` es una instancia de `Particula`» no añade nada a la memoria. Señala que hay un tipo del que salen muchos objetos parecidos, y que `p` es uno de ellos. Con un `int` se puede decir lo mismo y casi nadie lo dice, porque hablar de «una instancia de `int`» no aclara nada.
 
-La palabra sirve cuando importa el tipo como molde. «Hay mil instancias de `Particula`» cuenta objetos, y «`mover` está en la clase y no en cada instancia» explica que el código está una sola vez aunque haya mil partículas. En Java la definición va por ahí. Un objeto es una instancia de una clase o un array, y un `int` no es ninguna de las dos cosas. Qué se considera objeto en cada lenguaje se compara en <C id="formas-de-llegar-a-un-objeto" a="lo-que-llama-objeto-cada-lenguaje">Cómo se llega a un objeto</C>.
+La palabra sirve cuando importa el tipo como molde. «Hay mil instancias de `Particula`» cuenta objetos, y «`mover` está en la clase y no en cada instancia» explica que el código está una sola vez aunque haya mil partículas. En Java la definición va por ahí. Un objeto es una instancia de una clase o un array <F id="09-2026-jls27" en="§4.3.1" />, y un `int` no es ninguna de las dos cosas. Qué se considera objeto en cada lenguaje se compara en <C id="formas-de-llegar-a-un-objeto" a="lo-que-llama-objeto-cada-lenguaje">Cómo se llega a un objeto</C>.
 
 ## Una variable es un objeto con nombre, o casi
 
 <Desarrolla tema="variable" />
 
-Queda la palabra más usada. En C, `int x` declara una variable, que es un objeto con nombre. En C++ hay un caso más, porque una referencia también es una variable y no es un objeto. La norma define la <Define id="variable">variable</Define> por cómo se introduce, con la declaración de un objeto o de una referencia que no sea miembro de una clase <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.1, párr. 6" />.
+Queda la palabra más usada. En C, `int x` declara una variable, que es un objeto con nombre. En C++ hay un caso más, porque una referencia también es una variable y no es un objeto. La norma define la <Define id="variable">variable</Define> por cómo se introduce, con la declaración de un objeto o de una referencia, salvo las referencias que lleva dentro cada objeto de una clase <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.1, párr. 6" />.
 
 En este programa hay tres variables, `p`, `copia` y `alias`:
 
@@ -388,9 +388,9 @@ El programa compilado hace justo eso. Esta es la función `sumar`, cuyo único t
 
 <Salida ejemplo="objetos-y-valores/sumar-uno" paso="ensamblador" />
 
-Las dos `mov` llevan a la dirección de `x`. Los números que hay entre corchetes son distintos porque cada instrucción cuenta la distancia desde donde ella termina, y la segunda termina 9 bytes más adelante. La primera saca lo que hay dentro y la segunda guarda ahí el resultado. Lo que cambia es el contenido. El nombre `x` lleva al mismo sitio antes y después, se asigne lo que se asigne, y a Strachey eso le bastaba para darle un nombre al sitio <F id="05-1967-strachey-fundamental-concepts-in-programming-languages" en="§2.3" />.
+Las dos `mov` llevan a la dirección de `x`. Los números que hay entre corchetes son distintos porque cada instrucción cuenta la distancia desde donde ella termina, y la segunda termina 9 bytes más adelante. La primera saca lo que hay dentro y la segunda guarda ahí el resultado. Lo que cambia es el contenido. El nombre `x` lleva al mismo sitio antes y después, se asigne lo que se asigne, y eso es lo que hacía importante al sitio para Strachey <F id="05-1967-strachey-fundamental-concepts-in-programming-languages" en="§2.3" />.
 
-La norma de C conserva la primera palabra, y llama <T id="lvalue" adelanto="la expresión que designa un sitio y puede ir a la izquierda de una asignación">lvalue</T> a la expresión que puede designar un objeto <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.2.1, párr. 1" />. `x`, `caja[2]` y `p->v` lo son, y `x + 1` no, porque su resultado no está en ningún sitio al que se le pueda asignar algo. De ahí sale un error que verás alguna vez. En CPL, el lenguaje de aquel curso, a la izquierda podía ir una condición que elige a cuál de dos variables se asigna, y Strachey la usaba para avisar de que asignar es menos sencillo de lo que parece <F id="05-1967-strachey-fundamental-concepts-in-programming-languages" en="§2.1" />. En C se escribiría así:
+La norma de C conserva la primera palabra, y llama <T id="lvalue" adelanto="la expresión que designa un sitio de la memoria, como `x` o `caja[2]`">lvalue</T> a la expresión que puede designar un objeto <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.2.1, párr. 1" />. `x`, `caja[2]` y `p->v` lo son, y `x + 1` no, porque su resultado no está en ningún sitio al que se le pueda asignar algo. De ahí sale un error que verás alguna vez. En CPL, el lenguaje de aquel curso, a la izquierda podía ir una condición que elige a cuál de dos variables se asigna, y Strachey la usaba para avisar de que asignar es menos sencillo de lo que parece <F id="05-1967-strachey-fundamental-concepts-in-programming-languages" en="§2.1" />. En C se escribiría así:
 
 <Codigo ejemplo="objetos-y-valores/a-la-izquierda" archivo="izquierda.c" resalta="6" />
 

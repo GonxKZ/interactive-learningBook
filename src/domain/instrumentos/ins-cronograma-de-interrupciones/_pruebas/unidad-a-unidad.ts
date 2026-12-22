@@ -34,7 +34,10 @@ export function unidadAUnidad({ fuentes, seccion, ahorra }: Configuracion, hasta
     });
     if (ocupado.que !== '' && ocupado.queda === 0) {
       if (ocupado.que !== 'desapila') {
-        const entra = ahorra ? elegir() : ocupado.para;
+        // Solo se adelanta la que es más urgente. Con la misma prioridad entra la que ya se estaba atendiendo.
+        const mejor = elegir();
+        const masUrgente = (fuentes[mejor]?.prioridad ?? 0) < (fuentes[ocupado.para]?.prioridad ?? 0);
+        const entra = ahorra && masUrgente ? mejor : ocupado.para;
         pendiente[entra] = false;
         pila.push({ fuente: entra, queda: fuentes[entra]?.dura ?? 0 });
       }

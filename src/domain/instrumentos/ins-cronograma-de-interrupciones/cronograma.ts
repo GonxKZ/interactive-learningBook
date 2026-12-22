@@ -93,20 +93,33 @@ export interface Quien {
   readonly nombre: string;
 }
 
+/** Por qué no entra una petición que acaba de llegar. */
+export type PorQueEspera =
+  | 'cerrado'
+  /** Corre algo tan urgente como ella, o más. */
+  | 'menos-urgente'
+  /** Han pedido paso a la vez y la otra va delante. */
+  | 'otra-antes'
+  /** Es su propio manejador el que está sin terminar. */
+  | 'ya-corre'
+  | 'ocupado';
+
 export type Suceso =
   | { readonly tipo: 'pide' | 'se-pierde'; readonly quien: Quien; readonly ahora: number }
   | {
       readonly tipo: 'espera';
       readonly quien: Quien;
-      readonly porque: 'cerrado' | 'menos-urgente' | 'ocupado';
+      readonly porque: PorQueEspera;
     }
   | { readonly tipo: 'apila'; readonly quien: Quien; readonly deja: Quien | null }
   | {
       readonly tipo: 'empieza';
       readonly quien: Quien;
       readonly espera: number;
-      /** Aprovecha el apilado que se empezó para esta otra. */
+      /** La que iba a entrar y se ha quedado esperando, porque esta es más urgente. */
       readonly adelantaA: Quien | null;
+      /** Si lo que se estaba haciendo para la otra era apilar o encadenar. */
+      readonly durante: 'apila' | 'encadena';
     }
   | { readonly tipo: 'encadena'; readonly quien: Quien; readonly acaba: Quien }
   | { readonly tipo: 'desapila'; readonly acaba: Quien }
@@ -253,7 +266,7 @@ function lleganPeticiones(estado: Estado): Paso {
 
 const conFase = (estado: Estado, fase: Fase): Estado => ({ ...estado, fase });
 
-function empezar(estado: Estado, fuente: number, para: number): Paso {
+function empezar(estado: Estado, fuente: number, fase: Exclude<Fase, { tipo: 'corre' | 'desapila' }>): Paso {
   const viva = estado.fuentes[fuente];
   if (viva === undefined) return { estado, sucesos: [] };
   const espera = estado.ahora - (viva.pendienteDesde ?? estado.ahora);
@@ -274,7 +287,8 @@ function empezar(estado: Estado, fuente: number, para: number): Paso {
         tipo: 'empieza',
         quien: quien(estado, fuente),
         espera,
-        adelantaA: fuente === para ? null : quien(estado, para),
+        adelantaA: fuente === fase.para ? null : quien(estado, fase.para),
+        durante: fase.tipo,
       },
     ],
   };
@@ -291,7 +305,10 @@ function acabarLaFase(estado: Estado): Paso {
       sucesos: [{ tipo: 'vuelve', a: debajo === undefined ? null : quien(estado, debajo.fuente) }],
     };
   }
-  return empezar(estado, ahorra ? (laQueToca(estado) ?? fase.para) : fase.para, fase.para);
+  // Con la misma prioridad no se adelanta a quien ya se estaba atendiendo.
+  const mejor = ahorra ? laQueToca(estado) : null;
+  const adelanta = mejor !== null && prioridadDe(estado, mejor) < prioridadDe(estado, fase.para);
+  return empezar(estado, adelanta ? mejor : fase.para, fase);
 }
 
 /** El manejador ha terminado. Si hay otro esperando que pueda entrar, se encadena. */
@@ -338,20 +355,33 @@ const enCadena = (inicial: Paso, pasos: readonly ((estado: Estado) => Paso)[]): 
     return { estado: paso.estado, sucesos: [...sucesos, ...paso.sucesos] };
   }, inicial);
 
-const porQueEspera = (estado: Estado): 'cerrado' | 'menos-urgente' | 'ocupado' => {
+function porQueEspera(estado: Estado, fuente: number, acabaDeEmpezar: boolean): PorQueEspera {
+  if (estado.activas.some((activa) => activa.fuente === fuente)) return 'ya-corre';
+  if (acabaDeEmpezar) return 'otra-antes';
   if (estado.fase.tipo !== 'corre') return 'ocupado';
   return estado.activas.length === 0 ? 'cerrado' : 'menos-urgente';
-};
+}
 
 /** Lo que ocurre en un instante, una vez que ha pasado el tiempo hasta él. */
 function resolver(antes: Estado, llegadas: Paso): Paso {
   const estabanCerradas = cerradas(antes);
-  const { estado, sucesos } = enCadena(llegadas, [acabarLaFase, acabarElManejador, atender]);
+  const { estado, sucesos: todos } = enCadena(llegadas, [acabarLaFase, acabarElManejador, atender]);
+  // Si nada más desapilar hay que volver a apilar, lo que estaba a medias no ha llegado a seguir.
+  const vuelveAParar = todos.some(({ tipo }) => tipo === 'apila');
+  const sucesos = todos.filter(({ tipo }) => tipo !== 'vuelve' || !vuelveAParar);
   const nuevas = llegadas.sucesos.flatMap((suceso) => (suceso.tipo === 'pide' ? [suceso.quien] : []));
   const atendida = estado.fase.tipo === 'apila' || estado.fase.tipo === 'encadena' ? estado.fase.para : null;
   const esperan = nuevas
     .filter(({ fuente }) => fuente !== atendida && estado.fuentes[fuente]?.pendienteDesde !== null)
-    .map((este): Suceso => ({ tipo: 'espera', quien: este, porque: porQueEspera(estado) }));
+    .map((este): Suceso => ({
+      tipo: 'espera',
+      quien: este,
+      porque: porQueEspera(
+        estado,
+        este.fuente,
+        sucesos.some(({ tipo }) => tipo === 'apila'),
+      ),
+    }));
   const estanCerradas = cerradas(estado);
   const cambio: readonly Suceso[] =
     estabanCerradas === estanCerradas ? [] : [{ tipo: estanCerradas ? 'cierra' : 'abre' }];

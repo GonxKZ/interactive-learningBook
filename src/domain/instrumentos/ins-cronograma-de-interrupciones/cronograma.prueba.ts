@@ -78,6 +78,7 @@ describe('dos interrupciones', () => {
       quien: { fuente: 1, nombre: 'Urgente' },
       espera: 2,
       adelantaA: { fuente: 0, nombre: 'Lenta' },
+      durante: 'apila',
     });
   });
 
@@ -88,9 +89,61 @@ describe('dos interrupciones', () => {
     );
   });
 
+  it('si la que llega durante el apilado tiene la misma prioridad, no se adelanta', () => {
+    const { estado } = correr(conFuentes([fuente('A', { primera: 5 }), fuente('B', { primera: 3 })]));
+    expect(enUnaLinea(estado)).toBe(
+      'programa 0-3, apila 3-7, 1 7-10, encadena 10-12, 0 12-15, desapila 15-19',
+    );
+  });
+
+  it('si la urgente llega durante un encadenado, se cuela por delante', () => {
+    const { estado, sucesos } = correr(
+      conFuentes([
+        fuente('Letra', { prioridad: 2, primera: 1 }),
+        fuente('Botón', { prioridad: 3, primera: 3 }),
+        fuente('Reloj', { primera: 9 }),
+      ]),
+    );
+    expect(enUnaLinea(estado)).toBe(
+      'programa 0-1, apila 1-5, 0 5-8, encadena 8-10, 2 10-13, encadena 13-15, 1 15-18, desapila 18-22',
+    );
+    expect(sucesos).toContainEqual({
+      tipo: 'empieza',
+      quien: { fuente: 2, nombre: 'Reloj' },
+      espera: 1,
+      adelantaA: { fuente: 1, nombre: 'Botón' },
+      durante: 'encadena',
+    });
+  });
+
+  it('la que vuelve a pedir paso con su manejador sin terminar espera a que acabe', () => {
+    const { estado, sucesos } = correr(conFuentes([fuente('A', { primera: 1, cada: 7, dura: 10 })]), 4);
+    expect(enUnaLinea(estado)).toBe('programa 0-1, apila 1-5, 0 5-15');
+    expect(sucesos).toContainEqual({
+      tipo: 'espera',
+      quien: { fuente: 0, nombre: 'A' },
+      porque: 'ya-corre',
+    });
+  });
+
+  it('si llega durante el desapilado, no se dice que lo de antes ha seguido', () => {
+    const { estado, sucesos } = correr(
+      conFuentes([fuente('A', { primera: 1 }), fuente('B', { prioridad: 2, primera: 9 })]),
+    );
+    expect(enUnaLinea(estado)).toBe(
+      'programa 0-1, apila 1-5, 0 5-8, desapila 8-12, apila 12-16, 1 16-19, desapila 19-23',
+    );
+    expect(tipos(sucesos).filter((tipo) => tipo === 'vuelve')).toEqual(['vuelve']);
+  });
+
   it('si piden a la vez con la misma prioridad, entra la primera de la lista', () => {
-    const { estado } = correr(conFuentes([fuente('A'), fuente('B')]));
+    const { estado, sucesos } = correr(conFuentes([fuente('A'), fuente('B')]));
     expect(enUnaLinea(estado)).toBe('programa 0-2, apila 2-6, 0 6-9, encadena 9-11, 1 11-14, desapila 14-18');
+    expect(sucesos).toContainEqual({
+      tipo: 'espera',
+      quien: { fuente: 1, nombre: 'B' },
+      porque: 'otra-antes',
+    });
   });
 });
 

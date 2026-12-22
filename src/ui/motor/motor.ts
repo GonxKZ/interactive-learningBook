@@ -338,7 +338,7 @@ export class Motor implements Pintor {
 
   private agendar(): void {
     if (this.pendiente !== 0 || this.vida.signal.aborted) return;
-    if (this.escena === null ? this.programas.estan(false) : this.detenida || !this.visible) return;
+    if (this.escena === null ? this.programas.estan(true) : this.detenida || !this.visible) return;
     this.pendiente = requestAnimationFrame(this.paso);
   }
 
@@ -351,8 +351,8 @@ export class Motor implements Pintor {
       return;
     }
     if (escena === null) {
-      // Abierto y sin nada levantado: compila, para que la primera imagen no tenga que esperar.
-      this.compilar(false);
+      // Abierto y sin nada levantado: compila también lo del corte, para que la primera imagen no tenga que esperar.
+      this.compilar(true);
       this.agendar();
       return;
     }

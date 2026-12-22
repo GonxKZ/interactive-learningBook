@@ -184,10 +184,10 @@ describe('un double abierto', () => {
     },
   );
 
-  it('hay un taco por bit, de izquierda a derecha y encendido si vale 1', () => {
+  it('hay un taco por bit, en cuatro renglones de dieciséis y encendido si vale 1', () => {
     const tacos = montaje(REPOSO)
       .solidos.filter(({ id }) => id.startsWith('bit-') && id !== 'bit-oculto')
-      .toSorted((uno, otro) => uno.en[0] - otro.en[0]);
+      .toSorted((uno, otro) => uno.en[2] - otro.en[2] || uno.en[0] - otro.en[0]);
     expect(tacos.map(({ impresos }) => impresos?.[0]?.texto).join('')).toBe(
       0x3ff8000000000000n.toString(2).padStart(64, '0'),
     );
@@ -199,6 +199,25 @@ describe('un double abierto', () => {
       'fraccion',
       'ultimo-bit',
     ]);
+  });
+  it('los renglones tienen dieciséis tacos y las bandejas no dejan ninguno fuera', () => {
+    const { solidos } = montaje(REPOSO);
+    const renglones = new Map<number, number>();
+    for (const { id, en, pieza } of solidos.filter((uno) => /^bit-\d+$/u.test(uno.id))) {
+      renglones.set(en[2], (renglones.get(en[2]) ?? 0) + 1);
+      const debajo = solidos.filter(
+        (uno) =>
+          uno.id.startsWith('bandeja-') &&
+          'mide' in uno &&
+          uno.en[2] === en[2] &&
+          Math.abs(uno.en[0] - en[0]) < uno.mide[0] / 2,
+      );
+      expect(
+        debajo.map((una) => una.pieza),
+        id,
+      ).toEqual([pieza === 'ultimo-bit' ? 'fraccion' : pieza]);
+    }
+    expect([...renglones.values()]).toEqual([16, 16, 16, 16]);
   });
   it('cada cuatro tacos llevan su cifra hexadecimal debajo', () => {
     const decimo = todoLeido(0x3fb999999999999an);

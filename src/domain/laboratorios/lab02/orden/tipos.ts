@@ -5,7 +5,7 @@ import type { Sistema } from '../coherencia/tipos.ts';
 export const NUCLEOS_COMO_MUCHO = 4;
 export const VARIABLES_COMO_MUCHO = 4;
 /** Entre todos los núcleos. Los órdenes posibles, que se prueban todos, crecen muy deprisa con ellas. */
-export const INSTRUCCIONES_COMO_MUCHO = 12;
+export const INSTRUCCIONES_COMO_MUCHO = 10;
 /** Los finales que se pueden imaginar. Cada uno es un hueco del tablero, y se dibujan todos. */
 export const HUECOS_COMO_MUCHO = 256;
 

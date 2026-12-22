@@ -242,20 +242,19 @@ describe('las configuraciones que no valen', () => {
     ],
     [
       'con más instrucciones de las que da tiempo a probar',
-      { programas: [Array.from({ length: 13 }, () => escribir(X))] },
-      'Entre todos los núcleos caben 12 instrucciones, y hay 13.',
+      { programas: [Array.from({ length: 11 }, () => escribir(X))] },
+      'Entre todos los núcleos caben 10 instrucciones, y hay 11.',
     ],
     [
       'con un tablero que no se puede dibujar',
       {
-        programas: Array.from({ length: 4 }, (__, nucleo) => [
-          escribir(nucleo % 2, nucleo + 1),
-          leer(`a${nucleo}`, X),
-          leer(`b${nucleo}`, Y),
-        ]),
+        programas: [
+          [1, 2, 3, 4].map((valor) => escribir(X, valor)),
+          ['r1', 'r2', 'r3', 'r4'].map((registro) => leer(registro, X)),
+        ],
         alFinal: [],
       },
-      'El tablero tendría 6561 huecos, y caben 256. Quita alguna lectura.',
+      'El tablero tendría 625 huecos, y caben 256. Quita alguna lectura.',
     ],
   ] as const)('%s', (_, cambios, defecto) => {
     const configuracion: Configuracion = { ...BANDERAS, ...cambios };
@@ -265,15 +264,15 @@ describe('las configuraciones que no valen', () => {
     expect(() => motorDeOrden.iniciar(configuracion)).toThrow(defecto);
   });
 
-  it('doce instrucciones y 256 huecos todavía caben', () => {
+  it('diez instrucciones y 256 huecos todavía caben', () => {
     const lecturas = (nucleo: number): readonly Instruccion[] =>
       Array.from({ length: 2 }, (__, i) => leer(`r${nucleo}${i}`, X));
     const programas = [
       [escribir(X, 1), escribir(X, 2), escribir(X, 3), ...lecturas(0)],
       [...lecturas(1), BARRERA],
-      Array.from({ length: 4 }, () => BARRERA),
+      [BARRERA, BARRERA],
     ];
-    expect(programas.flat()).toHaveLength(12);
+    expect(programas.flat()).toHaveLength(10);
     expect(defectosDe({ ...BANDERAS, programas, alFinal: [] })).toEqual([]);
   });
 

@@ -8,6 +8,7 @@
  * 3. El lienzo cuelga de la ilustración, no de la ventana: al deslizar la página no se separa del texto ni un píxel.
  */
 import { crearResorte, evaluar } from '#dominio/fisica/resorte.ts';
+import type { Resorte } from '#dominio/fisica/resorte.ts';
 import {
   alReves,
   cuaternion,
@@ -48,6 +49,13 @@ const MUESTRAS = 64;
 const CERCA = 0.02;
 const LEJOS = 60;
 const PIEZAS = 256;
+/** Píxeles de la página que se miran alrededor del que se toca. */
+const LADO_DE_HUELLA = 13;
+/** Cuántos datos encendidos alumbran lo que tienen al lado. */
+const FOCOS = 16;
+/** Píxeles como mucho en el lienzo: en movimiento y en reposo. */
+const TOPE = { moviendo: 4.2e6, quieto: 8.3e6 } as const;
+const LUZ_DE_VIVO = 12;
 /** A partir de cuántas copias se deja de dibujar cada una y se pinta la superficie que forman. */
 const MUCHAS = 256;
 const CORTES: readonly Corta[] = ['tapa', 'vuelve', 'siempre'];
@@ -71,6 +79,8 @@ export interface Mandos {
   readonly sube: number;
   /** Cuánto se retira hacia el papel lo que no está destacado. */
   readonly foco: number;
+  /** Luz que llega de fuera, de 0 a 1. Dentro de una caja cerrada solo alumbra el dato. */
+  readonly claridad: number;
 }
 type Mando = keyof Mandos;
 
@@ -85,14 +95,22 @@ export interface Orden extends Partial<Mandos> {
 
 export interface Hallazgo {
   readonly pieza: string | null;
+  readonly ejemplar: string | null;
   readonly solido: string;
   readonly copia: number;
   readonly nivel: number;
 }
 
+/** Una pieza en la mano del lector. En píxeles de la ventana. */
+export interface Agarre {
+  readonly mover: (x: number, y: number) => void;
+  /** La suelta. Vuelve a su sitio salvo que se diga lo contrario. */
+  readonly soltar: (vuelve?: boolean) => void;
+}
+
 export interface OpcionesDeEscena {
-  /** Cuánto sobresale el lienzo por cada lado, en veces la ilustración. */
-  readonly margen?: number;
+  /** Cuánto sobresale el lienzo por cada lado, en veces la ilustración. Con `ventana`, cubre siempre toda la ventana. */
+  readonly margen?: number | 'ventana';
 }
 
 interface Movil {
@@ -111,9 +129,13 @@ const RESORTES = {
   gira: crearResorte(0.45),
   sube: crearResorte(0.45),
   foco: crearResorte(0.3),
+  claridad: crearResorte(0.8),
 } as const;
 
 const DE_POSE = crearResorte(0.9);
+/** Lo que se lleva en la mano pesa: va un poco por detrás del dedo. Al soltarlo se posa sin prisa. */
+const DE_MANO = crearResorte(0.14);
+const DE_VUELTA = crearResorte(0.55, 0.06);
 const enLista = ({ mira, distancia, grados, altura }: Pose): readonly number[] => [
   ...mira,
   Math.log(distancia),
@@ -156,14 +178,21 @@ export class Escena {
     gira: quieto(0),
     sube: quieto(0),
     foco: quieto(0),
+    claridad: quieto(1),
   };
   private readonly porNivel: { despiece: Movil; corte: Movil; gradosDeCorte: Movil; pose: Movil[] }[] = [];
   readonly piezas = new Map<string, number>();
   private readonly datosDePiezas = new Float32Array(PIEZAS * 2 * 4);
   private readonly quienes: { vivo: Vivo; nivel: NivelVivo }[] = [];
-  private destacadas: ReadonlySet<string> = new Set();
+  private destacadas: ReadonlySet<number> = new Set();
+  private readonly manos = new Map<
+    number,
+    { readonly ejes: readonly [Movil, Movil, Movil]; resorte: Resorte }
+  >();
   private readonly taller: Taller;
-  readonly margen: number;
+  readonly margen: number | 'ventana';
+  /** Lo que mide la ilustración, sin redondear. */
+  medida = { ancho: 1, alto: 1 };
   private desde: V3 | null = null;
   private camara: Mirada | null = null;
   situacion: Situacion;
@@ -176,11 +205,13 @@ export class Escena {
       gl: motor.gl,
       mallas: motor.mallas,
       siguiente: 0,
-      piezaDe: (nombre) => this.numeroDePieza(nombre),
+      piezaDe: (solido) => this.numeroDePieza(solido),
       numerar: (vivo, nivel) => {
         this.quienes[vivo.quien] = { vivo, nivel };
       },
     };
+    const { width, height } = figura.getBoundingClientRect();
+    this.medida = { ancho: Math.max(1, width), alto: Math.max(1, height) };
     this.colocar(montaje, true);
     this.situacion = this.situar();
   }
@@ -219,14 +250,56 @@ export class Escena {
   }
 
   destacar(piezas: Iterable<string>): void {
-    this.destacadas = new Set(piezas);
+    this.destacadas = new Set([...piezas].flatMap((quien) => this.elegidas(quien)));
     this.motor.pedir();
   }
 
-  /** La aparta el lector con la mano, en unidades del montaje. */
-  apartar(pieza: string, [x, y, z]: V3): void {
-    this.datosDePiezas.set([x, y, z, 0], (PIEZAS + this.numeroDePieza(pieza)) * 4);
-    this.motor.pedir();
+  /** La aparta de su sitio, en unidades del montaje. Va con su peso: tarda un poco en llegar. */
+  apartar(quien: string, donde: V3, como: 'moviendo' | 'de-golpe' = 'moviendo'): void {
+    this.llevar(this.elegidas(quien), donde, DE_VUELTA, como === 'de-golpe' || this.motor.sinMovimiento);
+  }
+
+  /** La trae hacia quien lee, por la recta que la une con el ojo: 0 la deja en su sitio y 0,5 la pone a mitad de camino. */
+  acercar(quien: string, cuanto: number): void {
+    const hallada = this.centroDe(quien);
+    if (hallada === null) return;
+    const { k, centro } = hallada;
+    this.apartar(quien, por(resta(this.enNivel(k, [0, 0, 0]), centro), limitar(cuanto, 0, 0.9)));
+  }
+
+  /**
+   * La coge el lector por el punto que ha tocado. Mientras la lleva, sigue al dedo con su inercia, y las que lleva
+   * unidas van detrás en la medida que diga `unidas` (0 se quedan, 1 van con ella).
+   */
+  coger(quien: string, x: number, y: number, unidas: Readonly<Record<string, number>> = {}): Agarre | null {
+    const hallada = this.centroDe(quien);
+    if (hallada === null) return null;
+    const { k, fondo } = hallada;
+    const { ejes, niveles } = this.situacion;
+    const { s, q } = niveles[k] ?? SIN_SITIO;
+    const { semi, ancho, alto } = this.motor.encuadre(this);
+    const juntas = Object.entries({ ...unidas, [quien]: 1 }).map(([una, parte]) => ({
+      parte,
+      numeros: this.elegidas(una),
+      desde: this.manoDe(this.elegidas(una)[0] ?? 0),
+    }));
+    const llevar = (dx: number, dy: number, resorte: Resorte): void => {
+      const enElAire = suma(
+        por(ejes.derecha, (dx * 2 * semi[0] * fondo) / ancho),
+        por(ejes.arriba, (-dy * 2 * semi[1] * fondo) / alto),
+      );
+      const paso = girar(por(enElAire, 1 / s), alReves(q));
+      for (const { parte, numeros, desde } of juntas)
+        this.llevar(numeros, suma(desde, por(paso, parte)), resorte, this.motor.sinMovimiento);
+    };
+    return {
+      mover: (hastaX, hastaY) => llevar(hastaX - x, hastaY - y, DE_MANO),
+      soltar: (vuelve = true) => {
+        if (vuelve)
+          for (const { numeros } of juntas)
+            this.llevar(numeros, [0, 0, 0], DE_VUELTA, this.motor.sinMovimiento);
+      },
+    };
   }
 
   /** Qué hay en un punto de la ventana. */
@@ -235,9 +308,10 @@ export class Escena {
     if (huella === null) return null;
     const quien = this.quienes[huella.quien];
     if (quien === undefined) return null;
-    const { pieza, id } = quien.vivo.solido;
+    const { pieza, ejemplar, id } = quien.vivo.solido;
     return {
       pieza: pieza ?? null,
+      ejemplar: ejemplar ?? null,
       solido: id,
       copia: huella.copia,
       nivel: this.niveles.indexOf(quien.nivel),
@@ -265,7 +339,7 @@ export class Escena {
     for (const [k, nivel] of this.niveles.entries()) {
       if (Math.abs(this.mandos.hondura.valor - k) > 0.8) continue;
       for (const vivo of nivel.vivos.values()) {
-        if (vivo.solido.pieza !== pieza || vivo.sobra) continue;
+        if (vivo.sobra || !esDe(pieza, vivo.solido)) continue;
         const esquinas = nivel
           .esquinas(vivo, this.despieceDe(k))
           .map((p) => this.enLienzo(k, this.conMano(p, vivo.pieza)));
@@ -321,7 +395,7 @@ export class Escena {
 
   avanzar(dt: number): boolean {
     let vivo = false;
-    const mover = (movil: Movil, resorte: (typeof RESORTES)[Mando]): void => {
+    const mover = (movil: Movil, resorte: Resorte): void => {
       const distancia = movil.valor - movil.destino;
       if (distancia === 0 && movil.velocidad === 0) return;
       vivo = true;
@@ -335,7 +409,7 @@ export class Escena {
       movil.valor = movil.destino + nuevo.distancia;
       movil.velocidad = nuevo.velocidad;
     };
-    for (const cual of ['levanta', 'materia', 'hondura', 'gira', 'sube', 'foco'] as const)
+    for (const cual of ['levanta', 'materia', 'hondura', 'gira', 'sube', 'foco', 'claridad'] as const)
       mover(this.mandos[cual], RESORTES[cual]);
     for (const nivel of this.porNivel) {
       for (const movil of nivel.pose) mover(movil, DE_POSE);
@@ -344,8 +418,16 @@ export class Escena {
       mover(nivel.gradosDeCorte, RESORTES.gradosDeCorte);
     }
     for (const nivel of this.niveles) if (nivel.avanzar(dt)) vivo = true;
-    for (const [pieza, i] of this.piezas) {
-      const meta = this.destacadas.has(pieza) ? 1 : 0;
+    for (const [i, { ejes, resorte }] of this.manos) {
+      ejes.forEach((movil, eje) => {
+        mover(movil, resorte);
+        this.datosDePiezas[(PIEZAS + i) * 4 + eje] = movil.valor;
+      });
+      if (ejes.every(({ valor, destino, velocidad }) => valor === 0 && destino === 0 && velocidad === 0))
+        this.manos.delete(i);
+    }
+    for (const i of this.piezas.values()) {
+      const meta = this.destacadas.has(i) ? 1 : 0;
       const ahora = this.datosDePiezas[i * 4] ?? 0;
       if (ahora === meta) continue;
       const paso = this.motor.sinMovimiento ? 1 : dt * 7;
@@ -439,19 +521,6 @@ export class Escena {
     };
   }
 
-  /** Hasta qué distancia del ojo llega el montaje de fuera: detrás de eso está la página. */
-  fondoDeTodo(): number {
-    const nivel = this.niveles[0];
-    if (nivel === undefined) return 1.2;
-    let fondo = 1;
-    for (const vivo of nivel.vivos.values()) {
-      if (nivel.vivos.size > 400 && vivo.solido.copias === undefined && vivo.quien % 5 !== 0) continue;
-      for (const p of nivel.esquinas(vivo, this.despieceDe(0)))
-        fondo = Math.max(fondo, this.enLienzo(0, p).fondo);
-    }
-    return fondo;
-  }
-
   private nivelActual(): number {
     if (this.camara !== null) return this.camara.nivel;
     return Math.round(limitar(this.mandos.hondura.destino, 0, this.niveles.length - 1));
@@ -499,27 +568,109 @@ export class Escena {
     for (const sobra of this.niveles.splice(camino.length)) sobra.retirar();
   }
 
-  private numeroDePieza(nombre: string | undefined): number {
-    if (nombre === undefined) return 0;
-    const ya = this.piezas.get(nombre);
+  private numeroDePieza({ pieza, ejemplar }: Pick<Solido, 'pieza' | 'ejemplar'>): number {
+    if (pieza === undefined) return 0;
+    const clave = ejemplar === undefined ? pieza : `${pieza}#${ejemplar}`;
+    const ya = this.piezas.get(clave);
     if (ya !== undefined) return ya;
     const numero = this.piezas.size + 1;
     if (numero >= PIEZAS) throw new Error('Demasiadas piezas distintas en una sola ilustración');
-    this.piezas.set(nombre, numero);
+    this.piezas.set(clave, numero);
     return numero;
   }
 
-  private conMano(p: V3, pieza: number): V3 {
+  /** Los números de lo que se nombra: `chip`, todos los chips; `chip#4`, uno; `#4`, todo lo que es del cuarto. */
+  private elegidas(quien: string): number[] {
+    return [...this.piezas].flatMap(([clave, i]) => (seRefiereA(quien, clave) ? [i] : []));
+  }
+
+  private manoDe(pieza: number): V3 {
     const i = (PIEZAS + pieza) * 4;
     const t = this.datosDePiezas;
-    return suma(p, [t[i] ?? 0, t[i + 1] ?? 0, t[i + 2] ?? 0]);
+    return [t[i] ?? 0, t[i + 1] ?? 0, t[i + 2] ?? 0];
+  }
+
+  private llevar(numeros: readonly number[], donde: V3, resorte: Resorte, deGolpe: boolean): void {
+    for (const i of numeros) {
+      const [x, y, z] = this.manoDe(i);
+      const mano = this.manos.get(i) ?? { ejes: [quieto(x), quieto(y), quieto(z)], resorte };
+      mano.resorte = resorte;
+      mano.ejes.forEach((movil, eje) => {
+        movil.destino = donde[eje] ?? 0;
+        if (!deGolpe) return;
+        movil.valor = movil.destino;
+        movil.velocidad = 0;
+        this.datosDePiezas[(PIEZAS + i) * 4 + eje] = movil.valor;
+      });
+      this.manos.set(i, mano);
+    }
+    this.motor.pedir();
+  }
+
+  private conMano(p: V3, pieza: number): V3 {
+    return suma(p, this.manoDe(pieza));
+  }
+
+  /** Un punto visto desde el ojo, en unidades de un nivel. */
+  private enNivel(k: number, p: V3): V3 {
+    const { d, s, q } = this.situacion.niveles[k] ?? SIN_SITIO;
+    return girar(por(resta(p, d), 1 / s), alReves(q));
+  }
+
+  /** El centro de lo que se nombra, sin contar lo que lo haya movido la mano, y lo lejos que está del ojo. */
+  private centroDe(quien: string): { k: number; centro: V3; fondo: number } | null {
+    for (const [k, nivel] of this.niveles.entries()) {
+      if (Math.abs(this.situacion.foco - k) > 1 || !this.seVe(k)) continue;
+      let [suma3, cuantas]: [V3, number] = [[0, 0, 0], 0];
+      for (const vivo of nivel.vivos.values()) {
+        if (vivo.sobra || !esDe(quien, vivo.solido)) continue;
+        for (const p of nivel.esquinas(vivo, this.despieceDe(k))) {
+          suma3 = suma(suma3, p);
+          cuantas += 1;
+        }
+      }
+      if (cuantas === 0) continue;
+      const centro = por(suma3, 1 / cuantas);
+      return { k, centro, fondo: this.enLienzo(k, centro).fondo };
+    }
+    return null;
+  }
+
+  /**
+   * Lo que alumbra el dato: los sólidos encendidos más fuertes, como puntos de luz vistos desde el ojo. Los alargados
+   * se reparten en varios puntos. Cada uno, x, y, z y fuerza.
+   */
+  luces(tope: number): Float32Array {
+    const puntos: { p: V3; fuerza: number }[] = [];
+    this.niveles.forEach((nivel, k) => {
+      if (!this.seVe(k)) return;
+      const { d, s, q } = this.situacion.niveles[k] ?? SIN_SITIO;
+      for (const vivo of nivel.vivos.values()) {
+        const luz = vivo.solido.material === 'dato' ? 1 : (vivo.ahora[LUZ_DE_VIVO] ?? 0);
+        if (luz < 0.02 || vivo.solido.copias?.luces !== undefined) continue;
+        const esquinas = nivel.esquinas(vivo, this.despieceDe(k));
+        const [a, b] = [esquinas[0], esquinas[7]];
+        if (a === undefined || b === undefined) continue;
+        const lados = [0, 1, 2].map((i) => Math.abs((b[i] ?? 0) - (a[i] ?? 0)) * s).sort((x, y) => y - x);
+        const [largo = 0, ancho = 0] = lados;
+        const trozos = ancho > 0 && largo > ancho * 3 ? 5 : 1;
+        for (let i = 0; i < trozos; i += 1) {
+          const enMedio = this.conMano(mezclaV(a, b, (i + 0.5) / trozos), vivo.pieza);
+          const p = suma(girar(por(enMedio, s), q), d);
+          const fuerza = (luz * largo * Math.max(ancho, largo * 0.04)) / trozos;
+          if (punto(p, p) < 9) puntos.push({ p, fuerza });
+        }
+      }
+    });
+    puntos.sort((a, b) => b.fuerza - a.fuerza);
+    return new Float32Array(puntos.slice(0, tope).flatMap(({ p, fuerza }) => [...p, fuerza]));
   }
 
   private recorrer(pieza: string, hacer: (p: { x: number; y: number }) => void): void {
     this.niveles.forEach((nivel, k) => {
       if (Math.abs(this.mandos.hondura.valor - k) > 1.2) return;
       for (const vivo of nivel.vivos.values()) {
-        if (vivo.solido.pieza !== pieza || vivo.sobra) continue;
+        if (vivo.sobra || !esDe(pieza, vivo.solido)) continue;
         for (const p of nivel.esquinas(vivo, this.despieceDe(k))) {
           const q = this.enLienzo(k, this.conMano(p, vivo.pieza));
           if (q.fondo > CERCA) hacer(q);
@@ -556,7 +707,7 @@ export class Escena {
       if (nivel === undefined || dentro === undefined) return [0, 0, 0];
       return this.conMano(
         suma(dentro.en, nivel.desvioDe(dentro.pieza, this.despieceDe(k))),
-        this.numeroDePieza(dentro.pieza),
+        this.numeroDePieza(dentro),
       );
     };
     if (abajo !== undefined && t > 0) {
@@ -578,7 +729,7 @@ export class Escena {
         grados: grados + this.mandos.gira.valor,
         altura: this.camara?.altura ?? limitar(altura + this.mandos.sube.valor, 2, 89),
       },
-      { ancho: Math.max(1, this.figura.clientWidth), alto: Math.max(1, this.figura.clientHeight) },
+      this.medida,
     );
     const lugares: Lugar[] = [];
     lugares[foco] = EN_CASA;
@@ -612,6 +763,14 @@ export class Escena {
     };
   }
 }
+
+/** `chip` son todos los chips; `chip#4`, uno; `#4`, todo lo del cuarto. */
+function seRefiereA(quien: string, clave: string): boolean {
+  if (quien === clave) return true;
+  return quien.startsWith('#') ? clave.endsWith(quien) : clave.startsWith(`${quien}#`);
+}
+const esDe = (quien: string, { pieza, ejemplar }: Solido): boolean =>
+  pieza !== undefined && seRefiereA(quien, ejemplar === undefined ? pieza : `${pieza}#${ejemplar}`);
 
 const esMando = (nombre: string): nombre is Mando => nombre in RESORTES;
 
@@ -651,6 +810,8 @@ export class Motor {
   private calidad = 2;
   private tiempos: number[] = [];
   private vp = new Float32Array(16);
+  /** Dónde está el lienzo respecto a la ilustración, en píxeles de la página. */
+  private caja = { x: 0, y: 0, ancho: 1, alto: 1 };
 
   constructor(gl: Gl, lienzo: HTMLCanvasElement) {
     this.gl = gl;
@@ -668,7 +829,9 @@ export class Motor {
       sombraCorte: crearPrograma(gl, VERTICES, SOMBRA, 'CORTE'),
       identidad: crearPrograma(gl, VERTICES, IDENTIDAD),
       identidadCorte: crearPrograma(gl, VERTICES, IDENTIDAD, 'CORTE'),
-      pagina: crearPrograma(gl, sombreadores.PAGINA_VERTICES, sombreadores.PAGINA),
+      papel: crearPrograma(gl, VERTICES, sombreadores.SILUETA, 'PAPEL'),
+      papelCorte: crearPrograma(gl, VERTICES, sombreadores.SILUETA, 'PAPEL', 'CORTE'),
+      difuminar: crearPrograma(gl, sombreadores.PANTALLA, sombreadores.DIFUMINAR),
       letra: crearPrograma(gl, sombreadores.LETRA_VERTICES, sombreadores.LETRA),
       rincones: crearPrograma(gl, sombreadores.PANTALLA, sombreadores.RINCONES),
       reunir: crearPrograma(gl, sombreadores.PANTALLA, sombreadores.REUNIR),
@@ -676,7 +839,7 @@ export class Motor {
     };
     this.sol = crearMapaDeSombra(gl, LADO_DE_SOMBRA);
     this.domo = crearMapaDeSombra(gl, LADO_DE_SOMBRA);
-    this.huella = crearHuella(gl);
+    this.huella = crearHuella(gl, LADO_DE_HUELLA);
     this.texturaDePiezas = crearTextura(gl);
     gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32F, PIEZAS, 2);
     const vaoDe = (nombre: string): WebGLVertexArrayObject => {
@@ -739,18 +902,13 @@ export class Motor {
   }
 
   /** Cómo cae la ilustración dentro del lienzo, que es más grande que ella. */
-  encuadre(escena: Escena): Encuadre {
-    const { figura, situacion } = escena;
-    const [ancho, alto] = [this.lienzo.offsetWidth || 1, this.lienzo.offsetHeight || 1];
-    const [w, h] = [figura.clientWidth || 1, figura.clientHeight || 1];
+  encuadre({ situacion, medida }: Escena): Encuadre {
+    const { x, y, ancho, alto } = this.caja;
     return {
       ancho,
       alto,
-      semi: [(situacion.semi[0] * ancho) / w, (situacion.semi[1] * alto) / h],
-      desvio: [
-        ((w / 2 - this.lienzo.offsetLeft) / ancho) * 2 - 1,
-        1 - ((h / 2 - this.lienzo.offsetTop) / alto) * 2,
-      ],
+      semi: [(situacion.semi[0] * ancho) / medida.ancho, (situacion.semi[1] * alto) / medida.alto],
+      desvio: [((medida.ancho / 2 - x) / ancho) * 2 - 1, 1 - ((medida.alto / 2 - y) / alto) * 2],
     };
   }
 
@@ -763,19 +921,28 @@ export class Motor {
     this.subirCambios(escena);
     const nx = px * 2 - 1 - desvio[0];
     const ny = 1 - py * 2 - desvio[1];
-    // Un campo de visión tan estrecho como el píxel que se pisa.
-    const p = perspectiva([semi[0] / ancho, semi[1] / alto], CERCA, LEJOS, [-nx * ancho, -ny * alto]);
+    // Un campo de visión tan estrecho como los pocos píxeles que rodean al que se pisa.
+    const [w, h] = [ancho / LADO_DE_HUELLA, alto / LADO_DE_HUELLA];
+    const p = perspectiva([semi[0] / w, semi[1] / h], CERCA, LEJOS, [-nx * w, -ny * h]);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.huella);
-    gl.viewport(0, 0, 1, 1);
+    gl.viewport(0, 0, LADO_DE_HUELLA, LADO_DE_HUELLA);
     gl.clearBufferuiv(gl.COLOR, 0, [0, 0, 0, 0]);
     gl.clearBufferfv(gl.DEPTH, 0, [1]);
     gl.enable(gl.DEPTH_TEST);
     gl.disable(gl.BLEND);
     this.dibujarNiveles(escena, 'identidad', producto(p, vista(escena.situacion.ejes)));
-    const leido = new Uint32Array(4);
-    gl.readPixels(0, 0, 1, 1, gl.RGBA_INTEGER, gl.UNSIGNED_INT, leido);
-    const [quien = 0, copia = 0] = leido;
-    return quien === 0 ? null : { quien: quien - 1, copia };
+    const leido = new Uint32Array(LADO_DE_HUELLA * LADO_DE_HUELLA * 4);
+    gl.readPixels(0, 0, LADO_DE_HUELLA, LADO_DE_HUELLA, gl.RGBA_INTEGER, gl.UNSIGNED_INT, leido);
+    // Si justo ahí no hay nada, vale lo más cercano: con el dedo no se acierta a un contacto de medio milímetro.
+    let mejor: { quien: number; copia: number; lejos: number } | null = null;
+    for (let i = 0; i < LADO_DE_HUELLA * LADO_DE_HUELLA; i += 1) {
+      const [quien = 0, copia = 0] = leido.subarray(i * 4, i * 4 + 2);
+      if (quien === 0) continue;
+      const medio = (LADO_DE_HUELLA - 1) / 2;
+      const lejos = Math.hypot((i % LADO_DE_HUELLA) - medio, Math.floor(i / LADO_DE_HUELLA) - medio);
+      if (mejor === null || lejos < mejor.lejos) mejor = { quien: quien - 1, copia, lejos };
+    }
+    return mejor;
   }
 
   pintarAhora(escena: Escena, muestras: number, en: ((fraccion: number) => void) | null): void {
@@ -826,28 +993,49 @@ export class Motor {
     if (media > 20.5 && actual > 0.75) this.calidad = Math.max(0.75, actual * 0.8);
   }
 
-  private situarLienzo({ figura, margen }: Escena): void {
-    const { left, right, width, height } = figura.getBoundingClientRect();
-    const tope = document.documentElement.clientWidth;
-    const izquierda = Math.min(width * margen, Math.max(0, left));
-    const derecha = Math.min(width * margen, Math.max(0, tope - right));
-    const vertical = height * margen;
+  /** Pone el lienzo alrededor de la ilustración, en píxeles enteros de la pantalla: a medias, se vería borroso. */
+  private situarLienzo(escena: Escena): void {
+    const { figura, margen } = escena;
+    const { left, top, right, width, height } = figura.getBoundingClientRect();
+    if (width > 0 && height > 0) escena.medida = { ancho: width, alto: height };
+    const densidad = devicePixelRatio || 1;
+    if (margen === 'ventana') {
+      this.caja = { x: -left, y: -top, ancho: innerWidth, alto: innerHeight };
+    } else {
+      const tope = document.documentElement.clientWidth;
+      const izquierda = Math.min(width * margen, Math.max(0, left));
+      const derecha = Math.min(width * margen, Math.max(0, tope - right));
+      const vertical = height * margen;
+      const [enX, enY] = [left + scrollX, top + scrollY];
+      const entero = (x: number): number => Math.round(x * densidad) / densidad;
+      this.caja = {
+        x: entero(enX - izquierda) - enX,
+        y: entero(enY - vertical) - enY,
+        ancho: entero(width + izquierda + derecha),
+        alto: entero(height + vertical * 2),
+      };
+    }
+    const { x, y, ancho, alto } = this.caja;
     Object.assign(this.lienzo.style, {
       position: 'absolute',
-      left: `${-izquierda}px`,
-      top: `${-vertical}px`,
-      width: `${width + izquierda + derecha}px`,
-      height: `${height + vertical * 2}px`,
+      left: `${x - figura.clientLeft}px`,
+      top: `${y - figura.clientTop}px`,
+      width: `${ancho}px`,
+      height: `${alto}px`,
       maxWidth: 'none',
       pointerEvents: 'none',
     });
   }
 
-  private preparar(escena: Escena): Lienzos | null {
+  private preparar(escena: Escena, enReposo: boolean): Lienzos | null {
     this.situarLienzo(escena);
-    const densidad = Math.min(devicePixelRatio || 1, this.calidad);
-    const ancho = Math.round(this.lienzo.offsetWidth * densidad);
-    const alto = Math.round(this.lienzo.offsetHeight * densidad);
+    // Quieto se trabaja a la densidad de la pantalla, por fina que sea; en movimiento, a la que aguante el equipo.
+    const pantalla = Math.min(devicePixelRatio || 1, 3);
+    const deseada = enReposo ? pantalla : Math.min(pantalla, this.calidad);
+    const tope = Math.sqrt((enReposo ? TOPE.quieto : TOPE.moviendo) / (this.caja.ancho * this.caja.alto));
+    const densidad = Math.min(deseada, tope);
+    const ancho = Math.round(this.caja.ancho * densidad);
+    const alto = Math.round(this.caja.alto * densidad);
     if (ancho < 2 || alto < 2) return null;
     if (this.lienzos?.ancho === ancho && this.lienzos.alto === alto) return this.lienzos;
     this.lienzos?.soltar();
@@ -862,7 +1050,7 @@ export class Motor {
 
   private dibujar(escena: Escena, enReposo: boolean): void {
     const { gl, ambiente } = this;
-    const lienzos = this.preparar(escena);
+    const lienzos = this.preparar(escena, enReposo);
     if (lienzos === null) return;
     const n = this.muestra;
     const revela = enReposo && n > 0;
@@ -891,6 +1079,8 @@ export class Motor {
     this.cuentas.triangulos = 0;
     this.sombrear(escena, this.sol, solVp, solDir);
     if (revela) this.sombrear(escena, this.domo, domoVp, domoDir);
+    const fuerza = alza * ambiente.fuerzaDeSombra * (1 - suave(0.25, 0.85, escena.valor('hondura')));
+    if (fuerza > 0.002) this.sombraEnLaPagina(escena, lienzos, { semi, alza, n, revela });
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, lienzos.nitido);
     gl.viewport(0, 0, lienzos.ancho, lienzos.alto);
@@ -903,6 +1093,8 @@ export class Motor {
     this.poner(2, this.sol.textura);
     this.poner(3, this.domo.textura);
     const materia = escena.valor('materia');
+    const claridadDeFuera = escena.valor('claridad');
+    const focos = materia > 0.01 ? escena.luces(FOCOS) : new Float32Array(0);
     const niebla = this.niebla(escena);
     const matrizDeVista = new Float32Array([...ejes.derecha, ...ejes.arriba, ...por(ejes.adelante, -1)]);
     const haciaLaLuz = unidad(suma(por(ejes.derecha, LUZ[0]), por(ejes.arriba, LUZ[1])));
@@ -918,9 +1110,9 @@ export class Motor {
       gl.uniform1f(u('u_sesgo'), (2.3 * 1.5) / LADO_DE_SOMBRA);
       gl.uniform1f(u('u_sesgoDomo'), (2.8 * 1.8) / LADO_DE_SOMBRA);
       gl.uniform1f(u('u_revela'), revela ? 1 : 0);
-      gl.uniform3fv(u('u_solLuz'), ambiente.solLuz);
-      gl.uniform3fv(u('u_cielo'), ambiente.cielo);
-      gl.uniform3fv(u('u_rebote'), ambiente.rebote);
+      gl.uniform3fv(u('u_solLuz'), por(ambiente.solLuz, claridadDeFuera));
+      gl.uniform3fv(u('u_cielo'), por(ambiente.cielo, claridadDeFuera));
+      gl.uniform3fv(u('u_rebote'), por(ambiente.rebote, claridadDeFuera));
       gl.uniformMatrix3fv(u('u_vista'), false, matrizDeVista);
       gl.uniform3fv(u('u_papel'), ambiente.papel);
       gl.uniform3fv(u('u_tinta'), ambiente.tinta);
@@ -941,22 +1133,14 @@ export class Motor {
       gl.uniform2f(u('u_niebla'), niebla[0], niebla[1]);
       gl.uniform1f(u('u_densidad'), densidad);
       gl.uniform1i(u('u_oscuro'), ambiente.oscuro ? 1 : 0);
+      gl.uniform1i(u('u_cuantosFocos'), focos.length / 4);
+      if (focos.length > 0) gl.uniform4fv(u('u_focos'), focos);
     });
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);
     gl.disable(gl.CULL_FACE);
     this.dibujarLetras(escena, comun);
-    const fuerza = alza * ambiente.fuerzaDeSombra * (1 - suave(0.25, 0.85, escena.valor('hondura')));
-    if (fuerza > 0.002) {
-      const pagina = this.usar('pagina');
-      comun(pagina);
-      gl.uniform1f(pagina.u('u_fondo'), escena.fondoDeTodo() + 0.015 + 0.1 * alza);
-      gl.uniform1f(pagina.u('u_fuerza'), limitar(fuerza));
-      gl.uniform3fv(pagina.u('u_colorSombra'), ambiente.sombra);
-      gl.bindVertexArray(null);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-    }
     gl.depthMask(true);
     gl.disable(gl.BLEND);
     this.resolver(lienzos);
@@ -977,7 +1161,7 @@ export class Motor {
       gl.viewport(0, 0, lienzos.ancho >> 1, lienzos.alto >> 1);
       gl.uniform1i(rincones.u('u_fondo'), 4);
       gl.uniform4f(rincones.u('u_lente'), ...lente);
-      gl.uniform1f(rincones.u('u_radio'), 0.035);
+      gl.uniform1f(rincones.u('u_radio'), 0.03);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     const reunir = this.usar('reunir');
@@ -997,7 +1181,13 @@ export class Motor {
     gl.uniform1f(reunir.u('u_perfil'), escena.hayDestacadas ? 2.2 : 0);
     gl.uniform1f(reunir.u('u_materia'), materia);
     gl.uniform1f(reunir.u('u_densidad'), densidad);
-    gl.uniform2f(reunir.u('u_borde'), 0.03, 0.04);
+    const borde = escena.margen === 'ventana' ? 0 : 1;
+    gl.uniform2f(reunir.u('u_borde'), 0.03 * borde, 0.04 * borde);
+    this.poner(9, lienzos.tapas[0].textura);
+    gl.uniform1i(reunir.u('u_tapa'), 9);
+    gl.uniform4f(reunir.u('u_sombra'), ...ambiente.sombra, limitar(fuerza));
+    const hondura = escena.valor('hondura');
+    gl.uniform4f(reunir.u('u_papel'), ...ambiente.papel, suave(0.05, 0.4, hondura));
     if (n > 0 && enReposo) {
       // La primera imagen es una aproximación: se retira en cuanto hay muestras de verdad.
       gl.enable(gl.BLEND);
@@ -1013,6 +1203,56 @@ export class Motor {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     this.muestra = enReposo ? n + 1 : 0;
     this.cuentas.imagenes += 1;
+  }
+
+  /**
+   * La sombra que lo levantado echa sobre el papel: su silueta, corrida hacia donde cae la luz y tanto más blanda
+   * cuanto más alto está. Con la pieza en la página no hay sombra, y al despegarse nace pegada a su borde.
+   */
+  private sombraEnLaPagina(
+    escena: Escena,
+    { tapas, ancho, alto }: Lienzos,
+    {
+      semi,
+      alza,
+      n,
+      revela,
+    }: {
+      readonly semi: readonly [number, number];
+      readonly alza: number;
+      readonly n: number;
+      readonly revela: boolean;
+    },
+  ): void {
+    const { gl } = this;
+    const [w, h] = [Math.ceil(ancho / 3), Math.ceil(alto / 3)];
+    const [a, b] = repartida(n * 7 + 3);
+    // Una ventana, no una bombilla: cada muestra sale de un sitio de ella. Una de cada tres, de toda la habitación.
+    const abre = revela ? Math.sqrt(a) * (n % 3 === 0 ? 1 : 0.5) : 0;
+    const [x, y] = [LUZ[0] + Math.cos(b * 6.2832) * abre, LUZ[1] + Math.sin(b * 6.2832) * abre];
+    gl.bindFramebuffer(gl.FRAMEBUFFER, tapas[0].fbo);
+    gl.viewport(0, 0, w, h);
+    gl.clearBufferfv(gl.COLOR, 0, [0, 0, 0, 0]);
+    gl.disable(gl.DEPTH_TEST);
+    gl.disable(gl.BLEND);
+    this.dibujarNiveles(escena, 'papel', this.vp, ({ u }) => {
+      gl.uniform4f(u('u_caida'), -x / LUZ[2] / semi[0], -y / LUZ[2] / semi[1], alza * 0.022, alza * 0.1);
+    });
+    gl.bindVertexArray(null);
+    gl.disable(gl.CULL_FACE);
+    const difuminar = this.usar('difuminar');
+    gl.uniform1i(difuminar.u('u_tapa'), 9);
+    const amplia = n % 3 === 0;
+    const radio = alza * (revela && !amplia ? 0.008 : 0.028);
+    for (const [desde, hasta, dx, dy] of [
+      [tapas[0], tapas[1], radio / semi[0] / 2, 0],
+      [tapas[1], tapas[0], 0, radio / semi[1] / 2],
+    ] as const) {
+      this.poner(9, desde.textura);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, hasta.fbo);
+      gl.uniform2f(difuminar.u('u_salto'), dx, dy);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
   }
 
   /** Una dirección de la media esfera de claridad. Repartidas entre todas las muestras, hacen la penumbra. */
@@ -1060,12 +1300,15 @@ export class Motor {
 
   private dibujarNiveles(
     escena: Escena,
-    modo: 'solido' | 'sombra' | 'identidad',
+    modo: 'solido' | 'sombra' | 'identidad' | 'papel',
     vp: Float32Array,
     preparar: (programa: Programa) => void = () => undefined,
     haciaLaLuz: V3 | null = null,
   ): void {
     const { gl } = this;
+    // Ningún canto por debajo de un píxel: es lo que recoge la luz y separa una cara de otra.
+    const { semi, alto } = this.encuadre(escena);
+    const bisel = (1.5 * semi[1] * escena.valor('materia')) / alto;
     for (const corta of [null, ...CORTES]) {
       const suyos = escena.vivos.map((nivel) => ({
         grupos: [...nivel.grupos.values()].filter((grupo) => grupo.corta === corta && grupo.cuantos > 0),
@@ -1084,12 +1327,16 @@ export class Motor {
         const sitio = escena.situacion.niveles[k];
         const { grupos, propios } = suyos[k] ?? { grupos: [], propios: [] };
         if (sitio === undefined || grupos.length + propios.length === 0 || !escena.seVe(k)) return;
+        if (modo === 'papel' && k > 0) return;
         const plano = corta === null ? null : escena.plano(k, corta);
         if (plano === null) gl.enable(gl.CULL_FACE);
         else gl.disable(gl.CULL_FACE);
         if (corta !== null) gl.uniform4f(en('u_corte'), ...(plano ?? ([0, 0, 0, -1] as const)));
         gl.uniform4f(en('u_nivel'), ...sitio.d, sitio.s);
         gl.uniform4f(en('u_encaje'), ...sitio.q);
+        gl.uniform1f(en('u_bisel'), bisel / sitio.s);
+        gl.uniform1f(en('u_mm'), nivel.montaje.metros * 1000);
+        gl.uniform1i(en('u_enCopias'), 0);
         gl.uniform2f(en('u_despiece'), escena.despieceDe(k), nivel.turnos);
         gl.uniform1i(en('u_repite'), 0);
         for (const grupo of grupos) {
@@ -1133,6 +1380,7 @@ export class Motor {
     const { ventana, cerca, losa } = this.ventana(escena, k, vivo);
     if (propio.luces !== null) this.poner(1, propio.luces);
     gl.uniform1i(u('u_repite'), 1);
+    gl.uniform1i(u('u_enCopias'), 1);
     gl.uniform1i(u('u_conLuces'), propio.luces === null ? 0 : 1);
     gl.uniform3f(u('u_paso'), ...paso);
     gl.uniform3i(u('u_cuantas'), ...cuantas);
@@ -1152,6 +1400,7 @@ export class Motor {
     gl.uniform1i(u('u_repite'), 0);
     if (losa) this.dibujarLosa(programa, vivo, solido);
     gl.uniform1i(u('u_conLuces'), 0);
+    gl.uniform1i(u('u_enCopias'), 0);
   }
 
   /** De lejos, muchas copias iguales son una superficie con su dibujo encima. */

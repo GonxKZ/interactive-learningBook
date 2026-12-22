@@ -75,8 +75,8 @@ export function crearMapaDeSombra(gl: Gl, lado: number): Mapa {
   return { fbo, textura };
 }
 
-/** Un solo píxel en el que se pinta quién es cada cosa en lugar de su color. */
-export function crearHuella(gl: Gl): WebGLFramebuffer {
+/** Unos pocos píxeles en los que se pinta quién es cada cosa en lugar de su color. */
+export function crearHuella(gl: Gl, lado: number): WebGLFramebuffer {
   const fbo = gl.createFramebuffer();
   gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
   for (const [formato, sitio] of [
@@ -85,7 +85,7 @@ export function crearHuella(gl: Gl): WebGLFramebuffer {
   ] as const) {
     const capa = gl.createRenderbuffer();
     gl.bindRenderbuffer(gl.RENDERBUFFER, capa);
-    gl.renderbufferStorage(gl.RENDERBUFFER, formato, 1, 1);
+    gl.renderbufferStorage(gl.RENDERBUFFER, formato, lado, lado);
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, sitio, gl.RENDERBUFFER, capa);
   }
   return fbo;
@@ -102,6 +102,8 @@ export interface Lienzos {
   readonly fondo: WebGLTexture;
   readonly rincones: WebGLFramebuffer;
   readonly ao: WebGLTexture;
+  /** La sombra sobre la página, y el paso intermedio para ablandarla. */
+  readonly tapas: readonly [Mapa, Mapa];
   readonly acumulado: WebGLFramebuffer;
   readonly suma: WebGLTexture;
   readonly soltar: () => void;
@@ -147,6 +149,14 @@ export function crearLienzos(gl: Gl, ancho: number, alto: number): Lienzos {
   const fondo = imagen(gl.DEPTH_ATTACHMENT, gl.DEPTH_COMPONENT24, ancho, alto);
   const rincones = marco();
   const ao = imagen(gl.COLOR_ATTACHMENT0, gl.R8, Math.max(1, ancho >> 1), Math.max(1, alto >> 1), gl.LINEAR);
+  const tapa = (): Mapa => {
+    const fbo = marco();
+    return {
+      fbo,
+      textura: imagen(gl.COLOR_ATTACHMENT0, gl.R8, Math.ceil(ancho / 3), Math.ceil(alto / 3), gl.LINEAR),
+    };
+  };
+  const tapas = [tapa(), tapa()] as const;
   const acumulado = marco();
   const suma = imagen(gl.COLOR_ATTACHMENT0, gl.RGBA16F, ancho, alto);
   return {
@@ -159,6 +169,7 @@ export function crearLienzos(gl: Gl, ancho: number, alto: number): Lienzos {
     fondo,
     rincones,
     ao,
+    tapas,
     acumulado,
     suma,
     soltar: () => soltar.forEach((hacer) => hacer()),

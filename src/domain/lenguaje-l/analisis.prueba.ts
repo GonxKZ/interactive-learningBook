@@ -1,5 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
+import { casos } from '#dominio/compartido/_pruebas/casos.ts';
 import { analizarMarcado } from '../texto/marcado.ts';
 import { fraseDe } from './_pruebas/frases.ts';
 import { analizar } from './analisis.ts';
@@ -101,7 +102,7 @@ const revuelto = fc
   .map((trozos) => trozos.join('\n'));
 
 describe('cualquier texto', () => {
-  test.prop([revuelto], { numRuns: 500 })(
+  test.prop([revuelto], { numRuns: casos(500) })(
     'acaba en un programa comprobado o en errores bien explicados',
     (fuente) => {
       const { texto, errores, comprobado } = analizar(fuente);
@@ -118,7 +119,7 @@ describe('cualquier texto', () => {
     },
   );
 
-  test.prop([revuelto], { numRuns: 200 })('da siempre lo mismo', (fuente) => {
+  test.prop([revuelto], { numRuns: casos(200) })('da siempre lo mismo', (fuente) => {
     expect(analizar(fuente).errores).toEqual(analizar(fuente).errores);
   });
 });

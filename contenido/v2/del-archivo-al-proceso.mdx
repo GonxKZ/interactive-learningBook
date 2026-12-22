@@ -37,7 +37,9 @@ La orden que ejecuta el programa lleva delante `setarch -R`, que pide a Linux qu
 
 <Desarrolla tema="dos-lecturas-de-un-elf" />
 
-Hubo un tiempo en que un programa se guardaba como una copia de la memoria y ejecutarlo consistía en volcarla. En cuanto un sistema lleva varios procesos a la vez necesita distinguir, dentro del archivo, qué es código, qué son datos y qué es información para depurar. Para eso se inventaron formatos como a.out y COFF <F id="03-especificacion-2011-drepper-dsohowto" en="§1" />. Linux empezó con a.out, y lo pagó con las bibliotecas. En a.out nadie corregía direcciones al cargar, así que cada biblioteca tenía que estar en el disco tal como iba a usarse, con una dirección fija igual para todos los programas. Alguien tenía que repartir los rangos entre todas las bibliotecas para que no chocaran <F id="03-especificacion-2011-drepper-dsohowto" en="§1.1" />.
+La forma más simple de guardar un programa sería copiar en un archivo los bytes que tendrá en la memoria y, al ejecutarlo, leerlos de un tirón en su sitio. A `mapa` no le bastaría. Alguien tiene que decir qué trozo no se puede escribir, cuánta memoria hace falta de más para las variables que empiezan a cero y qué bibliotecas hay que traer. De apuntar todo eso se encarga el formato del archivo.
+
+El primero que usó Linux se llamaba a.out. No había en él manera de corregir direcciones al cargar una biblioteca, así que cada una tenía asignado un sitio fijo en la memoria, el mismo para todos los programas <F id="03-especificacion-2011-drepper-dsohowto" en="§1.1" />. En el mapa del principio, en cambio, `libc.so.6` está donde había hueco.
 
 El formato que lo sustituyó es ELF, las siglas de *Executable and Linking Format*. Lo publicó UNIX System Laboratories como parte de la ABI de System V, y en <Hito id="ms-1995-tis-elf-format">1995</Hito> un comité de fabricantes lo adoptó para los PC de 32 bits <F id="03-especificacion-1995-tis-elf-1.2" en="prefacio" />. Todo archivo ELF empieza por una cabecera. Estos son los 64 primeros bytes de un programa que solo hace `return 7`, tal como los enseña `xxd`. Toca cualquiera.
 
@@ -253,7 +255,7 @@ El manual lo dice sin rodeos. El programa en marcha se sustituye por otro «con 
 6. Escribe la pila inicial, con los argumentos.
 7. Pone el contador de programa en la primera instrucción y vuelve.
 
-El orden de los pasos 1 a 3 tiene su miga, porque a partir de cierto momento ya no hay programa al que devolverle un error. xv6, el sistema operativo que el MIT usa para enseñar, cabe en la cabeza y lo resuelve con cuidado. Construye la memoria nueva aparte, y solo cuando está completa libera la vieja. Si algo falla antes, tira la nueva y devuelve −1 al programa de siempre <F id="03-libro-2025-xv6-riscv-rev5" en="§3.7" />. Un ejecutable puede venir de cualquiera y pedir direcciones disparatadas, así que por el camino comprueba también que sumar la dirección y el tamaño de cada segmento no dé la vuelta.
+El orden de los pasos 1 a 3 tiene su miga, porque a partir de cierto momento ya no hay programa al que devolverle un error. xv6, el sistema operativo que el MIT usa para enseñar, cabe en la cabeza y lo resuelve con cuidado. No toca la memoria vieja hasta que la nueva está entera, y así un fallo a mitad de camino se queda en un −1 y el programa de antes sigue donde estaba <F id="03-libro-2025-xv6-riscv-rev5" en="§3.7" />. Tampoco se fía de lo que dice el índice de segmentos. Uno que pidiera `3000` bytes a partir de `fffffffffffff000` acabaría, con sumas de 64 bits, en `2000`, y ese final parece de lo más normal. xv6 mira si la suma ha dado la vuelta antes de seguir.
 
 Proyectar es la palabra exacta. `execve` apunta en las tablas del proceso qué trozo del archivo corresponde a cada página, y los bytes llegan con el primer <T id="fallo-de-pagina">fallo de página</T>, como viste en <C id="archivos-en-memoria">Archivos en la memoria</C>.
 
@@ -514,7 +516,7 @@ Drepper describe dos formas de colocar el bloque, que llama variantes I y II <F 
 
 <Salida ejemplo="del-archivo-al-proceso/una-por-hilo" paso="aarch64" />
 
-En AArch64, el puntero de hilo está en `TPIDR_EL0` y a la dirección se le suma `0x10`, los 16 bytes del bloque de control del hilo, que van delante. En RISC-V el registro se llama `tp` y la variable está en la posición 0, porque su ABI pone el puntero justo detrás del bloque de control <F id="riscv-2022-elf-psabi" en="§8.5" />. La variante I nació con la arquitectura IA-64, que no tenía nada anterior con lo que ser compatible. La II existe porque en las arquitecturas viejas la memoria a la que apuntaba ese registro ya estaba ocupada por otra cosa.
+En AArch64, el puntero de hilo está en `TPIDR_EL0` y a la dirección se le suma `0x10`, los 16 bytes del bloque de control del hilo, que van delante. En RISC-V el registro se llama `tp` y la variable está en la posición 0, porque su ABI pone el puntero justo detrás del bloque de control <F id="riscv-2022-elf-psabi" en="§8.5" />. Hay dos variantes, entre otras cosas, porque en algunas arquitecturas lo que hay justo a partir de esa dirección ya tenía un formato fijado de antes <F id="03-especificacion-2013-drepper-tls" en="§3, nota 1" />.
 
 ## La pila, el montón y el montículo
 

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import type { Simbolo } from '../ecuacion.ts';
+import type { Ecuacion, Simbolo } from '../ecuacion.ts';
 import { masLargo, masLargosDe } from './sitio.ts';
 
 const simbolo = (id: string, minimo: number, maximo: number, inicial: number): Simbolo => ({
@@ -13,6 +13,7 @@ const simbolo = (id: string, minimo: number, maximo: number, inicial: number): S
   maximo,
   paso: 1,
   inicial,
+  escala: 'lineal',
 });
 const escribir = { valor: String, resultado: (numero: number) => `${numero} B` };
 
@@ -33,7 +34,11 @@ describe('masLargosDe', () => {
   test('el resultado más largo puede salir con todos los símbolos en una punta', () => {
     const calcular = ({ a = 0, b = 0, c = 0 }: Readonly<Record<string, number>>) =>
       a === 9 && b === 0 && c === 9 ? 1_000_000 : 1;
-    const simbolos = [simbolo('a', 0, 9, 1), simbolo('b', 0, 9, 1), simbolo('c', 0, 9, 1)];
+    const simbolos: Ecuacion['simbolos'] = [
+      simbolo('a', 0, 9, 1),
+      simbolo('b', 0, 9, 1),
+      simbolo('c', 0, 9, 1),
+    ];
     const { resultado } = masLargosDe(
       { simbolos, calcular, ejemplo: { valores: {}, desarrollo: ['x'] } },
       escribir,

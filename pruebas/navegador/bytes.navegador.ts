@@ -90,6 +90,7 @@ test('en un texto con dos bytes por fila, la flecha baja recta', async ({ page }
   await page.addStyleTag({ content: 'ed-bytes { width: 60rem; }' });
   // «año 😀»: la ñ y el emoji llenan sus filas, y los demás caracteres ocupan media.
   await tira.locator('[data-bit="63"]').focus();
+  await expect(tira.locator('.by-del-bit')).toContainText('Bit 7 del byte +1');
   for (const bit of [47, 39, 31, 15]) {
     await page.keyboard.press('ArrowDown');
     await expect(tira.locator(`[data-bit="${bit}"]`)).toBeFocused();

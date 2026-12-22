@@ -15,6 +15,7 @@ import {
   guardadoDe,
 } from '#dominio/instrumentos/ins-cancelacion/lectura.ts';
 import type { Dato, Estado, Operacion } from '#dominio/instrumentos/ins-cancelacion/lectura.ts';
+import { examinar } from '#dominio/instrumentos/ins-cancelacion/piezas.ts';
 import { deTexto } from '#dominio/numeros/racional.ts';
 import type { Racional } from '#dominio/numeros/racional.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
@@ -86,7 +87,8 @@ function Vista({ estado, pieza }: Props) {
       <p className="cancelacion__exacto" {...(estado.comparada ? pieza('comparacion') : {})}>
         {estado.comparada ? (
           <>
-            Tenía que dar <b data-valor>{decimal(exactoDe(estado))}</b>
+            Tenía que dar <b>{decimal(exactoDe(estado))}</b>:{' '}
+            <b data-valor>{examinar(estado, 'comparacion')?.valor}</b>
           </>
         ) : (
           'Falta compararlo con lo exacto'

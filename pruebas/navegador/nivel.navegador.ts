@@ -8,7 +8,7 @@ declare global {
   interface Window {
     gl: WebGL2RenderingContext;
     /** Un nivel con estos sólidos. */
-    nivelCon: (solidos: readonly Solido[]) => NivelVivo;
+    nivelCon: (solidos: readonly Solido[], cual?: number) => NivelVivo;
     cambiar: (nivel: NivelVivo, solidos: readonly Solido[], deGolpe: boolean) => void;
     caja: (id: string, en: V3) => Solido;
     /** Lo que se ha creado y no se ha borrado desde que se abrió la página, sin contar las mallas comunes. */
@@ -35,7 +35,7 @@ const PAGINA = `
     globalThis.gl = gl;
     globalThis.enLaTarjeta = () => vivos;
     globalThis.caja = (id, en) => ({ id, forma: 'caja', en, mide: [1, 1, 1], material: 'silicio' });
-    globalThis.nivelCon = (solidos) => new NivelVivo({ gl, mallas, siguiente: 0, piezaDe: () => 0, numerar: () => {} }, montajeDe(solidos));
+    globalThis.nivelCon = (solidos, cual) => new NivelVivo({ gl, mallas, siguiente: 0, piezaDe: () => 0, numerar: () => {} }, montajeDe(solidos), cual);
     globalThis.cambiar = (nivel, solidos, deGolpe) => nivel.poner(montajeDe(solidos), deGolpe);
     document.body.dataset.listo = 'true';
   </script>`;
@@ -63,18 +63,38 @@ test('si se mueve una pieza de tres, a la tarjeta solo van sus números, y son l
     nivel.subir();
     nivel.subir();
     const [grupo] = nivel.grupos.values();
-    const guardado = new Float32Array(75);
+    const guardado = new Float32Array(78);
     gl.bindBuffer(gl.ARRAY_BUFFER, grupo?.buffer ?? null);
     gl.getBufferSubData(gl.ARRAY_BUFFER, 0, guardado);
-    return { subidas, sitios: [0, 1, 2].map((i) => [...guardado.slice(i * 25, i * 25 + 3)]) };
+    return { subidas, sitios: [0, 1, 2].map((i) => [...guardado.slice(i * 26, i * 26 + 3)]) };
   });
-  // Empieza en el número 25 y son 25. La segunda vez no hay nada que subir.
-  expect(visto.subidas).toEqual([25, 25]);
+  // Empieza en el número 26 y son 26. La segunda vez no hay nada que subir.
+  expect(visto.subidas).toEqual([26, 26]);
   expect(visto.sitios).toEqual([
     [0, 0, 0],
     [2, 5, 0],
     [4, 0, 0],
   ]);
+});
+
+test('el orden es el de la lista, aunque el de fuera sea más nuevo, y los de dentro van después', async ({
+  page,
+}) => {
+  const visto = await page.evaluate(() => {
+    const { gl, caja, nivelCon, cambiar } = window;
+    const nivel = nivelCon([caja('fuera', [0, 0, 0]), caja('dentro', [0, 0, 0])]);
+    nivel.subir();
+    // El de fuera cambia de nombre: es otro sólido, nacido después que el de dentro.
+    cambiar(nivel, [caja('otro', [0, 0, 0]), caja('dentro', [0, 0, 0])], true);
+    nivel.subir();
+    const [grupo] = nivel.grupos.values();
+    const guardado = new Float32Array(26 * 2);
+    gl.bindBuffer(gl.ARRAY_BUFFER, grupo?.buffer ?? null);
+    gl.getBufferSubData(gl.ARRAY_BUFFER, 0, guardado);
+    const suyo = new Map(grupo?.miembros.map(({ solido, sitio }) => [solido.id, guardado[sitio + 25]]));
+    return [suyo.get('otro'), suyo.get('dentro'), nivelCon([caja('a', [0, 0, 0])], 2).vivos.get('a')?.orden];
+  });
+  expect(visto).toEqual([1, 2, 8193]);
 });
 
 test('lo que falta se encoge antes de irse, y lo que llega de golpe ya está', async ({ page }) => {

@@ -1,0 +1,334 @@
+/*
+ * El SSD por dentro. El tablero mide sus alturas en renglones, los mismos que `geometria.ts`: así cada pista llega a su
+ * página a cualquier tamaño.
+ */
+@layer componentes {
+  .flash {
+    --renglon: clamp(1.5rem, calc((var(--alto-de-dibujo, 30rem) - 7.625rem) / 7.1), 2.25rem);
+    display: grid;
+    gap: 0.25rem;
+    align-content: start;
+    max-block-size: max(9rem, var(--alto-de-dibujo, 30rem));
+    margin: -3px;
+    padding: 3px;
+    overflow: auto;
+    font-size: 0.625rem;
+    line-height: 1.15;
+  }
+
+  .flash > * {
+    min-inline-size: 14.5rem;
+  }
+
+  .flash__rotulo {
+    color: var(--tinta-secundaria);
+    font-style: italic;
+  }
+
+  .flash__icono {
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-linejoin: round;
+    stroke-width: 1.1;
+  }
+
+  /* — Lo que pide el ordenador —————————————————————————————————————————————— */
+
+  .flash__arriba {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem;
+    align-items: center;
+    block-size: 2.75rem;
+  }
+
+  .flash__pedidos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1875rem;
+    align-content: center;
+    align-items: center;
+    max-block-size: 100%;
+    min-block-size: 1.5rem;
+    white-space: nowrap;
+  }
+
+  .flash__pedido {
+    display: flex;
+    gap: 0.0625rem;
+    align-items: center;
+    padding: 0.0625rem 0.125rem;
+    background: var(--papel);
+    box-shadow: 0 0 0 1px var(--linea-firme);
+    font-family: var(--letra-codigo);
+  }
+
+  /* El que toca ahora asoma de la fila. */
+  .flash__pedido:nth-child(2) {
+    padding-block: 0.1875rem;
+    box-shadow: 0 0 0 1.5px var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .flash__resto {
+    color: var(--tinta-secundaria);
+  }
+
+  .flash__mandos {
+    display: flex;
+  }
+
+  .flash__mando {
+    display: flex;
+    gap: 0.125rem;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-inline-start: 1px solid var(--linea-firme);
+    background: none;
+    color: var(--tinta);
+    font: inherit;
+    font-family: var(--letra-codigo);
+    font-weight: var(--peso-fuerte);
+    cursor: pointer;
+  }
+
+  .flash__mando .flash__icono {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+  }
+
+  .flash__mando:hover {
+    background: var(--papel-hundido);
+    color: var(--tinta);
+  }
+
+  /* — El tablero ————————————————————————————————————————————————————————————— */
+
+  .flash__tablero {
+    position: relative;
+    display: grid;
+    grid-template-rows: var(--renglon) auto;
+    gap: var(--renglon);
+  }
+
+  .flash__mapa {
+    display: grid;
+    grid-template-columns: repeat(var(--logicas), minmax(0, 1fr));
+  }
+
+  .flash__casilla {
+    display: grid;
+    place-items: center;
+    margin-inline: 0.125rem;
+    background: var(--papel);
+    box-shadow: 0 0 0 1px var(--tinta-secundaria);
+    font-family: var(--letra-codigo);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .flash__casilla[data-vacia] {
+    box-shadow: none;
+    outline: 1px dashed var(--linea-firme);
+    outline-offset: -1px;
+    color: var(--tinta-secundaria);
+    font-weight: var(--peso-normal);
+  }
+
+  .flash__bloques {
+    display: grid;
+    grid-template-columns: repeat(var(--bloques), minmax(0, 1fr));
+  }
+
+  .flash__bloque {
+    display: grid;
+    grid-template-rows: calc(1.1 * var(--renglon)) repeat(var(--paginas), var(--renglon));
+    /* La calle por la que bajan las pistas: 56 de cada 1000 del tablero. */
+    padding-inline-start: calc(5.6% * var(--bloques));
+  }
+
+  .flash__cabecera {
+    display: grid;
+    align-content: end;
+    padding-block-end: 0.2em;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .flash__palotes {
+    display: flex;
+    gap: 0.0625rem;
+    block-size: 1em;
+  }
+
+  .flash__palotes svg {
+    block-size: 1em;
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 1.1;
+  }
+
+  .flash__pagina {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.5em minmax(0, 1fr);
+    align-items: center;
+    padding-inline: 0.2em;
+    box-shadow: 0 0 0 0.5px var(--linea-firme);
+    font-family: var(--letra-codigo);
+    white-space: nowrap;
+  }
+
+  .flash__numero {
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-prosa);
+  }
+
+  .flash__pagina[data-clase='viva'] {
+    background: var(--acento-suave);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .flash__pagina[data-clase='vieja'] {
+    background: var(--papel-hundido);
+    text-decoration: line-through;
+  }
+
+  /* Al lado de lo que ponía, para que se siga leyendo. */
+  .flash__tachon {
+    position: absolute;
+    inset-block: 20%;
+    inset-inline-end: 0.25em;
+    inline-size: 1.1em;
+    block-size: 60%;
+    fill: none;
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1;
+    pointer-events: none;
+  }
+
+  .flash__tachon path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* Lo que ocurre cuando llega el dato, y no antes. */
+  .flash__ahora {
+    opacity: clamp(0, calc((var(--paso, 0) - var(--este) + 0.1) * 20), 1);
+  }
+
+  /* El borrado barre el bloque de arriba abajo. */
+  .flash__bloque[data-se-borra] {
+    background: linear-gradient(var(--tinta) 0 0) 100% calc(100% * (var(--paso, 0) - var(--este) + 1)) / 78%
+      2px no-repeat;
+  }
+
+  .flash__pistas {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+  }
+
+  .flash__pistas path {
+    fill: none;
+    stroke: var(--tinta-tenue);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .flash__pistas .flash__recien {
+    stroke: var(--acento);
+    stroke-width: 2;
+  }
+
+  .flash__pistas [data-encendida] {
+    stroke: var(--tinta);
+    stroke-width: 2;
+  }
+
+  /* — Debajo ————————————————————————————————————————————————————————————————— */
+
+  .flash__abajo {
+    display: grid;
+    gap: 0.5rem;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.2fr);
+    block-size: 3.375rem;
+  }
+
+  .flash__memoria {
+    display: grid;
+    gap: 0.125rem;
+    align-content: start;
+    min-block-size: 0;
+    padding: 0.125rem 0.25rem;
+    border: 1px solid var(--linea-firme);
+  }
+
+  .flash__memoria[data-en-peligro] {
+    border: 1.5px dashed var(--tinta);
+  }
+
+  .flash__guardadas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1875rem;
+    font-family: var(--letra-codigo);
+  }
+
+  .flash__guardadas [data-expuesta] {
+    font-weight: var(--peso-fuerte);
+    text-decoration: underline wavy 0.75px;
+    text-underline-offset: 0.2em;
+  }
+
+  .flash__cuentas {
+    display: grid;
+    gap: 0.1875rem 0.25rem;
+    grid-template-columns: auto minmax(0, 1fr) 1.5em;
+    align-items: center;
+    padding-block: 0.25rem;
+  }
+
+  .flash__cuentas i {
+    block-size: 0.5rem;
+    background: var(--tinta-secundaria);
+  }
+
+  .flash__cuentas b {
+    text-align: end;
+  }
+
+  @container vista (min-width: 19rem) {
+    .flash {
+      font-size: 0.6875rem;
+    }
+  }
+
+  @container vista (min-width: 27rem) {
+    .flash {
+      font-size: 0.75rem;
+    }
+  }
+
+  @container vista (min-width: 36rem) {
+    .flash {
+      gap: 0.5rem;
+      font-size: 1rem;
+    }
+
+    .flash__abajo {
+      block-size: 4rem;
+    }
+
+    .flash__icono {
+      inline-size: 0.9375rem;
+      block-size: 0.9375rem;
+    }
+  }
+}

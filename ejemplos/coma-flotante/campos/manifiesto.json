@@ -1,0 +1,40 @@
+{
+  "id": "coma-flotante/campos",
+  "titulo": "Los tres campos de 6,5",
+  "archivos": [
+    "campos.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 campos.c -o campos && ./campos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "signo 0, exponente 129, fraccion 5242880"
+        }
+      }
+    }
+  ],
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "c",
+    "preparar": "gcc -std=c23 -g -O0 campos.c -o campos",
+    "programa": "./campos",
+    "comentarios": [
+      {
+        "en": "memcpy(&bits, &x, sizeof bits);",
+        "texto": "Los cuatro bytes de `x` pasan a `bits` tal como están. Nada se convierte."
+      },
+      {
+        "en": "uint32_t exponente = (bits >> 23) & 0xff;",
+        "texto": "Los 23 bits de la fracción caen por la derecha y la máscara quita el signo. Queda 129."
+      },
+      {
+        "en": "double significando = 1 + fraccion / 8388608.0;",
+        "texto": "8388608 es 2 elevado a 23. El 1 que se suma no está en ningún bit de `x`."
+      }
+    ]
+  }
+}

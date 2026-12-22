@@ -1,0 +1,43 @@
+{
+  "id": "procesos/entubar",
+  "titulo": "Una tubería hecha a mano, y la misma sin cerrar los extremos",
+  "archivos": [
+    "entuba.c",
+    "olvida.c",
+    "mira.sh"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con los cuatro cierres",
+      "orden": "gcc -std=gnu23 -Wall -Wextra entuba.c -o entuba && ./entuba",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^2$"
+        }
+      }
+    },
+    {
+      "id": "olvida",
+      "titulo": "Sin los dos cierres del padre, con dos segundos de margen",
+      "orden": "gcc -std=gnu23 -Wall -Wextra olvida.c -o olvida && timeout 2 ./olvida",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 124
+      }
+    },
+    {
+      "id": "interprete",
+      "titulo": "Lo que pide bash para ls | wc -l",
+      "orden": "bash mira.sh 'ls | wc -l'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pipe2"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

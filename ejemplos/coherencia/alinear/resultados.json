@@ -1,0 +1,42 @@
+{
+  "id": "coherencia/alinear",
+  "huella": "192d857e317a3021d2e0d3f9ee2594e4719402bbfe6fa98676feec4ba299ec04",
+  "huellas": {
+    "manifiesto": "5f5b6467b36d67f54a476b46dfe5c97b84ff76793318644563a0492eaee49a78",
+    "archivos": [
+      {
+        "nombre": "solo-n.c",
+        "huella": "2de67a9730fb8ed4038e8c2d5ca1b991c164cbfe9d233286fe4abb7ff0fe4421"
+      },
+      {
+        "nombre": "apartadas.c",
+        "huella": "b18413ddde927e1a04e6404547fcf6ab4938bdfb1e7695d3b9b7a9a6adfcb34c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:44:08.083Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "solo-n",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 solo-n.c -o solo-n && ./solo-n && nm solo-n | grep -E ' (n|ultimo|retrocesos|vistos|contador)(\\.[0-9]+)?$' | sort",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000004080 b ultimo.0\n00000000000040c0 b n.1\n00000000000040c8 b retrocesos\n00000000000040cc b vistos\n000000000002b200 b contador\n",
+      "errores": ""
+    },
+    {
+      "id": "cada-uno-la-suya",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 apartadas.c -o apartadas && ./apartadas && nm apartadas | grep -E ' (n|mirador|contador)$' | sort",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "000000000002b180 b mirador\n000000000002b1c0 b n\n000000000002b200 b contador\n",
+      "errores": ""
+    }
+  ]
+}

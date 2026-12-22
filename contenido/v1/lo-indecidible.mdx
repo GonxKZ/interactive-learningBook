@@ -173,7 +173,7 @@ Lo primero que se le ocurre a uno es ejecutarlo y mirar. El programa de antes ha
   <Opcion salida="cinco estados     no se para">No</Opcion>
   <Respuesta>
 
-Se para después de 47 176 870 pasos. Con mil de límite el programa dice «no lo sé», y hace bien.
+Se para después de 47 176 870 pasos. Con mil de límite el programa dice «no lo sé», y hace bien.
 
 <Salida ejemplo="lo-indecidible/maquinas" paso="gcc" />
 
@@ -235,7 +235,7 @@ Si a ti también te ha quedado esa sensación, prueba con decisores, que es como
   <Opcion salida="decisor de 10000     falla    falla    falla    falla">Falla con todas</Opcion>
   <Respuesta>
 
-Con la contraria del de mil acierta, porque se para en 1002 pasos y ahora le da tiempo a verlo. Pero el decisor nuevo tiene su propia contraria, que tarda 10 002.
+Con la contraria del de mil acierta, porque se para en 1002 pasos y ahora le da tiempo a verlo. Pero el decisor nuevo tiene su propia contraria, que tarda 10 002.
 
 <Salida ejemplo="lo-indecidible/contraria" paso="gcc" />
 
@@ -296,9 +296,11 @@ El de la parada no lo es, pero se queda a medio camino. Si un programa se para, 
 
 Así que «este programa no se para nunca» no es ni siquiera semidecidible. Ningún programa puede confirmarlo en todos los casos en que es verdad. Está un escalón más abajo, y ahí está también «este programa nunca usará una variable sin valor».
 
+En el mapa, cada cartel es una pregunta y lleva dos solapas, «sí» y «no». Está levantada la respuesta que algún programa puede confirmar siempre que sea la buena. Las flechas son reducciones, y van de una pregunta a la que se saca de ella cambiando el programa.
+
 <Lamina id="lam-mapa-de-lo-decidible" pieza="parada" />
 
-Quizá estés pensando que tu ordenador no tiene la cinta infinita, y que con memoria finita los estados son finitos. Es verdad. Un programa que solo usa 1 KiB de memoria, 8192 bits, puede tenerla de 2<sup>8192</sup> maneras, y su estado es una de ellas junto con la línea por la que va. Si da más pasos que estados hay sin pararse, ha repetido alguno y no se parará nunca. En teoría, por tanto, se decide mirando, como con la caja de partículas. Allí había 160 000 estados. Aquí, sin contar siquiera las líneas, el número tiene 2467 cifras. A mil millones de pasos por segundo, los segundos que harían falta se escriben con 2458.
+Quizá estés pensando que tu ordenador no tiene la cinta infinita, y que con memoria finita los estados son finitos. Es verdad. Un programa que solo usa 1 KiB de memoria, 8192 bits, puede tenerla de 2<sup>8192</sup> maneras, y su estado es una de ellas junto con la línea por la que va. Si da más pasos que estados hay sin pararse, ha repetido alguno y no se parará nunca. En teoría, por tanto, se decide mirando, como con la caja de partículas. Allí había 160 000 estados. Aquí, sin contar siquiera las líneas, el número tiene 2467 cifras. A mil millones de pasos por segundo, los segundos que harían falta se escriben con 2458.
 
 ## Lo que un programa dice y lo que hace
 
@@ -474,7 +476,7 @@ En el volumen 3 construirás un lenguaje pequeño, L, para escribir las reglas q
 
 Se le puede poner un `while` como el de C. Con él se podrá escribir cualquier cálculo, y a cambio no habrá manera de comprobar siempre, antes de ejecutarla, si una regla ajena se colgará. Quedaría ponerle un reloj y cortarla a medias, con la partícula a medio mover.
 
-O se le pueden poner solo bucles que sepan, antes de empezar, cuántas vueltas van a dar, `para i en 0..10`, y dejar que una función solo llame a las que están escritas antes que ella. Entonces todas las reglas acaban, y la demostración es la del primer capítulo. La variante son las vueltas que faltan. Lo que se pierde también se sabe. No se puede escribir «repite hasta que llegue a 1», como pide la receta del 27, porque nadie sabe cuántas vueltas son. Lo más parecido es dar un tope de mil y rendirse si no ha llegado.
+O se le pueden poner solo bucles que sepan, antes de empezar, cuántas vueltas van a dar, `para i en 0..10`, dejar que una función solo llame a las que están escritas antes que ella y pedir que cada parámetro diga su tipo. Para qué hace falta esto último se ve en un ejercicio. Entonces todas las reglas acaban, y la demostración es la del primer capítulo. La variante son las vueltas que faltan. Lo que se pierde también se sabe. No se puede escribir «repite hasta que llegue a 1», como pide la receta del 27, porque nadie sabe cuántas vueltas son. Lo más parecido es dar un tope de mil y rendirse si no ha llegado.
 
 Decide tú antes de seguir. ¿Qué te importa más, que se pueda escribir cualquier regla o que ninguna pueda congelar la caja?
 

@@ -2,6 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
+import { buscarEscena, buscarEscenaDeInstrumento } from '#aplicacion/laboratorio/registro.ts';
 import type { EjemploComprobado, Evidencia } from '#aplicacion/libro/libro.ts';
 import { DIBUJANTES, revisarPaginas } from '#herramientas/contenido/pagina.ts';
 import { leerContenido } from '#infra/contenido/contenido.ts';
@@ -206,6 +207,48 @@ test('lo que ya dice la lectura no se repite, y lo mismo se dice una sola vez', 
   expect(await revisar(texto, true)).toEqual([]);
 });
 
+/**
+ * <Laboratorio> e <Instrumento> paran la página si el registro no encaja o si no encuentran la escena que se cita. Lo
+ * primero lo dice la lectura en `defectos`. Lo segundo, aquí, con las mismas palabras que diría la página.
+ */
+describe('una escena', () => {
+  const lab01 = lectura.registro.laboratorios.get('lab01');
+  const insTexto = lectura.registro.instrumentos.get('ins-texto');
+  if (lab01 === undefined || insTexto === undefined) throw new Error('Al libro limpio le faltan sus mesas');
+
+  /** Lo que dice la lectura de «ambito» si su texto fuera este. */
+  const leer = (texto: string): readonly string[] => {
+    const capitulos = lectura.capitulos.map((uno) =>
+      uno.id === 'ambito' ? { ...uno, ...leerCapitulo('ambito', texto), fuente: texto } : uno,
+    );
+    return revisarContenido({ ...lectura, capitulos }, biblioteca)
+      .hallazgos.filter(({ clase, capitulo }) => clase === 'error' && capitulo === 'ambito')
+      .map(({ linea, que }) => `${String(linea)}: ${que}`);
+  };
+  const loQueDiceLaPagina = (encontrada: object): string =>
+    'error' in encontrada ? `1: ${String(encontrada.error)}` : 'nada';
+
+  test.each(['no-esta', 'cache/no-esta', 'no-esta/entera', 'una/de/mas'])(
+    'de un laboratorio que no tiene «%s»',
+    (escena) => {
+      expect(leer(`<Laboratorio id="lab01" escena="${escena}" />`)).toContain(
+        loQueDiceLaPagina(buscarEscena(lab01, escena)),
+      );
+    },
+  );
+
+  test('de un instrumento que no la tiene', () => {
+    expect(leer('<Instrumento id="ins-texto" escena="lunar" />')).toContain(
+      loQueDiceLaPagina(buscarEscenaDeInstrumento(insTexto, 'lunar')),
+    );
+  });
+
+  test('sin decir cuál no hay nada que decir: la página coge la primera', () => {
+    const escenas = (texto: string) => leer(texto).filter((uno) => uno.includes('escena'));
+    expect(escenas('<Laboratorio id="lab01" />\n\n<Instrumento id="ins-texto" />')).toEqual([]);
+  });
+});
+
 /** Señales de que un componente se comprueba al dibujarse, o de que lo hace el que lo rodea. */
 const COMPRUEBA = /\balcanceDe\(|\bthrow\b|\b(?:comprobar|preparar)[A-Z]|\bdejarPieza\(/u;
 
@@ -220,7 +263,7 @@ test('ningún componente de la página comprueba algo que la orden no mire', asy
       return COMPRUEBA.test(guion) ? [nombre] : [];
     }),
   );
-  // Las piezas y los recorridos de una lámina, y las escenas que se citan, los comprueba la lectura del libro.
-  const aqui = [...Object.keys(DIBUJANTES), 'Lamina', 'Instrumento', 'Laboratorio'].toSorted();
+  // Las piezas y los recorridos de una lámina, y las escenas, los comprueba la lectura del libro.
+  const aqui = [...Object.keys(DIBUJANTES), 'Instrumento', 'Laboratorio', 'Lamina'].toSorted();
   expect(queComprueban.flat().toSorted()).toEqual(aqui);
 });

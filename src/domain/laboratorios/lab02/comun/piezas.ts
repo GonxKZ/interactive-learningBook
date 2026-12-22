@@ -8,6 +8,32 @@ export interface Anatomia<Estado> {
   readonly examinar: (estado: Estado, id: IdPieza) => PiezaViva | null;
 }
 
+type Examinar<Estado> = Anatomia<Estado>['examinar'];
+
+/** De los estados más viejos no se guardan sus piezas: ocuparían mucho más que ellos. */
+const ESTADOS_QUE_SE_RECUERDAN = 4;
+
+/**
+ * La misma función, que se acuerda de las piezas de los últimos estados que le han enseñado. Dar un paso las
+ * mira todas para saber cuáles cambian, y dibujarlo las vuelve a pedir.
+ */
+export function recordarPiezas<Estado>(examinar: Examinar<Estado>): Examinar<Estado> {
+  const recientes: { readonly estado: Estado; readonly piezas: Map<IdPieza, PiezaViva | null> }[] = [];
+  return (estado, id) => {
+    let suyas = recientes.find((reciente) => reciente.estado === estado)?.piezas;
+    if (suyas === undefined) {
+      suyas = new Map();
+      recientes.unshift({ estado, piezas: suyas });
+      recientes.length = Math.min(recientes.length, ESTADOS_QUE_SE_RECUERDAN);
+    }
+    const conocida = suyas.get(id);
+    if (conocida !== undefined) return conocida;
+    const pieza = examinar(estado, id);
+    suyas.set(id, pieza);
+    return pieza;
+  };
+}
+
 /** Todas las piezas que existen en un estado, cada una detrás de la que la contiene. */
 export function todasLasPiezas<Estado>(
   { piezas, examinar }: Anatomia<Estado>,

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
-import { rastrearCambios, todasLasPiezas } from './piezas.ts';
+import { rastrearCambios, recordarPiezas, todasLasPiezas } from './piezas.ts';
 
 /** Una caja con cosas dentro, cada una con su valor. */
 type Caja = Readonly<Record<string, string>>;
@@ -30,6 +30,41 @@ describe('las piezas de un estado', () => {
 
   it('se saltan las que no existen', () => {
     expect(todasLasPiezas({ ...anatomia, piezas: () => ['nada'] }, { a: '1' }).size).toBe(0);
+  });
+});
+
+describe('las piezas ya examinadas', () => {
+  const [uno, dos, tres, cuatro, cinco] = [{ a: '1' }, { a: '2' }, { a: '3' }, { a: '4' }, { a: '5' }];
+
+  it('se recuerdan, también las que no existen', () => {
+    const espia = vi.fn(examinar);
+    const recordando = recordarPiezas(espia);
+    expect([recordando(uno, 'a')?.valor, recordando(uno, 'a')?.valor]).toEqual(['1', '1']);
+    expect([recordando(uno, 'b'), recordando(uno, 'b')]).toEqual([null, null]);
+    expect(espia).toHaveBeenCalledTimes(2);
+  });
+
+  it('se recuerdan las de los cuatro últimos estados, cada uno con las suyas', () => {
+    const espia = vi.fn(examinar);
+    const recordando = recordarPiezas(espia);
+    expect([uno, dos, tres, cuatro].map((estado) => recordando(estado, 'a')?.valor)).toEqual([
+      '1',
+      '2',
+      '3',
+      '4',
+    ]);
+    expect([uno, dos, tres, cuatro].map((estado) => recordando(estado, 'a')?.valor)).toEqual([
+      '1',
+      '2',
+      '3',
+      '4',
+    ]);
+    expect(espia).toHaveBeenCalledTimes(4);
+    recordando(cinco, 'a');
+    recordando(dos, 'a');
+    expect(espia).toHaveBeenCalledTimes(5);
+    recordando(uno, 'a');
+    expect(espia).toHaveBeenCalledTimes(6);
   });
 });
 

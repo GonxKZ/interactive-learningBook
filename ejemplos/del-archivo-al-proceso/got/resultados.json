@@ -1,6 +1,6 @@
 {
   "id": "del-archivo-al-proceso/got",
-  "huella": "8fd63d0ad0188d794d5f3407d20aab5e710f23f1709bc49f1470ed28aa61bec1",
+  "huella": "f5660c6def761b952caec7cfd839cfba614b67b5eb55d82d94b372ccb0e45b75",
   "huellas": {
     "manifiesto": "4437713c42c31b8fbf1ebaf5ae54ba34dd7ee180b4e4f6d39a1d87f53154e3fa",
     "archivos": [
@@ -10,11 +10,11 @@
       },
       {
         "nombre": "donde.h",
-        "huella": "1353fc89054db24b50258574ef638011f48b3afc8756e63618991e081d2aeecf"
+        "huella": "e158f3230d13c7c7bee14cca4421fdf6600d22e4f7ea6d9d4fc21defd791a726"
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:54:11.641Z",
+  "ejecutado": "2026-12-22T04:26:54.710Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -27,7 +27,7 @@
       "orden": "gcc -std=c23 -Wall -Wextra -O0 -Wl,-z,lazy got.c -o got && setarch -R ./got",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "primera llamada a puts\nantes    555555555000-555555556000 r-xp 00001000 00:26 137899                     got\nahora    7ffff7c28000-7ffff7dc0000 r-xp 00028000 103:04 28319770                  /usr/lib/x86_64-linux-gnu/libc.so.6\ncasillas que han cambiado: 1\n",
+      "salida": "primera llamada a puts\nantes    555555555000-555555556000 r-xp 00001000 00:26 829981                     got\nahora    7ffff7c28000-7ffff7dc0000 r-xp 00028000 103:04 28319770                  /usr/lib/x86_64-linux-gnu/libc.so.6\ncasillas que han cambiado: 1\n",
       "errores": ""
     },
     {

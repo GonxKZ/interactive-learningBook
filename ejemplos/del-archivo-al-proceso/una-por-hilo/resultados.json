@@ -1,16 +1,16 @@
 {
   "id": "del-archivo-al-proceso/una-por-hilo",
-  "huella": "44c60f9e03ba00c1471795832605fed8ffe75afc319c10b1bf486d786eca96d4",
+  "huella": "fe6c1fe18fbb81444fac66edd043c67f16f549c856e3077f6ac33f4142ea821f",
   "huellas": {
     "manifiesto": "710b424c6abed94dd526c9c8cde0e874566836a8bb8fd899aa9df45f9e946372",
     "archivos": [
       {
         "nombre": "hilos.c",
-        "huella": "6146226f7da7d756e2df25d2d37f666f28a7f63647628be77e91c6cd7c28e478"
+        "huella": "7738012735d591f27f64d8b9cffedf1499006276bb10142346d44821e6da7a77"
       },
       {
         "nombre": "donde.h",
-        "huella": "1353fc89054db24b50258574ef638011f48b3afc8756e63618991e081d2aeecf"
+        "huella": "e158f3230d13c7c7bee14cca4421fdf6600d22e4f7ea6d9d4fc21defd791a726"
       },
       {
         "nombre": "leer.c",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:06:37.069Z",
+  "ejecutado": "2026-12-22T04:27:05.974Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -31,7 +31,7 @@
       "orden": "gcc -std=c23 -Wall -Wextra -O0 hilos.c -o hilos && setarch -R ./hilos",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "hilo principal: mia vale 6 y comun vale 6\nmia      7ffff7f9a000-7ffff7f9d000 rw-p 00000000 00:00 0 \ncomun    555555558000-555555559000 rw-p 00003000 00:26 253872                     hilos\nlocal    7ffffffde000-7ffffffff000 rw-p 00000000 00:00 0                          [stack]\nmia está a -4 bytes del puntero de hilo\n\notro hilo: mia vale 6 y comun vale 7\nmia      7ffff73ff000-7ffff7c00000 rw-p 00000000 00:00 0 \ncomun    555555558000-555555559000 rw-p 00003000 00:26 253872                     hilos\nlocal    7ffff73ff000-7ffff7c00000 rw-p 00000000 00:00 0 \nmia está a -4 bytes del puntero de hilo\n\n",
+      "salida": "hilo principal: mia vale 6 y comun vale 6\nmia      7ffff7f9a000-7ffff7f9d000 rw-p 00000000 00:00 0 \ncomun    555555558000-555555559000 rw-p 00003000 00:26 830893                     hilos\nlocal    7ffffffde000-7ffffffff000 rw-p 00000000 00:00 0                          [stack]\nmia está a -4 bytes del puntero de hilo\n\notro hilo: mia vale 6 y comun vale 7\nmia      7ffff73ff000-7ffff7c00000 rw-p 00000000 00:00 0 \ncomun    555555558000-555555559000 rw-p 00003000 00:26 830893                     hilos\nlocal    7ffff73ff000-7ffff7c00000 rw-p 00000000 00:00 0 \nmia está a -4 bytes del puntero de hilo\n\n",
       "errores": ""
     },
     {

@@ -3,7 +3,7 @@ import type { Diseccion } from '#dominio/anatomia/diseccion.ts';
 const MAPS = '03-especificacion-2025-man-man5_proc_pid_maps';
 const DESCRIPCION = '«Description»';
 
-const texto = `555555558000-555555559000 rw-p 00003000 00:26 129565                     espejo
+const texto = `555555558000-555555559000 rw-p 00003000 00:26 829908                     espejo
 `;
 
 const tramo = (desde: number, hasta: number) =>
@@ -216,7 +216,7 @@ const diseccion: Diseccion = {
       tipo: 'necesita',
       desde: 'inodo',
       hacia: 'dispositivo',
-      explicacion: 'Dos discos pueden tener cada uno su inodo 129565.',
+      explicacion: 'Dos discos pueden tener cada uno su inodo 829908.',
     },
   ],
   recorridos: [

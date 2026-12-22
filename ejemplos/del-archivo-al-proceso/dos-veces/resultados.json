@@ -1,6 +1,6 @@
 {
   "id": "del-archivo-al-proceso/dos-veces",
-  "huella": "ee1c89f9fb4a6677ec0f152f3dac0c4f373bc63f3595a4f3fdd76ed737bf8ab9",
+  "huella": "1cd9798f6a334e6186294001027d493f6c8bd7319fb78665411e371ecdcbf47b",
   "huellas": {
     "manifiesto": "9aea6b21f6f3cc161d9b1116eac7958e43fe6fb50183b96805f3fb6c578c6d55",
     "archivos": [
@@ -10,11 +10,11 @@
       },
       {
         "nombre": "donde.h",
-        "huella": "1353fc89054db24b50258574ef638011f48b3afc8756e63618991e081d2aeecf"
+        "huella": "e158f3230d13c7c7bee14cca4421fdf6600d22e4f7ea6d9d4fc21defd791a726"
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:54:28.637Z",
+  "ejecutado": "2026-12-22T04:26:41.311Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -26,7 +26,7 @@
       "orden": "gcc -std=c23 -Wall -Wextra -O0 dos.c -o dos && setarch -R ./dos",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "siete    555555556000-555555557000 r--p 00002000 00:26 139214                     dos\notra     555555557000-555555558000 r--p 00002000 00:26 139214                     dos\nsiete vale 7 y otra vale 7\n",
+      "salida": "siete    555555556000-555555557000 r--p 00002000 00:26 829354                     dos\notra     555555557000-555555558000 r--p 00002000 00:26 829354                     dos\nsiete vale 7 y otra vale 7\n",
       "errores": ""
     }
   ]

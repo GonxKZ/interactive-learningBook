@@ -6,7 +6,8 @@ int global;
 // Escribe la dirección en cuatro grupos de tres cifras hexadecimales.
 static void escribir(const char *nombre, const void *donde) {
     unsigned long d = (unsigned long)donde;
-    printf("%-7s%03lx %03lx %03lx %03lx\n", nombre, d >> 36, d >> 24 & 0xfff, d >> 12 & 0xfff, d & 0xfff);
+    printf("%-7s%03lx %03lx ", nombre, d >> 36, d >> 24 & 0xfff);
+    printf("%03lx %03lx\n", d >> 12 & 0xfff, d & 0xfff);
 }
 
 int main(void) {

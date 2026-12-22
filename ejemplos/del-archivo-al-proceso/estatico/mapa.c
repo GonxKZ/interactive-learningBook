@@ -12,5 +12,6 @@ int main(void) {
         regiones++;
     }
     fclose(mapa);
-    printf("%d regiones, %lu KiB de direcciones\n", regiones, total / 1024);
+    printf("%d regiones, %lu KiB de direcciones\n", regiones,
+           total / 1024);
 }

@@ -3,8 +3,8 @@ import sys
 
 primeras, cambian = {}, {}
 for vuelta in range(300):
-    salida = subprocess.run([sys.argv[1]], capture_output=True, text=True).stdout
-    for linea in salida.splitlines():
+    hecho = subprocess.run([sys.argv[1]], capture_output=True, text=True)
+    for linea in hecho.stdout.splitlines():
         nombre, grupos = linea[:7], linea[7:].split()
         direccion = int("".join(grupos), 16)
         primera = primeras.setdefault(nombre, direccion)

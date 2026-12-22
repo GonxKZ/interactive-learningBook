@@ -1,20 +1,20 @@
 {
   "id": "del-archivo-al-proceso/direcciones",
-  "huella": "f28535e7b6745b455e8dd62905d15fd7db2304e9827d63d9ed40350a168e415b",
+  "huella": "5fbf307025a336b5a56fb598a40774f38baa78b7d4b8ebd639fc34542213d097",
   "huellas": {
     "manifiesto": "8ec908276dfbd2ebe05c9d15c5ba12af9a69ae6d1be1faa70a4932caf61fa9c9",
     "archivos": [
       {
         "nombre": "direcciones.c",
-        "huella": "48dd5009323730e5ef68972c5153af98d531f4f4c8af7745bb53368830d3c7bf"
+        "huella": "c98c4b8e01067c7bdd1fae17cbfed9b2e401d876fd1d2155a10f12a1e7acdac9"
       },
       {
         "nombre": "bits.py",
-        "huella": "0e507134b772f6f014535ab33d668a83fafac6944659a2faeeb8a66c38377de7"
+        "huella": "42dda05ca42c5a61a4815110cd4a9637cb521032a1717364905e8dc0831abd8a"
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:59:33.590Z",
+  "ejecutado": "2026-12-22T04:26:49.429Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -27,7 +27,7 @@
       "orden": "gcc -std=c23 -Wall -Wextra -O0 direcciones.c -o direcciones && ./direcciones && echo && ./direcciones",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "main   5fe b50 9c0 1ed\nglobal 5fe b50 9c3 014\n16 B   5fe b8e 828 020\n1 MiB  7f7 78a aff 010\nprintf 7f7 78a c64 080\nlocal  7ff e68 dd5 a84\n\nmain   610 450 645 1ed\nglobal 610 450 648 014\n16 B   610 485 6ea 020\n1 MiB  74b 6b7 ce0 010\nprintf 74b 6b7 a64 080\nlocal  7ff f21 6da bb4\n",
+      "salida": "main   5d6 029 966 1fe\nglobal 5d6 029 969 014\n16 B   5d6 058 ae6 020\n1 MiB  78e d11 0ff 010\nprintf 78e d11 264 080\nlocal  7ff fce 1a8 0c4\n\nmain   555 5cf 967 1fe\nglobal 555 5cf 96a 014\n16 B   555 602 686 020\n1 MiB  73d 2e6 034 010\nprintf 73d 2e5 e64 080\nlocal  7ff df8 021 fb4\n",
       "errores": ""
     },
     {
@@ -43,7 +43,7 @@
       "orden": "gcc -std=c23 -Wall -Wextra -O0 -no-pie direcciones.c -o fija && ./fija | head -2 && python3 bits.py ./fija",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "main   000 000 401 1da\nglobal 000 000 404 024\nmain   000000000000 000000000000 000000000000 000000000000  cambian 0\nglobal 000000000000 000000000000 000000000000 000000000000  cambian 0\n16 B   000000000000 000001111111 111111111111 000000000000  cambian 19\n1 MiB  000011111111 111111111111 111111111111 000000000000  cambian 32\nprintf 000011111111 111111111111 111000000000 000000000000  cambian 23\nlocal  000000000000 001111111111 111111111111 111111110000  cambian 30\n",
+      "salida": "main   000 000 401 1eb\nglobal 000 000 404 024\nmain   000000000000 000000000000 000000000000 000000000000  cambian 0\nglobal 000000000000 000000000000 000000000000 000000000000  cambian 0\n16 B   000000000000 000001111111 111111111111 000000000000  cambian 19\n1 MiB  000011111111 111111111111 111111111111 000000000000  cambian 32\nprintf 000011111111 111111111111 111000000000 000000000000  cambian 23\nlocal  000000000000 001111111111 111111111111 111111110000  cambian 30\n",
       "errores": ""
     }
   ]

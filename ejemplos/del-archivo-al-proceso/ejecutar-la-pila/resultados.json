@@ -1,16 +1,16 @@
 {
   "id": "del-archivo-al-proceso/ejecutar-la-pila",
-  "huella": "4d58f8e8dc6992cafec80bbb4f28cbf5d8b9145f7b0a4b7e44e984555815b437",
+  "huella": "dd63b39317b183e40c6565d287ec0df477c706a4f0d091a639a2e3803ad1ca14",
   "huellas": {
     "manifiesto": "14377ac44fa26393948ef0f4c0c81f1dbf3c325db0b60cec8ecc8d58d374dd2d",
     "archivos": [
       {
         "nombre": "bytes.c",
-        "huella": "ca6af8ec6f8cc9b01c45a51c3401a6b071b65bb1696f9ffc37aad620d28436a7"
+        "huella": "3e86871527336fc240bd6c477bf8a11f042c33a39c097a9bed2f9555cc7f3903"
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:54:21.409Z",
+  "ejecutado": "2026-12-22T04:26:44.686Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

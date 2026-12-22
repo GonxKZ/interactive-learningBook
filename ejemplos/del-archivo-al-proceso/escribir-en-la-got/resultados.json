@@ -1,6 +1,6 @@
 {
   "id": "del-archivo-al-proceso/escribir-en-la-got",
-  "huella": "60d86354eba852ca703aecf2675d6fca5b2ddccc618e5b09e5405e9c7f4978ca",
+  "huella": "4c4c3cad5ff7c27841cff1549fc24615cebd3f9f3503afcd29a82de50817afb3",
   "huellas": {
     "manifiesto": "bf49bf3382c9259643126721a09c533747615c6e8c76967d121e5bd9ba4b8d76",
     "archivos": [
@@ -10,11 +10,11 @@
       },
       {
         "nombre": "donde.h",
-        "huella": "1353fc89054db24b50258574ef638011f48b3afc8756e63618991e081d2aeecf"
+        "huella": "e158f3230d13c7c7bee14cca4421fdf6600d22e4f7ea6d9d4fc21defd791a726"
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:54:19.015Z",
+  "ejecutado": "2026-12-22T04:26:48.433Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -26,7 +26,7 @@
       "orden": "gcc -std=c23 -Wall -Wextra -O0 escribir.c -o escribir && ./escribir",
       "codigoDeSalida": null,
       "senal": "SIGSEGV",
-      "salida": "casilla  ‹A›-‹A+0x1000› r--p 00002000 00:26 138338                     escribir\n",
+      "salida": "casilla  ‹A›-‹A+0x1000› r--p 00002000 00:26 829773                     escribir\n",
       "errores": ""
     },
     {
@@ -34,7 +34,7 @@
       "orden": "gcc -std=c23 -Wall -Wextra -O0 -Wl,-z,norelro escribir.c -o escribir && ./escribir",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "casilla  ‹A›-‹A+0x1000› rw-p 00002000 00:26 138356                     escribir\nhe podido escribir\n",
+      "salida": "casilla  ‹A›-‹A+0x1000› rw-p 00002000 00:26 829785                     escribir\nhe podido escribir\n",
       "errores": ""
     }
   ]

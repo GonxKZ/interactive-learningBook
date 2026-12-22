@@ -1,16 +1,16 @@
 {
   "id": "del-archivo-al-proceso/pila-inicial",
-  "huella": "8dee75c1721566f2364db1dd98180f8940f3df3522851af76ff7e45c81a7bb23",
+  "huella": "ecced2b44b44e2709e0e66eb2bbec08a36ca542be3ab67e77c251b5f8366ef6e",
   "huellas": {
     "manifiesto": "9e0cd4e7a9cd8d2af10969ac6e5617eea36d8129fd855cad63ee4e77f56e0e82",
     "archivos": [
       {
         "nombre": "pila.c",
-        "huella": "e0f0d15ddac6f938ceb7b28d960b80b82c3bc1b33641a8db668b9f1e1c90ce34"
+        "huella": "ad257b92176408d8faea6a9841b847a699f23cfe080fd230797e82850a8487ee"
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:59:11.279Z",
+  "ejecutado": "2026-12-22T04:26:57.566Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

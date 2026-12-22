@@ -1,6 +1,6 @@
 {
   "id": "del-archivo-al-proceso/umbral",
-  "huella": "eab93c3e3e2e505eb37f0bd861f1aa07c6045409057c3ac47aa3e0836c6dd7b8",
+  "huella": "f996b074467978d253c148a50327f457768ed088cf764a974cbed03506e537f2",
   "huellas": {
     "manifiesto": "63d37572762efac7df2b8751f6e73d33d9c826232b6c12d7ca1c77b160f53c46",
     "archivos": [
@@ -10,11 +10,11 @@
       },
       {
         "nombre": "donde.h",
-        "huella": "1353fc89054db24b50258574ef638011f48b3afc8756e63618991e081d2aeecf"
+        "huella": "e158f3230d13c7c7bee14cca4421fdf6600d22e4f7ea6d9d4fc21defd791a726"
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:59:03.959Z",
+  "ejecutado": "2026-12-22T04:27:01.928Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

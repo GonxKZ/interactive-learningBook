@@ -11,7 +11,9 @@ import { ALTO, ANCHO, ESTRATOS_DE_TAPA, HILO, LINEA_DE_FALLA, TECLA_EN, CURSOR_E
 <div class="libro tapa" data-tapa data-solo-js>
   <div class="tapa__mesa"></div>
   <div class="tapa__sombra" data-sombra></div>
-  <div class="tapa__tabla" data-tabla>
+  {/* Cerrada, el texto está inerte y la página es ella: necesita su propio título y ser la zona principal. */}
+  <div class="tapa__tabla" data-tabla role="main">
+    <h1 class="solo-lectores">Estratos</h1>
     <button
       type="button"
       class="tapa__fuera"

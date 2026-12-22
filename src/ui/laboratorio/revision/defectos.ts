@@ -7,7 +7,7 @@ export type ReglaDeVista =
   | 'piezas'
   /** Cada flecha es una relación que declara el motor. */
   | 'relaciones'
-  /** El texto que el banco cambia cuando llega un dato está señalado, una vez por pieza. */
+  /** El texto que el banco cambia cuando llega un dato está señalado, una vez por pieza, y cambia con el dato. */
   | 'valores'
   /** Un dato que viaja sale de una pieza que se veía y llega a una que se ve. */
   | 'viajes'

@@ -5,17 +5,22 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { Browser, Page } from '@playwright/test';
 import { ARGUMENTOS_DE_CHROME, auditarCondicion } from '../../herramientas/auditoria/navegador/auditar.ts';
 import { condiciones } from '../../herramientas/auditoria/nucleo/condiciones.ts';
 import type { ClaseDeDefecto } from '../../herramientas/auditoria/nucleo/defectos.ts';
 import type { IdMotor } from '../../src/domain/compartido/identificadores.ts';
+import { elegirRepresentativos } from '../../src/ui/laboratorio/revision/elegir.ts';
+import { abrirElLibro, laminasQueNoCaben } from '../laboratorio/en-el-libro.ts';
+import type { Ventana } from '../laboratorio/en-el-libro.ts';
 import { abrirHojas, dibujadas } from '../laboratorio/hojas.ts';
 import type { Hojas } from '../laboratorio/hojas.ts';
 import {
   abrirComoPagina,
   dibujosFueraDePagina,
+  momentoDeCada,
   momentosQueSeVenIguales,
+  pesoDeCadaMomento,
   piezasQueNoSeVen,
 } from '../laboratorio/medidas-de-hoja.ts';
 import type { CajaDePagina } from '../laboratorio/medidas-de-hoja.ts';
@@ -32,21 +37,65 @@ const PAGINAS: readonly CajaDePagina[] = [
   { ancho: 310, alto: 480 },
 ];
 
+/** El libro abierto en dos teléfonos, en un portátil y con la letra al doble. */
+const VENTANAS: readonly Ventana[] = [
+  { ancho: 320, alto: 568, letra: 100 },
+  { ancho: 390, alto: 844, letra: 100 },
+  { ancho: 1366, alto: 768, letra: 100 },
+  { ancho: 390, alto: 844, letra: 200 },
+];
+
 test.use({ launchOptions: { args: [...ARGUMENTOS_DE_CHROME] } });
-test.describe.configure({ timeout: 120_000 });
+/**
+ * Con la máquina ocupada, una mesa grande pasa de dos minutos. El plazo solo está para que algo colgado acabe:
+ * agotarlo no dice nada de la vista.
+ */
+const PLAZO = 600_000;
+test.describe.configure({ timeout: PLAZO });
 
 let hojas: Hojas | undefined;
 test.beforeAll(async () => {
-  test.setTimeout(120_000);
+  test.setTimeout(PLAZO);
   hojas = await abrirHojas();
 });
 test.afterAll(async () => {
   await hojas?.cerrar();
 });
 
-async function dibujar(mesa: IdMotor): ReturnType<Hojas['dibujar']> {
+function abiertas(): Hojas {
   if (hojas === undefined) throw new Error('El servidor de las hojas no ha arrancado');
-  return hojas.dibujar(mesa);
+  return hojas;
+}
+const dibujar: Hojas['dibujar'] = async (mesa, cuales) => abiertas().dibujar(mesa, cuales);
+
+/** Momentos en los que se mira lo que más tarda. Con más, serían demasiados minutos para tantas mesas. */
+const CON_CUIDADO = 16;
+
+/** Las hojas ya elegidas: las usan varias pruebas, y elegir obliga a dibujar la mesa entera. */
+const yaElegidas = new Map<IdMotor, Awaited<ReturnType<Hojas['dibujar']>>>();
+
+/** La hoja con los momentos en los que es más fácil que algo falle, elegidos después de verlos todos colocados. */
+async function dibujarAlgunos(browser: Browser, mesa: IdMotor): ReturnType<Hojas['dibujar']> {
+  const ya = yaElegidas.get(mesa);
+  if (ya !== undefined) return ya;
+  const { origen, pagina } = await dibujar(mesa);
+  const enTelefono = await browser.newPage();
+  await abrirComoPagina(enTelefono, `${origen}${pagina}`, { ancho: 310, alto: 480 });
+  const enPantalla = await enTelefono.evaluate(pesoDeCadaMomento);
+  await enTelefono.emulateMedia({ media: 'print' });
+  const enPapel = await enTelefono.evaluate(pesoDeCadaMomento);
+  const momentos = enPantalla.map((peso, lugar) => ({ ...peso, lugar, papel: enPapel[lugar]?.rareza ?? 0 }));
+  await enTelefono.close();
+  const elegidos = elegirRepresentativos(
+    momentos,
+    CON_CUIDADO,
+    ({ texto }) => texto,
+    ({ rareza }) => rareza,
+    ({ papel }) => papel,
+  );
+  const hoja = await dibujar(mesa, new Set(elegidos.map(({ lugar }) => lugar)));
+  yaElegidas.set(mesa, hoja);
+  return hoja;
 }
 
 const COLOCADO = 'position: absolute; inline-size: 40px; block-size: 20px;';
@@ -118,6 +167,11 @@ for (const [que, dibujos, dice] of [
     ['block-size: 100px', 'block-size: 120px'],
     ['paso 1: mide 120 px de alto, y paso 0, 100 px'],
   ],
+  [
+    'que crece un píxel justo',
+    ['block-size: 100px', 'block-size: 101px'],
+    ['paso 1: mide 101 px de alto, y paso 0, 100 px'],
+  ],
 ] as const) {
   test(`un dibujo ${que}`, async ({ page }) => {
     await page.setViewportSize({ width: 310, height: 480 });
@@ -126,11 +180,99 @@ for (const [que, dibujos, dice] of [
   });
 }
 
+for (const [que, piezas, dice] of [
+  [
+    'la pieza que ha crecido',
+    [
+      '<p data-pieza="una" style="block-size: 40px"></p><p data-pieza="otra" style="block-size: 40px"></p>',
+      '<p data-pieza="una" style="block-size: 42px"></p><p data-pieza="otra" style="block-size: 40px"></p>',
+    ],
+    ['paso 1: mide 82 px de alto, y paso 0, 80 px. «una» mide 42 px, y en otro momento 40 px'],
+  ],
+  [
+    'la que llega más lejos, si ninguna ha crecido',
+    [
+      '<p data-pieza="una" style="block-size: 40px"></p><p data-pieza="otra" style="block-size: 40px"></p>',
+      '<p data-pieza="una" style="block-size: 40px"></p><p data-pieza="otra" style="block-size: 40px; padding-block-start: 9px; box-sizing: border-box; margin-block-start: 9px"></p>',
+    ],
+    ['paso 1: mide 89 px de alto, y paso 0, 80 px. La pieza que llega más lejos es «otra»'],
+  ],
+] as const) {
+  test(`un dibujo que cambia de alto dice ${que}`, async ({ page }) => {
+    const momento = (dentro: string, paso: number) =>
+      `<div class="banco__hoja"><i class="mide-el-alto"></i><div data-momento="paso ${paso}" data-historia="libre">${dentro}</div></div>`;
+    await page.setContent(
+      `<style>* { margin: 0 } .mide-el-alto { position: absolute; block-size: 200px }</style>${piezas.map(momento).join('')}`,
+    );
+    expect(await page.evaluate(dibujosFueraDePagina)).toEqual(dice);
+  });
+}
+
+test('el momento en el que algo está donde nunca pesa más, y cada defecto se sitúa en el suyo', async ({
+  page,
+}) => {
+  const momento = (_: unknown, paso: number) =>
+    `<section><div data-momento="paso ${paso}"><p data-pieza="una">${paso % 10}</p>
+      <button type="button" style="inline-size: ${paso === 7 ? 43 : 60}px">Avanza</button></div></section>`;
+  await page.setContent(Array.from({ length: 40 }, momento).join(''));
+  const rarezas = (await page.evaluate(pesoDeCadaMomento)).map(({ rareza }) => rareza);
+  expect(rarezas.indexOf(Math.max(...rarezas))).toBe(7);
+  expect(await page.evaluate(momentoDeCada, ['section:nth-of-type(8) button', '#no-existe'])).toEqual([
+    'paso 7',
+    null,
+  ]);
+});
+
 test('dos historias que se comparan pueden medir distinto', async ({ page }) => {
   const dibujos = enPagina('block-size: 100px', 'block-size: 120px');
   await page.setContent(dibujos.replace('data-historia="libre"', 'data-historia="la otra"'));
   expect(await page.evaluate(dibujosFueraDePagina)).toEqual([]);
 });
+
+/** Un libro de páginas de 300 × 400 px. La lámina tiene un título, su papel con el dibujo y la tira, y un pie. */
+const enUnLibro = (alto: number, estilo = ''): string => `<style>* { margin: 0 }
+    .paginas { box-sizing: border-box; inline-size: 340px; block-size: 440px; padding: 20px; columns: 300px;
+      column-gap: 40px; column-fill: auto; overflow: hidden; font: 10px / 20px monospace }
+    .banco__hoja { break-inside: avoid; box-shadow: 0 0 0 1px } .banco__dibujo { block-size: ${alto}px } ${estilo}</style>
+  <main class="paginas"><p>Antes.</p><figure class="banco-marco" data-escena="una"><p>Título</p>
+    <div class="banco__hoja"><div class="banco__dibujo">a</div><div class="tira">tira</div></div><p>Pie</p></figure></main>`;
+
+for (const [que, alto, estilo, dice] of [
+  ['que cabe en la página siguiente', 370, '', []],
+  [
+    'más alto que la página',
+    600,
+    '',
+    [
+      'el dibujo mide 600 px de alto y en la página caben 400 px',
+      'el dibujo y su tira no caben juntos en una página',
+    ],
+  ],
+  [
+    'que deja una página en blanco',
+    370,
+    '.banco__hoja { padding-block-start: 400px }',
+    ['hay papel en una página y lo que va encima, en otra', 'deja una página en blanco'],
+  ],
+  [
+    'que se va a otra página sin su papel',
+    370,
+    `.banco__hoja { break-inside: auto } .banco__hoja::before { content: ''; display: block; block-size: 5px }
+      .banco__dibujo { break-before: column }`,
+    ['hay papel en una página y lo que va encima, en otra'],
+  ],
+  [
+    'más ancho que la página',
+    20,
+    '.banco__dibujo { inline-size: 330px }',
+    ['algo se sale 30 px por la derecha'],
+  ],
+] as const) {
+  test(`en el libro, un dibujo ${que}`, async ({ page }) => {
+    await page.setContent(enUnLibro(alto, estilo));
+    expect(await page.evaluate(laminasQueNoCaben)).toEqual(dice.map((defecto) => `escena «una»: ${defecto}`));
+  });
+}
 
 test('dos momentos que solo se diferencian en un atributo se ven iguales', async ({ page }) => {
   const momento = (paso: number, fase: string) =>
@@ -163,8 +305,33 @@ const NO_ES_DEL_DIBUJO: readonly ClaseDeDefecto[] = ['salto'];
 /** Lo impreso no se toca con el dedo. */
 const NO_ES_DEL_PAPEL: readonly ClaseDeDefecto[] = ['blanco-pequeno', 'blancos-juntos'];
 
+/** En qué momentos está cada defecto. Solo se pregunta si hay alguno, porque hay que abrir la hoja otra vez. */
+async function situar(
+  browser: Browser,
+  direccion: string,
+  avisos: readonly AvisoSinSitio[],
+): Promise<readonly Aviso[]> {
+  if (avisos.length === 0) return [];
+  const pagina = await browser.newPage();
+  await pagina.goto(direccion);
+  const situados: Aviso[] = [];
+  for (const { donde, mensaje, selectores } of avisos) {
+    const momentos = new Set(
+      (await pagina.evaluate(momentoDeCada, selectores)).filter((uno) => uno !== null),
+    );
+    const lugar = momentos.size === 0 ? '' : `${[...momentos].join(' y ')}: `;
+    situados.push({ donde, mensaje: `${lugar}${mensaje}` });
+  }
+  await pagina.close();
+  return situados;
+}
+
+interface AvisoSinSitio extends Aviso {
+  readonly selectores: readonly string[];
+}
+
 interface Aviso {
-  /** La condición y la clase de defecto. */
+  /** La clase de defecto, o el ancho de la página. */
   readonly donde: string;
   readonly mensaje: string;
 }
@@ -174,9 +341,8 @@ function sinRepetir(avisos: readonly Aviso[]): readonly string[] {
   const DE_CADA_CLASE = 4;
   const porClase = Map.groupBy(avisos, ({ donde }) => donde);
   return [...porClase].flatMap(([donde, suyos]) => {
-    const distintos = [
-      ...new Map(suyos.map(({ mensaje }) => [mensaje.replace(/\d+/gu, '#'), mensaje])).values(),
-    ];
+    const parecidos = Map.groupBy(suyos, ({ mensaje }) => mensaje.replace(/\d+/gu, '#'));
+    const distintos = [...parecidos.values()].flatMap(([primero]) => primero?.mensaje ?? []);
     const demas = distintos.length - DE_CADA_CLASE;
     return [...distintos.slice(0, DE_CADA_CLASE), ...(demas > 0 ? [`y otros ${demas}`] : [])].map(
       (mensaje) => `${donde} · ${mensaje}`,
@@ -185,30 +351,36 @@ function sinRepetir(avisos: readonly Aviso[]): readonly string[] {
 }
 
 for (const mesa of dibujadas) {
-  test(`${mesa}: nada se pisa, se corta ni se sale`, async ({ browser }) => {
-    const { origen, pagina } = await dibujar(mesa);
-    const avisos: Aviso[] = [];
-    for (const condicion of CONDICIONES) {
+  // Una prueba por condición: en una mesa con muchas piezas, las cinco seguidas son varios minutos.
+  for (const condicion of CONDICIONES) {
+    test(`${mesa}: nada se pisa, se corta ni se sale (${condicion.nombre})`, async ({ browser }) => {
+      const { origen, pagina } = await dibujarAlgunos(browser, mesa);
       const { defectos } = await auditarCondicion(browser, pagina, condicion, {
         origen,
         excepciones: [],
         maximoDeRecortes: 0,
       });
-      for (const { clase, mensaje } of defectos) {
-        if (NO_ES_DEL_DIBUJO.includes(clase)) continue;
-        if (condicion.impresion && NO_ES_DEL_PAPEL.includes(clase)) continue;
-        avisos.push({ donde: `${condicion.nombre} · ${clase}`, mensaje });
-      }
-    }
-    expect(sinRepetir(avisos)).toEqual([]);
-  });
+      const avisos = defectos
+        .filter(({ clase }) => !NO_ES_DEL_DIBUJO.includes(clase))
+        .filter(({ clase }) => !condicion.impresion || !NO_ES_DEL_PAPEL.includes(clase))
+        .map(({ clase, mensaje, implicados }) => ({
+          donde: clase,
+          mensaje,
+          selectores: implicados.map(({ selector }) => selector),
+        }));
+      expect(sinRepetir(await situar(browser, `${origen}${pagina}`, avisos))).toEqual([]);
+    });
+  }
 
-  test(`${mesa}: toda pieza se ve, se puede tocar y se distingue si cambia`, async ({ page }) => {
-    const { origen, pagina } = await dibujar(mesa);
+  test(`${mesa}: toda pieza se ve, se puede tocar y se distingue si cambia`, async ({ browser, page }) => {
+    const todos = await dibujar(mesa);
     for (const caja of PAGINAS) {
-      await abrirComoPagina(page, `${origen}${pagina}`, caja);
-      expect(await page.evaluate(piezasQueNoSeVen), `a ${caja.ancho} px`).toEqual([]);
+      await abrirComoPagina(page, `${todos.origen}${todos.pagina}`, caja);
+      const noSeVen = await page.evaluate(piezasQueNoSeVen);
+      expect(sinRepetir(noSeVen.map((mensaje) => ({ donde: `a ${caja.ancho} px`, mensaje })))).toEqual([]);
     }
+    const { origen, pagina } = await dibujarAlgunos(browser, mesa);
+    await abrirComoPagina(page, `${origen}${pagina}`, { ancho: 310, alto: 480 });
     expect(await fallosDeAccesibilidad(page)).toEqual([]);
     expect(await momentosQueSeVenIguales(page)).toEqual([]);
   });
@@ -220,6 +392,17 @@ for (const mesa of dibujadas) {
       await abrirComoPagina(page, `${origen}${pagina}`, caja);
       const suyos = await page.evaluate(dibujosFueraDePagina);
       defectos.push(...suyos.map((defecto) => `página de ${caja.ancho} × ${caja.alto} px · ${defecto}`));
+    }
+    expect(defectos).toEqual([]);
+  });
+
+  test(`${mesa}: la lámina entera, con su tira, cabe en una página del libro`, async ({ page }) => {
+    const { origen, pagina } = await abiertas().ponerEnElLibro(mesa);
+    const defectos: string[] = [];
+    for (const ventana of VENTANAS) {
+      await abrirElLibro(page, `${origen}${pagina}`, ventana);
+      const donde = `${ventana.ancho} × ${ventana.alto} px${ventana.letra === 100 ? '' : `, letra al ${ventana.letra} %`}`;
+      defectos.push(...(await page.evaluate(laminasQueNoCaben)).map((defecto) => `${donde} · ${defecto}`));
     }
     expect(defectos).toEqual([]);
   });

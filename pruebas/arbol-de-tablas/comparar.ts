@@ -62,9 +62,9 @@ try {
     const evidencia = {
       procesador: cpus()[0]?.model.trim() ?? 'desconocido',
       linux: release(),
-      respuestas: respuestas.slice(0, GUARDADOS),
+      respuestas: respuestas.slice(0, GUARDADOS).join(' '),
     };
-    writeFileSync(join(AQUI, 'evidencias', 'linux.json'), `${JSON.stringify(evidencia)}\n`);
+    writeFileSync(join(AQUI, 'evidencias', 'linux.json'), `${JSON.stringify(evidencia, null, 2)}\n`);
   }
 } finally {
   rmSync(taller, { recursive: true });

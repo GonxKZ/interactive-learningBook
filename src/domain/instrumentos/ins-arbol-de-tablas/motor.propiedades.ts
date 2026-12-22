@@ -32,7 +32,7 @@ const conjunto = fc.uniqueArray(pagina, { maxLength: 40 });
 
 describe('cualquier conjunto de páginas', () => {
   test.prop([pagina])('las cuatro líneas de una página la dicen entera', (una) => {
-    const vuelta = PISOS.reduce((suma, piso) => suma + lineaDe(una, piso) * cubreUnaLinea(piso), 0);
+    const vuelta = PISOS.reduce<number>((suma, piso) => suma + lineaDe(una, piso) * cubreUnaLinea(piso), 0);
     expect(vuelta).toBe(una);
     for (const piso of PISOS) expect(lineaDe(una, piso)).toBeLessThan(512);
   });

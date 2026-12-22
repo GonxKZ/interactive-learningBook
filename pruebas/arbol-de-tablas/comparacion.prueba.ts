@@ -4,9 +4,9 @@ import { loQueDiceElArbol } from './casos.ts';
 
 const leido: unknown = JSON.parse(readFileSync(new URL('./evidencias/linux.json', import.meta.url), 'utf8'));
 
-function respuestasGuardadas(): readonly unknown[] {
+function respuestasGuardadas(): readonly number[] {
   if (typeof leido !== 'object' || leido === null || !('respuestas' in leido)) return [];
-  return Array.isArray(leido.respuestas) ? leido.respuestas : [];
+  return typeof leido.respuestas === 'string' ? leido.respuestas.split(' ').map(Number) : [];
 }
 
 describe('las tablas que gastó Linux', () => {

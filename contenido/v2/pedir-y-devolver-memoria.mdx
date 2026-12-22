@@ -185,7 +185,7 @@ Que un trozo se mude tiene una consecuencia que se olvida con facilidad. Aquí `
 
 La caja está en su trozo nuevo con un 3 copiado del viejo, y `elegida` sigue apuntando al viejo, que ya está liberado. El programa ha terminado bien y no se ha quejado nadie. A `elegida` se le llama <T id="puntero-colgante" adelanto="un puntero que guarda la dirección de algo que ya no existe">puntero colgante</T>, y usar uno es comportamiento indefinido. En este caso GCC lo ve venir con `-Wall`, porque todo está en la misma función:
 
-<Salida ejemplo="pedir-y-devolver-memoria/elegida" paso="aviso" />
+<Salida ejemplo="pedir-y-devolver-memoria/elegida-vigilada" paso="aviso" />
 
 En los rayos X está la misma equivocación con menos líneas. Las dos funciones solo se diferencian en una asignación:
 

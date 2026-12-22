@@ -92,7 +92,14 @@ function mando(
 ): readonly Solido[] {
   const quien: DeQuien = { pieza: id, aparte: [-5, 2, 0], turno: 1 };
   return [
-    { ...quien, id: `${id}-caja`, forma: 'caja', en: [-16, 0, z], mide: [4.4, 0.9, 4.4], material: 'plastico' },
+    {
+      ...quien,
+      id: `${id}-caja`,
+      forma: 'caja',
+      en: [-16, 0, z],
+      mide: [4.4, 0.9, 4.4],
+      material: 'plastico',
+    },
     {
       ...quien,
       id: `${id}-tecla`,

@@ -4,7 +4,6 @@
  * Un esquema no tiene cuerpo, así que las puertas son de cartulina, y lo que las une son hilos de cobre que llevan
  * luz cuando valen 1. Las medidas son del dibujo: aquí no hay nada a escala.
  */
-import type { IdPieza } from '../compartido/identificadores.ts';
 import type { Hoja, Solido, V3 } from '../montaje/montaje.ts';
 
 /** Punto del plano en el que se apoya el circuito: x hacia la derecha, z hacia quien mira. */
@@ -32,14 +31,24 @@ const SILUETA: Hoja = {
 };
 
 /** Dónde se enganchan los cables de una NAND puesta en `en`. */
-export const patas = ([x, z]: Punto): { readonly arriba: Punto; readonly abajo: Punto; readonly sale: Punto } => ({
+export const patas = ([x, z]: Punto): {
+  readonly arriba: Punto;
+  readonly abajo: Punto;
+  readonly sale: Punto;
+} => ({
   arriba: [x - RECTO, z - MITAD / 2],
   abajo: [x - RECTO, z + MITAD / 2],
   sale: [x + MITAD + 0.9, z],
 });
 
 /** Una NAND de cartulina, con su burbuja en la salida. La burbuja se enciende si la puerta da un 1. */
-export function puerta(id: string, [x, z]: Punto, altura: number, da: number, quien: DeQuien): readonly Solido[] {
+export function puerta(
+  id: string,
+  [x, z]: Punto,
+  altura: number,
+  da: number,
+  quien: DeQuien,
+): readonly Solido[] {
   return [
     {
       ...quien,
@@ -103,7 +112,12 @@ export function cable(
 /** Una tira de casillas con las cifras de un número, la de más peso a la izquierda. */
 export function cifras(
   id: string,
-  { valor, cuantas, en, casilla }: {
+  {
+    valor,
+    cuantas,
+    en,
+    casilla,
+  }: {
     readonly valor: number;
     readonly cuantas: number;
     /** Centro de la base de la tira. */

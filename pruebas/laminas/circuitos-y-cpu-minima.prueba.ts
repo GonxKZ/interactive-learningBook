@@ -42,10 +42,13 @@ const todos = (montaje: Montaje): readonly Solido[] => niveles(montaje).flatMap(
 const luzDe = (montaje: Montaje, id: string): number | undefined =>
   todos(montaje).find((solido) => solido.id === id)?.luz;
 
+it('las láminas solo remiten a otras que existen', () => {
+  expect(defectosDeLaminas(TODAS.map(({ lamina }) => lamina))).toEqual([]);
+});
+
 describe.each(TODAS)('$lamina.id', ({ lamina, reposo, pasos }) => {
   it('no tiene defectos de anatomía', () => {
     expect(defectosDeAnatomia(lamina)).toEqual([]);
-    expect(defectosDeLaminas([lamina])).toEqual([]);
   });
 
   it('dibuja todas sus piezas y ninguna que no exista', () => {

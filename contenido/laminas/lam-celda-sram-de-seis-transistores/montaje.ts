@@ -56,7 +56,12 @@ const CAPA = {
 } as const satisfies Readonly<Record<string, Pick<Solido, 'aparte' | 'turno'>>>;
 
 type Caja = Extract<Solido, { readonly forma: 'caja' | 'cilindro' | 'esfera' }>;
-const caja = (id: string, en: V3, mide: V3, resto: DeQuien & Pick<Caja, 'luz' | 'material' | 'tono'>): Solido => ({
+const caja = (
+  id: string,
+  en: V3,
+  mide: V3,
+  resto: DeQuien & Pick<Caja, 'luz' | 'material' | 'tono'>,
+): Solido => ({
   id,
   forma: 'caja',
   en,
@@ -96,7 +101,11 @@ export const conduce = ({ conUn, puerta }: Transistor, estado: Estado): number =
   conUn === 1 ? puerta(estado) : 1 - puerta(estado);
 
 function transistor(cual: Transistor, estado: Estado): readonly Solido[] {
-  const { id, en: [x, z], ancho } = cual;
+  const {
+    id,
+    en: [x, z],
+    ancho,
+  } = cual;
   return [
     // El canal: el trozo de tira que queda debajo de la puerta, y un poco a cada lado.
     caja(`${id}-canal`, [x, TIRA.suelo, z], [ancho, TIRA.alto, 6], {
@@ -148,7 +157,10 @@ function lado(cual: 'izquierdo' | 'derecho', vale: number, entra: number): reado
     }),
     // De aquí en adelante es el cruce: lo que hace anillo de los dos inversores.
     caja(`${id}-cruce`, [-0.8 * s, PRIMER_METAL, -1.1 * s], [3.6, 0.8, 1.2], { pieza: 'anillo', ...metal }),
-    caja(`${id}-cruce-al-fondo`, [1 * s, PRIMER_METAL, -3.2 * s], [1.2, 0.8, 4.6], { pieza: 'anillo', ...metal }),
+    caja(`${id}-cruce-al-fondo`, [1 * s, PRIMER_METAL, -3.2 * s], [1.2, 0.8, 4.6], {
+      pieza: 'anillo',
+      ...metal,
+    }),
     pilar(
       `${id}-pilar-puerta`,
       [1 * s, -5 * s],
@@ -169,9 +181,18 @@ function lado(cual: 'izquierdo' | 'derecho', vale: number, entra: number): reado
 const LARGO = 34;
 
 /** Una línea de bit y el pilar por el que llega a su transistor de acceso. */
-function lineaDeBit(pieza: 'linea-de-bit' | 'linea-de-bit-negada', s: 1 | -1, vale: number): readonly Solido[] {
+function lineaDeBit(
+  pieza: 'linea-de-bit' | 'linea-de-bit-negada',
+  s: 1 | -1,
+  vale: number,
+): readonly Solido[] {
   return [
-    caja(pieza, [10 * s, LINEAS_DE_BIT, 0], [2.2, 1, LARGO], { pieza, material: 'cobre', luz: vale, ...CAPA.bit }),
+    caja(pieza, [10 * s, LINEAS_DE_BIT, 0], [2.2, 1, LARGO], {
+      pieza,
+      material: 'cobre',
+      luz: vale,
+      ...CAPA.bit,
+    }),
     pilar(
       `${pieza}-pilar`,
       [10 * s, 10.5 * s],
@@ -188,15 +209,36 @@ function fijos(s: 1 | -1): readonly Solido[] {
   const tira = TIRA.suelo + TIRA.alto;
   const lado = s === 1 ? 'derecho' : 'izquierdo';
   return [
-    pilar(`alimentacion-pilar-${lado}`, [3.6 * s, -10.5 * s], tira, PRIMER_METAL, { pieza: 'alimentacion', ...CAPA.alimentacion }, 1),
+    pilar(
+      `alimentacion-pilar-${lado}`,
+      [3.6 * s, -10.5 * s],
+      tira,
+      PRIMER_METAL,
+      { pieza: 'alimentacion', ...CAPA.alimentacion },
+      1,
+    ),
     caja(`alimentacion-${lado}`, [1.8 * s, PRIMER_METAL, -10.5 * s], [5.2, 0.8, 1.4], {
       pieza: 'alimentacion',
       material: 'cobre',
       luz: 1,
       ...CAPA.alimentacion,
     }),
-    pilar(`alimentacion-subida-${lado}`, [0, -10.5 * s], PRIMER_METAL + 0.8, LINEAS_DE_BIT, { pieza: 'alimentacion', ...CAPA.alimentacion }, 1),
-    pilar(`tierra-pilar-${lado}`, [10 * s, -10.5 * s], tira, PRIMER_METAL, { pieza: 'tierra', ...CAPA.alimentacion }, 0),
+    pilar(
+      `alimentacion-subida-${lado}`,
+      [0, -10.5 * s],
+      PRIMER_METAL + 0.8,
+      LINEAS_DE_BIT,
+      { pieza: 'alimentacion', ...CAPA.alimentacion },
+      1,
+    ),
+    pilar(
+      `tierra-pilar-${lado}`,
+      [10 * s, -10.5 * s],
+      tira,
+      PRIMER_METAL,
+      { pieza: 'tierra', ...CAPA.alimentacion },
+      0,
+    ),
     caja(`tierra-${lado}`, [12.4 * s, PRIMER_METAL, -10.5 * s], [6.6, 0.8, 1.4], {
       pieza: 'tierra',
       material: 'cobre',
@@ -209,7 +251,14 @@ function fijos(s: 1 | -1): readonly Solido[] {
       tono: -0.5,
       ...CAPA.alimentacion,
     }),
-    pilar(`tierra-subida-${lado}`, [15 * s, -10.5 * s], PRIMER_METAL + 0.8, LINEAS_DE_BIT, { pieza: 'tierra', ...CAPA.alimentacion }, 0),
+    pilar(
+      `tierra-subida-${lado}`,
+      [15 * s, -10.5 * s],
+      PRIMER_METAL + 0.8,
+      LINEAS_DE_BIT,
+      { pieza: 'tierra', ...CAPA.alimentacion },
+      0,
+    ),
   ];
 }
 
@@ -230,7 +279,12 @@ const TIRAS: readonly Solido[] = ([-1, 1] as const).flatMap((s) => [
 
 export function montaje(estado: Estado): Montaje {
   const { palabra, bit, bitNegada, q, qBarra } = estado;
-  const deLaPalabra = { pieza: 'linea-de-palabra', material: 'aluminio', luz: palabra, ...CAPA.palabra } as const;
+  const deLaPalabra = {
+    pieza: 'linea-de-palabra',
+    material: 'aluminio',
+    luz: palabra,
+    ...CAPA.palabra,
+  } as const;
   return {
     metros: 1e-8,
     pose: { mira: [0, 3, 0], distancia: 74, grados: -32, altura: 38 },

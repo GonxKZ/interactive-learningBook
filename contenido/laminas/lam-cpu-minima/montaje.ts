@@ -128,7 +128,11 @@ const ALTO_DEL_ARMARIO = ARMARIO.alto * 4;
 const MUEBLE: readonly Solido[] = (
   [
     ['fondo', [ARMARIO.x, 0, ARMARIO.z - 2.8], [ANCHO_DEL_ARMARIO + 0.8, ALTO_DEL_ARMARIO + 0.8, 0.4]],
-    ['izquierda', [ARMARIO.x - ANCHO_DEL_ARMARIO / 2 - 0.2, 0, ARMARIO.z], [0.4, ALTO_DEL_ARMARIO + 0.8, 5.2]],
+    [
+      'izquierda',
+      [ARMARIO.x - ANCHO_DEL_ARMARIO / 2 - 0.2, 0, ARMARIO.z],
+      [0.4, ALTO_DEL_ARMARIO + 0.8, 5.2],
+    ],
     ['derecha', [ARMARIO.x + ANCHO_DEL_ARMARIO / 2 + 0.2, 0, ARMARIO.z], [0.4, ALTO_DEL_ARMARIO + 0.8, 5.2]],
     ['suelo', [ARMARIO.x, 0, ARMARIO.z], [ANCHO_DEL_ARMARIO, 0.4, 5.2]],
     ['techo', [ARMARIO.x, ALTO_DEL_ARMARIO + 0.4, ARMARIO.z], [ANCHO_DEL_ARMARIO, 0.4, 5.2]],
@@ -252,7 +256,8 @@ const ENTRADAS: Readonly<Record<'a' | 'b' | 'llega', Punto>> = {
   llega: [-19.5, 7.6],
 };
 
-const esEntrada = (cual: Cable): cual is 'a' | 'b' | 'llega' => cual === 'a' || cual === 'b' || cual === 'llega';
+const esEntrada = (cual: Cable): cual is 'a' | 'b' | 'llega' =>
+  cual === 'a' || cual === 'b' || cual === 'llega';
 
 /** Una cifra por dentro: sus diez NAND, con lo que da cada una. */
 export function cifraPorDentro({ entran, puertas }: Cifra, enMarcha: boolean): Montaje {
@@ -309,8 +314,18 @@ function cables({ maquina, enMarcha }: Estado): readonly Tramo[] {
       plano([6.6, 10.7], [6.6, 12.4], [-12, 12.4], [-12, 11]),
       con(mandos.direccion === 'instruccion'),
     ],
-    ['elige-a-memoria', 'elige-direccion', plano([-13.6, 9], [-20, 9], [-20, -1.2]), con(mandos.memoria !== null)],
-    ['memoria-a-instruccion', 'memoria', plano([-11.6, 1.5], [4.4, 1.5], [4.4, 7.3]), con(lee && mandos.instruccion)],
+    [
+      'elige-a-memoria',
+      'elige-direccion',
+      plano([-13.6, 9], [-20, 9], [-20, -1.2]),
+      con(mandos.memoria !== null),
+    ],
+    [
+      'memoria-a-instruccion',
+      'memoria',
+      plano([-11.6, 1.5], [4.4, 1.5], [4.4, 7.3]),
+      con(lee && mandos.instruccion),
+    ],
     ['memoria-a-dato', 'memoria', plano([-11.6, -5], [-7.1, -5]), con(lee && mandos.dato)],
     ['dato-a-alu', 'dato', plano([1.1, -5], [4.7, -5]), con(mandos.alu !== null)],
     ['alu-a-acumulador', 'alu', plano([12.9, -5], [14.9, -5]), con(mandos.alu !== null)],
@@ -328,7 +343,12 @@ function cables({ maquina, enMarcha }: Estado): readonly Tramo[] {
     ],
     ['acumulador-a-cero', 'acumulador', plano([19, -3.3], [19, 0.2]), true],
     ['cero-a-control', 'cero', plano([19, 2.6], [19, 6.6]), maquina.acumulador === 0],
-    ['codigo-a-control', 'instruccion/codigo', plano([2.2, 7.3], [2.2, 5], [14.8, 5], [14.8, 7]), con(maquina.fase !== 'buscar')],
+    [
+      'codigo-a-control',
+      'instruccion/codigo',
+      plano([2.2, 7.3], [2.2, 5], [14.8, 5], [14.8, 7]),
+      con(maquina.fase !== 'buscar'),
+    ],
     [
       'salto-al-contador',
       'instruccion/direccion',
@@ -432,9 +452,7 @@ export function montaje(estado: Estado): Montaje {
         aparte: [0, 3, 0],
         turno: 0.4,
       },
-      ...cables(estado).flatMap(([id, pieza, puntos, lleva]) =>
-        cable(id, puntos, lleva ? 1 : 0, { pieza }),
-      ),
+      ...cables(estado).flatMap(([id, pieza, puntos, lleva]) => cable(id, puntos, lleva ? 1 : 0, { pieza })),
     ],
     ...(unidades !== undefined && {
       dentro: { pieza: 'alu/cifra', en: EN_LA_CIFRA, montaje: cifraPorDentro(unidades, conAlu) },

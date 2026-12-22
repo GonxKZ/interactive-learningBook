@@ -139,7 +139,8 @@ const lamina: Lamina = {
       ingles: 'VDD',
       categoria: 'implementacion',
       queEs: 'El cable que siempre está a 1. De él sacan los dos pMOS la carga con la que sostienen el bit.',
-      porQue: 'Un cable suelto pierde su carga poco a poco. Mientras haya de dónde reponerla, el 1 no se borra.',
+      porQue:
+        'Un cable suelto pierde su carga poco a poco. Mientras haya de dónde reponerla, el 1 no se borra.',
       sinElla: 'Al apagar, los dos lados acaban a 0 y no queda rastro del bit.',
       cita: DREPPER,
     },

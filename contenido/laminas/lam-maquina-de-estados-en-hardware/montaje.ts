@@ -89,7 +89,8 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
 /** Lo que se ve en cada cable, según hasta dónde haya llegado el cambio. */
 export function sePuedeLeer({ antes, ahora, frente }: Estado): Logica {
   const [viejo, nuevo] = [logica(antes), logica(ahora)];
-  const llega = (hasta: Frente): Logica => (FRENTES.indexOf(frente) >= FRENTES.indexOf(hasta) ? nuevo : viejo);
+  const llega = (hasta: Frente): Logica =>
+    FRENTES.indexOf(frente) >= FRENTES.indexOf(hasta) ? nuevo : viejo;
   return {
     completo: llega('salidas').completo,
     abierta: llega('salidas').abierta,
@@ -133,7 +134,14 @@ const FIJOS: readonly Solido[] = [
 function camara(id: 'sube' | 'baja', z: number, vale: 0 | 1): readonly Solido[] {
   const quien: DeQuien = { pieza: id, aparte: [-4, 0, 0], turno: 1 };
   return [
-    { ...quien, id: `${id}-poste`, forma: 'cilindro', en: [-23, 0, z], mide: [0.7, 4.6, 0.7], material: 'aluminio' },
+    {
+      ...quien,
+      id: `${id}-poste`,
+      forma: 'cilindro',
+      en: [-23, 0, z],
+      mide: [0.7, 4.6, 0.7],
+      material: 'aluminio',
+    },
     {
       ...quien,
       id: `${id}-camara`,
@@ -153,9 +161,21 @@ function camara(id: 'sube' | 'baja', z: number, vale: 0 | 1): readonly Solido[] 
       material: 'vidrio',
       luz: vale,
     },
-    ...cable(`${id}-baja-del-poste`, [[-22.2, 4.6, z], [-20.5, CABLE, z]], vale, quien),
-    ...cable(`${id}-a-mas`, [alto([-20.5, z]), alto([-13, -4])], vale, quien, { arco: id === 'sube' ? 0 : 1.6 }),
-    ...cable(`${id}-a-menos`, [alto([-20.5, z]), alto([-13, 4])], vale, quien, { arco: id === 'sube' ? 0.8 : 0 }),
+    ...cable(
+      `${id}-baja-del-poste`,
+      [
+        [-22.2, 4.6, z],
+        [-20.5, CABLE, z],
+      ],
+      vale,
+      quien,
+    ),
+    ...cable(`${id}-a-mas`, [alto([-20.5, z]), alto([-13, -4])], vale, quien, {
+      arco: id === 'sube' ? 0 : 1.6,
+    }),
+    ...cable(`${id}-a-menos`, [alto([-20.5, z]), alto([-13, 4])], vale, quien, {
+      arco: id === 'sube' ? 0.8 : 0,
+    }),
   ];
 }
 
@@ -190,7 +210,11 @@ const HILOS = { aparte: [0, 11, 0], turno: 0 } as const;
 const DEL_RELOJ: DeQuien = { pieza: 'reloj', aparte: [0, 0, 5], turno: 1 };
 
 /** Una cifra del estado: la que se calcula, el biestable que la guarda y los cables que las unen. */
-function deUnaCifra(lugar: 0 | 1, { ahora, flanco }: Estado, { mas, menos, siguiente }: Logica): readonly Solido[] {
+function deUnaCifra(
+  lugar: 0 | 1,
+  { ahora, flanco }: Estado,
+  { mas, menos, siguiente }: Logica,
+): readonly Solido[] {
   const z = lugar === 0 ? 4 : -4;
   const [d, e] = [cifra(siguiente, lugar), cifra(ahora.coches, lugar)];
   const deD: DeQuien = { pieza: `d${lugar}`, ...HILOS };
@@ -198,12 +222,24 @@ function deUnaCifra(lugar: 0 | 1, { ahora, flanco }: Estado, { mas, menos, sigui
   return [
     casilla(`d${lugar}`, lugar === 0 ? 'd₀' : 'd₁', [-1.5, z], d, ARRIBA),
     casilla(`e${lugar}`, lugar === 0 ? 'e₀' : 'e₁', [8.5, z], e, ARRIBA),
-    ...cable(`mas-a-d${lugar}`, [alto([-9.2, -4]), alto([-3.3, z])], mas, { pieza: 'mas', ...HILOS }, {
-      arco: lugar === 0 ? 1.4 : 0,
-    }),
-    ...cable(`menos-a-d${lugar}`, [alto([-9.2, 4]), alto([-3.3, z])], menos, { pieza: 'menos', ...HILOS }, {
-      arco: lugar === 1 ? 0.5 : 0,
-    }),
+    ...cable(
+      `mas-a-d${lugar}`,
+      [alto([-9.2, -4]), alto([-3.3, z])],
+      mas,
+      { pieza: 'mas', ...HILOS },
+      {
+        arco: lugar === 0 ? 1.4 : 0,
+      },
+    ),
+    ...cable(
+      `menos-a-d${lugar}`,
+      [alto([-9.2, 4]), alto([-3.3, z])],
+      menos,
+      { pieza: 'menos', ...HILOS },
+      {
+        arco: lugar === 1 ? 0.5 : 0,
+      },
+    ),
     ...cable(`d${lugar}-a-e${lugar}`, [alto([0.3, z]), alto([6.7, z])], d, deD),
     // El estado vuelve a la lógica por detrás o por delante, según la cifra.
     ...cable(
@@ -268,7 +304,14 @@ export function montaje(estado: Estado): Montaje {
         pieza: 'completo',
         ...HILOS,
       }),
-      { ...deLaBarrera, id: 'barrera-poste', forma: 'caja', en: [20, 0, 5], mide: [2, 4, 2], material: 'aluminio' },
+      {
+        ...deLaBarrera,
+        id: 'barrera-poste',
+        forma: 'caja',
+        en: [20, 0, 5],
+        mide: [2, 4, 2],
+        material: 'aluminio',
+      },
       {
         // El brazo nace de pie, y con la barrera bajada está tumbado hacia el lector.
         ...deLaBarrera,

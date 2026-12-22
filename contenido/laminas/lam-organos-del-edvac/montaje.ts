@@ -130,15 +130,65 @@ const DE_FUERA: readonly Solido[] = [
   },
 ];
 
-const RECORRIDO: Readonly<Record<Camino, { readonly de: DeQuien['pieza'] & string; readonly puntos: readonly Punto[] }>> = {
-  'r-i': { de: 'r', puntos: [[-24, -4.5], [-19, -4.5]] },
-  'i-m': { de: 'i', puntos: [[-15, -5], [-10, -5]] },
-  'm-cc': { de: 'm', puntos: [[10, -5.5], [15, -5.5]] },
-  'm-ca': { de: 'm', puntos: [[10, 4.5], [15, 4.5]] },
-  'cc-ca': { de: 'cc', puntos: [[18, -2.2], [18, 2.2]] },
-  'ca-m': { de: 'ca', puntos: [[15, 6.8], [10, 6.8]] },
-  'm-o': { de: 'm', puntos: [[-10, 5], [-15, 5]] },
-  'o-r': { de: 'o', puntos: [[-19, 5], [-25, 5]] },
+const RECORRIDO: Readonly<
+  Record<Camino, { readonly de: DeQuien['pieza'] & string; readonly puntos: readonly Punto[] }>
+> = {
+  'r-i': {
+    de: 'r',
+    puntos: [
+      [-24, -4.5],
+      [-19, -4.5],
+    ],
+  },
+  'i-m': {
+    de: 'i',
+    puntos: [
+      [-15, -5],
+      [-10, -5],
+    ],
+  },
+  'm-cc': {
+    de: 'm',
+    puntos: [
+      [10, -5.5],
+      [15, -5.5],
+    ],
+  },
+  'm-ca': {
+    de: 'm',
+    puntos: [
+      [10, 4.5],
+      [15, 4.5],
+    ],
+  },
+  'cc-ca': {
+    de: 'cc',
+    puntos: [
+      [18, -2.2],
+      [18, 2.2],
+    ],
+  },
+  'ca-m': {
+    de: 'ca',
+    puntos: [
+      [15, 6.8],
+      [10, 6.8],
+    ],
+  },
+  'm-o': {
+    de: 'm',
+    puntos: [
+      [-10, 5],
+      [-15, 5],
+    ],
+  },
+  'o-r': {
+    de: 'o',
+    puntos: [
+      [-19, 5],
+      [-25, 5],
+    ],
+  },
 };
 
 /** Una palabra ampliada: 32 casillas, con la primera un poco separada y en alto. */
@@ -153,7 +203,9 @@ function palabra(id: 'm/numero' | 'm/orden', x: number, primera: 0 | 1, cargada:
       en: [x - (ancho * BITS) / 2, y + 0.25, z],
       mide: [ancho * 0.9, 0.8, 1.6],
       luz: cargada ? primera : 0,
-      impresos: [{ texto: cargada ? String(primera) : '', en: [0, 0], cuerpo: 0.55, tinta: 'acento', letra: 'codigo' }],
+      impresos: [
+        { texto: cargada ? String(primera) : '', en: [0, 0], cuerpo: 0.55, tinta: 'acento', letra: 'codigo' },
+      ],
     },
     {
       ...quien,
@@ -210,10 +262,16 @@ export function montaje(estado: Estado): Montaje {
       ...DE_FUERA,
       ...CAMINOS.flatMap((camino) => {
         const { de, puntos } = RECORRIDO[camino];
-        return cable(`camino-${camino}`, puntos.map(alto), por.includes(camino) ? 1 : 0, { pieza: de }, {
-          radio: 0.28,
-          arco: 0.5,
-        });
+        return cable(
+          `camino-${camino}`,
+          puntos.map(alto),
+          por.includes(camino) ? 1 : 0,
+          { pieza: de },
+          {
+            radio: 0.28,
+            arco: 0.5,
+          },
+        );
       }),
     ],
   };

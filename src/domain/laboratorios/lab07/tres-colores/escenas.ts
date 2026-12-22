@@ -141,9 +141,9 @@ const marcadoSinBarrera: Escena = {
       const malos = enUso(finales);
       return malos === 0 ? 0 : malos < finales.length ? 1 : 2;
     },
-    explicacion: () => {
+    explicacion: (finales) => {
       const { todos, malos } = ordenes(mudanza('ninguna', []));
-      return `Los pasos se pueden ordenar de ${todos} maneras, y en ${malos} el recolector libera \`c\`. Siempre hay un puntero que lleva hasta él, pero el recolector mira cada objeto una sola vez: cuando mira \`b\` todavía no está, y cuando mira \`a\` ya no está.`;
+      return `Los pasos se pueden ordenar de ${todos} maneras, y ${enUso(finales) === 0 ? 'en ninguna' : `en ${malos}`} el recolector libera \`c\`. Siempre hay un puntero que lleva hasta él, pero el recolector mira cada objeto una sola vez: cuando mira \`b\` todavía no está, y cuando mira \`a\` ya no está.`;
     },
   },
 };
@@ -190,9 +190,9 @@ const barreraSatb: Escena = {
     opciones: ['Sí, si el programa escribe justo cuando no mira nadie', 'No, en ningún orden'],
     segun: 'todas-las-historias',
     correcta: (finales) => (enUso(finales) > 0 ? 0 : 1),
-    explicacion: () => {
+    explicacion: (finales) => {
       const { todos, malos } = ordenes(mudanza('borrado', []));
-      return `Con la barrera, los pasos se pueden ordenar de ${todos} maneras, y ${malos === 0 ? 'en ninguna' : `en ${malos}`} se pierde un objeto en uso. Para esconder \`c\` hay que borrar el puntero por el que el recolector iba a llegar, y en ese momento la barrera lo pinta de gris.`;
+      return `Con la barrera, los pasos se pueden ordenar de ${todos} maneras, y ${enUso(finales) === 0 ? 'en ninguna' : `en ${malos}`} se pierde un objeto en uso. Para esconder \`c\` hay que borrar el puntero por el que el recolector iba a llegar, y en ese momento la barrera lo pinta de gris.`;
     },
   },
 };

@@ -1,0 +1,68 @@
+{
+  "id": "bytes-y-texto/cafe",
+  "huella": "5a91e0b3bfce0fced1b448f2c303db014260bff88d39e809e3778d89aa1efe53",
+  "huellas": {
+    "manifiesto": "4d04d467d09bb1b6fa9432c39f0e1c88eed7a3ff27b979fa7da5344b76765108",
+    "archivos": [
+      {
+        "nombre": "nota.txt",
+        "huella": "850f7dc43910ff890f8879c0ed26fe697c93a067ad93a7d50f466a7028a9bf4e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:18:43.967Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "wc -c nota.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5 nota.txt\n",
+      "errores": ""
+    },
+    {
+      "id": "ver",
+      "orden": "xxd nota.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00000000: 6361 66c3 a9                             caf..\n",
+      "errores": ""
+    },
+    {
+      "id": "romper",
+      "orden": "iconv -f ISO-8859-1 -t UTF-8 nota.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cafÃ©",
+      "errores": ""
+    },
+    {
+      "id": "ver-roto",
+      "orden": "iconv -f ISO-8859-1 -t UTF-8 nota.txt | xxd",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00000000: 6361 66c3 83c2 a9                        caf....\n",
+      "errores": ""
+    },
+    {
+      "id": "romper-dos-veces",
+      "orden": "iconv -f ISO-8859-1 -t UTF-8 nota.txt | iconv -f WINDOWS-1252 -t UTF-8",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cafÃƒÂ©",
+      "errores": ""
+    },
+    {
+      "id": "arreglar",
+      "orden": "iconv -f ISO-8859-1 -t UTF-8 nota.txt > roto.txt && iconv -f UTF-8 -t ISO-8859-1 roto.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "café",
+      "errores": ""
+    }
+  ]
+}

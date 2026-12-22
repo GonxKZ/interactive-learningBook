@@ -1,0 +1,42 @@
+{
+  "id": "bytes-y-texto/ingenuo",
+  "huella": "93740fe230310d98df2cccc614cd8be04ccefd69045d29eab700288b56271202",
+  "huellas": {
+    "manifiesto": "b09afeda3ab6463a2899631f23ae5c02f8af7fd6f77b29142276470f6c026780",
+    "archivos": [
+      {
+        "nombre": "ingenuo.c",
+        "huella": "c2378b32ba4d592ce01482a3c2393f7741a85b0f93d9b1d7504abad4305fb194"
+      },
+      {
+        "nombre": "estricto.py",
+        "huella": "b85806ef37cc30daa4a7661734f4d1fc4500d8dee0192d2d9982137346cf3580"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:18:53.132Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra ingenuo.c -o ingenuo && ./ingenuo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "aceptado, y ahora lo descodifico: ../claves.txt\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 estricto.py",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "����/claves.txt\n",
+      "errores": "Traceback (most recent call last):\n  File \"estricto.py\", line 4, in <module>\n    pedido.decode(\"utf-8\")\n    ~~~~~~~~~~~~~^^^^^^^^^\nUnicodeDecodeError: 'utf-8' codec can't decode byte 0xc0 in position 0: invalid start byte\n"
+    }
+  ]
+}

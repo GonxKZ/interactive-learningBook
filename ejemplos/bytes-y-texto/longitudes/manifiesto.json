@@ -1,0 +1,36 @@
+{
+  "id": "bytes-y-texto/longitudes",
+  "titulo": "La longitud de una cara en cinco lenguajes",
+  "archivos": [
+    "mide.c",
+    "mide.py",
+    "Mide.java",
+    "mide.js",
+    "mide.rs"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Preguntar lo mismo en cinco lenguajes",
+      "orden": "gcc -std=c23 mide.c -o mide && ./mide && rustc -o mide-rs mide.rs && ./mide-rs && java Mide.java && node mide.js && python3 mide.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Java    length()  2"
+        }
+      }
+    },
+    {
+      "id": "astronauta",
+      "titulo": "Una sola figura en pantalla",
+      "orden": "python3 -c 's = \"👩‍🚀\"; print(len(s.encode()), \"bytes y\", len(s), \"puntos de código:\", *(f\"U+{ord(c):04X}\" for c in s))'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "11 bytes y 3 puntos de código"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,31 @@
+{
+  "id": "bytes-y-texto/ingenuo",
+  "titulo": "Un filtro que mira los bytes antes de descodificarlos",
+  "archivos": [
+    "ingenuo.c",
+    "estricto.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra ingenuo.c -o ingenuo && ./ingenuo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "../claves.txt"
+        }
+      }
+    },
+    {
+      "id": "python",
+      "titulo": "El descodificador de Python con los mismos bytes",
+      "orden": "python3 estricto.py",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,55 @@
+{
+  "id": "bytes-y-texto/desalineado",
+  "huella": "a2c69d9000b2c5f824b9b2063bbd618d5a83d8a69b83dc955d998afe22bbcad1",
+  "huellas": {
+    "manifiesto": "0835c22c73d0976825b6afae7e3f81ffa36e5c9765fb12b05bdec301c6e29f01",
+    "archivos": [
+      {
+        "nombre": "trampa.c",
+        "huella": "ad74e009c64e1ba95ca9082ab1d63a7e41c285bd67a85275707bf55275f22869"
+      },
+      {
+        "nombre": "copiar.c",
+        "huella": "76be72e15873b9b56a869f1328deabaf53eb2c615691f00c53e9eaf3c6208baa"
+      },
+      {
+        "nombre": "riscv.sh",
+        "huella": "91b3e125aaf56260a96c00688f06c315af9db4b9f64d4cf69c04ec208f332ffd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:18:48.451Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra trampa.c -o trampa && ./trampa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "01234567\n",
+      "errores": ""
+    },
+    {
+      "id": "vigilar",
+      "orden": "clang -std=c23 -fsanitize=undefined -fno-sanitize-recover=undefined trampa.c -o trampa && ./trampa",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "trampa.c:7:22: runtime error: load of misaligned address ‹A› for type 'uint32_t' (aka 'unsigned int'), which requires 4 byte alignment\n‹A›: note: pointer points here\n 7f 00 00  07 67 45 23 01 00 00 00  80 b6 ca 21 ff 7f 00 00  01 a6 c2 00 29 79 00 00  80 99 c1 f6 6b\n              ^ \nSUMMARY: UndefinedBehaviorSanitizer: undefined-behavior trampa.c:7:22 \n"
+    },
+    {
+      "id": "riscv",
+      "orden": "bash riscv.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con -mstrict-align\nleer:\n\tlbu\ta1, 1(a0)\n\tlbu\ta2, 0(a0)\n\tlbu\ta3, 2(a0)\n\tlb\ta0, 3(a0)\n\tslli\ta1, a1, 8\n\tor\ta1, a1, a2\n\tslli\ta3, a3, 16\n\tslli\ta0, a0, 24\n\tor\ta0, a0, a3\n\tor\ta0, a0, a1\n\tret\ncon -mno-strict-align\nleer:\n\tlw\ta0, 0(a0)\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

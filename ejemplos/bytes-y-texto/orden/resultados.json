@@ -1,0 +1,46 @@
+{
+  "id": "bytes-y-texto/orden",
+  "huella": "cb8a1d4c5b4fffb5dc78e59adc94702fed41d2e5769209accf6125ab5185ca61",
+  "huellas": {
+    "manifiesto": "df808b46b2f5bd2badadcc675b2da0ed827466a2f034e5f2f9dffb95fdd9e2d6",
+    "archivos": [
+      {
+        "nombre": "volcar.c",
+        "huella": "b2315eb27aa34741b2c0fbd528f88b6fc6cc0d0f5f323e0653abf3c6654d9352"
+      },
+      {
+        "nombre": "numero.c",
+        "huella": "6ccfeaaff7150bb1b6ee6b04485e9b39fe83c8341e92d44fea84648562f43404"
+      },
+      {
+        "nombre": "ordenes.sh",
+        "huella": "be1b0f36a43a08e7b788ba687ed09248bb6c923ab39981f5499878d2c7a560e4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:18:58.604Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra volcar.c -o volcar && ./volcar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "67 45 23 01 \n",
+      "errores": ""
+    },
+    {
+      "id": "procesadores",
+      "orden": "bash ordenes.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x86_64     67452301\naarch64    67452301\nriscv64    67452301\npowerpc64  01234567\ns390x      01234567\n",
+      "errores": ""
+    }
+  ]
+}

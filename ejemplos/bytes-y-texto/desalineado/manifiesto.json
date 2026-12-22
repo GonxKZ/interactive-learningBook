@@ -1,0 +1,44 @@
+{
+  "id": "bytes-y-texto/desalineado",
+  "titulo": "Leer un entero en una dirección que no es múltiplo de cuatro",
+  "archivos": [
+    "trampa.c",
+    "copiar.c",
+    "riscv.sh"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar en un x86-64",
+      "orden": "gcc -std=c23 -Wall -Wextra trampa.c -o trampa && ./trampa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "01234567"
+        }
+      }
+    },
+    {
+      "id": "vigilar",
+      "titulo": "Con el detector de comportamiento indefinido",
+      "orden": "clang -std=c23 -fsanitize=undefined -fno-sanitize-recover=undefined trampa.c -o trampa && ./trampa",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "undefined",
+        "aviso": "misaligned address"
+      }
+    },
+    {
+      "id": "riscv",
+      "titulo": "La misma copia en RISC-V, sin saber si la máquina admite direcciones desalineadas y sabiéndolo",
+      "orden": "bash riscv.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lw\ta0, 0(a0)"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,32 @@
+{
+  "id": "bytes-y-texto/mismos-bytes",
+  "titulo": "Cuatro bytes leídos como texto, como entero y como número con decimales",
+  "archivos": [
+    "leer.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra leer.c -o leer && ./leer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "como uint32_t:         1634496360"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang -std=c23 -Wall -Wextra leer.c -o leer && ./leer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "como uint32_t:         1634496360"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

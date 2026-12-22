@@ -1,0 +1,32 @@
+{
+  "id": "hilos/pilas",
+  "titulo": "Dónde está la pila de cada hilo",
+  "archivos": [
+    "pilas.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Dónde cae la variable local de cada uno",
+      "orden": "gcc -std=gnu23 -Wall -Wextra pilas.c -o pilas && ./pilas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "8392704"
+        }
+      }
+    },
+    {
+      "id": "traza",
+      "titulo": "Lo que pide pthread_create al núcleo",
+      "orden": "strace -f -qq -e signal=none -e trace=mmap,madvise,clone3 -o traza.txt ./pilas > /dev/null; sed -n '/MAP_STACK/,/clone3/p' traza.txt | head -n 3",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "CLONE_THREAD"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

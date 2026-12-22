@@ -1,0 +1,46 @@
+{
+  "id": "procesos/cinco-senales",
+  "huella": "64127841ecd30e787a2b4a5b697242e75d89e418195a2fa98f204733da1238be",
+  "huellas": {
+    "manifiesto": "bc85f90242e5c1f3d6b16bf11f777a20abc4099208192fb8ea72aca7d274d9fa",
+    "archivos": [
+      {
+        "nombre": "cuenta.c",
+        "huella": "34101becfb1cb24b6d8a9926549e3b2493366fc8790b87ee102b0d4db151f28d"
+      },
+      {
+        "nombre": "seguidas.sh",
+        "huella": "481692cd0533d697f83c9186e4bb5894e365d1f7785f629521fdceafcfa5a6c1"
+      },
+      {
+        "nombre": "espaciadas.sh",
+        "huella": "51f8ad1e6ffac5fb729d394fcef1b95dd6731dacd9c1918c2cf0ac2a91bb7dcf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:52:03.047Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "espaciadas",
+      "orden": "gcc -std=gnu23 -Wall -Wextra cuenta.c -o cuenta && bash espaciadas.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "veces que se ha ejecutado el manejador: 5\n",
+      "errores": ""
+    },
+    {
+      "id": "seguidas",
+      "orden": "bash seguidas.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "veces que se ha ejecutado el manejador: 1\n",
+      "errores": ""
+    }
+  ]
+}

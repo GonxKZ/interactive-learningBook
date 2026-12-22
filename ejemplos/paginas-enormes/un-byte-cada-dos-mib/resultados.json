@@ -1,0 +1,29 @@
+{
+  "id": "paginas-enormes/un-byte-cada-dos-mib",
+  "huella": "78cc6d69a6d8aa4a040febbd4a3307ef80762b3647de887237270417f821312e",
+  "huellas": {
+    "manifiesto": "baf90243d27c34e880fcf0ba331e556b516c38dac8e2908cdcf48374edd36353",
+    "archivos": [
+      {
+        "nombre": "hinchazon.c",
+        "huella": "80cb3cd931d12a1760649e5e4f9fb7684dffae889a8ae8b0a465623dfe321e4b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:07:53.451Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -O2 -Wall -Wextra hinchazon.c -o hinchazon && ./hinchazon",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "MADV_NOHUGEPAGE: la memoria residente sube    256 kB\nMADV_HUGEPAGE  : la memoria residente sube 131072 kB\n",
+      "errores": ""
+    }
+  ]
+}

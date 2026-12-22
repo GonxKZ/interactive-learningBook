@@ -1,0 +1,14 @@
+{
+  "id": "tlb/quien-avisa",
+  "titulo": "Qué cambios de una página obligan a interrumpir a los demás núcleos",
+  "archivos": ["avisa.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Contar las interrupciones de cinco operaciones",
+      "orden": "gcc -std=gnu23 -Wall -O2 avisa.c -o avisa && ./avisa",
+      "espera": { "clase": "exito", "salida": { "contiene": "devolver todos los permisos" } }
+    }
+  ],
+  "determinista": false
+}

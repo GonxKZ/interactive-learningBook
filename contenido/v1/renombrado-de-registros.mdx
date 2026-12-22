@@ -240,7 +240,7 @@ La segunda pareja no lee nada de la primera. Su `mov` ha recibido un registro nu
 
 No pone dos porque no tiene dónde. <Epi c="implementacion">En Zen 4 solo una de las cuatro unidades de enteros sabe multiplicar</Epi> <F id="amd-2023-sog-zen4-57647" en="§2.10.2, pág. 33" />. Quitadas las esperas por el nombre, y sin esperas por datos, lo que frena ahora es el número de unidades.
 
-Hay otras dependencias que la tabla no ve, y son las que pasan por la memoria. En el trozo de los dos productos, si `y` empezara justo donde está `x[1]`, la línea 3 escribiría lo que va a leer la 4, y adelantarla cambiaría el resultado. La tabla compara nombres de registros, y `[rdx]` y `[rdi + 8]` no se parecen en nada aunque lleven al mismo sitio. De vigilar las direcciones se encarga otra parte del núcleo, que se cuenta en <C id="fuera-de-orden" a="cargas-y-almacenamientos">Ejecutar fuera de orden</C>.
+Hay otras dependencias que la tabla no ve, y son las que pasan por la memoria. En el trozo de los dos productos, si `y` empezara justo donde está `x[1]`, la línea 3 escribiría lo que va a leer la 4, y adelantarla cambiaría el resultado. La tabla compara nombres de registros, y `[rdx]` y `[rdi + 8]` no se parecen en nada aunque lleven al mismo sitio. De vigilar las direcciones se encarga otra parte del núcleo, que se cuenta en <C id="fuera-de-orden" a="lecturas-que-adelantan-a-escrituras">Ejecutar fuera de orden</C>.
 
 <Instrumento id="ins-renombrador" escena="dos-bucles" />
 
@@ -456,7 +456,7 @@ Aquí hay ocho registros físicos para cuatro nombres. La lista de libres se vac
 
 ### Contar los registros desde fuera
 
-¿Se nota eso en un procesador de verdad? Con 224 registros parece difícil quedarse sin ninguno, pero basta con que una instrucción tarde mucho y bloquee a las demás. Una lectura que tiene que ir hasta la memoria principal tarda unos 100 ns, casi 400 ciclos. Hasta que no llegue, nada de lo que va detrás se retira y nadie suelta un registro.
+¿Se nota eso en un procesador de verdad? Con 224 registros parece difícil quedarse sin ninguno, pero basta con que una instrucción tarde mucho y bloquee a las demás. Una lectura que tiene que ir hasta la memoria principal tarda unos 100 ns <F id="02-bakhvalov-2024-perf-book-2ed" en="§4.7, pág. 83" />, casi 400 ciclos. Hasta que no llegue, nada de lo que va detrás se retira y nadie suelta un registro.
 
 Con eso se puede hacer un experimento. El programa repite esta secuencia, con dos lecturas lentas que no dependen una de otra y *n* instrucciones de relleno detrás de cada una:
 

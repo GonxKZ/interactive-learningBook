@@ -84,11 +84,10 @@ const TARDA_MAS_AL_RENOMBRAR: readonly Instruccion[] = [
 ];
 
 /**
- * Quitar las esperas por el nombre adelanta a todas, y también a la que llega antes al multiplicador y se lo
- * quita a otra con más trabajo detrás. Por eso no se puede prometer que renombrar nunca tarde más. Si ninguna
- * hace cola, sí.
+ * Sin las esperas por el nombre, muchas empiezan antes, y entre ellas la que le quita el multiplicador a otra con
+ * más trabajo detrás. Por eso no se puede prometer que renombrar nunca tarde más. Si ninguna hace cola, sí.
  */
-test.prop([programas], { examples: [[TARDA_MAS_AL_RENOMBRAR]] })(
+test.prop([programas], { examples: [[[...TARDA_MAS_AL_RENOMBRAR]]] })(
   'con registros de sobra, renombrar solo puede costar los ciclos en los que alguien hizo cola en el multiplicador',
   (programa) => {
     let conCola = 0;

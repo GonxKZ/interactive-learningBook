@@ -357,6 +357,7 @@ class Levantable {
       this.raiz.dataset['levantada'] = '';
       this.entera.ariaExpanded = 'true';
       this.recortar();
+      this.enmarcar();
       this.rotular();
     };
     this.vista = impresa(this.poses);
@@ -415,6 +416,16 @@ class Levantable {
     despieces.forEach((despiece, nivel) => {
       aire.escena.fijar({ nivel, despiece });
     });
+  }
+
+  /**
+   * Pone el filete si lo que se ve no cabe. Se mira después de pintar, con la cámara que ha pintado: entre que se pide
+   * un sitio y se dibuja puede pasar de todo, y si el equipo se salta fotogramas, el último es el que cuenta.
+   */
+  private enmarcar(): void {
+    const { aire, vista } = this;
+    if (aire === null || vista === null) return;
+    const { levanta, hondura, despieces } = vista;
     const { clientWidth: ancho, clientHeight: alto } = aire.marco;
     const [fuera] = niveles(aire.montada);
     const seSale = loQueSeSale(fuera.solidos, despieces[0] ?? 0, this.miradaEn(aire, 0), { ancho, alto });

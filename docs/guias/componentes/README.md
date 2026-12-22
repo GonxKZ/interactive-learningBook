@@ -117,12 +117,12 @@ Una construcción vista a ocho profundidades, de la fuente a la máquina. Al se�
 
 ### `<Laboratorio id escena?>` e `<Instrumento id escena?>`
 
-Simulaciones que controla el lector. Un laboratorio es un sistema completo y se usa en varios capítulos. Un instrumento pone en marcha un solo mecanismo. Qué cumple cualquiera de los dos lo explica el [ADR 0006](../../adr/0006-contrato-de-laboratorio.md).
+Simulaciones que controla el lector. Un laboratorio es un sistema completo y se usa en varios capítulos. Un instrumento pone en marcha un solo mecanismo. Qué cumple cualquiera de los dos lo explica el [ADR 0006](../../adr/0006-contrato-de-laboratorio.md). Para hacer uno, empieza por [Cómo se hace un instrumento](instrumentos.md).
 
 ```mdx
 <Laboratorio id="lab03" escena="fallo-de-pagina" />
 
-<Instrumento id="ins-texto-y-tiempo" escena="ocultar" />
+<Instrumento id="ins-texto-y-tiempo" escena="dos-llamadas" />
 ```
 
 ### `<Secuencia id>`

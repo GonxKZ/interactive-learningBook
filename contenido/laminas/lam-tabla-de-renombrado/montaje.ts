@@ -3,7 +3,8 @@
  *
  * Hay las piezas que dicen las guías: dieciséis filas en la tabla y 224 registros físicos detrás, en 8 filas de 28.
  * Lo que se mueve son las chapas con el número de un registro. La de P6 sale de la lista de libres, va a la fila
- * de rax y se queda; la de P5 deja esa fila y, cuando la multiplicación se retira, vuelve a la lista.
+ * de rax y se queda; la de P5 deja esa fila y, cuando la multiplicación se retira, vuelve a la lista. Al poner a
+ * cero, la fila de rax recibe un 0 y de la lista no sale ninguna.
  */
 import type { Impreso, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import lamina from './lamina.ts';
@@ -18,6 +19,8 @@ export const INICIAL: Estado = { recorrido: 'el-mismo-nombre-dos-veces', paso: n
 
 /** Los pasos de «el-mismo-nombre-dos-veces» en los que cambia algo. */
 const PASO = { coger: 2, apuntar: 3, encolar: 4, multiplicar: 5, terminar: 6, retirar: 7 } as const;
+/** El de «poner-a-cero» en el que la fila de rax deja de nombrar un registro. */
+const SE_APUNTA_EL_CERO = 1;
 
 const impreso = (texto: string, cuerpo: number): readonly Impreso[] => [
   { texto, en: [0, 0], cuerpo, letra: 'codigo' },
@@ -184,13 +187,33 @@ function chapa(numero: number, pieza: string, en: V3, luz?: number): Solido {
   };
 }
 
+/** Lo que se apunta en la fila de rax al ponerlo a cero. No es un registro, y por eso no es una chapa redonda. */
+const CERO: Solido = {
+  id: 'cero',
+  pieza: 'fila-rax',
+  forma: 'caja',
+  en: [xDeLaChapa, SUELO, zDeFila(0)],
+  mide: [2.2, 0.4, 1.1],
+  material: 'dato',
+  luz: 0.8,
+  aparte: [0, 3, 0],
+  turno: 0.45,
+  impresos: impreso('0', 0.85),
+};
+
 /** Dónde está el recorrido. Fuera de él se ve la mesa antes de que entre la instrucción. */
 const instante = ({ recorrido, paso }: Estado): number =>
   recorrido === 'el-mismo-nombre-dos-veces' && paso !== null ? paso : 0;
 
-function chapas(ahora: number): readonly Solido[] {
+const haCambiadoACero = ({ recorrido, paso }: Estado): boolean =>
+  recorrido === 'poner-a-cero' && paso !== null && paso >= SE_APUNTA_EL_CERO;
+
+function chapas(estado: Estado): readonly Solido[] {
+  const ahora = instante(estado);
   const enRax: V3 = [xDeLaChapa, SUELO, zDeFila(0)];
+  const esCero = haCambiadoACero(estado);
   const apuntado = ahora >= PASO.apuntar;
+  const jubilada = apuntado || esCero;
   return [
     chapa(3, 'fila-rsi', [xDeLaChapa, SUELO, zDeFila(NOMBRES.indexOf('rsi'))]),
     // La vieja espera al lado de la fila hasta que se retira quien la jubiló.
@@ -198,13 +221,14 @@ function chapas(ahora: number): readonly Solido[] {
       ? chapa(5, 'libres', enLaCinta(4), 0.6)
       : chapa(
           5,
-          apuntado ? 'registro-viejo' : 'fila-rax',
-          apuntado ? [ESPERA[0], FONDO_DE_LA_ESPERA, ESPERA[2]] : enRax,
+          jubilada ? 'registro-viejo' : 'fila-rax',
+          jubilada ? [ESPERA[0], FONDO_DE_LA_ESPERA, ESPERA[2]] : enRax,
         ),
     apuntado
       ? chapa(6, 'fila-rax', enRax, 0.6)
       : chapa(6, 'libres', enLaCinta(0), ahora >= PASO.coger ? 0.8 : undefined),
     ...[7, 8, 9].map((numero, lugar) => chapa(numero, 'libres', enLaCinta(lugar + 1))),
+    ...(esCero ? [CERO] : []),
   ];
 }
 
@@ -241,7 +265,7 @@ function registroNuevo(ahora: number): readonly Solido[] {
       forma: 'esfera',
       en: [x + 5, SUELO, z],
       mide: [1.3, 1.3, 1.3],
-      material: 'vidrio',
+      material: lleno ? 'dato' : 'papel',
       ...(lleno ? { luz: 1 } : {}),
       aparte: [0, 3.4, 0],
       turno: 0.64,
@@ -321,6 +345,6 @@ export function montaje(estado: Estado): Montaje {
   return {
     metros: 0.01,
     pose: { mira: [1, 0.5, 1], distancia: 84, grados: -14, altura: 52 },
-    solidos: [...QUIETOS, ...chapas(ahora), ...registroNuevo(ahora), ...instruccion(estado)].map(conLuz),
+    solidos: [...QUIETOS, ...chapas(estado), ...registroNuevo(ahora), ...instruccion(estado)].map(conLuz),
   };
 }

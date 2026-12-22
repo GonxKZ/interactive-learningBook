@@ -65,6 +65,23 @@ describe('el montaje del objeto y la lista', () => {
     expect(salidos).toEqual([]);
   });
 
+  it('el hilo de la tarjeta que no pasa va por debajo de ella', () => {
+    for (const [norma, lector] of [
+      ['c', 'lee-float'],
+      ['cpp', 'lee-caja'],
+    ] as const) {
+      const { solidos } = montaje({ norma, lector, llegada: 1 });
+      const tarjeta = solidos.find(({ id }) => id === lector);
+      const hilo = solidos.find(({ id }) => id === `hilo-${lector}-0`);
+      if (tarjeta?.forma !== 'hoja' || !('giro' in tarjeta) || hilo?.forma !== 'hilo')
+        throw new Error('Falta la tarjeta o su hilo');
+      const inclinada = (tarjeta.giro[0] * Math.PI) / 180;
+      const [abajo, delante] = [0.9 * Math.sin(inclinada), 0.9 * Math.cos(inclinada)];
+      const parte = (hilo.en[2] - tarjeta.en[2] - delante) / (hilo.en[2] - hilo.hasta[2]);
+      expect(hilo.en[1] + (hilo.hasta[1] - hilo.en[1]) * parte).toBeLessThan(tarjeta.en[1] - abajo);
+    }
+  });
+
   it('al separar las piezas no se mueve nada que tenga un hilo atado', () => {
     const atados = montaje(INICIAL).solidos.filter(
       ({ id, pieza, forma }) =>

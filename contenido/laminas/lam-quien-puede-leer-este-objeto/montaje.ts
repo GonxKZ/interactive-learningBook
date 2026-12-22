@@ -231,7 +231,7 @@ function cartonJunto(x: number, norma: Norma): number {
   const borde = (ANCHO_DE_LISTA / 2 + Math.max(...centros) + ANCHO_DE_VENTANA / 2) / 2;
   const entre = centros.slice(1).map((centro, cual) => (centro + (centros[cual] ?? centro)) / 2);
   return [-borde, ...entre, borde].reduce((mejor, otro) =>
-    Math.abs(otro - x) < Math.abs(mejor - x) ? otro : mejor,
+    Math.abs(otro - x) <= Math.abs(mejor - x) ? otro : mejor,
   );
 }
 
@@ -241,17 +241,18 @@ export function caminoDe(lector: Lector, norma: Norma): readonly [Punto, Punto, 
   const salida: Punto = [x, 1.5, FILA_DE_TARJETAS];
   const ventana = VENTANAS[norma].find(({ id }) => id === PASO[lector][norma]);
   // Delante de las solapas, para que se vea que no ha pasado.
-  if (ventana === undefined) return [salida, [cartonJunto(x, norma), 1.2, 2]];
+  if (ventana === undefined) return [salida, [cartonJunto(x, norma), 1.5, 2]];
   return [salida, [ventana.x, ALTURA_DE_VENTANA, 0], [0, ALTO_DEL_ZOCALO + 2.2, FONDO_DEL_OBJETO]];
 }
 
 /**
  * El hilo va por debajo de la solapa y acaba en el borde del zócalo, sin cruzar ningún letrero. La tarjeta pasa
- * por el centro de la ventana y se para encima de los bytes.
+ * por el centro de la ventana y se para encima de los bytes. Si no pasa, el hilo llega al pie del cartón por debajo de
+ * ella.
  */
 function hiloDe(lector: Lector, norma: Norma): readonly Punto[] {
   const [salida, primero, final] = caminoDe(lector, norma);
-  if (final === undefined) return [salida, [primero[0], primero[1], 0.1]];
+  if (final === undefined) return [salida, [primero[0], 0.25, 0.1]];
   return [salida, [primero[0], primero[1] - 1, 0], [0, ALTO_DEL_ZOCALO + 0.1, FONDO_DEL_OBJETO + 1.6]];
 }
 
@@ -292,7 +293,7 @@ function tarjetas({ norma, lector, llegada }: Estado) {
         en: puntos[tramo] ?? hasta,
         hasta,
         radio: suelta ? 0.07 : 0.04,
-        arco: tramo === 0 ? -0.2 : 0.3,
+        arco: tramo > 0 ? 0.3 : PASO[id][norma] === null ? 0 : -0.2,
         material: 'papel' as const,
         turno: 0.8,
       })),

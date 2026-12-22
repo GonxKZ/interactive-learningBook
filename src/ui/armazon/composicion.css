@@ -293,8 +293,10 @@
     margin: 0;
   }
 
+  /* Chrome mide la capitular con el hueco de la página anterior: partido, dejaría una página con dos renglones. */
   .paginas > .guion + p {
     margin-block-start: calc(1.5 * var(--renglon));
+    break-inside: avoid;
   }
 
   .guion__promesa {
@@ -610,6 +612,7 @@
     :is(
       .codigo-cabecera,
       .salida-cabecera,
+      .salida-flujo-nombre,
       .ed-nota-titulo,
       .ed-comparativa-titulo,
       .ed-comparativa-diferencias

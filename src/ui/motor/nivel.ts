@@ -121,6 +121,8 @@ export interface Taller {
   readonly mallas: ReadonlyMap<string, MallaEnGpu>;
   readonly piezaDe: (solido: Pick<Solido, 'pieza' | 'ejemplar'>) => number;
   readonly numerar: (vivo: Vivo, nivel: NivelVivo) => void;
+  /** Ese sólido ya no está: su número no se vuelve a usar. */
+  readonly olvidar: (vivo: Vivo) => void;
   siguiente: number;
 }
 
@@ -784,6 +786,7 @@ export class NivelVivo {
 
   private quitar(vivo: Vivo): void {
     const { gl } = this.taller;
+    this.taller.olvidar(vivo);
     if (llevaLetra(vivo)) this.letrasSucias = true;
     if (this.vivos.get(vivo.solido.id) === vivo) this.vivos.delete(vivo.solido.id);
     if (vivo.propio !== null) {

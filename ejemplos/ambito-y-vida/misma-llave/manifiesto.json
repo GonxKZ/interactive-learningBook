@@ -1,0 +1,17 @@
+{
+  "id": "ambito-y-vida/misma-llave",
+  "titulo": "Dos nombres que acaban en la misma llave",
+  "archivos": ["faros.cpp"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Qué faro se apaga y cuándo",
+      "orden": "g++ -std=c++23 -Wall -Wextra faros.cpp -o faros && ./faros",
+      "espera": {
+        "clase": "exito",
+        "salida": { "patron": "se apaga el faro del cabo\\n-- fuera de encender --\\nse apaga el faro del puerto" }
+      }
+    }
+  ],
+  "determinista": true
+}

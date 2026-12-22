@@ -191,10 +191,14 @@ function tubo(tramos: number, lados: number): Malla {
 export const crearMallas = (): Readonly<Record<string, Malla>> => ({
   caja: cajaBiselada(),
   cilindro: cilindroBiselado(30),
+  cilindroMedio: cilindroBiselado(14),
   cilindroLejos: cilindroBiselado(9),
   esfera: bola(18, 10),
+  esferaMedio: bola(10, 6),
   esferaLejos: bola(6, 4),
   vaso: vasoHueco(26),
+  vasoMedio: vasoHueco(14),
   vasoLejos: vasoHueco(9),
   hilo: tubo(16, 8),
+  hiloLejos: tubo(8, 4),
 });

@@ -3,6 +3,8 @@
 export interface Programa {
   readonly programa: WebGLProgram;
   readonly u: (nombre: string) => WebGLUniformLocation | null;
+  /** Pone un entero, si no lo tenía ya. El programa ha de estar en uso. */
+  readonly entero: (nombre: string, valor: number) => void;
 }
 
 export type Gl = WebGL2RenderingContext;
@@ -26,23 +28,30 @@ export function crearPrograma(
   for (const parte of partes) gl.attachShader(programa, parte);
   gl.linkProgram(programa);
   const sitios = new Map<string, WebGLUniformLocation | null>();
+  const enteros = new Map<string, number>();
   let comprobado = false;
+  const u = (nombre: string): WebGLUniformLocation | null => {
+    // Preguntar por el enlace obliga a esperar a que acabe de compilar: se deja para el primer uso.
+    if (!comprobado) {
+      comprobado = true;
+      if (gl.getProgramParameter(programa, gl.LINK_STATUS) !== true)
+        throw new Error(
+          [gl.getProgramInfoLog(programa), ...partes.map((p) => gl.getShaderInfoLog(p))].join('\n'),
+        );
+    }
+    const conocido = sitios.get(nombre);
+    if (conocido !== undefined) return conocido;
+    const sitio = gl.getUniformLocation(programa, nombre);
+    sitios.set(nombre, sitio);
+    return sitio;
+  };
   return {
     programa,
-    u: (nombre) => {
-      // Preguntar por el enlace obliga a esperar a que acabe de compilar: se deja para el primer uso.
-      if (!comprobado) {
-        comprobado = true;
-        if (gl.getProgramParameter(programa, gl.LINK_STATUS) !== true)
-          throw new Error(
-            [gl.getProgramInfoLog(programa), ...partes.map((p) => gl.getShaderInfoLog(p))].join('\n'),
-          );
-      }
-      const conocido = sitios.get(nombre);
-      if (conocido !== undefined) return conocido;
-      const sitio = gl.getUniformLocation(programa, nombre);
-      sitios.set(nombre, sitio);
-      return sitio;
+    u,
+    entero: (nombre, valor) => {
+      if (enteros.get(nombre) === valor) return;
+      enteros.set(nombre, valor);
+      gl.uniform1i(u(nombre), valor);
     },
   };
 }

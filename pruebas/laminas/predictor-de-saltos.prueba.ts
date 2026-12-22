@@ -124,6 +124,33 @@ describe('el montaje', () => {
     }
   });
 
+  it.each(TODOS)('en %j ninguna moneda tapa un número', (estado) => {
+    const { pose, solidos } = montaje(estado);
+    const camara = camaraDe(pose, { ancho: 1200, alto: 900 });
+    for (const abierta of [false, true]) {
+      const numeros = solidos
+        .filter(({ id }) => id.startsWith('plato-'))
+        .flatMap((plato) => letreros(plato, abierta, camara));
+      const tapados = solidos.flatMap((moneda) => {
+        if (moneda.forma !== 'cilindro' || !moneda.id.startsWith('moneda-')) return [];
+        const [dx, dy, dz] = abierta && moneda.aparte !== undefined ? moneda.aparte : [0, 0, 0];
+        const [ancho, alto] = moneda.mide;
+        const [x, y, z] = [moneda.en[0] + dx, moneda.en[1] + dy + alto, moneda.en[2] + dz];
+        const centro = proyectar(camara, [x, y, z]);
+        const alLado = proyectar(camara, [x + ancho / 2, y, z]).x - centro.x;
+        const alFondo = proyectar(camara, [x, y, z - ancho / 2]).y - centro.y;
+        return numeros
+          .filter(({ puntas }) =>
+            puntas.some(
+              (punta) => Math.hypot((punta.x - centro.x) / alLado, (punta.y - centro.y) / alFondo) < 1,
+            ),
+          )
+          .map(({ texto }) => `${moneda.id} sobre «${texto}»`);
+      });
+      expect(tapados).toEqual([]);
+    }
+  });
+
   it.each(TODOS)('en %j se ven todas las piezas', (estado) => {
     const vistas = new Set(montaje(estado).solidos.map(({ pieza }) => pieza));
     expect(lamina.piezas.map(({ id }) => id).filter((id) => !vistas.has(id))).toEqual([]);

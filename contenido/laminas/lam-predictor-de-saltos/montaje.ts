@@ -247,10 +247,10 @@ const PUERTAS: readonly Solido[] = Array.from({ length: 4 }, (_, i): readonly So
       id: `hilo-de-direccion-${String(i)}`,
       pieza: 'direccion',
       forma: 'hilo',
-      en: [X_DE_LA_DIRECCION + 3.5 + i * 0.3, SUELO + 0.6, DELANTE - 2.2],
-      hasta: [x - 0.85, SUELO + 0.5, -6.6],
+      en: [X_DE_LA_DIRECCION + 3.9 + i * 0.3, SUELO + 0.6, DELANTE - 2.1],
+      hasta: [x - 0.75, SUELO + 0.5, -6.2],
       radio: 0.06,
-      arco: 1.2,
+      arco: 2.4,
       material: 'estaño',
     },
   ];
@@ -270,13 +270,15 @@ export const loQueVale = ({ contador }: Momento, numero: number): number =>
   numero === MIRADO ? contador : (APRENDIDOS.get(numero) ?? 1);
 
 const MONEDA = 0.34;
+/** Al subir, las monedas se adelantan. Si subieran en vertical, taparían los números de la fila de atrás. */
+const conAdelanto = (sube: number): V3 => [0, sube, sube * 0.75];
 /** Dos filas de ocho platos con su número. En cada uno hay tantas monedas como vale el contador. */
 const contadores = (momento: Momento): readonly Solido[] =>
   Array.from({ length: CONTADORES }, (_, i): readonly Solido[] => {
     const numero = PRIMERO + i;
     const pieza = numero === MIRADO ? 'contador' : 'contadores';
     const x = -5.6 + (i % 8) * 1.6;
-    const z = -3.2 + Math.floor(i / 8) * 2.9;
+    const z = -3.65 + Math.floor(i / 8) * 3.35;
     const alto = numero === MIRADO ? 1.6 : 0;
     return [
       {
@@ -293,10 +295,10 @@ const contadores = (momento: Momento): readonly Solido[] =>
         id: `moneda-${String(numero)}-${String(cual)}`,
         pieza,
         forma: 'cilindro',
-        en: [x, SUELO + 0.16 + cual * MONEDA, z - 0.35],
+        en: [x, SUELO + 0.16 + cual * MONEDA, z - 0.25],
         mide: [1.15, MONEDA * 0.85, 1.15],
         material: 'oro',
-        aparte: [0, 0.5 + alto + cual * 0.45, 0],
+        aparte: conAdelanto(0.5 + alto + cual * 0.45),
         turno: 0.45,
       })),
     ];

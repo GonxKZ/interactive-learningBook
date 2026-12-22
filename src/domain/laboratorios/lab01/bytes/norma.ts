@@ -8,8 +8,11 @@
  */
 import { bytesDe, esDeCaracteres, soloCambiaElSigno, type Tipo } from './tipos.ts';
 
+/** De qué son los bytes que se copian de una lista: de un texto, o de unos `uint8_t` sueltos. */
+export type Suelto = 'texto' | 'bytes';
+
 /** Con qué se escribió un byte: el tipo del objeto y dónde empieza. `null` si nadie le ha dado un tipo. */
-export type Huella = { readonly tipo: Tipo | 'texto'; readonly desde: number } | null;
+export type Huella = { readonly tipo: Tipo | Suelto; readonly desde: number } | null;
 
 export type Regla =
   /** Copiar bytes no mira de qué tipo son. */
@@ -35,7 +38,8 @@ export const estaAlineado = (direccion: number, tipo: Tipo): boolean => direccio
 
 /** Si ese tipo puede leer lo que dejó esa huella. Donde no se ha escrito nada, sí. */
 const esElSuyo = (tipo: Tipo, huella: Huella): boolean =>
-  huella === null || (huella.tipo !== 'texto' && soloCambiaElSigno(huella.tipo, tipo));
+  huella === null ||
+  (huella.tipo !== 'texto' && huella.tipo !== 'bytes' && soloCambiaElSigno(huella.tipo, tipo));
 
 /** Qué pasa al leer con un puntero de ese tipo los bytes que empiezan en `en`. */
 export function reglaAlLeer(tipo: Tipo, direccion: number, en: number, huellas: readonly Huella[]): Regla {
@@ -47,7 +51,7 @@ export function reglaAlLeer(tipo: Tipo, direccion: number, en: number, huellas: 
 }
 
 /** De qué tipo es lo que había ahí. Si hay varios, el que da el problema; si ninguno lo da, el primero. */
-export function tipoQueHabia(tipo: Tipo, en: number, huellas: readonly Huella[]): Tipo | 'texto' | null {
+export function tipoQueHabia(tipo: Tipo, en: number, huellas: readonly Huella[]): Tipo | Suelto | null {
   const puestas = huellas.filter((huella) => huella !== null);
   const cual =
     puestas.find((huella) => !esElSuyo(tipo, huella)) ??

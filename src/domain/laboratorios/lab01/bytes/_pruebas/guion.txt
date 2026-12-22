@@ -5,7 +5,7 @@ Representa
   A qué dirección va cada byte de un entero o de un número de coma flotante en las máquinas little-endian y big-endian.
   Lo que hacen `htons`, `htonl` y `htobe64`, que dan la vuelta a los bytes en una máquina little-endian y no hacen nada en una big-endian.
   Leer con `memcpy`, con un puntero de otro tipo o juntando los bytes a mano.
-  Lo que dice C23 de cada acceso, por la alineación y por el tipo con el que se escribieron los bytes. Está comparado con UBSan y con TypeSanitizer.
+  Lo que dice C23 de cada acceso, por la alineación y por el tipo con el que se escribieron los bytes. Está comparado con UBSan y con TypeSanitizer, menos lo que se copia de una variable de caracteres, que TypeSanitizer no vigila.
 Omite
   Que el procesador mueve todos los bytes de un número a la vez. Aquí van de uno en uno para ver a dónde va cada uno.
   La dirección es inventada, aunque es múltiplo de 16, como las que da `calloc` en x86-64 con Linux.
@@ -83,27 +83,27 @@ Historia: Little-endian
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-10] Byte 10: `0x00` en `0x100A`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-10] Byte 10: `0x00` en `0x100a`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-11] Byte 11: `0x00` en `0x100B`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-11] Byte 11: `0x00` en `0x100b`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-12] Byte 12: `0x00` en `0x100C`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-12] Byte 12: `0x00` en `0x100c`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-13] Byte 13: `0x00` en `0x100D`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-13] Byte 13: `0x00` en `0x100d`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-14] Byte 14: `0x00` en `0x100E`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-14] Byte 14: `0x00` en `0x100e`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-15] Byte 15: `0x00` en `0x100F`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-15] Byte 15: `0x00` en `0x100f`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
@@ -149,7 +149,7 @@ Historia: Little-endian
     [maquina] Orden de la máquina: little-endian. Al guardar un número de varios bytes, pone el menos importante en la dirección más baja. Así lo hace x86-64.
     [norma] Lo que dice C: sin decidir. Todavía no se ha tocado la tira.
   1. Dar su valor a `x`
-     `x` vale 19 088 743, que en bits es `0x0123 4567`. Está en un registro, y ahí los bytes no tienen dirección ni orden.
+     `x` vale 19 088 743, que en bits es `0x0123 4567`. Como número, sus bytes no tienen orden. El orden aparece al guardarlo en la memoria.
   Fotograma 1
     [programa] Programa: en la línea 2. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
       [programa/linea-1] Línea 1: `uint32_t x = 0x01234567;`: hecha. Da valor a una variable. Todavía no toca la tira.
@@ -336,27 +336,27 @@ Al lado: Big-endian
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-10] Byte 10: `0x00` en `0x100A`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-10] Byte 10: `0x00` en `0x100a`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-11] Byte 11: `0x00` en `0x100B`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-11] Byte 11: `0x00` en `0x100b`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-12] Byte 12: `0x00` en `0x100C`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-12] Byte 12: `0x00` en `0x100c`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-13] Byte 13: `0x00` en `0x100D`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-13] Byte 13: `0x00` en `0x100d`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-14] Byte 14: `0x00` en `0x100E`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-14] Byte 14: `0x00` en `0x100e`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-15] Byte 15: `0x00` en `0x100F`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-15] Byte 15: `0x00` en `0x100f`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
@@ -402,7 +402,7 @@ Al lado: Big-endian
     [maquina] Orden de la máquina: big-endian. Al guardar un número de varios bytes, pone el más importante en la dirección más baja, en el orden en que lo escribimos. Es también el orden de la red.
     [norma] Lo que dice C: sin decidir. Todavía no se ha tocado la tira.
   1. Dar su valor a `x`
-     `x` vale 19 088 743, que en bits es `0x0123 4567`. Está en un registro, y ahí los bytes no tienen dirección ni orden.
+     `x` vale 19 088 743, que en bits es `0x0123 4567`. Como número, sus bytes no tienen orden. El orden aparece al guardarlo en la memoria.
   Fotograma 1
     [programa] Programa: en la línea 2. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
       [programa/linea-1] Línea 1: `uint32_t x = 0x01234567;`: hecha. Da valor a una variable. Todavía no toca la tira.
@@ -600,27 +600,27 @@ Historia: Sin htons
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-10] Byte 10: `0x00` en `0x100A`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-10] Byte 10: `0x00` en `0x100a`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-11] Byte 11: `0x00` en `0x100B`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-11] Byte 11: `0x00` en `0x100b`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-12] Byte 12: `0x00` en `0x100C`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-12] Byte 12: `0x00` en `0x100c`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-13] Byte 13: `0x00` en `0x100D`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-13] Byte 13: `0x00` en `0x100d`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-14] Byte 14: `0x00` en `0x100E`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-14] Byte 14: `0x00` en `0x100e`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-15] Byte 15: `0x00` en `0x100F`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-15] Byte 15: `0x00` en `0x100f`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
@@ -666,7 +666,7 @@ Historia: Sin htons
     [maquina] Orden de la máquina: little-endian. Al guardar un número de varios bytes, pone el menos importante en la dirección más baja. Así lo hace x86-64.
     [norma] Lo que dice C: sin decidir. Todavía no se ha tocado la tira.
   1. Dar su valor a `puerto`
-     `puerto` vale 80, que en bits es `0x0050`. Está en un registro, y ahí los bytes no tienen dirección ni orden.
+     `puerto` vale 80, que en bits es `0x0050`. Como número, sus bytes no tienen orden. El orden aparece al guardarlo en la memoria.
   Fotograma 1
     [programa] Programa: en la línea 2. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
       [programa/linea-1] Línea 1: `uint16_t puerto = 80;`: hecha. Da valor a una variable. Todavía no toca la tira.
@@ -811,27 +811,27 @@ Al lado: Con htons
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-10] Byte 10: `0x00` en `0x100A`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-10] Byte 10: `0x00` en `0x100a`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-11] Byte 11: `0x00` en `0x100B`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-11] Byte 11: `0x00` en `0x100b`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-12] Byte 12: `0x00` en `0x100C`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-12] Byte 12: `0x00` en `0x100c`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-13] Byte 13: `0x00` en `0x100D`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-13] Byte 13: `0x00` en `0x100d`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-14] Byte 14: `0x00` en `0x100E`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-14] Byte 14: `0x00` en `0x100e`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-15] Byte 15: `0x00` en `0x100F`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-15] Byte 15: `0x00` en `0x100f`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
@@ -877,7 +877,7 @@ Al lado: Con htons
     [maquina] Orden de la máquina: little-endian. Al guardar un número de varios bytes, pone el menos importante en la dirección más baja. Así lo hace x86-64.
     [norma] Lo que dice C: sin decidir. Todavía no se ha tocado la tira.
   1. Dar su valor a `puerto`
-     `puerto` vale 80, que en bits es `0x0050`. Está en un registro, y ahí los bytes no tienen dirección ni orden.
+     `puerto` vale 80, que en bits es `0x0050`. Como número, sus bytes no tienen orden. El orden aparece al guardarlo en la memoria.
   Fotograma 1
     [programa] Programa: en la línea 2. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
       [programa/linea-1] Línea 1: `uint16_t puerto = 80;`: hecha. Da valor a una variable. Todavía no toca la tira.
@@ -962,7 +962,7 @@ Al lado: Con htons
      C lo define siempre, porque los bytes se leen de uno en uno, y cualquier objeto se puede leer así.
 
 # Leer sin mirar qué máquina es (sin-mirar-la-maquina)
-Ha llegado un número de cuatro bytes en el orden de la red: `00 00 01 BB`, que es 443. El programa lo lee de dos maneras, copiando los bytes en `copiado` y sumando cada byte en su sitio en `armado`. Es el mismo programa en las dos máquinas.
+Ha llegado un número de cuatro bytes en el orden de la red: `00 00 01 bb`, que es 443. El programa lo lee de dos maneras, copiando los bytes en `copiado` y juntando cada byte en su sitio en `armado`. Es el mismo programa en las dos máquinas.
 
 ¿Qué variable vale 443 en las dos máquinas?
   ( ) Las dos
@@ -1035,27 +1035,27 @@ Historia: Little-endian
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-10] Byte 10: `0x00` en `0x100A`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-10] Byte 10: `0x00` en `0x100a`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-11] Byte 11: `0x00` en `0x100B`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-11] Byte 11: `0x00` en `0x100b`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-12] Byte 12: `0x00` en `0x100C`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-12] Byte 12: `0x00` en `0x100c`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-13] Byte 13: `0x00` en `0x100D`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-13] Byte 13: `0x00` en `0x100d`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-14] Byte 14: `0x00` en `0x100E`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-14] Byte 14: `0x00` en `0x100e`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-15] Byte 15: `0x00` en `0x100F`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-15] Byte 15: `0x00` en `0x100f`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
@@ -1115,19 +1115,19 @@ Historia: Little-endian
       [programa/linea-2] Línea 2: `uint32_t copiado; memcpy(&copiado, p, sizeof copiado);`: es la que toca. Forma un número con unos bytes de la tira.
           alimenta → var-copiado. Da valor a `copiado`.
           describe → memoria. Lee 4 bytes de la tira.
-      [memoria/byte-0] Byte 0: `0x00` en `0x1000`. Se copió como parte de un texto que empieza en `0x1000`.
+      [memoria/byte-0] Byte 0: `0x00` en `0x1000`. Se copió como parte de unos bytes sueltos que empiezan en `0x1000`.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-1] Byte 1: `0x00` en `0x1001`. Se copió como parte de un texto que empieza en `0x1000`.
+      [memoria/byte-1] Byte 1: `0x00` en `0x1001`. Se copió como parte de unos bytes sueltos que empiezan en `0x1000`.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-2] Byte 2: `0x01` en `0x1002`. Se copió como parte de un texto que empieza en `0x1000`.
+      [memoria/byte-2] Byte 2: `0x01` en `0x1002`. Se copió como parte de unos bytes sueltos que empiezan en `0x1000`.
           En decimal: 1
           En binario: 0000 0001
           En ASCII: .
-      [memoria/byte-3] Byte 3: `0xBB` en `0x1003`. Se copió como parte de un texto que empieza en `0x1000`.
+      [memoria/byte-3] Byte 3: `0xBB` en `0x1003`. Se copió como parte de unos bytes sueltos que empiezan en `0x1000`.
           En decimal: 187
           En binario: 1011 1011
           En ASCII: .
@@ -1277,27 +1277,27 @@ Al lado: Big-endian
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-10] Byte 10: `0x00` en `0x100A`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-10] Byte 10: `0x00` en `0x100a`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-11] Byte 11: `0x00` en `0x100B`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-11] Byte 11: `0x00` en `0x100b`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-12] Byte 12: `0x00` en `0x100C`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-12] Byte 12: `0x00` en `0x100c`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-13] Byte 13: `0x00` en `0x100D`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-13] Byte 13: `0x00` en `0x100d`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-14] Byte 14: `0x00` en `0x100E`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-14] Byte 14: `0x00` en `0x100e`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-15] Byte 15: `0x00` en `0x100F`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-15] Byte 15: `0x00` en `0x100f`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
@@ -1357,19 +1357,19 @@ Al lado: Big-endian
       [programa/linea-2] Línea 2: `uint32_t copiado; memcpy(&copiado, p, sizeof copiado);`: es la que toca. Forma un número con unos bytes de la tira.
           alimenta → var-copiado. Da valor a `copiado`.
           describe → memoria. Lee 4 bytes de la tira.
-      [memoria/byte-0] Byte 0: `0x00` en `0x1000`. Se copió como parte de un texto que empieza en `0x1000`.
+      [memoria/byte-0] Byte 0: `0x00` en `0x1000`. Se copió como parte de unos bytes sueltos que empiezan en `0x1000`.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-1] Byte 1: `0x00` en `0x1001`. Se copió como parte de un texto que empieza en `0x1000`.
+      [memoria/byte-1] Byte 1: `0x00` en `0x1001`. Se copió como parte de unos bytes sueltos que empiezan en `0x1000`.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-2] Byte 2: `0x01` en `0x1002`. Se copió como parte de un texto que empieza en `0x1000`.
+      [memoria/byte-2] Byte 2: `0x01` en `0x1002`. Se copió como parte de unos bytes sueltos que empiezan en `0x1000`.
           En decimal: 1
           En binario: 0000 0001
           En ASCII: .
-      [memoria/byte-3] Byte 3: `0xBB` en `0x1003`. Se copió como parte de un texto que empieza en `0x1000`.
+      [memoria/byte-3] Byte 3: `0xBB` en `0x1003`. Se copió como parte de unos bytes sueltos que empiezan en `0x1000`.
           En decimal: 187
           En binario: 1011 1011
           En ASCII: .
@@ -1462,7 +1462,7 @@ En la tira se copia el texto «HOLA», y luego se leen esos cuatro bytes como un
   ( ) En ninguno: un texto no se puede leer como un número
   (sí) En el de `memcpy`
   ( ) En los dos: leen los mismos bytes
-Los bytes no saben que son un texto. Leídos como entero valen 1 095 520 072 y como `float`, 12,769356. Con `memcpy` C lo define. Con el puntero no, y el compilador se aprovecha: da por hecho que un `uint32_t *` y un `float *` apuntan a sitios distintos. Si una función guarda un 1 con el primero y un 0 con el segundo en la misma dirección, y vuelve a leer con el primero, GCC 15.2 y Clang 21 con `-O2` devuelven 1, aunque en la memoria hay un 0.
+Los bytes no saben que son un texto. Leídos como entero valen 1 095 520 072 y como `float`, 12,769356. Con `memcpy` C lo define, y el número solo depende del orden de la máquina. Con el puntero no lo define, y el compilador se aprovecha: da por hecho que un `uint32_t *` y un `float *` apuntan a sitios distintos. Si una función guarda un 1 con el primero y un 0 con el segundo en la misma dirección, y vuelve a leer con el primero, GCC 15.2 y Clang 21 con `-O2` devuelven 1, aunque en la memoria hay un 0.
 
 Historia: Con memcpy
   Fotograma 0
@@ -1481,10 +1481,10 @@ Historia: Con memcpy
       [var-n/byte-1] Byte 1 de n: sin llegar. Está en medio: se multiplica por 2⁸.
       [var-n/byte-0] Byte 0 de n: sin llegar. Es el menos importante: se multiplica por 2⁰.
     [var-f] Variable f: sin valor todavía. Un `float`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
-      [var-f/byte-3] Byte 3 de f: sin llegar. Es el más importante: se multiplica por 2²⁴.
-      [var-f/byte-2] Byte 2 de f: sin llegar. Está en medio: se multiplica por 2¹⁶.
-      [var-f/byte-1] Byte 1 de f: sin llegar. Está en medio: se multiplica por 2⁸.
-      [var-f/byte-0] Byte 0 de f: sin llegar. Es el menos importante: se multiplica por 2⁰.
+      [var-f/byte-3] Byte 3 de f: sin llegar. Es el más importante: lleva los bits 24 a 31 del patrón.
+      [var-f/byte-2] Byte 2 de f: sin llegar. Está en medio: lleva los bits 16 a 23 del patrón.
+      [var-f/byte-1] Byte 1 de f: sin llegar. Está en medio: lleva los bits 8 a 15 del patrón.
+      [var-f/byte-0] Byte 0 de f: sin llegar. Es el menos importante: lleva los bits 0 a 7 del patrón.
     [memoria] Tira de memoria: 16 bytes desde `0x1000`. Cada byte tiene su dirección, y la siguiente es una más. La memoria no sabe qué bytes van juntos ni de qué tipo son.
       [memoria/byte-0] Byte 0: `0x00` en `0x1000`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
@@ -1528,27 +1528,27 @@ Historia: Con memcpy
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-10] Byte 10: `0x00` en `0x100A`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-10] Byte 10: `0x00` en `0x100a`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-11] Byte 11: `0x00` en `0x100B`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-11] Byte 11: `0x00` en `0x100b`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-12] Byte 12: `0x00` en `0x100C`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-12] Byte 12: `0x00` en `0x100c`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-13] Byte 13: `0x00` en `0x100D`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-13] Byte 13: `0x00` en `0x100d`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-14] Byte 14: `0x00` en `0x100E`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-14] Byte 14: `0x00` en `0x100e`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-15] Byte 15: `0x00` en `0x100F`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-15] Byte 15: `0x00` en `0x100f`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
@@ -1696,9 +1696,9 @@ Historia: Con memcpy
   9. Leer el byte 1 de 4 de `f`
      En `0x1000` hay `0x48`. Para una máquina little-endian es el menos importante de `f`.
   10. Leer el byte 2 de 4 de `f`
-     En `0x1001` hay `0x4F`. Para una máquina little-endian es el que pesa 2⁸ de `f`.
+     En `0x1001` hay `0x4F`. Para una máquina little-endian es el que lleva los bits 8 a 15 de `f`.
   11. Leer el byte 3 de 4 de `f`
-     En `0x1002` hay `0x4C`. Para una máquina little-endian es el que pesa 2¹⁶ de `f`.
+     En `0x1002` hay `0x4C`. Para una máquina little-endian es el que lleva los bits 16 a 23 de `f`.
   12. Leer el byte 4 de 4 de `f`
      En `0x1003` hay `0x41`. Para una máquina little-endian es el más importante de `f`.
      `f` es `0x414C 4F48`, y como `float` vale 12,769356.
@@ -1709,13 +1709,13 @@ Historia: Con memcpy
           alimenta → var-f. Da valor a `f`.
           describe → memoria. Lee 4 bytes de la tira.
     [var-f] Variable f: `0x414C 4F48`, que como `float` vale 12,769356. Un `float`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
-      [var-f/byte-3] Byte 3 de f: `0x41`. Es el más importante: se multiplica por 2²⁴.
+      [var-f/byte-3] Byte 3 de f: `0x41`. Es el más importante: lleva los bits 24 a 31 del patrón.
           equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
-      [var-f/byte-2] Byte 2 de f: `0x4C`. Está en medio: se multiplica por 2¹⁶.
+      [var-f/byte-2] Byte 2 de f: `0x4C`. Está en medio: lleva los bits 16 a 23 del patrón.
           equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
-      [var-f/byte-1] Byte 1 de f: `0x4F`. Está en medio: se multiplica por 2⁸.
+      [var-f/byte-1] Byte 1 de f: `0x4F`. Está en medio: lleva los bits 8 a 15 del patrón.
           equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
-      [var-f/byte-0] Byte 0 de f: `0x48`. Es el menos importante: se multiplica por 2⁰.
+      [var-f/byte-0] Byte 0 de f: `0x48`. Es el menos importante: lleva los bits 0 a 7 del patrón.
           equivale → memoria/byte-0. En la tira es el de la dirección `0x1000`.
     [norma] Lo que dice C: línea 3: definido. `memcpy` copia los bytes sin mirar de qué tipo son ni dónde empiezan.
         describe → programa/linea-3. Se refiere a esta línea.
@@ -1737,10 +1737,10 @@ Al lado: Con punteros
       [var-n/byte-1] Byte 1 de n: sin llegar. Está en medio: se multiplica por 2⁸.
       [var-n/byte-0] Byte 0 de n: sin llegar. Es el menos importante: se multiplica por 2⁰.
     [var-f] Variable f: sin valor todavía. Un `float`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
-      [var-f/byte-3] Byte 3 de f: sin llegar. Es el más importante: se multiplica por 2²⁴.
-      [var-f/byte-2] Byte 2 de f: sin llegar. Está en medio: se multiplica por 2¹⁶.
-      [var-f/byte-1] Byte 1 de f: sin llegar. Está en medio: se multiplica por 2⁸.
-      [var-f/byte-0] Byte 0 de f: sin llegar. Es el menos importante: se multiplica por 2⁰.
+      [var-f/byte-3] Byte 3 de f: sin llegar. Es el más importante: lleva los bits 24 a 31 del patrón.
+      [var-f/byte-2] Byte 2 de f: sin llegar. Está en medio: lleva los bits 16 a 23 del patrón.
+      [var-f/byte-1] Byte 1 de f: sin llegar. Está en medio: lleva los bits 8 a 15 del patrón.
+      [var-f/byte-0] Byte 0 de f: sin llegar. Es el menos importante: lleva los bits 0 a 7 del patrón.
     [memoria] Tira de memoria: 16 bytes desde `0x1000`. Cada byte tiene su dirección, y la siguiente es una más. La memoria no sabe qué bytes van juntos ni de qué tipo son.
       [memoria/byte-0] Byte 0: `0x00` en `0x1000`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
@@ -1784,27 +1784,27 @@ Al lado: Con punteros
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-10] Byte 10: `0x00` en `0x100A`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-10] Byte 10: `0x00` en `0x100a`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-11] Byte 11: `0x00` en `0x100B`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-11] Byte 11: `0x00` en `0x100b`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-12] Byte 12: `0x00` en `0x100C`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-12] Byte 12: `0x00` en `0x100c`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-13] Byte 13: `0x00` en `0x100D`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-13] Byte 13: `0x00` en `0x100d`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-14] Byte 14: `0x00` en `0x100E`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-14] Byte 14: `0x00` en `0x100e`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-15] Byte 15: `0x00` en `0x100F`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-15] Byte 15: `0x00` en `0x100f`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
@@ -1947,14 +1947,14 @@ Al lado: Con punteros
           equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
       [var-n/byte-0] Byte 0 de n: `0x48`. Es el menos importante: se multiplica por 2⁰.
           equivale → memoria/byte-0. En la tira es el de la dirección `0x1000`.
-    [norma] Lo que dice C: línea 2: comportamiento indefinido. Los bytes se escribieron con un tipo y se leen con otro (§6.5.1 ¶7).
+    [norma] Lo que dice C: línea 2: comportamiento indefinido. Los bytes se escribieron con un tipo y se leen con otro (§6.5.1 ¶7). Con una línea así, C no promete nada de lo que haga el programa entero.
         describe → programa/linea-2. Se refiere a esta línea.
   9. Leer el byte 1 de 4 de `f`
      En `0x1000` hay `0x48`. Para una máquina little-endian es el menos importante de `f`.
   10. Leer el byte 2 de 4 de `f`
-     En `0x1001` hay `0x4F`. Para una máquina little-endian es el que pesa 2⁸ de `f`.
+     En `0x1001` hay `0x4F`. Para una máquina little-endian es el que lleva los bits 8 a 15 de `f`.
   11. Leer el byte 3 de 4 de `f`
-     En `0x1002` hay `0x4C`. Para una máquina little-endian es el que pesa 2¹⁶ de `f`.
+     En `0x1002` hay `0x4C`. Para una máquina little-endian es el que lleva los bits 16 a 23 de `f`.
   12. Leer el byte 4 de 4 de `f`
      En `0x1003` hay `0x41`. Para una máquina little-endian es el más importante de `f`.
      `f` es `0x414C 4F48`, y como `float` vale 12,769356.
@@ -1965,16 +1965,14 @@ Al lado: Con punteros
           alimenta → var-f. Da valor a `f`.
           describe → memoria. Lee 4 bytes de la tira.
     [var-f] Variable f: `0x414C 4F48`, que como `float` vale 12,769356. Un `float`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
-      [var-f/byte-3] Byte 3 de f: `0x41`. Es el más importante: se multiplica por 2²⁴.
+      [var-f/byte-3] Byte 3 de f: `0x41`. Es el más importante: lleva los bits 24 a 31 del patrón.
           equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
-      [var-f/byte-2] Byte 2 de f: `0x4C`. Está en medio: se multiplica por 2¹⁶.
+      [var-f/byte-2] Byte 2 de f: `0x4C`. Está en medio: lleva los bits 16 a 23 del patrón.
           equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
-      [var-f/byte-1] Byte 1 de f: `0x4F`. Está en medio: se multiplica por 2⁸.
+      [var-f/byte-1] Byte 1 de f: `0x4F`. Está en medio: lleva los bits 8 a 15 del patrón.
           equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
-      [var-f/byte-0] Byte 0 de f: `0x48`. Es el menos importante: se multiplica por 2⁰.
+      [var-f/byte-0] Byte 0 de f: `0x48`. Es el menos importante: lleva los bits 0 a 7 del patrón.
           equivale → memoria/byte-0. En la tira es el de la dirección `0x1000`.
-    [norma] Lo que dice C: línea 3: comportamiento indefinido. Los bytes se escribieron con un tipo y se leen con otro (§6.5.1 ¶7).
-        describe → programa/linea-3. Se refiere a esta línea.
 
 # Un número en una dirección impar (una-direccion-impar)
 Un `uint32_t` se guarda a partir de `0x1001`, como pasa al juntar datos sin dejar huecos entre ellos. Después se lee desde ahí, con un puntero a un lado y con `memcpy` al otro.
@@ -2049,27 +2047,27 @@ Historia: Con un puntero
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-10] Byte 10: `0x00` en `0x100A`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-10] Byte 10: `0x00` en `0x100a`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-11] Byte 11: `0x00` en `0x100B`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-11] Byte 11: `0x00` en `0x100b`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-12] Byte 12: `0x00` en `0x100C`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-12] Byte 12: `0x00` en `0x100c`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-13] Byte 13: `0x00` en `0x100D`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-13] Byte 13: `0x00` en `0x100d`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-14] Byte 14: `0x00` en `0x100E`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-14] Byte 14: `0x00` en `0x100e`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-15] Byte 15: `0x00` en `0x100F`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-15] Byte 15: `0x00` en `0x100f`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
@@ -2115,7 +2113,7 @@ Historia: Con un puntero
     [maquina] Orden de la máquina: little-endian. Al guardar un número de varios bytes, pone el menos importante en la dirección más baja. Así lo hace x86-64.
     [norma] Lo que dice C: sin decidir. Todavía no se ha tocado la tira.
   1. Dar su valor a `x`
-     `x` vale 287 454 020, que en bits es `0x1122 3344`. Está en un registro, y ahí los bytes no tienen dirección ni orden.
+     `x` vale 287 454 020, que en bits es `0x1122 3344`. Como número, sus bytes no tienen orden. El orden aparece al guardarlo en la memoria.
   2. Guardar el byte 1 de 4 de `x`
      En `0x1001` se escribe `0x44`, el menos importante de `x`.
   3. Guardar el byte 2 de 4 de `x`
@@ -2220,7 +2218,7 @@ Historia: Con un puntero
           equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
       [var-y/byte-0] Byte 0 de y: `0x44`. Es el menos importante: se multiplica por 2⁰.
           equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
-    [norma] Lo que dice C: línea 3: comportamiento indefinido. El puntero apunta a una dirección que no es múltiplo del tamaño de su tipo (§6.3.2.3 ¶7).
+    [norma] Lo que dice C: línea 3: comportamiento indefinido. El puntero apunta a una dirección que no es múltiplo del tamaño de su tipo (§6.3.2.3 ¶7). Con una línea así, C no promete nada de lo que haga el programa entero.
         describe → programa/linea-3. Se refiere a esta línea.
 
 Al lado: Con memcpy
@@ -2287,27 +2285,27 @@ Al lado: Con memcpy
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-10] Byte 10: `0x00` en `0x100A`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-10] Byte 10: `0x00` en `0x100a`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-11] Byte 11: `0x00` en `0x100B`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-11] Byte 11: `0x00` en `0x100b`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-12] Byte 12: `0x00` en `0x100C`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-12] Byte 12: `0x00` en `0x100c`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-13] Byte 13: `0x00` en `0x100D`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-13] Byte 13: `0x00` en `0x100d`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-14] Byte 14: `0x00` en `0x100E`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-14] Byte 14: `0x00` en `0x100e`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-15] Byte 15: `0x00` en `0x100F`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-15] Byte 15: `0x00` en `0x100f`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
@@ -2353,7 +2351,7 @@ Al lado: Con memcpy
     [maquina] Orden de la máquina: little-endian. Al guardar un número de varios bytes, pone el menos importante en la dirección más baja. Así lo hace x86-64.
     [norma] Lo que dice C: sin decidir. Todavía no se ha tocado la tira.
   1. Dar su valor a `x`
-     `x` vale 287 454 020, que en bits es `0x1122 3344`. Está en un registro, y ahí los bytes no tienen dirección ni orden.
+     `x` vale 287 454 020, que en bits es `0x1122 3344`. Como número, sus bytes no tienen orden. El orden aparece al guardarlo en la memoria.
   2. Guardar el byte 1 de 4 de `x`
      En `0x1001` se escribe `0x44`, el menos importante de `x`.
   3. Guardar el byte 2 de 4 de `x`
@@ -2467,7 +2465,7 @@ Cambia el número, el tipo, el sitio y la máquina, y pulsa los bits de la tira.
 Historia
   Fotograma 0
     [programa] Programa: en la línea 1. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
-      [programa/linea-1] Línea 1: `float x = 1;`: es la que toca. Da valor a una variable. Todavía no toca la tira.
+      [programa/linea-1] Línea 1: `float x = 1.0f;`: es la que toca. Da valor a una variable. Todavía no toca la tira.
           alimenta → var-x. Da valor a `x`.
       [programa/linea-2] Línea 2: `memcpy(p, &x, sizeof x);`: pendiente. Copia en la tira los bytes de una variable, en el orden de la máquina.
           describe → var-x. Lee los bytes de `x`.
@@ -2476,10 +2474,10 @@ Historia
           alimenta → var-y. Da valor a `y`.
           describe → memoria. Lee 4 bytes de la tira.
     [var-x] Variable x: sin valor todavía. Un `float`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
-      [var-x/byte-3] Byte 3 de x: sin llegar. Es el más importante: se multiplica por 2²⁴.
-      [var-x/byte-2] Byte 2 de x: sin llegar. Está en medio: se multiplica por 2¹⁶.
-      [var-x/byte-1] Byte 1 de x: sin llegar. Está en medio: se multiplica por 2⁸.
-      [var-x/byte-0] Byte 0 de x: sin llegar. Es el menos importante: se multiplica por 2⁰.
+      [var-x/byte-3] Byte 3 de x: sin llegar. Es el más importante: lleva los bits 24 a 31 del patrón.
+      [var-x/byte-2] Byte 2 de x: sin llegar. Está en medio: lleva los bits 16 a 23 del patrón.
+      [var-x/byte-1] Byte 1 de x: sin llegar. Está en medio: lleva los bits 8 a 15 del patrón.
+      [var-x/byte-0] Byte 0 de x: sin llegar. Es el menos importante: lleva los bits 0 a 7 del patrón.
     [var-y] Variable y: sin valor todavía. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-y/byte-3] Byte 3 de y: sin llegar. Es el más importante: se multiplica por 2²⁴.
       [var-y/byte-2] Byte 2 de y: sin llegar. Está en medio: se multiplica por 2¹⁶.
@@ -2528,27 +2526,27 @@ Historia
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-10] Byte 10: `0x00` en `0x100A`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-10] Byte 10: `0x00` en `0x100a`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-11] Byte 11: `0x00` en `0x100B`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-11] Byte 11: `0x00` en `0x100b`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-12] Byte 12: `0x00` en `0x100C`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-12] Byte 12: `0x00` en `0x100c`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-13] Byte 13: `0x00` en `0x100D`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-13] Byte 13: `0x00` en `0x100d`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-14] Byte 14: `0x00` en `0x100E`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-14] Byte 14: `0x00` en `0x100e`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
-      [memoria/byte-15] Byte 15: `0x00` en `0x100F`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
+      [memoria/byte-15] Byte 15: `0x00` en `0x100f`. Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.
           En decimal: 0
           En binario: 0000 0000
           En ASCII: .
@@ -2594,13 +2592,13 @@ Historia
     [maquina] Orden de la máquina: little-endian. Al guardar un número de varios bytes, pone el menos importante en la dirección más baja. Así lo hace x86-64.
     [norma] Lo que dice C: sin decidir. Todavía no se ha tocado la tira.
   1. Dar su valor a `x`
-     `x` vale 1, que en bits es `0x3F80 0000`. Está en un registro, y ahí los bytes no tienen dirección ni orden.
+     `x` vale 1, que en bits es `0x3F80 0000`. Como número, sus bytes no tienen orden. El orden aparece al guardarlo en la memoria.
   2. Guardar el byte 1 de 4 de `x`
      En `0x1000` se escribe `0x00`, el menos importante de `x`.
   3. Guardar el byte 2 de 4 de `x`
-     En `0x1001` se escribe `0x00`, el que pesa 2⁸ de `x`.
+     En `0x1001` se escribe `0x00`, el que lleva los bits 8 a 15 de `x`.
   4. Guardar el byte 3 de 4 de `x`
-     En `0x1002` se escribe `0x80`, el que pesa 2¹⁶ de `x`.
+     En `0x1002` se escribe `0x80`, el que lleva los bits 16 a 23 de `x`.
   5. Guardar el byte 4 de 4 de `x`
      En `0x1003` se escribe `0x3F`, el más importante de `x`.
      C lo define siempre. `memcpy` copia los bytes de uno en uno, y no le importa ni de qué tipo son ni si la dirección es múltiplo de algo.
@@ -2616,7 +2614,7 @@ Historia
      C lo define siempre. `memcpy` copia los bytes de uno en uno, y no le importa ni de qué tipo son ni si la dirección es múltiplo de algo.
   Fotograma 9
     [programa] Programa: terminado. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
-      [programa/linea-1] Línea 1: `float x = 1;`: hecha. Da valor a una variable. Todavía no toca la tira.
+      [programa/linea-1] Línea 1: `float x = 1.0f;`: hecha. Da valor a una variable. Todavía no toca la tira.
           alimenta → var-x. Da valor a `x`.
       [programa/linea-2] Línea 2: `memcpy(p, &x, sizeof x);`: hecha. Copia en la tira los bytes de una variable, en el orden de la máquina.
           describe → var-x. Lee los bytes de `x`.
@@ -2625,13 +2623,13 @@ Historia
           alimenta → var-y. Da valor a `y`.
           describe → memoria. Lee 4 bytes de la tira.
     [var-x] Variable x: `0x3F80 0000`, que como `float` vale 1. Un `float`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
-      [var-x/byte-3] Byte 3 de x: `0x3F`. Es el más importante: se multiplica por 2²⁴.
+      [var-x/byte-3] Byte 3 de x: `0x3F`. Es el más importante: lleva los bits 24 a 31 del patrón.
           equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
-      [var-x/byte-2] Byte 2 de x: `0x80`. Está en medio: se multiplica por 2¹⁶.
+      [var-x/byte-2] Byte 2 de x: `0x80`. Está en medio: lleva los bits 16 a 23 del patrón.
           equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
-      [var-x/byte-1] Byte 1 de x: `0x00`. Está en medio: se multiplica por 2⁸.
+      [var-x/byte-1] Byte 1 de x: `0x00`. Está en medio: lleva los bits 8 a 15 del patrón.
           equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
-      [var-x/byte-0] Byte 0 de x: `0x00`. Es el menos importante: se multiplica por 2⁰.
+      [var-x/byte-0] Byte 0 de x: `0x00`. Es el menos importante: lleva los bits 0 a 7 del patrón.
           equivale → memoria/byte-0. En la tira es el de la dirección `0x1000`.
     [var-y] Variable y: `0x3F80 0000`, que como `uint32_t` vale 1 065 353 216. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-y/byte-3] Byte 3 de y: `0x3F`. Es el más importante: se multiplica por 2²⁴.

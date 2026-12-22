@@ -1,6 +1,6 @@
 {
   "que": "Operaciones y decimales de coma flotante en el procesador, en APFloat y en glibc frente al motor de lab01/coma-flotante",
-  "orden": "nice -n 10 node pruebas/lab01/coma-flotante/contrastar.ts --muestras 2000 --ampliado 625000",
+  "orden": "nice -n 10 node pruebas/lab01/coma-flotante/contrastar.ts --muestras 2000 --ampliado 10000000",
   "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
   "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
   "procesador": "AMD Ryzen 9 8945HS w/ Radeon 780M Graphics",
@@ -76,8 +76,8 @@
   },
   "ampliado": {
     "semilla": "12162026",
-    "parejasPorGrupo": 625000,
-    "casos": 70000000,
+    "parejasPorFormato": 10000000,
+    "casos": 40000000,
     "diferencias": 0
   },
   "grupos": [

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import { guionDeLaMesa } from '../comun/_pruebas/guion.ts';
 import type { Acceso, AccionDeBytes, AMano, EstadoDeBytes, Linea, Orden } from './estado.ts';
 import { mesaDeBytes } from './mesa.ts';
@@ -10,6 +11,7 @@ import {
   reglaAlLeer,
   tipoQueHabia,
   type Huella,
+  type Suelto,
 } from './norma.ts';
 import { darLaVuelta, juntar, pesoDelLugar } from './programa.ts';
 import {
@@ -78,7 +80,7 @@ describe('los tipos', () => {
   it('en decimal se escribe un valor, y en hexadecimal o en binario, unos bits', () => {
     expect(patronEscrito('int8_t', '-1')).toBe(0xffn);
     expect(patronEscrito('int8_t', '200')).toBeNull();
-    expect(patronEscrito('int8_t', '0xC8')).toBe(0xc8n);
+    expect(patronEscrito('int8_t', '0xc8')).toBe(0xc8n);
     expect(patronEscrito('int8_t', ' 0b1111 0000 ')).toBe(0xf0n);
     expect(patronEscrito('int8_t', '0x100')).toBeNull();
     expect(patronEscrito('uint8_t', '-1')).toBeNull();
@@ -124,7 +126,7 @@ describe('a dónde va cada byte', () => {
     expect(pasos('big')[3]).toEqual([0x01, 0x23, 0x45, 0x67]);
   });
 
-  it('un `float` también se guarda del revés: 1,0 es 00 00 80 3F', () => {
+  it('un `float` también se guarda del revés: 1,0 es 00 00 80 3f', () => {
     expect(tira(acabar(con('little', x('float', '1'), guarda(0))), 4)).toEqual([0, 0, 0x80, 0x3f]);
   });
 
@@ -137,9 +139,9 @@ describe('a dónde va cada byte', () => {
     for (const orden of ['little', 'big'] as const) {
       const leido = (como: AMano): string =>
         valor(acabar(con(orden, copia(0, 0, 0, 1, 0xbb), lee('uint32_t', 0, como))), 'var-y');
-      expect(leido('primero-el-mas')).toBe('`0x0000 01BB`, que como `uint32_t` vale 443');
+      expect(leido('primero-el-mas')).toBe('`0x0000 01bb`, que como `uint32_t` vale 443');
       expect(leido('primero-el-menos')).toBe(
-        '`0xBB01 0000`, que como `uint32_t` vale 3\u202F137\u202F404\u202F928',
+        '`0xbb01 0000`, que como `uint32_t` vale 3\u202F137\u202F404\u202F928',
       );
     }
   });
@@ -166,7 +168,7 @@ describe('a dónde va cada byte', () => {
 });
 
 describe('lo que dice C de leer con un puntero', () => {
-  const huellas = (tipo: Tipo | 'texto', desde: number, cuantos: number): readonly Huella[] =>
+  const huellas = (tipo: Tipo | Suelto, desde: number, cuantos: number): readonly Huella[] =>
     Array.from({ length: cuantos }, () => ({ tipo, desde }));
 
   it('cada caso', () => {
@@ -174,6 +176,7 @@ describe('lo que dice C de leer con un puntero', () => {
     expect(reglaAlLeer('int32_t', 0x1000, 0, huellas('uint32_t', 0, 4))).toBe('su-tipo');
     expect(reglaAlLeer('float', 0x1000, 0, huellas('uint32_t', 0, 4))).toBe('otro-tipo');
     expect(reglaAlLeer('uint32_t', 0x1000, 0, huellas('texto', 0, 4))).toBe('otro-tipo');
+    expect(reglaAlLeer('uint32_t', 0x1000, 0, huellas('bytes', 0, 4))).toBe('otro-tipo');
     expect(reglaAlLeer('uint32_t', 0x1000, 0, [null, null, null, null])).toBe('sin-tipo');
     expect(reglaAlLeer('uint32_t', 0x1002, 2, huellas('uint32_t', 2, 4))).toBe('desalineado');
     expect(reglaAlLeer('uint8_t', 0x1003, 3, huellas('float', 0, 1))).toBe('byte-a-byte');
@@ -348,7 +351,7 @@ describe('el motor de la mesa `bytes`', () => {
     expect(valor(cambiado, 'lecturas/uint32-t')).toBe('19\u202F088\u202F751');
     expect(hacer(cambiado, { tipo: 'alternar-bit', byte: 0, bit: 3 })).toEqual(estado);
     expect(narracion(estado, { tipo: 'alternar-bit', byte: 0, bit: 3 })).toBe(
-      'Cambia el bit 3 del byte `0x1000`, que ahora vale `0x6F`.',
+      'Cambia el bit 3 del byte `0x1000`, que ahora vale `0x6f`.',
     );
     expect(tira(hacer(estado, { tipo: 'alternar-bit', byte: 15, bit: 7 }), 16)[15]).toBe(0x80);
   });
@@ -371,7 +374,7 @@ describe('el motor de la mesa `bytes`', () => {
     ]);
     expect(valor(mirando(13), 'lecturas/uint32-t')).toBe('no existe');
     expect(valor(mirando(12), 'lecturas/uint32-t')).toBe('0');
-    expect(narracion(estado, { tipo: 'mirar', en: 15 })).toBe('Las lecturas empiezan ahora en `0x100F`.');
+    expect(narracion(estado, { tipo: 'mirar', en: 15 })).toBe('Las lecturas empiezan ahora en `0x100f`.');
   });
 
   it('lo que no se puede hacer se explica y no cambia nada', () => {
@@ -451,6 +454,61 @@ describe('las piezas', () => {
     expect(valor(aMedias, 'programa/linea-2')).toContain(': 1 de 2 bytes');
   });
 
+  it('un byte multiplica en un entero, resta en uno con signo y en coma flotante solo lleva bits', () => {
+    const explica = (tipo: Tipo, ...pesos: readonly number[]): readonly string[] =>
+      pesos.map(
+        (peso) => motor.examinar(con('little', x(tipo, '1')), `var-x/byte-${peso}`)?.explicacion ?? '',
+      );
+    expect(explica('uint32_t', 3, 2, 0)).toEqual([
+      'Es el más importante: se multiplica por 2²⁴.',
+      'Está en medio: se multiplica por 2¹⁶.',
+      'Es el menos importante: se multiplica por 2⁰.',
+    ]);
+    expect(explica('int32_t', 3, 2)).toEqual([
+      'Es el más importante: se multiplica por 2²⁴, y su primer bit resta en vez de sumar.',
+      'Está en medio: se multiplica por 2¹⁶.',
+    ]);
+    expect(explica('float', 3, 1)).toEqual([
+      'Es el más importante: lleva los bits 24 a 31 del patrón.',
+      'Está en medio: lleva los bits 8 a 15 del patrón.',
+    ]);
+    expect(explica('int8_t', 0)).toEqual(['Es todo el número.']);
+    const float = hacer(con('little', x('float', '1'), guarda(0)), PASO, PASO);
+    expect(narracion(float, PASO)).toContain('el que lleva los bits 8 a 15 de `x`');
+  });
+
+  it('una línea indefinida manda sobre las que vienen detrás', () => {
+    const conPunteros = (...lineas: readonly Linea[]): PiezaViva | null =>
+      motor.examinar(acabar(con('little', x('float', '1'), guarda(0), ...lineas)), 'norma');
+    const z: Linea = { clase: 'lee', nombre: 'z', tipo: 'uint32_t', en: 0, como: 'memcpy' };
+    const mala = conPunteros(lee('uint32_t', 0, 'puntero'), z);
+    expect(mala?.valor).toBe('línea 3: comportamiento indefinido');
+    expect(mala?.explicacion).toBe(
+      'Los bytes se escribieron con un tipo y se leen con otro (§6.5.1 ¶7). Con una línea así, C no promete nada de lo que haga el programa entero.',
+    );
+    expect(mala?.relaciones.map(({ hacia }) => hacia)).toEqual(['programa/linea-3']);
+    expect(conPunteros(lee('float', 0, 'puntero'), z)?.valor).toBe('línea 4: definido');
+    expect(conPunteros(guarda(2), lee('float', 0, 'puntero'), z)?.valor).toBe('línea 4: no está claro');
+    expect(conPunteros(guarda(2), lee('float', 0, 'puntero'), { ...z, en: 1, como: 'puntero' })?.valor).toBe(
+      'línea 5: comportamiento indefinido',
+    );
+  });
+
+  it('unos bytes que no son un texto no se llaman texto', () => {
+    const suelto = (...bytes: readonly number[]): EstadoDeBytes =>
+      acabar(con('little', copia(0, ...bytes), lee('uint16_t', 0, 'puntero')));
+    expect(motor.examinar(suelto(0x48, 0x4f), 'memoria/byte-1')?.explicacion).toBe(
+      'Se copió como parte de un texto que empieza en `0x1000`.',
+    );
+    expect(motor.examinar(suelto(0, 1), 'memoria/byte-1')?.explicacion).toBe(
+      'Se copió como parte de unos bytes sueltos que empiezan en `0x1000`.',
+    );
+    const antes = hacer(con('little', copia(0, 0, 1), lee('uint16_t', 0, 'puntero')), PASO, PASO, PASO);
+    expect(narracion(antes, PASO)).toContain(
+      'Ahí se habían escrito unos bytes sueltos, un array de `uint8_t`, y no se puede leer con `uint16_t`',
+    );
+  });
+
   it('no inventa piezas', () => {
     const estado = con('little', x('uint16_t', '1'), guarda(0));
     const inventadas = [
@@ -471,6 +529,17 @@ describe('las piezas', () => {
 });
 
 describe('los invariantes', () => {
+  it('cambiar un bit a mitad de guardar no rompe ninguno, y el byte dice que se ha tocado', () => {
+    const aMedias = hacer(con('little', x('uint32_t', '0x12ab34cd'), guarda(0)), PASO, PASO, PASO);
+    const tocado = hacer(aMedias, { tipo: 'alternar-bit', byte: 0, bit: 0 });
+    expect(tira(tocado, 3)).toEqual([0xcc, 0x34, 0]);
+    for (const { nombre, seCumple } of motor.invariantes) expect(seCumple(tocado), nombre).toBe(true);
+    expect(motor.examinar(tocado, 'memoria/byte-0')?.explicacion).toBe(
+      'Es parte de un `uint32_t` que empieza en `0x1000`. Después le has cambiado algún bit.',
+    );
+    expect(motor.examinar(tocado, 'memoria/byte-1')?.explicacion).not.toContain('cambiado');
+  });
+
   const fallan = (estado: EstadoDeBytes): readonly number[] =>
     motor.invariantes.flatMap(({ seCumple }, cual) => (seCumple(estado) ? [] : [cual]));
 
@@ -479,7 +548,7 @@ describe('los invariantes', () => {
     expect(fallan(estado)).toEqual([]);
     const con0 = (cual: number): EstadoDeBytes => ({
       ...estado,
-      memoria: estado.memoria.with(9, { valor: cual, huella: null }),
+      memoria: estado.memoria.with(9, { valor: cual, escrito: cual, huella: null }),
     });
     expect([256, -1, 1.5].map((cual) => fallan(con0(cual)))).toEqual([[0], [0], [0]]);
     expect(fallan(con0(255))).toEqual([]);
@@ -524,7 +593,7 @@ describe('lo que se cuenta', () => {
       'x = htobe64(x);',
     ]);
     expect(valor(con('little', x('float', '0,5')), 'programa/linea-1')).toBe(
-      '`float x = 0.5;`: es la que toca',
+      '`float x = 0.5f;`: es la que toca',
     );
   });
 

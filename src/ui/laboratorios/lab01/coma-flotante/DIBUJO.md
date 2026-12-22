@@ -74,7 +74,7 @@ Al comparar, a 1440 px hay una regla con dos alfileres y dos programas, uno en c
 ## Tocar
 
 - Pulsar una casilla le da la vuelta y cambia ese bit. El alfiler salta a su muesca nueva. Con el último bit de la fracción va a la de al lado, y con el último del exponente, a la misma muesca del tramo de al lado.
-- El número de un dato se reescribe a lápiz sobre el listado: `0,1`, `1/3`, `1e-3`, `inf`, `NaN` o los bits en hexadecimal.
+- El número de un dato se reescribe a lápiz sobre el listado: `0,1`, `1/3`, `1e-3`, `inf`, `NaN` o los bits en hexadecimal. El 1 de `s = x + 1` forma parte de la línea y va en tinta: no se borra, y sus bits no se pulsan.
 - El signo de la operación está calado en el listado. Por el hueco asoma una tira con los cuatro.
 - Al pie de la regla hay dos tiras más: la del redondeo, con cuatro posiciones, y la de los subnormales, con dos.
 - Tirar de la plomada hacia abajo hace la etapa siguiente. Tocar una línea del programa la ejecuta entera.
@@ -100,7 +100,7 @@ Las pruebas están en `src/domain/laboratorios/lab01/`. La mesa entera está com
 |---|---|
 | El resultado cae justo en una marca | `coma-flotante/motor.prueba.ts`, «si cae justo en una marca lo dice…» |
 | Cae en medio: menos de la mitad, la mitad justa o más, en los cuatro modos | `comun/camino.prueba.ts`; `_pruebas/casos.txt` con sus palabras |
-| Al subir se pasa a la potencia de dos siguiente | `_pruebas/casos.txt`, `0x3FFFFFFF + 0x33800000` |
+| Al subir se pasa a la potencia de dos siguiente | `_pruebas/casos.txt`, `0x3fffffff + 0x33800000` |
 | Un número tan pequeño que no queda ninguno de sus bits | `_pruebas/casos.txt`, `1 + 1e-30` |
 | Se pasa del mayor número, con cada modo | `_pruebas/casos.txt`, `3e38 + 3e38` |
 | Subnormales, encendidos y apagados | `motor.prueba.ts`, «sin subnormales, entre el cero…»; `_pruebas/casos.txt` |

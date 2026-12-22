@@ -3,7 +3,7 @@
      Se separan el signo, el exponente y el significando: `a` es un `NaN`, y `b` tiene exponente 0. A los normales se les pone delante el 1 que no está guardado.
   Aplicar la regla de los casos especiales en `s = a + b`
      Con un `NaN` no se opera. El resultado es otro `NaN` con los mismos bits que el de `a`, para poder saber de dónde salió. Tras `s = a + b`, `s` vale `NaN`.
-    [var-s] `NaN` = `0x7FC0 0000`. No es un número. Sale de una cuenta sin respuesta y contagia a todo lo que lo use.
+    [var-s] `NaN` = `0x7fc0 0000`. No es un número. Sale de una cuenta sin respuesta y contagia a todo lo que lo use.
     [var-s/exponente] `1111 1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
     [var-s/fraccion] `100 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
     [camino/a] `NaN`. No tiene un significando con el que operar.
@@ -20,7 +20,7 @@
      Se separan el signo, el exponente y el significando: `a` tiene exponente 0, y `b` es un `NaN`. A los normales se les pone delante el 1 que no está guardado.
   Aplicar la regla de los casos especiales en `s = a * b`
      Con un `NaN` no se opera. El resultado es otro `NaN` con los mismos bits que el de `b`, para poder saber de dónde salió. Tras `s = a * b`, `s` vale `NaN`.
-    [var-s] `NaN` = `0x7FC0 0000`. No es un número. Sale de una cuenta sin respuesta y contagia a todo lo que lo use.
+    [var-s] `NaN` = `0x7fc0 0000`. No es un número. Sale de una cuenta sin respuesta y contagia a todo lo que lo use.
     [var-s/exponente] `1111 1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
     [var-s/fraccion] `100 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
     [camino/a] `1,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
@@ -32,12 +32,12 @@
     [regla/elegido] sin calcular. Se redondea al más cercano, y en un empate al par. Lo que se pierde en esta cuenta es la distancia hasta el exacto.
     [avisos] ninguno. El procesador apunta aquí lo que ha pasado y sigue. Se quedan encendidos hasta que el programa los apaga. En C se leen con `fetestexcept`.
     [formato] `float`, 32 bits. 1 bit de signo, 8 de exponente y 23 de fracción. Con el 1 que no se guarda, 24 cifras binarias. Se redondea al más cercano, y en un empate al par.; Mayor número: 3,4 × 10³⁸; Menor normal: 1,18 × 10⁻³⁸; Menor subnormal: 1,4 × 10⁻⁴⁵; Del 1 al siguiente: 1,19 × 10⁻⁷
-## 0x7F80 0001 sumar 1 {}
+## 0x7f80 0001 sumar 1 {}
   Separar los campos en `s = a + b`
      Se separan el signo, el exponente y el significando: `a` es un `NaN`, y `b` tiene exponente 0. A los normales se les pone delante el 1 que no está guardado.
   Aplicar la regla de los casos especiales en `s = a + b`
      Con un `NaN` no se opera. Aquí hay uno de los que avisan, los que tienen a 0 el primer bit de la fracción, y se enciende el aviso de operación inválida. El resultado lleva los bits del de `a`, con ese primer bit a 1. Tras `s = a + b`, `s` vale `NaN`.
-    [var-s] `NaN` = `0x7FC0 0001`. No es un número. Sale de una cuenta sin respuesta y contagia a todo lo que lo use.
+    [var-s] `NaN` = `0x7fc0 0001`. No es un número. Sale de una cuenta sin respuesta y contagia a todo lo que lo use.
     [var-s/exponente] `1111 1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
     [var-s/fraccion] `100 0000 0000 0000 0000 0001`. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
     [camino/a] `NaN`. No tiene un significando con el que operar.
@@ -49,12 +49,12 @@
     [regla/elegido] sin calcular. Se redondea al más cercano, y en un empate al par. Lo que se pierde en esta cuenta es la distancia hasta el exacto.
     [avisos] operación inválida. El procesador apunta aquí lo que ha pasado y sigue. Se quedan encendidos hasta que el programa los apaga. En C se leen con `fetestexcept`.
     [formato] `float`, 32 bits. 1 bit de signo, 8 de exponente y 23 de fracción. Con el 1 que no se guarda, 24 cifras binarias. Se redondea al más cercano, y en un empate al par.; Mayor número: 3,4 × 10³⁸; Menor normal: 1,18 × 10⁻³⁸; Menor subnormal: 1,4 × 10⁻⁴⁵; Del 1 al siguiente: 1,19 × 10⁻⁷
-## NaN sumar 0xFF80 0001 {}
+## NaN sumar 0xff80 0001 {}
   Separar los campos en `s = a + b`
      Se separan el signo, el exponente y el significando: `a` es un `NaN`, y `b` es un `NaN`.
   Aplicar la regla de los casos especiales en `s = a + b`
      Con un `NaN` no se opera. Aquí hay uno de los que avisan, los que tienen a 0 el primer bit de la fracción, y se enciende el aviso de operación inválida. El resultado lleva los bits del de `a`, con ese primer bit a 1. Tras `s = a + b`, `s` vale `NaN`.
-    [var-s] `NaN` = `0x7FC0 0000`. No es un número. Sale de una cuenta sin respuesta y contagia a todo lo que lo use.
+    [var-s] `NaN` = `0x7fc0 0000`. No es un número. Sale de una cuenta sin respuesta y contagia a todo lo que lo use.
     [var-s/exponente] `1111 1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
     [var-s/fraccion] `100 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
     [camino/a] `NaN`. No tiene un significando con el que operar.
@@ -71,7 +71,7 @@
      Se separan el signo, el exponente y el significando: `a` es infinito, y `b` es infinito.
   Aplicar la regla de los casos especiales en `s = a - b`
      Infinito menos infinito no tiene respuesta, porque puede ser cualquier número. El resultado es `NaN`, y queda encendido el aviso de operación inválida. Tras `s = a - b`, `s` vale `NaN`.
-    [var-s] `NaN` = `0xFFC0 0000`. No es un número. Sale de una cuenta sin respuesta y contagia a todo lo que lo use.
+    [var-s] `NaN` = `0xffc0 0000`. No es un número. Sale de una cuenta sin respuesta y contagia a todo lo que lo use.
     [var-s/exponente] `1111 1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
     [var-s/fraccion] `100 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
     [camino/a] infinito. No tiene un significando con el que operar.
@@ -88,7 +88,7 @@
      Se separan el signo, el exponente y el significando: `a` es infinito, y `b` tiene exponente 0. A los normales se les pone delante el 1 que no está guardado.
   Aplicar la regla de los casos especiales en `s = a + b`
      Sumarle o quitarle algo a un infinito lo deja igual. El resultado es el infinito de `a`, con el signo que le toca. Tras `s = a + b`, `s` vale +∞.
-    [var-s] +∞ = `0x7F80 0000`. Es un infinito: el resultado pasó del mayor número, o se dividió entre cero.
+    [var-s] +∞ = `0x7f80 0000`. Es un infinito: el resultado pasó del mayor número, se dividió entre cero o se escribió así.
     [var-s/exponente] `1111 1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
     [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
     [camino/a] infinito. No tiene un significando con el que operar.
@@ -105,7 +105,7 @@
      Se separan el signo, el exponente y el significando: `a` tiene exponente 0, y `b` es infinito. A los normales se les pone delante el 1 que no está guardado.
   Aplicar la regla de los casos especiales en `s = a - b`
      Sumarle o quitarle algo a un infinito lo deja igual. El resultado es el infinito de `b`, con el signo que le toca. Tras `s = a - b`, `s` vale −∞.
-    [var-s] −∞ = `0xFF80 0000`. Es un infinito: el resultado pasó del mayor número, o se dividió entre cero.
+    [var-s] −∞ = `0xff80 0000`. Es un infinito: el resultado pasó del mayor número, se dividió entre cero o se escribió así.
     [var-s/exponente] `1111 1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
     [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
     [camino/a] `1,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
@@ -122,7 +122,7 @@
      Se separan el signo, el exponente y el significando: `a` es cero, y `b` es infinito.
   Aplicar la regla de los casos especiales en `s = a * b`
      Cero por infinito no tiene respuesta. El resultado es `NaN`, y queda encendido el aviso de operación inválida. Tras `s = a * b`, `s` vale `NaN`.
-    [var-s] `NaN` = `0xFFC0 0000`. No es un número. Sale de una cuenta sin respuesta y contagia a todo lo que lo use.
+    [var-s] `NaN` = `0xffc0 0000`. No es un número. Sale de una cuenta sin respuesta y contagia a todo lo que lo use.
     [var-s/exponente] `1111 1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
     [var-s/fraccion] `100 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
     [camino/a] `0,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
@@ -139,7 +139,7 @@
      Se separan el signo, el exponente y el significando: `a` tiene exponente 1, y `b` es infinito. A los normales se les pone delante el 1 que no está guardado.
   Aplicar la regla de los casos especiales en `s = a * b`
      Infinito por un número que no es cero es infinito. El signo sale de los dos signos. Tras `s = a * b`, `s` vale −∞.
-    [var-s] −∞ = `0xFF80 0000`. Es un infinito: el resultado pasó del mayor número, o se dividió entre cero.
+    [var-s] −∞ = `0xff80 0000`. Es un infinito: el resultado pasó del mayor número, se dividió entre cero o se escribió así.
     [var-s/exponente] `1111 1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
     [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
     [camino/a] `1,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
@@ -158,7 +158,7 @@
      Cero por un número es cero. El signo sale de los dos signos, así que puede ser −0. Tras `s = a * b`, `s` vale −0, lo mismo que sin redondear.
     [var-s] −0 = `0x8000 0000`. Es un cero. Tiene signo, pero 0 y −0 son iguales al compararlos.; Se guarda exactamente: 0; Sin redondear nunca: 0; Error acumulado: 0; Hasta el siguiente número: 1,4 × 10⁻⁴⁵
     [var-s/exponente] `0000 0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻¹²⁶.
-    [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
+    [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal, forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
     [camino/a] `1,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/b] `0,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/exponente] 1 y −126. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
@@ -173,7 +173,7 @@
      Se separan el signo, el exponente y el significando: `a` es cero, y `b` es cero.
   Aplicar la regla de los casos especiales en `s = a / b`
      Cero entre cero no tiene respuesta, porque cualquier número por cero da cero. El resultado es `NaN`, y queda encendido el aviso de operación inválida. Tras `s = a / b`, `s` vale `NaN`.
-    [var-s] `NaN` = `0xFFC0 0000`. No es un número. Sale de una cuenta sin respuesta y contagia a todo lo que lo use.
+    [var-s] `NaN` = `0xffc0 0000`. No es un número. Sale de una cuenta sin respuesta y contagia a todo lo que lo use.
     [var-s/exponente] `1111 1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
     [var-s/fraccion] `100 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
     [camino/a] `0,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
@@ -190,7 +190,7 @@
      Se separan el signo, el exponente y el significando: `a` es infinito, y `b` es infinito.
   Aplicar la regla de los casos especiales en `s = a / b`
      Infinito entre infinito no tiene respuesta. El resultado es `NaN`, y queda encendido el aviso de operación inválida. Tras `s = a / b`, `s` vale `NaN`.
-    [var-s] `NaN` = `0xFFC0 0000`. No es un número. Sale de una cuenta sin respuesta y contagia a todo lo que lo use.
+    [var-s] `NaN` = `0xffc0 0000`. No es un número. Sale de una cuenta sin respuesta y contagia a todo lo que lo use.
     [var-s/exponente] `1111 1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
     [var-s/fraccion] `100 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
     [camino/a] infinito. No tiene un significando con el que operar.
@@ -207,7 +207,7 @@
      Se separan el signo, el exponente y el significando: `a` tiene exponente 0, y `b` es cero. A los normales se les pone delante el 1 que no está guardado.
   Aplicar la regla de los casos especiales en `s = a / b`
      `b` es cero. Al dividir un número entre valores cada vez más pequeños, el cociente crece sin límite, y por eso el resultado es infinito. Se enciende el aviso de división entre cero, pero el programa sigue. Tras `s = a / b`, `s` vale +∞.
-    [var-s] +∞ = `0x7F80 0000`. Es un infinito: el resultado pasó del mayor número, o se dividió entre cero.
+    [var-s] +∞ = `0x7f80 0000`. Es un infinito: el resultado pasó del mayor número, se dividió entre cero o se escribió así.
     [var-s/exponente] `1111 1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
     [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
     [camino/a] `1,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
@@ -224,7 +224,7 @@
      Se separan el signo, el exponente y el significando: `a` es infinito, y `b` tiene exponente 1. A los normales se les pone delante el 1 que no está guardado.
   Aplicar la regla de los casos especiales en `s = a / b`
      Infinito entre un número es infinito. El signo sale de los dos signos. Tras `s = a / b`, `s` vale +∞.
-    [var-s] +∞ = `0x7F80 0000`. Es un infinito: el resultado pasó del mayor número, o se dividió entre cero.
+    [var-s] +∞ = `0x7f80 0000`. Es un infinito: el resultado pasó del mayor número, se dividió entre cero o se escribió así.
     [var-s/exponente] `1111 1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
     [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
     [camino/a] infinito. No tiene un significando con el que operar.
@@ -243,7 +243,7 @@
      Un número entre infinito es cero. El signo sale de los dos signos. Tras `s = a / b`, `s` vale −0.
     [var-s] −0 = `0x8000 0000`. Es un cero. Tiene signo, pero 0 y −0 son iguales al compararlos.; Se guarda exactamente: 0; Hasta el siguiente número: 1,4 × 10⁻⁴⁵
     [var-s/exponente] `0000 0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻¹²⁶.
-    [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
+    [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal, forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
     [camino/a] `1,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/b] infinito. No tiene un significando con el que operar.
     [camino/exponente] 1 y 128. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
@@ -260,7 +260,7 @@
      Cero entre un número es cero. El signo sale de los dos signos. Tras `s = a / b`, `s` vale −0, lo mismo que sin redondear.
     [var-s] −0 = `0x8000 0000`. Es un cero. Tiene signo, pero 0 y −0 son iguales al compararlos.; Se guarda exactamente: 0; Sin redondear nunca: 0; Error acumulado: 0; Hasta el siguiente número: 1,4 × 10⁻⁴⁵
     [var-s/exponente] `0000 0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻¹²⁶.
-    [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
+    [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal, forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
     [camino/a] `0,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/b] `1,1000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/exponente] −126 y 1. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
@@ -274,10 +274,10 @@
   Separar los campos en `s = a + b`
      Se separan el signo, el exponente y el significando: `a` es cero, y `b` es cero.
   Aplicar la regla de los casos especiales en `s = a + b`
-     Son dos ceros. Si tienen signos contrarios queda +0. Si no, se conserva el suyo. Tras `s = a + b`, `s` vale 0, lo mismo que sin redondear.
+     Son +0 y −0, con signos contrarios, y sale +0. Tras `s = a + b`, `s` vale 0, lo mismo que sin redondear.
     [var-s] 0 = `0x0000 0000`. Es un cero. Tiene signo, pero 0 y −0 son iguales al compararlos.; Se guarda exactamente: 0; Sin redondear nunca: 0; Error acumulado: 0; Hasta el siguiente número: 1,4 × 10⁻⁴⁵
     [var-s/exponente] `0000 0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻¹²⁶.
-    [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
+    [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal, forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
     [camino/a] `0,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/b] `0,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/exponente] −126 y −126. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
@@ -291,10 +291,10 @@
   Separar los campos en `s = a + b`
      Se separan el signo, el exponente y el significando: `a` es cero, y `b` es cero.
   Aplicar la regla de los casos especiales en `s = a + b`
-     Son dos ceros. Si tienen signos contrarios queda −0, porque se redondea hacia −∞. Si no, se conserva el suyo. Tras `s = a + b`, `s` vale −0, lo mismo que sin redondear.
+     Son +0 y −0, con signos contrarios, y sale −0, porque se redondea hacia −∞. Tras `s = a + b`, `s` vale −0, lo mismo que sin redondear.
     [var-s] −0 = `0x8000 0000`. Es un cero. Tiene signo, pero 0 y −0 son iguales al compararlos.; Se guarda exactamente: 0; Sin redondear nunca: 0; Error acumulado: 0; Hasta el siguiente número: 1,4 × 10⁻⁴⁵
     [var-s/exponente] `0000 0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻¹²⁶.
-    [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
+    [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal, forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
     [camino/a] `0,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/b] `0,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/exponente] −126 y −126. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
@@ -304,12 +304,46 @@
     [regla/elegido] −0. Se redondea hacia −∞. Lo que se pierde en esta cuenta es la distancia hasta el exacto.; Se ha movido: 0
     [avisos] ninguno. El procesador apunta aquí lo que ha pasado y sigue. Se quedan encendidos hasta que el programa los apaga. En C se leen con `fetestexcept`.
     [formato] `float`, 32 bits. 1 bit de signo, 8 de exponente y 23 de fracción. Con el 1 que no se guarda, 24 cifras binarias. Se redondea hacia −∞.; Mayor número: 3,4 × 10³⁸; Menor normal: 1,18 × 10⁻³⁸; Menor subnormal: 1,4 × 10⁻⁴⁵; Del 1 al siguiente: 1,19 × 10⁻⁷
+## -0 restar 0 {}
+  Separar los campos en `s = a - b`
+     Se separan el signo, el exponente y el significando: `a` es cero, y `b` es cero.
+  Aplicar la regla de los casos especiales en `s = a - b`
+     Restar es sumar el contrario: quedan −0 y −0, con el mismo signo, y se conserva. Tras `s = a - b`, `s` vale −0, lo mismo que sin redondear.
+    [var-s] −0 = `0x8000 0000`. Es un cero. Tiene signo, pero 0 y −0 son iguales al compararlos.; Se guarda exactamente: 0; Sin redondear nunca: 0; Error acumulado: 0; Hasta el siguiente número: 1,4 × 10⁻⁴⁵
+    [var-s/exponente] `0000 0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻¹²⁶.
+    [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal, forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
+    [camino/a] `0,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
+    [camino/b] `0,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
+    [camino/exponente] −126 y −126. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
+    [camino/registro] sin calcular. Donde sale el resultado de operar con enteros. Tiene más bits de los que caben al final, y por eso hay que redondear.
+    [regla] cae justo en 0. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
+    [regla/exacto] 0. Lo que daría la cuenta con infinitas cifras. Si no cae en una marca, no se puede guardar.
+    [regla/elegido] −0. Se redondea al más cercano, y en un empate al par. Lo que se pierde en esta cuenta es la distancia hasta el exacto.; Se ha movido: 0
+    [avisos] ninguno. El procesador apunta aquí lo que ha pasado y sigue. Se quedan encendidos hasta que el programa los apaga. En C se leen con `fetestexcept`.
+    [formato] `float`, 32 bits. 1 bit de signo, 8 de exponente y 23 de fracción. Con el 1 que no se guarda, 24 cifras binarias. Se redondea al más cercano, y en un empate al par.; Mayor número: 3,4 × 10³⁸; Menor normal: 1,18 × 10⁻³⁸; Menor subnormal: 1,4 × 10⁻⁴⁵; Del 1 al siguiente: 1,19 × 10⁻⁷
+## -0 restar -0 {}
+  Separar los campos en `s = a - b`
+     Se separan el signo, el exponente y el significando: `a` es cero, y `b` es cero.
+  Aplicar la regla de los casos especiales en `s = a - b`
+     Restar es sumar el contrario: quedan −0 y +0, con signos contrarios, y sale +0. Tras `s = a - b`, `s` vale 0, lo mismo que sin redondear.
+    [var-s] 0 = `0x0000 0000`. Es un cero. Tiene signo, pero 0 y −0 son iguales al compararlos.; Se guarda exactamente: 0; Sin redondear nunca: 0; Error acumulado: 0; Hasta el siguiente número: 1,4 × 10⁻⁴⁵
+    [var-s/exponente] `0000 0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻¹²⁶.
+    [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal, forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
+    [camino/a] `0,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
+    [camino/b] `0,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
+    [camino/exponente] −126 y −126. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
+    [camino/registro] sin calcular. Donde sale el resultado de operar con enteros. Tiene más bits de los que caben al final, y por eso hay que redondear.
+    [regla] cae justo en 0. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
+    [regla/exacto] 0. Lo que daría la cuenta con infinitas cifras. Si no cae en una marca, no se puede guardar.
+    [regla/elegido] 0. Se redondea al más cercano, y en un empate al par. Lo que se pierde en esta cuenta es la distancia hasta el exacto.; Se ha movido: 0
+    [avisos] ninguno. El procesador apunta aquí lo que ha pasado y sigue. Se quedan encendidos hasta que el programa los apaga. En C se leen con `fetestexcept`.
+    [formato] `float`, 32 bits. 1 bit de signo, 8 de exponente y 23 de fracción. Con el 1 que no se guarda, 24 cifras binarias. Se redondea al más cercano, y en un empate al par.; Mayor número: 3,4 × 10³⁸; Menor normal: 1,18 × 10⁻³⁸; Menor subnormal: 1,4 × 10⁻⁴⁵; Del 1 al siguiente: 1,19 × 10⁻⁷
 ## 5 restar 0 {}
   Separar los campos en `s = a - b`
      Se separan el signo, el exponente y el significando: `a` tiene exponente 2, y `b` es cero. A los normales se les pone delante el 1 que no está guardado.
   Aplicar la regla de los casos especiales en `s = a - b`
      Uno de los dos es cero, así que queda el otro, `a`, sin redondear. Tras `s = a - b`, `s` vale 5, lo mismo que sin redondear.
-    [var-s] 5 = `0x40A0 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: 5; Sin redondear nunca: 5; Error acumulado: 0; Hasta el siguiente número: 4,77 × 10⁻⁷
+    [var-s] 5 = `0x40a0 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: 5; Sin redondear nunca: 5; Error acumulado: 0; Hasta el siguiente número: 4,77 × 10⁻⁷
     [var-s/exponente] `1000 0001`. Pone 129. Se le quitan 127 y queda 2: el número se multiplica por 2².
     [var-s/fraccion] `010 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0100 0000 0000 0000 0000 000 en binario.
     [camino/a] `1,0100 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
@@ -325,8 +359,8 @@
   Separar los campos en `s = a - b`
      Se separan el signo, el exponente y el significando: `a` es cero, y `b` tiene exponente 2. A los normales se les pone delante el 1 que no está guardado.
   Aplicar la regla de los casos especiales en `s = a - b`
-     Uno de los dos es cero, así que queda el otro, `b`, sin redondear. Tras `s = a - b`, `s` vale −5, lo mismo que sin redondear.
-    [var-s] −5 = `0xC0A0 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: −5; Sin redondear nunca: −5; Error acumulado: 0; Hasta el siguiente número: 4,77 × 10⁻⁷
+     Uno de los dos es cero, así que queda el otro, `b`, con el signo cambiado y sin redondear. Tras `s = a - b`, `s` vale −5, lo mismo que sin redondear.
+    [var-s] −5 = `0xc0a0 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: −5; Sin redondear nunca: −5; Error acumulado: 0; Hasta el siguiente número: 4,77 × 10⁻⁷
     [var-s/exponente] `1000 0001`. Pone 129. Se le quitan 127 y queda 2: el número se multiplica por 2².
     [var-s/fraccion] `010 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0100 0000 0000 0000 0000 000 en binario.
     [camino/a] `0,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
@@ -349,7 +383,7 @@
      Queda cero. El signo lo pone el modo de redondeo: es +0. Tras `s = a - b`, `s` vale 0, lo mismo que sin redondear.
     [var-s] 0 = `0x0000 0000`. Es un cero. Tiene signo, pero 0 y −0 son iguales al compararlos.; Se guarda exactamente: 0; Sin redondear nunca: 0; Error acumulado: 0; Hasta el siguiente número: 1,4 × 10⁻⁴⁵
     [var-s/exponente] `0000 0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻¹²⁶.
-    [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
+    [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal, forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
     [camino/a] `1,1000 0000 0000 0000 0000 000 | 000`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/b] `1,1000 0000 0000 0000 0000 000 | 000`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/exponente] 1. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
@@ -370,7 +404,7 @@
      Queda cero. El signo lo pone el modo de redondeo: hacia −∞ es −0. Tras `s = a - b`, `s` vale −0, lo mismo que sin redondear.
     [var-s] −0 = `0x8000 0000`. Es un cero. Tiene signo, pero 0 y −0 son iguales al compararlos.; Se guarda exactamente: 0; Sin redondear nunca: 0; Error acumulado: 0; Hasta el siguiente número: 1,4 × 10⁻⁴⁵
     [var-s/exponente] `0000 0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻¹²⁶.
-    [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
+    [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal, forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
     [camino/a] `1,1000 0000 0000 0000 0000 000 | 000`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/b] `1,1000 0000 0000 0000 0000 000 | 000`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/exponente] 1. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
@@ -392,8 +426,8 @@
   Redondear en `s = a + b`
      Los tres bits de más son 0. El resultado cabe entero y no hay nada que redondear.
   Juntar los campos y guardar en `s = a + b`
-     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0xC000 0000`. Tras `s = a + b`, `s` vale −2, lo mismo que sin redondear.
-    [var-s] −2 = `0xC000 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: −2; Sin redondear nunca: −2; Error acumulado: 0; Hasta el siguiente número: 2,38 × 10⁻⁷
+     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0xc000 0000`. Tras `s = a + b`, `s` vale −2, lo mismo que sin redondear.
+    [var-s] −2 = `0xc000 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: −2; Sin redondear nunca: −2; Error acumulado: 0; Hasta el siguiente número: 2,38 × 10⁻⁷
     [var-s/exponente] `1000 0000`. Pone 128. Se le quitan 127 y queda 1: el número se multiplica por 2¹.
     [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0000 0000 0000 0000 0000 000 en binario.
     [camino/a] `0,1100 0000 0000 0000 0000 000 | 000`. Se ha corrido 1 a la derecha para que cada bit quede debajo del que pesa lo mismo.
@@ -442,8 +476,8 @@
   Redondear en `s = a + b`
      Los tres bits de más dicen que el resultado exacto pasa de esta marca en menos de medio hueco. Al redondear a la más cercana, se queda en ella. Queda `1,0000 0000 0000 0000 0000 000`.
   Juntar los campos y guardar en `s = a + b`
-     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x3F80 0000`. Tras `s = a + b`, `s` se escribe 1, igual que sin redondear, pero lo que guarda lleva 10⁻³⁰ de menos.
-    [var-s] 1 = `0x3F80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: 1; Sin redondear nunca: 1; Error acumulado: −10⁻³⁰; Hasta el siguiente número: 1,19 × 10⁻⁷
+     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x3f80 0000`. Tras `s = a + b`, `s` se escribe 1, igual que sin redondear, pero lo que guarda lleva 10⁻³⁰ de menos.
+    [var-s] 1 = `0x3f80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: 1; Sin redondear nunca: 1; Error acumulado: −10⁻³⁰; Hasta el siguiente número: 1,19 × 10⁻⁷
     [var-s/exponente] `0111 1111`. Pone 127. Se le quitan 127 y queda 0: el número se multiplica por 2⁰.
     [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0000 0000 0000 0000 0000 000 en binario.
     [camino/a] `1,0000 0000 0000 0000 0000 000 | 000`. El significando como un entero, con el 1 de delante si el número es normal.
@@ -467,8 +501,8 @@
   Redondear en `s = a + b`
      Los tres bits de más dicen que el resultado exacto pasa de esta marca en menos de medio hueco. Al redondear hacia +∞, se va a la siguiente. Queda `1,0000 0000 0000 0000 0000 001`.
   Juntar los campos y guardar en `s = a + b`
-     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x3F80 0001`. Tras `s = a + b`, `s` vale 1,0000001. Sin redondear nunca sería 1, así que lleva 1,19 × 10⁻⁷ de más.
-    [var-s] 1,0000001 = `0x3F80 0001`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: 1,00000011920928955078125; Sin redondear nunca: 1; Error acumulado: 1,19 × 10⁻⁷; Hasta el siguiente número: 1,19 × 10⁻⁷
+     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x3f80 0001`. Tras `s = a + b`, `s` vale 1,0000001. Sin redondear nunca sería 1, así que lleva 1,19 × 10⁻⁷ de más.
+    [var-s] 1,0000001 = `0x3f80 0001`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: 1,00000011920928955078125; Sin redondear nunca: 1; Error acumulado: 1,19 × 10⁻⁷; Hasta el siguiente número: 1,19 × 10⁻⁷
     [var-s/exponente] `0111 1111`. Pone 127. Se le quitan 127 y queda 0: el número se multiplica por 2⁰.
     [var-s/fraccion] `000 0000 0000 0000 0000 0001`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0000 0000 0000 0000 0000 001 en binario.
     [camino/a] `1,0000 0000 0000 0000 0000 000 | 000`. El significando como un entero, con el 1 de delante si el número es normal.
@@ -492,8 +526,8 @@
   Redondear en `s = a - b`
      Los tres bits de más dicen que el resultado exacto pasa de esta marca en menos de medio hueco. Al redondear hacia +∞ un número negativo, se queda en ella. Queda `1,0000 0000 0000 0000 0000 000`.
   Juntar los campos y guardar en `s = a - b`
-     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0xBF80 0000`. Tras `s = a - b`, `s` se escribe −1, igual que sin redondear, pero lo que guarda lleva 10⁻³⁰ de más.
-    [var-s] −1 = `0xBF80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: −1; Sin redondear nunca: −1; Error acumulado: 10⁻³⁰; Hasta el siguiente número: 1,19 × 10⁻⁷
+     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0xbf80 0000`. Tras `s = a - b`, `s` se escribe −1, igual que sin redondear, pero lo que guarda lleva 10⁻³⁰ de más.
+    [var-s] −1 = `0xbf80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: −1; Sin redondear nunca: −1; Error acumulado: 10⁻³⁰; Hasta el siguiente número: 1,19 × 10⁻⁷
     [var-s/exponente] `0111 1111`. Pone 127. Se le quitan 127 y queda 0: el número se multiplica por 2⁰.
     [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0000 0000 0000 0000 0000 000 en binario.
     [camino/a] `1,0000 0000 0000 0000 0000 000 | 000`. El significando como un entero, con el 1 de delante si el número es normal.
@@ -517,8 +551,8 @@
   Redondear en `s = a - b`
      Los tres bits de más dicen que el resultado exacto pasa de esta marca en menos de medio hueco. Al redondear hacia −∞ un número negativo, se va a la siguiente. Queda `1,0000 0000 0000 0000 0000 001`.
   Juntar los campos y guardar en `s = a - b`
-     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0xBF80 0001`. Tras `s = a - b`, `s` vale −1,0000001. Sin redondear nunca sería −1, así que lleva 1,19 × 10⁻⁷ de menos.
-    [var-s] −1,0000001 = `0xBF80 0001`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: −1,00000011920928955078125; Sin redondear nunca: −1; Error acumulado: −1,19 × 10⁻⁷; Hasta el siguiente número: 1,19 × 10⁻⁷
+     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0xbf80 0001`. Tras `s = a - b`, `s` vale −1,0000001. Sin redondear nunca sería −1, así que lleva 1,19 × 10⁻⁷ de menos.
+    [var-s] −1,0000001 = `0xbf80 0001`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: −1,00000011920928955078125; Sin redondear nunca: −1; Error acumulado: −1,19 × 10⁻⁷; Hasta el siguiente número: 1,19 × 10⁻⁷
     [var-s/exponente] `0111 1111`. Pone 127. Se le quitan 127 y queda 0: el número se multiplica por 2⁰.
     [var-s/fraccion] `000 0000 0000 0000 0000 0001`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0000 0000 0000 0000 0000 001 en binario.
     [camino/a] `1,0000 0000 0000 0000 0000 000 | 000`. El significando como un entero, con el 1 de delante si el número es normal.
@@ -540,8 +574,8 @@
   Redondear en `s = a / b`
      Los tres bits de más dicen que el resultado exacto pasa de esta marca en más de medio hueco. Al redondear a la más cercana, se va a la siguiente. Queda `1,0101 0101 0101 0101 0101 011`.
   Juntar los campos y guardar en `s = a / b`
-     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x3EAA AAAB`. Tras `s = a / b`, `s` vale 0,33333334. Sin redondear nunca sería 0,33333, así que lleva 9,93 × 10⁻⁹ de más.
-    [var-s] 0,33333334 = `0x3EAA AAAB`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: 0,3333333432674407958984375; Sin redondear nunca: 0,333; Error acumulado: 9,93 × 10⁻⁹; Hasta el siguiente número: 2,98 × 10⁻⁸
+     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x3eaa aaab`. Tras `s = a / b`, `s` vale 0,33333334. Sin redondear nunca sería 0,33333, así que lleva 9,93 × 10⁻⁹ de más.
+    [var-s] 0,33333334 = `0x3eaa aaab`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: 0,3333333432674407958984375; Sin redondear nunca: 0,333; Error acumulado: 9,93 × 10⁻⁹; Hasta el siguiente número: 2,98 × 10⁻⁸
     [var-s/exponente] `0111 1101`. Pone 125. Se le quitan 127 y queda −2: el número se multiplica por 2⁻².
     [var-s/fraccion] `010 1010 1010 1010 1010 1011`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0101 0101 0101 0101 0101 011 en binario.
     [camino/a] `1,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
@@ -563,8 +597,8 @@
   Redondear en `s = a / b`
      Los tres bits de más dicen que el resultado exacto pasa de esta marca en más de medio hueco. Al redondear hacia el cero, se queda en ella. Queda `1,0101 0101 0101 0101 0101 010`.
   Juntar los campos y guardar en `s = a / b`
-     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x3EAA AAAA`. Tras `s = a / b`, `s` vale 0,3333333. Sin redondear nunca sería 0,33333, así que lleva 1,99 × 10⁻⁸ de menos.
-    [var-s] 0,3333333 = `0x3EAA AAAA`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: 0,333333313465118408203125; Sin redondear nunca: 0,333; Error acumulado: −1,99 × 10⁻⁸; Hasta el siguiente número: 2,98 × 10⁻⁸
+     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x3eaa aaaa`. Tras `s = a / b`, `s` vale 0,3333333. Sin redondear nunca sería 0,33333, así que lleva 1,99 × 10⁻⁸ de menos.
+    [var-s] 0,3333333 = `0x3eaa aaaa`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: 0,333333313465118408203125; Sin redondear nunca: 0,333; Error acumulado: −1,99 × 10⁻⁸; Hasta el siguiente número: 2,98 × 10⁻⁸
     [var-s/exponente] `0111 1101`. Pone 125. Se le quitan 127 y queda −2: el número se multiplica por 2⁻².
     [var-s/fraccion] `010 1010 1010 1010 1010 1010`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0101 0101 0101 0101 0101 010 en binario.
     [camino/a] `1,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
@@ -586,8 +620,8 @@
   Redondear en `s = a / b`
      Los tres bits de más son 0. El resultado cabe entero y no hay nada que redondear.
   Juntar los campos y guardar en `s = a / b`
-     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x3E80 0000`. Tras `s = a / b`, `s` vale 0,25, lo mismo que sin redondear.
-    [var-s] 0,25 = `0x3E80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: 0,25; Sin redondear nunca: 0,25; Error acumulado: 0; Hasta el siguiente número: 2,98 × 10⁻⁸
+     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x3e80 0000`. Tras `s = a / b`, `s` vale 0,25, lo mismo que sin redondear.
+    [var-s] 0,25 = `0x3e80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: 0,25; Sin redondear nunca: 0,25; Error acumulado: 0; Hasta el siguiente número: 2,98 × 10⁻⁸
     [var-s/exponente] `0111 1101`. Pone 125. Se le quitan 127 y queda −2: el número se multiplica por 2⁻².
     [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0000 0000 0000 0000 0000 000 en binario.
     [camino/a] `1,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
@@ -609,8 +643,8 @@
   Redondear en `s = a * b`
      Los tres bits de más dicen que el resultado exacto pasa de esta marca en más de medio hueco. Al redondear a la más cercana, se va a la siguiente. Queda `1,0100 0111 1010 1110 0001 011`.
   Juntar los campos y guardar en `s = a * b`
-     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x3C23 D70B`. Tras `s = a * b`, `s` vale 0,010000001. Sin redondear nunca sería 0,01, así que lleva 7,08 × 10⁻¹⁰ de más.
-    [var-s] 0,010000001 = `0x3C23 D70B`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: 0,010000000707805156707763671875; Sin redondear nunca: 0,01; Error acumulado: 7,08 × 10⁻¹⁰; Hasta el siguiente número: 9,31 × 10⁻¹⁰
+     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x3c23 d70b`. Tras `s = a * b`, `s` vale 0,010000001. Sin redondear nunca sería 0,01, así que lleva 7,08 × 10⁻¹⁰ de más.
+    [var-s] 0,010000001 = `0x3c23 d70b`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: 0,010000000707805156707763671875; Sin redondear nunca: 0,01; Error acumulado: 7,08 × 10⁻¹⁰; Hasta el siguiente número: 9,31 × 10⁻¹⁰
     [var-s/exponente] `0111 1000`. Pone 120. Se le quitan 127 y queda −7: el número se multiplica por 2⁻⁷.
     [var-s/fraccion] `010 0011 1101 0111 0000 1011`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0100 0111 1010 1110 0001 011 en binario.
     [camino/a] `1,1001 1001 1001 1001 1001 101`. El significando como un entero, con el 1 de delante si el número es normal.
@@ -622,7 +656,7 @@
     [regla/elegido] 0,010000001. Se redondea al más cercano, y en un empate al par. Lo que se pierde en esta cuenta es la distancia hasta el exacto.; Se ha movido: 4,1 × 10⁻¹⁰
     [avisos] inexacta. El procesador apunta aquí lo que ha pasado y sigue. Se quedan encendidos hasta que el programa los apaga. En C se leen con `fetestexcept`.
     [formato] `float`, 32 bits. 1 bit de signo, 8 de exponente y 23 de fracción. Con el 1 que no se guarda, 24 cifras binarias. Se redondea al más cercano, y en un empate al par.; Mayor número: 3,4 × 10³⁸; Menor normal: 1,18 × 10⁻³⁸; Menor subnormal: 1,4 × 10⁻⁴⁵; Del 1 al siguiente: 1,19 × 10⁻⁷
-## 0x3FFFFFFF sumar 0x33800000 {}
+## 0x3fffffff sumar 0x33800000 {}
   Separar los campos en `s = a + b`
      Se separan el signo, el exponente y el significando: `a` tiene exponente 0, y `b` tiene exponente −24. A los normales se les pone delante el 1 que no está guardado.
   Alinear los significandos en `s = a + b`
@@ -660,7 +694,7 @@
      Los tres bits de más son 0. El resultado cabe entero y no hay nada que redondear.
   Juntar los campos y guardar en `s = a + b`
      El exponente pasa de 127, que es el mayor. Se guarda +∞. Tras `s = a + b`, `s` vale +∞.
-    [var-s] +∞ = `0x7F80 0000`. Es un infinito: el resultado pasó del mayor número, o se dividió entre cero.
+    [var-s] +∞ = `0x7f80 0000`. Es un infinito: el resultado pasó del mayor número, se dividió entre cero o se escribió así.
     [var-s/exponente] `1111 1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
     [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
     [camino/a] `1,1100 0011 0110 0011 1100 110 | 000`. El significando como un entero, con el 1 de delante si el número es normal.
@@ -685,7 +719,7 @@
      Los tres bits de más son 0. El resultado cabe entero y no hay nada que redondear.
   Juntar los campos y guardar en `s = a + b`
      El exponente pasa de 127, que es el mayor. Este modo no deja llegar a infinito, y se guarda el mayor número que hay, 3,4028235 × 10³⁸. Tras `s = a + b`, `s` vale 3,4028235 × 10³⁸. Sin redondear nunca sería 6 × 10³⁸, así que lleva 2,6 × 10³⁸ de menos.
-    [var-s] 3,4028235 × 10³⁸ = `0x7F7F FFFF`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: 340 282 346 638 528 859 811 704 183 484 516 925 440; Sin redondear nunca: 6 × 10³⁸; Error acumulado: −2,6 × 10³⁸
+    [var-s] 3,4028235 × 10³⁸ = `0x7f7f ffff`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: 340 282 346 638 528 859 811 704 183 484 516 925 440; Sin redondear nunca: 6 × 10³⁸; Error acumulado: −2,6 × 10³⁸
     [var-s/exponente] `1111 1110`. Pone 254. Se le quitan 127 y queda 127: el número se multiplica por 2¹²⁷.
     [var-s/fraccion] `111 1111 1111 1111 1111 1111`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,1111 1111 1111 1111 1111 111 en binario.
     [camino/a] `1,1100 0011 0110 0011 1100 110 | 000`. El significando como un entero, con el 1 de delante si el número es normal.
@@ -710,7 +744,7 @@
      Los tres bits de más son 0. El resultado cabe entero y no hay nada que redondear.
   Juntar los campos y guardar en `s = a + b`
      El exponente pasa de 127, que es el mayor. Este modo no deja llegar a infinito, y se guarda el mayor número que hay, −3,4028235 × 10³⁸. Tras `s = a + b`, `s` vale −3,4028235 × 10³⁸. Sin redondear nunca sería −6 × 10³⁸, así que lleva 2,6 × 10³⁸ de más.
-    [var-s] −3,4028235 × 10³⁸ = `0xFF7F FFFF`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: −340 282 346 638 528 859 811 704 183 484 516 925 440; Sin redondear nunca: −6 × 10³⁸; Error acumulado: 2,6 × 10³⁸
+    [var-s] −3,4028235 × 10³⁸ = `0xff7f ffff`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: −340 282 346 638 528 859 811 704 183 484 516 925 440; Sin redondear nunca: −6 × 10³⁸; Error acumulado: 2,6 × 10³⁸
     [var-s/exponente] `1111 1110`. Pone 254. Se le quitan 127 y queda 127: el número se multiplica por 2¹²⁷.
     [var-s/fraccion] `111 1111 1111 1111 1111 1111`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,1111 1111 1111 1111 1111 111 en binario.
     [camino/a] `1,1100 0011 0110 0011 1100 110 | 000`. El significando como un entero, con el 1 de delante si el número es normal.
@@ -728,14 +762,14 @@
   Operar con los significandos en `s = a / b`
      Se dividen los significandos y se restan los exponentes, que dan −150. Sale `1,0000 0000 0000 0000 0000 0000 000`. La división es exacta.
   Dejar un solo 1 delante de la coma en `s = a / b`
-     El exponente no puede bajar de −126, y con él el número no llega a tener un 1 delante de la coma. Queda `0,0000 0000 0000 0000 0000 000 | 100` con exponente −126: es subnormal, y le quedan menos bits de precisión.
+     El exponente no puede bajar de −126, y con él el número no llega a tener un 1 delante de la coma. Queda `0,0000 0000 0000 0000 0000 000 | 100` con exponente −126: de momento es subnormal, y le quedan menos bits de precisión.
   Redondear en `s = a / b`
      Los tres bits de más dicen que el resultado exacto pasa de esta marca en medio hueco justo. Es un empate, y se queda en ella porque su último bit es 0. Queda `0,0000 0000 0000 0000 0000 000`.
   Juntar los campos y guardar en `s = a / b`
      No ha quedado ningún bit: el resultado es más pequeño que la primera marca de la regla y se guarda 0. Tras `s = a / b`, `s` vale 0. Sin redondear nunca sería 5 × 10⁻⁴⁶, así que lleva 5 × 10⁻⁴⁶ de menos.
     [var-s] 0 = `0x0000 0000`. Es un cero. Tiene signo, pero 0 y −0 son iguales al compararlos.; Se guarda exactamente: 0; Sin redondear nunca: 5 × 10⁻⁴⁶; Error acumulado: −5 × 10⁻⁴⁶; Hasta el siguiente número: 1,4 × 10⁻⁴⁵
     [var-s/exponente] `0000 0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻¹²⁶.
-    [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
+    [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal, forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
     [camino/a] `0,0000 0000 0000 0000 0000 001`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/b] `1,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/exponente] −126. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
@@ -751,14 +785,14 @@
   Operar con los significandos en `s = a / b`
      Se dividen los significandos y se restan los exponentes, que dan −151. Sale `1,0000 0000 0000 0000 0000 0000 000`. La división es exacta.
   Dejar un solo 1 delante de la coma en `s = a / b`
-     El exponente no puede bajar de −126, y con él el número no llega a tener un 1 delante de la coma. Queda `0,0000 0000 0000 0000 0000 000 | 010` con exponente −126: es subnormal, y le quedan menos bits de precisión.
+     El exponente no puede bajar de −126, y con él el número no llega a tener un 1 delante de la coma. Queda `0,0000 0000 0000 0000 0000 000 | 010` con exponente −126: de momento es subnormal, y le quedan menos bits de precisión.
   Redondear en `s = a / b`
      Los tres bits de más dicen que el resultado exacto pasa de esta marca en menos de medio hueco. Al redondear hacia +∞, se va a la siguiente. Queda `0,0000 0000 0000 0000 0000 001`.
   Juntar los campos y guardar en `s = a / b`
      Se juntan los campos. Como no hay un 1 delante, el exponente se escribe con todos los bits a 0. Se guarda `0x0000 0001`. Tras `s = a / b`, `s` vale 10⁻⁴⁵. Sin redondear nunca sería 2,5 × 10⁻⁴⁶, así que lleva 1,15 × 10⁻⁴⁵ de más.
     [var-s] 10⁻⁴⁵ = `0x0000 0001`. Es un subnormal: está tan cerca del cero que ya no puede llevar un 1 delante, y tiene menos cifras.; Se guarda exactamente: 1,4012984643248170709 × 10⁻⁴⁵… (105 cifras); Sin redondear nunca: 2,5 × 10⁻⁴⁶; Error acumulado: 1,15 × 10⁻⁴⁵; Hasta el siguiente número: 1,4 × 10⁻⁴⁵
     [var-s/exponente] `0000 0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻¹²⁶.
-    [var-s/fraccion] `000 0000 0000 0000 0000 0001`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,0000 0000 0000 0000 0000 001 en binario.
+    [var-s/fraccion] `000 0000 0000 0000 0000 0001`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal, forman el significando, que es 0,0000 0000 0000 0000 0000 001 en binario.
     [camino/a] `0,0000 0000 0000 0000 0000 001`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/b] `1,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/exponente] −126. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
@@ -768,20 +802,114 @@
     [regla/elegido] 10⁻⁴⁵. Se redondea hacia +∞. Lo que se pierde en esta cuenta es la distancia hasta el exacto.; Se ha movido: 1,05 × 10⁻⁴⁵
     [avisos] se queda corto, inexacta. El procesador apunta aquí lo que ha pasado y sigue. Se quedan encendidos hasta que el programa los apaga. En C se leen con `fetestexcept`.
     [formato] `float`, 32 bits. 1 bit de signo, 8 de exponente y 23 de fracción. Con el 1 que no se guarda, 24 cifras binarias. Se redondea hacia +∞.; Mayor número: 3,4 × 10³⁸; Menor normal: 1,18 × 10⁻³⁸; Menor subnormal: 1,4 × 10⁻⁴⁵; Del 1 al siguiente: 1,19 × 10⁻⁷
+## 0x00ff ffff dividir 2 {}
+  Separar los campos en `s = a / b`
+     Se separan el signo, el exponente y el significando: `a` tiene exponente −126, y `b` tiene exponente 1. A los normales se les pone delante el 1 que no está guardado.
+  Operar con los significandos en `s = a / b`
+     Se dividen los significandos y se restan los exponentes, que dan −127. Sale `1,1111 1111 1111 1111 1111 1110 000`. La división es exacta.
+  Dejar un solo 1 delante de la coma en `s = a / b`
+     El exponente no puede bajar de −126, y con él el número no llega a tener un 1 delante de la coma. Queda `0,1111 1111 1111 1111 1111 111 | 100` con exponente −126: de momento es subnormal, y le quedan menos bits de precisión.
+  Redondear en `s = a / b`
+     Los tres bits de más dicen que el resultado exacto pasa de esta marca en medio hueco justo. Es un empate, y se va a la siguiente porque el último bit de esta es 1. Queda `1,0000 0000 0000 0000 0000 000`.
+  Juntar los campos y guardar en `s = a / b`
+     Al redondear ha llegado al menor número normal, así que ya tiene un 1 delante. Se guarda `0x0080 0000`. Tras `s = a / b`, `s` vale 1,1754944 × 10⁻³⁸. Sin redondear nunca sería 1,1755 × 10⁻³⁸, así que lleva 7,01 × 10⁻⁴⁶ de más.
+    [var-s] 1,1754944 × 10⁻³⁸ = `0x0080 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: 1,175494350822287508 × 10⁻³⁸… (89 cifras); Sin redondear nunca: 1,18 × 10⁻³⁸; Error acumulado: 7,01 × 10⁻⁴⁶; Hasta el siguiente número: 1,4 × 10⁻⁴⁵
+    [var-s/exponente] `0000 0001`. Pone 1. Se le quitan 127 y queda −126: el número se multiplica por 2⁻¹²⁶.
+    [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0000 0000 0000 0000 0000 000 en binario.
+    [camino/a] `1,1111 1111 1111 1111 1111 111`. El significando como un entero, con el 1 de delante si el número es normal.
+    [camino/b] `1,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
+    [camino/exponente] −126. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
+    [camino/registro] `1,0000 0000 0000 0000 0000 000`. Donde sale el resultado de operar con enteros. Tiene más bits de los que caben al final, y por eso hay que redondear.
+    [regla] cae entre 1,1754942 × 10⁻³⁸ y 1,1754944 × 10⁻³⁸. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.; Ancho del hueco: 1,4 × 10⁻⁴⁵
+    [regla/exacto] 1,1754942807573642917 × 10⁻³⁸… (113 cifras). Lo que daría la cuenta con infinitas cifras. Si no cae en una marca, no se puede guardar.
+    [regla/elegido] 1,1754944 × 10⁻³⁸. Se redondea al más cercano, y en un empate al par. Lo que se pierde en esta cuenta es la distancia hasta el exacto.; Se ha movido: 7,01 × 10⁻⁴⁶
+    [avisos] se queda corto, inexacta. El procesador apunta aquí lo que ha pasado y sigue. Se quedan encendidos hasta que el programa los apaga. En C se leen con `fetestexcept`.
+    [formato] `float`, 32 bits. 1 bit de signo, 8 de exponente y 23 de fracción. Con el 1 que no se guarda, 24 cifras binarias. Se redondea al más cercano, y en un empate al par.; Mayor número: 3,4 × 10³⁸; Menor normal: 1,18 × 10⁻³⁸; Menor subnormal: 1,4 × 10⁻⁴⁵; Del 1 al siguiente: 1,19 × 10⁻⁷
+## -5 dividir 3 {}
+  Separar los campos en `s = a / b`
+     Se separan el signo, el exponente y el significando: `a` tiene exponente 2, y `b` tiene exponente 1. A los normales se les pone delante el 1 que no está guardado.
+  Operar con los significandos en `s = a / b`
+     Se dividen los significandos y se restan los exponentes, que dan 1. Sale `0,1101 0101 0101 0101 0101 0101 011`. La división no es exacta, y el último bit se queda a 1 para recordarlo.
+  Dejar un solo 1 delante de la coma en `s = a / b`
+     Delante de la coma no ha quedado ningún 1. Se corre 1 posición a la izquierda, por la derecha entran ceros y el exponente baja lo mismo. Queda `1,1010 1010 1010 1010 1010 101 | 011` con exponente 0.
+  Redondear en `s = a / b`
+     Los tres bits de más dicen que el resultado exacto pasa de esta marca en menos de medio hueco. Al redondear a la más cercana, se queda en ella. Queda `1,1010 1010 1010 1010 1010 101`.
+  Juntar los campos y guardar en `s = a / b`
+     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0xbfd5 5555`. Tras `s = a / b`, `s` vale −1,6666666. Sin redondear nunca sería −1,6667, así que lleva 3,97 × 10⁻⁸ de más.
+    [var-s] −1,6666666 = `0xbfd5 5555`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: −1,66666662693023681640625; Sin redondear nunca: −1,67; Error acumulado: 3,97 × 10⁻⁸; Hasta el siguiente número: 1,19 × 10⁻⁷
+    [var-s/exponente] `0111 1111`. Pone 127. Se le quitan 127 y queda 0: el número se multiplica por 2⁰.
+    [var-s/fraccion] `101 0101 0101 0101 0101 0101`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,1010 1010 1010 1010 1010 101 en binario.
+    [camino/a] `1,0100 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
+    [camino/b] `1,1000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
+    [camino/exponente] 0. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
+    [camino/registro] `1,1010 1010 1010 1010 1010 101`. Donde sale el resultado de operar con enteros. Tiene más bits de los que caben al final, y por eso hay que redondear.
+    [regla] cae entre −1,6666667 y −1,6666666. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.; Ancho del hueco: 1,19 × 10⁻⁷
+    [regla/exacto] -5/3, que no se acaba nunca en decimal. Lo que daría la cuenta con infinitas cifras. Si no cae en una marca, no se puede guardar.
+    [regla/elegido] −1,6666666. Se redondea al más cercano, y en un empate al par. Lo que se pierde en esta cuenta es la distancia hasta el exacto.; Se ha movido: 3,97 × 10⁻⁸
+    [avisos] inexacta. El procesador apunta aquí lo que ha pasado y sigue. Se quedan encendidos hasta que el programa los apaga. En C se leen con `fetestexcept`.
+    [formato] `float`, 32 bits. 1 bit de signo, 8 de exponente y 23 de fracción. Con el 1 que no se guarda, 24 cifras binarias. Se redondea al más cercano, y en un empate al par.; Mayor número: 3,4 × 10³⁸; Menor normal: 1,18 × 10⁻³⁸; Menor subnormal: 1,4 × 10⁻⁴⁵; Del 1 al siguiente: 1,19 × 10⁻⁷
+## 2 multiplicar 3 {}
+  Separar los campos en `s = a * b`
+     Se separan el signo, el exponente y el significando: `a` tiene exponente 1, y `b` tiene exponente 1. A los normales se les pone delante el 1 que no está guardado.
+  Operar con los significandos en `s = a * b`
+     Se multiplican los significandos y se suman los exponentes, que dan 2. El producto exacto ocupa 47 bits, y en `float` caben 24. Los que sobran son ceros: `1,1000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 00`.
+  Dejar un solo 1 delante de la coma en `s = a * b`
+     Ya hay un 1 delante de la coma, así que no hay que moverlo. Queda `1,1000 0000 0000 0000 0000 000 | 000` con exponente 2.
+  Redondear en `s = a * b`
+     Los tres bits de más son 0. El resultado cabe entero y no hay nada que redondear.
+  Juntar los campos y guardar en `s = a * b`
+     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x40c0 0000`. Tras `s = a * b`, `s` vale 6, lo mismo que sin redondear.
+    [var-s] 6 = `0x40c0 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: 6; Sin redondear nunca: 6; Error acumulado: 0; Hasta el siguiente número: 4,77 × 10⁻⁷
+    [var-s/exponente] `1000 0001`. Pone 129. Se le quitan 127 y queda 2: el número se multiplica por 2².
+    [var-s/fraccion] `100 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,1000 0000 0000 0000 0000 000 en binario.
+    [camino/a] `1,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
+    [camino/b] `1,1000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
+    [camino/exponente] 2. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
+    [camino/registro] `1,1000 0000 0000 0000 0000 000`. Donde sale el resultado de operar con enteros. Tiene más bits de los que caben al final, y por eso hay que redondear.
+    [regla] cae justo en 6. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
+    [regla/exacto] 6. Lo que daría la cuenta con infinitas cifras. Si no cae en una marca, no se puede guardar.
+    [regla/elegido] 6. Se redondea al más cercano, y en un empate al par. Lo que se pierde en esta cuenta es la distancia hasta el exacto.; Se ha movido: 0
+    [avisos] ninguno. El procesador apunta aquí lo que ha pasado y sigue. Se quedan encendidos hasta que el programa los apaga. En C se leen con `fetestexcept`.
+    [formato] `float`, 32 bits. 1 bit de signo, 8 de exponente y 23 de fracción. Con el 1 que no se guarda, 24 cifras binarias. Se redondea al más cercano, y en un empate al par.; Mayor número: 3,4 × 10³⁸; Menor normal: 1,18 × 10⁻³⁸; Menor subnormal: 1,4 × 10⁻⁴⁵; Del 1 al siguiente: 1,19 × 10⁻⁷
+## 16777216 sumar 0.25 {}
+  Separar los campos en `s = a + b`
+     Se separan el signo, el exponente y el significando: `a` tiene exponente 24, y `b` tiene exponente −2. A los normales se les pone delante el 1 que no está guardado.
+  Alinear los significandos en `s = a + b`
+     Para que coincidan las columnas, el significando de `b` se corre 26 posiciones a la derecha. Solo tenía un bit a 1, y ha quedado en el último de los tres bits de más. No se ha perdido nada.
+  Operar con los significandos en `s = a + b`
+     Se suman los significandos y sale `1,0000 0000 0000 0000 0000 0000 01`.
+  Dejar un solo 1 delante de la coma en `s = a + b`
+     Ya hay un 1 delante de la coma, así que no hay que moverlo. Queda `1,0000 0000 0000 0000 0000 000 | 001` con exponente 24.
+  Redondear en `s = a + b`
+     Los tres bits de más dicen que el resultado exacto pasa de esta marca en menos de medio hueco. Al redondear a la más cercana, se queda en ella. Queda `1,0000 0000 0000 0000 0000 000`.
+  Juntar los campos y guardar en `s = a + b`
+     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x4b80 0000`. Tras `s = a + b`, `s` vale 16 777 216. Sin redondear nunca sería 16 777 216,25, así que lleva 0,25 de menos.
+    [var-s] 16 777 216 = `0x4b80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: 16 777 216; Sin redondear nunca: 16 777 216,25; Error acumulado: −0,25; Hasta el siguiente número: 2
+    [var-s/exponente] `1001 0111`. Pone 151. Se le quitan 127 y queda 24: el número se multiplica por 2²⁴.
+    [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0000 0000 0000 0000 0000 000 en binario.
+    [camino/a] `1,0000 0000 0000 0000 0000 000 | 000`. El significando como un entero, con el 1 de delante si el número es normal.
+    [camino/b] `0,0000 0000 0000 0000 0000 000 | 001`. Se ha corrido 26 a la derecha para que cada bit quede debajo del que pesa lo mismo.
+    [camino/exponente] 24. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
+    [camino/registro] `1,0000 0000 0000 0000 0000 000`. Donde sale el resultado de operar con enteros. Tiene más bits de los que caben al final, y por eso hay que redondear.
+    [regla] cae entre 16 777 216 y 16 777 218. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.; Ancho del hueco: 2
+    [regla/exacto] 16 777 216,25. Lo que daría la cuenta con infinitas cifras. Si no cae en una marca, no se puede guardar.
+    [regla/elegido] 16 777 216. Se redondea al más cercano, y en un empate al par. Lo que se pierde en esta cuenta es la distancia hasta el exacto.; Se ha movido: −0,25
+    [avisos] inexacta. El procesador apunta aquí lo que ha pasado y sigue. Se quedan encendidos hasta que el programa los apaga. En C se leen con `fetestexcept`.
+    [formato] `float`, 32 bits. 1 bit de signo, 8 de exponente y 23 de fracción. Con el 1 que no se guarda, 24 cifras binarias. Se redondea al más cercano, y en un empate al par.; Mayor número: 3,4 × 10³⁸; Menor normal: 1,18 × 10⁻³⁸; Menor subnormal: 1,4 × 10⁻⁴⁵; Del 1 al siguiente: 1,19 × 10⁻⁷
 ## 1e-38 multiplicar 0.5 {}
   Separar los campos en `s = a * b`
      Se separan el signo, el exponente y el significando: `a` es subnormal, con el exponente más bajo, −126, y sin 1 delante, y `b` tiene exponente −1. A los normales se les pone delante el 1 que no está guardado.
   Operar con los significandos en `s = a * b`
-     Se multiplican los significandos y se suman los exponentes, que dan −127. El producto exacto ocupa 46 bits, y en `float` solo caben 24: `0,1101 1001 1100 0111 1101 1100 0000 0000 0000 0000 0000 00`.
+     Se multiplican los significandos y se suman los exponentes, que dan −127. El producto exacto ocupa 46 bits, y en `float` caben 24. Los que sobran son ceros: `0,1101 1001 1100 0111 1101 1100 0000 0000 0000 0000 0000 00`.
   Dejar un solo 1 delante de la coma en `s = a * b`
-     El exponente no puede bajar de −126, y con él el número no llega a tener un 1 delante de la coma. Queda `0,0110 1100 1110 0011 1110 111 | 000` con exponente −126: es subnormal, y le quedan menos bits de precisión.
+     El exponente no puede bajar de −126, y con él el número no llega a tener un 1 delante de la coma. Queda `0,0110 1100 1110 0011 1110 111 | 000` con exponente −126: de momento es subnormal, y le quedan menos bits de precisión.
   Redondear en `s = a * b`
      Los tres bits de más son 0. El resultado cabe entero y no hay nada que redondear.
   Juntar los campos y guardar en `s = a * b`
-     Se juntan los campos. Como no hay un 1 delante, el exponente se escribe con todos los bits a 0. Se guarda `0x0036 71F7`. Tras `s = a * b`, `s` se escribe 5 × 10⁻³⁹, igual que sin redondear, pero lo que guarda lleva 3,25 × 10⁻⁴⁶ de menos.
-    [var-s] 5 × 10⁻³⁹ = `0x0036 71F7`. Es un subnormal: está tan cerca del cero que ya no puede llevar un 1 delante, y tiene menos cifras.; Se guarda exactamente: 4,9999996752282019623 × 10⁻³⁹… (111 cifras); Sin redondear nunca: 5 × 10⁻³⁹; Error acumulado: −3,25 × 10⁻⁴⁶; Hasta el siguiente número: 1,4 × 10⁻⁴⁵
+     Se juntan los campos. Como no hay un 1 delante, el exponente se escribe con todos los bits a 0. Se guarda `0x0036 71f7`. Tras `s = a * b`, `s` se escribe 5 × 10⁻³⁹, igual que sin redondear, pero lo que guarda lleva 3,25 × 10⁻⁴⁶ de menos.
+    [var-s] 5 × 10⁻³⁹ = `0x0036 71f7`. Es un subnormal: está tan cerca del cero que ya no puede llevar un 1 delante, y tiene menos cifras.; Se guarda exactamente: 4,9999996752282019623 × 10⁻³⁹… (111 cifras); Sin redondear nunca: 5 × 10⁻³⁹; Error acumulado: −3,25 × 10⁻⁴⁶; Hasta el siguiente número: 1,4 × 10⁻⁴⁵
     [var-s/exponente] `0000 0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻¹²⁶.
-    [var-s/fraccion] `011 0110 0111 0001 1111 0111`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,0110 1100 1110 0011 1110 111 en binario.
+    [var-s/fraccion] `011 0110 0111 0001 1111 0111`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal, forman el significando, que es 0,0110 1100 1110 0011 1110 111 en binario.
     [camino/a] `0,1101 1001 1100 0111 1101 110`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/b] `1,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/exponente] −126. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
@@ -798,7 +926,7 @@
      Cero por un número es cero. El signo sale de los dos signos, así que puede ser −0. Tras `s = a * b`, `s` vale 0. Sin redondear nunca sería 5 × 10⁻³⁹, así que lleva 5 × 10⁻³⁹ de menos.
     [var-s] 0 = `0x0000 0000`. Es un cero. Tiene signo, pero 0 y −0 son iguales al compararlos.; Se guarda exactamente: 0; Sin redondear nunca: 5 × 10⁻³⁹; Error acumulado: −5 × 10⁻³⁹; Hasta el siguiente número: 1,4 × 10⁻⁴⁵
     [var-s/exponente] `0000 0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻¹²⁶.
-    [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
+    [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal, forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
     [camino/a] `0,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/b] `1,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/exponente] −126 y −1. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
@@ -821,14 +949,14 @@
      El resultado es más pequeño que el menor número normal. Como los subnormales están apagados, se guarda 0 y se pierde entero. Tras `s = a / b`, `s` vale 0. Sin redondear nunca sería 5 × 10⁻³⁹, así que lleva 5 × 10⁻³⁹ de menos.
     [var-s] 0 = `0x0000 0000`. Es un cero. Tiene signo, pero 0 y −0 son iguales al compararlos.; Se guarda exactamente: 0; Sin redondear nunca: 5 × 10⁻³⁹; Error acumulado: −5 × 10⁻³⁹; Hasta el siguiente número: 1,4 × 10⁻⁴⁵
     [var-s/exponente] `0000 0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻¹²⁶.
-    [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
+    [var-s/fraccion] `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal, forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
     [camino/a] `1,1011 0011 1000 1111 1011 101`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/b] `1,0000 0000 0000 0000 0000 000`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/exponente] −128. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
     [camino/registro] `1,1011 0011 1000 1111 1011 101`. Donde sale el resultado de operar con enteros. Tiene más bits de los que caben al final, y por eso hay que redondear.
     [regla] cae entre 0 y 1,1754944 × 10⁻³⁸. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.; Ancho del hueco: 1,18 × 10⁻³⁸
     [regla/exacto] 5,0000000255528180435 × 10⁻³⁹… (113 cifras). Lo que daría la cuenta con infinitas cifras. Si no cae en una marca, no se puede guardar.
-    [regla/elegido] 0. Se redondea al más cercano, y en un empate al par. Lo que se pierde en esta cuenta es la distancia hasta el exacto.; Se ha movido: −5 × 10⁻³⁹
+    [regla/elegido] 0. Los subnormales están apagados, así que aquí no se redondea a la marca más cercana: el resultado se cambia por 0. Lo que se pierde es la distancia hasta el exacto.; Se ha movido: −5 × 10⁻³⁹
     [avisos] se queda corto, inexacta. El procesador apunta aquí lo que ha pasado y sigue. Se quedan encendidos hasta que el programa los apaga. En C se leen con `fetestexcept`.
     [formato] `float`, 32 bits. 1 bit de signo, 8 de exponente y 23 de fracción. Con el 1 que no se guarda, 24 cifras binarias. Se redondea al más cercano, y en un empate al par, con los subnormales apagados.; Mayor número: 3,4 × 10³⁸; Menor normal: 1,18 × 10⁻³⁸; Menor subnormal: 1,4 × 10⁻⁴⁵; Del 1 al siguiente: 1,19 × 10⁻⁷
 ## 0.1 multiplicar 3 {"formato":"ocho-bits"}
@@ -841,8 +969,8 @@
   Redondear en `s = a * b`
      Los tres bits de más dicen que el resultado exacto pasa de esta marca en más de medio hueco. Al redondear a la más cercana, se va a la siguiente. Queda `1,010`.
   Juntar los campos y guardar en `s = a * b`
-     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x2A`. Tras `s = a * b`, `s` vale 0,3125. Sin redondear nunca sería 0,3, así que lleva 0,0125 de más.
-    [var-s] 0,3125 = `0x2A`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: 0,3125; Sin redondear nunca: 0,3; Error acumulado: 0,0125; Hasta el siguiente número: 0,03125
+     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x2a`. Tras `s = a * b`, `s` vale 0,3125. Sin redondear nunca sería 0,3, así que lleva 0,0125 de más.
+    [var-s] 0,3125 = `0x2a`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: 0,3125; Sin redondear nunca: 0,3; Error acumulado: 0,0125; Hasta el siguiente número: 0,03125
     [var-s/exponente] `0101`. Pone 5. Se le quitan 7 y queda −2: el número se multiplica por 2⁻².
     [var-s/fraccion] `010`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,010 en binario.
     [camino/a] `1,101`. El significando como un entero, con el 1 de delante si el número es normal.
@@ -864,8 +992,8 @@
   Redondear en `s = a * b`
      Los tres bits de más dicen que el resultado exacto pasa de esta marca en medio hueco justo. Es un empate, y se queda en ella porque su último bit es 0. Queda `1,0011 0011 00`.
   Juntar los campos y guardar en `s = a * b`
-     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x34CC`. Tras `s = a * b`, `s` vale 0,2998046875. Sin redondear nunca sería 0,3, así que lleva 0,0001953125 de menos.
-    [var-s] 0,2998046875 = `0x34CC`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: 0,2998046875; Sin redondear nunca: 0,3; Error acumulado: −0,0001953125; Hasta el siguiente número: 0,000244140625
+     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x34cc`. Tras `s = a * b`, `s` vale 0,2998046875. Sin redondear nunca sería 0,3, así que lleva 0,0001953125 de menos.
+    [var-s] 0,2998046875 = `0x34cc`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: 0,2998046875; Sin redondear nunca: 0,3; Error acumulado: −0,0001953125; Hasta el siguiente número: 0,000244140625
     [var-s/exponente] `0 1101`. Pone 13. Se le quitan 15 y queda −2: el número se multiplica por 2⁻².
     [var-s/fraccion] `00 1100 1100`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0011 0011 00 en binario.
     [camino/a] `1,1001 1001 10`. El significando como un entero, con el 1 de delante si el número es normal.
@@ -887,8 +1015,8 @@
   Redondear en `s = a * b`
      Los tres bits de más dicen que el resultado exacto pasa de esta marca en más de medio hueco. Al redondear a la más cercana, se va a la siguiente. Queda `1,0011 010`.
   Juntar los campos y guardar en `s = a * b`
-     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x3E9A`. Tras `s = a * b`, `s` vale 0,30078125. Sin redondear nunca sería 0,3, así que lleva 0,00078125 de más.
-    [var-s] 0,30078125 = `0x3E9A`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: 0,30078125; Sin redondear nunca: 0,3; Error acumulado: 0,00078125; Hasta el siguiente número: 0,001953125
+     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x3e9a`. Tras `s = a * b`, `s` vale 0,30078125. Sin redondear nunca sería 0,3, así que lleva 0,00078125 de más.
+    [var-s] 0,30078125 = `0x3e9a`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: 0,30078125; Sin redondear nunca: 0,3; Error acumulado: 0,00078125; Hasta el siguiente número: 0,001953125
     [var-s/exponente] `0111 1101`. Pone 125. Se le quitan 127 y queda −2: el número se multiplica por 2⁻².
     [var-s/fraccion] `001 1010`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0011 010 en binario.
     [camino/a] `1,1001 101`. El significando como un entero, con el 1 de delante si el número es normal.
@@ -910,8 +1038,8 @@
   Redondear en `s = a * b`
      Los tres bits de más dicen que el resultado exacto pasa de esta marca en medio hueco justo. Es un empate, y se va a la siguiente porque el último bit de esta es 1. Queda `1,0011 0011 0011 0011 0011 0011 0011 0011 0011 0011 0011 0011 0100`.
   Juntar los campos y guardar en `s = a * b`
-     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x3FD3 3333 3333 3334`. Tras `s = a * b`, `s` vale 0,30000000000000004. Sin redondear nunca sería 0,3, así que lleva 4,44 × 10⁻¹⁷ de más.
-    [var-s] 0,30000000000000004 = `0x3FD3 3333 3333 3334`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: 0,3000000000000000444089209850062616169452667236328125; Sin redondear nunca: 0,3; Error acumulado: 4,44 × 10⁻¹⁷; Hasta el siguiente número: 5,55 × 10⁻¹⁷
+     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x3fd3 3333 3333 3334`. Tras `s = a * b`, `s` vale 0,30000000000000004. Sin redondear nunca sería 0,3, así que lleva 4,44 × 10⁻¹⁷ de más.
+    [var-s] 0,30000000000000004 = `0x3fd3 3333 3333 3334`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: 0,3000000000000000444089209850062616169452667236328125; Sin redondear nunca: 0,3; Error acumulado: 4,44 × 10⁻¹⁷; Hasta el siguiente número: 5,55 × 10⁻¹⁷
     [var-s/exponente] `011 1111 1101`. Pone 1021. Se le quitan 1023 y queda −2: el número se multiplica por 2⁻².
     [var-s/fraccion] `0011 0011 0011 0011 0011 0011 0011 0011 0011 0011 0011 0011 0100`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0011 0011 0011 0011 0011 0011 0011 0011 0011 0011 0011 0011 0100 en binario.
     [camino/a] `1,1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1001 1010`. El significando como un entero, con el 1 de delante si el número es normal.

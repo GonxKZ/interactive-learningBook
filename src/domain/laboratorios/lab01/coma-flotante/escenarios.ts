@@ -102,7 +102,7 @@ const unDecimo: EscenarioDeFlotante = {
       );
     },
     explicacion: ([{ estado: d }, { estado: f }]) =>
-      `Ni 0,1 ni 0,2 ni 0,3 existen en binario: se guarda el número más cercano a cada uno. Con \`double\` los errores de 0,1 y 0,2 empujan la suma hasta ${escrito(d, 's')}, la marca siguiente a la de ${escrito(d, 'c')}. Con \`float\` también hay error, pero la suma cae justo en la marca de ${escrito(f, 'c')}. Es casualidad: con \`0.1 + 0.6 == 0.7\` pasa al revés.`,
+      `Ni 0,1 ni 0,2 ni 0,3 existen en binario: se guarda el número más cercano a cada uno. Con \`double\`, los errores de 0,1 y 0,2 dejan la suma justo en medio de dos marcas. El empate se lo lleva la de arriba, ${escrito(d, 's')}, y ${escrito(d, 'c')} es la de abajo. Con \`float\` la suma tampoco cae en una marca, pero la más cercana es la de ${escrito(f, 'c')}. Es casualidad: con \`0.1 + 0.6 == 0.7\` pasa al revés.`,
   },
 };
 
@@ -265,7 +265,7 @@ const sinResultado: EscenarioDeFlotante = {
       );
     },
     explicacion: ([{ estado: ceros }, { estado: uno }]) =>
-      `0/0 no tiene respuesta y da ${escrito(ceros, 'r')}, que pasa por la suma y por la división y llega al final. Al compararlo consigo mismo contesta que no es igual. 1/−0 da ${escrito(uno, 'r')}, y sumarle 1 lo deja como estaba. Pero 1 entre ${escrito(uno, 's')} es ${escrito(uno, 't')}, un número con el que se puede seguir calculando. En ninguna de las dos se para el programa. Eso pasa al dividir enteros.`,
+      `0/0 no tiene respuesta y da ${escrito(ceros, 'r')}, que pasa por la suma y por la división y llega al final. Al compararlo consigo mismo contesta que no es igual. 1/−0 da ${escrito(uno, 'r')}, y sumarle 1 lo deja como estaba. Pero 1 entre ${escrito(uno, 's')} es ${escrito(uno, 't')}, un número con el que se puede seguir calculando. En ninguna de las dos se para el programa. Eso pasa, en x86-64, al dividir enteros.`,
   },
 };
 
@@ -409,7 +409,7 @@ const elContadorQueSePara: EscenarioDeFlotante = {
       );
     },
     explicacion: ([{ estado }]) =>
-      `Con cuatro cifras binarias se pueden escribir todos los enteros hasta 16. Desde ahí van de dos en dos, y 16 + 1 vuelve a redondearse a ${escrito(estado, 'x')}. Un bucle que espere a que pase de 16 no termina nunca. Con \`float\` ocurre lo mismo al llegar a 16\u202F777\u202F216.`,
+      `Con cuatro cifras binarias se pueden escribir todos los enteros hasta el 15, y también el 16, que es una potencia de dos. Desde ahí van de dos en dos, y 16 + 1 vuelve a redondearse a ${escrito(estado, 'x')}. Un bucle que espere a que pase de 16 no termina nunca. Con \`float\` ocurre lo mismo al llegar a 16\u202F777\u202F216.`,
   },
 };
 
@@ -438,7 +438,7 @@ const todosLosDeOchoBits: EscenarioDeFlotante = {
     },
     explicacion: ([{ estado }]) => {
       const cuentas = censoHasta(formatoDe(estado), recorrido(estado) ?? 0n);
-      return `Hay ${enterosVistos(formatoDe(estado), recorrido(estado) ?? 0n)}. Hasta el 16 están todos, porque caben en cuatro cifras binarias. De ahí al 32 van de dos en dos, luego de cuatro en cuatro, y los últimos, de dieciséis en dieciséis. En cada ventana hay los mismos números, ${cuentas['de-uno-a-dos']}, y por eso se separan. Hacia el cero hay muchas ventanas pequeñas: entre 0 y 1 hay ${cuentas['entre-cero-y-uno']} números, casi tantos como los ${cuentas['de-uno-a-dos'] + cuentas['desde-dos']} que van del 1 al 240.`;
+      return `Hay ${enterosVistos(formatoDe(estado), recorrido(estado) ?? 0n)}. Hasta el 16 están todos: los que tienen hasta cuatro cifras binarias, y el 16, que es una potencia de dos. De ahí al 32 van de dos en dos, luego de cuatro en cuatro, y los últimos, de dieciséis en dieciséis. En cada ventana hay los mismos números, ${cuentas['de-uno-a-dos']}, y por eso se separan. Hacia el cero hay muchas ventanas pequeñas: entre 0 y 1 hay ${cuentas['entre-cero-y-uno']} números, casi tantos como los ${cuentas['de-uno-a-dos'] + cuentas['desde-dos']} que van del 1 al 240.`;
     },
   },
 };
@@ -447,7 +447,7 @@ const libre: EscenarioDeFlotante = {
   id: 'libre',
   titulo: 'A tu aire',
   invitacion:
-    'Escribe dos números, elige la operación y cambia bits, redondeo y subnormales. Prueba con `1/3`, con `0x7F7FFFFF`, que es el mayor, o con `NaN`.',
+    'Escribe dos números, elige la operación y cambia bits, redondeo y subnormales. Prueba con `1/3`, con `0x7f7fffff`, que es el mayor, o con `NaN`.',
   configuracion: {
     ...EN_FLOAT,
     datos: [dato('a', '0.7'), dato('b', '0.1'), dato('c', '0.8')],

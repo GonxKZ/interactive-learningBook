@@ -35,7 +35,7 @@ const conVariable = (estado: EstadoDeBytes, nombre: string, patron: bigint): Est
 });
 const conPrimero = (estado: EstadoDeBytes, valor: number): EstadoDeBytes => ({
   ...estado,
-  memoria: estado.memoria.with(0, { valor, huella: null }),
+  memoria: estado.memoria.with(0, { valor, escrito: valor, huella: null }),
 });
 const conRegla = (estado: EstadoDeBytes, regla: Regla): EstadoDeBytes => ({
   ...estado,

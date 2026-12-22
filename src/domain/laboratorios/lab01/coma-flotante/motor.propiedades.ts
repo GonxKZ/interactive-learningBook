@@ -25,7 +25,7 @@ const accionArb: fc.Arbitrary<AccionDeFlotante> = fc.oneof(
     nombre: fc.constantFrom(...NOMBRES),
     texto: fc.oneof(
       fc.double().map(String),
-      fc.constantFrom('1/3', '0x7F7FFFFF', 'inf', '-inf', 'NaN', '-0', '1e-45', '', 'hola', '0,1'),
+      fc.constantFrom('1/3', '0x7f7fffff', 'inf', '-inf', 'NaN', '-0', '1e-45', '', 'hola', '0,1'),
     ),
   }),
   fc.record({

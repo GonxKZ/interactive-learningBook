@@ -16,7 +16,7 @@ export const fichaDeBytes: FichaDeMesa = {
     'A qué dirección va cada byte de un entero o de un número de coma flotante en las máquinas little-endian y big-endian.',
     'Lo que hacen `htons`, `htonl` y `htobe64`, que dan la vuelta a los bytes en una máquina little-endian y no hacen nada en una big-endian.',
     'Leer con `memcpy`, con un puntero de otro tipo o juntando los bytes a mano.',
-    'Lo que dice C23 de cada acceso, por la alineación y por el tipo con el que se escribieron los bytes. Está comparado con UBSan y con TypeSanitizer.',
+    'Lo que dice C23 de cada acceso, por la alineación y por el tipo con el que se escribieron los bytes. Está comparado con UBSan y con TypeSanitizer, menos lo que se copia de una variable de caracteres, que TypeSanitizer no vigila.',
   ],
   omite: [
     'Que el procesador mueve todos los bytes de un número a la vez. Aquí van de uno en uno para ver a dónde va cada uno.',
@@ -149,7 +149,7 @@ const sinMirarLaMaquina: EscenarioDeBytes = {
   id: 'sin-mirar-la-maquina',
   titulo: 'Leer sin mirar qué máquina es',
   invitacion:
-    'Ha llegado un número de cuatro bytes en el orden de la red: `00 00 01 BB`, que es 443. El programa lo lee de dos maneras, copiando los bytes en `copiado` y sumando cada byte en su sitio en `armado`. Es el mismo programa en las dos máquinas.',
+    'Ha llegado un número de cuatro bytes en el orden de la red: `00 00 01 bb`, que es 443. El programa lo lee de dos maneras, copiando los bytes en `copiado` y juntando cada byte en su sitio en `armado`. Es el mismo programa en las dos máquinas.',
   configuracion: programa('little', ...DE_LAS_DOS_MANERAS),
   comparar: {
     rotulos: ['Little-endian', 'Big-endian'],
@@ -203,7 +203,7 @@ const leerConOtrosOjos: EscenarioDeBytes = {
       return laQueSeCumple(!a && !b, a && !b, a && b);
     },
     explicacion: ([{ estado }]) =>
-      `Los bytes no saben que son un texto. Leídos como entero valen ${vale(estado, 'n')} y como \`float\`, ${vale(estado, 'f')}. Con \`memcpy\` C lo define. Con el puntero no, y el compilador se aprovecha: da por hecho que un \`uint32_t *\` y un \`float *\` apuntan a sitios distintos. Si una función guarda un 1 con el primero y un 0 con el segundo en la misma dirección, y vuelve a leer con el primero, GCC 15.2 y Clang 21 con \`-O2\` devuelven 1, aunque en la memoria hay un 0.`,
+      `Los bytes no saben que son un texto. Leídos como entero valen ${vale(estado, 'n')} y como \`float\`, ${vale(estado, 'f')}. Con \`memcpy\` C lo define, y el número solo depende del orden de la máquina. Con el puntero no lo define, y el compilador se aprovecha: da por hecho que un \`uint32_t *\` y un \`float *\` apuntan a sitios distintos. Si una función guarda un 1 con el primero y un 0 con el segundo en la misma dirección, y vuelve a leer con el primero, GCC 15.2 y Clang 21 con \`-O2\` devuelven 1, aunque en la memoria hay un 0.`,
   },
 };
 

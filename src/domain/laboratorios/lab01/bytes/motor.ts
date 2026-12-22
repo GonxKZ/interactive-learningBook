@@ -12,6 +12,7 @@ import {
   type Linea,
   type SucesoDeBytes,
 } from './estado.ts';
+import { literalEnC } from './literal.ts';
 import { examinar, raices } from './piezas.ts';
 import {
   avanzar,
@@ -61,7 +62,9 @@ function porQueNo(configuracion: ConfiguracionDeBytes, linea: Linea): string | n
     !esEnteroSinSigno(linea.tipo)
   )
     return `Armar un \`${linea.tipo}\` byte a byte pide un paso más. Aquí solo se hace con \`uint16_t\`, \`uint32_t\` y \`uint64_t\`.`;
-  if (linea.clase === 'declara' && patronEscrito(linea.tipo, linea.texto) === null) {
+  if (linea.clase === 'declara' && literalEnC(linea.tipo, linea.texto) === null) {
+    if (patronEscrito(linea.tipo, linea.texto) !== null)
+      return 'En C no hay cómo escribir ese `NaN` en concreto. Prueba con `NaN`, a secas.';
     const limpio = linea.texto.trim().replaceAll('`', '').slice(0, 40);
     return limpio === ''
       ? 'No hay ningún valor escrito.'
@@ -151,18 +154,17 @@ function actuar(estado: EstadoDeBytes, accion: AccionDeBytes): Paso {
   }
 }
 
-/** Si los bytes que acaba de guardar una línea son los de su variable, cada uno en su sitio. */
+/** Si los bytes que ha guardado una línea son los de su variable, sin contar lo que cambie el lector después. */
 function guardaLosBytesDeSuVariable(estado: EstadoDeBytes): boolean {
   const linea = estado.lineas[estado.linea];
   if (linea?.clase !== 'guarda') return true;
   const variable = variableDe(estado, linea.nombre);
   if (variable === undefined) return true;
   const cuantos = bytesDe(variable.tipo);
-  return Array.from({ length: estado.hechos }, (_, lugar) => lugar).every(
-    (lugar) =>
-      estado.memoria[linea.en + lugar]?.valor ===
-      byteDe(variable.patron, pesoDelLugar(estado.orden, cuantos, lugar)),
-  );
+  return Array.from({ length: estado.hechos }, (_, lugar) => lugar).every((lugar) => {
+    const suyo = byteDe(variable.patron, pesoDelLugar(estado.orden, cuantos, lugar));
+    return estado.memoria[linea.en + lugar]?.escrito === suyo;
+  });
 }
 
 export const motorDeBytes: Motor<ConfiguracionDeBytes, EstadoDeBytes, AccionDeBytes, SucesoDeBytes> = {

@@ -45,7 +45,7 @@ export const darLaVuelta = (patron: bigint, cuantos: number): bigint =>
 
 /* Empezar ----------------------------------------------------------------------------------------- */
 
-const VACIA: Celda = { valor: 0, huella: null };
+const VACIA: Celda = { valor: 0, escrito: 0, huella: null };
 
 const sinLlegar = (nombre: string, tipo: Tipo): VariableDeBytes => ({
   nombre,
@@ -78,6 +78,13 @@ export function empezar({ direccion, orden, lineas, mirando }: ConfiguracionDeBy
     reglas: lineas.map(() => null),
   };
 }
+
+/** Un carácter que se puede poner entre comillas en C sin más. */
+export const esImprimible = (byte: number): boolean =>
+  byte >= 0x20 && byte < 0x7f && byte !== 0x22 && byte !== 0x5c;
+
+/** Si unos bytes se escriben en C como un texto o, si no, como una lista de `uint8_t`. */
+export const sonTexto = (bytes: readonly number[]): boolean => bytes.every(esImprimible);
 
 export const variableDe = ({ variables }: EstadoDeBytes, nombre: string): VariableDeBytes | undefined =>
   variables.find((una) => una.nombre === nombre);
@@ -129,7 +136,7 @@ const conVariable = (estado: EstadoDeBytes, nueva: VariableDeBytes): readonly Va
   estado.variables.map((una) => (una.nombre === nueva.nombre ? nueva : una));
 
 const conByte = (estado: EstadoDeBytes, en: number, valor: number, huella: Huella): readonly Celda[] =>
-  estado.memoria.with(en, { valor, huella });
+  estado.memoria.with(en, { valor, escrito: valor, huella });
 
 /** Deja la línea hecha si ya se han movido todos sus bytes, y apunta la regla de C que se le aplica. */
 function cerrar(
@@ -165,7 +172,7 @@ function guardarByte(estado: EstadoDeBytes, linea: LineaDe<'guarda'>, variable: 
   return cerrar(
     despues,
     de,
-    { tipo: 'byte-guardado', linea, direccion: direccion + lugar, valor, peso, de },
+    { tipo: 'byte-guardado', linea, con: tipo, direccion: direccion + lugar, valor, peso, de },
     () => ({
       regla,
       hechos: [
@@ -188,7 +195,10 @@ function copiarByte(estado: EstadoDeBytes, linea: LineaDe<'copia'>): Paso {
   const direccion = estado.direccion + linea.en + lugar;
   const despues = {
     ...estado,
-    memoria: conByte(estado, linea.en + lugar, valor, { tipo: 'texto', desde: linea.en }),
+    memoria: conByte(estado, linea.en + lugar, valor, {
+      tipo: sonTexto(linea.bytes) ? 'texto' : 'bytes',
+      desde: linea.en,
+    }),
   };
   return cerrar(despues, linea.bytes.length, { tipo: 'byte-copiado', linea, direccion, valor }, () => ({
     regla: 'copia',

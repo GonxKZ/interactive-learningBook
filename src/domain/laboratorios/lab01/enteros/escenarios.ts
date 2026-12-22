@@ -138,7 +138,7 @@ const restarEsGirar: EscenarioDeEnteros = {
     opciones: [
       'Un 0, porque sin signo no hay nada más pequeño',
       'Un 2: se pierde el signo y queda la diferencia',
-      'Los bits `0xFE`, que son 254 o −2 según quién los lea',
+      'Los bits `0xfe`, que son 254 o −2 según quién los lea',
     ],
     segun: 'esta-historia',
     correcta: ([{ estado }]) =>
@@ -154,7 +154,7 @@ const alEnsanchar: EscenarioDeEnteros = {
   id: 'al-ensanchar',
   titulo: 'Al ensanchar',
   invitacion:
-    'El byte `0xFB` pasa de 8 a 32 bits con dos instrucciones distintas. Mira qué ponen en los 24 bits nuevos.',
+    'El byte `0xfb` pasa de 8 a 32 bits con dos instrucciones distintas. Mira qué ponen en los 24 bits nuevos.',
   configuracion: conSignos('con-signo', { anchura: 8, hasta: 32, operacion: 'movsx', a: 0xfbn, b: 0n }),
   comparar: {
     rotulos: ['MOVSX', 'MOVZX'],
@@ -167,7 +167,7 @@ const alEnsanchar: EscenarioDeEnteros = {
     opciones: [
       'Con ceros en los dos casos, que es como no añadir nada',
       'Con unos en el primero y con ceros en el segundo',
-      'Con unos en los dos, porque el bit más alto de `0xFB` es 1',
+      'Con unos en los dos, porque el bit más alto de `0xfb` es 1',
     ],
     segun: 'las-dos-historias',
     correcta: ([copia, ceros]) => {
@@ -181,7 +181,7 @@ const alEnsanchar: EscenarioDeEnteros = {
     },
     explicacion: ([copia, ceros]) => {
       const [p, s] = [resultadoDe(copia.estado), resultadoDe(ceros.estado)];
-      return `\`0xFB\` puede ser −5 o 251, y cada instrucción conserva uno de los dos. MOVSX copia el bit de signo y da ${bits(p, 32)}, que sigue siendo ${conSigno(p, 32)}. MOVZX mete ceros y da ${bits(s, 32)}, que sigue siendo ${sinSigno(s)}. Poner ceros a un número negativo lo convertiría en positivo.`;
+      return `\`0xfb\` puede ser −5 o 251, y cada instrucción conserva uno de los dos. MOVSX copia el bit de signo y da ${bits(p, 32)}, que sigue siendo ${conSigno(p, 32)}. MOVZX mete ceros y da ${bits(s, 32)}, que sigue siendo ${sinSigno(s)}. Poner ceros a un número negativo lo convertiría en positivo.`;
     },
   },
 };
@@ -190,7 +190,7 @@ const multiplicarSinSitio: EscenarioDeEnteros = {
   id: 'multiplicar-sin-sitio',
   titulo: 'Multiplicar sin sitio',
   invitacion:
-    'Los mismos dos bytes, `0xF0` y `0xFE`, se multiplican sin signo (240 × 254) y con signo (−16 × −2). El producto puede necesitar el doble de bits, así que se reparte en dos registros. Cuenta las vueltas que da la aguja.',
+    'Los mismos dos bytes, `0xf0` y `0xfe`, se multiplican sin signo (240 × 254) y con signo (−16 × −2). El producto puede necesitar el doble de bits, así que se reparte en dos registros. Cuenta las vueltas que da la aguja.',
   configuracion: conSignos('sin-signo', { anchura: 8, operacion: 'mul', a: 0xf0n, b: 0xfen }),
   comparar: {
     rotulos: ['240 × 254 con MUL', '−16 × −2 con IMUL'],

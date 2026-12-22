@@ -7,10 +7,13 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { huella } from '../comun/herramientas.ts';
 import {
+  enUnaLinea,
+  finalEnElMotor,
   movimientoEnElMotor,
   movimientos,
   patronesDeRed,
   permisos,
+  programasEscritos,
   redEnElMotor,
   reglaEnElMotor,
 } from './casos.ts';
@@ -37,6 +40,14 @@ describe('los bytes del laboratorio van donde los pone la máquina', () => {
     const cuantos = Number(campo(guardado, 'patronesDeRed'));
     expect(huella([...patronesDeRed(semilla, cuantos)].map(redEnElMotor))).toBe(
       campo(guardado, 'red', 'huella'),
+    );
+  });
+
+  it('las líneas que se leen en la mesa, compiladas, dejan los mismos bytes', { timeout: 60_000 }, () => {
+    const escritos = programasEscritos(semilla, Number(campo(guardado, 'escritos', 'alAzar')));
+    expect(escritos.length).toBe(campo(guardado, 'escritos', 'programas'));
+    expect(huella([...escritos.map(enUnaLinea), ...escritos.map(finalEnElMotor)])).toBe(
+      campo(guardado, 'escritos', 'huella'),
     );
   });
 

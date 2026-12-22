@@ -21,6 +21,7 @@ import {
   bitsDe,
   censoHasta,
   empezar,
+  esConstante,
   formatoDe,
   huecoDe,
   mirarCuenta,
@@ -78,9 +79,16 @@ function terminarLinea(estado: EstadoDeFlotante): Paso {
   return { estado: paso.estado, sucesos: paso.sucesos.slice(-1) };
 }
 
+/** Por qué no se puede cambiar un número que está escrito dentro de una línea. */
+function estaEscritoEnLaLinea({ datos }: EstadoDeFlotante, nombre: string): string {
+  const otro = datos.find((dato) => !esConstante(dato.nombre));
+  return `Ese ${nombre} está escrito en la línea y vale siempre lo mismo.${otro === undefined ? '' : ` Cambia \`${otro.nombre}\`.`}`;
+}
+
 function escribir(estado: EstadoDeFlotante, nombre: string, texto: string): Paso {
   if (!estado.datos.some((dato) => dato.nombre === nombre))
     return noProcede(estado, 'Ese nombre no es un número escrito en el programa: lo calcula una línea.');
+  if (esConstante(nombre)) return noProcede(estado, estaEscritoEnLaLinea(estado, nombre));
   const f = formatoDe(estado);
   if (patronDeTexto(f, texto) === null) {
     const limpio = texto.trim().replaceAll('`', '').slice(0, 40);
@@ -124,6 +132,7 @@ function actuar(estado: EstadoDeFlotante, accion: AccionDeFlotante): Paso {
       const dato = estado.datos.find((uno) => uno.nombre === nombre);
       if (dato === undefined)
         return noProcede(estado, 'Solo se pueden cambiar los bits de los números escritos en el programa.');
+      if (esConstante(nombre)) return noProcede(estado, estaEscritoEnLaLinea(estado, nombre));
       if (!Number.isInteger(posicion) || posicion < 0 || posicion >= f.anchura)
         return noProcede(estado, `Los bits van del 0 al ${f.anchura - 1}: no hay un bit ${posicion}.`);
       const patron = (patronDeTexto(f, dato.texto) ?? 0n) ^ (1n << BigInt(posicion));

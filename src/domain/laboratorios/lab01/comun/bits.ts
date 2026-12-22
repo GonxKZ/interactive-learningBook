@@ -53,11 +53,10 @@ export function binarioAgrupado(patron: bigint, anchura: number): string {
   return digitos.replace(/(?<=.)(?=(?:.{4})+$)/gu, ' ');
 }
 
-/** «0x7F», «0xFFFF FFFB»: con todas sus cifras y, desde 32 bits, de cuatro en cuatro. */
+/** «0x7f», «0xffff fffb»: con todas sus cifras y, desde 32 bits, de cuatro en cuatro. */
 export function hexadecimal(patron: bigint, anchura: number): string {
   const digitos = patronDe(patron, anchura)
     .toString(16)
-    .toUpperCase()
     .padStart(anchura / 4, '0');
   return `0x${digitos.replace(/(?<=.)(?=(?:.{4})+$)/gu, ' ')}`;
 }

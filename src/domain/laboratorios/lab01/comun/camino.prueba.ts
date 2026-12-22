@@ -53,7 +53,7 @@ describe('sumar etapa a etapa', () => {
   });
 
   it('al subir se puede llenar y pasar a la potencia siguiente', () => {
-    const e = caso('0x3FFFFFFF + 0x33800000');
+    const e = caso('0x3fffffff + 0x33800000');
     expect(etapa(e, 'redondear')).toMatchObject({
       sube: true,
       seLlena: true,
@@ -92,7 +92,7 @@ describe('el principio y el final de la regla', () => {
     expect(etapa(e, 'normalizar')).toMatchObject({ enElFondo: true, movido: 1, exponente: -126 });
     expect(etapa(e, 'juntar')).toMatchObject({ cierre: 'subnormal', patron: 0x0040_0000n });
     expect(operar(e).avisos).toMatchObject({ seQuedaCorto: false, inexacta: false });
-    expect(operar(caso('1 / 0x7F7FFFFF')).avisos).toMatchObject({ seQuedaCorto: true, inexacta: true });
+    expect(operar(caso('1 / 0x7f7fffff')).avisos).toMatchObject({ seQuedaCorto: true, inexacta: true });
   });
 
   it('por debajo del menor subnormal queda en cero, y avisa', () => {
@@ -106,17 +106,17 @@ describe('el principio y el final de la regla', () => {
     const e = caso('0x00800001 - 0x00800000', { subnormales: false });
     expect(etapa(e, 'juntar')).toMatchObject({ cierre: 'volcado', patron: 0n });
     expect(operar(e).avisos).toMatchObject({ seQuedaCorto: true, inexacta: true });
-    const entra = caso('0x00000001 * 0x7F000000', { subnormales: false });
+    const entra = caso('0x00000001 * 0x7f000000', { subnormales: false });
     expect(etapa(entra, 'separar').a).toMatchObject({ clase: 'cero', volcado: true });
     expect(etapa(entra, 'separar').b.volcado).toBe(false);
     expect(operar(entra).patron).toBe(0n);
   });
 
   it('por arriba desborda, y siempre avisa de que no es exacto', () => {
-    const e = caso('0x7F7FFFFF + 0x7F7FFFFF');
+    const e = caso('0x7f7fffff + 0x7f7fffff');
     expect(etapa(e, 'juntar')).toMatchObject({ cierre: 'desbordado', patron: 0x7f80_0000n });
     expect(operar(e).avisos).toMatchObject({ desborda: true, inexacta: true });
-    expect(operar(caso('0x7F7FFFFF + 0x7F7FFFFF', { modo: 'hacia-cero' })).patron).toBe(0x7f7f_ffffn);
+    expect(operar(caso('0x7f7fffff + 0x7f7fffff', { modo: 'hacia-cero' })).patron).toBe(0x7f7f_ffffn);
   });
 });
 
@@ -157,10 +157,10 @@ describe('las reglas que contestan sin hacer la cuenta', () => {
   });
 
   it('un `NaN` pasa de largo con su carga, y si avisaba se calla', () => {
-    const e = caso('0x7F800001 + 0xFFC00002');
+    const e = caso('0x7f800001 + 0xffc00002');
     expect(etapa(e, 'regla')).toMatchObject({ regla: 'nan', de: 'a', patron: 0x7fc0_0001n });
     expect(operar(e).avisos.invalida).toBe(true);
-    expect(etapa(caso('1 + 0xFFC00002'), 'regla')).toMatchObject({ de: 'b', patron: 0xffc0_0002n });
-    expect(operar(caso('1 + 0xFFC00002')).avisos.invalida).toBe(false);
+    expect(etapa(caso('1 + 0xffc00002'), 'regla')).toMatchObject({ de: 'b', patron: 0xffc0_0002n });
+    expect(operar(caso('1 + 0xffc00002')).avisos.invalida).toBe(false);
   });
 });

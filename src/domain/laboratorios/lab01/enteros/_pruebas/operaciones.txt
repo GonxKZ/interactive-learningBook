@@ -15,15 +15,15 @@
      Columna 6: 1 + 0 = 1. Se escribe 1 y no hay acarreo.
   8. Sumar la columna 7
      Columna 7: 1 + 0 = 1. Se escribe 1 y no hay acarreo.
-     Queda `0xFB`: 251 sin signo y −5 con signo. El acarreo (CF) queda en 0, porque sin signo la cuenta es 251, que cabe. El desbordamiento (OF) queda en 0, porque con signo es −5, que cabe.
+     Queda `0xfb`: 251 sin signo y −5 con signo. El acarreo (CF) queda en 0, porque sin signo la cuenta es 251, que cabe. El desbordamiento (OF) queda en 0, porque con signo es −5, que cabe.
      En C es `(signed char)-7 + (signed char)2`. Antes de operar, C convierte los dos operandos en `int`. La cuenta da −5, que cabe en `int`.
-     Queda `0xFB`: 251 sin signo y −5 con signo. El acarreo (CF) queda en 0, porque sin signo la cuenta es 251, que cabe. El desbordamiento (OF) queda en 0, porque con signo es −5, que cabe. En C es `(signed char)-7 + (signed char)2`. Antes de operar, C convierte los dos operandos en `int`. La cuenta da −5, que cabe en `int`.
+     Queda `0xfb`: 251 sin signo y −5 con signo. El acarreo (CF) queda en 0, porque sin signo la cuenta es 251, que cabe. El desbordamiento (OF) queda en 0, porque con signo es −5, que cabe. En C es `(signed char)-7 + (signed char)2`. Antes de operar, C convierte los dos operandos en `int`. La cuenta da −5, que cabe en `int`.
     Sumar: ADD: terminada. Se suma como en un papel, columna a columna y de derecha a izquierda. Lo que pasa de 1 se lleva a la siguiente.
     Acarreo: 0. Es el que ha salido por la izquierda de la última columna.
     Segundo sumando: 0000 0010. Son los bits de B, tal cual.
-    Resultado: 0xFB = 1111 1011. Estos bits valen 251 sin signo y −5 con signo.
+    Resultado: 0xfb = 1111 1011. Estos bits valen 251 sin signo y −5 con signo.
     La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
-    Aguja: 0xFB. Señala la marca 251 sin signo y −5 con signo. Cada bit encendido del segundo sumando la mueve una potencia de dos.
+    Aguja: 0xfb. Señala la marca 251 sin signo y −5 con signo. Cada bit encendido del segundo sumando la mueve una potencia de dos.
     Costura sin signo: sin cruzar. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo.
     Costura con signo: sin cruzar. En complemento a dos, después de 127 viene −128. Está en el lado contrario de la rueda que la otra.
     Banderas: CF = 0, OF = 0, SF = 1, ZF = 0. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
@@ -49,9 +49,9 @@
      Columna 6: 0 + 1 = 1. Se escribe 1 y no hay acarreo.
   8. Sumar la columna 7
      Columna 7: 1 + 1 = 2. Se escribe 0, y el acarreo no tiene otra columna a la que ir.
-     Queda `0x7F`: 127, con signo o sin él. El acarreo (CF) queda en 1, porque sin signo la cuenta es 383, que no cabe. El desbordamiento (OF) queda en 1, porque con signo es −129, que no cabe.
+     Queda `0x7f`: 127, con signo o sin él. El acarreo (CF) queda en 1, porque sin signo la cuenta es 383, que no cabe. El desbordamiento (OF) queda en 1, porque con signo es −129, que no cabe.
      En C es `(signed char)-128 + (signed char)-1`. Antes de operar, C convierte los dos operandos en `int`. La cuenta da −129, que cabe en `int`.
-     Queda `0x7F`: 127, con signo o sin él. El acarreo (CF) queda en 1, porque sin signo la cuenta es 383, que no cabe. El desbordamiento (OF) queda en 1, porque con signo es −129, que no cabe. En C es `(signed char)-128 + (signed char)-1`. Antes de operar, C convierte los dos operandos en `int`. La cuenta da −129, que cabe en `int`.
+     Queda `0x7f`: 127, con signo o sin él. El acarreo (CF) queda en 1, porque sin signo la cuenta es 383, que no cabe. El desbordamiento (OF) queda en 1, porque con signo es −129, que no cabe. En C es `(signed char)-128 + (signed char)-1`. Antes de operar, C convierte los dos operandos en `int`. La cuenta da −129, que cabe en `int`.
 ## add, 8 bits, sin-signo: 5 y 0
      Queda `0x05`: 5, con signo o sin él. El acarreo (CF) queda en 0, porque sin signo la cuenta es 5, que cabe. El desbordamiento (OF) queda en 0, porque con signo es 5, que cabe. En C es `(unsigned char)5 + (unsigned char)0`. Antes de operar, C convierte los dos operandos en `int`. La cuenta da 5, que cabe en `int`.
     Sumar: ADD: terminada. Se suma como en un papel, columna a columna y de derecha a izquierda. Lo que pasa de 1 se lleva a la siguiente.
@@ -91,15 +91,15 @@
      Columna 6: 1 + 1 + 1 de acarreo = 3. Se escribe 1 y pasa 1 a la columna 7.
   9. Sumar la columna 7
      Columna 7: 1 + 1 + 1 de acarreo = 3. Se escribe 1, y el acarreo no tiene otra columna a la que ir.
-     Queda `0xF7`: 247 sin signo y −9 con signo. El acarreo (CF) queda en 0, porque sin signo la cuenta es 247, que cabe. El desbordamiento (OF) queda en 0, porque con signo es −9, que cabe.
+     Queda `0xf7`: 247 sin signo y −9 con signo. El acarreo (CF) queda en 0, porque sin signo la cuenta es 247, que cabe. El desbordamiento (OF) queda en 0, porque con signo es −9, que cabe.
      En C es `(signed char)-7 - (signed char)2`. Antes de operar, C convierte los dos operandos en `int`. La cuenta da −9, que cabe en `int`.
-     Queda `0xF7`: 247 sin signo y −9 con signo. El acarreo (CF) queda en 0, porque sin signo la cuenta es 247, que cabe. El desbordamiento (OF) queda en 0, porque con signo es −9, que cabe. En C es `(signed char)-7 - (signed char)2`. Antes de operar, C convierte los dos operandos en `int`. La cuenta da −9, que cabe en `int`.
+     Queda `0xf7`: 247 sin signo y −9 con signo. El acarreo (CF) queda en 0, porque sin signo la cuenta es 247, que cabe. El desbordamiento (OF) queda en 0, porque con signo es −9, que cabe. En C es `(signed char)-7 - (signed char)2`. Antes de operar, C convierte los dos operandos en `int`. La cuenta da −9, que cabe en `int`.
     Restar: SUB: terminada. Se suma como en un papel, columna a columna y de derecha a izquierda. Lo que pasa de 1 se lleva a la siguiente.
     Acarreo: 1. Es el que ha salido por la izquierda de la última columna.
     Segundo sumando: 1111 1101. Son los bits de B invertidos. Sumarlos, más el 1 del acarreo inicial, es lo mismo que restar B.
-    Resultado: 0xF7 = 1111 0111. Estos bits valen 247 sin signo y −9 con signo.
+    Resultado: 0xf7 = 1111 0111. Estos bits valen 247 sin signo y −9 con signo.
     La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
-    Aguja: 0xF7. Señala la marca 247 sin signo y −9 con signo. Cada bit encendido del segundo sumando la mueve una potencia de dos.
+    Aguja: 0xf7. Señala la marca 247 sin signo y −9 con signo. Cada bit encendido del segundo sumando la mueve una potencia de dos.
     Costura sin signo: cruzada. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo. Al restar así, girando hacia delante, cruzarla quiere decir que no ha hecho falta pedir prestado.
     Costura con signo: sin cruzar. En complemento a dos, después de 127 viene −128. Está en el lado contrario de la rueda que la otra.
     Banderas: CF = 0, OF = 0, SF = 1, ZF = 0. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
@@ -149,7 +149,7 @@
 ## sub, 32 bits, sin-signo: 100 y 33
      Queda `0x0000 0043`: 67, con signo o sin él. El acarreo (CF) queda en 0, porque sin signo la cuenta es 67, que cabe. El desbordamiento (OF) queda en 0, porque con signo es 67, que cabe. En C es `(unsigned int)100 - (unsigned int)33`. La cuenta da 67, que cabe en `unsigned int`.
 ## sub, 64 bits, con-signo: 18446744073709551615 y 1
-     Queda `0xFFFF FFFF FFFF FFFE`: 18 446 744 073 709 551 614 sin signo y −2 con signo. El acarreo (CF) queda en 0, porque sin signo la cuenta es 18 446 744 073 709 551 614, que cabe. El desbordamiento (OF) queda en 0, porque con signo es −2, que cabe. En C es `(long)-1 - (long)1`. La cuenta da −2, que cabe en `long`.
+     Queda `0xffff ffff ffff fffe`: 18 446 744 073 709 551 614 sin signo y −2 con signo. El acarreo (CF) queda en 0, porque sin signo la cuenta es 18 446 744 073 709 551 614, que cabe. El desbordamiento (OF) queda en 0, porque con signo es −2, que cabe. En C es `(long)-1 - (long)1`. La cuenta da −2, que cabe en `long`.
 ## cmp, 8 bits, con-signo: 249 y 2
   1. Invertir los bits de B y poner un 1 de acarreo
      Restar B es sumar su opuesto, que se consigue invirtiendo sus bits y sumando 1. B pasa de `0000 0010` a `1111 1101`, y el 1 entra como acarreo.
@@ -177,7 +177,7 @@
     Segundo sumando: 1111 1101. Son los bits de B invertidos. Sumarlos, más el 1 del acarreo inicial, es lo mismo que restar B.
     Resultado: ninguno. CMP ha restado y ha tirado la diferencia.
     La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
-    Aguja: 0xF7. Señala la marca 247 sin signo y −9 con signo. Cada bit encendido del segundo sumando la mueve una potencia de dos.
+    Aguja: 0xf7. Señala la marca 247 sin signo y −9 con signo. Cada bit encendido del segundo sumando la mueve una potencia de dos.
     Costura sin signo: cruzada. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo. Al restar así, girando hacia delante, cruzarla quiere decir que no ha hecho falta pedir prestado.
     Costura con signo: sin cruzar. En complemento a dos, después de 127 viene −128. Está en el lado contrario de la rueda que la otra.
     Banderas: CF = 0, OF = 0, SF = 1, ZF = 0. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta. Con ellas, un salto sabe si A es menor que B: con signo, sí; sin signo, no.
@@ -287,13 +287,13 @@
      En C es `-(signed char)-128`. Antes de operar, C convierte `signed char` en `int`. La cuenta da 128, que cabe en `int`.
      Queda `0x80`: 128 sin signo y −128 con signo. El acarreo (CF) queda en 1, porque sin signo el resultado sería negativo. El desbordamiento (OF) queda en 1, porque con signo es 128, que no cabe. En C es `-(signed char)-128`. Antes de operar, C convierte `signed char` en `int`. La cuenta da 128, que cabe en `int`.
 ## neg, 8 bits, sin-signo: 5 y 0
-     Queda `0xFB`: 251 sin signo y −5 con signo. El acarreo (CF) queda en 1, porque sin signo el resultado sería negativo. El desbordamiento (OF) queda en 0, porque con signo es −5, que cabe. En C es `-(unsigned char)5`. Antes de operar, C convierte `unsigned char` en `int`. La cuenta da −5, que cabe en `int`.
+     Queda `0xfb`: 251 sin signo y −5 con signo. El acarreo (CF) queda en 1, porque sin signo el resultado sería negativo. El desbordamiento (OF) queda en 0, porque con signo es −5, que cabe. En C es `-(unsigned char)5`. Antes de operar, C convierte `unsigned char` en `int`. La cuenta da −5, que cabe en `int`.
     Cambiar de signo: NEG: terminada. Se suma como en un papel, columna a columna y de derecha a izquierda. Lo que pasa de 1 se lleva a la siguiente.
     Acarreo: 0. Es el que ha salido por la izquierda de la última columna.
     Segundo sumando: 1111 1010. Son los bits de A invertidos. Sumarlos, más el 1 del acarreo inicial, es lo mismo que restar A.
-    Resultado: 0xFB = 1111 1011. Estos bits valen 251 sin signo y −5 con signo.
+    Resultado: 0xfb = 1111 1011. Estos bits valen 251 sin signo y −5 con signo.
     La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
-    Aguja: 0xFB. Señala la marca 251 sin signo y −5 con signo. Cada bit encendido del segundo sumando la mueve una potencia de dos.
+    Aguja: 0xfb. Señala la marca 251 sin signo y −5 con signo. Cada bit encendido del segundo sumando la mueve una potencia de dos.
     Costura sin signo: sin cruzar. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo. Al restar así, girando hacia delante, cruzarla quiere decir que no ha hecho falta pedir prestado.
     Costura con signo: sin cruzar. En complemento a dos, después de 127 viene −128. Está en el lado contrario de la rueda que la otra.
     Banderas: CF = 1, OF = 0, SF = 1, ZF = 0. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
@@ -303,7 +303,7 @@
     Cero (ZF): 0. Algún bit del resultado es 1.
     Lo que dice C: Definida: vale −5 y es un int. `-(unsigned char)5`. Antes de operar, C convierte `unsigned char` en `int`. La cuenta da −5, que cabe en `int`.
 ## neg, 32 bits, sin-signo: 100 y 33
-     Queda `0xFFFF FF9C`: 4 294 967 196 sin signo y −100 con signo. El acarreo (CF) queda en 1, porque sin signo el resultado sería negativo. El desbordamiento (OF) queda en 0, porque con signo es −100, que cabe. En C es `-(unsigned int)100`. La cuenta exacta no cabe en `unsigned int`. Como no tiene signo, C le suma o le resta 2³² las veces que haga falta, y queda 4 294 967 196 (§6.2.5 ¶11).
+     Queda `0xffff ff9c`: 4 294 967 196 sin signo y −100 con signo. El acarreo (CF) queda en 1, porque sin signo el resultado sería negativo. El desbordamiento (OF) queda en 0, porque con signo es −100, que cabe. En C es `-(unsigned int)100`. La cuenta exacta no cabe en `unsigned int`. Como no tiene signo, C le suma o le resta 2³² las veces que haga falta, y queda 4 294 967 196 (§6.2.5 ¶11).
 ## neg, 64 bits, con-signo: 18446744073709551615 y 1
      Queda `0x0000 0000 0000 0001`: 1, con signo o sin él. El acarreo (CF) queda en 1, porque sin signo el resultado sería negativo. El desbordamiento (OF) queda en 0, porque con signo es 1, que cabe. En C es `-(long)-1`. La cuenta da 1, que cabe en `long`.
 ## not, 8 bits, con-signo: 249 y 2
@@ -327,15 +327,15 @@
 ## not, 8 bits, con-signo: 128 y 255
   1. Invertir los bits (NOT)
      Cada bit de A cambia: los unos pasan a cero y los ceros, a uno.
-     Queda `0x7F`: 127, con signo o sin él. Las banderas se quedan como estaban.
+     Queda `0x7f`: 127, con signo o sin él. Las banderas se quedan como estaban.
      En C es `~(signed char)-128`. Antes de operar, C convierte `signed char` en `int`. La operación se hace bit a bit sobre `int` y da 127.
-     Queda `0x7F`: 127, con signo o sin él. Las banderas se quedan como estaban. En C es `~(signed char)-128`. Antes de operar, C convierte `signed char` en `int`. La operación se hace bit a bit sobre `int` y da 127.
+     Queda `0x7f`: 127, con signo o sin él. Las banderas se quedan como estaban. En C es `~(signed char)-128`. Antes de operar, C convierte `signed char` en `int`. La operación se hace bit a bit sobre `int` y da 127.
 ## not, 8 bits, sin-signo: 5 y 0
-     Queda `0xFA`: 250 sin signo y −6 con signo. Las banderas se quedan como estaban. En C es `~(unsigned char)5`. Antes de operar, C convierte `unsigned char` en `int`. La operación se hace bit a bit sobre `int` y da −6.
+     Queda `0xfa`: 250 sin signo y −6 con signo. Las banderas se quedan como estaban. En C es `~(unsigned char)5`. Antes de operar, C convierte `unsigned char` en `int`. La operación se hace bit a bit sobre `int` y da −6.
     Invertir los bits: NOT: terminada. Cada bit del resultado se decide sin mirar los de al lado, así que salen todos a la vez.
-    Resultado: 0xFA = 1111 1010. Estos bits valen 250 sin signo y −6 con signo.
+    Resultado: 0xfa = 1111 1010. Estos bits valen 250 sin signo y −6 con signo.
     La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
-    Aguja: 0xFA. Señala la marca 250 sin signo y −6 con signo.
+    Aguja: 0xfa. Señala la marca 250 sin signo y −6 con signo.
     Costura sin signo: no cuenta aquí. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo.
     Costura con signo: no cuenta aquí. En complemento a dos, después de 127 viene −128. Está en el lado contrario de la rueda que la otra.
     Banderas: CF = 0, OF = 0, SF = 0, ZF = 0. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
@@ -345,7 +345,7 @@
     Cero (ZF): 0. NOT no toca esta bandera. Sigue como estaba.
     Lo que dice C: Definida: vale −6 y es un int. `~(unsigned char)5`. Antes de operar, C convierte `unsigned char` en `int`. La operación se hace bit a bit sobre `int` y da −6.
 ## not, 32 bits, sin-signo: 100 y 33
-     Queda `0xFFFF FF9B`: 4 294 967 195 sin signo y −101 con signo. Las banderas se quedan como estaban. En C es `~(unsigned int)100`. La operación se hace bit a bit sobre `unsigned int` y da 4 294 967 195.
+     Queda `0xffff ff9b`: 4 294 967 195 sin signo y −101 con signo. Las banderas se quedan como estaban. En C es `~(unsigned int)100`. La operación se hace bit a bit sobre `unsigned int` y da 4 294 967 195.
 ## not, 64 bits, con-signo: 18446744073709551615 y 1
      Queda `0x0000 0000 0000 0000`: 0, con signo o sin él. Las banderas se quedan como estaban. En C es `~(long)-1`. La operación se hace bit a bit sobre `long` y da 0.
 ## and, 8 bits, con-signo: 249 y 2
@@ -393,13 +393,13 @@
 ## or, 8 bits, con-signo: 249 y 2
   1. O bit a bit (OR)
      En cada columna queda un 1 si alguno de los dos bits es 1.
-     Queda `0xFB`: 251 sin signo y −5 con signo. CF y OF quedan siempre a 0.
+     Queda `0xfb`: 251 sin signo y −5 con signo. CF y OF quedan siempre a 0.
      En C es `(signed char)-7 | (signed char)2`. Antes de operar, C convierte los dos operandos en `int`. La operación se hace bit a bit sobre `int` y da −5.
-     Queda `0xFB`: 251 sin signo y −5 con signo. CF y OF quedan siempre a 0. En C es `(signed char)-7 | (signed char)2`. Antes de operar, C convierte los dos operandos en `int`. La operación se hace bit a bit sobre `int` y da −5.
+     Queda `0xfb`: 251 sin signo y −5 con signo. CF y OF quedan siempre a 0. En C es `(signed char)-7 | (signed char)2`. Antes de operar, C convierte los dos operandos en `int`. La operación se hace bit a bit sobre `int` y da −5.
     O bit a bit: OR: terminada. Cada bit del resultado se decide sin mirar los de al lado, así que salen todos a la vez.
-    Resultado: 0xFB = 1111 1011. Estos bits valen 251 sin signo y −5 con signo.
+    Resultado: 0xfb = 1111 1011. Estos bits valen 251 sin signo y −5 con signo.
     La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
-    Aguja: 0xFB. Señala la marca 251 sin signo y −5 con signo.
+    Aguja: 0xfb. Señala la marca 251 sin signo y −5 con signo.
     Costura sin signo: no cuenta aquí. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo.
     Costura con signo: no cuenta aquí. En complemento a dos, después de 127 viene −128. Está en el lado contrario de la rueda que la otra.
     Banderas: CF = 0, OF = 0, SF = 1, ZF = 0. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
@@ -411,9 +411,9 @@
 ## or, 8 bits, con-signo: 128 y 255
   1. O bit a bit (OR)
      En cada columna queda un 1 si alguno de los dos bits es 1.
-     Queda `0xFF`: 255 sin signo y −1 con signo. CF y OF quedan siempre a 0.
+     Queda `0xff`: 255 sin signo y −1 con signo. CF y OF quedan siempre a 0.
      En C es `(signed char)-128 | (signed char)-1`. Antes de operar, C convierte los dos operandos en `int`. La operación se hace bit a bit sobre `int` y da −1.
-     Queda `0xFF`: 255 sin signo y −1 con signo. CF y OF quedan siempre a 0. En C es `(signed char)-128 | (signed char)-1`. Antes de operar, C convierte los dos operandos en `int`. La operación se hace bit a bit sobre `int` y da −1.
+     Queda `0xff`: 255 sin signo y −1 con signo. CF y OF quedan siempre a 0. En C es `(signed char)-128 | (signed char)-1`. Antes de operar, C convierte los dos operandos en `int`. La operación se hace bit a bit sobre `int` y da −1.
 ## or, 8 bits, sin-signo: 5 y 0
      Queda `0x05`: 5, con signo o sin él. CF y OF quedan siempre a 0. En C es `(unsigned char)5 | (unsigned char)0`. Antes de operar, C convierte los dos operandos en `int`. La operación se hace bit a bit sobre `int` y da 5.
     O bit a bit: OR: terminada. Cada bit del resultado se decide sin mirar los de al lado, así que salen todos a la vez.
@@ -431,17 +431,17 @@
 ## or, 32 bits, sin-signo: 100 y 33
      Queda `0x0000 0065`: 101, con signo o sin él. CF y OF quedan siempre a 0. En C es `(unsigned int)100 | (unsigned int)33`. La operación se hace bit a bit sobre `unsigned int` y da 101.
 ## or, 64 bits, con-signo: 18446744073709551615 y 1
-     Queda `0xFFFF FFFF FFFF FFFF`: 18 446 744 073 709 551 615 sin signo y −1 con signo. CF y OF quedan siempre a 0. En C es `(long)-1 | (long)1`. La operación se hace bit a bit sobre `long` y da −1.
+     Queda `0xffff ffff ffff ffff`: 18 446 744 073 709 551 615 sin signo y −1 con signo. CF y OF quedan siempre a 0. En C es `(long)-1 | (long)1`. La operación se hace bit a bit sobre `long` y da −1.
 ## xor, 8 bits, con-signo: 249 y 2
   1. O exclusivo bit a bit (XOR)
      En cada columna queda un 1 si los dos bits son distintos.
-     Queda `0xFB`: 251 sin signo y −5 con signo. CF y OF quedan siempre a 0.
+     Queda `0xfb`: 251 sin signo y −5 con signo. CF y OF quedan siempre a 0.
      En C es `(signed char)-7 ^ (signed char)2`. Antes de operar, C convierte los dos operandos en `int`. La operación se hace bit a bit sobre `int` y da −5.
-     Queda `0xFB`: 251 sin signo y −5 con signo. CF y OF quedan siempre a 0. En C es `(signed char)-7 ^ (signed char)2`. Antes de operar, C convierte los dos operandos en `int`. La operación se hace bit a bit sobre `int` y da −5.
+     Queda `0xfb`: 251 sin signo y −5 con signo. CF y OF quedan siempre a 0. En C es `(signed char)-7 ^ (signed char)2`. Antes de operar, C convierte los dos operandos en `int`. La operación se hace bit a bit sobre `int` y da −5.
     O exclusivo bit a bit: XOR: terminada. Cada bit del resultado se decide sin mirar los de al lado, así que salen todos a la vez.
-    Resultado: 0xFB = 1111 1011. Estos bits valen 251 sin signo y −5 con signo.
+    Resultado: 0xfb = 1111 1011. Estos bits valen 251 sin signo y −5 con signo.
     La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
-    Aguja: 0xFB. Señala la marca 251 sin signo y −5 con signo.
+    Aguja: 0xfb. Señala la marca 251 sin signo y −5 con signo.
     Costura sin signo: no cuenta aquí. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo.
     Costura con signo: no cuenta aquí. En complemento a dos, después de 127 viene −128. Está en el lado contrario de la rueda que la otra.
     Banderas: CF = 0, OF = 0, SF = 1, ZF = 0. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
@@ -453,9 +453,9 @@
 ## xor, 8 bits, con-signo: 128 y 255
   1. O exclusivo bit a bit (XOR)
      En cada columna queda un 1 si los dos bits son distintos.
-     Queda `0x7F`: 127, con signo o sin él. CF y OF quedan siempre a 0.
+     Queda `0x7f`: 127, con signo o sin él. CF y OF quedan siempre a 0.
      En C es `(signed char)-128 ^ (signed char)-1`. Antes de operar, C convierte los dos operandos en `int`. La operación se hace bit a bit sobre `int` y da 127.
-     Queda `0x7F`: 127, con signo o sin él. CF y OF quedan siempre a 0. En C es `(signed char)-128 ^ (signed char)-1`. Antes de operar, C convierte los dos operandos en `int`. La operación se hace bit a bit sobre `int` y da 127.
+     Queda `0x7f`: 127, con signo o sin él. CF y OF quedan siempre a 0. En C es `(signed char)-128 ^ (signed char)-1`. Antes de operar, C convierte los dos operandos en `int`. La operación se hace bit a bit sobre `int` y da 127.
 ## xor, 8 bits, sin-signo: 5 y 0
      Queda `0x05`: 5, con signo o sin él. CF y OF quedan siempre a 0. En C es `(unsigned char)5 ^ (unsigned char)0`. Antes de operar, C convierte los dos operandos en `int`. La operación se hace bit a bit sobre `int` y da 5.
     O exclusivo bit a bit: XOR: terminada. Cada bit del resultado se decide sin mirar los de al lado, así que salen todos a la vez.
@@ -473,12 +473,12 @@
 ## xor, 32 bits, sin-signo: 100 y 33
      Queda `0x0000 0045`: 69, con signo o sin él. CF y OF quedan siempre a 0. En C es `(unsigned int)100 ^ (unsigned int)33`. La operación se hace bit a bit sobre `unsigned int` y da 69.
 ## xor, 64 bits, con-signo: 18446744073709551615 y 1
-     Queda `0xFFFF FFFF FFFF FFFE`: 18 446 744 073 709 551 614 sin signo y −2 con signo. CF y OF quedan siempre a 0. En C es `(long)-1 ^ (long)1`. La operación se hace bit a bit sobre `long` y da −2.
+     Queda `0xffff ffff ffff fffe`: 18 446 744 073 709 551 614 sin signo y −2 con signo. CF y OF quedan siempre a 0. En C es `(long)-1 ^ (long)1`. La operación se hace bit a bit sobre `long` y da −2.
 ## mul, 8 bits, con-signo: 249 y 2
   1. Saltar la columna 0: ese bit de B es 0
      El bit 0 de B es 0, así que no se suma nada.
   2. Sumar A desplazada 1 posición
-     El bit 1 de B es 1: se suma A desplazada 1 posición, `0x01F2`. Van `0x01F2`.
+     El bit 1 de B es 1: se suma A desplazada 1 posición, `0x01f2`. Van `0x01f2`.
   3. Saltar la columna 2: ese bit de B es 0
      El bit 2 de B es 0, así que no se suma nada.
   4. Saltar la columna 3: ese bit de B es 0
@@ -491,16 +491,16 @@
      El bit 6 de B es 0, así que no se suma nada.
   8. Saltar la columna 7: ese bit de B es 0
      El bit 7 de B es 0, así que no se suma nada.
-     El producto es 498. En la mitad baja queda `0xF2` y en la alta, `0x01`. CF y OF se encienden las dos, porque 498 no cabe en la mitad baja.
+     El producto es 498. En la mitad baja queda `0xf2` y en la alta, `0x01`. CF y OF se encienden las dos, porque 498 no cabe en la mitad baja.
      En C es `(signed char)-7 * (signed char)2`. Antes de operar, C convierte los dos operandos en `int`. La cuenta da −14, que cabe en `int`. Ojo: MUL lee estos bits sin signo y los tipos de C, al revés. No están haciendo la misma cuenta.
-     El producto es 498. En la mitad baja queda `0xF2` y en la alta, `0x01`. CF y OF se encienden las dos, porque 498 no cabe en la mitad baja. En C es `(signed char)-7 * (signed char)2`. Antes de operar, C convierte los dos operandos en `int`. La cuenta da −14, que cabe en `int`. Ojo: MUL lee estos bits sin signo y los tipos de C, al revés. No están haciendo la misma cuenta.
+     El producto es 498. En la mitad baja queda `0xf2` y en la alta, `0x01`. CF y OF se encienden las dos, porque 498 no cabe en la mitad baja. En C es `(signed char)-7 * (signed char)2`. Antes de operar, C convierte los dos operandos en `int`. La cuenta da −14, que cabe en `int`. Ojo: MUL lee estos bits sin signo y los tipos de C, al revés. No están haciendo la misma cuenta.
     Multiplicar sin signo: MUL: terminada. Por cada bit de B que vale 1 se suma una copia de A, desplazada tantas posiciones como ese bit. El procesador suma todas las copias a la vez.
     Copia que entra ahora: ninguna. Ya han entrado todas.
-    Producto: 0x01F2. La suma de las copias que ya han entrado, con 16 bits para que quepa entera.
-    Resultado: 0xF2 = 1111 0010. La mitad baja del producto. Estos bits valen 242 sin signo y −14 con signo.
+    Producto: 0x01f2. La suma de las copias que ya han entrado, con 16 bits para que quepa entera.
+    Resultado: 0xf2 = 1111 0010. La mitad baja del producto. Estos bits valen 242 sin signo y −14 con signo.
     Mitad alta del producto: 0x01 = 0000 0001. Un producto puede necesitar el doble de bits que sus factores. Los que no caben en el resultado van a este otro registro. Vale 1, con signo o sin él.
     La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
-    Aguja: 0xF2. Señala la marca 242 sin signo y −14 con signo. Lleva una vuelta completa, y ese número es la mitad alta del producto.
+    Aguja: 0xf2. Señala la marca 242 sin signo y −14 con signo. Lleva una vuelta completa, y ese número es la mitad alta del producto.
     Costura sin signo: cruzada. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo.
     Costura con signo: no cuenta aquí. En complemento a dos, después de 127 viene −128. Está en el lado contrario de la rueda que la otra.
     Banderas: CF = 1, OF = 1, SF = ?, ZF = ?. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
@@ -519,16 +519,16 @@
   4. Sumar A desplazada 3 posiciones
      El bit 3 de B es 1: se suma A desplazada 3 posiciones, `0x0400`. Van `0x0780`.
   5. Sumar A desplazada 4 posiciones
-     El bit 4 de B es 1: se suma A desplazada 4 posiciones, `0x0800`. Van `0x0F80`.
+     El bit 4 de B es 1: se suma A desplazada 4 posiciones, `0x0800`. Van `0x0f80`.
   6. Sumar A desplazada 5 posiciones
-     El bit 5 de B es 1: se suma A desplazada 5 posiciones, `0x1000`. Van `0x1F80`.
+     El bit 5 de B es 1: se suma A desplazada 5 posiciones, `0x1000`. Van `0x1f80`.
   7. Sumar A desplazada 6 posiciones
-     El bit 6 de B es 1: se suma A desplazada 6 posiciones, `0x2000`. Van `0x3F80`.
+     El bit 6 de B es 1: se suma A desplazada 6 posiciones, `0x2000`. Van `0x3f80`.
   8. Sumar A desplazada 7 posiciones
-     El bit 7 de B es 1: se suma A desplazada 7 posiciones, `0x4000`. Van `0x7F80`.
-     El producto es 32 640. En la mitad baja queda `0x80` y en la alta, `0x7F`. CF y OF se encienden las dos, porque 32 640 no cabe en la mitad baja.
+     El bit 7 de B es 1: se suma A desplazada 7 posiciones, `0x4000`. Van `0x7f80`.
+     El producto es 32 640. En la mitad baja queda `0x80` y en la alta, `0x7f`. CF y OF se encienden las dos, porque 32 640 no cabe en la mitad baja.
      En C es `(signed char)-128 * (signed char)-1`. Antes de operar, C convierte los dos operandos en `int`. La cuenta da 128, que cabe en `int`. Ojo: MUL lee estos bits sin signo y los tipos de C, al revés. No están haciendo la misma cuenta.
-     El producto es 32 640. En la mitad baja queda `0x80` y en la alta, `0x7F`. CF y OF se encienden las dos, porque 32 640 no cabe en la mitad baja. En C es `(signed char)-128 * (signed char)-1`. Antes de operar, C convierte los dos operandos en `int`. La cuenta da 128, que cabe en `int`. Ojo: MUL lee estos bits sin signo y los tipos de C, al revés. No están haciendo la misma cuenta.
+     El producto es 32 640. En la mitad baja queda `0x80` y en la alta, `0x7f`. CF y OF se encienden las dos, porque 32 640 no cabe en la mitad baja. En C es `(signed char)-128 * (signed char)-1`. Antes de operar, C convierte los dos operandos en `int`. La cuenta da 128, que cabe en `int`. Ojo: MUL lee estos bits sin signo y los tipos de C, al revés. No están haciendo la misma cuenta.
 ## mul, 8 bits, sin-signo: 5 y 0
      El producto es 0. En la mitad baja queda `0x00` y en la alta, `0x00`. CF y OF quedan apagadas, porque 0 cabe en la mitad baja. En C es `(unsigned char)5 * (unsigned char)0`. Antes de operar, C convierte los dos operandos en `int`. La cuenta da 0, que cabe en `int`.
     Multiplicar sin signo: MUL: terminada. Por cada bit de B que vale 1 se suma una copia de A, desplazada tantas posiciones como ese bit. El procesador suma todas las copias a la vez.
@@ -547,14 +547,14 @@
     Cero (ZF): sin definir. Después de MUL, el manual de Intel no promete nada sobre esta bandera. Puede valer cualquier cosa.
     Lo que dice C: Definida: vale 0 y es un int. `(unsigned char)5 * (unsigned char)0`. Antes de operar, C convierte los dos operandos en `int`. La cuenta da 0, que cabe en `int`.
 ## mul, 32 bits, sin-signo: 100 y 33
-     El producto es 3300. En la mitad baja queda `0x0000 0CE4` y en la alta, `0x0000 0000`. CF y OF quedan apagadas, porque 3300 cabe en la mitad baja. En C es `(unsigned int)100 * (unsigned int)33`. La cuenta da 3300, que cabe en `unsigned int`.
+     El producto es 3300. En la mitad baja queda `0x0000 0ce4` y en la alta, `0x0000 0000`. CF y OF quedan apagadas, porque 3300 cabe en la mitad baja. En C es `(unsigned int)100 * (unsigned int)33`. La cuenta da 3300, que cabe en `unsigned int`.
 ## mul, 64 bits, con-signo: 18446744073709551615 y 1
-     El producto es 18 446 744 073 709 551 615. En la mitad baja queda `0xFFFF FFFF FFFF FFFF` y en la alta, `0x0000 0000 0000 0000`. CF y OF quedan apagadas, porque 18 446 744 073 709 551 615 cabe en la mitad baja. En C es `(long)-1 * (long)1`. La cuenta da −1, que cabe en `long`. Ojo: MUL lee estos bits sin signo y los tipos de C, al revés. No están haciendo la misma cuenta.
+     El producto es 18 446 744 073 709 551 615. En la mitad baja queda `0xffff ffff ffff ffff` y en la alta, `0x0000 0000 0000 0000`. CF y OF quedan apagadas, porque 18 446 744 073 709 551 615 cabe en la mitad baja. En C es `(long)-1 * (long)1`. La cuenta da −1, que cabe en `long`. Ojo: MUL lee estos bits sin signo y los tipos de C, al revés. No están haciendo la misma cuenta.
 ## imul, 8 bits, con-signo: 249 y 2
   1. Saltar la columna 0: ese bit de B es 0
      El bit 0 de B es 0, así que no se suma nada.
   2. Sumar A desplazada 1 posición
-     El bit 1 de B es 1: se suma A desplazada 1 posición, `0xFFF2`. Van `0xFFF2`.
+     El bit 1 de B es 1: se suma A desplazada 1 posición, `0xfff2`. Van `0xfff2`.
   3. Saltar la columna 2: ese bit de B es 0
      El bit 2 de B es 0, así que no se suma nada.
   4. Saltar la columna 3: ese bit de B es 0
@@ -567,16 +567,16 @@
      El bit 6 de B es 0, así que no se suma nada.
   8. Saltar la columna 7: ese bit de B es 0
      El bit 7 de B es 0, así que no se suma nada.
-     El producto es −14. En la mitad baja queda `0xF2` y en la alta, `0xFF`. CF y OF quedan apagadas, porque −14 cabe en la mitad baja.
+     El producto es −14. En la mitad baja queda `0xf2` y en la alta, `0xff`. CF y OF quedan apagadas, porque −14 cabe en la mitad baja.
      En C es `(signed char)-7 * (signed char)2`. Antes de operar, C convierte los dos operandos en `int`. La cuenta da −14, que cabe en `int`.
-     El producto es −14. En la mitad baja queda `0xF2` y en la alta, `0xFF`. CF y OF quedan apagadas, porque −14 cabe en la mitad baja. En C es `(signed char)-7 * (signed char)2`. Antes de operar, C convierte los dos operandos en `int`. La cuenta da −14, que cabe en `int`.
+     El producto es −14. En la mitad baja queda `0xf2` y en la alta, `0xff`. CF y OF quedan apagadas, porque −14 cabe en la mitad baja. En C es `(signed char)-7 * (signed char)2`. Antes de operar, C convierte los dos operandos en `int`. La cuenta da −14, que cabe en `int`.
     Multiplicar con signo: IMUL: terminada. Por cada bit de B que vale 1 se suma una copia de A, desplazada tantas posiciones como ese bit. El procesador suma todas las copias a la vez.
     Copia que entra ahora: ninguna. Ya han entrado todas.
-    Producto: 0xFFF2. La suma de las copias que ya han entrado, con 16 bits para que quepa entera.
-    Resultado: 0xF2 = 1111 0010. La mitad baja del producto. Estos bits valen 242 sin signo y −14 con signo.
-    Mitad alta del producto: 0xFF = 1111 1111. Un producto puede necesitar el doble de bits que sus factores. Los que no caben en el resultado van a este otro registro. Vale 255 sin signo y −1 con signo.
+    Producto: 0xfff2. La suma de las copias que ya han entrado, con 16 bits para que quepa entera.
+    Resultado: 0xf2 = 1111 0010. La mitad baja del producto. Estos bits valen 242 sin signo y −14 con signo.
+    Mitad alta del producto: 0xff = 1111 1111. Un producto puede necesitar el doble de bits que sus factores. Los que no caben en el resultado van a este otro registro. Vale 255 sin signo y −1 con signo.
     La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
-    Aguja: 0xF2. Señala la marca 242 sin signo y −14 con signo. Ha retrocedido 14 marcas desde el 0, y la mitad alta del producto es −1: la vuelta que está a medias cuenta como entera.
+    Aguja: 0xf2. Señala la marca 242 sin signo y −14 con signo. Ha retrocedido 14 marcas desde el 0, y la mitad alta del producto es −1: la vuelta que está a medias cuenta como entera.
     Costura sin signo: cruzada. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo.
     Costura con signo: sin cruzar. En complemento a dos, después de 127 viene −128. Está en el lado contrario de la rueda que la otra.
     Banderas: CF = 0, OF = 0, SF = ?, ZF = ?. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
@@ -587,21 +587,21 @@
     Lo que dice C: Definida: vale −14 y es un int. `(signed char)-7 * (signed char)2`. Antes de operar, C convierte los dos operandos en `int`. La cuenta da −14, que cabe en `int`.
 ## imul, 8 bits, con-signo: 128 y 255
   1. Sumar A desplazada 0 posiciones
-     El bit 0 de B es 1: se suma A desplazada 0 posiciones, `0xFF80`. Van `0xFF80`.
+     El bit 0 de B es 1: se suma A desplazada 0 posiciones, `0xff80`. Van `0xff80`.
   2. Sumar A desplazada 1 posición
-     El bit 1 de B es 1: se suma A desplazada 1 posición, `0xFF00`. Van `0xFE80`.
+     El bit 1 de B es 1: se suma A desplazada 1 posición, `0xff00`. Van `0xfe80`.
   3. Sumar A desplazada 2 posiciones
-     El bit 2 de B es 1: se suma A desplazada 2 posiciones, `0xFE00`. Van `0xFC80`.
+     El bit 2 de B es 1: se suma A desplazada 2 posiciones, `0xfe00`. Van `0xfc80`.
   4. Sumar A desplazada 3 posiciones
-     El bit 3 de B es 1: se suma A desplazada 3 posiciones, `0xFC00`. Van `0xF880`.
+     El bit 3 de B es 1: se suma A desplazada 3 posiciones, `0xfc00`. Van `0xf880`.
   5. Sumar A desplazada 4 posiciones
-     El bit 4 de B es 1: se suma A desplazada 4 posiciones, `0xF800`. Van `0xF080`.
+     El bit 4 de B es 1: se suma A desplazada 4 posiciones, `0xf800`. Van `0xf080`.
   6. Sumar A desplazada 5 posiciones
-     El bit 5 de B es 1: se suma A desplazada 5 posiciones, `0xF000`. Van `0xE080`.
+     El bit 5 de B es 1: se suma A desplazada 5 posiciones, `0xf000`. Van `0xe080`.
   7. Sumar A desplazada 6 posiciones
-     El bit 6 de B es 1: se suma A desplazada 6 posiciones, `0xE000`. Van `0xC080`.
+     El bit 6 de B es 1: se suma A desplazada 6 posiciones, `0xe000`. Van `0xc080`.
   8. Restar A desplazada 7 posiciones
-     El bit 7 de B es el de signo y pesa −2⁷, así que esta copia de A (`0xC000`) se resta. Van `0x0080`.
+     El bit 7 de B es el de signo y pesa −2⁷, así que esta copia de A (`0xc000`) se resta. Van `0x0080`.
      El producto es 128. En la mitad baja queda `0x80` y en la alta, `0x00`. CF y OF se encienden las dos, porque 128 no cabe en la mitad baja.
      En C es `(signed char)-128 * (signed char)-1`. Antes de operar, C convierte los dos operandos en `int`. La cuenta da 128, que cabe en `int`.
      El producto es 128. En la mitad baja queda `0x80` y en la alta, `0x00`. CF y OF se encienden las dos, porque 128 no cabe en la mitad baja. En C es `(signed char)-128 * (signed char)-1`. Antes de operar, C convierte los dos operandos en `int`. La cuenta da 128, que cabe en `int`.
@@ -623,9 +623,9 @@
     Cero (ZF): sin definir. Después de IMUL, el manual de Intel no promete nada sobre esta bandera. Puede valer cualquier cosa.
     Lo que dice C: Definida: vale 0 y es un int. `(unsigned char)5 * (unsigned char)0`. Antes de operar, C convierte los dos operandos en `int`. La cuenta da 0, que cabe en `int`.
 ## imul, 32 bits, sin-signo: 100 y 33
-     El producto es 3300. En la mitad baja queda `0x0000 0CE4` y en la alta, `0x0000 0000`. CF y OF quedan apagadas, porque 3300 cabe en la mitad baja. En C es `(unsigned int)100 * (unsigned int)33`. La cuenta da 3300, que cabe en `unsigned int`.
+     El producto es 3300. En la mitad baja queda `0x0000 0ce4` y en la alta, `0x0000 0000`. CF y OF quedan apagadas, porque 3300 cabe en la mitad baja. En C es `(unsigned int)100 * (unsigned int)33`. La cuenta da 3300, que cabe en `unsigned int`.
 ## imul, 64 bits, con-signo: 18446744073709551615 y 1
-     El producto es −1. En la mitad baja queda `0xFFFF FFFF FFFF FFFF` y en la alta, `0xFFFF FFFF FFFF FFFF`. CF y OF quedan apagadas, porque −1 cabe en la mitad baja. En C es `(long)-1 * (long)1`. La cuenta da −1, que cabe en `long`.
+     El producto es −1. En la mitad baja queda `0xffff ffff ffff ffff` y en la alta, `0xffff ffff ffff ffff`. CF y OF quedan apagadas, porque −1 cabe en la mitad baja. En C es `(long)-1 * (long)1`. La cuenta da −1, que cabe en `long`.
 ## div, 8 bits, con-signo: 249 y 2
   1. Bajar el bit 7 de A
      Baja el bit 7 de A, que es 1, y el resto pasa a ser 1. El 2 no cabe y el cociente gana un 0.
@@ -650,10 +650,10 @@
     Lo que sobra: 1. Siempre es menor que el divisor. Si no lo fuera, el divisor cabría otra vez.
     Divisor: 2. Se prueba en cada paso, sin su signo.
     Cociente: 124. Gana un bit en cada paso, empezando por el más alto.
-    Resultado: 0x7C = 0111 1100. El cociente. Estos bits valen 124, con signo o sin él.
+    Resultado: 0x7c = 0111 1100. El cociente. Estos bits valen 124, con signo o sin él.
     Resto: 0x01 = 0000 0001. Lo que sobra de la división. El procesador lo calcula a la vez que el cociente y lo deja en otro registro. Vale 1, con signo o sin él.
     La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
-    Aguja: 0x7C. Señala la marca 124, con signo o sin él.
+    Aguja: 0x7c. Señala la marca 124, con signo o sin él.
     Costura sin signo: no cuenta aquí. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo.
     Costura con signo: no cuenta aquí. En complemento a dos, después de 127 viene −128. Está en el lado contrario de la rueda que la otra.
     Banderas: CF = ?, OF = ?, SF = ?, ZF = ?. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
@@ -732,10 +732,10 @@
     Lo que sobra: 1. Siempre es menor que el divisor. Si no lo fuera, el divisor cabría otra vez.
     Divisor: 2. Se prueba en cada paso, sin su signo.
     Cociente: 3. Gana un bit en cada paso, empezando por el más alto.
-    Resultado: 0xFD = 1111 1101. El cociente. Estos bits valen 253 sin signo y −3 con signo.
-    Resto: 0xFF = 1111 1111. Lo que sobra de la división. El procesador lo calcula a la vez que el cociente y lo deja en otro registro. Vale 255 sin signo y −1 con signo.
+    Resultado: 0xfd = 1111 1101. El cociente. Estos bits valen 253 sin signo y −3 con signo.
+    Resto: 0xff = 1111 1111. Lo que sobra de la división. El procesador lo calcula a la vez que el cociente y lo deja en otro registro. Vale 255 sin signo y −1 con signo.
     La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
-    Aguja: 0xFD. Señala la marca 253 sin signo y −3 con signo.
+    Aguja: 0xfd. Señala la marca 253 sin signo y −3 con signo.
     Costura sin signo: no cuenta aquí. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo.
     Costura con signo: no cuenta aquí. En complemento a dos, después de 127 viene −128. Está en el lado contrario de la rueda que la otra.
     Banderas: CF = ?, OF = ?, SF = ?, ZF = ?. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
@@ -795,15 +795,15 @@
      Posición 1 de 2: sale un 1 hacia el acarreo (CF) y por la derecha entra un 0. Queda `1111 0010`.
   2. Mover los bits una posición (2 de 2)
      Posición 2 de 2: sale un 1 hacia el acarreo (CF) y por la derecha entra un 0. Queda `1110 0100`.
-     Queda `0xE4`: 228 sin signo y −28 con signo. CF guarda el último bit que ha salido, un 1. OF solo está definida cuando se mueve una posición.
+     Queda `0xe4`: 228 sin signo y −28 con signo. CF guarda el último bit que ha salido, un 1. OF solo está definida cuando se mueve una posición.
      En C es `(signed char)-7 << (signed char)2`. Antes de operar, C convierte `signed char` en `int`. Desplazar a la izquierda un número negativo es comportamiento indefinido (§6.5.8 ¶4).
-     Queda `0xE4`: 228 sin signo y −28 con signo. CF guarda el último bit que ha salido, un 1. OF solo está definida cuando se mueve una posición. En C es `(signed char)-7 << (signed char)2`. Antes de operar, C convierte `signed char` en `int`. Desplazar a la izquierda un número negativo es comportamiento indefinido (§6.5.8 ¶4).
+     Queda `0xe4`: 228 sin signo y −28 con signo. CF guarda el último bit que ha salido, un 1. OF solo está definida cuando se mueve una posición. En C es `(signed char)-7 << (signed char)2`. Antes de operar, C convierte `signed char` en `int`. Desplazar a la izquierda un número negativo es comportamiento indefinido (§6.5.8 ¶4).
     Desplazar a la izquierda: SHL: terminada. Todos los bits se mueven a la vez y uno se sale por el extremo.
     Bits en movimiento: 1110 0100. Los bits de A según van moviéndose.
     Último bit que ha salido: 1. El bit que se sale por el extremo va a parar a la bandera de acarreo.
-    Resultado: 0xE4 = 1110 0100. Estos bits valen 228 sin signo y −28 con signo.
+    Resultado: 0xe4 = 1110 0100. Estos bits valen 228 sin signo y −28 con signo.
     La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
-    Aguja: 0xE4. Señala la marca 228 sin signo y −28 con signo.
+    Aguja: 0xe4. Señala la marca 228 sin signo y −28 con signo.
     Costura sin signo: no cuenta aquí. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo.
     Costura con signo: no cuenta aquí. En complemento a dos, después de 127 viene −128. Está en el lado contrario de la rueda que la otra.
     Banderas: CF = 1, OF = ?, SF = 1, ZF = 0. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
@@ -855,23 +855,23 @@
     Cero (ZF): 0. Si no se mueve ningún bit, SHL no toca las banderas. Sigue como estaba.
     Lo que dice C: Definida: vale 5 y es un int. `(unsigned char)5 << (unsigned char)0`. Antes de operar, C convierte `unsigned char` en `int`. La cuenta da 5, que cabe en `int`.
 ## shl, 32 bits, sin-signo: 100 y 33
-     Queda `0x0000 00C8`: 200, con signo o sin él. CF guarda el último bit que ha salido, un 0, y OF queda en 0. En C es `(unsigned int)100 << (unsigned int)33`. Solo se puede desplazar entre 0 y 31 posiciones. Con otra cuenta es comportamiento indefinido (§6.5.8 ¶3). Un x86-64 recorta la cuenta a sus bits de abajo, pero C no obliga a los demás procesadores a hacer lo mismo.
+     Queda `0x0000 00c8`: 200, con signo o sin él. CF guarda el último bit que ha salido, un 0, y OF queda en 0. En C es `(unsigned int)100 << (unsigned int)33`. Solo se puede desplazar entre 0 y 31 posiciones. Con otra cuenta es comportamiento indefinido (§6.5.8 ¶3). Un x86-64 recorta la cuenta a sus bits de abajo, pero C no obliga a los demás procesadores a hacer lo mismo.
 ## shl, 64 bits, con-signo: 18446744073709551615 y 1
-     Queda `0xFFFF FFFF FFFF FFFE`: 18 446 744 073 709 551 614 sin signo y −2 con signo. CF guarda el último bit que ha salido, un 1, y OF queda en 0. En C es `(long)-1 << (long)1`. Desplazar a la izquierda un número negativo es comportamiento indefinido (§6.5.8 ¶4).
+     Queda `0xffff ffff ffff fffe`: 18 446 744 073 709 551 614 sin signo y −2 con signo. CF guarda el último bit que ha salido, un 1, y OF queda en 0. En C es `(long)-1 << (long)1`. Desplazar a la izquierda un número negativo es comportamiento indefinido (§6.5.8 ¶4).
 ## shr, 8 bits, con-signo: 249 y 2
   1. Mover los bits una posición (1 de 2)
      Posición 1 de 2: sale un 1 hacia el acarreo (CF) y por la izquierda entra un 0. Queda `0111 1100`.
   2. Mover los bits una posición (2 de 2)
      Posición 2 de 2: sale un 0 hacia el acarreo (CF) y por la izquierda entra un 0. Queda `0011 1110`.
-     Queda `0x3E`: 62, con signo o sin él. CF guarda el último bit que ha salido, un 0. OF solo está definida cuando se mueve una posición.
+     Queda `0x3e`: 62, con signo o sin él. CF guarda el último bit que ha salido, un 0. OF solo está definida cuando se mueve una posición.
      En C es `(signed char)-7 >> (signed char)2`. Antes de operar, C convierte `signed char` en `int`. Qué bits entran al desplazar a la derecha un número negativo lo decide cada compilador (§6.5.8 ¶5). GCC copia el bit de signo y da −2. Ojo: SHR lee estos bits sin signo y los tipos de C, al revés. No están haciendo la misma cuenta.
-     Queda `0x3E`: 62, con signo o sin él. CF guarda el último bit que ha salido, un 0. OF solo está definida cuando se mueve una posición. En C es `(signed char)-7 >> (signed char)2`. Antes de operar, C convierte `signed char` en `int`. Qué bits entran al desplazar a la derecha un número negativo lo decide cada compilador (§6.5.8 ¶5). GCC copia el bit de signo y da −2. Ojo: SHR lee estos bits sin signo y los tipos de C, al revés. No están haciendo la misma cuenta.
+     Queda `0x3e`: 62, con signo o sin él. CF guarda el último bit que ha salido, un 0. OF solo está definida cuando se mueve una posición. En C es `(signed char)-7 >> (signed char)2`. Antes de operar, C convierte `signed char` en `int`. Qué bits entran al desplazar a la derecha un número negativo lo decide cada compilador (§6.5.8 ¶5). GCC copia el bit de signo y da −2. Ojo: SHR lee estos bits sin signo y los tipos de C, al revés. No están haciendo la misma cuenta.
     Desplazar a la derecha metiendo ceros: SHR: terminada. Todos los bits se mueven a la vez y uno se sale por el extremo.
     Bits en movimiento: 0011 1110. Los bits de A según van moviéndose.
     Último bit que ha salido: 0. El bit que se sale por el extremo va a parar a la bandera de acarreo.
-    Resultado: 0x3E = 0011 1110. Estos bits valen 62, con signo o sin él.
+    Resultado: 0x3e = 0011 1110. Estos bits valen 62, con signo o sin él.
     La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
-    Aguja: 0x3E. Señala la marca 62, con signo o sin él.
+    Aguja: 0x3e. Señala la marca 62, con signo o sin él.
     Costura sin signo: no cuenta aquí. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo.
     Costura con signo: no cuenta aquí. En complemento a dos, después de 127 viene −128. Está en el lado contrario de la rueda que la otra.
     Banderas: CF = 0, OF = ?, SF = 0, ZF = 0. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
@@ -925,21 +925,21 @@
 ## shr, 32 bits, sin-signo: 100 y 33
      Queda `0x0000 0032`: 50, con signo o sin él. CF guarda el último bit que ha salido, un 0, y OF queda en 0. En C es `(unsigned int)100 >> (unsigned int)33`. Solo se puede desplazar entre 0 y 31 posiciones. Con otra cuenta es comportamiento indefinido (§6.5.8 ¶3). Un x86-64 recorta la cuenta a sus bits de abajo, pero C no obliga a los demás procesadores a hacer lo mismo.
 ## shr, 64 bits, con-signo: 18446744073709551615 y 1
-     Queda `0x7FFF FFFF FFFF FFFF`: 9 223 372 036 854 775 807, con signo o sin él. CF guarda el último bit que ha salido, un 1, y OF queda en 1. En C es `(long)-1 >> (long)1`. Qué bits entran al desplazar a la derecha un número negativo lo decide cada compilador (§6.5.8 ¶5). GCC copia el bit de signo y da −1. Ojo: SHR lee estos bits sin signo y los tipos de C, al revés. No están haciendo la misma cuenta.
+     Queda `0x7fff ffff ffff ffff`: 9 223 372 036 854 775 807, con signo o sin él. CF guarda el último bit que ha salido, un 1, y OF queda en 1. En C es `(long)-1 >> (long)1`. Qué bits entran al desplazar a la derecha un número negativo lo decide cada compilador (§6.5.8 ¶5). GCC copia el bit de signo y da −1. Ojo: SHR lee estos bits sin signo y los tipos de C, al revés. No están haciendo la misma cuenta.
 ## sar, 8 bits, con-signo: 249 y 2
   1. Mover los bits una posición (1 de 2)
      Posición 1 de 2: sale un 1 hacia el acarreo (CF) y por la izquierda entra una copia del bit de signo. Queda `1111 1100`.
   2. Mover los bits una posición (2 de 2)
      Posición 2 de 2: sale un 0 hacia el acarreo (CF) y por la izquierda entra una copia del bit de signo. Queda `1111 1110`.
-     Queda `0xFE`: 254 sin signo y −2 con signo. CF guarda el último bit que ha salido, un 0. OF solo está definida cuando se mueve una posición.
+     Queda `0xfe`: 254 sin signo y −2 con signo. CF guarda el último bit que ha salido, un 0. OF solo está definida cuando se mueve una posición.
      En C es `(signed char)-7 >> (signed char)2`. Antes de operar, C convierte `signed char` en `int`. Qué bits entran al desplazar a la derecha un número negativo lo decide cada compilador (§6.5.8 ¶5). GCC copia el bit de signo y da −2.
-     Queda `0xFE`: 254 sin signo y −2 con signo. CF guarda el último bit que ha salido, un 0. OF solo está definida cuando se mueve una posición. En C es `(signed char)-7 >> (signed char)2`. Antes de operar, C convierte `signed char` en `int`. Qué bits entran al desplazar a la derecha un número negativo lo decide cada compilador (§6.5.8 ¶5). GCC copia el bit de signo y da −2.
+     Queda `0xfe`: 254 sin signo y −2 con signo. CF guarda el último bit que ha salido, un 0. OF solo está definida cuando se mueve una posición. En C es `(signed char)-7 >> (signed char)2`. Antes de operar, C convierte `signed char` en `int`. Qué bits entran al desplazar a la derecha un número negativo lo decide cada compilador (§6.5.8 ¶5). GCC copia el bit de signo y da −2.
     Desplazar a la derecha copiando el signo: SAR: terminada. Todos los bits se mueven a la vez y uno se sale por el extremo.
     Bits en movimiento: 1111 1110. Los bits de A según van moviéndose.
     Último bit que ha salido: 0. El bit que se sale por el extremo va a parar a la bandera de acarreo.
-    Resultado: 0xFE = 1111 1110. Estos bits valen 254 sin signo y −2 con signo.
+    Resultado: 0xfe = 1111 1110. Estos bits valen 254 sin signo y −2 con signo.
     La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
-    Aguja: 0xFE. Señala la marca 254 sin signo y −2 con signo.
+    Aguja: 0xfe. Señala la marca 254 sin signo y −2 con signo.
     Costura sin signo: no cuenta aquí. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo.
     Costura con signo: no cuenta aquí. En complemento a dos, después de 127 viene −128. Está en el lado contrario de la rueda que la otra.
     Banderas: CF = 0, OF = ?, SF = 1, ZF = 0. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
@@ -973,7 +973,7 @@
      Posición 11 de 31: sale un 1 hacia el acarreo (CF) y por la izquierda entra una copia del bit de signo. Queda `1111 1111`.
   12. Mover los bits una posición (12 de 31)
      Posición 12 de 31: sale un 1 hacia el acarreo (CF) y por la izquierda entra una copia del bit de signo. Queda `1111 1111`.
-     Queda `0xFF`: 255 sin signo y −1 con signo. CF guarda el último bit que ha salido, un 1. OF solo está definida cuando se mueve una posición. En C es `(signed char)-128 >> (signed char)-1`. Antes de operar, C convierte `signed char` en `int`. Solo se puede desplazar entre 0 y 31 posiciones. Con otra cuenta es comportamiento indefinido (§6.5.8 ¶3). Un x86-64 recorta la cuenta a sus bits de abajo, pero C no obliga a los demás procesadores a hacer lo mismo.
+     Queda `0xff`: 255 sin signo y −1 con signo. CF guarda el último bit que ha salido, un 1. OF solo está definida cuando se mueve una posición. En C es `(signed char)-128 >> (signed char)-1`. Antes de operar, C convierte `signed char` en `int`. Solo se puede desplazar entre 0 y 31 posiciones. Con otra cuenta es comportamiento indefinido (§6.5.8 ¶3). Un x86-64 recorta la cuenta a sus bits de abajo, pero C no obliga a los demás procesadores a hacer lo mismo.
 ## sar, 8 bits, sin-signo: 5 y 0
      Queda `0x05`: 5, con signo o sin él. Las banderas se quedan como estaban. En C es `(unsigned char)5 >> (unsigned char)0`. Antes de operar, C convierte `unsigned char` en `int`. Desplazar a la derecha un número que no es negativo está definido y da 5.
     Desplazar a la derecha copiando el signo: SAR: terminada. Todos los bits se mueven a la vez y uno se sale por el extremo.
@@ -993,21 +993,21 @@
 ## sar, 32 bits, sin-signo: 100 y 33
      Queda `0x0000 0032`: 50, con signo o sin él. CF guarda el último bit que ha salido, un 0, y OF queda en 0. En C es `(unsigned int)100 >> (unsigned int)33`. Solo se puede desplazar entre 0 y 31 posiciones. Con otra cuenta es comportamiento indefinido (§6.5.8 ¶3). Un x86-64 recorta la cuenta a sus bits de abajo, pero C no obliga a los demás procesadores a hacer lo mismo.
 ## sar, 64 bits, con-signo: 18446744073709551615 y 1
-     Queda `0xFFFF FFFF FFFF FFFF`: 18 446 744 073 709 551 615 sin signo y −1 con signo. CF guarda el último bit que ha salido, un 1, y OF queda en 0. En C es `(long)-1 >> (long)1`. Qué bits entran al desplazar a la derecha un número negativo lo decide cada compilador (§6.5.8 ¶5). GCC copia el bit de signo y da −1.
+     Queda `0xffff ffff ffff ffff`: 18 446 744 073 709 551 615 sin signo y −1 con signo. CF guarda el último bit que ha salido, un 1, y OF queda en 0. En C es `(long)-1 >> (long)1`. Qué bits entran al desplazar a la derecha un número negativo lo decide cada compilador (§6.5.8 ¶5). GCC copia el bit de signo y da −1.
 ## rol, 8 bits, con-signo: 249 y 2
   1. Mover los bits una posición (1 de 2)
      Posición 1 de 2: sale un 1 y vuelve a entrar por la derecha. Queda `1111 0011`.
   2. Mover los bits una posición (2 de 2)
      Posición 2 de 2: sale un 1 y vuelve a entrar por la derecha. Queda `1110 0111`.
-     Queda `0xE7`: 231 sin signo y −25 con signo. CF guarda el último bit que ha salido, un 1. OF solo está definida cuando se mueve una posición.
+     Queda `0xe7`: 231 sin signo y −25 con signo. CF guarda el último bit que ha salido, un 1. OF solo está definida cuando se mueve una posición.
      En C es `(unsigned char)(a << (n & 7) | a >> (-n & 7))`. C no tiene un operador para rotar. Se escribe con dos desplazamientos de un tipo sin signo. Con 8 bits la cuenta se hace en `int`, así que al final hay que quedarse con los 8 de abajo. Los `& 7` están para que ninguno mueva más bits de los que hay, ni siquiera al rotar cero posiciones. GCC y Clang lo convierten en una sola instrucción.
-     Queda `0xE7`: 231 sin signo y −25 con signo. CF guarda el último bit que ha salido, un 1. OF solo está definida cuando se mueve una posición. En C es `(unsigned char)(a << (n & 7) | a >> (-n & 7))`. C no tiene un operador para rotar. Se escribe con dos desplazamientos de un tipo sin signo. Con 8 bits la cuenta se hace en `int`, así que al final hay que quedarse con los 8 de abajo. Los `& 7` están para que ninguno mueva más bits de los que hay, ni siquiera al rotar cero posiciones. GCC y Clang lo convierten en una sola instrucción.
+     Queda `0xe7`: 231 sin signo y −25 con signo. CF guarda el último bit que ha salido, un 1. OF solo está definida cuando se mueve una posición. En C es `(unsigned char)(a << (n & 7) | a >> (-n & 7))`. C no tiene un operador para rotar. Se escribe con dos desplazamientos de un tipo sin signo. Con 8 bits la cuenta se hace en `int`, así que al final hay que quedarse con los 8 de abajo. Los `& 7` están para que ninguno mueva más bits de los que hay, ni siquiera al rotar cero posiciones. GCC y Clang lo convierten en una sola instrucción.
     Rotar a la izquierda: ROL: terminada. Todos los bits se mueven a la vez y uno se sale por el extremo.
     Bits en movimiento: 1110 0111. Los bits de A según van moviéndose.
     Último bit que ha salido: 1. El bit que se sale por el extremo va a parar a la bandera de acarreo.
-    Resultado: 0xE7 = 1110 0111. Estos bits valen 231 sin signo y −25 con signo.
+    Resultado: 0xe7 = 1110 0111. Estos bits valen 231 sin signo y −25 con signo.
     La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
-    Aguja: 0xE7. Señala la marca 231 sin signo y −25 con signo.
+    Aguja: 0xe7. Señala la marca 231 sin signo y −25 con signo.
     Costura sin signo: no cuenta aquí. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo.
     Costura con signo: no cuenta aquí. En complemento a dos, después de 127 viene −128. Está en el lado contrario de la rueda que la otra.
     Banderas: CF = 1, OF = ?, SF = 0, ZF = 0. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
@@ -1059,23 +1059,23 @@
     Cero (ZF): 0. Si no se mueve ningún bit, ROL no toca las banderas. Sigue como estaba.
     Lo que dice C: C no tiene este operador. `(unsigned char)(a << (n & 7) | a >> (-n & 7))`. C no tiene un operador para rotar. Se escribe con dos desplazamientos de un tipo sin signo. Con 8 bits la cuenta se hace en `int`, así que al final hay que quedarse con los 8 de abajo. Los `& 7` están para que ninguno mueva más bits de los que hay, ni siquiera al rotar cero posiciones. GCC y Clang lo convierten en una sola instrucción.
 ## rol, 32 bits, sin-signo: 100 y 33
-     Queda `0x0000 00C8`: 200, con signo o sin él. CF guarda el último bit que ha salido, un 0, y OF queda en 0. En C es `a << (n & 31) | a >> (-n & 31)`. C no tiene un operador para rotar. Se escribe con dos desplazamientos de un tipo sin signo. Los `& 31` están para que ninguno mueva más bits de los que hay, ni siquiera al rotar cero posiciones. GCC y Clang lo convierten en una sola instrucción.
+     Queda `0x0000 00c8`: 200, con signo o sin él. CF guarda el último bit que ha salido, un 0, y OF queda en 0. En C es `a << (n & 31) | a >> (-n & 31)`. C no tiene un operador para rotar. Se escribe con dos desplazamientos de un tipo sin signo. Los `& 31` están para que ninguno mueva más bits de los que hay, ni siquiera al rotar cero posiciones. GCC y Clang lo convierten en una sola instrucción.
 ## rol, 64 bits, con-signo: 18446744073709551615 y 1
-     Queda `0xFFFF FFFF FFFF FFFF`: 18 446 744 073 709 551 615 sin signo y −1 con signo. CF guarda el último bit que ha salido, un 1, y OF queda en 0. En C es `a << (n & 63) | a >> (-n & 63)`. C no tiene un operador para rotar. Se escribe con dos desplazamientos de un tipo sin signo. Los `& 63` están para que ninguno mueva más bits de los que hay, ni siquiera al rotar cero posiciones. GCC y Clang lo convierten en una sola instrucción.
+     Queda `0xffff ffff ffff ffff`: 18 446 744 073 709 551 615 sin signo y −1 con signo. CF guarda el último bit que ha salido, un 1, y OF queda en 0. En C es `a << (n & 63) | a >> (-n & 63)`. C no tiene un operador para rotar. Se escribe con dos desplazamientos de un tipo sin signo. Los `& 63` están para que ninguno mueva más bits de los que hay, ni siquiera al rotar cero posiciones. GCC y Clang lo convierten en una sola instrucción.
 ## ror, 8 bits, con-signo: 249 y 2
   1. Mover los bits una posición (1 de 2)
      Posición 1 de 2: sale un 1 y vuelve a entrar por la izquierda. Queda `1111 1100`.
   2. Mover los bits una posición (2 de 2)
      Posición 2 de 2: sale un 0 y vuelve a entrar por la izquierda. Queda `0111 1110`.
-     Queda `0x7E`: 126, con signo o sin él. CF guarda el último bit que ha salido, un 0. OF solo está definida cuando se mueve una posición.
+     Queda `0x7e`: 126, con signo o sin él. CF guarda el último bit que ha salido, un 0. OF solo está definida cuando se mueve una posición.
      En C es `(unsigned char)(a >> (n & 7) | a << (-n & 7))`. C no tiene un operador para rotar. Se escribe con dos desplazamientos de un tipo sin signo. Con 8 bits la cuenta se hace en `int`, así que al final hay que quedarse con los 8 de abajo. Los `& 7` están para que ninguno mueva más bits de los que hay, ni siquiera al rotar cero posiciones. GCC y Clang lo convierten en una sola instrucción.
-     Queda `0x7E`: 126, con signo o sin él. CF guarda el último bit que ha salido, un 0. OF solo está definida cuando se mueve una posición. En C es `(unsigned char)(a >> (n & 7) | a << (-n & 7))`. C no tiene un operador para rotar. Se escribe con dos desplazamientos de un tipo sin signo. Con 8 bits la cuenta se hace en `int`, así que al final hay que quedarse con los 8 de abajo. Los `& 7` están para que ninguno mueva más bits de los que hay, ni siquiera al rotar cero posiciones. GCC y Clang lo convierten en una sola instrucción.
+     Queda `0x7e`: 126, con signo o sin él. CF guarda el último bit que ha salido, un 0. OF solo está definida cuando se mueve una posición. En C es `(unsigned char)(a >> (n & 7) | a << (-n & 7))`. C no tiene un operador para rotar. Se escribe con dos desplazamientos de un tipo sin signo. Con 8 bits la cuenta se hace en `int`, así que al final hay que quedarse con los 8 de abajo. Los `& 7` están para que ninguno mueva más bits de los que hay, ni siquiera al rotar cero posiciones. GCC y Clang lo convierten en una sola instrucción.
     Rotar a la derecha: ROR: terminada. Todos los bits se mueven a la vez y uno se sale por el extremo.
     Bits en movimiento: 0111 1110. Los bits de A según van moviéndose.
     Último bit que ha salido: 0. El bit que se sale por el extremo va a parar a la bandera de acarreo.
-    Resultado: 0x7E = 0111 1110. Estos bits valen 126, con signo o sin él.
+    Resultado: 0x7e = 0111 1110. Estos bits valen 126, con signo o sin él.
     La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
-    Aguja: 0x7E. Señala la marca 126, con signo o sin él.
+    Aguja: 0x7e. Señala la marca 126, con signo o sin él.
     Costura sin signo: no cuenta aquí. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo.
     Costura con signo: no cuenta aquí. En complemento a dos, después de 127 viene −128. Está en el lado contrario de la rueda que la otra.
     Banderas: CF = 0, OF = ?, SF = 0, ZF = 0. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
@@ -1129,17 +1129,17 @@
 ## ror, 32 bits, sin-signo: 100 y 33
      Queda `0x0000 0032`: 50, con signo o sin él. CF guarda el último bit que ha salido, un 0, y OF queda en 0. En C es `a >> (n & 31) | a << (-n & 31)`. C no tiene un operador para rotar. Se escribe con dos desplazamientos de un tipo sin signo. Los `& 31` están para que ninguno mueva más bits de los que hay, ni siquiera al rotar cero posiciones. GCC y Clang lo convierten en una sola instrucción.
 ## ror, 64 bits, con-signo: 18446744073709551615 y 1
-     Queda `0xFFFF FFFF FFFF FFFF`: 18 446 744 073 709 551 615 sin signo y −1 con signo. CF guarda el último bit que ha salido, un 1, y OF queda en 0. En C es `a >> (n & 63) | a << (-n & 63)`. C no tiene un operador para rotar. Se escribe con dos desplazamientos de un tipo sin signo. Los `& 63` están para que ninguno mueva más bits de los que hay, ni siquiera al rotar cero posiciones. GCC y Clang lo convierten en una sola instrucción.
+     Queda `0xffff ffff ffff ffff`: 18 446 744 073 709 551 615 sin signo y −1 con signo. CF guarda el último bit que ha salido, un 1, y OF queda en 0. En C es `a >> (n & 63) | a << (-n & 63)`. C no tiene un operador para rotar. Se escribe con dos desplazamientos de un tipo sin signo. Los `& 63` están para que ninguno mueva más bits de los que hay, ni siquiera al rotar cero posiciones. GCC y Clang lo convierten en una sola instrucción.
 ## movsx, 8 bits, con-signo: 249 y 2
   1. Ensanchar copiando el signo (MOVSX)
      Los bits de A se copian abajo, y los nuevos se rellenan con copias de su bit más alto.
-     Queda `0xFFFF FFF9`: 4 294 967 289 sin signo y −7 con signo. Las banderas se quedan como estaban.
+     Queda `0xffff fff9`: 4 294 967 289 sin signo y −7 con signo. Las banderas se quedan como estaban.
      En C es `(int)(signed char)-7`. El valor cabe en `int` y no cambia (§6.3.1.3 ¶1).
-     Queda `0xFFFF FFF9`: 4 294 967 289 sin signo y −7 con signo. Las banderas se quedan como estaban. En C es `(int)(signed char)-7`. El valor cabe en `int` y no cambia (§6.3.1.3 ¶1).
+     Queda `0xffff fff9`: 4 294 967 289 sin signo y −7 con signo. Las banderas se quedan como estaban. En C es `(int)(signed char)-7`. El valor cabe en `int` y no cambia (§6.3.1.3 ¶1).
     Ensanchar copiando el signo: MOVSX: terminada. Cada bit del resultado se decide sin mirar los de al lado, así que salen todos a la vez.
-    Resultado: 0xFFFF FFF9 = 1111 1111 1111 1111 1111 1111 1111 1001. Estos bits valen 4 294 967 289 sin signo y −7 con signo.
+    Resultado: 0xffff fff9 = 1111 1111 1111 1111 1111 1111 1111 1001. Estos bits valen 4 294 967 289 sin signo y −7 con signo.
     La rueda de los números: 2³² marcas. Con 32 bits hay 2³² patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
-    Aguja: 0xFFFF FFF9. Señala la marca 4 294 967 289 sin signo y −7 con signo.
+    Aguja: 0xffff fff9. Señala la marca 4 294 967 289 sin signo y −7 con signo.
     Costura sin signo: no cuenta aquí. Sin signo, después de 4 294 967 295 viene 0. Aquí se rompe el orden de los números sin signo.
     Costura con signo: no cuenta aquí. En complemento a dos, después de 2 147 483 647 viene −2 147 483 648. Está en el lado contrario de la rueda que la otra.
     Banderas: CF = 0, OF = 0, SF = 0, ZF = 0. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
@@ -1151,9 +1151,9 @@
 ## movsx, 8 bits, con-signo: 128 y 255
   1. Ensanchar copiando el signo (MOVSX)
      Los bits de A se copian abajo, y los nuevos se rellenan con copias de su bit más alto.
-     Queda `0xFFFF FF80`: 4 294 967 168 sin signo y −128 con signo. Las banderas se quedan como estaban.
+     Queda `0xffff ff80`: 4 294 967 168 sin signo y −128 con signo. Las banderas se quedan como estaban.
      En C es `(int)(signed char)-128`. El valor cabe en `int` y no cambia (§6.3.1.3 ¶1).
-     Queda `0xFFFF FF80`: 4 294 967 168 sin signo y −128 con signo. Las banderas se quedan como estaban. En C es `(int)(signed char)-128`. El valor cabe en `int` y no cambia (§6.3.1.3 ¶1).
+     Queda `0xffff ff80`: 4 294 967 168 sin signo y −128 con signo. Las banderas se quedan como estaban. En C es `(int)(signed char)-128`. El valor cabe en `int` y no cambia (§6.3.1.3 ¶1).
 ## movsx, 8 bits, sin-signo: 5 y 0
      Queda `0x0000 0005`: 5, con signo o sin él. Las banderas se quedan como estaban. En C es `(unsigned int)(unsigned char)5`. El valor cabe en `unsigned int` y no cambia (§6.3.1.3 ¶1).
     Ensanchar copiando el signo: MOVSX: terminada. Cada bit del resultado se decide sin mirar los de al lado, así que salen todos a la vez.
@@ -1171,17 +1171,17 @@
 ## movsx, 32 bits, sin-signo: 100 y 33
      Queda `0x0000 0000 0000 0064`: 100, con signo o sin él. Las banderas se quedan como estaban. En C es `(unsigned long)(unsigned int)100`. El valor cabe en `unsigned long` y no cambia (§6.3.1.3 ¶1).
 ## movsx, 64 bits, con-signo: 18446744073709551615 y 1
-     Queda `0xFFFF FFFF FFFF FFFF`: 18 446 744 073 709 551 615 sin signo y −1 con signo. CF y OF quedan siempre a 0. En C es `(long)-1 | (long)0`. La operación se hace bit a bit sobre `long` y da −1.
+     Queda `0xffff ffff ffff ffff`: 18 446 744 073 709 551 615 sin signo y −1 con signo. CF y OF quedan siempre a 0. En C es `(long)-1 | (long)0`. La operación se hace bit a bit sobre `long` y da −1.
 ## movzx, 8 bits, con-signo: 249 y 2
   1. Ensanchar metiendo ceros (MOVZX)
      Los bits de A se copian abajo, y los nuevos se rellenan con ceros.
-     Queda `0x0000 00F9`: 249, con signo o sin él. Las banderas se quedan como estaban.
+     Queda `0x0000 00f9`: 249, con signo o sin él. Las banderas se quedan como estaban.
      En C es `(int)(signed char)-7`. El valor cabe en `int` y no cambia (§6.3.1.3 ¶1). Ojo: MOVZX lee estos bits sin signo y los tipos de C, al revés. No están haciendo la misma cuenta.
-     Queda `0x0000 00F9`: 249, con signo o sin él. Las banderas se quedan como estaban. En C es `(int)(signed char)-7`. El valor cabe en `int` y no cambia (§6.3.1.3 ¶1). Ojo: MOVZX lee estos bits sin signo y los tipos de C, al revés. No están haciendo la misma cuenta.
+     Queda `0x0000 00f9`: 249, con signo o sin él. Las banderas se quedan como estaban. En C es `(int)(signed char)-7`. El valor cabe en `int` y no cambia (§6.3.1.3 ¶1). Ojo: MOVZX lee estos bits sin signo y los tipos de C, al revés. No están haciendo la misma cuenta.
     Ensanchar metiendo ceros: MOVZX: terminada. Cada bit del resultado se decide sin mirar los de al lado, así que salen todos a la vez.
-    Resultado: 0x0000 00F9 = 0000 0000 0000 0000 0000 0000 1111 1001. Estos bits valen 249, con signo o sin él.
+    Resultado: 0x0000 00f9 = 0000 0000 0000 0000 0000 0000 1111 1001. Estos bits valen 249, con signo o sin él.
     La rueda de los números: 2³² marcas. Con 32 bits hay 2³² patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
-    Aguja: 0x0000 00F9. Señala la marca 249, con signo o sin él.
+    Aguja: 0x0000 00f9. Señala la marca 249, con signo o sin él.
     Costura sin signo: no cuenta aquí. Sin signo, después de 4 294 967 295 viene 0. Aquí se rompe el orden de los números sin signo.
     Costura con signo: no cuenta aquí. En complemento a dos, después de 2 147 483 647 viene −2 147 483 648. Está en el lado contrario de la rueda que la otra.
     Banderas: CF = 0, OF = 0, SF = 0, ZF = 0. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
@@ -1213,17 +1213,17 @@
 ## movzx, 32 bits, sin-signo: 100 y 33
      Queda `0x0000 0000 0000 0064`: 100, con signo o sin él. Las banderas se quedan como estaban. En C es `(unsigned long)(unsigned int)100`. El valor cabe en `unsigned long` y no cambia (§6.3.1.3 ¶1).
 ## movzx, 64 bits, con-signo: 18446744073709551615 y 1
-     Queda `0xFFFF FFFF FFFF FFFF`: 18 446 744 073 709 551 615 sin signo y −1 con signo. CF y OF quedan siempre a 0. En C es `(long)-1 | (long)0`. La operación se hace bit a bit sobre `long` y da −1.
+     Queda `0xffff ffff ffff ffff`: 18 446 744 073 709 551 615 sin signo y −1 con signo. CF y OF quedan siempre a 0. En C es `(long)-1 | (long)0`. La operación se hace bit a bit sobre `long` y da −1.
 ## truncar, 8 bits, con-signo: 249 y 2
   1. O bit a bit (OR)
      En cada columna queda un 1 si alguno de los dos bits es 1.
-     Queda `0xF9`: 249 sin signo y −7 con signo. CF y OF quedan siempre a 0.
+     Queda `0xf9`: 249 sin signo y −7 con signo. CF y OF quedan siempre a 0.
      En C es `(signed char)-7 | (signed char)0`. Antes de operar, C convierte los dos operandos en `int`. La operación se hace bit a bit sobre `int` y da −7.
-     Queda `0xF9`: 249 sin signo y −7 con signo. CF y OF quedan siempre a 0. En C es `(signed char)-7 | (signed char)0`. Antes de operar, C convierte los dos operandos en `int`. La operación se hace bit a bit sobre `int` y da −7.
+     Queda `0xf9`: 249 sin signo y −7 con signo. CF y OF quedan siempre a 0. En C es `(signed char)-7 | (signed char)0`. Antes de operar, C convierte los dos operandos en `int`. La operación se hace bit a bit sobre `int` y da −7.
     O bit a bit: OR: terminada. Cada bit del resultado se decide sin mirar los de al lado, así que salen todos a la vez.
-    Resultado: 0xF9 = 1111 1001. Estos bits valen 249 sin signo y −7 con signo.
+    Resultado: 0xf9 = 1111 1001. Estos bits valen 249 sin signo y −7 con signo.
     La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
-    Aguja: 0xF9. Señala la marca 249 sin signo y −7 con signo.
+    Aguja: 0xf9. Señala la marca 249 sin signo y −7 con signo.
     Costura sin signo: no cuenta aquí. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo.
     Costura con signo: no cuenta aquí. En complemento a dos, después de 127 viene −128. Está en el lado contrario de la rueda que la otra.
     Banderas: CF = 0, OF = 0, SF = 1, ZF = 0. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
@@ -1255,4 +1255,4 @@
 ## truncar, 32 bits, sin-signo: 100 y 33
      Queda `0x64`: 100, con signo o sin él. Las banderas se quedan como estaban. En C es `(unsigned char)(unsigned int)100`. El valor cabe en `unsigned char` y no cambia (§6.3.1.3 ¶1).
 ## truncar, 64 bits, con-signo: 18446744073709551615 y 1
-     Queda `0xFFFF FFFF`: 4 294 967 295 sin signo y −1 con signo. Las banderas se quedan como estaban. En C es `(int)(long)-1`. El valor cabe en `int` y no cambia (§6.3.1.3 ¶1).
+     Queda `0xffff ffff`: 4 294 967 295 sin signo y −1 con signo. Las banderas se quedan como estaban. En C es `(int)(long)-1`. El valor cabe en `int` y no cambia (§6.3.1.3 ¶1).

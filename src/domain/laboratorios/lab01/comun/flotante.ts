@@ -221,7 +221,7 @@ function magnitudDe(texto: string): Racional | null {
   return racional(BigInt(entera + decimales) * num, den);
 }
 
-/** Entiende `0,1`, `0.1`, `1e-3`, `1/3`, `-0`, `inf`, `NaN` y un patrón como `0x3F80 0000`. */
+/** Entiende `0,1`, `0.1`, `1e-3`, `1/3`, `-0`, `inf`, `NaN` y un patrón como `0x3f80 0000`. */
 export function leerTexto(f: FormatoFlotante, texto: string): Texto | null {
   if (texto.length > LARGO_MAXIMO) return null;
   const limpio = texto.replace(/[\s_]/gu, '').replaceAll('−', '-');
@@ -263,7 +263,7 @@ export function patronDeTexto(f: FormatoFlotante, texto: string, modo: Modo = 'a
  * Vuelven a él los decimales que caen en su mitad del hueco, a un lado y al otro. En una potencia de dos el
  * hueco de abajo es la mitad de ancho, y por eso no basta con redondear el número a menos cifras.
  */
-function cifrasMasCortas(f: FormatoFlotante, magnitud: bigint): { cifras: bigint; exponente: number } {
+export function cifrasMasCortas(f: FormatoFlotante, magnitud: bigint): { cifras: bigint; exponente: number } {
   const { exponente: e, significando } = decodificar(f, magnitud);
   const primero = significando === 1n << BigInt(f.bitsFraccion) && e > f.eMin;
   // Todo en cuartos de hueco, para que las dos mitades sean enteros.

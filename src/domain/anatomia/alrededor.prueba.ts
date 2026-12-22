@@ -107,9 +107,9 @@ describe('de qué lado sale cada uno', () => {
     const a = pieza('a', caja(120, 40, 30, 20));
     const previo = repartir(pieza('a', caja(240, 40, 30, 20)));
     expect(lados(previo)).toEqual({ a: 'derecha' });
-    expect(lados(repartirRotulos([a], DIBUJO, MEDIDAS, previo))).toEqual({ a: 'derecha' });
+    expect(lados(repartirRotulos([a], DIBUJO, MEDIDAS, { previos: previo }))).toEqual({ a: 'derecha' });
     const grande = pieza('grande', caja(280, 0, 10, 100), { alto: 95 });
-    expect(lados(repartirRotulos([grande, a], DIBUJO, MEDIDAS, previo))).toEqual({
+    expect(lados(repartirRotulos([grande, a], DIBUJO, MEDIDAS, { previos: previo }))).toEqual({
       grande: 'derecha',
       a: 'izquierda',
     });
@@ -122,6 +122,14 @@ describe('varios del mismo lado', () => {
     expect(nombres.map(({ id }) => id)).toEqual(['a', 'b']);
     expect(nombres.map(({ linea: [{ y }] }) => y)).toEqual([47, 53]);
     expect(alturas(nombres)).toEqual([43, 57]);
+  });
+
+  it('una pieza grande cede su altura a la pequeña que lleva dentro', () => {
+    const nombres = repartir(pieza('grande', caja(110, 10, 100, 80)), pieza('chica', caja(120, 46, 10, 8)));
+    expect(nombres.map(({ id, linea: [{ y }] }) => [id, y])).toEqual([
+      ['grande', 48],
+      ['chica', 51],
+    ]);
   });
 
   it('el que no tiene a nadie cerca no se mueve por los demás', () => {
@@ -145,8 +153,8 @@ describe('varios del mismo lado', () => {
 
   it('dos piezas en la misma línea no comparten hilo', () => {
     const fila = [0, 1, 2].map((i) => pieza(`p${i}`, caja(110 + i * 20, 40, 15, 2)));
-    // Solo cabe una línea por lado en dos píxeles: la tercera se queda sin nombre.
-    expect(lados(repartir(...fila))).toEqual({ p0: 'izquierda', p2: 'derecha' });
+    // Solo cabe una línea por lado en dos píxeles. Se escriben las dos primeras, que son las que más importan.
+    expect(lados(repartir(...fila))).toEqual({ p0: 'izquierda', p1: 'derecha' });
   });
 
   it('dos líneas de lados distintos no van una encima de otra', () => {
@@ -159,6 +167,45 @@ describe('varios del mismo lado', () => {
       pieza('a', caja(110, 45, 10, 10), ancla(115)),
       pieza('b', caja(280, 45, 10, 10), ancla(285)),
     ];
-    expect(lados(repartirRotulos(cruzados, DIBUJO, MEDIDAS, previo))).toEqual({ a: 'derecha' });
+    expect(lados(repartirRotulos(cruzados, DIBUJO, MEDIDAS, { previos: previo }))).toEqual({ a: 'derecha' });
+  });
+});
+
+describe('con nombres puestos a mano dentro del dibujo', () => {
+  const alLado = (fijo: Caja, ...piezas: readonly PorRotular[]) =>
+    repartirRotulos(piezas, DIBUJO, MEDIDAS, { fijos: [fijo] });
+  const sale = (nombres: readonly NombreAlrededor[]): readonly number[] =>
+    nombres.map(({ linea: [{ y }] }) => y);
+
+  it('la línea sale de su pieza por encima o por debajo del que le estorba, lo que esté más cerca', () => {
+    const alta = pieza('a', caja(140, 20, 30, 60));
+    expect(sale(repartir(alta))).toEqual([50]);
+    expect(sale(alLado(caja(104, 42, 20, 10), alta))).toEqual([55]);
+    expect(sale(alLado(caja(104, 48, 20, 10), alta))).toEqual([45]);
+  });
+
+  it('si la tapa entera, sale por el otro lado', () => {
+    const baja = pieza('a', caja(140, 40, 30, 10));
+    expect(lados(alLado(caja(104, 30, 20, 30), baja))).toEqual({ a: 'derecha' });
+  });
+
+  it('si la tapa por los dos lados, se queda sin nombre', () => {
+    const baja = pieza('a', caja(140, 40, 30, 10));
+    const muros = { fijos: [caja(104, 30, 20, 30), caja(200, 30, 20, 30)] };
+    expect(repartirRotulos([baja], DIBUJO, MEDIDAS, muros)).toEqual([]);
+  });
+
+  it('el que no está entre la pieza y el borde no estorba', () => {
+    const baja = pieza('a', caja(120, 40, 30, 20));
+    expect(sale(alLado(caja(150, 40, 40, 20), baja))).toEqual([50]);
+    expect(sale(alLado(caja(80, 40, 20, 20), baja))).toEqual([50]);
+  });
+
+  it('una línea que va justo por el borde de su aire vale', () => {
+    const conAncla = (y: number) => pieza('a', caja(120, 40, 30, 20), { ancla: { x: 125, y } });
+    expect(lados(alLado(caja(104, 53, 10, 10), conAncla(50)))).toEqual({ a: 'izquierda' });
+    expect(lados(alLado(caja(104, 52, 10, 10), conAncla(50)))).toEqual({ a: 'derecha' });
+    expect(lados(alLado(caja(104, 37, 10, 10), conAncla(50)))).toEqual({ a: 'izquierda' });
+    expect(lados(alLado(caja(104, 38, 10, 10), conAncla(50)))).toEqual({ a: 'derecha' });
   });
 });

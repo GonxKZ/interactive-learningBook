@@ -90,6 +90,20 @@ describe('leyes de los nombres alrededor', () => {
 
   test.prop([piezas])('si nada se mueve, repartir otra vez deja cada nombre en su sitio', (lista) => {
     const nombres = repartirRotulos(lista, DIBUJO, MEDIDAS);
-    expect(repartirRotulos(lista, DIBUJO, MEDIDAS, nombres)).toEqual(nombres);
+    expect(repartirRotulos(lista, DIBUJO, MEDIDAS, { previos: nombres })).toEqual(nombres);
   });
+
+  test.prop([piezas, fc.array(caja, { maxLength: 4 })])(
+    'ninguna línea pasa por un nombre fijo',
+    (lista, fijos) => {
+      for (const { linea } of repartirRotulos(lista, DIBUJO, MEDIDAS, { fijos })) {
+        const [punta, borde] = linea;
+        const [desde, hasta] = [Math.min(punta.x, borde.x), Math.max(punta.x, borde.x)];
+        for (const { x, y, ancho, alto } of fijos) {
+          const enMedio = x < hasta && desde < x + ancho;
+          expect(enMedio && y < borde.y && borde.y < y + alto).toBe(false);
+        }
+      }
+    },
+  );
 });

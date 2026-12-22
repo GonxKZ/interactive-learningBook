@@ -2255,8 +2255,8 @@ const structsPorDentro = planificar({
   hiperaristas: ['he-compilation-lowering-linking-and-abi'],
   laboratorios: ['lab04'],
   laminas: ['lam-struct-en-bytes'],
-  instrumentos: ['ins-ordenar-campos', 'ins-campos-de-bits'],
-  rayosx: ['rx-24-16-y-10-bytes'],
+  instrumentos: ['ins-campos-de-bits', 'ins-leida-en-otra-maquina'],
+  rayosx: ['rx-tres-tamanos-de-struct'],
   terminos: ['relleno', 'campo-de-bits', 'union', 'miembro-de-array-flexible'],
   fuentes: [
     '04-especificacion-2024-wg14-c23-n3220',
@@ -3679,14 +3679,26 @@ export const escenasDelVolumen2: readonly EscenaDeLaboratorio[] = [
   {
     capitulo: 'structs-por-dentro',
     laboratorio: 'lab04',
-    escena: 'relleno-por-alineacion',
+    escena: 'struct/los-huecos',
     queEnsena: 'De dónde sale cada byte de relleno de una struct.',
   },
   {
     capitulo: 'structs-por-dentro',
     laboratorio: 'lab04',
-    escena: 'reordenar-campos',
+    escena: 'struct/mayor-a-menor',
     queEnsena: 'Mover los campos de una struct y ver al momento cuánto relleno se ahorra.',
+  },
+  {
+    capitulo: 'structs-por-dentro',
+    laboratorio: 'lab04',
+    escena: 'struct/un-millon-de-estas',
+    queEnsena: 'Cuántas líneas de caché hay que traer para recorrer un millón de structs, según su orden.',
+  },
+  {
+    capitulo: 'structs-por-dentro',
+    laboratorio: 'lab04',
+    escena: 'struct/la-union',
+    queEnsena: 'Los miembros de una unión en el mismo sitio, y de quién es su tamaño y su alineación.',
   },
   {
     capitulo: 'pedir-y-devolver-memoria',

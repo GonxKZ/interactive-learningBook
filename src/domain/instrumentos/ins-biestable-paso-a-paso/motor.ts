@@ -151,6 +151,9 @@ const nombreDe = (punto: string): string => {
   return dentro === undefined ? nombre : `${nombre} del ${LATCHES[caja] ?? caja}`;
 };
 
+/** «de» delante de un nombre, que con «el» se junta en «del». */
+const deQuien = (nombre: string): string => (nombre.startsWith('el ') ? `d${nombre}` : `de ${nombre}`);
+
 const mayuscula = (texto: string): string => texto.charAt(0).toUpperCase() + texto.slice(1);
 
 const enLista = (partes: readonly string[]): string =>
@@ -222,7 +225,7 @@ function examinarPunto(estado: Estado, id: string, red: readonly Nand[]): PiezaV
     relaciones: miran.map(({ salida }): RelacionViva => ({
       tipo: 'alimenta',
       hacia: salida,
-      explicacion: `Es una de las entradas de ${nombreDe(salida)}.`,
+      explicacion: `Es una de las entradas ${deQuien(nombreDe(salida))}.`,
     })),
   };
 }

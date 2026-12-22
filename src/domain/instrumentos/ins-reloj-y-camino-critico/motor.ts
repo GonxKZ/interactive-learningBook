@@ -289,10 +289,11 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
   },
   reducir: (estado, { tipo }) => avanzar(estado, tipo === 'paso' ? 1 : quedanHastaElFlanco(estado)),
   siguiente: (estado) => (haAcabado(estado) ? null : { tipo: 'paso' }),
-  describir: ({ tipo }, estado) =>
-    tipo === 'paso'
-      ? 'Pasa el tiempo de una puerta'
-      : `Pasan ${quedanHastaElFlanco(estado)} pasos, hasta el flanco`,
+  describir: ({ tipo }, estado) => {
+    if (tipo === 'paso') return 'Pasa el tiempo de una puerta';
+    const quedan = quedanHastaElFlanco(estado);
+    return quedan === 1 ? 'Pasa 1 paso, hasta el flanco' : `Pasan ${quedan} pasos, hasta el flanco`;
+  },
   reloj: { momento: ({ paso }) => paso, describir: (momento) => `paso ${momento}` },
   narrar: (suceso) => {
     if (suceso.tipo === 'lista-acabada')

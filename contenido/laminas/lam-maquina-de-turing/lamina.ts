@@ -235,7 +235,7 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'estado',
-          texto: 'La cinta está en blanco, la cabeza sobre la primera casilla y la letra es b.',
+          texto: 'La cinta está en blanco, la cabeza sobre la primera casilla, la 0, y la letra es b.',
         },
         { pieza: 'tabla/b', texto: 'Paso 1. Escribe un 0, va a la derecha y pasa a c.' },
         { pieza: 'tabla/c', texto: 'Paso 2. No escribe nada, va a la derecha y pasa a e.' },

@@ -2,7 +2,7 @@
 /** Todas las fórmulas del libro, por orden alfabético, cada una con cómo se lee. */
 import { direccionDe } from '#aplicacion/direcciones.ts';
 import Documento from '#ui/armazon/Documento.astro';
-import volumenesCss from '#ui/armazon/volumenes.css?inline';
+import Libro from '#ui/armazon/Libro.astro';
 import { abrirLibro } from '#ui/composicion/libro.ts';
 import { Marcado } from '#ui/texto/Marcado.tsx';
 import { dibujarSuelta } from '#ui/editorial/ecuacion/formula.ts';
@@ -11,27 +11,29 @@ import '#ui/estilo/formulas.css';
 const ecuaciones = [...(await abrirLibro()).contenido.ecuaciones.values()].sort((una, otra) =>
   una.titulo.localeCompare(otra.titulo, 'es'),
 );
+const paginaDe = (id: string): string => direccionDe(`ecuacion:${id}`, import.meta.env.BASE_URL);
 ---
 
-<Documento
-  titulo="Fórmulas"
-  descripcion="Las fórmulas del libro, con cómo se lee cada una."
-  estilos={[volumenesCss]}
->
-  <main id="texto" class="hoja" tabindex="-1">
+<Documento titulo="Fórmulas" descripcion="Las fórmulas del libro, con cómo se lee cada una.">
+  <Libro
+    leido={1}
+    cabeceras={['Estratos', 'Fórmulas']}
+    siguiente={ecuaciones[0] === undefined ? null : paginaDe(ecuaciones[0].id)}
+  >
     <header class="portadilla">
       <h1>Fórmulas</h1>
-      <p class="resumen">
+      <p class="portadilla__pregunta">
         En la página de cada una, los símbolos llevan su nombre escrito al lado. Se tira de cualquiera y se ve
         qué le pasa al resultado.
       </p>
     </header>
-    <ol class="entradas">
-      {ecuaciones.map((ecuacion) => (
-        <li class="entrada">
+    <ol class="temario">
+      {ecuaciones.map((ecuacion, lugar) => (
+        <li>
+          <p class="temario__numero">{lugar + 1}</p>
           <div>
             <h2>
-              <a href={direccionDe(`ecuacion:${ecuacion.id}`, import.meta.env.BASE_URL)}>
+              <a href={paginaDe(ecuacion.id)}>
                 <Marcado texto={ecuacion.titulo} />
               </a>
             </h2>
@@ -43,12 +45,13 @@ const ecuaciones = [...(await abrirLibro()).contenido.ecuaciones.values()].sort(
         </li>
       ))}
     </ol>
-  </main>
+  </Libro>
 </Documento>
 
 <style>
   .formula {
-    margin-block: var(--e4);
+    margin-block: calc(var(--renglon) / 2);
+    font-size: 0.92em;
     text-align: start;
   }
 

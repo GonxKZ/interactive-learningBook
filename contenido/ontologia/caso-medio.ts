@@ -10,7 +10,7 @@ export default definirTermino({
   definicion:
     'Promedio de lo que cuestan todas las entradas de un mismo tamaño, contando cada una tantas veces como se espera que aparezca.',
   frontera:
-    'Sin decir cómo se reparten las entradas no significa nada. La media de buscar en mil casillas es 500,5 si se pide cada una igual de a menudo, y unas 95 si nueve de cada diez veces se pide una de las cien primeras.',
+    'Sin decir cómo se reparten las entradas no significa nada. La media de buscar en mil casillas es 500,5 si se pide cada una igual de a menudo, y unas 100 si nueve de cada diez veces se pide una de las cien primeras.',
   falsosAmigos: [
     {
       palabra: 'caso normal',

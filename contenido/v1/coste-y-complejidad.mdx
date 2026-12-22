@@ -81,7 +81,7 @@ A cambio se pierden dos cosas. No sabemos cuánto dura un paso, y hemos dado por
 
 <Desarrolla tema="potencias-y-logaritmos" />
 
-Cuenta la leyenda que Sissa, el inventor del ajedrez, pidió a su rey un grano de arroz por la primera casilla del tablero, dos por la segunda, cuatro por la tercera, y así, doblando, hasta la 64. El rey dijo que sí en el acto. Eran 18 446 744 073 709 551 615 granos, 2⁶⁴ menos uno <F id="dpv-2006-ch08" en="p. 248" />.
+Dobla una hoja de papel por la mitad y quedan dos capas. Dóblala otra vez y son cuatro, y otra más y son ocho. Pon que la hoja tiene una décima de milímetro de grueso. Con diez dobleces, si el papel los aguantara, saldría un taco de 1024 capas y diez centímetros. Con veinte tendría 105 metros de alto, y con treinta, 107 kilómetros.
 
 Lo que sale al doblar una y otra vez a partir de 1 son las <Define id="potencia-de-dos">potencias de dos</Define>. Se escribe 2ᵏ, y `k` dice cuántas veces has doblado. Merece la pena saberse cuatro:
 
@@ -92,7 +92,7 @@ Lo que sale al doblar una y otra vez a partir de 1 son las <Define id="potencia-
 | 30 | 2³⁰ = 1 073 741 824 | mil millones |
 | 40 | 2⁴⁰ = 1 099 511 627 776 | un billón |
 
-Doblar diez veces añade tres ceros. Con eso se calcula de cabeza lo del ajedrez. Sesenta doblajes son un trillón, y los cuatro que faltan lo multiplican por 16.
+Doblar diez veces añade tres ceros, y con eso se calcula de cabeza cualquier otra. 2⁶⁴, que saldrá mucho en este libro, son sesenta veces y cuatro más. Las sesenta dan un trillón, y las cuatro lo multiplican por 16.
 
 El camino de vuelta es partir por la mitad. Parte 1 048 576 en dos, luego una de las mitades en dos, y sigue. A la vigésima vez te queda 1. Ese número de veces es el <Define id="logaritmo">logaritmo</Define> en base 2 de `n`, y se escribe `log₂ n`. Si `n` no es una potencia de dos, sale con decimales. El de 1000 es 9,97, porque a 1000 le falta poco para ser 2¹⁰.
 
@@ -176,13 +176,13 @@ En la línea 34, `a + mitad` es la dirección del elemento que está `mitad` lug
   </Respuesta>
 </Predice>
 
-En la salida, cada fila tiene el doble de números que la de arriba. Mira qué hace cada columna al bajar. Con la lista ya ordenada, la inserción se dobla. Con la lista al revés se multiplica por cuatro, porque `n²` es la superficie de un cuadrado de lado `n`, y un cuadrado con el doble de lado tiene cuatro veces más superficie. La mezcla se multiplica por algo más de dos. Lo que cada columna hace al doblar `n` es su <Define id="orden-de-crecimiento">orden de crecimiento</Define>, y sirve para reconocerlo en cualquier tabla:
+En la salida, cada fila tiene el doble de números que la de arriba. Mira qué hace cada columna al bajar. Con la lista ya ordenada, la inserción se dobla. Con la lista al revés se multiplica por cuatro, porque `n²` es la superficie de un cuadrado de lado `n`, y un cuadrado con el doble de lado tiene cuatro veces más superficie. La mezcla se multiplica por algo más de dos, y ese algo va encogiendo de fila en fila. Lo que cada columna hace al doblar `n` es su <Define id="orden-de-crecimiento">orden de crecimiento</Define>, y sirve para reconocerlo en cualquier tabla:
 
 | Al doblar `n`, los pasos… | Orden de crecimiento | De dónde suele salir |
 | --- | --- | --- |
 | suben una cantidad fija | `log n` | cada paso descarta la mitad |
 | se doblan | `n` | se mira cada elemento un número fijo de veces |
-| se multiplican por algo más de dos | `n log n` | se parte por la mitad y se recorre todo en cada piso |
+| se multiplican por algo más de dos, cada vez un poco menos | `n log n` | se parte por la mitad y se recorre todo en cada piso |
 | se multiplican por cuatro | `n²` | se compara cada elemento con todos los demás |
 | se elevan al cuadrado, más o menos | `2ⁿ` | cada elemento nuevo dobla las posibilidades |
 
@@ -206,7 +206,9 @@ La tentación es pensar que eso se arregla con un ordenador mejor.
   </Respuesta>
 </Predice>
 
-Con la máquina nueva, un algoritmo de `n` pasos resuelve problemas mil veces mayores, y uno de `n²`, 32 veces mayores. El exponencial gana diez elementos. Clifford Shaffer echa la misma cuenta para una máquina diez veces más rápida, y al exponencial le salen tres más <F id="shaffer-2013-dsa-cpp-3ed" en="§3.3" />. En cambio, si te quedas con la máquina vieja y cambias el algoritmo de `n²` por uno de `n log n`, pasas de 1,9 millones de elementos a casi cien mil millones.
+Diez elementos es todo lo que gana el exponencial. Los otros se llevan más, y cada uno a su manera. El de `n` llega mil veces más lejos y el de `n²`, 32, porque 32 por 32 son mil y pico. Clifford Shaffer trae una tabla como esta para una máquina diez veces más rápida, y en la suya el exponencial avanza tres <F id="shaffer-2013-dsa-cpp-3ed" en="§3.3" />.
+
+Compáralo con lo que pasó con `fib(40)`. Los 331 millones de llamadas se quedaron en 39 sumas sin cambiar de ordenador.
 
 <Lamina id="lam-curvas-de-crecimiento" />
 
@@ -226,7 +228,7 @@ $$
 f(n) \le c \cdot g(n)
 $$
 
-La definición es la de Dasgupta, Papadimitriou y Vazirani <F id="dpv-2006-ch00" en="p. 15" />. En otros libros basta con que se cumpla a partir de cierto `n`, y así se usa aquí. En nuestro caso `f(n)` es `n(n − 1)/2`, `g(n)` es `n²`, y con `c` igual a un medio se cumple para cualquier `n`. Queda demostrado que la inserción es O(n²).
+La definición es la de Dasgupta, Papadimitriou y Vazirani <F id="dpv-2006-ch00" en="p. 15" />. En otros libros basta con que se cumpla a partir de cierto `n`, y así se usa aquí. En nuestro caso `f(n)` es `n(n − 1)/2`, `g(n)` es `n²`, y con `c` igual a un medio se cumple para cualquier `n`. Falta ver que ninguna otra lista cuesta más que la que viene al revés. La carta que ocupa el lugar `i` se compara como mucho una vez con cada una de las que tiene delante, y al revés se compara con todas. Queda demostrado que la inserción es O(n²).
 
 O es un tope por arriba, como decir «no tardará más de una hora». Igual que ese plazo, puede ser verdad y quedarse muy lejos de lo que pase. La inserción también es O(n³), y también es O(2ⁿ), y saberlo no sirve de mucho. Quien oye que un algoritmo es O(n²) solo sabe que no crecerá más deprisa que eso.
 
@@ -234,24 +236,24 @@ El tope por abajo se escribe Ω, la letra griega omega. `f = Ω(g)` quiere decir
 
 De la definición salen tres reglas que ahorran casi todas las cuentas <F id="dpv-2006-ch00" en="p. 17" />:
 
-1. Un número que multiplica se quita. `14n²` es Θ(n²).
-2. En una suma se queda el que más crece. `n² + 500n` es Θ(n²), aunque hasta `n` igual a 500 mande el otro.
-3. Cualquier potencia de `n` acaba ganando a cualquier logaritmo, y cualquier exponencial, como 1,1ⁿ, a cualquier potencia de `n`.
+1. En una suma se queda el que más crece. Las comparaciones de la inserción son `n²/2 − n/2`, y lo segundo sobra.
+2. Un número que multiplica se quita. Por eso `n²/2` es Θ(n²), y por eso daba igual contar las llamadas de `fib` que contar todo lo que hace cada una.
+3. Cualquier potencia de `n` acaba ganando a cualquier logaritmo, y cualquier exponencial con la base mayor que uno, a cualquier potencia. Hasta 1,1ⁿ pasa a `n¹⁰`, aunque para verlo haya que llegar a `n` igual a 686.
 
 O(1) también existe. Es lo que cuesta algo que no depende de `n`, como leer un elemento de un array.
 
-Al quitar los números que multiplican se pierde algo, y conviene verlo una vez.
+Al quitar todo eso se pierde algo, y conviene verlo una vez con cartas en la mano. Con una baraja española de 40 hay otra manera de ordenar. Le guardas en la mesa un hueco a cada carta, dejas cada una de las tuyas en el suyo y, al final, recorres los 40 huecos recogiendo las que haya. Son `n + 40` pasos, que es Θ(n).
 
-<Predice id="cinco-elementos" pregunta="Un algoritmo hace `2n + 20` pasos y otro, `n²`. ¿Cuál hace menos cuando `n` es 5?">
-  <Opcion>El de `2n + 20`, porque es O(n)</Opcion>
-  <Opcion correcta>El de `n²`</Opcion>
-  <Opcion>Los dos igual</Opcion>
+<Predice id="ocho-cartas" pregunta="Te dan ocho cartas, puestas al revés. ¿Con cuál de las dos maneras haces menos pasos?">
+  <Opcion>Con la de los huecos, porque es Θ(n)</Opcion>
+  <Opcion correcta>Con la inserción</Opcion>
+  <Opcion>Con las dos igual</Opcion>
   <Respuesta>
-  Son 30 pasos contra 25. Con `n` igual a 6 ya son 32 contra 36, y a partir de ahí gana siempre el primero <F id="dpv-2006-ch00" en="p. 16" />.
+  La inserción hace 8 · 7 / 2, que son 28 comparaciones, y la otra, 48 pasos. Con diez cartas son 45 contra 50, y con once, 55 contra 51. A partir de ahí gana siempre la de los huecos.
   </Respuesta>
 </Predice>
 
-«O(n) es más rápido que O(n²)» es verdad cuando `n` es bastante grande, y la notación no dice cuánto es bastante.
+Un algoritmo de Θ(n) pasos acaba ganando a uno de Θ(n²) cuando `n` es bastante grande, y la notación no dice cuánto es bastante. Con O no se puede decir ni eso. Partir por la mitad es O(log n), así que también es O(n²), y le gana a mirar los números de uno en uno, que es O(n).
 
 ## La misma lista, tres costes
 
@@ -259,20 +261,22 @@ Al quitar los números que multiplican se pierde algo, y conviene verlo una vez.
 
 En la tabla de las ordenaciones había tres columnas para el mismo algoritmo y la misma `n`. Con 32 000 números, la inserción hacía 31 999 comparaciones si ya estaban en orden, 256 millones si venían al azar y 512 si venían al revés. Decir «la inserción cuesta tanto» no basta. Hay que decir con qué entrada.
 
-Con algo más pequeño se ve mejor. Esta función busca un número mirando las casillas de una en una:
+De todas las listas de tamaño `n`, la que más cuesta es el <Define id="caso-peor">peor caso</Define>. Para la inserción es la que viene al revés. Es el que se da cuando no se dice otra cosa, porque vale como promesa: venga la lista como venga, con 32 000 números no pasará de 512 millones. La lista en orden es el mejor caso, y solo importa si sabes que te va a tocar. A veces pasa. Si estaba ordenada y solo han cambiado de sitio dos o tres números, volver a ordenarla son Θ(n) comparaciones.
+
+La columna de en medio es de otra clase. Una lista barajada es una entre muchísimas, y lo que se quiere saber es el promedio de todas. A eso se le llama <Define id="caso-medio">caso medio</Define>, y antes de calcularlo hay que decidir cada cuánto sale cada entrada. Aquí hemos dado por hecho que cualquier orden es igual de probable.
+
+Con una función más corta se ve lo que pesa esa decisión. Esta mira casillas de una en una hasta que da con `x`, o hasta que se acaban:
 
 <Codigo ejemplo="coste-y-complejidad/buscar" archivo="buscar.c" region="mirar" />
 
-Si está en la primera, mira una. Si está en la última, o si no está, las mira todas. La entrada que más pasos cuesta entre todas las de tamaño `n` es el <Define id="caso-peor">peor caso</Define>, y es el que se da cuando no se dice otra cosa, porque vale como promesa. Venga lo que venga, no hará más pasos. El mejor caso casi nunca interesa, porque no suele tocarte.
+Si la lista tiene mil números y se pide cada uno igual de a menudo, la media es la de los números del 1 al 1000, que es 500,5. Si una de cada diez veces se pide uno que no está, esas búsquedas miran las mil casillas y la media sube a unas 550.
 
-Queda lo que pasa normalmente. El <Define id="caso-medio">caso medio</Define> es el promedio de lo que cuestan todas las entradas posibles. Con mil casillas, el promedio de los números del 1 al 1000 es 500,5. Esa cuenta da por hecho algo sin decirlo, que se busca cada número igual de a menudo.
-
-<Predice id="con-favoritos" pregunta="La misma función y los mismos mil números, pero nueve de cada diez veces se busca uno de los cien primeros. ¿Cuántas casillas mira de media?">
+<Predice id="con-favoritos" pregunta="La misma función y los mismos mil números, pero nueve de cada diez veces se busca uno de los cien primeros, y la otra, uno de los novecientos que quedan. ¿Cuántas casillas mira de media?">
   <Opcion>500,5, porque el algoritmo es el mismo</Opcion>
   <Opcion>Unas 250</Opcion>
-  <Opcion correcta>Unas 95</Opcion>
+  <Opcion correcta>Unas 100</Opcion>
   <Respuesta>
-  Nueve de cada diez búsquedas miran 50,5 de media, y la otra, 500,5. Con esas proporciones, 0,9 · 50,5 + 0,1 · 500,5 da 95,5. Este programa ha hecho un millón de búsquedas de cada clase:
+  Nueve de cada diez búsquedas miran 50,5 casillas de media. La otra mira entre 101 y 1000, que son 550,5 de media. Con esas proporciones, 0,9 · 50,5 + 0,1 · 550,5 da 100,5. Este programa ha hecho un millón de búsquedas de cada clase:
 
   <Salida ejemplo="coste-y-complejidad/buscar" paso="contar" />
   </Respuesta>
@@ -280,7 +284,7 @@ Queda lo que pasa normalmente. El <Define id="caso-medio">caso medio</Define> es
 
 El caso medio es de un algoritmo y de una manera de repartir las entradas. Sin saber cómo se reparten no se puede calcular <F id="shaffer-2013-dsa-cpp-3ed" en="§3.2, p. 62" />, así que cuando alguien te dé uno sin decir qué ha supuesto, pregúntaselo.
 
-O y el peor caso se confunden a menudo, y son dos cosas. El caso dice de qué entradas hablas. O, Ω y Θ dicen cómo crece la cuenta que sale con ellas. La inserción es Θ(n²) en el peor caso y Θ(n) en el mejor. Compara las dos entradas en esta escena:
+O y el peor caso se confunden a menudo, y son dos cosas. El caso dice de qué entradas hablas. O, Ω y Θ dicen cómo crece la cuenta que sale con ellas. La inserción es Θ(n²) en el peor caso y Θ(n) en el mejor. En el caso medio, con la lista barajada, hace la mitad de comparaciones que en el peor, y sigue siendo Θ(n²). Compara las dos entradas en esta escena:
 
 <Instrumento id="ins-contador-de-pasos" escena="en-orden-o-al-reves" />
 
@@ -290,17 +294,15 @@ O y el peor caso se confunden a menudo, y son dos cosas. El caso dice de qué en
 
 Llevas un rato contando pasos y no hemos dicho en qué máquina. Toda cuenta tiene una detrás, aunque sea imaginaria, que dice qué operaciones hay y cuánto cuesta cada una. Ese acuerdo es un <Define id="modelo-de-coste">modelo de coste</Define>, y el que has usado sin saberlo se llama modelo RAM.
 
-Es un ordenador muy sencillo. Tiene una memoria sin final, dividida en celdas numeradas, y en cada celda hay un número entero. El programa es una lista de instrucciones pequeñas, como sumar lo que hay en dos celdas y guardarlo en otra, o seguir por otra línea si una celda vale 0. Cada instrucción cuesta una unidad de tiempo, y leer la celda 3 cuesta lo mismo que leer la 3 millones <F id="erickson-algorithms-2019" en="p. 384, nota 6" />. Las siglas son de *random-access machine*, y lo de *random access* quiere decir justo eso, que se llega a cualquier celda igual de deprisa.
+Fíjate en una vuelta de la función que mira casillas. Compara `i` con `n`, lee un número de la lista, lo compara con `x` y suma uno a `i`. Son cuatro cosas, y al contar casillas has apuntado una. En el modelo RAM las cuatro cuestan lo mismo, un paso, y leer cuesta un paso esté donde esté el número <F id="erickson-algorithms-2019" en="p. 384, nota 6" />. La memoria de esta máquina no se acaba nunca y está dividida en celdas con número, y a la 3 se llega igual de deprisa que a la 3 millones. De eso habla su nombre, *random-access machine*, una máquina en la que se puede ir a cualquier sitio directamente.
 
-Con otra máquina salen otras cuentas. En una <T id="maquina-de-turing">máquina de Turing</T>, para ir de la casilla 3 a la 3 millones hay que pasar por todas las que hay en medio. Aun así, el salto de una a otra tiene un límite. Lo que un algoritmo hace en `T(n)` pasos en la RAM se puede hacer en O(T(n)⁴) en una máquina de Turing de una sola cinta <F id="erickson-algorithms-2019" en="p. 384" />. Uno de `n²` pasos pasaría a ser, como mucho, de `n⁸`, que es muchísimo peor y sigue sin ser `2ⁿ`. Entre las potencias de `n` y las exponenciales hay una frontera que no se cruza por cambiar de máquina, y dentro de poco hará falta.
-
-El modelo RAM supone dos cosas que en un ordenador no son verdad del todo. Una es que en una celda cabe el número que haga falta. La otra, que todas las celdas están igual de cerca.
+Tal como lo has usado hasta ahora, el modelo RAM supone dos cosas que en un ordenador no son verdad del todo. Una es que en una celda cabe el número que haga falta. La otra, que todas las celdas están igual de cerca.
 
 ## Cuando un número no cabe en una celda
 
 <Desarrolla tema="palabra-ram" />
 
-`fib(200)` tiene 42 cifras. Si en una celda cupiera cualquier número, sumar dos de mil cifras costaría un paso, igual que sumar 2 y 3, y ese ordenador no existe. Así que se pone un tope. En cada celda hay un número de `w` cifras binarias, y `w` es fijo. A lo que cabe en una celda se le llama <T id="palabra" adelanto="el tamaño de número con el que un procesador trabaja de una vez, que en este ordenador son 64 cifras binarias">palabra</T>, y al modelo con ese tope, <Define id="palabra-ram">palabra-RAM</Define>.
+`fib(200)` tiene 42 cifras. Si en una celda cupiera cualquier número, sumar dos de mil cifras costaría un paso, igual que sumar 2 y 3, y ese ordenador no existe. Así que se pone un tope. En cada celda hay un número de `w` cifras binarias, y `w` no cambia durante la cuenta. Tiene que ser bastante grande para que en una celda quepa también el número de cualquier otra, porque si no habría celdas a las que no se podría ir. A lo que cabe en una celda se le llama <T id="palabra" adelanto="el tamaño de número con el que un procesador trabaja de una vez, que en este ordenador son 64 cifras binarias">palabra</T>, y al modelo con ese tope, <Define id="palabra-ram">palabra-RAM</Define>.
 
 Un número más largo ocupa varias celdas, y sumar dos de ellos es hacer la suma de la escuela, de derecha a izquierda y llevándose una cuando toca. Este programa calcula los números de Fibonacci así, con nueve cifras decimales en cada celda:
 
@@ -322,6 +324,10 @@ Antes dijimos que la versión de la tabla daba `n − 1` pasos. Contando celdas 
 Con la multiplicación es peor. Al multiplicar como en la escuela, cada cifra de un número se encuentra con cada cifra del otro, así que dos números de `n` cifras cuestan del orden de `n²` <F id="dpv-2006-ch01" en="p. 24" />.
 
 Aquí hay una trampa en la que cae mucha gente. ¿Qué tamaño tiene la entrada de `fib(80000)`? Lo que se le da al programa es el número 80 000, que son cinco cifras. Cuando la entrada es un número, su tamaño son sus cifras y no lo que vale. Un algoritmo que da `n` pasos para el número `n` parece lineal, y al añadirle una cifra a la entrada tarda diez veces más.
+
+El tope hace falta para algo más, que es poder cambiar de máquina sin que la cuenta pierda su sentido. En una <T id="maquina-de-turing">máquina de Turing</T>, para ir de la casilla 3 a la 3 millones hay que pasar por todas las que hay en medio. Aun así, el salto de una a otra tiene un límite. Lo que un algoritmo hace en `T(n)` pasos con celdas de `w` cifras se puede hacer en O(T(n)⁴) en una máquina de Turing de una sola cinta <F id="erickson-algorithms-2019" en="p. 384 y nota 6" />. Uno de `n²` pasos pasaría a ser, como mucho, de `n⁸`, que es muchísimo peor y sigue sin ser `2ⁿ`.
+
+Con celdas sin tope no habría ese límite. Empieza por 2 y multiplícalo por sí mismo, haz lo mismo con lo que salga y sigue así hasta veinte veces. Son veinte pasos. Cada uno dobla las cifras, y al final queda un número de 1 048 577 cifras binarias que la máquina de Turing tendría que escribir una a una. Con el tope puesto, entre las potencias de `n` y las exponenciales hay una frontera que no se cruza por pasar de una de estas máquinas a la otra, y dentro de poco hará falta.
 
 ## Los mismos números en otro orden
 
@@ -355,7 +361,7 @@ La cuenta de pasos estaba bien hecha. Lo que pasa es que en el modelo no hay nin
 
 Si lo que cuesta es ir a buscar los datos, contemos los viajes. Alok Aggarwal y Jeffrey Vitter propusieron en 1988 el <Define id="modelo-de-memoria-externa">modelo de memoria externa</Define>, que tiene dos memorias en lugar de una <F id="mit-6851-lec7" en="p. 1 y 2" />. En la de cerca caben `M` datos. En la de lejos cabe todo, y ahí están los `N` datos del problema. De una a otra se va en bloques de `B` datos seguidos, y lo único que se cuenta es cuántos bloques se mueven. Trabajar con lo que ya está cerca sale gratis. (Este *bloque* no tiene que ver con las llaves de C. Es solo un trozo de memoria de tamaño fijo.)
 
-Recorrer `N` datos en orden es fácil de contar. El primer viaje trae el primer dato y los `B − 1` que van detrás, y no hay que volver a salir hasta gastarlos. Salen `N/B` viajes, redondeando hacia arriba <F id="slotin-2022-alg-08_external_memory_model" en="«Cache-Aware Model»" />.
+Recorrer `N` datos en orden es fácil de contar. Supón que la lista empieza donde empieza un bloque. El primer viaje trae el primer dato y los `B − 1` que van detrás, y no hay que volver a salir hasta gastarlos. Salen `N/B` viajes, redondeando hacia arriba <F id="slotin-2022-alg-08_external_memory_model" en="«Cache-Aware Model»" />. Si empieza a mitad de un bloque, puede hacer falta uno más.
 
 <Ecuacion id="ec-viajes-de-un-recorrido" />
 
@@ -392,7 +398,7 @@ Hay muchos problemas así, en los que comprobar es fácil y encontrar parece que
   <Opcion>Que no tiene solución, como el de la parada</Opcion>
   <Opcion correcta>Que una solución propuesta se comprueba en tiempo polinómico, y nada más</Opcion>
   <Respuesta>
-  Las siglas vienen de *nondeterministic polynomial time*, por una máquina imaginaria que adivinara la solución y luego la comprobase <F id="dpv-2006-ch08" en="p. 258 y 259" />. No quieren decir «no polinómico». Ordenar una lista está en NP, porque ver si está ordenada es fácil, y está también en P. Y todos los problemas de NP se pueden resolver, aunque sea probando todas las soluciones. El de la parada, no.
+  Las siglas vienen de *nondeterministic polynomial time*, por una máquina imaginaria que adivinara la solución y luego la comprobase <F id="dpv-2006-ch08" en="p. 258 y 259" />. No quieren decir «no polinómico». Ordenar una lista está en NP, porque es fácil ver si está en orden y si tiene los mismos números que la de partida, y está también en P. Y todos los problemas de NP se pueden resolver, aunque sea probando todas las soluciones. El de la parada, no.
   </Respuesta>
 </Predice>
 
@@ -408,18 +414,20 @@ Que un problema sea NP-completo tampoco lo hace intocable. Habla del peor caso y
 
 Con lo que ya sabes puedes tirar un algoritmo a la basura sin ejecutarlo. Elegir entre dos que han quedado es otra cosa, porque la notación deja fuera el número que multiplica, lo que pasa con entradas pequeñas y dónde están los datos. Vuelve a las dos maneras de buscar en una lista ordenada, mirar de una en una y partir por la mitad.
 
-<Predice id="lista-de-ocho" pregunta="La lista tiene ocho números. ¿Qué es más rápido en esta máquina?">
+<Predice id="lista-de-ocho" pregunta="La lista tiene ocho números y el que buscas está, cada vez en un sitio. ¿Qué es más rápido en esta máquina?">
   <Opcion>Partir por la mitad, porque `log n` es menos que `n`</Opcion>
   <Opcion correcta>Mirar de una en una</Opcion>
   <Opcion>Tardan lo mismo</Opcion>
   <Respuesta>
   <Salida ejemplo="coste-y-complejidad/cruce" paso="medir" />
 
-  Hasta 16 gana mirar de una en una, y a partir de 32 pierde, cada vez por más. Partir por la mitad hace menos pasos, pero en cada uno hay que calcular el medio y decidir hacia qué lado se sigue. Con tan pocos números, ese trabajo de más no llega a compensar <F id="shaffer-2013-dsa-cpp-3ed" en="§3.5" />.
+  Con ocho números, 9,1 nanosegundos contra 14,2. Hasta 16 gana mirar de una en una, y a partir de 32 pierde, cada vez por más. Partir por la mitad hace menos pasos, pero en cada uno hay que calcular el medio y decidir hacia qué lado se sigue. Con tan pocos números, ese trabajo de más no llega a compensar <F id="shaffer-2013-dsa-cpp-3ed" en="§3.5" />.
   </Respuesta>
 </Predice>
 
-El cruce está entre 16 y 32 en este ordenador, con este compilador y con números de 4 bytes. En otro estará en otra parte. Con la O no se puede saber. Hay que medirlo, y medir bien tiene su técnica y su capítulo, <C id="medir">Medir de verdad</C>.
+El programa solo pide números que están. Si pidiera uno que falta, mirar de una en una tendría que recorrer la lista entera, casi el doble de casillas que de media cuando está. La otra manera ni se enteraría, porque la que hemos medido no se para al dar con el número y sigue partiendo hasta el final. Con esas búsquedas el cruce tiene que llegar antes de 32. Lo que antes cambiaba la cuenta de pasos cambia aquí quién gana.
+
+Todo esto es en este ordenador, con este compilador y con números de 4 bytes. En otro, el cruce estará en otra parte. Con la O no se puede saber. Hay que medirlo, y medir bien tiene su técnica y su capítulo, <C id="medir">Medir de verdad</C>.
 
 Lo que cuesta de verdad un paso es el asunto de casi todo lo que viene ahora. Se verá de qué está hecha una suma en <C id="sumar-con-puertas">De la puerta a la suma</C>, por qué varias instrucciones pueden ir a la vez en <C id="segmentacion">La cadena de montaje</C> y cuánto se tarda en ir a por un dato en <C id="jerarquia-de-caches">Cachés de verdad</C>.
 
@@ -499,7 +507,7 @@ Que haya dos `for` uno dentro de otro no quiere decir `n²`. D también tiene do
 
 <Ejercicio id="memoria-para-ir-por-columnas" titulo="Cuánta memoria hace falta para ir por columnas" tipo="instrumento">
 
-La tabla de esta escena tiene 16 filas y 16 columnas, y los bloques son de 4 números. Por filas cuesta 64 viajes. Por columnas, con la memoria que trae puesta, cuesta 256. Sin tocar `B`, encuentra la memoria más pequeña con la que las dos cuestan lo mismo, y explica por qué es esa.
+La tabla de esta escena tiene 16 filas y 16 columnas, y los bloques son de 4 números. Por filas cuesta 64 viajes. Por columnas, con la memoria que trae puesta, cuesta 256. Cuando no cabe un bloque más, esta memoria olvida el que lleva más tiempo sin usarse. Sin tocar `B`, encuentra la memoria más pequeña con la que las dos cuestan lo mismo, y explica por qué es esa.
 
 <Instrumento id="ins-memoria-externa" escena="cuanta-memoria-hace-falta" />
 
@@ -513,7 +521,7 @@ Al empezar la segunda columna vuelves a la fila 0. ¿Qué bloque te haría falta
 
 Hacen falta `M` = 64 números, que son 16 bloques, uno por fila. Al bajar por la primera columna se trae un bloque de cada fila, y cada uno lleva los cuatro primeros números de la suya. Si caben los 16, las tres columnas siguientes salen gratis. Son 16 viajes cada cuatro columnas y 64 en total, los mismos que por filas.
 
-Quitar un solo bloque lo estropea todo. Con 15, cuando llegas a la fila 15 hay que tirar el bloque más antiguo, que es el de la fila 0, justo el que va a hacer falta para empezar la columna siguiente. Y al traerlo de nuevo se tira el de la fila 1. Siempre se acaba de tirar el que toca, y vuelven a ser 256 viajes.
+Con esta manera de olvidar, quitar un solo bloque lo estropea todo. Con 15, cuando llegas a la fila 15 hay que tirar el que lleva más tiempo sin usarse, que es el de la fila 0, justo el que va a hacer falta para empezar la columna siguiente. Y al traerlo de nuevo se tira el de la fila 1. Siempre se acaba de tirar el que toca, y vuelven a ser 256 viajes. En el modelo, quien escribe el algoritmo puede elegir qué bloque se va. Si con 15 se tira siempre el que más va a tardar en hacer falta, bastan 76 viajes.
 
 El error habitual es buscar una memoria en la que quepa la tabla entera. Basta con una cuarta parte.
 
@@ -545,7 +553,7 @@ Ordenar por mezcla es O(n log n) y la pasada de después, O(n). En una suma se q
 
 <Salida ejemplo="coste-y-complejidad/repetidos" paso="contar" />
 
-Con 32 000 números son 512 millones contra menos de medio millón. A cambio, la segunda función deja la lista en otro orden, y si quien la llama lo necesita como estaba hay que ordenar una copia. Eso es memoria, que también se puede contar con O. Aquí serían otros `n` números.
+Con 32 000 números son 512 millones contra menos de medio millón. A cambio, la segunda función deja la lista en otro orden, y si quien la llama lo necesita como estaba hay que ordenar una copia. Eso es memoria, que también se puede contar con O. La copia ocupa otros `n` números, y la mezcla ya necesitaba un segundo array de ese tamaño para juntar las mitades.
 
 </Solucion>
 
@@ -565,9 +573,11 @@ Dos partículas que están lejos no pueden chocar en esta imagen. ¿Cómo evitas
 
 Son 10 000 · 9999 / 2, casi 50 millones de parejas por imagen y 3000 millones por segundo. A mil millones de pasos por segundo, y aunque cada pareja costara uno, no llega.
 
-Una idea que funciona es dividir la caja en casillas cuadradas, tan anchas como la distancia máxima a la que dos partículas se tocan. En cada imagen se apunta en qué casilla está cada una, que son `n` pasos. Luego cada partícula se compara solo con las de su casilla y las ocho de alrededor. Si en cada casilla hay unas `k`, son unas `9 · k · n` comparaciones. Con dos partículas por casilla salen 180 000 por imagen y menos de once millones por segundo.
+Una idea que funciona es dividir la caja en casillas cuadradas, tan anchas como la distancia máxima a la que dos partículas se tocan. En cada imagen se apunta en qué casilla está cada una, que son `n` pasos. Luego cada partícula se compara solo con las de su casilla y las ocho de alrededor. Si en cada casilla hay unas `k`, son unas `9 · k · n` comparaciones. Con una por casilla, que ya es una caja bastante llena, salen 90 000 por imagen y 5,4 millones por segundo.
 
-Fíjate en lo que se ha supuesto, que están repartidas. Es un caso medio, y tiene su reparto. Si todas se amontonan en una esquina, caen en la misma casilla y se vuelve a comparar cada una con todas. El peor caso sigue siendo Θ(n²). En una caja con partículas que rebotan es difícil que pase. Con partículas que se atraen pasará seguro, y habría que buscar otra cosa.
+Fíjate en lo que se ha supuesto, que `k` es pequeño. Si las partículas son todas iguales y no se meten unas en otras, lo es siempre. El ancho de la casilla es la distancia a la que dos se tocan, y ninguna pareja puede tener los centros más cerca que eso. En un cuadrado de ese lado caben cuatro como mucho, uno en cada esquina. Aunque se amontonen todas en un rincón, el coste es Θ(n).
+
+Deja de servir cuando los tamaños son muy distintos. Una partícula de radio 50 entre otras de radio 0,5 obliga a hacer casillas de 50,5 de ancho, y en cada una caben más de dos mil de las pequeñas. Si se juntan, las 10 000 pueden estar en las nueve casillas que mira cada una, y se vuelve a comparar cada una con todas. El peor caso depende de qué entradas pueden darse de verdad, y para saberlo hay que conocer lo que se simula. Una salida es tratar las grandes aparte.
 
 </Solucion>
 

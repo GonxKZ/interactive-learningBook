@@ -29,6 +29,7 @@ export const mesaDeLaMemoriaExterna: Mesa<Configuracion, Estado, Accion, Suceso>
     representa: [
       'Que los datos viajan en bloques, y que leer lo que ya está cerca sale gratis.',
       'Que la tabla se guarda fila detrás de fila, como la guarda C.',
+      'Una memoria cercana que, cuando está llena, olvida el bloque que lleva más tiempo sin usarse. El modelo deja elegir cuál se va, y con otra regla salen otras cuentas.',
       'Cuántos viajes cuesta cada recorrido, contados uno a uno.',
     ],
     omite: [

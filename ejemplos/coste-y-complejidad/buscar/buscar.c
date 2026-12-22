@@ -34,14 +34,14 @@ int main(void) {
   long ninguna = 0;
   for (int b = 0; b < BUSQUEDAS; b++) {
     todas_igual += casillas_miradas(lista, N, azar(N));
-    int x = azar(10) < 9 ? azar(100) : azar(N);
+    int x = azar(10) < 9 ? azar(100) : 100 + azar(N - 100);
     casi_siempre_las_primeras += casillas_miradas(lista, N, x);
     ninguna += casillas_miradas(lista, N, -1);
   }
   printf("casillas miradas de media, con %d numeros\n", N);
-  printf("  se piden todos por igual:             %6.1f\n", (double)todas_igual / BUSQUEDAS);
-  printf("  casi siempre uno de los 100 primeros: %6.1f\n",
+  printf("  se piden todos por igual:                %6.1f\n", (double)todas_igual / BUSQUEDAS);
+  printf("  nueve de cada diez, de los 100 primeros: %6.1f\n",
          (double)casi_siempre_las_primeras / BUSQUEDAS);
-  printf("  se pide uno que no esta:              %6.1f\n", (double)ninguna / BUSQUEDAS);
+  printf("  se pide uno que no esta:                 %6.1f\n", (double)ninguna / BUSQUEDAS);
   return 0;
 }

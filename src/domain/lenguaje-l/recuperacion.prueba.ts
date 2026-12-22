@@ -222,7 +222,22 @@ describe('cada error está donde se ha escrito mal', () => {
     ['sea a = 1 +\n\n\n', ['1:12 falta-expresion']],
     ['sea a =\n\nsea b = 1;', ['1:8 falta-expresion']],
     ['sea\n\n', ['1:4 inesperado']],
-    ['fn f(a: Ent,\n b\n\n) {}', ['2:3 inesperado']],
+    ['fn f(a: Ent,\n b\n\n) {}', ['2:2 falta-tipo']],
+    // En `Num x, y` el tipo es de los dos, y deja de serlo en cuanto uno trae el suyo.
+    [
+      'estructura P {\n  double x, y;\n  int z;\n};',
+      ['2:3 tipo-delante', '2:14 punto-y-coma-por-coma', '4:2 sobra-punto-y-coma'],
+    ],
+    ['estructura P { Num x, y: Ent, z }', ['1:16 tipo-delante', '1:31 falta-tipo']],
+    ['estructura P { x; y }', ['1:16 falta-tipo', '1:17 punto-y-coma-por-coma']],
+    ['fn f(a; b) { a; }', ['1:6 falta-tipo', '1:7 punto-y-coma-por-coma']],
+    ['sea p = P { x: 1; y; };', ['1:17 punto-y-coma-por-coma', '1:19 falta-valor-del-campo']],
+    // El `=` que hay donde va la llave se dice una vez, abra algo después o no.
+    ['fn f() = 1;\nsea b = ;', ['1:8 inesperado', '2:9 falta-expresion']],
+    ['fn f() = {\n  sea a = ;\n}', ['1:8 inesperado', '2:11 falta-expresion']],
+    // Una llave doblada no abre nada. Si tiene su cierre, es un bloque suelto.
+    ['sea f = fn() { {\n  sea a = ;\n};', ['1:16 llave-de-mas', '2:11 falta-expresion']],
+    ['fn f() { { sea a = ; } }', ['1:10 bloque-suelto', '1:20 falta-expresion']],
   ])('%s', (fuente, errores) => {
     expect(erroresDe(fuente)).toEqual(errores);
   });

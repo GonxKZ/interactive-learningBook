@@ -336,12 +336,6 @@ Pon `=` antes de `1`.
 Una función se declara así: `fn doble(n: Ent) -> Ent { devuelve 2 * n; }`.
 Escribe `(` al final.
 
-(inesperado) Error de sintaxis en la línea 1, columna 7. Aquí va `:` y hay `)`.
-1 | fn f(a) {}
-          ^
-Una función se declara así: `fn doble(n: Ent) -> Ent { devuelve 2 * n; }`.
-Pon `:` antes de `)`.
-
 (inesperado) Error de sintaxis en la línea 1, columna 14. Aquí va `,` o `)` y hay `2`.
 1 | fn f() { f(1 2); }
                  ^
@@ -1008,6 +1002,31 @@ Escribe el `si` que falta. Si está más arriba, quita lo que hay entre los dos.
 En L las llaves van detrás de un `si`, de un `sino`, de un `para` o de la cabecera de una función.
 Quita las dos llaves y deja lo de dentro. Si algún nombre se repite, cámbialo.
 
+(llave-de-mas) Error de sintaxis en la línea 1, columna 10. Aquí sobra una `{`.
+1 | fn f() { {
+             ^
+No abre el bloque de nadie, y en el programa hay más `{` que `}`.
+Bórrala.
+[Quitar `{`]
+
+(falta-tipo) Error de sintaxis en la línea 1, columna 6. A `a` le falta el tipo.
+1 | fn f(a) {}
+         ^
+En una variable lo pone L por ti. En los campos y en los parámetros hay que escribirlo siempre.
+Escribe `a: Num`, o el tipo que le toque.
+
+(falta-tipo) Error de sintaxis en la línea 1, columna 16. A `x` y `z` les falta el tipo.
+1 | estructura P { x, y: Num, z }
+                   ^
+En una variable lo pone L por ti. En los campos y en los parámetros hay que escribirlo siempre.
+Escribe `x: Num`, o el tipo que le toque, y lo mismo en los demás.
+
+(falta-valor-del-campo) Error de sintaxis en la línea 3, columna 13. Falta el valor del campo `a`.
+3 | sea p = P { a };
+                ^
+Aquí cada campo lleva su nombre, `:` y su valor, aunque el valor sea una variable con el mismo nombre.
+Escribe `a: …` con lo que tiene que valer.
+
 (punto-y-coma-por-coma) Error de sintaxis en la línea 1, columna 22. Aquí va `,` y hay `;`.
 1 | estructura P { x: Num; y: fn(Ent) -> Ent; }
                          ^
@@ -1035,6 +1054,13 @@ Escribe `a: Ent`, y los demás igual.
 Cada campo y cada parámetro se escriben con su nombre, `:` y su tipo.
 Escribe `x: Num`.
 [Escribir `x: Num`]
+
+(tipo-delante) Error de sintaxis en la línea 1, columna 16. En L el tipo va detrás del nombre.
+1 | estructura P { double x, y, int z }
+                   ^^^^^^^^
+Cada campo y cada parámetro se escriben con su nombre, `:` y su tipo.
+Escribe `x: Num`, y los demás igual.
+[Cambiar los 3]
 
 (tipo-delante) Error de sintaxis en la línea 1, columna 10. En L el tipo va detrás del nombre.
 1 | fn f() { const int x = 5; }

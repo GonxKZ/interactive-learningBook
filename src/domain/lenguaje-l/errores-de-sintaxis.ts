@@ -1,5 +1,14 @@
 /** Los errores del analizador sintáctico. */
-import { cambiar, codigo, errorEn, insertarDetras, rodear, type Arreglo, type ErrorDeL } from './errores.ts';
+import {
+  cambiar,
+  codigo,
+  enumerar,
+  errorEn,
+  insertarDetras,
+  rodear,
+  type Arreglo,
+  type ErrorDeL,
+} from './errores.ts';
 import { decirFicha, type Ficha } from './fichas.ts';
 import { decirPosicion, PRINCIPIO, tramoVacio, unirTramos, type Tramo } from './posicion.ts';
 
@@ -412,6 +421,17 @@ export const sinoSinSi = (ficha: Ficha): ErrorDeL =>
     tramo: ficha.tramo,
   });
 
+/** `fn f() { {`: una llave escrita dos veces. */
+export const llaveDeMas = (llave: Tramo): ErrorDeL =>
+  error({
+    codigo: 'llave-de-mas',
+    mensaje: 'Aquí sobra una `{`.',
+    motivo: 'No abre el bloque de nadie, y en el programa hay más `{` que `}`.',
+    sugerencia: 'Bórrala.',
+    tramo: llave,
+    arreglo: cambiar(llave, '', 'Quitar `{`'),
+  });
+
 export const bloqueSinNada = (llave: Tramo): ErrorDeL =>
   error({
     codigo: 'bloque-suelto',
@@ -443,6 +463,32 @@ export const bloqueConDosPuntos = (tramo: Tramo, que: 'sobra' | 'cambia' | 'falt
       'faltan-las-dos': null,
     }[que],
   });
+
+/** `P { x: 1.0, y }`: en Rust y en JavaScript basta con el nombre si hay una variable que se llama igual. */
+export const faltaValorDelCampo = ({ lexema, tramo }: Ficha): ErrorDeL =>
+  error({
+    codigo: 'falta-valor-del-campo',
+    mensaje: `Falta el valor del campo ${codigo(lexema)}.`,
+    motivo:
+      'Aquí cada campo lleva su nombre, `:` y su valor, aunque el valor sea una variable con el mismo nombre.',
+    sugerencia: `Escribe ${codigo(`${lexema}: …`)} con lo que tiene que valer.`,
+    tramo,
+  });
+
+/** `estructura P { x, y }` y `fn suma(a, b)`: campos o parámetros sin su tipo. */
+export function faltanTipos(nombres: readonly Ficha[]): ErrorDeL {
+  const [primero, ...otros] = nombres;
+  const ejemplo = codigo(`${primero?.lexema ?? 'x'}: Num`);
+  return error({
+    codigo: 'falta-tipo',
+    mensaje: `A ${enumerar(nombres.map(({ lexema }) => codigo(lexema)))} ${
+      otros.length === 0 ? 'le' : 'les'
+    } falta el tipo.`,
+    motivo: 'En una variable lo pone L por ti. En los campos y en los parámetros hay que escribirlo siempre.',
+    sugerencia: `Escribe ${ejemplo}, o el tipo que le toque${otros.length === 0 ? '' : ', y lo mismo en los demás'}.`,
+    tramo: primero?.tramo ?? tramoVacio(PRINCIPIO),
+  });
+}
 
 /** Campos o parámetros separados con `;`, como en C. */
 export const puntoYComaPorComa = (este: Ficha, otros: readonly Ficha[]): ErrorDeL =>

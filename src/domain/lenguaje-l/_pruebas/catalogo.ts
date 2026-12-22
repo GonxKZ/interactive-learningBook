@@ -74,7 +74,6 @@ export const CATALOGO: readonly CasoDeError[] = [
   // Sintaxis
   caso('inesperado', 'sea a 1;'),
   caso('inesperado', 'fn f'),
-  caso('inesperado', 'fn f(a) {}'),
   caso('inesperado', 'fn f() { f(1 2); }'),
   caso('inesperado', 'fn f() { para i 0..3 {} }'),
   caso('inesperado', 'estructura { a: Ent }'),
@@ -214,6 +213,10 @@ export const CATALOGO: readonly CasoDeError[] = [
   caso('sino-sin-si', 'fn f() { else si cierto { } }'),
   caso('sino-sin-si', 'fn f() { elif falso { } }'),
   caso('bloque-suelto', 'fn f() {\n  { sea a = 1; }\n}'),
+  caso('llave-de-mas', 'fn f() { {\n  sea a = 1;\n}', 'fn f() { \n  sea a = 1;\n}'),
+  caso('falta-tipo', 'fn f(a) {}'),
+  caso('falta-tipo', 'estructura P { x, y: Num, z }'),
+  caso('falta-valor-del-campo', 'estructura P { a: Ent }\nsea a = 1;\nsea p = P { a };'),
   caso(
     'punto-y-coma-por-coma',
     'estructura P { x: Num; y: fn(Ent) -> Ent; }',
@@ -226,6 +229,7 @@ export const CATALOGO: readonly CasoDeError[] = [
     'fn f(a: Ent, b: fn(Ent) -> Ent, c: Num) {}',
   ),
   caso('tipo-delante', 'estructura P { Num x }', 'estructura P { x: Num }'),
+  caso('tipo-delante', 'estructura P { double x, y, int z }', 'estructura P { x: Num, y: Num, z: Ent }'),
   caso('tipo-delante', 'fn f() { const int x = 5; }', 'fn f() { sea x: Ent = 5; }'),
   caso('tipo-delante', 'fn f() { var Ent x = 5; }', 'fn f() { var x: Ent = 5; }'),
   caso('palabra-de-otro-lenguaje', 'fn f() { let mut x = 5; }', 'fn f() { var x = 5; }'),

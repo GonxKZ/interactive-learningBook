@@ -151,6 +151,13 @@ Se dibuja como una tira de papel cuadriculado con una casilla por bit. Debajo va
 
 Una fórmula con símbolos que se explican, se leen en voz alta y se mueven. Los datos están en `contenido/ecuaciones/<id>.ts`. Para una fórmula que solo se lee basta con escribirla entre dólares.
 
+De cada símbolo sale una línea hasta su nombre. Al tocarlo se enciende en todas partes y se lee su `queEs`; al tirar de él, en la fórmula o en su tira, cambia su valor y se mueve el resultado. Cada tira lleva dibujada la curva del resultado en todo el recorrido de ese símbolo, y todas comparten la escala, así que se ve de cuál depende más.
+
+- El `tex` de cada símbolo y el del resultado tienen que salir en la fórmula. Da igual escribir `t_i` o `t_{i}`, y el exponente no cuenta: en `V^2`, el símbolo es `V`. Si no sale, la construcción se detiene.
+- `nombre` va escrito junto a la fórmula: dos o tres palabras. Lo demás, en `queEs`, que cabe en tres renglones.
+- `escala: 'logaritmica'` reparte la tira por órdenes de magnitud. Necesita un `minimo` mayor que cero.
+- Donde `calcular` devuelve `NaN` o infinito, la curva se corta. No hace falta evitarlo.
+
 ```mdx
 <Ecuacion id="ec-amdahl" />
 

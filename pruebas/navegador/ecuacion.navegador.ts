@@ -1,0 +1,176 @@
+/**
+ * `<Ecuacion>` en Chrome: cada símbolo tiene su nombre al lado, se señala, se arrastra y mueve el resultado; y nada
+ * se sale, se pisa ni cambia de sitio.
+ */
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { stripTypeScriptTypes } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { escaparate } from '../editorial/escaparate.ts';
+import { abrirConModulos } from './modulos.ts';
+
+const RAIZ = new URL('../../', import.meta.url);
+const CARGAR = /\/ecuacion\/cargar\.ts$/u;
+
+test.describe.configure({ mode: 'serial' });
+let cuerpo = '';
+test.beforeAll(async () => {
+  test.setTimeout(180_000);
+  const katex = await readFile(new URL('node_modules/katex/dist/katex.min.css', RAIZ), 'utf8');
+  const muestra = await escaparate('/src/ui/editorial/Ecuacion.muestra.astro');
+  cuerpo = `<style>@layer base, armazon, componentes; @layer componentes { ${katex} }</style>${muestra.replace(/<link\b[^>]*>/gu, '')}`;
+});
+
+/** Lo que resuelve Vite al construir, resuelto aquí a mano: las fórmulas de la muestra y las letras de KaTeX. */
+async function abrir(pagina: Page, ancho = 480): Promise<Locator> {
+  await pagina.setViewportSize({ width: ancho, height: 900 });
+  await pagina.route(/libro\.prueba\/(?:contenido|pruebas|fonts)\//u, async (peticion) => {
+    const { pathname } = new URL(peticion.request().url());
+    if (pathname.startsWith('/fonts/')) {
+      await peticion.fulfill({ path: fileURLToPath(new URL(`node_modules/katex/dist${pathname}`, RAIZ)) });
+      return;
+    }
+    const fuente = await readFile(new URL(pathname.slice(1), RAIZ), 'utf8');
+    await peticion.fulfill({ contentType: 'text/javascript', body: stripTypeScriptTypes(fuente) });
+  });
+  await abrirConModulos(pagina, cuerpo);
+  await pagina.route(CARGAR, (peticion) =>
+    peticion.fulfill({
+      contentType: 'text/javascript',
+      body: `import { ecuacionesDePrueba } from '/pruebas/editorial/ecuaciones.ts';
+        export const cargarEcuacion = async (id) => ecuacionesDePrueba.find((una) => una.id === id) ?? null;`,
+    }),
+  );
+  await expect(pagina.locator('.ec-rotulo').first()).toBeVisible();
+  return pagina.locator('ed-ecuacion');
+}
+const simbolo = (figura: Locator, id: string) => figura.locator(`.ec-formula [data-simbolo="${id}"]`).first();
+const dicho = (figura: Locator) => figura.locator('.ec-dicho [data-luz]');
+const salida = (figura: Locator) => figura.locator('[data-salida]');
+
+test('señalar un símbolo lo enciende en todas partes y dice qué es', async ({ page }) => {
+  const figura = (await abrir(page)).nth(0);
+  await simbolo(figura, 'f').hover();
+  await expect(dicho(figura)).toContainText('parte que se reparte, que se lee «efe».');
+  await expect(figura.locator('.ec-formula [data-simbolo="f"][data-luz]')).toHaveCount(2);
+  await expect(figura.locator('.ec-rotulo[data-luz]')).toHaveText('parte que se reparte');
+  await expect(figura.locator('[data-lee]')).toBeHidden();
+  await page.mouse.move(0, 0);
+  await expect(dicho(figura)).toHaveCount(0);
+  await expect(figura.locator('[data-lee]')).toBeVisible();
+});
+
+test('se tira de un símbolo de la fórmula y se mueve el resultado', async ({ page }) => {
+  const figura = (await abrir(page)).nth(0);
+  await expect(salida(figura)).toHaveText('5');
+  const caja = await simbolo(figura, 'n').boundingBox();
+  if (caja === null) throw new Error('No se ve la n');
+  await page.mouse.move(caja.x + caja.width / 2, caja.y + caja.height / 2);
+  await expect(dicho(figura)).toContainText('procesadores');
+  await page.mouse.down();
+  await page.mouse.move(caja.x + 600, caja.y, { steps: 4 });
+  await page.mouse.up();
+  // Con 1.024 procesadores y una décima parte sin repartir no se llega ni a diez veces.
+  await expect(salida(figura)).toHaveText(/^9,91/u);
+  await expect(figura.locator('.ec-numeros [data-vale="n"] .ec-vale')).toHaveText('1.024');
+});
+
+test('con el teclado se mueve una tira y se oye su valor', async ({ page }) => {
+  const figura = (await abrir(page)).nth(1);
+  const mando = figura.getByRole('slider', { name: 'aciertos' });
+  await mando.focus();
+  await expect(dicho(figura)).toContainText('aciertos');
+  await page.keyboard.press('End');
+  await expect(mando).toHaveAttribute('aria-valuetext', '1');
+  await expect(salida(figura)).toHaveText('4\u00a0ciclos');
+  await expect(figura.locator('.ec-tira[data-luz]')).toHaveCount(1);
+});
+
+test('si la cuenta no llega, la fórmula se queda como en papel y explica sus símbolos', async ({ page }) => {
+  const figura = (await abrir(page)).nth(0);
+  await page.route(CARGAR, (peticion) => peticion.abort());
+  await simbolo(figura, 'f').hover();
+  await expect(figura.getByRole('slider')).toHaveCount(0);
+  await expect(figura.getByText('Qué parte del tiempo se podría hacer a la vez.')).toBeVisible();
+});
+
+test('en todos los anchos cada símbolo tiene su nombre, y nada se sale ni se pisa', async ({ page }) => {
+  test.setTimeout(120_000);
+  for (const ancho of [320, 390, 480, 768, 1024, 1440, 1920]) {
+    await abrir(page, ancho);
+    await page.evaluate(() => document.fonts.ready);
+    const fallos = await page.evaluate(() => {
+      const malos: string[] = [];
+      if (document.documentElement.scrollWidth > innerWidth) malos.push('la página se desborda');
+      for (const figura of document.querySelectorAll('.ec')) {
+        const id = figura.getAttribute('data-ecuacion') ?? '';
+        const hoja = figura.getBoundingClientRect();
+        const rotulos = [...figura.querySelectorAll('.ec-rotulo')];
+        if (rotulos.length !== figura.querySelectorAll('[data-nombre]').length)
+          malos.push(`${id}: faltan nombres`);
+        const cajas = [...rotulos, ...figura.querySelectorAll('.ec-formula .base, .ec-numeros .base')].map(
+          (pieza) => ({ que: pieza.textContent, caja: pieza.getBoundingClientRect() }),
+        );
+        cajas.forEach(({ que, caja }, uno) => {
+          if (caja.left < hoja.left - 1 || caja.right > hoja.right + 1) malos.push(`${id}: se sale «${que}»`);
+          for (const otra of cajas.slice(uno + 1)) {
+            const x = Math.min(caja.right, otra.caja.right) - Math.max(caja.left, otra.caja.left);
+            const y = Math.min(caja.bottom, otra.caja.bottom) - Math.max(caja.top, otra.caja.top);
+            if (x > 1 && y > 1 && uno < rotulos.length) malos.push(`${id}: «${que}» pisa «${otra.que}»`);
+          }
+        });
+      }
+      return malos;
+    });
+    expect(fallos, `a ${ancho} px`).toEqual([]);
+  }
+});
+
+test('mover un símbolo de punta a punta no cambia nada de sitio', async ({ page }) => {
+  const figuras = await abrir(page, 320);
+  for (const figura of await figuras.all()) {
+    await figura.getByRole('slider').first().focus();
+    await expect(dicho(figura)).toBeVisible();
+    const alto = await figura.evaluate((una) => una.scrollHeight);
+    for (const mando of await figura.getByRole('slider').all()) {
+      await mando.focus();
+      for (const tecla of ['Home', 'End']) {
+        await page.keyboard.press(tecla);
+        const { ahora, sobra } = await figura.evaluate((una) => ({
+          ahora: una.scrollHeight,
+          sobra: document.documentElement.scrollWidth - innerWidth,
+        }));
+        expect({ ahora, sobra }).toEqual({ ahora: alto, sobra: 0 });
+      }
+    }
+  }
+});
+
+test('sin fallos de accesibilidad, en los dos temas', async ({ page }) => {
+  for (const tema of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: tema });
+    const figuras = await abrir(page);
+    await figuras.nth(0).getByRole('slider').first().focus();
+    await expect(dicho(figuras.nth(0))).toBeVisible();
+    const { violations } = await new AxeBuilder({ page })
+      .disableRules(['html-has-lang', 'page-has-heading-one'])
+      .analyze();
+    expect(violations).toEqual([]);
+  }
+});
+
+test('sin JavaScript y en papel se lee todo, y no hay nada que parezca que se mueve', async ({ browser }) => {
+  const contexto = await browser.newContext({ javaScriptEnabled: false });
+  const pagina = await contexto.newPage();
+  await pagina.setContent(cuerpo);
+  for (const medio of ['screen', 'print'] as const) {
+    await pagina.emulateMedia({ media: medio });
+    const figura = pagina.locator('ed-ecuacion').nth(0);
+    await expect(figura.getByText('Entre cuántos se reparte esa parte.')).toBeVisible();
+    await expect(figura.getByText('0,1 + 0,1 = 0,2')).toBeVisible();
+    await expect(figura.locator('.ec-regla').first()).toBeHidden();
+  }
+  await contexto.close();
+});

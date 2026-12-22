@@ -1,8 +1,181 @@
 ---
+/**
+ * Una fórmula impresa como una lámina: de cada símbolo baja una línea hasta su nombre. Al tocarlo se enciende
+ * en todas partes y se lee qué es, y al tirar de él cambia su valor y se ve moverse el resultado. Debajo, una
+ * tira por símbolo enseña qué le pasa al resultado en todo su recorrido, todas con la misma escala.
+ *
+ * Sin JavaScript queda la fórmula, la misma con números, qué es cada símbolo, un caso resuelto y los límites.
+ */
+import type { IdTermino } from '#dominio/compartido/identificadores.ts';
+import { enCifras } from '#dominio/explicaciones/formula/cifras.ts';
+import { alturaDe, escalaDe, inicialesDe, perfilesDe } from '#dominio/explicaciones/formula/perfil.ts';
+import { paradaDe } from '#dominio/explicaciones/formula/recorrido.ts';
+import { anclaDe } from '#aplicacion/direcciones.ts';
+import { Marcado } from '#ui/texto/Marcado.tsx';
+import hojaDeFormulas from '#ui/estilo/formulas.css?url';
+import { alcanceDe, esperado } from './alcance.ts';
+import { nombrador } from './consultas.ts';
+import { conUnidad, curvaDe, enFormula } from './ecuacion/dibujo.ts';
+import { conValores, dibujarFormula, dibujarSimbolo, medidasDe, RESULTADO } from './ecuacion/formula.ts';
+import F from './en-linea/F.astro';
+
 interface Props {
   id: string;
 }
 const { id } = Astro.props;
+const alcance = alcanceDe(Astro.locals);
+const ecuaciones = [...(alcance?.libro.contenido.ecuaciones.values() ?? [])];
+const ecuacion = ecuaciones.find((una) => una.id === id) ?? null;
+const anotar = (problema: string, que: string) => {
+  alcance?.anotar({ componente: 'Ecuacion', atributo: 'id', valor: id, problema, esperado: que });
+};
+if (ecuacion === null)
+  anotar(
+    `no hay ninguna fórmula «${id}»`,
+    esperado(
+      'el nombre de un archivo de contenido/ecuaciones/',
+      id,
+      ecuaciones.map((una) => una.id),
+    ),
+  );
+
+const dibujada = ecuacion === null ? null : dibujarFormula(ecuacion);
+if (dibujada !== null && dibujada.faltan.length > 0)
+  anotar(
+    `su fórmula no lleva ${dibujada.faltan.map((falta) => (falta === RESULTADO ? 'el resultado' : `el símbolo «${falta}»`)).join(', ')}`,
+    'Se esperaba el mismo `tex` en el símbolo y en la fórmula.',
+  );
+
+const valores = ecuacion === null ? {} : inicialesDe(ecuacion);
+const resultado = ecuacion === null ? 0 : ecuacion.calcular(valores);
+const perfiles = ecuacion === null ? [] : perfilesDe(ecuacion, valores);
+const escala = escalaDe(perfiles);
+const altura = 100 * (alturaDe(escala, resultado) ?? 0);
+const tiras = (ecuacion?.simbolos ?? []).map((simbolo, lugar) => {
+  const perfil = perfiles[lugar] ?? {
+    id: simbolo.id,
+    recorrido: [simbolo.inicial],
+    resultados: [resultado],
+    seDibuja: false,
+  };
+  const parada = paradaDe(perfil.recorrido, simbolo.inicial);
+  return { simbolo, curva: curvaDe(perfil, escala), parada, ultima: perfil.recorrido.length - 1 };
+});
+const nombrar = (termino: IdTermino): string =>
+  alcance === null ? termino : nombrador(alcance.libro)(termino);
+const numeros = {
+  ...Object.fromEntries((ecuacion?.simbolos ?? []).map((uno) => [uno.id, enFormula(uno.inicial)])),
+  [RESULTADO]: conUnidad(resultado, ecuacion?.resultado.unidad ?? null),
+};
+/** «f = 0,9 y n = 9», de una pieza para que ningún espacio se cuele antes de una coma. */
+const conValoresDelEjemplo = (ecuacion?.simbolos ?? []).map(
+  ({ id: suyo, tex }) =>
+    `${dibujarSimbolo(tex)}\u00a0=\u00a0${enCifras(ecuacion?.ejemplo.valores[suyo] ?? NaN)}`,
+);
+const delEjemplo = [conValoresDelEjemplo.slice(0, -1).join(', '), ...conValoresDelEjemplo.slice(-1)]
+  .filter((parte) => parte !== '')
+  .join(' y ');
+const medidas = ecuacion === null ? {} : medidasDe(ecuacion, numeros);
 ---
 
-<figure data-ecuacion={id}></figure>
+{alcance === null && <figure data-ecuacion={id} />}
+{ecuacion !== null && dibujada !== null && (
+  <ed-ecuacion>
+    {/* Astro pondría en todos los capítulos la hoja que importe un componente: esta va solo con las fórmulas. */}
+    {alcance?.estrenar('hoja:formulas') === true && <link rel="stylesheet" href={hojaDeFormulas} />}
+    <figure
+      class="ec"
+      id={anclaDe(`ecuacion:${ecuacion.id}`) ?? ecuacion.id}
+      data-ecuacion={ecuacion.id}
+      data-elemento={`ecuacion:${ecuacion.id}`}
+      style={medidas}
+    >
+      <figcaption class="ec-titulo">{ecuacion.titulo}</figcaption>
+      <div class="ec-lamina" data-lamina>
+        <div class="ec-formula" data-formula set:html={dibujada.letras} />
+        <div class="ec-rotulos" aria-hidden="true" data-rotulos></div>
+        <div
+          class="ec-numeros"
+          aria-hidden="true"
+          data-numeros
+          set:html={conValores(dibujada.numeros, numeros)}
+        />
+      </div>
+      <div class="ec-dicho">
+        <p class="ec-lee" data-lee>
+          {ecuacion.seLee}
+        </p>
+        {ecuacion.simbolos.map((simbolo) => (
+          <p id={`${ecuacion.id}-${simbolo.id}`} data-de={simbolo.id}>
+            <b>{simbolo.nombre}</b>, que se lee «{simbolo.seLee}».{' '}
+            <Marcado texto={simbolo.queEs} nombrar={nombrar} abre />
+          </p>
+        ))}
+        <p data-de={RESULTADO}>
+          <b>{ecuacion.resultado.nombre}</b>, que se lee «{ecuacion.resultado.seLee}».{' '}
+          <Marcado texto={ecuacion.resultado.queEs} nombrar={nombrar} abre />
+        </p>
+      </div>
+      <ul class="ec-tiras">
+        {tiras.map(({ simbolo, curva, parada, ultima }) => (
+          <li class="ec-tira" data-simbolo={simbolo.id} data-nombre={simbolo.nombre}>
+            <span class="ec-letra" aria-hidden="true" set:html={dibujarSimbolo(simbolo.tex)} />
+            <span class="ec-nombre">{simbolo.nombre}</span>
+            <span
+              class="ec-regla"
+              style={`--sitio:${(100 * parada) / Math.max(1, ultima)}%;--altura:${altura}%`}
+            >
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                <path class="ec-relleno" d={curva.relleno} data-relleno />
+                <path class="ec-curva" d={curva.linea} data-curva />
+              </svg>
+              <input
+                type="range"
+                min="0"
+                max={ultima}
+                step="1"
+                value={parada}
+                disabled
+                autocomplete="off"
+                aria-label={simbolo.nombre}
+                aria-describedby={`${ecuacion.id}-${simbolo.id}`}
+                aria-valuetext={conUnidad(simbolo.inicial, simbolo.unidad)}
+                data-mando={simbolo.id}
+              />
+            </span>
+            <span class="ec-valor" data-valor>
+              {conUnidad(simbolo.inicial, simbolo.unidad)}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p class="ec-resultado" data-simbolo={RESULTADO} data-nombre={ecuacion.resultado.nombre}>
+        <span class="ec-letra" aria-hidden="true" set:html={dibujarSimbolo(ecuacion.resultado.tex)} />
+        <span class="ec-nombre">{ecuacion.resultado.nombre}</span>
+        <output class="ec-valor" data-salida>
+          {numeros[RESULTADO]}
+        </output>
+      </p>
+      <div class="ec-letra-pequena">
+        <div class="ec-caso">
+          <p>
+            Con <Fragment set:html={delEjemplo} />:
+          </p>
+          <ol>
+            {ecuacion.ejemplo.desarrollo.map((paso) => (
+              <li>{paso}</li>
+            ))}
+          </ol>
+        </div>
+        <p>
+          <Marcado texto={ecuacion.limites} nombrar={nombrar} abre />
+          <F id={ecuacion.cita.recurso} en={ecuacion.cita.lugar} />
+        </p>
+      </div>
+    </figure>
+  </ed-ecuacion>
+)}
+
+<script>
+  import './cliente/ecuacion.ts';
+</script>

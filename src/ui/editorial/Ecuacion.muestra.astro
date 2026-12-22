@@ -1,0 +1,15 @@
+---
+/** Las fórmulas modelo y las que más estiran el dibujo: muchos símbolos, exponentes, un signo y fracciones. */
+import { ecuacionesDePrueba, libroDeFormulas } from '../../../pruebas/editorial/ecuaciones.ts';
+import Ecuacion from './Ecuacion.astro';
+import Editorial from './Editorial.astro';
+---
+
+<section class="muestra-editorial" aria-labelledby="muestra-ecuacion">
+  <h2 id="muestra-ecuacion">Fórmulas</h2>
+  <Editorial libro={libroDeFormulas} capitulo="ambito-y-vida">
+    {ecuacionesDePrueba.map(({ id }) => (
+      <Ecuacion id={id} />
+    ))}
+  </Editorial>
+</section>

@@ -1,0 +1,323 @@
+/*
+ * <Ecuacion>: una fórmula impresa como una lámina de anatomía, con una línea de cada símbolo a su nombre.
+ *
+ * Debajo, una tira de papel por símbolo con la curva de lo que le pasa al resultado en todo su recorrido. Las
+ * curvas comparten escala, así que la señal de todas está siempre a la misma altura.
+ *
+ * Arriba, la forma: tamaños, sitios y cortes de página. Abajo, la tinta.
+ */
+@layer componentes {
+  /* — Forma ——————————————————————————————————————————————————————————————————— */
+  ed-ecuacion {
+    display: block;
+  }
+  .ec {
+    --renglon: 1.375rem;
+
+    container: ec / inline-size;
+    margin: var(--e6) 0;
+    font: var(--cuerpo-interfaz) / var(--interlinea-interfaz) var(--letra-interfaz);
+    font-variant-numeric: tabular-nums;
+  }
+  .ec :is(p, ul, ol, li) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ec .ec-titulo {
+    margin: 0;
+    font: 700 1em / var(--interlinea-titulo) var(--letra-interfaz);
+    break-after: avoid;
+  }
+  .ec-lamina {
+    --filas-abajo: var(--abajo);
+    --filas-arriba: var(--arriba);
+
+    position: relative;
+    margin-block-start: var(--e3);
+    padding-block-start: calc(var(--filas-arriba) * var(--renglon));
+    break-inside: avoid;
+    break-after: avoid;
+  }
+  .ec .katex-display {
+    margin: 0;
+    overflow: visible;
+  }
+  .ec-formula {
+    font-size: min(1.75rem, 100cqi / var(--ancho));
+    line-height: 1.2;
+  }
+  .ec-formula .katex,
+  .ec-numeros .katex {
+    font-size: 1em;
+  }
+  .ec-numeros {
+    margin-block-start: calc(var(--filas-abajo) * var(--renglon) + var(--e3));
+    font-size: min(1.25rem, 100cqi / var(--ancho-con-numeros));
+    line-height: 1.2;
+  }
+  .ec-vale {
+    display: inline-block;
+    font: 0.95em / 1.2 var(--letra-prosa);
+    font-variant-numeric: lining-nums tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* Cada símbolo se puede tocar un poco por fuera de la letra. */
+  .ec [data-simbolo].enclosing {
+    position: relative;
+    display: inline-block;
+  }
+  .ec-formula [data-simbolo]::after {
+    content: '';
+    position: absolute;
+    inset: -0.35em -0.2em;
+  }
+  .ec-viva .ec-formula [data-simbolo] {
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+  .ec-rotulos {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .ec-rotulo {
+    position: absolute;
+    font: 0.8125rem / var(--renglon) var(--letra-interfaz);
+    white-space: nowrap;
+  }
+  .ec-linea {
+    position: absolute;
+    width: 0;
+    border-inline-start: 1px solid;
+  }
+
+  .ec-dicho {
+    margin-block-start: var(--e3);
+  }
+  /* Todo lo que se puede decir ocupa el mismo sitio, y se ve una cosa cada vez: al tocar no se mueve nada. */
+  .ec-viva .ec-dicho {
+    display: grid;
+    break-inside: avoid;
+  }
+  .ec-viva .ec-dicho > * {
+    grid-area: 1 / 1;
+  }
+  .ec-viva .ec-dicho > :not([data-luz], .ec-lee),
+  .ec-viva .ec-dicho:has([data-luz]) > .ec-lee {
+    visibility: hidden;
+  }
+
+  .ec .ec-tiras {
+    display: grid;
+    gap: var(--e2);
+    margin-block-start: var(--e2);
+  }
+  .ec-tira,
+  .ec .ec-resultado {
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr) 6.5rem;
+    gap: 0 var(--e3);
+    align-items: center;
+    break-inside: avoid;
+  }
+  .ec-letra,
+  .ec-valor {
+    grid-row: 1 / span 2;
+  }
+  .ec-letra {
+    font-size: 1.25rem;
+    text-align: center;
+  }
+  .ec-valor {
+    grid-column: 3;
+    font-family: var(--letra-codigo);
+    font-size: 0.875rem;
+  }
+  /* La tira: papel con la curva dibujada y una señal que se corre por ella. */
+  .ec-regla {
+    position: relative;
+    height: 2.75rem;
+    border: var(--trazo) solid;
+  }
+  .ec-regla svg {
+    position: absolute;
+    inset: 4px 0 0;
+    width: 100%;
+    height: calc(100% - 4px);
+    overflow: visible;
+  }
+  .ec-curva {
+    fill: none;
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+  }
+  .ec-regla::before,
+  .ec-regla::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    left: var(--sitio);
+    pointer-events: none;
+  }
+  .ec-regla::before {
+    inset-block: -3px;
+    margin-inline-start: -1px;
+    border-inline-start: 2px solid;
+  }
+  .ec-regla::after {
+    bottom: calc(var(--altura) * (1 - 4px / 2.75rem));
+    width: 0.625rem;
+    height: 0.625rem;
+    margin: 0 0 -0.3125rem -0.3125rem;
+    border-radius: 50%;
+  }
+  .ec-regla input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+  .ec-regla input::-webkit-slider-thumb {
+    width: 2px;
+  }
+  .ec-regla input::-moz-range-thumb {
+    width: 2px;
+    border: 0;
+  }
+
+  .ec .ec-resultado {
+    margin-block-start: var(--e3);
+  }
+  .ec-letra-pequena {
+    display: grid;
+    gap: var(--e3);
+    margin-block-start: var(--e3);
+    font-size: var(--cuerpo-nota);
+  }
+  .ec-caso {
+    break-inside: avoid;
+  }
+  .ec-caso ol {
+    font-family: var(--letra-codigo);
+  }
+
+  /* El nombre de la tira está escrito junto a la fórmula. Si allí no cabe, o no hay JavaScript, va aquí. */
+  .ec-nombre,
+  .ec-regla {
+    grid-column: 2;
+  }
+  .ec-viva.ec-con-nombres .ec-tira .ec-nombre,
+  .ec:not(.ec-viva) .ec-regla {
+    display: none;
+  }
+
+  @container ec (width < 24rem) {
+    .ec-lamina {
+      --filas-abajo: var(--abajo-estrecha);
+      --filas-arriba: var(--arriba-estrecha);
+    }
+    .ec-tira,
+    .ec .ec-resultado {
+      grid-template-columns: 1.5rem minmax(0, 1fr) 5.25rem;
+      column-gap: var(--e2);
+    }
+  }
+  @container ec (width >= 49rem) {
+    .ec-letra-pequena {
+      grid-template-columns: 1fr 2fr;
+      gap: var(--e5);
+    }
+    .ec .ec-tiras {
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--e6);
+    }
+  }
+  @media print {
+    .ec-viva .ec-dicho {
+      display: block;
+    }
+    .ec-viva .ec-dicho > * {
+      visibility: visible !important;
+    }
+    .ec-viva .ec-regla {
+      display: none;
+    }
+    .ec-viva.ec-con-nombres .ec-tira .ec-nombre {
+      display: inline;
+    }
+  }
+
+  /* — Tinta ——————————————————————————————————————————————————————————————————— */
+  .ec {
+    color: var(--tinta);
+  }
+  .ec-letra-pequena {
+    color: var(--tinta-secundaria);
+  }
+  .ec-formula [data-simbolo] {
+    color: var(--acento);
+  }
+  .ec-numeros {
+    color: var(--tinta-secundaria);
+  }
+  .ec-vale {
+    color: var(--tinta);
+  }
+  .ec [data-simbolo][data-luz].enclosing,
+  .ec [data-vale][data-luz] {
+    background: var(--acento-suave);
+    box-shadow: 0 0 0 0.15em var(--acento-suave);
+  }
+  .ec-rotulo {
+    color: var(--tinta-secundaria);
+  }
+  .ec-linea {
+    border-color: var(--linea-firme);
+  }
+  .ec-rotulo[data-luz] {
+    color: var(--acento);
+    font-weight: 700;
+  }
+  .ec-linea[data-luz] {
+    border-color: var(--acento);
+  }
+  .ec-regla {
+    background:
+      repeating-linear-gradient(90deg, var(--linea) 0 1px, transparent 1px 10%) 0 100% / 100% 6px no-repeat,
+      var(--papel-elevado);
+    border-color: var(--linea-firme);
+  }
+  .ec-relleno {
+    fill: var(--acento-tenue);
+  }
+  .ec-curva {
+    stroke: var(--tinta-secundaria);
+  }
+  .ec-resultado .ec-valor {
+    color: var(--acento);
+    font-weight: 700;
+  }
+  .ec-tira[data-luz] .ec-relleno {
+    fill: var(--acento-suave);
+  }
+  .ec-tira[data-luz] .ec-curva {
+    stroke: var(--acento);
+  }
+  .ec-regla::before {
+    border-color: var(--acento);
+  }
+  .ec-regla::after {
+    background: var(--acento);
+    box-shadow: 0 0 0 2px var(--papel-elevado);
+  }
+  .ec-regla:has(:focus-visible) {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: 2px;
+  }
+}

@@ -11,19 +11,23 @@ import { aplanar } from '#dominio/circuitos/red.ts';
 import type { Montaje, Solido } from '#dominio/montaje/montaje.ts';
 import { seSalen } from './encuadre.ts';
 
+interface Modulo<Estado> {
+  readonly montaje: (estado: Estado) => Montaje;
+  readonly REPOSO: Estado;
+  readonly PASOS: Readonly<Record<string, readonly Estado[]>>;
+  readonly estadoDelPaso: (recorrido: string, paso: number) => Estado;
+}
+
 /** Una lámina, con el montaje de reposo y el de cada paso de sus recorridos. */
-const preparar = <Estado>(
-  lamina: Lamina,
-  montaje: (estado: Estado) => Montaje,
-  reposo: Estado,
-  pasos: Readonly<Record<string, readonly Estado[]>>,
-) => ({
+const preparar = <Estado>(lamina: Lamina, modulo: Modulo<Estado>) => ({
   lamina,
-  reposo: montaje(reposo),
-  pasos: Object.entries(pasos).map(([recorrido, instantes]) => ({
-    recorrido,
-    montajes: instantes.map(montaje),
+  reposo: modulo.montaje(modulo.REPOSO),
+  escritos: Object.entries(modulo.PASOS).map(([recorrido, pasos]) => [recorrido, pasos.length]),
+  pasos: lamina.recorridos.map(({ id, pasos }) => ({
+    recorrido: id,
+    montajes: pasos.map((_, paso) => modulo.montaje(modulo.estadoDelPaso(id, paso))),
   })),
+  pedir: (recorrido: string, paso: number) => () => modulo.estadoDelPaso(recorrido, paso),
 });
 
 const solido = (montaje: Montaje, id: string): Solido => {
@@ -33,47 +37,51 @@ const solido = (montaje: Montaje, id: string): Solido => {
 };
 const luz = (montaje: Montaje, id: string): number => solido(montaje, id).luz ?? 0;
 
-describe.each([
-  preparar(laminaRele, rele.montaje, rele.SIN_ACCIONAR, rele.PASOS),
-  preparar(laminaInversor, inversor.montaje, inversor.CON_UN_CERO, inversor.PASOS),
-])('$lamina.id', ({ lamina, reposo, pasos }) => {
-  it('no tiene defectos de anatomía', () => {
-    expect(defectosDeAnatomia(lamina)).toEqual([]);
-  });
+describe.each([preparar(laminaRele, rele), preparar(laminaInversor, inversor)])(
+  '$lamina.id',
+  ({ lamina, reposo, escritos, pasos, pedir }) => {
+    it('no tiene defectos de anatomía', () => {
+      expect(defectosDeAnatomia(lamina)).toEqual([]);
+    });
 
-  it('dibuja todas sus piezas y ninguna que no exista', () => {
-    const dibujadas = new Set(reposo.solidos.flatMap(({ pieza }) => (pieza === undefined ? [] : [pieza])));
-    expect([...dibujadas].sort()).toEqual(lamina.piezas.map(({ id }) => id).sort());
-  });
+    it('dibuja todas sus piezas y ninguna que no exista', () => {
+      const dibujadas = new Set(reposo.solidos.flatMap(({ pieza }) => (pieza === undefined ? [] : [pieza])));
+      expect([...dibujadas].sort()).toEqual(lamina.piezas.map(({ id }) => id).sort());
+    });
 
-  it('tiene un montaje para cada paso escrito, y ni uno más', () => {
-    expect(pasos.map(({ recorrido, montajes }) => [recorrido, montajes.length])).toEqual(
-      lamina.recorridos.map((recorrido) => [recorrido.id, recorrido.pasos.length]),
-    );
-  });
+    it('tiene un estado para cada paso escrito, y ni uno más', () => {
+      expect(escritos).toEqual(lamina.recorridos.map(({ id, pasos: textos }) => [id, textos.length]));
+    });
 
-  it('cabe en la pantalla de un móvil en todos los pasos, armado y descompuesto', () => {
-    for (const montaje of [reposo, ...pasos.flatMap(({ montajes }) => montajes)])
-      expect([...seSalen(montaje, 0), ...seSalen(montaje, 1)]).toEqual([]);
-  });
+    it('si le piden un paso que no existe, lo dice', () => {
+      const [recorrido] = lamina.recorridos;
+      expect(pedir('otro', 0)).toThrow('«otro»');
+      expect(pedir(recorrido?.id ?? '', recorrido?.pasos.length ?? 0)).toThrow('no conoce el paso');
+    });
 
-  it('cada sólido conserva su nombre de un paso a otro, y no hay dos con el mismo', () => {
-    const nombres = (montaje: Montaje) => montaje.solidos.map(({ id }) => id);
-    expect(new Set(nombres(reposo)).size).toBe(reposo.solidos.length);
-    for (const { montajes } of pasos)
-      for (const montaje of montajes) expect(nombres(montaje)).toEqual(nombres(reposo));
-  });
+    it('cabe en la pantalla de un móvil en todos los pasos, armado y descompuesto', () => {
+      for (const montaje of [reposo, ...pasos.flatMap(({ montajes }) => montajes)])
+        expect([...seSalen(montaje, 0), ...seSalen(montaje, 1)]).toEqual([]);
+    });
 
-  it('las medidas son positivas y la luz va de 0 a 1', () => {
-    for (const montaje of [reposo, ...pasos.flatMap(({ montajes }) => montajes)])
-      for (const uno of montaje.solidos) {
-        if ('mide' in uno) expect(Math.min(...uno.mide), uno.id).toBeGreaterThan(0);
-        expect(uno.luz ?? 0, uno.id).toBeGreaterThanOrEqual(0);
-        expect(uno.luz ?? 0, uno.id).toBeLessThanOrEqual(1);
-        expect(uno.en.every(Number.isFinite), uno.id).toBe(true);
-      }
-  });
-});
+    it('cada sólido conserva su nombre de un paso a otro, y no hay dos con el mismo', () => {
+      const nombres = (montaje: Montaje) => montaje.solidos.map(({ id }) => id);
+      expect(new Set(nombres(reposo)).size).toBe(reposo.solidos.length);
+      for (const { montajes } of pasos)
+        for (const montaje of montajes) expect(nombres(montaje)).toEqual(nombres(reposo));
+    });
+
+    it('las medidas son positivas y la luz va de 0 a 1', () => {
+      for (const montaje of [reposo, ...pasos.flatMap(({ montajes }) => montajes)])
+        for (const uno of montaje.solidos) {
+          if ('mide' in uno) expect(Math.min(...uno.mide), uno.id).toBeGreaterThan(0);
+          expect(uno.luz ?? 0, uno.id).toBeGreaterThanOrEqual(0);
+          expect(uno.luz ?? 0, uno.id).toBeLessThanOrEqual(1);
+          expect(uno.en.every(Number.isFinite), uno.id).toBe(true);
+        }
+    });
+  },
+);
 
 describe('el relé', () => {
   const accionado = { cerrado: true, corriente: true, iman: true, bajada: 1 };
@@ -110,7 +118,7 @@ describe('el relé', () => {
   });
 
   it('al terminar de soltarlo está como al principio', () => {
-    expect(rele.PASOS['soltar']?.at(-1)).toEqual(rele.SIN_ACCIONAR);
+    expect(rele.PASOS['soltar']?.at(-1)).toEqual(rele.REPOSO);
   });
 });
 

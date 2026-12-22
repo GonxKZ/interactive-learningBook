@@ -20,8 +20,10 @@ export interface Estado {
   readonly salida: number;
 }
 
-export const CON_UN_CERO: Estado = { entrada: 0, canalP: 1, canalN: 0, salida: 1 };
+const CON_UN_CERO: Estado = { entrada: 0, canalP: 1, canalN: 0, salida: 1 };
 const CON_UN_UNO: Estado = { entrada: 1, canalP: 0, canalN: 1, salida: 0 };
+
+export const REPOSO = CON_UN_CERO;
 
 /** Un estado por cada paso escrito en la lámina. */
 export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
@@ -40,6 +42,14 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
     CON_UN_CERO,
   ],
 };
+
+/** Cómo está en cada paso de los recorridos de la lámina, contados desde 0. Uno que no conoce es un error. */
+export function estadoDelPaso(recorrido: string, paso: number): Estado {
+  const estado = PASOS[recorrido]?.[paso];
+  if (estado === undefined)
+    throw new RangeError(`El montaje no conoce el paso ${String(paso + 1)} de «${recorrido}»`);
+  return estado;
+}
 
 type Apartado = Pick<Solido, 'aparte' | 'turno'>;
 

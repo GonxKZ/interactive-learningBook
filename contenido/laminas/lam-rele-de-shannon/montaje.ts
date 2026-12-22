@@ -19,8 +19,9 @@ export interface Estado {
   readonly bajada: number;
 }
 
-export const SIN_ACCIONAR: Estado = { cerrado: false, corriente: false, iman: false, bajada: 0 };
+export const REPOSO: Estado = { cerrado: false, corriente: false, iman: false, bajada: 0 };
 
+/** Ya no toca el contacto de arriba y todavía no ha llegado al de abajo. */
 const POR_EL_AIRE = 0.5;
 
 /** Un estado por cada paso escrito en la lámina. */
@@ -29,7 +30,7 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
     { cerrado: true, corriente: false, iman: false, bajada: 0 },
     { cerrado: true, corriente: true, iman: false, bajada: 0 },
     { cerrado: true, corriente: true, iman: true, bajada: 0 },
-    { cerrado: true, corriente: true, iman: true, bajada: POR_EL_AIRE },
+    { cerrado: true, corriente: true, iman: true, bajada: 0.25 },
     { cerrado: true, corriente: true, iman: true, bajada: POR_EL_AIRE },
     { cerrado: true, corriente: true, iman: true, bajada: 1 },
   ],
@@ -37,9 +38,17 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
     { cerrado: false, corriente: false, iman: true, bajada: 1 },
     { cerrado: false, corriente: false, iman: false, bajada: 1 },
     { cerrado: false, corriente: false, iman: false, bajada: POR_EL_AIRE },
-    SIN_ACCIONAR,
+    REPOSO,
   ],
 };
+
+/** Cómo está en cada paso de los recorridos de la lámina, contados desde 0. Uno que no conoce es un error. */
+export function estadoDelPaso(recorrido: string, paso: number): Estado {
+  const estado = PASOS[recorrido]?.[paso];
+  if (estado === undefined)
+    throw new RangeError(`El montaje no conoce el paso ${String(paso + 1)} de «${recorrido}»`);
+  return estado;
+}
 
 /** Por dónde sale la corriente del segundo circuito, si sale por alguno. */
 export const contactoQueToca = ({ bajada }: Estado): 'reposo' | 'trabajo' | null => {

@@ -3,8 +3,8 @@
  *
  * En esos lenguajes una variable no es un trozo de memoria con su dirección: es un nombre que lleva a un objeto, y
  * el lenguaje no dice dónde está ni lo que ocupa. El observador numera los objetos según los va viendo, y aquí cada
- * uno es un bloque; cada nombre que lleva a él, una referencia. Los tamaños y los desplazamientos quedan a cero, que
- * es como el formato dice que no se saben.
+ * uno es un bloque; cada nombre que lleva a él, una referencia. Los tamaños y los desplazamientos quedan a `null`:
+ * no se saben.
  */
 import type { DatoEnMemoria, InstanteDeEjecucion } from './evidencia.ts';
 import { limpiarEscrito } from './limpieza.ts';
@@ -74,15 +74,16 @@ const nombreDeParte = (padre: string, nombre: string): string =>
 
 /**
  * Cada campo con su identificador. Dos pueden llamarse igual, porque en Java una clase puede declarar un campo con
- * el nombre de uno que hereda, y un mapa puede tener por claves un «1» entero y otro largo.
+ * el nombre de uno que hereda, un mapa puede tener por claves un «1» entero y otro largo, y en Python la variable de
+ * una comprensión puede ocultar a otra de la misma línea.
  */
-function sinRepetir(
-  campos: readonly CampoDeObjeto[],
-  nombrar: (nombre: string) => string,
-): readonly (readonly [string, CampoDeObjeto])[] {
+function sinRepetir<Campo extends CampoDeObjeto>(
+  campos: readonly Campo[],
+  nombrar: (campo: Campo) => string,
+): readonly (readonly [string, Campo])[] {
   const veces = new Map<string, number>();
   return campos.map((campo) => {
-    const id = nombrar(campo.nombre);
+    const id = nombrar(campo);
     const cuantas = (veces.get(id) ?? 0) + 1;
     veces.set(id, cuantas);
     return [cuantas === 1 ? id : `${id}#${String(cuantas)}`, campo];
@@ -111,9 +112,9 @@ export function componerObjetos(
       id,
       nombre,
       tipo,
-      desplazamiento: 0,
-      bytes: 0,
-      partes: sinRepetir(campos, (suyo) => nombreDeParte(id, suyo)).map(([suId, campo]) =>
+      desplazamiento: null,
+      bytes: null,
+      partes: sinRepetir(campos, (campo) => nombreDeParte(id, campo.nombre)).map(([suId, campo]) =>
         dato(suId, campo.nombre, campo.valor),
       ),
       valor: texto,
@@ -133,9 +134,10 @@ export function componerObjetos(
             funcion: marco.funcion,
             ...(marco.archivo === visto.archivo ? {} : { archivo: marco.archivo }),
             linea: marco.linea,
-            datos: marco.datos.map(({ nombre, linea, valor }) =>
-              dato(`marco-${String(marco.numero)}/${nombre}:${String(linea)}`, nombre, valor),
-            ),
+            datos: sinRepetir(
+              marco.datos,
+              ({ nombre, linea }) => `marco-${String(marco.numero)}/${nombre}:${String(linea)}`,
+            ).map(([id, { nombre, valor }]) => dato(id, nombre, valor)),
           })),
         },
       ],
@@ -143,13 +145,13 @@ export function componerObjetos(
         id: `region-${dueno}`,
         nombre: dueno,
         queGuarda: QUE_GUARDA[de],
-        datos: sinRepetir(datos, (suyo) => `global/${dueno}.${suyo}`).map(([id, { nombre, valor }]) =>
-          dato(id, nombre, valor),
+        datos: sinRepetir(datos, (campo) => `global/${dueno}.${campo.nombre}`).map(
+          ([id, { nombre, valor }]) => dato(id, nombre, valor),
         ),
       })),
       dinamica: visto.objetos.map(({ numero, tipo, texto, campos, vivo }) => ({
         id: idDeBloque(numero),
-        bytes: 0,
+        bytes: null,
         estado: vivo ? 'reservado' : 'liberado',
         contenido: vivo
           ? [dato(`${idDeBloque(numero)}/0`, `bloque ${String(numero)}`, { tipo, texto, a: null }, campos)]

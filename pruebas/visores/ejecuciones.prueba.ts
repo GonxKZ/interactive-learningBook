@@ -79,7 +79,11 @@ describe('las ejecuciones reales grabadas con GDB', () => {
           const dentro = [...guardados, ...datos];
           expect(
             dentro.every(
-              (x) => x.desplazamiento >= borde && x.desplazamiento + x.bytes <= (tramo?.hasta ?? 0),
+              ({ desplazamiento, bytes }) =>
+                desplazamiento !== null &&
+                bytes !== null &&
+                desplazamiento >= borde &&
+                desplazamiento + bytes <= (tramo?.hasta ?? 0),
             ),
           ).toBe(true);
           expect(guardados.at(-1)).toEqual({

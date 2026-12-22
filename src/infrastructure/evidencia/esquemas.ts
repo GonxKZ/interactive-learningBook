@@ -170,8 +170,8 @@ const dato: z.ZodType<DatoEnMemoria, DatoEnMemoria> = z.strictObject({
   id: algo,
   nombre: z.string(),
   tipo: z.string(),
-  desplazamiento: z.int(),
-  bytes: z.int().min(0),
+  desplazamiento: z.int().nullable(),
+  bytes: z.int().min(0).nullable(),
   valor: z.string(),
   representacion: z.string().nullable(),
   get partes() {
@@ -208,7 +208,7 @@ const instante = z.strictObject({
     z.strictObject({
       id: algo,
       desplazamiento: z.exactOptional(z.int().min(0)),
-      bytes: z.int().min(0),
+      bytes: z.int().min(0).nullable(),
       estado: z.enum(['reservado', 'liberado']),
       contenido: z.array(dato),
     }),

@@ -57,13 +57,15 @@ describe('lo que lleva cada nombre', () => {
     expect(dinamica).toEqual([
       {
         id: 'bloque-1',
-        bytes: 0,
+        bytes: null,
         estado: 'reservado',
         contenido: [
           expect.objectContaining({
             id: 'bloque-1/0',
             nombre: 'bloque 1',
             tipo: 'list',
+            desplazamiento: null,
+            bytes: null,
             representacion: null,
             partes: [expect.objectContaining({ id: 'bloque-1/0[0]', nombre: '[0]', valor: '5' })],
           }),
@@ -77,6 +79,29 @@ describe('lo que lleva cada nombre', () => {
     expect(dinamica.map(({ id, estado, contenido }) => [id, estado, contenido.length])).toEqual([
       ['bloque-1', 'liberado', 0],
       ['bloque-2', 'reservado', 1],
+    ]);
+  });
+
+  it('dos variables con el mismo nombre y de la misma línea tienen identificadores distintos', () => {
+    const { hilos } = componer(
+      instante({
+        pila: [
+          {
+            numero: 1,
+            funcion: '<module>',
+            archivo: 'nombres.py',
+            linea: 1,
+            datos: [
+              { nombre: 'n', linea: 1, valor: vale('7') },
+              { nombre: 'n', linea: 1, valor: vale('0') },
+            ],
+          },
+        ],
+      }),
+    );
+    expect(hilos[0].pila[0]?.datos.map(({ id, valor }) => [id, valor])).toEqual([
+      ['marco-1/n:1', '7'],
+      ['marco-1/n:1#2', '0'],
     ]);
   });
 

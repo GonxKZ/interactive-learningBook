@@ -93,7 +93,7 @@ export function numeroDeDato({ valor, tipo = '', bytes = 0 }: DatoConTipo): Nume
     if (texto.replace(/e.*$|\D/giu, '').length > 9) return { clase: 'numero', numero, real: true };
     return justoEnTodos(numero) ? { clase: 'numero', numero, real: true, mezclado: true } : null;
   }
-  const ocupa = bytes > 0 ? bytes : largo ? 8 : 4;
+  const ocupa = bytes !== null && bytes > 0 ? bytes : largo ? 8 : 4;
   return {
     clase: 'numero',
     numero,
@@ -158,7 +158,7 @@ export function cabe(
   // Con otro nombre puede ser un `float`, que redondea, o un `bool`, que de todo hace un 1.
   if (clase === 'otro' && (!justoEnTodos(numero) || (bytes === 1 && numero !== 0 && numero !== 1)))
     return false;
-  const bits = 8 * (bytes > 0 ? bytes : 4);
+  const bits = 8 * (bytes !== null && bytes > 0 ? bytes : 4);
   if (cifras === undefined && bits < 64) {
     const mitad = 2 ** (bits - 1);
     return natural ? numero >= 0 && numero < 2 * mitad : numero >= -mitad && numero < mitad;

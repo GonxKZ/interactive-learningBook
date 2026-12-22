@@ -33,6 +33,10 @@ const cuerpo = (id: string): number =>
 ---
 
 <glo-estratos>
+  <script is:inline>
+    // El libro apunta en la dirección la página que enseña, a veces antes de que arranque la lámina.
+    document.querySelector('glo-estratos').dataset.pedida = location.hash;
+  </script>
   <p class="glo-leyenda">
     {plan
       .filter(({ numero }) => usados.has(numero))

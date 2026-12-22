@@ -58,22 +58,20 @@ class Estratos extends HTMLElement {
   };
   /** El libro apunta en la dirección la página que enseña. Mientras la lámina está fuera, manda la palabra. */
   readonly #alReescribir = ({ navigationType }: NavigationCurrentEntryChangeEvent): void => {
-    if (navigationType !== 'replace' || this.#centro === null) return;
-    const suya = `${ANCLA}${this.#centro}`;
-    if (location.hash === suya) return;
-    this.#debajo = location.pathname + location.search + location.hash;
-    history.replaceState(history.state, '', suya);
+    if (navigationType === 'replace') this.#sujetarDireccion();
   };
 
   connectedCallback(): void {
     if (this.#enPagina.size === 0) this.#preparar();
     addEventListener('popstate', this.#alVolver, { capture: true });
     if ('navigation' in window) navigation.addEventListener('currententrychange', this.#alReescribir);
-    const pedida = this.#pedida();
+    const pedida = this.#pedida(this.dataset['pedida']);
+    delete this.dataset['pedida'];
     if (pedida === null) return;
     this.#tocada = pedida;
     this.#debajo = location.pathname + location.search;
     this.#mirar(pedida, false);
+    this.#sujetarDireccion();
   }
 
   disconnectedCallback(): void {
@@ -151,10 +149,17 @@ class Estratos extends HTMLElement {
     }
   };
 
-  #pedida(): string | null {
-    if (!location.hash.startsWith(ANCLA)) return null;
-    const id = location.hash.slice(ANCLA.length);
+  #pedida(almohadilla = location.hash): string | null {
+    if (!almohadilla.startsWith(ANCLA)) return null;
+    const id = almohadilla.slice(ANCLA.length);
     return this.#enPagina.has(id) ? id : null;
+  }
+
+  #sujetarDireccion(): void {
+    const suya = `${ANCLA}${this.#centro ?? ''}`;
+    if (this.#centro === null || location.hash === suya) return;
+    this.#debajo = location.pathname + location.search + location.hash;
+    history.replaceState(history.state, '', suya);
   }
 
   /** Cada palabra es un paso más en el historial, y devolver la lámina los deshace todos. */
@@ -164,11 +169,14 @@ class Estratos extends HTMLElement {
       history.go(-pasos);
       return;
     }
-    if (id === null) history.replaceState(null, '', this.#debajo);
-    else {
-      if (this.#centro === null) this.#tocada = id;
-      history.pushState({ [PASOS]: pasos + 1 }, '', `${ANCLA}${id}`);
+    if (id === null) {
+      // Primero se devuelve: mientras hay una elegida, la dirección es la suya.
+      this.#mirar(null, true);
+      history.replaceState(null, '', this.#debajo);
+      return;
     }
+    if (this.#centro === null) this.#tocada = id;
+    history.pushState({ [PASOS]: pasos + 1 }, '', `${ANCLA}${id}`);
     this.#mirar(id, true);
   }
 

@@ -167,7 +167,7 @@
     font-weight: var(--peso-fuerte);
   }
   .glo-corte[data-apretada] .glo-capa {
-    padding-block: 1.25rem 0.3rem;
+    padding-block: 1.45rem 0.3rem;
   }
   .glo-corte[data-apretada] .glo-capa ul {
     gap: 0.45rem 0.5rem;

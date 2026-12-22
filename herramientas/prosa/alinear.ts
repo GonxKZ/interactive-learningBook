@@ -11,6 +11,26 @@ export interface TramoVisible {
   readonly inicio: number;
 }
 
+/** Los escapes de una cadena que no se parecen a lo que valen: un salto de línea, `\u202F`. */
+const ESCAPE = /^\\(?:u\{([0-9a-f]+)\}|u([0-9a-f]{4})|x([0-9a-f]{2})|([nrt]))/iu;
+const DE_CONTROL: ReadonlyMap<string, string> = new Map([
+  ['n', '\n'],
+  ['r', '\r'],
+  ['t', '\t'],
+]);
+
+/** Cuánto ocupa el carácter si en esa posición está escrito con un escape; cero si no lo está. */
+function largoDelEscape(caracter: string, escrito: string): number {
+  const escape = ESCAPE.exec(escrito);
+  if (escape === null) return 0;
+  const codigo = escape[1] ?? escape[2] ?? escape[3];
+  const vale =
+    codigo === undefined
+      ? DE_CONTROL.get(escape[4] ?? '')
+      : String.fromCodePoint(Number.parseInt(codigo, 16));
+  return vale === caracter ? escape[0].length : 0;
+}
+
 /** Hasta dónde se busca un carácter antes de darlo por transformado. */
 const VENTANA = 32;
 
@@ -18,12 +38,14 @@ export function alinear(visible: string, fuente: string, desde: number): TramoVi
   const tramos: { texto: string; inicio: number }[] = [];
   let siguiente = desde;
   for (const caracter of visible) {
-    const encontrado = fuente.slice(siguiente, siguiente + VENTANA).indexOf(caracter);
+    const escrito = fuente.slice(siguiente, siguiente + VENTANA);
+    const escape = largoDelEscape(caracter, escrito);
+    const encontrado = escape > 0 ? 0 : escrito.indexOf(caracter);
     const posicion = encontrado === -1 ? siguiente : siguiente + encontrado;
     const ultimo = tramos.at(-1);
     if (ultimo !== undefined && ultimo.inicio + ultimo.texto.length === posicion) ultimo.texto += caracter;
     else tramos.push({ texto: caracter, inicio: posicion });
-    siguiente = posicion + caracter.length;
+    siguiente = posicion + (escape > 0 ? escape : caracter.length);
   }
   return tramos;
 }

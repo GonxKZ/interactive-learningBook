@@ -9,11 +9,9 @@
  * pasa con las de `mezclas.ts`, cuando no todos los warps piden lo mismo o hay uno solo.
  * `contraste.prueba.ts` compara después cada medida con las pasadas del modelo sin necesitar la GPU.
  */
-import { writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { format, resolveConfig } from 'prettier';
 import type { Medicion } from '#dominio/evidencia/evidencia.ts';
-import { compilar, ejecutar, entorno, herramientas, huella } from '../comun/gpu.ts';
+import { compilar, ejecutar, entorno, guardar, herramientas, huella } from '../comun/gpu.ts';
 import { AL_AZAR, SEMILLA, casos, huellaDeLosCasos } from './casos.ts';
 import { huellaDeLasMezclas, lineaDe, mezclas } from './mezclas.ts';
 
@@ -29,13 +27,6 @@ const { values } = parseArgs({
   },
 });
 const alAzar = Number(values.azar);
-
-/** Guarda en JSON con el formato del repositorio, para que volver a medir no cambie más que los datos. */
-const guardar = async (nombre: string, datos: unknown): Promise<void> => {
-  const destino = new URL(nombre, import.meta.url);
-  const configuracion = (await resolveConfig(destino)) ?? {};
-  writeFileSync(destino, await format(JSON.stringify(datos), { ...configuracion, parser: 'json' }));
-};
 
 const versiones = herramientas();
 
@@ -55,7 +46,7 @@ async function medirMezclas(): Promise<void> {
   process.stdout.write(`Midiendo ${lista.length} mezclas en ${versiones.gpu}…\n`);
   const salida = ejecutar(compilar(fuente, OPCIONES), lista.map((mezcla) => `${lineaDe(mezcla)}\n`).join(''));
   const lineas = salida.trim().split('\n');
-  await guardar('./mezcla.json', {
+  await guardar(new URL('./mezcla.json', import.meta.url), {
     programa: 'mezcla.cu',
     huella: huella(fuente),
     herramientas: versiones,
@@ -86,7 +77,7 @@ async function medirPatrones(): Promise<void> {
 
   const fuente = huella(FUENTE);
   const medio = entorno(versiones, OPCIONES.join(' '), AISLAMIENTO);
-  await guardar('./medido.json', {
+  await guardar(new URL('./medido.json', import.meta.url), {
     programa: 'bancos.cu',
     huella: fuente,
     herramientas: versiones,
@@ -118,7 +109,7 @@ async function medirPatrones(): Promise<void> {
       'Los ciclos son del reloj del SM, que cambia de frecuencia con la carga y la temperatura: se cuentan ciclos, no nanosegundos.',
     ],
   };
-  await guardar('./medidas.json', medicion);
+  await guardar(new URL('./medidas.json', import.meta.url), medicion);
   process.stdout.write(
     `Guardados ${lista.length} patrones en medido.json y la curva por paso en medidas.json.\n`,
   );

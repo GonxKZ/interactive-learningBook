@@ -87,6 +87,15 @@ describe('blancos demasiado juntos', () => {
     ]);
   });
 
+  it('uno que ha quedado arriba en algo que se desplaza no está al lado de lo de fuera, y sí de los suyos', () => {
+    const rollo = { elemento: 4, caja: caja(0, 100, 200, 50) };
+    const pequeno = (elemento: number, x: number) =>
+      control(elemento, caja(x, 40, 10, 14), { enLinea: true, desplazables: [rollo] });
+    const fuera = control(0, caja(14, 40, 44, 44));
+    expect(blancos(instantanea({ elementos, controles: [pequeno(2, 0), fuera] }))).toEqual([]);
+    expect(blancos(instantanea({ elementos, controles: [pequeno(2, 0), pequeno(3, 12)] }))).toHaveLength(1);
+  });
+
   it('dos blancos grandes pueden tocarse', () => {
     const controles = [
       control(0, caja(0, 0, 44, 44), { alcance: caja(0, 0, 44, 44) }),

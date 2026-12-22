@@ -1,0 +1,32 @@
+{
+  "id": "sistemas-de-archivos/nombres-raros",
+  "titulo": "Hasta dónde llegan los nombres y los enlaces",
+  "archivos": ["largo.sh", "cortos.sh", "subir.sh"],
+  "pasos": [
+    {
+      "id": "largo",
+      "titulo": "El nombre más largo, con letras de uno y de dos bytes",
+      "orden": "bash largo.sh",
+      "espera": { "clase": "exito", "salida": { "contiene": "File name too long" } }
+    },
+    {
+      "id": "cortos",
+      "titulo": "Una ruta que cabe en el inodo y otra que no",
+      "orden": "bash cortos.sh",
+      "espera": { "clase": "exito", "salida": { "contiene": "ruta de 59 bytes: Blockcount: 0" } }
+    },
+    {
+      "id": "bucle",
+      "titulo": "Dos enlaces que se señalan uno a otro",
+      "orden": "export LC_ALL=C.UTF-8; ln -s y x; ln -s x y; cat x 2>&1",
+      "espera": { "clase": "termina-con", "codigo": 1, "salida": { "contiene": "Too many levels of symbolic links" } }
+    },
+    {
+      "id": "subir",
+      "titulo": "Subir desde un enlace simbólico",
+      "orden": "bash subir.sh",
+      "espera": { "clase": "exito", "salida": { "contiene": "te deja en casa" } }
+    }
+  ],
+  "determinista": true
+}

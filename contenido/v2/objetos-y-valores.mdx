@@ -208,7 +208,7 @@ Son 1 634 361 699, unos 270 trillones o la palabra «caja», y las tres le
 
 Mira lo que pasa al sumar 1. Las dos sumas se escriben igual, `entero + 1` y `real + 1`, y el compilador pone instrucciones distintas porque los tipos son distintos. El entero crece en uno. El `float` se queda como estaba, porque el siguiente que se puede guardar está a más de 17 billones de distancia y el 1 se pierde al redondear, como en <C id="error-numerico">Cuando sumar está mal</C>.
 
-En C, los tipos sirven para elegir esas instrucciones y después desaparecen. Salvo que pidas datos para el depurador, en el programa compilado no queda nada que diga que ahí había un `float`. Otros lenguajes guardan el tipo junto a cada objeto, y así puede Python contestar a `type(x)` mientras el programa corre (<C id="pyobject">Qué hay dentro de un objeto de Python</C>).
+En C, los tipos sirven para elegir esas instrucciones y después desaparecen. Salvo que pidas datos para el depurador, en el programa compilado no queda nada que diga que ahí había un `float`. Otros lenguajes guardan el tipo junto a cada objeto, y así puede Python contestar a `type(x)` mientras el programa corre (<C id="pyobject">En CPython todo es un PyObject</C>).
 
 Los bytes se han copiado con `memcpy`, que copia de una dirección a otra tantos bytes como se le pidan. Convertir el puntero y leer, `*(float *)&entero`, parece más corto y choca con la regla de «Mirar un objeto byte a byte», porque a través de un `float` no se puede leer lo que se declaró como `int`.
 

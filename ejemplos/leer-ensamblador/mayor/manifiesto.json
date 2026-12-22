@@ -1,0 +1,76 @@
+{
+  "id": "leer-ensamblador/mayor",
+  "titulo": "El mayor de dos números",
+  "archivos": [
+    "mayor.c"
+  ],
+  "pasos": [
+    {
+      "id": "x86-64",
+      "titulo": "Para x86-64",
+      "orden": "clang -std=c23 -O2 -c mayor.c -o x86.o && llvm-objdump -d --no-show-raw-insn x86.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cmovgq"
+        }
+      }
+    },
+    {
+      "id": "intel",
+      "titulo": "Con la sintaxis de Intel",
+      "orden": "llvm-objdump -d --no-show-raw-insn -M intel x86.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cmovg"
+        }
+      }
+    },
+    {
+      "id": "aarch64",
+      "titulo": "Para AArch64",
+      "orden": "clang --target=aarch64-linux-gnu -std=c23 -O2 -c mayor.c -o arm.o && llvm-objdump -d --no-show-raw-insn arm.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "csel"
+        }
+      }
+    },
+    {
+      "id": "riscv",
+      "titulo": "Para RISC-V, con las extensiones que da por hechas Clang",
+      "orden": "clang --target=riscv64-linux-gnu -std=c23 -O2 -c mayor.c -o riscv.o && llvm-objdump -d --no-show-raw-insn riscv.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "max"
+        }
+      }
+    },
+    {
+      "id": "riscv-gc",
+      "titulo": "Para RISC-V sin esas extensiones",
+      "orden": "clang --target=riscv64-linux-gnu -march=rv64gc -std=c23 -O2 -c mayor.c -o riscvgc.o && llvm-objdump -d --no-show-raw-insn riscvgc.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "blt"
+        }
+      }
+    },
+    {
+      "id": "sin-optimizar",
+      "titulo": "Para x86-64 sin optimizar",
+      "orden": "clang -std=c23 -O0 -c mayor.c -o x86.o && llvm-objdump -d --no-show-raw-insn x86.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "jle"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

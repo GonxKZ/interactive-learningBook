@@ -79,6 +79,14 @@ describe('el modelo sobre memoria plana', () => {
     expect(particulasDelBufer(bufer).toSpliced(12, 1)).toEqual(antes.toSpliced(12, 1));
   });
 
+  it('un NaN se queda en la partícula que lo tiene, como en C', () => {
+    const bufer = crearBufer(crearEstadoInicial(100, 2026));
+    escribirParticula(bufer, 2, { ...leerParticula(bufer, 2), x: NaN });
+    for (let paso = 0; paso < 5; paso += 1) avanzarBufer(bufer);
+    const conNaN = particulasDelBufer(bufer).filter(({ x, y, vx, vy }) => Number.isNaN(x + y + vx + vy));
+    expect(conNaN.map(({ id }) => id)).toEqual([2]);
+  });
+
   it('encuentra a cada una por su identificador, y se queja si no está', () => {
     const bufer = crearBufer(crearEstadoInicial(40, 7));
     avanzarBufer(bufer);

@@ -36,9 +36,16 @@ export function camposDeFloat(valor: number): CamposDeFloat {
   return { signo: bits >>> 31, exponente: (bits >>> 23) & 0xff, fraccion: bits & 0x7f_ffff };
 }
 
-/** El `float` que resulta de cambiar un solo bit. El 0 es el último de la fracción y el 31, el signo. */
-export function cambiarBit(valor: number, bit: number): number {
-  const bits = bitsDeFloat(valor);
-  VISTA.setUint32(0, (bits ^ (1 << bit)) >>> 0);
+/** Lo que hay en los 32 bits cuando el exponente es todo unos: ya no son un número. */
+export type NoEsUnNumero = 'infinito' | 'NaN';
+
+/**
+ * El número que sale al cambiar un bit. Si deja de serlo, se dice qué es y no se devuelve: JavaScript no
+ * conserva los bits de todos los `NaN`, y quien lo guardara tendría otros distintos de los pedidos.
+ */
+export function cambiarBit(valor: number, bit: number): number | NoEsUnNumero {
+  const bits = (bitsDeFloat(valor) ^ (1 << bit)) >>> 0;
+  if ((bits & 0x7f80_0000) === 0x7f80_0000) return (bits & 0x007f_ffff) === 0 ? 'infinito' : 'NaN';
+  VISTA.setUint32(0, bits);
   return VISTA.getFloat32(0);
 }

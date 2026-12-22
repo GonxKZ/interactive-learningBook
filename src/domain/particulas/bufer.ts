@@ -103,7 +103,8 @@ export function repartir(bufer: Bufer): void {
   const ultima = celdasPorLado - 1;
   for (let c = 0; c <= celdas; c += 1) ponerEntero(inicio, c, 0);
   for (let i = 0; i < cuantas; i += 1) {
-    // Las que se han salido por ir demasiado deprisa cuentan en la celda de la pared, como en C.
+    // Las que se han salido por ir demasiado deprisa cuentan en la celda de la pared, como en C. Con 2³¹ o más, C
+    // no dice qué entero sale (N4950, §7.3.11), y aquí van a la última.
     const cx = Math.min(ultima, Math.max(0, Math.trunc(real(campos.x, i))));
     const cy = Math.min(ultima, Math.max(0, Math.trunc(real(campos.y, i))));
     const c = cy * celdasPorLado + cx;
@@ -142,7 +143,8 @@ function sumarTramo({ campos, fx, fy }: Bufer, i: number, desde: number, hasta: 
     const dx = f32(x - real(campos.x, j));
     const dy = f32(y - real(campos.y, j));
     const r2 = f32(f32(dx * dx) + f32(dy * dy));
-    if (r2 >= CONSTANTES_P.RADIO_DE_CORTE) continue;
+    // Escrito así porque una comparación con un NaN siempre es falsa, y así no empuja, como en C.
+    if (!(r2 < CONSTANTES_P.RADIO_DE_CORTE)) continue;
     const w = f32(1 - r2);
     const f = f32(f32(CONSTANTES_P.RIGIDEZ * w) * w);
     sumaX = f32(sumaX + f32(f * dx));

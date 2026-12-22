@@ -507,10 +507,7 @@ export class NivelVivo {
       desde = [Math.min(0, x) - r, Math.min(0, y, cima) - r, Math.min(0, z) - r];
       hasta = [Math.max(0, x) + r, Math.max(0, y, cima) + r, Math.max(0, z) + r];
     } else if (solido.forma === 'hoja' || solido.forma === 'nube') {
-      const [a, b] = vivo.propio?.ocupa ?? NADA;
-      // Los puntos de una nube se dan por su centro.
-      const r = solido.forma === 'nube' ? v(SEMI) : 0;
-      [desde, hasta] = [resta(a, [r, r, r]), suma(b, [r, r, r])];
+      [desde, hasta] = vivo.propio?.ocupa ?? NADA;
     }
     const { copias } = solido;
     // Cada copia gira en su sitio, y la retícula no gira con ella.
@@ -712,7 +709,7 @@ export class NivelVivo {
         propio.edicion = edicion;
         gl.bindBuffer(gl.ARRAY_BUFFER, propio.puntos);
         gl.bufferData(gl.ARRAY_BUFFER, solido.puntos, gl.DYNAMIC_DRAW);
-        propio.ocupa = loQueOcupa(solido.puntos, 4);
+        propio.ocupa = loQueOcupa(solido.puntos, 4, solido.diametro / 2);
       }
     } else if (solido.forma === 'hoja' && !mismaHoja(antes, solido)) {
       const malla = mallaDeHoja(solido.hoja, solido.grosor ?? 0);
@@ -818,8 +815,11 @@ const NADA: readonly [V3, V3] = [
   [0, 0, 0],
 ];
 
-/** Entre qué esquinas caben los puntos de una lista en la que cada uno empieza por su x, su y y su z. */
-function loQueOcupa(numeros: Float32Array, porPunto: number): readonly [V3, V3] | null {
+/**
+ * Entre qué esquinas caben los puntos de una lista en la que cada uno empieza por su x, su y y su z. Con `radio`, son
+ * bolas, y el cuarto número dice cuántas veces ese radio mide cada una.
+ */
+function loQueOcupa(numeros: Float32Array, porPunto: number, radio = 0): readonly [V3, V3] | null {
   if (numeros.length < porPunto) return null;
   const [desde, hasta]: [[number, number, number], [number, number, number]] = [
     [Infinity, Infinity, Infinity],
@@ -827,8 +827,9 @@ function loQueOcupa(numeros: Float32Array, porPunto: number): readonly [V3, V3] 
   ];
   for (let i = 0; i < numeros.length; i += porPunto)
     for (const k of [0, 1, 2] as const) {
-      desde[k] = Math.min(desde[k], numeros[i + k] ?? 0);
-      hasta[k] = Math.max(hasta[k], numeros[i + k] ?? 0);
+      const r = radio === 0 ? 0 : radio * (numeros[i + 3] ?? 0);
+      desde[k] = Math.min(desde[k], (numeros[i + k] ?? 0) - r);
+      hasta[k] = Math.max(hasta[k], (numeros[i + k] ?? 0) + r);
     }
   return [desde, hasta];
 }

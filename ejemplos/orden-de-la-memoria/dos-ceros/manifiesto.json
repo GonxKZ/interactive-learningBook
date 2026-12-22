@@ -11,7 +11,6 @@
     "misma-direccion.c",
     "seq-cst.c",
     "una-barrera.c",
-    "precio.c",
     "tornasol.h"
   ],
   "pasos": [
@@ -147,21 +146,6 @@
       },
       "limites": {
         "segundos": 300,
-        "memoriaMiB": 2048
-      }
-    },
-    {
-      "id": "precio",
-      "titulo": "Lo que cuesta cada manera de poner la barrera",
-      "orden": "gcc -std=c23 -Wall -O2 precio.c -o precio -pthread && ./precio",
-      "espera": {
-        "clase": "exito",
-        "salida": {
-          "patron": "^mfence +[\\d.]+ ns$"
-        }
-      },
-      "limites": {
-        "segundos": 120,
         "memoriaMiB": 2048
       }
     }

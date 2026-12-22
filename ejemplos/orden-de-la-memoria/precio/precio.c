@@ -1,4 +1,5 @@
-// Lo que cuesta una barrera cuando nadie más usa las variables.
+// Lo que cuesta una barrera cuando nadie más usa las variables. En veces y no en nanosegundos, para que no
+// dependa de los gigahercios a los que vaya el procesador en ese momento.
 #define _GNU_SOURCE
 #include <sched.h>
 #include <stdatomic.h>
@@ -65,8 +66,9 @@ int main(void) {
   CPU_ZERO(&solo);
   CPU_SET(2, &solo);
   sched_setaffinity(0, sizeof solo, &solo);
-  printf("sin barrera          %5.1f ns\n", medir(sin_barrera));
-  printf("atomic_thread_fence  %5.1f ns\n", medir(la_de_c));
-  printf("mfence               %5.1f ns\n", medir(con_mfence));
-  printf("escritura seq_cst    %5.1f ns\n", medir(escritura_seq_cst));
+  double const nada = medir(sin_barrera);
+  puts("                     veces lo que tarda sin barrera");
+  printf("atomic_thread_fence  %6.1f\n", medir(la_de_c) / nada);
+  printf("mfence               %6.1f\n", medir(con_mfence) / nada);
+  printf("escritura seq_cst    %6.1f\n", medir(escritura_seq_cst) / nada);
 }

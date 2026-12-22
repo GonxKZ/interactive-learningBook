@@ -1,0 +1,29 @@
+{
+  "id": "orden-de-la-memoria/precio",
+  "huella": "f6813cf472eab08dac4425845d523f8ce506afe28f3bf5fdc0ec5e7a8bfe9230",
+  "huellas": {
+    "manifiesto": "fbbe4bee75ce70ca03051e323e637ce5e199f0141549dd948ec41b59ecd25198",
+    "archivos": [
+      {
+        "nombre": "precio.c",
+        "huella": "3911da15b05053b61bc7ee07de81dd94b9ca00e7a27ff59f73575295431e4a44"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:49:15.609Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "precio",
+      "orden": "gcc -std=c23 -Wall -O2 precio.c -o precio && ./precio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                     veces lo que tarda sin barrera\natomic_thread_fence     1.8\nmfence                 12.5\nescritura seq_cst       1.8\n",
+      "errores": ""
+    }
+  ]
+}

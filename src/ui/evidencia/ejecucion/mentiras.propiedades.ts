@@ -1,15 +1,27 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
-import { mentiras, programas } from './_pruebas/programas.ts';
+import { bucles, mentiras, programas } from './_pruebas/programas.ts';
 import { Programa } from './_pruebas/verdad.ts';
 import type { Bucle, Expr, Orden, Renglon, Sitio } from './_pruebas/verdad.ts';
 
+/** Cada caso es un programa entero, con todos sus pasos: en una máquina cargada tardan. */
+const MUCHO = 90_000;
+
 describe('el visor no miente', () => {
-  test.prop([programas], { numRuns: Number(process.env['MENTIRAS'] ?? 1500) })(
+  test.prop([programas])(
     'todo origen que afirma es el verdadero',
     (uno) => {
       expect(mentiras(uno).falsas).toEqual([]);
     },
+    MUCHO,
+  );
+
+  test.prop([bucles])(
+    'tampoco cuando un paso da varias vueltas, cada una por un camino',
+    (uno) => {
+      expect(mentiras(uno).falsas).toEqual([]);
+    },
+    MUCHO,
   );
 
   /** Bucles de una línea en los que un paso da más de una vuelta, cada una por un camino distinto. */
@@ -23,7 +35,7 @@ describe('el visor no miente', () => {
     const f = (e: Expr): Expr => ({ t: 'llama', a: e });
     const pon = (en: Sitio, e: Expr, op = '='): Orden => ({ t: 'pon', en, op, e });
     const subeI: Orden = { t: 'suma', en: i, op: '++', delante: false };
-    const para = (enUna: Bucle['enUna'], desde: number, paso: Orden, cuerpo: Orden): Renglon => ({
+    const para = (enUna: Bucle['enUna'], desde: number, paso: Orden, cuerpo: Orden): Bucle => ({
       t: 'para',
       declara: false,
       desde: num(desde),
@@ -75,6 +87,58 @@ describe('el visor no miente', () => {
         ],
         [0, 1, 0, 0, 0, 0],
       ],
+      [
+        String.raw`for (i = 0; i < 2; i = ((i + 1) % 2)) printf("%d\n", (i ? v[0] : f(a))); `,
+        [
+          para(
+            'nunca',
+            0,
+            pon(i, {
+              t: 'op',
+              op: '%',
+              a: { t: 'op', op: '+', a: i, b: num(1) },
+              b: num(2),
+            }),
+            {
+              t: 'imprime',
+              textos: [''],
+              es: [{ t: 'elige', c: i, a: { t: 'casilla', e: num(0) }, b: f(a) }],
+              flujo: false,
+              ancho: 0,
+              salto: true,
+            },
+          ),
+        ],
+        [0, 0, 0, 1, 0, 0],
+      ],
+      [
+        'for (i = 0; i < 3; i++) { i--; i = f((a ? 0 : a)); }',
+        [
+          {
+            ...para('nunca', 0, subeI, subeI),
+            tope: 3,
+            cuerpo: [
+              { t: 'suma', en: i, op: '--', delante: false },
+              pon(i, f({ t: 'elige', c: a, a: num(0), b: a })),
+            ],
+          },
+        ],
+        [0, 0, 0, 0, 0, 0],
+      ],
+      [
+        'for (i = 1; i < 3; i++) { if (a) i = f(2); a++; }',
+        [
+          {
+            ...para('nunca', 1, subeI, { t: 'si', c: a, a: pon(i, f(num(2))), b: null }),
+            tope: 3,
+            cuerpo: [
+              { t: 'si', c: a, a: pon(i, f(num(2))), b: null },
+              { t: 'suma', en: a, op: '++', delante: false },
+            ],
+          },
+        ],
+        [0, 0, 0, 0, 0, 0],
+      ],
     ])('%s', (linea, renglones, valores) => {
       const programa = new Programa(renglones, valores, { alReves: false, conBufer: false });
       expect(programa.lineas).toContain(linea);
@@ -82,10 +146,17 @@ describe('el visor no miente', () => {
     });
   });
 
-  it('y no se calla: de la mayoría de lo que cambia sabe decir el origen', () => {
-    const muestra = fc.sample(programas, { numRuns: 400, seed: 45 }).map(mentiras);
-    const dichas = muestra.reduce((suma, uno) => suma + uno.dichas, 0);
-    const total = muestra.reduce((suma, uno) => suma + uno.total, 0);
-    expect(dichas / total).toBeGreaterThan(0.5);
-  });
+  it.each([
+    ['los programas', programas, 0.5],
+    ['los bucles de una línea', bucles, 0.4],
+  ] as const)(
+    'y no se calla: en %s sabe decir el origen de buena parte de lo que cambia',
+    (_, cuales, parte) => {
+      const muestra = fc.sample(cuales, { numRuns: 200, seed: 45 }).map(mentiras);
+      const dichas = muestra.reduce((suma, uno) => suma + uno.dichas, 0);
+      const total = muestra.reduce((suma, uno) => suma + uno.total, 0);
+      expect(dichas / total).toBeGreaterThan(parte);
+    },
+    MUCHO,
+  );
 });

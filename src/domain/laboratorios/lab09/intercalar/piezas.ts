@@ -480,7 +480,7 @@ function examinarLugar(estado: Estado, lugar: string): PiezaViva | null {
 
 /** Lo que tiene que cumplir la fila. RC11 no pide que cuadre con todo lo que se lee: por ahí se aparta la norma. */
 const LO_QUE_RESPETA = {
-  cpp: 'el orden de cada hilo y el de las escrituras `seq_cst`. Leer de una escritura que no es `seq_cst` solo cuenta si sincroniza a los dos hilos, o si pasa entre dos vallas `seq_cst`.',
+  cpp: 'el orden de cada hilo y el de las escrituras `seq_cst`: quien todavía no ve una va delante de ella. Haber leído de una escritura que no es `seq_cst` solo cuenta si sincroniza a los dos hilos, o si pasa entre dos vallas `seq_cst`.',
   norma: 'el orden de cada hilo y todo lo que se ha leído.',
 } as const;
 

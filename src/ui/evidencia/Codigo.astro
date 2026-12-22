@@ -9,7 +9,7 @@ import type { Evidencia } from '#aplicacion/libro/libro.ts';
 import { esIdMito } from '#dominio/compartido/identificadores.ts';
 import { alcanceDe } from '#ui/editorial/alcance.ts';
 import { evidenciaSiEntregada } from './almacen.ts';
-import { idDeEjemplo, prepararCodigo } from './codigo/preparar.ts';
+import { comprobarLeyenda, idDeEjemplo, prepararCodigo } from './codigo/preparar.ts';
 import type { CodigoPreparado } from './codigo/preparar.ts';
 import { preguntasPendientes } from './codigo/pregunta.ts';
 import VistaDeCodigo from './codigo/VistaDeCodigo.astro';
@@ -68,13 +68,7 @@ if (fuente !== null) {
   codigo = await preparado;
 
   leyenda = Astro.slots.has('default') ? await Astro.slots.render('default') : null;
-  const explicadas = leyenda === null ? 0 : (leyenda.match(/<li[\s>]/gu) ?? []).length;
-  const llamadas = peticion.llamadas?.length ?? 0;
-  if (llamadas !== explicadas && (llamadas > 0 || explicadas > 0)) {
-    throw new Error(
-      `El código de ${peticion.archivo} en ${ejemplo} tiene ${llamadas} llamadas y su lista explica ${explicadas}`,
-    );
-  }
+  comprobarLeyenda(peticion, leyenda);
 }
 ---
 

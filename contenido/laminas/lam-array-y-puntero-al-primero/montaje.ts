@@ -6,6 +6,8 @@
  * hilo hasta el byte que calcula, y delante del array una cinta se estira hasta cubrir lo que señala: cuatro bytes
  * con `a` y cuarenta con `&a`. El segundo elemento se levanta y enseña sus cuatro bytes.
  */
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 const INT = 4;
@@ -31,20 +33,22 @@ export const EXPRESIONES = [
   { id: 'tamano', codigo: 'sizeof a', byte: null, abarca: ARRAY },
 ] as const satisfies readonly Expresion[];
 
-export type Mirada = (typeof EXPRESIONES)[number]['id'] | 'parametro';
+/** Una expresión, la variable `v`, o lo que se alcanza desde ella con `v[0]`. */
+export type Mirada = (typeof EXPRESIONES)[number]['id'] | 'parametro' | 'desde-el-parametro';
 
 export interface Estado {
-  /** La expresión que el lector tiene cogida. */
+  /** Lo que se mira. Si es una expresión, su ficha está cogida. */
   readonly mirada: Mirada | null;
   /** Si el segundo elemento está levantado y se ven sus bytes. */
   readonly bytes: boolean;
 }
 
-export const INICIAL: Estado = { mirada: null, bytes: false };
+export const REPOSO: Estado = { mirada: null, bytes: false };
 
 /** Los bytes del array que quedan bajo la cinta. `&a + 1` señala otro array entero, y ahí ya no hay ninguno. */
 export function cubiertos(mirada: Mirada | null): { readonly desde: number; readonly hasta: number } {
-  if (mirada === null) return { desde: 0, hasta: 0 };
+  // En `v` hay una dirección y nada más: ni cuántos enteros hay ni cuánto ocupan.
+  if (mirada === null || mirada === 'parametro') return { desde: 0, hasta: 0 };
   const { byte, abarca } = EXPRESIONES.find(({ id }) => id === mirada) ?? { byte: 0, abarca: INT };
   const desde = byte ?? 0;
   return { desde, hasta: Math.max(desde, Math.min(desde + abarca, ARRAY)) };
@@ -134,16 +138,19 @@ const FIJOS: readonly Solido[] = [
     turno: TURNOS.parametro,
     impresos: [{ texto: 'int suma(int v[])', en: [0, 0.95], cuerpo: 0.4, letra: 'codigo' }],
   },
-  {
-    id: 'caja-de-v',
-    pieza: 'parametro',
-    forma: 'caja',
-    en: [FUNCION[0], 0.05, FUNCION[2] - 0.25],
-    mide: [PUNTERO * BYTE, MESA, 1.3],
-    material: 'carton',
-    impresos: [{ texto: 'v', en: [0, 0], cuerpo: 0.6, letra: 'codigo' }],
-  },
 ];
+
+/** La variable `v`. Sus ocho bytes se encienden al copiar en ellos la dirección. */
+const cajaDelParametro = ({ mirada }: Estado): Solido => ({
+  id: 'caja-de-v',
+  pieza: 'parametro',
+  forma: 'caja',
+  en: [FUNCION[0], 0.05, FUNCION[2] - 0.25],
+  mide: [PUNTERO * BYTE, MESA, 1.3],
+  material: 'carton',
+  luz: mirada === 'parametro' ? 1 : 0,
+  impresos: [{ texto: 'v', en: [0, 0], cuerpo: 0.6, letra: 'codigo' }],
+});
 
 /** La tarjeta de un entero. Se enciende lo que señala la expresión que el lector tiene en la mano. */
 function elemento(i: number, { mirada, bytes }: Estado): Solido {
@@ -252,7 +259,7 @@ const hiloDelParametro = ({ mirada }: Estado): Solido => ({
     [FUNCION[0] - 1.25, 0.05 + MESA, FUNCION[2] - 0.6],
     true,
   ),
-  luz: mirada === 'parametro' ? 1 : 0.3,
+  luz: mirada === 'parametro' || mirada === 'desde-el-parametro' ? 1 : 0.3,
 });
 
 export const montaje = (estado: Estado): Montaje => ({
@@ -263,6 +270,7 @@ export const montaje = (estado: Estado): Montaje => ({
     ...LUGARES.map((i) => elemento(i, estado)),
     ...bytesDelSegundo(estado),
     ...EXPRESIONES.flatMap((una, lugar) => ficha(una, lugar, estado)),
+    cajaDelParametro(estado),
     hiloDelParametro(estado),
     cinta(estado),
   ],
@@ -270,19 +278,21 @@ export const montaje = (estado: Estado): Montaje => ({
 
 const mirando = (mirada: Mirada): Estado => ({ mirada, bytes: false });
 
-/** Un estado por cada paso de «Qué se pierde al pasar un array a una función». */
-export const DEL_ARRAY_A_LA_FUNCION: readonly Estado[] = [
-  INICIAL,
-  mirando('tamano'),
-  mirando('a'),
-  mirando('parametro'),
-  mirando('parametro'),
-];
+const PASOS = {
+  'del-array-a-la-funcion': [
+    REPOSO,
+    mirando('tamano'),
+    mirando('a'),
+    mirando('parametro'),
+    mirando('desde-el-parametro'),
+  ],
+  'un-mismo-byte-dos-pasos': [
+    mirando('a'),
+    mirando('direccion-del-array'),
+    mirando('a-mas-uno'),
+    mirando('direccion-del-array-mas-uno'),
+  ],
+} satisfies Readonly<Record<string, readonly Estado[]>>;
 
-/** Y por cada uno de «El mismo byte y dos maneras de sumar 1». */
-export const DOS_MANERAS_DE_SUMAR_UNO: readonly Estado[] = [
-  mirando('a'),
-  mirando('direccion-del-array'),
-  mirando('a-mas-uno'),
-  mirando('direccion-del-array-mas-uno'),
-];
+export const estadoDelPaso = ((recorrido, paso) =>
+  suPaso<Estado>(PASOS[suRecorrido(PASOS, recorrido)], paso)) satisfies EstadoDelPaso<Estado>;

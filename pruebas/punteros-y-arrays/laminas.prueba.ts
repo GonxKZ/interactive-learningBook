@@ -8,14 +8,15 @@ import { camaraDe, proyectar } from '#dominio/montaje/camara.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 const estadosDelArray: readonly tira.Estado[] = [
-  tira.INICIAL,
+  tira.REPOSO,
   { mirada: null, bytes: true },
   ...tira.EXPRESIONES.map(({ id }) => ({ mirada: id, bytes: false })),
   { mirada: 'parametro', bytes: false },
+  { mirada: 'desde-el-parametro', bytes: false },
 ];
 const estadosDeLaMatriz: readonly filas.Estado[] = [0, 0.5, 1].flatMap((desplegada) => [
-  { mirada: null, desplegada },
-  ...filas.EXPRESIONES.map(({ id }) => ({ mirada: id, desplegada })),
+  { mirada: null, desplegada, leida: false },
+  ...filas.EXPRESIONES.flatMap(({ id }) => [false, true].map((leida) => ({ mirada: id, desplegada, leida }))),
 ]);
 
 const LAMINAS = [
@@ -102,7 +103,7 @@ describe('el array y los punteros que se sacan de él', () => {
   });
 
   it('sin nada que medir, la cinta no asoma del cartón', () => {
-    for (const uno of [tira.montaje(tira.INICIAL), con('direccion-del-array-mas-uno')]) {
+    for (const uno of [tira.montaje(tira.REPOSO), con('direccion-del-array-mas-uno')]) {
       const [cinta, carton] = [solido(uno, 'cinta'), solido(uno, 'tira')];
       expect(Math.abs(cinta.en[0]) + ancho(cinta) / 2).toBeLessThan(ancho(carton) / 2);
       expect(cinta.en[1]).toBeGreaterThan(carton.en[1]);
@@ -110,7 +111,8 @@ describe('el array y los punteros que se sacan de él', () => {
   });
 
   it('sumar 1 lleva cuatro bytes más allá con `a` y al final del array con `&a`', () => {
-    const pie = (id: Exclude<tira.Mirada, 'tamano' | 'parametro'>) => solido(con(id), `hilo-${id}`).en[0];
+    const pie = (id: Exclude<tira.Mirada, 'tamano' | 'parametro' | 'desde-el-parametro'>) =>
+      solido(con(id), `hilo-${id}`).en[0];
     expect((pie('a-mas-uno') - pie('a')) / tira.BYTE).toBeCloseTo(4);
     expect(pie('direccion-del-array')).toBeCloseTo(pie('a'));
   });
@@ -144,13 +146,13 @@ describe('el array y los punteros que se sacan de él', () => {
   });
 
   it('solo el parámetro tiene el hilo puesto cuando nadie toca nada', () => {
-    expect(tendidos(tira.montaje(tira.INICIAL))).toEqual(['hilo-v']);
+    expect(tendidos(tira.montaje(tira.REPOSO))).toEqual(['hilo-v']);
     expect(tendidos(con('a'))).toEqual(['hilo-a', 'hilo-v']);
     expect(tendidos(con('tamano'))).toEqual(['hilo-v']);
   });
 
   it('el hilo de `v` llega al byte 0 sin tachar su número', () => {
-    const uno = tira.montaje(tira.INICIAL);
+    const uno = tira.montaje(tira.REPOSO);
     const [hilo, carton] = [solido(uno, 'hilo-v'), solido(uno, 'tira')];
     const cero = carton.impresos?.find(({ texto }) => texto === '0');
     if (hilo.forma !== 'hilo' || carton.forma !== 'caja' || cero === undefined)
@@ -174,7 +176,19 @@ describe('el array y los punteros que se sacan de él', () => {
 
   it('la caja de `v` ocupa ocho bytes en la misma escala que el array', () => {
     expect(ancho(solido(con('parametro'), 'caja-de-v'))).toBeCloseTo(8 * tira.BYTE);
-    expect(encendidos(con('parametro'))).toEqual(['elemento-0']);
+  });
+
+  it('al copiar la dirección se enciende `v`, y el entero, al seguirla', () => {
+    const encendida = (mirada: tira.Mirada) => solido(con(mirada), 'caja-de-v').luz === 1;
+    expect([encendida('a'), encendida('parametro'), encendida('desde-el-parametro')]).toEqual([
+      false,
+      true,
+      false,
+    ]);
+    expect(encendidos(con('parametro'))).toEqual([]);
+    expect(encendidos(con('desde-el-parametro'))).toEqual(['elemento-0']);
+    for (const mirada of ['parametro', 'desde-el-parametro'] as const)
+      expect(solido(con(mirada), 'hilo-v').luz).toBe(1);
   });
 
   it('al levantar el segundo elemento quedan a la vista sus cuatro bytes', () => {
@@ -185,23 +199,18 @@ describe('el array y los punteros que se sacan de él', () => {
   });
 
   it('separados, los bytes del segundo elemento quedan delante de su sitio y no del vecino', () => {
-    const { solidos } = tira.montaje(tira.INICIAL);
+    const { solidos } = tira.montaje(tira.REPOSO);
     for (const { en, aparte } of solidos.filter(({ id }) => id.startsWith('byte-'))) {
       const x = en[0] + (aparte?.[0] ?? 0);
       expect(x).toBeGreaterThan(tira.xDe(4));
       expect(x).toBeLessThan(tira.xDe(8));
     }
   });
-
-  it('tiene un estado por cada paso de sus recorridos', () => {
-    const estados = [tira.DEL_ARRAY_A_LA_FUNCION, tira.DOS_MANERAS_DE_SUMAR_UNO];
-    expect(estados.map(({ length }) => length)).toEqual(array.recorridos.map(({ pasos }) => pasos.length));
-  });
 });
 
 describe('la matriz, en filas y en una tira', () => {
   const elemento = (fila: number, columna: number, desplegada: number): Solido =>
-    solido(filas.montaje({ mirada: null, desplegada }), `elemento-${fila}-${columna}`);
+    solido(filas.montaje({ ...filas.REPOSO, desplegada }), `elemento-${fila}-${columna}`);
 
   it('desplegada, los doce enteros están seguidos y a la misma distancia', () => {
     const xs = [0, 1, 2].flatMap((i) => [0, 1, 2, 3].map((j) => elemento(i, j, 1).en[0]));
@@ -211,7 +220,7 @@ describe('la matriz, en filas y en una tira', () => {
   });
 
   it('separada, ninguna tarjeta tapa los números de byte de la fila de encima', () => {
-    const { solidos, pose } = filas.montaje(filas.INICIAL);
+    const { solidos, pose } = filas.montaje(filas.REPOSO);
     const altura = (pose.altura * Math.PI) / 180;
     const enLaHoja = (y: number, z: number) => y * Math.cos(altura) - z * Math.sin(altura);
     const suelto = (cual: string) => {
@@ -250,20 +259,26 @@ describe('la matriz, en filas y en una tira', () => {
     ['fila-uno-mas-dos', ['elemento-1-2'], 24],
     ['final-de-la-fila-cero', [], 16],
   ] as const)('%s enciende %j y lleva al byte %i', (mirada, cuales, byte) => {
-    expect(encendidos(filas.montaje({ mirada, desplegada: 0 }))).toEqual(cuales);
+    expect(encendidos(filas.montaje({ ...filas.REPOSO, mirada }))).toEqual(cuales);
     const { fila, desplaza } = filas.EXPRESIONES.find(({ id }) => id === mirada) ?? { fila: -1, desplaza: 0 };
     expect(filas.byteDe(fila, desplaza)).toBe(byte);
-    expect(tendidos(filas.montaje({ mirada, desplegada: 1 }))).toEqual([`hilo-${mirada}`]);
+    expect(tendidos(filas.montaje({ ...filas.REPOSO, mirada, desplegada: 1 }))).toEqual([`hilo-${mirada}`]);
   });
 
   it('los números de las tarjetas y del cartón son los de la lámina', () => {
     expect(elemento(1, 2, 0).impresos?.[0]?.texto).toBe('12');
-    const deLaUltima = solido(filas.montaje(filas.INICIAL), 'fila-2').impresos?.map(({ texto }) => texto);
+    const deLaUltima = solido(filas.montaje(filas.REPOSO), 'fila-2').impresos?.map(({ texto }) => texto);
     expect(deLaUltima).toEqual(['32', '36', '40', '44']);
   });
 
-  it('tiene un estado por cada paso de sus recorridos', () => {
-    const estados = [filas.DEL_NOMBRE_AL_NUMERO, filas.EN_EL_ORDEN_DE_LA_MEMORIA];
-    expect(estados.map(({ length }) => length)).toEqual(matriz.recorridos.map(({ pasos }) => pasos.length));
+  it('se lee el 12 y ningún otro, y solo cuando ya se tiene su dirección', () => {
+    const subidas = (paso: number): readonly string[] => {
+      const uno = filas.montaje(filas.estadoDelPaso('del-nombre-al-numero', paso));
+      return uno.solidos
+        .filter(({ id, en: [, y] }) => id.startsWith('elemento-') && y > 1)
+        .map(({ id }) => id);
+    };
+    expect([0, 1, 2, 3].flatMap(subidas)).toEqual([]);
+    expect(subidas(4)).toEqual(['elemento-1-2']);
   });
 });

@@ -30,7 +30,7 @@
       Por aquí se llega a todas las mayores que la 552 que cuelgan de este nodo.
   nodos/10340/clave (en nodos/10340) · Los bytes de la clave 552 = 552
       en inglés: key
-      Ocho de los cuarenta bytes. Los demás sirven para encontrarla y para equilibrar el árbol.
+      Ocho de los cuarenta bytes. De los demás, cuatro son relleno, y el resto sirve para encontrarla y para equilibrar el árbol.
       partes: clave-552
   clave-552 (en nodos/10340/clave) · La clave 552 = Dentro
       en inglés: key
@@ -93,7 +93,7 @@
       apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/10370
   nodos/10340/clave (en nodos/10340) · Los bytes de la clave 552 = 552
       en inglés: key
-      Ocho de los cuarenta bytes. Los demás sirven para encontrarla y para equilibrar el árbol.
+      Ocho de los cuarenta bytes. De los demás, cuatro son relleno, y el resto sirve para encontrarla y para equilibrar el árbol.
       · En esta operación: 1 lectura
       · Último acceso: el 1.º de la operación 1
       partes: clave-552
@@ -405,7 +405,7 @@
       · Último acceso: el 8.º de la operación 3
   nodos/10070/clave (en nodos/10070) · Los bytes de la clave 25 = 25
       en inglés: key
-      Ocho de los cuarenta bytes. Los demás sirven para encontrarla y para equilibrar el árbol.
+      Ocho de los cuarenta bytes. De los demás, cuatro son relleno, y el resto sirve para encontrarla y para equilibrar el árbol.
       · En esta operación: 1 escritura
       · Último acceso: el 5.º de la operación 3
       partes: clave-25
@@ -612,7 +612,7 @@
       partes: clave-22
   nodos/100040/hijo-0 (en nodos/100040) · Puntero al hijo 0 del nodo de 0x100040 = 0x100000
       en inglés: child
-      Lleva a las menores que la 22.
+      Lleva a las menores que la 22 que cuelgan de este nodo.
       apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/100000
   nodos/100040/hijo-1 (en nodos/100040) · Puntero al hijo 1 del nodo de 0x100040 = 0x100080
       en inglés: child
@@ -724,7 +724,7 @@
       partes: clave-35
   nodos/100140/hijo-0 (en nodos/100140) · Puntero al hijo 0 del nodo de 0x100140 = 0x100040
       en inglés: child
-      Lleva a las menores que la 35.
+      Lleva a las menores que la 35 que cuelgan de este nodo.
       · En esta operación: 1 escritura
       · Último acceso: el 16.º de la operación 1
       apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/100040
@@ -760,7 +760,7 @@
       · Último acceso: el 25.º de la operación 1
   nodos/100180/hijo-0 (en nodos/100180) · Puntero al hijo 0 del nodo de 0x100180 = 0x1000c0
       en inglés: child
-      Lleva a las menores que la 48.
+      Lleva a las menores que la 48 que cuelgan de este nodo.
       · En esta operación: 1 escritura
       · Último acceso: el 22.º de la operación 1
       apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/1000c0
@@ -1186,7 +1186,7 @@
 # quitar-la-raiz, historia 1, paso 6
   nodos/10100/clave (en nodos/10100) · Los bytes de la clave 13 = 13
       en inglés: key
-      Ocho de los cuarenta bytes. Los demás sirven para encontrarla y para equilibrar el árbol.
+      Ocho de los cuarenta bytes. De los demás, cuatro son relleno, y el resto sirve para encontrarla y para equilibrar el árbol.
       · En esta operación: 2 lecturas
       · Último acceso: el 11.º de la operación 1
       partes: clave-13
@@ -1299,7 +1299,7 @@
       partes: clave-6
   nodos/100080/hijo-0 (en nodos/100080) · Puntero al hijo 0 del nodo de 0x100080 = 0x100000
       en inglés: child
-      Lleva a las menores que la 6.
+      Lleva a las menores que la 6 que cuelgan de este nodo.
       · En esta operación: 1 lectura
       · Último acceso: el 4.º de la operación 1
       apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/100000
@@ -1560,7 +1560,7 @@
       partes: nodos/101e80/cuenta nodos/101e80/clave-0 nodos/101e80/hijo-0 nodos/101e80/hijo-1
   nodos/101e80/hijo-0 (en nodos/101e80) · Puntero al hijo 0 del nodo de 0x101e80 = 0x100480
       en inglés: child
-      Lleva a las menores que la 259.
+      Lleva a las menores que la 259 que cuelgan de este nodo.
   nodos/101e80/hijo-1 (en nodos/101e80) · Puntero al hijo 1 del nodo de 0x101e80 = 0x101f00
       en inglés: child
       Lleva a las mayores que la 259 que cuelgan de este nodo.
@@ -1574,7 +1574,7 @@
       partes: nodos/101e80/cuenta nodos/101e80/clave-0 nodos/101e80/hijo-0 nodos/101e80/hijo-1
   nodos/101e80/hijo-0 (en nodos/101e80) · Puntero al hijo 0 del nodo de 0x101e80 = 0x100480
       en inglés: child
-      Lleva a las menores que la 259.
+      Lleva a las menores que la 259 que cuelgan de este nodo.
       · En esta operación: 1 lectura
       · Último acceso: el 4.º de la operación 1
   memoria/linea-101e80 (en memoria) · Línea 0x101e80 = En la caché, 3 accesos
@@ -1687,7 +1687,7 @@
       partes: nodos/102fc0 nodos/100ec0
   nodos/102fc0/hijo-0 (en nodos/102fc0) · Puntero al hijo 0 del nodo de 0x102fc0 = 0x100ec0
       en inglés: child
-      Lleva a las menores que la 252.
+      Lleva a las menores que la 252 que cuelgan de este nodo.
       · En esta operación: 1 lectura
       · Último acceso: el 4.º de la operación 1
       apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/100ec0
@@ -1731,7 +1731,7 @@
       partes: nodos/1020c0/cuenta nodos/1020c0/clave-0 nodos/1020c0/hijo-0 nodos/1020c0/hijo-1
   nodos/1020c0/hijo-0 (en nodos/1020c0) · Puntero al hijo 0 del nodo de 0x1020c0 = 0x1018c0
       en inglés: child
-      Lleva a las menores que la 141.
+      Lleva a las menores que la 141 que cuelgan de este nodo.
       · En esta operación: 1 lectura
       · Último acceso: el 13.º de la operación 1
       apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/1018c0
@@ -1744,7 +1744,7 @@
       partes: nodos/1018c0/cuenta nodos/1018c0/clave-0 nodos/1018c0/clave-1 nodos/1018c0/hijo-0 nodos/1018c0/hijo-1 nodos/1018c0/hijo-2
   nodos/1018c0/hijo-0 (en nodos/1018c0) · Puntero al hijo 0 del nodo de 0x1018c0 = 0x100a40
       en inglés: child
-      Lleva a las menores que la 121.
+      Lleva a las menores que la 121 que cuelgan de este nodo.
       · En esta operación: 1 lectura
       · Último acceso: el 17.º de la operación 1
       apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/100a40

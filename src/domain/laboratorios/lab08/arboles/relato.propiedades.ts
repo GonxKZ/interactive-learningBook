@@ -4,7 +4,7 @@
  */
 import { fc, test } from '@fast-check/vitest';
 import { expect } from 'vitest';
-import type { Hecho, Resultado } from './hechos.ts';
+import type { Hecho, Paso, Resultado } from './hechos.ts';
 import {
   NADA,
   NEGRO,
@@ -15,9 +15,10 @@ import {
   nodoRojinegro,
   normalizar,
 } from './modelo.ts';
-import type { EstadoDelArbol, NodoB, Operacion } from './modelo.ts';
+import type { EstadoDelArbol, NodoB, NodoRojinegro, Operacion } from './modelo.ts';
 import { aplicarPaso, montar, planear } from './planes.ts';
 import { cumpleLasReglasDelColor, estaBienLleno } from './reglas.ts';
+import { relato } from './relato.ts';
 
 /** Los nodos negros que hay desde un nodo hasta cada sitio donde ya no hay nadie, de izquierda a derecha. */
 function negrosPorCamino(estado: EstadoDelArbol, desde: number): readonly number[] {
@@ -26,6 +27,9 @@ function negrosPorCamino(estado: EstadoDelArbol, desde: number): readonly number
   const suyo = color === NEGRO ? 1 : 0;
   return [izquierda, derecha].flatMap((hijo) => negrosPorCamino(estado, hijo).map((negros) => negros + suyo));
 }
+
+/** Los negros de cualquier camino, en un árbol que cumple las reglas. */
+const negrosDe = (estado: EstadoDelArbol): number => negrosPorCamino(estado, estado.cabecera.raiz)[0] ?? 0;
 
 const nodo = (estado: EstadoDelArbol, direccion: number): NodoB =>
   nodoB(estado.forma, estado.memoria, direccion);
@@ -37,18 +41,59 @@ function pisos(estado: EstadoDelArbol): number {
   return cuantos;
 }
 
+/** Los nodos de un árbol rojinegro, con sus campos. */
+function nodosRojinegros(estado: EstadoDelArbol): ReadonlyMap<number, NodoRojinegro> {
+  const nodos = new Map<number, NodoRojinegro>();
+  if (estado.forma.estrategia !== 'rojinegro') return nodos;
+  const visitar = (direccion: number): void => {
+    if (direccion === NADA) return;
+    const este = nodoRojinegro(estado.memoria, direccion);
+    nodos.set(direccion, este);
+    visitar(este.izquierda);
+    visitar(este.derecha);
+  };
+  visitar(estado.cabecera.raiz);
+  return nodos;
+}
+
+/** Las claves cuyo nodo cambia de color o de madre en un paso y que su frase no nombra. */
+function sinNombrar(paso: Paso, antes: EstadoDelArbol, despues: EstadoDelArbol): readonly number[] {
+  // Quien ocupa el sitio de otra se queda también con sus hijas, y la frase no dice cuáles son.
+  if (paso.hecho.tipo === 'descuelga') return [];
+  const { texto } = relato.contar(paso);
+  const deAntes = nodosRojinegros(antes);
+  return [...nodosRojinegros(despues).values()]
+    .filter(({ nodo: este, color, padre }) => {
+      const era = deAntes.get(este);
+      return era !== undefined && (era.color !== color || era.padre !== padre);
+    })
+    .map(({ clave }) => clave)
+    .filter((clave) => !new RegExp(`\\bla ${clave}\\b`, 'iu').test(texto));
+}
+
+interface Momento {
+  /** El árbol al empezar la operación. */
+  readonly alEmpezar: EstadoDelArbol;
+  readonly antes: EstadoDelArbol;
+  readonly despues: EstadoDelArbol;
+}
+
 /** Las parejas de lo que dice un paso y lo que hay. */
 function loQueAfirma(
   hecho: Hecho,
-  { antes, despues }: { readonly antes: EstadoDelArbol; readonly despues: EstadoDelArbol },
+  { alEmpezar, antes, despues }: Momento,
 ): readonly (readonly [dice: unknown, hay: unknown])[] {
   const { forma, cabecera } = antes;
   const dentro = forma.estrategia === 'b' && hecho.tipo !== 'mira-nodo' ? [] : clavesDe(antes);
   switch (hecho.tipo) {
     case 'padre-negro':
     case 'raiz-negra':
-    case 'tapa-la-falta':
       return [[true, cumpleLasReglasDelColor(despues)]];
+    case 'tapa-la-falta':
+      return [
+        [true, cumpleLasReglasDelColor(despues)],
+        [negrosDe(alEmpezar) - (hecho.porque === 'es-la-raiz' ? 1 : 0), negrosDe(despues)],
+      ];
     case 'repinta':
       return [[negrosPorCamino(antes, cabecera.raiz), negrosPorCamino(despues, cabecera.raiz)]];
     case 'gira':
@@ -58,7 +103,15 @@ function loQueAfirma(
         [hecho.colorSube, nodoRojinegro(despues.memoria, hecho.sube.nodo).color],
       ];
     case 'descuelga':
-      return [[!hecho.faltaUno, despues.cabecera.raiz !== NADA && cumpleLasReglasDelColor(despues)]];
+      return [
+        [hecho.vacio, despues.cabecera.raiz === NADA],
+        // Con uno menos en algún camino. Si es en todos, las reglas se cumplen y solo falta decirlo.
+        [
+          hecho.faltaUno,
+          negrosPorCamino(despues, despues.cabecera.raiz).some((negros) => negros < negrosDe(antes)) &&
+            !hecho.vacio,
+        ],
+      ];
     case 'sube-la-falta': {
       const { izquierda, derecha } = nodoRojinegro(despues.memoria, hecho.padre.nodo);
       return [[new Set(negrosPorCamino(despues, izquierda)), new Set(negrosPorCamino(despues, derecha))]];
@@ -135,32 +188,41 @@ const AL_ACABAR: Readonly<
 };
 
 const CLAVES = 60;
-const operacion: fc.Arbitrary<Operacion> = fc.record({
-  tipo: fc.constantFrom('poner' as const, 'quitar' as const, 'quitar' as const, 'buscar' as const),
-  clave: fc.oneof(fc.nat(CLAVES), fc.nat(8)),
-});
+const operacionCon = (clave: fc.Arbitrary<number>): fc.Arbitrary<Operacion> =>
+  fc.record({
+    tipo: fc.constantFrom('poner' as const, 'quitar' as const, 'quitar' as const, 'buscar' as const),
+    clave,
+  });
+
+/** Las claves de partida y lo que se hace con ellas. */
+const historia = fc.oneof(
+  fc.tuple(
+    fc.uniqueArray(fc.nat(CLAVES), { maxLength: 45, size: 'max' }),
+    fc.array(operacionCon(fc.nat(CLAVES)), { maxLength: 40, size: 'max' }),
+  ),
+  // Con tan pocas claves, el árbol se vacía una y otra vez.
+  fc.tuple(fc.uniqueArray(fc.nat(8), { maxLength: 6 }), fc.array(operacionCon(fc.nat(8)), { maxLength: 40 })),
+  fc.tuple(fc.uniqueArray(fc.nat(1)), fc.array(operacionCon(fc.nat(1)), { maxLength: 20 })),
+);
 
 test.prop(
   [
     fc.constantFrom('rojinegro' as const, 'b' as const, 'b' as const, 'ordenado' as const),
     fc.constantFrom(4, 8),
-    // Árboles grandes y otros que se quedan sin nada.
-    fc.oneof(
-      fc.uniqueArray(fc.nat(CLAVES), { maxLength: 45, size: 'max' }),
-      fc.uniqueArray(fc.nat(8), { maxLength: 6 }),
-    ),
-    fc.array(operacion, { maxLength: 40, size: 'max' }),
+    historia,
   ],
   { numRuns: 200 },
-)('lo que da por hecho cada frase se cumple en el árbol', (estrategia, hijos, inicial, lista) => {
+)('lo que da por hecho cada frase se cumple en el árbol', (estrategia, hijos, [inicial, lista]) => {
   let estado = montar(normalizar({ estrategia, hijos, recambios: 0, semilla: 1, principio: 16 }), inicial);
   for (const una of lista) {
     const { pasos, resultado } = planear(estado, una);
     const alEmpezar = estado;
     for (const paso of pasos) {
       const despues = aplicarPaso(estado, paso);
-      for (const [dice, hay] of loQueAfirma(paso.hecho, { antes: estado, despues }))
-        expect(hay, `${paso.hecho.tipo} al ${una.tipo} la ${una.clave}`).toEqual(dice);
+      const lugar = `${paso.hecho.tipo} al ${una.tipo} la ${una.clave}`;
+      for (const [dice, hay] of loQueAfirma(paso.hecho, { alEmpezar, antes: estado, despues }))
+        expect(hay, lugar).toEqual(dice);
+      expect(sinNombrar(paso, estado, despues), lugar).toEqual([]);
       estado = despues;
     }
     const [antes, despues] = AL_ACABAR[resultado.tipo];

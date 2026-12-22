@@ -47,7 +47,7 @@ En las escenas del B-tree el orden es otro: sale un estuche, se abre por los com
 
 ## Cuando no cabe
 
-Con mil claves el árbol no se dibuja entero. Se ve la barra, el camino que baja y, a cada lado, el **montón de fichas que se deja sin mirar**, apiladas y con su número en el canto: 517, 262, 131. Eso es lo que enseña `veinte-preguntas`: la pila que se aparta en cada paso mide la mitad que la anterior. Los números los da el motor.
+Con mil claves el árbol no se dibuja entero. Se ve la barra, el camino que baja y, a cada lado, el **montón de fichas que se deja sin mirar**, apiladas y con su número en el canto. Eso es lo que enseña `veinte-preguntas`: con cada clave que se mira se aparta una pila, y las pilas menguan muy deprisa. En el array cada una mide la mitad que la de antes: 501, 250, 125. En el árbol eso solo pasa más o menos, porque no está repartido por igual: 551, 148, 167, 68. Los números los da el motor.
 
 El montón de memoria de mil nodos es una franja doblada en renglones, uno por página de 4096 bytes. Solo se dibujan las fichas que se tocan y el resto es trama.
 

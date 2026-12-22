@@ -129,12 +129,21 @@ function girar(g: Libreta, nodos: Nodos, nodo: number, lado: Lado): number {
   return sube;
 }
 
+interface Giro {
+  readonly nodo: number;
+  readonly lado: Lado;
+  readonly para: Proposito;
+  /** La que se acaba de pintar de negro sin estar en el giro, si hay alguna. */
+  readonly sobrina?: number;
+}
+
 function contarGiro(
   g: GrabadoraDeArbol<Hecho>,
   nodos: Nodos,
-  { nodo, lado, para }: { readonly nodo: number; readonly lado: Lado; readonly para: Proposito },
+  { nodo, lado, para, sobrina = NADA }: Giro,
 ): number {
   const sube = girar(g, nodos, nodo, lado);
+  const siHay = (uno: number): Nombrado | null => (uno === NADA ? null : nombrar(g, uno));
   const color = (uno: number): Color => (g.mirar(uno + CAMPO.color) === ROJO ? ROJO : NEGRO);
   g.paso({
     tipo: 'gira',
@@ -143,6 +152,8 @@ function contarGiro(
     lado,
     colorBaja: color(nodo),
     colorSube: color(sube),
+    cambiaDeMadre: siHay(g.mirar(nodo + CAMPO[otroLado(lado)])),
+    sobrina: siHay(sobrina),
     para,
   });
   return sube;
@@ -226,17 +237,16 @@ function reequilibrarAlQuitar(
     }
     nodos.pintar(hermano, nodos.color(padre) === ROJO ? ROJO : NEGRO);
     nodos.pintar(padre, NEGRO);
-    nodos.pintar(nodos.seguir(hermano, otro), NEGRO);
-    contarGiro(g, nodos, { nodo: padre, lado, para: 'acaba' });
+    const sobrina = nodos.seguir(hermano, otro);
+    nodos.pintar(sobrina, NEGRO);
+    contarGiro(g, nodos, { nodo: padre, lado, para: 'acaba', sobrina });
     return;
   }
   if (nodo !== NADA) {
+    // La raíz puede ser roja: si quien se ha ido era la de antes, la que ocupa su sitio era su hija.
+    const porque = g.mirar(nodo + CAMPO.color) === ROJO ? 'era-rojo' : 'es-la-raiz';
     nodos.pintar(nodo, NEGRO);
-    g.paso({
-      tipo: 'tapa-la-falta',
-      en: nombrar(g, nodo),
-      porque: padre === NADA ? 'es-la-raiz' : 'era-rojo',
-    });
+    g.paso({ tipo: 'tapa-la-falta', en: nombrar(g, nodo), porque });
   }
 }
 
@@ -274,13 +284,15 @@ function sacar(g: GrabadoraDeArbol<Hecho>, forma: Forma, nodos: Nodos, nodo: num
   descolgar(g, nodos, nodo, padre, sustituto);
   devolver(g, forma, nodo);
   g.ponerCabecera({ n: g.cabecera().n - 1 });
-  const faltaUno = colorQueSeVa === NEGRO;
+  const vacio = g.cabecera().n === 0;
+  const faltaUno = colorQueSeVa === NEGRO && !vacio;
   g.paso({
     tipo: 'descuelga',
     sale: nombrar(g, nodo),
     sustituto: sustituto === NADA ? null : nombrar(g, sustituto),
     conSucesor,
     faltaUno,
+    vacio,
   });
   if (faltaUno) reequilibrarAlQuitar(g, nodos, falta);
 }

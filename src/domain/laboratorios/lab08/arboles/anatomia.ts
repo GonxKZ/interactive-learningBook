@@ -210,7 +210,7 @@ function camposDelRojinegro({
       ingles: 'key',
       valor: numeroEscrito(clave),
       explicacion:
-        'Ocho de los cuarenta bytes. Los demás sirven para encontrarla y para equilibrar el árbol.',
+        'Ocho de los cuarenta bytes. De los demás, cuatro son relleno, y el resto sirve para encontrarla y para equilibrar el árbol.',
       partes: [piezaDeClave(clave)],
     },
   ];
@@ -262,7 +262,7 @@ function entreQue(claves: readonly number[], orden: number): string {
   if (antes === undefined)
     return despues === undefined
       ? 'El nodo no tiene claves todavía: aquí está todo el árbol.'
-      : `Lleva a las menores que la ${numeroEscrito(despues)}.`;
+      : `Lleva a las menores que la ${numeroEscrito(despues)} que cuelgan de este nodo.`;
   return despues === undefined
     ? `Lleva a las mayores que la ${numeroEscrito(antes)} que cuelgan de este nodo.`
     : `Lleva a las que están entre la ${numeroEscrito(antes)} y la ${numeroEscrito(despues)}.`;

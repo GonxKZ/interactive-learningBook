@@ -1,0 +1,87 @@
+/** El decisor y su contraria en Chrome: la pregunta, la ejecución, la regla de los pasos y la comparación. */
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
+import { servirMuestra } from '../laboratorio/sitio.ts';
+import type { Sitio } from '../laboratorio/sitio.ts';
+
+test.describe.configure({ mode: 'default' });
+let sitio: Sitio | null = null;
+test.beforeAll(async () => {
+  test.setTimeout(120_000);
+  sitio = await servirMuestra('/src/ui/instrumentos/ins-diagonal-contra-un-decisor/Vista.muestra.astro');
+});
+test.afterAll(async () => {
+  await sitio?.cerrar();
+});
+
+async function abrir(pagina: Page, escena: string, ancho = 1024): Promise<Locator> {
+  await pagina.setViewportSize({ width: ancho, height: 900 });
+  await pagina.goto(sitio?.url ?? '');
+  const suya = pagina.locator(`estratos-banco[data-escena="${escena}"]`);
+  await suya.scrollIntoViewIfNeeded();
+  await expect(suya).toHaveAttribute('data-viva', '', { timeout: 30_000 });
+  return suya;
+}
+const pieza = (donde: Locator, id: string): Locator => donde.locator(`.diagonal [data-pieza="${id}"]`);
+
+test('el decisor de mil pasos falla, y en la regla se ve por qué', async ({ page }) => {
+  const mesa = await abrir(page, 'mil-pasos');
+  await expect(pieza(mesa, 'respuesta')).toHaveText('todavía nada');
+  await expect(mesa.locator('.diagonal__barra:not([data-vacia])')).toHaveCount(0);
+  await mesa.getByRole('slider').focus();
+  await page.keyboard.press('End');
+  await expect(pieza(mesa, 'respuesta')).toHaveText('no se para');
+  await expect(pieza(mesa, 'ejecucion')).toHaveText('se para en 1002 pasos');
+  await expect(pieza(mesa, 'veredicto')).toHaveText('falla');
+  // Las dos barras acaban, y la del programa un poco más allá.
+  await expect(mesa.locator('.diagonal__barra[data-sin-fin]')).toHaveCount(0);
+  const medir = async (de: string): Promise<number> =>
+    (await mesa.locator(`.diagonal__barra[data-de="${de}"]`).boundingBox())?.width ?? 0;
+  await expect.poll(async () => (await medir('programa')) - (await medir('decisor'))).toBeGreaterThan(0);
+});
+
+test('al cambiar de decisor, el programa sigue siendo su contraria', async ({ page }) => {
+  const mesa = await abrir(page, 'elige-decisor');
+  await mesa.getByText('Decir siempre que se para', { exact: true }).click();
+  await expect(pieza(mesa, 'decisor')).toHaveText('siempre dice que se para');
+  await mesa.getByRole('slider').focus();
+  await page.keyboard.press('End');
+  await expect(pieza(mesa, 'veredicto')).toHaveText('falla');
+  await expect(mesa.locator('.diagonal__barra[data-de="programa"]')).toHaveAttribute('data-sin-fin', '');
+  await expect(pieza(mesa, 'programa/linea-3')).toHaveAttribute('data-aqui', '');
+});
+
+test.describe('con el dedo', () => {
+  test.use({ hasTouch: true });
+
+  test('una línea del programa cuenta qué hace', async ({ page }) => {
+    const mesa = await abrir(page, 'mil-pasos', 390);
+    const linea = pieza(mesa, 'programa/linea-2');
+    await linea.scrollIntoViewIfNeeded();
+    const caja = await linea.boundingBox();
+    if (caja === null) throw new Error('no se ve');
+    await page.touchscreen.tap(caja.x + caja.width / 2, caja.y + caja.height / 2);
+    await expect(mesa.locator('.nota')).toContainText('Le pregunta al decisor qué hará ella misma');
+  });
+});
+
+for (const ancho of [320, 390, 768, 1440]) {
+  test(`a ${ancho} píxeles nada se sale`, async ({ page }) => {
+    await abrir(page, 'elige-decisor', ancho);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+    ).toBe(0);
+  });
+}
+
+for (const tema of ['light', 'dark'] as const) {
+  test(`es accesible con el tema ${tema === 'light' ? 'claro' : 'oscuro'}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: tema });
+    const mesa = await abrir(page, 'mil-pasos');
+    await mesa.getByRole('slider').focus();
+    await page.keyboard.press('End');
+    const { violations } = await new AxeBuilder({ page }).include('main').analyze();
+    expect(violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)])).toEqual([]);
+  });
+}

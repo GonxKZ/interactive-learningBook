@@ -1,0 +1,12 @@
+---
+/** Las dos escenas del decisor y su contraria, cada una como sale en el capítulo. */
+import { mesaDeLaDiagonal } from '#dominio/instrumentos/ins-diagonal-contra-un-decisor/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-diagonal">
+  <h2 id="muestra-diagonal">Un decisor y su contraria</h2>
+  {mesaDeLaDiagonal.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeLaDiagonal.ficha.id} escena={id} />
+  ))}
+</section>

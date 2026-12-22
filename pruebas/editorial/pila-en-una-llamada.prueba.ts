@@ -1,17 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import lamina from '#contenido/laminas/lam-pila-en-una-llamada/lamina.ts';
-import { montaje, PASOS, trasEjecutar } from '#contenido/laminas/lam-pila-en-una-llamada/montaje.ts';
+import {
+  estadoDelPaso,
+  montaje,
+  PASOS,
+  quieto,
+  REPOSO,
+  trasEjecutar,
+} from '#contenido/laminas/lam-pila-en-una-llamada/montaje.ts';
 import type { Estado } from '#contenido/laminas/lam-pila-en-una-llamada/montaje.ts';
 import type { Solido } from '#dominio/montaje/montaje.ts';
 
-const todos = Object.values(PASOS).flat();
-const paso = (recorrido: string, cual: number): Estado => {
-  const estado = PASOS[recorrido]?.[cual];
-  if (estado === undefined) throw new Error(`No hay paso ${cual} en «${recorrido}»`);
-  return estado;
-};
-const solido = (estado: Estado, id: string, antes?: Estado): Solido | undefined =>
-  montaje(estado, antes).solidos.find((uno) => uno.id === id);
+const todos: readonly Estado[] = Object.values(PASOS).flat();
+const paso = estadoDelPaso;
+const solido = (estado: Estado, id: string): Solido | undefined =>
+  montaje(estado).solidos.find((uno) => uno.id === id);
 const letrasDe = (estado: Estado, fila: number): string =>
   Array.from(
     { length: 8 },
@@ -20,6 +23,12 @@ const letrasDe = (estado: Estado, fila: number): string =>
 const con = (estado: Estado, pieza: string): readonly string[] =>
   montaje(estado).solidos.flatMap((uno) => (uno.pieza === pieza ? [uno.id] : []));
 
+/** Lo que acaba de cambiar. La línea que toca también lleva luz, y no cuenta. */
+const conLuz = (estado: Estado): readonly string[] =>
+  montaje(estado)
+    .solidos.filter(({ pieza, luz = 0 }) => pieza !== 'codigo' && luz > 0)
+    .map(({ id }) => id);
+
 describe('los pasos', () => {
   it('hay un estado por cada paso de cada recorrido', () => {
     expect(Object.fromEntries(Object.entries(PASOS).map(([id, estados]) => [id, estados.length]))).toEqual(
@@ -27,8 +36,8 @@ describe('los pasos', () => {
     );
   });
   it('enseñan la instrucción de la que hablan', () => {
-    const toca = (recorrido: string): readonly (string | undefined)[] =>
-      (PASOS[recorrido] ?? []).map(
+    const toca = (recorrido: keyof typeof PASOS): readonly (string | undefined)[] =>
+      PASOS[recorrido].map(
         (estado) =>
           montaje(estado).solidos.find((uno) => uno.pieza === 'codigo' && uno.luz === 1)?.impresos?.[0]
             ?.texto,
@@ -63,12 +72,31 @@ describe('el montaje', () => {
     for (const estado of todos) expect(fijos(estado)).toEqual(primeros);
   });
   it('da luz solo a los bytes y a los registros que acaban de cambiar', () => {
-    const [antes, ahora] = [paso('entrar', 0), paso('entrar', 1)];
-    const conLuz = montaje(ahora, antes)
-      .solidos.filter((uno) => uno.pieza !== 'codigo' && (uno.luz ?? 0) > 0)
-      .map(({ id }) => id);
-    expect(conLuz).toEqual(['byte-4-0', 'byte-4-1', 'byte-4-2', 'tarjeta-rsp']);
-    expect(montaje(ahora).solidos.filter((uno) => uno.pieza === 'vuelta' && uno.luz === 1)).toEqual([]);
+    expect(conLuz(paso('entrar', 1))).toEqual([
+      'byte-4-0',
+      'byte-4-1',
+      'byte-4-2',
+      'tarjeta-rip',
+      'tarjeta-rsp',
+    ]);
+    // Llegan 48 letras: todos sus bytes, y ningún otro.
+    expect(conLuz(paso('desbordar', 1)).filter((id) => id.startsWith('byte'))).toHaveLength(48);
+  });
+  it('en el primer paso de un recorrido y en el papel no acaba de cambiar nada', () => {
+    for (const estado of [REPOSO, ...Object.values(PASOS).map(([primero]) => primero)]) {
+      expect(conLuz(estado ?? REPOSO)).toEqual([]);
+    }
+  });
+  it('en el papel están todas las piezas', () => {
+    const montadas = montaje(REPOSO).solidos.map(({ pieza }) => pieza);
+    expect(new Set(montadas)).toEqual(new Set(lamina.piezas.map(({ id }) => id)));
+  });
+  it('al volver, cada paso señala el registro que acaba de cambiar', () => {
+    const pasos = lamina.recorridos.find(({ id }) => id === 'volver')?.pasos ?? [];
+    expect(pasos.slice(2, 4).map(({ pieza }) => pieza)).toEqual(['rbp', 'rip']);
+    expect(solido(paso('volver', 2), 'tarjeta-rbp')?.luz).toBe(1);
+    expect(solido(paso('volver', 3), 'tarjeta-rip')?.luz).toBe(1);
+    expect(solido(paso('volver', 3), 'tarjeta-rbp')?.luz).toBe(0);
   });
 });
 
@@ -88,7 +116,7 @@ describe('lo que se ve', () => {
     const [antes, despues] = [paso('desbordar', 0), paso('desbordar', 1)];
     expect(letrasDe(antes, 6)).toBe('59c52a14e8b87400');
     expect(letrasDe(despues, 6)).toBe('4141414141414141');
-    expect(solido(despues, 'byte-6-0', antes)).toMatchObject({ pieza: 'canario', material: 'oro', luz: 1 });
+    expect(solido(despues, 'byte-6-0')).toMatchObject({ pieza: 'canario', material: 'oro', luz: 1 });
     expect(letrasDe(despues, 4)).toBe('4141414141414141');
     expect(solido(antes, 'hilo-vuelta-2')).toBeDefined();
     expect(solido(despues, 'hilo-vuelta-2')).toBeUndefined();
@@ -133,7 +161,7 @@ describe('lo que se ve', () => {
   });
   it('un rbp machacado no señala nada, y se lee entero', () => {
     const roto = trasEjecutar('A'.repeat(48), 40);
-    const cruzado = Object.values(PASOS).flat().concat(roto);
+    const cruzado = [...todos, quieto(roto)];
     for (const estado of cruzado) {
       const escrito = solido(estado, 'tarjeta-rbp')?.impresos?.[1]?.texto ?? '';
       if (escrito.startsWith('0x7f')) expect(solido(estado, 'hilo-rbp')).toBeDefined();
@@ -149,6 +177,8 @@ describe('lo que se ve', () => {
   it('cuando el programa acaba, ninguna instrucción toca', () => {
     const acabado = trasEjecutar('Ada', 60);
     expect(acabado.maquina.final).toEqual({ tipo: 'termina', codigo: 0 });
-    expect(montaje(acabado).solidos.filter((uno) => uno.pieza === 'codigo' && uno.luz === 1)).toEqual([]);
+    expect(montaje(quieto(acabado)).solidos.filter((uno) => uno.pieza === 'codigo' && uno.luz === 1)).toEqual(
+      [],
+    );
   });
 });

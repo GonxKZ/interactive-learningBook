@@ -7,7 +7,7 @@ const lamina: Lamina = {
   titulo: 'La pila mientras una función llama a otra',
   pregunta: '¿Qué hay en la pila cuando una función ha llamado a otra, y quién lo ha puesto ahí?',
   omite: [
-    'Se ven 112 bytes de la pila, los de más arriba. En Linux puede crecer hasta 8 MiB.',
+    'Se ven 112 bytes de la pila, los que usa este programa. Por encima hay más, y en Linux puede crecer hasta 8 MiB.',
     'La zona roja ocupa dieciséis filas y aquí caben menos. Por delante queda abierta.',
     'Las direcciones son siempre las mismas. En Linux cambian en cada ejecución.',
     'De los dieciséis registros solo están los tres que hacen falta para seguir una llamada.',
@@ -137,7 +137,7 @@ const lamina: Lamina = {
       padre: 'pila',
       nombre: 'Sitio libre',
       categoria: 'abi',
-      queEs: 'Lo que queda por debajo de la cima. No es de nadie.',
+      queEs: 'Lo que queda por debajo de la cima. No guarda nada que haga falta, salvo en la zona roja.',
       porQue: 'Reservar sitio es mover `rsp`. No hace falta pedírselo a nadie ni ponerlo a cero.',
       sinElla: 'La siguiente llamada no tendría dónde poner su marco, y el programa moriría.',
       detalle: [
@@ -336,10 +336,11 @@ const lamina: Lamina = {
           texto: 'Antes de salir, `saluda` compara el canario con el original. Es el mismo.',
         },
         {
-          pieza: 'guardado',
-          texto: '`leave` sube `rsp` de una vez hasta aquí y devuelve a `rbp` el valor de `main`.',
+          pieza: 'rbp',
+          texto:
+            '`leave` sube `rsp` de una vez hasta el registro guardado y lo recoge. `rbp` vuelve a valer lo que valía en `main`.',
         },
-        { pieza: 'vuelta', texto: '`ret` recoge la dirección de vuelta, y `rip` pasa a valer eso.' },
+        { pieza: 'rip', texto: '`ret` recoge la dirección de vuelta, y `rip` pasa a valer eso.' },
         { pieza: 'libre', texto: 'El marco de `saluda` ya no es de nadie. Sus bytes siguen donde estaban.' },
       ],
     },

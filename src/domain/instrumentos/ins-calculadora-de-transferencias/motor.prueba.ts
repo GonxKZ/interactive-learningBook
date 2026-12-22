@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { anchoDe, buferDe, buferesDe, bytesDe, iniciar, LOTES_MAXIMOS, lotesDe, reducir, siguiente } from './motor.ts';
+import {
+  anchoDe,
+  buferDe,
+  buferesDe,
+  bytesDe,
+  iniciar,
+  LOTES_MAXIMOS,
+  lotesDe,
+  reducir,
+  siguiente,
+} from './motor.ts';
 import type { Accion, Configuracion, Estado } from './tipos.ts';
 
 const MIB = 2 ** 20;
@@ -126,7 +136,14 @@ describe('solapar', () => {
 
   it('con los dos búferes llenos, el cable espera a que se vacíe uno', () => {
     const lento = con({ calculo: 1, solapar: true });
-    const llenos = hacer(lento, { tipo: 'copiar' }, { tipo: 'esperar' }, { tipo: 'calcular' }, { tipo: 'copiar' }, { tipo: 'esperar' });
+    const llenos = hacer(
+      lento,
+      { tipo: 'copiar' },
+      { tipo: 'esperar' },
+      { tipo: 'calcular' },
+      { tipo: 'copiar' },
+      { tipo: 'esperar' },
+    );
     expect(llenos).toMatchObject({ momento: 366, copiados: 2, calculados: 0, copiando: null });
     expect(motivo(llenos, { tipo: 'copiar' })).toBe('sin-bufer');
     expect(siguiente(llenos)).toEqual({ tipo: 'esperar' });
@@ -229,7 +246,9 @@ describe('cambiar las cosas antes de empezar', () => {
 
 describe('lo que no se puede hacer', () => {
   it('no se puede empezar otra copia con el cable ocupado', () => {
-    expect(motivo(hacer(con({ solapar: true }), { tipo: 'copiar' }), { tipo: 'copiar' })).toBe('cable-ocupado');
+    expect(motivo(hacer(con({ solapar: true }), { tipo: 'copiar' }), { tipo: 'copiar' })).toBe(
+      'cable-ocupado',
+    );
   });
 
   it('no se puede calcular con lo que no ha llegado', () => {
@@ -238,7 +257,12 @@ describe('lo que no se puede hacer', () => {
   });
 
   it('la tarjeta calcula con un lote cada vez', () => {
-    const estado = hacer(con({ calculo: 1, solapar: true }), { tipo: 'copiar' }, { tipo: 'esperar' }, { tipo: 'calcular' });
+    const estado = hacer(
+      con({ calculo: 1, solapar: true }),
+      { tipo: 'copiar' },
+      { tipo: 'esperar' },
+      { tipo: 'calcular' },
+    );
     expect(motivo(estado, { tipo: 'calcular' })).toBe('tarjeta-ocupada');
   });
 

@@ -46,7 +46,8 @@ const noProcede = (estado: Estado, motivo: Motivo): Paso => ({
 
 const haEmpezado = ({ copiando, copiados }: Estado): boolean => copiando !== null || copiados > 0;
 
-function porQueNoCopiar({ configuracion, copiando, copiados, calculados }: Estado): Motivo | null {
+/** Lo que impide mandar otro lote ahora, o `null` si se puede. */
+export function porQueNoCopiar({ configuracion, copiando, copiados, calculados }: Estado): Motivo | null {
   if (copiando !== null) return 'cable-ocupado';
   if (copiados >= lotesDe(configuracion)) return 'no-quedan-lotes';
   const sinVaciar = configuracion.calculo === null ? 0 : copiados - calculados;
@@ -141,7 +142,8 @@ const cambiar = (estado: Estado, cambio: Partial<Configuracion>, suceso: Suceso)
 
 function repartir(estado: Estado, lote: number): Paso {
   const { configuracion } = estado;
-  if (!Number.isInteger(lote) || lote < 1 || lote > configuracion.total) return noProcede(estado, 'lote-imposible');
+  if (!Number.isInteger(lote) || lote < 1 || lote > configuracion.total)
+    return noProcede(estado, 'lote-imposible');
   if (lote === configuracion.lote) return noProcede(estado, 'ya-estaba-asi');
   const lotes = lotesDe({ ...configuracion, lote });
   if (lotes > LOTES_MAXIMOS) return noProcede(estado, 'demasiados-lotes');
@@ -150,7 +152,8 @@ function repartir(estado: Estado, lote: number): Paso {
 
 function cambiarEnlace(estado: Estado, enlace: Enlace): Paso {
   const { generacion, carriles } = estado.configuracion.enlace;
-  if (enlace.generacion === generacion && enlace.carriles === carriles) return noProcede(estado, 'ya-estaba-asi');
+  if (enlace.generacion === generacion && enlace.carriles === carriles)
+    return noProcede(estado, 'ya-estaba-asi');
   return cambiar(estado, { enlace }, { tipo: 'otro-enlace', enlace });
 }
 

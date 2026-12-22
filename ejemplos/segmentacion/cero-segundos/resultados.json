@@ -1,0 +1,42 @@
+{
+  "id": "segmentacion/cero-segundos",
+  "huella": "13ac0976f15d170e5b3ff8f1481a51a497faa635a1ae19bad5d8bbf131d08607",
+  "huellas": {
+    "manifiesto": "827182359ad30fa7b26ac5dd8f7272c010b461c3c9bdb175e48bf7af25cb53c5",
+    "archivos": [
+      {
+        "nombre": "cadenas.c",
+        "huella": "81f9d832318ed258b3b9a4bb5a3061453d187a20e3dbd6661e52a4a0a9328536"
+      },
+      {
+        "nombre": "main.c",
+        "huella": "7937989ea6b4732d7ae54c0ad6eb02243e6074702b6abe9c16e0e03964da96d1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:02:38.947Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "gcc -std=c23 -Wall -O2 cadenas.c main.c -o prisa && ./prisa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una cadena:     0.850 s, resultado 9215150800219179009\ncuatro cadenas: 0.000 s, resultado 0\n",
+      "errores": ""
+    },
+    {
+      "id": "mirar",
+      "orden": "objdump -d -M intel --no-show-raw-insn --no-addresses --disassemble=cuatro prisa | sed -n '/^<cuatro>:/,/ret/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "<cuatro>:\n\tendbr64\n\txor    eax,eax\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

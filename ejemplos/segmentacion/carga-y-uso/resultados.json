@@ -1,0 +1,47 @@
+{
+  "id": "segmentacion/carga-y-uso",
+  "huella": "f341678fea206dd75df40b6497e90bd578c8759d4bec0bc6dd594a8dc25395b0",
+  "huellas": {
+    "manifiesto": "a41eea458a109da14697907b6acedf05c0baae3033c4ae8db78858bb70b3a7f4",
+    "archivos": [
+      {
+        "nombre": "mezcla.c",
+        "huella": "12380760c4499fef5340f5737c0363ed08faedaa69c879be658ec68441f81f9e"
+      },
+      {
+        "nombre": "seguidas.s",
+        "huella": "2e24d93ac9da1a0ccd765258f9caa5e93162e908867f46c0f7873b4a479073e2"
+      },
+      {
+        "nombre": "separadas.s",
+        "huella": "184939d271219b3424c0ae53f96fc7c383bc3d71bbb786fa9d505dc160c97979"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T07:10:17.376Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-mca": "Ubuntu LLVM version 21.1.8",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "for nucleo in sifive-u54 sifive-u74; do echo \"$nucleo\"; clang --target=riscv64 -mcpu=$nucleo -O1 -c mezcla.c -o mezcla.o && llvm-objdump -d --no-show-raw-insn --no-leading-addr mezcla.o | sed -n '/^<mezcla>:/,/ret/p' | sed 's/^ *//'; echo; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sifive-u54\n<mezcla>:\n\tlw\ta0, 0x0(a0)\n\taddw\ta0, a0, a1\n\taddiw\ta1, a1, 0x9\n\txor\ta0, a0, a1\n\tret\n\nsifive-u74\n<mezcla>:\n\tlw\ta0, 0x0(a0)\n\taddiw\ta2, a1, 0x9\n\taddw\ta0, a0, a1\n\txor\ta0, a0, a2\n\tret\n\n",
+      "errores": ""
+    },
+    {
+      "id": "contar",
+      "orden": "for nucleo in sifive-u54 sifive-u74; do for f in seguidas separadas; do echo \"$nucleo, $f\"; llvm-mca -mtriple=riscv64 -mcpu=$nucleo -iterations=1 -timeline $f.s | sed -n '/^Total Cycles/p;/^Dispatch Width/p;/^\\[0,/p'; echo; done; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sifive-u54, seguidas\nTotal Cycles:      6\nDispatch Width:    1\n[0,0]     DeE  .   lw\ta0, 0(a0)\n[0,1]     . DE .   add\ta0, a0, a1\n[0,2]     .  DE.   addi\ta1, a1, 9\n[0,3]     .   DE   xor\ta0, a0, a1\n\nsifive-u54, separadas\nTotal Cycles:      5\nDispatch Width:    1\n[0,0]     DeE .   lw\ta0, 0(a0)\n[0,1]     .DE .   addi\ta2, a1, 9\n[0,2]     . DE.   add\ta0, a0, a1\n[0,3]     .  DE   xor\ta0, a0, a2\n\nsifive-u74, seguidas\nTotal Cycles:      6\nDispatch Width:    2\n[0,0]     DeeE .   lw\ta0, 0(a0)\n[0,1]     .DeeE.   add\ta0, a0, a1\n[0,2]     .DeeE.   addi\ta1, a1, 9\n[0,3]     . DeeE   xor\ta0, a0, a1\n\nsifive-u74, separadas\nTotal Cycles:      6\nDispatch Width:    2\n[0,0]     DeeE .   lw\ta0, 0(a0)\n[0,1]     DeeE .   addi\ta2, a1, 9\n[0,2]     .DeeE.   add\ta0, a0, a1\n[0,3]     . DeeE   xor\ta0, a0, a2\n\n",
+      "errores": ""
+    }
+  ]
+}

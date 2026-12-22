@@ -295,10 +295,10 @@ test('el mismo controlador <anatomia-viva> funciona sobre código coloreado y so
 });
 
 /** Elige la L2 y da un punto junto a una de sus líneas, cuando ya ha terminado de colocarse. */
-async function juntoAUnVinculo(page: Page): Promise<readonly [number, number]> {
+async function juntoAUnVinculo(page: Page, como: 'click' | 'tap'): Promise<readonly [number, number]> {
   await page.setViewportSize({ width: 1440, height: 900 });
   await abrirLamina(page);
-  await page.locator('.ficha[data-pieza="l2"] .ficha__titulo').click();
+  await page.locator('.ficha[data-pieza="l2"] .ficha__titulo')[como]();
   const linea = page.locator('svg.dibujo .vinculo[data-encendida] .vinculo__linea').first();
   await linea.scrollIntoViewIfNeeded();
   const caja = await linea.boundingBox();
@@ -314,11 +314,23 @@ async function cuentaQueUne(page: Page): Promise<void> {
 }
 
 test('con el ratón, señalar un vínculo cuenta qué une y el clic lleva al otro lado', async ({ page }) => {
-  const punto = await juntoAUnVinculo(page);
+  const punto = await juntoAUnVinculo(page, 'click');
   await page.mouse.move(...punto);
   await cuentaQueUne(page);
   await page.mouse.click(...punto);
   await expect(page.locator('.ficha[data-pieza="l1d"]')).toHaveAttribute('data-elegida', '');
+});
+
+test.describe('con el dedo', () => {
+  test.use({ hasTouch: true });
+
+  test('el primer toque en un vínculo cuenta qué une y el segundo lleva al otro lado', async ({ page }) => {
+    const punto = await juntoAUnVinculo(page, 'tap');
+    await page.touchscreen.tap(...punto);
+    await cuentaQueUne(page);
+    await page.touchscreen.tap(...punto);
+    await expect(page.locator('.ficha[data-pieza="l1d"]')).toHaveAttribute('data-elegida', '');
+  });
 });
 
 test('señalar una relación en la ficha enciende su línea', async ({ page }) => {

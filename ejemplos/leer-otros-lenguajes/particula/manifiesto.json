@@ -1,0 +1,56 @@
+{
+  "id": "leer-otros-lenguajes/particula",
+  "titulo": "La misma partícula en siete lenguajes",
+  "archivos": ["particula.c", "particula.cpp", "Principal.java", "particula.py", "particula.rs", "particula.ts", "particula.sh"],
+  "pasos": [
+    {
+      "id": "c",
+      "titulo": "En C",
+      "orden": "gcc -std=c23 -Wall -Wextra particula.c -o en-c && ./en-c",
+      "espera": { "clase": "exito", "salida": { "contiene": "paso 3: x = 9" } }
+    },
+    {
+      "id": "cpp",
+      "titulo": "En C++",
+      "orden": "g++ -std=c++23 -Wall -Wextra particula.cpp -o en-cpp && ./en-cpp",
+      "espera": { "clase": "exito", "salida": { "contiene": "paso 3: x = 9" } }
+    },
+    {
+      "id": "java",
+      "titulo": "En Java",
+      "orden": "javac Principal.java && java Principal",
+      "espera": { "clase": "exito", "salida": { "contiene": "paso 3: x = 9" } }
+    },
+    {
+      "id": "python",
+      "titulo": "En Python",
+      "orden": "python3 particula.py",
+      "espera": { "clase": "exito", "salida": { "contiene": "paso 3: x = 9" } }
+    },
+    {
+      "id": "rust",
+      "titulo": "En Rust",
+      "orden": "rustc --edition 2024 particula.rs -o en-rust && ./en-rust",
+      "espera": { "clase": "exito", "salida": { "contiene": "paso 3: x = 9" } }
+    },
+    {
+      "id": "typescript",
+      "titulo": "En TypeScript",
+      "orden": "node particula.ts",
+      "espera": { "clase": "exito", "salida": { "contiene": "paso 3: x = 9" } }
+    },
+    {
+      "id": "bash",
+      "titulo": "En Bash",
+      "orden": "bash particula.sh",
+      "espera": { "clase": "exito", "salida": { "contiene": "paso 3: x = 9" } }
+    },
+    {
+      "id": "todas",
+      "titulo": "Las siete a la vez, contando las líneas repetidas",
+      "orden": "(./en-c; ./en-cpp; java Principal; python3 particula.py; ./en-rust; node particula.ts; bash particula.sh) | sort | uniq -c",
+      "espera": { "clase": "exito", "salida": { "contiene": "7 paso 3: x = 9" } }
+    }
+  ],
+  "determinista": true
+}

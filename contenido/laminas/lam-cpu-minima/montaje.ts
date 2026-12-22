@@ -1,0 +1,443 @@
+/**
+ * La CPU mínima, con la memoria hecha un armario de dieciséis cajones.
+ *
+ * Todo lo que se ve sale de la máquina de `ins-cpu-minima`: qué cajón está abierto, qué cables llevan algo en este
+ * ciclo y qué da cada puerta. La ALU son ocho pisos, uno por cifra, con el de las unidades arriba. En ese piso están
+ * sus diez NAND, a su escala, y se puede bajar hasta ellas.
+ */
+import { cable, cifras, patas, puerta } from '#dominio/circuitos/en-relieve.ts';
+import type { DeQuien, Punto } from '#dominio/circuitos/en-relieve.ts';
+import { calcular, CIFRAS, NAND_DE_UNA_CIFRA } from '#dominio/instrumentos/ins-cpu-minima/alu.ts';
+import type { Cable, Cifra, IdDeNand } from '#dominio/instrumentos/ins-cpu-minima/alu.ts';
+import {
+  arrancar,
+  celdaDe,
+  ciclo,
+  codigoDe,
+  desensamblar,
+  direccionDe,
+  ensamblar,
+  mandosDe,
+} from '#dominio/instrumentos/ins-cpu-minima/maquina.ts';
+import type { Maquina } from '#dominio/instrumentos/ins-cpu-minima/maquina.ts';
+import { DOS_NUMEROS } from '#dominio/instrumentos/ins-cpu-minima/programas.ts';
+import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+
+export interface Estado {
+  readonly maquina: Maquina;
+  /** Si ya han subido los datos por los cables. Al empezar un ciclo todavía no ha pasado nada. */
+  readonly enMarcha: boolean;
+}
+
+const tras = (memoria: readonly number[], ciclos: number): Maquina => {
+  let maquina = arrancar(memoria);
+  for (let i = 0; i < ciclos; i += 1) ({ maquina } = ciclo(maquina));
+  return maquina;
+};
+const parada = (memoria: readonly number[], ciclos: number): Estado => ({
+  maquina: tras(memoria, ciclos),
+  enMarcha: false,
+});
+const andando = (memoria: readonly number[], ciclos: number): Estado => ({
+  maquina: tras(memoria, ciclos),
+  enMarcha: true,
+});
+
+export const ENCENDIDA: Estado = parada(DOS_NUMEROS, 0);
+
+/** Trae un número y salta si es 0. */
+const SALTA_SI = (numero: number): readonly number[] =>
+  ensamblar(['LOAD 2', 'JZ 15', numero, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+
+/** Un estado por cada paso escrito en la lámina. */
+export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
+  'un-load': [
+    ENCENDIDA,
+    andando(DOS_NUMEROS, 0),
+    parada(DOS_NUMEROS, 1),
+    andando(DOS_NUMEROS, 1),
+    andando(DOS_NUMEROS, 1),
+    parada(DOS_NUMEROS, 2),
+    andando(DOS_NUMEROS, 2),
+    parada(DOS_NUMEROS, 3),
+  ],
+  'un-salto': [
+    parada(SALTA_SI(9), 4),
+    parada(SALTA_SI(9), 5),
+    andando(SALTA_SI(9), 5),
+    parada(SALTA_SI(0), 5),
+    andando(SALTA_SI(0), 5),
+  ],
+  'hasta-las-puertas': [
+    parada(DOS_NUMEROS, 4),
+    andando(DOS_NUMEROS, 5),
+    andando(DOS_NUMEROS, 5),
+    andando(DOS_NUMEROS, 5),
+    parada(DOS_NUMEROS, 6),
+  ],
+};
+
+/* ---- El armario ---- */
+
+const ARMARIO = { x: -20, z: -4, columnas: 4, ancho: 4, alto: 2.7, fondo: 5 } as const;
+
+/** El 0 arriba a la izquierda, y de ahí en el orden en que se lee. */
+const sitioDelCajon = (celda: number): V3 => [
+  ARMARIO.x + ((celda % ARMARIO.columnas) - 1.5) * ARMARIO.ancho,
+  0.4 + (3 - Math.floor(celda / ARMARIO.columnas)) * ARMARIO.alto,
+  ARMARIO.z,
+];
+
+function cajon(celda: number, contenido: number, abierto: boolean): readonly Solido[] {
+  const [x, y, z] = sitioDelCajon(celda);
+  const sale = abierto ? 3.2 : 0;
+  const quien = { pieza: 'memoria/celda', aparte: [0, 0, 5 + (celda % 4) * 1.2], turno: 0.8 } as const;
+  return [
+    {
+      ...quien,
+      id: `cajon-${celda}`,
+      forma: 'caja',
+      en: [x, y + 0.15, z + sale],
+      mide: [ARMARIO.ancho - 0.5, ARMARIO.alto - 0.9, ARMARIO.fondo],
+      material: 'carton',
+      tono: 0.15,
+      luz: abierto ? 0.35 : 0,
+    },
+    {
+      // La cara de delante, girada para que lo impreso se lea de frente.
+      ...quien,
+      id: `cajon-${celda}-frente`,
+      forma: 'caja',
+      en: [x, y + ARMARIO.alto / 2 - 0.15, z + ARMARIO.fondo / 2 + sale],
+      giro: [90, 0, 0],
+      mide: [ARMARIO.ancho - 0.25, 0.25, ARMARIO.alto - 0.3],
+      material: 'papel',
+      luz: abierto ? 0.6 : 0,
+      impresos: [
+        { texto: String(celda), en: [-1.25, -0.75], cuerpo: 0.6, tinta: 'acento', letra: 'codigo' },
+        { texto: String(contenido), en: [0, 0.2], cuerpo: 1.15, letra: 'codigo' },
+      ],
+    },
+  ];
+}
+
+const ANCHO_DEL_ARMARIO = ARMARIO.ancho * ARMARIO.columnas;
+const ALTO_DEL_ARMARIO = ARMARIO.alto * 4;
+
+/** Las maderas: fondo, lados, suelo y techo. */
+const MUEBLE: readonly Solido[] = (
+  [
+    ['fondo', [ARMARIO.x, 0, ARMARIO.z - 2.8], [ANCHO_DEL_ARMARIO + 0.8, ALTO_DEL_ARMARIO + 0.8, 0.4]],
+    ['izquierda', [ARMARIO.x - ANCHO_DEL_ARMARIO / 2 - 0.2, 0, ARMARIO.z], [0.4, ALTO_DEL_ARMARIO + 0.8, 5.2]],
+    ['derecha', [ARMARIO.x + ANCHO_DEL_ARMARIO / 2 + 0.2, 0, ARMARIO.z], [0.4, ALTO_DEL_ARMARIO + 0.8, 5.2]],
+    ['suelo', [ARMARIO.x, 0, ARMARIO.z], [ANCHO_DEL_ARMARIO, 0.4, 5.2]],
+    ['techo', [ARMARIO.x, ALTO_DEL_ARMARIO + 0.4, ARMARIO.z], [ANCHO_DEL_ARMARIO, 0.4, 5.2]],
+  ] as const
+).map(([cual, en, mide]) => ({
+  id: `mueble-${cual}`,
+  pieza: 'memoria',
+  forma: 'caja',
+  en,
+  mide,
+  material: 'carton',
+  tono: -0.35,
+}));
+
+/* ---- Los registros ---- */
+
+const CASILLA = 0.95;
+const TARJETA = 0.5;
+
+const REGISTROS = {
+  contador: { x: -5, z: 9, bits: 4, rotulo: 'contador' },
+  'instruccion/codigo': { x: 2.2, z: 9, bits: 4, rotulo: 'código' },
+  'instruccion/direccion': { x: 6.6, z: 9, bits: 4, rotulo: 'dirección' },
+  dato: { x: -3, z: -5, bits: 8, rotulo: 'dato' },
+  acumulador: { x: 19, z: -5, bits: 8, rotulo: 'acumulador' },
+} as const;
+type Registro = keyof typeof REGISTROS;
+
+const DE_LOS_REGISTROS = { aparte: [0, 4, 0], turno: 0.4 } as const;
+
+function registro(cual: Registro, valor: number): readonly Solido[] {
+  const { x, z, bits, rotulo } = REGISTROS[cual];
+  const quien: DeQuien = { pieza: cual, ...DE_LOS_REGISTROS };
+  return [
+    {
+      ...quien,
+      id: `${cual}-tarjeta`,
+      forma: 'caja',
+      en: [x, 0.15, z],
+      mide: [CASILLA * bits + 0.5, TARJETA, 3.2],
+      material: 'carton',
+      impresos: [
+        { texto: rotulo, en: [0, -1.05], cuerpo: 0.7 },
+        { texto: String(valor), en: [0, 1.1], cuerpo: 0.75, tinta: 'acento', letra: 'codigo' },
+      ],
+    },
+    cifras(`${cual}-cifras`, { valor, cuantas: bits, en: [x, 0.15 + TARJETA, z], casilla: CASILLA }, quien),
+  ];
+}
+
+/* ---- La ALU: ocho pisos ---- */
+
+const TORRE = { x: 8.5, z: -5, planta: 1.25, ancho: 7.4, fondo: 4.6 } as const;
+/** Una unidad de dentro, en unidades de fuera. */
+const ESCALA = 0.19;
+const EN_LA_CIFRA: V3 = [TORRE.x, 0.4 + (CIFRAS - 1) * TORRE.planta + 0.36, TORRE.z];
+
+const piso = (lugar: number): number => 0.4 + (CIFRAS - 1 - lugar) * TORRE.planta;
+
+function pisoDeLaAlu(lugar: number, { acarreo, sale }: Cifra, enMarcha: boolean): readonly Solido[] {
+  const y = piso(lugar);
+  // De arriba abajo, cada uno se aparta un poco menos: los pisos se abren como un acordeón.
+  const quien: DeQuien = {
+    pieza: 'alu/cifra',
+    aparte: [0, (CIFRAS - 1 - lugar) * 1.6, 0],
+    turno: 0.6,
+  };
+  return [
+    {
+      ...quien,
+      id: `alu-cifra-${lugar}`,
+      forma: 'caja',
+      en: [TORRE.x, y, TORRE.z],
+      mide: [TORRE.ancho, 0.34, TORRE.fondo],
+      material: 'carton',
+      tono: lugar % 2 === 0 ? 0.1 : -0.1,
+    },
+    {
+      ...quien,
+      id: `alu-cifra-${lugar}-sale`,
+      forma: 'caja',
+      en: [TORRE.x + TORRE.ancho / 2 + 0.45, y, TORRE.z],
+      mide: [0.7, 0.5, 1.4],
+      material: 'papel',
+      luz: enMarcha ? sale : 0,
+    },
+    ...(lugar === CIFRAS - 1
+      ? []
+      : [
+          {
+            // El acarreo baja al piso siguiente, que es la cifra que vale el doble.
+            ...quien,
+            id: `alu-acarreo-${lugar}`,
+            forma: 'cilindro',
+            en: [TORRE.x - TORRE.ancho / 2 + 0.3, y - TORRE.planta + 0.34, TORRE.z + TORRE.fondo / 2 - 0.35],
+            mide: [0.35, TORRE.planta - 0.34, 0.35],
+            material: 'cobre',
+            luz: enMarcha ? acarreo : 0,
+          } as const,
+        ]),
+  ];
+}
+
+/** Dónde va cada NAND en el plano de una cifra, siguiendo el orden en que contestan. */
+const PLANO: Readonly<Record<IdDeNand, Punto>> = {
+  n1: [-13, 0],
+  n2: [-6.5, -4],
+  n3: [-6.5, 4],
+  n4: [0, 0],
+  n5: [6, 3.6],
+  n6: [12, -1.5],
+  n7: [12, 5],
+  suma: [18, 1.8],
+  acarreo: [18, 8.2],
+  y: [-6.5, 9.4],
+};
+
+const ENTRADAS: Readonly<Record<'a' | 'b' | 'llega', Punto>> = {
+  a: [-19.5, -4],
+  b: [-19.5, 4],
+  llega: [-19.5, 7.6],
+};
+
+const esEntrada = (cual: Cable): cual is 'a' | 'b' | 'llega' => cual === 'a' || cual === 'b' || cual === 'llega';
+
+/** Una cifra por dentro: sus diez NAND, con lo que da cada una. */
+export function cifraPorDentro({ entran, puertas }: Cifra, enMarcha: boolean): Montaje {
+  const quien: DeQuien = { pieza: 'alu/cifra/nand' };
+  const vale = (cual: Cable): number => {
+    if (!enMarcha) return 0;
+    return esEntrada(cual) ? entran[cual] : puertas[cual];
+  };
+  const alto = ([x, z]: Punto): V3 => [x, 1.1, z];
+  const sale = (cual: Cable): Punto => (esEntrada(cual) ? ENTRADAS[cual] : patas(PLANO[cual]).sale);
+  return {
+    metros: 0.01 * ESCALA,
+    pose: { mira: [0, 0, 2], distancia: 54, grados: -14, altura: 58 },
+    solidos: [
+      ...(['a', 'b', 'llega'] as const).map((cual): Solido => ({
+        id: `entra-${cual}`,
+        pieza: 'alu/cifra',
+        forma: 'caja',
+        en: [ENTRADAS[cual][0], 0, ENTRADAS[cual][1]],
+        mide: [2.6, 1.2, 2],
+        material: 'papel',
+        luz: vale(cual),
+        impresos: [{ texto: cual, en: [0, 0], cuerpo: cual === 'llega' ? 0.8 : 1.3, letra: 'codigo' }],
+      })),
+      ...NAND_DE_UNA_CIFRA.flatMap(({ id, mira: [una, otra] }) => {
+        const { arriba, abajo } = patas(PLANO[id]);
+        return [
+          ...puerta(`nand-${id}`, PLANO[id], 0.75, vale(id), quien),
+          ...cable(`a-${id}-arriba`, [alto(sale(una)), alto(arriba)], vale(una), quien, { arco: 0.5 }),
+          ...cable(`a-${id}-abajo`, [alto(sale(otra)), alto(abajo)], vale(otra), quien, { arco: 1.3 }),
+        ];
+      }),
+    ],
+  };
+}
+
+/* ---- Los cables ---- */
+
+const BAJO = 0.35;
+
+type Tramo = readonly [id: string, pieza: string, puntos: readonly V3[], lleva: boolean];
+
+/** Qué cables llevan algo en este ciclo, según los mandos que ha movido el control. */
+function cables({ maquina, enMarcha }: Estado): readonly Tramo[] {
+  const mandos = mandosDe(maquina);
+  const con = (condicion: boolean): boolean => enMarcha && condicion;
+  const lee = mandos.memoria === 'lee';
+  const plano = (...puntos: readonly Punto[]): readonly V3[] => puntos.map(([x, z]) => [x, BAJO, z]);
+  return [
+    ['contador-a-elige', 'contador', plano([-7.1, 9], [-10.6, 9]), con(mandos.direccion === 'contador')],
+    [
+      'direccion-a-elige',
+      'instruccion/direccion',
+      plano([6.6, 10.7], [6.6, 12.4], [-12, 12.4], [-12, 11]),
+      con(mandos.direccion === 'instruccion'),
+    ],
+    ['elige-a-memoria', 'elige-direccion', plano([-13.6, 9], [-20, 9], [-20, -1.2]), con(mandos.memoria !== null)],
+    ['memoria-a-instruccion', 'memoria', plano([-11.6, 1.5], [4.4, 1.5], [4.4, 7.3]), con(lee && mandos.instruccion)],
+    ['memoria-a-dato', 'memoria', plano([-11.6, -5], [-7.1, -5]), con(lee && mandos.dato)],
+    ['dato-a-alu', 'dato', plano([1.1, -5], [4.7, -5]), con(mandos.alu !== null)],
+    ['alu-a-acumulador', 'alu', plano([12.9, -5], [14.9, -5]), con(mandos.alu !== null)],
+    [
+      'acumulador-a-alu',
+      'acumulador',
+      plano([19, -6.7], [19, -9.4], [8.5, -9.4], [8.5, -7.4]),
+      con(mandos.alu === 'suma' || mandos.alu === 'y'),
+    ],
+    [
+      'acumulador-a-memoria',
+      'acumulador',
+      plano([21, -6.7], [21, -11], [-26, -11], [-26, -7]),
+      con(mandos.memoria === 'escribe'),
+    ],
+    ['acumulador-a-cero', 'acumulador', plano([19, -3.3], [19, 0.2]), true],
+    ['cero-a-control', 'cero', plano([19, 2.6], [19, 6.6]), maquina.acumulador === 0],
+    ['codigo-a-control', 'instruccion/codigo', plano([2.2, 7.3], [2.2, 5], [14.8, 5], [14.8, 7]), con(maquina.fase !== 'buscar')],
+    [
+      'salto-al-contador',
+      'instruccion/direccion',
+      plano([5.4, 10.7], [5.4, 11.6], [-5, 11.6], [-5, 10.7]),
+      con(mandos.contador === 'salta'),
+    ],
+  ];
+}
+
+const FASES = ['buscar', 'preparar', 'ejecutar', 'parada'] as const;
+
+export function montaje(estado: Estado): Montaje {
+  const { maquina, enMarcha } = estado;
+  const mandos = mandosDe(maquina);
+  const abierto = enMarcha && mandos.memoria !== null ? celdaDe(maquina, mandos) : null;
+  const { cifras: pisos } = calcular(mandos.alu ?? 'suma', maquina.acumulador, maquina.dato);
+  const conAlu = enMarcha && mandos.alu !== null;
+  const [unidades] = pisos;
+  return {
+    metros: 0.01,
+    pose: { mira: [-1, 3, 0], distancia: 88, grados: -18, altura: 40 },
+    solidos: [
+      { id: 'mesa', forma: 'caja', en: [-1, -0.4, 0], mide: [62, 0.4, 32], material: 'papel' },
+      ...MUEBLE,
+      ...maquina.memoria.flatMap((contenido, celda) => cajon(celda, contenido, celda === abierto)),
+      ...registro('contador', maquina.contador),
+      {
+        id: 'instruccion-base',
+        pieza: 'instruccion',
+        forma: 'caja',
+        en: [4.4, 0, 9],
+        mide: [9.4, 0.15, 3.8],
+        material: 'carton',
+        tono: -0.3,
+        impresos: [{ texto: desensamblar(maquina.instruccion), en: [0, 0], cuerpo: 0.6 }],
+        ...DE_LOS_REGISTROS,
+      },
+      ...registro('instruccion/codigo', codigoDe(maquina.instruccion)),
+      ...registro('instruccion/direccion', direccionDe(maquina.instruccion)),
+      ...registro('dato', maquina.dato),
+      ...registro('acumulador', maquina.acumulador),
+      {
+        // El multiplexor, más ancho por donde entra que por donde sale.
+        id: 'elige-direccion',
+        pieza: 'elige-direccion',
+        forma: 'hoja',
+        en: [-12, 0.1, 9],
+        hoja: {
+          contorno: [
+            [-1.5, -1],
+            [1.5, -2.1],
+            [1.5, 2.1],
+            [-1.5, 1],
+          ],
+        },
+        grosor: 0.9,
+        material: 'carton',
+        aparte: [0, 4, 0],
+        turno: 0.4,
+      },
+      ...pisos.flatMap((cifra, lugar) => pisoDeLaAlu(lugar, cifra, conAlu)),
+      {
+        id: 'alu-base',
+        pieza: 'alu',
+        forma: 'caja',
+        en: [TORRE.x, 0, TORRE.z],
+        mide: [TORRE.ancho + 0.8, 0.4, TORRE.fondo + 0.8],
+        material: 'carton',
+        tono: -0.35,
+      },
+      {
+        id: 'control',
+        pieza: 'control',
+        forma: 'caja',
+        en: [17.5, 0, 9],
+        mide: [8, 1.6, 4],
+        material: 'carton',
+        tono: -0.15,
+        impresos: [
+          { texto: 'control', en: [0, -1.1], cuerpo: 0.9 },
+          { texto: maquina.fase, en: [0, 0.4], cuerpo: 1, tinta: 'acento' },
+        ],
+        aparte: [3, 2, 2],
+        turno: 0.4,
+      },
+      // Los dos biestables que recuerdan la fase.
+      cifras(
+        'control-fase',
+        { valor: FASES.indexOf(maquina.fase), cuantas: 2, en: [17.5, 1.6, 10.5], casilla: 0.8 },
+        { pieza: 'control', aparte: [3, 2, 2], turno: 0.4 },
+      ),
+      {
+        id: 'cero',
+        pieza: 'cero',
+        forma: 'caja',
+        en: [19, 0, 1.4],
+        mide: [2.4, 0.9, 2.4],
+        material: 'papel',
+        luz: maquina.acumulador === 0 ? 1 : 0,
+        impresos: [{ texto: '= 0', en: [0, 0], cuerpo: 0.9, letra: 'codigo' }],
+        aparte: [0, 3, 0],
+        turno: 0.4,
+      },
+      ...cables(estado).flatMap(([id, pieza, puntos, lleva]) =>
+        cable(id, puntos, lleva ? 1 : 0, { pieza }),
+      ),
+    ],
+    ...(unidades !== undefined && {
+      dentro: { pieza: 'alu/cifra', en: EN_LA_CIFRA, montaje: cifraPorDentro(unidades, conAlu) },
+    }),
+  };
+}

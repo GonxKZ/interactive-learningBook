@@ -129,7 +129,7 @@ const pilar = (id: string, [x, z]: Punto, de: number, a: number, quien: DeQuien,
 });
 
 /** La salida de un inversor: une sus dos transistores y sigue hasta la puerta del otro. */
-function lado(cual: 'izquierdo' | 'derecho', vale: number): readonly Solido[] {
+function lado(cual: 'izquierdo' | 'derecho', vale: number, entra: number): readonly Solido[] {
   // El lado derecho es el izquierdo girado media vuelta.
   const s = cual === 'izquierdo' ? 1 : -1;
   const [pieza, id] = [`inversor-${cual}`, cual];
@@ -143,7 +143,7 @@ function lado(cual: 'izquierdo' | 'derecho', vale: number): readonly Solido[] {
     caja(`${id}-entrada`, [-6.6 * s, PUERTA.y, 5 * s], [2, PUERTA.alto, PUERTA.fondo], {
       pieza,
       material: 'electrodo',
-      luz: 1 - vale,
+      luz: entra,
       ...CAPA.puertas,
     }),
     // De aquí en adelante es el cruce: lo que hace anillo de los dos inversores.
@@ -157,7 +157,7 @@ function lado(cual: 'izquierdo' | 'derecho', vale: number): readonly Solido[] {
       { pieza: 'anillo', ...CAPA.cruces },
       vale,
     ),
-    caja(`${id}-toma`, [1.6 * s, PUERTA.y, -5 * s], [2.4, PUERTA.alto, PUERTA.fondo], {
+    caja(`${id}-toma`, [1 * s, PUERTA.y, -5 * s], [1.2, PUERTA.alto, PUERTA.fondo], {
       pieza: 'anillo',
       material: 'electrodo',
       luz: vale,
@@ -195,6 +195,7 @@ function fijos(s: 1 | -1): readonly Solido[] {
       luz: 1,
       ...CAPA.alimentacion,
     }),
+    pilar(`alimentacion-subida-${lado}`, [0, -10.5 * s], PRIMER_METAL + 0.8, LINEAS_DE_BIT, { pieza: 'alimentacion', ...CAPA.alimentacion }, 1),
     pilar(`tierra-pilar-${lado}`, [10 * s, -10.5 * s], tira, PRIMER_METAL, { pieza: 'tierra', ...CAPA.alimentacion }, 0),
     caja(`tierra-${lado}`, [12.4 * s, PRIMER_METAL, -10.5 * s], [6.6, 0.8, 1.4], {
       pieza: 'tierra',
@@ -220,8 +221,8 @@ const TIRAS: readonly Solido[] = ([-1, 1] as const).flatMap((s) => [
       tono: 0.35,
     }),
   ),
-  ...[-10.2, -0.6].map((z, i) =>
-    caja(`tira-p-${s}-${i}`, [3.6 * s, TIRA.suelo, z * s], [P, TIRA.alto, i === 1 ? 2.8 : 4.4], {
+  ...[-10.2, -0.1].map((z, i) =>
+    caja(`tira-p-${s}-${i}`, [3.6 * s, TIRA.suelo, z * s], [P, TIRA.alto, i === 1 ? 3.8 : 4.4], {
       material: 'silicio',
     }),
   ),
@@ -233,29 +234,34 @@ export function montaje(estado: Estado): Montaje {
   return {
     metros: 1e-8,
     pose: { mira: [0, 3, 0], distancia: 74, grados: -32, altura: 38 },
-    corte: { grados: 90, pasaPor: [0, 0, 0], recorrido: 18, parte: 0 },
     solidos: [
       ...FIJOS,
       ...TIRAS,
       ...TRANSISTORES.flatMap((cual) => transistor(cual, estado)),
-      ...lado('izquierdo', qBarra),
-      ...lado('derecho', q),
+      ...lado('izquierdo', qBarra, q),
+      ...lado('derecho', q, qBarra),
       ...fijos(-1),
       ...fijos(1),
+      caja('alimentacion-linea', [0, LINEAS_DE_BIT, 0], [1.8, 1, LARGO], {
+        pieza: 'alimentacion',
+        material: 'cobre',
+        luz: 1,
+        ...CAPA.alimentacion,
+      }),
       ...lineaDeBit('linea-de-bit-negada', -1, bitNegada),
       ...lineaDeBit('linea-de-bit', 1, bit),
       caja('linea-de-palabra', [0, PALABRA, 0], [LARGO, 1.2, 2.2], deLaPalabra),
       ...([-1, 1] as const).flatMap((s): readonly Solido[] => [
-        caja(`palabra-brazo-${s}`, [12.4 * s, PALABRA, 2.9 * s], [1.6, 1.2, 5.8], deLaPalabra),
+        caja(`palabra-brazo-${s}`, [13.1 * s, PALABRA, 3.45 * s], [1.4, 1.2, 4.7], deLaPalabra),
         pilar(
           `palabra-pilar-${s}`,
-          [12.4 * s, 5 * s],
+          [13.1 * s, 5 * s],
           PUERTA.y + PUERTA.alto,
           PALABRA,
           { pieza: 'linea-de-palabra', ...CAPA.palabra },
           palabra,
         ),
-        caja(`palabra-toma-${s}`, [12.4 * s, PUERTA.y, 5 * s], [1.4, PUERTA.alto, PUERTA.fondo], {
+        caja(`palabra-toma-${s}`, [13.1 * s, PUERTA.y, 5 * s], [1.4, PUERTA.alto, PUERTA.fondo], {
           pieza: 'linea-de-palabra',
           material: 'electrodo',
           luz: palabra,

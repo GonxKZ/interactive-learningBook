@@ -8,7 +8,7 @@
  *
  * Respecto al esqueleto (22 capítulos) hay cuatro capítulos nuevos y no se ha quitado ninguno:
  * el modelo de memoria de la GPU (c12), C++ en la GPU (c14) y las unidades de multiplicar matrices
- * (c18) salen de partir capítulos que pasaban de unas 9.000 palabras, y la programación por
+ * (c18) salen de partir capítulos que pasaban de unas 9000 palabras, y la programación por
  * teselas con Triton, CuTe y ThunderKittens (c22) cubre obras de la biblioteca que no tenían
  * capítulo. El último capítulo conserva su identificador y se titula «Todo lo que pasa en una suma».
  */

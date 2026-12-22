@@ -1,8 +1,9 @@
 /**
- * Lee los textos que el lector verá del grafo original (GRAFO_RELACIONAL_Y_CRONOLOGIA.json).
+ * Reúne los textos del grafo que verá el lector, con los nombres de campo del original
+ * (GRAFO_RELACIONAL_Y_CRONOLOGIA.json).
  *
- * Solo comprueba la forma de lo que la ortografía necesita; la validación estricta del grafo entero
- * es cosa del paquete de la biblioteca.
+ * Solo comprueba la forma de lo que la ortografía necesita. El grafo entero lo valida la biblioteca al
+ * abrir la instantánea.
  */
 import { z } from 'zod';
 import { leerConEsquema } from './esquema.ts';

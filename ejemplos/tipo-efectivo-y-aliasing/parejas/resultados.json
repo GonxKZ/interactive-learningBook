@@ -1,0 +1,33 @@
+{
+  "id": "tipo-efectivo-y-aliasing/parejas",
+  "huella": "8acd5cd6cdf74b18aa30a7df50a890cd437a16ab86b9a356ee4cab22b6990484",
+  "huellas": {
+    "manifiesto": "b1f0a3c29a92ec82bf353533bb60285f6ab01305eca8c38bcd7aa683912a60bc",
+    "archivos": [
+      {
+        "nombre": "pareja.c",
+        "huella": "59349e4300df1e33812ce6b1d07ccaedaffef4725607f39452b06bcf09dc0df7"
+      },
+      {
+        "nombre": "todas.sh",
+        "huella": "2b8e563f3baa2a67992428c87ea6efa5962693de608a2141784bb45de14ca7e8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:03:30.722Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "todas",
+      "orden": "bash todas.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc|asignar|int|0|0|0\ngcc|asignar|unsigned|0|0|0\ngcc|asignar|long|0|1|0\ngcc|asignar|long long|0|1|0\ngcc|asignar|short|0|1|0\ngcc|asignar|char|0|0|0\ngcc|asignar|signed char|0|0|0\ngcc|asignar|unsigned char|0|0|0\ngcc|asignar|float|0|1|0\ngcc|asignar|double|0|1|0\ngcc|asignar|puntero|0|1|0\ngcc|asignar|caja|0|0|0\ngcc|asignar|ajena|0|1|0\ngcc|asignar|real_libre|0|0|0\ngcc|-DCOPIA|int|0|0|0\ngcc|-DCOPIA|unsigned|0|0|0\ngcc|-DCOPIA|long|0|0|0\ngcc|-DCOPIA|long long|0|0|0\ngcc|-DCOPIA|short|0|0|0\ngcc|-DCOPIA|char|0|0|0\ngcc|-DCOPIA|signed char|0|0|0\ngcc|-DCOPIA|unsigned char|0|0|0\ngcc|-DCOPIA|float|0|0|0\ngcc|-DCOPIA|double|0|0|0\ngcc|-DCOPIA|puntero|0|0|0\ngcc|-DCOPIA|caja|0|0|0\ngcc|-DCOPIA|ajena|0|0|0\ngcc|-DCOPIA|real_libre|0|0|0\nclang|asignar|int|0|0|0\nclang|asignar|unsigned|0|0|0\nclang|asignar|long|0|1|0\nclang|asignar|long long|0|1|0\nclang|asignar|short|0|1|0\nclang|asignar|char|0|0|0\nclang|asignar|signed char|0|0|0\nclang|asignar|unsigned char|0|0|0\nclang|asignar|float|0|1|0\nclang|asignar|double|0|1|0\nclang|asignar|puntero|0|1|0\nclang|asignar|caja|0|0|0\nclang|asignar|ajena|0|1|0\nclang|asignar|real_libre|0|0|0\nclang|-DCOPIA|int|0|0|0\nclang|-DCOPIA|unsigned|0|0|0\nclang|-DCOPIA|long|0|0|0\nclang|-DCOPIA|long long|0|0|0\nclang|-DCOPIA|short|0|0|0\nclang|-DCOPIA|char|0|0|0\nclang|-DCOPIA|signed char|0|0|0\nclang|-DCOPIA|unsigned char|0|0|0\nclang|-DCOPIA|float|0|0|0\nclang|-DCOPIA|double|0|0|0\nclang|-DCOPIA|puntero|0|0|0\nclang|-DCOPIA|caja|0|0|0\nclang|-DCOPIA|ajena|0|0|0\nclang|-DCOPIA|real_libre|0|0|0\n",
+      "errores": ""
+    }
+  ]
+}

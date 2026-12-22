@@ -91,7 +91,7 @@
 @container mapa (min-width: 58rem) {
   .mapa__cuerpo {
     grid-template-columns: 2.5rem minmax(0, 1fr) clamp(20rem, 30%, 27rem);
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto auto auto 1fr;
   }
 
   .mapa__cuerpo > :is(.mapa__anios, .mapa__lienzo) {
@@ -100,6 +100,11 @@
 
   .mapa__cuerpo > .mapa__capas {
     grid-row: 3;
+    grid-column: 1 / span 2;
+  }
+
+  .mapa__cuerpo > .mapa__cuentas {
+    grid-row: 4;
     grid-column: 1 / span 2;
   }
 
@@ -113,7 +118,7 @@
   }
 
   .mapa__lado {
-    grid-row: 2 / span 2;
+    grid-row: 2 / span 3;
     grid-column: 3;
     margin-block-start: 0;
     padding-inline-start: var(--e8);
@@ -772,6 +777,15 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--e4);
+}
+
+.mapa__cuentas {
+  grid-column: 1 / -1;
+  max-inline-size: 44rem;
+  margin: var(--e2) 0 0;
+  padding-inline: var(--e2);
+  color: var(--tinta-secundaria);
+  font-size: var(--cuerpo-nota);
 }
 
 .mapa__mandos:not(:focus-within),

@@ -114,3 +114,40 @@ export function repartirPorVolumen(
   }
   return partes;
 }
+
+/** Un volumen del libro en el mapa: sus hojas y lo que sale al pulsarlo. */
+export interface Capa {
+  readonly numero: number;
+  readonly nombre: string;
+  /** Las obras que se dibujan con su color. Cada obra está en una sola capa, la de su carpeta. */
+  readonly obras: readonly number[];
+  /** Las claves de sus carpetas, que es por lo que se filtra. */
+  readonly carpetas: readonly string[];
+  /** Las que quedan al filtrar por ellas: las suyas y las de otra capa que también están guardadas aquí. */
+  readonly alPulsarla: readonly number[];
+}
+
+export function capasDelMapa(
+  mapa: Mapa,
+  plan: readonly { readonly numero: number; readonly nombre: string }[],
+): readonly Capa[] {
+  const { opciones, miembros, obras } = mapa.indice.catalogo;
+  const porVolumen = repartirPorVolumen(mapa, obras.ids.keys());
+  return plan.map(({ numero, nombre }) => {
+    const suyas = [...opciones.carpeta.keys()].filter((k) => mapa.datos.carpetas[k]?.volumen === numero);
+    return {
+      numero,
+      nombre,
+      obras: porVolumen.get(numero) ?? [],
+      carpetas: suyas.flatMap((k) => opciones.carpeta[k]?.clave ?? []),
+      alPulsarla: [...new Set(suyas.flatMap((k) => miembros.carpeta[k] ?? []))],
+    };
+  });
+}
+
+/** Cuántas obras salen al pulsar más de una capa, porque están guardadas en las carpetas de varias. */
+export function enVariasCapas(capas: readonly Capa[]): number {
+  const salen = capas.flatMap(({ alPulsarla }) => alPulsarla);
+  const vistas = new Set<number>();
+  return new Set(salen.filter((p) => vistas.size === vistas.add(p).size)).size;
+}

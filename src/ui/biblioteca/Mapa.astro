@@ -10,12 +10,7 @@
  */
 import { trazarHojas } from '#aplicacion/biblioteca/mapa/disposicion.ts';
 import type { FichaDeObra } from '#aplicacion/biblioteca/mapa/ficha.ts';
-import {
-  curvaDe,
-  curvaDeSucesion,
-  curvasDelHilo,
-  repartirPorVolumen,
-} from '#aplicacion/biblioteca/mapa/mapa.ts';
+import { capasDelMapa, curvaDe, curvaDeSucesion, curvasDelHilo } from '#aplicacion/biblioteca/mapa/mapa.ts';
 import type { Mapa } from '#aplicacion/biblioteca/mapa/mapa.ts';
 import { cifra } from '#aplicacion/biblioteca/nombres.ts';
 import type { PlanDeVolumen } from '#dominio/curriculo/capitulo.ts';
@@ -41,20 +36,8 @@ const AIRE = 2;
 const anchura = disposicion.ancho + 2 * AIRE;
 const caja = `${-anchura / 2} 0 ${anchura} ${filas}`;
 
-const porVolumen = repartirPorVolumen(mapa, indice.catalogo.obras.ids.keys());
-const { opciones, miembros } = indice.catalogo;
-const capas = plan.map(({ numero, nombre }) => {
-  const suyas = [...opciones.carpeta.keys()].filter((k) => datos.carpetas[k]?.volumen === numero);
-  return {
-    numero,
-    nombre,
-    // Las que quedan al pulsarla. Son algunas más que sus hojas: las que tienen aquí una copia y el
-    // original en otra capa.
-    cuantas: new Set(suyas.flatMap((k) => miembros.carpeta[k] ?? [])).size,
-    hojas: trazarHojas(disposicion, porVolumen.get(numero) ?? []),
-    carpetas: suyas.flatMap((k) => opciones.carpeta[k]?.clave ?? []),
-  };
-});
+const capas = capasDelMapa(mapa, plan);
+const obras = indice.catalogo.obras.ids.length;
 
 const decadas = Array.from(
   { length: Math.floor(anios.hasta / 10) - Math.ceil(anios.desde / 10) + 1 },
@@ -134,8 +117,8 @@ const sueltos = mapa.marcas.flatMap(({ x, y, enSuHoja }) => (enSuHoja ? [] : [`M
           ))}
         </g>
         <g class="mapa__hojas">
-          {capas.map(({ numero, hojas }) => (
-            <path data-capa={numero} d={hojas} />
+          {capas.map(({ numero, obras: suyas }) => (
+            <path data-capa={numero} d={trazarHojas(disposicion, suyas)} />
           ))}
         </g>
         <g class="mapa__encendidas">
@@ -176,16 +159,21 @@ const sueltos = mapa.marcas.flatMap(({ x, y, enSuHoja }) => (enSuHoja ? [] : [`M
     <svg class="mapa__guias" aria-hidden="true"></svg>
 
     <ol class="mapa__capas" aria-label="Las capas del mapa, del centro al borde">
-      {capas.map(({ numero, nombre, cuantas, carpetas }) => (
+      {capas.map(({ numero, nombre, obras: suyas, carpetas }) => (
         <li>
           <button type="button" class="capa" data-carpetas={carpetas.join(' ')} data-capa={numero} disabled>
             <span class="capa__muestra" aria-hidden="true"></span>
             <span class="capa__nombre">{nombre}</span>
-            <span class="capa__cuenta">{cifra(cuantas)}</span>
+            <span class="capa__cuenta">{cifra(suyas.length)}</span>
           </button>
         </li>
       ))}
     </ol>
+    <p class="mapa__cuentas">
+      Cada obra cuenta en una sola capa, la de su color, y entre todas suman {cifra(obras)}. Hay{' '}
+      {cifra(enVariasCapas(capas))} guardadas también en las carpetas de otras capas: al pulsar una de esas
+      capas, salen con las demás.
+    </p>
 
     <div class="mapa__lado">
       <buscador-de-preguntas class="preguntas" hidden>

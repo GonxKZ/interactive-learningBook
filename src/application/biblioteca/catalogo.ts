@@ -2,7 +2,7 @@
  * El catálogo del explorador, reducido a lo que hace falta para filtrar y pintar la lista: cabe en un
  * JSON pequeño que el navegador pide solo cuando el lector empieza a explorar.
  *
- * Cada documento sale una vez. El catálogo archiva 85 documentos en dos carpetas, como dos entradas:
+ * Cada documento sale una vez. El catálogo tiene 85 copias, de obras archivadas en más de una carpeta:
  * aquí la copia suma al original su carpeta, sus temas y sus rutas, y todo lo que solo admite un valor
  * (título, año, tipo, nivel, acceso, licencia) lo pone el original.
  *

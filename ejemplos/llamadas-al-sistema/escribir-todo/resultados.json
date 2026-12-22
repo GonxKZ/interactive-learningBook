@@ -1,0 +1,29 @@
+{
+  "id": "llamadas-al-sistema/escribir-todo",
+  "huella": "a7bade1a26ef6700c9a1b95226ddaad145f04a332e6894543b8075a031ea113f",
+  "huellas": {
+    "manifiesto": "bc1d790be01ad0f309f028d2728d49a5118c2a12f8a9f823b61b8aedcdf3f523",
+    "archivos": [
+      {
+        "nombre": "todo.c",
+        "huella": "2c98519ad423de442fe081a089f2ad9b09e07b0866cc5a1c164d4844c9094891"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:23:12.122Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O1 todo.c -o todo && ./todo | cat",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "han llegado 1000000 letras\n",
+      "errores": "todo escrito, con 71 llamadas a write\n"
+    }
+  ]
+}

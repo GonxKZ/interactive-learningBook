@@ -1,0 +1,274 @@
+/*
+ * Un ejercicio. Las pistas y la solución son tramos de un sondeo: una columna estrecha a la izquierda que
+ * se rellena con la trama del volumen a medida que se abren.
+ *
+ * Arriba, la forma: columnas, tamaños, qué aparece y cuándo. Abajo, la tinta: colores, trazos y tramas.
+ */
+@layer componentes {
+  /* — Forma ——————————————————————————————————————————————————————————————— */
+  ed-ejercicio {
+    display: block;
+    margin-block: var(--e7);
+  }
+  .ed-ejercicio {
+    --sondeo: 0.625rem;
+    --sondeo-hueco: var(--e4);
+
+    container: ejercicio / inline-size;
+    padding-block-start: var(--e3);
+    border-block-start: var(--trazo-firme) solid;
+  }
+  .ed-ejercicio-cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e1) var(--e4);
+    align-items: baseline;
+    justify-content: space-between;
+    margin-block-end: var(--e3);
+  }
+  .ed-ejercicio-titulo {
+    margin: 0;
+    font: 700 max(1.05em, min(var(--titulo-3), 8.5cqi)) / var(--interlinea-titulo) var(--letra-interfaz);
+    overflow-wrap: break-word;
+  }
+  .ed-ejercicio-tipo {
+    margin: 0;
+    font: 500 var(--cuerpo-interfaz) / var(--interlinea-interfaz) var(--letra-interfaz);
+  }
+  .ed-ejercicio-estado:not(:empty)::before {
+    content: '· ' / '';
+  }
+  .ed-ejercicio-estado {
+    font-weight: 650;
+  }
+  :is(.ed-ejercicio-enunciado, .ed-paso-cuerpo) > :first-child {
+    margin-block-start: 0;
+  }
+  :is(.ed-ejercicio-enunciado, .ed-paso-cuerpo) > * {
+    margin-block: 0;
+  }
+  :is(.ed-ejercicio-enunciado, .ed-paso-cuerpo) > * + * {
+    margin-block-start: var(--e4);
+  }
+
+  /* Con la letra al doble, un nombre como `thread_local` no cabe en un teléfono. */
+  :is(.ed-ejercicio-enunciado, .ed-paso-cuerpo) {
+    overflow-wrap: break-word;
+  }
+
+  /* Una línea de código larga se desplaza en su sitio, también dentro de una pista. */
+  .ed-ejercicio pre {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  /* El libro se compone en páginas: lo que se lee junto no se reparte entre dos. */
+  .ed-ejercicio-cabecera {
+    break-after: avoid;
+  }
+  .ed-respuesta,
+  .ed-veredicto,
+  .ed-paso > summary {
+    break-inside: avoid;
+  }
+
+  .ed-pasos {
+    margin-block-start: var(--e5);
+  }
+  .ed-pasos > * {
+    position: relative;
+    padding-inline-start: calc(var(--sondeo) + var(--sondeo-hueco));
+  }
+  /* El tramo del sondeo: dos paredes y, entre ellas, la trama cuando está abierto. */
+  .ed-pasos > *::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    box-sizing: border-box;
+    width: var(--sondeo);
+    border: var(--trazo) solid;
+    border-block-start-width: 0;
+  }
+  .ed-pasos > :first-child::before {
+    border-block-start-width: var(--trazo);
+  }
+  .ed-paso[open]::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: var(--sondeo);
+    mask-image: var(--trama);
+    mask-size: var(--trama-paso) var(--trama-paso);
+  }
+  /* Una pista cerrada espera a que se abra la anterior. Si tiene el foco, no se le quita al lector de debajo. */
+  @media not print {
+    .ed-pista:not([open]) + .ed-pista:not([open], :focus-within) {
+      display: none;
+    }
+  }
+  .ed-paso > summary {
+    display: flex;
+    gap: var(--e2);
+    align-items: center;
+    width: fit-content;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    font: 600 var(--cuerpo-interfaz) / var(--interlinea-interfaz) var(--letra-interfaz);
+    list-style: none;
+    cursor: pointer;
+  }
+  .ed-paso > summary::-webkit-details-marker {
+    display: none;
+  }
+  .ed-paso > summary::after {
+    content: '';
+    box-sizing: border-box;
+    width: 0.5em;
+    height: 0.5em;
+    border: solid;
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-0.12em) rotate(45deg);
+  }
+  .ed-paso[open] > summary::after {
+    transform: translateY(0.12em) rotate(-135deg);
+  }
+  .ed-paso-cuerpo {
+    padding-block-end: var(--e5);
+  }
+
+  .ed-respuesta {
+    padding-block: var(--e3) var(--e4);
+  }
+  .ed-respuesta-rotulo {
+    font: 600 var(--cuerpo-interfaz) / var(--interlinea-interfaz) var(--letra-interfaz);
+  }
+  .ed-respuesta-ayuda {
+    margin: 0 0 var(--e2);
+    font: var(--cuerpo-nota) / var(--interlinea-interfaz) var(--letra-interfaz);
+  }
+  .ed-respuesta-texto {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: var(--e2) var(--e3);
+    font: 1em / 1.6 var(--letra-prosa);
+    border: var(--trazo) solid;
+    border-radius: var(--radio);
+    resize: vertical;
+  }
+  .ed-ejercicio[data-tipo='codigo'] .ed-respuesta-texto {
+    font: 0.86em / 1.55 var(--letra-codigo);
+    tab-size: 4;
+  }
+
+  .ed-veredicto {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e2);
+    align-items: center;
+    min-width: 0;
+    margin: var(--e5) 0 0;
+    padding: 0;
+    border: 0;
+  }
+  /* Flotada, la leyenda deja de ir encima del borde y se pone en la fila de los botones. */
+  .ed-veredicto > legend {
+    float: inline-start;
+    padding: 0;
+    padding-inline-end: var(--e2);
+    font: 600 var(--cuerpo-interfaz) / var(--interlinea-interfaz) var(--letra-interfaz);
+  }
+  /* En un teléfono la pregunta ocupa su fila y los dos botones van juntos debajo. */
+  @container ejercicio (width < 24rem) {
+    .ed-veredicto > legend {
+      flex-basis: 100%;
+    }
+  }
+  .ed-veredicto-boton {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: var(--e1) var(--e4);
+    font: 600 var(--cuerpo-interfaz) / 1.2 var(--letra-interfaz);
+    border: var(--trazo) solid;
+    border-radius: var(--radio);
+    cursor: pointer;
+  }
+
+  /* Sin JavaScript no se puede guardar: no se ofrece. */
+  @media (scripting: none) {
+    .ed-respuesta,
+    .ed-veredicto {
+      display: none;
+    }
+  }
+
+  /* — Tinta ——————————————————————————————————————————————————————————————— */
+  .ed-ejercicio {
+    border-color: var(--tinta);
+  }
+  .ed-ejercicio-tipo,
+  .ed-respuesta-ayuda {
+    color: var(--tinta-secundaria);
+  }
+  .ed-ejercicio-estado {
+    color: var(--acento);
+  }
+  .ed-pasos > *::before {
+    border-color: var(--linea-firme);
+  }
+  .ed-paso[open]::before {
+    background: var(--acento-tenue);
+    border-color: var(--acento);
+  }
+  .ed-paso[open]::after {
+    background: var(--acento);
+  }
+  .ed-paso > summary {
+    color: var(--acento);
+  }
+  .ed-paso > summary:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  .ed-respuesta-texto {
+    color: var(--tinta);
+    background: var(--papel-elevado);
+    border-color: var(--linea-firme);
+  }
+  .ed-veredicto-boton {
+    color: var(--tinta);
+    background: var(--papel-elevado);
+    border-color: var(--linea-firme);
+  }
+  .ed-veredicto-boton:hover {
+    background: var(--papel-hundido);
+  }
+  .ed-veredicto-boton[aria-pressed='true'] {
+    background: var(--acento-suave);
+    border-color: var(--acento);
+    box-shadow: inset 0 0 0 1px var(--acento);
+  }
+  :is(.ed-paso > summary, .ed-respuesta-texto, .ed-veredicto-boton):focus-visible {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: 2px;
+  }
+
+  /* En papel, la solución no se lee debajo de la pregunta: solo sale lo que el lector tiene abierto. */
+  @media print {
+    .ed-paso > summary {
+      color: var(--tinta);
+      break-after: avoid;
+    }
+    .ed-paso:not([open]),
+    .ed-paso > summary::after,
+    .ed-respuesta,
+    .ed-veredicto,
+    .ed-ejercicio-estado {
+      display: none;
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "hilos/desborda",
+  "titulo": "Un hilo que se queda sin pila",
+  "archivos": [
+    "desborda.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra desborda.c -o desborda && ./desborda",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    }
+  ],
+  "determinista": true
+}

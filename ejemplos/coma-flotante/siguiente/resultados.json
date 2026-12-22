@@ -1,0 +1,29 @@
+{
+  "id": "coma-flotante/siguiente",
+  "huella": "6ed20201989fac0ccc0f69e0c5891805c7d9de1bc728da17ea64c76cea184346",
+  "huellas": {
+    "manifiesto": "13cd28d2aa9c1cabd2e3208b5017ddcacac4c3b9ff123658fff9df7eae05e103",
+    "archivos": [
+      {
+        "nombre": "siguiente.c",
+        "huella": "3fbd874f595fe49bc16fd258f530181da7ca7866d510f730eb343b0ee519a7ce"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:57:14.334Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 siguiente.c -o siguiente -lm && ./siguiente",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 -> 4.9406564584124654e-324 coincide\n0.10000000000000001 -> 0.10000000000000002 coincide\n1 -> 1.0000000000000002 coincide\n1024 -> 1024.0000000000002 coincide\n1.7976931348623157e+308 -> inf coincide\n",
+      "errores": ""
+    }
+  ]
+}

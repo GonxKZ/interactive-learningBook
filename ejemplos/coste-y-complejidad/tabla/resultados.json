@@ -1,0 +1,29 @@
+{
+  "id": "coste-y-complejidad/tabla",
+  "huella": "49ebc2d1d92fb18280f12e51bb6bb537066c6c9f6adff8118c361b90ec45419d",
+  "huellas": {
+    "manifiesto": "a5f67514edab6f2ca71692110afbad96768994e19d514d2939dc7416a15734d4",
+    "archivos": [
+      {
+        "nombre": "tabla.c",
+        "huella": "7c1478d29c2d327d28ff3bdf12173c07ba253d71e6b497248b665e6eceab5078"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:10:29.489Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "calcular",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 tabla.c -o tabla -lm && ./tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "         n            n          n log n         n^2             n^3             2^n\n        10       10 ns           33 ns          100 ns            1 us         1.02 us    \n        20       20 ns           86 ns          400 ns            8 us         1.05 ms    \n        50       50 ns          282 ns          2.5 us          125 us          313 h     \n       100      100 ns          664 ns           10 us            1 ms        4e+11 siglos\n      1000        1 us         9.97 us            1 ms            1 s      3.4e+282 siglos\n   1000000        1 ms         19.9 ms         1000 s          0.32 siglos    no cabe en un double\n1000000000        1 s            30 s          0.32 siglos  3.2e+08 siglos    no cabe en un double\n",
+      "errores": ""
+    }
+  ]
+}

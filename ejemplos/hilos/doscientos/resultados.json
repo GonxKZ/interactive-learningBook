@@ -1,0 +1,29 @@
+{
+  "id": "hilos/doscientos",
+  "huella": "f3c241a9cb9003291235eafc00c4795c4971e96f0c9cd7061d452a17707f3d39",
+  "huellas": {
+    "manifiesto": "a37a69e90b5b3a7c570b28d597ae5487088e0879ee4ba6b6265f562dbce7daf7",
+    "archivos": [
+      {
+        "nombre": "dormidos.c",
+        "huella": "4080d8c4d5040f58e58b565dde08d99a5fd5c1b237560fb65f9bd01a1622870a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:20:28.534Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra dormidos.c -o dormidos && ./dormidos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes\n    VmSize:\t    2768 kB\n    VmRSS:\t    1672 kB\n    Threads:\t1\ncon doscientos hilos más, dormidos\n    VmSize:\t 1641968 kB\n    VmRSS:\t    3648 kB\n    Threads:\t201\n",
+      "errores": ""
+    }
+  ]
+}

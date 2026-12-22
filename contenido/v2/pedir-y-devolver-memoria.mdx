@@ -53,6 +53,10 @@ El segundo motivo se ve con una función que crea una partícula y la entrega. L
 
 <Codigo ejemplo="pedir-y-devolver-memoria/nacer" archivo="nacer.c" region="main" resalta="8" />
 
+Ejecútalo línea a línea y mira cuándo aparece el trozo, y qué queda de él cuando `nacer` termina:
+
+<Ejecucion id="pedir-y-devolver-memoria/nacer" />
+
 Entre `nacer` y `free` la partícula no tiene nombre. Solo se llega a ella con la dirección que guarda `p`, y si esa dirección se pierde no hay manera de recuperarla.
 
 ## `malloc` da sitio y nada más
@@ -183,7 +187,11 @@ Que un trozo se mude tiene una consecuencia que se olvida con facilidad. Aquí `
   </Respuesta>
 </Predice>
 
-La caja está en su trozo nuevo con un 3 copiado del viejo, y `elegida` sigue apuntando al viejo, que ya está liberado. El programa ha terminado bien y no se ha quejado nadie. A `elegida` se le llama <T id="puntero-colgante" adelanto="un puntero que guarda la dirección de algo que ya no existe">puntero colgante</T>, y usar uno es comportamiento indefinido. En este caso GCC lo ve venir con `-Wall`, porque todo está en la misma función:
+La caja está en su trozo nuevo con un 3 copiado del viejo, y `elegida` sigue apuntando al viejo, que ya está liberado. Párate en la línea del `realloc` y da un paso más:
+
+<Ejecucion id="pedir-y-devolver-memoria/elegida" />
+
+El programa ha terminado bien y no se ha quejado nadie. A `elegida` se le llama <T id="puntero-colgante" adelanto="un puntero que guarda la dirección de algo que ya no existe">puntero colgante</T>, y usar uno es comportamiento indefinido. En este caso GCC lo ve venir con `-Wall`, porque todo está en la misma función:
 
 <Salida ejemplo="pedir-y-devolver-memoria/elegida-vigilada" paso="aviso" />
 
@@ -257,7 +265,11 @@ Al liberar un trozo, glibc lo apunta en una lista para darlo enseguida al siguie
 
 <Salida ejemplo="pedir-y-devolver-memoria/dos-veces" paso="en-medio" />
 
-`puntos` ha recibido el trozo que acababa de soltar `a`. El segundo `free` se lo ha quitado y `vidas` lo ha recibido también, así que los mil puntos valen 3. Es una <T id="doble-liberacion" adelanto="liberar dos veces el mismo trozo de memoria">doble liberación</T>, y en <C id="errores-de-memoria">Catálogo de errores de memoria</C> se ve hasta dónde llega.
+`puntos` ha recibido el trozo que acababa de soltar `a`. El segundo `free` se lo ha quitado y `vidas` lo ha recibido también, así que los mil puntos valen 3. Paso a paso se ve a las cuatro variables llegar al mismo sitio:
+
+<Ejecucion id="pedir-y-devolver-memoria/dos-veces" />
+
+Es una <T id="doble-liberacion" adelanto="liberar dos veces el mismo trozo de memoria">doble liberación</T>, y en <C id="errores-de-memoria">Catálogo de errores de memoria</C> se ve hasta dónde llega.
 
 C23 ha añadido dos funciones hermanas. `free_sized(p, n)` libera un trozo diciendo cuánto se había pedido, y `free_aligned_sized` dice además la alineación:
 

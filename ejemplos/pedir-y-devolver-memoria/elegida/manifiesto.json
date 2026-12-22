@@ -17,5 +17,24 @@
       }
     }
   ],
-  "determinista": true
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "c",
+    "preparar": "gcc -std=c23 -g -O0 -w elegida.c -o elegida",
+    "programa": "./elegida",
+    "comentarios": [
+      {
+        "en": "struct particula *elegida = &caja[0];",
+        "texto": "Desde aquí hay dos punteros al mismo trozo."
+      },
+      {
+        "en": "struct particula *mayor = realloc(",
+        "texto": "`realloc` va a pedir otro trozo, copiar lo que hay en este y liberarlo. A `elegida` no se lo dice nadie."
+      },
+      {
+        "en": "elegida->x = 50;",
+        "texto": "El 50 se va a escribir en el trozo viejo, que ya está liberado."
+      }
+    ]
+  }
 }

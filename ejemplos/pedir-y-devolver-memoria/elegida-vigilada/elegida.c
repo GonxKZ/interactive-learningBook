@@ -17,7 +17,7 @@ int main(void) {
   struct particula *elegida = &caja[0];
   printf("la elegida esta en la casilla %d\n", elegida->x);
 
-  struct particula *mayor = realloc(caja, 1000 * sizeof *caja);
+  struct particula *mayor = realloc(caja, 40 * sizeof *caja);
   if (mayor == nullptr) {
     free(caja);
     return 1;

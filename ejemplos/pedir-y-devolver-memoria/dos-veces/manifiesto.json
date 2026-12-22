@@ -36,5 +36,32 @@
       }
     }
   ],
-  "determinista": true
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "c",
+    "preparar": "gcc -std=c23 -g -O0 -w con-otro-en-medio.c -o con-otro-en-medio",
+    "programa": "./con-otro-en-medio",
+    "comentarios": [
+      {
+        "en": "free(a);",
+        "texto": "`a` y `b` guardan la misma dirección. Después de esta línea no vale ninguna de las dos.",
+        "archivo": "con-otro-en-medio.c"
+      },
+      {
+        "en": "int *puntos = malloc(",
+        "texto": "glibc tiene a mano el trozo que se acaba de liberar, y es el que va a dar.",
+        "archivo": "con-otro-en-medio.c"
+      },
+      {
+        "en": "free(b);",
+        "texto": "Con la dirección vieja de `b` se va a liberar el trozo que ahora es de `puntos`.",
+        "archivo": "con-otro-en-medio.c"
+      },
+      {
+        "en": "int *vidas = malloc(",
+        "texto": "El mismo trozo va a salir por segunda vez.",
+        "archivo": "con-otro-en-medio.c"
+      }
+    ]
+  }
 }

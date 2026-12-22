@@ -1,16 +1,16 @@
 {
   "id": "pedir-y-devolver-memoria/elegida",
-  "huella": "4a1ff8513bbe55dcf9f0079afd0a750e751201830b0bb361f95b8c6c06cccdb3",
+  "huella": "3c2b03d900f6ceb1fe417494dfb9f857bcbb4fdaea296b7a67c7d334c22ba0e0",
   "huellas": {
     "manifiesto": "3dae4e53f05783010cce20a16e46cb8ca15d00d456e26086296cb97f285ca652",
     "archivos": [
       {
         "nombre": "elegida.c",
-        "huella": "6f3f4c56c2774bcbf85029645e61dce9f59b6e1970e3936044dcde37026c57bb"
+        "huella": "69f6df23c4fbbd899ad7f3d0e95b251d3a4a7fee3e699efe18402c93a33856da"
       }
     ]
   },
-  "ejecutado": "2026-12-22T04:07:06.028Z",
+  "ejecutado": "2026-12-22T04:40:47.351Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

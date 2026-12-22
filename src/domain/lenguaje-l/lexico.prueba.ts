@@ -293,7 +293,7 @@ describe('lo que L no conoce', () => {
       const { texto, huecos } = partirEnFichas(fuente);
       return huecos.map((tramo) => trozoDe(texto, tramo));
     };
-    expect(huecosDe('a @ b [1] “ \' "c')).toEqual(['@', '[1]', '“', "'", '"c']);
+    expect(huecosDe('a @ b [1] “; \' "c')).toEqual(['@', '[1]', '“', "'", '"c']);
     expect(huecosDe('a && b // c\n1e5 \u200B 01 "\\q" ≤ а "hola”')).toEqual([]);
   });
 });
@@ -327,6 +327,20 @@ describe('los números de otros lenguajes', () => {
     expect(fichas.map((ficha) => ficha.lexema)).toEqual([fuente, ';', '']);
     expect(fichas[0]).toMatchObject({ clase, valor });
     expect(errores.map((error) => error.arreglo?.cambios[0]?.nuevo ?? null)).toEqual([arreglo]);
+  });
+
+  it('un texto con la primera comilla de imprenta se lee entero', () => {
+    expect(clases('escribe(“b"); “c”')).toEqual(['nombre', '(', 'texto', ')', ';', 'texto', 'fin']);
+    expect(codigos('escribe(“b");')).toEqual(['simbolo-de-imprenta']);
+  });
+
+  it('un `//` detrás de un valor y con su `;` dentro puede ser una división', () => {
+    const huecos = (fuente: string): number => partirEnFichas(fuente).huecos.length;
+    expect(huecos('sea a = 7 // 2;')).toBe(1);
+    expect(huecos('sea a = (7) // 2;')).toBe(1);
+    expect(huecos('sea a = 7; // b;')).toBe(0);
+    expect(huecos('sea a = 7 // dos')).toBe(0);
+    expect(huecos('// sea a = 7;')).toBe(0);
   });
 
   it.each(['0..5', '1...5', 'p.x.5', 'f().5', '1.5.5', '5.x', '0 .x'])(

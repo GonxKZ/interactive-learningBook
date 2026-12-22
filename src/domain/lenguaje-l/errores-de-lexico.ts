@@ -15,7 +15,7 @@ export function caracterDesconocido(caracteres: string, tramo: Tramo): ErrorDeL 
         : `L no usa los caracteres ${codigo(caracteres)}.`,
     motivo:
       'Un programa se escribe con las letras del español, cifras, `_`, textos entre comillas y los símbolos de L.',
-    sugerencia: 'Bórralo. Si era un comentario, empieza por `#`.',
+    sugerencia: `${otros.length === 0 ? 'Bórralo' : 'Bórralos'}. Si era un comentario, empieza por \`#\`.`,
     tramo,
   });
 }
@@ -228,8 +228,15 @@ export const corchete = (caracteres: string, tramo: Tramo): ErrorDeL =>
     tramo,
   });
 
-/** `sigue` dice si en esa línea hay algo más después: con `#` se quedaría dentro del comentario. */
-export function comentarioDeC(comentario: string, tramo: Tramo, sigue: boolean): ErrorDeL {
+/**
+ * `sigue` dice si en esa línea hay algo más después: con `#` se quedaría dentro del comentario. `divide`, si
+ * podría ser la división entera de Python.
+ */
+export function comentarioDeC(
+  comentario: string,
+  tramo: Tramo,
+  { sigue, divide }: { readonly sigue: boolean; readonly divide: boolean },
+): ErrorDeL {
   const deUnaLinea = comentario.startsWith('//');
   const texto = comentario.replace(/^\/[/*]+\s?|\s?\*+\/$/gu, '');
   return error({
@@ -238,9 +245,11 @@ export function comentarioDeC(comentario: string, tramo: Tramo, sigue: boolean):
     motivo: 'Un comentario va desde `#` hasta el final de la línea.',
     sugerencia: sigue
       ? 'Llévalo al final de la línea o a una línea aparte, y empiézalo por `#`.'
-      : 'Cambia el principio por `#`.',
+      : divide
+        ? 'Si querías dividir, basta con una `/`. Si es un comentario, empiézalo por `#` y saca de él el `;`.'
+        : 'Cambia el principio por `#`.',
     tramo,
-    arreglo: sigue ? null : cambiar(tramo, texto.replace(/^/gmu, '# '), 'Escribirlo con `#`'),
+    arreglo: sigue || divide ? null : cambiar(tramo, texto.replace(/^/gmu, '# '), 'Escribirlo con `#`'),
   });
 }
 

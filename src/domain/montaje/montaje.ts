@@ -36,6 +36,8 @@ interface DeSolido {
   readonly id: string;
   /** Pieza de la anatomía a la que pertenece. Varios sólidos pueden ser la misma pieza. */
   readonly pieza?: IdPieza;
+  /** Cuál de ellas, si hay varias iguales: el chip 4 de ocho. Se señala como `chip#4`, y todo lo suyo, como `#4`. */
+  readonly ejemplar?: string;
   readonly en: V3;
   readonly material: Material;
   /** Grados alrededor de x, de y y de z, en ese orden, sobre el centro de la base. */
@@ -159,8 +161,11 @@ export interface Montaje {
 
 export interface Interior {
   readonly pieza: IdPieza;
+  readonly ejemplar?: string;
   /** Dónde cae el origen del interior, en unidades de fuera. */
   readonly en: V3;
+  /** El sólido de fuera al que releva: el motor deja de pintarlo, porque en su sitio está esto. */
+  readonly releva?: string;
   /** Grados que hay que girarlo para encajarlo, como en `Solido.giro`. */
   readonly giro?: V3;
   readonly montaje: Montaje;

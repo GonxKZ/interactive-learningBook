@@ -40,8 +40,8 @@ interface Acabado {
 const ACABADOS: Readonly<Record<Material, Acabado>> = {
   papel: { color: [0.86, 0.845, 0.8], rugosidad: 0.9, rayado: 0, palidez: 0 },
   carton: { color: [0.56, 0.47, 0.35], rugosidad: 0.9, rayado: 5, palidez: 0.1 },
-  resina: { color: [0.034, 0.036, 0.042], rugosidad: 0.52, rayado: 3, palidez: 0.3 },
-  laca: { color: [0.036, 0.085, 0.068], rugosidad: 0.32, rayado: 1, palidez: 0.35 },
+  resina: { color: [0.0165, 0.0165, 0.018], rugosidad: 0.56, rayado: 3, palidez: 0.3 },
+  laca: { color: [0.012, 0.062, 0.04], rugosidad: 0.24, rayado: 1, palidez: 0.35 },
   cobre: { color: [0.93, 0.46, 0.27], metal: 1, rugosidad: 0.32, rayado: 0, palidez: 0.05 },
   oro: { color: [1, 0.68, 0.27], metal: 1, rugosidad: 0.25, rayado: 0, palidez: 0.05 },
   estaño: { color: [0.8, 0.81, 0.83], metal: 1, rugosidad: 0.34, rayado: 2, palidez: 0.1 },
@@ -50,17 +50,17 @@ const ACABADOS: Readonly<Record<Material, Acabado>> = {
     metal: 0.75,
     rugosidad: 0.2,
     rayado: 2,
-    irisa: 0.5,
+    irisa: 0.85,
     palidez: 0.42,
   },
   oxido: { color: [0.62, 0.66, 0.68], rugosidad: 0.6, rayado: 6, palidez: 0.45 },
   tungsteno: { color: [0.42, 0.44, 0.5], metal: 1, rugosidad: 0.36, rayado: 0, palidez: 0.05 },
-  electrodo: { color: [0.86, 0.66, 0.42], metal: 0.85, rugosidad: 0.36, rayado: 0, palidez: 0 },
+  electrodo: { color: [0.92, 0.7, 0.44], metal: 0.55, rugosidad: 0.38, rayado: 0, palidez: 0 },
   aluminio: { color: [0.62, 0.635, 0.65], metal: 0.9, rugosidad: 0.4, rayado: 1, palidez: 0.12 },
   plastico: { color: [0.05, 0.052, 0.06], rugosidad: 0.5, rayado: 2, palidez: 0.25 },
   ceramica: { color: [0.55, 0.47, 0.36], rugosidad: 0.5, rayado: 1, palidez: 0.2 },
   vidrio: { color: [0.03, 0.034, 0.042], rugosidad: 0.1, rayado: 5, palidez: 0.2 },
-  dato: { color: [0, 0, 0], rugosidad: 0.42, rayado: 5, palidez: 0 },
+  dato: { color: [0, 0, 0], rugosidad: 0.42, rayado: 0, palidez: 0 },
 };
 
 const TRAZOS = { liso: 0, 'de-pie': 1, apenas: 2 } as const;
@@ -115,21 +115,21 @@ export function crearAmbiente(donde: Element): Ambiente {
   return oscuro
     ? {
         ...comun,
-        solLuz: [1.5, 1.45, 1.36],
-        cielo: [0.5, 0.54, 0.62],
-        rebote: [0.13, 0.135, 0.15],
+        solLuz: [2.3, 2.02, 1.66],
+        cielo: [0.2, 0.245, 0.33],
+        rebote: [0.07, 0.07, 0.08],
         seccion: [0.2, 0.21, 0.235],
         sombra: [0, 0, 0],
         fuerzaDeSombra: 0.62,
       }
     : {
         ...comun,
-        solLuz: [1.62, 1.56, 1.46],
-        cielo: [0.8, 0.84, 0.9],
-        rebote: [0.4, 0.39, 0.37],
+        solLuz: [2.15, 1.94, 1.62],
+        cielo: [0.34, 0.39, 0.47],
+        rebote: [0.2, 0.19, 0.175],
         seccion: [0.74, 0.735, 0.71],
-        sombra: [0.1, 0.1, 0.14],
-        fuerzaDeSombra: 0.4,
+        sombra: [0.1, 0.09, 0.13],
+        fuerzaDeSombra: 0.26,
       };
 }
 

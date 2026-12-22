@@ -264,6 +264,7 @@ function chip(i: number, luz: number): Solido[] {
       {
         id: `pistillos-${i}-${lado}`,
         pieza: 'modulo',
+        ejemplar: String(i),
         forma: 'cilindro',
         en: [x0, CARA, z - 4.8],
         mide: [0.42, 0.025, 0.42],
@@ -273,6 +274,7 @@ function chip(i: number, luz: number): Solido[] {
       {
         id: `bolas-${i}-${lado}`,
         pieza: 'patas-de-datos',
+        ejemplar: String(i),
         forma: 'esfera',
         en: [x0, CARA - 0.02, z - 4.8],
         mide: [0.46, 0.4, 0.46],
@@ -283,7 +285,9 @@ function chip(i: number, luz: number): Solido[] {
     ]),
     {
       id: `sustrato-${i}`,
+      luz,
       pieza: 'chip',
+      ejemplar: String(i),
       forma: 'caja',
       en: [x, SUSTRATO, z],
       mide: [8, 0.2, 10.5],
@@ -294,6 +298,7 @@ function chip(i: number, luz: number): Solido[] {
     ...[-1, 1].map((lado): Solido => ({
       id: `dedos-${i}-${lado}`,
       pieza: 'chip',
+      ejemplar: String(i),
       forma: 'caja',
       en: [x + lado * 3.4, SUSTRATO + 0.2, z - 3.23],
       mide: [0.42, 0.02, 0.1],
@@ -304,6 +309,7 @@ function chip(i: number, luz: number): Solido[] {
     {
       id: `dado-${i}`,
       pieza: 'chip',
+      ejemplar: String(i),
       forma: 'caja',
       en: [x, SILICIO, z],
       mide: [DADO.ancho, DADO.alto, DADO.fondo],
@@ -316,6 +322,7 @@ function chip(i: number, luz: number): Solido[] {
       [-1, 1].map((lado): Solido => ({
         id: `banco-${i}-${bx}-${lado}`,
         pieza: 'banco',
+        ejemplar: String(i),
         forma: 'caja',
         en: [
           x + bx - (TESELA.pasoX * (TESELAS - 1)) / 2,
@@ -333,6 +340,7 @@ function chip(i: number, luz: number): Solido[] {
     {
       id: `logica-${i}`,
       pieza: 'chip',
+      ejemplar: String(i),
       forma: 'caja',
       en: [x, SILICIO + DADO.alto, z],
       mide: [4.2, 0.01, 0.42],
@@ -345,6 +353,7 @@ function chip(i: number, luz: number): Solido[] {
       {
         id: `almohadillas-${i}-${lado}`,
         pieza: 'chip',
+        ejemplar: String(i),
         forma: 'caja',
         en: [x + lado * 2.2, SILICIO + DADO.alto, z - 3.23],
         mide: [0.1, 0.012, 0.1],
@@ -355,6 +364,7 @@ function chip(i: number, luz: number): Solido[] {
       {
         id: `hilos-${i}-${lado}`,
         pieza: 'patas-de-datos',
+        ejemplar: String(i),
         forma: 'hilo',
         en: [x + lado * 2.2, SILICIO + DADO.alto, z - 3.23],
         hasta: [x + lado * 3.4, SUSTRATO + 0.21, z - 3.23],
@@ -369,12 +379,12 @@ function chip(i: number, luz: number): Solido[] {
     {
       id: `capsula-${i}`,
       pieza: 'chip',
+      ejemplar: String(i),
       forma: 'caja',
       en: [x, SUSTRATO + 0.2, z],
       mide: [8, 0.65, 10.5],
       material: 'resina',
       canto: 0.06,
-      luz: luz * 0.12,
       impresos: [
         { texto: 'DDR3-1600', en: [0, -2.2], cuerpo: 0.95, tinta: 'claro' },
         { texto: '256M × 8', en: [0, -0.4], cuerpo: 0.95, tinta: 'claro' },
@@ -412,7 +422,7 @@ export function dram(estado: EstadoDeDram): Montaje {
   const chips = estado.chips ?? [];
   return {
     metros: 0.001,
-    pose: { mira: [0, 1, 1.2], distancia: 262, grados: -24, altura: 48 },
+    pose: { mira: [0, 1, 1.2], distancia: 226, grados: -20, altura: 46 },
     solidos: [
       ...placa,
       ...pistas(chips),
@@ -423,6 +433,8 @@ export function dram(estado: EstadoDeDram): Montaje {
     ],
     dentro: {
       pieza: 'banco',
+      ejemplar: String(CHIP_ABIERTO),
+      releva: `banco-${CHIP_ABIERTO}-${BANCO_ABIERTO.x}-1`,
       en: [CHIPS_X[CHIP_ABIERTO] + BANCO_ABIERTO.x, SILICIO + DADO.alto, CHIP_Z + BANCO_ABIERTO.z],
       montaje: banco(estado),
     },
@@ -481,16 +493,20 @@ export function banco(estado: EstadoDeDram): Montaje {
         tono: 0.35,
         copias: { cuantas: [1, 1, SUBARRAYS], paso: [1, 1, T.pasoZ] },
       },
-      {
-        id: 'fila-abierta',
-        pieza: 'fila',
-        forma: 'caja',
-        en: [0, T.alto + 0.01, z],
-        mide: [ANCHO_BANCO, 0.012, Math.max(0.026, (estado.grosorDeFila ?? 0) * 1e4)],
-        canto: 0.002,
-        material: 'tungsteno',
-        luz: estado.abre,
-      },
+      ...(estado.abre > 0
+        ? [
+            {
+              id: 'fila-abierta',
+              pieza: 'fila',
+              forma: 'caja',
+              en: [0, T.alto + 0.01, z],
+              mide: [ANCHO_BANCO, 0.012, Math.max(0.026, (estado.grosorDeFila ?? 0) * 1e4)],
+              canto: 0.002,
+              material: 'tungsteno',
+              luz: estado.abre,
+            } as const,
+          ]
+        : []),
       {
         id: 'bufer',
         pieza: 'bufer-de-fila',
@@ -522,7 +538,7 @@ export function banco(estado: EstadoDeDram): Montaje {
         copias: { cuantas: [64, 1, 1], paso: [ANCHO_BANCO / 64, 1, 1] },
       },
     ],
-    dentro: { pieza: 'tesela', en: [x, 0.01, z], montaje: tesela(estado) },
+    dentro: { pieza: 'tesela', en: [x, 0.01 + T.alto, z], montaje: tesela(estado) },
   };
 }
 
@@ -547,18 +563,27 @@ export function tesela(estado: EstadoDeDram): Montaje {
   return {
     metros: 1e-6,
     niebla: [3, 7],
-    pose: { mira: [0, 0, 3.4], distancia: 92, grados: -28, altura: 41 },
+    pose: { mira: [0, 0, 1], distancia: 104, grados: -28, altura: 52 },
     solidos: [
-      {
-        id: 'base',
+      // La oblea sobre la que está todo, rebajada donde van las celdas, que traen la suya.
+      ...(
+        [
+          ['suelo', [0, -T.alto * 100, 0], [T.ancho * 100, T.alto * 100 - 0.46, T.fondo * 100]],
+          ['delante', [0, -0.46, LARGO.z / 2 + 2.3], [LARGO.x + 4.2, 0.46, 4.6]],
+          ['detras', [0, -0.46, -LARGO.z / 2 - 2.3], [LARGO.x + 4.2, 0.46, 4.6]],
+          ['derecha', [LARGO.x / 2 + 1.05, -0.46, 0], [2.1, 0.46, LARGO.z]],
+          ['izquierda', [-LARGO.x / 2 - 1.05, -0.46, 0], [2.1, 0.46, LARGO.z]],
+        ] as const
+      ).map(([lado, en, mide]): Solido => ({
+        id: `oblea-${lado}`,
         pieza: 'tesela',
         forma: 'caja',
-        en: [0, -1, 0],
-        mide: [LARGO.x + 4.2, 1, LARGO.z + 9.2],
+        en,
+        mide,
         material: 'silicio',
         tono: -0.35,
-        canto: 0.05,
-      },
+        canto: 0.004,
+      })),
       ...([0, 1] as const).map((resto): Solido => ({
         id: `amplificadores-${resto}`,
         pieza: 'amplificador',

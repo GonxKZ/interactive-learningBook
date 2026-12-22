@@ -1,0 +1,28 @@
+{
+  "id": "tipo-efectivo-y-aliasing/arena",
+  "huella": "73fc1238a2c5257f7df16b1269e7becd1870721e35b2adf3b00b0b2c6b0556e9",
+  "huellas": {
+    "manifiesto": "377dd44a32efdd68f32545eb7ada5d923a11019ae3b232963d34b1a617841e72",
+    "archivos": [
+      {
+        "nombre": "arena.c",
+        "huella": "a32299379a76d6c42579562db57cf64471696562dd95fb43559a6f9eb3278504"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:11:49.045Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra -O2 arena.c -o arena && echo \"$c\" && ./arena; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc\ncomo int: 7\nprimer byte: 7\nclang\ncomo int: 7\nprimer byte: 7\n",
+      "errores": ""
+    }
+  ]
+}

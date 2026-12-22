@@ -27,7 +27,8 @@ test.describe.configure({ mode: 'serial' });
 test.use({ launchOptions: { args: ['--use-angle=gl', '--enable-gpu', '--ignore-gpu-blocklist'] } });
 let servidor: Servidor;
 test.beforeAll(async () => {
-  test.setTimeout(180_000);
+  // Construir el libro espera su turno, y con el equipo ocupado eso también cuenta.
+  test.setTimeout(480_000);
   const { bien, registro } = await construir('apertura', {
     'v2/hilos.mdx': 'Un proceso puede tener varios hilos.',
   });

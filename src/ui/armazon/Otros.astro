@@ -1,0 +1,30 @@
+---
+/** «Conviene leer antes A (1·2), B (1·5) y C (2·3).» El capítulo que aún no está escrito va sin enlace. */
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import type { Vecino } from '#aplicacion/lectura/capitulo.ts';
+
+interface Props {
+  readonly clase: string;
+  readonly entrada: string;
+  readonly capitulos: readonly Vecino[];
+}
+const { clase, entrada, capitulos } = Astro.props;
+const separador = (lugar: number): string =>
+  lugar === 0 ? ' ' : lugar === capitulos.length - 1 ? ' y ' : ', ';
+---
+
+{capitulos.length > 0 && (
+  <p class={`otros ${clase}`}>
+    {/* En una lista: entre dos trozos sueltos, un salto de línea al dar formato se vería como un espacio. */}
+    {[
+      entrada,
+      ...capitulos.flatMap(({ id, titulo, etiqueta, escrito }, lugar) => [
+        separador(lugar),
+        escrito ? <a href={direccionDe(`capitulo:${id}`, import.meta.env.BASE_URL)}>{titulo}</a> : titulo,
+        '\u00a0',
+        <span class="otros__numero">({etiqueta})</span>,
+      ]),
+      '.',
+    ]}
+  </p>
+)}

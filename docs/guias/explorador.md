@@ -1,6 +1,6 @@
 # El explorador de la biblioteca
 
-El explorador es la página `/biblioteca/`: todas las obras en una lista, con filtros que se combinan, búsqueda mientras se escribe y una gráfica de los noventa años en que se publicaron. Esta guía explica la parte que no se ve: cómo se prepara el catálogo, cómo se filtra y qué se guarda en la dirección de la página. El código está en `src/application/biblioteca/` y las medidas en `pruebas/explorador/`.
+El explorador es la página `/biblioteca/`: todas las obras en una lista, con filtros que se combinan, búsqueda mientras se escribe y una gráfica de los noventa años en que se publicaron. Esta guía explica tanto la parte lógica (cómo se prepara el catálogo, cómo se filtra y qué se guarda en la dirección) como las páginas construidas (`/biblioteca/`, `/biblioteca/<obra>/` y `/biblioteca/carpetas/<carpeta>/`). El código de aplicación está en `src/application/biblioteca/`, los componentes en `src/ui/biblioteca/`, las páginas en `src/pages/biblioteca/` y las medidas en `pruebas/explorador/` y `pruebas/navegador/explorador/`.
 
 ## Del catálogo a la lista
 
@@ -107,14 +107,14 @@ El filtro entero vive en la dirección, para poder guardarlo, compartirlo y volv
 
 ## Medidas
 
-Las del encargo están en `pruebas/explorador/medidas.prueba.ts`, que se ejecuta con el resto de pruebas:
+Las del encargo están en `pruebas/explorador/medidas.prueba.ts`, que se ejecuta con el resto de pruebas. El peso se comprueba siempre; el tiempo, solo cuando se pide, porque en una máquina ocupada mediría lo que hacen los demás:
 
 - **El índice pesa menos de 120 KB comprimido con gzip.**
 - **Cualquier combinación de filtros se resuelve en menos de 4 ms.** Se prueban 416 combinaciones: 400 al azar con semilla y 16 de las peores (todas las facetas a la vez, texto que coincide con casi todo, nueve palabras, la misma palabra cien veces, ninguna coincidencia). Cada una se repite siete veces y cuenta la mediana.
 
 Se miden siempre con un catálogo inventado de 1840 entradas (`catalogo-inventado.ts`) y, si la biblioteca está en la máquina, también con el real, que `catalogo-real.ts` lee sin copiar nada en la rama. Bajo mutación no se ejecutan.
 
-Para medir sin que otros procesos estorben y guardar las cifras:
+Para medir el tiempo, con la máquina en reposo, y guardar las cifras:
 
 ```sh
 EXPLORADOR_MEDIDAS=/tmp/medidas.json flock /tmp/estratos-cpu.lock pnpm exec vitest run pruebas/explorador
@@ -134,3 +134,27 @@ Cifras del catálogo real, 16 de diciembre de 2026, en la máquina de desarrollo
 | Filtrar, peor combinación | 0,34 ms | 4 ms |
 
 La búsqueda más cara que se ha encontrado a propósito, 78 palabras distintas de una y dos letras, las más frecuentes del catálogo, tarda 0,6 ms. Un navegador seis veces más lento que esta máquina seguiría por debajo de 4 ms.
+
+## Las páginas de la biblioteca
+
+El sitio construye cuatro rutas a partir de `abrirBiblioteca()`:
+
+- `/biblioteca/`: dibuja al construir las siete facetas con sus recuentos, la gráfica de noventa años, las primeras 40 obras y el índice de las 17 carpetas. En pantallas estrechas el panel de filtros empieza plegado. Sin JavaScript, los enlaces a las 17 carpetas permiten recorrer toda la biblioteca.
+- `/biblioteca/catalogo.json`: el índice compacto. El navegador no lo descarga al abrir `/biblioteca/` sin filtros; solo lo pide la primera vez que el lector busca, filtra, ordena, llega con parámetros en la dirección o se acerca al final de las 40 filas iniciales.
+- `/biblioteca/<obra>/`: la ficha de cada una de las 1838 obras publicables, con lista completa de autores, años, acceso legal y licencia, requisitos previos, obras relacionadas, momentos de la historia, temas, rutas y citas en el libro. Las obras comerciales llevan marca y aviso propio y nunca ofrecen botón de apertura local.
+- `/biblioteca/carpetas/<carpeta>/`: las 17 carpetas publicables en orden de lectura, con puntos de entrada, dependencias y listado completo.
+
+Los hitos, los temas y las rutas tienen su página en la historia del libro. `src/ui/biblioteca/enlaces.ts` mira si esas páginas están en el sitio: mientras no estén, un tema y una ruta llevan a sus obras en el explorador (`?tema=…`, `?ruta=…&orden=lectura`) y un hito se queda en texto. Una prueba recorre las 1857 páginas y comprueba que ningún enlace interno se pierde.
+
+La lista virtual (`src/ui/biblioteca/lista-virtual.ts`) solo mantiene en el DOM las filas visibles y un margen de ocho por cada lado, mide sus alturas reales para ajustar el desplazamiento y conserva el foco cuando el lector se desplaza o filtra.
+
+Cifras de la construcción completa y en Chrome (16 de diciembre de 2026):
+
+| Medida | Valor | Límite |
+|---|---|---|
+| Páginas construidas (explorador, 17 carpetas, 1838 obras) | 1857 | |
+| Tiempo de construcción de Astro | 2,3 s | |
+| `/biblioteca/catalogo.json` con gzip | 91 037 B | 120 000 B |
+| JavaScript inicial de `/biblioteca/` con gzip | 8094 B | 25 000 B |
+| Peticiones a `catalogo.json` al cargar `/biblioteca/` | 0 | 0 |
+| Infracciones de accesibilidad (axe, claro y oscuro) | 0 | 0 |

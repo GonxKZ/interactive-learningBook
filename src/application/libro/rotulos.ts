@@ -1,6 +1,6 @@
 /** Cómo se llama cada cosa cuando hay que nombrarla fuera de su sitio: en un enlace, una ficha o un buscador. */
 import type { Anatomia } from '#dominio/anatomia/anatomia.ts';
-import { esIdMito } from '#dominio/compartido/identificadores.ts';
+import { esIdInstrumento, esIdMito } from '#dominio/compartido/identificadores.ts';
 import { claseDe } from '#dominio/conexiones/conexiones.ts';
 import type { ClaseDeElemento, Elemento } from '#dominio/conexiones/conexiones.ts';
 import { capitulosDe, numerar } from '#dominio/curriculo/capitulo.ts';
@@ -30,7 +30,6 @@ export function crearRotulador({ biblioteca, contenido }: Libro): (elemento: Ele
   const hitos = new Map<string, Hito>(hipergrafo.hitos.map((hito) => [hito.id, hito]));
   const porId = (cosas: readonly (Titulado & { readonly id: string })[]): ReadonlyMap<string, Titulado> =>
     new Map(cosas.map((cosa) => [cosa.id, cosa]));
-  const fichas = [...contenido.laboratorios.values()];
   // Quien pregunta trae un identificador sin comprobar, así que se busca con texto corriente.
   const laminas: ReadonlyMap<string, AnatomiaTitulada> = contenido.laminas;
   const disecciones: ReadonlyMap<string, AnatomiaTitulada> = contenido.disecciones;
@@ -84,8 +83,8 @@ export function crearRotulador({ biblioteca, contenido }: Libro): (elemento: Ele
         ),
       );
     },
-    laboratorio: titulado(porId(fichas.filter(({ id }) => !id.startsWith('ins-'))), 'Laboratorio'),
-    instrumento: titulado(porId(fichas.filter(({ id }) => id.startsWith('ins-'))), 'Instrumento'),
+    laboratorio: titulado(contenido.laboratorios, 'Laboratorio'),
+    instrumento: (id) => (esIdInstrumento(id) ? titulado(contenido.mesas, 'Instrumento')(id) : null),
     ecuacion: titulado(contenido.ecuaciones, 'Fórmula'),
     secuencia: titulado(contenido.secuencias, 'Paso a paso'),
     mito: (id) => {

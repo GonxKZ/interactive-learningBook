@@ -556,7 +556,16 @@ describe('revisar una mesa', () => {
               : null,
           invariantes: [{ nombre: 'no pasa de tres', seCumple: (cuenta) => cuenta >= 0 && cuenta <= 3 }],
         },
-        escenarios: [{ ...libre, configuracion: null }],
+        escenarios: [
+          {
+            id: 'libre',
+            titulo: 'Libre',
+            invitacion: 'Mira cómo sube la cuenta.',
+            configuracion: null,
+            horizonte: 5,
+            fotogramas: [0, 3],
+          },
+        ],
       };
       expect(revisarMesa(contador)).toEqual([]);
     });

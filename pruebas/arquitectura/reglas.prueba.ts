@@ -108,8 +108,9 @@ describe('en el dibujo de un laboratorio, un clic va donde llega el teclado', ()
    * regla se saca de la configuración que les toca y se pasa sola, sin tipos.
    */
   async function faltasEn(ruta: string, jsx: string): Promise<number> {
-    const { rules }: Linter.Config = await eslint.calculateConfigForFile(ruta);
-    const regla = rules?.[REGLA];
+    const configuracion = await eslint.calculateConfigForFile(ruta);
+    if (configuracion === undefined) throw new Error(`ESLint no tiene ninguna configuración para «${ruta}»`);
+    const regla = configuracion.rules?.[REGLA];
     if (regla === undefined) return 0;
     const mensajes = new Linter().verify(
       jsx,

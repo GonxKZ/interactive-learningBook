@@ -107,7 +107,7 @@ const TACO = { ancho: 0.86, fondo: 1.2, uno: 0.62, cero: 0.24 } as const;
 const PEANA = 0.24;
 const BANDEJA = 0.14;
 /** Lo que se levanta un campo cuando se habla de él. */
-const SE_ALZA = 0.28;
+const SE_ALZA = 0.25;
 
 interface Fila {
   readonly isa: Isa;
@@ -274,7 +274,7 @@ function bandeja(fila: Fila, estado: Estado): readonly Solido[] {
         id: `${fila.pieza}-byte-${cual}`,
         pieza: fila.porBytes ? (DE_BYTE[cual] ?? fila.pieza) : fila.pieza,
         forma: 'caja',
-        en: [centro, BANDEJA, fila.z - 1.6],
+        en: [centro, BANDEJA, fila.z - 1.75],
         mide: [7.8, 0.1, 1],
         material: 'papel',
         // Sube con el campo que más sube: si no, los bits lo tapan.
@@ -283,9 +283,9 @@ function bandeja(fila: Fila, estado: Estado): readonly Solido[] {
         impresos: [
           {
             texto: byte.toString(16).padStart(2, '0'),
-            // Hacia atrás, para que un bit levantado no le muerda el borde.
+            // Hacia atrás, para que no le muerda el borde un bit levantado, ni su contorno.
             en: [0, -0.13],
-            cuerpo: 0.72,
+            cuerpo: 0.68,
             tinta: 'acento',
             letra: 'codigo',
           },

@@ -10,12 +10,16 @@ import {
   REPOSO,
 } from '#contenido/laminas/lam-anatomia-de-una-instruccion/montaje.ts';
 import type { Estado } from '#contenido/laminas/lam-anatomia-de-una-instruccion/montaje.ts';
-import type { Solido } from '#dominio/montaje/montaje.ts';
+import { camaraDe, proyectar } from '#dominio/montaje/camara.ts';
+import type { Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 const solido = (estado: Estado, id: string): Solido | undefined =>
   montaje(estado).solidos.find((uno) => uno.id === id);
 const impreso = (estado: Estado, id: string): string | undefined => solido(estado, id)?.impresos?.[0]?.texto;
 const textos = (estado: Estado): readonly string[] => FILAS.map((fila) => leida(fila, estado).texto);
+
+/** Los píxeles que ocupa el contorno que el motor pone alrededor de la pieza elegida. */
+const CONTORNO = 2.2;
 
 describe('las tres instrucciones', () => {
   it('son las del capítulo', () => {
@@ -105,6 +109,32 @@ describe('el montaje', () => {
         for (const { id: cual, tono, luz, impresos } of montaje(estado).solidos) {
           if (cual.includes('-bit-')) expect(luz).toBe(tono === 0 ? Number(impresos?.[0]?.texto) : 0);
         }
+      }
+    }
+  });
+  it('en un móvil, el contorno de un bit levantado no llega al número de su byte', () => {
+    const [ancho, alto] = [390, 520];
+    for (const estado of Object.values(PASOS).flat()) {
+      const { pose, solidos } = montaje(estado);
+      const camara = camaraDe(pose, { ancho, alto });
+      const enPantalla = (donde: V3): number => proyectar(camara, donde).y * alto;
+      const cajas = solidos.flatMap((uno) => (uno.forma === 'caja' ? [uno] : []));
+      for (const { id, en, mide, impresos = [] } of cajas.filter((uno) => /-byte-\d$/u.test(uno.id))) {
+        const [numero] = impresos;
+        if (numero === undefined) throw new Error(`${id} no lleva número`);
+        const pie = enPantalla([en[0], en[1] + mide[1], en[2] + numero.en[1] + 0.37 * numero.cuerpo]);
+        const debajo = cajas.filter(
+          (uno) =>
+            uno.id.includes('-bit-') && Math.abs(uno.en[0] - en[0]) < numero.cuerpo * 0.6 + uno.mide[0] / 2,
+        );
+        const suyos = debajo.filter((uno) => uno.en[2] > en[2] && uno.en[2] - en[2] < 2);
+        expect(suyos).not.toHaveLength(0);
+        const cima = Math.min(
+          ...suyos.map((uno) =>
+            enPantalla([uno.en[0], uno.en[1] + uno.mide[1], uno.en[2] - uno.mide[2] / 2]),
+          ),
+        );
+        expect(cima - pie, id).toBeGreaterThan(CONTORNO);
       }
     }
   });

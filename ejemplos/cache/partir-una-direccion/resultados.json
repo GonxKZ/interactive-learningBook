@@ -1,0 +1,29 @@
+{
+  "id": "cache/partir-una-direccion",
+  "huella": "84da981702b7cf1eae669e3b53023d0668ff0c53aedfee372ca6f9b30267c6b0",
+  "huellas": {
+    "manifiesto": "db0cc9c92ed3e3ba23aa5354434ec6a45dd2872b8444e05ff129cbb1650020e7",
+    "archivos": [
+      {
+        "nombre": "partir.c",
+        "huella": "aa244a3cd6b407ad7f6e59075c0de084da735422fb88c29927531b8ad6d39d65"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:17:35.690Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra partir.c -o partir && ./partir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  dirección  etiqueta  conjunto  byte\n 0x7ffd1000   0x7ffd1         0     0\n 0x7ffd2000   0x7ffd2         0     0\n 0x7ffd2040   0x7ffd2         1     0\n 0x7ffd3fc4   0x7ffd3        63     4\n",
+      "errores": ""
+    }
+  ]
+}

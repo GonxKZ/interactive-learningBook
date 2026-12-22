@@ -1,0 +1,37 @@
+{
+  "id": "datos-y-operaciones/cero",
+  "huella": "f794349734111184c28d02dc87275ae5e97aa29a628097a0d680e8baadccbdbb",
+  "huellas": {
+    "manifiesto": "837d44def878e056142832880fe5f25137f054a45b3d4a72333e420e1df88731",
+    "archivos": [
+      {
+        "nombre": "cero.c",
+        "huella": "3a3faabde63a990de1894e0f38fddc405ab1a38c5850855622c3ac599e876e13"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:15:01.422Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra cero.c -o cero && ./cero",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "*** stack smashing detected ***: terminated\n"
+    },
+    {
+      "id": "vigilado",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -fsanitize=address cero.c -o cero && ./cero 2>&1 >/dev/null | sed -n '1,6p' >&2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "=================================================================\n==‹pid›==ERROR: AddressSanitizer: stack-buffer-overflow on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x10›\nWRITE of size 1 at ‹A› thread T0\n    #0 ‹B-0x1› in llega cero.c:19\n    #1 ‹B+0x253› in main cero.c:31\n    #2 ‹D› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n"
+    }
+  ]
+}

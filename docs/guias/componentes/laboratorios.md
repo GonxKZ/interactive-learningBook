@@ -1,6 +1,6 @@
 # Laboratorios e instrumentos
 
-Esta guía es para quien construye una simulación del libro. Con ella se hace un instrumento en una tarde: el motor, las escenas y las pruebas. Cómo se dibuja se contará en el PR del banco, el componente que pone la simulación en la página.
+Esta guía es para quien construye una simulación del libro. Con ella se hace un instrumento en una tarde: el motor, las escenas y las pruebas. Lo que hace falta para dibujarlo está explicado en `src/ui/laboratorio/vista.ts`, y hay un dibujo entero en `src/ui/laboratorio/_muestra/ins-muestra/`.
 
 Si es tu primera mesa, empieza por el final: ahí hay una [entera](#un-instrumento-mínimo-entero), con su cerrojo, sus dos historias y su pregunta. Cópiala y cámbiala.
 

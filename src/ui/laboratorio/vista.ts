@@ -18,7 +18,7 @@ export interface AtributosDePieza {
   readonly 'data-senalada': '' | undefined;
   /** El paso que se está viendo la ha dejado distinta. */
   readonly 'data-cambiada': '' | undefined;
-  /** Está unida por una relación con la pieza elegida. */
+  /** Está unida por una relación con la pieza elegida o con la señalada. */
   readonly 'data-vecina': '' | undefined;
   readonly role: 'button' | 'group' | undefined;
   readonly tabIndex: 0 | -1 | undefined;

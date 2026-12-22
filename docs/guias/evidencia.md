@@ -303,7 +303,10 @@ La herramienta compila dos veces. Lo que se enseña es lo que escribe el compila
 El compilador señala un punto, como la línea 11, columna 11, donde está el `+=`. Con el árbol de Clang se busca la expresión más pequeña que lo contiene, `s += v[i]`, y ese es el origen. Conviene saber algunas cosas antes de escribir una nota:
 
 - Si una función se ha integrado en otra, sus instrucciones tienen dos orígenes: la expresión de dentro y la llamada.
-- De un `for`, un `if` o una llave, el origen es solo esa palabra o esa llave.
+- De un `for`, un `switch` o una llave, el origen es solo esa palabra o esa llave. De un `if` también, salvo que el compilador apunte su comparación en la condición, como hace GCC en C.
+- Cada compilador apunta las expresiones a su manera. En `return a + b;`, g++ apunta la suma en la `b`, y Clang apunta en la `a` pasar el resultado a otro tipo. Cuando en un punto coinciden varias expresiones y no se sabe de cuál es la instrucción, el origen es la que contiene a las demás. Por eso, con g++, hasta leer la `b` sale de `a + b`.
+- Con `-O2`, GCC pierde a menudo el sitio de lo último que calcula una función, como la suma de `int r = a + b; return r;`. Esa instrucción se queda sin origen. Clang sí lo sabe.
+- Lo que g++ añade para dar valor a las variables globales antes de `main`, `_GLOBAL__sub_I_…`, no sale de ninguna línea. Dentro, cada valor sale de su variable.
 - En `p->t->area(p)`, Clang sitúa en la primera `p` todo lo que hace falta para llamar. De ahí solo se sabe que una lectura busca a quién llamar, y sale de `p->t->area`. Lo demás sale de la llamada entera.
 - Si dos ramas acaban en lo mismo, el compilador las junta. GCC dice entonces que sale de la primera, y Clang, que de ninguna: quien señale la segunda no verá nada encendido.
 - Una instrucción no siempre sale de donde esperas. En `int saldo = 100;`, Clang con `-O2` no atribuye el 100 a la declaración, sino a la función entera. Mira la capa antes de decir en `de` de dónde sale algo, o no pongas `de`.

@@ -43,7 +43,7 @@ El formato que lo sustituyó es ELF, las siglas de *Executable and Linking Forma
 
 <Diseccion id="dis-cabecera-elf" />
 
-La cabecera dice dónde están dos índices del resto del archivo, el *índice de secciones* y el *índice de segmentos*. En `mapa` el primero tiene treinta entradas y el segundo catorce, y hablan casi de los mismos bytes.
+La cabecera dice dónde están dos índices del resto del archivo, el *índice de secciones* y el *índice de segmentos*. En `mapa` el primero describe treinta secciones y el segundo, catorce segmentos, y hablan casi de los mismos bytes.
 
 Para saber quién lee cada uno, vamos a estropear la cabecera a propósito. La orden `printf '\0\0' | dd of=hola bs=1 seek=60 conv=notrunc` escribe dos bytes a cero en la posición 60 del archivo `hola` y no toca nada más. En esos dos bytes estaba el número de secciones, y ahora la cabecera dice que no hay ninguna.
 

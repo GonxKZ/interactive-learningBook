@@ -1,7 +1,7 @@
 ## todas las clases de punto, en UTF-8
   Fotograma 0
     [programa] Programa: en la línea 1. En Python, `t` es un texto, hecho de puntos de código, y `b` es una fila de bytes.
-      [programa/entrada] Con qué empieza: `t = 'a ñ€😀​́\*'`. Un texto escrito dentro del programa.
+      [programa/entrada] Con qué empieza: `t = 'a ñ€😀\u200b́*'`. Un texto escrito dentro del programa.
           alimenta → texto. Es el primer valor que tiene.
       [programa/linea-1] Línea 1: `b = t.encode('utf-8')`: es la que toca. Pasa cada punto del texto a sus bytes, uno detrás de otro.
           describe → texto. Lee los puntos de `t`.
@@ -43,14 +43,14 @@
           Bytes en UTF-8: 1
           Unidades en UTF-16: 1
     [bytes] Bytes `b`: ninguno. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-    [medidas] Cuánto mide `t`: 17, 9, 8, 8. Cuatro maneras de contarlo. Las cuatro son correctas y casi nunca coinciden.
-      [medidas/bytes] En bytes: 17. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C.
+    [medidas] Cuánto mide `t`: 17, 9, 8, 8. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
+      [medidas/bytes] En bytes: 17. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
       [medidas/unidades] En unidades de 16 bits: 9. Lo que contestan `length` en JavaScript y `length()` en Java, que cuentan los textos en UTF-16.
           describe → texto. Lo mide.
       [medidas/puntos] En puntos de código: 8. Lo que contesta `len` en Python.
           describe → texto. Lo mide.
-      [medidas/letras] En letras: 8 (a ·   · ñ · € · 😀 · ​ · ́ · \*). Lo que contaría una persona. Para saberlo hacen falta las tablas de Unicode, que dicen qué puntos se dibujan juntos.
+      [medidas/letras] En letras: 8 (a · ␣ · ñ · € · 😀 · U+200B · ́ · \*). Lo que contaría una persona. Para saberlo hacen falta las tablas de Unicode, que dicen qué puntos se dibujan juntos.
           describe → texto. Lo mide.
   1. Escribir «a»
      El signo «a» es U+0061. Cabe en 7 bits y se escribe en un byte, `61`, igual que en ASCII.
@@ -333,8 +333,8 @@
           Bytes en UTF-8: 4
           Unidades en UTF-16: 2
     [bytes] Bytes `b`: ninguno. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-    [medidas] Cuánto mide `t`: 8, 4, 3, 3. Cuatro maneras de contarlo. Las cuatro son correctas y casi nunca coinciden.
-      [medidas/bytes] En bytes: 8. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C.
+    [medidas] Cuánto mide `t`: 8, 4, 3, 3. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
+      [medidas/bytes] En bytes: 8. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
       [medidas/unidades] En unidades de 16 bits: 4. Lo que contestan `length` en JavaScript y `length()` en Java, que cuentan los textos en UTF-16.
           describe → texto. Lo mide.
@@ -456,8 +456,8 @@
           Bytes en UTF-8: 2
           Unidades en UTF-16: 1
     [bytes] Bytes `b`: ninguno. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-    [medidas] Cuánto mide `t`: 3, 2, 2, 2. Cuatro maneras de contarlo. Las cuatro son correctas y casi nunca coinciden.
-      [medidas/bytes] En bytes: 3. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C.
+    [medidas] Cuánto mide `t`: 3, 2, 2, 2. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
+      [medidas/bytes] En bytes: 3. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
       [medidas/unidades] En unidades de 16 bits: 2. Lo que contestan `length` en JavaScript y `length()` en Java, que cuentan los textos en UTF-16.
           describe → texto. Lo mide.
@@ -512,7 +512,7 @@
           Unidades en UTF-16: 1
       [bytes/byte-0] `b[0]`: `61`. En Latin-1, un byte es una letra: la que tiene ese mismo número en Unicode.
           alimenta → lector/trozo-1. De este byte sale ese trozo de lo leído.
-    [lector] Quien lee: en Latin-1, entre letra y letra. No tiene nada que comprobar, porque los 256 bytes son letras.
+    [lector] Quien lee: en Latin-1, entre letra y letra. No tiene nada que comprobar, porque en Latin-1 vale cualquier byte.
         describe → bytes. Los mira de izquierda a derecha.
         alimenta → texto. Al acabar, lo leído pasa a `t`.
       [lector/espera] Espera: cualquier byte. Todos valen.
@@ -538,8 +538,8 @@
           Bytes en UTF-8: 3
           Unidades en UTF-16: 1
     [bytes] Bytes `b`: ninguno. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-    [medidas] Cuánto mide `t`: 4, 2, 2, 2. Cuatro maneras de contarlo. Las cuatro son correctas y casi nunca coinciden.
-      [medidas/bytes] En bytes: 4. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C.
+    [medidas] Cuánto mide `t`: 4, 2, 2, 2. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
+      [medidas/bytes] En bytes: 4. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
       [medidas/unidades] En unidades de 16 bits: 2. Lo que contestan `length` en JavaScript y `length()` en Java, que cuentan los textos en UTF-16.
           describe → texto. Lo mide.
@@ -570,7 +570,7 @@
 ## medio par, que no se puede escribir
   Fotograma 0
     [programa] Programa: en la línea 1. En Python, `t` es un texto, hecho de puntos de código, y `b` es una fila de bytes.
-      [programa/entrada] Con qué empieza: `t = '�'`. Un texto escrito dentro del programa.
+      [programa/entrada] Con qué empieza: `t = '\ud83d'`. Un texto escrito dentro del programa.
           alimenta → texto. Es el primer valor que tiene.
       [programa/linea-1] Línea 1: `b = t.encode('utf-8')`: es la que toca. Pasa cada punto del texto a sus bytes, uno detrás de otro.
           describe → texto. Lee los puntos de `t`.
@@ -578,8 +578,8 @@
     [texto] Texto `t`: «�». Una fila de puntos de código. Cada uno es un número que Unicode da a un signo: una letra, un acento, un emoji.
       [texto/punto-1] Punto 1: U+D83D, que no existe. Es la mitad de un par de UTF-16. Sola no es ningún signo.
     [bytes] Bytes `b`: ninguno. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-    [medidas] Cuánto mide `t`: 0, 1, 1, 1. Cuatro maneras de contarlo. Las cuatro son correctas y casi nunca coinciden.
-      [medidas/bytes] En bytes: 0. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C.
+    [medidas] Cuánto mide `t`: 0, 1, 1, 1. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
+      [medidas/bytes] En bytes: 0. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
       [medidas/unidades] En unidades de 16 bits: 1. Lo que contestan `length` en JavaScript y `length()` en Java, que cuentan los textos en UTF-16.
           describe → texto. Lo mide.
@@ -619,8 +619,8 @@
           Bytes en UTF-8: 1
           Unidades en UTF-16: 1
     [bytes] Bytes `b`: ninguno. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-    [medidas] Cuánto mide `t`: 4, 3, 3, 3. Cuatro maneras de contarlo. Las cuatro son correctas y casi nunca coinciden.
-      [medidas/bytes] En bytes: 4. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C.
+    [medidas] Cuánto mide `t`: 4, 3, 3, 3. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
+      [medidas/bytes] En bytes: 4. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
       [medidas/unidades] En unidades de 16 bits: 3. Lo que contestan `length` en JavaScript y `length()` en Java, que cuentan los textos en UTF-16.
           describe → texto. Lo mide.
@@ -735,8 +735,8 @@
       [bytes/byte-3] `b[3]`: `B1` = `10·110001`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
         [bytes/byte-3/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-3/carga] Carga: `110001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-    [medidas] Cuánto mide `t`: 0, 0, 0, 0. Cuatro maneras de contarlo. Las cuatro son correctas y casi nunca coinciden.
-      [medidas/bytes] En bytes: 0. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C.
+    [medidas] Cuánto mide `t`: 0, 0, 0, 0. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
+      [medidas/bytes] En bytes: 0. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
       [medidas/unidades] En unidades de 16 bits: 0. Lo que contestan `length` en JavaScript y `length()` en Java, que cuentan los textos en UTF-16.
           describe → texto. Lo mide.
@@ -806,8 +806,8 @@
       [bytes/byte-5] `b[5]`: `B1` = `10·110001`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
         [bytes/byte-5/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-5/carga] Carga: `110001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-    [medidas] Cuánto mide `t`: 0, 0, 0, 0. Cuatro maneras de contarlo. Las cuatro son correctas y casi nunca coinciden.
-      [medidas/bytes] En bytes: 0. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C.
+    [medidas] Cuánto mide `t`: 0, 0, 0, 0. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
+      [medidas/bytes] En bytes: 0. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
       [medidas/unidades] En unidades de 16 bits: 0. Lo que contestan `length` en JavaScript y `length()` en Java, que cuentan los textos en UTF-16.
           describe → texto. Lo mide.
@@ -906,8 +906,8 @@
       [lector/espera] Espera: el primer byte de una letra. Valen los que empiezan por `0`, y de `C2` a `F4`. Los que empiezan por `10` no pueden abrir ninguna.
       [lector/trozo-3] Ilegible: `E2`. Tocaba un byte que empezara por `10` y ha llegado `C3`.
       [lector/trozo-4] Letra: U+00F1, «ñ». Sale de `C3 B1`.
-    [medidas] Cuánto mide `t`: 9, 4, 4, 4. Cuatro maneras de contarlo. Las cuatro son correctas y casi nunca coinciden.
-      [medidas/bytes] En bytes: 9. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C.
+    [medidas] Cuánto mide `t`: 9, 4, 4, 4. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
+      [medidas/bytes] En bytes: 9. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
       [medidas/unidades] En unidades de 16 bits: 4. Lo que contestan `length` en JavaScript y `length()` en Java, que cuentan los textos en UTF-16.
           describe → texto. Lo mide.
@@ -943,8 +943,8 @@
       [bytes/byte-5] `b[5]`: `90` = `10·010000`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
         [bytes/byte-5/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-5/carga] Carga: `010000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-    [medidas] Cuánto mide `t`: 0, 0, 0, 0. Cuatro maneras de contarlo. Las cuatro son correctas y casi nunca coinciden.
-      [medidas/bytes] En bytes: 0. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C.
+    [medidas] Cuánto mide `t`: 0, 0, 0, 0. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
+      [medidas/bytes] En bytes: 0. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
       [medidas/unidades] En unidades de 16 bits: 0. Lo que contestan `length` en JavaScript y `length()` en Java, que cuentan los textos en UTF-16.
           describe → texto. Lo mide.
@@ -1035,8 +1035,8 @@
       [bytes/byte-3] `b[3]`: `98` = `10·011000`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
         [bytes/byte-3/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-3/carga] Carga: `011000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-    [medidas] Cuánto mide `t`: 0, 0, 0, 0. Cuatro maneras de contarlo. Las cuatro son correctas y casi nunca coinciden.
-      [medidas/bytes] En bytes: 0. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C.
+    [medidas] Cuánto mide `t`: 0, 0, 0, 0. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
+      [medidas/bytes] En bytes: 0. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
       [medidas/unidades] En unidades de 16 bits: 0. Lo que contestan `length` en JavaScript y `length()` en Java, que cuentan los textos en UTF-16.
           describe → texto. Lo mide.
@@ -1108,8 +1108,8 @@
         alimenta → texto. Al acabar, lo leído pasa a `t`.
       [lector/espera] Espera: el primer byte de una letra. Valen los que empiezan por `0`, y de `C2` a `F4`. Los que empiezan por `10` no pueden abrir ninguna.
       [lector/trozo-2] Ilegible: `F0 9F 98`. Se han acabado los bytes con una letra a medias.
-    [medidas] Cuánto mide `t`: 4, 2, 2, 2. Cuatro maneras de contarlo. Las cuatro son correctas y casi nunca coinciden.
-      [medidas/bytes] En bytes: 4. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C.
+    [medidas] Cuánto mide `t`: 4, 2, 2, 2. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
+      [medidas/bytes] En bytes: 4. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
       [medidas/unidades] En unidades de 16 bits: 2. Lo que contestan `length` en JavaScript y `length()` en Java, que cuentan los textos en UTF-16.
           describe → texto. Lo mide.
@@ -1133,8 +1133,8 @@
       [bytes/byte-1] `b[1]`: `82` = `10·000010`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
         [bytes/byte-1/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-1/carga] Carga: `000010`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-    [medidas] Cuánto mide `t`: 0, 0, 0, 0. Cuatro maneras de contarlo. Las cuatro son correctas y casi nunca coinciden.
-      [medidas/bytes] En bytes: 0. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C.
+    [medidas] Cuánto mide `t`: 0, 0, 0, 0. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
+      [medidas/bytes] En bytes: 0. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
       [medidas/unidades] En unidades de 16 bits: 0. Lo que contestan `length` en JavaScript y `length()` en Java, que cuentan los textos en UTF-16.
           describe → texto. Lo mide.
@@ -1207,8 +1207,8 @@
       [bytes/byte-5] `b[5]`: `B1` = `10·110001`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
         [bytes/byte-5/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-5/carga] Carga: `110001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-    [medidas] Cuánto mide `t`: 0, 0, 0, 0. Cuatro maneras de contarlo. Las cuatro son correctas y casi nunca coinciden.
-      [medidas/bytes] En bytes: 0. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C.
+    [medidas] Cuánto mide `t`: 0, 0, 0, 0. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
+      [medidas/bytes] En bytes: 0. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
       [medidas/unidades] En unidades de 16 bits: 0. Lo que contestan `length` en JavaScript y `length()` en Java, que cuentan los textos en UTF-16.
           describe → texto. Lo mide.
@@ -1292,8 +1292,8 @@
       [bytes/byte-1] `b[1]`: `41` = `0·1000001`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-1/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-1/carga] Carga: `1000001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-    [medidas] Cuánto mide `t`: 0, 0, 0, 0. Cuatro maneras de contarlo. Las cuatro son correctas y casi nunca coinciden.
-      [medidas/bytes] En bytes: 0. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C.
+    [medidas] Cuánto mide `t`: 0, 0, 0, 0. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
+      [medidas/bytes] En bytes: 0. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
       [medidas/unidades] En unidades de 16 bits: 0. Lo que contestan `length` en JavaScript y `length()` en Java, que cuentan los textos en UTF-16.
           describe → texto. Lo mide.
@@ -1302,7 +1302,7 @@
       [medidas/letras] En letras: 0. Lo que contaría una persona. Para saberlo hacen falta las tablas de Unicode, que dicen qué puntos se dibujan juntos.
           describe → texto. Lo mide.
   1. Leer `F8`
-     `F8` empieza por `11111000`, así que abre una letra de 4 bytes. Trae ``. Faltan 3.
+     `F8` empieza por `1111`, así que abre una letra de 4 bytes. Trae `000`. Faltan 3.
   Fotograma 1
       [programa/linea-1] Línea 1: `t = leer_sin_mirar(b)`: 1 de 2 bytes. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
@@ -1314,7 +1314,7 @@
       [lector/lleva] Lleva: `000 ······ ······ ······`. Lo que ya ha llegado de la letra que está a medias. Es todo lo que recuerda entre un byte y el siguiente.
           describe → bytes/byte-0. La letra empezó en ese byte.
   2. Leer `41`
-     `41` sigue la letra y trae `1000001`. Faltan 2.
+     `41` sigue la letra y trae `000001`. Faltan 2.
   Fotograma 2
       [programa/linea-1] Línea 1: `t = leer_sin_mirar(b)`: 2 de 2 bytes. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
@@ -1361,8 +1361,8 @@
       [bytes/byte-3] `b[3]`: `BF` = `10·111111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
         [bytes/byte-3/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-3/carga] Carga: `111111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-    [medidas] Cuánto mide `t`: 0, 0, 0, 0. Cuatro maneras de contarlo. Las cuatro son correctas y casi nunca coinciden.
-      [medidas/bytes] En bytes: 0. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C.
+    [medidas] Cuánto mide `t`: 0, 0, 0, 0. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
+      [medidas/bytes] En bytes: 0. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
       [medidas/unidades] En unidades de 16 bits: 0. Lo que contestan `length` en JavaScript y `length()` en Java, que cuentan los textos en UTF-16.
           describe → texto. Lo mide.
@@ -1440,8 +1440,8 @@
       [bytes/byte-8] `b[8]`: `00` = `0·0000000`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-8/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-8/carga] Carga: `0000000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-    [medidas] Cuánto mide `t`: 0, 0, 0, 0. Cuatro maneras de contarlo. Las cuatro son correctas y casi nunca coinciden.
-      [medidas/bytes] En bytes: 0. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C.
+    [medidas] Cuánto mide `t`: 0, 0, 0, 0. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
+      [medidas/bytes] En bytes: 0. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
       [medidas/unidades] En unidades de 16 bits: 0. Lo que contestan `length` en JavaScript y `length()` en Java, que cuentan los textos en UTF-16.
           describe → texto. Lo mide.
@@ -1533,8 +1533,8 @@
       [bytes/byte-1] `b[1]`: `D8` = `110·11000`. Empieza por `110`: abre una letra de 2 bytes.
         [bytes/byte-1/marca] Marca: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-1/carga] Carga: `11000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-    [medidas] Cuánto mide `t`: 0, 0, 0, 0. Cuatro maneras de contarlo. Las cuatro son correctas y casi nunca coinciden.
-      [medidas/bytes] En bytes: 0. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C.
+    [medidas] Cuánto mide `t`: 0, 0, 0, 0. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
+      [medidas/bytes] En bytes: 0. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
       [medidas/unidades] En unidades de 16 bits: 0. Lo que contestan `length` en JavaScript y `length()` en Java, que cuentan los textos en UTF-16.
           describe → texto. Lo mide.
@@ -1588,8 +1588,8 @@
           alimenta → bytes. Quita bytes del principio de `b`.
     [texto] Texto `t`: un texto vacío. Una fila de puntos de código. Cada uno es un número que Unicode da a un signo: una letra, un acento, un emoji.
     [bytes] Bytes `b`: ninguno. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-    [medidas] Cuánto mide `t`: 0, 0, 0, 0. Cuatro maneras de contarlo. Las cuatro son correctas y casi nunca coinciden.
-      [medidas/bytes] En bytes: 0. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C.
+    [medidas] Cuánto mide `t`: 0, 0, 0, 0. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
+      [medidas/bytes] En bytes: 0. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
       [medidas/unidades] En unidades de 16 bits: 0. Lo que contestan `length` en JavaScript y `length()` en Java, que cuentan los textos en UTF-16.
           describe → texto. Lo mide.
@@ -1657,8 +1657,8 @@
           Bytes en UTF-8: 2
           Unidades en UTF-16: 1
     [bytes] Bytes `b`: ninguno. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-    [medidas] Cuánto mide `t`: 3, 2, 2, 1. Cuatro maneras de contarlo. Las cuatro son correctas y casi nunca coinciden.
-      [medidas/bytes] En bytes: 3. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C.
+    [medidas] Cuánto mide `t`: 3, 2, 2, 1. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
+      [medidas/bytes] En bytes: 3. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
       [medidas/unidades] En unidades de 16 bits: 2. Lo que contestan `length` en JavaScript y `length()` en Java, que cuentan los textos en UTF-16.
           describe → texto. Lo mide.
@@ -1688,8 +1688,8 @@
           Número: 233
           Bytes en UTF-8: 2
           Unidades en UTF-16: 1
-    [medidas] Cuánto mide `t`: 2, 1, 1, 1. Cuatro maneras de contarlo. Las cuatro son correctas y casi nunca coinciden.
-      [medidas/bytes] En bytes: 2. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C.
+    [medidas] Cuánto mide `t`: 2, 1, 1, 1. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
+      [medidas/bytes] En bytes: 2. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
       [medidas/unidades] En unidades de 16 bits: 1. Lo que contestan `length` en JavaScript y `length()` en Java, que cuentan los textos en UTF-16.
           describe → texto. Lo mide.
@@ -1723,7 +1723,7 @@
   4. Ejecutar `b = b[1:]`
      Se pierde el primer byte. Queda 1.
   5. Ejecutar `b = b[5:]`
-     Se pierde el primer byte. Quedan 0.
+     Se pierde el primer byte. No queda ninguno.
   Fotograma 5
     [programa] Programa: en la línea 6. En Python, `t` es un texto, hecho de puntos de código, y `b` es una fila de bytes.
       [programa/linea-4] Línea 4: `b = b[1:]`: hecha. Se queda con los bytes que hay a partir de ese sitio. No sabe dónde empieza cada letra.
@@ -1742,7 +1742,7 @@
      El signo «é» es U+00E9. Cabe en una unidad de 16 bits, `00E9`, y se guarda con el byte menos importante delante: `E9 00`.
      `b` tiene ya 2 bytes.
   7. Ejecutar `b = b[2:]`
-     Se pierden los 2 primeros bytes. Quedan 0.
+     Se pierden los 2 primeros bytes. No queda ninguno.
 ## un texto largo
   Fotograma 0
     [programa] Programa: en la línea 1. En Python, `t` es un texto, hecho de puntos de código, y `b` es una fila de bytes.
@@ -1884,8 +1884,8 @@
           Bytes en UTF-8: 1
           Unidades en UTF-16: 1
     [bytes] Bytes `b`: ninguno. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-    [medidas] Cuánto mide `t`: 32, 32, 32, 32. Cuatro maneras de contarlo. Las cuatro son correctas y casi nunca coinciden.
-      [medidas/bytes] En bytes: 32. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C.
+    [medidas] Cuánto mide `t`: 32, 32, 32, 32. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
+      [medidas/bytes] En bytes: 32. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
       [medidas/unidades] En unidades de 16 bits: 32. Lo que contestan `length` en JavaScript y `length()` en Java, que cuentan los textos en UTF-16.
           describe → texto. Lo mide.
@@ -2357,8 +2357,8 @@
           Bytes en UTF-8: 1
           Unidades en UTF-16: 1
     [bytes] Bytes `b`: ninguno. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-    [medidas] Cuánto mide `t`: 5, 4, 4, 4. Cuatro maneras de contarlo. Las cuatro son correctas y casi nunca coinciden.
-      [medidas/bytes] En bytes: 5. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C.
+    [medidas] Cuánto mide `t`: 5, 4, 4, 4. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
+      [medidas/bytes] En bytes: 5. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
       [medidas/unidades] En unidades de 16 bits: 4. Lo que contestan `length` en JavaScript y `length()` en Java, que cuentan los textos en UTF-16.
           describe → texto. Lo mide.

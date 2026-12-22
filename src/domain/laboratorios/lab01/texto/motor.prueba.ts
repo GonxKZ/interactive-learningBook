@@ -5,7 +5,7 @@ import type { AccionDeTexto, AlFallar, ConfiguracionDeTexto, EstadoDeTexto, Line
 import { mesaDeTexto } from './mesa.ts';
 import { motorDeTexto as motor } from './motor.ts';
 import { letrasDe, medir, puntosDe, textoDe } from './programa.ts';
-import { dibujarLetra, partir } from './textos.ts';
+import { dibujarLetra, enPython, escribirEntrada, partir } from './textos.ts';
 
 const PASO: AccionDeTexto = { tipo: 'paso' };
 const TERMINAR: AccionDeTexto = { tipo: 'terminar-linea' };
@@ -67,6 +67,21 @@ describe('medir un texto', () => {
 
   it('un punto que no existe se ve como un U+FFFD', () => {
     expect(textoDe([0x41, 0xd83d, 0x1f_ffff])).toBe('A\uFFFD\uFFFD');
+  });
+});
+
+describe('el texto entre comillas de Python', () => {
+  it('lo que se ve va tal cual, y lo demás, con su número', () => {
+    expect(enPython('año, 👍🏽 *[x]*')).toBe('año, 👍🏽 *[x]*');
+    expect(enPython('\n\r\t')).toBe(String.raw`\n\r\t`);
+    expect(enPython("d'\\")).toBe(String.raw`d\'\\`);
+    expect(enPython('\u0000\u007F\u00A0')).toBe(String.raw`\x00\x7f\xa0`);
+    expect(enPython('\u200B\uD83D\u{E0001}')).toBe(String.raw`\u200b\ud83d\U000e0001`);
+  });
+
+  it('un acento grave no cierra el código en el que va escrito', () => {
+    expect(escribirEntrada({ clase: 'texto', texto: '`' })).toBe(String.raw`t = '\x60'`);
+    expect(escribirEntrada({ clase: 'bytes', bytes: [0xc3, 0xb1] })).toBe("b = bytes.fromhex('C3 B1')");
   });
 });
 

@@ -121,9 +121,35 @@ export function escribirLinea(linea: Linea): string {
   }
 }
 
+const CON_BARRA: ReadonlyMap<string, string> = new Map([
+  ['\\', String.raw`\\`],
+  ["'", String.raw`\'`],
+  ['\n', String.raw`\n`],
+  ['\r', String.raw`\r`],
+  ['\t', String.raw`\t`],
+]);
+
+/**
+ * El texto tal como iría entre comillas en Python: lo que no se ve va con su número. El acento grave también,
+ * porque en el libro cierra el código.
+ */
+export function enPython(texto: string): string {
+  const escribir = (punto: number): string => {
+    const letra = String.fromCodePoint(punto);
+    const corto = CON_BARRA.get(letra);
+    if (corto !== undefined) return corto;
+    if (letra === ' ' || (existe(punto) && letra !== '`' && !NO_SE_VE.test(letra))) return letra;
+    if (punto < 0x100) return String.raw`\x${enHex(punto, 2).toLowerCase()}`;
+    return punto < 0x1_0000
+      ? String.raw`\u${enHex(punto, 4).toLowerCase()}`
+      : String.raw`\U${enHex(punto, 8).toLowerCase()}`;
+  };
+  return puntosDe(texto).map(escribir).join('');
+}
+
 export const escribirEntrada = (entrada: Entrada): string =>
   entrada.clase === 'texto'
-    ? `t = '${literal(entrada.texto)}'`
+    ? `t = '${enPython(entrada.texto)}'`
     : `b = bytes.fromhex('${bytesEscritos(entrada.bytes).replaceAll('`', '')}')`;
 
 /* Los bits de un byte ----------------------------------------------------------------------------- */
@@ -409,7 +435,7 @@ export function describir(accion: AccionDeTexto, estado: EstadoDeTexto): string 
     case 'poner-bytes':
       return accion.texto.trim() === ''
         ? 'Empezar sin ningún byte'
-        : `Empezar con los bytes \`${recortar(accion.texto)}\``;
+        : `Empezar con los bytes «${recortar(accion.texto)}»`;
     case 'cambiar-codificacion':
       return `En la línea ${accion.linea + 1}, usar ${NOMBRES_DE_CODIFICACION[accion.codificacion]}`;
     case 'cambiar-fallo':

@@ -310,7 +310,7 @@ function lector(estado: EstadoDeTexto): PiezaViva | null {
       ? `en ${NOMBRES_DE_CODIFICACION[leyendo.codificacion]}, con una letra a medias`
       : `en ${NOMBRES_DE_CODIFICACION[leyendo.codificacion]}, entre letra y letra`,
     leyendo.codificacion === 'latin-1'
-      ? 'No tiene nada que comprobar, porque los 256 bytes son letras.'
+      ? 'No tiene nada que comprobar, porque en Latin-1 vale cualquier byte.'
       : COMO_LEE[leyendo.alFallar],
     {
       partes: [
@@ -397,7 +397,10 @@ function examinarLector(estado: EstadoDeTexto, id: IdPieza): PiezaViva | null {
 /* Cuánto mide ------------------------------------------------------------------------------------- */
 
 const MEDIDAS = {
-  bytes: ['En bytes', 'Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C.'],
+  bytes: [
+    'En bytes',
+    'Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.',
+  ],
   unidades: [
     'En unidades de 16 bits',
     'Lo que contestan `length` en JavaScript y `length()` en Java, que cuentan los textos en UTF-16.',
@@ -418,7 +421,7 @@ function examinarMedidas({ texto }: EstadoDeTexto, id: IdPieza): PiezaViva | nul
       null,
       'Cuánto mide `t`',
       NOMBRES_DE_MEDIDA.map((cual) => medidas[cual]).join(', '),
-      'Cuatro maneras de contarlo. Las cuatro son correctas y casi nunca coinciden.',
+      'Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.',
       { partes: NOMBRES_DE_MEDIDA.map((cual) => `medidas/${cual}`) },
     );
   const cual = NOMBRES_DE_MEDIDA.find((una) => id === `medidas/${una}`);

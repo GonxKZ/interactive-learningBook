@@ -10,9 +10,9 @@ Empezar con «nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn…»
   Caben 32 puntos como mucho, y ese texto tiene 50.
 Empezar con «nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn»
   El programa empieza ahora con «nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn».
-Empezar con los bytes `(ninguno)`
-  El programa empieza ahora con los bytes ``.
-Empezar con los bytes `c3 b1`
+Empezar sin ningún byte
+  El programa empieza ahora sin ningún byte.
+Empezar con los bytes «c3 b1»
   El programa empieza ahora con los bytes `C3 B1`.
 En la línea 1, usar UTF-16
   La línea dice ahora `b = t.encode('utf-16-le')`. El programa vuelve a empezar.
@@ -28,5 +28,9 @@ En la línea 2, quitar 1 byte
   La línea dice ahora `b = b[1:]`. El programa vuelve a empezar.
 En la línea 2, quitar 2 bytes
   La línea dice ahora `b = b[2:]`. El programa vuelve a empezar.
+Ejecutar `b = b[1:]`
+  Se pierde el primer byte. Queda 1.
+Ejecutar `b = b[2:]`
+  Se pierden los 2 primeros bytes. No queda ninguno.
 Cambiar el bit 7 de `b[1]`
   El bit 7 de `b[1]` cambia, y el byte pasa a ser `31`.

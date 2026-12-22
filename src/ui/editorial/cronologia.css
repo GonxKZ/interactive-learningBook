@@ -236,7 +236,7 @@
     }
     /* Los hilos cruzarían el texto. De qué sale cada hito va escrito debajo de su nombre. */
     .ed-crono-hilos,
-    .ed-crono-clave-hilo {
+    .ed-crono-clave > .ed-crono-clave-hilo {
       display: none;
     }
   }

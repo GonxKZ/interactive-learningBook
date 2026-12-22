@@ -133,7 +133,7 @@ Y este trozo da un paso:
 
 <Codigo ejemplo="lo-indecidible/maquinas" archivo="maquinas.c" region="paso" />
 
-El `while` recorre la tabla hasta dar con la fila de este estado y este símbolo. Las tres líneas de debajo hacen lo que dice esa fila. En ninguna pone qué máquina es. Para ejecutar otra se le da otra tabla, y el programa no cambia ni una letra. Tiene un solo defecto como máquina universal, y es que su cinta se acaba. Son 110 millones de casillas.
+El `while` recorre la tabla hasta dar con la fila de este estado y este símbolo. Las tres líneas que siguen hacen lo que dice esa fila. En ninguna pone qué máquina es. Para ejecutar otra se le da otra tabla, y el programa no cambia ni una letra. Tiene un solo defecto como máquina universal, y es que su cinta se acaba. Son 110 millones de casillas.
 
 Los ordenadores que usas están hechos así. El procesador es la parte que no cambia, y los programas son datos que alguien le deja en la memoria. Cómo se llegó de la idea de 1936 a un aparato que la cumple lo cuenta <C id="programa-almacenado">La máquina que guarda sus propias instrucciones</C>. Un compilador también sale de aquí. Es un programa que recibe un programa y escribe otro.
 
@@ -168,9 +168,9 @@ En el primer capítulo se quedó sin contestar una pregunta. ¿Hay un método qu
 Lo primero que se le ocurre a uno es ejecutarlo y mirar. El programa de antes hace eso con cinco máquinas. Les deja dar unos cuantos pasos, y mientras tanto va guardando fotos de la configuración completa. Si una se repite, ya sabe que no se parará, igual que con la caja de partículas.
 
 <Predice id="cinco-estados" pregunta="Una de las cinco tiene solo cinco estados. Empieza con la cinta en blanco, lleva mil pasos y sigue en marcha sin haber repetido ninguna configuración. ¿Se parará?" ejemplo="lo-indecidible/maquinas" paso="gcc">
-  <Opcion salida="se para en 2000 pasos">Sí, le quedará poco</Opcion>
-  <Opcion salida="se para en 47176870 pasos">Sí, pero después de millones de pasos</Opcion>
-  <Opcion salida="cinco estados     no se para">No, con cinco estados ya tendría que haberse parado</Opcion>
+  <Opcion salida="se para en 2000 pasos">Sí, en unos miles de pasos</Opcion>
+  <Opcion salida="se para en 47176870 pasos">Sí, después de millones de pasos</Opcion>
+  <Opcion salida="cinco estados     no se para">No</Opcion>
   <Respuesta>
 
 Se para después de 47 176 870 pasos. Con mil de límite el programa dice «no lo sé», y hace bien.
@@ -225,7 +225,7 @@ A esta forma de razonar se la llama diagonal, y en una tabla se ve por qué. Pon
 
 Turing advirtió de que una demostración tan corta puede dejar al lector con la sensación de que «tiene que haber algo mal», y en su artículo dio otra más larga <F id="turing-1936-computable-numbers" en="§8, p. 246" />. Lo suyo no era exactamente pararse. Él preguntaba si una máquina seguiría escribiendo cifras para siempre. El argumento es el mismo.
 
-Si a ti también te ha quedado esa sensación, prueba con decisores que sí existen. Uno que ejecuta el programa mil pasos y, si no se ha parado, contesta que no. Otro que busca configuraciones repetidas. Elige el que quieras y el instrumento escribe su `contraria`, la ejecuta y te enseña dónde se equivoca.
+Si a ti también te ha quedado esa sensación, prueba con decisores que sí existen. Uno que ejecuta el programa mil pasos y, si no se ha parado, contesta que no. Otro que busca configuraciones repetidas. Elige el que quieras. Su `contraria` está escrita al lado, y al ponerla en marcha se ve dónde se equivoca.
 
 <Instrumento id="ins-diagonal-contra-un-decisor" escena="elige-decisor" />
 
@@ -269,13 +269,13 @@ int se_para(const char *programa, const char *entrada) {
 Como `se_para` no existe y `adaptar` sí, lo que no puede existir es `escribe_algo`. A esto se le llama hacer una <Define id="reduccion">reducción</Define>. Se convierte un problema que ya se sabe imposible en el que se quiere estudiar.
 
 <Predice id="hacia-donde" pregunta="Quieres demostrar que ningún programa puede decir si otro llamará alguna vez a la función `abrir_puerta`. Un amigo empieza así: «Con `se_para` puedo escribir ese programa». ¿Le sirve?">
-  <Opcion>Sí, porque `se_para` no existe, así que ese programa tampoco</Opcion>
-  <Opcion correcta>No, tiene que hacerlo al revés</Opcion>
+  <Opcion>Sí</Opcion>
+  <Opcion correcta>No</Opcion>
   <Opcion>Sí, si además demuestra que el programa que escribe es correcto</Opcion>
-  <Respuesta>Al revés. Lo suyo demuestra que tener `se_para` bastaría para tener el otro, y no que haga falta. Con `se_para` también se podría escribir un programa que sumara dos números, y sumar se puede. Tiene que dar por hecho que existe el de `abrir_puerta` y escribir con él `se_para`.</Respuesta>
+  <Respuesta>No, porque va al revés. Lo suyo demuestra que tener `se_para` bastaría para tener el otro, y no que haga falta. Con `se_para` también se podría escribir un programa que sumara dos números, y sumar se puede. Tiene que dar por hecho que existe el de `abrir_puerta` y escribir con él `se_para`.</Respuesta>
 </Predice>
 
-Es el error más corriente con las reducciones, y casi siempre viene de decir «el programa» cuando hay cuatro en la frase. Jeff Erickson les pide a sus alumnos que le pongan un nombre a cada uno y que no escriban nunca «el programa» ni «la entrada» a secas <F id="erickson-2018-undecidable" en="§7.9, p. 9" />.
+Es fácil liarse, porque en la frase hay cuatro programas y a todos se les acaba llamando «el programa». Jeff Erickson les pide a sus alumnos que le pongan un nombre a cada uno y que no escriban nunca «el programa» ni «la entrada» a secas <F id="erickson-2018-undecidable" en="§7.9, p. 9" />.
 
 Turing también redujo. Del problema de las cifras pasó a otro, si una máquina escribirá alguna vez un 0, y vio que tampoco tenía decisor <F id="turing-1936-computable-numbers" en="§8, p. 248" />. Después construyó, para cada máquina, un enunciado de lógica que se puede demostrar exactamente cuando esa máquina escribe algún 0 <F id="turing-1936-computable-numbers" en="§11, pp. 259 a 262" />. Un procedimiento para los enunciados sería también un procedimiento para las máquinas, y ese no existe. Así quedó contestada la pregunta de Hilbert.
 
@@ -288,8 +288,8 @@ Un problema es <Define id="decidible">decidible</Define> si hay un programa que 
 El de la parada no lo es, pero se queda a medio camino. Si un programa se para, basta con ejecutarlo para enterarse. Puede que haya que esperar 47 millones de pasos, pero el sí llega. Lo que no llega nunca es el no, porque un programa que sigue en marcha se ve igual que uno que está a punto de acabar. Los problemas así, con un programa que confirma todos los síes y no promete nada de los noes, se llaman semidecidibles.
 
 <Predice id="confirmar-los-noes" pregunta="¿Podría haber un programa que confirmara los noes, uno que terminara siempre que le dieran un programa que no se para, y que con los demás no prometiera nada?">
-  <Opcion>Sí, es el mismo problema visto desde el otro lado</Opcion>
-  <Opcion correcta>No, porque con él y con el que confirma los síes se haría un decisor</Opcion>
+  <Opcion>Sí</Opcion>
+  <Opcion correcta>No</Opcion>
   <Opcion>No se sabe</Opcion>
   <Respuesta>No puede haberlo. Pon en marcha los dos a la vez, un paso de uno y un paso del otro. El programa que estudias se para o no se para, así que uno de los dos acabará contestando. Eso sería un decisor de la parada.</Respuesta>
 </Predice>
@@ -334,7 +334,7 @@ Falta la pregunta del principio, si una función llega a usar una variable sin v
     return x;
 ```
 
-Esta función usa `x` sin valor exactamente cuando `P` se para. Un aviso que acertara siempre sería un decisor de la parada. El compilador que esperábamos en la primera página, el que avisa de `litros` y deja en paz a `abrigo` y acierta con todas las demás, no puede existir.
+Esta función usa `x` sin valor exactamente cuando `P` se para. Un aviso que acertara siempre sería un decisor de la parada. El compilador que esperábamos al principio del capítulo, el que avisa de `litros`, deja en paz a `abrigo` y acierta con todas las demás, no puede existir.
 
 ## Programas que leen programas
 
@@ -342,7 +342,7 @@ Esta función usa `x` sin valor exactamente cuando `P` se para. Un aviso que ace
 
 El <T id="compilador">compilador</T> lee un programa para traducirlo. Un analizador estático lo lee para decir algo de lo que hará al ejecutarse, sin ejecutarlo. A ese trabajo se le llama <Define id="analisis-estatico">análisis estático</Define>, y muchos avisos del compilador salen de analizadores pequeños que lleva dentro.
 
-A los dos les pedimos algo que casi no se dice, que acaben. Nadie usaría un compilador que con algunos programas no terminara nunca. Pero un analizador que siempre acaba y que contesta sí o no a una pregunta de las de Rice se equivocará con algún programa. Eso ya está demostrado. Lo que queda por elegir es hacia qué lado se equivoca.
+A los dos les pedimos algo que se suele dar por sabido, que acaben. Pero un analizador que siempre acaba y que contesta sí o no a una pregunta de las de Rice se equivocará con algún programa. Eso ya está demostrado. Lo que queda por elegir es hacia qué lado se equivoca.
 
 Mira lo que le ha pasado a Clang con `abrigo`. El aviso se comporta como si dibujara la función con flechas, igual que una máquina de estados, y en cada `if` abriera dos caminos, uno por si la condición se cumple y otro por si no. Con dos `if` salen cuatro:
 
@@ -370,22 +370,24 @@ Los errores que puede cometer un analizador tienen nombre, el mismo que en un an
 
 Un analizador puede jurar que nunca caerá en uno de los dos errores, si acepta caer en el otro.
 
-Si cuenta todos los caminos del dibujo, también los imposibles, no se le escapa ninguno de los reales. Aproxima por exceso. Avisará de sobra, pero su silencio vale mucho. Cuando calla, en ese programa no hay ningún fallo de los que busca.
+Si cuenta todos los caminos del dibujo, también los imposibles, y ante una llamada que no entiende supone lo peor, no se le escapa ninguno de los reales. Aproxima por exceso. Avisará de sobra, pero su silencio vale mucho. Cuando calla, en ese programa no hay ningún fallo de los que busca.
 
 Si solo habla cuando está seguro, aproxima por defecto. Entonces lo que vale es el aviso, porque cada uno es un fallo de verdad. Su silencio no dice nada.
 
-Casi ninguno es puro. El aviso de Clang avisa de más con las variables sueltas y no mira qué casillas de un array tienen valor, así que con `litros` calla. El manual de GCC reconoce las dos cosas del suyo, `-Wmaybe-uninitialized`. Avisa cuando no consigue demostrar que un camino malo no se recorre, y a la vez «se sabe que no avisa en muchas situaciones (falsos negativos)». Hasta trae un ejemplo, un `switch` que da valor a `x` cuando `y` es 1, 2 o 3. Si `y` siempre vale uno de los tres no hay ningún problema, dice, «pero GCC no lo sabe» <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.9, `-Wmaybe-uninitialized`, pp. 130 y 131" />.
+Los avisos de Clang y de GCC mezclan las dos cosas. El de Clang avisa de más con las variables sueltas y no mira qué casillas de un array tienen valor, así que con `litros` calla. El manual de GCC lo reconoce del suyo, `-Wmaybe-uninitialized`. Avisa cuando no consigue demostrar que un camino malo no se recorre, y a la vez «se sabe que no avisa en muchas situaciones (falsos negativos)». Hasta trae un ejemplo, un `switch` que da valor a `x` cuando `y` es 1, 2 o 3. Si `y` siempre vale uno de los tres no hay ningún problema, dice, «pero GCC no lo sabe» <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.9, `-Wmaybe-uninitialized`, pp. 130 y 131" />.
 
-Con el instrumento puedes ponerte en su lugar. Hay doce funciones pequeñas y se sabe cuáles fallan, porque se han ejecutado con todas las entradas posibles. Elige cómo decide el analizador y mira cuántos falsos positivos y cuántos falsos negativos le salen.
+Ahora te toca a ti. Van a ser doce funciones pequeñas como `litros` y `abrigo`. Cada una se ha ejecutado con todas las entradas que admite, así que se sabe cuáles fallan.
 
-<Instrumento id="ins-analizador-por-exceso-o-por-defecto" escena="elige-la-politica" />
-
-<Predice id="doce-de-doce" pregunta="¿Puede haber un analizador que acierte con esas doce funciones, sin un falso positivo ni un falso negativo?">
-  <Opcion>No, lo prohíbe el teorema de Rice</Opcion>
+<Predice id="doce-de-doce" pregunta="¿Puede haber un analizador que acierte con las doce, sin un falso positivo ni un falso negativo?">
+  <Opcion>No</Opcion>
   <Opcion correcta>Sí</Opcion>
   <Opcion>Solo si las ejecuta</Opcion>
-  <Respuesta>Claro que puede. Basta con uno que lleve apuntadas las doce respuestas. El teorema habla de acertar con todos los programas que se puedan escribir, que son infinitos. Con una lista fija siempre se puede, y por eso acertar en una batería de pruebas no demuestra que un analizador sea perfecto.</Respuesta>
+  <Respuesta>Sí, y el teorema de Rice no lo impide. Basta con uno que lleve apuntadas las doce respuestas. El teorema habla de acertar con todos los programas que se puedan escribir, que son infinitos. Con una lista fija siempre se puede, y por eso acertar en una batería de pruebas no demuestra que un analizador sea perfecto.</Respuesta>
 </Predice>
+
+Elige cómo decide el tuyo y mira cuántos errores comete de cada clase. Cuando avise de una función buena, busca el camino del dibujo que le ha engañado. Cuando calle ante una mala, busca la entrada con la que falla.
+
+<Instrumento id="ins-analizador-por-exceso-o-por-defecto" escena="elige-la-politica" />
 
 ## Quién elige qué
 
@@ -462,7 +464,7 @@ O se le pueden poner solo bucles que sepan, antes de empezar, cuántas vueltas v
 
 Decide tú antes de seguir. ¿Qué te importa más, que se pueda escribir cualquier regla o que ninguna pueda congelar la caja?
 
-En este libro hemos elegido lo segundo. L no tendrá bucles sin tope ni recursión, y cualquier regla que se pueda escribir en él acabará. Es otra vez lo que hizo Java con los arrays. En lugar de averiguar si un programa cumple algo, se quitan del lenguaje los que podrían no cumplirlo. Si habías elegido lo primero no te equivocabas. Es lo que eligen casi todos los lenguajes que usas, porque están hechos para escribir de todo.
+En este libro hemos elegido lo segundo. L no tendrá bucles sin tope ni recursión, y cualquier regla que se pueda escribir en él acabará. Es otra vez lo que hizo Java con los arrays. En lugar de averiguar si un programa cumple algo, se quitan del lenguaje los que podrían no cumplirlo. Si habías elegido lo primero no te equivocabas. Es lo que eligen C, Java y Rust, que están hechos para escribir de todo.
 
 Que una regla acabe no quiere decir que acabe pronto, y ya lo viste con las restas. Cuatro bucles de mil vueltas, uno dentro de otro, son un billón de vueltas. Así que L llevará además un presupuesto de pasos, y la regla que lo gaste se detendrá con un aviso.
 
@@ -494,7 +496,7 @@ La empresa tiene salidas. Puede rechazar cualquier programa en cuyo texto aparez
 
 <Ejercicio id="enganar-al-decisor" titulo="Engaña al decisor de los mil pasos" tipo="instrumento">
 
-El decisor de esta escena ejecuta tu programa mil pasos y, si no se ha parado, contesta que no se para. Escribe un programa que lo engañe sin preguntarle nada, o sea, sin usar la contraria. Después sube el límite a cien mil y vuelve a engañarlo.
+Este decisor ejecuta tu programa mil pasos y, si no se ha parado, contesta que no se para. Escribe un programa que lo engañe sin preguntarle nada, o sea, sin usar la contraria. Después sube el límite a cien mil y vuelve a engañarlo.
 
 <Instrumento id="ins-diagonal-contra-un-decisor" escena="mil-pasos" />
 

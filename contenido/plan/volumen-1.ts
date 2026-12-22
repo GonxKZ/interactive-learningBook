@@ -355,8 +355,7 @@ const leerUnPrograma = planificar({
 const loIndecidible = planificar({
   id: 'lo-indecidible',
   titulo: 'Lo que ninguna máquina puede decidir',
-  pregunta:
-    '¿Por qué el compilador me avisa de una variable que «puede» usarse sin valor cuando no es así, y calla ante otra que sí lee basura?',
+  pregunta: '¿Puede un compilador avisarme siempre que use una variable sin valor, y solo entonces?',
   promesa:
     'Sabrás explicar qué es una máquina de Turing, por qué ningún programa puede decidir si otro termina y por qué, según el teorema de Rice, cualquier analizador que siempre acaba tiene que avisar de más o callar de más.',
   bloques: ['A'],

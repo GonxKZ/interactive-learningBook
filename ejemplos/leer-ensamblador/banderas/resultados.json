@@ -1,0 +1,33 @@
+{
+  "id": "leer-ensamblador/banderas",
+  "huella": "5550cb029ae2d4bb3db4cd8dab5f8a634fee21a366c88cd829d75c870511c974",
+  "huellas": {
+    "manifiesto": "c408ca60286fe231b6f8e7740955104242c6d576e8f1940bf151b8371788e0a8",
+    "archivos": [
+      {
+        "nombre": "comparar.s",
+        "huella": "e9a98741812bd4fe789e562fa66e613630f53435abc56bfb58d78a8522ad33c5"
+      },
+      {
+        "nombre": "banderas.c",
+        "huella": "188d0bd07c0eda6d7a433983fea65a83980e195864e5dd5546bcc48d2143124e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:38:51.174Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra banderas.c comparar.s -Wa,--noexecstack -o banderas && ./banderas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                   5 con 5   ZF=1 SF=0 OF=0 CF=0\n                   7 con 3   ZF=0 SF=0 OF=0 CF=0\n                   3 con 7   ZF=0 SF=1 OF=0 CF=1\n                  -1 con 1   ZF=0 SF=1 OF=0 CF=0\n-9223372036854775808 con 1   ZF=0 SF=0 OF=1 CF=0\n",
+      "errores": ""
+    }
+  ]
+}

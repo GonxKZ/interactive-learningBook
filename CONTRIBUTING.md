@@ -48,7 +48,7 @@ La autoría es única: no se admiten tráileres `Co-Authored-By` ni firmas de he
 
 ### Órdenes que todavía no funcionan
 
-Varias partes del proyecto se escriben a la vez en ramas distintas. Para que no choquen al tocar `package.json`, sus órdenes y sus dependencias se declararon al principio. Hasta que se fusione la rama de cada una, estas terminan con un error porque su archivo no existe: `servir`, `visual`, `rendimiento`, `instantanea`, `contenido:comprobar`, `ejemplos`, `ejecuciones`, `rayosx`, `mediciones`, `evidencia:comprobar` y `fuentes`.
+Varias partes del proyecto se escriben a la vez en ramas distintas. Para que no choquen al tocar `package.json`, sus órdenes y sus dependencias se declararon al principio. Hasta que se fusione la rama de cada una, estas terminan con un error porque su archivo no existe: `servir`, `visual`, `rendimiento`, `instantanea`, `ejemplos`, `ejecuciones`, `rayosx`, `mediciones`, `evidencia:comprobar` y `fuentes`.
 
 ### Dos clases de prueba
 
@@ -56,6 +56,8 @@ Varias partes del proyecto se escriben a la vez en ramas distintas. Para que no 
 - `*.propiedades.ts` fija **leyes** que deben cumplirse para cualquier entrada que genere fast-check: «liberar todo lo reservado deja el montículo como estaba», «dos traducciones de la misma página dan el mismo marco».
 
 Un motor de simulación sin propiedades está a medio probar. Los ejemplos comprueban lo que se nos ocurrió y las propiedades encuentran lo que no.
+
+En un PR, las propiedades de todo el proyecto usan la misma semilla que en los demás, para que un fallo antiguo no frene un cambio que no lo toca. En `main` los casos son nuevos en cada pasada. Las que el PR añade o cambia se prueban además con mil casos nuevos. Antes de subir una, haz lo mismo: `CASOS=1000 pnpm pruebas ruta/del/archivo.propiedades.ts`.
 
 ## Rigor del contenido
 

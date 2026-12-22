@@ -1,5 +1,5 @@
 /** Los números de una fórmula, escritos como en el libro: coma decimal, los millares separados y sin ruido. */
-import { conMillares } from '#dominio/texto/millares.ts';
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 
 const SUPERINDICES = ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹'];
 
@@ -14,7 +14,7 @@ function conDecimales(numero: number, decimales: number): string {
   const [entera = '', parte = ''] = Math.abs(numero).toFixed(decimales).split('.');
   const resto = parte.replace(/0+$/u, '');
   const signo = numero < 0 && (Number(entera) !== 0 || resto !== '') ? '−' : '';
-  return `${signo}${conMillares(entera)}${resto === '' ? '' : `,${resto}`}`;
+  return `${signo}${numeroEscrito(BigInt(entera))}${resto === '' ? '' : `,${resto}`}`;
 }
 
 /**

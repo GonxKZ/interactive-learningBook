@@ -2661,7 +2661,7 @@ const asignadorPorDentro = planificar({
     {
       id: 'dlmalloc-y-glibc',
       compromiso:
-        'Recorrer las piezas del asignador de glibc, que deriva de ptmalloc y este de dlmalloc: contenedores por tamaño, el trozo superior, varias arenas para los hilos y las listas que no fusionan al liberar (los fastbins de `mallopt` y la caché por hilo que nombra el mensaje «double free detected in tcache 2»), por las que un bloque liberado puede seguir ocupando memoria.',
+        'Recorrer las piezas del asignador de glibc, que deriva de ptmalloc y este de dlmalloc: contenedores por tamaño, el trozo superior, varias arenas para los hilos y la caché por hilo, que no fusiona al liberar y a la que nombra el mensaje «double free detected in tcache 2». Decir que los fastbins de `mallopt` ya no están en glibc 2.43.',
     },
     {
       id: 'brk-o-mmap',
@@ -2671,12 +2671,12 @@ const asignadorPorDentro = planificar({
     {
       id: 'viaje-de-un-malloc',
       compromiso:
-        'Seguir un `malloc` entero, desde la llamada hasta el marco que pone el núcleo del sistema operativo en el primer acceso, y comprobar con `strace` y `getrusage` que un millón de `malloc` y `free` le cuestan dos llamadas al sistema (una para preguntar dónde acaba el montón y otra para ampliarlo) y unas decenas de fallos de página.',
+        'Seguir un `malloc` entero, desde la llamada hasta el marco que pone el núcleo del sistema operativo en el primer acceso, y comprobar con `strace` y `getrusage` que un millón de `malloc` y `free` le cuestan dos llamadas al sistema (una para preguntar dónde acaba el montón y otra para ampliarlo) y muy pocos fallos de página, porque se reutiliza el mismo bloque.',
     },
     {
       id: 'free-y-el-sistema',
       compromiso:
-        'Refutar el mito 7 con sus tres casos: un bloque servido con `mmap` vuelve al sistema operativo en el acto con `munmap`. Uno pequeño se queda en las listas del asignador, y solo cuando el hueco libre de la cima del montón pasa de `M_TRIM_THRESHOLD` lo recorta el propio `free` con `brk`. Y un solo bloque vivo en la cima, como el de un `fopen`, retiene todo lo de debajo, que únicamente sale con `malloc_trim`.',
+        'Refutar el mito 7 con sus tres casos: un bloque servido con `mmap` vuelve al sistema operativo en el acto con `munmap`. Uno pequeño se queda en las listas del asignador, y solo cuando el hueco libre de la cima del montón pasa de `M_TRIM_THRESHOLD` lo recorta el propio `free` con `brk`. Y un solo bloque ocupado en la cima retiene todo lo de debajo, que únicamente sale con `malloc_trim`. Puede ser uno que nadie ha pedido a propósito, como el de un `fopen` o las tablas de la propia caché por hilo.',
     },
     {
       id: 'soltar-paginas-tambien-cuesta',

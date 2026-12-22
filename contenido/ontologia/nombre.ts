@@ -49,6 +49,6 @@ export default definirTermino({
   vecinos: [],
   citas: [
     { recurso: '07-spec-2023-wg21-cpp23-n4950', lugar: '§6.1, párr. 3 a 5' },
-    { recurso: '07-spec-2024-wg14-c23-n3220', lugar: '§6.2.1, párr. 1' },
+    { recurso: '04-especificacion-2024-wg14-c23-n3220', lugar: '§6.2.1, párr. 1' },
   ],
 });

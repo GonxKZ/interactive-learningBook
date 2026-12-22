@@ -29,7 +29,11 @@ interface Hallazgo {
   readonly valor: ts.Expression | null;
 }
 
-export function crearLocalizador(fuente: string): Localizador {
+/**
+ * Sitúa caminos dentro del valor que exporta un archivo: el de `export default` o, si se pide, el de una
+ * constante con nombre.
+ */
+export function crearLocalizador(fuente: string, exportacion: string | null = null): Localizador {
   const archivo = ts.createSourceFile('modulo.ts', fuente, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
   const constantes = new Map<string, ts.Expression>();
   let exportado: ts.Expression | null = null;
@@ -42,8 +46,9 @@ export function crearLocalizador(fuente: string): Localizador {
       exportado = sentencia.expression;
     }
   }
-  if (exportado === null) return NINGUNO;
-  const inicio = exportado;
+  const raiz = exportacion === null ? exportado : (constantes.get(exportacion) ?? null);
+  if (raiz === null) return NINGUNO;
+  const inicio = raiz;
 
   /** Quita lo que no cambia el valor: paréntesis, tipos, nombres de constantes y envoltorios. */
   const desenvolver = (expresion: ts.Expression): ts.Expression => {
@@ -131,8 +136,12 @@ export function crearLocalizador(fuente: string): Localizador {
   };
 }
 
-export function ubicarCamino(fuente: string, camino: readonly PropertyKey[]): number | null {
-  return crearLocalizador(fuente)(camino);
+export function ubicarCamino(
+  fuente: string,
+  camino: readonly PropertyKey[],
+  exportacion: string | null = null,
+): number | null {
+  return crearLocalizador(fuente, exportacion)(camino);
 }
 
 /**

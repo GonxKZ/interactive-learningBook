@@ -1,0 +1,25 @@
+{
+  "id": "rx-codigo-en-cualquier-direccion",
+  "titulo": "Una dirección que se sabe al enlazar y otra que no",
+  "archivo": "contador.c",
+  "capas": [
+    { "id": "pie", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c23 -O2 -fpie" },
+    { "id": "fija", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c23 -O2 -fno-pie" },
+    { "id": "bytes-pie", "genera": "codigo-maquina", "compilador": "gcc", "opciones": "-std=c23 -O2 -fpie" },
+    { "id": "bytes-fija", "genera": "codigo-maquina", "compilador": "gcc", "opciones": "-std=c23 -O2 -fno-pie" }
+  ],
+  "notas": [
+    {
+      "capa": "pie",
+      "de": "return &contador;",
+      "contiene": "lea",
+      "texto": "Calcula la dirección sumando a rip la distancia hasta contador. La distancia es la misma esté donde esté el programa."
+    },
+    {
+      "capa": "fija",
+      "de": "return &contador;",
+      "contiene": "mov",
+      "texto": "Escribe la dirección como una constante de 32 bits dentro de la propia instrucción. Solo vale si el programa se carga donde dijo el enlazador."
+    }
+  ]
+}

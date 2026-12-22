@@ -303,7 +303,7 @@ La sección tiene que durar lo que dura el dato compartido y ni una línea más.
 
 <Nota titulo="Una puerta que se cierra a medias">
 
-`PRIMASK` deja fuera a todas las que tienen una prioridad que se pueda cambiar. El Cortex-M4 tiene otro registro, `BASEPRI`, al que se le da un nivel, y solo deja fuera a las que tienen ese número o uno mayor. Con un 0, que es como empieza, no deja fuera a ninguna <F id="arm-2010-cortex-m4-dgug" en="p. 2-9" />. FreeRTOS cierra así cuando el chip lo permite. Richard Barry pone el ejemplo de un motor, cuyo control puede seguir interrumpiendo mientras el sistema arregla sus listas, siempre que ese manejador no llame a ninguna función de FreeRTOS <F id="barry-2024-mastering-freertos" en="§7.8, p. 195" />.
+`PRIMASK` deja fuera a todas las que tienen una prioridad que se pueda cambiar. El Cortex-M4 tiene otro registro, `BASEPRI`, al que se le da un nivel, y solo deja fuera a las que tienen ese número o uno mayor. Con un 0, que es como empieza, no deja fuera a ninguna <F id="arm-2010-cortex-m4-dgug" en="p. 2-9" />. FreeRTOS cierra así cuando el chip lo permite. Richard Barry pone el ejemplo de un motor, cuyo control puede seguir interrumpiendo mientras el sistema arregla sus listas, siempre que ese manejador no llame a ninguna función de FreeRTOS <F id="barry-2024-mastering-freertos" en="§7.8, p. 196" />.
 
 </Nota>
 
@@ -584,7 +584,7 @@ Si la letra llega con la puerta cerrada, se queda pendiente. `wfi` no se duerme 
 
 <Salida ejemplo="interrupciones/en-cortex-m4" paso="dormir-protegido" />
 
-El fallo más común es abrir antes de dormir, porque da miedo dormirse con las interrupciones cerradas. Entre `cpsie i` y `wfi` vuelve a haber un hueco, y es el mismo.
+Es fácil abrir antes de dormir, porque da miedo dormirse con las interrupciones cerradas. Entre `cpsie i` y `wfi` vuelve a haber un hueco, y es el mismo.
 
 </Solucion>
 

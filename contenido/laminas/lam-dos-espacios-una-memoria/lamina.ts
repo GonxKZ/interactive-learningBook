@@ -23,10 +23,24 @@ interface Proceso {
   readonly id: 'padre' | 'hijo';
   readonly otro: 'padre' | 'hijo';
   readonly valor: string;
+  /** Qué deja hacer su línea de `x` y por qué. */
+  readonly permisos: string;
 }
 
-const PADRE: Proceso = { id: 'padre', otro: 'hijo', valor: '1' };
-const HIJO: Proceso = { id: 'hijo', otro: 'padre', valor: '2' };
+const PADRE: Proceso = {
+  id: 'padre',
+  otro: 'hijo',
+  valor: '1',
+  permisos:
+    'Aquí pone `r--`. El programa puede escribir en su `x`, y su línea todavía no lo permite. Al hacer `fork`, Linux quitó el permiso de escribir en las dos tablas. Se lo devolverá al padre la primera vez que lo intente.',
+};
+const HIJO: Proceso = {
+  id: 'hijo',
+  otro: 'padre',
+  valor: '2',
+  permisos:
+    'Aquí pone `rw-`. Después de `fork` tampoco dejaba escribir. El permiso llegó con la copia, cuando el hijo puso el 2.',
+};
 
 const espacio = ({ id, otro, valor }: Proceso): readonly Pieza[] => [
   {
@@ -130,7 +144,7 @@ const espacio = ({ id, otro, valor }: Proceso): readonly Pieza[] => [
   },
 ];
 
-const tabla = ({ id, valor }: Proceso): readonly Pieza[] => [
+const tabla = ({ id, valor, permisos }: Proceso): readonly Pieza[] => [
   {
     id: `tabla-${id}`,
     padre: null,
@@ -190,7 +204,8 @@ const tabla = ({ id, valor }: Proceso): readonly Pieza[] => [
     categoria: 'implementacion',
     queEs: 'Unos bits que dicen si la página se puede escribir, ejecutar y tocar en modo usuario.',
     porQue: 'La MMU pasa por la línea en cada acceso, así que comprobarlos ahí no obliga a leer nada más.',
-    detalle: ['En esta página se puede leer y escribir, y no se puede ejecutar.'],
+    detalle: [permisos],
+    capitulo: 'fallos-de-pagina',
   },
   {
     id: `tabla-${id}/linea-vacia`,
@@ -483,7 +498,7 @@ const lamina: Lamina = {
   omite: [
     'Las tablas se dibujan como listas seguidas. En la memoria son un árbol, que tiene su propia lámina en el capítulo siguiente.',
     'No están la TLB ni las cachés, que evitan leer la tabla y la RAM en cada acceso.',
-    'Solo se dibujan unas pocas páginas. El programa tiene unos cientos, y el espacio, 34 000 millones.',
+    'Solo se dibujan unas pocas páginas. El programa tiene unos cientos, y el espacio, 34 000 millones.',
     'Los marcos van sin número, porque Linux no se lo enseña a un programa sin privilegios.',
   ],
   fuentes: [CONCEPTOS, PAGINACION, MAPA, PAGEMAP],

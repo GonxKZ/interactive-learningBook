@@ -1,0 +1,33 @@
+{
+  "id": "del-archivo-al-proceso/ceros",
+  "titulo": "Medio millón de partículas a cero no ocupan sitio en el disco",
+  "archivos": [
+    "ceros.c",
+    "una.c"
+  ],
+  "pasos": [
+    {
+      "id": "tamanos",
+      "titulo": "Compilar los dos y medir los archivos",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 ceros.c -o ceros && gcc -std=c23 -Wall -Wextra -O0 una.c -o una && stat -c '%-6n %8s bytes' ceros una",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ceros +1\\d{4} bytes$"
+        }
+      }
+    },
+    {
+      "id": "segmento",
+      "titulo": "El segmento de datos de cada uno",
+      "orden": "for f in ceros una; do echo $f; readelf -lW $f | grep -E 'Type|LOAD.*RW'; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0x3d0b50"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

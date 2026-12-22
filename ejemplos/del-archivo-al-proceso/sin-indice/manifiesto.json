@@ -1,0 +1,39 @@
+{
+  "id": "del-archivo-al-proceso/sin-indice",
+  "titulo": "Borrar uno de los dos índices de un ejecutable",
+  "archivos": [
+    "hola.c"
+  ],
+  "pasos": [
+    {
+      "id": "secciones",
+      "titulo": "Decir que hay cero secciones (bytes 60 y 61)",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 hola.c -o hola && printf '\\0\\0' | dd of=hola bs=1 seek=60 conv=notrunc status=none && ./hola",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola"
+        }
+      }
+    },
+    {
+      "id": "segmentos",
+      "titulo": "Decir que hay cero segmentos (bytes 56 y 57)",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 hola.c -o hola && printf '\\0\\0' | dd of=hola bs=1 seek=56 conv=notrunc status=none && ./hola",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 126
+      }
+    },
+    {
+      "id": "enlazar",
+      "titulo": "Decir que un archivo objeto no tiene secciones, y enlazarlo",
+      "orden": "gcc -std=c23 -c hola.c -o hola.o && printf '\\0\\0' | dd of=hola.o bs=1 seek=60 conv=notrunc status=none && gcc hola.o -o hola",
+      "espera": {
+        "clase": "no-enlaza",
+        "diagnostico": "hola.o"
+      }
+    }
+  ],
+  "determinista": true
+}

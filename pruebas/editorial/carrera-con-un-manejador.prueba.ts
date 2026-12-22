@@ -1,0 +1,245 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import lamina from '#contenido/laminas/lam-carrera-con-un-manejador/lamina.ts';
+import {
+  avisar,
+  entrar,
+  HISTORIAS,
+  INICIAL,
+  INSTRUCCIONES,
+  montaje,
+  salir,
+  seCuela,
+  seguir,
+  sumarEnElManejador,
+} from '#contenido/laminas/lam-carrera-con-un-manejador/montaje.ts';
+import type { EstadoDeLaCarrera } from '#contenido/laminas/lam-carrera-con-un-manejador/montaje.ts';
+import { camaraDe, proyectar } from '#dominio/montaje/camara.ts';
+import type { Solido, V3 } from '#dominio/montaje/montaje.ts';
+import { esquemaDeResultado } from '#infra/evidencia/esquemas.ts';
+
+const solido = (estado: EstadoDeLaCarrera, id: string): Solido | undefined =>
+  montaje(estado).solidos.find((uno) => uno.id === id);
+const nombres = (estado: EstadoDeLaCarrera): readonly string[] => montaje(estado).solidos.map(({ id }) => id);
+const rotulos = (estado: EstadoDeLaCarrera, id: string): readonly string[] =>
+  solido(estado, id)?.impresos?.map(({ texto }) => texto) ?? [];
+const historia = (id: string): readonly EstadoDeLaCarrera[] => HISTORIAS[id] ?? [];
+const TODOS = [INICIAL, ...Object.values(HISTORIAS).flat()];
+
+/** Ejecuta `cuantas` instrucciones, deja que entre el manejador y sigue hasta el final. */
+const conElAvisoTras = (cuantas: number, inicial = INICIAL): EstadoDeLaCarrera => {
+  let estado = inicial;
+  for (let i = 0; i < cuantas; i += 1) estado = seguir(estado);
+  estado = salir(sumarEnElManejador(entrar(avisar(estado))));
+  for (let i = cuantas; i < INSTRUCCIONES.length; i += 1) estado = seguir(estado);
+  return estado;
+};
+
+describe('las reglas', () => {
+  it('dan el mismo total que la traza de `contar.c`, caiga donde caiga el aviso', () => {
+    const { pasos } = esquemaDeResultado.parse(
+      JSON.parse(readFileSync('ejemplos/interrupciones/en-cortex-m4/resultados.json', 'utf8')),
+    );
+    const traza = pasos.find(({ id }) => id === 'en-cada-hueco')?.salida ?? '';
+    const totalSiCaeAntesDe = (instruccion: string): number =>
+      Number(new RegExp(String.raw`^${instruccion}\b.* 0 +(\d)`, 'mu').exec(traza)?.[1]);
+    expect(INSTRUCCIONES.map((_, i) => conElAvisoTras(i).total.length)).toEqual(
+      INSTRUCCIONES.map(totalSiCaeAntesDe),
+    );
+    expect(conElAvisoTras(INSTRUCCIONES.length).total).toHaveLength(totalSiCaeAntesDe('bx'));
+  });
+
+  it('se pierde la suma del manejador, y solo cuando cae en el hueco', () => {
+    for (let i = 0; i <= INSTRUCCIONES.length; i += 1) {
+      let estado = INICIAL;
+      for (let hechas = 0; hechas < i; hechas += 1) estado = seguir(estado);
+      expect(conElAvisoTras(i).total.includes('manejador')).toBe(!seCuela(estado));
+      expect(conElAvisoTras(i).total.includes('programa')).toBe(true);
+    }
+  });
+
+  it('con PRIMASK a 1 el manejador no entra, y con el manejador dentro el programa no sigue', () => {
+    const cerrada = avisar({ ...INICIAL, primask: 1 });
+    expect(entrar(cerrada)).toBe(cerrada);
+    const dentro = entrar(avisar(INICIAL));
+    expect(seguir(dentro)).toBe(dentro);
+  });
+
+  it('sin aviso no entra nadie, y fuera de su sitio el manejador ni suma ni sale', () => {
+    expect(entrar(INICIAL)).toBe(INICIAL);
+    expect(sumarEnElManejador(INICIAL)).toBe(INICIAL);
+    expect(salir(INICIAL)).toBe(INICIAL);
+  });
+
+  it('el manejador pisa R0, y al salir vuelve el que había', () => {
+    const leido = seguir({ ...INICIAL, total: ['manejador'] });
+    const dentro = sumarEnElManejador(entrar(avisar(leido)));
+    expect(dentro.r0).toBe('direccion');
+    expect(salir(dentro).r0).toEqual(['manejador']);
+  });
+});
+
+describe('los recorridos', () => {
+  it('tienen un estado por paso de la lámina', () => {
+    expect(
+      Object.fromEntries(Object.entries(HISTORIAS).map(([id, estados]) => [id, estados.length])),
+    ).toEqual(Object.fromEntries(lamina.recorridos.map(({ id, pasos }) => [id, pasos.length])));
+  });
+
+  /** Lo que se lee en el dibujo: memoria, R0, R2, la copia de la pila y si el manejador está dentro. */
+  const seLee = (estado: EstadoDeLaCarrera): string =>
+    [
+      ...(['total', 'r0', 'r2'] as const).map((id) => rotulos(estado, id).join(' ')),
+      ...rotulos(estado, 'r0-guardada').map((texto) => `guarda ${texto}`),
+    ].join(', ');
+
+  it('«Entra después de leer» acaba en 1 con dos sumas hechas', () => {
+    expect(historia('en-medio').map(seLee)).toEqual([
+      'total 0, R0 0, R2',
+      'total 0, R0 0, R2, guarda R0 = 0',
+      'total 1, R0 0x20000000, R2, guarda R0 = 0',
+      'total 1, R0 0x20000000, R2, guarda R0 = 0',
+      'total 1, R0 0, R2',
+      'total 1, R0 0, R2 1',
+      'total 1, R0 0, R2 1',
+    ]);
+    expect(historia('en-medio').at(-1)?.total).toEqual(['programa']);
+  });
+
+  it('«Entra antes de leer» acaba en 2', () => {
+    expect(historia('antes').map(seLee)).toEqual([
+      'total 1, R0 0x20000000, R2, guarda R0',
+      'total 1, R0 1, R2',
+      'total 1, R0 1, R2 2',
+      'total 2, R0 0, R2 2',
+    ]);
+  });
+
+  it('«Con la puerta cerrada» el manejador espera, y acaba en 2', () => {
+    expect(historia('puerta-cerrada').map(seLee)).toEqual([
+      'total 0, R0, R2',
+      'total 0, R0 0, R2',
+      'total 0, R0 0, R2',
+      'total 1, R0 0, R2 1',
+      'total 1, R0 0, R2 1',
+      'total 2, R0 0x20000000, R2 1, guarda R0 = 0',
+    ]);
+    expect(historia('puerta-cerrada').map(({ pendiente }) => pendiente)).toEqual([
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+    ]);
+  });
+
+  it('el hueco se enciende entre leer y escribir, y no con la puerta cerrada', () => {
+    const encendido = (id: string) => historia(id).map((estado) => (solido(estado, 'hueco')?.luz ?? 0) > 0);
+    expect(encendido('en-medio')).toEqual([false, true, true, true, true, true, false]);
+    expect(encendido('antes')).toEqual([false, false, true, false]);
+    expect(encendido('puerta-cerrada')).toEqual(Array.from({ length: 6 }, () => false));
+  });
+});
+
+/** Lo que ocupa en x, sin apartar. */
+const enX = (uno: Solido | undefined): readonly [number, number] =>
+  uno !== undefined && 'mide' in uno
+    ? [uno.en[0] - uno.mide[0] / 2, uno.en[0] + uno.mide[0] / 2]
+    : [Number.NaN, Number.NaN];
+
+/** Las esquinas de todo lo que tiene medidas, contando las copias, con la lámina abierta o cerrada. */
+function esquinas(
+  estado: EstadoDeLaCarrera,
+  abierta: boolean,
+): readonly { readonly id: string; readonly donde: V3 }[] {
+  const ceroUno = [0, 1];
+  return montaje(estado).solidos.flatMap((uno) => {
+    if (!('mide' in uno)) return [];
+    const { id, en, mide, aparte = [0, 0, 0], copias } = uno;
+    const { cuantas, paso } = copias ?? { cuantas: [1, 1, 1], paso: [0, 0, 0] };
+    const lado = (eje: 0 | 1 | 2, extremo: number, base: number) =>
+      en[eje] +
+      (abierta ? aparte[eje] : 0) +
+      (extremo - base) * mide[eje] +
+      extremo * (cuantas[eje] - 1) * paso[eje];
+    return ceroUno.flatMap((x) =>
+      ceroUno.flatMap((y) =>
+        ceroUno.map((z) => ({ id, donde: [lado(0, x, 0.5), lado(1, y, 0), lado(2, z, 0.5)] as const })),
+      ),
+    );
+  });
+}
+
+describe('el montaje', () => {
+  it('no repite nombres, y cada pieza de la lámina tiene su sólido', () => {
+    for (const estado of TODOS) expect(new Set(nombres(estado)).size).toBe(nombres(estado).length);
+    const dibujadas = new Set(TODOS.flatMap((estado) => montaje(estado).solidos.map(({ pieza }) => pieza)));
+    dibujadas.delete(undefined);
+    expect([...dibujadas].sort()).toEqual(lamina.piezas.map(({ id }) => id).sort());
+  });
+
+  it('en cada paso está dibujada la pieza de la que se habla', () => {
+    for (const { id, pasos } of lamina.recorridos)
+      for (const [i, { pieza }] of pasos.entries()) {
+        const estado = historia(id)[i] ?? INICIAL;
+        expect(montaje(estado).solidos.some((uno) => uno.pieza === pieza)).toBe(true);
+      }
+  });
+
+  it('el manejador cae entre dos instrucciones sin pisar ninguna', () => {
+    for (let hechas = 0; hechas <= INSTRUCCIONES.length; hechas += 1) {
+      let estado = INICIAL;
+      for (let i = 0; i < hechas; i += 1) estado = seguir(estado);
+      const dentro = entrar(avisar(estado));
+      const puestas = [
+        ...INSTRUCCIONES.slice(0, hechas).map((una) => `instruccion-${una}`),
+        'hoja-del-manejador',
+        ...INSTRUCCIONES.slice(hechas).map((una) => `instruccion-${una}`),
+      ].map((id) => enX(solido(dentro, id)));
+      for (const [i, [desde]] of puestas.entries())
+        if (i > 0) expect(desde).toBeGreaterThan(puestas[i - 1]?.[1] ?? Infinity);
+      const tira = enX(solido(dentro, 'tira'));
+      expect(puestas[0]?.[0]).toBeGreaterThan(tira[0]);
+      expect(puestas.at(-1)?.[1]).toBeLessThan(tira[1]);
+    }
+  });
+
+  it('las sumas del programa son redondas y las del manejador, cuadradas', () => {
+    const fin = historia('antes').at(-1) ?? INICIAL;
+    expect(['total-0-manejador', 'total-1-programa'].map((id) => solido(fin, id)?.forma)).toEqual([
+      'caja',
+      'cilindro',
+    ]);
+  });
+
+  it('un hilo se abre con las dos cosas que une', () => {
+    for (const estado of TODOS)
+      for (const uno of montaje(estado).solidos.filter(({ forma }) => forma === 'hilo'))
+        for (const id of ['total', 'r0', 'r2', 'del-manejador-str'])
+          expect([uno.aparte, uno.turno]).toEqual([solido(estado, id)?.aparte, solido(estado, id)?.turno]);
+  });
+
+  it('la puerta es más alta cerrada', () => {
+    const alto = (primask: 0 | 1) => {
+      const puerta = solido({ ...INICIAL, primask }, 'puerta');
+      return puerta !== undefined && 'mide' in puerta ? puerta.mide[1] : Number.NaN;
+    };
+    expect(alto(1)).toBeGreaterThan(alto(0));
+  });
+
+  it('cabe entero en 4 × 3, cerrado y abierto, en todos los pasos', () => {
+    const fuera = TODOS.flatMap((estado) => {
+      const camara = camaraDe(montaje(estado).pose, { ancho: 4, alto: 3 });
+      return [false, true].flatMap((abierta) =>
+        esquinas(estado, abierta).flatMap(({ id, donde }) => {
+          const { x, y } = proyectar(camara, donde);
+          return Math.min(x, y) < 0.03 || Math.max(x, y) > 0.97
+            ? [`${id} en ${x.toFixed(2)}, ${y.toFixed(2)}`]
+            : [];
+        }),
+      );
+    });
+    expect(fuera).toEqual([]);
+  });
+});

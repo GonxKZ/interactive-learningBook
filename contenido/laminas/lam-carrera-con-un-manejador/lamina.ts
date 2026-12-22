@@ -9,7 +9,10 @@ const lamina: Lamina = {
   pregunta: '¿Adónde va la suma del manejador cuando desaparece?',
   omite: [
     'Las instrucciones son las que genera Clang 21 con `-O2` para este programa. Otro compilador puede usar otros registros o poner otras en medio.',
+    'Del programa faltan las dos instrucciones que ponen en R1 la dirección de `total`, y la de volver. R1 tampoco se dibuja.',
+    'Con la puerta cerrada, Clang genera otras instrucciones y usa otros registros. Aquí se cuenta con las mismas.',
     'De las ocho palabras que se apilan solo se ve R0, que es la que importa aquí.',
+    'Las fichas que lleva cada número dicen quién hizo cada suma. En la memoria y en los registros solo hay un número. El sitio y el tamaño de cada cosa también son ilustración.',
     'Se dibuja una suma. En el programa del principio hay doscientos millones, y cada una tiene el mismo hueco.',
   ],
   fuentes: [

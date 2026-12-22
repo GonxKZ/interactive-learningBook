@@ -542,7 +542,6 @@ test.describe('con el dedo, en un teléfono', () => {
     expect(await hayDesborde(page)).toBe(false);
 
     // Al tocar otra cosa, la nota se va.
-    await page.locator('[data-ficha] h3').tap();
     await page.getByRole('combobox', { name: 'Buscar por pregunta del libro' }).tap();
     await expect(nota).toBeHidden();
     expect(sesion.errores).toEqual([]);

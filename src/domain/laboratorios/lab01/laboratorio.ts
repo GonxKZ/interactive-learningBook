@@ -4,7 +4,7 @@ const portada: Laboratorio = {
   id: 'lab01',
   titulo: 'Los mismos bits, muchos significados',
   resumen: 'En la memoria solo hay bits, y lo que valen depende de quién los lee.',
-  mesas: ['enteros'],
+  mesas: ['enteros', 'coma-flotante'],
 };
 
 export default portada;

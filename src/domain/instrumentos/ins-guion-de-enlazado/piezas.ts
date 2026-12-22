@@ -1,66 +1,19 @@
-/** Lo que se puede señalar: el guion y sus nombres, las dos memorias con sus secciones, y las variables. */
-import type { Cifra } from '#dominio/anatomia/anatomia.ts';
+/**
+ * Lo que se puede señalar: los archivos y sus secciones, el guion y sus nombres, las dos memorias, el procesador y
+ * las variables.
+ */
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { haCambiado } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor.ts';
-import { enFlash, enSram, FLASH, seGraba, simboloDe, SRAM, variables } from './arranque.ts';
+import { enFlash, FLASH, simboloDe, SRAM, variables } from './arranque.ts';
 import type { Particula } from './arranque.ts';
+import { deLaFlash, deLaSram, enOtroSitio, memoriaDe, seccionEn, sitioDe } from './colocadas.ts';
+import type { ConId } from './colocadas.ts';
 import type { SeccionColocada, Simbolo } from './enlace.ts';
 import type { Estado } from './estado.ts';
-
-export const enHexadecimal = (numero: number): string =>
-  `0x${numero.toString(16).toUpperCase().padStart(8, '0')}`;
-
-/** «1 byte», «32 bytes». */
-export const bytes = (cuantos: number): string => (cuantos === 1 ? '1 byte' : `${cuantos} bytes`);
-
-/** Un nombre del guion como id de pieza. Dos nombres pueden quedar iguales, y entonces se numeran. */
-function idsDe(prefijo: string, nombres: readonly string[]): readonly IdPieza[] {
-  const vistos = new Map<string, number>();
-  return nombres.map((nombre) => {
-    const base =
-      nombre
-        .toLowerCase()
-        .replaceAll(/[^a-z\d]+/gu, '-')
-        .replaceAll(/^-|-$/gu, '') || 'sin-letras';
-    const veces = (vistos.get(base) ?? 0) + 1;
-    vistos.set(base, veces);
-    return `${prefijo}/${veces === 1 ? base : `${base}-${veces}`}`;
-  });
-}
-
-interface ConId {
-  readonly id: IdPieza;
-  readonly seccion: SeccionColocada;
-}
-
-/** Las secciones que ya ha colocado el enlazador. Las vacías no llegan al ejecutable. */
-function colocadas({ enlace, fase }: Estado): readonly SeccionColocada[] {
-  const todas = (enlace?.secciones ?? []).filter(({ tamano }) => tamano > 0);
-  return fase.tipo === 'colocando' ? todas.slice(0, fase.hechas) : todas;
-}
-
-const con = (prefijo: string, secciones: readonly SeccionColocada[]): readonly ConId[] => {
-  const ids = idsDe(
-    prefijo,
-    secciones.map(({ nombre }) => nombre),
-  );
-  return secciones.flatMap((seccion, i) => {
-    const id = ids[i];
-    return id === undefined ? [] : [{ id, seccion }];
-  });
-};
-const deLaFlash = (estado: Estado): readonly ConId[] => con('flash', colocadas(estado).filter(seGraba));
-const deLaSram = (estado: Estado): readonly ConId[] =>
-  con(
-    'sram',
-    colocadas(estado).filter(({ vma }) => enSram(vma)),
-  );
-const enOtroSitio = (estado: Estado): readonly ConId[] =>
-  con(
-    'fuera',
-    colocadas(estado).filter((una) => !seGraba(una) && !enSram(una.vma)),
-  );
+import { leerGuion } from './guion.ts';
+import { bytes, enHexadecimal, idsDe, medida } from './rotulos.ts';
+import { estaEncendido, objetosVivos, trozosDe, trozosEn, trozoVivo } from './trozos.ts';
 
 const QUE_ES: Readonly<Record<string, string>> = {
   '.vectores': 'La tabla de vectores. El procesador lee sus dos primeras palabras al salir del reinicio.',
@@ -71,17 +24,11 @@ const QUE_ES: Readonly<Record<string, string>> = {
 };
 const OTRA = 'Una sección con un nombre que has elegido tú. Lleva lo que diga su línea del guion.';
 
-const medida = (nombre: string, valor: string): Cifra => ({
-  nombre,
-  valor,
-  categoria: 'observacion',
-  matiz: 'con este guion',
-});
-
 function seccionViva(
   { id, seccion }: ConId,
   padre: IdPieza,
   direccion: number,
+  partes: readonly IdPieza[],
   relaciones: readonly RelacionViva[],
 ): PiezaViva {
   const { nombre, vma, lma, tamano, entradas } = seccion;
@@ -99,7 +46,7 @@ function seccionViva(
       medida('LMA', enHexadecimal(lma)),
       medida('Viene de', archivos.length === 0 ? 'ningún archivo' : archivos.join(', ')),
     ],
-    partes: [],
+    partes,
     relaciones,
   };
 }
@@ -112,39 +59,50 @@ function seCopiaEn(estado: Estado, seccion: SeccionColocada): readonly RelacionV
   return [{ tipo: 'alimenta', hacia: destino.id, explicacion }];
 }
 
+/** Al salir del reinicio, el procesador lee dos palabras de donde empieza la flash. */
+function laLeeElProcesador({ registros }: Estado, seccion: SeccionColocada): readonly RelacionViva[] {
+  if (registros === null || seccion.lma !== FLASH.desde) return [];
+  const explicacion = 'De aquí ha leído dónde empieza la pila y a qué función saltar.';
+  return [{ tipo: 'alimenta', hacia: 'procesador', explicacion }];
+}
+
 const numero = (valor: number | null): string => (valor === null ? 'ruido' : `${valor}`);
 const particula = ({ x, v }: Particula): string =>
   x === null && v === null ? 'ruido' : `casilla ${numero(x)}, sentido ${numero(v)}`;
 
-const CON_CORRIENTE: readonly Estado['fase']['tipo'][] = [
-  'grabado',
-  'leida',
-  'copiada',
-  'borrada',
-  'en-marcha',
-  'perdido',
-];
-
 const VARIABLES = ['caja', 'pasos', 'huella'] as const;
 const PARTICULAS = [0, 1, 2, 3].map((i): IdPieza => `caja/${i}`);
 
+/** La sección en la que vive una variable. Si no está dibujada en su sitio, vale la copia que lleva sus bytes. */
+function dondeVive(estado: Estado, direccion: number): IdPieza {
+  const aqui = seccionEn(estado, direccion);
+  if (aqui !== null) return aqui.id;
+  const suya = [...deLaFlash(estado), ...enOtroSitio(estado)].find(
+    ({ seccion: { vma, tamano } }) => direccion >= vma && direccion < vma + tamano,
+  );
+  return suya?.id ?? memoriaDe(direccion) ?? 'sram';
+}
+
 /** Las variables, desde que hay corriente. Antes de eso, la SRAM no tiene nada que enseñar. */
 function variablesVivas(estado: Estado): readonly PiezaViva[] {
-  const { enlace, fase, escrito, final } = estado;
-  if (enlace === null || !CON_CORRIENTE.includes(fase.tipo)) return [];
+  const { enlace, escrito, final } = estado;
+  if (enlace === null || !estaEncendido(estado)) return [];
   const { caja, pasos } = final ?? variables(enlace, escrito);
-  const donde = (nombre: string): readonly Cifra[] => [
-    medida('Está en', enHexadecimal(simboloDe(enlace, nombre) ?? 0)),
-  ];
+  const donde = (nombre: string): Pick<PiezaViva, 'padre' | 'cifras'> => {
+    const direccion = simboloDe(enlace, nombre) ?? 0;
+    return {
+      padre: dondeVive(estado, direccion),
+      cifras: [medida('Está en', enHexadecimal(direccion))],
+    };
+  };
   const conocidas = caja.filter(({ x, v }) => x !== null && v !== null).length;
   return [
     {
       id: 'caja',
-      padre: 'sram',
       nombre: 'La variable `caja`',
       valor: conocidas === caja.length ? caja.map(({ x }) => numero(x)).join(', ') : 'ruido',
       explicacion: 'Las cuatro partículas. `main` espera encontrarlas en las casillas 0, 3, 7 y 9.',
-      cifras: donde('caja'),
+      ...donde('caja'),
       partes: PARTICULAS,
       relaciones: [],
     },
@@ -159,21 +117,19 @@ function variablesVivas(estado: Estado): readonly PiezaViva[] {
     })),
     {
       id: 'pasos',
-      padre: 'sram',
       nombre: 'La variable `pasos`',
       valor: numero(pasos),
       explicacion: 'Cuántos pasos lleva dados `main`. Tiene que empezar en 0.',
-      cifras: donde('pasos'),
+      ...donde('pasos'),
       partes: [],
       relaciones: [],
     },
     {
       id: 'huella',
-      padre: 'sram',
       nombre: 'La variable `huella`',
       valor: huella(estado),
       explicacion: 'Lo que deja el programa al acabar. Con la caja bien puesta y diez pasos, 0x3bd5f.',
-      cifras: donde('huella'),
+      ...donde('huella'),
       partes: [],
       relaciones: [],
     },
@@ -205,6 +161,38 @@ const ordenados = ({ enlace, fase }: Estado): readonly Simbolo[] =>
     ? []
     : enlace.simbolos.toSorted((uno, otro) => uno.valor - otro.valor || (uno.nombre < otro.nombre ? -1 : 1));
 
+/** Los nombres que se crean dentro de cada sección, según el texto del guion. */
+function nombresDeCadaSeccion({ configuracion }: Estado): ReadonlyMap<string, string> {
+  const guion = leerGuion(configuracion.guion);
+  if ('clase' in guion) return new Map();
+  return new Map(
+    guion.ordenes.flatMap((orden) =>
+      orden.tipo === 'salida'
+        ? orden.dentro.flatMap((una) => (una.tipo === 'asignar' ? [[una.nombre, orden.nombre] as const] : []))
+        : [],
+    ),
+  );
+}
+
+/**
+ * Adónde señala un nombre. El que marca el final de una sección vale la dirección de la siguiente, pero es de la
+ * suya.
+ */
+function aQueSenala(estado: Estado, { valor }: Simbolo, suya: string | undefined): readonly RelacionViva[] {
+  const propia = [...deLaSram(estado), ...deLaFlash(estado), ...enOtroSitio(estado)].find(
+    (una) =>
+      una.seccion.nombre === suya && valor >= sitioDe(una) && valor <= sitioDe(una) + una.seccion.tamano,
+  );
+  const seccion = propia ?? seccionEn(estado, valor);
+  if (seccion !== null) {
+    const explicacion = 'Es una dirección de esta sección.';
+    return [{ tipo: 'apunta', hacia: seccion.id, explicacion }];
+  }
+  const memoria = memoriaDe(valor);
+  const explicacion = 'Es una dirección de esta memoria, y ahí no hay ninguna sección.';
+  return memoria === null ? [] : [{ tipo: 'apunta', hacia: memoria, explicacion }];
+}
+
 function guionYNombres(estado: Estado): readonly PiezaViva[] {
   const nombres = ordenados(estado);
   const ids = idsDe(
@@ -212,6 +200,7 @@ function guionYNombres(estado: Estado): readonly PiezaViva[] {
     nombres.map(({ nombre }) => nombre),
   );
   const lineas = estado.configuracion.guion.split('\n').length;
+  const duenas = nombresDeCadaSeccion(estado);
   return [
     {
       id: 'guion',
@@ -228,7 +217,8 @@ function guionYNombres(estado: Estado): readonly PiezaViva[] {
       partes: ids,
       relaciones: [],
     },
-    ...nombres.flatMap(({ nombre, valor }, i): readonly PiezaViva[] => {
+    ...nombres.flatMap((simbolo, i): readonly PiezaViva[] => {
+      const { nombre, valor } = simbolo;
       const id = ids[i];
       if (id === undefined) return [];
       const explicacion = 'Un nombre y una dirección. No ocupa memoria en el chip.';
@@ -240,7 +230,7 @@ function guionYNombres(estado: Estado): readonly PiezaViva[] {
           valor: enHexadecimal(valor),
           explicacion,
           partes: [],
-          relaciones: [],
+          relaciones: aQueSenala(estado, simbolo, duenas.get(nombre)),
         },
       ];
     }),
@@ -255,7 +245,12 @@ function memorias(estado: Estado): readonly PiezaViva[] {
   const sram = deLaSram(estado);
   const fuera = enOtroSitio(estado);
   const vivas = variablesVivas(estado);
-  const deSram = VARIABLES.filter((id) => vivas.some((pieza) => pieza.id === id));
+  const trozos = trozosDe(estado);
+  /** Lo que hay dentro de una sección o suelto en una memoria. */
+  const dentroDe = (id: IdPieza): readonly IdPieza[] => [
+    ...trozosEn(trozos, id).map((trozo) => trozo.id),
+    ...VARIABLES.filter((variable) => vivas.some((pieza) => pieza.id === variable && pieza.padre === id)),
+  ];
   const otroSitio: PiezaViva = {
     id: 'fuera',
     padre: null,
@@ -280,10 +275,15 @@ function memorias(estado: Estado): readonly PiezaViva[] {
         { nombre: 'Mide', valor: '128 KiB', categoria: 'implementacion' },
       ],
       cita: { recurso: 'brown-2016-discovering-stm32', lugar: 'cap. 2, p. 36' },
-      partes: flash.map(({ id }) => id),
+      partes: [...flash.map(({ id }) => id), ...dentroDe('flash')],
       relaciones: [],
     },
-    ...flash.map((una) => seccionViva(una, 'flash', una.seccion.lma, seCopiaEn(estado, una.seccion))),
+    ...flash.map((una) =>
+      seccionViva(una, 'flash', una.seccion.lma, dentroDe(una.id), [
+        ...seCopiaEn(estado, una.seccion),
+        ...laLeeElProcesador(estado, una.seccion),
+      ]),
+    ),
     {
       id: 'sram',
       padre: null,
@@ -296,20 +296,27 @@ function memorias(estado: Estado): readonly PiezaViva[] {
         { nombre: 'Mide', valor: '8 KiB', categoria: 'implementacion' },
       ],
       cita: { recurso: 'brown-2016-discovering-stm32', lugar: 'cap. 2, p. 36' },
-      partes: [...sram.map(({ id }) => id), ...deSram],
+      partes: [...sram.map(({ id }) => id), ...dentroDe('sram')],
       relaciones: [],
     },
-    ...sram.map((una) => seccionViva(una, 'sram', una.seccion.vma, [])),
+    ...sram.map((una) => seccionViva(una, 'sram', una.seccion.vma, dentroDe(una.id), [])),
     ...vivas,
     ...(fuera.length === 0 ? [] : [otroSitio]),
     ...fuera.map((una) =>
-      seccionViva(una, 'fuera', enFlash(una.seccion.vma) ? una.seccion.lma : una.seccion.vma, []),
+      seccionViva(
+        una,
+        'fuera',
+        enFlash(una.seccion.vma) ? una.seccion.lma : una.seccion.vma,
+        dentroDe(una.id),
+        [],
+      ),
     ),
+    ...trozos.map(trozoVivo),
   ];
 }
 
-function procesador({ fase, registros }: Estado): PiezaViva {
-  const encendido = CON_CORRIENTE.includes(fase.tipo);
+function procesador(estado: Estado): PiezaViva {
+  const { fase, registros } = estado;
   return {
     id: 'procesador',
     padre: null,
@@ -321,7 +328,7 @@ function procesador({ fase, registros }: Estado): PiezaViva {
           ? 'dando vueltas en `main`'
           : registros !== null
             ? 'ejecuta `arrancar`'
-            : encendido
+            : estaEncendido(estado)
               ? 'recién encendido'
               : 'apagado',
     explicacion:
@@ -345,7 +352,12 @@ const anatomias = new WeakMap<Estado, ReadonlyMap<IdPieza, PiezaViva>>();
 function anatomiaDe(estado: Estado): ReadonlyMap<IdPieza, PiezaViva> {
   const hecha = anatomias.get(estado);
   if (hecha !== undefined) return hecha;
-  const piezas = [...guionYNombres(estado), ...memorias(estado), procesador(estado)];
+  const piezas = [
+    ...objetosVivos(estado, trozosDe(estado)),
+    ...guionYNombres(estado),
+    ...memorias(estado),
+    procesador(estado),
+  ];
   const nueva = new Map(piezas.map((pieza) => [pieza.id, pieza]));
   anatomias.set(estado, nueva);
   return nueva;

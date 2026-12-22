@@ -132,8 +132,14 @@
   }
   .ec-valor {
     grid-column: 3;
-    font-family: var(--letra-codigo);
     font-size: 0.875rem;
+    line-height: 1.25;
+  }
+  .ec .ec-resultado {
+    align-items: baseline;
+  }
+  .ec-resultado > * {
+    grid-row: 1;
   }
   /* La tira: papel con la curva dibujada y una señal que se corre por ella. */
   .ec-regla {
@@ -203,16 +209,13 @@
   .ec-caso {
     break-inside: avoid;
   }
-  .ec-caso ol {
-    font-family: var(--letra-codigo);
-  }
 
   /* El nombre de la tira está escrito junto a la fórmula. Si allí no cabe, o no hay JavaScript, va aquí. */
   .ec-nombre,
   .ec-regla {
     grid-column: 2;
   }
-  .ec-viva.ec-con-nombres .ec-tira .ec-nombre,
+  .ec-viva .ec-tira:not([data-suelto]) .ec-nombre,
   .ec:not(.ec-viva) .ec-regla {
     display: none;
   }
@@ -266,7 +269,7 @@
     .ec-viva .ec-regla {
       display: none;
     }
-    .ec-viva.ec-con-nombres .ec-tira .ec-nombre {
+    .ec-viva .ec-tira:not([data-suelto]) .ec-nombre {
       display: inline;
     }
   }

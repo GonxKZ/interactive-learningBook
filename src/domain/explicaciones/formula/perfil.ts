@@ -79,7 +79,11 @@ export function perfilesDe(
 }
 
 export function escalaDe(perfiles: readonly Perfil[]): Escala {
-  const todos = perfiles.flatMap(({ resultados }) => resultados.filter(Number.isFinite));
+  // De las curvas que no se dibujan no hay nada que comparar.
+  const dibujados = perfiles.filter(({ seDibuja }) => seDibuja);
+  const todos = (dibujados.length > 0 ? dibujados : perfiles).flatMap(({ resultados }) =>
+    resultados.filter(Number.isFinite),
+  );
   const tamanos = todos.map(Math.abs).filter((tamano) => tamano > 0);
   const mayor = tamanos.reduce((uno, otro) => Math.max(uno, otro), 0);
   if (mayor === 0) return { minimo: 0, maximo: 1, desde: null };

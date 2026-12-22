@@ -4,6 +4,7 @@ import { direccionDe } from '#aplicacion/direcciones.ts';
 import Documento from '#ui/armazon/Documento.astro';
 import volumenesCss from '#ui/armazon/volumenes.css?inline';
 import { abrirLibro } from '#ui/composicion/libro.ts';
+import { Marcado } from '#ui/texto/Marcado.tsx';
 import { dibujarSuelta } from '#ui/editorial/ecuacion/formula.ts';
 import '#ui/estilo/formulas.css';
 
@@ -30,7 +31,9 @@ const ecuaciones = [...(await abrirLibro()).contenido.ecuaciones.values()].sort(
         <li class="entrada">
           <div>
             <h2>
-              <a href={direccionDe(`ecuacion:${ecuacion.id}`, import.meta.env.BASE_URL)}>{ecuacion.titulo}</a>
+              <a href={direccionDe(`ecuacion:${ecuacion.id}`, import.meta.env.BASE_URL)}>
+                <Marcado texto={ecuacion.titulo} />
+              </a>
             </h2>
             <div class="formula" set:html={dibujarSuelta(ecuacion.tex)} />
             <p>{ecuacion.seLee}</p>

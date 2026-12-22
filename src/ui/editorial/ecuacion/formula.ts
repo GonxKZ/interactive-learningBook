@@ -57,7 +57,6 @@ export const conValores = (html: string, valores: Readonly<Record<string, string
 /** Lo que miden, a ojo, una eme de la fórmula más grande y una letra de un nombre. */
 const EME = 28;
 const LETRA = 6.8;
-const MARGEN = 10;
 /** Un teléfono estrecho y una página de libro. */
 const ANCHOS = { estrecha: 290, ancha: 400 } as const;
 
@@ -78,12 +77,12 @@ export function medidasDe(
     const eme = Math.min(EME, hoja / ancho);
     const candidatos = [...sitios].map(([id, { x, abajo, arriba }]) => ({
       x: (hoja - ancho * eme) / 2 + x * eme,
-      ancho: Math.min(hoja, (nombres.get(id) ?? '').length * LETRA + MARGEN),
+      ancho: Math.min(hoja, (nombres.get(id) ?? '').length * LETRA),
       abajo,
       arriba,
     }));
     return repartirRotulos(
-      candidatos.sort((uno, otro) => uno.x - otro.x),
+      candidatos.filter(({ abajo, arriba }) => abajo || arriba).sort((uno, otro) => uno.x - otro.x),
       hoja,
     );
   };

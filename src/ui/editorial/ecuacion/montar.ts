@@ -6,7 +6,7 @@ import type { Ecuacion } from '#dominio/explicaciones/ecuacion.ts';
 import { alturaDe, escalaDe, inicialesDe, perfilesDe } from '#dominio/explicaciones/formula/perfil.ts';
 import type { Valores } from '#dominio/explicaciones/formula/perfil.ts';
 import { paradaDe } from '#dominio/explicaciones/formula/recorrido.ts';
-import { conUnidad, curvaDe, enFormula } from './dibujo.ts';
+import { conUnidad, curvaDe, enFormula, junto } from './dibujo.ts';
 
 const RESULTADO = 'resultado';
 /** Los píxeles que hay que tirar de un símbolo de la fórmula para llevarlo de una punta a la otra. */
@@ -51,7 +51,7 @@ export function montar(figura: HTMLElement, ecuacion: Ecuacion): void {
       mando.value = String(parada);
       mando.setAttribute('aria-valuetext', conUnidad(valor, unidad));
       const escrito = tira.querySelector('[data-valor]');
-      if (escrito !== null) escrito.textContent = conUnidad(valor, unidad);
+      if (escrito !== null) escrito.textContent = junto(valor, unidad);
       for (const hueco of figura.querySelectorAll(`[data-vale="${id}"] .ec-vale`))
         hueco.textContent = enFormula(valor);
     });

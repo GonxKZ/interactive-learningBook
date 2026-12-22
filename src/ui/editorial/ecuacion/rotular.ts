@@ -1,9 +1,6 @@
 /** Escribe el nombre de cada símbolo junto a la fórmula, con una línea que baja o sube hasta él. */
 import { repartirRotulos } from '#dominio/explicaciones/formula/rotulos.ts';
 
-/** El hueco entre un nombre y el siguiente. */
-const MARGEN = 10;
-
 const corta = (uno: DOMRect, x: number): boolean => uno.left - 1 < x && x < uno.right + 1;
 
 export function rotular(figura: HTMLElement): void {
@@ -53,15 +50,19 @@ export function rotular(figura: HTMLElement): void {
   const reparto = repartirRotulos(
     sitios.map(({ x, abajo, arriba }, uno) => ({
       x: x - caja.left,
-      ancho: (rotulos[uno]?.offsetWidth ?? 0) + MARGEN,
+      ancho: rotulos[uno]?.offsetWidth ?? 0,
       abajo,
       arriba,
     })),
-    caja.width + MARGEN,
+    caja.width,
   );
-  const caben = reparto !== null && sitios.length === nombres.size;
-  figura.classList.toggle('ec-con-nombres', caben);
-  if (!caben) {
+  // El que no tiene por dónde salir se escribe encima de su tira.
+  for (const tira of figura.querySelectorAll<HTMLElement>('.ec-tira'))
+    tira.toggleAttribute(
+      'data-suelto',
+      reparto === null || !sitios.some(({ simbolo }) => simbolo === tira.dataset['simbolo']),
+    );
+  if (reparto === null) {
     hueco.replaceChildren();
     return;
   }

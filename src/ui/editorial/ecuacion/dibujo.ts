@@ -7,6 +7,10 @@ import type { Escala, Perfil } from '#dominio/explicaciones/formula/perfil.ts';
 export const conUnidad = (numero: number, unidad: string | null): string =>
   unidad === null ? enCifras(numero) : `${enCifras(numero)}\u00a0${unidad}`;
 
+/** Al lado de una tira hay poco sitio: si no caben los dos, la unidad baja de renglón. */
+export const junto = (numero: number, unidad: string | null): string =>
+  conUnidad(numero, unidad).replace('\u00a0', ' ');
+
 /** Un valor dentro de la fórmula: los negativos y las potencias de diez van entre paréntesis. */
 export function enFormula(numero: number): string {
   const cifras = enCifras(numero);

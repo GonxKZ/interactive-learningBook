@@ -82,9 +82,20 @@ describe('la escala que comparten', () => {
   test('va de diez en diez cuando más de un tercio no se distinguiría del cero', () => {
     expect(con(1, 200, 200).desde).toBeNull();
     expect(con(1, 200)).toEqual({ minimo: 1, maximo: 200, desde: 1 });
-    expect(con(2, 200, 200, 1, 200).desde).toBe(1);
+    expect(con(1.5, 200, 200, 1, 200).desde).toBe(1);
     expect(con(2, 200).desde).toBeNull();
     expect(con(-0.5, 0, 200)).toEqual({ minimo: -0.5, maximo: 200, desde: 0.5 });
+  });
+
+  test('no cuenta las curvas que no se dibujan, salvo que no haya otra', () => {
+    const perfil = (tope: number, seDibuja: boolean) => ({
+      id: 'a',
+      recorrido: [],
+      resultados: [tope],
+      seDibuja,
+    });
+    expect(escalaDe([perfil(5, true), perfil(50, false)]).maximo).toBe(5);
+    expect(escalaDe([perfil(50, false)]).maximo).toBe(50);
   });
 
   test('sin ningún resultado, o si todos son cero, hay una escala cualquiera', () => {

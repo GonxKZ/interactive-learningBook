@@ -108,7 +108,8 @@ test('en todos los anchos cada símbolo tiene su nombre, y nada se sale ni se pi
         const id = figura.getAttribute('data-ecuacion') ?? '';
         const hoja = figura.getBoundingClientRect();
         const rotulos = [...figura.querySelectorAll('.ec-rotulo')];
-        if (rotulos.length !== figura.querySelectorAll('[data-nombre]').length)
+        const sueltos = figura.querySelectorAll('.ec-tira[data-suelto]').length;
+        if (sueltos > 0 || rotulos.length !== figura.querySelectorAll('[data-nombre]').length)
           malos.push(`${id}: faltan nombres`);
         const cajas = [...rotulos, ...figura.querySelectorAll('.ec-formula .base, .ec-numeros .base')].map(
           (pieza) => ({ que: pieza.textContent, caja: pieza.getBoundingClientRect() }),

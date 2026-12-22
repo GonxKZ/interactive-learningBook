@@ -15,7 +15,7 @@ import { Marcado } from '#ui/texto/Marcado.tsx';
 import hojaDeFormulas from '#ui/estilo/formulas.css?url';
 import { alcanceDe, esperado } from './alcance.ts';
 import { nombrador } from './consultas.ts';
-import { conUnidad, curvaDe, enFormula } from './ecuacion/dibujo.ts';
+import { conUnidad, curvaDe, enFormula, junto } from './ecuacion/dibujo.ts';
 import { conValores, dibujarFormula, dibujarSimbolo, medidasDe, RESULTADO } from './ecuacion/formula.ts';
 import F from './en-linea/F.astro';
 
@@ -90,7 +90,9 @@ const medidas = ecuacion === null ? {} : medidasDe(ecuacion, numeros);
       data-elemento={`ecuacion:${ecuacion.id}`}
       style={medidas}
     >
-      <figcaption class="ec-titulo">{ecuacion.titulo}</figcaption>
+      <figcaption class="ec-titulo">
+        <Marcado texto={ecuacion.titulo} nombrar={nombrar} />
+      </figcaption>
       <div class="ec-lamina" data-lamina>
         <div class="ec-formula" data-formula set:html={dibujada.letras} />
         <div class="ec-rotulos" aria-hidden="true" data-rotulos></div>
@@ -144,7 +146,7 @@ const medidas = ecuacion === null ? {} : medidasDe(ecuacion, numeros);
               />
             </span>
             <span class="ec-valor" data-valor>
-              {conUnidad(simbolo.inicial, simbolo.unidad)}
+              {junto(simbolo.inicial, simbolo.unidad)}
             </span>
           </li>
         ))}
@@ -163,7 +165,9 @@ const medidas = ecuacion === null ? {} : medidasDe(ecuacion, numeros);
           </p>
           <ol>
             {ecuacion.ejemplo.desarrollo.map((paso) => (
-              <li>{paso}</li>
+              <li>
+                <Marcado texto={paso} nombrar={nombrar} abre />
+              </li>
             ))}
           </ol>
         </div>

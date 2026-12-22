@@ -270,7 +270,9 @@ export function medirAOjo(
     if (clase === 'espacio') return 0.25;
     if (clase === 'operador') return 1.4;
     // De `\text{prep}` se cuentan las letras; de `\alpha`, una.
-    const texto = typeof argumentos[0] === 'string' ? argumentos[0].replace(/[{}]/gu, '') : pieza;
+    const [primero] = argumentos;
+    const texto =
+      typeof primero === 'string' ? primero.replace(/[{}]/gu, '') : typeof pieza === 'string' ? pieza : '';
     const letras = texto.startsWith('\\') && clase !== 'funcion' ? 1 : texto.replace('\\', '').length;
     return 0.6 * letras;
   };

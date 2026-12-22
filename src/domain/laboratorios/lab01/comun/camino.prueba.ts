@@ -25,7 +25,7 @@ const etapa = <Cual extends Etapa['etapa']>(e: Entrada, cual: Cual): Extract<Eta
 const etapas = (e: Entrada): string[] => recorrer(e).map((una) => una.etapa);
 
 describe('sumar etapa a etapa', () => {
-  it('en 16.777.216 + 1 el 1 se corre 24 posiciones y se queda en el bit de guarda: es un empate', () => {
+  it('en 16 777 216 + 1 el 1 se corre 24 posiciones y se queda en el bit de guarda: es un empate', () => {
     const e = caso('16777216 + 1');
     expect(etapas(e)).toEqual(['separar', 'alinear', 'operar', 'normalizar', 'redondear', 'juntar']);
     expect(etapa(e, 'alinear')).toMatchObject({ grande: 'a', distancia: 24, movido: 4n, exponente: 24 });

@@ -4,6 +4,7 @@ import {
   decodificar,
   FORMATOS,
   leerTexto,
+  MODOS,
   masCorto,
   patronDeTexto,
   redondear,
@@ -135,6 +136,7 @@ describe('redondear una fracción', () => {
   });
 
   it('cerca del cero usa los subnormales, y sin ellos cae a cero', () => {
+    for (const modo of MODOS) expect(redondear(F32, racional(0n), modo), modo).toBe(0n);
     expect(redondear(F32, porPotenciaDeDos(1n, -149), 'al-par')).toBe(1n);
     expect(redondear(F32, porPotenciaDeDos(1n, -150), 'al-par')).toBe(0n);
     expect(redondear(F32, porPotenciaDeDos(3n, -151), 'al-par')).toBe(1n);
@@ -182,7 +184,7 @@ describe('el número más corto que vuelve al mismo patrón', () => {
     expect(masCorto(F64, 0x3fb9_9999_9999_999an)).toBe('0,1');
     expect(masCorto(F64, 0x3fd3_3333_3333_3334n)).toBe('0,30000000000000004');
     expect(masCorto(F32, 0x3dcc_cccdn)).toBe('0,1');
-    expect(masCorto(F32, 0x4b80_0000n)).toBe('16.777.216');
+    expect(masCorto(F32, 0x4b80_0000n)).toBe('16\u202F777\u202F216');
     expect(masCorto(F64, 1n)).toBe('5 × 10⁻³²⁴');
     expect(masCorto(F64, 0x7fef_ffff_ffff_ffffn)).toBe('1,7976931348623157 × 10³⁰⁸');
     expect(masCorto(F8, 0xf7n)).toBe('−240');

@@ -44,7 +44,8 @@ const acciones: fc.Arbitrary<Accion> = fc.oneof(
   fc.record({ tipo: fc.constant('tocar' as const), pieza: fc.constantFrom(...PIEZAS) }),
 );
 
-probarAccionesDelLector(mesa, acciones);
+// Cada paso examina las cuatro franjas enteras, casi doscientas piezas: con cien historias no cabe en el plazo.
+probarAccionesDelLector(mesa, acciones, { historias: 50 });
 
 /** Lo encontró la integración continua con la semilla 1015684623. */
 it('con dos bases, dos llamadas de una vez señalan solo lo que ha cambiado', () => {

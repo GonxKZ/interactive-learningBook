@@ -25,7 +25,7 @@ import { narrar } from './narrar.ts';
 import { LENGUAJES, nombreDeModo } from './nombres.ts';
 import { examinar, nombreDePieza, piezas } from './piezas.ts';
 import type { Accion, Suceso } from './sucesos.ts';
-import { OPERACIONES } from './tipos.ts';
+import { DESTINO, OPERACIONES } from './tipos.ts';
 import type { Configuracion, Lenguaje } from './tipos.ts';
 
 function iniciar(pedida: Configuracion): Estado {
@@ -39,14 +39,15 @@ function iniciar(pedida: Configuracion): Estado {
     vistas.set(modo.lenguaje, repetida);
     const id = repetida === 1 ? modo.lenguaje : `${modo.lenguaje}-${repetida}`;
     const mundo = crearMundo(id, modo, configuracion);
+    const bucle = mundo.funciones.find(({ papel }) => papel === 'bucle');
     const vacia: Franja = {
       id,
       nombre: cuantas(modo.lenguaje) === 1 ? LENGUAJES[modo.lenguaje] : nombreDeModo(modo),
       modo,
       mundo,
-      funcion: mundo.funciones.find(({ papel }) => papel === 'bucle')?.id ?? id,
+      funcion: bucle?.id ?? id,
       orden: 0,
-      registros: {},
+      registros: { rip: bucle?.direccion ?? 0 },
       terminada: true,
       pasos: 0,
       areas: [],
@@ -141,6 +142,8 @@ function tocar(estado: Estado, pieza: IdPieza): Transicion<Estado, Suceso> {
         en: franja.nombre,
         tocada,
         registros: Object.entries(franja.registros).flatMap(([registro, valor]) => {
+          // Con esos dos se va al código, y aquí se dice a qué datos se puede llegar.
+          if (registro === 'rip' || registro === DESTINO) return [];
           const hay = queHayEn(franja, valor);
           return hay === null ? [] : [{ registro, lleva: hay.nombre }];
         }),
@@ -192,6 +195,14 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
           const figura = mundo.funciones.find(({ id }) => id === funcion)?.figura ?? null;
           return figura === null || figura === mundo.visitas[llamada]?.figura.tipo;
         }),
+    },
+    {
+      nombre: '`rip` lleva a la función en la que está el procesador',
+      seCumple: ({ franjas }) =>
+        franjas.every(
+          ({ mundo, funcion, registros }) =>
+            registros['rip'] === (mundo.funciones.find(({ id }) => id === funcion)?.direccion ?? 0),
+        ),
     },
     {
       nombre: 'cada función de C++ recibe la dirección que espera',

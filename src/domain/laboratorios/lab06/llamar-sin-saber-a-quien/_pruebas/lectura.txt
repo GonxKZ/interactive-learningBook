@@ -3,22 +3,26 @@ La misma línea, `figura.area()`, en C, C++, Java y Rust. Se ve la memoria de ca
 + Los objetos, las listas y las tablas tienen los bytes que ponen GCC 15.2, `rustc` 1.98.1 y el JDK 21 en Linux de 64 bits, comparados palabra por palabra con programas de verdad.
 + Cada paso ejecuta instrucciones que salen de esos compiladores con las optimizaciones puestas. El motor lee la dirección que haya en el registro y salta a lo que encuentre.
 + En C++, los objetos y sus tablas siguen la ABI de Itanium: la distancia al principio, la descripción del tipo, los dos destructores y, con dos bases, el código que corrige `this`.
-+ En Java, la cabecera de doce bytes, las referencias de cuatro bytes, la tabla de métodos con los cinco de `Object` y la tabla de interfaces, que se busca en cada llamada.
++ En Java, la cabecera de doce bytes, las referencias de cuatro bytes, la tabla de métodos con los cinco de `Object`, la tabla de interfaces, que se busca en cada llamada, y el trozo de código de la JVM que hace esa búsqueda.
 + En Rust, el puntero de dos palabras y una tabla con cómo destruir el valor, su tamaño, su alineación y los métodos del rasgo.
 + Una `std::function` de la biblioteca de GCC: treinta y dos bytes, con sitio para dieciséis dentro y dos direcciones de función.
-+ Lo que `malloc` añade a cada trozo en glibc 2.43: ocho bytes delante y tamaños de dieciséis en dieciséis, con treinta y dos como mínimo.
++ Lo que `malloc` añade a cada trozo en glibc 2.43: ocho bytes delante y tamaños de dieciséis en dieciséis, con treinta y dos como mínimo. Está medido en programas de verdad; la documentación de `dlmalloc`, del que viene, da veinticuatro.
 - Las direcciones son de ejemplo. El sistema las cambia en cada ejecución; las distancias entre las palabras de un mismo bloque no cambian.
+- `call` lee la dirección y salta en una sola instrucción. Aquí son dos pasos para que se vean por separado.
 - Un paso no es un tiempo. Una lectura que está en la caché L1 cuesta unos cuatro ciclos y otra que hay que traer de la RAM, cientos, y aquí las dos son un paso.
-- El procesador no espera a leer la tabla: apuesta por la función de la última vez y empieza a ejecutarla. Si las figuras vienen mezcladas falla a menudo, y ese fallo suele costar más que las lecturas.
+- El procesador no espera a leer la tabla: apuesta por la función que le parece más probable, según lo que ha pasado las veces anteriores, y empieza a ejecutarla. Si las figuras vienen mezcladas falla a menudo, y ese fallo suele costar más que las lecturas.
 - La JVM no empieza así. Primero interpreta y cuenta, y si en una llamada solo ha visto una o dos clases, copia sus funciones en el sitio y se ahorra las tablas. Lo que se ve es una llamada por la que ya han pasado más de dos.
 - HotSpot coloca los métodos nuevos de una clase según la dirección de su nombre, que cambia en cada ejecución. Aquí van en el orden en que se escriben.
 - La tabla de interfaces solo tiene una. Si la clase implementa más, se comparan una a una, y cada comparación es otra lectura.
 - Si el cuerpo de una función es muy corto, GCC y Clang lo copian dentro del código que corrige `this` y se ahorran el salto. Aquí se ve la versión larga, la que sale con funciones más grandes.
 - No se cuenta la lectura de la constante π, que también está en la memoria, ni lo que hace el bucle para pasar a la figura siguiente.
-- En C++ faltan la herencia virtual, las bases repetidas y las bases vacías, que tienen sus propias reglas.
+- Las referencias de Java se multiplican por ocho con el montón de 8 GB de estas medidas. Con uno de 512 MB, los cuatro bytes son ya la dirección, y con uno de 40 GB cada referencia ocupa ocho.
+- Las listas no tienen huecos. Con un puntero nulo, C y C++ intentan leer la tabla en la dirección 0 y el sistema suele parar el programa; Java lanza `NullPointerException`; en Rust un `Box` no puede ser nulo, y quien quiera un hueco escribe `Option`, que ocupa lo mismo.
+- Las figuras ya están construidas. Mientras trabaja el constructor de la base, C++ llama a las funciones de la base. Java llama ya a las de la clase del objeto, que encuentran sus campos a cero.
+- En C++ faltan la herencia virtual y las bases repetidas, vacías o sin funciones virtuales, que tienen sus propias reglas.
 
 ## una-llamada-cuatro-caminos: Una llamada, cuatro caminos
-La misma lista de figuras y la misma línea, `figura.area()`, en cuatro lenguajes. Cada paso es una lectura que ha tenido que esperar a la anterior. Mira dónde está cada uno cuando el primero llega a la función.
+La misma lista de figuras y la misma línea, `figura.area()`, en cuatro lenguajes. Cada paso es una lectura que ha tenido que esperar a la anterior, o un salto. Mira dónde está cada uno cuando el primero llega a la función.
 
 ¿Quién llega antes a la función?
   ( ) C
@@ -26,7 +30,7 @@ La misma lista de figuras y la misma línea, `figura.area()`, en cuatro lenguaje
   ( ) Java
   (x) Rust
   ( ) Llegan todos a la vez
-Rust necesita 2 lecturas seguidas; C y C++, 3; Java, 4. En Rust la dirección de la tabla va en la lista, al lado de la del objeto, y las dos se leen a la vez. A cambio, cada elemento de la lista ocupa 16 bytes, y en C son 8. Java da un rodeo más porque su tabla lleva a la ficha del método, y es la ficha la que sabe dónde está el código compilado: así la JVM puede volver a compilarlo sin tocar ninguna tabla.
+Rust necesita 2 lecturas seguidas; C y C++, 3; Java, 4. En Rust la dirección de la tabla va en la lista, al lado de la del objeto, y las dos se leen a la vez. A cambio, cada elemento de la lista ocupa 16 bytes, y en C son 8. Java da un rodeo más porque su tabla lleva a la ficha del método, y es la ficha la que sabe dónde está el código compilado: así la JVM puede volver a compilarlo sin tocar ninguna tabla. Además, el bucle no busca él: salta antes a un trozo de código que reparte las llamadas.
 
 1. C, C++, Java y Rust dan un paso
    En C, el elemento 1 de la lista es una dirección: `rdi` recibe `0x5555 5555 9030`, la del círculo 1.
@@ -36,75 +40,81 @@ Rust necesita 2 lecturas seguidas; C y C++, 3; Java, 4. En Rust la dirección de
 2. C, C++, Java y Rust dan un paso
    En C, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7da8`, que cae en la tabla de `circulo`.
    En C++, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7c78`, que cae en la tabla virtual de `Circulo`.
-   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1a10`. Se les suma una dirección fija y `rax` recibe la de la clase `Circulo`.
+   En Java, el bucle salta al reparto, un trozo de código de la JVM. Es quien hace las lecturas que vienen ahora.
    En Rust, en esa tabla está la dirección de `<Circulo as Forma>::area`: `0x5555 5556 95c0`.
 3. C, C++, Java y Rust dan un paso
    En C, en esa tabla está la dirección de `area_circulo`: `0x5555 5555 5200`.
    En C++, en esa tabla está la dirección de `Circulo::area`: `0x5555 5555 5370`.
-   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Circulo.area`, en `0x7fff 6f40 1df8`. El código está en otro sitio.
+   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1a10`. Se les suma una dirección fija y `rax` recibe la de la clase `Circulo`.
    En Rust, el procesador salta a `<Circulo as Forma>::area`.
 4. C, C++, Java y Rust dan un paso
    En C, el procesador salta a `area_circulo`.
    En C++, el procesador salta a `Circulo::area`.
-   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0600`.
+   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Circulo.area`, en `0x7fff 6f40 1df8`. El código está en otro sitio.
    En Rust, `<Circulo as Forma>::area` lee `r` (1) y devuelve 3,1416. La suma va por 3,1416.
 5. C, C++ y Java dan un paso
    En C, `area_circulo` lee `r` (1) y devuelve 3,1416. La suma va por 3,1416.
    En C++, `Circulo::area` lee `r` (1) y devuelve 3,1416. La suma va por 3,1416.
-   En Java, el procesador salta a `Circulo.area`.
+   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0600`.
 6. Java da un paso
+   En Java, el procesador salta a `Circulo.area`.
+7. Java da un paso
    En Java, `Circulo.area` lee `r` (1) y devuelve 3,1416. La suma va por 3,1416.
-7. Empieza la llamada 2
+8. Empieza la llamada 2
    En C, el elemento 2 de la lista es una dirección: `rdi` recibe `0x5555 5555 9050`, la del rectángulo 2.
    En C++, el elemento 2 de la lista es una dirección: `rdi` recibe `0x5555 5556 b060`, la del rectángulo 2.
    En Java, el elemento 2 de la lista son cuatro bytes, `0xc78e 5df7`. Multiplicados por ocho dan `0x6 3c72 efb8`, la dirección del rectángulo 2.
    En Rust, el elemento 2 de la lista son dos direcciones y se leen a la vez: `rdi` recibe la del rectángulo 2 y `rax`, la de la tabla de `Rectangulo` como `Forma`.
-8. C, C++, Java y Rust dan un paso
+9. C, C++, Java y Rust dan un paso
    En C, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7db0`, que cae en la tabla de `rectangulo`.
    En C++, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7ca0`, que cae en la tabla virtual de `Rectangulo`.
-   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1c20`. Se les suma una dirección fija y `rax` recibe la de la clase `Rectangulo`.
+   En Java, el bucle salta al reparto, un trozo de código de la JVM. Es quien hace las lecturas que vienen ahora.
    En Rust, en esa tabla está la dirección de `<Rectangulo as Forma>::area`: `0x5555 5556 95e0`.
-9. C, C++, Java y Rust dan un paso
+10. C, C++, Java y Rust dan un paso
    En C, en esa tabla está la dirección de `area_rectangulo`: `0x5555 5555 5220`.
    En C++, en esa tabla está la dirección de `Rectangulo::area`: `0x5555 5555 53d0`.
-   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Rectangulo.area`, en `0x7fff 6f40 1e50`. El código está en otro sitio.
+   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1c20`. Se les suma una dirección fija y `rax` recibe la de la clase `Rectangulo`.
    En Rust, el procesador salta a `<Rectangulo as Forma>::area`.
-10. C, C++, Java y Rust dan un paso
+11. C, C++, Java y Rust dan un paso
    En C, el procesador salta a `area_rectangulo`.
    En C++, el procesador salta a `Rectangulo::area`.
-   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0620`.
+   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Rectangulo.area`, en `0x7fff 6f40 1e50`. El código está en otro sitio.
    En Rust, `<Rectangulo as Forma>::area` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
-11. C, C++ y Java dan un paso
+12. C, C++ y Java dan un paso
    En C, `area_rectangulo` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
    En C++, `Rectangulo::area` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
+   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0620`.
+13. Java da un paso
    En Java, el procesador salta a `Rectangulo.area`.
-12. Java da un paso
+14. Java da un paso
    En Java, `Rectangulo.area` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
-13. Empieza la llamada 3
+15. Empieza la llamada 3
    En C, el elemento 3 de la lista es una dirección: `rdi` recibe `0x5555 5555 9070`, la del círculo 3.
    En C++, el elemento 3 de la lista es una dirección: `rdi` recibe `0x5555 5556 b080`, la del círculo 3.
    En Java, el elemento 3 de la lista son cuatro bytes, `0xc78e 5dfb`. Multiplicados por ocho dan `0x6 3c72 efd8`, la dirección del círculo 3.
    En Rust, el elemento 3 de la lista son dos direcciones y se leen a la vez: `rdi` recibe la del círculo 3 y `rax`, la de la tabla de `Circulo` como `Forma`.
-14. C, C++, Java y Rust dan un paso
+16. C, C++, Java y Rust dan un paso
    En C, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7da8`, que cae en la tabla de `circulo`.
    En C++, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7c78`, que cae en la tabla virtual de `Circulo`.
-   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1a10`. Se les suma una dirección fija y `rax` recibe la de la clase `Circulo`.
+   En Java, el bucle salta al reparto, un trozo de código de la JVM. Es quien hace las lecturas que vienen ahora.
    En Rust, en esa tabla está la dirección de `<Circulo as Forma>::area`: `0x5555 5556 95c0`.
-15. C, C++, Java y Rust dan un paso
+17. C, C++, Java y Rust dan un paso
    En C, en esa tabla está la dirección de `area_circulo`: `0x5555 5555 5200`.
    En C++, en esa tabla está la dirección de `Circulo::area`: `0x5555 5555 5370`.
-   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Circulo.area`, en `0x7fff 6f40 1df8`. El código está en otro sitio.
+   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1a10`. Se les suma una dirección fija y `rax` recibe la de la clase `Circulo`.
    En Rust, el procesador salta a `<Circulo as Forma>::area`.
-16. C, C++, Java y Rust dan un paso
+18. C, C++, Java y Rust dan un paso
    En C, el procesador salta a `area_circulo`.
    En C++, el procesador salta a `Circulo::area`.
-   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0600`.
+   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Circulo.area`, en `0x7fff 6f40 1df8`. El código está en otro sitio.
    En Rust, `<Circulo as Forma>::area` lee `r` (2) y devuelve 12,5664. La suma va por 21,708.
-17. C, C++ y Java dan un paso
+19. C, C++ y Java dan un paso
    En C, `area_circulo` lee `r` (2) y devuelve 12,5664. La suma va por 21,708.
    En C++, `Circulo::area` lee `r` (2) y devuelve 12,5664. La suma va por 21,708.
+   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0600`.
+20. Java da un paso
    En Java, el procesador salta a `Circulo.area`.
-18. Java da un paso
+21. Java da un paso
    En Java, `Circulo.area` lee `r` (2) y devuelve 12,5664. La suma va por 21,708.
 
 ## donde-guarda-cada-uno-la-tabla: Quién paga por cada función nueva
@@ -115,7 +125,7 @@ Las figuras tenían una función, `area`, y ahora tienen cuatro. En C, esta vez,
   ( ) Los de C y los de C++
   ( ) Los de los cuatro
   ( ) Ninguno
-El círculo de C pasa de 16 a 40 bytes, y lo mismo cada figura que se cree. Los otros tres guardan las direcciones una sola vez por tipo: entre las dos clases, las tablas crecen 48 bytes en C++, 576 en Java, donde cada método nuevo trae además su ficha, y 48 en Rust. Con mil círculos, a C le hacen falta 24.000 bytes más para repetir mil veces las mismas direcciones. Lo que gana es leer una palabra menos en cada llamada.
+El círculo de C pasa de 16 a 40 bytes, y lo mismo cada figura que se cree. Los otros tres guardan las direcciones una sola vez por tipo: entre las dos clases, las tablas crecen 48 bytes en C++, 48 en Rust y al menos 576 en Java, donde cada método nuevo trae además su ficha y su bytecode, que aquí no se cuenta. En C, con mil círculos son 24 000 bytes de direcciones repetidas. El montón crece algo menos, 16 000, porque una parte cae en el sitio que `malloc` dejaba sin usar. Lo que gana C es leer una palabra menos en cada llamada.
 
 [Una función]
 1. C, C++, Java y Rust dan un paso
@@ -126,72 +136,78 @@ El círculo de C pasa de 16 a 40 bytes, y lo mismo cada figura que se cree. Los 
 2. C, C++, Java y Rust dan un paso
    En C, el propio objeto guarda la dirección de la función: es `area_circulo`, en `0x5555 5555 5200`.
    En C++, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7c78`, que cae en la tabla virtual de `Circulo`.
-   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1a10`. Se les suma una dirección fija y `rax` recibe la de la clase `Circulo`.
+   En Java, el bucle salta al reparto, un trozo de código de la JVM. Es quien hace las lecturas que vienen ahora.
    En Rust, en esa tabla está la dirección de `<Circulo as Forma>::area`: `0x5555 5556 95c0`.
 3. C, C++, Java y Rust dan un paso
    En C, el procesador salta a `area_circulo`.
    En C++, en esa tabla está la dirección de `Circulo::area`: `0x5555 5555 5370`.
-   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Circulo.area`, en `0x7fff 6f40 1df8`. El código está en otro sitio.
+   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1a10`. Se les suma una dirección fija y `rax` recibe la de la clase `Circulo`.
    En Rust, el procesador salta a `<Circulo as Forma>::area`.
 4. C, C++, Java y Rust dan un paso
    En C, `area_circulo` lee `r` (1) y devuelve 3,1416. La suma va por 3,1416.
    En C++, el procesador salta a `Circulo::area`.
-   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0600`.
+   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Circulo.area`, en `0x7fff 6f40 1df8`. El código está en otro sitio.
    En Rust, `<Circulo as Forma>::area` lee `r` (1) y devuelve 3,1416. La suma va por 3,1416.
 5. C++ y Java dan un paso
    En C++, `Circulo::area` lee `r` (1) y devuelve 3,1416. La suma va por 3,1416.
-   En Java, el procesador salta a `Circulo.area`.
+   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0600`.
 6. Java da un paso
+   En Java, el procesador salta a `Circulo.area`.
+7. Java da un paso
    En Java, `Circulo.area` lee `r` (1) y devuelve 3,1416. La suma va por 3,1416.
-7. Empieza la llamada 2
+8. Empieza la llamada 2
    En C, el elemento 2 de la lista es una dirección: `rax` recibe `0x5555 5555 9050`, la del rectángulo 2.
    En C++, el elemento 2 de la lista es una dirección: `rdi` recibe `0x5555 5556 b060`, la del rectángulo 2.
    En Java, el elemento 2 de la lista son cuatro bytes, `0xc78e 5df7`. Multiplicados por ocho dan `0x6 3c72 efb8`, la dirección del rectángulo 2.
    En Rust, el elemento 2 de la lista son dos direcciones y se leen a la vez: `rdi` recibe la del rectángulo 2 y `rax`, la de la tabla de `Rectangulo` como `Forma`.
-8. C, C++, Java y Rust dan un paso
+9. C, C++, Java y Rust dan un paso
    En C, el propio objeto guarda la dirección de la función: es `area_rectangulo`, en `0x5555 5555 5220`.
    En C++, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7ca0`, que cae en la tabla virtual de `Rectangulo`.
-   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1c20`. Se les suma una dirección fija y `rax` recibe la de la clase `Rectangulo`.
+   En Java, el bucle salta al reparto, un trozo de código de la JVM. Es quien hace las lecturas que vienen ahora.
    En Rust, en esa tabla está la dirección de `<Rectangulo as Forma>::area`: `0x5555 5556 95e0`.
-9. C, C++, Java y Rust dan un paso
+10. C, C++, Java y Rust dan un paso
    En C, el procesador salta a `area_rectangulo`.
    En C++, en esa tabla está la dirección de `Rectangulo::area`: `0x5555 5555 53d0`.
-   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Rectangulo.area`, en `0x7fff 6f40 1e50`. El código está en otro sitio.
+   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1c20`. Se les suma una dirección fija y `rax` recibe la de la clase `Rectangulo`.
    En Rust, el procesador salta a `<Rectangulo as Forma>::area`.
-10. C, C++, Java y Rust dan un paso
+11. C, C++, Java y Rust dan un paso
    En C, `area_rectangulo` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
    En C++, el procesador salta a `Rectangulo::area`.
-   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0620`.
+   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Rectangulo.area`, en `0x7fff 6f40 1e50`. El código está en otro sitio.
    En Rust, `<Rectangulo as Forma>::area` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
-11. C++ y Java dan un paso
+12. C++ y Java dan un paso
    En C++, `Rectangulo::area` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
+   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0620`.
+13. Java da un paso
    En Java, el procesador salta a `Rectangulo.area`.
-12. Java da un paso
+14. Java da un paso
    En Java, `Rectangulo.area` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
-13. Empieza la llamada 3
+15. Empieza la llamada 3
    En C, el elemento 3 de la lista es una dirección: `rax` recibe `0x5555 5555 9070`, la del círculo 3.
    En C++, el elemento 3 de la lista es una dirección: `rdi` recibe `0x5555 5556 b080`, la del círculo 3.
    En Java, el elemento 3 de la lista son cuatro bytes, `0xc78e 5dfb`. Multiplicados por ocho dan `0x6 3c72 efd8`, la dirección del círculo 3.
    En Rust, el elemento 3 de la lista son dos direcciones y se leen a la vez: `rdi` recibe la del círculo 3 y `rax`, la de la tabla de `Circulo` como `Forma`.
-14. C, C++, Java y Rust dan un paso
+16. C, C++, Java y Rust dan un paso
    En C, el propio objeto guarda la dirección de la función: es `area_circulo`, en `0x5555 5555 5200`.
    En C++, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7c78`, que cae en la tabla virtual de `Circulo`.
-   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1a10`. Se les suma una dirección fija y `rax` recibe la de la clase `Circulo`.
+   En Java, el bucle salta al reparto, un trozo de código de la JVM. Es quien hace las lecturas que vienen ahora.
    En Rust, en esa tabla está la dirección de `<Circulo as Forma>::area`: `0x5555 5556 95c0`.
-15. C, C++, Java y Rust dan un paso
+17. C, C++, Java y Rust dan un paso
    En C, el procesador salta a `area_circulo`.
    En C++, en esa tabla está la dirección de `Circulo::area`: `0x5555 5555 5370`.
-   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Circulo.area`, en `0x7fff 6f40 1df8`. El código está en otro sitio.
+   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1a10`. Se les suma una dirección fija y `rax` recibe la de la clase `Circulo`.
    En Rust, el procesador salta a `<Circulo as Forma>::area`.
-16. C, C++, Java y Rust dan un paso
+18. C, C++, Java y Rust dan un paso
    En C, `area_circulo` lee `r` (2) y devuelve 12,5664. La suma va por 21,708.
    En C++, el procesador salta a `Circulo::area`.
-   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0600`.
+   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Circulo.area`, en `0x7fff 6f40 1df8`. El código está en otro sitio.
    En Rust, `<Circulo as Forma>::area` lee `r` (2) y devuelve 12,5664. La suma va por 21,708.
-17. C++ y Java dan un paso
+19. C++ y Java dan un paso
    En C++, `Circulo::area` lee `r` (2) y devuelve 12,5664. La suma va por 21,708.
+   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0600`.
+20. Java da un paso
    En Java, el procesador salta a `Circulo.area`.
-18. Java da un paso
+21. Java da un paso
    En Java, `Circulo.area` lee `r` (2) y devuelve 12,5664. La suma va por 21,708.
 [Cuatro funciones]
 1. C, C++, Java y Rust dan un paso
@@ -202,72 +218,78 @@ El círculo de C pasa de 16 a 40 bytes, y lo mismo cada figura que se cree. Los 
 2. C, C++, Java y Rust dan un paso
    En C, el propio objeto guarda la dirección de la función: es `area_circulo`, en `0x5555 5555 5200`.
    En C++, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7c78`, que cae en la tabla virtual de `Circulo`.
-   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1a10`. Se les suma una dirección fija y `rax` recibe la de la clase `Circulo`.
+   En Java, el bucle salta al reparto, un trozo de código de la JVM. Es quien hace las lecturas que vienen ahora.
    En Rust, en esa tabla está la dirección de `<Circulo as Forma>::area`: `0x5555 5556 95c0`.
 3. C, C++, Java y Rust dan un paso
    En C, el procesador salta a `area_circulo`.
    En C++, en esa tabla está la dirección de `Circulo::area`: `0x5555 5555 5370`.
-   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Circulo.area`, en `0x7fff 6f40 1df8`. El código está en otro sitio.
+   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1a10`. Se les suma una dirección fija y `rax` recibe la de la clase `Circulo`.
    En Rust, el procesador salta a `<Circulo as Forma>::area`.
 4. C, C++, Java y Rust dan un paso
    En C, `area_circulo` lee `r` (1) y devuelve 3,1416. La suma va por 3,1416.
    En C++, el procesador salta a `Circulo::area`.
-   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0600`.
+   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Circulo.area`, en `0x7fff 6f40 1df8`. El código está en otro sitio.
    En Rust, `<Circulo as Forma>::area` lee `r` (1) y devuelve 3,1416. La suma va por 3,1416.
 5. C++ y Java dan un paso
    En C++, `Circulo::area` lee `r` (1) y devuelve 3,1416. La suma va por 3,1416.
-   En Java, el procesador salta a `Circulo.area`.
+   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0600`.
 6. Java da un paso
+   En Java, el procesador salta a `Circulo.area`.
+7. Java da un paso
    En Java, `Circulo.area` lee `r` (1) y devuelve 3,1416. La suma va por 3,1416.
-7. Empieza la llamada 2
+8. Empieza la llamada 2
    En C, el elemento 2 de la lista es una dirección: `rax` recibe `0x5555 5555 9060`, la del rectángulo 2.
    En C++, el elemento 2 de la lista es una dirección: `rdi` recibe `0x5555 5556 b060`, la del rectángulo 2.
    En Java, el elemento 2 de la lista son cuatro bytes, `0xc78e 5df7`. Multiplicados por ocho dan `0x6 3c72 efb8`, la dirección del rectángulo 2.
    En Rust, el elemento 2 de la lista son dos direcciones y se leen a la vez: `rdi` recibe la del rectángulo 2 y `rax`, la de la tabla de `Rectangulo` como `Forma`.
-8. C, C++, Java y Rust dan un paso
+9. C, C++, Java y Rust dan un paso
    En C, el propio objeto guarda la dirección de la función: es `area_rectangulo`, en `0x5555 5555 5280`.
    En C++, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7cb8`, que cae en la tabla virtual de `Rectangulo`.
-   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1c38`. Se les suma una dirección fija y `rax` recibe la de la clase `Rectangulo`.
+   En Java, el bucle salta al reparto, un trozo de código de la JVM. Es quien hace las lecturas que vienen ahora.
    En Rust, en esa tabla está la dirección de `<Rectangulo as Forma>::area`: `0x5555 5556 9640`.
-9. C, C++, Java y Rust dan un paso
+10. C, C++, Java y Rust dan un paso
    En C, el procesador salta a `area_rectangulo`.
    En C++, en esa tabla está la dirección de `Rectangulo::area`: `0x5555 5555 5430`.
-   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Rectangulo.area`, en `0x7fff 6f40 1f58`. El código está en otro sitio.
+   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1c38`. Se les suma una dirección fija y `rax` recibe la de la clase `Rectangulo`.
    En Rust, el procesador salta a `<Rectangulo as Forma>::area`.
-10. C, C++, Java y Rust dan un paso
+11. C, C++, Java y Rust dan un paso
    En C, `area_rectangulo` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
    En C++, el procesador salta a `Rectangulo::area`.
-   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0680`.
+   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Rectangulo.area`, en `0x7fff 6f40 1f58`. El código está en otro sitio.
    En Rust, `<Rectangulo as Forma>::area` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
-11. C++ y Java dan un paso
+12. C++ y Java dan un paso
    En C++, `Rectangulo::area` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
+   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0680`.
+13. Java da un paso
    En Java, el procesador salta a `Rectangulo.area`.
-12. Java da un paso
+14. Java da un paso
    En Java, `Rectangulo.area` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
-13. Empieza la llamada 3
+15. Empieza la llamada 3
    En C, el elemento 3 de la lista es una dirección: `rax` recibe `0x5555 5555 90a0`, la del círculo 3.
    En C++, el elemento 3 de la lista es una dirección: `rdi` recibe `0x5555 5556 b080`, la del círculo 3.
    En Java, el elemento 3 de la lista son cuatro bytes, `0xc78e 5dfb`. Multiplicados por ocho dan `0x6 3c72 efd8`, la dirección del círculo 3.
    En Rust, el elemento 3 de la lista son dos direcciones y se leen a la vez: `rdi` recibe la del círculo 3 y `rax`, la de la tabla de `Circulo` como `Forma`.
-14. C, C++, Java y Rust dan un paso
+16. C, C++, Java y Rust dan un paso
    En C, el propio objeto guarda la dirección de la función: es `area_circulo`, en `0x5555 5555 5200`.
    En C++, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7c78`, que cae en la tabla virtual de `Circulo`.
-   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1a10`. Se les suma una dirección fija y `rax` recibe la de la clase `Circulo`.
+   En Java, el bucle salta al reparto, un trozo de código de la JVM. Es quien hace las lecturas que vienen ahora.
    En Rust, en esa tabla está la dirección de `<Circulo as Forma>::area`: `0x5555 5556 95c0`.
-15. C, C++, Java y Rust dan un paso
+17. C, C++, Java y Rust dan un paso
    En C, el procesador salta a `area_circulo`.
    En C++, en esa tabla está la dirección de `Circulo::area`: `0x5555 5555 5370`.
-   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Circulo.area`, en `0x7fff 6f40 1df8`. El código está en otro sitio.
+   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1a10`. Se les suma una dirección fija y `rax` recibe la de la clase `Circulo`.
    En Rust, el procesador salta a `<Circulo as Forma>::area`.
-16. C, C++, Java y Rust dan un paso
+18. C, C++, Java y Rust dan un paso
    En C, `area_circulo` lee `r` (2) y devuelve 12,5664. La suma va por 21,708.
    En C++, el procesador salta a `Circulo::area`.
-   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0600`.
+   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Circulo.area`, en `0x7fff 6f40 1df8`. El código está en otro sitio.
    En Rust, `<Circulo as Forma>::area` lee `r` (2) y devuelve 12,5664. La suma va por 21,708.
-17. C++ y Java dan un paso
+19. C++ y Java dan un paso
    En C++, `Circulo::area` lee `r` (2) y devuelve 12,5664. La suma va por 21,708.
+   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0600`.
+20. Java da un paso
    En Java, el procesador salta a `Circulo.area`.
-18. Java da un paso
+21. Java da un paso
    En Java, `Circulo.area` lee `r` (2) y devuelve 12,5664. La suma va por 21,708.
 
 ## despacho-en-c: La tabla virtual, escrita a mano
@@ -278,7 +300,7 @@ Un programa en C con su `struct` de operaciones y el mismo en C++ con `virtual`.
   ( ) Una
   ( ) Dos
   ( ) Al revés: a mano se lee más
-Las dos leen 3 palabras: el elemento de la lista, la tabla y la función. El puntero escondido de C++ ocupa el mismo sitio que el `ops` de C. La tabla de C++ es más larga (112 bytes entre las dos clases, y 48 en C) porque el compilador añade la descripción del tipo y dos destructores. La diferencia grande está en quién se equivoca: en C hay que acordarse de poner la tabla en cada figura, y nada avisa si es la de otra.
+Las dos leen 3 palabras: el elemento de la lista, la tabla y la función. El puntero escondido de C++ ocupa el mismo sitio que el puntero a la tabla de C. Las instrucciones se distinguen en un número: C termina en `call [rax]` y C++, en `call [rax+0x10]`, porque delante de `area` van los dos destructores. Con ellos, la distancia al principio del objeto y la descripción del tipo, las tablas de C++ ocupan 112 bytes entre las dos clases; las de C, 48. La diferencia grande está en quién se equivoca: en C hay que acordarse de poner la tabla en cada figura, y nada avisa si es la de otra.
 
 1. C y C++ dan un paso
    En C, el elemento 1 de la lista es una dirección: `rdi` recibe `0x5555 5555 9030`, la del círculo 1.
@@ -334,7 +356,7 @@ Cada figura es ahora un `Nombrado`, con su `id`, y después una `Forma`. En la l
   ( ) Solo en C++
   (x) En C++ y en Java
   ( ) En los cuatro
-C++ pasa de 5 pasos a 6 y Java, de 6 a 8. En C++ la lista apunta al centro del objeto, donde empieza la parte `Forma`, y su tabla lleva a un trozo de código que resta 16 a la dirección antes de seguir. En Java solo se hereda de una clase, así que `Forma` pasa a ser una interfaz: su sitio en la clase cambia de una clase a otra y hay que buscarlo cada vez. C hace la misma resta que C++, pero la escribe el programador dentro de cada función y se junta con la lectura del campo. Rust tiene una tabla para cada rasgo y no nota nada.
+C++ pasa de 5 pasos a 6 y Java, de 7 a 9. En C++ la lista apunta al centro del objeto, donde empieza la parte `Forma`, y su tabla lleva a un trozo de código que resta 16 a la dirección antes de seguir. En Java solo se hereda de una clase, así que `Forma` pasa a ser una interfaz: su sitio en la clase cambia de una clase a otra y hay que buscarlo cada vez. C hace la misma resta que C++, pero la escribe el programador dentro de cada función y se junta con la lectura del campo. Rust tiene una tabla para cada rasgo y no nota nada.
 
 [`Nombrado` y `Forma`]
 1. C, C++, Java y Rust dan un paso
@@ -345,90 +367,96 @@ C++ pasa de 5 pasos a 6 y Java, de 6 a 8. En C++ la lista apunta al centro del o
 2. C, C++, Java y Rust dan un paso
    En C, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7da8`, que cae en la tabla de `circulo`.
    En C++, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7ca8`, que cae en la segunda tabla de `Circulo`.
-   En Java, el código que reparte las llamadas lee tres cosas a la vez: en qué interfaz hay que buscar, cuál declara el método y de qué clase es el objeto. Es la clase `Circulo`.
+   En Java, el bucle deja en `rax` dónde está lo que se busca y salta al reparto, un trozo de código de la JVM. Es quien hace las lecturas que vienen ahora.
    En Rust, en esa tabla está la dirección de `<Circulo as Forma>::area`: `0x5555 5556 95c0`.
 3. C, C++, Java y Rust dan un paso
    En C, en esa tabla está la dirección de `area_circulo`: `0x5555 5555 5200`.
    En C++, en esa tabla está la dirección del ajuste de `Circulo::area`: `0x5555 5555 54b0`.
-   En Java, la tabla de interfaces va detrás de la de métodos. Para saltarse esta hay que saber cuántos huecos tiene: 7.
+   En Java, el reparto lee tres cosas a la vez: cuál es la interfaz de la llamada, cuál declara el método y de qué clase es el objeto. Es la clase `Circulo`.
    En Rust, el procesador salta a `<Circulo as Forma>::area`.
 4. C, C++, Java y Rust dan un paso
    En C, el procesador salta a `area_circulo`.
    En C++, el procesador salta al ajuste de `Circulo::area`, un trozo de código que solo corrige la dirección del objeto.
-   En Java, la primera pareja de la tabla de interfaces es la de la interfaz `Forma`, la que se buscaba. Sus métodos empiezan a 552 bytes del principio de la clase.
+   En Java, la tabla de interfaces va detrás de la de métodos. Para saltarse esta hay que saber cuántos huecos tiene: 7.
    En Rust, `<Circulo as Forma>::area` lee `r` (1) y devuelve 3,1416. La suma va por 3,1416.
 5. C, C++ y Java dan un paso
    En C, `area_circulo` lee `r` (1) y devuelve 3,1416. La suma va por 3,1416.
    En C++, el ajuste resta 16 a `rdi`, que pasa a valer `0x5555 5556 b040`, el principio del objeto. Después sigue en `Circulo::area`.
-   En Java, ahí está por fin la ficha del método `Circulo.area`.
+   En Java, la primera pareja de la tabla de interfaces es la de la interfaz `Forma`, la que se buscaba. Sus métodos empiezan a 552 bytes del principio de la clase.
 6. C++ y Java dan un paso
    En C++, `Circulo::area` lee `r` (1) y devuelve 3,1416. La suma va por 3,1416.
-   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0600`.
+   En Java, ahí está por fin la ficha del método `Circulo.area`.
 7. Java da un paso
-   En Java, el procesador salta a `Circulo.area`.
+   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0600`.
 8. Java da un paso
+   En Java, el procesador salta a `Circulo.area`.
+9. Java da un paso
    En Java, `Circulo.area` lee `r` (1) y devuelve 3,1416. La suma va por 3,1416.
-9. Empieza la llamada 2
+10. Empieza la llamada 2
    En C, el elemento 2 de la lista es una dirección: `rdi` recibe `0x5555 5555 9070`, la de la parte `struct forma` del rectángulo 2.
    En C++, el elemento 2 de la lista es una dirección: `rdi` recibe `0x5555 5556 b080`, la de la parte `Forma` del rectángulo 2.
    En Java, el elemento 2 de la lista son cuatro bytes, `0xc78e 5df8`. Multiplicados por ocho dan `0x6 3c72 efc0`, la dirección del rectángulo 2.
    En Rust, el elemento 2 de la lista son dos direcciones y se leen a la vez: `rdi` recibe la del rectángulo 2 y `rax`, la de la tabla de `Rectangulo` como `Forma`.
-10. C, C++, Java y Rust dan un paso
+11. C, C++, Java y Rust dan un paso
    En C, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7db0`, que cae en la tabla de `rectangulo`.
    En C++, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7d00`, que cae en la segunda tabla de `Rectangulo`.
-   En Java, el código que reparte las llamadas lee tres cosas a la vez: en qué interfaz hay que buscar, cuál declara el método y de qué clase es el objeto. Es la clase `Rectangulo`.
+   En Java, el bucle deja en `rax` dónde está lo que se busca y salta al reparto, un trozo de código de la JVM. Es quien hace las lecturas que vienen ahora.
    En Rust, en esa tabla está la dirección de `<Rectangulo as Forma>::area`: `0x5555 5556 9600`.
-11. C, C++, Java y Rust dan un paso
+12. C, C++, Java y Rust dan un paso
    En C, en esa tabla está la dirección de `area_rectangulo`: `0x5555 5555 5220`.
    En C++, en esa tabla está la dirección del ajuste de `Rectangulo::area`: `0x5555 5555 5510`.
-   En Java, la tabla de interfaces va detrás de la de métodos. Para saltarse esta hay que saber cuántos huecos tiene: 7.
+   En Java, el reparto lee tres cosas a la vez: cuál es la interfaz de la llamada, cuál declara el método y de qué clase es el objeto. Es la clase `Rectangulo`.
    En Rust, el procesador salta a `<Rectangulo as Forma>::area`.
-12. C, C++, Java y Rust dan un paso
+13. C, C++, Java y Rust dan un paso
    En C, el procesador salta a `area_rectangulo`.
    En C++, el procesador salta al ajuste de `Rectangulo::area`, un trozo de código que solo corrige la dirección del objeto.
-   En Java, la primera pareja de la tabla de interfaces es la de la interfaz `Forma`, la que se buscaba. Sus métodos empiezan a 552 bytes del principio de la clase.
+   En Java, la tabla de interfaces va detrás de la de métodos. Para saltarse esta hay que saber cuántos huecos tiene: 7.
    En Rust, `<Rectangulo as Forma>::area` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
-13. C, C++ y Java dan un paso
+14. C, C++ y Java dan un paso
    En C, `area_rectangulo` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
    En C++, el ajuste resta 16 a `rdi`, que pasa a valer `0x5555 5556 b070`, el principio del objeto. Después sigue en `Rectangulo::area`.
-   En Java, ahí está por fin la ficha del método `Rectangulo.area`.
-14. C++ y Java dan un paso
+   En Java, la primera pareja de la tabla de interfaces es la de la interfaz `Forma`, la que se buscaba. Sus métodos empiezan a 552 bytes del principio de la clase.
+15. C++ y Java dan un paso
    En C++, `Rectangulo::area` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
-   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0620`.
-15. Java da un paso
-   En Java, el procesador salta a `Rectangulo.area`.
+   En Java, ahí está por fin la ficha del método `Rectangulo.area`.
 16. Java da un paso
+   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0620`.
+17. Java da un paso
+   En Java, el procesador salta a `Rectangulo.area`.
+18. Java da un paso
    En Java, `Rectangulo.area` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
-17. Empieza la llamada 3
+19. Empieza la llamada 3
    En C, el elemento 3 de la lista es una dirección: `rdi` recibe `0x5555 5555 90a0`, la de la parte `struct forma` del círculo 3.
    En C++, el elemento 3 de la lista es una dirección: `rdi` recibe `0x5555 5556 b0b0`, la de la parte `Forma` del círculo 3.
    En Java, el elemento 3 de la lista son cuatro bytes, `0xc78e 5dfd`. Multiplicados por ocho dan `0x6 3c72 efe8`, la dirección del círculo 3.
    En Rust, el elemento 3 de la lista son dos direcciones y se leen a la vez: `rdi` recibe la del círculo 3 y `rax`, la de la tabla de `Circulo` como `Forma`.
-18. C, C++, Java y Rust dan un paso
+20. C, C++, Java y Rust dan un paso
    En C, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7da8`, que cae en la tabla de `circulo`.
    En C++, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7ca8`, que cae en la segunda tabla de `Circulo`.
-   En Java, el código que reparte las llamadas lee tres cosas a la vez: en qué interfaz hay que buscar, cuál declara el método y de qué clase es el objeto. Es la clase `Circulo`.
+   En Java, el bucle deja en `rax` dónde está lo que se busca y salta al reparto, un trozo de código de la JVM. Es quien hace las lecturas que vienen ahora.
    En Rust, en esa tabla está la dirección de `<Circulo as Forma>::area`: `0x5555 5556 95c0`.
-19. C, C++, Java y Rust dan un paso
+21. C, C++, Java y Rust dan un paso
    En C, en esa tabla está la dirección de `area_circulo`: `0x5555 5555 5200`.
    En C++, en esa tabla está la dirección del ajuste de `Circulo::area`: `0x5555 5555 54b0`.
-   En Java, la tabla de interfaces va detrás de la de métodos. Para saltarse esta hay que saber cuántos huecos tiene: 7.
+   En Java, el reparto lee tres cosas a la vez: cuál es la interfaz de la llamada, cuál declara el método y de qué clase es el objeto. Es la clase `Circulo`.
    En Rust, el procesador salta a `<Circulo as Forma>::area`.
-20. C, C++, Java y Rust dan un paso
+22. C, C++, Java y Rust dan un paso
    En C, el procesador salta a `area_circulo`.
    En C++, el procesador salta al ajuste de `Circulo::area`, un trozo de código que solo corrige la dirección del objeto.
-   En Java, la primera pareja de la tabla de interfaces es la de la interfaz `Forma`, la que se buscaba. Sus métodos empiezan a 552 bytes del principio de la clase.
+   En Java, la tabla de interfaces va detrás de la de métodos. Para saltarse esta hay que saber cuántos huecos tiene: 7.
    En Rust, `<Circulo as Forma>::area` lee `r` (2) y devuelve 12,5664. La suma va por 21,708.
-21. C, C++ y Java dan un paso
+23. C, C++ y Java dan un paso
    En C, `area_circulo` lee `r` (2) y devuelve 12,5664. La suma va por 21,708.
    En C++, el ajuste resta 16 a `rdi`, que pasa a valer `0x5555 5556 b0a0`, el principio del objeto. Después sigue en `Circulo::area`.
-   En Java, ahí está por fin la ficha del método `Circulo.area`.
-22. C++ y Java dan un paso
+   En Java, la primera pareja de la tabla de interfaces es la de la interfaz `Forma`, la que se buscaba. Sus métodos empiezan a 552 bytes del principio de la clase.
+24. C++ y Java dan un paso
    En C++, `Circulo::area` lee `r` (2) y devuelve 12,5664. La suma va por 21,708.
+   En Java, ahí está por fin la ficha del método `Circulo.area`.
+25. Java da un paso
    En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0600`.
-23. Java da un paso
+26. Java da un paso
    En Java, el procesador salta a `Circulo.area`.
-24. Java da un paso
+27. Java da un paso
    En Java, `Circulo.area` lee `r` (2) y devuelve 12,5664. La suma va por 21,708.
 [Solo `Forma`]
 1. C, C++, Java y Rust dan un paso
@@ -439,75 +467,81 @@ C++ pasa de 5 pasos a 6 y Java, de 6 a 8. En C++ la lista apunta al centro del o
 2. C, C++, Java y Rust dan un paso
    En C, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7da8`, que cae en la tabla de `circulo`.
    En C++, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7c78`, que cae en la tabla virtual de `Circulo`.
-   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1a10`. Se les suma una dirección fija y `rax` recibe la de la clase `Circulo`.
+   En Java, el bucle salta al reparto, un trozo de código de la JVM. Es quien hace las lecturas que vienen ahora.
    En Rust, en esa tabla está la dirección de `<Circulo as Forma>::area`: `0x5555 5556 95c0`.
 3. C, C++, Java y Rust dan un paso
    En C, en esa tabla está la dirección de `area_circulo`: `0x5555 5555 5200`.
    En C++, en esa tabla está la dirección de `Circulo::area`: `0x5555 5555 5370`.
-   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Circulo.area`, en `0x7fff 6f40 1df8`. El código está en otro sitio.
+   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1a10`. Se les suma una dirección fija y `rax` recibe la de la clase `Circulo`.
    En Rust, el procesador salta a `<Circulo as Forma>::area`.
 4. C, C++, Java y Rust dan un paso
    En C, el procesador salta a `area_circulo`.
    En C++, el procesador salta a `Circulo::area`.
-   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0600`.
+   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Circulo.area`, en `0x7fff 6f40 1df8`. El código está en otro sitio.
    En Rust, `<Circulo as Forma>::area` lee `r` (1) y devuelve 3,1416. La suma va por 3,1416.
 5. C, C++ y Java dan un paso
    En C, `area_circulo` lee `r` (1) y devuelve 3,1416. La suma va por 3,1416.
    En C++, `Circulo::area` lee `r` (1) y devuelve 3,1416. La suma va por 3,1416.
-   En Java, el procesador salta a `Circulo.area`.
+   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0600`.
 6. Java da un paso
+   En Java, el procesador salta a `Circulo.area`.
+7. Java da un paso
    En Java, `Circulo.area` lee `r` (1) y devuelve 3,1416. La suma va por 3,1416.
-7. Empieza la llamada 2
+8. Empieza la llamada 2
    En C, el elemento 2 de la lista es una dirección: `rdi` recibe `0x5555 5555 9050`, la del rectángulo 2.
    En C++, el elemento 2 de la lista es una dirección: `rdi` recibe `0x5555 5556 b060`, la del rectángulo 2.
    En Java, el elemento 2 de la lista son cuatro bytes, `0xc78e 5df7`. Multiplicados por ocho dan `0x6 3c72 efb8`, la dirección del rectángulo 2.
    En Rust, el elemento 2 de la lista son dos direcciones y se leen a la vez: `rdi` recibe la del rectángulo 2 y `rax`, la de la tabla de `Rectangulo` como `Forma`.
-8. C, C++, Java y Rust dan un paso
+9. C, C++, Java y Rust dan un paso
    En C, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7db0`, que cae en la tabla de `rectangulo`.
    En C++, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7ca0`, que cae en la tabla virtual de `Rectangulo`.
-   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1c20`. Se les suma una dirección fija y `rax` recibe la de la clase `Rectangulo`.
+   En Java, el bucle salta al reparto, un trozo de código de la JVM. Es quien hace las lecturas que vienen ahora.
    En Rust, en esa tabla está la dirección de `<Rectangulo as Forma>::area`: `0x5555 5556 95e0`.
-9. C, C++, Java y Rust dan un paso
+10. C, C++, Java y Rust dan un paso
    En C, en esa tabla está la dirección de `area_rectangulo`: `0x5555 5555 5220`.
    En C++, en esa tabla está la dirección de `Rectangulo::area`: `0x5555 5555 53d0`.
-   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Rectangulo.area`, en `0x7fff 6f40 1e50`. El código está en otro sitio.
+   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1c20`. Se les suma una dirección fija y `rax` recibe la de la clase `Rectangulo`.
    En Rust, el procesador salta a `<Rectangulo as Forma>::area`.
-10. C, C++, Java y Rust dan un paso
+11. C, C++, Java y Rust dan un paso
    En C, el procesador salta a `area_rectangulo`.
    En C++, el procesador salta a `Rectangulo::area`.
-   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0620`.
+   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Rectangulo.area`, en `0x7fff 6f40 1e50`. El código está en otro sitio.
    En Rust, `<Rectangulo as Forma>::area` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
-11. C, C++ y Java dan un paso
+12. C, C++ y Java dan un paso
    En C, `area_rectangulo` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
    En C++, `Rectangulo::area` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
+   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0620`.
+13. Java da un paso
    En Java, el procesador salta a `Rectangulo.area`.
-12. Java da un paso
+14. Java da un paso
    En Java, `Rectangulo.area` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
-13. Empieza la llamada 3
+15. Empieza la llamada 3
    En C, el elemento 3 de la lista es una dirección: `rdi` recibe `0x5555 5555 9070`, la del círculo 3.
    En C++, el elemento 3 de la lista es una dirección: `rdi` recibe `0x5555 5556 b080`, la del círculo 3.
    En Java, el elemento 3 de la lista son cuatro bytes, `0xc78e 5dfb`. Multiplicados por ocho dan `0x6 3c72 efd8`, la dirección del círculo 3.
    En Rust, el elemento 3 de la lista son dos direcciones y se leen a la vez: `rdi` recibe la del círculo 3 y `rax`, la de la tabla de `Circulo` como `Forma`.
-14. C, C++, Java y Rust dan un paso
+16. C, C++, Java y Rust dan un paso
    En C, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7da8`, que cae en la tabla de `circulo`.
    En C++, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7c78`, que cae en la tabla virtual de `Circulo`.
-   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1a10`. Se les suma una dirección fija y `rax` recibe la de la clase `Circulo`.
+   En Java, el bucle salta al reparto, un trozo de código de la JVM. Es quien hace las lecturas que vienen ahora.
    En Rust, en esa tabla está la dirección de `<Circulo as Forma>::area`: `0x5555 5556 95c0`.
-15. C, C++, Java y Rust dan un paso
+17. C, C++, Java y Rust dan un paso
    En C, en esa tabla está la dirección de `area_circulo`: `0x5555 5555 5200`.
    En C++, en esa tabla está la dirección de `Circulo::area`: `0x5555 5555 5370`.
-   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Circulo.area`, en `0x7fff 6f40 1df8`. El código está en otro sitio.
+   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1a10`. Se les suma una dirección fija y `rax` recibe la de la clase `Circulo`.
    En Rust, el procesador salta a `<Circulo as Forma>::area`.
-16. C, C++, Java y Rust dan un paso
+18. C, C++, Java y Rust dan un paso
    En C, el procesador salta a `area_circulo`.
    En C++, el procesador salta a `Circulo::area`.
-   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0600`.
+   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Circulo.area`, en `0x7fff 6f40 1df8`. El código está en otro sitio.
    En Rust, `<Circulo as Forma>::area` lee `r` (2) y devuelve 12,5664. La suma va por 21,708.
-17. C, C++ y Java dan un paso
+19. C, C++ y Java dan un paso
    En C, `area_circulo` lee `r` (2) y devuelve 12,5664. La suma va por 21,708.
    En C++, `Circulo::area` lee `r` (2) y devuelve 12,5664. La suma va por 21,708.
+   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0600`.
+20. Java da un paso
    En Java, el procesador salta a `Circulo.area`.
-18. Java da un paso
+21. Java da un paso
    En Java, `Circulo.area` lee `r` (2) y devuelve 12,5664. La suma va por 21,708.
 
 ## ajuste-de-this: El trozo de código que corrige `this`
@@ -517,7 +551,7 @@ La misma lista de formas con dos bases, solo en C++. En la otra historia, la tab
   ( ) La suma sale igual: son los mismos objetos
   (x) Da otra suma y no avisa nadie
   ( ) Se llama a la función de otra figura
-La suma da 0 en vez de 21,708. La función es la correcta, pero cree que el objeto empieza 16 bytes más allá, y donde espera el radio encuentra el tamaño del trozo siguiente de `malloc`. Leído como un `double`, ese entero es un número tan pequeño que el área se queda en cero. Ningún compilador deja la tabla así. Quien se salta la corrección es el programador, con un `reinterpret_cast<Forma*>`: entonces se mira la primera tabla en vez de la segunda y la llamada acaba en `codigo`, que ocupa ese hueco.
+La suma da 0 en vez de 21,708. La función es la correcta, pero cree que el objeto empieza 16 bytes más allá, y donde espera el radio encuentra el tamaño del trozo siguiente de `malloc`. Leído como un `double`, ese entero es un número tan pequeño que el área se queda en cero. Ningún compilador deja la tabla así. Quien se salta la corrección es el programador: con un `reinterpret_cast<Forma*>`, o si guarda la figura en un `void*` y la recupera como `Forma*`. Entonces se mira la primera tabla en vez de la segunda y la llamada acaba en `codigo`, que ocupa ese hueco.
 
 [Con el ajuste]
 1. C++ da un paso
@@ -636,75 +670,81 @@ No hay ni un salto en ninguna franja: el compilador ha puesto el producto dentro
 2. C, C++, Java y Rust dan un paso
    En C, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7da8`, que cae en la tabla de `circulo`.
    En C++, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7c78`, que cae en la tabla virtual de `Circulo`.
-   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1a10`. Se les suma una dirección fija y `rax` recibe la de la clase `Circulo`.
+   En Java, el bucle salta al reparto, un trozo de código de la JVM. Es quien hace las lecturas que vienen ahora.
    En Rust, en esa tabla está la dirección de `<Circulo as Forma>::area`: `0x5555 5556 95c0`.
 3. C, C++, Java y Rust dan un paso
    En C, en esa tabla está la dirección de `area_circulo`: `0x5555 5555 5200`.
    En C++, en esa tabla está la dirección de `Circulo::area`: `0x5555 5555 5370`.
-   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Circulo.area`, en `0x7fff 6f40 1df8`. El código está en otro sitio.
+   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1a10`. Se les suma una dirección fija y `rax` recibe la de la clase `Circulo`.
    En Rust, el procesador salta a `<Circulo as Forma>::area`.
 4. C, C++, Java y Rust dan un paso
    En C, el procesador salta a `area_circulo`.
    En C++, el procesador salta a `Circulo::area`.
-   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0600`.
+   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Circulo.area`, en `0x7fff 6f40 1df8`. El código está en otro sitio.
    En Rust, `<Circulo as Forma>::area` lee `r` (1) y devuelve 3,1416. La suma va por 3,1416.
 5. C, C++ y Java dan un paso
    En C, `area_circulo` lee `r` (1) y devuelve 3,1416. La suma va por 3,1416.
    En C++, `Circulo::area` lee `r` (1) y devuelve 3,1416. La suma va por 3,1416.
-   En Java, el procesador salta a `Circulo.area`.
+   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0600`.
 6. Java da un paso
+   En Java, el procesador salta a `Circulo.area`.
+7. Java da un paso
    En Java, `Circulo.area` lee `r` (1) y devuelve 3,1416. La suma va por 3,1416.
-7. Empieza la llamada 2
+8. Empieza la llamada 2
    En C, el elemento 2 de la lista es una dirección: `rdi` recibe `0x5555 5555 9050`, la del rectángulo 2.
    En C++, el elemento 2 de la lista es una dirección: `rdi` recibe `0x5555 5556 b060`, la del rectángulo 2.
    En Java, el elemento 2 de la lista son cuatro bytes, `0xc78e 5df7`. Multiplicados por ocho dan `0x6 3c72 efb8`, la dirección del rectángulo 2.
    En Rust, el elemento 2 de la lista son dos direcciones y se leen a la vez: `rdi` recibe la del rectángulo 2 y `rax`, la de la tabla de `Rectangulo` como `Forma`.
-8. C, C++, Java y Rust dan un paso
+9. C, C++, Java y Rust dan un paso
    En C, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7db0`, que cae en la tabla de `rectangulo`.
    En C++, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7ca0`, que cae en la tabla virtual de `Rectangulo`.
-   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1c20`. Se les suma una dirección fija y `rax` recibe la de la clase `Rectangulo`.
+   En Java, el bucle salta al reparto, un trozo de código de la JVM. Es quien hace las lecturas que vienen ahora.
    En Rust, en esa tabla está la dirección de `<Rectangulo as Forma>::area`: `0x5555 5556 95e0`.
-9. C, C++, Java y Rust dan un paso
+10. C, C++, Java y Rust dan un paso
    En C, en esa tabla está la dirección de `area_rectangulo`: `0x5555 5555 5220`.
    En C++, en esa tabla está la dirección de `Rectangulo::area`: `0x5555 5555 53d0`.
-   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Rectangulo.area`, en `0x7fff 6f40 1e50`. El código está en otro sitio.
+   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1c20`. Se les suma una dirección fija y `rax` recibe la de la clase `Rectangulo`.
    En Rust, el procesador salta a `<Rectangulo as Forma>::area`.
-10. C, C++, Java y Rust dan un paso
+11. C, C++, Java y Rust dan un paso
    En C, el procesador salta a `area_rectangulo`.
    En C++, el procesador salta a `Rectangulo::area`.
-   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0620`.
+   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Rectangulo.area`, en `0x7fff 6f40 1e50`. El código está en otro sitio.
    En Rust, `<Rectangulo as Forma>::area` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
-11. C, C++ y Java dan un paso
+12. C, C++ y Java dan un paso
    En C, `area_rectangulo` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
    En C++, `Rectangulo::area` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
+   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0620`.
+13. Java da un paso
    En Java, el procesador salta a `Rectangulo.area`.
-12. Java da un paso
+14. Java da un paso
    En Java, `Rectangulo.area` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
-13. Empieza la llamada 3
+15. Empieza la llamada 3
    En C, el elemento 3 de la lista es una dirección: `rdi` recibe `0x5555 5555 9070`, la del círculo 3.
    En C++, el elemento 3 de la lista es una dirección: `rdi` recibe `0x5555 5556 b080`, la del círculo 3.
    En Java, el elemento 3 de la lista son cuatro bytes, `0xc78e 5dfb`. Multiplicados por ocho dan `0x6 3c72 efd8`, la dirección del círculo 3.
    En Rust, el elemento 3 de la lista son dos direcciones y se leen a la vez: `rdi` recibe la del círculo 3 y `rax`, la de la tabla de `Circulo` como `Forma`.
-14. C, C++, Java y Rust dan un paso
+16. C, C++, Java y Rust dan un paso
    En C, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7da8`, que cae en la tabla de `circulo`.
    En C++, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7c78`, que cae en la tabla virtual de `Circulo`.
-   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1a10`. Se les suma una dirección fija y `rax` recibe la de la clase `Circulo`.
+   En Java, el bucle salta al reparto, un trozo de código de la JVM. Es quien hace las lecturas que vienen ahora.
    En Rust, en esa tabla está la dirección de `<Circulo as Forma>::area`: `0x5555 5556 95c0`.
-15. C, C++, Java y Rust dan un paso
+17. C, C++, Java y Rust dan un paso
    En C, en esa tabla está la dirección de `area_circulo`: `0x5555 5555 5200`.
    En C++, en esa tabla está la dirección de `Circulo::area`: `0x5555 5555 5370`.
-   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Circulo.area`, en `0x7fff 6f40 1df8`. El código está en otro sitio.
+   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1a10`. Se les suma una dirección fija y `rax` recibe la de la clase `Circulo`.
    En Rust, el procesador salta a `<Circulo as Forma>::area`.
-16. C, C++, Java y Rust dan un paso
+18. C, C++, Java y Rust dan un paso
    En C, el procesador salta a `area_circulo`.
    En C++, el procesador salta a `Circulo::area`.
-   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0600`.
+   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Circulo.area`, en `0x7fff 6f40 1df8`. El código está en otro sitio.
    En Rust, `<Circulo as Forma>::area` lee `r` (2) y devuelve 12,5664. La suma va por 21,708.
-17. C, C++ y Java dan un paso
+19. C, C++ y Java dan un paso
    En C, `area_circulo` lee `r` (2) y devuelve 12,5664. La suma va por 21,708.
    En C++, `Circulo::area` lee `r` (2) y devuelve 12,5664. La suma va por 21,708.
+   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0600`.
+20. Java da un paso
    En Java, el procesador salta a `Circulo.area`.
-18. Java da un paso
+21. Java da un paso
    En Java, `Circulo.area` lee `r` (2) y devuelve 12,5664. La suma va por 21,708.
 
 ## virtual-o-plantilla: `virtual` o una plantilla
@@ -819,18 +859,18 @@ Hay 3 copias, una por tipo, y `dyn` sigue con una: un solo bucle que pregunta a 
    En Rust con `dyn`, `<Triangulo as Forma>::area` lee `base` (4) y `altura` (2) y devuelve 4. La suma va por 13,1416.
 
 ## borrar-el-tipo-a-mano: Borrar el tipo a mano
-Una lista de `std::function<double()>` al lado de la de `Box<dyn Forma>`. Aquí ninguna figura hereda de nada. En la segunda historia cada una lleva además un `id` de ocho bytes. Mira dónde cae.
+Una `std::function<double()>` guarda cualquier cosa que se pueda llamar sin argumentos y devuelva un `double`. Aquí hay una lista de ellas al lado de la de `Box<dyn Forma>`, y ninguna figura hereda de nada. En la segunda historia cada una lleva además un `id` de ocho bytes. Mira dónde cae.
 
 ¿Qué figuras dejan de caber dentro de su `std::function` al ponerles el `id`?
   ( ) Ninguna
   (x) El rectángulo
   ( ) Los círculos
   ( ) Todas
-Dentro hay 16 bytes. El círculo pasa de 8 bytes a 16 y sigue cabiendo; el rectángulo, de 16 a 24, y se va a su propio trozo de `malloc`. Nadie avisa de eso: se nota en la llamada, que lee una palabra más. El estándar recomienda que lo pequeño vaya dentro y no dice cuánto es pequeño: los 16 bytes son de la biblioteca de GCC. A cambio de 32 bytes por elemento, el doble que en Rust, la dirección de la función está en la propia lista y se llega a ella con una lectura en vez de 2.
+Dentro hay 16 bytes. El círculo pasa de 8 bytes a 16 y sigue cabiendo; el rectángulo, de 16 a 24, y se va a su propio trozo de `malloc`. Nadie avisa de eso: se nota en la llamada, que lee una palabra más. El estándar recomienda que lo pequeño vaya dentro y no dice cuánto es pequeño: los 16 bytes son de la biblioteca de GCC, que además solo guarda dentro lo que se puede copiar byte a byte. A cambio de 32 bytes por elemento, el doble que en Rust, la dirección de la función está en la propia lista y se llega a ella con una lectura en vez de 2.
 
 [Solo las medidas]
 1. C++ y Rust dan un paso
-   En C++, el elemento 1 lleva dentro la dirección de la función: `rip` recibe la de `_M_invoke<Circulo>`. La otra dirección, la de `_M_manager<Circulo>`, solo se compara con cero, por si la `std::function` estuviera vacía.
+   En C++, el elemento 1 lleva dentro la dirección a la que va la llamada: la de `_M_invoke<Circulo>`. La otra dirección, la de `_M_manager<Circulo>`, solo se compara con cero, por si la `std::function` estuviera vacía.
    En Rust, el elemento 1 de la lista son dos direcciones y se leen a la vez: `rdi` recibe la del círculo 1 y `rax`, la de la tabla de `Circulo` como `Forma`.
 2. C++ y Rust dan un paso
    En C++, el procesador salta a `_M_invoke<Circulo>`.
@@ -841,7 +881,7 @@ Dentro hay 16 bytes. El círculo pasa de 8 bytes a 16 y sigue cabiendo; el rect�
 4. Rust da un paso
    En Rust, `<Circulo as Forma>::area` lee `r` (1) y devuelve 3,1416. La suma va por 3,1416.
 5. Empieza la llamada 2
-   En C++, el elemento 2 lleva dentro la dirección de la función: `rip` recibe la de `_M_invoke<Rectangulo>`. La otra dirección, la de `_M_manager<Rectangulo>`, solo se compara con cero, por si la `std::function` estuviera vacía.
+   En C++, el elemento 2 lleva dentro la dirección a la que va la llamada: la de `_M_invoke<Rectangulo>`. La otra dirección, la de `_M_manager<Rectangulo>`, solo se compara con cero, por si la `std::function` estuviera vacía.
    En Rust, el elemento 2 de la lista son dos direcciones y se leen a la vez: `rdi` recibe la del rectángulo 2 y `rax`, la de la tabla de `Rectangulo` como `Forma`.
 6. C++ y Rust dan un paso
    En C++, el procesador salta a `_M_invoke<Rectangulo>`.
@@ -852,7 +892,7 @@ Dentro hay 16 bytes. El círculo pasa de 8 bytes a 16 y sigue cabiendo; el rect�
 8. Rust da un paso
    En Rust, `<Rectangulo as Forma>::area` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
 9. Empieza la llamada 3
-   En C++, el elemento 3 lleva dentro la dirección de la función: `rip` recibe la de `_M_invoke<Circulo>`. La otra dirección, la de `_M_manager<Circulo>`, solo se compara con cero, por si la `std::function` estuviera vacía.
+   En C++, el elemento 3 lleva dentro la dirección a la que va la llamada: la de `_M_invoke<Circulo>`. La otra dirección, la de `_M_manager<Circulo>`, solo se compara con cero, por si la `std::function` estuviera vacía.
    En Rust, el elemento 3 de la lista son dos direcciones y se leen a la vez: `rdi` recibe la del círculo 3 y `rax`, la de la tabla de `Circulo` como `Forma`.
 10. C++ y Rust dan un paso
    En C++, el procesador salta a `_M_invoke<Circulo>`.
@@ -864,7 +904,7 @@ Dentro hay 16 bytes. El círculo pasa de 8 bytes a 16 y sigue cabiendo; el rect�
    En Rust, `<Circulo as Forma>::area` lee `r` (2) y devuelve 12,5664. La suma va por 21,708.
 [Con un `id`]
 1. C++ y Rust dan un paso
-   En C++, el elemento 1 lleva dentro la dirección de la función: `rip` recibe la de `_M_invoke<Circulo>`. La otra dirección, la de `_M_manager<Circulo>`, solo se compara con cero, por si la `std::function` estuviera vacía.
+   En C++, el elemento 1 lleva dentro la dirección a la que va la llamada: la de `_M_invoke<Circulo>`. La otra dirección, la de `_M_manager<Circulo>`, solo se compara con cero, por si la `std::function` estuviera vacía.
    En Rust, el elemento 1 de la lista son dos direcciones y se leen a la vez: `rdi` recibe la del círculo 1 y `rax`, la de la tabla de `Circulo` como `Forma`.
 2. C++ y Rust dan un paso
    En C++, el procesador salta a `_M_invoke<Circulo>`.
@@ -875,7 +915,7 @@ Dentro hay 16 bytes. El círculo pasa de 8 bytes a 16 y sigue cabiendo; el rect�
 4. Rust da un paso
    En Rust, `<Circulo as Forma>::area` lee `r` (1) y devuelve 3,1416. La suma va por 3,1416.
 5. Empieza la llamada 2
-   En C++, el elemento 2 lleva dentro la dirección de la función: `rip` recibe la de `_M_invoke<Rectangulo>`. La otra dirección, la de `_M_manager<Rectangulo>`, solo se compara con cero, por si la `std::function` estuviera vacía.
+   En C++, el elemento 2 lleva dentro la dirección a la que va la llamada: la de `_M_invoke<Rectangulo>`. La otra dirección, la de `_M_manager<Rectangulo>`, solo se compara con cero, por si la `std::function` estuviera vacía.
    En Rust, el elemento 2 de la lista son dos direcciones y se leen a la vez: `rdi` recibe la del rectángulo 2 y `rax`, la de la tabla de `Rectangulo` como `Forma`.
 6. C++ y Rust dan un paso
    En C++, el procesador salta a `_M_invoke<Rectangulo>`.
@@ -887,7 +927,7 @@ Dentro hay 16 bytes. El círculo pasa de 8 bytes a 16 y sigue cabiendo; el rect�
    En C++, `_M_invoke<Rectangulo>` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
    En Rust, `<Rectangulo as Forma>::area` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
 9. Empieza la llamada 3
-   En C++, el elemento 3 lleva dentro la dirección de la función: `rip` recibe la de `_M_invoke<Circulo>`. La otra dirección, la de `_M_manager<Circulo>`, solo se compara con cero, por si la `std::function` estuviera vacía.
+   En C++, el elemento 3 lleva dentro la dirección a la que va la llamada: la de `_M_invoke<Circulo>`. La otra dirección, la de `_M_manager<Circulo>`, solo se compara con cero, por si la `std::function` estuviera vacía.
    En Rust, el elemento 3 de la lista son dos direcciones y se leen a la vez: `rdi` recibe la del círculo 3 y `rax`, la de la tabla de `Circulo` como `Forma`.
 10. C++ y Rust dan un paso
    En C++, el procesador salta a `_M_invoke<Circulo>`.
@@ -909,99 +949,107 @@ Pon las figuras que quieras, elige cómo llama cada lenguaje y cuántas funcione
 2. C, C++, Java y Rust dan un paso
    En C, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7da8`, que cae en la tabla de `circulo`.
    En C++, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7c78`, que cae en la tabla virtual de `Circulo`.
-   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1a10`. Se les suma una dirección fija y `rax` recibe la de la clase `Circulo`.
+   En Java, el bucle salta al reparto, un trozo de código de la JVM. Es quien hace las lecturas que vienen ahora.
    En Rust, en esa tabla está la dirección de `<Circulo as Forma>::area`: `0x5555 5556 95c0`.
 3. C, C++, Java y Rust dan un paso
    En C, en esa tabla está la dirección de `area_circulo`: `0x5555 5555 5200`.
    En C++, en esa tabla está la dirección de `Circulo::area`: `0x5555 5555 5370`.
-   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Circulo.area`, en `0x7fff 6f40 1df8`. El código está en otro sitio.
+   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1a10`. Se les suma una dirección fija y `rax` recibe la de la clase `Circulo`.
    En Rust, el procesador salta a `<Circulo as Forma>::area`.
 4. C, C++, Java y Rust dan un paso
    En C, el procesador salta a `area_circulo`.
    En C++, el procesador salta a `Circulo::area`.
-   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0600`.
+   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Circulo.area`, en `0x7fff 6f40 1df8`. El código está en otro sitio.
    En Rust, `<Circulo as Forma>::area` lee `r` (1) y devuelve 3,1416. La suma va por 3,1416.
 5. C, C++ y Java dan un paso
    En C, `area_circulo` lee `r` (1) y devuelve 3,1416. La suma va por 3,1416.
    En C++, `Circulo::area` lee `r` (1) y devuelve 3,1416. La suma va por 3,1416.
-   En Java, el procesador salta a `Circulo.area`.
+   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0600`.
 6. Java da un paso
+   En Java, el procesador salta a `Circulo.area`.
+7. Java da un paso
    En Java, `Circulo.area` lee `r` (1) y devuelve 3,1416. La suma va por 3,1416.
-7. Empieza la llamada 2
+8. Empieza la llamada 2
    En C, el elemento 2 de la lista es una dirección: `rdi` recibe `0x5555 5555 9060`, la del rectángulo 2.
    En C++, el elemento 2 de la lista es una dirección: `rdi` recibe `0x5555 5556 b070`, la del rectángulo 2.
    En Java, el elemento 2 de la lista son cuatro bytes, `0xc78e 5df7`. Multiplicados por ocho dan `0x6 3c72 efb8`, la dirección del rectángulo 2.
    En Rust, el elemento 2 de la lista son dos direcciones y se leen a la vez: `rdi` recibe la del rectángulo 2 y `rax`, la de la tabla de `Rectangulo` como `Forma`.
-8. C, C++, Java y Rust dan un paso
+9. C, C++, Java y Rust dan un paso
    En C, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7db8`, que cae en la tabla de `rectangulo`.
    En C++, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7ca8`, que cae en la tabla virtual de `Rectangulo`.
-   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1c28`. Se les suma una dirección fija y `rax` recibe la de la clase `Rectangulo`.
+   En Java, el bucle salta al reparto, un trozo de código de la JVM. Es quien hace las lecturas que vienen ahora.
    En Rust, en esa tabla está la dirección de `<Rectangulo as Forma>::area`: `0x5555 5556 9600`.
-9. C, C++, Java y Rust dan un paso
+10. C, C++, Java y Rust dan un paso
    En C, en esa tabla está la dirección de `area_rectangulo`: `0x5555 5555 5240`.
    En C++, en esa tabla está la dirección de `Rectangulo::area`: `0x5555 5555 53f0`.
-   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Rectangulo.area`, en `0x7fff 6f40 1ea8`. El código está en otro sitio.
+   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1c28`. Se les suma una dirección fija y `rax` recibe la de la clase `Rectangulo`.
    En Rust, el procesador salta a `<Rectangulo as Forma>::area`.
-10. C, C++, Java y Rust dan un paso
+11. C, C++, Java y Rust dan un paso
    En C, el procesador salta a `area_rectangulo`.
    En C++, el procesador salta a `Rectangulo::area`.
-   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0640`.
+   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Rectangulo.area`, en `0x7fff 6f40 1ea8`. El código está en otro sitio.
    En Rust, `<Rectangulo as Forma>::area` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
-11. C, C++ y Java dan un paso
+12. C, C++ y Java dan un paso
    En C, `area_rectangulo` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
    En C++, `Rectangulo::area` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
+   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0640`.
+13. Java da un paso
    En Java, el procesador salta a `Rectangulo.area`.
-12. Java da un paso
+14. Java da un paso
    En Java, `Rectangulo.area` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
-13. Empieza la llamada 3
+15. Empieza la llamada 3
    En C, el elemento 3 de la lista es una dirección: `rdi` recibe `0x5555 5555 9080`, la del triángulo 3.
    En C++, el elemento 3 de la lista es una dirección: `rdi` recibe `0x5555 5556 b090`, la del triángulo 3.
    En Java, el elemento 3 de la lista son cuatro bytes, `0xc78e 5dfb`. Multiplicados por ocho dan `0x6 3c72 efd8`, la dirección del triángulo 3.
    En Rust, el elemento 3 de la lista son dos direcciones y se leen a la vez: `rdi` recibe la del triángulo 3 y `rax`, la de la tabla de `Triangulo` como `Forma`.
-14. C, C++, Java y Rust dan un paso
+16. C, C++, Java y Rust dan un paso
    En C, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7dc8`, que cae en la tabla de `triangulo`.
    En C++, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7cd8`, que cae en la tabla virtual de `Triangulo`.
-   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1e40`. Se les suma una dirección fija y `rax` recibe la de la clase `Triangulo`.
+   En Java, el bucle salta al reparto, un trozo de código de la JVM. Es quien hace las lecturas que vienen ahora.
    En Rust, en esa tabla está la dirección de `<Triangulo as Forma>::area`: `0x5555 5556 9640`.
-15. C, C++, Java y Rust dan un paso
+17. C, C++, Java y Rust dan un paso
    En C, en esa tabla está la dirección de `area_triangulo`: `0x5555 5555 5280`.
    En C++, en esa tabla está la dirección de `Triangulo::area`: `0x5555 5555 5470`.
-   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Triangulo.area`, en `0x7fff 6f40 1f58`. El código está en otro sitio.
+   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1e40`. Se les suma una dirección fija y `rax` recibe la de la clase `Triangulo`.
    En Rust, el procesador salta a `<Triangulo as Forma>::area`.
-16. C, C++, Java y Rust dan un paso
+18. C, C++, Java y Rust dan un paso
    En C, el procesador salta a `area_triangulo`.
    En C++, el procesador salta a `Triangulo::area`.
-   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0680`.
+   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Triangulo.area`, en `0x7fff 6f40 1f58`. El código está en otro sitio.
    En Rust, `<Triangulo as Forma>::area` lee `base` (4) y `altura` (2) y devuelve 4. La suma va por 13,1416.
-17. C, C++ y Java dan un paso
+19. C, C++ y Java dan un paso
    En C, `area_triangulo` lee `base` (4) y `altura` (2) y devuelve 4. La suma va por 13,1416.
    En C++, `Triangulo::area` lee `base` (4) y `altura` (2) y devuelve 4. La suma va por 13,1416.
+   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0680`.
+20. Java da un paso
    En Java, el procesador salta a `Triangulo.area`.
-18. Java da un paso
+21. Java da un paso
    En Java, `Triangulo.area` lee `base` (4) y `altura` (2) y devuelve 4. La suma va por 13,1416.
-19. Empieza la llamada 4
+22. Empieza la llamada 4
    En C, el elemento 4 de la lista es una dirección: `rdi` recibe `0x5555 5555 90a0`, la del círculo 4.
    En C++, el elemento 4 de la lista es una dirección: `rdi` recibe `0x5555 5556 b0b0`, la del círculo 4.
    En Java, el elemento 4 de la lista son cuatro bytes, `0xc78e 5dff`. Multiplicados por ocho dan `0x6 3c72 eff8`, la dirección del círculo 4.
    En Rust, el elemento 4 de la lista son dos direcciones y se leen a la vez: `rdi` recibe la del círculo 4 y `rax`, la de la tabla de `Circulo` como `Forma`.
-20. C, C++, Java y Rust dan un paso
+23. C, C++, Java y Rust dan un paso
    En C, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7da8`, que cae en la tabla de `circulo`.
    En C++, en esa dirección hay otra dirección: `rax` recibe `0x5555 5555 7c78`, que cae en la tabla virtual de `Circulo`.
-   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1a10`. Se les suma una dirección fija y `rax` recibe la de la clase `Circulo`.
+   En Java, el bucle salta al reparto, un trozo de código de la JVM. Es quien hace las lecturas que vienen ahora.
    En Rust, en esa tabla está la dirección de `<Circulo as Forma>::area`: `0x5555 5556 95c0`.
-21. C, C++, Java y Rust dan un paso
+24. C, C++, Java y Rust dan un paso
    En C, en esa tabla está la dirección de `area_circulo`: `0x5555 5555 5200`.
    En C++, en esa tabla está la dirección de `Circulo::area`: `0x5555 5555 5370`.
-   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Circulo.area`, en `0x7fff 6f40 1df8`. El código está en otro sitio.
+   En Java, la cabecera del objeto guarda su clase en cuatro bytes, `0x100 1a10`. Se les suma una dirección fija y `rax` recibe la de la clase `Circulo`.
    En Rust, el procesador salta a `<Circulo as Forma>::area`.
-22. C, C++, Java y Rust dan un paso
+25. C, C++, Java y Rust dan un paso
    En C, el procesador salta a `area_circulo`.
    En C++, el procesador salta a `Circulo::area`.
-   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0600`.
+   En Java, el hueco 5 de la tabla de la clase lleva a la ficha del método `Circulo.area`, en `0x7fff 6f40 1df8`. El código está en otro sitio.
    En Rust, `<Circulo as Forma>::area` lee `r` (2) y devuelve 12,5664. La suma va por 25,708.
-23. C, C++ y Java dan un paso
+26. C, C++ y Java dan un paso
    En C, `area_circulo` lee `r` (2) y devuelve 12,5664. La suma va por 25,708.
    En C++, `Circulo::area` lee `r` (2) y devuelve 12,5664. La suma va por 25,708.
+   En Java, la ficha del método dice por dónde se entra a su código compilado: `0x7fff e034 0600`.
+27. Java da un paso
    En Java, el procesador salta a `Circulo.area`.
-24. Java da un paso
+28. Java da un paso
    En Java, `Circulo.area` lee `r` (2) y devuelve 12,5664. La suma va por 25,708.

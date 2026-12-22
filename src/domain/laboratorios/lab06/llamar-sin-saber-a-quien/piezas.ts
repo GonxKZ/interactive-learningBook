@@ -5,29 +5,50 @@ import type { PiezaViva, RelacionViva } from '../../nucleo/motor.ts';
 import { escribirDireccion, escribirNumero, escribirOctetos } from '../comun/bytes.ts';
 import { memoriaDeLosDatos, memoriaDeLosTipos } from './cuentas.ts';
 import type { Estado } from './estado.ts';
-import { explicarBloque, explicarFranja, explicarFuncion, explicarPalabra } from './explicar.ts';
+import {
+  explicarBloque,
+  explicarFranja,
+  explicarFuncion,
+  explicarPalabra,
+  explicarRegistro,
+  explicarSuma,
+} from './explicar.ts';
 import { leerPalabra } from './leer.ts';
 import { funcionActual, ordenPendiente, queHayEn } from './maquina.ts';
 import type { Franja } from './maquina.ts';
 import { contar, de, enFrase, nombreDeFuncion } from './nombres.ts';
-import type { Bloque, Funcion, Palabra, PapelDeBloque } from './tipos.ts';
+import { DESTINO } from './tipos.ts';
+import type { Bloque, Funcion, Orden, Palabra, PapelDeBloque } from './tipos.ts';
 
 export const piezas = ({ franjas }: Estado): readonly IdPieza[] => franjas.map(({ id }) => id);
 
-/** Los registros que usa el programa de una franja, en el orden en que salen. */
+/** Los registros que escribe una orden, en el orden en que salen. */
+function registrosDeOrden(orden: Orden): readonly string[] {
+  switch (orden.tipo) {
+    case 'leer':
+      return [
+        ...orden.lecturas.flatMap(({ registro }) => registro ?? []),
+        ...Object.keys(orden.valores ?? {}),
+        ...Object.keys(orden.copias ?? {}),
+      ];
+    case 'saltar':
+      return Object.keys(orden.valores ?? {});
+    case 'restar':
+      return [orden.registro];
+    case 'calcular':
+      return [];
+  }
+}
+
+/** Los registros que usa el programa de una franja, primero los del bucle. Los que dicen adónde se va, al final. */
 function registrosDe({ mundo }: Franja): readonly string[] {
-  const nombres = mundo.funciones.flatMap(({ ordenes }) =>
-    ordenes.flatMap((orden) =>
-      orden.tipo === 'leer'
-        ? [
-            ...orden.lecturas.flatMap(({ registro }) => registro ?? []),
-            ...Object.keys(orden.valores ?? {}),
-            ...Object.keys(orden.copias ?? {}),
-          ]
-        : [],
-    ),
-  );
-  return [...new Set(nombres)];
+  const enOrden = [
+    ...mundo.funciones.filter(({ papel }) => papel === 'bucle'),
+    ...mundo.funciones.filter(({ papel }) => papel !== 'bucle'),
+  ];
+  const usados = new Set(enOrden.flatMap(({ ordenes }) => ordenes.flatMap(registrosDeOrden)));
+  const seLee = usados.delete(DESTINO);
+  return [...usados, ...(seLee ? [DESTINO] : []), 'rip'];
 }
 
 const cifra = (nombre: string, valor: string, categoria: Cifra['categoria'], matiz?: string): Cifra => ({
@@ -160,7 +181,7 @@ function examinarFuncion(franja: Franja, funcion: Funcion): PiezaViva {
     padre: franja.id,
     nombre: nombreDeFuncion(funcion),
     valor: escribirDireccion(funcion.direccion),
-    explicacion: explicarFuncion(funcion),
+    explicacion: explicarFuncion(franja, funcion),
     ...(funcion.papel === 'bucle'
       ? {}
       : { cifras: [cifra('Veces que se ha llamado', String(franja.veces[funcion.id] ?? 0), 'ilustracion')] }),
@@ -216,12 +237,9 @@ function examinarRegistro(franja: Franja, registro: string): PiezaViva | null {
   return {
     id: `${franja.id}/procesador/${registro}`,
     padre: `${franja.id}/procesador`,
-    nombre: `Registro \`${registro}\``,
+    nombre: registro === DESTINO ? 'Adónde va la llamada' : `Registro \`${registro}\``,
     valor: valor === undefined ? 'Nada de esta llamada' : escribirDireccion(valor),
-    explicacion:
-      registro === 'rip'
-        ? 'Dice cuál es la siguiente instrucción. Escribir en él una dirección es saltar a ella.'
-        : 'Guarda lo que se acaba de leer, para usarlo en el paso siguiente.',
+    explicacion: explicarRegistro(registro),
     partes: [],
     relaciones:
       hay === null
@@ -241,7 +259,7 @@ const examinarSuma = (franja: Franja): PiezaViva => ({
   padre: franja.id,
   nombre: 'La suma',
   valor: escribirNumero(franja.suma),
-  explicacion: 'Va en un registro de los que guardan decimales. Cada función devuelve ahí su área.',
+  explicacion: explicarSuma(franja),
   cifras: [cifra('Figuras sumadas', String(franja.areas.length), 'ilustracion')],
   partes: [],
   relaciones: [],

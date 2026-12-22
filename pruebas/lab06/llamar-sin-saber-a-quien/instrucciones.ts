@@ -10,11 +10,15 @@ export type Codigo = Readonly<Record<string, readonly string[]>>;
 const REGISTRO = /\b(?:r(?:[a-ds][xpi]|\d+d?|[sd]i|[sb]p)|e(?:[a-d]x|[sd]i)|xmm\d+)\b/gu;
 
 /**
- * C2 reparte los registros según lo que haya alrededor del bucle, y la JVM coloca las clases en un sitio
- * distinto en cada ejecución. En Java se compara lo demás: la operación, el ancho y el desplazamiento.
+ * C2 reparte los registros según lo que haya alrededor del bucle, y la JVM coloca las clases y el código en
+ * un sitio distinto en cada ejecución. En Java se compara lo demás: la operación, el ancho y el
+ * desplazamiento.
  */
 const sinRegistros = (instruccion: string): string =>
-  instruccion.replace(/^movabs (\w+),0x[0-9a-f]{10,}$/u, 'movabs $1,CLASES').replaceAll(REGISTRO, 'R');
+  instruccion
+    .replace(/^movabs (\w+),0x[0-9a-f]{10,}$/u, 'movabs $1,DIRECCION')
+    .replace(/^call 0x[0-9a-f]+$/u, 'call DIRECCION')
+    .replaceAll(REGISTRO, 'R');
 
 /** Las funciones por las que pasa el motor al recorrer una lista con las tres figuras. */
 function ejecutadas({ modo, familia, operaciones }: Variante) {

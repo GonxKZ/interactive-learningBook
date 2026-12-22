@@ -5,6 +5,7 @@
  */
 import { FIGURAS, tiposDe } from '../../comun/figuras.ts';
 import type { TipoDeFigura } from '../../comun/figuras.ts';
+import { DESTINO } from '../tipos.ts';
 import type { Configuracion, Mundo, Orden, Visita } from '../tipos.ts';
 import { CODIGO_CPP, MONTON_CPP, planearSinTabla } from './cpp.ts';
 import { calcular, enMemoria, saltar } from './instrucciones.ts';
@@ -23,7 +24,7 @@ const BUCLE: readonly Orden[] = [
     idea: 'invocador',
     lecturas: [
       { registro: null, base: 'elemento', mas: GESTOR, octetos: 8 },
-      { registro: 'rip', base: 'elemento', mas: LLAMAR, octetos: 8 },
+      { registro: DESTINO, base: 'elemento', mas: LLAMAR, octetos: 8 },
     ],
     copias: { rdi: 'elemento' },
     instrucciones: [`cmp ${enMemoria('rbx', GESTOR)},0x0`, 'mov rdi,rbx', `call ${enMemoria('rbx', LLAMAR)}`],

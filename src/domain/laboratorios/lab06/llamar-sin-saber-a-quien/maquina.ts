@@ -10,6 +10,7 @@ import { areaDe, FIGURAS } from '../comun/figuras.ts';
 import { leerPalabra } from './leer.ts';
 import { nombreDeFuncion } from './nombres.ts';
 import type { Dato, Suceso } from './sucesos.ts';
+import { DESTINO } from './tipos.ts';
 import type { Funcion, Lectura, Modo, Mundo, Orden, Palabra, Visita } from './tipos.ts';
 
 /** Lo que cuesta averiguar a qué función hay que llamar. Leer los campos de la figura va aparte. */
@@ -45,12 +46,15 @@ export interface Franja {
   readonly total: Cuenta;
 }
 
+const direccionDeFuncion = ({ funciones }: Mundo, cual: IdPieza): number =>
+  funciones.find(({ id }) => id === cual)?.direccion ?? 0;
+
 /** Deja la franja delante de una figura, con los registros sin nada que sirva para la llamada nueva. */
 export const empezarLlamada = (franja: Franja, visita: Visita): Franja => ({
   ...franja,
   funcion: visita.bucle,
   orden: 0,
-  registros: {},
+  registros: { rip: direccionDeFuncion(franja.mundo, visita.bucle) },
   terminada: false,
   pasos: 0,
   tocados: [],
@@ -186,29 +190,47 @@ function leer(franja: Franja, visita: Visita, orden: Extract<Orden, { tipo: 'lee
 function entrar(
   franja: Franja,
   direccion: number,
-): { readonly funcion: Funcion | undefined; readonly cambios: Partial<Franja> } {
+): {
+  readonly funcion: Funcion | undefined;
+  readonly cambios: Partial<Franja> & Pick<Franja, 'registros'>;
+} {
   const funcion = franja.mundo.funciones.find((una) => una.direccion === direccion);
+  const registros = { ...franja.registros, rip: direccion };
   return {
     funcion,
     cambios:
       funcion === undefined
-        ? { terminada: true }
-        : { funcion: funcion.id, orden: 0, veces: sumarVeces(franja.veces, [funcion.id]) },
+        ? { terminada: true, registros }
+        : { funcion: funcion.id, orden: 0, registros, veces: sumarVeces(franja.veces, [funcion.id]) },
   };
 }
 
 const NINGUNA = 'ninguna función';
 
-function saltar(franja: Franja): Resultado {
-  const { funcion, cambios } = entrar(franja, franja.registros['rip'] ?? 0);
+type Salto = Extract<Orden, { tipo: 'saltar' }>;
+
+/** A dónde va un salto: a la dirección que lleva escrita o a la que se acaba de leer. */
+const direccionDeSalto = ({ registros }: Franja, { a }: Salto): number => a ?? registros[DESTINO] ?? 0;
+
+function saltar(franja: Franja, orden: Salto): Resultado {
+  const antes = { ...franja, registros: { ...franja.registros, ...orden.valores } };
+  const { funcion, cambios } = entrar(antes, direccionDeSalto(franja, orden));
   return {
     franja: { ...franja, ...anotar(franja, { saltos: 1 }, []), ...cambios },
     suceso: {
       tipo: 'salta',
       en: franja.nombre,
-      piezas: funcion === undefined ? [] : [funcion.id],
+      piezas: [
+        ...Object.keys(orden.valores ?? {}).map((registro) => registroDe(franja, registro)),
+        registroDe(franja, 'rip'),
+        ...(funcion === undefined ? [] : [funcion.id]),
+      ],
       funcion: funcion === undefined ? NINGUNA : nombreDeFuncion(funcion),
-      esAjuste: funcion?.papel === 'ajuste',
+      papel: funcion?.papel ?? null,
+      deja: Object.entries(orden.valores ?? {}).flatMap(([registro, valor]) => {
+        const hay = queHayEn(franja, valor);
+        return hay === null ? [] : [{ registro, lleva: hay.nombre }];
+      }),
     },
   };
 }
@@ -221,12 +243,16 @@ function restar(franja: Franja, { registro, cuanto, sigue }: Extract<Orden, { ti
       ...franja,
       ...anotar(franja, { saltos: 1 }, []),
       ...cambios,
-      registros: { ...franja.registros, [registro]: valor },
+      registros: { ...franja.registros, ...cambios.registros, [registro]: valor },
     },
     suceso: {
       tipo: 'resta',
       en: franja.nombre,
-      piezas: [registroDe(franja, registro), ...(funcion === undefined ? [] : [funcion.id])],
+      piezas: [
+        registroDe(franja, registro),
+        registroDe(franja, 'rip'),
+        ...(funcion === undefined ? [] : [funcion.id]),
+      ],
       cuanto,
       valor: escribirDireccion(valor),
       funcion: funcion === undefined ? NINGUNA : nombreDeFuncion(funcion),
@@ -291,7 +317,7 @@ export function ejecutar(franja: Franja, visita: Visita): Resultado {
     case 'leer':
       return leer(franja, visita, orden);
     case 'saltar':
-      return saltar(franja);
+      return saltar(franja, orden);
     case 'restar':
       return restar(franja, orden);
     case 'calcular':
@@ -314,7 +340,7 @@ export function piezasQueTocan(franja: Franja, visita: Visita): readonly IdPieza
     case 'leer':
       return orden.lecturas.flatMap((lectura) => enDireccion(direccionDeLectura(franja, visita, lectura)));
     case 'saltar':
-      return enFuncion(franja.registros['rip'] ?? 0);
+      return enFuncion(direccionDeSalto(franja, orden));
     case 'restar':
       return [franja.funcion, ...enFuncion(orden.sigue)];
     case 'calcular':

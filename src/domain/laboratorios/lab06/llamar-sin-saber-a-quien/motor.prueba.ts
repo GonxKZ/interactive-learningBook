@@ -102,11 +102,11 @@ describe('`std::function`', () => {
 
   it('mira si está vacía, y eso no toca ningún registro', () => {
     const { estado, sucesos } = seguir(dentro, [PASO]);
-    expect(Object.keys(franja(estado, 'cpp').registros).toSorted()).toEqual(['rdi', 'rip']);
+    expect(Object.keys(franja(estado, 'cpp').registros).toSorted()).toEqual(['destino', 'rdi', 'rip']);
     expect(sucesos[0]?.tipo === 'lee' ? sucesos[0].piezas : []).toEqual([
       'cpp/caja-1/gestor',
       'cpp/caja-1/llamar',
-      'cpp/procesador/rip',
+      'cpp/procesador/destino',
       'cpp/procesador/rdi',
     ]);
   });
@@ -165,7 +165,7 @@ describe('una llamada en cada lenguaje', () => {
     ]);
     // En Rust, las dos palabras del elemento se leen a la vez: son tres lecturas en dos turnos.
     expect(estado.franjas.map(({ llamada }) => llamada.lecturas)).toEqual([3, 3, 4, 3]);
-    expect(estado.franjas.map(({ llamada }) => llamada.saltos)).toEqual([1, 1, 1, 1]);
+    expect(estado.franjas.map(({ llamada }) => llamada.saltos)).toEqual([1, 1, 2, 1]);
   });
 
   it('se ahorra una lectura en C si la dirección de la función está en el propio objeto', () => {
@@ -177,7 +177,7 @@ describe('una llamada en cada lenguaje', () => {
 
   it('necesita dos lecturas más en Java si la llamada pasa por una interfaz', () => {
     const { estado } = seguir(conModo(MODOS.java, { familia: 'nombrado-y-forma' }), [{ tipo: 'llamada' }]);
-    expect(franja(estado, 'java').llamada).toMatchObject({ lecturas: 9, cadena: 6, saltos: 1 });
+    expect(franja(estado, 'java').llamada).toMatchObject({ lecturas: 9, cadena: 6, saltos: 2 });
   });
 
   it.each([
@@ -228,26 +228,92 @@ describe('cada paso', () => {
       ['java', false],
       ['rust', true],
     ]);
-    expect(sucesos.map(({ tipo }) => tipo)).toEqual(['calcula', 'calcula', 'salta']);
-    const despues = motor.reducir(estado, PASO).estado;
+    expect(sucesos.map(({ tipo }) => tipo)).toEqual(['calcula', 'calcula', 'lee']);
+    const despues = seguir(
+      basica,
+      Array.from({ length: 7 }, () => PASO),
+    ).estado;
     expect(despues.llamada).toBe(0);
     expect(motor.reducir(despues, PASO).estado.llamada).toBe(1);
   });
 
   it('deja en cada registro lo que ha leído, con las direcciones de Java ya descomprimidas', () => {
-    const { estado } = seguir(basica, [PASO, PASO]);
+    const { estado } = seguir(basica, [PASO, PASO, PASO]);
     const direccion = (id: string) => {
       const [nombre = ''] = id.split('/');
-      return franja(estado, nombre).mundo.bloques.find((bloque) => bloque.id === id)?.direccion ?? 0;
+      const { bloques, funciones } = franja(estado, nombre).mundo;
+      return [...bloques, ...funciones].find((una) => una.id === id)?.direccion ?? 0;
     };
     expect(franja(estado, 'cpp').registros).toEqual({
       rdi: direccion('cpp/objeto-1'),
       rax: direccion('cpp/tabla-circulo') + 16,
+      destino: direccion('cpp/funcion-circulo-area'),
+      rip: direccion('cpp/sumar'),
     });
     expect(franja(estado, 'java').registros).toEqual({
       rsi: direccion('java/objeto-1'),
       rax: direccion('java/clase-circulo'),
+      rip: direccion('java/reparto'),
     });
+  });
+});
+
+describe('el reparto de Java', () => {
+  const seguirJava = (familia: Configuracion['familia'], pasos: number) =>
+    seguir(
+      conModo(MODOS.java, { familia }),
+      Array.from({ length: pasos }, () => PASO),
+    );
+
+  it('el bucle solo lee la lista: lo demás lo busca un trozo de código que está fuera de él', () => {
+    const { mundo } = franja(motor.iniciar(conModo(MODOS.java)), 'java');
+    const ordenes = (id: string) =>
+      mundo.funciones.find((una) => una.id === id)?.ordenes.map(({ tipo }) => tipo);
+    expect(ordenes('java/sumar')).toEqual(['leer', 'saltar']);
+    expect(ordenes('java/reparto')).toEqual(['leer', 'leer', 'leer', 'saltar']);
+  });
+
+  it('tarda siete pasos, y nueve si `Forma` es una interfaz', () => {
+    const pasos = (familia: Configuracion['familia']) => {
+      const { estado } = seguir(conModo(MODOS.java, { familia }), [{ tipo: 'llamada' }]);
+      return franja(estado, 'java').pasos;
+    };
+    expect([pasos('forma'), pasos('forma-y-nombrado'), pasos('nombrado-y-forma')]).toEqual([7, 7, 9]);
+  });
+
+  it('recibe en `rax` dónde está lo que se busca, y solo si hay que buscarlo', () => {
+    const conInterfaz = seguirJava('nombrado-y-forma', 2);
+    expect(conInterfaz.sucesos).toMatchObject([
+      { tipo: 'salta', papel: 'reparto', deja: [{ registro: 'rax', lleva: 'Lo que se busca' }] },
+    ]);
+    expect(franja(conInterfaz.estado, 'java').funcion).toBe('java/reparto');
+    const porTabla = seguirJava('forma', 2);
+    expect(porTabla.sucesos).toMatchObject([{ tipo: 'salta', papel: 'reparto', deja: [] }]);
+    expect(franja(porTabla.estado, 'java').registros).not.toHaveProperty('rax');
+  });
+});
+
+describe('`rip` dice dónde está el procesador', () => {
+  it('no se mueve al leer la dirección de la función, solo al saltar', () => {
+    const rip = (pasos: number, configuracion: Configuracion): string | undefined => {
+      const { estado } = seguir(
+        configuracion,
+        Array.from({ length: pasos }, () => PASO),
+      );
+      const { mundo, registros } = franja(estado, 'cpp');
+      return mundo.funciones.find(({ direccion }) => direccion === registros['rip'])?.id;
+    };
+    const una = conModo(MODOS.cpp);
+    expect([0, 3, 4].map((pasos) => rip(pasos, una))).toEqual([
+      'cpp/sumar',
+      'cpp/sumar',
+      'cpp/funcion-circulo-area',
+    ]);
+    const dos = conModo(MODOS.cpp, { familia: 'nombrado-y-forma' });
+    expect([4, 5].map((pasos) => rip(pasos, dos))).toEqual([
+      'cpp/ajuste-circulo-area',
+      'cpp/funcion-circulo-area',
+    ]);
   });
 });
 
@@ -283,7 +349,7 @@ describe('leer con el dedo', () => {
     const { estado, sucesos } = seguir(basica, [{ tipo: 'tocar', pieza: 'cpp/lista/1' }]);
     expect(sucesos).toMatchObject([{ tipo: 'lee', idea: 'elemento' }]);
     expect(franja(estado, 'cpp').registros).toHaveProperty('rdi');
-    expect(franja(estado, 'c').registros).toEqual({});
+    expect(Object.keys(franja(estado, 'c').registros)).toEqual(['rip']);
   });
 
   it('explica con qué se cuenta si se toca otra cosa, y no mueve nada', () => {
@@ -341,7 +407,7 @@ describe('una franja sola', () => {
     const solo: Accion = { tipo: 'avanzar', franja: 'rust' };
     const { estado, sucesos } = seguir(basica, [solo, solo, solo, solo, solo]);
     expect(franja(estado, 'rust').terminada).toBe(true);
-    expect(franja(estado, 'java').registros).toEqual({});
+    expect(Object.keys(franja(estado, 'java').registros)).toEqual(['rip']);
     expect(sucesos).toMatchObject([{ tipo: 'espera' }]);
     const otraVez = motor.reducir(estado, solo);
     expect(otraVez.estado).toBe(estado);
@@ -407,19 +473,29 @@ describe('los invariantes', () => {
 
   it('notan que se está ejecutando la función de otra figura', () => {
     const { estado } = seguir(basica, [{ tipo: 'llamada' }]);
-    expect(rotos(conFranja(estado, 'rust', { funcion: 'rust/funcion-rectangulo-area' }))).toEqual([
+    const { mundo, registros } = franja(estado, 'rust');
+    const otra = mundo.funciones.find(({ id }) => id === 'rust/funcion-rectangulo-area');
+    const enOtra = { funcion: otra?.id ?? '', registros: { ...registros, rip: otra?.direccion ?? 0 } };
+    expect(rotos(conFranja(estado, 'rust', enOtra))).toEqual([
       'la función que se ejecuta es la del tipo del objeto',
+    ]);
+  });
+
+  it('notan que `rip` se ha quedado atrás', () => {
+    const { estado } = seguir(basica, [{ tipo: 'llamada' }]);
+    const { registros } = franja(estado, 'java');
+    expect(rotos(conFranja(estado, 'java', { registros: { ...registros, rip: 1 } }))).toEqual([
+      '`rip` lleva a la función en la que está el procesador',
     ]);
   });
 
   it('notan que `this` llega mal, y solo en C++', () => {
     const { estado } = seguir(basica, [{ tipo: 'llamada' }]);
-    const mal = { registros: { rdi: 1 } };
-    expect(rotos(conFranja(estado, 'cpp', mal))).toEqual([
-      'cada función de C++ recibe la dirección que espera',
-    ]);
-    expect(rotos(conFranja(estado, 'c', mal))).toEqual([]);
+    const mal = (de: Estado, id: string): Estado =>
+      conFranja(de, id, { registros: { ...franja(de, id).registros, rdi: 1 } });
+    expect(rotos(mal(estado, 'cpp'))).toEqual(['cada función de C++ recibe la dirección que espera']);
+    expect(rotos(mal(estado, 'c'))).toEqual([]);
     const { estado: enElBucle } = seguir(basica, []);
-    expect(rotos(conFranja(enElBucle, 'cpp', mal))).toEqual([]);
+    expect(rotos(mal(enElBucle, 'cpp'))).toEqual([]);
   });
 });

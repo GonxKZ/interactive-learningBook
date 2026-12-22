@@ -65,7 +65,8 @@ export type Papel =
   | 'interfaz'
   | 'desde'
   | 'fin'
-  | 'interfaz-buscada'
+  | 'interfaz-que-declara'
+  | 'interfaz-de-la-llamada'
   | 'destruir'
   | 'tamano'
   | 'alineacion'
@@ -118,6 +119,12 @@ export interface Lectura {
   readonly suma?: number;
 }
 
+/**
+ * Donde queda la dirección que lee un `call [rax]` hasta que se salta a ella. En la máquina no es un
+ * registro: es la misma instrucción la que lee y salta.
+ */
+export const DESTINO = 'destino';
+
 /** Qué se averigua al leer: con esto se elige cómo contarlo. */
 export type Idea =
   | 'elemento'
@@ -148,7 +155,13 @@ export type Orden =
       readonly copias?: Readonly<Record<string, string>>;
       readonly instrucciones: readonly string[];
     }
-  | { readonly tipo: 'saltar'; readonly instrucciones: readonly string[] }
+  | {
+      readonly tipo: 'saltar';
+      /** La función a la que va si el código la lleva escrita. Sin ella, va a la que se ha leído en `DESTINO`. */
+      readonly a?: number;
+      readonly valores?: Readonly<Record<string, number>>;
+      readonly instrucciones: readonly string[];
+    }
   | {
       readonly tipo: 'restar';
       readonly registro: string;
@@ -169,7 +182,7 @@ export type Orden =
 export interface Funcion {
   readonly id: IdPieza;
   readonly nombre: string;
-  readonly papel: 'bucle' | 'funcion' | 'ajuste';
+  readonly papel: 'bucle' | 'funcion' | 'ajuste' | 'reparto';
   readonly direccion: number;
   readonly figura: TipoDeFigura | null;
   readonly ordenes: readonly Orden[];

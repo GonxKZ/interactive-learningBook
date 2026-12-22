@@ -27,6 +27,7 @@ describe('los nombres dentro de una frase', () => {
     ['Triángulo 3', 'el triángulo 3'],
     ['Parte `Forma` del círculo 1', 'la parte `Forma` del círculo 1'],
     ['Ajuste de `area`', 'el ajuste de `area`'],
+    ['El reparto', 'el reparto'],
     ['`std::function` 1', 'la `std::function` 1'],
     ['Tabla de `circulo`', 'la tabla de `circulo`'],
     ['Segunda tabla de `Circulo`', 'la segunda tabla de `Circulo`'],
@@ -45,6 +46,7 @@ describe('los nombres dentro de una frase', () => {
       'Un Triángulo',
       'Una Parte',
       'Un Ajuste',
+      'Con El reparto',
       'Con `std::function`',
       'Una Tabla',
       'La Segunda',
@@ -74,6 +76,7 @@ describe('los nombres dentro de una frase', () => {
     } as const;
     expect(nombreDeFuncion({ ...funcion, papel: 'ajuste' })).toBe('Ajuste de `Circulo::area`');
     expect(nombreDeFuncion({ ...funcion, papel: 'funcion' })).toBe('`Circulo::area`');
+    expect(nombreDeFuncion({ ...funcion, nombre: 'El reparto', papel: 'reparto' })).toBe('El reparto');
   });
 });
 

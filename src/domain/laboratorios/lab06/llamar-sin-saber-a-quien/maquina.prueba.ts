@@ -64,9 +64,14 @@ describe('las piezas que toca la orden pendiente', () => {
 describe('una dirección que no es de nadie', () => {
   it('no lleva a ninguna función, y la llamada se acaba ahí', () => {
     const { franja, visita } = preparar(VIRTUAL, 3);
-    const { franja: despues, suceso } = ejecutar({ ...franja, registros: { rip: 8 } }, visita);
+    const { franja: despues, suceso } = ejecutar({ ...franja, registros: { destino: 8 } }, visita);
     expect(despues.terminada).toBe(true);
-    expect(suceso).toMatchObject({ tipo: 'salta', funcion: 'ninguna función', piezas: [], esAjuste: false });
+    expect(suceso).toMatchObject({
+      tipo: 'salta',
+      funcion: 'ninguna función',
+      piezas: ['cpp/procesador/rip'],
+      papel: null,
+    });
   });
 
   it('tampoco desde el ajuste', () => {
@@ -75,7 +80,7 @@ describe('una dirección que no es de nadie', () => {
     expect(deVerdad.suceso).toMatchObject({
       tipo: 'resta',
       funcion: '`Rectangulo::area`',
-      piezas: ['cpp/procesador/rdi', 'cpp/funcion-rectangulo-area'],
+      piezas: ['cpp/procesador/rdi', 'cpp/procesador/rip', 'cpp/funcion-rectangulo-area'],
     });
     const sinFuncion = {
       ...franja,
@@ -86,7 +91,10 @@ describe('una dirección que no es de nadie', () => {
     };
     const { franja: despues, suceso } = ejecutar(sinFuncion, visita);
     expect(despues.terminada).toBe(true);
-    expect(suceso).toMatchObject({ funcion: 'ninguna función', piezas: ['cpp/procesador/rdi'] });
+    expect(suceso).toMatchObject({
+      funcion: 'ninguna función',
+      piezas: ['cpp/procesador/rdi', 'cpp/procesador/rip'],
+    });
   });
 
   it('al calcular, se lee como memoria sin usar y vale cero', () => {

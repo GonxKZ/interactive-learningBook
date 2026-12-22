@@ -46,6 +46,9 @@ describe('las escenas', () => {
     const { opcion, porque } = respuesta('donde-guarda-cada-uno-la-tabla');
     expect(opcion).toBe('Solo los de C');
     expect(porque).toContain('de 16 a 40 bytes');
+    // Lo que crecen los objetos y lo que crece el montón, que da trozos de dieciséis en dieciséis.
+    expect(porque).toContain('son 24\u202F000 bytes de direcciones repetidas');
+    expect(porque).toContain('algo menos, 16\u202F000,');
   });
 
   it('la tabla escrita a mano en C cuesta lo mismo que la de `virtual`', () => {
@@ -55,7 +58,7 @@ describe('las escenas', () => {
   it('con dos bases dan más pasos C++ y Java', () => {
     const { opcion, porque } = respuesta('dos-bases');
     expect(opcion).toBe('En C++ y en Java');
-    expect(porque).toContain('C++ pasa de 5 pasos a 6 y Java, de 6 a 8');
+    expect(porque).toContain('C++ pasa de 5 pasos a 6 y Java, de 7 a 9');
   });
 
   it('sin el ajuste la suma sale mal y nadie avisa', () => {

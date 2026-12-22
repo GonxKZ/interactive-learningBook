@@ -3,6 +3,7 @@ import type { Escenario } from '../../nucleo/motor.ts';
 import { escribirNumero } from '../comun/bytes.ts';
 import { tiposDe } from '../comun/figuras.ts';
 import type { Figura } from '../comun/figuras.ts';
+import { trozoDeMalloc } from '../comun/monton.ts';
 import { copiasDelBucle, memoriaDeLosDatos, memoriaDeLosTipos, tamanoDelObjeto } from './cuentas.ts';
 import type { Estado } from './estado.ts';
 import type { Franja } from './maquina.ts';
@@ -70,10 +71,10 @@ const unaLlamadaCuatroCaminos: EscenarioDeLlamadas = {
   id: 'una-llamada-cuatro-caminos',
   titulo: 'Una llamada, cuatro caminos',
   invitacion:
-    'La misma lista de figuras y la misma línea, `figura.area()`, en cuatro lenguajes. Cada paso es una lectura que ha tenido que esperar a la anterior. Mira dónde está cada uno cuando el primero llega a la función.',
+    'La misma lista de figuras y la misma línea, `figura.area()`, en cuatro lenguajes. Cada paso es una lectura que ha tenido que esperar a la anterior, o un salto. Mira dónde está cada uno cuando el primero llega a la función.',
   configuracion: DE_SERIE,
   horizonte: 24,
-  fotogramas: [0, 1, 2, 3, 6],
+  fotogramas: [0, 1, 2, 3, 7],
   prediccion: {
     pregunta: '¿Quién llega antes a la función?',
     opciones: ['C', 'C++', 'Java', 'Rust', 'Llegan todos a la vez'],
@@ -87,7 +88,7 @@ const unaLlamadaCuatroCaminos: EscenarioDeLlamadas = {
       const [c = 0, cpp = 0, java = 0, rust = 0] = deTodas(estado, cadena);
       const deC = c === cpp ? `C y C++, ${c}` : `C, ${c}; C++, ${cpp}`;
       const [enC = 0, , , enRust = 0] = estado.franjas.map(({ mundo }) => mundo.bytesPorElemento ?? 0);
-      return `Rust necesita ${rust} lecturas seguidas; ${deC}; Java, ${java}. En Rust la dirección de la tabla va en la lista, al lado de la del objeto, y las dos se leen a la vez. A cambio, cada elemento de la lista ocupa ${enRust} bytes, y en C son ${enC}. Java da un rodeo más porque su tabla lleva a la ficha del método, y es la ficha la que sabe dónde está el código compilado: así la JVM puede volver a compilarlo sin tocar ninguna tabla.`;
+      return `Rust necesita ${rust} lecturas seguidas; ${deC}; Java, ${java}. En Rust la dirección de la tabla va en la lista, al lado de la del objeto, y las dos se leen a la vez. A cambio, cada elemento de la lista ocupa ${enRust} bytes, y en C son ${enC}. Java da un rodeo más porque su tabla lleva a la ficha del método, y es la ficha la que sabe dónde está el código compilado: así la JVM puede volver a compilarlo sin tocar ninguna tabla. Además, el bucle no busca él: salta antes a un trozo de código que reparte las llamadas.`;
     },
   },
 };
@@ -139,7 +140,8 @@ const dondeGuardaCadaUnoLaTabla: EscenarioDeLlamadas = {
         franja === undefined ? 0 : tamanoDelObjeto(franja, 1),
       );
       const crece = medidaDespues - medida;
-      return `El círculo de C pasa de ${medida} a ${medidaDespues} bytes, y lo mismo cada figura que se cree. Los otros tres guardan las direcciones una sola vez por tipo: entre las dos clases, las tablas crecen ${cpp} bytes en C++, ${java} en Java, donde cada método nuevo trae además su ficha, y ${rust} en Rust. Con mil círculos, a C le hacen falta ${escribirNumero(1000 * crece)} bytes más para repetir mil veces las mismas direcciones. Lo que gana es leer una palabra menos en cada llamada.`;
+      const creceElTrozo = trozoDeMalloc(medidaDespues) - trozoDeMalloc(medida);
+      return `El círculo de C pasa de ${medida} a ${medidaDespues} bytes, y lo mismo cada figura que se cree. Los otros tres guardan las direcciones una sola vez por tipo: entre las dos clases, las tablas crecen ${cpp} bytes en C++, ${rust} en Rust y al menos ${java} en Java, donde cada método nuevo trae además su ficha y su bytecode, que aquí no se cuenta. En C, con mil círculos son ${escribirNumero(1000 * crece)} bytes de direcciones repetidas. El montón crece algo menos, ${escribirNumero(1000 * creceElTrozo)}, porque una parte cae en el sitio que \`malloc\` dejaba sin usar. Lo que gana C es leer una palabra menos en cada llamada.`;
     },
   },
 };
@@ -170,7 +172,7 @@ const despachoEnC: EscenarioDeLlamadas = {
     explicacion: ([{ estado }]) => {
       const [enC = 0, enCpp = 0] = deTodas(estado, ({ llamada }) => llamada.lecturas);
       const [tablasDeC = 0, tablasDeCpp = 0] = deTodas(estado, memoriaDeLosTipos);
-      return `${enC === enCpp ? `Las dos leen ${enC} palabras` : `C lee ${enC} palabras y C++, ${enCpp}`}: el elemento de la lista, la tabla y la función. El puntero escondido de C++ ocupa el mismo sitio que el \`ops\` de C. La tabla de C++ es más larga (${tablasDeCpp} bytes entre las dos clases, y ${tablasDeC} en C) porque el compilador añade la descripción del tipo y dos destructores. La diferencia grande está en quién se equivoca: en C hay que acordarse de poner la tabla en cada figura, y nada avisa si es la de otra.`;
+      return `${enC === enCpp ? `Las dos leen ${enC} palabras` : `C lee ${enC} palabras y C++, ${enCpp}`}: el elemento de la lista, la tabla y la función. El puntero escondido de C++ ocupa el mismo sitio que el puntero a la tabla de C. Las instrucciones se distinguen en un número: C termina en \`call [rax]\` y C++, en \`call [rax+0x10]\`, porque delante de \`area\` van los dos destructores. Con ellos, la distancia al principio del objeto y la descripción del tipo, las tablas de C++ ocupan ${tablasDeCpp} bytes entre las dos clases; las de C, ${tablasDeC}. La diferencia grande está en quién se equivoca: en C hay que acordarse de poner la tabla en cada figura, y nada avisa si es la de otra.`;
     },
   },
 };
@@ -231,7 +233,7 @@ const ajusteDeThis: EscenarioDeLlamadas = {
     segun: 'las-dos-historias',
     correcta: ([{ estado: con }, { estado: sin }]) => (sin.franjas[0]?.suma === con.franjas[0]?.suma ? 0 : 1),
     explicacion: ([{ estado: con }, { estado: sin }]) =>
-      `La suma da ${escribirNumero(sin.franjas[0]?.suma ?? 0)} en vez de ${escribirNumero(con.franjas[0]?.suma ?? 0)}. La función es la correcta, pero cree que el objeto empieza 16 bytes más allá, y donde espera el radio encuentra el tamaño del trozo siguiente de \`malloc\`. Leído como un \`double\`, ese entero es un número tan pequeño que el área se queda en cero. Ningún compilador deja la tabla así. Quien se salta la corrección es el programador, con un \`reinterpret_cast<Forma*>\`: entonces se mira la primera tabla en vez de la segunda y la llamada acaba en \`codigo\`, que ocupa ese hueco.`,
+      `La suma da ${escribirNumero(sin.franjas[0]?.suma ?? 0)} en vez de ${escribirNumero(con.franjas[0]?.suma ?? 0)}. La función es la correcta, pero cree que el objeto empieza 16 bytes más allá, y donde espera el radio encuentra el tamaño del trozo siguiente de \`malloc\`. Leído como un \`double\`, ese entero es un número tan pequeño que el área se queda en cero. Ningún compilador deja la tabla así. Quien se salta la corrección es el programador: con un \`reinterpret_cast<Forma*>\`, o si guarda la figura en un \`void*\` y la recupera como \`Forma*\`. Entonces se mira la primera tabla en vez de la segunda y la llamada acaba en \`codigo\`, que ocupa ese hueco.`,
   },
 };
 
@@ -357,7 +359,7 @@ const borrarElTipoAMano: EscenarioDeLlamadas = {
   id: 'borrar-el-tipo-a-mano',
   titulo: 'Borrar el tipo a mano',
   invitacion:
-    'Una lista de `std::function<double()>` al lado de la de `Box<dyn Forma>`. Aquí ninguna figura hereda de nada. En la segunda historia cada una lleva además un `id` de ocho bytes. Mira dónde cae.',
+    'Una `std::function<double()>` guarda cualquier cosa que se pueda llamar sin argumentos y devuelva un `double`. Aquí hay una lista de ellas al lado de la de `Box<dyn Forma>`, y ninguna figura hereda de nada. En la segunda historia cada una lleva además un `id` de ocho bytes. Mira dónde cae.',
   configuracion: BORRANDO,
   comparar: {
     rotulos: ['Solo las medidas', 'Con un `id`'],
@@ -375,7 +377,7 @@ const borrarElTipoAMano: EscenarioDeLlamadas = {
       const [antes] = sin.franjas;
       const [despues, enRust] = con.franjas;
       if (antes === undefined || despues === undefined || enRust === undefined) return '';
-      return `Dentro hay 16 bytes. El círculo pasa de ${tamanoDelObjeto(antes, 1)} bytes a ${tamanoDelObjeto(despues, 1)} y sigue cabiendo; el rectángulo, de ${tamanoDelObjeto(antes, 2)} a ${tamanoDelObjeto(despues, 2)}, y se va a su propio trozo de \`malloc\`. Nadie avisa de eso: se nota en la llamada, que lee una palabra más. El estándar recomienda que lo pequeño vaya dentro y no dice cuánto es pequeño: los 16 bytes son de la biblioteca de GCC. A cambio de ${despues.mundo.bytesPorElemento ?? 0} bytes por elemento, el doble que en Rust, la dirección de la función está en la propia lista y se llega a ella con una lectura en vez de ${enRust.llamada.cadena}.`;
+      return `Dentro hay 16 bytes. El círculo pasa de ${tamanoDelObjeto(antes, 1)} bytes a ${tamanoDelObjeto(despues, 1)} y sigue cabiendo; el rectángulo, de ${tamanoDelObjeto(antes, 2)} a ${tamanoDelObjeto(despues, 2)}, y se va a su propio trozo de \`malloc\`. Nadie avisa de eso: se nota en la llamada, que lee una palabra más. El estándar recomienda que lo pequeño vaya dentro y no dice cuánto es pequeño: los 16 bytes son de la biblioteca de GCC, que además solo guarda dentro lo que se puede copiar byte a byte. A cambio de ${despues.mundo.bytesPorElemento ?? 0} bytes por elemento, el doble que en Rust, la dirección de la función está en la propia lista y se llega a ella con una lectura en vez de ${enRust.llamada.cadena}.`;
     },
   },
 };

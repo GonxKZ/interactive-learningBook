@@ -1,7 +1,7 @@
 /** Lo que se puede hacer en la mesa y lo que se cuenta de cada cosa que pasa. */
 import type { IdPieza } from '../../../compartido/identificadores.ts';
 import type { TipoDeFigura } from '../comun/figuras.ts';
-import type { Idea } from './tipos.ts';
+import type { Funcion, Idea } from './tipos.ts';
 
 export type Accion =
   /** Un movimiento en cada franja que no haya acabado la llamada en curso. */
@@ -39,7 +39,14 @@ export type Suceso =
       readonly figura: TipoDeFigura;
       readonly datos: readonly Dato[];
     })
-  | (EnFranja & { readonly tipo: 'salta'; readonly funcion: string; readonly esAjuste: boolean })
+  | (EnFranja & {
+      readonly tipo: 'salta';
+      readonly funcion: string;
+      /** Nulo si en esa dirección no hay ninguna. */
+      readonly papel: Funcion['papel'] | null;
+      /** Lo que se deja apuntado en un registro antes de saltar. */
+      readonly deja: readonly { readonly registro: string; readonly lleva: string }[];
+    })
   | (EnFranja & {
       readonly tipo: 'resta';
       readonly cuanto: number;

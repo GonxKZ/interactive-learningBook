@@ -2,7 +2,7 @@
 
 Todo lo que se puede usar dentro de un `.mdx` sin importarlo. Los ejemplos de esta página se compilan en las pruebas (`pnpm pruebas:construccion`), así que se pueden copiar tal cual.
 
-> **Qué se comprueba hoy.** La construcción se detiene con una fórmula mal escrita, con una marca sin cerrar en la pregunta de una predicción, con un capítulo fuera de su carpeta o con dos que se llaman igual. Que los identificadores existan y que no falte ninguna propiedad lo hará `pnpm contenido:comprobar`, que se está escribiendo en otra rama. Hasta que llegue, un identificador inventado se publica sin avisar.
+> **Qué se comprueba hoy.** La construcción se detiene con una fórmula mal escrita o con un enlace dentro, con unos dólares que no forman una fórmula clara, con una barra que parte la celda de una tabla, con una fórmula en un titular, con una marca sin cerrar en la pregunta de una predicción, con un capítulo fuera de su carpeta o guardado como `.md`, y con dos que se llaman igual. Que los identificadores existan y que no falte ninguna propiedad lo hará `pnpm contenido:comprobar`, que se está escribiendo en otra rama. Hasta que llegue, un identificador inventado se publica sin avisar.
 
 Los componentes que enseñan algo leen sus datos de un archivo con tipos, y en el texto solo se escribe el identificador. Así el contenido se comprueba, se reutiliza y se conecta con el resto del libro.
 
@@ -151,6 +151,8 @@ Una fórmula con símbolos que se explican, se leen en voz alta y se mueven. Los
 Un bloque de 64 bytes cabe en $2^6$, así que hacen falta seis bits para elegir un byte dentro de él.
 ```
 
+Entre dólares solo va una fórmula, con cada dólar pegado a ella por dentro y sin una letra ni una cifra pegada por fuera: `$2^6$`. Dentro no hay palabras sueltas ni comillas; una palabra se escribe `\text{si}`. Los dólares de una orden o de un precio se escriben `\$HOME` o dentro del código, `` `$HOME` ``; si no, la construcción se detiene y dice en qué línea están. Las palabras con tilde o con eñe van dentro de `\text{}` (`\text{tamaño}`), y ni `¿`, ni `¡`, ni las comillas `« »` entran en una fórmula. En una tabla, la barra de una fórmula se escribe `\vert` (o `\mid`, si se lee «tal que») y la de un código, `\|`, porque una barra suelta parte la celda. Un titular no lleva fórmulas: su dirección y el índice la repetirían tres veces.
+
 ### `<Cronologia hitos>`
 
 Una línea temporal pequeña con los hitos indicados y lo que pasó entre ellos.
@@ -239,6 +241,8 @@ El reto completo de uno de los 21 mitos. Los datos están en `contenido/mitos/`.
 ### `<Ejercicio id titulo tipo>`, `<Pista>` y `<Solucion>`
 
 `tipo`: `lapiz`, `instrumento`, `codigo` o `diseno`. `id` es único en el capítulo. Deja una línea en blanco alrededor de cada bloque: sin ella, MDX mete unos dentro de otros y el resultado no es HTML válido.
+
+Primero va el enunciado, después las pistas que hagan falta y al final una sola solución. Cada pista aparece al abrir la anterior, así que ordénalas de la más vaga a la más concreta. Entre las pistas y la solución el lector tiene una caja para escribir su respuesta, y después de leer la solución dice si le había salido. Las dos cosas se guardan en su navegador con el `id`: si lo cambias, se pierden. Al imprimir salen solo las que el lector tenga abiertas, para que la solución no se lea debajo de la pregunta.
 
 ```mdx
 <Ejercicio id="cuantas-copias" titulo="¿Cuántas copias hacen falta?" tipo="lapiz">

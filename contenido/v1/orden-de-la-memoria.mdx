@@ -76,7 +76,7 @@ Con las dos banderas son seis, y en uno de los ejercicios las escribirás. En ni
 
 Este procesador, entonces, no es secuencialmente consistente. Para saberlo basta con un solo par de ceros.
 
-La cuenta de las filas explica también por qué estos fallos llegan tan lejos. Con dos hilos de diez operaciones ya son 184 756. Un programa puede pasar todas sus pruebas durante meses y dar con la fila mala el día que cambia de máquina.
+La cuenta de las filas explica también por qué estos fallos llegan tan lejos. Con dos hilos de diez operaciones ya son 184 756. Un programa puede pasar todas sus pruebas durante meses y dar con la fila mala el día que cambia de máquina.
 
 ## La escritura espera y la lectura se adelanta
 
@@ -567,11 +567,11 @@ Las 1000 partículas son el dato y el entero es el aviso. Para la última pregun
 
 <Solucion>
 
-Es la prueba del aviso con un dato grande. Hacen falta una barrera en el que calcula, entre la última partícula y el aviso, y otra en el que dibuja, entre leer el aviso y leer la primera partícula. Son dos por lote, no dos por partícula. Una barrera ata todo lo que va antes, y le da igual que sean cuatro bytes o 16 000.
+Es la prueba del aviso con un dato grande. Hacen falta una barrera en el que calcula, entre la última partícula y el aviso, y otra en el que dibuja, entre leer el aviso y leer la primera partícula. Son dos por lote, no dos por partícula. Una barrera ata todo lo que va antes, y le da igual que sean cuatro bytes o 16 000.
 
 Las partículas pueden ser variables corrientes. Con las barreras y el aviso atómico, cuando el que dibuja lee el array ya nadie escribe en él, así que no hay carrera. En C se escribe con `memory_order_release` en quien avisa y `memory_order_acquire` en quien espera.
 
-Para volver a usar el array hay que dar la vuelta al aviso. El que dibuja tiene que decir que ha terminado y el que calcula tiene que esperar a saberlo, con otra pareja de barreras. Si se te ha pasado, el error es una carrera de las de verdad: el que calcula pisa el lote mientras el otro lo está leyendo. La otra salida es tener dos arrays y alternarlos, que ahorra esperas a cambio de 16 000 bytes más. El aviso de vuelta sigue haciendo falta, pero casi siempre estará dado cuando se vaya a mirar.
+Para volver a usar el array hay que dar la vuelta al aviso. El que dibuja tiene que decir que ha terminado y el que calcula tiene que esperar a saberlo, con otra pareja de barreras. Si se te ha pasado, el error es una carrera de las de verdad: el que calcula pisa el lote mientras el otro lo está leyendo. La otra salida es tener dos arrays y alternarlos, que ahorra esperas a cambio de 16 000 bytes más. El aviso de vuelta sigue haciendo falta, pero casi siempre estará dado cuando se vaya a mirar.
 
 Si has puesto un aviso atómico en cada partícula, el programa es correcto y hace mil veces el trabajo de sincronizar que hacía falta una vez.
 

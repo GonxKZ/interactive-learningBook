@@ -1,15 +1,30 @@
 ---
+/**
+ * Un instrumento dentro de un capítulo. La escena que se cita tiene que existir; el instrumento puede no estar
+ * hecho todavía, y de eso avisa `pnpm contenido:comprobar`.
+ */
+import { buscarEscenaDeInstrumento } from '#aplicacion/laboratorio/registro.ts';
+import { esIdInstrumento } from '#dominio/compartido/identificadores.ts';
 import EnObras from '#ui/texto/EnObras.astro';
+import Mesa from './Mesa.astro';
+import { registroSinDefectos } from './registro.ts';
 
 interface Props {
   id: string;
   escena?: string;
 }
 const { id, escena } = Astro.props;
+const instrumento = esIdInstrumento(id) ? registroSinDefectos().instrumentos.get(id) : undefined;
+const encontrada = instrumento === undefined ? null : buscarEscenaDeInstrumento(instrumento, escena);
+if (encontrada !== null && 'error' in encontrada) throw new Error(encontrada.error);
 ---
 
-<EnObras
-  frase="Aquí irá un simulador que todavía se está construyendo."
-  data-instrumento={id}
-  data-escena={escena}
-/>
+{instrumento !== undefined && encontrada !== null && 'escena' in encontrada ? (
+  <Mesa mesa={instrumento.ficha.id} escena={encontrada.escena} />
+) : (
+  <EnObras
+    frase="Aquí irá un simulador que todavía se está construyendo."
+    data-instrumento={id}
+    data-escena={escena}
+  />
+)}

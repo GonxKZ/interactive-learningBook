@@ -1,6 +1,6 @@
 # Laboratorios e instrumentos
 
-Esta guía es para quien construye una simulación del libro. Con ella se hace un instrumento en una tarde: el motor, las escenas y las pruebas. Cómo se dibuja se contará en el PR del banco, el componente que pone la simulación en la página.
+Esta guía es para quien construye una simulación del libro. Con ella se hace un instrumento en una tarde: el motor, las escenas y las pruebas. Lo que hace falta para dibujarlo está explicado en `src/ui/laboratorio/vista.ts`, y hay un dibujo entero en `src/ui/laboratorio/_muestra/ins-muestra/`.
 
 Si es tu primera mesa, empieza por el final: ahí hay una [entera](#un-instrumento-mínimo-entero), con su cerrojo, sus dos historias y su pregunta. Cópiala y cámbiala.
 
@@ -118,7 +118,7 @@ Qué hace una acción en ese estado, en pocas palabras, empezando en mayúscula 
 
 ### `narrar(suceso)` [narracion, determinismo]
 
-Una frase completa, con su punto, que se entiende sin mirar el dibujo. `piezas` nombra las que afecta el suceso; tienen que existir antes o después del paso. Si un paso cambia piezas (`haCambiado`) y sus narraciones rellenan `piezas`, el arnés señala cuando queda una pieza cambiada sin citar mientras se cita otra que no cambió. La narración no cambia de una vez a otra.
+Una frase completa, con su punto, que se entiende sin mirar el dibujo. `piezas` nombra las que afecta el suceso; tienen que existir antes o después del paso. Si un paso cambia piezas (`haCambiado`) y sus narraciones rellenan `piezas`, el arnés señala cuando queda una pieza cambiada sin citar mientras se cita otra que no cambió. La narración no cambia de una vez a otra. La lámina guarda desde el principio el sitio del paso que más texto lleva, para que nada se mueva al avanzar. Si uno solo se alarga mucho más que los otros, todos tendrán un hueco debajo.
 
 Los textos que genera un motor (`narrar`, `describir`, `examinar`, `reloj.describir`, `explicacion`) pasan por `faltasDeTexto`, que también señala `undefined`, `NaN`, `Infinity` y `[object Object]` fuera del código. Si necesitas nombrar `NaN` en un laboratorio de coma flotante, escríbelo como código (`` `NaN` ``) y usa `+∞` o `−∞` para los infinitos.
 

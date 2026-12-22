@@ -20,6 +20,8 @@ declare global {
     oculta: boolean;
     /** Veces que ha preguntado por el enlace, que hace esperar. */
     esperas: number;
+    /** Programas que se han enlazado. */
+    enlaces: number;
   }
 }
 
@@ -339,7 +341,7 @@ test('cuando se mueve una pieza, a la tarjeta solo va esa', async ({ page }) => 
     const { gl } = window.motor;
     window.escena.retirar();
     const PIEZAS = 40;
-    const NUMEROS = 25;
+    const NUMEROS = 26;
     const montaje = (alto: number): Montaje => ({
       metros: 1e-3,
       pose: { mira: [0, 1, 0], distancia: 60, grados: -20, altura: 40 },
@@ -471,6 +473,30 @@ test('mientras la tarjeta compila no pinta ni la hace esperar', async ({ page })
     window.compilando = false;
   });
   await pinta(page, 0);
+});
+
+test('abierto y sin nada levantado ya compila, para que la primera imagen no espere', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.enlaces = 0;
+  });
+  await cambiar(page, ['WebGL2RenderingContext', 'linkProgram'], (enlazar, programa) => {
+    window.enlaces += 1;
+    return enlazar(programa);
+  });
+  await conElProcesador(page);
+  await abrirConModulos(
+    page,
+    `<script type="module">
+      import { abrirMotor } from '#ui/motor/motor.ts';
+      globalThis.motor = abrirMotor();
+      document.body.dataset.listo = 'true';
+    </script>`,
+  );
+  await expect(page.locator('body')).toHaveAttribute('data-listo', 'true');
+  // Todos menos los del corte, y ahí se para.
+  await expect.poll(() => page.evaluate(() => window.enlaces), { timeout: 30_000 }).toBe(9);
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => [window.enlaces, window.motor.cuentas.imagenes])).toEqual([9, 0]);
 });
 
 test('no encarga otra imagen a una tarjeta que no ha acabado la anterior', async ({ page }) => {

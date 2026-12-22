@@ -8,6 +8,7 @@ import {
   CRUCE,
   tamanoDeLetra,
   TINTE_DE_LA_LUZ,
+  colorDeLaCaraEnCss,
 } from '#dominio/grabado/letra.ts';
 import { desdeOklch, luminancia, wcag } from './contraste.ts';
 import { evaluarTokens } from './evaluar-tokens.ts';
@@ -79,6 +80,12 @@ describe('la letra de una pieza encendida', () => {
     expect(colorDeLetraEnCss(0.7)).toBe(
       'light-dark(color-mix(in srgb, black 47%, var(--tinta)), color-mix(in srgb, black 6%, var(--sobre-acento)))',
     );
+  });
+
+  it('el hueco de la letra es del color liso de su cara', () => {
+    expect(colorDeLaCaraEnCss(0)).toBe('var(--papel)');
+    expect(colorDeLaCaraEnCss(0.5)).toBe('color-mix(in srgb, var(--acento) 46%, var(--papel))');
+    expect(colorDeLaCaraEnCss(1)).toBe('color-mix(in srgb, var(--acento) 92%, var(--papel))');
   });
 
   it('cambia de bando una sola vez, en su cruce', () => {

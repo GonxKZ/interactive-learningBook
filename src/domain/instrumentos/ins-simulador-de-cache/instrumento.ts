@@ -99,7 +99,7 @@ export const mesaDelSimulador: Mesa<ConfiguracionDeMesa, EstadoDeMesa, AccionDeM
     ],
     fuentes: [
       { recurso: 'ref-jouppi-1990-victim-cache', lugar: 'título' },
-      { recurso: 'mutlu-eth-2022-lec23-caches', lugar: 'pp. 77 a 79' },
+      { recurso: 'mutlu-eth-2022-lec23-caches', lugar: 'pp. 77 a 79 y 136' },
     ],
   },
   motor,
@@ -108,7 +108,7 @@ export const mesaDelSimulador: Mesa<ConfiguracionDeMesa, EstadoDeMesa, AccionDeM
       id: 'un-rincon-para-las-victimas',
       titulo: 'Con un rincón y sin él',
       invitacion:
-        'La primera mitad de `a` son las masas de unas partículas, y la segunda, las alturas. En cada línea caben ocho números. Cada masa cae en el mismo hueco que su altura. La segunda caché es igual, con un rincón de una sola línea al lado.',
+        'La primera mitad de `a` son las masas de unas partículas, y la segunda, las alturas. En cada línea caben ocho números, porque son de 8 bytes. Cada masa cae en el mismo hueco que su altura. La segunda caché es igual, con un rincón de una sola línea al lado.',
       configuracion: dosArrays(DE_UN_HUECO),
       comparar: {
         rotulos: ['Sin rincón', 'Con un rincón de una línea'],

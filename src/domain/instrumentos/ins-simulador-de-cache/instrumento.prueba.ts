@@ -65,7 +65,7 @@ describe('la solución del ejercicio de las veinte lecturas', () => {
   });
 });
 
-test.prop([fc.array(fc.nat({ max: 127 }), { minLength: 1, maxLength: 60 })], { numRuns: 60 })(
+test.prop([fc.array(fc.nat({ max: 127 }), { minLength: 1, maxLength: 60 })])(
   'un rincón no hace ir más veces a la memoria con ninguna lista',
   (indices) => {
     const [sin = 0, con] = escena('un-rincon-para-las-victimas').map(

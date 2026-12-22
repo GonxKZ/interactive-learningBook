@@ -1,5 +1,5 @@
 /** Geometría para grabar: de sólidos del montaje a caras vistas desde la cámara de la estampa. */
-import { cruz, cuaternion, girar as girarCon, largo, punto, unidad } from '../montaje/algebra.ts';
+import { alReves, cruz, cuaternion, girar as girarCon, largo, punto, unidad } from '../montaje/algebra.ts';
 import { camaraDe, enElMontaje, proyectar as enElMarco } from '../montaje/camara.ts';
 import type { Camara as CamaraDelMontaje } from '../montaje/camara.ts';
 import type { Pose, V3 } from '../montaje/montaje.ts';
@@ -12,6 +12,10 @@ export { cruz, largo, punto, unidad };
 /** Gira alrededor de x, de y y de z, en ese orden. En grados. */
 export const girar = (p: V3, giro: V3 | undefined): V3 =>
   giro === undefined ? p : girarCon(p, cuaternion(giro));
+
+/** Lo contrario de `girar`. */
+export const sinGirar = (p: V3, giro: V3 | undefined): V3 =>
+  giro === undefined ? p : girarCon(p, alReves(cuaternion(giro)));
 
 /** La cámara del montaje, en puntos de la estampa. */
 export interface Camara {
@@ -35,8 +39,16 @@ export function camaraDeEstampa(pose: Pose, ancho: number, alto: number): Camara
 }
 
 export function proyectar(c: Camara, p: V3): Punto {
-  const { x, y } = enElMarco(c.delMontaje, p);
+  const { x, y, fondo } = enElMarco(c.delMontaje, p);
+  // Lo que queda detrás del ojo saldría del revés, y con ello todo el dibujo.
+  if (fondo <= 0) throw new RangeError('Hay algo detrás de la cámara: así no se puede grabar');
   return [x * c.ancho, y * c.alto];
+}
+
+/** Hacia dónde va, desde el ojo, el rayo que pasa por un punto de la estampa. */
+export function rayo({ delMontaje: { ejes, semi }, ancho, alto }: Camara, [x, y]: Punto): V3 {
+  const aUnLado = mas(ejes.adelante, ejes.derecha, (x / ancho - 0.5) * 2 * semi[0]);
+  return mas(aUnLado, ejes.arriba, (0.5 - y / alto) * 2 * semi[1]);
 }
 
 /** La misma dirección, vista por quien mira: derecha, arriba y hacia fuera. */

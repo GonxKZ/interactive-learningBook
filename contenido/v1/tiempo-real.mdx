@@ -253,7 +253,7 @@ Quien hubiera puesto como $C$ lo que vio en un millón de pruebas se habría que
 
 Lo que buscamos se llama <Define id="wcet">tiempo de ejecución en el peor caso</Define>, WCET por sus siglas en inglés. Medir da siempre un número igual o más pequeño, y no avisa de cuánto falta. Un repaso de 2008 firmado por Reinhard Wilhelm y otros catorce autores cuenta que en la mayor parte de la industria se hacía precisamente eso, y advierte de que no es seguro para el tiempo real estricto <F id="wilhelm-2008-wcet-survey" en="§1, p. 36:3" />.
 
-El otro camino es analizar el programa sin ejecutarlo y calcular un número del que no se pueda pasar. Para un programa cualquiera es imposible, porque quien supiera acotar lo que tarda sabría también si termina, y eso, como viste en <C id="lo-indecidible">Lo que ningún programa puede decidir</C>, no se puede saber en general. Los programas de tiempo real se escriben de forma que la pregunta tenga respuesta, con un máximo de vueltas en cada bucle y sin recursión, o con la recursión acotada <F id="wilhelm-2008-wcet-survey" en="§1, p. 36:2" />. Lo que sale suele ser más alto que el peor caso de verdad. Se desperdicia procesador y se duerme tranquilo.
+El otro camino es analizar el programa sin ejecutarlo y calcular un número del que no se pueda pasar. Para un programa cualquiera es imposible, porque quien supiera acotar lo que tarda sabría también si termina, y eso, como viste en <C id="lo-indecidible">Lo que ninguna máquina puede decidir</C>, no se puede saber en general. Los programas de tiempo real se escriben de forma que la pregunta tenga respuesta, con un máximo de vueltas en cada bucle y sin recursión, o con la recursión acotada <F id="wilhelm-2008-wcet-survey" en="§1, p. 36:2" />. Lo que sale suele ser más alto que el peor caso de verdad. Se desperdicia procesador y se duerme tranquilo.
 
 ### La misma función, dieciocho veces más lenta
 
@@ -359,9 +359,9 @@ Con un mutex acotado, la cuenta del tiempo de respuesta vuelve a servir. A cada 
 
 En la Tierra había una copia de la sonda <F id="jones-1997-mars-pathfinder" en="«How was this debugged?»" />, y el software grababa una traza de todo lo que pasaba dentro. Repitieron en el laboratorio las actividades de aquellos días una y otra vez, y en menos de 18 horas consiguieron que se reiniciara. Con la traza delante, el problema saltaba a la vista <F id="reeves-1997-mars-pathfinder-jpl" en="«How we found it»" />.
 
-VxWorks ya sabía hacer herencia de prioridades. Se pide con una opción al crear el mutex, y el de `select()` se creaba sin ella para que fuera más rápido. Wind River, la empresa que lo hace, había dejado esa opción en una variable global, aunque no estaba en la documentación. Cambiarla afectaba a todos los `select()` del programa, no solo al que fallaba, así que preguntaron a Wind River qué más podía cambiar, lo analizaron, lo probaron y lo mandaron a Marte <F id="reeves-1997-mars-pathfinder-jpl" en="«How was the problem corrected»" />.
+VxWorks ya sabía hacer herencia de prioridades. Se pide con una opción al crear el mutex, y el de `select()` se creaba sin ella para que fuera más rápido. Wind River, la empresa que lo hace, había dejado esa opción en una variable global, aunque no estaba en la documentación. Cambiarla afectaba a todos los `select()` que se prepararan desde ese momento, no solo al que fallaba, así que preguntaron a Wind River qué más podía cambiar, lo analizaron, lo probaron y lo mandaron a Marte <F id="reeves-1997-mars-pathfinder-jpl" en="«How was the problem corrected»" />.
 
-Esta historia se ha contado muchas veces, casi siempre a partir de un correo de Mike Jones, que resumía una charla de David Wilner, de Wind River. Ocho días después, Reeves escribió otro para contar lo que había pasado de verdad:
+La historia se hizo famosa por un correo de Mike Jones, que resumía una charla de David Wilner, de Wind River. A Reeves le mandaron copia, calcula él, unas 400 personas <F id="reeves-1997-mars-pathfinder-jpl" en="«Acknowledgments»" />. Ocho días después escribió otro para contar lo que había pasado:
 
 <Comparativa titulo="La misma avería contada por dos personas">
 

@@ -467,10 +467,14 @@ test('el código de una pregunta se ve como código, y sin comillas en el anunci
     await expect(sitio).toContainText('int* a, b;');
     await expect(sitio).not.toContainText('`');
   }
-  // El botón que lleva a esa pregunta desde una de sus obras, y la ficha de la obra.
-  await page.locator('[data-pasos] [data-obra]').first().click();
-  await expect(page.locator('.mapa__pregunta code').first()).toBeVisible();
-  await page.locator('[data-ficha] h3 a').click();
+  // El botón que lleva a esa pregunta desde una de las obras en las que se apoya, y la página de la obra.
+  const obra = '07-spec-2026-eel-dcl-meaning';
+  await abrir(page, { ruta: `/biblioteca/?obra=${obra}`, ancho: 1280 });
+  const boton = page.locator('.mapa__pregunta').filter({ hasText: 'int* a, b;' });
+  await expect(boton.locator('code').first()).toBeVisible();
+  await boton.click();
+  await expect(titulo.locator('code').first()).toHaveText('int* a, b;');
+  await abrir(page, { ruta: `/biblioteca/${obra}/`, ancho: 1280 });
   await expect(page.locator('.ficha__pregunta code').first()).toBeVisible();
   expect((await page.locator('.ficha__pregunta').allTextContents()).join('\n')).not.toContain('`');
 });

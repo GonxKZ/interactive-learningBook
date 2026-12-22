@@ -225,3 +225,83 @@ describe('lo que descubre cada escena', () => {
     expect(exacta?.seCumple(correr({}, [1, 2, 1, 2, 1]))).toBe(true);
   });
 });
+
+describe('lo que cambia si cambian los hilos', () => {
+  const contador = (cambio: Partial<Configuracion>) =>
+    motor.examinar(motor.iniciar({ ...base, ...cambio }), 'contador')?.explicacion;
+
+  it('la ficha del contador dice cuántos lo ven y en cuánto debería acabar', () => {
+    expect(contador({ hilos: 1 })).toBe(
+      'Una variable en la memoria, que ve el único hilo. Al acabar debería valer 1.',
+    );
+    expect(contador({ hilos: 3, vueltas: 5, cuanto: 1000 })).toBe(
+      'Una variable en la memoria, que ven los 3 hilos. Al acabar debería valer 15\u202F000.',
+    );
+    expect(contador({ cuanto: 5000 })).toContain('debería valer 10\u202F000.');
+    expect(contador({ cuanto: 4999 })).toContain('debería valer 9998.');
+  });
+
+  it('dos hilos solo compiten si los dos tienen un valor que sigue al día', () => {
+    const vinculos = (orden: readonly number[], id: string) =>
+      motor.examinar(correr({ vueltas: 2 }, orden), id)?.relaciones.length;
+    expect(vinculos([1], 'hilo-2')).toBe(0);
+    expect(vinculos([1], 'hilo-1')).toBe(0);
+    expect(vinculos([1, 2], 'hilo-2')).toBe(1);
+    // El 1 guarda: lo que tiene el 2 se queda viejo, y el 1 todavía no ha vuelto a leer.
+    expect(vinculos([1, 2, 1, 1], 'hilo-2')).toBe(0);
+    expect(vinculos([1, 2, 1, 1, 1], 'hilo-1')).toBe(0);
+    expect(vinculos([1, 2, 1, 1, 1], 'hilo-2')).toBe(0);
+  });
+
+  it('una suma que no se parte señala el contador y al hilo', () => {
+    const { sucesos } = motor.reducir(motor.iniciar({ ...base, instruccion: 'atomica' }), { hilo: 2 });
+    expect(sucesos.map((suceso) => motor.narrar(suceso))).toMatchObject([{ piezas: ['contador', 'hilo-2'] }]);
+    const { sucesos: nada } = motor.reducir(motor.iniciar(base), { hilo: 9 });
+    expect(nada.map((suceso) => 'piezas' in motor.narrar(suceso))).toEqual([false]);
+  });
+
+  it('el identificador tiene que ser entero, de principio a fin', () => {
+    const estado = motor.iniciar(base);
+    for (const id of ['otro-hilo-1', 'hilo-12', 'hilo-1/registro/mas'])
+      expect(motor.examinar(estado, id)).toBeNull();
+  });
+
+  it('el contador no puede tener más de lo que se ha sumado', () => {
+    const [, tope] = motor.invariantes;
+    const estado = correr({}, [1, 1, 1]);
+    expect(tope?.seCumple(estado)).toBe(true);
+    expect(tope?.seCumple({ ...estado, contador: 2 })).toBe(false);
+  });
+});
+
+describe('la respuesta la da lo que ocurre', () => {
+  const contestar = (id: string, ...contadores: readonly number[]): number | undefined => {
+    const prediccion = escenarios.find((escena) => escena.id === id)?.prediccion;
+    const [primero, ...resto] = contadores.map((contador) => ({
+      estado: { ...motor.iniciar(base), contador },
+      terminada: true,
+    }));
+    return prediccion?.segun === 'todas-las-historias' && primero !== undefined
+      ? prediccion.correcta([primero, ...resto])
+      : undefined;
+  };
+
+  it.each<[string, readonly number[], number]>([
+    ['perder-una', [2, 2], 0],
+    ['perder-una', [1], 1],
+    ['perder-una', [2, 1], 2],
+    ['el-minimo', [6, 1], 0],
+    ['el-minimo', [2, 6], 1],
+    ['el-minimo', [3], 2],
+    ['el-minimo', [6], 3],
+    ['de-golpe', [20_000_000], 0],
+    ['de-golpe', [19_999_999, 20_000_000], 1],
+    ['de-golpe', [10_000_000, 20_000_000], 2],
+    ['un-procesador', [6, 6], 0],
+    ['un-procesador', [5, 6], 1],
+    ['atomica', [6], 0],
+    ['atomica', [2, 6], 1],
+  ])('en «%s», con %j toca la %i', (id, contadores, opcion) => {
+    expect(contestar(id, ...contadores)).toBe(opcion);
+  });
+});

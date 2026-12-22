@@ -360,3 +360,80 @@ describe('lo que descubre cada escena', () => {
     if (respuesta?.clase === 'respondida') expect(respuesta.explicacion).toContain(trozo);
   });
 });
+
+describe('lo que da la vuelta a las respuestas', () => {
+  const contestar = (
+    id: string,
+    ...registros: readonly Partial<Estado['registros']>[]
+  ): number | undefined => {
+    const prediccion = escenarios.find((escena) => escena.id === id)?.prediccion;
+    const inicial = motor.iniciar(base);
+    const [primero, segundo] = registros.map((cambio) => ({
+      estado: { ...inicial, registros: { ...inicial.registros, ...cambio } },
+      terminada: false,
+    }));
+    if (prediccion === undefined || primero === undefined) return undefined;
+    if (prediccion.segun === 'esta-historia') return prediccion.correcta([primero]);
+    return prediccion.segun === 'las-dos-historias' && segundo !== undefined
+      ? prediccion.correcta([primero, segundo])
+      : undefined;
+  };
+
+  it('la pila del planificador, según de quién sea', () => {
+    expect(contestar('entre-dos', { sp: 'pila del núcleo para shell' })).toBe(0);
+    expect(contestar('entre-dos', { sp: 'pila del núcleo para cat' })).toBe(1);
+    expect(contestar('entre-dos', { sp: 'pila del planificador' })).toBe(2);
+  });
+
+  it('por dónde sigue shell, según dónde aparezca', () => {
+    expect(contestar('sin-guardar', { pc: 'shell+8' }, { pc: 'shell+8' })).toBe(0);
+    expect(contestar('sin-guardar', { pc: 'shell+8' }, { pc: 'shell+0' })).toBe(1);
+    expect(contestar('sin-guardar', { pc: 'shell+8' }, { pc: 'cat+8' })).toBe(2);
+  });
+});
+
+describe('lo que se cumple siempre', () => {
+  const { estado } = correr({}, 1);
+  const [, unoSolo, susTablas] = motor.invariantes;
+
+  it('se rompe si hay dos procesos fuera de la lista', () => {
+    expect(unoSolo?.seCumple(estado)).toBe(true);
+    const dosFuera = {
+      ...estado,
+      procesos: estado.procesos.map((proceso) => ({ ...proceso, listo: false })),
+    };
+    expect(unoSolo?.seCumple(dosFuera)).toBe(false);
+  });
+
+  it('se rompe si un programa corre con las tablas de otro', () => {
+    expect(susTablas?.seCumple(estado)).toBe(true);
+    expect(susTablas?.seCumple({ ...estado, tablas: 2 })).toBe(false);
+  });
+});
+
+describe('las piezas que cita cada paso', () => {
+  const citadas = (configuracion: Partial<Configuracion>, pasos: number): readonly string[] => {
+    const { estado } = correr(configuracion, pasos);
+    const accion = motor.siguiente(estado);
+    if (accion === null) return [];
+    return motor.reducir(estado, accion).sucesos.flatMap((suceso) => motor.narrar(suceso).piezas ?? []);
+  };
+
+  it('son las que han cambiado', () => {
+    expect(citadas({}, 0)).toContain('procesador/a0');
+    expect(citadas({}, 3)).toContain('proceso-1/trapframe');
+    expect(citadas({}, 3)).not.toContain('proceso-2');
+  });
+
+  it('no hay ninguna si no ha pasado nada', () => {
+    const { sucesos } = motor.reducir(motor.iniciar(base), { tipo: 'sigue' });
+    expect(sucesos.map((suceso) => 'piezas' in motor.narrar(suceso))).toEqual([false]);
+  });
+
+  it('el planificador solo ofrece los que están listos', () => {
+    const { estado } = correr({}, 8);
+    expect(estado.fase).toBe('planificador');
+    const solo = { ...estado, procesos: estado.procesos.map((una) => ({ ...una, listo: una.pid === 2 })) };
+    expect(motor.alternativas(solo)).toEqual([{ tipo: 'elige', pid: 2 }]);
+  });
+});

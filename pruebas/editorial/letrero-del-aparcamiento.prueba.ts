@@ -30,7 +30,7 @@ const conElFallo = { ...REPOSO, entra: true, sale: true, quitada: 'guarda-de-ent
 describe('qué flecha se sigue', () => {
   it('en la mañana del letrero se sigue la flecha que se cuenta, y ninguna otra', () => {
     const pasos = lamina.recorridos.find(({ id }) => id === 'la-manana-del-letrero')?.pasos ?? [];
-    expect(pasos).toHaveLength(8);
+    expect(pasos).toHaveLength(7);
     for (const [i, { pieza }] of pasos.entries()) {
       const seguidas = seSigue(estadoDelPaso('la-manana-del-letrero', i));
       expect(seguidas).toEqual(/^(?:sube|baja)-/u.test(pieza) ? [pieza] : []);
@@ -38,12 +38,38 @@ describe('qué flecha se sigue', () => {
   });
 
   it('en cada paso cambia algo de lo que se dibuja, y un paso que no existe es un error', () => {
-    const dibujos = Array.from({ length: 8 }, (_, i) =>
-      JSON.stringify(montaje(estadoDelPaso('la-manana-del-letrero', i))),
-    );
-    for (const [i, dibujo] of dibujos.entries()) expect(dibujo).not.toBe(dibujos[i - 1]);
-    expect(() => estadoDelPaso('la-manana-del-letrero', 8)).toThrow('no conoce el paso 9');
+    for (const { id, pasos } of lamina.recorridos) {
+      const dibujos = pasos.map((_, i) => JSON.stringify(montaje(estadoDelPaso(id, i))));
+      for (const [i, dibujo] of dibujos.entries()) expect(dibujo).not.toBe(dibujos[i - 1]);
+    }
+    expect(() => estadoDelPaso('la-manana-del-letrero', 7)).toThrow('no conoce el paso 8');
     expect(() => estadoDelPaso('otro', 0)).toThrow('«otro»');
+  });
+
+  it('en todos los pasos está levantada la solapa que es cierta, y ninguna más', () => {
+    const levantadas = (recorrido: string, paso: number): readonly string[] =>
+      montaje(estadoDelPaso(recorrido, paso)).solidos.flatMap(({ id, giro }) =>
+        /^guarda-de-(?:entrada|salida)\//u.test(id) && giro?.[0] !== 90 ? [id] : [],
+      );
+    const nadie = ['guarda-de-entrada/y-no-sale', 'guarda-de-salida/y-no-entra'];
+    const entra = ['guarda-de-entrada/entra', 'guarda-de-entrada/y-no-sale'];
+    const losDos = ['guarda-de-entrada/entra', 'guarda-de-salida/sale'];
+    const sale = ['guarda-de-salida/sale', 'guarda-de-salida/y-no-entra'];
+    const manana = [nadie, entra, entra, losDos, sale, nadie, entra];
+    for (const [i, suyas] of manana.entries()) expect(levantadas('la-manana-del-letrero', i)).toEqual(suyas);
+    expect(levantadas('sin-mirar-la-salida', 1)).toEqual(losDos);
+  });
+
+  it('el coche que el letrero cuenta de más es solo un contorno', () => {
+    const { solidos } = montaje(estadoDelPaso('sin-mirar-la-salida', 2));
+    const suyos = (que: string) => solidos.filter(({ id }) => id.startsWith(`${que}-3-`)).length;
+    expect([suyos('coche'), suyos('techo'), suyos('contorno')]).toEqual([2, 2, 1]);
+  });
+
+  it('con las piezas separadas, cada flecha sigue llegando a su peldaño y cada hilo a su flecha', () => {
+    const aparte = new Map(montaje(REPOSO).solidos.map((uno) => [uno.id, uno.aparte]));
+    for (const [id, suyo] of aparte)
+      if (/^(?:hilo|punta|mando|barrera|suelo)-/u.test(id)) expect(suyo, id).toEqual(aparte.get('suelo-0'));
   });
 
   it('sin mirar la salida se sigue una flecha de más, y el letrero acaba un coche por delante', () => {

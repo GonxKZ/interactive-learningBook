@@ -201,12 +201,8 @@ const lamina: Lamina = {
         { pieza: 'sube-1', texto: 'Entra otro. De 1 a 2.' },
         {
           pieza: 'guarda-de-entrada/y-no-sale',
-          texto: 'Entra uno y sale otro a la vez. Esta mitad de la guarda es falsa, y la flecha no se sigue.',
-        },
-        {
-          pieza: 'estado-2',
           texto:
-            'Tampoco vale la otra guarda, porque entra alguien. El letrero se queda en 2, que son los que hay.',
+            'Entra uno y sale otro a la vez. En cada guarda hay una mitad falsa, así que no se sigue ninguna flecha. El letrero se queda en 2, que son los que hay.',
         },
         { pieza: 'baja-2', texto: 'Sale uno. De 2 a 1.' },
         { pieza: 'estado-1', texto: 'En el quinto instante no pasa nada y el letrero no se mueve.' },
@@ -226,7 +222,11 @@ const lamina: Lamina = {
           texto:
             'Entra uno y sale otro a la vez. Con la mitad que queda, la guarda ya es cierta, y se sigue la flecha.',
         },
-        { pieza: 'estado-3', texto: 'El letrero dice COMPLETO, y dentro siguen siendo 2.' },
+        {
+          pieza: 'estado-3',
+          texto:
+            'El letrero dice COMPLETO y cuenta tres coches. Del tercero solo está el contorno, porque dentro siguen siendo 2.',
+        },
       ],
     },
   ],

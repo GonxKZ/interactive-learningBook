@@ -32,8 +32,8 @@ export interface Estado {
   readonly quitada: Mitad | null;
   /** Si acaba de abrir. Es cuando se sigue la flecha del inicio. */
   readonly abriendo?: true;
-  /** La guarda que todavía no se ha mirado en este instante. Sus solapas siguen bajadas. */
-  readonly porMirar?: (typeof MITADES)[number]['guarda'];
+  /** Si el letrero cuenta un coche que no está. Del último de su peldaño se ve solo el contorno. */
+  readonly sobraUno?: true;
 }
 
 export const REPOSO: Estado = { coches: 0, entra: false, sale: false, quitada: null };
@@ -63,6 +63,11 @@ const xDe = (n: number): number => (n - PLAZAS / 2) * ENTRE_PELDANOS;
 /** La altura a la que está el suelo del aparcamiento con `n` coches. */
 const alturaDe = (n: number): number => (n + 1) * ALTO_DE_PELDANO;
 
+/** Al separar las piezas, los suelos, las flechas, las barreras y sus hilos suben juntos, y ninguno queda suelto. */
+const SUBE_TODO = 1.6;
+const QUIETO: V3 = [0, 0, 0];
+const CON_TODO: V3 = [0, SUBE_TODO, 0];
+
 type Puntos = readonly (readonly [x: number, z: number])[];
 
 const rectangulo = (x: number, z: number, ancho: number, alto: number): Puntos => [
@@ -72,8 +77,25 @@ const rectangulo = (x: number, z: number, ancho: number, alto: number): Puntos =
   [x - ancho / 2, z + alto / 2],
 ];
 
+const COCHE = { ancho: 1.4, alto: 0.65, largo: 3.1 };
+
+/** El hueco de un coche que no está: su contorno, recortado en papel y puesto en el suelo. */
+const contornoDeCoche = (n: Coches, lugar: number, [x, y, z]: V3): Solido => ({
+  id: `contorno-${n}-${lugar}`,
+  pieza: `estado-${n}`,
+  forma: 'hoja',
+  en: [x, y + 0.02, z],
+  hoja: {
+    contorno: rectangulo(0, 0, COCHE.ancho, COCHE.largo),
+    huecos: [rectangulo(0, 0, COCHE.ancho - 0.4, COCHE.largo - 0.4)],
+  },
+  grosor: 0.08,
+  material: 'papel',
+  tono: -0.7,
+});
+
 /** El peldaño, las tres plazas con sus coches y el letrero de pie. */
-function peldano(n: Coches, encendido: boolean): readonly Solido[] {
+function peldano(n: Coches, encendido: boolean, sobraUno: boolean): readonly Solido[] {
   const pieza = `estado-${n}`;
   const [x, suelo] = [xDe(n), alturaDe(n)];
   const plaza = (lugar: number): number => x + (lugar - (PLAZAS - 1) / 2) * PLAZA;
@@ -105,27 +127,33 @@ function peldano(n: Coches, encendido: boolean): readonly Solido[] {
       material: 'carton',
       tono: -0.6,
     })),
-    ...Array.from({ length: n }, (_, lugar): readonly Solido[] => [
-      {
-        id: `coche-${n}-${lugar}`,
-        pieza,
-        forma: 'caja',
-        en: [plaza(lugar), suelo, 0.5],
-        mide: [1.4, 0.65, 3.1],
-        canto: 0.2,
-        material: 'carton',
-        tono: 0.35 - lugar * 0.3,
-      },
-      {
-        id: `techo-${n}-${lugar}`,
-        pieza,
-        forma: 'caja',
-        en: [plaza(lugar), suelo + 0.65, 0.3],
-        mide: [1.2, 0.5, 1.5],
-        canto: 0.18,
-        material: 'papel',
-      },
-    ]).flat(),
+    ...Array.from({ length: n }, (_, lugar): readonly Solido[] => {
+      const en: V3 = [plaza(lugar), suelo, 0.5];
+      if (sobraUno && lugar === n - 1) return [contornoDeCoche(n, lugar, en)];
+      return [
+        {
+          id: `coche-${n}-${lugar}`,
+          pieza,
+          forma: 'caja',
+          en,
+          mide: [COCHE.ancho, COCHE.alto, COCHE.largo],
+          canto: 0.2,
+          material: 'carton',
+          tono: 0.35 - lugar * 0.3,
+          aparte: [0, SUBE_TODO + 0.45, 0],
+        },
+        {
+          id: `techo-${n}-${lugar}`,
+          pieza,
+          forma: 'caja',
+          en: [plaza(lugar), suelo + COCHE.alto, 0.3],
+          mide: [1.2, 0.5, 1.5],
+          canto: 0.18,
+          material: 'papel',
+          aparte: [0, SUBE_TODO + 0.95, 0],
+        },
+      ];
+    }).flat(),
     {
       id: `letrero-${n}`,
       pieza,
@@ -144,12 +172,13 @@ function peldano(n: Coches, encendido: boolean): readonly Solido[] {
       grosor: 0.12,
       material: 'papel',
       luz: encendido ? 1 : 0,
+      aparte: [0, SUBE_TODO + 0.9, 0],
     },
   ];
-  // El peldaño entero se aparta de los demás, y encima de él se separan las capas.
+  // El peldaño se queda en la mesa, y lo que lleva encima sube con las flechas que llegan a él.
   return solidos.map((solido, capa) => ({
+    aparte: capa === 0 ? QUIETO : CON_TODO,
     ...solido,
-    aparte: [(n - PLAZAS / 2) * 1.6, capa === 0 ? 0 : solido.forma === 'hoja' ? 3.4 : capa * 0.35, 0],
     turno: 0.5,
   }));
 }
@@ -168,7 +197,7 @@ interface Flecha {
 }
 
 /** Un hilo en arco con su punta de papel, que sigue la dirección con la que el hilo llega. */
-function flecha({ id, desde, hasta, arco }: Flecha, encendida: boolean, aparte: V3): readonly Solido[] {
+function flecha({ id, desde, hasta, arco }: Flecha, encendida: boolean): readonly Solido[] {
   const [dx, dy] = [hasta[0] - desde[0], hasta[1] - desde[1]];
   const luz = encendida ? 1 : 0;
   return [
@@ -183,7 +212,7 @@ function flecha({ id, desde, hasta, arco }: Flecha, encendida: boolean, aparte: 
       material: 'papel',
       tono: -0.7,
       luz,
-      aparte,
+      aparte: CON_TODO,
       turno: 0,
     },
     {
@@ -204,7 +233,7 @@ function flecha({ id, desde, hasta, arco }: Flecha, encendida: boolean, aparte: 
       material: 'papel',
       tono: -0.7,
       luz,
-      aparte,
+      aparte: CON_TODO,
       turno: 0,
     },
   ];
@@ -240,8 +269,6 @@ interface Sitio {
   /** Lo que dice cada solapa, en dos renglones. */
   readonly textos: readonly [readonly [string, string], readonly [string, string]];
   readonly flechas: readonly Flecha[];
-  /** La barrera, sus hilos y sus flechas se apartan juntos, para que los hilos no se queden en el aire. */
-  readonly aparte: V3;
 }
 
 const BARRERAS: readonly Sitio[] = [
@@ -254,7 +281,6 @@ const BARRERAS: readonly Sitio[] = [
       ['y no sale', 'ninguno'],
     ],
     flechas: SUBIDAS,
-    aparte: [0, 3.6, -1.5],
   },
   {
     id: 'guarda-de-salida',
@@ -265,11 +291,10 @@ const BARRERAS: readonly Sitio[] = [
       ['y no entra', 'ninguno'],
     ],
     flechas: BAJADAS,
-    aparte: [0, 0.8, 3.4],
   },
 ];
 
-function barrera({ id, en, titulo, textos, flechas, aparte }: Sitio, estado: Estado): readonly Solido[] {
+function barrera({ id, en, titulo, textos, flechas }: Sitio, estado: Estado): readonly Solido[] {
   const [x, y, z] = en;
   const mitades = MITADES.filter(({ guarda }) => guarda === id);
   const sitio = (lado: number): number => (lado === 0 ? -1 : 1) * 3.2;
@@ -295,12 +320,12 @@ function barrera({ id, en, titulo, textos, flechas, aparte }: Sitio, estado: Est
       },
       grosor: 0.2,
       material: 'carton',
-      aparte,
+      aparte: CON_TODO,
       turno: 0,
     },
     ...mitades.flatMap((mitad, lado): readonly Solido[] => {
       if (mitad.id === estado.quitada) return [];
-      const cierta = id !== estado.porMirar && seCumple(estado, mitad);
+      const cierta = seCumple(estado, mitad);
       const solapa: Solido = {
         id: mitad.id,
         pieza: mitad.id,
@@ -318,7 +343,7 @@ function barrera({ id, en, titulo, textos, flechas, aparte }: Sitio, estado: Est
         },
         material: 'papel',
         luz: cierta ? 0.8 : 0,
-        aparte: [aparte[0], aparte[1], aparte[2] + 2.2],
+        aparte: [0, SUBE_TODO, 1.4],
         turno: 0,
       };
       return [solapa];
@@ -336,7 +361,7 @@ function barrera({ id, en, titulo, textos, flechas, aparte }: Sitio, estado: Est
       material: 'papel',
       tono: -0.4,
       luz: abierta ? 0.5 : 0,
-      aparte,
+      aparte: CON_TODO,
       turno: 0,
     })),
   ];
@@ -348,10 +373,12 @@ export function montaje(estado: Estado): Montaje {
     metros: 0.01,
     pose: { mira: [-0.9, 5.5, 0], distancia: 75, grados: -14, altura: 24 },
     solidos: [
-      ...flecha(INICIO, estado.abriendo === true, [-2.4, 0, 0]),
-      ...estados.flatMap((n) => peldano(n, n === estado.coches)),
+      ...flecha(INICIO, estado.abriendo === true),
+      ...estados.flatMap((n) =>
+        peldano(n, n === estado.coches, n === estado.coches && estado.sobraUno === true),
+      ),
       ...BARRERAS.flatMap((una) => [
-        ...una.flechas.flatMap((suya) => flecha(suya, seguidas.includes(suya.id), una.aparte)),
+        ...una.flechas.flatMap((suya) => flecha(suya, seguidas.includes(suya.id))),
         ...barrera(una, estado),
       ]),
     ],
@@ -363,8 +390,6 @@ const MANANA: readonly Estado[] = [
   { ...REPOSO, abriendo: true },
   { ...REPOSO, entra: true },
   { ...REPOSO, coches: 1, entra: true },
-  // El mismo instante en dos pasos: primero se mira la guarda de la entrada y después la de la salida.
-  { ...REPOSO, coches: 2, entra: true, sale: true, porMirar: 'guarda-de-salida' },
   { ...REPOSO, coches: 2, entra: true, sale: true },
   { ...REPOSO, coches: 2, sale: true },
   { ...REPOSO, coches: 1 },
@@ -379,7 +404,7 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   'sin-mirar-la-salida': [
     SIN_LA_SALIDA,
     { ...SIN_LA_SALIDA, entra: true, sale: true },
-    { ...SIN_LA_SALIDA, coches: 3 },
+    { ...SIN_LA_SALIDA, coches: 3, sobraUno: true },
   ],
 };
 

@@ -108,7 +108,7 @@ const motor = {
           ? `Mirar el bloque ${accion.bloque}, que ya está en la memoria`
           : `Leer el bloque ${accion.bloque}`;
       case 'pedir':
-        return `Pedir «${accion.ruta}»`;
+        return `Pedir \`${accion.ruta}\``;
       case 'olvidar':
         return 'Vaciar la memoria';
     }

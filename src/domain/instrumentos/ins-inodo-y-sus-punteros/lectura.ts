@@ -112,7 +112,8 @@ function avanzar(estado: Estado): Transicion {
   };
 }
 
-const vale = (numero: number): boolean => Number.isSafeInteger(numero) && numero >= 0;
+/** Una posición o un tamaño que puede existir. */
+export const vale = (numero: number): boolean => Number.isSafeInteger(numero) && numero >= 0;
 
 export function reducir(estado: Estado, accion: Accion): Transicion {
   const { tamano, bytesPorBloque, enMemoria } = estado;

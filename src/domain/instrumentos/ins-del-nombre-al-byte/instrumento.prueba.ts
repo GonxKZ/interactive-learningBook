@@ -136,7 +136,7 @@ test('cada acción se describe antes de hacerla', () => {
   expect(motor.describir({ tipo: 'leer', bloque: 0 }, leido)).toBe(
     'Mirar el bloque 0, que ya está en la memoria',
   );
-  expect(motor.describir({ tipo: 'pedir', ruta: '/hoy' }, estado)).toBe('Pedir «/hoy»');
+  expect(motor.describir({ tipo: 'pedir', ruta: '/hoy' }, estado)).toBe('Pedir `/hoy`');
   expect(motor.describir({ tipo: 'olvidar' }, estado)).toBe('Vaciar la memoria');
 });
 

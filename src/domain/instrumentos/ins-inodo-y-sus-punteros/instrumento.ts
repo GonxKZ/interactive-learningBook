@@ -14,7 +14,7 @@ import type {
 import { PUNTEROS_DIRECTOS } from '../comun-discos/ext2.ts';
 import { cuenta, enTexto, tamano as enTamano } from '../comun-discos/numeros.ts';
 import { bloquesQueGasta, mayorArchivo, primerTrozoDe } from './geometria.ts';
-import { iniciar, paradas, reducir, siguiente } from './lectura.ts';
+import { iniciar, paradas, reducir, siguiente, vale } from './lectura.ts';
 import type { Accion, Configuracion, Estado, Suceso } from './lectura.ts';
 
 const ID = 'ins-inodo-y-sus-punteros';
@@ -227,9 +227,13 @@ const motor = {
         return `Seguir el puntero ${parada.puntero} del ${parada.desde === 'inodo' ? 'inodo' : 'bloque'}`;
       }
       case 'pedir':
-        return `Pedir el byte ${enTexto(accion.posicion)}`;
+        return vale(accion.posicion)
+          ? `Pedir el byte ${enTexto(accion.posicion)}`
+          : 'Pedir un byte que no puede existir';
       case 'cambiar-tamano':
-        return `Cambiar el tamaño a ${enTamano(accion.tamano)}`;
+        return vale(accion.tamano)
+          ? `Cambiar el tamaño a ${enTamano(accion.tamano)}`
+          : 'Cambiar el tamaño a uno imposible';
       case 'olvidar':
         return 'Vaciar la memoria';
     }

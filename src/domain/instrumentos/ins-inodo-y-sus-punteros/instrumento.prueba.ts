@@ -140,6 +140,10 @@ test('cada acción se describe antes de hacerla', () => {
   ).toBe('Seguir leyendo');
   expect(motor.describir({ tipo: 'pedir', posicion: 50_000 }, estado)).toBe('Pedir el byte 50\u202F000');
   expect(motor.describir({ tipo: 'cambiar-tamano', tamano: 4096 }, estado)).toBe('Cambiar el tamaño a 4 KiB');
+  expect(motor.describir({ tipo: 'pedir', posicion: -1 }, estado)).toBe('Pedir un byte que no puede existir');
+  expect(motor.describir({ tipo: 'cambiar-tamano', tamano: Number.NaN }, estado)).toBe(
+    'Cambiar el tamaño a uno imposible',
+  );
   expect(motor.describir({ tipo: 'olvidar' }, estado)).toBe('Vaciar la memoria');
 });
 

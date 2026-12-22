@@ -131,6 +131,11 @@ describe('defectos de unos rayos X', () => {
     ]);
     expect(conOpciones('--target=riscv64-linux-gnu')).toHaveLength(1);
     expect(conOpciones('-emit-llvm -fsyntax-only -target arm -c -E -o x.o')).toHaveLength(1);
+    // Las de rustc y las de javac.
+    for (const una of ['--emit=asm', '-C debuginfo=2', '-Cdebuginfo=1', '-d clases', '-Xjcov']) {
+      expect(conOpciones(una)).toHaveLength(1);
+    }
+    expect(conOpciones('-C opt-level=2 --crate-type=lib -C debug-assertions=no')).toEqual([]);
     expect(conOpciones('-std=gnu23  -O2 -fno-omit-frame-pointer -march=x86-64-v3 -Og')).toEqual([]);
   });
 

@@ -140,7 +140,7 @@ describe('relatoDe', () => {
 
   it('entre las cifras dice lo que ocupa y lo que cabe dentro', () => {
     const cifras: readonly Cifra[] = [{ nombre: 'Ancho', valor: '6', categoria: 'implementacion' }];
-    const cabida = [
+    const cabida: Pieza['cabida'] = [
       { cuantos: 4096, de: 'conjuntos' },
       { cuantos: 8, de: 'vías' },
     ];

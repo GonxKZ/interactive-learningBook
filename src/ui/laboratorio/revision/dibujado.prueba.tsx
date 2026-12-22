@@ -38,15 +38,15 @@ describe('leer lo que ha dibujado una vista', () => {
         <i />
       </div>,
     );
-    expect(leerDibujo(html).map((uno) => [uno.etiqueta, uno.pieza, uno.empiezaPorTexto])).toEqual([
-      ['div', 'hilo', true],
-      ['b', 'hilo', true],
-      ['p', 'hilo/copia', false],
-      ['b', 'hilo/copia', false],
-      ['i', 'hilo/copia', true],
-      ['i', 'hilo', false],
+    expect(leerDibujo(html).map((uno) => [uno.etiqueta, uno.pieza, uno.dentroDe, uno.empiezaPorTexto])).toEqual([
+      ['div', 'hilo', null, true],
+      ['b', 'hilo', 'hilo', true],
+      ['p', 'hilo/copia', 'hilo', false],
+      ['b', 'hilo/copia', 'hilo/copia', false],
+      ['i', 'hilo/copia', 'hilo/copia', true],
+      ['i', 'hilo', 'hilo', false],
     ]);
-    expect(leerDibujo('<b>suelto</b>')).toMatchObject([{ pieza: null }]);
+    expect(leerDibujo('<b>suelto</b>')).toMatchObject([{ pieza: null, dentroDe: null }]);
   });
 
   it('deshace lo que React escribe con entidades, también dentro de un atributo', () => {

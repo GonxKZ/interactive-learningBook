@@ -127,6 +127,61 @@ export const vistaDelTurno = con({
     ),
 });
 
+/**
+ * Tres maneras de poner los mandos en el propio dibujo, como los pone el libro: una pieza que hace algo al tocarla,
+ * una pieza que es un botón y una tira que se desliza al lado de lo que mueve.
+ */
+export const CON_LOS_MANDOS_EN_EL_DIBUJO: readonly (readonly [que: string, vista: VistaRegistrada])[] = [
+  [
+    'una pieza que hace algo al tocarla',
+    con({
+      Vista: ({ pieza, actuar, estado }) => (
+        <>
+          <div {...pieza('seccion')}>
+            {HILOS.filter((cual) => estado.hilos[cual - 1] === 'dentro').map((cual) => (
+              <Hilo key={cual} estado={estado} pieza={pieza} cual={cual} />
+            ))}
+          </div>
+          {HILOS.filter((cual) => estado.hilos[cual - 1] !== 'dentro').map((cual) => (
+            <p key={cual} {...pieza(`hilo-${cual}`)} onClick={() => actuar?.({ hilo: cual })}>
+              {JSON.stringify(estado)}
+            </p>
+          ))}
+        </>
+      ),
+    }),
+  ],
+  [
+    'una pieza que es un botón, y en papel solo tinta',
+    con({
+      Vista: ({ pieza, actuar, estado, medio }) => {
+        const Tocable = medio === 'pantalla' ? 'button' : 'p';
+        return (
+          <>
+            <p {...pieza('seccion')}>{JSON.stringify(estado)}</p>
+            {HILOS.map((cual) => (
+              <Tocable key={cual} {...pieza(`hilo-${cual}`)} onClick={() => actuar?.({ hilo: cual })}>
+                Hilo {cual}
+              </Tocable>
+            ))}
+          </>
+        );
+      },
+    }),
+  ],
+  [
+    'una tira que se desliza',
+    con({
+      Vista: (props) => (
+        <>
+          <Turno {...props} />
+          {props.medio === 'pantalla' && <input type="range" aria-label="La tira del hilo 1" min={0} max={2} />}
+        </>
+      ),
+    }),
+  ],
+];
+
 let veces = 0;
 
 /** Cada una se aparta de la buena en una sola cosa. */
@@ -228,6 +283,35 @@ export const DEFECTUOSAS: readonly (readonly [
     con({
       Vista: (props) => (
         <Turno {...props} pieza={(id) => ({ ...props.pieza(id), 'aria-label': 'Un dibujo' })} />
+      ),
+    }),
+  ],
+  [
+    'mete una pieza dentro de otra que no la declara',
+    'piezas',
+    /Dentro de «hilo-1», que no tiene partes, está «hilo-2»: no se llega con el teclado/u,
+    con({
+      Vista: ({ pieza, estado }) => (
+        <>
+          <p {...pieza('seccion')}>{JSON.stringify(estado)}</p>
+          <div {...pieza('hilo-1')}>
+            <p {...pieza('hilo-2')} />
+          </div>
+        </>
+      ),
+    }),
+  ],
+  [
+    'mete un mando dentro de una pieza sin partes',
+    'piezas',
+    /Dentro de «hilo-1», que no tiene partes, está un <input>: no se llega con el teclado/u,
+    con({
+      Vista: ({ pieza, estado, medio }) => (
+        <>
+          <p {...pieza('seccion')}>{JSON.stringify(estado)}</p>
+          <div {...pieza('hilo-1')}>{medio === 'pantalla' && <input type="range" aria-label="Avanza" />}</div>
+          <p {...pieza('hilo-2')} />
+        </>
       ),
     }),
   ],

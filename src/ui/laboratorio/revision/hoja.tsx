@@ -28,6 +28,7 @@ const DE_LA_HOJA = `
   .hoja { box-sizing: border-box; max-inline-size: 56rem; margin-inline: auto; padding: var(--e4); }
   .hoja section { margin-block-end: var(--e7); }
   .hoja h1, .hoja h2 { font: 650 1.125rem / 1.3 var(--letra-interfaz); margin: 0 0 var(--e2); overflow-wrap: anywhere; }
+  .hoja .mide-el-alto { position: absolute; visibility: hidden; inline-size: 0; block-size: var(--alto-de-dibujo); }
   @media screen { [data-medio='papel'] { display: none; } }
   @media print { [data-medio='pantalla'] { display: none; } section { break-inside: avoid; } }
 `;
@@ -35,6 +36,7 @@ const DE_LA_HOJA = `
 type Medio = 'pantalla' | 'papel';
 
 interface MomentoDibujado {
+  readonly escena: string;
   readonly lugar: string;
   readonly pantalla: string;
   readonly papel: string;
@@ -66,38 +68,37 @@ function dibujar({ usar }: VistaRegistrada): readonly MomentoDibujado[] {
           const identifierPrefix = `${medio}-${distintos.size}-`;
           return renderToStaticMarkup(createElement(Vista, propiedades), { identifierPrefix });
         };
-        distintos.set(comoEsta, { lugar, pantalla: pintar('pantalla'), papel: pintar('papel') });
+        distintos.set(comoEsta, { escena: escena.id, lugar, pantalla: pintar('pantalla'), papel: pintar('papel') });
       }
     }
     return [...distintos.values()];
   });
 }
 
-function Hoja({
-  titulo,
-  momentos,
-}: {
-  readonly titulo: string;
-  readonly momentos: readonly MomentoDibujado[];
-}) {
+/** Cada dibujo va en la misma hoja desplegada en que lo pone el banco, para que tenga su mismo sitio. */
+function Hoja({ titulo, momentos }: { readonly titulo: string; readonly momentos: readonly MomentoDibujado[] }) {
   return (
     <main className="hoja">
       <h1>{titulo}</h1>
-      {momentos.map(({ lugar, pantalla, papel }) => (
-        <section key={lugar}>
-          <h2>{lugar}</h2>
-          <div className="banco" data-medio="pantalla">
-            <div
-              className="banco__dibujo"
-              data-momento={lugar}
-              dangerouslySetInnerHTML={{ __html: pantalla }}
-            />
-          </div>
-          <div data-medio="papel">
-            <div className="banco__dibujo" data-momento={lugar} dangerouslySetInnerHTML={{ __html: papel }} />
-          </div>
-        </section>
-      ))}
+      {momentos.map(({ escena, lugar, pantalla, papel }) => {
+        const suyo = { className: 'banco__dibujo', 'data-momento': lugar, 'data-escena': escena };
+        return (
+          <section key={lugar}>
+            <h2>{lugar}</h2>
+            <div className="banco-marco" data-medio="pantalla">
+              <div className="banco">
+                <div className="banco__hoja">
+                  <span className="mide-el-alto" />
+                  <div {...suyo} dangerouslySetInnerHTML={{ __html: pantalla }} />
+                </div>
+              </div>
+            </div>
+            <div className="banco-marco" data-medio="papel">
+              <div {...suyo} dangerouslySetInnerHTML={{ __html: papel }} />
+            </div>
+          </section>
+        );
+      })}
     </main>
   );
 }

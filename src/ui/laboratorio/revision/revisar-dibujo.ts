@@ -79,7 +79,7 @@ function revisarValores(elementos: readonly Elemento[], anotar: (mensaje: string
 }
 
 export function revisarDibujo<Estado>(dibujado: Dibujado<Estado>, donde: string, anotar: Anotar): void {
-  const { elementos, medio } = dibujado;
+  const { elementos, medio, pieza } = dibujado;
   revisarPiezas(dibujado, (mensaje) => {
     anotar('piezas', donde, mensaje);
   });
@@ -89,13 +89,19 @@ export function revisarDibujo<Estado>(dibujado: Dibujado<Estado>, donde: string,
   revisarValores(elementos, (mensaje) => {
     anotar('valores', donde, mensaje);
   });
-  for (const { etiqueta, atributos, texto } of elementos) {
-    if (!CONTROLES.has(etiqueta)) continue;
+  for (const { etiqueta, atributos, texto, dentroDe } of elementos) {
+    const mando = CONTROLES.has(etiqueta);
+    // Lo que hay dentro de un botón no existe para el lector de pantalla.
+    if (dentroDe !== null && (mando || atributos.has('data-pieza')) && pieza(dentroDe).role === 'button') {
+      const que = mando ? `un <${etiqueta}>` : `«${atributos.get('data-pieza') ?? ''}»`;
+      anotar('piezas', donde, `Dentro de «${dentroDe}», que no tiene partes, está ${que}: no se llega con el teclado`);
+    }
+    if (!mando) continue;
     if (medio === 'papel') {
       anotar('papel', donde, `Queda un <${etiqueta}> en papel, donde no hay nada que pulsar`);
       continue;
     }
-    // El nombre de un campo puede estar en su <label>, y eso ya lo mira ESLint.
+    // El nombre de un campo puede estar en su <label>. Eso lo mira axe, en Chrome.
     const conNombre = etiqueta === 'input' || etiqueta === 'select' || etiqueta === 'textarea';
     const nombre = atributos.get('aria-label') ?? atributos.get('aria-labelledby') ?? texto;
     if (!conNombre && nombre.trim() === '') {

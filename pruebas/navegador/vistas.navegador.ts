@@ -11,7 +11,13 @@ import { condiciones } from '../../herramientas/auditoria/nucleo/condiciones.ts'
 import type { IdMotor } from '../../src/domain/compartido/identificadores.ts';
 import { abrirHojas, dibujadas } from '../laboratorio/hojas.ts';
 import type { Hojas } from '../laboratorio/hojas.ts';
-import { momentosQueSeVenIguales, piezasQueNoSeVen } from '../laboratorio/medidas-de-hoja.ts';
+import {
+  abrirComoPagina,
+  dibujosFueraDePagina,
+  momentosQueSeVenIguales,
+  piezasQueNoSeVen,
+} from '../laboratorio/medidas-de-hoja.ts';
+import type { CajaDePagina } from '../laboratorio/medidas-de-hoja.ts';
 
 /** El contraste se mide una vez con cada tema: es lo que más tarda, y no depende del ancho. */
 const CON_CONTRASTE = ['320-claro', '768-oscuro'];
@@ -19,7 +25,11 @@ const CONDICIONES = condiciones({
   modo: 'completo',
   solo: [...CON_CONTRASTE, '1280-claro', '320-claro-texto-200', 'impresion-claro'],
 }).map((condicion) => ({ ...condicion, contraste: CON_CONTRASTE.includes(condicion.nombre) }));
-const ANCHOS = [320, 1280] as const;
+/** Lo que deja una página del libro, sin márgenes: en una pantalla ancha y en un teléfono. */
+const PAGINAS: readonly CajaDePagina[] = [
+  { ancho: 516, alto: 670 },
+  { ancho: 310, alto: 480 },
+];
 
 test.use({ launchOptions: { args: [...ARGUMENTOS_DE_CHROME] } });
 test.describe.configure({ timeout: 120_000 });
@@ -77,6 +87,40 @@ for (const [que, otra, dice] of [
   });
 }
 
+const enPagina = (...altos: readonly string[]): string =>
+  `<style>* { margin: 0 } .mide-el-alto { position: absolute; block-size: 200px }</style>${altos
+    .map(
+      (estilo, paso) => `<div><span class="mide-el-alto"></span>
+        <div data-momento="paso ${paso}" data-escena="libre"><p style="${estilo}">dibujo</p></div></div>`,
+    )
+    .join('')}`;
+
+for (const [que, dibujos, dice] of [
+  ['que cabe y no cambia de alto', ['block-size: 200px', 'block-size: 200px'], []],
+  ['más alto que la página', ['block-size: 260px'], ['paso 0: mide 260 px de alto y en la página caben 200']],
+  [
+    'que se desborda por abajo',
+    ['block-size: 100px; margin-block-end: -80px; position: relative; inset-block-start: 180px'],
+    ['paso 0: mide 280 px de alto y en la página caben 200'],
+  ],
+  [
+    'más ancho que la página',
+    ['inline-size: 400px; block-size: 20px'],
+    ['paso 0: mide 400 px de ancho y en la página caben 310'],
+  ],
+  [
+    'que crece en un paso',
+    ['block-size: 100px', 'block-size: 120px'],
+    ['paso 1: mide 120 px de alto, y paso 0, 100'],
+  ],
+] as const) {
+  test(`un dibujo ${que}`, async ({ page }) => {
+    await page.setViewportSize({ width: 310, height: 480 });
+    await page.setContent(enPagina(...dibujos));
+    expect(await page.evaluate(dibujosFueraDePagina)).toEqual(dice);
+  });
+}
+
 test('dos momentos que solo se diferencian en un atributo se ven iguales', async ({ page }) => {
   const momento = (paso: number, fase: string) =>
     `<div data-momento="paso ${paso}"><p data-fase="${fase}">Hilo 1</p></div>`;
@@ -120,12 +164,19 @@ for (const mesa of dibujadas) {
 
   test(`${mesa}: toda pieza se ve, se puede tocar y se distingue si cambia`, async ({ page }) => {
     const { origen, pagina } = await dibujar(mesa);
-    for (const width of ANCHOS) {
-      await page.setViewportSize({ width, height: 900 });
-      await page.goto(`${origen}${pagina}`);
-      expect(await page.evaluate(piezasQueNoSeVen), `a ${width} px`).toEqual([]);
+    for (const caja of PAGINAS) {
+      await abrirComoPagina(page, `${origen}${pagina}`, caja);
+      expect(await page.evaluate(piezasQueNoSeVen), `a ${caja.ancho} px`).toEqual([]);
     }
     expect(await fallosDeAccesibilidad(page)).toEqual([]);
     expect(await momentosQueSeVenIguales(page)).toEqual([]);
+  });
+
+  test(`${mesa}: el dibujo cabe en su página y no cambia de alto`, async ({ page }) => {
+    const { origen, pagina } = await dibujar(mesa);
+    for (const caja of PAGINAS) {
+      await abrirComoPagina(page, `${origen}${pagina}`, caja);
+      expect(await page.evaluate(dibujosFueraDePagina), `página de ${caja.ancho} × ${caja.alto} px`).toEqual([]);
+    }
   });
 }

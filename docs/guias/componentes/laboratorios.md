@@ -234,7 +234,7 @@ Tampoco hay que pedirlas: en cuanto una mesa tiene su `Vista.tsx`, se dibujan lo
 | Regla | Qué se exige |
 |---|---|
 | `dibujo` | Se dibuja en cualquier estado, también si es el de partida o si la pregunta está sin contestar, y siempre igual. No cambia lo que recibe. |
-| `piezas` | Cada pieza que existe, también las partes, está en un elemento y solo en uno, con todos los atributos de `pieza(id)`. No se dibuja ninguna que no exista. |
+| `piezas` | Cada pieza que existe, también las partes, está en un elemento y solo en uno, con todos los atributos de `pieza(id)`. No se dibuja ninguna que no exista. Una pieza que lleva dentro otra, o un mando, declara sus `partes`: si no, con el teclado no se llega a lo de dentro. |
 | `relaciones` | Cada flecha es una relación que declara la pieza de la que sale. |
 | `cambios` | Dos estados en los que alguna pieza está distinta no se dibujan igual, ni en pantalla ni en papel. El número del paso no cuenta. |
 | `valores` | Hay como mucho un `data-valor` por pieza, y empieza por un texto. |
@@ -244,7 +244,14 @@ Tampoco hay que pedirlas: en cuanto una mesa tiene su `Vista.tsx`, se dibujan lo
 | `ajustes` | Salen en alguna escena, se leen como se ponen y, con cada valor que admiten, la mesa funciona y se dibuja. |
 | `acciones` | Lo que se ofrece en un botón cambia algo. |
 
-En Chrome se miran hasta 16 momentos de cada mesa: los que más texto llevan, que son los que se salen de su sitio, y otros repartidos. Se prueban a 320, 768 y 1280 px, con la letra al doble y en papel. Ningún rótulo pisa a otro, se corta ni se sale, y toda pieza se ve y responde al dedo. Dos momentos distintos se distinguen con los ojos: un `data-fase` que la hoja de estilos no usa pasa la revisión sin navegador, y aquí falla. Tampoco puede haber fallos de accesibilidad de los que encuentra axe.
+En Chrome se miran hasta 16 momentos de cada mesa: los que más texto llevan, que son los que se salen de su sitio, y otros repartidos.
+
+- **Cabe en su página.** En una página de 516 × 670 px y en la de un teléfono, de 310 × 480, el dibujo no pasa del ancho ni de `--alto-de-dibujo`. Tampoco cambia de alto dentro de una escena, porque movería lo que hay debajo.
+- **Se lee.** A 320, 768 y 1280 px, con la letra al doble y en papel, ningún rótulo pisa a otro, se corta ni se sale.
+- **Se toca.** Toda pieza se ve y responde al dedo, y axe no encuentra fallos de accesibilidad.
+- **Se distingue.** Dos momentos distintos no se ven iguales. Un `data-fase` que la hoja de estilos no usa pasa la revisión sin navegador, y aquí falla.
+
+Los mandos pueden ir en el propio dibujo. Lo que se toca es un `<button>` o una pieza con `{...pieza(id)}`, y ESLint rechaza un `onClick` en cualquier otro sitio. Una tira que se desliza va en su propio `<input type="range">` con su `aria-label`, al lado de la pieza que mueve y no dentro. En papel, las dos cosas son solo tinta.
 
 No se comprueba que el dibujo explique bien la idea, ni que un color signifique lo mismo en toda la mesa. Eso lo mira una persona.
 

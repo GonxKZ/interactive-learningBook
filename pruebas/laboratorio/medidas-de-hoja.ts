@@ -68,6 +68,50 @@ export function piezasQueNoSeVen(): readonly string[] {
   return defectos;
 }
 
+/** Lo que mide por dentro una página del libro, en píxeles. */
+export interface CajaDePagina {
+  readonly ancho: number;
+  readonly alto: number;
+}
+
+/** Pone la hoja al tamaño de una página del libro: el banco reparte su alto entre el dibujo y lo demás. */
+export async function abrirComoPagina(pagina: Page, direccion: string, { ancho, alto }: CajaDePagina): Promise<void> {
+  await pagina.setViewportSize({ width: ancho, height: alto });
+  await pagina.goto(direccion);
+  await pagina.addStyleTag({ content: `:root { --caja-alto: ${alto}px } .hoja { padding: 0 !important }` });
+}
+
+/**
+ * Dibujos que no caben en su página o que cambian de alto dentro de la misma escena, que moverían lo que hay debajo.
+ * Se ejecuta dentro de la página.
+ */
+export function dibujosFueraDePagina(): readonly string[] {
+  const MARGEN = 1;
+  const defectos: string[] = [];
+  const altos = new Map<string, { readonly alto: number; readonly momento: string }>();
+  for (const dibujo of document.querySelectorAll<HTMLElement>('[data-momento]')) {
+    const tope = dibujo.parentElement?.querySelector('.mide-el-alto')?.getBoundingClientRect().height;
+    if (!dibujo.checkVisibility() || tope === undefined) continue;
+    const momento = dibujo.getAttribute('data-momento') ?? '';
+    const escena = dibujo.getAttribute('data-escena') ?? '';
+    const { height } = dibujo.getBoundingClientRect();
+    // Lo que se desborda no cuenta en la caja, y también se sale de la página.
+    const [ancho, alto] = [dibujo.scrollWidth, Math.max(height, dibujo.scrollHeight)];
+    if (alto > tope + MARGEN) {
+      defectos.push(`${momento}: mide ${Math.round(alto)} px de alto y en la página caben ${Math.round(tope)}`);
+    }
+    if (ancho > dibujo.clientWidth + MARGEN) {
+      defectos.push(`${momento}: mide ${ancho} px de ancho y en la página caben ${dibujo.clientWidth}`);
+    }
+    const otro = altos.get(escena);
+    if (otro === undefined) altos.set(escena, { alto: height, momento });
+    else if (Math.abs(otro.alto - height) > MARGEN) {
+      defectos.push(`${momento}: mide ${Math.round(height)} px de alto, y ${otro.momento}, ${Math.round(otro.alto)}`);
+    }
+  }
+  return defectos;
+}
+
 /**
  * Momentos que se ven iguales. La hoja solo lleva momentos en los que alguna pieza está de otra manera, así que
  * no puede haber dos. Se miran como en papel, donde no están las marcas que pone el banco.

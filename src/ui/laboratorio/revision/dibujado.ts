@@ -12,6 +12,8 @@ export interface Elemento {
   readonly empiezaPorTexto: boolean;
   /** La pieza que es o en la que está. */
   readonly pieza: string | null;
+  /** La pieza en la que está, sin contar la que es. */
+  readonly dentroDe: string | null;
 }
 
 interface Abierto extends Elemento {
@@ -36,14 +38,14 @@ export function leerDibujo(html: string): readonly Elemento[] {
   const elementos: Abierto[] = [];
   const abiertos: Abierto[] = [];
   for (const { groups: trozo = {} } of html.matchAll(TROZOS)) {
-    const dentroDe = abiertos.at(-1);
+    const padre = abiertos.at(-1);
     if (trozo['texto'] !== undefined) {
-      if (dentroDe?.tieneHijos === false)
-        Object.assign(dentroDe, { empiezaPorTexto: true, tieneHijos: true });
+      if (padre?.tieneHijos === false)
+        Object.assign(padre, { empiezaPorTexto: true, tieneHijos: true });
       const texto = sinEntidades(trozo['texto']);
       for (const abierto of abiertos) abierto.texto += texto;
     } else if (trozo['abre'] !== undefined) {
-      if (dentroDe !== undefined) dentroDe.tieneHijos = true;
+      if (padre !== undefined) padre.tieneHijos = true;
       const atributos = new Map(
         [...(trozo['atributos'] ?? '').matchAll(ATRIBUTO)].map(
           ([, nombre = '', valor = '']) => [nombre, sinEntidades(valor)] as const,
@@ -54,7 +56,8 @@ export function leerDibujo(html: string): readonly Elemento[] {
         atributos,
         texto: '',
         empiezaPorTexto: false,
-        pieza: atributos.get('data-pieza') ?? dentroDe?.pieza ?? null,
+        pieza: atributos.get('data-pieza') ?? padre?.pieza ?? null,
+        dentroDe: padre?.pieza ?? null,
         tieneHijos: false,
       };
       elementos.push(elemento);

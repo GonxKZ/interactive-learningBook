@@ -312,11 +312,16 @@ const lamina: Lamina = {
       titulo: 'Doblar la rueda',
       pasos: [
         { pieza: 'pliegue', texto: 'La línea va del 0 al −8. Dobla la rueda por ahí.' },
-        { pieza: 'con-signo', texto: 'El −1 cae sobre el 1, el −2 sobre el 2, y así hasta el 7.' },
-        { pieza: 'menos-ocho', texto: 'El −8 está en el mismo doblez y no cae sobre ninguno.' },
+        { pieza: 'con-signo', texto: 'El −1 cae debajo del 1, el −2 debajo del 2, y así hasta el 7.' },
+        {
+          pieza: 'sin-signo',
+          texto:
+            'Mira ahora los de fuera. Debajo del 1 está el 15 y debajo del 2, el 14. Las siete parejas suman 16, y por eso −3 usa el patrón del 13.',
+        },
+        { pieza: 'menos-ocho', texto: 'El −8 está en el mismo doblez y no se mueve.' },
         {
           pieza: 'costura-con-signo',
-          texto: 'Su opuesto sería el 8, que en este aro está al otro lado de la costura.',
+          texto: 'Su opuesto sería el 8. Al pasar del 7 está la costura, y detrás vuelve a estar el −8.',
         },
       ],
     },

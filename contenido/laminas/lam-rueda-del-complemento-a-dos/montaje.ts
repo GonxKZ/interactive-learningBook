@@ -5,9 +5,9 @@
  * lo que valen sin signo y dentro, otro con lo que valen con él. Cada aro está cortado donde sus números saltan: el
  * de fuera, entre el 15 y el 0; el de dentro, entre el 7 y el −8. Sumar avanza la aguja, y las dos banderas se
  * levantan o no según la cuenta de verdad, no según el dibujo. Doblada por el eje del 0, cada marca de la izquierda
- * cae al lado de su opuesta.
+ * cae debajo de su opuesta, en un renglón con sus dos números.
  */
-import type { Hoja, Impreso, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import type { Hoja, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 export interface EstadoDeLaRueda {
   /** Marcas que lleva recorridas la aguja. No se reduce a 0…15: así, al pasar de 15 a 16 sigue hacia delante. */
@@ -66,12 +66,8 @@ const enElCirculo = (radio: number, marca: number): readonly [x: number, z: numb
 
 const conMenos = (numero: number): string => String(numero).replace('-', '−');
 
-/** Un aro de papel con un corte entre dos marcas, y un número en cada una. */
-function aro(
-  { de, a, letra }: typeof FUERA | typeof DENTRO,
-  corte: number,
-  numeros: readonly string[],
-): Hoja {
+/** Un aro de papel con un corte entre dos marcas. Los números van encima, sueltos, para que puedan saltar. */
+function aro({ de, a }: typeof FUERA | typeof DENTRO, corte: number): Hoja {
   const rendija = 0.05;
   const puntos = Array.from(
     { length: LADOS + 1 },
@@ -82,20 +78,14 @@ function aro(
       ...puntos.map((marca) => enElCirculo(a, marca)),
       ...puntos.toReversed().map((marca) => enElCirculo(de, marca)),
     ],
-    impresos: numeros.map((texto, marca): Impreso => ({
-      texto,
-      en: enElCirculo(letra, marca),
-      cuerpo: 0.52,
-      letra: 'codigo',
-    })),
   };
 }
 
 /** Una vuelta entera, para lo que no lleva corte. */
 const PUNTOS = Array.from({ length: LADOS }, (_, i) => (i / LADOS) * MARCAS);
 const TODAS = Array.from({ length: MARCAS }, (_, marca) => marca);
-const HOJA_SIN_SIGNO = aro(FUERA, MARCAS - 0.5, TODAS.map(String));
-const HOJA_CON_SIGNO = aro(DENTRO, MARCAS / 2 - 0.5, []);
+const HOJA_SIN_SIGNO = aro(FUERA, MARCAS - 0.5);
+const HOJA_CON_SIGNO = aro(DENTRO, MARCAS / 2 - 0.5);
 /** Sale del centro y apunta al 0. La aguja solo gira: su sitio no cambia. */
 const HOJA_DE_LA_AGUJA: Hoja = {
   contorno: [
@@ -189,39 +179,60 @@ function costura(
 const cruza = (desde: number, suma: number, marca: number): boolean =>
   suma > 0 && (((marca - sinSigno(desde)) % MARCAS) + MARCAS - 1) % MARCAS < suma;
 
-/** Lo que se separan un número y su opuesto al doblar, y lo que se arriman al eje para no tapar a los de al lado. */
-const DOBLADO = {
-  medio: { separa: 0.35, arrima: [0, 0.15, 0.15, 0, 0, 0, 0.15, 0.15] },
-  dentro: { separa: 0.26, arrima: [0, 0, 0.35, 0, 0, 0, 0.35, 0] },
+/**
+ * La rueda doblada. Cada número y su opuesto ocupan dos renglones seguidos, el positivo arriba, y en cada renglón van
+ * lo que vale con signo, el patrón y lo que vale sin él. Las parejas siguen la curva del aro.
+ */
+const DOBLADA = {
+  /** Dónde cae el patrón de cada pareja, de la del 1 a la del 7. */
+  parejas: [2.35, 3.3, 4.2, 4.55, 4.2, 3.3, 2.35],
+  entreParejas: 1.6,
+  entreRenglones: 0.68,
+  /** Del patrón a cada uno de sus dos números. */
+  alNumero: 1.13,
+  /** Al separar las piezas, el renglón sube entero, por encima de los aros. */
+  aparte: 1.25,
 } as const;
 
-/** Al doblar, las siete marcas de la izquierda saltan por encima del eje y caen delante de su opuesta. */
-function sitioDe(marca: number, aroSuyo: keyof typeof DOBLADO, doblada: boolean): V3 {
-  const radio = aroSuyo === 'medio' ? MEDIO.letra : DENTRO.letra;
-  if (!doblada || marca % (MARCAS / 2) === 0) {
-    const [x, z] = enElCirculo(radio, marca);
+/** El centro de lo que va en una marca. Al doblar, las siete de la izquierda saltan por encima del eje. */
+function sitioDe(marca: number, que: 'con-signo' | 'patron' | 'sin-signo', doblada: boolean): V3 {
+  const mitad = MARCAS / 2;
+  if (!doblada || marca % mitad === 0) {
+    const [x, z] = enElCirculo({ 'con-signo': DENTRO, patron: MEDIO, 'sin-signo': FUERA }[que].letra, marca);
     return [x, MESA, z];
   }
-  const negativo = marca > MARCAS / 2;
-  const positivo = negativo ? MARCAS - marca : marca;
-  const { separa, arrima } = DOBLADO[aroSuyo];
-  const [x, z] = enElCirculo(radio, positivo);
-  return [x - (arrima[positivo] ?? 0), MESA, negativo ? z + separa : z - separa];
+  const negativo = marca > mitad;
+  const pareja = negativo ? MARCAS - marca : marca;
+  const { parejas, entreParejas, entreRenglones, alNumero } = DOBLADA;
+  const lado = { 'con-signo': -1, patron: 0, 'sin-signo': 1 }[que];
+  return [
+    (parejas[pareja - 1] ?? 0) + lado * alNumero,
+    MESA,
+    (pareja - mitad / 2) * entreParejas + (negativo ? 0.5 : -0.5) * entreRenglones,
+  ];
 }
 
-/** Una marca: su tira, el bit que pesa ±8, los otros tres y lo que vale con signo. */
+/** Una marca: su tira, el bit que pesa ±8, los otros tres y lo que vale con signo y sin él. */
 function marcaDeLaRueda(marca: number, { avance, doblada }: EstadoDeLaRueda): readonly Solido[] {
-  const [x, y, z] = sitioDe(marca, 'medio', doblada);
+  const [x, y, z] = sitioDe(marca, 'patron', doblada);
   const senalada = marca === sinSigno(avance);
   const bits = marca.toString(2).padStart(4, '0');
+  const sube = (suelta: number): number => (doblada && marca % (MARCAS / 2) !== 0 ? DOBLADA.aparte : suelta);
   const suya = {
     pieza: marca === MARCAS / 2 ? 'menos-ocho' : 'patron',
     forma: 'caja',
     material: 'papel',
-    aparte: [0, 0.5, 0],
+    aparte: [0, sube(0.5), 0],
     turno: TURNOS.patrones,
   } as const;
   const luz = senalada ? 1 : 0.1;
+  const numero = {
+    forma: 'caja',
+    mide: [0.68, 0.09, 0.5],
+    material: 'papel',
+    tono: 0.35,
+    luz: senalada ? 1 : 0,
+  } as const;
   const negativo = marca >= MARCAS / 2;
   return [
     { ...suya, id: `tira-${bits}`, en: [x, y, z], mide: [1.42, 0.06, 0.66], tono: -0.2 },
@@ -233,7 +244,7 @@ function marcaDeLaRueda(marca: number, { avance, doblada }: EstadoDeLaRueda): re
       mide: [0.36, 0.1, 0.52],
       tono: negativo ? 0.6 : 0.1,
       luz: negativo ? luz : 0,
-      aparte: [-0.06, 0.85, 0],
+      aparte: [-0.06, sube(0.5) + 0.35, 0],
       impresos: [{ texto: bits.slice(0, 1), en: [0, 0], cuerpo: 0.42, letra: 'codigo' }],
     },
     {
@@ -244,21 +255,26 @@ function marcaDeLaRueda(marca: number, { avance, doblada }: EstadoDeLaRueda): re
       mide: [0.86, 0.06, 0.52],
       tono: 0.2,
       luz,
-      aparte: [0, 0.68, 0],
+      aparte: [0, sube(0.5) + 0.18, 0],
       impresos: [{ texto: bits.slice(1), en: [0, 0], cuerpo: 0.42, letra: 'codigo' }],
     },
     {
+      ...numero,
       id: `vale-${bits}`,
       pieza: 'con-signo',
-      forma: 'caja',
-      en: sitioDe(marca, 'dentro', doblada),
-      mide: [0.68, 0.09, 0.5],
-      material: 'papel',
-      tono: 0.35,
-      luz: senalada ? 1 : 0,
-      aparte: [0, 1.15, 0],
+      en: sitioDe(marca, 'con-signo', doblada),
+      aparte: [0, sube(1.15), 0],
       turno: TURNOS.dentro,
       impresos: [{ texto: conMenos(conSigno(marca)), en: [0, 0], cuerpo: 0.42, letra: 'codigo' }],
+    },
+    {
+      ...numero,
+      id: `cuenta-${bits}`,
+      pieza: 'sin-signo',
+      en: sitioDe(marca, 'sin-signo', doblada),
+      aparte: [0, sube(0.35), 0],
+      turno: TURNOS.fuera,
+      impresos: [{ texto: String(marca), en: [0, 0], cuerpo: 0.42, letra: 'codigo' }],
     },
   ];
 }
@@ -289,7 +305,10 @@ function bandera(id: string, letras: string, marca: number, izada: boolean): rea
   ];
 }
 
-export function montaje(estado: EstadoDeLaRueda): Montaje {
+/** En el papel, la rueda abierta y la aguja en el 0. */
+export const REPOSO: EstadoDeLaRueda = en(0);
+
+export function montaje(estado: EstadoDeLaRueda = REPOSO): Montaje {
   const { avance, suma } = estado;
   const antes = avance - suma;
   return {
@@ -330,5 +349,12 @@ export const PASOS: Readonly<Record<string, readonly EstadoDeLaRueda[]>> = {
   'quince-mas-uno': [en(15), ...repetido(sumar(en(15), 1), 6)],
   'siete-mas-uno': [en(7), ...repetido(sumar(en(7), 1), 6)],
   'restar-es-avanzar': [en(5), en(5), ...repetido(sumar(en(5), 13), 4)],
-  'cambiar-de-signo': repetido({ ...en(0), doblada: true }, 4),
+  // El primer paso enseña por dónde va el doblez, con la rueda todavía abierta.
+  'cambiar-de-signo': [REPOSO, ...repetido({ ...REPOSO, doblada: true }, 4)],
 };
+
+export function estadoDelPaso(recorrido: string, paso: number): EstadoDeLaRueda {
+  const suyo = PASOS[recorrido]?.[paso];
+  if (suyo === undefined) throw new RangeError(`No hay un paso ${paso + 1} en «${recorrido}»`);
+  return suyo;
+}

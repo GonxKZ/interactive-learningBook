@@ -104,6 +104,17 @@ async function tocarlasTodas(pagina: Page): Promise<readonly Fallo[]> {
         const anotar = (problema: string): void => {
           fallos.push({ pieza: `${figura.id}#${pieza}`, problema });
         };
+        const letra = [...figura.querySelectorAll('.trozo:not([data-con-partes])')].find(
+          (uno) => uno.getAttribute('data-pieza') === pieza,
+        );
+        if (letra !== undefined) {
+          letra.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+          const caja = letra.getClientRects()[0] ?? letra.getBoundingClientRect();
+          const enMedio = document
+            .elementFromPoint(caja.left + caja.width / 2, caja.top + caja.height / 2)
+            ?.closest('[data-pieza]');
+          if (enMedio !== letra) anotar('al tocarla en el centro se abre otra');
+        }
         const tocado =
           puntoDe(figura, pieza, (hay) => hay.getAttribute('data-pieza') === pieza) ??
           puntoDe(figura, pieza, (hay, suyo) => suyo.contains(hay));

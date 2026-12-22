@@ -2,8 +2,8 @@
  * El programa impreso y, a su lado, la hoja en la que se hace la misma cuenta a mano. Debajo está la memoria: una
  * hoja de papel por cada función en marcha, con la que trabaja encima de la que espera.
  */
-import { memo, useId, useRef } from 'react';
-import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
+import { useId, useRef } from 'react';
+import type { CSSProperties, KeyboardEvent, PointerEvent, ReactElement } from 'react';
 import { loQueToca, mostrar } from '#dominio/instrumentos/ins-programa-junto-al-papel/maquina.ts';
 import type { Casilla, Llamada, Objeto } from '#dominio/instrumentos/ins-programa-junto-al-papel/maquina.ts';
 import { mesaDelPrograma } from '#dominio/instrumentos/ins-programa-junto-al-papel/instrumento.ts';
@@ -45,36 +45,42 @@ const numerado = (numero: number): Medidas<'--linea'> => ({ '--linea': numero })
 
 // — El programa ————————————————————————————————————————————————————————————————
 
-/** Un renglón. Solo se vuelve a dibujar el que gana o pierde la marca. */
-const RenglonImpreso = memo(function RenglonImpreso({
-  numero,
-  sangria,
-  texto,
-  desde,
-  hasta,
-  nombre,
-}: Renglon & {
-  readonly desde: number;
-  readonly hasta: number;
+/** Un renglón, con cada color en su trozo. Lo que no lleva color se queda en texto suelto. */
+function imprimir(
+  { numero, sangria, texto }: Renglon,
+  tramo: Marca['tramo'] = null,
   /** La variable que se está mirando, si aquí se la nombra. */
-  readonly nombre: string | null;
-}) {
+  nombre: string | null = null,
+): ReactElement {
   const medidas: Medidas<'--linea' | '--sangria'> = { '--linea': numero, '--sangria': sangria };
   return (
-    <span className="junto__renglon" data-numero={numero} style={medidas}>
-      {trocear(texto, hasta === 0 ? null : [desde, hasta], nombre).map((trozo, lugar) => (
-        <span
-          key={lugar}
-          data-clase={trozo.clase ?? undefined}
-          data-toca={trozo.toca ? '' : undefined}
-          data-mirada={trozo.mirada ? '' : undefined}
-        >
-          {trozo.texto}
-        </span>
-      ))}
+    <span key={numero} className="junto__renglon" data-numero={numero} style={medidas}>
+      {trocear(texto, tramo, nombre).map((trozo, lugar) =>
+        trozo.clase === null && !trozo.toca && !trozo.mirada ? (
+          trozo.texto
+        ) : (
+          <span
+            key={lugar}
+            data-clase={trozo.clase ?? undefined}
+            data-toca={trozo.toca ? '' : undefined}
+            data-mirada={trozo.mirada ? '' : undefined}
+          >
+            {trozo.texto}
+          </span>
+        ),
+      )}
     </span>
   );
-});
+}
+
+const sinMarcas = new WeakMap<Renglon, ReactElement>();
+
+/** Un renglón al que no le pasa nada. Es siempre el mismo elemento, y React ni lo mira: de uno a otro paso cambian dos. */
+function comoSiempre(renglon: Renglon): ReactElement {
+  const hecho = sinMarcas.get(renglon) ?? imprimir(renglon);
+  sinMarcas.set(renglon, hecho);
+  return hecho;
+}
 
 const franja = (elemento: HTMLElement | null | undefined) => {
   const arriba = elemento?.offsetTop ?? 0;
@@ -191,7 +197,7 @@ function Listado({ estado, sucesos, pieza, medio }: Props) {
     <div className="junto__programa">
       <div
         ref={ventana}
-        className="junto__ventana"
+        className="junto__ventana banco__desliza"
         role={enPapel ? undefined : 'region'}
         aria-label={enPapel ? undefined : 'El programa entero'}
         onScroll={contarLoQueSeVe}
@@ -205,16 +211,11 @@ function Listado({ estado, sucesos, pieza, medio }: Props) {
               <span key={numero} className="junto__espera" style={numerado(numero)} aria-hidden="true" />
             ))}
           {aLaVista.map((renglon) => {
-            const [inicio, fin] = renglon.numero === marca.numero ? (marca.tramo ?? [0, 0]) : [0, 0];
-            return (
-              <RenglonImpreso
-                key={renglon.numero}
-                {...renglon}
-                desde={inicio}
-                hasta={fin}
-                nombre={nombran.includes(renglon.numero) ? (mirada?.nombre ?? null) : null}
-              />
-            );
+            const nombrada = nombran.includes(renglon.numero) ? (mirada?.nombre ?? null) : null;
+            const tramo = renglon.numero === marca.numero ? marca.tramo : null;
+            return tramo === null && nombrada === null
+              ? comoSiempre(renglon)
+              : imprimir(renglon, tramo, nombrada);
           })}
           {respuesta !== undefined &&
             (!enPapel || (respuesta.linea >= desde && respuesta.linea <= hasta)) && (
@@ -293,7 +294,7 @@ function Hoja({ estado: { hoja }, pieza, medio }: Props) {
     <div className="junto__hoja" {...pieza('hoja')}>
       <div
         ref={filas}
-        className="junto__filas"
+        className="junto__filas banco__desliza"
         role={medio === 'papel' ? undefined : 'group'}
         aria-label={medio === 'papel' ? undefined : 'Las filas de la hoja'}
         onKeyDown={conSusFlechas}
@@ -504,7 +505,7 @@ function Memoria(props: Props) {
   return (
     <div
       ref={memoria}
-      className="junto__memoria"
+      className="junto__memoria banco__desliza"
       role={props.medio === 'papel' ? undefined : 'group'}
       aria-label={props.medio === 'papel' ? undefined : 'La memoria del programa'}
       onKeyDown={conSusFlechas}

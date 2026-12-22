@@ -29,7 +29,7 @@
       'memoria' min(100% - 9.75rem, var(--de-memoria) + 1rem)
       'hoja' minmax(3.25rem, auto)
       'salida' auto / minmax(0, 1fr);
-    block-size: clamp(min(18rem, calc(var(--caja-alto, 44rem) - 3rem)), var(--alto-de-dibujo, 30rem), 36rem);
+    block-size: min(var(--alto-de-dibujo), 36rem);
     font-family: var(--letra-codigo);
     line-height: 1;
   }
@@ -59,18 +59,31 @@
     line-height: var(--renglon-de-codigo);
   }
 
-  .junto__ventana,
-  .junto__filas,
-  .junto__memoria {
+  /* Aquí las piezas llevan el contorno por dentro, y la sombra que avisa de que queda algo cae sobre este papel. */
+  .junto .banco__desliza {
+    --contorno: 0px;
+
     position: relative;
     overflow: hidden auto;
-    overscroll-behavior: contain;
-    scrollbar-width: none;
+    background:
+      linear-gradient(var(--fondo) 40%, transparent) top / 100% var(--e6),
+      linear-gradient(transparent, var(--fondo) 60%) bottom / 100% var(--e6),
+      radial-gradient(farthest-side at 50% 0, var(--sombra-del-borde), transparent) top / 100% var(--e2),
+      radial-gradient(farthest-side at 50% 100%, var(--sombra-del-borde), transparent) bottom / 100% var(--e2);
+    background-repeat: no-repeat;
+    background-attachment: local, local, scroll, scroll;
   }
 
-  .junto__ventana:focus-visible,
-  .junto__filas:focus-visible,
-  .junto__memoria:focus-visible {
+  .junto .junto__ventana,
+  .junto .junto__filas {
+    --fondo: var(--papel);
+  }
+
+  .junto .junto__memoria {
+    --fondo: var(--papel-elevado);
+  }
+
+  .junto .banco__desliza:focus-visible {
     outline: 2px solid var(--foco);
     outline-offset: 1px;
   }
@@ -291,7 +304,9 @@
     grid-area: memoria;
     grid-template: auto / minmax(0, 1fr);
     align-items: start;
-    min-block-size: 0;
+  }
+
+  .junto .junto__memoria {
     padding: 0.875rem 1px 1px;
   }
 
@@ -509,10 +524,9 @@
     block-size: auto;
   }
 
-  [data-en-papel] .junto__memoria,
-  [data-en-papel] .junto__ventana,
-  [data-en-papel] .junto__filas {
+  .junto[data-en-papel] .banco__desliza {
     overflow: visible;
+    background: none;
   }
 
   [data-en-papel] .junto__visto {
@@ -556,7 +570,7 @@
       --de-memoria: calc(3 * var(--celda) + 2 * var(--calle) + 0.5rem);
     }
 
-    .junto__memoria {
+    .junto .junto__memoria {
       padding: 1px;
     }
 

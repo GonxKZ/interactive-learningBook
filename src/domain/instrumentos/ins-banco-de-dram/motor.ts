@@ -91,17 +91,21 @@ function golpearVecinas(
 const estropeadas = (rotas: readonly Golpes[]): readonly Suceso[] =>
   rotas.map(({ fila, cuantos }): Suceso => ({ tipo: 'estropeada', fila, golpes: cuantos }));
 
-/** Si la primera de la cola quiere el búfer que ocupa esta fila, cerrarla es empezar a atenderla. */
+/*
+ * Atender a la primera de la cola es cerrar la fila que le estorba, abrir la suya y leer, sin nada en medio. Si el
+ * banco hace otra cosa que lleve tiempo, el encargo se suelta: lo que iba hecho pasa a ser espera.
+ */
+
+/** Cerrar la fila que ocupa el búfer que quiere la primera es empezar a atenderla. */
 function alCerrar(estado: Estado, fila: number): Estado['encargo'] {
   const [primera] = estado.pendientes;
   if (primera === undefined || primera.fila === fila) return null;
-  if (enSuBufer(estado, primera.fila)?.fila !== fila) return estado.encargo;
-  return { desde: estado.momento, caso: 'conflicto' };
+  return enSuBufer(estado, primera.fila)?.fila === fila ? { desde: estado.momento, caso: 'conflicto' } : null;
 }
 
-/** Abrir la fila que quiere la primera de la cola también, si no había nada que cerrar antes. */
+/** Abrir la suya también, y sigue con lo que hubiera empezado. */
 const alAbrir = ({ encargo, momento, pendientes }: Estado, fila: number): Estado['encargo'] =>
-  encargo === null && pendientes[0]?.fila === fila ? { desde: momento, caso: 'vacio' } : encargo;
+  pendientes[0]?.fila === fila ? (encargo ?? { desde: momento, caso: 'vacio' }) : null;
 
 function cerrar(estado: Estado, fila: number): Paso {
   const abierta = estado.abiertas.find((otra) => otra.fila === fila);
@@ -209,6 +213,7 @@ function golpear(estado: Estado): Paso {
       ...golpeadas,
       momento: estado.momento + 2 * veces * entreAperturas(tiempos),
       aperturas: estado.aperturas + 2 * veces,
+      encargo: null,
     },
     sucesos: [
       {

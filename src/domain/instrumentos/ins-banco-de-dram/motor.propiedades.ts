@@ -44,6 +44,42 @@ test.prop([cola, fc.integer({ min: 200, max: 2000 }), fc.integer({ min: 1, max: 
   },
 );
 
+/** Pocas filas, en dos subarrays, para que choquen a menudo. */
+const enPocasFilas: fc.Arbitrary<Accion> = fc.oneof(
+  fc.record({
+    tipo: fc.constantFrom('abrir' as const, 'cerrar' as const, 'pedir' as const),
+    fila: fc.constantFrom(7, 9, 99, 600),
+  }),
+  fc.record({ tipo: fc.constant('adelantar' as const), peticion: fc.integer({ min: 1, max: 4 }) }),
+  fc.record({ tipo: fc.constantFrom('leer' as const, 'repasar' as const, 'golpear' as const) }),
+);
+
+test.prop([
+  fc.array(enPocasFilas, { maxLength: 25 }),
+  fc.constantFrom('uno-por-banco' as const, 'uno-por-subarray' as const),
+])(
+  'haga lo que haga el lector, atender una petición es como mucho rellenar, cerrar, abrir y leer',
+  (acciones, bufer) => {
+    let final = acciones.reduce(
+      (estado, accion) => reducir(estado, accion).estado,
+      iniciar({
+        ...BASE,
+        bufer,
+        golpeo: { filas: [100, 300], tanda: 10_000, repasos: 1 },
+        refresco: { cada: 64_000_000, dura: 1_310_720 },
+      }),
+    );
+    for (let turno = siguiente(final); turno !== null; turno = siguiente(final)) {
+      final = reducir(final, turno).estado;
+    }
+    for (const { llego, espero, tardo } of final.atendidas) {
+      expect(tardo).toBeLessThanOrEqual(DDR3.rellenar + DDR3.cerrar + DDR3.abrir + DDR3.leer);
+      expect(espero).toBeGreaterThanOrEqual(0);
+      expect(llego + espero + tardo).toBeLessThanOrEqual(final.momento);
+    }
+  },
+);
+
 test.prop([fc.array(fc.nat({ max: 40 }), { maxLength: 8 })])(
   'repasar de más nunca estropea nada',
   (cuandoRepasar) => {

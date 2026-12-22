@@ -90,6 +90,29 @@ describe('lo que espera una petición antes de que la atiendan', () => {
     ]);
   });
 
+  it('un golpeo entre el cierre y la apertura se espera, no se tarda', () => {
+    const golpeo = { filas: [100, 300], tanda: 10_000, repasos: 2 } as const;
+    const estado = hacer(
+      conCola([], { golpeo }),
+      { tipo: 'pedir', fila: 99 },
+      { tipo: 'abrir', fila: 7 },
+      { tipo: 'cerrar', fila: 7 },
+    );
+    expect(hastaElFinal(estado).atendidas).toMatchObject([{ fila: 99, caso: 'vacio', tardo: 30 }]);
+  });
+
+  it('abrir y cerrar filas de otro subarray a medias tampoco es atenderla', () => {
+    const estado = hacer(
+      conCola([], { bufer: 'uno-por-subarray' }),
+      { tipo: 'abrir', fila: 7 },
+      { tipo: 'pedir', fila: 9 },
+      { tipo: 'cerrar', fila: 7 },
+      { tipo: 'abrir', fila: 600 },
+      { tipo: 'cerrar', fila: 600 },
+    );
+    expect(hastaElFinal(estado).atendidas).toMatchObject([{ fila: 9, caso: 'vacio', tardo: 30 }]);
+  });
+
   it('si el banco estaba cerrado cuando llegó, no ha chocado con nadie', () => {
     const cerrado = hacer(hastaElFinal(conCola([7])), { tipo: 'cerrar', fila: 7 });
     const final = hastaElFinal(hacer(cerrado, { tipo: 'pedir', fila: 9 }));

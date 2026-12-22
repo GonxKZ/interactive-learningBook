@@ -1,7 +1,7 @@
 /** Los errores del analizador sintáctico. */
 import { cambiar, codigo, errorEn, insertarDetras, rodear, type Arreglo, type ErrorDeL } from './errores.ts';
 import { decirFicha, type Ficha } from './fichas.ts';
-import { decirPosicion, tramoVacio, unirTramos, type Tramo } from './posicion.ts';
+import { decirPosicion, PRINCIPIO, tramoVacio, unirTramos, type Tramo } from './posicion.ts';
 
 const error = errorEn('sintaxis');
 
@@ -112,7 +112,8 @@ export const cierreAdelantado = (cierre: Tramo, laQueSobra: Tramo): ErrorDeL =>
     codigo: 'cierre-adelantado',
     mensaje: 'La función se acaba en esta `}`, y lo que viene detrás se queda fuera.',
     motivo: 'Fuera de las funciones solo se declara, y más abajo hay una `}` que ya no cierra nada.',
-    sugerencia: 'Cuenta las llaves de la función desde el principio: sobra una `}` o falta una `{`.',
+    sugerencia:
+      'Cuenta las llaves de la función desde el principio: sobra una `}` o falta una `{`. Si debajo hay otra función, le falta la primera línea.',
     tramo: cierre,
     relacionado: { tramo: laQueSobra, texto: 'Esta `}` no cierra nada.' },
   });
@@ -325,11 +326,21 @@ export const palabraMalEscrita = (ficha: Ficha, parecida: string): ErrorDeL =>
     arreglo: cambiar(ficha.tramo, parecida),
   });
 
+/** Un tipo delante de lo que se declara, y la palabra con la que se declara en L. */
+export interface TipoDelante {
+  readonly tipo: string;
+  readonly deQue: Ficha;
+  /** Lo primero que hay escrito: el tipo, o la palabra que lleva delante en `const int x`. */
+  readonly delante: Ficha;
+  readonly enL: 'fn' | 'sea' | 'var';
+}
+
 /** `Ent x = 5;` o `int f(…)`: el tipo delante, como en C o en Java. */
-export function tipoDelante(tipo: string, deQue: Ficha, delante: Ficha, esFuncion: boolean): ErrorDeL {
+export function tipoDelante({ tipo, deQue, delante, enL }: TipoDelante): ErrorDeL {
   const tramo = unirTramos(delante.tramo, deQue.tramo);
   const { lexema } = deQue;
-  const nuevo = `sea ${lexema}: ${tipo}`;
+  const esFuncion = enL === 'fn';
+  const nuevo = `${enL} ${lexema}: ${tipo}`;
   const cabecera = tipo === 'Nada' ? `fn ${lexema}(…) { … }` : `fn ${lexema}(…) -> ${tipo} { … }`;
   return error({
     codigo: 'tipo-delante',
@@ -363,6 +374,124 @@ export const bucleDeC = (tramo: Tramo): ErrorDeL =>
     motivo: 'Solo sabe recorrer un rango de enteros de uno en uno, así que no lleva condición ni incremento.',
     sugerencia: 'Escribe la variable y los dos límites: `para i en 0..10 { … }` da diez vueltas, de 0 a 9.',
     tramo,
+  });
+
+/** `break;` y `continue;`. */
+export const sinSalirDeUnBucle = (ficha: Ficha): ErrorDeL =>
+  error({
+    codigo: 'sin-salir-de-un-bucle',
+    mensaje: `En L no existe ${codigo(ficha.lexema)}.`,
+    motivo: 'Un `para` da todas sus vueltas enteras, salvo que un `devuelve` acabe la función.',
+    sugerencia:
+      ficha.lexema === 'break'
+        ? 'Si la función solo hace ese bucle, sal con `devuelve`. Si no, guarda en un `var` si ya has terminado y míralo con un `si` en cada vuelta.'
+        : 'Mete en un `si` lo que esa vuelta no tiene que hacer.',
+    tramo: ficha.tramo,
+  });
+
+/** Lo que hay donde tenía que empezar una sentencia no puede empezar ninguna. */
+export const noEmpiezaSentencia = (ficha: Ficha, anterior: Ficha | null): ErrorDeL =>
+  error({
+    codigo: 'no-empieza-sentencia',
+    mensaje: `Aquí tenía que empezar una sentencia, y hay ${decirFicha(ficha)}.`,
+    motivo:
+      'Una sentencia empieza por `sea`, `var`, `si`, `para` o `devuelve`, por un nombre o por algo que valga algo.',
+    sugerencia:
+      anterior?.clase === ';'
+        ? 'Bórralo. Si sigue lo que hay arriba, quita el `;` que lo termina.'
+        : 'Bórralo, o escribe delante lo que falta.',
+    tramo: ficha.tramo,
+  });
+
+export const sinoSinSi = (ficha: Ficha): ErrorDeL =>
+  error({
+    codigo: 'sino-sin-si',
+    mensaje: `Este ${decirFicha(ficha)} no tiene un \`si\` delante.`,
+    motivo: 'Un `sino` va detrás de la `}` de su `si`, sin nada en medio: `si a > 0 { … } sino { … }`.',
+    sugerencia: 'Escribe el `si` que falta. Si está más arriba, quita lo que hay entre los dos.',
+    tramo: ficha.tramo,
+  });
+
+export const bloqueSinNada = (llave: Tramo): ErrorDeL =>
+  error({
+    codigo: 'bloque-suelto',
+    mensaje: 'Aquí se abre un bloque que no es de nadie.',
+    motivo:
+      'En L las llaves van detrás de un `si`, de un `sino`, de un `para` o de la cabecera de una función.',
+    sugerencia: 'Quita las dos llaves y deja lo de dentro. Si algún nombre se repite, cámbialo.',
+    tramo: llave,
+  });
+
+/**
+ * `si a > 0:` y `fn f():`, como en Python. Los dos puntos `sobran` si detrás está la `{`; se `cambian` por ella
+ * si el bloque tiene su `}`, y si no, faltan las dos llaves.
+ */
+export const bloqueConDosPuntos = (tramo: Tramo, que: 'sobra' | 'cambia' | 'faltan-las-dos'): ErrorDeL =>
+  error({
+    codigo: 'bloque-con-dos-puntos',
+    mensaje: 'En L un bloque no empieza con `:`.',
+    motivo: 'Eso es de Python. Aquí las sentencias van entre `{` y `}`, y el sangrado no cuenta.',
+    sugerencia: {
+      sobra: 'Quita los dos puntos.',
+      cambia: 'Escribe `{` en su lugar.',
+      'faltan-las-dos': 'Escribe `{` en su lugar, y `}` donde termina el bloque.',
+    }[que],
+    tramo,
+    arreglo: {
+      sobra: cambiar(tramo, '', 'Quitar `:`'),
+      cambia: cambiar(tramo, ' {', 'Escribir `{`'),
+      'faltan-las-dos': null,
+    }[que],
+  });
+
+/** Campos o parámetros separados con `;`, como en C. */
+export const puntoYComaPorComa = (este: Ficha, otros: readonly Ficha[]): ErrorDeL =>
+  error({
+    codigo: 'punto-y-coma-por-coma',
+    mensaje: 'Aquí va `,` y hay `;`.',
+    motivo: 'Los campos y los parámetros se separan con `,`. El `;` solo termina sentencias.',
+    sugerencia: otros.length === 0 ? 'Escribe `,`.' : 'Escribe `,` aquí y en los demás.',
+    tramo: este.tramo,
+    arreglo: {
+      rotulo: otros.length === 0 ? 'Escribir `,`' : `Cambiar los ${otros.length + 1}`,
+      cambios: [este, ...otros].map(({ tramo }) => ({ tramo, nuevo: ',' })),
+    },
+  });
+
+/** `estructura P { Num x; }` y `fn f(int n)`: los campos o los parámetros de una lista escritos como en C. */
+export function tiposDelante(cambios: Arreglo['cambios']): ErrorDeL {
+  const [primero] = cambios;
+  const nuevo = primero?.nuevo ?? '';
+  return error({
+    codigo: 'tipo-delante',
+    mensaje: 'En L el tipo va detrás del nombre.',
+    motivo: 'Cada campo y cada parámetro se escriben con su nombre, `:` y su tipo.',
+    sugerencia: `Escribe ${codigo(nuevo)}${cambios.length === 1 ? '' : ', y los demás igual'}.`,
+    tramo: primero?.tramo ?? tramoVacio(PRINCIPIO),
+    arreglo: {
+      rotulo: cambios.length === 1 ? `Escribir ${codigo(nuevo)}` : `Cambiar los ${cambios.length}`,
+      cambios,
+    },
+  });
+}
+
+/** Sentencias sueltas que acaban en una `}`: se ha borrado o se ha olvidado la primera línea de su función. */
+export const faltaCabecera = (primera: Tramo, cierre: Tramo, puedeSerPrincipal: boolean): ErrorDeL =>
+  error({
+    codigo: 'falta-cabecera',
+    mensaje: 'A esta función le falta la primera línea.',
+    motivo: 'Fuera de las funciones solo se declara, y más abajo hay una `}` que no ha abierto nadie.',
+    sugerencia: puedeSerPrincipal
+      ? 'Escribe delante `fn principal() {`, o la cabecera que tenía.'
+      : 'Escribe delante su cabecera, como en `fn suma(a: Ent, b: Ent) -> Ent {`.',
+    tramo: primera,
+    relacionado: { tramo: cierre, texto: 'Aquí se cierra.' },
+    arreglo: puedeSerPrincipal
+      ? {
+          rotulo: 'Escribir `fn principal() {`',
+          cambios: [{ tramo: tramoVacio(primera.inicio), nuevo: 'fn principal() {\n' }],
+        }
+      : null,
   });
 
 export const bucleSinFinal = (ficha: Ficha): ErrorDeL =>

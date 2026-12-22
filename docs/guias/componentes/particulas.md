@@ -1,6 +1,6 @@
 # La simulación de partículas
 
-Una caja con partículas aparece en el primer capítulo, en papel, y llega a la GPU en el último volumen. Siempre es la misma. Cuando un capítulo cambia la disposición en memoria, reparte el trabajo entre ocho hilos o usa dieciséis carriles, el resultado tiene que seguir siendo el mismo bit a bit, y eso se demuestra comparando dos huellas.
+El primer capítulo empieza con una caja de papel, con diez casillas en fila y cuatro partículas que no se estorban (`ins-particulas-en-papel`). Esta es la que viene después. Tiene dos dimensiones, las partículas se empujan y llega hasta la GPU en el último volumen. De un capítulo a otro es siempre la misma. Cuando uno cambia la disposición en memoria, reparte el trabajo entre ocho hilos o usa dieciséis carriles, el resultado tiene que seguir siendo el mismo bit a bit, y eso se demuestra comparando dos huellas.
 
 Aquí están las reglas. Cualquier programa que las siga escribe los mismos bytes.
 
@@ -57,13 +57,13 @@ Los números al azar salen de `mulberry32`, el generador de `#dominio/azar/azar.
 
 Lo mismo pasa entre un paso y el siguiente. Si un programa mueve las partículas agrupadas por clase y las deja así, la huella del primer paso es la correcta y la del segundo ya no: el reparto las encuentra en otro orden y las fuerzas se suman en otro orden.
 
-El compilador también puede cambiarlos. En C y C++ hay que compilar con `-ffp-contract=off`, y en CUDA con `--fmad=false`; si no, junta `a * b + c` en una instrucción que redondea una sola vez, y lo hace en unas versiones y en otras no. `-ffast-math` está prohibido.
+El compilador también puede cambiarlos. En C y C++ hay que compilar con `-ffp-contract=off`, y en CUDA con `--fmad=false`. Si no, junta `a * b + c` en una instrucción que redondea una sola vez, y lo hace en unas versiones y en otras no. `-ffast-math` está prohibido.
 
 ### Hasta dónde aguanta
 
-Los empujones añaden un poco de energía en cada paso, y la caja se calienta. Con 16 partículas y cinco semillas, la energía cinética media en el paso 10.000 es entre 1,4 y 2,4 veces la del paso 1.000. En el 100.000 es más de veinte veces mayor. Entre el paso 600.031 y el 1.024.260, según la semilla, alguna partícula ya recorre más de un lado de la caja en un solo paso, un rebote no basta y se sale.
+Los empujones añaden un poco de energía en cada paso, y la caja se calienta. Con 16 partículas y cinco semillas, la energía cinética media en el paso 10 000 es entre 1,4 y 2,4 veces la del paso 1000. En el 100 000 es más de veinte veces mayor. Entre el paso 600 031 y el 1 024 260, según la semilla, alguna partícula ya recorre más de un lado de la caja en un solo paso, un rebote no basta y se sale.
 
-Las huellas siguen coincidiendo, porque todas las versiones cuentan a la que se ha salido en la celda de la pared. Lo que ya no se parece a nada es el dibujo. Una animación que no se para tiene que volver a empezar mucho antes: a 60 pasos por segundo, 100.000 son 28 minutos.
+Las huellas siguen coincidiendo, porque todas las versiones cuentan a la que se ha salido en la celda de la pared. Lo que ya no se parece a nada es el dibujo. Una animación que no se para tiene que volver a empezar mucho antes: a 60 pasos por segundo, 100 000 son 28 minutos.
 
 ## El volcado y la huella
 
@@ -159,3 +159,86 @@ La fuerza se multiplica por su escala antes de restar la gravedad, la velocidad 
 La chispa es la partícula del modelo: una caja con solo chispas tiene la huella de la tabla de arriba. Con las cuatro clases, 200 partículas, 20 pasos y la semilla 2026 sale `11c3705cf3944a82e2ed6b17f4da39f1427ea65cacc542c1190f536778e27b91` en los dos lenguajes.
 
 `avanzarConClases` mira la clase de cada partícula al llegar a ella. `avanzarPorClases` mueve primero todas las chispas, después todo el humo y así hasta acabar, y deja cada partícula en el sitio que tenía. Las dos dan los mismos bits.
+
+## La caja que se ve
+
+`CajaDeParticulas.astro` es una lámina a doble página. A la izquierda está la caja, grabada con rayas que engordan donde hay más partículas. A la derecha, su memoria, con un renglón por línea de caché. Al coger una partícula, un hilo la une con sus bytes.
+
+```astro
+<CajaDeParticulas titulo="Sesenta y cuatro partículas, y los bytes de una" pasos={1} seguida={37} />
+```
+
+Solo `titulo` es obligatorio. Lo demás dice con qué se la encuentra quien llega:
+
+| Propiedad | Qué hace | Si no se pone |
+|---|---|---|
+| `titulo` | Qué se ve, en una frase | |
+| `version` | De `P0` a `P10`; la de punteros es `P1p` | `P1` |
+| `cuantas` | Cuántas partículas | 64 |
+| `semilla` | La semilla de la partida | 2026 |
+| `pasos` | Los que ya se han dado al llegar | 0 |
+| `seguida` | El identificador de la que se sigue al abrir | ninguna |
+| `capas` | Las hojas que lleva encima: `vecinas` enseña quién la empuja y `orden` une las partículas por su orden en la memoria | `['vecinas']` |
+| `memoria` | Con `false`, la caja sola, para los capítulos que todavía no han hablado de la memoria | `true` |
+| `bits` | Con `false`, sin las tiras de bits | lo mismo que `memoria` |
+| `versiones` | Las que tienen lengüeta. Con una sola no hay lengüetas | todas |
+| `cantidades` | Las que se pueden elegir. Con una lista vacía no se elige | de 1 a 10 000 |
+
+Los colores salen del `data-volumen` en el que esté. En una columna de menos de 46 rem, la memoria va debajo de la caja, sin hilo, y se ve la tira de bits de un número cada vez.
+
+### Qué es cierto y qué no se simula
+
+Los bits que se ven los calcula `bufer.ts`, y la huella de debajo es la que escribe cualquiera de los programas con las mismas partículas, los mismos pasos y la misma semilla. Las direcciones, las líneas que se leen y los carriles que trabajan salen de `memoria.ts` y `vecindario.ts`.
+
+La caja va igual de deprisa en todas las versiones, porque todas dan los mismos bits y el libro las mueve con el mismo motor. Lo que tarda cada una en una máquina de verdad está en las medidas de su capítulo. P0 es la excepción: suma en otro orden, así que tiene su propio paso, y no admite más de 1024 partículas.
+
+Las direcciones se cuentan desde el principio de la línea de caché en la que empieza el primer array. De P0 a P2 los arrays son `std::vector` a secas, y `malloc` solo promete múltiplos de 16. Con glibc, uno de más de 128 KiB suele empezar en el byte 16 de su línea, y la caja se abre así. El lector puede moverlo a 0, 32 o 48 y ver cómo se parten las partículas. Desde P3 los programas piden que cada array empiece en una línea.
+
+En P1′ se supone que `malloc` ha puesto las partículas una detrás de otra, a 80 bytes: 64 de cada una, 8 en los que apunta el tamaño y 8 que se van en redondear a un múltiplo de 16. Es lo que hace glibc en un programa recién empezado que ha reservado antes el array de punteros. En uno que lleva un rato pueden estar en cualquier sitio.
+
+La memoria que se dibuja es la de las partículas. No están la segunda copia, a la que se ordenan, ni los arrays de las fuerzas, salvo en los bloques de P7, que las llevan dentro.
+
+### Los casos
+
+Cada uno tiene su prueba en `pruebas/navegador/particulas.navegador.ts` o junto al módulo que lo resuelve.
+
+| Lo que hace el lector | Lo que pasa |
+|---|---|
+| Pulsa la manivela | La caja anda, a 128 pasos por segundo si la máquina llega. Otra pulsación la para |
+| Gira la manivela con la mano | Un paso cada 2,8 grados, hacia delante o hacia atrás |
+| La deja andando | En el paso 8192 vuelve al principio, mucho antes de que se caliente |
+| Vuelve muy atrás | Llega hasta la copia más antigua de las 48 que se guardan, o al principio |
+| Pulsa una partícula, un byte de la memoria o una de las que empujan | La sigue |
+| Pulsa donde no hay ninguna | Deja de seguir |
+| Arrastra una y la suelta | Sale con la velocidad de la mano, hasta un máximo. Una copia de la caja sigue sin tocar, y se tiñen las que ya no son iguales |
+| Arrastra con el dedo | Solo se lleva la que ya se seguía. Desde cualquier otra se pasa la página |
+| Cambia un bit | Cambia ese número. Si la partícula se saliera de la caja, la cruzara en un paso o el número dejara de serlo, se queda como estaba y se dice por qué |
+| Cambia un bit y lo devuelve | Se dice que todas son iguales otra vez |
+| Vuelve al paso en que la tocó | La encuentra sin tocar |
+| Pone dos en el mismo punto | No se empujan, y se explica |
+| La deja sin nadie a menos de 1 | Se dice a cuánto está la más cercana |
+| Está a punto de dar contra una pared | Se dice que la velocidad va a cambiar por eso |
+| Deja una sola partícula | Solo queda la gravedad |
+| Pide 10 000 | Anda, más despacio si hace falta. El grabado pasa de rayas a puntos |
+| Mueve el principio del array | Cambian las direcciones, y se dice si la partícula cabe en una línea o está partida entre dos. Desde P3 solo vale el 0 |
+| Pasa a P0 con más de 1024 | Empieza otra vez con 1024 |
+| Prefiere que nada se mueva | La manivela da la vuelta entera de una vez |
+| No tiene JavaScript | Ve la estampa del paso que haya pedido el capítulo, con sus bytes y sus textos |
+| Imprime | Sale la estampa del paso en el que está |
+
+Con el teclado: las flechas llevan a la partícula más cercana hacia ese lado, con mayúsculas la mueven un octavo de celda, el espacio pone en marcha y para, el punto y la coma dan un paso adelante y atrás, Inicio va al principio y Escape deja de seguir. Esas teclas no llegan al libro, que pasa la página con las mismas flechas. Las demás, sí.
+
+Con la caja en marcha, los textos y los bits cambian dos veces y media por segundo. Más deprisa no daría tiempo a leerlos, y una tira que parpadea muchas veces por segundo puede hacer daño a quien tiene epilepsia fotosensible.
+
+### Cómo está hecha
+
+| Módulo de `src/ui/particulas/` | De qué se ocupa |
+|---|---|
+| `sesion.ts` | Lo que hace el lector, sin nada de pantalla: avanzar, volver, coger, soltar, cambiar un bit |
+| `geometria.ts` y `grabado.ts` | Dónde va cada cosa y cuánto engorda cada raya. No saben de colores |
+| `lienzo.ts`, `tinta.ts` y la hoja de estilos | El aspecto. Para cambiarlo no hay que tocar nada más |
+| `svg.ts` | La estampa que va en el HTML, con las mismas formas |
+| `textos.ts` | Lo que se cuenta con palabras |
+| `elemento.ts` | El ratón, el dedo, el teclado y cuándo se pinta |
+
+La caja no depende del motor de montajes. Si más adelante se quiere levantar del papel, `sesion.ts` y `geometria.ts` dan lo que necesita un `montaje`.

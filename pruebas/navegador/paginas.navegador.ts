@@ -13,6 +13,8 @@ import { construir } from '../construccion/construir.ts';
 
 const RAIZ = new URL('../../', import.meta.url);
 const CAPITULOS = ['v1/dram', 'v2/ambito-y-vida', 'v2/memoria-virtual'] as const;
+/** Uno de prueba, porque todos los del libro llevan alguna lámina. */
+const SIN_LAMINA = 'v2/procesos';
 const VENTANAS = [
   { width: 1366, height: 768, abrir: true },
   { width: 390, height: 844, abrir: true },
@@ -25,10 +27,10 @@ let servidor: Servidor;
 test.beforeAll(async () => {
   test.setTimeout(240_000);
   const textos = await Promise.all(
-    CAPITULOS.map(
-      async (ruta) =>
-        [`${ruta}.mdx`, await readFile(new URL(`contenido/${ruta}.mdx`, RAIZ), 'utf8')] as const,
-    ),
+    [...CAPITULOS, SIN_LAMINA].map(async (ruta) => {
+      const carpeta = ruta === SIN_LAMINA ? 'pruebas/pagina' : 'contenido';
+      return [`${ruta}.mdx`, await readFile(new URL(`${carpeta}/${ruta}.mdx`, RAIZ), 'utf8')] as const;
+    }),
   );
   const { bien, avisos } = await construir('paginas', Object.fromEntries(textos));
   expect(bien, avisos).toBe(true);
@@ -156,9 +158,7 @@ const recorrer = (page: Page): Promise<{ readonly hojas: number; readonly fallos
     return { hojas, fallos };
   });
 
-for (const ruta of CAPITULOS) {
-  const direccion = `/libro/${ruta.slice(3)}/`;
-
+for (const ruta of [...CAPITULOS, SIN_LAMINA]) {
   test(`${ruta}: se pasan todas sus hojas, y ninguna se queda clavada ni se mueve sola`, async ({ page }) => {
     test.setTimeout(180_000);
     const errores: string[] = [];
@@ -170,14 +170,18 @@ for (const ruta of CAPITULOS) {
       { width: 390, height: 844 },
     ]) {
       await page.setViewportSize(ventana);
-      await page.goto(servidor.origen + direccion);
+      await page.goto(`${servidor.origen}/libro/${ruta.slice(3)}/`);
       await page.evaluate(() => document.fonts.ready);
       const { hojas, fallos } = await recorrer(page);
       expect(fallos, `a ${ventana.width} × ${ventana.height}`).toEqual([]);
-      expect(hojas).toBeGreaterThan(15);
+      expect(hojas).toBeGreaterThan(3);
     }
     expect(errores).toEqual([]);
   });
+}
+
+for (const ruta of CAPITULOS) {
+  const direccion = `/libro/${ruta.slice(3)}/`;
 
   test(`${ruta}: nada cerrado cae en dos páginas, y abrirlo no mueve la hoja`, async ({ page }) => {
     test.setTimeout(240_000);

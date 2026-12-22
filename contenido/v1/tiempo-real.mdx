@@ -293,7 +293,7 @@ Conviene separar dos esperas. A `meteo` le quedaba 1 tic con el mutex, y ese hay
 
 En la <Hito id="ms-1997-mars-pathfinder-priority-inversion">sonda de verdad</Hito>, `meteo` era la tarea de un instrumento meteorológico, el ASI/MET, y el mutex no lo había escrito nadie del equipo. Estaba dentro de VxWorks, en la función `select()`, que sirve para esperar a que llegue algo por una de varias tuberías, y protegía la lista de quién está esperando. La tarea del ASI/MET estaba a punto de soltarlo cuando la interrumpieron <F id="reeves-1997-mars-pathfinder-jpl" en="«The failure»" />. Casi todas las demás recibían sus datos de otra forma, por una memoria compartida con dos copias. `bc_dist` escribe en una mientras los demás leen la otra, y nadie espera a nadie.
 
-Antes del lanzamiento probaron con lo que creían el mejor de los casos, y el mejor de los casos era el que daba más trabajo a las tareas medias. En Marte los datos llegaron más deprisa de lo previsto, y con ellos más actividad científica. Reeves lo resume así: «We did not expect nor test the "better than we could have ever imagined" case» <F id="reeves-1997-mars-pathfinder-jpl" en="«Why didn’t we catch it before launch?»" />.
+Antes del lanzamiento probaron con lo que creían el mejor de los casos, y el mejor de los casos era el que daba más trabajo a las tareas medias. En Marte los datos llegaron más deprisa de lo previsto, y con ellos más actividad científica. Reeves lo resume así: «We did not expect nor test the “better than we could have ever imagined” case» <F id="reeves-1997-mars-pathfinder-jpl" en="«Why didn’t we catch it before launch?»" />.
 
 ## Prestar la prioridad a quien tiene el mutex
 
@@ -323,7 +323,7 @@ En el tic 4, la única tarea que puede acabar con la espera de `bc_dist` es `met
   </Respuesta>
 </Predice>
 
-La espera que queda es la inevitable. Barry avisa por eso de que la herencia «does not 'fix' priority inversion», solo se asegura de que dure un tiempo acotado, y aconseja no apoyar en ella el buen funcionamiento de un sistema <F id="barry-2024-mastering-freertos" en="§8.3.3, p. 211" />. Lo mejor sigue siendo compartir poco y durante poco rato, o no compartir, como las tareas de la sonda que leían de una copia.
+La espera que queda es la inevitable. Barry avisa por eso de que la herencia «does not ‘fix’ priority inversion», solo se asegura de que dure un tiempo acotado, y aconseja no apoyar en ella el buen funcionamiento de un sistema <F id="barry-2024-mastering-freertos" en="§8.3.3, p. 211" />. Lo mejor sigue siendo compartir poco y durante poco rato, o no compartir, como las tareas de la sonda que leían de una copia.
 
 En FreeRTOS los mutex heredan y los <T id="semaforo" adelanto="un contador que una tarea sube para avisar y otra baja para darse por enterada">semáforos</T> binarios no, aunque por dentro sean casi el mismo código <F id="barry-2024-mastering-freertos" en="§8.3.3, p. 211" />. Tiene que ser así. Un mutex lo suelta quien lo tomó, y mientras tanto tiene dueña. Un semáforo lo da una tarea y lo toma otra, y cuando alguien espera por él no hay ninguna a la que prestarle nada. Si proteges un dato con un semáforo binario, funciona igual de bien hasta el día en que ocurre lo de Marte.
 

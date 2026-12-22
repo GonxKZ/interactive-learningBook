@@ -439,6 +439,7 @@ La primera vez estaba 84 bytes por debajo del primer marco, y la segunda, 36. Un
     [codigo/iva] La función `iva`: `void iva(long base)`
       Sus instrucciones están una sola vez en el ejecutable. Su marco, una vez por cada llamada.
       Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      → transforma objeto/iva. El compilador la convierte en instrucciones.
         [codigo/base] `base`: `long base`
           `base` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `iva`.
           Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
@@ -454,6 +455,7 @@ La primera vez estaba 84 bytes por debajo del primer marco, y la segunda, 36. Un
     [codigo/precio] La función `precio`: `void precio(int unidades, long centimos)`
       Sus instrucciones están una sola vez en el ejecutable. Su marco, una vez por cada llamada.
       Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      → transforma objeto/precio. El compilador la convierte en instrucciones.
         [codigo/unidades] `unidades`: `int unidades`
           `unidades` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `precio`.
           Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
@@ -472,19 +474,29 @@ La primera vez estaba 84 bytes por debajo del primer marco, y la segunda, 36. Un
     [codigo/main] La función `main`: `int main(void)`
       Sus instrucciones están una sola vez en el ejecutable. Su marco, una vez por cada llamada.
       Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      → transforma objeto/main. El compilador la convierte en instrucciones.
         [codigo/cesta] `cesta`: `int cesta = 1`
           `cesta` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `main`.
           Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
           · Mide: 4 bytes
           · Va a: la pila
           → transforma marco/1/cesta. Es el sitio que tiene en esta llamada.
-[ejecutable] El ejecutable: 0 secciones con algo de este programa
+[ejecutable] El ejecutable: 1 sección con algo de este programa
   Está en el disco. Lo parten en secciones el compilador y el enlazador, y cada una junta lo que se va a tratar igual.
   Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
   · Lo que ocupan los datos en el archivo: 0 bytes
-    [seccion/text] `.text`: Vacía
+    [seccion/text] `.text`: 3 cosas
       Las instrucciones. Se pueden leer y ejecutar, y nadie las escribe.
       Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [objeto/iva] `iva`: Instrucciones
+          Hay una sola copia, la llamen las veces que la llamen y desde el hilo que sea.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [objeto/precio] `precio`: Instrucciones
+          Hay una sola copia, la llamen las veces que la llamen y desde el hilo que sea.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [objeto/main] `main`: Instrucciones
+          Hay una sola copia, la llamen las veces que la llamen y desde el hilo que sea.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
     [seccion/rodata] `.rodata`: Vacía
       Lo que no cambia: las constantes y los textos literales.
       Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
@@ -1223,6 +1235,7 @@ GCC la pone en `-8(%rbp)` y Clang en `-24(%rbp)`, porque uno empieza por las loc
     [codigo/iva] La función `iva`: `void iva(long base)`
       Sus instrucciones están una sola vez en el ejecutable. Su marco, una vez por cada llamada.
       Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      → transforma objeto/iva. El compilador la convierte en instrucciones.
         [codigo/base] `base`: `long base`
           `base` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `iva`.
           Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
@@ -1236,6 +1249,7 @@ GCC la pone en `-8(%rbp)` y Clang en `-24(%rbp)`, porque uno empieza por las loc
     [codigo/precio] La función `precio`: `void precio(int unidades, long centimos)`
       Sus instrucciones están una sola vez en el ejecutable. Su marco, una vez por cada llamada.
       Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      → transforma objeto/precio. El compilador la convierte en instrucciones.
         [codigo/unidades] `unidades`: `int unidades`
           `unidades` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `precio`.
           Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
@@ -1257,19 +1271,29 @@ GCC la pone en `-8(%rbp)` y Clang en `-24(%rbp)`, porque uno empieza por las loc
     [codigo/main] La función `main`: `int main(void)`
       Sus instrucciones están una sola vez en el ejecutable. Su marco, una vez por cada llamada.
       Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      → transforma objeto/main. El compilador la convierte en instrucciones.
         [codigo/cesta] `cesta`: `int cesta = 1`
           `cesta` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `main`.
           Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
           · Mide: 4 bytes
           · Va a: la pila
           → transforma marco/1/cesta. Es el sitio que tiene en esta llamada.
-[ejecutable] El ejecutable: 0 secciones con algo de este programa
+[ejecutable] El ejecutable: 1 sección con algo de este programa
   Está en el disco. Lo parten en secciones el compilador y el enlazador, y cada una junta lo que se va a tratar igual.
   Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
   · Lo que ocupan los datos en el archivo: 0 bytes
-    [seccion/text] `.text`: Vacía
+    [seccion/text] `.text`: 3 cosas
       Las instrucciones. Se pueden leer y ejecutar, y nadie las escribe.
       Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [objeto/iva] `iva`: Instrucciones
+          Hay una sola copia, la llamen las veces que la llamen y desde el hilo que sea.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [objeto/precio] `precio`: Instrucciones
+          Hay una sola copia, la llamen las veces que la llamen y desde el hilo que sea.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [objeto/main] `main`: Instrucciones
+          Hay una sola copia, la llamen las veces que la llamen y desde el hilo que sea.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
     [seccion/rodata] `.rodata`: Vacía
       Lo que no cambia: las constantes y los textos literales.
       Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
@@ -1355,6 +1379,7 @@ GCC la pone en `-8(%rbp)` y Clang en `-24(%rbp)`, porque uno empieza por las loc
     [codigo/iva] La función `iva`: `void iva(long base)`
       Sus instrucciones están una sola vez en el ejecutable. Su marco, una vez por cada llamada.
       Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      → transforma objeto/iva. El compilador la convierte en instrucciones.
         [codigo/base] `base`: `long base`
           `base` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `iva`.
           Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
@@ -1368,6 +1393,7 @@ GCC la pone en `-8(%rbp)` y Clang en `-24(%rbp)`, porque uno empieza por las loc
     [codigo/precio] La función `precio`: `void precio(int unidades, long centimos)`
       Sus instrucciones están una sola vez en el ejecutable. Su marco, una vez por cada llamada.
       Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      → transforma objeto/precio. El compilador la convierte en instrucciones.
         [codigo/unidades] `unidades`: `int unidades`
           `unidades` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `precio`.
           Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
@@ -1389,19 +1415,29 @@ GCC la pone en `-8(%rbp)` y Clang en `-24(%rbp)`, porque uno empieza por las loc
     [codigo/main] La función `main`: `int main(void)`
       Sus instrucciones están una sola vez en el ejecutable. Su marco, una vez por cada llamada.
       Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      → transforma objeto/main. El compilador la convierte en instrucciones.
         [codigo/cesta] `cesta`: `int cesta = 1`
           `cesta` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `main`.
           Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
           · Mide: 4 bytes
           · Va a: la pila
           → transforma marco/1/cesta. Es el sitio que tiene en esta llamada.
-[ejecutable] El ejecutable: 0 secciones con algo de este programa
+[ejecutable] El ejecutable: 1 sección con algo de este programa
   Está en el disco. Lo parten en secciones el compilador y el enlazador, y cada una junta lo que se va a tratar igual.
   Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
   · Lo que ocupan los datos en el archivo: 0 bytes
-    [seccion/text] `.text`: Vacía
+    [seccion/text] `.text`: 3 cosas
       Las instrucciones. Se pueden leer y ejecutar, y nadie las escribe.
       Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [objeto/iva] `iva`: Instrucciones
+          Hay una sola copia, la llamen las veces que la llamen y desde el hilo que sea.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [objeto/precio] `precio`: Instrucciones
+          Hay una sola copia, la llamen las veces que la llamen y desde el hilo que sea.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [objeto/main] `main`: Instrucciones
+          Hay una sola copia, la llamen las veces que la llamen y desde el hilo que sea.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
     [seccion/rodata] `.rodata`: Vacía
       Lo que no cambia: las constantes y los textos literales.
       Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16

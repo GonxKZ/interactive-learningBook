@@ -375,6 +375,21 @@ describe('cambiar una declaración', () => {
     ).toEqual(objeto({ nombre: 'uno', valor: 'otro', cuantos: 4, almacen: 'hilo' }));
   });
 
+  it('lo que ningún paso coloca está en su sección desde el principio, y una local cae en ella al hacerla `static`', () => {
+    const { estado } = jugar(0);
+    expect(estado.colocados).toEqual(['f', 'cuenta']);
+    expect(examinar(estado, 'objeto/cuenta')?.padre).toBe('seccion/bss');
+    expect(examinar(estado, 'objeto/bloque')).toBeNull();
+    const quieta = jugar(
+      0,
+      cambia('bloque', { que: 'valor', valor: 'ninguno' }),
+      cambia('bloque', { que: 'almacen', almacen: 'static' }),
+    );
+    expect(quieta.texto).toContain('Pasa de la pila a `.bss`.');
+    expect(examinar(quieta.estado, 'objeto/bloque')?.padre).toBe('seccion/bss');
+    expect(examinar(quieta.estado, 'seccion/bss')?.partes).toEqual(['objeto/bloque', 'objeto/cuenta']);
+  });
+
   it.each<[string, Cambio, string]>([
     ['nadie', { que: 'constante', constante: true }, 'En este archivo no se declara ningún `nadie`'],
     ['uno', { que: 'constante', constante: false }, '`uno` ya está así'],
@@ -399,14 +414,23 @@ describe('cambiar una declaración', () => {
 
 describe('lo que siempre se cumple', () => {
   const bueno = jugar(11).estado;
-  const [enOrden, seguidos, segmentos] = invariantes;
+  const [enOrden, seguidos, colocado, segmentos] = invariantes;
   const conMarco = (cambio: Partial<EstadoDeMapa['marcos'][number]>): EstadoDeMapa => ({
     ...bueno,
     marcos: bueno.marcos.map((marco, lugar) => (lugar === 1 ? { ...marco, ...cambio } : marco)),
   });
 
   it('en un estado bueno, todo', () => {
-    expect(invariantes.map(({ seCumple }) => seCumple(bueno))).toEqual([true, true, true]);
+    expect(invariantes.map(({ seCumple }) => seCumple(bueno))).toEqual([true, true, true, true]);
+  });
+
+  it('al final no puede faltar nada en el ejecutable, y a medias sí', () => {
+    const final = jugar(GUION.length).estado;
+    expect([colocado?.exigible?.(final), colocado?.exigible?.(bueno)]).toEqual([true, false]);
+    for (const falta of ['uno', 'f']) {
+      const colocados = final.colocados.filter((nombre) => nombre !== falta);
+      expect(colocado?.seCumple({ ...final, colocados })).toBe(false);
+    }
   });
 
   it.each([

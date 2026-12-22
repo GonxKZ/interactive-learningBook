@@ -6,7 +6,16 @@
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { haCambiado } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Invariante, Motor, Narracion, Transicion } from '#dominio/laboratorios/nucleo/motor.ts';
-import { FUERA, PEDIDO, bytesDe, elementoDe, escribirObjeto, objetosDe, porQueNoCompila } from './codigo.ts';
+import {
+  FUERA,
+  PEDIDO,
+  bytesDe,
+  elementoDe,
+  esAutomatico,
+  escribirObjeto,
+  objetosDe,
+  porQueNoCompila,
+} from './codigo.ts';
 import type { Archivo, Objeto } from './codigo.ts';
 import { SEGMENTOS, marcoDe } from './colocar.ts';
 import type { Compilador, IdDeSegmento, Marco } from './colocar.ts';
@@ -129,10 +138,19 @@ function dar(estado: EstadoDeMapa, paso: Paso): EstadoDeMapa {
   }
 }
 
+/**
+ * Lo que tiene sitio en el ejecutable y no lo coloca ningún paso del guion está puesto desde el principio. Así, una
+ * local que el lector convierte en `static` cae en su sección al momento.
+ */
+const sinPaso = ({ archivo: { objetos, funciones }, guion }: ConfiguracionDeMapa): readonly string[] =>
+  [...funciones, ...objetos.filter((objeto) => !esAutomatico(objeto))]
+    .map(({ nombre }) => nombre)
+    .filter((nombre) => !guion.some((paso) => paso.tipo === 'colocar' && paso.nombre === nombre));
+
 const iniciar = (configuracion: ConfiguracionDeMapa): EstadoDeMapa => ({
   ...configuracion,
   hechos: 0,
-  colocados: [],
+  colocados: sinPaso(configuracion),
   proyectados: [],
   marcos: [],
   llamadas: 0,
@@ -273,6 +291,14 @@ const invariantes: readonly Invariante<EstadoDeMapa>[] = [
         const quienLlama = marcos[lugar - 1];
         return quienLlama === undefined ? base === 0 : base === quienLlama.base - quienLlama.reserva - 16;
       }),
+  },
+  {
+    nombre: 'Cuando acaba el guion, todo lo que no va a la pila está en el ejecutable',
+    exigible: seHaAcabado,
+    seCumple: ({ archivo: { objetos, funciones }, colocados }) =>
+      [...funciones, ...objetos.filter((objeto) => !esAutomatico(objeto))].every(({ nombre }) =>
+        colocados.includes(nombre),
+      ),
   },
   {
     nombre: 'Los segmentos están en la memoria en el mismo orden que en el archivo',

@@ -23,6 +23,7 @@
     [codigo/f] La función `f`: `void f(int p)`
       Sus instrucciones están una sola vez en el ejecutable. Su marco, una vez por cada llamada.
       Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      → transforma objeto/f. El compilador la convierte en instrucciones.
         [codigo/p] `p`: `int p`
           `p` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `f`.
           Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
@@ -38,6 +39,7 @@
           Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
           · Mide: 4 bytes
           · Va a: `.bss`
+          → transforma objeto/cuenta. Es el sitio que le toca.
     [codigo/main] La función `main`: `int main(void)`
       Sus instrucciones están una sola vez en el ejecutable. Su marco, una vez por cada llamada.
       Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
@@ -46,13 +48,16 @@
           Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
           · Mide: 4 bytes
           · Va a: la pila
-[ejecutable] El ejecutable: 3 secciones con algo de este programa
+[ejecutable] El ejecutable: 5 secciones con algo de este programa
   Está en el disco. Lo parten en secciones el compilador y el enlazador, y cada una junta lo que se va a tratar igual.
   Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
   · Lo que ocupan los datos en el archivo: 21 bytes
-    [seccion/text] `.text`: Vacía
+    [seccion/text] `.text`: 1 cosa
       Las instrucciones. Se pueden leer y ejecutar, y nadie las escribe.
       Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [objeto/f] `f`: Instrucciones
+          Hay una sola copia, la llamen las veces que la llamen y desde el hilo que sea.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
     [seccion/rodata] `.rodata`: 1 cosa
       Lo que no cambia: las constantes y los textos literales.
       Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
@@ -91,11 +96,14 @@
           `texto` empieza con un valor que hay que guardar, y va a `.data` con 8 bytes.
           Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
           → apunta literal/hola. Guarda la dirección del texto, y no el texto.
-    [seccion/bss] `.bss`: Vacía
+    [seccion/bss] `.bss`: 1 cosa
       Lo que empieza a cero y puede cambiar. En el archivo solo está lo que mide.
       Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
       · En el archivo: 0 bytes
-      · En la memoria: 0 bytes
+      · En la memoria: 4 bytes
+        [objeto/cuenta] `cuenta`: 4 bytes
+          `cuenta` empieza a cero, y va a `.bss`. El archivo solo apunta cuánto mide: 4 bytes. Está dentro de una función, pero es `static`: solo hay uno y conserva su valor entre llamadas.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
 [proceso] El proceso: Todavía sin empezar
   Está en la memoria. Cada zona tiene sus permisos, y entre unas y otras hay direcciones que no llevan a nada.
   Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
@@ -130,6 +138,7 @@
     [codigo/f] La función `f`: `void f(int p)`
       Sus instrucciones están una sola vez en el ejecutable. Su marco, una vez por cada llamada.
       Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      → transforma objeto/f. El compilador la convierte en instrucciones.
         [codigo/p] `p`: `int p`
           `p` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `f`.
           Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
@@ -147,6 +156,7 @@
           Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
           · Mide: 4 bytes
           · Va a: `.bss`
+          → transforma objeto/cuenta. Es el sitio que le toca.
     [codigo/main] La función `main`: `int main(void)`
       Sus instrucciones están una sola vez en el ejecutable. Su marco, una vez por cada llamada.
       Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
@@ -157,13 +167,16 @@
           · Mide: 4 bytes
           · Va a: la pila
           → transforma marco/1/local. Es el sitio que tiene en esta llamada.
-[ejecutable] El ejecutable: 4 secciones con algo de este programa
+[ejecutable] El ejecutable: 5 secciones con algo de este programa
   Está en el disco. Lo parten en secciones el compilador y el enlazador, y cada una junta lo que se va a tratar igual.
   Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
   · Lo que ocupan los datos en el archivo: 21 bytes
-    [seccion/text] `.text`: 1 cosa
+    [seccion/text] `.text`: 2 cosas
       Las instrucciones. Se pueden leer y ejecutar, y nadie las escribe.
       Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [objeto/f] `f`: Instrucciones
+          Hay una sola copia, la llamen las veces que la llamen y desde el hilo que sea.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
         [objeto/main] `main`: Instrucciones
           Hay una sola copia, la llamen las veces que la llamen y desde el hilo que sea.
           Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
@@ -205,11 +218,14 @@
           `texto` empieza con un valor que hay que guardar, y va a `.data` con 8 bytes.
           Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
           → apunta literal/hola. Guarda la dirección del texto, y no el texto.
-    [seccion/bss] `.bss`: Vacía
+    [seccion/bss] `.bss`: 1 cosa
       Lo que empieza a cero y puede cambiar. En el archivo solo está lo que mide.
       Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
       · En el archivo: 0 bytes
-      · En la memoria: 0 bytes
+      · En la memoria: 4 bytes
+        [objeto/cuenta] `cuenta`: 4 bytes
+          `cuenta` empieza a cero, y va a `.bss`. El archivo solo apunta cuánto mide: 4 bytes. Está dentro de una función, pero es `static`: solo hay uno y conserva su valor entre llamadas.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
 [proceso] El proceso: De abajo arriba: Cabeceras, Código, Constantes, Datos, el montón, Hilo a, Hilo principal y la pila
   Está en la memoria. Cada zona tiene sus permisos, y entre unas y otras hay direcciones que no llevan a nada.
   Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION
@@ -312,6 +328,7 @@
     [codigo/f] La función `f`: `void f(int p)`
       Sus instrucciones están una sola vez en el ejecutable. Su marco, una vez por cada llamada.
       Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+      → transforma objeto/f. El compilador la convierte en instrucciones.
         [codigo/p] `p`: `int p`
           `p` no tiene sitio en el ejecutable: lo tendrá en la pila cada vez que se llame a `f`.
           Fuente: system-v-2025-amd64-psabi, §3.2.2, figura 3.3
@@ -327,6 +344,7 @@
           Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
           · Mide: 4 bytes
           · Va a: `.bss`
+          → transforma objeto/cuenta. Es el sitio que le toca.
     [codigo/main] La función `main`: `int main(void)`
       Sus instrucciones están una sola vez en el ejecutable. Su marco, una vez por cada llamada.
       Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
@@ -337,13 +355,16 @@
           · Mide: 4 bytes
           · Va a: la pila
           → transforma marco/1/local. Es el sitio que tiene en esta llamada.
-[ejecutable] El ejecutable: 4 secciones con algo de este programa
+[ejecutable] El ejecutable: 5 secciones con algo de este programa
   Está en el disco. Lo parten en secciones el compilador y el enlazador, y cada una junta lo que se va a tratar igual.
   Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
   · Lo que ocupan los datos en el archivo: 21 bytes
-    [seccion/text] `.text`: 1 cosa
+    [seccion/text] `.text`: 2 cosas
       Las instrucciones. Se pueden leer y ejecutar, y nadie las escribe.
       Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
+        [objeto/f] `f`: Instrucciones
+          Hay una sola copia, la llamen las veces que la llamen y desde el hilo que sea.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
         [objeto/main] `main`: Instrucciones
           Hay una sola copia, la llamen las veces que la llamen y desde el hilo que sea.
           Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
@@ -385,11 +406,14 @@
           `texto` empieza con un valor que hay que guardar, y va a `.data` con 8 bytes.
           Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
           → apunta literal/hola. Guarda la dirección del texto, y no el texto.
-    [seccion/bss] `.bss`: Vacía
+    [seccion/bss] `.bss`: 1 cosa
       Lo que empieza a cero y puede cambiar. En el archivo solo está lo que mide.
       Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
       · En el archivo: 0 bytes
-      · En la memoria: 0 bytes
+      · En la memoria: 4 bytes
+        [objeto/cuenta] `cuenta`: 4 bytes
+          `cuenta` empieza a cero, y va a `.bss`. El archivo solo apunta cuánto mide: 4 bytes. Está dentro de una función, pero es `static`: solo hay uno y conserva su valor entre llamadas.
+          Fuente: 03-especificacion-1995-tis-elf-1.2, figuras 1-1 y 1-13, p. 1-1 y 1-11 a 1-16
 [proceso] El proceso: De abajo arriba: Cabeceras, Código, Constantes, Datos, el montón, Hilo a, Hilo principal y la pila
   Está en la memoria. Cada zona tiene sus permisos, y entre unas y otras hay direcciones que no llevan a nada.
   Fuente: 03-especificacion-2025-man-man5_proc_pid_maps, DESCRIPTION

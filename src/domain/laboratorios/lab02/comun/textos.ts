@@ -3,6 +3,10 @@ import type { CausaDeParada, Parada } from './riscv/maquina.ts';
 
 export const hexadecimal = (valor: number): string => `0x${(valor >>> 0).toString(16)}`;
 
+/** «a», «a y b», «a, b y c». */
+export const listar = (nombres: readonly string[]): string =>
+  nombres.length < 2 ? nombres.join('') : `${nombres.slice(0, -1).join(', ')} y ${nombres.at(-1) ?? ''}`;
+
 /** «1 ciclo», «3 ciclos». */
 export const contar = (cuantos: number, singular: string, plural: string): string =>
   `${String(cuantos)} ${cuantos === 1 ? singular : plural}`;

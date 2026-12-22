@@ -2,44 +2,65 @@
 /** El glosario: todas las palabras del libro, primero como se sostienen unas a otras y después por orden. */
 import { direccionDe } from '#aplicacion/direcciones.ts';
 import Documento from '#ui/armazon/Documento.astro';
-import volumenesCss from '#ui/armazon/volumenes.css?inline';
+import Libro from '#ui/armazon/Libro.astro';
 import { abrirLibro, redDe } from '#ui/composicion/libro.ts';
 import Estratos from '#ui/glosario/Estratos.astro';
-import glosarioCss from '#ui/glosario/glosario.css?inline';
 
 const { contenido } = await abrirLibro();
 const { terminos, plan } = contenido;
 const red = redDe(contenido);
+const raiz = import.meta.env.BASE_URL;
 const ingles = (id: string): string => terminos.get(id)?.ingles ?? '';
+/** «Árbol» va con la A, y «ñu» detrás de la N, en su letra. */
+const inicial = (id: string): string => {
+  const [letra = ''] = red.nombre(id).toLocaleUpperCase('es');
+  return letra === 'Ñ' ? letra : letra.normalize('NFD').charAt(0);
+};
+const porLetra = [...Map.groupBy(red.palabras, inicial)];
 ---
 
 <Documento
   titulo="Glosario"
   descripcion={`Las ${red.palabras.length} palabras de Estratos y cuáles hacen falta para entender cada una.`}
-  estilos={[volumenesCss, glosarioCss]}
 >
-  <main id="texto" class="hoja" tabindex="-1">
+  <Libro
+    leido={1}
+    cabeceras={['Estratos', 'Glosario']}
+    anterior={`${raiz}volumenes/8/`}
+    siguiente={`${raiz}mitos/`}
+  >
     <header class="portadilla">
+      <p class="portadilla__volumen">
+        <a href={`${raiz}volumenes/`}>Estratos. Índice general</a>
+      </p>
       <h1>Las palabras y lo que las sostiene</h1>
-      <p class="resumen">
-        Cada palabra descansa sobre las que hacen falta para entenderla. Abajo del todo están las que se
-        entienden solas. Cuanto más grande está escrita una, más palabras se vendrían abajo sin ella. Toca
-        cualquiera para ver las suyas.
+      <p class="portadilla__pregunta">
+        Cada palabra descansa sobre las que hacen falta para entenderla. En el estrato de más abajo están
+        aquellas por las que se puede empezar.
+      </p>
+      <p class="portadilla__antes">
+        Cuanto más grande está escrita una, más palabras se vendrían abajo sin ella. El color dice en qué
+        volumen se explica.
+      </p>
+      <p class="portadilla__antes" data-solo-js>
+        Toca cualquiera y saldrá una lámina con las suyas.
       </p>
     </header>
     <Estratos red={red} plan={plan} />
-    <section aria-labelledby="alfabetico">
-      <h2 id="alfabetico" class="glo-titulo">
-        Por orden alfabético
-      </h2>
-      <ul class="glo-alfabetico">
-        {red.palabras.map((id) => (
-          <li>
-            <a href={direccionDe(`termino:${id}`, import.meta.env.BASE_URL)}>{red.nombre(id)}</a>{' '}
-            <i lang="en">{ingles(id)}</i>
-          </li>
-        ))}
-      </ul>
-    </section>
-  </main>
+    <h2 class="glo-titulo" id="alfabetico">
+      Por orden alfabético
+    </h2>
+    {porLetra.map(([letra, palabras]) => (
+      <section class="glo-letra" aria-label={letra}>
+        <h3 aria-hidden="true">{letra}</h3>
+        <ul>
+          {palabras.map((id) => (
+            <li>
+              <a href={direccionDe(`termino:${id}`, raiz)}>{red.nombre(id)}</a> <i lang="en">{ingles(id)}</i>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </Libro>
 </Documento>

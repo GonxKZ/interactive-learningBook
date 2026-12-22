@@ -4,14 +4,14 @@
  * aquí saca el visor las fichas que un capítulo no lleva dentro.
  */
 import { getCollection } from 'astro:content';
+import { direccionDe } from '#aplicacion/direcciones.ts';
 import { capitulosDe } from '#dominio/curriculo/capitulo.ts';
 import Documento from '#ui/armazon/Documento.astro';
-import volumenesCss from '#ui/armazon/volumenes.css?inline';
+import Libro from '#ui/armazon/Libro.astro';
 import { abrirLibro, redDe } from '#ui/composicion/libro.ts';
 import Editorial from '#ui/editorial/Editorial.astro';
 import Ficha from '#ui/editorial/fichas/Ficha.astro';
 import Camino from '#ui/glosario/Camino.astro';
-import glosarioCss from '#ui/glosario/glosario.css?inline';
 
 /** Los que tienen ficha y, para que ningún enlace se pierda, los que alguien nombra y aún no la tienen. */
 export async function getStaticPaths() {
@@ -32,21 +32,32 @@ const nombre = terminos.get(termino)?.nombre ?? termino.replaceAll('-', ' ');
 const volumen = plan.find(({ capitulos }) =>
   capitulos.some((capitulo) => capitulo.terminos.includes(termino)),
 );
+/** Pasando la última página se llega a la palabra siguiente, como en un diccionario. */
+const raiz = import.meta.env.BASE_URL;
+const red = redDe(libro.contenido);
+const lugar = red.palabras.indexOf(termino);
+const vecina = (paso: 1 | -1): string | null => {
+  const otra = lugar === -1 ? undefined : red.palabras[lugar + paso];
+  return otra === undefined ? null : direccionDe(`termino:${otra}`, raiz);
+};
 ---
 
 <Documento
   titulo={nombre}
   descripcion={`Qué quiere decir «${nombre}» en Estratos.`}
-  estilos={[volumenesCss, glosarioCss]}
   {...(volumen === undefined ? {} : { volumen })}
 >
-  <main id="texto" class="hoja" tabindex="-1">
+  <Libro
+    leido={1}
+    cabeceras={['Glosario', nombre]}
+    siguiente={vecina(1)}
+    anterior={vecina(-1) ?? `${raiz}glosario/`}
+    {...(volumen === undefined ? {} : { volumen: volumen.numero })}
+  >
     <h1 class="solo-lectores">{nombre}</h1>
-    <div class="termino">
-      <Editorial libro={libro}>
-        <Ficha elemento={`termino:${termino}`} />
-      </Editorial>
-    </div>
-    {terminos.has(termino) && <Camino red={redDe(libro.contenido)} termino={termino} />}
-  </main>
+    <Editorial libro={libro}>
+      <Ficha elemento={`termino:${termino}`} />
+    </Editorial>
+    {terminos.has(termino) && <Camino red={red} termino={termino} />}
+  </Libro>
 </Documento>

@@ -1,65 +1,79 @@
 /**
- * El corte del vocabulario, en marcha. Al tocar una palabra se retiran las que no tienen que ver con ella y
- * las demás se juntan en sus capas, recortadas en papel y unidas por hilos. La palabra elegida va en la
- * dirección de la página, así que se puede enlazar y se vuelve con «atrás».
+ * El vocabulario, en marcha. Al tocar una palabra sale del libro una lámina suelta con ella y las suyas,
+ * recortadas en papel, puestas en sus estratos y unidas por hilos. Las que se ven en la página viajan a la
+ * lámina. La palabra elegida va en la dirección, así que se puede enlazar y se vuelve con «atrás».
  */
 import { crearRed } from '#dominio/ontologia/red.ts';
 import type { Red } from '#dominio/ontologia/red.ts';
 import { prefiereMenosMovimiento } from '#ui/movimiento/movil.ts';
+import { vistasDe } from './alrededor.ts';
 import { desenredar, trazar } from './hilos.ts';
 import type { Caja } from './hilos.ts';
 
 interface Palabra {
-  readonly id: string;
   readonly sitio: HTMLElement;
   readonly enlace: HTMLAnchorElement;
-  readonly lista: HTMLElement;
 }
-type Papel = 'centro' | 'debajo' | 'encima';
+
+/** La lámina suelta y sus partes. */
+interface Lamina {
+  readonly hoja: HTMLDialogElement;
+  readonly corte: Element;
+  readonly capas: Element;
+  readonly aviso: Element;
+  readonly hilos: Element;
+}
 
 const SVG = 'http://www.w3.org/2000/svg';
 const ANCLA = '#palabra-';
-/** Con más, encima se dejan solo las que la piden directamente. */
-const CABEN_ENCIMA = 40;
-
-const palabrasDe = (cuantas: number): string => (cuantas === 1 ? '1 palabra' : `${cuantas} palabras`);
 
 class Estratos extends HTMLElement {
   #red: Red = crearRed([]);
-  readonly #palabras = new Map<string, Palabra>();
-  #papeles = new Map<string, Papel>();
+  /** Las de la página y las de la lámina, que son copias suyas. */
+  readonly #enPagina = new Map<string, Palabra>();
+  readonly #enLamina = new Map<string, Palabra>();
+  #lamina: Lamina | null = null;
+  /** Para qué tamaño está puesta la lámina: si cambia, se vuelven a elegir las que caben. */
+  #medida = '';
   #centro: string | null = null;
-  /** La última que se miró: ahí vuelve el foco al salir de ella. */
-  #ultima: string | null = null;
+  /** La que se tocó en la página, y la dirección que tenía el libro: ahí se vuelve al devolver la lámina. */
+  #tocada: string | null = null;
+  #direccion = '';
   readonly #medidor = new ResizeObserver(() => {
+    if (this.#centro === null || this.#lamina === null || medidaDe(this.#lamina.corte) === this.#medida)
+      return;
+    const conFoco = this.#enfocada();
+    this.#componer(this.#centro);
     this.#tender(false);
+    if (conFoco !== undefined) this.#enLamina.get(conFoco)?.enlace.focus({ preventScroll: true });
   });
-  readonly #alVolver = (): void => {
-    this.#mirar(this.#pedida(), true);
+  readonly #alVolver = (suceso: PopStateEvent): void => {
+    const pedida = this.#pedida();
+    if (pedida === null && this.#centro === null) return;
+    // El libro ya está en su página: si también atendiera esto, pasaría hojas debajo de la lámina.
+    suceso.stopImmediatePropagation();
+    this.#mirar(pedida, true);
   };
 
   connectedCallback(): void {
-    if (this.#palabras.size === 0) this.#preparar();
-    addEventListener('popstate', this.#alVolver);
-    const corte = this.querySelector('[data-corte]');
-    if (corte !== null) this.#medidor.observe(corte);
-    this.#mirar(this.#pedida(), false);
+    if (this.#enPagina.size === 0) this.#preparar();
+    addEventListener('popstate', this.#alVolver, { capture: true });
+    const pedida = this.#pedida();
+    if (pedida !== null) this.#mirar(pedida, false);
   }
 
   disconnectedCallback(): void {
-    removeEventListener('popstate', this.#alVolver);
+    removeEventListener('popstate', this.#alVolver, { capture: true });
     this.#medidor.disconnect();
   }
 
   #preparar(): void {
     for (const enlace of this.querySelectorAll<HTMLAnchorElement>('[data-palabra]')) {
-      const [id, sitio, lista] = [enlace.dataset['palabra'], enlace.closest('li'), enlace.closest('ul')];
-      if (id !== undefined && sitio !== null && lista !== null) {
-        this.#palabras.set(id, { id, enlace, sitio, lista });
-      }
+      const [id, sitio] = [enlace.dataset['palabra'], enlace.closest('li')];
+      if (id !== undefined && sitio !== null) this.#enPagina.set(id, { enlace, sitio });
     }
     this.#red = crearRed(
-      [...this.#palabras.values()].map(({ id, enlace }) => ({
+      [...this.#enPagina].map(([id, { enlace }]) => ({
         id,
         nombre: enlace.textContent.trim(),
         vecinos: (enlace.dataset['necesita'] ?? '')
@@ -68,150 +82,182 @@ class Estratos extends HTMLElement {
           .map((termino) => ({ termino, vinculo: 'presupone', explicacion: '' })),
       })),
     );
-    this.addEventListener('click', (suceso) => {
-      const { target, ctrlKey, metaKey, shiftKey, altKey } = suceso;
-      if (!(target instanceof Element) || ctrlKey || metaKey || shiftKey || altKey) return;
-      const id = target.closest<HTMLElement>('[data-palabra]')?.dataset['palabra'];
-      if (target.closest('[data-todas]') !== null) this.#elegir(null);
-      // Tocar otra vez la que se está mirando lleva a su página, como cualquier enlace.
-      else if (id !== undefined && id !== this.#centro) {
-        suceso.preventDefault();
-        this.#elegir(id);
-      }
+    this.addEventListener('click', this.#alTocar);
+    this.#prepararLamina();
+  }
+
+  /** La lámina va fuera del texto: si no, cada palabra que se pone en ella haría recomponer el libro entero. */
+  #prepararLamina(): void {
+    const hoja = this.querySelector<HTMLDialogElement>('[data-lamina]');
+    const [corte, capas, aviso, hilos] = ['corte', 'capas', 'aviso-de-red', 'hilos'].map((parte) =>
+      hoja?.querySelector(`[data-${parte}]`),
+    );
+    if (hoja === null || corte == null || capas == null || aviso == null || hilos == null) return;
+    this.#lamina = { hoja, corte, capas, aviso, hilos };
+    this.closest('.hojas')?.append(hoja);
+    this.#medidor.observe(corte);
+    hoja.addEventListener('click', this.#alTocar);
+    hoja.addEventListener('cancel', (suceso) => {
+      suceso.preventDefault();
+      this.#elegir(null);
     });
-    this.addEventListener('keydown', ({ key }) => {
-      if (key === 'Escape' && this.#centro !== null) this.#elegir(null);
+    // Chrome la cierra sin preguntar si se insiste con Escape.
+    hoja.addEventListener('close', () => {
+      if (this.#centro !== null) this.#elegir(null);
     });
+    // Mientras está fuera, ni las flechas ni la rueda ni el dedo pasan las hojas de debajo.
+    for (const suceso of ['keydown', 'wheel', 'pointerdown'] as const) {
+      hoja.addEventListener(
+        suceso,
+        (uno) => {
+          uno.stopPropagation();
+        },
+        { passive: true },
+      );
+    }
     for (const suceso of ['pointerover', 'focusin'] as const) {
-      this.addEventListener(suceso, ({ target }) => {
-        this.#senalar(target instanceof Element ? target.closest('[data-palabra]') : null);
+      hoja.addEventListener(suceso, ({ target }) => {
+        this.#senalar(target instanceof Element ? target.closest<HTMLElement>('[data-palabra]') : null);
       });
     }
   }
 
+  readonly #alTocar = (suceso: MouseEvent): void => {
+    const { target, ctrlKey, metaKey, shiftKey, altKey } = suceso;
+    if (!(target instanceof Element) || ctrlKey || metaKey || shiftKey || altKey) return;
+    const id = target.closest<HTMLElement>('[data-palabra]')?.dataset['palabra'];
+    // Tocar fuera de la lámina, o su botón, la devuelve al libro.
+    const fuera = target === this.#lamina?.hoja && !contiene(target, suceso);
+    if (fuera || target.closest('[data-devolver]') !== null) this.#elegir(null);
+    // Tocar otra vez la que se está mirando lleva a su página, como cualquier enlace.
+    else if (id !== undefined && id !== this.#centro) {
+      suceso.preventDefault();
+      this.#elegir(id);
+    }
+  };
+
   #pedida(): string | null {
-    const id = decodeURIComponent(location.hash).slice(ANCLA.length);
-    return location.hash.startsWith(ANCLA) && this.#palabras.has(id) ? id : null;
+    if (!location.hash.startsWith(ANCLA)) return null;
+    const id = location.hash.slice(ANCLA.length);
+    return this.#enPagina.has(id) ? id : null;
   }
 
   #elegir(id: string | null): void {
-    history.pushState(null, '', id === null ? location.pathname + location.search : `${ANCLA}${id}`);
+    if (this.#centro === null) {
+      this.#tocada = id;
+      this.#direccion = location.pathname + location.search + location.hash;
+    }
+    history.pushState(null, '', id === null ? this.#direccion : `${ANCLA}${id}`);
     this.#mirar(id, true);
   }
 
-  /** Las que se quedan al mirar una, con lo que son para ella. */
-  #alrededor(id: string): ReadonlyMap<string, Papel> {
-    const encima = this.#red.despues(id);
-    const caben = new Set(encima.length > CABEN_ENCIMA ? this.#red.necesitan(id) : encima);
-    const debajo = this.#red.antes(id);
-    for (const otra of debajo) caben.delete(otra);
-    return new Map<string, Papel>([
-      ...debajo.map((otra) => [otra, 'debajo'] as const),
-      ...[...caben].map((otra) => [otra, 'encima'] as const),
-      [id, 'centro'],
-    ]);
-  }
-
   #mirar(id: string | null, conMovimiento: boolean): void {
-    if (id === this.#centro) return;
-    const antes = this.#papeles;
-    const despues = id === null ? new Map<string, Papel>() : new Map(this.#alrededor(id));
-    const cambiar = (): void => {
-      this.#colocar(id, despues);
-      this.#contar(id);
-    };
+    const lamina = this.#lamina;
+    if (id === this.#centro || lamina === null) return;
+    const antes = new Map(this.#centro === null ? this.#enPagina : this.#enLamina);
     this.#centro = id;
-    this.#ultima = id ?? this.#ultima;
-    this.#papeles = despues;
-    this.querySelector('[data-hilos]')?.replaceChildren();
+    const cambiar = (): void => {
+      if (id === null) {
+        lamina.hoja.close();
+        this.#enPagina.get(this.#tocada ?? '')?.enlace.focus({ preventScroll: true });
+        return;
+      }
+      if (!lamina.hoja.open) lamina.hoja.showModal();
+      this.#componer(id);
+      this.#enLamina.get(id)?.enlace.focus({ preventScroll: true });
+    };
+    lamina.hilos.replaceChildren();
     if (!conMovimiento || prefiereMenosMovimiento() || !('startViewTransition' in document)) {
       cambiar();
       this.#tender(false);
       return;
     }
-    // Las que siguen a la vista van de su sitio de antes al nuevo; el resto se desvanece.
-    const viajan = [...new Set([...antes.keys(), ...despues.keys()])].flatMap((una) => {
-      const palabra = this.#palabras.get(una);
-      return palabra === undefined ? [] : [palabra.sitio];
+    // Las que se ven antes y después van de un sitio al otro; las demás aparecen o se desvanecen.
+    const marcadas = new Set<HTMLElement>();
+    const nombrar = (palabras: ReadonlyMap<string, Palabra>): void => {
+      for (const sitio of marcadas) sitio.style.removeProperty('view-transition-name');
+      this.#red.palabras.forEach((palabra, i) => {
+        const sitio = palabras.get(palabra)?.sitio;
+        if (sitio === undefined || !seVe(sitio)) return;
+        sitio.style.setProperty('view-transition-name', `glo-${i}`);
+        marcadas.add(sitio);
+      });
+    };
+    nombrar(antes);
+    const viaje = document.startViewTransition(() => {
+      cambiar();
+      nombrar(id === null ? this.#enPagina : this.#enLamina);
     });
-    viajan.forEach((sitio, i) => {
-      sitio.style.setProperty('view-transition-name', `glo-${i}`);
-    });
-    const viaje = document.startViewTransition(cambiar);
     void viaje.finished.finally(() => {
-      if (this.#papeles !== despues) return;
-      for (const sitio of viajan) sitio.style.removeProperty('view-transition-name');
-      this.#tender(true);
+      for (const sitio of marcadas) sitio.style.removeProperty('view-transition-name');
+      if (this.#centro === id) this.#tender(true);
     });
   }
 
-  #colocar(id: string | null, papeles: ReadonlyMap<string, Papel>): void {
-    // Cambiar una palabra de sitio le quita el foco: se le devuelve al acabar.
-    const foco = this.contains(document.activeElement) ? this.#ultima : null;
-    this.toggleAttribute('data-mirando', id !== null);
-    // Vuelven a su orden de siempre y, si se mira una, las suyas pasan delante en el orden que menos enreda.
-    for (const palabra of this.#red.palabras) {
-      const { sitio, lista } = this.#palabras.get(palabra) ?? {};
-      if (sitio === undefined || lista === undefined) continue;
-      lista.append(sitio);
-      const papel = papeles.get(palabra);
-      if (papel === undefined) delete sitio.dataset['papel'];
-      else sitio.dataset['papel'] = papel;
+  /** Pone en la lámina todas las que caben, empezando por la vista que más enseña. */
+  #componer(id: string): void {
+    if (this.#lamina === null) return;
+    const { corte, capas, aviso } = this.#lamina;
+    this.#medida = medidaDe(corte);
+    for (const vista of vistasDe(this.#red, id)) {
+      if (aviso.textContent !== vista.aviso) aviso.textContent = vista.aviso;
+      capas.replaceChildren(...this.#capasDe(id, vista.palabras));
+      for (const apretada of [false, true]) {
+        corte.toggleAttribute('data-apretada', apretada);
+        if (capas.scrollHeight <= corte.clientHeight + 1) return;
+      }
     }
-    const capas = [...Map.groupBy(papeles.keys(), this.#red.estrato)].sort(([a], [b]) => a - b);
+  }
+
+  #capasDe(id: string, palabras: readonly string[]): readonly HTMLElement[] {
+    const porAltura = [...Map.groupBy(palabras, this.#red.estrato)].sort(([a], [b]) => a - b);
     const ordenadas = desenredar(
-      capas.map(([, palabras]) => this.#red.palabras.filter((una) => palabras.includes(una))),
+      porAltura.map(([, suyas]) => this.#red.palabras.filter((una) => suyas.includes(una))),
       this.#red.necesita,
     );
-    for (const una of ordenadas.flat()) {
-      const { sitio, lista } = this.#palabras.get(una) ?? {};
-      if (sitio !== undefined) lista?.append(sitio);
-    }
-    for (const estrato of this.querySelectorAll<HTMLElement>('[data-estrato]')) {
-      estrato.hidden = id !== null && estrato.querySelector('[data-papel]') === null;
-    }
-    for (const { id: otra, enlace } of this.#palabras.values()) {
-      if (otra === id) enlace.setAttribute('aria-current', 'true');
-      else enlace.removeAttribute('aria-current');
-    }
-    if (foco !== null) this.#palabras.get(foco)?.enlace.focus({ preventScroll: true });
-    if (id !== null) this.#palabras.get(id)?.sitio.scrollIntoView({ block: 'nearest' });
+    this.#enLamina.clear();
+    const capas = porAltura.map(([altura], lugar) => {
+      const capa = document.createElement('section');
+      capa.className = 'glo-capa';
+      capa.style.setProperty('--hondura', String(1 - lugar / Math.max(1, porAltura.length - 1)));
+      const rotulo = document.createElement('h2');
+      rotulo.textContent = `Estrato ${altura + 1}`;
+      const lista = document.createElement('ul');
+      for (const una of ordenadas[lugar] ?? []) {
+        const sitio = this.#enPagina.get(una)?.sitio.cloneNode(true);
+        if (!(sitio instanceof HTMLElement)) continue;
+        const enlace = sitio.querySelector('a');
+        if (enlace === null) continue;
+        enlace.removeAttribute('id');
+        sitio.style.removeProperty('view-transition-name');
+        if (una === id) {
+          enlace.setAttribute('aria-current', 'true');
+          sitio.dataset['centro'] = '';
+        }
+        this.#enLamina.set(una, { sitio, enlace });
+        lista.append(sitio);
+      }
+      capa.append(rotulo, lista);
+      return capa;
+    });
+    return capas.reverse();
   }
 
-  #contar(id: string | null): void {
-    const aviso = this.querySelector('[data-aviso-de-red]');
-    const vuelta = this.querySelector<HTMLElement>('[data-vuelta]');
-    if (vuelta !== null) vuelta.hidden = id === null;
-    if (aviso === null) return;
-    if (id === null) {
-      aviso.textContent = '';
-      return;
-    }
-    const [debajo, encima] = [this.#red.antes(id).length, this.#red.despues(id).length];
-    const directas = this.#red.necesitan(id).length;
-    const sostenida =
-      debajo === 0 ? 'se entiende sola' : `descansa sobre ${palabrasDe(debajo)}: léelas de abajo arriba`;
-    const sostiene =
-      encima === 0
-        ? 'Ninguna otra la pide todavía.'
-        : encima > CABEN_ENCIMA
-          ? `Sin ella no se entenderían ${palabrasDe(encima)}. Aquí están las ${directas} que la piden directamente.`
-          : `Sin ella no se ${encima === 1 ? 'entendería' : 'entenderían'} ${palabrasDe(encima)}.`;
-    aviso.textContent = `«${this.#red.nombre(id)}» ${sostenida}. ${sostiene} Tócala otra vez para leer su ficha.`;
+  /** La palabra de la lámina que tiene el foco. */
+  #enfocada(): string | undefined {
+    return [...this.#enLamina].find(([, { enlace }]) => enlace === document.activeElement)?.[0];
   }
 
   #tender(conMovimiento: boolean): void {
-    const papel = this.querySelector('[data-hilos]');
+    const papel = this.#lamina?.hilos;
     const centro = this.#centro;
-    if (papel === null) return;
+    if (papel === undefined) return;
     papel.replaceChildren();
     if (centro === null) return;
     const origen = papel.getBoundingClientRect();
     const cajas = new Map<string, Caja>();
-    for (const id of this.#papeles.keys()) {
-      const caja = this.#palabras.get(id)?.enlace.getBoundingClientRect();
-      if (caja === undefined) continue;
-      const { left, top, width, height } = caja;
+    for (const [id, { enlace }] of this.#enLamina) {
+      const { left, top, width, height } = enlace.getBoundingClientRect();
       cajas.set(id, { x: left - origen.left, y: top - origen.top, ancho: width, alto: height });
     }
     const altura = this.#red.estrato(centro);
@@ -226,7 +272,7 @@ class Estratos extends HTMLElement {
         hilo.setAttribute('pathLength', '1');
         hilo.dataset['desde'] = abajo;
         hilo.dataset['hasta'] = arriba;
-        const volumen = this.#palabras.get(abajo)?.sitio.dataset['volumen'];
+        const volumen = this.#enLamina.get(abajo)?.sitio.dataset['volumen'];
         if (volumen !== undefined) hilo.dataset['volumen'] = volumen;
         hilo.toggleAttribute('data-directo', abajo === centro || arriba === centro);
         papel.append(hilo);
@@ -242,13 +288,25 @@ class Estratos extends HTMLElement {
   }
 
   /** Al pasar por una palabra se marcan sus hilos. */
-  #senalar(enlace: Element | null): void {
-    const id = enlace instanceof HTMLElement ? enlace.dataset['palabra'] : undefined;
-    for (const hilo of this.querySelectorAll<SVGPathElement>('[data-hilos] path')) {
+  #senalar(enlace: HTMLElement | null): void {
+    const id = enlace?.dataset['palabra'];
+    for (const hilo of this.#lamina?.hilos.querySelectorAll('path') ?? []) {
       const suyo = id !== undefined && (hilo.dataset['desde'] === id || hilo.dataset['hasta'] === id);
       hilo.toggleAttribute('data-senalado', suyo);
     }
   }
+}
+
+function seVe(elemento: Element): boolean {
+  const { left, right, top, bottom, width } = elemento.getBoundingClientRect();
+  return width > 0 && right > 0 && left < innerWidth && bottom > 0 && top < innerHeight;
+}
+
+const medidaDe = ({ clientWidth, clientHeight }: Element): string => `${clientWidth} × ${clientHeight}`;
+
+function contiene(elemento: Element, { clientX, clientY }: MouseEvent): boolean {
+  const { left, right, top, bottom } = elemento.getBoundingClientRect();
+  return clientX >= left && clientX <= right && clientY >= top && clientY <= bottom;
 }
 
 if (customElements.get('glo-estratos') === undefined) customElements.define('glo-estratos', Estratos);

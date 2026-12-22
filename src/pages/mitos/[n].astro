@@ -4,7 +4,7 @@ import { direccionDe } from '#aplicacion/direcciones.ts';
 import type { Mito as DatosDeMito } from '#dominio/mitos/mito.ts';
 import { aTextoPlano } from '#dominio/texto/marcado.ts';
 import Documento from '#ui/armazon/Documento.astro';
-import volumenesCss from '#ui/armazon/volumenes.css?inline';
+import Libro from '#ui/armazon/Libro.astro';
 import { abrirLibro, evidencia } from '#ui/composicion/libro.ts';
 import { nombrador } from '#ui/editorial/consultas.ts';
 import Editorial from '#ui/editorial/Editorial.astro';
@@ -12,16 +12,17 @@ import Mito from '#ui/editorial/Mito.astro';
 
 interface Props {
   mito: DatosDeMito;
-  vecinos: readonly DatosDeMito[];
+  anterior: DatosDeMito | undefined;
+  siguiente: DatosDeMito | undefined;
 }
 export async function getStaticPaths() {
   const mitos = [...(await abrirLibro()).contenido.mitos.values()].sort((a, b) => a.id - b.id);
   return mitos.map((mito, lugar) => ({
     params: { n: String(mito.id) },
-    props: { mito, vecinos: [mitos[lugar - 1], mitos[lugar + 1]].filter((otro) => otro !== undefined) },
+    props: { mito, anterior: mitos[lugar - 1], siguiente: mitos[lugar + 1] },
   }));
 }
-const { mito, vecinos } = Astro.props;
+const { mito, anterior, siguiente } = Astro.props;
 const libro = await abrirLibro();
 const raiz = import.meta.env.BASE_URL;
 const plano = (texto: string): string => aTextoPlano(texto, nombrador(libro));
@@ -33,26 +34,23 @@ const volumen = libro.contenido.plan.find(({ capitulos }) =>
 <Documento
   titulo={`Mito ${mito.id}: ${plano(mito.creencia)}`}
   descripcion={plano(mito.porQueConvence)}
-  estilos={[volumenesCss]}
   {...(volumen === undefined ? {} : { volumen })}
 >
-  <main id="texto" class="hoja" tabindex="-1">
+  <Libro
+    leido={1}
+    cabeceras={['Mitos', `Mito ${mito.id}`]}
+    anterior={anterior === undefined ? `${raiz}mitos/` : direccionDe(`mito:${anterior.id}`, raiz)}
+    siguiente={siguiente === undefined ? null : direccionDe(`mito:${siguiente.id}`, raiz)}
+    {...(volumen === undefined ? {} : { volumen: volumen.numero })}
+  >
     <h1 class="solo-lectores">
       Mito {mito.id}: {plano(mito.creencia)}
     </h1>
-    <div class="prosa">
-      <Editorial libro={libro} evidencia={evidencia}>
-        <Mito n={mito.id} />
-      </Editorial>
-      <p>
-        <a href={`${raiz}mitos/`}>Todos los mitos</a>
-        {vecinos.map((otro) => (
-          <>
-            {' · '}
-            <a href={direccionDe(`mito:${otro.id}`, raiz)}>Mito {otro.id}</a>
-          </>
-        ))}
-      </p>
-    </div>
-  </main>
+    <Editorial libro={libro} evidencia={evidencia}>
+      <Mito n={mito.id} />
+    </Editorial>
+    <p>
+      <a href={`${raiz}mitos/`}>Todos los mitos</a>
+    </p>
+  </Libro>
 </Documento>

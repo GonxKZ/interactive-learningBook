@@ -14,6 +14,15 @@ describe('las llamadas a las fuentes', () => {
     );
   });
 
+  it('las seguidas van de menor a mayor, y dos a la misma obra, en el orden en que se escribieron', () => {
+    const coma = '<span class="ed-f-coma" aria-hidden="true">,</span>';
+    expect(pegarLlamadas(`<p>Uno ${llamada(10)} ${llamada(6)} ${llamada(5)}.</p>`)).toBe(
+      `<p>Uno${llamada(5)}${coma}${llamada(6)}${coma}${llamada(10)}.</p>`,
+    );
+    const [antes, despues] = ['§1', '§2'].map((en) => llamada(6).replace('<sup>', `<sup data-en="${en}">`));
+    expect(pegarLlamadas(`Uno ${antes} ${despues}`)).toBe(`Uno${antes}${coma}${despues}`);
+  });
+
   it('el resto del texto no cambia', () => {
     const html = '<p>Sin fuentes, con <a href="/x/">un enlace</a> y  dos espacios.</p>';
     expect(pegarLlamadas(html)).toBe(html);

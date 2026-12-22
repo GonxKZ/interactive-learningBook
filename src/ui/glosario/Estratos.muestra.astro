@@ -2,6 +2,7 @@
 /** El corte del vocabulario con sesenta palabras inventadas, además de las del libro de prueba. */
 import { libroDePrueba } from '../../../pruebas/editorial/libro.ts';
 import { crearRed } from '#dominio/ontologia/red.ts';
+import Libro from '#ui/armazon/Libro.astro';
 import Estratos from './Estratos.astro';
 
 const { terminos, plan } = libroDePrueba.contenido;
@@ -20,6 +21,7 @@ const inventadas = Array.from({ length: 60 }, (_, i) => ({
 const red = crearRed([...terminos.values(), ...inventadas]);
 ---
 
-<section class="muestra-editorial" aria-label="El vocabulario en estratos">
+<Libro leido={1} cabeceras={['Estratos', 'Glosario']}>
+  <h1>Las palabras</h1>
   <Estratos red={red} plan={plan} />
-</section>
+</Libro>

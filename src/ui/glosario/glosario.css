@@ -1,23 +1,20 @@
 /*
- * El vocabulario como un corte del terreno. Cada estrato es una franja de la página, más oscura cuanto más
- * abajo. Al mirar una palabra, las suyas se recortan en papel y se juntan en sus capas.
+ * El vocabulario como un corte del terreno que sigue de página en página: cada estrato es una franja de lado
+ * a lado de la hoja, más oscura cuanto más abajo. Al tocar una palabra, las suyas salen en una lámina suelta.
  * Arriba, la forma; abajo, la tinta y el papel.
  */
 @layer componentes {
-  /* — Forma: el corte ———————————————————————————————————————————————————————— */
+  /* — Forma: los estratos en la página ———————————————————————————————————————— */
   glo-estratos {
     display: block;
-    container: glosario / inline-size;
-    margin-block: var(--e6);
-  }
-  .glo-pie p {
-    margin: 0;
-    font: var(--cuerpo-interfaz) / var(--interlinea-interfaz) var(--letra-interfaz);
   }
   .glo-leyenda {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--e1) var(--e4);
+    gap: 0.2em 1.2em;
+    margin: 0 0 var(--renglon);
+    font: 0.8em / 1.5 var(--letra-interfaz);
+    break-after: avoid;
   }
   .glo-leyenda > span {
     display: inline-flex;
@@ -29,79 +26,161 @@
     width: 1.75rem;
     height: 0.9rem;
   }
-  .glo-pie .glo-aviso {
-    max-width: var(--ancho-prosa);
-    margin-block-start: var(--e4);
-    font: var(--cuerpo-prosa) / 1.4 var(--letra-prosa);
-    text-wrap: pretty;
-  }
-  .glo-aviso:empty {
-    display: none;
-  }
-  .glo-corte {
-    position: relative;
-    margin-block-start: var(--e4);
-  }
   .glo-estrato {
-    position: relative;
-    display: grid;
-    grid-template-columns: 7rem minmax(0, 1fr);
-    gap: 0 var(--e4);
-    padding: var(--e3) var(--e4) var(--e4);
+    margin-inline: calc(-1 * var(--blanco));
+    padding: calc(var(--renglon) / 2) var(--blanco) calc(var(--renglon) * 0.75);
   }
-  .glo-estrato[hidden] {
-    display: none;
-  }
-  /* Va por delante de los hilos, con el fondo de su estrato: ninguno cruza las letras. */
-  .glo-estrato h2 {
-    position: relative;
-    z-index: 2;
-    justify-self: start;
-    align-self: start;
+  .glo-estrato h2,
+  .glo-capa h2 {
     margin: 0;
-    padding-block-start: 0.85rem;
-    background: inherit;
-    font: 600 var(--cuerpo-nota) / 1.3 var(--letra-interfaz);
+    font: 600 0.76em / var(--renglon) var(--letra-interfaz);
+  }
+  .glo-estrato h2 {
+    break-after: avoid;
   }
   .glo-estrato h2 span {
-    display: block;
     font-weight: var(--peso-normal);
   }
+  .glo-estrato h2 span::before {
+    content: '· ';
+  }
+  /* En línea y no en cajas: así un estrato se parte entre dos páginas por cualquier renglón. */
   .glo-estrato ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--e4);
-    align-items: baseline;
     margin: 0;
     padding: 0;
+    line-height: calc(1.5 * var(--renglon));
+    text-align: start;
     list-style: none;
   }
   .glo-estrato li {
-    max-width: 100%;
+    display: inline;
     margin: 0;
+  }
+  .glo-estrato li:not(:last-child)::after {
+    content: '  ';
+    white-space: pre-wrap;
+    word-spacing: 0.35em;
   }
   .glo-estrato a {
     position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-    min-height: 2.75rem;
-    font: 400 calc(1.0625rem * var(--cuerpo, 1)) / 1.15 var(--letra-prosa);
+    font-size: calc(1em * var(--cuerpo, 1));
+    line-height: 1;
     text-decoration: none;
-    overflow-wrap: anywhere;
   }
   /* Una palabra corta se toca igual de bien, y el dedo no separa «bit» de sus vecinas. */
-  .glo-estrato a::before {
-    content: '';
-    position: absolute;
-    inset-block: 0;
-    inset-inline: min(0px, 50% - 1.375rem);
+  @media (pointer: coarse) {
+    .glo-estrato ul {
+      line-height: 2.75rem;
+    }
+    .glo-estrato a::before {
+      content: '';
+      position: absolute;
+      inset: calc(50% - 1.375rem) min(0px, 50% - 1.375rem);
+    }
   }
   .glo-estrato a:hover {
     text-decoration: underline;
     text-decoration-thickness: var(--trazo);
     text-underline-offset: 0.18em;
+  }
+
+  /* — Forma: la lámina suelta ——————————————————————————————————————————————— */
+  .glo-lamina {
+    position: fixed;
+    inset: 0;
+    box-sizing: border-box;
+    width: calc(var(--hojas) * var(--ancho-hoja) - 1.5 * var(--blanco));
+    max-width: none;
+    height: calc(var(--alto-hoja) - 1.5 * var(--blanco));
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    overflow: clip;
+    border: 0;
+    font-size: var(--cuerpo-prosa);
+    view-transition-name: glo-lamina;
+  }
+  .glo-lamina[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .glo-aviso {
+    flex: none;
+    max-width: 38em;
+    margin: 0;
+    padding: calc(var(--blanco) * 0.6) var(--blanco) calc(var(--renglon) / 2);
+    font: 0.94em / 1.4 var(--letra-prosa);
+    text-wrap: pretty;
+  }
+  .glo-corte {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+  .glo-capas {
+    display: grid;
+    grid-auto-rows: minmax(min-content, 1fr);
+    height: 100%;
+  }
+  .glo-capa {
+    position: relative;
+    display: grid;
+    align-items: center;
+    padding: 1.6rem var(--blanco) 0.6rem;
+  }
+  /* Va por delante de los hilos, con el fondo de su estrato: ninguno cruza las letras. */
+  .glo-capa h2 {
+    position: absolute;
+    inset: 0.2rem auto auto var(--blanco);
+    z-index: 2;
+    background: inherit;
+    line-height: 1.4;
+  }
+  .glo-capa ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem 1rem;
+    align-items: center;
+    justify-content: space-evenly;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .glo-capa li {
+    position: relative;
+    z-index: 2;
+    max-width: 100%;
+    margin: 0;
+  }
+  .glo-capa a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0.2em 0.75em;
+    font: 400 1em / 1.15 var(--letra-prosa);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .glo-capa [data-centro] a {
+    font-size: 1.5em;
+    font-weight: var(--peso-fuerte);
+  }
+  .glo-corte[data-apretada] .glo-capa {
+    padding-block: 1.25rem 0.3rem;
+  }
+  .glo-corte[data-apretada] .glo-capa ul {
+    gap: 0.45rem 0.5rem;
+  }
+  .glo-corte[data-apretada] .glo-capa a {
+    min-height: 2rem;
+    padding-inline: 0.5em;
+    font-size: 0.94em;
+  }
+  .glo-corte[data-apretada] .glo-capa [data-centro] a {
+    font-size: 1.25em;
   }
   .glo-hilos {
     position: absolute;
@@ -123,130 +202,108 @@
   .glo-hilos path[data-senalado] {
     stroke-width: 3px;
   }
-
-  /* — Forma: una palabra y las suyas ———————————————————————————————————————— */
-  glo-estratos[data-mirando] li:not([data-papel]) {
-    display: none;
-  }
-  glo-estratos[data-mirando] .glo-estrato {
-    padding-block: var(--e4) var(--e5);
-  }
-  glo-estratos[data-mirando] .glo-estrato ul {
-    gap: var(--e4) var(--e4);
-    justify-content: space-evenly;
-    align-items: center;
-  }
-  glo-estratos[data-mirando] .glo-estrato li {
-    position: relative;
-    z-index: 2;
-  }
-  glo-estratos[data-mirando] .glo-estrato a {
-    padding: 0.3em 0.75em;
-    font-size: 1.0625rem;
-  }
-  glo-estratos[data-mirando] .glo-estrato li[data-papel='centro'] a {
-    font-size: 1.6rem;
-    font-weight: var(--peso-fuerte);
-  }
-  @container glosario (width < 40rem) {
-    .glo-estrato {
-      grid-template-columns: minmax(0, 1fr);
-      padding-inline: var(--e3);
-    }
-    .glo-estrato h2 {
-      padding-block-start: 0;
-    }
-    .glo-estrato h2 span {
-      display: inline;
-    }
-    .glo-estrato h2 span::before {
-      content: '· ';
-    }
+  .glo-vuelta {
+    flex: none;
+    align-self: start;
+    min-height: 2.75rem;
+    padding: 0 var(--blanco);
+    border: 0;
+    background: none;
+    font: italic 0.94em / 1.3 var(--letra-prosa);
+    cursor: pointer;
   }
 
   /* — Forma: el alfabético y lo de cada palabra ———————————————————————————— */
-  .glo-titulo {
-    margin: var(--e8) 0 0;
-    font: var(--peso-fuerte) var(--titulo-3) / var(--interlinea-titulo) var(--letra-prosa);
+  .paginas .glo-titulo {
+    break-before: column;
   }
-  .glo-alfabetico {
-    columns: 17rem;
-    column-gap: var(--e6);
-    margin: var(--e4) 0 0;
+  .glo-letra h3 {
+    margin: calc(var(--renglon) * 0.75) 0 0;
+    font: 600 1.3em / var(--renglon) var(--letra-prosa);
+    break-after: avoid;
+  }
+  .glo-letra ul {
+    margin: 0;
     padding: 0;
     list-style: none;
   }
-  .glo-alfabetico li {
+  .glo-letra li {
     margin: 0;
-    padding-block: 0.55rem;
     padding-inline-start: 1.2em;
-    font: var(--cuerpo-prosa) / 1.3 var(--letra-prosa);
+    line-height: calc(1.25 * var(--renglon));
+    text-align: start;
     text-indent: -1.2em;
-    break-inside: avoid;
   }
-  .glo-alfabetico a {
-    padding-block: 0.55rem;
+  @media (pointer: coarse) {
+    .glo-letra li {
+      line-height: 2.75rem;
+    }
+  }
+  .glo-letra a,
+  .glo-camino a {
     text-decoration-thickness: var(--trazo);
     text-underline-offset: 0.18em;
   }
+  .glo-letra i {
+    font-size: 0.9em;
+  }
   .glo-camino {
-    margin-block-start: var(--e6);
+    margin-block-start: var(--renglon);
   }
   .glo-camino h2 {
-    margin: var(--e5) 0 0;
-    font: 600 var(--cuerpo-interfaz) / 1.3 var(--letra-interfaz);
+    margin: var(--renglon) 0 0;
+    font: 600 0.86em / var(--renglon) var(--letra-interfaz);
+    break-after: avoid;
   }
-  .glo-camino ol,
-  .glo-camino ul {
-    display: flex;
-    flex-wrap: wrap;
+  .glo-camino :is(ol, ul) {
     margin: 0;
     padding: 0;
-    font: var(--cuerpo-prosa) / 1.3 var(--letra-prosa);
+    line-height: calc(1.35 * var(--renglon));
+    text-align: start;
     list-style: none;
   }
   .glo-camino li {
-    display: flex;
-    align-items: center;
+    display: inline;
     margin: 0;
   }
-  .glo-camino li:not(:last-child)::after {
-    margin-inline: 0.5em;
-  }
   .glo-camino ol li:not(:last-child)::after {
-    content: '→' / '';
+    content: ' → ' / '';
   }
   .glo-camino ul li:not(:last-child)::after {
-    content: '·' / '';
-  }
-  .glo-camino a {
-    display: inline-flex;
-    align-items: center;
-    min-width: 2.75rem;
-    min-height: 2.75rem;
-    text-decoration-thickness: var(--trazo);
-    text-underline-offset: 0.18em;
+    content: ' · ' / '';
   }
 
   /* — Tinta y papel ———————————————————————————————————————————————————————— */
   .glo-leyenda,
   .glo-estrato h2,
-  .glo-alfabetico i {
+  .glo-capa h2,
+  .glo-letra i {
     color: var(--tinta-secundaria);
   }
-  .glo-estrato {
+  :is(.glo-estrato, .glo-capa) {
     background: color-mix(in oklab, var(--papel), var(--papel-hundido) calc(var(--hondura, 0) * 100%));
     border-block-start: var(--trazo) solid var(--linea);
   }
-  .glo-estrato:last-child {
+  .glo-estrato:last-of-type {
     border-block-end: var(--trazo-firme) solid var(--linea-firme);
   }
-  .glo-estrato a {
+  :is(.glo-estrato, .glo-capa) a {
     color: var(--acento);
   }
-  .glo-estrato a:focus-visible {
+  :is(.glo-estrato, .glo-capa) a:focus-visible,
+  .glo-vuelta:focus-visible {
     outline: var(--trazo-firme) solid var(--foco);
     outline-offset: 2px;
+  }
+  .glo-lamina {
+    color: var(--tinta);
+    background: var(--papel-elevado);
+    box-shadow:
+      0 1px 2px light-dark(oklch(0.3 0.03 80 / 0.3), oklch(0 0 0 / 0.7)),
+      0 1.6rem 3rem -1rem light-dark(oklch(0.3 0.03 80 / 0.45), oklch(0 0 0 / 0.8));
+  }
+  .glo-lamina::backdrop {
+    background: light-dark(oklch(0.3 0.03 80 / 0.12), oklch(0 0 0 / 0.35));
   }
   .glo-hilos path {
     stroke: var(--linea-firme);
@@ -254,48 +311,26 @@
   .glo-hilos :is(path[data-directo], path[data-senalado]) {
     stroke: var(--acento);
   }
-  glo-estratos[data-mirando] .glo-estrato a {
+  .glo-capa a {
     background: var(--papel-elevado);
     box-shadow:
       0 0 0 1px light-dark(oklch(0.3 0.03 80 / 0.06), oklch(1 0 0 / 0.07)),
       0 1px 2px light-dark(oklch(0.3 0.03 80 / 0.22), oklch(0 0 0 / 0.6)),
       0 0.6rem 1rem -0.6rem light-dark(oklch(0.3 0.03 80 / 0.25), oklch(0 0 0 / 0.7));
   }
-  .glo-alfabetico a,
+  .glo-letra h3,
+  .glo-vuelta {
+    color: var(--acento);
+  }
+  .glo-letra a,
   .glo-camino a {
     color: var(--tinta);
     text-decoration-color: var(--acento);
   }
-  .glo-vuelta button {
-    min-height: 2.75rem;
-    padding: 0;
-    color: var(--acento);
-    font: inherit;
-    text-decoration: underline;
-    text-decoration-thickness: var(--trazo);
-    text-underline-offset: 0.2em;
-    background: none;
-    border: 0;
-    cursor: pointer;
-  }
-  .glo-vuelta button:focus-visible {
-    outline: var(--trazo-firme) solid var(--foco);
-    outline-offset: 2px;
-  }
-
-  @media print {
-    .glo-vuelta,
-    .glo-hilos {
-      display: none;
-    }
-    .glo-estrato a {
-      min-height: 0;
-    }
-  }
 }
 
-/* El viaje de cada palabra a su sitio nuevo. Mientras dura se puede seguir tocando. */
-::view-transition {
+/* El viaje de cada palabra a la lámina. Mientras dura se puede seguir tocando. */
+:root:has(glo-estratos)::view-transition {
   pointer-events: none;
 }
 :root:has(glo-estratos)::view-transition-group(*) {
@@ -305,4 +340,17 @@
 :root:has(glo-estratos)::view-transition-old(root),
 :root:has(glo-estratos)::view-transition-new(root) {
   animation-duration: 320ms;
+}
+/* La lámina sale de entre las hojas y vuelve a ellas. */
+::view-transition-new(glo-lamina):only-child {
+  animation: glo-sale 520ms cubic-bezier(0.22, 0.8, 0.24, 1) backwards;
+}
+::view-transition-old(glo-lamina):only-child {
+  animation: glo-sale 360ms cubic-bezier(0.5, 0, 0.75, 0.3) reverse forwards;
+}
+@keyframes glo-sale {
+  from {
+    opacity: 0;
+    transform: translateY(7%) scale(0.965);
+  }
 }

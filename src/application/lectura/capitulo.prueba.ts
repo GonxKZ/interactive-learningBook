@@ -50,6 +50,11 @@ describe('ficha de un capítulo', () => {
     expect(fichaDeCapitulo(PLAN, 'hilos', ESCRITOS)?.siguiente).toBeNull();
   });
 
+  it('dice qué parte del libro queda atrás al abrirlo, de 0 a 1', () => {
+    const leido = (id: string) => fichaDeCapitulo(PLAN, id, ESCRITOS)?.leido;
+    expect(['bits', 'puertas', 'procesos', 'hilos'].map(leido)).toEqual([0, 0.25, 0.5, 0.75]);
+  });
+
   it('nombra los capítulos que conviene haber leído y con los que dialoga', () => {
     const ficha = fichaDeCapitulo(PLAN, 'procesos', ESCRITOS);
     expect(ficha?.prerrequisitos).toEqual([

@@ -1,16 +1,17 @@
 ---
 /**
- * El vocabulario entero, impreso como un corte del terreno: abajo, las palabras que se entienden solas;
- * encima de cada capa, las que descansan sobre ella. El tamaño dice cuántas se vendrían abajo sin esa
- * palabra, y la tinta, en qué volumen se explica.
+ * El vocabulario entero, impreso como un corte del terreno que sigue de página en página: en el estrato de
+ * más abajo, las palabras por las que se puede empezar; encima de cada uno, las que descansan sobre él. El
+ * tamaño dice cuántas se vendrían abajo sin esa palabra, y la tinta, en qué volumen se explica.
  *
- * Al tocar una, las demás se retiran y quedan ella, todo lo que la sostiene y todo lo que sostiene, unidas
- * por hilos. Sin JavaScript es una lista de enlaces a la página de cada palabra.
+ * Al tocar una sale una lámina suelta con ella, lo que la sostiene y lo que sostiene, unidas por hilos. Sin
+ * JavaScript es una lista de enlaces a la página de cada palabra.
  */
 import { direccionDe } from '#aplicacion/direcciones.ts';
 import { ROMANOS } from '#aplicacion/lectura/volumenes.ts';
 import type { PlanDeVolumen } from '#dominio/curriculo/capitulo.ts';
 import type { Red } from '#dominio/ontologia/red.ts';
+import './glosario.css';
 
 interface Props {
   red: Red;
@@ -32,53 +33,51 @@ const cuerpo = (id: string): number =>
 ---
 
 <glo-estratos>
-  <div class="glo-pie" data-pie>
-    <p class="glo-leyenda" data-leyenda>
-      {plan
-        .filter(({ numero }) => usados.has(numero))
-        .map(({ numero, nombre }) => (
-          <span data-volumen={numero}>
-            <span data-trama aria-hidden="true" />
-            {ROMANOS[numero]} {nombre}
-          </span>
+  <p class="glo-leyenda">
+    {plan
+      .filter(({ numero }) => usados.has(numero))
+      .map(({ numero, nombre }) => (
+        <span data-volumen={numero}>
+          <span data-trama aria-hidden="true" />
+          {ROMANOS[numero]} {nombre}
+        </span>
+      ))}
+  </p>
+  {estratos.map(([altura, palabras], lugar) => (
+    <section
+      class="glo-estrato"
+      style={`--hondura: ${Math.round((100 * lugar) / Math.max(1, estratos.length - 1)) / 100}`}
+    >
+      <h2>
+        Estrato {altura + 1}
+        {altura === 0 && <span>Por aquí se puede empezar</span>}
+      </h2>
+      <ul>
+        {palabras.map((id) => (
+          <li data-volumen={volumenes.get(id)} style={`--cuerpo: ${cuerpo(id)}`}>
+            <a
+              id={`palabra-${id}`}
+              href={direccionDe(`termino:${id}`, import.meta.env.BASE_URL)}
+              data-palabra={id}
+              data-necesita={red.necesita(id).join(' ') || undefined}
+            >
+              {red.nombre(id)}
+            </a>
+          </li>
         ))}
-    </p>
-    <p class="glo-aviso" role="status" data-aviso-de-red></p>
-    <p class="glo-vuelta" data-vuelta hidden>
-      <button type="button" data-todas>
-        Volver a todas las palabras
-      </button>
-    </p>
-  </div>
-  <div class="glo-corte" data-corte>
-    <svg class="glo-hilos" aria-hidden="true" data-hilos></svg>
-    {estratos.map(([altura, palabras], lugar) => (
-      <section
-        class="glo-estrato"
-        data-estrato
-        style={`--hondura: ${Math.round((100 * lugar) / Math.max(1, estratos.length - 1)) / 100}`}
-      >
-        <h2>
-          Estrato {altura + 1}
-          {altura === 0 && <span>Se entienden solas</span>}
-        </h2>
-        <ul>
-          {palabras.map((id) => (
-            <li data-volumen={volumenes.get(id)} style={`--cuerpo: ${cuerpo(id)}`}>
-              <a
-                id={`palabra-${id}`}
-                href={direccionDe(`termino:${id}`, import.meta.env.BASE_URL)}
-                data-palabra={id}
-                data-necesita={red.necesita(id).join(' ') || undefined}
-              >
-                {red.nombre(id)}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    ))}
-  </div>
+      </ul>
+    </section>
+  ))}
+  <dialog class="glo-lamina" aria-labelledby="glo-lamina-aviso" data-lamina>
+    <p class="glo-aviso" id="glo-lamina-aviso" role="status" data-aviso-de-red></p>
+    <div class="glo-corte" data-corte>
+      <svg class="glo-hilos" aria-hidden="true" data-hilos></svg>
+      <div class="glo-capas" data-capas></div>
+    </div>
+    <button type="button" class="glo-vuelta" data-devolver>
+      Devolver la lámina al libro
+    </button>
+  </dialog>
 </glo-estratos>
 
 <script>

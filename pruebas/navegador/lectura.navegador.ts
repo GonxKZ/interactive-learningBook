@@ -1,12 +1,13 @@
 /**
- * La página de un capítulo, construida de verdad y abierta en Chrome: se lee y se navega sin JavaScript,
- * recuerda el tema, sigue la lectura en el índice, reparte bien el margen y no se desborda nunca.
+ * Un capítulo construido de verdad y abierto en Chrome: es un libro. Se pasan sus hojas con las flechas,
+ * con la rueda, por la esquina o con el dedo; la hoja que se dobla es la página que había; un enlace lleva
+ * a su página, y al cambiar la letra o la ventana se sigue leyendo por el mismo sitio.
  */
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { servirCarpeta } from '#herramientas/auditoria/navegador/servidor.ts';
 import type { Servidor } from '#herramientas/auditoria/navegador/servidor.ts';
 import { construir } from '../construccion/construir.ts';
@@ -29,41 +30,73 @@ test.beforeAll(async () => {
 });
 test.afterAll(() => servidor.cerrar());
 
-async function abrir(pagina: Page, ancho: number, ruta = CAPITULO): Promise<void> {
-  await pagina.setViewportSize({ width: ancho, height: 900 });
+const EN_PAPEL = { width: 1440, height: 900 } as const;
+const EN_TELEFONO = { width: 390, height: 844 } as const;
+
+async function abrir(
+  pagina: Page,
+  ventana: { readonly width: number; readonly height: number } = EN_PAPEL,
+  ruta = CAPITULO,
+): Promise<void> {
+  await pagina.setViewportSize(ventana);
   await pagina.goto(servidor.origen + ruta);
+  await pagina.evaluate(() => document.fonts.ready);
 }
 
-const seDesborda = (pagina: Page) =>
-  pagina.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+const libro = (pagina: Page): Locator => pagina.locator('[data-libro]');
+const hojaEnElAire = (pagina: Page): Locator => pagina.locator('.vuelo');
+/** «Página 4 de 9», que es lo que oye quien no ve el libro. */
+const lugar = (pagina: Page): Locator => pagina.locator('[data-aviso]');
 
-test('sin JavaScript se lee, se navega y no queda ningún botón que no haga nada', async ({ browser }) => {
+/** Si el principio de un elemento está dentro de las hojas que se ven. */
+const aLaVista = (elemento: Locator): Promise<boolean> =>
+  elemento.evaluate((suyo) => {
+    const caja = suyo.getClientRects()[0];
+    const hojas = document.querySelector('.hojas')?.getBoundingClientRect();
+    return (
+      caja !== undefined &&
+      hojas !== undefined &&
+      caja.left >= hojas.left &&
+      caja.left < hojas.right &&
+      caja.top >= hojas.top &&
+      caja.bottom <= hojas.bottom
+    );
+  });
+
+test('sin JavaScript se lee, se pasa de página deslizando y no queda ningún botón que no haga nada', async ({
+  browser,
+}) => {
   const contexto = await browser.newContext({ javaScriptEnabled: false });
   const pagina = await contexto.newPage();
-  await abrir(pagina, 1440);
+  await pagina.setViewportSize(EN_TELEFONO);
+  await pagina.goto(servidor.origen + CAPITULO);
   await expect(pagina.getByRole('heading', { level: 1 })).toHaveText('Un programa en marcha');
-  await expect(pagina.getByRole('navigation', { name: 'En este capítulo' })).toContainText(
-    'Estados de un proceso',
-  );
-  await expect(pagina.locator('[data-mando]')).toBeHidden();
+  await expect(pagina.locator('.agarre')).toHaveCount(2);
+  for (const agarre of await pagina.locator('.agarre').all()) await expect(agarre).toBeHidden();
 
-  const vecinos = pagina.getByRole('navigation', { name: 'Capítulos vecinos' });
-  await expect(vecinos).toContainText('Aún sin escribir');
-  await vecinos.getByRole('link').click();
-  await expect(pagina).toHaveURL(/\/libro\/hilos\/$/u);
-  await pagina.getByRole('link', { name: /Volumen II/u }).click();
+  await pagina
+    .getByRole('navigation', { name: 'En este capítulo' })
+    .getByRole('link', { name: 'Estados de un proceso' })
+    .click();
+  await expect
+    .poll(() => aLaVista(pagina.getByRole('heading', { name: 'Estados de un proceso' })))
+    .toBe(true);
+
+  await pagina.goto(servidor.origen + CAPITULO);
+  await pagina.getByRole('link', { name: /^Volumen II\./u }).click();
   await expect(pagina).toHaveURL(/\/volumenes\/2\/$/u);
-  await expect(pagina.getByRole('link', { name: 'Un programa en marcha' })).toBeVisible();
+  await pagina.getByRole('link', { name: 'Un programa en marcha' }).click();
+  await expect(pagina).toHaveURL(new RegExp(`${CAPITULO}$`, 'u'));
   await contexto.close();
 });
 
 test('el tema elegido se recuerda y se pone antes de pintar', async ({ page }) => {
-  await abrir(page, 1024);
-  const fondo = () => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
-  const claro = await fondo();
-  await page.getByRole('button', { name: /tema/u }).click();
+  await abrir(page, EN_PAPEL, '/volumenes/');
+  const papel = () => page.locator('.hojas').evaluate((hojas) => getComputedStyle(hojas).backgroundColor);
+  const claro = await papel();
+  await page.getByRole('button', { name: /luz/u }).click();
   await expect(page.locator('html')).toHaveAttribute('data-tema', 'oscuro');
-  expect(await fondo()).not.toBe(claro);
+  expect(await papel()).not.toBe(claro);
 
   // El tema ya está puesto cuando el navegador llega al cuerpo de la página siguiente.
   await page.addInitScript(() => {
@@ -73,71 +106,569 @@ test('el tema elegido se recuerda y se pone antes de pintar', async ({ page }) =
       vigia.disconnect();
     }).observe(document, { childList: true, subtree: true });
   });
-  await page.reload();
+  await page.goto(servidor.origen + CAPITULO);
   await expect(page.locator('html')).toHaveAttribute('data-al-llegar', 'oscuro');
   await page.keyboard.press('t');
   await expect(page.locator('html')).toHaveAttribute('data-tema', 'claro');
 });
 
-test('el índice marca el apartado que se tiene delante, también el último', async ({ page }) => {
-  await abrir(page, 1440);
-  const marcado = page.locator('.indice [aria-current="location"]');
-  await expect(marcado).toHaveCount(0);
-  await page.getByRole('link', { name: 'Estados de un proceso' }).click();
-  await expect(marcado).toHaveText('Estados de un proceso');
-  // Con el ratón encima del índice, la rueda sigue moviendo la página.
-  await page.locator('.indice').hover();
-  await page.mouse.wheel(0, 20_000);
-  await expect(marcado).toHaveText('Cuando un proceso cruza al núcleo');
+test('las hojas se pasan con las flechas, con la rueda y por la esquina, una cada vez', async ({ page }) => {
+  await abrir(page);
+  await expect(lugar(page)).toHaveText(/^Página 2 de/u);
+  await expect(page.getByRole('button', { name: 'Página anterior' })).toBeHidden();
+
+  await page.keyboard.press('ArrowRight');
+  await expect(hojaEnElAire(page)).toBeVisible();
+  await expect(hojaEnElAire(page)).toHaveCount(0);
+  await expect(lugar(page)).toHaveText(/^Página 4 de/u);
+
+  // Un empujón de la rueda llega en muchos trozos y pasa una sola hoja.
+  await page.locator('.hojas').hover();
+  // Todos seguidos: esperando a cada uno, en una máquina cargada parecerían empujones distintos.
+  await Promise.all(Array.from({ length: 6 }, () => page.mouse.wheel(0, 60)));
+  await expect(lugar(page)).toHaveText(/^Página 6 de/u);
+
+  await page.getByRole('button', { name: 'Página anterior' }).click();
+  await expect(lugar(page)).toHaveText(/^Página 4 de/u);
+  await page.keyboard.press('Home');
+  await expect(lugar(page)).toHaveText(/^Página 2 de/u);
+  await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
 });
 
-test('con el teclado, lo primero es saltar al texto', async ({ page }) => {
-  await abrir(page, 390);
-  await page.keyboard.press('Tab');
-  const salto = page.getByRole('link', { name: 'Ir al texto' });
-  await expect(salto).toBeFocused();
-  await expect(salto).toBeInViewport();
+test('la hoja sigue al ratón: si se suelta pronto, vuelve; si se lleva lejos, pasa', async ({ page }) => {
+  await abrir(page);
+  const esquina = await page.getByRole('button', { name: 'Página siguiente' }).boundingBox();
+  if (esquina === null) throw new Error('No hay por dónde coger la hoja');
+  const [x, y] = [esquina.x + esquina.width - 8, esquina.y + esquina.height - 20];
+  const llevarHasta = async (destino: number): Promise<void> => {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(destino, y - 30, { steps: 12 });
+    await expect(hojaEnElAire(page)).toBeVisible();
+    // Quieta un momento, para soltarla sin impulso.
+    for (let i = 0; i < 8; i += 1) await page.mouse.move(destino + (i % 2), y - 30);
+    await page.mouse.up();
+    await expect(hojaEnElAire(page)).toHaveCount(0);
+  };
+  await llevarHasta(x - 250);
+  await expect(lugar(page)).toHaveText(/^Página 2 de/u);
+  await llevarHasta(x - 1000);
+  await expect(lugar(page)).toHaveText(/^Página 4 de/u);
+});
+
+test.describe('con el dedo', () => {
+  test.use({ hasTouch: true, viewport: EN_TELEFONO });
+
+  interface Punto {
+    readonly x: number;
+    readonly y: number;
+  }
+
+  /** Dedos de verdad: Chrome recibe los toques y decide él qué es un gesto, un clic o una ampliación. */
+  async function ponerDedos(pagina: Page) {
+    const chrome = await pagina.context().newCDPSession(pagina);
+    const mandar =
+      (type: 'touchStart' | 'touchMove' | 'touchEnd') =>
+      (...dedos: readonly Punto[]): Promise<unknown> =>
+        chrome.send('Input.dispatchTouchEvent', {
+          type,
+          touchPoints: dedos.map((dedo, id) => ({ ...dedo, id })),
+        });
+    const [posar, mover, levantar] = [mandar('touchStart'), mandar('touchMove'), mandar('touchEnd')];
+    /** Despacio y parándose antes de levantarlo, para que no cuente el impulso. */
+    const arrastrar = async (de: Punto, a: Punto): Promise<void> => {
+      await posar(de);
+      for (let paso = 1; paso <= 12; paso += 1)
+        await mover({ x: de.x + ((a.x - de.x) * paso) / 12, y: de.y + ((a.y - de.y) * paso) / 12 });
+      for (let quieto = 0; quieto < 8; quieto += 1) await mover({ x: a.x + (quieto % 2), y: a.y });
+    };
+    return { posar, mover, levantar, arrastrar };
+  }
+
+  const EN_MEDIO = { x: 330, y: 420 } as const;
+
+  test('la hoja sale desde donde está, sigue al dedo y pasa solo si se lleva más allá de la mitad', async ({
+    page,
+  }) => {
+    await abrir(page, EN_TELEFONO);
+    const dedos = await ponerDedos(page);
+    await dedos.arrastrar(EN_MEDIO, { x: 260, y: 430 });
+    await expect(hojaEnElAire(page)).toBeVisible();
+    await dedos.levantar();
+    await expect(hojaEnElAire(page)).toHaveCount(0);
+    await expect(lugar(page)).toHaveText(/^Página 2 de/u);
+
+    await dedos.arrastrar(EN_MEDIO, { x: 60, y: 430 });
+    await dedos.levantar();
+    await expect(hojaEnElAire(page)).toHaveCount(0);
+    await expect(lugar(page)).toHaveText(/^Página 3 de/u);
+
+    // Y hacia el otro lado, lo mismo.
+    await dedos.arrastrar({ x: 40, y: 420 }, { x: 110, y: 420 });
+    await dedos.levantar();
+    await expect(hojaEnElAire(page)).toHaveCount(0);
+    await expect(lugar(page)).toHaveText(/^Página 3 de/u);
+    await dedos.arrastrar({ x: 40, y: 420 }, { x: 330, y: 420 });
+    await dedos.levantar();
+    await expect(lugar(page)).toHaveText(/^Página 2 de/u);
+  });
+
+  test('un golpe de dedo corto pasa la hoja hacia cada lado', async ({ page }) => {
+    await abrir(page, EN_TELEFONO);
+    const dedos = await ponerDedos(page);
+    const golpe = async (de: Punto, hacia: number): Promise<void> => {
+      // Sin esperar a cada toque: es la rapidez lo que cuenta.
+      await Promise.all([
+        dedos.posar(de),
+        ...[20, 50, 90, 130].map((lejos) => dedos.mover({ x: de.x + hacia * lejos, y: de.y })),
+        dedos.levantar(),
+      ]);
+      await expect(hojaEnElAire(page)).toHaveCount(0);
+    };
+    await golpe({ x: 300, y: 400 }, -1);
+    await expect(lugar(page)).toHaveText(/^Página 3 de/u);
+    await golpe({ x: 90, y: 400 }, 1);
+    await expect(lugar(page)).toHaveText(/^Página 2 de/u);
+  });
+
+  test('tocar la esquina pasa la hoja, y tocar el texto no', async ({ page }) => {
+    await abrir(page, EN_TELEFONO);
+    const esquina = await page.getByRole('button', { name: 'Página siguiente' }).boundingBox();
+    if (esquina === null) throw new Error('No hay por dónde coger la hoja');
+    await page.touchscreen.tap(esquina.x + esquina.width / 2, esquina.y + esquina.height / 2);
+    await expect(lugar(page)).toHaveText(/^Página 3 de/u);
+    await expect(hojaEnElAire(page)).toHaveCount(0);
+
+    await page.touchscreen.tap(200, 400);
+    // Justo encima de la esquina: Chrome lleva el clic al botón, pero el dedo no se ha posado en él.
+    await page.touchscreen.tap(esquina.x + esquina.width / 2, esquina.y - 6);
+    await expect(hojaEnElAire(page)).toHaveCount(0);
+    await expect(lugar(page)).toHaveText(/^Página 3 de/u);
+  });
+
+  test('dos dedos amplían y no pasan la hoja; ampliada, un dedo mueve la página', async ({ page }) => {
+    await abrir(page, EN_TELEFONO);
+    const dedos = await ponerDedos(page);
+    const [uno, otro] = [
+      { x: 180, y: 400 },
+      { x: 220, y: 440 },
+    ];
+    await dedos.posar(uno);
+    await dedos.posar(uno, otro);
+    for (const lejos of [15, 40, 80, 120])
+      await dedos.mover({ x: uno.x - lejos, y: uno.y }, { x: otro.x + lejos, y: otro.y });
+    await dedos.levantar();
+    await expect(hojaEnElAire(page)).toHaveCount(0);
+    await expect(lugar(page)).toHaveText(/^Página 2 de/u);
+
+    expect(await page.evaluate(() => window.visualViewport?.scale)).toBeGreaterThan(1.2);
+    await dedos.arrastrar(EN_MEDIO, { x: 80, y: 430 });
+    await dedos.levantar();
+    await expect(hojaEnElAire(page)).toHaveCount(0);
+    await expect(lugar(page)).toHaveText(/^Página 2 de/u);
+  });
+
+  test('si el segundo dedo llega tarde, la hoja vuelve; y arrastrar hacia arriba no la coge', async ({
+    page,
+  }) => {
+    await abrir(page, EN_TELEFONO);
+    const dedos = await ponerDedos(page);
+    await dedos.arrastrar(EN_MEDIO, { x: 80, y: 430 });
+    await expect(hojaEnElAire(page)).toBeVisible();
+    await dedos.posar({ x: 80, y: 430 }, { x: 200, y: 300 });
+    await dedos.levantar();
+    await expect(hojaEnElAire(page)).toHaveCount(0);
+    await expect(lugar(page)).toHaveText(/^Página 2 de/u);
+
+    await dedos.arrastrar({ x: 200, y: 600 }, { x: 185, y: 200 });
+    await dedos.levantar();
+    await expect(hojaEnElAire(page)).toHaveCount(0);
+    await expect(lugar(page)).toHaveText(/^Página 2 de/u);
+  });
+});
+
+test('después de deslizar, el primer Intro sobre un enlace también cuenta', async ({ browser }) => {
+  const contexto = await browser.newContext({ hasTouch: true });
+  const page = await contexto.newPage();
+  await abrir(page, EN_TELEFONO, `${CAPITULO}#estados-de-un-proceso`);
+  const chrome = await contexto.newCDPSession(page);
+  const tocar = (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number): Promise<unknown> =>
+    chrome.send('Input.dispatchTouchEvent', { type, touchPoints: x === undefined ? [] : [{ x, y: 300 }] });
+  await tocar('touchStart', 60);
+  for (const x of [90, 160, 240, 320]) await tocar('touchMove', x);
+  await tocar('touchEnd');
+  await expect(hojaEnElAire(page)).toHaveCount(0);
+  const enlace = page.getByRole('link', { name: 'Cuando un proceso cruza al núcleo' });
+  await enlace.focus();
   await page.keyboard.press('Enter');
-  await expect(page.locator('main')).toBeFocused();
+  await expect(page).toHaveURL(/#cuando-un-proceso/u);
+  await expect
+    .poll(() => aLaVista(page.getByRole('heading', { name: 'Cuando un proceso cruza al núcleo' })))
+    .toBe(true);
+  await contexto.close();
 });
 
-test('las notas van al margen si cabe, sin tocar el texto, y entre los párrafos si no', async ({ page }) => {
-  const nota = page.locator('.ed-nota');
-  const parrafo = page.locator('.prosa > .ed-nota + p');
-  for (const [ancho, alMargen] of [
-    [1440, true],
-    [1920, true],
-    [1024, false],
-    [390, false],
-  ] as const) {
-    await abrir(page, ancho);
-    const [suya, texto] = [await nota.boundingBox(), await parrafo.boundingBox()];
-    if (suya === null || texto === null) throw new Error('La nota o su párrafo no se ven');
-    if (alMargen) {
-      expect(suya.x - (texto.x + texto.width), `a ${ancho} px`).toBeGreaterThanOrEqual(24);
-      expect(Math.abs(suya.y - texto.y), `a ${ancho} px`).toBeLessThan(40);
-    } else {
-      expect(suya.y + suya.height, `a ${ancho} px`).toBeLessThanOrEqual(texto.y);
+test('deslizar en la última página lleva al capítulo siguiente', async ({ browser }) => {
+  const contexto = await browser.newContext({ hasTouch: true });
+  const page = await contexto.newPage();
+  await abrir(page, EN_TELEFONO, `${CAPITULO}#final`);
+  const chrome = await contexto.newCDPSession(page);
+  const tocar = (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number): Promise<unknown> =>
+    chrome.send('Input.dispatchTouchEvent', { type, touchPoints: x === undefined ? [] : [{ x, y: 300 }] });
+  await tocar('touchStart', 300);
+  for (const x of [280, 240, 200, 150]) await tocar('touchMove', x);
+  await tocar('touchEnd');
+  await expect(page).toHaveURL(/\/libro\/hilos\/$/u);
+  await contexto.close();
+});
+
+test('si alguien pide esperar, varias pulsaciones seguidas levantan una sola hoja', async ({ page }) => {
+  await abrir(page);
+  await page.evaluate(() => {
+    document.querySelector('[data-libro]')?.addEventListener('libro:antes-de-pasar', (evento) => {
+      const detalle: unknown = evento instanceof CustomEvent ? evento.detail : null;
+      if (typeof detalle !== 'object' || detalle === null || !('esperar' in detalle)) return;
+      if (typeof detalle.esperar !== 'function') return;
+      Reflect.apply(detalle.esperar, null, [new Promise((listo) => setTimeout(listo, 200))]);
+    });
+  });
+  for (let i = 0; i < 3; i += 1) await page.keyboard.press('ArrowRight');
+  await expect(hojaEnElAire(page)).toHaveCount(1);
+  await expect(hojaEnElAire(page)).toHaveCount(0);
+  await expect(lugar(page)).toHaveText(/^Página 4 de/u);
+});
+
+test('un enlace del índice pasa la hoja y avisa antes', async ({ page }) => {
+  await abrir(page);
+  await page.evaluate(() => {
+    document.querySelector('[data-libro]')?.addEventListener('libro:antes-de-pasar', () => {
+      document.documentElement.toggleAttribute('data-avisado', true);
+    });
+  });
+  await page.locator('.portadilla__indice a').last().click();
+  await expect(hojaEnElAire(page)).toHaveCount(1);
+  await expect(page.locator('html')).toHaveAttribute('data-avisado', '');
+  await expect(hojaEnElAire(page)).toHaveCount(0);
+  await expect(page.locator('.paginas > :focus')).toHaveCount(1);
+});
+
+test('en un navegador sin caretPositionFromPoint se pasa igual de página', async ({ page }) => {
+  await page.addInitScript(() => Reflect.deleteProperty(Document.prototype, 'caretPositionFromPoint'));
+  await abrir(page);
+  await page.keyboard.press('ArrowRight');
+  await expect(lugar(page)).toHaveText(/^Página 4 de/u);
+  await expect(libro(page)).not.toHaveAttribute('data-pasando');
+});
+
+test('con movimiento reducido la página cambia sin doblarse', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await abrir(page);
+  await page.keyboard.press('ArrowRight');
+  await expect(hojaEnElAire(page)).toHaveCount(0);
+  await expect(lugar(page)).toHaveText(/^Página 4 de/u);
+});
+
+// Lo difícil es una página que empieza a mitad de algo: cada ventana dice qué tiene que quedar partido en ella.
+for (const [nombre, ventana, partido] of [
+  ['abierto por dos páginas', EN_PAPEL, 'tabla'],
+  ['en un teléfono', EN_TELEFONO, 'P'],
+  ['en un teléfono pequeño', { width: 320, height: 640 }, 'astro-code'],
+] as const) {
+  test(`la hoja que se dobla lleva las mismas líneas que la página, ${nombre}`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await abrir(page, ventana);
+    const { miradas, distintas, total, partidos } = await page.evaluate(async () => {
+      const paginas = document.querySelector('.hojas > .paginas');
+      const caja = document.querySelector('[data-libro]');
+      if (paginas === null || caja === null) throw new Error('No hay libro');
+      const hojas = Number(getComputedStyle(caja).getPropertyValue('--hojas'));
+      const ancho = paginas.clientWidth / hojas;
+      // Sin la curva, cada copia queda plana y se puede medir.
+      const planas = document.createElement('style');
+      planas.textContent =
+        '.vuelo, .vuelo .franja, .vuelo .cara { transform: none !important; clip-path: none !important; inset-inline-start: 0 !important }';
+      document.head.append(planas);
+
+      type Linea = readonly [texto: string, x: number, y: number];
+      const lineasDe = (raiz: Element, x: number, y: number): Linea[] => {
+        const lineas: Linea[] = [];
+        const textos = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
+        const tramo = document.createRange();
+        while (textos.nextNode() !== null) {
+          const texto = textos.currentNode.textContent?.trim() ?? '';
+          // La fórmula repetida para quien no ve la página está recortada: no se ve, y su final cae en otra.
+          if (texto === '' || textos.currentNode.parentElement?.closest('.katex-mathml') !== null) continue;
+          tramo.selectNodeContents(textos.currentNode);
+          for (const { left, top, width, height } of tramo.getClientRects())
+            if (width > 1 && height > 1) lineas.push([texto.slice(0, 30), left - x, top - y]);
+        }
+        return lineas;
+      };
+      const faltan = (unas: readonly Linea[], otras: readonly Linea[]): readonly Linea[] =>
+        unas.filter(
+          ([texto, x, y]) =>
+            !otras.some(([otro, x2, y2]) => otro === texto && Math.abs(x - x2) < 2 && Math.abs(y - y2) < 2),
+        );
+
+      const marco = paginas.getBoundingClientRect();
+      const todas = lineasDe(paginas, marco.left - paginas.scrollLeft, marco.top);
+      const total = Math.ceil(Math.max(...todas.map(([, x]) => x)) / ancho);
+      // Qué clases de bloque han quedado partidas entre dos páginas.
+      const partidos = [...paginas.children]
+        .filter((bloque) => new Set([...bloque.getClientRects()].map(({ left }) => left)).size > 1)
+        .map(({ className, tagName }) => (className === '' ? tagName : (className.split(' ')[0] ?? '')));
+      const distintas: string[] = [];
+      const miradas = new Set<number>();
+      for (let i = 1; i < Math.ceil(total / hojas); i += 1) {
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+        const vuelo = document.querySelector('.vuelo');
+        if (vuelo === null) throw new Error(`No se ha levantado la hoja ${i}`);
+        const copias = ['.cara[data-quieta]', '.cara[data-cara="anverso"]', '.cara[data-cara="reverso"]'].map(
+          (cual) => vuelo.querySelector<HTMLElement>(cual),
+        );
+        for (const copia of copias) {
+          if ((copia?.querySelector('.paginas') ?? null) === null || copia === null) continue;
+          copia.hidden = false;
+          if (copia.parentElement !== null) copia.parentElement.hidden = false;
+          const cual = Number(copia.querySelector('.adorno b')?.textContent) - 2;
+          const { left, top } = copia.getBoundingClientRect();
+          const suyas = lineasDe(copia.querySelector('.paginas') ?? copia, left, top).filter(
+            ([, x]) => x >= 0 && x < ancho,
+          );
+          const buenas = todas
+            .filter(([, x]) => Math.floor(x / ancho) === cual)
+            .map(([texto, x, y]): Linea => [texto, x - cual * ancho, y]);
+          miradas.add(cual + 1);
+          for (const [de, lineas] of [
+            ['en la página', faltan(buenas, suyas)],
+            ['en la copia', faltan(suyas, buenas)],
+          ] as const)
+            for (const [texto, x, y] of lineas)
+              distintas.push(`${cual + 2}, ${de}: «${texto}» en ${x.toFixed(1)}, ${y.toFixed(1)}`);
+        }
+        while (document.querySelector('.vuelo') !== null)
+          await new Promise((listo) => requestAnimationFrame(listo));
+      }
+      return { miradas: miradas.size, distintas, total, partidos };
+    });
+    expect(distintas).toEqual([]);
+    // La que queda debajo de la última hoja no se copia: la última, salvo si el libro acaba a la izquierda.
+    const debajo = ventana.width < 640 || total % 2 === 0 ? 1 : 0;
+    expect(miradas, 'todas las que se copian').toBe(total - debajo);
+    expect(partidos).toContain(partido);
+  });
+}
+
+test('un enlace lleva a su página, y al cambiar la letra o la ventana se sigue por el mismo sitio', async ({
+  page,
+}) => {
+  await abrir(page);
+  await page.getByRole('link', { name: /Cuando un proceso cruza al núcleo/u }).click();
+  const titulo = page.getByRole('heading', { name: 'Cuando un proceso cruza al núcleo' });
+  await expect.poll(() => aLaVista(titulo)).toBe(true);
+  await expect(titulo).toBeFocused();
+  await expect(hojaEnElAire(page)).toHaveCount(0);
+  // El número que da el índice es el de la página en la que está.
+  const numero = await page
+    .locator('[data-pagina-de="cuando-un-proceso-cruza-al-núcleo"]')
+    .evaluate((cifra) => cifra.textContent);
+  const visibles = await page.locator('.hojas > .adorno b').allTextContents();
+  expect(visibles).toContain(numero);
+
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await expect.poll(() => aLaVista(titulo)).toBe(true);
+  await page.setViewportSize(EN_TELEFONO);
+  await expect.poll(() => aLaVista(titulo)).toBe(true);
+  await page.addStyleTag({ content: 'html { font-size: 150% }' });
+  await expect.poll(() => aLaVista(titulo)).toBe(true);
+
+  await abrir(page, EN_TELEFONO, `${CAPITULO}#estados-de-un-proceso`);
+  await expect.poll(() => aLaVista(page.getByRole('heading', { name: 'Estados de un proceso' }))).toBe(true);
+});
+
+test('cada página tiene su dirección, también las que empiezan a mitad de un párrafo', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await abrir(page, { width: 320, height: 640 });
+  await page.addStyleTag({ content: 'html { font-size: 200% }' });
+  await page.waitForFunction(() =>
+    /de (?:[3-9]\d|\d{3})$/u.test(document.querySelector('[data-aviso]')?.textContent ?? ''),
+  );
+  const { ida, vuelta } = await page.evaluate(() => {
+    const leer = () => document.querySelector('[data-aviso]')?.textContent ?? '';
+    const total = Number(/\d+$/u.exec(leer())?.[0]);
+    const ida: (readonly [direccion: string, pagina: string])[] = [];
+    for (let i = 2; i < total; i += 1) {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      ida.push([location.hash, leer()]);
     }
+    const vuelta = ida.map(([direccion]) => {
+      history.replaceState(null, '', location.pathname + direccion);
+      dispatchEvent(new PopStateEvent('popstate'));
+      return [direccion, leer()] as const;
+    });
+    return { ida, vuelta };
+  });
+  expect(ida.length).toBeGreaterThan(20);
+  expect(ida.filter(([direccion]) => /^#p\d+-\d+$/u.test(direccion)).length).toBeGreaterThan(5);
+  expect(vuelta).toEqual(ida);
+});
+
+test('una dirección mal escrita abre el libro por el principio', async ({ page }) => {
+  await abrir(page, EN_TELEFONO, `${CAPITULO}#100%`);
+  await expect(lugar(page)).toHaveText(/^Página 2 de/u);
+  await page.keyboard.press('ArrowRight');
+  await expect(lugar(page)).toHaveText(/^Página 3 de/u);
+});
+
+test('girar el teléfono y volver a girarlo deja la lectura donde estaba', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await abrir(page, EN_TELEFONO);
+  const medidas = () =>
+    page.evaluate(() => {
+      const caja = document.querySelector('[data-libro]');
+      const paginas = document.querySelector('.hojas > .paginas');
+      if (caja === null || paginas === null) throw new Error('No hay libro');
+      const hojas = Number(getComputedStyle(caja).getPropertyValue('--hojas'));
+      return { hojas, ancho: paginas.clientWidth / hojas };
+    });
+  for (let i = 0; i < 5; i += 1) await page.keyboard.press('ArrowRight');
+  const antes = await lugar(page).textContent();
+  for (let i = 0; i < 3; i += 1) {
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect.poll(medidas).toEqual({ hojas: 2, ancho: 416 });
+    await expect(lugar(page)).not.toHaveText(antes ?? '');
+    await page.setViewportSize(EN_TELEFONO);
+    await expect.poll(medidas).toEqual({ hojas: 1, ancho: 384 });
+    await expect(lugar(page)).toHaveText(antes ?? '');
   }
 });
 
-test('nada se sale de la pantalla, tampoco con la letra al 200 %', async ({ page }) => {
-  for (const ancho of ANCHOS) {
+test('después de pasar hojas, el tabulador entra por la página que se ve', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await abrir(page, EN_TELEFONO);
+  for (let i = 0; i < 4; i += 1) await page.keyboard.press('ArrowRight');
+  await expect(lugar(page)).toHaveText(/^Página 6 de/u);
+  await page.keyboard.press('Tab');
+  // En esta página no hay enlaces, o los hay: en ninguno de los dos casos se vuelve atrás.
+  await expect(lugar(page)).not.toHaveText(/^Página [2-5] de/u);
+  await expect(page.locator('body')).not.toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.locator('body')).not.toBeFocused();
+});
+
+test('con el tabulador se llega a cada enlace en su página', async ({ page }) => {
+  await abrir(page, EN_TELEFONO);
+  const enlace = page.getByRole('link', { name: 'manual de páginas de Linux' });
+  await enlace.focus();
+  await expect.poll(() => aLaVista(enlace)).toBe(true);
+  await expect(lugar(page)).not.toHaveText(/^Página 2 de/u);
+});
+
+test('nada se sale de su página, tampoco con la letra al 200 %', async ({ page }) => {
+  test.setTimeout(90_000);
+  const seSalen = () =>
+    page.evaluate(() => {
+      const paginas = document.querySelector('.hojas > .paginas');
+      const caja = document.querySelector('[data-libro]');
+      if (paginas === null || caja === null) throw new Error('No hay libro');
+      const ancho = paginas.clientWidth / Number(getComputedStyle(caja).getPropertyValue('--hojas'));
+      const origen = paginas.getBoundingClientRect().left - paginas.scrollLeft;
+      const textos = document.createTreeWalker(paginas, NodeFilter.SHOW_TEXT);
+      const tramo = document.createRange();
+      const fuera: string[] = [];
+      while (textos.nextNode() !== null) {
+        if (textos.currentNode.textContent?.trim() === '') continue;
+        // Lo que solo se oye no ocupa sitio, y una fórmula que ni partida cabe se lleva con el dedo.
+        if (textos.currentNode.parentElement?.closest('.solo-lectores, .katex-display') !== null) continue;
+        tramo.selectNodeContents(textos.currentNode);
+        for (const { left, right, width, height } of tramo.getClientRects()) {
+          if (width < 2 || height < 2) continue;
+          const principio = Math.floor((left - origen) / ancho) * ancho;
+          if (right - origen > principio + ancho) fuera.push(textos.currentNode.textContent?.trim() ?? '');
+        }
+      }
+      return [document.documentElement.scrollWidth > innerWidth ? 'la ventana' : [], fuera].flat();
+    });
+  for (const width of ANCHOS) {
     for (const ruta of [CAPITULO, '/volumenes/', '/volumenes/2/', '/glosario/ambito/']) {
-      await abrir(page, ancho, ruta);
-      expect(await seDesborda(page), `${ruta} a ${ancho} px`).toBe(false);
+      await abrir(page, { width, height: 900 }, ruta);
+      expect(await seSalen(), `${ruta} a ${width} px`).toEqual([]);
       await page.addStyleTag({ content: 'html { font-size: 200% }' });
-      expect(await seDesborda(page), `${ruta} a ${ancho} px y 200 %`).toBe(false);
+      expect(await seSalen(), `${ruta} a ${width} px y 200 %`).toEqual([]);
     }
   }
+});
+
+test('en un teléfono de 320 px ni el código corto, ni una cifra con su unidad, ni «x86-64» se parten en dos', async ({
+  page,
+}) => {
+  await abrir(page, { width: 320, height: 640 });
+  const trozos = await page.evaluate(() => {
+    const renglones = (tramo: Range): number =>
+      new Set(
+        [...tramo.getClientRects()].map(({ left, bottom }) => `${Math.floor(left / innerWidth)}·${bottom}`),
+      ).size;
+    const codigos = [...document.querySelectorAll('.paginas .entero > code')].map((codigo) => {
+      const tramo = document.createRange();
+      tramo.selectNodeContents(codigo);
+      return [codigo.textContent, renglones(tramo)] as const;
+    });
+    const cifras: (readonly [string, number])[] = [];
+    const textos = document.createTreeWalker(
+      document.querySelector('main') ?? document,
+      NodeFilter.SHOW_TEXT,
+    );
+    while (textos.nextNode() !== null) {
+      const nodo = textos.currentNode;
+      for (const { 0: cifra, index } of (nodo.textContent ?? '').matchAll(/\d+\u00A0\p{L}+/gu)) {
+        const tramo = document.createRange();
+        tramo.setStart(nodo, index);
+        tramo.setEnd(nodo, index + cifra.length);
+        cifras.push([cifra, renglones(tramo)]);
+      }
+    }
+    const nombres = [...document.querySelectorAll('.paginas .entero:not(:has(code))')].map((nombre) => {
+      const tramo = document.createRange();
+      tramo.selectNodeContents(nombre);
+      return [nombre.textContent, renglones(tramo)] as const;
+    });
+    return { codigos, cifras, nombres };
+  });
+  expect(trozos.nombres.map(([nombre]) => nombre)).toContain('x86-64');
+  // El título lleva dentro el nombre en su caja, y su dirección es la de siempre.
+  await expect(page.locator('#lo-que-cuenta-linux-de-un-proceso-en-x86-64')).toHaveCount(1);
+  expect(trozos.codigos.map(([codigo]) => codigo)).toContain('xor eax, eax');
+  expect(trozos.cifras.map(([cifra]) => cifra)).toEqual(
+    expect.arrayContaining(['4\u00A0KiB', '0\u00A0ciclos']),
+  );
+  expect(
+    [...trozos.codigos, ...trozos.cifras, ...trozos.nombres].filter(([, cuantos]) => cuantos > 1),
+  ).toEqual([]);
+});
+
+test('en papel sale el capítulo entero, sin el libro alrededor', async ({ page }) => {
+  await abrir(page);
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.tapas')).toBeHidden();
+  await expect(page.locator('.hojas > .adorno').first()).toBeHidden();
+  const alto = await page.locator('main').evaluate((texto) => texto.getBoundingClientRect().height);
+  expect(alto).toBeGreaterThan(1200);
+  await expect(libro(page)).toBeVisible();
+  // Lo que sobra a lo ancho hace que el navegador encoja la hoja entera, y la letra con ella.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  const parrafo = page.locator('.paginas > p').first();
+  expect((await parrafo.boundingBox())?.width).toBeGreaterThan(0.95 * EN_PAPEL.width);
+  await expect(page.locator('.portadilla__indice')).not.toContainText(/NaN|\d$/u);
+  // Al volver a la pantalla, el libro sigue abierto por donde estaba.
+  await page.emulateMedia({ media: 'screen' });
+  await expect(lugar(page)).toHaveText(/^Página 2 de \d+$/u);
 });
 
 for (const tema of ['light', 'dark'] as const) {
   test(`cumple las reglas de accesibilidad que se pueden comprobar solas (${tema})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: tema });
     for (const ruta of [CAPITULO, '/volumenes/2/', '/glosario/ambito/']) {
-      await abrir(page, 1440, ruta);
+      await abrir(page, EN_PAPEL, ruta);
       const { violations } = await new AxeBuilder({ page }).analyze();
       expect(violations.map(({ id, nodes }) => `${ruta} ${id}: ${nodes[0]?.html}`)).toEqual([]);
     }

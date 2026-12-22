@@ -2,37 +2,48 @@
 /** Los mitos del libro, cada uno en su tira de papel. Los que el lector ya ha puesto a prueba están rasgados. */
 import { direccionDe } from '#aplicacion/direcciones.ts';
 import Documento from '#ui/armazon/Documento.astro';
-import volumenesCss from '#ui/armazon/volumenes.css?inline';
+import Libro from '#ui/armazon/Libro.astro';
 import { abrirLibro } from '#ui/composicion/libro.ts';
 import { nombrador } from '#ui/editorial/consultas.ts';
-import mitoCss from '#ui/editorial/mito.css?inline';
+import '#ui/editorial/mito.css';
 import Tira from '#ui/editorial/papel/Tira.astro';
-import muroCss from '#ui/mitos/muro.css?inline';
+import '#ui/mitos/muro.css';
 import { Marcado } from '#ui/texto/Marcado.tsx';
 
 const libro = await abrirLibro();
 const mitos = [...libro.contenido.mitos.values()].sort((a, b) => a.id - b.id);
 const nombrar = nombrador(libro);
+const raiz = import.meta.env.BASE_URL;
+const [primero] = mitos;
 ---
 
 <Documento
   titulo="Mitos"
   descripcion="Cosas que casi todo el mundo cree de un ordenador y que un programa desmiente."
-  estilos={[volumenesCss, mitoCss, muroCss]}
 >
-  <main id="texto" class="hoja" tabindex="-1">
+  <Libro
+    leido={1}
+    cabeceras={['Estratos', 'Mitos']}
+    anterior={`${raiz}glosario/`}
+    siguiente={primero === undefined ? null : direccionDe(`mito:${primero.id}`, raiz)}
+  >
     <header class="portadilla">
+      <p class="portadilla__volumen">
+        <a href={`${raiz}volumenes/`}>Estratos. Índice general</a>
+      </p>
       <h1>Lo que casi todo el mundo cree</h1>
-      <p class="resumen">
-        Cada tira lleva escrita una creencia razonable: acierta en el caso que todos vemos primero. Detrás hay
-        un programa que la pone a prueba. Tú dices antes qué va a pasar, y la tira se rasga.
+      <p class="portadilla__pregunta">
+        Cada tira lleva escrita una creencia razonable: acierta en el caso que todos vemos primero.
+      </p>
+      <p class="portadilla__antes">
+        Detrás hay un programa que la pone a prueba. Tú dices antes qué va a pasar, y la tira se rasga.
       </p>
     </header>
     <mit-muro>
       <ol class="mit-muro">
         {mitos.map(({ id, creencia }) => (
           <li value={id}>
-            <a href={direccionDe(`mito:${id}`, import.meta.env.BASE_URL)} data-mito={id}>
+            <a href={direccionDe(`mito:${id}`, raiz)} data-mito={id}>
               <span class="mit-numero">Mito {id}</span>
               <Tira rasgable>
                 <Marcado texto={creencia} nombrar={nombrar} />
@@ -42,7 +53,7 @@ const nombrar = nombrador(libro);
         ))}
       </ol>
     </mit-muro>
-  </main>
+  </Libro>
 </Documento>
 
 <script>

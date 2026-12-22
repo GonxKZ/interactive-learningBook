@@ -1,29 +1,42 @@
-# La página de lectura
+# El libro y sus páginas
 
-Qué envuelve a cada capítulo, de dónde sale cada cosa y cómo ver el tuyo mientras lo escribes.
+Cómo se convierte tu capítulo en páginas, qué puedes esperar de ellas y cómo verlo mientras lo escribes. Por qué es así está en [0016](../adr/0016-un-libro-con-paginas.md).
 
-## Lo que pone la página por ti
+## Lo que pone el libro por ti
 
 Un capítulo es solo su texto. El archivo `contenido/v2/procesos.mdx` empieza directamente por el primer párrafo, sin título ni datos arriba. Lo demás sale del plan (`contenido/plan/volumen-2.ts`):
 
-| En la página | Sale de |
+| En el libro | Sale de |
 |---|---|
-| Título, número y pregunta | La ficha del capítulo en el plan |
+| Portadilla: volumen, número, título y pregunta | La ficha del capítulo en el plan |
 | «Conviene leer antes…» | `prerrequisitos` |
-| «Se lee bien junto a…» | `dialogaCon` |
-| Capítulo anterior y siguiente | El orden del plan |
-| Índice del capítulo | Tus titulares `##` y `###` |
-| Números de las citas | El orden en que las escribes |
+| Página 2: lo que sabrás e índice con números de página | `promesa` y tus titulares `##` y `###` |
+| Cabecera de cada página | El volumen a la izquierda y el capítulo a la derecha |
+| Notas al pie | Las citas que hay en esa página |
+| «Se lee bien junto a…» y el capítulo que sigue | `dialogaCon` y el orden del plan |
+| Grosor de las hojas a cada lado | Cuántos capítulos van antes |
 
 Un capítulo del plan que aún no está escrito se nombra sin enlace.
 
+## Cómo se componen las páginas
+
+En una pantalla ancha y en un teléfono tumbado el libro se abre por dos páginas. En una tableta de pie y en un teléfono derecho se ve una. El mismo capítulo tiene más o menos páginas según la pantalla y el tamaño de la letra, así que **no escribas «en la página siguiente» ni «aquí arriba»**: nombra la figura o el apartado.
+
+- Un título nunca se queda solo al pie de una página, y un párrafo no deja una línea suelta a ningún lado.
+- Un dibujo, una nota al margen y la fila de una tabla no se parten.
+- Un listado o una salida de hasta seis líneas no se parte. Uno más largo sí, con tres líneas a cada lado como poco.
+- Una tabla se parte entre filas, con dos a cada lado como poco, y repite su cabecera. En una página estrecha, como la de un teléfono, una de tres columnas o más se lee por filas: cada una lleva delante de cada dato el nombre de su columna. Una de dos también, si quien lee agranda la letra.
+- El enunciado de una pregunta no se parte y va con todas sus opciones. Su respuesta puede empezar en la página siguiente.
+- La frase que presenta un listado, una lista o una tabla se va con ellos.
+- Una fórmula que no cabe en el renglón sigue debajo, partida tras un signo.
+
+Un dibujo que no cabe en lo que queda de página pasa a la siguiente y deja un hueco. Si es alto, ponlo donde el texto que lo sigue no dependa de él.
+
+Tampoco hace falta que cuides los renglones. Al construir se unen con un espacio que no se parte la cifra y su unidad («80 ns»), los millares («65 536»), un producto («1000 × 1000») y «página 31», «capítulo 3», «línea 24» o «§ 6.5». Tampoco se parten los nombres con guion y cifra o sigla, como «Cortex-M4» o «RISC-V». Un trozo de código de hasta 24 caracteres va entero en su renglón, con la coma o el paréntesis que lleve pegado; uno más largo puede partirse, porque en un teléfono no cabría. El texto del código no cambia.
+
 ## Las notas
 
-`<Nota>` va al margen, a la altura del párrafo que tiene debajo, si es corta: hasta 80 palabras de las que se ven, sin código, listas ni tablas. Una más larga se queda entre los párrafos. En una pantalla sin sitio para el margen, todas van entre los párrafos.
-
-## Las tablas
-
-Las de Markdown se reparten solas. Las palabras se parten por sílabas, nunca por cualquier letra, y si una tabla no cabe se desplaza dentro de su marco.
+`<Nota>` se arrima al borde de la página y el texto la rodea si es corta: hasta 80 palabras de las que se ven, sin código, listas ni tablas. Una más larga va entre los párrafos. En un teléfono, todas van entre los párrafos.
 
 ## Referencias rotas
 
@@ -47,18 +60,53 @@ ESTRATOS_CAPITULOS=./pruebas/pagina pnpm build
 
 En un libro de prueba, los ejemplos de código que no existen dejan su hueco en vez de detener la construcción.
 
-## Para quien toca la página
+## Pasar de página
 
-| Archivo | Qué lleva |
+| Con | Qué hace |
 |---|---|
-| `src/ui/armazon/Documento.astro` | Lo común a todas: cabeza, tema, letra, barra |
-| `src/ui/armazon/Capitulo.astro` | Índice, apertura, texto y vecinos |
-| `src/ui/armazon/pagina.ts` | Todo el JavaScript: tema, índice al día, tablas anchas |
-| `src/ui/estilo/prosa.css` | El texto corrido |
-| `src/ui/composicion/libro.ts` | Abre la biblioteca, el contenido y la evidencia para las páginas |
+| Esquinas y bordes de la hoja | Se coge y se lleva. Un toque la pasa |
+| El dedo, en cualquier parte del texto | Lo mismo |
+| `→` `←`, `AvPág` `RePág`, espacio | Una hoja |
+| `Inicio` `Fin` | La primera y la última del capítulo |
+| La rueda o el trackpad | Una hoja por empujón, dure lo que dure su inercia |
+| Un enlace a otra parte del capítulo | La hoja que haga falta, de una vez |
+| El tabulador | Entra por lo primero que se puede tocar en la página que se ve |
+| `t` | Apaga o enciende la luz |
 
-Los estilos de la página van dentro del HTML. Sin JavaScript se lee, se navega y se imprime todo; los mandos que lo necesitan llevan `data-solo-js` y no aparecen.
+Pasada la última página se llega al capítulo siguiente. Con movimiento reducido, la página cambia sin doblarse.
 
-`pagina.ts` avisa por el [canal de lectura](../adr/0015-dos-sentidos-de-lectura.md) cada vez que se llega a un apartado (`{ tipo: 'llegar', seccion: 'procesos#fork' }`). Con `t` se cambia de tema.
+## Poner algo que se toca dentro de una página
 
-Las pruebas están en `pruebas/navegador/lectura.navegador.ts`. Construyen un capítulo y lo abren en Chrome de 320 a 1920 px, con la letra al 200 %, sin JavaScript y con teclado.
+- `data-pieza` en lo que se arrastra o se maneja con flechas: ahí ni el dedo ni las teclas pasan la hoja. También vale `role="slider"`, `[popover]` y los campos de texto. Cualquier otro mando que use las flechas llama a `preventDefault()`.
+- `data-caja` en una lámina que ya escribe sus fuentes: las citas de dentro no se repiten al pie de la página.
+- `data-a-sangre` en un bloque que ocupa la página entera: no lleva cabecera ni número encima.
+- El alto del texto de una página es `var(--caja-alto)` y el ancho, `var(--caja-ancho)`. Un bloque que no se parte y mide más se corta.
+
+El elemento `[data-libro]` avisa de lo que pasa. Los avisos no suben por el árbol: hay que escucharlos en él.
+
+| Aviso | Cuándo | `detail` |
+|---|---|---|
+| `libro:antes-de-pasar` | Antes de levantar la hoja | `esperar(promesa)`: hasta 300 ms para recoger lo que esté abierto |
+| `libro:pagina-quieta` | Al quedarse en una página | `paginas`: los números de las que se ven |
+
+Entre uno y otro, el libro lleva `data-pasando`. Mientras la hoja está en el aire hay copias de la página sin `id`: no busques tus piezas por clase en todo el documento.
+
+Si algo del texto cambia de tamaño (se abre un desplegable, aparecen nodos), el libro se vuelve a componer y sigue por la misma línea. Las animaciones van con `transform` y `opacity`, que no lo provocan.
+
+## Para quien toca el libro
+
+| Archivo de `src/ui/armazon/` | Qué lleva |
+|---|---|
+| `Documento.astro` | Lo común a todas: cabeza, tema y letra |
+| `Libro.astro` y `libro.css` | El objeto: mesa, tapas, lomo, canto, uñas y medidas de la hoja |
+| `Capitulo.astro` y `composicion.css` | Portadilla, índice y cómo se compone el texto |
+| `libro.ts` | Contar páginas, ir de una a otra y volver a componer |
+| `hoja.ts`, `calco.ts` | La hoja que se dobla y la copia de una página |
+| `gesto.ts`, `mandos.ts`, `foco.ts` | El dedo y el ratón; el teclado y la rueda; el tabulador |
+| `adornos.ts` | Las notas de cada página |
+
+Las cuentas que no necesitan navegador están en `#aplicacion/lectura/`: `paginas.ts`, `rueda.ts` para los empujones y `sitio.ts` para la dirección. La curva del papel y sus juntas están en `#dominio/papel/pasar.ts` y `juntas.ts`. Los cortes de renglón los evita `integraciones/renglones.ts` con las reglas de `#dominio/texto/uniones.ts`.
+
+Los estilos van dentro del HTML. Sin JavaScript se lee, se navega y se imprime todo; los mandos que lo necesitan llevan `data-solo-js` y no aparecen. `libro.ts` avisa por el [canal de lectura](../adr/0015-dos-sentidos-de-lectura.md) cada vez que se llega a un apartado (`{ tipo: 'llegar', seccion: 'procesos#fork' }`).
+
+Las pruebas están en `pruebas/navegador/lectura.navegador.ts`. Construyen un capítulo y lo hojean en Chrome de 320 a 1920 px, con la letra al 200 %, sin JavaScript, con teclado, con el dedo y arrastrando la hoja.

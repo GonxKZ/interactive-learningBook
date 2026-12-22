@@ -16,6 +16,7 @@ import {
 } from '#dominio/instrumentos/ins-diagonal-contra-un-decisor/texto.ts';
 import { mismoDato } from '#dominio/laboratorios/nucleo/datos.ts';
 import { numeroEscrito } from '#dominio/texto/numeros.ts';
+import { Molde } from '../../laboratorio/Molde.tsx';
 import { registrarVista } from '../../laboratorio/vista.ts';
 import type { PropsDeVista } from '../../laboratorio/vista.ts';
 import { enLaRegla, MARCAS } from './regla.ts';
@@ -90,6 +91,19 @@ function Regla({ estado: { juicio, vistos } }: Pick<Props, 'estado'>) {
   );
 }
 
+/** Lo más largo que puede salir en un sitio. Lo ocupa siempre, y al cambiar de paso no se mueve lo de debajo. */
+function Sitio({ de }: { readonly de: readonly string[] }) {
+  return (
+    <span className="apilado__moldes" aria-hidden="true">
+      {de.map((texto) => (
+        <b key={texto}>
+          <Molde texto={texto} />
+        </b>
+      ))}
+    </span>
+  );
+}
+
 /** Lo que ha dicho y lo que ha pasado, uno al lado del otro, y el signo que los compara. */
 function Careo({ estado, pieza, relacion }: Pick<Props, 'estado' | 'pieza' | 'relacion'>) {
   const { juicio, vistos } = estado;
@@ -105,9 +119,12 @@ function Careo({ estado, pieza, relacion }: Pick<Props, 'estado' | 'pieza' | 're
     <div className="diagonal__careo">
       <p>
         El decisor dice{' '}
-        <b data-valor {...pieza('respuesta')}>
-          {dice}
-        </b>
+        <span className="apilado">
+          <b data-valor {...pieza('respuesta')}>
+            {dice}
+          </b>
+          <Sitio de={['todavía nada', 'no se para']} />
+        </span>
       </p>
       <svg
         viewBox="0 0 40 24"
@@ -123,9 +140,12 @@ function Careo({ estado, pieza, relacion }: Pick<Props, 'estado' | 'pieza' | 're
       </svg>
       <p>
         El programa{' '}
-        <b data-valor {...pieza('ejecucion')}>
-          {hace}
-        </b>
+        <span className="apilado">
+          <b data-valor {...pieza('ejecucion')}>
+            {hace}
+          </b>
+          <Sitio de={['sin ejecutar', `se para en ${tantosPasos(TOPE + 2)}`]} />
+        </span>
       </p>
       <p className="diagonal__veredicto" data-veredicto={vistos >= 3 ? veredicto : undefined}>
         El decisor{' '}
@@ -141,20 +161,29 @@ function Vista(props: Props) {
   const { estado, pieza, relacion } = props;
   return (
     <div className="diagonal">
-      <div className="diagonal__decisor">
-        <p>
-          El decisor{' '}
-          <b data-valor {...pieza('decisor')}>
-            {nombreDeDecisor(estado.decisor)}
-          </b>
-        </p>
-        {preguntaPorSiMisma(estado) && (
-          <div className="diagonal__hilo" aria-hidden="true">
-            <svg viewBox="0 0 24 64" preserveAspectRatio="none">
-              <path d="M3 63.4C26 62 28 1.6 2 0.6H-900" {...relacion('programa', 'decisor')} />
-            </svg>
-          </div>
-        )}
+      <div className="apilado">
+        <div className="diagonal__decisor">
+          <p>
+            El decisor{' '}
+            <b data-valor {...pieza('decisor')}>
+              {nombreDeDecisor(estado.decisor)}
+            </b>
+          </p>
+          {preguntaPorSiMisma(estado) && (
+            <div className="diagonal__hilo" aria-hidden="true">
+              <svg viewBox="0 0 24 64" preserveAspectRatio="none">
+                <path d="M3 63.4C26 62 28 1.6 2 0.6H-900" {...relacion('programa', 'decisor')} />
+              </svg>
+            </div>
+          )}
+        </div>
+        {/* El nombre más largo, con el sitio del hilo. */}
+        <div className="apilado__moldes diagonal__decisor" aria-hidden="true">
+          <p>
+            <Molde texto={`El decisor ${nombreDeDecisor({ tipo: 'siempre-no' })}`} />
+          </p>
+          <div className="diagonal__hilo" />
+        </div>
       </div>
       <Listado {...props} />
       <Regla {...props} />

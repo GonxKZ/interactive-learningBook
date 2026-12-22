@@ -2,6 +2,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
+import { altosDeLaHistoria, limitarElAlto } from '../laboratorio/alto.ts';
 import { servirMuestra } from '../laboratorio/sitio.ts';
 import type { Sitio } from '../laboratorio/sitio.ts';
 
@@ -124,5 +125,20 @@ for (const tema of ['light', 'dark'] as const) {
     await page.keyboard.press('End');
     const { violations } = await new AxeBuilder({ page }).include('main').analyze();
     expect(violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)])).toEqual([]);
+  });
+}
+
+// Los huecos que deja una página: un teléfono pequeño, uno normal y media página de un libro abierto a 1366 × 768.
+for (const [ancho, alto] of [
+  [320, 280],
+  [390, 555],
+  [520, 278],
+] as const) {
+  test(`en ${ancho} píxeles no pasa de ${alto} de alto ni cambia al avanzar`, async ({ page }) => {
+    const mesa = await abrir(page, 'mil-pasos', ancho);
+    await limitarElAlto(page, alto);
+    const altos = await altosDeLaHistoria(page, mesa);
+    expect(altos).toHaveLength(1);
+    expect(altos[0]).toBeLessThanOrEqual(alto + 1);
   });
 }

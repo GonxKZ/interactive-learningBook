@@ -1,0 +1,4 @@
+3172e8bb3177ae17313d6005fff964bad22819fa09b2222c8eca520aba276131  sin-ceros.elf
+encendido 1: pasos = 0x7ed4d57b, huella = 0xc25
+encendido 2: pasos = 0xd5e34f41, huella = 0x2b491044
+encendido 3: pasos = 0xa02f42c3, huella = 0x94b2b8fd

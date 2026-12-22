@@ -1,0 +1,14 @@
+{
+  "id": "sobrevivir-a-un-apagon/registro-con-suma",
+  "titulo": "Un registro que sabe hasta dónde llegó",
+  "archivos": ["registro.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Un corte en cada byte, un cambio en cada bit y dos apuntes después de un corte",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 registro.c -o registro && ./registro",
+      "espera": { "clase": "exito", "salida": { "contiene": "se cuelan 0" } }
+    }
+  ],
+  "determinista": true
+}

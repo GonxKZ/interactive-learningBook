@@ -1,0 +1,14 @@
+{
+  "id": "enteros/sin-tope",
+  "titulo": "Un entero que crece lo que haga falta",
+  "archivos": ["sin_tope.py"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar con Python",
+      "orden": "python3 sin_tope.py",
+      "espera": { "clase": "exito", "salida": { "contiene": "1267650600228229401496703205376" } }
+    }
+  ],
+  "determinista": true
+}

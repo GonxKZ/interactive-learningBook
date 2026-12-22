@@ -1,0 +1,29 @@
+{
+  "id": "procesos/coste-de-fork",
+  "huella": "0da2e6db8730c46c1429560f6b95f84061688778df097454aba06b04e1742de0",
+  "huellas": {
+    "manifiesto": "18667e7f55523d61b4883532783f5188a3e1e4736e8c9edc344137863bbbf88e",
+    "archivos": [
+      {
+        "nombre": "coste.c",
+        "huella": "a1b0f9577cb0b73f09df552997e19c3e677638d63eb4d24e39b22ceee8398dd0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:55:47.444Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 coste.c -o coste && ./coste",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   memoria    fork (ms)     spawn (ms)\n     0 MiB        0.110          0.273\n    64 MiB        2.680          0.157\n   256 MiB       10.474          0.288\n  1024 MiB       34.122          0.282\n",
+      "errores": ""
+    }
+  ]
+}

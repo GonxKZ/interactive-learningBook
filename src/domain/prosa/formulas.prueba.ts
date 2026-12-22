@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { celda, dato, rotulo, titulo } from './_pruebas/documentos.ts';
+import { celda, dato, elemento, presenta, rotulo, titulo } from './_pruebas/documentos.ts';
 import { fragmentosDe, hallazgosDe } from './_pruebas/revision.ts';
 import {
   anunciarElCapitulo,
   atribucionVaga,
   cubrirse,
+  excusarseEnLasFuentes,
   fraseDeAsistente,
   inflarImportancia,
-  marcadorDeRelleno,
+  restos,
   resumen,
   retosYFuturo,
 } from './formulas.ts';
@@ -226,15 +227,12 @@ describe('frases de asistente', () => {
       ['¡Manos a la obra!', '¡Manos a la obra'],
       ['Como su nombre indica, apunta.', 'Como su nombre indica'],
       ['¿Te has preguntado alguna vez por qué?', '¿Te has preguntado'],
-      ['Según la información disponible, no.', 'Según la información disponible'],
       ['Hasta mi última actualización, no.', 'Hasta mi última actualización'],
+      ['Como modelo de lenguaje, no puedo ejecutarlo.', 'Como modelo de lenguaje'],
+      ['Como un modelo de lenguaje grande, mis datos acaban ahí.', 'Como un modelo de lenguaje grande'],
+      ['Como inteligencia artificial, no tengo opinión.', 'Como inteligencia artificial'],
       ['No dispongo de información sobre eso.', 'No dispongo de información'],
       ['No aparece en los resultados de búsqueda.', 'en los resultados de búsqueda'],
-      [
-        'La información disponible sobre su diseño es limitada.',
-        'La información disponible sobre su diseño es limitada',
-      ],
-      ['Sus detalles no están ampliamente documentados.', 'no están ampliamente documentados'],
       ['Veamos un ejemplo.', 'Veamos'],
     ]);
   });
@@ -246,6 +244,38 @@ describe('frases de asistente', () => {
       'Aquí tienes los dos archivos.',
       'Si tienes un puntero, tienes una dirección.',
       'El nombre indica el tipo.',
+      'Cuando nos veamos obligados a parar, para.',
+      'Como modelo de lenguaje, GPT-2 predice la palabra siguiente.',
+    ]);
+  });
+});
+
+describe('excusarse en las fuentes', () => {
+  it('detecta las excusas de quien no ha buscado', () => {
+    detecta(excusarseEnLasFuentes, [
+      ['La información disponible no permite establecer la fecha.', 'La información disponible no permite'],
+      [
+        'La información disponible sobre su diseño es limitada.',
+        'La información disponible sobre su diseño es limitada',
+      ],
+      ['Sus detalles no están ampliamente documentados.', 'no están ampliamente documentados'],
+      ['Los detalles son escasos.', 'Los detalles son escasos'],
+      ['Hay pocos datos sobre su origen.', 'Hay pocos datos sobre'],
+      ['Se sabe poco sobre el primer prototipo.', 'Se sabe poco sobre'],
+      ['Según la información disponible, no.', 'Según la información disponible'],
+      ['No se ha podido determinar quién lo escribió.', 'No se ha podido determinar'],
+    ]);
+  });
+
+  it('no confunde lo que una norma no documenta ni los datos de un programa', () => {
+    calla(excusarseEnLasFuentes, [
+      'Este comportamiento no está documentado en la norma.',
+      'No está bien documentado: el manual de Intel dedica una línea y no dice qué pasa.',
+      'Los detalles están en el apéndice.',
+      'Hay pocos datos en la caché.',
+      'La memoria disponible no permite cargarlo.',
+      'El autor buscó la fecha en sus notas y no la encontró.',
+      'Si no se ha podido determinar el tipo, el compilador avisa.',
     ]);
   });
 });
@@ -255,6 +285,9 @@ describe('atribución vaga', () => {
     detecta(atribucionVaga, [
       ['Muchos expertos lo consideran el mejor.', 'Muchos expertos'],
       ['Algunos autores lo niegan.', 'Algunos autores'],
+      ['Ciertos especialistas en bases de datos todavía creen que sobra.', 'Ciertos especialistas'],
+      ['La idea fue criticada por numerosos autores.', 'numerosos autores'],
+      ['Así lo ven, según diversos estudios, los usuarios.', 'diversos estudios'],
       ['Diversos estudios lo confirman.', 'Diversos estudios'],
       ['Es bien sabido que C es rápido.', 'Es bien sabido'],
       ['Está ampliamente reconocido.', 'Está ampliamente reconocido'],
@@ -270,6 +303,19 @@ describe('atribución vaga', () => {
     ]);
   });
 
+  it('calla cuando nadie opina: la gente hace algo, se equivoca o es a quien se habla', () => {
+    calla(atribucionVaga, [
+      'Algo que incluso algunos expertos en software empotrado entienden mal.',
+      'Ese dato condujo a ciertos investigadores, bien preparados, a repetirlo.',
+      'Corrige errores en que cayeron algunos autores. Dicen que son tres.',
+      'Muchos autores llaman a ese trozo registro de activación.',
+      'Muchos trabajos de laboratorio se quedan sin publicar.',
+      'Sabe que hay quien piensa «Don’t Mess with the BLAS», y lo respeta.',
+      'Hay quien dice que «sobra».',
+    ]);
+    expect(fragmentosDe(atribucionVaga, 'Hay quien dice que sobra «eso».')).toEqual(['Hay quien dice']);
+  });
+
   it('calla cuando la frase da los nombres', () => {
     calla(atribucionVaga, [
       'Algunos autores, como Knuth y Wirth, lo prefieren.',
@@ -280,24 +326,59 @@ describe('atribución vaga', () => {
   });
 });
 
-describe('marcador de relleno', () => {
+describe('restos', () => {
   it('detecta lo que se dejó por escribir', () => {
-    detecta(marcadorDeRelleno, [
+    detecta(restos, [
       ['La fecha es TODO.', 'TODO'],
       ['FIXME: falta la cita.', 'FIXME'],
       ['Nació en \\[fecha\\].', '[fecha]'],
       ['Escribe aquí \\[insertar ejemplo con código\\].', '[insertar ejemplo con código]'],
       ['Lorem ipsum dolor.', 'Lorem ipsum'],
       ['El valor es XXX bytes.', 'XXX'],
+      ['Se publicó el 2025-XX-XX.', '2025-XX-XX'],
+      ['Nació en \\[describe aquí el lugar\\].', '[describe aquí el lugar]'],
+      ['Fuente: INSERT_SOURCE_URL.', 'INSERT_SOURCE_URL'],
+      ['Arranca así. contentReference\\[oaicite:1\\]{index=1}', 'contentReference[oaicite:1]{index=1}'],
+      ['Lo dice el manual.turn0search0', 'turn0search0'],
+      ['Lo dice el manual 【4†source】.', '【4†source】'],
+      ['Lo dice el manual \\[cite: 12\\].', '[cite: 12]'],
+      ['Se lanzó en 1991 \\[cita requerida\\].', '[cita requerida]'],
+      ['Lo leí en https://ejemplo.org/a?utm_source=chatgpt.com y es así.', 'utm_source=chatgpt.com'],
     ]);
   });
 
-  it('no confunde la palabra «todo» ni los corchetes de una notación', () => {
-    calla(marcadorDeRelleno, [
-      'Todo está en orden.',
-      'Lo pierde todo.',
-      'El elemento a\\[0\\] es el primero.',
+  it('señala la frase que se corta a la mitad al final de un párrafo', () => {
+    const hallazgos = hallazgosDe(
+      restos,
+      'Primero copia los datos. Después el planificador elige el proceso que',
+    );
+    expect(hallazgos.map(({ fragmento, mensaje }) => [fragmento, mensaje])).toEqual([
+      ['Después el planificador elige el proceso que', 'El párrafo se corta sin terminar la frase.'],
     ]);
+  });
+
+  it('no toma por cortado lo que acaba en código, en una sigla, con dos puntos o fuera del texto corrido', () => {
+    calla(restos, [
+      'Una frase completa que termina bien.',
+      'La lista tiene tres cosas sueltas:',
+      'Mira bien lo que imprime al final `printf`',
+      'Lo explica con detalle el manual de GNU',
+      'Ver la guía',
+      'La marca `utm_source=chatgpt.com` delata a quien no abrió el enlace.',
+    ]);
+    expect(
+      hallazgosDe(
+        restos,
+        elemento('una cosa sin punto que sigue y sigue'),
+        dato('una glosa que no lleva punto final'),
+        presenta('El programa fuente puede aparecer en código de tres direcciones como'),
+        presenta('Citando de su artículo,'),
+      ),
+    ).toEqual([]);
+  });
+
+  it('no confunde la palabra «todo» ni los corchetes de una notación', () => {
+    calla(restos, ['Todo está en orden.', 'Lo pierde todo.', 'El elemento a\\[0\\] es el primero.']);
   });
 });
 
@@ -327,7 +408,7 @@ describe('las fórmulas se buscan en todo lo que se lee', () => {
 
 describe('fórmulas partidas en varias líneas', () => {
   it('se reconocen aunque el archivo corte la línea', () => {
-    expect(fragmentosDe(marcadorDeRelleno, 'Aquí va lorem\nipsum.')).toEqual(['lorem ipsum']);
+    expect(fragmentosDe(restos, 'Aquí va lorem\nipsum.')).toEqual(['lorem ipsum']);
     expect(hallazgosDe(atribucionVaga, 'Algunos expertos, entre\nellos Knuth, lo prefieren.')).toEqual([]);
   });
 });

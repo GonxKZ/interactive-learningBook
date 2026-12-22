@@ -1,0 +1,32 @@
+{
+  "id": "llamadas-y-pila/argumentos-variables",
+  "titulo": "Llamar a una función que no sabe cuántos argumentos le llegan",
+  "archivos": [
+    "media.c"
+  ],
+  "pasos": [
+    {
+      "id": "quien-llama",
+      "titulo": "Quien llama",
+      "orden": "gcc -std=c23 -O2 -fcf-protection=none -fno-stack-protector -c media.c -o media.o && llvm-objdump -d --no-show-raw-insn --disassemble-symbols=usa media.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "movl\t$0x3, %eax"
+        }
+      }
+    },
+    {
+      "id": "la-llamada",
+      "titulo": "El principio de la función",
+      "orden": "llvm-objdump -d --no-show-raw-insn --disassemble-symbols=media media.o | head -18",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "testb"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

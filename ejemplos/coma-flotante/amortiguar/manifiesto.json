@@ -1,0 +1,19 @@
+{
+  "id": "coma-flotante/amortiguar",
+  "titulo": "Un número que pierde una décima parte en cada paso",
+  "archivos": ["amortiguar.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 amortiguar.c -o amortiguar && ./amortiguar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en el paso 7050 deja de bajar y vale 2.47033e-323"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

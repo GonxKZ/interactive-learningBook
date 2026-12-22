@@ -1,0 +1,70 @@
+{
+  "id": "errores-de-memoria/lejos",
+  "huella": "d1ce019483b0c3a0570c32201d554530935addc2b41300953337e61379cf06e9",
+  "huellas": {
+    "manifiesto": "1a229f17240933f3d3321dfebb3c29194f71b1768843f3f8207e33800f263d69",
+    "archivos": [
+      {
+        "nombre": "lejos.c",
+        "huella": "2cd1774bd7785c33c21ae6d2ddf728bd2902ed4153d755d5f22095084ca1ffeb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:33:53.618Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gdb": "GNU gdb (Ubuntu 17.1-2ubuntu1) 17.1",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "veintidos",
+      "orden": "gcc -std=c23 -Wall -g lejos.c -o lejos && ./lejos \"Rey de los Siete Mares\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tu saldo: 1000 monedas\n",
+      "errores": ""
+    },
+    {
+      "id": "veinticinco",
+      "orden": "./lejos \"Reinas de los Siete Mares\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tu saldo: a del reino.\n",
+      "errores": ""
+    },
+    {
+      "id": "vigilar-saldo",
+      "orden": "gdb -q -batch -ex 'set debuginfod enabled off' -ex 'break lejos.c:10' -ex run -ex 'watch *(char(*)[13])saldo' -ex continue --args ./lejos \"Reinas de los Siete Mares\" 2>&1 | grep -E '^(Old|New) value|lejos.c:'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Breakpoint 1, main (argc=2, argv=‹A›) at lejos.c:10\nOld value = \"1000 monedas\"\nNew value = \"a delmonedas\"\n‹B› in main (argc=2, argv=‹A›) at lejos.c:14\n",
+      "errores": ""
+    },
+    {
+      "id": "vigilar-cabecera",
+      "orden": "gdb -q -batch -ex 'set debuginfod enabled off' -ex 'break lejos.c:10' -ex run -ex 'watch *(unsigned long *)(lema - 8)' -ex continue -ex backtrace --args ./lejos \"Reinas de los Siete Mares\" 2>&1 | grep -E '^(Old|New) value|lejos.c:'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Breakpoint 1, main (argc=2, argv=‹A›) at lejos.c:10\nOld value = 33\nNew value = 115\n#1  ‹B› in main (argc=2, argv=‹A›) at lejos.c:10\n",
+      "errores": ""
+    },
+    {
+      "id": "con-detector",
+      "orden": "gcc -std=c23 -g -fsanitize=address lejos.c -o vigilado && ./vigilado \"Reinas de los Siete Mares\" 2>&1 | grep -E 'ERROR|of size|byte region|lejos.c' >&2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "==‹pid›==ERROR: AddressSanitizer: heap-buffer-overflow on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x848›\nWRITE of size 26 at ‹A› thread T0\n    #1 ‹D› in main lejos.c:10\n‹A› is located 0 bytes after 24-byte region [‹A-0x18›,‹A›)\n    #1 ‹D-0x75› in main lejos.c:6\nSUMMARY: AddressSanitizer: heap-buffer-overflow lejos.c:10 in main\n"
+    },
+    {
+      "id": "analizador",
+      "orden": "gcc -std=c23 -Wall -Wextra -fanalyzer -c lejos.c -o analizado.o 2>&1 | grep -o 'Wanalyzer-[a-z-]*' | sort -u; true",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Wanalyzer-possible-null-argument\n",
+      "errores": ""
+    }
+  ]
+}

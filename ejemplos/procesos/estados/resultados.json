@@ -1,0 +1,29 @@
+{
+  "id": "procesos/estados",
+  "huella": "b5ef7d2ec7ad1b3c6caa37ea1813c27b1e3a2de9473f17e792460cfe1990a3e3",
+  "huellas": {
+    "manifiesto": "6b1f4f7e21e2aa143c1b71a2520caac2c58027d97d5fa830d0017ed1a8be05df",
+    "archivos": [
+      {
+        "nombre": "estados.c",
+        "huella": "a7aa0ec8a5bc04e44a45712952dbbe7227358e18a9a21efa8c816603a9f6a94c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:51:28.862Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra estados.c -o estados && taskset -c 0 ./estados",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gira               State:\tR (running)\ngira también      State:\tR (running)\nduerme             State:\tS (sleeping)\nha acabado         State:\tZ (zombie)\n",
+      "errores": ""
+    }
+  ]
+}

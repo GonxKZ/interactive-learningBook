@@ -1,0 +1,29 @@
+{
+  "id": "sobrevivir-a-un-apagon/lo-que-cuesta-fsync",
+  "huella": "6306bfa43f7f09eb34bff030ee36d1abc21b485847264b33e43ca9735a2182c2",
+  "huellas": {
+    "manifiesto": "ecfe6c159d5a2c80e4bfa2291036de1e0041f7061247ee88451432280ab5d476",
+    "archivos": [
+      {
+        "nombre": "guardar.c",
+        "huella": "f18e347f7737952837bfa64d3fd32a222adb81c6a948e73e6d6c60135a5d6078"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:48:06.023Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -Wno-unused-result -O2 guardar.c -o guardar && stat -f -c 'en un %T' . && for i in 1 2 3; do ./guardar; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en un ext2/ext3\nsin fsync:                 3.4 µs por línea\nfsync cada   1 líneas:  2727.2 µs por línea\nfsync cada  10 líneas:   305.0 µs por línea\nfsync cada 100 líneas:    40.0 µs por línea\nsin fsync:                 3.7 µs por línea\nfsync cada   1 líneas:  2699.8 µs por línea\nfsync cada  10 líneas:   254.8 µs por línea\nfsync cada 100 líneas:    34.5 µs por línea\nsin fsync:                 3.5 µs por línea\nfsync cada   1 líneas:  2989.9 µs por línea\nfsync cada  10 líneas:   295.0 µs por línea\nfsync cada 100 líneas:    29.0 µs por línea\n",
+      "errores": ""
+    }
+  ]
+}

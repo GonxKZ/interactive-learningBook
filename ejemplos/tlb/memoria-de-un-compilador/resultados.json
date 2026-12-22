@@ -1,0 +1,28 @@
+{
+  "id": "tlb/memoria-de-un-compilador",
+  "huella": "e625cc8d48bd11c5731d1fce7b6d7dc6723211fb79f10d153b0850e11e7d465c",
+  "huellas": {
+    "manifiesto": "41446ca4dd8e6f7a9ef25fba4e7135c390b17c1c3084c8525f750944c84f4817",
+    "archivos": [
+      {
+        "nombre": "hola.c",
+        "huella": "9813807b29c6388506331d8930a754b3692cb514ee9f981c27763ddbb6f35e5a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:17:23.785Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "/usr/bin/time -f \"GCC ha llegado a ocupar %M KiB\" gcc -O2 hola.c -o hola && ./hola",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola\n",
+      "errores": "GCC ha llegado a ocupar 24352 KiB\n"
+    }
+  ]
+}

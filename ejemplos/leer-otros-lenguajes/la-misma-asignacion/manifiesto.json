@@ -1,0 +1,38 @@
+{
+  "id": "leer-otros-lenguajes/la-misma-asignacion",
+  "titulo": "Dos partículas o una con dos nombres",
+  "archivos": ["copia.c", "copia.cpp", "Copia.java", "copia.py", "copia.rs"],
+  "pasos": [
+    {
+      "id": "c",
+      "titulo": "En C",
+      "orden": "gcc -std=c23 -Wall -Wextra copia.c -o copia && ./copia",
+      "espera": {"clase": "exito", "salida": {"contiene": "p.x = 0, otra.x = 100"}}
+    },
+    {
+      "id": "cpp",
+      "titulo": "En C++",
+      "orden": "g++ -std=c++23 -Wall -Wextra copia.cpp -o copia && ./copia",
+      "espera": {"clase": "exito", "salida": {"contiene": "p.x = 0, otra.x = 100"}}
+    },
+    {
+      "id": "java",
+      "titulo": "En Java",
+      "orden": "javac Copia.java && java Copia",
+      "espera": {"clase": "exito", "salida": {"contiene": "p.x = 100, otra.x = 100"}}
+    },
+    {
+      "id": "python",
+      "titulo": "En Python",
+      "orden": "python3 copia.py",
+      "espera": {"clase": "exito", "salida": {"contiene": "p.x = 100, otra.x = 100"}}
+    },
+    {
+      "id": "rust",
+      "titulo": "En Rust",
+      "orden": "rustc --edition 2024 copia.rs",
+      "espera": {"clase": "no-compila", "diagnostico": "error[E0382]"}
+    }
+  ],
+  "determinista": true
+}

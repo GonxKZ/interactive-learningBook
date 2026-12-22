@@ -1,0 +1,30 @@
+{
+  "id": "arenas-pools-y-slabs/par-que-desaparece",
+  "huella": "a90ffb03ddaa8678d76a8e64b9deb33cafbcceb1664b3b1722a758aa68bac61d",
+  "huellas": {
+    "manifiesto": "aefe4b95bc904324b9bb3d216644c841ea35e1a9ff61367fb3107774ecf2c14e",
+    "archivos": [
+      {
+        "nombre": "par.c",
+        "huella": "985bd26d20a8984dd26eceebdfadb02297f5dbae6cd74313e4b118fda82be5c4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:12:59.606Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -O2 -c par.c && objdump -d -M intel --no-show-raw-insn par.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\npar.o:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n0000000000000000 <con_malloc>:\n   0:\tendbr64\n   4:\tret\n   5:\tdata16 cs nop WORD PTR [rax+rax*1+0x0]\n\n0000000000000010 <con_pool>:\n  10:\tendbr64\n  14:\tsub    rsp,0x8\n  18:\tcall   1d <con_pool+0xd>\n  1d:\ttest   rax,rax\n  20:\tje     48 <con_pool+0x38>\n  22:\tmovdqa xmm0,XMMWORD PTR [rip+0x0]        # 2a <con_pool+0x1a>\n  2a:\tmov    rdi,rax\n  2d:\tmovups XMMWORD PTR [rax],xmm0\n  30:\tmovups XMMWORD PTR [rax+0x10],xmm0\n  34:\tmovups XMMWORD PTR [rax+0x20],xmm0\n  38:\tmovups XMMWORD PTR [rax+0x30],xmm0\n  3c:\tadd    rsp,0x8\n  40:\tjmp    45 <con_pool+0x35>\n  45:\tnop    DWORD PTR [rax]\n  48:\tadd    rsp,0x8\n  4c:\tret\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "pedir-y-devolver-memoria/salidas",
+  "huella": "0fbcd10ce9ad264344b78eda758703edafd03396b33c88623c1ab661c169705c",
+  "huellas": {
+    "manifiesto": "d8f74e23867af614e897c0dd6801c5d4746ea21c7c11c1c63851220b254a644e",
+    "archivos": [
+      {
+        "nombre": "pedir.h",
+        "huella": "bb43e33bc9cf466978d938475a2ab740073457df7a22f9afc9d57c47e80e96e1"
+      },
+      {
+        "nombre": "caja.h",
+        "huella": "446486c8c8e966ce89a8c1a2fdfd0c0b908c632f756798d682727c472a047bf6"
+      },
+      {
+        "nombre": "con-fuga.c",
+        "huella": "9705f6adfc586b9c9e3c2e9ff5f8cc4a792ef8ad6f6f7a95b5dd3676bd0a3e23"
+      },
+      {
+        "nombre": "con-goto.c",
+        "huella": "f65ec168bfe6bcd3a7f98878b58b99cba6054083f0891f42fc7f200481757fdd"
+      },
+      {
+        "nombre": "probar.c",
+        "huella": "5320f9e0feccf9134e817eeb0aaa4b988b916467680eb2cd0a997da575e003f6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:57:50.564Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "con-fuga",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -fsanitize=address con-fuga.c probar.c -o con-fuga && ./con-fuga",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "\n=================================================================\n==‹pid›==ERROR: LeakSanitizer: detected memory leaks\n\nDirect leak of 400 byte(s) in 1 object(s) allocated from:\n    #0 ‹A› in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:67\n    #1 ‹B› in pedir probar.c:11\n    #2 ‹B-0x19d› in crear con-fuga.c:12\n    #3 ‹B+0x31› in main probar.c:19\n    #4 ‹C› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #5 ‹C+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #6 ‹B-0x2cc› in _start (con-fuga+0x1184) (BuildId: 9b56ae178f25ac17c27798b9344181316ceac350)\n\nDirect leak of 400 byte(s) in 1 object(s) allocated from:\n    #0 ‹A› in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:67\n    #1 ‹B› in pedir probar.c:11\n    #2 ‹B-0x160› in crear con-fuga.c:13\n    #3 ‹B+0x31› in main probar.c:19\n    #4 ‹C› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #5 ‹C+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #6 ‹B-0x2cc› in _start (con-fuga+0x1184) (BuildId: 9b56ae178f25ac17c27798b9344181316ceac350)\n\nSUMMARY: AddressSanitizer: 800 byte(s) leaked in 2 allocation(s).\n"
+    },
+    {
+      "id": "con-goto",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -fsanitize=address con-goto.c probar.c -o con-goto && ./con-goto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "si falla la 1: nulo\nsi falla la 2: nulo\nsi falla la 3: nulo\nsi falla la 4: hay caja\n",
+      "errores": ""
+    }
+  ]
+}

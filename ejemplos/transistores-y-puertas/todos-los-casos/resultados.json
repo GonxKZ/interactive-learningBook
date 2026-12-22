@@ -1,0 +1,29 @@
+{
+  "id": "transistores-y-puertas/todos-los-casos",
+  "huella": "3a07422bc02b969ac5f5ef187156930874592169302cdb02728e2cb89b2c420e",
+  "huellas": {
+    "manifiesto": "59d438e913e93e59a273b348b123de87170dd535111f17bf75821f244a62d24c",
+    "archivos": [
+      {
+        "nombre": "casos.c",
+        "huella": "7015da386f18f2ddda5a23926444b0d24e19407de47c73c3aee0c5694dd63885"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:23:18.789Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra casos.c -o casos && ./casos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " a b | NO (a Y b) | (NO a) O (NO b)\n 0 0 |      1     |       1\n 0 1 |      1     |       1\n 1 0 |      1     |       1\n 1 1 |      0     |       0\ncasos en los que no coinciden: 0\n",
+      "errores": ""
+    }
+  ]
+}

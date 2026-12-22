@@ -1,0 +1,14 @@
+{
+  "id": "sobrevivir-a-un-apagon/un-bit",
+  "titulo": "Un bit cambiado en el disco",
+  "archivos": ["estropear.sh"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cambiar un bit del contenido y revisar el disco",
+      "orden": "bash estropear.sh",
+      "espera": { "clase": "exito", "salida": { "contiene": "e2fsck termina con 0" } }
+    }
+  ],
+  "determinista": true
+}

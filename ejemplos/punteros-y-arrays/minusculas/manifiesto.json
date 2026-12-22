@@ -1,0 +1,14 @@
+{
+  "id": "punteros-y-arrays/minusculas",
+  "titulo": "Tres maneras de pasar un texto a minúsculas",
+  "archivos": ["minusculas.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra minusculas.c -o minusculas && ./minusculas",
+      "espera": { "clase": "exito", "salida": { "contiene": "100020001 bytes" } }
+    }
+  ],
+  "determinista": true
+}

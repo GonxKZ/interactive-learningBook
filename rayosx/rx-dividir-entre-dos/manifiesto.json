@@ -1,0 +1,56 @@
+{
+  "id": "rx-dividir-entre-dos",
+  "titulo": "Dividir entre dos y desplazar un lugar, en tres procesadores",
+  "archivo": "mitades.c",
+  "capas": [
+    { "id": "ir-o2", "genera": "llvm-ir", "compilador": "clang", "opciones": "-std=c23 -O2" },
+    { "id": "x86-o2", "genera": "ensamblador", "compilador": "clang", "opciones": "-std=c23 -O2" },
+    {
+      "id": "arm-o2",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "aarch64",
+      "opciones": "-std=c23 -O2"
+    },
+    {
+      "id": "riscv-o2",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "riscv64",
+      "opciones": "-std=c23 -O2"
+    },
+    { "id": "bytes-o2", "genera": "codigo-maquina", "compilador": "clang", "opciones": "-std=c23 -O2" }
+  ],
+  "notas": [
+    {
+      "capa": "ir-o2",
+      "de": "x / 2",
+      "contiene": "sdiv",
+      "texto": "División con signo. Aquí todavía es una división; se convierte en desplazamientos al bajar a cada procesador."
+    },
+    {
+      "capa": "ir-o2",
+      "de": "x >> 1",
+      "contiene": "ashr",
+      "texto": "Desplazamiento aritmético a la derecha: por la izquierda entran copias del bit de signo."
+    },
+    {
+      "capa": "x86-o2",
+      "de": "x / 2",
+      "contiene": "31",
+      "texto": "Trae el bit de signo al último lugar. Queda un 1 si `x` es negativo y un 0 si no lo es."
+    },
+    {
+      "capa": "arm-o2",
+      "de": "x / 2",
+      "contiene": "31",
+      "texto": "En una sola instrucción trae el bit de signo al último lugar y se lo suma a `x`."
+    },
+    {
+      "capa": "riscv-o2",
+      "de": "x / 2",
+      "contiene": "31",
+      "texto": "El mismo paso que en x86-64. La `w` del final dice que se trabaja con los 32 bits bajos del registro."
+    }
+  ]
+}

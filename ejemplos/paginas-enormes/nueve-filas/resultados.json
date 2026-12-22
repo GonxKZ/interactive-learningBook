@@ -1,0 +1,29 @@
+{
+  "id": "paginas-enormes/nueve-filas",
+  "huella": "3bab4548db2c3be88a89ab06e443071271e9af2b6c98f38444d08bbba57fb9a0",
+  "huellas": {
+    "manifiesto": "ad011d27206a2408f7956b264776f26e805e5803d3b7283c5f6482101e5178a5",
+    "archivos": [
+      {
+        "nombre": "columnas.c",
+        "huella": "29e3bed2bc6d5b61c64333bae2d79893b28b413124a324cc117a3cb49395df13"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:07:51.925Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -O2 -Wall -Wextra columnas.c -o columnas && taskset -c 2 ./columnas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "16384 números por fila (131072 bytes)\n filas   4 KiB   2 MiB\n     4    0.76    0.76 ns\n     8    0.76    0.99 ns\n     9    0.77   14.08 ns\n    12    0.86   24.90 ns\n    16    1.30   34.04 ns\n    32    2.99   61.25 ns\n    64    4.28   63.39 ns\n16392 números por fila (131136 bytes)\n filas   4 KiB   2 MiB\n     4    0.76    0.77 ns\n     8    0.76    0.77 ns\n     9    0.77    0.78 ns\n    12    0.76    0.79 ns\n    16    0.76    0.79 ns\n    32    0.76    0.76 ns\n    64    0.76    0.77 ns\n",
+      "errores": ""
+    }
+  ]
+}

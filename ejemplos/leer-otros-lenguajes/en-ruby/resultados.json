@@ -1,0 +1,28 @@
+{
+  "id": "leer-otros-lenguajes/en-ruby",
+  "huella": "622ed8b978f9bd26396d71648339bbfd178d571b96400ace020f5194e48dc25c",
+  "huellas": {
+    "manifiesto": "e1baa7943a4b1b57ca67d6dad551b607b6eac4a79088c3a781daadbc1e9d68c2",
+    "archivos": [
+      {
+        "nombre": "particula.rb",
+        "huella": "92ff88371cb981d77af0e64c4cee84fb4c64b11edf57bbb4d73b26341ad76343"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:54:06.559Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "ruby particula.rb",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paso 1: x = 3\npaso 2: x = 6\npaso 3: x = 9\n",
+      "errores": ""
+    }
+  ]
+}

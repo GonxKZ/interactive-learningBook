@@ -1,0 +1,49 @@
+{
+  "id": "rx-uso-tras-liberar-lee-otro-dueno",
+  "titulo": "La lectura buena y la mala son la misma instrucción",
+  "archivo": "nota.c",
+  "capas": [
+    { "id": "x86-o0", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c23 -O0" },
+    { "id": "ir-o2", "genera": "llvm-ir", "compilador": "clang", "opciones": "-std=c23 -O2" },
+    { "id": "x86-o2", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c23 -O2" }
+  ],
+  "explicadas": [
+    {
+      "id": "norma",
+      "explica": "semantica",
+      "variante": "C23, vida de los objetos y `free`",
+      "categoria": "norma",
+      "cita": { "recurso": "04-especificacion-2024-wg14-c23-n3220", "lugar": "§6.2.4, párr. 2, y §7.24.3.3, párr. 2" },
+      "lineas": [
+        {
+          "texto": "`free` acaba con el objeto. Desde esta línea, el valor guardado en `nota` ya no sirve para nada, aunque `nota` siga teniéndolo.",
+          "en": "free(nota);"
+        },
+        {
+          "texto": "Usar aquí `nota` es comportamiento indefinido. La norma no dice que se lea lo que haya en esa dirección ni que el programa falle.",
+          "en": "puts(nota);\n    free(clave);"
+        }
+      ]
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86-o0",
+      "de": "puts(nota);\n    free(nota);",
+      "contiene": "puts",
+      "texto": "La primera lectura. Se carga la dirección guardada en `nota` y se llama a `puts`."
+    },
+    {
+      "capa": "x86-o0",
+      "de": "puts(nota);\n    free(clave);",
+      "contiene": "puts",
+      "texto": "La segunda, con las mismas tres instrucciones. Ninguna mira si el bloque sigue siendo de `nota`, porque el procesador solo ve una dirección."
+    },
+    {
+      "capa": "x86-o2",
+      "de": "puts(nota);\n    free(clave);",
+      "contiene": "puts",
+      "texto": "Con `-O2` han desaparecido el segundo `malloc` y la copia de «abracadabra», porque nadie lee `clave`. El puntero viejo lee entonces los bytes que `free` escribió en el bloque."
+    }
+  ]
+}

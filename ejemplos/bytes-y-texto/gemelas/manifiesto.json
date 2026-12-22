@@ -1,0 +1,32 @@
+{
+  "id": "bytes-y-texto/gemelas",
+  "titulo": "Dos struct con los mismos miembros y distintos bytes",
+  "archivos": [
+    "gemelas.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra gemelas.c -o gemelas && ./gemelas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "¿los mismos miembros? sí\n¿los mismos bytes? no"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang y -O2",
+      "orden": "clang -std=c23 -O2 -Wall -Wextra gemelas.c -o gemelas && ./gemelas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "¿los mismos miembros? sí\n¿los mismos bytes? no"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,29 @@
+{
+  "id": "leer-otros-lenguajes/anotaciones",
+  "huella": "080d37ea7380a4dbe240ae4819f9c0c161d3cb66861de1fb03cf948131dee7be",
+  "huellas": {
+    "manifiesto": "a95e18e0ee9014fb8519884925ebfe47fd78c73440e0601f10207fbd0df717c6",
+    "archivos": [
+      {
+        "nombre": "anotada.py",
+        "huella": "dd1d7a8c03d894dd5858f3826720df2a0222a03783b9574d60df2a42c919cdbc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:33:46.191Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 anotada.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x = 03\n",
+      "errores": ""
+    }
+  ]
+}

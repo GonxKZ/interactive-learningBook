@@ -1,0 +1,37 @@
+{
+  "id": "procesos/linea-perdida",
+  "huella": "1f329524c3dee21ff5ae5d85a36798f168c2ea8145251fb33cd4a5039db98c26",
+  "huellas": {
+    "manifiesto": "6ad545e108d193e6b6f028da0cf3d1f51db51768fabfc9d638287709973bbe36",
+    "archivos": [
+      {
+        "nombre": "perdida.c",
+        "huella": "88da7e229a4db365ae13b1abd0137cb7fc2e275c051ab8297050bc8a1f89aa5d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:55:38.574Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "terminal",
+      "orden": "gcc -std=gnu23 -Wall -Wextra perdida.c -o perdida && script -qec ./perdida /dev/null | tr -d '\\r'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "voy a llamar a date\nesto lo dice date\n",
+      "errores": ""
+    },
+    {
+      "id": "tuberia",
+      "orden": "./perdida | cat",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "esto lo dice date\n",
+      "errores": ""
+    }
+  ]
+}

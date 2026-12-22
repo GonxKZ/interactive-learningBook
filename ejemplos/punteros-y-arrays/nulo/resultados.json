@@ -1,0 +1,50 @@
+{
+  "id": "punteros-y-arrays/nulo",
+  "huella": "87c87275939b943932047e6ecc5fa6465219b41d50d28c517c589d51b546d4af",
+  "huellas": {
+    "manifiesto": "b6a8f0d263653dad5f82bda494c983732b65b3485cc81ff4e48391669fcbcd3d",
+    "archivos": [
+      {
+        "nombre": "nulo.c",
+        "huella": "2221bf1e1176e8ee96e2e42fbf9219219fb714fa809187a32101a8fbdcd78024"
+      },
+      {
+        "nombre": "tarde.c",
+        "huella": "52d68c8316ae3c3a15185e727d904e82261075109467c6a3b96ea0aa754ce7b9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:52:51.709Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "orden": "gcc -std=c23 -O0 nulo.c -o nulo && ./nulo",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": "p == nullptr: 1\n"
+    },
+    {
+      "id": "optimizado",
+      "orden": "gcc -std=c23 -O2 nulo.c -o nulo && ./nulo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "p == nullptr: 1\nsigo aqui\n"
+    },
+    {
+      "id": "tarde",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fcf-protection=none -c tarde.c && objdump -d -M intel --no-show-raw-insn --no-addresses tarde.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\ntarde.o:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n<velocidad>:\n\tmov    eax,DWORD PTR [rdi+0x4]\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

@@ -386,6 +386,20 @@ describe('los saltos con el destino en un registro', () => {
     expect(muchos.destinos).toHaveLength(64);
   });
 
+  it('una llamada por registro apila la vuelta y además apuesta por su último destino', () => {
+    const predictor = con('dos-bits', { pila: 1 });
+    const PUNTERO: Sitio = { pc: 0x1060, clase: 'llamada-indirecta', texto: 'jalr a0' };
+    const antes = llamar(predictor, empezar(predictor), 0x1008);
+    const primera = apostar(predictor, antes, PUNTERO, 0x1100);
+    expect(primera).toMatchObject({ tomado: true, destino: null, quien: 'nadie' });
+    const { recuerdos } = aprender(predictor, antes, PUNTERO, saltoDe(true, 0x1100), primera);
+    expect(recuerdos.pila).toEqual([0x1064]);
+    expect(apostar(predictor, recuerdos, PUNTERO, 0x1200)).toMatchObject({
+      destino: 0x1100,
+      quien: 'ultimo-destino',
+    });
+  });
+
   it('de una llamada se sabe todo antes de que ocurra', () => {
     const predictor = con('dos-bits');
     expect(apostar(predictor, empezar(predictor), LLAMADA, 0x1040)).toMatchObject({

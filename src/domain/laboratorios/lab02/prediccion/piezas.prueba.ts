@@ -120,6 +120,20 @@ describe('un salto', () => {
     ).toEqual([true, false, false, false, false, false]);
   });
 
+  it('de una llamada por registro se dice que hay que acertar adónde', () => {
+    const puntero = tras(configurar(programa('li a0, 0x100c', 'jalr a0', 'nop', 'ret')), SALTO);
+    expect(ver(puntero, 'sitio-0')).toMatchObject({
+      nombre: 'Salto de 0x1008: jalr a0',
+      valor: '1 fallo en 1 vez',
+      explicacion:
+        'Salta a la función que diga un registro y guarda la dirección a la que hay que volver. Salta siempre. Lo que el predictor tiene que acertar es adónde, y no puede esperar a leer el registro.',
+    });
+    expect(ver(puntero, 'destinos').valor).toBe('0x1008 fue a 0x100c');
+    // Sin nada que leer de un registro, la tabla de destinos no aparece.
+    const directa = tras(configurar(programa('jal f', 'f:', 'nop')), SALTO);
+    expect(motorDePrediccion.examinar(directa, 'destinos')).toBeNull();
+  });
+
   it('los últimos destinos se leen en fila', () => {
     const dos = configurar(programa('li a0, 0x100c', 'jr a0', 'nop', 'li a1, 0x1018', 'jr a1', 'nop', 'nop'));
     expect(ver(tras(dos, varios(2)), 'destinos').valor).toMatch(/^0x\w+ fue a 0x\w+, 0x\w+ fue a 0x\w+$/u);
@@ -145,7 +159,7 @@ describe('un salto', () => {
       return `${nombre}. ${explicacion}`;
     });
     expect(lineas.toSorted()).toEqual([
-      `Salto de 0x1008: jal f. Salta a una función y guarda en un registro la dirección a la que hay que volver. Salta siempre y su destino se da por sabido, así que no hay nada que adivinar.`,
+      `Salto de 0x1008: jal f. Salta a una función y guarda en un registro la dirección a la que hay que volver. Salta siempre al mismo sitio, que va escrito en el programa, así que no hay nada que adivinar.`,
       `Salto de 0x100c: jr a0. Salta a la dirección que hay en un registro. ${adonde}`,
       `Salto de 0x1010: beqz zero, fin. Compara dos registros y salta o sigue según lo que salga. El predictor no mira los registros. Reconoce el salto por su dirección y con ella busca lo que ha aprendido.`,
       `Salto de 0x1014: ret. Vuelve de una función a la dirección que guardó la llamada. ${adonde}`,
@@ -241,7 +255,7 @@ describe('lo que recuerda el predictor', () => {
       nombre: 'Tabla 1, entrada 0',
       valor: '7: sí',
       explicacion:
-        'Un caso apuntado: qué suele hacer un salto después de unos resultados concretos. El contador va de 0 a 7 y desde 4 dice que sí. La etiqueta evita que otro salto se crea que este contador es suyo.',
+        'Un caso apuntado: qué suele hacer un salto después de unos resultados concretos. El contador va de 0 a 7 y desde 4 dice que sí. La etiqueta evita casi siempre que otro salto se crea que este contador es suyo.',
     });
     expect(lazos(manda)).toEqual([
       'controla apuesta: De las que reconocen el caso, es la que mira más atrás.',
@@ -253,7 +267,7 @@ describe('lo que recuerda el predictor', () => {
     expect(lazos(ver(conTage, 'tabla-2/4'))).toEqual([]);
     expect(lazos(ver(conTage, 'apuesta'))).toEqual([
       'copia tabla-1/0: Vale 7 y dice que sí.',
-      'compite contador-0: También conoce el salto, pero con menos historia. Dice que sí.',
+      'compite contador-0: Habría decidido si la otra no tuviera apuntado este caso. Dice que sí.',
     ]);
   });
 

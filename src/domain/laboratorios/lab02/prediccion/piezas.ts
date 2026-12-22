@@ -30,7 +30,7 @@ const bitsDeHistoria = ({
 }: EstadoDePrediccion): number =>
   tipo === 'gshare' ? bits : tipo === 'tage' ? Math.max(0, ...historias) : 0;
 const hayDestinos = ({ sitios }: EstadoDePrediccion): boolean =>
-  sitios.some(({ clase }) => clase === 'vuelta' || clase === 'indirecto');
+  sitios.some(({ clase }) => clase !== 'condicional' && clase !== 'llamada');
 
 export function piezasDe(estado: EstadoDePrediccion): readonly string[] {
   return [
@@ -129,7 +129,7 @@ function examinarSalto(estado: EstadoDePrediccion, numero: number): PiezaViva | 
 /** De todo lo que se podría saber de un salto, lo que mira el predictor. */
 function enQueSeFija(clase: ClaseDeSalto, tipo: TipoDePredictor): string {
   if (clase === 'llamada')
-    return 'Salta siempre y su destino se da por sabido, así que no hay nada que adivinar.';
+    return 'Salta siempre al mismo sitio, que va escrito en el programa, así que no hay nada que adivinar.';
   if (clase !== 'condicional')
     return 'Salta siempre. Lo que el predictor tiene que acertar es adónde, y no puede esperar a leer el registro.';
   if (tipo === 'se-toma' || tipo === 'no-se-toma') return 'Este predictor dice lo mismo de todos los saltos.';
@@ -145,6 +145,8 @@ function examinarSitio(estado: EstadoDePrediccion, orden: number): PiezaViva | n
   const queHace = {
     condicional: 'Compara dos registros y salta o sigue según lo que salga.',
     llamada: 'Salta a una función y guarda en un registro la dirección a la que hay que volver.',
+    'llamada-indirecta':
+      'Salta a la función que diga un registro y guarda la dirección a la que hay que volver.',
     vuelta: 'Vuelve de una función a la dirección que guardó la llamada.',
     indirecto: 'Salta a la dirección que hay en un registro.',
   }[sitio.clase];
@@ -227,7 +229,7 @@ function relacionesDeLaApuesta(
     {
       tipo: 'compite',
       hacia: idDeLectura(suplente),
-      explicacion: `También conoce el salto, pero con menos historia. Dice que ${dice(predictor, suplente) ? 'sí' : 'no'}.`,
+      explicacion: `Habría decidido si la otra no tuviera apuntado este caso. Dice que ${dice(predictor, suplente) ? 'sí' : 'no'}.`,
     },
   ];
 }
@@ -353,7 +355,7 @@ function examinarEntrada(estado: EstadoDePrediccion, tabla: number, entrada: num
     valor: `${String(contador)}: ${opinion(estado.predictor, tabla, contador)}`,
     explicacion: juntar(
       'Un caso apuntado: qué suele hacer un salto después de unos resultados concretos. El contador va de 0 a 7 y desde 4 dice que sí.',
-      'La etiqueta evita que otro salto se crea que este contador es suyo.',
+      'La etiqueta evita casi siempre que otro salto se crea que este contador es suyo.',
     ),
     partes: [],
     relaciones:

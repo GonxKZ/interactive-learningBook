@@ -35,12 +35,22 @@ const conError = (linea: number, mensaje: string): Grabacion => ({
  */
 const esDeEnlace = (registro: number): boolean => registro === 1 || registro === 5;
 
+/** `call` son dos instrucciones, `auipc` y `jalr`, y entre las dos llevan escrito el destino. */
+const esElFinalDeUnCall = ({ rd, rs1 }: Instruccion, anterior: Instruccion | undefined): boolean =>
+  anterior?.operacion === 'auipc' && anterior.rd === rs1 && rs1 === rd;
+
 /** Qué clase de salto es, o `null` si no hay nada que apostar: no salta o su destino no cambia nunca. */
-function claseDelSalto({ operacion, rd, rs1 }: Instruccion): ClaseDeSalto | null {
+function claseDelSalto({ instrucciones }: Programa, indice: number): ClaseDeSalto | null {
+  const instruccion = instrucciones[indice]?.instruccion;
+  if (instruccion === undefined) return null;
+  const { operacion, rd, rs1 } = instruccion;
   if (claseDe(operacion) === 'bifurcacion') return 'condicional';
-  if (operacion !== 'jal' && operacion !== 'jalr') return null;
-  if (esDeEnlace(rd)) return 'llamada';
-  if (operacion === 'jal') return null;
+  if (operacion === 'jal') return esDeEnlace(rd) ? 'llamada' : null;
+  if (operacion !== 'jalr') return null;
+  if (esDeEnlace(rd))
+    return esElFinalDeUnCall(instruccion, instrucciones[indice - 1]?.instruccion)
+      ? 'llamada'
+      : 'llamada-indirecta';
   return esDeEnlace(rs1) ? 'vuelta' : 'indirecto';
 }
 
@@ -62,8 +72,7 @@ function grabarPrograma(
     maquina = despues;
     if (ejecucion === null) continue;
     const { indice, efecto, siguiente } = ejecucion;
-    const instruccion = programa.instrucciones[indice]?.instruccion;
-    if (instruccion === undefined || claseDelSalto(instruccion) === null) continue;
+    if (claseDelSalto(programa, indice) === null) continue;
     if (efecto.tipo === 'bifurcacion') pasos.push({ indice, tomado: efecto.tomada, destino: efecto.destino });
     else pasos.push({ indice, tomado: true, destino: siguiente });
   }
@@ -71,7 +80,7 @@ function grabarPrograma(
   return {
     sitios: indices.flatMap((indice) => {
       const ensamblada = programa.instrucciones[indice];
-      const clase = ensamblada === undefined ? null : claseDelSalto(ensamblada.instruccion);
+      const clase = claseDelSalto(programa, indice);
       return ensamblada === undefined || clase === null
         ? []
         : [{ pc: ensamblada.direccion, clase, texto: ensamblada.escrito }];

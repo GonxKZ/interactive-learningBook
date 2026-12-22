@@ -93,10 +93,10 @@ describe('lo que se cuenta de cada apuesta', () => {
     ).toBe(true);
     expect(
       alguna(
-        /La tabla 1 ya ha visto este salto después de los mismos 2 resultados, y su contador vale 4\.$/u,
+        /La tabla 1 tiene apuntado un caso con la misma etiqueta, que sale de la dirección y de los últimos 2 resultados\. Su contador vale 4\.$/u,
       ),
     ).toBe(true);
-    expect(alguna(/su contador vale \d\. Sin ella habría dicho lo contrario\.$/u)).toBe(true);
+    expect(alguna(/Su contador vale \d\. Sin ella habría dicho lo contrario\.$/u)).toBe(true);
     expect(
       alguna(
         /Como ha fallado, apunta el caso en la entrada \d de la tabla 1, que distingue por los últimos 2 resultados\.$/u,
@@ -125,6 +125,7 @@ describe('lo que se cuenta de cada apuesta', () => {
     expect(alguna(/distingue por el último resultado\. Tira la que había, que no servía de nada\.$/u)).toBe(
       true,
     );
+    expect(alguna(/que sale de la dirección y del último resultado\. Su contador vale \d\./u)).toBe(true);
     expect(alguna(/^Quiere apuntar el caso con más historia, pero en las tablas 1 y 2 la entrada/u)).toBe(
       true,
     );

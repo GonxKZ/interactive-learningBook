@@ -33,9 +33,14 @@ describe('los saltos de un programa', () => {
       programa('jal ra, a', 'a: li t0, 0x1010', 'jalr t0, t0, 0', 'nop', 'jr t0', 'j fin', 'nop', 'fin:'),
     );
     // 0x1010 es `jr t0`: t0 también es registro de enlace, así que `jr t0` es una vuelta.
-    expect(sitios.map(({ clase }) => clase)).toEqual(['llamada', 'llamada', 'vuelta']);
+    expect(sitios.map(({ clase }) => clase)).toEqual(['llamada', 'llamada-indirecta', 'vuelta']);
     const otro = grabar(programa('li a0, 0x100c', 'jr a0', 'nop', 'nop'));
     expect(otro.sitios).toEqual([{ pc: 0x1008, clase: 'indirecto', texto: 'jr a0' }]);
+    // Un `auipc` delante solo hace directa la llamada si es de su mismo registro.
+    const ajeno = grabar(programa('li a0, 0x1010', 'auipc a1, 0', 'jalr ra, 0(a0)', 'nop', 'nop'));
+    expect(ajeno.sitios.map(({ clase }) => clase)).toEqual(['llamada-indirecta']);
+    const suyo = grabar(programa('auipc a0, 0', 'jalr ra, 12(a0)', 'nop', 'nop'));
+    expect(suyo.sitios.map(({ clase }) => clase)).toEqual(['llamada-indirecta']);
     expect(otro.tira).toEqual([{ sitio: 0, tomado: true, destino: 0x100c }]);
   });
 

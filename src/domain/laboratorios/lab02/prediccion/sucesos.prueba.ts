@@ -61,6 +61,16 @@ describe('cada suceso señala las piezas que ha cambiado, y ninguna más', () =>
     ]);
   });
 
+  it('una llamada por registro cambia los destinos y también la pila', () => {
+    const puntero = configurar(programa('li a0, 0x100c', 'jalr a0', 'nop', 'nop'));
+    expect(piezasDe(tras(puntero), SALTO)).toEqual([
+      ['apuesta', ['apuesta']],
+      ['resultado', ['salto-1', 'apuesta', 'destinos', 'sitio-0', 'cuentas']],
+      ['llamada', ['pila']],
+      ['fin', ['cuentas']],
+    ]);
+  });
+
   it('TAGE señala la entrada que estrena y su tabla', () => {
     const tira = configurar('SN\nNS', { tipo: 'tage' });
     expect(piezasDe(tras(tira), SALTO).at(-1)).toEqual(['estrena', ['tabla-1/0', 'tabla-1']]);
@@ -127,6 +137,30 @@ describe('lo que cuenta un suceso además de sus piezas', () => {
     expect(perdidas(2)).toEqual([null, null, 0x1004]);
     expect(perdidas(1)).toEqual([null, 0x1004, 0x1008]);
     expect(perdidas(0)).toEqual([null, null, null]);
+  });
+
+  it.each([
+    ['un salto', 'jr t1'],
+    ['una llamada', 'jalr ra, t1, 0'],
+  ])('%s que cambia de destino en cada vuelta se falla siempre', (_, salto) => {
+    // Se turnan dos destinos, que son los dos `nop` de detrás del salto.
+    const turnos = programa(
+      'li s0, 12',
+      'li t1, 0x1018',
+      'li t2, 0x101c',
+      'bucle:',
+      salto,
+      'nop',
+      'nop',
+      'mv t3, t1',
+      'mv t1, t2',
+      'mv t2, t3',
+      'addi s0, s0, -1',
+      'bnez s0, bucle',
+    );
+    const fin = tras(configurar(turnos), varios(100));
+    const indirecto = fin.sitios.findIndex(({ clase }) => clase !== 'condicional');
+    expect(fin.cuentas[indirecto]).toMatchObject({ veces: 12, fallos: 12 });
   });
 
   it('el salto del lector va hacia atrás, y la regla de los bucles apuesta a que se toma', () => {

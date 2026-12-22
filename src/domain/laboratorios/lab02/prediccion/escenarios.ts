@@ -239,7 +239,7 @@ export const mirarMasAtras: EscenaDePrediccion = {
     segun: 'las-dos-historias',
     correcta: ([{ estado }]) => [4, 8, 16, 32].indexOf(historiaDeLaSalida(estado)),
     explicacion: ([{ estado: tage }, { estado: gshare }]) =>
-      `La que mira ${String(historiaDeLaSalida(tage))}. Para saber que toca salir hay que ver la salida anterior, que queda ${String(VUELTAS + 1)} resultados atrás, y las tablas más cortas no llegan. En total son ${fallos(fallosDe(tage, EL_DE_DENTRO))} de TAGE contra ${String(fallosDe(gshare, EL_DE_DENTRO))} del predictor que solo mira cuatro. Una tabla larga sola tardaría más en aprender lo fácil, y por eso hay varias.`,
+      `La que mira ${String(historiaDeLaSalida(tage))}. Para saber que toca salir hay que ver ${String(VUELTAS)} saltos tomados seguidos, y las tablas más cortas no llegan. En total son ${fallos(fallosDe(tage, EL_DE_DENTRO))} de TAGE contra ${String(fallosDe(gshare, EL_DE_DENTRO))} del predictor que solo mira cuatro. Una tabla larga sola tardaría más en aprender lo fácil, y por eso hay varias.`,
   },
   horizonte: 99,
   fotogramas: [11, 33, 99],

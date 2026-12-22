@@ -22,7 +22,7 @@ Lo que tiene que quedarse en la cabeza: **los cuatro dibujos llevan la misma inf
 | `java/reparto` | Otra tira de listado, más corta, grapada aparte y con un borde distinto, porque no es del programa: la pone la JVM. Los hilos a la clase, a la tabla y a la ficha del método salen de ella |
 | `java/busqueda` | Un volante de dos renglones prendido de la etiqueta `rax`, con las dos interfaces que se buscan. Solo está si `Forma` es una interfaz |
 | `F/ajuste-X-Y` | Una lengüeta pegada delante de la función, con una sola línea: `sub rdi,0x10` |
-| `F/procesador/R` | Etiquetas colgando de un cordel, una por registro. La luz se para en ellas entre paso y paso. «Adónde va la llamada» va en papel vegetal, sin nombre de registro: al saltar se posa sobre `rip` |
+| `F/procesador/R` | Etiquetas colgando de un cordel, una por registro. La luz se para en ellas entre paso y paso. «Adónde va la llamada» va en papel vegetal, sin nombre de registro: al saltar se posa sobre `rip`. Si la mesa libre deja quitar todas las figuras, no hay bucle y `rip` vale 0: ahí se escribe «Parado» |
 | `F/suma` | Una cinta de sumadora que va saliendo por el borde de la página |
 | `F/cuentas` | La nota al margen de cada tira: palotes por lectura, tachados de cinco en cinco |
 

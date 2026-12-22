@@ -11,7 +11,7 @@ const lamina: Lamina = {
   omite: [
     'Hay cuatro niveles, del 0 al 3. Linux usa el 0 para él y el 3 para los programas, y aquí no se dibujan los otros dos.',
     'No dibuja `sysenter` ni las puertas de llamada, que son maneras más antiguas de entrar. Tampoco FRED, la que trae Intel para sustituir a la tabla.',
-    'La tabla tiene 256 sitios. Se dibuja una puerta por dentro, porque todas son iguales.',
+    'Por dentro se dibuja una sola puerta, porque las 256 están hechas igual.',
     'No dibuja las marcas que prohíben al nivel 3 leer la memoria del núcleo. Están en las tablas de páginas.',
   ],
   fuentes: [intel('§6.5, §6.8.8, §6.9, §7.2 y §7.10 a §7.14')],
@@ -91,8 +91,12 @@ const lamina: Lamina = {
       padre: null,
       nombre: 'Lo que decide el procesador',
       categoria: 'norma',
-      queEs: 'Los registros que mira en cada entrada. Un programa no puede escribir en ninguno.',
+      queEs:
+        'Los registros con los que decide si alguien puede entrar y por dónde. Un programa no puede escribir en ninguno.',
       porQue: 'Quien pueda cambiar la dirección de una puerta manda en el ordenador.',
+      detalle: [
+        'No los mira todos en cada entrada. `syscall` usa los dos del centro y no toca la tabla. Los fallos y las interrupciones usan `IDTR`.',
+      ],
       cita: intel('§6.9, pág. 6-24'),
     },
     {
@@ -112,13 +116,34 @@ const lamina: Lamina = {
       cita: intel('§6.5, pág. 6-7'),
     },
     {
+      id: 'cpl-3',
+      padre: 'cpl',
+      nombre: 'En el 3',
+      categoria: 'norma',
+      queEs: 'Los dos bits valen 3. El procesador está ejecutando un programa.',
+      porQue: 'Mientras haya un 3, `hlt` y `cli` no se ejecutan y la memoria del núcleo no se puede tocar.',
+      cita: intel('§6.5, pág. 6-7'),
+    },
+    {
+      id: 'cpl-0',
+      padre: 'cpl',
+      nombre: 'En el 0',
+      categoria: 'norma',
+      queEs: 'Los dos bits valen 0. El procesador está ejecutando el núcleo.',
+      porQue: 'Quien atiende una petición tiene que poder hacer lo que el programa no puede.',
+      detalle: [
+        'Se llega aquí con `syscall`, con un fallo o con una interrupción. En los tres casos se salta a la vez a una dirección que puso el núcleo, así que nunca hay código del programa corriendo en el 0.',
+      ],
+      cita: intel('§6.5, pág. 6-7'),
+    },
+    {
       id: 'lstar',
       padre: 'registros',
       nombre: 'IA32_LSTAR',
       categoria: 'norma',
       queEs: 'La dirección a la que salta `syscall`. Hay una sola para todas las peticiones.',
       porQue:
-        'Pedir es lo que más se hace, y leer un registro es más rápido que buscar en una tabla de la memoria.',
+        'Una sola dirección cabe en un registro. Así `syscall` no tiene que buscarla en la tabla, que está en la memoria.',
       sinElla: '`syscall` no sabría adónde ir.',
       cita: intel('§6.8.8, pág. 6-22'),
     },
@@ -196,6 +221,37 @@ const lamina: Lamina = {
       cita: intel('§7.10, pág. 7-10'),
     },
     {
+      id: 'puerta-13',
+      padre: 'idt',
+      nombre: 'La puerta 13',
+      ingles: 'general protection',
+      categoria: 'norma',
+      queEs: 'La de protección general. Aquí acaba quien ejecuta una instrucción que su nivel no le permite.',
+      porQue: 'Hay muchas maneras de saltarse una regla, y casi ninguna tiene un motivo para ella sola.',
+      cita: intel('tabla 7-1, pág. 7-2'),
+    },
+    {
+      id: 'puerta-14',
+      padre: 'idt',
+      nombre: 'La puerta 14',
+      ingles: 'page fault',
+      categoria: 'norma',
+      queEs:
+        'La de los fallos de página. Aquí acaba quien toca una dirección que no tiene o que no es para él.',
+      porQue:
+        'Este fallo puede tener arreglo, y para arreglarlo hay que saber qué dirección ha sido. El procesador la deja en otro registro, `cr2`.',
+      cita: intel('tabla 7-1, pág. 7-2'),
+    },
+    {
+      id: 'puertas-de-aparatos',
+      padre: 'idt',
+      nombre: 'Las puertas de los aparatos',
+      categoria: 'norma',
+      queEs: 'Los 224 sitios que van del 32 al 255. El núcleo los reparte entre los aparatos.',
+      porQue: 'Intel se reserva los 32 primeros. Así el aviso de un aparato no se confunde con un fallo.',
+      cita: intel('§7.2, pág. 7-1'),
+    },
+    {
       id: 'puerta',
       padre: 'idt',
       nombre: 'Una puerta',
@@ -207,18 +263,6 @@ const lamina: Lamina = {
       sinElla: 'El procesador sabría qué ha pasado y no qué hacer.',
       cifras: [
         { nombre: 'Tamaño', valor: '16 bytes', categoria: 'norma', cita: intel('§7.14.1, pág. 7-20') },
-        {
-          nombre: 'La de una instrucción prohibida',
-          valor: '13',
-          categoria: 'norma',
-          cita: intel('tabla 7-1, pág. 7-2'),
-        },
-        {
-          nombre: 'La de un fallo de página',
-          valor: '14',
-          categoria: 'norma',
-          cita: intel('tabla 7-1, pág. 7-2'),
-        },
       ],
       cita: intel('§7.14.1, págs. 7-20 y 7-21'),
     },
@@ -299,6 +343,48 @@ const lamina: Lamina = {
   ],
   relaciones: [
     {
+      tipo: 'controla',
+      desde: 'pide',
+      hacia: 'cpl-0',
+      explicacion: '`syscall` pone el nivel a 0 y salta. Las dos cosas son la misma instrucción.',
+    },
+    {
+      tipo: 'controla',
+      desde: 'puerta',
+      hacia: 'cpl-0',
+      explicacion: 'Cada puerta dice también a qué nivel se pasa. En Linux es siempre el 0.',
+    },
+    {
+      tipo: 'controla',
+      desde: 'rutinas',
+      hacia: 'cpl-3',
+      explicacion: '`iret` lo devuelve a 3 cuando se vuelve a un programa.',
+    },
+    {
+      tipo: 'controla',
+      desde: 'entrada',
+      hacia: 'cpl-3',
+      explicacion: '`sysret` lo devuelve a 3 cuando la petición está atendida.',
+    },
+    {
+      tipo: 'describe',
+      desde: 'puerta',
+      hacia: 'puerta-13',
+      explicacion: 'Por dentro es como esta. Lleva la dirección de la rutina de protección general.',
+    },
+    {
+      tipo: 'describe',
+      desde: 'puerta',
+      hacia: 'puerta-14',
+      explicacion: 'Por dentro es como esta. Lleva la dirección de la rutina de los fallos de página.',
+    },
+    {
+      tipo: 'describe',
+      desde: 'puerta',
+      hacia: 'puertas-de-aparatos',
+      explicacion: 'Por dentro son como esta. Cada una lleva la dirección de la rutina de su aparato.',
+    },
+    {
       tipo: 'necesita',
       desde: 'pide',
       hacia: 'lstar',
@@ -318,32 +404,32 @@ const lamina: Lamina = {
     },
     {
       tipo: 'controla',
-      desde: 'cpl',
+      desde: 'cpl-3',
       hacia: 'tropieza',
       explicacion: 'Con un 3 en el nivel, `hlt` no se ejecuta.',
     },
     {
       tipo: 'controla',
-      desde: 'cpl',
+      desde: 'cpl-3',
       hacia: 'salta',
       explicacion: 'Con un 3 en el nivel, la memoria del núcleo no se puede leer ni ejecutar.',
     },
     {
       tipo: 'transforma',
       desde: 'tropieza',
-      hacia: 'puerta',
+      hacia: 'puerta-13',
       explicacion: 'Acaba siendo el motivo 13, protección general.',
     },
     {
       tipo: 'transforma',
       desde: 'salta',
-      hacia: 'puerta',
+      hacia: 'puerta-14',
       explicacion: 'Acaba siendo el motivo 14, fallo de página.',
     },
     {
       tipo: 'alimenta',
       desde: 'aparatos',
-      hacia: 'puerta',
+      hacia: 'puertas-de-aparatos',
       explicacion: 'Cada aparato llega con el número que le dio el núcleo.',
     },
     {
@@ -438,7 +524,7 @@ const lamina: Lamina = {
       titulo: 'El programa pide algo',
       pasos: [
         { pieza: 'pide', texto: 'El programa ejecuta `syscall`. No dice adónde quiere ir.' },
-        { pieza: 'cpl', texto: 'El nivel pasa de 3 a 0.' },
+        { pieza: 'cpl-0', texto: 'El nivel pasa de 3 a 0.' },
         { pieza: 'lstar', texto: 'A la vez, el procesador salta a la dirección que hay aquí.' },
         { pieza: 'fmask', texto: 'Apaga las banderas marcadas, y con ellas las interrupciones.' },
         { pieza: 'entrada', texto: 'El núcleo pone su pila y mira qué se pide antes de hacer nada.' },
@@ -449,8 +535,9 @@ const lamina: Lamina = {
       titulo: 'El programa ejecuta hlt',
       pasos: [
         { pieza: 'tropieza', texto: 'La instrucción llega al procesador.' },
-        { pieza: 'cpl', texto: 'El nivel es 3, y `hlt` es solo para el 0. No la ejecuta.' },
-        { pieza: 'puerta', texto: 'Lo convierte en el motivo 13 y va a la puerta 13 de la tabla.' },
+        { pieza: 'cpl-3', texto: 'El nivel es 3, y `hlt` es solo para el 0. No la ejecuta.' },
+        { pieza: 'puerta-13', texto: 'Lo convierte en el motivo 13 y va a la puerta 13 de la tabla.' },
+        { pieza: 'cpl-0', texto: 'Al pasar por ella, el nivel sube a 0.' },
         { pieza: 'pila', texto: 'Cambia de pila y apunta en ella por dónde iba el programa.' },
         {
           pieza: 'rutinas',
@@ -463,12 +550,12 @@ const lamina: Lamina = {
       titulo: 'El programa intenta elegir la puerta',
       pasos: [
         { pieza: 'salta', texto: 'Salta a una dirección que está detrás de las comprobaciones.' },
-        { pieza: 'cpl', texto: 'Un salto no cambia el nivel. Sigue siendo 3.' },
-        { pieza: 'puerta', texto: 'Esa memoria no es para el nivel 3. Se convierte en el motivo 14.' },
+        { pieza: 'cpl-3', texto: 'Un salto no cambia el nivel. Sigue siendo 3.' },
+        { pieza: 'puerta-14', texto: 'Esa memoria no es para el nivel 3. Se convierte en el motivo 14.' },
         {
           pieza: 'destino',
           texto:
-            'Ha entrado en el núcleo, sí, pero por la dirección que el núcleo escribió para los fallos de página.',
+            'Ahora sí entra en el núcleo, y lo hace por la dirección que el núcleo escribió para los fallos de página.',
         },
         {
           pieza: 'rutinas',
@@ -481,7 +568,11 @@ const lamina: Lamina = {
       titulo: 'Avisa el reloj',
       pasos: [
         { pieza: 'aparatos', texto: 'El programa está en medio de una cuenta y no ha hecho nada especial.' },
-        { pieza: 'puerta', texto: 'El reloj llega con su número, y el procesador va a esa puerta.' },
+        {
+          pieza: 'puertas-de-aparatos',
+          texto: 'El reloj llega con su número, y el procesador va a la puerta que lo lleva.',
+        },
+        { pieza: 'cpl-0', texto: 'El nivel pasa a 0 sin que el programa haya hecho nada.' },
         { pieza: 'pila', texto: 'Apunta por dónde iba la cuenta.' },
         { pieza: 'rutinas', texto: 'El núcleo vuelve a tener el procesador y puede dárselo a otro.' },
       ],

@@ -1,0 +1,37 @@
+{
+  "id": "enteros/con-y-sin-signo",
+  "huella": "afd70b7f8eda0765cdebcea1220b2548095e4c4b40fe5ebe49317046a37d020d",
+  "huellas": {
+    "manifiesto": "b328211528e4dff4f6d46691e2412ac50e48a52cf64419120bf811be5a97bc88",
+    "archivos": [
+      {
+        "nombre": "comparar.c",
+        "huella": "e4302ddec14f7bd2bca514bd5de58c9fca906934cb01fa8783a1d9c80f2c0459"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:51:18.819Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall comparar.c -o comparar && ./comparar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-1 < 0, con unsigned:       0\n-1 < 0, con unsigned short: 1\n-1 < 0, con long y unsigned: 1\n",
+      "errores": ""
+    },
+    {
+      "id": "avisar",
+      "orden": "gcc -std=c23 -Wall -Wextra -c comparar.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "comparar.c: In function ‘main’:\ncomparar.c:7:58: warning: comparison of integer expressions of different signedness: ‘int’ and ‘unsigned int’ [-Wsign-compare]\n    7 |     printf(\"-1 < 0, con unsigned:       %d\\n\", menos_uno < cero);\n      |                                                          ^\n"
+    }
+  ]
+}

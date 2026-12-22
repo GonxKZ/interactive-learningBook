@@ -1,0 +1,21 @@
+{
+  "id": "arenas-pools-y-slabs/pila",
+  "titulo": "Un asignador en pila al que se le lleva la contraria",
+  "archivos": [
+    "pila.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Liberar el del medio",
+      "orden": "gcc -std=c23 -Wall -Wextra pila.c -o pila && ./pila",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "d en 144"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

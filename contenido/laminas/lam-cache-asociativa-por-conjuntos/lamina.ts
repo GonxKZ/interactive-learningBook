@@ -124,6 +124,16 @@ const lamina: Lamina = {
       sinElla: 'No se podría saber si la línea que hay es la buena.',
     },
     {
+      id: 'etiqueta-elegida',
+      padre: 'entrada',
+      nombre: 'Etiqueta de la vía elegida',
+      categoria: 'implementacion',
+      queEs:
+        'La que coincide con la pedida. Si no coincide ninguna, la que se borra para apuntar la línea nueva.',
+      porQue:
+        'De las ocho del conjunto, es la única que decide de dónde salen los datos o dónde van a parar.',
+    },
+    {
       id: 'bit-de-valido',
       padre: 'entrada',
       nombre: 'Bit de válido',
@@ -494,6 +504,12 @@ const lamina: Lamina = {
     },
     {
       tipo: 'controla',
+      desde: 'turnos',
+      hacia: 'etiqueta-elegida',
+      explicacion: 'Si no ha coincidido ninguna, dicen cuál se borra.',
+    },
+    {
+      tipo: 'controla',
       desde: 'bit-de-sucio',
       hacia: 'l2',
       explicacion: 'Si está encendido, antes de vaciar el hueco la línea se copia a la caché de detrás.',
@@ -544,7 +560,7 @@ const lamina: Lamina = {
           texto: 'La línea que ocupa ese hueco está limpia, así que se puede tirar sin más.',
         },
         {
-          pieza: 'etiqueta-guardada',
+          pieza: 'etiqueta-elegida',
           texto: 'En su lugar se escribe `0x7ffd3`, y los 64 bytes, en el banco de datos.',
         },
         { pieza: 'registro', texto: 'El dato sigue su camino. La próxima vez será un acierto.' },

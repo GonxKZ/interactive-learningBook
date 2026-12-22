@@ -30,8 +30,8 @@ describe('texto con marcas', () => {
   });
 
   it('un código corto va en su renglón con la puntuación pegada, y uno largo puede partirse', () => {
-    expect(renderToStaticMarkup(<Marcado texto="Con (`xor eax, eax`), 0 ciclos." />)).toBe(
-      'Con <span class="entero">(<code>xor eax, eax</code>),</span> 0\u00A0ciclos.',
+    expect(renderToStaticMarkup(<Marcado texto="Con (`xor eax, eax`), 0 ciclos en x86-64." />)).toBe(
+      'Con <span class="entero">(<code>xor eax, eax</code>),</span> 0\u00A0ciclos en <span class="entero">x86-64</span>.',
     );
     expect(renderToStaticMarkup(<Marcado texto="`gcc -std=c23 -O2 -Wall x.c`, así" />)).toBe(
       '<code>gcc -std=c23 -O2 -Wall x.c</code>, así',

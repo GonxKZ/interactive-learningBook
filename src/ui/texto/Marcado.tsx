@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import { direccionDe } from '#aplicacion/direcciones.ts';
 import type { IdTermino } from '#dominio/compartido/identificadores.ts';
 import { analizarMarcado } from '#dominio/texto/marcado.ts';
-import { bordesDe, unirCifras, vaEntero } from '#dominio/texto/uniones.ts';
+import { bordesDe, separarNombres, unirCifras, vaEntero } from '#dominio/texto/uniones.ts';
 
 interface Props {
   /** Un texto de los datos, con el marcado mínimo del libro: `código`, *énfasis*, **fuerza**, [[termino]]. */
@@ -43,7 +43,16 @@ export function Marcado({ texto, nombrar = sinNombre, abre = false }: Props) {
       // La puntuación pegada a un código corto la escribe él, para que no se separen.
       const antes = codigoCorto(lugar - 1) ? '' : cierre;
       const despues = codigoCorto(lugar + 1) ? '' : apertura;
-      return <Fragment key={lugar}>{unirCifras(antes + cuerpo + despues)}</Fragment>;
+      const trozos = separarNombres(unirCifras(antes + cuerpo + despues)).map(({ texto, junto }, cual) =>
+        junto ? (
+          <span key={cual} className="entero">
+            {texto}
+          </span>
+        ) : (
+          texto
+        ),
+      );
+      return <Fragment key={lugar}>{trozos}</Fragment>;
     }
     if (fragmento.clase === 'termino') {
       const elemento = `termino:${fragmento.id}` as const;

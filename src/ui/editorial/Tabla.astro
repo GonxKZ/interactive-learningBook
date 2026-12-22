@@ -1,9 +1,13 @@
 ---
 /** La tabla de un capítulo, la que se escribe con Markdown, en un marco que la desplaza si no cabe. */
+import type { HTMLAttributes } from 'astro/types';
+
+/** Lo que `integraciones/tablas.ts` apunta en ella al construir. */
+type Props = HTMLAttributes<'table'>;
 ---
 
 <div class="tabla">
-  <table>
+  <table {...Astro.props}>
     <slot />
   </table>
 </div>

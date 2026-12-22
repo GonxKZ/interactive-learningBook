@@ -23,11 +23,15 @@ Un capítulo del plan que aún no está escrito se nombra sin enlace.
 En una pantalla ancha el libro se abre por dos páginas. En una tableta de pie y en un teléfono se ve una. El mismo capítulo tiene más o menos páginas según la pantalla y el tamaño de la letra, así que **no escribas «en la página siguiente» ni «aquí arriba»**: nombra la figura o el apartado.
 
 - Un título nunca se queda solo al pie de una página, y un párrafo no deja una línea suelta a ningún lado.
-- Un dibujo, una nota, una pregunta y una tabla de hasta siete filas no se parten.
+- Un dibujo, una nota al margen y la fila de una tabla no se parten.
 - Un listado de hasta nueve líneas no se parte. Uno más largo sí, con cuatro líneas a cada lado como poco.
+- Una tabla se parte entre filas, con dos a cada lado como poco, y repite su cabecera. En un teléfono, una de tres columnas o más se lee por filas: cada una lleva delante de cada dato el nombre de su columna.
+- Una pregunta va con todas sus opciones. Su respuesta puede empezar en la página siguiente.
 - La frase que presenta un listado, una lista o una tabla se va con ellos.
 
 Un dibujo que no cabe en lo que queda de página pasa a la siguiente y deja un hueco. Si es alto, ponlo donde el texto que lo sigue no dependa de él.
+
+Tampoco hace falta que cuides los renglones. Al construir se unen con un espacio que no se parte la cifra y su unidad («80 ns»), los millares («65 536»), un producto («1000 × 1000») y «página 31», «capítulo 3», «línea 24» o «§ 6.5». Tampoco se parten los nombres con guion y cifra o sigla, como «Cortex-M4» o «RISC-V». Un trozo de código de hasta 24 caracteres va entero en su renglón, con la coma o el paréntesis que lleve pegado; uno más largo puede partirse, porque en un teléfono no cabría. El texto del código no cambia.
 
 ## Las notas
 
@@ -97,7 +101,7 @@ Si algo del texto cambia de tamaño (se abre un desplegable, aparecen nodos), el
 | `gesto.ts`, `mandos.ts` | El dedo y el ratón; el teclado y la rueda |
 | `adornos.ts` | Las notas de cada página |
 
-Las cuentas que no necesitan navegador están en `#aplicacion/lectura/paginas.ts`, y la curva del papel, en `#dominio/papel/pasar.ts`.
+Las cuentas que no necesitan navegador están en `#aplicacion/lectura/paginas.ts`, y la curva del papel y sus juntas, en `#dominio/papel/pasar.ts` y `juntas.ts`. Los cortes de renglón los evita `integraciones/renglones.ts` con las reglas de `#dominio/texto/uniones.ts`.
 
 Los estilos van dentro del HTML. Sin JavaScript se lee, se navega y se imprime todo; los mandos que lo necesitan llevan `data-solo-js` y no aparecen. `libro.ts` avisa por el [canal de lectura](../adr/0015-dos-sentidos-de-lectura.md) cada vez que se llega a un apartado (`{ tipo: 'llegar', seccion: 'procesos#fork' }`).
 

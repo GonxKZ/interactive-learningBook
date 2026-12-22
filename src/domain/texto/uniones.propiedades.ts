@@ -1,6 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { expect } from 'vitest';
-import { bordesDe, unirCifras } from './uniones.ts';
+import { bordesDe, separarEnTitular, separarNombres, unirCifras } from './uniones.ts';
 
 const trozo = fc.constantFrom(
   '0',
@@ -18,6 +18,10 @@ const trozo = fc.constantFrom(
   '. A',
   'mov',
   'día',
+  'x86-64',
+  'alto-bajo',
+  '×',
+  'n',
 );
 const textos = fc.oneof(
   fc.string({ unit: 'grapheme' }),
@@ -36,4 +40,13 @@ test.prop([textos])('hacerlo dos veces es hacerlo una', (texto) => {
 test.prop([textos])('los bordes y el cuerpo, juntos, son el texto', (texto) => {
   const { cierre, cuerpo, apertura } = bordesDe(texto);
   expect(cierre + cuerpo + apertura).toBe(texto);
+});
+
+test.prop([textos])('los trozos, juntos, son el texto tal cual', (texto) => {
+  for (const separar of [separarNombres, separarEnTitular])
+    expect(
+      separar(texto)
+        .map((trozo) => trozo.texto)
+        .join(''),
+    ).toBe(texto);
 });

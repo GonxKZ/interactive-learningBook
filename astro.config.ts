@@ -7,6 +7,7 @@ import { biblioteca } from './integraciones/biblioteca.ts';
 import { contenido } from './integraciones/contenido.ts';
 import { formulas } from './integraciones/formulas.ts';
 import { renglones } from './integraciones/renglones.ts';
+import { tablasEstrechas } from './integraciones/tablas.ts';
 import { salidasDeTerminal } from './integraciones/salidas-de-terminal.ts';
 
 export default defineConfig({
@@ -19,7 +20,7 @@ export default defineConfig({
   markdown: {
     processor: unified({
       remarkPlugins: [remarkMath],
-      rehypePlugins: [renglones, formulas],
+      rehypePlugins: [tablasEstrechas, renglones, formulas],
       // Convertiría el `--` de `--frozen-lockfile` en una raya. Las comillas ya se escriben bien a mano.
       smartypants: false,
     }),

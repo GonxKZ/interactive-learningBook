@@ -60,11 +60,18 @@
     break-after: avoid;
   }
 
-  .paginas > :is(figure:not(.codigo, .salida), blockquote, [data-hueco='margen']),
+  .paginas > :is(figure:not(.codigo, .salida), blockquote),
   .paginas li,
   .paginas tr,
   .paginas > pre:not(:has(.line:nth-of-type(10))) {
     break-inside: avoid;
+  }
+
+  /* Al margen va entera. En un teléfono es un párrafo más y puede seguir en la página siguiente. */
+  @media (min-width: 40rem) {
+    .paginas > [data-hueco='margen'] {
+      break-inside: avoid;
+    }
   }
 
   /* Una tabla se parte entre filas, con dos a cada lado como poco, y repite su cabecera. */
@@ -326,6 +333,11 @@
     font-size: 0.94em;
   }
 
+  .portadilla__indice code {
+    font-family: var(--letra-codigo);
+    font-size: 0.9em;
+  }
+
   .portadilla__indice b {
     min-inline-size: 1.8em;
     color: var(--tinta-secundaria);
@@ -452,10 +464,12 @@
 
 /* Los componentes ya hechos, impresos: sin cajas, sin esquinas redondas y sin botones. */
 @layer utilidades {
+  /* La raya de arriba es de la cabecera: si fuera de la figura, una página podría acabar en la raya sola. */
   .paginas :is(.codigo, .salida) {
+    display: block;
     margin-block: calc(var(--renglon) / 2) var(--renglon);
     border: 0;
-    border-block: var(--trazo) solid var(--linea-firme);
+    border-block-end: var(--trazo) solid var(--linea-firme);
     border-radius: 0;
     background: none;
     container-type: normal;
@@ -484,15 +498,30 @@
     line-height: 1.45;
   }
 
-  /* La raya de arriba va con su cabecera, y la cabecera, con lo que encabeza. */
-  .paginas :is(.codigo, .salida) > :first-child,
+  .paginas :is(.codigo, .salida) > :first-child {
+    border-block-start: var(--trazo) solid var(--linea-firme);
+  }
+
   .paginas :is(.codigo-cabecera, .salida-cabecera) {
-    break-before: avoid;
+    break-inside: avoid;
+  }
+
+  /* Un título va con lo que titula. */
+  .paginas
+    :is(
+      .codigo-cabecera,
+      .salida-cabecera,
+      .ed-nota-titulo,
+      .ed-comparativa-titulo,
+      .ed-comparativa-diferencias
+    ) {
     break-after: avoid;
   }
 
+  /* Va entero con las últimas líneas: una página no empieza por «Comprobado el…». */
   .paginas .evidencia-pie {
     break-before: avoid;
+    break-inside: avoid;
   }
 
   .paginas :is(.salida-orden, .salida-datos, .salida-flujo-nombre, .evidencia-pie code) {
@@ -534,15 +563,20 @@
 
   .paginas .ed-nota {
     margin-block: calc(var(--renglon) / 2) var(--renglon);
-    padding: calc(var(--renglon) / 3) 0;
+    padding: 0 0 calc(var(--renglon) / 3);
     border: 0;
-    border-block: var(--trazo) solid var(--linea-firme);
+    border-block-end: var(--trazo) solid var(--linea-firme);
     border-radius: 0;
     background: none;
     color: var(--tinta);
     font-size: 0.86em;
     line-height: 1.45;
     text-align: start;
+  }
+
+  .paginas .ed-nota > :first-child {
+    padding-block-start: calc(var(--renglon) / 3);
+    border-block-start: var(--trazo) solid var(--linea-firme);
   }
 
   .paginas .ed-nota-titulo {
@@ -663,6 +697,26 @@
     border-radius: 0;
   }
 
+  .paginas .ed-comparativa table {
+    font: 0.84em / 1.38 var(--letra-prosa);
+  }
+
+  /* Una orden escrita en la página, como «Ver la respuesta», y no un botón de programa. */
+  .paginas .ed-comparativa-diferencias {
+    min-block-size: 2.75rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--acento);
+    font: italic 0.94em var(--letra-prosa);
+  }
+
+  .paginas .ed-comparativa-diferencias[aria-pressed='true'] {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
   .paginas .ed-comparativa :is(th, td) {
     min-inline-size: 0;
     padding: 0.4em 0.7em 0.4em 0;
@@ -680,6 +734,87 @@
   @media (min-width: 40rem) {
     .paginas .ed-comparativa-marco {
       overflow: visible;
+    }
+  }
+
+  /* En una celda, el código no se parte por cualquier letra: la columna se ensancha lo que haga falta. */
+  .paginas :is(th, td) code {
+    overflow-wrap: break-word;
+  }
+
+  .paginas :is(th, td) .entero > code {
+    max-inline-size: none;
+    white-space: nowrap;
+  }
+
+  /*
+   * En un teléfono, una tabla ancha se lee fila a fila: cada una es una ficha con el nombre de la columna
+   * delante de cada dato. Así no hay que llevarla de lado y puede partirse entre dos páginas.
+   */
+  @media screen and (max-width: 39.99rem) {
+    .paginas :is(.tabla, .ed-comparativa-marco):has([data-estrecha]) {
+      overflow: visible;
+      background: none;
+    }
+
+    .paginas [data-estrecha='fichas'],
+    .paginas [data-estrecha='fichas'] :is(tbody, tr, th, td) {
+      display: block;
+      min-inline-size: 0;
+    }
+
+    .paginas [data-estrecha='fichas'] thead {
+      display: none;
+    }
+
+    /* Las cabeceras que ordenan siguen haciendo falta. */
+    .paginas [data-estrecha='fichas'] thead:has(button) {
+      display: block;
+    }
+
+    .paginas [data-estrecha='fichas'] thead > tr {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: 1.2em;
+      border-block-end: var(--trazo) solid var(--tinta);
+    }
+
+    .paginas [data-estrecha='fichas'] thead th {
+      border: 0;
+    }
+
+    .paginas [data-estrecha='fichas'] tbody > tr {
+      padding-block: calc(var(--renglon) / 4);
+      border-block-end: var(--trazo) solid var(--linea);
+    }
+
+    .paginas [data-estrecha='fichas'] tbody > tr:last-child {
+      border-block-end: 0;
+    }
+
+    .paginas [data-estrecha='fichas'] tbody :is(th, td) {
+      padding: 0;
+      border: 0;
+    }
+
+    .paginas [data-estrecha='fichas'] tbody > tr > :first-child {
+      color: var(--tinta);
+      font: 600 1em / 1.38 var(--letra-prosa);
+    }
+
+    .paginas [data-estrecha='fichas'] td[data-columna]::before {
+      content: attr(data-columna) ': ';
+      color: var(--tinta-secundaria);
+      font-style: italic;
+    }
+
+    .paginas [data-estrecha='fichas'] td:empty {
+      display: none;
+    }
+
+    .paginas [data-estrecha='fichas'] .entero > code {
+      max-inline-size: 100%;
+      white-space: normal;
     }
   }
 

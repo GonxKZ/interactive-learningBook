@@ -2,7 +2,8 @@
 import type { Escenario } from '#dominio/laboratorios/nucleo/motor.ts';
 import { sortear, sortearEntero } from '../comun/sorteo.ts';
 import { cuantos, numero, porcentaje } from '../comun/texto.ts';
-import { capacidadesDe, hojasDe } from './arbol.ts';
+import { RAIZ, capacidadesDe, hojasDe } from './arbol.ts';
+import { buscarCelda } from './comun.ts';
 import type { Medidas, Operacion, Regla } from './comun.ts';
 import { amplificaciones, bytesDelRegistro, bytesEnDisco, visible } from './estado.ts';
 import type { AccionDeAlmacen, ConfiguracionDeAlmacen, EstadoDeAlmacen } from './estado.ts';
@@ -85,7 +86,7 @@ const unByte: EscenaDeAlmacen = {
     segun: 'esta-historia',
     correcta: ([{ estado }]) => (escritos(estado) < 1000 ? 0 : escritos(estado) < 6000 ? 1 : 2),
     explicacion: ([{ estado }]) =>
-      `${bytes(escritos(estado))}: ${numero(estado.cuentas.enElRegistro)} en el registro y ${numero(estado.cuentas.enLosDatos)} en la página. El disco escribe páginas enteras. Y como se puede ir la luz a mitad de una, antes de tocarla se deja una copia completa en el registro. El segundo cambio de la misma página, si llega antes de que se vacíe el registro, ya solo apunta ${bytes(estado.escena.medidas.cabeceraDeApunte + estado.escena.medidas.celda)}.`,
+      `${bytes(escritos(estado))}: ${numero(estado.cuentas.enElRegistro)} en el registro y ${numero(estado.cuentas.enLosDatos)} en la página. La página se escribe entera, aunque solo haya cambiado una clave. Y como se puede ir la luz a mitad, antes de tocarla se deja una copia completa en el registro. El segundo cambio de la misma página, si llega antes de que se vacíe el registro, ya solo apunta ${bytes(estado.escena.medidas.cabeceraDeApunte + estado.escena.medidas.celda)}.`,
   },
 };
 
@@ -241,6 +242,10 @@ const borrarEsEscribir: EscenaDeAlmacen = {
 
 /* ── 6 ─────────────────────────────────────────────────────────────────────────────────────────────── */
 
+/** Las seis que ya están, y las dos que se escriben mientras se puede ir la luz. */
+const GUARDADAS = [10, 20, 30, 40, 50, 60];
+const LAS_DOS = [25, 50];
+
 /** Un árbol pequeño con dos escrituras por delante, en el que se puede ir la luz en cualquier momento. */
 export const conCortes = (quitadas: readonly Regla[]): ConfiguracionDeAlmacen => ({
   ...base,
@@ -248,8 +253,8 @@ export const conCortes = (quitadas: readonly Regla[]): ConfiguracionDeAlmacen =>
   marcos: 3,
   controlCada: 2,
   cortes: 1,
-  previas: [10, 20, 30, 40, 50, 60],
-  pedidos: [pon(25), pon(50), lee(10), lee(25), lee(50)],
+  previas: GUARDADAS,
+  pedidos: [...LAS_DOS.map(pon), lee(10), lee(25), lee(50)],
 });
 
 /** Lo mismo en un LSM que está a punto de llenar la memoria y de fundir. */
@@ -290,7 +295,10 @@ const seVaLaLuz: EscenaDeAlmacen = {
     },
     explicacion: (finales) => {
       const cortadas = finales.filter(({ estado }) => estado.cortes > 0);
-      return `Hay ${cuantos(finales.length, 'final', 'finales')} posibles, contando el de no cortar, y en todos se encuentran las claves que se habían confirmado. Antes de contestar, el cambio ya está en el registro, así que se puede rehacer. Si se rompe una página, su copia entera también está allí. Lo que sí se puede perder es una escritura a la que nadie había contestado: pasa en ${numero(cortadas.filter(({ estado }) => estado.confirmadas.every(({ version }) => version <= 7)).length)} de esos finales.`;
+      const sinAlguna = cortadas.filter(({ estado }) =>
+        LAS_DOS.some((clave) => (buscarCelda(estado.confirmadas, clave)?.version ?? 0) <= GUARDADAS.length),
+      );
+      return `Hay ${cuantos(finales.length, 'final', 'finales')} posibles, contando el de no cortar, y en todos se encuentran las claves que se habían confirmado. Antes de contestar, el cambio ya está en el registro, así que se puede rehacer. Si se rompe una página, su copia entera también está allí. Lo que sí se puede perder es una escritura a la que nadie había contestado: pasa en ${numero(sinAlguna.length)} de esos finales.`;
     },
   },
 };
@@ -343,6 +351,63 @@ const mediaPagina: EscenaDeAlmacen = {
 
 /* ── 8 ─────────────────────────────────────────────────────────────────────────────────────────────── */
 
+const PRIMERA = 20;
+const SEGUNDA = 30;
+
+/**
+ * Dos escrituras en la misma página, con un corte después de cada una. La primera pasa al disco antes de que le
+ * llegue el turno a su apunte. `pasos` es lo que tarda en confirmarse la segunda.
+ */
+const conDosCortes = (quitadas: readonly Regla[], pasos: number): ConfiguracionDeAlmacen => ({
+  ...base,
+  quitadas,
+  controlCada: 0,
+  previas: [10, PRIMERA, SEGUNDA],
+  pedidos: [pon(PRIMERA), pon(SEGUNDA), lee(SEGUNDA)],
+  guion: [
+    { tras: 2, accion: { tipo: 'escribir-pagina', pagina: RAIZ } },
+    { tras: 0, accion: { tipo: 'cortar-la-luz', aMedias: false } },
+    { tras: 0, accion: { tipo: 'encender' } },
+    { tras: pasos, accion: { tipo: 'cortar-la-luz', aMedias: false } },
+  ],
+});
+
+/** El número del último cambio que lleva la página en el disco. */
+const numeroEnElDisco = ({ datos }: EstadoDeAlmacen): number =>
+  datos.clase === 'arbol' ? (datos.disco[RAIZ]?.lsn ?? 0) : 0;
+
+const registroDelante: EscenaDeAlmacen = {
+  id: 'el-registro-va-delante',
+  titulo: 'El registro va delante',
+  invitacion:
+    'La clave 20 cambia en memoria, la página pasa al disco y se va la luz. Al volver se guarda la 30, se contesta al cliente y la luz se va otra vez. A la izquierda, la página fue al disco sin esperar a su apunte. A la derecha, el apunte fue delante.',
+  configuracion: conDosCortes(['apuntar-antes-de-escribir-la-pagina'], 3),
+  comparar: {
+    rotulos: ['Primero la página', 'Primero el apunte'],
+    configuracion: conDosCortes([], 4),
+  },
+  horizonte: 20,
+  fotogramas: [0, 3, 5, 8, 11],
+  prediccion: {
+    pregunta: '¿Qué se lee al final de la clave 30 si la primera página no esperó a su apunte?',
+    opciones: [
+      'Lo que se guardó: su apunte sí llegó al registro',
+      'Lo de antes, aunque al cliente se le dijo que estaba guardado',
+      'Nada: la clave ha desaparecido',
+    ],
+    segun: 'las-dos-historias',
+    correcta: ([{ estado }]) => {
+      const lee30 = visible(estado, SEGUNDA);
+      if (lee30 === null) return 2;
+      return lee30 === buscarCelda(estado.confirmadas, SEGUNDA)?.version ? 0 : 1;
+    },
+    explicacion: ([sin, con]) =>
+      `Se lee la versión ${numero(visible(sin.estado, SEGUNDA) ?? 0)}, y se había confirmado la ${numero(buscarCelda(sin.estado.confirmadas, SEGUNDA)?.version ?? 0)}. Cada cambio lleva un número, y cada página guarda el del último que tiene. El ${numero(numeroEnElDisco(sin.estado))} llegó al disco con la página y sin apunte. Al volver la luz, el registro no sabía que ya se había usado y se lo dio también al cambio de la 30. Tras el segundo corte, la página parecía tenerlo ya y no se repitió. ${visible(con.estado, SEGUNDA) === buscarCelda(con.estado.confirmadas, SEGUNDA)?.version ? 'Si el apunte va delante, ese número no se da dos veces y la 30 vuelve.' : 'Con el apunte delante tampoco vuelve.'}`,
+  },
+};
+
+/* ── 9 ─────────────────────────────────────────────────────────────────────────────────────────────── */
+
 const CLAVES = 400;
 
 const llegando = (claves: readonly number[]): ConfiguracionDeAlmacen => ({
@@ -388,7 +453,7 @@ const clavesEnOrden: EscenaDeAlmacen = {
   },
 };
 
-/* ── 9 ─────────────────────────────────────────────────────────────────────────────────────────────── */
+/* ── 10 ────────────────────────────────────────────────────────────────────────────────────────────── */
 
 /** De cada veinte peticiones, once guardan una clave, cinco buscan una, tres leen diez seguidas y una borra. */
 const mezcladas = (cuantas: number, maxima: number, semilla: number): readonly Operacion[] =>
@@ -440,7 +505,7 @@ const tresCuentas: EscenaDeAlmacen = {
   },
 };
 
-/* ── 10 ────────────────────────────────────────────────────────────────────────────────────────────── */
+/* ── 11 ────────────────────────────────────────────────────────────────────────────────────────────── */
 
 const enMarcha: ConfiguracionDeAlmacen = {
   ...base,
@@ -467,6 +532,7 @@ export const escenariosDeAlmacen: readonly [EscenaDeAlmacen, ...EscenaDeAlmacen[
   borrarEsEscribir,
   seVaLaLuz,
   mediaPagina,
+  registroDelante,
   clavesEnOrden,
   tresCuentas,
   libre,

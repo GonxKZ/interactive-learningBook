@@ -78,8 +78,17 @@ describe('lo que contesta cada escena', () => {
     ],
     ['donde-esta-esta-clave', 1, ['Sin filtros, 6.', 'Con ellos, 0.', '10 bits por clave']],
     ['borrar-es-escribir', 1, ['al descubierto la versión 1,', 'tapa la vieja hasta que las dos']],
-    ['se-va-la-luz', 2, ['Hay 17 finales posibles', 'pasa en 4 de esos finales']],
+    ['se-va-la-luz', 2, ['Hay 17 finales posibles', 'pasa en 6 de esos finales']],
     ['media-pagina', 2, ['Desaparecen 3 claves', 'no se pierde ninguna']],
+    [
+      'el-registro-va-delante',
+      1,
+      [
+        'Se lee la versión 3, y se había confirmado la 5.',
+        'El 4 llegó al disco con la página y sin apunte.',
+        'ese número no se da dos veces y la 30 vuelve',
+      ],
+    ],
     ['claves-en-orden', 1, ['Al 53\u00a0%, y al 67\u00a0% si llegan revueltas']],
     [
       'las-tres-cuentas',
@@ -180,6 +189,16 @@ describe('lo que contestaría si pasara otra cosa', () => {
     const una = cambio.confirmadas.filter(({ clave }) => clave === 20 || clave > 30);
     expect(siAcabara('media-pagina', { ...cambio, confirmadas: una }, entera).opcion).toBe(1);
     expect(siAcabara('media-pagina', cambio, cambio).explicacion).toContain('también se pierden');
+  });
+
+  it('el-registro-va-delante', () => {
+    const [sin, con] = finales('el-registro-va-delante');
+    expect(siAcabara('el-registro-va-delante', con, con).opcion).toBe(0);
+    const { datos } = sin;
+    if (datos.clase === 'lsm') throw new Error('Se esperaba un árbol');
+    const rota: EstadoDeAlmacen = { ...sin, datos: { ...datos, cache: [], disco: { 1: null } } };
+    expect(siAcabara('el-registro-va-delante', rota, con).opcion).toBe(2);
+    expect(siAcabara('el-registro-va-delante', sin, sin).explicacion).toContain('tampoco vuelve');
   });
 
   it('claves-en-orden', () => {

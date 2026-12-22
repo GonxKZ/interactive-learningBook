@@ -18,9 +18,10 @@ const ficha: FichaDeMesa = {
     'Las tres cuentas, en bytes y en páginas, con cada escritura del registro, de las páginas y de las tablas.',
   ],
   omite: [
-    'Las páginas de casi todas las escenas son de 512 bytes, para que quepan en el dibujo. Lo normal es que sean de 4, 8 o 16 KiB.',
+    'Las páginas de casi todas las escenas son de 512 bytes, para que quepan en el dibujo. Lo normal es que sean de 4, 8 o 16 KiB. Un disco promete escribir enteros 512 bytes, así que una página como estas no se quedaría a medias: aquí se rompe para que se vea lo que les pasa a las grandes.',
     'Las hojas que se vacían no se juntan ni se reaprovechan. En un árbol con muchos borrados, eso lo hace otro proceso.',
-    'Cada escritura espera a su propia llamada a `fsync`. Un motor de verdad junta las de varios clientes en una.',
+    'Apuntar en el registro y contestar al cliente son aquí un solo paso. En un motor de verdad la luz se puede ir entre los dos: al volver, el cambio está guardado y el cliente no lo sabe. Si lo vuelve a pedir, se hace dos veces.',
+    'Del registro se cuentan solo los bytes de cada apunte. Si cada escritura espera a su propio `fsync`, el disco escribe cada vez una página, y entonces el registro cuesta mucho más. Un motor de verdad junta en una los apuntes de varios clientes, y así se acerca a la cuenta de la mesa.',
     'El registro se escribe de una vez. Si se cortara a mitad de un apunte, su suma de comprobación no cuadraría y se descartaría.',
     'Las tablas no se comprimen, y no se cuentan las páginas que se leen para fundirlas ni lo que ocupan sus índices y sus filtros.',
     'Cuando un nivel se llena, baja la tabla que guarda la escritura más antigua. Es una de las maneras de elegirla: RocksDB, si no se le dice otra cosa, baja la que menos pisa en el de abajo para lo que ella ocupa.',
@@ -35,6 +36,10 @@ const ficha: FichaDeMesa = {
     {
       recurso: '16_pap_1992_mohan_aries_wal_transaction_recovery',
       lugar: 'p. 97 (el registro por delante) y § 4.2 (p. 113, el número de apunte de cada página)',
+    },
+    {
+      recurso: '03-libro-2023-ostep-42-file-journaling',
+      lugar: '§ 42.3 (p. 10 y 11, qué promete el disco al escribir 512 bytes)',
     },
     {
       recurso: '16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree',

@@ -120,39 +120,44 @@ test('en los paréntesis el lector pide y devuelve, y el hueco se ve', async ({ 
   await expect(una.locator('.tyt__libre')).toHaveAttribute('aria-label', /16 bytes libres/u);
 });
 
-for (const ancho of [320, 390, 768, 1024, 1440, 1920]) {
-  test(`a ${ancho} píxeles caben las seis escenas y no se corta ningún renglón ni ningún número`, async ({
-    page,
-  }) => {
-    await abrir(page, ESCENAS, ancho);
+/** Lo que está escrito en una caja más estrecha que ello. Un valor que no cabe se encoge hasta desaparecer: ese no. */
+const cortados = (dibujos: Locator): Promise<readonly string[]> =>
+  dibujos.evaluateAll((todos) =>
+    todos.flatMap((uno) =>
+      [
+        ...uno.querySelectorAll(
+          '.tyt__linea > code, .tyt__plano, .tyt__salida, .tyt__memoria, .tyt__valor:not([data-ultimo]) > b',
+        ),
+      ]
+        .filter((parte) => parte.clientWidth > 0 && parte.scrollWidth > parte.clientWidth + 1)
+        .map((parte) => parte.textContent),
+    ),
+  );
+
+test('del teléfono a la pantalla grande caben las seis escenas, sin cortar nada ni cambiar de alto', async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await abrir(page, ESCENAS);
+  for (const ancho of [320, 390, 768, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width: ancho, height: 900 });
     for (const cual of ESCENAS) {
       const dibujos = escena(page, cual).locator('.banco__dibujo');
-      const alto = async () =>
+      const alto = () =>
         dibujos.evaluateAll((todos) => todos.map((uno) => Math.round(uno.getBoundingClientRect().height)));
-      const alPrincipio = await alto();
       const tira = escena(page, cual).getByRole('slider', { name: 'La tira del tiempo' });
-      await tira.focus();
+      await tira.press('Home');
+      const alPrincipio = await alto();
       await tira.press('End');
-      expect(await alto(), cual).toEqual(alPrincipio);
-      const cortados = await dibujos.evaluateAll((todos) =>
-        todos.flatMap((uno) =>
-          [
-            ...uno.querySelectorAll(
-              '.tyt__linea > code, .tyt__plano, .tyt__salida, .tyt__memoria, .tyt__valor:not([data-ultimo]) > b',
-            ),
-          ]
-            // Un valor que no cabe entero se encoge hasta desaparecer, y en su sitio salen puntos suspensivos.
-            .filter((parte) => parte.clientWidth > 0 && parte.scrollWidth > parte.clientWidth + 1)
-            .map((parte) => parte.textContent),
-        ),
-      );
-      expect(cortados, cual).toEqual([]);
+      expect(await alto(), `${cual} a ${ancho}`).toEqual(alPrincipio);
+      expect(await cortados(dibujos), `${cual} a ${ancho}`).toEqual([]);
     }
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
-    ).toBe(0);
-  });
-}
+    const sobra = () =>
+      page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(await sobra(), `a ${ancho}`).toBe(0);
+  }
+});
 
 for (const tema of ['light', 'dark'] as const) {
   test(`es accesible con el tema ${tema === 'light' ? 'claro' : 'oscuro'}`, async ({ page }) => {

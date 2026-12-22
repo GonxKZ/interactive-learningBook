@@ -23,6 +23,8 @@ const VENTANAS = [
 type Punto = readonly [x: number, y: number];
 
 test.describe.configure({ mode: 'serial' });
+// Con la tarjeta gráfica del equipo. Donde no la hay, como en la CI, la tecla lleva a los grabados.
+test.use({ launchOptions: { args: ['--use-angle=gl', '--enable-gpu', '--ignore-gpu-blocklist'] } });
 let servidor: Servidor;
 test.beforeAll(async () => {
   test.setTimeout(180_000);
@@ -152,6 +154,21 @@ test('la tecla del dibujo se puede pulsar con el dedo', async ({ page }) => {
   expect(caja?.height).toBeGreaterThanOrEqual(40);
 });
 
+/** Espera a que la tecla haga lo suyo. Devuelve si ha salido la película o si, sin 3D, se ha ido a los grabados. */
+async function saleLaPelicula(pagina: Page): Promise<boolean> {
+  await pagina.waitForFunction(
+    () => {
+      const grabados = document.querySelector('#descenso')?.getBoundingClientRect();
+      const seVen =
+        grabados !== undefined && grabados.width > 0 && grabados.left >= 0 && grabados.right <= innerWidth;
+      return document.documentElement.dataset['rodando'] !== undefined || seVen;
+    },
+    null,
+    { timeout: 60_000 },
+  );
+  return (await pagina.locator('html[data-rodando]').count()) > 0;
+}
+
 test('al pulsar Intro sale la película o, si aquí no se puede pintar, se llega a los grabados', async ({
   page,
 }) => {
@@ -159,12 +176,8 @@ test('al pulsar Intro sale la película o, si aquí no se puede pintar, se llega
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto(`${servidor.origen}#p1`);
   await page.keyboard.press('Enter');
-  await page.waitForFunction(
-    () => document.documentElement.dataset['rodando'] !== undefined || location.hash === '#descenso',
-    null,
-    { timeout: 60_000 },
-  );
-  if ((await page.locator('html[data-rodando]').count()) === 0) return;
+  const sale = await saleLaPelicula(page);
+  if (!sale) return;
   await page.keyboard.press('Escape');
   await expect(page.locator('html')).not.toHaveAttribute('data-rodando');
   await expect(page.locator('.escenario canvas')).toHaveCount(0);
@@ -233,12 +246,8 @@ test('cada imagen de la película cuesta menos de ocho milisegundos de JavaScrip
   await page.addInitScript(apuntarImagenes);
   await page.goto(`${servidor.origen}#p1`);
   await page.keyboard.press('Enter');
-  await page.waitForFunction(
-    () => document.documentElement.dataset['rodando'] !== undefined || location.hash === '#descenso',
-    null,
-    { timeout: 60_000 },
-  );
-  test.skip((await page.locator('html[data-rodando]').count()) === 0, 'aquí no se puede pintar en 3D');
+  const sale = await saleLaPelicula(page);
+  test.skip(!sale, 'aquí no se puede pintar en 3D');
   const perfil = page.locator('.paginas [data-perfil]');
   const medidas: { hasta: number; ms: number; llamadas: number }[] = [];
   // De la sala a la placa, los chips, los vasos, el canal y la vuelta.
@@ -287,12 +296,8 @@ test.describe('con el dedo', () => {
     const tecla = await pagina.locator('.paginas .plancha[data-cual="de-pie"] [data-intro]').boundingBox();
     if (tecla === null) throw new Error('la tecla no se ve');
     await pagina.touchscreen.tap(tecla.x + tecla.width / 2, tecla.y + tecla.height / 2);
-    await pagina.waitForFunction(
-      () => document.documentElement.dataset['rodando'] !== undefined || location.hash === '#descenso',
-      null,
-      { timeout: 60_000 },
-    );
-    test.skip((await pagina.locator('html[data-rodando]').count()) === 0, 'aquí no se puede pintar en 3D');
+    const sale = await saleLaPelicula(pagina);
+    test.skip(!sale, 'aquí no se puede pintar en 3D');
   }
 
   test('un toque abre la tapa', async ({ page }) => {

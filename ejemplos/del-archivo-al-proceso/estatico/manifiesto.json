@@ -1,0 +1,32 @@
+{
+  "id": "del-archivo-al-proceso/estatico",
+  "titulo": "El mismo programa con las bibliotecas dentro",
+  "archivos": [
+    "mapa.c"
+  ],
+  "pasos": [
+    {
+      "id": "dinamico",
+      "titulo": "Enlazado dinámico",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 mapa.c -o mapa && stat -c '%s bytes en el disco' mapa && setarch -R ./mapa | tail -1 && strace -o traza ./mapa > /dev/null; echo \"$(sed '/proc.self.maps/,$d' traza | wc -l) llamadas al sistema antes de main\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "25 regiones"
+        }
+      }
+    },
+    {
+      "id": "estatico",
+      "titulo": "Enlazado estático",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 -static mapa.c -o mapa && stat -c '%s bytes en el disco' mapa && setarch -R ./mapa && strace -o traza ./mapa > /dev/null; echo \"$(sed '/proc.self.maps/,$d' traza | wc -l) llamadas al sistema antes de main\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "12 regiones"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

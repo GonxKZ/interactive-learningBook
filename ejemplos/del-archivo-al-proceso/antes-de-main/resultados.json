@@ -1,0 +1,29 @@
+{
+  "id": "del-archivo-al-proceso/antes-de-main",
+  "huella": "0f0ea006819473ccecaa84e23badf9784456d4c188a275b153b28eb226e027b3",
+  "huellas": {
+    "manifiesto": "e2f6ec42601ed600c4803d117727f0fb7638ea554da4a640b6996dd493e8aa7e",
+    "archivos": [
+      {
+        "nombre": "antes.c",
+        "huella": "3f17154783ff731d29703f20e3b1676291b27df27a51235c2145efd2e43218ff"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:56:31.149Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 antes.c -o antes && ./antes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "preparar\nmain\n",
+      "errores": ""
+    }
+  ]
+}

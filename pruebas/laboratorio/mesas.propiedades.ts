@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { probarMesa } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
 import { abrirBiblioteca } from '#infra/biblioteca/biblioteca.ts';
 import { registro } from '#ui/laboratorio/registro.ts';
+import { sePrueba } from './afectadas.ts';
 
 const { recursos: obras } = await abrirBiblioteca();
 const recursos = new Set(obras.keys());
@@ -20,7 +21,8 @@ describe('el registro de laboratorios', () => {
 });
 
 for (const { mesas } of registro.laboratorios.values()) {
-  for (const mesa of mesas.values()) mesa.usar((suya) => probarMesa(suya, { recursos }));
+  for (const [id, mesa] of mesas) if (sePrueba(id)) mesa.usar((suya) => probarMesa(suya, { recursos }));
 }
-for (const instrumento of registro.instrumentos.values())
-  instrumento.usar((suyo) => probarMesa(suyo, { recursos }));
+for (const [id, instrumento] of registro.instrumentos) {
+  if (sePrueba(id)) instrumento.usar((suyo) => probarMesa(suyo, { recursos }));
+}

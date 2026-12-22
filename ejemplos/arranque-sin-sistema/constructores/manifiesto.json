@@ -1,0 +1,49 @@
+{
+  "id": "arranque-sin-sistema/constructores",
+  "titulo": "Funciones que se ejecutan antes que main",
+  "archivos": [
+    "main.c",
+    "apuntes.c",
+    "apuntes.h",
+    "arranque.c",
+    "enlazado.ld",
+    "emular.py",
+    "traza.txt"
+  ],
+  "pasos": [
+    {
+      "id": "chip",
+      "titulo": "En un Cortex-M4 emulado, tres encendidos",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld main.c apuntes.c arranque.c -o programa.elf && head -n 1 traza.txt | sha256sum --check --quiet && tail -n +2 traza.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "apuntes = 'rcm'"
+        }
+      }
+    },
+    {
+      "id": "secciones",
+      "titulo": "Dónde ha apuntado el compilador las dos funciones",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -c main.c && llvm-readelf --sections main.o | grep -E \"Name|INIT_ARRAY\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": ".init_array.200"
+        }
+      }
+    },
+    {
+      "id": "tabla",
+      "titulo": "El array que junta el enlazador",
+      "orden": "llvm-objdump -s -j .init_array programa.elf && llvm-nm -n programa.elf | grep \" t \"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "encender_el_reloj"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

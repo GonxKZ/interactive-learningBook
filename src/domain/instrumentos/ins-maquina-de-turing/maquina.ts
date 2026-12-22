@@ -75,7 +75,7 @@ function abarcar(cinta: Cinta, casilla: number): Cinta {
   return falta > 0 ? { ...cinta, celdas: cinta.celdas + BLANCO.repeat(falta) } : cinta;
 }
 
-function escribir(cinta: Cinta, casilla: number, simbolo: string): Cinta {
+export function escribir(cinta: Cinta, casilla: number, simbolo: string): Cinta {
   const { desde, celdas } = abarcar(cinta, casilla);
   const lugar = casilla - desde;
   return { desde, celdas: celdas.slice(0, lugar) + simbolo + celdas.slice(lugar + 1) };

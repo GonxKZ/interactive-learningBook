@@ -1,0 +1,41 @@
+{
+  "id": "circuitos-con-memoria/contador",
+  "huella": "a5089e2ed29eb78096049ad4caf007d4edafb0663ee9e678cdca93632e55036d",
+  "huellas": {
+    "manifiesto": "d7f1bcf667062fafc804b864ba9251e0bfc47402117ec9a9ff0eaf4c08f7a990",
+    "archivos": [
+      {
+        "nombre": "contador.c",
+        "huella": "7113e2f3a1c2825881ac37c840e67810615f415d8b7afe2c8cee762037bc4a65"
+      },
+      {
+        "nombre": "de-uno-en-uno.c",
+        "huella": "ce78b8ec95c062ae2473dbb4d95f08bc605785f01df5e74223f48484c6582f48"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:58:55.119Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "a-la-vez",
+      "orden": "gcc -std=c23 -Wall -Wextra contador.c -o contador && ./contador",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 1 2 3 4 5 6 7 0 1 \n",
+      "errores": ""
+    },
+    {
+      "id": "de-uno-en-uno",
+      "orden": "gcc -std=c23 -Wall -Wextra de-uno-en-uno.c -o de-uno-en-uno && ./de-uno-en-uno",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 7 6 5 4 3 2 1 0 7 \n",
+      "errores": ""
+    }
+  ]
+}

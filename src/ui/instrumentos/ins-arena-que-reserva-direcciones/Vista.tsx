@@ -6,10 +6,7 @@
 import { useRef } from 'react';
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
 import { mesaDeLaArena } from '#dominio/instrumentos/ins-arena-que-reserva-direcciones/instrumento.ts';
-import type {
-  Accion,
-  Objeto,
-} from '#dominio/instrumentos/ins-arena-que-reserva-direcciones/instrumento.ts';
+import type { Accion, Objeto } from '#dominio/instrumentos/ins-arena-que-reserva-direcciones/instrumento.ts';
 import {
   PAGINA,
   PAGINAS_POR_TRAMO,
@@ -76,14 +73,25 @@ function Medidas({ estado: { avance, comprometido, conMarco }, pieza }: Props) {
   const tiras = [
     { id: 'avance', nombre: 'avance', mide: avance, valor: bytes(avance) },
     { id: 'comprometido', nombre: 'comprometido', mide: comprometido, valor: enKib(comprometido) },
-    { id: 'residente', nombre: 'residente', mide: conMarco.length * PAGINA, valor: enKib(conMarco.length * PAGINA) },
+    {
+      id: 'residente',
+      nombre: 'residente',
+      mide: conMarco.length * PAGINA,
+      valor: enKib(conMarco.length * PAGINA),
+    },
   ];
   return (
     <div className="arena__medidas">
       {tiras.map(({ id, nombre, mide, valor }) => {
         const medida: Medidas<'--parte'> = { '--parte': `${parteDe(mide)}%` };
         return (
-          <div key={id} className="arena__medida" data-cual={id} data-nada={mide === 0 ? '' : undefined} {...pieza(id)}>
+          <div
+            key={id}
+            className="arena__medida"
+            data-cual={id}
+            data-nada={mide === 0 ? '' : undefined}
+            {...pieza(id)}
+          >
             <span>{nombre}</span>
             <i style={medida} />
             <b data-valor>{valor}</b>
@@ -98,7 +106,12 @@ function Medidas({ estado: { avance, comprometido, conMarco }, pieza }: Props) {
 function Objetos({ estado: { objetos, avance, marca }, pieza }: Props) {
   const papel = useQueSeVea((suyo) => [suyo.querySelector<HTMLElement>('[data-ultima]')], objetos);
   const laMarca = (
-    <span key="marca" className="arena__marca" data-puesta={marca === null ? undefined : ''} {...pieza('marca')}>
+    <span
+      key="marca"
+      className="arena__marca"
+      data-puesta={marca === null ? undefined : ''}
+      {...pieza('marca')}
+    >
       <span>marca</span>
       <b data-valor>{marca === null ? '–' : cifra(marca)}</b>
     </span>
@@ -282,7 +295,11 @@ function Vista(props: Props) {
   const { escena, medio } = props;
   const conMandos = escena === 'libre' && medio === 'pantalla';
   return (
-    <div className="arena" data-en-papel={medio === 'papel' ? '' : undefined} data-con-mandos={conMandos ? '' : undefined}>
+    <div
+      className="arena"
+      data-en-papel={medio === 'papel' ? '' : undefined}
+      data-con-mandos={conMandos ? '' : undefined}
+    >
       <Medidas {...props} />
       <Objetos {...props} />
       <Reserva {...props} />

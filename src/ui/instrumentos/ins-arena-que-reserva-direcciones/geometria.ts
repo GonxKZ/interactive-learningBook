@@ -1,8 +1,5 @@
 /** Qué hay en cada página de la arena y por dónde va cada cosa dentro de su casilla. */
-import type {
-  Estado,
-  Suceso,
-} from '#dominio/instrumentos/ins-arena-que-reserva-direcciones/instrumento.ts';
+import type { Estado, Suceso } from '#dominio/instrumentos/ins-arena-que-reserva-direcciones/instrumento.ts';
 import {
   PAGINA,
   RESERVA,
@@ -58,7 +55,8 @@ export function dondeHaPasado(sucesos: readonly Suceso[], { avance }: Estado): r
   let donde: readonly number[] = [Math.floor(enElAvance)];
   for (const suceso of sucesos) {
     if (suceso.tipo === 'pide') donde = paginasDe(suceso.objeto);
-    else if (suceso.tipo === 'escribe') donde = suceso.nuevas.length > 0 ? suceso.nuevas : paginasDe(suceso.objeto);
+    else if (suceso.tipo === 'escribe')
+      donde = suceso.nuevas.length > 0 ? suceso.nuevas : paginasDe(suceso.objeto);
     else if (suceso.tipo === 'entrega') donde = suceso.paginas;
   }
   return [donde[0] ?? 0, donde.at(-1) ?? 0];

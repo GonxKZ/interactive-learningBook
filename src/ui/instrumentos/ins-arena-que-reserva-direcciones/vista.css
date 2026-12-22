@@ -11,11 +11,7 @@
     gap: 0.5rem;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto minmax(3.5rem, 1fr);
-    block-size: clamp(
-      min(18rem, calc(var(--caja-alto, 44rem) - 3rem)),
-      var(--alto-de-dibujo, 30rem),
-      36rem
-    );
+    block-size: clamp(min(18rem, calc(var(--caja-alto, 44rem) - 3rem)), var(--alto-de-dibujo, 30rem), 36rem);
     font-family: var(--letra-codigo);
     font-size: 0.8125rem;
     line-height: 1;
@@ -313,7 +309,8 @@
     outline-offset: -2px;
   }
 
-  .arena :is(.arena__pagina, .arena__tramo, .arena__medida, .arena__objetos, .arena__reserva):is(
+  .arena
+    :is(.arena__pagina, .arena__tramo, .arena__medida, .arena__objetos, .arena__reserva):is(
       [data-senalada],
       [data-elegida],
       [data-vecina],
@@ -325,7 +322,7 @@
   /* — Lo que se le puede pedir ———————————————————————————————————————————————— */
 
   .arena[data-con-mandos] {
-    grid-template-rows: auto auto minmax(3.5rem, 1fr) auto;
+    grid-template-rows: auto auto minmax(3.25rem, 1fr) auto;
   }
 
   .arena__en-blanco,
@@ -359,15 +356,27 @@
     font-style: italic;
   }
 
+  .arena__en-blanco > button > b {
+    font-weight: var(--peso-fuerte);
+    text-align: center;
+  }
+
   .arena__en-blanco > button:hover {
     background: var(--papel-elevado);
     border-style: solid;
+  }
+
+  /* Cada orden, con el ancho de su palabra. */
+  .arena__ordenes {
+    grid-auto-columns: minmax(2.75rem, max-content);
+    justify-content: space-between;
   }
 
   .arena__ordenes > button {
     min-block-size: 2.75rem;
     font-family: var(--letra-prosa);
     text-align: center;
+    white-space: nowrap;
   }
 
   .arena__mandos button:disabled {
@@ -400,6 +409,19 @@
 
     .arena__objeto > small {
       margin-inline-start: -0.25rem;
+    }
+
+    /* En una papeleta tan estrecha, la medida y su unidad van en dos renglones. */
+    .arena__en-blanco > button {
+      gap: 0.0625rem;
+    }
+
+    .arena__en-blanco > button > span {
+      font-size: 0.6875rem;
+    }
+
+    .arena__en-blanco > button > b {
+      inline-size: min-content;
     }
   }
 

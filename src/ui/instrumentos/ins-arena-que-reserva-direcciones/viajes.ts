@@ -1,8 +1,5 @@
 /** Qué datos se mueven en cada paso de la arena. */
-import type {
-  Estado,
-  Suceso,
-} from '#dominio/instrumentos/ins-arena-que-reserva-direcciones/instrumento.ts';
+import type { Estado, Suceso } from '#dominio/instrumentos/ins-arena-que-reserva-direcciones/instrumento.ts';
 import { PAGINA, cifra } from '#dominio/instrumentos/ins-arena-que-reserva-direcciones/medidas.ts';
 import type { Viaje } from '../../laboratorio/vista.ts';
 

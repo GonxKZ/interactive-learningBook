@@ -1,0 +1,51 @@
+{
+  "id": "punteros-y-arrays/uno-de-mas-optimizado",
+  "titulo": "Lo que hace el compilador con una vuelta de más",
+  "archivos": [
+    "uno-de-mas.c"
+  ],
+  "pasos": [
+    {
+      "id": "optimizado",
+      "titulo": "GCC con -O2",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 uno-de-mas.c -o uno-de-mas && ./uno-de-mas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "casilla 5: ocupada"
+        }
+      }
+    },
+    {
+      "id": "ensamblador",
+      "titulo": "Lo que ha quedado de `hay_alguien` con `-O2`",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -c uno-de-mas.c && objdump -d -M intel --no-show-raw-insn --disassemble=hay_alguien uno-de-mas.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "eax,0x1"
+        }
+      }
+    },
+    {
+      "id": "a-medias",
+      "titulo": "GCC con -O1",
+      "orden": "gcc -std=c23 -Wall -Wextra -O1 uno-de-mas.c -o uno-de-mas && ./uno-de-mas",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "detectar",
+      "titulo": "Con el detector de comportamiento indefinido",
+      "orden": "gcc -std=c23 -g -fsanitize=undefined uno-de-mas.c -o uno-de-mas && ./uno-de-mas",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "undefined",
+        "aviso": "index 5 out of bounds for type 'int [5]'"
+      }
+    }
+  ],
+  "determinista": true
+}

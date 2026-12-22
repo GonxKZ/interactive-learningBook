@@ -1,0 +1,20 @@
+{
+  "id": "enteros/suma-comprobada",
+  "titulo": "Preguntar si una suma cabe sin hacerla",
+  "archivos": ["suma.c"],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC y el detector",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fsanitize=undefined -fno-sanitize-recover suma.c -o suma && ./suma",
+      "espera": { "clase": "exito", "salida": { "contiene": "0 respuestas distintas" } }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang y el detector",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 -fsanitize=undefined -fno-sanitize-recover=all suma.c -o suma && ./suma",
+      "espera": { "clase": "exito", "salida": { "contiene": "0 respuestas distintas" } }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,50 @@
+{
+  "id": "punteros-y-arrays/restrict",
+  "huella": "d359413f42a19ee98709b35f8c8d40e16d4f2b3187e88f9e4296326464998687",
+  "huellas": {
+    "manifiesto": "99c2aa2e16c90a71618c6f25e1188b800ce8f956b18dbd5c74d0fa7b6c809b98",
+    "archivos": [
+      {
+        "nombre": "mentir.c",
+        "huella": "af4fd9007ca394e516d8673b5509d0eea9cca40d52d1e6ef3ccf7d0ae0b8bf77"
+      },
+      {
+        "nombre": "sumar.c",
+        "huella": "f7edf831a2bd04dabb0c30673f2bec936a91a7da3a55ca06bb309071c4f744d0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:38:52.292Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "orden": "gcc -std=c23 -O0 mentir.c sumar.c -o mentir && ./mentir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sumar:        2 12 22 32\nsumar_aparte: 2 12 22 32\n",
+      "errores": ""
+    },
+    {
+      "id": "optimizado",
+      "orden": "gcc -std=c23 -O2 mentir.c sumar.c -o mentir && ./mentir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sumar:        2 12 22 32\nsumar_aparte: 2 11 21 31\n",
+      "errores": ""
+    },
+    {
+      "id": "silencio",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -c mentir.c && clang -std=c23 -Wall -Wextra -O2 -c mentir.c && echo 'compila sin un aviso'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compila sin un aviso\n",
+      "errores": ""
+    }
+  ]
+}

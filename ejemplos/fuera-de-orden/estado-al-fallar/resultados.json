@@ -1,0 +1,30 @@
+{
+  "id": "fuera-de-orden/estado-al-fallar",
+  "huella": "cb14b88bb6ad582dcda752817e780a3bf4e8af62c1e1dd30f9ab4db18bfa34ab",
+  "huellas": {
+    "manifiesto": "1e38ac370b57933712d5947c5eba13104aa7fecde92c7447dad5e01b5b349456",
+    "archivos": [
+      {
+        "nombre": "fallo.s",
+        "huella": "b15636bf10140c66f165f904d15cad381d656c385ad465a5702d9d06f9492e02"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:17:01.724Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gdb": "GNU gdb (Ubuntu 17.1-2ubuntu1) 17.1",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "depurar",
+      "orden": "gcc -no-pie fallo.s -o fallo && gdb -batch -nx -iex 'set debuginfod enabled off' -iex 'set disassembly-flavor intel' -ex run -ex 'printf \"rax = %ld, rcx = %ld\\n\", $rax, $rcx' -ex 'x/i $rip' ./fallo 2> /dev/null | tail -n 2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "rax = 10, rcx = 1\n=> 0x40111f <main+25>:\tmov    rsi,QWORD PTR [rdx]\n",
+      "errores": ""
+    }
+  ]
+}

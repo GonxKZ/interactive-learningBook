@@ -1,0 +1,87 @@
+{
+  "id": "enteros/uno-mas",
+  "titulo": "Sumar uno al mayor `int` y comparar",
+  "archivos": [
+    "uno_mas.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC, optimizando",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 uno_mas.c -o uno_mas && ./uno_mas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2147483647 + 1 = -2147483648, ¿es mayor? sí"
+        }
+      }
+    },
+    {
+      "id": "gcc-sin-optimizar",
+      "titulo": "Con GCC, sin optimizar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 uno_mas.c -o uno_mas && ./uno_mas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2147483647 + 1 = -2147483648, ¿es mayor? sí"
+        }
+      }
+    },
+    {
+      "id": "clang-sin-optimizar",
+      "titulo": "Con Clang, sin optimizar",
+      "orden": "clang -std=c23 -Wall -Wextra -O0 uno_mas.c -o uno_mas && ./uno_mas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2147483647 + 1 = -2147483648, ¿es mayor? no"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang, optimizando",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 uno_mas.c -o uno_mas && ./uno_mas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2147483647 + 1 = -2147483648, ¿es mayor? sí"
+        }
+      }
+    },
+    {
+      "id": "fwrapv",
+      "titulo": "Con GCC, optimizando y con `-fwrapv`",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fwrapv uno_mas.c -o uno_mas && ./uno_mas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2147483647 + 1 = -2147483648, ¿es mayor? no"
+        }
+      }
+    },
+    {
+      "id": "buscar-el-no",
+      "titulo": "Buscar la palabra «no» en el ensamblador de cada uno",
+      "orden": "gcc -std=c23 -O2 -S uno_mas.c -o gcc.s && clang -std=c23 -O0 -S uno_mas.c -o clang.s && grep -c '\"no\"' gcc.s clang.s",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "gcc.s:0\nclang.s:1"
+        }
+      }
+    },
+    {
+      "id": "buscar-el-no-fwrapv",
+      "titulo": "Buscarla en el de GCC con `-fwrapv`",
+      "orden": "gcc -std=c23 -O2 -fwrapv -S uno_mas.c -o fwrapv.s && grep -cH '\"no\"' fwrapv.s",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fwrapv.s:1"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

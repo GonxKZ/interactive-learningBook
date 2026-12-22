@@ -41,11 +41,8 @@ export const escenarios: readonly [Escena, ...Escena[]] = [
       segun: 'esta-historia',
       pregunta: '¿Cuántas lecturas de memoria hacen falta, de media, para leer uno de esos enteros?',
       opciones: ['Una justa', 'Una y un poco más', 'Cinco'],
-      correcta: ([{ estado }]) => {
-        const media = estado.lecturas / estado.hechos;
-        if (media === 1) return 0;
-        return media < 2 ? 1 : 2;
-      },
+      // Una justa no puede salir nunca, porque la TLB empieza vacía.
+      correcta: ([{ estado }]) => (estado.lecturas / estado.hechos < 2 ? 1 : 2),
       explicacion: ([{ estado }]) =>
         `Salen ${enDecimal(estado.lecturas / estado.hechos)}. Hubo ${estado.fallos} fallos, uno al entrar en cada página, y cada uno añadió cuatro lecturas. Repartidas entre ${estado.hechos} enteros casi no se notan. La respuesta «cinco» sería la buena si cada lectura estrenara página.`,
     },
@@ -88,11 +85,8 @@ export const escenarios: readonly [Escena, ...Escena[]] = [
       pregunta:
         '¿Cuántas lecturas de memoria hace por columnas, si los 64 enteros son los mismos que por filas?',
       opciones: ['Las mismas', 'Más del doble', 'Dieciséis veces más'],
-      correcta: ([columnas, filas]) => {
-        const veces = lecturasDe(columnas) / lecturasDe(filas);
-        if (veces === 1) return 0;
-        return veces < 16 ? 1 : 2;
-      },
+      // Dieciséis veces más no puede salir: un fallo cuesta cinco lecturas y un acierto, una.
+      correcta: ([columnas, filas]) => (lecturasDe(columnas) > lecturasDe(filas) ? 1 : 0),
       explicacion: ([columnas, filas]) =>
         `Por columnas son ${lecturasDe(columnas)} y por filas, ${lecturasDe(filas)}. Al bajar por una columna se pasa por 16 páginas antes de volver a la primera, y solo caben ocho, así que fallan las ${columnas.estado.fallos} lecturas. Por filas falla la primera de cada fila, ${filas.estado.fallos} en total.`,
     },

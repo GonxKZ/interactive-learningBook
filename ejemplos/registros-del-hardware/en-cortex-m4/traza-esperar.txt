@@ -1,0 +1,7 @@
+== esperar-sin.elf: RXNE se pone a 1 cuando van 1000 instrucciones
+lecturas de USART1_SR: 1
+tras 101000 instrucciones sigue en 08000020: b #0x8000020
+
+== esperar-con.elf: RXNE se pone a 1 cuando van 1000 instrucciones
+lecturas de USART1_SR: 333
+esperar() vuelve en la instrucción 1005

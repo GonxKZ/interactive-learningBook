@@ -187,3 +187,69 @@ describe('las acciones del lector', () => {
     expect(bytesGrabados({ regiones: [], secciones: [], simbolos: [], quejas: [] })).toBe(0);
   });
 });
+
+describe('lo que deja sin borrar el arranque', () => {
+  const alBorrar = (inicio: string, fin: string): string | undefined =>
+    historia({
+      programa: 'caja',
+      guion: DEL_CAPITULO.replace('ceros_inicio = .;', `ceros_inicio = ${inicio};`).replace(
+        'ceros_fin = .;',
+        `ceros_fin = ${fin};`,
+      ),
+    }).textos.at(-2);
+  const FALTA = '`pasos` no estaba entre ellos, y sigue con lo que tuviera.';
+
+  it('`pasos` está justo antes de lo que se borra, o justo después', () => {
+    expect(alBorrar('. + 4', '.')).toBe(`\`arrancar\` pone a cero 4 bytes desde 0x20000024. ${FALTA}`);
+    expect(alBorrar('datos_inicio', 'datos_fin')).toBe(
+      `\`arrancar\` pone a cero 32 bytes desde 0x20000000. ${FALTA}`,
+    );
+  });
+});
+
+describe('las reglas que no se pueden romper avisan cuando se rompen', () => {
+  const { estado } = historia({ programa: 'caja', guion: DEL_CAPITULO });
+  const { enlace, final } = estado;
+  if (enlace === null || final === null) throw new Error('el guion del capítulo no ha llegado a `main`');
+  const [primera] = enlace.secciones;
+  if (primera === undefined) throw new Error('no hay secciones');
+
+  /** Las reglas que no se cumplen, por su lugar en la lista. */
+  const rotas = (otro: Partial<Estado>): readonly number[] =>
+    motor.invariantes.flatMap(({ seCumple }, lugar) => (seCumple({ ...estado, ...otro }) ? [] : [lugar]));
+  const en = (desde: number, tamano: number) => ({ ...primera, vma: desde, tamano });
+  const con = (...secciones: readonly (typeof primera)[]): Partial<Estado> => ({
+    enlace: { ...enlace, secciones },
+    final: null,
+  });
+  const queja = { clase: 'sin-definir', nombre: 'x' } as const;
+
+  it('al principio y al final se cumplen todas', () => {
+    expect(rotas({})).toEqual([]);
+    expect(rotas(motor.iniciar(estado.configuracion))).toEqual([]);
+  });
+
+  it('dos secciones no comparten direcciones, vayan en el orden que vayan', () => {
+    expect(rotas(con(en(100, 8), en(108, 8)))).toEqual([]);
+    expect(rotas(con(en(108, 8), en(100, 8)))).toEqual([]);
+    expect(rotas(con(en(100, 8), en(107, 8)))).toEqual([0]);
+    expect(rotas(con(en(107, 8), en(100, 8)))).toEqual([0]);
+  });
+
+  it('con una queja no se graba nada', () => {
+    const conQueja = { ...enlace, quejas: [queja] };
+    expect(rotas({ enlace: conQueja })).toEqual([1]);
+    expect(rotas({ enlace: conQueja, fase: { tipo: 'no-enlaza' } })).toEqual([]);
+    expect(rotas({ enlace: conQueja, fase: { tipo: 'colocando', hechas: 1 } })).toEqual([]);
+  });
+
+  it('no se da por sabida una huella que depende del ruido', () => {
+    const { copia, ceros } = estado.escrito;
+    expect(rotas({ escrito: { copia: null, ceros } })).toEqual([2]);
+    expect(rotas({ escrito: { copia, ceros: null } })).toEqual([2]);
+    expect(rotas({ escrito: { copia: null, ceros: null }, final: { ...final, huella: null } })).toEqual([]);
+    // Con media partícula copiada tampoco se sabe.
+    const media = copia === null ? null : { ...copia, hasta: copia.hasta - 4 };
+    expect(rotas({ escrito: { copia: media, ceros } })).toEqual([2]);
+  });
+});

@@ -1,0 +1,21 @@
+{
+  "id": "ambito-y-vida/recordar",
+  "titulo": "Una función que devuelve siempre la misma dirección",
+  "archivos": [
+    "recordar.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar con todos los avisos y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -Wpedantic recordar.c -o recordar && ./recordar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^2 2$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

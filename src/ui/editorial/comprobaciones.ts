@@ -14,8 +14,8 @@ import type { CategoriaEpistemica } from '#dominio/epistemologia/categoria.ts';
 import type { Hito } from '#dominio/hipergrafo/hipergrafo.ts';
 import { esperado } from './alcance.ts';
 import type { Alcance } from './alcance.ts';
-import type { Pieza } from './apuestas.ts';
 import { numeracionDe, posicionDe, responsableDe } from './consultas.ts';
+import type { Pieza } from './piezas.ts';
 
 type Anotador = (atributo: string, valor: string, problema: string, que: string) => void;
 
@@ -31,11 +31,21 @@ function nombreDelCapitulo(alcance: Alcance, capitulo: string, titulo: string): 
   return `el capítulo ${etiqueta}, «${titulo}»`;
 }
 
-/** `<T>`: el término existe y, si se construye más adelante, se adelanta la primera vez. */
+/** Lo construye otro capítulo del plan que aún no ha escrito su ficha. No es un error: se está escribiendo. */
+function terminoPendiente(alcance: Alcance, id: string): boolean {
+  const { plan, terminos } = alcance.libro.contenido;
+  const responsable = responsableDe(plan, 'terminos', id);
+  return !terminos.has(id) && responsable !== null && responsable.id !== alcance.capitulo;
+}
+
+/**
+ * `<T>`: el término tiene ficha, o la tendrá porque el plan se lo asigna a otro capítulo, y si se
+ * construye más adelante se adelanta la primera vez.
+ */
 export function usarTermino(alcance: Alcance, id: string, adelanto: string | undefined): void {
   const anotar = anotador(alcance, 'T');
   const { plan, terminos } = alcance.libro.contenido;
-  if (!terminos.has(id)) {
+  if (!terminos.has(id) && !terminoPendiente(alcance, id)) {
     anotar(
       'id',
       id,

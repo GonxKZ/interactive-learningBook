@@ -1,19 +1,21 @@
 /**
- * Unos pocos que representen a todos, en su orden: la mitad, los que más texto llevan, que son los que se salen
- * de su sitio; los demás, repartidos de principio a fin.
+ * Unos pocos que representen a todos, en su orden: la mitad, los que más pesan en cada cosa que se mira, por turnos;
+ * los demás, repartidos de principio a fin.
  */
 export function elegirRepresentativos<Uno>(
   todos: readonly Uno[],
   cuantos: number,
-  largo: (uno: Uno) => number,
+  ...pesos: readonly ((uno: Uno) => number)[]
 ): readonly Uno[] {
   if (todos.length <= cuantos) return todos;
-  const conMasTexto = todos
-    .map((uno, lugar) => ({ lugar, largo: largo(uno) }))
-    .sort((uno, otro) => otro.largo - uno.largo)
-    .slice(0, Math.floor(cuantos / 2))
-    .map(({ lugar }) => lugar);
-  const elegidos = new Set(conMasTexto);
+  const deMasAMenos = pesos.map((peso) =>
+    todos
+      .map((uno, lugar) => ({ lugar, peso: peso(uno) }))
+      .sort((uno, otro) => otro.peso - uno.peso)
+      .map(({ lugar }) => lugar),
+  );
+  const porTurnos = todos.flatMap((_, puesto) => deMasAMenos.flatMap((lugares) => lugares[puesto] ?? []));
+  const elegidos = new Set([...new Set(porTurnos)].slice(0, Math.floor(cuantos / 2)));
   const quedan = todos.map((_, lugar) => lugar).filter((lugar) => !elegidos.has(lugar));
   const faltan = cuantos - elegidos.size;
   for (let turno = 0; turno < faltan; turno += 1) {

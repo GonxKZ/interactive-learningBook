@@ -83,6 +83,49 @@ export async function abrirComoPagina(
   await pagina.setViewportSize({ width: ancho, height: alto });
   await pagina.goto(direccion);
   await pagina.addStyleTag({ content: `:root { --caja-alto: ${alto}px } .hoja { padding: 0 !important }` });
+  // Con la máquina ocupada, la letra puede llegar tarde, y con la de repuesto el dibujo mide otra cosa.
+  await pagina.evaluate(() => document.fonts.ready.then(() => undefined));
+}
+
+/**
+ * Lo que hace que un momento merezca mirarse con más cuidado: cuánto texto lleva y cuántas cosas están en él donde no
+ * están en ningún otro. Un botón que solo encoge en el paso 7 se nota en lo segundo. Se ejecuta dentro de la página.
+ */
+export function pesoDeCadaMomento(): readonly { readonly texto: number; readonly rareza: number }[] {
+  const dibujos = [...document.querySelectorAll('[data-momento]')].filter((dibujo) =>
+    dibujo.checkVisibility(),
+  );
+  const colocados = dibujos.map((dibujo) => {
+    const marco = dibujo.getBoundingClientRect();
+    const veces = new Map<string, number>();
+    return [...dibujo.querySelectorAll('*')].map((elemento) => {
+      const quien =
+        elemento.getAttribute('data-pieza') ??
+        `${elemento.localName}.${elemento.getAttribute('class') ?? ''}`;
+      const cual = (veces.get(quien) ?? 0) + 1;
+      veces.set(quien, cual);
+      const { x, y, width, height } = elemento.getBoundingClientRect();
+      return [quien, cual, ...[x - marco.x, y - marco.y, width, height].map(Math.round)].join(' ');
+    });
+  });
+  const momentosCon = new Map<string, number>();
+  for (const sitio of colocados.flat()) momentosCon.set(sitio, (momentosCon.get(sitio) ?? 0) + 1);
+  return dibujos.map((dibujo, lugar) => ({
+    texto: dibujo.textContent.length,
+    rareza: (colocados[lugar] ?? []).reduce((suma, sitio) => suma + 1 / (momentosCon.get(sitio) ?? 1), 0),
+  }));
+}
+
+/** En qué momento de la hoja está lo que señala cada selector. Se ejecuta dentro de la página. */
+export function momentoDeCada(selectores: readonly string[]): readonly (string | null)[] {
+  return selectores.map(
+    (selector) =>
+      document
+        .querySelector(selector)
+        ?.closest('section')
+        ?.querySelector('[data-momento]')
+        ?.getAttribute('data-momento') ?? null,
+  );
 }
 
 /**
@@ -91,8 +134,18 @@ export async function abrirComoPagina(
  */
 export function dibujosFueraDePagina(): readonly string[] {
   const MARGEN = 1;
+  /** Entre dos pasos no se redondea nada: el mismo contenido mide lo mismo, y un píxel de más ya mueve la página. */
+  const CRECE = 0.5;
+  interface Lados {
+    readonly alto: number;
+    readonly ancho: number;
+    /** Hasta dónde llega dentro del dibujo. */
+    readonly abajo: number;
+    readonly derecha: number;
+  }
   interface Medido {
     readonly momento: string;
+    readonly piezas: ReadonlyMap<string, Lados>;
     readonly caja: number;
     readonly alto: number;
     readonly ancho: number;
@@ -106,12 +159,25 @@ export function dibujosFueraDePagina(): readonly string[] {
       ?.querySelector('.mide-el-alto')
       ?.getBoundingClientRect().height;
     if (!dibujo.checkVisibility() || tope === undefined) continue;
-    const caja = dibujo.getBoundingClientRect().height;
+    const marco = dibujo.getBoundingClientRect();
+    const caja = marco.height;
     const historia = dibujo.getAttribute('data-historia') ?? '';
     const suyos = historias.get(historia) ?? [];
     historias.set(historia, suyos);
     suyos.push({
       momento: dibujo.getAttribute('data-momento') ?? '',
+      piezas: new Map(
+        [...dibujo.querySelectorAll('[data-pieza]')].map((pieza) => {
+          const { width, height, bottom, right } = pieza.getBoundingClientRect();
+          const lados = {
+            alto: height,
+            ancho: width,
+            abajo: bottom - marco.top,
+            derecha: right - marco.left,
+          };
+          return [pieza.getAttribute('data-pieza') ?? '', lados] as const;
+        }),
+      ),
       caja,
       // Lo que se desborda no cuenta en la caja, y también se sale de la página.
       alto: Math.max(caja, dibujo.scrollHeight),
@@ -121,6 +187,26 @@ export function dibujosFueraDePagina(): readonly string[] {
     });
   }
   const px = (medida: number): string => `${Math.round(medida)} px`;
+  /** La pieza que más ha crecido desde otro momento o, si ninguna crece, la que llega más lejos. */
+  const culpable = (
+    { piezas }: Medido,
+    otros: readonly Medido[],
+    lado: 'alto' | 'ancho',
+    hasta: 'abajo' | 'derecha',
+  ): string => {
+    const suyas = [...piezas].map(([id, lados]) => {
+      const antes = Math.min(...otros.map((otro) => otro.piezas.get(id)?.[lado] ?? lados[lado]));
+      return { id, antes, ahora: lados[lado], crece: lados[lado] - antes, llega: lados[hasta] };
+    });
+    // De dos que crecen lo mismo, una dentro de otra, la de dentro va después.
+    const [crecida] = suyas.toReversed().sort((una, otra) => otra.crece - una.crece);
+    if (crecida === undefined) return '';
+    if (crecida.crece > CRECE) {
+      return `. «${crecida.id}» mide ${px(crecida.ahora)}, y en otro momento ${px(crecida.antes)}`;
+    }
+    const [lejana = crecida] = suyas.toReversed().sort((una, otra) => otra.llega - una.llega);
+    return `. La pieza que llega más lejos es «${lejana.id}»`;
+  };
   return [...historias.values()].flatMap((medidos) => {
     const [masAlto] = medidos.toSorted((uno, otro) => otro.alto - uno.alto);
     const [masAncho] = medidos.toSorted((uno, otro) => otro.ancho - uno.ancho);
@@ -129,17 +215,17 @@ export function dibujosFueraDePagina(): readonly string[] {
     const defectos: string[] = [];
     if (masAlto !== undefined && masAlto.alto > masAlto.cabeDeAlto + MARGEN) {
       defectos.push(
-        `${masAlto.momento}: mide ${px(masAlto.alto)} de alto y en la página caben ${px(masAlto.cabeDeAlto)}`,
+        `${masAlto.momento}: mide ${px(masAlto.alto)} de alto y en la página caben ${px(masAlto.cabeDeAlto)}${culpable(masAlto, medidos, 'alto', 'abajo')}`,
       );
     }
     if (masAncho !== undefined && masAncho.ancho > masAncho.cabeDeAncho + MARGEN) {
       defectos.push(
-        `${masAncho.momento}: mide ${px(masAncho.ancho)} de ancho y en la página caben ${px(masAncho.cabeDeAncho)}`,
+        `${masAncho.momento}: mide ${px(masAncho.ancho)} de ancho y en la página caben ${px(masAncho.cabeDeAncho)}${culpable(masAncho, medidos, 'ancho', 'derecha')}`,
       );
     }
-    if (menor !== undefined && mayor !== undefined && mayor.caja - menor.caja > MARGEN) {
+    if (menor !== undefined && mayor !== undefined && mayor.caja - menor.caja > CRECE) {
       defectos.push(
-        `${mayor.momento}: mide ${px(mayor.caja)} de alto, y ${menor.momento}, ${px(menor.caja)}`,
+        `${mayor.momento}: mide ${px(mayor.caja)} de alto, y ${menor.momento}, ${px(menor.caja)}${culpable(mayor, [menor], 'alto', 'abajo')}`,
       );
     }
     return defectos;

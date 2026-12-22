@@ -26,8 +26,11 @@ const esModuloDeHoja = (modulo: object): modulo is typeof ModuloDeHoja =>
   'hojaDeMomentos' in modulo && typeof modulo.hojaDeMomentos === 'function';
 
 export interface Hojas {
-  /** Dibuja la hoja de una mesa y dice en qué página está. */
-  readonly dibujar: (mesa: IdMotor) => Promise<{ readonly origen: string; readonly pagina: string }>;
+  /** Dibuja la hoja de una mesa, con todos sus momentos o solo con algunos, y dice en qué página está. */
+  readonly dibujar: (
+    mesa: IdMotor,
+    cuales?: ReadonlySet<number>,
+  ) => Promise<{ readonly origen: string; readonly pagina: string }>;
   readonly cerrar: () => Promise<void>;
 }
 
@@ -43,10 +46,11 @@ export async function abrirHojas(): Promise<Hojas> {
   await symlink(join(RAIZ, 'public/fuentes'), join(carpeta, 'fuentes'));
   const servidor = await servirCarpeta(carpeta);
   return {
-    dibujar: async (mesa) => {
-      await mkdir(join(carpeta, mesa), { recursive: true });
-      await writeFile(join(carpeta, mesa, 'index.html'), await modulo.hojaDeMomentos(mesa));
-      return { origen: servidor.origen, pagina: `/${mesa}/` };
+    dibujar: async (mesa, cuales) => {
+      const lugar = join(mesa, cuales === undefined ? 'todos' : 'algunos');
+      await mkdir(join(carpeta, lugar), { recursive: true });
+      await writeFile(join(carpeta, lugar, 'index.html'), await modulo.hojaDeMomentos(mesa, cuales));
+      return { origen: servidor.origen, pagina: `/${lugar}/` };
     },
     cerrar: async () => {
       await servidor.cerrar();

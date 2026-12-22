@@ -244,7 +244,7 @@ Tampoco hay que pedirlas: en cuanto una mesa tiene su `Vista.tsx`, se dibujan lo
 | `ajustes` | Salen en alguna escena, se leen como se ponen y, con cada valor que admiten, la mesa funciona y se dibuja. |
 | `acciones` | Lo que se ofrece en un botón cambia algo. |
 
-En Chrome se miran hasta 16 momentos de cada mesa: los que más texto llevan, que son los que se salen de su sitio, y otros repartidos. Cada dibujo se mide en el sitio que le deja el banco: la hoja entera o, si la escena compara dos historias y hay ancho, la mitad.
+En Chrome se mira en todos los momentos que quepa, que no cambie de alto y que se vea y se pueda tocar cada pieza. Lo que más tarda (los rótulos, los colores, la accesibilidad y si dos momentos se distinguen) se mira en 16: los que más texto llevan, los que tienen algo donde no está en ningún otro, y otros repartidos. Cada fallo dice en qué momento está. Cada dibujo se mide en el sitio que le deja el banco: la hoja entera o, si la escena compara dos historias y hay ancho, la mitad.
 
 - **Cabe en su página.** En una página de 516 × 670 px y en la de un teléfono, de 310 × 480, el dibujo no pasa del ancho ni de `--alto-de-dibujo`. Tampoco cambia de alto de un paso a otro de la misma historia, porque movería lo que hay debajo.
 - **Se lee.** A 320, 768 y 1280 px, con la letra al doble y en papel, ningún rótulo pisa a otro, se corta ni se sale.

@@ -10,7 +10,7 @@ import { revisarVista } from '#ui/laboratorio/revision/revisar-vista.ts';
 import { cargarVista } from '#ui/laboratorio/vistas.ts';
 
 /** De una mesa se dibujan cientos de estados, y con la máquina ocupada tarda. */
-const PLAZO = 120_000;
+const PLAZO = 600_000;
 
 const mesas: readonly IdMotor[] = [
   ...[...registro.laboratorios.values()].flatMap((laboratorio) => [...laboratorio.mesas.keys()]),

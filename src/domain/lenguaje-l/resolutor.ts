@@ -26,7 +26,7 @@ import {
   type Fijo,
 } from './errores-de-nombres.ts';
 import type { ErrorDeL } from './errores.ts';
-import { buscadorDeParecidos, enL } from './parecidos.ts';
+import { buscadorDeParecidos, enL, reservadaParecida } from './parecidos.ts';
 import type { Tramo } from './posicion.ts';
 import {
   CONSTANTES_DEL_ANFITRION,
@@ -178,6 +178,8 @@ class Resolutor {
   /** De qué nombres se ha avisado ya en cada función: con una vez basta, aunque se usen diez. */
   private readonly avisados = new Set<string>();
   private readonly parecido = buscadorDeParecidos();
+  /** Dónde está el nombre que es él solo una sentencia. En `devuelv;` lo que se quería era una palabra de L. */
+  private solo: Tramo | null = null;
   private readonly alSuceder: (suceso: SucesoDeNombres) => void;
   private globales = 0;
   private ambitosAbiertos = 0;
@@ -371,7 +373,9 @@ class Resolutor {
     const traducido = enL(nombre);
     if (traducido !== null) return nombreDeOtroLenguaje(nombre, traducido, tramo);
     const visibles = this.ambitos.toReversed().flatMap(({ nombres }) => Array.from(nombres.keys()));
-    return sinDeclarar(nombre, this.parecido(nombre, [...visibles, ...SOBRECARGADAS]), tramo);
+    const parecido = this.parecido(nombre, [...visibles, ...SOBRECARGADAS]);
+    const palabra = parecido === null && this.solo === tramo ? reservadaParecida(nombre) : null;
+    return sinDeclarar(nombre, parecido ?? palabra, tramo);
   }
 
   // El árbol
@@ -459,6 +463,7 @@ class Resolutor {
         if (sentencia.valor !== null) this.expresion(sentencia.valor);
         return;
       case 'expresion':
+        this.solo = sentencia.expresion.tramo;
         this.expresion(sentencia.expresion);
     }
   }

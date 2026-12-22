@@ -1,9 +1,10 @@
 /**
  * Las entidades: un índice y la generación de quien lo ocupa.
  *
- * EnTT y Flecs las guardan igual. Hay una lista con las vivas delante y las muertas detrás. Destruir una
- * la cambia por la última viva y le sube la generación; crear otra coge la primera muerta. Por eso el
- * índice que vuelve antes es el último que se soltó.
+ * EnTT y Flecs llevan la misma lista, con las vivas delante y las muertas detrás. Destruir una la cambia por
+ * la última viva y le sube la generación; crear otra coge la primera muerta. Por eso el índice que vuelve
+ * antes es el último que se soltó. La generación, en cambio, es la de EnTT: Flecs la guarda en 16 bits y no
+ * se salta ninguna.
  */
 
 export interface Entidad {

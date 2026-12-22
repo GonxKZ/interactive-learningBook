@@ -50,4 +50,16 @@ struct Rejilla {
                 for (int j = inicio[y * por_lado + x]; j < inicio[y * por_lado + x + 1]; ++j) hacer(j);
     }
     // endregion
+
+    // region: siguientes
+    // Lo mismo con las cinco que van desde c en adelante: ella, la de su derecha y las tres de arriba. Toda
+    // pareja de celdas vecinas sale una sola vez.
+    template <class Hacer>
+    void siguientes(int c, Hacer hacer) const {
+        int cx = c % por_lado, cy = c / por_lado;
+        for (int y = cy; y <= std::min(por_lado - 1, cy + 1); ++y)
+            for (int x = y == cy ? cx : std::max(0, cx - 1); x <= std::min(por_lado - 1, cx + 1); ++x)
+                for (int j = inicio[y * por_lado + x]; j < inicio[y * por_lado + x + 1]; ++j) hacer(j);
+    }
+    // endregion
 };

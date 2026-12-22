@@ -12,7 +12,8 @@ inline __mmask16 primeros(int cuantos) {
 }
 
 // region: fuerzas
-// Suma las fuerzas de las partículas de la celda c, de dieciséis en dieciséis.
+// Suma las fuerzas de las partículas de la celda c. En un registro caben dieciséis y en una celda hay unas
+// cuatro, así que casi siempre basta una vuelta, con doce carriles apagados.
 inline void fuerzas_de_celda(const Rejilla& rejilla, int c, const Particulas& p, float* fx, float* fy) {
     const __m512 uno = _mm512_set1_ps(1.0f), rigidez = _mm512_set1_ps(RIGIDEZ);
     const __m512i cuenta = _mm512_setr_epi32(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15);

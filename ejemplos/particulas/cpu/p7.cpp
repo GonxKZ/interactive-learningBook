@@ -3,7 +3,8 @@
 // queda cerca.
 //
 // Los bloques no respetan las celdas: donde acaba una empieza la siguiente. Por eso cada registro lleva
-// una máscara con los carriles que son de la celda.
+// una máscara con los carriles que son de la celda. Una celda que cae en dos bloques necesita dos registros,
+// y trabajan menos carriles que en P6: unos tres de cada dieciséis.
 #include <immintrin.h>
 
 #include "rejilla.hpp"

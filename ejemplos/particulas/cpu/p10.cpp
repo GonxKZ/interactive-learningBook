@@ -1,6 +1,6 @@
 // P10 · Cada pareja, una vez. Un desvío: si a empuja a b, b empuja a a con la misma fuerza y en sentido
-// contrario, así que basta calcularla una vez y sumársela a las dos. La mitad de las cuentas, a cambio de
-// escribir en la vecina.
+// contrario, así que basta calcularla una vez y sumársela a las dos. Se miran cinco celdas en lugar de
+// nueve, a cambio de escribir en la vecina.
 //
 // Con un solo hilo, cada partícula recibe sus empujes en el mismo orden que en P1 y los bits no cambian.
 // Con varios, dos hilos podrían escribir a la vez en la misma vecina, y evitarlo cambia el orden.
@@ -65,8 +65,8 @@ private:
         std::ranges::fill(fy_, 0.0f);
         for (int c = 0; c < rejilla_.celdas(); ++c)
             for (int i = rejilla_.inicio[c]; i < rejilla_.inicio[c + 1]; ++i)
-                rejilla_.vecinas(c, [&](int j) {
-                    if (j <= i) return;  // esa pareja ya se calculó al pasar por j
+                rejilla_.siguientes(c, [&](int j) {
+                    if (j <= i) return;  // de su celda, esa pareja ya se calculó al pasar por j
                     float dx = p_.x[i] - p_.x[j], dy = p_.y[i] - p_.y[j];
                     float r2 = dx * dx + dy * dy;
                     if (r2 < 1.0f) {

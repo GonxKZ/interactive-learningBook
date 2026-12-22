@@ -1,5 +1,5 @@
-// P6 · Dieciséis a la vez, escritas a mano. El mismo reparto del trabajo que en P5, con las máscaras de
-// AVX-512 a la vista. Las cuentas están en avx512.hpp.
+// P6 · Las de una celda a la vez, escritas a mano. El mismo reparto del trabajo que en P5, con las máscaras
+// de AVX-512 a la vista. Las cuentas están en avx512.hpp.
 #include "avx512.hpp"
 
 class Caja {

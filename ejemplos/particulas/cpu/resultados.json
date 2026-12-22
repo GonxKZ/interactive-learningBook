@@ -1,12 +1,12 @@
 {
   "id": "particulas/cpu",
-  "huella": "22c94aa73e59836807c44a6a51a28fffbbc73b6fe58d184735d725d4832670f6",
+  "huella": "72890a4efd54e46cc2d223ea2016703ffbe133c902c050e4a57d03034b779cad",
   "huellas": {
-    "manifiesto": "cd837490f7870363eded8a1d7716bb4935e6b48051c355831fe20c4ef4a10134",
+    "manifiesto": "edb50f8a2fd22654f84c516f23c7900a59a6c4cf40735281beb21ccdaa0dc3da",
     "archivos": [
       {
         "nombre": "comun.hpp",
-        "huella": "4bbcd496983689905a8f01ba7a6d031a1d0338e543f690538bfb8536adee4043"
+        "huella": "07f365cc3b7ad121cb4eeda9e4578eb3ddcde8db41c64b5f2e12310d27604ee1"
       },
       {
         "nombre": "p0.cpp",
@@ -14,7 +14,7 @@
       },
       {
         "nombre": "rejilla.hpp",
-        "huella": "88692e44bb020cc02b230dd0bbe512b2ca856d7ebb647e170e22a1ebbdb41c1c"
+        "huella": "a09299bea11ed984ef103470d2e2360ca60bf438ec41cc7581045652847e19e5"
       },
       {
         "nombre": "p1.cpp",
@@ -22,7 +22,7 @@
       },
       {
         "nombre": "p1p.cpp",
-        "huella": "bb2e5e8c85903ade34033ec983b2bbd616ef4ddbab57743046db2c2f40a57571"
+        "huella": "640e14e933f840e652b1141f4fcbf418033cd85b8991c6e357208991e1d9ff00"
       },
       {
         "nombre": "p2.cpp",
@@ -34,7 +34,7 @@
       },
       {
         "nombre": "p4.cpp",
-        "huella": "f83c90db9cb64413837bddbdc52786924407d529a4b2c02913423f25c2f1b274"
+        "huella": "9f943de2000689983ed33ecb73bce05263a17bbd55bd228ff3b68ccdcf6932e7"
       },
       {
         "nombre": "columnas.hpp",
@@ -42,15 +42,15 @@
       },
       {
         "nombre": "p5.cpp",
-        "huella": "4afd2e287c5e706b0f21f0d75e1f4f2725c14f6b285347e6850677e2b6f5ec4a"
+        "huella": "52ad4d1c23a1c0d1360b32d2d8e7be624dc817797e88f95d6f4f9ddb04ed15ec"
       },
       {
         "nombre": "avx512.hpp",
-        "huella": "d92aa3f4d20c4cbd95e6027cb87b25600d007c24632bd2df9b1f8730cfd9df74"
+        "huella": "9cbbfe5d41c0d88ea1b4d9d2e0d0b7caf1efe660ebbeaa796e62fbf0c46b5d79"
       },
       {
         "nombre": "p6.cpp",
-        "huella": "aec074e531423e3273d94220b75ea401fe03289f91d4a774345c1e90665e013b"
+        "huella": "4f4e010c05ea12f6ccc5e562e16925d929e3dd3608b3b88e8ae9faba378d016b"
       },
       {
         "nombre": "p6-portable.cpp",
@@ -58,7 +58,7 @@
       },
       {
         "nombre": "p7.cpp",
-        "huella": "795197fec0b34e1d100f09a90d68828e6178b61cdebaf7ddb413846acc2c5646"
+        "huella": "cda54f6344c86c88a4603642984b037eec5535876180f4672f40aefd7bbb3ebc"
       },
       {
         "nombre": "en-paralelo.hpp",
@@ -66,19 +66,19 @@
       },
       {
         "nombre": "p8.cpp",
-        "huella": "52f2c66781c1b3a0fbbff0a0a2706947dcff37275863b631a8378165de77b685"
+        "huella": "e3491f7af6376a5cdc84e835fe15c41cd574bd0d9e36ebac090787c174540ee4"
       },
       {
         "nombre": "p9.cpp",
-        "huella": "e675df21da29bb9c57a1e2b2bf868fe2645eb9fb779f1dbc2738393a9b6272ed"
+        "huella": "2c880d7d9fd588f69568843ab5497596a4e15ae0d5c0c8e40f2a33b30aef0ff4"
       },
       {
         "nombre": "p10.cpp",
-        "huella": "8ba624562c7c7bf9d057b46a34c9eec741f6c2f643feffb06a405e2cbfc57252"
+        "huella": "1c52b470fa9393ded7650698aa11c3f06b8ec1afb1d890e3007ecff50c9f9423"
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:21:55.590Z",
+  "ejecutado": "2026-12-22T08:26:47.460Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -127,7 +127,7 @@
     },
     {
       "id": "p4",
-      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off p4.cpp -o p4 && ./p4 4096 100 2026 | sha256sum",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off -fno-tree-vectorize p4.cpp -o p4 && ./p4 4096 100 2026 | sha256sum",
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472  -\n",
@@ -146,7 +146,7 @@
       "orden": "g++ -std=c++23 -O3 -march=znver4 -ffp-contract=off -fopt-info-vec-optimized p5.cpp -o p5 2>&1 | grep p5.cpp | sort -u",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "p5.cpp:26:27: optimized:  loop versioned for vectorization because of possible aliasing\np5.cpp:26:27: optimized: loop vectorized using 16 byte vectors\np5.cpp:26:27: optimized: loop vectorized using 32 byte vectors\np5.cpp:26:27: optimized: loop vectorized using 64 byte vectors\np5.cpp:41:23: optimized: loop vectorized using 16 byte vectors\np5.cpp:41:23: optimized: loop vectorized using 32 byte vectors\np5.cpp:41:23: optimized: loop vectorized using 64 byte vectors\np5.cpp:59:54: optimized: basic block part vectorized using 16 byte vectors\np5.cpp:59:54: optimized: basic block part vectorized using 32 byte vectors\n",
+      "salida": "p5.cpp:30:27: optimized: loop vectorized using 16 byte vectors\np5.cpp:30:27: optimized: loop vectorized using 32 byte vectors\np5.cpp:30:27: optimized: loop vectorized using 64 byte vectors\np5.cpp:46:23: optimized: loop vectorized using 16 byte vectors\np5.cpp:46:23: optimized: loop vectorized using 32 byte vectors\np5.cpp:46:23: optimized: loop vectorized using 64 byte vectors\np5.cpp:64:117: optimized: basic block part vectorized using 16 byte vectors\np5.cpp:64:54: optimized: basic block part vectorized using 16 byte vectors\np5.cpp:64:54: optimized: basic block part vectorized using 32 byte vectors\n",
       "errores": ""
     },
     {
@@ -195,6 +195,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472  -\n",
+      "errores": ""
+    },
+    {
+      "id": "otros-tamanos",
+      "orden": "for p in p1 p1p p2 p3 p4 p5 p6 p6-portable p7 p8 p9 p10; do for partida in '1 500' '33 3000' '1000 300'; do ./$p $partida 2026; done | sha256sum; done | sort | uniq -c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "     12 5558fb8c8279fc9d54cdbead33b64a286a05c63a882a015ada4359355b457670  -\n",
       "errores": ""
     }
   ]

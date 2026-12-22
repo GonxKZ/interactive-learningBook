@@ -11,10 +11,7 @@ export function soloConPagina(
   paginas: readonly string[],
 ): readonly Nombrado[] {
   const carpetas = new Set(
-    paginas.flatMap((ruta) => {
-      const carpeta = /^\/src\/pages(\/.+\/)\[[^/]+\]\.astro$/u.exec(ruta)?.[1];
-      return carpeta === undefined ? [] : [carpeta];
-    }),
+    paginas.flatMap((ruta) => /^\/src\/pages(\/.+\/)\[[^/]+\]\.astro$/u.exec(ruta)?.[1] ?? []),
   );
   const conPagina = nombrados.filter(({ elemento }) => {
     const [pagina = ''] = direccionDe(elemento).split('#');

@@ -23,6 +23,11 @@ describe('solo lo que tiene página que abrir', () => {
     expect(quedan(['/src/pages/libro/index.astro', '/src/pages/index.astro'])).toEqual([]);
   });
 
+  it('un archivo que se parece a una página y no lo es no abre nada', () => {
+    expect(quedan(['/copia/src/pages/libro/[capitulo].astro'])).toEqual([]);
+    expect(quedan(['/src/pages/libro/[capitulo].astro.txt'])).toEqual([]);
+  });
+
   it('nadie explica un término que no está', () => {
     const [capitulo] = soloConPagina(LIBRO, ['/src/pages/libro/[capitulo].astro']);
     expect(capitulo?.explica).toEqual([]);

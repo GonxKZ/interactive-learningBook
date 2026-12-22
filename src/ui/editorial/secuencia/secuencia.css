@@ -176,6 +176,7 @@
   /* El tiempo, cuando se mide, tiene su columna a la izquierda. */
   .sec .sec-unidad {
     font-size: var(--cuerpo-nota);
+    break-after: avoid;
   }
   .sec-con-tiempo .sec-plano {
     padding-inline-start: 2rem;

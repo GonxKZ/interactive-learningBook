@@ -42,15 +42,23 @@ const secuencias: fc.Arbitrary<Secuencia> = fc
 const MEDIDAS = { fila: 1.5, hueco: 1.25, pagina: 20 };
 
 describe('el dibujo de una secuencia', () => {
-  test.prop([secuencias])('escribe cada paso una vez, por orden, en la banda de su momento', (secuencia) => {
-    const bandas = bandasDe(secuencia, MEDIDAS);
-    expect(bandas.flatMap(({ pasos }) => pasos)).toEqual(pasosDe(secuencia));
-    for (const [lugar, { tiempo, pasos }] of bandas.entries()) {
-      expect(tiempo).toBeGreaterThan(bandas[lugar - 1]?.tiempo ?? -1);
-      for (const paso of pasos)
-        expect(paso.clase === 'actividad' ? paso.dato.desde : paso.dato.sale).toBe(tiempo);
-    }
-  });
+  test.prop([secuencias])(
+    'escribe cada paso una vez, por orden, en su momento o junto a su barra',
+    (secuencia) => {
+      const bandas = bandasDe(secuencia, MEDIDAS);
+      expect(bandas.flatMap(({ pasos }) => pasos)).toEqual(pasosDe(secuencia));
+      for (const [lugar, { tiempo, pasos }] of bandas.entries()) {
+        expect(tiempo).toBeGreaterThan(bandas[lugar - 1]?.tiempo ?? -1);
+        for (const paso of pasos) {
+          if (paso.clase === 'intercambio') expect(paso.dato.sale).toBe(tiempo);
+          else if (paso.dato.desde !== tiempo) {
+            expect(paso.dato.desde).toBe(bandas[lugar - 1]?.tiempo);
+            expect(paso.dato.hasta).toBeGreaterThan(tiempo);
+          }
+        }
+      }
+    },
+  );
 
   test.prop([secuencias])(
     'los trozos de una flecha encajan y van de quien habla a quien escucha',
@@ -77,6 +85,28 @@ describe('el dibujo de una secuencia', () => {
           expect(siguiente.desde).toBeCloseTo(trozo.hasta);
           expect([trozo.y2, siguiente.y1].map((y) => Math.round(y))).toEqual([100, 0]);
         });
+      }
+    },
+  );
+
+  test.prop([secuencias])(
+    'quien pide al instante no espera antes, y dos flechas llanas no se pisan',
+    (secuencia) => {
+      const numeros = new Map(pasosDe(secuencia).map(({ numero, dato }) => [dato.id, numero]));
+      for (const { id, de, desde } of secuencia.actividades) {
+        for (const pedido of secuencia.intercambios) {
+          if (pedido.de !== de || pedido.sale !== desde || pedido.llega !== desde) continue;
+          expect(numeros.get(id)).toBeGreaterThan(numeros.get(pedido.id) ?? Number.POSITIVE_INFINITY);
+        }
+      }
+      for (const { escrito, hueco } of bandasDe(secuencia, MEDIDAS)) {
+        for (const parte of [escrito, hueco]) {
+          const llanas = parte.filter(({ x1, x2, y1, y2, desde, hasta }) => {
+            const entera = desde === 0 && hasta === 1;
+            return entera && y1 === y2 && x1 !== x2;
+          });
+          expect(new Set(llanas.map(({ y1 }) => y1)).size).toBe(llanas.length);
+        }
       }
     },
   );

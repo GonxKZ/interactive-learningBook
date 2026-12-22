@@ -72,6 +72,8 @@ export type Suceso =
       readonly antes: number;
       readonly ahora: number;
       readonly calculaLoMismo: boolean;
+      /** Si el reloj había empezado a andar: al cambiar el programa vuelve al principio. */
+      readonly rebobina: boolean;
       /** Todo lo que ha cambiado: al mover una línea se corren las demás. */
       readonly piezas: readonly IdPieza[];
     }
@@ -86,6 +88,7 @@ const instruccionesDe = (lineas: readonly Linea[]): readonly Instruccion[] =>
 const textoDe = ({ instruccion }: Linea): string => `\`${escribirInstruccion(instruccion)}\``;
 
 function iniciar({ programa, atajos, salidas }: Configuracion): Estado {
+  if (programa.length === 0) throw new RangeError('El diagrama necesita alguna instrucción');
   const original = programa.map((texto, indice): Linea => {
     const instruccion = leerInstruccion(texto);
     if (instruccion === null) throw new RangeError(`El diagrama no entiende «${texto}»`);
@@ -133,6 +136,7 @@ function conPrograma(estado: Estado, programa: readonly Linea[], cambio: string)
         antes: estado.diagrama.ciclos,
         ahora: nuevo.diagrama.ciclos,
         calculaLoMismo: sigueIgual(nuevo),
+        rebobina: estado.ciclo > 0,
         piezas: cambiadas(estado, nuevo),
       },
     ],
@@ -157,9 +161,14 @@ function avisosDe(estado: Estado, indice: number, ciclo: number): readonly strin
     return [`${textoDe(linea)} recibe ${porAtajo.join(' y ')} ${como}.`];
   }
   if (ciclo !== tramos.WB[0]) return [];
-  const { rd } = linea.instruccion;
-  const escribe = rd === null ? '' : ` escribe \`${rd}\` y`;
-  return [`${textoDe(linea)}${escribe} termina.`];
+  return [`${textoDe(linea)} ${comoTermina(linea.instruccion)}.`];
+}
+
+function comoTermina({ rd }: Instruccion): string {
+  if (rd === null) return 'termina';
+  return rd === 'zero'
+    ? 'termina, y su resultado se pierde, porque `zero` siempre vale 0'
+    : `escribe \`${rd}\` y termina`;
 }
 
 function avanzar(estado: Estado): Transicion<Estado, Suceso> {
@@ -229,8 +238,9 @@ function narrar(suceso: Suceso): Narracion {
     const resultado = suceso.calculaLoMismo
       ? 'y el resultado es el del principio'
       : 'pero el resultado ha cambiado';
+    const reloj = suceso.rebobina ? ' El reloj vuelve al principio.' : '';
     return {
-      texto: `${cambio} ${comoCambian(antes, ahora)}, ${resultado}.`,
+      texto: `${cambio} ${comoCambian(antes, ahora)}, ${resultado}.${reloj}`,
       piezas,
     };
   }
@@ -262,7 +272,7 @@ const QUE_HACE: Readonly<Record<Etapa, string>> = {
   ID: 'Mira qué instrucción es y lee sus registros del banco.',
   EX: 'Hace la cuenta en la ALU. Aquí hacen falta los operandos.',
   MEM: 'Lee o escribe en la memoria. Las que no son `lw` ni `sw` pasan sin hacer nada.',
-  WB: 'Escribe el resultado en el banco de registros, en la primera mitad del ciclo.',
+  WB: 'Escribe el resultado en el banco de registros, en la primera mitad del ciclo. Las `sw` pasan sin hacer nada.',
 };
 
 function escribirTramo([primero, ultimo]: Tramo): string {
@@ -352,14 +362,17 @@ const examinarPrograma = ({ programa, atajos }: Estado): PiezaViva => ({
 const enDecimal = (numero: number): string => numero.toFixed(2).replace('.', ',');
 
 function examinarCuentas({ programa, diagrama: { ciclos, burbujas } }: Estado): PiezaViva {
-  const perdidos = burbujas === 1 ? 'una burbuja' : `${cuantos(burbujas)} burbujas`;
-  const reparto = burbujas === 0 ? 'No hay ninguna burbuja' : `De ellos, ${perdidos}`;
+  const perdidos = burbujas === 1 ? 'Uno es una burbuja' : `${String(burbujas)} son burbujas`;
+  const reparto =
+    burbujas === 0
+      ? 'No hay ninguna burbuja, y cuatro ciclos son lo que tarda'
+      : `${perdidos}, y otros cuatro, lo que tarda`;
   return {
     id: 'cuentas',
     padre: null,
     nombre: 'Ciclos y CPI',
     valor: `${String(ciclos)} ciclos, CPI ${enDecimal(ciclos / programa.length)}`,
-    explicacion: `${String(programa.length)} instrucciones en ${String(ciclos)} ciclos. ${reparto}, y cuatro ciclos son los que tarda la primera en llegar a WB. En un programa largo, esos cuatro no se notan.`,
+    explicacion: `${String(programa.length)} instrucciones en ${String(ciclos)} ciclos. ${reparto} la primera en llegar a WB. En un programa largo, esos cuatro no se notan.`,
     termino: 'cpi',
     partes: [],
     relaciones: [],
@@ -374,6 +387,15 @@ function escribirCalculo({ salidas }: Estado, lineas: readonly Linea[]): string 
   ].join(' y ');
 }
 
+/** Con una escritura y dos bases distintas, el orden importa si las dos señalan al mismo sitio. */
+function suponeSitiosDistintos({ programa }: Estado): string {
+  const instrucciones = instruccionesDe(programa);
+  const { bases } = loQueCalcula(instrucciones);
+  if (bases.length < 2 || instrucciones.every(({ operacion }) => operacion !== 'sw')) return '';
+  const nombres = new Intl.ListFormat('es').format(bases.map((base) => `\`${base === '' ? '0' : base}\``));
+  return ` Vale si las direcciones que salen de ${nombres} no son nunca la misma. Un compilador no puede darlo por hecho.`;
+}
+
 function examinarResultado(estado: Estado): PiezaViva {
   const explicacion = sigueIgual(estado)
     ? 'Es lo mismo que calculaba el programa del principio. `[a0]` es lo que hay en la memoria en la dirección `a0`.'
@@ -383,7 +405,7 @@ function examinarResultado(estado: Estado): PiezaViva {
     padre: null,
     nombre: 'Lo que calcula',
     valor: escribirCalculo(estado, estado.programa),
-    explicacion,
+    explicacion: `${explicacion}${suponeSitiosDistintos(estado)}`,
     partes: [],
     relaciones: [],
   };

@@ -52,6 +52,19 @@ describe('hacer de compilador', () => {
     expect(motor.examinar(arreglado, 'resultado')?.explicacion).not.toContain('Ya no es');
   });
 
+  it('acepta la solución con los operandos del `xor` al revés', () => {
+    const otra = tras(
+      'hacer-de-compilador',
+      { tipo: 'mover', linea: 'i3', a: 1 },
+      { tipo: 'cambiar-registro', linea: 'i3', hueco: 'rd', registro: 't0' },
+      { tipo: 'cambiar-registro', linea: 'i4', hueco: 'rs1', registro: 't0' },
+    );
+    const ultimo: Accion = { tipo: 'cambiar-registro', linea: 'i4', hueco: 'rs2', registro: 'a0' };
+    expect(cuenta(otra, ultimo)).toBe(
+      '`xor a0, t0, a1` pasa a ser `xor a0, t0, a0`. Siguen siendo 8 ciclos, y el resultado es el del principio.',
+    );
+  });
+
   it('al mover una línea, dice cuánto se gana y si el resultado sigue igual', () => {
     const inicial = tras('hacer-de-compilador');
     const subir: Accion = { tipo: 'mover', linea: 'i3', a: 1 };
@@ -74,14 +87,60 @@ describe('hacer de compilador', () => {
   });
 
   it('mover una línea devuelve el reloj al principio', () => {
-    const movido = tras('hacer-de-compilador', { tipo: 'avanzar' }, { tipo: 'mover', linea: 'i3', a: 1 });
-    expect(movido.ciclo).toBe(0);
+    const empezado = tras('hacer-de-compilador', { tipo: 'avanzar' });
+    const mover: Accion = { tipo: 'mover', linea: 'i3', a: 1 };
+    expect(motor.reducir(empezado, mover).estado.ciclo).toBe(0);
+    expect(cuenta(empezado, mover)).toBe(
+      '`addi a1, a1, 9` pasa a la línea 2. Ahora son 8 ciclos, uno menos, pero el resultado ha cambiado. El reloj vuelve al principio.',
+    );
   });
 
   it('se puede volver al programa del principio', () => {
     const movido = tras('hacer-de-compilador', { tipo: 'mover', linea: 'i3', a: 1 });
     const vuelto = motor.reducir(movido, { tipo: 'volver-al-original' }).estado;
     expect(vuelto).toEqual(tras('hacer-de-compilador'));
+  });
+});
+
+describe('las cuentas', () => {
+  const deCuentas = (...programa: readonly string[]): string | undefined =>
+    motor.examinar(motor.iniciar({ programa, atajos: false, salidas: [] }), 'cuentas')?.explicacion;
+
+  it.each<[string, readonly string[]]>([
+    [
+      '1 instrucciones en 5 ciclos. No hay ninguna burbuja, y cuatro ciclos son lo que tarda la primera en llegar a WB.',
+      ['add t0, a0, a1'],
+    ],
+    [
+      '2 instrucciones en 8 ciclos. 2 son burbujas, y otros cuatro, lo que tarda la primera en llegar a WB.',
+      ['add t0, a0, a1', 'add t1, t0, a1'],
+    ],
+    [
+      '3 instrucciones en 8 ciclos. Uno es una burbuja, y otros cuatro, lo que tarda la primera en llegar a WB.',
+      ['add t0, a0, a1', 'add t2, a0, a1', 'add t1, t0, a1'],
+    ],
+  ])('%s', (esperado, programa) => {
+    expect(deCuentas(...programa)).toContain(esperado);
+  });
+
+  it('sin instrucciones no hay nada que contar', () => {
+    expect(() => motor.iniciar({ programa: [], atajos: true, salidas: [] })).toThrow('alguna instrucción');
+  });
+});
+
+describe('lo que supone de la memoria', () => {
+  const resultado = (...programa: readonly string[]): string | undefined =>
+    motor.examinar(motor.iniciar({ programa, atajos: true, salidas: [] }), 'resultado')?.explicacion;
+
+  it('avisa si se escribe con una dirección y se usa otra que podría ser la misma', () => {
+    expect(resultado('sw a2, 0(a0)', 'lw t0, 0(a1)', 'lw t1, 0(zero)')).toContain(
+      'Vale si las direcciones que salen de `a0`, `a1` y `0` no son nunca la misma.',
+    );
+  });
+
+  it('no avisa si nadie escribe o si todas salen del mismo sitio', () => {
+    expect(resultado('lw t1, 0(a0)', 'lw t0, 0(a1)')).not.toContain('Vale si');
+    expect(resultado('sw a2, 0(a0)', 'lw t0, 4(a0)')).not.toContain('Vale si');
   });
 });
 
@@ -176,6 +235,20 @@ describe('seguir una instrucción', () => {
   it('una escritura termina sin dejar nada en el banco', () => {
     const final = tras('dos-parejas', ...Array.from({ length: 8 }, (): Accion => ({ tipo: 'avanzar' })));
     expect(cuenta(final, { tipo: 'avanzar' })).toBe('Ciclo 9. `sw t2, 8(a0)` termina.');
+  });
+
+  it('lo que se escribe en `zero` se pierde', () => {
+    let estado = motor.iniciar({ programa: ['add zero, a0, a1'], atajos: true, salidas: [] });
+    for (let ciclo = 1; ciclo <= 4; ciclo += 1) estado = motor.reducir(estado, { tipo: 'avanzar' }).estado;
+    expect(cuenta(estado, { tipo: 'avanzar' })).toBe(
+      'Ciclo 5. `add zero, a0, a1` termina, y su resultado se pierde, porque `zero` siempre vale 0.',
+    );
+  });
+
+  it('en WB, una escritura en memoria pasa sin hacer nada', () => {
+    expect(motor.examinar(tras('dos-parejas'), 'i4/wb')?.explicacion).toContain(
+      'Las `sw` pasan sin hacer nada',
+    );
   });
 
   it('cada instrucción dice de quién necesita algo y por dónde le llega', () => {

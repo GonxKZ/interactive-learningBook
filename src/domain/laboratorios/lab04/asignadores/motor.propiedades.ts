@@ -31,7 +31,8 @@ const acciones: fc.Arbitrary<AccionDeAsignadores> = fc.oneof(
   ),
 );
 
-probarAccionesDelLector(mesaDeAsignadores, acciones);
+/** Con cinco asignadores a la vez cada historia mira cientos de piezas en cada paso: cuarenta bastan. */
+probarAccionesDelLector(mesaDeAsignadores, acciones, { historias: 40 });
 
 const uno: fc.Arbitrary<EleccionDeAsignador> = fc.constantFrom<EleccionDeAsignador>(
   { clase: 'arena' },

@@ -63,6 +63,13 @@ export interface Vivo {
   sucio: boolean;
 }
 
+/** Una letra y sobre qué va impresa: material, tono y dato que lleva encima. */
+export interface Impresa {
+  readonly letrero: Letrero;
+  readonly vivo: Vivo;
+  readonly base: V3;
+}
+
 export interface MallaArmada {
   readonly vao: WebGLVertexArrayObject;
   readonly cuantos: number;
@@ -465,19 +472,21 @@ export class NivelVivo {
   }
 
   /** Todos los textos impresos, con su sitio en el montaje. */
-  letreros(): { letrero: Letrero; vivo: Vivo }[] {
-    const salida: { letrero: Letrero; vivo: Vivo }[] = [];
+  letreros(): Impresa[] {
+    const salida: Impresa[] = [];
     for (const vivo of this.vivos.values()) {
       const { solido, ahora } = vivo;
       if (vivo.sobra) continue;
       const v = (i: number): number => ahora[i] ?? 0;
       const q = cuaternion([v(GIRO), v(GIRO + 1), v(GIRO + 2)]);
       const en: V3 = [v(EN), v(EN + 1), v(EN + 2)];
+      const base: V3 = [MATERIALES.indexOf(solido.material), v(TONO), v(LUZ)];
       for (const letrero of vivo.propio?.letreros ?? []) {
         const [a, b, c, d] = letrero.esquinas;
         const mover = (p: V3): V3 => suma(en, girar(p, q));
         salida.push({
           vivo,
+          base,
           letrero: {
             impreso: letrero.impreso,
             esquinas: [mover(a), mover(b), mover(c), mover(d)],
@@ -491,10 +500,12 @@ export class NivelVivo {
         const mover = (p: V3): V3 => suma(en, girar(p, q));
         salida.push({
           vivo,
+          base,
           letrero: {
             impreso,
             esquinas: [mover(a), mover(b), mover(c), mover(d)],
             normal: girar([0, 1, 0], q),
+            sobra: loQueSobra(solido, impreso),
           },
         });
       }
@@ -720,6 +731,18 @@ export class NivelVivo {
     grupo.miembros.splice(grupo.miembros.indexOf(vivo), 1);
     grupo.sucio = true;
   }
+}
+
+/** Lo que hay desde el texto hasta cada borde de la cara de arriba. En una cara redonda, hasta el cuadrado de dentro. */
+function loQueSobra(
+  solido: Solido,
+  { texto, en: [x, z], cuerpo }: Impreso,
+): readonly [number, number, number, number] {
+  if (!('mide' in solido)) return [0, 0, 0, 0];
+  const dentro = solido.forma === 'caja' ? 0.5 : Math.SQRT1_2 / 2;
+  const [w, h] = [solido.mide[0] * dentro, solido.mide[2] * dentro];
+  const [medio, alto] = [anchoDeLetra(texto, cuerpo) / 2, cuerpo / 2];
+  return [w + x - medio, w - x - medio, h - z - alto, h + z - alto];
 }
 
 function esquinasDeImpreso({ texto, en: [x, z], cuerpo }: Impreso, y: number): readonly [V3, V3, V3, V3] {

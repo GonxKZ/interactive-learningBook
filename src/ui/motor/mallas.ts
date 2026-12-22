@@ -14,6 +14,8 @@ export interface Letrero {
   readonly impreso: Impreso;
   readonly esquinas: readonly [V3, V3, V3, V3];
   readonly normal: V3;
+  /** Lo que sigue la cara más allá del texto: a la izquierda, a la derecha, abajo y arriba. */
+  readonly sobra?: readonly [number, number, number, number];
 }
 
 export interface Malla {

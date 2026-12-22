@@ -39,7 +39,7 @@ import { alCambiarDeTema, crearAmbiente } from './ambiente.ts';
 import type { Ambiente } from './ambiente.ts';
 import { crearHuella, crearLienzos, crearMapaDeSombra, crearPrograma, crearTextura } from './gpu.ts';
 import type { Gl, Lienzos, Mapa, Programa } from './gpu.ts';
-import { Letras } from './letras.ts';
+import { Letras, SITIO_DEL_ATLAS } from './letras.ts';
 import { crearMallas } from './mallas.ts';
 import { armar, NivelVivo, POR_SOLIDO, subirMalla } from './nivel.ts';
 import type { Grupo, MallaArmada, MallaEnGpu, Taller, Vivo } from './nivel.ts';
@@ -1244,17 +1244,17 @@ export class Motor {
       gl.uniform3fv(u('u_centro'), centro);
       gl.uniform3fv(u('u_haciaLuz'), haciaLaLuz);
       gl.uniform4f(u('u_desde'), ...escena.origenDeLaMateria);
+      gl.uniform4fv(u('u_mat'), ambiente.materiales);
+      gl.uniform1i(u('u_cuantosFocos'), focos.length / 4);
+      if (focos.length > 0) gl.uniform4fv(u('u_focos'), focos);
     };
     this.dibujarNiveles(escena, 'solido', this.vp, (programa) => {
       const { u } = programa;
       comun(programa);
-      gl.uniform4fv(u('u_mat'), ambiente.materiales);
       gl.uniform3fv(u('u_seccion'), ambiente.seccion);
       gl.uniform2f(u('u_niebla'), niebla[0], niebla[1]);
       gl.uniform1f(u('u_densidad'), densidad);
       gl.uniform1i(u('u_oscuro'), ambiente.oscuro ? 1 : 0);
-      gl.uniform1i(u('u_cuantosFocos'), focos.length / 4);
-      if (focos.length > 0) gl.uniform4fv(u('u_focos'), focos);
     });
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -1756,9 +1756,9 @@ export class Motor {
       return;
     const programa = this.usar('letra');
     comun(programa);
-    this.poner(8, this.letras.textura);
+    this.poner(SITIO_DEL_ATLAS, this.letras.textura);
     this.poner(0, this.texturaDePiezas);
-    gl.uniform1i(programa.u('u_atlas'), 8);
+    gl.uniform1i(programa.u('u_atlas'), SITIO_DEL_ATLAS);
     gl.uniform1i(programa.u('u_piezas'), 0);
     escena.vivos.forEach((nivel, k) => {
       const sitio = escena.situacion.niveles[k];

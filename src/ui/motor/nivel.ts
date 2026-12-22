@@ -61,13 +61,17 @@ export interface Vivo {
   /** Sus números como los lee la tarjeta. Se vuelven a escribir solo si ha cambiado algo. */
   readonly datos: Float32Array;
   sucio: boolean;
+  /** Los grados con los que se calculó su giro. */
+  readonly girado: Float64Array;
+  /** Dónde empiezan sus números en los de su grupo, y si hay que volver a subirlos. */
+  sitio: number;
+  porSubir: boolean;
 }
 
-/** Una letra y sobre qué va impresa: material, tono y dato que lleva encima. */
+/** Un texto y la pieza en la que va impreso. */
 export interface Impresa {
   readonly letrero: Letrero;
   readonly vivo: Vivo;
-  readonly base: V3;
 }
 
 export interface MallaArmada {
@@ -99,7 +103,9 @@ export interface Grupo {
   readonly buffer: WebGLBuffer;
   datos: Float32Array<ArrayBuffer>;
   cuantos: number;
+  /** Algún miembro ha cambiado, o ha cambiado quiénes son y hay que recolocarlos a todos. */
   sucio: boolean;
+  recolocar: boolean;
 }
 
 /** Lo que el nivel necesita del motor. */
@@ -210,6 +216,9 @@ function numerosDe(solido: Solido): Float64Array {
   return n;
 }
 
+const NUMERO_DE_MATERIAL = new Map<string, number>(MATERIALES.map((material, i) => [material, i]));
+const llevaLetra = ({ solido, propio }: Vivo): boolean =>
+  solido.impresos !== undefined || (propio !== null && propio.letreros.length > 0);
 const cuantasCopias = ({ copias }: Solido): number =>
   copias === undefined ? 1 : copias.cuantas[0] * copias.cuantas[1] * copias.cuantas[2];
 const mismaHoja = (a: Solido | null, b: Solido): boolean =>
@@ -230,6 +239,8 @@ export class NivelVivo {
   readonly vivos = new Map<string, Vivo>();
   turnos = 1;
   letrasSucias = true;
+  /** La última lista de sólidos que se ha puesto. */
+  private puestos: readonly Solido[] | null = null;
   private readonly taller: Taller;
 
   constructor(taller: Taller, montaje: Montaje) {
@@ -242,11 +253,16 @@ export class NivelVivo {
     if (montaje.dentro?.releva !== this.montaje.dentro?.releva)
       for (const vivo of this.vivos.values()) this.ensuciar(vivo);
     this.montaje = montaje;
+    // Quien anima suele traer la misma lista en cada imagen: recorrerla otra vez no cambiaría nada.
+    if (montaje.solidos === this.puestos) {
+      if (deGolpe) this.asentarTodo();
+      return;
+    }
+    this.puestos = montaje.solidos;
     const turnos = turnosDe(montaje.solidos);
     const puestos = new Map(turnos.map((turno, puesto) => [turno, puesto]));
     this.turnos = Math.max(1, turnos.length);
     const vistos = new Set<string>();
-    let cambia = false;
     for (const solido of montaje.solidos) {
       if (vistos.has(solido.id)) throw new Error(`Hay dos sólidos que se llaman «${solido.id}»`);
       vistos.add(solido.id);
@@ -255,24 +271,23 @@ export class NivelVivo {
       if (vivo === undefined || !this.sirve(vivo, solido)) {
         if (vivo !== undefined) this.quitar(vivo);
         this.nacer(solido, puesto, deGolpe);
-        cambia = true;
         continue;
       }
       const yaEsta = !vivo.sobra && vivo.puesto === puesto && (vivo.quieto || !deGolpe);
       if (yaEsta && dicenLoMismo(vivo.solido, solido)) continue;
-      cambia = true;
       const antes = vivo.solido;
+      if (llevaLetra(vivo) || solido.impresos !== undefined) this.letrasSucias = true;
       vivo.solido = solido;
       vivo.puesto = puesto;
       vivo.sobra = false;
       vivo.quieto = false;
       vivo.destino.set(numerosDe(solido));
+      if (cuantasCopias(antes) !== cuantasCopias(solido)) this.ensuciar(vivo, true);
       if (deGolpe) this.asentar(vivo);
       this.refrescarPropio(vivo, antes);
     }
     for (const vivo of [...this.vivos.values()]) {
       if (vistos.has(vivo.solido.id) || vivo.sobra) continue;
-      cambia = true;
       if (deGolpe) this.quitar(vivo);
       else {
         vivo.sobra = true;
@@ -280,7 +295,6 @@ export class NivelVivo {
         vivo.destino[PRESENCIA] = 0;
       }
     }
-    if (cambia) this.letrasSucias = true;
   }
 
   /** Avanza los resortes. Devuelve si algo se ha movido. */
@@ -312,66 +326,80 @@ export class NivelVivo {
       }
       this.ensuciar(vivo);
     }
-    if (seMueve) this.letrasSucias = true;
     return seMueve;
   }
 
-  asentarTodo(): void {
-    for (const vivo of [...this.vivos.values()]) {
+  private asentarTodo(): void {
+    for (const vivo of this.vivos.values()) {
       if (vivo.sobra) this.quitar(vivo);
-      else this.asentar(vivo);
+      else if (!vivo.quieto) this.asentar(vivo);
     }
   }
 
-  /** Los números de un sólido, al día. */
+  /** Los números de un sólido, al día, tal como los lee la tarjeta. */
   datosDe(vivo: Vivo): Float32Array {
-    if (vivo.sucio) {
-      this.escribir(vivo, vivo.datos, 0);
-      vivo.sucio = false;
+    const { datos, ahora, girado, solido } = vivo;
+    if (!vivo.sucio) return datos;
+    vivo.sucio = false;
+    const v = (i: number): number => ahora[i] ?? 0;
+    for (let i = 0; i < 6; i += 1) datos[i] = v(EN + i);
+    // Casi nada gira, y sacar el giro cuesta más que todo lo demás junto.
+    if (v(GIRO) !== girado[0] || v(GIRO + 1) !== girado[1] || v(GIRO + 2) !== girado[2]) {
+      girado.set([v(GIRO), v(GIRO + 1), v(GIRO + 2)]);
+      datos.set(cuaternion([v(GIRO), v(GIRO + 1), v(GIRO + 2)]), 6);
     }
-    return vivo.datos;
+    datos[10] = v(CANTO);
+    datos[11] = v(PARED);
+    datos[12] = NUMERO_DE_MATERIAL.get(solido.material) ?? 0;
+    datos[13] = v(TONO);
+    datos[14] = v(LUZ);
+    datos[15] = v(LLENO);
+    datos[SU_PRESENCIA] = solido.id === this.montaje.dentro?.releva ? 0 : v(PRESENCIA);
+    datos[17] = vivo.pieza;
+    datos[18] = v(APARTE);
+    datos[19] = v(APARTE + 1);
+    datos[20] = v(APARTE + 2);
+    datos[21] = vivo.puesto;
+    datos[22] = vivo.quien;
+    datos[23] = (solido.senal === true ? -1 : 1) * (solido.minimo ?? 0);
+    return datos;
   }
 
-  /** Los números de un sólido tal como los lee la tarjeta. */
-  private escribir(vivo: Vivo, datos: Float32Array, desde: number): void {
-    const n = vivo.ahora;
-    const relevado = vivo.solido.id === this.montaje.dentro?.releva;
-    const v = (i: number): number => (relevado && i === PRESENCIA ? 0 : (n[i] ?? 0));
-    datos.set([v(EN), v(EN + 1), v(EN + 2), v(SEMI), v(SEMI + 1), v(SEMI + 2)], desde);
-    datos.set(cuaternion([v(GIRO), v(GIRO + 1), v(GIRO + 2)]), desde + 6);
-    datos.set([v(CANTO), v(PARED), MATERIALES.indexOf(vivo.solido.material), v(TONO)], desde + 10);
-    datos.set([v(LUZ), v(LLENO), v(PRESENCIA), vivo.pieza], desde + 14);
-    datos.set(
-      [
-        v(APARTE),
-        v(APARTE + 1),
-        v(APARTE + 2),
-        vivo.puesto,
-        vivo.quien,
-        (vivo.solido.senal === true ? -1 : 1) * (vivo.solido.minimo ?? 0),
-      ],
-      desde + 18,
-    );
-  }
-
-  /** Sube lo que ha cambiado. */
+  /** Sube lo que ha cambiado, y nada más. */
   subir(): void {
-    const { gl } = this.taller;
     for (const grupo of this.grupos.values()) {
       if (!grupo.sucio) continue;
-      grupo.sucio = false;
-      grupo.cuantos = grupo.miembros.reduce((n, { solido }) => n + cuantasCopias(solido), 0);
-      const hacenFalta = grupo.cuantos * POR_SOLIDO;
+      const { gl } = this.taller;
       gl.bindVertexArray(null);
       gl.bindBuffer(gl.ARRAY_BUFFER, grupo.buffer);
-      if (grupo.datos.length < hacenFalta) {
-        grupo.datos = new Float32Array(Math.ceil(hacenFalta * 1.5));
-        gl.bufferData(gl.ARRAY_BUFFER, grupo.datos.byteLength, gl.DYNAMIC_DRAW);
+      if (grupo.recolocar) this.recolocar(grupo);
+      let [primero, ultimo] = [Infinity, 0];
+      for (const vivo of grupo.miembros) {
+        if (!vivo.porSubir) continue;
+        vivo.porSubir = false;
+        primero = Math.min(primero, vivo.sitio);
+        ultimo = Math.max(ultimo, this.escribirCopias(vivo, grupo.datos, vivo.sitio));
       }
-      let desde = 0;
-      for (const vivo of grupo.miembros) desde = this.escribirCopias(vivo, grupo.datos, desde);
-      gl.bufferSubData(gl.ARRAY_BUFFER, 0, grupo.datos, 0, hacenFalta);
+      grupo.sucio = false;
+      if (ultimo > primero)
+        gl.bufferSubData(gl.ARRAY_BUFFER, primero * 4, grupo.datos, primero, ultimo - primero);
     }
+  }
+
+  /** Da a cada miembro su sitio. Pasa cuando uno llega, se va o cambia de número de copias. */
+  private recolocar(grupo: Grupo): void {
+    grupo.recolocar = false;
+    grupo.cuantos = 0;
+    for (const vivo of grupo.miembros) {
+      vivo.sitio = grupo.cuantos * POR_SOLIDO;
+      vivo.porSubir = true;
+      grupo.cuantos += cuantasCopias(vivo.solido);
+    }
+    const hacenFalta = grupo.cuantos * POR_SOLIDO;
+    if (grupo.datos.length >= hacenFalta) return;
+    const { gl } = this.taller;
+    grupo.datos = new Float32Array(Math.ceil(hacenFalta * 1.5));
+    gl.bufferData(gl.ARRAY_BUFFER, grupo.datos.byteLength, gl.DYNAMIC_DRAW);
   }
 
   /** Un sólido, o cada una de sus copias, seguidas. Devuelve dónde acaba. */
@@ -480,13 +508,11 @@ export class NivelVivo {
       const v = (i: number): number => ahora[i] ?? 0;
       const q = cuaternion([v(GIRO), v(GIRO + 1), v(GIRO + 2)]);
       const en: V3 = [v(EN), v(EN + 1), v(EN + 2)];
-      const base: V3 = [MATERIALES.indexOf(solido.material), v(TONO), v(LUZ)];
       for (const letrero of vivo.propio?.letreros ?? []) {
         const [a, b, c, d] = letrero.esquinas;
         const mover = (p: V3): V3 => suma(en, girar(p, q));
         salida.push({
           vivo,
-          base,
           letrero: {
             impreso: letrero.impreso,
             esquinas: [mover(a), mover(b), mover(c), mover(d)],
@@ -500,7 +526,6 @@ export class NivelVivo {
         const mover = (p: V3): V3 => suma(en, girar(p, q));
         salida.push({
           vivo,
-          base,
           letrero: {
             impreso,
             esquinas: [mover(a), mover(b), mover(c), mover(d)],
@@ -551,7 +576,11 @@ export class NivelVivo {
       propio: seDibujaAparte(solido) ? this.crearPropio(solido) : null,
       datos: new Float32Array(POR_SOLIDO),
       sucio: true,
+      girado: new Float64Array([NaN, NaN, NaN]),
+      sitio: 0,
+      porSubir: true,
     };
+    if (llevaLetra(vivo)) this.letrasSucias = true;
     this.taller.siguiente += 1;
     this.taller.numerar(vivo, this);
     this.vivos.set(solido.id, vivo);
@@ -584,11 +613,13 @@ export class NivelVivo {
         datos: new Float32Array(0),
         cuantos: 0,
         sucio: true,
+        recolocar: true,
       };
       this.grupos.set(clave, grupo);
     }
     grupo.miembros.push(vivo);
     grupo.sucio = true;
+    grupo.recolocar = true;
   }
 
   private crearPropio(solido: Solido): Propio {
@@ -655,6 +686,7 @@ export class NivelVivo {
       propio.cuantos = subida.cuantos;
       propio.mallaPropia = subida;
       propio.letreros = malla.letreros ?? [];
+      this.letrasSucias = true;
     }
     const { copias } = solido;
     if (copias?.luces !== undefined && propio.luces !== null && propio.edicion !== (copias.edicion ?? 0)) {
@@ -702,15 +734,20 @@ export class NivelVivo {
     this.ensuciar(vivo);
   }
 
-  private ensuciar(vivo: Vivo): void {
+  private ensuciar(vivo: Vivo, recolocar = false): void {
     vivo.sucio = true;
+    vivo.porSubir = true;
+    if (llevaLetra(vivo)) this.letrasSucias = true;
     if (vivo.propio !== null) return;
     const grupo = this.grupos.get(claveDeGrupo(vivo.solido));
-    if (grupo !== undefined) grupo.sucio = true;
+    if (grupo === undefined) return;
+    grupo.sucio = true;
+    if (recolocar) grupo.recolocar = true;
   }
 
   private quitar(vivo: Vivo): void {
     const { gl } = this.taller;
+    if (llevaLetra(vivo)) this.letrasSucias = true;
     if (this.vivos.get(vivo.solido.id) === vivo) this.vivos.delete(vivo.solido.id);
     if (vivo.propio !== null) {
       this.propios.splice(this.propios.indexOf(vivo), 1);
@@ -730,6 +767,7 @@ export class NivelVivo {
     if (grupo === undefined) return;
     grupo.miembros.splice(grupo.miembros.indexOf(vivo), 1);
     grupo.sucio = true;
+    grupo.recolocar = true;
   }
 }
 

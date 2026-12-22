@@ -44,7 +44,7 @@ import { crearMallas } from './mallas.ts';
 import { armar, NivelVivo, POR_SOLIDO, subirMalla } from './nivel.ts';
 import type { Grupo, MallaArmada, MallaEnGpu, Taller, Vivo } from './nivel.ts';
 import * as sombreadores from './sombreadores.ts';
-import { FILAS_DE_MARGEN, SENAL_DESDE, SENAL_HASTA } from './sombreadores.ts';
+import { CAPAS, FILAS_DE_MARGEN, SENAL_DESDE, SENAL_HASTA } from './sombreadores.ts';
 import { alrededor, alrededorDe, loQueAsoma, planosDe } from './ventanas.ts';
 import type { Caja, Plano, Ventana } from './ventanas.ts';
 
@@ -65,10 +65,16 @@ const FOCOS = 16;
 /** Píxeles como mucho en el lienzo: en movimiento y en reposo. */
 const TOPE = { moviendo: 4.2e6, quieto: 8.3e6 } as const;
 const LUZ_DE_VIVO = 12;
-/** A partir de cuántas copias se deja de dibujar cada una y se pinta la superficie que forman. */
+/** A partir de cuántas copias, vistas de lejos, se deja de dibujar cada una y se pinta la superficie que forman. */
 const MUCHAS = 256;
-/** Hasta cuántas se dibujan todas cuando ya se ven separadas. */
+/**
+ * Hasta cuántas se pintan todas de la misma manera: o cada una con su cuerpo o entre todas una superficie. Con estas, a
+ * medias se vería la costura. Las retículas mayores no caben enteras, y se abren solo alrededor de lo que se mira.
+ */
 const CON_CUERPO = 4096;
+/** Píxeles entre una copia y la siguiente con los que empiezan a tener cuerpo, y con los que ya lo tienen del todo. */
+const SE_SEPARAN = 5;
+const SEPARADAS = 7;
 const CORTES: readonly Corta[] = ['tapa', 'vuelve', 'siempre'];
 const FORMAS = { caja: 0, cilindro: 1, esfera: 2, vaso: 3, hilo: 4, hoja: 5, nube: 6 } as const;
 const LOSA = 7;
@@ -122,8 +128,16 @@ export interface Agarre {
 }
 
 export interface OpcionesDeEscena {
-  /** Cuánto sobresale el lienzo por cada lado, en veces la ilustración. Con `ventana`, cubre siempre toda la ventana. */
+  /**
+   * Cuánto sobresale el lienzo por cada lado, en veces la ilustración. Con `ventana`, cubre siempre toda la ventana. Lo
+   * que llega a su borde se desvanece, salvo con `ventana` o con 0, que llenan su sitio.
+   */
   readonly margen?: number | 'ventana';
+  /**
+   * Puntos que mide de ancho la estampa que hay debajo, los mismos que se le dieron a `grabar`. Con ellos, las líneas
+   * del grabado miden y se separan como en ella. Sin ellos, un punto es un píxel de la página.
+   */
+  readonly puntos?: number;
 }
 
 interface Movil {
@@ -197,6 +211,7 @@ export class Escena {
   private readonly porNivel: { despiece: Movil; corte: Movil; gradosDeCorte: Movil; pose: Movil[] }[] = [];
   readonly piezas = new Map<string, number>();
   private readonly datosDePiezas = new Float32Array(PIEZAS * 2 * 4);
+  private piezasSucias = true;
   private readonly quienes: { vivo: Vivo; nivel: NivelVivo }[] = [];
   private destacadas: ReadonlySet<number> = new Set();
   private readonly manos = new Map<
@@ -205,6 +220,7 @@ export class Escena {
   >();
   private readonly taller: Taller;
   readonly margen: number | 'ventana';
+  private readonly puntos: number | null;
   /**
    * Que la ilustración no se mueve de su sitio. Medirla obliga al navegador a colocar la página entera; así se hace una
    * vez y no en cada imagen, y se repite si cambia de tamaño.
@@ -216,10 +232,16 @@ export class Escena {
   private camara: Mirada | null = null;
   situacion: Situacion;
 
-  constructor(motor: Motor, figura: HTMLElement, montaje: Montaje, { margen = 0.3 }: OpcionesDeEscena) {
+  constructor(
+    motor: Motor,
+    figura: HTMLElement,
+    montaje: Montaje,
+    { margen = 0.3, puntos }: OpcionesDeEscena,
+  ) {
     this.motor = motor;
     this.figura = figura;
     this.margen = margen;
+    this.puntos = puntos ?? null;
     this.taller = {
       gl: motor.gl,
       mallas: motor.mallas,
@@ -402,6 +424,10 @@ export class Escena {
   get profundidad(): number {
     return this.niveles.length - 1;
   }
+  /** Píxeles de la página que mide un punto de la estampa. */
+  get punto(): number {
+    return this.puntos === null ? 1 : this.medida.ancho / this.puntos;
+  }
   get vivos(): readonly NivelVivo[] {
     return this.niveles;
   }
@@ -444,7 +470,7 @@ export class Escena {
     for (const [i, { ejes, resorte }] of this.manos) {
       ejes.forEach((movil, eje) => {
         mover(movil, resorte);
-        this.datosDePiezas[(PIEZAS + i) * 4 + eje] = movil.valor;
+        this.anotar((PIEZAS + i) * 4 + eje, movil.valor);
       });
       if (ejes.every(({ valor, destino, velocidad }) => valor === 0 && destino === 0 && velocidad === 0))
         this.manos.delete(i);
@@ -454,15 +480,23 @@ export class Escena {
       const ahora = this.datosDePiezas[i * 4] ?? 0;
       if (ahora === meta) continue;
       const paso = this.motor.sinMovimiento ? 1 : dt * 7;
-      this.datosDePiezas[i * 4] = limitar(ahora + Math.sign(meta - ahora) * paso);
+      this.anotar(i * 4, limitar(ahora + Math.sign(meta - ahora) * paso));
       vivo = true;
     }
     this.situacion = this.situar();
     return vivo;
   }
 
-  get tablaDePiezas(): Float32Array {
+  /** Lo que se le ha hecho a cada pieza, o `null` si es lo mismo que la última vez que se pidió. */
+  cambiosDePiezas(todo: boolean): Float32Array | null {
+    if (!todo && !this.piezasSucias) return null;
+    this.piezasSucias = false;
     return this.datosDePiezas;
+  }
+  private anotar(sitio: number, valor: number): void {
+    const antes = this.datosDePiezas[sitio];
+    this.datosDePiezas[sitio] = valor;
+    if (this.datosDePiezas[sitio] !== antes) this.piezasSucias = true;
   }
   get hayDestacadas(): boolean {
     return (
@@ -623,7 +657,7 @@ export class Escena {
         if (!deGolpe) return;
         movil.valor = movil.destino;
         movil.velocidad = 0;
-        this.datosDePiezas[(PIEZAS + i) * 4 + eje] = movil.valor;
+        this.anotar((PIEZAS + i) * 4 + eje, movil.valor);
       });
       this.manos.set(i, mano);
     }
@@ -886,6 +920,8 @@ export class Motor {
   private readonly reajuste: ResizeObserver;
   /** La última escena a la que se le ha tomado la medida, y el estilo con el que ha quedado el lienzo. */
   private tomada: Escena | null = null;
+  /** La última que se ha dibujado: su tabla de piezas es la que está en la tarjeta. */
+  private ultima: Escena | null = null;
   private estilo = '';
   private readonly cercania: IntersectionObserver;
   private lienzos: Lienzos | null = null;
@@ -1253,18 +1289,12 @@ export class Motor {
       comun(programa);
       gl.uniform3fv(u('u_seccion'), ambiente.seccion);
       gl.uniform2f(u('u_niebla'), niebla[0], niebla[1]);
-      gl.uniform1f(u('u_densidad'), densidad);
+      gl.uniform1f(u('u_punto'), densidad * escena.punto);
       gl.uniform1i(u('u_oscuro'), ambiente.oscuro ? 1 : 0);
     });
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.depthMask(false);
-    gl.disable(gl.CULL_FACE);
-    this.dibujarLetras(escena, comun);
-    gl.depthMask(true);
-    gl.disable(gl.BLEND);
     this.resolver(lienzos);
 
+    gl.disable(gl.CULL_FACE);
     gl.disable(gl.DEPTH_TEST);
     gl.bindVertexArray(null);
     const lente = [
@@ -1301,7 +1331,8 @@ export class Motor {
     gl.uniform1f(reunir.u('u_perfil'), escena.hayDestacadas ? 2.2 : 0);
     gl.uniform1f(reunir.u('u_materia'), materia);
     gl.uniform1f(reunir.u('u_densidad'), densidad);
-    const borde = escena.margen === 'ventana' ? 0 : 1;
+    gl.uniform1f(reunir.u('u_punto'), densidad * escena.punto);
+    const borde = escena.margen === 'ventana' || escena.margen === 0 ? 0 : 1;
     gl.uniform2f(reunir.u('u_borde'), 0.03 * borde, 0.04 * borde);
     this.poner(9, lienzos.tapas[0].textura);
     gl.uniform1i(reunir.u('u_tapa'), 9);
@@ -1321,6 +1352,19 @@ export class Motor {
     this.poner(5, lienzos.suma);
     gl.uniform1i(revelar.u('u_suma'), 5);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    // La letra va encima de lo ya sumado, sin temblar: así se ve de qué color ha quedado la cara y se elige la tinta.
+    const fija = revela ? producto(perspectiva(semi, CERCA, LEJOS, desvio), vista(ejes)) : this.vp;
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    this.dibujarLetras(escena, (programa) => {
+      const { u } = programa;
+      comun(programa);
+      gl.uniformMatrix4fv(u('u_vp'), false, fija);
+      gl.uniform1i(u('u_suma'), 5);
+      gl.uniform1i(u('u_fondo'), 4);
+      gl.uniform1i(u('u_marca'), 6);
+    });
+    gl.disable(gl.BLEND);
     this.muestra = enReposo ? n + 1 : 0;
     this.cuentas.imagenes += 1;
   }
@@ -1463,7 +1507,6 @@ export class Motor {
       programa.entero('u_enCopias', 0);
       programa.entero('u_repite', 0);
       programa.entero('u_sinTapa', 0);
-      gl.uniform1f(en('u_azar'), (this.muestra * 0.618034) % 1);
       if (partido) gl.disable(gl.CULL_FACE);
       else gl.enable(gl.CULL_FACE);
       for (const { nivel, k, sitio, plano, grupos, propios } of tandas) {
@@ -1591,11 +1634,18 @@ export class Motor {
       programa.entero('u_sinTapa', 1);
     }
     programa.entero('u_repite', 0);
-    // Ni se da sombra a sí misma ni se la quita a las copias que tiene debajo.
-    if (conLosa && modo !== 'sombra') {
+    if (conLosa) {
       // La superficie que sigue más allá se desvanece donde están las que ya tienen cuerpo.
       gl.uniform4i(u('u_ventana'), ...ventana);
+      const deUnaVez = {
+        solido: CAPAS.opaca,
+        identidad: CAPAS.entera,
+        sombra: CAPAS.sombra,
+        papel: CAPAS.sombra,
+      };
+      programa.entero('u_capa', deUnaVez[modo]);
       this.dibujarLosa(programa, vivo, solido);
+      if (modo === 'solido' && radio[0] > 0) this.mezclarLosa(programa);
     }
     programa.entero('u_sinTapa', 0);
     programa.entero('u_conLuces', 0);
@@ -1655,6 +1705,24 @@ export class Motor {
     const todas: Ventana = [0, 0, copias.cuantas[0], copias.cuantas[2]];
     const masAdentro: Plano = [-a, -b, -c, hondo - d];
     return loQueAsoma(todas, caja, paso, [...limites, corte], masAdentro).map(({ ventana }) => ventana);
+  }
+
+  /**
+   * La parte que se desvanece, encima de las copias. Solo pone color: las marcas y la profundidad son las de las copias,
+   * que es lo que va a quedar.
+   */
+  private mezclarLosa(programa: Programa): void {
+    const { gl } = this;
+    programa.entero('u_capa', CAPAS.mezclada);
+    gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.NONE]);
+    gl.depthMask(false);
+    gl.enable(gl.BLEND);
+    gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
+    this.lanzar(this.mallas.get('caja')?.cuantos ?? 0, 1);
+    gl.disable(gl.BLEND);
+    gl.depthMask(true);
+    gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+    programa.entero('u_capa', CAPAS.opaca);
   }
 
   /** De lejos, muchas copias iguales son una superficie con su dibujo encima. */
@@ -1722,11 +1790,19 @@ export class Motor {
     // Una superficie solo puede hacer las veces de un piso de copias que se vean desde arriba.
     const conLosa = pisos === 1 && ['caja', 'cilindro', 'vaso'].includes(solido.forma);
     if (columnas * filas * pisos <= MUCHAS || !conLosa) return repartir(entera, null);
-    // Unos pocos miles que ya se distinguen bien van todos con cuerpo: los que no se ven no cuestan.
-    if (separadas > 11 && columnas * filas <= CON_CUERPO) return repartir(entera, null);
-    if (separadas < 5) return { ventana: nada, media: nada, fina: nada, borde: SIN_BORDE, separadas };
+    if (separadas < SE_SEPARAN)
+      return { ventana: nada, media: nada, fina: nada, borde: SIN_BORDE, separadas };
+    if (columnas * filas <= CON_CUERPO) {
+      // Al acercarse, la superficie se desvanece por igual sobre todas las copias a la vez.
+      const abre = limitar((separadas - SE_SEPARAN) / (SEPARADAS - SE_SEPARAN));
+      const deSobra = 4 * (columnas + filas);
+      return repartir(
+        entera,
+        abre === 1 ? null : { centro: [columnas / 2, filas / 2], radio: [deSobra, deSobra], abre },
+      );
+    }
     const centro = girar(por(resta(escena.situacion.ejes.adelante, d), 1 / s), alReves(q));
-    const abre = limitar((separadas - 5) / 6);
+    const abre = limitar((separadas - SE_SEPARAN) / 6);
     const anchura = Math.min(72, (1.7 / s / pasoX) * abre);
     const hondura = Math.min(92, (2.3 / s / pasoZ) * abre);
     const [cx, cz] = [(centro[0] - enX) / pasoX, (centro[2] - enZ) / pasoZ];
@@ -1746,14 +1822,8 @@ export class Motor {
 
   private dibujarLetras(escena: Escena, comun: (programa: Programa) => void): void {
     const { gl } = this;
-    if (
-      !escena.vivos.some((nivel) =>
-        [...nivel.vivos.values()].some(
-          ({ solido, propio }) => solido.impresos !== undefined || (propio?.letreros.length ?? 0) > 0,
-        ),
-      )
-    )
-      return;
+    const impresas = this.letras.deTodos(escena.vivos);
+    if (impresas.every((tramos) => tramos.length === 0)) return;
     const programa = this.usar('letra');
     comun(programa);
     this.poner(SITIO_DEL_ATLAS, this.letras.textura);
@@ -1762,11 +1832,12 @@ export class Motor {
     gl.uniform1i(programa.u('u_piezas'), 0);
     escena.vivos.forEach((nivel, k) => {
       const sitio = escena.situacion.niveles[k];
-      if (sitio === undefined || !escena.seVe(k)) return;
+      const tramos = impresas[k] ?? [];
+      if (sitio === undefined || tramos.length === 0 || !escena.seVe(k)) return;
       gl.uniform4f(programa.u('u_nivel'), ...sitio.d, sitio.s);
       gl.uniform4f(programa.u('u_encaje'), ...sitio.q);
       gl.uniform2f(programa.u('u_despiece'), escena.despieceDe(k), nivel.turnos);
-      for (const { vao, desde, cuantos, corta } of this.letras.de(nivel)) {
+      for (const { vao, desde, cuantos, corta } of tramos) {
         const plano = corta === null ? null : escena.plano(k, corta);
         gl.uniform1f(programa.u('u_conCorte'), plano === null ? 0 : 1);
         if (plano !== null) gl.uniform4f(programa.u('u_corte'), ...plano);
@@ -1813,9 +1884,12 @@ export class Motor {
 
   private subirCambios(escena: Escena): void {
     const { gl } = this;
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, this.texturaDePiezas);
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, PIEZAS, 2, gl.RGBA, gl.FLOAT, escena.tablaDePiezas);
+    const piezas = escena.cambiosDePiezas(this.ultima !== escena);
+    this.ultima = escena;
+    if (piezas !== null) {
+      this.poner(0, this.texturaDePiezas);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, PIEZAS, 2, gl.RGBA, gl.FLOAT, piezas);
+    }
     for (const nivel of escena.vivos) nivel.subir();
   }
 

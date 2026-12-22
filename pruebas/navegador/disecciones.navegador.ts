@@ -47,8 +47,13 @@ async function abrir(
   await pagina.setViewportSize({ width: ancho, height: 900 });
   await abrirConModulos(pagina, `${dejar(html, sola)}${MODULO}`);
   await pagina.waitForFunction(() => customElements.get('diseccion-viva') !== undefined);
-  await pagina.addStyleTag({ content: '.papelito { animation: none !important; }' });
 }
+
+/** Espera a que la nota acabe de desplegarse. */
+const quieta = (pagina: Page) =>
+  pagina.evaluate(async () => {
+    await Promise.all(document.getAnimations().map(({ finished }) => finished));
+  });
 
 const abierto = (pagina: Page) => pagina.locator('.papelito:popover-open');
 const bucle = (pagina: Page) => pagina.locator(`[data-diseccion="${EUCLIDES}"]`);
@@ -120,6 +125,8 @@ async function tocarlasTodas(pagina: Page): Promise<readonly Fallo[]> {
           anotar(`se ha abierto «${papel?.dataset['nota'] ?? 'nada'}»`);
           continue;
         }
+        // Se ha colocado mientras se desplegaba, como en la página de verdad, y se mira cuando acaba.
+        for (const una of document.getAnimations()) una.finish();
         const suyo = papel.getBoundingClientRect();
         if (suyo.left < 0 || suyo.top < 0 || suyo.right > innerWidth || suyo.bottom > innerHeight)
           anotar('el papelito se sale de la ventana');
@@ -131,7 +138,7 @@ async function tocarlasTodas(pagina: Page): Promise<readonly Fallo[]> {
         const parrafo = texto?.querySelector('[data-que-es], .papelito__nombre')?.getClientRects()[0];
         if (parrafo === undefined || parrafo.width < Math.min(260, innerWidth * 0.7))
           anotar('las columnas del papelito son demasiado estrechas');
-        if (suyo.height < 80 && papel.hasAttribute('data-sigue')) anotar('el papelito es una rendija');
+        if (suyo.height < 150 && papel.hasAttribute('data-sigue')) anotar('el papelito es una rendija');
         // Lo que es más alto que media ventana no se puede ver entero con la nota delante.
         const elegida = (
           tocado.closest('.trozo[data-elegida]') ?? figura.querySelector('.trozo[data-elegida]')
@@ -205,6 +212,7 @@ for (const id of DISECCIONES) {
       expect((await revisar()).violations).toEqual([]);
       await page.locator('.trozo:not([data-repetida])').last().click();
       await expect(abierto(page)).toHaveCount(1);
+      await quieta(page);
       expect((await revisar()).violations).toEqual([]);
       await page.keyboard.press('Escape');
       await expect(abierto(page)).toHaveCount(0);
@@ -303,6 +311,7 @@ const lineas = (pagina: Page) =>
 
 /** Pasa las columnas hasta volver al principio y devuelve cuántas veces ha hecho falta. */
 async function leerEntera(pagina: Page, pasar: (sigue: Locator) => Promise<void>): Promise<number> {
+  await quieta(pagina);
   const sigue = abierto(pagina).locator('.vuelta');
   const principio = await lineas(pagina);
   let vueltas = 0;
@@ -350,6 +359,7 @@ test('con el tabulador se llega a un enlace que está a la vuelta', async ({ pag
   await page.setViewportSize({ width: 320, height: 420 });
   await trozo(page, 'bucle/dividir').click();
   const ultimo = abierto(page).locator('.papelito__vinculos a').last();
+  await quieta(page);
   await ultimo.focus();
   await expect(ultimo).toBeInViewport({ ratio: 1 });
   expect((await lineas(page)).cortadas).toBe(0);
@@ -362,6 +372,7 @@ test('con ancho de sobra y poco alto, la nota se abre en dos columnas', async ({
   await expect(abierto(page)).toHaveAttribute('data-columnas', '1');
   await page.setViewportSize({ width: 1024, height: 520 });
   await expect(abierto(page)).toHaveAttribute('data-columnas', '2');
+  await quieta(page);
   expect((await lineas(page)).cortadas).toBe(0);
 });
 

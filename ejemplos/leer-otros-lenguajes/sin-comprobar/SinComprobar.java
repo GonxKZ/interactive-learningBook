@@ -1,0 +1,28 @@
+class Particula {
+    int x;
+    int v;
+
+    Particula(int x, int v) {
+        this.x = x;
+        this.v = v;
+    }
+}
+
+public class SinComprobar {
+    static Particula buscar(Particula[] caja, int x) {
+        for (Particula p : caja) {
+            if (p.x == x) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    public static void main(String[] args) {
+        Particula[] caja = { new Particula(0, 1), new Particula(3, -1), new Particula(7, 1) };
+        for (int casilla : new int[] { 3, 5 }) {
+            Particula p = buscar(caja, casilla);
+            System.out.println("en la casilla " + casilla + ": v = " + p.v);
+        }
+    }
+}

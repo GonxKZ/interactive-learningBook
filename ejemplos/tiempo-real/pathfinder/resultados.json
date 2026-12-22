@@ -1,6 +1,6 @@
 {
   "id": "tiempo-real/pathfinder",
-  "huella": "708b0a4ad95c5f2f1b85951caf0c82664a20b5a0b97418094f229a944e13de98",
+  "huella": "8fade8ddbae1623579aff7dd79e72c141d526c972a6502a4605453792eebbb97",
   "huellas": {
     "manifiesto": "2163c106ed3bd3779f8ed022797e5f5800aa457d85a81f14911fc523f9201c11",
     "archivos": [
@@ -10,11 +10,11 @@
       },
       {
         "nombre": "bolsillo.c",
-        "huella": "80fae95618d09137d5c4145042a141c49fb7eeb39db8f67bd7ae5e386792becf"
+        "huella": "70e928d71a0430eea98fc27357a6ba13fc7336fce2280d6969ca663fe580150c"
       },
       {
         "nombre": "bolsillo.h",
-        "huella": "c52b64e40437c0b863f9d940b32caed1dcc0bd7ce8d2d1abfd03b4ddc0be890c"
+        "huella": "d940441cc9b416ed1adffce0dfd3516ba9697819acb33c74749ec73385394be1"
       },
       {
         "nombre": "cambiar.s",
@@ -22,7 +22,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-22T00:09:15.631Z",
+  "ejecutado": "2026-12-22T05:53:50.204Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

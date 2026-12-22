@@ -10,6 +10,7 @@ typedef struct {
     int         prioridad;   // con la que compite ahora
     int         despierta;   // no antes de este tic
     Mutex      *espera;      // el mutex que quiere, si no lo ha conseguido
+    int         tomados;     // cuántos tiene ahora mismo
 } Tarea;
 
 struct Mutex {

@@ -17,7 +17,7 @@ void crear(int cual, const char *nombre, int prioridad, void (*funcion)(void)) {
     *--cima = 0;
     *--cima = (uint64_t)funcion;
     for (int i = 0; i < 6; i++) *--cima = 0;
-    tareas[cual] = (Tarea){cima, nombre, prioridad, prioridad, 0, NULL};
+    tareas[cual] = (Tarea){cima, nombre, prioridad, prioridad, 0, NULL, 0};
     memset(dibujo[cual], '.', FIN);
 }
 
@@ -87,14 +87,15 @@ void tomar(Mutex *mutex) {
         planificar();          // aquí se queda hasta que alguien lo suelte
     }
     mutex->duena = actual;
+    actual->tomados++;
 #ifdef TECHO
-    actual->prioridad = mutex->techo;
+    if (actual->prioridad < mutex->techo) actual->prioridad = mutex->techo;
 #endif
 }
 
 void soltar(Mutex *mutex) {
     mutex->duena = NULL;
-    actual->prioridad = actual->propia;
+    if (--actual->tomados == 0) actual->prioridad = actual->propia;   // hasta el último, no
     for (int i = 0; i < TAREAS; i++) {
         if (tareas[i].espera == mutex) tareas[i].espera = NULL;
     }

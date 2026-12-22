@@ -1,0 +1,43 @@
+{
+  "id": "llamadas-al-sistema/tres-hola",
+  "huella": "aef5cef6bf00e75a48fbde284b241a0efa528d9649214f608aaf39de54c81653",
+  "huellas": {
+    "manifiesto": "fc1659a535ffeb464f03d42a16fa1e1ea8929a799b729185a69a23dea0b813e6",
+    "archivos": [
+      {
+        "nombre": "hola.c",
+        "huella": "8f72c50e1332f9159ad06bedd238cc740de63f05eb8bc97cc9903756e2d3a764"
+      },
+      {
+        "nombre": "mi_write.s",
+        "huella": "a4caee0feba16da0ba1c94557edb1bea7cc6dd82ebbd6d0d6161daf155722c25"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:17:47.044Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46",
+    "strace": "strace -- version 6.19"
+  },
+  "pasos": [
+    {
+      "id": "strace",
+      "orden": "gcc -std=c23 -Wall -O0 hola.c mi_write.s -o hola && strace -e trace=write ./hola 2>&1 > /dev/null",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "write(1, \"hola\\n\", 5)                   = 5\nwrite(1, \"hola\\n\", 5)                   = 5\nwrite(1, \"hola\\n\", 5)                   = 5\n+++ exited with 0 +++\n",
+      "errores": ""
+    },
+    {
+      "id": "glibc",
+      "orden": "gcc -std=c23 -O0 -static hola.c mi_write.s -o hola-estatico && objdump -d --no-show-raw-insn hola-estatico | grep -A 11 '<__write_nocancel>:'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "000000000041a5d0 <__write_nocancel>:\n  41a5d0:\tendbr64\n  41a5d4:\tmov    $0x1,%eax\n  41a5d9:\tsyscall\n  41a5db:\tcmp    $0xfffffffffffff000,%rax\n  41a5e1:\tja     41a5e8 <__write_nocancel+0x18>\n  41a5e3:\tret\n  41a5e4:\tnopl   0x0(%rax)\n  41a5e8:\tmov    $0xfffffffffffffff0,%rdx\n  41a5ef:\tneg    %eax\n  41a5f1:\tmov    %eax,%fs:(%rdx)\n  41a5f4:\tmov    $0xffffffffffffffff,%rax\n",
+      "errores": ""
+    }
+  ]
+}

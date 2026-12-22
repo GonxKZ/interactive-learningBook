@@ -14,18 +14,19 @@ export interface Configuracion {
   readonly descriptor: 1 | 2 | 7;
   readonly direccion: Direccion;
   readonly cuantos: number;
-  /** El núcleo mira si la dirección es del programa antes de usarla. */
-  readonly comprueba: boolean;
+  /** El núcleo rechaza las direcciones de su mitad y está preparado para que falle la copia de las demás. */
+  readonly desconfia: boolean;
 }
 
-export const REGISTROS = ['rax', 'rdi', 'rsi', 'rdx', 'rcx', 'r11'] as const;
+export const REGISTROS = ['rax', 'rdi', 'rsi', 'rdx', 'rcx', 'r11', 'rsp'] as const;
 export type Registro = (typeof REGISTROS)[number];
-/** Los que rellena el programa. A `rcx` y `r11` los pisa `syscall`. */
-export type RegistroDeDatos = Exclude<Registro, 'rcx' | 'r11'>;
+/** Los que rellena el programa. A `rcx` y `r11` los pisa `syscall`, y `rsp` ya venía puesto. */
+export type RegistroDeDatos = Exclude<Registro, 'rcx' | 'r11' | 'rsp'>;
 export type Registros = Readonly<Record<Registro, number>>;
 
 /** Lo que hará el núcleo en su siguiente paso. */
 export type Tarea =
+  | 'cambiar-de-pila'
   | 'guardar'
   | 'buscar-la-funcion'
   | 'buscar-el-archivo'
@@ -44,6 +45,8 @@ export interface Estado {
   /** `null` mientras corre el programa. */
   readonly tarea: Tarea | null;
   readonly registros: Registros;
+  /** El `rsp` del programa, desde que el núcleo carga el suyo hasta que lo guarda con los demás. */
+  readonly pilaApuntada: number | null;
   /** La copia que hace el núcleo al entrar; `null` si no hay ninguna. */
   readonly guardados: Registros | null;
   /** Los bytes que ha copiado el núcleo en su memoria. */
@@ -61,12 +64,17 @@ export interface Estado {
 export type Hecho =
   | { readonly tipo: 'carga'; readonly registro: RegistroDeDatos; readonly valor: number }
   | { readonly tipo: 'cruza'; readonly vuelta: number }
-  | { readonly tipo: 'guarda' | 'restaura' }
+  | { readonly tipo: 'cambia-de-pila' | 'guarda' | 'restaura' }
   | { readonly tipo: 'encuentra-la-funcion'; readonly numero: number; readonly peticion: Peticion }
   | { readonly tipo: 'no-hay-funcion'; readonly numero: number }
   | { readonly tipo: 'encuentra-el-archivo' | 'no-hay-archivo'; readonly descriptor: number }
-  | { readonly tipo: 'copia'; readonly cuantos: number; readonly deQuien: 'programa' | 'nucleo' }
-  | { readonly tipo: 'no-es-suya' | 'se-estrella'; readonly direccion: number }
+  | {
+      readonly tipo: 'copia';
+      readonly cuantos: number;
+      readonly pedidos: number;
+      readonly deQuien: 'programa' | 'nucleo';
+    }
+  | { readonly tipo: 'es-del-nucleo' | 'falla-la-copia' | 'se-estrella'; readonly direccion: number }
   | { readonly tipo: 'escribe'; readonly cuantos: number }
   | { readonly tipo: 'apunta-el-numero'; readonly pid: number }
   | { readonly tipo: 'acaba' }
@@ -82,12 +90,17 @@ export interface Paso {
 /** Donde el enlazador deja el programa y sus datos cuando no se le pide otra cosa. */
 const DEL_CODIGO = 0x401000;
 export const DEL_TEXTO = 0x402000;
-const PAGINA = 4096;
+export const PAGINA = 4096;
 export const DEL_NUCLEO = 0xffffffff81000000;
 const LA_OCHO = 8;
 
-/** Las banderas de un programa corriente: el bit 9, el de las interrupciones, está encendido. */
-const BANDERAS = 0x206;
+/** Donde deja Linux la pila de este programa si no la mueve al azar. Cambia con las variables de entorno. */
+export const PILA_DEL_PROGRAMA = 0x7fffffffd6e0;
+/** Una página de la zona donde Linux pone las pilas del núcleo. Cada hilo tiene la suya. */
+export const PILA_DEL_NUCLEO = 0xffffc90000ab8000;
+
+/** Las banderas al empezar: el bit 9, el de las interrupciones, y el 1, que siempre está encendido. */
+const BANDERAS = 0x202;
 const PID = 4137;
 
 const NUMEROS: Readonly<Record<Peticion, number>> = { write: 1, getpid: 39, exit: 60, inventada: 9999 };
@@ -97,7 +110,7 @@ const DIRECCIONES: Readonly<Record<Direccion, number>> = {
   nucleo: DEL_NUCLEO,
 };
 /** Los descriptores que un programa recibe abiertos y llevan a la pantalla. */
-const ABIERTOS: readonly number[] = [1, 2];
+export const ABIERTOS: readonly number[] = [1, 2];
 
 const EBADF = 9;
 const EFAULT = 14;
@@ -146,8 +159,8 @@ export function codigoDe({
 }: Configuracion): readonly Instruccion[] {
   const numero = poner('rax', 'eax', NUMEROS[peticion]);
   if (peticion === 'getpid') return [numero, CRUZAR];
-  if (peticion === 'exit') return [numero, poner('rdi', 'edi', 0), CRUZAR];
-  return [numero, poner('rdi', 'edi', descriptor), apuntar(direccion), poner('rdx', 'edx', cuantos), CRUZAR];
+  if (peticion === 'exit') return [poner('rdi', 'edi', 0), numero, CRUZAR];
+  return [poner('rdi', 'edi', descriptor), apuntar(direccion), poner('rdx', 'edx', cuantos), numero, CRUZAR];
 }
 
 export function iniciar(configuracion: Configuracion): Estado {
@@ -156,7 +169,8 @@ export function iniciar(configuracion: Configuracion): Estado {
     linea: 0,
     nivel: 3,
     tarea: null,
-    registros: { rax: 0, rdi: 0, rsi: 0, rdx: 0, rcx: 0, r11: 0 },
+    registros: { rax: 0, rdi: 0, rsi: 0, rdx: 0, rcx: 0, r11: 0, rsp: PILA_DEL_PROGRAMA },
+    pilaApuntada: null,
     guardados: null,
     bufer: '',
     pantalla: '',
@@ -193,7 +207,7 @@ function ejecutar(estado: Estado): Paso {
     estado: {
       ...siguiente,
       nivel: 0,
-      tarea: 'guardar',
+      tarea: 'cambiar-de-pila',
       registros: { ...estado.registros, rcx: vuelta, r11: BANDERAS },
     },
     hecho: { tipo: 'cruza', vuelta },
@@ -213,36 +227,66 @@ function buscarLaFuncion(estado: Estado): Paso {
   };
 }
 
+/** Cuántos bytes seguidos se pueden leer desde una dirección. En la 8 no hay ninguno. */
+function legiblesDesde(direccion: number, pedidos: number): number {
+  if (direccion >= DEL_NUCLEO) return pedidos;
+  return direccion === DEL_TEXTO ? PAGINA : 0;
+}
+
 function copiar(estado: Estado): Paso {
-  const { rsi: direccion, rdx: cuantos } = estado.registros;
+  const { rsi: direccion, rdx: pedidos } = estado.registros;
+  const { desconfia } = estado.configuracion;
   const esDelNucleo = direccion >= DEL_NUCLEO;
-  const esDelPrograma = direccion >= DEL_TEXTO && direccion + cuantos <= DEL_TEXTO + PAGINA;
-  if (esDelPrograma || (esDelNucleo && !estado.configuracion.comprueba)) {
-    const memoria = esDelNucleo ? MEMORIA_DEL_NUCLEO : BYTES_DEL_PROGRAMA;
+  if (esDelNucleo && desconfia) {
+    return { estado: contestar(estado, -EFAULT), hecho: { tipo: 'es-del-nucleo', direccion } };
+  }
+  const cuantos = Math.min(pedidos, legiblesDesde(direccion, pedidos));
+  if (cuantos < pedidos && !desconfia) {
     return {
-      estado: { ...estado, tarea: 'escribir', bufer: leer(memoria, cuantos) },
-      hecho: { tipo: 'copia', cuantos, deQuien: esDelNucleo ? 'nucleo' : 'programa' },
+      estado: { ...estado, tarea: null, terminado: true, estrellado: true },
+      hecho: { tipo: 'se-estrella', direccion: direccion + cuantos },
     };
   }
-  return estado.configuracion.comprueba
-    ? { estado: contestar(estado, -EFAULT), hecho: { tipo: 'no-es-suya', direccion } }
-    : {
-        estado: { ...estado, tarea: null, terminado: true, estrellado: true },
-        hecho: { tipo: 'se-estrella', direccion },
-      };
+  if (cuantos < pedidos && cuantos === 0) {
+    return { estado: contestar(estado, -EFAULT), hecho: { tipo: 'falla-la-copia', direccion } };
+  }
+  return {
+    estado: {
+      ...estado,
+      tarea: 'escribir',
+      bufer: leer(esDelNucleo ? MEMORIA_DEL_NUCLEO : BYTES_DEL_PROGRAMA, cuantos),
+    },
+    hecho: { tipo: 'copia', cuantos, pedidos, deQuien: esDelNucleo ? 'nucleo' : 'programa' },
+  };
 }
 
 function trabajar(estado: Estado, tarea: Tarea): Paso {
+  const { registros } = estado;
   switch (tarea) {
+    case 'cambiar-de-pila':
+      return {
+        estado: {
+          ...estado,
+          tarea: 'guardar',
+          registros: { ...registros, rsp: PILA_DEL_NUCLEO },
+          pilaApuntada: registros.rsp,
+        },
+        hecho: { tipo: 'cambia-de-pila' },
+      };
     case 'guardar':
       return {
-        estado: { ...estado, tarea: 'buscar-la-funcion', guardados: estado.registros },
+        estado: {
+          ...estado,
+          tarea: 'buscar-la-funcion',
+          guardados: { ...registros, rsp: estado.pilaApuntada ?? registros.rsp },
+          pilaApuntada: null,
+        },
         hecho: { tipo: 'guarda' },
       };
     case 'buscar-la-funcion':
       return buscarLaFuncion(estado);
     case 'buscar-el-archivo': {
-      const descriptor = estado.registros.rdi;
+      const descriptor = registros.rdi;
       return ABIERTOS.includes(descriptor)
         ? { estado: { ...estado, tarea: 'copiar' }, hecho: { tipo: 'encuentra-el-archivo', descriptor } }
         : { estado: contestar(estado, -EBADF), hecho: { tipo: 'no-hay-archivo', descriptor } };
@@ -265,7 +309,7 @@ function trabajar(estado: Estado, tarea: Tarea): Paso {
         estado: {
           ...estado,
           tarea: 'volver',
-          registros: estado.guardados ?? estado.registros,
+          registros: estado.guardados ?? registros,
           guardados: null,
         },
         hecho: { tipo: 'restaura' },
@@ -273,7 +317,7 @@ function trabajar(estado: Estado, tarea: Tarea): Paso {
     case 'volver':
       return {
         estado: { ...estado, tarea: null, nivel: 3 },
-        hecho: { tipo: 'vuelve', respuesta: estado.registros.rax },
+        hecho: { tipo: 'vuelve', respuesta: registros.rax },
       };
   }
 }

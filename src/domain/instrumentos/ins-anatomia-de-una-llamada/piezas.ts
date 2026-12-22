@@ -1,8 +1,16 @@
 /** Lo que se puede señalar en el dibujo y cómo está cada cosa en un instante. */
 import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor.ts';
-import { BYTES_DEL_PROGRAMA, DEL_NUCLEO, DEL_TEXTO, REGISTROS, codigoDe } from './maquina.ts';
+import {
+  ABIERTOS,
+  BYTES_DEL_PROGRAMA,
+  DEL_NUCLEO,
+  DEL_TEXTO,
+  PILA_DEL_NUCLEO,
+  REGISTROS,
+  codigoDe,
+} from './maquina.ts';
 import type { Estado, Registro } from './maquina.ts';
-import { describirPaso, enHexadecimal, enTexto } from './textos.ts';
+import { PETICIONES, describirPaso, enHexadecimal, enTexto } from './textos.ts';
 
 export const PRIMER_NIVEL = ['programa', 'procesador', 'nucleo', 'memoria', 'pantalla'] as const;
 
@@ -19,7 +27,7 @@ function mostrar(bytes: string): string {
 
 function decirPrograma(estado: Estado): string {
   const { terminado, estrellado, resultado, errno, tarea, configuracion, linea } = estado;
-  if (estrellado) return 'parado con todo lo demás';
+  if (estrellado) return 'no va a recibir respuesta';
   if (resultado !== null) {
     return errno === null
       ? `ha recibido ${enTexto(resultado)}`
@@ -51,58 +59,84 @@ const QUE_LLEVA: Readonly<Record<Registro, { nombre: string; explicacion: string
     explicacion:
       'No lo toca el programa. `syscall` guarda aquí las banderas, entre ellas la de las interrupciones.',
   },
+  rsp: {
+    nombre: 'Registro `rsp`',
+    explicacion:
+      'Lleva la dirección de la pila. `syscall` no lo toca, y cambiarlo es de lo primero que hace el núcleo.',
+  },
 };
 
+/** Los argumentos solo significan algo en `write`, que es la petición que los lleva. */
 function relacionesDe({ registros, respuesta }: Estado, registro: Registro): readonly RelacionViva[] {
   const valor = registros[registro];
   if (valor === 0) return [];
   switch (registro) {
     case 'rax':
-      return respuesta === null
+      return respuesta === null && PETICIONES[valor] !== undefined
         ? [{ tipo: 'apunta', hacia: 'nucleo/tabla', explicacion: 'Es el número de una fila de esa tabla.' }]
         : [];
     case 'rdi':
-      return [
-        {
-          tipo: 'apunta',
-          hacia: 'nucleo/descriptores',
-          explicacion: 'Es un número de esa lista. El programa no sabe qué hay detrás.',
-        },
-      ];
-    case 'rsi':
-      if (valor === DEL_TEXTO)
-        return [{ tipo: 'apunta', hacia: 'memoria', explicacion: 'Es la dirección del primer byte.' }];
-      return valor === DEL_NUCLEO
-        ? [{ tipo: 'apunta', hacia: 'nucleo', explicacion: 'Es una dirección de la memoria del núcleo.' }]
+      return ABIERTOS.includes(valor)
+        ? [
+            {
+              tipo: 'apunta',
+              hacia: 'nucleo/descriptores',
+              explicacion: 'Es un número de esa lista. El programa no sabe qué hay detrás.',
+            },
+          ]
         : [];
-    case 'rdx':
-      return [
-        { tipo: 'describe', hacia: 'memoria', explicacion: 'Dice cuántos bytes hay que coger de allí.' },
-      ];
+    case 'rsi': {
+      const hacia = duenoDe(valor);
+      if (hacia === null) return [];
+      return hacia === 'memoria'
+        ? [{ tipo: 'apunta', hacia, explicacion: 'Es la dirección del primer byte.' }]
+        : [{ tipo: 'apunta', hacia, explicacion: 'Es una dirección de la memoria del núcleo.' }];
+    }
+    case 'rdx': {
+      const hacia = duenoDe(registros.rsi);
+      return hacia === null
+        ? []
+        : [{ tipo: 'describe', hacia, explicacion: 'Dice cuántos bytes hay que coger de allí.' }];
+    }
     case 'rcx':
       return [
         { tipo: 'apunta', hacia: 'programa', explicacion: 'Es la instrucción que va detrás de `syscall`.' },
       ];
+    case 'rsp':
+      return valor === PILA_DEL_NUCLEO
+        ? [{ tipo: 'apunta', hacia: 'nucleo', explicacion: 'Es la pila que el núcleo tiene para este hilo.' }]
+        : [{ tipo: 'apunta', hacia: 'programa', explicacion: 'Es la pila del programa.' }];
     case 'r11':
       return [];
   }
 }
 
+/** Qué hay en la dirección que ha dado el programa; `null` si no hay nada. */
+function duenoDe(direccion: number): 'memoria' | 'nucleo' | null {
+  if (direccion === DEL_TEXTO) return 'memoria';
+  return direccion === DEL_NUCLEO ? 'nucleo' : null;
+}
+
+const EN_HEXADECIMAL: readonly Registro[] = ['rsi', 'rcx', 'r11', 'rsp'];
+
+function decirValor(registro: Registro, valor: number): string {
+  if (valor === PILA_DEL_NUCLEO) return 'la pila del núcleo';
+  return valor !== 0 && EN_HEXADECIMAL.includes(registro) ? enHexadecimal(valor) : enTexto(valor);
+}
+
 function examinarRegistro(estado: Estado, registro: Registro): PiezaViva {
-  const valor = estado.registros[registro];
-  const enHexa = valor !== 0 && (registro === 'rsi' || registro === 'rcx' || registro === 'r11');
   return {
     id: idDe(registro),
     padre: 'procesador',
     ...QUE_LLEVA[registro],
-    valor: enHexa ? enHexadecimal(valor) : enTexto(valor),
+    valor: decirValor(registro, estado.registros[registro]),
     partes: [],
     relaciones: relacionesDe(estado, registro),
   };
 }
 
 function examinarParteDelNucleo(estado: Estado, id: string): PiezaViva | null {
-  const { guardados, bufer, configuracion } = estado;
+  const { guardados, bufer, configuracion, pilaApuntada, respuesta } = estado;
   const comun = { id, padre: 'nucleo', partes: [], relaciones: [] };
   switch (id) {
     case 'nucleo/tabla':
@@ -121,6 +155,19 @@ function examinarParteDelNucleo(estado: Estado, id: string): PiezaViva | null {
         explicacion: 'La lista de lo que este programa tiene abierto. Cada programa tiene la suya.',
         relaciones: [{ tipo: 'apunta', hacia: 'pantalla', explicacion: 'Los dos llevan al mismo sitio.' }],
       };
+    case 'nucleo/hueco':
+      return pilaApuntada === null
+        ? null
+        : {
+            ...comun,
+            nombre: 'Hueco para `rsp`',
+            valor: enHexadecimal(pilaApuntada),
+            explicacion:
+              'Cada procesador tiene uno. Guarda la pila del programa hasta que se puedan guardar los demás registros.',
+            relaciones: [
+              { tipo: 'apunta', hacia: 'programa', explicacion: 'Es la dirección de la pila del programa.' },
+            ],
+          };
     case 'nucleo/guardados':
       return guardados === null
         ? null
@@ -134,7 +181,10 @@ function examinarParteDelNucleo(estado: Estado, id: string): PiezaViva | null {
               {
                 tipo: 'copia',
                 hacia: 'procesador',
-                explicacion: 'Son los registros tal como estaban al entrar.',
+                explicacion:
+                  respuesta === null
+                    ? 'Son los registros del programa, tal como estaban al entrar.'
+                    : 'Son los registros del programa, con la respuesta en el sitio de `rax`.',
               },
             ],
           };
@@ -162,10 +212,22 @@ function examinarParteDelNucleo(estado: Estado, id: string): PiezaViva | null {
   }
 }
 
-const PARTES_DEL_NUCLEO = ['nucleo/tabla', 'nucleo/descriptores', 'nucleo/guardados', 'nucleo/bufer'];
+const PARTES_DEL_NUCLEO = [
+  'nucleo/tabla',
+  'nucleo/descriptores',
+  'nucleo/hueco',
+  'nucleo/guardados',
+  'nucleo/bufer',
+];
+
+function decirProcesador({ estrellado, terminado, nivel }: Estado): string {
+  if (estrellado) return 'el núcleo se ha estrellado';
+  if (terminado && nivel === 0) return 'ejecuta otra cosa';
+  return `ejecuta el ${nivel === 0 ? 'núcleo' : 'programa'}`;
+}
 
 function examinarDePrimerNivel(estado: Estado, id: string): PiezaViva | null {
-  const { nivel, tarea, terminado, estrellado, pantalla } = estado;
+  const { tarea, estrellado, pantalla } = estado;
   const comun = { id, padre: null, partes: [], relaciones: [] };
   switch (id) {
     case 'programa':
@@ -184,7 +246,7 @@ function examinarDePrimerNivel(estado: Estado, id: string): PiezaViva | null {
       return {
         ...comun,
         nombre: 'Procesador',
-        valor: terminado ? 'parado' : `ejecuta el ${nivel === 0 ? 'núcleo' : 'programa'}`,
+        valor: decirProcesador(estado),
         explicacion: 'Los registros son los mismos para el programa y para el núcleo. No hay otro juego.',
         partes: ['procesador/nivel', ...REGISTROS.map(idDe)],
       };

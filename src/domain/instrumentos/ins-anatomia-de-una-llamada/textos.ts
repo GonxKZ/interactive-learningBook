@@ -12,14 +12,17 @@ const NOMBRES_DE_ERROR: Readonly<Record<string, string>> = { '9': 'EBADF', '14':
 /** El número con el que contesta el núcleo y el nombre que le da la biblioteca: «−9, `EBADF`». */
 const decirError = (errno: number): string => `−${errno}, \`${NOMBRES_DE_ERROR[errno] ?? '?'}\``;
 
+const contarBytes = (cuantos: number): string => (cuantos === 1 ? '1 byte' : `${cuantos} bytes`);
+
 const TAREAS: Readonly<Record<Tarea, string>> = {
+  'cambiar-de-pila': 'El núcleo cambia de pila',
   guardar: 'El núcleo guarda los registros del programa',
   'buscar-la-funcion': 'El núcleo busca el número de la petición',
   'buscar-el-archivo': 'El núcleo busca el descriptor',
   copiar: 'El núcleo va a por los bytes',
   escribir: 'El núcleo escribe en la pantalla',
   'apuntar-el-numero': 'El núcleo apunta el número del proceso',
-  acabar: 'El núcleo termina el proceso',
+  acabar: 'El núcleo termina el hilo',
   restaurar: 'El núcleo restaura los registros',
   volver: 'El núcleo ejecuta `sysret`',
 };
@@ -41,7 +44,8 @@ const LLAMADAS: Readonly<Record<Peticion, string>> = {
   inventada: 'nada',
 };
 
-const PETICIONES: Readonly<Record<number, string>> = { 1: '`write`', 39: '`getpid`', 60: '`exit`' };
+/** Las que lleva la tabla del núcleo. */
+export const PETICIONES: Readonly<Record<number, string>> = { 1: '`write`', 39: '`getpid`', 60: '`exit`' };
 
 function contarCarga(registro: RegistroDeDatos, valor: number): string {
   switch (registro) {
@@ -60,10 +64,20 @@ function contarCarga(registro: RegistroDeDatos, valor: number): string {
   }
 }
 
+function contarCopia(cuantos: number, pedidos: number, deQuien: 'programa' | 'nucleo'): string {
+  if (deQuien === 'nucleo') {
+    return `El núcleo no mira de quién es la dirección. Copia ${contarBytes(cuantos)} de su propia memoria como si fueran del programa.`;
+  }
+  if (pedidos === 0) return 'No hay nada que copiar, así que la dirección da igual.';
+  return cuantos === pedidos
+    ? `La dirección es del programa. El núcleo copia ${contarBytes(cuantos)} de allí en su memoria.`
+    : `El núcleo copia ${contarBytes(cuantos)} y ahí se acaba lo que tiene el programa. Le habían pedido ${pedidos}. Se queda con los que ha podido leer, y no lo cuenta como un error.`;
+}
+
 const FINALES = {
   vuelto: 'La función ya ha devuelto su resultado. No queda nada por hacer.',
   acabado: 'El proceso ya no existe.',
-  estrellado: 'El ordenador está parado.',
+  estrellado: 'El núcleo se ha estrellado. Nadie va a contestar.',
 };
 
 export function contarHecho(hecho: Hecho): string {
@@ -72,8 +86,10 @@ export function contarHecho(hecho: Hecho): string {
       return contarCarga(hecho.registro, hecho.valor);
     case 'cruza':
       return `\`syscall\` sube al nivel 0 y salta al núcleo. En \`rcx\` queda la dirección de vuelta, ${enHexadecimal(hecho.vuelta)}, y en \`r11\`, las banderas. Lo que hubiera en esos dos registros se ha perdido.`;
+    case 'cambia-de-pila':
+      return '`syscall` ha dejado `rsp` como estaba, apuntando a la pila del programa. El núcleo lo apunta en un hueco que tiene para eso y pone la dirección de su pila.';
     case 'guarda':
-      return 'El núcleo copia los registros del programa en su propia pila. Hasta ahora no podía usar ninguno sin estropearlo.';
+      return 'El núcleo copia los registros del programa en su pila. Hasta ahora no podía usar ninguno sin estropearlo.';
     case 'encuentra-la-funcion':
       return `El núcleo busca el ${hecho.numero} en su tabla de peticiones y encuentra ${LLAMADAS[hecho.peticion]}.`;
     case 'no-hay-funcion':
@@ -83,23 +99,23 @@ export function contarHecho(hecho: Hecho): string {
     case 'no-hay-archivo':
       return `Este programa no tiene ningún descriptor ${hecho.descriptor}. El núcleo contesta ${decirError(9)}, y no llega a mirar la dirección.`;
     case 'copia':
-      return hecho.deQuien === 'programa'
-        ? `La dirección es del programa. El núcleo copia ${hecho.cuantos} bytes de allí en su memoria.`
-        : `El núcleo no mira de quién es la dirección. Copia ${hecho.cuantos} bytes de su propia memoria como si fueran del programa.`;
-    case 'no-es-suya':
-      return `En la dirección ${enHexadecimal(hecho.direccion)} no hay nada del programa. El núcleo contesta ${decirError(14)}, y no copia ningún byte.`;
+      return contarCopia(hecho.cuantos, hecho.pedidos, hecho.deQuien);
+    case 'es-del-nucleo':
+      return `La dirección ${enHexadecimal(hecho.direccion)} está en la mitad del núcleo, y ningún programa tiene nada allí. El núcleo contesta ${decirError(14)}, sin tocarla.`;
+    case 'falla-la-copia':
+      return `La dirección ${enHexadecimal(hecho.direccion)} podría ser del programa, así que el núcleo empieza a copiar. Allí no hay nada y salta una excepción. La rutina que copia está preparada para eso, y el núcleo contesta ${decirError(14)}.`;
     case 'se-estrella':
-      return `El núcleo usa la dirección ${enHexadecimal(hecho.direccion)} sin mirarla, y allí no hay nada. La excepción la ha provocado él, y se para el ordenador entero.`;
+      return `El núcleo lee en la dirección ${enHexadecimal(hecho.direccion)} como si fuera suya, y allí no hay nada. La excepción la ha provocado él, no tiene prevista ninguna salida y se estrella.`;
     case 'escribe':
-      return `El núcleo manda ${hecho.cuantos} bytes a la pantalla y apunta un ${hecho.cuantos} como respuesta, en el sitio de \`rax\`.`;
+      return `El núcleo manda ${contarBytes(hecho.cuantos)} a la pantalla y apunta un ${hecho.cuantos} como respuesta, en el sitio de \`rax\`.`;
     case 'apunta-el-numero':
       return `El núcleo apunta como respuesta ${hecho.pid}, el número de este proceso. No le han hecho falta argumentos.`;
     case 'acaba':
-      return 'El núcleo termina el proceso. De esta petición no se vuelve.';
+      return 'El núcleo termina este hilo. Como el programa no tiene otro, se acaba el proceso. De esta petición no se vuelve.';
     case 'restaura':
-      return 'El núcleo devuelve a los registros los valores que guardó. En `rax` va la respuesta.';
+      return 'El núcleo devuelve a los registros los valores que guardó, también a `rsp`. En `rax` va la respuesta.';
     case 'vuelve':
-      return `\`sysret\` baja al nivel 3 y vuelve a la dirección que hay en \`rcx\`. El programa encuentra un ${enTexto(hecho.respuesta)} en \`rax\`.`;
+      return `\`sysret\` baja al nivel 3, vuelve a la dirección que hay en \`rcx\` y recupera las banderas de \`r11\`. El programa encuentra un ${enTexto(hecho.respuesta)} en \`rax\`.`;
     case 'traduce':
       return hecho.errno === null
         ? `La función de la biblioteca ve que ${enTexto(hecho.respuesta)} no es un error y lo devuelve tal cual.`

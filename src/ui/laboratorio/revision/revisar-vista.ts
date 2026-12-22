@@ -56,6 +56,10 @@ const SIN_CONTAR_NADA: Pick<PropiedadesDeVista<unknown, unknown, unknown, unknow
 
 const sinHacerNada = (): void => undefined;
 
+/** Con lo que empiezan los `id` de `useId` en cada uno de los dos dibujos que se comparan. */
+const UNA = 'una-de-las-dos-';
+const OTRA = 'otra-de-las-dos-';
+
 /** La primera pieza que no está igual en dos estados, con lo que vale en cada uno; `null` si no hay ninguna. */
 function diferencia<Estado>(examinador: Examinador<Estado>, uno: Estado, otro: Estado): string | null {
   const ids = new Set([...examinador.todas(uno), ...examinador.todas(otro)].map(({ id }) => id));
@@ -86,7 +90,7 @@ function crearRevisorDeVista<Configuracion, Estado, Accion, Suceso>(
     };
   };
 
-  const pintar = (propiedades: SusPropiedades, prefijo = 'una-'): string =>
+  const pintar = (propiedades: SusPropiedades, prefijo = UNA): string =>
     renderToStaticMarkup(createElement(dibujo.Vista, propiedades), { identifierPrefix: prefijo });
 
   /** Lo pintado, o `null` si la vista falla, que queda anotado. */
@@ -105,13 +109,14 @@ function crearRevisorDeVista<Configuracion, Estado, Accion, Suceso>(
     const propiedades = propiedadesDe(momento, medio);
     const pintado = intentarPintar(propiedades, donde);
     if (pintado === null) return false;
-    if (pintar(propiedades) !== pintado) {
+    const otraVez = pintar(propiedades, OTRA);
+    if (otraVez.replaceAll(OTRA, UNA) !== pintado) {
       anotar('dibujo', donde, 'Con las mismas propiedades no se dibuja dos veces igual');
     }
     const elementos = leerDibujo(pintado);
     const { estado } = momento.instante;
     revisarDibujo({ examinador, estado, elementos, medio, pieza: propiedades.pieza }, donde, anotar);
-    revisarIdentificadores(elementos, leerDibujo(pintar(propiedades, 'otra-')), donde, anotar);
+    revisarIdentificadores(elementos, leerDibujo(otraVez), donde, anotar);
     return true;
   };
 
@@ -135,6 +140,38 @@ function crearRevisorDeVista<Configuracion, Estado, Accion, Suceso>(
       const cual = diferencia(examinador, otro.instante.estado, momento.instante.estado);
       if (cual !== null) {
         anotar('cambios', donde, `Se dibuja igual que ${otro.lugar}, y no es lo mismo: ${cual}`);
+      }
+    }
+  };
+
+  /**
+   * Busca piezas que se quedan como estaban cuando su dato cambia. Que otra parte del dibujo cambie no basta: la
+   * que enseña un dato antiguo miente. Aquí sí cuenta el paso anterior, que es de donde sale un dato atrasado.
+   */
+  const revisarDatos = (momentos: readonly SuMomento[], medio: Medio): void => {
+    const vistos = new Map<string, SuMomento>();
+    const avisadas = new Set<string>();
+    for (const momento of momentos) {
+      const donde = enMedio(momento, medio);
+      const pintado = intentarPintar({ ...propiedadesDe(momento, medio), ...SIN_CONTAR_NADA }, donde);
+      if (pintado === null) continue;
+      const elementos = leerDibujo(pintado);
+      const conDato = new Set(elementos.flatMap((uno) => (uno.atributos.has('data-valor') ? uno.pieza : [])));
+      for (const { atributos, suDibujo } of elementos) {
+        const id = atributos.get('data-pieza');
+        if (id === undefined || !conDato.has(id) || avisadas.has(id)) continue;
+        const otro = vistos.get(suDibujo) ?? momento;
+        vistos.set(suDibujo, otro);
+        const [antes, ahora] = [otro, momento].map(
+          ({ instante }) => examinador.examinar(instante.estado, id)?.valor,
+        );
+        if (antes === ahora) continue;
+        avisadas.add(id);
+        anotar(
+          'valores',
+          donde,
+          `El dato de «${id}» se ve igual que en ${otro.lugar}, y ha pasado de «${antes}» a «${ahora}»`,
+        );
       }
     }
   };
@@ -191,10 +228,9 @@ function crearRevisorDeVista<Configuracion, Estado, Accion, Suceso>(
       if (!intento.ok) anotar('dibujo', momento.lugar, `El dibujo falla: ${mensajeDe(intento.error)}`);
     }
     for (const medio of MEDIOS) {
-      revisarCambios(
-        momentos.filter((momento) => revisarMomento(momento, medio)),
-        medio,
-      );
+      const dibujados = momentos.filter((momento) => revisarMomento(momento, medio));
+      revisarCambios(dibujados, medio);
+      revisarDatos(dibujados, medio);
     }
     const [partida] = momentos;
     if (partida === undefined) return;

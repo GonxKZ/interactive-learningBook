@@ -51,6 +51,32 @@ describe('leer lo que ha dibujado una vista', () => {
     expect(leerDibujo('<b>suelto</b>')).toMatchObject([{ pieza: null, dentroDe: null }]);
   });
 
+  it('sabe si una pieza está dibujada de otra manera, sin contar las que tiene dentro', () => {
+    const comoEsta = (que: {
+      fuera?: string;
+      clase?: string;
+      dato?: number;
+      hueco?: boolean;
+      dentro?: number;
+    }) =>
+      leerDibujo(
+        renderToStaticMarkup(
+          <div className={que.fuera}>
+            {que.hueco === true && <i />}
+            <p data-pieza="hilo" className={que.clase}>
+              copia <b>{que.dato ?? 0}</b>
+              <i data-pieza="hilo/copia">{que.dentro ?? 0}</i>
+            </p>
+          </div>,
+        ),
+      ).find(({ atributos }) => atributos.get('data-pieza') === 'hilo')?.suDibujo;
+    expect(comoEsta({})).toBe(comoEsta({ dentro: 1 }));
+    for (const otra of [{ dato: 1 }, { clase: 'escrita' }, { fuera: 'lleno' }, { hueco: true }]) {
+      expect(comoEsta(otra), JSON.stringify(otra)).not.toBe(comoEsta({}));
+    }
+    expect(leerDibujo('<b>suelto</b>')).toMatchObject([{ suDibujo: '' }]);
+  });
+
   it('deshace lo que React escribe con entidades, también dentro de un atributo', () => {
     const texto = `a > b && c < "d" 'e' &amp;`;
     const html = renderToStaticMarkup(<p title={texto}>{texto}</p>);

@@ -237,7 +237,7 @@ Tampoco hay que pedirlas: en cuanto una mesa tiene su `Vista.tsx`, se dibujan lo
 | `piezas` | Cada pieza que existe, también las partes, está en un elemento y solo en uno, con todos los atributos de `pieza(id)`. No se dibuja ninguna que no exista. Una pieza que lleva dentro otra, o un mando, declara sus `partes`: si no, con el teclado no se llega a lo de dentro. |
 | `relaciones` | Cada flecha es una relación que declara la pieza de la que sale. |
 | `cambios` | Dos estados en los que alguna pieza está distinta no se dibujan igual, ni en pantalla ni en papel. El número del paso no cuenta. |
-| `valores` | Hay como mucho un `data-valor` por pieza, y empieza por un texto. |
+| `valores` | Hay como mucho un `data-valor` por pieza, y empieza por un texto. Si el valor de la pieza ha cambiado, ella se dibuja de otra manera: no basta con que cambie el resto. |
 | `viajes` | El dato sale de una pieza que existía en el paso anterior, llega a una que existe y dice qué es. |
 | `identificadores` | Ningún `id` está escrito a mano: la vista sale varias veces en la misma página. Se hacen con `useId`. |
 | `papel`, `controles` | En papel no queda ningún botón, campo ni enlace. En pantalla, todos los botones dicen qué hacen. |

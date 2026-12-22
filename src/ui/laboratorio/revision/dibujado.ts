@@ -14,12 +14,20 @@ export interface Elemento {
   readonly pieza: string | null;
   /** La pieza en la que está, sin contar la que es. */
   readonly dentroDe: string | null;
+  /**
+   * De una pieza, cómo está dibujada: en qué sitio, con qué atributos y qué lleva dentro. De las piezas que tiene
+   * dentro solo cuenta el nombre. Vacío si no es una pieza.
+   */
+  readonly suDibujo: string;
 }
 
 interface Abierto extends Elemento {
   texto: string;
   empiezaPorTexto: boolean;
-  tieneHijos: boolean;
+  suDibujo: string;
+  hijos: number;
+  /** Los elementos en los que está, de fuera adentro, y qué lugar ocupa entre sus hermanos. */
+  readonly sitio: string;
 }
 
 const TROZOS =
@@ -37,27 +45,37 @@ const sinEntidades = (texto: string): string =>
 export function leerDibujo(html: string): readonly Elemento[] {
   const elementos: Abierto[] = [];
   const abiertos: Abierto[] = [];
+  let sueltos = 0;
   for (const { groups: trozo = {} } of html.matchAll(TROZOS)) {
     const padre = abiertos.at(-1);
+    const suPieza = abiertos.findLast(({ atributos }) => atributos.has('data-pieza'));
     if (trozo['texto'] !== undefined) {
-      if (padre?.tieneHijos === false) Object.assign(padre, { empiezaPorTexto: true, tieneHijos: true });
+      if (padre?.hijos === 0) padre.empiezaPorTexto = true;
+      if (padre !== undefined) padre.hijos += 1;
       const texto = sinEntidades(trozo['texto']);
       for (const abierto of abiertos) abierto.texto += texto;
+      if (suPieza !== undefined) suPieza.suDibujo += texto;
     } else if (trozo['abre'] !== undefined) {
-      if (padre !== undefined) padre.tieneHijos = true;
+      const lugar = padre === undefined ? (sueltos += 1) : (padre.hijos += 1);
       const atributos = new Map(
         [...(trozo['atributos'] ?? '').matchAll(ATRIBUTO)].map(
           ([, nombre = '', valor = '']) => [nombre, sinEntidades(valor)] as const,
         ),
       );
+      const pieza = atributos.get('data-pieza');
+      const etiqueta = `<${trozo['abre']}${trozo['atributos'] ?? ''}>`;
+      const sitio = `${padre?.sitio ?? ''}${lugar}${etiqueta}`;
+      if (suPieza !== undefined) suPieza.suDibujo += pieza === undefined ? etiqueta : `«${pieza}»`;
       const elemento: Abierto = {
         etiqueta: trozo['abre'].toLowerCase(),
         atributos,
         texto: '',
         empiezaPorTexto: false,
-        pieza: atributos.get('data-pieza') ?? padre?.pieza ?? null,
+        pieza: pieza ?? padre?.pieza ?? null,
         dentroDe: padre?.pieza ?? null,
-        tieneHijos: false,
+        suDibujo: pieza === undefined ? '' : sitio,
+        hijos: 0,
+        sitio,
       };
       elementos.push(elemento);
       if (trozo['sola'] === '' && !VACIAS.has(elemento.etiqueta)) abiertos.push(elemento);

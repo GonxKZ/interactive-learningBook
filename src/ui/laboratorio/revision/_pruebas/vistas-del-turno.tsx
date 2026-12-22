@@ -120,6 +120,23 @@ const enLaSeccion = (algo: React.ReactNode): VistaRegistrada =>
     ),
   });
 
+const cuantosDentro = ({ hilos }: Props['estado']) => hilos.filter((fase) => fase === 'dentro').length;
+
+/** Todo está escrito fuera de las piezas, y la sección enseña además un dato. */
+const conUnDato = (dato: (props: Props) => React.ReactNode): VistaRegistrada =>
+  con({
+    Vista: (props) => (
+      <>
+        {JSON.stringify(props.estado)}
+        <p {...props.pieza('seccion')}>
+          Hay <b data-valor>{dato(props)}</b>
+        </p>
+        <p {...props.pieza('hilo-1')} />
+        <p {...props.pieza('hilo-2')} />
+      </>
+    ),
+  });
+
 export const vistaDelTurno = con({
   viajes: ({ sucesos }) =>
     sucesos.flatMap((suceso) =>
@@ -349,6 +366,18 @@ export const DEFECTUOSAS: readonly (readonly [
         <i>4</i>
       </b>,
     ),
+  ],
+  [
+    'enseña un dato que no cambia, aunque cambie lo demás',
+    'valores',
+    /paso 1, en pantalla: El dato de «seccion» se ve igual que en escena .*, paso 0, y ha pasado de «vacía» a «1 dentro»/u,
+    conUnDato(() => 0),
+  ],
+  [
+    'enseña un dato con un paso de retraso',
+    'valores',
+    /El dato de «seccion» se ve igual que en/u,
+    conUnDato(({ estado, anterior }) => cuantosDentro(anterior ?? estado)),
   ],
   [
     'hace salir un dato de una pieza que no existe',

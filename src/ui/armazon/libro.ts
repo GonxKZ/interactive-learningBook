@@ -189,6 +189,29 @@ export function abrirLibro(libro: HTMLElement): void {
     return suya !== null && pliegoDe(suya, hojas) === pagina;
   }
 
+  /** La primera letra de lo que está abierto, también si la tapa una solapa. */
+  function primeraLetra(): Marca | null {
+    const seVe = ({ left, width }: DOMRect): boolean =>
+      width > 0 && pliegoDe(paginaEn(left), hojas) === pagina;
+    const tramo = document.createRange();
+    for (const { elemento } of bloques.filter(
+      ({ desde, hasta }) => hasta >= pagina && desde < pagina + hojas,
+    )) {
+      const textos = document.createTreeWalker(elemento, NodeFilter.SHOW_TEXT);
+      while (textos.nextNode() !== null) {
+        const nodo = textos.currentNode;
+        tramo.selectNodeContents(nodo);
+        if (![...tramo.getClientRects()].some(seVe)) continue;
+        for (let lugar = 0; lugar < (nodo.textContent?.length ?? 0); lugar += 1) {
+          tramo.setStart(nodo, lugar);
+          tramo.setEnd(nodo, lugar + 1);
+          if ([...tramo.getClientRects()].some(seVe)) return { nodo, lugar };
+        }
+      }
+    }
+    return null;
+  }
+
   /** Por dónde se sigue si cambia la letra o la ventana: por lo que se ha buscado o, si no, por la primera línea. */
   function recordar(): void {
     const aqui = [document.activeElement, buscado].find(
@@ -198,19 +221,8 @@ export function abrirLibro(libro: HTMLElement): void {
       marca = { nodo: aqui, lugar: 0 };
       return;
     }
-    const estilo = getComputedStyle(paginas);
-    const marco = paginas.getBoundingClientRect();
-    const x = marco.left + Number.parseFloat(estilo.paddingInlineStart) + 2;
-    const y =
-      marco.top + Number.parseFloat(estilo.paddingBlockStart) + Number.parseFloat(estilo.lineHeight) / 2;
-    // Safari no lo tuvo hasta la versión 26.2: sin él se recuerda el bloque, y no la línea.
-    const punto = 'caretPositionFromPoint' in document ? document.caretPositionFromPoint(x, y) : null;
-    if (punto !== null && paginas.contains(punto.offsetNode) && punto.offsetNode !== paginas) {
-      marca = { nodo: punto.offsetNode, lugar: punto.offset };
-      return;
-    }
     const bloque = bloques.find(({ hasta }) => hasta >= pagina);
-    marca = bloque === undefined ? null : { nodo: bloque.elemento, lugar: 0 };
+    marca = primeraLetra() ?? (bloque === undefined ? null : { nodo: bloque.elemento, lugar: 0 });
   }
 
   function paginaDeLaMarca({ nodo, lugar }: Marca): number | null {
@@ -218,9 +230,17 @@ export function abrirLibro(libro: HTMLElement): void {
     if (nodo instanceof Element) return paginaDe(nodo);
     const tramo = document.createRange();
     const largo = nodo.textContent?.length ?? 0;
-    tramo.setStart(nodo, Math.min(lugar, Math.max(0, largo - 1)));
-    tramo.setEnd(nodo, Math.min(lugar + 1, largo));
-    return paginaDe(tramo);
+    // El espacio con el que acaba una línea no ocupa sitio: vale la letra siguiente.
+    for (let letra = Math.min(lugar, largo - 1); letra >= 0 && letra < largo; letra += 1) {
+      tramo.setStart(nodo, letra);
+      tramo.setEnd(nodo, letra + 1);
+      const suya = paginaDe(tramo);
+      if (suya !== null) return suya;
+    }
+    // Dentro de algo cerrado no hay letras con sitio: se va a lo que las guarda.
+    let donde = nodo.parentElement;
+    while (donde !== null && donde !== paginas && paginaDe(donde) === null) donde = donde.parentElement;
+    return donde === null || donde === paginas ? null : paginaDe(donde);
   }
 
   function anunciar(): void {

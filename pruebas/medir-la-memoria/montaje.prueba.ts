@@ -9,7 +9,8 @@ import {
   montaje,
 } from '#contenido/laminas/lam-cuatro-procesos-cien-megas/montaje.ts';
 import type { Estado } from '#contenido/laminas/lam-cuatro-procesos-cien-megas/montaje.ts';
-import type { Solido } from '#dominio/montaje/montaje.ts';
+import { camaraDe, proyectar } from '#dominio/montaje/camara.ts';
+import type { Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 const ESTADOS: readonly Estado[] = [{ vivos: 4 }, { vivos: 3 }, { vivos: 2 }, { vivos: 1 }];
 
@@ -85,5 +86,36 @@ describe('el recorrido', () => {
       antes.solidos.find((uno) => uno.id === id) === despues.solidos.find((uno) => uno.id === id);
     expect(['marcos', 'placa', 'padre-ficha', 'hijo-3-tablas'].map(mismo)).toEqual([true, true, true, true]);
     expect(mismo('columna-proporcional')).toBe(false);
+  });
+});
+
+describe('en la hoja', () => {
+  /** Las esquinas de cada sólido con cuerpo, y la de su última copia. */
+  const esquinas = (uno: Solido): readonly V3[] => {
+    if (!('mide' in uno)) return [];
+    const [ancho, alto, fondo] = uno.mide;
+    const { cuantas = [1, 1, 1], paso = [0, 0, 0] } = uno.copias ?? {};
+    const [x, y, z] = uno.en;
+    return [0, 1].flatMap((i) =>
+      [0, 1].flatMap((j) =>
+        [0, 1].map((k): V3 => [
+          x + i * (cuantas[0] - 1) * paso[0] + (i - 0.5) * ancho,
+          y + j * alto,
+          z + k * (cuantas[2] - 1) * paso[2] + (k - 0.5) * fondo,
+        ]),
+      ),
+    );
+  };
+
+  it.each(ESTADOS)('cabe entero, con %o', (estado) => {
+    const { pose, solidos } = montaje(estado);
+    const camara = camaraDe(pose, { ancho: 4, alto: 3 });
+    const fuera = solidos.filter((uno) =>
+      esquinas(uno).some((esquina) => {
+        const { x, y } = proyectar(camara, esquina);
+        return Math.min(x, y) < 0.03 || Math.max(x, y) > 0.97;
+      }),
+    );
+    expect(fuera.map(({ id }) => id)).toEqual([]);
   });
 });

@@ -202,7 +202,7 @@ const columnas = ({ vivos }: Estado): readonly Solido[] =>
 
 export const montaje = (estado: Estado): Montaje => ({
   metros: 0.01,
-  pose: { mira: [0, 1.5, -3], distancia: 46, grados: -18, altura: 44 },
+  pose: { mira: [1, 1.5, -2], distancia: 78, grados: -18, altura: 44 },
   solidos: [
     ...MEMORIA,
     ...POR_PROCESO.flatMap(({ vive, solidos }) => (vive <= estado.vivos ? solidos : [])),

@@ -26,7 +26,8 @@ const LAMINA = '<Lamina id="lam-celda-dram" />';
 test.describe.configure({ mode: 'serial' });
 let servidor: Servidor;
 test.beforeAll(async () => {
-  test.setTimeout(240_000);
+  // Con el equipo ocupado, construir el libro lleva varios minutos.
+  test.setTimeout(600_000);
   const { bien, avisos } = await construir('levantable', {
     'v1/dram.mdx': `${TEXTO}\n\n${LAMINA}\n\n${TEXTO}\n`,
     'v1/cache.mdx': `${TEXTO}\n\n${LISTADO}\n\n${LAMINA}\n\n${TEXTO}\n`,
@@ -110,7 +111,8 @@ for (const { donde, opciones } of SITIOS) {
       await page.goto(`${servidor.origen}/libro/dram/#lam-celda-dram`);
       const dar = await contar(page);
       const lamina = page.locator('.levantable');
-      const nombre = lamina.locator('.plancha a[data-senala]').first();
+      // En un teléfono los nombres no van sobre el dibujo, sino en su lista.
+      const nombre = lamina.locator('a[data-senala]').filter({ visible: true }).first();
       if (donde === 'en un teléfono') {
         const caja = await nombre.boundingBox();
         if (caja === null) throw new Error('El nombre no se ve');

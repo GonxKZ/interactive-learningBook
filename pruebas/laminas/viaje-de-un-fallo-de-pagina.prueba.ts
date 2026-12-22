@@ -121,7 +121,9 @@ describe('su montaje', () => {
     const [ancho, , fondo] = reserva?.copias?.paso ?? [0, 0, 0];
     const [x, y, z] = reserva?.en ?? [0, 0, 0];
     const espera = solido({ recorrido: 'primera-escritura', paso: 0 }, 'el-que-se-entrega')?.en ?? [];
-    expect(espera).toEqual([x + columna * ancho, y, z + fila * fondo].map((n) => expect.closeTo(n)));
+    const hueco = [x + columna * ancho, y, z + fila * fondo];
+    expect(espera).toHaveLength(hueco.length);
+    for (const [eje, donde] of espera.entries()) expect(donde).toBeCloseTo(hueco[eje] ?? NaN);
   });
 
   it('se desmonta empezando por el programa y acabando por el disco', () => {

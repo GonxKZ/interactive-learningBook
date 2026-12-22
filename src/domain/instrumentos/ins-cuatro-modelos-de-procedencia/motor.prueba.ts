@@ -138,6 +138,29 @@ describe('las piezas', () => {
     expect([pieza?.valor, pieza?.relaciones]).toEqual(['0x1008, de nadie', []]);
   });
 
+  it('una dirección anterior a las dos variables no apunta a ninguna', () => {
+    expect(motor.examinar(tras('a = 4\nr = a'), 'concreto-r')?.relaciones).toEqual([]);
+  });
+
+  it('un puntero lleva a su término, y un entero dice si recuerda de dónde salió', () => {
+    const estado = tras(POR_ENTEROS);
+    expect(motor.examinar(estado, 'concreto-p')?.termino).toBe('puntero');
+    expect(motor.examinar(estado, 'concreto-a')?.termino).toBeUndefined();
+    expect(motor.examinar(estado, 'por-los-enteros-a')?.explicacion).toContain('recuerda de qué memoria');
+    expect(motor.examinar(estado, 'pnvi-simple-a')?.explicacion).toContain('No recuerda');
+  });
+
+  it('cada modelo tiene como partes lo que ya tiene valor', () => {
+    const estado = tras(POR_ENTEROS);
+    const partes = (modelo: string) =>
+      motor
+        .examinar(estado, `modelo-${modelo}`)
+        ?.partes.map((id) => id.slice(modelo.length + 1))
+        .join(' ');
+    expect(partes('concreto')).toBe('x y p q r a b');
+    expect(partes('pnvi-ae-udi')).toBe('x y p q r a b expuestas');
+  });
+
   it('las piezas que no existen son null', () => {
     const estado = tras('p = &x');
     for (const id of ['nada', 'concreto-q', 'concreto-a', 'concreto-expuestas', 'pnvi-ae-udi-z'])
@@ -149,6 +172,35 @@ describe('las piezas', () => {
     expect(motor.examinar(tras('p = &x\np = p + 1\n*p = 11'), 'modelo-por-los-enteros')?.valor).toBe(
       'indefinido: la dirección de `p` cae fuera de la memoria de la que viene',
     );
+  });
+});
+
+describe('lo que se comprueba en cada paso', () => {
+  const [mismaMemoria, mismaFalta] = motor.invariantes;
+  if (mismaMemoria === undefined || mismaFalta === undefined) throw new Error('Faltan invariantes');
+  const estado = tras('p = &x\n*p = 11');
+  const { modelos } = estado;
+  const falta = { clase: 'fuera', nombre: 'p' } as const;
+
+  it('se cumple con lo que ejecuta el instrumento', () => {
+    expect([mismaMemoria.seCumple(estado), mismaFalta.seCumple(estado)]).toEqual([true, true]);
+  });
+
+  it('un modelo que acepta el programa no puede dejar otra memoria', () => {
+    const otra = { ...modelos['pnvi-simple'], memoria: { x: 9, y: 2 } };
+    expect(mismaMemoria.seCumple({ ...estado, modelos: { ...modelos, 'pnvi-simple': otra } })).toBe(false);
+  });
+
+  it('ni aceptar lo que no acepta el de las direcciones', () => {
+    const parado = { ...modelos.concreto, falta };
+    expect(mismaMemoria.seCumple({ ...estado, modelos: { ...modelos, concreto: parado } })).toBe(false);
+  });
+
+  it('sin enteros convertidos en punteros, no se puede parar uno solo de los tres', () => {
+    const parado = { ...modelos['pnvi-simple'], falta };
+    const roto = { ...estado, modelos: { ...modelos, 'pnvi-simple': parado } };
+    expect(mismaFalta.seCumple(roto)).toBe(false);
+    expect(mismaFalta.seCumple({ ...roto, hechas: instrucciones('r = a') })).toBe(true);
   });
 });
 
@@ -167,10 +219,14 @@ describe('lo que cuenta', () => {
   });
 
   it('da un motivo a cada uno si no es el mismo', () => {
-    const texto = relato('q = &y\na = 0x1008\nr = a\n*r = 1').at(-1);
-    expect(texto).toContain('Con Solo direcciones, en la dirección de `r` no empieza ninguna variable.');
-    expect(texto).toContain('Con PVI, PNVI simple y PNVI-ae-udi, `r` no viene de ninguna memoria.');
-    expect(texto).not.toContain('Sigue definido');
+    expect(relato('q = &y\na = 0x1008\nr = a\n*r = 1').at(-1)).toBe(
+      '`*r = 1;` es comportamiento indefinido. Con Solo direcciones, en la dirección de `r` no empieza ninguna variable. Con PVI, PNVI simple y PNVI-ae-udi, `r` no viene de ninguna memoria.',
+    );
+  });
+
+  it('no repite lo que ya había contado', () => {
+    expect(relato('p = &x\np = p + 1\n*p = 11\nq = &x').at(-1)).toBe('`q = &x;` no rompe ninguna regla.');
+    expect(relato('p = &x\na = p\nb = p').at(-1)).toBe('`b = (uintptr_t)p;` no rompe ninguna regla.');
   });
 
   it('cuando ya no queda ninguno, tampoco hay nada que contar', () => {
@@ -188,6 +244,12 @@ describe('lo que cuenta', () => {
     expect(sucesos.flatMap((suceso) => motor.narrar(suceso).piezas ?? [])).toEqual(
       MODELOS.map((modelo) => `${modelo}-x`),
     );
+    const [lectura] = instrucciones('*q = 1');
+    if (lectura === undefined) throw new Error('Falta la instrucción');
+    const parada = motor.reducir(estado, lectura);
+    expect(parada.sucesos.flatMap((suceso) => motor.narrar(suceso).piezas ?? [])).toEqual(
+      MODELOS.map((modelo) => `modelo-${modelo}`),
+    );
   });
 
   it('cada falta tiene su frase', () => {
@@ -204,7 +266,7 @@ describe('lo que cuenta', () => {
       '*r = 11;',
       'printf("%d\\n", *r);',
     ]);
-    expect([enHexadecimal(0x1004), enHexadecimal(-4)]).toEqual(['0x1004', '−0x4']);
+    expect([0x1004, 0, -4].map(enHexadecimal)).toEqual(['0x1004', '0x0', '−0x4']);
   });
 
   it('salirse del guion lo deja de lado', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DIRECCION, MODELOS, ejecutar } from './modelos.ts';
-import type { Modelo } from './modelos.ts';
+import type { Estado, Modelo } from './modelos.ts';
 import { leerPrograma } from './programa.ts';
 
 /** Ejecuta un programa escrito en C y devuelve cómo acaba en cada modelo. */
@@ -17,6 +17,13 @@ function veredictos(texto: string): Readonly<Record<Modelo, string>> {
     'pnvi-simple': como('pnvi-simple'),
     'pnvi-ae-udi': como('pnvi-ae-udi'),
   };
+}
+
+/** Cómo queda un modelo después de ejecutar un programa. */
+function tras(modelo: Modelo, texto: string): Estado {
+  const programa = leerPrograma(texto);
+  if ('error' in programa) throw new Error(programa.error);
+  return ejecutar(modelo, programa.instrucciones);
 }
 
 const TODOS = (resultado: string): Readonly<Record<Modelo, string>> => ({
@@ -103,6 +110,47 @@ describe('la procedencia dudosa de PNVI-ae-udi', () => {
     const dudoso = 'p = &y\na = p\nq = &x\nb = q\nr = a';
     expect(veredictos(`${dudoso}\ns = r + 0\ns = s - 1`)['pnvi-ae-udi']).toBe('x=1 y=2');
     expect(veredictos(`${dudoso}\ns = r + 0\ns = s - 1\n*r = 11`)['pnvi-ae-udi']).toBe('fuera');
+  });
+
+  it('decidir de quién es un puntero no decide de quién es otro', () => {
+    const texto = 'p = &y\na = p\nq = &x\nb = q\nr = a\ns = a\n*r = 11';
+    expect(veredictos(`${texto}\ns = s - 1`)['pnvi-ae-udi']).toBe('x=1 y=11');
+    expect(tras('pnvi-ae-udi', texto).dudas).toEqual([['y'], ['x', 'y']]);
+  });
+});
+
+describe('un puntero que no viene de ninguna memoria', () => {
+  it('no se puede mover, salvo si las direcciones lo son todo o PNVI simple encuentra algo allí', () => {
+    expect(veredictos('a = 0x1000\nr = a\nr = r + 1')).toEqual({
+      ...TODOS('x=1 y=2'),
+      'por-los-enteros': 'sin-procedencia',
+      'pnvi-ae-udi': 'sin-procedencia',
+    });
+  });
+
+  it('no se puede convertir en entero con PNVI, salvo si es nulo', () => {
+    expect(veredictos('a = 0x2000\nr = a\nb = r')).toEqual({
+      ...TODOS('sin-procedencia'),
+      concreto: 'x=1 y=2',
+      'por-los-enteros': 'x=1 y=2',
+    });
+    expect(veredictos('a = 0\nr = a\nb = r')).toEqual(TODOS('x=1 y=2'));
+  });
+});
+
+describe('lo que guarda cada modelo de un entero', () => {
+  it('solo PNVI-ae-udi apunta qué memorias se han expuesto', () => {
+    expect(MODELOS.map((modelo) => tras(modelo, 'p = &x\na = p').expuestas)).toEqual([[], [], [], ['x']]);
+  });
+
+  it.each([
+    ['p = &x\nq = &x', '+', { clase: 'de', variable: 'x' }],
+    ['p = &x\nq = &y', '+', { clase: 'vacia' }],
+    ['p = &x\nq = &x', '-', { clase: 'vacia' }],
+    ['p = &x\nq = &y', '-', { clase: 'vacia' }],
+  ])('en PVI, después de «%s», a %s b viene de %j', (punteros, operador, procedencia) => {
+    const { enteros } = tras('por-los-enteros', `${punteros}\na = p\nb = q\nc = a ${operador} b`);
+    expect(enteros.c?.procedencia).toEqual(procedencia);
   });
 });
 

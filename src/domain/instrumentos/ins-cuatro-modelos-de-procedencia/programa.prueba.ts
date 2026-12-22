@@ -4,6 +4,7 @@ import { MAXIMO_DE_LINEAS, escribirInstruccion, leerPrograma } from './programa.
 const VALIDAS = [
   'p = &x',
   'q = p + 1',
+  'q = p + 12',
   'r = q - 2',
   's = r + 0',
   'a = p',
@@ -31,10 +32,43 @@ describe('el lenguaje en el que se escriben los programas', () => {
     expect(programa.instrucciones.map(escribirInstruccion)).toEqual(['p = &x', '*p = 3']);
   });
 
-  it('lee números en hexadecimal', () => {
-    const programa = leerPrograma('a = 0x1000');
-    if ('error' in programa) throw new Error(programa.error);
-    expect(programa.instrucciones).toEqual([{ clase: 'pone', en: 'a', numero: 4096 }]);
+  it.each([
+    ['q=p+1', 'q = p + 1'],
+    ['a=b^c', 'a = b ^ c'],
+    ['*p=3', '*p = 3'],
+    ['p = &x;  ', 'p = &x'],
+  ])('«%s» es lo mismo que «%s»', (junto, separado) => {
+    expect(leerPrograma(junto)).toEqual(leerPrograma(separado));
+    expect(leerPrograma(junto)).toHaveProperty('instrucciones');
+  });
+
+  it.each([
+    ['0x1000', 4096],
+    ['-0x10', -16],
+    ['2147483647', 2 ** 31 - 1],
+    ['-2147483648', -(2 ** 31)],
+  ])('lee el número %s', (escrito, numero) => {
+    expect(leerPrograma(`a = ${escrito}`)).toEqual({ instrucciones: [{ clase: 'pone', en: 'a', numero }] });
+  });
+
+  it.each([
+    'a = 2147483648',
+    'a = -2147483649',
+    'a = 1e3',
+    'a = 1.5',
+    'a = bb + 1',
+    'a = b + 1 2',
+    'p = &xy',
+    'p = 1&x',
+    'q = pp + 1',
+    'q = p + 1z',
+    'x*p = 1',
+    '*p = 1 2',
+    'xlee *q',
+    'lee *qr',
+    'p = &x;q',
+  ])('«%s» no se entiende', (linea) => {
+    expect(leerPrograma(linea)).toEqual({ error: `Renglón 1: «${linea}» no se entiende.` });
   });
 
   it.each([

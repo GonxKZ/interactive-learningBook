@@ -440,7 +440,7 @@ const ficha: FichaDeMesa = {
   ],
   omite: [
     'Aquí los pasos ocurren de uno en uno. En la máquina hay millones por segundo y la coincidencia es cuestión de suerte, así que las veces que se pierde algo no se pueden contar con este instrumento.',
-    'No se ven las cachés ni los búferes de escritura. Con ellos hay más maneras de que salga mal, y se estudian con los modelos de memoria.',
+    'No se ven las cachés ni los búferes de escritura. Con una sola variable el resultado no cambia. Con dos, sí, y de eso tratan los modelos de memoria.',
     'Para la norma de C este programa no tiene significado. Lo que se ve es lo que hacen los procesadores con las instrucciones que suele generar el compilador.',
   ],
   fuentes: [{ recurso: '03-libro-2023-ostep-26-threads-intro', lugar: '§26.3 y §26.4, figuras 26.6 y 26.7' }],

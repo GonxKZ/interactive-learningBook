@@ -40,6 +40,11 @@ export interface Evento {
    * con las que se sincroniza.
    */
   readonly liberadores: readonly IdEvento[];
+  /**
+   * Las liberaciones de otros hilos con las que se sincroniza. Si una ocurre antes que otra, solo va la
+   * última: la primera no añade nada.
+   */
+  readonly sincronizaCon: readonly IdEvento[];
 }
 
 export interface Hilo {

@@ -54,8 +54,6 @@ export interface PasoDado {
   readonly paso: Paso;
   readonly ejecucion: Ejecucion;
   readonly evento: Evento;
-  /** Liberaciones con las que se sincroniza este suceso. */
-  readonly sincronizaCon: readonly IdEvento[];
   /** Líneas que el hilo se salta después. */
   readonly saltos: readonly Salto[];
 }
@@ -118,6 +116,7 @@ export function iniciarEjecucion(programa: Programa): Ejecucion {
     reloj: ceros,
     liberador: null,
     liberadores: [],
+    sincronizaCon: [],
   });
   const lugares = [
     ...programa.variables.map(({ nombre, inicial: valor = 0 }) => ({ nombre, valor })),
@@ -185,12 +184,20 @@ function ultimaVallaDeLiberacion(hilo: Hilo): IdEvento | null {
   return hilo.eventos.findLast(({ clase, orden }) => clase === 'valla' && libera(orden))?.id ?? null;
 }
 
-function relojCon(
+/** Lo que cambia en un suceso al sincronizarse: su reloj y las flechas que hay que dibujar. */
+function sincronizar(
   ejecucion: Ejecucion,
-  base: readonly number[],
+  { reloj, hilo }: Evento,
   ids: readonly IdEvento[],
-): readonly number[] {
-  return ids.reduce((reloj, id) => unir(reloj, buscarEvento(ejecucion, id)?.reloj ?? []), base);
+): Pick<Evento, 'reloj' | 'sincronizaCon'> {
+  const liberaciones = ids.flatMap((id) => buscarEvento(ejecucion, id) ?? []);
+  const ajenas = liberaciones.filter((una) => una.hilo !== hilo);
+  return {
+    reloj: liberaciones.reduce((suyo, una) => unir(suyo, una.reloj), reloj),
+    sincronizaCon: ajenas
+      .filter((una) => !ajenas.some((otra) => otra !== una && ocurreAntes(una, otra)))
+      .map(({ id }) => id),
+  };
 }
 
 /** Liberaciones que llegan a quien lea de `escritura`, contando su secuencia de liberación. */
@@ -242,6 +249,7 @@ function turnoDe(programa: Programa, regla: Regla, ejecucion: Ejecucion, numero:
       reloj: anterior.map((valor, posicion) => (posicion === numero - 1 ? linea : valor)),
       liberador: null,
       liberadores: [],
+      sincronizaCon: [],
     },
     // Solo el lenguaje habla de liberaciones: en una máquina el orden sale de sus propias reglas.
     liberador: !esDelLenguaje(regla) ? null : libera(orden) ? id : ultimaVallaDeLiberacion(hilo),
@@ -249,12 +257,7 @@ function turnoDe(programa: Programa, regla: Regla, ejecucion: Ejecucion, numero:
 }
 
 /** El paso hecho: el suceso entra en su hilo y, si escribe, detrás de `tras` en su variable. */
-function hacer(
-  { programa, ejecucion, hilo, acceso }: Turno,
-  evento: Evento,
-  con: IdEvento | null,
-  sincronizaCon: readonly IdEvento[],
-): PasoDado {
+function hacer({ programa, ejecucion, hilo, acceso }: Turno, evento: Evento, con: IdEvento | null): PasoDado {
   const registros =
     acceso.registro === null || evento.leido === null
       ? hilo.registros
@@ -281,7 +284,6 @@ function hacer(
     paso: { hilo: evento.hilo, con },
     ejecucion: { ...ejecucion, hilos, modificaciones },
     evento,
-    sincronizaCon,
     saltos: avanzado.saltos,
   };
 }
@@ -324,8 +326,8 @@ function ponerValla(turno: Turno): PasoDado {
     esDelLenguaje(regla) && adquiere(plantilla.orden)
       ? [...new Set(hilo.eventos.flatMap((evento) => evento.liberadores))]
       : [];
-  const reloj = relojCon(ejecucion, plantilla.reloj, liberadores);
-  return hacer(turno, { ...plantilla, reloj, liberadores }, null, liberadores);
+  const evento = { ...plantilla, ...sincronizar(ejecucion, plantilla, liberadores), liberadores };
+  return hacer(turno, evento, null);
 }
 
 /** El acceso con una elección concreta, sin mirar todavía si está permitido. */
@@ -333,20 +335,19 @@ function acceder(turno: Turno, escritura: Evento): PasoDado {
   const { regla, ejecucion, acceso, plantilla, liberador } = turno;
   if (!lee(plantilla)) {
     const evento = { ...plantilla, escrito: acceso.escribir(0), liberador };
-    return hacer(turno, evento, escritura.id, []);
+    return hacer(turno, evento, escritura.id);
   }
   const leido = escritura.escrito ?? 0;
   const liberadores = esDelLenguaje(regla) ? liberadoresDe(ejecucion, escritura) : [];
-  const sincronizaCon = adquiere(plantilla.orden) ? liberadores : [];
   const evento: Evento = {
     ...plantilla,
     leido,
     fuente: escritura.id,
-    reloj: relojCon(ejecucion, plantilla.reloj, sincronizaCon),
+    ...sincronizar(ejecucion, plantilla, adquiere(plantilla.orden) ? liberadores : []),
     liberadores,
     ...(escribe(plantilla) ? { escrito: acceso.escribir(leido), liberador } : {}),
   };
-  return hacer(turno, evento, escritura.id, sincronizaCon);
+  return hacer(turno, evento, escritura.id);
 }
 
 /** Por qué no se puede elegir `escritura`; `null` si se puede. */
@@ -388,7 +389,6 @@ function descubrirCarrera(turno: Turno): PasoDado | null {
     paso: { hilo: plantilla.hilo, con: null },
     ejecucion: { ...ejecucion, hilos, carrera },
     evento: plantilla,
-    sincronizaCon: [],
     saltos: [],
   };
 }

@@ -5,7 +5,7 @@
  * De cada grafo se guarda a qué finales se puede llegar todavía y en cuántos pasos. Con esa tabla la mesa
  * dice en cada momento qué puede salir aún, y el piloto automático sabe ir hacia un final concreto.
  */
-import { desenlace, iniciarEjecucion, pasosPosibles, type Paso } from './ejecucion.ts';
+import { desenlace, iniciarEjecucion, pasosPosibles, type PasoDado } from './ejecucion.ts';
 import type { Ejecucion } from './grafo.ts';
 import type { Regla } from './ordenes.ts';
 import type { Programa } from './programa.ts';
@@ -13,8 +13,18 @@ import type { Programa } from './programa.ts';
 /** Grafos distintos que se miran como mucho. */
 export const MAXIMO_DE_GRAFOS = 20_000;
 
-/** Finales a los que se puede llegar, con los pasos que faltan por el camino más corto. */
-export type Alcance = ReadonlyMap<string, number>;
+export interface Distancia {
+  /** Los pasos que faltan por el camino más corto. */
+  readonly pasos: number;
+  /**
+   * En cuántos de esos pasos, como poco, hay que leer un valor atrasado o escribir detrás de una escritura
+   * que ya no es la última. Con 0, la historia se puede contar como si los hilos se turnaran.
+   */
+  readonly atrasos: number;
+}
+
+/** Finales a los que se puede llegar, y lo lejos que están. */
+export type Alcance = ReadonlyMap<string, Distancia>;
 
 export interface Tabla {
   /** Finales distintos desde el principio, en orden. */
@@ -35,9 +45,14 @@ export function claveDeEjecucion({ hilos, modificaciones, carrera }: Ejecucion):
 }
 
 /** Orden natural: «c = 2» antes que «c = 10». */
-export function compararFinales(a: string, b: string): number {
-  return a.localeCompare(b, 'es', { numeric: true });
-}
+export const compararFinales = new Intl.Collator('es', { numeric: true }).compare;
+
+const masCorta = (a: Distancia | undefined, b: Distancia): Distancia =>
+  a === undefined || b.pasos < a.pasos || (b.pasos === a.pasos && b.atrasos < a.atrasos) ? b : a;
+
+/** Si un paso no coge lo último que hay en la variable: 1 o 0, para sumarlos. */
+const atraso = ({ modificaciones }: Ejecucion, { paso, evento }: PasoDado): number =>
+  Number(paso.con !== null && modificaciones[evento.variable ?? '']?.at(-1) !== paso.con);
 
 function recorrer(programa: Programa, regla: Regla): Tabla | null {
   const alcances = new Map<string, Alcance>();
@@ -46,14 +61,17 @@ function recorrer(programa: Programa, regla: Regla): Tabla | null {
     const sabido = alcances.get(clave);
     if (sabido !== undefined) return sabido;
     if (alcances.size >= MAXIMO_DE_GRAFOS) return null;
-    const alcance = new Map<string, number>();
+    const alcance = new Map<string, Distancia>();
     const pasos = pasosPosibles(programa, regla, ejecucion);
-    if (pasos.length === 0) alcance.set(desenlace(programa, ejecucion), 0);
+    if (pasos.length === 0) {
+      alcance.set(desenlace(programa, ejecucion), { pasos: 0, atrasos: 0 });
+    }
     for (const paso of pasos) {
       const siguiente = visitar(paso.ejecucion);
       if (siguiente === null) return null;
-      for (const [final, faltan] of siguiente) {
-        alcance.set(final, Math.min(alcance.get(final) ?? Infinity, faltan + 1));
+      for (const [final, { pasos: faltan, atrasos }] of siguiente) {
+        const desde = { pasos: faltan + 1, atrasos: atrasos + atraso(ejecucion, paso) };
+        alcance.set(final, masCorta(alcance.get(final), desde));
       }
     }
     alcances.set(clave, alcance);
@@ -70,11 +88,19 @@ function recorrer(programa: Programa, regla: Regla): Tabla | null {
 
 /** Tablas ya hechas, para no repetir el recorrido en cada paso. Son la misma respuesta para lo mismo. */
 const hechas = new Map<string, Tabla | null>();
-const TABLAS_GUARDADAS = 64;
+const TABLAS_GUARDADAS = 256;
+/** Lo que identifica a un programa, para no volver a escribirlo cada vez que se pregunta por él. */
+const claves = new WeakMap<Programa, string>();
+
+function claveDePrograma(programa: Programa): string {
+  const clave = claves.get(programa) ?? JSON.stringify(programa);
+  claves.set(programa, clave);
+  return clave;
+}
 
 /** La tabla de finales de un programa; `null` si tiene más de `MAXIMO_DE_GRAFOS` grafos. */
 export function explorar(programa: Programa, regla: Regla): Tabla | null {
-  const clave = `${regla} ${JSON.stringify(programa)}`;
+  const clave = `${regla} ${claveDePrograma(programa)}`;
   const guardada = hechas.get(clave);
   if (guardada !== undefined) return guardada;
   const tabla = recorrer(programa, regla);
@@ -84,25 +110,24 @@ export function explorar(programa: Programa, regla: Regla): Tabla | null {
   return tabla;
 }
 
-/** El camino más corto desde `ejecucion` hasta un final; `null` si no se puede llegar. */
-export function caminoHasta(
+/**
+ * El paso que acerca a un final por el camino más corto y, si hay varios, por el que menos valores
+ * atrasados lee; `null` si ya se ha llegado o si no se puede llegar.
+ */
+export function pasoHacia(
   programa: Programa,
   regla: Regla,
   ejecucion: Ejecucion,
   final: string,
-): readonly Paso[] | null {
+): PasoDado | null {
   const tabla = explorar(programa, regla);
-  const camino: Paso[] = [];
-  let actual = ejecucion;
-  for (;;) {
-    const faltan = tabla?.desde(actual)?.get(final);
-    if (faltan === undefined) return null;
-    if (faltan === 0) return camino;
-    const siguiente = pasosPosibles(programa, regla, actual).find(
-      (dado) => tabla?.desde(dado.ejecucion)?.get(final) === faltan - 1,
+  const faltan = tabla?.desde(ejecucion)?.get(final);
+  if (faltan === undefined) return null;
+  const acerca = (dado: PasoDado): boolean => {
+    const despues = tabla?.desde(dado.ejecucion)?.get(final);
+    return (
+      despues?.pasos === faltan.pasos - 1 && despues.atrasos + atraso(ejecucion, dado) === faltan.atrasos
     );
-    if (siguiente === undefined) return null;
-    camino.push(siguiente.paso);
-    actual = siguiente.ejecucion;
-  }
+  };
+  return pasosPosibles(programa, regla, ejecucion).find(acerca) ?? null;
 }

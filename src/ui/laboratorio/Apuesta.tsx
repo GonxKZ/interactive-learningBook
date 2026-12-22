@@ -20,6 +20,8 @@ interface Props {
   readonly respuesta: RespuestaDeEscena;
   /** Se enseña la respuesta: la historia ha llegado al final o el lector la ha pedido. */
   readonly abierta: boolean;
+  /** El lector ha cambiado los ajustes: lo que ve ya no es aquello por lo que se preguntaba. */
+  readonly deOtraHistoria: boolean;
   readonly alApostar: (opcion: number | null) => void;
   readonly alAbrir: () => void;
 }
@@ -42,6 +44,7 @@ export function Apuesta({
   apuesta,
   respuesta,
   abierta,
+  deOtraHistoria,
   alApostar,
   alAbrir,
 }: Props) {
@@ -69,17 +72,21 @@ export function Apuesta({
           </li>
         ))}
       </ul>
-      <p className="banco-apuesta__salida" data-gastada={pendiente ? undefined : ''}>
-        <button
-          type="button"
-          className="toque"
-          onClick={() => {
-            alApostar(null);
-          }}
-        >
-          Prefiero mirar sin apostar
-        </button>
-      </p>
+      {deOtraHistoria && !pendiente ? (
+        <p className="banco-apuesta__salida">Pregunta por la historia del libro.</p>
+      ) : (
+        <p className="banco-apuesta__salida" data-guardado={pendiente ? undefined : ''}>
+          <button
+            type="button"
+            className="toque"
+            onClick={() => {
+              alApostar(null);
+            }}
+          >
+            Prefiero mirar sin apostar
+          </button>
+        </p>
+      )}
       <Solapa
         rotulo={
           pendiente ? 'La respuesta está debajo' : 'Mira la historia hasta el final o levanta la solapa'

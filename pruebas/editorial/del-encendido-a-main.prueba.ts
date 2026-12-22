@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import lamina from '#contenido/laminas/lam-del-encendido-a-main/lamina.ts';
-import { EN_LA_FLASH, montaje, PASOS } from '#contenido/laminas/lam-del-encendido-a-main/montaje.ts';
+import {
+  EN_LA_FLASH,
+  estadoDelPaso,
+  montaje,
+  PASOS,
+} from '#contenido/laminas/lam-del-encendido-a-main/montaje.ts';
 import type { EstadoDelArranque } from '#contenido/laminas/lam-del-encendido-a-main/montaje.ts';
 import { camaraDe, proyectar } from '#dominio/montaje/camara.ts';
 import type { Solido, V3 } from '#dominio/montaje/montaje.ts';
@@ -36,6 +41,26 @@ describe('los pasos', () => {
       0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 8, 8, 8,
     ]);
     expect(PASOS.map((estado) => encendidas(estado, 'ceros-0')).slice(-4)).toEqual([0, 1, 2, 2]);
+  });
+
+  it('cada paso que se cuenta tiene su estado, y acaba en `main`', () => {
+    const [recorrido] = lamina.recorridos;
+    if (recorrido === undefined) throw new Error('La lámina no tiene recorrido');
+    const contados = [...recorrido.pasos.keys()].map((paso) => estadoDelPaso(recorrido.id, paso));
+    expect(contados.map(({ leidas, copiadas, borradas }) => [leidas, copiadas, borradas].join(' '))).toEqual([
+      '0 0 0',
+      '0 0 0',
+      '1 0 0',
+      '2 0 0',
+      '2 0 0',
+      '2 1 0',
+      '2 8 0',
+      '2 8 2',
+      '2 8 2',
+    ]);
+    expect(contados.at(-1)).toEqual(enMain);
+    expect(() => estadoDelPaso(recorrido.id, 9)).toThrow('no tiene el paso 9');
+    expect(() => estadoDelPaso('otro', 0)).toThrow('de «otro»');
   });
 
   it('los registros enseñan 0x20002000 y 0x0800008C, y al llamar a main, 0x0800005C', () => {

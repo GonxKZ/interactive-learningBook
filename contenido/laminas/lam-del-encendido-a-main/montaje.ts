@@ -29,17 +29,39 @@ const ARRANCAR = 0x0800008c;
 const MAIN = 0x0800005c;
 
 /** Al llegar la corriente. */
-export const INICIAL: EstadoDelArranque = { leidas: 0, copiadas: 0, borradas: 0, enMain: false };
+export const REPOSO: EstadoDelArranque = { leidas: 0, copiadas: 0, borradas: 0, enMain: false };
 const PREPARADO: EstadoDelArranque = { leidas: 2, copiadas: CAJA, borradas: CEROS, enMain: false };
 
 /** De la corriente a `main`: una lectura, una palabra copiada o una palabra a cero en cada paso, y la llamada. */
 export const PASOS: readonly EstadoDelArranque[] = [
-  INICIAL,
-  { ...INICIAL, leidas: 1 },
+  REPOSO,
+  { ...REPOSO, leidas: 1 },
   ...Array.from({ length: CAJA + 1 }, (_, copiadas) => ({ ...PREPARADO, copiadas, borradas: 0 })),
   ...Array.from({ length: CEROS }, (_, i) => ({ ...PREPARADO, borradas: i + 1 })),
   { ...PREPARADO, enMain: true },
 ];
+
+/** Lo que se ve mientras se cuenta cada paso del recorrido de la lámina, que junta las ocho vueltas del primer bucle. */
+const CONTADOS: Readonly<Record<string, readonly EstadoDelArranque[]>> = {
+  'hasta-main': [
+    REPOSO,
+    REPOSO,
+    { ...REPOSO, leidas: 1 },
+    { ...REPOSO, leidas: 2 },
+    { ...REPOSO, leidas: 2 },
+    { ...REPOSO, leidas: 2, copiadas: 1 },
+    { ...PREPARADO, borradas: 0 },
+    PREPARADO,
+    { ...PREPARADO, enMain: true },
+  ],
+};
+
+/** Cómo está en el paso `paso`, contado desde 0, de un recorrido de la lámina. */
+export function estadoDelPaso(recorrido: string, paso: number): EstadoDelArranque {
+  const estado = CONTADOS[recorrido]?.[paso];
+  if (estado === undefined) throw new RangeError(`El arranque no tiene el paso ${paso} de «${recorrido}»`);
+  return estado;
+}
 
 const COLUMNAS = 32;
 const FILAS_DE_SRAM = 64;

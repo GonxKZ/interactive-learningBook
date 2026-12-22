@@ -44,7 +44,7 @@ describe('letra publicada', () => {
 
   describe('los exponentes y los subíndices de cada letra salen de una sola', () => {
     const TOKENS = readFileSync(new URL('./tokens.css', import.meta.url), 'utf8');
-    const CIFRAS = [...'⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻₀₁₂₃₄₅₆₇₈₉₊₋'];
+    const CIFRAS = Array.from('⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻₀₁₂₃₄₅₆₇₈₉₊₋');
     const caras = CSS.split('@font-face')
       .slice(1)
       .filter((regla) => regla.includes('url('))

@@ -142,7 +142,7 @@ test('en cada letra, las cifras de un exponente están a la misma altura', async
         if (pincel === null) throw new Error('Sin lienzo');
         pincel.font = fuente;
         const medir = (cifras: string) =>
-          [...cifras].map((cifra) => {
+          Array.from(cifras, (cifra) => {
             const { actualBoundingBoxAscent: arriba, actualBoundingBoxDescent: abajo } =
               pincel.measureText(cifra);
             return { arriba, abajo: -abajo };

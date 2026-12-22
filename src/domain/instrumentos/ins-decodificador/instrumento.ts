@@ -86,7 +86,7 @@ function leerTrozo({ isa, bytes }: Estado, lugar: number): Trozo {
   return { lugar, largo, texto: null, explicacion: lectura.motivo, campos: [] };
 }
 
-const idDeTrozo = ({ lugar }: Trozo): IdPieza => `trozo-${lugar}`;
+export const idDeTrozo = ({ lugar }: Trozo): IdPieza => `trozo-${lugar}`;
 const trozoCon = ({ trozos }: Estado, lugar: number): Trozo | null =>
   trozos.find((uno) => uno.lugar <= lugar && lugar < uno.lugar + uno.largo) ?? null;
 
@@ -163,14 +163,19 @@ const examinarLectura = (estado: Estado): PiezaViva => ({
   relaciones: [],
 });
 
-const examinarTrozo = (trozo: Trozo): PiezaViva => ({
+/** Hasta cuántos bytes caben en una página con los campos de cada instrucción. Con más, solo se ve la lectura. */
+const POCOS_BYTES = 16;
+export const camposALaVista = ({ bytes }: Estado, { campos }: Trozo): readonly Campo[] =>
+  bytes.length <= POCOS_BYTES ? campos : [];
+
+const examinarTrozo = (estado: Estado, trozo: Trozo): PiezaViva => ({
   id: idDeTrozo(trozo),
   padre: 'lectura',
   nombre: trozo.texto === null ? 'Sin leer' : `\`${trozo.texto}\``,
   valor: cuantosBytes(trozo.largo),
   explicacion: trozo.explicacion,
   termino: 'instruccion',
-  partes: trozo.campos.map(({ id }) => `${idDeTrozo(trozo)}/${id}`),
+  partes: camposALaVista(estado, trozo).map(({ id }) => `${idDeTrozo(trozo)}/${id}`),
   relaciones: [],
 });
 
@@ -197,8 +202,8 @@ function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
   const [suyo, deCampo, ...resto] = id.split('/');
   const trozo = estado.trozos.find((uno) => idDeTrozo(uno) === suyo);
   if (trozo === undefined || resto.length > 0) return null;
-  if (deCampo === undefined) return examinarTrozo(trozo);
-  const campo = trozo.campos.find((uno) => uno.id === deCampo);
+  if (deCampo === undefined) return examinarTrozo(estado, trozo);
+  const campo = camposALaVista(estado, trozo).find((uno) => uno.id === deCampo);
   return campo === undefined ? null : examinarCampo(trozo, campo);
 }
 
@@ -209,7 +214,7 @@ const todas = (estado: Estado): readonly IdPieza[] => [
   'lectura',
   ...estado.trozos.flatMap((trozo) => [
     idDeTrozo(trozo),
-    ...trozo.campos.map(({ id }) => `${idDeTrozo(trozo)}/${id}`),
+    ...camposALaVista(estado, trozo).map(({ id }) => `${idDeTrozo(trozo)}/${id}`),
   ]),
 ];
 const cambiadas = (antes: Estado, ahora: Estado): readonly IdPieza[] =>
@@ -346,6 +351,7 @@ export const mesaDelDecodificador: Mesa<Configuracion, Estado, Accion, Suceso> =
     ],
     omite: [
       'Conoce las instrucciones corrientes de enteros, de memoria y de salto. De las vectoriales, las de números con coma y casi todas las del sistema dice que no las sabe leer, y eso no quiere decir que no existan.',
+      'Con más de 16 bytes dice qué instrucciones son, pero no separa sus campos.',
       'Cuando no entiende un byte sigue por el siguiente. Un procesador se detendría y avisaría al sistema operativo.',
     ],
     fuentes: [

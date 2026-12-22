@@ -130,6 +130,20 @@ describe('las piezas', () => {
     ]);
   });
 
+  it('con más de 16 bytes no separa los campos', () => {
+    const conCampos = (cuantos: number): readonly boolean[] => {
+      // Un `ret` detrás de otro: cada uno es un byte.
+      const estado = hacer({ isa: 'x86-64', bytes: 'c3'.repeat(cuantos), desde: 0 }, LEER, LEER, LEER);
+      return [0, 1, 2].map((lugar) => {
+        const partes = motor.examinar(estado, `trozo-${lugar}`)?.partes ?? [];
+        expect(motor.examinar(estado, `trozo-${lugar}/codigo`) === null).toBe(partes.length === 0);
+        return partes.length > 0;
+      });
+    };
+    expect(conCampos(16)).toEqual([true, true, true]);
+    expect(conCampos(17)).toEqual([false, false, false]);
+  });
+
   it('los conjuntos dicen por dónde va la lectura', () => {
     expect(pieza('reglamento')?.valor).toBe('x86-64');
     expect(pieza('bytes')).toMatchObject({
@@ -162,7 +176,10 @@ describe('las escenas', () => {
     if (prediccion?.segun !== 'las-dos-historias' || uno === undefined || otro === undefined) {
       throw new Error(`«${id}» no compara dos historias`);
     }
-    const pareja = [{ estado: uno }, { estado: otro }] as const;
+    const pareja = [
+      { estado: uno, terminada: true },
+      { estado: otro, terminada: true },
+    ] as const;
     return `${String(prediccion.opciones[prediccion.correcta(pareja)])}. ${prediccion.explicacion(pareja)}`;
   };
 

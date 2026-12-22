@@ -1,0 +1,64 @@
+import { describe, expect, it } from 'vitest';
+import { niveles } from '#dominio/montaje/montaje.ts';
+import { desdeNivel } from './descenso.ts';
+import { A_DOBLE_PAGINA, cuadro, ESCALERA, LAMINA, LAMINA_DE_PIE, NIVEL, rodar, T } from './pelicula.ts';
+
+const enLaMesa = (t: number): ReturnType<typeof desdeNivel> =>
+  desdeNivel(ESCALERA, cuadro(t).camara, NIVEL.ordenador);
+
+describe('la película', () => {
+  it.each([
+    ['empieza', 0],
+    ['acaba', T.fin],
+  ])('%s siendo el dibujo de la página: misma mirada, en tinta y sin despegar', (_, t) => {
+    const { materia, levanta, corte } = cuadro(t);
+    expect({ materia, levanta, corte }).toEqual({ materia: 0, levanta: 0, corte: 0 });
+    const mirada = enLaMesa(t);
+    LAMINA.mira.forEach((n, i) => {
+      expect(mirada.mira[i]).toBeCloseTo(n, 3);
+    });
+    expect(mirada.distancia).toBeCloseTo(LAMINA.distancia, 3);
+    expect(mirada.grados).toBeCloseTo(LAMINA.grados, 3);
+    expect(mirada.altura).toBeCloseTo(LAMINA.altura, 3);
+  });
+
+  it('se puede pedir cualquier instante en cualquier orden', () => {
+    const antes = cuadro(11);
+    cuadro(25);
+    cuadro(3);
+    expect(cuadro(11).camara).toEqual(antes.camara);
+    expect(cuadro(11).ancho).toBe(antes.ancho);
+  });
+
+  it('en ningún instante hay dos sólidos con el mismo nombre en un nivel', () => {
+    for (let t = 0; t <= T.fin; t += 0.5)
+      for (const { solidos } of niveles(cuadro(t).montaje))
+        expect(new Set(solidos.map(({ id }) => id)).size).toBe(solidos.length);
+  });
+
+  it('en el fondo caben unos nanómetros, y en las dos paradas de los chips, el módulo entero', () => {
+    expect(cuadro(16).ancho).toBeLessThan(2e-8);
+    for (const t of [6.2, 24.8]) expect(cuadro(t).ancho).toBeGreaterThan(0.134);
+  });
+
+  it('en una página estrecha se aparta lo que haga falta para que quepa lo mismo', () => {
+    const estrecha = rodar({ lamina: LAMINA_DE_PIE, aspecto: 0.62, alto: 660 });
+    // El motor abre el campo hasta 4:3; el resto lo pone la cámara.
+    expect(estrecha(6.2).camara.distancia / cuadro(6.2).camara.distancia).toBeCloseTo(4 / 3, 2);
+    expect(rodar(A_DOBLE_PAGINA)(6.2).camara).toEqual(cuadro(6.2).camara);
+  });
+
+  it('solo hay luz bajo la tecla mientras se mira el teclado', () => {
+    const rendija = (t: number): boolean =>
+      niveles(cuadro(t).montaje).some(({ solidos }) => solidos.some(({ id }) => id === 'luz-de-intro'));
+    expect([0, 0.5, 3.8, 11, 24, 28.2, 31].map(rendija)).toEqual([
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+    ]);
+  });
+});

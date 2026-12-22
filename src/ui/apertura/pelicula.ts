@@ -6,7 +6,7 @@
  * la película se puede parar, rebobinar, arrastrar o grabar fotograma a fotograma.
  */
 import { estadoDelBanco, programar } from '#dominio/mundo/banco-ddr3.ts';
-import { CAMPO } from '#dominio/montaje/camara.ts';
+import { CAMPO, PROPORCION } from '#dominio/montaje/camara.ts';
 import type { Mirada } from '#dominio/montaje/camara.ts';
 import type { Montaje } from '#dominio/montaje/montaje.ts';
 import { bajada, LETRA_EN, VASO_EN } from './bajada.ts';
@@ -24,7 +24,7 @@ const ASPECTO = 16 / 9;
 export const T = {
   escribe: -4.8,
   recupera: -1.7,
-  cable: 0.4,
+  cable: 0.3,
   dentro: 2.2,
   procesador: 3.4,
   pide: 3.95,
@@ -57,9 +57,9 @@ export const NIVEL = {
 } as const;
 
 const letrasDe = (texto: string): readonly string[] => Array.from(texto, (letra) => letra);
-const FRASE = 'puts("Hola, mundo");';
+export const FRASE = 'puts("Hola, mundo");';
 /** Cuándo cae cada tecla: deprisa, una duda antes de las comillas y deprisa otra vez. */
-const TECLEO: readonly number[] = (() => {
+export const TECLEO: readonly number[] = (() => {
   let t: number = T.escribe;
   return letrasDe(FRASE).map(
     (letra, i) => (t += i === 5 ? 0.62 : letra === ' ' ? 0.15 : 0.085 + ((i * 7) % 5) * 0.016),
@@ -95,7 +95,7 @@ function teclas(t: number): ReadonlyMap<string, number> {
   return hundidas;
 }
 
-function pantalla(t: number): readonly Linea[] {
+export function pantalla(t: number): readonly Linea[] {
   const escritas = TECLEO.filter((cuando) => cuando <= t).length;
   const parpadea = Math.floor((t - T.recupera) / 0.42) % 2 === 0;
   const cursor = (t >= T.recupera && t < 0 && parpadea) || (t > T.fin - 1.6 && parpadea) ? '▌' : '';
@@ -159,7 +159,7 @@ export interface Cuadro {
   readonly gradosDeCorte: number;
 }
 
-function montar(t: number, ancho: number): Montaje {
+function montar(t: number, grosor: number): Montaje {
   const antes = t <= T.abre;
   const { palabra, desvio, carga } = estadoDelBanco(PROGRAMA, reloj(t));
   const encendida = tramo(T.cae - 0.2, T.cae + 0.5, t) * (1 - tramo(T.chips, T.chips + 0.8, t));
@@ -170,15 +170,14 @@ function montar(t: number, ancho: number): Montaje {
     bit: antes ? 0 : limitar(desvio * 2),
     carga: antes ? 1 : carga,
     fila: encendida,
-    // Al menos cuatro píxeles de una imagen de 1920. Lo dice la letra pequeña.
-    grosor: (4 * ancho) / 1920,
+    grosor,
     chips: Array.from({ length: 8 }, () => chips),
     tapa: tramo(T.cae + 0.05, T.cae + 1, t) * (1 - tramo(T.chips - 0.9, T.chips - 0.2, t)),
     letras: t < T.chips || t > T.vuelve + 0.8 ? null : RAFAGA[t < T.otraVez ? 0 : 1],
     // Lo que cruza es lo que ha perdido el condensador; al amplificar, el flujo se da la vuelta.
     pasada: antes ? 0 : limitar((1 - carga) / 0.42),
     // Cuando el corte ya está casi de cara: antes asomarían de canto.
-    cristal: tramo(13.3, 13.9, t) * (1 - tramo(18.3, 18.75, t)),
+    cristal: tramo(13.05, 13.7, t) * (1 - tramo(18.45, 18.9, t)),
   });
   const base = placa(
     {
@@ -204,17 +203,18 @@ function montar(t: number, ancho: number): Montaje {
     {
       pantalla: pantalla(t),
       teclas: teclas(t),
+      rendija: (t > 0.02 && t < 1.5) || (t > 27.6 && t < T.sube + 0.1),
       senal: t > T.cable && t < 2.8 ? ((t - T.cable) / (T.dentro - T.cable)) * 1.06 : null,
       tapa: tramo(1, 2.4, t) * (1 - tramo(27, 28, t)),
       dePapel: t < 0.5 || t > T.sube + 0.4,
     },
     base,
   );
-  return sala({ enPie: 1 }, maquina);
+  return sala(maquina);
 }
 
 /** Las escalas no dependen del instante: solo de lo que mide cada cosa. */
-export const ESCALERA = escalera(montar(-9, 1));
+export const ESCALERA = escalera(montar(-9, 1e-3));
 
 const DE_FRENTE = {
   nivel: NIVEL.placa,
@@ -231,22 +231,29 @@ const EN_LA_MESA = {
   grados: -9,
   altura: 14,
 } as const;
-/** La lámina impresa. */
+/** La lámina impresa, a lo ancho de las dos páginas: la pantalla y el teclado caen en la derecha. */
 export const LAMINA = {
-  nivel: NIVEL.sala,
-  mira: [0.1, 0.95, 0.4],
-  distancia: 6.4,
-  grados: -20,
-  altura: 20,
+  nivel: NIVEL.ordenador,
+  mira: [-30, 16, 6],
+  distancia: 138,
+  grados: -10,
+  altura: 24,
+} as const;
+/** Y en una sola página, más alta que ancha. */
+export const LAMINA_DE_PIE = {
+  nivel: NIVEL.ordenador,
+  mira: [2, 17, 6],
+  distancia: 104,
+  grados: -10,
+  altura: 26,
 } as const;
 const enBanco = ESCALERA[NIVEL.banco]?.en ?? [0, 0, 0];
 const enTesela = ESCALERA[NIVEL.tesela]?.en ?? [0, 0, 0];
 
-const PARADAS: readonly Parada[] = [
-  { t: -6, ...LAMINA },
-  { t: -1.8, ...EN_LA_MESA, para: 1.3 },
-  { t: 0.1, nivel: NIVEL.ordenador, mira: INTRO, distancia: 36, grados: 12, altura: 36, para: 0.35 },
-  { t: 1.6, nivel: NIVEL.ordenador, mira: porElCable(0.7), distancia: 62, grados: 34, altura: 30 },
+const paradas = (lamina: Mirada): readonly Parada[] => [
+  { t: 0, ...lamina, para: 0.25 },
+  { t: 1.05, nivel: NIVEL.ordenador, mira: porElCable(0.3), distancia: 70, grados: 20, altura: 32 },
+  { t: 1.8, nivel: NIVEL.ordenador, mira: porElCable(0.74), distancia: 62, grados: 34, altura: 30 },
   { t: 2.7, nivel: NIVEL.placa, mira: [62, 6, -20], distancia: 300, grados: 24, altura: 42 },
   { t: 3.6, nivel: NIVEL.placa, mira: [0, 4, 12], distancia: 190, grados: 12, altura: 34, para: 0.5 },
   { t: 4.8, nivel: NIVEL.placa, mira: [0, 8, -46], distancia: 104, grados: 2, altura: 16 },
@@ -280,23 +287,45 @@ const PARADAS: readonly Parada[] = [
   { t: 24, ...DE_FRENTE, para: 2 },
   { t: 27, nivel: NIVEL.placa, mira: [20, 10, 0], distancia: 420, grados: 8, altura: 36 },
   { t: 28.1, ...EN_LA_MESA, para: 1.2 },
-  { t: 31.6, ...LAMINA, para: 1 },
+  { t: 31.4, ...lamina, para: 1 },
 ];
-export const camara = filmar(ESCALERA, PARADAS);
 
-export function cuadro(t: number): Cuadro {
-  const mirada = camara(t);
-  const ancho = anchoDelCuadro(ESCALERA, mirada, CAMPO, ASPECTO);
-  return {
-    montaje: montar(t, ancho),
-    camara: mirada,
-    ancho,
-    claridad: luzDeFuera(t),
-    materia: tramo(0.05, 0.95, t) * (1 - tramo(T.sube, T.sube + 1.1, t)),
-    desde: INTRO,
-    levanta: tramo(0, 0.9, t) * (1 - tramo(30, 31.4, t)),
-    corte: 0.5 * tramo(9.2, 9.95, t) * (1 - tramo(21.7, 22.1, t)),
-    // Se queda siempre de cara a quien mira.
-    gradosDeCorte: 84 * tramo(12.1, 13.6, t) * (1 - tramo(18.4, 19.5, t)),
+/** Dónde se imprime la lámina: con qué mirada, y lo que mide de alto. */
+export interface Marco {
+  readonly lamina: Mirada;
+  /** Ancho entre alto. */
+  readonly aspecto: number;
+  /** Píxeles de alto. */
+  readonly alto: number;
+}
+export const A_DOBLE_PAGINA: Marco = { lamina: LAMINA, aspecto: ASPECTO, alto: 1080 };
+
+/** La película está compuesta para 16:9. En un marco más estrecho la cámara se aparta para que no se corte nada. */
+export function rodar({ lamina, aspecto, alto }: Marco): (t: number) => Cuadro {
+  const camara = filmar(ESCALERA, paradas(lamina));
+  // El motor ya abre el campo por debajo de 4:3.
+  const aparta = Math.max(1, ASPECTO / Math.max(aspecto, PROPORCION));
+  const pixelesDeAlto = alto * Math.min(1, aspecto / PROPORCION);
+  return (t) => {
+    const puesta = camara(t);
+    const lejos = 1 + (aparta - 1) * tramo(0.2, 1.2, t) * (1 - tramo(29.6, 31.2, t));
+    const mirada = { ...puesta, distancia: puesta.distancia * lejos };
+    const ancho = anchoDelCuadro(ESCALERA, mirada, CAMPO, ASPECTO);
+    // La fila encendida mide cuatro píxeles en una imagen de 1080 de alto, y nunca menos de dos y medio.
+    const grosor = (Math.max(2.5, (4 * pixelesDeAlto) / 1080) * ancho) / (ASPECTO * pixelesDeAlto);
+    return {
+      montaje: montar(t, grosor),
+      camara: mirada,
+      ancho,
+      claridad: luzDeFuera(t),
+      materia: tramo(0.05, 0.95, t) * (1 - tramo(T.sube, T.sube + 1.1, t)),
+      desde: INTRO,
+      levanta: tramo(0, 0.9, t) * (1 - tramo(30, 31.4, t)),
+      corte: 0.5 * tramo(9.2, 9.95, t) * (1 - tramo(21.7, 22.1, t)),
+      // Se queda siempre de cara a quien mira.
+      gradosDeCorte: 84 * tramo(12, 13.15, t) * (1 - tramo(18.75, 19.75, t)),
+    };
   };
 }
+
+export const cuadro = rodar(A_DOBLE_PAGINA);

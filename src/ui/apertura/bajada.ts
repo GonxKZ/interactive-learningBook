@@ -10,6 +10,7 @@ export interface EstadoDeLaBajada {
   readonly carga: number;
   /** La fila que se sigue, encendida para no perderla. */
   readonly fila: number;
+  /** Lo que miden cuatro píxeles donde se mira, en metros. */
   readonly grosor: number;
   readonly chips: readonly number[];
   /** De 0, cerrada, a 1, apartada: la tapa del chip en el que se entra. */
@@ -45,51 +46,32 @@ function cargar(cuanto: number): number {
 }
 const limite = (v: number): number => Math.min(1, Math.max(0, v));
 
-/** Lo que mide de verdad una línea de palabra, en metros. */
-const ANCHO_REAL = 19e-9;
-/** Por debajo de este grosor cada marca de la fila sobra, porque ya se ve la del nivel siguiente. */
-const RELEVO: ReadonlyMap<string, number> = new Map([
-  ['fila-en-el-chip', 1.5e-6],
-  ['fila-abierta', ANCHO_REAL * 1.2],
-]);
-/** Entre estos dos grosores la línea de palabra deja de ser una marca de luz y se queda en metal. */
+/** Los grosores de la fila, en metros, entre los que deja de ser una marca de luz y se queda en metal. */
 const DE_CERCA = [2.6e-9, 1.2e-8] as const;
+/** Y entre los que se apaga del todo, porque se está entrando en ella. */
+const DENTRO = [2.6e-10, 1.2e-9] as const;
+const entre = ([a, b]: readonly [number, number], v: number): number => {
+  const u = limite((v - a) / (b - a));
+  return u * u * (3 - 2 * u);
+};
 
 /**
- * La fila encendida, con el mismo grueso en la imagen en todas las escalas. El motor lo mide hasta el centro de la
- * fila, que al bajar queda lejos de la cámara; aquí se mide donde se mira. Junto a los vasos lo que brilla es la carga,
- * y la línea solo se tiñe con su tensión.
+ * De lejos, la línea de palabra es la marca que se sigue. Junto a los vasos lo que brilla es la carga, y la línea solo
+ * se tiñe con su tensión.
  */
-function seguirLaFila(montaje: Montaje, grosor: number, fila: number, palabra: number): Montaje {
+function atenuarLaLinea(
+  montaje: Montaje,
+  { grosor, fila, palabra }: Pick<EstadoDeLaBajada, 'grosor' | 'fila' | 'palabra'>,
+): Montaje {
   const { dentro } = montaje;
-  const [cerca, lejos] = DE_CERCA;
-  const solidos = montaje.solidos.flatMap((solido): readonly Solido[] => {
-    if (solido.id === `palabra-${LETRA.fila}`) {
-      const u = limite((grosor - cerca) / (lejos - cerca));
-      return [{ ...solido, luz: Math.max(palabra * 0.3, fila * u * u * (3 - 2 * u)) }];
-    }
-    const sobra = RELEVO.get(solido.id);
-    if (sobra === undefined || solido.forma !== 'caja') return [solido];
-    if (grosor < sobra) return [];
-    const [largo, alto, ancho] = solido.mide;
-    const grueso = grosor / montaje.metros;
-    const [x, y, z] = solido.en;
-    // Crece por igual hacia arriba y hacia abajo: si solo se ensanchara, las teselas la taparían.
-    const crece = Math.max(0, grueso - alto);
-    return [
-      {
-        ...solido,
-        minimo: 0,
-        en: [x, y - crece / 2, z],
-        mide: [largo, alto + crece, Math.max(ancho, grueso)],
-      },
-    ];
-  });
+  const luz = Math.max(palabra * 0.3 * entre(DENTRO, grosor), fila * entre(DE_CERCA, grosor));
   return {
     ...montaje,
-    solidos,
+    solidos: montaje.solidos.map((solido) =>
+      solido.id === `palabra-${LETRA.fila}` ? { ...solido, luz } : solido,
+    ),
     ...(dentro !== undefined && {
-      dentro: { ...dentro, montaje: seguirLaFila(dentro.montaje, grosor, fila, palabra) },
+      dentro: { ...dentro, montaje: atenuarLaLinea(dentro.montaje, { grosor, fila, palabra }) },
     }),
   };
 }
@@ -104,7 +86,7 @@ function alFondo(montaje: Montaje, fondo: NonNullable<Montaje['dentro']>): Monta
 
 export function bajada(estado: EstadoDeLaBajada): Montaje {
   const { tapa, letras, chips } = estado;
-  const montaje = seguirLaFila(
+  const montaje = atenuarLaLinea(
     dram({
       fila: LETRA.fila,
       abre: Math.max(estado.fila, estado.palabra),
@@ -113,9 +95,7 @@ export function bajada(estado: EstadoDeLaBajada): Montaje {
       bit: estado.bit,
       chips,
     }),
-    estado.grosor,
-    estado.fila,
-    estado.palabra,
+    estado,
   );
   const solidos = montaje.solidos.map((solido): Solido => {
     const [, cual] = /^capsula-(\d)$/u.exec(solido.id) ?? [];

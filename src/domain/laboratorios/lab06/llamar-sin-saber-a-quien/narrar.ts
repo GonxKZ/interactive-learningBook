@@ -8,22 +8,25 @@ type Lee = Extract<Suceso, { tipo: 'lee' }>;
 type Calcula = Extract<Suceso, { tipo: 'calcula' }>;
 type NoEsEsa = Extract<Suceso, { tipo: 'no-es-esa' }>;
 
-const NADIE: Dato = { registro: 'rip', valor: '0x0', palabra: null, leido: '0', lleva: null };
+const NADIE = { registro: 'rip', valor: '0x0', palabra: null, leido: '0', lleva: null } satisfies Dato;
 const lleva = ({ lleva: nombre }: Dato): string => nombre ?? 'un sitio sin nombre';
+const registroDe = ({ registro }: Dato): string => `\`${registro ?? NADIE.registro}\``;
+/** «Hueco 5, `area`» → «hueco 5». */
+const nombreDelHueco = ({ palabra }: Dato): string => (palabra ?? 'hueco').toLowerCase().replace(/,.*$/u, '');
 
 function narrarLectura({ en, idea, numero, datos }: Lee): string {
   const [primero = NADIE, segundo = NADIE, tercero = NADIE] = datos;
   switch (idea) {
     case 'elemento':
-      return `En ${en}, el elemento ${numero} de la lista es una dirección: \`${primero.registro ?? ''}\` recibe \`${primero.valor}\`, la ${de(lleva(primero))}.`;
+      return `En ${en}, el elemento ${numero} de la lista es una dirección: ${registroDe(primero)} recibe \`${primero.valor}\`, la ${de(lleva(primero))}.`;
     case 'elemento-comprimido':
       return `En ${en}, el elemento ${numero} de la lista son cuatro bytes, \`${primero.leido}\`. Multiplicados por ocho dan \`${primero.valor}\`, la dirección ${de(lleva(primero))}.`;
     case 'elemento-doble':
-      return `En ${en}, el elemento ${numero} de la lista son dos direcciones y se leen a la vez: \`${primero.registro ?? ''}\` recibe la ${de(lleva(primero))} y \`${segundo.registro ?? ''}\`, la ${de(lleva(segundo))}.`;
+      return `En ${en}, el elemento ${numero} de la lista son dos direcciones y se leen a la vez: ${registroDe(primero)} recibe la ${de(lleva(primero))} y ${registroDe(segundo)}, la ${de(lleva(segundo))}.`;
     case 'tabla':
-      return `En ${en}, en esa dirección hay otra dirección: \`${primero.registro ?? ''}\` recibe \`${primero.valor}\`, que cae en ${enFrase(lleva(primero))}.`;
+      return `En ${en}, en esa dirección hay otra dirección: ${registroDe(primero)} recibe \`${primero.valor}\`, que cae en ${enFrase(lleva(primero))}.`;
     case 'clase':
-      return `En ${en}, la cabecera del objeto guarda su clase en cuatro bytes, \`${primero.leido}\`. Se les suma una dirección fija y \`${primero.registro ?? ''}\` recibe la ${de(lleva(primero))}.`;
+      return `En ${en}, la cabecera del objeto guarda su clase en cuatro bytes, \`${primero.leido}\`. Se les suma una dirección fija y ${registroDe(primero)} recibe la ${de(lleva(primero))}.`;
     case 'clase-e-interfaz':
       return `En ${en}, el código que reparte las llamadas lee tres cosas a la vez: en qué interfaz hay que buscar, cuál declara el método y de qué clase es el objeto. Es ${enFrase(lleva(tercero))}.`;
     case 'funcion':
@@ -31,7 +34,7 @@ function narrarLectura({ en, idea, numero, datos }: Lee): string {
     case 'funcion-del-objeto':
       return `En ${en}, el propio objeto guarda la dirección de la función: es ${lleva(primero)}, en \`${primero.valor}\`.`;
     case 'metodo':
-      return `En ${en}, el ${(primero.palabra ?? 'hueco').split(',')[0]?.toLowerCase() ?? ''} de la tabla de la clase lleva a la ficha ${de(lleva(primero))}, en \`${primero.valor}\`. El código está en otro sitio.`;
+      return `En ${en}, el ${nombreDelHueco(primero)} de la tabla de la clase lleva a la ficha ${de(lleva(primero))}, en \`${primero.valor}\`. El código está en otro sitio.`;
     case 'entrada':
       return `En ${en}, la ficha del método dice por dónde se entra a su código compilado: \`${primero.valor}\`.`;
     case 'largo':
@@ -41,16 +44,18 @@ function narrarLectura({ en, idea, numero, datos }: Lee): string {
     case 'invocador':
       return `En ${en}, el elemento ${numero} lleva dentro la dirección de la función: \`rip\` recibe la ${de(lleva(segundo))}. La otra dirección, la ${de(lleva(primero))}, solo se compara con cero, por si la \`std::function\` estuviera vacía.`;
     case 'fuera':
-      return `En ${en}, la figura no cabía en el elemento. Ahí está su dirección: \`${primero.registro ?? ''}\` recibe \`${primero.valor}\`, la ${de(lleva(primero))}.`;
+      return `En ${en}, la figura no cabía en el elemento. Ahí está su dirección: ${registroDe(primero)} recibe \`${primero.valor}\`, la ${de(lleva(primero))}.`;
     case 'metodo-de-interfaz':
       return `En ${en}, ahí está por fin la ficha ${de(lleva(primero))}.`;
   }
 }
 
 function narrarCalculo({ en, funcion, enElBucle, campos, area, suma }: Calcula): string {
-  const equivocado = campos.find(({ enSuLugar }) => enSuLugar !== null);
+  const [equivocado] = campos.flatMap(({ enSuLugar, ...campo }) =>
+    enSuLugar === null ? [] : [{ ...campo, enSuLugar }],
+  );
   if (equivocado !== undefined) {
-    return `En ${en}, ${funcion} busca el campo \`${equivocado.nombre}\` y encuentra otra cosa: «${equivocado.enSuLugar ?? ''}», que leído como un \`double\` vale ${escribirNumero(equivocado.valor)}. El área sale ${escribirNumero(area)}, y nadie avisa.`;
+    return `En ${en}, ${funcion} busca el campo \`${equivocado.nombre}\` y encuentra otra cosa: «${equivocado.enSuLugar}», que leído como un \`double\` vale ${escribirNumero(equivocado.valor)}. El área sale ${escribirNumero(area)}, y nadie avisa.`;
   }
   const leidos = enumerar(campos.map(({ nombre, valor }) => `\`${nombre}\` (${escribirNumero(valor)})`));
   const total = `La suma va por ${escribirNumero(suma)}.`;
@@ -74,7 +79,7 @@ function narrarNegativa({ en, tocada, registros, falta }: NoEsEsa): string {
       if (registros.length === 0) {
         return `${intento} Los registros están vacíos, y lo único que se conoce es dónde está la lista.`;
       }
-      return `${intento} Desde los registros solo se llega a ${enumerar(registros.map(({ registro, lleva: donde }) => `${enFrase(donde)}, con \`${registro}\``))}.`;
+      return `${intento} Desde los registros solo se llega ${enumerar(registros.map(({ registro, lleva: donde }) => `${a(donde)} (\`${registro}\`)`))}.`;
   }
 }
 

@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import lamina from '#contenido/laminas/lam-direccion-y-procedencia/lamina.ts';
 import {
-  INICIAL,
+  REPOSO,
   PASOS,
   deQuienEsR,
+  estadoDelPaso,
   expuestas,
   montaje,
+  valorDe,
 } from '#contenido/laminas/lam-direccion-y-procedencia/montaje.ts';
 import type { Estado } from '#contenido/laminas/lam-direccion-y-procedencia/montaje.ts';
 
@@ -30,7 +32,7 @@ describe('el montaje de los dos punteros', () => {
   });
 
   it('los hilos de las dos direcciones acaban en el mismo punto y las cuerdas no', () => {
-    const { solidos } = montaje(INICIAL);
+    const { solidos } = montaje(REPOSO);
     const final = (id: string) =>
       solidos.flatMap((s) => (s.id === id && s.forma === 'hilo' ? [s.hasta] : []));
     expect(final('hilo-direccion-p')).toEqual(final('hilo-direccion-q'));
@@ -46,20 +48,63 @@ describe('el montaje de los dos punteros', () => {
   });
 
   it('los bytes de la dirección son los de 0x1004', () => {
-    const luces = montaje(INICIAL).solidos.flatMap(({ pieza, luz }) => (pieza === 'byte-p' ? [luz] : []));
+    const luces = montaje(REPOSO).solidos.flatMap(({ pieza, luz }) => (pieza === 'byte-p' ? [luz] : []));
     expect(luces).toEqual([1 / 8, 1 / 8, 0, 0, 0, 0, 0, 0]);
   });
 
   it('el entero no tiene talón', () => {
-    const solidos = ids({ ...INICIAL, paso: 'entero' });
+    const solidos = ids({ ...REPOSO, paso: 'entero' });
     expect(solidos).toContain('tarjeta-entero');
     expect(solidos.filter((id) => /^(?:talon|cuerda)-entero/u.test(id))).toEqual([]);
-    expect(ids(INICIAL)).not.toContain('tarjeta-entero');
+    expect(ids(REPOSO)).not.toContain('tarjeta-entero');
+  });
+});
+
+describe('cada paso enseña lo que cuenta', () => {
+  const hay = (recorrido: string, forma: RegExp) =>
+    (lamina.recorridos.find(({ id }) => id === recorrido)?.pasos ?? []).map(
+      (_, paso) => ids(estadoDelPaso(recorrido, paso)).filter((id) => forma.test(id)).length,
+    );
+
+  it('pieza a pieza, los punteros son iguales hasta que sale el talón', () => {
+    expect(hay('desmontar', /^numero-/u)).toEqual([0, 0, 0, 1, 2, 2, 2]);
+    expect(hay('desmontar', /^talon-/u)).toEqual([0, 0, 0, 0, 0, 1, 2]);
+  });
+
+  it('cuando se nombra una pieza, ya está puesta', () => {
+    const faltan = lamina.recorridos.flatMap(({ id, pasos }) =>
+      pasos.flatMap(({ pieza }, paso) =>
+        montaje(estadoDelPaso(id, paso)).solidos.some((solido) => solido.pieza === pieza)
+          ? []
+          : [`${id}, paso ${String(paso + 1)}: ${pieza}`],
+      ),
+    );
+    expect(faltan).toEqual([]);
+  });
+
+  it('al pasar por un entero sale su sello, y el puntero que vuelve lleva los de la lista', () => {
+    expect(hay('ida-y-vuelta', /^sello-/u)).toEqual([0, 1, 1, 1, 1]);
+    expect(hay('ida-y-vuelta', /^talon-r-/u)).toEqual([0, 0, 0, 1, 1]);
+    expect(hay('dos-duenos', /^talon-r-/u)).toEqual([0, 0, 2, 1]);
+  });
+
+  it('escribir por `r` deja un 11 en `y`, y retroceder o no poder escribir no cambia nada', () => {
+    expect(valorDe('y', estadoDelPaso('dos-duenos', 2))).toBe(2);
+    expect(valorDe('y', estadoDelPaso('dos-duenos', 3))).toBe(11);
+    expect(valorDe('y', { paso: 'decidido', tambienQ: true, uso: 'retrocede' })).toBe(2);
+    expect(valorDe('y', { paso: 'decidido', tambienQ: false, uso: 'escribe' })).toBe(2);
+    expect(ESTADOS.every((estado) => valorDe('x', estado) === 1)).toBe(true);
+  });
+
+  it('un recorrido o un paso que no existen son un error', () => {
+    expect(() => estadoDelPaso('otro', 0)).toThrow(RangeError);
+    expect(() => estadoDelPaso('desmontar', 7)).toThrow(RangeError);
   });
 });
 
 describe('de quién es el puntero que vuelve', () => {
   it.each([
+    ['memoria', true, 'escribe', [], []],
     ['punteros', false, 'escribe', [], []],
     ['entero', false, 'escribe', ['x'], []],
     ['entero', true, 'escribe', ['x', 'y'], []],

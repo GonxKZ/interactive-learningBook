@@ -11,14 +11,28 @@
  *
  * Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Una unidad es un centímetro de papel.
  */
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
-export const PASOS = ['punteros', 'entero', 'vuelta', 'decidido'] as const;
+export const PASOS = [
+  'memoria',
+  'numero-p',
+  'numero-q',
+  'talon-p',
+  'punteros',
+  'entero',
+  'vuelta',
+  'decidido',
+] as const;
 export type Paso = (typeof PASOS)[number];
 export type Memoria = 'x' | 'y';
 
 export interface Estado {
-  /** Hasta dónde ha llegado el viaje: los dos punteros, el número, el puntero que vuelve y lo que se hace con él. */
+  /**
+   * Hasta dónde ha llegado el viaje. Primero se ponen los dos punteros, con el número de cada uno y después su talón.
+   * Luego vienen el entero, el puntero que vuelve y lo que se hace con él.
+   */
   readonly paso: Paso;
   /** Si `q` también se ha convertido en entero, y por tanto `y` está en la lista. */
   readonly tambienQ: boolean;
@@ -26,26 +40,60 @@ export interface Estado {
   readonly uso: 'escribe' | 'retrocede';
 }
 
-export const INICIAL: Estado = { paso: 'punteros', tambienQ: false, uso: 'escribe' };
+export const REPOSO: Estado = { paso: 'punteros', tambienQ: false, uso: 'escribe' };
+
+const yaEsta = ({ paso }: Estado, cual: Paso): boolean => PASOS.indexOf(paso) >= PASOS.indexOf(cual);
 
 /** Qué memorias están en la lista. */
-export function expuestas({ paso, tambienQ }: Estado): readonly Memoria[] {
-  if (paso === 'punteros') return [];
-  return tambienQ ? ['x', 'y'] : ['x'];
+export function expuestas(estado: Estado): readonly Memoria[] {
+  if (!yaEsta(estado, 'entero')) return [];
+  return estado.tambienQ ? ['x', 'y'] : ['x'];
 }
 
 /** De quién puede ser `r`. Ninguna, si se ha usado para algo que no admite ninguna de las posibles. */
 export function deQuienEsR(estado: Estado): readonly Memoria[] {
-  if (estado.paso === 'punteros' || estado.paso === 'entero') return [];
+  if (!yaEsta(estado, 'vuelta')) return [];
   const posibles = expuestas(estado);
   if (estado.paso === 'vuelta') return posibles;
   return posibles.filter((memoria) => memoria === (estado.uso === 'escribe' ? 'y' : 'x'));
 }
 
+/** Lo que guarda cada variable. Escribir por `r` solo cambia `y`, y solo si `r` puede ser suyo. */
+export function valorDe(memoria: Memoria, estado: Estado): number {
+  if (memoria === 'x') return 1;
+  const escrita = estado.paso === 'decidido' && estado.uso === 'escribe' && deQuienEsR(estado).includes('y');
+  return escrita ? 11 : 2;
+}
+
+const conUno = (paso: Paso): Estado => ({ ...REPOSO, paso });
+const conLosDos = (paso: Paso): Estado => ({ ...REPOSO, paso, tambienQ: true });
+
+const PASOS_DE = {
+  desmontar: [
+    conUno('memoria'),
+    conUno('memoria'),
+    conUno('memoria'),
+    conUno('numero-p'),
+    conUno('numero-q'),
+    conUno('talon-p'),
+    conUno('punteros'),
+  ],
+  'ida-y-vuelta': [
+    conUno('punteros'),
+    conUno('entero'),
+    conUno('entero'),
+    conUno('vuelta'),
+    conUno('vuelta'),
+  ],
+  'dos-duenos': [conLosDos('entero'), conLosDos('entero'), conLosDos('vuelta'), conLosDos('decidido')],
+} as const satisfies Readonly<Record<string, readonly Estado[]>>;
+
+export const estadoDelPaso = ((recorrido, paso) =>
+  suPaso<Estado>(PASOS_DE[suRecorrido(PASOS_DE, recorrido)], paso)) satisfies EstadoDelPaso<Estado>;
+
 const LADO = 6;
 const FONDO = -3;
 const CENTRO: Readonly<Record<Memoria, number>> = { x: -LADO / 2, y: LADO / 2 };
-const VALOR: Readonly<Record<Memoria, string>> = { x: '1', y: '2' };
 /** Donde acaba `x` y empieza `y`. */
 const LINDE: V3 = [0, 1.3, FONDO];
 
@@ -83,7 +131,7 @@ const BANDEJA: readonly Solido[] = [
 ];
 
 /** Una cajita con su valla de cuatro tablas. La luz es el valor que guarda. */
-function instancia(memoria: Memoria): readonly Solido[] {
+function instancia(memoria: Memoria, valor: number): readonly Solido[] {
   const x = CENTRO[memoria];
   const pieza = `instancia-${memoria}`;
   const tono = memoria === 'x' ? 0.25 : -0.25;
@@ -105,8 +153,8 @@ function instancia(memoria: Memoria): readonly Solido[] {
       en: [x, 0.3, FONDO],
       mide: [LADO - 0.7, 0.7, 2.4],
       material: 'papel',
-      luz: Number(VALOR[memoria]) / 2,
-      impresos: [{ texto: `${memoria} = ${VALOR[memoria]}`, en: [0, 0], cuerpo: 1, letra: 'codigo' }],
+      luz: Math.min(valor / 2, 1),
+      impresos: [{ texto: `${memoria} = ${String(valor)}`, en: [0, 0], cuerpo: 1, letra: 'codigo' }],
       aparte: [0, 1.8, 0],
       turno: 0.1,
     },
@@ -116,8 +164,6 @@ function instancia(memoria: Memoria): readonly Solido[] {
     tabla('delante', [x, 0.3, FONDO + 1.5], [LADO - 0.2, 1.2, 0.16]),
   ];
 }
-
-const MEMORIA = [...BANDEJA, ...instancia('x'), ...instancia('y')];
 
 interface Tarjeta {
   readonly nombre: string;
@@ -258,26 +304,32 @@ function lista(estado: Estado): readonly Solido[] {
       material: 'carton',
       tono: memoria === 'x' ? 0.25 : -0.25,
       impresos: [{ texto: memoria, en: [0, 0], cuerpo: 0.9, letra: 'codigo' }],
-      aparte: [2, 1, 0],
+      aparte: [2, 0.5, 0],
       turno: 0.3,
     })),
   ];
 }
 
 export function montaje(estado: Estado): Montaje {
-  const conEntero = estado.paso !== 'punteros';
-  const conVuelta = estado.paso === 'vuelta' || estado.paso === 'decidido';
   return {
     metros: 0.01,
     pose: { mira: [3, 2.6, -4], distancia: 48, grados: -18, altura: 34 },
     solidos: [
-      ...MEMORIA,
-      ...tarjeta({ nombre: 'p = &x + 1', quien: 'p', talones: ['x'] }),
-      ...BYTES,
-      ...tarjeta({ nombre: 'q = &y', quien: 'q', talones: ['y'] }),
-      ...(conEntero ? tarjeta({ nombre: 'uintptr_t', quien: 'entero', talones: [] }) : []),
+      ...BANDEJA,
+      ...instancia('x', valorDe('x', estado)),
+      ...instancia('y', valorDe('y', estado)),
+      ...(yaEsta(estado, 'numero-p')
+        ? [
+            ...tarjeta({ nombre: 'p = &x + 1', quien: 'p', talones: yaEsta(estado, 'talon-p') ? ['x'] : [] }),
+            ...BYTES,
+          ]
+        : []),
+      ...(yaEsta(estado, 'numero-q')
+        ? tarjeta({ nombre: 'q = &y', quien: 'q', talones: yaEsta(estado, 'punteros') ? ['y'] : [] })
+        : []),
+      ...(yaEsta(estado, 'entero') ? tarjeta({ nombre: 'uintptr_t', quien: 'entero', talones: [] }) : []),
       ...lista(estado),
-      ...(conVuelta ? tarjeta({ nombre: 'r', quien: 'r', talones: deQuienEsR(estado) }) : []),
+      ...(yaEsta(estado, 'vuelta') ? tarjeta({ nombre: 'r', quien: 'r', talones: deQuienEsR(estado) }) : []),
     ],
   };
 }

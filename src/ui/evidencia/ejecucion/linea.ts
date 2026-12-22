@@ -227,7 +227,12 @@ export class Linea {
               ? 'si'
               : 'puede';
         if (como === 'puede') return null;
-        if (como === 'no') continue;
+        if (como === 'no') {
+          // En un bucle, `i--` parte de lo que otras hayan dejado en `i`, y se ha contado desde lo que había al
+          // empezar: no se puede descartar. Con una sola asignación sí: contando desde ella no se vuelve a ella.
+          if (escribe.cuenta && posibles.length > 2 && this.enBucle(escribe.tramo)) return null;
+          continue;
+        }
         const resultado = 'fuentes' in calculado ? calculado : comoResultado(calculado);
         if (hallado !== null && !mismasFuentes(hallado, resultado)) return null;
         hallado = resultado;
@@ -466,7 +471,7 @@ export class Linea {
     const opciones = this.enBucle(derecha) && this.variantes.length > 0 ? this.variantes : [undefined];
     const resultados: Resultado[] = [];
     for (const variante of opciones) {
-      const valor = this.evaluar(derecha, variante)?.resultado;
+      const valor = this.#loUltimo(derecha, variante);
       if (valor === undefined) return null;
       if (signo === '=') {
         resultados.push(valor);
@@ -478,6 +483,23 @@ export class Linea {
       resultados.push({ valor: total, fuentes: [...habia.fuentes, ...valor.fuentes] });
     }
     return resultados;
+  }
+
+  /**
+   * Lo que vale la última vez que se escribe. Al volver de `f`, en un bucle de una línea, `x = c ? f(a) : b` se
+   * hace con lo devuelto, pero puede dar otra vuelta por `b`: por ahí no se llama a nadie y nada lo para.
+   */
+  #loUltimo(tramo: Tramo, variante?: Variante): Resultado | undefined {
+    const { devuelto } = this.#entorno.antes;
+    if (devuelto !== null && this.enBucle(tramo)) {
+      const suyos = this.simbolos.slice(tramo.desde, tramo.hasta);
+      const llamada = suyos.findIndex(({ clase, texto }) => clase === 'nombre' && texto === devuelto.funcion);
+      const seSalta = suyos
+        .slice(0, Math.max(0, llamada))
+        .some(({ clase, texto }) => clase === 'signo' && ['?', '&&', '||'].includes(texto));
+      if (seSalta) return undefined;
+    }
+    return this.evaluar(tramo, variante)?.resultado;
   }
 
   /** Lo que había en `x` cuando le toca a `x += y`. En un bucle solo se llega aquí si se hace una vez. */
@@ -516,7 +538,7 @@ export class Linea {
         const texto = primero?.clase === 'texto' && elemento.hasta === elemento.desde + 1 ? primero : null;
         return [{ ...comun, en, calcular: () => (texto === null ? null : [texto]) }];
       }
-      return [{ ...comun, en, calcular: () => enLista(this.evaluar(elemento)?.resultado) }];
+      return [{ ...comun, en, calcular: () => enLista(this.#loUltimo(elemento)) }];
     });
   }
 

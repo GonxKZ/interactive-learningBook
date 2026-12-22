@@ -26,7 +26,7 @@ Se suman `0.1` y `0.2` y se pregunta si dan `0.3`, primero con `double` y al lad
   (sí) Que no con `double` y que sí con `float`
   ( ) Que sí con `double`, que tiene más cifras, y que no con `float`
   ( ) Que no en ninguno
-Ni 0,1 ni 0,2 ni 0,3 existen en binario: se guarda el número más cercano a cada uno. Con `double` los errores de 0,1 y 0,2 empujan la suma hasta 0,30000000000000004, la marca siguiente a la de 0,3. Con `float` también hay error, pero la suma cae justo en la marca de 0,3. Es casualidad: con `0.1 + 0.6 == 0.7` pasa al revés.
+Ni 0,1 ni 0,2 ni 0,3 existen en binario: se guarda el número más cercano a cada uno. Con `double`, los errores de 0,1 y 0,2 dejan la suma justo en medio de dos marcas. El empate se lo lleva la de arriba, 0,30000000000000004, y 0,3 es la de abajo. Con `float` la suma tampoco cae en una marca, pero la más cercana es la de 0,3. Es casualidad: con `0.1 + 0.6 == 0.7` pasa al revés.
 
 Historia: Con double
   Fotograma 0
@@ -38,7 +38,7 @@ Historia: Con double
       [programa/linea-2] Línea 2: `s == c`: pendiente. Pregunta si los dos lados son el mismo número. No mira si están cerca.
           describe → var-s. Lee el número que guarda `s`.
           describe → var-c. Lee el número que guarda `c`.
-    [var-a] Variable a: 0,1 = `0x3FB9 9999 9999 999A`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-a] Variable a: 0,1 = `0x3fb9 9999 9999 999a`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se escribió: 0,1
         Se guarda exactamente: 0,1000000000000000055511151231257827021181583404541015625
         Sin redondear nunca: 0,1
@@ -52,7 +52,7 @@ Historia: Con double
         [var-a/fraccion/bit-0] Bit 0: 0. Pesa 2⁻⁵² en el significando, donde el 1 de delante pesa 1.
         [var-a/fraccion/bit-23] Bit 23: 1. Pesa 2⁻²⁹ en el significando, donde el 1 de delante pesa 1.
         [var-a/fraccion/bit-31] Bit 31: 1. Pesa 2⁻²¹ en el significando, donde el 1 de delante pesa 1.
-    [var-b] Variable b: 0,2 = `0x3FC9 9999 9999 999A`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-b] Variable b: 0,2 = `0x3fc9 9999 9999 999a`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se escribió: 0,2
         Se guarda exactamente: 0,200000000000000011102230246251565404236316680908203125
         Sin redondear nunca: 0,2
@@ -66,7 +66,7 @@ Historia: Con double
         [var-b/fraccion/bit-0] Bit 0: 0. Pesa 2⁻⁵² en el significando, donde el 1 de delante pesa 1.
         [var-b/fraccion/bit-23] Bit 23: 1. Pesa 2⁻²⁹ en el significando, donde el 1 de delante pesa 1.
         [var-b/fraccion/bit-31] Bit 31: 1. Pesa 2⁻²¹ en el significando, donde el 1 de delante pesa 1.
-    [var-c] Variable c: 0,3 = `0x3FD3 3333 3333 3333`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-c] Variable c: 0,3 = `0x3fd3 3333 3333 3333`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se escribió: 0,3
         Se guarda exactamente: 0,299999999999999988897769753748434595763683319091796875
         Sin redondear nunca: 0,3
@@ -95,7 +95,7 @@ Historia: Con double
       [camino/exponente] Exponente del resultado: sin calcular. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
       [camino/registro] Registro del resultado: sin calcular. Donde sale el resultado de operar con enteros. Tiene más bits de los que caben al final, y por eso hay que redondear.
           alimenta → regla. Redondearlo es elegir una de las dos marcas entre las que cae.
-        [camino/registro/guarda] Bit de guarda: sin calcular. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de abajo.
+        [camino/registro/guarda] Bit de guarda: sin calcular. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de la que ha salido, que de las dos es la más próxima al cero.
         [camino/registro/redondeo] Bit de redondeo: sin calcular. El segundo bit que no cabe. Con el pegajoso, distingue un empate de lo que pasa de la mitad.
         [camino/registro/pegajoso] Bit pegajoso: sin calcular. Está a 1 si por detrás se ha caído algún 1, por lejos que estuviera. Uno solo basta, porque para redondear da igual cuánto era.
     [regla] Regla: sin calcular. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
@@ -107,7 +107,7 @@ Historia: Con double
       [avisos/invalida] Operación inválida: apagado. Se ha pedido una cuenta sin respuesta, como 0/0, y ha salido `NaN`.
       [avisos/entre-cero] División entre cero: apagado. Un número distinto de cero se ha dividido entre cero y ha salido un infinito exacto.
       [avisos/desborda] Desborda por arriba: apagado. Un resultado ha pasado del mayor número del formato.
-      [avisos/se-queda-corto] Se queda corto: apagado. Un resultado estaba más cerca del cero que el menor número normal y, además, no era exacto.
+      [avisos/se-queda-corto] Se queda corto: apagado. Un resultado, ya redondeado, estaba más cerca del cero que el menor número normal y, además, no era exacto.
       [avisos/inexacta] Inexacta: apagado. Algún resultado se ha tenido que redondear. Es lo normal en casi todas las cuentas.
     [formato] Formato: `double`, 64 bits. 1 bit de signo, 11 de exponente y 52 de fracción. Con el 1 que no se guarda, 53 cifras binarias. Se redondea al más cercano, y en un empate al par.
         Mayor número: 1,8 × 10³⁰⁸
@@ -142,7 +142,7 @@ Historia: Con double
       [camino/exponente] Exponente del resultado: −2. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
       [camino/registro] Registro del resultado: `1,0011 0011 0011 0011 0011 0011 0011 0011 0011 0011 0011 0011 0100`. Donde sale el resultado de operar con enteros. Tiene más bits de los que caben al final, y por eso hay que redondear.
           alimenta → regla. Redondearlo es elegir una de las dos marcas entre las que cae.
-        [camino/registro/guarda] Bit de guarda: 1. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de abajo.
+        [camino/registro/guarda] Bit de guarda: 1. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de la que ha salido, que de las dos es la más próxima al cero.
         [camino/registro/redondeo] Bit de redondeo: 0. El segundo bit que no cabe. Con el pegajoso, distingue un empate de lo que pasa de la mitad.
         [camino/registro/pegajoso] Bit pegajoso: 0. Está a 1 si por detrás se ha caído algún 1, por lejos que estuviera. Uno solo basta, porque para redondear da igual cuánto era.
     [regla] Regla: cae entre 0,3 y 0,30000000000000004. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
@@ -151,7 +151,7 @@ Historia: Con double
       [regla/exacto] Resultado exacto: 0,3000000000000000166533453693773481063544750213623046875. Lo que daría la cuenta con infinitas cifras. Si no cae en una marca, no se puede guardar.
       [regla/arriba] Marca de arriba: 0,30000000000000004. El menor número del formato que no se queda corto.
   6. Juntar los campos y guardar en `s = a + b`
-     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x3FD3 3333 3333 3334`.
+     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x3fd3 3333 3333 3334`.
      Tras `s = a + b`, `s` vale 0,30000000000000004. Sin redondear nunca sería 0,3, así que lleva 4,44 × 10⁻¹⁷ de más.
   7. Comparar con `s == c`
      `s == c` es falso y vale 0: a un lado hay 0,30000000000000004 y al otro, 0,3.
@@ -164,7 +164,7 @@ Historia: Con double
       [programa/linea-2] Línea 2: `s == c`: vale 0, es falso. Pregunta si los dos lados son el mismo número. No mira si están cerca.
           describe → var-s. Lee el número que guarda `s`.
           describe → var-c. Lee el número que guarda `c`.
-    [var-s] Variable s: 0,30000000000000004 = `0x3FD3 3333 3333 3334`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-s] Variable s: 0,30000000000000004 = `0x3fd3 3333 3333 3334`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se guarda exactamente: 0,3000000000000000444089209850062616169452667236328125
         Sin redondear nunca: 0,3
         Error acumulado: 4,44 × 10⁻¹⁷
@@ -193,7 +193,7 @@ Al lado: Con float
       [programa/linea-2] Línea 2: `s == c`: pendiente. Pregunta si los dos lados son el mismo número. No mira si están cerca.
           describe → var-s. Lee el número que guarda `s`.
           describe → var-c. Lee el número que guarda `c`.
-    [var-a] Variable a: 0,1 = `0x3DCC CCCD`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-a] Variable a: 0,1 = `0x3dcc cccd`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se escribió: 0,1
         Se guarda exactamente: 0,100000001490116119384765625
         Sin redondear nunca: 0,1
@@ -205,7 +205,7 @@ Al lado: Con float
         [var-a/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-a/fraccion] Fracción: `100 1100 1100 1100 1100 1101`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,1001 1001 1001 1001 1001 101 en binario.
         [var-a/fraccion/bit-0] Bit 0: 1. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
-    [var-b] Variable b: 0,2 = `0x3E4C CCCD`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-b] Variable b: 0,2 = `0x3e4c cccd`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se escribió: 0,2
         Se guarda exactamente: 0,20000000298023223876953125
         Sin redondear nunca: 0,2
@@ -217,7 +217,7 @@ Al lado: Con float
         [var-b/exponente/bit-23] Bit 23: 0. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-b/fraccion] Fracción: `100 1100 1100 1100 1100 1101`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,1001 1001 1001 1001 1001 101 en binario.
         [var-b/fraccion/bit-0] Bit 0: 1. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
-    [var-c] Variable c: 0,3 = `0x3E99 999A`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-c] Variable c: 0,3 = `0x3e99 999a`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se escribió: 0,3
         Se guarda exactamente: 0,300000011920928955078125
         Sin redondear nunca: 0,3
@@ -242,7 +242,7 @@ Al lado: Con float
       [camino/exponente] Exponente del resultado: sin calcular. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
       [camino/registro] Registro del resultado: sin calcular. Donde sale el resultado de operar con enteros. Tiene más bits de los que caben al final, y por eso hay que redondear.
           alimenta → regla. Redondearlo es elegir una de las dos marcas entre las que cae.
-        [camino/registro/guarda] Bit de guarda: sin calcular. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de abajo.
+        [camino/registro/guarda] Bit de guarda: sin calcular. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de la que ha salido, que de las dos es la más próxima al cero.
         [camino/registro/redondeo] Bit de redondeo: sin calcular. El segundo bit que no cabe. Con el pegajoso, distingue un empate de lo que pasa de la mitad.
         [camino/registro/pegajoso] Bit pegajoso: sin calcular. Está a 1 si por detrás se ha caído algún 1, por lejos que estuviera. Uno solo basta, porque para redondear da igual cuánto era.
     [regla] Regla: sin calcular. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
@@ -254,7 +254,7 @@ Al lado: Con float
       [avisos/invalida] Operación inválida: apagado. Se ha pedido una cuenta sin respuesta, como 0/0, y ha salido `NaN`.
       [avisos/entre-cero] División entre cero: apagado. Un número distinto de cero se ha dividido entre cero y ha salido un infinito exacto.
       [avisos/desborda] Desborda por arriba: apagado. Un resultado ha pasado del mayor número del formato.
-      [avisos/se-queda-corto] Se queda corto: apagado. Un resultado estaba más cerca del cero que el menor número normal y, además, no era exacto.
+      [avisos/se-queda-corto] Se queda corto: apagado. Un resultado, ya redondeado, estaba más cerca del cero que el menor número normal y, además, no era exacto.
       [avisos/inexacta] Inexacta: apagado. Algún resultado se ha tenido que redondear. Es lo normal en casi todas las cuentas.
     [formato] Formato: `float`, 32 bits. 1 bit de signo, 8 de exponente y 23 de fracción. Con el 1 que no se guarda, 24 cifras binarias. Se redondea al más cercano, y en un empate al par.
         Mayor número: 3,4 × 10³⁸
@@ -289,7 +289,7 @@ Al lado: Con float
       [camino/exponente] Exponente del resultado: −2. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
       [camino/registro] Registro del resultado: `1,0011 0011 0011 0011 0011 010`. Donde sale el resultado de operar con enteros. Tiene más bits de los que caben al final, y por eso hay que redondear.
           alimenta → regla. Redondearlo es elegir una de las dos marcas entre las que cae.
-        [camino/registro/guarda] Bit de guarda: 1. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de abajo.
+        [camino/registro/guarda] Bit de guarda: 1. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de la que ha salido, que de las dos es la más próxima al cero.
         [camino/registro/redondeo] Bit de redondeo: 1. El segundo bit que no cabe. Con el pegajoso, distingue un empate de lo que pasa de la mitad.
         [camino/registro/pegajoso] Bit pegajoso: 0. Está a 1 si por detrás se ha caído algún 1, por lejos que estuviera. Uno solo basta, porque para redondear da igual cuánto era.
     [regla] Regla: cae entre 0,29999998 y 0,3. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
@@ -298,7 +298,7 @@ Al lado: Con float
       [regla/exacto] Resultado exacto: 0,300000004470348358154296875. Lo que daría la cuenta con infinitas cifras. Si no cae en una marca, no se puede guardar.
       [regla/arriba] Marca de arriba: 0,3. El menor número del formato que no se queda corto.
   6. Juntar los campos y guardar en `s = a + b`
-     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x3E99 999A`.
+     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x3e99 999a`.
      Tras `s = a + b`, `s` se escribe 0,3, igual que sin redondear, pero lo que guarda lleva 1,19 × 10⁻⁸ de más.
   7. Comparar con `s == c`
      `s == c` es cierto y vale 1: en los dos lados hay 0,3.
@@ -311,7 +311,7 @@ Al lado: Con float
       [programa/linea-2] Línea 2: `s == c`: vale 1, es cierto. Pregunta si los dos lados son el mismo número. No mira si están cerca.
           describe → var-s. Lee el número que guarda `s`.
           describe → var-c. Lee el número que guarda `c`.
-    [var-s] Variable s: 0,3 = `0x3E99 999A`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-s] Variable s: 0,3 = `0x3e99 999a`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se guarda exactamente: 0,300000011920928955078125
         Sin redondear nunca: 0,3
         Error acumulado: 1,19 × 10⁻⁸
@@ -345,7 +345,7 @@ Historia: 16 777 216 + 1
           describe → var-x. Lee el número que guarda `x`.
           describe → var-1. Lee el número que guarda `1`.
           alimenta → var-s. Guarda en `s` el resultado.
-    [var-x] Variable x: 16 777 216 = `0x4B80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-x] Variable x: 16 777 216 = `0x4b80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se escribió: 16777216
         Se guarda exactamente: 16 777 216
         Sin redondear nunca: 16 777 216
@@ -357,7 +357,7 @@ Historia: 16 777 216 + 1
         [var-x/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-x/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0000 0000 0000 0000 0000 000 en binario.
         [var-x/fraccion/bit-0] Bit 0: 0. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
-    [var-1] Variable 1: 1 = `0x3F80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-1] Variable 1: 1 = `0x3f80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se escribió: 1
         Se guarda exactamente: 1
         Sin redondear nunca: 1
@@ -381,7 +381,7 @@ Historia: 16 777 216 + 1
       [camino/exponente] Exponente del resultado: sin calcular. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
       [camino/registro] Registro del resultado: sin calcular. Donde sale el resultado de operar con enteros. Tiene más bits de los que caben al final, y por eso hay que redondear.
           alimenta → regla. Redondearlo es elegir una de las dos marcas entre las que cae.
-        [camino/registro/guarda] Bit de guarda: sin calcular. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de abajo.
+        [camino/registro/guarda] Bit de guarda: sin calcular. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de la que ha salido, que de las dos es la más próxima al cero.
         [camino/registro/redondeo] Bit de redondeo: sin calcular. El segundo bit que no cabe. Con el pegajoso, distingue un empate de lo que pasa de la mitad.
         [camino/registro/pegajoso] Bit pegajoso: sin calcular. Está a 1 si por detrás se ha caído algún 1, por lejos que estuviera. Uno solo basta, porque para redondear da igual cuánto era.
     [regla] Regla: sin calcular. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
@@ -393,7 +393,7 @@ Historia: 16 777 216 + 1
       [avisos/invalida] Operación inválida: apagado. Se ha pedido una cuenta sin respuesta, como 0/0, y ha salido `NaN`.
       [avisos/entre-cero] División entre cero: apagado. Un número distinto de cero se ha dividido entre cero y ha salido un infinito exacto.
       [avisos/desborda] Desborda por arriba: apagado. Un resultado ha pasado del mayor número del formato.
-      [avisos/se-queda-corto] Se queda corto: apagado. Un resultado estaba más cerca del cero que el menor número normal y, además, no era exacto.
+      [avisos/se-queda-corto] Se queda corto: apagado. Un resultado, ya redondeado, estaba más cerca del cero que el menor número normal y, además, no era exacto.
       [avisos/inexacta] Inexacta: apagado. Algún resultado se ha tenido que redondear. Es lo normal en casi todas las cuentas.
     [formato] Formato: `float`, 32 bits. 1 bit de signo, 8 de exponente y 23 de fracción. Con el 1 que no se guarda, 24 cifras binarias. Se redondea al más cercano, y en un empate al par.
         Mayor número: 3,4 × 10³⁸
@@ -427,7 +427,7 @@ Historia: 16 777 216 + 1
     [camino] Camino de la cuenta: `s = x + 1`: redondeado. Lo que hace el circuito: separar los campos, alinear, operar con enteros, normalizar, redondear y juntar.
       [camino/registro] Registro del resultado: `1,0000 0000 0000 0000 0000 000`. Donde sale el resultado de operar con enteros. Tiene más bits de los que caben al final, y por eso hay que redondear.
           alimenta → regla. Redondearlo es elegir una de las dos marcas entre las que cae.
-        [camino/registro/guarda] Bit de guarda: 1. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de abajo.
+        [camino/registro/guarda] Bit de guarda: 1. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de la que ha salido, que de las dos es la más próxima al cero.
         [camino/registro/redondeo] Bit de redondeo: 0. El segundo bit que no cabe. Con el pegajoso, distingue un empate de lo que pasa de la mitad.
         [camino/registro/pegajoso] Bit pegajoso: 0. Está a 1 si por detrás se ha caído algún 1, por lejos que estuviera. Uno solo basta, porque para redondear da igual cuánto era.
     [regla] Regla: cae entre 16 777 216 y 16 777 218. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
@@ -436,7 +436,7 @@ Historia: 16 777 216 + 1
       [regla/exacto] Resultado exacto: 16 777 217. Lo que daría la cuenta con infinitas cifras. Si no cae en una marca, no se puede guardar.
       [regla/arriba] Marca de arriba: 16 777 218. El menor número del formato que no se queda corto.
   6. Juntar los campos y guardar en `s = x + 1`
-     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x4B80 0000`.
+     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x4b80 0000`.
      Tras `s = x + 1`, `s` vale 16 777 216. Sin redondear nunca sería 16 777 217, así que lleva 1 de menos.
   Fotograma 6
     [programa] Programa: terminado. Las líneas se ejecutan de arriba abajo, y cada resultado se redondea antes de usarlo en la siguiente.
@@ -444,7 +444,7 @@ Historia: 16 777 216 + 1
           describe → var-x. Lee el número que guarda `x`.
           describe → var-1. Lee el número que guarda `1`.
           alimenta → var-s. Guarda en `s` el resultado.
-    [var-s] Variable s: 16 777 216 = `0x4B80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-s] Variable s: 16 777 216 = `0x4b80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se guarda exactamente: 16 777 216
         Sin redondear nunca: 16 777 217
         Error acumulado: −1
@@ -467,7 +467,7 @@ Al lado: 16 777 218 + 1
           describe → var-x. Lee el número que guarda `x`.
           describe → var-1. Lee el número que guarda `1`.
           alimenta → var-s. Guarda en `s` el resultado.
-    [var-x] Variable x: 16 777 218 = `0x4B80 0001`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-x] Variable x: 16 777 218 = `0x4b80 0001`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se escribió: 16777218
         Se guarda exactamente: 16 777 218
         Sin redondear nunca: 16 777 218
@@ -479,7 +479,7 @@ Al lado: 16 777 218 + 1
         [var-x/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-x/fraccion] Fracción: `000 0000 0000 0000 0000 0001`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0000 0000 0000 0000 0000 001 en binario.
         [var-x/fraccion/bit-0] Bit 0: 1. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
-    [var-1] Variable 1: 1 = `0x3F80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-1] Variable 1: 1 = `0x3f80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se escribió: 1
         Se guarda exactamente: 1
         Sin redondear nunca: 1
@@ -503,7 +503,7 @@ Al lado: 16 777 218 + 1
       [camino/exponente] Exponente del resultado: sin calcular. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
       [camino/registro] Registro del resultado: sin calcular. Donde sale el resultado de operar con enteros. Tiene más bits de los que caben al final, y por eso hay que redondear.
           alimenta → regla. Redondearlo es elegir una de las dos marcas entre las que cae.
-        [camino/registro/guarda] Bit de guarda: sin calcular. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de abajo.
+        [camino/registro/guarda] Bit de guarda: sin calcular. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de la que ha salido, que de las dos es la más próxima al cero.
         [camino/registro/redondeo] Bit de redondeo: sin calcular. El segundo bit que no cabe. Con el pegajoso, distingue un empate de lo que pasa de la mitad.
         [camino/registro/pegajoso] Bit pegajoso: sin calcular. Está a 1 si por detrás se ha caído algún 1, por lejos que estuviera. Uno solo basta, porque para redondear da igual cuánto era.
     [regla] Regla: sin calcular. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
@@ -515,7 +515,7 @@ Al lado: 16 777 218 + 1
       [avisos/invalida] Operación inválida: apagado. Se ha pedido una cuenta sin respuesta, como 0/0, y ha salido `NaN`.
       [avisos/entre-cero] División entre cero: apagado. Un número distinto de cero se ha dividido entre cero y ha salido un infinito exacto.
       [avisos/desborda] Desborda por arriba: apagado. Un resultado ha pasado del mayor número del formato.
-      [avisos/se-queda-corto] Se queda corto: apagado. Un resultado estaba más cerca del cero que el menor número normal y, además, no era exacto.
+      [avisos/se-queda-corto] Se queda corto: apagado. Un resultado, ya redondeado, estaba más cerca del cero que el menor número normal y, además, no era exacto.
       [avisos/inexacta] Inexacta: apagado. Algún resultado se ha tenido que redondear. Es lo normal en casi todas las cuentas.
     [formato] Formato: `float`, 32 bits. 1 bit de signo, 8 de exponente y 23 de fracción. Con el 1 que no se guarda, 24 cifras binarias. Se redondea al más cercano, y en un empate al par.
         Mayor número: 3,4 × 10³⁸
@@ -549,7 +549,7 @@ Al lado: 16 777 218 + 1
     [camino] Camino de la cuenta: `s = x + 1`: redondeado. Lo que hace el circuito: separar los campos, alinear, operar con enteros, normalizar, redondear y juntar.
       [camino/registro] Registro del resultado: `1,0000 0000 0000 0000 0000 010`. Donde sale el resultado de operar con enteros. Tiene más bits de los que caben al final, y por eso hay que redondear.
           alimenta → regla. Redondearlo es elegir una de las dos marcas entre las que cae.
-        [camino/registro/guarda] Bit de guarda: 1. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de abajo.
+        [camino/registro/guarda] Bit de guarda: 1. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de la que ha salido, que de las dos es la más próxima al cero.
         [camino/registro/redondeo] Bit de redondeo: 0. El segundo bit que no cabe. Con el pegajoso, distingue un empate de lo que pasa de la mitad.
         [camino/registro/pegajoso] Bit pegajoso: 0. Está a 1 si por detrás se ha caído algún 1, por lejos que estuviera. Uno solo basta, porque para redondear da igual cuánto era.
     [regla] Regla: cae entre 16 777 218 y 16 777 220. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
@@ -558,7 +558,7 @@ Al lado: 16 777 218 + 1
       [regla/exacto] Resultado exacto: 16 777 219. Lo que daría la cuenta con infinitas cifras. Si no cae en una marca, no se puede guardar.
       [regla/arriba] Marca de arriba: 16 777 220. El menor número del formato que no se queda corto.
   6. Juntar los campos y guardar en `s = x + 1`
-     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x4B80 0002`.
+     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x4b80 0002`.
      Tras `s = x + 1`, `s` vale 16 777 220. Sin redondear nunca sería 16 777 219, así que lleva 1 de más.
   Fotograma 6
     [programa] Programa: terminado. Las líneas se ejecutan de arriba abajo, y cada resultado se redondea antes de usarlo en la siguiente.
@@ -566,7 +566,7 @@ Al lado: 16 777 218 + 1
           describe → var-x. Lee el número que guarda `x`.
           describe → var-1. Lee el número que guarda `1`.
           alimenta → var-s. Guarda en `s` el resultado.
-    [var-s] Variable s: 16 777 220 = `0x4B80 0002`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-s] Variable s: 16 777 220 = `0x4b80 0002`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se guarda exactamente: 16 777 220
         Sin redondear nunca: 16 777 219
         Error acumulado: 1
@@ -618,7 +618,7 @@ Historia: Con subnormales
           describe → var-x. Lee el número que guarda `x`.
           describe → var-2. Lee el número que guarda `2`.
           alimenta → var-x. Guarda en `x` el resultado.
-    [var-x] Variable x: 0,1015625 = `0x1D`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-x] Variable x: 0,1015625 = `0x1d`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se escribió: 0,1015625
         Se guarda exactamente: 0,1015625
         Sin redondear nunca: 0,1015625
@@ -657,7 +657,7 @@ Historia: Con subnormales
       [avisos/invalida] Operación inválida: apagado. Se ha pedido una cuenta sin respuesta, como 0/0, y ha salido `NaN`.
       [avisos/entre-cero] División entre cero: apagado. Un número distinto de cero se ha dividido entre cero y ha salido un infinito exacto.
       [avisos/desborda] Desborda por arriba: apagado. Un resultado ha pasado del mayor número del formato.
-      [avisos/se-queda-corto] Se queda corto: apagado. Un resultado estaba más cerca del cero que el menor número normal y, además, no era exacto.
+      [avisos/se-queda-corto] Se queda corto: apagado. Un resultado, ya redondeado, estaba más cerca del cero que el menor número normal y, además, no era exacto.
       [avisos/inexacta] Inexacta: apagado. Algún resultado se ha tenido que redondear. Es lo normal en casi todas las cuentas.
     [formato] Formato: el formato de 8 bits, 8 bits. 1 bit de signo, 4 de exponente y 3 de fracción. Con el 1 que no se guarda, 4 cifras binarias. Se redondea al más cercano, y en un empate al par.
         Mayor número: 240
@@ -681,7 +681,7 @@ Historia: Con subnormales
           describe → var-x. Lee el número que guarda `x`.
           describe → var-2. Lee el número que guarda `2`.
           alimenta → var-x. Guarda en `x` el resultado.
-    [var-x] Variable x: 0,025390625 = `0x0D`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-x] Variable x: 0,025390625 = `0x0d`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se guarda exactamente: 0,025390625
         Sin redondear nunca: 0,025390625
         Error acumulado: 0
@@ -722,7 +722,7 @@ Historia: Con subnormales
         alimenta → programa/linea-5. La línea `x = x / 2` la usa.
         alimenta → programa/linea-6. La línea `x = x / 2` la usa.
       [var-x/exponente] Exponente: `0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻⁶.
-      [var-x/fraccion] Fracción: `110`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,110 en binario.
+      [var-x/fraccion] Fracción: `110`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal, forman el significando, que es 0,110 en binario.
     [regla] Regla: cae entre 0,01171875 y 0,013671875. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
         Ancho del hueco: 0,001953125
       [regla/abajo] Marca de abajo: 0,01171875. El mayor número del formato que no pasa del resultado exacto.
@@ -731,7 +731,7 @@ Historia: Con subnormales
       [regla/elegido] Número que se queda: 0,01171875. Se redondea al más cercano, y en un empate al par. Lo que se pierde en esta cuenta es la distancia hasta el exacto.
           Se ha movido: −0,0009765625
     [avisos] Avisos: se queda corto, inexacta. El procesador apunta aquí lo que ha pasado y sigue. Se quedan encendidos hasta que el programa los apaga. En C se leen con `fetestexcept`.
-      [avisos/se-queda-corto] Se queda corto: encendido. Un resultado estaba más cerca del cero que el menor número normal y, además, no era exacto.
+      [avisos/se-queda-corto] Se queda corto: encendido. Un resultado, ya redondeado, estaba más cerca del cero que el menor número normal y, además, no era exacto.
       [avisos/inexacta] Inexacta: encendido. Algún resultado se ha tenido que redondear. Es lo normal en casi todas las cuentas.
   4. Ejecutar `x = x / 2`
      Tras `x = x / 2`, `x` vale 0,005859375. Sin redondear nunca sería 0,00634765625, así que lleva 0,00048828125 de menos.
@@ -764,7 +764,7 @@ Historia: Con subnormales
         alimenta → programa/linea-4. La línea `x = x / 2` la usa.
         alimenta → programa/linea-5. La línea `x = x / 2` la usa.
         alimenta → programa/linea-6. La línea `x = x / 2` la usa.
-      [var-x/fraccion] Fracción: `001`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,001 en binario.
+      [var-x/fraccion] Fracción: `001`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal, forman el significando, que es 0,001 en binario.
     [regla] Regla: cae justo en 0,001953125. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
       [regla/abajo] Marca de abajo: 0,001953125. El mayor número del formato que no pasa del resultado exacto.
       [regla/exacto] Resultado exacto: 0,001953125. Lo que daría la cuenta con infinitas cifras. Si no cae en una marca, no se puede guardar.
@@ -799,7 +799,7 @@ Al lado: Sin subnormales
           describe → var-x. Lee el número que guarda `x`.
           describe → var-2. Lee el número que guarda `2`.
           alimenta → var-x. Guarda en `x` el resultado.
-    [var-x] Variable x: 0,1015625 = `0x1D`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-x] Variable x: 0,1015625 = `0x1d`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se escribió: 0,1015625
         Se guarda exactamente: 0,1015625
         Sin redondear nunca: 0,1015625
@@ -838,8 +838,8 @@ Al lado: Sin subnormales
       [avisos/invalida] Operación inválida: apagado. Se ha pedido una cuenta sin respuesta, como 0/0, y ha salido `NaN`.
       [avisos/entre-cero] División entre cero: apagado. Un número distinto de cero se ha dividido entre cero y ha salido un infinito exacto.
       [avisos/desborda] Desborda por arriba: apagado. Un resultado ha pasado del mayor número del formato.
-      [avisos/se-queda-corto] Se queda corto: apagado. Un resultado estaba más cerca del cero que el menor número normal y, además, no era exacto.
-      [avisos/inexacta] Inexacta: apagado. Algún resultado se ha tenido que redondear. Es lo normal en casi todas las cuentas.
+      [avisos/se-queda-corto] Se queda corto: apagado. Un resultado, ya redondeado, estaba más cerca del cero que el menor número normal. Como los subnormales están apagados, se ha cambiado por 0.
+      [avisos/inexacta] Inexacta: apagado. Algún resultado se ha tenido que redondear o, por ser demasiado pequeño, se ha cambiado por 0. Lo primero es lo normal en casi todas las cuentas.
     [formato] Formato: el formato de 8 bits, 8 bits. 1 bit de signo, 4 de exponente y 3 de fracción. Con el 1 que no se guarda, 4 cifras binarias. Se redondea al más cercano, y en un empate al par, con los subnormales apagados.
         Mayor número: 240
         Menor normal: 0,015625
@@ -862,7 +862,7 @@ Al lado: Sin subnormales
           describe → var-x. Lee el número que guarda `x`.
           describe → var-2. Lee el número que guarda `2`.
           alimenta → var-x. Guarda en `x` el resultado.
-    [var-x] Variable x: 0,025390625 = `0x0D`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-x] Variable x: 0,025390625 = `0x0d`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se guarda exactamente: 0,025390625
         Sin redondear nunca: 0,025390625
         Error acumulado: 0
@@ -903,17 +903,17 @@ Al lado: Sin subnormales
         alimenta → programa/linea-5. La línea `x = x / 2` la usa.
         alimenta → programa/linea-6. La línea `x = x / 2` la usa.
       [var-x/exponente] Exponente: `0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻⁶.
-      [var-x/fraccion] Fracción: `000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,000 en binario.
+      [var-x/fraccion] Fracción: `000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal, forman el significando, que es 0,000 en binario.
     [regla] Regla: cae entre 0 y 0,015625. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
         Ancho del hueco: 0,015625
       [regla/abajo] Marca de abajo: 0. El mayor número del formato que no pasa del resultado exacto.
       [regla/exacto] Resultado exacto: 0,0126953125. Lo que daría la cuenta con infinitas cifras. Si no cae en una marca, no se puede guardar.
       [regla/arriba] Marca de arriba: 0,015625. El menor número del formato que no se queda corto.
-      [regla/elegido] Número que se queda: 0. Se redondea al más cercano, y en un empate al par. Lo que se pierde en esta cuenta es la distancia hasta el exacto.
+      [regla/elegido] Número que se queda: 0. Los subnormales están apagados, así que aquí no se redondea a la marca más cercana: el resultado se cambia por 0. Lo que se pierde es la distancia hasta el exacto.
           Se ha movido: −0,0126953125
     [avisos] Avisos: se queda corto, inexacta. El procesador apunta aquí lo que ha pasado y sigue. Se quedan encendidos hasta que el programa los apaga. En C se leen con `fetestexcept`.
-      [avisos/se-queda-corto] Se queda corto: encendido. Un resultado estaba más cerca del cero que el menor número normal y, además, no era exacto.
-      [avisos/inexacta] Inexacta: encendido. Algún resultado se ha tenido que redondear. Es lo normal en casi todas las cuentas.
+      [avisos/se-queda-corto] Se queda corto: encendido. Un resultado, ya redondeado, estaba más cerca del cero que el menor número normal. Como los subnormales están apagados, se ha cambiado por 0.
+      [avisos/inexacta] Inexacta: encendido. Algún resultado se ha tenido que redondear o, por ser demasiado pequeño, se ha cambiado por 0. Lo primero es lo normal en casi todas las cuentas.
   4. Ejecutar `x = x / 2`
      Tras `x = x / 2`, `x` vale 0. Sin redondear nunca sería 0,00634765625, así que lleva 0,00634765625 de menos.
   5. Ejecutar `x = x / 2`
@@ -973,7 +973,7 @@ Historia: Con subnormales
       [programa/linea-3] Línea 3: `d == 0`: pendiente. Pregunta si los dos lados son el mismo número. No mira si están cerca.
           describe → var-d. Lee el número que guarda `d`.
           describe → var-0. Lee el número que guarda `0`.
-    [var-x] Variable x: 1,2 × 10⁻³⁸ = `0x0082 AB1E`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-x] Variable x: 1,2 × 10⁻³⁸ = `0x0082 ab1e`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se escribió: 1,2e-38
         Se guarda exactamente: 1,1999999781067070439 × 10⁻³⁸… (111 cifras)
         Sin redondear nunca: 1,2 × 10⁻³⁸
@@ -986,7 +986,7 @@ Historia: Con subnormales
         [var-x/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-x/fraccion] Fracción: `000 0010 1010 1011 0001 1110`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0000 0101 0101 0110 0011 110 en binario.
         [var-x/fraccion/bit-0] Bit 0: 0. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
-    [var-y] Variable y: 1,18 × 10⁻³⁸ = `0x0080 7D99`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-y] Variable y: 1,18 × 10⁻³⁸ = `0x0080 7d99`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se escribió: 1,18e-38
         Se guarda exactamente: 1,1799999457746310923 × 10⁻³⁸… (112 cifras)
         Sin redondear nunca: 1,18 × 10⁻³⁸
@@ -1009,7 +1009,7 @@ Historia: Con subnormales
       [var-0/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-0/exponente] Exponente: `0000 0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻¹²⁶.
         [var-0/exponente/bit-23] Bit 23: 0. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
-      [var-0/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
+      [var-0/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal, forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
         [var-0/fraccion/bit-0] Bit 0: 0. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [var-d] Variable d: sin valor todavía. Ninguna línea ha guardado nada en ella todavía.
         alimenta → programa/linea-3. La línea `d == 0` la usa.
@@ -1024,7 +1024,7 @@ Historia: Con subnormales
       [camino/exponente] Exponente del resultado: sin calcular. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
       [camino/registro] Registro del resultado: sin calcular. Donde sale el resultado de operar con enteros. Tiene más bits de los que caben al final, y por eso hay que redondear.
           alimenta → regla. Redondearlo es elegir una de las dos marcas entre las que cae.
-        [camino/registro/guarda] Bit de guarda: sin calcular. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de abajo.
+        [camino/registro/guarda] Bit de guarda: sin calcular. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de la que ha salido, que de las dos es la más próxima al cero.
         [camino/registro/redondeo] Bit de redondeo: sin calcular. El segundo bit que no cabe. Con el pegajoso, distingue un empate de lo que pasa de la mitad.
         [camino/registro/pegajoso] Bit pegajoso: sin calcular. Está a 1 si por detrás se ha caído algún 1, por lejos que estuviera. Uno solo basta, porque para redondear da igual cuánto era.
     [regla] Regla: sin calcular. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
@@ -1036,7 +1036,7 @@ Historia: Con subnormales
       [avisos/invalida] Operación inválida: apagado. Se ha pedido una cuenta sin respuesta, como 0/0, y ha salido `NaN`.
       [avisos/entre-cero] División entre cero: apagado. Un número distinto de cero se ha dividido entre cero y ha salido un infinito exacto.
       [avisos/desborda] Desborda por arriba: apagado. Un resultado ha pasado del mayor número del formato.
-      [avisos/se-queda-corto] Se queda corto: apagado. Un resultado estaba más cerca del cero que el menor número normal y, además, no era exacto.
+      [avisos/se-queda-corto] Se queda corto: apagado. Un resultado, ya redondeado, estaba más cerca del cero que el menor número normal y, además, no era exacto.
       [avisos/inexacta] Inexacta: apagado. Algún resultado se ha tenido que redondear. Es lo normal en casi todas las cuentas.
     [formato] Formato: `float`, 32 bits. 1 bit de signo, 8 de exponente y 23 de fracción. Con el 1 que no se guarda, 24 cifras binarias. Se redondea al más cercano, y en un empate al par.
         Mayor número: 3,4 × 10³⁸
@@ -1050,7 +1050,7 @@ Historia: Con subnormales
   3. Operar con los significandos en `d = x - y`
      Se restan los significandos, el menor del mayor, y sale `0,0000 0100 0101 1011 0000 1010 00`.
   4. Dejar un solo 1 delante de la coma en `d = x - y`
-     El exponente no puede bajar de −126, y con él el número no llega a tener un 1 delante de la coma. Queda `0,0000 0100 0101 1011 0000 101 | 000` con exponente −126: es subnormal, y le quedan menos bits de precisión.
+     El exponente no puede bajar de −126, y con él el número no llega a tener un 1 delante de la coma. Queda `0,0000 0100 0101 1011 0000 101 | 000` con exponente −126: de momento es subnormal, y le quedan menos bits de precisión.
   Fotograma 4
       [programa/linea-1] Línea 1: `d = x - y`: a medias. Hace la cuenta exacta, la redondea a un número del formato y guarda ese número.
           describe → var-x. Lee el número que guarda `x`.
@@ -1066,7 +1066,7 @@ Historia: Con subnormales
       [camino/exponente] Exponente del resultado: −126. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
       [camino/registro] Registro del resultado: `0,0000 0100 0101 1011 0000 101 | 000`. Donde sale el resultado de operar con enteros. Tiene más bits de los que caben al final, y por eso hay que redondear.
           alimenta → regla. Redondearlo es elegir una de las dos marcas entre las que cae.
-        [camino/registro/guarda] Bit de guarda: 0. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de abajo.
+        [camino/registro/guarda] Bit de guarda: 0. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de la que ha salido, que de las dos es la más próxima al cero.
         [camino/registro/redondeo] Bit de redondeo: 0. El segundo bit que no cabe. Con el pegajoso, distingue un empate de lo que pasa de la mitad.
         [camino/registro/pegajoso] Bit pegajoso: 0. Está a 1 si por detrás se ha caído algún 1, por lejos que estuviera. Uno solo basta, porque para redondear da igual cuánto era.
     [regla] Regla: cae justo en 2 × 10⁻⁴⁰. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
@@ -1076,7 +1076,7 @@ Historia: Con subnormales
   5. Redondear en `d = x - y`
      Los tres bits de más son 0. El resultado cabe entero y no hay nada que redondear.
   6. Juntar los campos y guardar en `d = x - y`
-     Se juntan los campos. Como no hay un 1 delante, el exponente se escribe con todos los bits a 0. Se guarda `0x0002 2D85`.
+     Se juntan los campos. Como no hay un 1 delante, el exponente se escribe con todos los bits a 0. Se guarda `0x0002 2d85`.
      Tras `d = x - y`, `d` se escribe 2 × 10⁻⁴⁰, igual que sin redondear, pero lo que guarda lleva 3,23 × 10⁻⁴⁶ de más.
   Fotograma 6
     [programa] Programa: en `x == y`. Las líneas se ejecutan de arriba abajo, y cada resultado se redondea antes de usarlo en la siguiente.
@@ -1087,7 +1087,7 @@ Historia: Con subnormales
       [programa/linea-2] Línea 2: `x == y`: es la que toca. Pregunta si los dos lados son el mismo número. No mira si están cerca.
           describe → var-x. Lee el número que guarda `x`.
           describe → var-y. Lee el número que guarda `y`.
-    [var-d] Variable d: 2 × 10⁻⁴⁰ = `0x0002 2D85`. Es un subnormal: está tan cerca del cero que ya no puede llevar un 1 delante, y tiene menos cifras.
+    [var-d] Variable d: 2 × 10⁻⁴⁰ = `0x0002 2d85`. Es un subnormal: está tan cerca del cero que ya no puede llevar un 1 delante, y tiene menos cifras.
         Se guarda exactamente: 2,0000032332075951645 × 10⁻⁴⁰… (110 cifras)
         Sin redondear nunca: 2 × 10⁻⁴⁰
         Error acumulado: 3,23 × 10⁻⁴⁶
@@ -1096,7 +1096,7 @@ Historia: Con subnormales
       [var-d/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-d/exponente] Exponente: `0000 0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻¹²⁶.
         [var-d/exponente/bit-23] Bit 23: 0. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
-      [var-d/fraccion] Fracción: `000 0010 0010 1101 1000 0101`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,0000 0100 0101 1011 0000 101 en binario.
+      [var-d/fraccion] Fracción: `000 0010 0010 1101 1000 0101`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal, forman el significando, que es 0,0000 0100 0101 1011 0000 101 en binario.
         [var-d/fraccion/bit-0] Bit 0: 1. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [camino] Camino de la cuenta: `d = x - y`: terminado. Lo que hace el circuito: separar los campos, alinear, operar con enteros, normalizar, redondear y juntar.
       [camino/registro] Registro del resultado: `0,0000 0100 0101 1011 0000 101`. Donde sale el resultado de operar con enteros. Tiene más bits de los que caben al final, y por eso hay que redondear.
@@ -1129,7 +1129,7 @@ Al lado: Sin subnormales
       [programa/linea-3] Línea 3: `d == 0`: pendiente. Pregunta si los dos lados son el mismo número. No mira si están cerca.
           describe → var-d. Lee el número que guarda `d`.
           describe → var-0. Lee el número que guarda `0`.
-    [var-x] Variable x: 1,2 × 10⁻³⁸ = `0x0082 AB1E`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-x] Variable x: 1,2 × 10⁻³⁸ = `0x0082 ab1e`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se escribió: 1,2e-38
         Se guarda exactamente: 1,1999999781067070439 × 10⁻³⁸… (111 cifras)
         Sin redondear nunca: 1,2 × 10⁻³⁸
@@ -1142,7 +1142,7 @@ Al lado: Sin subnormales
         [var-x/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-x/fraccion] Fracción: `000 0010 1010 1011 0001 1110`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0000 0101 0101 0110 0011 110 en binario.
         [var-x/fraccion/bit-0] Bit 0: 0. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
-    [var-y] Variable y: 1,18 × 10⁻³⁸ = `0x0080 7D99`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-y] Variable y: 1,18 × 10⁻³⁸ = `0x0080 7d99`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se escribió: 1,18e-38
         Se guarda exactamente: 1,1799999457746310923 × 10⁻³⁸… (112 cifras)
         Sin redondear nunca: 1,18 × 10⁻³⁸
@@ -1165,7 +1165,7 @@ Al lado: Sin subnormales
       [var-0/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-0/exponente] Exponente: `0000 0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻¹²⁶.
         [var-0/exponente/bit-23] Bit 23: 0. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
-      [var-0/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
+      [var-0/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal, forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
         [var-0/fraccion/bit-0] Bit 0: 0. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [var-d] Variable d: sin valor todavía. Ninguna línea ha guardado nada en ella todavía.
         alimenta → programa/linea-3. La línea `d == 0` la usa.
@@ -1180,7 +1180,7 @@ Al lado: Sin subnormales
       [camino/exponente] Exponente del resultado: sin calcular. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
       [camino/registro] Registro del resultado: sin calcular. Donde sale el resultado de operar con enteros. Tiene más bits de los que caben al final, y por eso hay que redondear.
           alimenta → regla. Redondearlo es elegir una de las dos marcas entre las que cae.
-        [camino/registro/guarda] Bit de guarda: sin calcular. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de abajo.
+        [camino/registro/guarda] Bit de guarda: sin calcular. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de la que ha salido, que de las dos es la más próxima al cero.
         [camino/registro/redondeo] Bit de redondeo: sin calcular. El segundo bit que no cabe. Con el pegajoso, distingue un empate de lo que pasa de la mitad.
         [camino/registro/pegajoso] Bit pegajoso: sin calcular. Está a 1 si por detrás se ha caído algún 1, por lejos que estuviera. Uno solo basta, porque para redondear da igual cuánto era.
     [regla] Regla: sin calcular. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
@@ -1192,8 +1192,8 @@ Al lado: Sin subnormales
       [avisos/invalida] Operación inválida: apagado. Se ha pedido una cuenta sin respuesta, como 0/0, y ha salido `NaN`.
       [avisos/entre-cero] División entre cero: apagado. Un número distinto de cero se ha dividido entre cero y ha salido un infinito exacto.
       [avisos/desborda] Desborda por arriba: apagado. Un resultado ha pasado del mayor número del formato.
-      [avisos/se-queda-corto] Se queda corto: apagado. Un resultado estaba más cerca del cero que el menor número normal y, además, no era exacto.
-      [avisos/inexacta] Inexacta: apagado. Algún resultado se ha tenido que redondear. Es lo normal en casi todas las cuentas.
+      [avisos/se-queda-corto] Se queda corto: apagado. Un resultado, ya redondeado, estaba más cerca del cero que el menor número normal. Como los subnormales están apagados, se ha cambiado por 0.
+      [avisos/inexacta] Inexacta: apagado. Algún resultado se ha tenido que redondear o, por ser demasiado pequeño, se ha cambiado por 0. Lo primero es lo normal en casi todas las cuentas.
     [formato] Formato: `float`, 32 bits. 1 bit de signo, 8 de exponente y 23 de fracción. Con el 1 que no se guarda, 24 cifras binarias. Se redondea al más cercano, y en un empate al par, con los subnormales apagados.
         Mayor número: 3,4 × 10³⁸
         Menor normal: 1,18 × 10⁻³⁸
@@ -1222,7 +1222,7 @@ Al lado: Sin subnormales
       [camino/exponente] Exponente del resultado: −132. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
       [camino/registro] Registro del resultado: `1,0001 0110 1100 0010 1000 000 | 000`. Donde sale el resultado de operar con enteros. Tiene más bits de los que caben al final, y por eso hay que redondear.
           alimenta → regla. Redondearlo es elegir una de las dos marcas entre las que cae.
-        [camino/registro/guarda] Bit de guarda: 0. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de abajo.
+        [camino/registro/guarda] Bit de guarda: 0. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de la que ha salido, que de las dos es la más próxima al cero.
         [camino/registro/redondeo] Bit de redondeo: 0. El segundo bit que no cabe. Con el pegajoso, distingue un empate de lo que pasa de la mitad.
         [camino/registro/pegajoso] Bit pegajoso: 0. Está a 1 si por detrás se ha caído algún 1, por lejos que estuviera. Uno solo basta, porque para redondear da igual cuánto era.
     [regla] Regla: cae entre 0 y 1,1754944 × 10⁻³⁸. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
@@ -1253,16 +1253,16 @@ Al lado: Sin subnormales
       [var-d/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-d/exponente] Exponente: `0000 0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻¹²⁶.
         [var-d/exponente/bit-23] Bit 23: 0. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
-      [var-d/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
+      [var-d/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal, forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
         [var-d/fraccion/bit-0] Bit 0: 0. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [camino] Camino de la cuenta: `d = x - y`: terminado. Lo que hace el circuito: separar los campos, alinear, operar con enteros, normalizar, redondear y juntar.
       [camino/registro] Registro del resultado: `1,0001 0110 1100 0010 1000 000`. Donde sale el resultado de operar con enteros. Tiene más bits de los que caben al final, y por eso hay que redondear.
           alimenta → regla. Redondearlo es elegir una de las dos marcas entre las que cae.
-      [regla/elegido] Número que se queda: 0. Se redondea al más cercano, y en un empate al par. Lo que se pierde en esta cuenta es la distancia hasta el exacto.
+      [regla/elegido] Número que se queda: 0. Los subnormales están apagados, así que aquí no se redondea a la marca más cercana: el resultado se cambia por 0. Lo que se pierde es la distancia hasta el exacto.
           Se ha movido: −2 × 10⁻⁴⁰
     [avisos] Avisos: se queda corto, inexacta. El procesador apunta aquí lo que ha pasado y sigue. Se quedan encendidos hasta que el programa los apaga. En C se leen con `fetestexcept`.
-      [avisos/se-queda-corto] Se queda corto: encendido. Un resultado estaba más cerca del cero que el menor número normal y, además, no era exacto.
-      [avisos/inexacta] Inexacta: encendido. Algún resultado se ha tenido que redondear. Es lo normal en casi todas las cuentas.
+      [avisos/se-queda-corto] Se queda corto: encendido. Un resultado, ya redondeado, estaba más cerca del cero que el menor número normal. Como los subnormales están apagados, se ha cambiado por 0.
+      [avisos/inexacta] Inexacta: encendido. Algún resultado se ha tenido que redondear o, por ser demasiado pequeño, se ha cambiado por 0. Lo primero es lo normal en casi todas las cuentas.
   7. Comparar con `x == y`
      `x == y` es falso y vale 0: a un lado hay 1,2 × 10⁻³⁸ y al otro, 1,18 × 10⁻³⁸.
   8. Comparar con `d == 0`
@@ -1284,7 +1284,7 @@ Dos divisiones entre cero: 0/0 y, al lado, 1/−0. El programa sigue adelante co
   ( ) Un `NaN` con 0/0 y un infinito con 1/−0
   (sí) Un `NaN` con 0/0 y un número corriente con 1/−0
   ( ) Nada, porque el programa se para en la división
-0/0 no tiene respuesta y da `NaN`, que pasa por la suma y por la división y llega al final. Al compararlo consigo mismo contesta que no es igual. 1/−0 da −∞, y sumarle 1 lo deja como estaba. Pero 1 entre −∞ es −0, un número con el que se puede seguir calculando. En ninguna de las dos se para el programa. Eso pasa al dividir enteros.
+0/0 no tiene respuesta y da `NaN`, que pasa por la suma y por la división y llega al final. Al compararlo consigo mismo contesta que no es igual. 1/−0 da −∞, y sumarle 1 lo deja como estaba. Pero 1 entre −∞ es −0, un número con el que se puede seguir calculando. En ninguna de las dos se para el programa. Eso pasa, en x86-64, al dividir enteros.
 
 Historia: 0 / 0
   Fotograma 0
@@ -1313,7 +1313,7 @@ Historia: 0 / 0
       [var-a/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-a/exponente] Exponente: `0000 0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻¹²⁶.
         [var-a/exponente/bit-23] Bit 23: 0. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
-      [var-a/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
+      [var-a/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal, forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
         [var-a/fraccion/bit-0] Bit 0: 0. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
     [var-b] Variable b: 0 = `0x0000 0000`. Es un cero. Tiene signo, pero 0 y −0 son iguales al compararlos.
         Se escribió: 0
@@ -1325,9 +1325,9 @@ Historia: 0 / 0
       [var-b/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-b/exponente] Exponente: `0000 0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻¹²⁶.
         [var-b/exponente/bit-23] Bit 23: 0. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
-      [var-b/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
+      [var-b/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal, forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
         [var-b/fraccion/bit-0] Bit 0: 0. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
-    [var-1] Variable 1: 1 = `0x3F80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-1] Variable 1: 1 = `0x3f80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se escribió: 1
         Se guarda exactamente: 1
         Sin redondear nunca: 1
@@ -1367,7 +1367,7 @@ Historia: 0 / 0
       [camino/exponente] Exponente del resultado: sin calcular. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
       [camino/registro] Registro del resultado: sin calcular. Donde sale el resultado de operar con enteros. Tiene más bits de los que caben al final, y por eso hay que redondear.
           alimenta → regla. Redondearlo es elegir una de las dos marcas entre las que cae.
-        [camino/registro/guarda] Bit de guarda: sin calcular. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de abajo.
+        [camino/registro/guarda] Bit de guarda: sin calcular. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de la que ha salido, que de las dos es la más próxima al cero.
         [camino/registro/redondeo] Bit de redondeo: sin calcular. El segundo bit que no cabe. Con el pegajoso, distingue un empate de lo que pasa de la mitad.
         [camino/registro/pegajoso] Bit pegajoso: sin calcular. Está a 1 si por detrás se ha caído algún 1, por lejos que estuviera. Uno solo basta, porque para redondear da igual cuánto era.
     [regla] Regla: sin calcular. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
@@ -1379,7 +1379,7 @@ Historia: 0 / 0
       [avisos/invalida] Operación inválida: apagado. Se ha pedido una cuenta sin respuesta, como 0/0, y ha salido `NaN`.
       [avisos/entre-cero] División entre cero: apagado. Un número distinto de cero se ha dividido entre cero y ha salido un infinito exacto.
       [avisos/desborda] Desborda por arriba: apagado. Un resultado ha pasado del mayor número del formato.
-      [avisos/se-queda-corto] Se queda corto: apagado. Un resultado estaba más cerca del cero que el menor número normal y, además, no era exacto.
+      [avisos/se-queda-corto] Se queda corto: apagado. Un resultado, ya redondeado, estaba más cerca del cero que el menor número normal y, además, no era exacto.
       [avisos/inexacta] Inexacta: apagado. Algún resultado se ha tenido que redondear. Es lo normal en casi todas las cuentas.
     [formato] Formato: `float`, 32 bits. 1 bit de signo, 8 de exponente y 23 de fracción. Con el 1 que no se guarda, 24 cifras binarias. Se redondea al más cercano, y en un empate al par.
         Mayor número: 3,4 × 10³⁸
@@ -1414,7 +1414,7 @@ Historia: 0 / 0
           describe → var-r. Lee el número que guarda `r`.
           describe → var-1. Lee el número que guarda `1`.
           alimenta → var-s. Guarda en `s` el resultado.
-    [var-r] Variable r: `NaN` = `0xFFC0 0000`. No es un número. Sale de una cuenta sin respuesta y contagia a todo lo que lo use.
+    [var-r] Variable r: `NaN` = `0xffc0 0000`. No es un número. Sale de una cuenta sin respuesta y contagia a todo lo que lo use.
         alimenta → programa/linea-2. La línea `s = r + 1` la usa.
       [var-r/signo] Signo: `1`, negativo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-r/exponente] Exponente: `1111 1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
@@ -1466,7 +1466,7 @@ Al lado: 1 / −0
           alimenta → var-t. Guarda en `t` el resultado.
       [programa/linea-4] Línea 4: `t == t`: pendiente. Pregunta si los dos lados son el mismo número. No mira si están cerca.
           describe → var-t. Lee el número que guarda `t`.
-    [var-a] Variable a: 1 = `0x3F80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-a] Variable a: 1 = `0x3f80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se escribió: 1
         Se guarda exactamente: 1
         Sin redondear nunca: 1
@@ -1488,9 +1488,9 @@ Al lado: 1 / −0
       [var-b/signo] Signo: `1`, negativo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-b/exponente] Exponente: `0000 0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻¹²⁶.
         [var-b/exponente/bit-23] Bit 23: 0. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
-      [var-b/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
+      [var-b/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal, forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
         [var-b/fraccion/bit-0] Bit 0: 0. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
-    [var-1] Variable 1: 1 = `0x3F80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-1] Variable 1: 1 = `0x3f80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se escribió: 1
         Se guarda exactamente: 1
         Sin redondear nunca: 1
@@ -1530,7 +1530,7 @@ Al lado: 1 / −0
       [camino/exponente] Exponente del resultado: sin calcular. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
       [camino/registro] Registro del resultado: sin calcular. Donde sale el resultado de operar con enteros. Tiene más bits de los que caben al final, y por eso hay que redondear.
           alimenta → regla. Redondearlo es elegir una de las dos marcas entre las que cae.
-        [camino/registro/guarda] Bit de guarda: sin calcular. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de abajo.
+        [camino/registro/guarda] Bit de guarda: sin calcular. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de la que ha salido, que de las dos es la más próxima al cero.
         [camino/registro/redondeo] Bit de redondeo: sin calcular. El segundo bit que no cabe. Con el pegajoso, distingue un empate de lo que pasa de la mitad.
         [camino/registro/pegajoso] Bit pegajoso: sin calcular. Está a 1 si por detrás se ha caído algún 1, por lejos que estuviera. Uno solo basta, porque para redondear da igual cuánto era.
     [regla] Regla: sin calcular. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
@@ -1542,7 +1542,7 @@ Al lado: 1 / −0
       [avisos/invalida] Operación inválida: apagado. Se ha pedido una cuenta sin respuesta, como 0/0, y ha salido `NaN`.
       [avisos/entre-cero] División entre cero: apagado. Un número distinto de cero se ha dividido entre cero y ha salido un infinito exacto.
       [avisos/desborda] Desborda por arriba: apagado. Un resultado ha pasado del mayor número del formato.
-      [avisos/se-queda-corto] Se queda corto: apagado. Un resultado estaba más cerca del cero que el menor número normal y, además, no era exacto.
+      [avisos/se-queda-corto] Se queda corto: apagado. Un resultado, ya redondeado, estaba más cerca del cero que el menor número normal y, además, no era exacto.
       [avisos/inexacta] Inexacta: apagado. Algún resultado se ha tenido que redondear. Es lo normal en casi todas las cuentas.
     [formato] Formato: `float`, 32 bits. 1 bit de signo, 8 de exponente y 23 de fracción. Con el 1 que no se guarda, 24 cifras binarias. Se redondea al más cercano, y en un empate al par.
         Mayor número: 3,4 × 10³⁸
@@ -1577,7 +1577,7 @@ Al lado: 1 / −0
           describe → var-r. Lee el número que guarda `r`.
           describe → var-1. Lee el número que guarda `1`.
           alimenta → var-s. Guarda en `s` el resultado.
-    [var-r] Variable r: −∞ = `0xFF80 0000`. Es un infinito: el resultado pasó del mayor número, o se dividió entre cero.
+    [var-r] Variable r: −∞ = `0xff80 0000`. Es un infinito: el resultado pasó del mayor número, se dividió entre cero o se escribió así.
         alimenta → programa/linea-2. La línea `s = r + 1` la usa.
       [var-r/signo] Signo: `1`, negativo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-r/exponente] Exponente: `1111 1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
@@ -1633,7 +1633,7 @@ Historia: Restar al final
           describe → var-t. Lee el número que guarda `t`.
           describe → var-1. Lee el número que guarda `1`.
           alimenta → var-r. Guarda en `r` el resultado.
-    [var-1] Variable 1: 1 = `0x3FF0 0000 0000 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-1] Variable 1: 1 = `0x3ff0 0000 0000 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se escribió: 1
         Se guarda exactamente: 1
         Sin redondear nunca: 1
@@ -1648,7 +1648,7 @@ Historia: Restar al final
         [var-1/fraccion/bit-0] Bit 0: 0. Pesa 2⁻⁵² en el significando, donde el 1 de delante pesa 1.
         [var-1/fraccion/bit-23] Bit 23: 0. Pesa 2⁻²⁹ en el significando, donde el 1 de delante pesa 1.
         [var-1/fraccion/bit-31] Bit 31: 0. Pesa 2⁻²¹ en el significando, donde el 1 de delante pesa 1.
-    [var-x] Variable x: 10⁻¹⁵ = `0x3CD2 03AF 9EE7 5616`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-x] Variable x: 10⁻¹⁵ = `0x3cd2 03af 9ee7 5616`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se escribió: 1e-15
         Se guarda exactamente: 1,0000000000000000777 × 10⁻¹⁵… (87 cifras)
         Sin redondear nunca: 10⁻¹⁵
@@ -1685,7 +1685,7 @@ Historia: Restar al final
       [camino/exponente] Exponente del resultado: sin calcular. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
       [camino/registro] Registro del resultado: sin calcular. Donde sale el resultado de operar con enteros. Tiene más bits de los que caben al final, y por eso hay que redondear.
           alimenta → regla. Redondearlo es elegir una de las dos marcas entre las que cae.
-        [camino/registro/guarda] Bit de guarda: sin calcular. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de abajo.
+        [camino/registro/guarda] Bit de guarda: sin calcular. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de la que ha salido, que de las dos es la más próxima al cero.
         [camino/registro/redondeo] Bit de redondeo: sin calcular. El segundo bit que no cabe. Con el pegajoso, distingue un empate de lo que pasa de la mitad.
         [camino/registro/pegajoso] Bit pegajoso: sin calcular. Está a 1 si por detrás se ha caído algún 1, por lejos que estuviera. Uno solo basta, porque para redondear da igual cuánto era.
     [regla] Regla: sin calcular. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
@@ -1697,7 +1697,7 @@ Historia: Restar al final
       [avisos/invalida] Operación inválida: apagado. Se ha pedido una cuenta sin respuesta, como 0/0, y ha salido `NaN`.
       [avisos/entre-cero] División entre cero: apagado. Un número distinto de cero se ha dividido entre cero y ha salido un infinito exacto.
       [avisos/desborda] Desborda por arriba: apagado. Un resultado ha pasado del mayor número del formato.
-      [avisos/se-queda-corto] Se queda corto: apagado. Un resultado estaba más cerca del cero que el menor número normal y, además, no era exacto.
+      [avisos/se-queda-corto] Se queda corto: apagado. Un resultado, ya redondeado, estaba más cerca del cero que el menor número normal y, además, no era exacto.
       [avisos/inexacta] Inexacta: apagado. Algún resultado se ha tenido que redondear. Es lo normal en casi todas las cuentas.
     [formato] Formato: `double`, 64 bits. 1 bit de signo, 11 de exponente y 52 de fracción. Con el 1 que no se guarda, 53 cifras binarias. Se redondea al más cercano, y en un empate al par.
         Mayor número: 1,8 × 10³⁰⁸
@@ -1729,7 +1729,7 @@ Historia: Restar al final
       [camino/exponente] Exponente del resultado: 0. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
       [camino/registro] Registro del resultado: `1,0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0101`. Donde sale el resultado de operar con enteros. Tiene más bits de los que caben al final, y por eso hay que redondear.
           alimenta → regla. Redondearlo es elegir una de las dos marcas entre las que cae.
-        [camino/registro/guarda] Bit de guarda: 1. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de abajo.
+        [camino/registro/guarda] Bit de guarda: 1. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de la que ha salido, que de las dos es la más próxima al cero.
         [camino/registro/redondeo] Bit de redondeo: 0. El segundo bit que no cabe. Con el pegajoso, distingue un empate de lo que pasa de la mitad.
         [camino/registro/pegajoso] Bit pegajoso: 1. Está a 1 si por detrás se ha caído algún 1, por lejos que estuviera. Uno solo basta, porque para redondear da igual cuánto era.
     [regla] Regla: cae entre 1,0000000000000009 y 1,000000000000001. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
@@ -1738,7 +1738,7 @@ Historia: Restar al final
       [regla/exacto] Resultado exacto: 1,000000000000001… (102 cifras). Lo que daría la cuenta con infinitas cifras. Si no cae en una marca, no se puede guardar.
       [regla/arriba] Marca de arriba: 1,000000000000001. El menor número del formato que no se queda corto.
   6. Juntar los campos y guardar en `t = 1 + x`
-     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x3FF0 0000 0000 0005`.
+     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x3ff0 0000 0000 0005`.
      Tras `t = 1 + x`, `t` se escribe 1,000000000000001, igual que sin redondear, pero lo que guarda lleva 1,1 × 10⁻¹⁶ de más.
   Fotograma 6
     [programa] Programa: en `r = t - 1`. Las líneas se ejecutan de arriba abajo, y cada resultado se redondea antes de usarlo en la siguiente.
@@ -1750,7 +1750,7 @@ Historia: Restar al final
           describe → var-t. Lee el número que guarda `t`.
           describe → var-1. Lee el número que guarda `1`.
           alimenta → var-r. Guarda en `r` el resultado.
-    [var-t] Variable t: 1,000000000000001 = `0x3FF0 0000 0000 0005`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-t] Variable t: 1,000000000000001 = `0x3ff0 0000 0000 0005`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se guarda exactamente: 1,0000000000000011102230246251565404236316680908203125
         Sin redondear nunca: 1
         Error acumulado: 1,1 × 10⁻¹⁶
@@ -1779,7 +1779,7 @@ Historia: Restar al final
   11. Redondear en `r = t - 1`
      Los tres bits de más son 0. El resultado cabe entero y no hay nada que redondear.
   12. Juntar los campos y guardar en `r = t - 1`
-     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x3CD4 0000 0000 0000`.
+     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x3cd4 0000 0000 0000`.
      Tras `r = t - 1`, `r` vale 1,1102230246251565 × 10⁻¹⁵. Sin redondear nunca sería 10⁻¹⁵, así que lleva 1,1 × 10⁻¹⁶ de más.
   Fotograma 12
     [programa] Programa: terminado. Las líneas se ejecutan de arriba abajo, y cada resultado se redondea antes de usarlo en la siguiente.
@@ -1787,7 +1787,7 @@ Historia: Restar al final
           describe → var-t. Lee el número que guarda `t`.
           describe → var-1. Lee el número que guarda `1`.
           alimenta → var-r. Guarda en `r` el resultado.
-    [var-r] Variable r: 1,1102230246251565 × 10⁻¹⁵ = `0x3CD4 0000 0000 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-r] Variable r: 1,1102230246251565 × 10⁻¹⁵ = `0x3cd4 0000 0000 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se guarda exactamente: 0,0000000000000011102230246251565404236316680908203125
         Sin redondear nunca: 10⁻¹⁵
         Error acumulado: 1,1 × 10⁻¹⁶
@@ -1809,7 +1809,7 @@ Historia: Restar al final
       [camino/exponente] Exponente del resultado: −50. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
       [camino/registro] Registro del resultado: `1,0100 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000`. Donde sale el resultado de operar con enteros. Tiene más bits de los que caben al final, y por eso hay que redondear.
           alimenta → regla. Redondearlo es elegir una de las dos marcas entre las que cae.
-        [camino/registro/guarda] Bit de guarda: 0. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de abajo.
+        [camino/registro/guarda] Bit de guarda: 0. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de la que ha salido, que de las dos es la más próxima al cero.
         [camino/registro/pegajoso] Bit pegajoso: 0. Está a 1 si por detrás se ha caído algún 1, por lejos que estuviera. Uno solo basta, porque para redondear da igual cuánto era.
     [regla] Regla: cae justo en 1,1102230246251565 × 10⁻¹⁵. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
       [regla/abajo] Marca de abajo: 1,1102230246251565 × 10⁻¹⁵. El mayor número del formato que no pasa del resultado exacto.
@@ -1828,7 +1828,7 @@ Al lado: Restar antes
           describe → var-x. Lee el número que guarda `x`.
           describe → var-t. Lee el número que guarda `t`.
           alimenta → var-r. Guarda en `r` el resultado.
-    [var-1] Variable 1: 1 = `0x3FF0 0000 0000 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-1] Variable 1: 1 = `0x3ff0 0000 0000 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se escribió: 1
         Se guarda exactamente: 1
         Sin redondear nunca: 1
@@ -1842,7 +1842,7 @@ Al lado: Restar antes
         [var-1/fraccion/bit-0] Bit 0: 0. Pesa 2⁻⁵² en el significando, donde el 1 de delante pesa 1.
         [var-1/fraccion/bit-23] Bit 23: 0. Pesa 2⁻²⁹ en el significando, donde el 1 de delante pesa 1.
         [var-1/fraccion/bit-31] Bit 31: 0. Pesa 2⁻²¹ en el significando, donde el 1 de delante pesa 1.
-    [var-x] Variable x: 10⁻¹⁵ = `0x3CD2 03AF 9EE7 5616`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-x] Variable x: 10⁻¹⁵ = `0x3cd2 03af 9ee7 5616`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se escribió: 1e-15
         Se guarda exactamente: 1,0000000000000000777 × 10⁻¹⁵… (87 cifras)
         Sin redondear nunca: 10⁻¹⁵
@@ -1879,7 +1879,7 @@ Al lado: Restar antes
       [camino/exponente] Exponente del resultado: sin calcular. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
       [camino/registro] Registro del resultado: sin calcular. Donde sale el resultado de operar con enteros. Tiene más bits de los que caben al final, y por eso hay que redondear.
           alimenta → regla. Redondearlo es elegir una de las dos marcas entre las que cae.
-        [camino/registro/guarda] Bit de guarda: sin calcular. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de abajo.
+        [camino/registro/guarda] Bit de guarda: sin calcular. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de la que ha salido, que de las dos es la más próxima al cero.
         [camino/registro/redondeo] Bit de redondeo: sin calcular. El segundo bit que no cabe. Con el pegajoso, distingue un empate de lo que pasa de la mitad.
         [camino/registro/pegajoso] Bit pegajoso: sin calcular. Está a 1 si por detrás se ha caído algún 1, por lejos que estuviera. Uno solo basta, porque para redondear da igual cuánto era.
     [regla] Regla: sin calcular. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
@@ -1891,7 +1891,7 @@ Al lado: Restar antes
       [avisos/invalida] Operación inválida: apagado. Se ha pedido una cuenta sin respuesta, como 0/0, y ha salido `NaN`.
       [avisos/entre-cero] División entre cero: apagado. Un número distinto de cero se ha dividido entre cero y ha salido un infinito exacto.
       [avisos/desborda] Desborda por arriba: apagado. Un resultado ha pasado del mayor número del formato.
-      [avisos/se-queda-corto] Se queda corto: apagado. Un resultado estaba más cerca del cero que el menor número normal y, además, no era exacto.
+      [avisos/se-queda-corto] Se queda corto: apagado. Un resultado, ya redondeado, estaba más cerca del cero que el menor número normal y, además, no era exacto.
       [avisos/inexacta] Inexacta: apagado. Algún resultado se ha tenido que redondear. Es lo normal en casi todas las cuentas.
     [formato] Formato: `double`, 64 bits. 1 bit de signo, 11 de exponente y 52 de fracción. Con el 1 que no se guarda, 53 cifras binarias. Se redondea al más cercano, y en un empate al par.
         Mayor número: 1,8 × 10³⁰⁸
@@ -1927,7 +1927,7 @@ Al lado: Restar antes
       [var-t/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-t/exponente] Exponente: `000 0000 0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻¹⁰²².
         [var-t/exponente/bit-52] Bit 52: 0. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
-      [var-t/fraccion] Fracción: `0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 en binario.
+      [var-t/fraccion] Fracción: `0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal, forman el significando, que es 0,0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 en binario.
         [var-t/fraccion/bit-0] Bit 0: 0. Pesa 2⁻⁵² en el significando, donde el 1 de delante pesa 1.
         [var-t/fraccion/bit-23] Bit 23: 0. Pesa 2⁻²⁹ en el significando, donde el 1 de delante pesa 1.
         [var-t/fraccion/bit-31] Bit 31: 0. Pesa 2⁻²¹ en el significando, donde el 1 de delante pesa 1.
@@ -1948,7 +1948,7 @@ Al lado: Restar antes
           describe → var-x. Lee el número que guarda `x`.
           describe → var-t. Lee el número que guarda `t`.
           alimenta → var-r. Guarda en `r` el resultado.
-    [var-r] Variable r: 10⁻¹⁵ = `0x3CD2 03AF 9EE7 5616`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-r] Variable r: 10⁻¹⁵ = `0x3cd2 03af 9ee7 5616`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se guarda exactamente: 1,0000000000000000777 × 10⁻¹⁵… (87 cifras)
         Sin redondear nunca: 10⁻¹⁵
         Error acumulado: 7,77 × 10⁻³²
@@ -2012,7 +2012,7 @@ Historia: En dos órdenes
           describe → var-z. Lee el número que guarda `z`.
           describe → var-g. Lee el número que guarda `g`.
           alimenta → var-z. Guarda en `z` el resultado.
-    [var-g] Variable g: 16 777 216 = `0x4B80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-g] Variable g: 16 777 216 = `0x4b80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se escribió: 16777216
         Se guarda exactamente: 16 777 216
         Sin redondear nunca: 16 777 216
@@ -2023,7 +2023,7 @@ Historia: En dos órdenes
       [var-g/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-g/exponente] Exponente: `1001 0111`. Pone 151. Se le quitan 127 y queda 24: el número se multiplica por 2²⁴.
       [var-g/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0000 0000 0000 0000 0000 000 en binario.
-    [var-u] Variable u: 1 = `0x3F80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-u] Variable u: 1 = `0x3f80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se escribió: 1
         Se guarda exactamente: 1
         Sin redondear nunca: 1
@@ -2062,7 +2062,7 @@ Historia: En dos órdenes
       [avisos/invalida] Operación inválida: apagado. Se ha pedido una cuenta sin respuesta, como 0/0, y ha salido `NaN`.
       [avisos/entre-cero] División entre cero: apagado. Un número distinto de cero se ha dividido entre cero y ha salido un infinito exacto.
       [avisos/desborda] Desborda por arriba: apagado. Un resultado ha pasado del mayor número del formato.
-      [avisos/se-queda-corto] Se queda corto: apagado. Un resultado estaba más cerca del cero que el menor número normal y, además, no era exacto.
+      [avisos/se-queda-corto] Se queda corto: apagado. Un resultado, ya redondeado, estaba más cerca del cero que el menor número normal y, además, no era exacto.
       [avisos/inexacta] Inexacta: apagado. Algún resultado se ha tenido que redondear. Es lo normal en casi todas las cuentas.
     [formato] Formato: `float`, 32 bits. 1 bit de signo, 8 de exponente y 23 de fracción. Con el 1 que no se guarda, 24 cifras binarias. Se redondea al más cercano, y en un empate al par.
         Mayor número: 3,4 × 10³⁸
@@ -2098,7 +2098,7 @@ Historia: En dos órdenes
       [programa/linea-5] Línea 5: `z = u + u`: es la que toca. Hace la cuenta exacta, la redondea a un número del formato y guarda ese número.
           describe → var-u. Lee el número que guarda `u`.
           alimenta → var-z. Guarda en `z` el resultado.
-    [var-s] Variable s: 16 777 216 = `0x4B80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-s] Variable s: 16 777 216 = `0x4b80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se guarda exactamente: 16 777 216
         Sin redondear nunca: 16 777 220
         Error acumulado: −4
@@ -2143,7 +2143,7 @@ Historia: En dos órdenes
           describe → var-z. Lee el número que guarda `z`.
           describe → var-g. Lee el número que guarda `g`.
           alimenta → var-z. Guarda en `z` el resultado.
-    [var-z] Variable z: 16 777 220 = `0x4B80 0002`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-z] Variable z: 16 777 220 = `0x4b80 0002`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se guarda exactamente: 16 777 220
         Sin redondear nunca: 16 777 220
         Error acumulado: 0
@@ -2246,7 +2246,7 @@ Al lado: Con la corrección de Kahan
       [programa/linea-22] Línea 22: `s = t`: pendiente. Copia los bits. Aquí no se redondea nada.
           describe → var-t. Lee el número que guarda `t`.
           alimenta → var-s. Guarda en `s` el resultado.
-    [var-g] Variable g: 16 777 216 = `0x4B80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-g] Variable g: 16 777 216 = `0x4b80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se escribió: 16777216
         Se guarda exactamente: 16 777 216
         Sin redondear nunca: 16 777 216
@@ -2255,7 +2255,7 @@ Al lado: Con la corrección de Kahan
       [var-g/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-g/exponente] Exponente: `1001 0111`. Pone 151. Se le quitan 127 y queda 24: el número se multiplica por 2²⁴.
       [var-g/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0000 0000 0000 0000 0000 000 en binario.
-    [var-u] Variable u: 1 = `0x3F80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-u] Variable u: 1 = `0x3f80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se escribió: 1
         Se guarda exactamente: 1
         Sin redondear nunca: 1
@@ -2276,7 +2276,7 @@ Al lado: Con la corrección de Kahan
         Hasta el siguiente número: 1,4 × 10⁻⁴⁵
       [var-0/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-0/exponente] Exponente: `0000 0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻¹²⁶.
-      [var-0/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
+      [var-0/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal, forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
     [var-s] Variable s: sin valor todavía. Ninguna línea ha guardado nada en ella todavía.
         alimenta → programa/linea-4. La línea `t = s + y` la usa.
         alimenta → programa/linea-5. La línea `d = t - s` la usa.
@@ -2334,7 +2334,7 @@ Al lado: Con la corrección de Kahan
       [avisos/invalida] Operación inválida: apagado. Se ha pedido una cuenta sin respuesta, como 0/0, y ha salido `NaN`.
       [avisos/entre-cero] División entre cero: apagado. Un número distinto de cero se ha dividido entre cero y ha salido un infinito exacto.
       [avisos/desborda] Desborda por arriba: apagado. Un resultado ha pasado del mayor número del formato.
-      [avisos/se-queda-corto] Se queda corto: apagado. Un resultado estaba más cerca del cero que el menor número normal y, además, no era exacto.
+      [avisos/se-queda-corto] Se queda corto: apagado. Un resultado, ya redondeado, estaba más cerca del cero que el menor número normal y, además, no era exacto.
       [avisos/inexacta] Inexacta: apagado. Algún resultado se ha tenido que redondear. Es lo normal en casi todas las cuentas.
     [formato] Formato: `float`, 32 bits. 1 bit de signo, 8 de exponente y 23 de fracción. Con el 1 que no se guarda, 24 cifras binarias. Se redondea al más cercano, y en un empate al par.
         Mayor número: 3,4 × 10³⁸
@@ -2369,7 +2369,7 @@ Al lado: Con la corrección de Kahan
           describe → var-t. Lee el número que guarda `t`.
           describe → var-s. Lee el número que guarda `s`.
           alimenta → var-d. Guarda en `d` el resultado.
-    [var-s] Variable s: 16 777 216 = `0x4B80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-s] Variable s: 16 777 216 = `0x4b80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se guarda exactamente: 16 777 216
         Sin redondear nunca: 16 777 216
         Error acumulado: 0
@@ -2396,8 +2396,8 @@ Al lado: Con la corrección de Kahan
         alimenta → programa/linea-18. La línea `y = u - c` la usa.
       [var-c/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-c/exponente] Exponente: `0000 0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻¹²⁶.
-      [var-c/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
-    [var-y] Variable y: 1 = `0x3F80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+      [var-c/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal, forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
+    [var-y] Variable y: 1 = `0x3f80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se guarda exactamente: 1
         Sin redondear nunca: 1
         Error acumulado: 0
@@ -2413,7 +2413,7 @@ Al lado: Con la corrección de Kahan
       [var-y/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-y/exponente] Exponente: `0111 1111`. Pone 127. Se le quitan 127 y queda 0: el número se multiplica por 2⁰.
       [var-y/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0000 0000 0000 0000 0000 000 en binario.
-    [var-t] Variable t: 16 777 216 = `0x4B80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-t] Variable t: 16 777 216 = `0x4b80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se guarda exactamente: 16 777 216
         Sin redondear nunca: 16 777 217
         Error acumulado: −1
@@ -2463,7 +2463,7 @@ Al lado: Con la corrección de Kahan
           describe → var-s. Lee el número que guarda `s`.
           describe → var-y. Lee el número que guarda `y`.
           alimenta → var-t. Guarda en `t` el resultado.
-    [var-s] Variable s: 16 777 216 = `0x4B80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-s] Variable s: 16 777 216 = `0x4b80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se guarda exactamente: 16 777 216
         Sin redondear nunca: 16 777 217
         Error acumulado: −1
@@ -2476,7 +2476,7 @@ Al lado: Con la corrección de Kahan
         alimenta → programa/linea-15. La línea `d = t - s` la usa.
         alimenta → programa/linea-19. La línea `t = s + y` la usa.
         alimenta → programa/linea-20. La línea `d = t - s` la usa.
-    [var-c] Variable c: −1 = `0xBF80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-c] Variable c: −1 = `0xbf80 0000`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se guarda exactamente: −1
         Sin redondear nunca: 0
         Error acumulado: −1
@@ -2513,7 +2513,7 @@ Al lado: Con la corrección de Kahan
         alimenta → programa/linea-21. La línea `c = d - y` la usa.
       [var-d/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-d/exponente] Exponente: `0000 0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻¹²⁶.
-      [var-d/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
+      [var-d/fraccion] Fracción: `000 0000 0000 0000 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal, forman el significando, que es 0,0000 0000 0000 0000 0000 000 en binario.
     [regla] Regla: cae justo en 2. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
       [regla/abajo] Marca de abajo: 2. El mayor número del formato que no pasa del resultado exacto.
       [regla/exacto] Resultado exacto: 2. Lo que daría la cuenta con infinitas cifras. Si no cae en una marca, no se puede guardar.
@@ -2556,7 +2556,7 @@ Un contador empieza en 0 y se le suma 1 veinte veces, con un formato de 8 bits. 
   ( ) Hasta 20, porque caben números hasta 240
   (sí) Hasta 16, y ahí se queda
   ( ) Da la vuelta y vuelve a empezar
-Con cuatro cifras binarias se pueden escribir todos los enteros hasta 16. Desde ahí van de dos en dos, y 16 + 1 vuelve a redondearse a 16. Un bucle que espere a que pase de 16 no termina nunca. Con `float` ocurre lo mismo al llegar a 16 777 216.
+Con cuatro cifras binarias se pueden escribir todos los enteros hasta el 15, y también el 16, que es una potencia de dos. Desde ahí van de dos en dos, y 16 + 1 vuelve a redondearse a 16. Un bucle que espere a que pase de 16 no termina nunca. Con `float` ocurre lo mismo al llegar a 16 777 216.
 
 Historia: Con 8 bits
   Fotograma 0
@@ -2669,7 +2669,7 @@ Historia: Con 8 bits
         alimenta → programa/linea-20. La línea `x = x + 1` la usa.
       [var-x/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-x/exponente] Exponente: `0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻⁶.
-      [var-x/fraccion] Fracción: `000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,000 en binario.
+      [var-x/fraccion] Fracción: `000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal, forman el significando, que es 0,000 en binario.
     [var-1] Variable 1: 1 = `0x38`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se escribió: 1
         Se guarda exactamente: 1
@@ -2708,7 +2708,7 @@ Historia: Con 8 bits
       [avisos/invalida] Operación inválida: apagado. Se ha pedido una cuenta sin respuesta, como 0/0, y ha salido `NaN`.
       [avisos/entre-cero] División entre cero: apagado. Un número distinto de cero se ha dividido entre cero y ha salido un infinito exacto.
       [avisos/desborda] Desborda por arriba: apagado. Un resultado ha pasado del mayor número del formato.
-      [avisos/se-queda-corto] Se queda corto: apagado. Un resultado estaba más cerca del cero que el menor número normal y, además, no era exacto.
+      [avisos/se-queda-corto] Se queda corto: apagado. Un resultado, ya redondeado, estaba más cerca del cero que el menor número normal y, además, no era exacto.
       [avisos/inexacta] Inexacta: apagado. Algún resultado se ha tenido que redondear. Es lo normal en casi todas las cuentas.
     [formato] Formato: el formato de 8 bits, 8 bits. 1 bit de signo, 4 de exponente y 3 de fracción. Con el 1 que no se guarda, 4 cifras binarias. Se redondea al más cercano, y en un empate al par.
         Mayor número: 240
@@ -3050,8 +3050,8 @@ Al lado: Con 16 bits
         alimenta → programa/linea-20. La línea `x = x + 1` la usa.
       [var-x/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-x/exponente] Exponente: `0 0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻¹⁴.
-      [var-x/fraccion] Fracción: `00 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,0000 0000 00 en binario.
-    [var-1] Variable 1: 1 = `0x3C00`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+      [var-x/fraccion] Fracción: `00 0000 0000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal, forman el significando, que es 0,0000 0000 00 en binario.
+    [var-1] Variable 1: 1 = `0x3c00`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se escribió: 1
         Se guarda exactamente: 1
         Sin redondear nunca: 1
@@ -3089,7 +3089,7 @@ Al lado: Con 16 bits
       [avisos/invalida] Operación inválida: apagado. Se ha pedido una cuenta sin respuesta, como 0/0, y ha salido `NaN`.
       [avisos/entre-cero] División entre cero: apagado. Un número distinto de cero se ha dividido entre cero y ha salido un infinito exacto.
       [avisos/desborda] Desborda por arriba: apagado. Un resultado ha pasado del mayor número del formato.
-      [avisos/se-queda-corto] Se queda corto: apagado. Un resultado estaba más cerca del cero que el menor número normal y, además, no era exacto.
+      [avisos/se-queda-corto] Se queda corto: apagado. Un resultado, ya redondeado, estaba más cerca del cero que el menor número normal y, además, no era exacto.
       [avisos/inexacta] Inexacta: apagado. Algún resultado se ha tenido que redondear. Es lo normal en casi todas las cuentas.
     [formato] Formato: `_Float16`, 16 bits. 1 bit de signo, 5 de exponente y 10 de fracción. Con el 1 que no se guarda, 11 cifras binarias. Se redondea al más cercano, y en un empate al par.
         Mayor número: 65 504
@@ -3197,7 +3197,7 @@ Al lado: Con 16 bits
           describe → var-x. Lee el número que guarda `x`.
           describe → var-1. Lee el número que guarda `1`.
           alimenta → var-x. Guarda en `x` el resultado.
-    [var-x] Variable x: 16 = `0x4C00`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-x] Variable x: 16 = `0x4c00`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se guarda exactamente: 16
         Sin redondear nunca: 16
         Error acumulado: 0
@@ -3241,7 +3241,7 @@ Al lado: Con 16 bits
           describe → var-x. Lee el número que guarda `x`.
           describe → var-1. Lee el número que guarda `1`.
           alimenta → var-x. Guarda en `x` el resultado.
-    [var-x] Variable x: 17 = `0x4C40`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-x] Variable x: 17 = `0x4c40`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se guarda exactamente: 17
         Sin redondear nunca: 17
         Error acumulado: 0
@@ -3293,7 +3293,7 @@ Al lado: Con 16 bits
           describe → var-x. Lee el número que guarda `x`.
           describe → var-1. Lee el número que guarda `1`.
           alimenta → var-x. Guarda en `x` el resultado.
-    [var-x] Variable x: 20 = `0x4D00`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-x] Variable x: 20 = `0x4d00`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se guarda exactamente: 20
         Sin redondear nunca: 20
         Error acumulado: 0
@@ -3333,7 +3333,7 @@ Con 8 bits solo hay 256 patrones, así que se pueden ver todos. Se recorren uno 
   ( ) Los 241
   (sí) 48
   ( ) 17, del 0 al 16
-Hay 48. Hasta el 16 están todos, porque caben en cuatro cifras binarias. De ahí al 32 van de dos en dos, luego de cuatro en cuatro, y los últimos, de dieciséis en dieciséis. En cada ventana hay los mismos números, 8, y por eso se separan. Hacia el cero hay muchas ventanas pequeñas: entre 0 y 1 hay 55 números, casi tantos como los 64 que van del 1 al 240.
+Hay 48. Hasta el 16 están todos: los que tienen hasta cuatro cifras binarias, y el 16, que es una potencia de dos. De ahí al 32 van de dos en dos, luego de cuatro en cuatro, y los últimos, de dieciséis en dieciséis. En cada ventana hay los mismos números, 8, y por eso se separan. Hacia el cero hay muchas ventanas pequeñas: entre 0 y 1 hay 55 números, casi tantos como los 64 que van del 1 al 240.
 
 Historia
   Fotograma 0
@@ -3349,7 +3349,7 @@ Historia
         Hasta el siguiente número: 0,001953125
       [var-x/signo] Signo: `0`, positivo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-x/exponente] Exponente: `0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻⁶.
-      [var-x/fraccion] Fracción: `000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,000 en binario.
+      [var-x/fraccion] Fracción: `000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal, forman el significando, que es 0,000 en binario.
         [var-x/fraccion/bit-0] Bit 0: 0. Pesa 2⁻³ en el significando, donde el 1 de delante pesa 1.
     [censo] Recuento: 1 de 256 patrones vistos. Cuántos patrones han caído en cada zona de la regla.
       [censo/cero] Cero: 1. Todos los bits a 0. El otro cero, −0, está entre los negativos.
@@ -3383,17 +3383,17 @@ Historia
   9. Pasar al patrón siguiente de `x`
      `0x09` es 0,017578125.
   10. Pasar al patrón siguiente de `x`
-     `0x0A` es 0,01953125.
+     `0x0a` es 0,01953125.
   11. Pasar al patrón siguiente de `x`
-     `0x0B` es 0,021484375.
+     `0x0b` es 0,021484375.
   12. Pasar al patrón siguiente de `x`
-     `0x0C` es 0,0234375.
+     `0x0c` es 0,0234375.
   13. Pasar al patrón siguiente de `x`
-     `0x0D` es 0,025390625.
+     `0x0d` es 0,025390625.
   14. Pasar al patrón siguiente de `x`
-     `0x0E` es 0,02734375.
+     `0x0e` es 0,02734375.
   15. Pasar al patrón siguiente de `x`
-     `0x0F` es 0,029296875.
+     `0x0f` es 0,029296875.
   16. Pasar al patrón siguiente de `x`
      `0x10` es 0,03125.
   17. Pasar al patrón siguiente de `x`
@@ -3415,17 +3415,17 @@ Historia
   25. Pasar al patrón siguiente de `x`
      `0x19` es 0,0703125.
   26. Pasar al patrón siguiente de `x`
-     `0x1A` es 0,078125.
+     `0x1a` es 0,078125.
   27. Pasar al patrón siguiente de `x`
-     `0x1B` es 0,0859375.
+     `0x1b` es 0,0859375.
   28. Pasar al patrón siguiente de `x`
-     `0x1C` es 0,09375.
+     `0x1c` es 0,09375.
   29. Pasar al patrón siguiente de `x`
-     `0x1D` es 0,1015625.
+     `0x1d` es 0,1015625.
   30. Pasar al patrón siguiente de `x`
-     `0x1E` es 0,109375.
+     `0x1e` es 0,109375.
   31. Pasar al patrón siguiente de `x`
-     `0x1F` es 0,1171875.
+     `0x1f` es 0,1171875.
   32. Pasar al patrón siguiente de `x`
      `0x20` es 0,125.
   33. Pasar al patrón siguiente de `x`
@@ -3447,17 +3447,17 @@ Historia
   41. Pasar al patrón siguiente de `x`
      `0x29` es 0,28125.
   42. Pasar al patrón siguiente de `x`
-     `0x2A` es 0,3125.
+     `0x2a` es 0,3125.
   43. Pasar al patrón siguiente de `x`
-     `0x2B` es 0,34375.
+     `0x2b` es 0,34375.
   44. Pasar al patrón siguiente de `x`
-     `0x2C` es 0,375.
+     `0x2c` es 0,375.
   45. Pasar al patrón siguiente de `x`
-     `0x2D` es 0,40625.
+     `0x2d` es 0,40625.
   46. Pasar al patrón siguiente de `x`
-     `0x2E` es 0,4375.
+     `0x2e` es 0,4375.
   47. Pasar al patrón siguiente de `x`
-     `0x2F` es 0,46875.
+     `0x2f` es 0,46875.
   48. Pasar al patrón siguiente de `x`
      `0x30` es 0,5.
   49. Pasar al patrón siguiente de `x`
@@ -3493,17 +3493,17 @@ Historia
   57. Pasar al patrón siguiente de `x`
      `0x39` es 1,125.
   58. Pasar al patrón siguiente de `x`
-     `0x3A` es 1,25.
+     `0x3a` es 1,25.
   59. Pasar al patrón siguiente de `x`
-     `0x3B` es 1,375.
+     `0x3b` es 1,375.
   60. Pasar al patrón siguiente de `x`
-     `0x3C` es 1,5.
+     `0x3c` es 1,5.
   61. Pasar al patrón siguiente de `x`
-     `0x3D` es 1,625.
+     `0x3d` es 1,625.
   62. Pasar al patrón siguiente de `x`
-     `0x3E` es 1,75.
+     `0x3e` es 1,75.
   63. Pasar al patrón siguiente de `x`
-     `0x3F` es 1,875.
+     `0x3f` es 1,875.
   64. Pasar al patrón siguiente de `x`
      `0x40` es 2.
   65. Pasar al patrón siguiente de `x`
@@ -3525,17 +3525,17 @@ Historia
   73. Pasar al patrón siguiente de `x`
      `0x49` es 4,5.
   74. Pasar al patrón siguiente de `x`
-     `0x4A` es 5.
+     `0x4a` es 5.
   75. Pasar al patrón siguiente de `x`
-     `0x4B` es 5,5.
+     `0x4b` es 5,5.
   76. Pasar al patrón siguiente de `x`
-     `0x4C` es 6.
+     `0x4c` es 6.
   77. Pasar al patrón siguiente de `x`
-     `0x4D` es 6,5.
+     `0x4d` es 6,5.
   78. Pasar al patrón siguiente de `x`
-     `0x4E` es 7.
+     `0x4e` es 7.
   79. Pasar al patrón siguiente de `x`
-     `0x4F` es 7,5.
+     `0x4f` es 7,5.
   80. Pasar al patrón siguiente de `x`
      `0x50` es 8.
   81. Pasar al patrón siguiente de `x`
@@ -3557,17 +3557,17 @@ Historia
   89. Pasar al patrón siguiente de `x`
      `0x59` es 18.
   90. Pasar al patrón siguiente de `x`
-     `0x5A` es 20.
+     `0x5a` es 20.
   91. Pasar al patrón siguiente de `x`
-     `0x5B` es 22.
+     `0x5b` es 22.
   92. Pasar al patrón siguiente de `x`
-     `0x5C` es 24.
+     `0x5c` es 24.
   93. Pasar al patrón siguiente de `x`
-     `0x5D` es 26.
+     `0x5d` es 26.
   94. Pasar al patrón siguiente de `x`
-     `0x5E` es 28.
+     `0x5e` es 28.
   95. Pasar al patrón siguiente de `x`
-     `0x5F` es 30.
+     `0x5f` es 30.
   96. Pasar al patrón siguiente de `x`
      `0x60` es 32.
   97. Pasar al patrón siguiente de `x`
@@ -3589,17 +3589,17 @@ Historia
   105. Pasar al patrón siguiente de `x`
      `0x69` es 72.
   106. Pasar al patrón siguiente de `x`
-     `0x6A` es 80.
+     `0x6a` es 80.
   107. Pasar al patrón siguiente de `x`
-     `0x6B` es 88.
+     `0x6b` es 88.
   108. Pasar al patrón siguiente de `x`
-     `0x6C` es 96.
+     `0x6c` es 96.
   109. Pasar al patrón siguiente de `x`
-     `0x6D` es 104.
+     `0x6d` es 104.
   110. Pasar al patrón siguiente de `x`
-     `0x6E` es 112.
+     `0x6e` es 112.
   111. Pasar al patrón siguiente de `x`
-     `0x6F` es 120.
+     `0x6f` es 120.
   112. Pasar al patrón siguiente de `x`
      `0x70` es 128.
   113. Pasar al patrón siguiente de `x`
@@ -3635,17 +3635,17 @@ Historia
   121. Pasar al patrón siguiente de `x`
      `0x79` es `NaN`.
   122. Pasar al patrón siguiente de `x`
-     `0x7A` es `NaN`.
+     `0x7a` es `NaN`.
   123. Pasar al patrón siguiente de `x`
-     `0x7B` es `NaN`.
+     `0x7b` es `NaN`.
   124. Pasar al patrón siguiente de `x`
-     `0x7C` es `NaN`.
+     `0x7c` es `NaN`.
   125. Pasar al patrón siguiente de `x`
-     `0x7D` es `NaN`.
+     `0x7d` es `NaN`.
   126. Pasar al patrón siguiente de `x`
-     `0x7E` es `NaN`.
+     `0x7e` es `NaN`.
   127. Pasar al patrón siguiente de `x`
-     `0x7F` es `NaN`.
+     `0x7f` es `NaN`.
   128. Pasar al patrón siguiente de `x`
      `0x80` es −0.
   129. Pasar al patrón siguiente de `x`
@@ -3667,17 +3667,17 @@ Historia
   137. Pasar al patrón siguiente de `x`
      `0x89` es −0,017578125.
   138. Pasar al patrón siguiente de `x`
-     `0x8A` es −0,01953125.
+     `0x8a` es −0,01953125.
   139. Pasar al patrón siguiente de `x`
-     `0x8B` es −0,021484375.
+     `0x8b` es −0,021484375.
   140. Pasar al patrón siguiente de `x`
-     `0x8C` es −0,0234375.
+     `0x8c` es −0,0234375.
   141. Pasar al patrón siguiente de `x`
-     `0x8D` es −0,025390625.
+     `0x8d` es −0,025390625.
   142. Pasar al patrón siguiente de `x`
-     `0x8E` es −0,02734375.
+     `0x8e` es −0,02734375.
   143. Pasar al patrón siguiente de `x`
-     `0x8F` es −0,029296875.
+     `0x8f` es −0,029296875.
   144. Pasar al patrón siguiente de `x`
      `0x90` es −0,03125.
   145. Pasar al patrón siguiente de `x`
@@ -3699,215 +3699,215 @@ Historia
   153. Pasar al patrón siguiente de `x`
      `0x99` es −0,0703125.
   154. Pasar al patrón siguiente de `x`
-     `0x9A` es −0,078125.
+     `0x9a` es −0,078125.
   155. Pasar al patrón siguiente de `x`
-     `0x9B` es −0,0859375.
+     `0x9b` es −0,0859375.
   156. Pasar al patrón siguiente de `x`
-     `0x9C` es −0,09375.
+     `0x9c` es −0,09375.
   157. Pasar al patrón siguiente de `x`
-     `0x9D` es −0,1015625.
+     `0x9d` es −0,1015625.
   158. Pasar al patrón siguiente de `x`
-     `0x9E` es −0,109375.
+     `0x9e` es −0,109375.
   159. Pasar al patrón siguiente de `x`
-     `0x9F` es −0,1171875.
+     `0x9f` es −0,1171875.
   160. Pasar al patrón siguiente de `x`
-     `0xA0` es −0,125.
+     `0xa0` es −0,125.
   161. Pasar al patrón siguiente de `x`
-     `0xA1` es −0,140625.
+     `0xa1` es −0,140625.
   162. Pasar al patrón siguiente de `x`
-     `0xA2` es −0,15625.
+     `0xa2` es −0,15625.
   163. Pasar al patrón siguiente de `x`
-     `0xA3` es −0,171875.
+     `0xa3` es −0,171875.
   164. Pasar al patrón siguiente de `x`
-     `0xA4` es −0,1875.
+     `0xa4` es −0,1875.
   165. Pasar al patrón siguiente de `x`
-     `0xA5` es −0,203125.
+     `0xa5` es −0,203125.
   166. Pasar al patrón siguiente de `x`
-     `0xA6` es −0,21875.
+     `0xa6` es −0,21875.
   167. Pasar al patrón siguiente de `x`
-     `0xA7` es −0,234375.
+     `0xa7` es −0,234375.
   168. Pasar al patrón siguiente de `x`
-     `0xA8` es −0,25.
+     `0xa8` es −0,25.
   169. Pasar al patrón siguiente de `x`
-     `0xA9` es −0,28125.
+     `0xa9` es −0,28125.
   170. Pasar al patrón siguiente de `x`
-     `0xAA` es −0,3125.
+     `0xaa` es −0,3125.
   171. Pasar al patrón siguiente de `x`
-     `0xAB` es −0,34375.
+     `0xab` es −0,34375.
   172. Pasar al patrón siguiente de `x`
-     `0xAC` es −0,375.
+     `0xac` es −0,375.
   173. Pasar al patrón siguiente de `x`
-     `0xAD` es −0,40625.
+     `0xad` es −0,40625.
   174. Pasar al patrón siguiente de `x`
-     `0xAE` es −0,4375.
+     `0xae` es −0,4375.
   175. Pasar al patrón siguiente de `x`
-     `0xAF` es −0,46875.
+     `0xaf` es −0,46875.
   176. Pasar al patrón siguiente de `x`
-     `0xB0` es −0,5.
+     `0xb0` es −0,5.
   177. Pasar al patrón siguiente de `x`
-     `0xB1` es −0,5625.
+     `0xb1` es −0,5625.
   178. Pasar al patrón siguiente de `x`
-     `0xB2` es −0,625.
+     `0xb2` es −0,625.
   179. Pasar al patrón siguiente de `x`
-     `0xB3` es −0,6875.
+     `0xb3` es −0,6875.
   180. Pasar al patrón siguiente de `x`
-     `0xB4` es −0,75.
+     `0xb4` es −0,75.
   181. Pasar al patrón siguiente de `x`
-     `0xB5` es −0,8125.
+     `0xb5` es −0,8125.
   182. Pasar al patrón siguiente de `x`
-     `0xB6` es −0,875.
+     `0xb6` es −0,875.
   183. Pasar al patrón siguiente de `x`
-     `0xB7` es −0,9375.
+     `0xb7` es −0,9375.
   184. Pasar al patrón siguiente de `x`
-     `0xB8` es −1.
+     `0xb8` es −1.
   185. Pasar al patrón siguiente de `x`
-     `0xB9` es −1,125.
+     `0xb9` es −1,125.
   186. Pasar al patrón siguiente de `x`
-     `0xBA` es −1,25.
+     `0xba` es −1,25.
   187. Pasar al patrón siguiente de `x`
-     `0xBB` es −1,375.
+     `0xbb` es −1,375.
   188. Pasar al patrón siguiente de `x`
-     `0xBC` es −1,5.
+     `0xbc` es −1,5.
   189. Pasar al patrón siguiente de `x`
-     `0xBD` es −1,625.
+     `0xbd` es −1,625.
   190. Pasar al patrón siguiente de `x`
-     `0xBE` es −1,75.
+     `0xbe` es −1,75.
   191. Pasar al patrón siguiente de `x`
-     `0xBF` es −1,875.
+     `0xbf` es −1,875.
   192. Pasar al patrón siguiente de `x`
-     `0xC0` es −2.
+     `0xc0` es −2.
   193. Pasar al patrón siguiente de `x`
-     `0xC1` es −2,25.
+     `0xc1` es −2,25.
   194. Pasar al patrón siguiente de `x`
-     `0xC2` es −2,5.
+     `0xc2` es −2,5.
   195. Pasar al patrón siguiente de `x`
-     `0xC3` es −2,75.
+     `0xc3` es −2,75.
   196. Pasar al patrón siguiente de `x`
-     `0xC4` es −3.
+     `0xc4` es −3.
   197. Pasar al patrón siguiente de `x`
-     `0xC5` es −3,25.
+     `0xc5` es −3,25.
   198. Pasar al patrón siguiente de `x`
-     `0xC6` es −3,5.
+     `0xc6` es −3,5.
   199. Pasar al patrón siguiente de `x`
-     `0xC7` es −3,75.
+     `0xc7` es −3,75.
   200. Pasar al patrón siguiente de `x`
-     `0xC8` es −4.
+     `0xc8` es −4.
   201. Pasar al patrón siguiente de `x`
-     `0xC9` es −4,5.
+     `0xc9` es −4,5.
   202. Pasar al patrón siguiente de `x`
-     `0xCA` es −5.
+     `0xca` es −5.
   203. Pasar al patrón siguiente de `x`
-     `0xCB` es −5,5.
+     `0xcb` es −5,5.
   204. Pasar al patrón siguiente de `x`
-     `0xCC` es −6.
+     `0xcc` es −6.
   205. Pasar al patrón siguiente de `x`
-     `0xCD` es −6,5.
+     `0xcd` es −6,5.
   206. Pasar al patrón siguiente de `x`
-     `0xCE` es −7.
+     `0xce` es −7.
   207. Pasar al patrón siguiente de `x`
-     `0xCF` es −7,5.
+     `0xcf` es −7,5.
   208. Pasar al patrón siguiente de `x`
-     `0xD0` es −8.
+     `0xd0` es −8.
   209. Pasar al patrón siguiente de `x`
-     `0xD1` es −9.
+     `0xd1` es −9.
   210. Pasar al patrón siguiente de `x`
-     `0xD2` es −10.
+     `0xd2` es −10.
   211. Pasar al patrón siguiente de `x`
-     `0xD3` es −11.
+     `0xd3` es −11.
   212. Pasar al patrón siguiente de `x`
-     `0xD4` es −12.
+     `0xd4` es −12.
   213. Pasar al patrón siguiente de `x`
-     `0xD5` es −13.
+     `0xd5` es −13.
   214. Pasar al patrón siguiente de `x`
-     `0xD6` es −14.
+     `0xd6` es −14.
   215. Pasar al patrón siguiente de `x`
-     `0xD7` es −15.
+     `0xd7` es −15.
   216. Pasar al patrón siguiente de `x`
-     `0xD8` es −16.
+     `0xd8` es −16.
   217. Pasar al patrón siguiente de `x`
-     `0xD9` es −18.
+     `0xd9` es −18.
   218. Pasar al patrón siguiente de `x`
-     `0xDA` es −20.
+     `0xda` es −20.
   219. Pasar al patrón siguiente de `x`
-     `0xDB` es −22.
+     `0xdb` es −22.
   220. Pasar al patrón siguiente de `x`
-     `0xDC` es −24.
+     `0xdc` es −24.
   221. Pasar al patrón siguiente de `x`
-     `0xDD` es −26.
+     `0xdd` es −26.
   222. Pasar al patrón siguiente de `x`
-     `0xDE` es −28.
+     `0xde` es −28.
   223. Pasar al patrón siguiente de `x`
-     `0xDF` es −30.
+     `0xdf` es −30.
   224. Pasar al patrón siguiente de `x`
-     `0xE0` es −32.
+     `0xe0` es −32.
   225. Pasar al patrón siguiente de `x`
-     `0xE1` es −36.
+     `0xe1` es −36.
   226. Pasar al patrón siguiente de `x`
-     `0xE2` es −40.
+     `0xe2` es −40.
   227. Pasar al patrón siguiente de `x`
-     `0xE3` es −44.
+     `0xe3` es −44.
   228. Pasar al patrón siguiente de `x`
-     `0xE4` es −48.
+     `0xe4` es −48.
   229. Pasar al patrón siguiente de `x`
-     `0xE5` es −52.
+     `0xe5` es −52.
   230. Pasar al patrón siguiente de `x`
-     `0xE6` es −56.
+     `0xe6` es −56.
   231. Pasar al patrón siguiente de `x`
-     `0xE7` es −60.
+     `0xe7` es −60.
   232. Pasar al patrón siguiente de `x`
-     `0xE8` es −64.
+     `0xe8` es −64.
   233. Pasar al patrón siguiente de `x`
-     `0xE9` es −72.
+     `0xe9` es −72.
   234. Pasar al patrón siguiente de `x`
-     `0xEA` es −80.
+     `0xea` es −80.
   235. Pasar al patrón siguiente de `x`
-     `0xEB` es −88.
+     `0xeb` es −88.
   236. Pasar al patrón siguiente de `x`
-     `0xEC` es −96.
+     `0xec` es −96.
   237. Pasar al patrón siguiente de `x`
-     `0xED` es −104.
+     `0xed` es −104.
   238. Pasar al patrón siguiente de `x`
-     `0xEE` es −112.
+     `0xee` es −112.
   239. Pasar al patrón siguiente de `x`
-     `0xEF` es −120.
+     `0xef` es −120.
   240. Pasar al patrón siguiente de `x`
-     `0xF0` es −128.
+     `0xf0` es −128.
   241. Pasar al patrón siguiente de `x`
-     `0xF1` es −144.
+     `0xf1` es −144.
   242. Pasar al patrón siguiente de `x`
-     `0xF2` es −160.
+     `0xf2` es −160.
   243. Pasar al patrón siguiente de `x`
-     `0xF3` es −176.
+     `0xf3` es −176.
   244. Pasar al patrón siguiente de `x`
-     `0xF4` es −192.
+     `0xf4` es −192.
   245. Pasar al patrón siguiente de `x`
-     `0xF5` es −208.
+     `0xf5` es −208.
   246. Pasar al patrón siguiente de `x`
-     `0xF6` es −224.
+     `0xf6` es −224.
   247. Pasar al patrón siguiente de `x`
-     `0xF7` es −240.
+     `0xf7` es −240.
   248. Pasar al patrón siguiente de `x`
-     `0xF8` es −∞.
+     `0xf8` es −∞.
   249. Pasar al patrón siguiente de `x`
-     `0xF9` es `NaN`.
+     `0xf9` es `NaN`.
   250. Pasar al patrón siguiente de `x`
-     `0xFA` es `NaN`.
+     `0xfa` es `NaN`.
   251. Pasar al patrón siguiente de `x`
-     `0xFB` es `NaN`.
+     `0xfb` es `NaN`.
   252. Pasar al patrón siguiente de `x`
-     `0xFC` es `NaN`.
+     `0xfc` es `NaN`.
   253. Pasar al patrón siguiente de `x`
-     `0xFD` es `NaN`.
+     `0xfd` es `NaN`.
   254. Pasar al patrón siguiente de `x`
-     `0xFE` es `NaN`.
+     `0xfe` es `NaN`.
   255. Pasar al patrón siguiente de `x`
-     `0xFF` es `NaN`.
+     `0xff` es `NaN`.
   Fotograma 255
     [programa] Programa: terminado. Las líneas se ejecutan de arriba abajo, y cada resultado se redondea antes de usarlo en la siguiente.
       [programa/linea-1] Línea 1: `bits(x) + 1`: hecha. Suma 1 al patrón de bits, como si fuera un entero, para pasar por todos uno a uno.
           describe → var-x. Lee el número que guarda `x`.
           alimenta → var-x. Guarda en `x` el resultado.
-    [var-x] Variable x: `NaN` = `0xFF`. No es un número. Sale de una cuenta sin respuesta y contagia a todo lo que lo use.
+    [var-x] Variable x: `NaN` = `0xff`. No es un número. Sale de una cuenta sin respuesta y contagia a todo lo que lo use.
       [var-x/signo] Signo: `1`, negativo. Va aparte de los demás bits. Para cambiar de signo un número basta con cambiar este.
       [var-x/exponente] Exponente: `1111`. Todos los bits a 1: no es un número corriente, sino un infinito o un `NaN`.
       [var-x/fraccion] Fracción: `111`. Las cifras de detrás de la coma, en binario. En un `NaN` llevan una marca, y en un infinito son todas 0.
@@ -3917,7 +3917,7 @@ Historia
       [censo/negativos] Con el signo a 1: 128. Los mismos otra vez, con el signo cambiado.
 
 # A tu aire (libre)
-Escribe dos números, elige la operación y cambia bits, redondeo y subnormales. Prueba con `1/3`, con `0x7F7FFFFF`, que es el mayor, o con `NaN`.
+Escribe dos números, elige la operación y cambia bits, redondeo y subnormales. Prueba con `1/3`, con `0x7f7fffff`, que es el mayor, o con `NaN`.
 
 Historia
   Fotograma 0
@@ -3929,7 +3929,7 @@ Historia
       [programa/linea-2] Línea 2: `s == c`: pendiente. Pregunta si los dos lados son el mismo número. No mira si están cerca.
           describe → var-s. Lee el número que guarda `s`.
           describe → var-c. Lee el número que guarda `c`.
-    [var-a] Variable a: 0,7 = `0x3F33 3333`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-a] Variable a: 0,7 = `0x3f33 3333`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se escribió: 0,7
         Se guarda exactamente: 0,699999988079071044921875
         Sin redondear nunca: 0,7
@@ -3941,7 +3941,7 @@ Historia
         [var-a/exponente/bit-23] Bit 23: 0. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-a/fraccion] Fracción: `011 0011 0011 0011 0011 0011`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0110 0110 0110 0110 0110 011 en binario.
         [var-a/fraccion/bit-0] Bit 0: 1. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
-    [var-b] Variable b: 0,1 = `0x3DCC CCCD`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-b] Variable b: 0,1 = `0x3dcc cccd`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se escribió: 0,1
         Se guarda exactamente: 0,100000001490116119384765625
         Sin redondear nunca: 0,1
@@ -3953,7 +3953,7 @@ Historia
         [var-b/exponente/bit-23] Bit 23: 1. Pesa 1 en el exponente. Si el número es normal antes y después, cambiarlo lo multiplica o lo divide por 2¹.
       [var-b/fraccion] Fracción: `100 1100 1100 1100 1100 1101`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,1001 1001 1001 1001 1001 101 en binario.
         [var-b/fraccion/bit-0] Bit 0: 1. Pesa 2⁻²³ en el significando, donde el 1 de delante pesa 1.
-    [var-c] Variable c: 0,8 = `0x3F4C CCCD`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-c] Variable c: 0,8 = `0x3f4c cccd`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se escribió: 0,8
         Se guarda exactamente: 0,800000011920928955078125
         Sin redondear nunca: 0,8
@@ -3978,7 +3978,7 @@ Historia
       [camino/exponente] Exponente del resultado: sin calcular. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
       [camino/registro] Registro del resultado: sin calcular. Donde sale el resultado de operar con enteros. Tiene más bits de los que caben al final, y por eso hay que redondear.
           alimenta → regla. Redondearlo es elegir una de las dos marcas entre las que cae.
-        [camino/registro/guarda] Bit de guarda: sin calcular. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de abajo.
+        [camino/registro/guarda] Bit de guarda: sin calcular. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de la que ha salido, que de las dos es la más próxima al cero.
         [camino/registro/redondeo] Bit de redondeo: sin calcular. El segundo bit que no cabe. Con el pegajoso, distingue un empate de lo que pasa de la mitad.
         [camino/registro/pegajoso] Bit pegajoso: sin calcular. Está a 1 si por detrás se ha caído algún 1, por lejos que estuviera. Uno solo basta, porque para redondear da igual cuánto era.
     [regla] Regla: sin calcular. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
@@ -3990,7 +3990,7 @@ Historia
       [avisos/invalida] Operación inválida: apagado. Se ha pedido una cuenta sin respuesta, como 0/0, y ha salido `NaN`.
       [avisos/entre-cero] División entre cero: apagado. Un número distinto de cero se ha dividido entre cero y ha salido un infinito exacto.
       [avisos/desborda] Desborda por arriba: apagado. Un resultado ha pasado del mayor número del formato.
-      [avisos/se-queda-corto] Se queda corto: apagado. Un resultado estaba más cerca del cero que el menor número normal y, además, no era exacto.
+      [avisos/se-queda-corto] Se queda corto: apagado. Un resultado, ya redondeado, estaba más cerca del cero que el menor número normal y, además, no era exacto.
       [avisos/inexacta] Inexacta: apagado. Algún resultado se ha tenido que redondear. Es lo normal en casi todas las cuentas.
     [formato] Formato: `float`, 32 bits. 1 bit de signo, 8 de exponente y 23 de fracción. Con el 1 que no se guarda, 24 cifras binarias. Se redondea al más cercano, y en un empate al par.
         Mayor número: 3,4 × 10³⁸
@@ -4008,7 +4008,7 @@ Historia
   5. Redondear en `s = a + b`
      Los tres bits de más dicen que el resultado exacto pasa de esta marca en más de medio hueco. Al redondear a la más cercana, se va a la siguiente. Queda `1,1001 1001 1001 1001 1001 101`.
   6. Juntar los campos y guardar en `s = a + b`
-     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x3F4C CCCD`.
+     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x3f4c cccd`.
      Tras `s = a + b`, `s` se escribe 0,8, igual que sin redondear, pero lo que guarda lleva 1,19 × 10⁻⁸ de más.
   7. Comparar con `s == c`
      `s == c` es cierto y vale 1: en los dos lados hay 0,8.
@@ -4021,7 +4021,7 @@ Historia
       [programa/linea-2] Línea 2: `s == c`: vale 1, es cierto. Pregunta si los dos lados son el mismo número. No mira si están cerca.
           describe → var-s. Lee el número que guarda `s`.
           describe → var-c. Lee el número que guarda `c`.
-    [var-s] Variable s: 0,8 = `0x3F4C CCCD`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-s] Variable s: 0,8 = `0x3f4c cccd`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se guarda exactamente: 0,800000011920928955078125
         Sin redondear nunca: 0,8
         Error acumulado: 1,19 × 10⁻⁸
@@ -4042,7 +4042,7 @@ Historia
       [camino/exponente] Exponente del resultado: −1. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
       [camino/registro] Registro del resultado: `1,1001 1001 1001 1001 1001 101`. Donde sale el resultado de operar con enteros. Tiene más bits de los que caben al final, y por eso hay que redondear.
           alimenta → regla. Redondearlo es elegir una de las dos marcas entre las que cae.
-        [camino/registro/guarda] Bit de guarda: 1. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de abajo.
+        [camino/registro/guarda] Bit de guarda: 1. El primer bit que no cabe. Vale medio hueco: si está a 0, el resultado queda más cerca de la marca de la que ha salido, que de las dos es la más próxima al cero.
         [camino/registro/redondeo] Bit de redondeo: 0. El segundo bit que no cabe. Con el pegajoso, distingue un empate de lo que pasa de la mitad.
         [camino/registro/pegajoso] Bit pegajoso: 1. Está a 1 si por detrás se ha caído algún 1, por lejos que estuviera. Uno solo basta, porque para redondear da igual cuánto era.
     [regla] Regla: cae entre 0,79999995 y 0,8. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.

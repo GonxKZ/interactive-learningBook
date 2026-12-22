@@ -6,6 +6,7 @@ import {
   MODOS,
   NOMBRES_DE_FORMATO,
   patronDeTexto,
+  type Modo,
   type NombreDeFormato,
 } from '../comun/flotante.ts';
 import type { AccionDeFlotante, ConfiguracionDeFlotante, EstadoDeFlotante, Linea } from './estado.ts';
@@ -247,7 +248,7 @@ describe('las piezas', () => {
   });
 
   it('el recuento va sumando según se recorren los patrones', () => {
-    const inicio = con('0x7F7FFFFE', 'sumar', '0', { lineas: [{ clase: 'siguiente', en: 'a', veces: 3 }] });
+    const inicio = con('0x7f7ffffe', 'sumar', '0', { lineas: [{ clase: 'siguiente', en: 'a', veces: 3 }] });
     expect(pieza(inicio, 'censo/infinito')).toBe('0');
     expect(pieza(hacer(inicio, PASO), 'programa/linea-1')).toBe('`bits(a) + 1`: hecha 1 de 3 veces');
     const fin = acabar(inicio);
@@ -260,7 +261,7 @@ describe('las piezas', () => {
       '2\u202F139\u202F095\u202F042 de 4\u202F294\u202F967\u202F296 patrones vistos',
     );
     const vuelta = acabar(
-      con('0xFFFFFFFF', 'sumar', '0', { lineas: [{ clase: 'siguiente', en: 'a', veces: 1 }] }),
+      con('0xffffffff', 'sumar', '0', { lineas: [{ clase: 'siguiente', en: 'a', veces: 1 }] }),
     );
     expect(bitsDe(vuelta, 'a')).toBe(0n);
   });
@@ -356,22 +357,82 @@ describe('lo que se cuenta', () => {
   });
 
   it('un `NaN` que avisa no sale con los mismos bits, y se dice', () => {
-    const final = acabar(con('0x7F80 0001', 'sumar', '1'));
+    const final = acabar(con('0x7f80 0001', 'sumar', '1'));
     expect(bitsDe(final, 's')).toBe(0x7fc00001n);
-    const separado = hacer(con('0x7F80 0001', 'sumar', '1'), PASO);
+    const separado = hacer(con('0x7f80 0001', 'sumar', '1'), PASO);
     expect(narracion(separado, PASO)).toContain(
       'El resultado lleva los bits del de `a`, con ese primer bit a 1.',
     );
-    const callado = hacer(con('0x7FC0 0001', 'sumar', '1'), PASO);
+    const callado = hacer(con('0x7fc0 0001', 'sumar', '1'), PASO);
     expect(narracion(callado, PASO)).toContain('con los mismos bits que el de `a`');
+  });
+
+  it('los ceros se cuentan con el signo con el que se suman', () => {
+    const regla = (a: string, operacion: Operacion, b: string, modo: Modo = 'al-par'): string =>
+      narracion(hacer(con(a, operacion, b, { modo }), PASO), PASO);
+    expect(regla('-0', 'restar', '0')).toContain(
+      'Restar es sumar el contrario: quedan −0 y −0, con el mismo signo, y se conserva.',
+    );
+    expect(regla('-0', 'restar', '-0')).toContain('quedan −0 y +0, con signos contrarios, y sale +0.');
+    expect(regla('0', 'restar', '0', 'hacia-abajo')).toContain(
+      'quedan +0 y −0, con signos contrarios, y sale −0, porque se redondea hacia −∞.',
+    );
+    expect(regla('0', 'sumar', '0')).toContain('Son +0 y +0, con el mismo signo, y se conserva.');
+    expect(regla('0', 'restar', '5')).toContain('queda el otro, `b`, con el signo cambiado y sin redondear.');
+    expect(regla('5', 'restar', '0')).toContain('queda el otro, `a`, sin redondear.');
+    expect(regla('0', 'sumar', '5')).toContain('queda el otro, `b`, sin redondear.');
+  });
+
+  it('con los subnormales apagados no se redondea a la marca más cercana: se cambia por 0', () => {
+    const examinado = (subnormales: boolean, id: string): string =>
+      motor.examinar(acabar(con('2.3e-38', 'dividir', '2', { subnormales })), id)?.explicacion ?? '';
+    expect(examinado(false, 'regla/elegido')).toMatch(/^Los subnormales están apagados.* se cambia por 0\./u);
+    expect(examinado(true, 'regla/elegido')).toMatch(/^Se redondea al más cercano/u);
+    expect(examinado(false, 'avisos/inexacta')).toContain('se ha cambiado por 0');
+    expect(examinado(true, 'avisos/inexacta')).not.toContain('se ha cambiado por 0');
+    expect(examinado(false, 'avisos/se-queda-corto')).toContain('se ha cambiado por 0');
+    expect(examinado(false, 'avisos/invalida')).toBe(examinado(true, 'avisos/invalida'));
+    // Un número normal se redondea como siempre, también con los subnormales apagados.
+    const normal = acabar(con('1', 'dividir', '3', { subnormales: false }));
+    expect(motor.examinar(normal, 'regla/elegido')?.explicacion).toMatch(/^Se redondea al más cercano/u);
+  });
+
+  it('lo que iba a ser subnormal puede acabar en el menor número normal, y se cuenta', () => {
+    const contada = (a: string): string => {
+      let estado = con(a, 'dividir', '2');
+      const frases: string[] = [];
+      for (let accion = motor.siguiente(estado); accion !== null; accion = motor.siguiente(estado)) {
+        frases.push(narracion(estado, accion));
+        estado = motor.reducir(estado, accion).estado;
+      }
+      return frases.join(' ');
+    };
+    const sube = contada('0x00ff ffff');
+    expect(sube).toContain('de momento es subnormal');
+    expect(sube).toContain('Al redondear ha llegado al menor número normal, así que ya tiene un 1 delante.');
+    expect(contada('0x00ff fffd')).not.toContain('ha llegado al menor número normal');
+  });
+
+  it('de un producto se dice si lo que sobra son ceros, y de un significando corrido si pierde algo', () => {
+    const tras = (pasos: number, a: string, operacion: Operacion, b: string): string => {
+      const estado = hacer(con(a, operacion, b), ...Array.from({ length: pasos }, () => PASO));
+      return narracion(estado, PASO);
+    };
+    expect(tras(1, '2', 'multiplicar', '3')).toContain('caben 24. Los que sobran son ceros');
+    expect(tras(1, '0.1', 'multiplicar', '0.1')).toContain('solo caben 24');
+    expect(tras(1, '16777216', 'sumar', '0.25')).toContain(
+      'Solo tenía un bit a 1, y ha quedado en el último de los tres bits de más. No se ha perdido nada.',
+    );
+    expect(tras(1, '16777216', 'sumar', '0.125')).toContain('no queda ninguno de sus bits');
+    expect(tras(1, '16777216', 'sumar', '0.375')).toContain('no queda ninguno de sus bits');
   });
 
   it('todas las reglas, todos los modos y todos los finales tienen sus palabras', async () => {
     const casos: readonly (readonly [string, Operacion, string, Partial<ConfiguracionDeFlotante>?])[] = [
       ['NaN', 'sumar', '1'],
       ['1', 'multiplicar', 'NaN'],
-      ['0x7F80 0001', 'sumar', '1'],
-      ['NaN', 'sumar', '0xFF80 0001'],
+      ['0x7f80 0001', 'sumar', '1'],
+      ['NaN', 'sumar', '0xff80 0001'],
       ['inf', 'restar', 'inf'],
       ['inf', 'sumar', '1'],
       ['1', 'restar', 'inf'],
@@ -386,6 +447,8 @@ describe('lo que se cuenta', () => {
       ['0', 'dividir', '-3'],
       ['0', 'sumar', '-0'],
       ['0', 'sumar', '-0', { modo: 'hacia-abajo' }],
+      ['-0', 'restar', '0'],
+      ['-0', 'restar', '-0'],
       ['5', 'restar', '0'],
       ['0', 'restar', '5'],
       ['3', 'restar', '3'],
@@ -400,12 +463,16 @@ describe('lo que se cuenta', () => {
       ['1', 'dividir', '3', { modo: 'hacia-cero' }],
       ['1', 'dividir', '4'],
       ['0.1', 'multiplicar', '0.1'],
-      ['0x3FFFFFFF', 'sumar', '0x33800000'],
+      ['0x3fffffff', 'sumar', '0x33800000'],
       ['3e38', 'sumar', '3e38'],
       ['3e38', 'sumar', '3e38', { modo: 'hacia-cero' }],
       ['-3e38', 'sumar', '-3e38', { modo: 'hacia-arriba' }],
       ['1e-45', 'dividir', '2'],
       ['1e-45', 'dividir', '4', { modo: 'hacia-arriba' }],
+      ['0x00ff ffff', 'dividir', '2'],
+      ['-5', 'dividir', '3'],
+      ['2', 'multiplicar', '3'],
+      ['16777216', 'sumar', '0.25'],
       ['1e-38', 'multiplicar', '0.5'],
       ['1e-38', 'multiplicar', '0.5', { subnormales: false }],
       ['2e-38', 'dividir', '4', { subnormales: false }],

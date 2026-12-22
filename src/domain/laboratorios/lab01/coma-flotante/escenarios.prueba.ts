@@ -278,7 +278,7 @@ describe('la respuesta de cada pregunta sale de lo que ha pasado', () => {
   it('todos los de ocho bits: cuenta los enteros que ya se han visto', () => {
     const { responder, fin } = escena('todos-los-de-ocho-bits');
     const hasta = (patron: string): number => responder(con(fin[0], 'x', patron));
-    expect(hasta('0xFF')).toBe(1);
+    expect(hasta('0xff')).toBe(1);
     // El 0x58 es el 16, el 0x59 es el 18 y el 0x77, el 240.
     expect([hasta('0x57'), hasta('0x58'), hasta('0x59')]).toEqual([-1, 2, -1]);
     expect([hasta('0x76'), hasta('0x77'), hasta('0x78')]).toEqual([-1, 1, 1]);

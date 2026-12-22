@@ -91,7 +91,7 @@ describe('escribir un número', () => {
     expect(leido(F32, 'inf')).toBe(0x7f80_0000n);
     expect(leido(F32, '−∞')).toBe(0xff80_0000n);
     expect(leido(F32, 'NaN')).toBe(0x7fc0_0000n);
-    expect(leido(F32, '0x3F80 0001')).toBe(0x3f80_0001n);
+    expect(leido(F32, '0x3f80 0001')).toBe(0x3f80_0001n);
   });
 
   it('se va a infinito o a cero si se sale del formato', () => {
@@ -103,7 +103,7 @@ describe('escribir un número', () => {
   });
 
   it('rechaza lo que no es un número, lo que no cabe en un patrón y los exponentes desmedidos', () => {
-    for (const texto of ['', 'hola', '1/0', '0x1FFFFFFFF', '1e99999', '.', '1,2,3', '--1', '9'.repeat(500)]) {
+    for (const texto of ['', 'hola', '1/0', '0x1ffffffff', '1e99999', '.', '1,2,3', '--1', '9'.repeat(500)]) {
       expect(leerTexto(F32, texto)).toBeNull();
       expect(patronDeTexto(F32, texto)).toBeNull();
     }

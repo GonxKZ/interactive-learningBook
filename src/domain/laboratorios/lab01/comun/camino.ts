@@ -69,7 +69,15 @@ export type Regla =
   | 'suma-con-un-cero';
 
 /** Por qué el resultado que se guarda es el que es. */
-export type Cierre = 'normal' | 'subnormal' | 'a-cero' | 'volcado' | 'cancelado' | 'desbordado';
+export type Cierre =
+  | 'normal'
+  /** Iba a ser subnormal, y al redondear ha llegado al menor número normal. */
+  | 'sube-a-normal'
+  | 'subnormal'
+  | 'a-cero'
+  | 'volcado'
+  | 'cancelado'
+  | 'desbordado';
 
 export type Etapa =
   | { readonly etapa: 'separar'; readonly a: Separado; readonly b: Separado }
@@ -78,6 +86,8 @@ export type Etapa =
       readonly regla: Regla;
       /** El operando que decide, si es uno. */
       readonly de: 'a' | 'b' | null;
+      /** Los signos con los que se opera. Al restar, el del segundo ya va cambiado. */
+      readonly signos: readonly [0 | 1, 0 | 1];
       readonly patron: bigint;
       readonly avisos: Avisos;
     }
@@ -89,6 +99,8 @@ export type Etapa =
       /** Los dos significandos con sus tres bits de más. */
       readonly quieto: bigint;
       readonly movido: bigint;
+      /** Si al correrse se ha perdido algún 1, del que solo queda el bit pegajoso. */
+      readonly pierde: boolean;
       readonly exponente: number;
     }
   | {
@@ -187,8 +199,10 @@ function redondearRegistro(
 
 function reglaQueDecide(entrada: Entrada, a: Separado, b: Separado): (Etapa & { etapa: 'regla' }) | null {
   const { formato: f, operacion, modo } = entrada;
+  const signoB = operacion === 'restar' ? contrario(b.signo) : b.signo;
+  const signos = [a.signo, signoB] as const;
   const con = (regla: Regla, de: 'a' | 'b' | null, patron: bigint, avisos: Partial<Avisos> = {}) =>
-    ({ etapa: 'regla', regla, de, patron, avisos: { ...SIN_AVISOS, ...avisos } }) as const;
+    ({ etapa: 'regla', regla, de, signos, patron, avisos: { ...SIN_AVISOS, ...avisos } }) as const;
   if (a.clase === 'nan' || b.clase === 'nan') {
     // x86-64 se queda con el primero que sea `NaN` y le enciende el bit que lo calla.
     const de = a.clase === 'nan' ? 'a' : 'b';
@@ -199,7 +213,6 @@ function reglaQueDecide(entrada: Entrada, a: Separado, b: Separado): (Etapa & { 
   const invalida = (regla: Regla) => con(regla, null, f.nan | f.bitSigno, { invalida: true });
   const infinito = (signo: 0 | 1): bigint => conSigno(f, signo, f.infinito);
   if (operacion === 'sumar' || operacion === 'restar') {
-    const signoB = operacion === 'restar' ? contrario(b.signo) : b.signo;
     if (a.clase === 'infinito' && b.clase === 'infinito' && a.signo !== signoB)
       return invalida('infinito-menos-infinito');
     if (a.clase === 'infinito') return con('infinito-mas-algo', 'a', infinito(a.signo));
@@ -244,11 +257,20 @@ function sumarEnteros(
   const [mayor, menor] = ganaA ? [a, b] : [b, a];
   const lejos = mayor.exponente - menor.exponente;
   const quieto = mayor.significando << BigInt(BITS_DE_MAS);
-  const movido = correr(menor.significando << BigInt(BITS_DE_MAS), lejos);
+  const sinMover = menor.significando << BigInt(BITS_DE_MAS);
+  const movido = correr(sinMover, lejos);
   const seResta = a.signo !== signoB;
   const { exponente } = mayor;
   return [
-    { etapa: 'alinear', grande: ganaA ? 'a' : 'b', distancia: lejos, quieto, movido, exponente },
+    {
+      etapa: 'alinear',
+      grande: ganaA ? 'a' : 'b',
+      distancia: lejos,
+      quieto,
+      movido,
+      pierde: movido << BigInt(lejos) !== sinMover,
+      exponente,
+    },
     {
       etapa: 'operar',
       como: seResta ? 'restar' : 'sumar',
@@ -330,13 +352,13 @@ export function recorrer(entrada: Entrada): readonly [Etapa, ...Etapa[]] {
   // x86-64 mira si el número es diminuto después de redondearlo como si el exponente no tuviera límite.
   const diminuto =
     redondearRegistro(f, { signo, exponente: suyo, registro: llevar(suyo) }, modo).exponente < f.eMin;
-  return [campos, ...antes, normalizado, redondeado, juntar(entrada, redondeado, diminuto)];
+  return [campos, ...antes, normalizado, redondeado, juntar(entrada, redondeado, { diminuto, enElFondo })];
 }
 
 function juntar(
   { formato: f, modo, subnormales }: Entrada,
   { signo, exponente, significando, resto }: Etapa & { etapa: 'redondear' },
-  diminuto: boolean,
+  { diminuto, enElFondo }: { diminuto: boolean; enElFondo: boolean },
 ): Etapa & { etapa: 'juntar' } {
   const inexacta = resto !== 'nada';
   const cerrar = (cierre: Cierre, magnitud: bigint, avisos: Partial<Avisos> = {}) =>
@@ -356,7 +378,7 @@ function juntar(
   const fraccion = BigInt(f.bitsFraccion);
   if (longitud(significando) < f.precision) return cerrar('subnormal', significando, { seQuedaCorto });
   const magnitud = (BigInt(exponente + f.sesgo - 1) << fraccion) + significando;
-  return cerrar('normal', magnitud, { seQuedaCorto });
+  return cerrar(enElFondo ? 'sube-a-normal' : 'normal', magnitud, { seQuedaCorto });
 }
 
 /** Solo el final: el patrón que se guarda y los avisos que deja. */

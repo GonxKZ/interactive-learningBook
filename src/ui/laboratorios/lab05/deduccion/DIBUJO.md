@@ -26,17 +26,17 @@ La segunda actividad es una tabla de nueve ventanas con tapa. Detrás de cada ta
 
 ## Las dos actividades
 
-1. **`encajar`.** Antes de bajar el molde, a veces se recorta algo: el `&` del parámetro se dobla hacia atrás y queda a la vista por detrás, y el `const` de fuera de una copia se corta por la línea de puntos y cae en la mesa. Después el molde baja pestaña a pestaña, de fuera hacia dentro. Cuando llega al agujero, lo que asoma se imprime en un recorte que va a su caja. Si a una caja llegan dos recortes iguales, se apilan y se ve uno solo. Si son distintos, no se pueden apilar: quedan cruzados y la bandeja se para ahí.
-2. **`colapsar`.** El lector levanta las tapas en el orden que quiera. En cada ventana hay dos tiras pegadas con sus signos. Un `&` es un gancho, y dos ganchos juntos son una hebilla que se cierra solo si las dos partes son `&&`. En cuanto una es `&`, queda un gancho.
+1. `encajar`. Antes de bajar el molde, a veces se recorta algo: el `&` del parámetro se dobla hacia atrás y queda a la vista por detrás, y el `const` de fuera de una copia se corta por la línea de puntos y cae en la mesa. Después el molde baja pestaña a pestaña, de fuera hacia dentro. Cuando llega al agujero, lo que asoma se imprime en un recorte que va a su caja. Si a una caja llegan dos recortes iguales, se apilan y se ve uno solo. Si son distintos, no se pueden apilar: quedan cruzados y la bandeja se para ahí.
+2. `colapsar`. El lector levanta las tapas en el orden que quiera. En cada ventana hay dos tiras pegadas con sus signos. Un `&` es un gancho, y dos ganchos juntos son una hebilla que se cierra solo si las dos partes son `&&`. En cuanto una es `&`, queda un gancho.
 
 ## Qué se toca
 
-- **Una pareja**: envía `elegir` con su `pareja-C-P`, y baja su siguiente pestaña. Se puede empezar por la segunda, y eso es parte de lo que se enseña: ninguna mira a las demás.
-- **Una caja de `T`**: se abre y se ven los recortes, cada uno con el hilo que vuelve a la pestaña de la que salió.
-- **Una condición**: se abre por dentro. La que falla se queda con el tipo atascado en la ranura.
-- **La cabecera y la línea** se escriben, en `libre` y en cualquier escena. Mientras se escribe no se mueve nada; al salir del campo, las bandejas se montan otra vez.
-- **Una tapa de la tabla**: `elegir` con su `casilla-F-C`. El tipo de debajo se cambia arriba a la izquierda.
-- **Comparación A/B**: dos juegos de tiras, uno sobre otro, con los argumentos alineados. En `lo-que-auto-tira` el recorte de `const` cae en el primero y se queda en el agujero en el segundo.
+- Una pareja: envía `elegir` con su `pareja-C-P`, y baja su siguiente pestaña. Se puede empezar por la segunda, y eso es parte de lo que se enseña: ninguna mira a las demás.
+- Una caja de `T`: se abre y se ven los recortes, cada uno con el hilo que vuelve a la pestaña de la que salió.
+- Una condición: se abre por dentro. La que falla se queda con el tipo atascado en la ranura.
+- La cabecera y la línea se escriben, en `libre` y en cualquier escena. Mientras se escribe no se mueve nada; al salir del campo, las bandejas se montan otra vez.
+- Una tapa de la tabla: `elegir` con su `casilla-F-C`. El tipo de debajo se cambia arriba a la izquierda.
+- Comparación A/B: dos juegos de tiras, uno sobre otro, con los argumentos alineados. En `lo-que-auto-tira` el recorte de `const` cae en el primero y se queda en el agujero en el segundo.
 
 ## El despiece
 
@@ -60,7 +60,7 @@ Al tocar la lámina impresa, las dos tiras se separan en vertical y quedan paral
 
 ## Sin color, sin JavaScript y en papel
 
-El molde se distingue por la trama de cartón y por el agujero, no por el color. Un choque se dibuja con los dientes enfrentados y una cruz. Los fotogramas de cada escena son la mesa en ese paso, con su frase. Debajo se imprime la lista de parejas con lo que dice cada una, que es lo que lee el lector de pantalla: «`const T*` sobre `const char*`: `T = char`».
+El molde se distingue por la trama de cartón y por el agujero. Un choque se dibuja con los dientes enfrentados y una cruz. Los fotogramas de cada escena son la mesa en ese paso, con su frase. Debajo se imprime la lista de parejas con lo que dice cada una, que es lo que lee el lector de pantalla: «`const T*` sobre `const char*`: `T = char`».
 
 ## Lo que hace falta del motor de láminas
 

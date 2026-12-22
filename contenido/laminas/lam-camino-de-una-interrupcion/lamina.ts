@@ -78,7 +78,8 @@ const lamina: Lamina = {
     'No se ven los ciclos. Cuántos tarda cada paso depende del núcleo y de la memoria.',
     'Si el programa está usando la coma flotante, el procesador aparta 18 palabras más, que aquí no salen.',
     'Faltan `BASEPRI` y `FAULTMASK`, otros dos registros que cierran el paso a parte de las interrupciones.',
-    'El NVIC está dibujado como un embudo. Es un esquema de lo que hace, no su circuito.',
+    'Dónde cae cada bloque y cuánto mide es ilustración. El NVIC se dibuja como una tarjeta con dos filas de bits, que es un esquema de lo que hace y no su circuito.',
+    'De la tabla de vectores salen las 54 primeras casillas, hasta la de la 37. En el chip sigue.',
   ],
   fuentes: [arm('§2.3, p. 2-21 a 2-28, y §4.2, p. 4-3 a 4-8'), brown('p. 151 a 174'), valvano],
   piezas: [

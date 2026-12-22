@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { a, contar, de, enFrase, enumerar, nombreDeFuncion, nombreDeModo } from './nombres.ts';
+import { a, de, enFrase, nombreDeFuncion, nombreDeModo } from './nombres.ts';
 import type { Modo } from './tipos.ts';
 
 describe('el nombre de cada forma de llamar', () => {
@@ -77,23 +77,5 @@ describe('los nombres dentro de una frase', () => {
     expect(nombreDeFuncion({ ...funcion, papel: 'ajuste' })).toBe('Ajuste de `Circulo::area`');
     expect(nombreDeFuncion({ ...funcion, papel: 'funcion' })).toBe('`Circulo::area`');
     expect(nombreDeFuncion({ ...funcion, nombre: 'El reparto', papel: 'reparto' })).toBe('El reparto');
-  });
-});
-
-describe('enumerar y contar', () => {
-  it('pone comas y una conjunción al final', () => {
-    expect(enumerar([])).toBe('');
-    expect(enumerar(['C'])).toBe('C');
-    expect(enumerar(['C', 'C++', 'Java'])).toBe('C, C++ y Java');
-  });
-
-  it('usa «e» delante del sonido de la i', () => {
-    expect(enumerar(['C', 'Italia'])).toBe('C e Italia');
-    expect(enumerar(['C', 'hilos'])).toBe('C e hilos');
-    expect(enumerar(['C', 'China'])).toBe('C y China');
-  });
-
-  it('distingue uno de varios', () => {
-    expect([contar(1, 'paso', 'pasos'), contar(2, 'paso', 'pasos')]).toEqual(['1 paso', '2 pasos']);
   });
 });

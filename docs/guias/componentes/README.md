@@ -93,7 +93,7 @@ Una ilustración hecha de piezas que se exploran una a una. Con `pieza` se abre 
 
 ### `<Diseccion id>`
 
-Una declaración, una instrucción o una fórmula desmontada símbolo a símbolo, con sus relaciones. Los datos están en `contenido/disecciones/<id>.ts`.
+Un programa corto, una declaración o una instrucción que se toca pieza a pieza: qué es cada trozo, por qué está, qué pasa si falta y con cuáles está unido. Los datos están en `contenido/disecciones/<id>.ts` y se escriben como dice [disecciones.md](disecciones.md).
 
 ```mdx
 <Diseccion id="dis-static" />
@@ -120,9 +120,17 @@ Una construcción vista a ocho profundidades, de la fuente a la máquina. Al se�
 Simulaciones que controla el lector. Un laboratorio es un sistema completo y se usa en varios capítulos. Un instrumento pone en marcha un solo mecanismo. Qué cumple cualquiera de los dos lo explica el [ADR 0006](../../adr/0006-contrato-de-laboratorio.md).
 
 ```mdx
-<Laboratorio id="lab03" escena="fallo-de-pagina" />
+<Laboratorio id="lab02" escena="canal/cargar-y-usar" />
 
 <Instrumento id="ins-texto-y-tiempo" escena="ocultar" />
+```
+
+### `<CajaDeParticulas titulo version? cuantas? pasos? seguida?>`
+
+La caja de partículas del libro y, enfrente, dónde está cada byte de la que se sigue. El lector la mueve con una manivela, coge una partícula, le cambia un bit o cambia de versión. Todas sus propiedades están en [su guía](particulas.md#la-caja-que-se-ve).
+
+```mdx
+<CajaDeParticulas titulo="Sesenta y cuatro partículas, y los bytes de una" pasos={1} seguida={37} />
 ```
 
 ### `<Secuencia id>`
@@ -253,7 +261,7 @@ Si no hay un programa detrás, la buena se marca con `correcta`:
 
 ### `<Mito n>`
 
-El reto completo de uno de los 21 mitos. Los datos están en `contenido/mitos/`.
+El reto completo de uno de los 21 mitos. Los datos están en `contenido/mitos/`. Antes de apostar se ve entero el programa que lo desmiente: si su ejemplo tiene varios archivos, el mito dice cuál en `contraejemplo.archivo`, y sin él la página no se construye.
 
 ```mdx
 <Mito n={6} />

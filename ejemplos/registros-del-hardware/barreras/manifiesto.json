@@ -1,0 +1,33 @@
+{
+  "id": "registros-del-hardware/barreras",
+  "titulo": "Barreras antes de arrancar un DMA y después de encender la MPU",
+  "archivos": [
+    "enviar.c",
+    "proteger.c"
+  ],
+  "pasos": [
+    {
+      "id": "enviar",
+      "titulo": "La barrera que va antes de arrancar el DMA",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O2 -c enviar.c -o enviar.o && llvm-objdump -d --no-show-raw-insn enviar.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dmb"
+        }
+      }
+    },
+    {
+      "id": "proteger",
+      "titulo": "Las dos barreras que van después de encender la MPU",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O2 -c proteger.c -o proteger.o && llvm-objdump -d --no-show-raw-insn proteger.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "isb"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

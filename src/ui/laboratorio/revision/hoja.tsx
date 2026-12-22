@@ -57,7 +57,12 @@ function dibujar({ usar }: VistaRegistrada): readonly MomentoDibujado[] {
     const distintos = new Map<string, MomentoDibujado>();
     for (const escena of escenarios) {
       const comparada = escena.comparar !== undefined;
-      for (const { lugar, historia, instante } of momentosDe(motor, escena, (de) => acciones?.(de) ?? [], ESTADOS)) {
+      for (const { lugar, historia, instante } of momentosDe(
+        motor,
+        escena,
+        (de) => acciones?.(de) ?? [],
+        ESTADOS,
+      )) {
         const { configuracion, estado, anterior, sucesos, paso, pasos } = instante;
         const piezas = examinador.todas(estado).map(({ explicacion: _, relaciones, ...pieza }) => ({
           ...pieza,

@@ -51,7 +51,7 @@ export interface MallaEnGpu {
 export interface Vivo {
   solido: Solido;
   readonly quien: number;
-  readonly pieza: number;
+  pieza: number;
   readonly ahora: Float64Array;
   readonly destino: Float64Array;
   readonly velocidad: Float64Array;
@@ -291,6 +291,7 @@ export class NivelVivo {
       const antes = vivo.solido;
       if (llevaLetra(vivo) || solido.impresos !== undefined) this.letrasSucias = true;
       vivo.solido = solido;
+      vivo.pieza = this.taller.piezaDe(solido);
       vivo.puesto = puesto;
       vivo.sobra = false;
       vivo.quieto = false;
@@ -565,8 +566,6 @@ export class NivelVivo {
   private sirve(vivo: Vivo, solido: Solido): boolean {
     const antes = vivo.solido;
     return (
-      antes.pieza === solido.pieza &&
-      antes.ejemplar === solido.ejemplar &&
       seDibujaAparte(antes) === seDibujaAparte(solido) &&
       claveDeGrupo(antes) === claveDeGrupo(solido) &&
       // La textura de las luces no puede cambiar de tamaño.

@@ -4,7 +4,7 @@
  */
 import { buscar, en } from '../tablas.ts';
 import { calcularDominancia } from './dominancia.ts';
-import { INDEFINIDO, enRegistro, registrosDe, type FuncionIr, type Operando } from './ir.ts';
+import { INDEFINIDO, enRegistro, registrosDe, sucesoresDe, type FuncionIr, type Operando } from './ir.ts';
 import {
   Versiones,
   cambiarFinal,
@@ -60,6 +60,25 @@ interface PhiAbierta {
 }
 
 /**
+ * Buscar un valor puede pedir otra búsqueda en cada bloque anterior. Con miles de `si` seguidos no cabrían en la
+ * pila de JavaScript, así que cada búsqueda es un generador que cede la siguiente y espera lo que dé.
+ */
+interface Busqueda extends Generator<Busqueda, Operando, Operando> {}
+
+function resolver(primera: Busqueda): Operando {
+  const abiertas = [primera];
+  let hallado = INDEFINIDO;
+  for (let actual = abiertas.at(-1); actual !== undefined; actual = abiertas.at(-1)) {
+    const paso = actual.next(hallado);
+    if (paso.done === true) {
+      abiertas.pop();
+      hallado = paso.value;
+    } else abiertas.push(paso.value);
+  }
+  return hallado;
+}
+
+/**
  * Recorre los bloques en el orden en que salen del programa, sin calcular antes la dominancia. Cuando una
  * lectura llega a un bloque cuyos anteriores no se conocen todos, deja una `phi` a medias, y la acaba al
  * sellarlo. Las que resultan innecesarias se quitan.
@@ -103,7 +122,7 @@ export function construirSsaDeBraun(
   };
 
   /** Si todos los operandos son el mismo, la phi es él. Al quitarla, las que la usaban pueden sobrar también. */
-  const quitarSiSobra = (phi: PhiAbierta): Operando => {
+  function* quitarSiSobra(phi: PhiAbierta): Busqueda {
     const distintos: Operando[] = [];
     for (const operando of phi.operandos.map(alFinal)) {
       const esElla = operando.clase === 'registro' && operando.registro === phi.destino;
@@ -117,25 +136,25 @@ export function construirSsaDeBraun(
     avisar({ tipo: 'sobra', nuevo: phi.destino, por: unico, bloque: phi.bloque, id: phi.id });
     for (const otra of Array.from(phis.values())) {
       const laUsa = registrosDe(otra.operandos).includes(phi.destino);
-      if (laUsa && phis.has(otra.destino)) quitarSiSobra(otra);
+      if (laUsa && phis.has(otra.destino)) yield quitarSiSobra(otra);
     }
     return alFinal(unico);
-  };
+  }
 
-  const completar = (phi: PhiAbierta): Operando => {
+  function* completar(phi: PhiAbierta): Busqueda {
     const { id, registro, bloque } = phi;
-    // Un operando ya leído puede ser una `phi` que se quita mientras se leen los demás.
-    phi.operandos = buscar(llegan, bloque)
-      .map((anterior, lugar) => {
-        const valor = leer(registro, anterior);
-        avisar({ tipo: 'lectura', registro, valor, bloque, instruccion: id, lugar });
-        return valor;
-      })
-      .map(alFinal);
-    return quitarSiSobra(phi);
-  };
+    const leidos: Operando[] = [];
+    for (const [lugar, anterior] of buscar(llegan, bloque).entries()) {
+      const valor = yield leer(registro, anterior);
+      avisar({ tipo: 'lectura', registro, valor, bloque, instruccion: id, lugar });
+      leidos.push(valor);
+    }
+    // Un operando ya leído puede ser una `phi` que se ha quitado mientras se leían los demás.
+    phi.operandos = leidos.map(alFinal);
+    return yield quitarSiSobra(phi);
+  }
 
-  const leer = (registro: number, bloque: number): Operando => {
+  function* leer(registro: number, bloque: number): Busqueda {
     const variablesSuyas = buscar(suyas, bloque);
     const suya = variablesSuyas.get(registro);
     if (suya !== undefined) {
@@ -157,7 +176,7 @@ export function construirSsaDeBraun(
     }
     if (anteriores.length === 1) {
       avisar({ tipo: 'busca', registro, bloque, porque: 'uno' });
-      const valor = leer(registro, anterior);
+      const valor = yield leer(registro, anterior);
       variablesSuyas.set(registro, valor);
       return valor;
     }
@@ -165,17 +184,18 @@ export function construirSsaDeBraun(
     // La phi se apunta antes de mirar los caminos. Si alguno vuelve aquí, la encuentra y no da vueltas sin fin.
     const phi = abrirPhi(registro, bloque);
     variablesSuyas.set(registro, enRegistro(phi.destino));
-    const valor = completar(phi);
+    const valor = yield completar(phi);
     variablesSuyas.set(registro, valor);
     return valor;
-  };
+  }
 
-  const sellarLosQueSePueda = (): void => {
-    for (const { id } of bloques) {
+  const posicion = new Map(bloques.map(({ id }, lugar) => [id, lugar]));
+  const sellarLosQueSePueda = (candidatos: readonly number[]): void => {
+    for (const id of candidatos) {
       if (sellados.has(id) || !buscar(llegan, id).every((anterior) => llenos.has(anterior))) continue;
       sellados.add(id);
       avisar({ tipo: 'sella', bloque: id });
-      for (const phi of buscar(aMedias, id)) completar(phi);
+      for (const phi of buscar(aMedias, id)) resolver(completar(phi));
     }
   };
 
@@ -187,7 +207,7 @@ export function construirSsaDeBraun(
     avisar({ tipo: 'version', registro, nuevo, bloque: entrada, por: 'parametro', cual: lugar });
     return nuevo;
   });
-  sellarLosQueSePueda();
+  sellarLosQueSePueda(bloques.map(({ id }) => id));
   const traducidos = bloques.map((bloque) => {
     const { id } = bloque;
     avisar({ tipo: 'entra', bloque: id });
@@ -196,7 +216,7 @@ export function construirSsaDeBraun(
       (operando: Operando, lugar: number): Operando => {
         if (operando.clase !== 'registro' || !variables.has(operando.registro)) return operando;
         const { registro } = operando;
-        const valor = leer(registro, id);
+        const valor = resolver(leer(registro, id));
         avisar({ tipo: 'lectura', registro, valor, bloque: id, instruccion, lugar });
         return valor;
       };
@@ -214,7 +234,10 @@ export function construirSsaDeBraun(
     const final = cambiarFinal(bloque.final, (operando) => leerAlFinal(operando, 0));
     avisar({ tipo: 'sale', bloque: id });
     llenos.add(id);
-    sellarLosQueSePueda();
+    // Solo puede faltarle este a uno de los que van detrás.
+    sellarLosQueSePueda(
+      sucesoresDe(bloque.final).toSorted((a, b) => buscar(posicion, a) - buscar(posicion, b)),
+    );
     return { ...bloque, instrucciones, final };
   });
 

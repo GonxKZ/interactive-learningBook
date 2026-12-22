@@ -4,7 +4,8 @@ import type { PiezaViva, RelacionViva } from '../../laboratorios/nucleo/motor.ts
 import type { Analisis, ProgramaComprobado } from '../analisis.ts';
 import { codigo } from '../errores.ts';
 import { citar, numeroDe, pieza } from '../guion.ts';
-import { decirPosicion } from '../posicion.ts';
+import { largoParaUnInstrumento } from '../errores-de-lexico.ts';
+import { decirPosicion, PRINCIPIO, tramoVacio } from '../posicion.ts';
 import { preparar } from '../preparar.ts';
 import { bajar } from './bajar.ts';
 import { glosar } from './glosas.ts';
@@ -48,6 +49,9 @@ function traducir(comprobado: ProgramaComprobado): ProgramaIr {
   return programa;
 }
 
+/** Con el doble, los ocho pases ya tardan más de un segundo. */
+export const LETRAS_MAXIMAS = 8000;
+
 export function elegirFuncion({ fuente, funcion: pedida = 'principal' }: ConfiguracionDeIr): {
   readonly errores: Analisis['errores'];
   /** `null` si el programa tiene errores o ninguna función. */
@@ -57,6 +61,10 @@ export function elegirFuncion({ fuente, funcion: pedida = 'principal' }: Configu
   const { errores } = analisis;
   if (preparado === null) return { errores, elegida: null };
   const { comprobado } = preparado;
+  if (fuente.length > LETRAS_MAXIMAS) {
+    const largo = largoParaUnInstrumento(fuente.length, LETRAS_MAXIMAS, tramoVacio(PRINCIPIO));
+    return { errores: [largo], elegida: null };
+  }
   const programa = traducir(comprobado);
   const todas = Array.from(programa.funciones.values());
   // Las que solo calculan un `sea` del nivel superior no ocupan niveles, porque nadie las llama.

@@ -194,7 +194,7 @@ async function guionesDe(html: string): Promise<readonly string[]> {
   for (const [, ruta = ''] of html.matchAll(/<script type="module" src="\/([^"]+)"/gu)) await seguir(ruta);
   return [...vistos];
 }
-const esElAlmacen = (codigo: string): boolean => /indexedDB\.open\(/u.test(codigo);
+const esElAlmacen = (codigo: string): boolean => codigo.includes('indexedDB.open(');
 
 test('el almacén no se descarga con la página, y lo que se hace antes de que llegue no se pierde', async ({
   page,
@@ -231,11 +231,8 @@ test('si no queda sitio en el disco, el libro sigue y lo dice una sola vez', asy
       throw new DOMException('No queda sitio', 'QuotaExceededError');
     };
     IDBObjectStore.prototype.put = lleno;
-    const poner = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (clave, valor) {
-      if (this === localStorage) lleno();
-      poner.call(this, clave, valor);
-    };
+    // `sessionStorage` tiene su propio sitio.
+    Object.defineProperty(localStorage, 'setItem', { value: lleno });
   });
   await abrir(page);
   await expect(papelito(page)).toHaveCount(0);

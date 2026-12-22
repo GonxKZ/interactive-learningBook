@@ -101,6 +101,14 @@ Con el apodo de 25 letras saluda y termina. Con el de 27 muere, y GDB dice dónd
 
 La línea 9 pide cien bytes y está bien escrita. Le ha tocado ser la primera que va a la cima a por memoria después del desbordamiento, y allí glibc lee un tamaño imposible. Así que ya puedes contestar por qué un programa funciona durante meses y un día se cae en una línea que no tiene nada de raro. El error llevaba allí desde el primer día, en el `strcpy`, y lo que ha llegado hoy es un apodo largo.
 
+Ni siquiera hace falta que el `malloc` se vea. Este otro copia el mismo apodo de 27 letras y lo escribe, nada más.
+
+<Codigo ejemplo="errores-de-memoria/ultimo" archivo="saludo.c" />
+
+<Salida ejemplo="errores-de-memoria/ultimo" paso="saludo" />
+
+La primera vez que un programa usa `stdout`, la biblioteca de C le pide a `malloc` un bloque en el que ir juntando el texto antes de enviarlo. Esa petición tropieza con la cima estropeada, y el programa se cae en un `puts` sin haber escrito ni una letra. (En los programas del instrumento ese bloque está quitado, para que no se meta en medio de los demás.)
+
 Caerse, por lo menos, avisa. Vuelve ahora al bloque de `lema` que se quedó en la lista equivocada y mira este otro programa, que guarda también el saldo de la jugadora.
 
 <Codigo ejemplo="errores-de-memoria/lejos" archivo="lejos.c" />
@@ -354,6 +362,8 @@ La 7 tiene masa 2 y va a 3 metros por segundo, así que su energía es $2 \cdot 
   </Respuesta>
 </Predice>
 
+<Ejecucion id="errores-de-memoria/misma-direccion" />
+
 El programa contesta con la energía de la 7, y nadie ha leído memoria liberada ni ha escrito donde no debía. `ultima` está colgante, pero el programa no la usa para llegar a ninguna parte y solo compara su valor con otro. (Por la nota de antes, eso ya es comportamiento indefinido en C. Es el único que hay en este programa.) La comparación dice la verdad, las dos direcciones son iguales. Lo falso era la idea de que una dirección identifica a un objeto para siempre. Lo identifica mientras vive.
 
 Se llama <Define id="problema-aba">problema ABA</Define> por la forma que tiene desde fuera. Miras y hay un valor A, dejas de mirar, cambia a B, vuelve a A, y cuando miras otra vez das por hecho que no ha pasado nada. El caso clásico es de varios hilos que comparten una pila sin cerrojos, y Drepper lo dibuja paso a paso <F id="drepper-2007-memory" en="pág. 90" />. Se cuenta en <C id="sin-cerrojos">Estructuras sin cerrojos</C>. El nuestro tiene un solo hilo, y lo único que hace falta es un `malloc` que reutilice direcciones.
@@ -394,7 +404,7 @@ Lo pilla gracias a una señal. <Epi c="implementacion">Al guardar un bloque pequ
   </Respuesta>
 </Predice>
 
-Para glibc no ha habido ninguna doble liberación. Ha visto un bloque ocupado, lo ha liberado y se lo ha dado a otro, y las tres cosas son normales. Quien se ha quedado sin memoria es `clave`, que no ha hecho nada. Szekeres y otros cuentan la doble liberación como un caso particular del uso tras liberar, en el que el puntero colgante se usa para llamar otra vez a `free` <F id="04-paper-2013-szekeres-sok-2013" en="pág. 4" />.
+Para glibc no ha habido ninguna doble liberación. Ha visto un bloque ocupado, lo ha liberado y se lo ha dado a otro, y las tres cosas son normales. Quien se ha quedado sin memoria es `clave`, que no ha hecho nada. Para Szekeres y otros, ese segundo `free` es un uso tras liberar más, porque `nota` ya colgaba <F id="04-paper-2013-szekeres-sok-2013" en="pág. 4" />.
 
 <Comparativa titulo="Qué hace glibc 2.43 con el segundo free">
 
@@ -515,23 +525,19 @@ Un error de una clase suele traer otro. Si el rótulo fuera más grande que el c
 
 El compilador no ha avisado, porque a `const void *` se convierte cualquier puntero sin preguntar. Las dos `struct` llevan un campo `clase` que habría bastado para detectarlo, y ninguna función lo mira.
 
-## Siete errores que se repiten cada curso
+## Siete errores que caben en quince líneas
 
 <Desarrolla tema="errores-con-malloc" />
 
-Los autores de OSTEP dan clase de sistemas operativos y tienen una lista de los errores con `malloc` y `free` que ven una y otra vez. De todos dicen que compilan y se ejecutan sin que el compilador diga ni pío <F id="03-libro-2023-ostep-14-vm-api" en="págs. 4 a 7" />. Son estos siete:
+Los programas de este capítulo tienen veinte o treinta líneas, y un compilador podría perderse en ellos. Para ponérselo fácil hemos escrito otros siete, de quince líneas como mucho y con un solo error cada uno.
 
-1. Olvidarse de pedir la memoria y copiar a donde apunte un puntero sin valor.
-2. Pedir de menos, casi siempre un byte, el del cero final.
-3. No dar valor a lo que se ha pedido.
-4. No liberarlo.
-5. Liberarlo antes de terminar de usarlo.
-6. Liberarlo dos veces.
-7. Pasar a `free` una dirección que no dio `malloc`.
+- Dos se equivocan al pedir memoria. `olvidar.c` escribe a través de un puntero al que nadie ha dado un bloque, y `de-menos.c` pide 4 bytes para guardar cuatro enteros.
+- `sin-valor.c` pide lo justo e imprime un número que no ha escrito.
+- Cuatro se equivocan con `free`. A `no-liberar.c` se le olvida, `antes-de-tiempo.c` lo llama cuando todavía le queda una lectura, `dos-veces.c` lo repite y `lo-que-no-toca.c` le da la dirección del segundo byte de su bloque.
 
-El segundo tiene una variante que no se ve leyendo el código. En `malloc(n * sizeof(int))`, si `n` vale 4 611 686 018 427 387 905, el producto no cabe en 64 bits, da la vuelta y se piden 4 bytes. `calloc` comprueba esa cuenta por ti (<C id="pedir-y-devolver-memoria">Pedir y liberar memoria</C>).
+Pedir de menos tiene una variante que no se ve leyendo el código. En `malloc(n * sizeof(int))`, si `n` vale 4 611 686 018 427 387 905, el producto no cabe en 64 bits, da la vuelta y se piden 4 bytes. `calloc` comprueba esa cuenta por ti (<C id="pedir-y-devolver-memoria">Pedir y liberar memoria</C>).
 
-Cada uno cabe en un programa de diez líneas, así que los hemos escrito y se los hemos dado a los compiladores de hoy.
+La selección sale de OSTEP, un libro de sistemas operativos, que cuenta que el compilador no se queja de ninguno <F id="03-libro-2023-ostep-14-vm-api" en="págs. 4 a 7" />. Eso se puede comprobar.
 
 <Predice id="cuantos-avisa" pregunta="De los siete, ¿cuántos señala GCC 15.2 si no le das ninguna opción?">
   <Opcion>Ninguno, como dice OSTEP</Opcion>
@@ -539,27 +545,27 @@ Cada uno cabe en un programa de diez líneas, así que los hemos escrito y se lo
   <Opcion>Cuatro</Opcion>
   <Opcion>Los siete</Opcion>
   <Respuesta>
-  Solo el séptimo, liberar una dirección que no dio `malloc`. Con `-Wall` señala cinco, y siguen escapándose pedir un byte de menos y no liberar.
+  Solo `lo-que-no-toca.c`, que libera una dirección que no dio `malloc`. Con `-Wall` señala cinco, y siguen escapándosele `de-menos.c` y `no-liberar.c`.
   </Respuesta>
 </Predice>
 
-Esta tabla junta lo que dijo cada compilador y cómo terminó cada programa. Busca primero las dos filas en las que casi nadie avisa.
+Esta tabla junta lo que dijo cada compilador y cómo terminó cada programa. Arriba están los que pasan más desapercibidos.
 
 <Comparativa titulo="Quién avisa de cada error en su programa mínimo">
 
-| Error | GCC | GCC `-Wall` | Clang `-Wall` | GCC `-fanalyzer` | Al ejecutarlo |
+| Programa | GCC | GCC `-Wall` | Clang `-Wall` | GCC `-fanalyzer` | Al ejecutarlo |
 |---|---|---|---|---|---|
-| Olvidarse de pedir | no | sí | sí | sí | muere, 139 |
-| Pedir de menos | no | no | no | sí | termina con 0 |
-| No dar valor | no | sí | no | sí | termina con 0 |
-| No liberar | no | no | no | sí | termina con 0 |
-| Liberar antes de tiempo | no | sí | no | sí | termina con 0 |
-| Liberar dos veces | no | sí | no | sí | muere, 134 |
-| Liberar lo que no toca | sí | sí | no | sí | muere, 134 |
+| `de-menos.c` | no | no | no | sí | termina con 0 |
+| `no-liberar.c` | no | no | no | sí | termina con 0 |
+| `sin-valor.c` | no | sí | no | sí | termina con 0 |
+| `antes-de-tiempo.c` | no | sí | no | sí | termina con 0 |
+| `dos-veces.c` | no | sí | no | sí | muere, 134 |
+| `olvidar.c` | no | sí | sí | sí | muere, 139 |
+| `lo-que-no-toca.c` | sí | sí | no | sí | muere, 134 |
 
 </Comparativa>
 
-El analizador de GCC los encuentra todos. Son programas de diez líneas en los que el error está a la vista, y con los otros del capítulo no le va tan bien. En la cámara sí ve que se usa un bloque liberado, aunque el error se reparta entre tres funciones. En el apodo del principio, en el saldo y en el eco solo avisa de que `malloc` podría devolver un puntero nulo, que no es lo que falla. En el programa de la energía dice eso mismo, y en el de las figuras, nada. Si avisa, merece la pena mirar. Si calla, no sabes más que antes.
+El analizador de GCC los encuentra todos. Son programas muy cortos en los que el error está a la vista, y con los otros del capítulo no le va tan bien. En la cámara sí ve que se usa un bloque liberado, aunque el error se reparta entre tres funciones. En el apodo del principio, en el saldo y en el eco solo avisa de que `malloc` podría devolver un puntero nulo, que no es lo que falla. En el programa de la energía dice eso mismo, y en el de las figuras, nada. Si avisa, merece la pena mirar. Si calla, no sabes más que antes.
 
 Las pantallas completas, una por compilador:
 
@@ -605,28 +611,30 @@ Hasta aquí los errores han hecho daño por accidente. Este es el mismo desborda
 
 «Reinas de los Siete Mares» ha entrado en el panel de administración. Su última `s` ha caído en `administrador`, que ha pasado de 0 a 115, y cualquier número distinto de cero vale como sí. Nadie ha roto una contraseña ni ha metido código en el programa, y si alguien descubre qué ocurre con el byte 25 podrá repetirlo cuando quiera. Szekeres y otros ponen como ejemplo una variable `isAdmin` igual que esta, y llaman a estos ataques *data-only*, solo de datos <F id="04-paper-2013-szekeres-sok-2013" en="pág. 5" />.
 
-El artículo dibuja en su figura 1 el camino completo, desde el error hasta que el atacante consigue lo que quiere, con lo que podría cortarlo en cada paso <F id="04-paper-2013-szekeres-sok-2013" en="pág. 3, figura 1" />. El camino que acaba tomando el control del programa es este:
+El programa lo ha compilado GCC sin más opciones, y en Ubuntu eso ya trae varias defensas contra los ataques.
 
-| Paso | Qué ocurre | Qué lo corta |
+<Salida ejemplo="errores-de-memoria/administrador" paso="defensas" />
+
+Con `DYN`, Linux coloca el programa cada vez en una dirección distinta. En `GNU_STACK` falta la `E` de ejecutar, así que el procesador no ejecutaría nada de lo que hubiera en la pila, que es donde está `j`. Y con `IBT, SHSTK` está preparado para que el procesador vigile adónde salta. Ninguna de las tres ha estorbado al apodo.
+
+Están pensadas contra otro ataque, el que consigue que el programa ejecute lo que quiera quien lo ataca. A ese no le basta con que un dato deje de valer 0. Su escritura tiene que caer encima de una dirección a la que el programa vaya a saltar, como la de vuelta de una función, y dejar ahí otra que le convenga.
+
+| Defensa | Contra el apodo de 25 letras | Contra quien quiere ejecutar otra cosa |
 |---|---|---|
-| 1 | Un puntero se sale de su objeto o se queda colgante | La seguridad de memoria |
-| 2 | Se usa ese puntero para leer, escribir o liberar | La seguridad de memoria |
-| 3 | La escritura cambia un puntero a código, como la dirección de vuelta de una función | Que esos punteros no se puedan cambiar |
-| 4 | El valor nuevo es la dirección que le conviene al atacante, que tiene que conocerla | Colocar el programa cada vez en una dirección al azar |
-| 5 | El programa salta con ese puntero, al volver de una función o al llamar a otra | Comprobar que el destino del salto es de los previstos |
-| 6 | Se ejecuta lo que hay en el destino | Que los datos no se puedan ejecutar |
+| Comprobar que la copia cabe | No llega a escribir en `administrador` | No llega a escribir en ninguna dirección de salto |
+| Cambiar de sitio el programa en cada ejecución | Nada. `administrador` va siempre 24 bytes detrás del principio de `apodo` | Tiene que averiguar antes la dirección que le conviene |
+| No ejecutar los datos | Nada. No trae código | Solo puede usar el código que ya está en el programa |
+| Vigilar los saltos | Nada. Lo único que cambia es por qué lado del `if` va | Solo le valen los destinos permitidos |
 
-Lo que importa de la tabla es dónde están las dos primeras filas. Cortar ahí acaba con todos los caminos de la figura, los que toman el control y los que solo cambian datos o los leen <F id="04-paper-2013-szekeres-sok-2013" en="pág. 4" />. Lo demás corta un camino y deja abiertos otros. Nuestro apodo, por ejemplo, llega al panel sin pasar por los pasos 4, 5 y 6, así que ni las direcciones al azar ni los datos no ejecutables le estorban.
+La primera fila es la única que sirve en las dos columnas. Szekeres y sus coautores dibujan en una figura todos los caminos que salen de un error de memoria, también los que solo sacan datos <F id="04-paper-2013-szekeres-sok-2013" en="pág. 3, figura 1" />, y las demás defensas cortan unos y dejan abiertos otros.
 
-Las defensas de los pasos 3 a 6 están en <C id="dificultar-el-ataque">Ponérselo difícil al atacante</C>, y los intentos de garantizar los dos primeros, en <C id="defensas-de-memoria">Que el hardware compruebe cada puntero</C>.
+Las tres últimas filas se cuentan en <C id="dificultar-el-ataque">Ponérselo difícil al atacante</C>, y los intentos de garantizar la primera, en <C id="defensas-de-memoria">Que el hardware compruebe cada puntero</C>.
 
 ## Lo que se ha contado en treinta y cinco años
 
 <Desarrolla tema="treinta-y-cinco-anos" />
 
-En febrero de 2024, la oficina de ciberseguridad de la Casa Blanca publicó un informe que pide a la industria que adopte lenguajes con seguridad de memoria. Entre las vulnerabilidades de las últimas décadas a las que contribuyó la falta de seguridad de memoria cita cuatro: el gusano Morris de 1988, el gusano Slammer de 2003, que tumbaba servicios, Heartbleed en 2014 y BLASTPASS en 2023. «Durante más de 35 años, esta misma clase de vulnerabilidad ha incordiado al ecosistema digital», escribe <F id="04-paper-2024-whitehouse-oncd-2024" en="pág. 7" />.
-
-El informe divide los errores en espaciales y temporales, los mismos nombres que ya usas. Los cuatro casos solo los nombra, sin entrar en qué falló en cada uno.
+Entre el gusano Morris, de 1988, y BLASTPASS, de 2023, hay treinta y cinco años, y en los dos hizo falta un error de memoria. Un informe de la Casa Blanca los nombra, con otros dos, para pedir a la industria que se pase a lenguajes en los que casi ninguno de estos errores se pueda cometer <F id="04-paper-2024-whitehouse-oncd-2024" en="pág. 7" />. Es de febrero de 2024 y separa los errores en espaciales y temporales, como el plano de este capítulo. Qué falló en cada uno de los cuatro casos no lo cuenta.
 
 Las cifras que más se repiten necesitan su apellido:
 
@@ -637,7 +645,7 @@ Ninguna de las dos dice que el 70 % de los fallos de los programas sean de memor
 
 Una parte del dato de Chromium sí se entiende desde aquí. Los desbordamientos de este capítulo se ven leyendo una función. Los usos tras liberar reparten sus pasos entre tres o cuatro, escritas quizá por personas distintas en años distintos, y todas correctas si las lees por separado.
 
-La mayoría de los programas de este capítulo han terminado con código 0 y una salida creíble, y a varios no les encontró nada el compilador. Hace falta algo que vigile el programa mientras corre y compare cada acceso con la memoria que de verdad se pidió. Es lo que hacen las herramientas de <C id="detectores-de-memoria">Detectarlos</C>. El manual de una de ellas, Memcheck, avisa de que estos errores suelen pasar mucho tiempo sin que nadie los vea y después causan caídas sueltas, difíciles de diagnosticar <F id="04-especificacion-2025-valgrind-mc-manual" en="§4.1" />. A otra le darás el programa de la energía, con su error dentro, y no dirá nada.
+La mayoría de los programas de este capítulo han terminado con código 0 y una salida creíble, y a varios no les encontró nada el compilador. Hace falta algo que vigile el programa mientras corre y compare cada acceso con la memoria que de verdad se pidió. Es lo que hacen las herramientas de <C id="detectores-de-memoria">Detectarlos</C>. Memcheck, por ejemplo, habría señalado el `strcpy` del principio con el apodo de 24 letras y también con el de 25, que terminaba bien <F id="04-especificacion-2025-valgrind-mc-manual" en="§4.2.1" />. En el programa de la energía, en cambio, ninguna encontrará nada.
 
 ## Ejercicios
 
@@ -707,15 +715,15 @@ Con dos caen `21 21 00` y la cabecera pasa a valer `0x2121`. El tamaño que lee 
 
 <Ejercicio id="roba-el-secreto" titulo="Ordena las líneas para leer lo ajeno" tipo="instrumento">
 
-En la escena «Libre», con estas seis instrucciones, encuentra un orden en el que `puts(a)` escriba `abracadabra`. Después busca otro en el que `puts(a)` escriba lo que debe, sin quitar ninguna.
+En la escena «Libre» están estas seis instrucciones, y en este orden no hay ningún error. Cámbialo, sin quitar ninguna, hasta que `puts(a)` escriba `abracadabra`. ¿Hay más de una manera?
 
 ```c
-a = malloc(24);
+char *a = malloc(24);
 strcpy(a, "hola");
-free(a);
-b = malloc(24);
+char *b = malloc(24);
 strcpy(b, "abracadabra");
 puts(a);
+free(a);
 ```
 
 ¿Cambia algo si `b` pide 40 bytes en vez de 24? ¿Y si pide 10?
@@ -728,7 +736,7 @@ puts(a);
 
 <Solucion>
 
-El orden de la lista ya lo consigue. `a` se libera antes de que se pida `b`, `b` recibe su bloque y `puts(a)` lee lo que `b` acaba de escribir. Para que todo esté bien basta con llevar `free(a)` al final.
+Hay que llevar `free(a)` delante del segundo `malloc`. Entonces `b` recibe el bloque de `a`, y `puts(a)` lee lo que `b` acaba de escribir. Hay cuatro maneras, según dónde quede `strcpy(a, "hola")`. Vale cualquier sitio menos el que hay entre `strcpy(b, "abracadabra")` y `puts(a)`, porque desde ahí «hola» taparía lo que querías leer. En tres de las cuatro va detrás del `free`, y es otro uso tras liberar.
 
 Con 40 bytes no pasa, porque un bloque de 40 gasta 48 y va a otra lista. `b` recibe un bloque nuevo y `puts(a)` lee lo que `free` dejó escrito en el suyo. Sigue siendo un uso tras liberar, aunque ahora saque basura en vez de un secreto. Con 10 vuelve a pasar, porque glibc no hace bloques de menos de 32 bytes y los dos caen en la misma lista. Y de paso has metido otro error, un desbordamiento, ya que «abracadabra» con su cero son 12 bytes.
 

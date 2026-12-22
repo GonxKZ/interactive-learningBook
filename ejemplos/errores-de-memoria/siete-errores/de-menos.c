@@ -1,11 +1,10 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 int main(void) {
-    const char *texto = "hola";
-    char *copia = malloc(strlen(texto));
-    strcpy(copia, texto);
-    puts(copia);
-    free(copia);
+    int *puntos = malloc(4);
+    for (int i = 0; i < 4; i++)
+        puntos[i] = i;
+    printf("%d\n", puntos[3]);
+    free(puntos);
 }

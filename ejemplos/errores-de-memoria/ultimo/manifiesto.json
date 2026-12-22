@@ -1,7 +1,7 @@
 {
   "id": "errores-de-memoria/ultimo",
   "titulo": "El malloc que se cae sin haber hecho nada malo",
-  "archivos": ["ultimo.c"],
+  "archivos": ["ultimo.c", "saludo.c"],
   "pasos": [
     {
       "id": "veinticinco",
@@ -18,10 +18,7 @@
       "id": "veintisiete",
       "titulo": "Con el apodo de 27 letras",
       "orden": "./ultimo \"La Reina de los Siete Mares\"",
-      "espera": {
-        "clase": "muere-por",
-        "senal": "SIGABRT"
-      }
+      "espera": { "clase": "muere-por", "senal": "SIGABRT" }
     },
     {
       "id": "donde",
@@ -33,6 +30,12 @@
           "contiene": "malloc(100)"
         }
       }
+    },
+    {
+      "id": "saludo",
+      "titulo": "Escribir el apodo y nada más",
+      "orden": "gcc -std=c23 -g saludo.c -o saludo && ./saludo \"La Reina de los Siete Mares\"",
+      "espera": { "clase": "muere-por", "senal": "SIGABRT" }
     }
   ],
   "determinista": true

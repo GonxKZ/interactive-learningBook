@@ -1,8 +1,7 @@
 #include <stdio.h>
-#include <string.h>
 
 int main(void) {
-    char *copia;
-    strcpy(copia, "hola");
-    puts(copia);
+    int *marcador;
+    marcador[0] = 3;
+    printf("%d\n", marcador[0]);
 }

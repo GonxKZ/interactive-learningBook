@@ -1,16 +1,20 @@
 {
   "id": "errores-de-memoria/ultimo",
-  "huella": "cac980c106b75e669ac83985a6e7977f86bf1318001265c5f2bde4e3da25f8f5",
+  "huella": "2e168421c723a96c1731ad545e92c3a5f3848c07f98248f3d0b15bdc0535e6b9",
   "huellas": {
-    "manifiesto": "440b2088d0da2d878251cc7db7e3389f68b92490494b5c0e52cb81fa63cbae7c",
+    "manifiesto": "7d11e056c4d0342841dd0c0b43c2377c4be486f9dfd4d268c56cb78891cef3f4",
     "archivos": [
       {
         "nombre": "ultimo.c",
         "huella": "5c53aa02936274468dcf66ca7a1111ca0f6a4274035351120fb178e3124f7e61"
+      },
+      {
+        "nombre": "saludo.c",
+        "huella": "7e0a0b8a4f5c5a10b9c1a9a193412142f53a4e813a195d99749179edaed7ddaf"
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:01:47.655Z",
+  "ejecutado": "2026-12-22T07:04:12.920Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "gdb": "GNU gdb (Ubuntu 17.1-2ubuntu1) 17.1",
@@ -41,6 +45,14 @@
       "senal": null,
       "salida": "malloc(): corrupted top size\n#10 ‹A› in main (argc=2, argv=‹B›) at ultimo.c:9\n9\t    char *saludo = malloc(100);\n",
       "errores": ""
+    },
+    {
+      "id": "saludo",
+      "orden": "gcc -std=c23 -g saludo.c -o saludo && ./saludo \"La Reina de los Siete Mares\"",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "malloc(): corrupted top size\n"
     }
   ]
 }

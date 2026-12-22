@@ -1,13 +1,13 @@
 {
   "id": "errores-de-memoria/siete-errores",
-  "titulo": "Los siete errores que OSTEP ve repetirse cada curso",
+  "titulo": "Siete programas cortos, con un error de malloc o de free en cada uno",
   "archivos": [
-    "olvidar.c",
     "de-menos.c",
-    "sin-valor.c",
     "no-liberar.c",
+    "sin-valor.c",
     "antes-de-tiempo.c",
     "dos-veces.c",
+    "olvidar.c",
     "lo-que-no-toca.c",
     "avisos.sh",
     "correr.sh"

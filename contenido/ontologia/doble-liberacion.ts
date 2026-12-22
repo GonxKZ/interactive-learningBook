@@ -41,7 +41,7 @@ export default definirTermino({
       termino: 'uso-tras-liberar',
       vinculo: 'es-un',
       explicacion:
-        'Szekeres y otros la tratan como un uso tras liberar en el que lo que se hace con el puntero colgante es llamar otra vez a `free`.',
+        'El puntero ya colgaba, y dárselo a `free` es una forma de usarlo. Así la clasifican Szekeres y otros.',
     },
     {
       termino: 'propiedad',

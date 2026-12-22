@@ -1,8 +1,8 @@
 {
   "id": "errores-de-memoria/administrador",
-  "huella": "7c67db816ca9df9859b54befe91eb7ad9134a2a2babe8c29907ac5aaf3853d49",
+  "huella": "62b00d68c10a230e91e397cdfe6ab95710d2d0c23e4288934cb3b3e5f6c30604",
   "huellas": {
-    "manifiesto": "450c75f60a6417d277cab261d2f47682a0871851a4a1fc4e692daea009f0c1f5",
+    "manifiesto": "74b1e37477424158cb4314782d0a0d60ccea7c1fc373cec13b4cd4e8ccc02b49",
     "archivos": [
       {
         "nombre": "entrar.c",
@@ -10,11 +10,12 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:55:56.918Z",
+  "ejecutado": "2026-12-22T07:20:07.447Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
-    "linux": "Linux 7.0.0-48-generic"
+    "linux": "Linux 7.0.0-48-generic",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.46"
   },
   "pasos": [
     {
@@ -31,6 +32,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "panel de administración\n",
+      "errores": ""
+    },
+    {
+      "id": "defensas",
+      "orden": "readelf -hlnW entrar | awk '/Type:.*DYN/ {$1=$1; print} /GNU_STACK/ {print $1, $7} sub(/.*feature: /, \"\") && sub(/, x86 ISA.*/, \"\")'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Type: DYN (Position-Independent Executable file)\nGNU_STACK RW\nIBT, SHSTK\n",
       "errores": ""
     }
   ]

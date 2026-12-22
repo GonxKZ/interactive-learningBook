@@ -43,7 +43,7 @@
       },
       {
         "en": "if (p->cuenta == 0) {",
-        "texto": "Con la cuenta en 1 no se libera nada, y ya no queda nadie fuera que pueda volver a llamar a `soltar`."
+        "texto": "Con la cuenta en 1 no se libera nada. Cuando `main` haya soltado a las dos, no quedará nadie fuera que pueda volver a llamar a `soltar`."
       }
     ]
   }

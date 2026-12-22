@@ -57,11 +57,11 @@ describe('los tipos', () => {
     expect(leidos).toEqual([
       '255',
       '−1',
-      '65.535',
+      '65\u202F535',
       '−1',
-      '4.294.967.295',
+      '4\u202F294\u202F967\u202F295',
       '−1',
-      '18.446.744.073.709.551.615',
+      '18\u202F446\u202F744\u202F073\u202F709\u202F551\u202F615',
       '−1',
       '`NaN`',
       '`NaN`',
@@ -131,7 +131,7 @@ describe('a dónde va cada byte', () => {
       const leido = (como: AMano): string =>
         valor(acabar(con(orden, copia(0, 0, 0, 1, 0xbb), lee('uint32_t', 0, como))), 'var-y');
       expect(leido('primero-el-mas')).toBe('`0x0000 01BB`, que como `uint32_t` vale 443');
-      expect(leido('primero-el-menos')).toBe('`0xBB01 0000`, que como `uint32_t` vale 3.137.404.928');
+      expect(leido('primero-el-menos')).toBe('`0xBB01 0000`, que como `uint32_t` vale 3\u202F137\u202F404\u202F928');
     }
   });
 
@@ -139,7 +139,7 @@ describe('a dónde va cada byte', () => {
     const red: Linea = { clase: 'a-red', nombre: 'x' };
     const trasRed = (orden: Orden, tipo: Tipo, texto: string): string =>
       valor(acabar(con(orden, x(tipo, texto), red)), 'var-x');
-    expect(trasRed('little', 'uint16_t', '80')).toBe('`0x5000`, que como `uint16_t` vale 20.480');
+    expect(trasRed('little', 'uint16_t', '80')).toBe('`0x5000`, que como `uint16_t` vale 20\u202F480');
     expect(trasRed('big', 'uint16_t', '80')).toBe('`0x0050`, que como `uint16_t` vale 80');
     expect(trasRed('little', 'uint64_t', '1')).toContain('`0x0100 0000 0000 0000`');
     expect(narracion(hacer(con('little', x('uint16_t', '80'), red), PASO), PASO)).toMatch(
@@ -287,7 +287,7 @@ describe('el motor de la mesa `bytes`', () => {
     expect(tira(cambiado, 4)).toEqual([0x6f, 0x45, 0x23, 0x01]);
     expect([cambiado.linea, cambiado.memoria[0]?.huella]).toEqual([2, { tipo: 'uint32_t', desde: 0 }]);
     expect(valor(cambiado, 'lecturas/uint8-t')).toBe('111');
-    expect(valor(cambiado, 'lecturas/uint32-t')).toBe('19.088.751');
+    expect(valor(cambiado, 'lecturas/uint32-t')).toBe('19\u202F088\u202F751');
     expect(hacer(cambiado, { tipo: 'alternar-bit', byte: 0, bit: 3 })).toEqual(estado);
     expect(narracion(estado, { tipo: 'alternar-bit', byte: 0, bit: 3 })).toBe(
       'Cambia el bit 3 del byte `0x1000`, que ahora vale `0x6F`.',
@@ -298,11 +298,11 @@ describe('el motor de la mesa `bytes`', () => {
   it('las lecturas empiezan donde se diga, y solo salen los tipos que caben', () => {
     const estado = acabar(con('little', copia(8, 0x48, 0x4f, 0x4c, 0x41)));
     const mirando = (en: number): EstadoDeBytes => hacer(estado, { tipo: 'mirar', en });
-    expect(valor(mirando(8), 'lecturas/uint32-t')).toBe('1.095.520.072');
+    expect(valor(mirando(8), 'lecturas/uint32-t')).toBe('1\u202F095\u202F520\u202F072');
     expect(valor(mirando(8), 'lecturas/texto')).toBe('`HOLA....`');
     expect(motor.examinar(mirando(8), 'lecturas/uint16-t')?.cifras?.map((cifra) => cifra.valor)).toEqual([
-      '20.296',
-      '18.511',
+      '20\u202F296',
+      '18\u202F511',
     ]);
     expect(motor.examinar(mirando(13), 'lecturas')?.partes).toEqual([
       'lecturas/uint8-t',

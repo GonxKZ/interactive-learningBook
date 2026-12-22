@@ -17,7 +17,7 @@ const ecuacion: Ecuacion = {
       minimo: 0.1,
       maximo: 100,
       paso: 0.1,
-      inicial: 10,
+      inicial: 5,
       escala: 'logaritmica',
     },
     {

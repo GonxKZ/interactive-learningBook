@@ -82,7 +82,7 @@ Un detalle de esa cuenta suele engañar. Cuando se dice que una copia va a 18,5 
 
 <Desarrolla tema="escrituras-no-temporales" />
 
-Si el programa sabe que va a pisar la línea entera, puede decirlo. Para eso hay unas instrucciones de escritura que no pasan por las cachés, las *escrituras no temporales*. Según Drepper, «do not read a cache line and then modify it» <F id="drepper-2007-memory" en="§6.1, p. 47" />, no leen una línea para después cambiarla. Lo que se escribe se va juntando en unos huecos de 64 bytes dentro del núcleo y, cuando uno se llena, la línea sale hacia la memoria. El viaje de más desaparece.
+Nuestra copia va a pisar el destino entero, y el programa lo sabe antes de empezar. Lo que falta es decírselo al núcleo. Para eso hay unas instrucciones de escritura que no pasan por las cachés, las *escrituras no temporales*. Según Drepper, «do not read a cache line and then modify it» <F id="drepper-2007-memory" en="§6.1, p. 47" />, no leen una línea para después cambiarla. Lo que se escribe se va juntando en unos huecos de 64 bytes dentro del núcleo y, cuando uno se llena, la línea sale hacia la memoria. El viaje de más desaparece.
 
 El nombre viene de la localidad temporal, la costumbre de volver a usar pronto lo que se acaba de usar. «No temporal» avisa de que esta vez no va a pasar.
 
@@ -141,7 +141,7 @@ Medir una copia parece fácil. Reservas dos bloques, llenas el primero, lo copia
 
 El origen no estaba en la caché en ninguna de las tres, porque ocupa 32 veces más que la última. Lo que delata a la primera es la otra columna que escribe el programa.
 
-Medio gibibyte son 131 072 páginas de 4096 bytes, y la primera copia ha tenido ese mismo número de fallos de página, con alguno de propina. `malloc` no había dado memoria. Había dado direcciones. El sistema operativo entrega cada página la primera vez que alguien la toca y, antes de entregarla, la llena de ceros, para que no puedas leer lo que dejó otro programa. Así que la primera copia ha parado más de cien mil veces, y cada página se ha escrito dos. Verás cómo funciona en <C id="memoria-virtual">Un espacio de direcciones para cada uno</C>.
+Medio gibibyte son 131 072 páginas de 4096 bytes, y la primera copia ha tenido ese mismo número de fallos de página, con alguno de propina. `malloc` no había dado memoria. Había dado direcciones. El sistema operativo entrega cada página la primera vez que alguien la toca y, antes de entregarla, la llena de ceros, para que no puedas leer lo que dejó otro programa. Así que la primera copia ha parado más de cien mil veces, y cada página se ha escrito dos. Verás cómo funciona en <C id="memoria-virtual">Un espacio de direcciones para cada uno</C>.
 
 Para medir una copia hay que tocar antes el destino. Y para que un programa no tartamudee, también. Un juego que reserva su memoria al arrancar y no la toca paga esas paradas en mitad de la partida.
 
@@ -202,9 +202,9 @@ En este portátil hay un procesador y un nodo, y toda la memoria está igual de 
 
 <Desarrolla tema="dma" />
 
-Queda por explicar lo que viste al principio. La manera más simple de hablar con un disco o con una tarjeta es que pase todo por el procesador, y así empezaron los PC <F id="drepper-2007-memory" en="§2, p. 3" />. Para mandar un bloque al disco, el núcleo leía una palabra de la memoria, la escribía en un registro del disco, leía la siguiente y así hasta el final. Es un trabajo en el que no hay nada que decidir, y ocupa al procesador entero.
+Queda por explicar lo que viste al principio. Medio gigabyte cruzó el ordenador y al procesador le costó unas décimas de milisegundo. En los primeros PC no habría podido ser, porque hasta lo que iba al disco pasaba por él <F id="drepper-2007-memory" en="§2, p. 3" />. De 8 bytes en 8 bytes, medio gigabyte son 67 millones de lecturas y otras tantas escrituras. Son todas iguales, no hay nada que decidir en ninguna, y mientras las hace no hace otra cosa.
 
-Con <Define id="dma">DMA</Define>, *direct memory access*, el que va a la memoria es el dispositivo. El sistema operativo le dice dónde están los datos, cuántos son y en qué sentido van, y se pone con otra cosa. Cuando el dispositivo termina, avisa con una interrupción <F id="03-libro-2023-ostep-36-file-devices" en="§36.5, pp. 6-7" />.
+En esas décimas de milisegundo, el programa escribió un encargo. Decía de dónde a dónde y cuántos bytes. Los 67 millones de lecturas las hizo la tarjeta por su cuenta, y a eso se le llama <Define id="dma">DMA</Define>, *direct memory access*. Nuestro programa se quedó esperando porque no tenía otra cosa que hacer. Uno que sí la tenga puede dejar el encargo, seguir con lo suyo y enterarse del final por una interrupción <F id="03-libro-2023-ostep-36-file-devices" en="§36.5, pp. 6-7" />.
 
 Una tarjeta de red lo tiene más difícil que un disco, porque los paquetes llegan sin que nadie los pida. Hay que dejarle los huecos preparados de antemano. Se hace con una tabla circular en la memoria, el *anillo de fichas*. En cada ficha pone dónde hay un búfer libre y cuánto cabe, y la tarjeta va gastando fichas a medida que llegan paquetes. El procesador va detrás, vaciando búferes y reponiendo.
 
@@ -317,13 +317,13 @@ Y aunque los dos vean la misma memoria, falta el orden. La ficha tiene que estar
 
 La tarjeta gráfica, la de red y los discos rápidos se conectan hoy con <Define id="pcie">PCIe</Define>. Le estamos llamando cable, y en un ordenador de mesa suelen ser pistas de cobre dibujadas en la placa. Un enlace une a dos y está hecho de *carriles*, y cada carril son dos pares de cables, uno para ir y otro para volver. Por cada par pasa un bit detrás de otro, muy deprisa. Los 512 MiB del principio se repartieron entre ocho.
 
-El ritmo lo marca la generación. En la tercera, por cada par pasan 8000 millones de bits por segundo, y se escribe 8 GT/s, de gigatransferencias. En la cuarta son 16. Con 16 carriles de cuarta generación salen 16 × 16 = 256 gigabits, que son 32 GB por segundo.
+El ritmo lo marca la generación. Linux dice que la gráfica de este ordenador puede ir a 16 GT/s, de gigatransferencias. Son 16 000 millones de bits por segundo en cada par, y es lo que alcanza la cuarta generación. Con 16 carriles saldrían 16 × 16 = 256 gigabits, que son 32 GB por segundo.
 
-NVIDIA da para la A100 un poco menos, «31.5 GB/sec of bandwidth per direction for x16 connections» <F id="17-2020-nvidia-ampere-a100-whitepaper" en="p. 53" />, y 15,75 para la generación anterior <F id="17-2020-nvidia-ampere-a100-whitepaper" en="p. 17" />. Lo que falta son bits que el enlace añade para que los dos lados no pierdan el compás. De cada 130 que pasan, 128 son datos, y 32 × 128 / 130 da justo 31,5.
+NVIDIA da para la A100, con esos 16 carriles, 31,5 GB/s en cada sentido <F id="17-2020-nvidia-ampere-a100-whitepaper" en="p. 53" />. El medio gigabyte que falta son bits que el enlace añade por su cuenta y que no son datos tuyos. Para la generación anterior da la mitad, 15,75 <F id="17-2020-nvidia-ampere-a100-whitepaper" en="p. 17" />.
 
-Así que decir «PCIe 4.0» no dice cuánto cabe. Faltan los carriles y el sentido. Hay quien suma la ida y la vuelta y anuncia el doble, y solo es verdad si tienes datos que mandar en los dos sentidos a la vez.
+Por eso «PCIe 4.0» a secas no dice cuánto cabe. Faltan los carriles y el sentido. Hay quien suma la ida y la vuelta y anuncia el doble, y solo es verdad si tienes datos que mandar en los dos sentidos a la vez.
 
-Vuelve a mirar lo que contaba Linux de este ordenador. La gráfica puede ir a 16 GT/s y tiene ocho carriles.
+Vuelve a mirar lo que contaba Linux. La gráfica puede ir a 16 GT/s y tiene ocho carriles.
 
 <Predice id="cable-lento" pregunta="Pone que ahora mismo va a 2,5 GT/s, seis veces menos. ¿Por qué?">
   <Opcion>Está mal conectada</Opcion>
@@ -336,7 +336,7 @@ El enlace baja el ritmo cuando no hay nada que llevar, y así gasta menos. Mient
   </Respuesta>
 </Predice>
 
-A 16 GT/s y con ocho carriles caben 15,75 GB/s por sentido. Nuestro programa ha llegado a ⟦13,3⟧. El resto se va en lo que el propio enlace necesita para funcionar, como las cabeceras de los paquetes. En una tarjeta de 16 carriles de tercera generación, que tiene el mismo tope, NVIDIA habla de unos 12 GB/s <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§10.1.1, p. 32" />.
+Con ocho carriles cabe la mitad que con dieciséis, 15,75 GB/s por sentido. Nuestro programa se ha quedado en unos 13. Entre otras cosas, los datos van en paquetes, y cada paquete lleva delante su cabecera. En una tarjeta de 16 carriles de tercera generación, que tiene el mismo tope, NVIDIA habla de unos 12 GB/s <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§10.1.1, p. 32" />.
 
 Una ranura larga puede ser de otra generación, o tener conectados menos carriles de los que parece. Antes de comprar una tarjeta conviene hacer esta cuenta.
 
@@ -350,7 +350,7 @@ Una GPU como la de este ordenador tiene su propia memoria, y es muy rápida. La 
 
 La segunda y la tercera línea del programa hacen esa copia y solo cambian en el origen. Con memoria corriente, la que da `malloc`, el sistema puede llevarse una página en cualquier momento, así que el motor de DMA no puede leerla. El controlador de la gráfica reserva un búfer fijado, va copiando los datos a trozos con el procesador y transfiere cada trozo desde ahí <F id="17-2012-harris-optimize-data-transfers" en="«Pinned Host Memory»" />. Se copia dos veces, y en la primera trabaja un núcleo. Está en la columna del procesador.
 
-Tampoco conviene fijarlo todo. Esa memoria deja de estar disponible para los demás, y fijarla también lleva su tiempo, así que NVIDIA pide no abusar <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§10.1.1, p. 32" />. Lo normal es fijar un par de búferes al arrancar y reutilizarlos.
+¿Y por qué no pedir así toda la memoria? Porque el sistema reparte la que hay contando con que puede quitártela. Si un programa fija 16 de los 32 GB de este ordenador, los demás se apañan con los otros 16, aunque el primero lleve una hora sin tocar los suyos. NVIDIA pide no abusar <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§10.1.1, p. 32" />. Con un par de búferes que se fijan al arrancar y se reutilizan se puede llevar todo, por turnos.
 
 Con un par, además, se puede hacer otra cosa. La GPU tiene motores de copia aparte de las unidades que calculan. Mientras calcula con un lote, el motor puede ir trayendo el siguiente. Hacen falta memoria fijada y dos colas de órdenes, porque dentro de una cola las cosas van en fila <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§10.1.2, pp. 32-33" />.
 
@@ -454,23 +454,23 @@ Con un solo lote no hay nada que solapar. Con sesenta y cuatro, mira cuánto se 
 
 <Comparativa titulo="Lo que tarda cada reparto">
 
-| Lotes | Tamaño de cada uno | Tiempo | Tiempo que trabaja el cable |
-|---:|---:|---:|---:|
-| 1 | 16 MiB | 2,14 ms | 50 % |
-| 2 | 8 MiB | 1,62 ms | 67 % |
-| 4 | 4 MiB | 1,37 ms | 81 % |
-| 8 | 2 MiB | 1,28 ms | 90 % |
-| 16 | 1 MiB | 1,29 ms | 95 % |
-| 32 | 512 KiB | 1,42 ms | 98 % |
-| 64 | 256 KiB | 1,72 ms | 99 % |
+| Lotes | Tamaño de cada uno | Tiempo | Llevando datos | Poniendo envíos en marcha |
+|---:|---:|---:|---:|---:|
+| 1 | 16 MiB | 2,14 ms | 50 % | 0 % |
+| 2 | 8 MiB | 1,61 ms | 66 % | 1 % |
+| 4 | 4 MiB | 1,35 ms | 79 % | 1 % |
+| 8 | 2 MiB | 1,24 ms | 86 % | 3 % |
+| 16 | 1 MiB | 1,21 ms | 88 % | 7 % |
+| 32 | 512 KiB | 1,26 ms | 85 % | 13 % |
+| 64 | 256 KiB | 1,4 ms | 76 % | 23 % |
 
 </Comparativa>
 
-Lo mejor está entre ocho y dieciséis lotes. Hay dos costes que tiran en sentidos opuestos. El primer lote llega sin que la tarjeta tenga nada que hacer, y ese rato es más corto cuanto más pequeño sea el lote. A cambio, cada lote paga sus 10 µs de arranque.
+De estos, el mejor es el de dieciséis lotes. Hay dos costes que tiran en sentidos opuestos. El primer lote llega sin que la tarjeta tenga nada que hacer, y ese rato es más corto cuanto más pequeño sea el lote. A cambio, cada lote paga sus 5 µs de arranque.
 
-Se puede encontrar el punto sin probar. Con $n$ lotes se pagan $n$ arranques y se pierde una enésima parte de lo que dura el cálculo, 1,07 ms. La suma es mínima cuando las dos cosas cuestan lo mismo, con $n = \sqrt{1070 / 10} \approx 10$. Alrededor de ese punto la curva es casi plana, y equivocarse por el doble cuesta un 4 %.
+Se puede encontrar el punto sin probar. Con $n$ lotes se pagan $n$ arranques y se pierde una enésima parte de lo que dura el cálculo, 1,07 ms. La suma es mínima cuando las dos cosas cuestan lo mismo, con $n = \sqrt{1070 / 5} \approx 15$. Alrededor de ese punto la curva es casi plana. Con la mitad de lotes, o con el doble, se tarda un 4 % más como mucho.
 
-La última columna es una trampa. Con 64 lotes el cable no para casi nunca y se acaba más tarde. Está ocupado, y buena parte del tiempo no lleva datos.
+Mira las dos últimas columnas con 64 lotes. El cable no para casi nunca y se acaba más tarde. Está ocupado, y casi la cuarta parte del tiempo no lleva datos.
 
 </Solucion>
 

@@ -314,8 +314,18 @@ function loQueCambia({ pieza, turno, lee }: Momento, enReposo: boolean): readonl
       mide: [7.4, 0.4, 2.6],
       giro: DE_PIE,
       material: 'cobre',
-      // Sobre el cobre de pie, que queda en sombra, la letra oscura no se lee.
-      impresos: [{ texto: `turno: ${turno}`, en: [0, 0], cuerpo: 0.9, letra: 'codigo', tinta: 'claro' }],
+    },
+    {
+      // Va sobre papel. El cobre de pie queda en sombra, y encima no se lee ninguna de las dos tintas.
+      id: 'mmu/raiz/turno',
+      pieza: 'mmu/raiz',
+      forma: 'caja',
+      en: [0, 9, 3.75],
+      mide: [6.6, 0.15, 1.8],
+      giro: DE_PIE,
+      material: 'papel',
+      tono: 0.4,
+      impresos: impreso(`turno: ${turno}`, 0.9),
     },
     hilo('mmu/hilo-raiz', 'mmu/raiz', [fuera * 3.5, 10, 3.9], [x - fuera * 5.2, 18.4, 3.4], 0.6),
     marco(MARCOS.xDelPadre, luzDeX('padre')),

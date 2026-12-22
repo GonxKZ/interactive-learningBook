@@ -93,7 +93,7 @@ describe('el montaje de los dos espacios', () => {
 
   it('el registro lleva a la tabla de quien tiene el turno', () => {
     const turnos = estados.map((estado) => [
-      letras(solido(estado, 'mmu/raiz')),
+      letras(solido(estado, 'mmu/raiz/turno')),
       Math.sign(solido(estado, 'direccion').en[0]),
       pasoDe(estado)?.pieza,
     ]);

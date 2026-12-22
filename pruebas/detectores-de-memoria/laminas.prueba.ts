@@ -111,7 +111,7 @@ describe('la memoria sombra', () => {
 describe('lo que ve cada detector', () => {
   it('es lo que escribió el programa', () => {
     const [titulos = '', ...filas] = salidaDe('matriz', 'probar').trimEnd().split('\n');
-    expect(titulos.split(/\s+/u).slice(1)).toEqual(DETECTORES.map(({ nombre }) => nombre));
+    expect(titulos.trim().split(/\s+/u).slice(1)).toEqual(DETECTORES.map(({ nombre }) => nombre));
     const medido = filas.map((fila) => {
       const [error = '', ...celdas] = fila.trim().split(/\s{2,}/u);
       return [error, celdas.map((celda) => celda === 'lo ve')];

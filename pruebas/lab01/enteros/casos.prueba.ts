@@ -1,6 +1,19 @@
 /** Los casos del contraste: que las tandas al azar no repitan lo que ya se ha probado entero. */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { gruposDeLenguaje, gruposDeMaquina, type CasoDeMaquina } from './casos.ts';
+import { veredictoEnC } from '#dominio/laboratorios/lab01/enteros/veredicto.ts';
+import { ANCHURAS, gruposDeLenguaje, gruposDeMaquina, type CasoDeMaquina } from './casos.ts';
+
+it('las expresiones para rotar que enseña la mesa son las que ejecuta `rotar.c`', () => {
+  const programa = readFileSync(join(import.meta.dirname, 'rotar.c'), 'utf8');
+  for (const anchura of ANCHURAS)
+    for (const operacion of ['rol', 'ror'] as const) {
+      const cuenta = { operacion, anchura, anchuraResultado: anchura, a: 1n, b: 1n } as const;
+      const { expresion } = veredictoEnC({ ...cuenta, signoA: 'sin-signo', signoB: 'sin-signo' });
+      expect(programa).toContain(expresion);
+    }
+});
 
 describe('los casos al azar', () => {
   it('dejan fuera los 8 bits y los valores frontera', () => {

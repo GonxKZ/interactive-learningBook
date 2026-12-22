@@ -5,9 +5,10 @@
  * siempre donde acaba esta función.
  *
  * Las banderas siguen la tabla A-2 del manual de Intel (vol. 1): cada instrucción las calcula, las apaga,
- * las deja como estaban o las deja indefinidas. Lo que el manual disponible no detalla (qué bit queda en
- * CF al desplazar más posiciones que bits tiene el registro, la cuenta que se queda con sus cinco o seis
- * bits de abajo) sigue lo observado en un Ryzen 9 8945HS (Zen 4), y el contraste lo comprueba.
+ * las deja como estaban o las deja indefinidas. La tabla no lo dice todo de los desplazamientos, y el resto
+ * sale de sus páginas (vol. 2B, SAL/SAR/SHL/SHR y RCL/RCR/ROL/ROR): la cuenta se queda con sus cinco o seis
+ * bits de abajo, si es cero no se toca ninguna bandera, y CF queda sin definir tras un SHL o un SHR de
+ * tantas posiciones como bits, o más. El contraste lo comprueba todo en un Ryzen 9 8945HS (Zen 4).
  */
 import { bitDe, cabe, leerConSigno, mascara, patronDe } from '../comun/bits.ts';
 
@@ -115,6 +116,27 @@ export function cuentaEfectiva(anchura: number, cuenta: bigint): number {
   return Number(cuenta & (anchura === 64 ? 63n : 31n));
 }
 
+const DESPLAZAMIENTOS: ReadonlySet<string> = new Set(['shl', 'shr', 'sar', 'rol', 'ror']);
+
+/** Las que mueven los bits de sitio, contando las rotaciones. */
+export const esDesplazamiento = (operacion: string): boolean => DESPLAZAMIENTOS.has(operacion);
+
+/** Un SHL o un SHR que saca todos los bits, o más, deja CF sin definir. SAR y las rotaciones, no. */
+export function acarreoSinDefinir(operacion: string, anchura: number, cuenta: bigint): boolean {
+  return (operacion === 'shl' || operacion === 'shr') && cuentaEfectiva(anchura, cuenta) >= anchura;
+}
+
+const NO_TOCAN_NINGUNA: ReadonlySet<string> = new Set(['not', 'movsx', 'movzx', 'truncar']);
+
+/** Si la instrucción escribe esa bandera, aunque sea para dejarla sin definir, o la deja como estaba. */
+export function tocaLaBandera(operacion: string, anchura: number, b: bigint, cual: NombreDeBandera): boolean {
+  if (NO_TOCAN_NINGUNA.has(operacion)) return false;
+  if (!esDesplazamiento(operacion)) return true;
+  if (cuentaEfectiva(anchura, b) === 0) return false;
+  const rota = operacion === 'rol' || operacion === 'ror';
+  return !rota || cual === 'cf' || cual === 'of';
+}
+
 type Desplazamiento = 'shl' | 'shr' | 'sar';
 
 /** Una posición: el bit que sale va a CF y entra un cero (o una copia del signo en SAR). */
@@ -146,7 +168,7 @@ function desplazar(
     sar: 0,
   };
   return terminada(valor, {
-    cf: sale,
+    cf: acarreoSinDefinir(como, anchura, cuenta) ? 'indefinida' : sale,
     of: posiciones === 1 ? desbordamiento[como] : 'indefinida',
     ...signoYCero(valor, anchura),
   });

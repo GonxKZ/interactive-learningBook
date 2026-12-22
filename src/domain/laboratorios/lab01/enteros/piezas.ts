@@ -14,10 +14,24 @@ import {
   potenciaDeDos,
 } from '../comun/bits.ts';
 import { copiaDesplazada, giroDe, type Cuenta } from './cuenta.ts';
+import { BANDERAS, explicarBandera } from './banderas.ts';
 import type { EstadoDeEnteros, Operando } from './estado.ts';
 import { tipoC } from './lenguaje.ts';
-import { menorConSigno, menorSinSigno, type Bandera, type NombreDeBandera } from './maquina.ts';
-import { banderasEnFila, dosLecturas, esUnaria, instruccionDe, NOMBRES } from './textos.ts';
+import {
+  acarreoSinDefinir,
+  menorConSigno,
+  menorSinSigno,
+  type Bandera,
+  type NombreDeBandera,
+} from './maquina.ts';
+import {
+  banderasEnFila,
+  dosLecturas,
+  esUnaria,
+  instruccionDe,
+  NOMBRES,
+  recorteDeLaCuenta,
+} from './textos.ts';
 
 type Resto = Partial<
   Pick<PiezaViva, 'partes' | 'relaciones' | 'cifras' | 'termino' | 'ingles' | 'categoria'>
@@ -287,13 +301,15 @@ const COMO_SE_HACE: Readonly<Record<Cuenta['clase'], string>> = {
 };
 
 function examinarCuenta(estado: EstadoDeEnteros): PiezaViva {
-  const { cuenta, operacion } = estado;
+  const { cuenta, operacion, anchura } = estado;
+  const recorte =
+    cuenta.clase === 'desplazar' ? recorteDeLaCuenta(cuenta.pedidas, cuenta.total, anchura) : null;
   return pieza(
     'cuenta',
     null,
     NOMBRES[operacion].verbo,
     `${instruccionDe(operacion)}: ${porDondeVa(estado)}`,
-    COMO_SE_HACE[cuenta.clase],
+    recorte === null ? COMO_SE_HACE[cuenta.clase] : `${COMO_SE_HACE[cuenta.clase]} ${recorte}`,
     {
       partes: PARTES_DE_LA_CUENTA[cuenta.clase],
       relaciones: [
@@ -387,19 +403,28 @@ function examinarParteDeLaCuenta(estado: EstadoDeEnteros, id: IdPieza): PiezaViv
         'Gana un bit en cada paso, empezando por el más alto.',
       );
     }
-    case 'desplazar':
-      return id === enCuenta('patron')
+    case 'desplazar': {
+      if (id === enCuenta('patron')) {
+        return parte(
+          'Bits en movimiento',
+          binarioAgrupado(cuenta.patron, anchura),
+          'Los bits de A según van moviéndose.',
+        );
+      }
+      const salido = cuenta.salido === null ? 'ninguno' : String(cuenta.salido);
+      return acarreoSinDefinir(operacion, anchura, cuenta.pedidas)
         ? parte(
-            'Bits en movimiento',
-            binarioAgrupado(cuenta.patron, anchura),
-            'Los bits de A según van moviéndose.',
+            'Último bit que ha salido',
+            salido,
+            'Al sacar tantos bits como tiene el registro, o más, el manual de Intel no dice qué queda en la bandera de acarreo.',
           )
         : parte(
             'Último bit que ha salido',
-            cuenta.salido === null ? 'ninguno' : String(cuenta.salido),
+            salido,
             'El bit que se sale por el extremo va a parar a la bandera de acarreo.',
             { relaciones: [relacion('alimenta', 'banderas/cf', 'CF se queda con el último que sale.')] },
           );
+    }
     case 'directa':
       return null;
   }
@@ -461,6 +486,47 @@ const vecesCruzada = (vueltas: bigint): string =>
       ? 'cruzada'
       : `cruzada ${decimal(vueltas < 0n ? -vueltas : vueltas)} veces`;
 
+/** Cuánto ha girado la aguja al multiplicar, y qué tiene que ver con la mitad alta. */
+function vueltasDelProducto(exacto: bigint, anchura: number): string {
+  const vueltas = (cuantas: bigint): string =>
+    cuantas === 1n ? 'una vuelta completa' : `${decimal(cuantas)} vueltas completas`;
+  if (exacto >= 0n) {
+    return ` Lleva ${vueltas(exacto >> BigInt(anchura))}, y ese número es la mitad alta del producto.`;
+  }
+  const completas = -exacto >> BigInt(anchura);
+  const marcas = patronDe(-exacto, anchura);
+  const lasMarcas = marcas === 1n ? '1 marca' : `${decimal(marcas)} marcas`;
+  const cuanto =
+    marcas === 0n
+      ? vueltas(completas)
+      : completas === 0n
+        ? lasMarcas
+        : `${vueltas(completas)} y ${lasMarcas}`;
+  const alta = `la mitad alta del producto es ${decimal(exacto >> BigInt(anchura))}`;
+  return marcas === 0n
+    ? ` Ha retrocedido ${cuanto} desde el 0, y ${alta}.`
+    : ` Ha retrocedido ${cuanto} desde el 0, y ${alta}: la vuelta que está a medias cuenta como entera.`;
+}
+
+/** Qué banderas decide cada costura. Al sumar y al restar, una cada una. Al multiplicar, una sola las dos. */
+function loQueDecide({ operacion, cuenta }: EstadoDeEnteros, costura: 'cf' | 'of'): readonly RelacionViva[] {
+  if (cuenta.clase === 'sumar') {
+    return costura === 'cf'
+      ? [relacion('controla', 'banderas/cf', 'Lo que pasa en esta costura decide la bandera de acarreo.')]
+      : [
+          relacion(
+            'controla',
+            'banderas/of',
+            'Si la cuenta acaba al otro lado, se enciende la de desbordamiento.',
+          ),
+        ];
+  }
+  if (operacion !== (costura === 'cf' ? 'mul' : 'imul')) return [];
+  const porque =
+    'Si la aguja cruza esta costura, el producto no cabe en la mitad baja y se encienden las dos.';
+  return [relacion('controla', 'banderas/cf', porque), relacion('controla', 'banderas/of', porque)];
+}
+
 function examinarRueda(estado: EstadoDeEnteros, id: IdPieza): PiezaViva | null {
   const { anchura, marca, vueltas, cruzadaConSigno } = ruedaDe(estado);
   const marcas = potenciaDeDos(anchura);
@@ -472,7 +538,7 @@ function examinarRueda(estado: EstadoDeEnteros, id: IdPieza): PiezaViva | null {
         null,
         'La rueda de los números',
         `${marcas} marcas`,
-        `Con ${anchura} bits hay ${marcas} patrones. Puestos en círculo, sumar es girar hacia un lado y restar, girar hacia el otro. Cada marca tiene dos números, uno sin signo y otro con signo.`,
+        `Con ${anchura} bits hay ${marcas} patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.`,
         {
           partes: ['rueda/aguja', 'rueda/costura-sin-signo', 'rueda/costura-con-signo'],
           termino: 'complemento-a-dos',
@@ -483,7 +549,7 @@ function examinarRueda(estado: EstadoDeEnteros, id: IdPieza): PiezaViva | null {
         cuenta.clase === 'sumar'
           ? ' Cada bit encendido del segundo sumando la mueve una potencia de dos.'
           : cuenta.clase === 'multiplicar'
-            ? ` Lleva ${vueltas === 1n || vueltas === -1n ? 'una vuelta completa' : `${decimal(vueltas ?? 0n)} vueltas completas`}, y ese número es la mitad alta del producto.`
+            ? vueltasDelProducto(((vueltas ?? 0n) << BigInt(anchura)) + marca, anchura)
             : '';
       return pieza(
         id,
@@ -505,11 +571,7 @@ function examinarRueda(estado: EstadoDeEnteros, id: IdPieza): PiezaViva | null {
         'Costura sin signo',
         vueltas === null ? 'no cuenta aquí' : vecesCruzada(vueltas),
         `Sin signo, después de ${decimal(maximo(anchura, 'sin-signo'))} viene 0. Aquí se rompe el orden de los números sin signo.${alRestar}`,
-        {
-          relaciones: [
-            relacion('controla', 'banderas/cf', 'Lo que pasa en esta costura decide la bandera de acarreo.'),
-          ],
-        },
+        { relaciones: loQueDecide(estado, 'cf') },
       );
     }
     case 'rueda/costura-con-signo':
@@ -519,15 +581,7 @@ function examinarRueda(estado: EstadoDeEnteros, id: IdPieza): PiezaViva | null {
         'Costura con signo',
         cruzadaConSigno === null ? 'no cuenta aquí' : cruzadaConSigno ? 'cruzada' : 'sin cruzar',
         `En complemento a dos, después de ${decimal(maximo(anchura, 'con-signo'))} viene ${decimal(minimo(anchura, 'con-signo'))}. Está en el lado contrario de la rueda que la otra.`,
-        {
-          relaciones: [
-            relacion(
-              'controla',
-              'banderas/of',
-              'Si la cuenta acaba al otro lado, se enciende la de desbordamiento.',
-            ),
-          ],
-        },
+        { relaciones: loQueDecide(estado, 'of') },
       );
     default:
       return null;
@@ -535,57 +589,6 @@ function examinarRueda(estado: EstadoDeEnteros, id: IdPieza): PiezaViva | null {
 }
 
 /* Las banderas y el lenguaje --------------------------------------------------------------------- */
-
-const BANDERAS: Readonly<
-  Record<NombreDeBandera, { nombre: string; ingles: string; encendida: string; apagada: string }>
-> = {
-  cf: {
-    nombre: 'Acarreo (CF)',
-    ingles: 'carry flag',
-    encendida: 'Leído sin signo, el resultado no cabía.',
-    apagada: 'Leído sin signo, el resultado cabe.',
-  },
-  of: {
-    nombre: 'Desbordamiento (OF)',
-    ingles: 'overflow flag',
-    encendida: 'Leído con signo, el resultado no cabía.',
-    apagada: 'Leído con signo, el resultado cabe.',
-  },
-  sf: {
-    nombre: 'Signo (SF)',
-    ingles: 'sign flag',
-    encendida: 'El bit más alto del resultado es 1. Leído con signo, es negativo.',
-    apagada: 'El bit más alto del resultado es 0. Leído con signo, no es negativo.',
-  },
-  zf: {
-    nombre: 'Cero (ZF)',
-    ingles: 'zero flag',
-    encendida: 'Todos los bits del resultado son 0.',
-    apagada: 'Algún bit del resultado es 1.',
-  },
-};
-
-const DE_DONDE_SALE_CF: Partial<Record<Cuenta['clase'], string>> = {
-  desplazar: 'Guarda el último bit que ha salido por el extremo.',
-};
-
-function explicarBandera(
-  { banderas, final, cuenta, operacion }: EstadoDeEnteros,
-  cual: NombreDeBandera,
-): string {
-  if (final === null) return 'Sigue como estaba antes de empezar. Se decide al terminar la cuenta.';
-  if (final.excepcion) return 'La división ha fallado y las banderas no se han tocado.';
-  const valor = banderas[cual];
-  if (valor === 'indefinida') {
-    return `Después de ${instruccionDe(operacion)}, el manual de Intel no promete nada sobre esta bandera. Puede valer cualquier cosa.`;
-  }
-  if (cuenta.clase === 'directa' && operacion !== 'and' && operacion !== 'or' && operacion !== 'xor') {
-    return `${instruccionDe(operacion)} no toca las banderas.`;
-  }
-  const especial = cual === 'cf' ? DE_DONDE_SALE_CF[cuenta.clase] : undefined;
-  if (especial !== undefined) return especial;
-  return valor === 1 ? BANDERAS[cual].encendida : BANDERAS[cual].apagada;
-}
 
 const escribirBandera = (bandera: Bandera): string =>
   bandera === 'indefinida' ? 'sin definir' : String(bandera);

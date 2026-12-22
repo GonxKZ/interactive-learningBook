@@ -5,6 +5,7 @@
  * 2ⁿ − 1, que es su lectura sin signo; cualquier otra lectura se calcula a partir de él. Los enteros
  * grandes de JavaScript (`bigint`) no pierden precisión con 64 bits, y el `number` sí la pierde.
  */
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 
 export type Signo = 'con-signo' | 'sin-signo';
 
@@ -61,15 +62,8 @@ export function hexadecimal(patron: bigint, anchura: number): string {
   return `0x${digitos.replace(/(?<=.)(?=(?:.{4})+$)/gu, ' ')}`;
 }
 
-/**
- * «65 536», «4096», «−5»: desde cinco cifras, de tres en tres con un espacio fino que no se parte, y el signo
- * menos tipográfico. Es como se escriben los números en el texto del libro.
- */
-export function decimal(valor: bigint): string {
-  const cifras = (valor < 0n ? -valor : valor).toString();
-  const escrito = cifras.length < 5 ? cifras : cifras.replace(/(?<=\d)(?=(?:\d{3})+$)/gu, '\u202F');
-  return valor < 0n ? `−${escrito}` : escrito;
-}
+/** «65 536», «4096», «−5»: un entero escrito como en el texto del libro. */
+export const decimal = (valor: bigint): string => numeroEscrito(valor);
 
 const SUPERINDICES = ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹'] as const;
 

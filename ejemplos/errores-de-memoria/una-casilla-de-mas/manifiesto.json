@@ -1,0 +1,94 @@
+{
+  "id": "errores-de-memoria/una-casilla-de-mas",
+  "titulo": "Un bucle que escribe en la casilla 10 de un array de 10",
+  "archivos": [
+    "casillas.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc-o0",
+      "titulo": "GCC sin optimizar",
+      "orden": "gcc -std=c23 -O0 casillas.c -o casillas && ./casillas",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "gcc-o0-sin-canario",
+      "titulo": "GCC sin optimizar y sin comprobar la pila",
+      "orden": "gcc -std=c23 -O0 -fno-stack-protector casillas.c -o casillas && ./casillas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^1 vueltas$"
+        }
+      }
+    },
+    {
+      "id": "clang-o0",
+      "titulo": "Clang sin optimizar",
+      "orden": "clang -std=c23 -O0 casillas.c -o casillas && ./casillas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1000 vueltas y sigue"
+        }
+      }
+    },
+    {
+      "id": "donde-esta-cada-una",
+      "titulo": "Dónde ha puesto Clang cada variable",
+      "orden": "clang -std=c23 -O0 -S -masm=intel casillas.c -o - | grep -E 'rbp (- 8\\]|\\+ 4\\*rax)' | sort -u",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "rbp + 4*rax - 48"
+        }
+      }
+    },
+    {
+      "id": "clang-o2",
+      "titulo": "Clang con -O2",
+      "orden": "clang -std=c23 -O2 casillas.c -o casillas && ./casillas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^11 vueltas$"
+        }
+      }
+    },
+    {
+      "id": "gcc-o2",
+      "titulo": "GCC con -O2",
+      "orden": "gcc -std=c23 -O2 casillas.c -o casillas && ./casillas",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "ensamblador",
+      "titulo": "Lo que queda de main con GCC y -O2",
+      "orden": "objdump -d -M intel --no-show-raw-insn casillas | grep -A 9 '<main>:'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "<_start>:"
+        }
+      }
+    },
+    {
+      "id": "arranques",
+      "titulo": "Cuántas veces arranca",
+      "orden": "gdb -q -batch -ex 'set debuginfod enabled off' -ex 'break *(long)&_start' -ex 'ignore 1 1000000' -ex run -ex 'info breakpoints' ./casillas 2>&1 | grep -E 'SIGSEGV|hit'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "breakpoint already hit"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

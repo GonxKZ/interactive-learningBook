@@ -1,0 +1,264 @@
+/**
+ * Dieciséis marcos, las listas en que Linux los tiene y los sitios a los que va lo que se echa.
+ *
+ * Un marco es un cartón y lo que guarda, una hoja encima. Así se ve lo que cuesta liberar uno: el cartón se queda
+ * en la memoria y es la hoja la que se va, al disco si hay que guardarla o a ninguna parte si ya estaba allí. El
+ * mismo cartón cambia después de lista. La máquina del dibujo tiene los mismos dieciséis en todos los pasos.
+ *
+ * Se levanta de delante atrás: la memoria con sus listas, `kswapd`, el disco de los archivos, `zswap`, el espacio
+ * de intercambio y, al final, el asesino.
+ *
+ * Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Una unidad es un centímetro de papel.
+ */
+import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import lamina from './lamina.ts';
+
+export interface Estado {
+  readonly recorrido: 'falta-un-marco' | 'no-queda-nada';
+  /** Paso del recorrido de la lámina en el que se está. `null` en reposo. */
+  readonly paso: number | null;
+}
+
+export const INICIAL: Estado = { recorrido: 'falta-un-marco', paso: null };
+
+type Lista = 'activas' | 'inactivas' | 'libres';
+type Pagina = 'archivo' | 'anonima';
+
+export interface Marco {
+  readonly numero: number;
+  readonly lista: Lista;
+  /** Lugar en su lista. En la inactiva, el 0 es el extremo por el que se echa. */
+  readonly lugar: number;
+  readonly guarda: Pagina | null;
+}
+
+export const MARCOS = 16;
+/** El que se lleva un programa en el primer paso, y los dos que se vacían después. */
+const EL_PEDIDO = 12;
+const EL_DE_ARCHIVO = 6;
+const EL_ANONIMO = 7;
+/** Los del proceso que muere en el segundo recorrido. */
+export const DEL_QUE_MUERE: readonly number[] = [0, 1, 2, 9, 10];
+
+const NUMEROS: readonly number[] = Array.from({ length: MARCOS }, (_, numero) => numero);
+
+/** Reparto de partida: seis activas, seis inactivas y cuatro marcos vacíos. */
+const alPrincipio = (numero: number): Marco => {
+  if (numero < 6)
+    return { numero, lista: 'activas', lugar: numero, guarda: numero % 3 === 0 ? 'archivo' : 'anonima' };
+  if (numero < 12)
+    return {
+      numero,
+      lista: 'inactivas',
+      lugar: numero - 6,
+      guarda: numero % 2 === 0 ? 'archivo' : 'anonima',
+    };
+  return { numero, lista: 'libres', lugar: numero - 12, guarda: null };
+};
+
+function faltaUnMarco(numero: number, paso: number): Marco {
+  const inicio = alPrincipio(numero);
+  if (numero === EL_PEDIDO) return { numero, lista: 'inactivas', lugar: 6, guarda: 'anonima' };
+  const vaciado = (numero === EL_DE_ARCHIVO && paso >= 3) || (numero === EL_ANONIMO && paso >= 4);
+  if (!vaciado) return inicio;
+  return paso < 5
+    ? { ...inicio, guarda: null }
+    : { numero, lista: 'libres', lugar: numero === EL_DE_ARCHIVO ? 4 : 5, guarda: null };
+}
+
+/** Sin archivos que tirar ni sitio en el intercambio: todo lo que hay es de alguien y se está usando. */
+function noQuedaNada(numero: number, paso: number): Marco {
+  if (paso >= 3 && DEL_QUE_MUERE.includes(numero))
+    return { numero, lista: 'libres', lugar: DEL_QUE_MUERE.indexOf(numero), guarda: null };
+  return numero < 8
+    ? { numero, lista: 'activas', lugar: numero, guarda: 'anonima' }
+    : { numero, lista: 'inactivas', lugar: numero - 8, guarda: 'anonima' };
+}
+
+export function marcosDe({ recorrido, paso }: Estado): readonly Marco[] {
+  if (paso === null) return NUMEROS.map(alPrincipio);
+  const reparto = recorrido === 'falta-un-marco' ? faltaUnMarco : noQuedaNada;
+  return NUMEROS.map((numero) => reparto(numero, paso));
+}
+
+const SUELO = 0.6;
+const CARRIL = 0.12;
+const PASO_ENTRE_MARCOS = 3.3;
+const LADO = 2.6;
+const GRUESO_DEL_MARCO = 0.18;
+const Z_DE: Readonly<Record<Lista, number>> = { activas: -3.6, inactivas: 0, libres: 3.6 };
+const LISTAS: readonly Lista[] = ['activas', 'inactivas', 'libres'];
+const ROTULOS: Readonly<Record<Lista, string>> = {
+  activas: 'activas',
+  inactivas: 'inactivas',
+  libres: 'vacíos',
+};
+
+/** El lugar 0 queda a la derecha, junto a `kswapd` y a los sitios a los que va lo que se echa. */
+const sitioDe = ({ lista, lugar }: Pick<Marco, 'lista' | 'lugar'>): V3 => [
+  11.6 - lugar * PASO_ENTRE_MARCOS,
+  SUELO + CARRIL,
+  Z_DE[lista],
+];
+
+const ARCHIVOS: V3 = [-9, 0, -13];
+const ZSWAP: V3 = [4, 0, -11];
+const INTERCAMBIO: V3 = [14, 0, -14];
+const ALTO_DEL_DISCO = 1.4;
+const KSWAPD: V3 = [21.5, 0, 0];
+const ASESINO: V3 = [21.5, 0, 8];
+
+const hilo = (id: string, pieza: string, en: V3, hasta: V3, arco: number, turno: number): Solido => ({
+  id,
+  pieza,
+  forma: 'hilo',
+  en,
+  hasta,
+  radio: 0.08,
+  arco,
+  material: 'papel',
+  turno,
+});
+
+const tarjeta = (id: string, pieza: string, en: V3, texto: string, turno: number): Solido => ({
+  id,
+  pieza,
+  forma: 'caja',
+  en,
+  mide: [6, 0.2, 2.2],
+  material: 'papel',
+  tono: 0.3,
+  aparte: [2.5, 1.5, 0],
+  turno,
+  impresos: [{ texto, en: [0, 0], cuerpo: 0.9, letra: 'codigo' }],
+});
+
+const EXTREMO_VIEJO = sitioDe({ lista: 'inactivas', lugar: 0 });
+
+const QUIETOS: readonly Solido[] = [
+  {
+    id: 'placa',
+    pieza: 'ram',
+    forma: 'caja',
+    en: [0, 0, 0],
+    mide: [31, SUELO, 12],
+    material: 'silicio',
+    turno: 0,
+    impresos: [{ texto: 'memoria física', en: [-11, 5.5], cuerpo: 0.7, tinta: 'claro' }],
+  },
+  ...LISTAS.map((lista, orden): Solido => ({
+    id: `carril-${lista}`,
+    pieza: `ram/${lista}`,
+    forma: 'caja',
+    en: [0, SUELO, Z_DE[lista]],
+    mide: [30, CARRIL, 3.2],
+    material: 'carton',
+    tono: -0.3,
+    turno: 0.1 + orden * 0.1,
+    impresos: [{ texto: ROTULOS[lista], en: [-13.4, 1.2], cuerpo: 0.55 }],
+  })),
+  tarjeta('tarjeta-de-kswapd', 'kswapd', KSWAPD, 'kswapd', 0.45),
+  hilo('hilo-de-kswapd-a-la-lista', 'kswapd', [18.6, 0.2, 0], EXTREMO_VIEJO, 1.5, 0.45),
+  hilo('hilo-de-kswapd-a-los-vacios', 'kswapd', [18.6, 0.2, 0.8], [14.6, SUELO + CARRIL, 3.6], 1.2, 0.45),
+  {
+    id: 'disco-de-archivos',
+    pieza: 'archivos',
+    forma: 'caja',
+    en: ARCHIVOS,
+    mide: [13, ALTO_DEL_DISCO, 5],
+    material: 'aluminio',
+    turno: 0.6,
+    impresos: [{ texto: 'archivos', en: [0, 0], cuerpo: 1.1 }],
+  },
+  hilo('hilo-de-los-archivos', 'archivos', [-9, ALTO_DEL_DISCO, -11], [-12, SUELO + CARRIL, 0], 3, 0.6),
+  {
+    // Está en la propia memoria, y por eso es de silicio.
+    id: 'zona-de-zswap',
+    pieza: 'zswap',
+    forma: 'caja',
+    en: ZSWAP,
+    mide: [6, SUELO, 4],
+    material: 'silicio',
+    tono: 0.3,
+    turno: 0.7,
+    impresos: [{ texto: 'zswap', en: [0, 0], cuerpo: 1, tinta: 'claro', letra: 'codigo' }],
+  },
+  hilo('hilo-hasta-zswap', 'zswap', EXTREMO_VIEJO, [4, SUELO, -9.5], 3, 0.7),
+  hilo('hilo-de-zswap-al-disco', 'zswap', [7, SUELO, -11], [9, ALTO_DEL_DISCO, -13], 1, 0.7),
+  {
+    id: 'disco-de-intercambio',
+    pieza: 'intercambio',
+    forma: 'caja',
+    en: INTERCAMBIO,
+    mide: [11, ALTO_DEL_DISCO, 5],
+    material: 'aluminio',
+    tono: -0.3,
+    turno: 0.8,
+    impresos: [{ texto: 'intercambio', en: [0, 1.7], cuerpo: 0.9 }],
+  },
+  hilo('hilo-hasta-el-intercambio', 'intercambio', EXTREMO_VIEJO, [14, ALTO_DEL_DISCO, -11.7], 4, 0.8),
+  tarjeta('tarjeta-del-asesino', 'asesino', ASESINO, 'OOM killer', 0.95),
+  hilo('hilo-del-asesino', 'asesino', [18.6, 0.2, 8], [12, SUELO + CARRIL, 4.6], 1.5, 0.95),
+];
+
+const hoja = (numero: number, guarda: Pagina, pieza: string, en: V3, tenida: boolean): Solido => ({
+  id: `hoja-${String(numero)}`,
+  pieza,
+  forma: 'caja',
+  en,
+  mide: [2.2, 0.14, 2.2],
+  material: 'papel',
+  tono: tenida ? -0.8 : guarda === 'archivo' ? 0.3 : -0.2,
+  aparte: [0, 1.6, 0],
+  turno: 0.35,
+  impresos: [{ texto: guarda === 'archivo' ? 'archivo' : 'anónima', en: [0, 0], cuerpo: 0.45 }],
+});
+
+function solidosDe(estado: Estado): readonly Solido[] {
+  const { recorrido, paso } = estado;
+  const muere = (numero: number): boolean =>
+    recorrido === 'no-queda-nada' && paso === 2 && DEL_QUE_MUERE.includes(numero);
+  const enLaMemoria = marcosDe(estado).flatMap((marco): readonly Solido[] => {
+    const en = sitioDe(marco);
+    const pieza = `ram/${marco.lista}`;
+    const carton: Solido = {
+      id: `marco-${String(marco.numero)}`,
+      pieza,
+      forma: 'caja',
+      en,
+      mide: [LADO, GRUESO_DEL_MARCO, LADO],
+      material: 'carton',
+      turno: 0.3,
+    };
+    if (marco.guarda === null) return [carton];
+    const encima: V3 = [en[0], en[1] + GRUESO_DEL_MARCO, en[2]];
+    return [carton, hoja(marco.numero, marco.guarda, pieza, encima, muere(marco.numero))];
+  });
+  const yaEstaEnElDisco = recorrido === 'falta-un-marco' && paso !== null && paso >= 4;
+  return yaEstaEnElDisco
+    ? [
+        ...enLaMemoria,
+        hoja(EL_ANONIMO, 'anonima', 'intercambio', [14, ALTO_DEL_DISCO, INTERCAMBIO[2] - 0.6], false),
+      ]
+    : enLaMemoria;
+}
+
+/** La luz entera en la pieza de la que se habla, y un rastro en las que ya han salido. */
+function luces({ recorrido, paso }: Estado): ReadonlyMap<string, number> {
+  const pasos = lamina.recorridos.find(({ id }) => id === recorrido)?.pasos ?? [];
+  const recorridas = paso === null ? [] : pasos.slice(0, paso + 1);
+  return new Map(recorridas.map(({ pieza }, lugar) => [pieza, lugar === paso ? 1 : 0.25]));
+}
+
+export function montaje(estado: Estado): Montaje {
+  const luz = luces(estado);
+  const conLuz = (solido: Solido): Solido => {
+    const cuanta = solido.pieza === undefined ? undefined : luz.get(solido.pieza);
+    return cuanta === undefined ? solido : { ...solido, luz: cuanta };
+  };
+  return {
+    metros: 0.01,
+    pose: { mira: [3, 1, -3], distancia: 66, grados: -16, altura: 44 },
+    solidos: [...QUIETOS, ...solidosDe(estado)].map(conLuz),
+  };
+}

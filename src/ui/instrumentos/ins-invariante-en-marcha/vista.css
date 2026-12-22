@@ -16,7 +16,7 @@
 
   /* — El plano —————————————————————————————————————————————————————————— */
 
-  .bucle__plano {
+  figure.bucle__plano {
     display: grid;
     grid-template: auto minmax(0, 1fr) / 1.25rem minmax(0, 1fr);
     gap: 0.25rem;
@@ -344,6 +344,35 @@
 
   .bucle__marca[data-bien] {
     stroke: var(--tinta);
+  }
+
+  /* En el papel más estrecho, la tabla se aprieta para que quepan las cinco columnas sin tocarse. */
+  @container vista (max-width: 18rem) {
+    .bucle__tabla {
+      grid-template-columns:
+        1.25rem repeat(2, minmax(min-content, 1fr))
+        repeat(2, minmax(min-content, 1.5fr));
+      font-size: 0.8125rem;
+    }
+
+    .bucle__cabecera,
+    .bucle__vuelta {
+      column-gap: 0.375rem;
+      padding-inline: var(--e1);
+    }
+
+    .bucle__cabecera > span {
+      font-size: 0.8125rem;
+    }
+
+    .bucle__vigilada {
+      gap: 0.1875rem;
+    }
+
+    .bucle__marca {
+      inline-size: 0.8125rem;
+      block-size: 0.8125rem;
+    }
   }
 
   .bucle__final {

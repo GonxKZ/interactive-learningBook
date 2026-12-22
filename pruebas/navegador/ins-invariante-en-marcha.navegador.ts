@@ -93,6 +93,31 @@ test.describe('con el dedo', () => {
   });
 });
 
+for (const ancho of [320, 390, 1024]) {
+  test(`a ${ancho} píxeles la tira fina no pisa la tabla, ni sus números se tocan`, async ({ page }) => {
+    const bucle = await abrir(page, 'tres-vueltas', ancho);
+    await bucle.getByRole('slider').focus();
+    await page.keyboard.press('End');
+    const medida = bucle.locator('.bucle__corte[data-fina] > .bucle__lado');
+    await expect(medida).toHaveText('21');
+    const [suya, tabla] = await Promise.all([
+      medida.boundingBox(),
+      bucle.locator('.bucle__tabla').boundingBox(),
+    ]);
+    expect((suya?.y ?? 0) + (suya?.height ?? Infinity)).toBeLessThan(tabla?.y ?? 0);
+    // Y en la tabla, cada número acaba antes de que empiece el siguiente, y el último, antes del borde.
+    const holguras = await bucle.locator('.bucle__vuelta').evaluateAll((filas) =>
+      filas.flatMap((fila) => {
+        const cajas = [...fila.children].map((celda) => celda.getBoundingClientRect());
+        return cajas.map(
+          ({ right }, lugar) => (cajas[lugar + 1]?.left ?? fila.getBoundingClientRect().right) - right,
+        );
+      }),
+    );
+    expect(Math.min(...holguras)).toBeGreaterThan(1);
+  });
+}
+
 for (const ancho of [320, 390, 768, 1440]) {
   test(`a ${ancho} píxeles nada se sale`, async ({ page }) => {
     await abrir(page, 'tres-vueltas', ancho);

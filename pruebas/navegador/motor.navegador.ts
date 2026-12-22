@@ -309,8 +309,11 @@ test('sin movimiento, los mandos llegan de golpe, aunque se pida con la lámina 
       window.escena.ir({ levanta: cuanto });
       return window.escena.mando('levanta').valor;
     }, levanta);
+  await pinta(page, 0);
   expect(await alPedir(0.5)).toBeLessThan(0.5);
+  // Lo que ya iba de camino también: en el primer fotograma que se pinta ha llegado.
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(() => page.evaluate(() => window.escena.mando('levanta').valor)).toBe(0.5);
   expect(await alPedir(1)).toBe(1);
 });
 

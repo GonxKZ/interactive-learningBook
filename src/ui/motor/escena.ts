@@ -166,6 +166,8 @@ function seRefiereA(quien: string, clave: string): boolean {
 const esDe = (quien: string, { pieza, ejemplar }: Solido): boolean =>
   pieza !== undefined && seRefiereA(quien, ejemplar === undefined ? pieza : `${pieza}#${ejemplar}`);
 
+/** Segundos en los que cualquier resorte ha llegado. */
+const DE_SOBRA = 10;
 const esMando = (nombre: string): nombre is Mando => nombre in RESORTES;
 
 /** Lo que una escena le pide a quien la pinta. */
@@ -445,7 +447,9 @@ export class Escena {
     return Math.max(suyo, limitar((this.mandos.hondura.valor - k) / 0.5));
   }
 
-  avanzar(dt: number): boolean {
+  avanzar(lapso: number): boolean {
+    // Si se pide menos movimiento a mitad de un viaje, lo que falta llega de golpe.
+    const dt = this.motor.sinMovimiento ? DE_SOBRA : lapso;
     let vivo = false;
     const mover = (movil: Movil, resorte: Resorte): void => {
       const distancia = movil.valor - movil.destino;

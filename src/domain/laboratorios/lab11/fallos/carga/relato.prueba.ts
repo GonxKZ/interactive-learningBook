@@ -110,7 +110,7 @@ describe('lo que se puede examinar en la carga', () => {
       },
     };
     const juntos = hasta(con(mezcla), 130);
-    expect(valor(juntos, 'tienda/hilos')).toBe('2 de 2 ocupados');
+    expect(valor(juntos, 'tienda/hilos')).toBe('2 de 2 en uso');
     expect(examinarCarga(juntos, 'tienda/espera')?.partes).toEqual(['peticion-3']);
     const aparte = hasta(con({ ...mezcla, compartimentos: { compra: 1, consulta: 1 } }), 130);
     expect(examinarCarga(aparte, 'tienda')?.partes).toEqual([

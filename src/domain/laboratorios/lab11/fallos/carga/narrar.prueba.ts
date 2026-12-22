@@ -157,7 +157,7 @@ const CASOS: readonly (readonly [SucesoDeCarga, string, readonly string[] | unde
   ],
   [
     { tipo: 'vuelve-la-luz', eraLaPrueba: false },
-    'Esa llamada había salido antes de que saltara el cortacircuitos. Lo toma por buena señal, sin hacer ninguna prueba, y vuelve a dejar pasar todas.',
+    'Esa llamada había salido antes de que saltara el cortacircuitos. Lo toma por buena señal, sin esperar a la prueba, y vuelve a dejar pasar todas.',
     ['plomos'],
   ],
   [

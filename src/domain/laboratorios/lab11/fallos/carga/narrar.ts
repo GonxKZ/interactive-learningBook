@@ -229,7 +229,7 @@ export function narrarCarga(suceso: SucesoDeCarga): Narracion {
       return {
         texto: suceso.eraLaPrueba
           ? 'La llamada de prueba ha salido bien: el cortacircuitos vuelve a dejar pasar todas.'
-          : 'Esa llamada había salido antes de que saltara el cortacircuitos. Lo toma por buena señal, sin hacer ninguna prueba, y vuelve a dejar pasar todas.',
+          : 'Esa llamada había salido antes de que saltara el cortacircuitos. Lo toma por buena señal, sin esperar a la prueba, y vuelve a dejar pasar todas.',
         piezas: ['plomos'],
       };
     case 'cambia':

@@ -64,7 +64,7 @@ function hilos(estado: EstadoDeCarga, id: IdPieza, clase: Clase | null): PiezaVi
     id,
     padre: 'tienda',
     nombre: clase === null ? 'Hilos de la tienda' : `Hilos para ${clase}s`,
-    valor: hay === null ? `${partes.length} ocupados` : `${partes.length} de ${hay} ocupados`,
+    valor: `${hay === null ? partes.length : `${partes.length} de ${hay}`} en uso`,
     explicacion:
       clase === null
         ? 'Los comparten todas las peticiones. Un hilo que espera a un servicio no puede hacer otra cosa.'

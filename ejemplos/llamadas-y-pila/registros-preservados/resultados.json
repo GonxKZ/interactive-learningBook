@@ -1,0 +1,50 @@
+{
+  "id": "llamadas-y-pila/registros-preservados",
+  "huella": "18393e455e320920ae0a5f07c479969767a94ce57e431e9a29b1bdcfec4ed074",
+  "huellas": {
+    "manifiesto": "e23d0c461105ee05dcaa4c9db54d91647a81de36aece0172f31edfebcb4d77b9",
+    "archivos": [
+      {
+        "nombre": "principal.c",
+        "huella": "ae5cd0e0b1e90a10344cd79a4c8f4b4f80fad8d956a93e7b6d243c293c8dab75"
+      },
+      {
+        "nombre": "dos.s",
+        "huella": "576004387898293410afb177e361b002c852bb4efd8c257418c68d8662452bd1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:47:55.933Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "educada",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fcf-protection=none -DLLAMADA=educada principal.c dos.s -Wa,--noexecstack -o educada && ./educada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vuelta 1\nvuelta 2\nvuelta 3\n",
+      "errores": ""
+    },
+    {
+      "id": "grosera",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fcf-protection=none -DLLAMADA=grosera principal.c dos.s -Wa,--noexecstack -o grosera && timeout 1 ./grosera | head -6",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vuelta 1000\nvuelta 1000\nvuelta 1000\nvuelta 1000\nvuelta 1000\nvuelta 1000\n",
+      "errores": ""
+    },
+    {
+      "id": "bucle",
+      "orden": "llvm-objdump -d --no-show-raw-insn --disassemble-symbols=main grosera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\ngrosera:\tfile format elf64-x86-64\n\nDisassembly of section .text:\n\n0000000000001050 <main>:\n    1050:      \tpushq\t%rbx\n    1051:      \tmovl\t$0x1, %ebx\n    1056:      \tcallq\t0x1173 <grosera>\n    105b:      \tmovl\t%ebx, %edx\n    105d:      \tleaq\t0xfa0(%rip), %rsi       # 0x2004 <_IO_stdin_used+0x4>\n    1064:      \txorl\t%eax, %eax\n    1066:      \tmovl\t$0x2, %edi\n    106b:      \taddl\t$0x1, %ebx\n    106e:      \tcallq\t0x1030 <__printf_chk@plt>\n    1073:      \tcmpl\t$0x4, %ebx\n    1076:      \tjne\t0x1056 <main+0x6>\n    1078:      \txorl\t%eax, %eax\n    107a:      \tpopq\t%rbx\n    107b:      \tretq\n    107c:      \tnopl\t(%rax)\n",
+      "errores": ""
+    }
+  ]
+}

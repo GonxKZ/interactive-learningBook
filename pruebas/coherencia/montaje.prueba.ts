@@ -98,9 +98,20 @@ describe('los sólidos', () => {
   test('las cantidades son las de Zen 4', () => {
     expect([SITIOS_DE_LA_COLA, CONJUNTOS * VIAS, BYTES]).toEqual([64, 512, 64]);
     expect(solido('nucleo-0-ranuras')?.copias?.cuantas).toEqual([64, 1, 1]);
-    expect(solido('nucleo-1-lineas')?.copias?.cuantas).toEqual([64, 1, 8]);
+    expect([0, 1].map((banda) => solido(`nucleo-1-lineas-${banda}`)?.copias?.cuantas)).toEqual([
+      [64, 1, 4],
+      [64, 1, 4],
+    ]);
     expect(solido('l3-etiquetas')?.copias?.cuantas).toEqual([8, 1, 1]);
     expect(solido('en-camino')?.copias?.cuantas).toEqual([64, 1, 1]);
+  });
+
+  // A partir de 256 copias, el motor pinta una superficie y solo da volumen a un trozo: se ve la costura.
+  test('ninguna retícula es tan grande que el motor la dibuje a medias', () => {
+    const copias = montaje(INICIAL).solidos.map((uno) =>
+      (uno.copias?.cuantas ?? [1]).reduce((total, cuantas) => total * cuantas, 1),
+    );
+    expect(Math.max(...copias)).toBeLessThanOrEqual(256);
   });
 
   test('los campos de la línea guardan la proporción de sus bytes', () => {

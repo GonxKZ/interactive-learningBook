@@ -1,0 +1,21 @@
+{
+  "id": "arenas-pools-y-slabs/arena-que-reserva",
+  "titulo": "Una arena sobre 64 GiB de direcciones",
+  "archivos": [
+    "arena.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Reservar, comprometer y tocar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra arena.c -o arena && ./arena",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "recién reservada"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

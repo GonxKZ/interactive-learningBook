@@ -1,0 +1,13 @@
+la letra llega antes de   la respuesta sale
+movw r0, #1               a las 29 instrucciones
+movw r2, #0               a las 28 instrucciones
+movw r3, #0x3804          a las 27 instrucciones
+movt r0, #0x2000          a las 26 instrucciones
+mov.w ip, #0              a las 25 instrucciones
+movt r2, #0x2000          a las 24 instrucciones
+movt r3, #0x4001          a las 23 instrucciones
+cpsid i                   a las 22 instrucciones
+ldrb r1, [r0]             a las 22 instrucciones
+cbnz r1, #0x800012c       a las 21 instrucciones
+wfi                       a las 20 instrucciones
+ya dormido                a las 19 instrucciones

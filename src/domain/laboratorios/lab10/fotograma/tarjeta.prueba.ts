@@ -104,7 +104,7 @@ describe('leer algo que ya no está', () => {
     expect(pasar(compilarPases(lista, 'segun-llegan')).averias).toEqual([]);
     // Si nadie dice que sobrevive, la historia hereda el sitio de la luz, que mide lo mismo.
     expect(pasar(compilarPases(lista, 'segun-llegan', true)).averias).toEqual([
-      { tipo: 'pisado', pase: 'suavizar', recurso: 'historia', encima: 'luz', paginas: 254 },
+      { tipo: 'pisado', pase: 'suavizar', recurso: 'historia', encima: ['luz'], paginas: 254 },
     ]);
   });
 });

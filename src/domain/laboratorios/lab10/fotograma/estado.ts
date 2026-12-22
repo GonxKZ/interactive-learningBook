@@ -53,12 +53,13 @@ export type Averia =
       readonly de: IdPase;
       readonly escrito: number;
     }
-  /** Ha leído un sitio en el que ya había escrito otro. */
+  /** Ha leído un sitio en el que ya habían escrito otros. */
   | {
       readonly tipo: 'pisado';
       readonly pase: IdPase;
       readonly recurso: IdRecurso;
-      readonly encima: IdRecurso;
+      /** Lo que hay ahora en su sitio, por orden de dirección. */
+      readonly encima: readonly IdRecurso[];
       readonly paginas: number;
     }
   /** Ha escrito encima de lo que otro estaba leyendo. */

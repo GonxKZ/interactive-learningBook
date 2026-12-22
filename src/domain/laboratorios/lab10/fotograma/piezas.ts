@@ -270,7 +270,39 @@ function barreras(estado: Estado, plan: Plan): PiezaViva {
   };
 }
 
-function barrera({ sinBarreras }: Estado, suya: Barrera): PiezaViva {
+const SI_FALTA = 'Sin ella puede estropearse. Si otra barrera ya obliga a esperar, no se nota.';
+
+/** Lo que ocupaba antes ese sitio y usa el pase al que se espera. */
+function loDeAntes({ estancias, pases }: Plan, { a, recurso }: Barrera): readonly IdRecurso[] {
+  const nueva = estancias.find((una) => una.recurso === recurso);
+  const usa = pases.find(({ id }) => id === a);
+  if (nueva === undefined || usa === undefined) return [];
+  return estancias
+    .filter(
+      (una) =>
+        una.hasta < nueva.desde &&
+        una.pagina < nueva.pagina + nueva.paginas &&
+        nueva.pagina < una.pagina + una.paginas &&
+        [...usa.lee, ...usa.escribe].includes(una.recurso),
+    )
+    .map((una) => una.recurso);
+}
+
+/** Con la memoria compartida, lo que peligra es lo que estaba, y no lo que llega. */
+function loQueProtege(plan: Plan, suya: Barrera): readonly RelacionViva[] {
+  if (suya.motivo !== 'sitio')
+    return [{ tipo: 'protege', hacia: `recurso/${suya.recurso}`, explicacion: SI_FALTA }];
+  return [
+    ...loDeAntes(plan, suya).map((uno): RelacionViva => ({
+      tipo: 'protege',
+      hacia: `recurso/${uno}`,
+      explicacion: `Está en ese sitio hasta que acabe el otro pase. ${SI_FALTA}`,
+    })),
+    { tipo: 'controla', hacia: `recurso/${suya.recurso}`, explicacion: 'Es lo que va a ocupar ese sitio.' },
+  ];
+}
+
+function barrera({ sinBarreras }: Estado, plan: Plan, suya: Barrera): PiezaViva {
   const falta = sinBarreras.includes(suya.id);
   return {
     id: `barrera/${suya.id}`,
@@ -281,11 +313,7 @@ function barrera({ sinBarreras }: Estado, suya: Barrera): PiezaViva {
     categoria: 'implementacion',
     partes: [],
     relaciones: [
-      {
-        tipo: 'protege',
-        hacia: `recurso/${suya.recurso}`,
-        explicacion: 'Sin ella se estropea lo que hay aquí.',
-      },
+      ...loQueProtege(plan, suya),
       { tipo: 'espera', hacia: `pase/${suya.a}`, explicacion: 'Es quien tiene que acabar.' },
     ],
   };
@@ -321,7 +349,7 @@ export function examinar(estado: Estado, id: string): PiezaViva | null {
     }
     case 'barrera': {
       const suya = yaCompilado(estado) ? plan.barreras.find((una) => una.id === cual) : undefined;
-      return suya === undefined ? null : barrera(estado, suya);
+      return suya === undefined ? null : barrera(estado, plan, suya);
     }
     default:
       return null;

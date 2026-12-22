@@ -1,0 +1,29 @@
+{
+  "id": "procesos/dos-ejecuciones",
+  "huella": "fb524c6190891bf691862b7ccd01a9dc0d9b7b6cf6feed2bbbf591b1ccf941d4",
+  "huellas": {
+    "manifiesto": "0a5801d29c728141b2749923f61af1270f7046a3ac4b1596ac3bb3ccdf1a88f9",
+    "archivos": [
+      {
+        "nombre": "quien.c",
+        "huella": "92b754587a0c215c9be4d4b0713a020e177d120d0858bb672644c117d50cfa70"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:51:28.077Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra quien.c -o quien && { ./quien & sleep 0.1; ./quien & sleep 0.1; ps -o pid,ppid,comm; wait; }",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "soy el proceso 9, hijo del 3\nsoy el proceso 11, hijo del 3\n    PID    PPID COMMAND\n      1       0 bwrap\n      2       1 python3\n      3       2 bash\n      9       3 quien\n     11       3 quien\n     13       3 ps\n",
+      "errores": ""
+    }
+  ]
+}

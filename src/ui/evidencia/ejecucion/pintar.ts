@@ -10,9 +10,10 @@ import { aTextoPlano } from '#dominio/texto/marcado.ts';
 import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { escapar } from '../codigo/html.ts';
 import type { Caja, Hoja, Impreso, Letrero } from './escena.ts';
+import { aDonde, enumerar } from './contar.ts';
 import { hebraDe } from './hebra.ts';
 import type { Punto } from './hebra.ts';
-import { destinoDe, esNulo, esPuntero, nombrar } from './memoria.ts';
+import { destinoDe, esNulo, esPuntero } from './memoria.ts';
 import type { Memoria } from './memoria.ts';
 import { caracterDe } from './movimiento.ts';
 import type { HiloEnEscena } from './movimiento.ts';
@@ -29,6 +30,9 @@ const sinNumero = (valor: string): string => valor.replace(/^-?\d+ ('.*')$/u, '$
 const direccionDe = (valor: string): string | null =>
   /^‹(?<letra>.+)›$/u.exec(valor)?.groups?.['letra'] ?? null;
 
+/** En uno o dos bytes no caben las comillas de `'\\000'`, y sin ellas se entiende igual. */
+const enPoco = (valor: string): string => valor.replace(/^'\\0+'$/u, '\\0').replace(/^'(\\.)'$/u, '$1');
+
 /** Lo que se lee en la casilla de un dato: su valor o, en un puntero, si señala algo. */
 export function valorVisible(dato: DatoEnMemoria): string {
   if (dato.estado === 'sin-inicializar') return '?';
@@ -44,7 +48,8 @@ export function decirDato(memoria: Memoria, dato: DatoEnMemoria, nombre: string)
   if (dato.estado === 'sin-inicializar') return `${nombre}${tipo}, sin valor todavía`;
   if (dato.apuntaA !== null) {
     const hay = destinoDe(memoria, dato.apuntaA) !== null;
-    return `${nombre}${tipo}, ${hay ? `apunta a ${aTextoPlano(nombrar(memoria, dato.apuntaA), (termino) => termino)}` : 'apunta a algo que ya no existe'}`;
+    const donde = hay ? aTextoPlano(aDonde(memoria, dato.apuntaA), (termino) => termino) : '';
+    return `${nombre}${tipo}, ${hay ? `apunta ${donde}` : 'apunta a algo que ya no existe'}`;
   }
   if (esPuntero(dato) && esNulo(dato)) return `${nombre}${tipo}, en nulo`;
   const direccion = direccionDe(dato.valor);
@@ -62,23 +67,33 @@ function casillaHtml(memoria: Memoria, impreso: Extract<Impreso, { clase: 'casil
           caracterDe(Number.parseInt(representacion.slice((byte + i) * 2, (byte + i) * 2 + 2), 16)),
         )
       : null;
+  const estrecha = caja.ancho < 3;
+  const visible = byte === 0 || dato.estado === 'sin-inicializar' ? valorVisible(dato) : '';
   const valor =
     trozo === null
-      ? `<span class="ej-valor">${byte === 0 || dato.estado === 'sin-inicializar' ? escapar(valorVisible(dato)) : ''}</span>`
+      ? `<span class="ej-valor">${escapar(estrecha ? enPoco(visible) : visible)}</span>`
       : `<span class="ej-letras">${trozo.map((letra) => `<span>${escapar(letra)}</span>`).join('')}</span>`;
   const clases = [
     'ej-casilla',
     ...(esPuntero(dato) ? ['es-puntero'] : []),
     ...(trozo === null ? [] : ['es-texto']),
+    ...(trozo === null && estrecha ? ['es-estrecha'] : []),
   ];
   const atributos = `class="${clases.join(' ')}" data-dato="${escapar(dato.id)}" data-byte="${byte}" data-estado="${dato.estado}" style="${cajaEn(caja)}"`;
   if (byte > 0) return `<span ${atributos} aria-hidden="true">${valor}</span>`;
-  const rotulo = trozo === null && caja.ancho >= 3 ? `<span class="ej-nombre">${escapar(nombre)}</span>` : '';
+  const rotulo = trozo === null && !estrecha ? `<span class="ej-nombre">${escapar(nombre)}</span>` : '';
   return `<button type="button" tabindex="-1" ${atributos} aria-label="${escapar(decirDato(memoria, dato, nombre))}">${rotulo}${valor}</button>`;
 }
 
 export const plural = (cuantos: number, uno: string, varios: string): string =>
   `${numeroEscrito(cuantos)} ${cuantos === 1 ? uno : varios}`;
+
+/** Los nombres que caben en un doblez. */
+function nombresDe(datos: readonly DatoEnMemoria[]): string {
+  const nombres = datos.map(({ nombre }) => nombre);
+  if (nombres.length < 4) return enumerar(nombres);
+  return `${nombres.slice(0, 2).join(', ')} y ${numeroEscrito(nombres.length - 2)} más`;
+}
 
 function impresoHtml(memoria: Memoria, impreso: Impreso): string {
   const suelto = (clase: string, texto: string): string =>
@@ -104,6 +119,8 @@ function impresoHtml(memoria: Memoria, impreso: Impreso): string {
         'ej-resto',
         `y ${numeroEscrito(impreso.cuantos)} más ${impreso.lugar === 'antes' ? 'arriba' : 'abajo'}`,
       );
+    case 'doblez':
+      return suelto('ej-resto ej-doblez', nombresDe(impreso.de));
   }
 }
 
@@ -169,7 +186,7 @@ export function atributosDeHoja(hoja: Hoja): Readonly<Record<string, string>> {
   const { que } = hoja;
   return {
     'data-que': que.clase,
-    'data-detalle': hoja.detalle,
+    'data-detalle': hoja.detalle === 'doblada' ? 'apretada' : hoja.detalle,
     ...(que.clase === 'marco' && que.activo ? { 'data-activa': '' } : {}),
     ...(que.clase === 'bloque' && que.libre ? { 'data-libre': '' } : {}),
     'aria-label': pestanaDe(hoja).dice,

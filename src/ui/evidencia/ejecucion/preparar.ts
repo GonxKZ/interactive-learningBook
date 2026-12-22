@@ -7,7 +7,8 @@ import type { InstanteDeEjecucion } from '#dominio/evidencia/evidencia.ts';
 import { idDeEjemplo, prepararCodigo } from '../codigo/preparar.ts';
 import type { LineaPreparada } from '../codigo/preparar.ts';
 import { Historia } from './cambios.ts';
-import { contarPaso } from './contar.ts';
+import { contarPaso, dichaEntera, explicarDato } from './contar.ts';
+import { principioDeFuncion } from './funcion.ts';
 
 export interface ListadoDeEjecucion {
   readonly archivo: string;
@@ -25,6 +26,8 @@ export interface EjecucionPreparada {
     readonly archivo: string;
     readonly frase: string;
   }[];
+  /** Las letras de lo más largo que se puede leer al pie: su sitio se guarda siempre, y nada se mueve. */
+  readonly letrasDeFrase: number;
 }
 
 /** Las líneas por las que pasa el programa, por archivo. */
@@ -63,8 +66,9 @@ export async function prepararEjecucion(
   const listados = await Promise.all(
     [...lineasPisadas(instantes)].map(async ([archivo, pisadas]) => {
       const { lineas, digitos } = await prepararCodigo(evidencia, { ejemplo, archivo });
-      // Del archivo, solo lo que se ejecuta: de la primera función por la que se pasa a la última llave.
-      const [primera, ultima] = [Math.min(...pisadas), Math.max(...pisadas)];
+      // Del archivo, solo lo que se ejecuta: de la cabecera de la primera función por la que se pasa a la última llave.
+      const primera = principioDeFuncion(fuentes.get(archivo) ?? '', Math.min(...pisadas));
+      const ultima = Math.max(...pisadas);
       return {
         archivo,
         digitos,
@@ -72,17 +76,34 @@ export async function prepararEjecucion(
       };
     }),
   );
-  return {
-    instantes,
-    fuentes,
-    listados,
-    pasos: instantes.slice(1).map((_, indice) => {
-      const { linea } = historia.cambios(indice);
-      return {
-        linea: linea?.numero ?? null,
-        archivo: linea?.archivo ?? '',
-        frase: contarPaso(historia, indice),
-      };
-    }),
-  };
+  const pasos = instantes.slice(1).map((_, indice) => {
+    const { linea } = historia.cambios(indice);
+    return {
+      linea: linea?.numero ?? null,
+      archivo: linea?.archivo ?? '',
+      frase: contarPaso(historia, indice),
+    };
+  });
+  return { instantes, fuentes, listados, pasos, letrasDeFrase: letrasDeLaMayor(historia, pasos) };
+}
+
+const sinMarcas = (frase: string): number => frase.replaceAll('`', '').length;
+/** «línea 14 de circulo.c. », que va delante de lo que hace cada paso. */
+const LETRAS_DE_LA_LINEA = 'línea 100. '.length;
+
+/** También cuenta lo que se dice al tocar una casilla. */
+function letrasDeLaMayor(historia: Historia, pasos: EjecucionPreparada['pasos']): number {
+  const deArchivo = (archivo: string): number => (historia.archivos.length > 1 ? ` de ${archivo}`.length : 0);
+  let mayor = Math.max(
+    ...pasos.map(({ frase, archivo }) => LETRAS_DE_LA_LINEA + deArchivo(archivo) + sinMarcas(frase)),
+  );
+  for (const indice of historia.instantes.keys()) {
+    for (const [id, { dato }] of historia.memoria(indice).fichas) {
+      if (dato.partes.length > 0) continue;
+      const explicacion = explicarDato(historia, indice, id);
+      if (explicacion === null) continue;
+      mayor = Math.max(mayor, sinMarcas(dichaEntera(explicacion)));
+    }
+  }
+  return mayor;
 }

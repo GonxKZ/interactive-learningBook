@@ -6,6 +6,7 @@ import remarkMath from 'remark-math';
 import { biblioteca } from './integraciones/biblioteca.ts';
 import { contenido } from './integraciones/contenido.ts';
 import { formulas } from './integraciones/formulas.ts';
+import { silabas } from './integraciones/silabas.ts';
 import { salidasDeTerminal } from './integraciones/salidas-de-terminal.ts';
 
 export default defineConfig({
@@ -18,7 +19,7 @@ export default defineConfig({
   markdown: {
     processor: unified({
       remarkPlugins: [remarkMath],
-      rehypePlugins: [formulas],
+      rehypePlugins: [silabas, formulas],
       // Convertiría el `--` de `--frozen-lockfile` en una raya. Las comillas ya se escriben bien a mano.
       smartypants: false,
     }),

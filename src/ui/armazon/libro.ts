@@ -17,6 +17,7 @@ import {
   reposa,
 } from '#aplicacion/lectura/paginas.ts';
 import type { Caida, Hojas, Paso } from '#aplicacion/lectura/paginas.ts';
+import { GUION_BLANDO, sinGuionesBlandos } from '#dominio/texto/silabas.ts';
 import { escribirPie, repartirNotas } from './adornos.ts';
 import { calcar, medirBloques } from './calco.ts';
 import type { Bloque } from './calco.ts';
@@ -387,6 +388,14 @@ export function abrirLibro(libro: HTMLElement): void {
     pointerType === 'mouse' || (target instanceof Element && target.closest(AJENOS) !== null);
   seguirElPuntero(paginas, { umbral: 10, ajeno }, conElDedo);
   atenderMandos(libro, pasar);
+
+  // Las marcas de por dónde se parte una palabra son de la página, no de lo que se copia de ella.
+  libro.addEventListener('copy', (evento) => {
+    const elegido = document.getSelection()?.toString() ?? '';
+    if (evento.clipboardData === null || !elegido.includes(GUION_BLANDO)) return;
+    evento.clipboardData.setData('text/plain', sinGuionesBlandos(elegido));
+    evento.preventDefault();
+  });
 
   // — Lo que mueve el navegador por su cuenta: enlaces, búsqueda y foco ——————————————
   document.addEventListener('click', (evento) => {

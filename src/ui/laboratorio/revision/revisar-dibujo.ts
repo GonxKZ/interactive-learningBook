@@ -94,7 +94,11 @@ export function revisarDibujo<Estado>(dibujado: Dibujado<Estado>, donde: string,
     // Lo que hay dentro de un botón no existe para el lector de pantalla.
     if (dentroDe !== null && (mando || atributos.has('data-pieza')) && pieza(dentroDe).role === 'button') {
       const que = mando ? `un <${etiqueta}>` : `«${atributos.get('data-pieza') ?? ''}»`;
-      anotar('piezas', donde, `Dentro de «${dentroDe}», que no tiene partes, está ${que}: no se llega con el teclado`);
+      anotar(
+        'piezas',
+        donde,
+        `Dentro de «${dentroDe}», que no tiene partes, está ${que}: no se llega con el teclado`,
+      );
     }
     if (!mando) continue;
     if (medio === 'papel') {

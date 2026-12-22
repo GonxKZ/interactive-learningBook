@@ -97,21 +97,21 @@ const enPagina = (...altos: readonly string[]): string =>
 
 for (const [que, dibujos, dice] of [
   ['que cabe y no cambia de alto', ['block-size: 200px', 'block-size: 200px'], []],
-  ['más alto que la página', ['block-size: 260px'], ['paso 0: mide 260 px de alto y en la página caben 200']],
+  ['más alto que la página', ['block-size: 260px', 'block-size: 260px'], ['paso 0: mide 260 px de alto y en la página caben 200 px']],
   [
     'que se desborda por abajo',
     ['block-size: 100px; margin-block-end: -80px; position: relative; inset-block-start: 180px'],
-    ['paso 0: mide 280 px de alto y en la página caben 200'],
+    ['paso 0: mide 280 px de alto y en la página caben 200 px'],
   ],
   [
     'más ancho que la página',
     ['inline-size: 400px; block-size: 20px'],
-    ['paso 0: mide 400 px de ancho y en la página caben 310'],
+    ['paso 0: mide 400 px de ancho y en la página caben 310 px'],
   ],
   [
     'que crece en un paso',
     ['block-size: 100px', 'block-size: 120px'],
-    ['paso 1: mide 120 px de alto, y paso 0, 100'],
+    ['paso 1: mide 120 px de alto, y paso 0, 100 px'],
   ],
 ] as const) {
   test(`un dibujo ${que}`, async ({ page }) => {
@@ -176,7 +176,9 @@ for (const mesa of dibujadas) {
     const { origen, pagina } = await dibujar(mesa);
     for (const caja of PAGINAS) {
       await abrirComoPagina(page, `${origen}${pagina}`, caja);
-      expect(await page.evaluate(dibujosFueraDePagina), `página de ${caja.ancho} × ${caja.alto} px`).toEqual([]);
+      expect(await page.evaluate(dibujosFueraDePagina), `página de ${caja.ancho} × ${caja.alto} px`).toEqual(
+        [],
+      );
     }
   });
 }

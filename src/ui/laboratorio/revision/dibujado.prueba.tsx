@@ -38,7 +38,9 @@ describe('leer lo que ha dibujado una vista', () => {
         <i />
       </div>,
     );
-    expect(leerDibujo(html).map((uno) => [uno.etiqueta, uno.pieza, uno.dentroDe, uno.empiezaPorTexto])).toEqual([
+    expect(
+      leerDibujo(html).map((uno) => [uno.etiqueta, uno.pieza, uno.dentroDe, uno.empiezaPorTexto]),
+    ).toEqual([
       ['div', 'hilo', null, true],
       ['b', 'hilo', 'hilo', true],
       ['p', 'hilo/copia', 'hilo', false],

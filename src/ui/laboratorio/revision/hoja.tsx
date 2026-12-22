@@ -10,6 +10,7 @@ import huecos from '#ui/estilo/huecos.css?inline';
 import letra from '#ui/estilo/letra.css?inline';
 import lineas from '#ui/estilo/lineas.css?inline';
 import tokens from '#ui/estilo/tokens.css?inline';
+import papel from '#ui/libro/papel/papel.css?inline';
 import { repartir, SIN_ATENCION } from '../atributos.ts';
 import banco from '../banco.css?inline';
 import { hojaDe } from '../estilos.ts';
@@ -68,7 +69,12 @@ function dibujar({ usar }: VistaRegistrada): readonly MomentoDibujado[] {
           const identifierPrefix = `${medio}-${distintos.size}-`;
           return renderToStaticMarkup(createElement(Vista, propiedades), { identifierPrefix });
         };
-        distintos.set(comoEsta, { escena: escena.id, lugar, pantalla: pintar('pantalla'), papel: pintar('papel') });
+        distintos.set(comoEsta, {
+          escena: escena.id,
+          lugar,
+          pantalla: pintar('pantalla'),
+          papel: pintar('papel'),
+        });
       }
     }
     return [...distintos.values()];
@@ -76,7 +82,13 @@ function dibujar({ usar }: VistaRegistrada): readonly MomentoDibujado[] {
 }
 
 /** Cada dibujo va en la misma hoja desplegada en que lo pone el banco, para que tenga su mismo sitio. */
-function Hoja({ titulo, momentos }: { readonly titulo: string; readonly momentos: readonly MomentoDibujado[] }) {
+function Hoja({
+  titulo,
+  momentos,
+}: {
+  readonly titulo: string;
+  readonly momentos: readonly MomentoDibujado[];
+}) {
   return (
     <main className="hoja">
       <h1>{titulo}</h1>
@@ -113,7 +125,7 @@ export async function hojaDeMomentos(id: IdMotor): Promise<string> {
     DIBUJADOS,
     ({ pantalla }) => pantalla.replace(/<[^>]*>/gu, '').length,
   );
-  const estilos = [tokens, letra, huecos, lineas, banco, (await hojaDe(id)) ?? '', DE_LA_HOJA];
+  const estilos = [tokens, letra, huecos, lineas, papel, banco, (await hojaDe(id)) ?? '', DE_LA_HOJA];
   const cuerpo = renderToStaticMarkup(<Hoja titulo={registrada.ficha.titulo} momentos={momentos} />);
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${id}</title><style>${estilos.join('\n')}</style></head><body>${cuerpo}</body></html>`;
 }

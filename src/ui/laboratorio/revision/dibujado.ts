@@ -40,8 +40,7 @@ export function leerDibujo(html: string): readonly Elemento[] {
   for (const { groups: trozo = {} } of html.matchAll(TROZOS)) {
     const padre = abiertos.at(-1);
     if (trozo['texto'] !== undefined) {
-      if (padre?.tieneHijos === false)
-        Object.assign(padre, { empiezaPorTexto: true, tieneHijos: true });
+      if (padre?.tieneHijos === false) Object.assign(padre, { empiezaPorTexto: true, tieneHijos: true });
       const texto = sinEntidades(trozo['texto']);
       for (const abierto of abiertos) abierto.texto += texto;
     } else if (trozo['abre'] !== undefined) {

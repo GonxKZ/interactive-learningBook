@@ -75,7 +75,11 @@ export interface CajaDePagina {
 }
 
 /** Pone la hoja al tamaño de una página del libro: el banco reparte su alto entre el dibujo y lo demás. */
-export async function abrirComoPagina(pagina: Page, direccion: string, { ancho, alto }: CajaDePagina): Promise<void> {
+export async function abrirComoPagina(
+  pagina: Page,
+  direccion: string,
+  { ancho, alto }: CajaDePagina,
+): Promise<void> {
   await pagina.setViewportSize({ width: ancho, height: alto });
   await pagina.goto(direccion);
   await pagina.addStyleTag({ content: `:root { --caja-alto: ${alto}px } .hoja { padding: 0 !important }` });
@@ -83,33 +87,56 @@ export async function abrirComoPagina(pagina: Page, direccion: string, { ancho, 
 
 /**
  * Dibujos que no caben en su página o que cambian de alto dentro de la misma escena, que moverían lo que hay debajo.
- * Se ejecuta dentro de la página.
+ * De cada escena se cuenta el peor caso de cada cosa. Se ejecuta dentro de la página.
  */
 export function dibujosFueraDePagina(): readonly string[] {
   const MARGEN = 1;
-  const defectos: string[] = [];
-  const altos = new Map<string, { readonly alto: number; readonly momento: string }>();
-  for (const dibujo of document.querySelectorAll<HTMLElement>('[data-momento]')) {
+  interface Medido {
+    readonly momento: string;
+    readonly caja: number;
+    readonly alto: number;
+    readonly ancho: number;
+    readonly cabeDeAlto: number;
+    readonly cabeDeAncho: number;
+  }
+  const escenas = new Map<string, Medido[]>();
+  for (const dibujo of document.querySelectorAll('[data-momento]')) {
     const tope = dibujo.parentElement?.querySelector('.mide-el-alto')?.getBoundingClientRect().height;
     if (!dibujo.checkVisibility() || tope === undefined) continue;
-    const momento = dibujo.getAttribute('data-momento') ?? '';
+    const caja = dibujo.getBoundingClientRect().height;
     const escena = dibujo.getAttribute('data-escena') ?? '';
-    const { height } = dibujo.getBoundingClientRect();
-    // Lo que se desborda no cuenta en la caja, y también se sale de la página.
-    const [ancho, alto] = [dibujo.scrollWidth, Math.max(height, dibujo.scrollHeight)];
-    if (alto > tope + MARGEN) {
-      defectos.push(`${momento}: mide ${Math.round(alto)} px de alto y en la página caben ${Math.round(tope)}`);
-    }
-    if (ancho > dibujo.clientWidth + MARGEN) {
-      defectos.push(`${momento}: mide ${ancho} px de ancho y en la página caben ${dibujo.clientWidth}`);
-    }
-    const otro = altos.get(escena);
-    if (otro === undefined) altos.set(escena, { alto: height, momento });
-    else if (Math.abs(otro.alto - height) > MARGEN) {
-      defectos.push(`${momento}: mide ${Math.round(height)} px de alto, y ${otro.momento}, ${Math.round(otro.alto)}`);
-    }
+    const suyos = escenas.get(escena) ?? [];
+    escenas.set(escena, suyos);
+    suyos.push({
+      momento: dibujo.getAttribute('data-momento') ?? '',
+      caja,
+      // Lo que se desborda no cuenta en la caja, y también se sale de la página.
+      alto: Math.max(caja, dibujo.scrollHeight),
+      ancho: dibujo.scrollWidth,
+      cabeDeAlto: tope,
+      cabeDeAncho: dibujo.clientWidth,
+    });
   }
-  return defectos;
+  const px = (medida: number): string => `${Math.round(medida)} px`;
+  return [...escenas.values()].flatMap((medidos) => {
+    const [masAlto] = medidos.toSorted((uno, otro) => otro.alto - uno.alto);
+    const [masAncho] = medidos.toSorted((uno, otro) => otro.ancho - uno.ancho);
+    const porCaja = medidos.toSorted((uno, otro) => uno.caja - otro.caja);
+    const [menor, mayor] = [porCaja[0], porCaja.at(-1)];
+    const defectos: string[] = [];
+    if (masAlto !== undefined && masAlto.alto > masAlto.cabeDeAlto + MARGEN) {
+      defectos.push(`${masAlto.momento}: mide ${px(masAlto.alto)} de alto y en la página caben ${px(masAlto.cabeDeAlto)}`);
+    }
+    if (masAncho !== undefined && masAncho.ancho > masAncho.cabeDeAncho + MARGEN) {
+      defectos.push(
+        `${masAncho.momento}: mide ${px(masAncho.ancho)} de ancho y en la página caben ${px(masAncho.cabeDeAncho)}`,
+      );
+    }
+    if (menor !== undefined && mayor !== undefined && mayor.caja - menor.caja > MARGEN) {
+      defectos.push(`${mayor.momento}: mide ${px(mayor.caja)} de alto, y ${menor.momento}, ${px(menor.caja)}`);
+    }
+    return defectos;
+  });
 }
 
 /**

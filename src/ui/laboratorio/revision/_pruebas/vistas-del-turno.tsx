@@ -175,7 +175,9 @@ export const CON_LOS_MANDOS_EN_EL_DIBUJO: readonly (readonly [que: string, vista
       Vista: (props) => (
         <>
           <Turno {...props} />
-          {props.medio === 'pantalla' && <input type="range" aria-label="La tira del hilo 1" min={0} max={2} />}
+          {props.medio === 'pantalla' && (
+            <input type="range" aria-label="La tira del hilo 1" min={0} max={2} />
+          )}
         </>
       ),
     }),

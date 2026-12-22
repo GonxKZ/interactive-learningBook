@@ -1,0 +1,19 @@
+{
+  "id": "llamadas-al-sistema/puntero-malo",
+  "titulo": "Darle al núcleo una dirección en la que no hay nada",
+  "archivos": [
+    "puntero.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -O0 puntero.c -o puntero && ./puntero",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    }
+  ],
+  "determinista": true
+}

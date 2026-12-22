@@ -23,6 +23,13 @@
     --linea: light-dark(oklch(0.86 0.008 95), oklch(0.46 0.01 265));
     --linea-firme: light-dark(oklch(0.62 0.012 265), oklch(0.56 0.012 265));
 
+    /* — El libro como objeto: la mesa donde descansa, el canto de sus hojas y las sombras ———— */
+    --mesa: light-dark(oklch(0.84 0.013 80), oklch(0.135 0.006 265));
+    --mesa-clara: light-dark(oklch(0.89 0.012 82), oklch(0.17 0.007 265));
+    --canto: light-dark(oklch(0.935 0.009 90), oklch(0.29 0.009 265));
+    --canto-hondo: light-dark(oklch(0.76 0.014 85), oklch(0.165 0.008 265));
+    --sombra: oklch(0.12 0.01 280);
+
     /* — La segunda tinta: una por volumen, todas con el mismo peso visual ——— */
     --tono-v1: 155;
     --tono-v2: 255;

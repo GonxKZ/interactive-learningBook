@@ -15,6 +15,7 @@ import {
   mitadDe,
   mitadDeAbajo,
   patronDe,
+  nombreDeBit,
 } from '#dominio/explicaciones/bytes/valores.ts';
 import type { Lectura, Patron } from '#dominio/explicaciones/bytes/valores.ts';
 import {
@@ -30,6 +31,7 @@ import {
   valorEditable,
   valorVisible,
   vecinos,
+  nota,
 } from './dibujo.ts';
 import type { Estado } from './dibujo.ts';
 
@@ -105,8 +107,8 @@ export function montar(figura: HTMLElement): void {
   };
 
   const contar = () => {
-    const nota = hueco('nota');
-    if (nota !== null) nota.textContent = lectura.nota;
+    const donde = hueco('nota');
+    if (donde !== null) donde.textContent = nota(estado, lectura);
     const delBit = hueco('del-bit');
     if (delBit !== null)
       delBit.textContent = elegido === null ? '' : explicarBit(estado.tipo, estado.patron, elegido);
@@ -126,7 +128,7 @@ export function montar(figura: HTMLElement): void {
       boton.dataset['v'] = valor;
       boton.dataset['campo'] = clase;
       boton.toggleAttribute('data-sobra', sobra);
-      boton.setAttribute('aria-label', `Bit ${bit}: ${valor}`);
+      boton.setAttribute('aria-label', `${nombreDeBit(estado.tipo, estado.patron, bit)}: ${valor}`);
     }
     const cifras = hexadecimalDe(estado.patron);
     for (const byte of figura.querySelectorAll<HTMLElement>('[data-bajo]')) {
@@ -231,19 +233,26 @@ export function montar(figura: HTMLElement): void {
     elegido = bit;
     contar();
   };
-  figura.addEventListener('pointerover', (evento) => {
+  /** Dónde se tocó por última vez. Si al tocar se mueven los bytes, lo que quede debajo no se ha señalado. */
+  let tocado: { readonly x: number; readonly y: number } | null = null;
+  const senalar = (evento: PointerEvent) => {
+    if (tocado !== null && tocado.x === evento.clientX && tocado.y === evento.clientY) return;
+    tocado = null;
     const objetivo = evento.target instanceof Element ? evento.target : null;
-    const bit = bitEn(objetivo);
-    if (bit !== null) {
-      elegir(bit);
-      return;
-    }
+    // Fuera de las casillas se sigue leyendo la última que se tocó, menos encima de las palabras que tapa.
+    const enElRenglon = objetivo?.closest('.by-renglon') !== null;
+    const bit = bitEn(objetivo) ?? (enElRenglon ? null : bitEn(document.activeElement));
+    elegido = bit;
+    contar();
+    if (bitEn(objetivo) !== null) return;
     const termino = objetivo?.closest<HTMLElement>('[data-mascara]') ?? null;
     const byte = objetivo?.closest<HTMLElement>('[data-bajo]') ?? null;
-    if (termino !== null || byte !== null || elegido !== null) elegir(null);
     if (termino !== null) iluminar(entero(termino.dataset['mascara']));
     else if (byte !== null) iluminar(0xffn << BigInt(Number(byte.dataset['bajo'])));
-    else iluminar(0n);
+  };
+  figura.addEventListener('pointerover', senalar);
+  figura.addEventListener('pointermove', (evento) => {
+    if (tocado !== null) senalar(evento);
   });
   figura.addEventListener('pointerleave', () => {
     // También apaga lo que hubiera encendido un término o un byte entero.
@@ -282,6 +291,7 @@ export function montar(figura: HTMLElement): void {
     if (bit !== null) {
       // Al terminar de arrastrar también llega un `click`. El del teclado no trae ningún arrastre detrás.
       const arrastrado = evento.detail > 0 && trazo?.movido === true;
+      tocado = evento.detail > 0 ? { x: evento.clientX, y: evento.clientY } : null;
       if (estado.editable && !arrastrado) poner(bit, bitDe(estado.patron, bit) === 1 ? 0 : 1);
       trazo = null;
       enfocar(bit);
@@ -317,27 +327,41 @@ export function montar(figura: HTMLElement): void {
     return suyo;
   };
   const enfocar = (bit: number) => enfocable(bit)?.focus();
-  /** Cuántas casillas hay en cada fila de la tira: depende de lo ancha que sea la página. */
-  const porFila = () => {
-    const alturas = botones().map((boton) => Math.round(boton.getBoundingClientRect().top));
-    return alturas.filter((altura) => altura === alturas[0]).length;
+  /** La casilla que queda justo encima (−1) o debajo (1). En un texto no todas las filas miden lo mismo. */
+  const enVertical = (bit: number, sentido: 1 | -1): number => {
+    const sitios = botones().map((boton) => ({
+      bit: Number(boton.dataset['bit']),
+      caja: boton.getBoundingClientRect(),
+    }));
+    const aqui = sitios.find((uno) => uno.bit === bit)?.caja;
+    if (aqui === undefined) return bit;
+    const lejos = ({ caja }: (typeof sitios)[number]) => ({
+      y: sentido * (caja.top - aqui.top),
+      x: Math.abs(caja.left - aqui.left),
+    });
+    const [cercana] = sitios
+      .filter((uno) => lejos(uno).y > 1)
+      .sort((uno, otro) => {
+        const y = lejos(uno).y - lejos(otro).y;
+        return Math.abs(y) > 1 ? y : lejos(uno).x - lejos(otro).x;
+      });
+    return cercana?.bit ?? bit;
   };
-  const PASOS: Readonly<Record<string, () => number>> = {
-    ArrowLeft: () => 1,
-    ArrowRight: () => -1,
-    ArrowUp: porFila,
-    ArrowDown: () => -porFila(),
+  const DESTINOS: Readonly<Record<string, (bit: number) => number>> = {
+    ArrowLeft: (bit) => bit + 1,
+    ArrowRight: (bit) => bit - 1,
+    ArrowUp: (bit) => enVertical(bit, -1),
+    ArrowDown: (bit) => enVertical(bit, 1),
+    Home: () => estado.patron.anchura - 1,
+    End: () => 0,
   };
   tablero?.addEventListener('keydown', (evento) => {
     const bit = bitEn(evento.target);
     if (bit === null || evento.altKey || evento.ctrlKey || evento.metaKey) return;
-    const { anchura } = estado.patron;
-    const paso = PASOS[evento.key]?.();
-    const destino =
-      evento.key === 'Home' ? anchura - 1 : evento.key === 'End' ? 0 : paso === undefined ? null : bit + paso;
-    if (destino === null) return;
+    const destino = DESTINOS[evento.key]?.(bit);
+    if (destino === undefined) return;
     evento.preventDefault();
-    if (destino >= 0 && destino < anchura) enfocar(destino);
+    if (destino >= 0 && destino < estado.patron.anchura) enfocar(destino);
   });
 
   activar();

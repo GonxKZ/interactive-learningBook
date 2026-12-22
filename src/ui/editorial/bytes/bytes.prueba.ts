@@ -32,10 +32,10 @@ describe('<Bytes>', () => {
   it('dibuja los bits, su cifra hexadecimal, la dirección de cada byte y la cuenta', async () => {
     const html = await dibujar({ valor: '0,1', tipo: 'float32' });
     expect(bits(html)).toBe('00111101110011001100110011001101');
-    expect(trozo(html, 'by-hex').join('')).toBe('3DCCCCCD');
+    expect(trozo(html, 'by-hex').join('')).toBe('3dcccccd');
     expect(trozo(html, 'by-direccion')).toEqual(['+3', '+2', '+1', '+0']);
     expect(trozo(html, 'by-pie-de-tira')[0]).toBe(
-      '32 bits, 4 bytes. En la memoria va primero el byte de menos peso: little-endian . Desde la dirección más baja: CD CC CC 3D.',
+      '32 bits, 4 bytes. En la memoria va primero el byte de menos peso: little-endian . Desde la dirección más baja: cd cc cc 3d.',
     );
     expect(html).toContain('aria-label="0,1 en float32, bit a bit"');
     expect(leido(html)).toContain('= 0,100000001490116119384765625');
@@ -46,7 +46,7 @@ describe('<Bytes>', () => {
     const html = await dibujar({ valor: 1024, tipo: 'uint16', orden: 'big' });
     expect(trozo(html, 'by-direccion')).toEqual(['+0', '+1']);
     expect(leido(html)).toContain('va primero el byte de más peso: big-endian');
-    expect(trozo(html, 'by-valor')).toEqual(['1.024']);
+    expect(trozo(html, 'by-valor')).toEqual(['1024']);
   });
 
   it('asoman los tipos que miden lo mismo, con el suyo sacado, y un entero se puede doblar', async () => {
@@ -66,6 +66,26 @@ describe('<Bytes>', () => {
     expect(bits(html)).toBe('011000011100001110110001');
     expect(trozo(html, 'by-pie-de-tira')[0]).toBe('24 bits, 3 bytes.');
     expect(leido(await dibujar({ valor: '€', tipo: 'utf16' }))).toContain('En cada unidad de 16 bits');
+  });
+
+  it('en un texto, cada bit se llama como el byte que lleva escrito debajo', async () => {
+    const html = await dibujar({ valor: 'añ', tipo: 'utf8' });
+    expect(trozo(html, 'by-direccion')).toEqual(['+0', '+1', '+2']);
+    expect(html).toContain('aria-label="Bit 7 del byte +1: 1"');
+  });
+
+  it('puede empezar por unos bytes que no son texto, y dice por qué no lo son', async () => {
+    const html = await dibujar({ bytes: 'c0 ae', tipo: 'utf8' });
+    expect(bits(html)).toBe('1100000010101110');
+    expect(trozo(html, 'by-valor')).toEqual(['c0 ae']);
+    expect(html).toContain('aria-label="c0 ae en utf8, bit a bit"');
+    expect(leido(html)).toContain('El primero es c0. Daría una forma más larga de lo necesario');
+  });
+
+  it('dice que un número no cabe aunque se haya guardado algo', async () => {
+    expect(leido(await dibujar({ valor: '1e-50', tipo: 'float32' }))).toContain(
+      'es demasiado pequeño para float32',
+    );
   });
 
   it('un texto no se convierte en etiquetas', async () => {
@@ -103,6 +123,19 @@ describe('lo que no se puede guardar detiene la construcción', () => {
       { valor: 2 ** 53, tipo: 'uint64' },
       '<Bytes valor="9007199254740992">: JavaScript ya ha redondeado este número. Se esperaba entre comillas, para guardarlo con todas sus cifras.',
     ],
+    [
+      { bytes: 'c0 a', tipo: 'utf8' },
+      '<Bytes bytes="c0 a">: «c0 a» no son bytes en hexadecimal. Se esperaba algo como «c0 ae».',
+    ],
+    [
+      { bytes: 'c0', tipo: 'uint8' },
+      '<Bytes bytes="c0">: los bytes sueltos son para los textos, y uint8 no lo es. Se esperaba `bytes` con utf8 o utf16, o bien `valor`.',
+    ],
+    [
+      { bytes: 'c0', valor: 'a', tipo: 'utf8' },
+      '<Bytes bytes="c0">: sobra uno de los dos. Se esperaba `bytes` con utf8 o utf16, o bien `valor`.',
+    ],
+    [{ tipo: 'utf8' }, '<Bytes valor="">: falta el valor. Se esperaba `valor`, o `bytes` en un texto.'],
   ])('%o', async (props, mensaje) => {
     await expect(dibujar(props)).rejects.toThrow(mensaje);
     const locals = {};

@@ -9,18 +9,31 @@
  * sale al señalar.
  */
 import { esTexto, esTipoDeBytes, TIPOS_DE_BYTES } from '#dominio/explicaciones/bytes/formatos.ts';
-import { bienEscrito, leerPatron, patronDe } from '#dominio/explicaciones/bytes/valores.ts';
+import { bienEscrito, leerPatron, patronDe, patronDeBytes } from '#dominio/explicaciones/bytes/valores.ts';
 import { alcanceDe, esperado } from './alcance.ts';
-import { cuenta, lenguetas, pie, tira, titulo, vecinos } from './bytes/dibujo.ts';
+import {
+  bytesSueltos,
+  cuenta,
+  lenguetas,
+  nota,
+  pie,
+  tira,
+  titulo,
+  valorEditable,
+  vecinos,
+} from './bytes/dibujo.ts';
 import { escritoDe } from './bytes/escrito.ts';
 
 interface Props {
-  valor: string | number;
+  /** El número o el texto que se guarda. */
+  valor?: string | number;
+  /** En lugar de `valor`, los bytes de un texto en hexadecimal: «c0 ae». Pueden no formar ningún carácter. */
+  bytes?: string;
   tipo: string;
   orden?: 'little' | 'big';
   editable?: boolean;
 }
-const { valor, tipo, orden = 'little', editable = false } = Astro.props;
+const { valor, bytes, tipo, orden = 'little', editable = false } = Astro.props;
 
 /** Sin un valor que se pueda guardar no hay nada que dibujar: la construcción se detiene. */
 function fallar(atributo: string, malo: string, problema: string, que: string): null {
@@ -40,6 +53,23 @@ function preparar() {
     );
   if (orden !== 'little' && orden !== 'big')
     return fallar('orden', String(orden), 'no es un orden de bytes', 'Se esperaba little o big.');
+  if (bytes !== undefined) {
+    if (valor !== undefined || !esTexto(tipo))
+      return fallar(
+        'bytes',
+        bytes,
+        valor === undefined
+          ? `los bytes sueltos son para los textos, y ${tipo} no lo es`
+          : 'sobra uno de los dos',
+        'Se esperaba `bytes` con utf8 o utf16, o bien `valor`.',
+      );
+    const patron = patronDeBytes(tipo, bytes);
+    return 'error' in patron
+      ? fallar('bytes', bytes, patron.error.replace(/\.$/u, ''), 'Se esperaba algo como «c0 ae».')
+      : { tipo, orden, escrito: null, patron, editable, doblada: false };
+  }
+  if (valor === undefined)
+    return fallar('valor', '', 'falta el valor', 'Se esperaba `valor`, o `bytes` en un texto.');
   const escrito = escritoDe(valor);
   if (escrito === null)
     return fallar(
@@ -82,7 +112,7 @@ const lectura = estado === null ? null : leerPatron(estado.tipo, estado.patron);
             <input
               class="by-valor"
               type="text"
-              value={estado.escrito}
+              value={estado.escrito ?? valorEditable(estado.tipo, lectura)}
               disabled
               autocomplete="off"
               autocapitalize="off"
@@ -95,7 +125,13 @@ const lectura = estado === null ? null : leerPatron(estado.tipo, estado.patron);
           <p
             class="by-valor"
             data-valor
-            set:text={esTexto(estado.tipo) ? estado.escrito : bienEscrito(estado.escrito)}
+            set:text={
+              estado.escrito === null
+                ? bytesSueltos(estado.patron)
+                : esTexto(estado.tipo)
+                  ? estado.escrito
+                  : bienEscrito(estado.escrito)
+            }
           />
         )}
         <ul
@@ -112,7 +148,7 @@ const lectura = estado === null ? null : leerPatron(estado.tipo, estado.patron);
         <p class="by-del-bit" role="status" data-del-bit></p>
       </div>
       <ul class="by-cuenta" data-cuenta set:html={cuenta(estado, lectura)} />
-      <p class="by-nota" data-nota set:text={lectura.nota} />
+      <p class="by-nota" data-nota set:text={nota(estado, lectura)} />
       <div class="by-vecinos" data-vecinos set:html={vecinos(estado)} />
     </figure>
   </ed-bytes>

@@ -1064,13 +1064,6 @@ Lo que otros lenguajes llaman `mut`, aquí es `var`.
 Escribe `var`.
 [Escribir `var`]
 
-(palabra-mal-escrita) Error de sintaxis en la línea 1, columna 10. `devuelv` no existe.
-1 | fn f() { devuelv; }
-             ^^^^^^^
-No es ninguna palabra de L, y en el programa no se declara nada que se llame así.
-¿Querías escribir `devuelve`?
-[Escribir `devuelve`]
-
 (sin-salir-de-un-bucle) Error de sintaxis en la línea 1, columna 27. En L no existe `break`.
 1 | fn f() { para i en 0..3 { break; } }
                               ^^^^^
@@ -1195,6 +1188,19 @@ Sube su declaración por encima de esta línea.
 Aquí se declara `g`.
 2 | fn g() {}
        ^
+
+(sin-declarar) Error de nombres en la línea 1, columna 10. `devuelv` no está declarado aquí.
+1 | fn f() { devuelv; }
+             ^^^^^^^
+Un nombre se puede usar desde que termina su declaración hasta el final de su bloque.
+¿Querías escribir `devuelve`?
+[Escribir `devuelve`]
+
+(sin-declarar) Error de nombres en la línea 1, columna 18. `devuelv` no está declarado aquí.
+1 | fn f() { escribe(devuelv); }
+                     ^^^^^^^
+Un nombre se puede usar desde que termina su declaración hasta el final de su bloque.
+Declara `devuelv` antes, o revisa cómo está escrito.
 
 (fuera-de-su-bloque) Error de nombres en la línea 1, columna 49. `a` no está declarado aquí.
 1 | fn f() { si cierto { sea a = 1; } escribe(texto(a)); }

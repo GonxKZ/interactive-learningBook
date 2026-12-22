@@ -220,6 +220,9 @@ export interface PasoDeParticulas {
 /**
  * Aplica todas las reglas a cada partícula, en el orden en que están escritas. Si una falla, la partícula se
  * queda como estaba antes de esa regla y ya no se le aplican las demás.
+ *
+ * Un programa que ha fallado al cargarse no tiene reglas, así que las partículas no se mueven. Ese fallo no sale
+ * entre los de aquí: está en `inicio`.
  */
 export function moverParticulas(
   { reglas }: ProgramaCargado,
@@ -230,7 +233,7 @@ export function moverParticulas(
   const fallos: ReglaFallida[] = [];
   let gastado = 0;
   const mover = (inicial: Particula): Particula => {
-    let actual = inicial;
+    let actual = redondear(inicial);
     for (const { nombre: regla, sitio, aplicar } of reglas) {
       const { particula, ...resultado } = aplicar(actual, dt);
       const { id } = actual;

@@ -133,6 +133,12 @@ test('lo que falta por generar no detiene la página, pero queda por hacer', asy
   ]);
 });
 
+test('una ejecución que no se puede enseñar, con su línea', async () => {
+  expect(await revisar('Uno.\n\n<Ejecucion id="ambito/nada" />')).toEqual([
+    '3: <Ejecucion>: El ejemplo «ambito/nada» no se puede mostrar',
+  ]);
+});
+
 describe('una predicción', () => {
   const predice = (opciones: string, atributos = 'ejemplo="ambito/colgante" paso="detectar"') =>
     `Uno.\n\n<Predice id="p" pregunta="¿Qué?" ${atributos}>\n${opciones}\n  <Respuesta>Siete.</Respuesta>\n</Predice>`;

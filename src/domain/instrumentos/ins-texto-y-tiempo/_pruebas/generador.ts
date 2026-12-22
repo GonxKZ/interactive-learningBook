@@ -398,6 +398,7 @@ export class Generador {
       parametros,
       cuerpo: [...cuerpo, ...ultima],
       interna: this.dado.si(0.3),
+      abierta: false,
     };
   }
 

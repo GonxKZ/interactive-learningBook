@@ -1,0 +1,33 @@
+{
+  "id": "llamadas-y-pila/al-reves",
+  "huella": "919c7b034f0c85074b000e708c5adaa7cbf4a463a005cd5914d855ee82264ab3",
+  "huellas": {
+    "manifiesto": "71cad12485a41c866e36a10dbe98ded32b1e92f5214c9f368ca7f5f9fbbaeedb",
+    "archivos": [
+      {
+        "nombre": "resta.s",
+        "huella": "4041ed577f5834115f7877d68421ac56788ed24032ee8d6b3721022498b427d2"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "7c68d2e096371555176787138a1a8de2998271f97cf83daed7499431f69515c7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:06:30.617Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra principal.c resta.s -Wa,--noexecstack -o resta && ./resta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-7\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,527 @@
+Este bucle da tres vueltas. En cada una llama a una función y después escribe por qué vuelta va.
+
+<Codigo ejemplo="llamadas-y-pila/registros-preservados" archivo="principal.c" />
+
+La función está escrita en ensamblador. Pone un 1000 en un registro y termina:
+
+<Codigo ejemplo="llamadas-y-pila/registros-preservados" archivo="dos.s" region="grosera" />
+
+<Predice id="la-funcion-grosera" pregunta="Se compila `principal.c` con `-O2` para que llame a `grosera`, y se ejecuta. ¿Qué escribe?">
+  <Opcion>`vuelta 1`, `vuelta 2` y `vuelta 3`, porque la función no toca ninguna variable del bucle</Opcion>
+  <Opcion>Nada: el programa no se puede enlazar, porque el ensamblador y C no se entienden</Opcion>
+  <Opcion correcta>`vuelta 1000` una y otra vez, sin terminar nunca</Opcion>
+  <Respuesta>
+
+No termina. Estas son solo las seis primeras líneas.
+
+<Salida ejemplo="llamadas-y-pila/registros-preservados" paso="grosera" />
+
+  </Respuesta>
+</Predice>
+
+El compilador guardó la `i` del bucle en `rbx`, y lo hizo confiando en que una función devolvería ese registro como lo encontró. `grosera` no lo sabía. Las dos están bien escritas por separado, y juntas no funcionan.
+
+Una llamada a función parece lo más sencillo del mundo. Se escribe el nombre, dos paréntesis, y al rato el programa sigue por la línea siguiente. Por debajo hay que resolver a dónde se vuelve, dónde van los argumentos, qué registros se respetan y dónde vive cada variable mientras tanto. Este capítulo cuenta cómo lo resuelven los procesadores de hoy, y por qué la misma solución permitió en 1988 que un programa entrara en miles de ordenadores con solo mandarles un texto demasiado largo.
+
+## Volver no es saltar
+
+<Desarrolla tema="a-donde-volver" />
+
+Ir a una función es un <T id="salto">salto</T>. Se cambia el <T id="contador-de-programa">contador de programa</T> por la dirección donde empieza y ya está. Lo difícil es el regreso, y se ve en cuanto a una función se la llama desde dos sitios:
+
+<Codigo ejemplo="llamadas-y-pila/volver" archivo="volver.c" />
+
+`__builtin_return_address(0)` es de GCC y de Clang, y da la dirección a la que va a volver la función. `[[gnu::noinline]]` le prohíbe al compilador copiar la función dentro de `main`, que es lo que haría con una tan corta.
+
+<Predice id="misma-direccion" pregunta="`doble` es la misma función las dos veces, con los mismos bytes en el mismo sitio. ¿Escribe la misma dirección en las dos llamadas?">
+  <Opcion>Sí: la función es la misma</Opcion>
+  <Opcion correcta>No, son distintas</Opcion>
+  <Respuesta>
+
+Son distintas. La primera llamada tiene que seguir por la que guarda el resultado en `a`, y la segunda, por la que lo guarda en `b`.
+
+<Salida ejemplo="llamadas-y-pila/volver" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+La vuelta no puede estar escrita dentro de `doble`, porque depende de quién la haya llamado. Un trozo de programa al que se puede ir desde varios sitios, y que sabe volver al que lo llamó, se llama <T id="subrutina" adelanto="un trozo de programa que se puede usar desde varios sitios; en C, una función">subrutina</T>. El que llama tiene que dejar dicho, antes de irse, a dónde hay que regresar.
+
+## La dirección de vuelta
+
+<Desarrolla tema="direccion-de-vuelta" />
+
+Este es el `main` del programa anterior, con las dos llamadas:
+
+<Salida ejemplo="llamadas-y-pila/volver" paso="main" />
+
+(`__printf_chk` es `printf` con unas comprobaciones que añade el GCC de Ubuntu.)
+
+Compara con lo que ha escrito. La primera vuelta es a `0x401156`, que es la instrucción que viene justo detrás del primer `callq`. La segunda es a `0x401163`, la de detrás del otro. Esa dirección, la de la instrucción siguiente a la llamada, es la <Define id="direccion-de-vuelta">dirección de vuelta</Define>.
+
+`call` hace dos cosas: guarda la dirección de vuelta y salta. Dónde la guarda depende de la <T id="isa">ISA</T>. En x86-64 va a la memoria, a una zona que veremos enseguida, y `ret` la recoge de allí y salta a ella <F id="cmu-15213-2015-07-machine-procedures" en="diapositiva 9" />. En AArch64 la instrucción se llama `bl`, de *branch with link*, y la deja en un registro, `x30` <F id="dive-into-systems-2020-c9-arm64-functions" en="§9.5" />. En RISC-V es `jal`, *jump and link*, y la deja en otro, `ra`.
+
+Guardarla en un registro es más barato, porque no hay que tocar la memoria. El inconveniente es que solo hay uno. Si `main` llama a `f`, `x30` guarda la vuelta a `main`. Si después `f` llama a `g`, `x30` pasa a guardar la vuelta a `f`, y la de `main` se ha perdido. Así que en Arm y en RISC-V una función que llama a otras empieza por poner a salvo ese registro. Una que no llama a nadie, a la que se suele llamar **función hoja**, se lo ahorra.
+
+En las tres hace falta un sitio en la memoria para guardar direcciones de vuelta, y no se sabe cuántas van a ser. Pero tienen un orden muy cómodo: la última función a la que se entró es la primera de la que se sale.
+
+## Una zona de memoria con una marca
+
+<Desarrolla tema="la-pila" />
+
+La <Define id="pila">pila</Define> es una zona de la memoria del programa donde lo último que se guarda es lo primero que se recoge. Sus bytes son como los demás, y lo que hace que sea una pila es que un registro lleva la cuenta de hasta dónde está ocupada. Ese registro es el <Define id="puntero-de-pila">puntero de pila</Define>: `rsp` en x86-64 y `sp` en las otras dos. Guarda la dirección del último dato que se apiló, la **cima**.
+
+x86-64 tiene dos instrucciones para usarla. Cada una es como dos de las que ya conoces:
+
+| Instrucción | Lo mismo, en dos pasos |
+|---|---|
+| `pushq %rax` | `subq $8, %rsp` y `movq %rax, (%rsp)` |
+| `popq %rax` | `movq (%rsp), %rax` y `addq $8, %rsp` |
+
+Al apilar se **resta**. La pila crece hacia las direcciones bajas <F id="system-v-2025-amd64-psabi" en="§3.2.2" />, y la cima es el dato que tiene la dirección más pequeña. En los dibujos se suele poner la dirección más alta arriba, así que la pila crece hacia abajo y la cima queda en el fondo. AArch64 y RISC-V no tienen `push` ni `pop`. Mueven `sp` con una resta y guardan con las instrucciones de siempre.
+
+<Predice id="pila-al-reves" pregunta="Esta función recibe 10 en `rdi` y 3 en `rsi`. Apila los dos registros, los recoge y resta. ¿Qué devuelve?">
+  <Opcion>7</Opcion>
+  <Opcion correcta>−7</Opcion>
+  <Opcion>0, porque los dos acaban con el mismo valor</Opcion>
+  <Respuesta>
+
+Devuelve −7. Lo último que se apiló fue `rsi`, así que el primer `popq` recoge el 3 y lo pone en `rdi`. Los dos valores han cambiado de registro.
+
+<Salida ejemplo="llamadas-y-pila/al-reves" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+<Codigo ejemplo="llamadas-y-pila/al-reves" archivo="resta.s" />
+
+`popq` no borra nada. Mueve la marca, y los bytes se quedan donde estaban hasta que otra cosa se escriba encima. Por debajo de la cima hay basura: restos de funciones que ya han terminado.
+
+Aquí tienes la pila de esa función, byte a byte. Da un paso y mira qué cambia primero, la memoria o `rsp`.
+
+<Instrumento id="ins-pila-paso-a-paso" escena="apilar-y-recoger" />
+
+Con esto se entiende `call` del todo. `callq doble` apila la dirección de la instrucción siguiente y salta. `retq` es un `popq` que en lugar de dejar el valor en un registro corriente lo deja en el contador de programa. `ret` no comprueba nada. Vuelve a lo que haya en la cima, sea lo que sea.
+
+## Lo que ocupa una llamada
+
+<Desarrolla tema="marco-de-llamada" />
+
+En la pila no solo hay direcciones de vuelta. Cada función guarda ahí lo que necesita mientras está en marcha y lo quita al terminar. El trozo de pila que corresponde a una llamada es su <Define id="marco-de-llamada">marco de llamada</Define>. Esta función recorre un array y llama a otra con cada elemento:
+
+<Codigo ejemplo="llamadas-y-pila/marco" archivo="marco.c" />
+
+<Salida ejemplo="llamadas-y-pila/marco" paso="registros" />
+
+Empieza apilando cuatro registros, porque va a usarlos y tiene que devolverlos como estaban. Resta otros 8 a `rsp`, por un motivo que veremos en la sección de la pila alineada. Hace su trabajo y deshace todo en el orden contrario, hasta que en la cima vuelve a estar la dirección de vuelta. Entonces ya puede ejecutar `retq`. Su marco ocupa 48 bytes: 8 de la dirección de vuelta, 32 de los registros y 8 de relleno.
+
+En un marco puede haber además variables locales, las que no caben en registros o las que necesitan tener una dirección. Un array es el caso típico:
+
+<Codigo ejemplo="llamadas-y-pila/marco" archivo="locales.c" />
+
+<Salida ejemplo="llamadas-y-pila/marco" paso="sin-marco" />
+
+Reservar sitio para `texto` es una resta, `subq $0x38, %rsp`, y soltarlo es la suma del final. Da igual que el array sea de 40 bytes o de 4000: sigue siendo una resta. El array empieza en la cima, y por eso su primera letra se lee en `(%rsp)`.
+
+Compilada con `-fno-omit-frame-pointer`, la misma función sale así:
+
+<Salida ejemplo="llamadas-y-pila/marco" paso="con-marco" />
+
+Aquí `rbp` hace de **puntero de marco**. Señala un sitio fijo del marco durante toda la llamada, y las variables se buscan contando desde él, aunque `rsp` se siga moviendo. Como lo primero que se apila es el `rbp` de quien llamó, cada marco guarda la dirección del anterior, y siguiéndolos uno a uno se puede averiguar qué funciones están a medias <F id="dive-into-systems-2020-c7-x86-64-functions" en="§7.5 y §7.5.3" />. Así funcionan muchas herramientas que miden en qué se va el tiempo. La ABI lo hace opcional. Sin él se ahorran dos instrucciones por llamada y queda un registro más para otras cosas <F id="system-v-2025-amd64-psabi" en="§3.2.2, nota 12" />, así que GCC y Clang lo omiten al optimizar si no les dices otra cosa. Ubuntu se lo dice al compilar sus paquetes, y paga ese poco para poder medir mejor.
+
+<Lamina id="lam-pila-en-una-llamada" />
+
+Sigue ahora una llamada entera. `main` llama a una función que llama a otra. Fíjate en que `rsp` acaba exactamente donde empezó.
+
+<Instrumento id="ins-pila-paso-a-paso" escena="entrar-y-volver" />
+
+## Una función que se llama a sí misma
+
+<Desarrolla tema="recursion-en-la-pila" />
+
+Cada llamada tiene su marco, aunque la función sea la misma. Este programa escribe dónde está la variable `aqui` en cada nivel, contando desde la primera:
+
+<Codigo ejemplo="llamadas-y-pila/crece" archivo="crece.c" />
+
+<Salida ejemplo="llamadas-y-pila/crece" paso="ejecutar" />
+
+Hay cuatro variables que se llaman `aqui`, cada una en un marco, 32 bytes por debajo de la anterior. Eso es la <T id="recursion">recursión</T> vista desde la memoria. No hay ninguna instrucción especial para ella: `call` apila una vuelta más y la función empieza otra vez con un marco nuevo.
+
+La pila tiene un tamaño. En Linux, si nadie dice otra cosa, la del programa principal puede crecer hasta 8 MiB:
+
+<Salida ejemplo="llamadas-y-pila/recursion" paso="limite" />
+
+(`ulimit -S -s` contesta en KiB.) Esta función ocupa 96 bytes de pila en cada llamada, 88 que resta de `rsp` y 8 de la dirección de vuelta:
+
+<Codigo ejemplo="llamadas-y-pila/recursion" archivo="baja.c" />
+
+<Salida ejemplo="llamadas-y-pila/recursion" paso="marco" />
+
+<Predice id="cuantas-llamadas" pregunta="¿Cuántas veces puede llamarse a sí misma antes de que el programa muera?">
+  <Opcion>Unas 9 000</Opcion>
+  <Opcion correcta>Unas 87 000</Opcion>
+  <Opcion>Unos ocho millones</Opcion>
+  <Opcion>Las que hagan falta: la memoria es virtual y el sistema va dando más</Opcion>
+  <Respuesta>
+
+8 MiB son 8 388 608 bytes, y entre 96 salen 87 381. Con 80 000 llamadas el programa termina bien.
+
+<Salida ejemplo="llamadas-y-pila/recursion" paso="caben" />
+
+Con 90 000, el sistema lo mata con `SIGSEGV`.
+
+  </Respuesta>
+</Predice>
+
+Un `SIGSEGV` por agotar la pila no dice «te has quedado sin pila». Es el mismo aviso que da un puntero a ninguna parte, y despista bastante. Si un programa muere solo con datos grandes, y hay una función recursiva o un array local enorme, sospecha de la pila.
+
+Mira cómo se apilan los marcos de `factorial` y cómo se van resolviendo las multiplicaciones al volver:
+
+<Instrumento id="ins-pila-paso-a-paso" escena="factorial" />
+
+## El acuerdo entre quien llama y quien recibe
+
+<Desarrolla tema="convencion-de-llamada" />
+
+`printf` se compiló hace meses, en otro ordenador, con un compilador que no sabía nada de tu programa. Aun así puedes llamarla. Para eso, los dos lados tienen que haber acordado antes unas cuantas cosas: en qué registro va el primer argumento, dónde se deja el resultado, qué registros se pueden estropear, cómo tiene que estar la pila. Ese acuerdo es la <Define id="convencion-de-llamada">convención de llamada</Define>.
+
+No la decide el procesador. A él le da igual que el primer argumento vaya en `rdi` o en `r15`. Es parte de la <T id="abi" adelanto="lo que tienen que respetar dos programas ya compilados para poder usarse entre sí">ABI</T>, un documento que siguen los compiladores de un sistema. Linux usa en x86-64 la de System V, y Windows usa otra, con otros registros. Para números enteros y punteros, las de este libro dicen lo siguiente <F id="system-v-2025-amd64-psabi" en="§3.2.3 y figura 3.4" /> <F id="arm-2026-aapcs64" en="§6.1.1" /> <F id="riscv-2022-elf-psabi" en="§1.1" />:
+
+| | x86-64 (System V) | AArch64 | RISC-V |
+|---|---|---|---|
+| Argumentos | `rdi`, `rsi`, `rdx`, `rcx`, `r8`, `r9` | de `x0` a `x7` | de `a0` a `a7` |
+| Resultado | `rax` | `x0` | `a0` |
+
+Los números con coma van aparte, en otros registros: de `xmm0` a `xmm7`, de `v0` a `v7` y de `fa0` a `fa7`. Una función que recibe `(long a, double b, long c)` encuentra `a` en `rdi`, `b` en `xmm0` y `c` en `rsi`.
+
+Mucha gente cree que los argumentos se pasan por la pila. Era así en el x86 de 32 bits, donde había pocos registros, y todavía se cuenta en muchos sitios. Hoy, en estas tres ABI, la pila solo se usa cuando los registros se acaban.
+
+## El séptimo argumento
+
+<Desarrolla tema="septimo-argumento" />
+
+Seis registros en x86-64, ocho en las otras dos. Una función con siete argumentos cae justo en medio. Elige una capa y busca dónde se pone el 7:
+
+<RayosX id="rx-llamada-tres-abi" />
+
+En x86-64, los seis primeros van a registros y el séptimo a la cima de la pila, con `movq $7, (%rsp)`. Antes ha tenido que hacerle sitio, y Clang lo hace con un truco: `pushq %rax` apila algo que no le interesa, solo porque ocupa un byte y resta 8 a `rsp`. La función llamada encontrará el 7 en `8(%rsp)`, porque el `callq` ha apilado encima la dirección de vuelta.
+
+En AArch64 y en RISC-V el séptimo todavía cabe en un registro, `w6` y `a6`. Lo que sí hacen las dos al empezar es guardar en la pila la dirección de vuelta: `stp x29, x30` la guarda junto con el puntero de marco, y `sd ra, 8(sp)` la guarda sola. Si `llama` no llamara a nadie, no lo harían.
+
+(En el listado de RISC-V la llamada son dos instrucciones, `auipc` y `jalr`. Mientras no se enlaza, el compilador no sabe a qué distancia estará `junta`, y se pone en lo peor. El <T id="enlazador" adelanto="el programa que junta los trozos ya traducidos y prepara un archivo que se puede ejecutar">enlazador</T> la deja en una si le cabe.)
+
+## Los registros que se devuelven como estaban
+
+<Desarrolla tema="registros-preservados" />
+
+Ya se puede explicar el bucle que no terminaba. Este es su código:
+
+<Salida ejemplo="llamadas-y-pila/registros-preservados" paso="bucle" />
+
+La `i` está en `ebx`. Después de cada llamada, `main` la escribe, le suma uno y mira si ha llegado a 4. Con `grosera` de por medio, después de cada llamada vale 1000. Al sumar uno, 1001, que no es 4. Nunca lo será.
+
+`main` tenía derecho a guardarla ahí. En System V, `rbx`, `rbp` y de `r12` a `r15` son <Define id="registro-preservado">registros preservados</Define>: pertenecen a quien llama, y la función llamada tiene que devolverlos con el valor que tenían <F id="system-v-2025-amd64-psabi" en="§3.2.1" />. Puede usarlos, si antes los guarda. Es lo que hacía `suma_dobles` con sus cuatro `pushq`, y lo que hace esta otra función:
+
+<Codigo ejemplo="llamadas-y-pila/registros-preservados" archivo="dos.s" region="educada" />
+
+<Salida ejemplo="llamadas-y-pila/registros-preservados" paso="educada" />
+
+Los demás se pueden estropear sin avisar. Si quien llama tiene en `rcx` algo que va a necesitar después, es él quien debe guardarlo antes de llamar. En inglés los dos grupos se llaman *callee-saved* y *caller-saved*, y es fácil confundirlos: lo que dicen es quién los guarda.
+
+Se podía haber elegido que los guardase todos quien llama, o todos la función llamada. Cualquiera de las dos obligaría a guardar registros que a nadie le importan. Con el reparto, un valor que solo hace falta hasta la próxima llamada va en uno que se puede estropear, y uno que tiene que sobrevivir a muchas, como la `i` del bucle, va en uno preservado y se guarda una sola vez. Muchas funciones hoja se las arreglan con los del primer grupo y no guardan ninguno.
+
+## Múltiplos de dieciséis
+
+<Desarrolla tema="pila-alineada" />
+
+Este programa en ensamblador escribe 1,5 con `printf`. Las líneas entre `#ifdef` y `#endif` solo entran si se compila con `-DALINEAR`:
+
+<Codigo ejemplo="llamadas-y-pila/alineada" archivo="escribe.S" />
+
+<Predice id="ocho-bytes" pregunta="Sin esas líneas, `main` no reserva pila porque no la necesita. ¿Qué pasa al ejecutarlo así?">
+  <Opcion>Escribe 1.5: restar 8 y después sumar 8 no sirve para nada</Opcion>
+  <Opcion>Escribe otro número, porque `printf` lee el argumento 8 bytes más allá</Opcion>
+  <Opcion correcta>Muere dentro de `printf`</Opcion>
+  <Respuesta>
+
+Muere con `SIGSEGV` sin llegar a escribir nada. Con las dos líneas, funciona.
+
+<Salida ejemplo="llamadas-y-pila/alineada" paso="bien" />
+
+  </Respuesta>
+</Predice>
+
+La ABI pide que `rsp` sea múltiplo de 16 justo antes de cada `call` <F id="system-v-2025-amd64-psabi" en="§3.2.2" />. Al entrar en `main` no lo es, porque quien la llamó lo tenía bien puesto y el `call` ha apilado 8 bytes más. Si `main` llama a otra función sin compensarlos, le entrega una pila torcida. De ahí salía el `subq $8, %rsp` de `suma_dobles`, que no guardaba nada.
+
+A la mayoría de las funciones les daría igual. Pero algunas instrucciones que mueven 16 bytes de golpe, como `movaps`, exigen que la dirección sea múltiplo de 16, y si no lo es el procesador detiene el programa. `printf` usa `movaps` para guardar en la pila los registros de los números con coma. El compilador no comprueba nada antes, porque la ABI le ha prometido que la pila viene <T id="alineacion">alineada</T>.
+
+AArch64 y RISC-V piden lo mismo, 16 bytes. En AArch64 el propio procesador puede vigilarlo: cada vez que se usa `sp` para llegar a la memoria tiene que ser múltiplo de 16, y no solo en las llamadas <F id="arm-2026-aapcs64" en="§6.4.5.1" />. Por eso sus funciones guardan los registros de dos en dos.
+
+El fallo tiene mala fama porque aparece lejos de su causa. El programa muere en una función de la biblioteca que lleva años funcionando, y la culpa es de un `push` de más tres llamadas antes.
+
+## Ciento veintiocho bytes prestados
+
+<Desarrolla tema="zona-roja" />
+
+Esta función guarda dos números en un array local. `volatile` obliga a guardarlos de verdad en la memoria:
+
+<Codigo ejemplo="llamadas-y-pila/zona-roja" archivo="hoja.c" />
+
+<Salida ejemplo="llamadas-y-pila/zona-roja" paso="con" />
+
+Escribe en `-0x18(%rsp)` y en `-0x10(%rsp)`, por debajo de la cima, y en ningún momento ha restado nada a `rsp`. Está usando memoria que oficialmente está libre.
+
+Puede hacerlo porque la ABI de System V reserva los 128 bytes que hay por debajo de `rsp`. Se llaman <Define id="zona-roja-de-la-pila">zona roja</Define>, y el sistema operativo promete no tocarlos cuando interrumpe a un programa para atender otra cosa <F id="system-v-2025-amd64-psabi" en="§3.2.2" />. A una función hoja le basta con eso para sus variables, y se ahorra la resta y la suma. Una que llame a otras no puede confiar en ella, porque el siguiente `call` escribirá justo ahí.
+
+Dentro del núcleo del sistema operativo no se puede usar. Cuando llega un aviso del hardware y el procesador ya estaba ejecutando el núcleo, apila sus datos en la misma pila, a partir de `rsp`, sin saber nada de ninguna ABI. Machacaría la zona roja. Por eso Linux se compila con `-mno-red-zone` <F id="system-v-2025-amd64-psabi" en="§A.2.2" />, y la misma función vuelve a mover `rsp`:
+
+<Salida ejemplo="llamadas-y-pila/zona-roja" paso="sin" />
+
+AArch64 y RISC-V no tienen zona roja en sus ABI, aunque algún sistema la añade por su cuenta.
+
+## Cuando no se sabe cuántos argumentos vienen
+
+<Desarrolla tema="argumentos-variables" />
+
+`printf` acepta un argumento o veinte. En C se declara con tres puntos, y dentro se recogen uno a uno con `va_arg`, diciendo de qué tipo es cada uno:
+
+<Codigo ejemplo="llamadas-y-pila/argumentos-variables" archivo="media.c" />
+
+Los argumentos viajan en los mismos registros de siempre. La función llamada no sabe cuántos hay, así que lo primero que hace es copiarlos todos a su marco, para poder recorrerlos después como si fueran un array. Los de los números con coma son ocho de 16 bytes, y copiarlos cuesta. Por eso System V pide a quien llama que diga en `al` cuántos ha usado <F id="system-v-2025-amd64-psabi" en="§3.5.7" />:
+
+<Salida ejemplo="llamadas-y-pila/argumentos-variables" paso="quien-llama" />
+
+El primer 3 es `cuantos`, que va en `edi`. El segundo es para la ABI. La función empieza mirándolo, y si es cero se salta las copias:
+
+<Salida ejemplo="llamadas-y-pila/argumentos-variables" paso="la-llamada" />
+
+Esos `movaps` son los que mataban al programa de la pila torcida. Y esto explica una línea que habrás visto en muchos listados, `xorl %eax, %eax` justo antes de llamar a `printf`. Avisa de que no se le pasa ningún número con coma.
+
+La función tampoco sabe de qué tipo son los argumentos. `printf` se fía de lo que diga el texto de formato, y si le pides `%d` y le has pasado un `double`, mirará en el registro que no es.
+
+## Terminar con un salto
+
+<Desarrolla tema="llamada-final" />
+
+A veces lo último que hace una función es llamar a otra.
+
+<Codigo ejemplo="llamadas-y-pila/llamada-final" archivo="avisa.c" />
+
+Traducida al pie de la letra, llama, espera a que `escribe` vuelva y entonces vuelve ella:
+
+<Salida ejemplo="llamadas-y-pila/llamada-final" paso="sin-optimizar" />
+
+Cuando `escribe` termina, `avisa` ya no tiene nada que hacer. Su marco no guarda nada útil. Con `-O2`, GCC se da cuenta y cambia el `call` y el `ret` por un salto:
+
+<Salida ejemplo="llamadas-y-pila/llamada-final" paso="salto" />
+
+En la cima sigue estando la dirección a la que tenía que volver `avisa`. `escribe` la encontrará allí al terminar y volverá directamente a quien llamó a `avisa`. (Las líneas con `R_X86_64_PLT32` son notas para el enlazador: dicen que ahí va la dirección de `escribe`, que todavía no se conoce.)
+
+<Predice id="diez-millones" pregunta="Esta función suma los números del 1 al 10 000 000 llamándose a sí misma. Antes has visto morir a otra con 90 000 llamadas. Compilada con `-O2`, ¿qué pasa?">
+  <Opcion>Muere, igual que la otra, mucho antes de llegar</Opcion>
+  <Opcion correcta>Termina y da el resultado</Opcion>
+  <Respuesta>
+
+Termina. La llamada recursiva es lo último que hace la función, así que GCC la convierte en un salto a su propio principio, que es un bucle. No apila nada.
+
+<Salida ejemplo="llamadas-y-pila/llamada-final" paso="suma-o2" />
+
+Sin optimizar, el mismo programa muere con `SIGSEGV`.
+
+  </Respuesta>
+</Predice>
+
+<Codigo ejemplo="llamadas-y-pila/llamada-final" archivo="suma.c" />
+
+C no promete esta transformación. Un programa que la necesite para no agotar la pila funciona o no según las opciones con que se compile. Otros lenguajes sí la prometen, y allí un bucle se escribe con una <T id="llamada-de-cola" adelanto="una llamada que es lo último que hace una función">llamada de cola</T> sin miedo; se cuenta en <C id="lisp">Funciones y símbolos</C>.
+
+## Un nombre demasiado largo
+
+<Desarrolla tema="gusano-de-1988" />
+
+Junta tres cosas que ya sabes. Los arrays locales están en la pila. La dirección de vuelta también, unos bytes más arriba. Y `ret` vuelve a lo que encuentre, sin preguntar.
+
+Este programa lee un nombre y lo guarda en un array de 16 bytes. La función `lee` copia letras hasta el final de la línea y no comprueba cuántas caben. Antes y después de leer, el programa enseña su propio marco:
+
+<Codigo ejemplo="llamadas-y-pila/desbordar" archivo="saluda.c" />
+
+Con un nombre corto no pasa nada raro:
+
+<Salida ejemplo="llamadas-y-pila/desbordar" paso="cabe" />
+
+`616441` son las tres letras de «Ada» en <T id="ascii">ASCII</T>, con la primera en el byte de menos peso. Lo demás está igual antes y después.
+
+<Predice id="treinta-y-dos-letras" pregunta="Ahora se le dan 32 letras A. En ASCII, la A es el byte `41`. ¿Dónde acaban las 16 que no caben?">
+  <Opcion>No se guardan: C se detiene al llegar al final del array</Opcion>
+  <Opcion>En la pila, por debajo del array, donde no hay nada</Opcion>
+  <Opcion correcta>Encima del `rbp` guardado y de la dirección de vuelta</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="llamadas-y-pila/desbordar" paso="no-cabe" />
+
+El programa llega a escribir su marco por segunda vez y después muere, sin decir «he vuelto». Al terminar, `saluda` ha intentado volver a la dirección `0x4141414141414141`, que son ocho letras A y no puede ser la dirección de nada.
+
+  </Respuesta>
+</Predice>
+
+Escribir más allá del final de un array se llama <T id="desbordamiento-de-bufer" adelanto="escribir más bytes de los que caben y pisar lo que hay al lado">desbordamiento de búfer</T>. La pila crece hacia abajo, pero un array se rellena hacia arriba, hacia las direcciones altas, que es donde está la dirección de vuelta.
+
+Con letras A el programa muere. Quien escribe el texto podría elegir otros ocho bytes en esos sitios, y entonces el programa volvería a donde él quisiera. Puede ser a otra función del propio programa. O al array, si lo que ha escrito allí es código máquina.
+
+En 1988 la biblioteca de C tenía una función, `gets`, que hacía lo mismo que nuestra `lee`: no había manera de decirle cuánto cabía <F id="cmu-15213-2015-09-machine-advanced" en="diapositiva 10" />. La usaba `fingerd`, un servicio que contestaba por la red preguntas sobre los usuarios de un ordenador. En noviembre de aquel año, un programa empezó a mandarle a cada máquina una pregunta mucho más larga de lo normal. Llevaba código máquina, relleno y una dirección de vuelta nueva, que apuntaba al código. Cuando la función que leía la pregunta terminaba, se ejecutaba ese código, y con él quien atacaba podía dar órdenes al ordenador. El programa se copiaba allí y empezaba a buscar otros. Entró en unos 6000 ordenadores en cuestión de horas, el 10 % de Internet según las transparencias de la Universidad Carnegie Mellon <F id="cmu-15213-2015-09-machine-advanced" en="diapositiva 21" />. Se le conoce como el gusano de Morris, por el apellido del estudiante que lo escribió.
+
+`gets` siguió en la biblioteca hasta que C11 la quitó. La sustituye `fgets`, a la que hay que decirle el tamaño.
+
+Aquí puedes probarlo sin peligro. El procesador del instrumento ejecuta `saluda` instrucción a instrucción, y el nombre lo escribes tú. Empieza por uno de 16 letras y ve añadiendo.
+
+<Instrumento id="ins-pila-paso-a-paso" escena="un-nombre-largo" />
+
+## Lo que se ha puesto en medio
+
+<Desarrolla tema="defensas-de-la-pila" />
+
+Al ejemplo anterior hubo que compilarlo con `-fno-stack-protector`. Sin esa opción, el GCC de Ubuntu añade una comprobación que estropea el ataque. Al entrar, la función guarda un número al azar entre los arrays y la dirección de vuelta, y antes de volver mira si sigue igual. Para llegar a la dirección de vuelta escribiendo de seguido hay que pasarle por encima, y si ha cambiado el programa se detiene con el mensaje «stack smashing detected» <F id="cmu-15213-2015-09-machine-advanced" en="diapositiva 30" />. A ese número se le llama <T id="canario" adelanto="un valor puesto en la pila para notar que alguien ha escrito de más">canario</T>, por los pájaros que avisaban del gas en las minas.
+
+El segundo obstáculo son los permisos. Cada zona de la memoria tiene los suyos, y la pila se puede leer y escribir pero no ejecutar. Aunque alguien consiga saltar a los bytes que ha escrito en ella, el procesador se niega a tratarlos como instrucciones.
+
+El tercero es el azar. Cada vez que arranca un programa, Linux pone la pila, las bibliotecas y el propio código en sitios distintos. Para escribir una dirección de vuelta falsa hay que saber a dónde apuntarla.
+
+Este es el programa de antes, compilado con canario y con las mismas 32 letras. GCC ha puesto el array más abajo y ha dejado 8 bytes de relleno en medio:
+
+<Salida ejemplo="llamadas-y-pila/defensas" paso="canario" />
+
+La dirección de vuelta está intacta. Aun así el programa se detiene, y muere con `SIGABRT`. Fíjate en el canario de antes de leer, que acaba en `00`. Ese es su primer byte, y la biblioteca de C de Ubuntu lo deja siempre a cero. Las funciones que copian texto, como `strcpy`, se paran al llegar a un cero, así que con ellas no se puede volver a escribir el canario tal como estaba y seguir hacia arriba.
+
+Los permisos se ven en el propio ejecutable. `RW` quiere decir que la pila se puede leer y escribir, y falta la `E` de ejecutar:
+
+<Salida ejemplo="llamadas-y-pila/defensas" paso="no-ejecutable" />
+
+Y este programa escribe la dirección de `main` y la de una variable local. Se ejecuta tres veces seguidas:
+
+<Salida ejemplo="llamadas-y-pila/defensas" paso="al-azar" />
+
+Ninguna de las tres arregla el fallo. Un canario no nota que se haya pisado otra variable, solo que se ha pasado por encima de él. Contra la pila no ejecutable se inventó volver a trozos de código que ya estaban en el programa. Y una dirección al azar deja de serlo en cuanto el programa la escribe por descuido. Lo que hacen es subir el precio. Hay más en <C id="dificultar-el-ataque">Ponérselo difícil al atacante</C>, y en <C id="defensas-de-memoria">Que el hardware compruebe cada puntero</C> se cuenta qué puede hacer el procesador.
+
+## Las tres, una al lado de la otra
+
+<Desarrolla tema="tres-abi-comparadas" />
+
+La llamada con siete argumentos servía para comparar el reparto de los registros. Esta tabla reúne lo demás que ha ido saliendo:
+
+<Comparativa titulo="Una llamada en cada ABI">
+
+| | System V AMD64 | AAPCS64 | psABI de RISC-V |
+|---|---|---|---|
+| Llamar | `call` | `bl` | `jal` |
+| Volver | `ret` | `ret` | `ret`, que es `jalr zero, 0(ra)` |
+| La dirección de vuelta queda en | la cima de la pila | `x30` | `ra` |
+| Argumentos enteros en registros | 6 | 8 | 8 |
+| Resultado | `rax`, y `rdx` si no cabe | `x0`, y `x1` | `a0`, y `a1` |
+| Preservados | `rbx`, `rbp`, `r12` a `r15` y `rsp` | `x19` a `x29` y `sp` | `s0` a `s11` y `sp` |
+| Puntero de marco | `rbp`, opcional | `x29` | `s0`, opcional |
+| `sp` múltiplo de 16 | antes de cada `call` | siempre que se use | al entrar en la función |
+| Zona roja | 128 bytes | no | no |
+
+</Comparativa>
+
+Se parecen más de lo que se diferencian. Las dos nuevas aprendieron de la anterior: pasan más argumentos en registros, porque tienen el doble, y dejan la dirección de vuelta en uno para que las funciones hoja no toquen la memoria. La de x86-64 cargaba con una instrucción `call` que apila desde los años setenta.
+
+Lo que no se puede hacer es mezclarlas. Un programa de Windows y uno de Linux, los dos para x86-64, usan las mismas instrucciones y distintas convenciones, y por eso una biblioteca hecha para uno no sirve en el otro aunque el procesador entienda sus bytes. Cuando un lenguaje quiere llamar a funciones escritas en otro, lo que tiene que aprender es justo esto. Lo verás en <C id="abi-y-ffi">API, ABI y hablar entre lenguajes</C>.
+
+Durante todo el capítulo ha parecido que el procesador termina cada instrucción antes de empezar la siguiente. Los listados se leen así, y el paso a paso funciona así. Dentro del procesador, cuando `retq` empieza a ejecutarse ya hay varias instrucciones detrás a medio hacer.
+
+## Ejercicios
+
+<Ejercicio id="ocho-argumentos" titulo="La pila con ocho argumentos" tipo="lapiz">
+
+Una función llama a `f(1, 2, 3, 4, 5, 6, 7, 8)` en x86-64, con los ocho argumentos de tipo `long`. Dibuja la pila y di qué hay en los registros de los argumentos en el momento en que se va a ejecutar la primera instrucción de `f`. ¿Dónde busca `f` el 8? Si antes de preparar la llamada `rsp` era múltiplo de 16, ¿hace falta relleno?
+
+<Pista>
+
+El `call` ya se ha ejecutado, así que en la cima no está el 7.
+
+</Pista>
+
+<Solucion>
+
+`rdi` vale 1, `rsi` 2, `rdx` 3, `rcx` 4, `r8` 5 y `r9` 6. En la pila, de la dirección más alta a la más baja:
+
+| Dirección | Contenido |
+|---|---|
+| `16(%rsp)` | 8 |
+| `8(%rsp)` | 7 |
+| `(%rsp)` | la dirección de vuelta |
+
+`f` busca el 8 en `16(%rsp)`. El 7 queda más cerca de la cima que el 8, así que quien los apile con `push` tiene que empezar por el 8.
+
+No hace falta relleno. Los dos argumentos ocupan 16 bytes, y antes del `call` `rsp` sigue siendo múltiplo de 16. Con siete argumentos sí haría falta, 8 bytes por encima del 7.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-entrada-mas-corta" titulo="La entrada más corta" tipo="instrumento">
+
+En la escena `un-nombre-largo`, encuentra el nombre más corto que cambia algún byte de la dirección de vuelta. Después, con el canario puesto, el más corto que hace que el programa se detenga. ¿Se entera el canario en cuanto se escribe un byte de más?
+
+<Pista>
+
+`lee` escribe un byte más de los que tiene el nombre.
+
+</Pista>
+
+<Solucion>
+
+El array ocupa 16 bytes y encima están los 8 del `rbp` guardado. Con 24 letras, la número 24 cae en el último byte de `rbp`, y el cero con que termina el texto cae en el primero de la dirección de vuelta. Bastan 24 letras, por tanto, y el byte que cambia lo pone el cero.
+
+Entre 16 y 23 letras se pisa el `rbp` guardado y la vuelta se conserva. `saluda` vuelve bien, y lo que se ha estropeado es el puntero de marco de `main`. Si `main` lo usa después, puede fallar mucho más tarde y en otro sitio. En esta escena `main` no lo usa, así que el programa termina como si nada.
+
+Con el canario hacen falta 25. Encima del array hay 8 bytes de relleno, y pisarlos no lo nota nadie. Con 24 letras el relleno se llena, y el cero del final cae en el primer byte del canario, que ya era un cero. La número 25 es la primera que lo cambia. O sea que entre 16 y 24 letras el programa ha escrito fuera del array y termina tan tranquilo: el canario solo vigila la dirección de vuelta.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="medir-la-profundidad" titulo="Cuántas llamadas caben" tipo="codigo">
+
+Cambia el tamaño de `hueco` en `baja.c` para que cada llamada ocupe 32, 96 y 1040 bytes. Averigua con `objdump` lo que ocupa de verdad, calcula cuántas llamadas caben en 8 MiB y encuentra el límite probando. ¿Por qué el límite real queda siempre un poco por debajo de la cuenta?
+
+<Pista>
+
+Suma los 8 bytes de la dirección de vuelta a lo que reste el `subq`. Y busca el límite por mitades, no de uno en uno.
+
+</Pista>
+
+<Solucion>
+
+Salen 262 144, 87 381 y 8065 llamadas. En la máquina del libro, la última profundidad que no falló fue 261 801, 87 268 y 8051. En `baja.c`, `hueco[16]`, `hueco[80]` y `hueco[1024]` dan los marcos de 32, 96 y 1040 bytes con GCC y `-O1 -fno-stack-protector`; compruébalo en el tuyo, porque el relleno lo decide el compilador.
+
+El programa muere unas cuantas llamadas antes, porque la pila no está vacía cuando empieza `baja`. Arriba del todo el núcleo ha dejado los argumentos del programa y las variables de entorno, después está el marco de la función que llama a `main`, y después el de `main`. El sitio donde empieza la pila también cambia un poco en cada ejecución, por las direcciones al azar, y por eso el límite no es el mismo dos veces seguidas.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-arbol-en-dos-kibibytes" titulo="Un árbol en dos kibibytes" tipo="diseno">
+
+Un microcontrolador simula partículas y las tiene organizadas en un árbol para encontrar deprisa las que están cerca. Cada nodo tiene hasta cuatro hijos. La pila mide 2 KiB y la comparten las interrupciones, que pueden necesitar 512 bytes. Hay que recorrer el árbol entero, y no se sabe de antemano lo profundo que será. Elige entre una función recursiva y un bucle con una pila propia en un array. Di qué pasa en cada caso si el árbol sale más profundo de lo previsto.
+
+<Pista>
+
+Cuenta lo que ocupa un marco y lo que ocupa apuntar un nodo pendiente. Y piensa quién se entera cuando se acaba el sitio.
+
+</Pista>
+
+<Solucion>
+
+Quedan 1536 bytes para el programa. Una función recursiva que guarde el nodo, el hijo por el que va y un par de registros puede ocupar 32 bytes en un procesador de 32 bits: caben unos cuarenta niveles, si nada más usa la pila. Es mucho para un árbol equilibrado y poco para uno que ha degenerado, por ejemplo porque muchas partículas están casi en el mismo punto.
+
+Con una pila propia se apunta solo lo que falta por visitar. Si cada nodo se identifica con 2 bytes, en 1 KiB caben 512 pendientes, y un recorrido en profundidad con cuatro hijos deja como mucho tres por nivel, así que llega a unos 170 niveles.
+
+La diferencia que decide es qué pasa al agotarla. La recursión escribe por debajo de la pila sin avisar: en un microcontrolador sin protección pisa las variables de otra parte del programa, y el fallo aparece en cualquier sitio. En el array se puede comprobar el índice antes de apuntar un nodo y hacer algo razonable, como negarse a dividir más el árbol o descartar un nivel. En un ordenador con 8 MiB de pila y un árbol de profundidad conocida, la recursiva es más corta y se lee mejor.
+
+También se puede limitar la profundidad al construir el árbol. Entonces las dos sirven, y la cuenta de la pila se hace una vez, al compilar.
+
+</Solucion>
+
+</Ejercicio>

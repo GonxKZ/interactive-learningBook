@@ -1,0 +1,29 @@
+{
+  "id": "medir-la-memoria/lo-que-toca",
+  "huella": "04580cbd2ac40ffc0b49db382eb887f123e3b6a818238ee27c28ba872024fd26",
+  "huellas": {
+    "manifiesto": "bb453a394d2362b579237356a874fcb43f999d4cb5522186bfb2ec9ae9219d96",
+    "archivos": [
+      {
+        "nombre": "necesita.c",
+        "huella": "30205028ef604902f1fb7b51e3478e826c4f313ede04f4474b8e29c5036b74d9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:17:54.192Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra necesita.c -o necesita && ./necesita",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tras escribir 200 MiB        residente 206484 kB   tocada 206484 kB\ntras borrar los bits         residente 206808 kB   tocada   1920 kB\ntras leer 20 MiB             residente 206808 kB   tocada  22436 kB\n",
+      "errores": ""
+    }
+  ]
+}

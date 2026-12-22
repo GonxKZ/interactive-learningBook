@@ -1,0 +1,49 @@
+{
+  "id": "medir-la-memoria/presion-del-grupo",
+  "huella": "240fb9109477fdbf472fb594f7c34b21fa88111642101c973642d470dbd353b5",
+  "huellas": {
+    "manifiesto": "3d87f63a3eed7eb933d730fb14dfc3caf307dfcc65fc9881c8965f87db3ee731",
+    "archivos": [
+      {
+        "nombre": "aprieto.c",
+        "huella": "322429b95cfadd32eeb626494548e12caebed1d86ae8492b3e1734929ead586b"
+      },
+      {
+        "nombre": "grupo.sh",
+        "huella": "103b7bacf2d7be2c80217cc2c498abb1efa8d3028cf3f46409b5387455edf46b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:30:55.480Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "preparar",
+      "orden": "stat -f -c %T . && head -c 150M /dev/urandom > datos && sync datos && dd of=datos oflag=nocache conv=notrunc count=0 status=none && fincore -n datos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ext2/ext3\n   0B 0  150M datos\n",
+      "errores": ""
+    },
+    {
+      "id": "compilar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 aprieto.c -o aprieto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar",
+      "orden": "GRUPO=$(sh grupo.sh) ./aprieto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en  60 MiB:   0.80 s, y   0.00 s esperando memoria ( 0 %)\nen  90 MiB:   0.78 s, y   0.00 s esperando memoria ( 0 %)\nen 120 MiB:   0.81 s, y   0.00 s esperando memoria ( 0 %)\nen 150 MiB:   5.70 s, y   0.14 s esperando memoria ( 3 %)\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "medir-la-memoria/presion-del-grupo",
+  "titulo": "Dar vueltas a un archivo que cabe y a otro que no",
+  "archivos": [
+    "aprieto.c",
+    "grupo.sh"
+  ],
+  "pasos": [
+    {
+      "id": "preparar",
+      "titulo": "Crear un archivo de 150 MiB en un disco y sacarlo de la memoria",
+      "orden": "stat -f -c %T . && head -c 150M /dev/urandom > datos && sync datos && dd of=datos oflag=nocache conv=notrunc count=0 status=none && fincore -n datos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "ext2/ext3"
+        }
+      }
+    },
+    {
+      "id": "compilar",
+      "titulo": "Compilar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 aprieto.c -o aprieto",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar con un máximo de 128 MiB",
+      "orden": "GRUPO=$(sh grupo.sh) ./aprieto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "en 150 MiB: .* esperando memoria"
+        }
+      },
+      "limites": {
+        "memoriaMiB": 128
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,40 @@
+{
+  "id": "medir-la-memoria/cuatro-copias",
+  "titulo": "Cuatro copias de un programa con una tabla de 100 MiB",
+  "archivos": [
+    "tabla.c"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra tabla.c -o tabla",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Lo que dice ps de las cuatro copias",
+      "orden": "./tabla | head -5",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "10\\d{4} tabla"
+        }
+      }
+    },
+    {
+      "id": "repetir",
+      "titulo": "La medida del medio de nueve intentos",
+      "orden": "for i in $(seq 9); do ./tabla | tail -1; done | sort -n -k2 | sed -n 5p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "Hay (9\\d|1[0-2]\\d) MiB menos"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,41 @@
+{
+  "id": "medir-la-memoria/morir-uno-a-uno",
+  "huella": "73913bb6d0a6564a6c22d52aff4d0aa66a310f16af25e1adb9ef28ef5f77cf27",
+  "huellas": {
+    "manifiesto": "0b4e785c93e42a231e11f3b7dc40694c203ecc134973c8e9aecfcc9241a7f385",
+    "archivos": [
+      {
+        "nombre": "hermanos.c",
+        "huella": "258f5ae6510d35203cec57094be530ab7fdcbe144ae738fa33bb1056a59c0557"
+      },
+      {
+        "nombre": "grupo.sh",
+        "huella": "103b7bacf2d7be2c80217cc2c498abb1efa8d3028cf3f46409b5387455edf46b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:24:23.780Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra hermanos.c -o hermanos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar",
+      "orden": "CUENTA=$(sh grupo.sh)/memory.current ./hermanos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "copias   residente  proporcional    única  todo el grupo (kB)\n     4      104476         25671       48       109344\n     3      104476         34210       52       108944\n     2      104476         51287       52       108660\n     1      104476        102519   102516       108348\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,445 @@
+/**
+ * Pasar las páginas. El texto ya viene compuesto en columnas del tamaño de una página, así que aquí solo se
+ * cuenta cuántas han salido, se lleva la tira a la que toca y se dobla la hoja entre una y otra.
+ *
+ * Avisos, en el elemento del libro:
+ *   libro:antes-de-pasar   con `detail.esperar(promesa)`: da hasta 300 ms para recoger lo que esté levantado
+ *   libro:pagina-quieta    con `detail.paginas`: las que se ven
+ * Entre uno y otro, el libro lleva `data-pasando`.
+ */
+import {
+  alSoltar,
+  caer,
+  cuantasPaginas,
+  moverse,
+  pliegoDe,
+  pliegoFinal,
+  reposa,
+} from '#aplicacion/lectura/paginas.ts';
+import type { Caida, Hojas, Paso } from '#aplicacion/lectura/paginas.ts';
+import { escribirPie, repartirNotas } from './adornos.ts';
+import { calcar, medirBloques } from './calco.ts';
+import type { Bloque } from './calco.ts';
+import { canal } from './canal.ts';
+import { seguirElPuntero } from './gesto.ts';
+import type { QueHacer } from './gesto.ts';
+import { levantarHoja } from './hoja.ts';
+import type { HojaEnElAire } from './hoja.ts';
+import { atenderMandos } from './mandos.ts';
+
+/** Lo que se espera, como mucho, a quien tenga algo levantado de la página. */
+const ESPERA = 300;
+/** Lo que empieza en uno de estos no pasa la página. */
+const AJENOS =
+  '[data-pieza], .tira, a, button, input, select, textarea, summary, [role="slider"], [contenteditable]';
+
+interface Vuelo {
+  readonly hoja: HojaEnElAire;
+  readonly elemento: HTMLElement;
+  readonly acabar: (pasada: boolean) => void;
+  readonly adelante: boolean;
+  caida: Caida;
+  /** Hacia dónde cae: 0, a la derecha; 1, a la izquierda. */
+  meta: 0 | 1;
+  cogida: boolean;
+}
+
+export interface DetalleAntesDePasar {
+  readonly esperar: (promesa: Promise<unknown>) => void;
+}
+
+export function abrirLibro(libro: HTMLElement): void {
+  const encontrar = (selector: string): HTMLElement => {
+    const elemento = libro.querySelector<HTMLElement>(selector);
+    if (elemento === null) throw new Error(`Al libro le falta «${selector}»`);
+    return elemento;
+  };
+  const paginas = encontrar('.paginas');
+  const hojasDelLibro = encontrar('.hojas');
+  const adornos = [
+    encontrar('.adorno[data-lado="izquierda"]'),
+    encontrar('.adorno[data-lado="derecha"]'),
+  ] as const;
+  const agarres = [...libro.querySelectorAll<HTMLButtonElement>('.agarre')];
+  const aviso = document.querySelector('[data-aviso]');
+  const quieto = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const capitulo = document.body.dataset['capitulo'];
+
+  let hojas: Hojas = 1;
+  let ancho = 1;
+  let alto = 1;
+  let total = 1;
+  let pagina = 1;
+  let bloques: readonly Bloque[] = [];
+  let notas: ReturnType<typeof repartirNotas> = new Map();
+  let vuelo: Vuelo | null = null;
+  /** El principio de la página que se lee, para volver a él cuando se recompone el libro. */
+  let marca: { readonly nodo: Node; readonly lugar: number } | null = null;
+  let seccion: string | null = null;
+  let pendiente = 0;
+
+  /** Algo del texto ha cambiado de tamaño: una respuesta que se abre, una solapa que se levanta. */
+  const vigia = new MutationObserver(() => {
+    pedirRecomponer();
+  });
+
+  // — Medir ————————————————————————————————————————————————————————————————
+  const paginaEn = (x: number): number =>
+    Math.min(
+      total,
+      Math.max(1, Math.floor((x - paginas.getBoundingClientRect().left + paginas.scrollLeft) / ancho) + 1),
+    );
+  const paginaDe = (elemento: Element | Range): number | null => {
+    const caja = [...elemento.getClientRects()].find(({ width, height }) => width + height > 0);
+    return caja === undefined ? null : paginaEn(caja.left);
+  };
+
+  function componer(): void {
+    libro.style.setProperty('--pliegos', '0');
+    hojas = getComputedStyle(libro).getPropertyValue('--hojas').trim() === '2' ? 2 : 1;
+    ancho = paginas.clientWidth / hojas;
+    alto = paginas.clientHeight;
+    total = cuantasPaginas(paginas.scrollWidth, ancho);
+    libro.style.setProperty('--pliegos', String(Math.ceil(total / hojas)));
+    bloques = medirBloques(paginas, ancho);
+    notas = repartirNotas(paginas.querySelectorAll<HTMLElement>('.ed-f'), paginaDe);
+    for (const cifra of paginas.querySelectorAll<HTMLElement>('[data-pagina-de]')) {
+      const destino = document.getElementById(cifra.dataset['paginaDe'] ?? '');
+      const suya = destino === null ? null : paginaDe(destino);
+      cifra.textContent = suya === null ? '' : folio(suya);
+    }
+    // Lo que se acaba de escribir aquí no es un cambio del texto.
+    vigia.takeRecords();
+  }
+
+  /** En un libro, las pares caen a la izquierda: la portadilla es la 2. */
+  const folio = (cual: number): string => String(cual + 1);
+
+  // — Vestir cada página ————————————————————————————————————————————————————
+  function vestir(adorno: HTMLElement, cual: number): void {
+    const vacia = cual > total;
+    const cabecera = adorno.querySelector<HTMLElement>('.adorno__cabecera');
+    if (cabecera !== null) cabecera.hidden = vacia || cual === 1;
+    const numero = adorno.querySelector('b');
+    if (numero !== null) numero.textContent = folio(cual);
+    escribirPie(adorno, notas.get(cual) ?? []);
+  }
+
+  const lados = (primera: number): readonly (readonly [HTMLElement, number])[] =>
+    hojas === 2
+      ? [
+          [adornos[0], primera],
+          [adornos[1], primera + 1],
+        ]
+      : [[adornos[1], primera]];
+
+  function mostrar(primera: number): void {
+    paginas.scrollLeft = (primera - 1) * ancho;
+    for (const [adorno, cual] of lados(primera)) vestir(adorno, cual);
+  }
+
+  /** Una página entera, para doblarla: su texto y lo que la rodea. */
+  function cara(cual: number): HTMLElement {
+    const suya = calcar(paginas, bloques, cual, ancho);
+    const lado = hojas === 1 || cual % 2 === 0 ? 1 : 0;
+    const adorno = adornos[lado].cloneNode(true);
+    if (adorno instanceof HTMLElement) {
+      suya.append(adorno);
+      vestir(adorno, cual);
+    }
+    return suya;
+  }
+
+  // — Quedarse en una página ————————————————————————————————————————————————
+  function recordar(): void {
+    const estilo = getComputedStyle(paginas);
+    const marco = paginas.getBoundingClientRect();
+    const x = marco.left + Number.parseFloat(estilo.paddingInlineStart) + 2;
+    const y =
+      marco.top + Number.parseFloat(estilo.paddingBlockStart) + Number.parseFloat(estilo.lineHeight) / 2;
+    const punto = document.caretPositionFromPoint(x, y);
+    if (punto !== null && paginas.contains(punto.offsetNode) && punto.offsetNode !== paginas) {
+      marca = { nodo: punto.offsetNode, lugar: punto.offset };
+      return;
+    }
+    const bloque = bloques.find(({ hasta }) => hasta >= pagina);
+    marca = bloque === undefined ? null : { nodo: bloque.elemento, lugar: 0 };
+  }
+
+  function paginaDeLaMarca(): number | null {
+    if (marca === null || !paginas.contains(marca.nodo)) return null;
+    if (marca.nodo instanceof Element) return paginaDe(marca.nodo);
+    const tramo = document.createRange();
+    const largo = marca.nodo.textContent?.length ?? 0;
+    tramo.setStart(marca.nodo, Math.min(marca.lugar, Math.max(0, largo - 1)));
+    tramo.setEnd(marca.nodo, Math.min(marca.lugar + 1, largo));
+    return paginaDe(tramo);
+  }
+
+  function anunciar(): void {
+    const vistas = Array.from({ length: hojas }, (_, i) => pagina + i).filter((cual) => cual <= total);
+    delete libro.dataset['pasando'];
+    for (const agarre of agarres) {
+      const destino = moverse(agarre.dataset['paso'] === 'siguiente' ? 'siguiente' : 'anterior', {
+        pagina,
+        total,
+        hojas,
+      });
+      agarre.hidden = typeof destino === 'string' && vecino(destino) === null;
+    }
+    if (aviso !== null) aviso.textContent = `Página ${folio(pagina)} de ${folio(total)}`;
+    const delante = bloques.findLast(
+      ({ elemento, desde }) =>
+        /^H[23]$/u.test(elemento.tagName) && elemento.id !== '' && desde <= pagina + hojas - 1,
+    )?.elemento.id;
+    if (capitulo !== undefined && delante !== undefined && delante !== seccion) {
+      seccion = delante;
+      canal.enviar({ tipo: 'llegar', seccion: `${capitulo}#${delante}` });
+    }
+    libro.dispatchEvent(new CustomEvent('libro:pagina-quieta', { detail: { paginas: vistas } }));
+  }
+
+  function quedarse(primera: number, { enDireccion = true } = {}): void {
+    pagina = primera;
+    mostrar(pagina);
+    recordar();
+    if (enDireccion) apuntarDireccion();
+    anunciar();
+  }
+
+  /** La dirección lleva a esta página: `#p12` es el bloque 12 del texto, esté en la página que esté. */
+  function apuntarDireccion(): void {
+    const lugar = bloques.findIndex(({ desde }) => desde >= pagina && desde < pagina + hojas);
+    const almohadilla = pagina === 1 || lugar === -1 ? '' : `#p${lugar + 1}`;
+    if (almohadilla !== location.hash)
+      history.replaceState(history.state, '', `${location.pathname}${location.search}${almohadilla}`);
+  }
+
+  function paginaDeLaDireccion(): number | null {
+    const nombre = decodeURIComponent(location.hash.slice(1));
+    if (nombre === '') return null;
+    if (nombre === 'final') return pliegoFinal(total, hojas);
+    const destino = document.getElementById(nombre);
+    if (destino !== null) return paginaDe(destino);
+    const bloque = /^p(\d+)$/u.exec(nombre)?.[1];
+    return bloque === undefined ? null : (bloques[Number(bloque) - 1]?.desde ?? null);
+  }
+
+  // — La hoja en el aire ————————————————————————————————————————————————————
+  function levantar(destino: number, agarre: number): Vuelo {
+    const adelante = destino > pagina;
+    const salida = pagina;
+    const elemento = document.createElement('div');
+    elemento.className = 'vuelo';
+    const enBlanco = (): HTMLElement => {
+      const papel = document.createElement('div');
+      papel.className = 'cara';
+      return papel;
+    };
+    let caras: { readonly anverso: HTMLElement; readonly reverso: HTMLElement };
+    // Lo que ya está debajo antes de que caiga la hoja: el pliego al que se va, menos la página que tapa.
+    if (hojas === 2) {
+      const quieta = cara(adelante ? salida : salida + 1);
+      quieta.dataset['quieta'] = adelante ? 'izquierda' : 'derecha';
+      elemento.append(quieta);
+      caras = adelante
+        ? { anverso: cara(salida + 1), reverso: cara(destino) }
+        : { anverso: cara(destino + 1), reverso: cara(salida) };
+      mostrar(destino);
+    } else {
+      caras = { anverso: cara(adelante ? salida : destino), reverso: enBlanco() };
+      if (adelante) mostrar(destino);
+    }
+    hojasDelLibro.append(elemento);
+    const hoja = levantarHoja(elemento, caras, { ancho, alto, agarre });
+    libro.dataset['pasando'] = '';
+    return {
+      hoja,
+      elemento,
+      adelante,
+      caida: { avance: adelante ? 0 : 1, velocidad: 0 },
+      meta: adelante ? 1 : 0,
+      cogida: false,
+      acabar: (pasada) => {
+        elemento.remove();
+        vuelo = null;
+        quedarse(pasada ? destino : salida);
+      },
+    };
+  }
+
+  const cumplida = ({ adelante, meta }: Vuelo): boolean => (meta === 1) === adelante;
+
+  function dejarCaer(): void {
+    let antes = performance.now();
+    const pintar = (ahora: number): void => {
+      if (vuelo === null || vuelo.cogida) return;
+      vuelo.caida = caer(vuelo.caida, vuelo.meta, Math.max(0, ahora - antes) / 1000);
+      antes = ahora;
+      if (reposa(vuelo.caida, vuelo.meta)) {
+        vuelo.acabar(cumplida(vuelo));
+        return;
+      }
+      vuelo.hoja.poner(Math.min(1, Math.max(0, vuelo.caida.avance)));
+      requestAnimationFrame(pintar);
+    };
+    requestAnimationFrame(pintar);
+  }
+
+  /** Avisa de que se va a pasar y, si alguien tiene algo levantado, le da un momento para recogerlo. */
+  function pedirPaso(): Promise<unknown> | null {
+    const esperas: Promise<unknown>[] = [];
+    const detail: DetalleAntesDePasar = { esperar: (promesa) => esperas.push(promesa) };
+    libro.dispatchEvent(new CustomEvent('libro:antes-de-pasar', { detail }));
+    if (esperas.length === 0) return null;
+    const tope = new Promise((listo) => setTimeout(listo, ESPERA));
+    return Promise.race([Promise.allSettled(esperas), tope]);
+  }
+
+  function vecino(cual: 'capitulo-anterior' | 'capitulo-siguiente'): string | null {
+    if (cual === 'capitulo-siguiente') return libro.dataset['siguiente'] ?? null;
+    const anterior = libro.dataset['anterior'];
+    return anterior === undefined ? null : `${anterior}#final`;
+  }
+
+  function irA(primera: number, agarre = 0.92): void {
+    vuelo?.acabar(cumplida(vuelo));
+    if (primera === pagina) return;
+    const espera = pedirPaso();
+    const salir = (): void => {
+      if (quieto.matches) {
+        quedarse(primera);
+        return;
+      }
+      vuelo = levantar(primera, agarre);
+      vuelo.hoja.poner(vuelo.caida.avance);
+      dejarCaer();
+    };
+    if (espera === null) salir();
+    else void espera.then(salir);
+  }
+
+  function pasar(paso: Paso, agarre?: number): void {
+    vuelo?.acabar(cumplida(vuelo));
+    const destino = moverse(paso, { pagina, total, hojas });
+    if (typeof destino === 'number') {
+      irA(destino, agarre);
+      return;
+    }
+    const otro = vecino(destino);
+    if (otro !== null) location.assign(otro);
+  }
+
+  // — Coger la hoja ————————————————————————————————————————————————————————
+  /** Cuándo se movió por última vez la hoja que se lleva con el dedo. */
+  let movida = 0;
+  const conElDedo: QueHacer = {
+    coger: (paso, y) => {
+      const destino = moverse(paso, { pagina, total, hojas });
+      if (typeof destino === 'string') return false;
+      vuelo?.acabar(cumplida(vuelo));
+      void pedirPaso();
+      if (quieto.matches) {
+        quedarse(destino);
+        return false;
+      }
+      vuelo = levantar(destino, (y - hojasDelLibro.getBoundingClientRect().top) / alto);
+      vuelo.cogida = true;
+      movida = 0;
+      return true;
+    },
+    llevar: (x, cuando) => {
+      if (vuelo === null) return;
+      const { right, width } = hojasDelLibro.getBoundingClientRect();
+      // Con una sola página, la hoja se va por el borde izquierdo de la pantalla.
+      const avance = Math.min(1, Math.max(0, (right - x) / (hojas === 2 ? width : 1.15 * width)));
+      const dt = (cuando - movida) / 1000;
+      const ahora = movida === 0 || dt <= 0 ? 0 : (avance - vuelo.caida.avance) / dt;
+      movida = cuando;
+      vuelo.caida = { avance, velocidad: 0.6 * vuelo.caida.velocidad + 0.4 * ahora };
+      vuelo.hoja.poner(avance);
+    },
+    soltar: () => {
+      if (vuelo === null) return;
+      const { avance, velocidad } = vuelo.caida;
+      vuelo.cogida = false;
+      vuelo.meta = alSoltar(avance, velocidad) ? 1 : 0;
+      vuelo.caida = { avance, velocidad: Math.min(6, Math.max(-6, velocidad)) };
+      dejarCaer();
+    },
+  };
+  for (const agarre of agarres) {
+    const paso = agarre.dataset['paso'] === 'siguiente' ? 'siguiente' : 'anterior';
+    seguirElPuntero(agarre, { umbral: 4, paso }, conElDedo);
+    agarre.addEventListener('click', (evento) => {
+      const { top } = hojasDelLibro.getBoundingClientRect();
+      // Con el teclado no hay altura: se pasa por la esquina de abajo.
+      pasar(paso, evento.detail === 0 ? undefined : (evento.clientY - top) / alto);
+    });
+  }
+  // Con el dedo vale cualquier parte de la página que no sea de otro. Con el ratón, no: ahí se selecciona.
+  paginas.addEventListener(
+    'pointerdown',
+    (evento) => {
+      const ajeno = evento.target instanceof Element && evento.target.closest(AJENOS) !== null;
+      if (evento.pointerType === 'mouse' || ajeno) evento.stopImmediatePropagation();
+    },
+    { capture: true },
+  );
+  seguirElPuntero(paginas, { umbral: 10 }, conElDedo);
+  atenderMandos(libro, pasar);
+
+  // — Lo que mueve el navegador por su cuenta: enlaces, búsqueda y foco ——————————————
+  document.addEventListener('click', (evento) => {
+    if (evento.defaultPrevented || evento.button !== 0 || evento.metaKey || evento.ctrlKey || evento.shiftKey)
+      return;
+    const enlace = evento.target instanceof Element ? evento.target.closest('a[href^="#"]') : null;
+    const destino = document.getElementById(decodeURIComponent(enlace?.getAttribute('href')?.slice(1) ?? ''));
+    const suya = destino === null || !paginas.contains(destino) ? null : paginaDe(destino);
+    if (destino === null || suya === null) return;
+    evento.preventDefault();
+    history.pushState(null, '', `#${destino.id}`);
+    if (!destino.hasAttribute('tabindex')) destino.tabIndex = -1;
+    destino.focus({ preventScroll: true });
+    irA(pliegoDe(suya, hojas));
+  });
+  window.addEventListener('popstate', () => {
+    irA(pliegoDe(paginaDeLaDireccion() ?? 1, hojas));
+  });
+  paginas.addEventListener('focusin', ({ target }) => {
+    if (vuelo !== null || !(target instanceof HTMLElement) || target === paginas) return;
+    const suya = paginaDe(target);
+    if (suya !== null && pliegoDe(suya, hojas) !== pagina) quedarse(pliegoDe(suya, hojas));
+  });
+  paginas.addEventListener('scroll', () => {
+    if (vuelo !== null || Math.abs(paginas.scrollLeft - (pagina - 1) * ancho) < 1.5) return;
+    // Al buscar en la página, el navegador deja en el centro lo que ha encontrado.
+    const { left, width } = paginas.getBoundingClientRect();
+    quedarse(pliegoDe(paginaEn(left + width / 2), hojas));
+  });
+
+  // — Volver a componer ————————————————————————————————————————————————————
+  function recomponer(): void {
+    pendiente = 0;
+    vuelo?.acabar(cumplida(vuelo));
+    componer();
+    quedarse(pliegoDe(paginaDeLaMarca() ?? Math.min(pagina, total), hojas), { enDireccion: false });
+  }
+  function pedirRecomponer(): void {
+    pendiente ||= requestAnimationFrame(recomponer);
+  }
+  new ResizeObserver(() => {
+    if (paginas.clientWidth !== ancho * hojas || paginas.clientHeight !== alto) pedirRecomponer();
+  }).observe(paginas);
+  vigia.observe(paginas, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: ['open', 'hidden', 'data-apostado'],
+  });
+  void document.fonts.ready.then(pedirRecomponer);
+
+  componer();
+  quedarse(pliegoDe(paginaDeLaDireccion() ?? 1, hojas), { enDireccion: false });
+  libro.dataset['abierto'] = '';
+}

@@ -1,0 +1,347 @@
+/*
+ * El archivo, de arriba abajo. Los procesos y la caché son memoria, y se van con la luz; el disco se queda. Las filas
+ * miden siempre lo mismo, haya algo en ellas o no.
+ */
+@layer componentes {
+  .archivo {
+    max-block-size: max(9rem, var(--alto-de-dibujo, 30rem));
+    margin: -3px;
+    padding: 3px;
+    overflow: auto;
+    font-size: 0.625rem;
+    line-height: 1.2;
+  }
+
+  /* Los renglones crecen con la página, pero nunca bajan de lo que pide un dedo. */
+  .archivo__lamina {
+    --renglon: clamp(1.5rem, calc((var(--alto-de-dibujo, 30rem) - 10.5rem) / 5), 2.5rem);
+    display: grid;
+    min-inline-size: 13.5rem;
+  }
+
+  .archivo b {
+    font-family: var(--letra-codigo);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .archivo i {
+    color: var(--tinta-secundaria);
+    font-style: normal;
+  }
+
+  .archivo svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.2;
+  }
+
+  .archivo path[data-encendida] {
+    stroke-width: 2.4;
+  }
+
+  .archivo__ahora {
+    opacity: clamp(0, calc((var(--paso, 0) - var(--este) + 0.1) * 20), 1);
+  }
+
+  .archivo__rotulo {
+    grid-column: 1 / -1;
+    color: var(--tinta-secundaria);
+    font-style: italic;
+  }
+
+  /* Un marco: una página de memoria o de disco. */
+  .archivo__marco {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    block-size: var(--renglon);
+    padding-inline: 0.25rem;
+    background: var(--papel);
+    box-shadow: inset 0 0 0 1px var(--tinta-secundaria);
+    text-align: center;
+  }
+
+  .archivo__marco > i {
+    text-align: start;
+  }
+
+  .archivo__marco > b {
+    font-size: 1.4em;
+  }
+
+  .archivo__marco > span {
+    text-align: end;
+  }
+
+  /* — Los procesos ————————————————————————————————————————————————————————————— */
+
+  .archivo__procesos {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 3%;
+  }
+
+  .archivo__proceso {
+    display: grid;
+    grid-template-rows: 0.9375rem 0.875rem auto;
+    align-content: start;
+    block-size: calc(2 * var(--renglon) + 2.75rem);
+    padding-block-start: 0.125rem;
+    border-block-start: var(--trazo-firme) solid var(--tinta);
+    background: var(--papel-hundido);
+    white-space: nowrap;
+  }
+
+  .archivo__quien,
+  .archivo__hace {
+    padding-inline: 0.25rem;
+    overflow: hidden;
+  }
+
+  .archivo__hace {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .archivo__proceso[data-muerto] {
+    border-block-start-style: dashed;
+    background: none;
+    color: var(--tinta-secundaria);
+  }
+
+  .archivo__copias,
+  .archivo__subidas,
+  .archivo__tabla,
+  .archivo__bufer {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .archivo__copias {
+    block-size: var(--renglon);
+  }
+
+  .archivo__copias > span,
+  .archivo__bufer > span {
+    display: grid;
+    place-items: center;
+    margin-inline: 1px;
+    padding: 0;
+  }
+
+  .archivo__copias > .archivo__marco,
+  .archivo__bufer > .archivo__marco {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .archivo__bufer > .archivo__marco:not([data-de-uno]),
+  .archivo__marco[data-sin-nada] {
+    background: none;
+    box-shadow: none;
+    outline: 1px dashed var(--linea-firme);
+    outline-offset: -1px;
+  }
+
+  /* Lo que es de un solo proceso lleva el borde doble. */
+  .archivo__marco[data-de-uno] {
+    box-shadow:
+      inset 0 0 0 1px var(--tinta),
+      inset 0 0 0 2.5px var(--papel),
+      inset 0 0 0 3.5px var(--tinta-secundaria);
+  }
+
+  .archivo__subidas > svg {
+    justify-self: center;
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+  }
+
+  .archivo__entrada {
+    display: flex;
+    gap: 0.125rem;
+    align-items: center;
+    justify-content: center;
+    block-size: var(--renglon);
+    margin-inline: 1px;
+    background: var(--papel);
+    box-shadow: inset 0 0 0 1px var(--linea-firme);
+  }
+
+  .archivo__entrada[data-vacia] {
+    background: none;
+    color: var(--tinta-secundaria);
+  }
+
+  .archivo__entrada > svg {
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+  }
+
+  /* — De la tabla a la caché, y de la caché al disco —————————————————————————————— */
+
+  .archivo__hilos {
+    inline-size: 100%;
+    block-size: 1.75rem;
+  }
+
+  .archivo__hilos path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .archivo__hilos path[data-de='b'] {
+    stroke-dasharray: 4 2.5;
+  }
+
+  .archivo__fila {
+    display: grid;
+    grid-template: 0.9375rem var(--renglon) / repeat(4, minmax(0, 1fr));
+  }
+
+  .archivo__cache {
+    grid-template-rows: var(--renglon) 0.9375rem;
+    background: var(--papel-hundido);
+  }
+
+  .archivo__cache > .archivo__rotulo {
+    grid-row: 2;
+  }
+
+  .archivo__fila > .archivo__marco {
+    margin-inline: 0.25rem;
+  }
+
+  .archivo__marco[data-sucia] {
+    background: repeating-linear-gradient(-45deg, var(--linea-firme) 0 1px, transparent 1px 4px) var(--papel);
+  }
+
+  .archivo__marco[data-sucia] > :is(i, b, span) {
+    justify-self: center;
+    padding-inline: 0.125rem;
+    background: var(--papel);
+    line-height: 1.1;
+  }
+
+  .archivo__iguales {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    justify-items: center;
+    block-size: 0.875rem;
+  }
+
+  .archivo__iguales > svg {
+    inline-size: 0.625rem;
+    block-size: 100%;
+  }
+
+  .archivo__disco {
+    border-block-end: var(--trazo-firme) solid var(--tinta);
+    padding-block-end: 0.1875rem;
+  }
+
+  .archivo__disco > .archivo__rotulo {
+    grid-row: 1;
+  }
+
+  /* — Las cuentas y la luz ————————————————————————————————————————————————————— */
+
+  .archivo__abajo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    block-size: 2.75rem;
+  }
+
+  .archivo__cuentas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+    align-content: center;
+    min-block-size: 1.5rem;
+    color: var(--tinta-secundaria);
+  }
+
+  .archivo__cuentas b {
+    color: var(--tinta);
+  }
+
+  .archivo__enchufe {
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--tinta);
+  }
+
+  button.archivo__enchufe {
+    cursor: pointer;
+  }
+
+  .archivo__enchufe svg {
+    inline-size: 2.5rem;
+    block-size: 1.5rem;
+    overflow: visible;
+    stroke-width: 1.4;
+  }
+
+  .archivo__clavija {
+    transform: translateX(4px);
+  }
+
+  .archivo__enchufe[data-con-luz] .archivo__clavija {
+    transform: translateX(-4px);
+  }
+
+  button.archivo__enchufe:hover .archivo__clavija {
+    transform: none;
+  }
+
+  /* Sin luz, lo que era memoria se queda en sombra. */
+  .archivo[data-sin-luz] :is(.archivo__proceso, .archivo__cache) {
+    background: repeating-linear-gradient(-45deg, var(--linea-firme) 0 1px, transparent 1px 5px)
+      var(--papel-hundido);
+  }
+
+  .archivo[data-sin-luz] :is(.archivo__quien, .archivo__hace, .archivo__rotulo) {
+    justify-self: start;
+    background: var(--papel);
+  }
+
+  /* — Con más sitio ————————————————————————————————————————————————————————————— */
+
+  @container vista (min-width: 19rem) {
+    .archivo {
+      font-size: 0.6875rem;
+    }
+  }
+
+  @container vista (min-width: 27rem) {
+    .archivo {
+      font-size: 0.75rem;
+    }
+  }
+
+  @container vista (min-width: 36rem) {
+    .archivo {
+      font-size: 0.9375rem;
+    }
+
+    .archivo__proceso {
+      grid-template-rows: 1.25rem 1.125rem auto;
+      block-size: calc(2 * var(--renglon) + 3.375rem);
+    }
+
+    .archivo__fila {
+      grid-template-rows: 1.25rem var(--renglon);
+    }
+
+    .archivo__cache {
+      grid-template-rows: var(--renglon) 1.25rem;
+    }
+
+    .archivo__hilos {
+      block-size: 3rem;
+    }
+  }
+}

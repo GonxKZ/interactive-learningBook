@@ -3,7 +3,7 @@ import { escribirTipo } from './bajar.ts';
 import { chocan, detrasDeReferencia, escribeEn, operandosDe } from './comprobar.ts';
 import type { Prestamo, Reglas, Vacios } from './comprobar.ts';
 import { ESTATICA, regionesDe } from './mir.ts';
-import type { Cuerpo, Operando, Region, Sitio } from './mir.ts';
+import type { Arista, Cuerpo, Operando, Region, Sitio } from './mir.ts';
 import { comprobarPrograma } from './rust.ts';
 import type { FuncionComprobada } from './rust.ts';
 import type { Analisis, Banda, EstadoDeVariable, Fallo, Mudanza, Permiso, Salto, Variable } from './tipos.ts';
@@ -101,19 +101,35 @@ function ocupa(
 
 /**
  * Las líneas por las que pasa la banda. Las llaves y las líneas en blanco no tienen pasos, pero el préstamo sigue en
- * vigor al pasar por ellas: en una llave cuenta lo que hay antes y después, y en una línea en blanco, lo que viene detrás.
+ * vigor al pasar por ellas: en una llave cuentan los saltos que la cruzan, y en una línea en blanco, los que vienen de
+ * más arriba. No basta con que esté en vigor en el paso al que se llega, porque puede venir de otra rama.
  */
-function lineasDe({ pasos, llaves }: Cuerpo, nace: number, vivos: ReadonlySet<number>): readonly number[] {
-  const estaVivo = (paso: number): boolean => vivos.has(paso);
-  const suyas = new Set(pasos.flatMap(({ linea }, paso) => (paso === nace || estaVivo(paso) ? [linea] : [])));
-  const alEntrar = new Map<number, boolean>();
+function lineasDe(
+  { pasos, siguientes, llaves }: Cuerpo,
+  nace: number,
+  vivos: ReadonlySet<number>,
+): readonly number[] {
+  const loLleva = ({ de, a }: Arista): boolean => (de === nace || vivos.has(de)) && vivos.has(a);
+  const suyas = new Set(
+    pasos.flatMap(({ linea }, paso) => (paso === nace || vivos.has(paso) ? [linea] : [])),
+  );
+  const bajan = siguientes.flatMap((van, de) =>
+    van.flatMap((a) => (a > de && loLleva({ de, a }) ? [a] : [])),
+  );
+  const primeros = new Map<number, number>();
   pasos.forEach(({ linea }, paso) => {
-    if (!alEntrar.has(linea)) alEntrar.set(linea, estaVivo(paso));
+    if (!primeros.has(linea)) primeros.set(linea, paso);
   });
+  const alEntrar = new Map<number, boolean>();
   for (const { linea, antes, despues } of llaves) {
-    if ([...antes, ...despues].some(estaVivo)) suyas.add(linea);
-    if (!alEntrar.has(linea)) alEntrar.set(linea, antes.some(estaVivo));
+    const saltos = [...antes, ...despues];
+    if (saltos.some(loLleva)) suyas.add(linea);
+    // En `} else if n > 1 {` la llave va delante de los pasos de su línea. En `if n > 1 { n = 1; }`, detrás.
+    const primero = primeros.get(linea);
+    const vaDelante = primero === undefined || saltos.some(({ de, a }) => a === primero && a > de);
+    if (vaDelante && !alEntrar.has(linea)) alEntrar.set(linea, antes.some(loLleva));
   }
+  for (const [linea, paso] of primeros) if (!alEntrar.has(linea)) alEntrar.set(linea, bajan.includes(paso));
   const escritas = deMenorAMayor(alEntrar.keys());
   escritas.forEach((linea, lugar) => {
     const anterior = escritas[lugar - 1] ?? linea;

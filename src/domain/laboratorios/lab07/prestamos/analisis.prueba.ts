@@ -79,6 +79,28 @@ describe('las bandas', () => {
     expect(lineas('drop(1);', '', '} else {', '', 'drop(r);', '}')).toEqual([[3, 4, 7, 8, 9]]);
     expect(lineas('', 'drop(r);', '', '} else {', '', 'drop(1);', '}')).toEqual([[3, 4, 5, 6]]);
     expect(lineas('{', 'drop(r);', '}', '}')).toEqual([[3, 4, 5, 6]]);
+    // Las líneas en blanco de la rama vacía van delante de la llave, y no con lo que hay detrás.
+    expect(lineas('', '} else if false {', 'drop(r);', '}')).toEqual([[3, 4, 6, 7]]);
+    expect(lineas('', '} else {', 'drop(r);', '}')).toEqual([[3, 4, 6, 7]]);
+  });
+
+  it('no se cuentan donde el préstamo está en vigor solo si se viene de otro lado', () => {
+    const lineas = (...escritas: readonly string[]): readonly (readonly number[])[] =>
+      analizar(enMain('let n = 1;', 'let m = 2;', 'let mut r = &n;', ...escritas), 'usos')
+        .bandas.filter(({ sitio }) => sitio === 'm')
+        .map((banda) => banda.lineas);
+    // En la 7 `r` ya señala a otro sitio, aunque por la otra rama se llegue a la 9 con `m` prestada.
+    expect(lineas('r = &m;', 'if true {', 'r = &n;', '', '}', 'drop(r);')).toEqual([[5, 6, 9, 10]]);
+    // A la 5 se llega sin haber prestado `m` todavía. A la condición se vuelve con ella prestada.
+    expect(lineas('', 'while *r > 0 {', 'r = &m;', '}')).toEqual([[6, 7, 8]]);
+  });
+
+  it('pasan por la llave de un `else` vacío si se llega a ella desde la otra rama', () => {
+    const lineas = (...escritas: readonly string[]): readonly (readonly number[])[] =>
+      analizar(enMain('let n = 1;', 'let m = 2;', 'let mut r = &n;', ...escritas), 'usos')
+        .bandas.filter(({ sitio }) => sitio === 'm')
+        .map((banda) => banda.lineas);
+    expect(lineas('if true {', 'r = &m;', '} else {', '', '}', '', 'drop(r);')).toEqual([[6, 7, 9, 10, 11]]);
   });
 
   it('se quedan en su línea si son de dos fases y alguien lee mientras', () => {

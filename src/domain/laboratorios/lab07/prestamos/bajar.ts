@@ -11,6 +11,7 @@ import { FueraDeLaMesa } from './lenguaje.ts';
 import type { Bloque, Expresion, Funcion, Sentencia, TipoEscrito } from './lenguaje.ts';
 import { ESTATICA, esCopia, regionesDe, seDestruye } from './mir.ts';
 import type {
+  Arista,
   Cuerpo,
   Dura,
   Local,
@@ -166,8 +167,11 @@ class Bajador {
     this.linea = funcion.cuerpo.cierra;
     this.cerrarAmbitos(0, true);
     if (this.abiertos.length > 0) this.emitir({ clase: 'devolver', linea: this.linea });
-    const llevan = (salidas: Salidas): readonly number[] =>
-      salidas.flatMap(({ paso, cual }) => this.siguientes[paso]?.[cual] ?? []);
+    const llevan = (salidas: Salidas): readonly Arista[] =>
+      salidas.flatMap(({ paso: de, cual }) => {
+        const a = this.siguientes[de]?.[cual];
+        return a === undefined ? [] : [{ de, a }];
+      });
     const llaves = this.llaves.map(({ linea, antes, despues }) => ({
       linea,
       antes: llevan(antes),
@@ -208,7 +212,10 @@ class Bajador {
   private salidas(pasos: readonly number[]): Salidas {
     return pasos.map((paso) => ({ paso, cual: this.siguientes[paso]?.length ?? 0 }));
   }
-  /** Por la última llave que se ha cerrado también se pasa si no se cumple la condición, o al salir del bucle. */
+  /**
+   * Por detrás de la última llave que se ha cerrado también pasa quien no cumple la condición, quien sale del bucle y,
+   * si es la de un `else`, quien viene de la otra rama.
+   */
   private trasLaLlave(elige: number | null, salen: readonly number[] = []): void {
     const ultima = this.llaves.pop();
     if (ultima === undefined) return;
@@ -568,10 +575,15 @@ class Bajador {
   private condicional({ condicion, entonces, siNo }: Sentencia & { clase: 'si' }): void {
     const elige = this.elegir(condicion);
     this.bloque(entonces);
+    // Aunque la rama esté vacía hace falta un paso suyo, para que la primera salida sea siempre la del «sí».
+    if (this.abiertos.includes(elige)) this.emitir({ clase: 'nada', linea: entonces.cierra });
     this.trasLaLlave(elige);
     const trasEntonces = this.abiertos;
     this.abiertos = [elige];
-    if (siNo !== null) this.bloque(siNo);
+    if (siNo !== null) {
+      this.bloque(siNo);
+      this.trasLaLlave(null, trasEntonces);
+    }
     this.abiertos = [...trasEntonces, ...this.abiertos];
   }
 

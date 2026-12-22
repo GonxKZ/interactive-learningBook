@@ -97,17 +97,23 @@ export interface Dura {
   readonly motivo: Motivo;
 }
 
+/** Un paso y otro al que se puede ir desde él. */
+export interface Arista {
+  readonly de: number;
+  readonly a: number;
+}
+
 export interface Cuerpo {
   readonly nombre: string;
   readonly locales: readonly Local[];
   readonly pasos: readonly Paso[];
   /** A qué pasos se puede ir desde cada uno. */
   readonly siguientes: readonly (readonly number[])[];
-  /** Dónde se cierra cada bloque, y a qué pasos se va desde justo antes de la llave y desde justo después. */
+  /** Dónde se cierra cada bloque, y qué saltos pasan por justo antes de la llave y por justo después. */
   readonly llaves: readonly {
     readonly linea: number;
-    readonly antes: readonly number[];
-    readonly despues: readonly number[];
+    readonly antes: readonly Arista[];
+    readonly despues: readonly Arista[];
   }[];
   readonly regiones: number;
   readonly duran: readonly Dura[];

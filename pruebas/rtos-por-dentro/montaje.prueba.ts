@@ -13,15 +13,13 @@ interface Paso {
   readonly solidos: readonly Solido[];
 }
 
-const recorridosDe = (lamina: Lamina) => lamina.recorridos ?? [];
-
 function pasosDe<R extends string>(
   lamina: Lamina,
   recorridos: readonly R[],
   montar: (recorrido: R, paso: number | null) => Montaje,
 ): readonly Paso[] {
   return recorridos.flatMap((recorrido) => {
-    const pasos = recorridosDe(lamina).find(({ id }) => id === recorrido)?.pasos ?? [];
+    const pasos = lamina.recorridos.find(({ id }) => id === recorrido)?.pasos ?? [];
     return [
       { nombre: `${recorrido}, en reposo`, pieza: null, solidos: montar(recorrido, null).solidos },
       ...pasos.map(({ pieza }, paso) => ({
@@ -48,13 +46,17 @@ const solido = (solidos: readonly Solido[], id: string): Solido => {
 const enElPaso = (recorrido: 'tercer-tic' | 'sin-cambio', paso: number) =>
   cambio.montaje({ recorrido, paso }).solidos;
 
+/** Cuántas fotos tiene cada recorrido. */
+const cuantas = (fotos: Readonly<Record<string, readonly unknown[]>>) =>
+  Object.entries(fotos).map(([id, suyas]) => [id, suyas.length]);
+
 describe.each([
-  ['un cambio de tarea', laminaDelCambio, cambio.FOTOS, DEL_CAMBIO],
-  ['los estados de una tarea', laminaDeEstados, estados.REPARTOS, DE_ESTADOS],
+  ['un cambio de tarea', laminaDelCambio, cuantas(cambio.FOTOS), DEL_CAMBIO],
+  ['los estados de una tarea', laminaDeEstados, cuantas(estados.REPARTOS), DE_ESTADOS],
 ])('%s', (_, lamina, fotos, pasos) => {
   it('tiene una foto por cada paso de sus recorridos', () => {
-    const escritos = recorridosDe(lamina).map(({ id, pasos: suyos }) => [id, suyos.length]);
-    expect(Object.entries(fotos).map(([id, suyas]) => [id, suyas.length])).toEqual(escritos);
+    const escritos = lamina.recorridos.map(({ id, pasos: suyos }) => [id, suyos.length]);
+    expect(fotos).toEqual(escritos);
   });
 
   it.each(pasos)('$nombre: están todas las piezas, sin repetir ningún nombre', ({ pieza, solidos }) => {

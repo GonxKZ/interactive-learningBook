@@ -2,9 +2,9 @@
 
 ## Qué se ve
 
-Una lámina que se despliega hacia arriba. En la página de la izquierda, un archivo de C impreso. En la de la derecha, plegado, el proceso: al abrirlo se levanta una columna de papel más alta que el libro, con el código abajo, los datos encima, el montón, un vacío enorme y la pila colgando del techo. De cada declaración sale un hilo que acaba en su sitio. Se tira de `static` en una línea y su recorte se suelta de la pila, cae y se encaja en `.data`. Esa caída es la imagen que tiene que quedarse.
+Una lámina en una sola página, con tres columnas. A la izquierda, un archivo de C impreso. A la derecha, plegado, el proceso: al abrirlo se levanta una columna de papel que llega hasta arriba del dibujo, con el código abajo, los datos encima, el montón, un vacío enorme y la pila colgando del techo. De cada declaración sale un hilo que acaba en su sitio. Se tira de `static` en una línea y su recorte se suelta de la pila, cae y se encaja en `.data`. Esa caída es la imagen que tiene que quedarse.
 
-Entre las dos páginas está el ejecutable, que es el paso intermedio: una caja de cartón con compartimentos (las secciones). Al empezar el proceso, los compartimentos se sacan juntos en cuatro bandejas (los segmentos) y se meten en la columna. `.bss` es un compartimento de fondo falso: en la caja solo tiene una etiqueta con su medida, y al llegar a la columna se despliega y ocupa todo lo que decía.
+Entre las dos columnas está el ejecutable, que es el paso intermedio: una caja de cartón con compartimentos (las secciones). Al empezar el proceso, los compartimentos se sacan juntos en cuatro bandejas (los segmentos) y se meten en la columna. `.bss` es un compartimento de fondo falso: en la caja solo tiene una etiqueta con su medida, y al llegar a la columna se despliega y ocupa todo lo que decía.
 
 El código y los datos son de `papel`; las secciones y los segmentos, de `carton`; los hilos, de `hilo`. Tienen luz los objetos que guardan un valor en ese momento. Lo que empieza a cero no la tiene.
 
@@ -26,7 +26,7 @@ El código y los datos son de `papel`; las secciones y los segmentos, de `carton
 
 ## Movimiento
 
-- **Colocar**: el recorte sale de la línea, cruza el lomo y cae en su compartimento. Uno automático llega hasta la caja, no encuentra compartimento y se queda esperando en su función.
+- **Colocar**: el recorte sale de la línea, cruza a la columna de al lado y cae en su compartimento. Uno automático llega hasta la caja, no encuentra compartimento y se queda esperando en su función.
 - **Proyectar un segmento**: la bandeja sale de la caja con todo lo que lleva y se encaja en la columna. En la de los datos, `.bss` se despliega al llegar.
 - **Llamar**: una tarjeta se descuelga debajo de la última. **Volver**: la tarjeta se queda sin luz y sin nombre, pero sigue colgada hasta que otra ocupa su sitio. Así se ve que los bytes siguen ahí.
 - **Crear un hilo**: se despliega su columna y se calcan en ella las variables del molde.
@@ -34,11 +34,11 @@ El código y los datos son de `papel`; las secciones y los segmentos, de `carton
 
 ## Medidas
 
-**1440 px** (doble página, 1200 px útiles). Código a la izquierda, 440 px, renglones de 28 px. Ejecutable sobre el lomo, 240 px, con siete compartimentos de 64 px. Proceso a la derecha, 440 px de ancho y el alto de la lámina desplegada, 900 px. Las zonas no van a escala, y lo dice una nota al pie; dentro de un marco sí: 5 px por byte.
+**Página ancha** (516 px de ancho, y el dibujo hasta 400 de alto). El código, a la izquierda, 210 px, con renglones de 20; una declaración larga se dobla. El ejecutable, en medio, 110 px, con siete compartimentos de 40. El proceso, a la derecha, 170 px y todo el alto: siete zonas de 32 px, los dos rasgones de 16 y lo que queda, 144, para que la pila cuelgue sus marcos. Hay tres como mucho. Se ve abierto el último, y los otros enseñan su nombre y su dirección de retorno. Las zonas no van a escala, y lo dice una nota al pie; dentro de un marco sí: 3 px por byte. Si con ocho declaraciones y dos funciones el código no cabe, se pliegan las funciones que no están en marcha.
 
-**320 px** (una página, 288 px útiles). Tres pliegues, uno debajo de otro: código, ejecutable y proceso. Se ve abierto el que ha cambiado en el último paso, y los otros dos asoman 48 px con su resumen. Los hilos entre pliegues se cortan en el borde con una marca, y el mismo número está en los dos lados. Los marcos, a 4 px por byte.
+**Teléfono** (310 px de ancho, y el dibujo hasta 360 de alto). Tres pliegues, uno debajo de otro: código, ejecutable y proceso. Se ve abierto el que ha cambiado en el último paso, con 264 px, y los otros dos asoman 48 con su resumen. Los hilos entre pliegues se cortan en el borde con una marca, y el mismo número está en los dos lados.
 
-**Comparación A/B.** Las dos cajas y las dos columnas, una al lado de otra y alineadas por abajo. A 320 px, una debajo de otra.
+**Dos historias a la vez.** El banco las pone una al lado de otra, a media página cada una: 258 px. Ahí no caben tres columnas, y cada historia se dibuja con los pliegues del teléfono.
 
 ## Sin color y sin pantalla
 

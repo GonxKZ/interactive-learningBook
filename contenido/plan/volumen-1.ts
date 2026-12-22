@@ -2610,7 +2610,7 @@ const ordenDeLaMemoria = planificar({
     {
       id: 'los-dos-leen-cero',
       compromiso:
-        'Por qué en el anfitrión, en 407 805 de 2 000 000 de rondas de la prueba SB los dos hilos leyeron 0, y por qué con una barrera entre la escritura y la lectura no pasó ninguna vez. El programa usa variables `atomic_int` con `memory_order_relaxed`: cada acceso es atómico y no se pide ningún orden entre ellos.',
+        'Por qué en el anfitrión los dos hilos leyeron 0 en decenas de miles de los dos millones de rondas de la prueba SB, y por qué con una barrera entre la escritura y la lectura no pasó ninguna vez. El programa usa variables `atomic_int` con `memory_order_relaxed`: cada acceso es atómico y no se pide ningún orden entre ellos.',
     },
     {
       id: 'modelo-de-consistencia',
@@ -3144,7 +3144,8 @@ const registrosDelHardware = planificar({
     },
     {
       id: 'volatile-en-cpp',
-      compromiso: 'Qué usos de `volatile` retiró C++20 con la propuesta P1152 de JF Bastien, y por qué.',
+      compromiso:
+        'Qué usos de `volatile` declaró obsoletos C++20 con la propuesta P1152 de JF Bastien, por qué, y cuál de ellos rehabilitó C++23.',
     },
     {
       id: 'tipos-de-memoria-y-barreras',

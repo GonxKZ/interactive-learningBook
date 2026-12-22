@@ -62,6 +62,10 @@ export const NOMBRES: Readonly<Record<Lenguaje, Nombres>> = {
   },
 };
 
+/** Quien se queja con el programa en marcha. Solo en TypeScript no es el mismo que lo compiló. */
+export const quienEjecuta = (lenguaje: Lenguaje): string =>
+  lenguaje === 'typescript' ? 'Node' : NOMBRES[lenguaje].compilador;
+
 export const usadas = (lenguaje: Lenguaje, operaciones: readonly Operacion[]): string =>
   enumerar(operaciones.map((una) => NOMBRES[lenguaje].usa[una]));
 

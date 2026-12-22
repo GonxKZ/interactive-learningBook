@@ -5,7 +5,7 @@ import type { Estado } from './estado.ts';
 import { mesa } from './mesa.ts';
 import { motor } from './motor.ts';
 import { LENGUAJES } from './tipos.ts';
-import type { Configuracion } from './tipos.ts';
+import type { Configuracion, Lenguaje } from './tipos.ts';
 
 const CARTA: Configuracion = { pide: 'comparar', tipo: 'carta', empatan: true };
 const SELLO: Configuracion = { pide: 'las-dos', tipo: 'sello', empatan: false };
@@ -52,7 +52,9 @@ describe('las piezas que no existen', () => {
     'franjas/rust/linea-01',
     'franjas/rust/linea-7',
     'franjas/rust/llamada',
-    'franjas/rust/queja/algo',
+    'franjas/rust/queja-al-compilar/algo',
+    'franjas/rust/queja-al-usar',
+    'franjas/rust/queja-al-escribir',
   ])('%s', (id) => {
     expect(motor.examinar(tras(CARTA, 4), id)).toBeNull();
   });
@@ -61,15 +63,20 @@ describe('las piezas que no existen', () => {
     const hay = (momentos: number, id: string): boolean => motor.examinar(tras(CARTA, momentos), id) !== null;
     expect([0, 1].map((momento) => hay(momento, 'franjas/python/linea-1'))).toEqual([false, true]);
     expect([2, 3, 4].map((momento) => hay(momento, 'franjas/python/llamada'))).toEqual([false, true, true]);
-    expect([3, 4].map((momento) => hay(momento, 'franjas/python/queja'))).toEqual([false, true]);
+    expect([3, 4].map((momento) => hay(momento, 'franjas/python/queja-al-ejecutar'))).toEqual([false, true]);
   });
 });
 
 describe('cada queja apunta a lo que señala', () => {
-  const apunta = (configuracion: Configuracion, lenguaje: string): readonly string[] =>
-    motor
-      .examinar(tras(configuracion, 4), `franjas/${lenguaje}/queja`)
-      ?.relaciones.map(({ hacia }) => hacia) ?? [];
+  const apunta = (configuracion: Configuracion, lenguaje: Lenguaje): readonly string[] => {
+    const estado = tras(configuracion, 4);
+    return estado.franjas[lenguaje].quejas.flatMap(
+      ({ momento }) =>
+        motor
+          .examinar(estado, `franjas/${lenguaje}/queja-al-${momento}`)
+          ?.relaciones.map(({ hacia }) => hacia) ?? [],
+    );
+  };
 
   it('dentro de la función o a la llamada', () => {
     expect(apunta(CARTA, 'cpp')).toEqual(['franjas/cpp/linea-5']);
@@ -77,6 +84,11 @@ describe('cada queja apunta a lo que señala', () => {
     expect(apunta(CARTA, 'python')).toEqual(['franjas/python/linea-4']);
     expect(apunta(SELLO, 'java')).toEqual(['franjas/java/llamada']);
     expect(apunta(SELLO, 'typescript')).toEqual([]);
+    expect(apunta({ pide: 'comparar', tipo: 'punto', empatan: false }, 'typescript')).toEqual([
+      'franjas/typescript/linea-4',
+      'franjas/typescript/llamada',
+      'franjas/typescript/linea-2',
+    ]);
   });
 
   it('a todas las líneas que fallan al compilar, y solo a la primera al ejecutar', () => {
@@ -98,9 +110,21 @@ describe('cuántas se quejan', () => {
       'Nadie se ha quejado',
       '3 quejas',
       '5 quejas',
-      '6 quejas',
+      '7 quejas',
     ]);
     expect(valor(SELLO, 4)).toBe('2 quejas');
+  });
+
+  it('TypeScript sigue después de quejarse, y se dice', () => {
+    const va = (configuracion: Configuracion, momentos: number): string | undefined =>
+      motor.examinar(tras(configuracion, momentos), 'franjas/typescript')?.valor;
+    expect([2, 3, 4].map((momentos) => va(CARTA, momentos))).toEqual([
+      'Se ha quejado, y sigue',
+      'Se ha quejado, y sigue',
+      'Se ha parado al ejecutarla',
+    ]);
+    expect(va({ ...CARTA, empatan: false }, 4)).toBe('Ha llegado al final, con quejas');
+    expect(va(SELLO, 4)).toBe('Ha llegado al final');
   });
 
   it('todas las franjas están siempre, aunque la función no esté escrita', () => {

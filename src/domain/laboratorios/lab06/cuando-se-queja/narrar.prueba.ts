@@ -15,7 +15,7 @@ function loQueSeCuenta(configuracion: Configuracion, lenguaje: Lenguaje): readon
     ({ estado } = paso);
     for (const suceso of paso.sucesos) {
       if ('lenguaje' in suceso && suceso.lenguaje === lenguaje) {
-        textos.push(motor.narrar(suceso).texto.replace(/ Dice «[\s\S]*$/u, ''));
+        textos.push(motor.narrar(suceso).texto.replace(/ Dice «[^»]*»\./u, ''));
       }
     }
   }
@@ -33,7 +33,7 @@ describe('al escribirla', () => {
     ['nada', 'En ninguno dice qué le hace falta a `T`.'],
     ['comparar', 'Pide a `T` que se compare, y se calla que también lo muestra.'],
     ['mostrar', 'Pide a `T` que se muestre, y se calla que también lo compara.'],
-    ['las-dos', 'Pide a `T` que se compare y se muestre, las dos cosas que usa.'],
+    ['las-dos', 'Pide a `T` que se compare y se muestre, sin callarse ninguna de las dos cosas.'],
   ] as const)('dice lo que pide y lo que se calla: %s', (pide, frase) => {
     expect(primera(pide)).toContain(frase);
   });
@@ -83,9 +83,19 @@ describe('cuando va bien', () => {
     );
   });
 
+  it('dice «lo» si solo hay una cosa que mirar, y si no hay ninguna, lo dice', () => {
+    const comparar: Configuracion = { pide: 'comparar', tipo: 'moneda', empatan: true };
+    expect(loQueSeCuenta(comparar, 'typescript')[1]).toBe(
+      '`tsc` mira si `Moneda` tiene `comparar`. Lo tiene, y le basta: nadie ha tenido que declararlo.',
+    );
+    expect(loQueSeCuenta({ ...comparar, pide: 'nada' }, 'typescript')[1]).toBe(
+      '`tsc` no tiene nada que mirar en la llamada, porque la función no pide nada a `T`.',
+    );
+  });
+
   it('avisa de lo que falta aunque no se haya notado', () => {
     expect(loQueSeCuenta({ pide: 'nada', tipo: 'carta', empatan: false }, 'python')[2]).toBe(
-      'Se ejecuta la función de Python y sale un 9. A `Carta` le falta `mostrar`, pero no han empatado y esa línea no se ha ejecutado.',
+      'Se ejecuta la función de Python. Sale un 9. A `Carta` le falta `mostrar`, pero no han empatado y esa línea no se ha ejecutado.',
     );
   });
 });
@@ -119,8 +129,8 @@ describe('cuando se queja', () => {
 
   it('en la llamada, dice si no lo tiene o si no lo ha declarado', () => {
     const todo: Configuracion = { ...carta, pide: 'las-dos' };
-    expect(ultima(todo, 'typescript')).toBe(
-      '`Carta` no tiene `mostrar`, y la función lo pide. `tsc` no entra en la función: señala la línea que la usa, `mayor(new Carta(7), new Carta(9))`.',
+    expect(loQueSeCuenta(todo, 'typescript')[1]).toBe(
+      '`Carta` no tiene `mostrar`, y la función lo pide. `tsc` no entra en la función: señala la línea que la usa, `mayor(new Carta(7), new Carta(9))`. Aun así, el programa se puede ejecutar.',
     );
     expect(ultima(todo, 'rust')).toContain('`Carta` no es `Mostrable`. `rustc` no entra en la función');
     expect(ultima({ ...todo, tipo: 'sello' }, 'java')).toContain(
@@ -135,6 +145,50 @@ describe('cuando se queja', () => {
     expect(ultima({ ...carta, tipo: 'punto' }, 'python')).toBe(
       'Python llega a `if a > b: return a` y no sabe comparar dos puntos.',
     );
+  });
+
+  it('TypeScript se queja una vez, y el programa se ejecuta sin saberlo', () => {
+    expect(loQueSeCuenta(carta, 'typescript')).toEqual([
+      '`tsc` no acepta la función de TypeScript: usa `mostrar` sin haberlo pedido. Señala `a.mostrar();`, y todavía no la ha usado nadie. Aun así, el programa se puede ejecutar.',
+      '`tsc` mira si `Carta` tiene `comparar`. Lo tiene, y le basta: nadie ha tenido que declararlo.',
+      'Node quita los tipos y ejecuta la función de TypeScript, sin saber que `tsc` se ha quejado. Sale un 9. A `Carta` le falta `mostrar`, pero no han empatado y esa línea no se ha ejecutado.',
+    ]);
+    expect(ultima({ ...carta, pide: 'nada', tipo: 'moneda', empatan: true }, 'typescript')).toBe(
+      'Node quita los tipos y ejecuta la función de TypeScript, sin saber que `tsc` se ha quejado. Empatan: la función muestra un 7, y el programa escribe el resultado, otro 7.',
+    );
+  });
+
+  it('y si falla al ejecutarse, ya se había avisado', () => {
+    expect(ultima({ ...carta, empatan: true }, 'typescript')).toBe(
+      'Han empatado, y Node llega a `a.mostrar();`. `Carta` no tiene ningún `mostrar`. `tsc` ya había avisado.',
+    );
+    expect(loQueSeCuenta({ ...carta, tipo: 'punto' }, 'typescript').slice(1)).toEqual([
+      '`Punto` no tiene `comparar`, y la función lo pide. `tsc` no entra en la función: señala la línea que la usa, `mayor(new Punto(7), new Punto(9))`.',
+      'Node llega a `if (a.comparar(b) > 0) return a;`. `Punto` no tiene ningún `comparar`. `tsc` ya había avisado.',
+    ]);
+  });
+
+  it('dice lo que ha dicho cada uno con su mensaje', () => {
+    const dichos = (configuracion: Configuracion): readonly string[] => {
+      let estado = motor.iniciar(configuracion);
+      const textos: string[] = [];
+      for (let accion = motor.siguiente(estado); accion !== null; accion = motor.siguiente(estado)) {
+        const paso = motor.reducir(estado, accion);
+        ({ estado } = paso);
+        for (const suceso of paso.sucesos) {
+          if (suceso.tipo === 'se-queja' && suceso.lenguaje === 'typescript') {
+            textos.push(/«.*»/u.exec(motor.narrar(suceso).texto)?.[0] ?? '');
+          }
+        }
+      }
+      return textos;
+    };
+    expect(dichos({ ...carta, tipo: 'punto' })).toEqual([
+      "«error TS2339: Property 'mostrar' does not exist on type 'T'»",
+      "«error TS2345: Argument of type 'Punto' is not assignable to parameter of type 'Comparable<Punto>'»",
+      '«TypeError: a.comparar is not a function»',
+    ]);
+    expect(dichos({ pide: 'mostrar', tipo: 'carta', empatan: true })[1]).toContain("type 'Mostrable'»");
   });
 });
 
@@ -176,7 +230,7 @@ describe('cómo se llama cada acción', () => {
       'Ahora la función pide a `T` que se muestre. Es otra función, y hay que volver a empezar.',
     ]);
     expect(contado({ tipo: 'usar', con: 'moneda', empatan: false })).toEqual([
-      'Ahora se usa con dos monedas distintas. La función es la misma: a quien ya no la aceptó le da igual.',
+      'Ahora se usa con dos monedas distintas. La función es la misma, y quien la haya rechazado al compilarla la sigue rechazando.',
     ]);
     expect(contado({ tipo: 'pedir', pide: 'las-dos' })).toEqual(['Ya estaba así.']);
   });

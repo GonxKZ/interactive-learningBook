@@ -1,17 +1,19 @@
 /**
  * Compila y ejecuta la función de la mesa en los seis lenguajes, con todo lo que se puede preparar en ella, y
- * guarda en `medidas.json` cuándo se queja cada uno, qué líneas señala y qué dice.
+ * guarda en `medidas/`, en un archivo por lenguaje, cuándo se queja cada uno, qué líneas señala y qué dice. Que el
+ * compilador se queje no basta para no ejecutarlo: se mira si ha quedado algo que se pueda ejecutar.
  *
- *     node pruebas/lab06/cuando-se-queja/medir.ts
+ *     node pruebas/lab06/cuando-se-queja/medir.ts [lenguajes]
  */
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { programaDe } from '#dominio/laboratorios/lab06/cuando-se-queja/codigo.ts';
+import { LENGUAJES } from '#dominio/laboratorios/lab06/cuando-se-queja/tipos.ts';
 import type { Lenguaje } from '#dominio/laboratorios/lab06/cuando-se-queja/tipos.ts';
-import { CASOS } from './casos.ts';
-import type { Medida, Medidas } from './medidas.ts';
+import { CONFIGURACIONES } from './casos.ts';
+import type { Medida, Medidas, QuejaMedida } from './medidas.ts';
 
 const carpeta = mkdtempSync(join(tmpdir(), 'lab06-quejas-'));
 const TSC = join(import.meta.dirname, '../../../node_modules/.bin/tsc');
@@ -31,19 +33,60 @@ function correr(orden: string, ...argumentos: readonly string[]): Vuelta {
   return { bien: status === 0, salida: stdout, quejas: stderr.replaceAll(`${carpeta}/`, '') };
 }
 
+/**
+ * Lo que dice `tsc` de cada programa. Van todos juntos, cada uno en su archivo, porque arrancarlo cuesta más que
+ * comprobarlos. Escribe sus errores por la salida normal.
+ */
+function comprobarTodos(): ReadonlyMap<string, Vuelta> {
+  const programas = CONFIGURACIONES.flatMap((configuracion) =>
+    [false, true].map((conLlamada) => programaDe('typescript', configuracion, conLlamada)),
+  );
+  const archivos = programas.map((programa, cual) => {
+    writeFileSync(join(carpeta, `todos-${cual}.ts`), programa);
+    return `todos-${cual}.ts`;
+  });
+  const { salida } = correr(
+    TSC,
+    ...['--strict', '--noEmit', '--target', 'es2024', '--pretty', 'false'],
+    ...archivos,
+  );
+  const errores = salida.split(/^(?=todos-\d+\.ts\()/mu);
+  return new Map(
+    programas.map((programa, cual) => {
+      const quejas = errores
+        .filter((error) => error.startsWith(`todos-${cual}.ts(`))
+        .map((error) => error.replace(/^todos-\d+/u, 'caso'))
+        .join('');
+      return [programa, { bien: quejas === '', salida: '', quejas }];
+    }),
+  );
+}
+let comprobados: ReadonlyMap<string, Vuelta> | null = null;
+function comprobar(programa: string): Vuelta {
+  comprobados ??= comprobarTodos();
+  const vuelta = comprobados.get(programa);
+  if (vuelta === undefined) throw new Error('Hay un programa que no se ha comprobado.');
+  return vuelta;
+}
+
 interface Herramienta {
   readonly archivo: string;
-  readonly version: readonly [string, ...string[]];
-  readonly compila: () => Vuelta;
+  /** Lo que hace falta para ejecutarlo. En TypeScript y en Python es el mismo archivo. */
+  readonly ejecutable: string;
+  /** Las órdenes que dicen la versión de cada herramienta que interviene. */
+  readonly versiones: readonly (readonly [string, ...string[]])[];
+  /** Compila el programa que hay en el archivo. */
+  readonly compila: (programa: string) => Vuelta;
   readonly ejecuta: () => Vuelta;
-  /** Dónde está el número de línea en lo que escribe. */
+  /** Dónde está el número de línea en lo que escribe, al compilar o al ejecutar. */
   readonly linea: RegExp;
   /** Lo que se enseña del error: su primera línea y, si no basta, la que dice qué falta. */
   readonly titular: readonly RegExp[];
 }
 const gcc: Herramienta = {
   archivo: 'caso.cpp',
-  version: ['g++', '--version'],
+  ejecutable: 'caso',
+  versiones: [['g++', '--version']],
   compila: () => correr('g++', '-std=c++23', '-o', 'caso', 'caso.cpp'),
   ejecuta: () => correr('./caso'),
   linea: /^caso\.cpp:(\d+):\d+: error: /gmu,
@@ -54,7 +97,8 @@ const HERRAMIENTAS: Readonly<Record<Lenguaje, Herramienta>> = {
   conceptos: gcc,
   rust: {
     archivo: 'caso.rs',
-    version: ['rustc', '--version'],
+    ejecutable: 'caso',
+    versiones: [['rustc', '--version']],
     compila: () => correr('rustc', '--edition=2024', '-o', 'caso', 'caso.rs'),
     ejecuta: () => correr('./caso'),
     linea: /^error(?:\[E\d+\])?: .*\n\s*--> caso\.rs:(\d+):/gmu,
@@ -62,7 +106,8 @@ const HERRAMIENTAS: Readonly<Record<Lenguaje, Herramienta>> = {
   },
   java: {
     archivo: 'Caso.java',
-    version: ['javac', '--version'],
+    ejecutable: 'Caso.class',
+    versiones: [['javac', '--version']],
     compila: () => correr('javac', 'Caso.java'),
     ejecuta: () => correr('java', '-cp', '.', 'Caso'),
     linea: /^Caso\.java:(\d+): error: /gmu,
@@ -70,28 +115,20 @@ const HERRAMIENTAS: Readonly<Record<Lenguaje, Herramienta>> = {
   },
   typescript: {
     archivo: 'caso.ts',
-    version: [TSC, '--version'],
-    // `tsc` escribe sus errores por la salida normal.
-    compila: () => {
-      const vuelta = correr(
-        TSC,
-        '--strict',
-        '--noEmit',
-        '--target',
-        'es2024',
-        '--pretty',
-        'false',
-        'caso.ts',
-      );
-      return { ...vuelta, quejas: vuelta.salida };
-    },
+    ejecutable: 'caso.ts',
+    versiones: [
+      [TSC, '--version'],
+      ['node', '--version'],
+    ],
+    compila: comprobar,
     ejecuta: () => correr('node', 'caso.ts'),
-    linea: /^caso\.ts\((\d+),\d+\): error /gmu,
-    titular: [/^caso\.ts\(\d+,\d+\): (error TS\d+: .*)$/mu],
+    linea: /^(?:caso\.ts\(| +at mayor \(file:\/\/caso\.ts:)(\d+)/gmu,
+    titular: [/^(?:caso\.ts\(\d+,\d+\): )?((?:error TS\d+|TypeError): .*)$/mu],
   },
   python: {
     archivo: 'caso.py',
-    version: ['python3', '--version'],
+    ejecutable: 'caso.py',
+    versiones: [['python3', '--version']],
     compila: () => correr('python3', '-m', 'py_compile', 'caso.py'),
     ejecuta: () => correr('python3', 'caso.py'),
     linea: /^ {2}File ".*caso\.py", line (\d+), in mayor$/gmu,
@@ -99,32 +136,33 @@ const HERRAMIENTAS: Readonly<Record<Lenguaje, Herramienta>> = {
   },
 };
 
-const hechas = new Map<string, Vuelta>();
-/** Compila un programa. Si es de los que solo se compilan, el mismo texto no se compila dos veces. */
-function compilar(lenguaje: Lenguaje, programa: string, seEjecuta: boolean): Vuelta {
-  const clave = `${lenguaje}\n${programa}`;
-  const sabida = hechas.get(clave);
-  if (sabida !== undefined && !(sabida.bien && seEjecuta)) return sabida;
-  const { archivo, compila } = HERRAMIENTAS[lenguaje];
+interface Compilada extends Vuelta {
+  /** Si ha quedado algo que se pueda ejecutar. */
+  readonly seEjecuta: boolean;
+}
+function compilar(lenguaje: Lenguaje, programa: string): Compilada {
+  const { archivo, ejecutable, compila } = HERRAMIENTAS[lenguaje];
+  rmSync(join(carpeta, ejecutable), { force: true });
   writeFileSync(join(carpeta, archivo), programa);
-  const vuelta = compila();
-  hechas.set(clave, vuelta);
-  return vuelta;
+  const vuelta = compila(programa);
+  return { ...vuelta, seEjecuta: existsSync(join(carpeta, ejecutable)) };
 }
 
-/** Los mensajes enteros, sin repetir. */
-const mensajes: string[] = [];
-function guardar(mensaje: string): number {
-  const cual = mensajes.indexOf(mensaje);
-  return cual === -1 ? mensajes.push(mensaje) - 1 : cual;
+/** Hace algo una vez con cada texto. Hay lenguajes que no escriben lo que se pide, y su programa se repite. */
+function unaVez<Hecho>(hacer: (lenguaje: Lenguaje, ...programas: readonly string[]) => Hecho): typeof hacer {
+  const hechos = new Map<string, Hecho>();
+  return (lenguaje, ...programas) => {
+    const clave = JSON.stringify([lenguaje, ...programas]);
+    const hecho = hechos.get(clave) ?? hacer(lenguaje, ...programas);
+    hechos.set(clave, hecho);
+    return hecho;
+  };
 }
 
-function queja(
-  lenguaje: Lenguaje,
-  momento: 'compilar' | 'usar' | 'ejecutar',
-  programa: string,
-  { quejas, salida }: Vuelta,
-): Medida {
+/** Una queja con todo lo que se dijo, que después se guarda aparte. */
+type Dicha = Omit<QuejaMedida, 'entero'> & { readonly texto: string };
+
+function queja(lenguaje: Lenguaje, momento: QuejaMedida['momento'], programa: string, quejas: string): Dicha {
   const { linea, titular } = HERRAMIENTAS[lenguaje];
   const lineas = [...quejas.matchAll(linea)].map(([, numero]) => Number(numero));
   const escritas = programa.split('\n');
@@ -136,45 +174,77 @@ function queja(
       .join(' … ')
       .replaceAll(/ {2,}/gu, ' '),
     largo: quejas.trimEnd().split('\n').length,
-    entero: guardar(quejas.trimEnd()),
-    salida: momento === 'ejecutar' ? salida : '',
+    texto: quejas.trimEnd(),
   };
 }
 
-function medir({ lenguaje, configuracion }: (typeof CASOS)[number]): Medida {
-  const sola = programaDe(lenguaje, configuracion, false);
-  const definida = compilar(lenguaje, sola, false);
-  if (!definida.bien) return queja(lenguaje, 'compilar', sola, definida);
-  const entero = programaDe(lenguaje, configuracion, true);
-  const usada = compilar(lenguaje, entero, true);
-  if (!usada.bien) return queja(lenguaje, 'usar', entero, usada);
-  const { ejecuta } = HERRAMIENTAS[lenguaje];
-  const vuelta = ejecuta();
-  if (!vuelta.bien) return queja(lenguaje, 'ejecutar', entero, vuelta);
-  return { momento: null, senala: [], mensaje: '', largo: 0, entero: null, salida: vuelta.salida };
+/** Las líneas que no estaban ya en lo que se dijo antes. */
+function sinRepetir(quejas: string, antes: string): string {
+  const dichas = new Set(antes.split('\n'));
+  return quejas
+    .split('\n')
+    .filter((linea) => !dichas.has(linea))
+    .join('\n');
 }
 
-const casos = CASOS.map(medir);
-const medidas: Medidas = {
-  herramientas: [
-    ...new Set(
-      Object.values(HERRAMIENTAS).map(({ version: [orden, ...resto] }) => {
-        const { salida, quejas } = correr(orden, ...resto);
-        return (salida === '' ? quejas : salida).split('\n')[0] ?? '';
-      }),
-    ),
-  ],
-  mensajes,
-  casos,
-};
-rmSync(carpeta, { recursive: true });
-writeFileSync(new URL('medidas.json', import.meta.url), `${JSON.stringify(medidas, null, 1)}\n`);
-process.stdout.write(`${medidas.herramientas.join('; ')}\n`);
-for (const [cual, { lenguaje, configuracion }] of CASOS.entries()) {
-  const medida = medidas.casos[cual];
-  if (medida === undefined) continue;
-  const { pide, tipo, empatan } = configuracion;
-  process.stdout.write(
-    `${[lenguaje, pide, tipo, empatan ? 'empatan' : 'distintos', medida.momento ?? 'bien', medida.largo, medida.senala.join(' | '), medida.mensaje || JSON.stringify(medida.salida)].join(' · ')}\n`,
-  );
+interface Probada {
+  readonly quejas: readonly Dicha[];
+  readonly salida: string;
 }
+const definir = unaVez((lenguaje, sola = '') => compilar(lenguaje, sola));
+
+const probar = unaVez((lenguaje, sola = '', entero = ''): Probada => {
+  const quejas: Dicha[] = [];
+  const definida = definir(lenguaje, sola);
+  if (!definida.bien) quejas.push(queja(lenguaje, 'compilar', sola, definida.quejas));
+  if (!definida.seEjecuta) return { quejas, salida: '' };
+  const usada = compilar(lenguaje, entero);
+  const nuevas = definida.bien ? usada.quejas : sinRepetir(usada.quejas, definida.quejas);
+  if (!usada.bien && nuevas !== '') quejas.push(queja(lenguaje, 'usar', entero, nuevas));
+  if (!usada.seEjecuta) return { quejas, salida: '' };
+  const vuelta = HERRAMIENTAS[lenguaje].ejecuta();
+  if (!vuelta.bien) quejas.push(queja(lenguaje, 'ejecutar', entero, vuelta.quejas));
+  return { quejas, salida: vuelta.salida };
+});
+
+/** La primera línea de lo que dice una herramienta de sí misma. */
+function versionDe([orden, ...resto]: readonly [string, ...string[]]): string {
+  const { salida, quejas } = correr(orden, ...resto);
+  return (salida === '' ? quejas : salida).split('\n')[0] ?? '';
+}
+
+function medir(lenguaje: Lenguaje): Medidas {
+  const mensajes: string[] = [];
+  const guardar = (texto: string): number => {
+    const cual = mensajes.indexOf(texto);
+    return cual === -1 ? mensajes.push(texto) - 1 : cual;
+  };
+  const casos = CONFIGURACIONES.map((configuracion): Medida => {
+    const [sola, entero] = [false, true].map((conLlamada) => programaDe(lenguaje, configuracion, conLlamada));
+    const { quejas, salida } = probar(lenguaje, sola ?? '', entero ?? '');
+    return { quejas: quejas.map(({ texto, ...dicha }) => ({ ...dicha, entero: guardar(texto) })), salida };
+  });
+  const versiones = HERRAMIENTAS[lenguaje].versiones.map(versionDe);
+  return { herramientas: versiones, mensajes, casos };
+}
+
+mkdirSync(new URL('medidas/', import.meta.url), { recursive: true });
+const pedidos = process.argv.slice(2);
+for (const lenguaje of LENGUAJES.filter((uno) => pedidos.length === 0 || pedidos.includes(uno))) {
+  const medidas = medir(lenguaje);
+  writeFileSync(
+    new URL(`medidas/${lenguaje}.json`, import.meta.url),
+    `${JSON.stringify(medidas, null, 2)}\n`,
+  );
+  process.stdout.write(`${lenguaje}: ${medidas.herramientas.join('; ')}\n`);
+  for (const [cual, { pide, tipo, empatan }] of CONFIGURACIONES.entries()) {
+    const { quejas = [], salida = '' } = medidas.casos[cual] ?? {};
+    const dichas = quejas.map(({ momento, largo, senala, mensaje }) =>
+      [momento, largo, senala.join(' | '), mensaje].join(' · '),
+    );
+    process.stdout.write(
+      `  ${[pide, tipo, empatan ? 'empatan' : 'distintos', ...dichas, JSON.stringify(salida)].join(' · ')}\n`,
+    );
+  }
+}
+rmSync(carpeta, { recursive: true });

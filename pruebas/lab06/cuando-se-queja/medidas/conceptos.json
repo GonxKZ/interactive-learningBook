@@ -1,0 +1,277 @@
+{
+  "herramientas": ["g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0"],
+  "mensajes": [
+    "caso.cpp: In instantiation of 'T mayor(T, T) [with T = Carta]':\ncaso.cpp:36:30:   required from here\n   36 |     std::printf(\"%d\\n\", mayor(Carta{7}, Carta{9}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:31:7: error: 'struct Carta' has no member named 'mostrar'\n   31 |     a.mostrar();\n      |     ~~^~~~~~~",
+    "caso.cpp: In instantiation of 'T mayor(T, T) [with T = Carta]':\ncaso.cpp:36:30:   required from here\n   36 |     std::printf(\"%d\\n\", mayor(Carta{7}, Carta{7}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:31:7: error: 'struct Carta' has no member named 'mostrar'\n   31 |     a.mostrar();\n      |     ~~^~~~~~~",
+    "caso.cpp: In instantiation of 'T mayor(T, T) [with T = Punto]':\ncaso.cpp:36:30:   required from here\n   36 |     std::printf(\"%d\\n\", mayor(Punto{7}, Punto{9}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:29:11: error: no match for 'operator>' (operand types are 'Punto' and 'Punto')\n   29 |     if (a > b) return a;\n      |         ~~^~~\ncaso.cpp:30:11: error: no match for 'operator>' (operand types are 'Punto' and 'Punto')\n   30 |     if (b > a) return b;\n      |         ~~^~~\ncaso.cpp:31:7: error: 'struct Punto' has no member named 'mostrar'\n   31 |     a.mostrar();\n      |     ~~^~~~~~~",
+    "caso.cpp: In instantiation of 'T mayor(T, T) [with T = Punto]':\ncaso.cpp:36:30:   required from here\n   36 |     std::printf(\"%d\\n\", mayor(Punto{7}, Punto{7}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:29:11: error: no match for 'operator>' (operand types are 'Punto' and 'Punto')\n   29 |     if (a > b) return a;\n      |         ~~^~~\ncaso.cpp:30:11: error: no match for 'operator>' (operand types are 'Punto' and 'Punto')\n   30 |     if (b > a) return b;\n      |         ~~^~~\ncaso.cpp:31:7: error: 'struct Punto' has no member named 'mostrar'\n   31 |     a.mostrar();\n      |     ~~^~~~~~~",
+    "caso.cpp: In function 'int main()':\ncaso.cpp:36:30: error: no matching function for call to 'mayor(Punto, Punto)'\n   36 |     std::printf(\"%d\\n\", mayor(Punto{7}, Punto{9}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:36:30: note: there is 1 candidate\ncaso.cpp:28:3: note: candidate 1: 'template<class T>  requires  Comparable<T> T mayor(T, T)'\n   28 | T mayor(T a, T b) {\n      |   ^~~~~\ncaso.cpp:28:3: note: template argument deduction/substitution failed:\ncaso.cpp:28:3: note: constraints not satisfied\ncaso.cpp: In substitution of 'template<class T>  requires  Comparable<T> T mayor(T, T) [with T = Punto]':\ncaso.cpp:36:30:   required from here\n   36 |     std::printf(\"%d\\n\", mayor(Punto{7}, Punto{9}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:23:9:   required for the satisfaction of 'Comparable<T>' [with T = Punto]\ncaso.cpp:23:22:   in requirements with 'T a', 'T b' [with T = Punto]\ncaso.cpp:23:47: note: the required expression '(a > b)' is invalid\n   23 | concept Comparable = requires(T a, T b) { { a > b } -> std::convertible_to<bool>; };\n      |                                             ~~^~~\ncc1plus: note: set '-fconcepts-diagnostics-depth=' to at least 2 for more detail",
+    "caso.cpp: In function 'int main()':\ncaso.cpp:36:30: error: no matching function for call to 'mayor(Punto, Punto)'\n   36 |     std::printf(\"%d\\n\", mayor(Punto{7}, Punto{7}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:36:30: note: there is 1 candidate\ncaso.cpp:28:3: note: candidate 1: 'template<class T>  requires  Comparable<T> T mayor(T, T)'\n   28 | T mayor(T a, T b) {\n      |   ^~~~~\ncaso.cpp:28:3: note: template argument deduction/substitution failed:\ncaso.cpp:28:3: note: constraints not satisfied\ncaso.cpp: In substitution of 'template<class T>  requires  Comparable<T> T mayor(T, T) [with T = Punto]':\ncaso.cpp:36:30:   required from here\n   36 |     std::printf(\"%d\\n\", mayor(Punto{7}, Punto{7}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:23:9:   required for the satisfaction of 'Comparable<T>' [with T = Punto]\ncaso.cpp:23:22:   in requirements with 'T a', 'T b' [with T = Punto]\ncaso.cpp:23:47: note: the required expression '(a > b)' is invalid\n   23 | concept Comparable = requires(T a, T b) { { a > b } -> std::convertible_to<bool>; };\n      |                                             ~~^~~\ncc1plus: note: set '-fconcepts-diagnostics-depth=' to at least 2 for more detail",
+    "caso.cpp: In function 'int main()':\ncaso.cpp:36:30: error: no matching function for call to 'mayor(Carta, Carta)'\n   36 |     std::printf(\"%d\\n\", mayor(Carta{7}, Carta{9}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:36:30: note: there is 1 candidate\ncaso.cpp:28:3: note: candidate 1: 'template<class T>  requires  Mostrable<T> T mayor(T, T)'\n   28 | T mayor(T a, T b) {\n      |   ^~~~~\ncaso.cpp:28:3: note: template argument deduction/substitution failed:\ncaso.cpp:28:3: note: constraints not satisfied\ncaso.cpp: In substitution of 'template<class T>  requires  Mostrable<T> T mayor(T, T) [with T = Carta]':\ncaso.cpp:36:30:   required from here\n   36 |     std::printf(\"%d\\n\", mayor(Carta{7}, Carta{9}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:25:9:   required for the satisfaction of 'Mostrable<T>' [with T = Carta]\ncaso.cpp:25:21:   in requirements with 'T a' [with T = Carta]\ncaso.cpp:25:46: note: the required expression 'a.mostrar()' is invalid\n   25 | concept Mostrable = requires(T a) { a.mostrar(); };\n      |                                     ~~~~~~~~~^~\ncc1plus: note: set '-fconcepts-diagnostics-depth=' to at least 2 for more detail",
+    "caso.cpp: In function 'int main()':\ncaso.cpp:36:30: error: no matching function for call to 'mayor(Carta, Carta)'\n   36 |     std::printf(\"%d\\n\", mayor(Carta{7}, Carta{7}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:36:30: note: there is 1 candidate\ncaso.cpp:28:3: note: candidate 1: 'template<class T>  requires  Mostrable<T> T mayor(T, T)'\n   28 | T mayor(T a, T b) {\n      |   ^~~~~\ncaso.cpp:28:3: note: template argument deduction/substitution failed:\ncaso.cpp:28:3: note: constraints not satisfied\ncaso.cpp: In substitution of 'template<class T>  requires  Mostrable<T> T mayor(T, T) [with T = Carta]':\ncaso.cpp:36:30:   required from here\n   36 |     std::printf(\"%d\\n\", mayor(Carta{7}, Carta{7}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:25:9:   required for the satisfaction of 'Mostrable<T>' [with T = Carta]\ncaso.cpp:25:21:   in requirements with 'T a' [with T = Carta]\ncaso.cpp:25:46: note: the required expression 'a.mostrar()' is invalid\n   25 | concept Mostrable = requires(T a) { a.mostrar(); };\n      |                                     ~~~~~~~~~^~\ncc1plus: note: set '-fconcepts-diagnostics-depth=' to at least 2 for more detail",
+    "caso.cpp: In function 'int main()':\ncaso.cpp:36:30: error: no matching function for call to 'mayor(Punto, Punto)'\n   36 |     std::printf(\"%d\\n\", mayor(Punto{7}, Punto{9}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:36:30: note: there is 1 candidate\ncaso.cpp:28:3: note: candidate 1: 'template<class T>  requires  Mostrable<T> T mayor(T, T)'\n   28 | T mayor(T a, T b) {\n      |   ^~~~~\ncaso.cpp:28:3: note: template argument deduction/substitution failed:\ncaso.cpp:28:3: note: constraints not satisfied\ncaso.cpp: In substitution of 'template<class T>  requires  Mostrable<T> T mayor(T, T) [with T = Punto]':\ncaso.cpp:36:30:   required from here\n   36 |     std::printf(\"%d\\n\", mayor(Punto{7}, Punto{9}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:25:9:   required for the satisfaction of 'Mostrable<T>' [with T = Punto]\ncaso.cpp:25:21:   in requirements with 'T a' [with T = Punto]\ncaso.cpp:25:46: note: the required expression 'a.mostrar()' is invalid\n   25 | concept Mostrable = requires(T a) { a.mostrar(); };\n      |                                     ~~~~~~~~~^~\ncc1plus: note: set '-fconcepts-diagnostics-depth=' to at least 2 for more detail",
+    "caso.cpp: In function 'int main()':\ncaso.cpp:36:30: error: no matching function for call to 'mayor(Punto, Punto)'\n   36 |     std::printf(\"%d\\n\", mayor(Punto{7}, Punto{7}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:36:30: note: there is 1 candidate\ncaso.cpp:28:3: note: candidate 1: 'template<class T>  requires  Mostrable<T> T mayor(T, T)'\n   28 | T mayor(T a, T b) {\n      |   ^~~~~\ncaso.cpp:28:3: note: template argument deduction/substitution failed:\ncaso.cpp:28:3: note: constraints not satisfied\ncaso.cpp: In substitution of 'template<class T>  requires  Mostrable<T> T mayor(T, T) [with T = Punto]':\ncaso.cpp:36:30:   required from here\n   36 |     std::printf(\"%d\\n\", mayor(Punto{7}, Punto{7}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:25:9:   required for the satisfaction of 'Mostrable<T>' [with T = Punto]\ncaso.cpp:25:21:   in requirements with 'T a' [with T = Punto]\ncaso.cpp:25:46: note: the required expression 'a.mostrar()' is invalid\n   25 | concept Mostrable = requires(T a) { a.mostrar(); };\n      |                                     ~~~~~~~~~^~\ncc1plus: note: set '-fconcepts-diagnostics-depth=' to at least 2 for more detail",
+    "caso.cpp: In function 'int main()':\ncaso.cpp:36:30: error: no matching function for call to 'mayor(Carta, Carta)'\n   36 |     std::printf(\"%d\\n\", mayor(Carta{7}, Carta{9}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:36:30: note: there is 1 candidate\ncaso.cpp:28:3: note: candidate 1: 'template<class T>  requires (Comparable<T>) && (Mostrable<T>) T mayor(T, T)'\n   28 | T mayor(T a, T b) {\n      |   ^~~~~\ncaso.cpp:28:3: note: template argument deduction/substitution failed:\ncaso.cpp:28:3: note: constraints not satisfied\ncaso.cpp: In substitution of 'template<class T>  requires (Comparable<T>) && (Mostrable<T>) T mayor(T, T) [with T = Carta]':\ncaso.cpp:36:30:   required from here\n   36 |     std::printf(\"%d\\n\", mayor(Carta{7}, Carta{9}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:25:9:   required for the satisfaction of 'Mostrable<T>' [with T = Carta]\ncaso.cpp:25:21:   in requirements with 'T a' [with T = Carta]\ncaso.cpp:25:46: note: the required expression 'a.mostrar()' is invalid\n   25 | concept Mostrable = requires(T a) { a.mostrar(); };\n      |                                     ~~~~~~~~~^~\ncc1plus: note: set '-fconcepts-diagnostics-depth=' to at least 2 for more detail",
+    "caso.cpp: In function 'int main()':\ncaso.cpp:36:30: error: no matching function for call to 'mayor(Carta, Carta)'\n   36 |     std::printf(\"%d\\n\", mayor(Carta{7}, Carta{7}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:36:30: note: there is 1 candidate\ncaso.cpp:28:3: note: candidate 1: 'template<class T>  requires (Comparable<T>) && (Mostrable<T>) T mayor(T, T)'\n   28 | T mayor(T a, T b) {\n      |   ^~~~~\ncaso.cpp:28:3: note: template argument deduction/substitution failed:\ncaso.cpp:28:3: note: constraints not satisfied\ncaso.cpp: In substitution of 'template<class T>  requires (Comparable<T>) && (Mostrable<T>) T mayor(T, T) [with T = Carta]':\ncaso.cpp:36:30:   required from here\n   36 |     std::printf(\"%d\\n\", mayor(Carta{7}, Carta{7}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:25:9:   required for the satisfaction of 'Mostrable<T>' [with T = Carta]\ncaso.cpp:25:21:   in requirements with 'T a' [with T = Carta]\ncaso.cpp:25:46: note: the required expression 'a.mostrar()' is invalid\n   25 | concept Mostrable = requires(T a) { a.mostrar(); };\n      |                                     ~~~~~~~~~^~\ncc1plus: note: set '-fconcepts-diagnostics-depth=' to at least 2 for more detail",
+    "caso.cpp: In function 'int main()':\ncaso.cpp:36:30: error: no matching function for call to 'mayor(Punto, Punto)'\n   36 |     std::printf(\"%d\\n\", mayor(Punto{7}, Punto{9}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:36:30: note: there is 1 candidate\ncaso.cpp:28:3: note: candidate 1: 'template<class T>  requires (Comparable<T>) && (Mostrable<T>) T mayor(T, T)'\n   28 | T mayor(T a, T b) {\n      |   ^~~~~\ncaso.cpp:28:3: note: template argument deduction/substitution failed:\ncaso.cpp:28:3: note: constraints not satisfied\ncaso.cpp: In substitution of 'template<class T>  requires (Comparable<T>) && (Mostrable<T>) T mayor(T, T) [with T = Punto]':\ncaso.cpp:36:30:   required from here\n   36 |     std::printf(\"%d\\n\", mayor(Punto{7}, Punto{9}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:23:9:   required for the satisfaction of 'Comparable<T>' [with T = Punto]\ncaso.cpp:23:22:   in requirements with 'T a', 'T b' [with T = Punto]\ncaso.cpp:23:47: note: the required expression '(a > b)' is invalid\n   23 | concept Comparable = requires(T a, T b) { { a > b } -> std::convertible_to<bool>; };\n      |                                             ~~^~~\ncc1plus: note: set '-fconcepts-diagnostics-depth=' to at least 2 for more detail",
+    "caso.cpp: In function 'int main()':\ncaso.cpp:36:30: error: no matching function for call to 'mayor(Punto, Punto)'\n   36 |     std::printf(\"%d\\n\", mayor(Punto{7}, Punto{7}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:36:30: note: there is 1 candidate\ncaso.cpp:28:3: note: candidate 1: 'template<class T>  requires (Comparable<T>) && (Mostrable<T>) T mayor(T, T)'\n   28 | T mayor(T a, T b) {\n      |   ^~~~~\ncaso.cpp:28:3: note: template argument deduction/substitution failed:\ncaso.cpp:28:3: note: constraints not satisfied\ncaso.cpp: In substitution of 'template<class T>  requires (Comparable<T>) && (Mostrable<T>) T mayor(T, T) [with T = Punto]':\ncaso.cpp:36:30:   required from here\n   36 |     std::printf(\"%d\\n\", mayor(Punto{7}, Punto{7}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:23:9:   required for the satisfaction of 'Comparable<T>' [with T = Punto]\ncaso.cpp:23:22:   in requirements with 'T a', 'T b' [with T = Punto]\ncaso.cpp:23:47: note: the required expression '(a > b)' is invalid\n   23 | concept Comparable = requires(T a, T b) { { a > b } -> std::convertible_to<bool>; };\n      |                                             ~~^~~\ncc1plus: note: set '-fconcepts-diagnostics-depth=' to at least 2 for more detail"
+  ],
+  "casos": [
+    {
+      "quejas": [],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [],
+      "salida": "7\n7\n"
+    },
+    {
+      "quejas": [],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [],
+      "salida": "7\n7\n"
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error: 'struct Carta' has no member named 'mostrar'",
+          "largo": 7,
+          "entero": 0
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error: 'struct Carta' has no member named 'mostrar'",
+          "largo": 7,
+          "entero": 1
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["if (a > b) return a;", "if (b > a) return b;", "a.mostrar();"],
+          "mensaje": "error: no match for 'operator>' (operand types are 'Punto' and 'Punto')",
+          "largo": 13,
+          "entero": 2
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["if (a > b) return a;", "if (b > a) return b;", "a.mostrar();"],
+          "mensaje": "error: no match for 'operator>' (operand types are 'Punto' and 'Punto')",
+          "largo": 13,
+          "entero": 3
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [],
+      "salida": "7\n7\n"
+    },
+    {
+      "quejas": [],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [],
+      "salida": "7\n7\n"
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error: 'struct Carta' has no member named 'mostrar'",
+          "largo": 7,
+          "entero": 0
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error: 'struct Carta' has no member named 'mostrar'",
+          "largo": 7,
+          "entero": 1
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["std::printf(\"%d\\n\", mayor(Punto{7}, Punto{9}).n);"],
+          "mensaje": "error: no matching function for call to 'mayor(Punto, Punto)' … the required expression '(a > b)' is invalid",
+          "largo": 20,
+          "entero": 4
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["std::printf(\"%d\\n\", mayor(Punto{7}, Punto{7}).n);"],
+          "mensaje": "error: no matching function for call to 'mayor(Punto, Punto)' … the required expression '(a > b)' is invalid",
+          "largo": 20,
+          "entero": 5
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [],
+      "salida": "7\n7\n"
+    },
+    {
+      "quejas": [],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [],
+      "salida": "7\n7\n"
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["std::printf(\"%d\\n\", mayor(Carta{7}, Carta{9}).n);"],
+          "mensaje": "error: no matching function for call to 'mayor(Carta, Carta)' … the required expression 'a.mostrar()' is invalid",
+          "largo": 20,
+          "entero": 6
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["std::printf(\"%d\\n\", mayor(Carta{7}, Carta{7}).n);"],
+          "mensaje": "error: no matching function for call to 'mayor(Carta, Carta)' … the required expression 'a.mostrar()' is invalid",
+          "largo": 20,
+          "entero": 7
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["std::printf(\"%d\\n\", mayor(Punto{7}, Punto{9}).n);"],
+          "mensaje": "error: no matching function for call to 'mayor(Punto, Punto)' … the required expression 'a.mostrar()' is invalid",
+          "largo": 20,
+          "entero": 8
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["std::printf(\"%d\\n\", mayor(Punto{7}, Punto{7}).n);"],
+          "mensaje": "error: no matching function for call to 'mayor(Punto, Punto)' … the required expression 'a.mostrar()' is invalid",
+          "largo": 20,
+          "entero": 9
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [],
+      "salida": "7\n7\n"
+    },
+    {
+      "quejas": [],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [],
+      "salida": "7\n7\n"
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["std::printf(\"%d\\n\", mayor(Carta{7}, Carta{9}).n);"],
+          "mensaje": "error: no matching function for call to 'mayor(Carta, Carta)' … the required expression 'a.mostrar()' is invalid",
+          "largo": 20,
+          "entero": 10
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["std::printf(\"%d\\n\", mayor(Carta{7}, Carta{7}).n);"],
+          "mensaje": "error: no matching function for call to 'mayor(Carta, Carta)' … the required expression 'a.mostrar()' is invalid",
+          "largo": 20,
+          "entero": 11
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["std::printf(\"%d\\n\", mayor(Punto{7}, Punto{9}).n);"],
+          "mensaje": "error: no matching function for call to 'mayor(Punto, Punto)' … the required expression '(a > b)' is invalid",
+          "largo": 20,
+          "entero": 12
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["std::printf(\"%d\\n\", mayor(Punto{7}, Punto{7}).n);"],
+          "mensaje": "error: no matching function for call to 'mayor(Punto, Punto)' … the required expression '(a > b)' is invalid",
+          "largo": 20,
+          "entero": 13
+        }
+      ],
+      "salida": ""
+    }
+  ]
+}

@@ -2,7 +2,16 @@
 import type { Narracion } from '../../nucleo/motor.ts';
 import { enumerar } from '../comun/frases.ts';
 import { citar, mensajeDe } from './mensajes.ts';
-import { elTipo, LO_QUE_PIDE, losArgumentos, losDos, NOMBRES, restricciones, usadas } from './nombres.ts';
+import {
+  elTipo,
+  LO_QUE_PIDE,
+  losArgumentos,
+  losDos,
+  NOMBRES,
+  quienEjecuta,
+  restricciones,
+  usadas,
+} from './nombres.ts';
 import { DE_CADA_TIPO, REGLAS, sinPedir, textosQueSenala } from './reglas.ts';
 import type { Suceso } from './sucesos.ts';
 import { pedidas } from './tipos.ts';
@@ -17,7 +26,7 @@ function narrarEscrita(pide: Peticion): string {
   const callado = sinPedir(pide);
   const calla =
     callado.length === 0
-      ? ', las dos cosas que usa'
+      ? ', sin callarse ninguna de las dos cosas'
       : `, y se calla que también lo ${callado[0] === 'mostrar' ? 'muestra' : 'compara'}`;
   return `${que} Pide ${LO_QUE_PIDE[pide]}${calla}. Python y la plantilla sin restricciones no piden nada.`;
 }
@@ -47,27 +56,47 @@ function narrarUsada({ lenguaje, configuracion: { pide, tipo } }: De<'compila' |
     return compilaLaCopia ? copia : `Python no mira con qué se usa la función hasta que la ejecuta.`;
   }
   const pedido = pedidas(pide);
-  if (pedido.length === 0) return copia;
+  if (pedido.length === 0) {
+    return compilaLaCopia
+      ? copia
+      : `${compilador} no tiene nada que mirar en la llamada, porque la función no pide nada a \`T\`.`;
+  }
   if (compilaLaCopia) return `${elTipo(tipo)} cumple ${restricciones(lenguaje, pedido)}. ${copia}`;
   return alUsarla === 'declararlo'
     ? `${compilador} busca dónde declara ${elTipo(tipo)} que cumple ${restricciones(lenguaje, pedido)}. Lo encuentra, y no vuelve a repasar la función.`
-    : `${compilador} mira si ${elTipo(tipo)} tiene ${usadas(lenguaje, pedido)}. Los tiene, y le basta: nadie ha tenido que declararlo.`;
+    : `${compilador} mira si ${elTipo(tipo)} tiene ${usadas(lenguaje, pedido)}. ${pedido.length === 1 ? 'Lo' : 'Los'} tiene, y le basta: nadie ha tenido que declararlo.`;
 }
 
-function narrarEjecutada({ lenguaje, configuracion, salida }: De<'ejecuta'>): string {
-  const { funcion } = NOMBRES[lenguaje];
+function narrarEjecutada({ lenguaje, configuracion, salida, yaSeQuejo }: De<'ejecuta'>): string {
+  const { funcion, compilador } = NOMBRES[lenguaje];
   const [primero = 0] = salida;
+  const seEjecuta = yaSeQuejo
+    ? `${quienEjecuta(lenguaje)} quita los tipos y ejecuta ${funcion}, sin saber que ${compilador} se ha quejado.`
+    : `Se ejecuta ${funcion}.`;
   const escribe = configuracion.empatan
-    ? `Se ejecuta ${funcion}. Empatan: la función muestra un ${primero}, y el programa escribe el resultado, otro ${primero}.`
-    : `Se ejecuta ${funcion} y sale un ${primero}.`;
+    ? `${seEjecuta} Empatan: la función muestra un ${primero}, y el programa escribe el resultado, otro ${primero}.`
+    : `${seEjecuta} Sale un ${primero}.`;
   const falta = !DE_CADA_TIPO[configuracion.tipo].tiene.includes('mostrar');
   return falta
     ? `${escribe} A ${elTipo(configuracion.tipo)} le falta ${usadas(lenguaje, ['mostrar'])}, pero no han empatado y esa línea no se ha ejecutado.`
     : escribe;
 }
 
+/** Un programa en marcha se ha parado en una línea. */
+function narrarParada({ lenguaje, configuracion, queja, yaSeQuejo }: De<'se-queja'>, donde: string): string {
+  const { compilador } = NOMBRES[lenguaje];
+  const { tipo } = configuracion;
+  const [falta] = queja.falta;
+  const usa = usadas(lenguaje, [falta]);
+  const llega = `${falta === 'mostrar' ? 'Han empatado, y ' : ''}${quienEjecuta(lenguaje)} llega a ${donde}`;
+  const pasa =
+    usa === '`>`' ? ` y no sabe comparar ${losDos(tipo)}.` : `. ${elTipo(tipo)} no tiene ningún ${usa}.`;
+  return `${llega}${pasa}${yaSeQuejo ? ` ${compilador} ya había avisado.` : ''}`;
+}
+
 /** Lo que hay que saber además del error: a quién señala y por qué. */
-function narrarMotivo({ lenguaje, configuracion, queja }: De<'se-queja'>): string {
+function narrarMotivo(suceso: De<'se-queja'>): string {
+  const { lenguaje, configuracion, queja } = suceso;
   const { compilador, funcion } = NOMBRES[lenguaje];
   const { pide, tipo, empatan } = configuracion;
   const falta = usadas(lenguaje, queja.falta);
@@ -75,11 +104,7 @@ function narrarMotivo({ lenguaje, configuracion, queja }: De<'se-queja'>): strin
   if (queja.momento === 'compilar') {
     return `${compilador} no acepta ${funcion}: usa ${falta} sin haberlo pedido. Señala ${donde}, y todavía no la ha usado nadie.`;
   }
-  if (queja.momento === 'ejecutar') {
-    return queja.falta.includes('comparar')
-      ? `Python llega a ${donde} y no sabe comparar ${losDos(tipo)}.`
-      : `Han empatado, y Python llega a ${donde}. ${elTipo(tipo)} no tiene ningún ${falta}.`;
-  }
+  if (queja.momento === 'ejecutar') return narrarParada(suceso, donde);
   if (queja.donde === 'llamada') {
     const { tiene } = DE_CADA_TIPO[tipo];
     const sinDeclarar = queja.falta.every((una) => tiene.includes(una));
@@ -105,8 +130,16 @@ function narrarMotivo({ lenguaje, configuracion, queja }: De<'se-queja'>): strin
   return partes.join(' ');
 }
 
-const narrarQueja = (suceso: De<'se-queja'>): string =>
-  `${narrarMotivo(suceso)} Dice ${citar(mensajeDe(suceso.lenguaje, suceso.configuracion, suceso.queja))}.`;
+function narrarQueja(suceso: De<'se-queja'>): string {
+  const { lenguaje, configuracion, queja, yaSeQuejo } = suceso;
+  const sigue = REGLAS[lenguaje].seEjecutaIgual && queja.momento !== 'ejecutar' && !yaSeQuejo;
+  const partes = [
+    narrarMotivo(suceso),
+    `Dice ${citar(mensajeDe(lenguaje, configuracion, queja))}.`,
+    ...(sigue ? ['Aun así, el programa se puede ejecutar.'] : []),
+  ];
+  return partes.join(' ');
+}
 
 function contar(suceso: Exclude<Suceso, { tipo: 'igual' | 'acabado' }>): string {
   switch (suceso.tipo) {
@@ -123,7 +156,7 @@ function contar(suceso: Exclude<Suceso, { tipo: 'igual' | 'acabado' }>): string 
     case 'pide':
       return `Ahora la función pide ${LO_QUE_PIDE[suceso.pide]}. Es otra función, y hay que volver a empezar.`;
     case 'cambia-el-uso':
-      return `Ahora se usa con ${losArgumentos({ tipo: suceso.con, empatan: suceso.empatan })}. La función es la misma: a quien ya no la aceptó le da igual.`;
+      return `Ahora se usa con ${losArgumentos({ tipo: suceso.con, empatan: suceso.empatan })}. La función es la misma, y quien la haya rechazado al compilarla la sigue rechazando.`;
   }
 }
 

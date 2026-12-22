@@ -1,4 +1,4 @@
-import { MOMENTOS } from './reglas.ts';
+import { MOMENTOS, REGLAS } from './reglas.ts';
 import type { Momento, Queja } from './reglas.ts';
 import { LENGUAJES } from './tipos.ts';
 import type { Configuracion, Lenguaje } from './tipos.ts';
@@ -7,8 +7,8 @@ import type { Configuracion, Lenguaje } from './tipos.ts';
 export interface Franja {
   /** El último momento por el que ha pasado; nulo si la función no está escrita. */
   readonly momento: Momento | null;
-  /** Si se ha quejado en ese momento. Ahí se para. */
-  readonly queja: Queja | null;
+  /** De qué se ha quejado, en orden. Casi todos se paran en la primera queja. */
+  readonly quejas: readonly Queja[];
   /** Lo que ha escrito el programa al acabar. */
   readonly salida: readonly number[] | null;
 }
@@ -18,13 +18,17 @@ export interface Estado {
   readonly franjas: Readonly<Record<Lenguaje, Franja>>;
 }
 
-export const SIN_ESCRIBIR: Franja = { momento: null, queja: null, salida: null };
+export const SIN_ESCRIBIR: Franja = { momento: null, quejas: [], salida: null };
 
 const ordenDe = (momento: Momento | null): number => (momento === null ? -1 : MOMENTOS.indexOf(momento));
 
+/** Si se ha quedado parado en una queja. A TypeScript solo lo paran las que saltan al ejecutar. */
+export const seHaParado = (lenguaje: Lenguaje, { quejas }: Franja): boolean =>
+  quejas.some(({ momento }) => momento === 'ejecutar' || !REGLAS[lenguaje].seEjecutaIgual);
+
 /** Lo que le toca a una franja, o nulo si se ha parado o ha llegado al final. */
-export const momentoPendiente = ({ momento, queja }: Franja): Momento | null =>
-  queja === null ? (MOMENTOS[ordenDe(momento) + 1] ?? null) : null;
+const momentoPendiente = (lenguaje: Lenguaje, franja: Franja): Momento | null =>
+  seHaParado(lenguaje, franja) ? null : (MOMENTOS[ordenDe(franja.momento) + 1] ?? null);
 
 export interface Turno {
   readonly lenguaje: Lenguaje;
@@ -34,7 +38,7 @@ export interface Turno {
 /** Las que pueden seguir, primero las que van más atrás. Los lenguajes pasan juntos de un momento a otro. */
 export function turnosDe({ franjas }: Estado): readonly Turno[] {
   const turnos = LENGUAJES.flatMap((lenguaje) => {
-    const momento = momentoPendiente(franjas[lenguaje]);
+    const momento = momentoPendiente(lenguaje, franjas[lenguaje]);
     return momento === null ? [] : [{ lenguaje, momento }];
   });
   const primero = Math.min(...turnos.map(({ momento }) => ordenDe(momento)));

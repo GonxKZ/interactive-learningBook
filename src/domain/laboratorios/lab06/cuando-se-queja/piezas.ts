@@ -5,10 +5,19 @@ import type { PiezaViva, RelacionViva } from '../../nucleo/motor.ts';
 import { contar } from '../comun/frases.ts';
 import { funcionDe, llamadaDe } from './codigo.ts';
 import type { LineaDeCodigo } from './codigo.ts';
+import { seHaParado } from './estado.ts';
 import type { Estado, Franja } from './estado.ts';
 import { citar, mensajeDe } from './mensajes.ts';
-import { elTipo, LO_QUE_PIDE, losArgumentos, NOMBRES, restricciones, usadas } from './nombres.ts';
-import { DE_CADA_TIPO, lineasQueSenala } from './reglas.ts';
+import {
+  elTipo,
+  LO_QUE_PIDE,
+  losArgumentos,
+  NOMBRES,
+  quienEjecuta,
+  restricciones,
+  usadas,
+} from './nombres.ts';
+import { DE_CADA_TIPO, lineasQueSenala, REGLAS } from './reglas.ts';
 import type { Momento, Queja } from './reglas.ts';
 import { LENGUAJES, pedidas } from './tipos.ts';
 import type { Lenguaje, Operacion, Peticion } from './tipos.ts';
@@ -73,7 +82,10 @@ function examinarCapacidad({ configuracion: { tipo } }: Estado, operacion: Opera
           'Lo tiene sin declararlo',
           'El método está escrito, pero ningún `impl` ni `implements` dice que sea `Mostrable`.',
         ]
-      : ['No lo tiene', 'Quien lo necesite se quejará, antes o después.'];
+      : [
+          'No lo tiene',
+          'Quien lo necesite se quejará al compilar la función o al usarla. Python, solo si llega a esa línea.',
+        ];
   return {
     id: `tipo/${operacion}`,
     padre: 'tipo',
@@ -97,10 +109,23 @@ const HECHO: Readonly<Record<Momento, string>> = {
   ejecutar: 'Ha llegado al final',
 };
 
-const comoVa = ({ momento, queja }: Franja): string => {
-  if (queja !== null) return PARADO[queja.momento];
-  return momento === null ? 'Sin escribir' : HECHO[momento];
+const comoVa = (lenguaje: Lenguaje, franja: Franja): string => {
+  const { momento, quejas } = franja;
+  const ultima = quejas.at(-1);
+  if (momento === null) return 'Sin escribir';
+  if (ultima === undefined) return HECHO[momento];
+  if (seHaParado(lenguaje, franja)) return PARADO[ultima.momento];
+  return momento === 'ejecutar' ? 'Ha llegado al final, con quejas' : 'Se ha quejado, y sigue';
 };
+
+const OCUPA: Readonly<Record<Queja['momento'], string>> = {
+  compilar: 'Lo que ocupa el error al compilarla',
+  usar: 'Lo que ocupa el error al usarla',
+  ejecutar: 'Lo que ocupa el error al ejecutarla',
+};
+
+const idDeQueja = (lenguaje: Lenguaje, { momento }: Queja): IdPieza =>
+  `franjas/${lenguaje}/queja-al-${momento}`;
 
 /** Lo que gana y lo que paga cada uno por quejarse cuando se queja. */
 const TRATO: Readonly<Record<Lenguaje, string>> = {
@@ -110,7 +135,7 @@ const TRATO: Readonly<Record<Lenguaje, string>> = {
   rust: 'Gana que, si la función compila, sirve para cualquier tipo que cumpla lo pedido. Paga que hay que pedirlo todo, y que cada tipo tiene que decir con un `impl` que lo cumple.',
   java: 'Gana que, si la función compila, sirve para cualquier tipo que cumpla lo pedido. Paga que hay que pedirlo todo, y que el `implements` va escrito en la propia clase.',
   typescript:
-    'Gana que se entera antes de que nadie la use y que al tipo le basta con tener los métodos. Paga que la comprobación se acaba al compilar: Node quita los tipos y ejecuta lo que queda.',
+    'Gana que se entera antes de que nadie la use y que al tipo le basta con tener los métodos. Paga que la comprobación se acaba al compilar: Node quita los tipos y ejecuta lo que queda, aunque `tsc` se haya quejado.',
   python:
     'Gana que no hay nada que pedir ni que declarar. Paga que solo se entera si la línea llega a ejecutarse.',
 };
@@ -119,7 +144,7 @@ const hayLlamada = ({ momento }: Franja): boolean => momento === 'usar' || momen
 
 function examinarFranja({ configuracion, franjas }: Estado, lenguaje: Lenguaje): PiezaViva {
   const franja = franjas[lenguaje];
-  const { momento, queja, salida } = franja;
+  const { momento, quejas, salida } = franja;
   const id: IdPieza = `franjas/${lenguaje}`;
   const pedido = pedidas(configuracion.pide);
   const sabePedir = NOMBRES[lenguaje].restriccion.mostrar !== '';
@@ -127,33 +152,41 @@ function examinarFranja({ configuracion, franjas }: Estado, lenguaje: Lenguaje):
     id,
     padre: 'franjas',
     nombre: NOMBRES[lenguaje].lenguaje,
-    valor: comoVa(franja),
+    valor: comoVa(lenguaje, franja),
     explicacion: TRATO[lenguaje],
     cifras: [
       cuenta('Lo que pide a `T`', sabePedir && pedido.length > 0 ? restricciones(lenguaje, pedido) : 'Nada'),
       ...(salida === null ? [] : [medida('Escribe', salida.join(' y '))]),
-      ...(queja === null
-        ? []
-        : [
-            medida(
-              'Lo que ocupa el error',
-              contar(mensajeDe(lenguaje, configuracion, queja).largo, 'línea', 'líneas'),
-            ),
-          ]),
+      ...quejas.map((queja) =>
+        medida(
+          OCUPA[queja.momento],
+          contar(mensajeDe(lenguaje, configuracion, queja).largo, 'línea', 'líneas'),
+        ),
+      ),
     ],
     partes: [
       ...(momento === null
         ? []
         : funcionDe(lenguaje, configuracion.pide).map((_, cual): IdPieza => `${id}/linea-${cual + 1}`)),
       ...(hayLlamada(franja) ? [`${id}/llamada` as const] : []),
-      ...(queja === null ? [] : [`${id}/queja` as const]),
+      ...quejas.map((queja) => idDeQueja(lenguaje, queja)),
     ],
     relaciones: [],
   };
 }
 
+const enCpp = (lenguaje: Lenguaje): boolean => lenguaje === 'cpp' || lenguaje === 'conceptos';
+
+/** En los otros cuatro lenguajes, devolver algo no le pide nada a su tipo. */
+const DEVOLVER =
+  'Para devolver un `T` hay que poder moverlo o copiarlo. Eso no está pedido, y a ningún tipo de la mesa le falta.';
+
 function explicarLinea(lenguaje: Lenguaje, pide: Peticion, { usa, texto }: LineaDeCodigo): string {
-  if (usa !== null) return `Necesita que \`T\` tenga ${usadas(lenguaje, [usa])}.`;
+  const necesita = [
+    ...(usa === null ? [] : [`Necesita que \`T\` tenga ${usadas(lenguaje, [usa])}.`]),
+    ...(enCpp(lenguaje) && texto.includes('return') ? [DEVOLVER] : []),
+  ];
+  if (necesita.length > 0) return necesita.join(' ');
   // La restricción va en la misma línea que presenta a `T`. Dos de los seis no la escriben.
   const [primera] = pedidas(pide);
   const escrita = primera === undefined ? '' : NOMBRES[lenguaje].restriccion[primera].replaceAll('`', '');
@@ -197,9 +230,20 @@ function examinarLlamada({ configuracion, franjas }: Estado, lenguaje: Lenguaje)
   };
 }
 
-function examinarQueja({ configuracion, franjas }: Estado, lenguaje: Lenguaje): PiezaViva | null {
-  const { queja } = franjas[lenguaje];
-  if (queja === null) return null;
+/** Quien habla. GCC compila dos de las seis, y ahí se dice cuál. */
+function quienSeQueja(lenguaje: Lenguaje, { momento }: Queja): string {
+  const { compilador, lenguaje: nombre } = NOMBRES[lenguaje];
+  if (momento === 'ejecutar') return quienEjecuta(lenguaje);
+  return enCpp(lenguaje) ? nombre : compilador;
+}
+
+function examinarQueja(
+  { configuracion, franjas }: Estado,
+  lenguaje: Lenguaje,
+  id: IdPieza,
+): PiezaViva | null {
+  const queja = franjas[lenguaje].quejas.find((una) => idDeQueja(lenguaje, una) === id);
+  if (queja === undefined) return null;
   const mensaje = mensajeDe(lenguaje, configuracion, queja);
   const senaladas = lineasQueSenala(lenguaje, configuracion.pide, queja);
   const senala = (hacia: IdPieza): RelacionViva => ({
@@ -207,15 +251,17 @@ function examinarQueja({ configuracion, franjas }: Estado, lenguaje: Lenguaje): 
     hacia,
     explicacion: 'Señala esta línea.',
   });
+  const senalado =
+    queja.donde === 'llamada'
+      ? 'Señala a quien usa la función, que es quien puede arreglarlo.'
+      : 'Señala dentro de la función.';
+  const sigue = REGLAS[lenguaje].seEjecutaIgual && queja.momento !== 'ejecutar';
   return {
-    id: `franjas/${lenguaje}/queja`,
+    id,
     padre: `franjas/${lenguaje}`,
-    nombre: `La queja de ${NOMBRES[lenguaje].compilador === 'GCC' ? NOMBRES[lenguaje].lenguaje : NOMBRES[lenguaje].compilador}`,
+    nombre: `La queja de ${quienSeQueja(lenguaje, queja)}`,
     valor: citar(mensaje),
-    explicacion:
-      queja.donde === 'llamada'
-        ? 'Señala a quien usa la función, que es quien puede arreglarlo.'
-        : 'Señala dentro de la función.',
+    explicacion: sigue ? `${senalado} El programa se puede ejecutar igual.` : senalado,
     cifras: [
       medida('Todo lo que escribe', contar(mensaje.largo, 'línea', 'líneas')),
       cuenta('Lo que falta', usadas(lenguaje, queja.falta)),
@@ -229,14 +275,14 @@ function examinarQueja({ configuracion, franjas }: Estado, lenguaje: Lenguaje): 
 }
 
 function examinarFranjas({ franjas }: Estado): PiezaViva {
-  const paradas = LENGUAJES.filter((lenguaje) => franjas[lenguaje].queja !== null).length;
+  const quejas = LENGUAJES.flatMap((lenguaje) => franjas[lenguaje].quejas).length;
   return {
     id: 'franjas',
     padre: null,
     nombre: 'Los seis lenguajes',
-    valor: paradas === 0 ? 'Nadie se ha quejado' : contar(paradas, 'queja', 'quejas'),
+    valor: quejas === 0 ? 'Nadie se ha quejado' : contar(quejas, 'queja', 'quejas'),
     explicacion:
-      'La misma función y el mismo uso. Cada tira pasa por los cuatro momentos y se corta donde se queja.',
+      'La misma función y el mismo uso. Cada tira pasa por los cuatro momentos y se corta donde se queja. La de TypeScript sigue: `tsc` avisa, y el programa se ejecuta igual.',
     partes: LENGUAJES.map((lenguaje): IdPieza => `franjas/${lenguaje}`),
     relaciones: [],
   };
@@ -244,9 +290,10 @@ function examinarFranjas({ franjas }: Estado): PiezaViva {
 
 function examinarDeFranja(estado: Estado, lenguaje: Lenguaje, parte: string): PiezaViva | null {
   if (parte === 'llamada') return examinarLlamada(estado, lenguaje);
-  if (parte === 'queja') return examinarQueja(estado, lenguaje);
   const [, numero] = /^linea-([1-9]\d*)$/u.exec(parte) ?? [];
-  return numero === undefined ? null : examinarLinea(estado, lenguaje, Number(numero) - 1);
+  return numero === undefined
+    ? examinarQueja(estado, lenguaje, `franjas/${lenguaje}/${parte}`)
+    : examinarLinea(estado, lenguaje, Number(numero) - 1);
 }
 
 export function examinar(estado: Estado, id: IdPieza): PiezaViva | null {

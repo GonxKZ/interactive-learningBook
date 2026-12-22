@@ -43,10 +43,10 @@ describe('se llegue como se llegue', () => {
     },
   );
 
-  test.prop([configuracion])('pedir más no hace que nadie se queje más tarde', (partida) => {
+  test.prop([configuracion])('pedir más no cambia cuándo se quejan los conceptos', (partida) => {
     const orden = ['compilar', 'usar', 'ejecutar'];
     const cuando = (una: Configuracion['pide']) =>
-      terminar({ ...partida, pide: una }).franjas.conceptos.queja?.momento ?? 'nunca';
+      terminar({ ...partida, pide: una }).franjas.conceptos.quejas[0]?.momento ?? 'nunca';
     const [antes, ahora] = [cuando(partida.pide), cuando('las-dos')].map((uno) => orden.indexOf(uno));
     expect(ahora).toBe(antes);
   });

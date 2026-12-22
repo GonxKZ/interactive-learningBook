@@ -27,13 +27,14 @@ describe('las escenas', () => {
     expect(opcion).toBe('Tres');
     expect(porque).toContain('Avisan Rust, Java y TypeScript:');
     expect(porque).toContain('C++ sin restricciones y C++ con conceptos se quejan al usarla');
-    expect(porque).toContain('Python llega al final');
+    expect(porque).toContain('TypeScript y Python llegan al final y escriben un 9');
   });
 
-  it('empatar solo le cambia algo a Python', () => {
+  it('empatar les cambia algo a los dos que se ejecutan', () => {
     const { opcion, porque } = respuesta('solo-si-empatan');
-    expect(opcion).toBe('Solo a Python');
+    expect(opcion).toBe('A Python y a TypeScript');
     expect(porque).toContain("AttributeError: 'Carta' object has no attribute 'mostrar'");
+    expect(porque).toContain('«TypeError: a.mostrar is not a function»');
   });
 
   it('si se pide todo, señalan la línea que la usa', () => {

@@ -17,15 +17,16 @@ function seguir(configuracion: Configuracion, acciones: readonly Accion[]) {
 
 const momentos = (cuantos: number): readonly Accion[] => Array.from({ length: cuantos }, () => MOMENTO);
 
-/** Cuándo se ha parado cada uno, o lo que ha escrito. */
+/** De qué se ha quejado cada uno y lo que ha escrito. Si nada de eso, por dónde va. */
 const comoAcaban = ({ franjas }: Estado): Readonly<Record<string, string>> =>
   Object.fromEntries(
     LENGUAJES.map((lenguaje) => {
-      const { queja, salida, momento } = franjas[lenguaje];
-      return [
-        lenguaje,
-        queja === null ? (salida?.join(' ') ?? String(momento)) : `${queja.momento}: ${queja.donde}`,
+      const { quejas, salida, momento } = franjas[lenguaje];
+      const cuenta = [
+        ...quejas.map((queja) => `${queja.momento}: ${queja.donde}`),
+        ...(salida === null ? [] : [salida.join(' ')]),
       ];
+      return [lenguaje, cuenta.length === 0 ? String(momento) : cuenta.join(', ')];
     }),
   );
 
@@ -33,16 +34,20 @@ const acaba = (configuracion: Configuracion) => comoAcaban(seguir(configuracion,
 
 describe('en qué momento se queja cada uno', () => {
   it('sin pedir lo que se usa, tres al compilarla, C++ al usarla y Python solo si empatan', () => {
+    // Al ejecutarla, TypeScript hace lo mismo que Python.
     const carta: Configuracion = { pide: 'comparar', tipo: 'carta', empatan: false };
     const hasta = {
       cpp: 'usar: funcion',
       conceptos: 'usar: funcion',
       rust: 'compilar: funcion',
       java: 'compilar: funcion',
-      typescript: 'compilar: funcion',
     };
-    expect(acaba(carta)).toEqual({ ...hasta, python: '9' });
-    expect(acaba({ ...carta, empatan: true })).toEqual({ ...hasta, python: 'ejecutar: funcion' });
+    expect(acaba(carta)).toEqual({ ...hasta, typescript: 'compilar: funcion, 9', python: '9' });
+    expect(acaba({ ...carta, empatan: true })).toEqual({
+      ...hasta,
+      typescript: 'compilar: funcion, ejecutar: funcion',
+      python: 'ejecutar: funcion',
+    });
   });
 
   it('pidiéndolo todo, los que pueden pedir señalan la llamada', () => {
@@ -51,9 +56,19 @@ describe('en qué momento se queja cada uno', () => {
       conceptos: 'usar: llamada',
       rust: 'usar: llamada',
       java: 'usar: llamada',
-      typescript: 'usar: llamada',
+      typescript: 'usar: llamada, 9',
       python: '9',
     });
+  });
+
+  it('TypeScript puede quejarse tres veces: de la función, de la llamada y al ejecutarla', () => {
+    expect(acaba({ pide: 'comparar', tipo: 'punto', empatan: false })['typescript']).toBe(
+      'compilar: funcion, usar: llamada, ejecutar: funcion',
+    );
+    // Y quejarse de un programa que funciona.
+    expect(acaba({ pide: 'nada', tipo: 'moneda', empatan: true })['typescript']).toBe(
+      'compilar: funcion, 7 7',
+    );
   });
 
   it('a Rust y a Java no les basta con que el tipo lo tenga', () => {
@@ -92,12 +107,17 @@ describe('el orden', () => {
     });
   });
 
-  it('quien se ha quejado no vuelve a tener turno', () => {
+  it('quien se ha quejado no vuelve a tener turno, salvo TypeScript', () => {
     const configuracion: Configuracion = { pide: 'nada', tipo: 'carta', empatan: false };
-    const { estado, sucesos } = seguir(configuracion, [...momentos(2), PASO, PASO, PASO]);
-    expect(sucesos).toMatchObject([{ lenguaje: 'python', tipo: 'usa' }]);
+    const turnos = [3, 4].map((pasos) =>
+      seguir(configuracion, [...momentos(2), ...Array.from({ length: pasos }, () => PASO)]),
+    );
+    expect(turnos.map(({ sucesos }) => sucesos)).toMatchObject([
+      [{ lenguaje: 'typescript', tipo: 'usa', yaSeQuejo: true }],
+      [{ lenguaje: 'python', tipo: 'usa', yaSeQuejo: false }],
+    ]);
+    expect(turnos.map(({ estado }) => motor.siguiente(estado))).toEqual([PASO, PASO]);
     expect(seguir(configuracion, momentos(4)).estado.franjas.python.salida).toEqual([9]);
-    expect(motor.siguiente(estado)).toEqual(PASO);
     expect(motor.siguiente(seguir(configuracion, momentos(4)).estado)).toBeNull();
   });
 
@@ -123,8 +143,10 @@ describe('lo que cambia el lector', () => {
     expect(estado).toEqual(motor.iniciar({ ...partida, pide: 'las-dos' }));
   });
 
-  it('usarla con otra cosa no arregla a quien no aceptó la función', () => {
+  it('usarla con otra cosa borra lo que se dijo de la llamada, y no lo que se dijo de la función', () => {
     const cambiar: Accion = { tipo: 'usar', con: 'moneda', empatan: true };
+    const punto = seguir({ ...partida, tipo: 'punto' }, [...momentos(4), cambiar]).estado;
+    expect(comoAcaban(punto)).toMatchObject({ python: 'compilar', typescript: 'compilar: funcion' });
     const { estado } = seguir(partida, [...momentos(4), cambiar]);
     expect(comoAcaban(estado)).toEqual({
       cpp: 'compilar',
@@ -137,6 +159,7 @@ describe('lo que cambia el lector', () => {
     expect(comoAcaban(seguir(partida, [...momentos(4), cambiar, ...momentos(2)]).estado)).toMatchObject({
       cpp: '7 7',
       conceptos: '7 7',
+      typescript: 'compilar: funcion, 7 7',
       python: '7 7',
     });
   });
@@ -169,15 +192,19 @@ describe('lo que se rompe si el estado no es de fiar', () => {
   const rotas = (estado: Estado): readonly number[] =>
     motor.invariantes.flatMap(({ seCumple }, cual) => (seCumple(estado) ? [] : [cual]));
   const DENTRO = { momento: 'usar', donde: 'funcion', falta: ['mostrar'] } as const;
+  const AL_EJECUTAR = { quejas: [{ ...DENTRO, momento: 'ejecutar' }], salida: null } as const;
 
   it('nada, si nadie lo toca', () => {
     expect(rotas(final)).toEqual([]);
   });
 
   it.each([
-    ['un Rust que señala dentro después de aceptarla', estropear('rust', { queja: DENTRO }), [0, 3]],
-    ['un concepto completo que señala dentro', estropear('conceptos', { queja: DENTRO }), [3]],
-    ['uno que se queja y escribe', estropear('java', { salida: [9] }), [1]],
+    ['un Rust que señala dentro después de aceptarla', estropear('rust', { quejas: [DENTRO] }), [0, 3]],
+    ['un TypeScript que falla sin haber avisado', estropear('typescript', AL_EJECUTAR), [0]],
+    ['un concepto completo que señala dentro', estropear('conceptos', { quejas: [DENTRO] }), [3]],
+    ['un Java que se queja y sigue', estropear('java', { momento: 'ejecutar', salida: [9] }), [1]],
+    ['uno que se para y escribe', estropear('java', { salida: [9] }), [2]],
+    ['uno que falla y escribe', estropear('python', { ...AL_EJECUTAR, salida: [9] }), [2]],
     ['uno que escribe otra cosa', estropear('python', { salida: [7] }), [2]],
     ['uno que acaba sin escribir', estropear('python', { salida: null }), [2]],
   ])('%s', (_, estado, cuales) => {

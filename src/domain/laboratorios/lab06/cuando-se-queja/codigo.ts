@@ -47,9 +47,9 @@ struct Punto {
 
 const conceptos = `
 template <typename T>
-concept Comparable = requires(const T a, const T b) { { a > b } -> std::convertible_to<bool>; };
+concept Comparable = requires(T a, T b) { { a > b } -> std::convertible_to<bool>; };
 template <typename T>
-concept Mostrable = requires(const T a) { a.mostrar(); };
+concept Mostrable = requires(T a) { a.mostrar(); };
 `;
 
 const cpp: Version = {

@@ -17,15 +17,25 @@ interface Reglas {
   readonly alUsarla: 'tenerlo' | 'declararlo' | 'nada';
   /** Si al usarla se compila el cuerpo otra vez, ya con el tipo puesto. */
   readonly compilaLaCopia: boolean;
+  /** Si el programa se puede ejecutar aunque el compilador lo haya rechazado. */
+  readonly seEjecutaIgual: boolean;
 }
 
+const PLANTILLA = { alCompilarla: 'deja-lo-de-t', compilaLaCopia: true, seEjecutaIgual: false } as const;
+const COMPROBADA = { alCompilarla: 'la-compara-con-lo-pedido', compilaLaCopia: false } as const;
+
 export const REGLAS: Readonly<Record<Lenguaje, Reglas>> = {
-  cpp: { alCompilarla: 'deja-lo-de-t', alUsarla: 'nada', compilaLaCopia: true },
-  conceptos: { alCompilarla: 'deja-lo-de-t', alUsarla: 'tenerlo', compilaLaCopia: true },
-  rust: { alCompilarla: 'la-compara-con-lo-pedido', alUsarla: 'declararlo', compilaLaCopia: false },
-  java: { alCompilarla: 'la-compara-con-lo-pedido', alUsarla: 'declararlo', compilaLaCopia: false },
-  typescript: { alCompilarla: 'la-compara-con-lo-pedido', alUsarla: 'tenerlo', compilaLaCopia: false },
-  python: { alCompilarla: 'solo-la-sintaxis', alUsarla: 'nada', compilaLaCopia: false },
+  cpp: { ...PLANTILLA, alUsarla: 'nada' },
+  conceptos: { ...PLANTILLA, alUsarla: 'tenerlo' },
+  rust: { ...COMPROBADA, alUsarla: 'declararlo', seEjecutaIgual: false },
+  java: { ...COMPROBADA, alUsarla: 'declararlo', seEjecutaIgual: false },
+  typescript: { ...COMPROBADA, alUsarla: 'tenerlo', seEjecutaIgual: true },
+  python: {
+    alCompilarla: 'solo-la-sintaxis',
+    alUsarla: 'nada',
+    compilaLaCopia: false,
+    seEjecutaIgual: false,
+  },
 };
 
 /** Lo que tiene cada tipo y lo que además ha declarado que tiene. */
@@ -84,7 +94,7 @@ function alEjecutar({ tipo, empatan }: Configuracion): Queja | null {
   return falta === undefined ? null : { momento: 'ejecutar', donde: 'funcion', falta: [falta] };
 }
 
-/** Si un lenguaje se queja en ese momento, dado que hasta entonces no se había quejado. */
+/** Si un lenguaje se queja en ese momento, dado que ha llegado hasta él. */
 export function quejaDe(lenguaje: Lenguaje, momento: Momento, configuracion: Configuracion): Queja | null {
   switch (momento) {
     case 'escribir':
@@ -96,15 +106,6 @@ export function quejaDe(lenguaje: Lenguaje, momento: Momento, configuracion: Con
     case 'ejecutar':
       return alEjecutar(configuracion);
   }
-}
-
-/** La primera queja de un lenguaje, si llega a tener alguna. */
-export function primeraQueja(lenguaje: Lenguaje, configuracion: Configuracion): Queja | null {
-  for (const momento of MOMENTOS) {
-    const queja = quejaDe(lenguaje, momento, configuracion);
-    if (queja !== null) return queja;
-  }
-  return null;
 }
 
 /** Las líneas de la función que señala una queja, contadas desde cero. Vacía si señala la llamada. */

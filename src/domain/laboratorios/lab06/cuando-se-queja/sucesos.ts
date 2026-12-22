@@ -1,6 +1,6 @@
 /** Lo que se puede hacer en la mesa y lo que ocurre al hacerlo. */
 import type { IdPieza } from '../../../compartido/identificadores.ts';
-import type { Momento, Queja } from './reglas.ts';
+import type { Queja } from './reglas.ts';
 import type { Configuracion, Lenguaje, NombreDeTipo, Peticion } from './tipos.ts';
 
 export type Accion =
@@ -16,6 +16,8 @@ export type Accion =
 interface EnUnaFranja {
   readonly lenguaje: Lenguaje;
   readonly configuracion: Configuracion;
+  /** Si ya se había quejado antes y ha seguido adelante. */
+  readonly yaSeQuejo: boolean;
   readonly piezas: readonly IdPieza[];
 }
 
@@ -33,5 +35,3 @@ export type Suceso =
     }
   | { readonly tipo: 'igual' }
   | { readonly tipo: 'acabado' };
-
-export type DeUnMomento = Exclude<Momento, 'escribir'>;

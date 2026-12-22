@@ -1,6 +1,7 @@
 /**
  * Una función genérica que usa algo que quizá no ha pedido, escrita en seis lenguajes. Cada uno pasa por
- * cuatro momentos, escribirla, compilarla, usarla con un tipo y ejecutarla, y se para donde se queja.
+ * cuatro momentos, escribirla, compilarla, usarla con un tipo y ejecutarla, y se para donde se queja. TypeScript
+ * es el único que se queja y sigue, porque su programa se puede ejecutar aunque `tsc` lo haya rechazado.
  */
 import type { IdPieza } from '../../../compartido/identificadores.ts';
 import { haCambiado } from '../../nucleo/motor.ts';
@@ -10,7 +11,8 @@ import { conFranja, SIN_ESCRIBIR, todas, turnosDe } from './estado.ts';
 import type { Estado, Franja, Turno } from './estado.ts';
 import { narrar } from './narrar.ts';
 import { examinar, piezas } from './piezas.ts';
-import { quejaDe, REGLAS, salidaDe, sinPedir } from './reglas.ts';
+import { MOMENTOS, quejaDe, REGLAS, salidaDe, sinPedir } from './reglas.ts';
+import type { Queja } from './reglas.ts';
 import type { Accion, Suceso } from './sucesos.ts';
 import { LENGUAJES } from './tipos.ts';
 import type { Configuracion, Lenguaje } from './tipos.ts';
@@ -25,7 +27,10 @@ const iniciar = ({ pide, tipo, empatan }: Configuracion): Estado => ({
 const TODAS: readonly IdPieza[] = [
   'funcion',
   'tipo',
-  ...LENGUAJES.flatMap((lenguaje): IdPieza[] => [`franjas/${lenguaje}`, `franjas/${lenguaje}/queja`]),
+  ...LENGUAJES.flatMap((lenguaje): IdPieza[] => [
+    `franjas/${lenguaje}`,
+    ...MOMENTOS.map((momento): IdPieza => `franjas/${lenguaje}/queja-al-${momento}`),
+  ]),
 ];
 
 /** Las piezas que se ven distintas después del paso. */
@@ -46,8 +51,18 @@ function pasar(estado: Estado, { lenguaje, momento }: Turno): Paso {
   const { configuracion } = estado;
   const queja = quejaDe(lenguaje, momento, configuracion);
   const salida = momento === 'ejecutar' && queja === null ? salidaDe(configuracion) : null;
-  const despues = conFranja(estado, lenguaje, { momento, queja, salida });
-  const base = { lenguaje, configuracion, piezas: lasQueCambian(estado, despues) };
+  const { quejas } = estado.franjas[lenguaje];
+  const despues = conFranja(estado, lenguaje, {
+    momento,
+    quejas: queja === null ? quejas : [...quejas, queja],
+    salida,
+  });
+  const base = {
+    lenguaje,
+    configuracion,
+    yaSeQuejo: quejas.length > 0,
+    piezas: lasQueCambian(estado, despues),
+  };
   if (queja !== null) return { estado: despues, sucesos: [{ ...base, tipo: 'se-queja', queja }] };
   if (salida !== null) return { estado: despues, sucesos: [{ ...base, tipo: 'ejecuta', salida }] };
   return { estado: despues, sucesos: [{ ...base, tipo: momento === 'compilar' ? 'compila' : 'usa' }] };
@@ -76,10 +91,14 @@ function pedir(estado: Estado, pide: Configuracion['pide']): Paso {
   return { estado: despues, sucesos: [{ tipo: 'pide', pide, piezas: lasQueCambian(estado, despues) }] };
 }
 
-/** Vuelve a como estaba al acabar de compilarla. Quien se quejó entonces sigue parado. */
+/** Vuelve a como estaba al acabar de compilarla. Lo que se dijo entonces sigue dicho. */
 const alCompilarla = (franja: Franja): Franja =>
   franja.momento === 'usar' || franja.momento === 'ejecutar'
-    ? { momento: 'compilar', queja: null, salida: null }
+    ? {
+        momento: 'compilar',
+        quejas: franja.quejas.filter(({ momento }) => momento === 'compilar'),
+        salida: null,
+      }
     : franja;
 
 function usar(estado: Estado, { con: tipo, empatan }: Extract<Accion, { tipo: 'usar' }>): Paso {
@@ -110,11 +129,10 @@ function reducir(estado: Estado, accion: Accion): Paso {
   }
 }
 
-const lasQue = (
-  { franjas }: Estado,
-  cumple: (franja: Franja, lenguaje: Lenguaje) => boolean,
-): readonly Franja[] =>
-  LENGUAJES.filter((lenguaje) => cumple(franjas[lenguaje], lenguaje)).map((lenguaje) => franjas[lenguaje]);
+const enTodas = ({ franjas }: Estado, cumple: (franja: Franja, lenguaje: Lenguaje) => boolean): boolean =>
+  LENGUAJES.every((lenguaje) => cumple(franjas[lenguaje], lenguaje));
+
+const alEjecutar = ({ momento }: Queja): boolean => momento === 'ejecutar';
 
 export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
   id: 'lab06/cuando-se-queja',
@@ -127,36 +145,44 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
   examinar,
   invariantes: [
     {
-      nombre:
-        'si la función se comprueba contra lo que pide y se acepta, después nadie señala dentro de ella',
+      nombre: 'si la función y su uso se comprueban y nadie se queja, al ejecutarla tampoco falla',
       seCumple: (estado) =>
-        lasQue(
+        enTodas(
           estado,
-          ({ momento, queja }, lenguaje) =>
-            REGLAS[lenguaje].alCompilarla === 'la-compara-con-lo-pedido' &&
-            momento !== 'compilar' &&
-            queja?.donde === 'funcion',
-        ).length === 0,
+          ({ quejas: [primera] }, lenguaje) =>
+            REGLAS[lenguaje].alCompilarla !== 'la-compara-con-lo-pedido' ||
+            primera === undefined ||
+            primera.momento === 'compilar' ||
+            (primera.momento === 'usar' && primera.donde === 'llamada'),
+        ),
     },
     {
-      nombre: 'quien se ha quejado no ejecuta nada',
+      nombre: 'solo TypeScript ejecuta un programa del que se ha quejado',
       seCumple: (estado) =>
-        lasQue(estado, ({ queja, salida }) => queja !== null && salida !== null).length === 0,
+        enTodas(
+          estado,
+          ({ momento, quejas }, lenguaje) =>
+            quejas.every((queja) => queja.momento === momento) || REGLAS[lenguaje].seEjecutaIgual,
+        ),
     },
     {
-      nombre: 'los que llegan al final escriben lo mismo',
+      nombre: 'los que llegan al final escriben lo mismo, y los que no llegan no escriben nada',
       seCumple: (estado) =>
-        lasQue(estado, ({ momento, queja }) => momento === 'ejecutar' && queja === null).every(
-          ({ salida }) => salida?.join() === salidaDe(estado.configuracion).join(),
+        enTodas(estado, ({ momento, quejas, salida }) =>
+          momento === 'ejecutar' && !quejas.some(alEjecutar)
+            ? salida?.join() === salidaDe(estado.configuracion).join()
+            : salida === null,
         ),
     },
     {
       nombre: 'quien comprueba lo que se pide señala la llamada y no la función',
       seCumple: (estado) =>
-        lasQue(
+        enTodas(
           estado,
-          ({ queja }, lenguaje) => REGLAS[lenguaje].alUsarla !== 'nada' && queja?.donde === 'funcion',
-        ).length === 0,
+          ({ quejas }, lenguaje) =>
+            REGLAS[lenguaje].alUsarla === 'nada' ||
+            quejas.every((queja) => alEjecutar(queja) || queja.donde === 'llamada'),
+        ),
       exigible: ({ configuracion }) => sinPedir(configuracion.pide).length === 0,
     },
   ],

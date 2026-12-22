@@ -1,11 +1,12 @@
 /**
  * Lo que dice cada compilador, copiado de lo que escribieron GCC 15.2.0, `rustc` 1.98.1, `javac` 21.0.13.1,
- * `tsc` 6.0.3 y Python 3.14.4. El contraste compara cada mensaje con los que hay en
+ * `tsc` 6.0.3, Node 24.21.0 y Python 3.14.4. El contraste compara cada mensaje con los que hay en
  * `pruebas/lab06/cuando-se-queja/medidas.json`.
  */
 import { nombreDeTipo } from './codigo.ts';
 import type { Queja } from './reglas.ts';
-import type { Configuracion, Lenguaje, Operacion } from './tipos.ts';
+import { pedidas } from './tipos.ts';
+import type { Configuracion, Lenguaje, Operacion, Peticion } from './tipos.ts';
 
 export interface Mensaje {
   /** El primer error, sin el archivo ni la línea. Los puntos suspensivos saltan un trozo. */
@@ -15,7 +16,7 @@ export interface Mensaje {
 }
 
 /** El primer error según lo que falte. Comparar va antes, porque está en una línea anterior. */
-type Textos = Readonly<Record<Operacion, (tipo: string) => string>>;
+type Textos = Readonly<Record<Operacion, (tipo: string, pide: Peticion) => string>>;
 /** Lo que ocupa todo, según lo que falte. No están los casos que no se pueden dar. */
 type Largos = Readonly<Partial<Record<Operacion | 'las-dos', number>>>;
 
@@ -66,8 +67,21 @@ const DENTRO: Readonly<Record<Lenguaje, Dice>> = {
   },
 };
 
-const noLeVale = (tipo: string): string =>
-  `error TS2345: Argument of type '${tipo}' is not assignable to parameter of type 'Comparable<${tipo}> & Mostrable'.`;
+/** Lo que se dice al ejecutar, donde no es el mismo programa el que compila y el que ejecuta. */
+const AL_EJECUTAR: Readonly<Partial<Record<Lenguaje, Dice>>> = {
+  typescript: {
+    textos: {
+      comparar: () => 'TypeError: a.comparar is not a function',
+      mostrar: () => 'TypeError: a.mostrar is not a function',
+    },
+    largos: { comparar: 12, mostrar: 12 },
+  },
+};
+
+const noLeVale = (tipo: string, pide: Peticion): string => {
+  const pedido = pedidas(pide).map((una) => (una === 'comparar' ? `Comparable<${tipo}>` : 'Mostrable'));
+  return `error TS2345: Argument of type '${tipo}' is not assignable to parameter of type '${pedido.join(' & ')}'.`;
+};
 const noEncaja = (): string =>
   'error: method mayor in class Caso cannot be applied to given types; … reason: inference variable T has incompatible bounds';
 const sinCandidata = (tipo: string, falla: string): string =>
@@ -90,18 +104,27 @@ const EN_LA_LLAMADA: Readonly<Partial<Record<Lenguaje, Dice>>> = {
     largos: { mostrar: 25, 'las-dos': 43 },
   },
   java: { textos: { comparar: noEncaja, mostrar: noEncaja }, largos: { mostrar: 11, 'las-dos': 11 } },
-  typescript: { textos: { comparar: noLeVale, mostrar: noLeVale }, largos: { mostrar: 3, 'las-dos': 3 } },
+  typescript: {
+    textos: { comparar: noLeVale, mostrar: noLeVale },
+    largos: { comparar: 3, mostrar: 3, 'las-dos': 3 },
+  },
 };
 
 /** El mensaje entre comillas. Los corchetes se escapan, porque en los textos del libro abren un enlace. */
 export const citar = ({ texto }: Mensaje): string =>
   `«${texto.replace(/\.$/u, '').replaceAll(/[[\]]/gu, '\\$&')}»`;
 
-export function mensajeDe(lenguaje: Lenguaje, { tipo }: Configuracion, { donde, falta }: Queja): Mensaje {
-  const { textos, largos } = (donde === 'llamada' ? EN_LA_LLAMADA[lenguaje] : undefined) ?? DENTRO[lenguaje];
+const loQueDice = (lenguaje: Lenguaje, { momento, donde }: Queja): Dice => {
+  const aparte = momento === 'ejecutar' ? AL_EJECUTAR : donde === 'llamada' ? EN_LA_LLAMADA : {};
+  return aparte[lenguaje] ?? DENTRO[lenguaje];
+};
+
+export function mensajeDe(lenguaje: Lenguaje, { tipo, pide }: Configuracion, queja: Queja): Mensaje {
+  const { textos, largos } = loQueDice(lenguaje, queja);
+  const { falta } = queja;
   const [primera] = falta;
   return {
-    texto: textos[primera](nombreDeTipo(tipo)),
+    texto: textos[primera](nombreDeTipo(tipo), pide),
     largo: largos[falta.length === 1 ? primera : 'las-dos'] ?? 0,
   };
 }

@@ -4,7 +4,7 @@ import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { rango } from '../comun/numeros.ts';
-import { cifrasDeAcceso } from '../comun/piezas.ts';
+import { cifrasDeAcceso, ultimosTocados } from '../comun/piezas.ts';
 import type { Tramo } from '../comun/piezas.ts';
 import type { Anatomia } from '../comun/taller.ts';
 import { cuantas, decimal, hex } from '../comun/texto.ts';
@@ -31,9 +31,9 @@ import type { EstadoDelArbol, Forma, NodoB, NodoRojinegro, Operacion } from './m
 import { piezaDeClave, piezaDeNodo } from './relato.ts';
 import type { Estado } from './tipos.ts';
 
-/** Con más nodos que estos, solo se enseñan la raíz y los que toca la operación. */
+/** Con más nodos que estos, solo se enseñan la raíz y los últimos que ha tocado la operación, hasta tantos. */
 export const NODOS_A_LA_VISTA = 40;
-/** Con más casillas que estas, solo se enseñan las que toca la operación. */
+/** Con más casillas que estas, solo se enseñan las últimas que ha tocado la operación, hasta tantas. */
 export const CASILLAS_A_LA_VISTA = 64;
 
 type Nodo = { readonly piso: number } & (
@@ -102,17 +102,19 @@ function nodosVisibles(estado: Estado): ReadonlySet<number> {
   const guardados = VISTAS.get(estado);
   if (guardados !== undefined) return guardados;
   const { datos, medida } = estado;
-  const todos = [...planoDe(datos).nodos.keys()];
+  const { nodos } = planoDe(datos);
   const bytes = bytesDeNodo(datos.forma);
-  const tocados = new Set(medida.traza.map(({ direccion }) => Math.floor(direccion / 8)));
+  /** El nodo en el que cae una dirección, o `null` si es de uno que ya no está. */
+  const nodoDe = (direccion: number): number | null => {
+    for (let nodo = direccion - (direccion % 8); nodo > direccion - bytes; nodo -= 8)
+      if (nodos.has(nodo)) return nodo;
+    return null;
+  };
+  const tocados = ultimosTocados(medida.traza, NODOS_A_LA_VISTA, nodoDe);
   const visibles = new Set(
-    todos.length <= NODOS_A_LA_VISTA
-      ? todos
-      : todos.filter(
-          (nodo) =>
-            nodo === datos.cabecera.raiz ||
-            rango(0, bytes / 8).some((palabra) => tocados.has(nodo / 8 + palabra)),
-        ),
+    [...nodos.keys()].filter(
+      (nodo) => nodos.size <= NODOS_A_LA_VISTA || nodo === datos.cabecera.raiz || tocados.has(nodo),
+    ),
   );
   VISTAS.set(estado, visibles);
   return visibles;
@@ -129,7 +131,11 @@ function casillasVisibles({ datos, medida }: Estado): readonly number[] {
   if (forma.estrategia !== 'ordenado' || cabecera.raiz === NADA) return [];
   const todas = rango(0, cabecera.capacidad);
   if (cabecera.capacidad <= CASILLAS_A_LA_VISTA) return todas;
-  const tocadas = new Set(medida.traza.map(({ direccion }) => (direccion - cabecera.raiz) / CLAVE));
+  const casillaDe = (direccion: number): number | null => {
+    const orden = (direccion - cabecera.raiz) / CLAVE;
+    return orden >= 0 && orden < cabecera.capacidad ? orden : null;
+  };
+  const tocadas = ultimosTocados(medida.traza, CASILLAS_A_LA_VISTA, casillaDe);
   return todas.filter((orden) => tocadas.has(orden));
 }
 

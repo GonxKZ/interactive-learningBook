@@ -1,0 +1,74 @@
+{
+  "id": "leer-un-programa/guarda",
+  "huella": "7e78bc4f74aa4ec74c2ec7c8246d11fcade862d53eea6c7e0731f01de83881fd",
+  "huellas": {
+    "manifiesto": "b0ae38ed4cd54c5b338a269ee14acef7d58a20ccc8b5b54a46d6c4d054e22b19",
+    "archivos": [
+      {
+        "nombre": "en-orden.c",
+        "huella": "2a1e3972238c8780de93dac1f5bbd36c44fdec92a5a938cdfec0dee552659fbc"
+      },
+      {
+        "nombre": "al-reves.c",
+        "huella": "34d6e7441c3e1f483fe269f7ad5e6833e7d1f8f9c4c507b6603b151fbac13acf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T04:07:40.257Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc-sin-optimizar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 al-reves.c -o al-reves && ./al-reves",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la casilla 5 da el indice 4\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc-optimizado",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 al-reves.c -o al-reves && ./al-reves",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la casilla 5 da el indice 4\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-sin-optimizar",
+      "orden": "clang -std=c23 -Wall -Wextra -O0 al-reves.c -o al-reves && ./al-reves",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la casilla 5 da el indice 4\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-optimizado",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 al-reves.c -o al-reves && ./al-reves",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la casilla 5 da el indice 4\n",
+      "errores": ""
+    },
+    {
+      "id": "en-orden-con-detector",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 -g -fsanitize=address en-orden.c -o en-orden && ./en-orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la casilla 5 da el indice 4\n",
+      "errores": ""
+    },
+    {
+      "id": "al-reves-con-detector",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 -g -fsanitize=address al-reves.c -o al-reves && ./al-reves",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "=================================================================\n==‹pid›==ERROR: AddressSanitizer: stack-buffer-overflow on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x10›\nREAD of size 4 at ‹A› thread T0\n    #0 ‹B-0x1› in buscar al-reves.c:11\n    #1 ‹B+0x2b0› in main al-reves.c:19\n    #2 ‹D› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #3 ‹D+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #4 ‹B-0x134› in _start (al-reves+0x1184) (BuildId: 29b113f340a3b46fa3dd6f5d883c206f4b1ed024)\n\nAddress ‹A› is located in stack of thread T0 at offset 64 in frame\n    #0 ‹B+0x23› in main al-reves.c:17\n\n  This frame has 1 object(s):\n    [32, 64) 'caja' (line 18) <== Memory access at offset 64 overflows this variable\nHINT: this may be a false positive if your program uses some custom stack unwind mechanism, swapcontext or vfork\n      (longjmp and C++ exceptions *are* supported)\nSUMMARY: AddressSanitizer: stack-buffer-overflow al-reves.c:11 in buscar\nShadow bytes around the buggy address:\n  ‹A-0x2c0›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x240›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x1c0›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x140›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0xc0›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n=>‹A-0x40›: f1 f1 f1 f1 00 00 00 00[f3]f3 f3 f3 f3 f3 f3 f3\n  ‹A+0x40›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A+0xc0›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A+0x140›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A+0x1c0›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A+0x240›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==‹pid›==ABORTING\n"
+    }
+  ]
+}

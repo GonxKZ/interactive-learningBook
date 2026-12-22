@@ -1,0 +1,29 @@
+{
+  "id": "leer-un-programa/solo-lectura",
+  "huella": "6c9e76d0489d426ffff0554e779d36d7eb59ed08a1c937a05e2044d13ffab96f",
+  "huellas": {
+    "manifiesto": "0e904398dfa9ee26160852198190c6e846fff81d5d242e905cfdef7793e0708e",
+    "archivos": [
+      {
+        "nombre": "solo-lectura.c",
+        "huella": "ebe91e9b8be5b5a119f8580e417fd5c5fa95c4f87e0e1995186dfb290a0cde03"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T04:07:43.161Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 solo-lectura.c -o solo-lectura",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "solo-lectura.c: In function ‘main’:\nsolo-lectura.c:6:9: error: assignment of read-only variable ‘pasos’\n    6 |   pasos = 11;\n      |         ^\n"
+    }
+  ]
+}

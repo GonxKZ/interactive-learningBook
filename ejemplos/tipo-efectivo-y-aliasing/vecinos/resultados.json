@@ -1,0 +1,37 @@
+{
+  "id": "tipo-efectivo-y-aliasing/vecinos",
+  "huella": "5dbcf64ee1e73a7ed8849f2c2337b5a669ddda785b83f4ce8f9b8916d22633db",
+  "huellas": {
+    "manifiesto": "de3908c4800695aeb05c7ed326210608e8bdbbe08eb52227484eadfa8e0239bf",
+    "archivos": [
+      {
+        "nombre": "vecinos.c",
+        "huella": "38cf734cf850d4eaf828d90df859bdf1280bfabb60377214637dbf402ae6cf52"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:47:13.250Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc-o2",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra vecinos.c -o vecinos && ./vecinos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "11 2\n",
+      "errores": "vecinos.c: In function ‘main’:\nvecinos.c:10:9: warning: array subscript 1 is outside array bounds of ‘int[1]’ [-Warray-bounds=]\n   10 |         *p = 11;\n      |         ^~\nvecinos.c:4:12: note: at offset 4 into object ‘x’ of size 4\n    4 | int y = 2, x = 1;\n      |            ^\n"
+    },
+    {
+      "id": "sin-regla",
+      "orden": "gcc -std=c23 -O2 -fno-strict-aliasing vecinos.c -o vecinos && ./vecinos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "11 2\n",
+      "errores": ""
+    }
+  ]
+}

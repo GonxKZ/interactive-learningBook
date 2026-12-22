@@ -96,6 +96,9 @@ export function montarRodaje(escenario: HTMLElement, plancha: HTMLElement): Roda
   };
   medir();
   const escena = motor.montar(figura, cuadroEn(0).montaje, { margen: 'ventana' });
+  // Mientras se ve la película la página no se mueve, y su sombra la tapa ella misma.
+  escena.fija = true;
+  escena.fijar({ sombra: 0 });
 
   /** Cuánto tapa la página, de 0 a 1. De la página no sale: el canto, las tapas y las uñas se ven siempre. */
   const cubrir = (cuanto: number): void => {

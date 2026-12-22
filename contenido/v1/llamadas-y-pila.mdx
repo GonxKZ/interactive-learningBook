@@ -19,7 +19,7 @@ No termina. Estas son solo las seis primeras líneas. El ensamblador y C se han 
   </Respuesta>
 </Predice>
 
-El compilador guardó la `i` del bucle en `rbx`, y lo hizo confiando en que una función devolvería ese registro como lo encontró. `grosera` no lo sabía. Las dos están bien escritas por separado, y juntas no funcionan.
+El compilador guardó la `i` del bucle en `rbx`, y lo hizo confiando en que una función devolvería ese registro como lo encontró. `grosera` no lo sabía. Cada una por separado compila sin un aviso, y juntas no funcionan.
 
 Una llamada a función parece lo más sencillo del mundo. Se escribe el nombre, dos paréntesis, y al rato el programa sigue por la línea siguiente. Por debajo hay que resolver a dónde se vuelve, dónde van los argumentos, qué registros se respetan y dónde vive cada variable mientras tanto. Este capítulo cuenta cómo lo resuelven los procesadores de hoy, y por qué la misma solución permitió en 1988 que un programa entrara en miles de ordenadores con solo mandarles un texto demasiado largo.
 
@@ -149,7 +149,7 @@ Cada llamada tiene su marco, aunque la función sea la misma. Este programa escr
 
 <Salida ejemplo="llamadas-y-pila/crece" paso="ejecutar" />
 
-Hay cuatro variables que se llaman `aqui`, cada una en un marco, 32 bytes por debajo de la anterior. Eso es la <T id="recursion">recursión</T> vista desde la memoria. No hay ninguna instrucción especial para ella: `call` apila una vuelta más y la función empieza otra vez con un marco nuevo.
+Hay cuatro variables que se llaman `aqui`, cada una en un marco, <Epi c="observacion">32 bytes por debajo de la anterior</Epi>. Eso es la <T id="recursion">recursión</T> vista desde la memoria. No hay ninguna instrucción especial para ella: `call` apila una vuelta más y la función empieza otra vez con un marco nuevo.
 
 La pila tiene un tamaño. En Linux, si nadie dice otra cosa, la del programa principal puede crecer hasta 8 MiB:
 
@@ -198,7 +198,7 @@ No la decide el procesador. A él le da igual que el primer argumento vaya en `r
 
 Los números con coma van aparte, en otros registros: de `xmm0` a `xmm7`, de `v0` a `v7` y de `fa0` a `fa7`. Una función que recibe `(long a, double b, long c)` encuentra `a` en `rdi`, `b` en `xmm0` y `c` en `rsi`.
 
-Mucha gente cree que los argumentos se pasan por la pila. Era así en el x86 de 32 bits, donde había pocos registros, y todavía se cuenta en muchos sitios. Hoy, en estas tres ABI, los enteros, los punteros y los números con coma solo van a la pila cuando se acaban los registros. Las <T id="struct">`struct`</T> grandes son otra cosa, y las veremos enseguida.
+Mucha gente cree que los argumentos se pasan por la pila. Era así en el x86 de 32 bits, donde había pocos registros, y todavía se cuenta en muchos sitios. Hoy, en estas tres ABI, los enteros, los punteros, los `float` y los `double` solo van a la pila cuando se acaban los registros. Las <T id="struct">`struct`</T> grandes son otra cosa, y las veremos enseguida.
 
 ## El séptimo argumento
 
@@ -216,7 +216,7 @@ En AArch64 y en RISC-V el séptimo todavía cabe en un registro, `w6` y `a6`. Lo
 
 ### Las `struct`
 
-Una `struct` pequeña viaja como si sus trozos fueran argumentos sueltos. Con más de 16 bytes, cambia todo. Aquí hay una de cada tamaño, y una función que recibe la grande:
+Una `struct` pequeña viaja como si sus trozos fueran argumentos sueltos, mientras quepa entera en los registros que quedan. Con más de 16 bytes, cambia todo. Aquí hay una de cada tamaño, y una función que recibe la grande:
 
 <Codigo ejemplo="llamadas-y-pila/estructuras" archivo="estructuras.c" />
 
@@ -228,7 +228,7 @@ En `tres` pasa algo raro: `n`, que es su único argumento, está en `rsi`, el re
 
 A `suma` tampoco le llega nada en los registros. Los 24 bytes están en la pila, justo encima de la dirección de vuelta, aunque los seis registros estén libres.
 
-En AArch64 y en RISC-V el límite también son 16 bytes. Para devolver una más grande, la dirección escondida va en `x8`, que no se usa para ningún otro argumento <F id="arm-2026-aapcs64" en="§6.9" />, y en `a0`, que sí se usa y corre los demás <F id="riscv-2022-elf-psabi" en="§2.1" />. Para pasarla, las dos hacen una copia en la memoria y ponen su dirección en el registro que tocaba.
+En AArch64 y en RISC-V el límite también son 16 bytes. AArch64 hace una excepción con las que tienen de uno a cuatro campos y todos son `double`, o todos `float`: van en los registros de los números con coma aunque ocupen más <F id="arm-2026-aapcs64" en="§5.10.5.1 y §6.8.2, reglas B.3 y C.2" />. Un punto con tres `double` viaja en `d0`, `d1` y `d2`. Para devolver cualquier otra que pase del límite, la dirección escondida va en `x8`, que no se usa para ningún otro argumento <F id="arm-2026-aapcs64" en="§6.9" />, y en `a0`, que sí se usa y corre los demás <F id="riscv-2022-elf-psabi" en="§2.1" />. Para pasarla, las dos hacen una copia en la memoria y ponen su dirección en el registro que tocaba.
 
 ## Los registros que se devuelven como estaban
 
@@ -382,14 +382,14 @@ Con un nombre corto no pasa nada raro:
 `616441` son las tres letras de «Ada» en <T id="ascii">ASCII</T>, con la primera en el byte de menos peso. Lo demás está igual antes y después.
 
 <Predice id="treinta-y-dos-letras" pregunta="Ahora se le dan 32 letras A. En ASCII, la A es el byte `41`. ¿Dónde acaban las 16 que no caben?">
-  <Opcion>No se guardan: C se detiene al llegar al final del array</Opcion>
-  <Opcion>En la pila, por debajo del array, donde no hay nada</Opcion>
+  <Opcion>En ningún sitio</Opcion>
+  <Opcion>En la pila, por debajo del array</Opcion>
   <Opcion correcta>Encima del `rbp` guardado y de la dirección de vuelta</Opcion>
   <Respuesta>
 
 <Salida ejemplo="llamadas-y-pila/desbordar" paso="no-cabe" />
 
-El programa llega a escribir su marco por segunda vez y después muere, sin decir «he vuelto». Al terminar, `saluda` ha intentado volver a la dirección `0x4141414141414141`, que son ocho letras A y no puede ser la dirección de nada.
+Nadie ha parado la copia al llegar al final del array. El programa llega a escribir su marco por segunda vez y después muere, sin decir «he vuelto». Al terminar, `saluda` ha intentado volver a la dirección `0x4141414141414141`, que son ocho letras A y no puede ser la dirección de nada.
 
   </Respuesta>
 </Predice>
@@ -400,7 +400,7 @@ Con letras A el programa muere. Pero esos 32 bytes los elige quien escribe el no
 
 En 1988 había un servicio de Unix, `fingerd`, que contestaba por la red preguntas sobre los usuarios de un ordenador, y leía cada pregunta con una función de la biblioteca de C, `gets`. Tampoco a ella se le podía decir cuánto cabía <F id="cmu-15213-2015-09-machine-advanced" en="diapositiva 10" />. Un programa que mandaba preguntas preparadas de esa manera fue saltando de un ordenador a otro, y en unas horas había entrado en unos 6000 <F id="cmu-15213-2015-09-machine-advanced" en="diapositiva 21" />. Se le conoce como el gusano de Morris, por el apellido del estudiante que lo escribió.
 
-`gets` siguió en la biblioteca hasta que C11 la quitó. La sustituye `fgets`, a la que hay que decirle el tamaño.
+`gets` siguió en la biblioteca hasta que C11 la quitó <F id="04-especificacion-2011-wg14-c11-n1570" en="prólogo, ¶6" />. La sustituye `fgets`, a la que hay que decirle el tamaño.
 
 Aquí puedes probarlo sin peligro. El procesador del instrumento ejecuta `saluda` instrucción a instrucción, y el nombre lo escribes tú. Empieza por uno de 16 letras y ve añadiendo. Un byte que no sea una letra se escribe `\x41`, con su número en hexadecimal. En el programa hay una función a la que nadie llama, y se puede volver a ella.
 
@@ -420,7 +420,7 @@ Este es el programa de antes, compilado con canario y con las mismas 32 letras. 
 
 <Salida ejemplo="llamadas-y-pila/defensas" paso="canario" />
 
-La dirección de vuelta está intacta. Aun así el programa se detiene, y muere con `SIGABRT`. Fíjate en el canario de antes de leer, que acaba en `00`. Ese es su primer byte, y la biblioteca de C de Ubuntu lo deja siempre a cero. Las funciones que copian texto, como `strcpy`, se paran al llegar a un cero, así que con ellas no se puede volver a escribir el canario tal como estaba y seguir hacia arriba. A nuestra `lee`, que solo se para al final de la línea, ese cero no la detendría.
+La dirección de vuelta está intacta. Aun así el programa se detiene, y muere con `SIGABRT`. Fíjate en el canario de antes de leer, que acaba en `00`. Ese es su primer byte, y <Epi c="implementacion">la biblioteca de C de Ubuntu lo deja siempre a cero</Epi>. Las funciones que copian texto, como `strcpy`, se paran al llegar a un cero, así que con ellas no se puede volver a escribir el canario tal como estaba y seguir hacia arriba. A nuestra `lee`, que solo se para al final de la línea, ese cero no la detendría.
 
 Los permisos se ven en el propio ejecutable. Los pide cada archivo que se enlaza, y por eso `escribe.S`, que no lo había escrito un compilador, llevaba la línea `.section .note.GNU-stack`. `RW` quiere decir que la pila se puede leer y escribir, y falta la `E` de ejecutar:
 
@@ -447,7 +447,7 @@ La llamada con siete argumentos servía para comparar el reparto de los registro
 | La dirección de vuelta queda en | la cima de la pila | `x30` | `ra` |
 | Argumentos enteros en registros | 6 | 8 | 8 |
 | Resultado | `rax`, y `rdx` si no cabe | `x0`, y `x1` | `a0`, y `a1` |
-| Devolver una `struct` de más de 16 bytes | en la memoria, con su dirección en `rdi` | en la memoria, con su dirección en `x8` | en la memoria, con su dirección en `a0` |
+| Devolver una `struct` de más de 16 bytes | en la memoria, con su dirección en `rdi` | en la memoria, con su dirección en `x8`, salvo si son hasta cuatro `double` o `float` | en la memoria, con su dirección en `a0` |
 | Preservados | `rbx`, `rbp`, `r12` a `r15` y `rsp` | `x19` a `x29` y `sp` | `s0` a `s11` y `sp` |
 | Preservados, con coma | ninguno | la mitad baja de `v8` a `v15` | `fs0` a `fs11` |
 | Puntero de marco | `rbp`, opcional | `x29`; lo decide cada plataforma | `s0`, opcional |
@@ -456,7 +456,7 @@ La llamada con siete argumentos servía para comparar el reparto de los registro
 
 </Comparativa>
 
-Se parecen más de lo que se diferencian. Las dos nuevas aprendieron de la anterior: pasan más argumentos en registros, porque tienen el doble, y dejan la dirección de vuelta en uno para que las funciones hoja no toquen la memoria. La de x86-64 cargaba con una instrucción `call` que apila.
+Se parecen más de lo que se diferencian. AArch64 y RISC-V pasan más argumentos en registros porque tienen el doble. También dejan la dirección de vuelta en uno, como ya hacía el Arm de 32 bits <F id="arm-2026-aapcs32" en="§6.1.1" />, y así las funciones hoja no tocan la memoria. La de x86-64 cargaba con una instrucción `call` que apila.
 
 Lo que no se puede hacer es mezclarlas. Un programa de Windows y uno de Linux, los dos para x86-64, usan las mismas instrucciones y distintas convenciones. Es una de las razones por las que una biblioteca hecha para uno no sirve en el otro, aunque el procesador entienda sus bytes. Cuando un lenguaje quiere llamar a funciones escritas en otro, lo que tiene que aprender es justo esto. Lo verás en <C id="abi-y-ffi">API, ABI y hablar entre lenguajes</C>.
 
@@ -526,7 +526,7 @@ Suma los 8 bytes de la dirección de vuelta a lo que reste el `subq`. Y busca el
 
 <Solucion>
 
-Salen 262 144, 87 381 y 8065 llamadas. En la máquina del libro, la última profundidad que no falló fue 261 801, 87 268 y 8051. En `baja.c`, `hueco[16]`, `hueco[80]` y `hueco[1024]` dan los marcos de 32, 96 y 1040 bytes con GCC y `-O1 -fno-stack-protector`; compruébalo en el tuyo, porque el relleno lo decide el compilador.
+Salen 262 144, 87 381 y 8065 llamadas. <Epi c="observacion">En la máquina del libro, la última profundidad que no falló fue 261 801, 87 268 y 8051</Epi>. En `baja.c`, `hueco[16]`, `hueco[80]` y `hueco[1024]` dan los marcos de 32, 96 y 1040 bytes con GCC y `-O1 -fno-stack-protector`; compruébalo en el tuyo, porque el relleno lo decide el compilador.
 
 El programa muere unas cuantas llamadas antes, porque la pila no está vacía cuando empieza `baja`. Arriba del todo el núcleo ha dejado los argumentos del programa y las variables de entorno, después está el marco de la función que llama a `main`, y después el de `main`. El sitio donde empieza la pila también cambia un poco en cada ejecución, por las direcciones al azar, y por eso el límite no es el mismo dos veces seguidas.
 

@@ -1,0 +1,23 @@
+{
+  "id": "python-2025-registro-de-cambios-3-15-0a1",
+  "title": "Python 3.15.0 alpha 1: Changelog",
+  "authors": ["Python Software Foundation"],
+  "year": 2025,
+  "first_year": 2025,
+  "edition": "etiqueta v3.15.0a1, del 14 de octubre de 2025",
+  "opened": "2026-12-22",
+  "chapters": ["formas-de-llegar-a-un-objeto"],
+  "category": "especificacion",
+  "topic_folder": "09_paradigmas_java_gc_y_python",
+  "subtopics": ["cpython", "changelog"],
+  "level": "referencia",
+  "language": "en",
+  "canonical_url": "https://github.com/python/cpython/blob/v3.15.0a1/Misc/NEWS.d/3.15.0a1.rst",
+  "access_group": "official_spec_or_docs",
+  "access_type": "official_open_source",
+  "license": "PSF License Version 2",
+  "license_family": "Otra licencia abierta",
+  "related_ids": [],
+  "why_essential": "Fecha un cambio que se puede comprobar en casa: con gh-133059, los enteros positivos que CPython guarda hechos pasan de 256 a 1024.",
+  "web_ready_summary": "Los cambios que entraron en la primera versión de prueba de Python 3.15, uno a uno, cada uno con el número de su incidencia y la parte de CPython a la que toca."
+}

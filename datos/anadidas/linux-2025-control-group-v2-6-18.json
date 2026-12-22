@@ -1,0 +1,23 @@
+{
+  "id": "linux-2025-control-group-v2-6-18",
+  "title": "Control Group v2",
+  "authors": ["Tejun Heo"],
+  "year": 2025,
+  "first_year": 2015,
+  "edition": "documentación de Linux 6.18",
+  "opened": "2026-12-22",
+  "chapters": ["contenedores"],
+  "category": "especificacion",
+  "topic_folder": "03_sistema_operativo_y_memoria_virtual",
+  "subtopics": ["cgroups", "memoria", "cpu", "contenedores"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://www.kernel.org/doc/html/v6.18/admin-guide/cgroup-v2.html",
+  "access_group": "official_spec_or_docs",
+  "access_type": "free_official",
+  "license": "Linux kernel documentation (GPL-2.0)",
+  "license_family": "GNU GPL / GFDL",
+  "related_ids": [],
+  "why_essential": "Es la documentación que manda sobre los grupos de control: qué archivo limita la memoria o el procesador de un grupo de procesos y qué hace el núcleo cuando se llega al límite.",
+  "web_ready_summary": "Cómo se organizan los procesos en un árbol de grupos, cómo se reparten entre ellos la memoria, el procesador y la entrada y salida, y qué se lee y se escribe en cada archivo de control. Al final explica qué fallaba en la primera versión."
+}

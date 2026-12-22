@@ -1,0 +1,23 @@
+{
+  "id": "stanford-2014-ongaro-consensus-bridging-theory-and-practice",
+  "title": "Consensus: Bridging Theory and Practice (PhD Thesis)",
+  "authors": ["Diego Ongaro"],
+  "year": 2014,
+  "first_year": 2014,
+  "edition": "la depositada en Stanford en agosto de 2014",
+  "opened": "2026-12-22",
+  "chapters": ["raft"],
+  "category": "paper",
+  "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
+  "subtopics": ["Raft", "consenso distribuido", "cambio de miembros", "instantáneas"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://purl.stanford.edu/qr033xr6097",
+  "access_group": "open_licensed_book_or_work",
+  "access_type": "Tesis publicada por la universidad con licencia abierta",
+  "license": "CC BY 3.0 US",
+  "license_family": "Creative Commons BY",
+  "related_ids": ["16_pap_2014_ongaro_ousterhout_raft_consensus"],
+  "why_essential": "Cuenta lo que no cabe en el artículo de Raft. El capítulo 4 cambia los servidores de un grupo de uno en uno, que es más sencillo que el consenso conjunto.",
+  "web_ready_summary": "Raft entero, con lo que hace falta para construir un sistema con él: cómo entran y salen servidores, cómo se acorta el registro y cómo hablan con él los clientes. Trae también el estudio con estudiantes y una demostración de que es seguro."
+}

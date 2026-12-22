@@ -1,0 +1,23 @@
+{
+  "id": "python-2026-c-api-integer-objects-3-15",
+  "title": "Python/C API: Integer Objects",
+  "authors": ["Python Software Foundation"],
+  "year": 2026,
+  "first_year": 2026,
+  "edition": "documentación de Python 3.15.3",
+  "opened": "2026-12-22",
+  "chapters": ["formas-de-llegar-a-un-objeto"],
+  "category": "especificacion",
+  "topic_folder": "09_paradigmas_java_gc_y_python",
+  "subtopics": ["python", "c-api", "int"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://docs.python.org/3.15/c-api/long.html",
+  "access_group": "official_spec_or_docs",
+  "access_type": "official_free_docs",
+  "license": "PSF License Version 2",
+  "license_family": "Otra licencia abierta",
+  "related_ids": [],
+  "why_essential": "Dice qué enteros guarda ya hechos CPython 3.15: los que van de −5 a 1024. Dos variables con el mismo número de ese tramo apuntan al mismo objeto.",
+  "web_ready_summary": "Las funciones con las que un programa en C crea, comprueba y convierte los `int` de Python, que pueden ser tan grandes como haga falta. Los detalles que solo valen para CPython van señalados como tales."
+}

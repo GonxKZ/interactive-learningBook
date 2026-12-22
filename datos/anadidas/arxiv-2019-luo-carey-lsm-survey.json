@@ -1,0 +1,23 @@
+{
+  "id": "arxiv-2019-luo-carey-lsm-survey",
+  "title": "LSM-based Storage Techniques: A Survey",
+  "authors": ["Chen Luo", "Michael J. Carey"],
+  "year": 2019,
+  "first_year": 2018,
+  "edition": "la tercera, de julio de 2019",
+  "opened": "2026-12-22",
+  "chapters": ["arboles-lsm"],
+  "category": "paper",
+  "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
+  "subtopics": ["LSM-Tree", "fusión por niveles", "fusión por tamaños"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://arxiv.org/abs/1812.07527v3",
+  "access_group": "open_licensed_book_or_work",
+  "access_type": "author_or_publisher_open_access",
+  "license": "arXiv, con permiso de distribución no exclusivo; la versión final es de VLDB Journal (2019)",
+  "license_family": "Author-Authorized Free Distribution",
+  "related_ids": ["16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree"],
+  "why_essential": "Compara lo que cuesta cada manera de fundir: por niveles se escribe más, y por tamaños se escribe menos a cambio de ocupar más y de leer más despacio.",
+  "web_ready_summary": "Repasa cómo funcionan hoy los árboles LSM, cuánto cuesta en ellos escribir, buscar y guardar, y qué ha propuesto la investigación para mejorarlos. Ordena esas propuestas por el problema que atacan."
+}

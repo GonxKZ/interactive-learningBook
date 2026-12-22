@@ -6,6 +6,8 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { compactar, esDeLaBiblioteca } from '#aplicacion/biblioteca/catalogo.ts';
+import { obrasAnadidas } from '#aplicacion/biblioteca/paginas.ts';
 import type { Recurso } from '#dominio/catalogo/recurso.ts';
 import type { DatosOriginales } from '#dominio/hipergrafo/original.ts';
 import { cargarBiblioteca } from '#infra/biblioteca/biblioteca.ts';
@@ -41,7 +43,8 @@ function contar<T>(valores: Iterable<T>, clave: (valor: T) => string): Record<st
   return Object.fromEntries([...cuenta].sort(([a], [b]) => (a < b ? -1 : 1)));
 }
 
-const recursos = (): readonly Recurso[] => [...biblioteca.recursos.values()];
+/** Las de la biblioteca, sin las añadidas. */
+const recursos = (): readonly Recurso[] => [...biblioteca.recursos.values()].filter(esDeLaBiblioteca);
 
 describe('la instantánea versionada', () => {
   it('guarda el catálogo y el grafo enteros', () => {
@@ -94,9 +97,24 @@ describe('la instantánea versionada', () => {
 describe('abrir la biblioteca de verdad', () => {
   it('la abre desde la instantánea, sin la biblioteca en disco', () => {
     expect(biblioteca.modo).toBe('instantanea');
-    expect(biblioteca.recursos.size).toBe(1840);
+    expect(recursos()).toHaveLength(1840);
     expect(biblioteca.hipergrafo.hitos).toHaveLength(187);
     expect(biblioteca.hipergrafo.aristas).toHaveLength(310);
+  });
+
+  it('suma aparte las obras añadidas, que no traen documento y dicen qué edición son y qué día se abrieron', () => {
+    const anadidas = obrasAnadidas(biblioteca);
+    expect(anadidas).toHaveLength(biblioteca.recursos.size - 1840);
+    for (const { id, archivo, url, licencia, anadida } of anadidas) {
+      expect(archivo, id).toBeNull();
+      expect(url, id).toMatch(/^https:/u);
+      expect(licencia, id).not.toBe('');
+      expect(anadida?.edicion, id).toBeTruthy();
+      expect(anadida?.abierta, id).toMatch(/^\d{4}-\d{2}-\d{2}$/u);
+    }
+    const enDisco = compactar(biblioteca);
+    expect(enDisco.obras.ids.filter((id) => biblioteca.recursos.get(id)?.anadida !== undefined)).toEqual([]);
+    expect(enDisco.obras.ids).toHaveLength(1753);
   });
 
   it('reparte las obras en las ocho clases de acceso, con las copias como su original', () => {

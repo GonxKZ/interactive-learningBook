@@ -1,0 +1,23 @@
+{
+  "id": "cassandra-2022-compaction-4-1",
+  "title": "Apache Cassandra Documentation: Compaction",
+  "authors": ["The Apache Software Foundation"],
+  "year": 2022,
+  "first_year": 2022,
+  "edition": "documentación de Cassandra 4.1",
+  "opened": "2026-12-22",
+  "chapters": ["arboles-lsm"],
+  "category": "especificacion",
+  "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
+  "subtopics": ["Cassandra", "SSTable", "fusión por tamaños", "LSM-Tree"],
+  "level": "intermedio",
+  "language": "en",
+  "canonical_url": "https://cassandra.apache.org/doc/4.1/cassandra/operating/compaction/index.html",
+  "access_group": "official_spec_or_docs",
+  "access_type": "official_free_docs",
+  "license": "Apache License 2.0",
+  "license_family": "Apache-2.0",
+  "related_ids": ["16_pap_2006_chang_dean_ghemawat_bigtable_osdi"],
+  "why_essential": "Una base de datos muy usada que funde por tamaños si no se le pide otra cosa. Con `min_threshold` en su valor de fábrica, espera a tener cuatro SSTables antes de fundirlas.",
+  "web_ready_summary": "Las estrategias con las que Cassandra 4.1 junta sus SSTables, cuándo se pone en marcha cada una y las opciones que comparten, con sus valores de fábrica. Cada estrategia tiene además su propia página."
+}

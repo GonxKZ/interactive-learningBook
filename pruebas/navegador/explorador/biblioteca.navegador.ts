@@ -4,7 +4,7 @@
  * (`/biblioteca/<obra>/`), incluidos los casos extremos reales del catálogo (título más largo,
  * veintiséis autores, licencia más larga, copia y referencia comercial).
  */
-import { access, glob, readFile } from 'node:fs/promises';
+import { access, glob, readdir, readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
@@ -147,7 +147,8 @@ test('ninguna ficha enseña en crudo las marcas de sus textos', async () => {
     if (/`|\*[^\s*][^*]*\*/u.test(sinCodigo)) crudas.push(pagina);
   }
   expect(crudas).toEqual([]);
-  expect(fichas).toBe(1838);
+  const { length: anadidas } = await readdir('datos/anadidas');
+  expect(fichas - anadidas).toBe(1838);
   expect(conMarcas).toBeGreaterThan(1000);
 });
 

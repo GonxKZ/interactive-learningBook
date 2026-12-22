@@ -96,6 +96,7 @@
   }
   .by .by-lenguetas {
     display: flex;
+    flex-wrap: wrap;
     gap: 3px;
     align-items: end;
     margin-block-start: var(--e2);
@@ -266,7 +267,7 @@
   }
   .by-dibujo {
     min-height: calc(var(--celda) + 0.75rem);
-    font: 2rem / calc(var(--celda) + 0.75rem) var(--letra-prosa);
+    font: 2rem / max(1.25em, calc(var(--celda) + 0.75rem)) var(--letra-prosa);
     white-space: pre;
   }
 
@@ -426,6 +427,31 @@
     font-size: var(--cuerpo-nota);
   }
 
+  /* Con la letra muy grande no caben uno al lado del otro: el carácter va encima de sus bytes. */
+  @container by (width < 15rem) {
+    .by-renglon {
+      min-height: 7lh;
+    }
+    .by-caracter {
+      grid-template-columns: auto;
+    }
+    .by-glifo {
+      grid-template-columns: auto auto;
+      column-gap: var(--e3);
+      place-items: center start;
+      place-content: center start;
+      text-align: start;
+    }
+    .by-dibujo {
+      grid-row: 1 / span 2;
+    }
+    .by-tira:has(.by-caracter) {
+      --celda: min(2rem, (100cqi - 1px) / 8);
+    }
+    .by:has(.by-caracter) .by-lenguetas {
+      padding-inline-start: 0.5rem;
+    }
+  }
   @container by (width >= 24.5rem) {
     .by-tira {
       --por-fila: 16;
@@ -468,7 +494,7 @@
 
   /* Sin nada que tocar, solo se enseña el tipo con el que se lee. */
   @media (scripting: none) {
-    .by-lengueta[aria-pressed='false'],
+    .by-lenguetas > li:has([aria-pressed='false']),
     .by-pliegue {
       display: none;
     }
@@ -477,7 +503,7 @@
     }
   }
   @media print {
-    .by-lengueta[aria-pressed='false'],
+    .by-lenguetas > li:has([aria-pressed='false']),
     .by-pliegue {
       display: none;
     }

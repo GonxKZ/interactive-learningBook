@@ -154,12 +154,22 @@ test('en un texto, un bit cambiado puede romper un carácter, y se ve cuál', as
   await expect(tira.locator('.by-dibujo')).toHaveText(['a', 'b']);
 });
 
-test('cabe en todos los anchos y leer un bit no mueve nada', async ({ page }) => {
-  test.setTimeout(120_000);
-  for (const ancho of [320, 390, 480, 768, 1024, 1440, 1920]) {
+test('cabe en todos los anchos, también con la letra al doble, y leer un bit no mueve nada', async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  const vistas = [
+    ...[320, 390, 480, 768, 1024, 1440, 1920].map((ancho) => ({ ancho, letra: '100%' })),
+    ...[320, 480, 1024].map((ancho) => ({ ancho, letra: '200%' })),
+  ];
+  for (const { ancho, letra } of vistas) {
+    const donde = `a ${ancho} px, con la letra al ${letra}`;
     const tiras = await abrir(page, ancho);
+    await page.evaluate((cuerpo) => {
+      document.documentElement.style.fontSize = cuerpo;
+    }, letra);
     const sobra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    expect(sobra, `a ${ancho} px`).toBeLessThanOrEqual(0);
+    expect(sobra, donde).toBeLessThanOrEqual(0);
     // Las cuentas llegan al acercarse. Hasta entonces no se escribe nada, y no habría nada que comprobar.
     for (const tira of await tiras.all()) {
       await tira.locator('[data-bit]').first().focus();
@@ -175,11 +185,11 @@ test('cabe en todos los anchos y leer un bit no mueve nada', async ({ page }) =>
         return cambian.length;
       }),
     );
-    expect(alturas, `a ${ancho} px`).toEqual(alturas.map(() => 0));
+    expect(alturas, donde).toEqual(alturas.map(() => 0));
     const menor = await page
       .locator('[data-bit]')
       .evaluateAll((todas) => Math.min(...todas.map((una) => una.getBoundingClientRect().width)));
-    expect(menor, `a ${ancho} px`).toBeGreaterThanOrEqual(24);
+    expect(menor, donde).toBeGreaterThanOrEqual(24);
   }
 });
 

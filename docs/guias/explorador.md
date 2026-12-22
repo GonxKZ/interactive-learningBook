@@ -93,13 +93,13 @@ Para distinguirlas no se mira el identificador: una arista es sucesión si su te
 
 ### Cómo se recorre
 
-- **Por época**: arrastrando por el eje de los años, o con los dos mandos que hay para el teclado.
+- **Por época**: arrastrando por el eje de los años, tocando uno para quedarse con su década o con los dos mandos que hay para el teclado.
 - **Por problema**: escribiendo una pregunta del libro. Al pasar por cada resultado se encienden sus obras, y al elegirla se filtra la lista.
 - **Por parentesco**: tocando una obra. Sale el hilo de respuestas que pasa por ella, paso a paso, y los capítulos que la usan.
 
 Con el teclado, el mapa es un solo punto de parada: las flechas van de hoja en hoja y de año en año, Intro elige y Escape suelta.
 
-Las hojas se dibujan con un `path` por capa y no con 1753 elementos. Qué obra hay debajo del puntero se calcula con la disposición, y con el dedo vale la más cercana.
+Las hojas se dibujan con un `path` por capa y no con 1753 elementos. Qué obra hay debajo del puntero se calcula con la disposición. Con el dedo vale la más cercana a donde se posó, y su nota sigue a la vista al levantarlo: en un teléfono la ficha queda debajo del mapa.
 
 ## Búsqueda
 

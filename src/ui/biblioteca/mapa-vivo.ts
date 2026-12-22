@@ -34,6 +34,9 @@ import type { Eleccion } from './eventos-del-mapa.ts';
 import { escribirFichaDeObra, escribirFichaDePregunta, escribirFichaDeSeleccion } from './ficha-viva.ts';
 import { nodo } from './nodos.ts';
 
+/** Un punto de la ventana. */
+type Sitio = Pick<MouseEvent, 'clientX' | 'clientY'>;
+
 export interface EstadoDelMapa {
   /** Las obras que deja el filtro, o `null` si no hay ninguno. */
   readonly encendidas: ArrayLike<number> | null;
@@ -81,6 +84,8 @@ export class MapaDeLaBiblioteca extends HTMLElement {
   #loQueSeCuenta: string | null = null;
   /** Al soltar llega también un clic, y no es para elegir la obra que hay debajo. */
   #acabaDeArrastrar = false;
+  /** Dónde se posó el dedo que aún no se ha levantado. */
+  #dedo: Sitio | null = null;
   #arrastre: { readonly inicio: number; readonly y: number; movido: boolean } | null = null;
   #controlador: AbortController | null = null;
 
@@ -103,13 +108,16 @@ export class MapaDeLaBiblioteca extends HTMLElement {
       lienzo.addEventListener('focus', () => void this.#pedir(), { signal });
       lienzo.addEventListener('blur', () => this.#senalar(null), { signal });
       lienzo.addEventListener('pointermove', this.#alPasar, { signal });
-      lienzo.addEventListener('pointerleave', () => this.#senalar(null), { signal });
+      lienzo.addEventListener('pointerleave', this.#alSalir, { signal });
+      lienzo.addEventListener('pointerdown', this.#alPosarElDedo, { signal });
+      lienzo.addEventListener('pointercancel', this.#alSoltarElDedo, { signal });
+      lienzo.addEventListener('touchend', this.#alLevantarElDedo, { signal });
       lienzo.addEventListener('click', this.#alPulsar, { signal });
       lienzo.addEventListener('keydown', this.#alTeclear, { signal });
       this.#escucharArrastre(lienzo, signal, (evento) => evento.pointerType === 'mouse');
     }
     const eje = this.#uno('.mapa__anios');
-    if (eje !== null) this.#escucharArrastre(eje, signal, () => true);
+    if (eje !== null) this.#escucharArrastre(eje, signal, () => true, this.#elegirDecada);
 
     this.#uno('[data-ficha]')?.addEventListener('click', this.#alPulsarEnLaFicha, { signal });
     for (const rango of this.#rangos()) rango.addEventListener('input', this.#alMoverRango, { signal });
@@ -117,11 +125,15 @@ export class MapaDeLaBiblioteca extends HTMLElement {
       capa.disabled = false;
       const carpetas = capa.dataset['carpetas']?.split(' ') ?? [];
       capa.addEventListener('click', () => this.#avisar({ tipo: 'capa', carpetas }), { signal });
-      capa.addEventListener('pointerenter', () => this.#realzarCapa(capa.dataset['capa'] ?? null), {
-        signal,
-      });
+      // Con el dedo no hay «pasar por encima»: se quedaría realzada después de tocarla.
+      const realzar = (evento: Event): void => {
+        if (evento instanceof PointerEvent ? evento.pointerType === 'touch' : !capa.matches(':focus-visible'))
+          return;
+        this.#realzarCapa(capa.dataset['capa'] ?? null);
+      };
+      capa.addEventListener('pointerenter', realzar, { signal });
       capa.addEventListener('pointerleave', () => this.#realzarCapa(null), { signal });
-      capa.addEventListener('focus', () => this.#realzarCapa(capa.dataset['capa'] ?? null), { signal });
+      capa.addEventListener('focus', realzar, { signal });
       capa.addEventListener('blur', () => this.#realzarCapa(null), { signal });
     }
 
@@ -379,7 +391,7 @@ export class MapaDeLaBiblioteca extends HTMLElement {
   // — Señalar una obra —
 
   /** De un punto de la pantalla a hojas y filas. */
-  #enElMapa({ clientX, clientY }: MouseEvent): {
+  #enElMapa({ clientX, clientY }: Sitio): {
     readonly punto: Punto;
     readonly hoja: number;
     readonly fila: number;
@@ -394,10 +406,9 @@ export class MapaDeLaBiblioteca extends HTMLElement {
     };
   }
 
-  #obraBajo(evento: PointerEvent | MouseEvent): number | null {
+  #obraBajo(sitio: Sitio, conElDedo = false): number | null {
     if (this.#mapa === null) return null;
-    const { punto, hoja, fila } = this.#enElMapa(evento);
-    const conElDedo = evento instanceof PointerEvent && evento.pointerType === 'touch';
+    const { punto, hoja, fila } = this.#enElMapa(sitio);
     return conElDedo
       ? obraCercana(this.#mapa.disposicion, punto, DEDO / hoja, Math.round(DEDO / fila))
       : obraEn(this.#mapa.disposicion, punto);
@@ -444,12 +455,40 @@ export class MapaDeLaBiblioteca extends HTMLElement {
 
   readonly #alPulsar = (evento: Event): void => {
     if (!(evento instanceof MouseEvent) || this.#acabaDeArrastrar) return;
+    this.#elegirEn(evento);
+  };
+
+  #elegirEn(sitio: Sitio, conElDedo = false): void {
     void this.#pedir().then(() => {
-      const obra = this.#obraBajo(evento);
+      const obra = this.#obraBajo(sitio, conElDedo);
       if (obra === null) return;
       this.#senalar(obra);
       this.#elegirPosicion(obra);
     });
+  }
+
+  // — Con el dedo. Al levantarlo, el navegador avisa de que «ha salido» y corrige la puntería del clic hacia
+  // el botón más cercano. Por eso cuenta dónde se posó, el clic no llega a darse y la nota no se esconde. —
+
+  readonly #alSalir = (evento: Event): void => {
+    if (evento instanceof PointerEvent && evento.pointerType === 'touch') return;
+    this.#senalar(null);
+  };
+  readonly #alPosarElDedo = (evento: Event): void => {
+    const esUnDedo = evento instanceof PointerEvent && evento.pointerType === 'touch' && evento.isPrimary;
+    this.#dedo = esUnDedo ? { clientX: evento.clientX, clientY: evento.clientY } : null;
+  };
+  /** La página se desplaza o se amplía: no era un toque. */
+  readonly #alSoltarElDedo = (): void => {
+    this.#dedo = null;
+  };
+  readonly #alLevantarElDedo = (evento: Event): void => {
+    const dedo = this.#dedo;
+    this.#dedo = null;
+    if (dedo === null) return;
+    evento.preventDefault();
+    this.querySelector<HTMLElement>('.mapa__lienzo')?.focus({ preventScroll: true });
+    this.#elegirEn(dedo, true);
   };
 
   readonly #alTeclear = (evento: Event): void => {
@@ -548,11 +587,22 @@ export class MapaDeLaBiblioteca extends HTMLElement {
     return Math.max(this.#anios.desde, Math.min(this.#anios.hasta, this.#anios.hasta - fila));
   }
 
+  /** Tocar un año del eje deja su década. Volver a tocarla la quita. */
+  readonly #elegirDecada = (anio: number): void => {
+    const primero = Math.floor(anio / 10) * 10;
+    const desde = Math.max(primero, this.#anios.desde);
+    const hasta = Math.min(primero + 9, this.#anios.hasta);
+    const ahora = this.#estado?.anios;
+    const yaEstaba = ahora?.desde === desde && ahora.hasta === hasta;
+    this.#elegirAnios(yaEstaba ? this.#anios : { desde, hasta });
+  };
+
   /** Arrastrar por `zona` elige años. `vale` dice con qué punteros: en el mapa, el dedo desplaza la página. */
   #escucharArrastre(
     zona: HTMLElement | SVGElement,
     signal: AbortSignal,
     vale: (evento: PointerEvent) => boolean,
+    alTocar: (anio: number) => void = () => undefined,
   ): void {
     const elegidos = (evento: PointerEvent): Intervalo => {
       const ahora = this.#anioEn(evento);
@@ -575,10 +625,13 @@ export class MapaDeLaBiblioteca extends HTMLElement {
     };
     const alSoltar = (evento: Event): void => {
       if (!(evento instanceof PointerEvent) || this.#arrastre === null) return;
-      const { movido } = this.#arrastre;
+      const { movido, inicio } = this.#arrastre;
       const anios = elegidos(evento);
       this.#arrastre = null;
-      if (!movido) return;
+      if (!movido) {
+        alTocar(inicio);
+        return;
+      }
       this.#elegirAnios(anios);
       this.#acabaDeArrastrar = true;
     };

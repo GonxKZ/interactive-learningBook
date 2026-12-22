@@ -510,23 +510,91 @@ for (const [ancho, letra] of [
   });
 }
 
-test('en un teléfono, el dedo elige la obra más cercana y los pasos van debajo del mapa', async ({
-  browser,
-}) => {
-  const contexto = await browser.newContext({ hasTouch: true, isMobile: true });
-  const page = await contexto.newPage();
-  await abrir(page, { ruta: '/biblioteca/', ancho: 390 });
-  const lienzo = await page.locator('.mapa__lienzo').boundingBox();
-  if (lienzo === null) throw new Error('No hay lienzo');
-  // En 1944 no hay ninguna obra: el dedo encuentra la de al lado.
-  await page.touchscreen.tap(
-    lienzo.x + lienzo.width / 2 + 6,
-    lienzo.y + ((2026 - 1944 + 0.5) / 91) * lienzo.height,
-  );
-  await expect(page).toHaveURL(/\?obra=/u);
-  await expect(page.locator('.mapa__guias path')).toHaveCount(0);
-  expect(await hayDesborde(page)).toBe(false);
-  await contexto.close();
+test.describe('con el dedo, en un teléfono', () => {
+  test.use({ hasTouch: true, isMobile: true });
+
+  /** Toca un punto del mapa o de su eje, dado por el año y por los píxeles que se aparta del centro. */
+  async function tocarElAnio(page: Page, zona: string, anio: number, alLado = 0): Promise<void> {
+    const elemento = page.locator(zona);
+    const lugar = (2026 - anio + 0.5) / 91;
+    // La fila de ese año, al centro de la pantalla: el mapa es más alto que lo que se ve.
+    await elemento.evaluate((nodo, parte) => {
+      const { top, height } = nodo.getBoundingClientRect();
+      window.scrollBy(0, top + height * parte - window.innerHeight / 2);
+    }, lugar);
+    const caja = await elemento.boundingBox();
+    if (caja === null) throw new Error(`No se ve ${zona}`);
+    await page.touchscreen.tap(caja.x + caja.width / 2 + alLado, caja.y + caja.height * lugar);
+  }
+
+  test('elige la obra más cercana, y su nota sigue a la vista al levantarlo', async ({ page }) => {
+    const sesion = await abrir(page, { ruta: '/biblioteca/', ancho: 390 });
+    // En 1944 no hay ninguna obra: el dedo encuentra la de al lado.
+    await tocarElAnio(page, '.mapa__lienzo', 1944, 6);
+    await expect(page).toHaveURL(/\?obra=/u);
+    const nota = page.locator('.mapa__nota');
+    await expect(nota).toBeVisible();
+    await expect(nota).toContainText('1945');
+    await expect(nota).toContainText('First Draft of a Report on the EDVAC');
+    await expect(page.locator('.marca[data-elegida]')).toHaveCount(1);
+    await expect(page.locator('[data-ficha] h3')).toContainText('First Draft of a Report on the EDVAC');
+    await expect(page.locator('.mapa__guias path')).toHaveCount(0);
+    expect(await hayDesborde(page)).toBe(false);
+
+    // Al tocar otra cosa, la nota se va.
+    await page.locator('[data-ficha] h3').tap();
+    await page.getByRole('combobox', { name: 'Buscar por pregunta del libro' }).tap();
+    await expect(nota).toBeHidden();
+    expect(sesion.errores).toEqual([]);
+  });
+
+  test('desplazar la página por encima del mapa no elige nada', async ({ page }) => {
+    await abrir(page, { ruta: '/biblioteca/', ancho: 390 });
+    const lienzo = await page.locator('.mapa__lienzo').boundingBox();
+    if (lienzo === null) throw new Error('No hay lienzo');
+    const x = lienzo.x + lienzo.width / 2;
+    const cdp = await page.context().newCDPSession(page);
+    const dedo = (type: 'touchStart' | 'touchMove' | 'touchEnd', y?: number) =>
+      cdp.send('Input.dispatchTouchEvent', { type, touchPoints: y === undefined ? [] : [{ x, y }] });
+    await dedo('touchStart', 800);
+    for (const y of [760, 700, 620, 540]) await dedo('touchMove', y);
+    await dedo('touchEnd');
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+    await expect(page).toHaveURL(/\/biblioteca\/$/u);
+    await expect(page.locator('.mapa__nota')).toBeHidden();
+  });
+
+  test('tocar una capa la deja sola, y tocarla otra vez devuelve el mapa a como estaba', async ({ page }) => {
+    await abrir(page, { ruta: '/biblioteca/', ancho: 390 });
+    const mapa = page.locator('mapa-de-la-biblioteca');
+    const silicio = page.getByRole('button', { name: /^Silicio/u });
+    await silicio.tap();
+    await expect(page).toHaveURL(/\?carpeta=01,02,14$/u);
+    await expect(mapa).toHaveAttribute('data-apagado', '');
+    await silicio.tap();
+    await expect(page).toHaveURL(/\/biblioteca\/$/u);
+    await expect(mapa).not.toHaveAttribute('data-apagado', '');
+    await expect(mapa).not.toHaveAttribute('data-capa-senalada', '');
+  });
+
+  test('tocar un año del eje deja su década, y tocarla otra vez la quita', async ({ page }) => {
+    await abrir(page, { ruta: '/biblioteca/', ancho: 390 });
+    await tocarElAnio(page, '.mapa__anios', 1974);
+    await expect(page).toHaveURL(/\?desde=1970&hasta=1979$/u);
+    await expect(page.locator('[data-ficha] h3')).toContainText('de 1970 a 1979');
+    await tocarElAnio(page, '.mapa__anios', 1971);
+    await expect(page).toHaveURL(/\/biblioteca\/$/u);
+  });
+
+  test('tocar una pregunta de la lista la elige', async ({ page }) => {
+    await abrir(page, { ruta: '/biblioteca/', ancho: 390 });
+    const cuadro = page.getByRole('combobox', { name: 'Buscar por pregunta del libro' });
+    await cuadro.tap();
+    await cuadro.fill('lista enlazada');
+    await page.getByRole('option').first().tap();
+    await expect(page).toHaveURL(/\?capitulo=[a-z0-9-]+$/u);
+    await expect(page.locator('[data-ficha] h3')).toContainText('lista enlazada');
+  });
 });
 
 test('la lista virtual mantiene aria-setsize, aria-posinset y nunca suelta el foco al desplazarse', async ({

@@ -80,6 +80,14 @@ describe('x86-64 por dentro', () => {
     );
   });
 
+  it('pone `al` como código, porque también es una palabra', () => {
+    expect(leer('x86-64', '00 00')).toMatchObject({
+      texto: 'addb %al, (%rax)',
+      hace: 'Suma `al` al byte que hay en la dirección rax.',
+    });
+    expect(leer('x86-64', '66 98')).toMatchObject({ hace: 'Extiende el signo de `al` hasta llenar ax.' });
+  });
+
   it('no repite dos veces la misma dirección', () => {
     expect(leer('x86-64', '21 08').hace).toBe(
       'Hace la Y lógica de los 4 bytes que hay en la dirección rax y ecx, y guarda el resultado ahí mismo.',

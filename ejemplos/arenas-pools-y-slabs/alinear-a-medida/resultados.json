@@ -1,0 +1,29 @@
+{
+  "id": "arenas-pools-y-slabs/alinear-a-medida",
+  "huella": "488950888caf07ec601e84511c5135322c5121fccff7cc76ba494c61b7ae94dd",
+  "huellas": {
+    "manifiesto": "4178ca6c0192946dcac2500758b62e417808f14e88099f9ff91a8540c0ed83c8",
+    "archivos": [
+      {
+        "nombre": "alinear.c",
+        "huella": "0d380d55ce91702e7f00f5c328c3f17a9c3c9a4281060b1bf335fda4ea7f9733"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T07:10:14.128Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra alinear.c -o alinear && ./alinear",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cada cosa la suya      el double empieza en  5000 y la arena avanza  5008 bytes\ntodo a 16              el double empieza en 16000 y la arena avanza 16008 bytes\nla zona empieza 16 bytes después de un múltiplo de 64, y la línea, 0\n",
+      "errores": ""
+    }
+  ]
+}

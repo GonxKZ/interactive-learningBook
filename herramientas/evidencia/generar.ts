@@ -11,12 +11,17 @@ import {
   LIMITE_DE_MEMORIA,
   LIMITE_DE_SEGUNDOS,
 } from '#dominio/evidencia/defectos.ts';
-import type { ManifiestoDeEjemplo, ResultadoDeEjemplo } from '#dominio/evidencia/evidencia.ts';
+import type {
+  EstadoDeLaMaquina,
+  ManifiestoDeEjemplo,
+  ResultadoDeEjemplo,
+} from '#dominio/evidencia/evidencia.ts';
 import { juzgarEjemplo, programasDeUnaOrden } from '#dominio/evidencia/juicio.ts';
 import type { PasoEjecutado } from '#dominio/evidencia/juicio.ts';
 import { carpetaDeEjemplo, identidadDeEstaMaquina, leerEjemplo } from '#infra/evidencia/carpetas.ts';
 import { CARPETA_DENTRO, ejecutarAislado, tomarCerrojo } from './aislamiento.ts';
 import type { Entorno } from './aislamiento.ts';
+import { vigilarLaMaquina } from './estado.ts';
 import type { Desenlace } from './reparto.ts';
 import { versiones } from './versiones.ts';
 
@@ -56,8 +61,8 @@ async function ronda(
   }
 }
 
-/** Lo guardado y lo nuevo son lo mismo si solo cambia la fecha. */
-const sinFecha = ({ ejecutado: _, ...resto }: ResultadoDeEjemplo): string => jsonCanonico(resto);
+/** Lo guardado y lo nuevo son lo mismo si solo cambia cuándo se hizo y cómo estaba entonces la máquina. */
+const sinFecha = ({ ejecutado: _, estado: __, ...resto }: ResultadoDeEjemplo): string => jsonCanonico(resto);
 
 export async function generarEjemplo(
   entorno: Entorno,
@@ -73,22 +78,29 @@ export async function generarEjemplo(
   if (delManifiesto.length > 0 || carpeta.huella === null) return { clase: 'fallo', errores: delManifiesto };
   if (!forzar && defectosDeEjemplo(carpeta).length === 0) return { clase: 'al-dia' };
 
+  const programas = [...new Set(manifiesto.pasos.flatMap(({ orden }) => programasDeUnaOrden(orden)))];
+  const sinInstalar = programas.flatMap((programa) => entorno.faltan.get(programa) ?? []);
+  if (sinInstalar.length > 0) return { clase: 'fallo', errores: sinInstalar };
+
   const origen = carpetaDeEjemplo(raiz, id);
   const gpu = usaLaGpu(manifiesto);
   const soltar = gpu ? await tomarCerrojo(CERROJO_DE_GPU) : () => undefined;
+  const terminar = await vigilarLaMaquina();
+  let estado: EstadoDeLaMaquina;
   let rondas: readonly [PasoEjecutado[], PasoEjecutado[]];
   try {
     rondas = [await ronda(entorno, origen, manifiesto, gpu), await ronda(entorno, origen, manifiesto, gpu)];
   } finally {
     soltar();
+    estado = await terminar();
   }
-  const programas = [...new Set(manifiesto.pasos.flatMap(({ orden }) => programasDeUnaOrden(orden)))];
   const veredicto = juzgarEjemplo({
     manifiesto,
     rondas,
     maquina: { carpeta: CARPETA_DENTRO, casas: entorno.casas, ...identidadDeEstaMaquina() },
     huella: carpeta.huella,
     herramientas: await versiones(entorno, programas, gpu),
+    estado,
     ejecutado: new Date().toISOString(),
   });
   if (!veredicto.bien) return { clase: 'fallo', errores: veredicto.errores };

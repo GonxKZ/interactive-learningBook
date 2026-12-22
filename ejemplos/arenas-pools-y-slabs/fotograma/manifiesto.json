@@ -1,0 +1,44 @@
+{
+  "id": "arenas-pools-y-slabs/fotograma",
+  "titulo": "Lo que cuesta un fotograma según de dónde salgan los nodos",
+  "archivos": [
+    "fotograma.c"
+  ],
+  "pasos": [
+    {
+      "id": "diez-mil",
+      "titulo": "Con diez mil partículas",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 fotograma.c -o fotograma && ./fotograma 10000",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^arena nueva cada vez"
+        }
+      }
+    },
+    {
+      "id": "un-millon",
+      "titulo": "Con un millón de partículas",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 fotograma.c -o fotograma && ./fotograma 1000000",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^arena nueva cada vez"
+        }
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "un-millon",
+    "pregunta": "¿Cuánto tarda cada manera de pedir y liberar los nodos de un fotograma?",
+    "magnitud": "tiempo por nodo",
+    "unidad": "ns",
+    "variable": "de dónde sale la memoria",
+    "amenazas": [
+      "La máquina estaba compartida con otros programas. Se guarda la mejor de muchas repeticiones, que es la que menos estorbos tuvo.",
+      "Los nodos se liberan celda a celda, en un orden que salta por la memoria. Con otro orden, `free` y el pool tardarían otra cosa.",
+      "Una sola máquina y una versión de glibc."
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "id": "llamadas-al-sistema/excepciones",
+  "titulo": "Cinco excepciones del procesador, elegidas por su número",
+  "archivos": [
+    "fallar.c"
+  ],
+  "pasos": [
+    {
+      "id": "division",
+      "titulo": "Dividir entre cero",
+      "orden": "gcc -std=gnu23 -O0 fallar.c -o fallar && strace -e trace=none ./fallar 0",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGFPE"
+      }
+    },
+    {
+      "id": "parada",
+      "titulo": "Un punto de parada sin depurador",
+      "orden": "strace -e trace=none ./fallar 3",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGTRAP"
+      }
+    },
+    {
+      "id": "invalida",
+      "titulo": "Una instrucción que no existe",
+      "orden": "strace -e trace=none ./fallar 6",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGILL"
+      }
+    },
+    {
+      "id": "proteccion",
+      "titulo": "Una instrucción privilegiada",
+      "orden": "strace -e trace=none ./fallar 13",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "pagina",
+      "titulo": "Un puntero nulo",
+      "orden": "strace -e trace=none ./fallar 14",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    }
+  ],
+  "determinista": true
+}

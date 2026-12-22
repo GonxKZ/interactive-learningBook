@@ -1,0 +1,38 @@
+{
+  "id": "llamadas-al-sistema/sin-biblioteca",
+  "huella": "03cc6d414363b96fbdb4842a0433b988a6f0dfdc0b62058c52e32c12e14e63fa",
+  "huellas": {
+    "manifiesto": "17066ae5d400e5483c1b0881072b4b34b09f975b6a9d893ff6ac0472206c0686",
+    "archivos": [
+      {
+        "nombre": "hola.s",
+        "huella": "faeef400caf697e1c3135d8d212d52bb056214ac21c85274858bcb9bb7c759ae"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:19:38.733Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "strace": "strace -- version 6.19"
+  },
+  "pasos": [
+    {
+      "id": "strace",
+      "orden": "gcc -nostdlib -static hola.s -o hola && strace ./hola 2>&1 > /dev/null",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "execve(\"./hola\", [\"./hola\"], ‹A› /* 11 vars */) = 0\nwrite(1, \"hola\\n\", 5)                   = 5\nexit(0)                                 = ?\n+++ exited with 0 +++\n",
+      "errores": ""
+    },
+    {
+      "id": "olvido",
+      "orden": "sed '/# exit/,/syscall/d' hola.s > corto.s && gcc -nostdlib -static corto.s -o corto && ./corto",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "hola\n",
+      "errores": ""
+    }
+  ]
+}

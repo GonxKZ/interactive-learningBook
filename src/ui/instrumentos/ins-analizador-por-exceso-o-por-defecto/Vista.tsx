@@ -16,8 +16,10 @@ import {
   cuantos,
   idDeFuncion,
 } from '#dominio/instrumentos/ins-analizador-por-exceso-o-por-defecto/piezas.ts';
+import { Molde } from '../../laboratorio/Molde.tsx';
 import { registrarVista } from '../../laboratorio/vista.ts';
 import type { PropsDeVista } from '../../laboratorio/vista.ts';
+import { useAsomar } from '../comun/asomar.ts';
 
 type Props = PropsDeVista<typeof mesaDelAnalizador>;
 
@@ -64,7 +66,7 @@ function Codigo({ estado, pieza, actuar }: Pick<Props, 'estado' | 'pieza' | 'act
               actuar({ tipo: 'mirar', funcion: funcion.id });
             }}
           >
-            que el analizador lea <code>{funcion.nombre}</code>
+            que <span className="analizador__quien">el analizador</span> lea <code>{funcion.nombre}</code>
           </button>
         )}
       </div>
@@ -86,7 +88,10 @@ function Ficha({ funcion, estado, pieza }: Pick<Props, 'estado' | 'pieza'> & { r
       ) : (
         <>
           <b data-valor>{juicio.avisa ? 'avisa' : 'calla'}</b>
-          <span>{juicio.falla ? 'y falla' : 'y está bien'}</span>
+          <span>
+            <i>{juicio.falla ? 'y ' : 'y está '}</i>
+            {juicio.falla ? 'falla' : 'bien'}
+          </span>
         </>
       )}
     </div>
@@ -115,18 +120,39 @@ function Balanza({ estado: { juicios }, pieza }: Pick<Props, 'estado' | 'pieza'>
   );
 }
 
-function Vista(props: Props) {
-  const { estado, pieza } = props;
+/** Cómo decide. El nombre guarda el sitio del más largo, para que al cambiarlo no se mueva lo de debajo. */
+function Politica({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   return (
-    <div className="analizador">
-      <p>
-        El analizador decide así:{' '}
+    <p className="analizador__politica">
+      <span className="analizador__asi">El analizador decide así: </span>
+      <span className="apilado">
         <b data-valor {...pieza('analizador')}>
           {POLITICAS[estado.politica].nombre}
         </b>
-      </p>
+        <span className="apilado__moldes" aria-hidden="true">
+          {IDS_DE_POLITICA.map((id) => (
+            <b key={id}>
+              <Molde texto={POLITICAS[id].nombre} />
+            </b>
+          ))}
+        </span>
+      </span>
+    </p>
+  );
+}
+
+function Vista(props: Props) {
+  const { estado, pieza } = props;
+  const ultima = estado.juicios.at(-1)?.id;
+  const fichas = useAsomar<HTMLDivElement>(
+    `[data-pieza="${ultima === undefined ? '' : idDeFuncion(ultima)}"]`,
+    ultima ?? null,
+  );
+  return (
+    <div className="analizador">
+      <Politica {...props} />
       <Codigo {...props} />
-      <div className="analizador__fichas" {...pieza('funciones')}>
+      <div className="analizador__fichas" ref={fichas} {...pieza('funciones')}>
         {BATERIA.map((funcion) => (
           <Ficha key={funcion.id} funcion={funcion} estado={estado} pieza={pieza} />
         ))}

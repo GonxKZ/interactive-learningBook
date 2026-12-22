@@ -1,0 +1,28 @@
+Dos núcleos leen lo mismo
+
+Cada núcleo lee `x` dos veces. Mira qué hace falta la primera vez y qué hace falta la segunda.
+
+¿Cuántas veces tiene que mandar la memoria la línea para esas cuatro lecturas?
+  ( ) Una
+  (x) Dos
+  ( ) Cuatro
+
+La manda 2 veces, una por núcleo. Las dos copias se quedan en S, y mientras nadie escriba valen las dos. Las lecturas siguientes no salen de su caché.
+
+Historia (8 pasos)
+1. El núcleo 0 lee `x`
+   El núcleo 0 quiere leer `x`. No tiene la línea 0. Pide GetS por el bus.
+2. Llega el GetS del núcleo 0
+   Todos oyen que el núcleo 0 quiere la línea 0 para leer. Contesta la memoria, que está al día.
+3. Llega al núcleo 0 la línea que manda la memoria
+   Al núcleo 0 le llega la línea 0, y la guarda en S. Lee `x`, que vale 0.
+4. El núcleo 1 lee `x`
+   El núcleo 1 quiere leer `x`. No tiene la línea 0. Pide GetS por el bus.
+5. Llega el GetS del núcleo 1
+   Todos oyen que el núcleo 1 quiere la línea 0 para leer. Contesta la memoria, que está al día.
+6. Llega al núcleo 1 la línea que manda la memoria
+   Al núcleo 1 le llega la línea 0, y la guarda en S. Lee `x`, que vale 0.
+7. El núcleo 0 lee `x`
+   El núcleo 0 lee `x`, que vale 0. Tiene la línea 0 en S, y no necesita pedir nada.
+8. El núcleo 1 lee `x`
+   El núcleo 1 lee `x`, que vale 0. Tiene la línea 0 en S, y no necesita pedir nada.

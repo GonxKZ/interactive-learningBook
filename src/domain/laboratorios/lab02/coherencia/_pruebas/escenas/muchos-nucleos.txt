@@ -1,0 +1,101 @@
+Preguntar a todos o preguntar a uno
+
+Los núcleos 0 y 1 comparten `x`; el 2 y el 3 usan cada uno su variable. Cuenta cuántas veces tiene que mirar una caché por algo que ha pedido otro.
+
+¿Cuántas de esas búsquedas se ahorran con el directorio?
+  ( ) Ninguna
+  ( ) La mitad
+  (x) Más de la mitad
+  ( ) Todas
+
+Por el bus, cada petición hace mirar a las otras tres cachés: 18 búsquedas. El directorio sabe quién tiene la línea y solo le pregunta a ese, y bastan 3. Se paga con mensajes, que son 18 en lugar de 12, porque el directorio reenvía peticiones y espera acuses. Además tiene que guardar una lista por cada línea.
+
+Por el bus (20 pasos)
+1. El núcleo 0 lee `x`
+   El núcleo 0 quiere leer `x`. No tiene la línea 0. Pide GetS por el bus.
+2. Llega el GetS del núcleo 0
+   Todos oyen que el núcleo 0 quiere la línea 0 para leer. No la tiene nadie. Contesta la memoria, y dice que es la única copia.
+3. Llega al núcleo 0 la línea que manda la memoria
+   Al núcleo 0 le llega la línea 0, y la guarda en E. Lee `x`, que vale 0.
+4. El núcleo 1 lee `x`
+   El núcleo 1 quiere leer `x`. No tiene la línea 0. Pide GetS por el bus.
+5. Llega el GetS del núcleo 1
+   Todos oyen que el núcleo 1 quiere la línea 0 para leer. El núcleo 0 la tenía en E: la manda al núcleo 1 y a la memoria, y la suya pasa a S.
+6. Llega al núcleo 1 la línea que manda el núcleo 0
+   La memoria también la recibe, y ya tenía lo mismo. Al núcleo 1 le llega la línea 0, y la guarda en S. Lee `x`, que vale 0.
+7. El núcleo 2 lee `c`
+   El núcleo 2 quiere leer `c`. No tiene la línea 1. Pide GetS por el bus.
+8. Llega el GetS del núcleo 2
+   Todos oyen que el núcleo 2 quiere la línea 1 para leer. No la tiene nadie. Contesta la memoria, y dice que es la única copia.
+9. Llega al núcleo 2 la línea que manda la memoria
+   Al núcleo 2 le llega la línea 1, y la guarda en E. Lee `c`, que vale 0.
+10. El núcleo 3 lee `d`
+   El núcleo 3 quiere leer `d`. No tiene la línea 2. Pide GetS por el bus.
+11. Llega el GetS del núcleo 3
+   Todos oyen que el núcleo 3 quiere la línea 2 para leer. No la tiene nadie. Contesta la memoria, y dice que es la única copia.
+12. Llega al núcleo 3 la línea que manda la memoria
+   Al núcleo 3 le llega la línea 2, y la guarda en E. Lee `d`, que vale 0.
+13. El núcleo 0 escribe 1 en `x`
+   El núcleo 0 quiere escribir 1 en `x`. Tiene la línea 0 en S, que deja leer y no escribir. Pide GetM por el bus.
+14. Llega el GetM del núcleo 0
+   Todos oyen que el núcleo 0 quiere la línea 0 para escribir. El núcleo 1 pierde su copia, que estaba en S. Contesta la memoria, que manda la línea aunque el 0 ya la tenga.
+15. Llega al núcleo 0 la línea que manda la memoria
+   El núcleo 0 ya puede escribir: su copia de la línea 0 pasa a M. Escribe 1 en `x`.
+16. El núcleo 1 lee `x`
+   El núcleo 1 quiere leer `x`. Su copia de la línea 0 ya no vale, y en ella `x` se quedó en 0. Pide GetS por el bus.
+17. Llega el GetS del núcleo 1
+   Todos oyen que el núcleo 1 quiere la línea 0 para leer. El núcleo 0 la tenía en M: la manda al núcleo 1 y a la memoria, y la suya pasa a S.
+18. Llega al núcleo 1 la línea que manda el núcleo 0
+   La memoria la guarda y vuelve a estar al día. Al núcleo 1 le llega la línea 0, y la guarda en S. Lee `x`, que vale 1.
+19. El núcleo 2 suma 1 a `c`
+   El núcleo 2 suma 1 a `c`, que pasa a valer 1. Tenía la línea 1 en E y sabe que nadie más la tiene, así que la pasa a M sin decir nada.
+20. El núcleo 3 suma 1 a `d`
+   El núcleo 3 suma 1 a `d`, que pasa a valer 1. Tenía la línea 2 en E y sabe que nadie más la tiene, así que la pasa a M sin decir nada.
+
+Con directorio (23 pasos)
+1. El núcleo 0 lee `x`
+   El núcleo 0 quiere leer `x`. No tiene la línea 0. Pide GetS al directorio.
+2. Llega el GetS del núcleo 0
+   El directorio mira lo que tiene apuntado de la línea 0: no la tiene nadie. Se la manda al núcleo 0 y lo apunta.
+3. Llega al núcleo 0 la línea que manda el directorio
+   Al núcleo 0 le llega la línea 0, y la guarda en E. Lee `x`, que vale 0.
+4. El núcleo 1 lee `x`
+   El núcleo 1 quiere leer `x`. No tiene la línea 0. Pide GetS al directorio.
+5. Llega el GetS del núcleo 1
+   El directorio mira lo que tiene apuntado de la línea 0: responde de ella el núcleo 0. Le reenvía la petición para que se la mande al 1.
+6. Llega el Fwd-GetS del directorio
+   El núcleo 0 la tenía en E: la manda al núcleo 1 y a la memoria, y la suya pasa a S.
+7. Llega al núcleo 1 la línea que manda el núcleo 0 y 1 mensaje más
+   La memoria también la recibe, y ya tenía lo mismo. Al núcleo 1 le llega la línea 0, y la guarda en S. Lee `x`, que vale 0.
+8. El núcleo 2 lee `c`
+   El núcleo 2 quiere leer `c`. No tiene la línea 1. Pide GetS al directorio.
+9. Llega el GetS del núcleo 2
+   El directorio mira lo que tiene apuntado de la línea 1: no la tiene nadie. Se la manda al núcleo 2 y lo apunta.
+10. Llega al núcleo 2 la línea que manda el directorio
+   Al núcleo 2 le llega la línea 1, y la guarda en E. Lee `c`, que vale 0.
+11. El núcleo 3 lee `d`
+   El núcleo 3 quiere leer `d`. No tiene la línea 2. Pide GetS al directorio.
+12. Llega el GetS del núcleo 3
+   El directorio mira lo que tiene apuntado de la línea 2: no la tiene nadie. Se la manda al núcleo 3 y lo apunta.
+13. Llega al núcleo 3 la línea que manda el directorio
+   Al núcleo 3 le llega la línea 2, y la guarda en E. Lee `d`, que vale 0.
+14. El núcleo 0 escribe 1 en `x`
+   El núcleo 0 quiere escribir 1 en `x`. Tiene la línea 0 en S, que deja leer y no escribir. Pide GetM al directorio.
+15. Llega el GetM del núcleo 0
+   El directorio mira lo que tiene apuntado de la línea 0: la tienen para leer los núcleos 0 y 1. Se la manda al 0, le dice que espere 1 acuse y avisa al núcleo 1 para que tire su copia.
+16. Llega al núcleo 0 la línea que manda el directorio y 1 mensaje más
+   El núcleo 1 tira su copia, que estaba en S, y se lo dice al 0. Al núcleo 0 le llega la línea 0, pero todavía no puede escribir en ella: le falta un acuse.
+17. Llega el Inv-Ack del núcleo 1
+   Llega el acuse que faltaba. El núcleo 0 ya puede escribir: su copia de la línea 0 pasa a M. Escribe 1 en `x`.
+18. El núcleo 1 lee `x`
+   El núcleo 1 quiere leer `x`. Su copia de la línea 0 ya no vale, y en ella `x` se quedó en 0. Pide GetS al directorio.
+19. Llega el GetS del núcleo 1
+   El directorio mira lo que tiene apuntado de la línea 0: responde de ella el núcleo 0. Le reenvía la petición para que se la mande al 1.
+20. Llega el Fwd-GetS del directorio
+   El núcleo 0 la tenía en M: la manda al núcleo 1 y a la memoria, y la suya pasa a S.
+21. Llega al núcleo 1 la línea que manda el núcleo 0 y 1 mensaje más
+   La memoria la guarda y vuelve a estar al día. Al núcleo 1 le llega la línea 0, y la guarda en S. Lee `x`, que vale 1.
+22. El núcleo 2 suma 1 a `c`
+   El núcleo 2 suma 1 a `c`, que pasa a valer 1. Tenía la línea 1 en E y sabe que nadie más la tiene, así que la pasa a M sin decir nada.
+23. El núcleo 3 suma 1 a `d`
+   El núcleo 3 suma 1 a `d`, que pasa a valer 1. Tenía la línea 2 en E y sabe que nadie más la tiene, así que la pasa a M sin decir nada.

@@ -1,0 +1,925 @@
+# dos-lectores
+nucleo-0 · Núcleo 0 · ha terminado
+    Lee y escribe solo en su propia caché. Lo último que ha leído es `x`, que valía 0.
+nucleo-0/programa · Programa del núcleo 0 · 2 de 2
+    Lo que hace este núcleo, de arriba abajo.
+nucleo-0/programa/0 · `r = x;` · hecha
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-0/programa/1 · `r = x;` · hecha
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-0/linea-0 · Línea 0, en la caché del núcleo 0 · S →copia memoria/linea-0 →describe tabla/s
+    Se puede leer. Puede que otras cachés también la tengan, y por eso no se puede escribir sin pedir permiso.
+nucleo-0/linea-0/dato-0 · `x` · 0
+    Ocupa los bytes 0 a 7 de la línea 0.
+nucleo-0/linea-0/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+nucleo-1 · Núcleo 1 · ha terminado
+    Lee y escribe solo en su propia caché. Lo último que ha leído es `x`, que valía 0.
+nucleo-1/programa · Programa del núcleo 1 · 2 de 2
+    Lo que hace este núcleo, de arriba abajo.
+nucleo-1/programa/0 · `r = x;` · hecha
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-1/programa/1 · `r = x;` · hecha
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-1/linea-0 · Línea 0, en la caché del núcleo 1 · S →copia memoria/linea-0 →describe tabla/s
+    Se puede leer. Puede que otras cachés también la tengan, y por eso no se puede escribir sin pedir permiso.
+nucleo-1/linea-0/dato-0 · `x` · 0
+    Ocupa los bytes 0 a 7 de la línea 0.
+nucleo-1/linea-0/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+red · Bus · sin mensajes [Peticiones: 2] [Mensajes: 4] [Búsquedas por encargo de otro núcleo: 2] [Copias invalidadas: 0] [Peticiones por compartición falsa: 0]
+    Lo que se dice aquí lo oyen todas las cachés y la memoria, y solo cabe una petición cada vez.
+memoria · Memoria · 1 línea [Líneas que ha mandado: 2] [Líneas que ha recibido: 0] [Líneas que han ido de una caché a otra: 0]
+    De cada línea sabe si está repartida o si responde de ella alguna caché, pero no cuál.
+memoria/linea-0 · Línea 0, en la memoria · repartida para leer
+    Tiene lo último que se ha escrito.
+memoria/linea-0/dato-0 · `x` · 0
+    Ocupa los bytes 0 a 7 de la línea 0.
+memoria/linea-0/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+tabla · Tabla de MSI · 3 estados →apunta tabla/s/leer
+    Todas las cachés siguen esta tabla, y con eso basta para que se pongan de acuerdo. Es la misma que usa la simulación.
+
+# alguien-escribe
+nucleo-0 · Núcleo 0 · ha terminado
+    Lee y escribe solo en su propia caché. Lo último que ha leído es `a`, que valía 0.
+nucleo-0/programa · Programa del núcleo 0 · 2 de 2
+    Lo que hace este núcleo, de arriba abajo.
+nucleo-0/programa/0 · `r = a;` · hecha
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-0/programa/1 · `a = 1;` · hecha
+    Escribe sin mirar lo que había. Aun así necesita la línea para él solo, porque al lado puede haber otras variables.
+nucleo-0/linea-0 · Línea 0, en la caché del núcleo 0 · S →copia memoria/linea-0 →describe tabla/s
+    Se puede leer. Puede que otras cachés también la tengan, y por eso no se puede escribir sin pedir permiso.
+nucleo-0/linea-0/dato-0 · `a` · 1
+    Ocupa los bytes 0 a 7 de la línea 0.
+nucleo-0/linea-0/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+nucleo-1 · Núcleo 1 · esperando la línea
+    Lee y escribe solo en su propia caché. Lo último que ha leído es `a`, que valía 0.
+nucleo-1/programa · Programa del núcleo 1 · 2 de 2
+    Lo que hace este núcleo, de arriba abajo.
+nucleo-1/programa/0 · `r = a;` · hecha
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-1/programa/1 · `r = a;` · en marcha
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+red · Bus · 1 mensaje [Peticiones: 4] [Mensajes: 8] [Búsquedas por encargo de otro núcleo: 4] [Copias invalidadas: 1] [Peticiones por compartición falsa: 0]
+    Lo que se dice aquí lo oyen todas las cachés y la memoria, y solo cabe una petición cada vez.
+mensaje-8 · Mensaje Datos · línea 0, del núcleo 0 al núcleo 1 y a la memoria →apunta nucleo-1 →apunta memoria →describe memoria/linea-0
+    Lleva la línea entera, con todas sus variables.
+nucleo-1/linea-0 · Línea 0, de camino · de camino
+    Va entera, con todas las variables que tiene dentro.
+nucleo-1/linea-0/dato-0 · `a` · 1
+    Ocupa los bytes 0 a 7 de la línea 0.
+nucleo-1/linea-0/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+memoria · Memoria · 1 línea [Líneas que ha mandado: 3] [Líneas que ha recibido: 0] [Líneas que han ido de una caché a otra: 1]
+    De cada línea sabe si está repartida o si responde de ella alguna caché, pero no cuál.
+memoria/linea-0 · Línea 0, en la memoria · responde de ella una caché, atrasada
+    Una caché ha escrito en su copia y todavía no la ha mandado aquí.
+memoria/linea-0/dato-0 · `a` · 0 (caducado)
+    Ocupa los bytes 0 a 7 de la línea 0. Aquí se quedó con este valor cuando otro núcleo escribió en la línea, y ya no se puede usar.
+memoria/linea-0/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+tabla · Tabla de MSI · 3 estados →apunta tabla/m/gets
+    Todas las cachés siguen esta tabla, y con eso basta para que se pongan de acuerdo. Es la misma que usa la simulación.
+
+# sin-avisar-a-nadie
+nucleo-0 · Núcleo 0 · esperando la línea
+    Lee y escribe solo en su propia caché. Lo último que ha leído es `v[8]`, que valía 0.
+nucleo-0/programa · Programa del núcleo 0 · 4 de 8
+    Lo que hace este núcleo, de arriba abajo.
+nucleo-0/programa/0 · `r = v[0];` · hecha
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-0/programa/1 · `v[0] = 1;` · hecha
+    Escribe sin mirar lo que había. Aun así necesita la línea para él solo, porque al lado puede haber otras variables.
+nucleo-0/programa/2 · `r = v[8];` · hecha
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-0/programa/3 · `v[8] = 2;` · en marcha
+    Escribe sin mirar lo que había. Aun así necesita la línea para él solo, porque al lado puede haber otras variables.
+nucleo-0/programa/4 · `r = v[16];` · pendiente
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-0/programa/5 · `v[16] = 3;` · pendiente
+    Escribe sin mirar lo que había. Aun así necesita la línea para él solo, porque al lado puede haber otras variables.
+nucleo-0/programa/6 · `r = v[24];` · pendiente
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-0/programa/7 · `v[24] = 4;` · pendiente
+    Escribe sin mirar lo que había. Aun así necesita la línea para él solo, porque al lado puede haber otras variables.
+nucleo-0/linea-0 · Línea 0, en la caché del núcleo 0 · M →copia memoria/linea-0 →describe tabla/m
+    Es la única copia. Se puede leer y escribir en ella, y la memoria puede estar atrasada.
+nucleo-0/linea-0/dato-0 · `v[0]` · 1
+    Ocupa los bytes 0 a 7 de la línea 0.
+nucleo-0/linea-0/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+nucleo-0/linea-2 · Línea 2, en la caché del núcleo 0 · no la tiene →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+nucleo-0/linea-3 · Línea 3, en la caché del núcleo 0 · no la tiene →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+nucleo-1 · Núcleo 1 · ha terminado
+    Lee y escribe solo en su propia caché.
+nucleo-1/linea-0 · Línea 0, en la caché del núcleo 1 · no la tiene →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+nucleo-1/linea-1 · Línea 1, en la caché del núcleo 1 · no la tiene →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+nucleo-1/linea-2 · Línea 2, en la caché del núcleo 1 · no la tiene →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+nucleo-1/linea-3 · Línea 3, en la caché del núcleo 1 · no la tiene →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+red · Bus · 1 mensaje [Peticiones: 4] [Mensajes: 8] [Búsquedas por encargo de otro núcleo: 4] [Copias invalidadas: 0] [Peticiones por compartición falsa: 0]
+    Lo que se dice aquí lo oyen todas las cachés y la memoria, y solo cabe una petición cada vez.
+mensaje-8 · Mensaje Datos · línea 1, de la memoria al núcleo 0 →apunta nucleo-0 →describe memoria/linea-1
+    Lleva la línea entera, con todas sus variables.
+nucleo-0/linea-1 · Línea 1, de camino · de camino
+    Va entera, con todas las variables que tiene dentro.
+nucleo-0/linea-1/dato-1 · `v[8]` · 0
+    Ocupa los bytes 0 a 7 de la línea 1.
+nucleo-0/linea-1/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+memoria · Memoria · 4 líneas [Líneas que ha mandado: 4] [Líneas que ha recibido: 0] [Líneas que han ido de una caché a otra: 0]
+    De cada línea sabe si está repartida o si responde de ella alguna caché, pero no cuál.
+memoria/linea-0 · Línea 0, en la memoria · responde de ella una caché, atrasada
+    Una caché ha escrito en su copia y todavía no la ha mandado aquí.
+memoria/linea-0/dato-0 · `v[0]` · 0 (caducado)
+    Ocupa los bytes 0 a 7 de la línea 0. Aquí se quedó con este valor cuando otro núcleo escribió en la línea, y ya no se puede usar.
+memoria/linea-0/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+memoria/linea-1 · Línea 1, en la memoria · responde de ella una caché
+    Tiene lo último que se ha escrito.
+memoria/linea-1/dato-1 · `v[8]` · 0
+    Ocupa los bytes 0 a 7 de la línea 1.
+memoria/linea-1/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+memoria/linea-2 · Línea 2, en la memoria · no la tiene nadie
+    Tiene lo último que se ha escrito.
+memoria/linea-2/dato-2 · `v[16]` · 0
+    Ocupa los bytes 0 a 7 de la línea 2.
+memoria/linea-2/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+memoria/linea-3 · Línea 3, en la memoria · no la tiene nadie
+    Tiene lo último que se ha escrito.
+memoria/linea-3/dato-3 · `v[24]` · 0
+    Ocupa los bytes 0 a 7 de la línea 3.
+memoria/linea-3/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+tabla · Tabla de MSI · 3 estados →apunta tabla/i/getm
+    Todas las cachés siguen esta tabla, y con eso basta para que se pongan de acuerdo. Es la misma que usa la simulación.
+
+# sin-avisar-a-nadie, la otra historia
+nucleo-0 · Núcleo 0 · listo
+    Lee y escribe solo en su propia caché. Lo último que ha leído es `v[16]`, que valía 0.
+nucleo-0/programa · Programa del núcleo 0 · 5 de 8
+    Lo que hace este núcleo, de arriba abajo.
+nucleo-0/programa/0 · `r = v[0];` · hecha
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-0/programa/1 · `v[0] = 1;` · hecha
+    Escribe sin mirar lo que había. Aun así necesita la línea para él solo, porque al lado puede haber otras variables.
+nucleo-0/programa/2 · `r = v[8];` · hecha
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-0/programa/3 · `v[8] = 2;` · hecha
+    Escribe sin mirar lo que había. Aun así necesita la línea para él solo, porque al lado puede haber otras variables.
+nucleo-0/programa/4 · `r = v[16];` · hecha
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-0/programa/5 · `v[16] = 3;` · pendiente
+    Escribe sin mirar lo que había. Aun así necesita la línea para él solo, porque al lado puede haber otras variables.
+nucleo-0/programa/6 · `r = v[24];` · pendiente
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-0/programa/7 · `v[24] = 4;` · pendiente
+    Escribe sin mirar lo que había. Aun así necesita la línea para él solo, porque al lado puede haber otras variables.
+nucleo-0/linea-0 · Línea 0, en la caché del núcleo 0 · M →copia memoria/linea-0 →describe tabla/m
+    Es la única copia. Se puede leer y escribir en ella, y la memoria puede estar atrasada.
+nucleo-0/linea-0/dato-0 · `v[0]` · 1
+    Ocupa los bytes 0 a 7 de la línea 0.
+nucleo-0/linea-0/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+nucleo-0/linea-1 · Línea 1, en la caché del núcleo 0 · M →copia memoria/linea-1 →describe tabla/m
+    Es la única copia. Se puede leer y escribir en ella, y la memoria puede estar atrasada.
+nucleo-0/linea-1/dato-1 · `v[8]` · 2
+    Ocupa los bytes 0 a 7 de la línea 1.
+nucleo-0/linea-1/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+nucleo-0/linea-2 · Línea 2, en la caché del núcleo 0 · E →copia memoria/linea-2 →describe tabla/e
+    Es la única copia y es igual que la de la memoria. Se puede leer, y también escribir: entonces pasa a M sin avisar.
+nucleo-0/linea-2/dato-2 · `v[16]` · 0
+    Ocupa los bytes 0 a 7 de la línea 2.
+nucleo-0/linea-2/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+nucleo-0/linea-3 · Línea 3, en la caché del núcleo 0 · no la tiene →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+nucleo-1 · Núcleo 1 · ha terminado
+    Lee y escribe solo en su propia caché.
+nucleo-1/linea-0 · Línea 0, en la caché del núcleo 1 · no la tiene →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+nucleo-1/linea-1 · Línea 1, en la caché del núcleo 1 · no la tiene →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+nucleo-1/linea-2 · Línea 2, en la caché del núcleo 1 · no la tiene →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+nucleo-1/linea-3 · Línea 3, en la caché del núcleo 1 · no la tiene →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+red · Bus · sin mensajes [Peticiones: 3] [Mensajes: 6] [Búsquedas por encargo de otro núcleo: 3] [Copias invalidadas: 0] [Peticiones por compartición falsa: 0]
+    Lo que se dice aquí lo oyen todas las cachés y la memoria, y solo cabe una petición cada vez.
+memoria · Memoria · 4 líneas [Líneas que ha mandado: 3] [Líneas que ha recibido: 0] [Líneas que han ido de una caché a otra: 0]
+    De cada línea sabe si está repartida o si responde de ella alguna caché, pero no cuál.
+memoria/linea-0 · Línea 0, en la memoria · responde de ella una caché, atrasada
+    Una caché ha escrito en su copia y todavía no la ha mandado aquí.
+memoria/linea-0/dato-0 · `v[0]` · 0 (caducado)
+    Ocupa los bytes 0 a 7 de la línea 0. Aquí se quedó con este valor cuando otro núcleo escribió en la línea, y ya no se puede usar.
+memoria/linea-0/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+memoria/linea-1 · Línea 1, en la memoria · responde de ella una caché, atrasada
+    Una caché ha escrito en su copia y todavía no la ha mandado aquí.
+memoria/linea-1/dato-1 · `v[8]` · 0 (caducado)
+    Ocupa los bytes 0 a 7 de la línea 1. Aquí se quedó con este valor cuando otro núcleo escribió en la línea, y ya no se puede usar.
+memoria/linea-1/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+memoria/linea-2 · Línea 2, en la memoria · responde de ella una caché
+    Tiene lo último que se ha escrito.
+memoria/linea-2/dato-2 · `v[16]` · 0
+    Ocupa los bytes 0 a 7 de la línea 2.
+memoria/linea-2/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+memoria/linea-3 · Línea 3, en la memoria · no la tiene nadie
+    Tiene lo último que se ha escrito.
+memoria/linea-3/dato-3 · `v[24]` · 0
+    Ocupa los bytes 0 a 7 de la línea 3.
+memoria/linea-3/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+tabla · Tabla de MESI · 4 estados
+    Todas las cachés siguen esta tabla, y con eso basta para que se pongan de acuerdo. Es la misma que usa la simulación.
+
+# dos-contadores-una-linea
+nucleo-0 · Núcleo 0 · listo
+    Lee y escribe solo en su propia caché.
+nucleo-0/programa · Programa del núcleo 0 · 2 de 4
+    Lo que hace este núcleo, de arriba abajo.
+nucleo-0/programa/0 · `a++;` · hecha
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-0/programa/1 · `a++;` · hecha
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-0/programa/2 · `a++;` · pendiente
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-0/programa/3 · `a++;` · pendiente
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-0/linea-0 · Línea 0, en la caché del núcleo 0 · I, copia caducada →copia memoria/linea-0 →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+nucleo-0/linea-0/dato-0 · `a` · 2 (caducado)
+    Ocupa los bytes 0 a 7 de la línea 0. Aquí se quedó con este valor cuando otro núcleo escribió en la línea, y ya no se puede usar.
+nucleo-0/linea-0/dato-1 · `b` · 1 (caducado)
+    Ocupa los bytes 8 a 15 de la línea 0. Aquí se quedó con este valor cuando otro núcleo escribió en la línea, y ya no se puede usar.
+nucleo-0/linea-0/resto · El resto de la línea · 48 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+nucleo-1 · Núcleo 1 · esperando la línea
+    Lee y escribe solo en su propia caché.
+nucleo-1/programa · Programa del núcleo 1 · 2 de 4
+    Lo que hace este núcleo, de arriba abajo.
+nucleo-1/programa/0 · `b++;` · hecha
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-1/programa/1 · `b++;` · en marcha
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-1/programa/2 · `b++;` · pendiente
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-1/programa/3 · `b++;` · pendiente
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+red · Bus · 1 mensaje [Peticiones: 4] [Mensajes: 8] [Búsquedas por encargo de otro núcleo: 4] [Copias invalidadas: 3] [Peticiones por compartición falsa: 2]
+    Lo que se dice aquí lo oyen todas las cachés y la memoria, y solo cabe una petición cada vez.
+mensaje-8 · Mensaje Datos · línea 0, del núcleo 0 al núcleo 1 →apunta nucleo-1 →describe memoria/linea-0
+    Lleva la línea entera, con todas sus variables.
+nucleo-1/linea-0 · Línea 0, de camino · de camino
+    Va entera, con todas las variables que tiene dentro.
+nucleo-1/linea-0/dato-0 · `a` · 2
+    Ocupa los bytes 0 a 7 de la línea 0.
+nucleo-1/linea-0/dato-1 · `b` · 1
+    Ocupa los bytes 8 a 15 de la línea 0.
+nucleo-1/linea-0/resto · El resto de la línea · 48 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+memoria · Memoria · 1 línea [Líneas que ha mandado: 1] [Líneas que ha recibido: 0] [Líneas que han ido de una caché a otra: 3]
+    De cada línea sabe si está repartida o si responde de ella alguna caché, pero no cuál.
+memoria/linea-0 · Línea 0, en la memoria · responde de ella una caché, atrasada
+    Una caché ha escrito en su copia y todavía no la ha mandado aquí.
+memoria/linea-0/dato-0 · `a` · 0 (caducado)
+    Ocupa los bytes 0 a 7 de la línea 0. Aquí se quedó con este valor cuando otro núcleo escribió en la línea, y ya no se puede usar.
+memoria/linea-0/dato-1 · `b` · 0 (caducado)
+    Ocupa los bytes 8 a 15 de la línea 0. Aquí se quedó con este valor cuando otro núcleo escribió en la línea, y ya no se puede usar.
+memoria/linea-0/resto · El resto de la línea · 48 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+tabla · Tabla de MESI · 4 estados →apunta tabla/m/getm
+    Todas las cachés siguen esta tabla, y con eso basta para que se pongan de acuerdo. Es la misma que usa la simulación.
+
+# dos-contadores-dos-lineas
+nucleo-0 · Núcleo 0 · ha terminado
+    Lee y escribe solo en su propia caché.
+nucleo-0/programa · Programa del núcleo 0 · 4 de 4
+    Lo que hace este núcleo, de arriba abajo.
+nucleo-0/programa/0 · `a++;` · hecha
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-0/programa/1 · `a++;` · hecha
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-0/programa/2 · `a++;` · hecha
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-0/programa/3 · `a++;` · hecha
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-0/linea-0 · Línea 0, en la caché del núcleo 0 · M →copia memoria/linea-0 →describe tabla/m
+    Es la única copia. Se puede leer y escribir en ella, y la memoria puede estar atrasada.
+nucleo-0/linea-0/dato-0 · `a` · 4
+    Ocupa los bytes 0 a 7 de la línea 0.
+nucleo-0/linea-0/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+nucleo-0/linea-1 · Línea 1, en la caché del núcleo 0 · no la tiene →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+nucleo-1 · Núcleo 1 · listo
+    Lee y escribe solo en su propia caché.
+nucleo-1/programa · Programa del núcleo 1 · 3 de 4
+    Lo que hace este núcleo, de arriba abajo.
+nucleo-1/programa/0 · `b++;` · hecha
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-1/programa/1 · `b++;` · hecha
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-1/programa/2 · `b++;` · hecha
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-1/programa/3 · `b++;` · pendiente
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-1/linea-0 · Línea 0, en la caché del núcleo 1 · no la tiene →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+nucleo-1/linea-1 · Línea 1, en la caché del núcleo 1 · M →copia memoria/linea-1 →describe tabla/m
+    Es la única copia. Se puede leer y escribir en ella, y la memoria puede estar atrasada.
+nucleo-1/linea-1/dato-1 · `b` · 3
+    Ocupa los bytes 0 a 7 de la línea 1.
+nucleo-1/linea-1/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+red · Bus · sin mensajes [Peticiones: 2] [Mensajes: 4] [Búsquedas por encargo de otro núcleo: 2] [Copias invalidadas: 0] [Peticiones por compartición falsa: 0]
+    Lo que se dice aquí lo oyen todas las cachés y la memoria, y solo cabe una petición cada vez.
+memoria · Memoria · 2 líneas [Líneas que ha mandado: 2] [Líneas que ha recibido: 0] [Líneas que han ido de una caché a otra: 0]
+    De cada línea sabe si está repartida o si responde de ella alguna caché, pero no cuál.
+memoria/linea-0 · Línea 0, en la memoria · responde de ella una caché, atrasada
+    Una caché ha escrito en su copia y todavía no la ha mandado aquí.
+memoria/linea-0/dato-0 · `a` · 0 (caducado)
+    Ocupa los bytes 0 a 7 de la línea 0. Aquí se quedó con este valor cuando otro núcleo escribió en la línea, y ya no se puede usar.
+memoria/linea-0/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+memoria/linea-1 · Línea 1, en la memoria · responde de ella una caché, atrasada
+    Una caché ha escrito en su copia y todavía no la ha mandado aquí.
+memoria/linea-1/dato-1 · `b` · 0 (caducado)
+    Ocupa los bytes 0 a 7 de la línea 1. Aquí se quedó con este valor cuando otro núcleo escribió en la línea, y ya no se puede usar.
+memoria/linea-1/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+tabla · Tabla de MESI · 4 estados →apunta tabla/m/escribir
+    Todas las cachés siguen esta tabla, y con eso basta para que se pongan de acuerdo. Es la misma que usa la simulación.
+
+# falso-compartir-mesi
+nucleo-0 · Núcleo 0 · ha terminado
+    Lee y escribe solo en su propia caché.
+nucleo-0/programa · Programa del núcleo 0 · 6 de 6
+    Lo que hace este núcleo, de arriba abajo.
+nucleo-0/programa/0 · `a++;` · hecha
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-0/programa/1 · `a++;` · hecha
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-0/programa/2 · `a++;` · hecha
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-0/programa/3 · `a++;` · hecha
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-0/programa/4 · `a++;` · hecha
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-0/programa/5 · `a++;` · hecha
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-0/linea-0 · Línea 0, en la caché del núcleo 0 · M →copia memoria/linea-0 →describe tabla/m
+    Es la única copia. Se puede leer y escribir en ella, y la memoria puede estar atrasada.
+nucleo-0/linea-0/dato-0 · `a` · 6
+    Ocupa los bytes 0 a 7 de la línea 0.
+nucleo-0/linea-0/dato-1 · `b` · 5
+    Ocupa los bytes 8 a 15 de la línea 0.
+nucleo-0/linea-0/resto · El resto de la línea · 48 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+nucleo-1 · Núcleo 1 · listo
+    Lee y escribe solo en su propia caché.
+nucleo-1/programa · Programa del núcleo 1 · 5 de 6
+    Lo que hace este núcleo, de arriba abajo.
+nucleo-1/programa/0 · `b++;` · hecha
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-1/programa/1 · `b++;` · hecha
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-1/programa/2 · `b++;` · hecha
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-1/programa/3 · `b++;` · hecha
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-1/programa/4 · `b++;` · hecha
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-1/programa/5 · `b++;` · pendiente
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-1/linea-0 · Línea 0, en la caché del núcleo 1 · I, copia caducada →copia memoria/linea-0 →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+nucleo-1/linea-0/dato-0 · `a` · 5 (caducado)
+    Ocupa los bytes 0 a 7 de la línea 0. Aquí se quedó con este valor cuando otro núcleo escribió en la línea, y ya no se puede usar.
+nucleo-1/linea-0/dato-1 · `b` · 5 (caducado)
+    Ocupa los bytes 8 a 15 de la línea 0. Aquí se quedó con este valor cuando otro núcleo escribió en la línea, y ya no se puede usar.
+nucleo-1/linea-0/resto · El resto de la línea · 48 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+red · Bus · sin mensajes [Peticiones: 11] [Mensajes: 22] [Búsquedas por encargo de otro núcleo: 11] [Copias invalidadas: 10] [Peticiones por compartición falsa: 9]
+    Lo que se dice aquí lo oyen todas las cachés y la memoria, y solo cabe una petición cada vez.
+memoria · Memoria · 1 línea [Líneas que ha mandado: 1] [Líneas que ha recibido: 0] [Líneas que han ido de una caché a otra: 10]
+    De cada línea sabe si está repartida o si responde de ella alguna caché, pero no cuál.
+memoria/linea-0 · Línea 0, en la memoria · responde de ella una caché, atrasada
+    Una caché ha escrito en su copia y todavía no la ha mandado aquí.
+memoria/linea-0/dato-0 · `a` · 0 (caducado)
+    Ocupa los bytes 0 a 7 de la línea 0. Aquí se quedó con este valor cuando otro núcleo escribió en la línea, y ya no se puede usar.
+memoria/linea-0/dato-1 · `b` · 0 (caducado)
+    Ocupa los bytes 8 a 15 de la línea 0. Aquí se quedó con este valor cuando otro núcleo escribió en la línea, y ya no se puede usar.
+memoria/linea-0/resto · El resto de la línea · 48 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+tabla · Tabla de MESI · 4 estados →apunta tabla/i/escribir →apunta tabla/m/getm
+    Todas las cachés siguen esta tabla, y con eso basta para que se pongan de acuerdo. Es la misma que usa la simulación.
+
+# falso-compartir-mesi, la otra historia
+nucleo-0 · Núcleo 0 · ha terminado
+    Lee y escribe solo en su propia caché.
+nucleo-0/programa · Programa del núcleo 0 · 6 de 6
+    Lo que hace este núcleo, de arriba abajo.
+nucleo-0/programa/0 · `a++;` · hecha
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-0/programa/1 · `a++;` · hecha
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-0/programa/2 · `a++;` · hecha
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-0/programa/3 · `a++;` · hecha
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-0/programa/4 · `a++;` · hecha
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-0/programa/5 · `a++;` · hecha
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-0/linea-0 · Línea 0, en la caché del núcleo 0 · M →copia memoria/linea-0 →describe tabla/m
+    Es la única copia. Se puede leer y escribir en ella, y la memoria puede estar atrasada.
+nucleo-0/linea-0/dato-0 · `a` · 6
+    Ocupa los bytes 0 a 7 de la línea 0.
+nucleo-0/linea-0/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+nucleo-0/linea-1 · Línea 1, en la caché del núcleo 0 · no la tiene →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+nucleo-1 · Núcleo 1 · listo
+    Lee y escribe solo en su propia caché.
+nucleo-1/programa · Programa del núcleo 1 · 5 de 6
+    Lo que hace este núcleo, de arriba abajo.
+nucleo-1/programa/0 · `b++;` · hecha
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-1/programa/1 · `b++;` · hecha
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-1/programa/2 · `b++;` · hecha
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-1/programa/3 · `b++;` · hecha
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-1/programa/4 · `b++;` · hecha
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-1/programa/5 · `b++;` · pendiente
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-1/linea-0 · Línea 0, en la caché del núcleo 1 · no la tiene →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+nucleo-1/linea-1 · Línea 1, en la caché del núcleo 1 · M →copia memoria/linea-1 →describe tabla/m
+    Es la única copia. Se puede leer y escribir en ella, y la memoria puede estar atrasada.
+nucleo-1/linea-1/dato-1 · `b` · 5
+    Ocupa los bytes 0 a 7 de la línea 1.
+nucleo-1/linea-1/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+red · Bus · sin mensajes [Peticiones: 2] [Mensajes: 4] [Búsquedas por encargo de otro núcleo: 2] [Copias invalidadas: 0] [Peticiones por compartición falsa: 0]
+    Lo que se dice aquí lo oyen todas las cachés y la memoria, y solo cabe una petición cada vez.
+memoria · Memoria · 2 líneas [Líneas que ha mandado: 2] [Líneas que ha recibido: 0] [Líneas que han ido de una caché a otra: 0]
+    De cada línea sabe si está repartida o si responde de ella alguna caché, pero no cuál.
+memoria/linea-0 · Línea 0, en la memoria · responde de ella una caché, atrasada
+    Una caché ha escrito en su copia y todavía no la ha mandado aquí.
+memoria/linea-0/dato-0 · `a` · 0 (caducado)
+    Ocupa los bytes 0 a 7 de la línea 0. Aquí se quedó con este valor cuando otro núcleo escribió en la línea, y ya no se puede usar.
+memoria/linea-0/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+memoria/linea-1 · Línea 1, en la memoria · responde de ella una caché, atrasada
+    Una caché ha escrito en su copia y todavía no la ha mandado aquí.
+memoria/linea-1/dato-1 · `b` · 0 (caducado)
+    Ocupa los bytes 0 a 7 de la línea 1. Aquí se quedó con este valor cuando otro núcleo escribió en la línea, y ya no se puede usar.
+memoria/linea-1/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+tabla · Tabla de MESI · 4 estados →apunta tabla/m/escribir
+    Todas las cachés siguen esta tabla, y con eso basta para que se pongan de acuerdo. Es la misma que usa la simulación.
+
+# el-que-tiene-el-dato
+nucleo-0 · Núcleo 0 · listo
+    Lee y escribe solo en su propia caché.
+nucleo-0/programa · Programa del núcleo 0 · 1 de 2
+    Lo que hace este núcleo, de arriba abajo.
+nucleo-0/programa/0 · `dato = 1;` · hecha
+    Escribe sin mirar lo que había. Aun así necesita la línea para él solo, porque al lado puede haber otras variables.
+nucleo-0/programa/1 · `dato = 2;` · pendiente
+    Escribe sin mirar lo que había. Aun así necesita la línea para él solo, porque al lado puede haber otras variables.
+nucleo-0/linea-0 · Línea 0, en la caché del núcleo 0 · S →copia memoria/linea-0 →describe tabla/s
+    Se puede leer. Puede que otras cachés también la tengan, y por eso no se puede escribir sin pedir permiso.
+nucleo-0/linea-0/dato-0 · `dato` · 1
+    Ocupa los bytes 0 a 7 de la línea 0.
+nucleo-0/linea-0/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+nucleo-1 · Núcleo 1 · listo
+    Lee y escribe solo en su propia caché. Lo último que ha leído es `dato`, que valía 1.
+nucleo-1/programa · Programa del núcleo 1 · 1 de 2
+    Lo que hace este núcleo, de arriba abajo.
+nucleo-1/programa/0 · `r = dato;` · hecha
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-1/programa/1 · `r = dato;` · pendiente
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-1/linea-0 · Línea 0, en la caché del núcleo 1 · S →copia memoria/linea-0 →describe tabla/s
+    Se puede leer. Puede que otras cachés también la tengan, y por eso no se puede escribir sin pedir permiso.
+nucleo-1/linea-0/dato-0 · `dato` · 1
+    Ocupa los bytes 0 a 7 de la línea 0.
+nucleo-1/linea-0/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+nucleo-2 · Núcleo 2 · listo
+    Lee y escribe solo en su propia caché. Lo último que ha leído es `dato`, que valía 1.
+nucleo-2/programa · Programa del núcleo 2 · 1 de 2
+    Lo que hace este núcleo, de arriba abajo.
+nucleo-2/programa/0 · `r = dato;` · hecha
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-2/programa/1 · `r = dato;` · pendiente
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-2/linea-0 · Línea 0, en la caché del núcleo 2 · S →copia memoria/linea-0 →describe tabla/s
+    Se puede leer. Puede que otras cachés también la tengan, y por eso no se puede escribir sin pedir permiso.
+nucleo-2/linea-0/dato-0 · `dato` · 1
+    Ocupa los bytes 0 a 7 de la línea 0.
+nucleo-2/linea-0/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+nucleo-3 · Núcleo 3 · esperando la línea
+    Lee y escribe solo en su propia caché.
+nucleo-3/programa · Programa del núcleo 3 · 1 de 2
+    Lo que hace este núcleo, de arriba abajo.
+nucleo-3/programa/0 · `r = dato;` · en marcha
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-3/programa/1 · `r = dato;` · pendiente
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+red · Bus · 1 mensaje [Peticiones: 4] [Mensajes: 8] [Búsquedas por encargo de otro núcleo: 12] [Copias invalidadas: 0] [Peticiones por compartición falsa: 0]
+    Lo que se dice aquí lo oyen todas las cachés y la memoria, y solo cabe una petición cada vez.
+mensaje-8 · Mensaje Datos · línea 0, de la memoria al núcleo 3 →apunta nucleo-3 →describe memoria/linea-0
+    Lleva la línea entera, con todas sus variables.
+nucleo-3/linea-0 · Línea 0, de camino · de camino
+    Va entera, con todas las variables que tiene dentro.
+nucleo-3/linea-0/dato-0 · `dato` · 1
+    Ocupa los bytes 0 a 7 de la línea 0.
+nucleo-3/linea-0/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+memoria · Memoria · 1 línea [Líneas que ha mandado: 3] [Líneas que ha recibido: 1] [Líneas que han ido de una caché a otra: 1]
+    De cada línea sabe si está repartida o si responde de ella alguna caché, pero no cuál.
+memoria/linea-0 · Línea 0, en la memoria · repartida para leer
+    Tiene lo último que se ha escrito.
+memoria/linea-0/dato-0 · `dato` · 1
+    Ocupa los bytes 0 a 7 de la línea 0.
+memoria/linea-0/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+tabla · Tabla de MESI · 4 estados →apunta tabla/s/gets
+    Todas las cachés siguen esta tabla, y con eso basta para que se pongan de acuerdo. Es la misma que usa la simulación.
+
+# el-que-tiene-el-dato, la otra historia
+nucleo-0 · Núcleo 0 · listo
+    Lee y escribe solo en su propia caché.
+nucleo-0/programa · Programa del núcleo 0 · 1 de 2
+    Lo que hace este núcleo, de arriba abajo.
+nucleo-0/programa/0 · `dato = 1;` · hecha
+    Escribe sin mirar lo que había. Aun así necesita la línea para él solo, porque al lado puede haber otras variables.
+nucleo-0/programa/1 · `dato = 2;` · pendiente
+    Escribe sin mirar lo que había. Aun así necesita la línea para él solo, porque al lado puede haber otras variables.
+nucleo-0/linea-0 · Línea 0, en la caché del núcleo 0 · O →copia memoria/linea-0 →describe tabla/o
+    Se puede leer. Otras cachés pueden tenerla en S y la memoria puede estar atrasada, así que esta es la que contesta si alguien la pide.
+nucleo-0/linea-0/dato-0 · `dato` · 1
+    Ocupa los bytes 0 a 7 de la línea 0.
+nucleo-0/linea-0/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+nucleo-1 · Núcleo 1 · listo
+    Lee y escribe solo en su propia caché. Lo último que ha leído es `dato`, que valía 1.
+nucleo-1/programa · Programa del núcleo 1 · 1 de 2
+    Lo que hace este núcleo, de arriba abajo.
+nucleo-1/programa/0 · `r = dato;` · hecha
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-1/programa/1 · `r = dato;` · pendiente
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-1/linea-0 · Línea 0, en la caché del núcleo 1 · S →copia memoria/linea-0 →describe tabla/s
+    Se puede leer. Puede que otras cachés también la tengan, y por eso no se puede escribir sin pedir permiso.
+nucleo-1/linea-0/dato-0 · `dato` · 1
+    Ocupa los bytes 0 a 7 de la línea 0.
+nucleo-1/linea-0/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+nucleo-2 · Núcleo 2 · listo
+    Lee y escribe solo en su propia caché. Lo último que ha leído es `dato`, que valía 1.
+nucleo-2/programa · Programa del núcleo 2 · 1 de 2
+    Lo que hace este núcleo, de arriba abajo.
+nucleo-2/programa/0 · `r = dato;` · hecha
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-2/programa/1 · `r = dato;` · pendiente
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-2/linea-0 · Línea 0, en la caché del núcleo 2 · S →copia memoria/linea-0 →describe tabla/s
+    Se puede leer. Puede que otras cachés también la tengan, y por eso no se puede escribir sin pedir permiso.
+nucleo-2/linea-0/dato-0 · `dato` · 1
+    Ocupa los bytes 0 a 7 de la línea 0.
+nucleo-2/linea-0/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+nucleo-3 · Núcleo 3 · esperando la línea
+    Lee y escribe solo en su propia caché.
+nucleo-3/programa · Programa del núcleo 3 · 1 de 2
+    Lo que hace este núcleo, de arriba abajo.
+nucleo-3/programa/0 · `r = dato;` · en marcha
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-3/programa/1 · `r = dato;` · pendiente
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+red · Bus · 1 mensaje [Peticiones: 4] [Mensajes: 8] [Búsquedas por encargo de otro núcleo: 12] [Copias invalidadas: 0] [Peticiones por compartición falsa: 0]
+    Lo que se dice aquí lo oyen todas las cachés y la memoria, y solo cabe una petición cada vez.
+mensaje-8 · Mensaje Datos · línea 0, del núcleo 0 al núcleo 3 →apunta nucleo-3 →describe memoria/linea-0
+    Lleva la línea entera, con todas sus variables.
+nucleo-3/linea-0 · Línea 0, de camino · de camino
+    Va entera, con todas las variables que tiene dentro.
+nucleo-3/linea-0/dato-0 · `dato` · 1
+    Ocupa los bytes 0 a 7 de la línea 0.
+nucleo-3/linea-0/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+memoria · Memoria · 1 línea [Líneas que ha mandado: 1] [Líneas que ha recibido: 0] [Líneas que han ido de una caché a otra: 3]
+    De cada línea sabe si está repartida o si responde de ella alguna caché, pero no cuál.
+memoria/linea-0 · Línea 0, en la memoria · responde de ella una caché, atrasada
+    Una caché ha escrito en su copia y todavía no la ha mandado aquí.
+memoria/linea-0/dato-0 · `dato` · 0 (caducado)
+    Ocupa los bytes 0 a 7 de la línea 0. Aquí se quedó con este valor cuando otro núcleo escribió en la línea, y ya no se puede usar.
+memoria/linea-0/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+tabla · Tabla de MOESI · 5 estados →apunta tabla/o/gets →apunta tabla/s/gets
+    Todas las cachés siguen esta tabla, y con eso basta para que se pongan de acuerdo. Es la misma que usa la simulación.
+
+# muchos-nucleos
+nucleo-0 · Núcleo 0 · listo
+    Lee y escribe solo en su propia caché. Lo último que ha leído es `x`, que valía 0.
+nucleo-0/programa · Programa del núcleo 0 · 1 de 2
+    Lo que hace este núcleo, de arriba abajo.
+nucleo-0/programa/0 · `r = x;` · hecha
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-0/programa/1 · `x = 1;` · pendiente
+    Escribe sin mirar lo que había. Aun así necesita la línea para él solo, porque al lado puede haber otras variables.
+nucleo-0/linea-0 · Línea 0, en la caché del núcleo 0 · S →copia memoria/linea-0 →describe tabla/s
+    Se puede leer. Puede que otras cachés también la tengan, y por eso no se puede escribir sin pedir permiso.
+nucleo-0/linea-0/dato-0 · `x` · 0
+    Ocupa los bytes 0 a 7 de la línea 0.
+nucleo-0/linea-0/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+nucleo-0/linea-1 · Línea 1, en la caché del núcleo 0 · no la tiene →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+nucleo-0/linea-2 · Línea 2, en la caché del núcleo 0 · no la tiene →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+nucleo-1 · Núcleo 1 · listo
+    Lee y escribe solo en su propia caché. Lo último que ha leído es `x`, que valía 0.
+nucleo-1/programa · Programa del núcleo 1 · 1 de 2
+    Lo que hace este núcleo, de arriba abajo.
+nucleo-1/programa/0 · `r = x;` · hecha
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-1/programa/1 · `r = x;` · pendiente
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-1/linea-0 · Línea 0, en la caché del núcleo 1 · S →copia memoria/linea-0 →describe tabla/s
+    Se puede leer. Puede que otras cachés también la tengan, y por eso no se puede escribir sin pedir permiso.
+nucleo-1/linea-0/dato-0 · `x` · 0
+    Ocupa los bytes 0 a 7 de la línea 0.
+nucleo-1/linea-0/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+nucleo-1/linea-1 · Línea 1, en la caché del núcleo 1 · no la tiene →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+nucleo-1/linea-2 · Línea 2, en la caché del núcleo 1 · no la tiene →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+nucleo-2 · Núcleo 2 · listo
+    Lee y escribe solo en su propia caché. Lo último que ha leído es `c`, que valía 0.
+nucleo-2/programa · Programa del núcleo 2 · 1 de 2
+    Lo que hace este núcleo, de arriba abajo.
+nucleo-2/programa/0 · `r = c;` · hecha
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-2/programa/1 · `c++;` · pendiente
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-2/linea-0 · Línea 0, en la caché del núcleo 2 · no la tiene →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+nucleo-2/linea-1 · Línea 1, en la caché del núcleo 2 · E →copia memoria/linea-1 →describe tabla/e
+    Es la única copia y es igual que la de la memoria. Se puede leer, y también escribir: entonces pasa a M sin avisar.
+nucleo-2/linea-1/dato-1 · `c` · 0
+    Ocupa los bytes 0 a 7 de la línea 1.
+nucleo-2/linea-1/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+nucleo-2/linea-2 · Línea 2, en la caché del núcleo 2 · no la tiene →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+nucleo-3 · Núcleo 3 · esperando la línea
+    Lee y escribe solo en su propia caché.
+nucleo-3/programa · Programa del núcleo 3 · 1 de 2
+    Lo que hace este núcleo, de arriba abajo.
+nucleo-3/programa/0 · `r = d;` · en marcha
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-3/programa/1 · `d++;` · pendiente
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-3/linea-0 · Línea 0, en la caché del núcleo 3 · no la tiene →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+nucleo-3/linea-1 · Línea 1, en la caché del núcleo 3 · no la tiene →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+red · Bus · 1 mensaje [Peticiones: 4] [Mensajes: 8] [Búsquedas por encargo de otro núcleo: 12] [Copias invalidadas: 0] [Peticiones por compartición falsa: 0]
+    Lo que se dice aquí lo oyen todas las cachés y la memoria, y solo cabe una petición cada vez.
+mensaje-8 · Mensaje Datos · línea 2, de la memoria al núcleo 3 →apunta nucleo-3 →describe memoria/linea-2
+    Lleva la línea entera, con todas sus variables. Lleva escrito que es la única copia.
+nucleo-3/linea-2 · Línea 2, de camino · de camino
+    Va entera, con todas las variables que tiene dentro.
+nucleo-3/linea-2/dato-2 · `d` · 0
+    Ocupa los bytes 0 a 7 de la línea 2.
+nucleo-3/linea-2/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+memoria · Memoria · 3 líneas [Líneas que ha mandado: 3] [Líneas que ha recibido: 1] [Líneas que han ido de una caché a otra: 1]
+    De cada línea sabe si está repartida o si responde de ella alguna caché, pero no cuál.
+memoria/linea-0 · Línea 0, en la memoria · repartida para leer
+    Tiene lo último que se ha escrito.
+memoria/linea-0/dato-0 · `x` · 0
+    Ocupa los bytes 0 a 7 de la línea 0.
+memoria/linea-0/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+memoria/linea-1 · Línea 1, en la memoria · responde de ella una caché
+    Tiene lo último que se ha escrito.
+memoria/linea-1/dato-1 · `c` · 0
+    Ocupa los bytes 0 a 7 de la línea 1.
+memoria/linea-1/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+memoria/linea-2 · Línea 2, en la memoria · responde de ella una caché
+    Tiene lo último que se ha escrito.
+memoria/linea-2/dato-2 · `d` · 0
+    Ocupa los bytes 0 a 7 de la línea 2.
+memoria/linea-2/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+tabla · Tabla de MESI · 4 estados →apunta tabla/i/gets
+    Todas las cachés siguen esta tabla, y con eso basta para que se pongan de acuerdo. Es la misma que usa la simulación.
+
+# muchos-nucleos, la otra historia
+nucleo-0 · Núcleo 0 · listo
+    Lee y escribe solo en su propia caché. Lo último que ha leído es `x`, que valía 0.
+nucleo-0/programa · Programa del núcleo 0 · 1 de 2
+    Lo que hace este núcleo, de arriba abajo.
+nucleo-0/programa/0 · `r = x;` · hecha
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-0/programa/1 · `x = 1;` · pendiente
+    Escribe sin mirar lo que había. Aun así necesita la línea para él solo, porque al lado puede haber otras variables.
+nucleo-0/linea-0 · Línea 0, en la caché del núcleo 0 · S →copia memoria/linea-0 →describe tabla/s
+    Se puede leer. Puede que otras cachés también la tengan, y por eso no se puede escribir sin pedir permiso.
+nucleo-0/linea-0/dato-0 · `x` · 0
+    Ocupa los bytes 0 a 7 de la línea 0.
+nucleo-0/linea-0/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+nucleo-0/linea-1 · Línea 1, en la caché del núcleo 0 · no la tiene →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+nucleo-0/linea-2 · Línea 2, en la caché del núcleo 0 · no la tiene →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+nucleo-1 · Núcleo 1 · listo
+    Lee y escribe solo en su propia caché. Lo último que ha leído es `x`, que valía 0.
+nucleo-1/programa · Programa del núcleo 1 · 1 de 2
+    Lo que hace este núcleo, de arriba abajo.
+nucleo-1/programa/0 · `r = x;` · hecha
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-1/programa/1 · `r = x;` · pendiente
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-1/linea-0 · Línea 0, en la caché del núcleo 1 · S →copia memoria/linea-0 →describe tabla/s
+    Se puede leer. Puede que otras cachés también la tengan, y por eso no se puede escribir sin pedir permiso.
+nucleo-1/linea-0/dato-0 · `x` · 0
+    Ocupa los bytes 0 a 7 de la línea 0.
+nucleo-1/linea-0/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+nucleo-1/linea-1 · Línea 1, en la caché del núcleo 1 · no la tiene →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+nucleo-1/linea-2 · Línea 2, en la caché del núcleo 1 · no la tiene →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+nucleo-2 · Núcleo 2 · listo
+    Lee y escribe solo en su propia caché. Lo último que ha leído es `c`, que valía 0.
+nucleo-2/programa · Programa del núcleo 2 · 1 de 2
+    Lo que hace este núcleo, de arriba abajo.
+nucleo-2/programa/0 · `r = c;` · hecha
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-2/programa/1 · `c++;` · pendiente
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-2/linea-0 · Línea 0, en la caché del núcleo 2 · no la tiene →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+nucleo-2/linea-1 · Línea 1, en la caché del núcleo 2 · E →copia memoria/linea-1 →describe tabla/e
+    Es la única copia y es igual que la de la memoria. Se puede leer, y también escribir: entonces pasa a M sin avisar.
+nucleo-2/linea-1/dato-1 · `c` · 0
+    Ocupa los bytes 0 a 7 de la línea 1.
+nucleo-2/linea-1/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+nucleo-2/linea-2 · Línea 2, en la caché del núcleo 2 · no la tiene →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+nucleo-3 · Núcleo 3 · esperando la línea
+    Lee y escribe solo en su propia caché.
+nucleo-3/programa · Programa del núcleo 3 · 1 de 2
+    Lo que hace este núcleo, de arriba abajo.
+nucleo-3/programa/0 · `r = d;` · en marcha
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-3/programa/1 · `d++;` · pendiente
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-3/linea-0 · Línea 0, en la caché del núcleo 3 · no la tiene →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+nucleo-3/linea-1 · Línea 1, en la caché del núcleo 3 · no la tiene →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+nucleo-3/linea-2 · Línea 2, en la caché del núcleo 3 · no la tiene →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+red · Red · 1 mensaje [Peticiones: 4] [Mensajes: 9] [Búsquedas por encargo de otro núcleo: 1] [Copias invalidadas: 0] [Peticiones por compartición falsa: 0]
+    Cada mensaje va solo a quien lo tiene que recibir. Los demás núcleos no se enteran.
+mensaje-9 · Mensaje GetS · línea 2, del núcleo 3 a la memoria →apunta memoria →describe memoria/linea-2
+    Pide la línea para leerla. La S es de compartida, *shared*.
+memoria · Memoria y directorio · 3 líneas [Líneas que ha mandado: 2] [Líneas que ha recibido: 1] [Líneas que han ido de una caché a otra: 1]
+    Guarda los datos y, al lado de cada línea, la lista de núcleos que la tienen.
+memoria/linea-0 · Línea 0, en la memoria · la tienen para leer los núcleos 0 y 1 →apunta nucleo-0/linea-0 →apunta nucleo-1/linea-0
+    Tiene lo último que se ha escrito.
+memoria/linea-0/dato-0 · `x` · 0
+    Ocupa los bytes 0 a 7 de la línea 0.
+memoria/linea-0/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+memoria/linea-1 · Línea 1, en la memoria · responde el núcleo 2 →apunta nucleo-2/linea-1
+    Tiene lo último que se ha escrito.
+memoria/linea-1/dato-1 · `c` · 0
+    Ocupa los bytes 0 a 7 de la línea 1.
+memoria/linea-1/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+memoria/linea-2 · Línea 2, en la memoria · no la tiene nadie
+    Tiene lo último que se ha escrito.
+memoria/linea-2/dato-2 · `d` · 0
+    Ocupa los bytes 0 a 7 de la línea 2.
+memoria/linea-2/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+tabla · Tabla de MESI con directorio · 4 estados →apunta tabla/i/leer
+    Todas las cachés siguen esta tabla, y con eso basta para que se pongan de acuerdo. Es la misma que usa la simulación.
+
+# libre
+nucleo-0 · Núcleo 0 · esperando la línea
+    Lee y escribe solo en su propia caché.
+nucleo-0/programa · Programa del núcleo 0 · 2 de 3
+    Lo que hace este núcleo, de arriba abajo.
+nucleo-0/programa/0 · `a = 7;` · hecha
+    Escribe sin mirar lo que había. Aun así necesita la línea para él solo, porque al lado puede haber otras variables.
+nucleo-0/programa/1 · `r = c;` · en marcha
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-0/programa/2 · `a++;` · pendiente
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-0/linea-0 · Línea 0, en la caché del núcleo 0 · O →copia memoria/linea-0 →describe tabla/o
+    Se puede leer. Otras cachés pueden tenerla en S y la memoria puede estar atrasada, así que esta es la que contesta si alguien la pide.
+nucleo-0/linea-0/dato-0 · `a` · 7
+    Ocupa los bytes 0 a 7 de la línea 0.
+nucleo-0/linea-0/dato-1 · `b` · 0
+    Ocupa los bytes 8 a 15 de la línea 0.
+nucleo-0/linea-0/resto · El resto de la línea · 48 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+nucleo-1 · Núcleo 1 · listo
+    Lee y escribe solo en su propia caché. Lo último que ha leído es `a`, que valía 7.
+nucleo-1/programa · Programa del núcleo 1 · 1 de 3
+    Lo que hace este núcleo, de arriba abajo.
+nucleo-1/programa/0 · `r = a;` · hecha
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-1/programa/1 · `b++;` · pendiente
+    La variable es atómica: la lee, le suma 1 y la escribe sin que nadie pueda meterse en medio. Para eso necesita la línea para él solo.
+nucleo-1/programa/2 · `r = c;` · pendiente
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-1/linea-0 · Línea 0, en la caché del núcleo 1 · S →copia memoria/linea-0 →describe tabla/s
+    Se puede leer. Puede que otras cachés también la tengan, y por eso no se puede escribir sin pedir permiso.
+nucleo-1/linea-0/dato-0 · `a` · 7
+    Ocupa los bytes 0 a 7 de la línea 0.
+nucleo-1/linea-0/dato-1 · `b` · 0
+    Ocupa los bytes 8 a 15 de la línea 0.
+nucleo-1/linea-0/resto · El resto de la línea · 48 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+nucleo-1/linea-1 · Línea 1, en la caché del núcleo 1 · no la tiene →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+nucleo-2 · Núcleo 2 · listo
+    Lee y escribe solo en su propia caché. Lo último que ha leído es `b`, que valía 0.
+nucleo-2/programa · Programa del núcleo 2 · 1 de 3
+    Lo que hace este núcleo, de arriba abajo.
+nucleo-2/programa/0 · `r = b;` · hecha
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-2/programa/1 · `c = 5;` · pendiente
+    Escribe sin mirar lo que había. Aun así necesita la línea para él solo, porque al lado puede haber otras variables.
+nucleo-2/programa/2 · `r = a;` · pendiente
+    Lee la variable y la deja en un registro. Le vale cualquier copia que se pueda leer.
+nucleo-2/linea-0 · Línea 0, en la caché del núcleo 2 · S →copia memoria/linea-0 →describe tabla/s
+    Se puede leer. Puede que otras cachés también la tengan, y por eso no se puede escribir sin pedir permiso.
+nucleo-2/linea-0/dato-0 · `a` · 7
+    Ocupa los bytes 0 a 7 de la línea 0.
+nucleo-2/linea-0/dato-1 · `b` · 0
+    Ocupa los bytes 8 a 15 de la línea 0.
+nucleo-2/linea-0/resto · El resto de la línea · 48 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+nucleo-2/linea-1 · Línea 1, en la caché del núcleo 2 · no la tiene →describe tabla/i
+    No se puede usar. Da igual que nunca haya estado aquí o que quede una copia caducada.
+red · Bus · 1 mensaje [Peticiones: 4] [Mensajes: 8] [Búsquedas por encargo de otro núcleo: 8] [Copias invalidadas: 0] [Peticiones por compartición falsa: 0]
+    Lo que se dice aquí lo oyen todas las cachés y la memoria, y solo cabe una petición cada vez.
+mensaje-8 · Mensaje Datos · línea 1, de la memoria al núcleo 0 →apunta nucleo-0 →describe memoria/linea-1
+    Lleva la línea entera, con todas sus variables. Lleva escrito que es la única copia.
+nucleo-0/linea-1 · Línea 1, de camino · de camino
+    Va entera, con todas las variables que tiene dentro.
+nucleo-0/linea-1/dato-2 · `c` · 0
+    Ocupa los bytes 0 a 7 de la línea 1.
+nucleo-0/linea-1/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+memoria · Memoria · 2 líneas [Líneas que ha mandado: 2] [Líneas que ha recibido: 0] [Líneas que han ido de una caché a otra: 2]
+    De cada línea sabe si está repartida o si responde de ella alguna caché, pero no cuál.
+memoria/linea-0 · Línea 0, en la memoria · responde de ella una caché, atrasada
+    Una caché ha escrito en su copia y todavía no la ha mandado aquí.
+memoria/linea-0/dato-0 · `a` · 0 (caducado)
+    Ocupa los bytes 0 a 7 de la línea 0. Aquí se quedó con este valor cuando otro núcleo escribió en la línea, y ya no se puede usar.
+memoria/linea-0/dato-1 · `b` · 0
+    Ocupa los bytes 8 a 15 de la línea 0.
+memoria/linea-0/resto · El resto de la línea · 48 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+memoria/linea-1 · Línea 1, en la memoria · responde de ella una caché
+    Tiene lo último que se ha escrito.
+memoria/linea-1/dato-2 · `c` · 0
+    Ocupa los bytes 0 a 7 de la línea 1.
+memoria/linea-1/resto · El resto de la línea · 56 bytes
+    Aquí no hay ninguna variable de las que se usan. Va y viene con las demás, porque la línea nunca se parte.
+tabla · Tabla de MOESI · 5 estados →apunta tabla/i/gets
+    Todas las cachés siguen esta tabla, y con eso basta para que se pongan de acuerdo. Es la misma que usa la simulación.

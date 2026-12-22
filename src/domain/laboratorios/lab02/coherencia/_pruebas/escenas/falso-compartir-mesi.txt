@@ -1,0 +1,63 @@
+Con relleno y sin relleno
+
+Cada paso es una suma entera, y cada núcleo hace seis. Compara las copias invalidadas de las dos historias.
+
+¿Cuántas copias se invalidan en total si los contadores van juntos y los núcleos se turnan?
+  ( ) Ninguna
+  ( ) Seis
+  (x) Once
+  ( ) Doce
+
+Se invalidan 11, una por suma menos la primera, que no tenía a quién quitársela. De las 12 peticiones, 10 son por compartición falsa. Con el relleno no se invalida ninguna, y bastan 2 peticiones.
+
+Los dos contadores juntos (12 pasos)
+1. El núcleo 0 suma 1 a `a`
+   El núcleo 0 suma 1 a `a`, que pasa a valer 1. La línea 0 se la ha mandado la memoria.
+2. El núcleo 1 suma 1 a `b`
+   El núcleo 1 suma 1 a `b`, que pasa a valer 1. La línea 0 se la ha mandado el núcleo 0, que se queda sin ella.
+3. El núcleo 0 suma 1 a `a`
+   El núcleo 0 suma 1 a `a`, que pasa a valer 2. La línea 0 se la ha mandado el núcleo 1, que se queda sin ella.
+4. El núcleo 1 suma 1 a `b`
+   El núcleo 1 suma 1 a `b`, que pasa a valer 2. La línea 0 se la ha mandado el núcleo 0, que se queda sin ella.
+5. El núcleo 0 suma 1 a `a`
+   El núcleo 0 suma 1 a `a`, que pasa a valer 3. La línea 0 se la ha mandado el núcleo 1, que se queda sin ella.
+6. El núcleo 1 suma 1 a `b`
+   El núcleo 1 suma 1 a `b`, que pasa a valer 3. La línea 0 se la ha mandado el núcleo 0, que se queda sin ella.
+7. El núcleo 0 suma 1 a `a`
+   El núcleo 0 suma 1 a `a`, que pasa a valer 4. La línea 0 se la ha mandado el núcleo 1, que se queda sin ella.
+8. El núcleo 1 suma 1 a `b`
+   El núcleo 1 suma 1 a `b`, que pasa a valer 4. La línea 0 se la ha mandado el núcleo 0, que se queda sin ella.
+9. El núcleo 0 suma 1 a `a`
+   El núcleo 0 suma 1 a `a`, que pasa a valer 5. La línea 0 se la ha mandado el núcleo 1, que se queda sin ella.
+10. El núcleo 1 suma 1 a `b`
+   El núcleo 1 suma 1 a `b`, que pasa a valer 5. La línea 0 se la ha mandado el núcleo 0, que se queda sin ella.
+11. El núcleo 0 suma 1 a `a`
+   El núcleo 0 suma 1 a `a`, que pasa a valer 6. La línea 0 se la ha mandado el núcleo 1, que se queda sin ella.
+12. El núcleo 1 suma 1 a `b`
+   El núcleo 1 suma 1 a `b`, que pasa a valer 6. La línea 0 se la ha mandado el núcleo 0, que se queda sin ella.
+
+Con 56 bytes de relleno en medio (12 pasos)
+1. El núcleo 0 suma 1 a `a`
+   El núcleo 0 suma 1 a `a`, que pasa a valer 1. La línea 0 se la ha mandado la memoria.
+2. El núcleo 1 suma 1 a `b`
+   El núcleo 1 suma 1 a `b`, que pasa a valer 1. La línea 1 se la ha mandado la memoria.
+3. El núcleo 0 suma 1 a `a`
+   El núcleo 0 suma 1 a `a`, que pasa a valer 2. Tiene la línea 0 en M, y no necesita avisar a nadie.
+4. El núcleo 1 suma 1 a `b`
+   El núcleo 1 suma 1 a `b`, que pasa a valer 2. Tiene la línea 1 en M, y no necesita avisar a nadie.
+5. El núcleo 0 suma 1 a `a`
+   El núcleo 0 suma 1 a `a`, que pasa a valer 3. Tiene la línea 0 en M, y no necesita avisar a nadie.
+6. El núcleo 1 suma 1 a `b`
+   El núcleo 1 suma 1 a `b`, que pasa a valer 3. Tiene la línea 1 en M, y no necesita avisar a nadie.
+7. El núcleo 0 suma 1 a `a`
+   El núcleo 0 suma 1 a `a`, que pasa a valer 4. Tiene la línea 0 en M, y no necesita avisar a nadie.
+8. El núcleo 1 suma 1 a `b`
+   El núcleo 1 suma 1 a `b`, que pasa a valer 4. Tiene la línea 1 en M, y no necesita avisar a nadie.
+9. El núcleo 0 suma 1 a `a`
+   El núcleo 0 suma 1 a `a`, que pasa a valer 5. Tiene la línea 0 en M, y no necesita avisar a nadie.
+10. El núcleo 1 suma 1 a `b`
+   El núcleo 1 suma 1 a `b`, que pasa a valer 5. Tiene la línea 1 en M, y no necesita avisar a nadie.
+11. El núcleo 0 suma 1 a `a`
+   El núcleo 0 suma 1 a `a`, que pasa a valer 6. Tiene la línea 0 en M, y no necesita avisar a nadie.
+12. El núcleo 1 suma 1 a `b`
+   El núcleo 1 suma 1 a `b`, que pasa a valer 6. Tiene la línea 1 en M, y no necesita avisar a nadie.

@@ -1,0 +1,36 @@
+Uno de los dos escribe
+
+Los dos núcleos leen `a`. Luego el 0 escribe un 1 y el 1 la vuelve a leer. Antes de cada paso, intenta adivinar en qué estado quedará cada copia.
+
+¿En qué estado acaba la línea en cada caché?
+  ( ) En M en la del 0 y en I en la del 1
+  (x) En S en las dos
+  ( ) En M en las dos
+
+Las dos en S. Al escribir, el núcleo 0 se queda con la única copia, en M. Cuando el 1 vuelve a leer, es el 0 quien se la manda, y los dos pasan a S. Ese estado promete que la memoria está al día, así que la línea también va allí.
+
+Historia (12 pasos)
+1. El núcleo 0 lee `a`
+   El núcleo 0 quiere leer `a`. No tiene la línea 0. Pide GetS por el bus.
+2. Llega el GetS del núcleo 0
+   Todos oyen que el núcleo 0 quiere la línea 0 para leer. Contesta la memoria, que está al día.
+3. Llega al núcleo 0 la línea que manda la memoria
+   Al núcleo 0 le llega la línea 0, y la guarda en S. Lee `a`, que vale 0.
+4. El núcleo 1 lee `a`
+   El núcleo 1 quiere leer `a`. No tiene la línea 0. Pide GetS por el bus.
+5. Llega el GetS del núcleo 1
+   Todos oyen que el núcleo 1 quiere la línea 0 para leer. Contesta la memoria, que está al día.
+6. Llega al núcleo 1 la línea que manda la memoria
+   Al núcleo 1 le llega la línea 0, y la guarda en S. Lee `a`, que vale 0.
+7. El núcleo 0 escribe 1 en `a`
+   El núcleo 0 quiere escribir 1 en `a`. Tiene la línea 0 en S, que deja leer y no escribir. Pide GetM por el bus.
+8. Llega el GetM del núcleo 0
+   Todos oyen que el núcleo 0 quiere la línea 0 para escribir. El núcleo 1 pierde su copia, que estaba en S. Contesta la memoria, que manda la línea aunque el 0 ya la tenga.
+9. Llega al núcleo 0 la línea que manda la memoria
+   El núcleo 0 ya puede escribir: su copia de la línea 0 pasa a M. Escribe 1 en `a`.
+10. El núcleo 1 lee `a`
+   El núcleo 1 quiere leer `a`. Su copia de la línea 0 ya no vale, y en ella `a` se quedó en 0. Pide GetS por el bus.
+11. Llega el GetS del núcleo 1
+   Todos oyen que el núcleo 1 quiere la línea 0 para leer. El núcleo 0 la tenía en M: la manda al núcleo 1 y a la memoria, y la suya pasa a S.
+12. Llega al núcleo 1 la línea que manda el núcleo 0
+   La memoria la guarda y vuelve a estar al día. Al núcleo 1 le llega la línea 0, y la guarda en S. Lee `a`, que vale 1.

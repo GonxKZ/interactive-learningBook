@@ -1,0 +1,60 @@
+Dos contadores en la misma línea
+
+El núcleo 0 solo toca `a` y el 1 solo toca `b`. Sigue la línea, que lleva las dos dentro. Después empieza otra vez y elige tú a quién le toca.
+
+¿Cuántas de las ocho sumas obligan a mover la línea, si los núcleos se turnan?
+  ( ) Dos
+  ( ) Cuatro
+  (x) Ocho
+
+Cada suma cuesta un viaje, y son 8. En 6 de ellos el núcleo encuentra su contador igual que lo dejó: se la habían quitado por el otro contador, que cae al lado. A eso se le llama compartición falsa. Lo hemos contado en un Ryzen 9 8945HS con sumas atómicas. De cada cien veces que la línea cambió de núcleo, en 97 o más sirvió para una sola suma. Si no son atómicas, las escrituras esperan en una cola mientras llega la línea, y cada viaje sirve para varias.
+
+Historia (24 pasos)
+1. El núcleo 0 suma 1 a `a`
+   El núcleo 0 quiere sumar 1 a `a`. No tiene la línea 0. Pide GetM por el bus.
+2. Llega el GetM del núcleo 0
+   Todos oyen que el núcleo 0 quiere la línea 0 para escribir. Contesta la memoria, que está al día.
+3. Llega al núcleo 0 la línea que manda la memoria
+   Al núcleo 0 le llega la línea 0, y la guarda en M. Suma 1 a `a`, que pasa a valer 1.
+4. El núcleo 1 suma 1 a `b`
+   El núcleo 1 quiere sumar 1 a `b`. No tiene la línea 0. Pide GetM por el bus.
+5. Llega el GetM del núcleo 1
+   Todos oyen que el núcleo 1 quiere la línea 0 para escribir. El núcleo 0 la tenía en M: la manda al núcleo 1 y se queda sin ella.
+6. Llega al núcleo 1 la línea que manda el núcleo 0
+   Al núcleo 1 le llega la línea 0, y la guarda en M. Suma 1 a `b`, que pasa a valer 1.
+7. El núcleo 0 suma 1 a `a`
+   El núcleo 0 quiere sumar 1 a `a`. Su copia de la línea 0 ya no vale, aunque nadie ha tocado `a`. Pide GetM por el bus.
+8. Llega el GetM del núcleo 0
+   Todos oyen que el núcleo 0 quiere la línea 0 para escribir. El núcleo 1 la tenía en M: la manda al núcleo 0 y se queda sin ella.
+9. Llega al núcleo 0 la línea que manda el núcleo 1
+   Al núcleo 0 le llega la línea 0, y la guarda en M. Suma 1 a `a`, que pasa a valer 2.
+10. El núcleo 1 suma 1 a `b`
+   El núcleo 1 quiere sumar 1 a `b`. Su copia de la línea 0 ya no vale, aunque nadie ha tocado `b`. Pide GetM por el bus.
+11. Llega el GetM del núcleo 1
+   Todos oyen que el núcleo 1 quiere la línea 0 para escribir. El núcleo 0 la tenía en M: la manda al núcleo 1 y se queda sin ella.
+12. Llega al núcleo 1 la línea que manda el núcleo 0
+   Al núcleo 1 le llega la línea 0, y la guarda en M. Suma 1 a `b`, que pasa a valer 2.
+13. El núcleo 0 suma 1 a `a`
+   El núcleo 0 quiere sumar 1 a `a`. Su copia de la línea 0 ya no vale, aunque nadie ha tocado `a`. Pide GetM por el bus.
+14. Llega el GetM del núcleo 0
+   Todos oyen que el núcleo 0 quiere la línea 0 para escribir. El núcleo 1 la tenía en M: la manda al núcleo 0 y se queda sin ella.
+15. Llega al núcleo 0 la línea que manda el núcleo 1
+   Al núcleo 0 le llega la línea 0, y la guarda en M. Suma 1 a `a`, que pasa a valer 3.
+16. El núcleo 1 suma 1 a `b`
+   El núcleo 1 quiere sumar 1 a `b`. Su copia de la línea 0 ya no vale, aunque nadie ha tocado `b`. Pide GetM por el bus.
+17. Llega el GetM del núcleo 1
+   Todos oyen que el núcleo 1 quiere la línea 0 para escribir. El núcleo 0 la tenía en M: la manda al núcleo 1 y se queda sin ella.
+18. Llega al núcleo 1 la línea que manda el núcleo 0
+   Al núcleo 1 le llega la línea 0, y la guarda en M. Suma 1 a `b`, que pasa a valer 3.
+19. El núcleo 0 suma 1 a `a`
+   El núcleo 0 quiere sumar 1 a `a`. Su copia de la línea 0 ya no vale, aunque nadie ha tocado `a`. Pide GetM por el bus.
+20. Llega el GetM del núcleo 0
+   Todos oyen que el núcleo 0 quiere la línea 0 para escribir. El núcleo 1 la tenía en M: la manda al núcleo 0 y se queda sin ella.
+21. Llega al núcleo 0 la línea que manda el núcleo 1
+   Al núcleo 0 le llega la línea 0, y la guarda en M. Suma 1 a `a`, que pasa a valer 4.
+22. El núcleo 1 suma 1 a `b`
+   El núcleo 1 quiere sumar 1 a `b`. Su copia de la línea 0 ya no vale, aunque nadie ha tocado `b`. Pide GetM por el bus.
+23. Llega el GetM del núcleo 1
+   Todos oyen que el núcleo 1 quiere la línea 0 para escribir. El núcleo 0 la tenía en M: la manda al núcleo 1 y se queda sin ella.
+24. Llega al núcleo 1 la línea que manda el núcleo 0
+   Al núcleo 1 le llega la línea 0, y la guarda en M. Suma 1 a `b`, que pasa a valer 4.

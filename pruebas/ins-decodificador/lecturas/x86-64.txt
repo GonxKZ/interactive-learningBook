@@ -61,22 +61,22 @@
   Salta a la dirección 0xfff52 si ZF vale 1 o SF y OF son distintas (menor o igual).
   condicion, «Condición», 1110: Se cumple si ZF vale 1 o SF y OF son distintas (menor o igual).
 0f90c0  seto %al
-  Pone un 1 en al si la bandera OF vale 1 (hubo desbordamiento), y un 0 si no.
+  Pone un 1 en `al` si la bandera OF vale 1 (hubo desbordamiento), y un 0 si no.
   codigo, «Código de operación», 1001: Es set, que guarda la condición en un byte.
   condicion, «Condición», 0000: Se cumple si la bandera OF vale 1 (hubo desbordamiento).
 0f92c0  setb %al
-  Pone un 1 en al si la bandera CF vale 1 (menor, sin signo), y un 0 si no.
+  Pone un 1 en `al` si la bandera CF vale 1 (menor, sin signo), y un 0 si no.
 0f94c0  sete %al
-  Pone un 1 en al si la bandera ZF vale 1 (son iguales), y un 0 si no.
+  Pone un 1 en `al` si la bandera ZF vale 1 (son iguales), y un 0 si no.
 0f95c0  setne %al
-  Pone un 1 en al si la bandera ZF vale 0 (no son iguales), y un 0 si no.
+  Pone un 1 en `al` si la bandera ZF vale 0 (no son iguales), y un 0 si no.
 0f9cc0  setl %al
-  Pone un 1 en al si SF y OF son distintas (menor), y un 0 si no.
+  Pone un 1 en `al` si SF y OF son distintas (menor), y un 0 si no.
   condicion, «Condición», 1100: Se cumple si SF y OF son distintas (menor).
 0f9ec0  setle %al
-  Pone un 1 en al si ZF vale 1 o SF y OF son distintas (menor o igual), y un 0 si no.
+  Pone un 1 en `al` si ZF vale 1 o SF y OF son distintas (menor o igual), y un 0 si no.
 0f9fc0  setg %al
-  Pone un 1 en al si ZF vale 0 y SF y OF son iguales (mayor), y un 0 si no.
+  Pone un 1 en `al` si ZF vale 0 y SF y OF son iguales (mayor), y un 0 si no.
 0fb600  movzbl (%rax), %eax
   Copia en eax el byte que hay en la dirección rax y rellena con ceros.
   codigo, «Código de operación», 10110110: Copia un byte y rellena con ceros.
@@ -87,7 +87,7 @@
 0fb645ff  movzbl -1(%rbp), %eax
   Copia en eax el byte que hay en la dirección rbp − 1 y rellena con ceros.
 0fb6c0  movzbl %al, %eax
-  Copia en eax al y rellena con ceros.
+  Copia en eax `al` y rellena con ceros.
 0fb7144e  movzwl (%rsi,%rcx,2), %edx
   Copia en edx los 2 bytes que hay en la dirección rsi + 2·rcx y rellena con ceros.
   codigo, «Código de operación», 10110111: Copia dos bytes y rellena con ceros.
@@ -112,7 +112,7 @@
   codigo, «Código de operación», 11001: Es bswap.
   registro, «Registro», 000: 000 es rax. Va dentro del código para ahorrar un byte.
 20c1  andb %al, %cl
-  Hace la Y lógica de cl y al, y guarda el resultado en cl.
+  Hace la Y lógica de cl y `al`, y guarda el resultado en cl.
   codigo, «Código de operación», 00100000: Es and, con el registro de origen.
 2401  andb $1, %al
   codigo, «Código de operación», 00100100: Es and, con el acumulador y un inmediato.
@@ -153,7 +153,7 @@
   Copia sil en el byte que hay en la dirección rdi.
   codigo, «Código de operación», 10001000: Es mov, de un registro a otro o a la memoria.
 4088f0  movb %sil, %al
-  Copia sil en al.
+  Copia sil en `al`.
 4131c0  xorl %eax, %r8d
   rm, «Registro o memoria», 000: 000, con el 1 de REX delante, es r8.
 4154  pushq %r12
@@ -371,11 +371,13 @@
 803c0800  cmpb $0, (%rax,%rcx)
   Compara el byte que hay en la dirección rax + rcx con 0: los resta, tira el resultado y anota en las banderas cómo ha salido.
 8845f3  movb %al, -13(%rbp)
-  Copia al en el byte que hay en la dirección rbp − 13.
+  Pone `al` en el byte que hay en la dirección rbp − 13.
+884dff  movb %cl, -1(%rbp)
+  Copia cl en el byte que hay en la dirección rbp − 1.
 8a1408  movb (%rax,%rcx), %dl
   Copia en dl el byte que hay en la dirección rax + rcx.
 8a45f3  movb -13(%rbp), %al
-  Copia en al el byte que hay en la dirección rbp − 13.
+  Copia en `al` el byte que hay en la dirección rbp − 13.
 c3  retq
   Vuelve: saca una dirección de la pila y salta a ella.
   codigo, «Código de operación», 11000011: Es ret, en un solo byte.
@@ -417,7 +419,7 @@ ffe0  jmpq *%rax
   Hace la O lógica de r14 y los 8 bytes que hay en la dirección r11 − 42, y guarda el resultado en r14.
   codigo, «Código de operación», 00001011: Es or, con el registro de destino.
 02436c  addb 108(%rbx), %al
-  Suma a al el byte que hay en la dirección rbx + 108.
+  Suma a `al` el byte que hay en la dirección rbx + 108.
 9a35516e280d5ef45ee0ecb559
   El byte 9A era una instrucción en los x86 de 32 bits y en el modo de 64 dejó de serlo.
 83d5b3  adcl $-77, %ebp
@@ -437,7 +439,7 @@ ffe0  jmpq *%rax
   codigo, «Código de operación», 11000010: Es ret, y al volver quita bytes de la pila.
   inmediato, «Cuántos bytes», 0010010111110010: Vale 9714. El byte de menos peso va delante.
 49f6a18501b5e3  mulb -474676859(%r9)
-  Sin signo, multiplica al por el byte que hay en la dirección r9 − 474676859 y reparte el resultado entre ah (la mitad de arriba) y al.
+  Sin signo, multiplica `al` por el byte que hay en la dirección r9 − 474676859 y reparte el resultado entre ah (la mitad de arriba) y `al`.
 466b756b47  imull $71, 107(%rbp), %r14d
   Multiplica los 4 bytes que hay en la dirección rbp + 107 por 71 y guarda el resultado en r14d.
 0f8a2fc3dbd0  jp 0xffffffffd0ebc335
@@ -456,7 +458,7 @@ f3a4  rep movsb (%rsi), %es:(%rdi)
 195f00  sbbl %ebx, (%rdi)
   Resta ebx a los 4 bytes que hay en la dirección rdi, y uno más si quedaba algo por restar (CF = 1).
 66aa  stosb %al, %es:(%rdi)
-  Escribe al en la dirección rdi y la avanza 1 byte.
+  Escribe `al` en la dirección rdi y la avanza 1 byte.
   codigo, «Código de operación», 10101010: Es stos: escribe el acumulador en rdi y avanza.
 4bd31a  rcrq %cl, (%r10)
   Gira los 8 bytes que hay en la dirección r10 hacia la derecha los bits que diga cl, pasando por CF.
@@ -511,7 +513,7 @@ cc  int3
 482916  subq %rdx, (%rsi)
   Resta rdx a los 8 bytes que hay en la dirección rsi.
 f3aa  rep stosb %al, %es:(%rdi)
-  Escribe al en la dirección rdi y la avanza 1 byte. Lo repite rcx veces.
+  Escribe `al` en la dirección rdi y la avanza 1 byte. Lo repite rcx veces.
 2b936c5a5636  subl 911628908(%rbx), %edx
   Resta los 4 bytes que hay en la dirección rbx + 911628908 a edx.
 66450f907bb8  seto -72(%r11)
@@ -560,11 +562,11 @@ d2aa90207590  shrb %cl, -1871372144(%rdx)
 d05cc97a  rcrb 122(%rcx,%rcx,8)
   Gira el byte que hay en la dirección rcx + 8·rcx + 122 hacia la derecha 1 bit, pasando por CF.
 648407  testb %al, %fs:(%rdi)
-  Hace la Y lógica del byte que hay en la dirección fs + rdi y al, y solo anota en las banderas cómo ha salido.
+  Hace la Y lógica del byte que hay en la dirección fs + rdi y `al`, y solo anota en las banderas cómo ha salido.
 4c0f997a8a  setns -118(%rdx)
   Pone un 1 en el byte que hay en la dirección rdx − 118 si la bandera SF vale 0 (cero o positivo), y un 0 si no.
 844502  testb %al, 2(%rbp)
-  Hace la Y lógica del byte que hay en la dirección rbp + 2 y al, y solo anota en las banderas cómo ha salido.
+  Hace la Y lógica del byte que hay en la dirección rbp + 2 y `al`, y solo anota en las banderas cómo ha salido.
 206735  andb %ah, 53(%rdi)
   Hace la Y lógica del byte que hay en la dirección rdi + 53 y ah, y guarda el resultado ahí mismo.
 642857bf  subb %dl, %fs:-65(%rdi)
@@ -629,7 +631,7 @@ d013  rclb (%rbx)
 4d0f914e02  setno 2(%r14)
   Pone un 1 en el byte que hay en la dirección r14 + 2 si la bandera OF vale 0 (no hubo desbordamiento), y un 0 si no.
 3a86a0f484aa  cmpb -1434127200(%rsi), %al
-  Compara al con el byte que hay en la dirección rsi − 1434127200: los resta, tira el resultado y anota en las banderas cómo ha salido.
+  Compara `al` con el byte que hay en la dirección rsi − 1434127200: los resta, tira el resultado y anota en las banderas cómo ha salido.
 470ab476caaa04b0  orb -1341871414(%r14,%r14,2), %r14b
   Hace la O lógica de r14b y el byte que hay en la dirección r14 + 2·r14 − 1341871414, y guarda el resultado en r14b.
 6684918a2bf08e  testb %dl, -1896862838(%rcx)
@@ -679,7 +681,7 @@ d013  rclb (%rbx)
 299d34a7e2c4  subl %ebx, -991779020(%rbp)
   Resta ebx a los 4 bytes que hay en la dirección rbp − 991779020.
 0203  addb (%rbx), %al
-  Suma a al el byte que hay en la dirección rbx.
+  Suma a `al` el byte que hay en la dirección rbx.
 660faf00  imulw (%rax), %ax
   Multiplica ax por los 2 bytes que hay en la dirección rax.
 8706  xchgl %eax, (%rsi)
@@ -710,7 +712,7 @@ d013  rclb (%rbx)
 339e3fc60f10  xorl 269469247(%rsi), %ebx
   Hace la O exclusiva de ebx y los 4 bytes que hay en la dirección rsi + 269469247, y guarda el resultado en ebx.
 66651a8308883e22  sbbb %gs:574523400(%rbx), %al
-  Resta el byte que hay en la dirección gs + rbx + 574523400 a al, y uno más si quedaba algo por restar (CF = 1).
+  Resta el byte que hay en la dirección gs + rbx + 574523400 a `al`, y uno más si quedaba algo por restar (CF = 1).
 66113e  adcw %di, (%rsi)
   Suma di a los 2 bytes que hay en la dirección rsi, y uno más si había acarreo (CF = 1).
 4f866f1a  xchgb %r13b, 26(%r15)
@@ -718,9 +720,9 @@ d013  rclb (%rbx)
 420f43bfd2d2a645  cmovael 1168560850(%rdi), %edi
   Copia en edi los 4 bytes que hay en la dirección rdi + 1168560850 si la bandera CF vale 0 (mayor o igual, sin signo).
 662a823ebdfbb4  subb -1258570434(%rdx), %al
-  Resta el byte que hay en la dirección rdx − 1258570434 a al.
+  Resta el byte que hay en la dirección rdx − 1258570434 a `al`.
 64f66eef  imulb %fs:-17(%rsi)
-  Multiplica al por el byte que hay en la dirección fs + rsi − 17 y reparte el resultado entre ah (la mitad de arriba) y al.
+  Multiplica `al` por el byte que hay en la dirección fs + rsi − 17 y reparte el resultado entre ah (la mitad de arriba) y `al`.
   reg, «Más código de operación», 101: Elige imul.
 4709a4cfaec77a42  orl %r12d, 1115342766(%r15,%r9,8)
   Hace la O lógica de los 4 bytes que hay en la dirección r15 + 8·r9 + 1115342766 y r12d, y guarda el resultado ahí mismo.
@@ -731,7 +733,7 @@ d013  rclb (%rbx)
 4f0f9ebd58b4d0f1  setle -237980584(%r13)
   Pone un 1 en el byte que hay en la dirección r13 − 237980584 si ZF vale 1 o SF y OF son distintas (menor o igual), y un 0 si no.
 0240a1  addb -95(%rax), %al
-  Suma a al el byte que hay en la dirección rax − 95.
+  Suma a `al` el byte que hay en la dirección rax − 95.
 0fb3e7  btrl %esp, %edi
   Copia en CF el bit esp de edi y lo pone a 0.
   codigo, «Código de operación», 10110011: Es btr.
@@ -768,7 +770,7 @@ a5  movsl (%rsi), %es:(%rdi)
 664b0f4033  cmovoq (%r11), %rsi
   Copia en rsi los 8 bytes que hay en la dirección r11 si la bandera OF vale 1 (hubo desbordamiento).
 664238849924627640  cmpb %al, 1081500196(%rcx,%r11,4)
-  Compara el byte que hay en la dirección rcx + 4·r11 + 1081500196 con al: los resta, tira el resultado y anota en las banderas cómo ha salido.
+  Compara el byte que hay en la dirección rcx + 4·r11 + 1081500196 con `al`: los resta, tira el resultado y anota en las banderas cómo ha salido.
 6641d25c3804  rcrb %cl, 4(%r8,%rdi)
   Gira el byte que hay en la dirección r8 + rdi + 4 hacia la derecha los bits que diga cl, pasando por CF.
 660fa2  cpuid
@@ -791,7 +793,7 @@ d54dd584e702a7161694d33117
 8a647c3d  movb 61(%rsp,%rdi,2), %ah
   Copia en ah el byte que hay en la dirección rsp + 2·rdi + 61.
 43228639aeb568  andb 1756737081(%r14), %al
-  Hace la Y lógica de al y el byte que hay en la dirección r14 + 1756737081, y guarda el resultado en al.
+  Hace la Y lógica de `al` y el byte que hay en la dirección r14 + 1756737081, y guarda el resultado en `al`.
 0f05  syscall
   Pide un servicio al sistema operativo.
   codigo, «Código de operación», 00000101: Es syscall.

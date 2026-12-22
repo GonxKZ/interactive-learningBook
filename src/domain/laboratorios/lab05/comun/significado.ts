@@ -1176,8 +1176,8 @@ class Lector {
    * a lvalue ([dcl.type.decltype] ¶1). De lo demás no se calcula aquí.
    */
   private tipoDeExpresion(expresion: Expresion | null, escrito: string): Tipo | null {
-    const opaco: Tipo = { clase: 'expresion', texto: escrito, cv: SIN_CV };
-    if (expresion === null) return opaco;
+    if (expresion === null) return { clase: 'expresion', texto: escrito, cv: SIN_CV };
+    const opaco: Tipo = { clase: 'expresion', texto: escrito, de: expresion.id, cv: SIN_CV };
     const entreParentesis = expresion.clase === 'parentesis';
     let dentro = expresion;
     while (dentro.clase === 'parentesis') dentro = dentro.dentro;

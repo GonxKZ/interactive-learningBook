@@ -67,6 +67,8 @@ export interface Marcador {
 export interface PorExpresion {
   readonly clase: 'expresion';
   readonly texto: string;
+  /** La expresión de dentro, para quien sí sepa calcularla. */
+  readonly de?: IdNodo;
   readonly cv: Cv;
 }
 
@@ -449,7 +451,38 @@ function escribirPrefijo(signo: string, a: Tipo, cv: Cv, nombre: string, estilo:
 }
 
 /** ¿Son el mismo tipo? Lo que se escribió y no entra en el tipo, como el `const` de un parámetro, no cuenta. */
-export const mismoTipo = (uno: Tipo, otro: Tipo): boolean => escribirTipo(uno) === escribirTipo(otro);
+export const mismoTipo = (uno: Tipo, otro: Tipo): boolean =>
+  escribirTipo(uno) === escribirTipo(otro) && sinNombreDentroDe(uno) === sinNombreDentroDe(otro);
+
+/** Dos clases sin nombre se escriben igual y son dos tipos: las distingue el sitio en el que se definen. */
+const sinNombreDentroDe = (tipo: Tipo): string =>
+  capasDe(tipo)
+    .flatMap((capa) => (capa.clase === 'nombrado' ? (capa.definidaEn ?? []) : []))
+    .join(' ');
+
+/** Un tipo y todos los que lleva dentro, empezando por él. */
+export function capasDe(tipo: Tipo): readonly Tipo[] {
+  switch (tipo.clase) {
+    case 'puntero':
+    case 'referencia':
+    case 'miembro':
+      return [tipo, ...capasDe(tipo.a)];
+    case 'array':
+      return [tipo, ...capasDe(tipo.de)];
+    case 'funcion':
+      return [
+        tipo,
+        ...tipo.parametros.flatMap((parametro) => capasDe(parametro.tipo)),
+        ...(tipo.devuelve === null ? [] : capasDe(tipo.devuelve)),
+      ];
+    case 'fundamental':
+    case 'nombrado':
+    case 'parametro':
+    case 'marcador':
+    case 'expresion':
+      return [tipo];
+  }
+}
 
 // ─── Tamaño ─────────────────────────────────────────────────────────────────────────────────────
 

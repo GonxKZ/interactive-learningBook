@@ -5,13 +5,16 @@
 ## Cómo se usa
 
 ```sh
-pnpm prosa                                   # todo lo que ve el lector
+pnpm prosa                                   # los textos que cambia tu rama
+pnpm prosa --todo                            # el libro entero
 pnpm prosa contenido/v2/ambito-y-vida.mdx    # un archivo
 pnpm prosa contenido/disecciones             # una carpeta, con sus subcarpetas
 pnpm prosa --json contenido                  # lo mismo, para otra herramienta
 ```
 
-Sin rutas revisa `contenido/`, las fichas de `datos/textos/`, los manifiestos de `ejemplos/` y los textos de laboratorios e instrumentos.
+Sin rutas revisa solo lo que cambia tu rama: lo que has confirmado desde que se separó de `main`, lo que está sin confirmar y los archivos nuevos que git todavía no sigue. Con `--todo` revisa el libro entero, que es `contenido/`, las fichas de `datos/textos/`, los manifiestos de `ejemplos/` y los textos de laboratorios e instrumentos.
+
+Si la rama toca las reglas, la forma de leer los archivos o un término de la ontología, puede cambiar lo que se dice de textos que nadie ha tocado. La orden lo avisa al terminar, y entonces hay que pasar también `--todo`. Si git no sabe decir de dónde sale la rama, falla y lo cuenta: no es lo mismo que no haber cambiado nada.
 
 Lee archivos `.mdx`, `.md`, `.ts`, `.jsonl` y los `manifiesto.json`. En una carpeta se salta las ocultas, `node_modules` y los archivos de pruebas. De `ejemplos/` solo lee los manifiestos, porque lo demás son programas y lo que imprimieron. De `src/` solo lee los `textos.ts`, `piezas.ts` y `escenas.ts` de laboratorios e instrumentos. Cada hallazgo sale así. Este es real, del capítulo modelo:
 
@@ -35,7 +38,7 @@ Los laboratorios y los instrumentos arman sus frases con funciones, y ahí el no
 
 Los campos de un archivo de datos se leen cada uno en su sitio: el compromiso de un capítulo no va detrás del compromiso del siguiente. Por eso las reglas que cuentan algo a lo largo de todo el texto, como los dos puntos, el ritmo, las muletillas o la primera vez de una palabra, solo miran los textos que se leen de corrido.
 
-El código, las fórmulas y las direcciones web no se revisan nunca. Lo que va entre comillas se revisa como tipografía, porque unas comillas rectas siguen siéndolo dentro de una cita, pero no como voz del autor: «cabe destacar» entre comillas es una mención y no una fórmula. Las palabras en cursiva y los términos de la ontología (el `nombre`, el nombre en inglés y las `variantes` de cada término de `contenido/ontologia/`) no cuentan como anglicismos ni como vocabulario de máquina.
+El código, las fórmulas y las direcciones web no se revisan nunca. Lo que va entre comillas se revisa como tipografía, porque unas comillas rectas siguen siéndolo dentro de una cita, pero no como voz del autor: «cabe destacar» entre comillas es una mención y no una fórmula. Una palabra puesta en `<T>` o en `<Define>` abre su ficha, así que no hace falta que la frase la complete. Las palabras en cursiva y los términos de la ontología (el `nombre`, el nombre en inglés y las `variantes` de cada término de `contenido/ontologia/`) no cuentan como anglicismos ni como vocabulario de máquina.
 
 ## Errores y avisos
 
@@ -124,7 +127,7 @@ Mejor: decir quién lo dijo y dónde, con su cita, o afirmarlo uno mismo. Calla 
 
 La excusa de quien no ha buscado: «la información disponible no permite establecer», «no está ampliamente documentado», «los detalles son escasos», «se sabe poco sobre».
 
-Mejor: buscar. Si el dato no consta, di qué fuente has mirado y qué es lo que no dice: «El manual de 1962 no da el tamaño del tambor».
+Mejor: buscar. Si el dato no consta, di qué fuente has mirado y qué es lo que no dice: «El manual de 1962 no da el tamaño del tambor». Por eso «no está bien documentado» calla si detrás vienen dos puntos con lo que se ha encontrado.
 
 #### `restos`
 
@@ -216,13 +219,13 @@ Tres o más frases seguidas de cuatro palabras o menos: «Sin copias. Sin espera
 
 #### `antitesis-de-adorno` (aviso)
 
-Dos o más antítesis de adorno en el mismo texto: el quiasmo, que da la vuelta a sus dos mitades, y la que se calla una de ellas.
+Tres o más antítesis de adorno en el mismo texto, si pasan de una cada dos mil palabras: el quiasmo, que da la vuelta a sus dos mitades, y la que se calla una de ellas.
 
 > Son simétricos: una dirección sin objeto y un objeto sin dirección.
 
 > En Java, una variable local desaparece al cerrar su bloque, como en C. El objeto que señalaba, no: dura mientras algún camino lleve hasta él…
 
-Una sola puede ayudar a recordar algo, y la herramienta la deja pasar. Las demás se cuentan en una frase normal: «el objeto sigue vivo aunque la variable haya desaparecido».
+Una o dos pueden ayudar a recordar algo, y la herramienta las deja pasar. «El que escribe, no» tampoco cuenta, porque dice a quién le toca. Las demás se cuentan en una frase normal: «el objeto sigue vivo aunque la variable haya desaparecido».
 
 #### `gerundio-como-adjetivo` (aviso)
 
@@ -240,13 +243,13 @@ En el libro, algunas palabras quieren decir una sola cosa. *Devolver* es lo que 
 
 Mejor: «Pides A, pides B y liberas A.»
 
-En un texto que se lee de corrido, además, *núcleo del sistema operativo*, *marco de llamada* y *segmentación del cauce* van enteros la primera vez, *bloque* no puede ser a la vez lo que va entre llaves y lo que da `malloc`, y C no puede ser el lenguaje y la tercera opción de una lista.
+En un texto que se lee de corrido, además, *núcleo del sistema operativo*, *marco de llamada* y *segmentación del cauce* van enteros la primera vez, salvo dentro de un `<T>` o de un `<Define>`, *bloque* no puede ser a la vez lo que va entre llaves y lo que da `malloc`, y C no puede ser el lenguaje y la tercera opción de una lista.
 
-Lo que está bien dicho se queda: «un montón por hilo» es una zona de memoria, y «la asignación» es el nombre del signo `=`. *Asignación* solo salta en una frase que habla de `malloc`, de `free`, del montón o de un asignador, donde podría ser cualquiera de las dos cosas. Si el capítulo trata justo de eso, deja un permiso con el motivo.
+Lo que está bien dicho se queda: «un montón por hilo» y «un montón de páginas» son una zona de memoria, «este caso C tiene remedio» habla del lenguaje y «la asignación» es el nombre del signo `=`. *Asignación* solo salta en una frase que habla de `malloc`, de `free`, del montón o de un asignador, donde podría ser cualquiera de las dos cosas. Si el capítulo trata justo de eso, deja un permiso con el motivo.
 
 #### `muletilla-de-enfasis` (aviso)
 
-Tres o más en el mismo texto: «y nada más», «y a ningún otro», «ni una sola», «sin un solo», «cualquier X de cualquier Y». La primera versión del capítulo modelo tenía ocho.
+Tres o más en el mismo texto, si pasan de una cada dos mil palabras: «y a ningún otro», «ni una sola», «sin un solo», «cualquier X de cualquier Y». La primera versión del capítulo modelo tenía seis. «Y nada más» no está en la lista, porque casi siempre dice justo eso: «el código en C hace eso y nada más».
 
 > …lo que se declara entre un `begin` y su `end` pertenece a ese trozo del programa y a ningún otro.
 
@@ -292,7 +295,7 @@ Titulares con mayúscula en cada palabra: «Ventajas E Inconvenientes De La Pagi
 
 #### `titular-con-numero` (aviso)
 
-Los títulos «N cosas, M cosas», que son un molde del inglés, y «N maneras de». También los que empiezan contando («Las tres casillas malas»), cuando pasan de uno de cada cinco. Los años y el número de orden de un apartado no cuentan, ni un dato que va más adentro: «De ocho vías en adelante se gana poco» dice lo que se aprende. En un archivo de datos solo mira los dos moldes, porque los pasos de un ejemplo o las escenas de un laboratorio no forman un índice.
+Los títulos «N cosas, M cosas», que son un molde del inglés, y «N maneras de». Una lista («Un número, un registro o un sitio de la memoria») y un reparto («Dos raíces, una para cada mitad») no son ese molde. También los que empiezan contando («Las tres casillas malas»), cuando pasan de uno de cada cinco. Los años y el número de orden de un apartado no cuentan, ni un dato que va más adentro: «De ocho vías en adelante se gana poco» dice lo que se aprende. En un archivo de datos solo mira los dos moldes, porque los pasos de un ejemplo o las escenas de un laboratorio no forman un índice.
 
 > Dos archivos, un objeto
 
@@ -338,6 +341,8 @@ La *Ortografía* de la RAE, que es la norma del libro ([cómo se escriben](escri
 
 Mejor: «de 1000 a 1200 pesetas».
 
+Una coma también puede separar millares, a la inglesa. Dos grupos («1,048,576») no pueden ser otra cosa y saltan. Uno solo («1,024») no se ve, porque también es un decimal bien escrito.
+
 Un punto entre cifras también puede ser una versión o un apartado, así que un decimal con punto solo salta si detrás va una unidad («2.5 GHz»). Cinco cifras seguidas saltan si se está contando algo («65536 páginas») y callan si son un nombre («el 80386», «ISO 14882»). Las asignaturas del MIT («6.172») se reconocen si la frase dice que lo son.
 
 #### `linea-de-separacion`
@@ -376,7 +381,7 @@ Mejor: «Al cambiar de un proceso a otro, el sistema operativo gasta tiempo en e
 
 ## El capítulo modelo y la revisión de oído
 
-El corrector de oído leyó entera la primera versión del capítulo modelo (commit `de338da`: `contenido/v2/ambito-y-vida.mdx` y `contenido/disecciones/dis-static.ts`) y contó los defectos uno a uno. Sobre los mismos archivos, `pnpm prosa` no da ningún error y sí 44 avisos, y casi todos señalan lo que él había anotado: ocho muletillas, siete títulos que empiezan contando, las preguntas que se contestan solas, los dos gerundios, las dos antítesis, los dos puntos, el ritmo y las palabras con dos sentidos. Uno es dudoso («no lo usa al ejecutarse; lo lee») y otro está bien como está, el de la lista de las tres clases de enlace.
+El corrector de oído leyó entera la primera versión del capítulo modelo (commit `de338da`: `contenido/v2/ambito-y-vida.mdx` y `contenido/disecciones/dis-static.ts`) y contó los defectos uno a uno. Sobre los mismos archivos, `pnpm prosa` no da ningún error y sí 33 avisos, y casi todos señalan lo que él había anotado: seis muletillas, siete títulos que empiezan contando, las preguntas que se contestan solas, los dos gerundios, los dos puntos y las palabras con dos sentidos. Sus dos antítesis no llegan al límite de tres. Uno es dudoso («no lo usa al ejecutarse; lo lee») y otro está bien como está, el de la lista de las tres clases de enlace.
 
 La versión corregida (`be287fe`) tiene un aviso, y es un acierto: usa *marco* sin haber dicho que es de llamada.
 
@@ -390,14 +395,17 @@ Una herramienta que se queja de lo que está bien acaba ignorada, así que lo pr
 
 | Texto | Errores | Avisos | De ellos, falsos |
 |---|---|---|---|
-| Los ocho planes y la ontología | 0 | 6 | Ninguno claro: tres títulos con molde, dos «X, no Y» y un «está relacionada con» |
+| Los ocho planes y la ontología | 0 | 8 | Dos, en la misma frase: «No reserva memoria ni un turno en la unidad», que aclara un nombre que engaña |
 | Las 1838 fichas de las obras | 0 | 3 | Ninguno claro |
-| 70 archivos de textos de laboratorios e instrumentos y 618 manifiestos, de las ramas del 22 de diciembre | 5 | 25 | 4 avisos: «Con GCC, optimizando» |
+| Los 34 capítulos que hay en `main` el 22 de diciembre | 28 | 36 | Un aviso: «es la óptima mirando al pasado». Los errores son números que podían partirse entre dos líneas |
+| Láminas, disecciones, ecuaciones y demás datos de `contenido/` | 14 | 3 | Ninguno. Los errores son también números |
+| 70 archivos de textos de laboratorios e instrumentos y 618 manifiestos, de las ramas del 22 de diciembre | 5 | 21 | 4 avisos: «Con GCC, optimizando» |
 | El capítulo modelo ya corregido | 0 | 1 | Ninguno |
-| Prosa escrita por personas, 120 903 palabras | 280 | 275 | 4 de los 119 que no son de rayas, comillas ni puntos y coma |
+| Prosa escrita por personas, 120 903 palabras | 280 | 272 | 4 de los 116 que no son de rayas, comillas ni puntos y coma |
+| Otros diez artículos de la Wikipedia en español, 44 000 palabras | 107 | 32 | 3 de los 26 que no son de rayas, comillas, puntos y coma ni niveles de título |
 
-La prosa humana son las *Reglas y consejos* de Cajal, seis capítulos de *Fundamentos de sistemas operativos* y veinte artículos de la Wikipedia en español tal como estaban en junio de 2021. Casi todo lo que sale ahí son costumbres que este libro evita y otros no: 182 rayas y guiones dobles, 27 comillas rectas, 227 párrafos con más de un punto y coma, y fórmulas como «cabe mencionar» o «en suma». Los otros 119 hallazgos se han leído uno a uno. Los cuatro falsos son «achicar el marco de la indagación», «la segmentación del óvulo fecundado», una *segmentación* que es la de la memoria y el nombre propio *Common Internet File System* en un título.
+La prosa humana son las *Reglas y consejos* de Cajal, seis capítulos de *Fundamentos de sistemas operativos* y veinte artículos de la Wikipedia en español tal como estaban en junio de 2021. Casi todo lo que sale ahí son costumbres que este libro evita y otros no: 182 rayas y guiones dobles, 27 comillas rectas, 227 párrafos con más de un punto y coma, y fórmulas como «cabe mencionar» o «en suma». Los otros 116 hallazgos se han leído uno a uno. Los cuatro falsos son «achicar el marco de la indagación», «la segmentación del óvulo fecundado», una *segmentación* que es la de la memoria y el nombre propio *Common Internet File System* en un título.
 
-Al otro lado, con 80 párrafos escritos a la manera de una máquina, 61 tienen algún hallazgo (76 %). El objetivo era nueve de cada diez. Se escapan sobre todo el cambio de palabra para no repetirla y la importancia hinchada con palabras corrientes.
+Al otro lado, con 80 párrafos escritos a la manera de una máquina, 60 tienen algún hallazgo (75 %). El objetivo era nueve de cada diez. Se escapan sobre todo el cambio de palabra para no repetirla y la importancia hinchada con palabras corrientes.
 
-Veinte copias del capítulo modelo, unas 190 000 palabras, gastan 4,8 s de procesador. El objetivo de cien capítulos en menos de 5 s no se cumple. Revisar solo el capítulo que estás escribiendo gasta alrededor de segundo y medio.
+Lo que se espera de `pnpm prosa` es que revise lo que cambia una rama en menos de 5 s. Con el ordenador libre, un capítulo gasta alrededor de segundo y medio de procesador. Una rama con un capítulo, sus láminas y sus ejemplos (41 archivos) gasta una vez y media lo que ese capítulo solo. El libro entero no tiene límite de tiempo.

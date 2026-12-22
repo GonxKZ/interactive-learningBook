@@ -1,0 +1,38 @@
+{
+  "id": "datos-y-operaciones/acceso",
+  "huella": "f9bc9411d7a6765420e8d5ddc763e78fa97853f729c19fc38044661ee8f56de5",
+  "huellas": {
+    "manifiesto": "6b6f5c155b91b7d2b85d5a491b32d0d9f36acfd55c8e1916081a49571d89a531",
+    "archivos": [
+      {
+        "nombre": "acceso.c",
+        "huella": "97fe170f707ad30eb8a1c8c0d6d13fbdf948da1a7fc9209175402cb1863f1c80"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:01:05.659Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "puntero",
+      "orden": "gcc -std=c23 -O2 -fcf-protection=none -c acceso.c && objdump -d -M intel --no-show-raw-insn --disassemble=cuantos_por_puntero acceso.o | sed -n '/>:/,$p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <cuantos_por_puntero>:\n   0:\tmov    eax,DWORD PTR [rdi+0x4]\n   3:\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "handle",
+      "orden": "gcc -std=c23 -O2 -fcf-protection=none -c acceso.c && objdump -d -M intel --no-show-raw-insn --disassemble=cuantos_por_handle acceso.o | sed -n '/>:/,$p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000010 <cuantos_por_handle>:\n  10:\tcmp    edi,0x3f\n  13:\tja     30 <cuantos_por_handle+0x20>\n  15:\tmov    edi,edi\n  17:\tlea    rax,[rip+0x0]        # 1e <cuantos_por_handle+0xe>\n  1e:\tmov    rax,QWORD PTR [rax+rdi*8]\n  22:\ttest   rax,rax\n  25:\tje     30 <cuantos_por_handle+0x20>\n  27:\tmov    eax,DWORD PTR [rax+0x4]\n  2a:\tret\n  2b:\tnop    DWORD PTR [rax+rax*1+0x0]\n  30:\tmov    eax,0xffffffff\n  35:\tret\n",
+      "errores": ""
+    }
+  ]
+}

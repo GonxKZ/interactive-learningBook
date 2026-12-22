@@ -6,7 +6,15 @@
  * antes con un `return`. Dentro de una rama que también acaba en `return`, se van antes los que no llegan
  * al suyo.
  */
-import type { Condicion, Expresion, Kernel, Lugar, Sentencia, Simple } from './lenguaje/arbol.ts';
+import type {
+  Condicion,
+  Expresion,
+  Kernel,
+  Lugar,
+  RefDeVector,
+  Sentencia,
+  Simple,
+} from './lenguaje/arbol.ts';
 
 export type Operacion =
   | { readonly tipo: 'simple'; readonly simple: Simple }
@@ -35,7 +43,8 @@ export interface Instruccion {
   readonly sigue: number;
   /**
    * Si al volver desde aquí al principio de un bucle el grupo deja pasar a los demás de su warp. En la RTX 4070 solo
-   * pasa cuando el bucle lleva un atómico o lee un vector `volatile`: si no, acaba una rama y empieza la otra.
+   * pasa cuando en el bucle hay un atómico, o se lee o se escribe un vector `volatile`: si no, acaba una rama y
+   * empieza la otra.
    */
   readonly cede: boolean;
   readonly lugar: Lugar;
@@ -277,36 +286,42 @@ function expresionesDe({ operacion }: Instruccion): readonly Expresion[] {
       return [simple.expresion];
     case 'asignar':
       return [simple.valor];
-    case 'guardar': {
-      const { vector, posicion, operador, valor } = simple;
-      // `v[i] += x` también lee `v[i]`.
-      return operador === null ? [posicion, valor] : [{ tipo: 'elemento', vector, posicion }, valor];
-    }
+    case 'guardar':
+      return [simple.posicion, simple.valor];
   }
 }
 
 /** Marca las instrucciones de los bucles en los que un grupo deja pasar a los demás. */
 function ponerTurnos(programa: Programa, volatiles: ReadonlySet<number>): Programa {
+  const esVolatil = ({ espacio, numero }: RefDeVector): boolean =>
+    espacio === 'global' && volatiles.has(numero);
   const loMira = (expresion: Expresion): boolean =>
     expresion.tipo === 'atomica' ||
-    (expresion.tipo === 'elemento' &&
-      expresion.vector.espacio === 'global' &&
-      volatiles.has(expresion.vector.numero)) ||
+    (expresion.tipo === 'elemento' && esVolatil(expresion.vector)) ||
     partesDe(expresion).some(loMira);
-  const loHacen = programa.map((instruccion) => expresionesDe(instruccion).some(loMira));
-  const bucles = programa.flatMap((instruccion, numero) =>
-    destinosDe(instruccion).flatMap((destino) =>
-      destino > numero ? [] : [{ desde: destino, hasta: numero }],
-    ),
-  );
-  const ceden = bucles.filter(({ desde }) => {
-    // Con un `continue` se vuelve arriba desde varios sitios: el bucle llega hasta el último.
-    const hasta = Math.max(...bucles.filter((otro) => otro.desde === desde).map((otro) => otro.hasta));
-    return loHacen.slice(desde, hasta + 1).includes(true);
+  const loHace = (instruccion: Instruccion): boolean => {
+    const { operacion } = instruccion;
+    const guarda =
+      operacion.tipo === 'simple' && operacion.simple.tipo === 'guardar' ? operacion.simple : null;
+    return (guarda !== null && esVolatil(guarda.vector)) || expresionesDe(instruccion).some(loMira);
+  };
+  /** Dónde empieza cada bucle y la última instrucción desde la que se vuelve allí: con un `continue` hay varias. */
+  const bucles = new Map<number, number>();
+  programa.forEach((instruccion, numero) => {
+    for (const destino of destinosDe(instruccion)) if (destino <= numero) bucles.set(destino, numero);
   });
+  // nvcc solo cede en el bucle más metido de los que lo contienen, que es el que empieza más abajo.
+  const ceden = programa.map((instruccion, numero) =>
+    loHace(instruccion)
+      ? [...bucles].reduce(
+          (dentro, [desde, hasta]) => (desde <= numero && numero <= hasta ? Math.max(dentro, desde) : dentro),
+          -1,
+        )
+      : -1,
+  );
   return programa.map((instruccion, numero) => ({
     ...instruccion,
-    cede: ceden.some(({ hasta }) => hasta === numero),
+    cede: destinosDe(instruccion).some((destino) => destino <= numero && ceden.includes(destino)),
   }));
 }
 

@@ -19,7 +19,7 @@ const medido = z
     /** En cuántos lanzamientos fueron por orden de carril, y en cuántos no. */
     atomicos: pareja,
     /** En cuántos empezó la rama con menos carriles, en cuántos la otra y en cuántos se mezclaron. */
-    ramas: z.object({ 'sin-nada': trio, 'con-atomico': trio, 'con-volatil': trio }),
+    ramas: z.object({ 'sin-nada': trio, 'con-atomico': trio, 'lee-volatil': trio, 'escribe-volatil': trio }),
     /** Ciclos de `vueltas`: todos dan 12, uno da 12 y los demás 2, y cada uno las suyas. */
     vueltas: trio,
   })
@@ -66,10 +66,11 @@ describe('lo que CUDA no promete, en la RTX 4070 y en la mesa', () => {
     expect(primeros('i >= 3')).toEqual([0, 1, 2]);
   });
 
-  it('una rama acaba antes de que empiece la otra, salvo con un atómico o una lectura `volatile` en el bucle', () => {
+  it('una rama acaba antes de que empiece la otra, salvo con un atómico o un vector `volatile` en el bucle', () => {
     expect(medido.ramas['sin-nada'][2]).toBe(0);
     expect(medido.ramas['con-atomico'][2]).toBe(medido.ramas['con-atomico'][0]);
-    expect(medido.ramas['con-volatil'][2]).toBe(medido.ramas['con-volatil'][0]);
+    expect(medido.ramas['lee-volatil'][2]).toBe(medido.ramas['lee-volatil'][0]);
+    expect(medido.ramas['escribe-volatil'][2]).toBe(medido.ramas['escribe-volatil'][0]);
     // La rama de los tres primeros guarda en qué va la otra cuando ella acaba.
     const alAcabar = (vuelta: string, b?: string): number =>
       modelo(
@@ -79,6 +80,7 @@ describe('lo que CUDA no promete, en la RTX 4070 y en la mesa', () => {
     expect(alAcabar('a[3] = k;')).toBe(0);
     expect(alAcabar('atomicAdd(&a[0], 1);')).toBeGreaterThan(0);
     expect(alAcabar('a[3] = b[0];', 'volatile int')).toBeGreaterThan(0);
+    expect(alAcabar('b[0] = k;', 'volatile int')).toBeGreaterThan(0);
   });
 
   it('la ficha dice cuánto cuesta separarse en `vueltas`', () => {

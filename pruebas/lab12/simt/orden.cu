@@ -27,7 +27,7 @@
 constexpr int CARRILES = 32;
 constexpr int LANZAMIENTOS = 400;
 
-enum Bucle { SIN_NADA, CON_ATOMICO, CON_LECTURA_VOLATIL };
+enum Bucle { SIN_NADA, CON_ATOMICO, CON_LECTURA_VOLATIL, CON_ESCRITURA_VOLATIL };
 
 __global__ void enLaGlobal(int* a, uint32_t mascara, int sitios) {
   const int i = threadIdx.x;
@@ -58,6 +58,7 @@ __device__ __forceinline__ int trabajar(int x, int entre, int* aparte) {
     x = x / (k + entre) + threadIdx.x * 77;
     if (BUCLE == CON_ATOMICO) atomicAdd(aparte, 1);
     if (BUCLE == CON_LECTURA_VOLATIL) x += *const_cast<volatile int*>(aparte);
+    if (BUCLE == CON_ESCRITURA_VOLATIL) *const_cast<volatile int*>(aparte + 1) = x;
   }
   return x;
 }
@@ -179,7 +180,8 @@ int main() {
   };
   separar("sin-nada", ramas<SIN_NADA, false>, ramas<SIN_NADA, true>);
   separar("con-atomico", ramas<CON_ATOMICO, false>, ramas<CON_ATOMICO, true>);
-  separar("con-volatil", ramas<CON_LECTURA_VOLATIL, false>, ramas<CON_LECTURA_VOLATIL, true>);
+  separar("lee-volatil", ramas<CON_LECTURA_VOLATIL, false>, ramas<CON_LECTURA_VOLATIL, true>);
+  separar("escribe-volatil", ramas<CON_ESCRITURA_VOLATIL, false>, ramas<CON_ESCRITURA_VOLATIL, true>);
 
   std::printf("vueltas");
   for (int reparto = 0; reparto < 3; ++reparto) {

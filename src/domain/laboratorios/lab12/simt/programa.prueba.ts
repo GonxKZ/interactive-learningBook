@@ -163,10 +163,16 @@ describe('en qué bucles deja pasar un grupo a los demás', () => {
       'while (x < 9) { x++; if (x == n) continue; atomicAdd(&a[0], 1); }',
       ['continue;', 'atomicAdd(&a[0], 1)'],
     ],
+    ['guardar en un vector `volatile`', 'while (x < 3) { b[x] = x; x++; }', ['x++']],
     [
-      'el bucle de fuera, si lo lleva el de dentro',
-      'while (x < 9) { while (b[0] == 0) { } x++; }',
-      ['b[0] == 0', 'x++'],
+      'un atómico en el bucle de dentro, solo ese',
+      'while (x < 9) { while (n > x) { atomicAdd(&a[0], 1); x += 2; } x++; }',
+      ['x += 2'],
+    ],
+    [
+      'un atómico en el de fuera, solo ese',
+      'while (x < 9) { while (n > x) { x += 2; } atomicAdd(&a[0], 1); x++; }',
+      ['x++'],
     ],
   ])('con %s, sí', (_, cuerpo, donde) => {
     expect(ceden(cuerpo)).toEqual(donde);
@@ -174,13 +180,15 @@ describe('en qué bucles deja pasar un grupo a los demás', () => {
 
   it.each([
     ['una lectura corriente', 'while (a[0] == 0) { }'],
-    ['guardar en un vector `volatile` sin leerlo', 'while (x < 3) { b[x] = x; x++; }'],
     [
       'un atómico antes o después del bucle',
       'atomicAdd(&a[0], 1); while (x < 3) { x++; } atomicAdd(&a[0], 1);',
     ],
     ['una lectura `volatile` fuera', 'x = b[0]; for (int k = 0; k < n; k++) { x += k; }'],
-    ['un vector de la compartida', '__shared__ int s[8]; while (x < 3) { x += 1 + s[x]; } x = b[0];'],
+    [
+      'un vector de la compartida aunque el de fuera sea `volatile`',
+      '__shared__ int s[8]; while (x < 3) { x += 1 + s[x]; } x = b[0];',
+    ],
   ])('con %s, no', (_, cuerpo) => {
     expect(ceden(cuerpo)).toEqual([]);
   });

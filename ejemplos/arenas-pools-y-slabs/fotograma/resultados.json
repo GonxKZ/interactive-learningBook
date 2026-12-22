@@ -1,0 +1,37 @@
+{
+  "id": "arenas-pools-y-slabs/fotograma",
+  "huella": "347377ac991f96d47ab0766437397fb3cb2e2157e6bc9eed9c637d5178ee084b",
+  "huellas": {
+    "manifiesto": "020114630ad2e004e4e0f2eacf70d3bff8e1af02760b12c61bb264529b2c93d5",
+    "archivos": [
+      {
+        "nombre": "fotograma.c",
+        "huella": "31a20328f7529f1433caa5de724e8d019cae53819c859f00390aab338901b1e9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:13:09.883Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "diez-mil",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 fotograma.c -o fotograma && ./fotograma 10000",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10000 partículas            llenar   vaciar   fotograma\n                           ns/nodo  ns/nodo           us\nmalloc y free               13.19    16.32        295.1\narena                        0.97     0.07         10.4\npool                         1.41     1.57         29.9\narena nueva cada vez         7.16     1.44         86.1\n",
+      "errores": ""
+    },
+    {
+      "id": "un-millon",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 fotograma.c -o fotograma && ./fotograma 1000000",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1000000 partículas            llenar   vaciar   fotograma\n                           ns/nodo  ns/nodo           us\nmalloc y free               14.98    37.77      52752.5\narena                        1.19     0.00       1195.3\npool                         2.06    24.90      26957.4\narena nueva cada vez         9.71     1.51      11218.5\n",
+      "errores": ""
+    }
+  ]
+}

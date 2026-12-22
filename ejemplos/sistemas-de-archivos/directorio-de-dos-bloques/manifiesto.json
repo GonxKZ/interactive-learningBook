@@ -1,0 +1,35 @@
+{
+  "id": "sistemas-de-archivos/directorio-de-dos-bloques",
+  "titulo": "Un directorio con trescientos archivos",
+  "archivos": [
+    "fabricar.sh",
+    "antes.c",
+    "despues.c"
+  ],
+  "pasos": [
+    {
+      "id": "antes",
+      "titulo": "Con el programa del capítulo",
+      "orden": "bash fabricar.sh && gcc -std=gnu23 -Wall -Wextra -O2 antes.c -o antes && ./antes muchos archivo-399",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1,
+        "salida": {
+          "contiene": "archivo-399 no está en ese bloque"
+        }
+      }
+    },
+    {
+      "id": "despues",
+      "titulo": "Mirando todos los bloques del directorio",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 despues.c -o despues && ./despues muchos archivo-399",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "archivo-399 es el inodo"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

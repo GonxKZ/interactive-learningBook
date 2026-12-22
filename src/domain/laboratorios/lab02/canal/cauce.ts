@@ -16,7 +16,7 @@ import { bancosDe, claseDe, destinoDe } from '../comun/riscv/instrucciones.ts';
 import type { Instruccion, Registro } from '../comun/riscv/instrucciones.ts';
 import { paradaAlLlegar } from '../comun/riscv/maquina.ts';
 import type { Parada } from '../comun/riscv/maquina.ts';
-import { escribir, falloDeAcceso, leer } from '../comun/riscv/memoria.ts';
+import { escribir, falloDeAcceso, leer, palabraDe, recordarPalabra } from '../comun/riscv/memoria.ts';
 import type { Memoria } from '../comun/riscv/memoria.ts';
 import { nombreDe } from '../comun/riscv/registros.ts';
 import { calcular } from '../comun/riscv/semantica.ts';
@@ -38,9 +38,7 @@ import type {
 
 const BURBUJAS_GUARDADAS = 48;
 const FILAS_GUARDADAS = 64;
-const PALABRAS_VISIBLES = 16;
 
-export const palabraDe = (direccion: number): number => (direccion & ~3) >>> 0;
 export const idDeRegistro = ({ banco, numero }: Registro): string => `reg-${banco}-${String(numero)}`;
 export const idDePalabra = (direccion: number): string => `mem-${palabraDe(direccion).toString(16)}`;
 export const rotuloDe = ({ banco, numero }: Registro): string => nombreDe(banco, numero);
@@ -527,9 +525,7 @@ function anotarPalabra(
 ): readonly number[] {
   const efecto = instruccion?.parada === null ? instruccion.efecto : null;
   if (efecto?.tipo !== 'carga' && efecto?.tipo !== 'almacenamiento') return palabras;
-  const palabra = palabraDe(efecto.direccion);
-  if (palabras.includes(palabra) || palabras.length >= PALABRAS_VISIBLES) return palabras;
-  return [...palabras, palabra].toSorted((a, b) => a - b);
+  return recordarPalabra(palabras, efecto.direccion);
 }
 
 /** Avanza un ciclo de reloj. El programa tiene que estar bien escrito y sin terminar. */

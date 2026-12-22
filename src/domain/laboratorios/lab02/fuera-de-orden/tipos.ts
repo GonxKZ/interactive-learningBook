@@ -2,9 +2,15 @@
 import type { ConfiguracionDeCache, EstadoDeCache } from '../comun/cache.ts';
 import type { ErrorDeEnsamblado, Programa } from '../comun/riscv/ensamblador.ts';
 import type { Clase, Registro } from '../comun/riscv/instrucciones.ts';
-import type { Parada, ValorInicial } from '../comun/riscv/maquina.ts';
+import type { EstadoDeMaquina, Parada, ValorInicial } from '../comun/riscv/maquina.ts';
 import type { Memoria } from '../comun/riscv/memoria.ts';
 import type { Efecto } from '../comun/riscv/semantica.ts';
+
+/** Lo que hay por separado para los registros enteros y los de coma flotante. */
+export interface PorBanco<Dato> {
+  readonly x: Dato;
+  readonly f: Dato;
+}
 
 export interface Puerto {
   readonly nombre: string;
@@ -27,12 +33,12 @@ export interface ConfiguracionDeNucleo {
   readonly demora: number;
   /** Sitio en el búfer de reordenación. */
   readonly bufer: number;
-  /** Instrucciones que pueden esperar a la vez sus datos. */
-  readonly estaciones: number;
+  /** Instrucciones que pueden esperar a la vez sus datos: las de coma flotante tienen su propio sitio. */
+  readonly estaciones: PorBanco<number>;
   readonly cargas: number;
   readonly almacenamientos: number;
   /** Registros físicos de cada banco. Hacen falta más de 32. */
-  readonly fisicos: { readonly x: number; readonly f: number };
+  readonly fisicos: PorBanco<number>;
   readonly puertos: readonly Puerto[];
   /** Ciclos que tarda el resultado. En una carga, los que tarda si el dato está en el primer nivel. */
   readonly latencias: Readonly<Record<Clase, number>>;
@@ -47,6 +53,8 @@ export interface ConfiguracionDeNucleo {
   readonly cache: ConfiguracionDeCache | null;
   /** Lo que tarda una carga cuyo dato está en cada nivel, y al final, en la memoria. */
   readonly esperas: readonly number[];
+  /** Ciclos de más que tarda una carga que va a un registro de coma flotante. */
+  readonly extraDeFlotante?: number;
   /** Cada paso avanza hasta el siguiente ciclo en el que ocurre algo. */
   readonly saltarEsperas?: boolean;
 }
@@ -72,14 +80,27 @@ export interface Traida {
   readonly almacenamiento: number | null;
   /** La línea que ha pedido, si hay caché. */
   readonly linea: number | null;
+  /** Si otra carga ya había pedido esa línea y solo hay que esperar a que llegue. */
+  readonly enCamino: boolean;
 }
 
-export interface EnVuelo {
+/** Lo que se sabe de una instrucción desde que entra hasta que sale, con el ciclo de cada cosa. */
+interface Paso {
   /** Orden en que entró: el del programa por el camino previsto. */
   readonly id: number;
   readonly indice: number;
   readonly pc: number;
   readonly texto: string;
+  readonly buscada: number;
+  readonly renombrada: number | null;
+  /** El primer ciclo en el que se ejecuta. */
+  readonly empieza: number | null;
+  /** El último. Su resultado se puede usar en el siguiente. */
+  readonly acaba: number | null;
+}
+
+/** Una instrucción que sigue dentro del núcleo. */
+export interface EnVuelo extends Paso {
   readonly clase: Clase;
   readonly fase: Fase;
   /** Adónde se siguió buscando después de ella. `null` si hubo que esperar a saberlo. */
@@ -87,8 +108,6 @@ export interface EnVuelo {
   readonly fuentes: readonly [Fuente | null, Fuente | null];
   readonly destino: Destino | null;
   readonly puerto: number | null;
-  /** El último ciclo en el que se ejecuta. */
-  readonly acaba: number | null;
   readonly efecto: Efecto | null;
   readonly resultado: number | null;
   readonly traida: Traida | null;
@@ -100,25 +119,11 @@ export interface Fisico {
   readonly listo: boolean;
 }
 
-export interface PorBanco<Dato> {
-  readonly x: Dato;
-  readonly f: Dato;
-}
-
-/** Los ciclos de una instrucción, para el cuadro. */
-export interface Fila {
-  readonly id: number;
-  readonly indice: number;
-  readonly pc: number;
-  readonly texto: string;
-  readonly buscada: number;
-  readonly renombrada: number | null;
-  readonly empieza: number | null;
-  readonly acaba: number | null;
-  readonly termina: number | null;
-  /** El ciclo en que se retiró o se tiró. */
-  readonly sale: number | null;
-  readonly salida: 'dentro' | 'retirada' | 'tirada' | 'detenida';
+/** Una instrucción que ya ha salido. */
+export interface Salida extends Paso {
+  /** El ciclo en que salió. */
+  readonly sale: number;
+  readonly como: 'retirada' | 'tirada' | 'detenida';
 }
 
 /** Por qué no se ha podido renombrar la siguiente instrucción. */
@@ -147,9 +152,8 @@ export interface EstadoDeNucleo {
   readonly configuracion: ConfiguracionDeNucleo;
   readonly programa: Programa;
   readonly errores: readonly ErrorDeEnsamblado[];
-  /** Los destinos de los saltos, en orden, si se prevén siempre bien. */
-  readonly camino: readonly number[];
-  readonly andado: number;
+  /** La máquina que va por delante diciendo adónde saltará cada salto, si se prevén siempre bien. */
+  readonly guia: EstadoDeMaquina | null;
   readonly ciclo: number;
   /** Lo que toca buscar; `null` si hay que esperar a un salto. */
   readonly pc: number | null;
@@ -170,9 +174,15 @@ export interface EstadoDeNucleo {
   /** Líneas que ha traído alguna instrucción que luego se ha tirado. */
   readonly huellas: readonly number[];
   readonly costumbres: Costumbres;
+  /** Lo que impide renombrar la siguiente instrucción, y cuál es. */
+  readonly atasco: { readonly causa: Atasco; readonly id: number; readonly tope: number } | null;
   readonly parada: Parada | null;
   readonly cuentas: Cuentas;
-  readonly filas: readonly Fila[];
+  /** Las últimas que han salido, en el orden en que salieron. */
+  readonly salidas: readonly Salida[];
+  /** Los registros que nombra el programa y las palabras de la memoria que se enseñan. */
+  readonly registros: readonly Registro[];
+  readonly palabras: readonly number[];
 }
 
 export type AccionDeNucleo =
@@ -204,9 +214,6 @@ export type SucesoDeNucleo = ConPiezas &
     | {
         readonly tipo: 'retirada';
         readonly quienes: readonly Nombrada[];
-        /** La primera que ya había terminado y sigue esperando su turno. */
-        readonly espera: Nombrada | null;
-        readonly por: Nombrada | null;
       }
     | {
         readonly tipo: 'escritura';
@@ -221,12 +228,17 @@ export type SucesoDeNucleo = ConPiezas &
         readonly valor: number | null;
         /** Las que esperaban ese valor y ya lo tienen todo. */
         readonly despierta: readonly Nombrada[];
+        /** La más vieja que aún no ha terminado y no la deja retirarse. */
+        readonly detras: Nombrada | null;
       }
+    | { readonly tipo: 'terminan'; readonly cuantas: number; readonly despiertan: number }
     | {
         readonly tipo: 'prevision';
         readonly quien: Nombrada;
         readonly toma: boolean;
         readonly destino: number;
+        /** Si no se había apostado por nada y la búsqueda estaba parada esperándolo. */
+        readonly esperaba: boolean;
         readonly tiradas: number;
         /** Registros cuyo nombre vuelve al físico de antes. */
         readonly recuperados: readonly Destino[];
@@ -239,6 +251,7 @@ export type SucesoDeNucleo = ConPiezas &
         /** Las más viejas que siguen esperando. */
         readonly adelanta: readonly Nombrada[];
       }
+    | { readonly tipo: 'empiezan'; readonly quienes: readonly Nombrada[]; readonly adelantan: number }
     | {
         readonly tipo: 'carga';
         readonly quien: Nombrada;

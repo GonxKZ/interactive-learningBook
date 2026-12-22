@@ -1,0 +1,21 @@
+{
+  "id": "coste-y-complejidad/buscar",
+  "titulo": "Cuántas casillas mira una búsqueda de principio a fin",
+  "archivos": [
+    "buscar.c"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Compilar y contar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 buscar.c -o buscar && ./buscar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  se pide uno que no esta: +1000\\.0$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

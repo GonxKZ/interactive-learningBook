@@ -1,0 +1,33 @@
+{
+  "id": "segmentacion/cero-segundos",
+  "titulo": "Mil millones de multiplicaciones en cero segundos",
+  "archivos": [
+    "cadenas.c",
+    "main.c"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Compilar con -O2 y medir",
+      "orden": "gcc -std=c23 -Wall -O2 cadenas.c main.c -o prisa && ./prisa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^cuatro cadenas: 0\\.000 s, resultado 0$"
+        }
+      }
+    },
+    {
+      "id": "mirar",
+      "titulo": "Lo que quedó de cuatro",
+      "orden": "objdump -d -M intel --no-show-raw-insn --no-addresses --disassemble=cuatro prisa | sed -n '/^<cuatro>:/,/ret/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "xor    eax,eax"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

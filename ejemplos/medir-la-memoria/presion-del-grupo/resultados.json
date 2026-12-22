@@ -1,0 +1,56 @@
+{
+  "id": "medir-la-memoria/presion-del-grupo",
+  "huella": "323eb9359878a0fb2446ed8659ede3e8127b77cfaa579f1a957c4af9d408feec",
+  "huellas": {
+    "manifiesto": "3d87f63a3eed7eb933d730fb14dfc3caf307dfcc65fc9881c8965f87db3ee731",
+    "archivos": [
+      {
+        "nombre": "aprieto.c",
+        "huella": "85f9cc57addc5d2e34387f919bfdd02f6e30e4900fefd6936f912a6073c8d17c"
+      },
+      {
+        "nombre": "grupo.sh",
+        "huella": "103b7bacf2d7be2c80217cc2c498abb1efa8d3028cf3f46409b5387455edf46b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T07:17:10.017Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 55.67
+  },
+  "pasos": [
+    {
+      "id": "preparar",
+      "orden": "stat -f -c %T . && head -c 150M /dev/urandom > datos && sync datos && dd of=datos oflag=nocache conv=notrunc count=0 status=none && fincore -n datos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ext2/ext3\n   0B 0  150M datos\n",
+      "errores": ""
+    },
+    {
+      "id": "compilar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 aprieto.c -o aprieto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar",
+      "orden": "GRUPO=$(sh grupo.sh) ./aprieto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en  60 MiB:   0.016 s, y  0.000 s esperando memoria ( 0 %)\nen  90 MiB:   0.010 s, y  0.000 s esperando memoria ( 0 %)\nen 120 MiB:   0.013 s, y  0.000 s esperando memoria ( 0 %)\nen 150 MiB:   8.615 s, y  1.885 s esperando memoria (22 %)\n",
+      "errores": ""
+    }
+  ]
+}

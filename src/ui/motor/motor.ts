@@ -389,8 +389,12 @@ export class Escena {
   valor(cual: Mando): number {
     return this.movilDe(cual).valor;
   }
+  /** Lo que lo ha abierto el lector, o lo que hace falta para pasar: para entrar en un chip hay que destaparlo. */
   despieceDe(k: number): number {
-    return this.porNivel[k]?.despiece.valor ?? 0;
+    const suyo = this.porNivel[k]?.despiece.valor ?? 0;
+    const montaje = this.niveles[k]?.montaje;
+    if (this.camara !== null || montaje?.dentro === undefined || montaje.corte !== undefined) return suyo;
+    return Math.max(suyo, limitar((this.mandos.hondura.valor - k) / 0.5));
   }
 
   avanzar(dt: number): boolean {

@@ -1,11 +1,15 @@
 /**
- * Ninguna figura de un capítulo publicado se queda vacía. El texto habla de ellas, y quien lee buscaría algo
- * que no está. Lo que todavía no se puede enseñar lleva `EnObras.astro`, que dice qué habrá en su sitio.
+ * Los capítulos escritos, construidos una vez y mirados enteros.
+ *
+ * Ninguna figura se queda vacía: el texto habla de ellas, y quien lee buscaría algo que no está. Lo que
+ * todavía no se puede enseñar lleva `EnObras.astro`, que dice qué habrá en su sitio. Y ningún texto enseña una
+ * marca sin interpretar.
  */
 import { readdir, readFile } from 'node:fs/promises';
 import { basename } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { construir } from './construir.ts';
+import { acentosSueltos } from './marcas.ts';
 
 const CONTENIDO = new URL('../../contenido/', import.meta.url);
 
@@ -47,16 +51,24 @@ async function capitulosEscritos(): Promise<Readonly<Record<string, string>>> {
   );
 }
 
-describe('las figuras', () => {
-  it('de cada capítulo escrito enseñan algo', async () => {
+describe('los capítulos escritos', () => {
+  /** El nombre de cada capítulo y su página. */
+  let paginas: readonly (readonly [capitulo: string, html: string])[] = [];
+  beforeAll(async () => {
     const capitulos = await capitulosEscritos();
-    expect(Object.keys(capitulos)).not.toEqual([]);
-    const { bien, leer } = await construir('figuras', capitulos);
-    expect(bien).toBe(true);
+    const { bien, avisos, leer } = await construir('escritos', capitulos);
+    expect(bien, avisos).toBe(true);
+    paginas = await Promise.all(
+      Object.keys(capitulos).map(async (ruta) => {
+        const capitulo = basename(ruta, '.mdx');
+        return [capitulo, await leer(`libro/${capitulo}/index.html`)] as const;
+      }),
+    );
+    expect(paginas).not.toEqual([]);
+  }, 120_000);
 
-    for (const ruta of Object.keys(capitulos)) {
-      const capitulo = basename(ruta, '.mdx');
-      const html = await leer(`libro/${capitulo}/index.html`);
+  it('no tienen ninguna figura vacía', () => {
+    for (const [capitulo, html] of paginas) {
       const figuras = figurasDe(html).filter((figura) => !esDeEvidencia(figura));
       const vacias = figuras.filter(estaVacia).map(({ atributos }) => `${capitulo}: <figure${atributos}>`);
       expect(vacias).toEqual([]);
@@ -68,7 +80,16 @@ describe('las figuras', () => {
     }
   });
 
-  it('una vacía se reconoce aunque lleve dentro cosas que no se ven', () => {
+  it('no enseñan ninguna marca sin interpretar', () => {
+    const sueltos = paginas.flatMap(([capitulo, html]) =>
+      acentosSueltos(html).map((trozo) => `${capitulo}: ${trozo}`),
+    );
+    expect(sueltos).toEqual([]);
+  });
+});
+
+describe('una figura', () => {
+  it('vacía se reconoce aunque lleve dentro cosas que no se ven', () => {
     const una = (dentro: string): boolean =>
       figurasDe(`<figure class="a">${dentro}</figure>`).every(estaVacia);
     expect(una('')).toBe(true);

@@ -1,7 +1,7 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
 import { MODELOS, ejecutar } from './modelos.ts';
-import { ENTEROS, PUNTEROS, escribirInstruccion, leerPrograma } from './programa.ts';
+import { ENTEROS, MAXIMO_DE_LINEAS, PUNTEROS, escribirInstruccion, leerPrograma } from './programa.ts';
 import type { Instruccion } from './programa.ts';
 
 const puntero = fc.constantFrom(...PUNTEROS);
@@ -81,7 +81,8 @@ describe('los cuatro modelos, con programas al azar', () => {
     }
   });
 
-  test.prop([programa(conEnteros)])('un programa se escribe y se vuelve a leer igual', (instrucciones) => {
+  test.prop([programa(conEnteros)])('un programa se escribe y se vuelve a leer igual', (largo) => {
+    const instrucciones = largo.slice(0, MAXIMO_DE_LINEAS);
     expect(leerPrograma(instrucciones.map(escribirInstruccion).join('\n'))).toEqual({ instrucciones });
   });
 });

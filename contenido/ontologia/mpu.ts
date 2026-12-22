@@ -41,6 +41,6 @@ export default definirTermino({
   ],
   citas: [
     { recurso: 'arm-2010-cortex-m4-dgug', lugar: '§4.5, p. 4-37' },
-    { recurso: 'st-2020-pm0214-stm32-cortex-m4', lugar: '§4.2, pp. 193-200' },
+    { recurso: 'st-2020-pm0214-stm32-cortex-m4', lugar: '§4.2, pp. 193-205' },
   ],
 });

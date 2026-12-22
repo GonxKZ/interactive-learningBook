@@ -223,6 +223,13 @@ class Juez {
           expresion,
           'Una lista entre llaves no es una expresión: no tiene tipo ni categoría.',
         );
+      case 'requiere':
+        return juicioDe({
+          tipo: BOOL,
+          categoria: 'prvalue',
+          porque: 'Un `requires` vale `true` si todo lo que pide compila, y `false` si algo no compila.',
+          regla: '[expr.prim.req.general] ¶2',
+        });
       case 'opaca':
         throw this.limite(expresion, 'Esta mesa no desmonta lo que hay aquí.');
     }

@@ -280,6 +280,7 @@ class Ejecutor {
       case 'llaves':
       case 'nombre':
       case 'opaca':
+      case 'requiere':
       case 'sufija':
       case 'unaria':
         throw this.fuera();
@@ -390,6 +391,7 @@ class Ejecutor {
       case 'designada':
       case 'llaves':
       case 'opaca':
+      case 'requiere':
       case 'sufija':
         throw this.fuera();
     }
@@ -493,6 +495,7 @@ class Ejecutor {
       case 'molde':
       case 'nombre':
       case 'opaca':
+      case 'requiere':
         throw this.fuera();
     }
   }

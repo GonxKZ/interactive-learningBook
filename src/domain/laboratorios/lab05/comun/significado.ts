@@ -162,12 +162,22 @@ export interface Candado {
   readonly libre: string | null;
 }
 
+/** Una guía de deducción: qué recibe y, como lo que devuelve, qué tipo se obtiene. */
+export interface GuiaLeida {
+  readonly plantilla: string;
+  readonly lectura: Lectura;
+  readonly sentencia: IdNodo;
+  readonly explicita: boolean;
+}
+
 export interface Significado {
   readonly declarados: readonly Declarado[];
   /** Los tipos escritos dentro de una expresión, por su nodo: el de `static_cast<int&&>(x)`. */
   readonly tipos: ReadonlyMap<IdNodo, Tipo | null>;
   /** El tipo de cada valor de un `enum`, por los nombres con los que se puede escribir. */
   readonly enumeradores: ReadonlyMap<string, Tipo>;
+  /** Las guías de deducción, en el orden en que se escriben. */
+  readonly guias: readonly GuiaLeida[];
   readonly errores: readonly ErrorDeSignificado[];
   /** Las clases que al final del texto están definidas. */
   readonly completas: ReadonlySet<string>;
@@ -260,6 +270,7 @@ class Lector {
   readonly declarados: Declarado[] = [];
   readonly tipos = new Map<IdNodo, Tipo | null>();
   readonly enumeradores = new Map<string, Tipo>();
+  readonly guias: GuiaLeida[] = [];
   readonly errores: ErrorDeSignificado[] = [];
   private readonly analisis: Analisis;
   private readonly lenguaje: Lenguaje;
@@ -344,6 +355,18 @@ class Lector {
       case 'expresion':
         this.tiposDentroDe(sentencia, contexto);
         return;
+      case 'guia': {
+        const base: Base = {
+          tipo: { clase: 'marcador', forma: 'auto', concepto: null, cv: SIN_CV },
+          escrito: 'auto',
+          alias: null,
+          nodos: [],
+        };
+        const lectura = this.lectura(sentencia.declarador, base, sentencia.id, contexto);
+        const { plantilla, id, explicita } = sentencia;
+        this.guias.push({ plantilla, lectura, sentencia: id, explicita });
+        return;
+      }
       case 'concepto':
       case 'etiqueta':
         return;
@@ -1450,6 +1473,7 @@ class Lector {
       case 'designada':
       case 'de-tipo':
       case 'construccion':
+      case 'requiere':
       case 'opaca':
         return false;
     }
@@ -1525,6 +1549,7 @@ class Lector {
       case 'llaves':
       case 'designada':
       case 'construccion':
+      case 'requiere':
       case 'opaca':
         return true;
     }
@@ -1569,6 +1594,7 @@ class Lector {
       case 'llaves':
       case 'designada':
       case 'construccion':
+      case 'requiere':
       case 'opaca':
         return null;
       case 'de-tipo': {
@@ -1766,6 +1792,6 @@ export function entender(analisis: Analisis): Significado {
   for (const sentencia of analisis.sentencias) lector.sentencia(sentencia, FUERA);
   const deSintaxis = analisis.errores.map((error) => ({ ...error, regla: null }));
   const errores = [...deSintaxis, ...lector.errores].sort((a, b) => a.desde - b.desde || a.hasta - b.hasta);
-  const { declarados, tipos, enumeradores, completas, candados } = lector;
-  return { declarados, tipos, enumeradores, errores, completas, candados };
+  const { declarados, tipos, enumeradores, guias, completas, candados } = lector;
+  return { declarados, tipos, enumeradores, guias, errores, completas, candados };
 }

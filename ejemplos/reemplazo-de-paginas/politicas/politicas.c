@@ -55,7 +55,9 @@ static int fallos_con(Politica cual, int marcos, const int t[], int n) {
 static void tabla(const char *nombre, const int t[], int n, const int marcos[],
                   int casos) {
     const char *politica[] = {"óptima", "FIFO", "LRU", "azar"};
-    printf("%s, %d peticiones\n", nombre, n);
+    printf("%s, %d peticiones\n  marcos ", nombre, n);
+    for (int c = 0; c < casos; c++) printf(" %5d", marcos[c]);
+    putchar('\n');
     for (int cual = OPTIMA; cual <= AZAR; cual++) {
         // «óptima» ocupa un byte más que letras tiene
         printf("  %-*s", cual == OPTIMA ? 8 : 7, politica[cual]);
@@ -67,29 +69,32 @@ static void tabla(const char *nombre, const int t[], int n, const int marcos[],
     }
 }
 
-int main(int argc, char *argv[]) {
-    enum { MUCHAS = 10000 };
-    static int t[MUCHAS];
+// Un índice de tres niveles: la raíz, 8 páginas debajo y 64 al final.
+enum { RAMAS = 8, HOJAS = 64, INDICE = 1 + RAMAS + HOJAS };
+enum { BUSQUEDAS = 3000, BUCLE = 36, VUELTAS = 250 };
 
-    int ostep[] = {0, 1, 2, 0, 1, 3, 0, 3, 1, 2, 1};
-    int ejercicio[] = {7, 0, 1, 2, 0, 3, 0, 4, 2, 3};
-    int tres[] = {3};
+int main(int argc, char *argv[]) {
     if (argc > 1 && strcmp(argv[1], "ejercicio") == 0) {
-        tabla("7 0 1 2 0 3 0 4 2 3, con 3 marcos", ejercicio, 10, tres, 1);
+        int lista[] = {1, 2, 3, 1, 4, 1, 3, 5, 3, 4};
+        int tres[] = {3};
+        tabla("1 2 3 1 4 1 3 5 3 4, con 3 marcos", lista, 10, tres, 1);
         return 0;
     }
-    tabla("0 1 2 0 1 3 0 3 1 2 1, con 3 marcos", ostep, 11, tres, 1);
 
-    int marcos[] = {10, 20, 30, 40, 49, 50};
-    for (int i = 0; i < MUCHAS; i++) t[i] = i % 50;
-    tabla("Un bucle de 50 páginas, con 10, 20, 30, 40, 49 y 50 marcos", t,
-          MUCHAS, marcos, 6);
-
-    int ochenta[] = {10, 20, 40, 60, 80, 100};
+    static int indice[3 * BUSQUEDAS];
     srand(2);
-    for (int i = 0; i < MUCHAS; i++) {
-        t[i] = rand() % 10 < 8 ? rand() % 20 : 20 + rand() % 80;
+    for (int i = 0; i < BUSQUEDAS; i++) {
+        int hoja = rand() % HOJAS;
+        indice[3 * i] = 0;
+        indice[3 * i + 1] = 1 + hoja / (HOJAS / RAMAS);
+        indice[3 * i + 2] = 1 + RAMAS + hoja;
     }
-    tabla("Ocho de cada diez a 20 páginas de 100, con 10, 20, 40, 60, 80 y 100 marcos",
-          t, MUCHAS, ochenta, 6);
+    int del_indice[] = {4, 8, 16, 32, 64, INDICE};
+    tabla("Buscar en un índice de 73 páginas", indice, 3 * BUSQUEDAS,
+          del_indice, 6);
+
+    static int bucle[BUCLE * VUELTAS];
+    for (int i = 0; i < BUCLE * VUELTAS; i++) bucle[i] = i % BUCLE;
+    int del_bucle[] = {8, 16, 24, 32, 35, BUCLE};
+    tabla("Dar vueltas a 36 páginas", bucle, BUCLE * VUELTAS, del_bucle, 6);
 }

@@ -1,0 +1,19 @@
+{
+  "id": "coma-flotante/intervalo",
+  "titulo": "Encerrar el resultado entre dos números",
+  "archivos": ["intervalo.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -frounding-math intervalo.c -o intervalo -lm && ./intervalo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con pares"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

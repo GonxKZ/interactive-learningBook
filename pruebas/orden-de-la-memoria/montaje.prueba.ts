@@ -76,7 +76,10 @@ describe('los sólidos', () => {
       montaje(INICIAL).solidos.find((solido) => solido.id === id)?.copias?.cuantas;
     expect([SITIOS_DEL_BUFER, CONJUNTOS * VIAS]).toEqual([64, 512]);
     expect(cuantas('nucleo-0-ranuras')).toEqual([64, 1, 1]);
-    expect(cuantas('nucleo-1-lineas')).toEqual([64, 1, 8]);
+    expect([cuantas('nucleo-1-lineas-0'), cuantas('nucleo-1-lineas-1')]).toEqual([
+      [64, 1, 4],
+      [64, 1, 4],
+    ]);
     expect((cuantas('bandera-x')?.[0] ?? 0) + (cuantas('resto-x')?.[0] ?? 0)).toBe(64);
   });
 
@@ -145,11 +148,63 @@ describe('los sólidos', () => {
     );
   });
 
-  test('la barrera solo está de pie en su recorrido', () => {
-    const giro = (estado: Estado): V3 | undefined =>
-      montaje(estado).solidos.find(({ id }) => id === 'barrera-0')?.giro;
-    expect(giro(INICIAL)).toEqual([0, 0, 0]);
-    expect(giro({ recorrido: 'con-barrera', paso: 2 })).toEqual([90, 0, 0]);
-    expect(giro({ recorrido: 'los-dos-leen-cero', paso: 2 })).toEqual([0, 0, 0]);
+  // A partir de 256 copias, el motor pinta una superficie y solo da volumen a un trozo: se ve la costura.
+  test('ninguna retícula es tan grande que el motor la dibuje a medias', () => {
+    const copias = montaje(INICIAL).solidos.map((solido) =>
+      (solido.copias?.cuantas ?? [1]).reduce((total, cuantas) => total * cuantas, 1),
+    );
+    expect(Math.max(...copias)).toBeLessThanOrEqual(256);
+  });
+
+  describe('la barrera', () => {
+    const PUESTA: Estado = { recorrido: 'con-barrera', paso: 2 };
+    const caja = (id: string, estado: Estado) =>
+      montaje(estado).solidos.flatMap((uno) => (uno.id === id && uno.forma === 'caja' ? [uno] : []));
+
+    test('solo se levanta en su recorrido', () => {
+      const giro = (estado: Estado) => caja('barrera-0', estado).map((una) => una.giro?.[0]);
+      expect(giro(INICIAL)).toEqual([0]);
+      expect(giro(PUESTA)).toEqual([45]);
+      expect(giro({ recorrido: 'los-dos-leen-cero', paso: 2 })).toEqual([0]);
+    });
+
+    test('levantada, da la cara a quien lee', () => {
+      const { altura } = montaje(PUESTA).pose;
+      for (const { giro } of caja('barrera-0', PUESTA))
+        expect(Math.abs(90 - (giro?.[0] ?? 0) - altura)).toBeLessThan(15);
+    });
+
+    test('levantada, no pisa las instrucciones ni tapa la de detrás', () => {
+      const { pose } = montaje(PUESTA);
+      const camara = camaraDe(pose, { ancho: 4, alto: 3 });
+      for (const nucleo of [0, 1]) {
+        const [losa] = caja(`barrera-${nucleo}`, PUESTA);
+        const [escritura] = caja(`nucleo-${nucleo}-escritura`, PUESTA);
+        const [lectura] = caja(`nucleo-${nucleo}-lectura`, PUESTA);
+        if (losa === undefined || escritura === undefined || lectura === undefined)
+          throw new Error('Falta una de las tres fichas');
+        const angulo = ((losa.giro?.[0] ?? 0) * Math.PI) / 180;
+        const [semi, grueso] = [losa.mide[2] / 2, losa.mide[1]];
+        const [x, y, z] = losa.en;
+        const perfil = [-semi, semi].flatMap((largo) =>
+          [0, grueso].map((alto): V3 => [
+            x,
+            y + alto * Math.cos(angulo) - largo * Math.sin(angulo),
+            z + alto * Math.sin(angulo) + largo * Math.cos(angulo),
+          ]),
+        );
+        expect(Math.min(...perfil.map((punto) => punto[1]))).toBeCloseTo(escritura.en[1]);
+        expect(Math.min(...perfil.map((punto) => punto[2]))).toBeGreaterThan(
+          escritura.en[2] + escritura.mide[2] / 2,
+        );
+        expect(Math.max(...perfil.map((punto) => punto[2]))).toBeLessThan(
+          lectura.en[2] - lectura.mide[2] / 2,
+        );
+        // La letra de la instrucción mide 1 y va en el centro de su ficha.
+        const letra: V3 = [x, escritura.en[1] + escritura.mide[1], escritura.en[2] + 0.5];
+        const borde = Math.min(...perfil.map((punto) => proyectar(camara, punto).y));
+        expect(borde).toBeGreaterThan(proyectar(camara, letra).y);
+      }
+    });
   });
 });

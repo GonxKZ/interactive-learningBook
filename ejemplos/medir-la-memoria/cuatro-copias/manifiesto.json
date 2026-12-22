@@ -1,0 +1,41 @@
+{
+  "id": "medir-la-memoria/cuatro-copias",
+  "titulo": "Cuatro copias de un programa con una tabla de 100 MiB",
+  "archivos": [
+    "tabla.c",
+    "grupo.sh"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra tabla.c -o tabla",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Lo que dice ps de las cuatro copias",
+      "orden": "CUENTA=$(sh grupo.sh)/memory.current ./tabla | head -5",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "10\\d{4} tabla"
+        }
+      }
+    },
+    {
+      "id": "gastado",
+      "titulo": "Lo que gastan entre todos",
+      "orden": "CUENTA=$(sh grupo.sh)/memory.current ./tabla | tail -1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "gastan 1[0-1]\\d MiB"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -35,13 +35,13 @@ Son las 32 768 páginas de 4096 bytes del archivo. No pertenecen a ningún pro
 
 Linux reparte cada archivo en trozos del tamaño de una página, y los que ha ido leyendo del disco se quedan en <T id="marco-de-pagina">marcos</T> de la memoria física. El conjunto de todos ellos es la <Define id="cache-de-paginas">caché de páginas</Define>. Dentro de ella, una página se busca con dos datos, de qué archivo es y qué número de página ocupa en él. Si quieres el byte 10 000, divides entre 4096 y sale la página 2, y dentro de ella el byte 1808, que es el resto.
 
-Qué proceso leyó la página no cuenta. Si dos procesos leen el mismo archivo, los dos llegan a la misma página, y el que venga mañana también, si para entonces sigue ahí <F id="03-guia_curso-2009-duarte-pagecache" en="A Tale of Two Processes" />. Por eso la segunda ejecución encontró hecho el trabajo de la primera.
+Las dos ejecuciones del principio fueron dos procesos, y el primero ya había terminado cuando empezó el segundo. Las páginas se quedaron porque son del archivo, y el segundo encontró hecho el trabajo del primero <F id="03-guia_curso-2009-duarte-pagecache" en="A Tale of Two Processes" />.
 
-En Linux, la caché de páginas es el camino habitual por el que los programas y el resto del sistema operativo llegan a los archivos, y las lecturas, las escrituras y las proyecciones normales pasan por ella <F id="03-especificacion-2025-kdoc-mm_page_cache" en="Page Cache" />. Se puede evitar abriendo el archivo con `O_DIRECT`, como hacen algunos gestores de bases de datos que prefieren llevar su propia caché.
+Casi todo lo que se hace con un archivo acaba en esas mismas páginas. El `read` del principio, un `write` y los `mmap` que vienen después trabajan con ellas <F id="03-especificacion-2025-kdoc-mm_page_cache" en="Page Cache" />. Para no usarlas hay que decirlo al abrir el archivo, con `O_DIRECT`, y entonces ninguna segunda lectura sale gratis. A un gestor de bases de datos le puede compensar si ya guarda por su cuenta lo que ha leído.
 
 Mientras una página sea igual que lo que hay en el disco, tirarla solo cuesta volver a leerla si alguien la pide. Con esa tranquilidad, Linux va llenando con archivos la memoria que ningún programa usa, y cuando un programa la necesita se la quita a la caché <F id="03-especificacion-2025-linux-mm-concepts" en="Reclaim" />. Qué página se va primero es el asunto de <C id="reemplazo-de-paginas">Cuando no cabe todo</C>.
 
-La idea tiene tantos años como Unix. En 1974, Dennis Ritchie y Ken Thompson explicaban que para el usuario leer y escribir parece inmediato, pero que por debajo el sistema mira primero en sus búferes si el bloque del disco «está ya en la memoria principal», y solo si no está lo trae del dispositivo <F id="03-paper-1974-ritchie-unix-1974" en="p. 369, §4" />. Entonces los bloques eran de 512 bytes.
+La idea tiene tantos años como Unix. El artículo con el que Dennis Ritchie y Ken Thompson lo presentaron en 1974 ya cuenta que el sistema, antes de ir al disco, mira si el bloque «está ya en la memoria principal» <F id="03-paper-1974-ritchie-unix-1974" en="p. 369, §4" />. Entonces los bloques eran de 512 bytes.
 
 <Nota titulo="Otra caché con el mismo nombre">
 
@@ -260,7 +260,7 @@ La primera vez, ese `mov` acaba en un fallo de página con las dos, porque ningu
 
 Las palabras «sin garantías» están ahí porque el manual deja sin especificar si una proyección privada ve los cambios que haga otro en el archivo después del `mmap` <F id="03-especificacion-2025-man-man2_mmap" en="MAP_PRIVATE" />. <Epi c="observacion">En este Linux se ven</Epi> hasta la primera escritura propia. Un programa que cuente con ello, o que cuente con lo contrario, puede fallar en otro sistema.
 
-Las proyecciones privadas no son una rareza. Cada programa que arrancas proyecta así el código de sus <T id="biblioteca-compartida" adelanto="código que muchos programas usan y que está una sola vez en el disco, como la biblioteca de C">bibliotecas compartidas</T>. Como nadie escribe en el código, todos los procesos usan los mismos marcos, y la biblioteca de C está una vez en la RAM por muchos programas que la usen <F id="03-guia_curso-2009-duarte-pagecache" en="A Tale of Two Processes" />. En `/proc/self/maps`, cada línea acaba sus permisos con una `p` de privada o una `s` de compartida (*shared*).
+Tu ordenador está lleno de proyecciones privadas. En `/proc/self/maps`, cada línea acaba sus permisos con una `p` de privada o una `s` de compartida (*shared*), y `cat /proc/self/maps` enseña casi todas con la `p`. Entre ellas está el código de la <T id="biblioteca-compartida" adelanto="código que muchos programas usan y que está una sola vez en el disco, como la biblioteca de C">biblioteca compartida</T> de C. Privada no quiere decir que haya una copia por proceso. La copia se hace al escribir y en el código no escribe nadie, así que todos los programas que usan la biblioteca comparten los mismos marcos <F id="03-guia_curso-2009-duarte-pagecache" en="A Tale of Two Processes" />.
 
 ## Lo que escribes tarda en llegar al disco
 
@@ -460,7 +460,7 @@ Con una página anónima y privada, `MADV_DONTNEED` tira los datos. En una proye
 
 <Desarrolla tema="mlock" />
 
-A veces un programa necesita lo contrario, que una página no se vaya nunca. El manual da dos motivos <F id="03-especificacion-2025-man-man2_mlock" en="NOTES" />. Un programa de <C id="tiempo-real">tiempo real</C> no puede encontrarse un fallo de página en mitad de una tarea con plazo. Y uno que maneja contraseñas o claves no quiere que una copia de ellas acabe escrita en el espacio de intercambio, donde seguirían después de apagar.
+En nuestras pruebas, traer del disco una página al azar costaba 128 microsegundos. A un programa que tiene que corregir un motor cada 100, uno solo de esos fallos ya le hace llegar tarde. Para que no los tenga, Linux le deja fijar páginas, que desde entonces no salen de la memoria. Lo usan los programas de <C id="tiempo-real">tiempo real</C> y también los que guardan claves, por otro motivo. Si el marco de la clave se vacía, queda una copia en el espacio de intercambio, y esa sigue en el disco después de apagar <F id="03-especificacion-2025-man-man2_mlock" en="NOTES" />.
 
 `mlock` recibe un tramo, trae todas sus páginas si no estaban y garantiza que se queden hasta que se llame a `munlock`, se deshaga la proyección o el proceso termine. Este programa lo prueba con 4 MiB y con 16, sin haber tocado antes ninguna página.
 
@@ -470,7 +470,7 @@ A veces un programa necesita lo contrario, que una página no se vaya nunca. El 
 
 Con 4 MiB, las 1024 páginas aparecen de golpe. Con 16 MiB, la llamada falla. Cada página fijada es una que nadie más puede usar, así que un usuario corriente tiene un tope, `RLIMIT_MEMLOCK`, que <Epi c="observacion">aquí son 8 MiB</Epi> y que se ve con `ulimit -l`. El mensaje dice «Cannot allocate memory», y despista, porque en la máquina había memoria de sobra.
 
-Quien usa `mlock` para guardar una clave y no mira lo que devuelve cree que está protegido cuando no lo está. Además hay tres cosas que `mlock` no hace. Las páginas fijadas no siguen fijadas en el hijo de un `fork`. Llamar dos veces no obliga a soltar dos veces, con un `munlock` se sueltan. Y cuando un portátil hiberna guarda toda la RAM en el disco, con lo fijado incluido <F id="03-especificacion-2025-man-man2_mlock" en="NOTES" />.
+El programa de la clave tiene que mirar lo que devuelve `mlock`. Si aquí no lo hiciera, seguiría adelante sin protección y sin saberlo. Aunque la llamada funcione, la clave se puede escapar por otros sitios <F id="03-especificacion-2025-man-man2_mlock" en="NOTES" />. Después de un `fork`, el hijo también la tiene, y sus páginas no están fijadas. Si dos partes del programa fijan la misma página, la primera que llama a `munlock` la suelta para las dos. Y un portátil que hiberna escribe toda la RAM en el disco, clave incluida.
 
 ## Agrandar una región sin copiarla
 
@@ -524,7 +524,7 @@ Tampoco sirven los punteros. Cada proceso puede haber recibido la región en una
 
 <Desarrolla tema="donde-encaja-la-cache" />
 
-Un ordenador lee a la vez de un disco con ext4, de una memoria USB con FAT y de un servidor por la red. El programa usa el mismo `read` para todos. En Linux, eso es trabajo de una capa que se llama <T id="sistema-de-archivos" adelanto="la parte del sistema operativo que organiza los bytes de un disco en archivos y carpetas; ext4 y FAT son dos">sistema de archivos</T> virtual, o VFS. Presenta a los programas una sola forma de usar los archivos y deja que por debajo convivan muchas maneras de guardarlos <F id="03-especificacion-2025-kdoc-vfs" en="Introduction" />.
+Un ordenador lee a la vez de un disco con ext4, de una memoria USB con FAT y de un servidor por la red. El programa usa el mismo `read` para todos. En Linux, eso es trabajo de una capa que se llama <T id="sistema-de-archivos" adelanto="la parte del sistema operativo que organiza los bytes de un disco en archivos y carpetas; ext4 y FAT son dos">sistema de archivos</T> virtual, o VFS. Cada sistema de archivos le da una <T id="tabla-de-operaciones" adelanto="una lista que dice, para cada operación, qué función la hace">tabla con sus funciones</T>, la de leer, la de escribir, la de proyectar. Al abrir un archivo se apunta cuál es la suya, y desde entonces `read` llama a lo que haya en esa tabla <F id="03-especificacion-2025-kdoc-vfs" en="struct file_operations" />.
 
 La caché de páginas está a esa altura, debajo de las llamadas al sistema y encima de cada sistema de archivos concreto.
 

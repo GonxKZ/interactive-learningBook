@@ -80,6 +80,7 @@ const PAREJAS = [
   ['usuario', 'usuario'],
   ['escritura', 'escritura'],
   ['presente', 'valida'],
+  ['libres', 'software'],
   ['no-ejecutar', 'ejecutar'],
 ] as const;
 

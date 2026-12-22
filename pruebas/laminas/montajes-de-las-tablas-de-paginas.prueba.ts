@@ -103,6 +103,14 @@ describe('los montajes de las tablas de páginas', () => {
     expect(lleva).toEqual(['0x4000', '0x2000', '0x7000', ...escrito('marco/nombre')]);
   });
 
+  it('un hilo une cada pareja que la lámina dice que hace lo mismo', () => {
+    const unidas = entradas.montaje(entradas.INICIAL).solidos.filter(({ forma }) => forma === 'hilo');
+    const parejas = entrada.relaciones.filter(
+      ({ desde, hacia }) => desde.startsWith('x86/') && hacia.startsWith('sv39/'),
+    );
+    expect(unidas.map(({ pieza }) => pieza).sort()).toEqual(parejas.map(({ desde }) => desde).sort());
+  });
+
   it('la ficha dice en cada paso la dirección que se lee, y es la pieza de la que se habla', () => {
     const fichas = DE_LA_BAJADA.filter(({ paso }) => paso !== null).map((momento) => {
       const ficha = solido(bajada.montaje(momento), 'ficha');

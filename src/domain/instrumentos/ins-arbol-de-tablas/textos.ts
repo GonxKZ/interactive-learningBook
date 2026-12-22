@@ -1,6 +1,6 @@
 /** Todo lo que dice el instrumento. */
 import type { Narracion } from '#dominio/laboratorios/nucleo/motor.ts';
-import { LINEAS, PAGINA, lineaDe } from './arbol.ts';
+import { LINEAS, PAGINA, esPagina, lineaDe } from './arbol.ts';
 import type { Piso, Tabla } from './arbol.ts';
 import type { Accion, Estado, Motivo, Orden, Suceso } from './estado.ts';
 
@@ -37,13 +37,18 @@ const separadas = (salto: number): string => `una cada ${tamano(salto)}`;
 function describirOrden(orden: Orden): string {
   switch (orden.tipo) {
     case 'poner':
-      return `Poner la página ${direccion(orden.pagina)}`;
+      return esPagina(orden.pagina)
+        ? `Poner la página ${direccion(orden.pagina)}`
+        : 'Poner una página que no existe';
     case 'poner-varias':
+      if (![orden.desde, orden.cuantas, orden.salto].every(esPagina)) return 'Poner páginas que no existen';
       return orden.salto === 1
         ? `Poner ${numero(orden.cuantas)} páginas seguidas`
         : `Poner ${numero(orden.cuantas)} páginas, ${separadas(orden.salto)}`;
     case 'quitar':
-      return `Quitar la página ${direccion(orden.pagina)}`;
+      return esPagina(orden.pagina)
+        ? `Quitar la página ${direccion(orden.pagina)}`
+        : 'Quitar una página que no existe';
   }
 }
 

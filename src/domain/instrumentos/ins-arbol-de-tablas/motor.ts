@@ -1,6 +1,6 @@
 /** El motor de `ins-arbol-de-tablas`: pone y quita páginas, y crea y libera las tablas que hacen falta. */
 import type { Motor, Transicion } from '#dominio/laboratorios/nucleo/motor.ts';
-import { PAGINAS, PISOS, RAIZ, existe, mismaTabla, tablaDe, tablasPara } from './arbol.ts';
+import { PISOS, RAIZ, esPagina, existe, mismaTabla, tablaDe, tablasPara } from './arbol.ts';
 import type { Piso, Tabla } from './arbol.ts';
 import type { Accion, Configuracion, Estado, Motivo, Orden, Suceso, Tarea } from './estado.ts';
 import { examinar, piezas } from './piezas.ts';
@@ -17,8 +17,6 @@ const noProcede = (estado: Estado, motivo: Motivo): Paso => ({
   estado,
   sucesos: [{ tipo: 'no-procede', motivo }],
 });
-
-const esPagina = (pagina: number): boolean => Number.isInteger(pagina) && pagina >= 0 && pagina < PAGINAS;
 
 const conPaginas = (estado: Estado, nuevas: readonly number[]): Estado => {
   const paginas = [...estado.paginas, ...nuevas].toSorted((una, otra) => una - otra);

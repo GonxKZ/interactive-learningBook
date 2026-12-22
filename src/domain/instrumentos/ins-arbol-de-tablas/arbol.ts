@@ -11,6 +11,9 @@ export const LINEAS = 512;
 /** Páginas que hay en la mitad del espacio que puede usar un programa, 128 TiB. */
 export const PAGINAS = 2 ** 35;
 
+export const esPagina = (pagina: number): boolean =>
+  Number.isInteger(pagina) && pagina >= 0 && pagina < PAGINAS;
+
 /** De abajo arriba: el piso 0 es el de la PT, que lleva a las páginas. */
 export const PISOS = [0, 1, 2, 3] as const;
 export type Piso = (typeof PISOS)[number];

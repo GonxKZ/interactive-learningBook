@@ -255,6 +255,19 @@ describe('lo que se cuenta', () => {
     );
   });
 
+  it.each([Number.NaN, Infinity, 1e300, -1, 0.5, PAGINAS])('con %s no enseña un número imposible', (raro) => {
+    const vista = (accion: Accion): string => motor.describir(accion, inicial);
+    expect(vista({ tipo: 'poner', pagina: raro })).toBe('Poner una página que no existe');
+    expect(vista({ tipo: 'quitar', pagina: raro })).toBe('Quitar una página que no existe');
+    for (const orden of [
+      { desde: raro, cuantas: 2, salto: 1 },
+      { desde: 0, cuantas: raro, salto: 1 },
+      { desde: 0, cuantas: 2, salto: raro },
+    ]) {
+      expect(vista({ tipo: 'poner-varias', ...orden })).toBe('Poner páginas que no existen');
+    }
+  });
+
   it('antes de hacerlo, se dice qué va a pasar', () => {
     const { estado } = hacer([{ tipo: 'poner', pagina: X }]);
     const vista = (accion: Accion, en: Estado = inicial): string => motor.describir(accion, en);

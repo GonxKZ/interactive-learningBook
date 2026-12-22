@@ -17,6 +17,7 @@ import {
 import {
   GND,
   VDD,
+  type Cajon,
   type Interruptor,
   type Nodo,
   type PiezaPuesta,

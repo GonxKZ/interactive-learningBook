@@ -1,0 +1,827 @@
+/*
+ * El taller de L. Dos páginas: el programa con su caja, y lo que ha dado el trozo elegido en cada etapa.
+ * El acento es para los datos: las partículas, lo que valen las cosas y lo que está elegido.
+ */
+@layer componentes {
+  .tl {
+    --renglon: 1.4rem;
+    --letra: 0.78rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
+    gap: var(--e5);
+    font-family: var(--letra-interfaz);
+    font-size: var(--cuerpo-nota);
+    line-height: var(--interlinea-interfaz);
+    color: var(--tinta);
+
+    & *,
+    & *::before,
+    & *::after {
+      box-sizing: border-box;
+    }
+    & code,
+    & pre,
+    & textarea {
+      font-family: var(--letra-codigo);
+      font-variant-ligatures: none;
+    }
+    & code {
+      padding: 0;
+      background: none;
+      font-size: inherit;
+    }
+    & p {
+      margin: 0;
+      text-align: start;
+      hyphens: none;
+    }
+    & button {
+      padding: 0;
+      border: 0;
+      background: none;
+      font: inherit;
+      color: inherit;
+      text-align: start;
+      cursor: pointer;
+    }
+    & button:disabled {
+      cursor: default;
+    }
+    & :focus-visible {
+      outline: 2px solid var(--foco);
+      outline-offset: 2px;
+    }
+  }
+  .tl-oculto {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .tl-pagina {
+    container: pagina-de-taller / inline-size;
+    display: grid;
+    align-content: start;
+    gap: var(--e3);
+    min-inline-size: 0;
+    break-inside: avoid;
+  }
+
+  /* — Los programas, en lengüetas que asoman por encima de la hoja ————————————— */
+
+  .tl-lenguetas {
+    display: flex;
+    gap: 0.35rem;
+    margin: 0 0 calc(-1 * var(--e3));
+    padding: 0 var(--e3);
+    list-style: none;
+
+    & button {
+      display: block;
+      padding: 0.3rem 0.7rem 0.45rem;
+      border: var(--trazo) solid var(--linea);
+      border-block-end: 0;
+      border-radius: 0.5rem 0.5rem 0 0;
+      background: var(--papel-hundido);
+      color: var(--tinta-secundaria);
+      white-space: nowrap;
+      transform: translateY(0.25rem);
+      transition: transform var(--cambio);
+    }
+    & button:hover {
+      transform: translateY(0.1rem);
+    }
+    & button[aria-pressed='true'] {
+      background: var(--papel-elevado);
+      color: var(--tinta);
+      transform: none;
+    }
+  }
+
+  /* — El listado ————————————————————————————————————————————————————————————— */
+
+  .tl-listado {
+    position: relative;
+    border: var(--trazo) solid var(--linea);
+    background: var(--papel-elevado);
+  }
+  .tl-ventana {
+    block-size: calc(16 * var(--renglon) + 2 * var(--e2));
+    overflow: auto;
+    scrollbar-width: none;
+  }
+  .tl-papel {
+    position: relative;
+    min-block-size: 100%;
+  }
+  .tl-impreso,
+  .tl-campo {
+    inline-size: 100%;
+    margin: 0;
+    padding: var(--e2) 6.5rem var(--e2) 2.4rem;
+    border: 0;
+    background: none;
+    font-size: var(--letra);
+    line-height: var(--renglon);
+    letter-spacing: 0;
+    tab-size: 4;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .tl .tl-impreso {
+    overflow: visible;
+    counter-reset: renglon;
+  }
+  .tl-campo {
+    position: absolute;
+    inset: 0;
+    block-size: 100%;
+    resize: none;
+    overflow: hidden;
+    color: transparent;
+    caret-color: var(--tinta);
+
+    &::selection {
+      background: color-mix(in oklab, var(--acento) 25%, transparent);
+      color: transparent;
+    }
+    &:focus-visible {
+      outline: none;
+    }
+  }
+  .tl-listado:has(.tl-campo:focus-visible) {
+    outline: 2px solid var(--foco);
+    outline-offset: 2px;
+  }
+  .tl-renglon {
+    position: relative;
+    display: block;
+    min-block-size: var(--renglon);
+    counter-increment: renglon;
+
+    &::before {
+      content: counter(renglon);
+      position: absolute;
+      inset-inline-start: -2.4rem;
+      inline-size: 1.7rem;
+      color: var(--tinta-tenue);
+      font-size: 0.68rem;
+      text-align: end;
+    }
+  }
+  .tl-palabra {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+  .tl-valor,
+  .tl-dato,
+  .tl-vale b,
+  .tl-despues {
+    color: var(--acento);
+    font-family: var(--letra-codigo);
+    font-variant-numeric: tabular-nums;
+  }
+  .tl-comentario,
+  .tl-texto {
+    color: var(--tinta-secundaria);
+  }
+  .tl-comentario {
+    font-style: italic;
+  }
+  .tl-renglon > .tl-valor {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: -6rem;
+    max-inline-size: 5.6rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* Un valor escrito en el programa va en tinta: solo es dato lo que ha salido al ejecutar. */
+  .tl-renglon > .tl-valor:not(:last-child) {
+    position: static;
+    max-inline-size: none;
+    color: inherit;
+    white-space: inherit;
+  }
+  .tl-elegido {
+    background: var(--acento-suave);
+  }
+  .tl-senalado {
+    box-shadow: inset 0 -2px var(--acento);
+  }
+  .tl-sin-pasar {
+    color: var(--tinta-tenue);
+    font-weight: var(--peso-normal);
+  }
+  .tl-error {
+    text-decoration: underline wavy var(--tinta) 1.5px;
+    text-decoration-skip-ink: none;
+    text-underline-offset: 0.2em;
+  }
+  .tl-hueco::before {
+    content: '';
+    display: inline-block;
+    inline-size: 0;
+    block-size: 1em;
+    margin-inline: -1px;
+    border-inline-start: 2px solid var(--tinta);
+    vertical-align: text-bottom;
+  }
+
+  /* Pasar de hoja dentro del listado: la esquina levantada dice que hay más. */
+  .tl-folio {
+    display: flex;
+    justify-content: center;
+    gap: var(--e4);
+    padding-block: 0.15rem 0.3rem;
+    color: var(--tinta-tenue);
+    font-variant-numeric: tabular-nums;
+  }
+  .tl .tl-pasa {
+    position: relative;
+    inline-size: 2rem;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-start: 0.8rem;
+      inline-size: 0.5rem;
+      block-size: 0.5rem;
+      border: solid var(--tinta-secundaria);
+      border-width: 0 0 1.5px 1.5px;
+      transform: translateY(-50%) rotate(45deg);
+    }
+    &.tl-pasa--sigue::before {
+      transform: translateY(-50%) rotate(-135deg);
+    }
+    &:disabled {
+      visibility: hidden;
+    }
+  }
+
+  /* — La caja ———————————————————————————————————————————————————————————————— */
+
+  .tl-caja {
+    display: grid;
+    grid-template-columns: 13.5rem minmax(0, 1fr);
+    gap: var(--e4);
+  }
+  .tl-marco {
+    position: relative;
+    aspect-ratio: 1;
+    border: var(--trazo) solid var(--linea-firme);
+    outline: var(--trazo) solid var(--linea);
+    outline-offset: 2px;
+  }
+  .tl-lienzo {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    /* De aquí salen los colores con los que se pinta. */
+    border: 0 solid var(--tinta);
+    background: var(--papel);
+    color: var(--acento);
+    cursor: grab;
+    touch-action: none;
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+  .tl-grabado {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    inline-size: 100%;
+    block-size: 100%;
+    background: var(--papel);
+    overflow: hidden;
+    pointer-events: none;
+
+    & path {
+      fill: none;
+      stroke: var(--tinta-secundaria);
+      stroke-width: 0.35;
+    }
+    & circle {
+      fill: var(--acento);
+    }
+    &[data-tapado='true'] {
+      visibility: hidden;
+    }
+  }
+  .tl-ficha {
+    display: grid;
+    align-content: space-between;
+    gap: var(--e1);
+    min-inline-size: 0;
+  }
+  .tl-mandos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--e1) var(--e4);
+  }
+  .tl-rueda {
+    inline-size: 2rem;
+    block-size: 2rem;
+
+    & svg {
+      display: block;
+      fill: none;
+      stroke: var(--tinta);
+      stroke-width: 1.4;
+    }
+    & circle {
+      fill: var(--papel-elevado);
+      stroke-dasharray: 1.2 2.727;
+      stroke-width: 2;
+    }
+    & .tl-aguja {
+      stroke-linecap: round;
+      stroke-width: 1.8;
+    }
+    &[aria-pressed='true'] .tl-aguja {
+      stroke: var(--acento);
+      animation: tl-gira 2s linear infinite;
+    }
+  }
+  @keyframes tl-gira {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+  .tl .tl-paso {
+    padding-block: 0.3rem;
+    border-block-end: var(--trazo) dotted var(--linea-firme);
+    color: var(--tinta-secundaria);
+
+    &:hover:not(:disabled) {
+      color: var(--tinta);
+      border-block-end-style: solid;
+    }
+    &:disabled {
+      border-color: transparent;
+      color: var(--tinta-tenue);
+    }
+  }
+  .tl-cuantas {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 3.2rem;
+    align-items: center;
+    gap: var(--e3);
+
+    & output {
+      color: var(--tinta);
+      font-variant-numeric: tabular-nums;
+      text-align: end;
+    }
+    /* Una regla impresa con cuatro marcas y una pinza que corre por ella. */
+    & input {
+      appearance: none;
+      inline-size: 100%;
+      block-size: 1.75rem;
+      margin: 0;
+      background:
+        repeating-linear-gradient(
+            90deg,
+            var(--linea-firme) 0 1px,
+            transparent 1px calc((100% - 0.7rem - 1px) / 3)
+          )
+          0.35rem 50% / calc(100% - 0.35rem) 0.6rem no-repeat,
+        linear-gradient(var(--linea-firme) 0 0) 50% / calc(100% - 0.7rem) 1px no-repeat;
+      cursor: pointer;
+
+      &::-webkit-slider-thumb {
+        appearance: none;
+        inline-size: 0.7rem;
+        block-size: 1.2rem;
+        border: var(--trazo) solid var(--tinta);
+        border-radius: 1px;
+        background: var(--papel-elevado);
+      }
+      &::-moz-range-thumb {
+        inline-size: 0.7rem;
+        block-size: 1.2rem;
+        border: var(--trazo) solid var(--tinta);
+        border-radius: 1px;
+        background: var(--papel-elevado);
+      }
+    }
+  }
+  .tl-datos {
+    inline-size: 100%;
+    margin: 0;
+    border-collapse: collapse;
+    font-size: var(--cuerpo-nota);
+
+    & caption {
+      padding-block-end: 0.2rem;
+      text-align: start;
+    }
+    & caption input {
+      inline-size: 5rem;
+      padding: 0.1rem 0.2rem;
+      border: 0;
+      border-block-end: var(--trazo) dotted var(--linea-firme);
+      background: none;
+      color: var(--tinta);
+      font: inherit;
+      font-weight: var(--peso-fuerte);
+    }
+    & th,
+    & td {
+      padding: 0.08rem 0.4rem 0.08rem 0;
+      border: 0;
+      border-block-start: var(--trazo) solid var(--linea);
+      font-family: var(--letra-codigo);
+      font-size: var(--letra);
+      font-weight: var(--peso-normal);
+      text-align: end;
+      white-space: nowrap;
+    }
+    & th {
+      inline-size: 3rem;
+      color: var(--tinta-secundaria);
+      text-align: start;
+    }
+    & td {
+      inline-size: 50%;
+    }
+  }
+
+  /* Un aviso es una hoja suelta que se posa sobre los datos de la partícula. Si es largo, sale por abajo. */
+  .tl-bajo-mandos {
+    position: relative;
+  }
+  .tl-avisos {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: -0.5rem 0;
+    z-index: 2;
+    display: grid;
+    align-content: start;
+    gap: var(--e2);
+    min-block-size: 100%;
+    padding: var(--e3);
+    border: var(--trazo) solid var(--linea);
+    background: var(--papel-elevado);
+    box-shadow: 0 0.5rem 1rem -0.6rem oklch(0 0 0 / 0.45);
+    transform: rotate(-0.4deg);
+
+    &[data-vacio='true'] {
+      display: none;
+    }
+  }
+  .tl-donde {
+    color: var(--tinta-tenue);
+  }
+  .tl .tl-arreglo {
+    border-block-end: var(--trazo-firme) solid var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+  .tl .tl-salida {
+    font-size: var(--letra);
+    white-space: pre-wrap;
+  }
+
+  /* — El recorrido ——————————————————————————————————————————————————————————— */
+
+  .tl-recorrido {
+    position: relative;
+    display: grid;
+    gap: 0.45rem;
+  }
+  .tl-elegido:is(p) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--e3);
+    min-block-size: 2.4rem;
+    background: none;
+  }
+  .tl .tl-trozo {
+    max-inline-size: 100%;
+    padding: 0.2rem 0.5rem;
+    background: var(--acento-suave);
+    font-size: 0.95rem;
+    overflow-wrap: anywhere;
+
+    &:not(:disabled) {
+      border-inline-end: 3px double var(--acento);
+    }
+  }
+  .tl-vale {
+    color: var(--tinta-secundaria);
+
+    & b {
+      font-size: 1.05rem;
+      font-weight: var(--peso-normal);
+    }
+  }
+  .tl-tira {
+    position: relative;
+    display: grid;
+    grid-template-columns: 6.2rem minmax(0, 1fr);
+    align-items: start;
+    padding: 0.4rem 0.6rem 0.4rem 0;
+    border: var(--trazo) solid var(--linea);
+    background: var(--papel-elevado);
+    transform-origin: 50% 0;
+    transition: transform 420ms linear(0, 0.42 12%, 0.86 26%, 1.03 40%, 1.01 58%, 1);
+
+    @starting-style {
+      transform: perspective(60rem) rotateX(-70deg);
+    }
+  }
+  /* El hilo que cose todas las etapas. */
+  .tl-tira::before {
+    content: '';
+    position: absolute;
+    inset-block: -0.5rem;
+    inset-inline-start: 0.55rem;
+    inline-size: 0;
+    border-inline-start: 1.5px solid var(--acento);
+  }
+  .tl-tira::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 0.72rem;
+    inset-inline-start: calc(0.55rem - 2.25px);
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: 50%;
+    background: var(--acento);
+  }
+  .tl-tira[data-ajena='true']::after {
+    border: 1.5px solid var(--acento);
+    background: var(--papel-elevado);
+  }
+  .tl-titulo {
+    margin: 0;
+    padding-inline-start: 1.25rem;
+    font-family: var(--letra-interfaz);
+    font-size: var(--cuerpo-rotulo);
+    font-weight: var(--peso-fuerte);
+    line-height: 1.15rem;
+  }
+  .tl-hoja {
+    min-inline-size: 0;
+  }
+  .tl-ajena {
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-rotulo);
+  }
+  .tl-lineas,
+  .tl-fichas {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & li {
+      margin: 0;
+      padding: 0;
+    }
+    & li::before {
+      content: none;
+    }
+  }
+  .tl .tl-linea {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--e3);
+    inline-size: 100%;
+    font-size: var(--letra);
+    line-height: 1.12rem;
+
+    & code {
+      order: -1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: pre;
+    }
+    &[data-encendida='true'] {
+      background: var(--acento-suave);
+    }
+  }
+  .tl-margen {
+    max-inline-size: 8rem;
+    overflow: hidden;
+    color: var(--tinta-tenue);
+    font-family: var(--letra-codigo);
+    font-size: 0.7rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tl-fichas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+
+    & .tl-linea {
+      display: block;
+      inline-size: auto;
+      padding: 0 0.35rem;
+      border: var(--trazo) solid var(--linea-firme);
+      background: var(--papel);
+    }
+  }
+  .tl-faltan {
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-rotulo);
+
+    & button {
+      border-block-end: var(--trazo) dotted var(--linea-firme);
+    }
+  }
+  .tl-faltan--estrecho {
+    display: none;
+  }
+
+  /* El árbol: recortes de papel unidos por hilos. */
+  .tl-arbol {
+    position: relative;
+
+    & svg {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      overflow: visible;
+    }
+    & path {
+      fill: none;
+      stroke: var(--linea-firme);
+      stroke-width: 1.25;
+      vector-effect: non-scaling-stroke;
+    }
+  }
+  .tl .tl-pieza {
+    position: absolute;
+    display: grid;
+    justify-items: center;
+    min-inline-size: 1.6rem;
+    padding: 0.05rem 0.35rem;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel);
+    font-size: var(--letra);
+    line-height: 1.1rem;
+    white-space: nowrap;
+    translate: -50% 0;
+
+    &[data-plegada='true'] {
+      border-block-end-width: 3px;
+      border-block-end-style: double;
+    }
+    &[data-encendida='true'] {
+      background: var(--acento-suave);
+    }
+    &:hover {
+      box-shadow: 0 0.35rem 0.5rem -0.35rem oklch(0 0 0 / 0.5);
+      translate: -50% -1px;
+    }
+  }
+  .tl-dato {
+    font-size: 0.68rem;
+    line-height: 0.85rem;
+  }
+  .tl-nota {
+    min-block-size: 3.4rem;
+    padding-block-start: var(--e1);
+    border-block-start: var(--trazo) solid var(--linea);
+    color: var(--tinta-secundaria);
+
+    & > code:first-child {
+      color: var(--tinta);
+    }
+  }
+
+  /* — Una página de teléfono ————————————————————————————————————————————————— */
+
+  @container pagina-de-taller (inline-size < 26rem) {
+    .tl-ventana {
+      block-size: calc(9 * 1.2rem + 2 * var(--e2));
+    }
+    .tl-impreso,
+    .tl-campo {
+      padding-inline: 1.6rem 0.3rem;
+      font-size: 0.72rem;
+      line-height: 1.2rem;
+    }
+    .tl-renglon {
+      min-block-size: 1.2rem;
+
+      &::before {
+        inset-inline-start: -1.6rem;
+        inline-size: 1.2rem;
+      }
+    }
+    /* El valor de cada renglón no cabe al lado: se lee al elegir el trozo, en la página siguiente. */
+    .tl-renglon > .tl-valor:last-child {
+      display: none;
+    }
+    .tl-lenguetas {
+      gap: 0.15rem;
+      padding-inline: 0;
+
+      & button {
+        padding-inline: 0.35rem;
+        font-size: var(--cuerpo-rotulo);
+      }
+    }
+    .tl-caja {
+      grid-template-columns: 9.5rem minmax(0, 1fr);
+      gap: var(--e3);
+    }
+    /* En lo que mide la ficha no cabe un aviso: ocupa también el sitio de la caja. */
+    .tl-ficha,
+    .tl-bajo-mandos {
+      position: static;
+    }
+    .tl-caja {
+      position: relative;
+    }
+    .tl-avisos {
+      inset-inline: 0;
+    }
+    .tl-cuantas {
+      grid-template-columns: minmax(0, 1fr) auto;
+
+      & > span:first-child {
+        display: none;
+      }
+    }
+    .tl-mandos {
+      gap: 0 var(--e2);
+    }
+    .tl-datos .tl-despues {
+      display: none;
+    }
+    .tl-tira {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 0.2rem 0.4rem 0.25rem 1.1rem;
+    }
+    .tl-tira::before {
+      inset-inline-start: 0.45rem;
+    }
+    .tl-tira::after {
+      inset-block-start: 0.5rem;
+      inset-inline-start: calc(0.45rem - 2.25px);
+    }
+    .tl-titulo {
+      padding: 0;
+      font-size: 0.68rem;
+      line-height: 1rem;
+    }
+    .tl-recorrido:not([data-abierta]) .tl-lineas li:nth-child(n + 3):not(.tl-faltan--estrecho),
+    .tl-recorrido:not([data-abierta]) .tl-fichas li:nth-child(n + 13):not(.tl-faltan--estrecho) {
+      display: none;
+    }
+    .tl-faltan--estrecho {
+      display: block;
+    }
+    .tl-margen {
+      max-inline-size: 5rem;
+    }
+    .tl-nota {
+      font-size: var(--cuerpo-rotulo);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tl-tira {
+      transition: none;
+
+      @starting-style {
+        transform: none;
+      }
+    }
+    .tl .tl-aguja {
+      animation: none;
+    }
+  }
+
+  /* En papel no se escribe ni se pone nada en marcha: queda lo que ya estaba impreso. */
+  @media print {
+    .tl-ventana {
+      block-size: auto;
+      overflow: visible;
+    }
+    .tl-campo,
+    .tl-lienzo,
+    .tl-mandos,
+    .tl-cuantas,
+    .tl-folio {
+      display: none;
+    }
+    .tl-grabado[data-tapado='true'] {
+      visibility: visible;
+    }
+  }
+}

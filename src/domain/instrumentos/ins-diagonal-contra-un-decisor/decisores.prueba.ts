@@ -31,6 +31,62 @@ describe('lo que de verdad hace cada programa', () => {
   });
 });
 
+describe('con los pasos contados', () => {
+  const sigue = { tipo: 'sigue', repite: false };
+  const daVueltas = { tipo: 'sigue', repite: true };
+  const seParaEn = (pasos: number) => ({ tipo: 'se-para', pasos });
+
+  it.each<readonly [string, Programa, readonly object[]]>([
+    // Preguntar es un paso y contestar, otro. En el tercero ya se la ve dar vueltas.
+    [
+      'la de quien dice que sí',
+      contrariaDe({ tipo: 'siempre-si' }),
+      [sigue, sigue, sigue, daVueltas, daVueltas],
+    ],
+    // Pregunta, oye la respuesta y se para.
+    [
+      'la de quien dice que no',
+      contrariaDe({ tipo: 'siempre-no' }),
+      [sigue, sigue, sigue, seParaEn(3), seParaEn(3)],
+    ],
+    // Pregunta, espera los dos pasos del decisor y se para.
+    [
+      'la de quien espera dos',
+      contrariaDe(limite(2)),
+      [sigue, sigue, sigue, sigue, seParaEn(4), seParaEn(4)],
+    ],
+    ['dar vueltas', { tipo: 'da-vueltas' }, [sigue, sigue, daVueltas, daVueltas]],
+    ['contar hasta uno', cuenta(1), [sigue, sigue, seParaEn(2), seParaEn(2)]],
+  ])('%s, vista con 0 pasos, con 1, con 2…', (_, programa, esperados) => {
+    expect(esperados.map((__, quedan) => ejecutar(programa, quedan))).toEqual(esperados);
+  });
+
+  it('nadie contesta sin gastar al menos un paso', () => {
+    const contestaciones = ([{ tipo: 'siempre-si' }, { tipo: 'siempre-no' }] as const).map((decisor) =>
+      [0, 1].map((quedan) => decidir(decisor, { tipo: 'da-vueltas' }, quedan)?.pasos ?? null),
+    );
+    expect(contestaciones).toEqual([
+      [null, 1],
+      [null, 1],
+    ]);
+  });
+
+  it('el del límite no contesta que no hasta que se le acaba', () => {
+    expect([1, 2, 3].map((quedan) => decidir(limite(2), { tipo: 'da-vueltas' }, quedan))).toEqual([
+      null,
+      { respuesta: 'no-se-para', pasos: 2 },
+      { respuesta: 'no-se-para', pasos: 2 },
+    ]);
+  });
+
+  it('el de las repeticiones se entera en el segundo paso', () => {
+    expect([1, 2].map((quedan) => decidir({ tipo: 'repeticion' }, { tipo: 'da-vueltas' }, quedan))).toEqual([
+      null,
+      { respuesta: 'no-se-para', pasos: 2 },
+    ]);
+  });
+});
+
 describe('lo que contesta cada decisor', () => {
   it('el del límite se cansa al llegar a él', () => {
     expect(decidir(limite(10), cuenta(9), 100)).toEqual({ respuesta: 'se-para', pasos: 10 });

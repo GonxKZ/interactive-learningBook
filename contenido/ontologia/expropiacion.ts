@@ -21,7 +21,8 @@ export default definirTermino({
     {
       palabra: 'apropiativo',
       idioma: 'es',
-      aclaracion: 'Algunos libros traducen así *preemptive*. Es la misma idea vista desde el que se lo queda.',
+      aclaracion:
+        'Algunos libros traducen así *preemptive*. Es la misma idea vista desde el que se lo queda.',
     },
   ],
   lenguajes: {

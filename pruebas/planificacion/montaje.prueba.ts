@@ -19,7 +19,7 @@ const NOMBRE_POR_ALTURA = new Map([
   [0, 'fuera'],
 ]);
 const donde = (estado: Estado, quien: string): string =>
-  NOMBRE_POR_ALTURA.get(solido(estado, `trabajo-${quien}`)?.en[1] ?? -1) ?? '?';
+  NOMBRE_POR_ALTURA.get(Number(solido(estado, `trabajo-${quien}`)?.en[1].toFixed(1))) ?? '?';
 const historia = (recorrido: string, quien: string): readonly string[] =>
   (lamina.recorridos.find(({ id }) => id === recorrido)?.pasos ?? []).map((_, paso) =>
     donde({ recorrido, paso }, quien),

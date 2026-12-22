@@ -1,0 +1,20 @@
+{
+  "id": "procesos/cuantas-lineas",
+  "titulo": "Dos fork y tres printf",
+  "archivos": ["cuantas.c"],
+  "pasos": [
+    {
+      "id": "archivo",
+      "titulo": "Con la salida en un archivo",
+      "orden": "gcc -std=gnu23 -Wall -Wextra cuantas.c -o cuantas && ./cuantas > salida.txt; cat salida.txt; wc -l salida.txt",
+      "espera": { "clase": "exito", "salida": { "contiene": "8 salida.txt" } }
+    },
+    {
+      "id": "terminal",
+      "titulo": "En una terminal",
+      "orden": "script -qec ./cuantas /dev/null | tr -d '\\r' > pantalla.txt; sort pantalla.txt; wc -l pantalla.txt",
+      "espera": { "clase": "exito", "salida": { "contiene": "6 pantalla.txt" } }
+    }
+  ],
+  "determinista": true
+}

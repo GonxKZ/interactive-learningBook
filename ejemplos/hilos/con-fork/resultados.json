@@ -1,0 +1,41 @@
+{
+  "id": "hilos/con-fork",
+  "huella": "0945b7e804fe4f7ea5b042d562447a34ace57ec772e5364811dfc6f19cd0fd01",
+  "huellas": {
+    "manifiesto": "eba506944ffabe34a4e8a18907dabaa5738898f87a58b31c79a06b436421c5f3",
+    "archivos": [
+      {
+        "nombre": "tres.c",
+        "huella": "a0d1c3be9d89a93210a07b7e049d3c8018340cf3c3f994a135d6a6c81e63a7bf"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "23b76ef2e88a50cf83897c2203f196d35c9821f9c1171a16e551525f173dc468"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:40:14.317Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra tres.c -o tres && ./tres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el padre: 2 hilos\nel hijo: 1 hilo, y el cerrojo está cerrado\nantes de exec: 3 hilos\ndespués de exec: 1 hilo\n",
+      "errores": ""
+    },
+    {
+      "id": "principal",
+      "orden": "gcc -std=gnu23 -Wall -Wextra principal.c -o principal && ./principal",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "State:\tZ (zombie)\nThreads:\t2\ny este hilo sigue escribiendo\n",
+      "errores": ""
+    }
+  ]
+}

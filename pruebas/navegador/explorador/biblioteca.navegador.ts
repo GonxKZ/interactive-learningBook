@@ -38,9 +38,9 @@ const OBRAS_EXTREMAS = [
 test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async () => {
-  test.setTimeout(120_000);
-  const construccion = await construir('biblioteca', {});
-  expect(construccion.bien, construccion.registro).toBe(true);
+  test.setTimeout(180_000);
+  const { bien, avisos } = await construir('biblioteca', {});
+  expect(bien, avisos).toBe(true);
 });
 
 interface Vista {

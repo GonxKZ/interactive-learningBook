@@ -61,12 +61,12 @@ const idDeLoQueSabe = (servicio: Servicio): IdPieza => `coordinador/${servicio}`
 
 function coordinador(estado: EstadoDeCompra): PiezaViva {
   const { fase, paso, pedidas } = estado;
-  const { corto } = PALABRAS[SERVICIOS[paso] ?? 'pedidos'];
+  const { aCorto, deCorto } = PALABRAS[SERVICIOS[paso] ?? 'pedidos'];
   const intento = pedidas > 1 ? `, intento ${pedidas}` : '';
   const valores = {
     'sin-empezar': 'sin nada que hacer',
-    adelante: `espera a ${corto}${intento}`,
-    atras: `anula ${corto}${intento}`,
+    adelante: `espera ${aCorto}${intento}`,
+    atras: `anula lo ${deCorto}${intento}`,
     completa: 'compra completa',
     anulada: 'compra anulada',
   };
@@ -95,13 +95,13 @@ function creencia({ fase, paso, copias }: EstadoDeCompra, servicio: Servicio): s
 }
 
 function loQueSabe(estado: EstadoDeCompra, servicio: Servicio): PiezaViva {
-  const { corto, deCorto, aCorto } = PALABRAS[servicio];
+  const { deCorto, aCorto } = PALABRAS[servicio];
   return {
     id: idDeLoQueSabe(servicio),
     padre: 'coordinador',
     nombre: `Lo que sabe ${deCorto}`,
     valor: creencia(estado, servicio),
-    explicacion: `Lo que el coordinador tiene apuntado. Puede no coincidir con lo que de verdad ha pasado en ${corto}.`,
+    explicacion: `Lo que el coordinador tiene apuntado. Puede no coincidir con los datos ${deCorto}, que es donde está lo que ha pasado.`,
     partes: [],
     relaciones: [
       {
@@ -146,16 +146,8 @@ function clave(estado: EstadoDeCompra, servicio: Servicio): PiezaViva {
 
 type ClaseDeApunte = 'hecho' | 'anulado';
 
-function apunte(
-  estado: EstadoDeCompra,
-  servicio: Servicio,
-  clase: ClaseDeApunte,
-  vez: number,
-): PiezaViva | null {
-  const { hechas, compensadas } = estado.servicios[servicio];
-  const cuantos = clase === 'hecho' ? hechas : compensadas;
-  if (vez < 1 || vez > cuantos) return null;
-  const { apunteHecho, apunteCompensado, corto } = PALABRAS[servicio];
+function apunte(estado: EstadoDeCompra, servicio: Servicio, clase: ClaseDeApunte, vez: number): PiezaViva {
+  const { apunteHecho, apunteCompensado, deCorto } = PALABRAS[servicio];
   const nombre = (clase === 'hecho' ? apunteHecho : apunteCompensado)(euros(estado.configuracion.precio));
   return {
     id: `${servicio}/${clase}-${vez}`,
@@ -164,7 +156,7 @@ function apunte(
     valor: clase === 'hecho' ? 'apuntado' : 'apuntado después',
     explicacion:
       clase === 'hecho'
-        ? `Está escrito en los datos de ${corto} desde que se hizo, y cualquiera que los mire lo ve, aunque la compra todavía no haya acabado.`
+        ? `Está escrito en los datos ${deCorto} desde que se hizo, y cualquiera que los mire lo ve, aunque la compra todavía no haya acabado.`
         : 'Es un apunte nuevo. No borra el anterior: lo compensa.',
     partes: [],
     relaciones: [],
@@ -173,21 +165,22 @@ function apunte(
 
 function resumen({ encendido, hechas, compensadas }: EstadoDeCompra['servicios'][Servicio]): string {
   if (!encendido) return 'apagado';
-  if (hechas === 0 && compensadas === 0) return 'sin nada hecho';
   if (compensadas > hechas) return 'anulado sin haberlo hecho';
-  if (hechas === compensadas) return 'hecho y anulado';
-  return hechas - compensadas === 1 && hechas === 1 ? 'hecho' : `hecho ${hechas - compensadas} veces`;
+  if (hechas === compensadas) return hechas === 0 ? 'sin nada hecho' : 'hecho y anulado';
+  const veces = hechas === 1 ? 'hecho' : `hecho ${hechas} veces`;
+  return compensadas === 0 ? veces : `${veces} y anulado ${compensadas === 1 ? 'una' : compensadas}`;
 }
 
 function servicioEntero(estado: EstadoDeCompra, id: Servicio): PiezaViva {
   const { hechas, compensadas } = estado.servicios[id];
-  const { nombre, tarea, corto } = PALABRAS[id];
+  const { nombre, tarea } = PALABRAS[id];
   const veces = (clase: ClaseDeApunte, cuantas: number): readonly IdPieza[] =>
     Array.from({ length: cuantas }, (_, i) => `${id}/${clase}-${i + 1}`);
   return {
     id,
     padre: null,
-    nombre: id === 'almacen' ? conMayuscula(corto) : nombre.slice(3).replace(/^s/u, 'S'),
+    // Sin el artículo: «El almacén» se queda en «Almacén».
+    nombre: conMayuscula(nombre.slice(3)),
     valor: resumen(estado.servicios[id]),
     explicacion: `${tarea} Tiene sus propios datos, y nadie más puede leerlos ni cambiarlos.`,
     partes: [
@@ -214,7 +207,6 @@ function avisos({ guardados }: EstadoDeCompra): PiezaViva {
 
 function mensajeEnCamino(estado: EstadoDeCompra, mensaje: Mensaje, guardado: boolean): PiezaViva {
   const { id, clase, servicio } = mensaje;
-  const { corto } = PALABRAS[servicio];
   const pide = clase === 'haz' || clase === 'deshaz';
   const nombre = conMayuscula(nombreDeMensaje(mensaje));
   const comun = { id, nombre, partes: [] };
@@ -232,15 +224,15 @@ function mensajeEnCamino(estado: EstadoDeCompra, mensaje: Mensaje, guardado: boo
       ...comun,
       padre: null,
       valor: 'va hacia el coordinador',
-      explicacion: 'Hasta que llegue, el coordinador no sabe nada de esto.',
-      relaciones: [{ tipo: 'apunta', hacia: 'coordinador', explicacion: 'Es quien lo está esperando.' }],
+      explicacion: 'El coordinador se entera cuando le llega, no cuando el servicio lo manda.',
+      relaciones: [{ tipo: 'apunta', hacia: 'coordinador', explicacion: 'Es a quien va dirigido.' }],
     };
   }
   return estado.servicios[servicio].encendido
     ? {
         ...comun,
         padre: null,
-        valor: `va hacia ${corto}`,
+        valor: `va ${PALABRAS[servicio].aCorto}`,
         explicacion: 'Está en la red. Puede llegar, perderse o llegar dos veces.',
         relaciones: [{ tipo: 'apunta', hacia: servicio, explicacion: 'Es quien tiene que atenderlo.' }],
       }
@@ -265,17 +257,14 @@ export function examinarCompra(estado: EstadoDeCompra, id: IdPieza): PiezaViva |
   const enLaCola = guardados.find((mensaje) => mensaje.id === id);
   if (enLaCola !== undefined) return mensajeEnCamino(estado, enLaCola, true);
 
-  const [primero = '', segundo, ...resto] = id.split('/');
-  if (resto.length > 0) return null;
-  if (primero === 'coordinador') {
-    const suyo = SERVICIOS.find((uno) => uno === segundo);
-    return dirigida && suyo !== undefined ? loQueSabe(estado, suyo) : null;
-  }
-  const servicio = SERVICIOS.find((uno) => uno === primero);
+  const loSabe = SERVICIOS.find((uno) => idDeLoQueSabe(uno) === id);
+  if (loSabe !== undefined) return dirigida ? loQueSabe(estado, loSabe) : null;
+  const servicio = SERVICIOS.find((uno) => id === uno || id.startsWith(`${uno}/`));
   if (servicio === undefined) return null;
-  if (segundo === undefined) return servicioEntero(estado, servicio);
-  if (segundo === 'clave') return configuracion.claves ? clave(estado, servicio) : null;
-  const partes = /^(hecho|anulado)-([1-9]\d*)$/u.exec(segundo);
-  if (partes === null) return null;
-  return apunte(estado, servicio, partes[1] === 'hecho' ? 'hecho' : 'anulado', Number(partes[2]));
+  const entero = servicioEntero(estado, servicio);
+  if (id === servicio) return entero;
+  if (!entero.partes.includes(id)) return null;
+  const [clase, vez] = id.slice(servicio.length + 1).split('-');
+  if (clase === 'clave') return clave(estado, servicio);
+  return apunte(estado, servicio, clase === 'hecho' ? 'hecho' : 'anulado', Number(vez));
 }

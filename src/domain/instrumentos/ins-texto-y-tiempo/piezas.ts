@@ -27,6 +27,7 @@ import {
   contraer,
   nombreDeLlamada,
   nombreDeObjeto,
+  ordinal,
   piezaDeLinea,
   piezaDeLlamada,
   piezaDeNombre,
@@ -246,7 +247,9 @@ function explicacionDeObjeto(maquina: Maquina, objeto: Objeto): string {
   const declaracion = maquina.analisis.declaraciones.find(({ id }) => id === objeto.declaracion);
   const dura = declaracion === undefined ? '' : QUE_DURA[declaracion.duracion];
   if (objeto.sitio.hasta !== null)
-    return `${dura} Este ya acabó. Otra llamada crea otro, sin nada de lo que tuvo este.`;
+    return objeto.duracion === 'automatica'
+      ? `${dura} Este ya acabó. Si se vuelve a entrar en su bloque, habrá otro, sin nada de lo que tuvo este.`
+      : dura;
   if (objeto.vida === null)
     return `${dura} El sitio ya está, y en C++ el objeto no vive hasta que se inicializa.`;
   return dura;
@@ -370,7 +373,7 @@ function salida({ salida: lineas }: Maquina, id: IdPieza): PiezaViva | null {
     return {
       id,
       padre: 'salida',
-      nombre: `Lo que se imprime en ${cual + 1}.º lugar`,
+      nombre: `Lo que se imprime en ${ordinal(cual + 1)} lugar`,
       valor: lineas[cual] ?? '',
       explicacion:
         'Una copia que sale del programa. Aunque la variable cambie después, esto se queda como está.',

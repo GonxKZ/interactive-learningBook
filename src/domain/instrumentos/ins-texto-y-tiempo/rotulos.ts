@@ -50,7 +50,7 @@ export function nombreDeLlamada(maquina: Maquina, llamada: Llamada): string {
   return `la ${cuantas}.ª llamada a \`${funcion}\``;
 }
 
-const ordinal = (numero: number): string =>
+export const ordinal = (numero: number): string =>
   `${numero}${numero % 10 === 1 || numero % 10 === 3 ? '.er' : '.º'}`;
 
 /**

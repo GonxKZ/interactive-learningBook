@@ -13,58 +13,90 @@ const HUECO = 0.04445;
 const POR_FILA = 14;
 const FILAS = [-3.7, -1.35] as const;
 
-/** Lo que hay en el frente de un armario: qué hueco empieza y cuántos ocupa cada aparato. */
-function aparatos(
-  armario: number,
-): readonly { readonly hueco: number; readonly ocupa: number; readonly clase: 0 | 1 | 2 }[] {
-  const lista: { hueco: number; ocupa: number; clase: 0 | 1 | 2 }[] = [
-    { hueco: 40, ocupa: 1, clase: 2 },
-    { hueco: 39, ocupa: 1, clase: 2 },
-  ];
-  for (let hueco = 1; hueco < 38;) {
-    const r = azar(armario * 97 + hueco * 13);
-    const ocupa = Math.min(38 - hueco, r < 0.14 ? 4 : r < 0.6 ? 2 : 1);
-    if (r < 0.92) lista.push({ hueco, ocupa, clase: ocupa === 4 ? 0 : 1 });
-    hueco += ocupa;
-  }
-  return lista;
-}
+/** Un aparato de dos huecos, que es lo más corriente, con ocho discos en el frente. */
+const DE_DOS = 2 * HUECO;
+const APARATOS = 19;
+const DISCOS = 8;
 
-function armario(n: number, x: number, z: number): readonly Solido[] {
-  const clave = `armario-${n}`;
-  const frente: Caja[] = [
-    caja(`${clave}-puerta`, [x, 0, z], [0.588, 2, 0.014], 'carton', { pieza: 'armarios', tono: -0.15 }),
-  ];
-  for (const { hueco, ocupa, clase } of aparatos(n)) {
-    const y = 0.07 + hueco * HUECO;
-    frente.push(
-      caja(`${clave}-aparato-${hueco}`, [x, y, z + 0.012], [0.482, ocupa * HUECO - 0.005, 0.016], 'papel', {
-        pieza: 'armarios',
-        tono: clase === 2 ? -0.5 : 0.1,
-      }),
-    );
-    // Bahías de disco, o las 24 bocas de un conmutador.
-    const bahias = clase === 2 ? 24 : ocupa === 4 ? 12 : ocupa === 2 ? 8 : 6;
-    const paso = 0.4 / bahias;
-    frente.push(
+/**
+ * Un armario por delante. Los discos de todos sus aparatos son una sola cuadrícula, y encima van las chapas lisas de
+ * los que no tienen: así cada armario son tres dibujos y no sesenta, y la sala no pesa.
+ */
+function frente(clave: string, n: number, x: number, z: number): readonly Solido[] {
+  const chapas: Caja[] = [];
+  for (let i = 0; i < APARATOS; i += 1) {
+    const r = azar(n * 97 + i * 13);
+    if (r > 0.42) continue;
+    const ocupa = Math.min(APARATOS - i, r < 0.12 ? 2 : 1);
+    chapas.push(
       caja(
-        `${clave}-bahias-${hueco}`,
-        [x - 0.2 + paso / 2, y + 0.008, z + 0.022],
-        [paso * 0.78, ocupa * HUECO - 0.021, 0.006],
-        'carton',
-        { pieza: 'armarios', tono: clase === 2 ? 0.2 : -0.25, copias: enFila([bahias, 1, 1], [paso, 0, 0]) },
+        `${clave}-chapa-${i}`,
+        [x, 0.07 + HUECO + i * DE_DOS, z + 0.018],
+        [0.482, ocupa * DE_DOS - 0.005, 0.02],
+        'papel',
+        { pieza: 'armarios', tono: r < 0.2 ? -0.3 : 0.15 },
       ),
     );
+    i += ocupa - 1;
   }
+  const paso = 0.4 / DISCOS;
+  const boca = 0.4 / 24;
+  return [
+    ...Array.from({ length: APARATOS }, (_, i) =>
+      caja(
+        `${clave}-aparato-${i}`,
+        [x, 0.07 + HUECO + i * DE_DOS, z + 0.012],
+        [0.482, DE_DOS - 0.005, 0.016],
+        'papel',
+        { pieza: 'armarios', tono: 0.1 },
+      ),
+    ),
+    caja(
+      `${clave}-discos`,
+      [x - 0.2 + paso / 2, 0.078 + HUECO, z + 0.022],
+      [paso * 0.78, DE_DOS - 0.021, 0.006],
+      'carton',
+      { pieza: 'armarios', tono: -0.25, copias: enFila([DISCOS, APARATOS, 1], [paso, DE_DOS, 0]) },
+    ),
+    ...chapas,
+    // Dos conmutadores arriba, con sus 24 bocas cada uno.
+    caja(
+      `${clave}-conmutadores`,
+      [x, 0.07 + 39 * HUECO, z + 0.012],
+      [0.482, 2 * HUECO - 0.005, 0.016],
+      'papel',
+      {
+        pieza: 'armarios',
+        tono: -0.5,
+      },
+    ),
+    caja(
+      `${clave}-bocas`,
+      [x - 0.2 + boca / 2, 0.078 + 39 * HUECO, z + 0.022],
+      [boca * 0.78, HUECO - 0.021, 0.006],
+      'carton',
+      { pieza: 'armarios', tono: 0.2, copias: enFila([24, 2, 1], [boca, HUECO, 0]) },
+    ),
+  ];
+}
+
+/** El de la fila de atrás no enseña el frente: lo tapa el de delante. */
+function armario(n: number, x: number, z: number, detras: boolean): readonly Solido[] {
+  const clave = `armario-${n}`;
   return [
     caja(clave, [x, 0, z - 0.6], [0.594, 2, 1.18], 'carton', { pieza: 'armarios' }),
-    // La rejilla de la tapa, por donde sale el aire caliente.
-    caja(`${clave}-rejilla`, [x - 0.2, 2, z - 0.62], [0.03, 0.008, 0.7], 'carton', {
-      pieza: 'armarios',
-      tono: -0.3,
-      copias: enFila([9, 1, 1], [0.05, 0, 0]),
-    }),
-    ...frente,
+    ...(detras
+      ? []
+      : [
+          // La rejilla de la tapa, por donde sale el aire caliente.
+          caja(`${clave}-rejilla`, [x - 0.2, 2, z - 0.62], [0.03, 0.008, 0.7], 'carton', {
+            pieza: 'armarios',
+            tono: -0.3,
+            copias: enFila([9, 1, 1], [0.05, 0, 0]),
+          }),
+          caja(`${clave}-puerta`, [x, 0, z], [0.588, 2, 0.014], 'carton', { pieza: 'armarios', tono: -0.15 }),
+          ...frente(clave, n, x, z),
+        ]),
   ];
 }
 
@@ -106,7 +138,7 @@ const SOLIDOS: readonly Solido[] = [
   caja('zocalo-del-muro', [0, 0, -5.09], [12.6, 0.12, 0.02], 'carton'),
   ...FILAS.flatMap((z, f) => [
     ...Array.from({ length: POR_FILA }, (_, i) =>
-      armario(f * 100 + i, (i - (POR_FILA - 1) / 2) * 0.602, z),
+      armario(f * 100 + i, (i - (POR_FILA - 1) / 2) * 0.602, z, f === 0),
     ).flat(),
     ...bandeja(z, f),
   ]),

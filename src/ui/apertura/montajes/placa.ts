@@ -24,42 +24,47 @@ const [PRIMERO] = ZOCALOS_Z;
 export const MODULO_EN: V3 = [0, 20, PRIMERO];
 
 type Punto = readonly [x: number, z: number];
-/** Una pista: tramos rectos que se encienden al pasar la luz. `cola` es lo larga que es la estela, de 0 a 1. */
-function pista(
-  id: string,
-  puntos: readonly Punto[],
-  ancho: number,
-  por: number | null,
-  cola: number,
-): readonly Solido[] {
+/** Un trozo de pista apagado, y a qué parte del recorrido está. */
+interface Trozo {
+  readonly apagado: Solido;
+  readonly en: number;
+}
+
+/** Una pista: tramos rectos, partidos en trozos para que la luz corra por ellos. */
+function pista(id: string, puntos: readonly Punto[], ancho: number): readonly Trozo[] {
   const largos = puntos
     .slice(1)
     .map(([x, z], i) => Math.hypot(x - (puntos[i]?.[0] ?? x), z - (puntos[i]?.[1] ?? z)));
   const total = largos.reduce((a, b) => a + b, 0);
   let recorrido = 0;
   return largos.flatMap((largo, i) => {
-    const a = puntos[i] ?? [0, 0],
-      b = puntos[i + 1] ?? a;
+    const a = puntos[i] ?? [0, 0];
+    const b = puntos[i + 1] ?? a;
     const trozos = Math.max(1, Math.round(largo / 5));
-    return Array.from({ length: trozos }, (_, k) => {
+    const antes = recorrido;
+    recorrido += largo;
+    return Array.from({ length: trozos }, (_, k): Trozo => {
       const u = (k + 0.5) / trozos;
-      const f = (recorrido + largo * u) / total;
-      if (k === trozos - 1) recorrido += largo;
-      const luz = por === null || f > por ? 0 : limitar(1 - (por - f) / cola);
-      return caja(
-        `${id}-${i}-${k}`,
-        [a[0] + (b[0] - a[0]) * u, 0, a[1] + (b[1] - a[1]) * u],
-        [largo / trozos + ancho * 0.6, 0.16, ancho],
-        'cobre',
-        {
-          giro: [0, (Math.atan2(a[1] - b[1], b[0] - a[0]) * 180) / Math.PI, 0],
-          pieza: 'pistas',
-          luz,
-        },
-      );
+      return {
+        en: (antes + largo * u) / total,
+        apagado: caja(
+          `${id}-${i}-${k}`,
+          [a[0] + (b[0] - a[0]) * u, 0, a[1] + (b[1] - a[1]) * u],
+          [largo / trozos + ancho * 0.6, 0.16, ancho],
+          'cobre',
+          { giro: [0, (Math.atan2(a[1] - b[1], b[0] - a[0]) * 180) / Math.PI, 0], pieza: 'pistas', luz: 0 },
+        ),
+      };
     });
   });
 }
+
+/** Enciende lo que la luz acaba de pasar. `cola` es lo larga que es la estela, de 0 a 1. Lo demás ni se toca. */
+const recorrer = (trozos: readonly Trozo[], por: number | null, cola: number): readonly Solido[] =>
+  trozos.map(({ apagado, en }) => {
+    const luz = por === null || en > por ? 0 : limitar(1 - (por - en) / cola);
+    return luz === 0 ? apagado : { ...apagado, luz };
+  });
 
 const LINEAS = 64;
 const lineaDelBus = (i: number): readonly Punto[] => {
@@ -74,6 +79,32 @@ const lineaDelBus = (i: number): readonly Punto[] => {
     [xb, PRIMERO + 4],
   ];
 };
+
+const ENTRADAS = [
+  pista(
+    'entrada-a',
+    [
+      [98, -40],
+      [74, -40],
+      [50, 8],
+      [31, 20],
+    ],
+    0.9,
+  ),
+  pista(
+    'entrada-b',
+    [
+      [98, -38.4],
+      [74.8, -38.4],
+      [51, 9.6],
+      [31, 21.8],
+    ],
+    0.9,
+  ),
+];
+const BUS = Array.from({ length: LINEAS }, (_, i) => pista(`bus-${i}`, lineaDelBus(i), 0.5));
+/** Las que llevan órdenes van en medio. */
+const esOrden = (i: number): boolean => i >= 20 && i < 44;
 
 const FIJOS: readonly Solido[] = [
   caja('placa', [0, -1.6, 0], [244, 1.6, 244], 'laca', { pieza: 'placa', tono: -0.55 }),
@@ -146,7 +177,6 @@ const FIJOS: readonly Solido[] = [
 ];
 
 export function placa({ entrada, procesador, bus, disipador }: EstadoDeLaPlaca, memoria?: Montaje): Montaje {
-  const esOrden = (i: number): boolean => i >= 20 && i < 44;
   const lejos = disipador * 420;
   return {
     metros: 1e-3,
@@ -167,39 +197,10 @@ export function placa({ entrada, procesador, bus, disipador }: EstadoDeLaPlaca, 
         tono: 0.1,
         impresos: [{ texto: 'procesador', en: [0, 0], cuerpo: 4 }],
       }),
-      ...pista(
-        'entrada-a',
-        [
-          [98, -40],
-          [74, -40],
-          [50, 8],
-          [31, 20],
-        ],
-        0.9,
-        entrada,
-        0.55,
+      ...ENTRADAS.flatMap((trozos) => recorrer(trozos, entrada, 0.55)),
+      ...BUS.flatMap((trozos, i) =>
+        recorrer(trozos, bus !== null && (bus.lineas === 'datos' || esOrden(i)) ? bus.por : null, 0.6),
       ),
-      ...pista(
-        'entrada-b',
-        [
-          [98, -38.4],
-          [74.8, -38.4],
-          [51, 9.6],
-          [31, 21.8],
-        ],
-        0.9,
-        entrada,
-        0.55,
-      ),
-      ...Array.from({ length: LINEAS }, (_, i) =>
-        pista(
-          `bus-${i}`,
-          lineaDelBus(i),
-          0.5,
-          bus !== null && (bus.lineas === 'datos' || esOrden(i)) ? bus.por : null,
-          0.6,
-        ),
-      ).flat(),
       ...(disipador < 1
         ? [
             caja('disipador-base', [0, 7 + lejos, 24], [70, 6, 70], 'aluminio', { tono: -0.1 }),

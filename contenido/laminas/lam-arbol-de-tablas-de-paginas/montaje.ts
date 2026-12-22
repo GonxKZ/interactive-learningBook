@@ -29,7 +29,7 @@ const MODIFICADA = 1n << 6n;
 /** Dónde va cada tabla y dónde se escriben su línea y su dirección, para que ningún hilo pase por encima de una letra. */
 const SITIOS = {
   pml4: { x: -24, y: 24, rotulo: { linea: -4.5, siguiente: 2.1 } },
-  pdpt: { x: -8, y: 16, rotulo: { linea: -8.3, siguiente: 0 } },
+  pdpt: { x: -8, y: 16, rotulo: { linea: -9.4, siguiente: 0 } },
   pd: { x: 8, y: 8, rotulo: { linea: -4.5, siguiente: 2.1 } },
   pt: { x: 24, y: 0, rotulo: { linea: -8.3, siguiente: 2 } },
 } as const;
@@ -360,17 +360,17 @@ const BAJADA: readonly Ficha[] = [
   { texto: `0x${(Number(ULTIMA.siguiente) + BYTE).toString(16)}`, en: [37, -9.4, 7.2] },
 ];
 
-/** En el otro recorrido se posa encima del bit que se está mirando, y algo a la derecha, para que no la cruce un hilo. */
-const encimaDelBit = (texto: string, { x, y }: Tabla, bit: number): Ficha => ({
+/** En el otro recorrido se posa encima del bit que se está mirando. `aparta` la corre a la derecha si la cruza un hilo. */
+const encimaDelBit = (texto: string, { x, y }: Tabla, bit: number, aparta = 0): Ficha => ({
   texto,
   en: [
-    centroDe({ pieza: '', alto: bit, bajo: bit }, x + TIRA.x, PASO_DE_BIT) + 3,
+    centroDe({ pieza: '', alto: bit, bajo: bit }, x + TIRA.x, PASO_DE_BIT) + aparta,
     y + TIRA.sube + 2.6,
     TIRA.z - 0.6,
   ],
 });
 const PERMISOS: readonly Ficha[] = [
-  ...TABLAS.map((tabla) => encimaDelBit('W = 1', tabla, 1)),
+  ...TABLAS.map((tabla) => encimaDelBit('W = 1', tabla, 1, 3)),
   ...TABLAS.slice(-1).map((tabla) => encimaDelBit('D = 1', tabla, 6)),
 ];
 

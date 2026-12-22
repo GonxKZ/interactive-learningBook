@@ -133,6 +133,11 @@ describe('los montajes de las tablas de páginas', () => {
     expect(fichas.slice(7)).toEqual(['W = 1', 'W = 1', 'W = 1', 'W = 1', 'D = 1']);
   });
 
+  it('la ficha de D está justo encima del bit que enciende el procesador', () => {
+    const visto = bajada.montaje({ recorrido: 'los-permisos', paso: 4 });
+    expect(solido(visto, 'ficha').en[0]).toBeCloseTo(solido(visto, 'pt/pt/linea/bit-6/bits').en[0]);
+  });
+
   it('en las dos entradas se levanta solo la tarjeta del paso, con sus bits', () => {
     const quietas = new Map(
       entradas.montaje(entradas.INICIAL).solidos.map(({ id, en }) => [id, en[1]] as const),

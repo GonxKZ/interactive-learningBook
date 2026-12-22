@@ -25,8 +25,9 @@ const capitulos = volumenes.reduce((suma, volumen) => suma + volumen.capitulos, 
       </div>
       <h1>Del silicio a la GPU</h1>
       <p class="portadilla__pregunta">
-        Ocho volúmenes y {capitulos} capítulos. Se puede leer seguido, desde el primer transistor, o empezar
-        por la pregunta que tengas hoy.
+        Ocho volúmenes y {capitulos} capítulos. Se puede leer seguido, desde el primer transistor, empezar por
+        la pregunta que tengas hoy o buscar una palabra en el{' '}
+        <a href={`${import.meta.env.BASE_URL}buscar/`} data-buscar set:text="índice alfabético" />.
       </p>
       <p class="portadilla__antes portadilla__tema" data-solo-js>
         <button type="button" data-mando="tema">

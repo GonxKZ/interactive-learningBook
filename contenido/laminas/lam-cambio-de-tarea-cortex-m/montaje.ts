@@ -166,32 +166,31 @@ const rotulo = (texto: string, cuerpo: number, z = 0): readonly Impreso[] => [
 ];
 
 /** Las casillas del chip. Lo que va dentro se mueve, y la casilla se queda. */
-const CASILLAS: readonly Solido[] = (['rtos', 'procesador'] as const).flatMap((grupo) =>
-  palabrasDe('a')
-    [grupo].slice(0, 8)
-    .map(({ registro }, fila): Solido => {
-      const [x, , z] = enRegistro(grupo, fila);
-      const pieza =
-        grupo === 'rtos'
-          ? 'preservados'
-          : registro === 'PC'
-            ? 'pc'
-            : registro === 'LR' || registro === 'xPSR'
-              ? 'nucleo'
-              : 'comunes';
-      return {
-        id: `casilla-${registro.toLowerCase()}`,
-        pieza,
-        forma: 'caja',
-        en: [x, SUELO, z],
-        mide: [5.7, HUECO, 1.5],
-        material: 'oxido',
-        aparte: [0, 1.5, 0],
-        turno: 0.5,
-        impresos: rotulo(registro, 0.7),
-      };
-    }),
-);
+const CASILLAS: readonly Solido[] = (['rtos', 'procesador'] as const).flatMap((grupo) => {
+  const ocho = palabrasDe('a')[grupo].slice(0, 8);
+  return ocho.map(({ registro }, fila): Solido => {
+    const [x, , z] = enRegistro(grupo, fila);
+    const pieza =
+      grupo === 'rtos'
+        ? 'preservados'
+        : registro === 'PC'
+          ? 'pc'
+          : registro === 'LR' || registro === 'xPSR'
+            ? 'nucleo'
+            : 'comunes';
+    return {
+      id: `casilla-${registro.toLowerCase()}`,
+      pieza,
+      forma: 'caja',
+      en: [x, SUELO, z],
+      mide: [5.7, HUECO, 1.5],
+      material: 'oxido',
+      aparte: [0, 1.5, 0],
+      turno: 0.5,
+      impresos: rotulo(registro, 0.7),
+    };
+  });
+});
 
 const bloque = (id: string, pieza: string, en: V3, mide: V3, texto: string, activo = false): Solido => ({
   id,

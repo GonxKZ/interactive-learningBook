@@ -108,7 +108,15 @@ Las dos copias se diferencian en una instrucción y en la última línea. `_mm25
   </Respuesta>
 </Predice>
 
-⟦qué hace memcpy en la glibc⟧
+La biblioteca de C ya cuenta con esto. `memcpy` mira cuánto hay que copiar y elige las instrucciones. Se le puede preguntar dónde tiene el límite en cada máquina.
+
+<Codigo ejemplo="mover-datos/limite" archivo="limite.sh" />
+
+<Salida ejemplo="mover-datos/limite" paso="mirar" />
+
+`0x1000000` son los 16 MiB de la última caché de este ordenador, y `0xc00000`, doce, sus tres cuartas partes. Una copia de más de 12 MiB echaría de la caché casi todo lo que hubiera, así que desde ahí `memcpy` usa las escrituras no temporales.
+
+⟦lo que tarda memcpy⟧
 
 Tiene su precio. Lo que se escribe así no queda en ninguna caché, y si alguien lo lee a continuación, tiene que ir a buscarlo a la memoria. Para un bloque de 4 KiB que se va a procesar enseguida, la copia corriente deja los datos en la L1 y gana de largo. Las escrituras no temporales convienen cuando el bloque no cabe en las cachés y nadie va a mirarlo pronto. Llenar una imagen que recogerá la tarjeta gráfica es un caso de libro.
 

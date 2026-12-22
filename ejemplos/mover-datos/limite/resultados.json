@@ -1,0 +1,29 @@
+{
+  "id": "mover-datos/limite",
+  "huella": "aa6adf8f521b9b12fed8cf63e211b92d1411b219dc6c4b05bf0621af34a43d2f",
+  "huellas": {
+    "manifiesto": "dd4e27747c6dba2e9f3eecc6e4926adeaff019725b02f8133417dd43059fd1a9",
+    "archivos": [
+      {
+        "nombre": "limite.sh",
+        "huella": "0bf02a9347e0365deae2977613002ec5edb33f478e01b9d9ec260b22c6b4350a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T06:24:36.511Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "mirar",
+      "orden": "bash limite.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "glibc.cpu.x86_non_temporal_threshold: 0xc00000\nglibc.cpu.x86_shared_cache_size: 0x1000000\n",
+      "errores": ""
+    }
+  ]
+}

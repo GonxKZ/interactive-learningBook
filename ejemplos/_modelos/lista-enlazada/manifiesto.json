@@ -1,0 +1,33 @@
+{
+  "id": "_modelos/lista-enlazada",
+  "titulo": "Una lista enlazada que crece por delante y se vacía nodo a nodo",
+  "archivos": ["lista.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra lista.c -o lista && ./lista",
+      "espera": { "clase": "exito", "salida": { "contiene": "30\n20\n10" } }
+    }
+  ],
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "c",
+    "preparar": "gcc -std=c23 -g -O0 lista.c -o lista",
+    "programa": "./lista",
+    "comentarios": [
+      {
+        "en": "malloc(sizeof *nuevo)",
+        "texto": "Pide sitio para un nodo. El bloque aparece en el montón con sus dos campos sin inicializar."
+      },
+      {
+        "en": "nuevo->siguiente = cabeza;",
+        "texto": "El nodo nuevo guarda la dirección del que iba primero, y por eso la lista crece por delante."
+      },
+      {
+        "en": "free(lista);",
+        "texto": "Libera el nodo. La variable `lista` sigue guardando su dirección hasta la línea siguiente."
+      }
+    ]
+  }
+}

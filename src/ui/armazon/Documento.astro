@@ -1,42 +1,32 @@
 ---
 /**
- * El documento HTML de cualquier página del libro: la cabeza, la barra de arriba y el sitio del texto.
+ * El documento HTML de cualquier página del libro: la cabeza, la letra, el tema y el libro abierto.
  *
  * Todo el estilo que hace falta para pintar el armazón va dentro del HTML, y el tema elegido se pone
  * antes de pintar nada: la página no parpadea ni se mueve al cargar. Sin JavaScript se lee, se navega y
  * se imprime igual; los mandos que no servirían, marcados con `data-solo-js`, no salen.
  */
-import { direccionDeVolumen, ROMANOS } from '#aplicacion/lectura/volumenes.ts';
 import type { PlanDeVolumen } from '#dominio/curriculo/capitulo.ts';
 import PrecargaDeLetra from '#ui/estilo/PrecargaDeLetra.astro';
 import tokens from '#ui/estilo/tokens.css?inline';
 import tramas from '#ui/estilo/tramas.css?inline';
 import armazon from './armazon.css?inline';
+import libro from './libro.css?inline';
+import composicion from './composicion.css?inline';
+import prosa from '#ui/estilo/prosa.css?inline';
 
 interface Props {
   readonly titulo: string;
   readonly descripcion?: string;
-  /** El volumen al que pertenece la página: le da su tinta y sale en la barra. */
+  /** El volumen al que pertenece la página: le da su tinta y la de sus tapas. */
   readonly volumen?: Pick<PlanDeVolumen, 'numero' | 'nombre'>;
   /** El capítulo, si la página es de uno: su identificador queda en `data-capitulo`. */
   readonly capitulo?: string;
-  /** Hojas de estilo de esta página, ya leídas con `?inline`. */
-  readonly estilos?: readonly string[];
   /** Letras que la página usa además de las esenciales, como las de las fórmulas. */
   readonly letras?: readonly string[];
-  /** Lo que dice el enlace que salta la barra: «Ir al texto». */
-  readonly saltar?: string;
 }
 
-const {
-  titulo,
-  descripcion = '',
-  volumen,
-  capitulo,
-  estilos = [],
-  letras = [],
-  saltar = 'Ir al contenido',
-} = Astro.props;
+const { titulo, descripcion = '', volumen, capitulo, letras = [] } = Astro.props;
 const raiz = import.meta.env.BASE_URL;
 ---
 
@@ -56,56 +46,34 @@ const raiz = import.meta.env.BASE_URL;
       } catch {
         // El navegador no deja leer lo guardado: la página sigue el tema del sistema.
       }
+      // Chrome trae aparte el diccionario para partir palabras. Se sabe si está probando con una.
+      const prueba = document.createElement('div');
+      prueba.style.cssText = 'position:absolute;width:5em;line-height:1em;hyphens:auto;visibility:hidden';
+      prueba.textContent = 'independientemente';
+      document.documentElement.append(prueba);
+      if (prueba.offsetHeight > 1.5 * parseFloat(getComputedStyle(prueba).fontSize))
+        document.documentElement.dataset.partePalabras = '';
+      prueba.remove();
     </script>
     <PrecargaDeLetra />
     {letras.map((ruta) => (
       <link rel="preload" href={ruta} as="font" type="font/woff2" crossorigin />
     ))}
-    <style is:inline set:html={[tokens, tramas, armazon, ...estilos].join('\n')}></style>
+    <style is:inline set:html={[tokens, tramas, armazon, prosa, libro, composicion].join('\n')}></style>
+    {/* Sin JavaScript, la tira se para en cada página. Va aparte porque Vite aún no conoce `::column` y avisa. */}
+    <noscript>
+      <style is:inline>
+        .paginas::column {
+          scroll-snap-align: start;
+        }
+      </style>
+    </noscript>
   </head>
-  <body class="armazon" data-capitulo={capitulo}>
-    <a class="saltar" href="#texto">
-      {saltar}
-    </a>
-    <header class="barra">
-      <nav class="barra__ruta" aria-label="Dónde estás">
-        <a class="libro" href={raiz}>
-          Estratos
-        </a>
-        {volumen !== undefined && (
-          <a class="volumen" href={direccionDeVolumen(volumen.numero, raiz)}>
-            <span data-trama aria-hidden="true"></span>
-            <span>
-              Volumen {ROMANOS[volumen.numero]}
-              {volumen.nombre !== '' && <span class="si-cabe">{`· ${volumen.nombre}`}</span>}
-            </span>
-          </a>
-        )}
-      </nav>
-      <div class="barra__mandos">
-        <a href={`${raiz}volumenes/`}>
-          <span>
-            Índice <span class="si-cabe">del libro</span>
-          </span>
-        </a>
-        <button
-          type="button"
-          class="barra__mando"
-          data-mando="tema"
-          data-solo-js
-          aria-keyshortcuts="t"
-          aria-label="Cambiar entre el tema claro y el oscuro"
-          title="Cambiar entre el tema claro y el oscuro (tecla t)"
-        >
-          <span class="tema-a-claro">Claro</span>
-          <span class="tema-a-oscuro">Oscuro</span>
-        </button>
-      </div>
-    </header>
-    <div class="solo-lectores" role="status" data-aviso></div>
+  <body data-capitulo={capitulo}>
     <slot />
+    <div class="solo-lectores" role="status" data-aviso></div>
     <script>
-      import './pagina.ts';
+      import './tema.ts';
     </script>
   </body>
 </html>

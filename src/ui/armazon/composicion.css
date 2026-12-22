@@ -1,0 +1,698 @@
+/*
+ * Cómo se compone el texto en las páginas: qué puede partirse entre dos y qué no, la portadilla, los
+ * listados como en un libro impreso, las notas, las láminas y el índice.
+ *
+ * Reglas de quien compone: un título nunca se queda solo al final, un párrafo no deja una línea suelta a
+ * ninguno de los dos lados, y un dibujo, una tabla corta o un listado corto no se parten. Un listado de más
+ * de nueve líneas sí, con cuatro a cada lado como poco: entero, dejaría media página en blanco.
+ */
+@layer armazon {
+  .paginas {
+    line-height: var(--renglon);
+  }
+
+  .paginas > * + * {
+    margin-block-start: calc(var(--renglon) / 2);
+  }
+
+  .paginas > p + p {
+    margin-block-start: 0;
+    text-indent: 1.4em;
+  }
+
+  /* A la medida de la página solo si el navegador sabe partir palabras: si no, quedarían ríos blancos. */
+  @media (min-width: 40rem) {
+    html[data-parte-palabras] .paginas > p {
+      text-align: justify;
+    }
+  }
+
+  /* Lo que no se ve entre dos párrafos, como las marcas de los temas, no los separa. */
+  .paginas > p + [hidden] + p {
+    margin-block-start: 0;
+    text-indent: 1.4em;
+  }
+
+  .paginas > h2 {
+    margin-block: calc(1.5 * var(--renglon)) calc(0.5 * var(--renglon));
+    font: 600 1.5em / calc(1.25 * var(--renglon)) var(--letra-prosa);
+    letter-spacing: -0.008em;
+  }
+
+  .paginas > h3 {
+    margin-block: var(--renglon) calc(0.25 * var(--renglon));
+    font: 600 1.14em / var(--renglon) var(--letra-prosa);
+  }
+
+  .paginas > h4 {
+    margin-block: calc(var(--renglon) / 2) 0;
+    font: italic 600 1em / var(--renglon) var(--letra-prosa);
+  }
+
+  .paginas > :is(h2, h3, h4) + *,
+  .paginas > :is(h2, h3, h4) + [hidden] + * {
+    margin-block-start: 0;
+  }
+
+  /* El párrafo que presenta algo no se queda en la página anterior. */
+  .paginas > p:has(+ :is(ul, ol, pre, figure, .tabla, blockquote)),
+  .paginas > p:has(+ [hidden] + :is(ul, ol, pre, figure, .tabla, blockquote)) {
+    break-after: avoid;
+  }
+
+  .paginas > :is(figure:not(.codigo, .salida), blockquote, [data-hueco='margen']),
+  .paginas li,
+  .paginas tr,
+  .paginas > pre:not(:has(.line:nth-of-type(10))) {
+    break-inside: avoid;
+  }
+
+  /* Una tabla se parte entre filas, con dos a cada lado como poco, y repite su cabecera. */
+  .paginas thead,
+  .paginas tbody > tr:first-child {
+    break-after: avoid;
+  }
+
+  .paginas tbody > tr:last-child {
+    break-before: avoid;
+  }
+
+  /* Lo que se desplaza no se puede partir, y a esta anchura las tablas caben. */
+  @media (min-width: 40rem) {
+    .paginas > .tabla {
+      overflow: visible;
+      background: none;
+    }
+  }
+
+  .paginas > :is(ul, ol) {
+    padding-inline-start: 1.4em;
+  }
+
+  .paginas :is(ul, ol):not([class]) > li + li {
+    margin-block-start: calc(var(--renglon) / 4);
+  }
+
+  .paginas > blockquote {
+    margin-inline: 1.4em;
+    padding: 0;
+    border: 0;
+    font-size: 0.95em;
+  }
+
+  .paginas table {
+    inline-size: 100%;
+    border-block: 1.5px solid var(--tinta);
+    font: 0.84em / 1.38 var(--letra-prosa);
+    hyphens: auto;
+  }
+
+  .paginas :is(th, td) {
+    border-block-end-color: var(--linea);
+  }
+
+  .paginas tr:last-child > td {
+    border-block-end: 0;
+  }
+
+  .paginas th {
+    border-block-end-color: var(--tinta);
+    font: 600 0.92em / 1.3 var(--letra-interfaz);
+  }
+
+  /* En un libro no hay barras de desplazamiento: un listado que no cabe a lo ancho sigue en la línea de debajo. */
+  .paginas > pre.astro-code {
+    padding: calc(var(--renglon) / 4) 0;
+    border-block: var(--trazo) solid var(--linea-firme);
+    border-radius: 0;
+    overflow: visible;
+    /* Shiki escribe el suyo en el propio elemento. */
+    background: none !important;
+    font-size: 0.8em;
+    line-height: 1.5;
+    text-wrap: wrap;
+    overflow-wrap: anywhere;
+    orphans: 4;
+    widows: 4;
+  }
+
+  /* Dentro de una frase, el código es solo otra letra. Sin alto propio: no separa el renglón de los demás. */
+  .paginas code:not(pre *, .codigo *, .salida *, .entero *) {
+    padding: 0;
+    background: none;
+    font-size: 0.88em;
+    line-height: 0;
+  }
+
+  .paginas .entero > code {
+    padding: 0;
+    background: none;
+    font-size: 0.88em;
+    line-height: 1.2;
+  }
+
+  .paginas sup {
+    line-height: 0;
+  }
+
+  /*
+   * Una nota corta se arrima al borde de fuera y asoma por el margen; el texto la rodea. En un teléfono no
+   * cabe a su lado y va entre dos filetes.
+   */
+  .paginas > [data-hueco='margen'] {
+    margin-block: calc(var(--renglon) / 2);
+  }
+
+  /* — La portadilla ——————————————————————————————————————————————————————— */
+  .portadilla {
+    display: flex;
+    flex-direction: column;
+    min-block-size: var(--caja-alto);
+    box-sizing: border-box;
+    break-after: column;
+  }
+
+  .portadilla__volumen {
+    margin: 0;
+    color: var(--acento);
+    font: 600 max(0.75rem, 0.78em) / 1.3 var(--letra-interfaz);
+  }
+
+  .portadilla__volumen a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* La trama del volumen, de lado a lado de la hoja: es lo que se ve del capítulo con el libro cerrado. */
+  .portadilla__trama {
+    block-size: clamp(2.5rem, 0.17 * var(--alto-hoja), 11rem);
+    margin: var(--renglon) calc(-1 * var(--blanco)) 0;
+  }
+
+  .portadilla__testigo {
+    display: grid;
+    grid-auto-rows: 1fr;
+    block-size: clamp(6rem, 0.42 * var(--alto-hoja), 26rem);
+    margin: var(--renglon) calc(-1 * var(--blanco)) calc(var(--renglon) * 1.5);
+  }
+
+  .portadilla__tema button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: italic 1em var(--letra-prosa);
+    cursor: pointer;
+  }
+
+  .portadilla__tema button:hover {
+    color: var(--acento);
+  }
+
+  .tema-a-claro {
+    display: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-tema]) .tema-a-oscuro {
+      display: none;
+    }
+
+    :root:not([data-tema]) .tema-a-claro {
+      display: inline;
+    }
+  }
+
+  :root[data-tema='oscuro'] .tema-a-oscuro {
+    display: none;
+  }
+
+  :root[data-tema='oscuro'] .tema-a-claro {
+    display: inline;
+  }
+
+  .portadilla__numero {
+    margin: calc(var(--renglon) * 1.5) 0 0;
+    color: var(--acento);
+    font: 400 3.4em / 1 var(--letra-prosa);
+    font-variant-numeric: lining-nums;
+    letter-spacing: -0.02em;
+  }
+
+  .portadilla h1 {
+    margin: 0.2em 0 0;
+    font: 600 clamp(1.9em, calc(0.105 * var(--caja-ancho)), 3em) / 1.08 var(--letra-prosa);
+    letter-spacing: -0.014em;
+    hyphens: auto;
+    hyphenate-limit-chars: 10 5 5;
+    text-wrap: balance;
+  }
+
+  .portadilla__pregunta {
+    margin: calc(var(--renglon) * 0.75) 0 0;
+    font-size: 1.22em;
+    font-style: italic;
+    line-height: 1.4;
+    hyphens: none;
+    text-wrap: pretty;
+  }
+
+  .portadilla__antes {
+    margin: var(--renglon) 0 0;
+    color: var(--tinta-secundaria);
+    font-size: 0.86em;
+    line-height: 1.5;
+  }
+
+  /*
+   * La página de al lado: lo que se sabrá al terminar y dónde está cada cosa. La llena entera, así que el
+   * texto empieza en la siguiente. Si el índice no cabe y sigue en otra, el texto empieza debajo de él.
+   */
+  .guion {
+    display: flex;
+    flex-direction: column;
+    gap: calc(1.5 * var(--renglon));
+    justify-content: space-between;
+    box-sizing: border-box;
+    min-block-size: var(--caja-alto);
+  }
+
+  .paginas > .guion {
+    margin: 0;
+  }
+
+  .paginas > .guion + p {
+    margin-block-start: calc(1.5 * var(--renglon));
+  }
+
+  .guion__promesa {
+    max-inline-size: 24em;
+    margin: calc(2.5 * var(--renglon)) 0 0;
+    font-size: 1.12em;
+    line-height: 1.5;
+    hyphens: none;
+    text-wrap: pretty;
+  }
+
+  .portadilla__indice > ol {
+    margin: 0;
+    padding: calc(var(--renglon) / 3) 0 0;
+    border-block-start: var(--trazo) solid var(--linea-firme);
+    list-style: none;
+    font-size: 0.84em;
+    line-height: 1.35;
+  }
+
+  .portadilla__indice a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 1em;
+    align-items: baseline;
+    padding-block: 0.22em;
+    color: inherit;
+    hyphens: none;
+    text-decoration: none;
+  }
+
+  .portadilla__indice a:hover {
+    color: var(--acento);
+  }
+
+  .portadilla__indice ol ol {
+    margin: 0;
+    padding: 0 0 0 1.4em;
+    list-style: none;
+    color: var(--tinta-secundaria);
+    font-size: 0.94em;
+  }
+
+  .portadilla__indice b {
+    min-inline-size: 1.8em;
+    color: var(--tinta-secundaria);
+    font: 0.92em var(--letra-interfaz);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  @media (max-width: 39.99rem) {
+    .portadilla__trama {
+      block-size: 24svh;
+    }
+
+    .portadilla__numero {
+      font-size: 2.4em;
+    }
+
+    .portadilla__indice a {
+      padding-block: 0.45em;
+    }
+  }
+
+  /* La primera letra del capítulo, a tres renglones. */
+  @supports (initial-letter: 3) {
+    .guion + p::first-letter {
+      margin-inline-end: 0.08em;
+      color: var(--acento);
+      font-weight: 600;
+      initial-letter: 3;
+    }
+  }
+
+  /* — El final ————————————————————————————————————————————————————————— */
+  .cierre {
+    break-inside: avoid;
+    margin-block-start: calc(2 * var(--renglon));
+    padding-block-start: calc(var(--renglon) / 2);
+    border-block-start: var(--trazo) solid var(--linea-firme);
+  }
+
+  .cierre p {
+    margin: 0;
+    font-size: 0.86em;
+    line-height: 1.5;
+    text-indent: 0;
+  }
+
+  .cierre p + p {
+    margin-block-start: calc(var(--renglon) / 2);
+  }
+
+  .cierre .sigue {
+    font-size: 1.15em;
+  }
+
+  .otros__numero {
+    font-variant-numeric: lining-nums tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* — Los índices, que también son páginas ———————————————————————————————— */
+  .temario {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .temario > li {
+    display: grid;
+    grid-template-columns: 3.1em minmax(0, 1fr);
+    break-inside: avoid;
+    padding-block: calc(var(--renglon) / 3);
+  }
+
+  .temario > li + li {
+    border-block-start: var(--trazo) solid var(--linea);
+  }
+
+  .temario__numero {
+    margin: 0;
+    color: var(--acento);
+    font: 600 0.8em / var(--renglon) var(--letra-interfaz);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .temario h2 {
+    margin: 0;
+    font: 600 1.08em / 1.3 var(--letra-prosa);
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  .temario [data-pendiente] h2 {
+    color: var(--tinta-secundaria);
+    font-weight: 400;
+  }
+
+  .temario h2 a {
+    text-decoration-thickness: 1.5px;
+  }
+
+  .temario p {
+    margin: 0.15em 0 0;
+    font-size: 0.88em;
+    line-height: 1.42;
+    overflow-wrap: anywhere;
+  }
+
+  .temario .temario__pregunta {
+    font-style: italic;
+  }
+
+  .temario .temario__promesa {
+    color: var(--tinta-secundaria);
+  }
+
+  .temario [data-trama] {
+    display: block;
+    inline-size: 2.2em;
+    block-size: 1em;
+    margin-block-start: 0.3em;
+  }
+}
+
+/* Los componentes ya hechos, impresos: sin cajas, sin esquinas redondas y sin botones. */
+@layer utilidades {
+  .paginas :is(.codigo, .salida) {
+    margin-block: calc(var(--renglon) / 2) var(--renglon);
+    border: 0;
+    border-block: var(--trazo) solid var(--linea-firme);
+    border-radius: 0;
+    background: none;
+    container-type: normal;
+    --margen-codigo: 0px;
+    --fondo: var(--papel);
+  }
+
+  .paginas :is(.codigo, .salida):not(:has(:is(.linea, .sl):nth-child(10))) :is(.codigo-marco, .salida-marco) {
+    break-inside: avoid;
+  }
+
+  .paginas :is(.linea, .sl, .argumento, .codigo-llamadas li, .evidencia-pie li) {
+    break-inside: avoid;
+  }
+
+  .paginas :is(.linea, .sl):nth-child(-n + 3) {
+    break-after: avoid;
+  }
+
+  .paginas :is(.linea, .sl):nth-last-child(-n + 3) {
+    break-before: avoid;
+  }
+
+  .paginas :is(.codigo-cabecera, .salida-cabecera, .evidencia-pie) {
+    font-size: max(0.75rem, calc(0.74 * var(--cuerpo-prosa)));
+    line-height: 1.45;
+  }
+
+  /* La raya de arriba va con su cabecera, y la cabecera, con lo que encabeza. */
+  .paginas :is(.codigo, .salida) > :first-child,
+  .paginas :is(.codigo-cabecera, .salida-cabecera) {
+    break-before: avoid;
+    break-after: avoid;
+  }
+
+  .paginas .evidencia-pie {
+    break-before: avoid;
+  }
+
+  .paginas :is(.salida-orden, .salida-datos, .salida-flujo-nombre, .evidencia-pie code) {
+    font-size: inherit;
+  }
+
+  .paginas :is(.codigo-marco, .salida-marco) {
+    overflow: visible;
+    background: none;
+    min-block-size: 0;
+  }
+
+  .paginas :is(.codigo-texto, .salida-texto) {
+    font-size: calc(0.8 * var(--cuerpo-prosa));
+    line-height: 1.5;
+  }
+
+  .paginas .codigo-texto > code {
+    display: block;
+    min-inline-size: 0;
+  }
+
+  .paginas .linea-codigo {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .paginas .sl:is([data-clase='extracto'], [data-clase='marca'], [data-columnas]) {
+    inline-size: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .paginas .boton-copiar {
+    display: none;
+  }
+
+  .paginas .ed-nota {
+    margin-block: calc(var(--renglon) / 2) var(--renglon);
+    padding: calc(var(--renglon) / 3) 0;
+    border: 0;
+    border-block: var(--trazo) solid var(--linea-firme);
+    border-radius: 0;
+    background: none;
+    color: var(--tinta);
+    font-size: 0.86em;
+    line-height: 1.45;
+    text-align: start;
+  }
+
+  .paginas .ed-nota-titulo {
+    color: var(--tinta);
+    font: 600 1em / 1.35 var(--letra-prosa);
+  }
+
+  @media (min-width: 40rem) {
+    .paginas > .ed-nota[data-hueco='margen']:has(+ p + p) {
+      float: inline-end;
+      clear: inline-end;
+      inline-size: 38%;
+      margin: calc(var(--renglon) / 4) calc(-0.55 * var(--blanco)) calc(var(--renglon) / 2) 1.3em;
+      font-size: 0.78em;
+    }
+  }
+
+  /* Una nota va antes del párrafo que acompaña: ese párrafo sigue al anterior como si ella no estuviera. */
+  .paginas > [data-hueco='margen'] + p {
+    margin-block-start: 0;
+    text-indent: 1.4em;
+  }
+
+  .paginas > :is(h2, h3, h4) + [data-hueco='margen'] + p {
+    text-indent: 0;
+  }
+
+  /* Ella solo se pone al lado de párrafos. Lo que no puede estrecharse empieza debajo. */
+  .paginas > :is(h2, h3, h4, pre, figure, .codigo, .salida, .tabla, ed-predice, ed-comparativa, blockquote) {
+    clear: both;
+  }
+
+  /* Una pregunta de libro: sus respuestas son a), b) y c), y se responde señalando una. */
+  .paginas .ed-predice {
+    margin-block: var(--renglon);
+    padding: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  .paginas .ed-predice-rotulo {
+    font: italic 0.92em / 1.3 var(--letra-prosa);
+  }
+
+  /* La respuesta puede empezar en la página siguiente. La pregunta y sus opciones van juntas. */
+  .paginas :is(.ed-predice-rotulo, .ed-predice-pregunta) {
+    break-after: avoid;
+  }
+
+  .paginas .ed-predice-opciones {
+    break-inside: avoid;
+  }
+
+  .paginas .ed-predice-pregunta {
+    margin-block-end: calc(var(--renglon) / 3);
+    text-align: start;
+  }
+
+  .paginas .ed-predice-opciones {
+    gap: 0;
+    counter-reset: opcion;
+  }
+
+  .paginas .ed-predice-opciones > li {
+    counter-increment: opcion;
+  }
+
+  .paginas .ed-predice-opciones > li + li {
+    border-block-start: var(--trazo) solid var(--linea);
+  }
+
+  .paginas .ed-opcion {
+    gap: 0.5em;
+    padding: calc((2.75rem - 1lh) / 2) 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font: 0.94em / 1.4 var(--letra-prosa);
+  }
+
+  .paginas .ed-opcion::before {
+    inline-size: 1.2em;
+    color: var(--acento);
+    font-weight: 400;
+    text-align: start;
+  }
+
+  .paginas ed-predice:not([data-apostado]) .ed-opcion::before,
+  .paginas .ed-opcion:not([data-acierta='true'], [aria-pressed='true'])::before {
+    content: counter(opcion, lower-alpha) ')' / '';
+  }
+
+  .paginas .ed-opcion:not(:disabled, [aria-disabled='true']):hover {
+    background: none;
+    color: var(--acento);
+  }
+
+  .paginas ed-predice[data-apostado] .ed-opcion:is([aria-pressed='true'], [data-acierta='true']) {
+    background: none;
+    box-shadow: none;
+    font-weight: 600;
+  }
+
+  .paginas .ed-predice-respuesta > summary {
+    font: italic 0.94em / 2.75rem var(--letra-prosa);
+  }
+
+  .paginas :is(.ed-opcion, .ed-predice-pregunta, .ed-predice-respuesta) code {
+    padding: 0;
+    background: none;
+    font-size: 0.88em;
+  }
+
+  /* En una página ancha caben enteras. En un teléfono, la que no cabe se lleva con el dedo. */
+  .paginas .ed-comparativa-marco {
+    overflow: auto hidden;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .paginas .ed-comparativa :is(th, td) {
+    min-inline-size: 0;
+    padding: 0.4em 0.7em 0.4em 0;
+    position: static;
+    max-inline-size: none;
+    background: none;
+    box-shadow: none;
+  }
+
+  .paginas .ed-comparativa td code {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+
+  @media (min-width: 40rem) {
+    .paginas .ed-comparativa-marco {
+      overflow: visible;
+    }
+  }
+
+  /* Las obras citadas cierran el capítulo, también en pantalla. */
+  .paginas > .ed-obras-citadas {
+    display: block;
+    break-before: column;
+    font-size: 0.84em;
+    line-height: 1.5;
+  }
+
+  .paginas > .ed-obras-citadas h2 {
+    margin-block: 0 var(--renglon);
+    font: 600 1.6em / 1.2 var(--letra-prosa);
+  }
+}

@@ -29,6 +29,13 @@ export interface Estado {
 
 const escapar = (texto: string) => texto.replace(/[&<>"]/gu, (signo) => `&#${String(signo.charCodeAt(0))};`);
 
+/**
+ * Un texto con los exponentes en la letra del código. La de los rótulos solo trae «⁻¹²³», y en 10⁻¹⁷ el 7 saldría de otra
+ * letra y a otra altura.
+ */
+export const conExponentes = (texto: string): string =>
+  escapar(texto).replace(/[⁻⁰¹²³⁴-⁹]+/gu, '<span class="by-exponente">$&</span>');
+
 export const hexadecimalDe = ({ bits, anchura }: Patron): string =>
   bits.toString(16).padStart(anchura / 4, '0');
 

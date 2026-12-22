@@ -296,6 +296,9 @@
     text-decoration-thickness: 2px;
     text-underline-offset: 0.25em;
   }
+  .by-exponente {
+    font-family: var(--letra-codigo);
+  }
   .by .by-nota {
     margin-block-start: var(--e3);
   }

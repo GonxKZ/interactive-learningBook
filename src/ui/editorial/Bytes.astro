@@ -13,6 +13,7 @@ import { bienEscrito, leerPatron, patronDe, patronDeBytes } from '#dominio/expli
 import { alcanceDe, esperado } from './alcance.ts';
 import {
   bytesSueltos,
+  conExponentes,
   cuenta,
   lenguetas,
   nota,
@@ -148,7 +149,7 @@ const lectura = estado === null ? null : leerPatron(estado.tipo, estado.patron);
         <p class="by-del-bit" role="status" data-del-bit></p>
       </div>
       <ul class="by-cuenta" data-cuenta set:html={cuenta(estado, lectura)} />
-      <p class="by-nota" data-nota set:text={nota(estado, lectura)} />
+      <p class="by-nota" data-nota set:html={conExponentes(nota(estado, lectura))} />
       <div class="by-vecinos" data-vecinos set:html={vecinos(estado)} />
     </figure>
   </ed-bytes>

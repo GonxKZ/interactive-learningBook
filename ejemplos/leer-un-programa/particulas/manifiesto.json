@@ -128,6 +128,17 @@
       }
     },
     {
+      "id": "nueve-pasos",
+      "titulo": "El mismo programa con una fila menos",
+      "orden": "sed 's/int pasos = 10;/int pasos = 9;/' particulas.c > nueve.c && gcc -std=c23 -Wall -Wextra -O0 nueve.c -o nueve && ./nueve | grep -E 't=8|huella'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 rebotes; huella del estado final: 42e1b"
+        }
+      }
+    },
+    {
       "id": "sin-fuente",
       "titulo": "Borrar el archivo fuente y ejecutar otra vez",
       "orden": "mkdir aparte && cp particulas.c aparte/ && cd aparte && gcc -std=c23 -Wall -Wextra -O0 particulas.c -o particulas && rm particulas.c && ls && ./particulas",

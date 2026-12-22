@@ -1,4 +1,4 @@
-// Una función que recibe una copia de la partícula y otra que recibe su dirección.
+// Dos funciones que suman la velocidad de una partícula a su posición.
 #include <stdio.h>
 
 struct particula {
@@ -6,19 +6,19 @@ struct particula {
   int v;
 };
 
-void avanzar_copia(struct particula p) {
-  p.x = p.x + p.v; // cambia la copia, que desaparece al volver
+void avanzar_punto(struct particula p) {
+  p.x = p.x + p.v;
 }
 
-void avanzar(struct particula *p) {
-  p->x = p->x + p->v; // cambia la partícula de quien llama
+void avanzar_flecha(struct particula *p) {
+  p->x = p->x + p->v;
 }
 
 int main(void) {
   struct particula a = {3, 1};
-  avanzar_copia(a);
-  printf("despues de avanzar_copia: x = %d\n", a.x);
-  avanzar(&a);
-  printf("despues de avanzar:       x = %d\n", a.x);
+  avanzar_punto(a);
+  printf("despues de avanzar_punto:  x = %d\n", a.x);
+  avanzar_flecha(&a);
+  printf("despues de avanzar_flecha: x = %d\n", a.x);
   return 0;
 }

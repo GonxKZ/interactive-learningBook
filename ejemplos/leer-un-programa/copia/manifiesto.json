@@ -1,6 +1,6 @@
 {
   "id": "leer-un-programa/copia",
-  "titulo": "Una copia de la partícula y la dirección de la partícula",
+  "titulo": "Dos funciones que mueven una partícula",
   "archivos": [
     "copia.c"
   ],
@@ -12,7 +12,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "despues de avanzar_copia: x = 3"
+          "contiene": "despues de avanzar_punto:  x = 3"
         }
       }
     }
@@ -24,11 +24,11 @@
     "programa": "./copia",
     "comentarios": [
       {
-        "en": "p.x = p.x + p.v; // cambia la copia",
+        "en": "p.x = p.x + p.v;",
         "texto": "Hay dos partículas en la memoria, la `a` de `main` y la `p` de esta llamada. La que cambia es `p`."
       },
       {
-        "en": "p->x = p->x + p->v; // cambia la partícula",
+        "en": "p->x = p->x + p->v;",
         "texto": "Aquí solo hay una partícula. `p` guarda la dirección de `a`, y siguiéndola se cambia `a`."
       }
     ]

@@ -1,8 +1,8 @@
 {
   "id": "leer-un-programa/particulas",
-  "huella": "1986d2bd6fe7c690a37facf13b5f0533e0307784ce58342dfcb4c1463c99167e",
+  "huella": "7d4768db1e643c9da63e26fe98c933009d2e4328e2dcbcbba1171b60b0e43cc8",
   "huellas": {
-    "manifiesto": "858a18217218b80c7bc062754a641be4bf2e74d2ff61fdd53baab67f9241db81",
+    "manifiesto": "2210f023cce99773d7d3764ab010875d565847bcaa5e6a12f9cc57ac8efc617b",
     "archivos": [
       {
         "nombre": "particulas.c",
@@ -14,7 +14,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:47:31.690Z",
+  "ejecutado": "2026-12-22T04:14:14.579Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -110,6 +110,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "t=0 o..o...o.o\nt=1 .oo.....o.\nt=2 .oo....o.o\nt=3 o..o..o.o.\nt=4 .o..oo.o..\nt=5 ..o.ooo...\nt=6 ...o.oo...\nt=7 ..o.o..o..\nt=8 .o.o.o..o.\nt=9 o.o...o..o\n4 rebotes; huella del estado final: 3bd5f\nsuma 17: 17 entre 4 da 4 y sobran 1\nposicion media 4.250000, truncada 4\nla casilla 5 esta vacia\ncaja[0] esta en ‹A› y su x vale ahora 0\n",
+      "errores": ""
+    },
+    {
+      "id": "nueve-pasos",
+      "orden": "sed 's/int pasos = 10;/int pasos = 9;/' particulas.c > nueve.c && gcc -std=c23 -Wall -Wextra -O0 nueve.c -o nueve && ./nueve | grep -E 't=8|huella'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "t=8 .o.o.o..o.\n2 rebotes; huella del estado final: 42e1b\n",
       "errores": ""
     },
     {

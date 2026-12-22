@@ -65,6 +65,7 @@ describe('guion largo', () => {
       ),
     ).toEqual([]);
     expect(fragmentosDe(guionLargo, celda('— nada —'))).toEqual(['— nada —']);
+    expect(fragmentosDe(guionLargo, parrafo('—'))).toEqual(['—']);
   });
 });
 
@@ -73,7 +74,9 @@ describe('emojis', () => {
     expect(
       fragmentosDe(emoji, 'Listo 🚀. Marca ✅. Cuidado ⚠️ y ⚠ aquí. Bien 👍🏽 y 👨‍💻 en 🇪🇸 con 1️⃣.'),
     ).toEqual(['🚀', '✅', '⚠️', '⚠', '👍🏽', '👨‍💻', '🇪🇸', '1️⃣']);
-    expect(hallazgosDe(emoji, 'Listo 🚀.')[0]?.gravedad).toBe('error');
+    expect(hallazgosDe(emoji, 'Listo 🚀.').map(({ gravedad, mensaje }) => [gravedad, mensaje])).toEqual([
+      ['error', '«🚀»: el libro no lleva emojis.'],
+    ]);
   });
 
   it('deja las flechas, las marcas de verificación y los signos de propiedad', () => {
@@ -93,12 +96,19 @@ describe('comillas', () => {
       '"de llamadas"',
     ]);
     expect(fragmentosDe(comillas, 'Mide 5" de diagonal.')).toEqual(['"']);
-    expect(hallazgosDe(comillas, 'Se llama "pila".')[0]?.gravedad).toBe('error');
+    expect(
+      hallazgosDe(comillas, 'Se llama "pila".').map(({ gravedad, mensaje }) => [gravedad, mensaje]),
+    ).toEqual([
+      ['error', '«"pila"»: comillas rectas. En el libro van las españolas («») y, dentro, las inglesas.'],
+    ]);
   });
 
   it('señala las comillas inglesas cuando van por fuera', () => {
     expect(fragmentosDe(comillas, 'Se llama “pila” porque se apila.')).toEqual(['“pila”']);
     expect(fragmentosDe(comillas, 'Se llama ‘pila’ porque se apila.')).toEqual(['‘pila’']);
+    expect(hallazgosDe(comillas, 'Se llama “pila”.').map(({ mensaje }) => mensaje)).toEqual([
+      '«“pila”»: por fuera van las comillas españolas («»), no las inglesas.',
+    ]);
   });
 
   it('deja las españolas, las inglesas dentro de ellas, los apóstrofos y el código', () => {
@@ -128,6 +138,10 @@ describe('negrita en exceso', () => {
     expect(fragmentosDe(negritaEnExceso, '**Nunca liberes dos veces el mismo puntero.** Falla.')).toEqual([
       'Nunca liberes dos veces el mismo puntero.',
     ]);
+    // Con cinco palabras ya es una frase; con cuatro todavía puede ser un término.
+    expect(
+      hallazgosDe(negritaEnExceso, '**Libera cada trozo una vez**.').map(({ mensaje }) => mensaje),
+    ).toEqual(['Una frase entera en negrita: la negrita es para el término que se define.']);
   });
 
   it('deja las negritas de las tablas y de los rótulos, que hacen de cabecera', () => {
@@ -161,6 +175,31 @@ describe('títulos en mayúsculas', () => {
     expect(hallazgosDe(tituloEnMayusculas, titulo(2, 'Gestión De Memoria'))).toHaveLength(1);
     expect(hallazgosDe(tituloEnMayusculas, tituloSinNivel('¿Qué Es Un Puntero?'))).toHaveLength(1);
     expect(hallazgosDe(tituloEnMayusculas, titulo(3, 'Unix Y Linux'))[0]?.gravedad).toBe('error');
+  });
+
+  it('dice qué titular es, sin los blancos de los lados', () => {
+    expect(
+      hallazgosDe(tituloEnMayusculas, titulo(2, '  Gestión De Memoria  ')).map(({ fragmento, mensaje }) => [
+        fragmento,
+        mensaje,
+      ]),
+    ).toEqual([
+      ['Gestión De Memoria', '«Gestión De Memoria» lleva mayúscula en cada palabra, como en inglés.'],
+    ]);
+  });
+
+  it('cuenta tres de cada cuatro palabras, sin las siglas ni las que llevan cifras', () => {
+    expect(
+      fragmentosDe(tituloEnMayusculas, titulo(2, 'Cómo Funciona la Memoria Virtual moderna')),
+    ).toHaveLength(1);
+    expect(
+      fragmentosDe(
+        tituloEnMayusculas,
+        titulo(2, 'Cómo funciona la Memoria Virtual moderna'),
+        titulo(2, 'Cómo hablan PCI, USB y SATA'),
+        titulo(2, 'El Zen4 frente al Zen5 y al Zen6'),
+      ),
+    ).toEqual([]);
   });
 
   it('deja los nombres propios, las siglas y lo que sigue a dos puntos', () => {
@@ -206,6 +245,22 @@ describe('títulos de plantilla', () => {
     expect(hallazgosDe(tituloDePlantilla, titulo(2, 'Resumen'))[0]?.gravedad).toBe('error');
   });
 
+  it('conoce los títulos hechos, con la puntuación y los blancos que lleven', () => {
+    const hechos =
+      'introducción|conclusión|conclusiones|conclusiones finales|resumen|en resumen|recapitulación|a modo de resumen|a modo de conclusión|para terminar|ventajas e inconvenientes|ventajas y desventajas|ventajas y limitaciones|pros y contras|retos y perspectivas|retos y oportunidades|desafíos y oportunidades|desafíos y perspectivas|perspectivas de futuro|el futuro|mirando al futuro|mirando hacia el futuro|reflexiones finales|consideraciones finales|notas finales|palabras finales|conceptos clave|puntos clave|ideas clave|lecciones aprendidas|lo que hemos aprendido';
+    for (const hecho of hechos.split('|')) {
+      expect(fragmentosDe(tituloDePlantilla, titulo(2, hecho)), hecho).toEqual([hecho]);
+    }
+    expect(
+      hallazgosDe(tituloDePlantilla, titulo(2, ' En  resumen... ')).map(({ fragmento, mensaje }) => [
+        fragmento,
+        mensaje,
+      ]),
+    ).toEqual([
+      ['En  resumen...', '«En resumen...» valdría para cualquier capítulo: di qué se aprende aquí.'],
+    ]);
+  });
+
   it('deja los títulos que dicen algo aunque empiecen igual', () => {
     expect(
       hallazgosDe(
@@ -214,6 +269,7 @@ describe('títulos de plantilla', () => {
         titulo(2, 'Introducción de datos por teclado'),
         titulo(2, 'Qué ventajas tiene el montón'),
         titulo(2, 'La clave de un diccionario'),
+        titulo(2, 'Cuándo conviene ir más allá de la pila'),
         parrafo('Introducción'),
       ),
     ).toEqual([]);
@@ -232,6 +288,30 @@ describe('listas con título en negrita', () => {
       ['Externo:', 'aviso'],
     ]);
     expect(hallazgos[0]?.mensaje).toBe('3 puntos de esta lista empiezan con un título en negrita.');
+  });
+
+  it('con dos puntos así ya avisa, también si los dos puntos van dentro de la negrita', () => {
+    expect(
+      fragmentosDe(
+        listaConTitulos,
+        elemento('**Interno:** solo en este archivo.'),
+        elemento('**Externo:** desde cualquiera.'),
+      ),
+    ).toEqual(['Interno:']);
+  });
+
+  it('deja la negrita que no está al principio y la que lleva los dos puntos en medio', () => {
+    expect(
+      hallazgosDe(
+        listaConTitulos,
+        elemento('El enlace **externo**: visible.'),
+        elemento('El enlace **interno**: oculto.'),
+        elemento('**Externo: el de fuera** llega a todos.', 2),
+        elemento('**Interno: el de dentro** no sale.', 2),
+        parrafo('**Externo**: visible.'),
+        parrafo('**Interno**: oculto.'),
+      ),
+    ).toEqual([]);
   });
 
   it('deja las listas sin dos puntos, las de código y un único punto', () => {
@@ -344,6 +424,18 @@ describe('punto y coma', () => {
     ).toEqual(['Otro punto y coma: el anterior está 6 palabras más arriba.']);
   });
 
+  it('la página son trescientas palabras justas, esté donde esté en el texto', () => {
+    expect(hallazgosDe(puntoYComa, `Uno; ${relleno(299)}; dos.`)).toHaveLength(1);
+    expect(hallazgosDe(puntoYComa, `Uno; ${relleno(300)}; dos.`)).toEqual([]);
+    expect(hallazgosDe(puntoYComa, relleno(400), 'Uno; dos; tres.')).toHaveLength(1);
+  });
+
+  it('solo es una enumeración si las comas y los puntos y coma están en la misma frase', () => {
+    expect(hallazgosDe(puntoYComa, 'Con comas, sí. Uno; dos; tres.')).toHaveLength(1);
+    // El primero de la segunda frase está cerca del de la primera, y ese sí cuenta.
+    expect(hallazgosDe(puntoYComa, 'Uno; dos. Tres, cuatro; cinco, seis; siete.')).toHaveLength(1);
+  });
+
   it('dice la distancia como se diría', () => {
     expect(hallazgosDe(puntoYComa, 'Uno;; dos.').map(({ mensaje }) => mensaje)).toEqual([
       'Otro punto y coma pegado al anterior, sin ninguna palabra en medio.',
@@ -355,7 +447,12 @@ describe('líneas de separación', () => {
   it('señala la línea entera', () => {
     const [hallazgo, ...resto] = hallazgosDe(lineaDeSeparacion, 'Uno.', separador(), 'Dos.');
     expect(resto).toEqual([]);
-    expect([hallazgo?.inicio, hallazgo?.fin, hallazgo?.gravedad]).toEqual([6, 6, 'error']);
+    expect([hallazgo?.inicio, hallazgo?.fin, hallazgo?.gravedad, hallazgo?.mensaje]).toEqual([
+      6,
+      6,
+      'error',
+      'Una línea de separación: si empieza otra cosa, ponle un titular.',
+    ]);
   });
 });
 

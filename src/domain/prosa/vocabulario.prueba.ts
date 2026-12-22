@@ -72,6 +72,31 @@ describe('palabras de máquina', () => {
     ]);
   });
 
+  it('conoce las formas irregulares de «poner de relieve»', () => {
+    for (const forma of 'pone ponen puso pusieron pondrá pondrán pondría pondrían ponga pongan puesto puesta pusiera'.split(
+      ' ',
+    )) {
+      expect(contadas(`Lo ${forma} de relieve.`)).toEqual([`${forma} de relieve`]);
+    }
+  });
+
+  it('las da en el orden en que se leen y con los blancos simplificados', () => {
+    expect(contadas('Es crucial. Además, pone de\n  relieve algo esencial.')).toEqual([
+      'crucial',
+      'Además',
+      'pone de relieve',
+      'esencial',
+    ]);
+  });
+
+  it('un uso técnico no esconde los demás de la frase', () => {
+    expect(contadas('Es crucial la clave pública, y robusta.')).toEqual(['crucial', 'robusta']);
+    expect(contadas('Evidencia un fallo. Sin evidencia no vale, ni con más potencia.')).toEqual([
+      'Evidencia',
+      'potencia',
+    ]);
+  });
+
   it('reconoce los nombres', () => {
     expect(
       contadas(

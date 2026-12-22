@@ -112,17 +112,41 @@ describe('dos puntos', () => {
     expect(fragmentosDe(dosPuntos, conDosPuntos(4), elemento('Otro dato: este.'))).toEqual([':']);
   });
 
-  it('no cuenta los dos puntos que cierran un bloque, los de una hora, los de una etiqueta en negrita ni los del código', () => {
+  it('el límite es nueve por cada mil palabras, ni uno más', () => {
+    // Nueve frases de cuatro palabras y 964 de relleno: nueve en mil palabras justas.
+    expect(fragmentosDe(dosPuntos, conDosPuntos(9), relleno(964))).toEqual([]);
+    expect(fragmentosDe(dosPuntos, conDosPuntos(9), relleno(963))).toEqual([':']);
+  });
+
+  it('un conector vale aunque se parta entre dos líneas', () => {
+    expect(fragmentosDe(dosPuntos, conDosPuntos(5), 'Así\n  que sí, por\n  eso va, porque sí.')).toHaveLength(
+      1,
+    );
     expect(
       fragmentosDe(
         dosPuntos,
-        'El programa queda así:',
-        'Mira esto:',
-        'Empieza a las 10:30 y acaba a las 11:45.',
-        '**Externo:** se ve desde fuera.',
-        elemento('**Interno:** solo dentro.'),
-        'El mapa `a: 1, b: 2, c: 3` tiene tres claves.',
+        conDosPuntos(5),
+        'Así\n  que sí, por\n  eso va, porque sí, porque no y porque va.',
       ),
     ).toEqual([]);
+  });
+
+  /** Cada texto trae cinco veces el mismo uso, que bastarían para avisar si contara. */
+  it.each([
+    ['cierra un párrafo', Array.from({ length: 5 }, () => 'El programa queda así: ')],
+    ['es de una hora', ['Sale a las 10:30, 11:45, 12:15, 13:20 y 14:05 cada día.']],
+    ['sigue a una etiqueta en negrita', Array.from({ length: 5 }, () => '**Externo**: se ve desde fuera.')],
+    ['va dentro de la negrita', Array.from({ length: 5 }, () => '**Interno:** solo dentro.')],
+    ['es de un programa', ['El mapa `a: 1, b: 2, c: 3, d: 4, e: 5` tiene cinco claves.']],
+  ])('no cuenta el que %s', (_, textos) => {
+    expect(fragmentosDe(dosPuntos, ...textos)).toEqual([]);
+  });
+
+  it('una negrita en el párrafo no esconde los demás dos puntos, ni una cifra a un solo lado', () => {
+    expect(fragmentosDe(dosPuntos, `La **pila** va aquí. ${conDosPuntos(5)}`)).toEqual([':']);
+    expect(fragmentosDe(dosPuntos, `${conDosPuntos(5)} Al final va la **pila** entera.`)).toEqual([':']);
+    expect(fragmentosDe(dosPuntos, Array<string>(5).fill('Salen 3: uno, dos y tres.').join(' '))).toEqual([
+      ':',
+    ]);
   });
 });

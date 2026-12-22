@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dato } from './_pruebas/documentos.ts';
+import { dato, rotulo, titulo } from './_pruebas/documentos.ts';
 import { fragmentosDe, hallazgosDe } from './_pruebas/revision.ts';
 import { antitesisDeAdorno, gerundioComoAdjetivo, muletillaDeEnfasis } from './figuras.ts';
 import type { Regla } from './regla.ts';
@@ -96,6 +96,13 @@ describe('gerundio como adjetivo o como nombre', () => {
     );
   });
 
+  it('dice qué ha visto, y no mira los títulos', () => {
+    expect(
+      hallazgosDe(gerundioComoAdjetivo, 'La fuga es nadie diciéndolo.').map(({ mensaje }) => mensaje),
+    ).toEqual(['«es nadie diciéndolo» usa el gerundio como adjetivo o como nombre.']);
+    expect(fragmentosDe(gerundioComoAdjetivo, titulo(2, 'La fuga es nadie diciéndolo'))).toEqual([]);
+  });
+
   it('en una frase avisa de todos', () => {
     expect(
       fragmentosDe(gerundioComoAdjetivo, 'Uno es el núcleo esperando y otro es el disco girando.'),
@@ -129,6 +136,33 @@ describe('muletillas de énfasis', () => {
   it('no suma las de los campos de un archivo de datos, que no se leen seguidos', () => {
     const campo = dato('Lo usa esa función y nada más.');
     expect(fragmentosDe(muletillaDeEnfasis, campo, campo, campo)).toEqual([]);
+  });
+
+  it('conoce todas las hechuras, y con tres ya avisa', () => {
+    for (const muletilla of [
+      'y nada más',
+      'y a ningún otro',
+      'y a ninguna otra',
+      'y a nadie más',
+      'ni un solo',
+      'ni una sola',
+      'sin un solo',
+      'sin una sola',
+      'cualquier hilo de cualquier',
+      'cualquier hilo nuevo de cualquier',
+    ]) {
+      const texto = `Uno ${muletilla} dos.`;
+      expect(fragmentosDe(muletillaDeEnfasis, texto, texto, texto), muletilla).toEqual([
+        muletilla,
+        muletilla,
+        muletilla,
+      ]);
+    }
+  });
+
+  it('no suma las de los títulos ni las de los rótulos', () => {
+    const texto = 'Vale en ese trozo y nada más.';
+    expect(fragmentosDe(muletillaDeEnfasis, texto, texto, titulo(2, texto), rotulo(texto))).toEqual([]);
   });
 
   it('no confunde los usos que no enfatizan', () => {

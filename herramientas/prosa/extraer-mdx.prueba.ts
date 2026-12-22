@@ -37,6 +37,36 @@ describe('párrafos y titulares', () => {
     comprobarPosiciones(fuente, leido);
   });
 
+  it('sabe qué párrafos presentan algo que no es un párrafo: un programa, una cita, una lista o un componente', () => {
+    const fuente = [
+      'Lo compila con',
+      '```sh\ngcc a.c\n```',
+      'Y lo cita así,',
+      '{/* la cita es de 1978 */}',
+      '> Una cita.',
+      'Un párrafo normal.',
+      'Otro párrafo normal.',
+      'Los pasos son',
+      '- uno\n- dos',
+      'Y el componente',
+      '<Codigo ejemplo="a/b" archivo="c.c" />',
+      'El último.',
+    ].join('\n\n');
+    expect(
+      mdx(fuente)
+        .bloques.filter((bloque) => bloque.clase === 'parrafo')
+        .map((bloque) => [textoDe(bloque), bloque.presenta === true]),
+    ).toEqual([
+      ['Lo compila con', true],
+      ['Y lo cita así,', true],
+      ['Un párrafo normal.', false],
+      ['Otro párrafo normal.', false],
+      ['Los pasos son', true],
+      ['Y el componente', true],
+      ['El último.', false],
+    ]);
+  });
+
   it('marca la negrita, la cursiva, el código y las fórmulas', () => {
     const [parrafo] = mdx('Con **fuerte *y* más**, `x = 1` y $a^2$.').bloques;
     expect(
@@ -123,17 +153,29 @@ describe('componentes', () => {
       'titulo | Ojo aquí',
       'parrafo | Dentro de la nota.',
       'parrafo | Usa la TLB y pila.',
-      'parrafo | una memoria diminuta',
+      'dato | una memoria diminuta',
     ]);
     comprobarPosiciones(fuente, leido);
     expect(leido.bloques[3]?.piezas.map(({ clase }) => clase)).toEqual(['texto', 'codigo']);
   });
 
-  it('las opciones de una predicción son rótulos y su pregunta un párrafo', () => {
+  it('sabe qué palabras abren su ficha, con la negrita y la cursiva que lleven', () => {
+    const { bloques } = mdx(
+      'Un <T id="a">**marco** nuevo</T>, una <Define id="b">pila</Define> y <Epi>otro</Epi>.',
+    );
+    const enlazadas = bloques.flatMap(({ piezas }) => piezas).filter(({ enlazada }) => enlazada === true);
+    expect(enlazadas.map(({ texto, negrita }) => [texto, negrita])).toEqual([
+      ['marco', true],
+      [' nuevo', undefined],
+      ['pila', undefined],
+    ]);
+  });
+
+  it('las opciones de una predicción son rótulos y su pregunta un dato suelto', () => {
     const fuente =
       '<Predice id="p" pregunta="¿Qué imprime `main`?">\n  <Opcion>Nada</Opcion>\n  <Opcion correcta salida={\'x\'}>Un cero</Opcion>\n  <Respuesta>Imprime un cero.</Respuesta>\n</Predice>';
     expect(resumen(mdx(fuente))).toEqual([
-      'parrafo | ¿Qué imprime main?',
+      'dato | ¿Qué imprime main?',
       'rotulo | Nada',
       'rotulo | Un cero',
       'parrafo | Imprime un cero.',

@@ -1,0 +1,20 @@
+{
+  "id": "del-archivo-al-proceso/cabecera",
+  "titulo": "Los primeros 64 bytes de un ejecutable",
+  "archivos": ["nada.c"],
+  "pasos": [
+    {
+      "id": "bytes",
+      "titulo": "Los 64 bytes, en hexadecimal",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 nada.c -o nada && xxd -g 1 -l 64 nada",
+      "espera": { "clase": "exito", "salida": { "contiene": "7f 45 4c 46" } }
+    },
+    {
+      "id": "leida",
+      "titulo": "Lo mismo, leído por readelf",
+      "orden": "readelf -hW nada",
+      "espera": { "clase": "exito", "salida": { "contiene": "ELF Header:" } }
+    }
+  ],
+  "determinista": true
+}

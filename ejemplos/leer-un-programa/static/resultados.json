@@ -1,0 +1,41 @@
+{
+  "id": "leer-un-programa/static",
+  "huella": "1416385a4cc7c84080ceb847fa790158cab56e36d93f13900f70e44a37922bb3",
+  "huellas": {
+    "manifiesto": "5b58cf8472e5b621aaa6da5f4de377ab977c153d72f526d0fa1637ced9842e6c",
+    "archivos": [
+      {
+        "nombre": "sin-static.c",
+        "huella": "64a527a6434c87b5ae1d968c742fec53ace1f0ac1ac1de9eeeadf205c9e8d9d2"
+      },
+      {
+        "nombre": "con-static.c",
+        "huella": "037f97f3d0a83440db38aabf9121e61fea04ce84b207ccd06f6298b4c1bf2486"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T04:07:43.659Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin-static",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 sin-static.c -o sin-static && ./sin-static",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 1 1\n",
+      "errores": ""
+    },
+    {
+      "id": "con-static",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 con-static.c -o con-static && ./con-static",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 2 3\n",
+      "errores": ""
+    }
+  ]
+}

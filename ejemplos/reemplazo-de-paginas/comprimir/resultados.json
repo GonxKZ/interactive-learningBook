@@ -1,0 +1,29 @@
+{
+  "id": "reemplazo-de-paginas/comprimir",
+  "huella": "fc123393601e04319854e7bdd1eb159811e7bc29490e3c1ab809c713ee2f1eaa",
+  "huellas": {
+    "manifiesto": "fe3ccbd18549363632f9d7d8ffe1e1dc8b262b41d71a8e71f4ff08502959b932",
+    "archivos": [
+      {
+        "nombre": "comprimir.sh",
+        "huella": "25e19bc16f0d1240425a04e07079a030c85087d9f323572873ecfa4817af8e5f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:38:16.321Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "bash comprimir.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ceros                22 bytes\ncódigo de máquina 1876 bytes\nazar               4109 bytes\n",
+      "errores": ""
+    }
+  ]
+}

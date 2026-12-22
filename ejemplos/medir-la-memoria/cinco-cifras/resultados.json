@@ -1,0 +1,56 @@
+{
+  "id": "medir-la-memoria/cinco-cifras",
+  "huella": "2ca4f864c549576e335cc8c22b50d8d5db7da42ab502678f396d4f467f959572",
+  "huellas": {
+    "manifiesto": "c5ddecf8cc3c83e26d7290225aae3c9d2094ed3cdfcd659277414deb6aaf409b",
+    "archivos": [
+      {
+        "nombre": "cifras.c",
+        "huella": "8c8aeecb4d00a1c2595347c5d59ef0c9667a64506ff3132e30b8344a992c262b"
+      },
+      {
+        "nombre": "grupo.sh",
+        "huella": "103b7bacf2d7be2c80217cc2c498abb1efa8d3028cf3f46409b5387455edf46b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T07:16:16.947Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 48.26
+  },
+  "pasos": [
+    {
+      "id": "preparar",
+      "orden": "stat -f -c %T . && head -c 100M /dev/urandom > datos && sync datos && dd of=datos oflag=nocache conv=notrunc count=0 status=none && fincore -n datos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ext2/ext3\n   0B 0  100M datos\n",
+      "errores": ""
+    },
+    {
+      "id": "compilar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra cifras.c -o cifras",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar",
+      "orden": "CUENTA=$(sh grupo.sh)/memory.current ./cifras",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   VSZ   RSS   PSS   USS COMMAND\n1052236 53968 52326 52324 cifras\ngrupo: 163364\n",
+      "errores": ""
+    }
+  ]
+}

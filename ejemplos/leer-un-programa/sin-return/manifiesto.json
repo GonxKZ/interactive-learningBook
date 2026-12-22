@@ -1,0 +1,14 @@
+{
+  "id": "leer-un-programa/sin-return",
+  "titulo": "main sin return",
+  "archivos": ["sin-return.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar, ejecutar y preguntar con qué número terminó",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 sin-return.c -o sin-return && ./sin-return; echo $?",
+      "espera": { "clase": "exito", "salida": { "patron": "^0$" } }
+    }
+  ],
+  "determinista": true
+}

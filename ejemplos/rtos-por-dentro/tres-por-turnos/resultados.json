@@ -1,0 +1,33 @@
+{
+  "id": "rtos-por-dentro/tres-por-turnos",
+  "huella": "920758a599b438a8fc64e030e5ee443f35aa93cca2688dae76700516ec28f783",
+  "huellas": {
+    "manifiesto": "d6d2863f09be6f12e6bc7ad91351b91f203faff49b17e4b4d767d2022de8a00e",
+    "archivos": [
+      {
+        "nombre": "turnos.c",
+        "huella": "3c217003c2991b91b186e1949225bbad85e5f8279e119b50bc39540b7d61c624"
+      },
+      {
+        "nombre": "cambiar.s",
+        "huella": "8fdc4a8445242b75b49faa4a92749ec4dbe71aa47e3b4e40e2433e0b6b8f18c5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:02:59.786Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 turnos.c cambiar.s -o turnos && ./turnos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tarea 0, quedan 3\ntarea 1, quedan 2\ntarea 2, quedan 1\ntarea 0, quedan 2\ntarea 1, quedan 1\ntarea 0, quedan 1\ntodas han terminado\n",
+      "errores": ""
+    }
+  ]
+}

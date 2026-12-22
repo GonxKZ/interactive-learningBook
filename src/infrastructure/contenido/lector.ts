@@ -29,20 +29,34 @@ export interface Titular {
   readonly linea: number;
 }
 
+/** Un `<Desarrolla tema>` y las palabras de prosa que lo siguen hasta el siguiente apartado. */
+export interface Desarrollo {
+  readonly tema: string;
+  readonly palabras: number;
+  readonly linea: number;
+}
+
 export interface CapituloLeido {
+  /** Falso si el MDX no se puede leer. Entonces lo demás va vacío, salvo el defecto que lo explica. */
+  readonly legible: boolean;
   readonly titulares: readonly Titular[];
   /** Los `##` y `###` que no están dentro de nada, en orden de lectura. */
   readonly secciones: readonly Seccion[];
   readonly apariciones: readonly Aparicion[];
+  /** Cada tema que el texto reclama, en orden. Solo los que tienen el tema escrito tal cual. */
+  readonly desarrollos: readonly Desarrollo[];
   readonly defectos: readonly DefectoDeTexto[];
 }
+
+/** Una palabra: letras o cifras, con guiones o apóstrofos dentro. */
+const PALABRA = /[\p{L}\p{N}]+(?:[-'’][\p{L}\p{N}]+)*/gu;
 
 type Programa = NonNullable<
   NonNullable<Extract<AtributoJsx, { type: 'mdxJsxExpressionAttribute' }>['data']>['estree']
 >;
 type Expresion = Extract<Programa['body'][number], { type: 'ExpressionStatement' }>['expression'];
 
-/** Valor de una expresión que no necesita ejecutar nada: un literal, una lista de textos, un negativo. */
+/** Valor de una expresión que no necesita ejecutar nada: un literal, un negativo o una lista de ellos. */
 function literal(expresion: Expresion): ValorDeAtributo {
   if (expresion.type === 'Literal') {
     const { value } = expresion;
@@ -58,10 +72,10 @@ function literal(expresion: Expresion): ValorDeAtributo {
     return typeof valor === 'number' ? -valor : null;
   }
   if (expresion.type === 'ArrayExpression') {
-    const textos = expresion.elements.map((elemento) =>
+    const valores = expresion.elements.map((elemento) =>
       elemento !== null && elemento.type !== 'SpreadElement' ? literal(elemento) : null,
     );
-    return textos.every((texto) => typeof texto === 'string') ? textos : null;
+    return valores.every((valor) => typeof valor === 'string' || typeof valor === 'number') ? valores : null;
   }
   return null;
 }
@@ -172,9 +186,11 @@ export function leerCapitulo(id: IdCapitulo, fuente: string): CapituloLeido {
     const motivo = error instanceof Error ? error.message : String(error);
     const linea = lineaDelError(error, motivo);
     return {
+      legible: false,
       titulares: [],
       secciones: [],
       apariciones: [],
+      desarrollos: [],
       defectos: [
         { linea, que: `El MDX no se puede leer: ${motivo}`, arreglo: 'Corrige la sintaxis en esa línea' },
       ],
@@ -187,13 +203,23 @@ export function leerCapitulo(id: IdCapitulo, fuente: string): CapituloLeido {
   const apariciones: AparicionPendiente[] = [];
   const defectos: DefectoDeTexto[] = [];
   let apartado: number | null = null;
+  const desarrollos: Desarrollo[] = [];
+  /** Los temas reclamados en el apartado en curso, que van sumando palabras hasta que se cierra. */
+  let abiertos: { tema: string; palabras: number; linea: number }[] = [];
+  const cerrarDesarrollos = (): void => {
+    desarrollos.push(...abiertos);
+    abiertos = [];
+  };
 
   const visitarTitular = (nodo: TitularMd, lugar: Lugar): void => {
     const texto = textoVisible(nodo.children);
     const linea = lineaDe(nodo);
     const abreApartado = lugar.en === 'raiz' && (nodo.depth === 2 || nodo.depth === 3);
     pendientes.push({ titular: nodo, preparado: prepararTitular(nodo, notas), texto, linea, abreApartado });
-    if (abreApartado) apartado = pendientes.length - 1;
+    if (abreApartado) {
+      apartado = pendientes.length - 1;
+      cerrarDesarrollos();
+    }
     if (nodo.depth === 1) {
       defectos.push({
         linea,
@@ -231,18 +257,20 @@ export function leerCapitulo(id: IdCapitulo, fuente: string): CapituloLeido {
     }
   };
 
-  const visitar = (nodo: Nodo, lugar: Lugar, dentro: readonly string[]): void => {
+  /** `contando` es falso dentro de un titular: sus palabras no son prosa de ningún tema. */
+  const visitar = (nodo: Nodo, lugar: Lugar, dentro: readonly string[], contando = true): void => {
     if (nodo.type === 'heading') visitarTitular(nodo, lugar);
+    if (contando && (nodo.type === 'text' || nodo.type === 'inlineCode')) {
+      const cuantas = nodo.value.match(PALABRA)?.length ?? 0;
+      for (const abierto of abiertos) abierto.palabras += cuantas;
+    }
     if ((nodo.type === 'mdxJsxFlowElement' || nodo.type === 'mdxJsxTextElement') && nodo.name !== null) {
       const { name: nombre } = nodo;
       const linea = lineaDe(nodo);
-      apariciones.push({
-        componente: nombre,
-        atributos: atributosDe(nodo.attributes),
-        titular: apartado,
-        linea,
-        dentro,
-      });
+      const atributos = atributosDe(nodo.attributes);
+      apariciones.push({ componente: nombre, atributos, titular: apartado, linea, dentro });
+      const { tema } = atributos;
+      if (nombre === 'Desarrolla' && typeof tema === 'string') abiertos.push({ tema, palabras: 0, linea });
       if (/^h[1-6]$/u.test(nombre)) {
         defectos.push({
           linea,
@@ -250,16 +278,19 @@ export function leerCapitulo(id: IdCapitulo, fuente: string): CapituloLeido {
           arreglo: 'Escríbelo con ##',
         });
       }
-      for (const hijo of nodo.children) visitar(hijo, { en: 'componente', nombre }, [...dentro, nombre]);
+      for (const hijo of nodo.children) {
+        visitar(hijo, { en: 'componente', nombre }, [...dentro, nombre], contando);
+      }
       return;
     }
     if (nodo.type === 'linkReference' && esNotaAlPie(nodo)) notas.numero(nodo.identifier);
     if (!('children' in nodo)) return;
     const interior: Lugar =
       nodo.type === 'blockquote' ? { en: 'cita' } : nodo.type === 'list' ? { en: 'lista' } : lugar;
-    for (const hijo of nodo.children) visitar(hijo, interior, dentro);
+    for (const hijo of nodo.children) visitar(hijo, interior, dentro, contando && nodo.type !== 'heading');
   };
   for (const nodo of arbol.children) visitar(nodo, { en: 'raiz' }, []);
+  cerrarDesarrollos();
 
   const ids = identificadores(pendientes.map((pendiente) => pendiente.preparado));
   const titulares = pendientes.map(({ titular, texto, linea }, indice): Titular => ({
@@ -281,6 +312,7 @@ export function leerCapitulo(id: IdCapitulo, fuente: string): CapituloLeido {
   const seccionDe = (indice: number | null): IdSeccion | null =>
     indice === null ? null : `${id}#${titulares[indice]?.id ?? ''}`;
   return {
+    legible: true,
     titulares,
     secciones: pendientes.flatMap(({ titular, texto, abreApartado }, indice): Seccion[] =>
       abreApartado && (titular.depth === 2 || titular.depth === 3)
@@ -288,6 +320,7 @@ export function leerCapitulo(id: IdCapitulo, fuente: string): CapituloLeido {
         : [],
     ),
     apariciones: apariciones.map(({ titular, ...resto }) => ({ ...resto, seccion: seccionDe(titular) })),
+    desarrollos,
     defectos,
   };
 }

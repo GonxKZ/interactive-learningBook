@@ -122,6 +122,8 @@ Cada ejecución empieza en una copia nueva de los archivos declarados, montada e
 
 `pnpm ejemplos` ejecuta cada ejemplo dos veces, cada una en su copia. Lo que espera cada paso se tiene que cumplir las dos veces; si se cumple solo una, el paso falla con «solo a veces». Si el manifiesto dice `"determinista": true`, las dos ejecuciones tienen que escribir lo mismo y, si no, te dice la primera línea que cambia. Si dice `false`, se guarda la primera. Para enseñar que cada vez sale una cosa distinta, ejecuta el programa varias veces dentro del mismo paso, como en `for i in 1 2 3; do ./carrera; done`: lo guardado tendrá las tres salidas.
 
+Con `"determinista": false` se guarda también, en `estado`, cómo estaba la máquina: el perfil de energía, la frecuencia más alta que alcanzó un núcleo mientras se ejecutaba, la que tenía permitida, si podía subir de vueltas (`turbo`) y la carga del minuto anterior. Con el perfil de ahorro, un portátil puede tardar casi el triple en hacer lo mismo. `pnpm evidencia:comprobar` avisa de los resultados que se tomaron así, sin darlos por malos: lo que escribe el programa sigue valiendo, y solo hay que repetirlos si enseñan tiempos.
+
 Antes de compararlas y de guardarlas, se quita lo que solo habla de la máquina:
 
 | Lo que escribe el programa | Lo que se guarda |

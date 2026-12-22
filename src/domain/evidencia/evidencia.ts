@@ -138,8 +138,29 @@ export interface ResultadoDeEjemplo {
   readonly huellas?: HuellasDeFuentes;
   readonly ejecutado: string;
   readonly herramientas: Readonly<Record<string, string>>;
+  /** Solo si el resultado puede cambiar de una vez a otra: es lo que hace falta para saber si una medida vale. */
+  readonly estado?: EstadoDeLaMaquina;
   readonly pasos: readonly ResultadoDePaso[];
 }
+
+/** Cómo estaba la máquina al ejecutar un ejemplo. Lo que Linux no cuenta en una máquina es `null`. */
+export interface EstadoDeLaMaquina {
+  /** El perfil de energía, con el nombre que le da Linux: «performance», «balanced», «low-power». */
+  readonly perfil: string | null;
+  /** La frecuencia más alta que alcanzó algún núcleo mientras se ejecutaba. */
+  readonly megahercios: number | null;
+  /** La que tiene permitida como mucho. */
+  readonly megaherciosPermitidos: number | null;
+  readonly turbo: boolean | null;
+  /** Cuántos programas querían un núcleo, de media, en el minuto anterior. */
+  readonly carga: number | null;
+}
+
+/** Los perfiles en los que el procesador va más lento de lo que puede. */
+const PERFILES_DE_AHORRO: ReadonlySet<string> = new Set(['low-power', 'quiet', 'cool']);
+
+export const enAhorro = ({ perfil }: EstadoDeLaMaquina): boolean =>
+  perfil !== null && PERFILES_DE_AHORRO.has(perfil);
 
 /** Lo que, pegado delante o detrás, convierte una palabra o un número en otro. */
 const SIGUE_ANTES = { palabra: /[\p{L}\p{N}_]$/u, numero: /(?:[\p{L}\p{N}_-]|\p{N}[.,])$/u };

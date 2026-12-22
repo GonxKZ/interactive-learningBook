@@ -147,6 +147,15 @@ export const esquemaDeResultado = z.strictObject({
   huellas: z.exactOptional(huellas),
   ejecutado: z.iso.datetime(),
   herramientas: z.record(z.string(), z.string()),
+  estado: z.exactOptional(
+    z.strictObject({
+      perfil: z.string().nullable(),
+      megahercios: z.int().nullable(),
+      megaherciosPermitidos: z.int().nullable(),
+      turbo: z.boolean().nullable(),
+      carga: z.number().nullable(),
+    }),
+  ),
   pasos: z.array(
     z.strictObject({
       id: algo,

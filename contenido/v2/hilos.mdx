@@ -166,7 +166,7 @@ Los hilos comparten la memoria y cada uno necesita su pila, así que las pilas t
 
 <Salida ejemplo="hilos/pilas" paso="ejecutar" />
 
-8 392 704 son 8 MiB y 4096 bytes. Con `strace` se ve de dónde salen. Estas son las tres llamadas que hace `pthread_create` para el primero:
+8 392 704 son 8 MiB y 4096 bytes. Con `strace` se ve de dónde salen. Estas son las tres llamadas que hace `pthread_create` para el primero:
 
 <Salida ejemplo="hilos/pilas" paso="traza" />
 
@@ -580,7 +580,7 @@ Un error fácil de cometer es cambiar el orden y avisar antes de cambiar `turno`
 
 <Ejercicio id="cien-mil-conexiones" titulo="Cien mil conexiones" tipo="diseno">
 
-Vas a escribir un servidor de mensajes. Tendrá 100 000 clientes conectados a la vez, casi todos callados casi todo el tiempo. De cada cliente hay que guardar unos pocos cientos de bytes. La máquina tiene 16 procesadores y 64 GiB de memoria.
+Vas a escribir un servidor de mensajes. Tendrá 100 000 clientes conectados a la vez, casi todos callados casi todo el tiempo. De cada cliente hay que guardar unos pocos cientos de bytes. La máquina tiene 16 procesadores y 64 GiB de memoria.
 
 Compara un hilo del sistema por conexión con un reparto M:N de cien mil hilos ligeros sobre dieciséis del sistema. Di qué mirarías para decidir, con números, y qué pasa en cada diseño cuando un cliente manda un mensaje y para contestarle hay que leer un archivo del disco.
 

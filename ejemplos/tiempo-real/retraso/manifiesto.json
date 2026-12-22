@@ -1,0 +1,21 @@
+{
+  "id": "tiempo-real/retraso",
+  "titulo": "Pedir a Linux que te despierte cada milisegundo",
+  "archivos": [
+    "retraso.c"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Diez mil despertares",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 retraso.c -o retraso && ./retraso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el peor de 10000"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

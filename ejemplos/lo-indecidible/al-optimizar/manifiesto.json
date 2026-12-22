@@ -1,0 +1,21 @@
+{
+  "id": "lo-indecidible/al-optimizar",
+  "titulo": "Un fallo que desaparece al optimizar",
+  "archivos": [
+    "abrigo.c"
+  ],
+  "pasos": [
+    {
+      "id": "los-dos",
+      "titulo": "El mismo fallo con MemorySanitizer, sin optimizar y con -O1",
+      "orden": "for n in 0 1; do echo \"con -O$n:\"; clang -std=c23 -O$n -fsanitize=memory abrigo.c -o abrigo; ./abrigo 2>&1 | grep -E 'WARNING|abrigo\\(' | sed 's/^==[0-9]*==//'; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con -O1:\nabrigo(17) = 2"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

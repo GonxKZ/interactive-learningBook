@@ -1,0 +1,45 @@
+{
+  "id": "planificacion/tiempo-real",
+  "huella": "cd4c63d09b5bbf67a13c0dd598bb981710d54772e9f976de4611ad157f90705a",
+  "huellas": {
+    "manifiesto": "852fbce338b3ca9600552970b455bfab756548ff556661782c2b450298aaf169",
+    "archivos": [
+      {
+        "nombre": "pide.c",
+        "huella": "b8ea4d70d067e171a8599c99111bd6b4501011233587a06bd5c63647641df7e1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T06:25:01.925Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cuales",
+      "orden": "chrt -m",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "SCHED_OTHER min/max priority\t: 0/0\nSCHED_FIFO min/max priority\t: 1/99\nSCHED_RR min/max priority\t: 1/99\nSCHED_BATCH min/max priority\t: 0/0\nSCHED_IDLE min/max priority\t: 0/0\nSCHED_DEADLINE min/max priority\t: 0/0\n",
+      "errores": ""
+    },
+    {
+      "id": "pedirla",
+      "orden": "gcc -std=gnu23 -Wall -Wextra pide.c -o pide && ./pide",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "SCHED_FIFO: Operation not permitted\n"
+    },
+    {
+      "id": "reserva",
+      "orden": "cat /proc/sys/kernel/sched_rt_period_us /proc/sys/kernel/sched_rt_runtime_us",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1000000\n950000\n",
+      "errores": ""
+    }
+  ]
+}

@@ -8,7 +8,7 @@ export default definirTermino({
   necesidad:
     'Un programa compara 0 y −0, los da por iguales, y sus bytes son distintos. Otro lee los mismos cuatro bytes como un entero y como un texto. Hace falta una palabra para lo que significa un contenido, separada de los bytes con los que se guarda.',
   definicion:
-    'Lo que significa el contenido de un [[objeto|objeto]] cuando se lee con un [[tipo|tipo]] determinado. También es un valor lo que da una expresión, como el resultado de `x + 1`, aunque no llegue a guardarse en ningún objeto.',
+    'Lo que hay guardado en un [[objeto|objeto]], entendido según su [[tipo|tipo]]. Con los mismos bytes y otro tipo, el valor es otro. También es un valor lo que da una expresión, como el resultado de `x + 1`, aunque no llegue a guardarse en ningún objeto.',
   frontera:
     'Que dos valores se comparen iguales con `==` no basta para decir que son el mismo. El 0 y el −0 de un `double` se comparan iguales, y `printf` los escribe distintos. Y un NaN no se compara igual ni a sí mismo.',
   falsosAmigos: [

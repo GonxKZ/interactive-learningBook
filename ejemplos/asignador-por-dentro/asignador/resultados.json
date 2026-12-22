@@ -1,0 +1,85 @@
+{
+  "id": "asignador-por-dentro/asignador",
+  "huella": "211179de3ee53d7235de3a39373c3563b6b1d34dd35263860833b6a2ccd905a0",
+  "huellas": {
+    "manifiesto": "e29683db1e73cda58a12e6d895f4f2c062f9d3feec0032edceac1b26598644c4",
+    "archivos": [
+      {
+        "nombre": "asignador.h",
+        "huella": "042987d4b6dccaa94a106affd363848b6c1c40c4eaaabea09bb08909c54ebc45"
+      },
+      {
+        "nombre": "asignador.c",
+        "huella": "d40b2495fbeb2c2767a7cff6f51f69ebd884954d763ee6198e3e0c4c3c2b8770"
+      },
+      {
+        "nombre": "usar.c",
+        "huella": "62b7dd54b5d028d6c4cde8de376b974937fc09e7e2ebeb8a8c400fe61c394634"
+      },
+      {
+        "nombre": "comparar.c",
+        "huella": "d21b9d5177b58cb6cbc5a6df8a9317dc320b9b319dbf4bd375b0369fab92354f"
+      },
+      {
+        "nombre": "bytes.c",
+        "huella": "0b481fe89abf0d280d6d2805eba98c5391fa9d49bf8dd097731f777d599f43be"
+      },
+      {
+        "nombre": "machaca.c",
+        "huella": "8a4750ed1b621c676476ea792b95c1ef3179868427a2244b63a25f4cb11125e3"
+      },
+      {
+        "nombre": "alternos.c",
+        "huella": "b203852f3b42f21a27dbc7d9d0844c4538bf62d3d7db7a11f3858b434cce28f1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:11:31.908Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "usar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra asignador.c usar.c -o usar && ./usar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "recién hecho        4080 \ntres de 100        [112] [112] [112]  3744 \nsin el de en medio [112]  112  [112]  3744 \nuno de 40          [112] [48]  64  [112]  3744 \nsin el primero      112  [48]  64  [112]  3744 \nsin el de 40        224  [112]  3744 \nsin nada            4080 \n",
+      "errores": ""
+    },
+    {
+      "id": "comparar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra asignador.c comparar.c -o comparar && ./comparar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pides  el nuestro  glibc\n    0          24     24\n    8          24     24\n   16          24     24\n   24          24     24\n   32          40     40\n   40          40     40\n   48          56     56\n   56          56     56\n   64          72     72\n   72          72     72\n",
+      "errores": ""
+    },
+    {
+      "id": "bytes",
+      "orden": "gcc -std=gnu23 -Wall -Wextra asignador.c bytes.c -o bytes && ./bytes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ocupados: 35 y 35\na, libre: 34 y al final 32\nb, detrás: 33\n",
+      "errores": ""
+    },
+    {
+      "id": "machaca",
+      "orden": "gcc -std=gnu23 -Wall -Wextra asignador.c machaca.c -o machaca && ./machaca",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes   [32] [32]  4016 \ndespués [32]\n",
+      "errores": ""
+    },
+    {
+      "id": "alternos",
+      "orden": "gcc -std=gnu23 -Wall -Wextra asignador.c alternos.c -o alternos && ./alternos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "caben 1023 bloques, y se liberan 511\nquedan libres 32704 bytes\npedir(100) no encuentra sitio\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "id": "asignador-por-dentro/politicas",
+  "huella": "682584b179a8847717ecf33e02e10e1041e4b954e398f498e781317cb9c1b60c",
+  "huellas": {
+    "manifiesto": "dfd0c02d7c77005ba1774e10b44bad1fd7ddea8730edf1a62cf9aadbe2b6c882",
+    "archivos": [
+      {
+        "nombre": "asignador.h",
+        "huella": "9d399199a271006765c7193dcc8a6cf98013293f73cade92d47dda8ec30da571"
+      },
+      {
+        "nombre": "asignador.c",
+        "huella": "a0f1fdb65af5f7fde2cc44cfc2e426012e6203169832d6db8131ea8290afe26e"
+      },
+      {
+        "nombre": "elegir.c",
+        "huella": "762a49c0e4a63f9e4baac504eb716e8910f2825ae42711055cf67fd3ac6b77cf"
+      },
+      {
+        "nombre": "apunta.c",
+        "huella": "c2cf1eef1d3b88619e6b99139fa602c3141243fb8125c6abf3429c055f9d3730"
+      },
+      {
+        "nombre": "repite.c",
+        "huella": "499f00a1e348be5af35220c41803619bfb80397961ddd6dc66453721b5eac782"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:11:49.397Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "elegir",
+      "orden": "gcc -std=gnu23 -Wall -Wextra asignador.c elegir.c -o elegir && ./elegir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "los huecos     240  [32]  176  [32]  528 \nprimer ajuste [160]  80  [32]  176  [32]  528 \nmejor ajuste   240  [32] [176] [32]  528 \npeor ajuste    240  [32]  176  [32] [160]  368 \n",
+      "errores": ""
+    },
+    {
+      "id": "apuntar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 -shared -fPIC apunta.c -o apunta.so && gcc -std=gnu23 -E asignador.c -o asignador.i && TRAZA=gcc.traza LD_PRELOAD=./apunta.so $(gcc -print-prog-name=cc1) -O2 -quiet -fpreprocessed asignador.i -o /dev/null && stat -c '%s bytes de traza' gcc.traza",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1167120 bytes de traza\n",
+      "errores": ""
+    },
+    {
+      "id": "repetir",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 asignador.c repite.c -o repite && ./repite gcc.traza",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "38259 peticiones. En el peor momento hacían falta 3176 kB\nprimer ajuste               3992 kB   25.7 % de más     2.1 huecos mirados\nprimero por dirección       3202 kB    0.8 % de más    13.1 huecos mirados\nsiguiente ajuste            3852 kB   21.3 % de más     3.5 huecos mirados\nmejor ajuste                3202 kB    0.8 % de más    26.9 huecos mirados\npeor ajuste                 6890 kB  116.9 % de más   511.6 huecos mirados\nglibc                       3309 kB    4.2 % de más\n",
+      "errores": ""
+    },
+    {
+      "id": "barajar",
+      "orden": "./repite gcc.traza barajada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "38259 peticiones. En el peor momento hacían falta 2313 kB\nprimer ajuste               6088 kB  163.2 % de más     3.4 huecos mirados\nprimero por dirección       2676 kB   15.7 % de más    96.8 huecos mirados\nsiguiente ajuste            8993 kB  288.8 % de más     1.1 huecos mirados\nmejor ajuste                2567 kB   11.0 % de más   147.0 huecos mirados\npeor ajuste                20246 kB  775.3 % de más  1630.0 huecos mirados\nglibc                       2859 kB   23.6 % de más\n",
+      "errores": ""
+    }
+  ]
+}

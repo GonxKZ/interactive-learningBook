@@ -1,0 +1,21 @@
+{
+  "id": "patrones-empotrados/banderas",
+  "titulo": "Un semáforo hecho con banderas",
+  "archivos": [
+    "banderas.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Una avería en mitad de la vuelta",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 banderas.c -o banderas && ./banderas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "reparado    verde"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

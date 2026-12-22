@@ -98,7 +98,10 @@ class Comparativa extends HTMLElement {
       const flecha = document.createElement('span');
       flecha.className = 'ed-comparativa-flecha';
       flecha.setAttribute('aria-hidden', 'true');
-      boton.append(...cabecera.childNodes, flecha);
+      // El botón reparte a sus hijos en columnas. El rótulo va dentro de uno solo, o «Un `int` de C» serían tres.
+      const rotulo = document.createElement('span');
+      rotulo.append(...cabecera.childNodes);
+      boton.append(rotulo, flecha);
       cabecera.append(boton);
       boton.addEventListener('click', () => {
         const ahora = cabecera.getAttribute('aria-sort');

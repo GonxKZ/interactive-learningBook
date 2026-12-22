@@ -19,7 +19,7 @@ import {
   BYTES_DE_FICHA,
   BYTES_DE_OBJETO,
   BYTES_DE_SLAB,
-  INICIAL,
+  REPOSO,
   OBJETOS,
   conjuntosOcupados,
   montaje as montajeDeLosColores,
@@ -56,7 +56,7 @@ describe('las anatomías del capítulo', () => {
 
 describe('los slabs con colores', () => {
   const piezasDibujadas = (repartidos: boolean): ReadonlySet<string | undefined> =>
-    new Set(montajeDeLosColores({ ...INICIAL, repartidos }).solidos.map(({ pieza }) => pieza));
+    new Set(montajeDeLosColores({ ...REPOSO, repartidos }).solidos.map(({ pieza }) => pieza));
 
   test('todas las piezas se dibujan y todo lo dibujado es una pieza', () => {
     expect(piezasDibujadas(true)).toEqual(new Set(colores.piezas.map(({ id }) => id)));
@@ -77,8 +77,7 @@ describe('los slabs con colores', () => {
 
   test('los objetos de un slab se corren una línea al repartir, y siguen siendo los mismos', () => {
     const sitio = (repartidos: boolean, id: string): number =>
-      montajeDeLosColores({ ...INICIAL, repartidos }).solidos.find((solido) => solido.id === id)?.en[0] ??
-      NaN;
+      montajeDeLosColores({ ...REPOSO, repartidos }).solidos.find((solido) => solido.id === id)?.en[0] ?? NaN;
     expect(sitio(true, 'slab-1-primero') - sitio(false, 'slab-1-primero')).toBeCloseTo(1);
     expect(sitio(true, 'slab-0-primero') - sitio(false, 'slab-0-primero')).toBe(0);
     expect(sitio(true, 'slab-1-ficha') - sitio(false, 'slab-1-ficha')).toBe(0);
@@ -86,7 +85,7 @@ describe('los slabs con colores', () => {
 
   test('nada se sale de su slab ni pisa la ficha', () => {
     for (const repartidos of [false, true]) {
-      const { solidos } = montajeDeLosColores({ ...INICIAL, repartidos });
+      const { solidos } = montajeDeLosColores({ ...REPOSO, repartidos });
       const objetos = solidos.find(({ id }) => id === 'slab-1-objetos');
       const ficha = solidos.find(({ id }) => id === 'slab-1-ficha');
       if (objetos?.forma !== 'caja' || ficha?.forma !== 'caja') throw new Error('faltan sólidos');
@@ -125,7 +124,7 @@ describe('los cinco asignadores', () => {
   });
 
   test('ningún sólido repite nombre', () => {
-    for (const { solidos } of [montajeDeLosCinco({ crecido: 1 }), montajeDeLosColores(INICIAL)])
+    for (const { solidos } of [montajeDeLosCinco({ crecido: 1 }), montajeDeLosColores(REPOSO)])
       expect(new Set(solidos.map(({ id }) => id)).size).toBe(solidos.length);
   });
 });

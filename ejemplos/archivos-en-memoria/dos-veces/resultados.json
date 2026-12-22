@@ -1,0 +1,65 @@
+{
+  "id": "archivos-en-memoria/dos-veces",
+  "huella": "4b4959d20231a02b142385c39dd87c1604c9cf3e2ecfc35573d395af50a32cd9",
+  "huellas": {
+    "manifiesto": "ac47bacbe7378662c6b8925c30b779226a39ef02a6e4aa530a72099c96cfe3ce",
+    "archivos": [
+      {
+        "nombre": "leer.c",
+        "huella": "cbdf3b7d8a94c9a840a6fe608f43922defdf13268d2040718305f4128c9c91b4"
+      },
+      {
+        "nombre": "saltos.c",
+        "huella": "75241b7a11d534ad30933d1686b2f13a5f8058da9d39752c41a8917a273f5ae4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:13:32.270Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "preparar",
+      "orden": "stat -f -c %T . && head -c 128M /dev/urandom > datos && sync datos && dd of=datos oflag=nocache conv=notrunc count=0 status=none && fincore -n datos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ext2/ext3\n   0B 0  128M datos\n",
+      "errores": ""
+    },
+    {
+      "id": "en-orden",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 leer.c -o leer && ./leer && ./leer && ./leer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "134217728 bytes en 183.5 ms\n134217728 bytes en 44.0 ms\n134217728 bytes en 41.5 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "quien-lo-tiene",
+      "orden": "fincore datos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  RES PAGES  SIZE FILE\n 128M 32768  128M datos\n",
+      "errores": ""
+    },
+    {
+      "id": "olvidar",
+      "orden": "dd of=datos oflag=nocache conv=notrunc count=0 status=none && fincore -n datos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   0B 0  128M datos\n",
+      "errores": ""
+    },
+    {
+      "id": "a-saltos",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 saltos.c -o saltos && ./saltos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vuelta 1: 127.6 microsegundos por lectura\nvuelta 2: 1.6 microsegundos por lectura\n",
+      "errores": ""
+    }
+  ]
+}

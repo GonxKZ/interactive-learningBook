@@ -5,13 +5,15 @@
 ## Cómo se usa
 
 ```sh
-pnpm prosa                                   # todo contenido/ y las fichas de datos/textos/
+pnpm prosa                                   # todo lo que ve el lector
 pnpm prosa contenido/v2/ambito-y-vida.mdx    # un archivo
 pnpm prosa contenido/disecciones             # una carpeta, con sus subcarpetas
 pnpm prosa --json contenido                  # lo mismo, para otra herramienta
 ```
 
-Lee archivos `.mdx`, `.md`, `.ts` y `.jsonl`. En una carpeta se salta las ocultas, `node_modules` y los archivos de pruebas. Cada hallazgo sale así. Este es real, del capítulo modelo:
+Sin rutas revisa `contenido/`, las fichas de `datos/textos/`, los manifiestos de `ejemplos/` y los textos de laboratorios e instrumentos.
+
+Lee archivos `.mdx`, `.md`, `.ts`, `.jsonl` y los `manifiesto.json`. En una carpeta se salta las ocultas, `node_modules` y los archivos de pruebas. De `ejemplos/` solo lee los manifiestos, porque lo demás son programas y lo que imprimieron. De `src/` solo lee los `textos.ts`, `piezas.ts` y `escenas.ts` de laboratorios e instrumentos. Cada hallazgo sale así. Este es real, del capítulo modelo:
 
 ```text
 contenido/v2/ambito-y-vida.mdx:274:97  aviso  corregir-al-lector
@@ -27,7 +29,9 @@ La orden termina con código 1 si hay algún error y con 0 si solo hay avisos. U
 
 En un capítulo lee los párrafos, los titulares, los puntos de las listas, las celdas de las tablas y el texto de los componentes que lo tienen (`Nota`, `Comparativa`, `Ejercicio`, `Predice` con sus `Opcion`, `Respuesta`, `Pista` y `Solucion`). También lee los atributos que se ven en la página: `titulo`, `pregunta` y `adelanto`. No lee los bloques de código, las fórmulas, los componentes sin prosa (`F`, `Lamina`, `Diseccion`, `Codigo`, `Salida` y los demás de la lista de componentes), las citas en bloque ni los comentarios.
 
-En un `.ts` recorre el árbol sintáctico y lee los campos que el lector ve en las fichas y en los datos (`titulo`, `nombre`, `queEs`, `porQue`, `explicacion`, `detalle`, `seLee`, `pregunta`, lo que una lámina `omite` y otros cuarenta), con su marcado: lo que va entre acentos graves es código. En un `.jsonl`, como los de las fichas de las obras, hace lo mismo en cada línea.
+En un `.ts` recorre el árbol sintáctico y lee los campos que el lector ve en las fichas y en los datos (`titulo`, `nombre`, `queEs`, `porQue`, `explicacion`, `detalle`, `seLee`, `pregunta`, lo que una lámina `omite` y otros cuarenta), con su marcado: lo que va entre acentos graves es código. En las fichas de las obras y en los manifiestos hace lo mismo.
+
+Los laboratorios y los instrumentos arman sus frases con funciones, y ahí el nombre del campo no basta. En sus archivos de textos lee toda cadena que tenga un espacio o una cifra. Una plantilla con huecos se lee entera, como la verá el lector, y cada hueco cuenta como código: no sabe qué saldrá en él. Por eso no ve un número que se forma al ejecutar. De eso se encarga la función que lo escribe.
 
 Los campos de un archivo de datos se leen cada uno en su sitio: el compromiso de un capítulo no va detrás del compromiso del siguiente. Por eso las reglas que cuentan algo a lo largo de todo el texto, como los dos puntos, el ritmo, las muletillas o la primera vez de una palabra, solo miran los textos que se leen de corrido.
 
@@ -48,7 +52,7 @@ Para callar un hallazgo que no es un defecto se escribe un comentario delante, c
 `volatile` no sirve para comunicar hilos: sirve para otra cosa, y este apartado cuenta cuál.
 ```
 
-En un `.md` el comentario es `<!-- prosa-permite … -->`, y en un `.ts`, `// prosa-permite …` o `/* prosa-permite … */`. Un `.jsonl` no admite comentarios. Se pueden nombrar varias reglas separadas por comas. El permiso vale para lo que viene justo detrás: el párrafo, la lista o la tabla siguiente, o la propiedad siguiente en un `.ts`. Escrito dentro de un párrafo, vale para ese párrafo.
+En un `.md` el comentario es `<!-- prosa-permite … -->`, y en un `.ts`, `// prosa-permite …` o `/* prosa-permite … */`. Un `.jsonl` y un `manifiesto.json` no admiten comentarios. Se pueden nombrar varias reglas separadas por comas. El permiso vale para lo que viene justo detrás: el párrafo, la lista o la tabla siguiente, o la propiedad siguiente en un `.ts`. Escrito dentro de un párrafo, vale para ese párrafo.
 
 Los permisos también se revisan, y los tres fallos posibles son errores. `excepcion-sin-motivo` salta cuando falta el motivo, porque quien venga después necesita saber si el permiso sigue teniendo sentido. `excepcion-innecesaria`, cuando el permiso ya no calla nada: el texto cambió y el permiso se quedó, y si se deja tapará un problema nuevo sin que nadie lo vea. `excepcion-desconocida`, cuando la orden o la regla no existen, que suele ser una errata.
 
@@ -288,7 +292,7 @@ Titulares con mayúscula en cada palabra: «Ventajas E Inconvenientes De La Pagi
 
 #### `titular-con-numero` (aviso)
 
-Los títulos «N cosas, M cosas», que son un molde del inglés, y «N maneras de». También cualquier título apoyado en un número cuando pasan de uno de cada cinco. Los años y el número de orden de un apartado no cuentan.
+Los títulos «N cosas, M cosas», que son un molde del inglés, y «N maneras de». También cualquier título apoyado en un número cuando pasan de uno de cada cinco. Los años y el número de orden de un apartado no cuentan. En un archivo de datos solo mira los dos moldes, porque los pasos de un ejemplo o las escenas de un laboratorio no forman un índice.
 
 > Dos archivos, un objeto
 
@@ -372,7 +376,7 @@ La versión corregida (`be287fe`) tiene un aviso, y es un acierto: usa *marco* s
 
 ### Lo que no puede encontrar
 
-Todo lo que depende del sentido. Los modismos mal usados («no van de uno en uno» en A1, «guarda las distancias» en A2), los calcos («débilmente unida a la definición» en M12, «en toda la cual» en B2), la concordancia, el modo y los tiempos (A13, B8, B13, M13), los antecedentes que faltan (A8, B5, M26, B18), las palabras que cambian de sentido sin una lista que lo prevea («designar» y «señalar» en M19, la vida medida en líneas en M7 y M8, «C» como lenguaje y como diseño en A5), lo que es falso (A11, A12 y «no se acaba nunca» en A3), los titulares que no dicen lo que se aprende, las personificaciones y analogías de adorno, y si una corrección tiene motivo o no. Tampoco lo que la revisión deja fuera de su encargo (la tabla que contradice al texto, el fragmento de la disección que no compila). Los comentarios de los programas de ejemplo y los títulos de sus manifiestos no los lee, porque no están en `contenido/`.
+Todo lo que depende del sentido. Los modismos mal usados («no van de uno en uno» en A1, «guarda las distancias» en A2), los calcos («débilmente unida a la definición» en M12, «en toda la cual» en B2), la concordancia, el modo y los tiempos (A13, B8, B13, M13), los antecedentes que faltan (A8, B5, M26, B18), las palabras que cambian de sentido sin una lista que lo prevea («designar» y «señalar» en M19, la vida medida en líneas en M7 y M8, «C» como lenguaje y como diseño en A5), lo que es falso (A11, A12 y «no se acaba nunca» en A3), los titulares que no dicen lo que se aprende, las personificaciones y analogías de adorno, y si una corrección tiene motivo o no. Tampoco lo que la revisión deja fuera de su encargo (la tabla que contradice al texto, el fragmento de la disección que no compila). Tampoco lee los comentarios de los programas de ejemplo.
 
 ## Cifras de la calibración
 
@@ -382,6 +386,7 @@ Una herramienta que se queja de lo que está bien acaba ignorada, así que lo pr
 |---|---|---|---|
 | Los ocho planes y la ontología | 0 | 6 | Ninguno claro: tres títulos con molde, dos «X, no Y» y un «está relacionada con» |
 | Las 1838 fichas de las obras | 0 | 3 | Ninguno claro |
+| 70 archivos de textos de laboratorios e instrumentos y 618 manifiestos, de las ramas del 22 de diciembre | 5 | 25 | 4 avisos: «Con GCC, optimizando» |
 | El capítulo modelo ya corregido | 0 | 1 | Ninguno |
 | Prosa escrita por personas, 120 903 palabras | 280 | 275 | 4 de los 119 que no son de rayas, comillas ni puntos y coma |
 

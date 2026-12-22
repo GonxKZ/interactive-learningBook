@@ -140,7 +140,7 @@ export function buscarDefectosAlAzar<Configuracion, Estado, Accion, Suceso>(
   {
     acciones,
     semilla,
-    historias = HISTORIAS,
+    historias: numRuns = HISTORIAS,
   }: { acciones?: fc.Arbitrary<Accion>; semilla?: number; historias?: number } = {},
 ): readonly Defecto[] {
   const propiedad = fc.property(
@@ -149,7 +149,7 @@ export function buscarDefectosAlAzar<Configuracion, Estado, Accion, Suceso>(
     (escena, lista) => revisarRecorrido(mesa, escena, lista).length === 0,
   );
   const resultado = fc.check(propiedad, {
-    numRuns: historias,
+    numRuns,
     ...(semilla === undefined ? {} : { seed: semilla }),
   });
   if (!resultado.failed || resultado.counterexample === null) return [];

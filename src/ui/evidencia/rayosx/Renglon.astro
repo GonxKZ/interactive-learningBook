@@ -1,0 +1,29 @@
+---
+/** Una línea de una capa, con la nota del autor debajo. Lo generado va letra a letra; lo explicado, en prosa. */
+import { trozosHtml } from '../codigo/html.ts';
+import T from '#ui/editorial/en-linea/T.astro';
+import { Marcado } from '#ui/texto/Marcado.tsx';
+import type { LineaPreparada } from './preparar.ts';
+import type { Renglon } from './tira.ts';
+
+interface Props {
+  linea: LineaPreparada;
+  explicada: boolean;
+  /** Solo en el corte: qué hace el hilo a su paso. */
+  hilo?: Renglon | undefined;
+}
+const { linea, explicada, hilo } = Astro.props;
+const terminos = linea.sigueEn.flatMap((elemento) => {
+  const [clase, id] = elemento.split(':');
+  return clase === 'termino' && id !== undefined ? [id] : [];
+});
+---
+<div class="rx-renglon" data-enciende={linea.enciende.join(' ')} data-propio={linea.propio ?? undefined} data-encendido={hilo === undefined ? undefined : ''} data-hilo={hilo?.hilo} style={hilo === undefined ? undefined : `--orden:${hilo.orden}`}>
+  {explicada ? (
+    <p class="rx-prosa"><Marcado texto={linea.texto} /></p>
+  ) : (
+    <code class="rx-texto" style={`--sangria:${linea.sangria}`} set:html={trozosHtml(linea.trozos)} />
+  )}
+  {linea.nota !== null && <p class="rx-nota"><Marcado texto={linea.nota} /></p>}
+  {terminos.length > 0 && <p class="rx-nota">Sigue en {terminos.map((id, lugar) => <>{lugar > 0 && ', '}<T id={id} /></>)}.</p>}
+</div>

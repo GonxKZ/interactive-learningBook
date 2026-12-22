@@ -7,23 +7,17 @@
  * confirmar que cada esquema produce exactamente el tipo del dominio.
  */
 import { z } from 'zod';
-import { CLASES_DE_ELEMENTO } from '#dominio/conexiones/conexiones.ts';
-import { CATEGORIAS_EPISTEMICAS } from '#dominio/epistemologia/categoria.ts';
-import { PROFUNDIDADES } from '#dominio/evidencia/evidencia.ts';
 import type {
   DatoEnMemoria,
   Ejecucion,
   ManifiestoDeEjemplo,
   Medicion,
-  RayosX,
   ResultadoDeEjemplo,
 } from '#dominio/evidencia/evidencia.ts';
 
 const texto = z.string();
 const noVacio = z.string().min(1);
 const idEjemplo = z.templateLiteral([z.string().min(1), '/', z.string().min(1)]);
-const idRayosX = z.templateLiteral(['rx-', z.string().min(1)]);
-const elemento = z.templateLiteral([z.enum(CLASES_DE_ELEMENTO), ':', z.string().min(1)]);
 const herramientas = z.record(z.string(), z.string());
 const entero = z.number().int();
 
@@ -163,46 +157,6 @@ export const esquemaDeEjecucion = z.strictObject({
   ),
 });
 
-const tramo = z.strictObject({
-  linea: entero.positive(),
-  columna: entero.positive(),
-  lineaFinal: entero.positive(),
-  columnaFinal: entero.positive(),
-});
-
-const procedencia = z.discriminatedUnion('clase', [
-  z.strictObject({ clase: z.literal('generada'), orden: noVacio }),
-  z.strictObject({
-    clase: z.literal('explicada'),
-    categoria: z.enum(CATEGORIAS_EPISTEMICAS),
-    cita: z.strictObject({ recurso: noVacio, lugar: noVacio }),
-  }),
-]);
-
-export const esquemaDeRayosX = z.strictObject({
-  id: idRayosX,
-  huella: z.string().regex(/^[0-9a-f]{64}$/u),
-  generado: noVacio,
-  herramientas,
-  capas: z.array(
-    z.strictObject({
-      id: noVacio,
-      profundidad: z.enum(PROFUNDIDADES),
-      variante: noVacio,
-      gramatica: noVacio,
-      procedencia,
-      lineas: z.array(
-        z.strictObject({
-          texto,
-          origenes: z.array(tramo),
-          nota: z.exactOptional(noVacio),
-          sigueEn: z.exactOptional(z.array(elemento)),
-        }),
-      ),
-    }),
-  ),
-});
-
 const punto = z.strictObject({
   x: z.union([z.number(), noVacio]),
   repeticiones: z.tuple([z.number()], z.number()),
@@ -236,5 +190,4 @@ export const esManifiesto: (dato: z.infer<typeof esquemaDeManifiesto>) => Manifi
   dato;
 export const esResultado: (dato: z.infer<typeof esquemaDeResultado>) => ResultadoDeEjemplo = (dato) => dato;
 export const esEjecucion: (dato: z.infer<typeof esquemaDeEjecucion>) => Ejecucion = (dato) => dato;
-export const esRayosX: (dato: z.infer<typeof esquemaDeRayosX>) => RayosX = (dato) => dato;
 export const esMedicion: (dato: z.infer<typeof esquemaDeMedicion>) => Medicion = (dato) => dato;

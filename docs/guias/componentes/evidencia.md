@@ -95,6 +95,39 @@ La frase de cada paso la escribe `contar.ts` a partir de la grabación. No hay q
 
 Sin JavaScript se ven el listado y la memoria en el primer instante, y la lista con todos los pasos contados. Con movimiento reducido el papel no se levanta y cada paso aparece ya hecho.
 
+## `<RayosX>`
+
+El mismo código en todas las capas por las que pasa: el árbol del compilador, el código intermedio, el ensamblador, los bytes y lo que hace la máquina con ellos.
+
+```mdx
+<RayosX id="rx-mayor-sin-saltos" />
+
+<RayosX id="rx-el-optimizador-esconde-la-carrera" capas={['x86-o0', 'x86-o2', 'norma']} />
+```
+
+| Propiedad | Qué es |
+|---|---|
+| `id` | El de su carpeta en `rayosx/`. Tiene que tener su `capas.json` (`pnpm rayosx`). |
+| `capas` | Opcional. Las que se enseñan, por su `id` en el manifiesto. Por omisión, todas. Salen siempre de la más cercana al código a la más honda, en cualquier orden que se escriban. |
+
+Lo impreso es un corte: el código y, debajo, una hoja por capa con las líneas que salen de un solo trozo, unidas por un hilo. El trozo lo elige `elegirInicial` (`rayosx/tira.ts`): el que llega a más capas y, si empatan, el que tiene más notas. Por eso conviene escribir las notas sobre lo que se quiere contar.
+
+Qué puede hacer el lector:
+
+- Tocar un trozo subrayado del código, o una línea de cualquier capa, enciende en todas lo que sale de él. Las hojas se separan y la luz baja por el hilo.
+- Tirar del nudo del pie pasa las hojas y deja leer cada capa entera, con lo que sale del trozo marcado. Una capa larga ocupa varias hojas. Tocar el nombre de una capa lleva a ella.
+- Escape, o el principio del hilo, vuelve al corte.
+
+Cómo se lee:
+
+- El hilo entra en cada línea que sale del trozo. Si pasa de largo por una hoja, ninguna línea de esa capa dice que salga de ahí.
+- Lo que ha escrito una herramienta va en letra de código, con la orden que lo generó. Lo que explica el autor va en prosa y en otro papel, con su categoría y su cita.
+- De cada capa salen seis líneas como mucho en el corte. «Y 5 líneas más» lleva a la hoja que las tiene.
+
+De dónde sale cada línea lo dice el compilador en su información de depuración, y no siempre lo dice todo. Una línea sin origen solo se ve en la capa entera.
+
+Sin JavaScript están el corte y, debajo, cada capa entera plegada. En papel salen todas abiertas. Con movimiento reducido las hojas no se separan y el cambio es inmediato.
+
 ## Colores
 
 Los colores del código son los de los bloques de código del texto: la hoja de la página los define con los nombres de Shiki (`--astro-code-foreground`, `--astro-code-background`, `--astro-code-token-keyword`…) y estos componentes solo los leen, con una clase por variable. Lo que añaden ellos sale de los tokens:

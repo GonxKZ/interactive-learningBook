@@ -1,0 +1,132 @@
+---
+/**
+ * La misma línea en todas las capas, impresa: arriba el código y debajo, de cada capa, lo que sale del trozo
+ * elegido, unido por un hilo. Con JavaScript se elige otro trozo y se baja a cada capa entera; sin él, las capas
+ * enteras están debajo, plegadas.
+ */
+import { FICHAS_EPISTEMICAS } from '#dominio/epistemologia/categoria.ts';
+import F from '#ui/editorial/en-linea/F.astro';
+import { Marcado } from '#ui/texto/Marcado.tsx';
+import hojaDeEvidencia from '../evidencia.css?inline';
+import { ordenHtml } from '../codigo/html.ts';
+import { reclamarHoja } from '../pagina.ts';
+import Lengueta from './Lengueta.astro';
+import { NOMBRES, yMas } from './palabras.ts';
+import { codigoHtml, decirSimbolo } from './pintar.ts';
+import type { RadiografiaPreparada } from './preparar.ts';
+import hojaDeRayosX from './rayosx.css?inline';
+import Renglon from './Renglon.astro';
+import { huecoEntre, recortar, RENGLONES_MINIMOS, tender } from './tira.ts';
+
+interface Props {
+  radiografia: RadiografiaPreparada;
+  nombre: string;
+  ancla?: string | undefined;
+  /** La primera de la página lleva la hoja de estilos. */
+  conHoja: boolean;
+}
+const { radiografia, nombre, ancla, conHoja } = Astro.props;
+const { archivo, codigo, digitos, simbolos, capas, inicial } = radiografia;
+const conEvidencia = reclamarHoja(Astro.locals);
+const elegido = simbolos[inicial];
+const cortes = capas.map(({ lineas }) => recortar(lineas, inicial));
+const tendidas = tender(cortes.map(({ lugares, quedan }) => ({ encendidos: lugares.length, quedan })));
+const nace = codigo.findIndex(({ numero }) => numero === elegido?.linea);
+const veces = codigo.length - nace;
+const hueco = huecoEntre(
+  capas.map(({ lineas }, i) => {
+    const suyas = (cortes[i]?.lugares ?? []).flatMap((lugar) => lineas[lugar] ?? []);
+    return {
+      textos: suyas.map(({ texto }) => texto.length),
+      notas: suyas.flatMap(({ nota }) => (nota === null ? [] : [nota.length])),
+    };
+  }),
+);
+---
+
+{conEvidencia && <style is:inline set:html={hojaDeEvidencia} />}
+{conHoja && <style is:inline set:html={hojaDeRayosX} />}
+<es-rayosx>
+  <figure class="rayosx" id={ancla} data-rayosx={nombre} data-inicial={inicial} aria-label={`${archivo}, capa por capa`}>
+    <div class="rx-mesa" style={`--hueco:${hueco}rem;--minimo:${RENGLONES_MINIMOS};--pisos:${capas.length}`}>
+      <div class="rx-plano">
+        <section class="rx-fuente" data-digitos={digitos}>
+          <p class="rx-lengueta"><b>El código</b> <span>{archivo}</span></p>
+          <div class="rx-codigo">
+            {codigo.map(({ numero, trozos, sangria, nota }, lugar) => (
+              <div class="rx-linea" data-hilo={lugar < nace ? undefined : lugar === nace ? 'nace' : 'pasa'} style={`--sangria:${sangria};--orden:${Math.max(0, (lugar - nace) / veces).toFixed(3)};--veces:${veces}`}>
+                <code class="rx-texto" data-n={numero} set:html={codigoHtml(trozos, simbolos, inicial)} />
+                {nota !== null && <p class="rx-nota"><Marcado texto={nota} /></p>}
+              </div>
+            ))}
+          </div>
+        </section>
+        <div class="rx-fondo">
+        <div class="rx-tiras">
+          {capas.map((capa, i) => {
+            const tendida = tendidas[i];
+            return (
+              <section class="rx-tira" data-capa={i} data-clase={capa.procedencia.clase} style={`--piso:${i + 1};--puente:${tendida?.puente ?? 0}`}>
+                <p class="rx-lengueta" data-hilo={tendida?.lengueta.hilo} style={`--orden:${tendida?.lengueta.orden ?? 0}`}>
+                  <Lengueta capa={capa} />
+                </p>
+                {cortes[i]?.lugares.map((lugar, j) => {
+                  const linea = capa.lineas[lugar];
+                  return linea === undefined ? null : (
+                    <Renglon linea={linea} explicada={capa.procedencia.clase === 'explicada'} hilo={tendida?.renglones[j]} />
+                  );
+                })}
+                {tendida !== undefined && tendida.pie !== null && (
+                  <p class="rx-mas" data-hilo={tendida.pie.hilo} style={`--orden:${tendida.pie.orden}`}>
+                    {(cortes[i]?.quedan ?? 0) > 0 ? yMas(cortes[i]?.quedan ?? 0) : 'De aquí no sale ninguna línea.'}
+                  </p>
+                )}
+              </section>
+            );
+          })}
+        </div>
+        </div>
+      </div>
+    </div>
+    <figcaption class="rx-pie">
+      <p class="rx-frase" data-frase aria-live="polite">
+        {elegido !== undefined && (
+          <>
+            Lo que sale de <code>{decirSimbolo(elegido)}</code>, en la línea {elegido.linea}.{' '}
+            <span class="rx-invita">Toca otro trozo subrayado y verás en qué se convierte.</span>
+          </>
+        )}
+      </p>
+      <div class="rx-tiro">
+        <input type="range" class="rx-tirador" min="0" max={capas.length} step="1" value="0" aria-label="A qué profundidad miras" aria-valuetext="Todas las capas, cortadas por ese trozo" data-tirador disabled />
+      </div>
+      <p class="rx-seguir">
+        <button type="button" class="rx-cita" data-sube hidden>sube</button>
+        <button type="button" class="rx-cita" data-baja hidden>baja</button>
+      </p>
+    </figcaption>
+    <div class="rx-capas">
+      {capas.map((capa, i) => (
+        <details class="rx-capa" data-capa={i} data-clase={capa.procedencia.clase} data-nombre={NOMBRES[capa.profundidad]} data-variante={capa.variante}>
+          <summary><Lengueta capa={capa} /></summary>
+          <p class="rx-procedencia">
+            {capa.procedencia.clase === 'generada' ? (
+              <code set:html={ordenHtml(capa.procedencia.orden)} />
+            ) : (
+              <><span title={FICHAS_EPISTEMICAS[capa.procedencia.categoria].significa}>{FICHAS_EPISTEMICAS[capa.procedencia.categoria].etiqueta}</span>. {capa.procedencia.cita.lugar}<F id={capa.procedencia.cita.recurso} en={capa.procedencia.cita.lugar} /></>
+            )}
+          </p>
+          <div class="rx-lineas">
+            {capa.lineas.map((linea) => (
+              <Renglon linea={linea} explicada={capa.procedencia.clase === 'explicada'} />
+            ))}
+          </div>
+        </details>
+      ))}
+    </div>
+  </figure>
+</es-rayosx>
+
+<script>
+  import './cliente.ts';
+</script>

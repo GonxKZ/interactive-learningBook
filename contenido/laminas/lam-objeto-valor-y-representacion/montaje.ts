@@ -2,9 +2,12 @@
  * Dos objetos en su sitio, con la plantilla de su tipo encima y lo que se lee a través de ella.
  *
  * Todo es de papel, porque un tipo, un nombre o un valor no tienen cuerpo. La memoria es una tira de cartón con
- * veinticuatro casillas. Cada objeto es una bandeja que ocupa ocho, y cada tipo, una hoja con una ventana por cada
+ * diecinueve casillas. Cada objeto es una bandeja que ocupa ocho, y cada tipo, una hoja con una ventana por cada
  * grupo de bits que cuenta. Al bajarla, el relleno queda tapado. Los bytes salen del mismo cálculo que usa el
  * instrumento `ins-bytes-de-un-valor`.
+ *
+ * El motor mueve cada hilo entero. Por eso las plantillas, las tarjetas de los valores y la de `==` se levantan a la
+ * vez y lo mismo, con sus hilos, y lo que está atado a las bandejas no se mueve.
  *
  * Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Una unidad es un centímetro de papel. En una
  * hoja puesta de pie, lo que en su plano está en z = −3 queda a tres unidades del suelo.
@@ -33,7 +36,7 @@ type TipoDibujado = 'particula' | 'double';
 
 export const ANCHO_DE_CASILLA = 2;
 const ANCHO_DE_BIT = ANCHO_DE_CASILLA / 8;
-const CASILLAS = 24;
+export const CASILLAS = 19;
 const BYTES_DE_OBJETO = 8;
 const ANCHO_DE_OBJETO = BYTES_DE_OBJETO * ANCHO_DE_CASILLA;
 /** El borde izquierdo de cada objeto. La tira está centrada en el origen. */
@@ -42,6 +45,22 @@ const FILA_DE_BITS = -0.75;
 const FILA_DE_CIFRAS = 0.55;
 const ARRIBA = 6;
 const ABAJO = 1.35;
+/** Cuánto está echada hacia atrás una plantilla sin bajar. Así no les hace sombra a los bytes. */
+const DETRAS = -4;
+
+/** Lo que se levanta junto, y cuándo. */
+const LO_DE_ARRIBA = { aparte: [0, 3.2, 0], turno: 0 } as const;
+
+/** Las tarjetas se echan hacia atrás para que les dé la luz: de pie del todo, el papel sale gris. */
+const INCLINACION = 60;
+const SENO = Math.sin((INCLINACION * Math.PI) / 180);
+const COSENO = Math.cos((INCLINACION * Math.PI) / 180);
+/** El punto de una tarjeta apoyada en `pie` que está a esa altura del papel. */
+const subiendo = ([x, y, z]: V3, altura: number, aUnLado = 0): V3 => [
+  x + aUnLado,
+  y + altura * SENO,
+  z - altura * COSENO,
+];
 
 /** El centro de un bit, contando desde el borde izquierdo de su objeto. El que más pesa va a la izquierda. */
 export const xDelBit = (byte: number, bit: number): number =>
@@ -121,7 +140,6 @@ const TIRA: readonly Solido[] = [
     en: [0, 0, 0],
     mide: [CASILLAS * ANCHO_DE_CASILLA + 1, 0.3, 4.4],
     material: 'carton',
-    turno: 0,
   },
 ];
 
@@ -141,8 +159,6 @@ function objeto(tipo: TipoDibujado, sitio: readonly number[]): readonly Solido[]
       mide: [ANCHO_DE_OBJETO - 0.1, 0.15, 3.4],
       material: 'papel',
       tono: tipo === 'particula' ? -0.2 : -0.5,
-      aparte: [0, 1, 0],
-      turno: 0.2,
     },
     ...sitio.map((byte, lugar): Solido => ({
       id: `byte-${String(primeraCasilla + lugar)}`,
@@ -153,8 +169,8 @@ function objeto(tipo: TipoDibujado, sitio: readonly number[]): readonly Solido[]
       material: 'papel',
       tono: papelDelBit(tipo, lugar, 0) === 'relleno' ? -0.6 : 0.2,
       impresos: [{ texto: enHexadecimal(byte), en: [0, FILA_DE_CIFRAS], cuerpo: 1, letra: 'codigo' }],
-      aparte: [0, 2.2, 0],
-      turno: 0.35,
+      aparte: [0, 1.1, 0],
+      turno: 0.9,
     })),
     ...grupos(tipo).map((grupo, lugar): Solido => {
       const primero = grupo.bits[0] ?? { byte: 0, bit: 7 };
@@ -170,7 +186,7 @@ function objeto(tipo: TipoDibujado, sitio: readonly number[]): readonly Solido[]
           paso: [ANCHO_DE_BIT, 0, 0],
           luces: Uint8Array.from(grupo.bits, ({ byte, bit }) => (((sitio[byte] ?? 0) >> bit) & 1) * 255),
         },
-        aparte: [0, 3.4, 0],
+        aparte: [0, 2.2, 0],
         turno: 0.5,
       };
     }),
@@ -181,12 +197,11 @@ const LIBRES = Array.from({ length: CASILLAS - 2 * BYTES_DE_OBJETO }, (_, lugar)
   id: `byte-${String(2 * BYTES_DE_OBJETO + lugar)}`,
   pieza: 'libre',
   forma: 'caja',
-  en: [(lugar + 0.5) * ANCHO_DE_CASILLA + CASILLAS - ANCHO_DE_OBJETO, 0.3, 0],
+  en: [EMPIEZA.double + ANCHO_DE_OBJETO + (lugar + 0.5) * ANCHO_DE_CASILLA, 0.3, 0],
   mide: [ANCHO_DE_CASILLA * 0.95, 0.15, 2.8],
   material: 'carton',
   tono: 0.3,
   impresos: [],
-  turno: 0.35,
 }));
 
 const ROTULOS: Readonly<Record<string, string>> = {
@@ -200,19 +215,25 @@ const ROTULOS: Readonly<Record<string, string>> = {
 const PLANTILLA = { particula: 'tipo-de-p', double: 'tipo-de-v' } as const;
 const VALOR = { particula: 'valor-de-p', double: 'valor-de-v' } as const;
 
+const ALTO_DEL_VALOR = 4;
+const ANCHO_DEL_VALOR = 10;
+const pieDelValor = (tipo: TipoDibujado): V3 => [EMPIEZA[tipo] + ANCHO_DE_OBJETO / 2, 4.5, -8.5];
+
 /** La hoja de un tipo, a la altura que le toca, y la tarjeta con lo que se lee por sus ventanas. */
 function lectura(tipo: TipoDibujado, sitio: readonly number[], bajada: number): readonly Solido[] {
   const izquierda = EMPIEZA[tipo];
   const centro = izquierda + ANCHO_DE_OBJETO / 2;
-  const altura = ARRIBA + (ABAJO - ARRIBA) * Math.min(Math.max(bajada, 0), 1);
+  const cuanto = Math.min(Math.max(bajada, 0), 1);
+  const altura = ARRIBA + (ABAJO - ARRIBA) * cuanto;
+  const fondo = DETRAS * (1 - cuanto);
   const ventanas = ventanasSobre(tipo);
-  const mira: V3 = [centro, 4.5, -7];
+  const pie = pieDelValor(tipo);
   return [
     {
       id: PLANTILLA[tipo],
       pieza: PLANTILLA[tipo],
       forma: 'hoja',
-      en: [izquierda, altura, 0],
+      en: [izquierda, altura, fondo],
       hoja: {
         contorno: rectangulo(0, ANCHO_DE_OBJETO, -1.8, 2.2),
         huecos: ventanas.map(({ desde, hasta }) =>
@@ -237,48 +258,47 @@ function lectura(tipo: TipoDibujado, sitio: readonly number[], bajada: number): 
       },
       material: 'papel',
       tono: tipo === 'particula' ? 0.3 : 0.5,
-      aparte: [0, 4.5, 0],
-      turno: 0.65,
+      ...LO_DE_ARRIBA,
     },
     {
       id: VALOR[tipo],
       pieza: VALOR[tipo],
       forma: 'hoja',
-      en: [centro, 2.5, -7],
-      giro: [90, 0, 0],
+      en: pie,
+      giro: [INCLINACION, 0, 0],
       hoja: {
-        contorno: rectangulo(-5, 5, -4, 0),
+        contorno: rectangulo(-ANCHO_DEL_VALOR / 2, ANCHO_DEL_VALOR / 2, -ALTO_DEL_VALOR, 0),
         impresos: [{ texto: comoTexto(tipo, sitio), en: [0, -2], cuerpo: tipo === 'double' ? 2.2 : 1.3 }],
       },
       material: 'papel',
-      aparte: [0, 5, -3],
-      turno: 0.8,
+      ...LO_DE_ARRIBA,
     },
     {
       id: `hilo-${VALOR[tipo]}`,
       pieza: VALOR[tipo],
       forma: 'hilo',
-      en: [centro, altura, -1.8],
-      hasta: mira,
+      en: [centro, altura, fondo - 1.8],
+      hasta: pie,
       radio: 0.06,
       arco: 0.5,
       material: 'papel',
-      turno: 0.8,
+      ...LO_DE_ARRIBA,
     },
   ];
 }
 
-/** Una etiqueta atada con un hilo a la bandeja de su objeto. */
+/** Una etiqueta atada con un hilo a la bandeja de su objeto, cada una en su extremo. */
 function nombre(tipo: TipoDibujado): readonly Solido[] {
-  const x = EMPIEZA[tipo] + 1.6;
+  const x = tipo === 'particula' ? EMPIEZA.particula + 1.8 : EMPIEZA.double + ANCHO_DE_OBJETO - 1.8;
   const letra = NOMBRE[tipo];
+  const pie: V3 = [x, 0, 6];
   return [
     {
       id: `nombre-${letra}`,
       pieza: `nombre-${letra}`,
       forma: 'hoja',
-      en: [x, 0, 5.4],
-      giro: [90, 0, 0],
+      en: pie,
+      giro: [INCLINACION, 0, 0],
       hoja: {
         contorno: [
           [-1.3, 0],
@@ -292,36 +312,31 @@ function nombre(tipo: TipoDibujado): readonly Solido[] {
         impresos: [{ texto: letra, en: [0, -0.95], cuerpo: 1.4, letra: 'codigo' }],
       },
       material: 'papel',
-      aparte: [-1, 0, 3],
-      turno: 0.1,
     },
     {
       id: `hilo-de-${letra}`,
       pieza: `nombre-${letra}`,
       forma: 'hilo',
-      en: [x, 2.2, 5.4],
+      en: subiendo(pie, 2.2),
       hasta: [x, 0.45, 1.7],
       radio: 0.05,
-      arco: 0.4,
+      arco: 0.3,
       material: 'papel',
-      turno: 0.1,
     },
   ];
 }
 
-const tarjeta = (id: 'memcmp' | 'igual', texto: string, en: V3, aparte: V3): Solido => ({
+const tarjeta = (id: 'memcmp' | 'igual', texto: string, en: V3): Solido => ({
   id,
   pieza: id,
   forma: 'hoja',
   en,
-  giro: [90, 0, 0],
+  giro: [INCLINACION, 0, 0],
   hoja: {
     contorno: rectangulo(-2.8, 2.8, -2.4, 0),
     impresos: [{ texto, en: [0, -1.2], cuerpo: 1.1, letra: 'codigo' }],
   },
   material: 'carton',
-  aparte,
-  turno: 0.95,
 });
 
 const hiloDe = (id: 'memcmp' | 'igual', numero: number, en: V3, hasta: V3): Solido => ({
@@ -331,18 +346,29 @@ const hiloDe = (id: 'memcmp' | 'igual', numero: number, en: V3, hasta: V3): Soli
   en,
   hasta,
   radio: 0.06,
-  arco: 0.8,
+  arco: 0.5,
   material: 'papel',
-  turno: 0.95,
 });
 
-/** `memcmp` se ata a las bandejas, donde están los bytes. `==` se ata a la tarjeta del valor. */
-const PREGUNTAS = [
-  tarjeta('memcmp', 'memcmp', [-8, 0, 8.5], [0, 0, 3]),
-  hiloDe('memcmp', 0, [-8, 2.4, 8.5], [-12, 0.45, 1.7]),
-  hiloDe('memcmp', 1, [-8, 2.4, 8.5], [-4, 0.45, 1.7]),
-  tarjeta('igual', '==', [15, 2.5, -7], [3, 3, -3]),
-  hiloDe('igual', 0, [12.2, 4.5, -7], [5, 4.5, -7]),
+const PIE_DE_MEMCMP: V3 = [EMPIEZA.double, 0, 8];
+const [X_DEL_VALOR, ...ALTURA_Y_FONDO_DEL_VALOR] = pieDelValor('double');
+const PIE_DE_IGUAL: V3 = [X_DEL_VALOR + ANCHO_DEL_VALOR / 2 + 5, ...ALTURA_Y_FONDO_DEL_VALOR];
+
+/** `memcmp` se ata a las dos bandejas, donde están los bytes. `==` se ata a la tarjeta del valor. */
+const PREGUNTAS: readonly Solido[] = [
+  tarjeta('memcmp', 'memcmp', PIE_DE_MEMCMP),
+  hiloDe('memcmp', 0, subiendo(PIE_DE_MEMCMP, 2.4, -1), [EMPIEZA.double - 4, 0.45, 1.7]),
+  hiloDe('memcmp', 1, subiendo(PIE_DE_MEMCMP, 2.4, 1), [EMPIEZA.double + 4, 0.45, 1.7]),
+  { ...tarjeta('igual', '==', PIE_DE_IGUAL), ...LO_DE_ARRIBA },
+  {
+    ...hiloDe(
+      'igual',
+      0,
+      subiendo(PIE_DE_IGUAL, 1.2, -2.8),
+      subiendo(pieDelValor('double'), 2, ANCHO_DEL_VALOR / 2),
+    ),
+    ...LO_DE_ARRIBA,
+  },
 ];
 
 /** Lo que guarda cada objeto en este estado. */
@@ -359,7 +385,7 @@ export function montaje(estado: Estado): Montaje {
   const { particula, double } = bytes(estado);
   return {
     metros: 0.01,
-    pose: { mira: [0, 2, -1], distancia: 62, grados: -22, altura: 34 },
+    pose: { mira: [-2.5, 6.5, 4], distancia: 66, grados: -16, altura: 38 },
     solidos: [
       ...TIRA,
       ...objeto('particula', particula),

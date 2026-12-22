@@ -16,7 +16,7 @@ const lamina: Lamina = {
   titulo: 'Del número 3 a la función que lee',
   pregunta: '¿Por dónde pasa `read(3, …)` hasta llegar a la función que sabe leer lo que hay detrás del 3?',
   omite: [
-    'De `struct file` se ven seis de sus 19 miembros, y de la tabla, nueve de los 34. Las cifras dicen dónde está cada uno de verdad.',
+    'De `struct file` se ven cinco de sus 19 miembros, y de la tabla, nueve de los 34. Las cifras dicen dónde está cada uno de verdad.',
     'No se ven los cerrojos ni la cuenta de referencias que impiden que otro hilo cierre el archivo a mitad de la lectura.',
     'Las hojas no guardan la escala entre sí. En la memoria del núcleo del sistema operativo, estas estructuras están repartidas y lejos unas de otras.',
   ],
@@ -96,7 +96,7 @@ const lamina: Lamina = {
       nombre: '`f_op`',
       categoria: 'implementacion',
       queEs: 'La dirección de la tabla de operaciones que le toca a este archivo.',
-      porQue: 'Es la elección entera, apuntada en ocho bytes. Se escribe una vez, al abrir.',
+      porQue: 'Es la elección entera, apuntada en ocho bytes. Se escribe al abrir, y desde ahí no cambia.',
       sinElla: 'Habría que volver al `switch`, con un caso por cada cosa que se puede leer.',
       detalle: ['Hace el papel de `ops` en las figuras del capítulo.'],
       cifras: [enEsteNucleo('Sitio', 'a 8 bytes del principio')],
@@ -128,8 +128,9 @@ const lamina: Lamina = {
       padre: 'archivo',
       nombre: '`f_flags`',
       categoria: 'implementacion',
-      queEs: 'Con qué opciones se abrió, como `O_RDONLY`.',
-      porQue: 'Se comprueban en cada lectura y en cada escritura, mucho después de abrir.',
+      queEs: 'Las opciones con las que se abrió, como `O_NONBLOCK`.',
+      porQue:
+        'Las funciones de la tabla las consultan mucho después de abrir. La de una tubería mira `O_NONBLOCK` en cada lectura.',
       cifras: [enEsteNucleo('Sitio', 'a 40 bytes del principio')],
     },
     {
@@ -161,8 +162,12 @@ const lamina: Lamina = {
       padre: 'inodo',
       nombre: '`i_fop`',
       categoria: 'implementacion',
-      queEs: 'La tabla que recibirá cualquiera que abra este archivo.',
-      porQue: 'Así la elección la hace quien escribió el sistema de archivos, y `open` solo la copia.',
+      queEs: 'La tabla con la que empieza cualquiera que abra este archivo.',
+      porQue: 'Así la elección la hace quien escribió el sistema de archivos, y al abrir basta con copiarla.',
+      detalle: [
+        'En un dispositivo como `/dev/zero`, esta tabla apenas tiene la casilla `open`. Lo que hay en ella busca al controlador y pone la suya en `f_op`.',
+      ],
+      cita: { recurso: VFS, lugar: '«struct file_operations»' },
       cifras: [enEsteNucleo('Sitio', 'a 352 bytes del principio')],
     },
     {
@@ -316,7 +321,7 @@ const lamina: Lamina = {
       tipo: 'apunta',
       desde: 'archivo/f-op',
       hacia: 'tabla',
-      explicacion: 'Todas las tuberías abiertas llevan aquí la misma dirección.',
+      explicacion: 'Todas las tuberías que ha creado `pipe` llevan aquí la misma dirección.',
     },
     {
       tipo: 'apunta',
@@ -329,7 +334,7 @@ const lamina: Lamina = {
       desde: 'archivo/f-op',
       hacia: 'inodo/i-fop',
       explicacion:
-        'La copia se hace al abrir. Desde entonces `read` ya no necesita mirar el inodo para saber a quién llamar.',
+        'La copia se hace al abrir, y en un dispositivo el controlador la cambia enseguida por la suya. Desde entonces `read` ya no necesita mirar el inodo para saber a quién llamar.',
       cita: { recurso: VFS, lugar: '«The File Object»' },
     },
     {
@@ -482,7 +487,8 @@ const lamina: Lamina = {
         { pieza: 'archivo/f-op', texto: '…y le copia la dirección de la tabla.' },
         {
           pieza: 'tabla/open',
-          texto: 'Después llama a la casilla `open` de esa tabla, por si hay algo que preparar.',
+          texto:
+            'Después llama a la casilla `open` de esa tabla, por si hay algo que preparar. En un dispositivo, aquí es donde el controlador pone su propia tabla.',
         },
         { pieza: 'archivo/private-data', texto: 'Lo que prepare se queda apuntado aquí.' },
         {

@@ -74,7 +74,7 @@ El tipo tiene que llevar los parámetros y el resultado porque quien llama por e
 
 <Salida ejemplo="datos-y-operaciones/primer-puntero" paso="otro-tipo" />
 
-Con una conversión explícita se callaría. C deja convertir un puntero a función en otro de otro tipo y volver atrás, pero llamar a la función mientras el puntero lleva un tipo incompatible con el suyo es comportamiento indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.2.3, párr. 8" />.
+Con una conversión explícita ya compila, aunque con `-Wextra` GCC avisa de que los dos tipos no casan. C deja convertir un puntero a función en otro de otro tipo y volver atrás, pero llamar a la función mientras el puntero lleva un tipo incompatible con el suyo es comportamiento indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.2.3, párr. 8" />.
 
 ## Prestarle una comparación a quien ordena
 
@@ -94,22 +94,26 @@ Las direcciones llegan como `const void *`, sin tipo, porque `qsort` no lo conoc
 
 Esa resta de comparaciones parece un rodeo. Si los elementos son enteros, lo natural es restarlos y ya está, porque el signo de la resta dice cuál es mayor.
 
-<Codigo ejemplo="datos-y-operaciones/ordenar" archivo="resta.c" />
+<Codigo ejemplo="datos-y-operaciones/resta" archivo="resta.c" />
 
 <Predice
   id="comparar-restando"
   pregunta="¿En qué orden quedan `2000000000`, `-2000000000`, `5` y `1`?"
-  ejemplo="datos-y-operaciones/ordenar"
-  paso="resta"
+  ejemplo="datos-y-operaciones/resta-al-ejecutar"
+  paso="ejecutar"
 >
   <Opcion salida="-2000000000 1 5 2000000000">De menor a mayor</Opcion>
   <Opcion salida="2000000000 5 1 -2000000000">De mayor a menor</Opcion>
   <Opcion salida="1 5 2000000000 -2000000000">El 1, el 5, el dos mil millones y, al final, su negativo</Opcion>
   <Respuesta>
 
-  <Salida ejemplo="datos-y-operaciones/ordenar" paso="resta-vigilada" />
+  <Salida ejemplo="datos-y-operaciones/resta-al-ejecutar" paso="ejecutar" />
 
-  Dos mil millones menos su negativo son cuatro mil millones, y en un `int` de 32 bits no caben. Que una cuenta con enteros con signo se desborde es comportamiento indefinido. En esta ejecución la resta ha dado −294 967 296, un número negativo, y `qsort` ha entendido que el dos mil millones va antes que su negativo.
+  Dos mil millones menos su negativo son cuatro mil millones, y en un `int` de 32 bits no caben. Que una cuenta con enteros con signo se desborde es comportamiento indefinido. GCC sabe añadir al programa comprobaciones que avisan cuando ocurre. Se piden con `-fsanitize=undefined`, y señalan la línea de la resta:
+
+  <Salida ejemplo="datos-y-operaciones/resta-al-ejecutar" paso="vigilada" />
+
+  En esta ejecución la resta ha dado −294 967 296, un número negativo, y `qsort` ha entendido que el dos mil millones va antes que su negativo.
 
   </Respuesta>
 </Predice>
@@ -156,9 +160,13 @@ Todas las figuras empiezan igual, por un puntero a la tabla que les toca, y detr
 
 `.area = area` pone en la casilla `area` la dirección de la función `area` de este archivo. Las dos funciones son `static`, de modo que ningún otro archivo puede llamarlas por su nombre (<C id="ambito-y-vida">Cuatro preguntas sobre un nombre</C>). Solo se llega a ellas por la tabla. Y la tabla es una sola para todos los círculos, que se limitan a apuntarla.
 
+La última función devuelve algo escrito de una forma nueva. Un tipo entre paréntesis y, detrás, unos valores entre llaves crean allí mismo un objeto de ese tipo, sin darle nombre <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.3.6" />. Las llaves de dentro son para `base`, que es otra `struct`.
+
 Las funciones reciben un `const struct figura *` porque todas las que ocupan la misma casilla tienen que tener el mismo tipo. La de los círculos sabe que lo que le llega es un círculo, y lo convierte. Puede hacerlo porque `base` es el primer miembro, y la norma garantiza que un puntero a una `struct`, convertido, apunta a su primer miembro, y al revés <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.3.2, párr. 17" />.
 
 <Codigo ejemplo="datos-y-operaciones/figuras" archivo="informar.c" region="informar" />
+
+`v` apunta al primero de un array de punteros a figuras. El `const` que está entre los dos asteriscos dice que `informar` no cambia los punteros del array, y el del principio, que tampoco cambia las figuras.
 
 `f->ops->area(f)` se lee de izquierda a derecha. De la figura se va a su tabla, de la tabla a la casilla `area`, y a la función que haya allí se la llama con `f`. La figura sale dos veces, la primera para encontrar la función y la segunda para decirle con qué figura trabaja.
 
@@ -210,7 +218,7 @@ Este teclado se puede leer. Escribir en un teclado no tiene sentido, así que su
   <Opcion correcta>Una señal mata el programa</Opcion>
   <Respuesta>
 
-  <Salida ejemplo="datos-y-operaciones/hueco" paso="donde" />
+  <Salida ejemplo="datos-y-operaciones/hueco-al-ejecutar" paso="donde" />
 
   Los miembros que no se nombran al dar valor inicial a una `struct` se quedan a cero <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.11, párr. 11 y 22" />, y un puntero a cero es un puntero nulo. El procesador ha saltado a la dirección 0. `$rip` es la dirección de la instrucción que iba a ejecutar, y el depurador escribe `??` porque ahí no hay ninguna función que nombrar. GCC no había dicho nada, ni con `-Wall -Wextra`.
 
@@ -243,9 +251,13 @@ A 8 bytes del principio está `f_op`, un puntero a una `struct file_operations`.
 
 Lee la línea de `read` con lo que ya sabes. Es un puntero a una función que recibe el archivo abierto, el sitio donde dejar los bytes, cuántos y una posición, y devuelve un `ssize_t`, que es un entero con signo porque tiene que poder decir −1. La tabla ocupa 272 bytes y tiene 34 miembros. Uno de los que aquí no salen, `iterate_shared`, es el que recorre los nombres de una carpeta <F id="03-especificacion-2025-kdoc-vfs" en="«struct file_operations»" />. Por eso las carpetas se leen con otra llamada al sistema y `read` se niega.
 
-¿Quién decide cuál de las muchas tablas le toca a un archivo? El sistema de archivos que lo abre. Al llamar a `open`, el núcleo pide una `struct file` nueva y le pone la tabla que venía apuntada en los datos del archivo, los que guarda el sistema de archivos. Después llama a la casilla `open` de esa misma tabla, por si el sistema de archivos tiene algo que preparar <F id="03-especificacion-2025-kdoc-vfs" en="«The File Object»" />. A partir de ahí nadie vuelve a preguntar de qué era. `read` toma el número, encuentra la `struct file` en la tabla de descriptores del proceso y llama a lo que haya en la casilla.
+¿Quién decide cuál de las muchas tablas le toca a un archivo? El sistema de archivos que lo abre. Al llamar a `open`, el núcleo pide una `struct file` nueva y le pone la tabla que venía apuntada en los datos del archivo, los que guarda el sistema de archivos. Después llama a la casilla `open` de esa misma tabla, por si el sistema de archivos tiene algo que preparar <F id="03-especificacion-2025-kdoc-vfs" en="«The File Object»" />.
 
-Toca el 3 y sigue el camino hasta la función. Después cambia lo que hay detrás del descriptor y mira qué piezas se mueven y cuáles no.
+Con un dispositivo como `/dev/zero`, el sistema de archivos sabe que ahí hay un dispositivo y nada más. La tabla que pone apenas tiene la casilla `open`, y lo que hay en ella busca al controlador y cambia la tabla de la `struct file` por la suya <F id="03-especificacion-2025-kdoc-vfs" en="«struct file_operations»" />. Así acaba `read` en un controlador que se cargó mucho después de que ella se compilara.
+
+A partir de ahí nadie vuelve a preguntar de qué era. `read` toma el número, encuentra la `struct file` en la tabla de descriptores del proceso y llama a lo que haya en la casilla.
+
+Toca el 3 y sigue el camino hasta la función. Después haz el otro recorrido, el de `open`, que cuenta quién dejó la tabla ahí.
 
 <Lamina id="lam-tabla-de-operaciones" />
 
@@ -253,7 +265,7 @@ Las tablas tienen nombre, y el núcleo los enseña en `/proc/kallsyms`:
 
 <Salida ejemplo="datos-y-operaciones/tablas-del-nucleo" paso="nombres" />
 
-Ahí están las que han contestado al principio del capítulo. `pipefifo_fops` es la de las tuberías, `eventfd_fops` la del contador y `null_fops` la de `/dev/null`. Los archivos tienen varias, porque hay varios sistemas de archivos: `ext4_file_operations` es la de un archivo guardado en un disco con ext4, y `shmem_file_operations`, la de uno que vive en memoria. En el Linux de esta máquina hay 432 nombres que acaban como los de estas tablas:
+Ahí están las que han contestado al principio del capítulo. `pipeanon_fops` es la de las tuberías que crea `pipe`, y `pipefifo_fops`, la de las que tienen nombre en una carpeta. Desde fuera se leen igual, y cada una tiene sus funciones. `eventfd_fops` es la del contador y `null_fops`, la de `/dev/null`. Los archivos tienen varias, porque hay varios sistemas de archivos: `ext4_file_operations` es la de un archivo guardado en un disco con ext4, y `shmem_file_operations`, la de uno que vive en memoria. En el Linux de esta máquina hay 432 nombres que acaban como los de estas tablas:
 
 <Salida ejemplo="datos-y-operaciones/tablas-del-nucleo" paso="cuantas" />
 
@@ -430,12 +442,14 @@ Para ver qué tal apuesta bastan dos funciones diminutas y una tabla con las dos
 
   <Salida ejemplo="datos-y-operaciones/coste" paso="medir" />
 
-  Lo previsible sería que el azar fuese lo peor, y en esta máquina no lo es. Con un orden que un niño adivina a la tercera, el procesador falla casi todas.
+  Lo previsible sería que el azar fuese lo peor, y en esta máquina no lo es. Con un orden que un niño adivina a la tercera, y por lo que tarda, el procesador debe de fallar casi todas.
 
   </Respuesta>
 </Predice>
 
 Si el destino es siempre el mismo, la tabla sale casi gratis, 0,04 ns más que la llamada directa. El manual de AMD para este procesador, un Zen 4, dice que un salto que siempre ha ido al mismo lugar se predice con el destino que quedó guardado <F id="amd-2023-sog-zen4-57647" en="§2.8.1.4" />. Al azar, cada llamada cuesta unos 3,3 ns más, y alternando, 6,2.
+
+Si lo pruebas, hazlo con la máquina tranquila. Con otros programas compitiendo por el procesador, los tiempos suben y el orden puede cambiar.
 
 Los dos números encajan si la apuesta es «adonde fui la última vez». Alternando se falla en todas, y al azar, en la mitad. La mitad de 6,2 es 3,1.
 
@@ -575,7 +589,7 @@ Con el estado guardado en el control ha pasado algo parecido. Python permite esc
 
 <Salida ejemplo="datos-y-operaciones/generador" paso="ejecutar" />
 
-Se lee como la versión con hilo y no hay ningún hilo. Mientras espera, la línea por la que iba y sus variables están en un objeto corriente, `gi_frame`, y el programa las ha podido imprimir. El intérprete ha convertido el estado del control en datos. Las <T id="corutina" adelanto="funciones que se pueden suspender y continuar más tarde">corrutinas</T> de C++ hacen algo parecido. Lo que tiene que sobrevivir a una pausa va a una zona de memoria que la norma llama el estado de la corrutina <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.5.4, párr. 9" />, y la verás por dentro en <C id="corutinas-en-cpp">Corutinas en C++</C>.
+Se lee como la versión con hilo y no hay ningún hilo. Mientras espera, la línea por la que iba y sus variables están en un objeto corriente, `gi_frame`, y el programa las ha podido imprimir. El intérprete ha convertido el estado del control en datos. Las <T id="corutina" adelanto="funciones que se pueden suspender y continuar más tarde">corutinas</T> de C++ hacen algo parecido. Lo que tiene que sobrevivir a una pausa va a una zona de memoria que la norma llama el estado de la corutina <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.5.4, párr. 9" />, y la verás por dentro en <C id="corutinas-en-cpp">Corutinas en C++</C>.
 
 ## Una tabla que no es la suya
 

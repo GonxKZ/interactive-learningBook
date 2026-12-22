@@ -1,8 +1,8 @@
 {
   "id": "datos-y-operaciones/tablas-del-nucleo",
-  "huella": "fd0a30d8e1125459eb68fd61f2739d83ffe99ba48d52db8bc6830575579471ee",
+  "huella": "92beea61744f7d51d8965c7d87eb8b2260125d12a5c21ca0449177c00485150b",
   "huellas": {
-    "manifiesto": "47714b82629770a09dc3229decb0b7d57b0750b597f783f7b94e32e05ff63903",
+    "manifiesto": "20c6604ee34f27bee5d70fe4df105c77faed2ab62560dd3961cb38d31f03145d",
     "archivos": [
       {
         "nombre": "vacio.c",
@@ -10,7 +10,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:04:36.420Z",
+  "ejecutado": "2026-12-22T04:37:34.489Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -35,10 +35,10 @@
     },
     {
       "id": "nombres",
-      "orden": "grep -wE 'shmem_file_operations|ext4_file_operations|ext4_dir_operations|pipefifo_fops|socket_file_ops|zero_fops|null_fops|eventfd_fops|eventpoll_fops' /proc/kallsyms | cut -d' ' -f2-",
+      "orden": "grep -wE 'shmem_file_operations|ext4_file_operations|ext4_dir_operations|pipeanon_fops|pipefifo_fops|socket_file_ops|zero_fops|null_fops|eventfd_fops|eventpoll_fops' /proc/kallsyms | cut -d' ' -f2-",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "d shmem_file_operations\nD pipefifo_fops\nd eventpoll_fops\nd eventfd_fops\nD ext4_dir_operations\nD ext4_file_operations\nd zero_fops\nd null_fops\nd socket_file_ops\n",
+      "salida": "d shmem_file_operations\nD pipefifo_fops\nd pipeanon_fops\nd eventpoll_fops\nd eventfd_fops\nD ext4_dir_operations\nD ext4_file_operations\nd zero_fops\nd null_fops\nd socket_file_ops\n",
       "errores": ""
     },
     {

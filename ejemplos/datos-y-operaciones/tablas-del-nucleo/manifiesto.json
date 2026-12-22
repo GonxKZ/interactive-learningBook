@@ -1,37 +1,61 @@
 {
   "id": "datos-y-operaciones/tablas-del-nucleo",
   "titulo": "Las tablas de operaciones del núcleo que está en marcha",
-  "archivos": ["vacio.c"],
+  "archivos": [
+    "vacio.c"
+  ],
   "pasos": [
     {
       "id": "archivo",
       "titulo": "El principio de struct file en este núcleo",
       "orden": "uname -r && pahole -C file /sys/kernel/btf/vmlinux 2>/dev/null | sed -n '1,8p'",
-      "espera": { "clase": "exito", "salida": { "contiene": "f_op;" } }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "f_op;"
+        }
+      }
     },
     {
       "id": "operaciones",
       "titulo": "Algunas casillas de struct file_operations",
       "orden": "pahole -C file_operations /sys/kernel/btf/vmlinux 2>/dev/null | grep -E '^struct|\\(\\*(llseek|read|write|read_iter|poll|mmap|open|release|show_fdinfo)\\)|members'",
-      "espera": { "clase": "exito", "salida": { "contiene": "(*read)" } }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(*read)"
+        }
+      }
     },
     {
       "id": "nombres",
       "titulo": "Los nombres de algunas tablas",
-      "orden": "grep -wE 'shmem_file_operations|ext4_file_operations|ext4_dir_operations|pipefifo_fops|socket_file_ops|zero_fops|null_fops|eventfd_fops|eventpoll_fops' /proc/kallsyms | cut -d' ' -f2-",
-      "espera": { "clase": "exito", "salida": { "contiene": "pipefifo_fops" } }
+      "orden": "grep -wE 'shmem_file_operations|ext4_file_operations|ext4_dir_operations|pipeanon_fops|pipefifo_fops|socket_file_ops|zero_fops|null_fops|eventfd_fops|eventpoll_fops' /proc/kallsyms | cut -d' ' -f2-",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pipeanon_fops"
+        }
+      }
     },
     {
       "id": "cuantas",
       "titulo": "Cuántos nombres de este núcleo acaban como una tabla de operaciones de archivo",
       "orden": "grep -cE ' [dDrR] [a-z0-9_]+(_fops|_file_operations|_file_ops)$' /proc/kallsyms",
-      "espera": { "clase": "exito" }
+      "espera": {
+        "clase": "exito"
+      }
     },
     {
       "id": "sin-read",
       "titulo": "Un descriptor cuya tabla no tiene read",
       "orden": "gcc -std=gnu23 -Wall -Wextra vacio.c -o vacio && ./vacio",
-      "espera": { "clase": "exito", "salida": { "contiene": "Invalid argument" } }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Invalid argument"
+        }
+      }
     }
   ],
   "determinista": true

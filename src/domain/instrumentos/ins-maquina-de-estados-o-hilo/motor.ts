@@ -235,10 +235,10 @@ const TAMANO: Cifra = {
   matiz: '`sizeof(struct conexion)` en x86-64',
 };
 const PILA: Cifra = {
-  nombre: 'Ocupa',
-  valor: 'unos 9 KiB de memoria y 8 MiB de direcciones',
+  nombre: 'Reserva',
+  valor: '8 MiB de direcciones',
   categoria: 'observacion',
-  matiz: 'por hilo, con 400 hilos esperando en la máquina del libro',
+  matiz: 'para la pila de cada hilo, en la máquina del libro',
 };
 
 type Ficha = Pick<PiezaViva, 'nombre' | 'valor' | 'explicacion'> & Partial<PiezaViva>;

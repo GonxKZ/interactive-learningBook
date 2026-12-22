@@ -106,7 +106,8 @@ const diseccion: Diseccion = {
       nombre: '`const void *b`',
       categoria: 'norma',
       queEs: 'La dirección del otro elemento.',
-      porQue: 'Comparar es cosa de dos.',
+      porQue:
+        '`qsort` pregunta siempre por una pareja. Con saber cuál de los dos va antes le basta para ordenar el array entero.',
       capitulo: 'punteros-y-arrays',
     },
     {

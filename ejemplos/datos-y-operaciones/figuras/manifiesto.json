@@ -1,25 +1,47 @@
 {
   "id": "datos-y-operaciones/figuras",
   "titulo": "Figuras que saben calcular su área",
-  "archivos": ["figura.h", "circulo.c", "rectangulo.c", "informar.c", "dos.c", "tres.c"],
+  "archivos": [
+    "figura.h",
+    "circulo.c",
+    "rectangulo.c",
+    "informar.c",
+    "dos.c",
+    "tres.c"
+  ],
   "pasos": [
     {
       "id": "ejecutar",
       "titulo": "Compilar cada archivo por separado, enlazar y ejecutar",
       "orden": "gcc -std=c23 -Wall -Wextra -c circulo.c rectangulo.c informar.c dos.c && gcc circulo.o rectangulo.o informar.o dos.o -o dos && ./dos",
-      "espera": { "clase": "exito", "salida": { "contiene": "rectángulo: área 6.00, perímetro 10.00" } }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "rectángulo: área 6.00, perímetro 10.00"
+        }
+      }
     },
     {
       "id": "triangulo",
-      "titulo": "Añadir el triángulo sin volver a compilar informar.c",
+      "titulo": "Compilar tres.c y enlazar",
       "orden": "gcc -std=c23 -Wall -Wextra -c tres.c && gcc circulo.o informar.o tres.o -o tres && ./tres",
-      "espera": { "clase": "exito", "salida": { "contiene": "triángulo: área 6.00, perímetro 12.00" } }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "triángulo: área 6.00, perímetro 12.00"
+        }
+      }
     },
     {
       "id": "llamada",
       "titulo": "Las dos llamadas de informar, en ensamblador",
       "orden": "gcc -std=c23 -O2 -c informar.c && objdump -d -M intel --no-show-raw-insn --disassemble=informar informar.o | grep -B2 'call *QWORD'",
-      "espera": { "clase": "exito", "salida": { "contiene": "call" } }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "call"
+        }
+      }
     }
   ],
   "determinista": true,

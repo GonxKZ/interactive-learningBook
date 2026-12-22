@@ -6,6 +6,7 @@
  * antes de que empezara otra vaya delante de ella. Las que no han acabado pueden haber hecho ya su efecto o
  * no, así que se prueban las dos cosas.
  */
+import { contenido, haHechoSuEfecto } from './maquina.ts';
 import type { Estado, Estructura, Operacion } from './tipos.ts';
 
 export interface EnLaFila {
@@ -38,19 +39,29 @@ function hacer(
   }
 }
 
-/** Una fila que lo explica todo, o `null` si no hay ninguna. */
-export function ponerEnFila({ estructura, inicial, hilos, marcha }: Estado): readonly EnLaFila[] | null {
+/** Con qué se da por acabada una fila. */
+interface Meta {
+  /** De cada hilo, cuántas pueden entrar en ella. */
+  readonly caben: readonly number[];
+  /** `hechas` dice cuántas de cada hilo están ya, y `valores`, lo que quedaría guardado. */
+  readonly basta: (hechas: readonly number[], valores: readonly number[]) => boolean;
+}
+
+/** Busca una fila que llegue a la meta; `null` si no hay ninguna. */
+function buscar(
+  { estructura, inicial, hilos, marcha }: Estado,
+  { caben, basta }: Meta,
+): readonly EnLaFila[] | null {
   const imposibles = new Set<string>();
 
-  /** `hechas` dice cuántas de cada hilo están ya en la fila. */
   const probar = (hechas: readonly number[], valores: readonly number[]): readonly EnLaFila[] | null => {
-    if (marcha.every(({ acabadas }, orden) => (hechas[orden] ?? 0) >= acabadas)) return [];
+    if (basta(hechas, valores)) return [];
     const clave = `${hechas.join()}|${valores.join()}`;
     if (imposibles.has(clave)) return null;
     for (const [orden, { historia }] of marcha.entries()) {
       const cual = hechas[orden] ?? 0;
       const [suya, operacion] = [historia[cual], hilos[orden]?.[cual]];
-      if (suya === undefined || operacion === undefined) continue;
+      if (cual >= (caben[orden] ?? 0) || suya === undefined || operacion === undefined) continue;
       // Las que habían acabado antes de que esta empezara tienen que estar ya.
       if (!suya.despuesDe.every((acabadas, otro) => (hechas[otro] ?? 0) >= acabadas)) continue;
       const hecho = hacer(estructura, valores, operacion);
@@ -71,4 +82,23 @@ export function ponerEnFila({ estructura, inicial, hilos, marcha }: Estado): rea
     marcha.map(() => 0),
     inicial,
   );
+}
+
+/** Una fila que explica todo lo que se ha devuelto, o `null` si no hay ninguna. */
+export const ponerEnFila = (estado: Estado): readonly EnLaFila[] | null =>
+  buscar(estado, {
+    caben: estado.marcha.map(({ historia }) => historia.length),
+    basta: (hechas) => estado.marcha.every(({ acabadas }, orden) => (hechas[orden] ?? 0) >= acabadas),
+  });
+
+/**
+ * Una fila que además deja guardado lo que hay ahora, o `null` si no hay ninguna. Aquí no se prueban las dos cosas
+ * con las que están a medias, porque la máquina sabe cuáles han cambiado ya la estructura.
+ */
+export function ponerEnFilaLoGuardado(estado: Estado): readonly EnLaFila[] | null {
+  const caben = estado.marcha.map((hilo) => hilo.acabadas + (haHechoSuEfecto(hilo) ? 1 : 0));
+  const guardado = contenido(estado).join();
+  const basta: Meta['basta'] = (hechas, valores) =>
+    caben.every((cuantas, orden) => hechas[orden] === cuantas) && valores.join() === guardado;
+  return buscar(estado, { caben, basta });
 }

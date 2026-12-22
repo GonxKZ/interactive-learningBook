@@ -2,10 +2,10 @@
 import type { Cifra } from '../../../anatomia/anatomia.ts';
 import type { PiezaViva, RelacionViva } from '../../nucleo/motor.ts';
 import { codigoDelPaso, llamada } from './codigo.ts';
-import { ponerEnFila } from './historia.ts';
+import { ponerEnFila, ponerEnFilaLoGuardado } from './historia.ts';
 import { contenido, nodoEn, operacionDe, pasoDe, pasosDe, quienImpide } from './maquina.ts';
 import { conMayuscula, enumerar, idDeNodo, losHilos, nombrar } from './textos.ts';
-import type { Estado, EstadoDeNodo, Hilo, NombreDeRegistro, Nodo, Puntero } from './tipos.ts';
+import type { Direccion, Estado, EstadoDeNodo, Hilo, NombreDeRegistro, Nodo, Puntero } from './tipos.ts';
 
 const esperaParaLiberar = ({ recuperacion }: Estado): boolean =>
   recuperacion === 'peligro' || recuperacion === 'epocas' || recuperacion === 'rcu';
@@ -25,6 +25,19 @@ export function piezas(estado: Estado): readonly string[] {
 
 const hacia = ({ a }: Puntero, tipo: RelacionViva['tipo'], explicacion: string): readonly RelacionViva[] =>
   a === null ? [] : [{ tipo, hacia: idDeNodo(a), explicacion }];
+
+const estaLibre = ({ nodos }: Estado, direccion: Direccion | null): boolean =>
+  nodoEn(nodos, direccion)?.estado === 'libre';
+
+/** Lo que protege un hilo. Los dos punteros de peligro pueden señalar el mismo nodo. */
+const protege = (estado: Estado, { peligros }: Hilo, porque: string): readonly RelacionViva[] =>
+  [...new Set(peligros)].map((direccion) => ({
+    tipo: 'protege',
+    hacia: idDeNodo(direccion),
+    explicacion: estaLibre(estado, direccion)
+      ? 'Lo ha anotado tarde: ya estaba liberado. Se enterará al volver a mirar.'
+      : porque,
+  }));
 
 // ------------------------------------------------------------------------------------- Los hilos
 
@@ -71,11 +84,7 @@ function examinarHilo(estado: Estado, hilo: number, suyo: Hilo): PiezaViva {
       ...(estado.recuperacion === 'peligro' ? [`${id}/peligro`] : []),
       `${id}/cajon`,
     ],
-    relaciones: suyo.peligros.map((direccion) => ({
-      tipo: 'protege',
-      hacia: idDeNodo(direccion),
-      explicacion: 'Lo tiene anotado, y mientras no lo borre nadie puede liberarlo.',
-    })),
+    relaciones: protege(estado, suyo, 'Lo tiene anotado, y mientras no lo borre nadie puede liberarlo.'),
   };
 }
 
@@ -176,9 +185,15 @@ function examinarExtremo(estado: Estado, id: 'cabeza' | 'final'): PiezaViva | nu
     valor: conMayuscula(nombrar(puntero)),
     explicacion: (() => {
       if (publicado) return 'Los lectores llegan por aquí. Cambiarlo es un solo paso.';
+      if (estaLibre(estado, puntero.a)) {
+        const quien = `${puntero.a ?? ''} ya está liberado. Quien entre por aquí leerá memoria liberada`;
+        return id === 'final' ? `${quien}.` : `${quien}, y lo que hubiera detrás se ha perdido.`;
+      }
       if (id === 'final') return 'Puede quedarse un nodo atrás. Quien lo vea lo pone en su sitio.';
-      return valores.length === 0
-        ? 'No hay nada guardado.'
+      const [unico, ...otros] = valores;
+      if (unico === undefined) return 'No hay nada guardado.';
+      return otros.length === 0
+        ? `Desde aquí se llega al ${unico}, y detrás no hay nada.`
         : `Desde aquí se llega a ${enumerar(valores.map(String))}, por ese orden.`;
     })(),
     partes: [],
@@ -236,13 +251,21 @@ function examinarFila(estado: Estado): PiezaViva {
       explicacion: 'Se ha leído memoria liberada, y lo que devuelva el programa no significa nada.',
     };
   }
-  const fila = ponerEnFila(estado);
-  if (fila === null) {
+  if (ponerEnFila(estado) === null) {
     return {
       ...comun,
       valor: 'No hay manera',
       explicacion:
         'Ningún orden de las operaciones, hechas una detrás de otra, da lo que ha devuelto cada una. Eso es que la estructura se ha roto.',
+    };
+  }
+  const fila = ponerEnFilaLoGuardado(estado);
+  if (fila === null) {
+    return {
+      ...comun,
+      valor: 'Lo devuelto cuadra, lo guardado no',
+      explicacion:
+        'Hay un orden que explica lo que ha devuelto cada operación, pero con ninguno quedaría guardado lo que hay ahora. La estructura se ha roto, y lo notará quien venga después.',
     };
   }
   return {
@@ -302,13 +325,9 @@ export function examinar(estado: Estado, id: string): PiezaViva | null {
       ...comun,
       nombre: `Los punteros de peligro del hilo ${hilo}`,
       ingles: 'hazard pointers',
-      valor: suyo.peligros.length === 0 ? 'Sin anotar' : enumerar(suyo.peligros),
+      valor: suyo.peligros.length === 0 ? 'Sin anotar' : enumerar([...new Set(suyo.peligros)]),
       explicacion: 'Los escribe él y los leen todos. Dicen: esto lo estoy mirando, no lo liberéis.',
-      relaciones: suyo.peligros.map((direccion) => ({
-        tipo: 'protege',
-        hacia: idDeNodo(direccion),
-        explicacion: 'Mientras esté anotado, nadie lo libera.',
-      })),
+      relaciones: protege(estado, suyo, 'Mientras esté anotado, nadie lo libera.'),
     };
   }
   const [, clase, cual = ''] = /^(operacion|registro)-([a-z0-9]+)$/u.exec(parte) ?? [];

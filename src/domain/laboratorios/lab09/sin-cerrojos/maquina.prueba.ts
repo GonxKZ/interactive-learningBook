@@ -277,6 +277,22 @@ describe('la memoria se vuelve a usar', () => {
     expect(mover(estado, 1).nodos[0]).toMatchObject({ estado: 'en-uso', siguiente: { a: null, cuenta: 1 } });
   });
 
+  it('en la pila con contador, el número es de la cabeza y `sig` no lleva ninguno', () => {
+    const inicio = empezar({
+      recuperacion: 'contador',
+      hilos: [[meter(2), meter(3), SACAR], [meter(4)]],
+      inicial: [1],
+    });
+    const uno = acabar(mover(inicio, 2), 1);
+    const dos = acabar(uno, 1);
+    expect(dos.cabeza).toMatchObject({ a: 'D', cuenta: 2 });
+    expect(dos.nodos.map(({ siguiente }) => siguiente.cuenta)).toEqual([0, 0, 0, 0]);
+    // Tampoco si se lo ha apuntado después de fallar.
+    const fallado = mover(dos, 2);
+    expect(fallado.nodos[1]?.siguiente).toMatchObject({ a: 'D', cuenta: 0 });
+    expect(elHilo(mover(fallado, 1, 1), 1).registros.siguiente).toMatchObject({ a: 'C', cuenta: 0 });
+  });
+
   it('seguir un puntero a un nodo liberado rompe el programa, y nadie avanza más', () => {
     const estado = acabar(
       mover(empezar({ recuperacion: 'inmediata', hilos: [[SACAR], [SACAR, SACAR]], inicial: [1, 2] }), 1),
@@ -320,7 +336,7 @@ describe('ABA', () => {
     expect(enganado.cabeza.a).toBe('B');
     expect(enganado.nodos.map(({ estado: como }) => como)).toEqual(['en-uso', 'libre', 'en-uso']);
     expect(sucesosAl(enganado, 1)).toContainEqual(
-      expect.objectContaining({ tipo: 'lee-valor', valor: 4, esOtro: true }),
+      expect.objectContaining({ tipo: 'lee-valor', valor: 4, sorpresa: 'es-otro' }),
     );
   });
 
@@ -372,6 +388,33 @@ describe('la cola', () => {
     expect(pasoDe(mover(estado, 1), 1)).toBe('leer-cabeza');
   });
 
+  it('quien mete vuelve a mirar el final, porque el nodo que era puede haber salido y estar otra vez en uso', () => {
+    const inicio = empezar({
+      estructura: 'cola',
+      recuperacion: 'contador',
+      hilos: [
+        [meter(7), SACAR],
+        [meter(8), SACAR, meter(9)],
+      ],
+    });
+    // El 1 lee el final, A, y se para. El 2 mete, saca, libera A y se la vuelven a dar para el 9.
+    const vuelto = mover(acabar(acabar(mover(inicio, 1, 1), 2), 2), 2);
+    expect(vuelto.nodos[0]).toMatchObject({
+      direccion: 'A',
+      vida: 2,
+      valor: 9,
+      siguiente: { a: null, cuenta: 1 },
+    });
+    // Detrás de A no hay nada, y el CAS sobre su `sig` acertaría: lo único que lo impide es volver a mirar.
+    const mirado = mover(vuelto, 1);
+    expect(elHilo(mirado, 1).registros.siguiente).toMatchObject({ a: null, cuenta: 1 });
+    expect(sucesosAl(mirado, 1)).toEqual([
+      expect.objectContaining({ tipo: 'comprueba', donde: 'final', sigue: false }),
+    ]);
+    expect(pasoDe(mover(mirado, 1), 1)).toBe('leer-final');
+    expect(devueltos(acabar(acabar(mirado, 1), 1), 1)).toEqual([null, 7]);
+  });
+
   it('con punteros de peligro se anotan los dos nodos que se van a mirar', () => {
     const inicio = empezar({ estructura: 'cola', recuperacion: 'peligro', hilos: [[SACAR]], inicial: [1] });
     const anotado = mover(inicio, 1, 1);
@@ -390,6 +433,22 @@ describe('la cola', () => {
     expect(sucesosAl(vacia, 1)).toEqual([{ tipo: 'anota', hilo: 1, direccion: null }]);
     expect(elHilo(mover(vacia, 1), 1).peligros).toEqual(['A']);
     expect(devueltos(acabar(vacia, 1), 1)).toEqual([null]);
+  });
+
+  it('al anotar otra vez el primer puntero de peligro, el segundo sigue puesto', () => {
+    const inicio = empezar({
+      estructura: 'cola',
+      recuperacion: 'peligro',
+      hilos: [[SACAR], [SACAR]],
+      inicial: [1, 2],
+    });
+    const conLosDos = acabar(mover(inicio, 1, 1, 1, 1, 1, 1), 2);
+    expect(elHilo(conLosDos, 1).peligros).toEqual(['A', 'B']);
+    // La cabeza ha cambiado: vuelve a leerla y anota B, que ya tenía en el segundo.
+    const otraVez = mover(conLosDos, 1, 1, 1);
+    expect(elHilo(otraVez, 1).peligros).toEqual(['B', 'B']);
+    expect(elHilo(mover(otraVez, 1, 1, 1, 1), 1).peligros).toEqual(['B', 'C']);
+    expect(elHilo(acabar(otraVez, 1), 1).peligros).toEqual([]);
   });
 });
 

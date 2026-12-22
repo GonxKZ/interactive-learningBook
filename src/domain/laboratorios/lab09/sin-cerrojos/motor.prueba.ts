@@ -178,7 +178,7 @@ describe('lo que se cuenta', () => {
       'El hilo 1 lee el final: B.',
       'El hilo 1 mira detrás de B y no hay ningún nodo.',
       'El hilo 1 vuelve a mirar el final, y sigue siendo B.',
-      'El hilo 1 espera nada en el siguiente de B, encuentra nada y pone C.',
+      'El hilo 1 espera que no haya nada en el siguiente de B, y así es. Pone C.',
       'El hilo 1 mueve el final desde B hasta C.',
       'El hilo 1 ha acabado.',
     ]);
@@ -195,6 +195,58 @@ describe('lo que se cuenta', () => {
     ]);
   });
 
+  it('un CAS que esperaba no encontrar nada, y uno que ya no encuentra nada', () => {
+    const vacia = mover(empezar({ hilos: [[meter(2)], [meter(3)]] }), 1, 2, 2);
+    expect(loQueCuenta(vacia, avanzar(1))).toEqual([
+      'El hilo 1 espera que no haya nada en la cabeza y encuentra B. No cambia nada y lo intenta otra vez.',
+    ]);
+    const sacado = mover(empezar({ hilos: [[meter(2)], [SACAR]], inicial: [1] }), 1, 2, 2, 2);
+    expect(loQueCuenta(sacado, avanzar(1))).toEqual([
+      'El hilo 1 espera A en la cabeza y no encuentra nada. No cambia nada y lo intenta otra vez.',
+    ]);
+  });
+
+  it('en la cola con contador, un hueco que no es el mismo hueco', () => {
+    const inicio = empezar({
+      estructura: 'cola',
+      recuperacion: 'contador',
+      hilos: [[meter(7)], [meter(8), SACAR, meter(9)]],
+    });
+    // El 1 mira detrás de A, comprueba que sigue siendo el final y se para. El 2 mete, saca y vuelve a pedir A.
+    const parado = mover(inicio, 1, 1, 1, 1, ...Array.from({ length: 14 }, () => 2));
+    expect(parado.nodos[0]).toMatchObject({ direccion: 'A', estado: 'en-uso', vida: 2 });
+    expect(loQueCuenta(parado, avanzar(1))).toEqual([
+      'El hilo 1 espera que no haya nada en el siguiente de A y encuentra el número 1. No cambia nada y lo intenta otra vez.',
+    ]);
+    const enElNuevo = mover(parado, 2, 2, 2);
+    expect(loQueCuenta(enElNuevo, avanzar(2))).toEqual([
+      'El hilo 2 espera que no haya nada en el siguiente de C, y así es. Pone A con el número 1.',
+    ]);
+  });
+
+  it('con contador se puede mirar un nodo liberado, y se dice', () => {
+    const inicio = empezar({
+      recuperacion: 'contador',
+      hilos: [[SACAR], [SACAR, meter(4)]],
+      inicial: [1, 2],
+    });
+    const liberado = mover(inicio, 1, 2, 2, 2, 2);
+    expect(loQueCuenta(liberado, avanzar(1))).toEqual([
+      'El hilo 1 mira detrás de A y ve B. Ese nodo ya está liberado.',
+    ]);
+    expect(loQueCuenta(mover(liberado, 2), avanzar(1))).toEqual([
+      'El hilo 1 mira detrás de A y ve B. No es el nodo que había cuando cogió el puntero.',
+    ]);
+    const cola = empezar({
+      estructura: 'cola',
+      recuperacion: 'contador',
+      hilos: [[SACAR], [SACAR, SACAR]],
+      inicial: [1, 2],
+    });
+    const tarde = mover(cola, 1, 1, 1, 1, ...Array.from({ length: 14 }, () => 2));
+    expect(loQueCuenta(tarde, avanzar(1))).toEqual(['El hilo 1 lee 1 en B. Ese nodo ya está liberado.']);
+  });
+
   it('volver a mirar y encontrar otra cosa', () => {
     const inicio = empezar({ recuperacion: 'peligro', hilos: [[SACAR], [meter(2)]], inicial: [1] });
     const anotado = mover(inicio, 1, 1);
@@ -206,6 +258,13 @@ describe('lo que se cuenta', () => {
     ]);
     expect(loQueCuenta(mover(anotado, 2, 2), avanzar(1))).toEqual([
       'El hilo 1 vuelve a mirar la cabeza, y ahora es B. Empieza otra vez.',
+    ]);
+    const sinNada = mover(
+      empezar({ recuperacion: 'peligro', hilos: [[SACAR], [SACAR]], inicial: [1] }),
+      ...[1, 1, 2, 2, 2, 2, 2],
+    );
+    expect(loQueCuenta(sinNada, avanzar(1))).toEqual([
+      'El hilo 1 vuelve a mirar la cabeza, y ya no hay nada. Empieza otra vez.',
     ]);
   });
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ponerEnFila } from './historia.ts';
-import { iniciar } from './maquina.ts';
+import { ponerEnFila, ponerEnFilaLoGuardado } from './historia.ts';
+import { avanzar, iniciar } from './maquina.ts';
 import type { Anotada, Estado, Estructura, Operacion } from './tipos.ts';
 
 const SACAR: Operacion = { tipo: 'sacar' };
@@ -131,5 +131,70 @@ describe('una operación a medias', () => {
     expect(fila(historia('pila', [], [[[meter(5), undefined, [0, 0]]], [[SACAR, null, [0, 0]]]]))).toBe(
       '2.1',
     );
+  });
+});
+
+describe('lo que queda guardado', () => {
+  const cuadraLoGuardado = (estado: Estado): boolean => ponerEnFilaLoGuardado(estado) !== null;
+  const jugar = (estado: Estado, ...hilos: readonly number[]): Estado =>
+    hilos.reduce((actual, hilo) => avanzar(actual, hilo)?.estado ?? actual, estado);
+
+  it('en una historia buena cuadra después de cada paso, con operaciones a medias también', () => {
+    for (const estructura of ['pila', 'cola'] as const) {
+      let estado = iniciar({
+        estructura,
+        recuperacion: 'epocas',
+        hilos: [
+          [meter(2), SACAR, SACAR],
+          [SACAR, SACAR, meter(3)],
+        ],
+        inicial: [1],
+        turnos: [],
+      });
+      for (let paso = 7; paso !== 0; paso = (paso * 75 + 74) % 65_537) {
+        const avance = avanzar(estado, 1 + (paso % 2)) ?? avanzar(estado, 2 - (paso % 2));
+        if (avance === null) break;
+        ({ estado } = avance);
+        expect(cuadraLoGuardado(estado)).toBe(true);
+      }
+      expect(estado.marcha.map(({ acabadas }) => acabadas)).toEqual([3, 3]);
+    }
+  });
+
+  it('la que ya ha cambiado la estructura cuenta aunque no haya acabado, y la que no, no', () => {
+    const inicio = iniciar({
+      estructura: 'pila',
+      recuperacion: 'nunca',
+      hilos: [[SACAR]],
+      inicial: [1, 2],
+      turnos: [],
+    });
+    const [antes, despues] = [jugar(inicio, 1, 1), jugar(inicio, 1, 1, 1)];
+    expect(ponerEnFilaLoGuardado(antes)).toEqual([]);
+    expect(ponerEnFilaLoGuardado(despues)).toEqual([
+      { hilo: 1, numero: 1, operacion: SACAR, resultado: undefined },
+    ]);
+    // Con la cabeza del otro, ninguna de las dos se explica.
+    expect(cuadraLoGuardado({ ...antes, cabeza: despues.cabeza })).toBe(false);
+    expect(cuadraLoGuardado({ ...despues, cabeza: antes.cabeza })).toBe(false);
+  });
+
+  it('un nodo que se pierde se nota en cuanto se pierde, aunque lo devuelto se explique', () => {
+    const cruzados = jugar(
+      iniciar({
+        estructura: 'pila',
+        recuperacion: 'nunca',
+        hilos: [[meter(2), SACAR], [meter(3)]],
+        inicial: [1],
+        turnos: [],
+        sinMirar: true,
+      }),
+      ...[1, 2, 2],
+    );
+    expect(cuadraLoGuardado(cruzados)).toBe(true);
+    const perdido = jugar(cruzados, 1);
+    expect([ponerEnFila(perdido) !== null, cuadraLoGuardado(perdido)]).toEqual([true, false]);
+    // Y no deja de notarse al empezar la siguiente.
+    expect(cuadraLoGuardado(jugar(perdido, 1))).toBe(false);
   });
 });

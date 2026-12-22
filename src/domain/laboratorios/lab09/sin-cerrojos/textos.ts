@@ -2,7 +2,7 @@
 import type { Narracion } from '../../nucleo/motor.ts';
 import { codigoDelPaso, llamada } from './codigo.ts';
 import { operacionDe, pasoDe } from './maquina.ts';
-import type { Accion, Compartido, Direccion, Estado, Motivo, Puntero, Suceso } from './tipos.ts';
+import type { Accion, Compartido, Direccion, Estado, Motivo, Puntero, Sorpresa, Suceso } from './tipos.ts';
 
 export const conMayuscula = (texto: string): string => texto.charAt(0).toUpperCase() + texto.slice(1);
 
@@ -33,6 +33,25 @@ const LUGARES: Readonly<Record<Compartido, (de: Direccion | null) => string>> = 
   siguiente: (de) => `el siguiente de ${de ?? ''}`,
 };
 
+const AVISOS: Readonly<Record<Sorpresa, string>> = {
+  liberado: ' Ese nodo ya está liberado.',
+  'es-otro': ' No es el nodo que había cuando cogió el puntero.',
+};
+const avisar = (sorpresa: Sorpresa | null): string => (sorpresa === null ? '' : AVISOS[sorpresa]);
+
+/** «A en la cabeza», o «que no haya nada en la cabeza». */
+const loQueEspera = (esperado: Puntero, lugar: string): string => {
+  if (esperado.a !== null) return `${nombrar(esperado)} en ${lugar}`;
+  const numero = esperado.cuenta === 0 ? '' : `, con el número ${esperado.cuenta}`;
+  return `que no haya nada en ${lugar}${numero}`;
+};
+
+/** «encuentra B». Si no hay nodo y se esperaba que no lo hubiera, lo que cambia es el número. */
+const loQueEncuentra = (esperado: Puntero, encontrado: Puntero): string => {
+  if (encontrado.a !== null) return `encuentra ${nombrar(encontrado)}`;
+  return esperado.a === null ? `encuentra el número ${encontrado.cuenta}` : 'no encuentra nada';
+};
+
 type Cas = Extract<Suceso, { tipo: 'cas' }>;
 
 function contarCas({ hilo, donde, de, esperado, encontrado, nuevo, acierta, iba, para }: Cas): string {
@@ -44,19 +63,19 @@ function contarCas({ hilo, donde, de, esperado, encontrado, nuevo, acierta, iba,
       : `El hilo ${hilo} mueve el final desde ${nombrar(esperado)} hasta ${nombrar(nuevo)}.`;
   }
   if (!acierta) {
-    return `El hilo ${hilo} espera ${nombrar(esperado)} en ${lugar} y encuentra ${nombrar(encontrado)}. No cambia nada y lo intenta otra vez.`;
+    return `El hilo ${hilo} espera ${loQueEspera(esperado, lugar)} y ${loQueEncuentra(esperado, encontrado)}. No cambia nada y lo intenta otra vez.`;
   }
-  const hecho = `El hilo ${hilo} espera ${nombrar(esperado)} en ${lugar}, encuentra ${nombrar(encontrado)} y pone ${nombrar(nuevo)}.`;
+  const encuentra = esperado.a === null ? 'y así es. Pone' : `encuentra ${nombrar(encontrado)} y pone`;
+  const hecho = `El hilo ${hilo} espera ${loQueEspera(esperado, lugar)}, ${encuentra} ${nombrar(nuevo)}.`;
   if (iba === null) return hecho;
   const detras = iba.a === null ? 'detrás de él no había ninguno' : `detrás de él iba ${iba.a}`;
   return `${hecho} La dirección es la misma, pero en ${encontrado.a ?? ''} hay ya otro nodo, y ${detras}.`;
 }
 
-function contarPuntero({ hilo, donde, de, ve }: Extract<Suceso, { tipo: 'lee-puntero' }>): string {
+function contarPuntero({ hilo, donde, de, ve, sorpresa }: Extract<Suceso, { tipo: 'lee-puntero' }>): string {
   if (donde === 'siguiente') {
-    return ve.a === null
-      ? `El hilo ${hilo} mira detrás de ${de ?? ''} y no hay ningún nodo.`
-      : `El hilo ${hilo} mira detrás de ${de ?? ''} y ve ${nombrar(ve)}.`;
+    const mira = `El hilo ${hilo} mira detrás de ${de ?? ''} y`;
+    return `${mira} ${ve.a === null ? 'no hay ningún nodo' : `ve ${nombrar(ve)}`}.${avisar(sorpresa)}`;
   }
   return ve.a === null
     ? `El hilo ${hilo} lee ${LUGARES[donde](null)} y no hay ningún nodo.`
@@ -88,7 +107,7 @@ function contar(suceso: Suceso): string {
     case 'lee-puntero':
       return contarPuntero(suceso);
     case 'lee-valor':
-      return `El hilo ${suceso.hilo} lee ${suceso.valor} en ${suceso.direccion}.${suceso.esOtro ? ' No es el nodo que había cuando cogió el puntero.' : ''}`;
+      return `El hilo ${suceso.hilo} lee ${suceso.valor} en ${suceso.direccion}.${avisar(suceso.sorpresa)}`;
     case 'cas':
       return contarCas(suceso);
     case 'escribe-sin-mirar': {
@@ -105,7 +124,7 @@ function contar(suceso: Suceso): string {
       const { hilo, donde, encontrado, sigue } = suceso;
       return sigue
         ? `El hilo ${hilo} vuelve a mirar ${LUGARES[donde](null)}, y sigue siendo ${nombrar(encontrado)}.`
-        : `El hilo ${hilo} vuelve a mirar ${LUGARES[donde](null)}, y ahora es ${nombrar(encontrado)}. Empieza otra vez.`;
+        : `El hilo ${hilo} vuelve a mirar ${LUGARES[donde](null)}, y ${encontrado.a === null ? 'ya no hay nada' : `ahora es ${nombrar(encontrado)}`}. Empieza otra vez.`;
     }
     case 'entra':
       return suceso.epoca === null

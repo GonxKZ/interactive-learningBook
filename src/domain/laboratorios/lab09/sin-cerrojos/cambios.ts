@@ -1,6 +1,7 @@
 /** Qué piezas son distintas después de un paso, aunque ningún suceso hable de ellas. */
 import type { IdPieza } from '../../../compartido/identificadores.ts';
-import { contenido, quienImpide } from './maquina.ts';
+import { ponerEnFilaLoGuardado } from './historia.ts';
+import { contenido, nodoEn, quienImpide } from './maquina.ts';
 import { idDeHilo, idDeNodo } from './textos.ts';
 import type { Direccion, Estado, Hilo, Puntero } from './tipos.ts';
 
@@ -29,15 +30,34 @@ function deUnHilo(id: IdPieza, antes: Hilo, ahora: Hilo): readonly IdPieza[] {
 }
 
 /** Un registro que apunta a un nodo liberado, o que ya es otro, lo dice. */
-const losQueApuntan = ({ marcha }: Estado, direccion: Direccion): readonly IdPieza[] =>
+const registrosQueApuntan = ({ marcha }: Estado, direccion: Direccion): readonly IdPieza[] =>
   marcha.flatMap(({ registros }, orden) =>
     REGISTROS.filter((registro) => registros[registro]?.a === direccion).map(
       (registro) => `${idDeHilo(orden + 1)}/registro-${registro}`,
     ),
   );
 
+/** Los punteros de peligro, la cabeza y el final solo dicen de su nodo si está liberado. */
+const losQueSabenSiEstaLibre = (
+  { marcha, cabeza, final }: Estado,
+  direccion: Direccion,
+): readonly IdPieza[] => [
+  ...marcha.flatMap(({ peligros }, orden) => {
+    const id = idDeHilo(orden + 1);
+    return peligros.includes(direccion) ? [id, `${id}/peligro`] : [];
+  }),
+  ...(cabeza.a === direccion ? ['cabeza'] : []),
+  ...(final.a === direccion ? ['final'] : []),
+];
+
 const haAcabadoAlguna = (antes: Estado, ahora: Estado): boolean =>
   ahora.marcha.some(({ acabadas }, orden) => acabadas !== antes.marcha[orden]?.acabadas);
+
+/** Quién va detrás de quién en la fila. */
+const enFila = (estado: Estado): string | undefined =>
+  ponerEnFilaLoGuardado(estado)
+    ?.map(({ hilo, numero }) => `${hilo}.${numero}`)
+    .join(' ');
 
 const esperas = (estado: Estado): string =>
   estado.retirados
@@ -53,12 +73,20 @@ export function loQueCambia(antes: Estado, ahora: Estado): readonly IdPieza[] {
         deUnHilo(idDeHilo(orden + 1), antes.marcha[orden] ?? suyo, suyo),
       ),
       ...(roto && ahora.rotura !== null ? [idDeHilo(ahora.rotura.hilo)] : []),
-      ...nodos.flatMap(({ direccion }) => [idDeNodo(direccion), ...losQueApuntan(ahora, direccion)]),
+      ...nodos.flatMap(({ direccion, estado }) => {
+        const estaba = nodoEn(antes.nodos, direccion)?.estado;
+        const cambia = (estado === 'libre') !== (estaba === 'libre');
+        return [
+          idDeNodo(direccion),
+          ...registrosQueApuntan(ahora, direccion),
+          ...(cambia ? losQueSabenSiEstaLibre(ahora, direccion) : []),
+        ];
+      }),
       ...(ahora.cabeza === antes.cabeza && mismas(contenido(antes), contenido(ahora)) ? [] : ['cabeza']),
       ...(ahora.final === antes.final ? [] : ['final']),
       ...(esperas(antes) === esperas(ahora) ? [] : ['retirados']),
       ...(ahora.epoca === antes.epoca ? [] : ['epoca']),
-      ...(roto || haAcabadoAlguna(antes, ahora) ? ['fila'] : []),
+      ...(roto || haAcabadoAlguna(antes, ahora) || enFila(antes) !== enFila(ahora) ? ['fila'] : []),
     ]),
   ];
 }

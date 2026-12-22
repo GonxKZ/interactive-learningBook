@@ -48,7 +48,7 @@ export interface Configuracion {
   readonly sinMirar?: true;
 }
 
-/** Los pasos de una operación. Cada uno toca la memoria compartida una vez como mucho. */
+/** Los pasos de una operación. */
 export type NombreDePaso =
   | 'entrar'
   | 'crear'
@@ -99,7 +99,7 @@ export interface Hilo {
   readonly registros: Readonly<Partial<Record<NombreDeRegistro, Puntero>>>;
   /** Lo que ha leído y va a devolver. */
   readonly valor: number | null;
-  /** Sus punteros de peligro. */
+  /** Sus punteros de peligro: el primero y, en la cola, el segundo. */
   readonly peligros: readonly Direccion[];
   /** Dentro de una región protegida, la época que anotó al entrar. */
   readonly dentro: number | null;
@@ -150,6 +150,9 @@ export type Accion =
 /** `publicado` es la cabeza de la estructura que solo tiene un nodo. */
 export type Compartido = 'cabeza' | 'final' | 'siguiente' | 'publicado';
 
+/** Lo que encuentra quien llega a un nodo con un puntero viejo: ya está liberado, o en su sitio hay otro. */
+export type Sorpresa = 'liberado' | 'es-otro';
+
 type Hecho =
   | {
       readonly tipo: 'crea';
@@ -166,14 +169,14 @@ type Hecho =
       readonly de: Direccion | null;
       readonly ve: Puntero;
       readonly registro: NombreDeRegistro;
+      readonly sorpresa: Sorpresa | null;
     }
   | {
       readonly tipo: 'lee-valor';
       readonly hilo: number;
       readonly direccion: Direccion;
       readonly valor: number;
-      /** El nodo era otro cuando el hilo cogió el puntero. */
-      readonly esOtro: boolean;
+      readonly sorpresa: Sorpresa | null;
     }
   | {
       readonly tipo: 'cas';

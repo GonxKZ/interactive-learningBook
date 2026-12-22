@@ -229,6 +229,27 @@ describe('los punteros compartidos', () => {
     });
   });
 
+  it('con uno solo no habla de ningún orden', () => {
+    expect(explicacion(empezar({ inicial: [7] }), 'cabeza')).toBe(
+      'Desde aquí se llega al 7, y detrás no hay nada.',
+    );
+  });
+
+  it('si el nodo al que apuntan está liberado, lo dicen', () => {
+    const cola = empezar({ estructura: 'cola', inicial: [1] });
+    const conLibre = (direccion: string): Estado => ({
+      ...cola,
+      nodos: cola.nodos.map((nodo) => (nodo.direccion === direccion ? { ...nodo, estado: 'libre' } : nodo)),
+    });
+    expect(explicacion(conLibre('A'), 'cabeza')).toBe(
+      'A ya está liberado. Quien entre por aquí leerá memoria liberada, y lo que hubiera detrás se ha perdido.',
+    );
+    expect(explicacion(conLibre('A'), 'final')).toContain('Puede quedarse un nodo atrás');
+    expect(explicacion(conLibre('B'), 'final')).toBe(
+      'B ya está liberado. Quien entre por aquí leerá memoria liberada.',
+    );
+  });
+
   it('el final solo está en la cola, y el puntero publicado se llama de otra manera', () => {
     expect(examinar(empezar({ estructura: 'cola', inicial: [1] }), 'final')).toMatchObject({
       nombre: 'El final',
@@ -275,6 +296,18 @@ describe('lo que espera para liberarse', () => {
       valor: 'A',
     });
     expect(apunta(anotado, 'hilo-1/peligro')).toEqual(['protege nodo-a']);
+    // Lo anota cuando ya lo han sacado y liberado: no lo protege.
+    const sacado = mover(mover(pila, 1), 2, 2, 2, 2, 2, 2);
+    const tarde = mover(recoger(sacado)?.estado ?? sacado, 1);
+    for (const id of ['hilo-1', 'hilo-1/peligro']) {
+      expect(examinar(tarde, id)?.relaciones).toEqual([
+        {
+          tipo: 'protege',
+          hacia: 'nodo-a',
+          explicacion: 'Lo ha anotado tarde: ya estaba liberado. Se enterará al volver a mirar.',
+        },
+      ]);
+    }
     expect(valor(pila, 'hilo-1/cajon')).toBe('Vacío');
     const retirado = mover(pila, 1, 1, 1, 1, 1, 1);
     const libre = recoger(retirado)?.estado ?? retirado;
@@ -306,5 +339,19 @@ describe('la fila', () => {
     expect(explicacion(mentira, 'fila')).toContain('la estructura se ha roto');
     const roto: Estado = { ...mentira, rotura: { hilo: 1, direccion: 'A' } };
     expect(valor(roto, 'fila')).toBe('Ya no se sabe');
+  });
+
+  it('no da por buena una pila que ha perdido un nodo, aunque lo devuelto se explique', () => {
+    const inicio = empezar({
+      recuperacion: 'inmediata',
+      hilos: [[SACAR], [SACAR, meter(4)], [SACAR]],
+      inicial: [1, 2, 3],
+    });
+    const listo = mover(inicio, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 2, 2);
+    expect(valor(listo, 'fila')).toBe('`sacar()` del 2, `sacar()` del 3, `meter(4)` del 2');
+    const enganado = mover(listo, 1);
+    expect(valor(enganado, 'fila')).toBe('Lo devuelto cuadra, lo guardado no');
+    expect(explicacion(enganado, 'fila')).toContain('lo notará quien venga después');
+    expect(explicacion(enganado, 'cabeza')).toContain('B ya está liberado');
   });
 });

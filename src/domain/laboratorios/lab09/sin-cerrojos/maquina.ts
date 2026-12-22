@@ -1,6 +1,7 @@
 /**
  * La máquina: unos nodos en memoria, los punteros compartidos y unos hilos que avanzan de paso en paso. Cada
- * paso toca la memoria compartida una vez como mucho.
+ * paso toca la memoria compartida una vez como mucho, menos el de retirar, que lee el valor, borra lo anotado y
+ * deja el nodo en la lista.
  *
  * Las direcciones se repiten a propósito. Cada hilo guarda en un cajón las que libera y pide de ahí las
  * siguientes, la última la primera, como hace `malloc` en glibc con su caché por hilo.
@@ -18,6 +19,7 @@ import type {
   Operacion,
   Puntero,
   Retirado,
+  Sorpresa,
   Suceso,
 } from './tipos.ts';
 
@@ -50,6 +52,10 @@ export function contenido({ estructura, nodos, cabeza }: Estado): readonly numbe
   const valores = alcanzables(nodos, cabeza).map(({ valor }) => valor);
   return estructura === 'cola' ? valores.slice(1) : valores;
 }
+
+/** Si un hilo ya ha cambiado la estructura y solo le queda recoger lo suyo. */
+export const haHechoSuEfecto = ({ paso }: Hilo): boolean =>
+  paso === 'mover-final' || paso === 'retirar' || paso === 'salir';
 
 export function iniciar(configuracion: Configuracion): Estado {
   const { inicial, estructura, hilos } = configuracion;
@@ -220,8 +226,15 @@ class Obra {
       de: null,
       ve,
       registro,
+      sorpresa: null,
     });
     return ve;
+  }
+
+  /** Lo que el programa no ve de un nodo al que llega con un puntero viejo. */
+  sorpresa({ vida }: Puntero, nodo: Nodo): Sorpresa | null {
+    if (nodo.estado === 'libre') return 'liberado';
+    return nodo.vida === vida ? null : 'es-otro';
   }
 
   /** Sigue un puntero. Si el nodo está liberado, el programa se rompe aquí y no hay nodo que devolver. */
@@ -239,19 +252,20 @@ class Obra {
 
   /** Pide memoria: antes la última que liberó este hilo y, si no tiene, una dirección nueva. */
   crear(valor: number, siguiente: Puntero): void {
-    const { nodos, recuperacion } = this.estado;
+    const { nodos, recuperacion, estructura } = this.estado;
     const [usada, ...cajon] = this.hilo.cajon;
     const direccion = usada ?? letra(nodos.length);
     const antes = nodoEn(nodos, usada ?? null);
     const vida = (antes?.vida ?? 0) + 1;
-    // El contador de `sig` sigue donde estaba, como en el artículo de Michael y Scott.
-    const cuenta = recuperacion === 'contador' ? (antes?.siguiente.cuenta ?? 0) : 0;
+    // En la cola, el contador de `sig` sigue donde estaba, como en el artículo de Michael y Scott. En la pila, `sig`
+    // es un puntero sin más: el número lo lleva solo la cabeza.
+    const cuenta = recuperacion === 'contador' && estructura === 'cola' ? (antes?.siguiente.cuenta ?? 0) : 0;
     const nodo: Nodo = {
       direccion,
       estado: 'en-uso',
       vida,
       valor,
-      siguiente: siguiente.a === null ? { ...NULO, cuenta } : siguiente,
+      siguiente: { ...siguiente, cuenta },
     };
     this.poner({ nodos: antes === undefined ? [...nodos, nodo] : nodos });
     this.ponerNodo(direccion, nodo);
@@ -391,8 +405,10 @@ function ejecutar(obra: Obra, operacion: Operacion, paso: NombreDePaso): Destino
     case 'anotar':
     case 'anotar-siguiente': {
       const { a } = obra.registro(paso === 'anotar' ? principal : 'siguiente');
-      const suyos = paso === 'anotar' ? [] : hilo.peligros.slice(0, 1);
-      obra.ponerHilo({ peligros: a === null ? suyos : [...suyos, a] });
+      const [primero = null, segundo = null] = hilo.peligros;
+      // Son dos punteros distintos. Al anotar otra vez el primero, el segundo se queda como estaba.
+      const quedan = paso === 'anotar' ? [a, segundo] : [primero, a];
+      obra.ponerHilo({ peligros: quedan.filter((uno) => uno !== null) });
       obra.sucesos.push({ tipo: 'anota', hilo: yo, direccion: a });
       return despues;
     }
@@ -427,6 +443,7 @@ function ejecutar(obra: Obra, operacion: Operacion, paso: NombreDePaso): Destino
         de: direccion,
         ve: siguiente,
         registro: 'siguiente',
+        sorpresa: obra.sorpresa(obra.registro(principal), nodo),
       });
       return estructura === 'cola' && tipo === 'meter' && recuperacion === 'peligro' ? decidir() : despues;
     }
@@ -451,14 +468,9 @@ function ejecutar(obra: Obra, operacion: Operacion, paso: NombreDePaso): Destino
       const puntero = obra.registro(estructura === 'cola' ? 'siguiente' : 'viejo');
       const nodo = obra.tocar(puntero);
       if (nodo === null) return null;
-      const { direccion, valor, vida } = nodo;
-      obra.sucesos.push({
-        tipo: 'lee-valor',
-        hilo: yo,
-        direccion,
-        valor,
-        esOtro: vida !== puntero.vida || nodo.estado === 'libre',
-      });
+      const { direccion, valor } = nodo;
+      const sorpresa = obra.sorpresa(puntero, nodo);
+      obra.sucesos.push({ tipo: 'lee-valor', hilo: yo, direccion, valor, sorpresa });
       if (tipo === 'leer') return fin(valor);
       obra.ponerHilo({ valor });
       return despues;
@@ -486,7 +498,7 @@ function ejecutar(obra: Obra, operacion: Operacion, paso: NombreDePaso): Destino
       }
       if (obra.cas('cabeza', viejo, nuevo, 'meter')) return fin(null);
       obra.guardar('viejo', estado.cabeza);
-      obra.ponerNodo(nuevo.a, { siguiente: estado.cabeza });
+      obra.ponerNodo(nuevo.a, { siguiente: { ...estado.cabeza, cuenta: 0 } });
       return 'cambiar';
     }
     case 'retirar': {
@@ -500,7 +512,7 @@ function ejecutar(obra: Obra, operacion: Operacion, paso: NombreDePaso): Destino
           hilo: yo,
           direccion: nodo.direccion,
           valor: nodo.valor,
-          esOtro: nodo.vida !== viejo.vida,
+          sorpresa: obra.sorpresa(viejo, nodo),
         });
       }
       obra.ponerHilo({ peligros: [] });

@@ -599,7 +599,7 @@ La conversión se cuela también donde no hay ninguna comparación. Esta funció
 
 <Salida ejemplo="enteros/huecos-libres" paso="ejecutar" />
 
-Con una partícula de más, la resta da −1. Es un `int` y es correcto, pero al guardarlo en `libres` se convierte en un número de veinte cifras, y quien borrase tanto se llevaría por delante el resto de la memoria del programa. No avisan ni `-Wall` ni `-Wextra`. Hay que pedir `-Wsign-conversion`. Los descuidos de esta familia abren agujeros de seguridad, y en FreeBSD hubo uno en la función `getpeername` <F id="cmu-15213-2015-02-bits-ints" en="pág. 67" />.
+Con una partícula de más, la resta da −1. Es un `int` y es correcto, pero al guardarlo en `libres` se convierte en un número de veinte cifras, y quien borrase con él escribiría fuera del array. No avisan ni `-Wall` ni `-Wextra`. Hay que pedir `-Wsign-conversion`. Los descuidos de esta familia abren agujeros de seguridad, y en FreeBSD hubo uno en la función `getpeername` <F id="cmu-15213-2015-02-bits-ints" en="pág. 67" />.
 
 ## Lo que C no promete cuando un int se pasa
 
@@ -615,7 +615,7 @@ Se puede comprobar en el ensamblador, donde la palabra «no» se queda entre com
 
 <Salida ejemplo="enteros/uno-mas" paso="buscar-el-no" />
 
-En la traducción de GCC no está. La ha tirado, porque ya sabe que nunca la va a usar. De ahí sale la contradicción del principio. GCC mandó hacer la suma, porque había que imprimirla, y contestó a la pregunta sin mirarla. <Epi c="observacion">GCC 15.2 lo hace incluso con `-O0`; Clang 21, solo cuando optimiza</Epi>, y por eso sin optimizar daba «no». John Regehr recorre otros casos con este mismo razonamiento, el de repartir las entradas entre las que obligan al compilador y las que no <F id="04-guia_curso-2010-regehr-ub" en="«Type 2 Functions»" />.
+En la traducción de GCC no está. La ha tirado, porque ya sabe que nunca la va a usar. De ahí sale la contradicción del principio. GCC mandó hacer la suma, porque había que imprimirla, y contestó a la pregunta sin mirarla. <Epi c="observacion">GCC 15.2 lo hace incluso con `-O0`; Clang 21, solo cuando optimiza</Epi>, y por eso sin optimizar daba «no». John Regehr recorre con este razonamiento esta misma línea y otras. Consiste en repartir las entradas entre las que obligan al compilador y las que no <F id="04-guia_curso-2010-regehr-ub" en="«Type 2 Functions»" />.
 
 Si quieres que un `int` dé la vuelta, puedes pedirlo. Con la opción `-fwrapv` le prometes al compilador que los enteros con signo la dan al sumar, restar y multiplicar <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.18" />. El caso del máximo vuelve a contar, y el mismo archivo, otra vez con GCC y optimizando, contesta que no:
 
@@ -643,7 +643,7 @@ Compílalo con `-fwrapv` y el bucle vuelve. Son las tres líneas que van de `add
 
 (Suma de dos en dos porque GCC ha juntado dos vueltas en una. Lo que hay antes aparta los negativos y hace la primera vuelta, o las dos primeras, para que las que queden vayan por parejas.)
 
-¿Qué le preocupa ahora a GCC? Un solo número. Llama a la función con `INT_MAX`. `i` llega hasta ahí, da la vuelta, sigue siendo menor o igual que `n`, y el bucle no acaba nunca. Eso es lo que has pedido con la opción, y sustituirlo por una suma sería cambiar el programa. Sin ella, dar esa vuelta es indefinido y GCC no tiene que contar con ella. Chris Lattner, uno de los autores de LLVM, da más importancia a lo que se ahorra en los bucles que a quitar comparaciones sueltas <F id="04-guia_curso-2011-lattner-ub" en="«Signed integer overflow»" />.
+A GCC le preocupa ahora un solo número. Llama a la función con `INT_MAX`. `i` llega hasta ahí, da la vuelta, sigue siendo menor o igual que `n`, y el bucle no acaba nunca. Eso es lo que has pedido con la opción, y sustituirlo por una suma sería cambiar el programa. Sin ella, dar esa vuelta es indefinido y GCC no tiene que contar con ella. Chris Lattner, uno de los autores de LLVM, pone un bucle como este y le da más importancia que a quitar comparaciones sueltas <F id="04-guia_curso-2011-lattner-ub" en="«Signed integer overflow»" />.
 
 ### Comprobar la suma antes de hacerla
 

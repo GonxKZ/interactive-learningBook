@@ -123,6 +123,22 @@ function huecoDe(previo: Element | null): HTMLElement {
   return hueco instanceof HTMLElement ? sinIdentificadores(hueco) : document.createElement('div');
 }
 
+/** Un título va con lo que titula, y un listado, con la frase que lo presenta: el corte no cae entre los dos. */
+function vaConElSiguiente(elemento: Element): boolean {
+  if (getComputedStyle(elemento).breakAfter === 'avoid') return true;
+  let sigue = elemento.nextElementSibling;
+  while (sigue !== null && sigue.getClientRects().length === 0) sigue = sigue.nextElementSibling;
+  for (let uno = sigue; uno !== null; uno = uno.firstElementChild)
+    if (getComputedStyle(uno).breakBefore === 'avoid') return true;
+  return false;
+}
+
+/** En el original el corte cayó aquí, lo pidieran o no sus reglas: en la copia, que nada lo impida. */
+function dejarCortarAntes(bloque: Element | undefined): void {
+  for (let uno: Element | null | undefined = bloque; uno instanceof HTMLElement; uno = uno.firstElementChild)
+    if (!FORZADO.test(getComputedStyle(uno).breakBefore)) uno.style.breakBefore = 'auto';
+}
+
 /** La página copiada, puesta en `donde`: hay que tenerla en el documento para poder medirla. */
 export function calcar(
   paginas: HTMLElement,
@@ -138,7 +154,7 @@ export function calcar(
   donde.append(cara);
   const lugar = principioDe(bloques, pagina, (elemento) => getComputedStyle(elemento).float !== 'none');
   const primero = bloques[lugar];
-  const ultimo = bloques[finalDe(bloques, pagina, (uno) => getComputedStyle(uno).breakAfter === 'avoid') - 1];
+  const ultimo = bloques[finalDe(bloques, pagina, vaConElSiguiente) - 1];
   if (primero === undefined || ultimo === undefined) return cara;
 
   const copia = document.createElement('div');
@@ -156,11 +172,12 @@ export function calcar(
     'all: revert; display: block; margin: 0; padding: 0; border: 0; float: none; break-before: auto; break-inside: auto; inline-size: 0';
   // Si el de antes no se ve, el hueco sí tiene que ocupar sitio.
   hueco.style.setProperty('display', 'block', 'important');
-  hueco.style.breakAfter = abrePagina ? corteDeAntes : 'avoid';
+  hueco.style.breakAfter = !abrePagina ? 'avoid' : FORZADO.test(corteDeAntes) ? corteDeAntes : 'auto';
   hueco.style.blockSize = abrePagina ? 'var(--caja-alto)' : `${primero.arriba}px`;
   const suyos = hermanos(primero.elemento, ultimo.elemento).map(copiaDe);
   copia.append(hueco, ...suyos);
   cara.append(copia);
+  if (abrePagina) dejarCortarAntes(suyos[0]);
 
   const saltadas = pagina - primero.desde + (abrePagina ? 1 : 0);
   copia.style.transform = `translateX(${-saltadas * anchoDeHoja}px)`;

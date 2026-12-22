@@ -55,7 +55,8 @@
   }
 
   /* El párrafo que presenta algo no se queda en la página anterior. */
-  .paginas > p:has(+ :is(ul, ol, pre, figure, .codigo, .salida, .tabla, blockquote)) {
+  .paginas > p:has(+ :is(ul, ol, pre, figure, .tabla, blockquote)),
+  .paginas > p:has(+ [hidden] + :is(ul, ol, pre, figure, .tabla, blockquote)) {
     break-after: avoid;
   }
 
@@ -136,11 +137,18 @@
   }
 
   /* Dentro de una frase, el código es solo otra letra. Sin alto propio: no separa el renglón de los demás. */
-  .paginas code:not(pre *, .codigo *, .salida *) {
+  .paginas code:not(pre *, .codigo *, .salida *, .entero *) {
     padding: 0;
     background: none;
     font-size: 0.88em;
     line-height: 0;
+  }
+
+  .paginas .entero > code {
+    padding: 0;
+    background: none;
+    font-size: 0.88em;
+    line-height: 1.2;
   }
 
   .paginas sup {

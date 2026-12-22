@@ -38,26 +38,42 @@ function abierta({ juicios }: Props['estado'], pieza: Props['pieza']): Funcion |
   return elegida ?? BATERIA.find(({ id }) => id === juicios.at(-1)?.id) ?? BATERIA[0];
 }
 
+function Listado({
+  funcion,
+  estado,
+  pieza,
+  abierto = false,
+}: Pick<Props, 'estado' | 'pieza'> & { readonly funcion: Funcion; readonly abierto?: boolean }) {
+  const falla = estado.juicios.find(({ id }) => id === funcion.id)?.falla === true;
+  return (
+    <pre className="analizador__listado" data-abierto={abierto ? '' : undefined}>
+      {lineasDe(funcion).map((linea, lugar) => (
+        <code
+          key={lugar}
+          data-sin-valor={falla && linea.trim() === `return ${funcion.variable};` ? '' : undefined}
+          {...pieza(`${idDeFuncion(funcion.id)}/linea-${lugar + 1}`)}
+        >
+          {linea.slice(0, linea.length - linea.trimStart().length)}
+          <span>{linea.trimStart()}</span>
+        </code>
+      ))}
+    </pre>
+  );
+}
+
+/** Las doce funciones en una tira de papel, que corre hasta la que se ha cogido. */
 function Codigo({ estado, pieza, actuar }: Pick<Props, 'estado' | 'pieza' | 'actuar'>) {
   const funcion = abierta(estado, pieza);
+  const tira = useAsomar<HTMLDivElement>('[data-abierto]', funcion?.id ?? null);
   if (funcion === undefined) return null;
   const juicio = estado.juicios.find(({ id }) => id === funcion.id);
   return (
     <>
-      <pre className="analizador__codigo">
-        {lineasDe(funcion).map((linea, lugar) => (
-          <code
-            key={`${funcion.id} ${lugar}`}
-            data-sin-valor={
-              juicio?.falla === true && linea.trim() === `return ${funcion.variable};` ? '' : undefined
-            }
-            {...pieza(`${idDeFuncion(funcion.id)}/linea-${lugar + 1}`)}
-          >
-            {linea.slice(0, linea.length - linea.trimStart().length)}
-            <span>{linea.trimStart()}</span>
-          </code>
+      <div className="analizador__codigo banco__desliza" ref={tira}>
+        {BATERIA.map((una) => (
+          <Listado key={una.id} funcion={una} abierto={una === funcion} estado={estado} pieza={pieza} />
         ))}
-      </pre>
+      </div>
       <div className="analizador__leer">
         {actuar !== null && juicio === undefined && (
           <button
@@ -74,7 +90,12 @@ function Codigo({ estado, pieza, actuar }: Pick<Props, 'estado' | 'pieza' | 'act
   );
 }
 
-function Ficha({ funcion, estado, pieza }: Pick<Props, 'estado' | 'pieza'> & { readonly funcion: Funcion }) {
+function Ficha({
+  funcion,
+  estado,
+  pieza,
+  medio,
+}: Pick<Props, 'estado' | 'pieza' | 'medio'> & { readonly funcion: Funcion }) {
   const juicio = estado.juicios.find(({ id }) => id === funcion.id);
   return (
     <div
@@ -94,6 +115,8 @@ function Ficha({ funcion, estado, pieza }: Pick<Props, 'estado' | 'pieza'> & { r
           </span>
         </>
       )}
+      {/* En papel no se puede coger ninguna, y van las doce con su código. */}
+      {medio === 'papel' && <Listado funcion={funcion} estado={estado} pieza={pieza} />}
     </div>
   );
 }
@@ -108,7 +131,7 @@ function Balanza({ estado: { juicios }, pieza }: Pick<Props, 'estado' | 'pieza'>
         ))}
       </span>
       <span>
-        <b data-valor>{numero}</b> {numero === 1 ? `falso ${nombre}` : `falsos ${nombre}s`}
+        <b>{numero}</b> {numero === 1 ? `falso ${nombre}` : `falsos ${nombre}s`}
       </span>
     </div>
   );
@@ -142,19 +165,19 @@ function Politica({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
 }
 
 function Vista(props: Props) {
-  const { estado, pieza } = props;
+  const { estado, pieza, medio } = props;
   const ultima = estado.juicios.at(-1)?.id;
   const fichas = useAsomar<HTMLDivElement>(
     `[data-pieza="${ultima === undefined ? '' : idDeFuncion(ultima)}"]`,
     ultima ?? null,
   );
   return (
-    <div className="analizador">
+    <div className="analizador" data-medio={medio}>
       <Politica {...props} />
-      <Codigo {...props} />
-      <div className="analizador__fichas" ref={fichas} {...pieza('funciones')}>
+      {medio === 'pantalla' && <Codigo {...props} />}
+      <div className="analizador__fichas banco__desliza" ref={fichas} {...pieza('funciones')}>
         {BATERIA.map((funcion) => (
-          <Ficha key={funcion.id} funcion={funcion} estado={estado} pieza={pieza} />
+          <Ficha key={funcion.id} funcion={funcion} estado={estado} pieza={pieza} medio={medio} />
         ))}
       </div>
       <Balanza {...props} />

@@ -5,7 +5,7 @@
 @layer componentes {
   .analizador {
     /* Lo que deja la página, con la tira del tiempo debajo. Si no cabe, se desplaza por dentro. */
-    --tope: max(var(--alto-de-dibujo, 100rem), min(calc(var(--caja-alto, 100rem) - 7.5rem), 14rem), 6rem);
+    --tope: var(--alto-de-dibujo, 100rem);
     display: grid;
     grid-template: auto minmax(4.5rem, auto) auto minmax(5rem, auto) auto / minmax(0, 1fr);
     gap: var(--e2);
@@ -35,25 +35,37 @@
 
   /* — El código ————————————————————————————————————————————————————————— */
 
-  pre.analizador__codigo {
-    display: grid;
-    /* La función más larga tiene once líneas de hasta 31 letras, y con las cortas nada se mueve. */
-    grid-template-rows: repeat(11, 1.125rem);
-    min-block-size: 0;
-    overflow: auto;
-    scrollbar-width: thin;
+  /* La función más larga tiene once líneas de hasta 31 letras. Cada una ocupa las once, y con las cortas nada se mueve. */
+  .analizador .analizador__codigo {
+    --renglon: 1.125rem;
+    max-block-size: calc(11 * var(--renglon));
+    margin: 0;
+    overflow: hidden auto;
+    scrollbar-width: none;
     border-inline-start: 2px solid var(--linea-firme);
     padding: 0 0 0 var(--e2);
-    font: min(0.8125rem, calc((100cqi - 1rem) / 18.8)) / 1.125rem var(--letra-codigo);
+    background: none;
+    font: min(0.8125rem, calc((100cqi - 1rem) / 18.8)) / var(--renglon) var(--letra-codigo);
   }
 
-  .analizador__codigo > code {
-    justify-self: start;
+  .analizador__listado {
+    display: grid;
+    align-content: start;
     font: inherit;
   }
 
+  .analizador__codigo > .analizador__listado {
+    grid-template-rows: repeat(11, var(--renglon));
+  }
+
+  .analizador__listado > code {
+    justify-self: start;
+    font: inherit;
+    line-height: inherit;
+  }
+
   /* Aquí se usa sin valor con alguna entrada. */
-  .analizador__codigo > [data-sin-valor] > span {
+  .analizador__listado > [data-sin-valor] > span {
     text-decoration: underline wavy var(--tinta) 1px;
     text-underline-offset: 0.25em;
   }
@@ -85,7 +97,7 @@
   /* — Las doce fichas ——————————————————————————————————————————————————— */
 
   /* Tres columnas, cada una con el ancho de su nombre más largo: así caben en un teléfono. */
-  .analizador__fichas {
+  .analizador .analizador__fichas {
     display: grid;
     grid-template-columns: repeat(3, minmax(min-content, 1fr));
     gap: var(--e1);
@@ -94,7 +106,7 @@
     margin: -2px;
     overflow: hidden auto;
     padding: 2px;
-    scrollbar-width: thin;
+    scrollbar-width: none;
   }
 
   .analizador__ficha {
@@ -234,7 +246,7 @@
       grid-area: asi;
     }
 
-    pre.analizador__codigo {
+    .analizador .analizador__codigo {
       grid-area: codigo;
       font-size: 0.78125rem;
     }
@@ -248,7 +260,7 @@
       display: none;
     }
 
-    .analizador__fichas {
+    .analizador .analizador__fichas {
       grid-area: fichas;
       grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
       grid-auto-rows: 1fr;
@@ -280,13 +292,12 @@
       gap: var(--e3);
     }
 
-    pre.analizador__codigo {
-      grid-template-rows: repeat(11, 1.375rem);
+    .analizador .analizador__codigo {
+      --renglon: 1.375rem;
       font-size: 0.875rem;
-      line-height: 1.375rem;
     }
 
-    .analizador__fichas {
+    .analizador .analizador__fichas {
       grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
       gap: var(--e2);
     }
@@ -301,14 +312,26 @@
     }
   }
 
-  /* En papel no hay nada que desplazar: sale entero. */
-  @media print {
-    .analizador,
-    pre.analizador__codigo,
-    .analizador__fichas {
-      max-block-size: none;
-      overflow: visible;
-    }
+  /* En papel no hay nada que desplazar: salen las doce, cada una con su código debajo. */
+  .analizador[data-medio='papel'] {
+    grid-template: auto auto auto / minmax(0, 1fr);
+    max-block-size: none;
+    overflow: visible;
+  }
+
+  .analizador[data-medio='papel'] > * {
+    grid-area: auto;
+  }
+
+  .analizador[data-medio='papel'] .analizador__ficha {
+    align-content: start;
+    break-inside: avoid;
+  }
+
+  .analizador__ficha > .analizador__listado {
+    flex: 0 0 100%;
+    margin-block-start: 0.25rem;
+    font: 9px / 1.3 var(--letra-codigo);
   }
 
   @media (prefers-reduced-motion: no-preference) {

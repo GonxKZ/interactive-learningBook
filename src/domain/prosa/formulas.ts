@@ -2,9 +2,10 @@
  * Fórmulas sin uso legítimo en el libro. Cada una se reconoce en cualquier tiempo verbal, número y
  * género, y la construcción se detiene si aparece.
  */
-import { citar, coincidencias, reglaDeFrases } from './buscar.ts';
+import { citar, coincidencias, reglaDeFrases, reglaPorBloque } from './buscar.ts';
+import type { Hallado } from './buscar.ts';
 import { formas } from './expresiones.ts';
-import type { Regla } from './regla.ts';
+import type { BloqueLeido, Regla } from './regla.ts';
 
 export const cubrirse = reglaDeFrases(
   {
@@ -170,7 +171,7 @@ export const fraseDeAsistente = reglaDeFrases(
     gravedad: 'error',
     familia: 'formulas',
     detecta:
-      'Frases de quien atiende una consulta: «¡Claro!», «aquí tienes un resumen», «espero que te sirva», «según la información disponible».',
+      'Frases de quien atiende una consulta: «¡Claro!», «aquí tienes un resumen», «espero que te sirva», «no tengo acceso a…».',
     porQue:
       'Delatan un texto pegado de una conversación con un asistente. Un libro no contesta a nadie ni avisa de lo que sabe.',
     arreglo: 'Quítala. Si hacía de transición, la frase siguiente suele bastar sola.',
@@ -187,20 +188,55 @@ export const fraseDeAsistente = reglaDeFrases(
       '¡(empecemos|comencemos|manos a la obra|vamos allá)',
       'como (bien )?(su|el) (propio )?nombre (indica|sugiere|da a entender)',
       '¿(te has|alguna vez te has|nunca te has) preguntado',
-      'según la información (disponible|de la que dispongo)',
       '(hasta|a fecha de|en) mi (última )?(actualización|fecha de corte)',
       'no (dispongo|tengo) (de )?(información|acceso|datos)',
       '(en|según) los resultados de (la )?búsqueda',
-      'la información (pública |específica |concreta )?(disponible |existente )?(sobre [^.;:]{1,50} )?es (limitada|escasa)',
-      'no (está|están) (ampliamente|bien) documentad[oa]s?',
-      'veamos',
+      // Solo si quien habla es él: «como modelo de lenguaje, GPT-2 predice la palabra siguiente» es un dato.
+      'como (un |una )?(modelo de lenguaje( grande)?|inteligencia artificial)(?=, ([^.;:]{0,40} )?(puedo|tengo|soy|mi|mis|me)(?!\\p{L}))',
+      '(?<!nos )veamos',
     ],
     mensaje: (cita) => `«${cita}» es una frase de asistente, no de libro.`,
   },
 );
 
+export const excusarseEnLasFuentes = reglaDeFrases(
+  {
+    id: 'excusarse-en-las-fuentes',
+    gravedad: 'error',
+    familia: 'formulas',
+    detecta:
+      'Excusas de quien no ha buscado: «la información disponible no permite establecer», «no está ampliamente documentado», «los detalles son escasos».',
+    porQue:
+      'No dicen nada del tema, solo que el texto no sabe. El lector no puede comprobar dónde se buscó ni qué faltaba.',
+    arreglo:
+      'Busca el dato. Si de verdad no consta, di qué fuente has mirado y qué es lo que no dice, o quita la frase.',
+  },
+  {
+    enCualquierSitio: [
+      'según la información (disponible|de la que dispongo)',
+      'la información (disponible|existente) no permite',
+      'la información (pública |específica |concreta )?(disponible |existente )?(sobre [^.;:]{1,50} )?es (limitada|escasa|insuficiente)',
+      // «No está bien documentado: el manual de Intel dedica una línea…» ya cuenta qué ha mirado.
+      'no (está|están|ha sido|han sido) (ampliamente|bien) documentad[oa]s?(?!\\s*:)',
+      '(los|sus) detalles (son|eran|siguen siendo) (escasos|pocos)',
+      'hay (muy )?(pocos|escasos) datos (sobre|acerca de)',
+      'se sabe (muy )?poco (sobre|acerca de|de)',
+    ],
+    alEmpezar: ['no se ha podido (determinar|establecer|confirmar|precisar)'],
+    mensaje: (cita) => `«${cita}» se excusa en las fuentes en vez de contar lo que se sabe.`,
+  },
+);
+
+const GENTE_SIN_NOMBRE =
+  '((muchos|algunos|numerosos|diversos|varios|ciertos) (expertos|especialistas|autores|investigadores|estudiosos|analistas|críticos|observadores|teóricos|científicos)|(diversos|numerosos|varios|muchos|múltiples) (estudios|trabajos|análisis|informes)|(diversas|numerosas|varias|muchas|múltiples) investigaciones)';
+/** Raíces de los verbos con los que alguien opina o un estudio concluye. */
+const OPINA =
+  '(consider|cre[eí]|piens|opin|sostien|señal|afirm|dice|dijer|argument|apunt|coincid|sugier|sugir|indic|demuestr|demostr|demostrad|muestr|mostr|estim|defiend|prefier|recomiend|adviert|reconoc|atribuy|critic|destac|subray|conclu|mantien|nieg|neg|confirm|rechaz|propon|admit|acept|asegur)\\p{L}*';
+
 /** Lo que va justo después de un grupo de gente: si da nombres, la atribución deja de ser vaga. */
 const DA_NOMBRES = /^(?:\s*,?\s*(?:como|entre\s+ellos|entre\s+otros)\s|\s*\(|\s+del?\s+\p{Lu})/u;
+/** «Hay quien piensa «…»»: la cita dice lo que piensa con sus palabras. En la voz está tapada, con sus blancos. */
+const VA_UNA_CITA = /^\s+(?:que\s+)?[«“"]/u;
 
 export const atribucionVaga = reglaDeFrases(
   {
@@ -215,8 +251,9 @@ export const atribucionVaga = reglaDeFrases(
   },
   {
     enCualquierSitio: [
-      '(muchos|algunos|numerosos|diversos|varios|ciertos) (expertos|especialistas|autores|investigadores|estudiosos|analistas|críticos|observadores|teóricos|científicos)',
-      '(diversos|numerosos|varios|muchos|múltiples) (estudios|trabajos|análisis|informes|investigaciones)',
+      // Que alguien haga algo no es una opinión sin dueño: «algunos expertos lo entienden mal».
+      `${GENTE_SIN_NOMBRE}(?=(,[^.;:,]{0,40},)?( [^.;:,]{0,40})? ${OPINA})`,
+      `(?<=(por|según|para) )${GENTE_SIN_NOMBRE}`,
       '(es|está|son|están) (bien|ampliamente|generalmente|comúnmente|universalmente) (sabido|reconocido|aceptado|admitido|conocido)s?',
       'es (de )?sabido que',
       'como (es )?(bien )?sabido',
@@ -228,33 +265,72 @@ export const atribucionVaga = reglaDeFrases(
       '(diversas|varias|numerosas|algunas) fuentes (señalan|indican|apuntan|sugieren|afirman)',
       'los críticos (señalan|sostienen|argumentan|afirman|coinciden)',
     ],
-    descartar: (voz, tramo) => DA_NOMBRES.test(voz.slice(tramo.fin)),
+    descartar: (voz, tramo, original) =>
+      DA_NOMBRES.test(voz.slice(tramo.fin)) || VA_UNA_CITA.test(original.slice(tramo.fin)),
     mensaje: (cita) => `«${cita}» atribuye la idea a alguien sin nombre.`,
   },
 );
 
-const RELLENO = [
+/** Huecos sin rellenar y marcas que dejan las herramientas al copiar o citar. */
+const RESTOS = [
   /(?<![\p{L}\p{N}])(?:TODO|FIXME|XXX|TBD)(?![\p{L}\p{N}])/gu,
-  /\[(?:insertar|insert|completar|añadir|nombre|fecha|cita|referencia|enlace|autor|año)(?![\p{L}\p{N}])[^\]]*\]/giu,
+  /(?<![\p{L}\p{N}])(?:1\d|20)\d{2}-(?:XX-(?:XX|\d{2})|\d{2}-XX)(?![\p{L}\p{N}])/gu,
+  /\[(?:insertar|insert|completar|añadir|describe|describir|escribe|nombre|fecha|cita|referencia|enlace|autor|año)(?![\p{L}\p{N}])[^\]]*\]/giu,
+  /(?<![\p{L}\p{N}])INSERT_[A-Z_]+/gu,
   /lorem\s+ipsum/giu,
+  /(?:contentReference)?\[oaicite:\d+\](?:\{index=\d+\})?/gu,
+  /(?<![\p{L}\p{N}])turn\d+(?:search|news|view|fetch|image)\d+/gu,
+  /【\d+(?::\d+)?†[^】]*】/gu,
+  /\[cite(?:_start|_end|:\s*[\d,\s]+)\]/gu,
+  /\[(?:sin referencias|¿cuándo\?|¿quién\?|citation needed)\]/giu,
 ];
+/** El parámetro con el que un asistente marca los enlaces que da. */
+const ENLACE_DE_ASISTENTE = /utm_source=(?:chatgpt\.com|openai|copilot\.com|perplexity)/giu;
+/** Palabras con las que no puede acabar una frase: si un párrafo acaba en una, se cortó. */
+const SIN_TERMINAR =
+  /(?:^|[\s(])(?:que|de|del|el|la|los|las|un|una|y|e|o|u|ni|en|con|por|para|a|al|se|su|sus|como|cuando|si|pero|porque|mientras|donde|cuyo|cuya|sin|sobre|entre|hasta|desde|hacia|según|tras)\s*,?$|,$/iu;
 
-export const marcadorDeRelleno: Regla = {
-  id: 'marcador-de-relleno',
-  gravedad: 'error',
-  familia: 'formulas',
-  detecta: 'Huecos que se quedaron sin rellenar: TODO, FIXME, [fecha], [insertar …], lorem ipsum.',
-  porQue: 'Llegarían tal cual al lector.',
-  arreglo: 'Escribe lo que falta o quita la frase.',
-  buscar: (bloques) =>
-    bloques.flatMap((bloque) =>
-      RELLENO.flatMap((patron) => coincidencias(patron, bloque.voz)).map((tramo) => ({
-        bloque,
-        ...tramo,
-        mensaje: `«${citar(bloque, tramo)}» es un hueco sin rellenar.`,
-      })),
+/** Los restos que van en el texto, las marcas de los enlaces y la frase que se corta al final. */
+function restosDe(bloque: BloqueLeido): Hallado[] {
+  const marcas = RESTOS.flatMap((patron) => coincidencias(patron, bloque.voz)).map((tramo) => ({
+    ...tramo,
+    mensaje: `«${citar(bloque, tramo)}» es un resto que no debía llegar al lector.`,
+  }));
+  const enlaces = bloque.direcciones.flatMap((direccion) =>
+    coincidencias(ENLACE_DE_ASISTENTE, bloque.original.slice(direccion.inicio, direccion.fin)).map(
+      (tramo) => ({
+        inicio: direccion.inicio + tramo.inicio,
+        fin: direccion.inicio + tramo.fin,
+        mensaje: 'El enlace lo dio un asistente y nadie lo abrió: lleva su marca.',
+      }),
     ),
-};
+  );
+  return [...marcas, ...enlaces, ...fraseCortada(bloque)];
+}
+
+/** La última frase de un párrafo que acaba en una palabra o un signo con los que no se termina. */
+function fraseCortada(bloque: BloqueLeido): Hallado[] {
+  const ultima = bloque.frases.at(-1);
+  if (bloque.bloque.clase !== 'parrafo' || bloque.bloque.presenta === true || ultima === undefined) return [];
+  const final = bloque.voz.trimEnd();
+  if (final.length !== bloque.original.trimEnd().length || !SIN_TERMINAR.test(final)) return [];
+  return [
+    { inicio: ultima.inicio, fin: final.length, mensaje: 'El párrafo se corta sin terminar la frase.' },
+  ];
+}
+
+export const restos: Regla = reglaPorBloque(
+  {
+    id: 'restos',
+    gravedad: 'error',
+    familia: 'formulas',
+    detecta:
+      'Lo que se quedó por escribir o lo dejó una herramienta: `TODO`, «2025-XX-XX», «[describe aquí…]», `INSERT_SOURCE_URL`, «[oaicite:1]», «turn0search0», «[cita requerida]», un enlace con `utm_source=chatgpt.com` o un párrafo que se corta a mitad de frase.',
+    porQue: 'Llegarían tal cual al lector, y delatan un texto que nadie ha releído.',
+    arreglo: 'Escribe lo que falta o quita la frase. Si era una cita, comprueba la fuente antes de dejarla.',
+  },
+  restosDe,
+);
 
 export const FORMULAS: readonly Regla[] = [
   cubrirse,
@@ -264,5 +340,6 @@ export const FORMULAS: readonly Regla[] = [
   anunciarElCapitulo,
   fraseDeAsistente,
   atribucionVaga,
-  marcadorDeRelleno,
+  excusarseEnLasFuentes,
+  restos,
 ];

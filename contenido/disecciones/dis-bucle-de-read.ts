@@ -120,7 +120,7 @@ const diseccion: Diseccion = {
       queEs: 'Hacen que primero se asigne `n` y luego se compare. Una asignación vale lo que ha asignado.',
       porQue: 'En C, `>` se agrupa antes que `=`. Sin ellos se leería `n = (read(…) > 0)`.',
       sinElla:
-        '`n` valdría 1 en cada vuelta, y el programa diría que el archivo mide 32768 bytes en vez de 128 MiB. Con `-Wall`, los compiladores avisan.',
+        '`n` valdría 1 en cada vuelta, y el programa diría que el archivo mide 32 768 bytes en vez de 128 MiB. Con `-Wall`, los compiladores avisan.',
       cita: { recurso: C23, lugar: '§6.5.17.1, párr. 3' },
     },
     {

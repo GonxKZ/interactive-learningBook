@@ -6,7 +6,7 @@ import {
   BANDERAS,
   BORDES,
   FIN,
-  INICIAL as MAPA_ENTERO,
+  REPOSO as MAPA_ENTERO,
   LOSAS,
   POR_BYTE,
   montaje as montajeDelMapa,
@@ -15,7 +15,7 @@ import direccion from '#contenido/laminas/lam-la-misma-direccion-otro-objeto/lam
 import {
   BYTES,
   GENERACION,
-  INICIAL as CON_LA_OCHO,
+  REPOSO as CON_LA_OCHO,
   MOMENTOS,
   comparaciones,
   montaje as montajeDeLaDireccion,

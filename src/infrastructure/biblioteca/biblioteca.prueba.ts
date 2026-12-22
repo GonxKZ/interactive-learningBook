@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { conObra, DATOS } from '#dominio/hipergrafo/_pruebas/datos.ts';
 import type { DatosOriginales } from '#dominio/hipergrafo/original.ts';
 import { repositorioDePrueba } from './_pruebas/repositorio.ts';
@@ -37,6 +37,11 @@ describe('cargar la biblioteca desde la instantánea', () => {
     expect(biblioteca.recursos.get('norma-c')?.acceso).toBe('borrador-de-norma');
     expect(biblioteca.sinFicha).toHaveLength(DATOS.obras.length);
     expect(biblioteca.correcciones.size).toBe(0);
+  });
+
+  it('dice que está completa si se le indica que ya se ha comprobado', async () => {
+    const { ruta } = await preparar(DATOS);
+    expect((await cargarBiblioteca(ruta, 'completa')).modo).toBe('completa');
   });
 
   it('aplica la ortografía, las correcciones y las fichas que encuentra', async () => {
@@ -103,5 +108,20 @@ describe('abrir la biblioteca', () => {
     const segunda = abrirBiblioteca();
     expect(segunda).toBe(primera);
     primera.catch(() => undefined);
+  });
+
+  it.each([
+    ['completa', 'completa'],
+    ['instantanea', 'instantanea'],
+    ['otra cosa', 'instantanea'],
+  ])('si la integración ha dejado dicho «%s», el modo es «%s»', async (dicho, modo) => {
+    vi.resetModules();
+    vi.stubEnv('ESTRATOS_BIBLIOTECA', dicho);
+    try {
+      const modulo = await import('./biblioteca.ts');
+      expect((await modulo.abrirBiblioteca()).modo).toBe(modo);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });

@@ -14,6 +14,7 @@ static uint32_t suma(const uint8_t *bytes, uint32_t cuantos) {
 // region: anotar
 static size_t anotar(uint8_t *registro, size_t usado, const char *texto) {
     uint32_t largo = strlen(texto);
+    if (largo == 0) return usado; // sería igual que los ceros de lo que no llegó
     uint32_t comprobacion = suma((const uint8_t *)texto, largo);
     memcpy(registro + usado, &largo, 4);
     memcpy(registro + usado + 4, &comprobacion, 4);

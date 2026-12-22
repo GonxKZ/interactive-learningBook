@@ -1,16 +1,16 @@
 {
   "id": "sobrevivir-a-un-apagon/registro-con-suma",
-  "huella": "7687273b70cb366220d6a20e1a68c21328b2894ba64821e68c8891687a7dfb21",
+  "huella": "78a4fd1516449b24924abf5563e1f9cfa02d622ea2eec0d5986fc3951bc0a1b7",
   "huellas": {
     "manifiesto": "85e96d3921678d02d6795add0f6d3448b7a47d4ccb0735d2c54d2a9af88c8f6c",
     "archivos": [
       {
         "nombre": "registro.c",
-        "huella": "81463137a00051c63990e2c391019a308f7aa1cdeb01d6db1565ca20af2c35b0"
+        "huella": "048762467dd204422bc7740018217c71a342b6faeeffa7f3adabdc58a26e8ab6"
       }
     ]
   },
-  "ejecutado": "2026-12-22T06:52:42.347Z",
+  "ejecutado": "2026-12-22T07:29:25.131Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

@@ -4,18 +4,22 @@
  * los que se para la historia.
  */
 
-/** De dónde a dónde llega algo, en píxeles contados desde el borde de arriba de la lámina. */
+/** De dónde a dónde llega algo, en píxeles contados desde el borde de arriba de la lámina, o de su trozo. */
 export interface Tramo {
   readonly desde: number;
   readonly hasta: number;
 }
 
 interface Lamina {
-  /** Lo que mide la lámina entera, con su leyenda. */
+  /** Lo que mide la lámina entera, con su leyenda. En el libro, el trozo que está en la página de la pieza. */
   readonly alto: number;
+  /** La página del libro, si la hay. Una nota más larga que su lámina puede salirse de ella, pero no de la página. */
+  readonly pagina: Tramo | null;
   /** El trozo que hay en la pantalla. */
   readonly aLaVista: Tramo;
   readonly nota: number;
+  /** Lo que asoma la cinta por encima de la nota. Sin sitio, se vería al final de la página de antes. */
+  readonly cinta: number;
   /** Ninguno, si la pieza queda a un lado de la nota. */
   readonly pieza: Tramo | null;
   /** La tira y la rueda, si la nota puede caerles encima. */
@@ -43,8 +47,10 @@ function esMejor(uno: readonly number[], otro: readonly number[]): boolean {
 }
 
 export function sitioDeLaNota(lamina: Lamina): number {
-  const { alto, aLaVista, nota, pieza, mandos } = lamina;
-  const elMasBajo = Math.max(0, alto - nota);
+  const { alto, pagina, aLaVista, nota, cinta, pieza, mandos } = lamina;
+  const limites = pagina !== null && cinta + nota > alto ? pagina : { desde: 0, hasta: alto };
+  const elMasAlto = limites.desde + cinta;
+  const elMasBajo = Math.max(elMasAlto, limites.hasta - nota);
   // Por orden de preferencia: al pie, sobre la leyenda, es donde menos estorba.
   const sitios = [
     alto - nota,
@@ -53,7 +59,7 @@ export function sitioDeLaNota(lamina: Lamina): number {
     ...(pieza === null ? [] : [pieza.desde - nota, pieza.hasta]),
     ...mandos.map(({ hasta }) => hasta),
     aLaVista.desde,
-  ].map((sitio) => Math.min(Math.max(0, sitio), elMasBajo));
+  ].map((sitio) => Math.min(Math.max(elMasAlto, sitio), elMasBajo));
   return sitios.reduce((mejor, sitio) =>
     esMejor(reparos(sitio, lamina), reparos(mejor, lamina)) ? sitio : mejor,
   );

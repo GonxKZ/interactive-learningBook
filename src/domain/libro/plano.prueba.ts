@@ -94,10 +94,13 @@ describe('planoDe', () => {
   });
 
   it('en una página estrecha se gira lo que es mucho más largo que alto', () => {
-    expect(plano.reposo.ancho.grados).toBe(-20);
-    expect(plano.reposo.estrecho.grados).toBe(-52);
-    const cubo: Montaje = { metros: 1, pose: montaje.pose, solidos: [caja('placa', [0, 0, 0], [9, 9, 9])] };
-    expect(planoDe(lamina, { ...dibujo, enReposo: cubo }).reposo.estrecho.grados).toBe(-20);
+    const giroDe = (mide: V3): readonly [number, number] => {
+      const solo: Montaje = { metros: 1, pose: montaje.pose, solidos: [caja('placa', [0, 0, 0], mide)] };
+      const { ancho, estrecho } = planoDe(lamina, { ...dibujo, enReposo: solo }).reposo;
+      return [ancho.grados, estrecho.grados];
+    };
+    expect(giroDe([90, 1, 6])).toEqual([-20, -52]);
+    expect(giroDe([9, 9, 9])).toEqual([-20, -20]);
   });
 
   it('empieza por la lámina entera y sin separar, y después las separa', () => {

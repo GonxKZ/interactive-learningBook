@@ -13,9 +13,12 @@ const laminas = import.meta.glob<Lamina>('/contenido/laminas/*/lamina.ts', {
   import: 'default',
 });
 
+const guiones = import.meta.glob('/contenido/laminas/*/guion.ts');
+
 const montadas = Object.entries(montajes).flatMap(([ruta, modulo]) => {
   const lamina = laminas[ruta.replace('montaje.ts', 'lamina.ts')];
-  return lamina === undefined ? [] : [{ id: lamina.id, lamina, modulo }];
+  const conGuion = ruta.replace('montaje.ts', 'guion.ts') in guiones;
+  return lamina === undefined || conGuion ? [] : [{ id: lamina.id, lamina, modulo }];
 });
 
 /**
@@ -30,8 +33,6 @@ const QUIETAS: ReadonlySet<string> = new Set([
   'lam-la-misma-direccion-otro-objeto',
   'lam-mapa-de-construcciones',
   'lam-mapa-de-errores-de-memoria',
-  // Su guion está escrito a mano.
-  'lam-organizacion-de-la-dram',
   'lam-quien-puede-leer-este-objeto',
   'lam-slab-con-colores',
   'lam-tres-modelos-de-coste',
@@ -42,7 +43,6 @@ describe.each(montadas)('$id', ({ id, lamina, modulo }) => {
   const dibujo = leerMontaje(modulo, lamina.recorridos);
 
   test('se levanta, y cada recorrido cambia el dibujo', () => {
-    if (id === 'lam-organizacion-de-la-dram') return;
     expect(dibujo).not.toBeNull();
     const quietos = lamina.recorridos.filter((uno) => dibujo?.cambian.has(uno.id) !== true);
     expect(quietos.map((uno) => uno.id)).toEqual(QUIETAS.has(id) ? expect.any(Array) : []);

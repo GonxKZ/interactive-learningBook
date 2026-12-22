@@ -366,7 +366,7 @@ Mejor: «Al cambiar de un proceso a otro, el sistema operativo gasta tiempo en e
 
 ## El capítulo modelo y la revisión de oído
 
-El corrector de oído leyó entera la primera versión del capítulo modelo (commit `de338da`: `contenido/v2/ambito-y-vida.mdx` y `contenido/disecciones/dis-static.ts`) y contó los defectos uno a uno. Sobre los mismos archivos, `pnpm prosa` da ningún error y 44 avisos, y casi todos señalan lo que él había anotado: ocho muletillas, nueve títulos con número, las preguntas que se contestan solas, los dos gerundios, las dos antítesis, los dos puntos, el ritmo y las palabras con dos sentidos. Uno es dudoso («no lo usa al ejecutarse; lo lee») y otro está bien como está, el de la lista de las tres clases de enlace.
+El corrector de oído leyó entera la primera versión del capítulo modelo (commit `de338da`: `contenido/v2/ambito-y-vida.mdx` y `contenido/disecciones/dis-static.ts`) y contó los defectos uno a uno. Sobre los mismos archivos, `pnpm prosa` no da ningún error y sí 45 avisos, y casi todos señalan lo que él había anotado: ocho muletillas, nueve títulos con número, las preguntas que se contestan solas, los dos gerundios, las dos antítesis, los dos puntos, el ritmo y las palabras con dos sentidos. Uno es dudoso («no lo usa al ejecutarse; lo lee») y otro está bien como está, el de la lista de las tres clases de enlace.
 
 La versión corregida (`be287fe`) tiene un aviso, y es un acierto: usa *marco* sin haber dicho que es de llamada.
 

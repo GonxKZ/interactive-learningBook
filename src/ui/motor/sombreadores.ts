@@ -7,7 +7,7 @@
  *
  * Cada color sale ya como se verá en pantalla. Así una línea de tinta pesa lo mismo que la que pinta el navegador.
  */
-import { CRUCE, EMPUJE, TINTE_DE_LA_LUZ } from '#dominio/grabado/letra.ts';
+import { CRUCE, EMPUJE, LUZ_CON_HUECO, TINTE_DE_LA_LUZ } from '#dominio/grabado/letra.ts';
 import { CONTORNO, PASO_MINIMO, TONO_DE_CRUCE, TONO_MAXIMO } from '#dominio/grabado/rayado.ts';
 import { MATERIALES } from '#dominio/montaje/montaje.ts';
 import { POR_NIVEL } from './nivel.ts';
@@ -555,7 +555,7 @@ void main(){
   float z = gl_FragCoord.z; vec2 cae = vec2(dFdx(z), dFdy(z)); float roce = (abs(cae.x) + abs(cae.y)) * 1.5 + 2e-6; float a = texture(u_atlas, v_uv, -.6).a;
   if(u_conCorte > .5 && dot(u_corte.xyz, v_rel) + u_corte.w > 0.) discard;
   float cuanto = smoothstep(0., 1., clamp(u_materia * 1.7 - v_fase * .7, 0., 1.)); bool esHueco = v_tinta > ${DEBAJO - 0.5};
-  // En la estampa, la serigrafía de un chip se lee por el hueco que deja en el rayado.
+  // En la estampa, la serigrafía de un chip y la letra de lo encendido se leen por el hueco que dejan en el rayado.
   if(esHueco) a = (1. - cuanto) * smoothstep(${HOLGURA_DE_LETRA.toFixed(2)}, ${(HOLGURA_DE_LETRA * 0.7).toFixed(2)}, length(max(abs(v_rotulo) - v_medio, 0.)));
   if(a < .01) discard;
   vec2 px = 1. / vec2(textureSize(u_suma, 0)); vec2 uv = gl_FragCoord.xy * px; if(tapa(vec3(uv, z), roce)) discard; float libre = 0.; vec2 aqui = mirar(vec3(uv, z), roce);
@@ -564,10 +564,10 @@ void main(){
     libre += tapa(vec3(uv + d * px, z + dot(cae, d)), roce) ? 0. : .125;
   }
   a *= libre * texelFetch(u_suma, ivec2(gl_FragCoord.xy), 0).a; if(a < .004) discard;
-  if(esHueco){ o_color = vec4(u_papel, 1.) * a; return; }
+  if(esHueco){ o_color = vec4(v_tinta > ${DEBAJO + 1.5} ? u_papel : mix(u_papel, u_acento, v_luz * ${TINTE_DE_LA_LUZ}), 1.) * a; return; }
   bool delDato = v_tinta > .5 && v_tinta < 1.5; vec3 c = u_tinta;
   // La serigrafía clara va sobre su hueco, que es papel. La del color del dato no se vería sobre el dato.
-  if(v_tinta < 1.5) c = delDato && v_luz < .05 ? u_acento : enElGrabado(v_luz);
+  if(v_tinta < 1.5) c = delDato && v_luz <= ${LUZ_CON_HUECO} ? u_acento : enElGrabado(v_luz);
   if(cuanto > 0. && aqui.y > 0.){
     float b = aqui.x / aqui.y; vec2 todo = vec2(0.);
     for(int i = -3; i <= 3; i++) for(int j = -1; j <= 1; j++) todo += mirar(v_enMedio + v_aLoAncho * float(i) * .32 + v_aLoAlto * float(j) * .8, roce * 2.);

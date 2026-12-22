@@ -1,0 +1,57 @@
+import { registrar } from '#dominio/laboratorios/nucleo/motor.ts';
+import type { FichaDeMesa, Mesa } from '#dominio/laboratorios/nucleo/motor.ts';
+import { escenariosDeAlmacen } from './escenarios.ts';
+import type { AccionDeAlmacen, ConfiguracionDeAlmacen, EstadoDeAlmacen } from './estado.ts';
+import { motorDeAlmacen } from './motor.ts';
+import type { SucesoDeAlmacen } from './sucesos.ts';
+
+const ficha: FichaDeMesa = {
+  id: 'lab11/almacenamiento',
+  titulo: 'Guardar sin perder nada',
+  resumen:
+    'Las mismas escrituras en un árbol B+ y en un LSM. Se puede cortar la luz a mitad de una página, y siempre están a la vista las tres cuentas: lo que se escribe, lo que se lee y lo que se ocupa.',
+  representa: [
+    'Un árbol B+ con sus divisiones, una caché de páginas que suelta la que lleva más tiempo sin usarse, un registro de escritura anticipada y la recuperación después de un corte.',
+    'Un LSM con su registro, su tabla en memoria, el volcado, los filtros de Bloom, las lápidas y las dos maneras de fundir, por niveles y por tamaños.',
+    'Filtros de Bloom de verdad: cada clave enciende los bits que le tocan por su MD5, y a veces se equivocan.',
+    'Un corte de luz entre dos pasos cualesquiera, o a mitad de escribir una página.',
+    'Las tres cuentas, en bytes y en páginas, con cada escritura del registro, de las páginas y de las tablas.',
+  ],
+  omite: [
+    'Las páginas de casi todas las escenas son de 512 bytes, para que quepan en el dibujo. Lo normal es que sean de 4, 8 o 16 KiB.',
+    'Las hojas que se vacían no se juntan ni se reaprovechan. En un árbol con muchos borrados, eso lo hace otro proceso.',
+    'Cada escritura espera a su propia llamada a `fsync`. Un motor de verdad junta las de varios clientes en una.',
+    'El registro se escribe de una vez. Si se cortara a mitad de un apunte, su suma de comprobación no cuadraría y se descartaría.',
+    'Las tablas no se comprimen, y no se cuentan las páginas que se leen para fundirlas ni lo que ocupan sus índices y sus filtros.',
+    'Cuando un nivel se llena, baja la tabla que guarda la escritura más antigua. Es una de las maneras de elegirla: RocksDB, si no se le dice otra cosa, baja la que menos pisa en el de abajo para lo que ella ocupa.',
+    'Las tablas nuevas miden todas lo mismo. RocksDB procura cortarlas donde empieza o acaba una del nivel de más abajo, y con las mismas claves vuelve a escribir entre un 14 y un 21 % menos.',
+    'No hay transacciones: cada escritura va por su cuenta. Con ellas, la recuperación tiene además que deshacer las que no terminaron.',
+  ],
+  fuentes: [
+    {
+      recurso: '16_pap_1979_comer_the_ubiquitous_b_tree',
+      lugar: 'p. 126 (dividir una hoja), p. 129 (el árbol B+) y p. 133 (cuánto se llenan)',
+    },
+    {
+      recurso: '16_pap_1992_mohan_aries_wal_transaction_recovery',
+      lugar: 'p. 97 (el registro por delante) y § 4.2 (p. 113, el número de apunte de cada página)',
+    },
+    {
+      recurso: '16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree',
+      lugar: '§ 2.3 (p. 8, borrar) y § 3.4 (p. 16 y 17, cuánto mayor es cada nivel)',
+    },
+    {
+      recurso: '16_pap_2006_chang_dean_ghemawat_bigtable_osdi',
+      lugar: '§ 5.3, § 5.4 y § 6 (p. 6 y 7)',
+    },
+  ],
+};
+
+export const mesaDeAlmacen: Mesa<ConfiguracionDeAlmacen, EstadoDeAlmacen, AccionDeAlmacen, SucesoDeAlmacen> =
+  {
+    ficha,
+    motor: motorDeAlmacen,
+    escenarios: escenariosDeAlmacen,
+  };
+
+export default registrar(mesaDeAlmacen);

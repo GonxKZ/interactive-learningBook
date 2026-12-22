@@ -1,0 +1,30 @@
+---
+/** A la vuelta de la hoja: la película parada en sus seis sitios, grabada. Los dibujos los hace el motor, en tinta. */
+import { PARADAS } from './paradas.ts';
+---
+
+<h2 id="descenso">El descenso, en seis grabados</h2>
+{PARADAS.map(({ id, titulo, texto }, i) => (
+  <figure class="parada" data-lado={i % 2 === 0 ? 'izquierda' : 'derecha'}>
+    <div class="parada__grabado" data-parada={id} role="img" aria-label={titulo} />
+    <figcaption>
+      <b>{titulo}.</b> {texto}
+    </figcaption>
+  </figure>
+))}
+
+<h3>Lo que se ha cambiado para poder verlo</h3>
+<p>
+  Entre pulsar la tecla y ver la frase, el ordenador ejecuta millones de instrucciones. Aquí se cuenta una
+  sola lectura de memoria, y mientras se baja hasta ella el reloj está parado: solo corre donde pasa algo.
+</p>
+<p>
+  Los ocho bits de la H se han dibujado uno al lado de otro. En un chip de verdad están repartidos, y los
+  fabricantes no publican dónde. La luz se dibuja más ancha de lo que es. De los electrones se ve, más o
+  menos, uno de cada cien, y van tan despacio que se pueden seguir con la vista. La forma de los condensadores
+  y la del transistor son ilustraciones, y lo que llevan dentro los armarios de la sala es inventado.
+</p>
+<p>
+  Lo demás está a su tamaño: el teclado, la placa, los ocho chips, los bancos, las filas y la distancia entre
+  un átomo y el siguiente.
+</p>

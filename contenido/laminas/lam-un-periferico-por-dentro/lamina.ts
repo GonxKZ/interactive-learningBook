@@ -12,7 +12,7 @@ const lamina: Lamina = {
     'No dibuja las resistencias internas que tiran de una entrada hacia arriba o hacia abajo, ni las funciones alternativas con las que una pata pasa a manejarla otro periférico. Si se elige una, los dos transistores se quedan sin conducir.',
     'En `IDR` solo se sabe el nivel de las patas que maneja el puerto. Las demás dependen de lo que haya conectado fuera, y sus casillas se quedan a media luz.',
     'De cada registro se dibujan los bits que se usan. `IDR`, `ODR` y `BRR` tienen 16 y `LCKR`, 17. Los que faltan hasta 32 están reservados.',
-    'El cerrojo de `LCKR` se ve y no se puede echar. En el chip, `CRL` y `CRH` dejarían de cambiar.',
+    'El cerrojo de `LCKR` se ve y no se puede echar. En el chip, los bits de las patas elegidas dejarían de cambiar en `CRL` y `CRH`.',
     'El camino por dentro del bloque es un esquema, no el circuito de ST. Tampoco se ve que entre el procesador y el puerto hay un puente entre dos buses.',
     'El tamaño de la placa y dónde cae cada bloque en el silicio son ilustración. El encapsulado tiene las medidas que da ST en la hoja de características del STM32F100xB, y la PC8 está donde dice su tabla 4, en la pata 39.',
   ],

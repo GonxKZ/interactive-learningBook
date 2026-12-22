@@ -18,13 +18,16 @@ export const TITULOS: Readonly<Record<NombreDeHoja, string>> = {
   procesador: 'x86-64',
   navegador: 'WebAssembly',
 };
-/** Cuántas líneas se ven de cada etapa con todas a la vista, y cuántas en una abierta. */
-const EN_TIRA = { ancho: 5, estrecho: 2 } as const;
+/** Cuántos renglones ocupa como mucho cada etapa con todas a la vista. El último puede ser «y 3 más». */
+const EN_TIRA = { ancho: 4, estrecho: 3 } as const;
 const EN_FICHAS = { ancho: 24, estrecho: 12 } as const;
 /** Cuántas caben en una página cuando la etapa está abierta. Las líneas llevan al lado lo que hacen. */
 /** Las que se imprimen en papel, y las que se leen sin JavaScript, donde no se puede abrir la etapa. */
 const EN_PAPEL = 24;
 const POR_PAGINA = { fichas: 100, lineas: 12 } as const;
+/** Cuántas líneas se ven en esos renglones. Si solo sobra una, es ella la que ocupa el último. */
+const seVen = (cuantas: number, renglones: number): number =>
+  cuantas <= renglones ? cuantas : renglones - 1;
 const MEDIDAS = { cerrada: { hojas: 7, pisos: 3 }, abierta: { hojas: 9, pisos: 7 } } as const;
 
 interface PropsDeRecorrido {
@@ -210,7 +213,9 @@ function Lineas({
 }: PropsDeTira & { readonly renglones: readonly Renglon[] }): ReactElement {
   const [pagina, setPagina] = useState(0);
   const sonFichas = cual === 'fichas';
-  const { ancho, estrecho } = sonFichas ? EN_FICHAS : EN_TIRA;
+  const { length: total } = renglones;
+  const caja = sonFichas ? EN_FICHAS : EN_TIRA;
+  const [ancho, estrecho] = [seVen(total, caja.ancho), seVen(total, caja.estrecho)];
   const caben = !abierta ? EN_PAPEL : sonFichas ? POR_PAGINA.fichas : POR_PAGINA.lineas;
   const dondeCabe = (lugar: number): 'siempre' | 'ancho' | 'papel' =>
     abierta || lugar < estrecho ? 'siempre' : lugar < ancho ? 'ancho' : 'papel';
@@ -245,9 +250,9 @@ function Lineas({
         ))}
         {!abierta && (
           <>
-            <Faltan clase="ancho" cuantas={renglones.length - ancho} cual={cual} hacer={hacer} />
-            <Faltan clase="estrecho" cuantas={renglones.length - estrecho} cual={cual} hacer={hacer} />
-            <Faltan clase="papel" cuantas={renglones.length - EN_PAPEL} cual={cual} hacer={hacer} />
+            <Faltan clase="ancho" cuantas={total - ancho} cual={cual} hacer={hacer} />
+            <Faltan clase="estrecho" cuantas={total - estrecho} cual={cual} hacer={hacer} />
+            <Faltan clase="papel" cuantas={total - EN_PAPEL} cual={cual} hacer={hacer} />
           </>
         )}
       </ol>
@@ -255,8 +260,8 @@ function Lineas({
         <Folio
           que={sonFichas ? 'Fichas' : 'Líneas'}
           primero={primera + 1}
-          ultimo={Math.min(primera + caben, renglones.length)}
-          total={renglones.length}
+          ultimo={Math.min(primera + caben, total)}
+          total={total}
           pasar={(hacia) => {
             setPagina(pagina + hacia);
           }}

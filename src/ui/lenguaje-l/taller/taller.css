@@ -799,6 +799,10 @@
     .tl-mandos {
       gap: 0 var(--e2);
     }
+    /* La hoja del aviso cae encima de la tabla: que no asome por arriba medio renglón. */
+    .tl:has(.tl-avisos[data-vacio='false']) .tl-datos {
+      visibility: hidden;
+    }
     .tl-datos .tl-despues {
       display: none;
     }

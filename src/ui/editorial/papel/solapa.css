@@ -91,6 +91,15 @@
   .ed-tramo > :nth-last-child(2) {
     margin-block-end: 0;
   }
+  /*
+   * En un libro no hay nada que desplazar: una línea de código larga sigue en la de debajo. Además, lo que se
+   * desplaza no se puede partir, y una solución larga se saldría de su página.
+   */
+  :is(.ed-ejercicio, .ed-tramo) pre:not(.codigo-texto, .salida-texto) {
+    overflow: visible;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
   .ed-hoja {
     display: none;
   }
@@ -107,11 +116,14 @@
       inset: 0 calc(-1 * var(--vuelo));
       z-index: 3;
     }
-    /* Lo de debajo no se lee ni se enfoca hasta que se levanta el papel. */
-    .ed-tramo > :not(.ed-hoja) {
+    /*
+     * Lo de debajo no se lee, ni se busca, ni se enfoca hasta que se levanta el papel. Se esconde el tramo y
+     * no lo que lleva dentro, porque puede ser texto suelto. La hoja que lo tapa dice que ella sí se ve.
+     */
+    .ed-tramo {
       transition: visibility 0s;
     }
-    .ed-solapa:not([open]) .ed-tramo > :not(.ed-hoja) {
+    .ed-solapa:not([open]) .ed-tramo {
       visibility: hidden;
       transition-delay: var(--levantar);
     }
@@ -346,6 +358,8 @@
   @media (prefers-reduced-motion: reduce) {
     .ed-solapa {
       --levantar: 0ms;
+    }
+    .ed-tramo {
       --espera: 0ms !important;
     }
   }
@@ -367,7 +381,7 @@
       content-visibility: visible;
       block-size: auto;
     }
-    .ed-solapa:not([open]) .ed-tramo > :not(.ed-hoja) {
+    .ed-solapa:not([open]) .ed-tramo {
       visibility: visible;
       transition: none;
     }

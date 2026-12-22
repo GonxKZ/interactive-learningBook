@@ -29,6 +29,21 @@ export const COLUMNA = LETRA.columna + 4;
 export const VASO_EN: V3 = [COLUMNA * PASO[0], 9, LETRA.fila * PASO[1]];
 /** El centro de los ocho vasos de la H. */
 export const LETRA_EN: V3 = [(LETRA.columna + 3.5) * PASO[0], 26, LETRA.fila * PASO[1]];
+/**
+ * El suelo que hay detrás del corte, entre las filas de vasos. Tan adentro no llega luz, y la sombra que calcula el
+ * motor se acaba antes: sin esto, entre dos filas alineadas con la cámara se vería una raya clara.
+ */
+const FILAS_CON_SOMBRA = 4;
+const HONDO = (LETRA.fila - FILAS_CON_SOMBRA) * PASO[1];
+const SUELO: Solido = {
+  id: 'suelo-del-fondo',
+  pieza: 'transistor',
+  forma: 'caja',
+  en: [(LADO * PASO[0]) / 2, 0, HONDO / 2],
+  mide: [LADO * PASO[0], 0.2, HONDO],
+  material: 'electrodo',
+  tono: -0.9,
+};
 /** La cara de abajo de la puerta, que está hundida en el silicio. */
 const CANAL_EN: V3 = [VASO_EN[0], -6.4, VASO_EN[2]];
 
@@ -77,8 +92,8 @@ function atenuarLaLinea(
   );
   return {
     ...montaje,
-    solidos: montaje.solidos.map((solido) =>
-      solido.id === `palabra-${LETRA.fila}` ? { ...solido, luz } : solido,
+    solidos: montaje.solidos.flatMap((solido): readonly Solido[] =>
+      solido.id === `palabra-${LETRA.fila}` ? [{ ...solido, luz }, SUELO] : [solido],
     ),
     ...(dentro !== undefined && {
       dentro: { ...dentro, montaje: atenuarLaLinea(dentro.montaje, estado) },

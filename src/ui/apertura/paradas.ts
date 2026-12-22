@@ -50,7 +50,7 @@ export const PARADAS: readonly Parada[] = [
   {
     t: 16.3,
     id: 'cristal',
-    corto: 'el cristal',
+    corto: 'silicio',
     tramo: 'fondo',
     titulo: 'El canal del transistor',
     texto:

@@ -1,0 +1,101 @@
+@layer componentes {
+  /*
+   * En un teléfono, la cuenta va arriba y los dos hilos cuelgan de ella; con sitio, queda en medio. Con la letra muy
+   * grande no caben dos hilos a la par, y van uno debajo del otro.
+   */
+  .muestra-hilos {
+    display: grid;
+    gap: var(--e3) var(--e4);
+    grid-template: 'memoria' auto 'uno' auto 'dos' auto / minmax(0, 1fr);
+  }
+
+  @container vista (min-width: 12rem) {
+    .muestra-hilos {
+      grid-template: 'memoria memoria' auto 'uno dos' auto / minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  .muestra-hilo:first-child {
+    grid-area: uno;
+  }
+
+  .muestra-hilo:last-child {
+    grid-area: dos;
+  }
+
+  .muestra-memoria {
+    grid-area: memoria;
+  }
+
+  @container vista (min-width: 28rem) {
+    .muestra-hilos {
+      grid-template: 'uno memoria dos' auto / minmax(0, 1fr) 6rem minmax(0, 1fr);
+    }
+  }
+
+  .muestra-hilo,
+  .muestra-memoria {
+    display: grid;
+    gap: var(--e2);
+    align-content: start;
+    justify-items: start;
+    padding-block-start: var(--e2);
+    border-block-start: var(--trazo-firme) solid var(--linea-firme);
+  }
+
+  /* Encima de los hilos, el gancho va al lado de la cuenta y no gasta un renglón. */
+  @container vista (max-width: 27.99rem) {
+    .muestra-memoria {
+      grid-auto-flow: column;
+      justify-content: start;
+      align-items: center;
+    }
+  }
+
+  .muestra-hilos :is(p, ol) {
+    margin: 0;
+  }
+
+  .muestra-hilo__nombre {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .muestra-hilo__programa {
+    padding-inline-start: 1.5em;
+    color: var(--tinta-secundaria);
+  }
+
+  .muestra-hilo__programa [data-hecha] {
+    text-decoration: line-through;
+    text-decoration-color: var(--linea-firme);
+  }
+
+  /* Sin negrita: ensancharía el renglón, y al partirse cambiaría el alto del dibujo. */
+  .muestra-hilo__programa [data-ahora] {
+    color: var(--tinta);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .muestra-dato {
+    padding: var(--e1) var(--e2);
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel);
+    font-family: var(--letra-codigo);
+  }
+
+  .muestra-gancho {
+    display: block;
+    min-block-size: 1.5rem;
+  }
+
+  .muestra-cerrojo {
+    display: block;
+    box-sizing: border-box;
+    inline-size: 1.75rem;
+    block-size: 1.5rem;
+    border: var(--trazo-firme) solid var(--tinta);
+    border-radius: var(--radio);
+    background: repeating-linear-gradient(45deg, var(--acento) 0 2px, var(--acento-suave) 2px 6px);
+  }
+}

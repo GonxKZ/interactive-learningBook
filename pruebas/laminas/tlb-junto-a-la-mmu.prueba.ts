@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { defectosDeAnatomia } from '#dominio/anatomia/defectos.ts';
 import { defectosDeLaminas } from '#dominio/anatomia/lamina.ts';
 import lamina from '../../contenido/laminas/lam-tlb-junto-a-la-mmu/lamina.ts';
-import { INICIAL, montaje } from '../../contenido/laminas/lam-tlb-junto-a-la-mmu/montaje.ts';
+import { REPOSO, montaje } from '../../contenido/laminas/lam-tlb-junto-a-la-mmu/montaje.ts';
 import type { Estado } from '../../contenido/laminas/lam-tlb-junto-a-la-mmu/montaje.ts';
 
 const PASOS = lamina.recorridos.flatMap(({ id, pasos }) =>
   pasos.map((_, paso): Estado => ({ recorrido: id === 'fallo' ? 'fallo' : 'acierto', paso })),
 );
 const cuantas = (pieza: string): number =>
-  montaje(INICIAL)
+  montaje(REPOSO)
     .solidos.filter((solido) => solido.pieza === pieza)
     .reduce((suma, { copias }) => {
       if (copias === undefined) return suma + 1;
@@ -25,14 +25,14 @@ describe('la lámina de la TLB', () => {
 
 describe('su montaje', () => {
   it('dibuja todas las piezas de la lámina y ninguna que no exista', () => {
-    const dibujadas = new Set(montaje(INICIAL).solidos.map(({ pieza }) => pieza));
+    const dibujadas = new Set(montaje(REPOSO).solidos.map(({ pieza }) => pieza));
     expect([...dibujadas].sort()).toEqual(lamina.piezas.map(({ id }) => id).sort());
   });
 
   it('da a cada sólido un identificador distinto, el mismo en todos los pasos', () => {
     const ids = (estado: Estado) => montaje(estado).solidos.map(({ id }) => id);
-    expect(new Set(ids(INICIAL)).size).toBe(ids(INICIAL).length);
-    for (const estado of PASOS) expect(ids(estado)).toEqual(ids(INICIAL));
+    expect(new Set(ids(REPOSO)).size).toBe(ids(REPOSO).length);
+    for (const estado of PASOS) expect(ids(estado)).toEqual(ids(REPOSO));
   });
 
   it('pone las cantidades de verdad', () => {
@@ -46,7 +46,7 @@ describe('su montaje', () => {
   it('parte la dirección por el bit 12, a escala', () => {
     const ancho = (pieza: string): number =>
       Math.max(
-        ...montaje(INICIAL).solidos.flatMap((solido) =>
+        ...montaje(REPOSO).solidos.flatMap((solido) =>
           solido.pieza === pieza && solido.forma === 'caja' ? [solido.mide[0]] : [],
         ),
       );
@@ -54,7 +54,7 @@ describe('su montaje', () => {
   });
 
   it('en reposo no hay ninguna luz', () => {
-    expect(montaje(INICIAL).solidos.filter(({ luz = 0 }) => luz > 0)).toEqual([]);
+    expect(montaje(REPOSO).solidos.filter(({ luz = 0 }) => luz > 0)).toEqual([]);
   });
 
   it.each(PASOS)(
@@ -71,7 +71,7 @@ describe('su montaje', () => {
   it('cuando falta la traducción, la ficha sale de la última tabla y llega a la TLB al apuntarse', () => {
     const donde = (paso: number) =>
       montaje({ recorrido: 'fallo', paso }).solidos.find(({ id }) => id === 'ficha')?.en;
-    const enLaTlb = montaje(INICIAL).solidos.find(({ id }) => id === 'ficha')?.en;
+    const enLaTlb = montaje(REPOSO).solidos.find(({ id }) => id === 'ficha')?.en;
     expect(donde(5)).not.toEqual(enLaTlb);
     expect(donde(6)).toEqual(enLaTlb);
     expect(lamina.recorridos.find(({ id }) => id === 'fallo')?.pasos[6]?.pieza).toBe('nucleo/tlb-1/entrada');
@@ -80,7 +80,7 @@ describe('su montaje', () => {
   it('se desmonta empezando por la dirección y acabando por el dato', () => {
     const turno = (pieza: string) =>
       Math.min(
-        ...montaje(INICIAL).solidos.flatMap((solido) => (solido.pieza === pieza ? [solido.turno ?? 0] : [])),
+        ...montaje(REPOSO).solidos.flatMap((solido) => (solido.pieza === pieza ? [solido.turno ?? 0] : [])),
       );
     const orden = [
       'direccion',
@@ -92,7 +92,7 @@ describe('su montaje', () => {
       'memoria/marco',
     ];
     expect(orden.map(turno)).toEqual(orden.map(turno).sort((a, b) => a - b));
-    for (const { turno: cuando = 0 } of montaje(INICIAL).solidos) {
+    for (const { turno: cuando = 0 } of montaje(REPOSO).solidos) {
       expect(cuando).toBeGreaterThanOrEqual(0);
       expect(cuando).toBeLessThanOrEqual(1);
     }

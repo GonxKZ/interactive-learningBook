@@ -1,0 +1,29 @@
+{
+  "id": "_modelos/objeto-que-se-mueve",
+  "huella": "18c6473ad0be882b183c73abd4b40eda6c0cc51bda9fefe71f550ec6c02f100e",
+  "huellas": {
+    "manifiesto": "217dda0532f976a74135d981e04a21f4d8c8c702a5da1af6c885ded12887d7ad",
+    "archivos": [
+      {
+        "nombre": "pista.cpp",
+        "huella": "8d37025ae88041db91b368bf6af5cb46fd8f47959847d62f6dcb35941fa60c74"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:14:12.190Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra pista.cpp -o pista && ./pista",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la maestra tiene 4 muestras\na bajo le quedan 0\n",
+      "errores": ""
+    }
+  ]
+}

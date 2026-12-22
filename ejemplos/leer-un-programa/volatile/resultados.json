@@ -1,0 +1,42 @@
+{
+  "id": "leer-un-programa/volatile",
+  "huella": "07cc71b7fc052565967d05ecbc80f16b71b9df514da6bec4e89634d97f1cc95a",
+  "huellas": {
+    "manifiesto": "0a27ee0254ad6f686f983d96229308281d229c13e8843228ffefc0bdc152113e",
+    "archivos": [
+      {
+        "nombre": "sin-volatile.c",
+        "huella": "45a77d15df7648d7acd4dbe9402a9f0c6971b5fcc391b83f770b1e62c6c26f3e"
+      },
+      {
+        "nombre": "con-volatile.c",
+        "huella": "5e67d63bd1656b16a4c43d95e5eaddcf0985b6a1e6ff1f4fc11cd24f2172b8c7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:46:12.031Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "sin-volatile",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -c sin-volatile.c && objdump -d --no-show-raw-insn --disassemble=main sin-volatile.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nsin-volatile.o:     file format elf64-x86-64\n\n\nDisassembly of section .text.startup:\n\n0000000000000000 <main>:\n   0:\tendbr64\n   4:\txor    %eax,%eax\n   6:\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "con-volatile",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -c con-volatile.c && objdump -d --no-show-raw-insn --disassemble=main con-volatile.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\ncon-volatile.o:     file format elf64-x86-64\n\n\nDisassembly of section .text.startup:\n\n0000000000000000 <main>:\n   0:\tendbr64\n   4:\tmovl   $0x0,-0x4(%rsp)\n   c:\tmov    $0x3e8,%edx\n  11:\tnopl   0x0(%rax)\n  15:\tdata16 cs nopw 0x0(%rax,%rax,1)\n  20:\tmov    -0x4(%rsp),%eax\n  24:\tadd    $0x1,%eax\n  27:\tmov    %eax,-0x4(%rsp)\n  2b:\tsub    $0x1,%edx\n  2e:\tjne    20 <main+0x20>\n  30:\txor    %eax,%eax\n  32:\tret\n",
+      "errores": ""
+    }
+  ]
+}

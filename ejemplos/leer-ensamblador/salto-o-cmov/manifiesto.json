@@ -1,0 +1,22 @@
+{
+  "id": "leer-ensamblador/salto-o-cmov",
+  "titulo": "Saltar o elegir sin saltar",
+  "archivos": [
+    "condicional.s",
+    "medir.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Medir las dos formas",
+      "orden": "gcc -std=gnu23 -O2 -Wall -Wextra medir.c condicional.s -Wa,--noexecstack -o medir && ./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "al azar +([5-9]|1\\d)[.]\\d +[12][.]\\d\\n[^]*mayor[^]*azar +1[.]\\d +2[.]\\d"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,46 @@
+{
+  "id": "leer-un-programa/sin-include",
+  "huella": "ecf981179fb2eafd8b0e70d45045366d5fbb2e5cf04d93dd89c51db4cf1ead3f",
+  "huellas": {
+    "manifiesto": "e8a4e2a2306b836bd8e5c34dd77744580cee61e67643841d3235402e91bdfac0",
+    "archivos": [
+      {
+        "nombre": "sin-include.c",
+        "huella": "b7a677cb7fd25d1d9c87ed5f73f7f54cb241f3910d2465f22a490c874b823f6e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T04:07:43.295Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 sin-include.c -o sin-include",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sin-include.c: In function ‘main’:\nsin-include.c:2:3: error: implicit declaration of function ‘printf’ [-Wimplicit-function-declaration]\n    2 |   printf(\"hola\\n\");\n      |   ^~~~~~\nsin-include.c:1:1: note: include ‘<stdio.h>’ or provide a declaration of ‘printf’\n  +++ |+#include <stdio.h>\n    1 | int main(void) {\nsin-include.c:2:3: warning: incompatible implicit declaration of built-in function ‘printf’ [-Wbuiltin-declaration-mismatch]\n    2 |   printf(\"hola\\n\");\n      |   ^~~~~~\nsin-include.c:2:3: note: include ‘<stdio.h>’ or provide a declaration of ‘printf’\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O0 sin-include.c -o sin-include",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sin-include.c:2:3: error: call to undeclared library function 'printf' with type 'int (const char *, ...)'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]\n    2 |   printf(\"hola\\n\");\n      |   ^\nsin-include.c:2:3: note: include the header <stdio.h> or explicitly provide a declaration for 'printf'\n1 error generated.\n"
+    },
+    {
+      "id": "arreglado",
+      "orden": "{ echo '#include <stdio.h>'; cat sin-include.c; } > arreglado.c && gcc -std=c23 -Wall -Wextra -O0 arreglado.c -o arreglado && ./arreglado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola\n",
+      "errores": ""
+    }
+  ]
+}

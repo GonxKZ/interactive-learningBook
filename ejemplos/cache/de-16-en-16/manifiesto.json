@@ -1,0 +1,45 @@
+{
+  "id": "cache/de-16-en-16",
+  "titulo": "Tocar uno de cada dieciséis enteros cuesta casi lo mismo que tocar uno de cada cuatro",
+  "archivos": [
+    "pasos.c",
+    "resumen.awk"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Triplicar uno de cada tantos enteros de 256 MiB, once veces cada caso",
+      "orden": "gcc -Wall -Wextra -O2 pasos.c -o pasos && ./pasos | tee medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^1024( \\d+\\.\\d){11}$"
+        }
+      }
+    },
+    {
+      "id": "resumen",
+      "titulo": "La repetición más corta de cada caso",
+      "orden": "awk -f resumen.awk medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +1024 "
+        }
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "medir",
+    "pregunta": "¿Cuánto se ahorra al tocar solo uno de cada tantos enteros?",
+    "magnitud": "Tiempo del bucle",
+    "unidad": "ms",
+    "variable": "Separación entre los enteros que se tocan",
+    "amenazas": [
+      "Los 256 MiB pasan por la memoria principal, que comparten todos los programas de la máquina, y durante la medida había otros trabajando. Se dan las once repeticiones y en el texto se usa la más corta.",
+      "Con separación 1 y 2 manda el tiempo de las multiplicaciones, no el de la memoria.",
+      "Los prebuscadores del procesador traen líneas por adelantado cuando el recorrido es regular. Con saltos de 32 y de 64 enteros traen también líneas que nadie va a usar."
+    ]
+  }
+}

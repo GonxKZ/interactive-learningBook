@@ -1,0 +1,33 @@
+{
+  "id": "rtos-por-dentro/desbordada",
+  "huella": "f3d09be3f11f1df0d0624fac8d7d46e951cac903573b4cadaaaba929c0ea94b6",
+  "huellas": {
+    "manifiesto": "0ed9194553517b65c396913025a00f78f03fe3d52b20f5f60010fad5d1d15a52",
+    "archivos": [
+      {
+        "nombre": "desbordada.c",
+        "huella": "e5d1ab6ac1ff62bd0f88ba6f8f84be63301de1f86e720ed64cb19fe564741e4c"
+      },
+      {
+        "nombre": "cambiar.s",
+        "huella": "8fdc4a8445242b75b49faa4a92749ec4dbe71aa47e3b4e40e2433e0b6b8f18c5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:02:53.047Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 desbordada.c cambiar.s -o desbordada && ./desbordada",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "hondura  1  glotona   puntero dentro, 55 palabras sin estrenar\nhondura  1  prudente  puntero dentro, 55 palabras sin estrenar\nhondura  4  glotona   puntero dentro, 39 palabras sin estrenar\nhondura  4  prudente  puntero dentro, 55 palabras sin estrenar\nhondura 16  glotona   puntero dentro,  0 palabras sin estrenar\n",
+      "errores": ""
+    }
+  ]
+}

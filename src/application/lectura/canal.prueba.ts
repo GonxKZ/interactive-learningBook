@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { crearCanal } from './canal.ts';
-import { LECTURA_INICIAL } from './lectura-actual.ts';
+import { esLecturaActual, LECTURA_INICIAL } from './lectura-actual.ts';
 import type { SucesoDeLectura } from './lectura-actual.ts';
 
 const llegar = (seccion: `${string}#${string}`): SucesoDeLectura => ({ tipo: 'llegar', seccion });
@@ -81,6 +81,34 @@ describe('canal de lectura', () => {
     expect(vistos).toEqual(['abrir']);
     expect(canal.actual().abiertos).toEqual(['termino:tlb']);
     expect(String(alFallar.mock.calls[0]?.[0])).toContain('Suceso de lectura desconocido: {"tipo":"señalar"');
+  });
+
+  it('si quien recibe los errores también falla, el error llega a quien envió y el canal sigue vivo', () => {
+    const canal = crearCanal(() => {
+      throw new Error('tampoco');
+    });
+    const vistos: string[] = [];
+    const baja = canal.escuchar(() => {
+      throw new Error('avería');
+    });
+    canal.escuchar((_, suceso) => vistos.push(suceso.tipo));
+    expect(() => {
+      canal.enviar({ tipo: 'volver' });
+    }).toThrow('tampoco');
+    baja();
+    canal.enviar({ tipo: 'cambiar-sentido' });
+    // El reparto de «volver» se quedó a medias; los siguientes llegan a todos.
+    expect(vistos).toEqual(['cambiar-sentido']);
+    expect(canal.actual().sentido).toBe('descendente');
+  });
+
+  it('un estado inicial mal formado, como uno guardado por otra versión, se cambia por el de siempre', () => {
+    const alFallar = vi.fn();
+    const guardado: unknown = JSON.parse('{"seccion":null,"sentido":"descendente","senalado":null}');
+    const canal = crearCanal(alFallar, esLecturaActual(guardado) ? guardado : undefined);
+    canal.enviar({ tipo: 'abrir', elemento: 'termino:tlb' });
+    expect(canal.actual().abiertos).toEqual(['termino:tlb']);
+    expect(alFallar).not.toHaveBeenCalled();
   });
 
   it('dos oyentes que se contestan sin fin no cuelgan la página', () => {

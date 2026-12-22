@@ -1,0 +1,21 @@
+{
+  "id": "orden-de-la-memoria/precio",
+  "titulo": "Lo que cuesta una barrera a solas",
+  "archivos": [
+    "precio.c"
+  ],
+  "pasos": [
+    {
+      "id": "precio",
+      "titulo": "Una escritura y una lectura, con cada barrera por medio",
+      "orden": "gcc -std=c23 -Wall -O2 precio.c -o precio && ./precio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^mfence +[\\d.]+$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

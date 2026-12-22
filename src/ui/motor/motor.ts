@@ -46,6 +46,8 @@ import * as sombreadores from './sombreadores.ts';
 
 const LADO_DE_SOMBRA = 2048;
 const MUESTRAS = 64;
+/** Píxeles del lienzo por píxel de la página con los que se empieza a mover algo. */
+const NITIDEZ = 2;
 const CERCA = 0.02;
 const LEJOS = 60;
 const PIEZAS = 256;
@@ -817,8 +819,12 @@ export class Motor {
   private pendiente = 0;
   private antes = 0;
   private visible = true;
-  private calidad = 2;
+  private calidad: number = NITIDEZ;
   private tiempos: number[] = [];
+  /** Tandas de imágenes que han ido bien seguidas, y las que hacen falta para probar con más nitidez. */
+  private seguidas = 0;
+  private espera = 4;
+  private fija = false;
   private vp = new Float32Array(16);
   /** Dónde está el lienzo respecto a la ilustración, en píxeles de la página. */
   private caja = { x: 0, y: 0, ancho: 1, alto: 1 };
@@ -915,6 +921,7 @@ export class Motor {
   /** Deja fija la nitidez, en píxeles del lienzo por píxel de la página. */
   fijarCalidad(calidad: number): void {
     this.calidad = calidad;
+    this.fija = true;
     this.pedir();
   }
 
@@ -999,15 +1006,26 @@ export class Motor {
     else this.antes = 0;
   };
 
-  /** Si el equipo no llega, baja la nitidez y no el ritmo. */
+  /**
+   * Si el equipo no llega, baja la nitidez y no el ritmo. Si después va sobrado un buen rato, la vuelve a subir, y
+   * cada vez que tiene que bajarla otra vez espera el doble: un tropiezo suelto no deja el dibujo borroso.
+   */
   private medir(milisegundos: number): void {
     this.cuentas.intervalo = milisegundos;
+    if (this.fija) return;
     this.tiempos.push(milisegundos);
     if (this.tiempos.length < 20) return;
     const media = this.tiempos.reduce((a, b) => a + b, 0) / this.tiempos.length;
     this.tiempos = [];
     const actual = Math.min(devicePixelRatio, this.calidad);
-    if (media > 20.5 && actual > 0.75) this.calidad = Math.max(0.75, actual * 0.8);
+    this.seguidas = media < 18 ? this.seguidas + 1 : 0;
+    if (media > 20.5 && actual > 0.75) {
+      this.calidad = Math.max(0.75, actual * 0.8);
+      this.espera *= 2;
+    } else if (this.seguidas >= this.espera && this.calidad < NITIDEZ) {
+      this.calidad = Math.min(NITIDEZ, this.calidad * 1.25);
+      this.seguidas = 0;
+    }
   }
 
   /** Pone el lienzo alrededor de la ilustración, en píxeles enteros de la pantalla: a medias, se vería borroso. */

@@ -1,0 +1,29 @@
+{
+  "id": "enteros/sin-tope",
+  "huella": "bbbce9778a70338db6baa831822045105410a41f61e46cbb57039aa8f84c4ce6",
+  "huellas": {
+    "manifiesto": "a089726406c3156eb31799e62c4eb573c865e9978a7ace35496d98f885dd8e4f",
+    "archivos": [
+      {
+        "nombre": "sin_tope.py",
+        "huella": "bfe50c569c6bc8f7e7a586dcb7f9ceca1bee8d120f78760b80cea4bdf238cb12"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:55:12.846Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 sin_tope.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2147483648\n1267650600228229401496703205376\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "dram/latido",
+  "titulo": "El refresco de la memoria se nota desde un programa corriente",
+  "archivos": [
+    "latido.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Leer 800 000 líneas y buscar un ritmo en las que tardan más",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 latido.c -o latido -lm && ./latido",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^periodo que más destaca entre 1 y 10 µs: 1\\.9[45]\\d µs$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

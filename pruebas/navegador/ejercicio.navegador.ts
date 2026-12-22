@@ -59,11 +59,10 @@ test('lo tapado no se lee ni se busca, tampoco si es texto suelto', async ({ pag
         const paseo = document.createTreeWalker(tramo, NodeFilter.SHOW_TEXT);
         const vistos: string[] = [];
         for (let nodo = paseo.nextNode(); nodo !== null; nodo = paseo.nextNode()) {
+          const texto = nodo.textContent?.trim() ?? '';
           const dentroDe = nodo.parentElement;
-          const cuenta = nodo.textContent?.trim() !== '' && dentroDe?.closest('script, style') === null;
-          if (cuenta && dentroDe !== null && getComputedStyle(dentroDe).visibility === 'visible') {
-            vistos.push(nodo.textContent?.trim() ?? '');
-          }
+          if (texto === '' || dentroDe === null || dentroDe.closest('script, style') !== null) continue;
+          if (getComputedStyle(dentroDe).visibility === 'visible') vistos.push(texto);
         }
         return vistos;
       }),

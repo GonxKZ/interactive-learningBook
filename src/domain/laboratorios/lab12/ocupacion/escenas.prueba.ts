@@ -30,9 +30,9 @@ it('cada escena hace los lanzamientos que promete', () => {
     ],
     'el-quinto-bloque': ['cadenas 1 sin tope 12 4 256', 'cadenas 1 sin tope 12 5 509'],
     'cuatro-cuentas-a-la-vez': ['cadenas 1 sin tope 12 1 253', 'cadenas 4 sin tope 14 1 64'],
-    'menos-warps-y-mas-deprisa': ['tesela 4 40 40 12 27693', 'tesela 12 sin tope 182 12 10375'],
-    'cuando-no-caben': ['tesela 6 sin tope 64 12 18490', 'tesela 6 40 40 12 124389'],
-    libre: ['tesela 8 sin tope 95 12 14024'],
+    'menos-warps-y-mas-deprisa': ['tesela 4 40 40 12 27775', 'tesela 12 sin tope 182 12 10302'],
+    'cuando-no-caben': ['tesela 6 sin tope 64 12 18497', 'tesela 6 40 40 12 127845'],
+    libre: ['tesela 8 sin tope 95 12 13968'],
   });
 });
 
@@ -47,7 +47,7 @@ const EXPLICACIONES: Readonly<Record<string, readonly [opcion: string, explicaci
   ],
   'el-quinto-bloque': [
     'El doble',
-    'Tardan el doble: 509 ciclos en vez de 256. El planificador coge siempre el warp más antiguo de los que están listos, y los cuatro primeros se bastan para llenar todos los ciclos. El quinto no lanza nada hasta que acaban, y entonces corre solo y pierde tres ciclos de cada cuatro. En la tarjeta pasa lo mismo: con 4 bloques salen 3,75 cuentas por ciclo, con 5 salen 2,51 y con 8 vuelven a ser 3,75.',
+    'Tardan el doble: 509 ciclos en vez de 256. El planificador atiende antes al bloque que entró primero, y los cuatro primeros se bastan para llenar todos los ciclos. El quinto no lanza nada hasta que acaban, y entonces corre solo y pierde tres ciclos de cada cuatro. En la tarjeta pasa lo mismo: con 4 bloques salen 3,75 cuentas por ciclo, con 5 salen 2,51 y con 8 vuelven a ser 3,75.',
   ],
   'cuatro-cuentas-a-la-vez': [
     'Cuatro veces menos',
@@ -55,11 +55,11 @@ const EXPLICACIONES: Readonly<Record<string, readonly [opcion: string, explicaci
   ],
   'menos-warps-y-mas-deprisa': [
     'Casi tres veces menos',
-    'Tarda 2,7 veces menos: 10 375 ciclos en vez de 27 693. El primero lee 8 números para hacer 16 cuentas, y la memoria no da más de sí: por muchos warps que haya, no pasa de 1,00 cuentas por ciclo. El segundo lee 24 para hacer 144, el triple con cada número, y salen 2,66. Los registros que le quitan sitio a otros warps son los que le ahorran leer.',
+    'Tarda 2,7 veces menos: 10 302 ciclos en vez de 27 775. El primero lee 8 números para hacer 16 cuentas, y la memoria no da más de sí: por muchos warps que haya, no pasa de 1,00 cuentas por ciclo. El segundo lee 24 para hacer 144, el triple con cada número, y salen 2,68. Los registros que le quitan sitio a otros warps son los que le ahorran leer.',
   ],
   'cuando-no-caben': [
     'Tarda varias veces más',
-    'Tarda 6,7 veces más. Los 36 resultados de cada hilo y los números que está leyendo no caben en 40 registros. El compilador deja 15 resultados en la memoria, y en cada paso los trae, les suma lo que toca y los devuelve. Eso son 30 viajes más por paso, cuando antes había 12, y cada uno le cuesta a la memoria más del doble que una lectura. Más warps haciendo cola en ella no arreglan nada.',
+    'Tarda 6,9 veces más. Los 36 resultados de cada hilo y los números que está leyendo no caben en 40 registros. El compilador deja 15 resultados en la memoria de la tarjeta, y en cada paso los trae, les suma lo que toca y los devuelve. Eso son 30 viajes más por paso, cuando antes había 12. Traer un resultado cuesta lo mismo que leer un número, pero guardarlo cuesta bastante más: tiene que salir del SM, y los 36 están guardando a la vez. Más warps haciendo cola no arreglan nada.',
   ],
 };
 

@@ -11,7 +11,7 @@ import {
 } from './turnos.ts';
 import type { EnMarcha, Encargo, Hasta, Tiempos, Trabajo } from './turnos.ts';
 
-const RELOJ: Tiempos = { cuenta: 4, lectura: 10, entreLecturas: 2, entreDerrames: 4, cola: 32 };
+const RELOJ: Tiempos = { cuenta: 4, lectura: 10, traer: 2, guardar: 4, cola: 32 };
 const cadenas = (columnas: number, pasos: number): Trabajo => ({
   filas: 1,
   columnas,
@@ -101,7 +101,7 @@ describe('las cadenas de cuentas', () => {
     }
   });
 
-  it('el quinto warp de cada parte no lanza nada hasta que acaban los cuatro más antiguos', () => {
+  it('el quinto warp de cada parte no lanza nada hasta que acaban los de los cuatro bloques que entraron antes', () => {
     const { acaban, partes } = correr(encargo(cadenas(1, 32), 5));
     expect(acaban).toEqual([125, 126, 127, 128, 253]);
     expect(partes[0]).toEqual({ lanza: 160, lectura: 0, cuenta: 93, cola: 0, nadie: 0 });
@@ -176,7 +176,7 @@ describe('las teselas', () => {
     expect(ritmo(8)).toBeCloseTo(2, 1);
   });
 
-  it('los bloques acaban de uno en uno, por antigüedad', () => {
+  it('los bloques acaban de uno en uno, en el orden en que entraron', () => {
     const { acaban, ciclo } = correr(encargo(tesela(4, 32), 4), 'el-final', TIEMPOS);
     const partes = acaban.map((suyo) => (suyo ?? 0) / ciclo);
     expect(partes[0]).toBeLessThan(0.45);
@@ -187,7 +187,15 @@ describe('las teselas', () => {
   it('lo que va y viene de la memoria ocupa el sitio de las lecturas', () => {
     const { ciclo, lanzadas } = correr(encargo(tesela(4, 16, 4), 8));
     expect(lanzadas).toEqual({ lee: 4096, recupera: 2048, cuenta: 8192, guarda: 2048 });
-    expect(ciclo / (2 * 4096 + 4 * 4096)).toBeCloseTo(1, 1);
+    expect(ciclo / (2 * (4096 + 2048) + 4 * 2048)).toBeCloseTo(1, 1);
+  });
+
+  it('traer un resultado cuesta lo mismo que leer, y guardarlo cuesta más', () => {
+    const suyo = encargo(tesela(1, 1, 1), 1);
+    const caro = correr(suyo, 'el-final', { ...RELOJ, guardar: 50, cola: 500 });
+    // La primera cuenta se hace en el mismo ciclo, y las cuatro partes empiezan a guardar cuando acaba la suya.
+    expect(primera(caro).indexOf('cuenta 0')).toBe(primera(correr(suyo)).indexOf('cuenta 0'));
+    expect(caro.memoriaLibre).toBe(30 + 4 * 50);
   });
 
   it('un resultado recuperado se espera como un número leído', () => {

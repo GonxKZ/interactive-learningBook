@@ -5,11 +5,13 @@
  * matrices, lo que suma es el producto de un número de A por uno de B, que antes hay que leer de la memoria
  * compartida: uno de A por fila de la tabla y uno de B por columna. Los números de un paso se piden mientras se
  * hacen las cuentas del anterior, que es como lo ordena el compilador. Si no hay registros para toda la tabla,
- * algunos resultados se recuperan de la memoria en cada paso y se vuelven a guardar.
+ * algunos resultados se recuperan en cada paso y se vuelven a guardar. Van a la memoria de la tarjeta, y vuelven de la
+ * caché por el mismo camino que lo que se lee de la compartida.
  *
- * En cada ciclo, el planificador de cada parte del SM mira qué warps suyos tienen lista su próxima instrucción, coge
- * el más antiguo y la lanza. Si todos están esperando un dato, ese ciclo se pierde. Un warp lanza sus instrucciones
- * en orden. Cada bloque pone un warp en cada parte, y el que no cabe espera fuera a que acabe otro.
+ * En cada ciclo, el planificador de cada parte del SM mira qué warps suyos tienen lista su próxima instrucción y lanza
+ * la del bloque que entró antes. Si todos están esperando un dato, ese ciclo se pierde. Un warp lanza sus instrucciones
+ * en orden. Cada bloque pone un warp en cada parte, así que no hace falta decidir entre dos del mismo. El bloque que no
+ * cabe espera fuera a que acabe otro.
  */
 
 /** Lo que tarda cada cosa en esta GPU, en ciclos. */
@@ -18,10 +20,10 @@ export interface Tiempos {
   readonly cuenta: number;
   /** Desde que la memoria atiende una lectura hasta que se puede usar el dato. */
   readonly lectura: number;
-  /** Cada cuánto empieza la memoria compartida a atender lo que pide un warp. */
-  readonly entreLecturas: number;
-  /** Lo mismo, para un resultado que va o viene porque no cabe en los registros. */
-  readonly entreDerrames: number;
+  /** Cada cuánto empieza la memoria a atender lo que pide un warp: un número, o un resultado que no cabía. */
+  readonly traer: number;
+  /** Lo que la ocupa guardar un resultado que no cabe en los registros, que tiene que salir del SM. */
+  readonly guardar: number;
   /** Ciclos de trabajo que puede tener pendientes la memoria. Con más, no admite otra petición. */
   readonly cola: number;
 }
@@ -131,14 +133,15 @@ export interface EnMarcha {
 }
 
 /**
- * Lo que se ha medido en la GPU de la máquina del libro. La cola no se puede ver desde un programa: es el valor con el
- * que los bloques acaban a la misma hora que en la tarjeta.
+ * Lo que mide `pruebas/lab12/ocupacion/tiempos.cu` en la GPU de la máquina del libro, salvo dos valores. Guardar
+ * cuesta 4 ciclos con un SM trabajando y unos 10 con los 36 a la vez: 7,5 es con lo que tardan lo mismo que en la tarjeta
+ * los kernels que guardan. La cola no se puede ver desde un programa, y se ha elegido igual.
  */
 export const TIEMPOS: Tiempos = {
   cuenta: 4,
-  lectura: 29,
-  entreLecturas: 2,
-  entreDerrames: 4.6,
+  lectura: 24,
+  traer: 2,
+  guardar: 7.5,
   cola: 24,
 };
 
@@ -263,10 +266,10 @@ export function seguir(sm: EnMarcha, { trabajo }: Encargo, tiempos: Tiempos, has
   };
 
   const lanzar = (n: number, warp: (typeof warps)[number], { clase, paso, cual }: Instruccion): void => {
-    if (clase === 'lee') warp.leidos[(paso % 2) * lecturas + cual] = pedir(tiempos.entreLecturas);
-    else if (clase === 'recupera') warp.tabla[cual] = pedir(tiempos.entreDerrames);
+    if (clase === 'lee') warp.leidos[(paso % 2) * lecturas + cual] = pedir(tiempos.traer);
+    else if (clase === 'recupera') warp.tabla[cual] = pedir(tiempos.traer);
     else if (clase === 'cuenta') warp.tabla[cual] = ciclo + tiempos.cuenta;
-    else pedir(tiempos.entreDerrames);
+    else pedir(tiempos.guardar);
     lanzadas[clase] += 1;
     warp.lanzadas += 1;
     mirar(n, warp);
@@ -296,7 +299,7 @@ export function seguir(sm: EnMarcha, { trabajo }: Encargo, tiempos: Tiempos, has
     return ESPERAS[listo(warp, suya, trabajo, admite).por];
   };
 
-  /** De los warps de una parte que tienen algo listo, el más antiguo. */
+  /** De los warps de una parte que tienen algo listo, el del bloque que entró antes. */
   const turnoDe = (parte: number): Turno => {
     const cerrada = memoriaLibre - tiempos.cola > ciclo;
     for (let n = parte; n < entrados * PARTES; n += PARTES) {

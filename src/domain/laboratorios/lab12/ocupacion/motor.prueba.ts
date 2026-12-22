@@ -148,7 +148,7 @@ describe('los invariantes', () => {
   it('notan un dato que tarda demasiado o que llegó antes de empezar', () => {
     const [warp] = amedias.sm.warps;
     if (warp === undefined) throw new Error('No hay warps');
-    const limite = amedias.sm.ciclo + 24 + 29;
+    const limite = amedias.sm.ciclo + 24 + 24;
     expect(incumplidos(con({ warps: [{ ...warp, tabla: [limite] }] }))).toEqual([]);
     expect(incumplidos(con({ warps: [{ ...warp, tabla: [limite + 1] }] }))).toEqual(['nada de lo que']);
     expect(incumplidos(con({ warps: [{ ...warp, leidos: [-1] }] }))).toEqual(['nada de lo que']);

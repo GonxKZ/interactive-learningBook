@@ -118,7 +118,7 @@ const elQuinto: Escena = {
     },
     explicacion: ([final]) => {
       const de = (n: number): Lanzamiento => hecho(final, ({ bloques }) => bloques === n);
-      return `Tardan el doble: ${ciclos(de(5))} ciclos en vez de ${ciclos(de(4))}. El planificador coge siempre el warp más antiguo de los que están listos, y los cuatro primeros se bastan para llenar todos los ciclos. El quinto no lanza nada hasta que acaban, y entonces corre solo y pierde tres ciclos de cada cuatro. En la tarjeta pasa lo mismo: con 4 bloques salen 3,75 cuentas por ciclo, con 5 salen 2,51 y con 8 vuelven a ser 3,75.`;
+      return `Tardan el doble: ${ciclos(de(5))} ciclos en vez de ${ciclos(de(4))}. El planificador atiende antes al bloque que entró primero, y los cuatro primeros se bastan para llenar todos los ciclos. El quinto no lanza nada hasta que acaban, y entonces corre solo y pierde tres ciclos de cada cuatro. En la tarjeta pasa lo mismo: con 4 bloques salen 3,75 cuentas por ciclo, con 5 salen 2,51 y con 8 vuelven a ser 3,75.`;
     },
   },
 };
@@ -209,7 +209,7 @@ const noCaben: Escena = {
     explicacion: ([final]) => {
       const de = (n: number | null): Lanzamiento => hecho(final, ({ programa }) => programa.tope === n);
       const [sin, con] = [de(null), de(40)];
-      return `Tarda ${decimal(con.ciclos / sin.ciclos, 1)} veces más. Los 36 resultados de cada hilo y los números que está leyendo no caben en 40 registros. El compilador deja 15 resultados en la memoria, y en cada paso los trae, les suma lo que toca y los devuelve. Eso son 30 viajes más por paso, cuando antes había 12, y cada uno le cuesta a la memoria más del doble que una lectura. Más warps haciendo cola en ella no arreglan nada.`;
+      return `Tarda ${decimal(con.ciclos / sin.ciclos, 1)} veces más. Los 36 resultados de cada hilo y los números que está leyendo no caben en 40 registros. El compilador deja 15 resultados en la memoria de la tarjeta, y en cada paso los trae, les suma lo que toca y los devuelve. Eso son 30 viajes más por paso, cuando antes había 12. Traer un resultado cuesta lo mismo que leer un número, pero guardarlo cuesta bastante más: tiene que salir del SM, y los 36 están guardando a la vez. Más warps haciendo cola no arreglan nada.`;
     },
   },
 };

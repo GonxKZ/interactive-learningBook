@@ -43,7 +43,7 @@ describe('antes de empezar', () => {
     expect(ficha(cinco, 'fuera')).toBe('sm | Los que esperan fuera | Nadie |  | ');
   });
 
-  it('el más antiguo va antes, aunque todos estén listos', () => {
+  it('el del bloque que entró primero va antes, aunque todos estén listos', () => {
     expect(ficha(cinco, 'warp-0')).toBe(
       'parte-0 | Warp 0 | Está listo | Cuentas hechas: 0 de 64; Registros: 512 | ',
     );
@@ -51,7 +51,7 @@ describe('antes de empezar', () => {
       'parte-2 | Warp 6 | Está listo, pero hay otro antes | Cuentas hechas: 0 de 64; Registros: 512 | espera warp-2',
     );
     expect(porque(cinco, 'warp-6')).toEqual([
-      'También está listo y es más antiguo, así que el planificador lo elige antes.',
+      'También está listo, y su bloque entró antes. El planificador lo atiende primero.',
     ]);
     expect(explica(cinco, 'warp-6')).toBe(
       'Treinta y dos hilos del bloque 1. Mientras está dentro tiene sus registros reservados, los use o no.',
@@ -75,7 +75,7 @@ describe('antes de empezar', () => {
       'warp-0 | Los números que multiplica el warp 0 | Ninguno viene de camino |  | necesita memoria',
     );
     expect(porque(grande, 'numeros-0')).toEqual([
-      'Un número tarda 29 ciclos en llegar desde que lo atiende.',
+      'Un número tarda 24 ciclos en llegar desde que lo atiende.',
     ]);
   });
 });
@@ -151,10 +151,10 @@ describe('en marcha', () => {
 
   it('los resultados que no caben van y vienen', () => {
     expect(ficha(tras(derrama, 90), 'resultados-0')).toBe(
-      'warp-0 | Los resultados del warp 0 | 35 listos y 1 de camino | No caben en los registros: 15 | ',
+      'warp-0 | Los resultados del warp 0 | 33 listos y 3 de camino | No caben en los registros: 15 | ',
     );
     expect(explica(derrama, 'resultados-0')).toBe(
-      'No todos caben en los registros. Los que faltan se recuperan de la memoria en cada paso, se les suma lo que toca y se vuelven a guardar.',
+      'No todos caben en los registros. Los que faltan están en la memoria de la tarjeta: en cada paso se traen, se les suma lo que toca y se vuelven a guardar.',
     );
     expect(explica(grande, 'resultados-0')).toBe(
       'Los guarda cada hilo en sus registros, y a cada uno le suma algo en cada paso.',

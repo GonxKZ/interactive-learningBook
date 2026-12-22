@@ -114,8 +114,8 @@ describe('cuando acaba un bloque', () => {
       'En el ciclo 126 acaba el bloque 0 y deja libres sus registros. [sm]',
     ]);
     expect(hacer(inicio(tesela(8), 7), BLOQUE, BLOQUE).relato).toEqual([
-      'En el ciclo 1556 acaba el bloque 0 y deja libres sus registros. En su sitio entra el bloque 5. Fuera queda 1. [sm]',
-      'En el ciclo 2692 acaba el bloque 1 y deja libres sus registros. En su sitio entra el bloque 6. Ya no espera nadie fuera. [sm]',
+      'En el ciclo 1535 acaba el bloque 0 y deja libres sus registros. En su sitio entra el bloque 5. Fuera queda 1. [sm]',
+      'En el ciclo 2683 acaba el bloque 1 y deja libres sus registros. En su sitio entra el bloque 6. Ya no espera nadie fuera. [sm]',
     ]);
   });
 
@@ -138,10 +138,10 @@ describe('cuando acaba un bloque', () => {
 describe('al final', () => {
   it('dice lo que ha tardado, lo que se ha perdido y se compara con lo anterior', () => {
     expect(finales(mandar(2), poner(tesela(8)), poner(tesela(8, 64)))).toEqual([
-      'Todos los bloques han acabado en el ciclo 9256. Salen 1,00 cuentas por ciclo, de 4 posibles. Las cuatro partes han lanzado algo en el 37 % de sus ciclos. Los demás se han ido sobre todo en esperar sitio en la cola de la memoria. [sm, hechos]',
-      'Todos los bloques han acabado en el ciclo 4648. Salen 0,99 cuentas por ciclo, de 4 posibles. Las cuatro partes han lanzado algo en el 37 % de sus ciclos. Los demás se han ido sobre todo en esperar sitio en la cola de la memoria. Hay 2 veces menos trabajo que antes, y tarda 2 veces menos. [sm, hechos]',
-      'Todos los bloques han acabado en el ciclo 2470. Salen 1,87 cuentas por ciclo, de 4 posibles. Las cuatro partes han lanzado algo en el 58 % de sus ciclos. Los demás se han ido sobre todo en esperar sitio en la cola de la memoria. Es el mismo trabajo que antes, en 1,9 veces menos tiempo. [sm, hechos]',
-      'Todos los bloques han acabado en el ciclo 20 848. Salen 0,22 cuentas por ciclo, de 4 posibles. Las cuatro partes han lanzado algo en el 12 % de sus ciclos. Los demás se han ido sobre todo en esperar sitio en la cola de la memoria. Es el mismo trabajo que antes, en 8,4 veces más tiempo. [sm, hechos]',
+      'Todos los bloques han acabado en el ciclo 9278. Salen 0,99 cuentas por ciclo, de 4 posibles. Las cuatro partes han lanzado algo en el 37 % de sus ciclos. Los demás se han ido sobre todo en esperar sitio en la cola de la memoria. [sm, hechos]',
+      'Todos los bloques han acabado en el ciclo 4643. Salen 0,99 cuentas por ciclo, de 4 posibles. Las cuatro partes han lanzado algo en el 37 % de sus ciclos. Los demás se han ido sobre todo en esperar sitio en la cola de la memoria. Hay 2 veces menos trabajo que antes, y tarda 2 veces menos. [sm, hechos]',
+      'Todos los bloques han acabado en el ciclo 2426. Salen 1,90 cuentas por ciclo, de 4 posibles. Las cuatro partes han lanzado algo en el 59 % de sus ciclos. Los demás se han ido sobre todo en esperar sitio en la cola de la memoria. Es el mismo trabajo que antes, en 1,9 veces menos tiempo. [sm, hechos]',
+      'Todos los bloques han acabado en el ciclo 21 482. Salen 0,21 cuentas por ciclo, de 4 posibles. Las cuatro partes han lanzado algo en el 11 % de sus ciclos. Los demás se han ido sobre todo en esperar sitio en la cola de la memoria. Es el mismo trabajo que antes, en 8,9 veces más tiempo. [sm, hechos]',
     ]);
   });
 

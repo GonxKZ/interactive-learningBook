@@ -108,7 +108,7 @@ function unaParte(vista: Vista, parte: number): PiezaViva | null {
     nombre: `Parte ${String(parte)} del SM`,
     valor,
     explicacion:
-      'Su planificador mira en cada ciclo qué warps tienen lista la próxima instrucción, coge el más antiguo y la lanza. Si no hay ninguno, el ciclo se pierde.',
+      'Su planificador mira en cada ciclo qué warps tienen lista la próxima instrucción y lanza la del bloque que entró antes. Si no hay ninguna, el ciclo se pierde.',
     cifras: [
       cifra('Registros ocupados', `${decimal(bloques.length * porWarp, 0)} de ${decimal(POR_PARTE, 0)}`),
       ...(sm.ciclo === 0
@@ -119,7 +119,7 @@ function unaParte(vista: Vista, parte: number): PiezaViva | null {
   });
 }
 
-/** El warp más antiguo de su parte que podría lanzar algo ahora. */
+/** De los warps de una parte que podrían lanzar algo ahora, el del bloque que entró antes. */
 function elPrimero(vista: Vista, trabajo: Trabajo, parte: number): number | undefined {
   return dentro(vista)
     .map((bloque) => bloque * PARTES + parte)
@@ -149,7 +149,7 @@ function unWarp(vista: Vista, n: number): PiezaViva | null {
       const antes: RelacionViva = {
         tipo: 'espera',
         hacia: `warp-${String(primero)}`,
-        explicacion: 'También está listo y es más antiguo, así que el planificador lo elige antes.',
+        explicacion: 'También está listo, y su bloque entró antes. El planificador lo atiende primero.',
       };
       return { valor: 'Está listo, pero hay otro antes', relaciones: [antes] };
     }
@@ -248,7 +248,7 @@ function losResultados(vista: Vista, n: number): PiezaViva | null {
     explicacion:
       derramados === 0
         ? 'Los guarda cada hilo en sus registros, y a cada uno le suma algo en cada paso.'
-        : 'No todos caben en los registros. Los que faltan se recuperan de la memoria en cada paso, se les suma lo que toca y se vuelven a guardar.',
+        : 'No todos caben en los registros. Los que faltan están en la memoria de la tarjeta: en cada paso se traen, se les suma lo que toca y se vuelven a guardar.',
     cifras: derramados === 0 ? [] : [cifra('No caben en los registros', String(derramados))],
   });
 }
@@ -289,7 +289,7 @@ function laMemoria(vista: Vista): PiezaViva {
         ? 'No tiene nada pendiente'
         : `Tiene trabajo para ${cuantos(pendiente, 'ciclo', 'ciclos')}`,
     explicacion:
-      'Hay una para las cuatro partes. Atiende una petición de un warp cada 2 ciclos, y si es de un resultado que no cabía en los registros, cada 4 o 5. Cuando tiene muchas pendientes no admite más.',
+      'Hay una para las cuatro partes, y atiende una petición de un warp cada 2 ciclos. Cuando tiene muchas pendientes no admite más. Los resultados que no caben en los registros no se guardan aquí, sino en la memoria de la tarjeta, pero van por el mismo camino. Traer uno cuesta lo mismo que leer. Guardarlo cuesta más, porque sale del SM.',
     cifras: [
       cifra('Peticiones atendidas', decimal(lee + recupera + guarda, 0)),
       cifra('Ocupada por los bloques', `${bytes(ocupada)} de ${bytes(ADA.compartida)}`),

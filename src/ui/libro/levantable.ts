@@ -9,8 +9,9 @@
  */
 import { estaDentro } from '#dominio/grabado/geometria.ts';
 import type { Punto } from '#dominio/grabado/geometria.ts';
-import { bultosDe, colocar, duenoDe, llevados } from '#dominio/libro/llamadas.ts';
-import type { Bulto, Rumbo } from '#dominio/libro/llamadas.ts';
+import { fileteDe } from '#dominio/libro/encuadre.ts';
+import { bultosDe, colocar, duenoDe, llevados, loQueSeSale, masCerca } from '#dominio/libro/llamadas.ts';
+import type { Bulto, Mirada, Rectangulo, Rumbo } from '#dominio/libro/llamadas.ts';
 import { conPoses, enEstrecho, impresa, viajar, vistaDe } from '#dominio/libro/recorrido.ts';
 import type { Guion, Parada, Trazado, Viaje, Vista } from '#dominio/libro/recorrido.ts';
 import { conSuMontaje, esPlano } from '#dominio/libro/con-su-montaje.ts';
@@ -306,6 +307,17 @@ class Levantable {
     return dibujo === null ? null : conSuMontaje(plano, dibujo);
   }
 
+  /** En el papel, tocar entre dos piezas también levanta la lámina: va a la que está más cerca. */
+  private laDeAlLado(x: number, y: number): string | null {
+    const cajas = [...this.estampa.querySelectorAll<SVGElement>('.estampa [data-pieza]')].flatMap((grupo) => {
+      const { left, top, right, bottom } = grupo.getBoundingClientRect();
+      const { pieza } = grupo.dataset;
+      const caja: Rectangulo = [left, top, right, bottom];
+      return pieza === undefined ? [] : [{ pieza, caja }];
+    });
+    return masCerca(cajas, [x, y])?.pieza ?? null;
+  }
+
   /** La estampa que se ve: la del ancho del libro o la de una página estrecha. */
   private get estampa(): HTMLElement {
     const vistas = [...this.plancha.querySelectorAll<HTMLElement>('.vista')];
@@ -403,9 +415,10 @@ class Levantable {
     despieces.forEach((despiece, nivel) => {
       aire.escena.fijar({ nivel, despiece });
     });
-    // De cerca, el dibujo se queda en su sitio de la página, dentro de un filete. Entero, puede volar por encima.
-    const aumento = (this.poses[0]?.distancia ?? 1) / (poses[0]?.distancia ?? 1);
-    const cerca = Math.max(limitar((aumento - 1.15) / 0.8, 0, 1), limitar(hondura * 3, 0, 1)) * levanta;
+    const { clientWidth: ancho, clientHeight: alto } = aire.marco;
+    const [fuera] = niveles(aire.montada);
+    const seSale = loQueSeSale(fuera.solidos, despieces[0] ?? 0, this.miradaEn(aire, 0), { ancho, alto });
+    const cerca = Math.max(fileteDe(seSale), limitar(hondura * 3, 0, 1)) * levanta;
     aire.capa.style.setProperty('--cerca', cerca.toFixed(3));
   }
 
@@ -455,17 +468,26 @@ class Levantable {
     const { gira, sube } = this.giro;
     const clave = [nivel, this.avance, gira, sube, marco.clientWidth].join();
     if (this.visto.clave === clave) return this.visto.bultos;
+    const bultos = bultosDe(
+      niveles(montada)[nivel]?.solidos ?? [],
+      this.vista?.despieces[nivel] ?? 0,
+      this.miradaEn({ escena, marco }, nivel),
+    );
+    this.visto = { clave, bultos };
+    return bultos;
+  }
+
+  /** Desde dónde se mira ahora un nivel, en píxeles de la lámina. */
+  private miradaEn({ escena, marco }: Pick<EnElAire, 'escena' | 'marco'>, nivel: number): Mirada {
     const lienzo = marco.querySelector('canvas');
     const [dx, dy] = [lienzo?.offsetLeft ?? 0, lienzo?.offsetTop ?? 0];
-    const bultos = bultosDe(niveles(montada)[nivel]?.solidos ?? [], this.vista?.despieces[nivel] ?? 0, {
+    return {
       ojo: escena.ojoEn(nivel),
       proyector: (p) => {
         const { x, y, fondo } = escena.enLienzo(nivel, p);
         return { x: x + dx, y: y + dy, fondo };
       },
-    });
-    this.visto = { clave, bultos };
-    return bultos;
+    };
   }
 
   private rotular(): void {
@@ -676,12 +698,16 @@ class Levantable {
     let desde: { x: number; y: number; gira: number; sube: number } | null = null;
     let arrastrando = false;
     let enUnaPieza = false;
+    let enElPapel = false;
     let mirando = 0;
     const piezaEn = ({ clientX, clientY, target, pointerType }: PointerEvent): string | null => {
       if (this.aire !== null) return this.tocada(clientX, clientY, pointerType === 'touch')?.pieza ?? null;
       if (!(target instanceof Element)) return null;
       return target.closest<SVGElement>('[data-pieza]')?.dataset['pieza'] ?? null;
     };
+    /** Al tocar vale también el papel que queda entre las piezas. Con la lámina en el aire, no: ahí se deja. */
+    const tocadaEn = (suceso: PointerEvent): string | null =>
+      piezaEn(suceso) ?? (this.aire === null ? this.laDeAlLado(suceso.clientX, suceso.clientY) : null);
     const sobreUnNombre = ({ target }: Event): boolean =>
       target instanceof Element && target.closest('a') !== null;
     const soltar = ({ pointerType }: PointerEvent): void => {
@@ -691,10 +717,12 @@ class Levantable {
     };
 
     this.plancha.addEventListener('pointerdown', (suceso) => {
-      enUnaPieza = !sobreUnNombre(suceso) && (this.aire !== null || piezaEn(suceso) !== null);
+      enUnaPieza = !sobreUnNombre(suceso) && (this.aire !== null || tocadaEn(suceso) !== null);
       if (!enUnaPieza) return;
-      // Lo que empieza en una pieza es de la lámina: que no se pase la página.
-      suceso.stopPropagation();
+      // Lo que empieza en una pieza es de la lámina: que no se pase la página. Entre ellas, tocar levanta la lámina y
+      // arrastrar pasa la hoja, como en cualquier otro papel.
+      enElPapel = this.aire === null && piezaEn(suceso) === null;
+      if (!enElPapel) suceso.stopPropagation();
       this.callar();
       desde = { x: suceso.clientX, y: suceso.clientY, ...this.giro };
       arrastrando = false;
@@ -710,6 +738,11 @@ class Levantable {
         return;
       }
       const [dx, dy] = [suceso.clientX - desde.x, suceso.clientY - desde.y];
+      if (enElPapel && Math.hypot(dx, dy) >= ARRASTRE) {
+        desde = null;
+        enUnaPieza = false;
+        return;
+      }
       if (this.aire === null || (!arrastrando && Math.hypot(dx, dy) < ARRASTRE)) return;
       if (!arrastrando) {
         arrastrando = true;
@@ -751,7 +784,7 @@ class Levantable {
       const tocaba = desde !== null && !arrastrando;
       soltar(suceso);
       if (!tocaba) return;
-      const pieza = piezaEn(suceso);
+      const pieza = tocadaEn(suceso);
       const { sitio } = this;
       if (pieza === null) void this.posar();
       else if (sitio?.caso === null && this.paradaDe(sitio)?.pieza === pieza) {

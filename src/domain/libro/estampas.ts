@@ -1,6 +1,6 @@
 /** Las estampas de una lámina: a qué tamaño se graban y dónde va escrito cada nombre. */
 import { camaraDeEstampa } from '../grabado/geometria.ts';
-import { anclasDe, bultosDe, colocar, miradaDe } from './llamadas.ts';
+import { anclasDe, bultosDe, colocar, miradaDe, sueltosDe } from './llamadas.ts';
 import type { Llamada, Pagina, Pedido } from './llamadas.ts';
 import type { Guion } from './recorrido.ts';
 
@@ -43,5 +43,5 @@ export function nombresDeLaEstampa(
     const anclas = anclasDe(pieza, solidos, 0, mirada);
     return [{ pieza, anclas, ...medidaDelNombre(nombreDe(pieza), papel.letra) }];
   });
-  return colocar(pedidos, bultosDe(solidos, 0, mirada), papel);
+  return colocar(pedidos, bultosDe(solidos, 0, mirada), papel, sueltosDe(solidos, 0, mirada));
 }

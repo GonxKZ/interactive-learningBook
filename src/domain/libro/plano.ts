@@ -11,7 +11,7 @@ import { camaraDeEstampa } from '../grabado/geometria.ts';
 import { niveles } from '../montaje/montaje.ts';
 import type { Pose, Solido, V3 } from '../montaje/montaje.ts';
 import type { Plano } from './con-su-montaje.ts';
-import { encuadrar } from './encuadre.ts';
+import { conPasoAdelante, encuadrar, PASO_ADELANTE } from './encuadre.ts';
 import type { Hueco } from './encuadre.ts';
 import type { MontajeLeido } from '../montaje/contrato.ts';
 import { nombresDeLaEstampa, PAPELES } from './estampas.ts';
@@ -24,20 +24,23 @@ interface Explicada {
   readonly recorridos: readonly Recorrido[];
 }
 
-/** Lo que ocupa el dibujo entero. A lo ancho se deja sitio a los lados para los nombres. */
+/**
+ * Lo que ocupa el dibujo entero. A lo ancho se deja sitio a los lados para los nombres, y por todas partes, para el
+ * paso adelante que da la lámina al levantarse.
+ */
 const ENTERA: Readonly<Record<Tamano, Hueco>> = {
   ancho: { ancho: 0.62, alto: 0.9 },
-  estrecho: { ancho: 0.94, alto: 0.78 },
+  estrecho: { ancho: 0.91, alto: 0.78 },
 };
 /** Lo que ocupa una pieza cuando se va a verla: lo demás es lo que tiene alrededor. */
 const PIEZA: Readonly<Record<Tamano, Hueco>> = {
   ancho: { ancho: 0.4, alto: 0.56 },
   estrecho: { ancho: 0.66, alto: 0.5 },
 };
-/** Lo que ocupa la lámina con sus piezas separadas: en el aire puede salirse de su sitio. */
-const SEPARADA: Readonly<Record<Tamano, Hueco>> = {
-  ancho: { ancho: 0.9, alto: 1.1 },
-  estrecho: { ancho: 1.05, alto: 1.05 },
+/** Lo que ocupa la lámina en el aire, con sus piezas separadas. Cabe en su sitio: así, suelta, no pisa el texto. */
+const EN_EL_AIRE: Readonly<Record<Tamano, Hueco>> = {
+  ancho: { ancho: 0.92, alto: 0.97 },
+  estrecho: { ancho: 0.97, alto: 0.97 },
 };
 /** Las veces que se acerca la cámara como mucho: a una pieza suelta, y en un caso, donde importa lo de alrededor. */
 const VECES = { pieza: 3.3, caso: 2 } as const;
@@ -69,7 +72,12 @@ interface Piso {
   readonly solidos: readonly Solido[];
   readonly pose: Pose;
   readonly puntos: Readonly<Record<'juntas' | 'separadas', ReadonlyMap<IdPieza, readonly V3[]>>>;
+  /** Lo que ocupa todo lo que se dibuja, también lo que no es de ninguna pieza. */
+  readonly entero: Readonly<Record<'juntas' | 'separadas', readonly V3[]>>;
 }
+
+const todoDe = (solidos: readonly Solido[], despiece: number): readonly V3[] =>
+  esquinasDe(solidos, despiece).flatMap(({ puntos }) => puntos);
 
 function porPieza(solidos: readonly Solido[], despiece: number): ReadonlyMap<IdPieza, readonly V3[]> {
   const suyos = new Map<IdPieza, V3[]>();
@@ -106,17 +114,18 @@ function principales(
   return new Set(orden.slice(0, cuantas));
 }
 
-export function planoDe({ piezas, recorridos }: Explicada, { enReposo }: MontajeLeido): Plano {
+export function planoDe({ piezas, recorridos }: Explicada, { enReposo, enElPaso }: MontajeLeido): Plano {
   const { ascendientes, descendientes } = parentesco(piezas);
   const pisos = niveles(enReposo).map(({ solidos, pose }): Piso => ({
     solidos,
     pose,
     puntos: { juntas: porPieza(solidos, 0), separadas: porPieza(solidos, 1) },
+    entero: { juntas: todoDe(solidos, 0), separadas: todoDe(solidos, 1) },
   }));
   const [fuera] = pisos;
   if (fuera === undefined) throw new Error('Un montaje tiene al menos un nivel');
-  const todo = [...fuera.puntos.juntas.values()].flat();
-  // Sin ninguna pieza con nombre no hay nada que encuadrar: manda la cámara del montaje.
+  const todo = fuera.entero.juntas;
+  // Sin nada dibujado no hay qué encuadrar: manda la cámara del montaje.
   const enteraEn = (tamano: Tamano, pose: Pick<Pose, 'grados' | 'altura'>): Pose =>
     encuadrar(todo, pose, PAPELES[tamano], ENTERA[tamano]) ?? fuera.pose;
   const [derecha, girada] = [
@@ -142,22 +151,27 @@ export function planoDe({ piezas, recorridos }: Explicada, { enReposo }: Montaje
     return null;
   };
 
-  const paradaEn = (id: IdPieza, como: 'juntas' | 'separadas', cerca: number): Parada => {
+  /** `entero` es todo lo que se llega a ver sin mover la cámara: en un caso, lo de todos sus pasos. */
+  const paradaEn = (
+    id: IdPieza,
+    como: 'juntas' | 'separadas',
+    cerca: number,
+    entero?: readonly V3[],
+  ): Parada => {
     const despiece = como === 'juntas' ? 0 : 1;
     const hallada = dondeEsta(id, como);
     const piso = pisos[hallada?.nivel ?? 0];
     if (hallada === null || piso === undefined) return { pieza: id, nivel: 0, despiece };
     const poseEn = (tamano: Tamano): Pose => {
       const papel = PAPELES[tamano];
-      const todos = [...piso.puntos[como].values()].flat();
       const enSuPapel = hallada.nivel === 0 ? reposo[tamano] : piso.pose;
-      const deTodo = encuadrar(
-        todos,
-        enSuPapel,
-        papel,
-        como === 'juntas' ? ENTERA[tamano] : SEPARADA[tamano],
-      );
-      const entera = deTodo === null || deTodo.distancia < enSuPapel.distancia ? enSuPapel : deTodo;
+      const visto = (hallada.nivel === 0 ? entero : undefined) ?? piso.entero[como];
+      const deTodo = encuadrar(visto, enSuPapel, papel, EN_EL_AIRE[tamano]);
+      // Si levantada cabe desde donde se ve en el papel, la cámara no se mueve.
+      const entera =
+        deTodo === null || seVenTodos(visto, conPasoAdelante(enSuPapel), papel)
+          ? enSuPapel
+          : { ...deTodo, distancia: Math.max(enSuPapel.distancia, deTodo.distancia / (1 - PASO_ADELANTE)) };
       const suya = encuadrar(hallada.puntos, enSuPapel, papel, PIEZA[tamano]) ?? entera;
       const veces = Math.min(enSuPapel.distancia / suya.distancia, cerca);
       if (veces < DE_CERCA.desde) return poseCorta(entera);
@@ -206,22 +220,38 @@ export function planoDe({ piezas, recorridos }: Explicada, { enReposo }: Montaje
     return { pieza: id, nivel: 0, despiece: 0, ...(ancla === undefined ? {} : { ancla }) };
   });
 
+  const enElCaso = new Map(
+    recorridos.map(({ id, pasos }) => [
+      id,
+      [...new Set(pasos.map((_, paso) => enElPaso(id, paso)))].flatMap(({ solidos }) => todoDe(solidos, 0)),
+    ]),
+  );
   const nombreDe = (id: IdPieza): string => piezas.find((una) => una.id === id)?.nombre ?? '';
   /** Los nombres que caben en una estampa sin tapar nada ni cruzar otra pieza. */
   const nombradasEn = (tamano: Tamano): ReadonlySet<IdPieza> => {
     const { cuantos, letras } = NOMBRES[tamano];
     const cortas = dibujadas.filter((id) => Array.from(nombreDe(id)).length <= letras);
-    const elegidas = principales(cortas, comparar, cuantos);
-    const paradas = sinNombres.map((parada): Parada => ({
-      ...parada,
-      ...(elegidas.has(parada.pieza) ? { enLaEstampa: 'siempre' } : {}),
-    }));
-    const guion: Guion = { reposo, paradas, montajeEn: () => enReposo, casos: {} };
-    return new Set(
-      nombresDeLaEstampa(guion, tamano, nombreDe).flatMap(({ pieza, pisa, tapa }) =>
-        pisa === 0 && tapa === 0 ? [pieza] : [],
-      ),
-    );
+    let elegidas = principales(cortas, comparar, cuantos);
+    // Al quitar uno se recolocan los demás, y puede que a otro le toque peor sitio: se mira hasta que quepan todos.
+    for (;;) {
+      const quedan = elegidas;
+      const paradas = sinNombres.map((parada): Parada => ({
+        ...parada,
+        ...(quedan.has(parada.pieza) ? { enLaEstampa: 'siempre' } : {}),
+      }));
+      const guion: Guion = {
+        reposo: { ancho: poseCorta(reposo.ancho), estrecho: poseCorta(reposo.estrecho) },
+        paradas,
+        montajeEn: () => enReposo,
+        casos: {},
+      };
+      elegidas = new Set(
+        nombresDeLaEstampa(guion, tamano, nombreDe).flatMap(({ pieza, pisa, tapa }) =>
+          pisa === 0 && tapa === 0 ? [pieza] : [],
+        ),
+      );
+      if (elegidas.size === quedan.size) return elegidas;
+    }
   };
   const [aLoAncho, enEstrecho] = [nombradasEn('ancho'), nombradasEn('estrecho')];
   return {
@@ -234,12 +264,24 @@ export function planoDe({ piezas, recorridos }: Explicada, { enReposo }: Montaje
       recorridos.map(({ id, pasos }) => [
         id,
         pasos.map(({ pieza }) => {
-          const { suelta: _, ...parada } = paradaEn(pieza, 'juntas', VECES.caso);
+          const { suelta: _, ...parada } = paradaEn(pieza, 'juntas', VECES.caso, enElCaso.get(id));
           return parada;
         }),
       ]),
     ),
   };
+}
+
+function seVenTodos(
+  puntos: readonly V3[],
+  pose: Pose,
+  { ancho, alto }: { readonly ancho: number; readonly alto: number },
+): boolean {
+  const { proyector } = miradaDe(camaraDeEstampa(pose, ancho, alto));
+  return puntos.every((p) => {
+    const { x, y, fondo } = proyector(p);
+    return fondo > 0 && x >= 0 && x <= ancho && y >= 0 && y <= alto;
+  });
 }
 
 /** Lo que ocupan unos puntos en el papel, de 0 a 1. */

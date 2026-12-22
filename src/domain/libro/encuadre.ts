@@ -9,6 +9,22 @@ export interface Hueco {
   readonly alto: number;
 }
 
+/** Al levantarse, la lámina da un paso hacia quien mira: el motor acerca la cámara esta parte. */
+export const PASO_ADELANTE = 0.05;
+export const conPasoAdelante = (pose: Pose): Pose => ({
+  ...pose,
+  distancia: pose.distancia * (1 - PASO_ADELANTE),
+});
+
+/** Lo que tiene que salirse un dibujo de su sitio, en píxeles, para que el filete esté puesto del todo. */
+const ENTRA_EL_FILETE = 12;
+
+/**
+ * Cuánto filete lleva una lámina levantada, de 0 a 1. Lo que cabe en su sitio vuela suelto sobre la página. Lo que no,
+ * se queda dentro de un filete que lo recorta, como en cualquier lámina impresa. Se pone por el camino, según se sale.
+ */
+export const fileteDe = (seSale: number): number => Math.min(1, Math.max(0, (seSale - 1) / ENTRA_EL_FILETE));
+
 /**
  * La cámara más cercana que ve todos los puntos dentro de su hueco, sin cambiar hacia dónde se mira. Con la dirección
  * fijada, que un punto quepa es una desigualdad lineal en el sitio del ojo: basta quedarse con la que más obliga.

@@ -39,7 +39,7 @@ const DE_LA_HOJA = `
 type Medio = 'pantalla' | 'papel';
 
 interface MomentoDibujado {
-  readonly escena: string;
+  readonly historia: string;
   /** La escena compara dos historias, y a cada una le toca la mitad de la hoja. */
   readonly comparada: boolean;
   readonly paso: number;
@@ -57,7 +57,7 @@ function dibujar({ usar }: VistaRegistrada): readonly MomentoDibujado[] {
     const distintos = new Map<string, MomentoDibujado>();
     for (const escena of escenarios) {
       const comparada = escena.comparar !== undefined;
-      for (const { lugar, instante } of momentosDe(motor, escena, (de) => acciones?.(de) ?? [], ESTADOS)) {
+      for (const { lugar, historia, instante } of momentosDe(motor, escena, (de) => acciones?.(de) ?? [], ESTADOS)) {
         const { configuracion, estado, anterior, sucesos, paso, pasos } = instante;
         const piezas = examinador.todas(estado).map(({ explicacion: _, relaciones, ...pieza }) => ({
           ...pieza,
@@ -76,7 +76,7 @@ function dibujar({ usar }: VistaRegistrada): readonly MomentoDibujado[] {
           return renderToStaticMarkup(createElement(Vista, propiedades), { identifierPrefix });
         };
         distintos.set(comoEsta, {
-          escena: escena.id,
+          historia,
           comparada,
           paso,
           lugar,
@@ -91,7 +91,7 @@ function dibujar({ usar }: VistaRegistrada): readonly MomentoDibujado[] {
 
 /** El sitio que el banco le deja a un dibujo: la hoja entera o, si se comparan dos historias, una de sus mitades. */
 function EnSuSitio({
-  momento: { escena, comparada, paso, lugar },
+  momento: { historia, comparada, paso, lugar },
   dibujo,
 }: {
   readonly momento: MomentoDibujado;
@@ -104,7 +104,7 @@ function EnSuSitio({
         <div
           className="banco__dibujo"
           data-momento={lugar}
-          data-escena={escena}
+          data-historia={historia}
           data-comparada={dos}
           style={enElPaso(paso)}
           dangerouslySetInnerHTML={{ __html: dibujo }}

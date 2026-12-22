@@ -246,7 +246,7 @@ Tampoco hay que pedirlas: en cuanto una mesa tiene su `Vista.tsx`, se dibujan lo
 
 En Chrome se miran hasta 16 momentos de cada mesa: los que más texto llevan, que son los que se salen de su sitio, y otros repartidos. Cada dibujo se mide en el sitio que le deja el banco: la hoja entera o, si la escena compara dos historias y hay ancho, la mitad.
 
-- **Cabe en su página.** En una página de 516 × 670 px y en la de un teléfono, de 310 × 480, el dibujo no pasa del ancho ni de `--alto-de-dibujo`. Tampoco cambia de alto dentro de una escena, porque movería lo que hay debajo.
+- **Cabe en su página.** En una página de 516 × 670 px y en la de un teléfono, de 310 × 480, el dibujo no pasa del ancho ni de `--alto-de-dibujo`. Tampoco cambia de alto de un paso a otro de la misma historia, porque movería lo que hay debajo.
 - **Se lee.** A 320, 768 y 1280 px, con la letra al doble y en papel, ningún rótulo pisa a otro, se corta ni se sale.
 - **Se toca.** Toda pieza se ve y responde al dedo, y axe no encuentra fallos de accesibilidad.
 - **Se distingue.** Dos momentos distintos no se ven iguales. Un `data-fase` que la hoja de estilos no usa pasa la revisión sin navegador, y aquí falla.

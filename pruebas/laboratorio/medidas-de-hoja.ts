@@ -86,8 +86,8 @@ export async function abrirComoPagina(
 }
 
 /**
- * Dibujos que no caben en su página o que cambian de alto dentro de la misma escena, que moverían lo que hay debajo.
- * De cada escena se cuenta el peor caso de cada cosa. Se ejecuta dentro de la página.
+ * Dibujos que no caben en su página o que cambian de alto dentro de la misma historia, que moverían lo que hay debajo.
+ * De cada historia se cuenta el peor caso de cada cosa. Se ejecuta dentro de la página.
  */
 export function dibujosFueraDePagina(): readonly string[] {
   const MARGEN = 1;
@@ -99,7 +99,7 @@ export function dibujosFueraDePagina(): readonly string[] {
     readonly cabeDeAlto: number;
     readonly cabeDeAncho: number;
   }
-  const escenas = new Map<string, Medido[]>();
+  const historias = new Map<string, Medido[]>();
   for (const dibujo of document.querySelectorAll('[data-momento]')) {
     const tope = dibujo
       .closest('.banco__hoja')
@@ -107,9 +107,9 @@ export function dibujosFueraDePagina(): readonly string[] {
       ?.getBoundingClientRect().height;
     if (!dibujo.checkVisibility() || tope === undefined) continue;
     const caja = dibujo.getBoundingClientRect().height;
-    const escena = dibujo.getAttribute('data-escena') ?? '';
-    const suyos = escenas.get(escena) ?? [];
-    escenas.set(escena, suyos);
+    const historia = dibujo.getAttribute('data-historia') ?? '';
+    const suyos = historias.get(historia) ?? [];
+    historias.set(historia, suyos);
     suyos.push({
       momento: dibujo.getAttribute('data-momento') ?? '',
       caja,
@@ -121,7 +121,7 @@ export function dibujosFueraDePagina(): readonly string[] {
     });
   }
   const px = (medida: number): string => `${Math.round(medida)} px`;
-  return [...escenas.values()].flatMap((medidos) => {
+  return [...historias.values()].flatMap((medidos) => {
     const [masAlto] = medidos.toSorted((uno, otro) => otro.alto - uno.alto);
     const [masAncho] = medidos.toSorted((uno, otro) => otro.ancho - uno.ancho);
     const porCaja = medidos.toSorted((uno, otro) => uno.caja - otro.caja);

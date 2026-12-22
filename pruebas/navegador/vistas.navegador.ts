@@ -8,6 +8,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { ARGUMENTOS_DE_CHROME, auditarCondicion } from '../../herramientas/auditoria/navegador/auditar.ts';
 import { condiciones } from '../../herramientas/auditoria/nucleo/condiciones.ts';
+import type { ClaseDeDefecto } from '../../herramientas/auditoria/nucleo/defectos.ts';
 import type { IdMotor } from '../../src/domain/compartido/identificadores.ts';
 import { abrirHojas, dibujadas } from '../laboratorio/hojas.ts';
 import type { Hojas } from '../laboratorio/hojas.ts';
@@ -91,7 +92,7 @@ const enPagina = (...altos: readonly string[]): string =>
   `<style>* { margin: 0 } .mide-el-alto { position: absolute; block-size: 200px }</style>${altos
     .map(
       (estilo, paso) => `<div class="banco__hoja"><span class="mide-el-alto"></span>
-        <div data-momento="paso ${paso}" data-escena="libre"><p style="${estilo}">dibujo</p></div></div>`,
+        <div data-momento="paso ${paso}" data-historia="libre"><p style="${estilo}">dibujo</p></div></div>`,
     )
     .join('')}`;
 
@@ -125,6 +126,12 @@ for (const [que, dibujos, dice] of [
   });
 }
 
+test('dos historias que se comparan pueden medir distinto', async ({ page }) => {
+  const dibujos = enPagina('block-size: 100px', 'block-size: 120px');
+  await page.setContent(dibujos.replace('data-historia="libre"', 'data-historia="la otra"'));
+  expect(await page.evaluate(dibujosFueraDePagina)).toEqual([]);
+});
+
 test('dos momentos que solo se diferencian en un atributo se ven iguales', async ({ page }) => {
   const momento = (paso: number, fase: string) =>
     `<div data-momento="paso ${paso}"><p data-fase="${fase}">Hilo 1</p></div>`;
@@ -151,22 +158,49 @@ async function fallosDeAccesibilidad(pagina: Page): Promise<readonly string[]> {
   );
 }
 
+/** La hoja no se mueve sola: solo salta al cargar la letra, que el libro pide por adelantado. */
+const NO_ES_DEL_DIBUJO: readonly ClaseDeDefecto[] = ['salto'];
+/** Lo impreso no se toca con el dedo. */
+const NO_ES_DEL_PAPEL: readonly ClaseDeDefecto[] = ['blanco-pequeno', 'blancos-juntos'];
+
+interface Aviso {
+  /** La condición y la clase de defecto. */
+  readonly donde: string;
+  readonly mensaje: string;
+}
+
+/** De cada clase, cuatro: el mismo defecto sale en casi todos los momentos, con otra cifra. */
+function sinRepetir(avisos: readonly Aviso[]): readonly string[] {
+  const DE_CADA_CLASE = 4;
+  const porClase = Map.groupBy(avisos, ({ donde }) => donde);
+  return [...porClase].flatMap(([donde, suyos]) => {
+    const distintos = [
+      ...new Map(suyos.map(({ mensaje }) => [mensaje.replace(/\d+/gu, '#'), mensaje])).values(),
+    ];
+    const demas = distintos.length - DE_CADA_CLASE;
+    return [...distintos.slice(0, DE_CADA_CLASE), ...(demas > 0 ? [`y otros ${demas}`] : [])].map(
+      (mensaje) => `${donde} · ${mensaje}`,
+    );
+  });
+}
+
 for (const mesa of dibujadas) {
   test(`${mesa}: nada se pisa, se corta ni se sale`, async ({ browser }) => {
     const { origen, pagina } = await dibujar(mesa);
-    const avisos: string[] = [];
+    const avisos: Aviso[] = [];
     for (const condicion of CONDICIONES) {
       const { defectos } = await auditarCondicion(browser, pagina, condicion, {
         origen,
         excepciones: [],
         maximoDeRecortes: 0,
       });
-      // La hoja no se mueve sola: solo salta al cargar la letra, que el libro pide por adelantado.
-      const suyos = defectos.filter(({ clase }) => clase !== 'salto');
-      avisos.push(...suyos.map(({ clase, mensaje }) => `${condicion.nombre} · ${clase} · ${mensaje}`));
+      for (const { clase, mensaje } of defectos) {
+        if (NO_ES_DEL_DIBUJO.includes(clase)) continue;
+        if (condicion.impresion && NO_ES_DEL_PAPEL.includes(clase)) continue;
+        avisos.push({ donde: `${condicion.nombre} · ${clase}`, mensaje });
+      }
     }
-    // El mismo defecto suele salir en todos los momentos: con una vez basta.
-    expect([...new Set(avisos)]).toEqual([]);
+    expect(sinRepetir(avisos)).toEqual([]);
   });
 
   test(`${mesa}: toda pieza se ve, se puede tocar y se distingue si cambia`, async ({ page }) => {

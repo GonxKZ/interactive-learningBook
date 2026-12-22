@@ -10,6 +10,8 @@ export interface Momento<Configuracion, Estado, Accion, Suceso> {
   /** «escena «sb», historia «Sin búfer», paso 3». */
   readonly lugar: string;
   readonly escena: string;
+  /** «escena «sb», historia «Sin búfer»»: los momentos que se ven uno detrás de otro en el mismo sitio. */
+  readonly historia: string;
   readonly instante: Instante<Configuracion, Estado, Accion, Suceso>;
 }
 
@@ -23,6 +25,7 @@ function momentosDelPiloto<Configuracion, Estado, Accion, Suceso>(
   return [null, ...pista.pasos].map((dado, paso) => ({
     lugar: `${lugar}, paso ${paso}`,
     escena,
+    historia: lugar,
     instante: {
       configuracion,
       paso,
@@ -61,6 +64,7 @@ export function momentosDe<Configuracion, Estado, Accion, Suceso>(
         momentos.push({
           lugar: `${lugar} → ${motor.describir(accion, estado)}`,
           escena: escena.id,
+          historia: historia.lugar,
           instante: {
             ...instante,
             paso: paso + 1,

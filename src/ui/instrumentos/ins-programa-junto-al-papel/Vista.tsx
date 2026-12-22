@@ -115,7 +115,7 @@ function Listado({ estado, sucesos, pieza, medio }: Props) {
   const mirada = variableMirada(estado, pieza);
   const nombran = mirada === null ? [] : dondeSeNombra(renglones, mirada.funcion, mirada.nombre);
   const ventana = useRef<HTMLDivElement>(null);
-  const mapa = useRef<HTMLDivElement>(null);
+  const mapa = useRef<HTMLButtonElement>(null);
 
   const contarLoQueSeVe = (): void => {
     const hoja = ventana.current;
@@ -151,8 +151,41 @@ function Listado({ estado, sucesos, pieza, medio }: Props) {
     if (hoja !== null)
       hoja.scrollTop = ((clientY - top) / height) * hoja.scrollHeight - hoja.clientHeight / 2;
   };
+  /** Sin dedo no hay altura a la que ir: cada pulsación pasa a la función siguiente. */
+  const pasarALaSiguiente = (): void => {
+    const hoja = ventana.current;
+    if (hoja === null) return;
+    const sitios = renglones
+      .filter(({ sangria, texto }) => sangria === 0 && texto.endsWith('{'))
+      .map(({ numero }) => hoja.querySelector<HTMLElement>(`[data-numero="${numero}"]`)?.offsetTop ?? 0);
+    hoja.scrollTop = sitios.find((sitio) => sitio > hoja.scrollTop + 1) ?? sitios[0] ?? 0;
+  };
 
   const enPapel = medio === 'papel';
+  const deLejosSeVe = (
+    <>
+      <svg
+        viewBox={`-1 0 ${ANCHO_DE_LEJOS + 2} ${renglones.length}`}
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path d={deLejos(renglones)} />
+      </svg>
+      <i className="junto__visto" />
+      {[
+        ...nombran.map((numero) => ({ numero, clase: 'nombra' })),
+        ...esperan.map((numero) => ({ numero, clase: 'espera' })),
+        { numero: marca.numero, clase: 'toca' },
+      ].map(({ numero, clase }) => (
+        <i
+          key={`${clase} ${numero}`}
+          className="junto__aqui"
+          data-clase={clase}
+          style={{ insetBlockStart: `${((numero - 0.5) / renglones.length) * 100}%` }}
+        />
+      ))}
+    </>
+  );
   const aLaVista = enPapel ? renglones.slice(desde - 1, hasta) : renglones;
   return (
     <div className="junto__programa">
@@ -191,37 +224,30 @@ function Listado({ estado, sucesos, pieza, medio }: Props) {
             )}
         </div>
       </div>
-      <div
-        ref={mapa}
-        className="junto__mapa"
-        aria-hidden="true"
-        onPointerDown={(evento) => {
-          if (enPapel || evento.button !== 0) return;
-          evento.preventDefault();
-          evento.currentTarget.setPointerCapture(evento.pointerId);
-          llevarHasta(evento);
-        }}
-        onPointerMove={(evento) => {
-          if (evento.currentTarget.hasPointerCapture(evento.pointerId)) llevarHasta(evento);
-        }}
-      >
-        <svg viewBox={`-1 0 ${ANCHO_DE_LEJOS + 2} ${renglones.length}`} preserveAspectRatio="none">
-          <path d={deLejos(renglones)} />
-        </svg>
-        <i className="junto__visto" />
-        {[
-          ...nombran.map((numero) => ({ numero, clase: 'nombra' })),
-          ...esperan.map((numero) => ({ numero, clase: 'espera' })),
-          { numero: marca.numero, clase: 'toca' },
-        ].map(({ numero, clase }) => (
-          <i
-            key={`${clase} ${numero}`}
-            className="junto__aqui"
-            data-clase={clase}
-            style={{ insetBlockStart: `${((numero - 0.5) / renglones.length) * 100}%` }}
-          />
-        ))}
-      </div>
+      {enPapel ? (
+        <div className="junto__mapa">{deLejosSeVe}</div>
+      ) : (
+        <button
+          ref={mapa}
+          type="button"
+          className="junto__mapa"
+          aria-label="Ver otra función del programa"
+          onPointerDown={(evento) => {
+            if (evento.button !== 0) return;
+            evento.preventDefault();
+            evento.currentTarget.setPointerCapture(evento.pointerId);
+            llevarHasta(evento);
+          }}
+          onPointerMove={(evento) => {
+            if (evento.currentTarget.hasPointerCapture(evento.pointerId)) llevarHasta(evento);
+          }}
+          onClick={({ detail }) => {
+            if (detail === 0) pasarALaSiguiente();
+          }}
+        >
+          {deLejosSeVe}
+        </button>
+      )}
     </div>
   );
 }
@@ -307,6 +333,9 @@ const letraDe = (casilla: Casilla | undefined): string => {
   return casilla === 0 ? String.raw`\0` : String.fromCharCode(casilla);
 };
 
+const numeroDe = (casilla: Casilla | undefined): string =>
+  typeof casilla === 'number' ? String(casilla) : '';
+
 function Dato({
   id,
   nombre,
@@ -381,7 +410,7 @@ function Funcion({
                   key={miembro}
                   id={`${caja.id}/${cual}/${miembro}`}
                   nombre={miembro}
-                  valor={String(caja.objeto.casillas[2 * cual + lugar] ?? '')}
+                  valor={numeroDe(caja.objeto.casillas[2 * cual + lugar])}
                   pieza={pieza}
                 />
               ))}
@@ -449,10 +478,9 @@ function Memoria(props: Props) {
       const [caja, hoja] = [enLaMemoria('llamada-1/caja'), enLaMemoria('llamada-1')];
       const trazos = papel.querySelectorAll<SVGPathElement>('.junto__hilos > [data-relacion]');
       trazos.forEach((trazo, cual) => {
-        const [desde, hasta] = [trazo.dataset['desde'], trazo.dataset['hacia']].map((id) =>
-          enLaMemoria(id ?? ''),
-        );
-        if (desde == null || hasta == null || caja === null || hoja === null) return;
+        const desde = enLaMemoria(trazo.dataset['desde'] ?? '');
+        const hasta = enLaMemoria(trazo.dataset['hacia'] ?? '');
+        if (desde === null || hasta === null || caja === null || hoja === null) return;
         trazo.setAttribute(
           'd',
           caminoDelHilo({

@@ -74,7 +74,7 @@ describe('al llamar y al volver', () => {
   it('lo que se devuelve llega a quien llamó, y de ahí, en el paso siguiente, a su variable', () => {
     const vuelve = elPaso(({ sucesos: [suceso] }) => suceso?.clase === 'devuelve' && suceso.valor === '1');
     expect(viajesDe(vuelve)).toEqual([
-      { desde: expect.stringMatching(/^llamada-\d+$/u), hacia: 'llamada-1', que: '1' },
+      { desde: `llamada-${vuelve.anterior.maquina.llamadas.at(-1)?.id ?? 0}`, hacia: 'llamada-1', que: '1' },
     ]);
     expect(viajesDe(dar(vuelve.estado))).toEqual([
       { desde: 'llamada-1', hacia: 'llamada-1/rebotes', que: '1' },

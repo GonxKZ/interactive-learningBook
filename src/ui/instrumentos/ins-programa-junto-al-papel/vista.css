@@ -174,7 +174,10 @@
   /* La página entera, vista de lejos. */
   .junto__mapa {
     position: relative;
+    padding: 0;
+    border: 0;
     border-inline-start: 1px solid var(--linea);
+    background: none;
     cursor: pointer;
     touch-action: none;
   }

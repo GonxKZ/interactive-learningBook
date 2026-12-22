@@ -44,7 +44,7 @@ const rotas = new WeakMap<HTMLElement, Rota>();
 function palabrasDe(frase: HTMLElement): readonly HTMLElement[] {
   const hechas = [...frase.querySelectorAll<HTMLElement>('.ed-tira-palabra')];
   if (hechas.length > 0) return hechas;
-  const partes = [...frase.childNodes].flatMap((nodo) =>
+  const partes = [...frase.childNodes].flatMap((nodo): readonly (string | HTMLElement)[] =>
     nodo instanceof HTMLElement ? [nodo] : (nodo.textContent ?? '').split(ESPACIOS),
   );
   const palabras: HTMLElement[] = [];

@@ -143,6 +143,7 @@ test('el signo que sigue a un código se queda con él, en el mismo pedazo', asy
 test('con la letra al doble en un teléfono, la tira cabe en el papel y se rasga', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const mito = await abrir(page, 320);
+  await page.setViewportSize({ width: 320, height: 568 });
   await page.addStyleTag({ content: 'html { font-size: 200% }' });
   const tira = mito.locator('[data-tira]').first();
   await tira.locator('[data-frase]').evaluate((frase) => {
@@ -151,7 +152,7 @@ test('con la letra al doble en un teléfono, la tira cabe en el papel y se rasga
   });
   await mito.locator('.ed-apuesta-opcion').first().click();
   // Es más alta que la pantalla: nunca se ve entera.
-  expect(await tira.evaluate(({ offsetHeight }) => offsetHeight)).toBeGreaterThan(800);
+  expect(await tira.evaluate((papel: HTMLElement) => papel.offsetHeight)).toBeGreaterThan(568);
   await tira.evaluate((papel) => {
     papel.scrollIntoView({ block: 'center' });
   });

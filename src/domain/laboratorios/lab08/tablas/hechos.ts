@@ -119,6 +119,8 @@ export type Hecho =
       readonly capacidad: number;
       readonly bytes: number;
       readonly n: number;
+      /** Casillas que no se pueden usar porque tienen una lápida. */
+      readonly lapidas: number;
       readonly conControl: boolean;
     }
   | {

@@ -1,0 +1,23 @@
+{
+  "id": "_modelos/arranque-en-cortex-m4",
+  "titulo": "Lo que pasa en un Cortex-M4 desde que se enciende hasta main",
+  "archivos": ["main.c", "arranque.c", "enlazado.ld", "seguir.py"],
+  "pasos": [
+    {
+      "id": "enlazar",
+      "titulo": "Compilar y enlazar para Cortex-M4",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -O1 -ffreestanding -nostdlib -Wall -Wextra -fuse-ld=lld -Wl,-T,enlazado.ld main.c arranque.c -o programa.elf",
+      "espera": { "clase": "exito" }
+    },
+    {
+      "id": "seguir",
+      "titulo": "Seguirlo instrucción a instrucción",
+      "orden": "cortexm seguir.py programa.elf",
+      "espera": {
+        "clase": "exito",
+        "salida": { "contiene": "al llegar a main: latidos = 0x3, encendido = 0x0" }
+      }
+    }
+  ],
+  "determinista": true
+}

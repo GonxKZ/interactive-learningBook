@@ -8,6 +8,11 @@
  *    las apuestas, una por una.
  * 3. Cuenta los saltos y los fallos de cada programa con Cachegrind, que lleva dentro un predictor de
  *    16 384 contadores que no hemos escrito nosotros. Tienen que salir los mismos números.
+ *
+ * Valgrind traduce el programa a trozos antes de ejecutarlo. Si dos saltos seguidos van al mismo sitio
+ * (`if (a || b)`), los junta en uno, y entonces Lackey apunta instrucciones que no se ejecutaron y
+ * Cachegrind cuenta un salto donde había dos. En la criba de primos eran 182 014 saltos de más en la traza.
+ * `--vex-guest-chase=no` lo impide, y los dos ven los saltos del programa.
  */
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -34,6 +39,7 @@ const OPCIONES =
   '-O1 -fno-if-conversion -fno-if-conversion2 -ffreestanding -nostdlib -static -no-pie -fno-stack-protector'.split(
     ' ',
   );
+const SIN_JUNTAR_SALTOS = '--vex-guest-chase=no';
 const SALTOS_DE_LA_CORTA = 3000;
 
 const ejecutar = (orden: string, argumentos: readonly string[]): string =>
@@ -59,6 +65,7 @@ function contarConCachegrind(programa: string): { readonly saltos: number; reado
     '--tool=cachegrind',
     '--cache-sim=no',
     '--branch-sim=yes',
+    SIN_JUNTAR_SALTOS,
     '--cachegrind-out-file=/dev/null',
     '--log-fd=1',
     programa,
@@ -97,7 +104,7 @@ function contrastar(carpeta: string): number {
       '-o',
       'pipefail',
       '-c',
-      'valgrind --tool=lackey --trace-mem=yes --log-fd=1 "$1" | "$2" "$3" "$1"',
+      `valgrind --tool=lackey --trace-mem=yes ${SIN_JUNTAR_SALTOS} --log-fd=1 "$1" | "$2" "$3" "$1"`,
       '_',
       programa,
       en('grabar'),

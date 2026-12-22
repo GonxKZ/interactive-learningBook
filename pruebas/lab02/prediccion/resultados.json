@@ -1,0 +1,222 @@
+{
+  "orden": "node pruebas/lab02/prediccion/contrastar.ts",
+  "compilador": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "valgrind": "valgrind-3.26.0",
+  "opciones": "-O1 -fno-if-conversion -fno-if-conversion2 -ffreestanding -nostdlib -static -no-pie -fno-stack-protector",
+  "diferencias": 0,
+  "programas": [
+    {
+      "que": "Ordenar 24 000 números y buscar 20 000 por mitades",
+      "instrucciones": 9835111,
+      "saltos": 1644020,
+      "predictores": [
+        {
+          "predictor": "no-se-toma",
+          "fallos": 614848,
+          "coincide": true
+        },
+        {
+          "predictor": "se-toma",
+          "fallos": 1029172,
+          "coincide": true
+        },
+        {
+          "predictor": "hacia-atras",
+          "fallos": 1010201,
+          "coincide": true
+        },
+        {
+          "predictor": "un-bit, 8 contadores",
+          "fallos": 622064,
+          "coincide": true
+        },
+        {
+          "predictor": "un-bit, 1024 contadores",
+          "fallos": 597108,
+          "coincide": true
+        },
+        {
+          "predictor": "dos-bits, 8 contadores",
+          "fallos": 409607,
+          "coincide": true
+        },
+        {
+          "predictor": "dos-bits, 1024 contadores",
+          "fallos": 391820,
+          "coincide": true
+        },
+        {
+          "predictor": "gshare, 4096 contadores y 12 resultados",
+          "fallos": 370643,
+          "coincide": true
+        },
+        {
+          "predictor": "gshare, 256 contadores y 20 resultados",
+          "fallos": 528721,
+          "coincide": true
+        },
+        {
+          "predictor": "tage, 64 contadores y 4 tablas de 32",
+          "fallos": 378591,
+          "coincide": true
+        },
+        {
+          "predictor": "tage, 1024 contadores y 4 tablas de 512",
+          "fallos": 360196,
+          "coincide": true
+        }
+      ],
+      "cachegrind": {
+        "saltos": 1644020,
+        "fallos": 361931,
+        "nuestros": {
+          "saltos": 1644020,
+          "fallos": 361931
+        },
+        "coincide": true
+      }
+    },
+    {
+      "que": "Criba de primos y longitudes de la sucesión de Collatz",
+      "instrucciones": 6668042,
+      "saltos": 1750595,
+      "predictores": [
+        {
+          "predictor": "no-se-toma",
+          "fallos": 1337711,
+          "coincide": true
+        },
+        {
+          "predictor": "se-toma",
+          "fallos": 412884,
+          "coincide": true
+        },
+        {
+          "predictor": "hacia-atras",
+          "fallos": 506840,
+          "coincide": true
+        },
+        {
+          "predictor": "un-bit, 8 contadores",
+          "fallos": 376706,
+          "coincide": true
+        },
+        {
+          "predictor": "un-bit, 1024 contadores",
+          "fallos": 376706,
+          "coincide": true
+        },
+        {
+          "predictor": "dos-bits, 8 contadores",
+          "fallos": 188365,
+          "coincide": true
+        },
+        {
+          "predictor": "dos-bits, 1024 contadores",
+          "fallos": 188365,
+          "coincide": true
+        },
+        {
+          "predictor": "gshare, 4096 contadores y 12 resultados",
+          "fallos": 184253,
+          "coincide": true
+        },
+        {
+          "predictor": "gshare, 256 contadores y 20 resultados",
+          "fallos": 191541,
+          "coincide": true
+        },
+        {
+          "predictor": "tage, 64 contadores y 4 tablas de 32",
+          "fallos": 139352,
+          "coincide": true
+        },
+        {
+          "predictor": "tage, 1024 contadores y 4 tablas de 512",
+          "fallos": 100455,
+          "coincide": true
+        }
+      ],
+      "cachegrind": {
+        "saltos": 1750595,
+        "fallos": 185992,
+        "nuestros": {
+          "saltos": 1750595,
+          "fallos": 185992
+        },
+        "coincide": true
+      }
+    },
+    {
+      "que": "Separar en palabras, números y signos un texto inventado",
+      "instrucciones": 7225113,
+      "saltos": 1029953,
+      "predictores": [
+        {
+          "predictor": "no-se-toma",
+          "fallos": 432061,
+          "coincide": true
+        },
+        {
+          "predictor": "se-toma",
+          "fallos": 597892,
+          "coincide": true
+        },
+        {
+          "predictor": "hacia-atras",
+          "fallos": 411880,
+          "coincide": true
+        },
+        {
+          "predictor": "un-bit, 8 contadores",
+          "fallos": 272330,
+          "coincide": true
+        },
+        {
+          "predictor": "un-bit, 1024 contadores",
+          "fallos": 228277,
+          "coincide": true
+        },
+        {
+          "predictor": "dos-bits, 8 contadores",
+          "fallos": 213020,
+          "coincide": true
+        },
+        {
+          "predictor": "dos-bits, 1024 contadores",
+          "fallos": 145224,
+          "coincide": true
+        },
+        {
+          "predictor": "gshare, 4096 contadores y 12 resultados",
+          "fallos": 132842,
+          "coincide": true
+        },
+        {
+          "predictor": "gshare, 256 contadores y 20 resultados",
+          "fallos": 273900,
+          "coincide": true
+        },
+        {
+          "predictor": "tage, 64 contadores y 4 tablas de 32",
+          "fallos": 110403,
+          "coincide": true
+        },
+        {
+          "predictor": "tage, 1024 contadores y 4 tablas de 512",
+          "fallos": 107978,
+          "coincide": true
+        }
+      ],
+      "cachegrind": {
+        "saltos": 1029953,
+        "fallos": 135298,
+        "nuestros": {
+          "saltos": 1029953,
+          "fallos": 135298
+        },
+        "coincide": true
+      }
+    }
+  ]
+}

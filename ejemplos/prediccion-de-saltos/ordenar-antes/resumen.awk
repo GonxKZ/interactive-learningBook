@@ -2,7 +2,7 @@
 {
     menor[$1] = $2
     for (i = 3; i <= NF; i++) if ($i < menor[$1]) menor[$1] = $i
-    printf "%-23s %5.2f ns por número\n", $1, menor[$1]
+    printf "%-23s %5.2f ciclos por número\n", $1, menor[$1]
 }
 END {
     printf "con salto, el desorden multiplica el tiempo por %.1f\n", menor["desordenados-con-salto"] / menor["ordenados-con-salto"]

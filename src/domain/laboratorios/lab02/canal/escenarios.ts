@@ -34,7 +34,7 @@ export const cincoALaVez: EscenaDeCanal = {
     segun: 'las-dos-historias',
     correcta: ([segmentado]) => [5, 9, 25].indexOf(segmentado.estado.ciclo),
     explicacion: ([{ estado: segmentado }, { estado: deUnaEnUna }]) =>
-      `La primera tarda sus cinco ciclos enteros, y desde entonces sale una por ciclo: ${ciclos(segmentado.ciclo)} en total. De una en una son ${String(deUnaEnUna.ciclo)}. Quien contesta 5 cuenta lo que sale cuando el cauce está lleno y olvida que hay que llenarlo.`,
+      `La primera tarda sus cinco ciclos enteros, y desde entonces sale una por ciclo. En total, ${ciclos(segmentado.ciclo)}. De una en una son ${String(deUnaEnUna.ciclo)}. Quien contesta 5 cuenta lo que sale cuando el cauce está lleno y olvida que hay que llenarlo.`,
   },
   horizonte: 25,
   fotogramas: [1, 5, 9],
@@ -46,7 +46,7 @@ export const elDatoAunNoEsta: EscenaDeCanal = {
   id: 'el-dato-aun-no-esta',
   titulo: 'El dato aún no está',
   invitacion:
-    'Cada suma usa el resultado de la anterior, y aquí nadie lo recibe hasta que está escrito en el banco de registros. Para en el ciclo 5 y pregunta a la burbuja que hay en EX a quién se espera.',
+    'Cada suma usa el resultado de la anterior, y aquí nadie lo recibe hasta que está escrito en el banco de registros. Para en el ciclo 5 y mira qué hay en EX.',
   configuracion: { ...CAUCE_CLASICO, programa: CADENA, adelantamiento: false },
   prediccion: {
     pregunta:
@@ -55,7 +55,7 @@ export const elDatoAunNoEsta: EscenaDeCanal = {
     segun: 'esta-historia',
     correcta: ([{ estado }]) => [0, 3, 6].indexOf(perdidosPor(estado, 'datos')),
     explicacion: ([{ estado }]) =>
-      `Se pierden ${String(perdidosPor(estado, 'datos'))}, y el programa tarda ${ciclos(estado.ciclo)} en vez de 9. Que vayan en orden no basta: la segunda llega a ID cuando la primera está en EX, y el resultado no se escribe hasta WB, dos etapas después.`,
+      `Se pierden ${String(perdidosPor(estado, 'datos'))}, y el programa tarda ${ciclos(estado.ciclo)} en vez de 9. Que vayan en orden no basta. La segunda llega a ID cuando la primera está en EX, y el resultado no se escribe hasta WB, dos etapas después.`,
   },
   horizonte: 15,
   fotogramas: [5, 6, 15],
@@ -77,7 +77,7 @@ export const elAtajo: EscenaDeCanal = {
     segun: 'las-dos-historias',
     correcta: ([{ estado }]) => [0, 3, 6].indexOf(perdidosPor(estado, 'datos')),
     explicacion: ([{ estado: con }, { estado: sin }]) =>
-      `Con ellos ${sePierden(perdidosPor(con, 'datos'))}: ${ciclos(con.ciclo)} en vez de ${String(sin.ciclo)}. El resultado existe desde que acaba EX, y ese es justo el momento en que la siguiente entra en EX. Lo que tardaba era el rodeo por el banco de registros. Han hecho falta ${String(con.cuentas.atajos)} atajos.`,
+      `Con ellos ${sePierden(perdidosPor(con, 'datos'))}, y el programa tarda ${ciclos(con.ciclo)} en vez de ${String(sin.ciclo)}. El resultado existe desde que acaba EX, y ese es justo el momento en que la siguiente entra en EX. Lo que tardaba era el rodeo por el banco de registros. Han hecho falta ${String(con.cuentas.atajos)} atajos.`,
   },
   horizonte: 15,
   fotogramas: [4, 5, 9],
@@ -91,7 +91,7 @@ export const cargarYUsar: EscenaDeCanal = {
   id: 'cargar-y-usar',
   titulo: 'Cargar y usar enseguida',
   invitacion:
-    'Los atajos están conectados y aun así aparece una burbuja. Mira en qué ciclo tiene `lw` su dato y en cuál lo necesita `add`. Al lado, las mismas instrucciones en otro orden.',
+    'Los atajos están conectados. Mira en qué ciclo tiene `lw` su dato y en cuál lo necesita `add`. Al lado, las mismas instrucciones en otro orden.',
   configuracion: { ...CAUCE_CLASICO, programa: CARGA_Y_USO, datos: [21], registros: DESDE_LOS_DATOS },
   comparar: {
     rotulos: ['La suma, justo detrás', 'Con otra instrucción en medio'],
@@ -109,7 +109,7 @@ export const cargarYUsar: EscenaDeCanal = {
     segun: 'las-dos-historias',
     correcta: ([{ estado }]) => [0, 1, 2].indexOf(perdidosPor(estado, 'carga-y-uso')),
     explicacion: ([{ estado: seguidas }, { estado: separadas }]) =>
-      `Espera ${String(perdidosPor(seguidas, 'carga-y-uso'))}. La carga tiene su dato al acabar MEM, y la suma lo querría al empezar EX en ese mismo ciclo: ningún cable lleva un número hacia atrás en el tiempo. Con otra instrucción en medio ${sePierden(perdidosPor(separadas, 'carga-y-uso'))} y el resultado es el mismo. Ese cambio de orden lo hace el compilador.`,
+      `Espera ${String(perdidosPor(seguidas, 'carga-y-uso'))}. La carga tiene su dato al acabar MEM, y la suma lo querría al empezar EX en ese mismo ciclo. Ningún cable lleva un número hacia atrás en el tiempo. Con otra instrucción en medio ${sePierden(perdidosPor(separadas, 'carga-y-uso'))} y el resultado es el mismo. Ese cambio de orden lo hace el compilador.`,
   },
   horizonte: 9,
   fotogramas: [3, 4, 9],
@@ -129,7 +129,7 @@ export const elSaltoQueVaciaLaTuberia: EscenaDeCanal = {
   id: 'el-salto-que-vacia-la-tuberia',
   titulo: 'El salto que vacía el cauce',
   invitacion:
-    '`beq` va a saltar, pero IF no lo sabe y sigue buscando las de detrás. Sigue a `li a0, 99` hasta que desaparece. Al lado, un cauce que compara antes, en ID.',
+    '`beq` va a saltar, y cuando se sepa ya habrán pasado unos ciclos. Mira qué hace IF mientras tanto. Al lado, un cauce que compara antes, en ID.',
   configuracion: { ...CAUCE_CLASICO, programa: SALTO },
   comparar: {
     rotulos: ['Compara en EX', 'Compara en ID'],
@@ -142,7 +142,7 @@ export const elSaltoQueVaciaLaTuberia: EscenaDeCanal = {
     segun: 'las-dos-historias',
     correcta: ([{ estado }]) => [0, 1, 2].indexOf(estado.cuentas.anuladas),
     explicacion: ([{ estado: enEx }, { estado: enId }]) =>
-      `Entran ${String(enEx.cuentas.anuladas)}, una por cada ciclo que tarda en saberse. IF no espera porque ni siquiera sabe que aquello es un salto hasta que llega a ID. Comparando en ID solo sobra ${String(enId.cuentas.anuladas)}, pero \`beq\` necesita \`t1\` antes y tiene que esperarlo ${ciclos(perdidosPor(enId, 'datos'))}: al final tardan ${String(enEx.ciclo)} y ${String(enId.ciclo)}.`,
+      `Entran ${String(enEx.cuentas.anuladas)}, una por cada ciclo que tarda en saberse. IF no espera porque ni siquiera sabe que aquello es un salto hasta que llega a ID. Comparando en ID solo sobra ${String(enId.cuentas.anuladas)}, pero \`beq\` necesita \`t1\` antes y tiene que esperarlo ${ciclos(perdidosPor(enId, 'datos'))}. Al final tardan ${String(enEx.ciclo)} y ${String(enId.ciclo)}.`,
   },
   horizonte: 12,
   fotogramas: [5, 6, 10],
@@ -179,7 +179,7 @@ export const unaMemoriaParaDos: EscenaDeCanal = {
     segun: 'las-dos-historias',
     correcta: ([{ estado }]) => [0, 1, 2].indexOf(perdidosPor(estado, 'estructural')),
     explicacion: ([{ estado: una }, { estado: dos }]) =>
-      `Se pierden ${String(perdidosPor(una, 'estructural'))}, uno por cada carga: ${ciclos(una.ciclo)} en vez de ${String(dos.ciclo)}. Las instrucciones son distintas, pero la memoria es la misma. Por eso los núcleos tienen una caché para el código y otra para los datos.`,
+      `Se pierden ${String(perdidosPor(una, 'estructural'))}, uno por cada carga, y el programa tarda ${ciclos(una.ciclo)} en vez de ${String(dos.ciclo)}. Las instrucciones son distintas, pero la memoria es la misma. Por eso los núcleos tienen una caché para el código y otra para los datos.`,
   },
   horizonte: 12,
   fotogramas: [4, 5, 12],
@@ -225,7 +225,7 @@ export const nadieVigila: EscenaDeCanal = {
     segun: 'las-dos-historias',
     correcta: ([{ estado }]) => [12, 7, 0].indexOf(valorEn(estado, T2)),
     explicacion: ([{ estado: talCual }, { estado: conNops }]) =>
-      `Queda ${String(valorEn(talCual, T2))}. Cuando la suma lee el banco, ni 7 ni 5 se han escrito, y no salta ningún error: el número está mal y nadie avisa. Con los dos \`nop\` queda ${String(valorEn(conNops, T2))}. Si el procesador no vigila, tiene que hacerlo quien escribe el programa.`,
+      `Queda ${String(valorEn(talCual, T2))}. Cuando la suma lee el banco, ni 7 ni 5 se han escrito. El resultado está mal y no salta ningún error. Con los dos \`nop\` queda ${String(valorEn(conNops, T2))}. Si el procesador no vigila, tiene que hacerlo quien escribe el programa.`,
   },
   horizonte: 9,
   fotogramas: [4, 7],

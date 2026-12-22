@@ -1,6 +1,7 @@
 /** Las piezas de la mesa `canal`: qué es cada cosa que se puede señalar, cuánto vale y de quién depende. */
 import type { Cifra } from '../../../anatomia/anatomia.ts';
 import type { PiezaViva, RelacionViva } from '../../nucleo/motor.ts';
+import { escritor } from '../../../texto/numeros.ts';
 import { bancosDe, claseDe, destinoDe } from '../comun/riscv/instrucciones.ts';
 import type { Registro } from '../comun/riscv/instrucciones.ts';
 import { aNumero } from '../comun/riscv/semantica.ts';
@@ -9,7 +10,17 @@ import { codigoDe, enLaEtapa, idDePalabra, idDeRegistro, rotuloDe } from './cauc
 import { contar, contarParada, hexadecimal } from '../comun/textos.ts';
 import { NOMBRE_DE_CAUSA, SIGLA, SITIO_DEL_ATAJO } from './relato.ts';
 import { CAUSAS, ETAPAS } from './tipos.ts';
-import type { Burbuja, Entrada, EstadoDeCanal, Etapa, Fila, InstruccionEnVuelo } from './tipos.ts';
+import type {
+  Burbuja,
+  ConfiguracionDeCanal,
+  Entrada,
+  EstadoDeCanal,
+  Etapa,
+  Fila,
+  InstruccionEnVuelo,
+} from './tipos.ts';
+
+const conDosDecimales = escritor({ maximumFractionDigits: 2 });
 
 export const PIEZAS = ['cauce', 'banco', 'memoria', 'burbujas', 'cuentas', 'salida'] as const;
 
@@ -21,13 +32,29 @@ const NOMBRE_DE_ETAPA: Readonly<Record<Etapa, readonly [string, string]>> = {
   wb: ['WB, escribir el registro', 'write back'],
 };
 
-const QUE_HACE: Readonly<Record<Etapa, string>> = {
+const QUE_HACE: Readonly<Record<Exclude<Etapa, 'id' | 'mem'>, string>> = {
   if: 'Lee de la memoria la instrucción que dice el contador de programa y le suma 4 para la siguiente.',
-  id: 'Averigua qué instrucción es, lee sus registros en el banco y comprueba si alguno está pendiente.',
   ex: 'La ALU suma, compara o calcula la dirección de una carga con los valores que le llegan.',
-  mem: 'Las cargas leen aquí su dato y los almacenamientos lo escriben. Las demás instrucciones pasan sin hacer nada.',
   wb: 'Escribe el resultado en su registro. Es el último sitio por el que pasa una instrucción.',
 };
+
+function queHace(etapa: Etapa, { detectaRiesgos, resolucionDeSalto }: ConfiguracionDeCanal): string {
+  switch (etapa) {
+    case 'id': {
+      const lee = detectaRiesgos
+        ? 'Averigua qué instrucción es, lee sus registros en el banco y comprueba si alguno está pendiente.'
+        : 'Averigua qué instrucción es y lee sus registros en el banco. Nadie comprueba si alguno está pendiente.';
+      return resolucionDeSalto === 'id' ? `${lee} Los saltos se deciden aquí.` : lee;
+    }
+    case 'mem': {
+      const accede = 'Las cargas leen aquí su dato y los almacenamientos lo escriben.';
+      const saltos = resolucionDeSalto === 'mem' ? ' Los saltos cambian aquí el contador de programa.' : '';
+      return `${accede}${saltos} Las demás instrucciones pasan sin hacer nada.`;
+    }
+    default:
+      return QUE_HACE[etapa];
+  }
+}
 
 /** Los cuatro registros que separan las etapas, con la etapa que leen y lo que guardan. */
 const ENTRE = [
@@ -80,7 +107,7 @@ function piezaDelCauce(estado: EstadoDeCanal): PiezaViva {
         ? `${contar(dentro, 'instrucción', 'instrucciones')} dentro`
         : contarParada(estado.parada),
     explicacion: segmentado
-      ? 'Cinco etapas que trabajan a la vez, cada una con una instrucción distinta. En cada ciclo todas avanzan un sitio.'
+      ? 'Cinco etapas que trabajan a la vez, cada una con una instrucción distinta. En cada ciclo avanzan un sitio, salvo las que tienen que esperar.'
       : 'Las cinco etapas están, pero solo se deja entrar una instrucción cuando ha salido la anterior.',
     partes: ['etapa-if', ...ENTRE.flatMap(({ id, a }) => [id, `etapa-${a}`]), 'adelantamiento'],
     relaciones: [
@@ -118,7 +145,7 @@ function piezaDeEtapa(estado: EstadoDeCanal, etapa: Etapa): PiezaViva {
         : ocupante.tipo === 'burbuja'
           ? `La burbuja ${String(ocupante.numero)}`
           : `\`${ocupante.texto}\``,
-    explicacion: QUE_HACE[etapa],
+    explicacion: queHace(etapa, estado.configuracion),
     partes:
       ocupante === null
         ? []
@@ -140,7 +167,7 @@ function piezaEntreEtapas(estado: EstadoDeCanal, id: string): PiezaViva | null {
     nombre: cual.nombre,
     ingles: 'pipeline register',
     valor: guardadoPara(estado, cual.a),
-    explicacion: `Guarda durante todo el ciclo lo que ${SIGLA[cual.de]} terminó en el ciclo anterior, para que ${SIGLA[cual.a]} lo use mientras ${SIGLA[cual.de]} ya está con otra instrucción.`,
+    explicacion: `Guarda lo último que ${SIGLA[cual.de]} le ha pasado a ${SIGLA[cual.a]}. Así ${SIGLA[cual.a]} trabaja con ello mientras ${SIGLA[cual.de]} ya está con otra instrucción.`,
     partes: [],
     relaciones: [
       {
@@ -232,18 +259,15 @@ function piezaDeInstruccion(estado: EstadoDeCanal, id: number): PiezaViva | null
 
 function piezaDeFila(estado: EstadoDeCanal, { id, texto, pc, entro, etapas, salida }: Fila): PiezaViva {
   const ultimo = entro + etapas.length - 1;
+  const tirada = salida === 'anulada-por-salto' || salida === 'anulada-por-fallo';
   return {
     id: `inst-${String(id)}`,
     padre: 'salida',
     nombre: `Instrucción ${String(id)}, ${texto}`,
-    valor:
-      salida === 'anulada'
-        ? `Tirada en el ciclo ${String(ultimo + 1)}`
-        : `Terminada en el ciclo ${String(ultimo)}`,
-    explicacion:
-      salida === 'anulada'
-        ? `Entró en el ciclo ${String(entro)} detrás de un salto, no tocaba ejecutarla y no ha escrito nada.`
-        : `Está en la dirección ${hexadecimal(pc)}. Entró en el ciclo ${String(entro)} y ha pasado ${contar(estado.configuracion.segmentado ? etapas.length : 5, 'ciclo', 'ciclos')} dentro.`,
+    valor: tirada ? `Tirada en el ciclo ${String(ultimo + 1)}` : `Terminada en el ciclo ${String(ultimo)}`,
+    explicacion: tirada
+      ? `Entró en el ciclo ${String(entro)} detrás de ${salida === 'anulada-por-salto' ? 'un salto, no tocaba ejecutarla' : 'una instrucción que ha fallado'} y no ha escrito nada.`
+      : `Está en la dirección ${hexadecimal(pc)}. Entró en el ciclo ${String(entro)} y ha pasado ${contar(estado.configuracion.segmentado ? etapas.length : 5, 'ciclo', 'ciclos')} dentro.`,
     partes: [],
     relaciones: [],
   };
@@ -310,10 +334,10 @@ function piezaDeResultado(estado: EstadoDeCanal, instruccion: InstruccionEnVuelo
       efecto?.tipo === 'bifurcacion'
         ? 'La comparación ya está hecha. Si salta, lo que ha entrado detrás se tira.'
         : pendiente
-          ? 'La dirección ya está calculada. El dato llega cuando la carga pase por MEM.'
+          ? 'La dirección ya está calculada. El dato llega cuando la carga pasa por MEM.'
           : destino === null
             ? 'El valor existe, pero se escribe en `zero`, que siempre vale 0.'
-            : `El valor existe desde que se calculó, y se escribe en \`${rotuloDe(destino)}\` al llegar a WB.`,
+            : `El valor existe desde que se calculó, pero no se escribe en \`${rotuloDe(destino)}\` hasta que la instrucción pasa por WB.`,
     partes: [],
     relaciones:
       destino === null
@@ -387,7 +411,7 @@ function piezaDeRegistro(estado: EstadoDeCanal, id: string): PiezaViva | null {
   if (registro === undefined) return null;
   const nombre = rotuloDe(registro);
   const valor = estado[registro.banco][registro.numero] ?? 0;
-  const pendientes = (['id', 'ex', 'mem'] as const)
+  const pendientes = (['if', 'id', 'ex', 'mem'] as const)
     .map((etapa) => enLaEtapa(estado.etapas, etapa))
     .filter((instruccion) => instruccion !== null)
     .filter(({ indice }) => {
@@ -402,12 +426,12 @@ function piezaDeRegistro(estado: EstadoDeCanal, id: string): PiezaViva | null {
     explicacion:
       pendientes.length === 0
         ? `En hexadecimal, ${hexadecimal(valor)}. Ninguna instrucción de las que están dentro lo va a cambiar.`
-        : `En hexadecimal, ${hexadecimal(valor)}. Es un valor viejo: ${pendientes.length === 1 ? 'hay una instrucción' : `hay ${String(pendientes.length)} instrucciones`} dentro del cauce que lo ${pendientes.length === 1 ? 'va' : 'van'} a escribir.`,
+        : `En hexadecimal, ${hexadecimal(valor)}. ${pendientes.length === 1 ? 'Hay una instrucción dentro del cauce que lo escribirá si llega a WB.' : `Hay ${String(pendientes.length)} instrucciones dentro del cauce que lo escribirán si llegan a WB.`}`,
     partes: [],
     relaciones: pendientes.map((instruccion) => ({
       tipo: 'espera' as const,
       hacia: `inst-${String(instruccion.id)}`,
-      explicacion: `\`${instruccion.texto}\` lo escribirá al llegar a WB.`,
+      explicacion: `\`${instruccion.texto}\` lo escribirá si llega a WB.`,
     })),
   };
 }
@@ -458,9 +482,8 @@ function piezaDeCuentas({ ciclo, cuentas }: EstadoDeCanal): PiezaViva {
     valor:
       retiradas === 0
         ? `${contar(ciclo, 'ciclo', 'ciclos')}, ninguna instrucción terminada`
-        : `${contar(ciclo, 'ciclo', 'ciclos')} entre ${contar(retiradas, 'instrucción', 'instrucciones')}: ${(ciclo / retiradas).toLocaleString('es-ES', { maximumFractionDigits: 2 })} por instrucción`,
-    explicacion:
-      'En cada ciclo, por WB sale una instrucción o pasa un hueco. Los ciclos que faltan se explican con las burbujas.',
+        : `${contar(ciclo, 'ciclo', 'ciclos')} entre ${contar(retiradas, 'instrucción', 'instrucciones')}: ${conDosDecimales(ciclo / retiradas)} por instrucción`,
+    explicacion: `En cada ciclo, por WB sale una instrucción o pasa un hueco. Los ciclos que faltan se explican con las burbujas.${anuladas === 0 ? '' : ' Un valor que llegó por un atajo se cuenta aunque la instrucción se tirase después.'}`,
     cifras: [
       cifra('Instrucciones terminadas', retiradas),
       cifra('Ciclos hasta que llegó la primera a WB', arranque),
@@ -519,7 +542,8 @@ export function examinar(estado: EstadoDeCanal, id: string): PiezaViva | null {
         padre: null,
         nombre: 'Las instrucciones que ya han salido',
         valor: `${contar(estado.cuentas.retiradas, 'terminada', 'terminadas')} y ${contar(estado.cuentas.anuladas, 'tirada', 'tiradas')}`,
-        explicacion: 'Las que terminaron por WB y las que se tiraron porque iban detrás de un salto.',
+        explicacion:
+          'Las que terminaron por WB y las que se tiraron porque iban detrás de un salto o de un fallo.',
         partes: listaDeFuera(estado),
         relaciones: [],
       };

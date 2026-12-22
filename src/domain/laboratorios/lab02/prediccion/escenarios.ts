@@ -96,7 +96,7 @@ export const elArrayOrdenado: EscenaDePrediccion = {
       return parte < 0.25 ? 0 : parte < 0.75 ? 1 : 2;
     },
     explicacion: ([{ estado: desordenados }, { estado: ordenados }]) =>
-      `Se equivoca ${String(fallosDe(desordenados, 0))} de ${String(vecesDe(desordenados, 0))}: con números al azar, adivinar si el siguiente llega a 128 es tirar una moneda. Con la lista ordenada son ${String(fallosDe(ordenados, 0))}, porque el salto cambia de costumbre una sola vez. A ${String(CICLOS_POR_FALLO)} ciclos por fallo, el desorden cuesta ${contar((todos(desordenados) - todos(ordenados)) * CICLOS_POR_FALLO, 'ciclo', 'ciclos')} más.`,
+      `Se equivoca ${String(fallosDe(desordenados, 0))} de ${String(vecesDe(desordenados, 0))}. Con números al azar, adivinar si el siguiente llega a 128 es tirar una moneda. Con la lista ordenada son ${String(fallosDe(ordenados, 0))}, porque el salto cambia de costumbre una sola vez. A ${String(CICLOS_POR_FALLO)} ciclos por fallo, el desorden cuesta ${contar((todos(desordenados) - todos(ordenados)) * CICLOS_POR_FALLO, 'ciclo', 'ciclos')} más.`,
   },
   horizonte: 64,
   fotogramas: [16, 40, 64],
@@ -188,7 +188,7 @@ export const unoDependeDelOtro: EscenaDePrediccion = {
   id: 'uno-depende-del-otro',
   titulo: 'Uno depende del otro',
   invitacion:
-    'Por cada número, `bltz` pregunta si es negativo y `bgez` pregunta después lo contrario. Los números son al azar. Mira cuál de las dos preguntas deja de ser una sorpresa cuando el predictor recuerda lo que acaba de pasar.',
+    'Por cada número, `bltz` pregunta si es negativo y `bgez` pregunta después lo contrario. Los números son al azar. A un lado, el predictor mira cada salto por separado. Al otro, recuerda también los dos últimos resultados.',
   configuracion: deprisa(DOS_PREGUNTAS, con('dos-bits', { contadores: 32 })),
   comparar: {
     rotulos: ['Cada salto por su cuenta', 'Con los dos últimos resultados'],
@@ -208,7 +208,7 @@ export const unoDependeDelOtro: EscenaDePrediccion = {
       return mejora[0] === true ? (mejora[1] === true ? 0 : 1) : mejora[1] === true ? 2 : 3;
     },
     explicacion: ([{ estado: solo }, { estado: conHistoria }]) =>
-      `\`bgez\` pasa de ${fallos(fallosDe(solo, 1))} a ${String(fallosDe(conHistoria, 1))}. Cuando le toca, el último resultado de la historia es el de \`bltz\`, y con eso ya se sabe el suyo. \`bltz\` tiene ${fallos(fallosDe(conHistoria, 0))} de ${String(vecesDe(conHistoria, 0))}: es el primero en mirar el número y nada de lo anterior lo delata.`,
+      `\`bgez\` pasa de ${fallos(fallosDe(solo, 1))} a ${String(fallosDe(conHistoria, 1))}. Cuando le toca, el último resultado de la historia es el de \`bltz\`, y con eso ya se sabe el suyo. \`bltz\` tiene ${fallos(fallosDe(conHistoria, 0))} de ${String(vecesDe(conHistoria, 0))}, porque es el primero en mirar el número y nada de lo anterior lo delata.`,
   },
   horizonte: 60,
   fotogramas: [6, 30, 60],
@@ -227,7 +227,7 @@ function historiaDeLaSalida({ tira, resueltos, predictor }: EstadoDePrediccion):
 export const mirarMasAtras: EscenaDePrediccion = {
   id: 'mirar-mas-atras',
   titulo: 'Mirar más atrás',
-  invitacion: `Un bucle de ${String(VUELTAS)} vueltas. Con cuatro resultados de historia, todas las vueltas del medio parecen iguales y la salida llega siempre por sorpresa. TAGE tiene cuatro tablas y cada una mira más atrás que la anterior. Fíjate en cuál decide.`,
+  invitacion: `Un bucle de ${String(VUELTAS)} vueltas. TAGE tiene cuatro tablas y cada una mira más atrás que la anterior. Fíjate en cuál decide cuando toca salir. Al lado, un predictor que solo mira los cuatro últimos resultados.`,
   configuracion: deprisa(bucles(9, VUELTAS), con('tage')),
   comparar: {
     rotulos: ['TAGE', 'Solo 4 resultados'],
@@ -249,7 +249,7 @@ export const enganaAlPredictor: EscenaDePrediccion = {
   id: 'engana-al-predictor',
   titulo: 'Engaña al predictor',
   invitacion:
-    'Aquí el salto eres tú: di cada vez si se toma o no. Prueba primero a decidir sin mirar la apuesta, tan al azar como puedas, y cuenta cuántas te acierta. Después míralas y llévale la contraria.',
+    'Aquí el salto eres tú. Di cada vez si se toma o no. Prueba primero a decidir sin mirar la apuesta, tan al azar como puedas, y cuenta cuántas te acierta. Después míralas y llévale la contraria.',
   configuracion: poco({ tipo: 'lector' }, con('tage', { historias: [2, 4, 8, 16] })),
   comparar: {
     rotulos: ['TAGE', 'Dos bits'],
@@ -307,7 +307,7 @@ export const laPilaDeRetornos: EscenaDePrediccion = {
     segun: 'las-dos-historias',
     correcta: ([{ estado }]) => [1, 3, 9].indexOf(fallosDe(estado, EL_RET)),
     explicacion: ([{ estado: sinPila }, { estado: conPila }]) =>
-      `Falla ${String(fallosDe(sinPila, EL_RET))}. El último sitio al que volvió \`ret\` es justo el único al que no va a volver ahora. Con la pila son ${String(fallosDe(conPila, EL_RET))}: la vuelta que toca es siempre la de la última llamada, y esa está arriba.`,
+      `Falla ${String(fallosDe(sinPila, EL_RET))}. El último sitio al que volvió \`ret\` es justo el único al que no va a volver ahora. Con la pila son ${String(fallosDe(conPila, EL_RET))}, porque la vuelta que toca es siempre la de la última llamada, y esa está arriba.`,
   },
   horizonte: 33,
   fotogramas: [3, 6, 33],
@@ -348,7 +348,7 @@ export const masHondoQueLaPila: EscenaDePrediccion = {
   id: 'mas-hondo-que-la-pila',
   titulo: 'Más hondo que la pila',
   invitacion:
-    'La función de Fibonacci se llama a sí misma, y aquí llega a haber cinco llamadas esperando. A la izquierda la pila solo tiene dos sitios. Mira qué dirección se pierde cuando entra la tercera y quién la echa de menos después.',
+    'La función de Fibonacci se llama a sí misma, y aquí llega a haber cinco llamadas esperando. A la izquierda la pila solo tiene dos sitios. Mira qué pasa con ella cuando entra la tercera llamada.',
   configuracion: deprisa(FIBONACCI, con('dos-bits', { pila: 2 })),
   comparar: {
     rotulos: ['Pila de 2', 'Pila de 8'],

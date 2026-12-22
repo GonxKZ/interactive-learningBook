@@ -1,6 +1,7 @@
 /** Las piezas de la mesa `prediccion`: la tira, el programa, la apuesta y todo lo que recuerda el predictor. */
 import type { Cifra } from '../../../anatomia/anatomia.ts';
 import type { PiezaViva, RelacionViva } from '../../nucleo/motor.ts';
+import { escritor, numeroEscrito } from '../../../texto/numeros.ts';
 import { contar, hexadecimal } from '../comun/textos.ts';
 import { alEmpezar, contadorEn, dice, ultimos } from './predictores.ts';
 import { NOMBRE_DEL_PREDICTOR, historiaEnLetras, opinion } from './relato.ts';
@@ -60,8 +61,8 @@ const cuentasDe = (estado: EstadoDePrediccion): CuentaDeSitio =>
 export const fallosDe = (estado: EstadoDePrediccion): number => cuentasDe(estado).fallos;
 export const apostadosDe = (estado: EstadoDePrediccion): number => cuentasDe(estado).veces;
 
-const porCiento = (parte: number, total: number): string =>
-  `${((100 * parte) / total).toFixed(1).replace('.', ',').replace(',0', '')} %`;
+const conUnDecimal = escritor({ maximumFractionDigits: 1 });
+const porCiento = (parte: number, total: number): string => `${conUnDecimal((100 * parte) / total)} %`;
 
 function pasados({ resueltos, tira }: EstadoDePrediccion): readonly number[] {
   const hasta = Math.min(resueltos.length + 1, tira.length);
@@ -141,7 +142,7 @@ function examinarSitio(estado: EstadoDePrediccion, orden: number): PiezaViva | n
           : `${contar(fallos, 'fallo', 'fallos')} en ${contar(veces, 'vez', 'veces')}`,
     explicacion: juntar(
       queHace,
-      'El predictor reconoce los saltos por su dirección: es lo único que sabe de ellos cuando apuesta.',
+      'El predictor reconoce los saltos por su dirección, que es lo único que sabe de ellos cuando apuesta.',
     ),
     partes: [],
     relaciones: [],
@@ -256,7 +257,7 @@ function examinarContador(estado: EstadoDePrediccion, entrada: number): PiezaViv
         : 'Va de 0 a 3. Sube uno cuando el salto se toma y baja uno cuando no. Con 2 o 3 dice que sí.',
       unBit
         ? 'Una sola excepción basta para que cambie de opinión, y luego se equivoca otra vez al volver a lo normal.'
-        : 'Hacen falta dos sorpresas seguidas para cambiar lo que dice. Así la salida de un bucle no le hace olvidar las vueltas.',
+        : 'Cuando está en un extremo, hacen falta dos sorpresas seguidas para que cambie de opinión. Así la salida de un bucle no le hace olvidar las vueltas.',
     ),
     partes: [],
     relaciones:
@@ -388,7 +389,7 @@ function examinarGuardada({ recuerdos: { pila } }: EstadoDePrediccion, orden: nu
     explicacion: juntar(
       'La dirección de la instrucción que hay detrás de una llamada.',
       orden === pila.length - 1
-        ? 'Es la de arriba: la usará la próxima vuelta.'
+        ? 'Es la de arriba, y la usará la próxima vuelta.'
         : 'Espera a que vuelvan las funciones que se llamaron después.',
     ),
     partes: [],
@@ -424,7 +425,7 @@ function examinarCuentas(estado: EstadoDePrediccion): PiezaViva {
       ? []
       : [
           { nombre: 'Aciertos', valor: porCiento(veces - fallos, veces), categoria: 'ilustracion' },
-          { nombre: 'Ciclos perdidos', valor: String(perdidos), categoria: 'ilustracion' },
+          { nombre: 'Ciclos perdidos', valor: numeroEscrito(perdidos), categoria: 'ilustracion' },
         ];
   return {
     id: 'cuentas',
@@ -437,7 +438,7 @@ function examinarCuentas(estado: EstadoDePrediccion): PiezaViva {
         : `${contar(fallos, 'fallo', 'fallos')} en ${contar(veces, 'apuesta', 'apuestas')}`,
     explicacion: juntar(
       `Cuántas veces se ha equivocado el predictor. Cada fallo cuesta ${contar(estado.configuracion.ciclosPorFallo, 'ciclo', 'ciclos')}.`,
-      'Un salto de cada pocas instrucciones y un núcleo que hace varias por ciclo: unos pocos fallos de más ya se notan en el tiempo.',
+      'Hay un salto cada pocas instrucciones, y un núcleo hace varias por ciclo. Por eso unos pocos fallos de más ya se notan en el tiempo.',
     ),
     partes: [],
     relaciones: [],

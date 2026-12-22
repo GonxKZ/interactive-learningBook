@@ -250,7 +250,7 @@ class Ciclo {
   /** Cambia una instrucción que sobra por una burbuja; una etapa vacía o con burbuja se queda igual. */
   anular(ocupante: Ocupante | null, etapa: Etapa, salto: InstruccionEnVuelo): Ocupante | null {
     if (!esInstruccion(ocupante)) return ocupante;
-    this.despedir(ocupante.id, 'anulada');
+    this.despedir(ocupante.id, 'anulada-por-salto');
     this.cuentas = { ...this.cuentas, anuladas: this.cuentas.anuladas + 1 };
     return this.abrirBurbuja(
       etapa,
@@ -305,7 +305,7 @@ function detener(ciclo: Ciclo, instruccion: InstruccionEnVuelo, parada: Parada):
   for (const etapa of ['ex', 'id', 'if'] as const) {
     const posterior = enLaEtapa(antes.etapas, etapa);
     if (posterior === null) continue;
-    ciclo.despedir(posterior.id, 'anulada');
+    ciclo.despedir(posterior.id, 'anulada-por-fallo');
     ciclo.cuentas = { ...ciclo.cuentas, anuladas: ciclo.cuentas.anuladas + 1 };
   }
   ciclo.filas = ciclo.filas.map((fila) =>
@@ -370,13 +370,14 @@ function motivoDeEspera(
   { registro, productora }: Espera,
   causa: CausaDeBurbuja,
   enId: boolean,
+  calculando: boolean,
 ): string {
   const nombre = rotuloDe(registro);
   const { texto: otra } = productora;
   if (causa === 'carga-y-uso')
     return `\`${texto}\` necesita \`${nombre}\`, y \`${otra}\` todavía lo estaba trayendo de la memoria. Repite ID y por EX pasa un hueco.`;
   return enId
-    ? `\`${texto}\` compara en ID y necesita \`${nombre}\`, que \`${otra}\` todavía estaba calculando. Repite ID y por EX pasa un hueco.`
+    ? `\`${texto}\` compara en ID y necesita \`${nombre}\`, que \`${otra}\` ${calculando ? 'todavía estaba calculando' : 'aún no había escrito'}. Repite ID y por EX pasa un hueco.`
     : `Cuando \`${texto}\` leyó sus registros, \`${otra}\` aún no había escrito \`${nombre}\`. Repite ID y por EX pasa un hueco.`;
 }
 
@@ -415,12 +416,14 @@ function pasarAEx(
         escribiendo: saliente,
       });
   if (estaEsperando(busqueda)) {
-    const esperaCarga =
-      antes.configuracion.adelantamiento && esCarga(codigoDe(antes, busqueda.productora.indice));
+    const { productora } = busqueda;
+    const deUnaCarga = esCarga(codigoDe(antes, productora.indice));
+    const esperaCarga = antes.configuracion.adelantamiento && deUnaCarga;
+    const calculando = !deUnaCarga && enLaEtapa(antes.etapas, 'ex')?.id === productora.id;
     const causa = esperaCarga ? 'carga-y-uso' : 'datos';
-    const motivo = motivoDeEspera(enId.texto, busqueda, causa, decideEnId);
+    const motivo = motivoDeEspera(enId.texto, busqueda, causa, decideEnId, calculando);
     return {
-      ex: ciclo.abrirBurbuja('ex', causa, motivo, busqueda.productora.id, enId.id),
+      ex: ciclo.abrirBurbuja('ex', causa, motivo, productora.id, enId.id),
       espera: true,
     };
   }

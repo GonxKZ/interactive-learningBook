@@ -91,6 +91,22 @@ describe('lo que se cuenta de cada ciclo', () => {
     );
   });
 
+  it('un salto que compara en ID no dice que se está calculando lo que solo falta escribir', () => {
+    const sinAtajos = { resolucionDeSalto: 'id', adelantamiento: false } as const;
+    const suma = configurar(['li t0, 1', 'addi t1, t0, 1', 'beq t1, t0, fin', 'fin:', 'nop'], sinAtajos);
+    const espera = (como: string): string =>
+      `\`beq t1, t0, fin\` compara en ID y necesita \`t1\`, que \`addi t1, t0, 1\` ${como}. Repite ID y por EX pasa un hueco.`;
+    expect(relatoDel(suma, 7)).toContain(espera('todavía estaba calculando'));
+    expect(relatoDel(suma, 8)).toContain(espera('aún no había escrito'));
+    const carga = configurar(['lw t0, 0(s0)', 'bnez t0, fin', 'fin:', 'nop'], {
+      ...sinAtajos,
+      registros: [{ banco: 'x', numero: 8, valor: 0x2000 }],
+    });
+    expect(relatoDel(carga, 4)).toContain(
+      '`bnez t0, fin` compara en ID y necesita `t0`, que `lw t0, 0(s0)` aún no había escrito. Repite ID y por EX pasa un hueco.',
+    );
+  });
+
   it('primero cuenta el salto y luego lo que se tira por su culpa', () => {
     const relato = relatoDel(configurar(['beq zero, zero, fin', 'li t0, 1', 'fin:', 'li t2, 1']), 4);
     const salta = relato.findIndex((frase) => frase.includes('salta a'));

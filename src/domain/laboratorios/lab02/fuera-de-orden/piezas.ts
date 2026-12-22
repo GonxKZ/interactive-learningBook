@@ -1,6 +1,7 @@
 /** Las piezas de la mesa `fuera-de-orden`: qué es cada cosa, cuánto vale y de quién depende. */
 import type { Cifra } from '../../../anatomia/anatomia.ts';
 import type { PiezaViva, RelacionViva } from '../../nucleo/motor.ts';
+import { escritor } from '../../../texto/numeros.ts';
 import { conjuntosDe } from '../comun/cache.ts';
 import type { Registro } from '../comun/riscv/instrucciones.ts';
 import { palabraEn } from '../comun/riscv/memoria.ts';
@@ -724,7 +725,7 @@ function piezaDePalabra({ palabras, memoria }: EstadoDeNucleo, id: string): Piez
 // ---------------------------------------------------------------------------------------------------
 // Las cuentas y las que han salido
 
-const DOS_DECIMALES = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
+const conDosDecimales = escritor({ maximumFractionDigits: 2 });
 
 function piezaDeCuentas({ ciclo, cuentas, configuracion }: EstadoDeNucleo): PiezaViva {
   const { retiradas, tiradas, fallos, adelantos, reenvios, fallosDeCache, masEnVuelo } = cuentas;
@@ -741,7 +742,7 @@ function piezaDeCuentas({ ciclo, cuentas, configuracion }: EstadoDeNucleo): Piez
     valor:
       ciclo === 0
         ? 'Sin empezar'
-        : `${contar(retiradas, 'instrucción', 'instrucciones')} en ${contar(ciclo, 'ciclo', 'ciclos')}: ${DOS_DECIMALES.format(retiradas / ciclo)} por ciclo`,
+        : `${contar(retiradas, 'instrucción', 'instrucciones')} en ${contar(ciclo, 'ciclo', 'ciclos')}: ${conDosDecimales(retiradas / ciclo)} por ciclo`,
     explicacion: `Este núcleo puede renombrar hasta ${String(configuracion.busca ?? configuracion.anchura)} por ciclo. Lo que falta para llegar se ha perdido esperando.`,
     cifras: [
       cifra('Instrucciones retiradas', retiradas),

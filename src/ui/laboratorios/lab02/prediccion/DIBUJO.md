@@ -1,6 +1,6 @@
 # Cómo se dibuja `lab02/prediccion`
 
-Propuesta escrita. Se construye cuando esté decidida la dirección visual del libro (`docs/guias/direccion-visual.md`).
+Propuesta escrita para una lámina desplegable del libro. Todo es papel: una cinta que cruza la página, una rendija cortada en ella y, debajo, lo que recuerda el predictor.
 
 ## La idea
 
@@ -26,8 +26,8 @@ Al resolverse el salto, el aprendizaje recorre el mismo hilo al revés: la bola 
 - La cinta se arrastra: es la línea de tiempo. Se puede llevar hasta una rasgadura y ver quién apostó.
 - Un salto del programa (`sitio-0`) deja en la cinta solo sus muescas y apaga las de los demás. Así se ve que `bnez` va perfecto y que todo el desorden es de `blt`.
 - Un contador señala todas las veces que ha decidido y de qué salto eran. Cuando son de dos saltos distintos, se ve el choque.
-- El número de contadores, la historia y la pila son tiradores en el propio dibujo: se estira la tabla y se dobla en dos.
-- En `engana-al-predictor`, las muescas las hace quien lee, con dos teclas o dos zonas grandes de la pantalla. La apuesta empieza tapada con una tarjeta. Se puede levantar antes de decidir, y entonces es fácil ganar. Un marcador cuenta por separado los aciertos con la tarjeta puesta y levantada.
+- El número de contadores, la historia y la pila se cambian en el propio dibujo: se despliega la tabla y salen otros tantos contadores.
+- En `engana-al-predictor`, las muescas las hace quien lee, con dos teclas o tocando el borde de arriba o el de abajo de la cinta. La apuesta empieza tapada con una tarjeta. Se puede levantar antes de decidir, y entonces es fácil ganar. Un marcador cuenta por separado los aciertos con la tarjeta puesta y levantada.
 
 ## El movimiento
 
@@ -35,11 +35,11 @@ Un salto entero dura 700 ms: el hilo baja a la memoria (0 a 180), la apuesta apa
 
 ## Medidas
 
-**1.440 px** (contenedor de 1.280, alto 680). Cinta de 96 px de alto a todo lo ancho, con la rendija en el píxel 860 y muescas de 20 px: caben 43 a la izquierda. Debajo, el programa (260 px) y la memoria del predictor (980 px). Tabla de 16 contadores en dos filas de ocho, de 112 × 76. TAGE, cuatro columnas de 200. En una comparación A/B, las dos cintas van una sobre otra, alineadas por el número de salto, y comparten el programa: los fallos de una y de otra se comparan en vertical.
+**1.440 px**, el libro abierto. La cinta cruza las dos páginas por encima del lomo y la lámina se despliega hasta 1.280 × 680. Cinta de 96 px de alto a todo lo ancho, con la rendija en el píxel 860 y muescas de 20 px: caben 43 a la izquierda. Debajo, el programa (260 px) y la memoria del predictor (980 px). Tabla de 16 contadores en dos filas de ocho, de 112 × 76. TAGE, cuatro columnas de 200. En una comparación A/B, las dos cintas van una sobre otra, alineadas por el número de salto, y comparten el programa: los fallos de una y de otra se comparan en vertical.
 
-**768 px.** Muescas de 16 px y 32 a la vista. El programa, plegado a la instrucción actual.
+**768 px.** Una página cada vez. Muescas de 16 px y 32 a la vista. El programa, plegado a la instrucción actual.
 
-**320 px** (296 útiles). Cinta de 72 px con muescas de 16 px y la rendija en el píxel 232: caben 14. Debajo, solo el contador que decide y sus dos vecinos, de 92 × 64. La tabla entera se abre al tocarla, en cuatro columnas de 68. TAGE enseña las reglas apiladas, de 28 px, y abre la tabla que manda. Las dos zonas para decidir miden 140 × 64. Las cuentas van en una línea: «16 fallos de 32».
+**320 px** (296 útiles). Cinta de 72 px con muescas de 16 px y la rendija en el píxel 232: caben 14. Debajo, solo el contador que decide y sus dos vecinos, de 92 × 64. La tabla entera se abre al tocarla, en cuatro columnas de 68. TAGE enseña las reglas apiladas, de 28 px, y abre la tabla que manda. Los dos bordes que se tocan para decidir miden 296 × 48. Las cuentas van en una línea: «16 fallos de 32».
 
 ## Sin color, sin pantalla y sin JavaScript
 

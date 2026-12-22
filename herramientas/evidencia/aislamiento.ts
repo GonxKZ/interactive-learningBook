@@ -28,6 +28,7 @@ export const USUARIO_DENTRO = 'usuario';
 export const MAQUINA_DENTRO = 'estratos';
 const HERRAMIENTAS_DENTRO = `${CASA_DENTRO}/.herramientas`;
 const SUPERVISOR_DENTRO = '/run/estratos/supervisor.py';
+export const TALLER_DENTRO = '/run/estratos/taller';
 const SUPERVISOR = fileURLToPath(new URL('supervisor.py', import.meta.url));
 /** Lo que se guarda de cada canal. Lo que pase de aquí se descarta y el paso falla. */
 export const TOPE_DE_SALIDA = 1024 * 1024;
@@ -111,6 +112,8 @@ export interface Peticion {
   readonly segundos: number;
   readonly memoriaMiB: number;
   readonly gpu: boolean;
+  /** Otra carpeta, con lo que necesita quien observa el programa. Se ve en TALLER_DENTRO y se puede escribir. */
+  readonly taller?: string;
 }
 
 export interface Desenlace {
@@ -204,6 +207,7 @@ export function argumentos(entorno: Entorno, peticion: Peticion, unidad: string)
       '--bind',
       peticion.carpeta,
       CARPETA_DENTRO,
+      ...(peticion.taller === undefined ? [] : ['--bind', peticion.taller, TALLER_DENTRO]),
       '--chdir',
       CARPETA_DENTRO,
     ],

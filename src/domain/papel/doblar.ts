@@ -3,6 +3,7 @@
  *
  * El papel no se estira: cada paño entre dos pliegues se mueve entero. Un pliegue levanta todo lo que tiene a su
  * izquierda, con los pliegues que haya allí, así que se escriben desde el paño que se queda en la mesa hacia fuera.
+ * Las reglas para escribir una hoja están en su tipo, y `defectosDeHoja` dice cuál no se cumple.
  * La arista de un doblez no es viva: se reparte en unos cuantos quiebros muy juntos, y recoge la luz como el papel.
  */
 import { anchoDeLetra } from '../montaje/camara.ts';
@@ -45,15 +46,19 @@ interface Quiebro {
 }
 
 const QUIEBROS = 6;
+/** Lo que ocupa un doblez en el plano, en grosores del papel, si la hoja no dice otra cosa. */
+export const ANCHO_DE_DOBLEZ = 5;
 const RADIANES = Math.PI / 180;
 
 function quiebrosDe(hoja: Hoja, grosor: number): readonly Quiebro[] {
-  return (hoja.pliegues ?? []).flatMap(({ de, a, grados }) => {
+  return (hoja.pliegues ?? []).flatMap(({ de, a, grados, ancho: grosores = ANCHO_DE_DOBLEZ }) => {
     const [dx, dz] = [a[0] - de[0], a[1] - de[1]];
-    const largo = Math.hypot(dx, dz) || 1;
+    const largo = Math.hypot(dx, dz);
+    // Dos puntos iguales no dicen por dónde se dobla.
+    if (largo === 0) return [];
     const lado: Plano = [dz / largo, -dx / largo];
     const angulo = (grados * RADIANES) / QUIEBROS;
-    const ancho = grosor * 5;
+    const ancho = grosor * grosores;
     return Array.from({ length: QUIEBROS }, (_, i): Quiebro => {
       const d = ((i + 0.5) / QUIEBROS - 0.5) * ancho;
       return {

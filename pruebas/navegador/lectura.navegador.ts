@@ -21,11 +21,11 @@ test.describe.configure({ mode: 'serial' });
 let servidor: Servidor;
 test.beforeAll(async () => {
   test.setTimeout(180_000);
-  const { bien, registro } = await construir('lectura', {
+  const { bien, avisos } = await construir('lectura', {
     'v2/procesos.mdx': await readFile(new URL('pruebas/pagina/v2/procesos.mdx', RAIZ), 'utf8'),
     'v2/hilos.mdx': 'Un proceso puede tener varios hilos.',
   });
-  expect(bien, registro).toBe(true);
+  expect(bien, avisos).toBe(true);
   servidor = await servirCarpeta(fileURLToPath(new URL('.cache/construccion/lectura/dist/', RAIZ)));
 });
 test.afterAll(() => servidor.cerrar());

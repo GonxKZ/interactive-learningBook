@@ -648,7 +648,7 @@ function sobres({ micro }: Estado): readonly Solido[] {
   return MENSAJES.flatMap(({ id, texto, de: quien, a }, i): readonly Solido[] => {
     const suyo = ETAPAS_MICRO.indexOf(id);
     const quienLoManda = quien === 'disco' ? placaDelDisco('micro') : MICRO[quien];
-    const llega = sobre(MICRO[a], BUZON[id], 0.3);
+    const llega = sobre(MICRO[a], BUZON[id], a === 'archivos' ? -0.4 : 0.3);
     const buzon = sobre(MICRO.mensajes, -2.2 + i * 1.1, 0.25);
     const en: V3 =
       va < suyo
@@ -660,8 +660,10 @@ function sobres({ micro }: Estado): readonly Solido[] {
           : llega;
     // El hilo de cada mensaje va del que lo manda al núcleo y del núcleo al que lo recibe.
     const desde: V3 =
-      quien === 'disco' ? sobre(quienLoManda, 1, 2.2) : enElBorde(quienLoManda, BUZON[id] * 0.6);
-    const hasta = enElBorde(MICRO[a], BUZON[id]);
+      quien === 'disco'
+        ? sobre(quienLoManda, 1, 2.2)
+        : enElBorde(quienLoManda, BUZON[id] * (quien === 'programa' ? 1 : 0.6));
+    const hasta = enElBorde(MICRO[a], BUZON[id] * (a === 'programa' ? 0.6 : 1));
     return [
       caja(`sobre-${id}`, id, en, [texto.length > 1 ? 2.4 : 2.1, 0.3, 1.7], 'papel', {
         tono: 0.45,
@@ -679,7 +681,14 @@ function sobres({ micro }: Estado): readonly Solido[] {
         // Hasta que se manda está recogido en su pie. Los que ya han pasado se quedan finos.
         va < suyo
           ? hilo(`${id}-${tramo}`, id, [bajo(uno, 0.5), bajo(uno, 0.49)], 0, false)
-          : hilo(`${id}-${tramo}`, id, [uno, otro], 0.1, va === suyo, va === suyo ? {} : PASADO),
+          : hilo(
+              `${id}-${tramo}`,
+              id,
+              [uno, otro],
+              quien === 'disco' ? 2.1 : 1.2,
+              va === suyo,
+              va === suyo ? {} : PASADO,
+            ),
       ),
       // Un sello por cada mensaje que ha pasado por aquí.
       cilindro(
@@ -950,13 +959,7 @@ function exonucleo({ exo, averia }: Estado): readonly Solido[] {
       exo === 'disco' ? 'leyendo' : exo === 'leido' ? 'leido' : 'quieto',
       sobre(archivos, 0, -0.55, 1.5),
     ),
-    hilo(
-      'exo-pide',
-      'exo-archivos',
-      [sobre(archivos, -1.8, -1.6), sobre(comprobar, -2.8, 1.3)],
-      0.4,
-      va >= 2,
-    ),
+    hilo('exo-pide', 'exo-archivos', [sobre(archivos, -1.8, -1.6), sobre(comprobar, -2.8, 1.3)], 1, va >= 2),
     hilo(
       'exo-mira',
       'exo-comprobar',

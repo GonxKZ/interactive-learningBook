@@ -1,7 +1,7 @@
 /** `ins-frecuencia-y-potencia`: cuánto trabajo se puede hacer sin pasarse de un límite de calor. */
 import { registrar } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Final, Mesa } from '#dominio/laboratorios/nucleo/motor.ts';
-import { trabajoPorSegundo } from './modelo.ts';
+import { consumo, trabajoPorSegundo } from './modelo.ts';
 import { motor } from './motor.ts';
 import type { Accion, Configuracion, Estado, Suceso } from './motor.ts';
 
@@ -13,6 +13,12 @@ const ghz = ({ estado }: Final<Estado>): string => enDecimal(estado.frecuencia /
 const trabajo = ({ estado }: Final<Estado>): string => enDecimal(trabajoPorSegundo(estado) / 1000);
 const ganancia = (uno: Final<Estado>, dos: Final<Estado>): number =>
   trabajoPorSegundo(dos.estado) / trabajoPorSegundo(uno.estado) - 1;
+
+/** Qué parte del calor es corriente que se escapa, en tantos por ciento. */
+function parteDeLaFuga({ estado }: Final<Estado>): number {
+  const { fuga, total } = consumo(estado);
+  return Math.round((fuga / total) * 100);
+}
 
 function tramoDe(cuanto: number): number {
   if (cuanto <= 0) return 0;
@@ -41,7 +47,7 @@ export const mesaDeFrecuenciaYPotencia: Mesa<Configuracion, Estado, Accion, Suce
   escenarios: [
     {
       id: 'el-mismo-calor',
-      titulo: 'El mismo calor con un núcleo y con dos',
+      titulo: 'Un núcleo o dos, con el mismo límite de calor',
       invitacion:
         'Sube la frecuencia hasta que no quepa más calor. Luego prueba con otro número de núcleos y mira cuánto trabajo sale.',
       configuracion: { nucleos: 1, frecuencia: EMPIEZA, limite: LIMITE },
@@ -85,7 +91,7 @@ export const mesaDeFrecuenciaYPotencia: Mesa<Configuracion, Estado, Accion, Suce
           return cuanto > 0 ? 0 : 1;
         },
         explicacion: ([pocos, muchos]) =>
-          `Los 4 van a ${ghz(pocos)} GHz y terminan ${trabajo(pocos)} miles de millones de instrucciones por segundo. Los 16 tienen que bajar a ${ghz(muchos)} GHz y se quedan en ${trabajo(muchos)}. A esas frecuencias la tensión ya está en su mínimo, así que ir más despacio ahorra poco, y cada núcleo sigue pagando lo que se le escapa.`,
+          `Los 4 van a ${ghz(pocos)} GHz y terminan ${trabajo(pocos)} miles de millones de instrucciones por segundo. Los 16 tienen que bajar a ${ghz(muchos)} GHz y se quedan en ${trabajo(muchos)}. Ya tienen la tensión en su mínimo, así que por despacio que vayan cada instrucción les cuesta la misma energía. Y el ${String(parteDeLaFuga(muchos))} % de su calor es corriente que se escapa, que se paga por cada núcleo, trabaje mucho o poco.`,
       },
       fotogramas: [0, 1],
     },

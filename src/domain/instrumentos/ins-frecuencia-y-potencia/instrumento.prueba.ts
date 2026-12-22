@@ -100,6 +100,7 @@ describe('el mismo calor', () => {
     expect(prediccion?.opciones[respuesta.opcion]).toBe('Los 4');
     expect(respuesta.explicacion).toContain('8,8');
     expect(respuesta.explicacion).toContain('6,4');
+    expect(respuesta.explicacion).toContain('el 52 % de su calor es corriente que se escapa');
   });
 });
 

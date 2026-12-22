@@ -46,6 +46,9 @@ import * as sombreadores from './sombreadores.ts';
 
 const LADO_DE_SOMBRA = 2048;
 const MUESTRAS = 64;
+const POCAS_MUESTRAS = 8;
+/** Milisegundos que se pasa como mucho sumando muestras. Con una tarjeta normal, las 64 caben de sobra. */
+const LO_QUE_SE_AFINA = 2500;
 /** Píxeles del lienzo por píxel de la página con los que se empieza a mover algo. */
 const NITIDEZ = 2;
 const CERCA = 0.02;
@@ -816,6 +819,7 @@ export class Motor {
   private ambiente: Ambiente;
   private escena: Escena | null = null;
   private muestra = 0;
+  private quietoDesde = 0;
   private pendiente = 0;
   private antes = 0;
   private visible = true;
@@ -999,7 +1003,10 @@ export class Motor {
     const seMueve = escena.avanzar(Math.min(intervalo, 0.05));
     if (seMueve) this.muestra = 0;
     const primera = this.muestra === 0;
+    if (primera) this.quietoDesde = ahora;
     this.dibujar(escena, !seMueve);
+    // Un equipo lento no se queda un minuto afinando: con unas pocas muestras el dibujo ya está limpio.
+    if (this.muestra >= POCAS_MUESTRAS && ahora - this.quietoDesde > LO_QUE_SE_AFINA) this.muestra = MUESTRAS;
     if (seMueve || primera) escena.alPintar?.();
     if (seMueve) this.medir(intervalo * 1000);
     if (seMueve || this.muestra < MUESTRAS) this.agendar();

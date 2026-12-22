@@ -1,0 +1,37 @@
+{
+  "id": "pedir-y-devolver-memoria/crecer",
+  "huella": "7e63d85828b3d5d5681d14deb140ee9bb379277e19de2fbed5bc0af014003273",
+  "huellas": {
+    "manifiesto": "b853053a0ba045fc08da2c456850e378474d260245d215c83f410b693336bb42",
+    "archivos": [
+      {
+        "nombre": "crecer.c",
+        "huella": "710b987f3d2f2bba3f5bb11e7ffd68331fef522b259bb37fb7526bb7a78e697e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:53:18.311Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "diez",
+      "orden": "gcc -std=c23 -Wall -Wextra crecer.c -o crecer && seq 10 | sed 's/$/ 1/' | ./crecer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10 particulas, sitio para 16\n",
+      "errores": ""
+    },
+    {
+      "id": "mil",
+      "orden": "seq 1000 | sed 's/$/ 1/' | ./crecer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1000 particulas, sitio para 1024\n",
+      "errores": ""
+    }
+  ]
+}

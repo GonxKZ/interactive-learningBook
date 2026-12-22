@@ -1,0 +1,38 @@
+{
+  "id": "enteros/bucle",
+  "huella": "c71aa7f742136ec4764965b2b827ca9034943f85ae014d34eb049ad0ef1d97a5",
+  "huellas": {
+    "manifiesto": "99aae1817d59e2fa02b09a0005225694681474a20357396498aa3168db6a06a7",
+    "archivos": [
+      {
+        "nombre": "vueltas.c",
+        "huella": "1d38a65615eb73c1b2502a104a37cceac2d07a6c1d61315500fe4b89593bd76b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:55:12.976Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "suponer",
+      "orden": "gcc -std=c23 -O2 -fcf-protection=none -c vueltas.c && objdump -d -M intel --no-show-raw-insn vueltas.o | tail -n +7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <vueltas>:\n   0:\tmovsxd rax,edi\n   3:\txor    edx,edx\n   5:\tadd    rax,0x1\n   9:\ttest   edi,edi\n   b:\tcmovs  rax,rdx\n   f:\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "fwrapv",
+      "orden": "gcc -std=c23 -O2 -fwrapv -fcf-protection=none -c vueltas.c && objdump -d -M intel --no-show-raw-insn vueltas.o | tail -n +7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <vueltas>:\n   0:\ttest   edi,edi\n   2:\tjs     30 <vueltas+0x30>\n   4:\tmov    eax,0x1\n   9:\tcmp    edi,0x1\n   c:\tjl     38 <vueltas+0x38>\n   e:\ttest   dil,0x1\n  12:\tje     20 <vueltas+0x20>\n  14:\tmov    eax,0x2\n  19:\tcmp    edi,0x2\n  1c:\tjl     39 <vueltas+0x39>\n  1e:\txchg   ax,ax\n  20:\tadd    rax,0x2\n  24:\tcmp    edi,eax\n  26:\tjge    20 <vueltas+0x20>\n  28:\tret\n  29:\tnop    DWORD PTR [rax+0x0]\n  30:\txor    eax,eax\n  32:\tret\n  33:\tnop    DWORD PTR [rax+rax*1+0x0]\n  38:\tret\n  39:\tret\n",
+      "errores": ""
+    }
+  ]
+}

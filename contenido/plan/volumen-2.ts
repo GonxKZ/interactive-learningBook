@@ -3278,7 +3278,11 @@ const erroresDeMemoria = planificar({
   laboratorios: ['lab04'],
   laminas: ['lam-mapa-de-errores-de-memoria', 'lam-la-misma-direccion-otro-objeto'],
   instrumentos: ['ins-errores-paso-a-paso'],
-  rayosx: ['rx-uso-tras-liberar-lee-otro-dueno', 'rx-desbordamiento-con-mensaje-enganoso'],
+  rayosx: [
+    'rx-uso-tras-liberar-lee-otro-dueno',
+    'rx-desbordamiento-con-mensaje-enganoso',
+    'rx-luz-sin-valor',
+  ],
   terminos: [
     'error-espacial',
     'error-temporal',

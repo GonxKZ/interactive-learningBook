@@ -1,0 +1,37 @@
+{
+  "id": "rx-llamada-indirecta-impredecible",
+  "titulo": "Dónde está escrito el destino de cada llamada",
+  "archivo": "suma.c",
+  "capas": [
+    { "id": "arbol", "genera": "arbol-clang", "opciones": "-std=c23" },
+    { "id": "ir-o2", "genera": "llvm-ir", "compilador": "clang", "opciones": "-std=c23 -O2" },
+    { "id": "x86-o2", "genera": "ensamblador", "compilador": "clang", "opciones": "-std=c23 -O2" },
+    { "id": "bytes-o2", "genera": "codigo-maquina", "compilador": "clang", "opciones": "-std=c23 -O2" }
+  ],
+  "notas": [
+    {
+      "capa": "x86-o2",
+      "de": "total += area_circulo(v[i]);",
+      "contiene": "call",
+      "texto": "La instrucción lleva dentro a qué distancia está `area_circulo`. El procesador sabe adónde va en cuanto la descifra."
+    },
+    {
+      "capa": "x86-o2",
+      "de": "total += v[i]->ops->area(v[i]);",
+      "contiene": "call",
+      "texto": "La instrucción solo dice dónde leer el destino: en la tabla que señala `rax`, ocho bytes más allá del principio. Hasta que llega esa lectura, el procesador no sabe adónde va, y mientras tanto apuesta."
+    },
+    {
+      "capa": "ir-o2",
+      "de": "total += v[i]->ops->area(v[i]);",
+      "contiene": "load ptr",
+      "texto": "Las lecturas de más, que la llamada directa no hace: una saca de la figura la dirección de su tabla y otra saca de la tabla la dirección de la función."
+    },
+    {
+      "capa": "bytes-o2",
+      "de": "total += v[i]->ops->area(v[i]);",
+      "contiene": "ff 50 08",
+      "texto": "Tres bytes. El 08 es la casilla de `area` dentro de la tabla. De la función a la que se va no hay rastro."
+    }
+  ]
+}

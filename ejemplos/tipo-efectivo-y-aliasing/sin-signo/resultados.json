@@ -1,0 +1,46 @@
+{
+  "id": "tipo-efectivo-y-aliasing/sin-signo",
+  "huella": "df5d6ed19b22fc139722f27c44930970555728e2fd058b552bfeea261c0b84fc",
+  "huellas": {
+    "manifiesto": "d7616e43c15544c84ec43f1d48a37dcc083911b8c4a367a89b34de902e738f3b",
+    "archivos": [
+      {
+        "nombre": "suma.c",
+        "huella": "512b4ea13627156fd57d83edab7368299f8bab096d86639aa4b555660346a6c9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:59:55.766Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc-o0",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 suma.c -o suma && ./suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc-o2",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 suma.c -o suma && ./suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0\n",
+      "errores": "In function ‘quitar_signo’,\n    inlined from ‘suma_sin_signo’ at suma.c:11:9,\n    inlined from ‘main’ at suma.c:19:20:\nsuma.c:5:13: warning: ‘v’ is used uninitialized [-Wuninitialized]\n    5 |     *bits = *bits & 0x7fffffff;\n      |             ^~~~~\nsuma.c: In function ‘main’:\nsuma.c:18:11: note: ‘v’ declared here\n   18 |     float v[4] = {-1.0f, 2.0f, -3.0f, 4.0f};\n      |           ^\n"
+    },
+    {
+      "id": "clang-o2",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 suma.c -o suma && ./suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10\n",
+      "errores": ""
+    }
+  ]
+}

@@ -108,14 +108,14 @@ describe('prefiere-las-limpias', () => {
 });
 
 describe('contra-el-que-sabe-el-futuro', () => {
-  it('al llegar la 3, la óptima echa la 2 y FIFO la 0, que se pide a continuación', () => {
+  it('al llegar la 4, la óptima echa la 2, que no vuelve, y FIFO la 1, que se pide a continuación', () => {
     const [optima, fifo] = lasDos('contra-el-que-sabe-el-futuro');
-    expect(historia(optima)).toBe('0! 1! 2! 0. 1. 3!-2 0. 3. 1. 2!-3 1.');
-    expect(historia(fifo)).toBe('0! 1! 2! 0. 1. 3!-0 0!-1 3. 1!-2 2!-3 1.');
+    expect(historia(optima)).toBe('1! 2! 3! 1. 4!-2 1. 3. 5!-1 3. 4.');
+    expect(historia(fifo)).toBe('1! 2! 3! 1. 4!-1 1!-2 3. 5!-3 3!-4 4!-1');
     const { opcion, explicacion } = respuesta('contra-el-que-sabe-el-futuro');
     expect(opcion).toBe('La 2');
     expect(explicacion).toContain('5 fallos');
-    expect(explicacion).toContain('7');
+    expect(explicacion).toContain('8');
   });
 });
 

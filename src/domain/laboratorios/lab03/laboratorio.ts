@@ -6,6 +6,7 @@ const portada: Laboratorio = {
   resumen:
     'Qué hace el procesador con cada dirección, qué hace el sistema operativo cuando detrás no hay nada y a quién echa cuando no cabe todo.',
   mesas: ['traduccion', 'reemplazo'],
+  previstas: ['fallos'],
 };
 
 export default portada;

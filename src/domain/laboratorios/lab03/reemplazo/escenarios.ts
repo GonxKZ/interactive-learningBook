@@ -6,7 +6,8 @@
  * `escenarios.prueba.ts` contra lo que hace el motor.
  */
 import type { Escenario } from '#dominio/laboratorios/nucleo/motor.ts';
-import { enCifras, duracion } from '../comun/numeros.ts';
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
+import { duracion } from '../comun/numeros.ts';
 import type {
   AccionDeReemplazo,
   Atendida,
@@ -44,7 +45,7 @@ const primeraQueSale = ({ atendidas }: EstadoDeReemplazo): number =>
 
 function veces(cuantas: number): string {
   if (cuantas === 0) return 'ninguna';
-  return cuantas === 1 ? 'una vez' : `${enCifras(cuantas)} veces`;
+  return cuantas === 1 ? 'una vez' : `${numeroEscrito(cuantas)} veces`;
 }
 
 const DE_BELADY = {
@@ -71,7 +72,7 @@ const masSitioYPeor: EscenarioDeReemplazo = {
     segun: 'las-dos-historias',
     correcta: ([tres, cuatro]) => segunCual(tres.estado.cuentas.fallos, cuatro.estado.cuentas.fallos, 0, 1),
     explicacion: ([tres, cuatro]) =>
-      `Con tres marcos hay ${enCifras(tres.estado.cuentas.fallos)} fallos y con cuatro, ${enCifras(cuatro.estado.cuentas.fallos)}. Con cuatro caben más páginas, pero FIFO solo mira quién entró antes: al llegar la 5 echa la 1, que se pide justo después, y a partir de ahí echa cada página un momento antes de que haga falta. Con LRU esto no puede pasar, porque lo que guarda con cuatro marcos incluye siempre lo que guardaría con tres.`,
+      `Con tres marcos hay ${numeroEscrito(tres.estado.cuentas.fallos)} fallos y con cuatro, ${numeroEscrito(cuatro.estado.cuentas.fallos)}. Con cuatro caben más páginas, pero FIFO solo mira quién entró antes: al llegar la 5 echa la 1, que se pide justo después, y a partir de ahí echa cada página un momento antes de que haga falta. Con LRU esto no puede pasar, porque lo que guarda con cuatro marcos incluye siempre lo que guardaría con tres.`,
   },
 };
 
@@ -151,9 +152,10 @@ const prefiereLasLimpias: EscenarioDeReemplazo = {
   },
 };
 
-const DE_OSTEP = {
+/** La 2 no se vuelve a pedir: es la única que se puede echar sin tener que traerla otra vez. */
+const UNA_NO_VUELVE = {
   marcos: 3,
-  peticiones: pedir('0,1,2,0,1,3,0,3,1,2,1'),
+  peticiones: pedir('1,2,3,1,4,1,3,5,3,4'),
   detalle: 'peticiones',
 } as const satisfies Partial<OpcionesDeReemplazo>;
 
@@ -161,22 +163,22 @@ const contraElQueSabeElFuturo: EscenarioDeReemplazo = {
   id: 'contra-el-que-sabe-el-futuro',
   titulo: 'Contra quien conoce el futuro',
   invitacion:
-    'La lista de peticiones está entera a la vista, así que puedes decidir como lo haría alguien que conoce el futuro. Piensa qué página echarías al llegar la 3 y luego mira qué hacen la óptima y FIFO.',
-  configuracion: configurar({ ...DE_OSTEP, politica: 'optima' }),
-  preparacion: enteras(5),
+    'La lista de peticiones está entera a la vista, así que puedes decidir como lo haría alguien que conoce el futuro. Piensa qué página echarías al llegar la 4 y luego mira qué hacen la óptima y FIFO.',
+  configuracion: configurar({ ...UNA_NO_VUELVE, politica: 'optima' }),
+  preparacion: enteras(4),
   comparar: {
     rotulos: ['La óptima', 'FIFO'],
-    configuracion: configurar({ ...DE_OSTEP, politica: 'fifo' }),
+    configuracion: configurar({ ...UNA_NO_VUELVE, politica: 'fifo' }),
   },
   horizonte: 6,
   fotogramas: [0, 1, 6],
   prediccion: {
-    pregunta: '¿Qué página conviene echar cuando llega la 3?',
-    opciones: ['La 0', 'La 1', 'La 2'],
+    pregunta: '¿Qué página conviene echar cuando llega la 4?',
+    opciones: ['La 1', 'La 2', 'La 3'],
     segun: 'las-dos-historias',
-    correcta: ([optima]) => primeraQueSale(optima.estado),
+    correcta: ([optima]) => primeraQueSale(optima.estado) - 1,
     explicacion: ([optima, fifo]) =>
-      `La ${primeraQueSale(optima.estado)}, porque es la que más tarda en volver a pedirse. FIFO echa la ${primeraQueSale(fifo.estado)} por llevar más tiempo dentro, y es justo la siguiente que se pide. Al terminar, la óptima ha tenido ${enCifras(optima.estado.cuentas.fallos)} fallos y FIFO, ${enCifras(fifo.estado.cuentas.fallos)}. Ningún sistema real conoce el futuro: la óptima sirve para saber cuánto se podría mejorar como mucho.`,
+      `La ${primeraQueSale(optima.estado)}, porque nadie la vuelve a pedir. FIFO echa la ${primeraQueSale(fifo.estado)} por llevar más tiempo dentro, y es justo la siguiente que se pide. Al terminar, la óptima ha tenido ${numeroEscrito(optima.estado.cuentas.fallos)} fallos y FIFO, ${numeroEscrito(fifo.estado.cuentas.fallos)}. Ningún sistema real conoce el futuro: la óptima sirve para saber cuánto se podría mejorar como mucho.`,
   },
 };
 
@@ -243,7 +245,7 @@ const faltaUnSoloMarco: EscenarioDeReemplazo = {
       return fallos > 2 ? 2 : fallos - 1;
     },
     explicacion: ([cuatro, cinco]) =>
-      `Fallan ${enCifras(fallosEntre(cuatro.estado, 5, 10))} de 5. LRU echa la página que lleva más tiempo sin usarse, y en un bucle esa es siempre la próxima que se va a pedir. Con cuatro marcos el programa espera ${duracion(cuatro.estado.cuentas.ns)}; con cinco no toca el disco y termina en ${duracion(cinco.estado.cuentas.ns)}. Por eso un programa que iba bien se vuelve lentísimo de golpe, y no poco a poco, al crecer un poco sus datos.`,
+      `Fallan ${numeroEscrito(fallosEntre(cuatro.estado, 5, 10))} de 5. LRU echa la página que lleva más tiempo sin usarse, y en un bucle esa es siempre la próxima que se va a pedir. Con cuatro marcos el programa espera ${duracion(cuatro.estado.cuentas.ns)}; con cinco no toca el disco y termina en ${duracion(cinco.estado.cuentas.ns)}. Por eso un programa que iba bien se vuelve lentísimo de golpe, y no poco a poco, al crecer un poco sus datos.`,
   },
 };
 
@@ -276,7 +278,7 @@ const conjuntoDeTrabajo: EscenarioDeReemplazo = {
     segun: 'las-dos-historias',
     correcta: ([tres, dos]) => segunCual(fallosEntre(tres.estado, 0, 9), fallosEntre(dos.estado, 0, 9), 0, 1),
     explicacion: ([tres, dos]) =>
-      `Con la ventana de 3 hay ${enCifras(fallosEntre(tres.estado, 0, 9))} fallos y con la de 2, ${enCifras(fallosEntre(dos.estado, 0, 9))}. El programa usa tres páginas a la vez, y una ventana de 2 suelta cada una justo antes de que se vuelva a pedir, aunque haya marcos vacíos. Denning llama a esas páginas el conjunto de trabajo. Cuando el programa pasa a la 4 y la 5, las viejas salen solas y sus marcos quedan libres para otros procesos.`,
+      `Con la ventana de 3 hay ${numeroEscrito(fallosEntre(tres.estado, 0, 9))} fallos y con la de 2, ${numeroEscrito(fallosEntre(dos.estado, 0, 9))}. El programa usa tres páginas a la vez, y una ventana de 2 suelta cada una justo antes de que se vuelva a pedir, aunque haya marcos vacíos. Denning llama a esas páginas el conjunto de trabajo. Cuando el programa pasa a la 4 y la 5, las viejas salen solas y sus marcos quedan libres para otros procesos.`,
   },
 };
 
@@ -313,7 +315,7 @@ const todoElDiaMoviendoPaginas: EscenarioDeReemplazo = {
     segun: 'las-dos-historias',
     correcta: ([cuatro, tres]) => segunCual(cuatro.estado.cuentas.ns, tres.estado.cuentas.ns, 1, 0),
     explicacion: ([cuatro, tres]) =>
-      `Los cuatro a la vez necesitan ${duracion(cuatro.estado.cuentas.ns)} y fallan en ${enCifras(cuatro.estado.cuentas.fallos)} de ${enCifras(cuatro.estado.atendidas.length)} peticiones. Haciendo esperar al cuarto bastan ${duracion(tres.estado.cuentas.ns)}, con ${enCifras(tres.estado.cuentas.fallos)} fallos. Entre todos usan dieciséis páginas y solo hay doce marcos: cuando a un proceso le vuelve a tocar, los demás ya le han echado las suyas. A esto se le llama hiperpaginación, y se arregla con menos procesos a la vez o con más memoria.`,
+      `Los cuatro a la vez necesitan ${duracion(cuatro.estado.cuentas.ns)} y fallan en ${numeroEscrito(cuatro.estado.cuentas.fallos)} de ${numeroEscrito(cuatro.estado.atendidas.length)} peticiones. Haciendo esperar al cuarto bastan ${duracion(tres.estado.cuentas.ns)}, con ${numeroEscrito(tres.estado.cuentas.fallos)} fallos. Entre todos usan dieciséis páginas y solo hay doce marcos: cuando a un proceso le vuelve a tocar, los demás ya le han echado las suyas. A esto se le llama hiperpaginación, y se arregla con menos procesos a la vez o con más memoria.`,
   },
 };
 

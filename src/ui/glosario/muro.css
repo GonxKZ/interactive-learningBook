@@ -1,0 +1,155 @@
+/*
+ * El muro de la portadilla del glosario. Se mide en partes de su ancho: `--u` es una de las 340 en que se divide
+ * la hoja, así que las piedras y sus letras crecen juntas.
+ */
+@layer componentes {
+  .glo-muro {
+    container: muro / size;
+    display: block;
+    position: relative;
+    flex: 1 1 0;
+    min-block-size: 0;
+    margin-block-start: var(--renglon);
+  }
+  .glo-muro__letrero,
+  .glo-muro__obra {
+    --u: calc(100cqi / 340);
+
+    position: absolute;
+    inset-inline: 0;
+  }
+  .glo-muro__obra {
+    inset-block-end: 0;
+    block-size: calc(276 * var(--u));
+    pointer-events: none;
+  }
+  .glo-muro__letrero {
+    --filas: 6;
+
+    inset-block-end: calc((44 * var(--filas) + 18) * var(--u));
+    margin: 0;
+    font: italic calc(14 * var(--u)) / 1.35 var(--letra-prosa);
+    text-wrap: pretty;
+  }
+  .glo-muro__suelo {
+    position: absolute;
+    inset-block-end: 0;
+    inline-size: 100%;
+    block-size: calc(12 * var(--u));
+    overflow: visible;
+  }
+  .glo-piedra {
+    position: absolute;
+    inset: auto auto calc((44 * var(--fila) + 12) * var(--u)) calc(var(--x) * var(--u));
+    inline-size: calc(var(--ancho) * var(--u));
+    block-size: calc(44 * var(--u));
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .glo-piedra__cara,
+  .glo-piedra__hueco {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
+  .glo-piedra svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+  .glo-piedra__nombre {
+    position: relative;
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    padding: 0 calc(7 * var(--u)) calc(4 * var(--u));
+    font: 400 calc(var(--letra) * var(--u)) / 1.1 var(--letra-prosa);
+    text-wrap: balance;
+    hyphens: none;
+  }
+  .glo-piedra__hueco {
+    inset: calc(2 * var(--u));
+    border: var(--trazo-firme) dashed var(--linea-firme);
+    border-radius: calc(3 * var(--u));
+    font: italic calc(12 * var(--u)) / 1 var(--letra-prosa);
+    visibility: hidden;
+  }
+  .glo-piedra[aria-pressed='true'] .glo-piedra__hueco {
+    visibility: visible;
+  }
+
+  /* Las filas que caben, contando el letrero y el suelo. El alto manda, y las de arriba son las que se van. */
+  @container muro (aspect-ratio > 340 / 326) {
+    .glo-piedra[data-fila='5'] {
+      display: none;
+    }
+    .glo-muro__letrero {
+      --filas: 5;
+    }
+  }
+  @container muro (aspect-ratio > 340 / 282) {
+    .glo-piedra[data-fila='4'] {
+      display: none;
+    }
+    .glo-muro__letrero {
+      --filas: 4;
+    }
+  }
+  @container muro (aspect-ratio > 340 / 238) {
+    .glo-piedra[data-fila='3'] {
+      display: none;
+    }
+    .glo-muro__letrero {
+      --filas: 3;
+    }
+  }
+  @container muro (aspect-ratio > 340 / 194) {
+    .glo-muro__letrero,
+    .glo-muro__obra {
+      display: none;
+    }
+  }
+
+  /* — Tinta y papel ———————————————————————————————————————————————————————— */
+  .glo-muro__letrero {
+    color: var(--tinta-secundaria);
+  }
+  .glo-piedra {
+    color: var(--acento);
+  }
+  .glo-piedra__contorno {
+    fill: var(--papel-elevado);
+    stroke: currentcolor;
+    stroke-width: 1.1px;
+    vector-effect: non-scaling-stroke;
+  }
+  .glo-piedra:hover .glo-piedra__contorno {
+    fill: color-mix(in oklab, var(--papel-elevado), currentcolor 9%);
+  }
+  .glo-piedra__rayas,
+  .glo-muro__suelo path {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 0.8px;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .glo-piedra__rayas {
+    opacity: 0.75;
+  }
+  .glo-muro__suelo {
+    color: var(--tinta-secundaria);
+  }
+  .glo-piedra__hueco {
+    color: var(--tinta-secundaria);
+  }
+  .glo-piedra:focus-visible {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: 1px;
+  }
+}

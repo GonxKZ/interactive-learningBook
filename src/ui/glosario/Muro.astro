@@ -1,0 +1,79 @@
+---
+/**
+ * El grabado de la portadilla: un muro hecho con unas cuantas palabras del libro. Se quita una piedra y se
+ * vienen abajo las que descansan en ella. Se ven las filas que caben en la hoja; si no caben tres, no sale.
+ */
+import type { PlanDeVolumen } from '#dominio/curriculo/capitulo.ts';
+import { levantarMuro } from '#dominio/ontologia/muro.ts';
+import type { Red } from '#dominio/ontologia/red.ts';
+import './muro.css';
+import { alQuitar, letraDe, medirNombre } from './letrero.ts';
+import { tallar } from './piedra.ts';
+
+interface Props {
+  red: Red;
+  plan: readonly PlanDeVolumen[];
+}
+const { red, plan } = Astro.props;
+/** Todo el dibujo se mide en una hoja de 340 de ancho, y crece con ella. */
+const ANCHO = 340;
+const ALTO = 44;
+const muro = levantarMuro(red, {
+  ancho: (id) => medirNombre(red.nombre(id)),
+  total: ANCHO,
+  filas: 6,
+  cimientos: 3,
+});
+const volumenes = new Map(
+  plan.flatMap(({ numero, capitulos }) =>
+    capitulos.flatMap(({ terminos }) => terminos.map((id) => [id, numero])),
+  ),
+);
+const suelo = tallar(ANCHO, 12, 7).rayas;
+---
+
+{muro.length > 0 && (
+  <glo-muro class="glo-muro" data-solo-js>
+    <p class="glo-muro__letrero" role="status">
+      Quita una piedra y mira cuáles se vienen abajo.
+    </p>
+    <div class="glo-muro__obra">
+      {muro.map(({ id, sobre, fila, desde, hasta }, i) => {
+        const ancho = hasta - desde;
+        const { contorno, rayas } = tallar(ancho, ALTO, i + 1);
+        return (
+          <button
+            type="button"
+            class="glo-piedra"
+            aria-pressed="false"
+            aria-label={red.nombre(id)}
+            data-piedra={id}
+            data-sobre={sobre}
+            data-fila={fila}
+            data-volumen={volumenes.get(id)}
+            data-cuenta={alQuitar(red.nombre(id), red.despues(id).length, red.palabras.length)}
+            style={`--x: ${desde.toFixed(1)}; --ancho: ${ancho.toFixed(1)}; --fila: ${fila}; --letra: ${letraDe(red.nombre(id), ancho)}`}
+          >
+            <span class="glo-piedra__cara">
+              <svg viewBox={`0 0 ${ancho.toFixed(1)} ${ALTO}`} preserveAspectRatio="none" aria-hidden="true">
+                <path class="glo-piedra__contorno" d={contorno} />
+                <path class="glo-piedra__rayas" d={rayas} />
+              </svg>
+              <span class="glo-piedra__nombre">{red.nombre(id)}</span>
+            </span>
+            <span class="glo-piedra__hueco" aria-hidden="true">
+              devolver
+            </span>
+          </button>
+        );
+      })}
+      <svg class="glo-muro__suelo" viewBox={`0 0 ${ANCHO} 12`} preserveAspectRatio="none" aria-hidden="true">
+        <path d={suelo} />
+      </svg>
+    </div>
+  </glo-muro>
+)}
+
+<script>
+  import './cliente-muro.ts';
+</script>

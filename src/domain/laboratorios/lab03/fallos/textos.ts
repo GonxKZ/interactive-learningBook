@@ -154,7 +154,8 @@ function queHaceFalta({
 function comoSeConsigue(suceso: Extract<SucesoDeFallos, { tipo: 'marco-conseguido' }>): string {
   const { origen, marco, desde, delArchivo } = suceso;
   const cual = marco === null ? '' : `el marco ${marco}`;
-  const suya = delArchivo === null ? '' : `la página ${numeroEscrito(delArchivo.pagina)} de \`${delArchivo.nombre}\``;
+  const suya =
+    delArchivo === null ? '' : `la página ${numeroEscrito(delArchivo.pagina)} de \`${delArchivo.nombre}\``;
   switch (origen) {
     case 'ceros-prestada':
       return 'Le vale la página de ceros, un marco que comparten todos los procesos. No se gasta ninguno.';
@@ -177,9 +178,7 @@ const PORQUE_LA_SENAL = {
   'sin-region': 'Esa dirección no es de ninguna región suya.',
   'solo-lectura': 'En esa región no se puede escribir.',
   'fuera-del-archivo': 'La región es suya, pero el archivo se acaba antes.',
-} as const satisfies Readonly<
-  Record<Extract<SucesoDeFallos, { tipo: 'senal' }>['porque'], string>
->;
+} as const satisfies Readonly<Record<Extract<SucesoDeFallos, { tipo: 'senal' }>['porque'], string>>;
 
 /** Los marcos que ya no usa nadie después de quitar algo. */
 const quedanLibres = (libres: readonly number[]): string => {
@@ -245,7 +244,10 @@ function contar(suceso: SucesoDeFallos): Narracion {
       const porque = porPermiso
         ? 'La tabla de páginas dice dónde está, pero no deja escribir.'
         : 'La tabla de páginas no dice en qué marco está.';
-      return { texto: `${quiere}. ${porque} Es un fallo de página, y entra el sistema operativo.`, piezas: ['fallo'] };
+      return {
+        texto: `${quiere}. ${porque} Es un fallo de página, y entra el sistema operativo.`,
+        piezas: ['fallo'],
+      };
     }
     case 'region-encontrada':
       return {
@@ -261,7 +263,9 @@ function contar(suceso: SucesoDeFallos): Narracion {
       const { origen, marco, desde } = suceso;
       const nuevos = [
         ...(origen === 'disco' && desde !== null ? [desde] : []),
-        ...(marco !== null && (origen === 'a-cero' || origen === 'copia' || origen === 'disco') ? [marco] : []),
+        ...(marco !== null && (origen === 'a-cero' || origen === 'copia' || origen === 'disco')
+          ? [marco]
+          : []),
       ];
       return { texto: comoSeConsigue(suceso), piezas: ['fallo', ...nuevos.map(idDeMarco)] };
     }
@@ -277,10 +281,7 @@ function contar(suceso: SucesoDeFallos): Narracion {
           quitadas.length === 0
             ? `No había nada que devolver en ${que}.`
             : `${mayuscula(elProceso(pagina.proceso))} ya no necesita lo que había en ${que}. Las direcciones siguen siendo suyas. ${quedanLibres(libres)}`,
-        piezas: [
-          ...quitadas.flatMap((una) => idDePagina(una) ?? []),
-          ...libres.map(idDeMarco),
-        ],
+        piezas: [...quitadas.flatMap((una) => idDePagina(una) ?? []), ...libres.map(idDeMarco)],
       };
     }
     case 'suelta':
@@ -329,7 +330,11 @@ function contarAcceso(suceso: Extract<SucesoDeFallos, { tipo: 'acceso-directo' }
     texto: trasFallo
       ? `El procesador repite la instrucción, y ahora ${que}.`
       : `${mayuscula(que)}. La tabla de páginas ya dice dónde está, y el sistema operativo ni se entera.`,
-    piezas: ['cuentas', ...(trasFallo ? ['fallo'] : []), ...(cambia && marco !== null ? [idDeMarco(marco)] : [])],
+    piezas: [
+      'cuentas',
+      ...(trasFallo ? ['fallo'] : []),
+      ...(cambia && marco !== null ? [idDeMarco(marco)] : []),
+    ],
   };
 }
 

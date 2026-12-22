@@ -60,7 +60,7 @@ const queLeyo = ({ hechos }: EstadoDeFallos) => hechos.map(({ contenido }) => co
 
 describe('reservar', () => {
   it('no gasta ningún marco: solo promete direcciones', () => {
-    const estado = correr([reservar(anonima({ paginas: 1000 }))]);
+    const estado = correr([reservar(anonima({ paginas: 1000 }))], { compromiso: 'siempre' });
     expect([reservadas(estado, 'A'), comprometidas(estado), residentes(estado, 'A'), enUso(estado)]).toEqual([
       1000, 1000, 0, 0,
     ]);
@@ -217,6 +217,7 @@ describe('fork', () => {
     const inicio = correr([reservar(anonima()), escribir(P, 'x'), escribir(P + 1, 'y')], {
       fork: 'todo',
       marcos: 3,
+      compromiso: 'siempre',
     });
     const { estado, sucesos } = motor.reducir(inicio, { tipo: 'mandar', orden: fork });
     expect(sucesos).toEqual([{ tipo: 'fork-sin-sitio', proceso: 'A', hacenFalta: 2, hay: 1 }]);
@@ -275,8 +276,32 @@ describe('archivos proyectados', () => {
       paginas: Array.from({ length: 24 }, (_, i) => `${i}`),
       enMemoria: [15, 16, 17],
     };
-    const estado = correr([reservar(delArchivo({ paginas: 24 })), leer(M + 16)], { archivos: [largo] });
-    expect(Object.keys(estado.procesos[0]?.tabla ?? {})).toEqual([String(M + 16), String(M + 17)]);
+    const estado = correr([reservar(delArchivo({ paginas: 24 })), leer(M + 16)], {
+      archivos: [largo],
+      marcos: 24,
+    });
+    expect(Object.keys(estado.procesos[0]?.tabla ?? {}).toSorted()).toEqual([String(M + 16), String(M + 17)]);
+  });
+  it.each([
+    ['a mitad de un grupo, la ventana empieza donde empieza la región', 10, 5, 10, 25],
+    ['al principio de un grupo, la ventana es el grupo', 16, 3, 16, 31],
+    ['en el segundo grupo, la ventana es ese grupo', 10, 8, 16, 31],
+    ['cerca del final de una tabla, la ventana no pasa a la siguiente', 505, 1, 505, 511],
+    ['nada más empezar otra tabla, la ventana empieza con ella', 505, 9, 512, 527],
+  ])('%s', (_, inicio, leida, primera, ultima) => {
+    const largo = {
+      nombre: 'notas.txt',
+      paginas: Array.from({ length: 40 }, (__, i) => `${i}`),
+      enMemoria: Array.from({ length: 40 }, (__, i) => i),
+    };
+    const region = delArchivo({ inicio: P + inicio, paginas: 40 });
+    const estado = correr([reservar(region), leer(P + inicio + leida)], { archivos: [largo], marcos: 40 });
+    const apuntadas = Object.keys(estado.procesos[0]?.tabla ?? {}).map((pagina) => Number(pagina) - P);
+    expect([Math.min(...apuntadas), Math.max(...apuntadas), apuntadas.length]).toEqual([
+      primera,
+      ultima,
+      ultima - primera + 1,
+    ]);
   });
   it('en privado, lo escrito se queda en el proceso y el archivo no se entera', () => {
     const guion = [
@@ -341,6 +366,7 @@ describe('cuando se acaban los marcos', () => {
   it('primero se suelta lo que se puede volver a leer del disco', () => {
     const estado = correr([reservar(anonima()), escribir(P, 'x'), escribir(P + 1, 'y')], {
       marcos: 2,
+      compromiso: 'siempre',
       archivos: [{ ...NOTAS, enMemoria: [0] }],
     });
     expect(estado.cache['notas.txt']).toEqual({});
@@ -420,16 +446,19 @@ describe('lo que no procede', () => {
   });
   it('dos regiones no pueden pisarse ni llamarse igual', () => {
     const estado = correr([reservar(anonima())]);
-    const mandar = (region: Region) => motor.reducir(estado, { tipo: 'mandar', orden: reservar(region) }).sucesos;
+    const mandar = (region: Region) =>
+      motor.reducir(estado, { tipo: 'mandar', orden: reservar(region) }).sucesos;
     expect(mandar(anonima({ nombre: 'otra', inicio: P + 3 }))).toEqual([
       { tipo: 'no-procede', motivo: 'region-encima' },
     ]);
     expect(mandar(anonima({ inicio: P + 50 }))).toEqual([{ tipo: 'no-procede', motivo: 'nombre-usado' }]);
   });
-  it('un proceso terminado no hace nada más', () => {
-    const estado = correr([{ tipo: 'terminar', proceso: 'A' }]);
-    expect(motor.reducir(estado, { tipo: 'mandar', orden: leer(P) }).sucesos).toEqual([
-      { tipo: 'no-procede', motivo: 'proceso-terminado' },
+  it('un proceso que ha terminado con una señal no hace nada más, y el que termina él solo desaparece', () => {
+    const despuesDe = (orden: Orden) =>
+      motor.reducir(correr([orden]), { tipo: 'mandar', orden: leer(P) }).sucesos;
+    expect(despuesDe(leer(P))).toEqual([{ tipo: 'no-procede', motivo: 'proceso-terminado' }]);
+    expect(despuesDe({ tipo: 'terminar', proceso: 'A' })).toEqual([
+      { tipo: 'no-procede', motivo: 'proceso-desconocido' },
     ]);
   });
   it('a mitad de un fallo no se puede mandar otra cosa', () => {

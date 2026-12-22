@@ -13,7 +13,7 @@ import {
 
 const PAGINAS_DEL_ARCHIVO = 24;
 const BASE = 0x2000_0000_0000 / 4096;
-const SEPARACION = 512;
+const SEPARACION = 1024;
 const ARCHIVO = 'archivo';
 const PROCESOS = ['A', 'B'] as const;
 const KIB_POR_PAGINA = 4;
@@ -156,9 +156,11 @@ export function comparar(secuencia: readonly string[]): Comparada {
     const { estado: aMedias, sucesos } = motor.reducir(estado, { tipo: 'mandar', orden });
     const [pega] = sucesos;
     if (pega?.tipo === 'no-procede') return cuentas([`${pedida}: no procede, ${pega.motivo}`], false);
-    const despues = aMedias.enCurso === null ? aMedias : motor.reducir(aMedias, { tipo: 'orden-entera' }).estado;
+    const despues =
+      aMedias.enCurso === null ? aMedias : motor.reducir(aMedias, { tipo: 'orden-entera' }).estado;
     const dicho = loQueDice(estado, despues, orden);
-    const senal = despues.hechos.length > estado.hechos.length ? (despues.hechos.at(-1)?.senal ?? null) : null;
+    const senal =
+      despues.hechos.length > estado.hechos.length ? (despues.hechos.at(-1)?.senal ?? null) : null;
     operaciones += 1;
     if (senal !== null) senales += 1;
     if (dicho !== contestada) {

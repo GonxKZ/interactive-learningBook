@@ -8,14 +8,7 @@ import {
   usosDeMarcos,
   regionDe,
 } from './consultas.ts';
-import {
-  acabar,
-  cambiarMarco,
-  cambiarProceso,
-  soltarSobrantes,
-  tomarMarco,
-  type Paso,
-} from './marcos.ts';
+import { acabar, cambiarMarco, cambiarProceso, soltarSobrantes, tomarMarco, type Paso } from './marcos.ts';
 import type {
   AccesoHecho,
   Enchufe,
@@ -30,6 +23,8 @@ import type {
 } from './tipos.ts';
 
 export const CEROS = 'ceros';
+/** Las que caben en la última tabla de x86-64. */
+const LINEAS_POR_TABLA = 512;
 
 const apuntarHecho = (
   estado: EstadoDeFallos,
@@ -91,8 +86,11 @@ export function empezarAcceso(estado: EstadoDeFallos, orden: OrdenDeAcceso): Pas
   };
 }
 
-const enLaCache = (estado: EstadoDeFallos, { objeto }: RegionReservada, pagina: number): number | undefined =>
-  objeto === null ? undefined : estado.cache[objeto]?.[pagina];
+const enLaCache = (
+  estado: EstadoDeFallos,
+  { objeto }: RegionReservada,
+  pagina: number,
+): number | undefined => (objeto === null ? undefined : estado.cache[objeto]?.[pagina]);
 
 /** De dónde va a salir el marco, según la región y lo que ya hubiera en la tabla. */
 function elegirOrigen(
@@ -237,8 +235,9 @@ const morirSinMarco = (
 ): Paso => ({ estado: apuntarHecho(estado, orden, { senal: 'SIGKILL' }), sucesos });
 
 /**
- * Las vecinas que Linux enchufa de paso al leer de un archivo: las de su mismo grupo de `alrededor` páginas
- * que ya estén en la memoria. No cuesta casi nada y ahorra un fallo por cada una.
+ * Las vecinas que Linux enchufa de paso al leer de un archivo, si ya están en la memoria. Mira `alrededor`
+ * páginas seguidas desde donde empieza el grupo de la que falla o, si la región empieza después, desde el
+ * principio de la región, y no pasa de la tabla de páginas en la que está.
  */
 function vecinasDe(
   estado: EstadoDeFallos,
@@ -248,10 +247,12 @@ function vecinasDe(
   const { alrededor } = estado.configuracion;
   if (tipo !== 'leer' || region.objeto === null || alrededor <= 1) return [];
   const tabla = procesoLlamado(estado, proceso)?.tabla ?? {};
-  const primera = pagina - (pagina % alrededor);
+  const primera = Math.max(pagina - (pagina % alrededor), region.inicio);
+  const otraTabla = pagina - (pagina % LINEAS_POR_TABLA) + LINEAS_POR_TABLA;
   return Array.from({ length: alrededor }, (_, i) => primera + i).filter(
     (vecina) =>
       vecina !== pagina &&
+      vecina < otraTabla &&
       contiene(region, vecina) &&
       tabla[vecina] === undefined &&
       enLaCache(estado, region, paginaDelObjeto(region, vecina)) !== undefined,
@@ -329,4 +330,3 @@ export function seguirFallo(estado: EstadoDeFallos, fallo: Fallo): Paso {
     }
   }
 }
-

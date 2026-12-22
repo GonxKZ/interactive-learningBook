@@ -96,7 +96,9 @@ describe('lo que dicen los textos de las escenas es lo que pasa', () => {
   it('fallo-mayor: los dos procesos acaban usando el mismo marco', () => {
     const estado = final('fallo-mayor');
     expect(fallosDe(estado)).toEqual(['mayor: disco', 'menor: cache']);
-    expect([marcosEnUso(estado), proporcional(estado, 'A'), proporcional(estado, 'B')]).toEqual([1, 0.5, 0.5]);
+    expect([marcosEnUso(estado), proporcional(estado, 'A'), proporcional(estado, 'B')]).toEqual([
+      1, 0.5, 0.5,
+    ]);
   });
   it('el-archivo-ya-estaba: un fallo menor frente a ocho mayores', () => {
     const [estaba, noEstaba] = lasDos('el-archivo-ya-estaba');

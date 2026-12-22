@@ -116,12 +116,7 @@ const laPrimeraVez: EscenaDeFallos = {
   fotogramas: [0, 1, 3, 5, 6],
   prediccion: {
     pregunta: '¿Cuántos fallos de página habrá en las tres escrituras?',
-    opciones: [
-      'Ninguno: la memoria ya es suya',
-      'Uno',
-      'Dos: uno por página',
-      'Tres: uno por escritura',
-    ],
+    opciones: ['Ninguno: la memoria ya es suya', 'Uno', 'Dos: uno por página', 'Tres: uno por escritura'],
     segun: 'esta-historia',
     correcta: ([final]) => fallos(final),
     explicacion: ([final]) =>
@@ -138,7 +133,14 @@ const elCeroCompartido: EscenaDeFallos = {
   configuracion: configurar({
     procesos: ['A'],
     marcos: 8,
-    guion: [reservar(datos), leer(datos, 0), leer(datos, 1), leer(datos, 2), leer(datos, 3), ESCRIBE_AL_FINAL],
+    guion: [
+      reservar(datos),
+      leer(datos, 0),
+      leer(datos, 1),
+      leer(datos, 2),
+      leer(datos, 3),
+      ESCRIBE_AL_FINAL,
+    ],
     detalle: 'ordenes',
   }),
   preparacion: enteras(1),

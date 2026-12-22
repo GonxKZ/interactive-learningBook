@@ -41,7 +41,7 @@
 
 #define PAGINA 4096ul
 #define BASE 0x200000000000ul
-#define SEPARACION (1ul << 21)
+#define SEPARACION (1ul << 22) /* dos tablas de las últimas, para que alguna región pase de una a otra */
 #define REGIONES 4
 #define PAGINAS_DEL_ARCHIVO 24
 
@@ -212,7 +212,7 @@ int main(int argc, char **argv) {
                          .anonima = entre(2),
                          .compartida = entre(3) == 0,
                          .escribir = entre(5) != 0,
-                         .desde = entre(20),
+                         .desde = entre(3) ? entre(20) : 500 + entre(16),
                          .paginas = 1 + entre(10),
                          .en_archivo = entre(PAGINAS_DEL_ARCHIVO)};
           if (region->anonima) region->en_archivo = 0;
@@ -220,7 +220,7 @@ int main(int argc, char **argv) {
           printf("R %d %d %c %c %s %d %d %d\n", quien, z, region->anonima ? 'a' : 'f', region->compartida ? 'c' : 'p',
                  region->escribir ? "rw" : "r", region->paginas, region->desde, region->en_archivo);
         } else { /* una dirección que no es de nadie */
-          o.que = 'L', o.pagina = 400 + entre(10);
+          o.que = 'L', o.pagina = 900 + entre(10);
           printf("L %d %d %d\n", quien, z, o.pagina);
         }
       } else if (dado < 42) {

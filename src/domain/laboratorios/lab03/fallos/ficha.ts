@@ -18,6 +18,7 @@ export const fichaDeFallos: FichaDeMesa = {
   omite: [
     'La lectura por adelantado. Cuando un programa recorre un archivo, Linux lee del disco más páginas de las que hacen falta y se ahorra muchos fallos mayores. Aquí se lee una cada vez.',
     'El espacio de intercambio. Con él, las páginas sin archivo pueden ir al disco y volver, y también dan fallos mayores. Aquí, cuando no queda nada que soltar, termina un proceso.',
+    'Quitarle un marco a quien lo está usando. Linux lo hace cuando falta sitio, y se ve en la mesa de reemplazo. Aquí solo se sueltan las páginas de archivos que no usa nadie.',
     'Las páginas enormes. Con ellas, un solo fallo puede poner 2 MiB.',
     'Los marcos que gastan las propias tablas de páginas. El instrumento `ins-arbol-de-tablas` los cuenta.',
     'En el modo que no promete de más, el límite de Linux es una parte de la RAM, la mitad si nadie lo cambia, más el espacio de intercambio. Aquí es la RAM entera.',
@@ -27,7 +28,7 @@ export const fichaDeFallos: FichaDeMesa = {
   fuentes: [
     { recurso: '03-libro-2025-xv6-riscv-rev5', lugar: '§5.1 a §5.5' },
     { recurso: '03-libro-2023-ostep-21-vm-beyondphys', lugar: '§21.3 a §21.5' },
-    { recurso: 'intel-2026-sdm-vol3a', lugar: '§5.7 y §7.15, «Interrupt 14»' },
+    { recurso: 'intel-2026-sdm-vol3a', lugar: '§5.7 y §7.15, «Event 14»' },
     { recurso: '03-especificacion-2025-man-man2_mmap', lugar: 'DESCRIPTION' },
     { recurso: '03-especificacion-2025-man-man2_madvise', lugar: 'MADV_DONTNEED' },
     { recurso: '03-especificacion-2025-man-man2_getrusage', lugar: 'ru_minflt y ru_majflt' },

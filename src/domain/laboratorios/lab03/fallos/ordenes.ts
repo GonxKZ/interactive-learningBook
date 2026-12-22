@@ -10,14 +10,7 @@ import {
   proximaOrden,
 } from './consultas.ts';
 import { empezarAcceso, seguirFallo, traerDelDisco } from './fallo.ts';
-import {
-  acabar,
-  cambiarProceso,
-  recuperables,
-  soltarSobrantes,
-  tomarMarco,
-  type Paso,
-} from './marcos.ts';
+import { acabar, cambiarProceso, recuperables, soltarSobrantes, tomarMarco, type Paso } from './marcos.ts';
 import type {
   Enchufe,
   EstadoDeFallos,
@@ -41,7 +34,11 @@ const esPagina = (pagina: number): boolean =>
 const NOMBRE_DE_REGION = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 const NOMBRE_DE_PROCESO = /^[A-Z]$/u;
 
-function porQueNoCabe(estado: EstadoDeFallos, { regiones }: Proceso, region: Region): MotivoDeNoProceder | null {
+function porQueNoCabe(
+  estado: EstadoDeFallos,
+  { regiones }: Proceso,
+  region: Region,
+): MotivoDeNoProceder | null {
   const { inicio, paginas, archivo } = region;
   if (!NOMBRE_DE_REGION.test(region.nombre)) return 'nombre-imposible';
   const cabe = Number.isSafeInteger(paginas) && paginas > 0 && paginas <= PAGINAS_MAXIMAS_POR_REGION;
@@ -216,6 +213,7 @@ function olvidar(
   const quitadas = Object.keys(procesoLlamado(estado, proceso)?.tabla ?? {})
     .map(Number)
     .filter(seOlvida)
+    .toSorted((una, otra) => una - otra)
     .map((una) => nombrar(estado, proceso, una));
   const { estado: sin, libres } = desenchufar(estado, proceso, seOlvida);
   return {
@@ -231,7 +229,9 @@ function soltar(estado: EstadoDeFallos, proceso: Proceso, nombre: string): Paso 
     ...antes,
     regiones: antes.regiones.filter((una) => una !== region),
   }));
-  const { estado: sin, libres } = desenchufar(sinRegion, proceso.nombre, (pagina) => contiene(region, pagina));
+  const { estado: sin, libres } = desenchufar(sinRegion, proceso.nombre, (pagina) =>
+    contiene(region, pagina),
+  );
   return { estado: sin, sucesos: [{ tipo: 'suelta', proceso: proceso.nombre, region: nombre, libres }] };
 }
 

@@ -102,7 +102,9 @@ function recuperar(estado: EstadoDeFallos, cual: number): Paso {
           ...sin,
           disco: {
             ...sin.disco,
-            [objeto]: (sin.disco[objeto] ?? []).map((antes, una) => (una === pagina ? viejo.contenido : antes)),
+            [objeto]: (sin.disco[objeto] ?? []).map((antes, una) =>
+              una === pagina ? viejo.contenido : antes,
+            ),
           },
           cuentas: { ...sin.cuentas, escriturasEnDisco: sin.cuentas.escriturasEnDisco + 1 },
         }

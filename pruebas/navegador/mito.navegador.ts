@@ -118,6 +118,49 @@ test('cada palabra queda entera en su pedazo, también si cambian el ancho o la 
   await expect.poll(() => palabrasFuera(tira), 'con otra letra').toEqual([]);
 });
 
+test('el signo que sigue a un código se queda con él, en el mismo pedazo', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const ancho of [320, 1440]) {
+    const mito = await abrir(page, ancho);
+    const tira = mito.locator('[data-tira]').first();
+    await tira.locator('[data-frase]').evaluate((frase) => {
+      frase.innerHTML =
+        'La memoria «sale» de <code>brk</code>; con <code>new</code>, en C++, de «<code>malloc</code>» y ocupa 4\u00a0KiB';
+    });
+    await mito.locator('.ed-apuesta-opcion').first().click();
+    await tira.scrollIntoViewIfNeeded();
+    await expect(tira).toHaveAttribute('data-rota');
+    expect(await tira.locator('.ed-tira-palabra').allTextContents()).toEqual(
+      'La memoria «sale» de brk; con new, en C++, de «malloc» y ocupa 4\u00a0KiB'.split(' '),
+    );
+    await expect.poll(() => palabrasFuera(tira), `a ${String(ancho)} px`).toEqual([]);
+    await page.evaluate(() => {
+      sessionStorage.clear();
+    });
+  }
+});
+
+test('con la letra al doble en un teléfono, la tira cabe en el papel y se rasga', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const mito = await abrir(page, 320);
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.addStyleTag({ content: 'html { font-size: 200% }' });
+  const tira = mito.locator('[data-tira]').first();
+  await tira.locator('[data-frase]').evaluate((frase) => {
+    frase.textContent =
+      'La memoria virtual es el trozo de disco que el ordenador usa como si fuera RAM, una especie de caché de repuesto que se llena con lo que menos falta hace y que electroencefalográficamente se vacía despacio.';
+  });
+  await mito.locator('.ed-apuesta-opcion').first().click();
+  // Es más alta que la pantalla: nunca se ve entera.
+  expect(await tira.evaluate((papel: HTMLElement) => papel.offsetHeight)).toBeGreaterThan(568);
+  await tira.evaluate((papel) => {
+    papel.scrollIntoView({ block: 'center' });
+  });
+  await expect(tira).toHaveAttribute('data-rota');
+  await expect.poll(() => palabrasFuera(tira)).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
 test('cabe en todos los anchos, apostado y abierto del todo', async ({ page }) => {
   for (const ancho of [320, 390, 768, 1024, 1440, 1920]) {
     const mito = await abrir(page, ancho);

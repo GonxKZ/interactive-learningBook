@@ -62,6 +62,13 @@
     font-variant-numeric: tabular-nums;
   }
   .ed-crono-titulo {
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+  .ed-cronologia .ed-crono-causa {
+    margin-block-start: 0.25em;
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
     text-wrap: pretty;
   }
   .ed-crono-titulo a {
@@ -89,6 +96,17 @@
     font-variant-numeric: tabular-nums;
     transform: translateX(-50%);
   }
+  .ed-crono-causa b {
+    font-weight: var(--peso-fuerte);
+  }
+  /* Otra vez los años, en la parte de arriba de un pliegue. */
+  .ed-crono-fila[data-con-anios] .ed-crono-que {
+    padding-block-start: calc(var(--e3) + 1.1em);
+  }
+  .ed-crono-fila .ed-crono-anio {
+    inset-block: 0.1em auto;
+    padding-inline: 0.2em;
+  }
   .ed-crono-raya {
     inset: 0 auto 0 var(--x);
     width: 0;
@@ -105,26 +123,35 @@
     stroke-width: 1.25px;
     vector-effect: non-scaling-stroke;
   }
+  /* Un hilo mide un píxel: para tocarlo hay que darle cuerpo. */
+  .ed-crono-hilos .ed-crono-toque {
+    stroke-width: 16px;
+    pointer-events: stroke;
+    cursor: pointer;
+  }
+  .ed-crono-hilos [data-senalado] path:not(.ed-crono-toque) {
+    stroke-width: 3px;
+  }
   .ed-crono-tramo {
-    inset: calc(50% - 1px) auto auto var(--x);
+    inset: calc(var(--altura, 50%) - 1px) auto auto var(--x);
     width: calc(var(--hasta) - var(--x));
     height: 2px;
   }
   .ed-crono-marca {
-    inset: 50% auto auto var(--x);
+    inset: var(--altura, 50%) auto auto var(--x);
     box-sizing: border-box;
     width: 0.72rem;
     height: 0.72rem;
     border: 1.5px solid;
     border-radius: 50%;
-    transform: translate(-50%, -50%);
+    translate: calc(-50% + var(--aparte, 0) * 1rem) -50%;
   }
   .ed-crono-marca[data-momento='norma'] {
     border-radius: 0;
   }
   .ed-crono-marca[data-momento='popularizacion'] {
     border-radius: 0;
-    transform: translate(-50%, -50%) rotate(45deg);
+    rotate: 45deg;
   }
   /* Lo demás que pasó, como el nivel de un sedimento: una barra por año, y debajo la escala otra vez. */
   .ed-crono-otros {
@@ -168,10 +195,16 @@
     flex: none;
     width: 0.62rem;
     height: 0.62rem;
-    transform: none;
+    translate: none;
   }
-  .ed-crono-clave .ed-crono-marca[data-momento='popularizacion'] {
-    transform: rotate(45deg);
+  .ed-crono-clave svg {
+    flex: none;
+    width: 1.5rem;
+    height: 0.75rem;
+  }
+  .ed-crono-clave path {
+    fill: none;
+    stroke-width: 1.25px;
   }
 
   /* En un teléfono, el tiempo va debajo de cada hito, a todo lo ancho. */
@@ -193,8 +226,23 @@
     .ed-crono-mientras .ed-crono-tiempo {
       height: 3.5rem;
     }
-    /* Los hilos cruzarían el texto. */
-    .ed-crono-hilos {
+    .ed-crono-fila[data-con-anios] .ed-crono-que {
+      padding-block-start: var(--e3);
+    }
+    .ed-crono-fila[data-con-anios] .ed-crono-tiempo {
+      --altura: calc(100% - 0.875rem);
+
+      height: 3rem;
+    }
+    /* Los hilos cruzarían el texto. De qué sale cada hito va escrito debajo de su nombre. */
+    .ed-crono-hilos,
+    .ed-crono-clave > .ed-crono-clave-hilo {
+      display: none;
+    }
+  }
+  /* Con la letra muy grande no caben todos los años. */
+  @container cronologia (width < 15em) {
+    .ed-crono-anio[data-sobra] {
       display: none;
     }
   }
@@ -228,6 +276,7 @@
       0 0.5rem 0.9rem -0.6rem light-dark(oklch(0.3 0.03 80 / 0.2), oklch(0 0 0 / 0.65));
   }
   .ed-crono-cuando,
+  .ed-crono-causa,
   .ed-crono-anio,
   .ed-crono-mientras,
   .ed-crono-clave {
@@ -236,15 +285,27 @@
   .ed-crono-titulo a {
     color: var(--tinta);
   }
-  .ed-crono-titulo a:focus-visible {
+  .ed-crono-fila .ed-crono-anio {
+    background: var(--papel-elevado);
+  }
+  .ed-crono-causa[data-senalado] {
+    color: var(--tinta);
+  }
+  :is(.ed-crono-titulo, .ed-crono-causa) a:focus-visible {
     outline: var(--trazo-firme) solid var(--foco);
     outline-offset: 2px;
   }
   .ed-crono-raya {
     border-color: var(--linea);
   }
-  .ed-crono-hilos path {
+  :is(.ed-crono-hilos, .ed-crono-clave) path {
     stroke: var(--linea-firme);
+  }
+  .ed-crono-hilos [data-senalado] path {
+    stroke: var(--acento);
+  }
+  .ed-crono-hilos .ed-crono-toque {
+    stroke: transparent;
   }
   .ed-crono-tramo {
     background: var(--acento);

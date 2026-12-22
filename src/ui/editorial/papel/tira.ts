@@ -17,6 +17,8 @@ const TIRON = crearResorte(0.62, 0.3);
 /** Los pedazos se separan después de empezar a girar. */
 const RETRASO = 0.1;
 const IMAGENES = 60;
+/** El espacio de «4 KiB» no separa: es duro. */
+const ESPACIOS = /([^\S\u00a0\u202f]+)/u;
 
 /** Dónde queda cada pedazo: grados y píxeles. */
 interface Reposo {
@@ -35,30 +37,37 @@ interface Rota {
 }
 const rotas = new WeakMap<HTMLElement, Rota>();
 
-/** Las palabras de la frase, cada una en su elemento. Lo que ya es un elemento (`código`) va entero. */
+/**
+ * Las palabras de la frase, cada una en su elemento. Un `código` va entero, y con él el signo que lo sigue o
+ * la comilla que lo abre: solo se separa por donde hay un espacio.
+ */
 function palabrasDe(frase: HTMLElement): readonly HTMLElement[] {
   const hechas = [...frase.querySelectorAll<HTMLElement>('.ed-tira-palabra')];
   if (hechas.length > 0) return hechas;
-  return [...frase.childNodes].flatMap((nodo) => {
-    if (nodo instanceof HTMLElement) {
-      nodo.classList.add('ed-tira-palabra');
-      return [nodo];
+  const partes = [...frase.childNodes].flatMap((nodo): readonly (string | HTMLElement)[] =>
+    nodo instanceof HTMLElement ? [nodo] : (nodo.textContent ?? '').split(ESPACIOS),
+  );
+  const palabras: HTMLElement[] = [];
+  const partida = document.createDocumentFragment();
+  let seguida = false;
+  for (const parte of partes) {
+    if (parte === '') continue;
+    if (typeof parte === 'string' && parte.trim() === '') {
+      partida.append(' ');
+      seguida = false;
+      continue;
     }
-    const trozos = (nodo.textContent ?? '').split(/(\s+)/u).map((trozo) => {
-      if (trozo.trim() === '') return document.createTextNode(trozo === '' ? '' : ' ');
-      const palabra = document.createElement('span');
-      palabra.className = 'ed-tira-palabra';
-      palabra.textContent = trozo;
-      return palabra;
-    });
-    nodo.parentNode?.replaceChild(fragmento(trozos), nodo);
-    return trozos.filter((trozo) => trozo instanceof HTMLElement);
-  });
-}
-function fragmento(nodos: readonly Node[]): DocumentFragment {
-  const todos = document.createDocumentFragment();
-  todos.append(...nodos);
-  return todos;
+    const anterior = seguida ? palabras.at(-1) : undefined;
+    const palabra = anterior ?? document.createElement('span');
+    palabra.append(parte);
+    seguida = true;
+    if (anterior !== undefined) continue;
+    palabra.className = 'ed-tira-palabra';
+    palabras.push(palabra);
+    partida.append(palabra);
+  }
+  frase.replaceChildren(partida);
+  return palabras;
 }
 
 /** Dónde está escrita una palabra: la altura de sus letras, no la de la línea. */
@@ -73,9 +82,13 @@ const nuevo = (nombre: 'svg' | 'g' | 'path', atributos: Readonly<Record<string, 
   return elemento;
 };
 
-/** Un giro más ancho hundiría el extremo: como mucho baja unos píxeles, mida lo que mida la tira. */
-function reposoDe(lado: Lado, brazo: number): Reposo {
-  const grados = Math.min(1.5, (Math.asin(Math.min(1, 9 / Math.max(brazo, 1))) * 180) / Math.PI);
+/**
+ * Un giro más ancho hundiría el extremo: como mucho baja unos píxeles, mida lo que mida la tira. Y menos
+ * cuantos más renglones tiene, para que se vea con cuál de un pedazo sigue el del otro.
+ */
+function reposoDe(lado: Lado, brazo: number, renglones: number): Reposo {
+  const baja = Math.min(9, 27 / Math.max(renglones, 1));
+  const grados = Math.min(1.5, (Math.asin(Math.min(1, baja / Math.max(brazo, 1))) * 180) / Math.PI);
   return lado === 'izquierda' ? { grados: -grados, x: -3, y: 0 } : { grados, x: 6, y: 2 };
 }
 
@@ -107,12 +120,13 @@ function colocar(tira: HTMLElement, frase: HTMLElement, rota: Rota, conMovimient
   rota.colocacion = colocacion;
   for (const animacion of rota.animaciones) animacion.cancel();
   const { borde, lados } = rasgar(cajas, medida, rota.semilla);
+  const renglones = new Set(palabras.map(({ offsetTop }) => offsetTop)).size;
   const eje: Punto = borde.at(-1) ?? { x: 0, y: medida.alto };
 
   rota.papel.setAttribute('viewBox', `0 0 ${medida.ancho} ${medida.alto}`);
   rota.papel.replaceChildren();
   rota.animaciones = LADOS.flatMap((lado) => {
-    const reposo = reposoDe(lado, lado === 'izquierda' ? eje.x : medida.ancho - eje.x);
+    const reposo = reposoDe(lado, lado === 'izquierda' ? eje.x : medida.ancho - eje.x, renglones);
     const pedazo = nuevo('g', { class: 'ed-tira-pedazo', 'data-lado': lado });
     const roto = borde.map(({ x, y }, i) => `${i === 0 ? 'M' : 'L'}${x} ${y}`).join('');
     pedazo.append(

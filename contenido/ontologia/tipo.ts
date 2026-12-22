@@ -10,7 +10,7 @@ export default definirTermino({
   definicion:
     'Lo que dice cómo se interpretan unos bytes, qué valores pueden representar y qué operaciones se pueden hacer con ellos.',
   frontera:
-    'En C y en C++ el tipo no se guarda junto al dato: lo pone la expresión que lo lee, y al ejecutar el programa no queda rastro de él. En Java y en Python cada objeto sí lleva apuntado el suyo. Además de los bytes, un tipo puede describir cosas que no ocupan memoria, como una función.',
+    'En C el tipo no se guarda junto al dato: lo pone la expresión que lo lee, y en la memoria no queda nada que diga cuál era. En C++ pasa lo mismo salvo con las clases que tienen funciones virtuales, cuyos objetos llevan con qué averiguar el suyo. En Java y en Python lo lleva apuntado cada objeto. Además de los bytes, un tipo puede describir cosas que no ocupan memoria, como una función.',
   falsosAmigos: [
     {
       palabra: 'clase',
@@ -25,7 +25,7 @@ export default definirTermino({
       codigo: 'float f = 1.0f;\nint n;\nmemcpy(&n, &f, sizeof n);  /* los mismos bytes, leídos como int */',
     },
     cpp: {
-      como: 'Como en C, más las clases, las plantillas y las referencias. Un objeto con funciones virtuales guarda, además, lo necesario para averiguar su tipo durante la ejecución.',
+      como: 'Como en C, más las clases, las plantillas y las referencias. Si la clase tiene funciones virtuales, `typeid` averigua durante la ejecución de qué tipo es el objeto.',
     },
     java: {
       como: 'Lo tienen las variables y las expresiones, al compilar, y también cada objeto mientras el programa corre. Se dividen en primitivos y de referencia.',
@@ -34,7 +34,7 @@ export default definirTermino({
       como: 'Lo tiene el objeto, no el nombre: el mismo nombre puede referirse primero a un `int` y luego a una lista. El tipo de un objeto es, a su vez, un objeto.',
     },
     rust: {
-      como: 'Lo tienen las variables, los elementos del programa y los valores. Define cómo se interpreta la memoria que guarda el valor y qué se puede hacer con él, y ahí entra quién es su dueño.',
+      como: 'Lo tienen las variables, los elementos del programa y los valores. Define cómo se interpreta la memoria que guarda el valor y qué se puede hacer con él.',
     },
     cuda: {
       como: 'Los de C++, más algunos propios, como `dim3`, con el que se da el tamaño de una rejilla de hilos.',
@@ -50,6 +50,7 @@ export default definirTermino({
   ],
   citas: [
     { recurso: '04-especificacion-2024-wg14-c23-n3220', lugar: '§6.2.5, párr. 1' },
+    { recurso: '07-spec-2023-wg21-cpp23-n4950', lugar: '§7.6.1.8, párr. 3' },
     { recurso: '09-2026-jls27', lugar: 'cap. 4' },
     { recurso: '10-2026-the-rust-reference-print', lugar: '«Types»' },
   ],

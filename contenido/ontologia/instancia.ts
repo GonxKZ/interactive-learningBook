@@ -27,7 +27,7 @@ export default definirTermino({
   ],
   lenguajes: {
     c: {
-      como: 'La norma no usa la palabra para los objetos de un tipo: dice, por ejemplo, «un objeto de tipo `struct punto`».',
+      como: 'Apenas se usa: lo normal es decir «un objeto de tipo `struct punto`». La norma la emplea al hablar de la recursión, porque cada vez que se vuelve a entrar en un bloque se crea una instancia nueva de sus variables locales.',
     },
     cpp: {
       como: 'Se dice de los objetos de una clase. También se habla de instancias de una plantilla, que son otra cosa.',
@@ -60,6 +60,8 @@ export default definirTermino({
   ],
   citas: [
     { recurso: '09-2026-jls27', lugar: '§4.3.1 y §12.5' },
+    { recurso: '04-especificacion-2024-wg14-c23-n3220', lugar: '§6.2.4, párr. 6' },
     { recurso: '07-spec-2023-wg21-cpp23-n4950', lugar: '§6.7.2, párr. 1' },
+    { recurso: '17-2026-nvidia-cuda-programming-guide-13-5', lugar: '§4.21.2' },
   ],
 });

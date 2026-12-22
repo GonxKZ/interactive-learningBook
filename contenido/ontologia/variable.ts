@@ -24,7 +24,7 @@ export default definirTermino({
       como: 'La norma usa la palabra sin definirla. Lo que define son los identificadores, que pueden designar un objeto, una función y otras cosas.',
     },
     cpp: {
-      como: 'La introduce la declaración de un objeto o de una referencia. Una referencia que es miembro de una clase no cuenta como variable.',
+      como: 'La introduce la declaración de un objeto o de una referencia. Una referencia que es miembro no estático de una clase no cuenta como variable.',
     },
     java: {
       como: 'Es un lugar de almacenamiento con un tipo. La norma llama así también a los campos y a los elementos de un array, que no tienen nombre.',

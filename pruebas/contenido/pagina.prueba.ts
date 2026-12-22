@@ -194,6 +194,20 @@ test('unos dólares que no son una fórmula y una fórmula mal escrita', async (
   expect((await revisar('Mide $\\frac{1}{2$ metros.')).join('\n')).toMatch(/^1: .*no se puede dibujar/u);
 });
 
+test('un mito que no está, y uno que sí, dos veces', async () => {
+  expect(await revisar('Uno.\n\n<Mito n={6} />')).toEqual([]);
+  expect(await revisar('Uno.\n\n<Mito n={6} />\n\n<Mito n={6} />')).toEqual([
+    '5: <Mito n="6">: ya está en esta página',
+  ]);
+  expect(await revisar('Uno.\n\n<Mito n={9} />')).toEqual(['3: <Mito n="9">: no hay ningún mito 9']);
+});
+
+test('una cronología con un hito que no está', async () => {
+  const [avisos = '', ...otros] = await revisar("Uno.\n\n<Cronologia hitos={['ms-nada']} />");
+  expect(avisos).toBe('3: <Cronologia hitos="ms-nada">: no hay ningún hito «ms-nada»');
+  expect(otros).toEqual([]);
+});
+
 test('un tema reclamado lejos de su titular', async () => {
   expect(await revisar('## Uno\n\nTexto.\n\n<Desarrolla tema="ocultacion" />')).toEqual([
     'null: <Desarrolla tema="ocultacion">: no va justo debajo de un titular',

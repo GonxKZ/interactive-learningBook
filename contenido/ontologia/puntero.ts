@@ -8,7 +8,7 @@ export default definirTermino({
   necesidad:
     'Una función tiene que cambiar un dato que no es suyo, o una lista tiene que saber dónde está su siguiente elemento. En los dos casos hay que guardar dónde está algo y poder ir allí después.',
   definicion:
-    'Un [[valor]] que dice dónde está un [[objeto]] o una función, y que lleva en su [[tipo]] qué hay allí. Se puede copiar, guardar, comparar y seguir.',
+    'Un [[valor]] que dice dónde está un [[objeto]] o una función. Su [[tipo]] dice además qué hay allí, menos en un `void *`, que solo guarda el sitio. Se puede copiar, guardar y comparar, y si se sabe qué hay allí, seguir.',
   frontera:
     'No basta con que contenga una dirección. Un puntero puede ser nulo, apuntar justo detrás del final de un array, donde no se puede leer, o haberse quedado apuntando a un objeto que ya no existe. En los tres casos seguirlo deja el comportamiento sin definir.',
   falsosAmigos: [
@@ -57,7 +57,8 @@ export default definirTermino({
     {
       termino: 'tipo',
       vinculo: 'presupone',
-      explicacion: 'El suyo dice cuántos bytes hay que leer al seguirlo, y cómo.',
+      explicacion:
+        'Si el suyo dice qué hay allí, dice también cuántos bytes hay que leer al seguirlo, y cómo.',
     },
     {
       termino: 'referencia',

@@ -21,19 +21,31 @@ const abrir = async (pagina: Page, ancho: number) => {
 };
 
 test('en ningún ancho sobra nada ni se pisan dos textos', async ({ page }) => {
-  for (const ancho of [320, 390, 600, 768, 1024, 1440]) {
+  for (const [ancho, letra] of [
+    [320, 100],
+    [320, 200],
+    [390, 100],
+    [390, 200],
+    [600, 100],
+    [768, 100],
+    [1024, 100],
+    [1440, 100],
+  ] as const) {
     await abrir(page, ancho);
+    await page.addStyleTag({ content: `html { font-size: ${letra}% }` });
     const medida = await page.evaluate(() => {
       const cajas = [
         ...document.querySelectorAll(
-          '.ed-crono-cuando, .ed-crono-titulo, .ed-crono-anio, .ed-crono-nombrados li',
+          '.ed-crono-cuando, .ed-crono-titulo, .ed-crono-causa, .ed-crono-anio, .ed-crono-nombrados li',
         ),
-      ].map((elemento) => {
-        const rango = document.createRange();
-        rango.selectNodeContents(elemento);
-        const { left, right, top, bottom } = rango.getBoundingClientRect();
-        return { left, right, top, bottom, texto: elemento.textContent.trim() };
-      });
+      ]
+        .filter((elemento) => elemento.checkVisibility())
+        .map((elemento) => {
+          const rango = document.createRange();
+          rango.selectNodeContents(elemento);
+          const { left, right, top, bottom } = rango.getBoundingClientRect();
+          return { left, right, top, bottom, texto: elemento.textContent.trim() };
+        });
       const sePisan = cajas.flatMap((a, i) =>
         cajas
           .slice(i + 1)
@@ -45,7 +57,10 @@ test('en ningún ancho sobra nada ni se pisan dos textos', async ({ page }) => {
       );
       return { sobra: document.documentElement.scrollWidth - innerWidth, sePisan };
     });
-    expect(medida, `a ${String(ancho)} px`).toEqual({ sobra: 0, sePisan: [] });
+    expect(medida, `a ${String(ancho)} px, con la letra al ${String(letra)} %`).toEqual({
+      sobra: 0,
+      sePisan: [],
+    });
   }
 });
 
@@ -88,6 +103,34 @@ test('mientras se despliega no ensancha la página en un teléfono', async ({ pa
     });
     expect(Math.max(...sobras), `a ${String(ancho)} px`).toBeLessThanOrEqual(0);
   }
+});
+
+test('al tocar un hilo se marcan él y por qué ocurrió, y se quedan marcados', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await abrir(page, 1024);
+  const tira = page.locator('ed-cronologia').first();
+  const causa = tira.locator('.ed-crono-causa').first();
+  await expect(causa).toContainText('Sale de ');
+  const vinculo = (await causa.getAttribute('data-vinculos')) ?? '';
+  const hilo = tira.locator(`.ed-crono-hilos g[data-vinculos~="${vinculo}"]`).last();
+  // Donde llega el hilo, a medio camino: ahí no hay ninguna marca.
+  const punto = await hilo.locator('.ed-crono-toque').evaluate((trazo: SVGPathElement) => {
+    trazo.scrollIntoView({ block: 'center' });
+    const medio = trazo.getPointAtLength(trazo.getTotalLength() / 2);
+    const { x, y } = medio.matrixTransform(trazo.getScreenCTM() ?? undefined);
+    return { x, y };
+  });
+  await page.mouse.click(punto.x, punto.y);
+  await page.mouse.move(2, 2);
+  await expect(hilo).toHaveAttribute('data-senalado');
+  await expect(causa).toHaveAttribute('data-senalado');
+});
+
+test('en un teléfono no hay hilos, y cada hito sigue diciendo de qué sale', async ({ page }) => {
+  await abrir(page, 390);
+  await expect(page.locator('.ed-crono-hilos').first()).toBeHidden();
+  await expect(page.locator('.ed-crono-clave-hilo').first()).toBeHidden();
+  await expect(page.locator('.ed-crono-causa').first()).toBeVisible();
 });
 
 test('con movimiento reducido está desplegada desde el principio', async ({ page }) => {

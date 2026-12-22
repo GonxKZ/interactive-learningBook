@@ -129,6 +129,7 @@ function buscar(estado: Estado, id: string): SinId | null {
       return escala(estado, lugar);
     case 'valor':
       return valor(estado, lugar);
+    case undefined:
     default:
       return null;
   }

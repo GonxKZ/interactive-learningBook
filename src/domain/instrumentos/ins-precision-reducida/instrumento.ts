@@ -110,7 +110,7 @@ export const mesaDeLaPrecision: Mesa<Configuracion, Estado, Accion, Suceso> = {
           return uno === '+∞' ? 1 : uno === otro ? 0 : 2;
         },
         explicacion: ([medio, bf]) =>
-          `En binary16, ${loQueQueda(medio, 2)}, porque su mayor número es el 65 504. En bfloat16 cabe de sobra, pero allí los números van de 512 en 512 y el más cercano es ${loQueQueda(bf, 2)}.`,
+          `En binary16, ${loQueQueda(medio, 2)}, porque su mayor número es el 65\u202f504. En bfloat16 cabe de sobra, pero allí los números van de 512 en 512 y el más cercano es ${loQueQueda(bf, 2)}.`,
       },
     },
     {

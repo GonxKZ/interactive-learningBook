@@ -225,21 +225,23 @@ function reducir(antes: Estado, accion: Accion): Resultado {
   }
 }
 
+function describirElPaso(estado: Estado): string {
+  const paso = pasoQueToca(estado);
+  if (paso === undefined) return 'Seguir';
+  switch (paso.tipo) {
+    case 'escalas':
+      return estado.escalar ? 'Buscar la escala de cada grupo' : 'Empezar a guardar';
+    case 'guardar':
+      return `Guardar ${legible(escritoDe(estado, paso.lugar))}`;
+    case 'comparar':
+      return 'Comparar lo guardado con lo escrito';
+  }
+}
+
 function describir(accion: Accion, estado: Estado): string {
   switch (accion.tipo) {
-    case 'avanzar': {
-      const paso = pasoQueToca(estado);
-      switch (paso?.tipo) {
-        case undefined:
-          return 'Seguir';
-        case 'escalas':
-          return estado.escalar ? 'Buscar la escala de cada grupo' : 'Empezar a guardar';
-        case 'guardar':
-          return `Guardar ${legible(escritoDe(estado, paso.lugar))}`;
-        case 'comparar':
-          return 'Comparar lo guardado con lo escrito';
-      }
-    }
+    case 'avanzar':
+      return describirElPaso(estado);
     case 'agrupar':
       return accion.deCuantos === 1
         ? 'Dar una escala a cada valor'

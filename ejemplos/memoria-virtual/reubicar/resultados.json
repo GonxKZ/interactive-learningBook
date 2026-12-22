@@ -1,0 +1,48 @@
+{
+  "id": "memoria-virtual/reubicar",
+  "huella": "b73f59794cbfe9daf923f46b7cc78c0aada2b90eb84439486f03fc1b33f62953",
+  "huellas": {
+    "manifiesto": "c6e708f06a8a8af88e0538795b789bb22b492f3ef7e0dcb85650dbba1d0e7302",
+    "archivos": [
+      {
+        "nombre": "lee.c",
+        "huella": "ac2fba2f981e2bfbe71dcc162bb5159043c217938a7fd9fff71feff33712b882"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:53:31.389Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "ld": "GNU ld (GNU Binutils for Ubuntu) 2.46",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "gcc -std=c23 -m32 -O2 -fno-pic -fcf-protection=none -c lee.c && objdump -dr --no-show-raw-insn -M intel lee.o | tail -n 4",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00000000 <lee>:\n   0:\tmov    eax,ds:0x0\n\t\t\t1: R_386_32\tx\n   5:\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "en-4096",
+      "orden": "ld -m elf_i386 -e lee -Ttext=0x1000 lee.o -o en-4096 && objdump -d -M intel en-4096 | tail -n 2 && nm en-4096 | grep ' x$'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    1000:\ta1 00 30 00 00       \tmov    eax,ds:0x3000\n    1005:\tc3                   \tret\n00003000 D x\n",
+      "errores": ""
+    },
+    {
+      "id": "en-20480",
+      "orden": "ld -m elf_i386 -e lee -Ttext=0x5000 lee.o -o en-20480 && objdump -d -M intel en-20480 | tail -n 2 && nm en-20480 | grep ' x$'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    5000:\ta1 00 70 00 00       \tmov    eax,ds:0x7000\n    5005:\tc3                   \tret\n00007000 D x\n",
+      "errores": ""
+    }
+  ]
+}

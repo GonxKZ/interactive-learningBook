@@ -1,0 +1,26 @@
+{
+  "id": "memoria-virtual/reubicar",
+  "titulo": "El mismo programa, preparado para dos sitios de la memoria",
+  "archivos": ["lee.c"],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar para un procesador x86 de 32 bits, sin decidir dónde irá",
+      "orden": "gcc -std=c23 -m32 -O2 -fno-pic -fcf-protection=none -c lee.c && objdump -dr --no-show-raw-insn -M intel lee.o | tail -n 4",
+      "espera": { "clase": "exito", "salida": { "contiene": "R_386_32" } }
+    },
+    {
+      "id": "en-4096",
+      "titulo": "Colocarlo en la dirección 4096, 1000 en hexadecimal",
+      "orden": "ld -m elf_i386 -e lee -Ttext=0x1000 lee.o -o en-4096 && objdump -d -M intel en-4096 | tail -n 2 && nm en-4096 | grep ' x$'",
+      "espera": { "clase": "exito", "salida": { "contiene": "ds:0x3000" } }
+    },
+    {
+      "id": "en-20480",
+      "titulo": "Colocarlo en la dirección 20480, 5000 en hexadecimal",
+      "orden": "ld -m elf_i386 -e lee -Ttext=0x5000 lee.o -o en-20480 && objdump -d -M intel en-20480 | tail -n 2 && nm en-20480 | grep ' x$'",
+      "espera": { "clase": "exito", "salida": { "contiene": "ds:0x7000" } }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,26 @@
+{"id":"rx-munmap-y-derribos-de-tlb","huella":"8efca8231dbf1e974f07070740e1aa3909af52b6d565898143e391fea4bbc08b","huellas":{"manifiesto":"686148ce5021327b98e3f4e9532eb92066f1ee841cc3d689122a826f60b0c836","archivos":[{"nombre":"soltar.c","huella":"daecfb472a32896cd4a77b8ec2367070d590fcd9f31104afa93bee97e3caf796"}]},"generado":"2026-12-22T08:10:53.926Z","herramientas":{"clang":"Ubuntu clang version 21.1.8 (6ubuntu1)","gcc":"gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic","objdump":"GNU objdump (GNU Binutils for Ubuntu) 2.46"},"capas":[
+{"id":"ir-o2","profundidad":"intermedia","variante":"Clang 21.1 · -O2","gramatica":"llvm","procedencia":{"clase":"generada","orden":"clang -std=gnu23 -O2 -fno-discard-value-names -S -emit-llvm -o - soltar.c"},"lineas":[
+{"texto":"define dso_local void @usar_y_soltar(ptr noundef initializes((0, 1)) %p) local_unnamed_addr {","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":28}]},
+{"texto":"entry:","origenes":[]},
+{"texto":"  store i8 1, ptr %p, align 1","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":13}]},
+{"texto":"  %call = tail call i32 @munmap(ptr noundef nonnull %p, i64 noundef 4096)","origenes":[{"linea":5,"columna":5,"lineaFinal":5,"columnaFinal":20}]},
+{"texto":"  ret void","origenes":[{"linea":6,"columna":1,"lineaFinal":6,"columnaFinal":2}]},
+{"texto":"}","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"declare i32 @munmap(ptr noundef, i64 noundef) local_unnamed_addr","origenes":[]}
+]},
+{"id":"x86-o2","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O2","gramatica":"asm","procedencia":{"clase":"generada","orden":"gcc -std=gnu23 -O2 -S -o - soltar.c"},"lineas":[
+{"texto":"usar_y_soltar:","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":28}]},
+{"texto":"\tendbr64","origenes":[{"linea":3,"columna":29,"lineaFinal":3,"columnaFinal":30}]},
+{"texto":"\tmovb\t$1, (%rdi)","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":13}]},
+{"texto":"\tmovl\t$4096, %esi","origenes":[{"linea":5,"columna":5,"lineaFinal":5,"columnaFinal":20}]},
+{"texto":"\tjmp\tmunmap@PLT","origenes":[{"linea":5,"columna":5,"lineaFinal":5,"columnaFinal":20}]}
+]},
+{"id":"bytes-o2","profundidad":"bytes","variante":"x86-64 · GCC 15.2 · -O2","gramatica":"asm","procedencia":{"clase":"generada","orden":"gcc -std=gnu23 -O2 -c -o soltar.o soltar.c && objdump -drw soltar.o"},"lineas":[
+{"texto":"0000000000000000 <usar_y_soltar>:","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":28}]},
+{"texto":"   0:\tf3 0f 1e fa          \tendbr64","origenes":[{"linea":3,"columna":29,"lineaFinal":3,"columnaFinal":30}]},
+{"texto":"   4:\tc6 07 01             \tmovb   $0x1,(%rdi)","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":13}]},
+{"texto":"   7:\tbe 00 10 00 00       \tmov    $0x1000,%esi","origenes":[{"linea":5,"columna":5,"lineaFinal":5,"columnaFinal":20}]},
+{"texto":"   c:\te9 00 00 00 00       \tjmp    11 <usar_y_soltar+0x11>\td: R_X86_64_PLT32\tmunmap-0x4","origenes":[{"linea":5,"columna":5,"lineaFinal":5,"columnaFinal":20}]}
+]}
+]}

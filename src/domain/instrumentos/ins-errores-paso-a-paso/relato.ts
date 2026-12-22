@@ -30,13 +30,13 @@ function decirFalta({ clase, bytes: cuantos }: Falta, objeto: string): string {
   }
 }
 
-function sinFaltas({ objetos, paso, salida, hechos }: Estado): string {
+function sinFaltas({ objetos, paso, salida }: Estado): string {
   const nuevo = objetos.find(({ nace }) => nace === paso);
   if (nuevo !== undefined) return `Existe un objeto nuevo de ${bytes(nuevo.bytes)}, \`${nuevo.variable}\`.`;
   const muerto = objetos.find(({ muere }) => muere === paso);
   if (muerto !== undefined) return `Termina la vida de \`${muerto.variable}\`.`;
   if (salida !== null) return 'Lee solo bytes que el programa había escrito.';
-  return hechos.length === 0 ? 'Todo cabe y todo está vivo.' : 'No hay nada que objetar.';
+  return 'Todo cabe y todo está vivo.';
 }
 
 function segunC(estado: Estado): string {

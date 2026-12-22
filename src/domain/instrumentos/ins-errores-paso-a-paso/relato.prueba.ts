@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ENTORNO, ESCENAS, escena } from './escenas.ts';
 import { ejecutar } from './maquina.ts';
 import type { ClaseDeFalta } from './maquina.ts';
-import { copiar, imprimir, liberar, pedir } from './programa.ts';
+import { apuntar, copiar, imprimir, liberar, pedir } from './programa.ts';
 import type { Programa } from './programa.ts';
 import { relatar } from './relato.ts';
 
@@ -51,19 +51,51 @@ describe('lo que se cuenta de cada paso', () => {
     );
   });
 
-  it('nombra las ocho faltas con frases distintas', () => {
-    const programas: Record<ClaseDeFalta, Programa> = {
-      'escribe-fuera': [pedir('a', 1), copiar('a', 'xx')],
-      'lee-fuera': [pedir('a', 1), copiar('a', 'xx'), imprimir('a')],
-      'escribe-tarde': [pedir('a', 24), liberar('a'), copiar('a', 'x')],
-      'lee-tarde': [pedir('a', 24), liberar('a'), imprimir('a')],
-      'libera-otra-vez': [pedir('a', 24), liberar('a'), liberar('a')],
-      'lee-sin-escribir': [pedir('a', 24), imprimir('a')],
-      'copia-un-colgante': [pedir('a', 24), liberar('a'), { clase: 'apuntar', en: 'b', a: 'a' }],
-      'usa-sin-valor': [imprimir('a')],
+  it('nombra cada una de las ocho faltas', () => {
+    const casos: Record<ClaseDeFalta, readonly [Programa, string]> = {
+      'escribe-fuera': [[pedir('a', 1), copiar('a', 'xx')], 'Escribe 2 bytes más allá del final de `a`.'],
+      'lee-fuera': [
+        [pedir('a', 1), copiar('a', 'xx'), imprimir('a')],
+        'Lee 2 bytes más allá del final de `a`.',
+      ],
+      'escribe-tarde': [
+        [pedir('a', 24), liberar('a'), copiar('a', 'x')],
+        'Escribe 2 bytes en `a`, que ya se había liberado.',
+      ],
+      'lee-tarde': [
+        [pedir('a', 24), copiar('a', 'x'), liberar('a'), copiar('a', 'x'), imprimir('a')],
+        'Lee 2 bytes de `a`, que ya se había liberado.',
+      ],
+      'libera-otra-vez': [[pedir('a', 24), liberar('a'), liberar('a')], 'Libera `a` por segunda vez.'],
+      'lee-sin-escribir': [[pedir('a', 24), imprimir('a')], 'Lee 1 byte de `a` que nadie había escrito.'],
+      'copia-un-colgante': [
+        [pedir('a', 24), liberar('a'), apuntar('b', 'a')],
+        'Copia la dirección de `a`, que ya no existe.',
+      ],
+      'usa-sin-valor': [[imprimir('a')], 'Usa un puntero al que nadie ha dado valor.'],
     };
-    const frases = Object.values(programas).map((programa) => contar(programa).at(-1)?.segunC);
-    expect(new Set(frases).size).toBe(8);
+    for (const [clase, [programa, frase]] of Object.entries(casos)) {
+      expect(contar(programa).at(-1)?.segunC, clase).toBe(
+        `${frase} Desde aquí el comportamiento es indefinido.`,
+      );
+    }
+  });
+
+  it('cuenta también los pasos sin ninguna falta', () => {
+    const pasos = contar([
+      pedir('a', 24),
+      copiar('a', 'hola'),
+      apuntar('b', 'a'),
+      imprimir('b'),
+      liberar('b'),
+    ]);
+    expect(pasos.map(({ segunC }) => segunC)).toEqual([
+      'Existe un objeto nuevo de 24 bytes, `a`.',
+      'Todo cabe y todo está vivo.',
+      'Todo cabe y todo está vivo.',
+      'Lee solo bytes que el programa había escrito.',
+      'Termina la vida de `a`.',
+    ]);
   });
 
   it('ninguna escena deja un paso sin contar', () => {

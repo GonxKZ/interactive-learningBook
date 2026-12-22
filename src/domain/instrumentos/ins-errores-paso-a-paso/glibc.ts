@@ -126,7 +126,7 @@ export function octetosDe(texto: string): readonly number[] {
       .split('%')
       .map((cifras) => Number.parseInt(cifras, 16));
   };
-  return [...[...texto.toWellFormed()].flatMap(deLetra), 0];
+  return [...Array.from(texto.toWellFormed(), deLetra).flat(), 0];
 }
 
 /** `strcpy`: escribe el texto y su cero final sin preguntar cuánto cabe. */

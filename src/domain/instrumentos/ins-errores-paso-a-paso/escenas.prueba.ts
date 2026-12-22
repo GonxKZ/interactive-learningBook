@@ -22,6 +22,11 @@ describe('las escenas del capítulo', () => {
     expect(new Set(ESCENAS.map(({ id }) => id)).size).toBe(ESCENAS.length);
   });
 
+  it.each(ESCENAS)('la de $id dice cómo se llama y qué hay que hacer', ({ titulo, invitacion }) => {
+    expect(titulo).toMatch(/^\p{Lu}/u);
+    expect(invitacion).toMatch(/^\p{Lu}.+\.$/u);
+  });
+
   it('en la del apodo, glibc se entera de la falta dos instrucciones después', () => {
     const estados = correr('el-apodo');
     expect(balance(estados)).toEqual({ falta: 3, sintoma: 5 });

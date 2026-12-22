@@ -70,7 +70,10 @@ describe('pedir memoria', () => {
     const [a = 0] = en;
     const pisado = copiarTexto(copiarTexto(monton, a, 'x'.repeat(26), 1), a, `${'x'.repeat(24)}a`, 2);
     expect(leerPalabra(pisado, 0x28)).toBe(0x61n);
-    expect(pedir(pisado, 100).fin?.clase).toBe('fuera-del-modelo');
+    expect(pedir(pisado, 100).fin).toEqual({
+      clase: 'fuera-del-modelo',
+      motivo: 'la cima no tiene bastante memoria',
+    });
   });
 });
 
@@ -188,6 +191,75 @@ describe('direcciones que no son de nadie', () => {
     expect(liberar(monton, (en[0] ?? 0) + 1).fin).toEqual({
       clase: 'aborta',
       mensaje: 'free(): invalid pointer',
+    });
+  });
+
+  it('no libera la cima', () => {
+    const { monton } = pedirVarios(montonVacio(ENTORNO), 24);
+    const conListas = bien(liberar(monton, 0x10));
+    expect(liberar(conListas, (conListas.cima ?? 0) + 16).fin).toEqual({
+      clase: 'aborta',
+      mensaje: 'double free or corruption (top)',
+    });
+  });
+});
+
+describe('lo que el modelo deja a otros', () => {
+  it('fusionar un bloque que no cabe en las listas', () => {
+    const { monton, en } = pedirVarios(montonVacio(ENTORNO), 1033, 24);
+    expect(liberar(monton, en[0] ?? 0).fin).toEqual({
+      clase: 'fuera-del-modelo',
+      motivo: 'habría que fusionar bloques',
+    });
+  });
+
+  it('los de 1032 bytes todavía van a las listas', () => {
+    const { monton, en } = pedirVarios(montonVacio(ENTORNO), 1032, 24);
+    expect(pedirVarios(bien(liberar(monton, en[0] ?? 0)), 1032).en).toEqual([en[0]]);
+  });
+
+  describe('entregar al sistema un bloque con la marca de mmap', () => {
+    /** Cuatro bytes, F3 8F 80 80: la marca de `mmap` y un tamaño al que solo le faltan 16 para ser páginas enteras. */
+    const CABECERA_POSIBLE = '\u{cf000}';
+    /** Dos bloques. Si el primero mide 4088, el segundo empieza justo en una página. */
+    const conLaMarca = (primero: number, cabeceraFalsa: string): { monton: Monton; b: number } => {
+      const { monton, en } = pedirVarios(montonVacio(ENTORNO), primero, 24);
+      const b = en[1] ?? 0;
+      return { monton: copiarTexto(monton, b - 8, cabeceraFalsa, 1), b };
+    };
+    const MUNMAP = { clase: 'fuera-del-modelo', motivo: 'habría que llamar a munmap' };
+    const NO_VALE = { clase: 'aborta', mensaje: 'munmap_chunk(): invalid pointer' };
+
+    it('le parece posible si empieza en una página y mide páginas enteras', () => {
+      const { monton, b } = conLaMarca(4088, CABECERA_POSIBLE);
+      expect(b).toBe(0x1010);
+      expect(leerPalabra(monton, b - 8)).toBe(0x80808ff3n);
+      expect(liberar(monton, b).fin).toEqual(MUNMAP);
+    });
+
+    it('no, si empieza en mitad de una página', () => {
+      const { monton, b } = conLaMarca(24, CABECERA_POSIBLE);
+      expect(liberar(monton, b).fin).toEqual(NO_VALE);
+    });
+
+    it('no, si no mide páginas enteras', () => {
+      const { monton, b } = conLaMarca(4088, 'sss');
+      expect(liberar(monton, b).fin).toEqual(NO_VALE);
+    });
+
+    it('cuenta también lo que dicen los ocho bytes de delante, sin su primer bit', () => {
+      const { monton, b } = conLaMarca(4088, CABECERA_POSIBLE);
+      expect(liberar(copiarTexto(monton, b - 16, '\u0001', 1), b).fin).toEqual(MUNMAP);
+      expect(liberar(copiarTexto(monton, b - 16, 'p', 1), b).fin).toEqual(NO_VALE);
+    });
+
+    it('exige que la dirección caiga a una potencia de dos del principio de su página', () => {
+      // A 0x40 de la página. El bloque está a 0x30, y los ocho bytes de delante dicen justo eso.
+      const cabe = conLaMarca(4088 + 0x30, 'ï');
+      expect(liberar(copiarTexto(cabe.monton, cabe.b - 16, '\u0030', 1), cabe.b).fin).toEqual(MUNMAP);
+      // Lo mismo a 0x30, que no es potencia de dos.
+      const noCabe = conLaMarca(4088 + 0x20, 'ҏ');
+      expect(liberar(copiarTexto(noCabe.monton, noCabe.b - 16, '\u0020', 1), noCabe.b).fin).toEqual(NO_VALE);
     });
   });
 });

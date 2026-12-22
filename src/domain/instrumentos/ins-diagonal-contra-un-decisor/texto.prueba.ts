@@ -1,13 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Decisor, Programa, Resultado } from './decisores.ts';
 import { contrariaDe } from './decisores.ts';
-import {
-  comoDecide,
-  dondeSeQueda,
-  lineasDe,
-  nombreDeDecisor,
-  nombreDePrograma,
-} from './texto.ts';
+import { comoDecide, dondeSeQueda, lineasDe, nombreDeDecisor, nombreDePrograma } from './texto.ts';
 
 const limite = (pasos: number): Decisor => ({ tipo: 'limite', pasos });
 const DECISORES: readonly Decisor[] = [
@@ -61,7 +55,9 @@ describe('el texto de los programas', () => {
       'void sin_fin(void) {\n    entero i = 0;\n    while (1) i = i + 1;\n}',
     ]);
     for (const programa of PROGRAMAS) {
-      expect(lineasDe(programa)[0]?.codigo).toBe(`void ${nombreDePrograma(programa)}(${programa.tipo === 'contraria' ? 'const char *programa' : 'void'}) {`);
+      expect(lineasDe(programa)[0]?.codigo).toBe(
+        `void ${nombreDePrograma(programa)}(${programa.tipo === 'contraria' ? 'const char *programa' : 'void'}) {`,
+      );
     }
   });
 

@@ -1,7 +1,7 @@
 import type { Ecuacion } from '#dominio/explicaciones/ecuacion.ts';
 
 const ecuacion: Ecuacion = {
-  id: 'ec-tiempo-medio-de-acceso',
+  id: 'ec-acceso-medio-con-disco',
   titulo: 'Lo que cuesta de media tocar una página',
   tex: 'T = M + p \\cdot D',
   seLee:

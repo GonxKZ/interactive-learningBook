@@ -186,7 +186,25 @@ export class DiseccionViva extends HTMLElement {
       });
     };
     addEventListener('scroll', seguir, { capture: true, passive: true, signal: fin.signal });
-    addEventListener('resize', seguir, { signal: fin.signal });
+    addEventListener(
+      'resize',
+      (evento) => {
+        // Donde se tocó ya no es el mismo sitio.
+        if (this.#abierto !== null) this.#abierto = { ...this.#abierto, toque: undefined };
+        seguir(evento);
+      },
+      { signal: fin.signal },
+    );
+    // Al girar el teléfono, la pieza puede haber caído en otra hoja: su papelito no se queda aquí sin ella.
+    this.closest('[data-libro]')?.addEventListener(
+      'libro:pagina-quieta',
+      () => {
+        const marcas = parada === null ? this.#marcasDe(pieza) : [parada];
+        if (cajaDe(marcas, this.#aLaVista()) === null) this.#cerrar();
+        else this.#colocar(false);
+      },
+      { signal: fin.signal },
+    );
     document.addEventListener(
       'click',
       ({ target }) => {
@@ -246,10 +264,17 @@ export class DiseccionViva extends HTMLElement {
     }
   }
 
+  /** Lo que se ve del libro. Fuera de él, la ventana. */
+  #aLaVista(): DOMRect {
+    const paginas = this.closest('[data-libro]')?.querySelector('.hojas > .paginas');
+    return paginas?.getBoundingClientRect() ?? new DOMRect(0, 0, innerWidth, innerHeight);
+  }
+
   /** La hoja en la que se abre el papelito: un programa más alto que una página ocupa varias. */
   #hojaDe({ trozo, parada, toque }: Abierto): DOMRect {
+    const vista = this.#aLaVista();
     const hojas = [...this.getClientRects()].filter(
-      ({ left, right, width }) => width > 0 && right > 0 && left < innerWidth,
+      ({ left, width }) => width > 0 && estaEn(vista, left + width / 2),
     );
     const conAlgoDe = (uno: Element | null | undefined): DOMRect | undefined =>
       hojas.find((hoja) => uno !== null && uno !== undefined && cajaDe([uno], hoja) !== null);

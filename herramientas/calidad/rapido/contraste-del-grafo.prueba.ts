@@ -9,10 +9,10 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
-import paquete from '../../package.json' with { type: 'json' };
+import paquete from '../../../package.json' with { type: 'json' };
 import { especificadoresDe, leerAlias, resolver } from './grafo.ts';
 
-const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
+const RAIZ = fileURLToPath(new URL('../../../', import.meta.url));
 const archivos = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z'], {
   cwd: RAIZ,
   encoding: 'utf8',

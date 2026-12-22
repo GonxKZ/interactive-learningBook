@@ -1,0 +1,206 @@
+/**
+ * Qué hay que mirar para saber si una comprobación daría hoy lo mismo que la última vez. Cada función
+ * devuelve la clave de una comprobación: si la clave no ha cambiado, el resultado tampoco.
+ *
+ * Todas incluyen el entorno, así que cambiar una versión, una opción o estas mismas herramientas obliga a
+ * comprobarlo todo otra vez.
+ */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { huellaDe, huellaDeGrupo, resumir } from './arbol.ts';
+import type { Arbol } from './arbol.ts';
+import { cierre, crearGrafo, leerAlias } from './grafo.ts';
+import type { Grafo } from './grafo.ts';
+import { INTERFAZ } from './lecturas.ts';
+
+const CODIGO = /\.(?:ts|tsx|mts|cts|js|jsx|mjs|cjs|astro)$/u;
+const TYPESCRIPT = /\.(?:ts|tsx|mts|cts)$/u;
+const PRUEBA = /\.(?:prueba|propiedades)\.tsx?$/u;
+const PRUEBA_DE_NAVEGADOR = /^pruebas\/navegador\/.*\.navegador\.ts$/u;
+const DE_CONSTRUCCION = 'pruebas/construccion/';
+const CAPITULO = /^contenido\/.*\.mdx$/u;
+/** Lo que decide cómo se da formato a un archivo, esté donde esté. */
+const DEL_FORMATO =
+  /(?:^|\/)(?:\.prettierrc[^/]*|prettier\.config\.[^/]+|\.prettierignore|\.gitignore|\.editorconfig)$/u;
+/** Documentos y flujos que no llegan a ninguna página. La guía de componentes sí: sus ejemplos se construyen. */
+const FUERA_DEL_SITIO = /^(?:docs\/(?!guias\/componentes\/)|\.github\/|\.githooks\/|[^/]+\.md$)/u;
+/** Declara tipos para todos los archivos, también para los que no lo importan. */
+const PARA_TODOS = /\.d\.(?:[^/]+\.)?[cm]?ts$/u;
+const AMPLIA_LO_GLOBAL = /^\s*(?:export\s+)?declare\s+(?:global|module)\b/mu;
+/** Con esto, lo que carga un módulo depende de qué archivos haya, y no solo de lo que diga. */
+const BUSCA_ARCHIVOS = /\bimport\.meta\.glob\b/u;
+
+/** Variables que cambian lo que hace una prueba. Las de cada sesión no cuentan. */
+const VARIABLE = /\bprocess\.env(?:\.|\[\s*['"])([A-Z][A-Z0-9_]*)/gu;
+const DE_LA_SESION =
+  /^(?:PATH|HOME|TMPDIR|NODE_OPTIONS|GITHUB_.*|ESTRATOS_(?:TESTIGO\w*|DIARIOS|COBERTURA|INFORME))$/u;
+
+export interface Proyecto {
+  readonly arbol: Arbol;
+  readonly grafo: Grafo;
+  readonly textos: ReadonlyMap<string, string>;
+  readonly entorno: string;
+  /** Las rutas que se dibujan, con todo lo que importan y todo lo que no es código. */
+  readonly interfaz: ReadonlySet<string>;
+}
+
+function variablesDe(textos: Iterable<string>): readonly string[] {
+  const nombres = new Set<string>();
+  for (const texto of textos) for (const [, nombre = ''] of texto.matchAll(VARIABLE)) nombres.add(nombre);
+  return [...nombres].filter((nombre) => !DE_LA_SESION.test(nombre)).sort();
+}
+
+export function leerProyecto(arbol: Arbol, imports: Readonly<Record<string, string>>): Proyecto {
+  const rutas = [...arbol.huellas.keys()];
+  const deCodigo = rutas.filter((ruta) => CODIGO.test(ruta));
+  const textos = new Map(deCodigo.map((ruta) => [ruta, readFileSync(join(arbol.raiz, ruta), 'utf8')]));
+  const grafo = crearGrafo(textos, leerAlias(imports), rutas);
+  const entorno = resumir([
+    process.version,
+    process.platform,
+    huellaDeGrupo(arbol, [
+      'package.json',
+      'pnpm-lock.yaml',
+      // Lo instalado de verdad, por si nadie ha pasado `pnpm install` después de cambiar de versión.
+      'node_modules/.pnpm/lock.yaml',
+      ...cierre(grafo, ['herramientas/calidad/rapido.ts']),
+      ...rutas.filter((ruta) => ruta.startsWith('herramientas/calidad/rapido/') && !PRUEBA.test(ruta)),
+    ]),
+    ...variablesDe(textos.values()).map((nombre) => `${nombre}=${process.env[nombre] ?? ''}`),
+  ]);
+  const seDibuja = (ruta: string): boolean =>
+    /^(?:src\/(?:pages|ui)|integraciones|contenido)\//u.test(ruta) && !PRUEBA.test(ruta);
+  const interfaz = new Set([
+    ...cierre(grafo, ['astro.config.ts', 'src/content.config.ts', ...deCodigo.filter(seDibuja)]),
+    ...rutas.filter((ruta) => !CODIGO.test(ruta) && !CAPITULO.test(ruta) && !FUERA_DEL_SITIO.test(ruta)),
+    ...['ejemplos/', 'rayosx/', 'datos/', 'public/'].flatMap((carpeta) =>
+      rutas.filter((ruta) => ruta.startsWith(carpeta)),
+    ),
+  ]);
+  return { arbol, grafo, textos, entorno, interfaz };
+}
+
+const rutasDe = ({ arbol }: Proyecto): readonly string[] => [...arbol.huellas.keys()];
+
+const con = (proyecto: Proyecto, nombre: string, rutas: Iterable<string>): string =>
+  resumir([nombre, proyecto.entorno, huellaDeGrupo(proyecto.arbol, rutas)]);
+
+/** Los archivos cuyos tipos ven todos los demás, y los que genera Astro. */
+function globales({ textos, grafo, arbol }: Proyecto): ReadonlySet<string> {
+  const declaran = [...textos]
+    .filter(
+      ([ruta, texto]) => PARA_TODOS.test(ruta) || (TYPESCRIPT.test(ruta) && AMPLIA_LO_GLOBAL.test(texto)),
+    )
+    .map(([ruta]) => ruta);
+  const configuraciones = [...arbol.huellas.keys()].filter((ruta) => /^tsconfig[^/]*\.json$/u.test(ruta));
+  return new Set([
+    ...cierre(grafo, declaran),
+    ...cierre(grafo, ['src/content.config.ts', 'astro.config.ts']),
+    ...configuraciones,
+    '.astro/types.d.ts',
+    '.astro/content.d.ts',
+  ]);
+}
+
+export const claveDeFormato = (proyecto: Proyecto, ruta: string): string =>
+  con(proyecto, `formato ${ruta}`, [ruta, ...rutasDe(proyecto).filter((otra) => DEL_FORMATO.test(otra))]);
+
+export function claveDeTipos(proyecto: Proyecto, dondeEmpieza: (ruta: string) => boolean): string {
+  const suyos = [...proyecto.textos.keys()].filter((ruta) => TYPESCRIPT.test(ruta) && dondeEmpieza(ruta));
+  return con(proyecto, 'tipos', [...cierre(proyecto.grafo, suyos), ...globales(proyecto)]);
+}
+
+/**
+ * `astro check` mira también los `.ts`, pero en ellos solo ve algo que `tsc` no ve si llegan hasta un
+ * `.astro`: `tsc` da por bueno cualquier uso de un componente.
+ */
+export function claveDeAstro(proyecto: Proyecto): string {
+  const esAstro = (ruta: string): boolean => ruta.endsWith('.astro');
+  const suyos = [...proyecto.textos.keys()].filter((ruta) =>
+    [...cierre(proyecto.grafo, [ruta])].some(esAstro),
+  );
+  return con(proyecto, 'astro', [...cierre(proyecto.grafo, suyos), ...globales(proyecto)]);
+}
+
+/**
+ * Las reglas con tipos dependen de lo que declaran los archivos importados. Por eso la caché de ESLint,
+ * que solo mira el propio archivo, da por buenos errores nuevos.
+ */
+export function clavesDeEstilo(proyecto: Proyecto): ReadonlyMap<string, string> {
+  const comunes = huellaDeGrupo(proyecto.arbol, [
+    ...globales(proyecto),
+    ...cierre(proyecto.grafo, ['eslint.config.js']),
+  ]);
+  return new Map(
+    [...proyecto.textos.keys()].map((ruta) => [
+      ruta,
+      resumir([comunes, con(proyecto, `estilo ${ruta}`, cierre(proyecto.grafo, [ruta]))]),
+    ]),
+  );
+}
+
+export const pruebasDeVitest = (proyecto: Proyecto): readonly string[] =>
+  rutasDe(proyecto).filter(
+    (ruta) =>
+      PRUEBA.test(ruta) &&
+      !ruta.startsWith(DE_CONSTRUCCION) &&
+      /^(?:src|herramientas|integraciones|servidor|pruebas)\//u.test(ruta),
+  );
+
+export const configuracionDeVitest = (proyecto: Proyecto): string =>
+  con(proyecto, 'vitest', [
+    ...cierre(proyecto.grafo, ['vitest.config.ts']),
+    ...rutasDe(proyecto).filter((ruta) => ruta.startsWith('pruebas/configuracion/')),
+    'tsconfig.json',
+  ]);
+
+/** Los archivos de los que se mide la cobertura. La lista es más ancha que la de Vitest: sobrar no importa. */
+export const conCobertura = (ruta: string): boolean =>
+  /^src\/(?:domain|application|infrastructure)\/.*\.ts$/u.test(ruta);
+
+export const claveDeCobertura = (proyecto: Proyecto, trazas: Iterable<string>): string =>
+  resumir([
+    con(proyecto, 'cobertura', [
+      ...cierre(proyecto.grafo, ['vitest.config.ts']),
+      ...rutasDe(proyecto).filter(conCobertura),
+    ]),
+    ...[...trazas].sort(),
+  ]);
+
+export const pruebasDeNavegador = (proyecto: Proyecto): readonly string[] =>
+  rutasDe(proyecto).filter((ruta) => PRUEBA_DE_NAVEGADOR.test(ruta));
+
+export const configuracionDeNavegador = (proyecto: Proyecto): string =>
+  con(proyecto, 'navegador', cierre(proyecto.grafo, ['playwright.config.ts']));
+
+export const claveDeConstruccion = (proyecto: Proyecto): string =>
+  con(proyecto, 'construccion', [
+    ...proyecto.interfaz,
+    ...cierre(
+      proyecto.grafo,
+      [...proyecto.textos.keys(), 'vitest.construccion.config.ts'].filter(
+        (ruta) => ruta.startsWith(DE_CONSTRUCCION) || ruta === 'vitest.construccion.config.ts',
+      ),
+    ),
+  ]);
+
+/** El libro entero, con todos sus capítulos: uno puede enlazar a otro o repetir su nombre. */
+export const claveDelSitio = (proyecto: Proyecto): string =>
+  con(proyecto, 'sitio', [
+    ...proyecto.interfaz,
+    ...rutasDe(proyecto).filter((ruta) => CAPITULO.test(ruta)),
+    ...cierre(proyecto.grafo, ['herramientas/busqueda/indexar.ts']),
+  ]);
+
+/** Los tipos que genera Astro salen de aquí. */
+export const claveDeSincronia = (proyecto: Proyecto): string =>
+  con(proyecto, 'sincronia', cierre(proyecto.grafo, ['src/content.config.ts', 'astro.config.ts']));
+
+/** La huella de una entrada de una traza, también de las que valen por muchas. */
+export function huellaDeEntrada(proyecto: Proyecto, ruta: string): string {
+  if (ruta === INTERFAZ) return huellaDeGrupo(proyecto.arbol, proyecto.interfaz);
+  return huellaDe(proyecto.arbol, ruta);
+}
+
+export const buscaArchivos = (proyecto: Proyecto, rutas: Iterable<string>): boolean =>
+  [...rutas].some((ruta) => BUSCA_ARCHIVOS.test(proyecto.textos.get(ruta) ?? ''));

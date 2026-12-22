@@ -14,67 +14,26 @@ const DINAMICA = /\bimport\s*\(\s*(['"`])([^'"`\n]+)\1\s*[,)]/gu;
 /** `/// <reference path="…" />` */
 const REFERENCIA = /\/\/\/\s*<reference\s+path\s*=\s*(['"])([^'"\n]+)\1/gu;
 
+/** Una cadena entera, o un comentario. Las cadenas se buscan para no confundir con uno lo que haya dentro. */
+const CADENA_O_COMENTARIO =
+  /'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\[\s\S]|[^`\\])*`|\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/gu;
+
 /**
- * Sustituye comentarios `//…` y `/*…*\/` por espacios (mismo largo y mismos saltos de línea) sin tocar
- * las cadenas, para que un comentario con comillas o `;` dentro de un `import { … } from` no oculte la
- * importación y los índices sigan coincidiendo con el texto original.
+ * Cambia los comentarios por espacios, para que uno con comillas o `;` dentro de un `import { … } from` no
+ * oculte la importación. Conserva el largo, así que las posiciones siguen siendo las del original.
  */
-function sinComentarios(texto: string): string {
-  const salida: string[] = [];
-  let i = 0;
-  while (i < texto.length) {
-    const c = texto.charAt(i);
-    const siguiente = texto.charAt(i + 1);
-    if (c === "'" || c === '"' || c === '`') {
-      const multilinea = c === '`';
-      salida.push(c);
-      i += 1;
-      while (i < texto.length) {
-        const d = texto.charAt(i);
-        salida.push(d);
-        i += 1;
-        if (d === '\\' && i < texto.length) {
-          salida.push(texto.charAt(i));
-          i += 1;
-        } else if (d === c || (!multilinea && d === '\n')) {
-          break;
-        }
-      }
-    } else if (c === '/' && siguiente === '/') {
-      while (i < texto.length && texto.charAt(i) !== '\n') {
-        salida.push(' ');
-        i += 1;
-      }
-    } else if (c === '/' && siguiente === '*') {
-      salida.push(' ', ' ');
-      i += 2;
-      while (i < texto.length) {
-        const d = texto.charAt(i);
-        if (d === '*' && texto.charAt(i + 1) === '/') {
-          salida.push(' ', ' ');
-          i += 2;
-          break;
-        }
-        salida.push(d === '\n' ? '\n' : ' ');
-        i += 1;
-      }
-    } else {
-      salida.push(c);
-      i += 1;
-    }
-  }
-  return salida.join('');
-}
+const sinComentarios = (texto: string): string =>
+  texto.replace(CADENA_O_COMENTARIO, (trozo) => (trozo.startsWith('/') ? ' '.repeat(trozo.length) : trozo));
 
 /** Lo que importa un archivo de código, un `.astro` o un capítulo, en el orden en que aparece. */
 export function especificadoresDe(texto: string): readonly string[] {
-  const limpio = sinComentarios(texto);
-  const encontrados = [
-    ...[DESDE, SOLO_EFECTOS, DINAMICA].flatMap((patron) =>
-      [...limpio.matchAll(patron)].map(({ index, 2: especificador = '' }) => ({ index, especificador })),
+  // Con comentarios y sin ellos. Uno dentro de las llaves esconde la importación, y una expresión regular
+  // puede parecer el principio de un comentario. Encontrar de más solo cuesta repetir una comprobación.
+  const encontrados = [texto, sinComentarios(texto)].flatMap((version) =>
+    [DESDE, SOLO_EFECTOS, DINAMICA, REFERENCIA].flatMap((patron) =>
+      [...version.matchAll(patron)].map(({ index, 2: especificador = '' }) => ({ index, especificador })),
     ),
-    ...[...texto.matchAll(REFERENCIA)].map(({ index, 2: especificador = '' }) => ({ index, especificador })),
-  ];
+  );
   encontrados.sort((a, b) => a.index - b.index);
   return [...new Set(encontrados.map(({ especificador }) => especificador))];
 }
@@ -143,10 +102,8 @@ export function resolver(
 }
 
 export interface Grafo {
-  /** Todos los archivos de código leídos para construir el grafo. */
-  readonly archivos: ReadonlySet<string>;
-  /** De cada archivo, los que lo importan. */
-  readonly dependientes: ReadonlyMap<string, ReadonlySet<string>>;
+  /** De cada archivo de código, los archivos del proyecto que importa, existan o no. */
+  readonly importa: ReadonlyMap<string, ReadonlySet<string>>;
 }
 
 /** `textos` son los archivos de código con su contenido; `otros`, los demás que existen (hojas, JSON…). */
@@ -155,35 +112,26 @@ export function crearGrafo(
   alias: Alias,
   otros: Iterable<string> = [],
 ): Grafo {
-  const archivos = new Set(textos.keys());
-  const existentes = new Set([...archivos, ...otros]);
+  const existentes = new Set([...textos.keys(), ...otros]);
   const existe = (ruta: string): boolean => existentes.has(ruta);
-  const dependientes = new Map<string, Set<string>>();
+  const importa = new Map<string, ReadonlySet<string>>();
   for (const [ruta, texto] of textos) {
-    for (const especificador of especificadoresDe(texto)) {
-      const destino = resolver(especificador, ruta, existe, alias);
-      if (destino === null || destino === ruta) continue;
-      const quienes = dependientes.get(destino) ?? new Set<string>();
-      quienes.add(ruta);
-      dependientes.set(destino, quienes);
-    }
+    const destinos = especificadoresDe(texto)
+      .map((especificador) => resolver(especificador, ruta, existe, alias))
+      .filter((destino) => destino !== null);
+    importa.set(ruta, new Set(destinos));
   }
-  return { archivos, dependientes };
+  return { importa };
 }
 
-/** Lo cambiado y todo lo que depende de ello, directa o indirectamente. */
-export function afectados(grafo: Grafo, cambiados: Iterable<string>): ReadonlySet<string> {
+/** Estos archivos y todo lo que importan, directa o indirectamente. */
+export function cierre(grafo: Grafo, rutas: Iterable<string>): ReadonlySet<string> {
   const vistos = new Set<string>();
-  const pendientes = [...cambiados];
+  const pendientes = [...rutas];
   for (let ruta = pendientes.pop(); ruta !== undefined; ruta = pendientes.pop()) {
     if (vistos.has(ruta)) continue;
     vistos.add(ruta);
-    // Quien escribió la importación sin extensión o apuntando a la carpeta aparece con esa ruta.
-    const sinExtension = ruta.replace(/(?:\.d)?\.[^./]+$/u, '');
-    const carpeta = ruta.replace(/\/index\.[^./]+$/u, '');
-    for (const clave of new Set([ruta, sinExtension, carpeta])) {
-      for (const dependiente of grafo.dependientes.get(clave) ?? []) pendientes.push(dependiente);
-    }
+    pendientes.push(...(grafo.importa.get(ruta) ?? []));
   }
   return vistos;
 }

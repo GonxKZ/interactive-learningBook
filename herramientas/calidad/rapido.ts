@@ -1,250 +1,111 @@
 /**
- * Comprobaciones incrementales sobre lo que ha cambiado en la rama actual.
+ * Lo mismo que `pnpm verificar` y la construcción de la CI, sin repetir lo que ya pasó con el mismo
+ * contenido. Si aquí sale todo en verde, cada comprobación ha pasado alguna vez con exactamente lo que
+ * hay ahora en cada archivo del que depende.
  *
- *   pnpm rapido                     comprueba solo lo afectado desde la base de la rama
- *   pnpm rapido --desde origin/main usa otra base
- *   pnpm rapido --plan              muestra qué comprobaría sin ejecutar nada
- *   pnpm rapido --arreglar          aplica el formato con Prettier antes del resto
+ *   pnpm rapido                comprueba lo que haga falta
+ *   pnpm rapido --plan         dice qué comprobaría
+ *   pnpm rapido --arreglar     da formato antes de empezar
+ *   pnpm rapido --sin-memoria  lo comprueba todo, y lo anota
  */
-import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import paquete from '../../package.json' with { type: 'json' };
-import { construir } from '../../pruebas/construccion/construir.ts';
-import { defectosDePublicacion } from '../repo/reglas-publicacion.ts';
-import { buscarBase, gitEn, leerCambios } from './cambios.ts';
-import type { Estados, Git } from './cambios.ts';
-import { crearGrafo, leerAlias } from './grafo.ts';
-import type { Grafo } from './grafo.ts';
-import { planificar } from './plan.ts';
-import type { Plan } from './plan.ts';
+import { huellaDe, leerArbol, resumir, tocadoDesde } from './rapido/arbol.ts';
+import { navegador, pruebas } from './rapido/con-pruebas.ts';
+import { ASTRO, ejecutar, PRETTIER, RAIZ, TEMPORAL, TSC, VITEST } from './rapido/ejecutar.ts';
+import { abrirMemoria } from './rapido/memoria.ts';
+import type { Memoria } from './rapido/memoria.ts';
+import { estilo, formato } from './rapido/por-archivos.ts';
+import {
+  claveDeAstro,
+  claveDeConstruccion,
+  claveDelSitio,
+  claveDeSincronia,
+  claveDeTipos,
+  leerProyecto,
+} from './rapido/proyecto.ts';
+import type { Proyecto } from './rapido/proyecto.ts';
+import { deUna } from './rapido/tarea.ts';
+import type { Orden, Tarea } from './rapido/tarea.ts';
 
-const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
-const BYTES_DE_SONDEO = 8000;
-const CODIGO_GRAFO = /\.(?:ts|tsx|mts|cts|js|mjs|cjs|astro|mdx)$/u;
-const IGNORADOS_GRAFO = [
-  'dist/',
-  '.astro/',
-  '.cache/',
-  '.worktrees/',
-  '.equipo/',
-  'ejemplos/',
-  'rayosx/',
-  'datos/',
-  'public/',
-];
-const PRUEBA_CONSTRUCCION_PRINCIPAL = 'pruebas/construccion/construccion.prueba.ts';
+const compilar = (configuracion: string, apuntes: string): Orden => ({
+  argumentos: [
+    TSC,
+    '--noEmit',
+    '-p',
+    configuracion,
+    '--incremental',
+    '--tsBuildInfoFile',
+    join(TEMPORAL, apuntes),
+  ],
+});
 
-export interface OpcionesDeOrden {
-  readonly arreglar: boolean;
+const esDelNucleo = (ruta: string): boolean => /^src\/(?:domain|application)\//u.test(ruta);
+
+/**
+ * Dos filas a la vez. Lo que escribe en `.astro` va seguido, y el navegador al final, cuando la otra fila
+ * suele haber terminado: algunas de sus pruebas miran cómo se mueve algo.
+ */
+function planificar(proyecto: Proyecto, memoria: Memoria): readonly (readonly Tarea[])[] {
+  const entera = (nombre: string, clave: string, ...ordenes: readonly Orden[]): Tarea =>
+    deUna(proyecto, memoria, nombre, clave, ordenes);
+  return [
+    [
+      entera('guardia', resumir([proyecto.entorno, proyecto.arbol.todo]), {
+        argumentos: ['herramientas/repo/guardia-publicacion.ts'],
+      }),
+      formato(proyecto, memoria),
+      entera(
+        'tipos:dominio',
+        claveDeTipos(proyecto, esDelNucleo),
+        compilar('tsconfig.dominio.json', 'dominio.tsbuildinfo'),
+      ),
+      entera(
+        'tipos:app',
+        claveDeTipos(proyecto, () => true),
+        compilar('tsconfig.json', 'app.tsbuildinfo'),
+      ),
+      estilo(proyecto, memoria),
+    ],
+    [
+      pruebas(proyecto, memoria),
+      entera('tipos:astro', claveDeAstro(proyecto), {
+        argumentos: [ASTRO, 'check', '--noSync', '--minimumFailingSeverity', 'warning'],
+      }),
+      // Lo mismo que `pnpm build`, en otra carpeta para no pisar el sitio que alguien esté mirando.
+      entera(
+        'libro',
+        claveDelSitio(proyecto),
+        { argumentos: [ASTRO, 'build', '--force', '--outDir', '.cache/rapido/libro/dist'] },
+        {
+          argumentos: [join(RAIZ, 'herramientas/busqueda/indexar.ts')],
+          carpeta: join(TEMPORAL, 'libro'),
+        },
+      ),
+      entera('construccion', claveDeConstruccion(proyecto), {
+        argumentos: [VITEST, 'run', '--allowOnly=false', '--config=vitest.construccion.config.ts'],
+      }),
+      navegador(proyecto, memoria),
+    ],
+  ];
 }
 
-export type Paso =
-  | {
-      readonly clase: 'guardia';
-      readonly nombre: 'guardia';
-      readonly detalle: string;
-      readonly archivos: readonly string[];
-    }
-  | {
-      readonly clase: 'capitulos';
-      readonly nombre: 'capitulos';
-      readonly detalle: string;
-      readonly archivos: readonly string[];
-    }
-  | {
-      readonly clase: 'muestra';
-      readonly nombre: 'muestra';
-      readonly detalle: string;
-    }
-  | {
-      readonly clase: 'orden';
-      readonly nombre: string;
-      readonly detalle: string;
-      readonly programa: string;
-      readonly argumentos: readonly string[];
-      readonly entorno?: Readonly<Record<string, string>>;
-    };
-
-const cuenta = (n: number, singular: string, plural: string): string => `${n} ${n === 1 ? singular : plural}`;
-
-export function ordenesDelPlan(plan: Plan, { arreglar }: OpcionesDeOrden): readonly Paso[] {
-  const pasos: Paso[] = [];
-
-  if (plan.guardia.length > 0) {
-    pasos.push({
-      clase: 'guardia',
-      nombre: 'guardia',
-      detalle: cuenta(plan.guardia.length, 'archivo', 'archivos'),
-      archivos: plan.guardia,
-    });
-  }
-
-  if (plan.formato.todo || plan.formato.archivos.length > 0) {
-    const modo = arreglar ? '--write' : '--check';
-    const argumentos = plan.formato.todo
-      ? ['exec', 'prettier', modo, '.']
-      : ['exec', 'prettier', modo, '--ignore-unknown', ...plan.formato.archivos];
-    pasos.push({
-      clase: 'orden',
-      nombre: 'formato',
-      detalle: plan.formato.todo
-        ? 'todo el proyecto'
-        : cuenta(plan.formato.archivos.length, 'archivo', 'archivos'),
-      programa: 'pnpm',
-      argumentos,
-    });
-  }
-
-  if (plan.tipos) {
-    pasos.push({
-      clase: 'orden',
-      nombre: 'tipos:dominio',
-      detalle: 'tsconfig.dominio.json',
-      programa: 'pnpm',
-      argumentos: [
-        'exec',
-        'tsc',
-        '--noEmit',
-        '-p',
-        'tsconfig.dominio.json',
-        '--incremental',
-        '--tsBuildInfoFile',
-        '.cache/tipos-dominio.tsbuildinfo',
-      ],
-    });
-    pasos.push({
-      clase: 'orden',
-      nombre: 'tipos:app',
-      detalle: 'tsconfig.json',
-      programa: 'pnpm',
-      argumentos: [
-        'exec',
-        'tsc',
-        '--noEmit',
-        '-p',
-        'tsconfig.json',
-        '--incremental',
-        '--tsBuildInfoFile',
-        '.cache/tipos-app.tsbuildinfo',
-      ],
-    });
-  }
-
-  if (plan.astro.todo || plan.astro.archivos.length > 0) {
-    pasos.push({
-      clase: 'orden',
-      nombre: 'tipos:astro',
-      detalle: plan.astro.todo
-        ? 'todo el proyecto'
-        : cuenta(plan.astro.archivos.length, 'archivo .astro', 'archivos .astro'),
-      programa: 'pnpm',
-      argumentos: ['exec', 'astro', 'check', '--minimumFailingSeverity', 'warning'],
-    });
-  }
-
-  if (plan.lint.todo || plan.lint.archivos.length > 0) {
-    // Sin `--cache`: las reglas con tipos dependen de módulos importados y la caché por archivo oculta fallos.
-    const argumentos = plan.lint.todo
-      ? ['exec', 'eslint', '.', '--max-warnings', '0']
-      : ['exec', 'eslint', '--max-warnings', '0', '--no-warn-ignored', ...plan.lint.archivos];
-    pasos.push({
-      clase: 'orden',
-      nombre: 'lint',
-      detalle: plan.lint.todo ? 'todo el proyecto' : cuenta(plan.lint.archivos.length, 'archivo', 'archivos'),
-      programa: 'pnpm',
-      argumentos,
-    });
-  }
-
-  if (plan.pruebas.todo || plan.pruebas.archivos.length > 0) {
-    const argumentos = plan.pruebas.todo
-      ? ['exec', 'vitest', 'run', '--maxWorkers=3']
-      : [
-          'exec',
-          'vitest',
-          'related',
-          '--run',
-          '--maxWorkers=3',
-          '--passWithNoTests',
-          ...plan.pruebas.archivos,
-        ];
-    pasos.push({
-      clase: 'orden',
-      nombre: 'pruebas',
-      detalle: plan.pruebas.todo ? 'todas' : cuenta(plan.pruebas.archivos.length, 'entrada', 'entradas'),
-      programa: 'pnpm',
-      argumentos,
-    });
-  }
-
-  if (plan.construccion.todo || plan.construccion.archivos.length > 0) {
-    const argumentos = plan.construccion.todo
-      ? ['exec', 'vitest', 'run', '--config', 'vitest.construccion.config.ts']
-      : ['exec', 'vitest', 'run', '--config', 'vitest.construccion.config.ts', ...plan.construccion.archivos];
-    pasos.push({
-      clase: 'orden',
-      nombre: 'construccion',
-      detalle: plan.construccion.todo
-        ? 'todas'
-        : cuenta(plan.construccion.archivos.length, 'archivo', 'archivos'),
-      programa: 'pnpm',
-      argumentos,
-    });
-  }
-
-  if (plan.capitulos.length > 0) {
-    pasos.push({
-      clase: 'capitulos',
-      nombre: 'capitulos',
-      detalle: cuenta(plan.capitulos.length, 'capítulo', 'capítulos'),
-      archivos: plan.capitulos,
-    });
-  }
-
-  const construccionCubreMuestra =
-    plan.construccion.todo || plan.construccion.archivos.includes(PRUEBA_CONSTRUCCION_PRINCIPAL);
-  if (plan.muestra && !construccionCubreMuestra) {
-    pasos.push({
-      clase: 'muestra',
-      nombre: 'muestra',
-      detalle: 'guía de componentes',
-    });
-  }
-
-  if (plan.navegador.length > 0) {
-    pasos.push({
-      clase: 'orden',
-      nombre: 'navegador',
-      detalle: cuenta(plan.navegador.length, 'prueba', 'pruebas'),
-      programa: 'pnpm',
-      argumentos: ['exec', 'playwright', 'test', '--workers=1', ...plan.navegador],
-      entorno: { NODE_OPTIONS: '--disable-warning=ExperimentalWarning' },
-    });
-  }
-
-  return pasos;
-}
-
-export function revisarGuardia(raiz: string, archivos: readonly string[]): readonly string[] {
-  const defectos: string[] = [];
-  for (const ruta of archivos) {
-    const absoluta = join(raiz, ruta);
-    if (!existsSync(absoluta)) continue;
-    const contenido = readFileSync(absoluta);
-    const binario = contenido.subarray(0, BYTES_DE_SONDEO).includes(0);
-    for (const defecto of defectosDePublicacion({
-      ruta,
-      bytes: statSync(absoluta).size,
-      texto: binario ? null : contenido.toString('utf8'),
-    })) {
-      defectos.push(`${ruta}: ${defecto}`);
-    }
-  }
-  return defectos;
+/** Los tipos del contenido los genera Astro, y los leen `tsc`, `astro check` y ESLint. */
+async function sincronizar(proyecto: Proyecto): Promise<boolean> {
+  const marca = join(TEMPORAL, 'sincronia');
+  const clave = claveDeSincronia(proyecto);
+  const alDia =
+    existsSync(join(RAIZ, '.astro/types.d.ts')) && existsSync(marca) && readFileSync(marca, 'utf8') === clave;
+  if (alDia) return true;
+  const { bien, texto } = await ejecutar([ASTRO, 'sync']);
+  if (bien) writeFileSync(marca, clave);
+  else console.error(texto.trim());
+  return bien;
 }
 
 export function formatearDuracion(ms: number): string {
@@ -253,134 +114,85 @@ export function formatearDuracion(ms: number): string {
   return `${(Math.round(ms / 100) / 10).toFixed(1).replace('.', ',')} s`;
 }
 
-const DISPARA_ASTRO_SYNC = new Set(['src/content.config.ts', 'astro.config.ts']);
-
-/** Si hace falta regenerar `.astro/types.d.ts` antes de pasar `tsc` o `astro check`. */
-export function necesitaAstroSync(cambios: Estados, plan: Plan, tiposGenerados: boolean): boolean {
-  const usaTiposAstro = plan.tipos || plan.astro.todo || plan.astro.archivos.length > 0;
-  if (!usaTiposAstro) return false;
-  if (!tiposGenerados) return true;
-  return [...cambios.presentes, ...cambios.borrados].some((ruta) => DISPARA_ASTRO_SYNC.has(ruta));
+/** Si alguien guarda un archivo mientras se comprueba, no se sabe qué versión pasó. */
+function sinCambios(antes: Proyecto, desde: number): boolean {
+  const ahora = leerArbol(RAIZ);
+  const cambiadas = [...new Set([...ahora.huellas.keys(), ...antes.arbol.huellas.keys()])].filter(
+    (ruta) => huellaDe(ahora, ruta) !== antes.arbol.huellas.get(ruta) || tocadoDesde(join(RAIZ, ruta), desde),
+  );
+  if (cambiadas.length === 0 && ahora.todo === antes.arbol.todo) return true;
+  const cuales = cambiadas.slice(0, 5).join(', ') || 'el commit';
+  console.error(`✗ Algo ha cambiado mientras se comprobaba, y no vale: ${cuales}. Vuelve a lanzarlo.`);
+  return false;
 }
 
-function leerGrafoDelRepositorio(raiz: string, ejecutar: Git): Grafo {
-  const salida = ejecutar(['ls-files', '--cached', '--others', '--exclude-standard', '-z']) ?? '';
-  const rutas = salida.split('\0').filter((ruta) => ruta !== '' && existsSync(join(raiz, ruta)));
-  const textos = new Map<string, string>();
-  const otros: string[] = [];
-  for (const ruta of rutas) {
-    if (CODIGO_GRAFO.test(ruta) && !IGNORADOS_GRAFO.some((prefijo) => ruta.startsWith(prefijo))) {
-      textos.set(ruta, readFileSync(join(raiz, ruta), 'utf8'));
-    } else {
-      otros.push(ruta);
-    }
-  }
-  return crearGrafo(textos, leerAlias(paquete.imports), otros);
-}
-
-async function construirLibroMinimo(
-  nombre: string,
-  capitulos: Readonly<Record<string, string>>,
+async function recorrer(
+  proyecto: Proyecto,
+  desde: number,
+  memoria: Memoria,
+  fila: readonly Tarea[],
 ): Promise<boolean> {
-  const { bien, registro } = await construir(nombre, capitulos);
-  const conAvisos = /\[(?:WARN|ERROR)\]/u.test(registro);
-  if (!bien || conAvisos) {
-    console.error(registro.trim());
-    return false;
-  }
-  return true;
-}
-
-async function ejecutarPaso(raiz: string, paso: Paso): Promise<boolean> {
-  if (paso.clase === 'guardia') {
-    const defectos = revisarGuardia(raiz, paso.archivos);
-    for (const defecto of defectos) console.error(`✗ ${defecto}`);
-    return defectos.length === 0;
-  }
-  if (paso.clase === 'capitulos') {
-    const mapa: Record<string, string> = {};
-    for (const ruta of paso.archivos) {
-      const relativa = ruta.replace(/^contenido\//u, '');
-      mapa[relativa] = readFileSync(join(raiz, ruta), 'utf8');
+  let bien = true;
+  for (const tarea of fila) {
+    if (tarea.hecha) {
+      console.log(`· ${tarea.nombre}: ya pasó con este contenido`);
+      continue;
     }
-    return construirLibroMinimo('rapido-capitulos', mapa);
+    const inicio = performance.now();
+    const resultado = await tarea.hacer();
+    const tiempo = formatearDuracion(performance.now() - inicio);
+    if (!sinCambios(proyecto, desde)) return false;
+    resultado.anotar(memoria);
+    if (resultado.bien) {
+      console.log(`✓ ${tarea.nombre} (${tarea.detalle}, ${tiempo})`);
+    } else {
+      bien = false;
+      console.error(`${resultado.texto.trim()}\n✗ ${tarea.nombre} (${tarea.detalle}, ${tiempo})`);
+    }
   }
-  if (paso.clase === 'muestra') {
-    const guia = readFileSync(join(raiz, 'docs/guias/componentes/README.md'), 'utf8');
-    const ejemplos = [...guia.matchAll(/^```mdx\n(.*?)^```$/gmsu)].map(([, texto = '']) => texto).join('\n');
-    return construirLibroMinimo('rapido-muestra', { 'v1/guia.mdx': ejemplos });
-  }
-  const { status } = spawnSync(paso.programa, paso.argumentos, {
-    cwd: raiz,
-    stdio: 'inherit',
-    env: paso.entorno === undefined ? process.env : { ...process.env, ...paso.entorno },
-  });
-  return status === 0;
+  return bien;
 }
 
-async function principal(): Promise<void> {
-  const { values } = parseArgs({
+function memoriaCompartida(): Memoria {
+  const comun = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], {
+    cwd: RAIZ,
+    encoding: 'utf8',
+  });
+  return abrirMemoria(join(comun.trim(), 'estratos-comprobado'));
+}
+
+async function principal(): Promise<boolean> {
+  const { values: opciones } = parseArgs({
     options: {
-      desde: { type: 'string' },
       plan: { type: 'boolean', default: false },
       arreglar: { type: 'boolean', default: false },
+      'sin-memoria': { type: 'boolean', default: false },
     },
   });
+  const inicio = performance.now();
+  mkdirSync(TEMPORAL, { recursive: true });
+  const leer = (): Proyecto => leerProyecto(leerArbol(RAIZ), paquete.imports);
+  if (opciones.arreglar) await ejecutar([PRETTIER, '--write', '--log-level=warn', '.']);
+  if (!opciones.plan && !(await sincronizar(leer()))) return false;
 
-  const ejecutarGit = gitEn(RAIZ);
-  const base = buscarBase(ejecutarGit, values.desde);
-  if (base === null) {
-    console.error(
-      values.desde === undefined
-        ? '✗ No se encontró ninguna base de comparación en git'
-        : `✗ No existe la referencia «${values.desde}»`,
-    );
-    process.exitCode = 1;
-    return;
-  }
-
-  const cambios = leerCambios(ejecutarGit, base.base);
-  const grafo = leerGrafoDelRepositorio(RAIZ, ejecutarGit);
-  const plan = planificar(cambios, grafo);
-  const pasos = ordenesDelPlan(plan, { arreglar: values.arreglar });
-
-  if (pasos.length === 0) {
-    console.log(`✓ Nada que comprobar desde ${base.ref}`);
-    return;
-  }
-
-  if (values.plan) {
-    console.log(`Base: ${base.ref} (${base.propios} commits propios)`);
-    for (const paso of pasos) console.log(`· ${paso.nombre}: ${paso.detalle}`);
-    return;
-  }
-
-  mkdirSync(join(RAIZ, '.cache'), { recursive: true });
-  if (necesitaAstroSync(cambios, plan, existsSync(join(RAIZ, '.astro/types.d.ts')))) {
-    const sync = spawnSync('pnpm', ['exec', 'astro', 'sync'], { cwd: RAIZ, stdio: 'inherit' });
-    if (sync.status !== 0) {
-      process.exitCode = sync.status ?? 1;
-      return;
+  const guardada = memoriaCompartida();
+  const memoria = opciones['sin-memoria'] ? { ...guardada, vale: () => false, trazas: () => [] } : guardada;
+  const desde = Date.now();
+  const proyecto = leer();
+  const filas = planificar(proyecto, memoria);
+  if (opciones.plan) {
+    for (const { nombre, detalle, hecha } of filas.flat()) {
+      console.log(hecha ? `· ${nombre}: nada` : `→ ${nombre}: ${detalle}`);
     }
+    return true;
   }
-
-  const inicioTotal = performance.now();
-  for (const paso of pasos) {
-    const inicio = performance.now();
-    const bien = await ejecutarPaso(RAIZ, paso);
-    const tiempo = formatearDuracion(performance.now() - inicio);
-    if (!bien) {
-      console.error(`✗ ${paso.nombre} (${paso.detalle}, ${tiempo})`);
-      process.exitCode = 1;
-      return;
-    }
-    console.log(`✓ ${paso.nombre} (${paso.detalle}, ${tiempo})`);
-  }
-  console.log(`✓ Todo en verde (${formatearDuracion(performance.now() - inicioTotal)})`);
+  const resultados = await Promise.all(filas.map((fila) => recorrer(proyecto, desde, memoria, fila)));
+  const bien = resultados.every((resultado) => resultado);
+  memoria.podar();
+  const tiempo = formatearDuracion(performance.now() - inicio);
+  if (bien) console.log(`✓ Todo en verde (${tiempo})`);
+  else console.error(`✗ Hay algo que arreglar (${tiempo})`);
+  return bien;
 }
 
-const esPrincipal =
-  process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-if (esPrincipal) {
-  await principal();
-}
+if (process.argv[1] === fileURLToPath(import.meta.url)) process.exitCode = (await principal()) ? 0 : 1;

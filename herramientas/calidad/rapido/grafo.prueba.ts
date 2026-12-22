@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { afectados, crearGrafo, especificadoresDe, leerAlias, resolver } from './grafo.ts';
+import { cierre, crearGrafo, especificadoresDe, leerAlias, resolver } from './grafo.ts';
 
 describe('qué importa un archivo', () => {
   it('reconoce cada forma de importar y de reexportar', () => {
@@ -64,7 +64,12 @@ describe('qué importa un archivo', () => {
       "const url = 'https://ejemplo.org';",
       "import { e } from './e.ts';",
     ].join('\n');
-    expect(especificadoresDe(conUrlYReferencia)).toEqual(['./tipos.d.ts', './e.ts']);
+    expect(especificadoresDe(conUrlYReferencia)).toEqual(['./tipos.d.ts', './falso.ts', './e.ts']);
+  });
+
+  it('una expresión regular que parece abrir un comentario no esconde lo que viene detrás', () => {
+    const texto = "const abre = /\\/\\*/u;\nconst b = await import('./b.ts');";
+    expect(especificadoresDe(texto)).toEqual(['./b.ts']);
   });
 
   it('en la cabecera y en los guiones de un .astro, y en un capítulo', () => {
@@ -129,50 +134,40 @@ describe('a qué archivo apunta', () => {
   });
 });
 
-describe('qué queda afectado por un cambio', () => {
+describe('de qué depende un archivo', () => {
   const alias = leerAlias({ '#dominio/*': './src/domain/*' });
   const grafo = crearGrafo(
     new Map([
       ['src/domain/a.ts', ''],
       ['src/domain/b.ts', "import { a } from './a.ts';"],
-      ['src/domain/c.ts', "import { b } from '#dominio/b.ts';"],
-      ['src/domain/c.prueba.ts', "import { c } from './c.ts';"],
+      ['src/domain/c.ts', "import { b } from '#dominio/b.ts';\nimport './hoja.css';"],
       ['src/domain/suelto.ts', "import { nada } from './borrado.ts';"],
-      ['src/domain/carpeta.ts', "import { nada } from './directorio';"],
       ['src/domain/ciclo-1.ts', "import './ciclo-2.ts';"],
       ['src/domain/ciclo-2.ts', "import './ciclo-1.ts';"],
     ]),
     alias,
+    ['src/domain/hoja.css'],
   );
 
-  it('lo que cambia y todo lo que depende de ello, directa o indirectamente', () => {
-    expect([...afectados(grafo, ['src/domain/a.ts'])].sort()).toEqual([
+  it('de sí mismo y de lo que importa, directa o indirectamente', () => {
+    expect([...cierre(grafo, ['src/domain/c.ts'])].sort()).toEqual([
       'src/domain/a.ts',
       'src/domain/b.ts',
-      'src/domain/c.prueba.ts',
       'src/domain/c.ts',
+      'src/domain/hoja.css',
     ]);
-    expect([...afectados(grafo, ['src/domain/c.prueba.ts'])]).toEqual(['src/domain/c.prueba.ts']);
+    expect([...cierre(grafo, ['src/domain/a.ts'])]).toEqual(['src/domain/a.ts']);
   });
 
-  it('quien importaba un archivo borrado, también si era un índice de carpeta', () => {
-    expect([...afectados(grafo, ['src/domain/borrado.ts'])].sort()).toEqual([
+  it('también de lo que importa y no existe: si aparece, cambia', () => {
+    expect([...cierre(grafo, ['src/domain/suelto.ts'])].sort()).toEqual([
       'src/domain/borrado.ts',
       'src/domain/suelto.ts',
     ]);
-    expect([...afectados(grafo, ['src/domain/directorio/index.ts'])].sort()).toEqual([
-      'src/domain/carpeta.ts',
-      'src/domain/directorio/index.ts',
-    ]);
-  });
-
-  it('recuerda qué archivos forman el grafo, aunque nadie los importe', () => {
-    expect(grafo.archivos.has('src/domain/a.ts')).toBe(true);
-    expect(grafo.archivos.has('src/domain/c.prueba.ts')).toBe(true);
   });
 
   it('un ciclo no lo hace girar sin fin', () => {
-    expect([...afectados(grafo, ['src/domain/ciclo-1.ts'])].sort()).toEqual([
+    expect([...cierre(grafo, ['src/domain/ciclo-1.ts'])].sort()).toEqual([
       'src/domain/ciclo-1.ts',
       'src/domain/ciclo-2.ts',
     ]);

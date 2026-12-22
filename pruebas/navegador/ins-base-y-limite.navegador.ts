@@ -45,6 +45,8 @@ test('tocar un programa enseña lo que ve, y tocar su base señala dónde está 
   await page.keyboard.press('End');
   await pieza(mesa, 'reloj').click();
   await expect(mesa.locator('.reparto__mandos')).toContainText('El reloj:');
+  // Las fichas de los demás siguen detrás, y la suya es la que ha quedado a la vista.
+  await expect(pieza(mesa, 'reloj/ve-codigo')).toBeInViewport();
   await pieza(mesa, 'tabla-reloj/codigo').click();
   await expect(pieza(mesa, 'reloj/codigo')).toHaveAttribute('data-vecina', '');
   await expect(mesa.locator('.nota')).toContainText('Segmento del código del reloj');
@@ -85,7 +87,7 @@ for (const ancho of [320, 390, 768, 1440]) {
     await mesa.getByRole('slider').last().focus();
     await page.keyboard.press('End');
     const nombres = await mesa
-      .locator('.reparto__tramo > small')
+      .locator('[data-mirada] .reparto__tramo > small')
       .evaluateAll((todos) =>
         todos.map((uno) => uno.getBoundingClientRect()).map(({ left, right }) => [left, right]),
       );
@@ -100,10 +102,10 @@ test('cada etiqueta cuelga del trozo al que pertenece', async ({ page }) => {
   const mesa = await abrir(page, 'libre');
   await mesa.getByRole('slider').last().focus();
   await page.keyboard.press('End');
-  const tira = await mesa.locator('.reparto__suya').boundingBox();
+  const tira = await mesa.locator('[data-mirada] .reparto__suya').boundingBox();
   if (tira === null) throw new Error('no se ve');
   for (const [lugar, tramo] of ['codigo', 'monton', 'pila'].entries()) {
-    const etiqueta = await centro(mesa.locator(`.reparto__etiqueta[data-pieza$="/${tramo}"]`));
+    const etiqueta = await centro(mesa.locator(`[data-mirada] .reparto__etiqueta[data-pieza$="/${tramo}"]`));
     expect(Math.abs(etiqueta - (tira.x + (tira.width * (lugar + 0.5)) / 3))).toBeLessThan(3);
   }
 });

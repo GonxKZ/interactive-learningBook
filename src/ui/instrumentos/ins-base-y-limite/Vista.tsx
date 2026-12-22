@@ -35,6 +35,7 @@ import { kib } from '#dominio/instrumentos/ins-base-y-limite/textos.ts';
 import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { registrarVista } from '../../laboratorio/vista.ts';
 import type { PropsDeVista, Viaje } from '../../laboratorio/vista.ts';
+import { useAsomar } from '../comun/asomar.ts';
 import {
   abreviar,
   direccionDelPaso,
@@ -86,17 +87,21 @@ const tramaDe = ({ programas }: Estado, id: string): number =>
 
 // — Los programas ————————————————————————————————————————————————————————————
 
+function comoEsta(estado: Estado, id: string): 'dentro' | 'entra' | 'no-cabe' | 'fuera' {
+  if (estado.tarea?.tipo === 'cargar' && estado.tarea.programa === id) return 'entra';
+  if (zonasDe(estado, id).length > 0) return 'dentro';
+  return estado.rechazados.includes(id) ? 'no-cabe' : 'fuera';
+}
+
 function Programas({ estado, pieza, mirado }: Pick<Props, 'estado' | 'pieza'> & { readonly mirado: string }) {
   return (
     <div className="reparto__programas">
       {estado.programas.map(({ id }) => {
-        const dentro = zonasDe(estado, id).length > 0;
-        const comoEsta = dentro ? 'dentro' : estado.rechazados.includes(id) ? 'no-cabe' : 'fuera';
         return (
           <span
             key={id}
             className="reparto__programa"
-            data-esta={comoEsta}
+            data-esta={comoEsta(estado, id)}
             data-mirado={id === mirado ? '' : undefined}
             {...pieza(id)}
           >
@@ -174,25 +179,33 @@ function Alfiler({
   );
 }
 
+/** La dirección que se va a pedir: la que ha puesto el lector con el tirador o, si no lo ha tocado, la última que se pidió. */
+function useDireccion({ acceso }: Estado, id: string) {
+  const pedida = acceso?.programa === id ? acceso.direccion : TRAMO + 100;
+  const [mano, ponerMano] = useState<{ readonly de: string; readonly paso: number } | null>(null);
+  const clave = `${id} ${pedida}`;
+  const suya = mano?.de === clave ? mano.paso : null;
+  return {
+    paso: suya ?? Math.round(pasoDeLaDireccion(pedida)),
+    direccion: suya === null ? pedida : direccionDelPaso(suya),
+    llevar: (paso: number): void => {
+      ponerMano({ de: clave, paso });
+    },
+  };
+}
+
 /** Lo que se le puede pedir desde fuera: una dirección, que entre, que se vaya o que se mude. */
 function Mandos({
   estado,
   actuar,
-  programa,
-}: Pick<Props, 'estado' | 'actuar'> & { readonly programa: Programa }) {
-  const { id } = programa;
-  const pedida = estado.acceso?.programa === id ? estado.acceso.direccion : TRAMO + 100;
-  const [mano, ponerMano] = useState<{ readonly de: string; readonly paso: number } | null>(null);
-  const clave = `${id} ${pedida}`;
-  const paso = mano?.de === clave ? mano.paso : Math.round(pasoDeLaDireccion(pedida));
-  const direccion = mano?.de === clave ? direccionDelPaso(paso) : pedida;
-  const dentro = zonasDe(estado, id).length > 0;
-  const parado = actuar === null || estado.tarea !== null;
-  const boton = (texto: string, accion: Parameters<NonNullable<Props['actuar']>>[0]): ReactNode => (
+  id,
+  direccion,
+}: Pick<Props, 'estado' | 'actuar'> & { readonly id: string; readonly direccion: number }) {
+  const boton = (texto: string, accion: Accion): ReactNode => (
     <button
       type="button"
       className="toque"
-      disabled={parado}
+      disabled={actuar === null || estado.tarea !== null}
       onClick={() => {
         actuar?.(accion);
       }}
@@ -201,39 +214,49 @@ function Mandos({
     </button>
   );
   return (
-    <>
-      <p className="reparto__mandos">
-        <span>El {id}:</span>
-        {dentro ? (
-          <>
-            {boton(`lee la ${numeroEscrito(direccion)}`, {
-              tipo: 'acceder',
-              programa: id,
-              direccion,
-              operacion: 'leer',
-            })}
-            {boton('escribe en ella', { tipo: 'acceder', programa: id, direccion, operacion: 'escribir' })}
-            {estado.esquema === 'entero' && boton('múdalo', { tipo: 'mudar', programa: id })}
-            {boton('que termine', { tipo: 'descargar', programa: id })}
-          </>
-        ) : (
-          boton('cárgalo', { tipo: 'cargar', programa: id })
-        )}
-      </p>
-      <input
-        className="reparto__mando"
-        type="range"
-        min={0}
-        max={PASOS_DE_LA_TIRA}
-        value={paso}
-        disabled={parado || !dentro}
-        aria-label={`Dirección que pide el ${id}`}
-        aria-valuetext={numeroEscrito(direccion)}
-        onChange={({ currentTarget }) => {
-          ponerMano({ de: clave, paso: Number(currentTarget.value) });
-        }}
-      />
-    </>
+    <p className="reparto__mandos">
+      <span>El {id}:</span>
+      {zonasDe(estado, id).length > 0 ? (
+        <>
+          {boton(`lee la ${numeroEscrito(direccion)}`, {
+            tipo: 'acceder',
+            programa: id,
+            direccion,
+            operacion: 'leer',
+          })}
+          {boton('escribe en ella', { tipo: 'acceder', programa: id, direccion, operacion: 'escribir' })}
+          {estado.esquema === 'entero' && boton('múdalo', { tipo: 'mudar', programa: id })}
+          {boton('que termine', { tipo: 'descargar', programa: id })}
+        </>
+      ) : (
+        boton('cárgalo', { tipo: 'cargar', programa: id })
+      )}
+    </p>
+  );
+}
+
+/** La cabeza del alfiler, que se corre por encima de la tira hasta la dirección que se quiera pedir. */
+function Tirador({
+  id,
+  parado,
+  paso,
+  direccion,
+  llevar,
+}: ReturnType<typeof useDireccion> & { readonly id: string; readonly parado: boolean }) {
+  return (
+    <input
+      className="reparto__mando"
+      type="range"
+      min={0}
+      max={PASOS_DE_LA_TIRA}
+      value={paso}
+      disabled={parado}
+      aria-label={`Dirección que pide el ${id}`}
+      aria-valuetext={numeroEscrito(direccion)}
+      onChange={({ currentTarget }) => {
+        llevar(Number(currentTarget.value));
+      }}
+    />
   );
 }
 
@@ -338,10 +361,39 @@ function Etiquetas(props: DeTabla) {
     <div
       className="reparto__etiquetas"
       data-esquema={estado.esquema}
-      {...(dentro ? { ...pieza(idDeTabla(id)), role: 'group' } : {})}
+      {...(dentro ? pieza(idDeTabla(id)) : {})}
     >
       <Suyas {...props} />
       {!dentro && <em className="reparto__sinSitio">sin sitio en la RAM</em>}
+    </div>
+  );
+}
+
+/** Una ficha por programa: su tira y lo que cuelga de ella. Se ve la del que se mira, y las demás están detrás. */
+function Fichero({
+  estado,
+  pieza,
+  relacion,
+  mirado,
+  tirador,
+}: Pick<Props, 'estado' | 'pieza' | 'relacion'> & {
+  readonly mirado: string;
+  readonly tirador: ReactNode;
+}) {
+  const fichero = useAsomar<HTMLDivElement>('[data-mirada]', mirado);
+  return (
+    <div className="reparto__fichero banco__desliza" ref={fichero}>
+      {estado.programas.map((programa) => {
+        const { id } = programa;
+        const suTirador = id === mirado ? tirador : null;
+        return (
+          <div key={id} className="reparto__ficha" data-mirada={id === mirado ? '' : undefined}>
+            {suTirador ?? <small className="reparto__deQuien">lo que ve el {id}</small>}
+            <Tira estado={estado} pieza={pieza} programa={programa} />
+            <Etiquetas estado={estado} pieza={pieza} relacion={relacion} id={id} />
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -360,7 +412,7 @@ function Cifra({
 }) {
   return (
     <span className="reparto__cifra" data-por-hacer={visto ? undefined : ''}>
-      <b data-valor>{valor}</b>
+      <b>{valor}</b>
       <small>{nombre}</small>
     </span>
   );
@@ -430,27 +482,44 @@ function enCifras(acceso: Acceso, { esquema, conLimite }: Estado) {
 }
 
 const ORDEN = ['elegir', 'comprobar', 'sumar', 'hecho'] as const;
+const COMO_VA: Readonly<Record<Acceso['fase'], string>> = {
+  elegir: 'sin traducir',
+  comprobar: 'por comprobar',
+  sumar: 'por sumar',
+  hecho: 'ya está',
+  excepcion: 'excepción',
+};
 const PIDE = { leer: 'lee la', escribir: 'escribe en la', ejecutar: 'ejecuta la' } as const;
+
+/** Lo que ha pedido un programa y por dónde va. Hasta que alguien pida algo, su renglón está en blanco. */
+function Peticion({ estado: { acceso }, pieza }: Pick<Props, 'estado' | 'pieza'>) {
+  if (acceso === null) return <p className="reparto__pide" />;
+  const { programa, operacion, direccion, fase, fallo } = acceso;
+  return (
+    <p className="reparto__pide" {...pieza('acceso')}>
+      El {programa} {PIDE[operacion]} <b>{numeroEscrito(direccion)}</b>:{' '}
+      <i data-valor>{fallo === 'fuera-de-la-ram' ? 'nadie contesta' : COMO_VA[fase]}</i>
+    </p>
+  );
+}
 
 function Cuenta({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   const { acceso, esquema } = estado;
   if (acceso === null) {
     return (
       <div className="reparto__cuenta" {...pieza('mmu')}>
-        <p className="reparto__pide">La MMU espera una dirección.</p>
+        <small data-valor>la MMU espera una dirección</small>
       </div>
     );
   }
-  const { fase, fallo, fisica, programa, operacion, direccion } = acceso;
+  const { fase, fallo, fisica, programa } = acceso;
   const { elige, compara, suma } = enCifras(acceso, estado);
   const va = fase === 'excepcion' ? (fallo === 'fuera-de-la-ram' ? 3 : 1) : ORDEN.indexOf(fase);
   const pasa = fase === 'excepcion' ? fallo === 'fuera-de-la-ram' : va >= 2 ? true : null;
   const falla = fase === 'excepcion' && fallo !== 'fuera-de-la-ram';
   return (
-    <div className="reparto__cuenta" {...pieza('mmu')} role="group">
-      <p className="reparto__pide" {...pieza('acceso')}>
-        El {programa} {PIDE[operacion]} <b data-valor>{numeroEscrito(direccion)}</b>
-      </p>
+    <div className="reparto__cuenta" {...pieza('mmu')}>
+      <small data-valor>{`la MMU, para el ${programa}`}</small>
       <p className="reparto__operacion">
         {elige !== null && (
           <span className="reparto__grupo">
@@ -603,7 +672,7 @@ function Ram({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   const { zonas, programas, acceso } = estado;
   const nombres = programas.map(({ id }) => id);
   return (
-    <div className="reparto__ram" {...pieza('ram')} role="group">
+    <div className="reparto__ram" {...pieza('ram')}>
       {PAPELES.map((papel) =>
         Array.from({ length: renglonesDe(papel) }, (_, renglon) => (
           <small
@@ -672,8 +741,8 @@ const COMPARADAS: ReadonlySet<string> = new Set(
 
 function Vista(props: Props) {
   const { estado, configuracion, escena, pieza, relacion, actuar, medio } = props;
-  const programa = aLaVista(estado, pieza);
-  if (programa === undefined) return null;
+  const mirado = aLaVista(estado, pieza)?.id ?? '';
+  const mano = useDireccion(estado, mirado);
   // Con dos historias a la vez, lo que se hiciera en una dejaría de poderse comparar con la otra.
   const conMandos = medio === 'pantalla' && !COMPARADAS.has(escena);
   const conCuenta = conMandos || configuracion.guion.some(({ tipo }) => tipo === 'acceder');
@@ -682,13 +751,28 @@ function Vista(props: Props) {
       className="reparto"
       data-con={conMandos ? 'mandos' : conCuenta ? 'cuenta' : undefined}
       data-muchos={estado.programas.length > POCOS ? '' : undefined}
+      data-medio={medio}
       style={ESCALA}
     >
-      <Programas estado={estado} pieza={pieza} mirado={programa.id} />
-      {conMandos && <Mandos estado={estado} actuar={actuar} programa={programa} />}
-      <Tira estado={estado} pieza={pieza} programa={programa} />
-      <Etiquetas estado={estado} pieza={pieza} relacion={relacion} id={programa.id} />
-      {conCuenta && <Cuenta estado={estado} pieza={pieza} />}
+      <Programas estado={estado} pieza={pieza} mirado={mirado} />
+      {conMandos && <Mandos estado={estado} actuar={actuar} id={mirado} direccion={mano.direccion} />}
+      <Fichero
+        estado={estado}
+        pieza={pieza}
+        relacion={relacion}
+        mirado={mirado}
+        tirador={
+          conMandos && zonasDe(estado, mirado).length > 0 ? (
+            <Tirador id={mirado} parado={actuar === null || estado.tarea !== null} {...mano} />
+          ) : null
+        }
+      />
+      {conCuenta && (
+        <>
+          <Peticion estado={estado} pieza={pieza} />
+          <Cuenta estado={estado} pieza={pieza} />
+        </>
+      )}
       <Ram estado={estado} pieza={pieza} />
     </div>
   );
@@ -781,5 +865,9 @@ export default registrarVista(mesaDeRepartos, {
       poner: (configuracion, conLimite) => ({ ...configuracion, conLimite }),
     },
   ],
-  acciones: ({ esquema, tarea }) => (esquema === 'paginas' || tarea !== null ? [] : [JUNTAR]),
+  acciones: ({ esquema, tarea, zonas }) => {
+    // Juntar solo cambia algo si hay un hueco con alguien detrás.
+    const separados = huecos(zonas).some((hueco) => zonas.some(({ base }) => base > hueco.base));
+    return esquema !== 'paginas' && tarea === null && separados ? [JUNTAR] : [];
+  },
 });

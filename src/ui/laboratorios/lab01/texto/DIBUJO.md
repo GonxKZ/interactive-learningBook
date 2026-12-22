@@ -32,10 +32,10 @@ El turno 5 es el que hay que recordar. Se quitan los cuerpos y quedan solo las s
 
 - **Escribir en UTF-8.** La tira con los bits de la letra se corta por donde manda la plantilla, de derecha a izquierda, de seis en seis. Los trozos caen en los sobres y se cierran las solapas. Una letra de ASCII cabe entera en un sobre, y no se corta nada.
 - **Escribir en UTF-16.** Los sobres vienen de dos en dos, unidos por una faja, y no tienen solapa. El menos importante va delante. A un emoji se le resta 65 536 y lo que queda se parte en dos mitades de diez bits.
-- **Escribir en Latin-1.** Un sobre por letra, con el mismo número. Si la letra no está entre las 256, el sobre no cierra y el programa se para.
+- **Escribir en Latin-1.** Un sobre por letra, con el mismo número. Si la letra no está entre las 256, el sobre no cierra y el programa se para. Los sobres que llevaba hechos caen fuera de la hoja y vuelven los que había en `b` antes de esa línea, o ninguno si es la primera. En Python pasa eso: si `encode` falla, `b` no cambia.
 - **Leer.** El lector es una bandeja con ranuras. Llega un sobre y se mira la solapa. Si abre una letra, en la bandeja aparecen las ranuras de los que faltan. Cada sobre que llega vacía su carga en una. Con la última llena, la bandeja se levanta y cae la letra de plomo.
 - **Un byte que no puede ir ahí.** La bandeja se vacía, en el texto se pone una letra de plomo con la cara rayada, el U+FFFD, y el sobre que ha llegado se vuelve a mirar como si empezara otra letra. Si el programa tenía que pararse, el sobre se queda a medio abrir y el listado se apaga desde esa línea.
-- **Sin mirar.** La bandeja cuenta las muescas del primer sobre y vuelca los siguientes sin mirarles la solapa. El sobre `C0 AE` cae y sale un punto. Al lado, el que comprueba deja los dos sin abrir.
+- **Sin mirar.** La bandeja cuenta las muescas del primer sobre y vuelca los siguientes sin mirarles la solapa. El sobre `c0 ae` cae y sale un punto. Al lado, el que comprueba deja los dos sin abrir.
 - **Cortar.** Se rasga la tira de sobres por donde dice la línea. Los de la izquierda se van.
 - **Normalizar.** Las dos piezas de una «é» separada se funden en una, o al revés.
 - En «Empezar por la mitad», las solapas de UTF-8 siguen diciendo dónde empieza cada letra. En UTF-16 las fajas se vuelven a poner de dos en dos desde el primer sobre que queda, y se ve que todas abrazan a dos que no eran pareja.
@@ -48,6 +48,7 @@ El turno 5 es el que hay que recordar. Se quitan los cuerpos y quedan solo las s
 | Las letras de plomo y la llave que las junta | `texto` y `letrasDe(texto)` |
 | Solapa y cuerpo de cada sobre | `partir(byte)`: `marca` y `carga` |
 | De qué letra es cada sobre, al escribir | `cortes` |
+| Los sobres a los que se vuelve si la línea falla | `previo` |
 | La bandeja, sus ranuras y lo que lleva | `lector`: `faltan`, `llevo`, `minimo`, `maximo` y `desde` |
 | Las letras que ya han salido y los trozos perdidos | `leidos`, con su `motivo` |
 | Las cuatro reglas | `medir(texto)` |
@@ -92,7 +93,7 @@ Las pruebas están en `src/domain/laboratorios/lab01/texto/`. La mesa está comp
 | Los ocho motivos por los que un trozo no se lee | `codigos.prueba.ts`, «dice por qué no puede leer un trozo…»; `_pruebas/casos.txt` con sus palabras |
 | Se acaban los bytes con una letra a medias | `motor.prueba.ts`, «se para también si la letra se corta al final…» |
 | Medio par de UTF-16, al principio, en medio y al final | `codigos.prueba.ts`, «junta los pares y da por perdido el que va suelto» |
-| Una letra que esa codificación no puede escribir | `motor.prueba.ts`, «se para si una codificación no puede escribir una letra» |
+| Una letra que esa codificación no puede escribir | `motor.prueba.ts`, «si escribir falla, `b` se queda como estaba antes de esa línea» |
 | Un texto vacío, y uno de 32 puntos | `_pruebas/casos.txt` |
 | Empezar a leer por cualquier byte | `motor.propiedades.ts`, «en UTF-8, se empiece donde se empiece…» |
 | Lo guardado dos veces se arregla deshaciendo el camino | `escenarios.prueba.ts` |
@@ -102,6 +103,6 @@ Las pruebas están en `src/domain/laboratorios/lab01/texto/`. La mesa está comp
 
 - La altura de la solapa dice si un byte abre letra. En UTF-16 y en Latin-1 no hay solapas, y no se pueden dibujar a medias para que hagan juego.
 - La letra rayada se distingue sin color de una letra de verdad, y también del signo U+FFFD escrito a propósito por el lector, que lleva su número en el costado.
-- Ningún punto que no se ve, como el espacio, deja la pieza en blanco: la cara lleva su nombre.
+- Ningún punto que no se ve, como el espacio, deja la pieza en blanco: la cara lleva su nombre. En una frase va con su número, «[U+0083]».
 - Con movimiento reducido no hay trayectos: se ve cada letra ya repartida.
 - Impresa, la lámina enseña una letra de cada largo con sus sobres abiertos, y al lado la bandeja con una letra a medias.

@@ -17,6 +17,7 @@ import {
   type HechoDeTexto,
   type Linea,
   type Parada,
+  type Previo,
 } from './estado.ts';
 
 type LineaDe<Clase extends Linea['clase']> = Extract<Linea, { clase: Clase }>;
@@ -67,9 +68,14 @@ export function empezar({ entrada, lineas }: ConfiguracionDeTexto): EstadoDeText
     escritoEn: null,
     cortes: [],
     ...SIN_LEER,
+    previo: null,
     parada: null,
   };
 }
+
+/** Si alguna línea ya hecha, o la entrada, ha dado un valor a `b`. */
+export const hayBytes = ({ entrada, lineas, linea }: EstadoDeTexto): boolean =>
+  entrada.clase === 'bytes' || lineas.slice(0, linea).some(({ clase }) => clase === 'escribe');
 
 /* Avanzar ----------------------------------------------------------------------------------------- */
 
@@ -89,11 +95,24 @@ const parar = (estado: EstadoDeTexto, parada: Parada, antes: readonly HechoDeTex
   hechos: [...antes, { tipo: 'parado', parada }],
 });
 
-/** Escribe un punto. El primero borra los bytes que hubiera. */
+const loQueHay = ({ bytes, escritoEn, cortes, lector, leidos, leyendo }: EstadoDeTexto): Previo => ({
+  bytes,
+  escritoEn,
+  cortes,
+  lector,
+  leidos,
+  leyendo,
+});
+
+/**
+ * Escribe un punto. El primero borra los bytes que hubiera, pero no los olvida: en Python, `b` no cambia hasta que
+ * `encode` acaba, y si falla se queda como estaba.
+ */
 function escribir(estado: EstadoDeTexto, { codificacion }: LineaDe<'escribe'>): Paso {
   const { hechos, texto } = estado;
   const antes = hechos === 0 ? [] : estado.bytes;
   const cortes = hechos === 0 ? [] : estado.cortes;
+  const previo = estado.previo ?? loQueHay(estado);
   const punto = texto[hechos];
   const limpio = { ...estado, ...SIN_LEER, bytes: antes, cortes, escritoEn: codificacion };
   if (punto === undefined)
@@ -102,12 +121,19 @@ function escribir(estado: EstadoDeTexto, { codificacion }: LineaDe<'escribe'>): 
       hechos: [{ tipo: 'escrito', cuantos: 0, codificacion }],
     };
   const suyos = codificar(punto, codificacion);
-  if (suyos === null) return parar(limpio, { clase: 'no-se-puede-escribir', punto, codificacion });
+  if (suyos === null) {
+    const [perdidos, habia] = [antes.length, hayBytes(estado)];
+    return parar(
+      { ...estado, ...previo, previo: null },
+      { clase: 'no-se-puede-escribir', punto, codificacion, perdidos, habia },
+    );
+  }
   const nuevo: EstadoDeTexto = {
     ...limpio,
     bytes: [...antes, ...suyos],
     cortes: [...cortes, antes.length],
     hechos: hechos + 1,
+    previo,
   };
   const escrito: HechoDeTexto = {
     tipo: 'punto-escrito',
@@ -119,7 +145,7 @@ function escribir(estado: EstadoDeTexto, { codificacion }: LineaDe<'escribe'>): 
   return hechos + 1 < texto.length
     ? { estado: nuevo, hechos: [escrito] }
     : {
-        estado: pasarDeLinea(nuevo),
+        estado: pasarDeLinea({ ...nuevo, previo: null }),
         hechos: [escrito, { tipo: 'escrito', cuantos: nuevo.bytes.length, codificacion }],
       };
 }
@@ -219,8 +245,10 @@ export function avanzar(estado: EstadoDeTexto): Paso | null {
 
 /** Si se cambia un bit, hay que volver a leer: la línea que lee estos bytes empieza otra vez. */
 export function conOtrosBytes(estado: EstadoDeTexto, bytes: readonly number[]): EstadoDeTexto {
-  // Cambiado a mano, lo que hay en `b` ya no es lo que se escribió con `t`, ni lo leído salió de ahí.
-  const nuevo: EstadoDeTexto = { ...estado, ...SIN_LEER, bytes, cortes: [] };
+  // Cambiado a mano, lo que hay en `b` ya no es lo que se escribió con `t`, ni lo leído salió de ahí. Si la línea va
+  // por la mitad, los puntos que faltan siguen teniendo cada uno su sitio.
+  const cortes = estado.cortes.map(() => null);
+  const nuevo: EstadoDeTexto = { ...estado, ...SIN_LEER, bytes, cortes };
   const { linea, lineas } = estado;
   const ultima = lineas.slice(0, linea + 1).findLastIndex(({ clase }) => clase !== 'normaliza');
   return lineas[ultima]?.clase === 'lee' ? { ...nuevo, linea: ultima, hechos: 0, parada: null } : nuevo;

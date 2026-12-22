@@ -55,7 +55,7 @@ const EN_HEXADECIMAL = /^(?:[0-9a-f]{2}\s*)*$/iu;
 function ponerBytes(estado: EstadoDeTexto, texto: string): Paso {
   const limpio = texto.trim();
   if (!EN_HEXADECIMAL.test(limpio))
-    return noProcede(estado, 'Los bytes se escriben en hexadecimal, con dos cifras cada uno: `C3 B1`.');
+    return noProcede(estado, 'Los bytes se escriben en hexadecimal, con dos cifras cada uno: `c3 b1`.');
   const bytes = (limpio.match(/[0-9a-f]{2}/giu) ?? []).map((byte) => Number.parseInt(byte, 16));
   if (bytes.length > 4 * LARGO_MAXIMO)
     return noProcede(estado, `Caben ${4 * LARGO_MAXIMO} bytes como mucho, y has puesto ${bytes.length}.`);

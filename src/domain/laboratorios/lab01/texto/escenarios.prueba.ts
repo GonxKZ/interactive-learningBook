@@ -115,7 +115,13 @@ describe('la respuesta de cada pregunta sale de lo que ha pasado', () => {
     const [uno, otro] = fin;
     expect(responder(uno, conTexto(otro, '/\uFFFD\uFFFD./'))).toBe(0);
     expect(responder(uno, otro)).toBe(1);
-    const parada = { clase: 'no-se-puede-escribir', punto: 0, codificacion: 'utf-8' } as const;
+    const parada = {
+      clase: 'no-se-puede-escribir',
+      punto: 0,
+      codificacion: 'utf-8',
+      perdidos: 0,
+      habia: true,
+    } as const;
     expect(responder(uno, { ...conTexto(otro, '/'), parada })).toBe(2);
     expect(responder(uno, conTexto(otro, '/.'))).toBe(-1);
   });

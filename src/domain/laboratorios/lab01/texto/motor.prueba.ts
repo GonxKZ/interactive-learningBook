@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { guionDeLaHistoria, guionDeLaMesa } from '../comun/_pruebas/guion.ts';
-import type { Codificacion } from './codigos.ts';
+import { leerTodo, type Codificacion } from './codigos.ts';
 import type { AccionDeTexto, AlFallar, ConfiguracionDeTexto, EstadoDeTexto, Linea } from './estado.ts';
 import { mesaDeTexto } from './mesa.ts';
 import { motorDeTexto as motor } from './motor.ts';
 import { letrasDe, medir, puntosDe, textoDe } from './programa.ts';
-import { dibujarLetra, enPython, escribirEntrada, partir } from './textos.ts';
+import { dibujarLetra, enPython, escribirEntrada, nombrar, papelDe, partir, textoEscrito } from './textos.ts';
 
 const PASO: AccionDeTexto = { tipo: 'paso' };
 const TERMINAR: AccionDeTexto = { tipo: 'terminar-linea' };
@@ -65,6 +65,26 @@ describe('medir un texto', () => {
     ]);
   });
 
+  it('dentro de una frase, lo que no se ve va con su número, y las cuentas salen', () => {
+    const escrito = (texto: string): string => textoEscrito(puntosDe(texto));
+    expect(escrito('cafÃ\u0083Â©')).toBe(String.raw`«cafÃ\[U+0083\]Â©»`);
+    expect(escrito('\u202Eabc')).toBe(String.raw`«\[U+202E\]abc»`);
+    expect(escrito('a b\u00A0c\r\n')).toBe(String.raw`«a b\[U+00A0\]c\[U+000D\]\[U+000A\]»`);
+    expect(escrito('a\u200D')).toBe(String.raw`«a\[U+200D\]»`);
+    expect(escrito('a\uFE0F')).toBe(String.raw`«a\[U+FE0F\]»`);
+    expect(escrito('\u0301a')).toBe('«\u25CC\u0301a»');
+    expect(escrito('*')).toBe(String.raw`«\*»`);
+  });
+
+  it('lo que pega un emoji se queda si se nota', () => {
+    const escocia = '🏴\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}';
+    for (const letra of ['🏳️‍🌈', '👩‍👩‍👧', '❤️', '👍🏽', 'e\u0301', escocia]) {
+      expect(textoEscrito(puntosDe(letra))).toBe(`«${letra}»`);
+      expect(dibujarLetra(letra)).toBe(letra);
+    }
+    expect(textoEscrito(puntosDe('👩\u200D'))).toBe(String.raw`«👩\[U+200D\]»`);
+  });
+
   it('un punto que no existe se ve como un U+FFFD', () => {
     expect(textoDe([0x41, 0xd83d, 0x1f_ffff])).toBe('A\uFFFD\uFFFD');
   });
@@ -81,7 +101,7 @@ describe('el texto entre comillas de Python', () => {
 
   it('un acento grave no cierra el código en el que va escrito', () => {
     expect(escribirEntrada({ clase: 'texto', texto: '`' })).toBe(String.raw`t = '\x60'`);
-    expect(escribirEntrada({ clase: 'bytes', bytes: [0xc3, 0xb1] })).toBe("b = bytes.fromhex('C3 B1')");
+    expect(escribirEntrada({ clase: 'bytes', bytes: [0xc3, 0xb1] })).toBe("b = bytes.fromhex('c3 b1')");
   });
 });
 
@@ -99,6 +119,29 @@ describe('la marca y la carga de un byte', () => {
       { marca: '11111000', carga: '' },
       { marca: '11111111', carga: '' },
     ]);
+  });
+
+  it('de cada byte se dice lo mismo que hace con él quien lee', () => {
+    for (let byte = 0; byte < 256; byte += 1) {
+      const [solo] = leerTodo([byte], 'utf-8');
+      const imposible = /no puede abrir ninguna|no hay ningún byte así/u.test(papelDe(byte));
+      expect(imposible, byte.toString(16)).toBe(solo?.motivo === 'primero-imposible');
+      expect(papelDe(byte).includes('es de en medio'), byte.toString(16)).toBe(
+        solo?.motivo === 'continuacion-suelta',
+      );
+    }
+    expect(papelDe(0xc0)).toBe(
+      'Tiene la marca de los que abren una letra de 2 bytes, pero no puede abrir ninguna: con él solo saldrían puntos que caben en uno.',
+    );
+    expect(papelDe(0xf5)).toBe(
+      'Tiene la marca de los que abren una letra de 4 bytes, pero no puede abrir ninguna: saldría un punto mayor que U+10FFFF, que es el último.',
+    );
+  });
+
+  it('medio par existe como punto, y lo que pasa de U+10FFFF no', () => {
+    expect(nombrar(0xd83d)).toBe('U+D83D, que es medio par de UTF-16');
+    expect(nombrar(0x11_0000)).toBe('U+110000, que no existe');
+    expect(nombrar(0x83)).toBe('U+0083, que no se ve');
   });
 });
 
@@ -163,8 +206,56 @@ describe('ejecutar el programa', () => {
 
   it('se para si una codificación no puede escribir una letra', () => {
     const estado = ejecutar(conTexto('a€', escribe('latin-1'), lee('latin-1')));
-    expect(estado.parada).toEqual({ clase: 'no-se-puede-escribir', punto: 0x20ac, codificacion: 'latin-1' });
-    expect(estado.bytes).toEqual([0x61]);
+    expect(estado.parada).toEqual({
+      clase: 'no-se-puede-escribir',
+      punto: 0x20ac,
+      codificacion: 'latin-1',
+      perdidos: 1,
+      habia: false,
+    });
+    expect(motor.examinar(estado, 'bytes')?.valor).toBe('no llega a existir');
+  });
+
+  it('si escribir falla, `b` se queda como estaba antes de esa línea', () => {
+    const alPararse = (...lineas: readonly Linea[]): readonly [EstadoDeTexto, string] => {
+      let antes = motor.iniciar(conTexto('ab€', ...lineas));
+      for (let accion = motor.siguiente(antes); accion !== null; accion = motor.siguiente(antes)) {
+        const { estado } = motor.reducir(antes, accion);
+        if (estado.parada !== null) return [estado, narracion(antes, accion)];
+        antes = estado;
+      }
+      throw new Error('no se para');
+    };
+    const [sola, dicho] = alPararse(escribe('latin-1'));
+    expect([sola.bytes, sola.previo, sola.cortes]).toEqual([[], null, []]);
+    expect(dicho).toBe(
+      'Python se para con un `UnicodeEncodeError`: U+20AC, «€», no está en Latin-1, que acaba en U+00FF. Los 2 bytes que llevaba escritos se pierden, y `b` no llega a existir.',
+    );
+    const [otra, dichoDeOtra] = alPararse(escribe(), escribe('latin-1'));
+    expect([otra.bytes, otra.escritoEn, otra.cortes]).toEqual([
+      [0x61, 0x62, 0xe2, 0x82, 0xac],
+      'utf-8',
+      [0, 1, 2],
+    ]);
+    expect(dichoDeOtra).toContain('y `b` se queda como estaba.');
+    const [leida] = alPararse(escribe(), lee(), escribe('latin-1'));
+    expect([leida.leyendo, leida.leidos.length, fallan(leida)]).toEqual([lee(), 3, []]);
+    // Mientras se escribe se dice de quién son esos bytes, y con el primero que falla no se pierde ninguno.
+    const aMedias = hacer(motor.iniciar(conTexto('ab€', escribe('latin-1'))), PASO);
+    expect(motor.examinar(aMedias, 'bytes')?.explicacion).toContain('no los tiene hasta que la línea acaba');
+    expect(narracion(motor.iniciar(conTexto('€', escribe('latin-1'))), PASO)).toMatch(
+      /U\+00FF\. `b` no llega a existir\.$/u,
+    );
+    expect(narracion(hacer(motor.iniciar(conTexto('a€', escribe('latin-1'))), PASO), PASO)).toContain(
+      'El byte que llevaba escrito se pierde, y',
+    );
+  });
+
+  it('sin ningún byte, se dice si `b` está vacío o si nadie le ha dado un valor', () => {
+    const valor = (estado: EstadoDeTexto): string => motor.examinar(estado, 'bytes')?.valor ?? '';
+    expect(valor(motor.iniciar(conTexto('a', escribe())))).toBe('todavía no hay');
+    expect(valor(ejecutar(conTexto('', escribe())))).toBe('ninguno');
+    expect(valor(motor.iniciar(conBytes([], lee())))).toBe('ninguno');
   });
 
   it('escribir otra vez borra los bytes de antes, también si no hay nada que escribir', () => {
@@ -248,6 +339,14 @@ describe('lo que puede tocar el lector', () => {
       linea: 0,
       parada: null,
     });
+  });
+
+  it('cambiar un bit a mitad de escribir no descoloca las letras que faltan', () => {
+    const aMedias = hacer(motor.iniciar(conTexto('ñu', escribe())), PASO);
+    const tocado = hacer(aMedias, { tipo: 'alternar-bit', byte: 0, bit: 0 });
+    expect(tocado).toMatchObject({ linea: 0, hechos: 1, bytes: [0xc2, 0xb1], cortes: [null] });
+    const final = acabar(tocado);
+    expect([final.bytes, final.cortes, fallan(final)]).toEqual([[0xc2, 0xb1, 0x75], [null, 2], []]);
   });
 
   it('cambiar un bit de unos bytes que no se podían leer quita el error', () => {
@@ -362,6 +461,8 @@ const CASOS: readonly (readonly [string, ConfiguracionDeTexto, ...AccionDeTexto[
   ['todas las clases de punto, en UTF-16', conTexto('a€😀', escribe('utf-16-le'), lee('utf-16-le'))],
   ['en Latin-1', conTexto('añ', escribe('latin-1'), lee('latin-1'))],
   ['lo que Latin-1 no sabe escribir', conTexto('a€', escribe('latin-1'))],
+  ['lo que Latin-1 no sabe escribir, con algo antes en `b`', conTexto('a€', escribe(), escribe('latin-1'))],
+  ['unos bytes que no pueden abrir nada', conBytes([0xc0, 0xf7, 0x41], lee('utf-8', 'sin-mirar'))],
   ['medio par, que no se puede escribir', conTexto('\uD83D', escribe())],
   ['Latin-1 leído como UTF-8', conTexto('año', escribe('latin-1'), lee())],
   ['bytes imposibles', conBytes([0xc1, 0xf5, 0xf8, 0xb1], lee())],
@@ -420,6 +521,7 @@ describe('lo que se cuenta', () => {
       [estado, { tipo: 'escribir', texto: '' }],
       [estado, { tipo: 'escribir', texto: 'a`*[b]*`\\' }],
       [estado, { tipo: 'escribir', texto: 'n'.repeat(50) }],
+      [estado, { tipo: 'escribir', texto: 'a\u202Eb' }],
       [estado, { tipo: 'escribir', texto: 'n'.repeat(32) }],
       [estado, { tipo: 'poner-bytes', texto: ' ' }],
       [estado, { tipo: 'poner-bytes', texto: 'c3 b1' }],

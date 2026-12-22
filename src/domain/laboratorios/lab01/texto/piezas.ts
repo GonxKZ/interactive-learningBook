@@ -4,7 +4,7 @@ import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor
 import { decimal } from '../comun/bits.ts';
 import { codificar, esSustituto, existe, unidadesDe, type Codificacion } from './codigos.ts';
 import type { EstadoDeTexto, Linea } from './estado.ts';
-import { letrasDe, medir } from './programa.ts';
+import { hayBytes, letrasDe, medir } from './programa.ts';
 import {
   bitsDelLector,
   bytesEscritos,
@@ -13,6 +13,7 @@ import {
   escribirEntrada,
   escribirLinea,
   NOMBRES_DE_CODIFICACION,
+  papelDe,
   partido,
   partir,
   porQue,
@@ -190,7 +191,7 @@ function examinarTexto(estado: EstadoDeTexto, id: IdPieza): PiezaViva | null {
 }
 
 function explicarPunto(punto: number): string {
-  if (esSustituto(punto)) return 'Es la mitad de un par de UTF-16. Sola no es ningún signo.';
+  if (esSustituto(punto)) return 'Sin la otra mitad no es ningún signo.';
   if (!existe(punto)) return 'Unicode acaba en U+10FFFF. Solo puede haber salido de leer sin comprobar.';
   if (punto < 0x80)
     return 'Es de los 128 de ASCII, que en UTF-8 y en Latin-1 ocupan un byte y tienen el mismo.';
@@ -208,14 +209,6 @@ const byteDe = (numero: number): IdPieza => `bytes/byte-${numero}`;
 const conQue = ({ leyendo, escritoEn }: EstadoDeTexto): Codificacion =>
   leyendo?.codificacion ?? escritoEn ?? 'utf-8';
 
-const PAPELES: Readonly<Record<string, string>> = {
-  '0': 'Empieza por `0`: es una letra entera, de las de ASCII.',
-  '10': 'Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.',
-  '110': 'Empieza por `110`: abre una letra de 2 bytes.',
-  '1110': 'Empieza por `1110`: abre una letra de 3 bytes.',
-  '11110': 'Empieza por `11110`: abre una letra de 4 bytes.',
-};
-
 /** A qué trozo de lo leído pertenece un byte. */
 const trozoDe = ({ leidos }: EstadoDeTexto, numero: number): number =>
   leidos.findIndex(({ desde, hasta: fin }) => numero >= desde && numero < fin);
@@ -227,8 +220,16 @@ function examinarBytes(estado: EstadoDeTexto, id: IdPieza): PiezaViva | null {
       id,
       null,
       'Bytes `b`',
-      bytes.length === 0 ? 'ninguno' : bytesEscritos(bytes),
-      'Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.',
+      bytes.length > 0
+        ? bytesEscritos(bytes)
+        : hayBytes(estado)
+          ? 'ninguno'
+          : estado.parada === null
+            ? 'todavía no hay'
+            : 'no llega a existir',
+      estado.previo === null
+        ? 'Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.'
+        : 'Los que lleva escritos la línea. En Python, `b` no los tiene hasta que la línea acaba.',
       { partes: bytes.map((_, numero) => byteDe(numero)) },
     );
   const [, cual = '', parte] = /^bytes\/byte-(0|[1-9]\d*)(?:\/(marca|carga))?$/u.exec(id) ?? [];
@@ -248,14 +249,14 @@ function elByte(
   enUtf8: boolean,
 ): PiezaViva {
   const trozo = trozoDe(estado, numero);
-  const { marca, carga } = partir(byte);
+  const { carga } = partir(byte);
   return pieza(
     id,
     'bytes',
     `\`b[${numero}]\``,
     enUtf8 ? `${bytesEscritos([byte])} = ${partido(byte)}` : bytesEscritos([byte]),
     enUtf8
-      ? (PAPELES[marca] ?? 'Empieza por cinco unos o más. En UTF-8 no hay ningún byte así.')
+      ? papelDe(byte)
       : conQue(estado) === 'latin-1'
         ? 'En Latin-1, un byte es una letra: la que tiene ese mismo número en Unicode.'
         : `En UTF-16 van de dos en dos. Este es el ${numero % 2 === 0 ? 'menos' : 'más'} importante de los suyos.`,
@@ -332,9 +333,9 @@ function espera({ lector: { faltan, minimo, maximo }, leyendo }: EstadoDeTexto):
     return faltan === 0
       ? [
           'una unidad de 16 bits',
-          'Si está entre `D800` y `DBFF`, es la primera mitad de un par y habrá que esperar a la otra.',
+          'Si está entre `d800` y `dbff`, es la primera mitad de un par y habrá que esperar a la otra.',
         ]
-      : ['la segunda mitad del par', 'Tiene que estar entre `DC00` y `DFFF`.'];
+      : ['la segunda mitad del par', 'Tiene que estar entre `dc00` y `dfff`.'];
   if (leyendo?.alFallar === 'sin-mirar')
     return faltan === 0
       ? ['el primer byte de una letra', 'Le vale cualquiera.']
@@ -345,7 +346,7 @@ function espera({ lector: { faltan, minimo, maximo }, leyendo }: EstadoDeTexto):
   if (faltan === 0)
     return [
       'el primer byte de una letra',
-      'Valen los que empiezan por `0`, y de `C2` a `F4`. Los que empiezan por `10` no pueden abrir ninguna.',
+      'Valen los que empiezan por `0`, y de `c2` a `f4`. Los que empiezan por `10` no pueden abrir ninguna.',
     ];
   return [
     `un byte de ${bytesEscritos([minimo])} a ${bytesEscritos([maximo])}`,
@@ -369,9 +370,7 @@ function examinarLector(estado: EstadoDeTexto, id: IdPieza): PiezaViva | null {
       id,
       'lector',
       'Lleva',
-      leyendo.codificacion === 'utf-8'
-        ? bitsDelLector(suyo, primero)
-        : `\`${suyo.llevo.toString(16).toUpperCase()}\``,
+      leyendo.codificacion === 'utf-8' ? bitsDelLector(suyo, primero) : `\`${suyo.llevo.toString(16)}\``,
       'Lo que ya ha llegado de la letra que está a medias. Es todo lo que recuerda entre un byte y el siguiente.',
       { relaciones: [relacion('describe', byteDe(suyo.desde), 'La letra empezó en ese byte.')] },
     );

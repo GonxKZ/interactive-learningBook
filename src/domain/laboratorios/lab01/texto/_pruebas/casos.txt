@@ -9,7 +9,7 @@
       [programa/linea-2] Línea 2: `t = b.decode('utf-8', 'replace')`: pendiente. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
           alimenta → texto. Deja en `t` lo que ha leído.
-    [texto] Texto `t`: «a ñ€😀​́\*». Una fila de puntos de código. Cada uno es un número que Unicode da a un signo: una letra, un acento, un emoji.
+    [texto] Texto `t`: «a ñ€😀\[U+200B\]◌́\*». Una fila de puntos de código. Cada uno es un número que Unicode da a un signo: una letra, un acento, un emoji.
       [texto/punto-1] Punto 1: U+0061, «a». Es de los 128 de ASCII, que en UTF-8 y en Latin-1 ocupan un byte y tienen el mismo.
           Número: 97
           Bytes en UTF-8: 1
@@ -42,7 +42,7 @@
           Número: 42
           Bytes en UTF-8: 1
           Unidades en UTF-16: 1
-    [bytes] Bytes `b`: ninguno. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+    [bytes] Bytes `b`: todavía no hay. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
     [medidas] Cuánto mide `t`: 17, 9, 8, 8. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
       [medidas/bytes] En bytes: 17. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
@@ -50,7 +50,7 @@
           describe → texto. Lo mide.
       [medidas/puntos] En puntos de código: 8. Lo que contesta `len` en Python.
           describe → texto. Lo mide.
-      [medidas/letras] En letras: 8 (a · ␣ · ñ · € · 😀 · U+200B · ́ · \*). Lo que contaría una persona. Para saberlo hacen falta las tablas de Unicode, que dicen qué puntos se dibujan juntos.
+      [medidas/letras] En letras: 8 (a · ␣ · ñ · € · 😀 · U+200B · ◌́ · \*). Lo que contaría una persona. Para saberlo hacen falta las tablas de Unicode, que dicen qué puntos se dibujan juntos.
           describe → texto. Lo mide.
   1. Escribir «a»
      El signo «a» es U+0061. Cabe en 7 bits y se escribe en un byte, `61`, igual que en ASCII.
@@ -63,7 +63,7 @@
           Bytes en UTF-8: 1
           Unidades en UTF-16: 1
           alimenta → bytes/byte-0. Una parte de sus bits está en ese byte.
-    [bytes] Bytes `b`: `61`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+    [bytes] Bytes `b`: `61`. Los que lleva escritos la línea. En Python, `b` no los tiene hasta que la línea acaba.
       [bytes/byte-0] `b[0]`: `61` = `0·1100001`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-0/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-0/carga] Carga: `1100001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
@@ -78,12 +78,12 @@
           Bytes en UTF-8: 1
           Unidades en UTF-16: 1
           alimenta → bytes/byte-1. Una parte de sus bits está en ese byte.
-    [bytes] Bytes `b`: `61 20`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+    [bytes] Bytes `b`: `61 20`. Los que lleva escritos la línea. En Python, `b` no los tiene hasta que la línea acaba.
       [bytes/byte-1] `b[1]`: `20` = `0·0100000`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-1/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-1/carga] Carga: `0100000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
   3. Escribir «ñ»
-     El signo «ñ» es U+00F1, que en binario ocupa 8 bits. Con ceros delante llenan los 11 huecos de `110xxxxx 10xxxxxx` y quedan `110·00011` y `10·110001`, o sea `C3 B1`.
+     El signo «ñ» es U+00F1, que en binario ocupa 8 bits. Con ceros delante llenan los 11 huecos de `110xxxxx 10xxxxxx` y quedan `110·00011` y `10·110001`, o sea `c3 b1`.
   Fotograma 3
       [programa/linea-1] Línea 1: `b = t.encode('utf-8')`: 3 de 8 puntos. Pasa cada punto del texto a sus bytes, uno detrás de otro.
           describe → texto. Lee los puntos de `t`.
@@ -94,17 +94,17 @@
           Unidades en UTF-16: 1
           alimenta → bytes/byte-2. Una parte de sus bits está en ese byte.
           alimenta → bytes/byte-3. Una parte de sus bits está en ese byte.
-    [bytes] Bytes `b`: `61 20 C3 B1`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-      [bytes/byte-2] `b[2]`: `C3` = `110·00011`. Empieza por `110`: abre una letra de 2 bytes.
+    [bytes] Bytes `b`: `61 20 c3 b1`. Los que lleva escritos la línea. En Python, `b` no los tiene hasta que la línea acaba.
+      [bytes/byte-2] `b[2]`: `c3` = `110·00011`. Empieza por `110`: abre una letra de 2 bytes.
         [bytes/byte-2/marca] Marca: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-2/carga] Carga: `00011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-3] `b[3]`: `B1` = `10·110001`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
+      [bytes/byte-3] `b[3]`: `b1` = `10·110001`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
         [bytes/byte-3/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-3/carga] Carga: `110001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
   4. Escribir «€»
-     El signo «€» es U+20AC, que en binario ocupa 14 bits. Con ceros delante llenan los 16 huecos de `1110xxxx 10xxxxxx 10xxxxxx` y quedan `1110·0010`, `10·000010` y `10·101100`, o sea `E2 82 AC`.
+     El signo «€» es U+20AC, que en binario ocupa 14 bits. Con ceros delante llenan los 16 huecos de `1110xxxx 10xxxxxx 10xxxxxx` y quedan `1110·0010`, `10·000010` y `10·101100`, o sea `e2 82 ac`.
   5. Escribir «😀»
-     El signo «😀» es U+1F600, que en binario ocupa 17 bits. Con ceros delante llenan los 21 huecos de `11110xxx 10xxxxxx 10xxxxxx 10xxxxxx` y quedan `11110·000`, `10·011111`, `10·011000` y `10·000000`, o sea `F0 9F 98 80`.
+     El signo «😀» es U+1F600, que en binario ocupa 17 bits. Con ceros delante llenan los 21 huecos de `11110xxx 10xxxxxx 10xxxxxx 10xxxxxx` y quedan `11110·000`, `10·011111`, `10·011000` y `10·000000`, o sea `f0 9f 98 80`.
   Fotograma 5
       [programa/linea-1] Línea 1: `b = t.encode('utf-8')`: 5 de 8 puntos. Pasa cada punto del texto a sus bytes, uno detrás de otro.
           describe → texto. Lee los puntos de `t`.
@@ -124,20 +124,20 @@
           alimenta → bytes/byte-8. Una parte de sus bits está en ese byte.
           alimenta → bytes/byte-9. Una parte de sus bits está en ese byte.
           alimenta → bytes/byte-10. Una parte de sus bits está en ese byte.
-    [bytes] Bytes `b`: `61 20 C3 B1 E2 82 AC F0 9F 98 80`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-      [bytes/byte-4] `b[4]`: `E2` = `1110·0010`. Empieza por `1110`: abre una letra de 3 bytes.
+    [bytes] Bytes `b`: `61 20 c3 b1 e2 82 ac f0 9f 98 80`. Los que lleva escritos la línea. En Python, `b` no los tiene hasta que la línea acaba.
+      [bytes/byte-4] `b[4]`: `e2` = `1110·0010`. Empieza por `1110`: abre una letra de 3 bytes.
         [bytes/byte-4/marca] Marca: `1110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-4/carga] Carga: `0010`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-5] `b[5]`: `82` = `10·000010`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
         [bytes/byte-5/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-5/carga] Carga: `000010`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-6] `b[6]`: `AC` = `10·101100`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
+      [bytes/byte-6] `b[6]`: `ac` = `10·101100`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
         [bytes/byte-6/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-6/carga] Carga: `101100`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-7] `b[7]`: `F0` = `11110·000`. Empieza por `11110`: abre una letra de 4 bytes.
+      [bytes/byte-7] `b[7]`: `f0` = `11110·000`. Empieza por `11110`: abre una letra de 4 bytes.
         [bytes/byte-7/marca] Marca: `11110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-7/carga] Carga: `000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-8] `b[8]`: `9F` = `10·011111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
+      [bytes/byte-8] `b[8]`: `9f` = `10·011111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
         [bytes/byte-8/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-8/carga] Carga: `011111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-9] `b[9]`: `98` = `10·011000`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
@@ -147,11 +147,11 @@
         [bytes/byte-10/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-10/carga] Carga: `000000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
   6. Escribir U+200B, que no se ve
-     Un signo que no se ve es U+200B, que en binario ocupa 14 bits. Con ceros delante llenan los 16 huecos de `1110xxxx 10xxxxxx 10xxxxxx` y quedan `1110·0010`, `10·000000` y `10·001011`, o sea `E2 80 8B`.
+     Un signo que no se ve es U+200B, que en binario ocupa 14 bits. Con ceros delante llenan los 16 huecos de `1110xxxx 10xxxxxx 10xxxxxx` y quedan `1110·0010`, `10·000000` y `10·001011`, o sea `e2 80 8b`.
   7. Escribir «◌́», el acento agudo que se pega a la letra anterior
-     El signo «◌́», el acento agudo que se pega a la letra anterior, es U+0301, que en binario ocupa 10 bits. Con ceros delante llenan los 11 huecos de `110xxxxx 10xxxxxx` y quedan `110·01100` y `10·000001`, o sea `CC 81`.
+     El signo «◌́», el acento agudo que se pega a la letra anterior, es U+0301, que en binario ocupa 10 bits. Con ceros delante llenan los 11 huecos de `110xxxxx 10xxxxxx` y quedan `110·01100` y `10·000001`, o sea `cc 81`.
   8. Escribir «\*»
-     El signo «\*» es U+002A. Cabe en 7 bits y se escribe en un byte, `2A`, igual que en ASCII.
+     El signo «\*» es U+002A. Cabe en 7 bits y se escribe en un byte, `2a`, igual que en ASCII.
      `b` tiene ya 17 bytes.
   Fotograma 8
     [programa] Programa: en la línea 2. En Python, `t` es un texto, hecho de puntos de código, y `b` es una fila de bytes.
@@ -179,35 +179,35 @@
           Bytes en UTF-8: 1
           Unidades en UTF-16: 1
           alimenta → bytes/byte-16. Una parte de sus bits está en ese byte.
-    [bytes] Bytes `b`: `61 20 C3 B1 E2 82 AC F0 9F 98 80 E2 80 8B CC 81 2A`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-      [bytes/byte-11] `b[11]`: `E2` = `1110·0010`. Empieza por `1110`: abre una letra de 3 bytes.
+    [bytes] Bytes `b`: `61 20 c3 b1 e2 82 ac f0 9f 98 80 e2 80 8b cc 81 2a`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+      [bytes/byte-11] `b[11]`: `e2` = `1110·0010`. Empieza por `1110`: abre una letra de 3 bytes.
         [bytes/byte-11/marca] Marca: `1110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-11/carga] Carga: `0010`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-12] `b[12]`: `80` = `10·000000`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
         [bytes/byte-12/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-12/carga] Carga: `000000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-13] `b[13]`: `8B` = `10·001011`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
+      [bytes/byte-13] `b[13]`: `8b` = `10·001011`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
         [bytes/byte-13/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-13/carga] Carga: `001011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-14] `b[14]`: `CC` = `110·01100`. Empieza por `110`: abre una letra de 2 bytes.
+      [bytes/byte-14] `b[14]`: `cc` = `110·01100`. Empieza por `110`: abre una letra de 2 bytes.
         [bytes/byte-14/marca] Marca: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-14/carga] Carga: `01100`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-15] `b[15]`: `81` = `10·000001`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
         [bytes/byte-15/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-15/carga] Carga: `000001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-16] `b[16]`: `2A` = `0·0101010`. Empieza por `0`: es una letra entera, de las de ASCII.
+      [bytes/byte-16] `b[16]`: `2a` = `0·0101010`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-16/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-16/carga] Carga: `0101010`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
   9. Leer `61`
      `61` empieza por `0` y es una letra entera: U+0061, «a».
   10. Leer `20`
      `20` empieza por `0` y es una letra entera: U+0020, el espacio.
-  11. Leer `C3`
-     `C3` empieza por `110`, así que abre una letra de 2 bytes. Trae `00011`. Falta 1.
-  12. Leer `B1`
-     `B1` trae `110001`, y con eso se acaba la letra. Los bits juntos son U+00F1, «ñ».
-  13. Leer `E2`
-     `E2` empieza por `1110`, así que abre una letra de 3 bytes. Trae `0010`. Faltan 2.
+  11. Leer `c3`
+     `c3` empieza por `110`, así que abre una letra de 2 bytes. Trae `00011`. Falta 1.
+  12. Leer `b1`
+     `b1` trae `110001`, y con eso se acaba la letra. Los bits juntos son U+00F1, «ñ».
+  13. Leer `e2`
+     `e2` empieza por `1110`, así que abre una letra de 3 bytes. Trae `0010`. Faltan 2.
   Fotograma 13
       [programa/linea-2] Línea 2: `t = b.decode('utf-8', 'replace')`: 5 de 17 bytes. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
@@ -248,48 +248,48 @@
           alimenta → lector/trozo-1. De este byte sale ese trozo de lo leído.
       [bytes/byte-1] `b[1]`: `20` = `0·0100000`. Empieza por `0`: es una letra entera, de las de ASCII.
           alimenta → lector/trozo-2. De este byte sale ese trozo de lo leído.
-      [bytes/byte-2] `b[2]`: `C3` = `110·00011`. Empieza por `110`: abre una letra de 2 bytes.
+      [bytes/byte-2] `b[2]`: `c3` = `110·00011`. Empieza por `110`: abre una letra de 2 bytes.
           alimenta → lector/trozo-3. De este byte sale ese trozo de lo leído.
-      [bytes/byte-3] `b[3]`: `B1` = `10·110001`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
+      [bytes/byte-3] `b[3]`: `b1` = `10·110001`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
           alimenta → lector/trozo-3. De este byte sale ese trozo de lo leído.
     [lector] Quien lee: en UTF-8, con una letra a medias. Comprueba cada byte. Donde no se puede leer pone un U+FFFD y sigue.
         describe → bytes. Los mira de izquierda a derecha.
         alimenta → texto. Al acabar, lo leído pasa a `t`.
-      [lector/espera] Espera: un byte de `80` a `BF`. Son los que empiezan por `10`.
+      [lector/espera] Espera: un byte de `80` a `bf`. Son los que empiezan por `10`.
       [lector/lleva] Lleva: `0010 ······ ······`. Lo que ya ha llegado de la letra que está a medias. Es todo lo que recuerda entre un byte y el siguiente.
           describe → bytes/byte-4. La letra empezó en ese byte.
       [lector/trozo-1] Letra: U+0061, «a». Sale de `61`.
       [lector/trozo-2] Letra: U+0020, el espacio. Sale de `20`.
-      [lector/trozo-3] Letra: U+00F1, «ñ». Sale de `C3 B1`.
+      [lector/trozo-3] Letra: U+00F1, «ñ». Sale de `c3 b1`.
   14. Leer `82`
      `82` sigue la letra y trae `000010`. Falta 1.
-  15. Leer `AC`
-     `AC` trae `101100`, y con eso se acaba la letra. Los bits juntos son U+20AC, «€».
-  16. Leer `F0`
-     `F0` empieza por `11110`, así que abre una letra de 4 bytes. Trae `000`. Faltan 3.
-  17. Leer `9F`
-     `9F` sigue la letra y trae `011111`. Faltan 2.
+  15. Leer `ac`
+     `ac` trae `101100`, y con eso se acaba la letra. Los bits juntos son U+20AC, «€».
+  16. Leer `f0`
+     `f0` empieza por `11110`, así que abre una letra de 4 bytes. Trae `000`. Faltan 3.
+  17. Leer `9f`
+     `9f` sigue la letra y trae `011111`. Faltan 2.
   18. Leer `98`
      `98` sigue la letra y trae `011000`. Falta 1.
   19. Leer `80`
      `80` trae `000000`, y con eso se acaba la letra. Los bits juntos son U+1F600, «😀».
-  20. Leer `E2`
-     `E2` empieza por `1110`, así que abre una letra de 3 bytes. Trae `0010`. Faltan 2.
+  20. Leer `e2`
+     `e2` empieza por `1110`, así que abre una letra de 3 bytes. Trae `0010`. Faltan 2.
   21. Leer `80`
      `80` sigue la letra y trae `000000`. Falta 1.
   Fotograma 21
       [programa/linea-2] Línea 2: `t = b.decode('utf-8', 'replace')`: 13 de 17 bytes. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
           alimenta → texto. Deja en `t` lo que ha leído.
-      [bytes/byte-4] `b[4]`: `E2` = `1110·0010`. Empieza por `1110`: abre una letra de 3 bytes.
+      [bytes/byte-4] `b[4]`: `e2` = `1110·0010`. Empieza por `1110`: abre una letra de 3 bytes.
           alimenta → lector/trozo-4. De este byte sale ese trozo de lo leído.
       [bytes/byte-5] `b[5]`: `82` = `10·000010`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
           alimenta → lector/trozo-4. De este byte sale ese trozo de lo leído.
-      [bytes/byte-6] `b[6]`: `AC` = `10·101100`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
+      [bytes/byte-6] `b[6]`: `ac` = `10·101100`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
           alimenta → lector/trozo-4. De este byte sale ese trozo de lo leído.
-      [bytes/byte-7] `b[7]`: `F0` = `11110·000`. Empieza por `11110`: abre una letra de 4 bytes.
+      [bytes/byte-7] `b[7]`: `f0` = `11110·000`. Empieza por `11110`: abre una letra de 4 bytes.
           alimenta → lector/trozo-5. De este byte sale ese trozo de lo leído.
-      [bytes/byte-8] `b[8]`: `9F` = `10·011111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
+      [bytes/byte-8] `b[8]`: `9f` = `10·011111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
           alimenta → lector/trozo-5. De este byte sale ese trozo de lo leído.
       [bytes/byte-9] `b[9]`: `98` = `10·011000`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
           alimenta → lector/trozo-5. De este byte sale ese trozo de lo leído.
@@ -297,17 +297,17 @@
           alimenta → lector/trozo-5. De este byte sale ese trozo de lo leído.
       [lector/lleva] Lleva: `0010000000 ······`. Lo que ya ha llegado de la letra que está a medias. Es todo lo que recuerda entre un byte y el siguiente.
           describe → bytes/byte-11. La letra empezó en ese byte.
-      [lector/trozo-4] Letra: U+20AC, «€». Sale de `E2 82 AC`.
-      [lector/trozo-5] Letra: U+1F600, «😀». Sale de `F0 9F 98 80`.
-  22. Leer `8B`
-     `8B` trae `001011`, y con eso se acaba la letra. Los bits juntos son U+200B, que no se ve.
-  23. Leer `CC`
-     `CC` empieza por `110`, así que abre una letra de 2 bytes. Trae `01100`. Falta 1.
+      [lector/trozo-4] Letra: U+20AC, «€». Sale de `e2 82 ac`.
+      [lector/trozo-5] Letra: U+1F600, «😀». Sale de `f0 9f 98 80`.
+  22. Leer `8b`
+     `8b` trae `001011`, y con eso se acaba la letra. Los bits juntos son U+200B, que no se ve.
+  23. Leer `cc`
+     `cc` empieza por `110`, así que abre una letra de 2 bytes. Trae `01100`. Falta 1.
   24. Leer `81`
      `81` trae `000001`, y con eso se acaba la letra. Los bits juntos son U+0301, «◌́», el acento agudo que se pega a la letra anterior.
-  25. Leer `2A`
-     `2A` empieza por `0` y es una letra entera: U+002A, «\*».
-     `t` es «a ñ€😀​́\*», con 8 puntos.
+  25. Leer `2a`
+     `2a` empieza por `0` y es una letra entera: U+002A, «\*».
+     `t` es «a ñ€😀\[U+200B\]◌́\*», con 8 puntos.
 ## todas las clases de punto, en UTF-16
   Fotograma 0
     [programa] Programa: en la línea 1. En Python, `t` es un texto, hecho de puntos de código, y `b` es una fila de bytes.
@@ -332,7 +332,7 @@
           Número: 128 512
           Bytes en UTF-8: 4
           Unidades en UTF-16: 2
-    [bytes] Bytes `b`: ninguno. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+    [bytes] Bytes `b`: todavía no hay. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
     [medidas] Cuánto mide `t`: 8, 4, 3, 3. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
       [medidas/bytes] En bytes: 8. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
@@ -354,11 +354,11 @@
           Unidades en UTF-16: 1
           alimenta → bytes/byte-0. Una parte de sus bits está en ese byte.
           alimenta → bytes/byte-1. Una parte de sus bits está en ese byte.
-    [bytes] Bytes `b`: `61 00`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+    [bytes] Bytes `b`: `61 00`. Los que lleva escritos la línea. En Python, `b` no los tiene hasta que la línea acaba.
       [bytes/byte-0] `b[0]`: `61`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
       [bytes/byte-1] `b[1]`: `00`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
   2. Escribir «€»
-     El signo «€» es U+20AC. Cabe en una unidad de 16 bits, `20AC`, y se guarda con el byte menos importante delante: `AC 20`.
+     El signo «€» es U+20AC. Cabe en una unidad de 16 bits, `20ac`, y se guarda con el byte menos importante delante: `ac 20`.
   Fotograma 2
       [programa/linea-1] Línea 1: `b = t.encode('utf-16-le')`: 2 de 3 puntos. Pasa cada punto del texto a sus bytes, uno detrás de otro.
           describe → texto. Lee los puntos de `t`.
@@ -369,11 +369,11 @@
           Unidades en UTF-16: 1
           alimenta → bytes/byte-2. Una parte de sus bits está en ese byte.
           alimenta → bytes/byte-3. Una parte de sus bits está en ese byte.
-    [bytes] Bytes `b`: `61 00 AC 20`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-      [bytes/byte-2] `b[2]`: `AC`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
+    [bytes] Bytes `b`: `61 00 ac 20`. Los que lleva escritos la línea. En Python, `b` no los tiene hasta que la línea acaba.
+      [bytes/byte-2] `b[2]`: `ac`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
       [bytes/byte-3] `b[3]`: `20`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
   3. Escribir «😀»
-     El signo «😀» es U+1F600, y no cabe en 16 bits. Se parte en dos mitades, `D83D` y `DE00`, que ocupan `3D D8 00 DE`.
+     El signo «😀» es U+1F600, y no cabe en 16 bits. Se parte en dos mitades, `d83d` y `de00`, que ocupan `3d d8 00 de`.
      `b` tiene ya 8 bytes.
   Fotograma 3
     [programa] Programa: en la línea 2. En Python, `t` es un texto, hecho de puntos de código, y `b` es una fila de bytes.
@@ -391,15 +391,15 @@
           alimenta → bytes/byte-5. Una parte de sus bits está en ese byte.
           alimenta → bytes/byte-6. Una parte de sus bits está en ese byte.
           alimenta → bytes/byte-7. Una parte de sus bits está en ese byte.
-    [bytes] Bytes `b`: `61 00 AC 20 3D D8 00 DE`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-      [bytes/byte-4] `b[4]`: `3D`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
-      [bytes/byte-5] `b[5]`: `D8`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
+    [bytes] Bytes `b`: `61 00 ac 20 3d d8 00 de`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+      [bytes/byte-4] `b[4]`: `3d`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
+      [bytes/byte-5] `b[5]`: `d8`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
       [bytes/byte-6] `b[6]`: `00`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
-      [bytes/byte-7] `b[7]`: `DE`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
+      [bytes/byte-7] `b[7]`: `de`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
   4. Leer `61 00`
      `61 00` es la unidad `0061`: U+0061, «a».
-  5. Leer `AC 20`
-     `AC 20` es la unidad `20AC`: U+20AC, «€».
+  5. Leer `ac 20`
+     `ac 20` es la unidad `20ac`: U+20AC, «€».
   Fotograma 5
       [programa/linea-2] Línea 2: `t = b.decode('utf-16-le', 'replace')`: 4 de 8 bytes. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
@@ -420,20 +420,20 @@
           alimenta → lector/trozo-1. De este byte sale ese trozo de lo leído.
       [bytes/byte-1] `b[1]`: `00`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
           alimenta → lector/trozo-1. De este byte sale ese trozo de lo leído.
-      [bytes/byte-2] `b[2]`: `AC`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
+      [bytes/byte-2] `b[2]`: `ac`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
           alimenta → lector/trozo-2. De este byte sale ese trozo de lo leído.
       [bytes/byte-3] `b[3]`: `20`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
           alimenta → lector/trozo-2. De este byte sale ese trozo de lo leído.
     [lector] Quien lee: en UTF-16, entre letra y letra. Comprueba cada byte. Donde no se puede leer pone un U+FFFD y sigue.
         describe → bytes. Los mira de izquierda a derecha.
         alimenta → texto. Al acabar, lo leído pasa a `t`.
-      [lector/espera] Espera: una unidad de 16 bits. Si está entre `D800` y `DBFF`, es la primera mitad de un par y habrá que esperar a la otra.
+      [lector/espera] Espera: una unidad de 16 bits. Si está entre `d800` y `dbff`, es la primera mitad de un par y habrá que esperar a la otra.
       [lector/trozo-1] Letra: U+0061, «a». Sale de `61 00`.
-      [lector/trozo-2] Letra: U+20AC, «€». Sale de `AC 20`.
-  6. Leer `3D D8`
-     `3D D8` es la unidad `D83D`, la primera mitad de un par. Falta la otra.
-  7. Leer `00 DE`
-     `00 DE` es la unidad `DE00`, la segunda mitad del par. Las dos juntas son U+1F600, «😀».
+      [lector/trozo-2] Letra: U+20AC, «€». Sale de `ac 20`.
+  6. Leer `3d d8`
+     `3d d8` es la unidad `d83d`, la primera mitad de un par. Falta la otra.
+  7. Leer `00 de`
+     `00 de` es la unidad `de00`, la segunda mitad del par. Las dos juntas son U+1F600, «😀».
      `t` es «a€😀», con 3 puntos.
 ## en Latin-1
   Fotograma 0
@@ -455,7 +455,7 @@
           Número: 241
           Bytes en UTF-8: 2
           Unidades en UTF-16: 1
-    [bytes] Bytes `b`: ninguno. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+    [bytes] Bytes `b`: todavía no hay. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
     [medidas] Cuánto mide `t`: 3, 2, 2, 2. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
       [medidas/bytes] En bytes: 3. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
@@ -476,10 +476,10 @@
           Bytes en UTF-8: 1
           Unidades en UTF-16: 1
           alimenta → bytes/byte-0. Una parte de sus bits está en ese byte.
-    [bytes] Bytes `b`: `61`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+    [bytes] Bytes `b`: `61`. Los que lleva escritos la línea. En Python, `b` no los tiene hasta que la línea acaba.
       [bytes/byte-0] `b[0]`: `61`. En Latin-1, un byte es una letra: la que tiene ese mismo número en Unicode.
   2. Escribir «ñ»
-     El signo «ñ» es U+00F1. En Latin-1 es el byte del mismo número, `F1`.
+     El signo «ñ» es U+00F1. En Latin-1 es el byte del mismo número, `f1`.
      `b` tiene ya 2 bytes.
   Fotograma 2
     [programa] Programa: en la línea 2. En Python, `t` es un texto, hecho de puntos de código, y `b` es una fila de bytes.
@@ -494,8 +494,8 @@
           Bytes en UTF-8: 2
           Unidades en UTF-16: 1
           alimenta → bytes/byte-1. Una parte de sus bits está en ese byte.
-    [bytes] Bytes `b`: `61 F1`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-      [bytes/byte-1] `b[1]`: `F1`. En Latin-1, un byte es una letra: la que tiene ese mismo número en Unicode.
+    [bytes] Bytes `b`: `61 f1`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+      [bytes/byte-1] `b[1]`: `f1`. En Latin-1, un byte es una letra: la que tiene ese mismo número en Unicode.
   3. Leer `61`
      `61` es U+0061, «a». En Latin-1 cada byte es una letra, sea el que sea.
   Fotograma 3
@@ -517,8 +517,8 @@
         alimenta → texto. Al acabar, lo leído pasa a `t`.
       [lector/espera] Espera: cualquier byte. Todos valen.
       [lector/trozo-1] Letra: U+0061, «a». Sale de `61`.
-  4. Leer `F1`
-     `F1` es U+00F1, «ñ». En Latin-1 cada byte es una letra, sea el que sea.
+  4. Leer `f1`
+     `f1` es U+00F1, «ñ». En Latin-1 cada byte es una letra, sea el que sea.
      `t` es «añ», con 2 puntos.
 ## lo que Latin-1 no sabe escribir
   Fotograma 0
@@ -537,7 +537,7 @@
           Número: 8364
           Bytes en UTF-8: 3
           Unidades en UTF-16: 1
-    [bytes] Bytes `b`: ninguno. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+    [bytes] Bytes `b`: todavía no hay. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
     [medidas] Cuánto mide `t`: 4, 2, 2, 2. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
       [medidas/bytes] En bytes: 4. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
@@ -558,15 +558,191 @@
           Bytes en UTF-8: 1
           Unidades en UTF-16: 1
           alimenta → bytes/byte-0. Una parte de sus bits está en ese byte.
-    [bytes] Bytes `b`: `61`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+    [bytes] Bytes `b`: `61`. Los que lleva escritos la línea. En Python, `b` no los tiene hasta que la línea acaba.
       [bytes/byte-0] `b[0]`: `61`. En Latin-1, un byte es una letra: la que tiene ese mismo número en Unicode.
   2. Escribir «€»
-     Python se para con un `UnicodeEncodeError`: «€» es U+20AC, y Latin-1 solo llega a U+00FF.
+     Python se para con un `UnicodeEncodeError`: U+20AC, «€», no está en Latin-1, que acaba en U+00FF. El byte que llevaba escrito se pierde, y `b` no llega a existir.
   Fotograma 2
     [programa] Programa: parado en la línea 1. En Python, `t` es un texto, hecho de puntos de código, y `b` es una fila de bytes.
       [programa/linea-1] Línea 1: `b = t.encode('latin-1')`: se ha parado aquí. Pasa cada punto del texto a sus bytes, uno detrás de otro.
           describe → texto. Lee los puntos de `t`.
           alimenta → bytes. Escribe los bytes de `b`.
+      [texto/punto-1] Punto 1: U+0061, «a». Es de los 128 de ASCII, que en UTF-8 y en Latin-1 ocupan un byte y tienen el mismo.
+          Número: 97
+          Bytes en UTF-8: 1
+          Unidades en UTF-16: 1
+    [bytes] Bytes `b`: no llega a existir. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+## lo que Latin-1 no sabe escribir, con algo antes en `b`
+  Fotograma 0
+    [programa] Programa: en la línea 1. En Python, `t` es un texto, hecho de puntos de código, y `b` es una fila de bytes.
+      [programa/entrada] Con qué empieza: `t = 'a€'`. Un texto escrito dentro del programa.
+          alimenta → texto. Es el primer valor que tiene.
+      [programa/linea-1] Línea 1: `b = t.encode('utf-8')`: es la que toca. Pasa cada punto del texto a sus bytes, uno detrás de otro.
+          describe → texto. Lee los puntos de `t`.
+          alimenta → bytes. Escribe los bytes de `b`.
+      [programa/linea-2] Línea 2: `b = t.encode('latin-1')`: pendiente. Pasa cada punto del texto a sus bytes, uno detrás de otro.
+          describe → texto. Lee los puntos de `t`.
+          alimenta → bytes. Escribe los bytes de `b`.
+    [texto] Texto `t`: «a€». Una fila de puntos de código. Cada uno es un número que Unicode da a un signo: una letra, un acento, un emoji.
+      [texto/punto-1] Punto 1: U+0061, «a». Es de los 128 de ASCII, que en UTF-8 y en Latin-1 ocupan un byte y tienen el mismo.
+          Número: 97
+          Bytes en UTF-8: 1
+          Unidades en UTF-16: 1
+      [texto/punto-2] Punto 2: U+20AC, «€». Le basta una unidad de 16 bits. En Latin-1 no está.
+          Número: 8364
+          Bytes en UTF-8: 3
+          Unidades en UTF-16: 1
+    [bytes] Bytes `b`: todavía no hay. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+    [medidas] Cuánto mide `t`: 4, 2, 2, 2. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
+      [medidas/bytes] En bytes: 4. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
+          describe → texto. Lo mide.
+      [medidas/unidades] En unidades de 16 bits: 2. Lo que contestan `length` en JavaScript y `length()` en Java, que cuentan los textos en UTF-16.
+          describe → texto. Lo mide.
+      [medidas/puntos] En puntos de código: 2. Lo que contesta `len` en Python.
+          describe → texto. Lo mide.
+      [medidas/letras] En letras: 2 (a · €). Lo que contaría una persona. Para saberlo hacen falta las tablas de Unicode, que dicen qué puntos se dibujan juntos.
+          describe → texto. Lo mide.
+  1. Escribir «a»
+     El signo «a» es U+0061. Cabe en 7 bits y se escribe en un byte, `61`, igual que en ASCII.
+  Fotograma 1
+      [programa/linea-1] Línea 1: `b = t.encode('utf-8')`: 1 de 2 puntos. Pasa cada punto del texto a sus bytes, uno detrás de otro.
+          describe → texto. Lee los puntos de `t`.
+          alimenta → bytes. Escribe los bytes de `b`.
+      [texto/punto-1] Punto 1: U+0061, «a». Es de los 128 de ASCII, que en UTF-8 y en Latin-1 ocupan un byte y tienen el mismo.
+          Número: 97
+          Bytes en UTF-8: 1
+          Unidades en UTF-16: 1
+          alimenta → bytes/byte-0. Una parte de sus bits está en ese byte.
+    [bytes] Bytes `b`: `61`. Los que lleva escritos la línea. En Python, `b` no los tiene hasta que la línea acaba.
+      [bytes/byte-0] `b[0]`: `61` = `0·1100001`. Empieza por `0`: es una letra entera, de las de ASCII.
+        [bytes/byte-0/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-0/carga] Carga: `1100001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+  2. Escribir «€»
+     El signo «€» es U+20AC, que en binario ocupa 14 bits. Con ceros delante llenan los 16 huecos de `1110xxxx 10xxxxxx 10xxxxxx` y quedan `1110·0010`, `10·000010` y `10·101100`, o sea `e2 82 ac`.
+     `b` tiene ya 4 bytes.
+  Fotograma 2
+    [programa] Programa: en la línea 2. En Python, `t` es un texto, hecho de puntos de código, y `b` es una fila de bytes.
+      [programa/linea-1] Línea 1: `b = t.encode('utf-8')`: hecha. Pasa cada punto del texto a sus bytes, uno detrás de otro.
+          describe → texto. Lee los puntos de `t`.
+          alimenta → bytes. Escribe los bytes de `b`.
+      [programa/linea-2] Línea 2: `b = t.encode('latin-1')`: es la que toca. Pasa cada punto del texto a sus bytes, uno detrás de otro.
+          describe → texto. Lee los puntos de `t`.
+          alimenta → bytes. Escribe los bytes de `b`.
+      [texto/punto-2] Punto 2: U+20AC, «€». Le basta una unidad de 16 bits. En Latin-1 no está.
+          Número: 8364
+          Bytes en UTF-8: 3
+          Unidades en UTF-16: 1
+          alimenta → bytes/byte-1. Una parte de sus bits está en ese byte.
+          alimenta → bytes/byte-2. Una parte de sus bits está en ese byte.
+          alimenta → bytes/byte-3. Una parte de sus bits está en ese byte.
+    [bytes] Bytes `b`: `61 e2 82 ac`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+      [bytes/byte-1] `b[1]`: `e2` = `1110·0010`. Empieza por `1110`: abre una letra de 3 bytes.
+        [bytes/byte-1/marca] Marca: `1110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-1/carga] Carga: `0010`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+      [bytes/byte-2] `b[2]`: `82` = `10·000010`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
+        [bytes/byte-2/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-2/carga] Carga: `000010`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+      [bytes/byte-3] `b[3]`: `ac` = `10·101100`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
+        [bytes/byte-3/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-3/carga] Carga: `101100`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+  3. Escribir «a»
+     El signo «a» es U+0061. En Latin-1 es el byte del mismo número, `61`.
+  Fotograma 3
+      [programa/linea-2] Línea 2: `b = t.encode('latin-1')`: 1 de 2 puntos. Pasa cada punto del texto a sus bytes, uno detrás de otro.
+          describe → texto. Lee los puntos de `t`.
+          alimenta → bytes. Escribe los bytes de `b`.
+      [texto/punto-2] Punto 2: U+20AC, «€». Le basta una unidad de 16 bits. En Latin-1 no está.
+          Número: 8364
+          Bytes en UTF-8: 3
+          Unidades en UTF-16: 1
+    [bytes] Bytes `b`: `61`. Los que lleva escritos la línea. En Python, `b` no los tiene hasta que la línea acaba.
+      [bytes/byte-0] `b[0]`: `61`. En Latin-1, un byte es una letra: la que tiene ese mismo número en Unicode.
+  4. Escribir «€»
+     Python se para con un `UnicodeEncodeError`: U+20AC, «€», no está en Latin-1, que acaba en U+00FF. El byte que llevaba escrito se pierde, y `b` se queda como estaba.
+## unos bytes que no pueden abrir nada
+  Fotograma 0
+    [programa] Programa: en la línea 1. En Python, `t` es un texto, hecho de puntos de código, y `b` es una fila de bytes.
+      [programa/entrada] Con qué empieza: `b = bytes.fromhex('c0 f7 41')`. Unos bytes que han llegado de fuera. Nada dice en ellos cómo hay que leerlos.
+          alimenta → bytes. Es el primer valor que tiene.
+      [programa/linea-1] Línea 1: `t = leer_sin_mirar(b)`: es la que toca. Mira los bytes de izquierda a derecha y saca los puntos que forman.
+          describe → bytes. Lee los bytes de `b`.
+          alimenta → texto. Deja en `t` lo que ha leído.
+    [texto] Texto `t`: todavía no hay. Una fila de puntos de código. Cada uno es un número que Unicode da a un signo: una letra, un acento, un emoji.
+    [bytes] Bytes `b`: `c0 f7 41`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+      [bytes/byte-0] `b[0]`: `c0` = `110·00000`. Tiene la marca de los que abren una letra de 2 bytes, pero no puede abrir ninguna: con él solo saldrían puntos que caben en uno.
+        [bytes/byte-0/marca] Marca: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-0/carga] Carga: `00000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+      [bytes/byte-1] `b[1]`: `f7` = `11110·111`. Tiene la marca de los que abren una letra de 4 bytes, pero no puede abrir ninguna: saldría un punto mayor que U+10FFFF, que es el último.
+        [bytes/byte-1/marca] Marca: `11110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-1/carga] Carga: `111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+      [bytes/byte-2] `b[2]`: `41` = `0·1000001`. Empieza por `0`: es una letra entera, de las de ASCII.
+        [bytes/byte-2/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
+        [bytes/byte-2/carga] Carga: `1000001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
+    [medidas] Cuánto mide `t`: 0, 0, 0, 0. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
+      [medidas/bytes] En bytes: 0. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
+          describe → texto. Lo mide.
+      [medidas/unidades] En unidades de 16 bits: 0. Lo que contestan `length` en JavaScript y `length()` en Java, que cuentan los textos en UTF-16.
+          describe → texto. Lo mide.
+      [medidas/puntos] En puntos de código: 0. Lo que contesta `len` en Python.
+          describe → texto. Lo mide.
+      [medidas/letras] En letras: 0. Lo que contaría una persona. Para saberlo hacen falta las tablas de Unicode, que dicen qué puntos se dibujan juntos.
+          describe → texto. Lo mide.
+  1. Leer `c0`
+     `c0` empieza por `110`, así que abre una letra de 2 bytes. Trae `00000`. Falta 1.
+  Fotograma 1
+      [programa/linea-1] Línea 1: `t = leer_sin_mirar(b)`: 1 de 3 bytes. Mira los bytes de izquierda a derecha y saca los puntos que forman.
+          describe → bytes. Lee los bytes de `b`.
+          alimenta → texto. Deja en `t` lo que ha leído.
+    [lector] Quien lee: en UTF-8, con una letra a medias. Cuenta los unos del primer byte y se fía de los que vienen detrás, sin mirar cómo empiezan.
+        describe → bytes. Los mira de izquierda a derecha.
+        alimenta → texto. Al acabar, lo leído pasa a `t`.
+      [lector/espera] Espera: 1 byte más. Le vale cualquiera, aunque no empiece por `10`.
+      [lector/lleva] Lleva: `00000 ······`. Lo que ya ha llegado de la letra que está a medias. Es todo lo que recuerda entre un byte y el siguiente.
+          describe → bytes/byte-0. La letra empezó en ese byte.
+  2. Leer `f7`
+     `f7` trae `110111`, y con eso se acaba la letra. Los bits juntos son U+0037, «7».
+  Fotograma 2
+      [programa/linea-1] Línea 1: `t = leer_sin_mirar(b)`: 2 de 3 bytes. Mira los bytes de izquierda a derecha y saca los puntos que forman.
+          describe → bytes. Lee los bytes de `b`.
+          alimenta → texto. Deja en `t` lo que ha leído.
+      [bytes/byte-0] `b[0]`: `c0` = `110·00000`. Tiene la marca de los que abren una letra de 2 bytes, pero no puede abrir ninguna: con él solo saldrían puntos que caben en uno.
+          alimenta → lector/trozo-1. De este byte sale ese trozo de lo leído.
+      [bytes/byte-1] `b[1]`: `f7` = `11110·111`. Tiene la marca de los que abren una letra de 4 bytes, pero no puede abrir ninguna: saldría un punto mayor que U+10FFFF, que es el último.
+          alimenta → lector/trozo-1. De este byte sale ese trozo de lo leído.
+    [lector] Quien lee: en UTF-8, entre letra y letra. Cuenta los unos del primer byte y se fía de los que vienen detrás, sin mirar cómo empiezan.
+        describe → bytes. Los mira de izquierda a derecha.
+        alimenta → texto. Al acabar, lo leído pasa a `t`.
+      [lector/espera] Espera: el primer byte de una letra. Le vale cualquiera.
+      [lector/trozo-1] Letra: U+0037, «7». Sale de `c0 f7`.
+  3. Leer `41`
+     `41` empieza por `0` y es una letra entera: U+0041, «A».
+     `t` es «7A», con 2 puntos.
+  Fotograma 3
+    [programa] Programa: terminado. En Python, `t` es un texto, hecho de puntos de código, y `b` es una fila de bytes.
+      [programa/linea-1] Línea 1: `t = leer_sin_mirar(b)`: hecha. Mira los bytes de izquierda a derecha y saca los puntos que forman.
+          describe → bytes. Lee los bytes de `b`.
+          alimenta → texto. Deja en `t` lo que ha leído.
+    [texto] Texto `t`: «7A». Una fila de puntos de código. Cada uno es un número que Unicode da a un signo: una letra, un acento, un emoji.
+      [texto/punto-1] Punto 1: U+0037, «7». Es de los 128 de ASCII, que en UTF-8 y en Latin-1 ocupan un byte y tienen el mismo.
+          Número: 55
+          Bytes en UTF-8: 1
+          Unidades en UTF-16: 1
+      [texto/punto-2] Punto 2: U+0041, «A». Es de los 128 de ASCII, que en UTF-8 y en Latin-1 ocupan un byte y tienen el mismo.
+          Número: 65
+          Bytes en UTF-8: 1
+          Unidades en UTF-16: 1
+      [bytes/byte-2] `b[2]`: `41` = `0·1000001`. Empieza por `0`: es una letra entera, de las de ASCII.
+          alimenta → lector/trozo-2. De este byte sale ese trozo de lo leído.
+      [lector/trozo-2] Letra: U+0041, «A». Sale de `41`.
+    [medidas] Cuánto mide `t`: 2, 2, 2, 2. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
+      [medidas/bytes] En bytes: 2. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
+          describe → texto. Lo mide.
+      [medidas/unidades] En unidades de 16 bits: 2. Lo que contestan `length` en JavaScript y `length()` en Java, que cuentan los textos en UTF-16.
+          describe → texto. Lo mide.
+      [medidas/puntos] En puntos de código: 2. Lo que contesta `len` en Python.
+          describe → texto. Lo mide.
+      [medidas/letras] En letras: 2 (7 · A). Lo que contaría una persona. Para saberlo hacen falta las tablas de Unicode, que dicen qué puntos se dibujan juntos.
+          describe → texto. Lo mide.
 ## medio par, que no se puede escribir
   Fotograma 0
     [programa] Programa: en la línea 1. En Python, `t` es un texto, hecho de puntos de código, y `b` es una fila de bytes.
@@ -576,8 +752,8 @@
           describe → texto. Lee los puntos de `t`.
           alimenta → bytes. Escribe los bytes de `b`.
     [texto] Texto `t`: «�». Una fila de puntos de código. Cada uno es un número que Unicode da a un signo: una letra, un acento, un emoji.
-      [texto/punto-1] Punto 1: U+D83D, que no existe. Es la mitad de un par de UTF-16. Sola no es ningún signo.
-    [bytes] Bytes `b`: ninguno. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+      [texto/punto-1] Punto 1: U+D83D, que es medio par de UTF-16. Sin la otra mitad no es ningún signo.
+    [bytes] Bytes `b`: todavía no hay. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
     [medidas] Cuánto mide `t`: 0, 1, 1, 1. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
       [medidas/bytes] En bytes: 0. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
@@ -587,13 +763,14 @@
           describe → texto. Lo mide.
       [medidas/letras] En letras: 1 (�). Lo que contaría una persona. Para saberlo hacen falta las tablas de Unicode, que dicen qué puntos se dibujan juntos.
           describe → texto. Lo mide.
-  1. Escribir U+D83D, que no existe
-     Python se para con un `UnicodeEncodeError`: U+D83D es la mitad de un par de UTF-16, y no se puede escribir sola.
+  1. Escribir U+D83D, que es medio par de UTF-16
+     Python se para con un `UnicodeEncodeError`: U+D83D es la mitad de un par de UTF-16, y no se puede escribir sola. `b` no llega a existir.
   Fotograma 1
     [programa] Programa: parado en la línea 1. En Python, `t` es un texto, hecho de puntos de código, y `b` es una fila de bytes.
       [programa/linea-1] Línea 1: `b = t.encode('utf-8')`: se ha parado aquí. Pasa cada punto del texto a sus bytes, uno detrás de otro.
           describe → texto. Lee los puntos de `t`.
           alimenta → bytes. Escribe los bytes de `b`.
+    [bytes] Bytes `b`: no llega a existir. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
 ## Latin-1 leído como UTF-8
   Fotograma 0
     [programa] Programa: en la línea 1. En Python, `t` es un texto, hecho de puntos de código, y `b` es una fila de bytes.
@@ -618,7 +795,7 @@
           Número: 111
           Bytes en UTF-8: 1
           Unidades en UTF-16: 1
-    [bytes] Bytes `b`: ninguno. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+    [bytes] Bytes `b`: todavía no hay. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
     [medidas] Cuánto mide `t`: 4, 3, 3, 3. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
       [medidas/bytes] En bytes: 4. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
@@ -639,10 +816,10 @@
           Bytes en UTF-8: 1
           Unidades en UTF-16: 1
           alimenta → bytes/byte-0. Una parte de sus bits está en ese byte.
-    [bytes] Bytes `b`: `61`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+    [bytes] Bytes `b`: `61`. Los que lleva escritos la línea. En Python, `b` no los tiene hasta que la línea acaba.
       [bytes/byte-0] `b[0]`: `61`. En Latin-1, un byte es una letra: la que tiene ese mismo número en Unicode.
   2. Escribir «ñ»
-     El signo «ñ» es U+00F1. En Latin-1 es el byte del mismo número, `F1`.
+     El signo «ñ» es U+00F1. En Latin-1 es el byte del mismo número, `f1`.
   Fotograma 2
       [programa/linea-1] Línea 1: `b = t.encode('latin-1')`: 2 de 3 puntos. Pasa cada punto del texto a sus bytes, uno detrás de otro.
           describe → texto. Lee los puntos de `t`.
@@ -652,10 +829,10 @@
           Bytes en UTF-8: 2
           Unidades en UTF-16: 1
           alimenta → bytes/byte-1. Una parte de sus bits está en ese byte.
-    [bytes] Bytes `b`: `61 F1`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-      [bytes/byte-1] `b[1]`: `F1`. En Latin-1, un byte es una letra: la que tiene ese mismo número en Unicode.
+    [bytes] Bytes `b`: `61 f1`. Los que lleva escritos la línea. En Python, `b` no los tiene hasta que la línea acaba.
+      [bytes/byte-1] `b[1]`: `f1`. En Latin-1, un byte es una letra: la que tiene ese mismo número en Unicode.
   3. Escribir «o»
-     El signo «o» es U+006F. En Latin-1 es el byte del mismo número, `6F`.
+     El signo «o» es U+006F. En Latin-1 es el byte del mismo número, `6f`.
      `b` tiene ya 3 bytes.
   Fotograma 3
     [programa] Programa: en la línea 2. En Python, `t` es un texto, hecho de puntos de código, y `b` es una fila de bytes.
@@ -670,12 +847,12 @@
           Bytes en UTF-8: 1
           Unidades en UTF-16: 1
           alimenta → bytes/byte-2. Una parte de sus bits está en ese byte.
-    [bytes] Bytes `b`: `61 F1 6F`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-      [bytes/byte-2] `b[2]`: `6F`. En Latin-1, un byte es una letra: la que tiene ese mismo número en Unicode.
+    [bytes] Bytes `b`: `61 f1 6f`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+      [bytes/byte-2] `b[2]`: `6f`. En Latin-1, un byte es una letra: la que tiene ese mismo número en Unicode.
   4. Leer `61`
      `61` empieza por `0` y es una letra entera: U+0061, «a».
-  5. Leer `F1`
-     `F1` empieza por `11110`, así que abre una letra de 4 bytes. Trae `001`. Faltan 3.
+  5. Leer `f1`
+     `f1` empieza por `11110`, así que abre una letra de 4 bytes. Trae `001`. Faltan 3.
   Fotograma 5
       [programa/linea-2] Línea 2: `t = b.decode('utf-8', 'replace')`: 2 de 3 bytes. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
@@ -696,43 +873,43 @@
           alimenta → lector/trozo-1. De este byte sale ese trozo de lo leído.
         [bytes/byte-0/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-0/carga] Carga: `1100001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-1] `b[1]`: `F1` = `11110·001`. Empieza por `11110`: abre una letra de 4 bytes.
+      [bytes/byte-1] `b[1]`: `f1` = `11110·001`. Empieza por `11110`: abre una letra de 4 bytes.
         [bytes/byte-1/marca] Marca: `11110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-1/carga] Carga: `001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-2] `b[2]`: `6F` = `0·1101111`. Empieza por `0`: es una letra entera, de las de ASCII.
+      [bytes/byte-2] `b[2]`: `6f` = `0·1101111`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-2/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-2/carga] Carga: `1101111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
     [lector] Quien lee: en UTF-8, con una letra a medias. Comprueba cada byte. Donde no se puede leer pone un U+FFFD y sigue.
         describe → bytes. Los mira de izquierda a derecha.
         alimenta → texto. Al acabar, lo leído pasa a `t`.
-      [lector/espera] Espera: un byte de `80` a `BF`. Son los que empiezan por `10`.
+      [lector/espera] Espera: un byte de `80` a `bf`. Son los que empiezan por `10`.
       [lector/lleva] Lleva: `001 ······ ······ ······`. Lo que ya ha llegado de la letra que está a medias. Es todo lo que recuerda entre un byte y el siguiente.
           describe → bytes/byte-1. La letra empezó en ese byte.
       [lector/trozo-1] Letra: U+0061, «a». Sale de `61`.
-  6. Leer `6F`
-     Tocaba un byte que empezara por `10` y ha llegado `6F`. En su sitio se pone un U+FFFD. `6F` se mira otra vez, como si empezara una letra.
-  7. Leer `6F`
-     `6F` empieza por `0` y es una letra entera: U+006F, «o».
+  6. Leer `6f`
+     Tocaba un byte que empezara por `10` y ha llegado `6f`. En su sitio se pone un U+FFFD. `6f` se mira otra vez, como si empezara una letra.
+  7. Leer `6f`
+     `6f` empieza por `0` y es una letra entera: U+006F, «o».
      `t` es «a�o», con 3 puntos. 1 trozo no se podía leer.
 ## bytes imposibles
   Fotograma 0
     [programa] Programa: en la línea 1. En Python, `t` es un texto, hecho de puntos de código, y `b` es una fila de bytes.
-      [programa/entrada] Con qué empieza: `b = bytes.fromhex('C1 F5 F8 B1')`. Unos bytes que han llegado de fuera. Nada dice en ellos cómo hay que leerlos.
+      [programa/entrada] Con qué empieza: `b = bytes.fromhex('c1 f5 f8 b1')`. Unos bytes que han llegado de fuera. Nada dice en ellos cómo hay que leerlos.
           alimenta → bytes. Es el primer valor que tiene.
       [programa/linea-1] Línea 1: `t = b.decode('utf-8', 'replace')`: es la que toca. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
           alimenta → texto. Deja en `t` lo que ha leído.
     [texto] Texto `t`: todavía no hay. Una fila de puntos de código. Cada uno es un número que Unicode da a un signo: una letra, un acento, un emoji.
-    [bytes] Bytes `b`: `C1 F5 F8 B1`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-      [bytes/byte-0] `b[0]`: `C1` = `110·00001`. Empieza por `110`: abre una letra de 2 bytes.
+    [bytes] Bytes `b`: `c1 f5 f8 b1`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+      [bytes/byte-0] `b[0]`: `c1` = `110·00001`. Tiene la marca de los que abren una letra de 2 bytes, pero no puede abrir ninguna: con él solo saldrían puntos que caben en uno.
         [bytes/byte-0/marca] Marca: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-0/carga] Carga: `00001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-1] `b[1]`: `F5` = `11110·101`. Empieza por `11110`: abre una letra de 4 bytes.
+      [bytes/byte-1] `b[1]`: `f5` = `11110·101`. Tiene la marca de los que abren una letra de 4 bytes, pero no puede abrir ninguna: saldría un punto mayor que U+10FFFF, que es el último.
         [bytes/byte-1/marca] Marca: `11110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-1/carga] Carga: `101`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-2] `b[2]`: `F8` = `11111000`. Empieza por cinco unos o más. En UTF-8 no hay ningún byte así.
+      [bytes/byte-2] `b[2]`: `f8` = `11111000`. Empieza por cinco unos o más. En UTF-8 no hay ningún byte así.
         [bytes/byte-2/marca] Marca: `11111000`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
-      [bytes/byte-3] `b[3]`: `B1` = `10·110001`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
+      [bytes/byte-3] `b[3]`: `b1` = `10·110001`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
         [bytes/byte-3/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-3/carga] Carga: `110001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
     [medidas] Cuánto mide `t`: 0, 0, 0, 0. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
@@ -744,66 +921,66 @@
           describe → texto. Lo mide.
       [medidas/letras] En letras: 0. Lo que contaría una persona. Para saberlo hacen falta las tablas de Unicode, que dicen qué puntos se dibujan juntos.
           describe → texto. Lo mide.
-  1. Leer `C1`
-     `C1` no puede empezar ninguna letra. Abriría una de dos bytes, y con él solo saldrían puntos que caben en uno. En su sitio se pone un U+FFFD.
+  1. Leer `c1`
+     `c1` no puede empezar ninguna letra. Abriría una de dos bytes, y con él solo saldrían puntos que caben en uno. En su sitio se pone un U+FFFD.
   Fotograma 1
       [programa/linea-1] Línea 1: `t = b.decode('utf-8', 'replace')`: 1 de 4 bytes. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
           alimenta → texto. Deja en `t` lo que ha leído.
-      [bytes/byte-0] `b[0]`: `C1` = `110·00001`. Empieza por `110`: abre una letra de 2 bytes.
+      [bytes/byte-0] `b[0]`: `c1` = `110·00001`. Tiene la marca de los que abren una letra de 2 bytes, pero no puede abrir ninguna: con él solo saldrían puntos que caben en uno.
           alimenta → lector/trozo-1. De este byte sale ese trozo de lo leído.
     [lector] Quien lee: en UTF-8, entre letra y letra. Comprueba cada byte. Donde no se puede leer pone un U+FFFD y sigue.
         describe → bytes. Los mira de izquierda a derecha.
         alimenta → texto. Al acabar, lo leído pasa a `t`.
-      [lector/espera] Espera: el primer byte de una letra. Valen los que empiezan por `0`, y de `C2` a `F4`. Los que empiezan por `10` no pueden abrir ninguna.
-      [lector/trozo-1] Ilegible: `C1`. `C1` no puede empezar ninguna letra. Abriría una de dos bytes, y con él solo saldrían puntos que caben en uno.
-  2. Leer `F5`
-     `F5` no puede empezar ninguna letra, porque saldría un punto mayor que U+10FFFF, que es el último. En su sitio se pone un U+FFFD.
+      [lector/espera] Espera: el primer byte de una letra. Valen los que empiezan por `0`, y de `c2` a `f4`. Los que empiezan por `10` no pueden abrir ninguna.
+      [lector/trozo-1] Ilegible: `c1`. `c1` no puede empezar ninguna letra. Abriría una de dos bytes, y con él solo saldrían puntos que caben en uno.
+  2. Leer `f5`
+     `f5` no puede empezar ninguna letra, porque saldría un punto mayor que U+10FFFF, que es el último. En su sitio se pone un U+FFFD.
   Fotograma 2
       [programa/linea-1] Línea 1: `t = b.decode('utf-8', 'replace')`: 2 de 4 bytes. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
           alimenta → texto. Deja en `t` lo que ha leído.
-      [bytes/byte-1] `b[1]`: `F5` = `11110·101`. Empieza por `11110`: abre una letra de 4 bytes.
+      [bytes/byte-1] `b[1]`: `f5` = `11110·101`. Tiene la marca de los que abren una letra de 4 bytes, pero no puede abrir ninguna: saldría un punto mayor que U+10FFFF, que es el último.
           alimenta → lector/trozo-2. De este byte sale ese trozo de lo leído.
-      [lector/trozo-2] Ilegible: `F5`. `F5` no puede empezar ninguna letra, porque saldría un punto mayor que U+10FFFF, que es el último.
-  3. Leer `F8`
-     `F8` empieza por cinco unos, y en UTF-8 no hay ningún byte así. En su sitio se pone un U+FFFD.
+      [lector/trozo-2] Ilegible: `f5`. `f5` no puede empezar ninguna letra, porque saldría un punto mayor que U+10FFFF, que es el último.
+  3. Leer `f8`
+     `f8` empieza por cinco unos, y en UTF-8 no hay ningún byte así. En su sitio se pone un U+FFFD.
   Fotograma 3
       [programa/linea-1] Línea 1: `t = b.decode('utf-8', 'replace')`: 3 de 4 bytes. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
           alimenta → texto. Deja en `t` lo que ha leído.
-      [bytes/byte-2] `b[2]`: `F8` = `11111000`. Empieza por cinco unos o más. En UTF-8 no hay ningún byte así.
+      [bytes/byte-2] `b[2]`: `f8` = `11111000`. Empieza por cinco unos o más. En UTF-8 no hay ningún byte así.
           alimenta → lector/trozo-3. De este byte sale ese trozo de lo leído.
-      [lector/trozo-3] Ilegible: `F8`. `F8` empieza por cinco unos, y en UTF-8 no hay ningún byte así.
-  4. Leer `B1`
-     `B1` empieza por `10`, así que es de en medio de una letra, y no hay ninguna empezada. En su sitio se pone un U+FFFD.
+      [lector/trozo-3] Ilegible: `f8`. `f8` empieza por cinco unos, y en UTF-8 no hay ningún byte así.
+  4. Leer `b1`
+     `b1` empieza por `10`, así que es de en medio de una letra, y no hay ninguna empezada. En su sitio se pone un U+FFFD.
      `t` es «����», con 4 puntos. 4 trozos no se podían leer.
 ## letras cortadas por otra
   Fotograma 0
     [programa] Programa: en la línea 1. En Python, `t` es un texto, hecho de puntos de código, y `b` es una fila de bytes.
-      [programa/entrada] Con qué empieza: `b = bytes.fromhex('F0 9F 41 E2 C3 B1')`. Unos bytes que han llegado de fuera. Nada dice en ellos cómo hay que leerlos.
+      [programa/entrada] Con qué empieza: `b = bytes.fromhex('f0 9f 41 e2 c3 b1')`. Unos bytes que han llegado de fuera. Nada dice en ellos cómo hay que leerlos.
           alimenta → bytes. Es el primer valor que tiene.
       [programa/linea-1] Línea 1: `t = b.decode('utf-8', 'replace')`: es la que toca. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
           alimenta → texto. Deja en `t` lo que ha leído.
     [texto] Texto `t`: todavía no hay. Una fila de puntos de código. Cada uno es un número que Unicode da a un signo: una letra, un acento, un emoji.
-    [bytes] Bytes `b`: `F0 9F 41 E2 C3 B1`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-      [bytes/byte-0] `b[0]`: `F0` = `11110·000`. Empieza por `11110`: abre una letra de 4 bytes.
+    [bytes] Bytes `b`: `f0 9f 41 e2 c3 b1`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+      [bytes/byte-0] `b[0]`: `f0` = `11110·000`. Empieza por `11110`: abre una letra de 4 bytes.
         [bytes/byte-0/marca] Marca: `11110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-0/carga] Carga: `000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-1] `b[1]`: `9F` = `10·011111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
+      [bytes/byte-1] `b[1]`: `9f` = `10·011111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
         [bytes/byte-1/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-1/carga] Carga: `011111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-2] `b[2]`: `41` = `0·1000001`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-2/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-2/carga] Carga: `1000001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-3] `b[3]`: `E2` = `1110·0010`. Empieza por `1110`: abre una letra de 3 bytes.
+      [bytes/byte-3] `b[3]`: `e2` = `1110·0010`. Empieza por `1110`: abre una letra de 3 bytes.
         [bytes/byte-3/marca] Marca: `1110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-3/carga] Carga: `0010`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-4] `b[4]`: `C3` = `110·00011`. Empieza por `110`: abre una letra de 2 bytes.
+      [bytes/byte-4] `b[4]`: `c3` = `110·00011`. Empieza por `110`: abre una letra de 2 bytes.
         [bytes/byte-4/marca] Marca: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-4/carga] Carga: `00011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-5] `b[5]`: `B1` = `10·110001`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
+      [bytes/byte-5] `b[5]`: `b1` = `10·110001`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
         [bytes/byte-5/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-5/carga] Carga: `110001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
     [medidas] Cuánto mide `t`: 0, 0, 0, 0. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
@@ -815,8 +992,8 @@
           describe → texto. Lo mide.
       [medidas/letras] En letras: 0. Lo que contaría una persona. Para saberlo hacen falta las tablas de Unicode, que dicen qué puntos se dibujan juntos.
           describe → texto. Lo mide.
-  1. Leer `F0`
-     `F0` empieza por `11110`, así que abre una letra de 4 bytes. Trae `000`. Faltan 3.
+  1. Leer `f0`
+     `f0` empieza por `11110`, así que abre una letra de 4 bytes. Trae `000`. Faltan 3.
   Fotograma 1
       [programa/linea-1] Línea 1: `t = b.decode('utf-8', 'replace')`: 1 de 6 bytes. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
@@ -824,34 +1001,34 @@
     [lector] Quien lee: en UTF-8, con una letra a medias. Comprueba cada byte. Donde no se puede leer pone un U+FFFD y sigue.
         describe → bytes. Los mira de izquierda a derecha.
         alimenta → texto. Al acabar, lo leído pasa a `t`.
-      [lector/espera] Espera: un byte de `90` a `BF`. Aquí no vale cualquiera de los que empiezan por `10`: con otro, el punto cabría en menos bytes, sería medio par de UTF-16 o se saldría de Unicode.
+      [lector/espera] Espera: un byte de `90` a `bf`. Aquí no vale cualquiera de los que empiezan por `10`: con otro, el punto cabría en menos bytes, sería medio par de UTF-16 o se saldría de Unicode.
       [lector/lleva] Lleva: `000 ······ ······ ······`. Lo que ya ha llegado de la letra que está a medias. Es todo lo que recuerda entre un byte y el siguiente.
           describe → bytes/byte-0. La letra empezó en ese byte.
-  2. Leer `9F`
-     `9F` sigue la letra y trae `011111`. Faltan 2.
+  2. Leer `9f`
+     `9f` sigue la letra y trae `011111`. Faltan 2.
   Fotograma 2
       [programa/linea-1] Línea 1: `t = b.decode('utf-8', 'replace')`: 2 de 6 bytes. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
           alimenta → texto. Deja en `t` lo que ha leído.
-      [lector/espera] Espera: un byte de `80` a `BF`. Son los que empiezan por `10`.
+      [lector/espera] Espera: un byte de `80` a `bf`. Son los que empiezan por `10`.
       [lector/lleva] Lleva: `000011111 ······ ······`. Lo que ya ha llegado de la letra que está a medias. Es todo lo que recuerda entre un byte y el siguiente.
           describe → bytes/byte-0. La letra empezó en ese byte.
   3. Leer `41`
      Tocaba un byte que empezara por `10` y ha llegado `41`. En su sitio se pone un U+FFFD. `41` se mira otra vez, como si empezara una letra.
   Fotograma 3
-      [bytes/byte-0] `b[0]`: `F0` = `11110·000`. Empieza por `11110`: abre una letra de 4 bytes.
+      [bytes/byte-0] `b[0]`: `f0` = `11110·000`. Empieza por `11110`: abre una letra de 4 bytes.
           alimenta → lector/trozo-1. De este byte sale ese trozo de lo leído.
-      [bytes/byte-1] `b[1]`: `9F` = `10·011111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
+      [bytes/byte-1] `b[1]`: `9f` = `10·011111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
           alimenta → lector/trozo-1. De este byte sale ese trozo de lo leído.
     [lector] Quien lee: en UTF-8, entre letra y letra. Comprueba cada byte. Donde no se puede leer pone un U+FFFD y sigue.
         describe → bytes. Los mira de izquierda a derecha.
         alimenta → texto. Al acabar, lo leído pasa a `t`.
-      [lector/espera] Espera: el primer byte de una letra. Valen los que empiezan por `0`, y de `C2` a `F4`. Los que empiezan por `10` no pueden abrir ninguna.
-      [lector/trozo-1] Ilegible: `F0 9F`. Tocaba un byte que empezara por `10` y ha llegado `41`.
+      [lector/espera] Espera: el primer byte de una letra. Valen los que empiezan por `0`, y de `c2` a `f4`. Los que empiezan por `10` no pueden abrir ninguna.
+      [lector/trozo-1] Ilegible: `f0 9f`. Tocaba un byte que empezara por `10` y ha llegado `41`.
   4. Leer `41`
      `41` empieza por `0` y es una letra entera: U+0041, «A».
-  5. Leer `E2`
-     `E2` empieza por `1110`, así que abre una letra de 3 bytes. Trae `0010`. Faltan 2.
+  5. Leer `e2`
+     `e2` empieza por `1110`, así que abre una letra de 3 bytes. Trae `0010`. Faltan 2.
   Fotograma 5
       [programa/linea-1] Línea 1: `t = b.decode('utf-8', 'replace')`: 4 de 6 bytes. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
@@ -861,16 +1038,16 @@
     [lector] Quien lee: en UTF-8, con una letra a medias. Comprueba cada byte. Donde no se puede leer pone un U+FFFD y sigue.
         describe → bytes. Los mira de izquierda a derecha.
         alimenta → texto. Al acabar, lo leído pasa a `t`.
-      [lector/espera] Espera: un byte de `80` a `BF`. Son los que empiezan por `10`.
+      [lector/espera] Espera: un byte de `80` a `bf`. Son los que empiezan por `10`.
       [lector/lleva] Lleva: `0010 ······ ······`. Lo que ya ha llegado de la letra que está a medias. Es todo lo que recuerda entre un byte y el siguiente.
           describe → bytes/byte-3. La letra empezó en ese byte.
       [lector/trozo-2] Letra: U+0041, «A». Sale de `41`.
-  6. Leer `C3`
-     Tocaba un byte que empezara por `10` y ha llegado `C3`. En su sitio se pone un U+FFFD. `C3` se mira otra vez, como si empezara una letra.
-  7. Leer `C3`
-     `C3` empieza por `110`, así que abre una letra de 2 bytes. Trae `00011`. Falta 1.
-  8. Leer `B1`
-     `B1` trae `110001`, y con eso se acaba la letra. Los bits juntos son U+00F1, «ñ».
+  6. Leer `c3`
+     Tocaba un byte que empezara por `10` y ha llegado `c3`. En su sitio se pone un U+FFFD. `c3` se mira otra vez, como si empezara una letra.
+  7. Leer `c3`
+     `c3` empieza por `110`, así que abre una letra de 2 bytes. Trae `00011`. Falta 1.
+  8. Leer `b1`
+     `b1` trae `110001`, y con eso se acaba la letra. Los bits juntos son U+00F1, «ñ».
      `t` es «�A�ñ», con 4 puntos. 2 trozos no se podían leer.
   Fotograma 8
     [programa] Programa: terminado. En Python, `t` es un texto, hecho de puntos de código, y `b` es una fila de bytes.
@@ -894,18 +1071,18 @@
           Número: 241
           Bytes en UTF-8: 2
           Unidades en UTF-16: 1
-      [bytes/byte-3] `b[3]`: `E2` = `1110·0010`. Empieza por `1110`: abre una letra de 3 bytes.
+      [bytes/byte-3] `b[3]`: `e2` = `1110·0010`. Empieza por `1110`: abre una letra de 3 bytes.
           alimenta → lector/trozo-3. De este byte sale ese trozo de lo leído.
-      [bytes/byte-4] `b[4]`: `C3` = `110·00011`. Empieza por `110`: abre una letra de 2 bytes.
+      [bytes/byte-4] `b[4]`: `c3` = `110·00011`. Empieza por `110`: abre una letra de 2 bytes.
           alimenta → lector/trozo-4. De este byte sale ese trozo de lo leído.
-      [bytes/byte-5] `b[5]`: `B1` = `10·110001`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
+      [bytes/byte-5] `b[5]`: `b1` = `10·110001`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
           alimenta → lector/trozo-4. De este byte sale ese trozo de lo leído.
     [lector] Quien lee: en UTF-8, entre letra y letra. Comprueba cada byte. Donde no se puede leer pone un U+FFFD y sigue.
         describe → bytes. Los mira de izquierda a derecha.
         alimenta → texto. Al acabar, lo leído pasa a `t`.
-      [lector/espera] Espera: el primer byte de una letra. Valen los que empiezan por `0`, y de `C2` a `F4`. Los que empiezan por `10` no pueden abrir ninguna.
-      [lector/trozo-3] Ilegible: `E2`. Tocaba un byte que empezara por `10` y ha llegado `C3`.
-      [lector/trozo-4] Letra: U+00F1, «ñ». Sale de `C3 B1`.
+      [lector/espera] Espera: el primer byte de una letra. Valen los que empiezan por `0`, y de `c2` a `f4`. Los que empiezan por `10` no pueden abrir ninguna.
+      [lector/trozo-3] Ilegible: `e2`. Tocaba un byte que empezara por `10` y ha llegado `c3`.
+      [lector/trozo-4] Letra: U+00F1, «ñ». Sale de `c3 b1`.
     [medidas] Cuánto mide `t`: 9, 4, 4, 4. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
       [medidas/bytes] En bytes: 9. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
@@ -918,26 +1095,26 @@
 ## bytes de más, medio par y pasado del final
   Fotograma 0
     [programa] Programa: en la línea 1. En Python, `t` es un texto, hecho de puntos de código, y `b` es una fila de bytes.
-      [programa/entrada] Con qué empieza: `b = bytes.fromhex('E0 9F ED A0 F4 90')`. Unos bytes que han llegado de fuera. Nada dice en ellos cómo hay que leerlos.
+      [programa/entrada] Con qué empieza: `b = bytes.fromhex('e0 9f ed a0 f4 90')`. Unos bytes que han llegado de fuera. Nada dice en ellos cómo hay que leerlos.
           alimenta → bytes. Es el primer valor que tiene.
       [programa/linea-1] Línea 1: `t = b.decode('utf-8', 'replace')`: es la que toca. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
           alimenta → texto. Deja en `t` lo que ha leído.
     [texto] Texto `t`: todavía no hay. Una fila de puntos de código. Cada uno es un número que Unicode da a un signo: una letra, un acento, un emoji.
-    [bytes] Bytes `b`: `E0 9F ED A0 F4 90`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-      [bytes/byte-0] `b[0]`: `E0` = `1110·0000`. Empieza por `1110`: abre una letra de 3 bytes.
+    [bytes] Bytes `b`: `e0 9f ed a0 f4 90`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+      [bytes/byte-0] `b[0]`: `e0` = `1110·0000`. Empieza por `1110`: abre una letra de 3 bytes.
         [bytes/byte-0/marca] Marca: `1110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-0/carga] Carga: `0000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-1] `b[1]`: `9F` = `10·011111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
+      [bytes/byte-1] `b[1]`: `9f` = `10·011111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
         [bytes/byte-1/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-1/carga] Carga: `011111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-2] `b[2]`: `ED` = `1110·1101`. Empieza por `1110`: abre una letra de 3 bytes.
+      [bytes/byte-2] `b[2]`: `ed` = `1110·1101`. Empieza por `1110`: abre una letra de 3 bytes.
         [bytes/byte-2/marca] Marca: `1110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-2/carga] Carga: `1101`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-3] `b[3]`: `A0` = `10·100000`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
+      [bytes/byte-3] `b[3]`: `a0` = `10·100000`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
         [bytes/byte-3/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-3/carga] Carga: `100000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-4] `b[4]`: `F4` = `11110·100`. Empieza por `11110`: abre una letra de 4 bytes.
+      [bytes/byte-4] `b[4]`: `f4` = `11110·100`. Empieza por `11110`: abre una letra de 4 bytes.
         [bytes/byte-4/marca] Marca: `11110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-4/carga] Carga: `100`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-5] `b[5]`: `90` = `10·010000`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
@@ -952,8 +1129,8 @@
           describe → texto. Lo mide.
       [medidas/letras] En letras: 0. Lo que contaría una persona. Para saberlo hacen falta las tablas de Unicode, que dicen qué puntos se dibujan juntos.
           describe → texto. Lo mide.
-  1. Leer `E0`
-     `E0` empieza por `1110`, así que abre una letra de 3 bytes. Trae `0000`. Faltan 2.
+  1. Leer `e0`
+     `e0` empieza por `1110`, así que abre una letra de 3 bytes. Trae `0000`. Faltan 2.
   Fotograma 1
       [programa/linea-1] Línea 1: `t = b.decode('utf-8', 'replace')`: 1 de 6 bytes. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
@@ -961,75 +1138,75 @@
     [lector] Quien lee: en UTF-8, con una letra a medias. Comprueba cada byte. Donde no se puede leer pone un U+FFFD y sigue.
         describe → bytes. Los mira de izquierda a derecha.
         alimenta → texto. Al acabar, lo leído pasa a `t`.
-      [lector/espera] Espera: un byte de `A0` a `BF`. Aquí no vale cualquiera de los que empiezan por `10`: con otro, el punto cabría en menos bytes, sería medio par de UTF-16 o se saldría de Unicode.
+      [lector/espera] Espera: un byte de `a0` a `bf`. Aquí no vale cualquiera de los que empiezan por `10`: con otro, el punto cabría en menos bytes, sería medio par de UTF-16 o se saldría de Unicode.
       [lector/lleva] Lleva: `0000 ······ ······`. Lo que ya ha llegado de la letra que está a medias. Es todo lo que recuerda entre un byte y el siguiente.
           describe → bytes/byte-0. La letra empezó en ese byte.
-  2. Leer `9F`
-     Con `9F` aquí saldría un punto que cabe en menos bytes. Cada punto se escribe de una sola manera, la más corta. En su sitio se pone un U+FFFD. `9F` se mira otra vez, como si empezara una letra.
+  2. Leer `9f`
+     Con `9f` aquí saldría un punto que cabe en menos bytes. Cada punto se escribe de una sola manera, la más corta. En su sitio se pone un U+FFFD. `9f` se mira otra vez, como si empezara una letra.
   Fotograma 2
-      [bytes/byte-0] `b[0]`: `E0` = `1110·0000`. Empieza por `1110`: abre una letra de 3 bytes.
+      [bytes/byte-0] `b[0]`: `e0` = `1110·0000`. Empieza por `1110`: abre una letra de 3 bytes.
           alimenta → lector/trozo-1. De este byte sale ese trozo de lo leído.
     [lector] Quien lee: en UTF-8, entre letra y letra. Comprueba cada byte. Donde no se puede leer pone un U+FFFD y sigue.
         describe → bytes. Los mira de izquierda a derecha.
         alimenta → texto. Al acabar, lo leído pasa a `t`.
-      [lector/espera] Espera: el primer byte de una letra. Valen los que empiezan por `0`, y de `C2` a `F4`. Los que empiezan por `10` no pueden abrir ninguna.
-      [lector/trozo-1] Ilegible: `E0`. Con `9F` aquí saldría un punto que cabe en menos bytes. Cada punto se escribe de una sola manera, la más corta.
-  3. Leer `9F`
-     `9F` empieza por `10`, así que es de en medio de una letra, y no hay ninguna empezada. En su sitio se pone un U+FFFD.
+      [lector/espera] Espera: el primer byte de una letra. Valen los que empiezan por `0`, y de `c2` a `f4`. Los que empiezan por `10` no pueden abrir ninguna.
+      [lector/trozo-1] Ilegible: `e0`. Con `9f` aquí saldría un punto que cabe en menos bytes. Cada punto se escribe de una sola manera, la más corta.
+  3. Leer `9f`
+     `9f` empieza por `10`, así que es de en medio de una letra, y no hay ninguna empezada. En su sitio se pone un U+FFFD.
   Fotograma 3
       [programa/linea-1] Línea 1: `t = b.decode('utf-8', 'replace')`: 2 de 6 bytes. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
           alimenta → texto. Deja en `t` lo que ha leído.
-      [bytes/byte-1] `b[1]`: `9F` = `10·011111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
+      [bytes/byte-1] `b[1]`: `9f` = `10·011111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
           alimenta → lector/trozo-2. De este byte sale ese trozo de lo leído.
-      [lector/trozo-2] Ilegible: `9F`. `9F` empieza por `10`, así que es de en medio de una letra, y no hay ninguna empezada.
-  4. Leer `ED`
-     `ED` empieza por `1110`, así que abre una letra de 3 bytes. Trae `1101`. Faltan 2.
-  5. Leer `A0`
-     Con `A0` aquí saldría la mitad de un par de UTF-16, que no es ninguna letra. En su sitio se pone un U+FFFD. `A0` se mira otra vez, como si empezara una letra.
+      [lector/trozo-2] Ilegible: `9f`. `9f` empieza por `10`, así que es de en medio de una letra, y no hay ninguna empezada.
+  4. Leer `ed`
+     `ed` empieza por `1110`, así que abre una letra de 3 bytes. Trae `1101`. Faltan 2.
+  5. Leer `a0`
+     Con `a0` aquí saldría la mitad de un par de UTF-16, que no es ninguna letra. En su sitio se pone un U+FFFD. `a0` se mira otra vez, como si empezara una letra.
   Fotograma 5
       [programa/linea-1] Línea 1: `t = b.decode('utf-8', 'replace')`: 3 de 6 bytes. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
           alimenta → texto. Deja en `t` lo que ha leído.
-      [bytes/byte-2] `b[2]`: `ED` = `1110·1101`. Empieza por `1110`: abre una letra de 3 bytes.
+      [bytes/byte-2] `b[2]`: `ed` = `1110·1101`. Empieza por `1110`: abre una letra de 3 bytes.
           alimenta → lector/trozo-3. De este byte sale ese trozo de lo leído.
-      [lector/trozo-3] Ilegible: `ED`. Con `A0` aquí saldría la mitad de un par de UTF-16, que no es ninguna letra.
-  6. Leer `A0`
-     `A0` empieza por `10`, así que es de en medio de una letra, y no hay ninguna empezada. En su sitio se pone un U+FFFD.
-  7. Leer `F4`
-     `F4` empieza por `11110`, así que abre una letra de 4 bytes. Trae `100`. Faltan 3.
+      [lector/trozo-3] Ilegible: `ed`. Con `a0` aquí saldría la mitad de un par de UTF-16, que no es ninguna letra.
+  6. Leer `a0`
+     `a0` empieza por `10`, así que es de en medio de una letra, y no hay ninguna empezada. En su sitio se pone un U+FFFD.
+  7. Leer `f4`
+     `f4` empieza por `11110`, así que abre una letra de 4 bytes. Trae `100`. Faltan 3.
   8. Leer `90`
      Con `90` aquí saldría un punto mayor que U+10FFFF, que es el último. En su sitio se pone un U+FFFD. `90` se mira otra vez, como si empezara una letra.
   Fotograma 8
       [programa/linea-1] Línea 1: `t = b.decode('utf-8', 'replace')`: 5 de 6 bytes. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
           alimenta → texto. Deja en `t` lo que ha leído.
-      [bytes/byte-3] `b[3]`: `A0` = `10·100000`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
+      [bytes/byte-3] `b[3]`: `a0` = `10·100000`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
           alimenta → lector/trozo-4. De este byte sale ese trozo de lo leído.
-      [bytes/byte-4] `b[4]`: `F4` = `11110·100`. Empieza por `11110`: abre una letra de 4 bytes.
+      [bytes/byte-4] `b[4]`: `f4` = `11110·100`. Empieza por `11110`: abre una letra de 4 bytes.
           alimenta → lector/trozo-5. De este byte sale ese trozo de lo leído.
-      [lector/trozo-4] Ilegible: `A0`. `A0` empieza por `10`, así que es de en medio de una letra, y no hay ninguna empezada.
-      [lector/trozo-5] Ilegible: `F4`. Con `90` aquí saldría un punto mayor que U+10FFFF, que es el último.
+      [lector/trozo-4] Ilegible: `a0`. `a0` empieza por `10`, así que es de en medio de una letra, y no hay ninguna empezada.
+      [lector/trozo-5] Ilegible: `f4`. Con `90` aquí saldría un punto mayor que U+10FFFF, que es el último.
   9. Leer `90`
      `90` empieza por `10`, así que es de en medio de una letra, y no hay ninguna empezada. En su sitio se pone un U+FFFD.
      `t` es «������», con 6 puntos. 6 trozos no se podían leer.
 ## una letra sin acabar
   Fotograma 0
     [programa] Programa: en la línea 1. En Python, `t` es un texto, hecho de puntos de código, y `b` es una fila de bytes.
-      [programa/entrada] Con qué empieza: `b = bytes.fromhex('41 F0 9F 98')`. Unos bytes que han llegado de fuera. Nada dice en ellos cómo hay que leerlos.
+      [programa/entrada] Con qué empieza: `b = bytes.fromhex('41 f0 9f 98')`. Unos bytes que han llegado de fuera. Nada dice en ellos cómo hay que leerlos.
           alimenta → bytes. Es el primer valor que tiene.
       [programa/linea-1] Línea 1: `t = b.decode('utf-8', 'replace')`: es la que toca. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
           alimenta → texto. Deja en `t` lo que ha leído.
     [texto] Texto `t`: todavía no hay. Una fila de puntos de código. Cada uno es un número que Unicode da a un signo: una letra, un acento, un emoji.
-    [bytes] Bytes `b`: `41 F0 9F 98`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+    [bytes] Bytes `b`: `41 f0 9f 98`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
       [bytes/byte-0] `b[0]`: `41` = `0·1000001`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-0/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-0/carga] Carga: `1000001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-1] `b[1]`: `F0` = `11110·000`. Empieza por `11110`: abre una letra de 4 bytes.
+      [bytes/byte-1] `b[1]`: `f0` = `11110·000`. Empieza por `11110`: abre una letra de 4 bytes.
         [bytes/byte-1/marca] Marca: `11110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-1/carga] Carga: `000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-2] `b[2]`: `9F` = `10·011111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
+      [bytes/byte-2] `b[2]`: `9f` = `10·011111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
         [bytes/byte-2/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-2/carga] Carga: `011111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-3] `b[3]`: `98` = `10·011000`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
@@ -1055,10 +1232,10 @@
     [lector] Quien lee: en UTF-8, entre letra y letra. Comprueba cada byte. Donde no se puede leer pone un U+FFFD y sigue.
         describe → bytes. Los mira de izquierda a derecha.
         alimenta → texto. Al acabar, lo leído pasa a `t`.
-      [lector/espera] Espera: el primer byte de una letra. Valen los que empiezan por `0`, y de `C2` a `F4`. Los que empiezan por `10` no pueden abrir ninguna.
+      [lector/espera] Espera: el primer byte de una letra. Valen los que empiezan por `0`, y de `c2` a `f4`. Los que empiezan por `10` no pueden abrir ninguna.
       [lector/trozo-1] Letra: U+0041, «A». Sale de `41`.
-  2. Leer `F0`
-     `F0` empieza por `11110`, así que abre una letra de 4 bytes. Trae `000`. Faltan 3.
+  2. Leer `f0`
+     `f0` empieza por `11110`, así que abre una letra de 4 bytes. Trae `000`. Faltan 3.
   Fotograma 2
       [programa/linea-1] Línea 1: `t = b.decode('utf-8', 'replace')`: 2 de 4 bytes. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
@@ -1066,16 +1243,16 @@
     [lector] Quien lee: en UTF-8, con una letra a medias. Comprueba cada byte. Donde no se puede leer pone un U+FFFD y sigue.
         describe → bytes. Los mira de izquierda a derecha.
         alimenta → texto. Al acabar, lo leído pasa a `t`.
-      [lector/espera] Espera: un byte de `90` a `BF`. Aquí no vale cualquiera de los que empiezan por `10`: con otro, el punto cabría en menos bytes, sería medio par de UTF-16 o se saldría de Unicode.
+      [lector/espera] Espera: un byte de `90` a `bf`. Aquí no vale cualquiera de los que empiezan por `10`: con otro, el punto cabría en menos bytes, sería medio par de UTF-16 o se saldría de Unicode.
       [lector/lleva] Lleva: `000 ······ ······ ······`. Lo que ya ha llegado de la letra que está a medias. Es todo lo que recuerda entre un byte y el siguiente.
           describe → bytes/byte-1. La letra empezó en ese byte.
-  3. Leer `9F`
-     `9F` sigue la letra y trae `011111`. Faltan 2.
+  3. Leer `9f`
+     `9f` sigue la letra y trae `011111`. Faltan 2.
   Fotograma 3
       [programa/linea-1] Línea 1: `t = b.decode('utf-8', 'replace')`: 3 de 4 bytes. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
           alimenta → texto. Deja en `t` lo que ha leído.
-      [lector/espera] Espera: un byte de `80` a `BF`. Son los que empiezan por `10`.
+      [lector/espera] Espera: un byte de `80` a `bf`. Son los que empiezan por `10`.
       [lector/lleva] Lleva: `000011111 ······ ······`. Lo que ya ha llegado de la letra que está a medias. Es todo lo que recuerda entre un byte y el siguiente.
           describe → bytes/byte-1. La letra empezó en ese byte.
   4. Leer `98`
@@ -1097,17 +1274,17 @@
           Número: 65 533
           Bytes en UTF-8: 3
           Unidades en UTF-16: 1
-      [bytes/byte-1] `b[1]`: `F0` = `11110·000`. Empieza por `11110`: abre una letra de 4 bytes.
+      [bytes/byte-1] `b[1]`: `f0` = `11110·000`. Empieza por `11110`: abre una letra de 4 bytes.
           alimenta → lector/trozo-2. De este byte sale ese trozo de lo leído.
-      [bytes/byte-2] `b[2]`: `9F` = `10·011111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
+      [bytes/byte-2] `b[2]`: `9f` = `10·011111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
           alimenta → lector/trozo-2. De este byte sale ese trozo de lo leído.
       [bytes/byte-3] `b[3]`: `98` = `10·011000`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
           alimenta → lector/trozo-2. De este byte sale ese trozo de lo leído.
     [lector] Quien lee: en UTF-8, entre letra y letra. Comprueba cada byte. Donde no se puede leer pone un U+FFFD y sigue.
         describe → bytes. Los mira de izquierda a derecha.
         alimenta → texto. Al acabar, lo leído pasa a `t`.
-      [lector/espera] Espera: el primer byte de una letra. Valen los que empiezan por `0`, y de `C2` a `F4`. Los que empiezan por `10` no pueden abrir ninguna.
-      [lector/trozo-2] Ilegible: `F0 9F 98`. Se han acabado los bytes con una letra a medias.
+      [lector/espera] Espera: el primer byte de una letra. Valen los que empiezan por `0`, y de `c2` a `f4`. Los que empiezan por `10` no pueden abrir ninguna.
+      [lector/trozo-2] Ilegible: `f0 9f 98`. Se han acabado los bytes con una letra a medias.
     [medidas] Cuánto mide `t`: 4, 2, 2, 2. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
       [medidas/bytes] En bytes: 4. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
@@ -1120,14 +1297,14 @@
 ## una letra sin acabar, con error
   Fotograma 0
     [programa] Programa: en la línea 1. En Python, `t` es un texto, hecho de puntos de código, y `b` es una fila de bytes.
-      [programa/entrada] Con qué empieza: `b = bytes.fromhex('E2 82')`. Unos bytes que han llegado de fuera. Nada dice en ellos cómo hay que leerlos.
+      [programa/entrada] Con qué empieza: `b = bytes.fromhex('e2 82')`. Unos bytes que han llegado de fuera. Nada dice en ellos cómo hay que leerlos.
           alimenta → bytes. Es el primer valor que tiene.
       [programa/linea-1] Línea 1: `t = b.decode('utf-8')`: es la que toca. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
           alimenta → texto. Deja en `t` lo que ha leído.
     [texto] Texto `t`: todavía no hay. Una fila de puntos de código. Cada uno es un número que Unicode da a un signo: una letra, un acento, un emoji.
-    [bytes] Bytes `b`: `E2 82`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-      [bytes/byte-0] `b[0]`: `E2` = `1110·0010`. Empieza por `1110`: abre una letra de 3 bytes.
+    [bytes] Bytes `b`: `e2 82`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+      [bytes/byte-0] `b[0]`: `e2` = `1110·0010`. Empieza por `1110`: abre una letra de 3 bytes.
         [bytes/byte-0/marca] Marca: `1110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-0/carga] Carga: `0010`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-1] `b[1]`: `82` = `10·000010`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
@@ -1142,8 +1319,8 @@
           describe → texto. Lo mide.
       [medidas/letras] En letras: 0. Lo que contaría una persona. Para saberlo hacen falta las tablas de Unicode, que dicen qué puntos se dibujan juntos.
           describe → texto. Lo mide.
-  1. Leer `E2`
-     `E2` empieza por `1110`, así que abre una letra de 3 bytes. Trae `0010`. Faltan 2.
+  1. Leer `e2`
+     `e2` empieza por `1110`, así que abre una letra de 3 bytes. Trae `0010`. Faltan 2.
   Fotograma 1
       [programa/linea-1] Línea 1: `t = b.decode('utf-8')`: 1 de 2 bytes. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
@@ -1151,7 +1328,7 @@
     [lector] Quien lee: en UTF-8, con una letra a medias. Comprueba cada byte y, si uno no puede ir donde está, para el programa.
         describe → bytes. Los mira de izquierda a derecha.
         alimenta → texto. Al acabar, lo leído pasa a `t`.
-      [lector/espera] Espera: un byte de `80` a `BF`. Son los que empiezan por `10`.
+      [lector/espera] Espera: un byte de `80` a `bf`. Son los que empiezan por `10`.
       [lector/lleva] Lleva: `0010 ······ ······`. Lo que ya ha llegado de la letra que está a medias. Es todo lo que recuerda entre un byte y el siguiente.
           describe → bytes/byte-0. La letra empezó en ese byte.
   2. Leer `82`
@@ -1170,41 +1347,41 @@
       [programa/linea-1] Línea 1: `t = b.decode('utf-8')`: se ha parado aquí. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
           alimenta → texto. Deja en `t` lo que ha leído.
-      [bytes/byte-0] `b[0]`: `E2` = `1110·0010`. Empieza por `1110`: abre una letra de 3 bytes.
+      [bytes/byte-0] `b[0]`: `e2` = `1110·0010`. Empieza por `1110`: abre una letra de 3 bytes.
           alimenta → lector/trozo-1. De este byte sale ese trozo de lo leído.
       [bytes/byte-1] `b[1]`: `82` = `10·000010`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
           alimenta → lector/trozo-1. De este byte sale ese trozo de lo leído.
     [lector] Quien lee: en UTF-8, entre letra y letra. Comprueba cada byte y, si uno no puede ir donde está, para el programa.
         describe → bytes. Los mira de izquierda a derecha.
         alimenta → texto. Al acabar, lo leído pasa a `t`.
-      [lector/espera] Espera: el primer byte de una letra. Valen los que empiezan por `0`, y de `C2` a `F4`. Los que empiezan por `10` no pueden abrir ninguna.
-      [lector/trozo-1] Ilegible: `E2 82`. Se han acabado los bytes con una letra a medias.
+      [lector/espera] Espera: el primer byte de una letra. Valen los que empiezan por `0`, y de `c2` a `f4`. Los que empiezan por `10` no pueden abrir ninguna.
+      [lector/trozo-1] Ilegible: `e2 82`. Se han acabado los bytes con una letra a medias.
 ## sin mirar, bytes de más y medio par
   Fotograma 0
     [programa] Programa: en la línea 1. En Python, `t` es un texto, hecho de puntos de código, y `b` es una fila de bytes.
-      [programa/entrada] Con qué empieza: `b = bytes.fromhex('C0 AF ED A0 BD B1')`. Unos bytes que han llegado de fuera. Nada dice en ellos cómo hay que leerlos.
+      [programa/entrada] Con qué empieza: `b = bytes.fromhex('c0 af ed a0 bd b1')`. Unos bytes que han llegado de fuera. Nada dice en ellos cómo hay que leerlos.
           alimenta → bytes. Es el primer valor que tiene.
       [programa/linea-1] Línea 1: `t = leer_sin_mirar(b)`: es la que toca. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
           alimenta → texto. Deja en `t` lo que ha leído.
     [texto] Texto `t`: todavía no hay. Una fila de puntos de código. Cada uno es un número que Unicode da a un signo: una letra, un acento, un emoji.
-    [bytes] Bytes `b`: `C0 AF ED A0 BD B1`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-      [bytes/byte-0] `b[0]`: `C0` = `110·00000`. Empieza por `110`: abre una letra de 2 bytes.
+    [bytes] Bytes `b`: `c0 af ed a0 bd b1`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+      [bytes/byte-0] `b[0]`: `c0` = `110·00000`. Tiene la marca de los que abren una letra de 2 bytes, pero no puede abrir ninguna: con él solo saldrían puntos que caben en uno.
         [bytes/byte-0/marca] Marca: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-0/carga] Carga: `00000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-1] `b[1]`: `AF` = `10·101111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
+      [bytes/byte-1] `b[1]`: `af` = `10·101111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
         [bytes/byte-1/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-1/carga] Carga: `101111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-2] `b[2]`: `ED` = `1110·1101`. Empieza por `1110`: abre una letra de 3 bytes.
+      [bytes/byte-2] `b[2]`: `ed` = `1110·1101`. Empieza por `1110`: abre una letra de 3 bytes.
         [bytes/byte-2/marca] Marca: `1110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-2/carga] Carga: `1101`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-3] `b[3]`: `A0` = `10·100000`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
+      [bytes/byte-3] `b[3]`: `a0` = `10·100000`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
         [bytes/byte-3/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-3/carga] Carga: `100000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-4] `b[4]`: `BD` = `10·111101`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
+      [bytes/byte-4] `b[4]`: `bd` = `10·111101`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
         [bytes/byte-4/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-4/carga] Carga: `111101`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-5] `b[5]`: `B1` = `10·110001`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
+      [bytes/byte-5] `b[5]`: `b1` = `10·110001`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
         [bytes/byte-5/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-5/carga] Carga: `110001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
     [medidas] Cuánto mide `t`: 0, 0, 0, 0. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
@@ -1216,8 +1393,8 @@
           describe → texto. Lo mide.
       [medidas/letras] En letras: 0. Lo que contaría una persona. Para saberlo hacen falta las tablas de Unicode, que dicen qué puntos se dibujan juntos.
           describe → texto. Lo mide.
-  1. Leer `C0`
-     `C0` empieza por `110`, así que abre una letra de 2 bytes. Trae `00000`. Falta 1.
+  1. Leer `c0`
+     `c0` empieza por `110`, así que abre una letra de 2 bytes. Trae `00000`. Falta 1.
   Fotograma 1
       [programa/linea-1] Línea 1: `t = leer_sin_mirar(b)`: 1 de 6 bytes. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
@@ -1228,23 +1405,23 @@
       [lector/espera] Espera: 1 byte más. Le vale cualquiera, aunque no empiece por `10`.
       [lector/lleva] Lleva: `00000 ······`. Lo que ya ha llegado de la letra que está a medias. Es todo lo que recuerda entre un byte y el siguiente.
           describe → bytes/byte-0. La letra empezó en ese byte.
-  2. Leer `AF`
-     `AF` trae `101111`, y con eso se acaba la letra. Los bits juntos son U+002F, «/».
+  2. Leer `af`
+     `af` trae `101111`, y con eso se acaba la letra. Los bits juntos son U+002F, «/».
   Fotograma 2
       [programa/linea-1] Línea 1: `t = leer_sin_mirar(b)`: 2 de 6 bytes. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
           alimenta → texto. Deja en `t` lo que ha leído.
-      [bytes/byte-0] `b[0]`: `C0` = `110·00000`. Empieza por `110`: abre una letra de 2 bytes.
+      [bytes/byte-0] `b[0]`: `c0` = `110·00000`. Tiene la marca de los que abren una letra de 2 bytes, pero no puede abrir ninguna: con él solo saldrían puntos que caben en uno.
           alimenta → lector/trozo-1. De este byte sale ese trozo de lo leído.
-      [bytes/byte-1] `b[1]`: `AF` = `10·101111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
+      [bytes/byte-1] `b[1]`: `af` = `10·101111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
           alimenta → lector/trozo-1. De este byte sale ese trozo de lo leído.
     [lector] Quien lee: en UTF-8, entre letra y letra. Cuenta los unos del primer byte y se fía de los que vienen detrás, sin mirar cómo empiezan.
         describe → bytes. Los mira de izquierda a derecha.
         alimenta → texto. Al acabar, lo leído pasa a `t`.
       [lector/espera] Espera: el primer byte de una letra. Le vale cualquiera.
-      [lector/trozo-1] Letra: U+002F, «/». Sale de `C0 AF`.
-  3. Leer `ED`
-     `ED` empieza por `1110`, así que abre una letra de 3 bytes. Trae `1101`. Faltan 2.
+      [lector/trozo-1] Letra: U+002F, «/». Sale de `c0 af`.
+  3. Leer `ed`
+     `ed` empieza por `1110`, así que abre una letra de 3 bytes. Trae `1101`. Faltan 2.
   Fotograma 3
       [programa/linea-1] Línea 1: `t = leer_sin_mirar(b)`: 3 de 6 bytes. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
@@ -1255,39 +1432,39 @@
       [lector/espera] Espera: 2 bytes más. Le vale cualquiera, aunque no empiece por `10`.
       [lector/lleva] Lleva: `1101 ······ ······`. Lo que ya ha llegado de la letra que está a medias. Es todo lo que recuerda entre un byte y el siguiente.
           describe → bytes/byte-2. La letra empezó en ese byte.
-  4. Leer `A0`
-     `A0` sigue la letra y trae `100000`. Falta 1.
-  5. Leer `BD`
-     `BD` trae `111101`, y con eso se acaba la letra. Los bits juntos son U+D83D, que no existe.
+  4. Leer `a0`
+     `a0` sigue la letra y trae `100000`. Falta 1.
+  5. Leer `bd`
+     `bd` trae `111101`, y con eso se acaba la letra. Los bits juntos son U+D83D, que es medio par de UTF-16.
   Fotograma 5
       [programa/linea-1] Línea 1: `t = leer_sin_mirar(b)`: 5 de 6 bytes. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
           alimenta → texto. Deja en `t` lo que ha leído.
-      [bytes/byte-2] `b[2]`: `ED` = `1110·1101`. Empieza por `1110`: abre una letra de 3 bytes.
+      [bytes/byte-2] `b[2]`: `ed` = `1110·1101`. Empieza por `1110`: abre una letra de 3 bytes.
           alimenta → lector/trozo-2. De este byte sale ese trozo de lo leído.
-      [bytes/byte-3] `b[3]`: `A0` = `10·100000`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
+      [bytes/byte-3] `b[3]`: `a0` = `10·100000`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
           alimenta → lector/trozo-2. De este byte sale ese trozo de lo leído.
-      [bytes/byte-4] `b[4]`: `BD` = `10·111101`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
+      [bytes/byte-4] `b[4]`: `bd` = `10·111101`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
           alimenta → lector/trozo-2. De este byte sale ese trozo de lo leído.
     [lector] Quien lee: en UTF-8, entre letra y letra. Cuenta los unos del primer byte y se fía de los que vienen detrás, sin mirar cómo empiezan.
         describe → bytes. Los mira de izquierda a derecha.
         alimenta → texto. Al acabar, lo leído pasa a `t`.
       [lector/espera] Espera: el primer byte de una letra. Le vale cualquiera.
-      [lector/trozo-2] Letra: U+D83D, que no existe. Sale de `ED A0 BD`.
-  6. Leer `B1`
-     `B1` empieza por `10`, y se toma por una letra entera: U+00B1, «±».
+      [lector/trozo-2] Letra: U+D83D, que es medio par de UTF-16. Sale de `ed a0 bd`.
+  6. Leer `b1`
+     `b1` empieza por `10`, y se toma por una letra entera: U+00B1, «±».
      `t` es «/�±», con 3 puntos.
 ## sin mirar, más allá del final
   Fotograma 0
     [programa] Programa: en la línea 1. En Python, `t` es un texto, hecho de puntos de código, y `b` es una fila de bytes.
-      [programa/entrada] Con qué empieza: `b = bytes.fromhex('F8 41')`. Unos bytes que han llegado de fuera. Nada dice en ellos cómo hay que leerlos.
+      [programa/entrada] Con qué empieza: `b = bytes.fromhex('f8 41')`. Unos bytes que han llegado de fuera. Nada dice en ellos cómo hay que leerlos.
           alimenta → bytes. Es el primer valor que tiene.
       [programa/linea-1] Línea 1: `t = leer_sin_mirar(b)`: es la que toca. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
           alimenta → texto. Deja en `t` lo que ha leído.
     [texto] Texto `t`: todavía no hay. Una fila de puntos de código. Cada uno es un número que Unicode da a un signo: una letra, un acento, un emoji.
-    [bytes] Bytes `b`: `F8 41`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-      [bytes/byte-0] `b[0]`: `F8` = `11111000`. Empieza por cinco unos o más. En UTF-8 no hay ningún byte así.
+    [bytes] Bytes `b`: `f8 41`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+      [bytes/byte-0] `b[0]`: `f8` = `11111000`. Empieza por cinco unos o más. En UTF-8 no hay ningún byte así.
         [bytes/byte-0/marca] Marca: `11111000`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
       [bytes/byte-1] `b[1]`: `41` = `0·1000001`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-1/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
@@ -1301,8 +1478,8 @@
           describe → texto. Lo mide.
       [medidas/letras] En letras: 0. Lo que contaría una persona. Para saberlo hacen falta las tablas de Unicode, que dicen qué puntos se dibujan juntos.
           describe → texto. Lo mide.
-  1. Leer `F8`
-     `F8` empieza por `1111`, así que abre una letra de 4 bytes. Trae `000`. Faltan 3.
+  1. Leer `f8`
+     `f8` empieza por `1111`, así que abre una letra de 4 bytes. Trae `000`. Faltan 3.
   Fotograma 1
       [programa/linea-1] Línea 1: `t = leer_sin_mirar(b)`: 1 de 2 bytes. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
@@ -1324,13 +1501,13 @@
           describe → bytes/byte-0. La letra empezó en ese byte.
   3. Acabar de leer
      Se han acabado los bytes con una letra a medias, y quien no comprueba nada no se entera.
-     Aquí se corta la simulación. Un programa de verdad seguiría leyendo bytes que no son suyos, y en C eso es comportamiento indefinido.
+     Aquí se corta la simulación. Escrito en C, seguiría leyendo bytes que no son suyos, y eso es comportamiento indefinido.
   Fotograma 3
     [programa] Programa: parado en la línea 1. En Python, `t` es un texto, hecho de puntos de código, y `b` es una fila de bytes.
       [programa/linea-1] Línea 1: `t = leer_sin_mirar(b)`: se ha parado aquí. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
           alimenta → texto. Deja en `t` lo que ha leído.
-      [bytes/byte-0] `b[0]`: `F8` = `11111000`. Empieza por cinco unos o más. En UTF-8 no hay ningún byte así.
+      [bytes/byte-0] `b[0]`: `f8` = `11111000`. Empieza por cinco unos o más. En UTF-8 no hay ningún byte así.
           alimenta → lector/trozo-1. De este byte sale ese trozo de lo leído.
       [bytes/byte-1] `b[1]`: `41` = `0·1000001`. Empieza por `0`: es una letra entera, de las de ASCII.
           alimenta → lector/trozo-1. De este byte sale ese trozo de lo leído.
@@ -1338,27 +1515,27 @@
         describe → bytes. Los mira de izquierda a derecha.
         alimenta → texto. Al acabar, lo leído pasa a `t`.
       [lector/espera] Espera: el primer byte de una letra. Le vale cualquiera.
-      [lector/trozo-1] Ilegible: `F8 41`. Se han acabado los bytes con una letra a medias, y quien no comprueba nada no se entera.
+      [lector/trozo-1] Ilegible: `f8 41`. Se han acabado los bytes con una letra a medias, y quien no comprueba nada no se entera.
 ## sin mirar, un punto que no existe
   Fotograma 0
     [programa] Programa: en la línea 1. En Python, `t` es un texto, hecho de puntos de código, y `b` es una fila de bytes.
-      [programa/entrada] Con qué empieza: `b = bytes.fromhex('F7 BF BF BF')`. Unos bytes que han llegado de fuera. Nada dice en ellos cómo hay que leerlos.
+      [programa/entrada] Con qué empieza: `b = bytes.fromhex('f7 bf bf bf')`. Unos bytes que han llegado de fuera. Nada dice en ellos cómo hay que leerlos.
           alimenta → bytes. Es el primer valor que tiene.
       [programa/linea-1] Línea 1: `t = leer_sin_mirar(b)`: es la que toca. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
           alimenta → texto. Deja en `t` lo que ha leído.
     [texto] Texto `t`: todavía no hay. Una fila de puntos de código. Cada uno es un número que Unicode da a un signo: una letra, un acento, un emoji.
-    [bytes] Bytes `b`: `F7 BF BF BF`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-      [bytes/byte-0] `b[0]`: `F7` = `11110·111`. Empieza por `11110`: abre una letra de 4 bytes.
+    [bytes] Bytes `b`: `f7 bf bf bf`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+      [bytes/byte-0] `b[0]`: `f7` = `11110·111`. Tiene la marca de los que abren una letra de 4 bytes, pero no puede abrir ninguna: saldría un punto mayor que U+10FFFF, que es el último.
         [bytes/byte-0/marca] Marca: `11110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-0/carga] Carga: `111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-1] `b[1]`: `BF` = `10·111111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
+      [bytes/byte-1] `b[1]`: `bf` = `10·111111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
         [bytes/byte-1/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-1/carga] Carga: `111111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-2] `b[2]`: `BF` = `10·111111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
+      [bytes/byte-2] `b[2]`: `bf` = `10·111111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
         [bytes/byte-2/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-2/carga] Carga: `111111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-3] `b[3]`: `BF` = `10·111111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
+      [bytes/byte-3] `b[3]`: `bf` = `10·111111`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
         [bytes/byte-3/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-3/carga] Carga: `111111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
     [medidas] Cuánto mide `t`: 0, 0, 0, 0. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
@@ -1370,8 +1547,8 @@
           describe → texto. Lo mide.
       [medidas/letras] En letras: 0. Lo que contaría una persona. Para saberlo hacen falta las tablas de Unicode, que dicen qué puntos se dibujan juntos.
           describe → texto. Lo mide.
-  1. Leer `F7`
-     `F7` empieza por `11110`, así que abre una letra de 4 bytes. Trae `111`. Faltan 3.
+  1. Leer `f7`
+     `f7` empieza por `11110`, así que abre una letra de 4 bytes. Trae `111`. Faltan 3.
   Fotograma 1
       [programa/linea-1] Línea 1: `t = leer_sin_mirar(b)`: 1 de 4 bytes. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
@@ -1382,8 +1559,8 @@
       [lector/espera] Espera: 3 bytes más. Le vale cualquiera, aunque no empiece por `10`.
       [lector/lleva] Lleva: `111 ······ ······ ······`. Lo que ya ha llegado de la letra que está a medias. Es todo lo que recuerda entre un byte y el siguiente.
           describe → bytes/byte-0. La letra empezó en ese byte.
-  2. Leer `BF`
-     `BF` sigue la letra y trae `111111`. Faltan 2.
+  2. Leer `bf`
+     `bf` sigue la letra y trae `111111`. Faltan 2.
   Fotograma 2
       [programa/linea-1] Línea 1: `t = leer_sin_mirar(b)`: 2 de 4 bytes. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
@@ -1391,8 +1568,8 @@
       [lector/espera] Espera: 2 bytes más. Le vale cualquiera, aunque no empiece por `10`.
       [lector/lleva] Lleva: `111111111 ······ ······`. Lo que ya ha llegado de la letra que está a medias. Es todo lo que recuerda entre un byte y el siguiente.
           describe → bytes/byte-0. La letra empezó en ese byte.
-  3. Leer `BF`
-     `BF` sigue la letra y trae `111111`. Falta 1.
+  3. Leer `bf`
+     `bf` sigue la letra y trae `111111`. Falta 1.
   Fotograma 3
       [programa/linea-1] Línea 1: `t = leer_sin_mirar(b)`: 3 de 4 bytes. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
@@ -1400,29 +1577,29 @@
       [lector/espera] Espera: 1 byte más. Le vale cualquiera, aunque no empiece por `10`.
       [lector/lleva] Lleva: `111111111111111 ······`. Lo que ya ha llegado de la letra que está a medias. Es todo lo que recuerda entre un byte y el siguiente.
           describe → bytes/byte-0. La letra empezó en ese byte.
-  4. Leer `BF`
-     `BF` trae `111111`, y con eso se acaba la letra. Los bits juntos son U+1FFFFF, que no existe.
+  4. Leer `bf`
+     `bf` trae `111111`, y con eso se acaba la letra. Los bits juntos son U+1FFFFF, que no existe.
      `t` es «�», con 1 punto.
 ## pares de UTF-16 mal puestos
   Fotograma 0
     [programa] Programa: en la línea 1. En Python, `t` es un texto, hecho de puntos de código, y `b` es una fila de bytes.
-      [programa/entrada] Con qué empieza: `b = bytes.fromhex('00 DE 3D D8 41 00 3D D8 00')`. Unos bytes que han llegado de fuera. Nada dice en ellos cómo hay que leerlos.
+      [programa/entrada] Con qué empieza: `b = bytes.fromhex('00 de 3d d8 41 00 3d d8 00')`. Unos bytes que han llegado de fuera. Nada dice en ellos cómo hay que leerlos.
           alimenta → bytes. Es el primer valor que tiene.
       [programa/linea-1] Línea 1: `t = b.decode('utf-16-le', 'replace')`: es la que toca. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
           alimenta → texto. Deja en `t` lo que ha leído.
     [texto] Texto `t`: todavía no hay. Una fila de puntos de código. Cada uno es un número que Unicode da a un signo: una letra, un acento, un emoji.
-    [bytes] Bytes `b`: `00 DE 3D D8 41 00 3D D8 00`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+    [bytes] Bytes `b`: `00 de 3d d8 41 00 3d d8 00`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
       [bytes/byte-0] `b[0]`: `00` = `0·0000000`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-0/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-0/carga] Carga: `0000000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-1] `b[1]`: `DE` = `110·11110`. Empieza por `110`: abre una letra de 2 bytes.
+      [bytes/byte-1] `b[1]`: `de` = `110·11110`. Empieza por `110`: abre una letra de 2 bytes.
         [bytes/byte-1/marca] Marca: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-1/carga] Carga: `11110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-2] `b[2]`: `3D` = `0·0111101`. Empieza por `0`: es una letra entera, de las de ASCII.
+      [bytes/byte-2] `b[2]`: `3d` = `0·0111101`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-2/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-2/carga] Carga: `0111101`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-3] `b[3]`: `D8` = `110·11000`. Empieza por `110`: abre una letra de 2 bytes.
+      [bytes/byte-3] `b[3]`: `d8` = `110·11000`. Empieza por `110`: abre una letra de 2 bytes.
         [bytes/byte-3/marca] Marca: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-3/carga] Carga: `11000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-4] `b[4]`: `41` = `0·1000001`. Empieza por `0`: es una letra entera, de las de ASCII.
@@ -1431,10 +1608,10 @@
       [bytes/byte-5] `b[5]`: `00` = `0·0000000`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-5/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-5/carga] Carga: `0000000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-6] `b[6]`: `3D` = `0·0111101`. Empieza por `0`: es una letra entera, de las de ASCII.
+      [bytes/byte-6] `b[6]`: `3d` = `0·0111101`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-6/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-6/carga] Carga: `0111101`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-7] `b[7]`: `D8` = `110·11000`. Empieza por `110`: abre una letra de 2 bytes.
+      [bytes/byte-7] `b[7]`: `d8` = `110·11000`. Empieza por `110`: abre una letra de 2 bytes.
         [bytes/byte-7/marca] Marca: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-7/carga] Carga: `11000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-8] `b[8]`: `00` = `0·0000000`. Empieza por `0`: es una letra entera, de las de ASCII.
@@ -1449,30 +1626,30 @@
           describe → texto. Lo mide.
       [medidas/letras] En letras: 0. Lo que contaría una persona. Para saberlo hacen falta las tablas de Unicode, que dicen qué puntos se dibujan juntos.
           describe → texto. Lo mide.
-  1. Leer `00 DE`
-     `00 DE` es la unidad `DE00`, la segunda mitad de un par que no ha empezado. En su sitio se pone un U+FFFD.
+  1. Leer `00 de`
+     `00 de` es la unidad `de00`, la segunda mitad de un par que no ha empezado. En su sitio se pone un U+FFFD.
   Fotograma 1
       [programa/linea-1] Línea 1: `t = b.decode('utf-16-le', 'replace')`: 2 de 9 bytes. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
           alimenta → texto. Deja en `t` lo que ha leído.
       [bytes/byte-0] `b[0]`: `00`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
           alimenta → lector/trozo-1. De este byte sale ese trozo de lo leído.
-      [bytes/byte-1] `b[1]`: `DE`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
+      [bytes/byte-1] `b[1]`: `de`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
           alimenta → lector/trozo-1. De este byte sale ese trozo de lo leído.
-      [bytes/byte-2] `b[2]`: `3D`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
-      [bytes/byte-3] `b[3]`: `D8`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
+      [bytes/byte-2] `b[2]`: `3d`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
+      [bytes/byte-3] `b[3]`: `d8`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
       [bytes/byte-4] `b[4]`: `41`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
       [bytes/byte-5] `b[5]`: `00`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
-      [bytes/byte-6] `b[6]`: `3D`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
-      [bytes/byte-7] `b[7]`: `D8`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
+      [bytes/byte-6] `b[6]`: `3d`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
+      [bytes/byte-7] `b[7]`: `d8`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
       [bytes/byte-8] `b[8]`: `00`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
     [lector] Quien lee: en UTF-16, entre letra y letra. Comprueba cada byte. Donde no se puede leer pone un U+FFFD y sigue.
         describe → bytes. Los mira de izquierda a derecha.
         alimenta → texto. Al acabar, lo leído pasa a `t`.
-      [lector/espera] Espera: una unidad de 16 bits. Si está entre `D800` y `DBFF`, es la primera mitad de un par y habrá que esperar a la otra.
-      [lector/trozo-1] Ilegible: `00 DE`. Es medio par sin su otra mitad.
-  2. Leer `3D D8`
-     `3D D8` es la unidad `D83D`, la primera mitad de un par. Falta la otra.
+      [lector/espera] Espera: una unidad de 16 bits. Si está entre `d800` y `dbff`, es la primera mitad de un par y habrá que esperar a la otra.
+      [lector/trozo-1] Ilegible: `00 de`. Es medio par sin su otra mitad.
+  2. Leer `3d d8`
+     `3d d8` es la unidad `d83d`, la primera mitad de un par. Falta la otra.
   Fotograma 2
       [programa/linea-1] Línea 1: `t = b.decode('utf-16-le', 'replace')`: 4 de 9 bytes. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
@@ -1480,25 +1657,25 @@
     [lector] Quien lee: en UTF-16, con una letra a medias. Comprueba cada byte. Donde no se puede leer pone un U+FFFD y sigue.
         describe → bytes. Los mira de izquierda a derecha.
         alimenta → texto. Al acabar, lo leído pasa a `t`.
-      [lector/espera] Espera: la segunda mitad del par. Tiene que estar entre `DC00` y `DFFF`.
-      [lector/lleva] Lleva: `D83D`. Lo que ya ha llegado de la letra que está a medias. Es todo lo que recuerda entre un byte y el siguiente.
+      [lector/espera] Espera: la segunda mitad del par. Tiene que estar entre `dc00` y `dfff`.
+      [lector/lleva] Lleva: `d83d`. Lo que ya ha llegado de la letra que está a medias. Es todo lo que recuerda entre un byte y el siguiente.
           describe → bytes/byte-2. La letra empezó en ese byte.
   3. Leer `41 00`
      Tocaba la segunda mitad de un par, y `41 00` es la unidad `0041`. En su sitio se pone un U+FFFD. `41 00` se mira otra vez, como si empezara una letra.
   Fotograma 3
-      [bytes/byte-2] `b[2]`: `3D`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
+      [bytes/byte-2] `b[2]`: `3d`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
           alimenta → lector/trozo-2. De este byte sale ese trozo de lo leído.
-      [bytes/byte-3] `b[3]`: `D8`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
+      [bytes/byte-3] `b[3]`: `d8`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
           alimenta → lector/trozo-2. De este byte sale ese trozo de lo leído.
     [lector] Quien lee: en UTF-16, entre letra y letra. Comprueba cada byte. Donde no se puede leer pone un U+FFFD y sigue.
         describe → bytes. Los mira de izquierda a derecha.
         alimenta → texto. Al acabar, lo leído pasa a `t`.
-      [lector/espera] Espera: una unidad de 16 bits. Si está entre `D800` y `DBFF`, es la primera mitad de un par y habrá que esperar a la otra.
-      [lector/trozo-2] Ilegible: `3D D8`. Es medio par sin su otra mitad.
+      [lector/espera] Espera: una unidad de 16 bits. Si está entre `d800` y `dbff`, es la primera mitad de un par y habrá que esperar a la otra.
+      [lector/trozo-2] Ilegible: `3d d8`. Es medio par sin su otra mitad.
   4. Leer `41 00`
      `41 00` es la unidad `0041`: U+0041, «A».
-  5. Leer `3D D8`
-     `3D D8` es la unidad `D83D`, la primera mitad de un par. Falta la otra.
+  5. Leer `3d d8`
+     `3d d8` es la unidad `d83d`, la primera mitad de un par. Falta la otra.
   Fotograma 5
       [programa/linea-1] Línea 1: `t = b.decode('utf-16-le', 'replace')`: 8 de 9 bytes. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
@@ -1510,8 +1687,8 @@
     [lector] Quien lee: en UTF-16, con una letra a medias. Comprueba cada byte. Donde no se puede leer pone un U+FFFD y sigue.
         describe → bytes. Los mira de izquierda a derecha.
         alimenta → texto. Al acabar, lo leído pasa a `t`.
-      [lector/espera] Espera: la segunda mitad del par. Tiene que estar entre `DC00` y `DFFF`.
-      [lector/lleva] Lleva: `D83D`. Lo que ya ha llegado de la letra que está a medias. Es todo lo que recuerda entre un byte y el siguiente.
+      [lector/espera] Espera: la segunda mitad del par. Tiene que estar entre `dc00` y `dfff`.
+      [lector/lleva] Lleva: `d83d`. Lo que ya ha llegado de la letra que está a medias. Es todo lo que recuerda entre un byte y el siguiente.
           describe → bytes/byte-6. La letra empezó en ese byte.
       [lector/trozo-3] Letra: U+0041, «A». Sale de `41 00`.
   6. Acabar de leer
@@ -1520,17 +1697,17 @@
 ## medio par de UTF-16 al final, con error
   Fotograma 0
     [programa] Programa: en la línea 1. En Python, `t` es un texto, hecho de puntos de código, y `b` es una fila de bytes.
-      [programa/entrada] Con qué empieza: `b = bytes.fromhex('3D D8')`. Unos bytes que han llegado de fuera. Nada dice en ellos cómo hay que leerlos.
+      [programa/entrada] Con qué empieza: `b = bytes.fromhex('3d d8')`. Unos bytes que han llegado de fuera. Nada dice en ellos cómo hay que leerlos.
           alimenta → bytes. Es el primer valor que tiene.
       [programa/linea-1] Línea 1: `t = b.decode('utf-16-le')`: es la que toca. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
           alimenta → texto. Deja en `t` lo que ha leído.
     [texto] Texto `t`: todavía no hay. Una fila de puntos de código. Cada uno es un número que Unicode da a un signo: una letra, un acento, un emoji.
-    [bytes] Bytes `b`: `3D D8`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-      [bytes/byte-0] `b[0]`: `3D` = `0·0111101`. Empieza por `0`: es una letra entera, de las de ASCII.
+    [bytes] Bytes `b`: `3d d8`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+      [bytes/byte-0] `b[0]`: `3d` = `0·0111101`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-0/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-0/carga] Carga: `0111101`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-1] `b[1]`: `D8` = `110·11000`. Empieza por `110`: abre una letra de 2 bytes.
+      [bytes/byte-1] `b[1]`: `d8` = `110·11000`. Empieza por `110`: abre una letra de 2 bytes.
         [bytes/byte-1/marca] Marca: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-1/carga] Carga: `11000`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
     [medidas] Cuánto mide `t`: 0, 0, 0, 0. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
@@ -1542,19 +1719,19 @@
           describe → texto. Lo mide.
       [medidas/letras] En letras: 0. Lo que contaría una persona. Para saberlo hacen falta las tablas de Unicode, que dicen qué puntos se dibujan juntos.
           describe → texto. Lo mide.
-  1. Leer `3D D8`
-     `3D D8` es la unidad `D83D`, la primera mitad de un par. Falta la otra.
+  1. Leer `3d d8`
+     `3d d8` es la unidad `d83d`, la primera mitad de un par. Falta la otra.
   Fotograma 1
       [programa/linea-1] Línea 1: `t = b.decode('utf-16-le')`: 2 de 2 bytes. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
           alimenta → texto. Deja en `t` lo que ha leído.
-      [bytes/byte-0] `b[0]`: `3D`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
-      [bytes/byte-1] `b[1]`: `D8`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
+      [bytes/byte-0] `b[0]`: `3d`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
+      [bytes/byte-1] `b[1]`: `d8`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
     [lector] Quien lee: en UTF-16, con una letra a medias. Comprueba cada byte y, si uno no puede ir donde está, para el programa.
         describe → bytes. Los mira de izquierda a derecha.
         alimenta → texto. Al acabar, lo leído pasa a `t`.
-      [lector/espera] Espera: la segunda mitad del par. Tiene que estar entre `DC00` y `DFFF`.
-      [lector/lleva] Lleva: `D83D`. Lo que ya ha llegado de la letra que está a medias. Es todo lo que recuerda entre un byte y el siguiente.
+      [lector/espera] Espera: la segunda mitad del par. Tiene que estar entre `dc00` y `dfff`.
+      [lector/lleva] Lleva: `d83d`. Lo que ya ha llegado de la letra que está a medias. Es todo lo que recuerda entre un byte y el siguiente.
           describe → bytes/byte-0. La letra empezó en ese byte.
   2. Acabar de leer
      Se han acabado los bytes con una letra a medias.
@@ -1564,15 +1741,15 @@
       [programa/linea-1] Línea 1: `t = b.decode('utf-16-le')`: se ha parado aquí. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
           alimenta → texto. Deja en `t` lo que ha leído.
-      [bytes/byte-0] `b[0]`: `3D`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
+      [bytes/byte-0] `b[0]`: `3d`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
           alimenta → lector/trozo-1. De este byte sale ese trozo de lo leído.
-      [bytes/byte-1] `b[1]`: `D8`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
+      [bytes/byte-1] `b[1]`: `d8`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
           alimenta → lector/trozo-1. De este byte sale ese trozo de lo leído.
     [lector] Quien lee: en UTF-16, entre letra y letra. Comprueba cada byte y, si uno no puede ir donde está, para el programa.
         describe → bytes. Los mira de izquierda a derecha.
         alimenta → texto. Al acabar, lo leído pasa a `t`.
-      [lector/espera] Espera: una unidad de 16 bits. Si está entre `D800` y `DBFF`, es la primera mitad de un par y habrá que esperar a la otra.
-      [lector/trozo-1] Ilegible: `3D D8`. Se han acabado los bytes con una letra a medias.
+      [lector/espera] Espera: una unidad de 16 bits. Si está entre `d800` y `dbff`, es la primera mitad de un par y habrá que esperar a la otra.
+      [lector/trozo-1] Ilegible: `3d d8`. Se han acabado los bytes con una letra a medias.
 ## nada que escribir ni que leer
   Fotograma 0
     [programa] Programa: en la línea 1. En Python, `t` es un texto, hecho de puntos de código, y `b` es una fila de bytes.
@@ -1587,7 +1764,7 @@
       [programa/linea-3] Línea 3: `b = b[0:]`: pendiente. Se queda con los bytes que hay a partir de ese sitio. No sabe dónde empieza cada letra.
           alimenta → bytes. Quita bytes del principio de `b`.
     [texto] Texto `t`: un texto vacío. Una fila de puntos de código. Cada uno es un número que Unicode da a un signo: una letra, un acento, un emoji.
-    [bytes] Bytes `b`: ninguno. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+    [bytes] Bytes `b`: todavía no hay. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
     [medidas] Cuánto mide `t`: 0, 0, 0, 0. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
       [medidas/bytes] En bytes: 0. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
@@ -1607,6 +1784,7 @@
       [programa/linea-2] Línea 2: `t = b.decode('utf-8', 'replace')`: es la que toca. Mira los bytes de izquierda a derecha y saca los puntos que forman.
           describe → bytes. Lee los bytes de `b`.
           alimenta → texto. Deja en `t` lo que ha leído.
+    [bytes] Bytes `b`: ninguno. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
   2. Acabar de leer
      `t` es un texto vacío, con 0 puntos.
   Fotograma 2
@@ -1619,7 +1797,7 @@
     [lector] Quien lee: en UTF-8, entre letra y letra. Comprueba cada byte. Donde no se puede leer pone un U+FFFD y sigue.
         describe → bytes. Los mira de izquierda a derecha.
         alimenta → texto. Al acabar, lo leído pasa a `t`.
-      [lector/espera] Espera: el primer byte de una letra. Valen los que empiezan por `0`, y de `C2` a `F4`. Los que empiezan por `10` no pueden abrir ninguna.
+      [lector/espera] Espera: el primer byte de una letra. Valen los que empiezan por `0`, y de `c2` a `f4`. Los que empiezan por `10` no pueden abrir ninguna.
   3. Ejecutar `b = b[0:]`
      No se quita ningún byte.
   Fotograma 3
@@ -1656,7 +1834,7 @@
           Número: 769
           Bytes en UTF-8: 2
           Unidades en UTF-16: 1
-    [bytes] Bytes `b`: ninguno. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+    [bytes] Bytes `b`: todavía no hay. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
     [medidas] Cuánto mide `t`: 3, 2, 2, 1. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
       [medidas/bytes] En bytes: 3. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
@@ -1675,7 +1853,7 @@
       [programa/linea-2] Línea 2: `t = unicodedata.normalize('NFC', t)`: es la que toca. Cambia los puntos por otros que se ven igual, para que cada letra se escriba de una sola manera.
           alimenta → texto. Cambia los puntos de `t`.
   2. Ejecutar `t = unicodedata.normalize('NFC', t)`
-     NFC junta cada letra con sus acentos en un solo punto, si existe ese punto. 2 puntos pasan a ser 1.
+     NFC junta cada letra con sus acentos en un solo punto, casi siempre que existe ese punto. 2 puntos pasan a ser 1.
   Fotograma 2
     [programa] Programa: en la línea 3. En Python, `t` es un texto, hecho de puntos de código, y `b` es una fila de bytes.
       [programa/linea-2] Línea 2: `t = unicodedata.normalize('NFC', t)`: hecha. Cambia los puntos por otros que se ven igual, para que cada letra se escriba de una sola manera.
@@ -1698,7 +1876,7 @@
       [medidas/letras] En letras: 1 (é). Lo que contaría una persona. Para saberlo hacen falta las tablas de Unicode, que dicen qué puntos se dibujan juntos.
           describe → texto. Lo mide.
   3. Escribir «é»
-     El signo «é» es U+00E9, que en binario ocupa 8 bits. Con ceros delante llenan los 11 huecos de `110xxxxx 10xxxxxx` y quedan `110·00011` y `10·101001`, o sea `C3 A9`.
+     El signo «é» es U+00E9, que en binario ocupa 8 bits. Con ceros delante llenan los 11 huecos de `110xxxxx 10xxxxxx` y quedan `110·00011` y `10·101001`, o sea `c3 a9`.
      `b` tiene ya 2 bytes.
   Fotograma 3
     [programa] Programa: en la línea 4. En Python, `t` es un texto, hecho de puntos de código, y `b` es una fila de bytes.
@@ -1713,11 +1891,11 @@
           Unidades en UTF-16: 1
           alimenta → bytes/byte-0. Una parte de sus bits está en ese byte.
           alimenta → bytes/byte-1. Una parte de sus bits está en ese byte.
-    [bytes] Bytes `b`: `C3 A9`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-      [bytes/byte-0] `b[0]`: `C3` = `110·00011`. Empieza por `110`: abre una letra de 2 bytes.
+    [bytes] Bytes `b`: `c3 a9`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+      [bytes/byte-0] `b[0]`: `c3` = `110·00011`. Empieza por `110`: abre una letra de 2 bytes.
         [bytes/byte-0/marca] Marca: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-0/carga] Carga: `00011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-1] `b[1]`: `A9` = `10·101001`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
+      [bytes/byte-1] `b[1]`: `a9` = `10·101001`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
         [bytes/byte-1/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-1/carga] Carga: `101001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
   4. Ejecutar `b = b[1:]`
@@ -1739,7 +1917,7 @@
           Unidades en UTF-16: 1
     [bytes] Bytes `b`: ninguno. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
   6. Escribir «é»
-     El signo «é» es U+00E9. Cabe en una unidad de 16 bits, `00E9`, y se guarda con el byte menos importante delante: `E9 00`.
+     El signo «é» es U+00E9. Cabe en una unidad de 16 bits, `00e9`, y se guarda con el byte menos importante delante: `e9 00`.
      `b` tiene ya 2 bytes.
   7. Ejecutar `b = b[2:]`
      Se pierden los 2 primeros bytes. No queda ninguno.
@@ -1883,7 +2061,7 @@
           Número: 110
           Bytes en UTF-8: 1
           Unidades en UTF-16: 1
-    [bytes] Bytes `b`: ninguno. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+    [bytes] Bytes `b`: todavía no hay. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
     [medidas] Cuánto mide `t`: 32, 32, 32, 32. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
       [medidas/bytes] En bytes: 32. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
@@ -1894,7 +2072,7 @@
       [medidas/letras] En letras: 32 (n · n · n · n · n · n · n · n · n · n · n · n · n · n · n · n · n · n · n · n · n · n · n · n · n · n · n · n · n · n · n · n). Lo que contaría una persona. Para saberlo hacen falta las tablas de Unicode, que dicen qué puntos se dibujan juntos.
           describe → texto. Lo mide.
   1. Escribir «n»
-     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6E`, igual que en ASCII.
+     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6e`, igual que en ASCII.
   Fotograma 1
       [programa/linea-1] Línea 1: `b = t.encode('utf-8')`: 1 de 32 puntos. Pasa cada punto del texto a sus bytes, uno detrás de otro.
           describe → texto. Lee los puntos de `t`.
@@ -1904,12 +2082,12 @@
           Bytes en UTF-8: 1
           Unidades en UTF-16: 1
           alimenta → bytes/byte-0. Una parte de sus bits está en ese byte.
-    [bytes] Bytes `b`: `6E`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-      [bytes/byte-0] `b[0]`: `6E` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
+    [bytes] Bytes `b`: `6e`. Los que lleva escritos la línea. En Python, `b` no los tiene hasta que la línea acaba.
+      [bytes/byte-0] `b[0]`: `6e` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-0/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-0/carga] Carga: `1101110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
   2. Escribir «n»
-     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6E`, igual que en ASCII.
+     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6e`, igual que en ASCII.
   Fotograma 2
       [programa/linea-1] Línea 1: `b = t.encode('utf-8')`: 2 de 32 puntos. Pasa cada punto del texto a sus bytes, uno detrás de otro.
           describe → texto. Lee los puntos de `t`.
@@ -1919,12 +2097,12 @@
           Bytes en UTF-8: 1
           Unidades en UTF-16: 1
           alimenta → bytes/byte-1. Una parte de sus bits está en ese byte.
-    [bytes] Bytes `b`: `6E 6E`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-      [bytes/byte-1] `b[1]`: `6E` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
+    [bytes] Bytes `b`: `6e 6e`. Los que lleva escritos la línea. En Python, `b` no los tiene hasta que la línea acaba.
+      [bytes/byte-1] `b[1]`: `6e` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-1/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-1/carga] Carga: `1101110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
   3. Escribir «n»
-     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6E`, igual que en ASCII.
+     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6e`, igual que en ASCII.
   Fotograma 3
       [programa/linea-1] Línea 1: `b = t.encode('utf-8')`: 3 de 32 puntos. Pasa cada punto del texto a sus bytes, uno detrás de otro.
           describe → texto. Lee los puntos de `t`.
@@ -1934,14 +2112,14 @@
           Bytes en UTF-8: 1
           Unidades en UTF-16: 1
           alimenta → bytes/byte-2. Una parte de sus bits está en ese byte.
-    [bytes] Bytes `b`: `6E 6E 6E`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-      [bytes/byte-2] `b[2]`: `6E` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
+    [bytes] Bytes `b`: `6e 6e 6e`. Los que lleva escritos la línea. En Python, `b` no los tiene hasta que la línea acaba.
+      [bytes/byte-2] `b[2]`: `6e` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-2/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-2/carga] Carga: `1101110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
   4. Escribir «n»
-     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6E`, igual que en ASCII.
+     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6e`, igual que en ASCII.
   5. Escribir «n»
-     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6E`, igual que en ASCII.
+     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6e`, igual que en ASCII.
   Fotograma 5
       [programa/linea-1] Línea 1: `b = t.encode('utf-8')`: 5 de 32 puntos. Pasa cada punto del texto a sus bytes, uno detrás de otro.
           describe → texto. Lee los puntos de `t`.
@@ -1956,19 +2134,19 @@
           Bytes en UTF-8: 1
           Unidades en UTF-16: 1
           alimenta → bytes/byte-4. Una parte de sus bits está en ese byte.
-    [bytes] Bytes `b`: `6E 6E 6E 6E 6E`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-      [bytes/byte-3] `b[3]`: `6E` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
+    [bytes] Bytes `b`: `6e 6e 6e 6e 6e`. Los que lleva escritos la línea. En Python, `b` no los tiene hasta que la línea acaba.
+      [bytes/byte-3] `b[3]`: `6e` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-3/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-3/carga] Carga: `1101110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-4] `b[4]`: `6E` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
+      [bytes/byte-4] `b[4]`: `6e` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-4/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-4/carga] Carga: `1101110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
   6. Escribir «n»
-     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6E`, igual que en ASCII.
+     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6e`, igual que en ASCII.
   7. Escribir «n»
-     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6E`, igual que en ASCII.
+     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6e`, igual que en ASCII.
   8. Escribir «n»
-     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6E`, igual que en ASCII.
+     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6e`, igual que en ASCII.
   Fotograma 8
       [programa/linea-1] Línea 1: `b = t.encode('utf-8')`: 8 de 32 puntos. Pasa cada punto del texto a sus bytes, uno detrás de otro.
           describe → texto. Lee los puntos de `t`.
@@ -1988,26 +2166,26 @@
           Bytes en UTF-8: 1
           Unidades en UTF-16: 1
           alimenta → bytes/byte-7. Una parte de sus bits está en ese byte.
-    [bytes] Bytes `b`: `6E 6E 6E 6E 6E 6E 6E 6E`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-      [bytes/byte-5] `b[5]`: `6E` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
+    [bytes] Bytes `b`: `6e 6e 6e 6e 6e 6e 6e 6e`. Los que lleva escritos la línea. En Python, `b` no los tiene hasta que la línea acaba.
+      [bytes/byte-5] `b[5]`: `6e` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-5/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-5/carga] Carga: `1101110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-6] `b[6]`: `6E` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
+      [bytes/byte-6] `b[6]`: `6e` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-6/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-6/carga] Carga: `1101110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-7] `b[7]`: `6E` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
+      [bytes/byte-7] `b[7]`: `6e` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-7/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-7/carga] Carga: `1101110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
   9. Escribir «n»
-     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6E`, igual que en ASCII.
+     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6e`, igual que en ASCII.
   10. Escribir «n»
-     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6E`, igual que en ASCII.
+     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6e`, igual que en ASCII.
   11. Escribir «n»
-     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6E`, igual que en ASCII.
+     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6e`, igual que en ASCII.
   12. Escribir «n»
-     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6E`, igual que en ASCII.
+     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6e`, igual que en ASCII.
   13. Escribir «n»
-     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6E`, igual que en ASCII.
+     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6e`, igual que en ASCII.
   Fotograma 13
       [programa/linea-1] Línea 1: `b = t.encode('utf-8')`: 13 de 32 puntos. Pasa cada punto del texto a sus bytes, uno detrás de otro.
           describe → texto. Lee los puntos de `t`.
@@ -2037,38 +2215,38 @@
           Bytes en UTF-8: 1
           Unidades en UTF-16: 1
           alimenta → bytes/byte-12. Una parte de sus bits está en ese byte.
-    [bytes] Bytes `b`: `6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-      [bytes/byte-8] `b[8]`: `6E` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
+    [bytes] Bytes `b`: `6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e`. Los que lleva escritos la línea. En Python, `b` no los tiene hasta que la línea acaba.
+      [bytes/byte-8] `b[8]`: `6e` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-8/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-8/carga] Carga: `1101110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-9] `b[9]`: `6E` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
+      [bytes/byte-9] `b[9]`: `6e` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-9/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-9/carga] Carga: `1101110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-10] `b[10]`: `6E` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
+      [bytes/byte-10] `b[10]`: `6e` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-10/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-10/carga] Carga: `1101110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-11] `b[11]`: `6E` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
+      [bytes/byte-11] `b[11]`: `6e` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-11/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-11/carga] Carga: `1101110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-12] `b[12]`: `6E` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
+      [bytes/byte-12] `b[12]`: `6e` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-12/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-12/carga] Carga: `1101110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
   14. Escribir «n»
-     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6E`, igual que en ASCII.
+     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6e`, igual que en ASCII.
   15. Escribir «n»
-     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6E`, igual que en ASCII.
+     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6e`, igual que en ASCII.
   16. Escribir «n»
-     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6E`, igual que en ASCII.
+     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6e`, igual que en ASCII.
   17. Escribir «n»
-     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6E`, igual que en ASCII.
+     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6e`, igual que en ASCII.
   18. Escribir «n»
-     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6E`, igual que en ASCII.
+     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6e`, igual que en ASCII.
   19. Escribir «n»
-     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6E`, igual que en ASCII.
+     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6e`, igual que en ASCII.
   20. Escribir «n»
-     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6E`, igual que en ASCII.
+     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6e`, igual que en ASCII.
   21. Escribir «n»
-     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6E`, igual que en ASCII.
+     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6e`, igual que en ASCII.
   Fotograma 21
       [programa/linea-1] Línea 1: `b = t.encode('utf-8')`: 21 de 32 puntos. Pasa cada punto del texto a sus bytes, uno detrás de otro.
           describe → texto. Lee los puntos de `t`.
@@ -2113,58 +2291,58 @@
           Bytes en UTF-8: 1
           Unidades en UTF-16: 1
           alimenta → bytes/byte-20. Una parte de sus bits está en ese byte.
-    [bytes] Bytes `b`: `6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-      [bytes/byte-13] `b[13]`: `6E` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
+    [bytes] Bytes `b`: `6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e`. Los que lleva escritos la línea. En Python, `b` no los tiene hasta que la línea acaba.
+      [bytes/byte-13] `b[13]`: `6e` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-13/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-13/carga] Carga: `1101110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-14] `b[14]`: `6E` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
+      [bytes/byte-14] `b[14]`: `6e` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-14/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-14/carga] Carga: `1101110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-15] `b[15]`: `6E` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
+      [bytes/byte-15] `b[15]`: `6e` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-15/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-15/carga] Carga: `1101110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-16] `b[16]`: `6E` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
+      [bytes/byte-16] `b[16]`: `6e` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-16/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-16/carga] Carga: `1101110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-17] `b[17]`: `6E` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
+      [bytes/byte-17] `b[17]`: `6e` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-17/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-17/carga] Carga: `1101110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-18] `b[18]`: `6E` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
+      [bytes/byte-18] `b[18]`: `6e` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-18/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-18/carga] Carga: `1101110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-19] `b[19]`: `6E` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
+      [bytes/byte-19] `b[19]`: `6e` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-19/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-19/carga] Carga: `1101110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-20] `b[20]`: `6E` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
+      [bytes/byte-20] `b[20]`: `6e` = `0·1101110`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-20/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-20/carga] Carga: `1101110`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
   22. Escribir «n»
-     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6E`, igual que en ASCII.
+     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6e`, igual que en ASCII.
   23. Escribir «n»
-     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6E`, igual que en ASCII.
+     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6e`, igual que en ASCII.
   24. Escribir «n»
-     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6E`, igual que en ASCII.
+     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6e`, igual que en ASCII.
   25. Escribir «n»
-     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6E`, igual que en ASCII.
+     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6e`, igual que en ASCII.
   26. Escribir «n»
-     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6E`, igual que en ASCII.
+     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6e`, igual que en ASCII.
   27. Escribir «n»
-     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6E`, igual que en ASCII.
+     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6e`, igual que en ASCII.
   28. Escribir «n»
-     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6E`, igual que en ASCII.
+     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6e`, igual que en ASCII.
   29. Escribir «n»
-     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6E`, igual que en ASCII.
+     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6e`, igual que en ASCII.
   30. Escribir «n»
-     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6E`, igual que en ASCII.
+     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6e`, igual que en ASCII.
   31. Escribir «n»
-     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6E`, igual que en ASCII.
+     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6e`, igual que en ASCII.
   32. Escribir «n»
-     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6E`, igual que en ASCII.
+     El signo «n» es U+006E. Cabe en 7 bits y se escribe en un byte, `6e`, igual que en ASCII.
      `b` tiene ya 32 bytes.
-  33. Leer `6E 6E`
-     `6E 6E` es la unidad `6E6E`: U+6E6E, «湮».
-  34. Leer `6E 6E`
-     `6E 6E` es la unidad `6E6E`: U+6E6E, «湮».
+  33. Leer `6e 6e`
+     `6e 6e` es la unidad `6e6e`: U+6E6E, «湮».
+  34. Leer `6e 6e`
+     `6e 6e` es la unidad `6e6e`: U+6E6E, «湮».
   Fotograma 34
     [programa] Programa: en la línea 2. En Python, `t` es un texto, hecho de puntos de código, y `b` es una fila de bytes.
       [programa/linea-1] Línea 1: `b = t.encode('utf-8')`: hecha. Pasa cada punto del texto a sus bytes, uno detrás de otro.
@@ -2257,77 +2435,77 @@
           Número: 110
           Bytes en UTF-8: 1
           Unidades en UTF-16: 1
-    [bytes] Bytes `b`: `6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E 6E`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-      [bytes/byte-0] `b[0]`: `6E`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
+    [bytes] Bytes `b`: `6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e 6e`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+      [bytes/byte-0] `b[0]`: `6e`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
           alimenta → lector/trozo-1. De este byte sale ese trozo de lo leído.
-      [bytes/byte-1] `b[1]`: `6E`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
+      [bytes/byte-1] `b[1]`: `6e`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
           alimenta → lector/trozo-1. De este byte sale ese trozo de lo leído.
-      [bytes/byte-2] `b[2]`: `6E`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
+      [bytes/byte-2] `b[2]`: `6e`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
           alimenta → lector/trozo-2. De este byte sale ese trozo de lo leído.
-      [bytes/byte-3] `b[3]`: `6E`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
+      [bytes/byte-3] `b[3]`: `6e`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
           alimenta → lector/trozo-2. De este byte sale ese trozo de lo leído.
-      [bytes/byte-4] `b[4]`: `6E`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
-      [bytes/byte-5] `b[5]`: `6E`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
-      [bytes/byte-6] `b[6]`: `6E`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
-      [bytes/byte-7] `b[7]`: `6E`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
-      [bytes/byte-8] `b[8]`: `6E`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
-      [bytes/byte-9] `b[9]`: `6E`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
-      [bytes/byte-10] `b[10]`: `6E`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
-      [bytes/byte-11] `b[11]`: `6E`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
-      [bytes/byte-12] `b[12]`: `6E`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
-      [bytes/byte-13] `b[13]`: `6E`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
-      [bytes/byte-14] `b[14]`: `6E`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
-      [bytes/byte-15] `b[15]`: `6E`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
-      [bytes/byte-16] `b[16]`: `6E`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
-      [bytes/byte-17] `b[17]`: `6E`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
-      [bytes/byte-18] `b[18]`: `6E`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
-      [bytes/byte-19] `b[19]`: `6E`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
-      [bytes/byte-20] `b[20]`: `6E`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
-      [bytes/byte-21] `b[21]`: `6E`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
-      [bytes/byte-22] `b[22]`: `6E`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
-      [bytes/byte-23] `b[23]`: `6E`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
-      [bytes/byte-24] `b[24]`: `6E`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
-      [bytes/byte-25] `b[25]`: `6E`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
-      [bytes/byte-26] `b[26]`: `6E`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
-      [bytes/byte-27] `b[27]`: `6E`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
-      [bytes/byte-28] `b[28]`: `6E`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
-      [bytes/byte-29] `b[29]`: `6E`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
-      [bytes/byte-30] `b[30]`: `6E`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
-      [bytes/byte-31] `b[31]`: `6E`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
+      [bytes/byte-4] `b[4]`: `6e`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
+      [bytes/byte-5] `b[5]`: `6e`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
+      [bytes/byte-6] `b[6]`: `6e`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
+      [bytes/byte-7] `b[7]`: `6e`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
+      [bytes/byte-8] `b[8]`: `6e`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
+      [bytes/byte-9] `b[9]`: `6e`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
+      [bytes/byte-10] `b[10]`: `6e`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
+      [bytes/byte-11] `b[11]`: `6e`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
+      [bytes/byte-12] `b[12]`: `6e`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
+      [bytes/byte-13] `b[13]`: `6e`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
+      [bytes/byte-14] `b[14]`: `6e`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
+      [bytes/byte-15] `b[15]`: `6e`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
+      [bytes/byte-16] `b[16]`: `6e`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
+      [bytes/byte-17] `b[17]`: `6e`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
+      [bytes/byte-18] `b[18]`: `6e`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
+      [bytes/byte-19] `b[19]`: `6e`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
+      [bytes/byte-20] `b[20]`: `6e`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
+      [bytes/byte-21] `b[21]`: `6e`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
+      [bytes/byte-22] `b[22]`: `6e`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
+      [bytes/byte-23] `b[23]`: `6e`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
+      [bytes/byte-24] `b[24]`: `6e`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
+      [bytes/byte-25] `b[25]`: `6e`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
+      [bytes/byte-26] `b[26]`: `6e`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
+      [bytes/byte-27] `b[27]`: `6e`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
+      [bytes/byte-28] `b[28]`: `6e`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
+      [bytes/byte-29] `b[29]`: `6e`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
+      [bytes/byte-30] `b[30]`: `6e`. En UTF-16 van de dos en dos. Este es el menos importante de los suyos.
+      [bytes/byte-31] `b[31]`: `6e`. En UTF-16 van de dos en dos. Este es el más importante de los suyos.
     [lector] Quien lee: en UTF-16, entre letra y letra. Comprueba cada byte. Donde no se puede leer pone un U+FFFD y sigue.
         describe → bytes. Los mira de izquierda a derecha.
         alimenta → texto. Al acabar, lo leído pasa a `t`.
-      [lector/espera] Espera: una unidad de 16 bits. Si está entre `D800` y `DBFF`, es la primera mitad de un par y habrá que esperar a la otra.
-      [lector/trozo-1] Letra: U+6E6E, «湮». Sale de `6E 6E`.
-      [lector/trozo-2] Letra: U+6E6E, «湮». Sale de `6E 6E`.
-  35. Leer `6E 6E`
-     `6E 6E` es la unidad `6E6E`: U+6E6E, «湮».
-  36. Leer `6E 6E`
-     `6E 6E` es la unidad `6E6E`: U+6E6E, «湮».
-  37. Leer `6E 6E`
-     `6E 6E` es la unidad `6E6E`: U+6E6E, «湮».
-  38. Leer `6E 6E`
-     `6E 6E` es la unidad `6E6E`: U+6E6E, «湮».
-  39. Leer `6E 6E`
-     `6E 6E` es la unidad `6E6E`: U+6E6E, «湮».
-  40. Leer `6E 6E`
-     `6E 6E` es la unidad `6E6E`: U+6E6E, «湮».
-  41. Leer `6E 6E`
-     `6E 6E` es la unidad `6E6E`: U+6E6E, «湮».
-  42. Leer `6E 6E`
-     `6E 6E` es la unidad `6E6E`: U+6E6E, «湮».
-  43. Leer `6E 6E`
-     `6E 6E` es la unidad `6E6E`: U+6E6E, «湮».
-  44. Leer `6E 6E`
-     `6E 6E` es la unidad `6E6E`: U+6E6E, «湮».
-  45. Leer `6E 6E`
-     `6E 6E` es la unidad `6E6E`: U+6E6E, «湮».
-  46. Leer `6E 6E`
-     `6E 6E` es la unidad `6E6E`: U+6E6E, «湮».
-  47. Leer `6E 6E`
-     `6E 6E` es la unidad `6E6E`: U+6E6E, «湮».
-  48. Leer `6E 6E`
-     `6E 6E` es la unidad `6E6E`: U+6E6E, «湮».
+      [lector/espera] Espera: una unidad de 16 bits. Si está entre `d800` y `dbff`, es la primera mitad de un par y habrá que esperar a la otra.
+      [lector/trozo-1] Letra: U+6E6E, «湮». Sale de `6e 6e`.
+      [lector/trozo-2] Letra: U+6E6E, «湮». Sale de `6e 6e`.
+  35. Leer `6e 6e`
+     `6e 6e` es la unidad `6e6e`: U+6E6E, «湮».
+  36. Leer `6e 6e`
+     `6e 6e` es la unidad `6e6e`: U+6E6E, «湮».
+  37. Leer `6e 6e`
+     `6e 6e` es la unidad `6e6e`: U+6E6E, «湮».
+  38. Leer `6e 6e`
+     `6e 6e` es la unidad `6e6e`: U+6E6E, «湮».
+  39. Leer `6e 6e`
+     `6e 6e` es la unidad `6e6e`: U+6E6E, «湮».
+  40. Leer `6e 6e`
+     `6e 6e` es la unidad `6e6e`: U+6E6E, «湮».
+  41. Leer `6e 6e`
+     `6e 6e` es la unidad `6e6e`: U+6E6E, «湮».
+  42. Leer `6e 6e`
+     `6e 6e` es la unidad `6e6e`: U+6E6E, «湮».
+  43. Leer `6e 6e`
+     `6e 6e` es la unidad `6e6e`: U+6E6E, «湮».
+  44. Leer `6e 6e`
+     `6e 6e` es la unidad `6e6e`: U+6E6E, «湮».
+  45. Leer `6e 6e`
+     `6e 6e` es la unidad `6e6e`: U+6E6E, «湮».
+  46. Leer `6e 6e`
+     `6e 6e` es la unidad `6e6e`: U+6E6E, «湮».
+  47. Leer `6e 6e`
+     `6e 6e` es la unidad `6e6e`: U+6E6E, «湮».
+  48. Leer `6e 6e`
+     `6e 6e` es la unidad `6e6e`: U+6E6E, «湮».
      `t` es «湮湮湮湮湮湮湮湮湮湮湮湮湮湮湮湮», con 16 puntos.
 ## cortar tres de una vez
   Fotograma 0
@@ -2356,7 +2534,7 @@
           Número: 115
           Bytes en UTF-8: 1
           Unidades en UTF-16: 1
-    [bytes] Bytes `b`: ninguno. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+    [bytes] Bytes `b`: todavía no hay. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
     [medidas] Cuánto mide `t`: 5, 4, 4, 4. Cuatro maneras de contarlo, y las cuatro son correctas. En un texto que solo tiene letras de ASCII coinciden, y un programa que las confunde puede tardar en fallar.
       [medidas/bytes] En bytes: 5. Lo que ocupa en un archivo guardado en UTF-8. Es lo que cuenta `strlen` en C, si el texto no lleva ningún U+0000.
           describe → texto. Lo mide.
@@ -2377,12 +2555,12 @@
           Bytes en UTF-8: 1
           Unidades en UTF-16: 1
           alimenta → bytes/byte-0. Una parte de sus bits está en ese byte.
-    [bytes] Bytes `b`: `61`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+    [bytes] Bytes `b`: `61`. Los que lleva escritos la línea. En Python, `b` no los tiene hasta que la línea acaba.
       [bytes/byte-0] `b[0]`: `61` = `0·1100001`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-0/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-0/carga] Carga: `1100001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
   2. Escribir «ñ»
-     El signo «ñ» es U+00F1, que en binario ocupa 8 bits. Con ceros delante llenan los 11 huecos de `110xxxxx 10xxxxxx` y quedan `110·00011` y `10·110001`, o sea `C3 B1`.
+     El signo «ñ» es U+00F1, que en binario ocupa 8 bits. Con ceros delante llenan los 11 huecos de `110xxxxx 10xxxxxx` y quedan `110·00011` y `10·110001`, o sea `c3 b1`.
   Fotograma 2
       [programa/linea-1] Línea 1: `b = t.encode('utf-8')`: 2 de 4 puntos. Pasa cada punto del texto a sus bytes, uno detrás de otro.
           describe → texto. Lee los puntos de `t`.
@@ -2393,15 +2571,15 @@
           Unidades en UTF-16: 1
           alimenta → bytes/byte-1. Una parte de sus bits está en ese byte.
           alimenta → bytes/byte-2. Una parte de sus bits está en ese byte.
-    [bytes] Bytes `b`: `61 C3 B1`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-      [bytes/byte-1] `b[1]`: `C3` = `110·00011`. Empieza por `110`: abre una letra de 2 bytes.
+    [bytes] Bytes `b`: `61 c3 b1`. Los que lleva escritos la línea. En Python, `b` no los tiene hasta que la línea acaba.
+      [bytes/byte-1] `b[1]`: `c3` = `110·00011`. Empieza por `110`: abre una letra de 2 bytes.
         [bytes/byte-1/marca] Marca: `110`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-1/carga] Carga: `00011`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
-      [bytes/byte-2] `b[2]`: `B1` = `10·110001`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
+      [bytes/byte-2] `b[2]`: `b1` = `10·110001`. Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.
         [bytes/byte-2/marca] Marca: `10`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-2/carga] Carga: `110001`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
   3. Escribir «o»
-     El signo «o» es U+006F. Cabe en 7 bits y se escribe en un byte, `6F`, igual que en ASCII.
+     El signo «o» es U+006F. Cabe en 7 bits y se escribe en un byte, `6f`, igual que en ASCII.
   Fotograma 3
       [programa/linea-1] Línea 1: `b = t.encode('utf-8')`: 3 de 4 puntos. Pasa cada punto del texto a sus bytes, uno detrás de otro.
           describe → texto. Lee los puntos de `t`.
@@ -2411,8 +2589,8 @@
           Bytes en UTF-8: 1
           Unidades en UTF-16: 1
           alimenta → bytes/byte-3. Una parte de sus bits está en ese byte.
-    [bytes] Bytes `b`: `61 C3 B1 6F`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-      [bytes/byte-3] `b[3]`: `6F` = `0·1101111`. Empieza por `0`: es una letra entera, de las de ASCII.
+    [bytes] Bytes `b`: `61 c3 b1 6f`. Los que lleva escritos la línea. En Python, `b` no los tiene hasta que la línea acaba.
+      [bytes/byte-3] `b[3]`: `6f` = `0·1101111`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-3/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.
         [bytes/byte-3/carga] Carga: `1101111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
   4. Escribir «s»
@@ -2445,8 +2623,8 @@
           Bytes en UTF-8: 1
           Unidades en UTF-16: 1
           alimenta → bytes/byte-1. Una parte de sus bits está en ese byte.
-    [bytes] Bytes `b`: `6F 73`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
-      [bytes/byte-0] `b[0]`: `6F` = `0·1101111`. Empieza por `0`: es una letra entera, de las de ASCII.
+    [bytes] Bytes `b`: `6f 73`. Lo que se guarda en un archivo o se manda por la red. Los bytes no dicen en qué codificación están.
+      [bytes/byte-0] `b[0]`: `6f` = `0·1101111`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-0/carga] Carga: `1101111`. Los bits que quedan. Son un trozo del número de la letra, y se juntan con los de los demás bytes.
       [bytes/byte-1] `b[1]`: `73` = `0·1110011`. Empieza por `0`: es una letra entera, de las de ASCII.
         [bytes/byte-1/marca] Marca: `0`. Los primeros bits, hasta el primer 0. Dicen si el byte abre una letra, y de cuántos bytes, o si la sigue.

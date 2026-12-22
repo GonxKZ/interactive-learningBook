@@ -39,7 +39,15 @@ export interface ConfiguracionDeTexto {
 
 /** Por qué se ha parado el programa. */
 export type Parada =
-  | { readonly clase: 'no-se-puede-escribir'; readonly punto: number; readonly codificacion: Codificacion }
+  | {
+      readonly clase: 'no-se-puede-escribir';
+      readonly punto: number;
+      readonly codificacion: Codificacion;
+      /** Los bytes que llevaba escritos, que no llegan a `b`. */
+      readonly perdidos: number;
+      /** Si `b` ya tenía algo antes de esa línea. */
+      readonly habia: boolean;
+    }
   | { readonly clase: 'no-se-puede-leer'; readonly leido: Leido };
 
 export interface EstadoDeTexto extends ConfiguracionDeTexto {
@@ -51,14 +59,22 @@ export interface EstadoDeTexto extends ConfiguracionDeTexto {
   /** `b`, y con qué codificación se escribió, si lo ha escrito el programa. */
   readonly bytes: readonly number[];
   readonly escritoEn: Codificacion | null;
-  /** Dónde empiezan en `b` los bytes de cada punto que se ha escrito; `null` si se ha cortado por en medio. */
+  /**
+   * Dónde empiezan en `b` los bytes de cada punto que se ha escrito. `null` si se ha cortado por en medio o si se
+   * ha cambiado algún bit a mano.
+   */
   readonly cortes: readonly (number | null)[];
   /** Quien está leyendo `b`: lo que recuerda, lo que ya ha sacado y cómo lee. */
   readonly lector: Lector;
   readonly leidos: readonly Leido[];
   readonly leyendo: Extract<Linea, { clase: 'lee' }> | null;
+  /** Lo que había en `b` antes de la línea que lo está escribiendo: a eso se vuelve si la línea falla. */
+  readonly previo: Previo | null;
   readonly parada: Parada | null;
 }
+
+/** Lo que se sabe de `b`: sus bytes, de dónde salieron y quién los ha leído. */
+export type Previo = Pick<EstadoDeTexto, 'bytes' | 'escritoEn' | 'cortes' | 'lector' | 'leidos' | 'leyendo'>;
 
 export type AccionDeTexto =
   | { readonly tipo: 'paso' }
@@ -66,7 +82,7 @@ export type AccionDeTexto =
   | { readonly tipo: 'reiniciar' }
   /** Empezar con otro texto. */
   | { readonly tipo: 'escribir'; readonly texto: string }
-  /** Empezar con estos bytes, en hexadecimal: `C3 B1`. */
+  /** Empezar con estos bytes, en hexadecimal: `c3 b1`. */
   | { readonly tipo: 'poner-bytes'; readonly texto: string }
   | { readonly tipo: 'cambiar-codificacion'; readonly linea: number; readonly codificacion: Codificacion }
   | { readonly tipo: 'cambiar-fallo'; readonly linea: number; readonly alFallar: AlFallar }

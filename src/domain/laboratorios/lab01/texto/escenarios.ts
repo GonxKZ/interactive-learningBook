@@ -76,7 +76,7 @@ const unaEnie: EscenarioDeTexto = {
       return laQueSeCumple(a === 3 && b === 3, a === 3 && b === 4, a === 4 && b === 4);
     },
     explicacion: ([{ estado: uno }, { estado: otro }]) =>
-      `La palabra «año» ocupa ${cuantosBytes(uno)} bytes, ${bytesEscritos(uno.bytes)}, porque la eñe no cabe en uno. En UTF-8, \`C3\` empieza por \`110\` y avisa de que la letra sigue en el byte de al lado. En Latin-1 cada byte es una letra, y sale ${textoEscrito(otro.texto)}. En ninguno de los dos casos hay un error. Los bytes no dicen cómo hay que leerlos.`,
+      `La palabra «año» ocupa ${cuantosBytes(uno)} bytes, ${bytesEscritos(uno.bytes)}, porque la eñe no cabe en uno. En UTF-8, \`c3\` empieza por \`110\` y avisa de que la letra sigue en el byte de al lado. En Latin-1 cada byte es una letra, y sale ${textoEscrito(otro.texto)}. En ninguno de los dos casos hay un error. Los bytes no dicen cómo hay que leerlos.`,
   },
 };
 
@@ -130,7 +130,7 @@ const dosVecesLaMismaLetra: EscenarioDeTexto = {
       return laQueSeCumple(a === 4 && b === 4, a === 5 && b === 4, a === 6 && b === 4, a === 5 && b === 5);
     },
     explicacion: ([{ estado: tal }, { estado: normal }]) =>
-      `Sin tocarlo son ${bytesEscritos(tal.bytes)}: dos bytes de la primera «é», uno de la «e» y dos del acento. Una búsqueda de «é» encuentra una de las dos y se salta la otra, y dos contraseñas que se ven iguales pueden no serlo. Al normalizar con NFC, las dos pasan a ser el mismo punto y quedan ${bytesEscritos(normal.bytes)}.`,
+      `Sin tocarlo son ${bytesEscritos(tal.bytes)}: dos bytes de la primera «é», uno de la «e» y dos del acento. Una búsqueda que compare puntos encuentra una de las dos y se salta la otra, y dos contraseñas que se ven iguales pueden no serlo. Al normalizar con NFC, las dos pasan a ser el mismo punto y quedan ${bytesEscritos(normal.bytes)}.`,
   },
 };
 
@@ -140,7 +140,7 @@ const bytesQueNoSonTexto: EscenarioDeTexto = {
   id: 'bytes-que-no-son-texto',
   titulo: 'Bytes que no son texto',
   invitacion:
-    'Llegan de fuera los bytes `2F C0 AE 2E 2F`. Un servidor ha mirado que no lleven dentro `/../`, que son `2F 2E 2E 2F`, y los deja pasar. Al lado los lee un programa que no comprueba si son UTF-8 de verdad.',
+    'Llegan de fuera los bytes `2f c0 ae 2e 2f`. Un servidor ha mirado que no lleven dentro `/../`, que son `2f 2e 2e 2f`, y los deja pasar. Al lado los lee un programa que no comprueba si son UTF-8 de verdad.',
   configuracion: conBytes(PUNTO_DE_MAS, lee('utf-8')),
   comparar: {
     rotulos: ['Comprobando', 'Sin mirar'],
@@ -157,7 +157,7 @@ const bytesQueNoSonTexto: EscenarioDeTexto = {
       return laQueSeCumple(leido === '/\uFFFD\uFFFD./', leido === '/../', sinMirar.estado.parada !== null);
     },
     explicacion: ([{ estado: comprobando }, { estado: sinMirar }]) =>
-      `Lee ${textoEscrito(sinMirar.texto)}, la ruta que sube de carpeta. \`C0 AE\` rellena los huecos de una letra de dos bytes con el número del punto, que cabe en uno. UTF-8 lo prohíbe: cada letra se escribe solo de la manera más corta. Quien comprueba lee ${textoEscrito(comprobando.texto)}. Estos cinco bytes son el ejemplo de la RFC 3629, que cuenta que un virus muy extendido atacó así a los servidores web en 2001.`,
+      `Lee ${textoEscrito(sinMirar.texto)}, la ruta que sube de carpeta. \`c0 ae\` rellena los huecos de una letra de dos bytes con el número del punto, que cabe en uno. UTF-8 lo prohíbe: cada letra se escribe solo de la manera más corta. Quien comprueba lee ${textoEscrito(comprobando.texto)}. Estos cinco bytes son el ejemplo de la RFC 3629, que cuenta que un virus muy extendido atacó así a los servidores web en 2001.`,
   },
 };
 
@@ -219,7 +219,7 @@ const libre: EscenarioDeTexto = {
   id: 'libre',
   titulo: 'A tu aire',
   invitacion:
-    'Escribe lo que quieras, o unos bytes en hexadecimal, y cambia la codificación con la que se guarda y la que se usa para leer. Prueba con tu nombre, con una bandera o con `F0 9F 98`.',
+    'Escribe lo que quieras, o unos bytes en hexadecimal, y cambia la codificación con la que se guarda y la que se usa para leer. Prueba con tu nombre, con una bandera o con `f0 9f 98`.',
   configuracion: con('Ñandú 🇪🇸', escribe('utf-8'), lee('utf-8')),
   horizonte: 400,
   fotogramas: [0, 9],

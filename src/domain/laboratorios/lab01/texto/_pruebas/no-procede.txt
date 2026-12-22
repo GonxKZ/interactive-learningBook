@@ -5,9 +5,9 @@
 {"tipo":"escribir","texto":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
   Caben 32 puntos como mucho, y ese texto tiene 33.
 {"tipo":"poner-bytes","texto":"C3 B"}
-  Los bytes se escriben en hexadecimal, con dos cifras cada uno: `C3 B1`.
+  Los bytes se escriben en hexadecimal, con dos cifras cada uno: `c3 b1`.
 {"tipo":"poner-bytes","texto":"ñ"}
-  Los bytes se escriben en hexadecimal, con dos cifras cada uno: `C3 B1`.
+  Los bytes se escriben en hexadecimal, con dos cifras cada uno: `c3 b1`.
 {"tipo":"poner-bytes","texto":"0000000000000000000000000000000000000000000000000
   Caben 128 bytes como mucho, y has puesto 129.
 {"tipo":"cambiar-codificacion","linea":1,"codificacion":"utf-8"}

@@ -2,6 +2,7 @@
 import type { Narracion } from '#dominio/laboratorios/nucleo/motor.ts';
 import { decimal } from '../comun/bits.ts';
 import {
+  esSustituto,
   existe,
   MAYOR,
   unidadesDe,
@@ -21,23 +22,25 @@ import type {
   Parada,
   SucesoDeTexto,
 } from './estado.ts';
-import { puntosDe, textoDe } from './programa.ts';
+import { letrasDe, puntosDe, textoDe } from './programa.ts';
 
 /* Cómo se escribe cada cosa ----------------------------------------------------------------------- */
 
-const enHex = (valor: number, cifras: number): string =>
-  valor.toString(16).toUpperCase().padStart(cifras, '0');
+const enHex = (valor: number, cifras: number): string => valor.toString(16).padStart(cifras, '0');
 
-/** «C3 B1», como en un volcado. */
+/** «c3 b1», como en un volcado. */
 export const bytesEscritos = (bytes: readonly number[]): string =>
   `\`${bytes.map((byte) => enHex(byte, 2)).join(' ')}\``;
 
-/** «U+00F1». */
-export const codigoDe = (punto: number): string => `U+${enHex(punto, 4)}`;
+/** «U+00F1», con las mayúsculas de Unicode. */
+export const codigoDe = (punto: number): string => `U+${enHex(punto, 4).toUpperCase()}`;
 
 /** Los que se pegan a la letra anterior se dibujan sobre un círculo de puntos, para poder verlos solos. */
 const SE_PEGA = /^\p{Mark}$/u;
-const NO_SE_VE = /^[\p{Control}\p{Format}\p{Separator}]$/u;
+const NO_SE_VE = /^[\p{Control}\p{Format}\p{Separator}\p{Default_Ignorable_Code_Point}]$/u;
+const HAY_EMOJI = /\p{Emoji}/u;
+/** El que junta y el que separa dos letras. Al final, sin otra detrás, no se nota que están. */
+const UNE = /^[\u200C\u200D]$/u;
 
 /** Los puntos que salen en las escenas y que por sí solos no dicen qué son. */
 const NOMBRES: ReadonlyMap<number, string> = new Map([
@@ -61,10 +64,30 @@ export function dibujoDe(punto: number): string | null {
   return literal(SE_PEGA.test(letra) ? `\u25CC${letra}` : letra);
 }
 
+/**
+ * Una letra dentro de una frase. Lo que no se ve va con su número entre corchetes, «[U+0083]», para que las cuentas
+ * salgan y para que no dé la vuelta a lo que lleva detrás. Los puntos que pegan un emoji se quedan, porque se ve lo
+ * que hacen.
+ */
+function escribirLetra(letra: string): string {
+  if (letra === ' ') return letra;
+  const [puntos, conEmoji] = [puntosDe(letra), HAY_EMOJI.test(letra)];
+  return puntos
+    .map((punto, cual) => {
+      const signo = textoDe([punto]);
+      if (!NO_SE_VE.test(signo)) return literal(cual === 0 && SE_PEGA.test(signo) ? `\u25CC${signo}` : signo);
+      const seNota = conEmoji && (cual + 1 < puntos.length || !UNE.test(signo));
+      return seNota ? signo : literal(`[${codigoDe(punto)}]`);
+    })
+    .join('');
+}
+
+const escribirPuntos = (puntos: readonly number[]): string => letrasDe(puntos).map(escribirLetra).join('');
+
 /** Lo que una persona cuenta como una letra. Un espacio se dibuja «␣», y lo que no se ve va con su número. */
 export function dibujarLetra(letra: string): string {
   const puntos = puntosDe(letra);
-  if (puntos.some((punto) => dibujoDe(punto) !== null)) return literal(letra);
+  if (puntos.some((punto) => dibujoDe(punto) !== null)) return escribirLetra(letra);
   return /^\p{Separator}+$/u.test(letra) ? '␣' : puntos.map(codigoDe).join(' ');
 }
 
@@ -75,7 +98,7 @@ export function nombrar(punto: number): string {
   if (dibujo !== null) return nombre === undefined ? `«${dibujo}»` : `«${dibujo}», ${nombre}`;
   if (nombre !== undefined) return nombre;
   if (existe(punto)) return `${codigoDe(punto)}, que no se ve`;
-  return `${codigoDe(punto)}, que no existe`;
+  return `${codigoDe(punto)}, ${esSustituto(punto) ? 'que es medio par de UTF-16' : 'que no existe'}`;
 }
 
 /** «U+00F1, «ñ»», «U+0083, que no se ve». */
@@ -139,10 +162,8 @@ export function enPython(texto: string): string {
     const corto = CON_BARRA.get(letra);
     if (corto !== undefined) return corto;
     if (letra === ' ' || (existe(punto) && letra !== '`' && !NO_SE_VE.test(letra))) return letra;
-    if (punto < 0x100) return String.raw`\x${enHex(punto, 2).toLowerCase()}`;
-    return punto < 0x1_0000
-      ? String.raw`\u${enHex(punto, 4).toLowerCase()}`
-      : String.raw`\U${enHex(punto, 8).toLowerCase()}`;
+    if (punto < 0x100) return String.raw`\x${enHex(punto, 2)}`;
+    return punto < 0x1_0000 ? String.raw`\u${enHex(punto, 4)}` : String.raw`\U${enHex(punto, 8)}`;
   };
   return puntosDe(texto).map(escribir).join('');
 }
@@ -224,6 +245,29 @@ function contarEscrito({
 
 /* Leer -------------------------------------------------------------------------------------------- */
 
+/** Los que tienen la marca de los que abren una letra y no pueden abrir ninguna. */
+const noAbre = (byte: number): boolean => byte === 0xc0 || byte === 0xc1 || (byte >= 0xf5 && byte < 0xf8);
+
+const porQueNoAbre = (byte: number): string =>
+  byte < 0xc2
+    ? 'con él solo saldrían puntos que caben en uno'
+    : `saldría un punto mayor que ${codigoDe(MAYOR)}, que es el último`;
+
+const PAPELES: ReadonlyMap<string, string> = new Map([
+  ['0', 'Empieza por `0`: es una letra entera, de las de ASCII.'],
+  ['10', 'Empieza por `10`: es de en medio de una letra. Se ve sin mirar los de alrededor.'],
+  ['110', 'Empieza por `110`: abre una letra de 2 bytes.'],
+  ['1110', 'Empieza por `1110`: abre una letra de 3 bytes.'],
+  ['11110', 'Empieza por `11110`: abre una letra de 4 bytes.'],
+]);
+
+/** Qué hace un byte en UTF-8, por cómo empieza. */
+export function papelDe(byte: number): string {
+  if (noAbre(byte))
+    return `Tiene la marca de los que abren una letra de ${byte < 0xe0 ? 2 : 4} bytes, pero no puede abrir ninguna: ${porQueNoAbre(byte)}.`;
+  return PAPELES.get(partir(byte).marca) ?? 'Empieza por cinco unos o más. En UTF-8 no hay ningún byte así.';
+}
+
 /** Por qué un trozo no se puede leer. `byte` es el que lo ha estropeado. */
 export function porQue(motivo: Motivo, byte: number): string {
   const escrito = bytesEscritos([byte]);
@@ -232,9 +276,9 @@ export function porQue(motivo: Motivo, byte: number): string {
       return `${escrito} empieza por \`10\`, así que es de en medio de una letra, y no hay ninguna empezada.`;
     case 'primero-imposible':
       if (byte < 0xc2)
-        return `${escrito} no puede empezar ninguna letra. Abriría una de dos bytes, y con él solo saldrían puntos que caben en uno.`;
+        return `${escrito} no puede empezar ninguna letra. Abriría una de dos bytes, y ${porQueNoAbre(byte)}.`;
       return byte < 0xf8
-        ? `${escrito} no puede empezar ninguna letra, porque saldría un punto mayor que ${codigoDe(MAYOR)}, que es el último.`
+        ? `${escrito} no puede empezar ninguna letra, porque ${porQueNoAbre(byte)}.`
         : `${escrito} empieza por cinco unos, y en UTF-8 no hay ningún byte así.`;
     case 'falta-continuacion':
       return `Tocaba un byte que empezara por \`10\` y ha llegado ${escrito}.`;
@@ -316,18 +360,27 @@ function contarLectura(suceso: ByteLeido): string {
 
 function contarParada(parada: Parada): string {
   if (parada.clase === 'no-se-puede-escribir') {
-    const { punto, codificacion } = parada;
-    return codificacion === 'latin-1'
-      ? `Python se para con un \`UnicodeEncodeError\`: ${nombrar(punto)} es ${codigoDe(punto)}, y Latin-1 solo llega a U+00FF.`
-      : `Python se para con un \`UnicodeEncodeError\`: ${codigoDe(punto)} es la mitad de un par de UTF-16, y no se puede escribir sola.`;
+    const { punto, codificacion, perdidos, habia } = parada;
+    const motivo =
+      codificacion === 'latin-1'
+        ? `${conCodigo(punto)}, no está en Latin-1, que acaba en U+00FF`
+        : `${codigoDe(punto)} es la mitad de un par de UTF-16, y no se puede escribir sola`;
+    const queda = `\`b\` ${habia ? 'se queda como estaba' : 'no llega a existir'}.`;
+    const seTiran =
+      perdidos === 1
+        ? 'El byte que llevaba escrito se pierde, y '
+        : perdidos > 1
+          ? `Los ${perdidos} bytes que llevaba escritos se pierden, y `
+          : '';
+    return `Python se para con un \`UnicodeEncodeError\`: ${motivo}. ${seTiran}${queda}`;
   }
   return parada.leido.motivo === 'mas-alla-del-final'
-    ? 'Aquí se corta la simulación. Un programa de verdad seguiría leyendo bytes que no son suyos, y en C eso es comportamiento indefinido.'
+    ? 'Aquí se corta la simulación. Escrito en C, seguiría leyendo bytes que no son suyos, y eso es comportamiento indefinido.'
     : 'Python se para con un `UnicodeDecodeError`, y `t` se queda como estaba.';
 }
 
 const FORMAS: Readonly<Record<Forma, string>> = {
-  NFC: 'NFC junta cada letra con sus acentos en un solo punto, si existe ese punto',
+  NFC: 'NFC junta cada letra con sus acentos en un solo punto, casi siempre que existe ese punto',
   NFD: 'NFD separa cada letra de sus acentos',
 };
 
@@ -337,7 +390,7 @@ const LARGO_DE_MUESTRA = 40;
 export function textoEscrito(puntos: readonly number[]): string {
   if (puntos.length === 0) return 'un texto vacío';
   const muestra = puntos.slice(0, LARGO_DE_MUESTRA);
-  return `«${literal(textoDe(muestra))}${puntos.length > muestra.length ? '…' : ''}»`;
+  return `«${escribirPuntos(muestra)}${puntos.length > muestra.length ? '…' : ''}»`;
 }
 
 function contar(suceso: SucesoDeTexto): string {
@@ -418,8 +471,8 @@ function describirPaso(estado: EstadoDeTexto): string {
 
 const recortar = (texto: string): string => {
   const limpio = puntosDe(texto.trim());
-  const muestra = textoDe(limpio.slice(0, LARGO_DE_MUESTRA));
-  return literal(limpio.length > LARGO_DE_MUESTRA ? `${muestra}…` : muestra);
+  const muestra = escribirPuntos(limpio.slice(0, LARGO_DE_MUESTRA));
+  return limpio.length > LARGO_DE_MUESTRA ? `${muestra}…` : muestra;
 };
 
 export function describir(accion: AccionDeTexto, estado: EstadoDeTexto): string {

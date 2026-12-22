@@ -8,12 +8,14 @@ Empezar con «a\`\*\[b\]\*\`\\»
   El programa empieza ahora con «a\`\*\[b\]\*\`\\».
 Empezar con «nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn…»
   Caben 32 puntos como mucho, y ese texto tiene 50.
+Empezar con «a\[U+202E\]b»
+  El programa empieza ahora con «a\[U+202E\]b».
 Empezar con «nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn»
   El programa empieza ahora con «nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn».
 Empezar sin ningún byte
   El programa empieza ahora sin ningún byte.
 Empezar con los bytes «c3 b1»
-  El programa empieza ahora con los bytes `C3 B1`.
+  El programa empieza ahora con los bytes `c3 b1`.
 En la línea 1, usar UTF-16
   La línea dice ahora `b = t.encode('utf-16-le')`. El programa vuelve a empezar.
 En la línea 3, usar Latin-1

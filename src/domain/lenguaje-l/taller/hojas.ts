@@ -26,7 +26,7 @@ import {
   type NombreDePase,
 } from '../intermedio/index.ts';
 import { contiene, type Tramo } from '../posicion.ts';
-import { buscar } from '../tablas.ts';
+import { buscar, en } from '../tablas.ts';
 import { escribirTipoDeL } from '../tipos.ts';
 import { emitirWasm } from '../wasm/emisor-wasm.ts';
 import { glosarWasm } from '../wasm/glosas-wasm.ts';
@@ -242,15 +242,16 @@ function hojasDeMaquina(
       generarX86(comprobado, programa).funciones.map(({ nodo, bloques }) => ({
         titulo: nombreDe(nodo),
         nodo,
-        renglones: bloques.flatMap(({ etiqueta, instrucciones }, bloque) =>
-          instrucciones.map(({ texto, nodo: suyo }, lugar) => ({
+        renglones: bloques.flatMap(({ etiqueta, instrucciones }, bloque) => {
+          const glosas = glosarX86(instrucciones.map(({ texto }) => texto));
+          return instrucciones.map(({ texto, nodo: suyo }, lugar) => ({
             id: `procesador-${nodo}-${bloque}-${lugar}`,
             nodo: suyo,
             texto,
             margen: etiqueta,
-            glosa: glosarX86(texto),
-          })),
-        ),
+            glosa: en(glosas, lugar),
+          }));
+        }),
       })),
   };
 }

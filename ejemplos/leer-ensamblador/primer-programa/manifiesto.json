@@ -1,0 +1,44 @@
+{
+  "id": "leer-ensamblador/primer-programa",
+  "titulo": "El primer programa",
+  "archivos": [
+    "salir.s",
+    "salir32.s"
+  ],
+  "pasos": [
+    {
+      "id": "construir",
+      "titulo": "Ensamblar y enlazar",
+      "orden": "as salir.s -o salir.o && ld salir.o -o salir && file salir | cut -d, -f1-2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ELF"
+        }
+      }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar y mirar el código de salida",
+      "orden": "./salir; echo $?",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "42"
+        }
+      }
+    },
+    {
+      "id": "de-2004",
+      "titulo": "La versión de 32 bits",
+      "orden": "as --32 salir32.s -o salir32.o && ld -m elf_i386 salir32.o -o salir32 && ./salir32; echo $?",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "42"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

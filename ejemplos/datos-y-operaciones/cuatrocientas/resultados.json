@@ -1,0 +1,29 @@
+{
+  "id": "datos-y-operaciones/cuatrocientas",
+  "huella": "e5b2fc665dc35ed372413eb502126fa05547da4c2e74a535aa5e12f9603b454d",
+  "huellas": {
+    "manifiesto": "7735553fcf0d65b9c955f6e45efdcd375f560dfef3c8386af82c7c645dfedfa9",
+    "archivos": [
+      {
+        "nombre": "cuatrocientas.c",
+        "huella": "78844f34b3a3536e51ae4e194cef8fa625f6fd8604a28f7d5f1482fe5c61e585"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:03:10.715Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 -pthread cuatrocientas.c -o cuatrocientas && ./cuatrocientas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "como datos  24 bytes por conexión\ncomo hilo   8196 kB de direcciones y 8.8 kB de memoria por conexión\nun byte a cada hilo   401 esperas\n",
+      "errores": ""
+    }
+  ]
+}

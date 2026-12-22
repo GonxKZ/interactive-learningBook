@@ -1,0 +1,21 @@
+{
+  "id": "asignadores-multinucleo/cuantas-arenas",
+  "titulo": "Cuántas arenas crea glibc como mucho",
+  "archivos": [
+    "cuantas.c"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Con 8, 32, 128, 264 y 400 hilos a la vez",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 cuantas.c -o cuantas && ./cuantas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "400 hilos a la vez, bloques de 128 sitios"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,29 @@
+{
+  "id": "asignadores-multinucleo/por-lotes",
+  "huella": "0564194b300f36a68fb72e69228f9d977cde18a4cbeaed478701f45e8bc7cc62",
+  "huellas": {
+    "manifiesto": "ae6c3143f630e7c884a73b8ced55accef327bb41f339ca343a05bad7ef591329",
+    "archivos": [
+      {
+        "nombre": "por-lotes.c",
+        "huella": "7300f7d4dcab67b0c4eb36ae583f68da4163dd444aa632b1c7d0ecd1bd9463c3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T06:55:47.490Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "comparar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 por-lotes.c -o por-lotes && ./por-lotes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de uno en uno  1000000 escrituras en el buzón, trozos pedidos al sistema: 1\nde 64 en 64      15625 escrituras en el buzón, trozos pedidos al sistema: 2\n",
+      "errores": ""
+    }
+  ]
+}

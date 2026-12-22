@@ -1,0 +1,29 @@
+{
+  "id": "asignadores-multinucleo/cambio",
+  "huella": "3227388c86c78232957ebb63b862758a18c6a32f000bab687c3f06b995d6d4cc",
+  "huellas": {
+    "manifiesto": "ef069d3584489e7945e6373e680e5b78d0d0151616b07d676b1273082a314ad6",
+    "archivos": [
+      {
+        "nombre": "cambio.c",
+        "huella": "2bb33ba988600bad8c4cabc48ae9e5514dd35bd5ebdbcaad9d235e3551f8a2cd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T06:56:15.268Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "comparar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 cambio.c -o cambio && for hilos in 1 16; do ./cambio $hilos; LD_PRELOAD=libjemalloc.so.2 ./cambio $hilos; LD_PRELOAD=libmimalloc.so.3 ./cambio $hilos; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "libc.so.6           1 hilo     95 ms     4 MiB en el peor momento\nlibjemalloc.so.2    1 hilo     51 ms     9 MiB en el peor momento\nlibmimalloc.so.3    1 hilo     93 ms     6 MiB en el peor momento\nlibc.so.6          16 hilos   145 ms    41 MiB en el peor momento\nlibjemalloc.so.2   16 hilos    56 ms    52 MiB en el peor momento\nlibmimalloc.so.3   16 hilos    72 ms    86 MiB en el peor momento\n",
+      "errores": ""
+    }
+  ]
+}

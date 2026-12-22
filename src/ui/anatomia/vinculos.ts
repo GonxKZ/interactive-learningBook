@@ -16,7 +16,7 @@ import type { Caja, Punto } from '#dominio/anatomia/geometria.ts';
 import { LECTURAS } from '#dominio/anatomia/relacion.ts';
 import type { Relacion } from '#dominio/anatomia/relacion.ts';
 import { colocarVerbo, puntasDe, trazarCamino } from '#dominio/anatomia/trazado.ts';
-import type { Segmento } from '#dominio/anatomia/trazado.ts';
+import type { Camino, Segmento } from '#dominio/anatomia/trazado.ts';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { cuerpoPorNivel } from '../dibujo/componer.ts';
 import { piezasDe } from '../dibujo/escena.ts';
@@ -118,7 +118,7 @@ interface Trazado {
   readonly relacion: Relacion;
   /** Su posición en `anatomia.relaciones`. */
   readonly numero: number;
-  readonly camino: readonly Punto[];
+  readonly camino: Camino;
 }
 
 /** Se encienden juntos los vínculos de la pieza que se mira. */

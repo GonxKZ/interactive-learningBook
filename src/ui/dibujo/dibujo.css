@@ -237,6 +237,10 @@
     stroke-linejoin: round;
     pointer-events: stroke;
     cursor: pointer;
+
+    @media (pointer: coarse) {
+      stroke-width: calc(24 * var(--pixel) / var(--zoom));
+    }
   }
 
   .dibujo .vinculo .rotulo text {

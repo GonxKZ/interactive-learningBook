@@ -4,7 +4,7 @@
  * abrir una pieza es destacarla.
  */
 import { LETRA_MINIMA } from '#dominio/anatomia/camara.ts';
-import { ampliar, contiene, envolvente } from '#dominio/anatomia/geometria.ts';
+import { ampliar, contiene, distanciaALinea, envolvente } from '#dominio/anatomia/geometria.ts';
 import type { Punto } from '#dominio/anatomia/geometria.ts';
 import type { RotuloVisto } from '#dominio/anatomia/visto.ts';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
@@ -18,6 +18,32 @@ type Elemento = HTMLElement | SVGElement;
 
 /** Un mismo vínculo se traza una vez por cada vista desde la que se ve: los de las demás, apagados. */
 const APAGADO: MarcasDeRelacion = { 'data-encendida': undefined, 'data-tocada': undefined };
+
+/** Por dónde pasa ahora mismo la línea de un vínculo, en píxeles de la ventana. */
+function lineaEnPantalla(vinculo: Element): readonly Punto[] {
+  const linea = vinculo.querySelector<SVGPolylineElement>('.vinculo__linea');
+  const matriz = linea?.getScreenCTM() ?? null;
+  return linea === null || matriz === null
+    ? []
+    : [...linea.points].map((uno) => {
+        const { x, y } = uno.matrixTransform(matriz);
+        return { x, y };
+      });
+}
+
+/** Dónde empieza la página de enfrente, si el dibujo está en un libro abierto: allí se lee la ficha, y no encima de él. */
+function medirEnfrente(sitio: HTMLElement): void {
+  const paginas = sitio.closest('.paginas');
+  if (paginas === null) return;
+  const [libro, dibujo] = [paginas.getBoundingClientRect(), sitio.getBoundingClientRect()];
+  const { paddingLeft, paddingTop } = getComputedStyle(paginas);
+  const mitad = libro.width / 2;
+  const estaALaIzquierda = dibujo.left + dibujo.width / 2 < libro.left + mitad;
+  const enfrente = libro.left + Number.parseFloat(paddingLeft) + (estaALaIzquierda ? mitad : 0);
+  const lamina = sitio.closest<HTMLElement>('.lamina');
+  lamina?.style.setProperty('--enfrente', `${String(enfrente)}px`);
+  lamina?.style.setProperty('--altura', `${String(libro.top + Number.parseFloat(paddingTop))}px`);
+}
 
 export function dibujarEnElDocumento({ sitio, indice, movido }: ContextoDeDibujo): Dibujante {
   const piezas = new Map<string, Elemento[]>();
@@ -65,9 +91,10 @@ export function dibujarEnElDocumento({ sitio, indice, movido }: ContextoDeDibujo
         algo.closest('.vinculo') === null &&
         !contiene(marco, cajaDeElemento(algo));
       rotulo.toggleAttribute('data-ilegible', pequeno || cortado(rotulo));
-      const numero = rotulo.nextElementSibling;
-      if (numero?.matches('.numero-solo') === true)
-        numero.toggleAttribute('data-se-lee', pequeno && !cortado(numero));
+      if (!rotulo.matches('.rotulo--nombre')) continue;
+      const suyo = CSS.escape(rotulo.getAttribute('data-para') ?? '');
+      const numero = svg.querySelector(`.numero-solo[data-numero-de="${suyo}"]`);
+      numero?.toggleAttribute('data-se-lee', pequeno && !cortado(numero));
     }
   };
 
@@ -105,10 +132,21 @@ export function dibujarEnElDocumento({ sitio, indice, movido }: ContextoDeDibujo
       return encontradas;
     },
     relacionEn: (punto) => {
-      const vinculo = enElPunto(punto).flatMap(
-        (elemento) => elemento.closest<Elemento>('[data-relacion][data-encendida]') ?? [],
-      )[0];
-      return vinculo === undefined ? null : Number(vinculo.dataset['relacion']);
+      const debajo = enElPunto(punto);
+      const pieza = debajo.flatMap((uno) => uno.closest<Elemento>('[data-pieza]') ?? [])[0]?.dataset['pieza'];
+      // Una línea corre por el fondo de su vista. Una pieza que esté sobre ese fondo se toca antes que ella.
+      const libre = ({ dataset: { vista = '' } }: Elemento): boolean =>
+        pieza === undefined ||
+        pieza === vista ||
+        (vista !== '' && !indice.ancestros(pieza).some(({ id }) => id === vista));
+      const vinculosAhi = new Set(
+        debajo.flatMap((uno) => uno.closest<Elemento>('[data-relacion][data-encendida]') ?? []),
+      );
+      const [cerca] = [...vinculosAhi]
+        .filter(libre)
+        .map((vinculo) => ({ vinculo, lejos: distanciaALinea(punto, lineaEnPantalla(vinculo)) }))
+        .sort((a, b) => a.lejos - b.lejos);
+      return cerca === undefined ? null : Number(cerca.vinculo.dataset['relacion']);
     },
     // Sin SVG, el texto es el propio dibujo y se lee siempre.
     seLee: (pieza) => {
@@ -139,6 +177,7 @@ export function dibujarEnElDocumento({ sitio, indice, movido }: ContextoDeDibujo
     mostrar: (aspecto) => {
       // Lo que se acaba de elegir es lo que se puede abrir después: la cámara ya estará lista.
       if (aspecto.elegida !== null) void pedirCamara();
+      if (aspecto.elegida !== null || aspecto.paso !== null) medirEnfrente(sitio);
       for (const [id, elementos] of piezas) {
         const marcas = marcasDePieza(aspecto, id);
         for (const elemento of elementos) ponerAtributos(elemento, marcas);

@@ -7,7 +7,6 @@
  * controlador de la lámina cambia al acercarse a una pieza: las líneas y sus puntas se ven igual de
  * finas a cualquier distancia, como en un plano.
  */
-import { Fragment } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { LETRA_MINIMA } from '#dominio/anatomia/camara.ts';
 import { contiene } from '#dominio/anatomia/geometria.ts';
@@ -18,6 +17,7 @@ import type {
   ElementoDeEscena,
   Escena,
   FormaEnEscena,
+  PiezaEnEscena,
   RotuloEnEscena,
   Trama,
   TrazoEnEscena,
@@ -370,17 +370,12 @@ function Elementos({
   /** Lo ancho que es el dibujo, en sus unidades. */
   readonly lienzo: number;
 }) {
-  return elementos.map((elemento, i) => {
+  const pintados = elementos.map((elemento, i) => {
     switch (elemento.tipo) {
       case 'forma':
         return <Forma key={i} forma={elemento} prefijo={prefijo} />;
       case 'rotulo':
-        return (
-          <Fragment key={i}>
-            <Rotulo rotulo={elemento} />
-            <NumeroSolo rotulo={elemento} />
-          </Fragment>
-        );
+        return <Rotulo key={i} rotulo={elemento} />;
       case 'trazo':
         return <Trazo key={i} trazo={elemento} prefijo={prefijo} />;
       case 'curva':
@@ -407,6 +402,16 @@ function Elementos({
         );
     }
   });
+  // Los números, encima de todo lo demás: unas celdas pintadas después taparían el suyo.
+  const numeros = elementos.filter((elemento) => elemento.tipo === 'rotulo');
+  return (
+    <>
+      {pintados}
+      {numeros.map((rotulo, i) => (
+        <NumeroSolo key={i} rotulo={rotulo} />
+      ))}
+    </>
+  );
 }
 
 function Vinculo({ vinculo, prefijo }: { readonly vinculo: VinculoPintado; readonly prefijo: string }) {

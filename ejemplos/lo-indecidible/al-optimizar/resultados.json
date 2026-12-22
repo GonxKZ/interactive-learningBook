@@ -1,0 +1,29 @@
+{
+  "id": "lo-indecidible/al-optimizar",
+  "huella": "939077869a46acfb78b4ce27a599baaa328c9545808f34177cb96bc4e8a38d3e",
+  "huellas": {
+    "manifiesto": "207ec0d2c16480a2ca72413ac31e59f34d2f39e1fbcd2bf3daaa1b8c0249a28b",
+    "archivos": [
+      {
+        "nombre": "abrigo.c",
+        "huella": "f680c9b6f7c1dd458ee4c35ac88f6a174539e4b37258da302d742edb5cb1ba36"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T11:10:00.214Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "los-dos",
+      "orden": "for n in 0 1; do echo \"con -O$n:\"; clang -std=c23 -O$n -fsanitize=memory abrigo.c -o abrigo; ./abrigo 2>&1 | grep -E 'WARNING|abrigo\\(' | sed 's/^==[0-9]*==//'; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con -O0:\nWARNING: MemorySanitizer: use-of-uninitialized-value\ncon -O1:\nabrigo(17) = 2\n",
+      "errores": ""
+    }
+  ]
+}

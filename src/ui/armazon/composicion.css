@@ -190,16 +190,21 @@
     text-decoration: none;
   }
 
-  /* La trama del volumen, de lado a lado de la hoja: es lo que se ve del capítulo con el libro cerrado. */
+  /*
+   * La trama del volumen, de lado a lado de la hoja: es lo que se ve del capítulo con el libro cerrado. Ocupa
+   * lo que le deja el texto, hasta un tope: con la ventana baja, la portadilla no pasa a otra página.
+   */
   .portadilla__trama {
-    block-size: clamp(2.5rem, 0.17 * var(--alto-hoja), 11rem);
+    flex: 1 0 1.5rem;
+    max-block-size: clamp(2.5rem, 0.17 * var(--alto-hoja), 11rem);
     margin: var(--renglon) calc(-1 * var(--blanco)) 0;
   }
 
   .portadilla__testigo {
     display: grid;
+    flex: 1 0 4rem;
     grid-auto-rows: 1fr;
-    block-size: clamp(6rem, 0.42 * var(--alto-hoja), 26rem);
+    max-block-size: clamp(6rem, 0.42 * var(--alto-hoja), 26rem);
     margin: var(--renglon) calc(-1 * var(--blanco)) calc(var(--renglon) * 1.5);
   }
 
@@ -348,7 +353,7 @@
 
   @media (max-width: 39.99rem) {
     .portadilla__trama {
-      block-size: 24svh;
+      max-block-size: 24svh;
     }
 
     .portadilla__numero {
@@ -469,6 +474,15 @@
       break-after: auto;
     }
 
+    /* Aquí no hay alto que repartir. */
+    .portadilla__trama {
+      flex-basis: 5rem;
+    }
+
+    .portadilla__testigo {
+      flex-basis: 14rem;
+    }
+
     .guion {
       break-after: page;
     }
@@ -528,6 +542,11 @@
       .ed-comparativa-titulo,
       .ed-comparativa-diferencias
     ) {
+    break-after: avoid;
+  }
+
+  .paginas .lamina__cabecera {
+    break-inside: avoid;
     break-after: avoid;
   }
 
@@ -633,6 +652,7 @@
     }
 
     .paginas .ed-solapa:not([open]) .ed-tramo {
+      box-sizing: border-box;
       max-block-size: calc(var(--caja-alto) - 3.5rem);
     }
 

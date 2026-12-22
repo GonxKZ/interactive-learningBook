@@ -40,6 +40,8 @@ export function prepararTapa(alAbrir: () => void): void {
   // Directamente en cada elemento: una propiedad en la raíz obligaría a recalcular el libro entero en cada imagen.
   const penumbras = [...tapa.querySelectorAll<HTMLElement>('[data-penumbra]')];
   const pintar = (): void => {
+    // Se está abriendo: el grabado que hay debajo hace falta ya.
+    raiz.dataset['cargada'] ??= '';
     const { grados } = estado;
     const parte = grados / 180;
     const seno = Math.sin((grados * Math.PI) / 180);

@@ -2,12 +2,12 @@
 /** La tapa y el primer pliego: el libro empieza por aquí. Pasando la página se llega al índice general. */
 import Derecha from '#ui/apertura/Derecha.astro';
 import Descenso from '#ui/apertura/Descenso.astro';
+import estilo from '#ui/apertura/apertura.css?inline';
 import Izquierda from '#ui/apertura/Izquierda.astro';
 import { NOMBRES } from '#ui/apertura/nombres.ts';
 import Tapa from '#ui/apertura/Tapa.astro';
 import Documento from '#ui/armazon/Documento.astro';
 import Libro from '#ui/armazon/Libro.astro';
-import '#ui/apertura/apertura.css';
 ---
 
 <Documento
@@ -22,7 +22,13 @@ import '#ui/apertura/apertura.css';
     } catch {
       // No deja leer lo guardado: se abre por la tapa.
     }
+    // Lo que no se ve al llegar se pide cuando lo demás ya está. Si alguien abre antes, lo pide la tapa.
+    addEventListener('load', () => {
+      document.documentElement.dataset.cargada = '';
+    });
   </script>
+  {/* Dentro del HTML: en un archivo aparte, no se pintaría nada hasta que llegara. */}
+  <style is:inline set:html={estilo}></style>
   <Libro
     leido={0}
     cabeceras={['Estratos', 'Una sola tecla']}

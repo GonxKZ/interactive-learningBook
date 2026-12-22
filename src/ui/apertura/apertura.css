@@ -104,6 +104,18 @@
     --dibujo: url('/apertura/de-pie-oscuro.svg');
   }
 
+  /*
+   * Con la tapa puesta no se ve ningún grabado, así que no compiten con la letra: el de la primera página se pide
+   * cuando la página ha cargado, y los seis de la vuelta, al abrir.
+   */
+  html[data-js]:not([data-abierto], [data-cargada]) .plancha[data-cual] {
+    --dibujo: linear-gradient(#000 0 0);
+  }
+
+  html[data-js]:not([data-abierto][data-cargada]) .paginas .parada > .parada__grabado {
+    background-image: none;
+  }
+
   /* Con una sola página, la derecha lleva su propia lámina, más alta que ancha. */
   @media not ((min-width: 64rem) and (min-aspect-ratio: 6/5)) {
     .plancha[data-lado='derecha'][data-cual='ancha'] {

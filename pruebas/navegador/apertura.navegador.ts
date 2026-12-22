@@ -53,6 +53,29 @@ test('el libro empieza cerrado, y debajo de la tapa no se puede tocar nada', asy
   await cerrado(page);
 });
 
+test('con la tapa puesta solo se pide lo que se ve: los grabados esperan a que haga falta', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  const pedidos: string[] = [];
+  page.on('request', (pedido) => pedidos.push(new URL(pedido.url()).pathname));
+  const dibujos = (cuales: RegExp) => pedidos.filter((ruta) => cuales.test(ruta));
+  const [DE_LA_PRIMERA, DE_LA_VUELTA] = [/^\/apertura\/.*\.svg$/u, /\.avif$/u];
+  let alCargar: readonly string[] = [];
+  page.once('load', () => {
+    alCargar = [...pedidos];
+  });
+  await page.goto(servidor.origen);
+  // Una hoja de estilo aparte retrasa el primer pintado hasta que llega.
+  await expect(page.locator('link[rel="stylesheet"]')).toHaveCount(0);
+  await expect.poll(() => dibujos(DE_LA_PRIMERA).length).toBeGreaterThan(0);
+  expect(alCargar.filter((ruta) => DE_LA_PRIMERA.test(ruta) || DE_LA_VUELTA.test(ruta))).toEqual([]);
+  expect(dibujos(DE_LA_VUELTA)).toEqual([]);
+  await tapa(page).click();
+  await abierto(page);
+  await expect.poll(() => dibujos(DE_LA_VUELTA).length).toBe(6);
+});
+
 test('se abre con un toque, y al volver sigue abierto', async ({ page }) => {
   await page.goto(servidor.origen);
   await tapa(page).click();

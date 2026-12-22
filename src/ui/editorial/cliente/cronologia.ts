@@ -43,11 +43,14 @@ class Cronologia extends HTMLElement {
         return desplegar(altos, 88 * queda);
       });
       parte.forEach((fila, i) => {
-        const transform = imagenes.map((panos) => {
-          const { y = 0, z = 0, giro = 0 } = panos[i] ?? {};
-          return `perspective(${DISTANCIA}px) translate3d(0, ${y.toFixed(2)}px, ${z.toFixed(2)}px) rotateX(${giro.toFixed(2)}deg)`;
+        const pasos = imagenes.map((panos): Keyframe => {
+          const { y = 0, z = 0, giro = 0, luz = 1 } = panos[i] ?? {};
+          return {
+            transform: `perspective(${DISTANCIA}px) translate3d(0, ${y.toFixed(2)}px, ${z.toFixed(2)}px) rotateX(${giro.toFixed(2)}deg)`,
+            filter: `brightness(${luz.toFixed(3)})`,
+          };
         });
-        fila.animate({ transform }, { duration: segundos * 1000 });
+        fila.animate(pasos, { duration: segundos * 1000 });
       });
     }
   }

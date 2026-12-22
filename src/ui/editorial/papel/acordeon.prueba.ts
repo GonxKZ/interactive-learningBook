@@ -22,6 +22,15 @@ describe('una tira que se despliega como un mapa', () => {
     ]);
   });
 
+  it('los que miran hacia abajo se quedan en sombra, y abierta la tira está toda a la luz', () => {
+    const luces = (angulo: number) => desplegar([40, 60, 40], angulo).map(({ luz }) => luz);
+    expect(luces(0)).toEqual([1, 1, 1]);
+    const [primera = 0, segunda = 0, tercera = 0] = luces(60);
+    expect([primera, tercera]).toEqual([1, 1]);
+    expect(segunda).toBeLessThan(1);
+    expect(luces(90)[1]).toBeLessThan(segunda);
+  });
+
   it('a medio abrir no se rompe: cada paño empieza donde acaba el de encima', () => {
     const altos = [40, 72, 55, 90, 31];
     for (const angulo of [10, 35, 60, 85]) {

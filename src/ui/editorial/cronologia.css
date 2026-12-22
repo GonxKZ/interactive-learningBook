@@ -44,6 +44,12 @@
     padding: 0;
     list-style: none;
   }
+  /* Al desplegarse, el papel que viene hacia el lector se ve más ancho: sin margen que lo acoja, se corta. */
+  @media (width < 64rem) {
+    .ed-crono-filas {
+      overflow-x: clip;
+    }
+  }
   .ed-crono-fila {
     margin: 0;
     transform-origin: 50% 0;

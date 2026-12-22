@@ -384,7 +384,7 @@ El procesador lleva sus propios contadores, y herramientas como `perf` los leen.
 
 El bucle de cuatro cadenas se puede repartir a mano. En 2,27 ciclos hay 13,6 huecos y solo se usan nueve, los de las ocho sumas y el de `sub` y `jnz`. Todas se retiran y todas estaban a mano en la caché de operaciones, así que los otros 4,6 van al cuarto montón. Lo que no cabe son sumas, porque las cuatro ALU están ocupadas.
 
-Los nombres en inglés son *retiring*, *bad speculation*, *frontend bound* y *backend bound*. El montón que más pesa dice dónde mirar, y entonces se parte en otros más pequeños. Es un orden de preguntas, y ahorra el error más común, que es ponerse a arreglar lo que uno sabe arreglar. Lo usaremos de verdad en <C id="perfilar">Perfilar</C>.
+Los nombres en inglés son *retiring*, *bad speculation*, *frontend bound* y *backend bound*. El montón que más pesa dice dónde mirar, y entonces se parte en otros más pequeños. Es un orden de preguntas, y ahorra el error más común, que es ponerse a arreglar lo que uno sabe arreglar. Lo usaremos de verdad en <C id="perfilar">Mirar por dentro</C>.
 
 ## Darle trabajo que no dependa de sí mismo
 

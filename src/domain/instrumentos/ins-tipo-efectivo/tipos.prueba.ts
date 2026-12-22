@@ -1,9 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { TIPOS, permisoEnC } from './tipos.ts';
+import { EN_C, TIPOS, permisoEnC } from './tipos.ts';
 import type { Tipo } from './tipos.ts';
 
 const pueden = (efectivo: Tipo): readonly Tipo[] =>
   TIPOS.filter((acceso) => permisoEnC(efectivo, acceso).permitido);
+
+it('cada tipo se llama como se escribe en C, y no hay dos con el mismo nombre', () => {
+  expect(TIPOS.map((tipo) => EN_C[tipo])).toEqual([
+    'int',
+    'unsigned',
+    'long',
+    'long long',
+    'short',
+    'char',
+    'signed char',
+    'unsigned char',
+    'float',
+    'double',
+    'int *',
+    'struct caja',
+    'struct ajena',
+    'real_libre',
+  ]);
+});
 
 describe('con qué tipos deja la norma de C acceder a un objeto', () => {
   it('a un int, con int, unsigned, una struct que lo contenga y los tres tipos carácter', () => {

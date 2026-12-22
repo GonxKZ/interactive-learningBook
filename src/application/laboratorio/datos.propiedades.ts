@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { fc, test } from '@fast-check/vitest';
 import { expect } from 'vitest';
-import { claveDe, congelar, defectosDeDatoPlano } from './datos.ts';
+import { claveDe, congelar, copiar, defectosDeDatoPlano, esDatoPlano } from './datos.ts';
 
 /** Datos planos con pocas hojas distintas, para que dos datos generados coincidan a menudo. */
 const parecido = fc.anything({
@@ -16,6 +16,30 @@ const parecido = fc.anything({
 });
 
 const cualquiera = fc.anything({ withBigInt: true, withNullPrototype: true });
+
+/** Datos en los que a veces se cuela, a cualquier profundidad, algo que no es un dato plano. */
+const dudoso = fc.anything({
+  maxDepth: 3,
+  withDate: true,
+  withMap: true,
+  withSet: true,
+  withTypedArray: true,
+  withSparseArray: true,
+  values: [fc.integer(), fc.string(), fc.constant(null), fc.func(fc.integer()), fc.constant(Symbol('s'))],
+});
+
+test.prop([dudoso])('decir si un dato es plano y decir por qué no lo es van siempre de acuerdo', (dato) => {
+  const loEs = defectosDeDatoPlano(dato, 'dato').length === 0;
+  expect(esDatoPlano(dato)).toBe(loEs);
+  expect(esDatoPlano(congelar(dato))).toBe(loEs);
+  expect(esDatoPlano(dato)).toBe(loEs);
+});
+
+test.prop([cualquiera])('la copia de un dato congelado se puede cambiar y tiene la misma clave', (dato) => {
+  const copia = copiar(congelar(dato));
+  expect(claveDe(copia)).toBe(claveDe(dato));
+  if (typeof copia === 'object' && copia !== null) expect(Object.isFrozen(copia)).toBe(Object.isFrozen({}));
+});
 
 test.prop([cualquiera])('un dato plano no tiene defectos y su copia tiene la misma clave', (dato) => {
   expect(defectosDeDatoPlano(dato, 'dato')).toEqual([]);

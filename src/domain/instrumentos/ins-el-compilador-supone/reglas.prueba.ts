@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { TIPOS } from '../ins-tipo-efectivo/tipos.ts';
+import { EN_C, TIPOS } from '../ins-tipo-efectivo/tipos.ts';
 import type { Tipo } from '../ins-tipo-efectivo/tipos.ts';
 import { compilar } from './reglas.ts';
 import type { Forma, Opcion } from './reglas.ts';
@@ -14,14 +14,11 @@ const RESULTADOS = new URL(
   import.meta.url,
 );
 const OPCIONES: readonly Opcion[] = ['sin-optimizar', 'o2', 'o2-sin-regla'];
-const EN_C: Readonly<Record<string, Tipo>> = {
-  'long long': 'long-long',
-  'signed char': 'signed-char',
-  'unsigned char': 'unsigned-char',
-  real_libre: 'real-libre',
-};
+/** El programa pone nombre a tres tipos con `typedef`. Los demás salen en la evidencia como se escriben en C. */
+const CON_NOMBRE: readonly Tipo[] = ['puntero', 'caja', 'ajena'];
 
-const esTipo = (nombre: string): nombre is Tipo => TIPOS.some((tipo) => tipo === nombre);
+const tipoLlamado = (nombre: string): Tipo | undefined =>
+  TIPOS.find((tipo) => nombre === (CON_NOMBRE.includes(tipo) ? tipo : EN_C[tipo]));
 
 function leerFilas(): readonly {
   compilador: string;
@@ -36,8 +33,8 @@ function leerFilas(): readonly {
     .filter((linea) => linea !== '')
     .map((linea) => {
       const [compilador = '', forma, nombre = '', ...devuelve] = linea.split('|');
-      const tipo = EN_C[nombre] ?? nombre;
-      if (!esTipo(tipo)) throw new Error(`La evidencia trae un tipo desconocido: «${nombre}»`);
+      const tipo = tipoLlamado(nombre);
+      if (tipo === undefined) throw new Error(`La evidencia trae un tipo desconocido: «${nombre}»`);
       return { compilador, forma: forma === '-DCOPIA' ? 'copiar' : 'asignar', tipo, devuelve };
     });
 }

@@ -5,7 +5,7 @@
  * `cuadro(t)` no recuerda nada: dice qué hay en cada escala, desde dónde se mira y qué hora es en la memoria. Por eso
  * la película se puede parar, rebobinar, arrastrar o grabar fotograma a fotograma.
  */
-import { estadoDelBanco, programar } from '#dominio/mundo/banco-ddr3.ts';
+import { estadoDelBanco, programar, TIEMPOS } from '#dominio/mundo/banco-ddr3.ts';
 import { CAMPO, PROPORCION } from '#dominio/montaje/camara.ts';
 import type { Mirada } from '#dominio/montaje/camara.ts';
 import type { Montaje } from '#dominio/montaje/montaje.ts';
@@ -66,14 +66,21 @@ export const TECLEO: readonly number[] = (() => {
   );
 })();
 
+/** Los ocho datos de la ráfaga duran 5 ns. Los dos que llevan la frase se ven despacio, uno por segundo. */
+const DATO = TIEMPOS.rafaga / 8;
+const PRIMER_DATO = TIEMPOS.tRCD + TIEMPOS.CL;
 /** La hora de la memoria, en nanosegundos: parada mientras se baja y a distintos pasos después. */
-export const reloj = curva([
+export const HORAS = [
   [T.abre, 0],
+  // Lo que tarda la celda en repartir su carga es nuestro: la hoja de datos solo da la suma.
   [T.sale, 4],
-  [T.repuesta, 13.75],
-  [T.chips, 27.5],
-  [T.vuelve, 32.5],
-]);
+  [T.repuesta, TIEMPOS.tRCD],
+  [T.chips, PRIMER_DATO],
+  [T.otraVez, PRIMER_DATO + DATO],
+  [T.vuelve, PRIMER_DATO + 2 * DATO],
+  [T.vuelve + 1.2, PRIMER_DATO + TIEMPOS.rafaga],
+] as const;
+export const reloj = curva(HORAS);
 const PROGRAMA = programar([
   { orden: 'activar', fila: 0 },
   { orden: 'leer', columna: 0 },
@@ -161,7 +168,7 @@ export interface Cuadro {
 
 function montar(t: number, ancho: number): Montaje {
   const antes = t <= T.abre;
-  const { palabra, desvio, carga } = estadoDelBanco(PROGRAMA, reloj(t));
+  const { palabra, desvio, carga, dato } = estadoDelBanco(PROGRAMA, reloj(t));
   const encendida = tramo(T.cae - 0.2, T.cae + 0.5, t) * (1 - tramo(T.chips, T.chips + 0.8, t));
   const chips = tramo(T.ochoChips, T.ochoChips + 0.5, t) * (1 - 0.7 * tramo(T.vuelve, T.vuelve + 1, t));
   const vuelta = t > T.vuelve;
@@ -173,7 +180,7 @@ function montar(t: number, ancho: number): Montaje {
     ancho,
     chips: Array.from({ length: 8 }, () => chips),
     tapa: tramo(T.cae + 0.05, T.cae + 1, t) * (1 - tramo(T.chips - 0.9, T.chips - 0.2, t)),
-    letras: t < T.chips || t > T.vuelve + 0.8 ? null : RAFAGA[t < T.otraVez ? 0 : 1],
+    letras: RAFAGA[dato ?? RAFAGA.length] ?? null,
     // Lo que cruza es lo que ha perdido el condensador; al amplificar, el flujo se da la vuelta.
     pasada: antes ? 0 : limitar((1 - carga) / 0.42),
     // Cuando el corte ya está casi de cara: antes asomarían de canto.
@@ -219,7 +226,8 @@ function montar(t: number, ancho: number): Montaje {
 /** Las escalas no dependen del instante: solo de lo que mide cada cosa. */
 export const ESCALERA = escalera(montar(-9, 1));
 
-const DE_FRENTE = {
+/** Delante del módulo, donde la pared pasa a ser el suelo. */
+export const DE_FRENTE = {
   nivel: NIVEL.placa,
   mira: [0, 21, MODULO_EN[2]],
   distancia: 172,
@@ -293,18 +301,16 @@ const paradas = (lamina: Mirada): readonly Parada[] => [
   { t: 31.4, ...lamina, para: 1 },
 ];
 
-/** Dónde se imprime la lámina: con qué mirada, y lo que mide de alto. */
+/** Dónde se imprime la lámina: con qué mirada y en qué proporción. */
 export interface Marco {
   readonly lamina: Mirada;
   /** Ancho entre alto. */
   readonly aspecto: number;
-  /** Píxeles de alto. */
-  readonly alto: number;
 }
-export const A_DOBLE_PAGINA: Marco = { lamina: LAMINA, aspecto: ASPECTO, alto: 1080 };
+export const A_DOBLE_PAGINA: Marco = { lamina: LAMINA, aspecto: ASPECTO };
 
 /** La película está compuesta para 16:9. En un marco más estrecho la cámara se aparta para que no se corte nada. */
-export function rodar({ lamina, aspecto, alto }: Marco): (t: number) => Cuadro {
+export function rodar({ lamina, aspecto }: Marco): (t: number) => Cuadro {
   const camara = filmar(ESCALERA, paradas(lamina));
   // El motor ya abre el campo por debajo de 4:3.
   const aparta = Math.max(1, ASPECTO / Math.max(aspecto, PROPORCION));

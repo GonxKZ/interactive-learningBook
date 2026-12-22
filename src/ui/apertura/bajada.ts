@@ -55,11 +55,17 @@ const reposo = enReposo();
 const LLENA = reposo.carga.slice();
 const viva = reposo.carga;
 
-/** La fila abierta pierde y recupera la carga entera, no solo la letra que se sigue. */
+const LLENO = Math.max(...LLENA);
+
+/**
+ * La fila abierta reparte su carga y la recupera entera, no solo la letra que se sigue. Las celdas que guardan un 0
+ * hacen lo contrario que las que guardan un 1: ganan algo de carga y luego la pierden.
+ */
 function cargar(cuanto: number): number {
   const nivel = Math.round(limite(cuanto) * 255);
   const desde = LETRA.fila * LADO;
-  for (let i = desde; i < desde + LADO; i += 1) viva[i] = Math.round(((LLENA[i] ?? 0) * nivel) / 255);
+  for (let i = desde; i < desde + LADO; i += 1)
+    viva[i] = Math.round(((LLENA[i] === 0 ? 255 - nivel : nivel) * LLENO) / 255);
   // El contenido depende solo de `nivel`, así que sirve para saber si ha cambiado.
   return nivel + 1;
 }

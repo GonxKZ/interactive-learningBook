@@ -42,7 +42,7 @@ describe('la película', () => {
   });
 
   it('en una página estrecha se aparta lo que haga falta para que quepa lo mismo', () => {
-    const estrecha = rodar({ lamina: LAMINA_DE_PIE, aspecto: 0.62, alto: 660 });
+    const estrecha = rodar({ lamina: LAMINA_DE_PIE, aspecto: 0.62 });
     // El motor abre el campo hasta 4:3; el resto lo pone la cámara.
     expect(estrecha(6.2).camara.distancia / cuadro(6.2).camara.distancia).toBeCloseTo(4 / 3, 2);
     expect(rodar(A_DOBLE_PAGINA)(6.2).camara).toEqual(cuadro(6.2).camara);

@@ -1,0 +1,320 @@
+@layer componentes {
+  /*
+   * El procesador a un lado y el periférico al otro. El bus pasa por debajo de los dos. En media página van uno debajo
+   * de otro, y el bus queda en medio.
+   */
+  .registro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 2px;
+    font-size: var(--cuerpo-nota);
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .registro p {
+    margin: 0;
+  }
+
+  @container vista (min-width: 28rem) {
+    .registro {
+      grid-template:
+        'programa periferico' auto
+        'procesador fuera' auto
+        'bus bus' auto / minmax(0, 1fr) 15.75rem;
+      gap: var(--e3) var(--e4);
+    }
+
+    .registro-programa {
+      grid-area: programa;
+    }
+
+    .registro-procesador {
+      grid-area: procesador;
+    }
+
+    .registro-periferico {
+      grid-area: periferico;
+    }
+
+    .registro-fuera {
+      grid-area: fuera;
+    }
+
+    .registro-bus {
+      grid-area: bus;
+    }
+  }
+
+  .registro-caja {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    min-block-size: 1.5rem;
+    padding-block-start: calc(var(--e1) * 0.75);
+    border-block-start: var(--trazo-firme) solid var(--linea-firme);
+  }
+
+  /* Lleva su nombre delante y no encima. */
+  .registro-fuera {
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .registro-titulo {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    column-gap: var(--e2);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .registro-titulo span {
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-rotulo);
+    font-weight: var(--peso-normal);
+  }
+
+  /* — El programa ————————————————————————————————————————————————————————— */
+
+  /* Caben cuatro renglones, y ocho en la página ancha. Uno más largo se desplaza. */
+  .registro-lineas {
+    max-block-size: 6rem;
+    overflow-y: auto;
+  }
+
+  @container vista (min-width: 28rem) {
+    .registro-lineas {
+      max-block-size: 12rem;
+    }
+  }
+
+  .registro-linea {
+    display: grid;
+    grid-template-columns: 0.875rem minmax(0, 1fr);
+    align-items: center;
+    min-block-size: 1.5rem;
+    font-family: var(--letra-codigo);
+    font-size: var(--cuerpo-rotulo);
+  }
+
+  .registro-linea code {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  .registro-linea:is([data-como='le toca'], [data-como='a medias'], [data-como='no termina nunca']) {
+    background: var(--papel-hundido);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .registro-linea[data-como='hecha'] {
+    color: var(--tinta-secundaria);
+  }
+
+  .registro-linea[data-como='sin accesos'] code {
+    text-decoration: line-through;
+    text-decoration-color: var(--tinta-secundaria);
+  }
+
+  /* — Las casillas con un dato ——————————————————————————————————————————————— */
+
+  .registro-copias,
+  .registro-sueltos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
+    grid-auto-rows: minmax(1.625rem, auto);
+    gap: var(--e1);
+  }
+
+  .registro-copia,
+  .registro-hueco,
+  .registro-suelto,
+  .registro-acceso,
+  .registro-suceso {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 0.5em;
+    box-sizing: border-box;
+    min-block-size: 1.625rem;
+    padding-inline: var(--e1);
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel);
+    font-family: var(--letra-codigo);
+    font-size: var(--cuerpo-rotulo);
+  }
+
+  .registro-hueco {
+    border-style: dashed;
+    border-color: var(--linea);
+    color: var(--tinta-secundaria);
+  }
+
+  .registro-acceso[data-cambiada],
+  .registro-copia[data-cambiada] {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  .registro-acceso[data-pisa] {
+    border-width: var(--trazo-firme);
+    border-color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — El bus: dos carriles y, entre ellos, lo que ha pasado ————————————————————— */
+
+  /* Guarda sitio para todos los accesos de la historia, y así no crece al avanzar. */
+  .registro-tira {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: start;
+    gap: 2px;
+    box-sizing: border-box;
+    min-block-size: calc(var(--renglones) * 1.75rem + 0.25rem);
+    padding-block: 2px;
+    border-block: var(--trazo) solid var(--linea-firme);
+  }
+
+  @container vista (min-width: 28rem) {
+    .registro-tira {
+      min-block-size: calc(var(--renglones-ancha) * 1.75rem + 0.25rem);
+    }
+  }
+
+  .registro-acceso {
+    justify-content: center;
+    min-inline-size: 1.5rem;
+    padding-inline: 0;
+    color: var(--tinta-secundaria);
+    white-space: nowrap;
+  }
+
+  /* Con la letra muy grande no cabe en un renglón, y entonces se parte. */
+  .registro-acceso[data-entero] {
+    padding-inline: var(--e1);
+    color: var(--tinta);
+    text-align: center;
+    white-space: normal;
+  }
+
+  /* — El periférico ——————————————————————————————————————————————————————— */
+
+  .registro-de-bits {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .registro-nombre {
+    font-family: var(--letra-codigo);
+    font-size: var(--cuerpo-rotulo);
+  }
+
+  .registro-bits {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(1.5rem, 1fr));
+  }
+
+  .registro-bit {
+    display: grid;
+    place-items: center;
+    min-inline-size: 1.5rem;
+    block-size: 1.5rem;
+    font-family: var(--letra-codigo);
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1;
+  }
+
+  .registro-bit > span {
+    display: grid;
+    place-content: center;
+    box-sizing: border-box;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel);
+  }
+
+  .registro-bit[data-clase='luz'] > span {
+    border-radius: 50%;
+  }
+
+  /* Un 1 es lo único que da luz. */
+  .registro-bit[data-puesto] > span {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--papel);
+  }
+
+  .registro-bit[data-clase='luz'][data-puesto] > span {
+    box-shadow: 0 0 0.375rem 0.0625rem var(--acento);
+  }
+
+  .registro-sueltos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding-block-start: 2px;
+  }
+
+  .registro-suelto .registro-bit {
+    margin-inline-end: calc(-1 * var(--e1));
+  }
+
+  /* — Lo que ocurre fuera ——————————————————————————————————————————————————— */
+
+  .registro-sucesos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e1);
+  }
+
+  .registro-suceso {
+    border-radius: 0.8125rem;
+    padding-inline: var(--e2);
+  }
+
+  .registro-suceso[data-ocurrido] {
+    border-color: var(--linea);
+    color: var(--tinta-secundaria);
+    text-decoration: line-through;
+  }
+
+  /* A media página, los ocho bits piden todo el ancho y su nombre va encima. */
+  @container vista (max-width: 15.49rem) {
+    .registro-de-bits {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* Con la letra al doble en un teléfono, los bits van de cuatro en cuatro y nada se pone al lado de nada. */
+  @container vista (max-width: 12rem) {
+    .registro-bits {
+      grid-template-columns: repeat(4, minmax(1.5rem, 1fr));
+    }
+
+    .registro-lineas {
+      max-block-size: none;
+    }
+
+    .registro-copias,
+    .registro-sueltos {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .registro-bit[data-puesto] > span {
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+}

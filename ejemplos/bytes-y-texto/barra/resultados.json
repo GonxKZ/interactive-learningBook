@@ -1,0 +1,29 @@
+{
+  "id": "bytes-y-texto/barra",
+  "huella": "c647c418fb27117ae3d57341827a79e487d81b7ad0c8bee53eb4e2fd94c596ec",
+  "huellas": {
+    "manifiesto": "8b927a6b703eae0c82ca40b5bac8be6b4db915d442cb31ba9aeb523b396d125a",
+    "archivos": [
+      {
+        "nombre": "barra.py",
+        "huella": "90e8730678d4891b0a048d0c4a52e5e1f878f5f450a3a2f2af2ee1f1ea7a5038"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:18:41.026Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 barra.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "shift_jis 83 5c ¿hay una barra? sí\nutf-8 e3 82 bd ¿hay una barra? no\n",
+      "errores": ""
+    }
+  ]
+}

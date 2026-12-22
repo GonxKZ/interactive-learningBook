@@ -143,6 +143,20 @@ describe('lo que cuenta', () => {
     expect(cuenta(estado, accion)).toBe(motivo);
   });
 
+  it.each([
+    { nucleos: 1.5, frecuencia: 2000 },
+    { nucleos: 0, frecuencia: 2000 },
+    { nucleos: 17, frecuencia: 2000 },
+    { nucleos: 1, frecuencia: 2100 },
+    { nucleos: 1, frecuencia: 0 },
+    { nucleos: 1, frecuencia: 5800 },
+  ])('nota que %j no se puede poner', (ajuste) => {
+    const seCumplen = (estado: Estado): boolean =>
+      motor.invariantes.every(({ seCumple }) => seCumple(estado));
+    expect(seCumplen(con(1))).toBe(true);
+    expect(seCumplen({ ...con(1), ...ajuste })).toBe(false);
+  });
+
   it('la potencia se abre en lo que gasta trabajando y lo que se escapa', () => {
     const estado = con(16);
     expect(motor.examinar(estado, 'potencia')?.partes).toEqual(['potencia/trabajando', 'potencia/fuga']);

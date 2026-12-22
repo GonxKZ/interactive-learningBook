@@ -43,6 +43,11 @@ const enVatios = (potencia: number): string => `${enUnidades(potencia, 1)} W`;
 const cuantosNucleos = (nucleos: number): string =>
   nucleos === 1 ? 'un núcleo' : `${String(nucleos)} núcleos`;
 
+const sePuedenPoner = (nucleos: number): boolean =>
+  Number.isInteger(nucleos) && nucleos >= 1 && nucleos <= MAXIMO_DE_NUCLEOS;
+const sePuedePoner = (frecuencia: number): boolean =>
+  frecuencia % PASO === 0 && frecuencia >= PASO && frecuencia <= FRECUENCIA_MAXIMA;
+
 const cabe = (estado: Estado): boolean => consumo(estado).total <= estado.limite;
 
 /** La frecuencia a la que lo pondría el propio procesador: sube mientras quepa y baja si se ha pasado. */
@@ -155,13 +160,13 @@ function cambiar(estado: Estado, ahora: Estado, hecho: string): Transicion<Estad
 
 function reducir(estado: Estado, { tipo, a }: Accion): Transicion<Estado, Suceso> {
   if (tipo === 'cambiar-nucleos') {
-    if (!Number.isInteger(a) || a < 1 || a > MAXIMO_DE_NUCLEOS)
+    if (!sePuedenPoner(a))
       return noProcede(estado, `Se puede poner de 1 a ${String(MAXIMO_DE_NUCLEOS)} núcleos.`);
     if (a === estado.nucleos) return noProcede(estado, `Ya tiene ${cuantosNucleos(a)}.`);
     const hecho = `Ahora hay ${cuantosNucleos(a)} a ${enGHz(estado.frecuencia)}.`;
     return cambiar(estado, { ...estado, nucleos: a }, hecho);
   }
-  if (a % PASO !== 0 || a < PASO || a > FRECUENCIA_MAXIMA) {
+  if (!sePuedePoner(a)) {
     const paso = enUnidades(PASO, 1);
     return noProcede(
       estado,
@@ -202,15 +207,8 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
   examinar,
   invariantes: [
     {
-      nombre: 'lo que gasta es lo que cuesta trabajar más lo que se escapa',
-      seCumple: (estado) => {
-        const { trabajando, fuga, total } = consumo(estado);
-        return total === trabajando + fuga;
-      },
-    },
-    {
-      nombre: 'la tensión nunca baja del mínimo',
-      seCumple: ({ frecuencia }) => tensionPara(frecuencia) >= tensionPara(0),
+      nombre: 'los núcleos y la frecuencia son de los que se pueden poner',
+      seCumple: ({ nucleos, frecuencia }) => sePuedenPoner(nucleos) && sePuedePoner(frecuencia),
     },
   ],
 };

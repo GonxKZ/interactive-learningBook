@@ -52,7 +52,7 @@ export const mesaDeFrecuenciaYPotencia: Mesa<Configuracion, Estado, Accion, Suce
       horizonte: 18,
       prediccion: {
         segun: 'las-dos-historias',
-        pregunta: 'Con el mismo límite de calor, ¿cuánto trabajo más hacen dos núcleos que uno?',
+        pregunta: '¿Cuánto trabajo más hacen dos núcleos que uno con el mismo límite de calor?',
         opciones: [
           'Ninguno, porque el calor es el mismo',
           'Menos de una cuarta parte más',
@@ -77,7 +77,7 @@ export const mesaDeFrecuenciaYPotencia: Mesa<Configuracion, Estado, Accion, Suce
       horizonte: 18,
       prediccion: {
         segun: 'las-dos-historias',
-        pregunta: 'Con el mismo límite de calor, ¿cuáles hacen más trabajo?',
+        pregunta: '¿Quiénes hacen más trabajo con el mismo límite de calor, los 4 núcleos o los 16?',
         opciones: ['Los 16', 'Los 4', 'Hacen el mismo'],
         correcta: ([pocos, muchos]) => {
           const cuanto = ganancia(pocos, muchos);
@@ -87,7 +87,7 @@ export const mesaDeFrecuenciaYPotencia: Mesa<Configuracion, Estado, Accion, Suce
         explicacion: ([pocos, muchos]) =>
           `Los 4 van a ${ghz(pocos)} GHz y terminan ${trabajo(pocos)} miles de millones de instrucciones por segundo. Los 16 tienen que bajar a ${ghz(muchos)} GHz y se quedan en ${trabajo(muchos)}. A esas frecuencias la tensión ya está en su mínimo, así que ir más despacio ahorra poco, y cada núcleo sigue pagando lo que se le escapa.`,
       },
-      fotogramas: [0, 1, 8],
+      fotogramas: [0, 1],
     },
   ],
 };

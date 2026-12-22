@@ -702,12 +702,12 @@ const memoriaVirtual = planificar({
     '03-especificacion-2025-kdoc-memory-model',
     '03-especificacion-2025-kdoc-mm_process_addrs',
     '03-guia_curso-2009-duarte-anatomy',
-  ],
-  lecturas: [
+    '03-especificacion-2025-man-man5_proc_pid_maps',
+    '03-especificacion-2025-man-man2_mmap',
     '03-ref-1962-kilburn-atlas-one-level-storage',
-    '03-ref-1970-denning-virtual-memory',
-    '03-libro-2023-ostep-12-vm-dialogue',
+    'intel-2026-sdm-vol3a',
   ],
+  lecturas: ['03-ref-1970-denning-virtual-memory', '03-libro-2023-ostep-12-vm-dialogue'],
 });
 
 const traducirDirecciones = planificar({
@@ -795,7 +795,7 @@ const traducirDirecciones = planificar({
   hiperaristas: ['he-os-virtual-memory-and-isolation'],
   laboratorios: ['lab03'],
   laminas: ['lam-arbol-de-tablas-de-paginas', 'lam-entrada-de-tabla-de-paginas'],
-  instrumentos: ['ins-traductor-de-direcciones'],
+  instrumentos: ['ins-arbol-de-tablas'],
   rayosx: ['rx-escribir-en-solo-lectura'],
   terminos: ['tabla-de-paginas', 'entrada-de-tabla-de-paginas', 'recorrido-de-tablas'],
   fuentes: [
@@ -808,15 +808,18 @@ const traducirDirecciones = planificar({
     '03-guia_curso-2024-mit-61810-l-vm',
     '03-especificacion-2019-arm-mmu-guide-2020',
     '03-especificacion-2025-linux-page-tables',
+    '03-especificacion-2025-kdoc-x86_64_mm_memory_map',
     '03-especificacion-2025-kdoc-x86_64_5level_paging',
     '03-especificacion-2017-intel-5level-wp',
     '03-guia_curso-2005-lwn-4level',
     '03-guia_curso-2017-lwn-5level',
+  ],
+  lecturas: [
     '03-guia_curso-2023-ostep-hw-vm-paging',
     '03-guia_curso-2023-ostep-hw-vm-smalltables',
     '03-libro-2004-gorman-understand',
+    '03-ref-2005-bovet-cesati-understanding-linux-kernel',
   ],
-  lecturas: ['03-ref-2005-bovet-cesati-understanding-linux-kernel'],
 });
 
 const tlb = planificar({
@@ -1119,6 +1122,12 @@ const archivosEnMemoria = planificar({
     '03-especificacion-2025-man-man2_mremap',
     '03-especificacion-2025-kdoc-mm_page_cache',
     '03-especificacion-2025-freebsd-arch-vm',
+    '03-paper-1974-ritchie-unix-1974',
+    '03-libro-2023-ostep-39-file-intro',
+    '03-especificacion-2025-kdoc-mm-api',
+    '03-especificacion-2025-kdoc-admin_sysctl_vm',
+    '03-especificacion-2025-man-man5_proc_pid_smaps',
+    '16_gui_2024_cmu_15445_03_database_storage_notes',
   ],
 });
 
@@ -1208,8 +1217,6 @@ const reemplazoDePaginas = planificar({
   hiperaristas: ['he-causal-evolutionary-spine-1936-2026', 'he-full-stack-memory-and-ownership'],
   laboratorios: ['lab03'],
   laminas: ['lam-memoria-como-cache-de-paginas'],
-  instrumentos: ['ins-politicas-de-reemplazo'],
-  rayosx: ['rx-un-proceso-que-no-cabe'],
   terminos: ['conjunto-de-trabajo', 'hiperpaginacion', 'espacio-de-intercambio'],
   fuentes: [
     '03-libro-2023-ostep-21-vm-beyondphys',
@@ -3007,6 +3014,11 @@ const tipoEfectivoYAliasing = planificar({
         'Comparar la regla de C++ ([basic.lval]) con la de C y decir en qué se diferencian para las clases y las uniones.',
     },
     {
+      id: 'cuando-falla-el-compilador',
+      compromiso:
+        'Seguir los accesos de un programa correcto que Clang 21 compila mal, porque invierte dos escrituras de tipos distintos en memoria de `malloc`, y saber distinguirlo de un programa que se salta la regla.',
+    },
+    {
       id: 'tres-reglas-distintas',
       compromiso:
         'Separar el tipo efectivo, el aliasing estricto y la procedencia de los punteros como tres reglas distintas que a menudo se confunden en una.',
@@ -3033,7 +3045,7 @@ const tipoEfectivoYAliasing = planificar({
   ],
   hiperaristas: ['he-provenance-aliasing-and-memory-safety'],
   laminas: ['lam-quien-puede-leer-este-objeto'],
-  instrumentos: ['ins-el-compilador-supone'],
+  instrumentos: ['ins-el-compilador-supone', 'ins-tipo-efectivo'],
   rayosx: ['rx-el-compilador-supone-que-no'],
   terminos: ['tipo-efectivo', 'aliasing-estricto'],
   fuentes: [
@@ -3047,12 +3059,9 @@ const tipoEfectivoYAliasing = planificar({
     '04-paper-2013-wang-stack-2013',
     '04-paper-2020-jung-stacked-borrows-2020',
     '04-especificacion-2003-wg14-c99-rationale',
-  ],
-  lecturas: [
     '04-paper-2016-memarian-pldi-2016',
-    '04-paper-2018-lee-llvm-mem-2018',
-    '04-especificacion-2023-c23-n3096',
   ],
+  lecturas: ['04-paper-2018-lee-llvm-mem-2018', '04-especificacion-2023-c23-n3096'],
 });
 
 const procedenciaDePunteros = planificar({

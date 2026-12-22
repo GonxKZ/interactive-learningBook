@@ -1,0 +1,14 @@
+{
+  "id": "leer-un-programa/tamanos",
+  "titulo": "Lo que mide sizeof en el programa de las partículas",
+  "archivos": ["tamanos.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 tamanos.c -o tamanos && ./tamanos",
+      "espera": { "clase": "exito", "salida": { "contiene": "toda la caja:      32 bytes" } }
+    }
+  ],
+  "determinista": true
+}

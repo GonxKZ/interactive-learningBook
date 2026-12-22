@@ -312,14 +312,24 @@
   .ed-hoja > .ed-pliegue::before {
     background: var(--papel-de-solapa);
   }
-  /* Por fuera, el papel lleva impresa la trama de su volumen. */
+  /*
+   * Por fuera, el papel lleva impresa la trama de su volumen. Va como fondo y no como máscara: en un pliegue
+   * que sigue en la página siguiente, la máscara se pierde y queda un paño liso.
+   */
   .ed-trama {
     position: absolute;
     inset: 0;
-    background: var(--acento);
-    mask-image: var(--trama);
-    mask-size: var(--trama-paso) var(--trama-paso);
+    background: var(--trama) 0 0 / var(--trama-paso) var(--trama-paso);
     opacity: 0.1;
+  }
+  /* Está dibujada en negro. */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-tema='claro']) .ed-trama {
+      filter: invert(1);
+    }
+  }
+  :root[data-tema='oscuro'] .ed-trama {
+    filter: invert(1);
   }
   /*
    * La luz viene de arriba. Al plegarse, el papel se oscurece poco a poco hacia el fondo de cada doblez: una

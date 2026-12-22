@@ -255,6 +255,40 @@ test('un listado más alto que la página sigue en la siguiente, y nada del cód
   expect({ fuera, conBarra }).toEqual({ fuera: 0, conBarra: 0 });
 });
 
+test('el papel que sigue en la página siguiente lleva su trama hasta el borde', async ({ page }) => {
+  await abrir(page, 1440);
+  const hojas = await page.evaluate(() => {
+    document.documentElement.dataset['volumen'] = '2';
+    const muestra = document.querySelector<HTMLElement>('.muestra-editorial');
+    const codigo = muestra?.querySelector('.ed-solucion pre > code');
+    if (muestra === null || codigo === null || codigo === undefined) throw new Error('No está la muestra');
+    codigo.textContent = Array.from({ length: 60 }, (_, i) => `linea(${i});`).join('\n');
+    muestra.style.cssText =
+      'position: absolute; inset: 0 auto auto 0; max-width: none; width: 1380px; height: 600px; columns: 3 420px; column-gap: 60px; column-fill: auto;';
+    const papel = codigo.closest('.ed-tramo')?.querySelector('.ed-hoja');
+    return [...(papel?.getClientRects() ?? [])].map(({ x, y, width, height }) => ({ x, y, width, height }));
+  });
+  expect(hojas.length, 'el papel va en más de una página').toBeGreaterThan(1);
+  for (const clip of hojas.filter(({ x, height }) => x + 300 < 1440 && height > 40)) {
+    const foto = (await page.screenshot({ clip })).toString('base64');
+    /** Franjas de 16 px, dos pasos de la trama, en las que todos los píxeles son iguales. */
+    const lisas = await page.evaluate(async (png) => {
+      const imagen = new Image();
+      imagen.src = `data:image/png;base64,${png}`;
+      await imagen.decode();
+      const lienzo = new OffscreenCanvas(imagen.width, imagen.height);
+      const pincel = lienzo.getContext('2d');
+      if (pincel === null) throw new Error('Sin lienzo');
+      pincel.drawImage(imagen, 0, 0);
+      return Array.from({ length: Math.floor(imagen.height / 16) }, (_, i) => i * 16).filter((y) => {
+        const { data } = pincel.getImageData(100, y, 60, 16);
+        return data.every((valor, i) => Math.abs(valor - (data[i % 4] ?? 0)) < 2);
+      });
+    }, foto);
+    expect(lisas, `en la página que empieza en ${String(clip.x)}`).toEqual([]);
+  }
+});
+
 test('sin fallos de accesibilidad, cerrado y abierto, en los dos temas', async ({ page }) => {
   for (const tema of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: tema });

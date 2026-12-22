@@ -58,6 +58,11 @@ describe('los tramos que tapa cada hoja', () => {
     expect(tramosDe('<pre><code>a\nb\nc</code></pre>')[0]?.lineas).toBe(4);
   });
 
+  it('una lista ocupa al menos una línea por punto, y una tabla, una por fila', () => {
+    expect(tramosDe('<ol><li>a</li><li>b</li><li>c</li></ol>')[0]?.lineas).toBe(3);
+    expect(tramosDe('<table><tr><td>a</td><td>b</td></tr><tr><td>c</td></tr></table>')[0]?.lineas).toBe(2);
+  });
+
   it('sin nada que tapar no hay hojas', () => {
     expect(tramosDe('  \n')).toEqual([]);
   });

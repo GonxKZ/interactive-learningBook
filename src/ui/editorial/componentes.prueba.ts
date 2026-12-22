@@ -7,6 +7,7 @@ import { abrirBanco } from '../../../pruebas/editorial/banco.ts';
 import type { Banco, Dibujo } from '../../../pruebas/editorial/banco.ts';
 import { evidenciaDePrueba } from '../../../pruebas/editorial/evidencia.ts';
 import { crearLibroDePrueba, libroDePrueba } from '../../../pruebas/editorial/libro.ts';
+import { evidenciaDelRepositorio } from '../../../pruebas/editorial/mito.ts';
 import type { FilaExplicada, TablaExplicada } from '#dominio/explicaciones/tabla.ts';
 import type { DatosDeEditorial } from './alcance.ts';
 

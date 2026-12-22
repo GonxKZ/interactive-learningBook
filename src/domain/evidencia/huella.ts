@@ -13,6 +13,7 @@ import type {
   HuellasDeFuentes,
   LimitesDePaso,
   ManifiestoDeEjemplo,
+  ManifiestoDeRayosX,
 } from './evidencia.ts';
 
 /** JSON sin espacios y con las claves ordenadas: el mismo dato da siempre el mismo texto. */
@@ -75,6 +76,16 @@ export function queSeObserva(manifiesto: ManifiestoDeEjemplo): LoQueSeObserva | 
   const { comentarios: _, ...ejecucion } = manifiesto.ejecucion;
   return { id: manifiesto.id, archivos: manifiesto.archivos, ejecucion };
 }
+
+/** Lo que decide qué capas salen: todo menos los textos del autor, sus notas y las capas que explica él. */
+export const queSeRadiografia = ({
+  id,
+  archivo,
+  region,
+  capas,
+}: ManifiestoDeRayosX): Pick<ManifiestoDeRayosX, 'id' | 'archivo' | 'capas'> & {
+  readonly region: string | undefined;
+} => ({ id, archivo, region, capas });
 
 /** Lo que decide qué se mide: el paso que mide y los que lo preparan. `null` si el ejemplo no mide. */
 export function queSeMide(manifiesto: ManifiestoDeEjemplo): LoQueSeMide | null {

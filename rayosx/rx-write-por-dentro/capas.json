@@ -1,0 +1,44 @@
+{"id":"rx-write-por-dentro","huella":"ec952c873b5ba3bb71bde0d2963985830869659a42a2d7514d48cdc8a2f63efb","huellas":{"manifiesto":"24afa600565ade13d3ca5852567b794c337dc77db09dec3568b7064ab38252c0","archivos":[{"nombre":"saluda.c","huella":"5c45507ba89a80febb69834622e4e4d45760966823e85718d4ca633e0c6ebe36"}]},"generado":"2026-12-22T06:18:47.433Z","herramientas":{"clang":"Ubuntu clang version 21.1.8 (6ubuntu1)","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic"},"capas":[
+{"id":"x86-64","profundidad":"ensamblador","variante":"x86-64 · Clang 21.1 · -O2 -fno-optimize-sibling-calls","gramatica":"asm","procedencia":{"clase":"generada","orden":"clang -std=c23 -O2 -fno-optimize-sibling-calls -fno-verbose-asm -S -o - saluda.c"},"lineas":[
+{"texto":"saluda:","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":18}]},
+{"texto":"\tpushq\t%rax","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":18}]},
+{"texto":"\tleaq\t.L.str(%rip), %rsi","origenes":[{"linea":4,"columna":12,"lineaFinal":4,"columnaFinal":33}]},
+{"texto":"\tmovl\t$5, %edx","origenes":[{"linea":4,"columna":12,"lineaFinal":4,"columnaFinal":33}]},
+{"texto":"\tmovl\t$1, %edi","origenes":[{"linea":4,"columna":12,"lineaFinal":4,"columnaFinal":33}]},
+{"texto":"\tcallq\twrite@PLT","origenes":[{"linea":4,"columna":12,"lineaFinal":4,"columnaFinal":33}]},
+{"texto":"\tpopq\t%rcx","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":33}]},
+{"texto":"\tretq","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":33}]},
+{"texto":".L.str:","origenes":[]},
+{"texto":"\t.asciz\t\"hola\\n\"","origenes":[]}
+]},
+{"id":"aarch64","profundidad":"ensamblador","variante":"aarch64 · Clang 21.1 · -O2 -fno-optimize-sibling-calls","gramatica":"asm","procedencia":{"clase":"generada","orden":"clang --target=aarch64-linux-gnu -std=c23 -O2 -fno-optimize-sibling-calls -fno-verbose-asm -S -o - saluda.c"},"lineas":[
+{"texto":"saluda:","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":18}]},
+{"texto":"\tstp\tx29, x30, [sp, #-16]!","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":18}]},
+{"texto":"\tmov\tx29, sp","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":18}]},
+{"texto":"\tadrp\tx1, .L.str","origenes":[{"linea":4,"columna":12,"lineaFinal":4,"columnaFinal":33}]},
+{"texto":"\tadd\tx1, x1, :lo12:.L.str","origenes":[{"linea":4,"columna":12,"lineaFinal":4,"columnaFinal":33}]},
+{"texto":"\tmov\tw0, #1","origenes":[{"linea":4,"columna":12,"lineaFinal":4,"columnaFinal":33}]},
+{"texto":"\tmov\tw2, #5","origenes":[{"linea":4,"columna":12,"lineaFinal":4,"columnaFinal":33}]},
+{"texto":"\tbl\twrite","origenes":[{"linea":4,"columna":12,"lineaFinal":4,"columnaFinal":33}]},
+{"texto":"\tldp\tx29, x30, [sp], #16","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":33}]},
+{"texto":"\tret","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":33}]},
+{"texto":".L.str:","origenes":[]},
+{"texto":"\t.asciz\t\"hola\\n\"","origenes":[]}
+]},
+{"id":"riscv64","profundidad":"ensamblador","variante":"riscv64 · Clang 21.1 · -O2 -fno-optimize-sibling-calls","gramatica":"riscv","procedencia":{"clase":"generada","orden":"clang --target=riscv64-linux-gnu -std=c23 -O2 -fno-optimize-sibling-calls -fno-verbose-asm -S -o - saluda.c"},"lineas":[
+{"texto":"saluda:","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":18}]},
+{"texto":"\taddi\tsp, sp, -16","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":18}]},
+{"texto":"\tsd\tra, 8(sp)","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":18}]},
+{"texto":".Lpcrel_hi0:","origenes":[]},
+{"texto":"\tauipc\ta1, %pcrel_hi(.L.str)","origenes":[{"linea":4,"columna":12,"lineaFinal":4,"columnaFinal":33}]},
+{"texto":"\tli\ta0, 1","origenes":[{"linea":4,"columna":12,"lineaFinal":4,"columnaFinal":33}]},
+{"texto":"\taddi\ta1, a1, %pcrel_lo(.Lpcrel_hi0)","origenes":[{"linea":4,"columna":12,"lineaFinal":4,"columnaFinal":33}]},
+{"texto":"\tli\ta2, 5","origenes":[{"linea":4,"columna":12,"lineaFinal":4,"columnaFinal":33}]},
+{"texto":"\tcall\twrite","origenes":[{"linea":4,"columna":12,"lineaFinal":4,"columnaFinal":33}]},
+{"texto":"\tld\tra, 8(sp)","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":33}]},
+{"texto":"\taddi\tsp, sp, 16","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":33}]},
+{"texto":"\tret","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":33}]},
+{"texto":".L.str:","origenes":[]},
+{"texto":"\t.asciz\t\"hola\\n\"","origenes":[]}
+]}
+]}

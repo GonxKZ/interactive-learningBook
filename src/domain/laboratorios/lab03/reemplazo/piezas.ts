@@ -6,7 +6,8 @@
 import type { Cifra } from '#dominio/anatomia/anatomia.ts';
 import type { Cita, IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor.ts';
-import { conComa, duracion, enCifras, enumerar, unaOVarias } from '../comun/numeros.ts';
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
+import { conUnDecimal, duracion, enumerar, unaOVarias } from '../comun/numeros.ts';
 import { claveDePagina, esReloj, tieneCopia } from './atender.ts';
 import { esperaAReanudarse, futuro, quienPide } from './planificador.ts';
 import type { Atendida, EstadoDeReemplazo, Marco, Pagina, Politica, Proceso } from './tipos.ts';
@@ -143,8 +144,8 @@ function marcoDeMemoria(estado: EstadoDeReemplazo, indice: number): PiezaViva | 
   const cifras: Cifra[] = [
     cifra('Bit de uso', bit(marco.uso)),
     cifra('Bit de modificada', bit(marco.sucia)),
-    cifra('Llegó en la petición', enCifras(marco.cargadaEn)),
-    cifra('Se usó por última vez en la petición', enCifras(marco.usadaEn)),
+    cifra('Llegó en la petición', numeroEscrito(marco.cargadaEn)),
+    cifra('Se usó por última vez en la petición', numeroEscrito(marco.usadaEn)),
     ...(estado.configuracion.politica === 'optima' ? [cuandoVuelve(estado, marco)] : []),
   ];
   return pieza(
@@ -152,7 +153,7 @@ function marcoDeMemoria(estado: EstadoDeReemplazo, indice: number): PiezaViva | 
     'memoria',
     `Marco ${indice}`,
     `Página ${marco.pagina}${variosProcesos(estado) ? ` de ${marco.proceso}` : ''}`,
-    `Guarda ${pagina}, que llegó en la petición ${enCifras(marco.cargadaEn)} y se usó por última vez en la ${enCifras(marco.usadaEn)}. ${estadoDeLaPagina}`,
+    `Guarda ${pagina}, que llegó en la petición ${numeroEscrito(marco.cargadaEn)} y se usó por última vez en la ${numeroEscrito(marco.usadaEn)}. ${estadoDeLaPagina}`,
     { cifras, relaciones, partes: [idDeUso(indice), idDeModificada(indice)] },
   );
 }
@@ -335,11 +336,11 @@ function loQueHayDespuesDePerder(marco: number | null, pendientes: number, hayCo
 }
 
 function estadoDeProceso(estado: EstadoDeReemplazo, indice: number, proceso: Proceso, total: number): string {
-  const cuenta = `${enCifras(proceso.hechas)} de ${unaOVarias(total, 'petición', 'peticiones')}`;
+  const cuenta = `${numeroEscrito(proceso.hechas)} de ${unaOVarias(total, 'petición', 'peticiones')}`;
   if (estado.enCurso?.peticion.proceso === proceso.nombre) return `Espera su página, ${cuenta}`;
   if (total === 0) return 'No tiene nada que pedir';
   if (proceso.hechas >= total)
-    return total === 1 ? 'Ha terminado su petición' : `Ha terminado sus ${enCifras(total)} peticiones`;
+    return total === 1 ? 'Ha terminado su petición' : `Ha terminado sus ${numeroEscrito(total)} peticiones`;
   if (proceso.suspendido) return `Suspendido, ${cuenta}`;
   return estado.enCurso === null && quienPide(estado)?.indice === indice
     ? `Le toca, ${cuenta}`
@@ -447,7 +448,7 @@ function conjuntoDeTrabajo(estado: EstadoDeReemplazo, nombre: string): PiezaViva
     `Las páginas distintas que ${nombre} ha pedido en ${susUltimas(estado.ventana)}. Denning lo definió en 1968 como lo mínimo que un proceso necesita en memoria para avanzar sin fallos innecesarios.`,
     {
       cita: { recurso: DENNING, lugar: 'pp. 324 y 326' },
-      cifras: [cifra('Tamaño', enCifras(paginas.length))],
+      cifras: [cifra('Tamaño', numeroEscrito(paginas.length))],
     },
   );
 }
@@ -484,7 +485,7 @@ function peticion(estado: EstadoDeReemplazo): PiezaViva | null {
 }
 
 function cuantoSeEspera(parte: number): string {
-  const porciento = conComa(100 * parte, 1);
+  const porciento = conUnDecimal(100 * parte);
   return porciento === '100,0'
     ? 'Hasta ahora, casi todo el tiempo se ha ido en esperar al disco.'
     : `Hasta ahora, el ${porciento} % del tiempo se ha ido en esperar al disco.`;
@@ -495,22 +496,22 @@ function cuentas(estado: EstadoDeReemplazo): PiezaViva {
   const atendidasYa = atendidas.length;
   const enDisco = hechas.ns - hechas.nsUtiles;
   const cifras: Cifra[] = [
-    cifra('Peticiones atendidas', enCifras(atendidasYa)),
-    cifra('Aciertos', enCifras(hechas.aciertos)),
-    cifra('Fallos de página', enCifras(hechas.fallos)),
-    cifra('Lecturas del disco', enCifras(hechas.lecturasDeDisco)),
+    cifra('Peticiones atendidas', numeroEscrito(atendidasYa)),
+    cifra('Aciertos', numeroEscrito(hechas.aciertos)),
+    cifra('Fallos de página', numeroEscrito(hechas.fallos)),
+    cifra('Lecturas del disco', numeroEscrito(hechas.lecturasDeDisco)),
     ...(configuracion.primeraVez === 'ceros'
-      ? [cifra('Páginas llenadas de ceros', enCifras(hechas.paginasACero))]
+      ? [cifra('Páginas llenadas de ceros', numeroEscrito(hechas.paginasACero))]
       : []),
-    cifra('Escrituras en el disco', enCifras(hechas.escriturasEnDisco)),
+    cifra('Escrituras en el disco', numeroEscrito(hechas.escriturasEnDisco)),
     ...(configuracion.escribirSucias
       ? []
-      : [cifra('Escrituras perdidas', enCifras(hechas.escriturasPerdidas))]),
+      : [cifra('Escrituras perdidas', numeroEscrito(hechas.escriturasPerdidas))]),
     cifra('Tiempo total', duracion(hechas.ns)),
     cifra('Tiempo esperando al disco', duracion(enDisco)),
     ...(atendidasYa === 0
       ? []
-      : [cifra('Marcos ocupados de media', conComa(hechas.ocupacion / atendidasYa, 1))]),
+      : [cifra('Marcos ocupados de media', conUnDecimal(hechas.ocupacion / atendidasYa))]),
   ];
   const parteDelDisco = enDisco === 0 ? '' : ` ${cuantoSeEspera(enDisco / hechas.ns)}`;
   return pieza(

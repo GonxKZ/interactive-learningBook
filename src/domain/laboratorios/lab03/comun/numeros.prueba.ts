@@ -1,25 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { conComa, duracion, enCifras, enumerar, unaOVarias } from './numeros.ts';
+import { conUnDecimal, duracion, enumerar, unaOVarias } from './numeros.ts';
 
-describe('enCifras', () => {
-  it('deja juntas las cuatro cifras y, desde cinco, separa los millares con un espacio fino', () => {
-    expect(enCifras(0)).toBe('0');
-    expect(enCifras(999)).toBe('999');
-    expect(enCifras(1024)).toBe('1024');
-    expect(enCifras(25_600)).toBe('25\u202F600');
-    expect(enCifras(1_234_567)).toBe('1\u202F234\u202F567');
-    expect(enCifras(-1500)).toBe('-1500');
-    expect(enCifras(-15_000)).toBe('-15\u202F000');
-  });
-});
-
-describe('conComa', () => {
-  it('escribe los decimales con coma y redondea a las cifras pedidas', () => {
-    expect(conComa(10.1, 1)).toBe('10,1');
-    expect(conComa(1, 1)).toBe('1,0');
-    expect(conComa(1234.5, 1)).toBe('1234,5');
-    expect(conComa(0.256, 2)).toBe('0,26');
-    expect(conComa(7, 0)).toBe('7');
+describe('conUnDecimal', () => {
+  it('escribe siempre un decimal, aunque sea cero', () => {
+    expect(conUnDecimal(10.1)).toBe('10,1');
+    expect(conUnDecimal(1)).toBe('1,0');
+    expect(conUnDecimal(33.333)).toBe('33,3');
+    expect(conUnDecimal(1234.56)).toBe('1234,6');
   });
 });
 

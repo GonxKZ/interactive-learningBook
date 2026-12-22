@@ -448,7 +448,7 @@ export const mesaDeLasManeras: Mesa<Configuracion, Estado, Accion, Suceso> = {
       horizonte: 3,
       fotogramas: [0, 2, 3],
       prediccion: {
-        pregunta: 'Al final, ¿cuáles llevarán a `c`?',
+        pregunta: '¿Cuáles llevarán a `c` al final?',
         opciones: QUIENES,
         segun: 'esta-historia',
         correcta: ([{ estado }]) => cualDeEllas(estado),

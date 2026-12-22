@@ -6,13 +6,14 @@ import { z } from 'zod';
 const leer = (archivo: string): unknown =>
   JSON.parse(readFileSync(new URL(`resultados/${archivo}`, import.meta.url), 'utf8'));
 
-describe('todas las maneras de intercalar tres hilos con dos operaciones cada uno', () => {
+describe('todas las maneras de intercalar unos hilos', () => {
   const { recorridos } = z
     .object({
       recorridos: z.array(
         z.object({
           estructura: z.string(),
           recuperacion: z.string(),
+          programa: z.string(),
           estados: z.number(),
           enteros: z.boolean(),
           fallos: z.record(z.string(), z.number()),
@@ -21,15 +22,22 @@ describe('todas las maneras de intercalar tres hilos con dos operaciones cada un
     })
     .parse(leer('exploracion.json'));
 
-  it('están las tres estructuras con las seis maneras, menos el contador en lo publicado', () => {
+  it('están las tres estructuras con las seis maneras, menos el contador en lo publicado, y la cola dos veces', () => {
     const nombres = recorridos.map(({ estructura, recuperacion }) => `${estructura}-${recuperacion}`);
     expect(new Set(nombres).size).toBe(17);
-    expect(nombres).toHaveLength(17);
     expect(nombres).not.toContain('publicado-contador');
+    expect(recorridos).toHaveLength(23);
+    const programas = new Set(recorridos.map(({ estructura, programa }) => `${estructura}: ${programa}`));
+    expect([...programas].sort()).toEqual([
+      'cola: meter(7) sacar() | meter(8) sacar() meter(9)',
+      'cola: sacar() meter(4) | meter(5) sacar() | sacar() sacar()',
+      'pila: sacar() meter(4) | sacar() meter(5) | sacar() sacar()',
+      'publicado: leer() leer() | publicar(2) publicar(3) | leer() publicar(4)',
+    ]);
   });
 
   it.each(recorridos.filter(({ recuperacion }) => recuperacion !== 'inmediata'))(
-    '$estructura con $recuperacion: se han mirado todas y no falla nada',
+    '$estructura con $recuperacion, $programa: se han mirado todas y no falla nada',
     ({ recuperacion, enteros, fallos }) => {
       expect(enteros).toBe(true);
       // Con el contador se leen nodos liberados a sabiendas. Todo lo demás se cumple igual.
@@ -40,7 +48,7 @@ describe('todas las maneras de intercalar tres hilos con dos operaciones cada un
   );
 
   it.each(recorridos.filter(({ recuperacion }) => recuperacion === 'inmediata'))(
-    '$estructura liberando en el acto: hay quien lee memoria liberada',
+    '$estructura liberando en el acto, $programa: hay quien lee memoria liberada',
     ({ fallos }) => {
       expect(fallos['nadie sigue un puntero a memoria liberada']).toBeGreaterThan(0);
     },

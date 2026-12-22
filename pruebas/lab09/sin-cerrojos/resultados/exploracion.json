@@ -4,6 +4,7 @@
     {
       "estructura": "pila",
       "recuperacion": "nunca",
+      "programa": "sacar() meter(4) | sacar() meter(5) | sacar() sacar()",
       "estados": 3248,
       "finales": 7,
       "enteros": true,
@@ -12,16 +13,18 @@
     {
       "estructura": "pila",
       "recuperacion": "contador",
-      "estados": 6657,
-      "finales": 106,
+      "programa": "sacar() meter(4) | sacar() meter(5) | sacar() sacar()",
+      "estados": 4655,
+      "finales": 54,
       "enteros": true,
       "fallos": {
-        "no se libera un nodo que alguien puede estar mirando": 1425
+        "no se libera un nodo que alguien puede estar mirando": 1131
       }
     },
     {
       "estructura": "pila",
       "recuperacion": "peligro",
+      "programa": "sacar() meter(4) | sacar() meter(5) | sacar() sacar()",
       "estados": 59073,
       "finales": 228,
       "enteros": true,
@@ -30,6 +33,7 @@
     {
       "estructura": "pila",
       "recuperacion": "epocas",
+      "programa": "sacar() meter(4) | sacar() meter(5) | sacar() sacar()",
       "estados": 155619,
       "finales": 208,
       "enteros": true,
@@ -38,6 +42,7 @@
     {
       "estructura": "pila",
       "recuperacion": "rcu",
+      "programa": "sacar() meter(4) | sacar() meter(5) | sacar() sacar()",
       "estados": 61262,
       "finales": 208,
       "enteros": true,
@@ -46,6 +51,7 @@
     {
       "estructura": "pila",
       "recuperacion": "inmediata",
+      "programa": "sacar() meter(4) | sacar() meter(5) | sacar() sacar()",
       "estados": 4775,
       "finales": 510,
       "enteros": true,
@@ -53,12 +59,14 @@
         "no se libera un nodo que alguien puede estar mirando": 1593,
         "nadie sigue un puntero a memoria liberada": 436,
         "ningún nodo en uso se queda sin nadie que llegue a él": 14,
+        "lo que hay guardado es lo que dejaría alguna fila": 76,
         "lo que han devuelto las operaciones se explica haciéndolas de una en una": 2
       }
     },
     {
       "estructura": "cola",
       "recuperacion": "nunca",
+      "programa": "sacar() meter(4) | meter(5) sacar() | sacar() sacar()",
       "estados": 85617,
       "finales": 4,
       "enteros": true,
@@ -66,7 +74,17 @@
     },
     {
       "estructura": "cola",
+      "recuperacion": "nunca",
+      "programa": "meter(7) sacar() | meter(8) sacar() meter(9)",
+      "estados": 1663,
+      "finales": 3,
+      "enteros": true,
+      "fallos": {}
+    },
+    {
+      "estructura": "cola",
       "recuperacion": "contador",
+      "programa": "sacar() meter(4) | meter(5) sacar() | sacar() sacar()",
       "estados": 112243,
       "finales": 23,
       "enteros": true,
@@ -76,15 +94,37 @@
     },
     {
       "estructura": "cola",
+      "recuperacion": "contador",
+      "programa": "meter(7) sacar() | meter(8) sacar() meter(9)",
+      "estados": 1764,
+      "finales": 5,
+      "enteros": true,
+      "fallos": {
+        "no se libera un nodo que alguien puede estar mirando": 79
+      }
+    },
+    {
+      "estructura": "cola",
       "recuperacion": "peligro",
-      "estados": 718360,
+      "programa": "sacar() meter(4) | meter(5) sacar() | sacar() sacar()",
+      "estados": 768679,
       "finales": 46,
       "enteros": true,
       "fallos": {}
     },
     {
       "estructura": "cola",
+      "recuperacion": "peligro",
+      "programa": "meter(7) sacar() | meter(8) sacar() meter(9)",
+      "estados": 5100,
+      "finales": 10,
+      "enteros": true,
+      "fallos": {}
+    },
+    {
+      "estructura": "cola",
       "recuperacion": "epocas",
+      "programa": "sacar() meter(4) | meter(5) sacar() | sacar() sacar()",
       "estados": 1908844,
       "finales": 37,
       "enteros": true,
@@ -92,7 +132,17 @@
     },
     {
       "estructura": "cola",
+      "recuperacion": "epocas",
+      "programa": "meter(7) sacar() | meter(8) sacar() meter(9)",
+      "estados": 9653,
+      "finales": 10,
+      "enteros": true,
+      "fallos": {}
+    },
+    {
+      "estructura": "cola",
       "recuperacion": "rcu",
+      "programa": "sacar() meter(4) | meter(5) sacar() | sacar() sacar()",
       "estados": 654972,
       "finales": 37,
       "enteros": true,
@@ -100,7 +150,17 @@
     },
     {
       "estructura": "cola",
+      "recuperacion": "rcu",
+      "programa": "meter(7) sacar() | meter(8) sacar() meter(9)",
+      "estados": 4612,
+      "finales": 10,
+      "enteros": true,
+      "fallos": {}
+    },
+    {
+      "estructura": "cola",
       "recuperacion": "inmediata",
+      "programa": "sacar() meter(4) | meter(5) sacar() | sacar() sacar()",
       "estados": 116362,
       "finales": 5276,
       "enteros": true,
@@ -108,12 +168,29 @@
         "no se libera un nodo que alguien puede estar mirando": 28726,
         "nadie sigue un puntero a memoria liberada": 5248,
         "lo que han devuelto las operaciones se explica haciéndolas de una en una": 32,
+        "lo que hay guardado es lo que dejaría alguna fila": 38,
         "ningún nodo en uso se queda sin nadie que llegue a él": 28
+      }
+    },
+    {
+      "estructura": "cola",
+      "recuperacion": "inmediata",
+      "programa": "meter(7) sacar() | meter(8) sacar() meter(9)",
+      "estados": 1829,
+      "finales": 23,
+      "enteros": true,
+      "fallos": {
+        "no se libera un nodo que alguien puede estar mirando": 95,
+        "nadie sigue un puntero a memoria liberada": 15,
+        "lo que hay guardado es lo que dejaría alguna fila": 26,
+        "ningún nodo en uso se queda sin nadie que llegue a él": 20,
+        "lo que han devuelto las operaciones se explica haciéndolas de una en una": 6
       }
     },
     {
       "estructura": "publicado",
       "recuperacion": "nunca",
+      "programa": "leer() leer() | publicar(2) publicar(3) | leer() publicar(4)",
       "estados": 1433,
       "finales": 4,
       "enteros": true,
@@ -122,6 +199,7 @@
     {
       "estructura": "publicado",
       "recuperacion": "peligro",
+      "programa": "leer() leer() | publicar(2) publicar(3) | leer() publicar(4)",
       "estados": 33706,
       "finales": 18,
       "enteros": true,
@@ -130,6 +208,7 @@
     {
       "estructura": "publicado",
       "recuperacion": "epocas",
+      "programa": "leer() leer() | publicar(2) publicar(3) | leer() publicar(4)",
       "estados": 30483,
       "finales": 12,
       "enteros": true,
@@ -138,6 +217,7 @@
     {
       "estructura": "publicado",
       "recuperacion": "rcu",
+      "programa": "leer() leer() | publicar(2) publicar(3) | leer() publicar(4)",
       "estados": 12182,
       "finales": 12,
       "enteros": true,
@@ -146,12 +226,14 @@
     {
       "estructura": "publicado",
       "recuperacion": "inmediata",
+      "programa": "leer() leer() | publicar(2) publicar(3) | leer() publicar(4)",
       "estados": 2113,
       "finales": 354,
       "enteros": true,
       "fallos": {
         "no se libera un nodo que alguien puede estar mirando": 802,
         "nadie sigue un puntero a memoria liberada": 344,
+        "lo que hay guardado es lo que dejaría alguna fila": 255,
         "lo que han devuelto las operaciones se explica haciéndolas de una en una": 85
       }
     }

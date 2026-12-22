@@ -1,19 +1,30 @@
 /**
- * Recorre todas las maneras de intercalar tres hilos con dos operaciones cada uno, con cada estructura y cada
- * manera de recuperar la memoria, y comprueba en cada estado lo que la mesa promete:
+ * Recorre todas las maneras de intercalar unos hilos, con cada estructura y cada manera de recuperar la memoria, y
+ * comprueba en cada estado lo que la mesa promete y que lo guardado es lo que tenía que quedar:
  *
  *   node pruebas/lab09/sin-cerrojos/explorar.ts [--limite 20000000] [--solo cola-peligro]
  *
  * Con las que esperan, y con el contador, no puede fallar nada. Liberando en el acto tiene que haber de todo:
  * hilos que leen memoria liberada, nodos que se pierden y resultados que no se explican.
  *
+ * Con la cola son dos programas. En el primero nadie vuelve a pedir un nodo mientras otro lo tiene como final a medio
+ * meter, y sin eso no se nota si `meter` deja de comprobarlo. En el segundo, sí.
+ *
  * Deja el resumen en `resultados/exploracion.json`, que las pruebas comparan con lo que se espera. Se guarda
- * después de cada combinación. Con `--solo` se rehace una y se conservan las demás.
+ * después de cada recorrido. Con `--solo` se rehace una combinación y se conservan las demás.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { z } from 'zod';
-import { avanzar, nodoEn, operacionDe, recoger } from '#dominio/laboratorios/lab09/sin-cerrojos/maquina.ts';
+import { llamada } from '#dominio/laboratorios/lab09/sin-cerrojos/codigo.ts';
+import {
+  avanzar,
+  contenido,
+  haHechoSuEfecto,
+  nodoEn,
+  operacionDe,
+  recoger,
+} from '#dominio/laboratorios/lab09/sin-cerrojos/maquina.ts';
 import { motor } from '#dominio/laboratorios/lab09/sin-cerrojos/motor.ts';
 import type {
   Accion,
@@ -39,32 +50,50 @@ const LEER: Operacion = { tipo: 'leer' };
 const meter = (valor: number): Operacion => ({ tipo: 'meter', valor });
 const publicar = (valor: number): Operacion => ({ tipo: 'publicar', valor });
 
-const PROGRAMAS: Readonly<Record<Configuracion['estructura'], Pick<Configuracion, 'hilos' | 'inicial'>>> = {
-  pila: {
-    hilos: [
-      [SACAR, meter(4)],
-      [SACAR, meter(5)],
-      [SACAR, SACAR],
-    ],
-    inicial: [1, 2],
-  },
-  cola: {
-    hilos: [
-      [SACAR, meter(4)],
-      [meter(5), SACAR],
-      [SACAR, SACAR],
-    ],
-    inicial: [1],
-  },
-  publicado: {
-    hilos: [
-      [LEER, LEER],
-      [publicar(2), publicar(3)],
-      [LEER, publicar(4)],
-    ],
-    inicial: [1],
-  },
+type Programa = Pick<Configuracion, 'hilos' | 'inicial'>;
+const PROGRAMAS: Readonly<Record<Configuracion['estructura'], readonly Programa[]>> = {
+  pila: [
+    {
+      hilos: [
+        [SACAR, meter(4)],
+        [SACAR, meter(5)],
+        [SACAR, SACAR],
+      ],
+      inicial: [1, 2],
+    },
+  ],
+  cola: [
+    {
+      hilos: [
+        [SACAR, meter(4)],
+        [meter(5), SACAR],
+        [SACAR, SACAR],
+      ],
+      inicial: [1],
+    },
+    {
+      hilos: [
+        [meter(7), SACAR],
+        [meter(8), SACAR, meter(9)],
+      ],
+      inicial: [],
+    },
+  ],
+  publicado: [
+    {
+      hilos: [
+        [LEER, LEER],
+        [publicar(2), publicar(3)],
+        [LEER, publicar(4)],
+      ],
+      inicial: [1],
+    },
+  ],
 };
+
+/** `sacar() meter(4) | sacar()`: lo que hace cada hilo. */
+const escribirPrograma = ({ hilos }: Programa): string =>
+  hilos.map((suyas) => suyas.map(llamada).join(' ')).join(' | ');
 
 /** 53 bits de un texto, para recordar millones de estados sin guardarlos. */
 function resumir(texto: string): number {
@@ -147,6 +176,22 @@ function despuesDe(antes: Estado, casos: readonly Caso[], accion: Accion, despue
     }));
 }
 
+const GUARDADO = 'lo que hay guardado es lo que dejaría alguna fila';
+
+/** Si en algún caso queda guardado lo que hay, con las operaciones que ya han cambiado la estructura y ninguna más. */
+function seExplicaLoGuardado(estado: Estado, casos: readonly Caso[]): boolean {
+  const hay = contenido(estado).join();
+  return casos.some(
+    ({ valores, efectos }) =>
+      valores.join() === hay &&
+      estado.marcha.every(
+        (hilo, orden) =>
+          operacionDe(estado, orden + 1)?.tipo === 'leer' ||
+          (efectos[orden] !== undefined) === haHechoSuEfecto(hilo),
+      ),
+  );
+}
+
 /**
  * Lo que decide cómo puede seguir la historia, y nada más. Las direcciones se nombran por el orden en que se
  * llega a ellas y las épocas se cuentan desde la actual, así que dos estados que solo se diferencian en eso son
@@ -189,6 +234,8 @@ function claveDe(estado: Estado, casos: readonly Caso[]): number {
 const recorrido = z.object({
   estructura: z.enum(['pila', 'cola', 'publicado']),
   recuperacion: z.enum(['nunca', 'contador', 'peligro', 'epocas', 'rcu', 'inmediata']),
+  /** Lo que hace cada hilo. */
+  programa: z.string(),
   estados: z.number(),
   finales: z.number(),
   /** Si se han mirado todos. */
@@ -225,8 +272,10 @@ function recorrer(configuracion: Configuracion): Recorrido {
     const [estado, casos] = turno;
     estados += 1;
     for (const { nombre, seCumple } of LAS_DEMAS) if (!seCumple(estado)) falla(nombre);
-    if (casos.length === 0 && estado.rotura === null && LINEALIZABLE !== undefined)
-      falla(LINEALIZABLE.nombre);
+    if (estado.rotura === null) {
+      if (casos.length === 0 && LINEALIZABLE !== undefined) falla(LINEALIZABLE.nombre);
+      if (!seExplicaLoGuardado(estado, casos)) falla(GUARDADO);
+    }
     const acciones = alternativas(estado);
     if (acciones.length === 0) {
       finales += 1;
@@ -242,18 +291,23 @@ function recorrer(configuracion: Configuracion): Recorrido {
     }
   }
   const { estructura, recuperacion } = configuracion;
-  return { estructura, recuperacion, estados, finales, enteros: pendientes.length === 0, fallos };
+  const programa = escribirPrograma(configuracion);
+  return { estructura, recuperacion, programa, estados, finales, enteros: pendientes.length === 0, fallos };
 }
 
 const ARCHIVO = new URL('resultados/exploracion.json', import.meta.url);
-const nombreDe = ({ estructura, recuperacion }: Pick<Recorrido, 'estructura' | 'recuperacion'>): string =>
-  `${estructura}-${recuperacion}`;
+type Combinacion = Pick<Recorrido, 'estructura' | 'recuperacion'>;
+const nombreDe = ({ estructura, recuperacion }: Combinacion): string => `${estructura}-${recuperacion}`;
+const claveDeRecorrido = (uno: Combinacion & Pick<Recorrido, 'programa'>): string =>
+  `${nombreDe(uno)}: ${uno.programa}`;
 
 const COMBINACIONES = recorrido.shape.estructura.options.flatMap((estructura) =>
   recorrido.shape.recuperacion.options
     // El objeto publicado se cambia con `exchange`, que no compara nada: un contador no pinta nada ahí.
     .filter((recuperacion) => estructura !== 'publicado' || recuperacion !== 'contador')
-    .map((recuperacion) => ({ estructura, recuperacion })),
+    .flatMap((recuperacion) =>
+      PROGRAMAS[estructura].map((programa) => ({ estructura, recuperacion, ...programa })),
+    ),
 );
 
 /** Guarda un recorrido en su sitio, sin tocar los demás. */
@@ -261,14 +315,16 @@ function guardar(hecho: Recorrido): void {
   const antes = existsSync(ARCHIVO)
     ? z.object({ recorridos: z.array(recorrido) }).parse(JSON.parse(readFileSync(ARCHIVO, 'utf8'))).recorridos
     : [];
-  const porNombre = new Map([...antes, hecho].map((uno) => [nombreDe(uno), uno]));
-  const recorridos = COMBINACIONES.flatMap((una) => porNombre.get(nombreDe(una)) ?? []);
+  const porClave = new Map([...antes, hecho].map((uno) => [claveDeRecorrido(uno), uno]));
+  const recorridos = COMBINACIONES.flatMap(
+    (una) => porClave.get(claveDeRecorrido({ ...una, programa: escribirPrograma(una) })) ?? [],
+  );
   writeFileSync(ARCHIVO, `${JSON.stringify({ limite: LIMITE, recorridos }, null, 2)}\n`);
 }
 
 for (const combinacion of COMBINACIONES) {
   if (values.solo !== '' && values.solo !== nombreDe(combinacion)) continue;
-  const hecho = recorrer({ ...PROGRAMAS[combinacion.estructura], ...combinacion, turnos: [] });
+  const hecho = recorrer({ ...combinacion, turnos: [] });
   process.stdout.write(`${JSON.stringify(hecho)}\n`);
   guardar(hecho);
 }

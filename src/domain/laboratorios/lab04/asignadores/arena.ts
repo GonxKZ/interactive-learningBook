@@ -77,7 +77,7 @@ export const arena: Asignador<EstadoDeArena> = {
   },
   liberar: (estado, id) => {
     const bloque = estado.bloques.find((uno) => uno.id === id && uno.vivo);
-    if (bloque === undefined) return [{ estado, hecho: { tipo: 'no-lo-tiene', id } }];
+    if (bloque === undefined) return [{ estado, hecho: { tipo: 'no-lo-tiene', id, porque: 'no-existe' } }];
     return [
       {
         estado: {

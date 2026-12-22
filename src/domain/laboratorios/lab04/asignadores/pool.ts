@@ -65,7 +65,7 @@ export const pool: Asignador<EstadoDePool> = {
   },
   liberar: (estado, id) => {
     const bloque = estado.bloques.find((uno) => uno.id === id);
-    if (bloque === undefined) return [{ estado, hecho: { tipo: 'no-lo-tiene', id } }];
+    if (bloque === undefined) return [{ estado, hecho: { tipo: 'no-lo-tiene', id, porque: 'no-existe' } }];
     const { casilla } = estado;
     return [
       {

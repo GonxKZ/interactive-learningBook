@@ -15,6 +15,7 @@ const ALINEACION = 8;
 const TAMANOS_GENERALES = [8, 16, 32, 64, 96, 128, 192, 256, 512, 1024, 2048] as const;
 
 interface Cache {
+  /** «de 64 bytes», o «`inodo` de 320 bytes». */
   readonly nombre: string;
   readonly objeto: number;
   /** Bytes que se dejará sin usar delante el próximo slab, para que no caigan todos en las mismas líneas de caché. */
@@ -62,11 +63,11 @@ function cacheDe(estado: EstadoDeSlab, { bytes, objeto }: Peticion): Cache | nul
   const tamano =
     objeto === undefined ? TAMANOS_GENERALES.find((uno) => uno >= bytes) : redondear(bytes, ALINEACION);
   if (tamano === undefined || tamano > mayorObjeto(estado)) return null;
-  const nombre = objeto ?? `de ${tamano} bytes`;
+  const nombre = `${objeto === undefined ? '' : `\`${objeto}\` `}de ${tamano} bytes`;
   return estado.caches.find((cache) => cache.nombre === nombre) ?? { nombre, objeto: tamano, color: 0 };
 }
 
-const enteroLibre = (slab: Slab | null): boolean => slab !== null && slab.bloques.length === 0;
+const enteroLibre = (slab: Slab | null): boolean => slab?.bloques.length === 0;
 
 /** Pone un slab nuevo en una página libre. El color avanza de 8 en 8 y vuelve a 0 cuando no queda sitio. */
 function traerSlab(estado: EstadoDeSlab, cache: Cache, indice: number): EstadoDeSlab {
@@ -196,6 +197,7 @@ function pedir(inicial: EstadoDeSlab, peticion: Peticion): readonly Movimiento<E
       bytes: slab.objeto,
       cabecera: 0,
       pedidos,
+      ...(peticion.objeto === undefined ? {} : { yaConstruido: true }),
     },
   });
   return movimientos;
@@ -224,7 +226,7 @@ function liberar(estado: EstadoDeSlab, id: IdDeBloque): readonly Movimiento<Esta
       },
     ];
   }
-  return [{ estado, hecho: { tipo: 'no-lo-tiene', id } }];
+  return [{ estado, hecho: { tipo: 'no-lo-tiene', id, porque: 'no-existe' } }];
 }
 
 function trozosDePagina(estado: EstadoDeSlab, slab: Slab | null, indice: number): readonly Trozo[] {

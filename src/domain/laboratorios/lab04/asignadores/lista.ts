@@ -170,7 +170,7 @@ function pedir(estado: EstadoDeLista, id: IdDeBloque, pedidos: number): readonly
 function liberar(estado: EstadoDeLista, id: IdDeBloque): readonly Movimiento<EstadoDeLista>[] {
   const indice = estado.trozos.findIndex(({ bloque }) => bloque?.id === id);
   const bloque = estado.trozos[indice];
-  if (bloque === undefined) return [{ estado, hecho: { tipo: 'no-lo-tiene', id } }];
+  if (bloque === undefined) return [{ estado, hecho: { tipo: 'no-lo-tiene', id, porque: 'no-existe' } }];
   const { desde, bytes } = bloque;
   let actual: TrozoDeLista = { desde, bytes, bloque: null, turno: estado.turno };
   const antes = estado.trozos.slice(0, indice);
@@ -232,3 +232,12 @@ export const lista: Asignador<EstadoDeLista> = {
   mayorPeticion,
   alineacion: () => ALINEACION,
 };
+
+/** Las listas de huecos, cada una en el orden de sus enlaces: una por tamaño, o una sola con todos. */
+export function listasDe(estado: EstadoDeLista): readonly (readonly number[])[] {
+  const huecos = huecosDe(estado);
+  if (estado.politica !== 'por-tamanos') return [huecos.map(({ desde }) => desde)];
+  return [...Map.groupBy(huecos, ({ bytes }) => listaDe(bytes)).values()].map((suyos) =>
+    suyos.toSorted((a, b) => a.bytes - b.bytes || a.turno - b.turno).map(({ desde }) => desde),
+  );
+}

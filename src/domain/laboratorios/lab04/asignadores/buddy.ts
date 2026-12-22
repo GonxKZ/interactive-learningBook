@@ -117,7 +117,8 @@ function pedir(
 
 function liberar(inicial: EstadoDeBuddy, id: IdDeBloque): readonly Movimiento<EstadoDeBuddy>[] {
   const bloque = inicial.bloques.find((uno) => uno.id === id);
-  if (bloque === undefined) return [{ estado: inicial, hecho: { tipo: 'no-lo-tiene', id } }];
+  if (bloque === undefined)
+    return [{ estado: inicial, hecho: { tipo: 'no-lo-tiene', id, porque: 'no-existe' } }];
   let { desde, bytes } = bloque;
   let estado: EstadoDeBuddy = {
     ...inicial,

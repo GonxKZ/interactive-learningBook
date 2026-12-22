@@ -21,7 +21,13 @@ export type Trozo =
       /** Bytes que pidió el programa. */
       readonly pedidos: number;
     }
-  | { readonly clase: 'hueco'; readonly desde: number; readonly bytes: number }
+  | {
+      readonly clase: 'hueco';
+      readonly desde: number;
+      readonly bytes: number;
+      /** En glibc, dónde está apuntado: en la caché del hilo, en una lista o en la cima del montón. */
+      readonly guardado?: 'cache' | 'lista' | 'cima';
+    }
   /** Ya no lo usa nadie, pero el asignador tampoco puede volver a entregarlo. */
   | {
       readonly clase: 'muerto';
@@ -37,7 +43,7 @@ export type Trozo =
       readonly bytes: number;
     };
 
-export type UsoDeGestion = 'alineacion' | 'sobra' | 'datos-del-slab' | 'color' | 'borde';
+export type UsoDeGestion = 'alineacion' | 'sobra' | 'datos-del-slab' | 'color' | 'borde' | 'cache-del-hilo';
 
 /** Lo que ocurre en un movimiento. Las posiciones son bytes contados desde el principio del terreno. */
 export type Hecho =
@@ -70,6 +76,8 @@ export type Hecho =
       readonly bytes: number;
       readonly cabecera: number;
       readonly pedidos: number;
+      /** En un slab, el objeto ya se había usado antes y no hace falta prepararlo. */
+      readonly yaConstruido?: true;
     }
   | {
       readonly tipo: 'no-cabe';
@@ -130,7 +138,89 @@ export type Hecho =
       readonly color: number;
     }
   | { readonly tipo: 'cosecha'; readonly cache: string; readonly desde: number; readonly bytes: number }
-  | { readonly tipo: 'no-lo-tiene'; readonly id: IdDeBloque };
+  | {
+      readonly tipo: 'no-lo-tiene';
+      readonly id: IdDeBloque;
+      readonly porque: 'no-cupo' | 'no-existe';
+    }
+  | { readonly tipo: 'sin-realloc'; readonly id: IdDeBloque }
+  | HechoDeGlibc;
+
+/** Lo que solo pasa en glibc, que tiene una caché por hilo y habla con el sistema operativo. */
+export type HechoDeGlibc =
+  | { readonly tipo: 'prepara-cache'; readonly bytes: number }
+  | { readonly tipo: 'de-la-cache'; readonly desde: number; readonly bytes: number }
+  | {
+      readonly tipo: 'a-la-cache';
+      readonly desde: number;
+      readonly bytes: number;
+      readonly porque: 'recien-liberado' | 'de-paso';
+    }
+  | {
+      readonly tipo: 'clasifica';
+      readonly desde: number;
+      readonly bytes: number;
+      readonly lista: number;
+    }
+  | {
+      readonly tipo: 'a-una-lista';
+      readonly desde: number;
+      readonly bytes: number;
+      /** `null`: la de los que todavía están sin ordenar. */
+      readonly lista: number | null;
+    }
+  | {
+      readonly tipo: 'corta-la-cima';
+      readonly desde: number;
+      readonly bytes: number;
+      readonly resto: number;
+    }
+  | { readonly tipo: 'funde-con-la-cima'; readonly desde: number; readonly bytes: number }
+  | { readonly tipo: 'crece'; readonly bytes: number; readonly monton: number }
+  /** Una cuenta de `malloc_trim` que sale al revés cuando la cima ya está en su mínimo. */
+  | { readonly tipo: 'crece-por-error'; readonly bytes: number; readonly monton: number }
+  | {
+      readonly tipo: 'encoge';
+      readonly bytes: number;
+      readonly monton: number;
+      /** Porque `free` ha visto que la cima pasaba del umbral, o porque se lo ha pedido el programa. */
+      readonly porque: 'umbral' | 'peticion';
+    }
+  | {
+      readonly tipo: 'proyecta';
+      readonly id: IdDeBloque;
+      readonly pedidos: number;
+      readonly bytes: number;
+    }
+  | {
+      readonly tipo: 'quita-proyeccion';
+      readonly id: IdDeBloque;
+      readonly bytes: number;
+      readonly umbral: number;
+      readonly sube: boolean;
+    }
+  | {
+      readonly tipo: 'remapea';
+      readonly id: IdDeBloque;
+      readonly antes: number;
+      readonly bytes: number;
+    }
+  | {
+      readonly tipo: 'en-su-sitio';
+      readonly id: IdDeBloque;
+      readonly desde: number;
+      readonly antes: number;
+      readonly bytes: number;
+      readonly gracias: 'cabia' | 'cima' | 'hueco';
+    }
+  | {
+      readonly tipo: 'copia';
+      readonly id: IdDeBloque;
+      readonly bytes: number;
+      readonly desde: number;
+    }
+  | { readonly tipo: 'olvida-paginas'; readonly desde: number; readonly bytes: number }
+  | { readonly tipo: 'nada-que-devolver' };
 
 export interface Movimiento<Estado> {
   readonly estado: Estado;

@@ -168,7 +168,7 @@ function lamina(i: number, { etapa }: Estado): Solido {
     mide: [CELDA - 0.06, GROSOR, TIRA.fondo + ASOMA],
     material: 'silicio',
     tono: (i % 2) * 0.2,
-    aparte: [0, 0, puesta ? 2.6 : 0],
+    aparte: [0, 0, puesta ? 1.9 : 0],
     turno: TURNOS.laminas,
     impresos: seLee
       ? [{ texto: String(MIB_POR_LAMINA), en: [0, 1.1], cuerpo: 0.44, letra: 'codigo', tinta: 'claro' }]
@@ -187,7 +187,7 @@ function tira({ etapa }: Estado): Solido {
     mide: [fuera ? TIRA.ancho : 1.2, 0.03, TIRA.fondo],
     material: 'papel',
     tono: -0.2,
-    aparte: [0, 0.5, fuera ? 2.4 : 0],
+    aparte: [0, 0.5, fuera ? 1.6 : 0],
     turno: TURNOS.tira,
     impresos: fuera ? codigo('direcciones', 0.36, [0, 0.82]) : [],
   };

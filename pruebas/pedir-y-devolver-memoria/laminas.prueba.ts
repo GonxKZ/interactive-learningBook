@@ -12,7 +12,7 @@ import {
   montaje,
 } from '#contenido/laminas/lam-vida-de-un-bloque/montaje.ts';
 import type { Estado, Etapa } from '#contenido/laminas/lam-vida-de-un-bloque/montaje.ts';
-import { cuaternion, girar, suma } from '#dominio/montaje/algebra.ts';
+import { alReves, cuaternion, girar, resta, suma } from '#dominio/montaje/algebra.ts';
 import { camaraDe, proyectar } from '#dominio/montaje/camara.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
@@ -27,6 +27,8 @@ function solido(estado: Estado, cual: string): Solido {
 }
 const laminasEn = (etapa: Etapa): readonly Solido[] =>
   montaje(con(etapa)).solidos.filter(({ pieza }) => pieza === 'nucleo/paginas');
+
+type Caja = Extract<Solido, { forma: 'caja' | 'cilindro' | 'esfera' }>;
 
 /** Las esquinas de lo que tiene bulto, giradas si está girado. De una hoja, las de su contorno. */
 function esquinas(uno: Solido): readonly V3[] {
@@ -52,6 +54,27 @@ const loQueSeSale = ({ pose, solidos }: Montaje): readonly string[] =>
     };
     return solidos.filter((uno) => esquinas(uno).some(seSale)).map(({ id }) => id);
   });
+
+const EJES = [0, 1, 2] as const;
+
+/** Si una caja corta la recta que va de un punto a otro. Con la recta en los ejes de la caja, es mirar sus tres anchos. */
+function corta({ en, mide, giro = [0, 0, 0] }: Caja, desde: V3, hasta: V3): boolean {
+  const q = alReves(cuaternion(giro));
+  const [a, b] = [girar(resta(desde, en), q), girar(resta(hasta, en), q)];
+  const [ancho, alto, fondo] = mide;
+  const lados = [
+    [-ancho / 2, ancho / 2],
+    [0, alto],
+    [-fondo / 2, fondo / 2],
+  ] as const;
+  const tramos = EJES.map((eje) => {
+    const pasa = (cota: number): number => (cota - a[eje]) / (b[eje] - a[eje]);
+    const [uno, otro] = [pasa(lados[eje][0]), pasa(lados[eje][1])];
+    return [Math.min(uno, otro), Math.max(uno, otro)] as const;
+  });
+  const entra = Math.max(0, ...tramos.map(([antes]) => antes));
+  return entra < Math.min(1, ...tramos.map(([, luego]) => luego));
+}
 
 /** Si una caja está entera dentro de otra. Un vaso no tapa lo que lleva. */
 function estaDentro(uno: Solido, otro: Solido): boolean {
@@ -96,6 +119,21 @@ describe('el montaje de la vida de un trozo', () => {
     if (!('mide' in direcciones)) throw new Error('La tira tiene que ser una caja');
     const [centro, medio] = [direcciones.en[0], direcciones.mide[0] / 2];
     for (const x of xs) expect(Math.abs(x - centro)).toBeLessThan(medio);
+  });
+
+  it('separada y escrita, se leen los MiB de todas las láminas', () => {
+    const { pose, solidos } = montaje(con('escrito'));
+    const { ojo } = camaraDe(pose, { ancho: 4, alto: 3 });
+    const sueltas = solidos.flatMap((uno) =>
+      uno.forma === 'caja' ? [{ ...uno, en: suma(uno.en, uno.aparte ?? [0, 0, 0]) }] : [],
+    );
+    const tapadas = sueltas.filter((una) => {
+      if (una.pieza !== 'nucleo/paginas') return false;
+      const [x = 0, z = 0] = una.impresos?.[0]?.en ?? [];
+      const numero = suma(una.en, [x, una.mide[1] + 0.005, z]);
+      return sueltas.some((otra) => otra !== una && corta(otra, ojo, numero));
+    });
+    expect(tapadas.map(({ id }) => id)).toEqual([]);
   });
 
   it('dice lo mismo que midió el programa del capítulo', async () => {

@@ -33,7 +33,7 @@ describe('un libro correcto', () => {
 
     const muestra = await leer('libro/muestra/index.html');
     expect(muestra.match(/class="katex"/gu)).toHaveLength(2);
-    expect(muestra).toContain('con --frozen-lockfile.');
+    expect(muestra).toContain('con <span class="sin-partir">--frozen-lockfile</span>.');
     expect(muestra).toContain('--astro-code-token-keyword');
 
     // La hoja de KaTeX es la que esconde la versión para lectores de pantalla: sin ella se ven las dos.

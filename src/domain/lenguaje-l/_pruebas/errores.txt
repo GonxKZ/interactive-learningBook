@@ -62,8 +62,8 @@ Bórralo. Como no se distingue, lo más rápido es borrar también las letras de
 1 | sea x́ = 1;
          ^
 Unicode puede guardar la letra y su tilde por separado. Esta no hace pareja con ninguna letra de L.
-Bórralo. Como no se distingue, lo más rápido es borrar también las letras de los lados y volver a escribirlas.
-[Quitarlo]
+Bórrala. Lo más rápido es borrar también la letra en la que está puesta y volver a escribirla.
+[Quitarla]
 
 (letra-de-otro-alfabeto) Error de léxico en la línea 1, columna 5. En esta palabra hay algo que parece `c` y es otro carácter, U+0441.
 1 | sea сasa = 1;

@@ -108,9 +108,9 @@ Recoger la partícula de `suelo`
   El anfitrión recoge la partícula que devuelve `suelo`. Al guardarla en 32 bits, `vy` pasa de `2.7` a `2.700000047683716`.
 
 --- Tras el paso -1
-presupuesto: Presupuesto = 0 de 1000000
+presupuesto: Presupuesto = 0 de 1 000 000
   Cada llamada a una función y cada vuelta de un `para` gastan una unidad. El anfitrión da el presupuesto entero en cada llamada que hace.
-  [quedan: 1000000]
+  [quedan: 1 000 000]
   [niveles abiertos: 0]
 salida: Salida = 0 líneas
   Lo que el programa ha escrito hasta ahora con `escribe`. Si después falla, no se borra.

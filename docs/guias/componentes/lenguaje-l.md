@@ -1,8 +1,8 @@
 # El lenguaje L
 
-L es el lenguaje pequeño que construye el volumen 3. Todo su análisis está en `#dominio/lenguaje-l/index.ts` y no depende de nada de fuera, así que lo puede usar cualquier capítulo, en la construcción o en el navegador.
+L es el lenguaje pequeño que construye el volumen 3. Todo está en `#dominio/lenguaje-l/index.ts` y no depende de nada de fuera, así que lo puede usar cualquier capítulo, en la construcción o en el navegador.
 
-Hay tres cosas que se pueden hacer con él: analizar un programa y enseñar lo que sale, enseñar un error, y montar un instrumento que recorra una etapa paso a paso.
+Hay cuatro cosas que se pueden hacer con él: analizar un programa y enseñar lo que sale, enseñar un error, ejecutar el programa, y montar un instrumento que recorra una etapa paso a paso.
 
 ## Analizar un programa
 
@@ -52,6 +52,63 @@ Un error dice qué ha pasado (`mensaje`), por qué (`motivo`) y qué se puede es
 
 Los textos usan el [marcado mínimo](../datos.md) de los datos, con `` `código` ``, y ya siguen las normas de estilo del libro. No hace falta reescribirlos en el capítulo. El catálogo completo, con el programa más corto que provoca cada uno, está en `src/domain/lenguaje-l/_pruebas/errores.txt`.
 
+## Ejecutar un programa
+
+`ejecutar` hace todo lo que haría el anfitrión: calcula los `sea` del nivel superior y llama a `principal`.
+
+```ts
+import { analizar, ejecutar, interpretar } from '#dominio/lenguaje-l/index.ts';
+
+const { comprobado } = analizar('fn principal() { escribe("hola"); escribe(texto(7 / 0)); }');
+if (comprobado !== null) {
+  const { salida, fallo, gastado } = ejecutar(interpretar, comprobado);
+  console.log(salida); // ['hola']
+  console.log(fallo); // { clase: 'division-por-cero', sitio: { linea: 1, columna: 51 } }
+  console.log(gastado); // 1
+}
+```
+
+El primer argumento dice con qué se ejecuta. Las dos opciones dan lo mismo, hasta la columna del fallo y la última unidad de presupuesto, y las pruebas lo comprueban con programas al azar:
+
+| Implementación | Qué hace | Cuándo usarla |
+| --- | --- | --- |
+| `interpretar` | Recorre el árbol con funciones recursivas | Para saber qué da un programa. Es la más rápida |
+| `ejecutarEnMaquina` | Compila a instrucciones de una pila y las ejecuta | Para lo mismo, si el capítulo va de la máquina virtual |
+
+`EXPLICACION_DE_FALLO` dice de cada clase de fallo qué ha pasado, por qué L se para ahí y qué se puede cambiar. Todos los programas acaban, porque una llamada del anfitrión puede gastar como mucho 1 000 000 de unidades de presupuesto. El tercer argumento de `ejecutar` cambia ese límite y las dimensiones de la caja; lo que no se diga está en `CONDICIONES`.
+
+### Mover partículas con las reglas del lector
+
+Una implementación, llamada con el programa, lo deja cargado. `moverParticulas` pasa cada partícula por todas las reglas, en el orden en que están escritas:
+
+```ts
+import { PROGRAMAS, analizar, ejecutarEnMaquina, moverParticulas } from '#dominio/lenguaje-l/index.ts';
+
+const { comprobado } = analizar(PROGRAMAS.REGLAS);
+if (comprobado !== null) {
+  const programa = ejecutarEnMaquina(comprobado);
+  const particula = { id: 7n, x: 10, y: 1.5, vx: 2, vy: -3, edad: 0n };
+  const { particulas } = moverParticulas(programa, [particula], 0.1);
+  console.log(particulas[0]?.vy); // -3.9800000190734863
+}
+```
+
+Las partículas se guardan en 32 bits, como en el modelo «P», y por eso el resultado lleva esas cifras.
+
+### Leer el código de la máquina
+
+`compilar` devuelve el módulo con las funciones compiladas. `escribirModulo` lo escribe entero y `desensamblar` da las instrucciones de una función una a una, con sus operandos y los bytes en los que está cada una. `glosar` dice qué hay detrás de un operando: el valor de una constante, el nombre de una variable o el byte al que lleva un salto.
+
+```
+doble:
+    0     1  LOCAL_CARGA 0
+    3     1  CONST 0  # 2
+    6     1  MUL_E
+    7     1  DEVUELVE
+```
+
+La primera columna es el byte y la segunda, la línea del programa.
+
 ## Recorrer una etapa paso a paso
 
 Cada motor sigue el contrato de los [laboratorios](../../adr/0006-contrato-de-laboratorio.md): hace el trabajo de verdad al empezar y después lo repite suceso a suceso.
@@ -63,6 +120,8 @@ Cada motor sigue el contrato de los [laboratorios](../../adr/0006-contrato-de-la
 | `ins-pratt-de-l` | `motorPratt` | Lo mismo con una expresión sola, y cada comparación entre la fuerza de un operador y la que hace falta |
 | `ins-resolutor-de-nombres-de-l` | `motorDeNombres` | Los ámbitos abiertos, por cuáles pasa cada búsqueda, las ranuras y las capturas |
 | `ins-comprobador-de-tipos-de-l` | `motorDeTipos` | Los nombres que ya tienen tipo, los trozos que esperan y cada regla aplicada con sus premisas |
+| `ins-interprete-de-l` | `motorDeInterprete` | Las llamadas abiertas con sus variables, lo que queda por hacer en cada una y los valores que ya se saben |
+| `ins-maquina-virtual-de-l` | `motorDeMaquina` | La instrucción que toca, la pila con el nombre de cada hueco, los marcos y las variables capturadas |
 
 ```ts
 import { FUERZAS_DE_L, motorPratt } from '#dominio/lenguaje-l/index.ts';
@@ -80,9 +139,29 @@ for (let accion = motorPratt.siguiente(estado); accion !== null; accion = motorP
 console.log(estado.vista.nodos.at(-1)?.rotulo); // `*`: ahora la raíz es el producto
 ```
 
-El lector tiene dos acciones. `'paso'` aplica el suceso siguiente, y `'salir'` avanza hasta que termina lo último que se ha abierto: una regla, un ámbito, un trozo. `motorLexico` solo tiene `'paso'`, porque cada ficha es una sola cosa.
+En los cinco primeros el lector tiene dos acciones. `'paso'` aplica el suceso siguiente, y `'salir'` avanza hasta que termina lo último que se ha abierto: una regla, un ámbito, un trozo. `motorLexico` solo tiene `'paso'`, porque cada ficha es una sola cosa.
 
-Los motores de nombres y de tipos necesitan un árbol completo. Si el programa está mal escrito enseñan esos errores y no dan ningún paso.
+Los motores de nombres y de tipos necesitan un árbol completo. Si el programa está mal escrito enseñan esos errores y no dan ningún paso. Los dos que ejecutan necesitan un programa sin ningún error, y si lo tiene hacen lo mismo.
+
+### Los dos que ejecutan
+
+Tienen cuatro acciones: `'paso'` hace lo más pequeño que se puede hacer, `'linea'` llega hasta otra línea del programa, `'volver'` sale de la función en la que está y `'final'` termina la llamada del anfitrión. Las tres últimas se paran también justo donde el programa falla.
+
+Los dos aceptan la misma configuración:
+
+```ts
+import { PROGRAMAS, motorDeMaquina } from '#dominio/lenguaje-l/index.ts';
+
+const particula = { id: 7n, x: 10, y: 1.5, vx: 2, vy: -3, edad: 0n };
+const estado = motorDeMaquina.iniciar({
+  fuente: PROGRAMAS.REGLAS,
+  encargo: { clase: 'reglas', particula, dt: 0.1 },
+});
+```
+
+Sin `encargo`, ejecutan `principal`. Con él, aplican las reglas a esa partícula y enseñan en qué se queda al guardarla.
+
+El estado guarda el programa entero sin compilar y la situación de la máquina en ese momento, así que se puede guardar uno de cada muchos para ir hacia atrás. Un paso cuesta una copia de la pila: para recorrer un millón de ellos usa `'final'` o `ejecutar`.
 
 ## Enseñar la gramática
 

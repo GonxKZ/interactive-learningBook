@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { revisarMesa } from '../../src/application/laboratorio/revision.ts';
 import {
   PROGRAMAS,
+  motorDeInterprete,
+  motorDeMaquina,
   motorDeNombres,
   motorDeTipos,
   motorDescensoRecursivo,
@@ -39,6 +41,7 @@ function defectosDe<Estado, Accion, Suceso>(
 }
 
 const RARO = 'sea a = "*[`_\\n"; # nota\nsea ñ = 1_000.5e3 * [2] $ `;';
+const FALLA = 'fn principal() { sea s = "*[`_"; escribe(s ++ "\\n"); escribe(texto(1 / 0)); }';
 
 describe('los motores de L pasan el arnés de los laboratorios', () => {
   it.each([
@@ -47,6 +50,10 @@ describe('los motores de L pasan el arnés de los laboratorios', () => {
     ['Pratt', defectosDe(motorPratt, 'a * -b.c ++ "*" == f(1, `)')],
     ['nombres', defectosDe(motorDeNombres, PROGRAMAS.CONTADOR)],
     ['tipos', defectosDe(motorDeTipos, 'sea a = 1 * 2.0; fn f() -> Texto { devuelve "*" ++ "`"; }')],
+    ['intérprete', defectosDe(motorDeInterprete, PROGRAMAS.CONTADOR)],
+    ['intérprete que falla', defectosDe(motorDeInterprete, FALLA)],
+    ['máquina', defectosDe(motorDeMaquina, PROGRAMAS.CONTADOR)],
+    ['máquina que falla', defectosDe(motorDeMaquina, FALLA)],
   ])('%s', (_, defectos) => {
     expect(defectos).toEqual([]);
   });

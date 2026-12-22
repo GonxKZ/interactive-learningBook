@@ -164,9 +164,9 @@ Terminar con `principal`
   `principal` ha terminado, y con ella el programa.
 
 --- Tras el paso 16
-presupuesto: Presupuesto = 2 de 1000000
+presupuesto: Presupuesto = 2 de 1 000 000
   Cada llamada a una función y cada vuelta de un `para` gastan una unidad. El anfitrión da el presupuesto entero en cada llamada que hace.
-  [quedan: 999998]
+  [quedan: 999 998]
   [niveles abiertos: 11]
 salida: Salida = 0 líneas
   Lo que el programa ha escrito hasta ahora con `escribe`. Si después falla, no se borra.
@@ -192,9 +192,9 @@ celda-0: Celda 1 = `0`
   Está cerrada: la variable ya no está en la pila, y su valor vive aquí.
 
 --- Tras el paso 40
-presupuesto: Presupuesto = 4 de 1000000
+presupuesto: Presupuesto = 4 de 1 000 000
   Cada llamada a una función y cada vuelta de un `para` gastan una unidad. El anfitrión da el presupuesto entero en cada llamada que hace.
-  [quedan: 999996]
+  [quedan: 999 996]
   [niveles abiertos: 11]
 salida: Salida = 0 líneas
   Lo que el programa ha escrito hasta ahora con `escribe`. Si después falla, no se borra.
@@ -224,9 +224,9 @@ celda-0: Celda 1 = `2`
   Está cerrada: la variable ya no está en la pila, y su valor vive aquí.
 
 --- Tras el paso -1
-presupuesto: Presupuesto = 0 de 1000000
+presupuesto: Presupuesto = 0 de 1 000 000
   Cada llamada a una función y cada vuelta de un `para` gastan una unidad. El anfitrión da el presupuesto entero en cada llamada que hace.
-  [quedan: 1000000]
+  [quedan: 1 000 000]
   [niveles abiertos: 0]
 salida: Salida = 1 línea
   Lo que el programa ha escrito hasta ahora con `escribe`. Si después falla, no se borra.

@@ -545,7 +545,31 @@ Después, si los dos operandos no son del mismo tipo, C los lleva a uno común <
 3. Si el que lleva signo es más ancho y puede guardar todos los valores del otro, gana el que lleva signo.
 4. Si no puede, los dos pasan a la versión sin signo del que lo llevaba.
 
-(Donde pone «más ancho», la norma dice «de rango mayor», un orden que también distingue `long` de `long long` cuando miden lo mismo.) Aplica la segunda regla a una comparación que parece inocente:
+(Donde pone «más ancho», la norma dice «de rango mayor», un orden que también distingue `long` de `long long` cuando miden lo mismo.) Con ellas a la vista, calcula cuánta memoria piden tres mil millones de partículas de 16 bytes:
+
+<Codigo ejemplo="enteros/destino" archivo="destino.c" resalta="6,9" />
+
+<Predice
+  id="destino-ancho"
+  pregunta="Son 48 000 000 000 bytes, y en `primera`, de 64 bits, caben de sobra. ¿Qué escribe la primera línea?"
+  ejemplo="enteros/destino"
+  paso="ejecutar"
+>
+  <Opcion salida="primera: 48000000000 bytes">`primera: 48000000000 bytes`</Opcion>
+  <Opcion salida="primera: 4294967295 bytes">`primera: 4294967295 bytes`</Opcion>
+  <Opcion salida="primera: 755359744 bytes">`primera: 755359744 bytes`</Opcion>
+  <Respuesta>
+
+El 16 se convierte en `unsigned`, la multiplicación da la vuelta en 32 bits y lo que llega a `primera` ya está estropeado.
+
+<Salida ejemplo="enteros/destino" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Las cuatro reglas hablan de los operandos y ninguna de la variable donde se guarda el resultado, porque C calcula la expresión sin mirar adónde va. El arreglo consiste en convertir uno de los operandos antes de multiplicar, como hace la línea 9. `(long long)(particulas * 16)` convertiría tarde. Con operandos `int` que no caben pasa lo mismo, y además es indefinido. Ni GCC ni Clang avisan, tampoco con `-Wall -Wextra`.
+
+Vuelve ahora a la segunda regla y aplícala a una comparación que parece inocente:
 
 <Laboratorio id="lab01" escena="enteros/menos-uno-frente-a-cero" />
 
@@ -826,7 +850,7 @@ Mira qué garantiza la norma, qué da cada plataforma, cuántos bytes cuesta y q
 
 `int` no llega, ni con 32 bits, que se quedan en 2 147 483 647. `long` llega en Linux y no en Windows, así que queda descartado por la peor razón, que es que funciona donde lo pruebas. `unsigned` llega en las dos plataformas, aunque la norma solo le garantice 16 bits, y `uint32_t` dice lo que estás suponiendo. El tope de los dos es 4 294 967 295.
 
-Para el contador hay uno solo, y ocho bytes no se notan. `int64_t` es la elección tranquila. Admite restas negativas, se compara sin sorpresas con los `int` y no se va a llenar.
+Para el contador hay uno solo, y ocho bytes no se notan. `int64_t` es la elección tranquila. Admite restas negativas, se compara sin sorpresas con los `int` y no se va a llenar. También se nota al calcular la memoria. Multiplicarlo por el tamaño de una partícula ya es una cuenta de 64 bits, mientras que con `unsigned` habría que convertirlo antes de multiplicar.
 
 Para el identificador la cuenta es otra, porque se repite en cada partícula. Con 3 · 10⁹, pasar de cuatro bytes a ocho son 12 GB más. `uint32_t` es razonable si con él solo se compara y se accede a un array. Hay que evitar las restas entre identificadores, que sin signo no salen negativas, y los bucles que cuentan hacia atrás con `i >= 0`, que con un tipo sin signo es cierto para cualquier `i` y no terminan. Y hay que decidir qué pasa al llegar a 4 294 967 295, porque el siguiente es el 0 y ya tiene dueño.
 

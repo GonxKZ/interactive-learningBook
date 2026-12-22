@@ -133,9 +133,16 @@ Quién le dice qué a quién y cuándo: hilos, núcleos o máquinas. Los datos e
 <Secuencia id="sec-fallo-de-pagina" />
 ```
 
-### `<Bytes valor tipo orden? editable?>`
+### `<Bytes valor|bytes tipo orden? editable?>`
 
 Un valor y su representación, bit a bit. `tipo`: `uint8`, `int8`, `uint16`, `int16`, `uint32`, `int32`, `uint64`, `int64`, `float16`, `bfloat16`, `float32`, `float64`, `utf8`, `utf16`. Con `editable`, el lector cambia el valor o cualquier bit y ve el otro lado. Va en su propio párrafo.
+
+Se dibuja como una tira de papel cuadriculado con una casilla por bit. Debajo van la dirección de cada byte en la memoria, la cuenta que devuelve el valor y, en coma flotante, los números de al lado. Los demás tipos que miden lo mismo asoman por el borde, y un entero se dobla por la mitad para ver qué queda al guardarlo en uno más pequeño.
+
+- `valor` se escribe como en el libro (`"0,1"`, `"65 536"`) o como en C (`"1e-45"` y, en los enteros, `"0xdeadbeef"`). Los enteros de más de 2⁵³ van entre comillas: sin ellas ya llegan redondeados, y la construcción se detiene.
+- `bytes`, en lugar de `valor`, pone los bytes de un texto en hexadecimal: `bytes="c0 ae"`. Sirve para empezar por unos que no forman ningún carácter, y la pieza dice por qué no lo forman.
+- `orden` es `little` si no se dice nada, o `big`. En `utf8` no cambia nada.
+- Un texto ocupa como mucho 16 bytes. Lo que no cabe en su tipo detiene la construcción.
 
 ```mdx
 <Bytes valor={-2} tipo="int8" editable />

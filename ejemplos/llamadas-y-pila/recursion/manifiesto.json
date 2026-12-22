@@ -1,0 +1,52 @@
+{
+  "id": "llamadas-y-pila/recursion",
+  "titulo": "Cuántas llamadas caben en la pila",
+  "archivos": [
+    "baja.c"
+  ],
+  "pasos": [
+    {
+      "id": "limite",
+      "titulo": "Cuánta pila da el sistema",
+      "orden": "ulimit -S -s",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8192"
+        }
+      }
+    },
+    {
+      "id": "marco",
+      "titulo": "Cuánto ocupa cada llamada",
+      "orden": "gcc -std=c23 -O1 -Wall -Wextra -fcf-protection=none -fno-stack-protector baja.c -o baja && llvm-objdump -d --no-show-raw-insn --disassemble-symbols=baja baja",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "subq"
+        }
+      }
+    },
+    {
+      "id": "caben",
+      "titulo": "Con 80 000 llamadas",
+      "orden": "./baja 80000",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "80000 llamadas"
+        }
+      }
+    },
+    {
+      "id": "no-caben",
+      "titulo": "Con 90 000 llamadas",
+      "orden": "./baja 90000",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    }
+  ],
+  "determinista": true
+}

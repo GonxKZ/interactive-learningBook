@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { esMarca } from './marca.ts';
+import { esMarca, esQuitada } from './marca.ts';
 
 const base = { cuando: 1_700_000_000_000 };
 
@@ -66,5 +66,29 @@ describe('reconocer una marca guardada', () => {
       { ...base, clase: 'posicion', elemento: 'seccion:a#b', apartado: 'b' },
     ];
     for (const marca of malas) expect(esMarca(marca), JSON.stringify(marca)).toBe(false);
+  });
+});
+
+describe('reconocer que una marca se borró', () => {
+  const nota = { clase: 'nota', elemento: 'ejercicio:pila', quitada: true };
+
+  it('acepta la clase y el elemento de una marca', () => {
+    expect(esQuitada(nota)).toBe(true);
+    expect(esQuitada({ clase: 'apuesta', elemento: 'mito:12', quitada: true })).toBe(true);
+    expect(esMarca(nota)).toBe(false);
+  });
+
+  it('rechaza lo demás', () => {
+    const malas: readonly unknown[] = [
+      null,
+      'nota',
+      { ...nota, quitada: false },
+      { ...nota, clase: 'toString' },
+      { ...nota, clase: 7 },
+      { ...nota, elemento: 'ejercicio:' },
+      { ...nota, elemento: null },
+      { ...base, clase: 'nota', elemento: 'ejercicio:pila', texto: 'x' },
+    ];
+    for (const mala of malas) expect(esQuitada(mala), JSON.stringify(mala)).toBe(false);
   });
 });

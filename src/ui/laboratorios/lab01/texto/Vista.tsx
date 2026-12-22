@@ -58,9 +58,12 @@ function useALaVista(marco: RefObject<HTMLElement | null>, cual: number, de: str
 const SENAL = { hecha: '✓', toca: '▸', pendiente: '', parada: '✗' } as const;
 
 function Programa({ estado, pieza }: Parte) {
-  const { entrada, lineas, hechos, texto, bytes, parada } = estado;
+  const marco = useRef<HTMLOListElement>(null);
+  const { entrada, lineas, linea: actual, hechos, texto, bytes, parada } = estado;
+  // Delante de todas va la que da el texto o los bytes.
+  useALaVista(marco, Math.min(actual + 1, lineas.length), '.texto__linea');
   return (
-    <ol className="texto__programa" {...pieza('programa')}>
+    <ol className="texto__programa" ref={marco} {...pieza('programa')}>
       <li className="texto__linea" {...pieza('programa/entrada')}>
         <span aria-hidden="true" />
         <code>{escribirEntrada(entrada)}</code>
@@ -96,7 +99,7 @@ function Tipo({ punto, sola = false }: { readonly punto: number; readonly sola?:
       <b data-valor className="texto__cara" data-sin-cara={dibujo === null ? '' : undefined}>
         {dibujo === null ? codigoDe(punto) : dibujo.replaceAll('\\', '')}
       </b>
-      {!sola && <small>{codigoDe(punto)}</small>}
+      {!sola && dibujo !== null && <small>{codigoDe(punto)}</small>}
     </>
   );
 }

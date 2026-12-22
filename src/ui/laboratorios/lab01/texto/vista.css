@@ -26,6 +26,11 @@
     grid-template-rows: auto auto minmax(4rem, 1fr) auto auto auto;
   }
 
+  /* Si no lee nadie, no queda un hueco en su sitio. */
+  .texto:not([data-lee]) {
+    block-size: min(var(--alto-de-dibujo, 28rem), 21rem);
+  }
+
   .texto :is(b, i) {
     font-style: normal;
     font-weight: inherit;
@@ -34,8 +39,12 @@
   /* — El programa ————————————————————————————————————————————————————— */
 
   .texto__programa {
+    position: relative;
+    max-block-size: 7.5rem;
     margin: 0;
     padding: 0;
+    overflow: hidden auto;
+    scrollbar-width: thin;
     list-style: none;
     font: 0.75rem / 1.4 var(--letra-codigo);
   }
@@ -94,7 +103,7 @@
     overflow: auto hidden;
     scrollbar-width: none;
     padding: 6px 2px 4px;
-    block-size: 3.25rem;
+    block-size: 2.875rem;
     box-sizing: content-box;
   }
 
@@ -226,6 +235,11 @@
     letter-spacing: -0.04em;
   }
 
+  /* La que acaba de salir se marca en sus otras dos partes: en la solapa entintada no se leería. */
+  .texto__sobre:not([data-papel='sigue'], [data-papel='ninguno']) > .texto__solapa > i:not([data-en-camino]) {
+    color: var(--papel-elevado);
+  }
+
   .texto__carga,
   .texto__hex {
     display: block;
@@ -338,7 +352,7 @@
   .texto__lector {
     display: grid;
     box-sizing: border-box;
-    grid-template: 'quien espera' 2.125rem 'bandeja trozos' 2.375rem / 7.5rem minmax(0, 1fr);
+    grid-template: 'quien espera' 2rem 'bandeja trozos' 2.375rem / 7.5rem minmax(0, 1fr);
     gap: 2px var(--e2);
     align-items: center;
     padding: 3px 5px;
@@ -350,7 +364,7 @@
   .texto__lector--quieto {
     place-content: center;
     grid-template: none;
-    block-size: calc(4.5rem + 8px + var(--trazo) + var(--trazo-firme));
+    block-size: calc(4.375rem + 8px + var(--trazo) + var(--trazo-firme));
     color: var(--tinta-secundaria);
     font-style: italic;
   }
@@ -459,6 +473,14 @@
   /* — Con sitio, los sobres son más anchos ————————————————————————————————————— */
 
   @container vista (inline-size >= 27rem) {
+    .texto__programa {
+      max-block-size: 5.25rem;
+    }
+
+    .texto__letras {
+      block-size: 3.25rem;
+    }
+
     .texto__sobre {
       --alta: 1.375rem;
       inline-size: 3.375rem;
@@ -486,6 +508,17 @@
     }
   }
 
+  /* En un teléfono, cuatro renglones de programa y las piezas más juntas. */
+  @container vista (15rem <= inline-size < 27rem) {
+    .texto {
+      row-gap: 6px;
+    }
+
+    .texto__programa {
+      max-block-size: 4.2rem;
+    }
+  }
+
   @container vista (inline-size < 15rem) {
     .texto__lector {
       grid-template-columns: 6.75rem minmax(0, 1fr);
@@ -493,6 +526,22 @@
 
     .texto__lleva {
       font-size: 0.625rem;
+    }
+  }
+
+  /* Con la letra al doble, cada cosa en su renglón. */
+  @container vista (inline-size < 11rem) {
+    .texto__medidas {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: var(--e1);
+    }
+
+    .texto__medida:nth-child(3) {
+      border-inline-start: 0;
+    }
+
+    .texto__lector:not(.texto__lector--quieto) {
+      grid-template: 'quien' auto 'espera' auto 'bandeja' 2.375rem 'trozos' 2.375rem / minmax(0, 1fr);
     }
   }
 }

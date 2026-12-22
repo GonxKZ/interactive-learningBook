@@ -225,7 +225,7 @@ Un *flanco* es un cambio en el cable, de 0 a 1 o de 1 a 0.
 
 <Predice
   id="rebotes"
-  pregunta="El cable cambia 12 veces en segundo y medio, rebotes incluidos. Son dos pulsaciones. ¿Cuántas veces cambia la luz?"
+  pregunta="El cable empieza suelto y cambia en los milisegundos 100, 101, 103, 104, 107, 350, 352, 353, 900, 902, 905 y 1100. ¿Cuántas veces cambia la luz?"
   ejemplo="patrones-empotrados/objetos"
   paso="boton"
 >
@@ -236,14 +236,18 @@ Un *flanco* es un cambio en el cable, de 0 a 1 o de 1 a 0.
 
   <Salida ejemplo="patrones-empotrados/objetos" paso="boton" />
 
-  La primera cambia en el 127, 20 ms después del último rebote, que fue en el 107.
+  Los doce cambios son dos pulsaciones completas, y soltar no cuenta. La luz cambia por primera vez en el 127, 20 ms después del último rebote, que fue en el 107.
 
   </Respuesta>
 </Predice>
 
-Cada flanco vuelve a poner el despertador en 20 ms. Mientras el metal rebota no llega a sonar, porque siempre hay otro flanco antes. Cuando el cable lleva 20 ms quieto, suena, y solo entonces se mira cómo ha quedado. Al soltar el botón también rebota, y tampoco se nota.
+Cada flanco vuelve a poner el despertador en 20 ms. Mientras el metal rebota no llega a sonar, porque siempre hay otro flanco antes. Cuando el cable lleva 20 ms quieto, suena, y solo entonces se da por bueno cómo ha quedado. Al soltar el botón también rebota, y tampoco se nota.
 
-Un aviso que solo salta si nadie lo retrasa a tiempo sirve para más cosas. Dale la vuelta y tienes un guardián. Pones el despertador en 100 ms, lo retrasas cada vez que una tarea da señales de vida, y si llega a sonar es que algo se ha parado. Samek habla de ir haciéndole cosquillas (*tickled*) para que no salte <F id="samek-2009-uml-statecharts-cpp-2ed" en="§6.6.1, p. 305 del PDF" />. Pero este lo lleva el propio programa, y si el programa entero se atasca, el despertador tampoco suena. Un poco más abajo hay uno que no depende de él.
+Eso lo dice el último flanco, que lo trae en `dato`. Parece más fácil mirar el cable al sonar el despertador, pero el aviso pasa por la cola, y cuando se atiende el cable puede haberse movido otra vez. Con cambios en los milisegundos 100, 101, 121 y 122, un programa que lo mirase daría por buena una pulsación de 1 ms.
+
+Hay un descuido parecido. Volver a poner el despertador no retira un `TIEMPO` que ya esté en la cola. Aquí no puede pasar, porque la cola se vacía cada milisegundo. Donde pueda, el objeto tiene que apuntar para qué hora pidió el aviso y no hacer caso de los que lleguen antes.
+
+Un aviso que solo salta si nadie lo retrasa a tiempo sirve para más cosas. Dale la vuelta y tienes un guardián. Pones el despertador en 100 ms, lo retrasas cada vez que una tarea da señales de vida, y si llega a sonar es que algo se ha parado. Samek habla de ir haciéndole cosquillas (*tickled*) para que no salte <F id="samek-2009-uml-statecharts-cpp-2ed" en="§6.6.1, p. 305 del PDF" />. Pero este lo lleva el propio programa, y si el programa entero se atasca, el aviso se queda en la cola y nadie lo atiende. Un poco más abajo hay uno que no depende de él.
 
 ## La interrupción deja un recado y se va
 
@@ -251,9 +255,9 @@ Un aviso que solo salta si nadie lo retrasa a tiempo sirve para más cosas. Dale
 
 ¿De dónde salen los flancos? De una <T id="interrupcion">interrupción</T>. En el programa del botón, esto es todo lo que hace:
 
-<Codigo ejemplo="patrones-empotrados/objetos" archivo="boton.c" region="main" resalta="11" />
+<Codigo ejemplo="patrones-empotrados/objetos" archivo="boton.c" region="main" resalta="12" />
 
-Deja un `FLANCO` en la cola del botón y vuelve. No mira si es un rebote, ni enciende la luz, ni llama a `tratar_boton`. Ya sabes por <C id="interrupciones">Que el hardware te avise</C> que un <T id="manejador-de-interrupcion">manejador</T> tiene que ser corto porque los demás esperan. Ahora hay otra razón. Una interrupción puede entrar en mitad de `tratar_boton`, y si llamara a esa misma función empezaría un evento con otro a medias. Sería lo de la bombilla, pero una vez cada muchas horas <F id="samek-2009-uml-statecharts-cpp-2ed" en="§4.7.9, p. 213 del PDF" />.
+Deja en la cola del botón un `FLANCO`, que lleva apuntado cómo ha quedado el cable, y vuelve. No mira si es un rebote, ni enciende la luz, ni llama a `tratar_boton`. Ya sabes por <C id="interrupciones">Que el hardware te avise</C> que un <T id="manejador-de-interrupcion">manejador</T> tiene que ser corto porque los demás esperan. Ahora hay otra razón. Una interrupción puede entrar en mitad de `tratar_boton`, y si llamara a esa misma función empezaría un evento con otro a medias. Sería lo de la bombilla, pero una vez cada muchas horas <F id="samek-2009-uml-statecharts-cpp-2ed" en="§4.7.9, p. 213 del PDF" />.
 
 Dejar un evento es copiar unos bytes y sumar uno:
 
@@ -485,7 +489,7 @@ De paso, piensa si lo que se pide es buena idea. Volver directamente al verde es
 
 <Ejercicio id="pulsacion-larga" titulo="Pulsación corta y pulsación larga" tipo="codigo">
 
-El botón tiene que distinguir dos cosas. Si se suelta antes de un segundo es una pulsación corta, y se avisa al soltar. Si se mantiene un segundo es larga, y se avisa en ese momento, sin esperar a que se suelte. Los rebotes siguen ahí, y el objeto solo tiene un despertador.
+El botón tiene que distinguir dos cosas. Si se suelta antes de un segundo es una pulsación corta, y se avisa en cuanto se sabe que se ha soltado. Si se mantiene un segundo es larga, y se avisa en ese momento, sin esperar a que se suelte. Los rebotes siguen ahí, el contacto puede temblar un instante con el dedo puesto, y el objeto solo tiene un despertador.
 
 Cambia `tratar_boton` en `boton.c`. Antes de escribir, dibuja los estados.
 
@@ -509,7 +513,9 @@ Después de avisar de una larga, el botón sigue apretado. ¿Qué tiene que pasa
 
 Hacen falta cinco estados. `TIEMPO` significa una cosa en `BAJANDO` y otra en `APRETADO`, y por eso basta un despertador. `YA_AVISADO` existe para que al soltar después de una larga no salga además una corta, que es el fallo más fácil de cometer y el que tienen muchos mandos.
 
-La larga salta en el 1925, un segundo después de darse por buena la pulsación, que fue en el 925. El usuario empezó a apretar en el 900. Si esos 25 ms importan, se restan al poner el despertador.
+En `SUBIENDO` tampoco nos fiamos del primer flanco. Si a los 20 ms el cable ha vuelto a quedar apretado, era un temblor, y el despertador se pone con lo que falte para el segundo. Para saber cuánto falta está `larga`, que es una variable y no un estado. En la prueba, el cable tiembla en el 1400 y la larga sale a su hora.
+
+La larga salta en el 1925, un segundo después de darse por buena la pulsación, que fue en el 925. El usuario empezó a apretar en el 900. Esos 25 ms son los 20 de espera y los 5 que duraron los rebotes, así que cada vez serán otros. Si importan, hay que apuntar cuándo llegó el primer flanco y contar desde ahí.
 
 Una solución con `bool apretado, avisado, rebotando` también puede salir bien. Cuenta cuántas de sus ocho combinaciones no quieren decir nada.
 

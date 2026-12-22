@@ -1,6 +1,6 @@
 {
   "id": "patrones-empotrados/objetos",
-  "huella": "374cf3dd185211e7d4115695d445ce3c6b25c4780b1aeb6bc920d77d17eceb13",
+  "huella": "9c486ed4944f5639abe72836a89ca0e162a10d5c978aea58133f5e58e964f7e8",
   "huellas": {
     "manifiesto": "f79d0fa5389d4eb481de13507723f2dc55ab25f0aa2f9291a4445b695e00406e",
     "archivos": [
@@ -14,11 +14,11 @@
       },
       {
         "nombre": "boton.c",
-        "huella": "3bf2b1d3bbbefcd330a01c510c9bb69efce7e839af0b177b1a91b36c8c8f3cb9"
+        "huella": "f803f265639c6e303b6bd629706c4ad20ef4f127c075736af65aee000bffc2c2"
       },
       {
         "nombre": "larga.c",
-        "huella": "51f3edd0f80e0d9bc01bb7957d02d3ceaf581fbc3bca537012e606a5607dea7a"
+        "huella": "3f1db2927c7e7f4663bb71a924f2d0ffc37fd8d63d670f6ab99657acfb77ac30"
       },
       {
         "nombre": "particulas.c",
@@ -26,7 +26,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-22T05:26:08.311Z",
+  "ejecutado": "2026-12-22T10:52:59.268Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -46,7 +46,7 @@
       "orden": "gcc -std=c23 -Wall -Wextra -O2 larga.c marco.c -o larga && ./larga",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": " 350 ms  pulsación corta\n1925 ms  pulsación larga\n",
+      "salida": " 373 ms  pulsación corta\n1925 ms  pulsación larga\n",
       "errores": ""
     },
     {

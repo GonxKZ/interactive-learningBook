@@ -1,0 +1,29 @@
+{
+  "id": "llamadas-al-sistema/puntero-malo",
+  "huella": "9b69f8e448ee9c9fb3c740362db4dd218c715e52ab122d17350f5637f6fa6a16",
+  "huellas": {
+    "manifiesto": "8f4b31bc3666ac05ed09efe12674eda9e96cd6c618c8321b31fb63c96a263b45",
+    "archivos": [
+      {
+        "nombre": "puntero.c",
+        "huella": "ba41801835efd8ddce78ff7b78805458bc5b7bfe0802d0797febd5cbc7ac9392"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:14:57.955Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -O0 puntero.c -o puntero && ./puntero",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": "write: Bad address\nha devuelto -1 y sigo vivo\nahora lo leo yo\n"
+    }
+  ]
+}

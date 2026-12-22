@@ -244,7 +244,7 @@ def estados(marco, ident_marco):
     anteriores = A_LA_VISTA.get(ident_marco, set())
     resultado = []
     for simbolo in simbolos_a_la_vista(marco):
-        ident = f"{ident_marco}/{simbolo.name}@{simbolo.line}"
+        ident = f"{ident_marco}/{simbolo.name}:{simbolo.line}"
         if any(ident == visto for visto, _ in resultado):
             continue
         if simbolo.is_argument or simbolo.line < linea or (simbolo.line == linea and ident in anteriores):

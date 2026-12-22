@@ -103,7 +103,14 @@ describe('una lista enlazada que crece y se vacía', () => {
     const impresion = lista.cambios(primera ?? -1).impresion;
     expect(impresion?.texto).toBe('30\n');
     expect(impresion?.datos).toEqual([
-      { fuente: { clase: 'dato', id: 'bloque-3/0.valor', camino: false }, texto: '30', lugar: 0 },
+      {
+        fuentes: [
+          { clase: 'dato', id: 'marco-1/p:31', camino: true },
+          { clase: 'dato', id: 'bloque-3/0.valor', camino: false },
+        ],
+        texto: '30',
+        lugar: 0,
+      },
     ]);
   });
 
@@ -183,6 +190,7 @@ describe('otros programas grabados', () => {
       'colgante',
       'estaticas',
       'enredo',
+      'origenes',
     ];
     const historias = await Promise.all(ids.map((id) => historiaDe(`ejecuciones/${id}`)));
     let conocidos = 0;
@@ -207,6 +215,69 @@ describe('otros programas grabados', () => {
     }
     // Lo que no se sabe es lo que hace una línea entera de golpe, como un bucle escrito en una sola.
     expect(conocidos / total).toBeGreaterThan(0.8);
+  });
+});
+
+describe('un programa de C++ lleno de valores que podrían venir de dos sitios', () => {
+  let origenes: Historia;
+  beforeAll(async () => {
+    origenes = await historiaDe('ejecuciones/origenes');
+  });
+  const escrito = (texto: string): readonly (readonly string[])[] =>
+    pasos(origenes, texto)
+      .map((indice) => resumen(origenes, indice))
+      .filter((lineas) => lineas.length > 0);
+
+  it('fib(n - 1) + fib(n - 2): cada argumento, de su llamada; de la suma no se dice nada', () => {
+    expect(escrito('fib(n - 1) + fib(n - 2)')).toEqual([
+      ["`n`: · → 2 ← `n` '1'"],
+      ["`n`: · → 1 ← `n` '1'"],
+      ["`n`: · → 0 ← `n` '2'"],
+      ["`n`: · → 1 ← `n` '2'"],
+    ]);
+    const sumas = origenes.instantes.flatMap(({ devuelto }, k) =>
+      devuelto !== undefined && ['marco-2', 'marco-3'].includes(devuelto.marco)
+        ? [origenes.cambios(k - 1).devuelto]
+        : [],
+    );
+    expect(sumas).toEqual([[], []]);
+  });
+
+  it('el 0 al que vuelve `turno` no es el del principio', () => {
+    const turnos = escrito('int turno = 0').flat();
+    expect(turnos[0]).toBe("`turno`: · → 0 ← '0'");
+    expect(new Set(turnos.slice(1).map((linea) => linea.split('← ')[1]))).toEqual(
+      new Set(["`turno` '1' '2'"]),
+    );
+  });
+
+  it('dos variables `veces` y una macro que cambia dos cosas: la línea, y nada más', () => {
+    expect(escrito('veces += 1').flat()).toEqual(['`veces`: 1 → 2 ← la línea', '`veces`: 1 → 2 ← la línea']);
+    expect(escrito('CAMBIA(a, b)')).toEqual([['`a`: 5 → 7 ← la línea', '`b`: 7 → 5 ← la línea']]);
+  });
+
+  it('un método lee los campos de su objeto', () => {
+    expect(escrito('saldo += cuanto')).toEqual([
+      ['`cuenta.saldo` de `main`: 1 → 6 ← (`this`) `cuenta.saldo` de `main` `cuanto`'],
+    ]);
+  });
+
+  it('en la salida, cada dato en su hueco', () => {
+    const impreso = (texto: string) =>
+      pasos(origenes, texto).flatMap((indice) => {
+        const { impresion } = origenes.cambios(indice);
+        return impresion === null
+          ? []
+          : [
+              impresion.datos.map(
+                ({ fuentes, lugar }) => `${enCorto(origenes, indice, fuentes)} en ${lugar}`,
+              ),
+            ];
+      });
+    expect(impreso('Paso 1')).toEqual([['`a` en 8']]);
+    // La primera llamada se escribió antes de hacer la segunda: ya no se sabe qué fue cada 1.
+    expect(impreso('" de "')).toEqual([[]]);
+    expect(impreso('%d%% de %d')).toEqual([['`a` en 0', 'devuelto en 6']]);
   });
 });
 

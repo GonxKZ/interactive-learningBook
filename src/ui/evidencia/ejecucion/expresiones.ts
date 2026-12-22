@@ -56,8 +56,8 @@ export function trocear(linea: string): readonly Simbolo[] {
 
 /** Lo que vale una expresión, o un valor suelto, para poder compararlo con lo que hay en la memoria. */
 export type Valor =
-  /** Con `real`, dividir no redondea. */
-  | { readonly clase: 'numero'; readonly numero: number; readonly real?: true }
+  /** Con `real`, dividir no redondea. Uno `natural` (`unsigned`, `size_t`) no baja de cero: da la vuelta. */
+  | { readonly clase: 'numero'; readonly numero: number; readonly real?: true; readonly natural?: true }
   /** `null` es el puntero nulo; si no, la letra de su dirección y lo que señala, cuando se sabe. */
   | { readonly clase: 'puntero'; readonly apuntaA: string | null; readonly letra: string | null };
 
@@ -77,11 +77,14 @@ export interface Resultado {
 }
 
 const REAL = /\b(?:float|double|f32|f64)\b/u;
+const NATURAL = /\b(?:unsigned|size_t|u?intptr_t|uint\w*_t)\b/u;
 const NULOS = new Set(['NULL', 'nullptr', 'null', 'None', 'nil']);
 const LOGICOS: Readonly<Record<string, number>> = { true: 1, false: 0, True: 1, False: 0 };
 const ESCAPES: Readonly<Record<string, number>> = { n: 10, t: 9, r: 13, '0': 0, '\\': 92, "'": 39, '"': 34 };
 
 function numeroDe(texto: string): number | null {
+  // En C, 010 es ocho.
+  if (/^0\d/u.test(texto) && !/[.eE]/u.test(texto)) return null;
   const limpio = /^0[xX]/u.test(texto) ? texto.replace(/[uUlL]+$/u, '') : texto.replace(/[uUlLfF]+$/u, '');
   const numero = Number(limpio);
   return Number.isFinite(numero) && limpio !== '' ? numero : null;
@@ -94,8 +97,9 @@ function caracterDe(texto: string): number | null {
   return punto !== undefined && String.fromCodePoint(punto) === dentro ? punto : null;
 }
 
-function cifra(numero: number, real: boolean): Valor {
-  return real ? { clase: 'numero', numero, real } : { clase: 'numero', numero };
+function cifra(numero: number, real: boolean, natural = false): Valor {
+  if (real) return { clase: 'numero', numero, real };
+  return natural ? { clase: 'numero', numero, natural } : { clase: 'numero', numero };
 }
 
 /** Lo que vale un dato grabado: «65 'A'» es 65, «true» es 1, «‹B›» es una dirección. */
@@ -111,7 +115,8 @@ export function valorDeDato({
   const logico = LOGICOS[valor];
   if (logico !== undefined) return { clase: 'numero', numero: logico };
   const numero = /^[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?(?=$| ')/iu.exec(valor)?.[0];
-  return numero === undefined ? null : cifra(Number(numero), /[.e]/iu.test(numero) || REAL.test(tipo));
+  if (numero === undefined) return null;
+  return cifra(Number(numero), /[.e]/iu.test(numero) || REAL.test(tipo), NATURAL.test(tipo));
 }
 
 export function esNulo(valor: Valor): boolean {
@@ -193,7 +198,17 @@ function operar(signo: string, a: number, b: number, real: boolean): number | nu
   }
 }
 
-/** Una comparación o un «y», o `null` si el signo es otra cosa o no se puede decidir. */
+/** Una cuenta con dos valores, o `null` si el lenguaje no la haría como aquí. */
+function calcular(signo: string, a: Valor, b: Valor): Valor | null {
+  if (a.clase !== 'numero' || b.clase !== 'numero') return null;
+  const real = a.real === true || b.real === true;
+  const natural = !real && (a.natural === true || b.natural === true);
+  const numero = operar(signo, a.numero, b.numero, real);
+  if (numero === null || (!real && !Number.isSafeInteger(numero))) return null;
+  return natural && Math.min(a.numero, b.numero, numero) < 0 ? null : cifra(numero, real, natural);
+}
+
+/** Una comparación, o `null` si el signo es otra cosa o no se puede decidir. */
 function comparar(memoria: Memoria, signo: string, a: Valor, b: Valor): boolean | null {
   if (signo === '==' || signo === '!=') {
     const comparables = a.clase === 'numero' || b.clase === 'numero' || esNulo(a) || esNulo(b);
@@ -202,6 +217,9 @@ function comparar(memoria: Memoria, signo: string, a: Valor, b: Valor): boolean 
     return iguales || comparables ? iguales === (signo === '==') : null;
   }
   if (a.clase !== 'numero' || b.clase !== 'numero') return null;
+  // -1 no es menor que un `unsigned`: se convierte en uno enorme.
+  const natural = a.natural === true || b.natural === true;
+  if (natural && Math.min(a.numero, b.numero) < 0) return null;
   switch (signo) {
     case '<':
       return a.numero < b.numero;
@@ -211,16 +229,12 @@ function comparar(memoria: Memoria, signo: string, a: Valor, b: Valor): boolean 
       return a.numero <= b.numero;
     case '>=':
       return a.numero >= b.numero;
-    case '&&':
-      return a.numero !== 0 && b.numero !== 0;
-    case '||':
-      return a.numero !== 0 || b.numero !== 0;
     default:
       return null;
   }
 }
 
-function deCamino(fuentes: readonly Fuente[]): readonly Fuente[] {
+export function deCamino(fuentes: readonly Fuente[]): readonly Fuente[] {
   return fuentes.flatMap((fuente) => (fuente.clase === 'dato' ? [{ ...fuente, camino: true }] : []));
 }
 
@@ -229,9 +243,12 @@ export interface Ambito {
   readonly memoria: Memoria;
   /** El marco cuyas variables se ven. */
   readonly marco: string;
-  /** Lo que ha devuelto la función a la que llama esta línea, si acaba de volver. */
+  /** Lo que ha devuelto la función a la que llama esta línea, si acaba de volver y no hay duda de cuál es. */
   readonly devuelto?: { readonly funcion: string; readonly valor: Valor } | null;
 }
+
+/** Una lambda usa lo que ha capturado como si fuera suyo, y a veces es la variable de fuera y otras una copia. */
+const CAPTURADO = '__closure';
 
 function porNombre({ memoria, marco }: Ambito, nombre: string): DatoEnMemoria | null {
   const contenedor = memoria.contenedores.get(marco);
@@ -239,16 +256,20 @@ function porNombre({ memoria, marco }: Ambito, nombre: string): DatoEnMemoria | 
   // Si dos se llaman igual, se ve la de dentro: la que se declaró después.
   const local = locales.findLast((dato) => dato.nombre === nombre);
   if (local !== undefined) return local;
-  for (const region of memoria.instante.regiones) {
-    const global = region.datos.find((dato) => dato.nombre === nombre);
-    if (global !== undefined) return global;
-  }
-  return null;
+  if (locales.some((dato) => dato.nombre === CAPTURADO)) return null;
+  // Las `static` de cada función están todas juntas: si dos se llaman igual, no se sabe cuál es.
+  const globales = memoria.instante.regiones.flatMap(({ datos }) =>
+    datos.filter((dato) => dato.nombre === nombre),
+  );
+  return globales.length === 1 ? (globales[0] ?? null) : null;
 }
 
 class Lector {
   readonly #simbolos: readonly Simbolo[];
   readonly #ambito: Ambito;
+  /** Los datos que ha habido que mirar y cuántas veces, y los nombres que no ha encontrado. */
+  readonly leidos = new Map<string, number>();
+  readonly desconocidos = new Set<string>();
   #lugar = 0;
 
   constructor(simbolos: readonly Simbolo[], ambito: Ambito) {
@@ -283,6 +304,9 @@ class Lector {
     const destino = destinoDe(memoria, parcial.id);
     const dato = destino === null ? undefined : memoria.fichas.get(destino.id)?.dato;
     if (dato === undefined) return null;
+    // Un array se usa por su dirección, que no cambia: nadie lee lo que guarda.
+    const porDireccion = dato.partes.length > 0 || (esTexto(dato) && destino?.id === parcial.id);
+    if (!porDireccion) this.leidos.set(parcial.id, (this.leidos.get(parcial.id) ?? 0) + 1);
     const fuentes: readonly Fuente[] = [...parcial.fuentes, { clase: 'dato', id: parcial.id, camino: false }];
     if (esTexto(dato)) {
       // Un carácter de un texto, o el texto entero, que se usa por su dirección.
@@ -405,16 +429,29 @@ class Lector {
         fuentes: [{ clase: 'literal', texto, desde, hasta }],
       };
     }
-    if (this.#es('(')) {
-      this.#lugar++;
-      this.#saltar();
-      const devuelto = this.#ambito.devuelto;
-      return devuelto?.funcion === texto
-        ? { clase: 'valor', valor: devuelto.valor, fuentes: [{ clase: 'devuelto' }] }
-        : NADA;
-    }
+    if (this.#es('(')) return this.#llamada(texto);
     const dato = porNombre(this.#ambito, texto);
+    const objeto = porNombre(this.#ambito, 'this');
+    if (objeto !== null && dato?.id !== objeto.id && (dato === null || this.#esGlobal(dato))) {
+      // Dentro de un método, un campo del objeto tapa a lo global que se llame igual.
+      return this.#campo(this.#seguir(this.leer({ clase: 'sitio', id: objeto.id, fuentes: [] })), texto);
+    }
+    if (dato === null) this.desconocidos.add(texto);
     return dato === null ? NADA : { clase: 'sitio', id: dato.id, fuentes: [] };
+  }
+
+  #esGlobal({ id }: DatoEnMemoria): boolean {
+    return this.#ambito.memoria.fichas.get(id)?.contenedor.clase === 'region';
+  }
+
+  /** Salta los argumentos de una llamada. Vale lo que ha devuelto, si es la que acaba de volver. */
+  #llamada(funcion: string): Parcial {
+    this.#lugar++;
+    this.#saltar();
+    const { devuelto } = this.#ambito;
+    return devuelto?.funcion === funcion
+      ? { clase: 'valor', valor: devuelto.valor, fuentes: [{ clase: 'devuelto' }] }
+      : NADA;
   }
 
   #sufijos(partida: Parcial): Parcial {
@@ -430,6 +467,10 @@ class Lector {
         const nombre = this.#mirar();
         if (nombre?.clase !== 'nombre') return NADA;
         this.#lugar++;
+        if (this.#es('(')) {
+          actual = this.#llamada(nombre.texto);
+          continue;
+        }
         actual = this.#campo(flecha ? this.#seguir(this.leer(actual)) : actual, nombre.texto);
       } else if (this.#es('(')) {
         this.#lugar++;
@@ -495,14 +536,21 @@ class Lector {
   #combinar(signo: string, a: Resultado | null, b: Resultado | null): Parcial {
     if (a === null || b === null) return NADA;
     const fuentes = [...a.fuentes, ...b.fuentes];
+    if (signo === '&&' || signo === '||') {
+      if (a.valor.clase !== 'numero' || b.valor.clase !== 'numero') return NADA;
+      const [primero, segundo] = [a.valor.numero !== 0, b.valor.numero !== 0];
+      // Si lo de la izquierda ya decide, lo de la derecha no se llega a mirar.
+      const basta = primero === (signo === '||');
+      const vale = signo === '&&' ? primero && segundo : primero || segundo;
+      return { clase: 'valor', valor: cifra(vale ? 1 : 0, false), fuentes: basta ? a.fuentes : fuentes };
+    }
     const logico = comparar(this.#ambito.memoria, signo, a.valor, b.valor);
     if (logico !== null) {
       return { clase: 'valor', valor: { clase: 'numero', numero: logico ? 1 : 0 }, fuentes };
     }
     if (a.valor.clase === 'numero' && b.valor.clase === 'numero') {
-      const real = a.valor.real === true || b.valor.real === true;
-      const numero = operar(signo, a.valor.numero, b.valor.numero, real);
-      return numero === null ? NADA : { clase: 'valor', valor: cifra(numero, real), fuentes };
+      const valor = calcular(signo, a.valor, b.valor);
+      return valor === null ? NADA : { clase: 'valor', valor, fuentes };
     }
     if (a.valor.clase === 'puntero' && b.valor.clase === 'numero' && (signo === '+' || signo === '-')) {
       const sitio = this.#seguir(a, signo === '+' ? b.valor.numero : -b.valor.numero);
@@ -525,18 +573,39 @@ class Lector {
   }
 }
 
+export interface Lectura {
+  readonly resultado: Resultado | null;
+  /** Lo que se ha mirado para calcularlo y cuántas veces, también si no se ha podido acabar. */
+  readonly leidos: ReadonlyMap<string, number>;
+  /** Nombres que en esa memoria no son de nadie. */
+  readonly desconocidos: ReadonlySet<string>;
+}
+
+export function leerExpresion(simbolos: readonly Simbolo[], ambito: Ambito): Lectura {
+  const lector = new Lector(simbolos, ambito);
+  const resultado = simbolos.length === 0 ? null : lector.valor();
+  return { resultado, leidos: lector.leidos, desconocidos: lector.desconocidos };
+}
+
 export function evaluarExpresion(simbolos: readonly Simbolo[], ambito: Ambito): Resultado | null {
-  return simbolos.length === 0 ? null : new Lector(simbolos, ambito).valor();
+  return leerExpresion(simbolos, ambito).resultado;
+}
+
+/** El sitio que nombra una expresión, y lo que ha habido que mirar para llegar a él. */
+export function buscarSitio(
+  simbolos: readonly Simbolo[],
+  ambito: Ambito,
+): { readonly id: string | null } & Pick<Lectura, 'leidos' | 'desconocidos'> {
+  const lector = new Lector(simbolos, ambito);
+  const id = simbolos.length === 0 ? null : lector.sitio();
+  return { id, leidos: lector.leidos, desconocidos: lector.desconocidos };
 }
 
 export function sitioDe(simbolos: readonly Simbolo[], ambito: Ambito): string | null {
-  return simbolos.length === 0 ? null : new Lector(simbolos, ambito).sitio();
+  return buscarSitio(simbolos, ambito).id;
 }
 
 /** Lo que calcula `x += y` con lo que había en `x`. */
 export function componer(signo: string, antes: Valor, resultado: Valor): Valor | null {
-  if (antes.clase !== 'numero' || resultado.clase !== 'numero') return null;
-  const real = antes.real === true || resultado.real === true;
-  const numero = operar(signo, antes.numero, resultado.numero, real);
-  return numero === null ? null : cifra(numero, real);
+  return calcular(signo, antes, resultado);
 }

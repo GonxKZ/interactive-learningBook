@@ -1,5 +1,12 @@
-/** Una obra de la biblioteca primaria, tal como la conoce el libro. */
-import type { IdCarpeta, IdHiperarista, IdHito, IdRecurso, IdRuta } from '../compartido/identificadores.ts';
+/** Una obra que el libro puede citar, tal como la conoce: de la biblioteca primaria o añadida. */
+import type {
+  IdCapitulo,
+  IdCarpeta,
+  IdHiperarista,
+  IdHito,
+  IdRecurso,
+  IdRuta,
+} from '../compartido/identificadores.ts';
 
 /** Qué clase de documento es y qué permite su licencia. La interfaz lo muestra siempre junto a la cita. */
 export const ACCESOS = [
@@ -81,6 +88,16 @@ export type Prerrequisito =
   | { readonly clase: 'carpeta'; readonly id: IdCarpeta }
   | { readonly clase: 'saber'; readonly texto: string };
 
+/** Lo que se sabe de una obra que no está descargada y se consulta en su sitio (`datos/anadidas/`). */
+export interface Anadida {
+  /** La versión, la etiqueta o la fecha que fija su texto: «Python 3.15.3». */
+  readonly edicion: string;
+  /** El día en que se abrió: «2026-12-22». */
+  readonly abierta: string;
+  /** Los capítulos que la piden. */
+  readonly capitulos: readonly IdCapitulo[];
+}
+
 export interface Recurso {
   readonly id: IdRecurso;
   readonly titulo: string;
@@ -95,7 +112,7 @@ export interface Recurso {
   readonly nivel: Nivel;
   readonly idioma: 'en' | 'es';
   readonly url: string;
-  /** `null` en las referencias comerciales. */
+  /** `null` en las referencias comerciales y en las añadidas. */
   readonly archivo: ArchivoLocal | null;
   /** La misma obra, archivada también en otra carpeta: esta ficha es una copia de aquella. */
   readonly copiaDe: IdRecurso | null;
@@ -109,4 +126,6 @@ export interface Recurso {
   readonly hiperaristas: readonly IdHiperarista[];
   readonly hitos: readonly IdHito[];
   readonly rutas: readonly IdRuta[];
+  /** Solo en las que no están en la biblioteca. Quien cuenta o recorre la biblioteca las deja fuera. */
+  readonly anadida?: Anadida;
 }

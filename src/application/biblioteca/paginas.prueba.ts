@@ -3,8 +3,10 @@ import type { Recurso } from '#dominio/catalogo/recurso.ts';
 import type { IdRecurso } from '#dominio/compartido/identificadores.ts';
 import { indexarConexiones } from '#dominio/conexiones/conexiones.ts';
 import { carpeta, hipergrafo, obra, ruta, tema } from './_pruebas/obras.ts';
+import { compactar } from './catalogo.ts';
 import {
   carpetasPublicables,
+  obrasAnadidas,
   obrasPublicables,
   prepararCarpeta,
   prepararObra,
@@ -116,6 +118,26 @@ describe('páginas de la biblioteca', () => {
     ]);
     expect(prepararObra(biblioteca, '00-origen')).toBeNull();
     expect(prepararCarpeta(biblioteca, '00_fuentes_origen')).toBeNull();
+  });
+
+  it('una obra añadida tiene página y no cuenta con las de la biblioteca ni con las de su materia', () => {
+    const anadida = { edicion: 'la 3.15.3', abierta: '2026-12-22', capitulos: ['enteros'] };
+    const enteros = obra({ id: 'enteros-3-15', titulo: 'Integer Objects', anadida });
+    const abaco = obra({ id: 'abaco', titulo: 'Ábaco', anadida, carpeta: '00_fuentes_origen' });
+    const sumada = bibliotecaDePrueba([origen, turing, enteros, comercial, copia, abaco]);
+    expect(obrasPublicables(sumada)).toEqual(obrasPublicables(biblioteca));
+    expect(carpetasPublicables(sumada)).toEqual(carpetasPublicables(biblioteca));
+    expect(prepararCarpeta(sumada, '01_fundamentos_calculo_y_maquina')?.total).toBe(2);
+    expect(compactar(sumada)).toEqual(compactar(biblioteca));
+    expect(obrasAnadidas(sumada).map(({ id }) => id)).toEqual(['abaco', 'enteros-3-15']);
+    expect(obrasAnadidas(biblioteca)).toEqual([]);
+    expect(prepararObra(sumada, 'enteros-3-15')).toMatchObject({
+      recurso: { anadida },
+      enlaceLocal: null,
+      enlaceOficial: 'https://ejemplo.org/enteros-3-15',
+      formato: null,
+      tamano: null,
+    });
   });
 
   it('prepara una obra con archivo local codificado, hitos, temas, rutas y citas del libro', () => {

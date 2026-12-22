@@ -7,6 +7,7 @@
  * la instantánea se lee junto al original sin saltos.
  */
 import { z } from 'zod';
+import type { ObraAnadida } from '#dominio/catalogo/anadidas.ts';
 import { ACCESOS } from '#dominio/catalogo/recurso.ts';
 import type { Prerrequisito } from '#dominio/catalogo/recurso.ts';
 import type { CorreccionDeObra } from '#dominio/catalogo/correcciones.ts';
@@ -375,6 +376,38 @@ export const esquemaDeCorreccionesDelCatalogo = z
       (typeof fila.id === 'string' ? [fila.id] : fila.id).map((id) => ({ ...fila, id })),
     ),
   ) satisfies z.ZodType<readonly CorreccionDeObra[]>;
+
+/**
+ * `datos/anadidas/<id>.json`: una obra que el libro cita y la biblioteca no tiene. Son los campos del catálogo, con
+ * sus mismas reglas, menos los que describen el documento guardado y su sitio en el grafo.
+ */
+export const esquemaDeAnadida = esquemaDeObra
+  .pick({
+    id: true,
+    title: true,
+    authors: true,
+    year: true,
+    first_year: true,
+    category: true,
+    topic_folder: true,
+    subtopics: true,
+    level: true,
+    language: true,
+    canonical_url: true,
+    access_group: true,
+    access_type: true,
+    license: true,
+    related_ids: true,
+    why_essential: true,
+    web_ready_summary: true,
+  })
+  .extend({
+    authors: z.array(texto).min(1),
+    license_family: z.enum([...FAMILIAS_DE_LICENCIA, ...FAMILIAS_ANADIDAS]),
+    edition: texto,
+    opened: z.iso.date(),
+    chapters: z.array(z.string().regex(PATRON_DE_ID)),
+  }) satisfies z.ZodType<ObraAnadida>;
 
 /** `datos/ortografia/grafo.es.json`: elemento → campo original → texto con tildes. */
 export const esquemaDeOrtografia = z.record(texto, z.record(texto, texto));

@@ -1,0 +1,38 @@
+{
+  "id": "hilos/pilas",
+  "huella": "560d6db3cc0ddc1d9faf7a10845367cc624cebbbc2547fee2707551c9e41c763",
+  "huellas": {
+    "manifiesto": "ac28192e82feaf65313f5c69527849116eabba618a900aabc3f6d40a11202864",
+    "archivos": [
+      {
+        "nombre": "pilas.c",
+        "huella": "49145ccec62691fbc874835bfa144aa1116059b9308aa5f96da400baaf7bd787"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:49:39.118Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "strace": "strace -- version 6.19"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra pilas.c -o pilas && ./pilas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la local del primer hilo:  ‹A›\nla local del segundo hilo: ‹B›\nde una a otra hay 8392704 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "traza",
+      "orden": "strace -f -qq -e signal=none -e trace=mmap,madvise,clone3 -o traza.txt ./pilas > /dev/null; sed -n '/MAP_STACK/,/clone3/p' traza.txt | head -n 3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6     mmap(NULL, 8392704, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS|MAP_STACK, -1, 0) = ‹A›\n6     madvise(‹A›, 4096, MADV_GUARD_INSTALL) = 0\n6     clone3({flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, child_tid=‹B›, parent_tid=‹B-0x358›, exit_signal=0, stack=‹A›, stack_size=0x7fff80, tls=‹B-0x628›} => {parent_tid=[7]}, 88) = 7\n",
+      "errores": ""
+    }
+  ]
+}

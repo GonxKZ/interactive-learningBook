@@ -1,0 +1,38 @@
+{
+  "id": "leer-ensamblador/nombres-de-mentira",
+  "huella": "2e5653a86222663ff237cde0eb88b6b445d53cadb1778593c89b58b6614da6d1",
+  "huellas": {
+    "manifiesto": "e04ef166914b06b5b4a25b322ffa706048ad54943b077cdd6d7f14f1f12c7051",
+    "archivos": [
+      {
+        "nombre": "nombres.s",
+        "huella": "68ab2cc9cb416a56c147afa70e3be7188f48ea7c560e7dae8fc2c04f7ec58104"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:38:54.508Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "con-nombres",
+      "orden": "clang --target=riscv64-linux-gnu -march=rv64g -c nombres.s -o nombres.o && llvm-objdump -d --no-show-raw-insn nombres.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nnombres.o:\tfile format elf64-littleriscv\n\nDisassembly of section .text:\n\n0000000000000000 <.text>:\n       0:      \tli\ta0, 0x5\n       4:      \tlui\ta0, 0x18\n       8:      \taddi\ta0, a0, 0x6a0\n       c:      \tmv\ta0, a1\n      10:      \tnot\ta0, a1\n      14:      \tbeqz\ta0, 0x1c <fin>\n      18:      \tj\t0x1c <fin>\n\n000000000000001c <fin>:\n      1c:      \tret\n",
+      "errores": ""
+    },
+    {
+      "id": "de-verdad",
+      "orden": "llvm-objdump -d --no-show-raw-insn -M no-aliases nombres.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nnombres.o:\tfile format elf64-littleriscv\n\nDisassembly of section .text:\n\n0000000000000000 <.text>:\n       0:      \taddi\ta0, zero, 0x5\n       4:      \tlui\ta0, 0x18\n       8:      \taddi\ta0, a0, 0x6a0\n       c:      \taddi\ta0, a1, 0x0\n      10:      \txori\ta0, a1, -0x1\n      14:      \tbeq\ta0, zero, 0x1c <fin>\n      18:      \tjal\tzero, 0x1c <fin>\n\n000000000000001c <fin>:\n      1c:      \tjalr\tzero, 0x0(ra)\n",
+      "errores": ""
+    }
+  ]
+}

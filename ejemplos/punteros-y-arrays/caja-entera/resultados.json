@@ -1,0 +1,53 @@
+{
+  "id": "punteros-y-arrays/caja-entera",
+  "huella": "9c542d1bd1eac5b71259f74200e28370b960b931d908c449dd367e320227b21b",
+  "huellas": {
+    "manifiesto": "9f3d9e2fb7118c9c06e74820362d9994f789f5cbdae75dc3f092069977bafbc9",
+    "archivos": [
+      {
+        "nombre": "caja-entera.c",
+        "huella": "996f0384df222952b23af34a7ba6e6ddb643075939f58123f9357319d0011a62"
+      },
+      {
+        "nombre": "cinco-justas.c",
+        "huella": "2d641a576aee73d6786d7329e74788c6dce6804140afcf64727be2f9385001b7"
+      },
+      {
+        "nombre": "con-cuatro.c",
+        "huella": "33e125ad7dc953c6cbecd027f818a8a7897b38db6a6c620b74d36af5879c3fc0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:38:47.602Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra caja-entera.c -o caja-entera && ./caja-entera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a       en el byte 0\n&a      en el byte 0\na + 1   en el byte 4\n&a + 1  en el byte 40\n",
+      "errores": ""
+    },
+    {
+      "id": "cinco-justas",
+      "orden": "gcc -std=c23 -Wall -Wextra cinco-justas.c -o cinco-justas && ./cinco-justas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 4 6 7 9 \n",
+      "errores": ""
+    },
+    {
+      "id": "con-cuatro",
+      "orden": "gcc -std=c23 -c con-cuatro.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "con-cuatro.c: In function ‘main’:\ncon-cuatro.c:11:11: error: passing argument 1 of ‘avanzar’ from incompatible pointer type [-Wincompatible-pointer-types]\n   11 |   avanzar(&cuatro);\n      |           ^~~~~~~\n      |           |\n      |           struct particula (*)[4]\ncon-cuatro.c:7:33: note: expected ‘struct particula (*)[5]’ but argument is of type ‘struct particula (*)[4]’\n    7 | void avanzar(struct particula (*caja)[5]);\n      |              ~~~~~~~~~~~~~~~~~~~^~~~~~~~\n"
+    }
+  ]
+}

@@ -6,6 +6,7 @@ const portada: Laboratorio = {
   resumen:
     'Un objeto deja de usarse y alguien tiene que notarlo: quien programa, un dueño, un contador, un recolector o el compilador.',
   mesas: ['cuatro-maneras', 'tres-colores'],
+  previstas: ['prestamos'],
 };
 
 export default portada;

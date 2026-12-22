@@ -1,0 +1,29 @@
+{
+  "id": "enteros/ensanchar",
+  "huella": "d24e1f60204d1bc124c1580c2db5f6f41f74fc638dbcc1ec6ed69ccf253cee0b",
+  "huellas": {
+    "manifiesto": "f30db3be0cdb9c7081b4ef1b4b058d0b9425f6444b276fa9862139450727f007",
+    "archivos": [
+      {
+        "nombre": "ensanchar.c",
+        "huella": "731503ce6e0ed8b7d5740e82fe806f51833761173991359594ce08d530ca19cc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:50:24.768Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra ensanchar.c -o ensanchar && ./ensanchar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en 8 bits:  fb y fb\nen 32 bits: fffffffb y 000000fb\nvalen:      -5 y 251\n300 cortado a 8 bits: 44\n",
+      "errores": ""
+    }
+  ]
+}

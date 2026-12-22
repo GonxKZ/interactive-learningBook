@@ -1,0 +1,32 @@
+{
+  "id": "llamadas-y-pila/zona-roja",
+  "titulo": "Usar la pila sin mover el puntero",
+  "archivos": [
+    "hoja.c"
+  ],
+  "pasos": [
+    {
+      "id": "con",
+      "titulo": "Con zona roja",
+      "orden": "gcc -std=c23 -O2 -fcf-protection=none -fno-stack-protector -c hoja.c -o con.o && llvm-objdump -d --no-show-raw-insn con.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "imulq"
+        }
+      }
+    },
+    {
+      "id": "sin",
+      "titulo": "Como se compila el núcleo de Linux",
+      "orden": "gcc -std=c23 -O2 -fcf-protection=none -fno-stack-protector -mno-red-zone -c hoja.c -o sin.o && llvm-objdump -d --no-show-raw-insn sin.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "subq"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

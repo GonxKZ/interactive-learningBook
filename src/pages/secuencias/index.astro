@@ -46,3 +46,10 @@ const paginaDe = (id: string): string => direccionDe(`secuencia:${id}`, import.m
     </ol>
   </Libro>
 </Documento>
+
+<style>
+  /* El código va en su propia caja, y a ella no llega el subrayado del enlace. */
+  h2 a :global(code) {
+    text-decoration: inherit;
+  }
+</style>

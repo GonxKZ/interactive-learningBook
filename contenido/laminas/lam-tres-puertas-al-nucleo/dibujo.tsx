@@ -113,15 +113,18 @@ export default function Dibujo() {
           detalle="lee el motivo"
         />
         <Bloque pieza="trapframe" x={272} y={188} ancho={184} alto={96} rotulo="El trapframe">
-          {/* 31 registros y, en la última celda, la dirección de vuelta. */}
+          {/* Los 31 registros y, aparte, la dirección de vuelta. */}
+          <Celdas x={12} y={48} filas={1} columnas={16} ancho={6.5} alto={16} />
+          <Celdas x={12} y={64} filas={1} columnas={15} ancho={6.5} alto={16} />
           <Celdas
-            x={12}
+            x={122}
             y={48}
-            filas={2}
-            columnas={16}
-            ancho={10}
-            alto={16}
-            trama={(fila, columna) => (fila === 1 && columna === 15 ? 'diagonal' : null)}
+            filas={1}
+            columnas={1}
+            ancho={52}
+            alto={32}
+            cuerpo={13}
+            texto={() => 'vuelta'}
           />
         </Bloque>
         {DESTINOS.map(({ pieza, rotulo, detalle }, lugar) => (

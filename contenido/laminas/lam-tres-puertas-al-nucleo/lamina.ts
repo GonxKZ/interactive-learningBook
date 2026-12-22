@@ -299,7 +299,7 @@ const lamina: Lamina = {
       ingles: 'trapframe',
       categoria: 'implementacion',
       queEs:
-        'Una página por proceso. Mientras trabaja el núcleo guarda los 31 registros del programa y, en la celda rayada, su dirección de vuelta.',
+        'Una página por proceso. Mientras trabaja el núcleo guarda los 31 registros del programa y, en una casilla aparte, su dirección de vuelta.',
       porQue:
         'El núcleo va a usar esos mismos registros. Y si entre medias entra otro programa, el procesador pisa `sepc` con la dirección de vuelta del otro.',
       sinElla: 'El programa volvería con los registros del núcleo y quizá a la dirección de otro.',

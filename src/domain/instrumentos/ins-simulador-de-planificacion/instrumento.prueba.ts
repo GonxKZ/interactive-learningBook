@@ -269,12 +269,12 @@ describe('lo que descubre cada escena', () => {
     [
       'llega-tarde',
       1,
-      'En el 45, a A le quedan 21 ms y sigue. C sí se lo había quitado, en el 20. Con ese único cambio, el retorno medio pasa de 52,3 ms a 41 ms.',
+      'Cuando llega B, A solo necesita ya 21 ms y sigue. C sí se lo había quitado, en el 20. Con ese único cambio, el retorno medio pasa de 52,3 ms a 41 ms.',
     ],
     ['turnos', 2, 'La respuesta media es de 6 ms contra 14 ms'],
     ['turnos-cortos', 2, 'En el 89. Con turnos de 10 ms habría sido en el 65.'],
     ['solapar', 2, 'Todo acaba en el 66 y no en el 106.'],
-    ['aprende', 1, 'Ha gastado arriba los 10 ms y ha bajado con 8 por hacer.'],
+    ['aprende', 1, 'En la de en medio, en el 88. Ha gastado arriba los 10 ms y ha bajado con 8 por hacer.'],
     ['hambre', 2, 'Son 50 ms.'],
     [
       'tramposo',

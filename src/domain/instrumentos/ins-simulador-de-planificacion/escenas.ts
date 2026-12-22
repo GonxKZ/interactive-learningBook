@@ -126,7 +126,7 @@ const llegaTarde: Escena = {
       return leFaltaba(con.estado, 'A', corto.llega) <= corto.dura ? 1 : 2;
     },
     explicacion: ([sin, con]) =>
-      `En el 45, a A le quedan ${enMs(leFaltaba(con.estado, 'A', 45))} y sigue. C sí se lo había quitado, en el 20. Con ese único cambio, el retorno medio pasa de ${enMs(retornoMedio(sin.estado))} a ${enMs(retornoMedio(con.estado))}.`,
+      `Cuando llega B, A solo necesita ya ${enMs(leFaltaba(con.estado, 'A', 45))} y sigue. C sí se lo había quitado, en el 20. Con ese único cambio, el retorno medio pasa de ${enMs(retornoMedio(sin.estado))} a ${enMs(retornoMedio(con.estado))}.`,
   },
 };
 
@@ -210,7 +210,7 @@ const solapar: Escena = {
     'A es la copia de seguridad. Comprime durante 6 ms, espera 14 al disco y sigue con el trozo siguiente, hasta cuatro. B solo calcula. A la izquierda, A no suelta el procesador mientras espera.',
   configuracion: SOLAPAR,
   horizonte: 12,
-  fotogramas: [0, 2, 7],
+  fotogramas: [0, 2, 5],
   comparar: { rotulos: ['Sin soltarlo', 'Soltándolo'], configuracion: { ...SOLAPAR, retiene: false } },
   prediccion: {
     pregunta: '¿Cuánto se adelanta el final si A suelta el procesador al esperar?',
@@ -243,8 +243,8 @@ const aprende: Escena = {
     opciones: ['En la de arriba', 'En la de en medio', 'En la de abajo, con A'],
     segun: 'esta-historia',
     correcta: ([{ estado }]) => COLA_ALTA - colaDe(estado, 'C'),
-    explicacion: () =>
-      'En la de en medio. Ha gastado arriba los 10 ms y ha bajado con 8 por hacer. B se fue sin bajar, y A sigue en la última. Cada uno se ha quedado a la altura de lo que ha corrido.',
+    explicacion: ([{ estado }]) =>
+      `En la de en medio, en el ${estado.trabajos.find(({ nombre }) => nombre === 'C')?.acabo ?? 0}. Ha gastado arriba los 10 ms y ha bajado con 8 por hacer. B se fue sin bajar, y A sigue en la última. Cada uno se ha quedado a la altura de lo que ha corrido.`,
   },
 };
 

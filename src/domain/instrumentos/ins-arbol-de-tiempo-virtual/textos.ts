@@ -16,7 +16,6 @@ export const peso = numeroEscrito;
 export const conSigno = numeroEscrito;
 export const deNice = (nice: number): string => `nice ${conSigno(nice)}`;
 
-
 export function describir(accion: Accion, estado: Estado): string {
   if (accion.tipo === 'nice')
     return `${accion.quien} pasa a ${deNice(Math.min(19, Math.max(-20, Math.trunc(accion.valor) || 0)))}`;

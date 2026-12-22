@@ -82,10 +82,10 @@ describe('CFS', () => {
 
   it('la que duerme mucho no vuelve a cobrar lo que no gastó', () => {
     const configuracion = cfs(tarea('A'), tarea('B', { despierta: 100 }));
-    const minimo = correr(configuracion, 5);
+    const minimo = correr(configuracion, 6);
     expect(cual(minimo, 'B').virtual).toBeGreaterThanOrEqual(100_000);
     expect(tira(minimo)).toBe('A124 B24 A24');
-    expect(tira(correr({ ...configuracion, alDespertar: 'el-suyo' }, 8))).toBe('A100 B120 A24');
+    expect(tira(correr({ ...configuracion, alDespertar: 'el-suyo' }, 9))).toBe('A100 B120 A24');
   });
 
   it('volver no hace retroceder a la que ya iba por delante', () => {

@@ -1,0 +1,26 @@
+{
+  "id": "planificacion/tiempo-real",
+  "titulo": "Las políticas de Linux y quién puede usarlas",
+  "archivos": [],
+  "pasos": [
+    {
+      "id": "cuales",
+      "titulo": "Las políticas y sus prioridades",
+      "orden": "chrt -m",
+      "espera": { "clase": "exito", "salida": { "contiene": "SCHED_FIFO" } }
+    },
+    {
+      "id": "pedirla",
+      "titulo": "Pedir una de tiempo real sin permiso",
+      "orden": "chrt -f 10 echo hola",
+      "espera": { "clase": "error", "salida": { "contiene": "not permitted" } }
+    },
+    {
+      "id": "reserva",
+      "titulo": "Cuánto se les deja gastar",
+      "orden": "cat /proc/sys/kernel/sched_rt_period_us /proc/sys/kernel/sched_rt_runtime_us",
+      "espera": { "clase": "exito", "salida": { "contiene": "1000000" } }
+    }
+  ],
+  "determinista": false
+}

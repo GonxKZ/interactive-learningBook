@@ -67,7 +67,7 @@ describe('lo que se lee en cada paso', () => {
     ]);
     expect(otra('solapar', 2).lineas).toEqual([
       'Corre A, porque es al que menos le queda → A corre del 0 al 10 y suelta el procesador para esperar 10 ms al disco.',
-      'Corre B, porque no hay nadie más → B corre del 10 al 20. En el 20 el disco contesta a A, que vuelve a la cola.',
+      'Corre B, porque no hay nadie más → B corre del 10 al 20. En el 20 contesta el disco, y A vuelve a la cola.',
     ]);
   });
 
@@ -106,7 +106,7 @@ describe('lo que se lee en cada paso', () => {
         .reducir(estado, { elige })
         .sucesos.map((suceso) => motor.narrar(suceso).texto)
         .join(' ');
-    expect(negar(inicial, 'B')).toBe('No le toca a B. Le toca a A.');
+    expect(negar(inicial, 'B')).toBe('No es el turno de B. El siguiente es A.');
     expect(negar(inicial, null)).toBe('El procesador no se puede quedar parado, porque A está en la cola.');
     expect(negar(final, null)).toBe('Ya han terminado todos.');
     expect(negar(final, 'B')).toBe('B no está en la cola, y no hay nadie más.');
@@ -117,12 +117,12 @@ describe('lo que se lee en cada paso', () => {
   it('señala las piezas que cambian', () => {
     const afectadas = (suceso: Parameters<typeof motor.narrar>[0]) => motor.narrar(suceso).piezas;
     const corre = { tipo: 'corre', quien: 'A', desde: 0, hasta: 1, cambio: 0, cuanto: 0 } as const;
-    expect(afectadas({ ...corre, motivo: 'turno' })).toEqual(['procesador', 'trabajo-a']);
-    expect(afectadas({ ...corre, motivo: 'acaba' })).toEqual(['procesador', 'trabajo-a', 'medidas/retorno']);
+    expect(afectadas({ ...corre, motivo: 'turno' })).toEqual(['procesador', 'trabajo-a', 'medidas']);
     expect(afectadas({ tipo: 'llega', quien: 'B', cuando: 1 })).toEqual(['trabajo-b']);
     expect(afectadas({ tipo: 'vuelve', quien: 'B', cuando: 1 })).toEqual(['trabajo-b']);
-    expect(afectadas({ tipo: 'parado', desde: 0, hasta: 1 })).toEqual(['procesador']);
-    expect(afectadas({ tipo: 'impulso', cuando: 1 })).toEqual(['cola-2']);
+    expect(afectadas({ tipo: 'parado', desde: 0, hasta: 1 })).toEqual(['procesador', 'medidas']);
+    expect(afectadas({ tipo: 'impulso', cuando: 1, suben: ['A', 'C'] })).toEqual(['trabajo-a', 'trabajo-c']);
+    expect(motor.narrar({ tipo: 'impulso', cuando: 1, suben: [] })).not.toHaveProperty('piezas');
   });
 
   it('el reloj es el tiempo que ha pasado', () => {
@@ -180,7 +180,7 @@ describe('las piezas', () => {
   it('a mitad, dicen cuánto lleva esperando cada uno y de cuántos es la media', () => {
     const { estado } = enEscena('convoy', 2);
     expect(ver(estado, 'procesador')).toBe(
-      'El procesador | - | El último ha sido B | De 110 ms, ha estado 110 ms haciendo el trabajo de alguien. Reparte así: por orden de llegada. |  | necesita trabajo-c',
+      'El procesador | - | Hasta el 110 ha sido de B | De 110 ms, ha estado 110 ms haciendo el trabajo de alguien. Reparte así: por orden de llegada. |  | necesita trabajo-c',
     );
     expect(ver(estado, 'trabajo-a')).toBe(
       'Trabajo A | terminados | 100 de 100 ms | Llegó en el 0. Tardó 0 ms en empezar y 100 ms en acabar. |  | ',
@@ -198,6 +198,12 @@ describe('las piezas', () => {
     expect(ver(estado, 'medidas')).toBe(
       'Las medidas | - | Van 110 ms | Lo que se compara entre una política y otra. | medidas/retorno medidas/respuesta | ',
     );
+  });
+
+  it('si el procesador ha estado parado, lo dice', () => {
+    const encargos = [{ nombre: 'A', llega: 4, dura: 1 }];
+    const { estado } = seguir({ ...escena('convoy').configuracion, encargos }, 1);
+    expect(ver(estado, 'procesador')).toContain('| Parado hasta el 4 | De 4 ms, ha estado 0 ms haciendo');
   });
 
   it('al acabar, no hay siguiente', () => {

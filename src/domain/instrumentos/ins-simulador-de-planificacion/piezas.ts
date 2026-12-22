@@ -52,8 +52,16 @@ export const piezas = (estado: Estado): readonly string[] => [
 const cuantos = (numero: number): string =>
   numero === 0 ? 'vacía' : numero === 1 ? '1 trabajo' : `${numero} trabajos`;
 
+function quienLoTuvo(estado: Estado): string {
+  const tramo = estado.tramos.at(-1);
+  if (tramo === undefined) return `Va a entrar ${quienSigue(estado)}`;
+  return tramo.quien === null
+    ? `Parado hasta el ${tramo.hasta}`
+    : `Hasta el ${tramo.hasta} ha sido de ${tramo.quien}`;
+}
+
 function examinarProcesador(estado: Estado): PiezaViva {
-  const { tramos, ultimo, ahora, reglas } = estado;
+  const { tramos, ahora, reglas } = estado;
   const sigue = leToca(estado);
   const ocupado = tramos
     .filter(({ clase }) => clase === 'corre')
@@ -66,7 +74,7 @@ function examinarProcesador(estado: Estado): PiezaViva {
     id: 'procesador',
     padre: null,
     nombre: 'El procesador',
-    valor: ultimo === null ? `Va a entrar ${quienSigue(estado)}` : `El último ha sido ${ultimo}`,
+    valor: quienLoTuvo(estado),
     explicacion: `${provecho} Reparte así: ${NOMBRES[reglas.politica].toLowerCase()}.`,
     partes: [],
     relaciones:
@@ -212,18 +220,14 @@ export function examinar(estado: Estado, id: string): PiezaViva | null {
 export function piezasDe(suceso: Suceso): readonly string[] {
   switch (suceso.tipo) {
     case 'corre':
-      return [
-        'procesador',
-        idDe({ nombre: suceso.quien }),
-        ...(suceso.motivo === 'acaba' ? ['medidas/retorno'] : []),
-      ];
+      return ['procesador', idDe({ nombre: suceso.quien }), 'medidas'];
     case 'llega':
     case 'vuelve':
       return [idDe({ nombre: suceso.quien })];
     case 'parado':
-      return ['procesador'];
+      return ['procesador', 'medidas'];
     case 'impulso':
-      return [`cola-${COLA_ALTA}`];
+      return suceso.suben.map((nombre) => idDe({ nombre }));
     case 'no-le-toca':
       return [];
   }

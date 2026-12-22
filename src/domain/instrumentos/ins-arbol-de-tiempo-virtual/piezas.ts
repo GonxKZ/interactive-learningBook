@@ -4,7 +4,7 @@ import { enOrden } from './arbol.ts';
 import type { Arbol, Nodo } from './arbol.ts';
 import { enArbol, lePertenece, leToca, listas, medio, pesoTotal, puedeElegirse } from './maquina.ts';
 import type { Estado, Suceso, Tarea } from './maquina.ts';
-import { deNice, enMs, enTanto, peso } from './textos.ts';
+import { conSigno, deNice, enMs, enTanto, justo, peso } from './textos.ts';
 
 const idDe = ({ nombre }: Pick<Tarea, 'nombre'>): string => `tarea-${nombre.toLowerCase()}`;
 
@@ -29,11 +29,14 @@ function examinarProcesador(estado: Estado): PiezaViva {
     id: 'procesador',
     padre: null,
     nombre: 'El procesador',
-    valor: ultimo?.quien == null ? 'libre' : `Acaba de soltarlo ${ultimo.quien}`,
+    valor:
+      ultimo === undefined
+        ? 'Libre'
+        : `Hasta los ${justo(ultimo.hasta)} ${ultimo.quien === null ? 'parado' : `ha sido de ${ultimo.quien}`}`,
     explicacion:
       sigue === undefined
         ? 'No hay nadie que quiera correr.'
-        : `Le toca a ${sigue.nombre}, durante ${enMs(lePertenece(estado, sigue))} como mucho.`,
+        : `La siguiente es ${sigue.nombre}, durante ${enMs(lePertenece(estado, sigue))} como mucho.`,
     partes: [],
     relaciones:
       sigue === undefined
@@ -103,6 +106,10 @@ function examinarTarea(estado: Estado, tarea: Tarea): PiezaViva {
     padre: nodo === undefined ? 'durmiendo' : 'arbol',
     nombre: `Tarea ${tarea.nombre}`,
     valor: enMs(tarea.virtual),
+    cifras: [
+      { nombre: 'Nice', valor: conSigno(tarea.nice), categoria: 'ilustracion' },
+      { nombre: 'Ha corrido', valor: justo(tarea.corrido), categoria: 'ilustracion' },
+    ],
     explicacion:
       nodo === undefined
         ? `Duerme hasta los ${enMs(tarea.despierta ?? 0)}. Mientras tanto no está en el árbol y su reloj no avanza.`
@@ -135,10 +142,11 @@ export function examinar(estado: Estado, id: string): PiezaViva | null {
 export function piezasDe(suceso: Suceso): readonly string[] {
   switch (suceso.tipo) {
     case 'corre':
-      return ['procesador', idDe({ nombre: suceso.quien }), 'media'];
+      return ['procesador', idDe({ nombre: suceso.quien })];
     case 'despierta':
-    case 'nice':
       return [idDe({ nombre: suceso.quien }), 'arbol'];
+    case 'nice':
+      return [idDe({ nombre: suceso.quien })];
     case 'parado':
       return ['procesador'];
     case 'no-existe':

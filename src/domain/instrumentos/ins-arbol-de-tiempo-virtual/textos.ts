@@ -9,10 +9,12 @@ const conMillares = (numero: number): string =>
   numero < 10_000 ? String(numero) : String(numero).replace(/\B(?=(\d{3})+$)/gu, '\u202F');
 
 export const enMs = (micros: number): string => `${conComa(micros / 1000, 2)} ms`;
+/** Sin redondear. */
+export const justo = (micros: number): string => `${conComa(micros / 1000, 3)} ms`;
 export const enTanto = (parte: number): string => `${conComa(100 * parte)} %`;
 export const peso = (numero: number): string => conMillares(numero);
 
-const conSigno = (nice: number): string => (nice < 0 ? `−${String(-nice)}` : String(nice));
+export const conSigno = (nice: number): string => (nice < 0 ? `−${String(-nice)}` : String(nice));
 export const deNice = (nice: number): string => `nice ${conSigno(nice)}`;
 
 export function describir(accion: Accion, estado: Estado): string {

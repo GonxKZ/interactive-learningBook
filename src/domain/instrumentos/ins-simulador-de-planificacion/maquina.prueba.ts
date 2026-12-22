@@ -287,7 +287,7 @@ describe('las colas que aprenden', () => {
 
   it('el impulso los sube a todos y les devuelve el cupo entero', () => {
     const { estado, sucesos } = correr(con('mlfq', 'A:0+60', { impulso: 25 }), 3);
-    expect(sucesos.at(-1)).toEqual({ tipo: 'impulso', cuando: 25 });
+    expect(sucesos.at(-1)).toEqual({ tipo: 'impulso', cuando: 25, suben: ['A'] });
     expect(cual(estado, 'A')).toMatchObject({ nivel: 2, deCupo: 0, hecho: 25 });
     expect(estado.proximoImpulso).toBe(50);
   });

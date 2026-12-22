@@ -78,14 +78,14 @@ export function narrar(suceso: Suceso): string {
     case 'llega':
       return `En el ${suceso.cuando} llega ${suceso.quien}.`;
     case 'vuelve':
-      return `En el ${suceso.cuando} el disco contesta a ${suceso.quien}, que vuelve a la cola.`;
+      return `En el ${suceso.cuando} contesta el disco, y ${suceso.quien} vuelve a la cola.`;
     case 'impulso':
       return `En el ${suceso.cuando} suben todos a la cola ${COLA_ALTA}.`;
     case 'no-le-toca':
       if (suceso.leToca !== null)
         return suceso.quien === null
           ? `El procesador no se puede quedar parado, porque ${suceso.leToca} está en la cola.`
-          : `No le toca a ${suceso.quien}. Le toca a ${suceso.leToca}.`;
+          : `No es el turno de ${suceso.quien}. El siguiente es ${suceso.leToca}.`;
       return suceso.quien === null
         ? 'Ya han terminado todos.'
         : `${suceso.quien} no está en la cola, y no hay nadie más.`;

@@ -97,7 +97,7 @@ export type Suceso =
     }
   | { readonly tipo: 'parado'; readonly desde: number; readonly hasta: number }
   | { readonly tipo: 'llega' | 'vuelve'; readonly quien: string; readonly cuando: number }
-  | { readonly tipo: 'impulso'; readonly cuando: number }
+  | { readonly tipo: 'impulso'; readonly cuando: number; readonly suben: readonly string[] }
   | { readonly tipo: 'no-le-toca'; readonly quien: string | null; readonly leToca: string | null };
 
 export const COLAS = 3;
@@ -239,8 +239,9 @@ function recibir(estado: Estado): { readonly estado: Estado; readonly sucesos: r
   });
   let { proximoImpulso } = estado;
   if (estado.reglas.politica === 'mlfq' && estado.reglas.impulso !== null && estado.ahora >= proximoImpulso) {
+    const suben = trabajos.filter(({ situacion, nivel }) => situacion === 'listo' && nivel < COLA_ALTA);
     trabajos = trabajos.map((trabajo) => ({ ...trabajo, nivel: COLA_ALTA, deCupo: 0 }));
-    sucesos.push({ tipo: 'impulso', cuando: estado.ahora });
+    sucesos.push({ tipo: 'impulso', cuando: estado.ahora, suben: suben.map(({ nombre }) => nombre) });
     while (proximoImpulso <= estado.ahora) proximoImpulso += estado.reglas.impulso;
   }
   return { estado: { ...estado, trabajos, proximoPuesto, proximoImpulso }, sucesos };

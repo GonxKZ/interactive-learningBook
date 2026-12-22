@@ -99,7 +99,7 @@ const llegaTarde: Escena = {
     configuracion: { ...LLEGA_TARDE, politica: 'stcf' },
   },
   prediccion: {
-    pregunta: '¿Cuánto mejora el retorno medio si se le puede quitar el procesador a A?',
+    pregunta: '¿Cuánto mejora el retorno medio si A puede perder el procesador?',
     opciones: ['Nada', 'Baja un poco', 'Baja a la mitad o menos'],
     segun: 'las-dos-historias',
     correcta: ([sin, con]) => {
@@ -327,7 +327,7 @@ const billetes: Escena = {
   fotogramas: [0, 4, 8],
   comparar: { rotulos: ['Por sorteo', 'Por pasos'], configuracion: { ...BILLETES, politica: 'pasos' } },
   prediccion: {
-    pregunta: 'En ocho turnos justos les tocarían dos a A, uno a B y cinco a C. ¿Quién lo clava?',
+    pregunta: '¿Cuál de los dos da en ocho turnos dos para A, uno para B y cinco para C?',
     opciones: ['Los dos', 'Solo el sorteo', 'Solo el recuento', 'Ninguno'],
     segun: 'las-dos-historias',
     hastaElHorizonte: true,

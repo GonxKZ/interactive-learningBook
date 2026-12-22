@@ -132,6 +132,12 @@
     color: var(--tinta-secundaria);
   }
 
+  /* Lo que ha leído un modelo, con la letra de los programas. */
+  .modelos-leido {
+    font-family: var(--letra-codigo);
+    font-weight: var(--peso-fuerte);
+  }
+
   .modelos-hoja tbody .modelos-falta {
     padding: 0;
     text-decoration: underline double;

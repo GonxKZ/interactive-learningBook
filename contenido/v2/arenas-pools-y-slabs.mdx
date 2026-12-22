@@ -431,13 +431,13 @@ Con 8 slabs, una lectura cuesta 1,1 ns. Con 16 cuesta 4,4. En los otros 63 conju
 
 Las otras dos columnas son el remedio de Bonwick. El primer objeto de un slab empieza al principio, el del siguiente slab un poco más adelante, y el del siguiente más todavía. A cada desplazamiento lo llamó *color*. Con dos colores los objetos se reparten en dos conjuntos y aguantan hasta 16 slabs. Con cuatro, hasta 32, que es cuatro por las ocho vías.
 
-El desplazamiento no gasta memoria nueva, porque sale de la que sobra. En el ejemplo del artículo, un slab de 4096 bytes con objetos de 200 lleva 20 objetos y una ficha de 32 bytes, y quedan 64 sin usar. El primer slab empieza en el byte 0, el segundo en el 8, y así hasta el 64, donde vuelve a empezar la cuenta <F id="04-paper-1994-bonwick-slab-1994" en="§4.3" />.
+El desplazamiento no gasta memoria nueva, porque sale de la que sobra, y no siempre sobra bastante. En nuestro slab de conexiones hay 22 casillas de 184 bytes y una ficha de 24, y quedan 24 sin usar. Con las líneas de 64 bytes de esta máquina, correr 24 bytes el primer objeto lo deja en la misma línea. Para darle otro color habría que quitar una casilla.
 
-Con las líneas de 64 bytes de esta máquina, correr un objeto 8 bytes casi nunca lo cambia de línea. Hay que moverlo una línea entera, y en los 64 bytes que sobran solo caben dos colores, el 0 y el 64. Son los de la lámina. Los slabs están dibujados al mismo ancho que la caché, y cada línea cae en el conjunto que tiene enfrente.
+La lámina usa los objetos de 200 bytes del artículo, que dejan 64 libres en cada página <F id="04-paper-1994-bonwick-slab-1994" en="§4.3" />. Ahí caben dos colores, el 0 y el 64. Los slabs están dibujados al mismo ancho que la caché, y cada línea cae en el conjunto que tiene enfrente.
 
 <Lamina id="lam-slab-con-colores" />
 
-El problema era de verdad. Muchos asignadores de la época redondeaban a potencias de dos. Un inodo de unos 300 bytes iba a un hueco de 512, alineado a 512, y como del inodo se usan sobre todo los 48 primeros bytes, solo se aprovechaba el 9 % de la caché (48 entre 512). En una SPARCcenter 2000, cambiar el asignador que tenía SunOS, que era de esos, por los slabs con colores redujo un 13 % los fallos de la caché primaria <F id="04-paper-1994-bonwick-slab-1994" en="§4.1 y §4.2" />.
+Un asignador que redondea a potencias de dos tropieza con esto aunque no tenga slabs. Si cada conexión de 176 bytes fuera a un hueco de 256 que empieza en un múltiplo de 256, su primera línea solo podría caer en 16 de los 64 conjuntos. Con huecos de 512 serían 8. Y en muchas estructuras de un núcleo lo que más se lee está al principio. El asignador que tenía SunOS era de esos. En una SPARCcenter 2000, al cambiarlo por los slabs con colores, los fallos de la caché primaria bajaron un 13 % <F id="04-paper-1994-bonwick-slab-1994" en="§4.1 y §4.2" />.
 
 ## Un cargador para cada procesador
 

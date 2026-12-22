@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { CABEN_EN_RECIENTES, MONTON_NUEVO, liberar, listaDe, pedir, trozoDe, trozosEnUso, direccionEnElMonton, normalizarPrincipio, posicionEnElMonton } from './asignador.ts';
+import {
+  CABEN_EN_RECIENTES,
+  MONTON_NUEVO,
+  liberar,
+  listaDe,
+  pedir,
+  trozoDe,
+  trozosEnUso,
+  direccionEnElMonton,
+  normalizarPrincipio,
+  posicionEnElMonton,
+} from './asignador.ts';
 import type { Monton } from './asignador.ts';
 
 const NODO = 48;

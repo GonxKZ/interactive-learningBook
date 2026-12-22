@@ -30,7 +30,9 @@ export function probarContraste<Caso>({
       expect(guardado.semilla).toBe(semilla);
       const observados = generarCasos(guardado.casos).map(observarMotor);
       expect(observados.flat()).toHaveLength(guardado.operaciones);
-      expect(observados.flat().reduce((suma, { accesos }) => suma + accesos.length, 0)).toBe(guardado.accesos);
+      expect(observados.flat().reduce((suma, { accesos }) => suma + accesos.length, 0)).toBe(
+        guardado.accesos,
+      );
       const distintos = observados.flatMap((observado, caso) =>
         huella(observado) === guardado.huellas[caso] ? [] : [caso],
       );

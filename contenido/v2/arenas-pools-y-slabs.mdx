@@ -412,6 +412,8 @@ Las otras dos columnas son el remedio de Bonwick. El primer objeto de un slab em
 
 El desplazamiento no gasta memoria nueva, porque sale de la que sobra. En el ejemplo del artículo, un slab de 4096 bytes con objetos de 200 lleva 20 objetos y una ficha de 32 bytes, y quedan 64 sin usar. El primer slab empieza en el byte 0, el segundo en el 8, y así hasta el 64, donde vuelve a empezar la cuenta <F id="04-paper-1994-bonwick-slab-1994" en="§4.3" />.
 
+Con las líneas de 64 bytes de esta máquina, correr un objeto 8 bytes casi nunca lo cambia de línea. Hay que moverlo una línea entera, y en los 64 bytes que sobran solo caben dos colores, el 0 y el 64. Son los de la lámina. Los slabs están dibujados al mismo ancho que la caché, y cada línea cae en el conjunto que tiene enfrente.
+
 <Lamina id="lam-slab-con-colores" />
 
 El problema era de verdad. Muchos asignadores de la época redondeaban a potencias de dos. Un inodo de unos 300 bytes iba a un hueco de 512, alineado a 512, y como del inodo se usan sobre todo los 48 primeros bytes, solo se aprovechaba el 9 % de la caché (48 entre 512). En una SPARCcenter 2000, cambiar el asignador que tenía SunOS, que era de esos, por los slabs con colores redujo un 13 % los fallos de la caché primaria <F id="04-paper-1994-bonwick-slab-1994" en="§4.1 y §4.2" />.

@@ -3,92 +3,153 @@
  * Una lámina del libro.
  *
  * En reposo es un grabado con sus nombres escritos alrededor. Se toca una pieza, en el dibujo, en su nombre, en el
- * hilo de paradas o en el texto, y el dibujo se levanta y va hasta ella; al lado se lee todo lo que se sabe de esa
- * pieza. Sin JavaScript y en papel están el grabado, los nombres y los relatos de todas, uno detrás de otro.
+ * hilo de paradas o en el texto, y el dibujo se levanta y va hasta ella; debajo se lee todo lo que se sabe de esa
+ * pieza. Los casos se tocan igual, y se ven ocurrir paso a paso. Sin JavaScript y en papel están los grabados, los
+ * nombres y todos los relatos, uno detrás de otro.
  */
 import type { Lamina } from '#dominio/anatomia/lamina.ts';
 import { camaraDeEstampa, proyectar } from '#dominio/grabado/geometria.ts';
 import { grabar } from '#dominio/grabado/grabar.ts';
-import { estampaDe } from '#dominio/libro/recorrido.ts';
+import { conPoses } from '#dominio/libro/recorrido.ts';
 import type { Guion } from '#dominio/libro/recorrido.ts';
-import { relatoDe } from '#dominio/libro/relato.ts';
+import type { Relato } from '#dominio/libro/relato.ts';
 import './estampa.css';
 import './levantable.css';
-import Relato from './Relato.astro';
+import Parrafo from './Parrafo.astro';
 
 interface Props {
   readonly lamina: Lamina;
   readonly guion: Guion;
+  readonly relatos: Readonly<Record<string, Relato>>;
+  readonly obras: Readonly<Record<string, string>>;
   readonly numero: string;
-  readonly ancho?: number;
-  readonly alto?: number;
 }
 
-const { lamina, guion, numero, ancho = 1240, alto = 470 } = Astro.props;
-const relatos = guion.paradas.map(({ pieza }) => relatoDe(lamina, pieza, guion.cuenta));
-const tocables = new Set(guion.paradas.map(({ pieza }) => pieza));
-const montaje = estampaDe(guion);
-const { svg } = grabar(montaje, {
-  ancho,
-  alto,
-  titulo: `${lamina.titulo}. ${relatos[0]?.pieza.queEs ?? ''}`,
+const { lamina, guion, relatos, obras, numero } = Astro.props;
+const piezaDe = (id: string) => {
+  const pieza = lamina.piezas.find((una) => una.id === id);
+  if (pieza === undefined) throw new Error(`La lámina «${lamina.id}» no explica la pieza «${id}»`);
+  return pieza;
+};
+const paradas = guion.paradas.map(({ pieza, rotulo }, i) => ({ ...piezaDe(pieza), rotulo, numero: i + 1 }));
+const conParada = new Map(paradas.map(({ id, numero: cual }) => [id, cual]));
+const contadas = [...paradas, ...lamina.piezas.filter(({ id }) => !conParada.has(id))].map((pieza) => {
+  const relato = relatos[pieza.id];
+  if (relato === undefined) throw new Error(`Falta el relato de la pieza «${pieza.id}»`);
+  return { pieza, relato, cual: conParada.get(pieza.id) };
 });
+const casos = lamina.recorridos.filter(({ id }) => guion.casos[id] !== undefined);
 
-const camara = camaraDeEstampa(montaje.pose, ancho, alto);
-const nombres = guion.paradas.flatMap(({ pieza, rotulo }, i) => {
-  if (rotulo === undefined) return [];
-  const [ax, ay] = proyectar(camara, rotulo.senala);
-  const [x, y] = [(rotulo.en[0] / 100) * ancho, (rotulo.en[1] / 100) * alto];
-  return [{ pieza, numero: i + 1, nombre: relatos[i]?.pieza.nombre ?? '', x, y, ax, ay }];
+const estampas = (
+  [
+    { como: 'ancho', ancho: 1240, alto: 404 },
+    { como: 'estrecho', ancho: 400, alto: 380 },
+  ] as const
+).map(({ como, ancho, alto }) => {
+  const montaje = conPoses(guion.montajeEn(0), [guion.reposo[como]]);
+  const camara = camaraDeEstampa(montaje.pose, ancho, alto);
+  const nombres = paradas.flatMap(({ id, nombre, rotulo }) => {
+    const donde = como === 'ancho' ? rotulo?.en : rotulo?.enEstrecho;
+    if (rotulo === undefined || donde === undefined) return [];
+    const [ax, ay] = proyectar(camara, rotulo.senala);
+    return [{ id, nombre, x: (donde[0] / 100) * ancho, y: (donde[1] / 100) * alto, ax, ay }];
+  });
+  const { svg } = grabar(montaje, {
+    ancho,
+    alto,
+    titulo: `${lamina.titulo}. ${lamina.piezas[0]?.queEs ?? ''}`,
+  });
+  return { como, ancho, alto, svg, nombres };
 });
 ---
 
-<figure class="levantable" data-lamina={lamina.id} style={`--ancho: ${ancho}; --alto: ${alto}`}>
-  <div class="plancha" data-tocable>
-    <Fragment set:html={svg} />
-    <svg class="lineas" viewBox={`0 0 ${ancho} ${alto}`} aria-hidden="true">
-      {nombres.map(({ x, y, ax, ay }) => {
-        const d = `M${ax} ${ay}L${x} ${y}`;
-        return (
-          <g>
-            <path class="halo" d={d} />
-            <path class="trazo" d={d} />
-            <circle cx={ax} cy={ay} r="2.6" />
-          </g>
-        );
-      })}
-    </svg>
-    {nombres.map(({ pieza, nombre, x, y, ay }) => (
-      <button
-        type="button"
-        class:list={['nombre', y < ay ? 'arriba' : 'abajo']}
-        data-senala={pieza}
-        style={`left: ${(x / ancho) * 100}%; top: ${(y / alto) * 100}%`}
-      >
-        {nombre}
-      </button>
+<figure class="levantable" data-lamina={lamina.id}>
+  <div class="plancha">
+    {estampas.map(({ como, ancho, alto, svg, nombres }) => (
+      <div class:list={['vista', como]} data-como={como} style={`aspect-ratio: ${ancho} / ${alto}`}>
+        <Fragment set:html={svg} />
+        <svg class="lineas" viewBox={`0 0 ${ancho} ${alto}`} aria-hidden="true">
+          {nombres.map(({ x, y, ax, ay }) => (
+            <g>
+              <path class="halo" d={`M${ax} ${ay}L${x} ${y}`} />
+              <path class="trazo" d={`M${ax} ${ay}L${x} ${y}`} />
+              <circle cx={ax} cy={ay} r="2.6" />
+            </g>
+          ))}
+        </svg>
+        {nombres.map(({ id, nombre, x, y, ay }) => (
+          <button
+            type="button"
+            class:list={['nombre', y < ay ? 'arriba' : 'abajo']}
+            data-senala={id}
+            style={`left: ${(x / ancho) * 100}%; top: ${(y / alto) * 100}%`}
+          >
+            {nombre}
+          </button>
+        ))}
+      </div>
     ))}
   </div>
   <figcaption>
-    <p class="titulo">
-      <b>Lámina {numero}.</b> {lamina.titulo}.
-    </p>
-    <ol class="hilo-de-paradas" aria-label="Paradas de la lámina">
-      {relatos.map(({ pieza }) => (
+    <div class="titulo">
+      <p>
+        <b>Lámina {numero}.</b> {lamina.titulo}.
+      </p>
+      <ul class="casos" aria-label="Casos que se pueden ver ocurrir">
+        {casos.map(({ id, titulo }) => (
+          <li>
+            <button type="button" data-caso={id}>
+              {titulo}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <ol class="hilo-de-paradas" aria-label="Piezas de la lámina, de fuera adentro">
+      {paradas.map(({ id, nombre }) => (
         <li>
-          <button type="button" data-senala={pieza.id}>
-            {pieza.nombre}
+          <button type="button" data-senala={id}>
+            {nombre}
           </button>
         </li>
       ))}
     </ol>
   </figcaption>
   <div class="relatos">
-    {relatos.map((relato, i) => (
-      <Relato relato={relato} numero={i + 1} tocables={tocables} />
+    {contadas.map(({ pieza, relato, cual }) => (
+      <article class="relato" data-pieza={pieza.id} data-nombre={pieza.nombre} data-se-ve-en={relato.seVeEn}>
+        <h3>
+          {cual !== undefined && <span class="numero">{cual}</span>}
+          {pieza.nombre}
+          {pieza.ingles && <i lang="en">{pieza.ingles}</i>}
+        </h3>
+        {relato.apartados.map(({ titulo, parrafos }) => (
+          <Fragment>
+            {titulo && <h4>{titulo}</h4>}
+            {parrafos.map((texto) => (
+              <Parrafo texto={texto} obras={obras} />
+            ))}
+          </Fragment>
+        ))}
+      </article>
     ))}
-    <button type="button" class="vuelta" hidden aria-label="Seguir leyendo sobre esta pieza"></button>
+    {casos.map(({ id, titulo, pasos }) => (
+      <article class="relato caso" data-caso-de={id} data-nombre={titulo}>
+        <h3>{titulo}</h3>
+        <ol>
+          {pasos.map(({ pieza, texto }) => (
+            <li>
+              <button type="button" data-paso data-nombre={piezaDe(pieza).nombre}>
+                {texto}
+              </button>
+            </li>
+          ))}
+        </ol>
+      </article>
+    ))}
+    <button type="button" class="vuelta" hidden aria-label="Seguir leyendo a la vuelta"></button>
   </div>
+  <p class="dicho" role="status"></p>
 </figure>
 
 <script>

@@ -22,7 +22,7 @@ El gigabyte no está todavía en ninguna parte.
   </Respuesta>
 </Predice>
 
-Los 7 microsegundos ya daban una pista. Más abajo vas a ver que estrenar una página cuesta en esta máquina unos 2 microsegundos, y en 1 GiB hay 262 144. Preparar el gigabyte entero habría llevado medio segundo.
+Los 7 microsegundos ya daban una pista. Más abajo vas a ver que estrenar una página cuesta en esta máquina unos 2 microsegundos, y en 1 GiB hay 262 144. Preparar el gigabyte entero habría llevado medio segundo.
 
 Mira la tercera línea. Entre la segunda y la tercera, el programa ha escrito un byte en cada página de los primeros 100 MiB, y `VmRSS` ha subido justo 100. En ese bucle no hay ninguna llamada al sistema. Hay un `p[i] = 1` y nada más, y sin embargo alguien ha ido poniendo memoria debajo, página a página, a medida que hacía falta.
 
@@ -54,7 +54,7 @@ En el tercer paso el núcleo ha consultado algo que no son las tablas. Las tabla
 
 Cada región es un tramo de direcciones seguidas con los mismos permisos y el mismo origen, y en Linux se llama VMA, *virtual memory area* <F id="03-guia_curso-2009-duarte-kernel-mm" en="tercer y cuarto párrafos" />. Son las líneas de `/proc/self/maps` que leíste en <C id="memoria-virtual">Un espacio de direcciones para cada uno</C>. Cuando el programa llama a `mmap`, el núcleo añade una región a la lista y vuelve. Apuntar «desde aquí hasta aquí, leer y escribir, sin archivo» cuesta lo mismo para un megabyte que para un terabyte, y de ahí los 7 microsegundos.
 
-Las regiones son lo prometido y las tablas, lo que ya se ha dado. El fallo de página es el momento en que se comparan.
+De ahí salen también los dos números del principio. `VmSize` suma lo que miden las regiones, y por eso subió 1024 MiB de una vez. `VmRSS` cuenta páginas con marco, y fue subiendo con cada escritura. Al llegar un fallo, el núcleo solo tiene que comprobar si la dirección está en alguna línea de la lista y si esa línea deja hacer lo que se quería.
 
 <Comparativa titulo="Qué hace Linux con un fallo de página">
 
@@ -155,7 +155,7 @@ Este programa lee 100 MiB y luego escribe en ellos, y en cada paso mira cuánta 
 
 <Salida ejemplo="fallos-de-pagina/leer-no-ocupa" paso="ejecutar" />
 
-Ha leído las 25 600 páginas, todas valían cero y no ha gastado ni un marco. (Han crecido las tablas, que son 200 KiB y no entran en esta cuenta.) Con la primera escritura en cada página, la MMU encuentra una entrada presente y sin permiso, y hay otro fallo. El núcleo mira la región, ve que se puede escribir, coge un marco libre, lo llena de ceros y lo pone en lugar del compartido. Es la última fila de la tabla de antes.
+Ha leído las 25 600 páginas, todas valían cero y no ha gastado ni un marco. (Han crecido las tablas, que son 200 KiB y no entran en esta cuenta.) Con la primera escritura en cada página, la MMU encuentra una entrada presente y sin permiso, y hay otro fallo. El núcleo mira la región, ve que se puede escribir, coge un marco libre, lo llena de ceros y lo pone en lugar del compartido. Es la última fila de la tabla de antes.
 
 Un programa que pide un array enorme y usa cuatro posiciones paga por cuatro páginas. Uno que lo recorre leyendo, por ninguna. Y si vas a escribir en todo, la lectura previa solo ha servido para fallar dos veces.
 
@@ -201,13 +201,13 @@ Ya puedes entender `fork`. En <C id="procesos">Un programa en marcha</C> viste q
 
 La mayoría de las veces sería tirar el trabajo. Un intérprete de órdenes hace `fork` para lanzar un programa, y lo primero que hace el hijo es `exec`, que cambia toda su memoria por la del programa nuevo. Copiar todo para borrarlo un momento después era lo que hacía lentos los primeros `fork`.
 
-El núcleo puede prometer la copia y no hacerla. Le da al hijo sus propias tablas con los mismos números de marco, y en las dos, en la del padre y en la del hijo, quita el permiso de escribir. Mientras los dos lean, un solo ejemplar vale para ambos. Cuando uno escribe, la MMU encuentra una entrada de solo lectura y hay un fallo. El núcleo mira la región, que sí permite escribir, y de ahí deduce que el permiso lo quitó él. Entonces copia esa página en un marco nuevo, se lo pone al que ha escrito, con permiso, y repite la instrucción. A esto se le llama <Define id="copia-en-escritura">copia en escritura</Define>, o copia al escribir, en inglés *copy-on-write* <F id="03-libro-2025-xv6-riscv-rev5" en="§5.3" />.
+El núcleo puede prometer la copia y no hacerla, con un truco que ya has visto. Al leer 100 MiB recién pedidos, todas las entradas llevaban al mismo marco de ceros, sin permiso para escribir, y la primera escritura en cada página era la señal para ponerle uno propio. Con `fork` hace lo mismo, y en el sitio del marco de ceros están los del padre. Las tablas nuevas del hijo llevan los mismos números de marco, y en las dos, en las suyas y en las del padre, se borra el permiso de escribir <F id="03-guia_curso-2024-mit-6.1810-cow" en="«The solution»" />. La región sigue diciendo que se puede escribir. Esa contradicción la ha puesto el núcleo a propósito, y cuando salta un fallo y se la encuentra, sabe que ahí debe una copia. La hace de esa página y de ninguna más, se la da con permiso al que ha escrito y la instrucción se repite. A esto se le llama <Define id="copia-en-escritura">copia en escritura</Define>, o copia al escribir, en inglés *copy-on-write* <F id="03-libro-2025-xv6-riscv-rev5" en="§5.3" />.
 
 <Secuencia id="sec-fork-y-la-primera-escritura" />
 
 La idea es bastante anterior a Linux. La usaba VMS en los VAX, y venía por lo menos de TENEX, un sistema para el PDP-10 de principios de los setenta <F id="03-libro-2023-ostep-23-vm-complete" en="§23.1, p. 8" />.
 
-El programa que viene lo mide. `recorrer` toca una vez cada una de las 25 600 páginas, para leer o para escribir, y cuenta los fallos y el tiempo.
+El programa que viene lo mide. `recorrer` toca una vez cada una de las 25 600 páginas, para leer o para escribir, y cuenta los fallos y el tiempo.
 
 <Codigo ejemplo="fallos-de-pagina/copiar-al-escribir" archivo="copia.c" region="recorrer" />
 
@@ -215,7 +215,7 @@ El padre escribe en todas y después se divide.
 
 <Codigo ejemplo="fallos-de-pagina/copiar-al-escribir" archivo="copia.c" region="fork" />
 
-El hijo lee las 25 600 páginas con 3 fallos, los de alguna variable suya. Los datos del padre los tiene delante sin haber copiado nada. Luego escribe y tiene 25 600, a 3,05 microsegundos cada uno, porque ahora sí hay que copiar los 4096 bytes. Después termina, y sus marcos quedan libres. Solo entonces empieza a escribir el padre, que está otra vez solo.
+El hijo lee las 25 600 páginas con 3 fallos, los de alguna variable suya. Los datos del padre los tiene delante sin haber copiado nada. Luego escribe y tiene 25 600, a 3,05 microsegundos cada uno, porque ahora sí hay que copiar los 4096 bytes. Después termina, y sus marcos quedan libres. Solo entonces empieza a escribir el padre, que está otra vez solo.
 
 <Predice
   id="el-padre-despues"
@@ -235,7 +235,7 @@ Los fallos siguen ahí. Lo que ya no hay es copia.
   </Respuesta>
 </Predice>
 
-Cuando el hijo murió, nadie fue a la tabla del padre a devolver los permisos. Habría que recorrer 25 600 entradas por si acaso. Se quedan como estaban y se arreglan al tocarlas. Para eso, el núcleo lleva apuntado cuántos usan cada marco. En el fallo del padre mira la cuenta, ve que es el único, y en vez de copiar enciende el bit de escritura y vuelve. De los 3 microsegundos se ahorra los que cuesta conseguir otro marco y llenarlo.
+Cuando el hijo murió, nadie fue a la tabla del padre a devolver los permisos. Habría que recorrer 25 600 entradas por si acaso. Se quedan como estaban y se arreglan al tocarlas. Para eso, el núcleo lleva apuntado cuántos usan cada marco. En el fallo del padre mira la cuenta, ve que es el único, y en vez de copiar enciende el bit de escritura y vuelve. De los 3 microsegundos se ahorra los que cuesta conseguir otro marco y llenarlo.
 
 Vuelve ahora al principio de <C id="memoria-virtual">Un espacio de direcciones para cada uno</C>. El hijo escribió un 2 en `x`, y la `x` del padre siguió valiendo 1 en la misma dirección. Entre medias hubo un fallo de página que copió 4096 bytes para que cambiaran 4.
 
@@ -257,7 +257,7 @@ Es como están puestos los datos de cualquier programa. Los valores iniciales de
 
 <Desarrolla tema="fork-barato" />
 
-Con la copia en escritura, `fork` no copia los datos, pero tiene que copiar las tablas. El hijo necesita las suyas, y en las del padre hay que quitar un permiso en cada entrada. Ese trabajo crece con las páginas que tenga puestas el padre. Este programa escribe en unos cuantos MiB, hace `fork` once veces y se queda con la mediana de lo que ha tardado la llamada. El hijo termina sin hacer nada.
+Con la copia en escritura, `fork` no copia los datos, pero tiene que copiar las tablas <F id="03-especificacion-2025-man-man2_fork" en="NOTES" />. El hijo necesita las suyas, y en las del padre hay que quitar un permiso en cada entrada. Ese trabajo crece con las páginas que tenga puestas el padre. Este programa escribe en unos cuantos MiB, hace `fork` once veces y se queda con la mediana de lo que ha tardado la llamada. El hijo termina sin hacer nada.
 
 <Codigo ejemplo="fallos-de-pagina/fork-segun-tamano" archivo="fork.c" resalta="36,38" />
 
@@ -279,7 +279,7 @@ Treinta milisegundos para crear un proceso que no va a hacer nada.
   </Respuesta>
 </Predice>
 
-Copiar además los datos, al precio que pagaba antes el hijo, habría llevado 0,8 segundos. Pero treinta milisegundos son mucho tiempo para un programa que tiene que contestar a alguien. La última fila menos la primera, repartida entre las 262 144 páginas, sale a unos 0,12 microsegundos por página.
+Copiar además los datos, al precio que pagaba antes el hijo, habría llevado 0,8 segundos. Pero treinta milisegundos son mucho tiempo para un programa que tiene que contestar a alguien. La última fila menos la primera, repartida entre las 262 144 páginas, sale a unos 0,12 microsegundos por página.
 
 <Ecuacion id="ec-lo-que-tarda-fork" />
 
@@ -337,7 +337,7 @@ Si pides 1 GiB y no lo tocas, el gigabyte existe en algunos sentidos y en otros 
 
 - Las direcciones *reservadas* son las que están en alguna región. Es lo que cuenta `VmSize`. No dicen nada de la RAM.
 - La <Define id="memoria-comprometida">memoria comprometida</Define> es la que el núcleo ha prometido poner si el programa llega a escribir en ella. Una región privada en la que se puede escribir cuenta entera, se haya tocado o no. Una de solo lectura no cuenta, porque o es un archivo, que se puede volver a leer, o son ceros <F id="03-especificacion-2025-kdoc-mm_overcommit_accounting" en="«How It Works»" />.
-- La <Define id="memoria-residente">memoria residente</Define> son las páginas que tienen un marco ahora. Es `VmRSS`.
+- La <Define id="memoria-residente">memoria residente</Define> son las páginas que tienen un marco ahora. Es `VmRSS` <F id="03-especificacion-2025-man-man5_proc_pid_status" en="VmRSS" />.
 
 Linux da el total comprometido de toda la máquina en una línea de `/proc/meminfo`, `Committed_AS` <F id="03-especificacion-2025-man-man5_proc_meminfo" en="Committed_AS" />, y ahí se mezcla lo de todos los procesos. Para contar solo lo nuestro, este programa suma sus regiones en `/proc/self/smaps`, que es como `maps` pero con más detalle. Las que cuentan como promesa llevan la marca `ac` <F id="03-especificacion-2025-man-man5_proc_pid_smaps" en="VmFlags" />.
 
@@ -373,7 +373,7 @@ Hasta aquí, los fallos servían para dar algo. También se pueden provocar a pr
 
 <Salida ejemplo="fallos-de-pagina/pagina-de-guarda" paso="pasarse" />
 
-Muere en el byte 4096, en la primera escritura que se sale. En la tabla de antes es la segunda fila, hay una región y no permite ese acceso. La página prohibida se llama *página de guarda*, y ha convertido un error que habría estropeado otra cosa en silencio en uno que se para donde está. No gasta ningún marco, porque nunca llega a tener uno.
+Muere en el byte 4096, en la primera escritura que se sale. Es lo que promete `mprotect`, un `SIGSEGV` para quien no respete los permisos <F id="03-especificacion-2025-man-man2_mprotect" en="DESCRIPTION" />. En la tabla de antes es la segunda fila, hay una región y no permite ese acceso. La página prohibida se llama *página de guarda*, y ha convertido un error que habría estropeado otra cosa en silencio en uno que se para donde está. No gasta ningún marco, porque nunca llega a tener uno.
 
 Solo vigila los límites de página. Si el array midiera 4000 bytes, pasarse por 50 no lo notaría nadie.
 
@@ -383,9 +383,9 @@ Donde más se usa es debajo de las pilas. La del primer hilo crece sola, pero la
 
 <Salida ejemplo="fallos-de-pagina/pagina-de-guarda" paso="pila-de-un-hilo" />
 
-Pide 8 392 704 bytes, que son 8 MiB y una página más. Esa página es la de abajo del todo, y en ella pone la guarda. <Epi c="implementacion">La glibc de esta máquina, la 2.43, usa una orden reciente, `MADV_GUARD_INSTALL`</Epi>, que está en Linux desde la versión 6.13 y sale más barata que `mprotect`, porque no hay que partir la región en dos <F id="03-especificacion-2025-man-man2_madvise" en="MADV_GUARD_INSTALL" />.
+Pide 8 392 704 bytes, que son 8 MiB y una página más. Esa página es la de abajo del todo, y en ella pone la guarda. <Epi c="implementacion">La glibc de esta máquina, la 2.43, usa una orden reciente, `MADV_GUARD_INSTALL`</Epi>, que está en Linux desde la versión 6.13 y sale más barata que `mprotect`, porque no hay que partir la región en dos <F id="03-especificacion-2025-man-man2_madvise" en="MADV_GUARD_INSTALL" />.
 
-Una función con un array local muy grande puede saltarse la guarda de un paso. Si baja el puntero de pila 100 000 bytes de golpe y escribe al fondo, no toca la página prohibida y cae más allá. Los compiladores saben evitarlo tocando la pila página a página al entrar en la función. En GCC es la opción `-fstack-clash-protection`, y <Epi c="implementacion">en el GCC de Ubuntu viene puesta</Epi>.
+Una función con un array local muy grande puede saltarse la guarda de un paso. Si baja el puntero de pila 100 000 bytes de golpe y escribe al fondo, no toca la página prohibida y cae más allá. Los compiladores saben evitarlo tocando la pila página a página al entrar en la función. En GCC es la opción `-fstack-clash-protection`, y <Epi c="implementacion">en el GCC de Ubuntu viene puesta</Epi>.
 
 ## Un programa que atiende sus propios fallos
 
@@ -463,9 +463,9 @@ La pregunta del fallo es siempre la misma, dónde está el contenido de esta pá
 
 Linux mira la región, y si es de un archivo busca la página en la caché de páginas, donde están en común los trozos de archivo que hay en la RAM. Las páginas sin archivo se apuntan directamente en las tablas del proceso. Cuando `fork` promete una copia, lo único que queda escrito son las entradas sin permiso y la cuenta de cuántos usan cada marco.
 
-FreeBSD pone un *objeto* detrás de cada región, y es el objeto quien sabe qué páginas tiene y de dónde salen las que faltan. Para la copia en escritura no toca el objeto original. Coloca delante otro vacío, que lo tapa, y ahí van cayendo las páginas que se modifican. Al buscar una, se mira en el de delante, y si no está, en el de detrás <F id="03-especificacion-2025-freebsd-vm-design" en="§2" />. Tras un `fork`, el padre y el hijo estrenan cada uno el suyo delante del que compartían.
+FreeBSD pone un *objeto* detrás de cada región, y es el objeto quien sabe qué páginas tiene y de dónde salen las que faltan <F id="03-especificacion-2025-freebsd-arch-vm" en="§7.2 y §7.4" />. Para ver la diferencia, lleva allí el programa de los 100 MiB. Las 25 600 páginas que escribe el padre están en un objeto. Al hacer `fork` no se toca, y delante de él se colocan dos vacíos, uno para el padre y otro para el hijo. Cuando el hijo lee, su objeto no tiene nada y se mira en el de detrás. Cuando escribe, la copia se queda en el suyo <F id="03-especificacion-2025-freebsd-vm-design" en="§2" />.
 
-Si el proceso vuelve a hacer `fork`, la fila crece. Cada fallo tiene que mirar en más objetos, y en los de atrás pueden quedar páginas que ya tapa alguien y que nadie volverá a leer. En 4.4BSD, el sistema del que viene esa organización, esas páginas perdidas podían acabar llenando el espacio de intercambio, y para evitarlo el sistema buscaba objetos que se pudieran juntar con el de delante <F id="03-paper-1999-cranor-uvm-1999" en="§1, p. 2" />. FreeBSD conserva los objetos, los junta en más casos y cuenta que sus filas casi nunca pasan de cuatro <F id="03-especificacion-2025-freebsd-vm-design" en="§2" />.
+Ahora supón que el hijo sigue vivo y que el padre también escribe en todo. Las 25 600 páginas del objeto de detrás tienen ya dos copias delante. No las puede leer nadie y siguen ocupando 100 MiB. Y si alguno de los dos hace otro `fork`, habrá que mirar en tres objetos en vez de en dos. En 4.4BSD, el sistema del que viene esa organización, las páginas perdidas podían acabar llenando el espacio de intercambio, y para evitarlo se buscaban objetos que se pudieran juntar <F id="03-paper-1999-cranor-uvm-1999" en="§1, p. 2" />. FreeBSD ha conservado los objetos y los junta en más casos. Según su documentación, casi nunca hay más de cuatro en fila <F id="03-especificacion-2025-freebsd-vm-design" en="§2" />.
 
 UVM, el sistema que Charles Cranor y Gurudatta Parulkar escribieron para NetBSD, quitó las filas. Cada región tiene como mucho dos pisos. El de abajo es el archivo, y el de arriba, un mapa de las páginas cambiadas, en el que cada una lleva la cuenta de cuántos la usan. Cuando la cuenta de una página baja a cero se libera en el momento, y no queda nada tapado <F id="03-paper-1999-cranor-uvm-1999" en="§5.2" />. En ese detalle, el de contar usuarios página a página, se parece a Linux.
 
@@ -557,7 +557,7 @@ El trabajo de borrar los marcos hay que hacerlo en los dos casos. ¿Qué parte d
 
 <Salida ejemplo="fallos-de-pagina/todas-de-golpe" paso="ejecutar" />
 
-La primera línea es para que todo lo demás esté en marcha. En las otras dos, `MAP_POPULATE` ahorra 25 600 viajes de ida y vuelta al núcleo, y la suma baja de unos 158 a unos 125 milisegundos. La mayor parte del tiempo se va en conseguir los marcos y borrarlos, y eso no se lo salta nadie. (La máquina estaba ocupada, y por eso cada página sale más cara que en las medidas del capítulo. Vale la comparación entre las dos filas.)
+La primera línea es para que todo lo demás esté en marcha. En las otras dos, `MAP_POPULATE` ahorra 25 600 viajes de ida y vuelta al núcleo, y la suma baja de unos 158 a unos 125 milisegundos. La mayor parte del tiempo se va en conseguir los marcos y borrarlos, y eso no se lo salta nadie. (La máquina estaba ocupada, y por eso cada página sale más cara que en las medidas del capítulo. Vale la comparación entre las dos filas.)
 
 Lo que de verdad cambia es cuándo se paga. Con ella, `mmap` tarda 124 milisegundos y después no hay sorpresas, que es lo que quiere un programa de sonido o uno que contesta peticiones con prisa. Sin ella se empieza al instante y solo se paga lo que se usa. Si el programa pide mucho y toca poco, `MAP_POPULATE` gasta marcos en páginas que nadie va a abrir.
 
@@ -581,7 +581,7 @@ El hijo solo lee. ¿Quién escribe? Para la parada, usa los 0,12 microsegundos p
 
 Funciona porque el hijo ve la memoria tal como estaba en el momento del `fork`. Cuando el padre cambia una página, se lleva la copia él y el hijo se queda con el original. No hace falta parar a nadie para tener una foto coherente.
 
-10 GiB son 2 621 440 páginas de 4 KiB. A 0,12 microsegundos por página, `fork` tarda unos 0,3 segundos, y en ese rato el padre no contesta. Las tablas del hijo son otros 20 MiB.
+10 GiB son 2 621 440 páginas de 4 KiB. A 0,12 microsegundos por página, `fork` tarda unos 0,3 segundos, y en ese rato el padre no contesta. Las tablas del hijo son otros 20 MiB.
 
 La memoria de más depende de cuántas páginas *distintas* cambie el padre en ese minuto. Si cambia mil veces la misma, es una página. Si las peticiones se reparten por todo el almacén, puede acercarse a los 10 GiB, y ese es el peor caso. No depende de cuántos bytes se cambien, porque tocar uno copia 4096.
 

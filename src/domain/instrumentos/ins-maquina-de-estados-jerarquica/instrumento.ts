@@ -152,7 +152,7 @@ export const mesaDeMaquinas: Mesa<Configuracion, Estado, Accion, Suceso> = {
       horizonte: 24,
       fotogramas: [0, 3, 8, 14],
       prediccion: {
-        pregunta: 'La avería llega de noche. ¿Quién la trata en la primera versión?',
+        pregunta: '¿Quién trata en la primera versión una avería que llega de noche?',
         opciones: ['Noche', 'Funcionando', 'Encendido', 'Nadie'],
         segun: 'esta-historia',
         correcta: ([{ estado: final }]) => {

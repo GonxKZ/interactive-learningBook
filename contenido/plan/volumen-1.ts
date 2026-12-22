@@ -1852,7 +1852,7 @@ const prediccionDeSaltos = planificar({
   id: 'prediccion-de-saltos',
   titulo: 'Adivinar el camino',
   pregunta:
-    '¿Por qué recorrer un array desordenado es diez veces más lento que recorrer los mismos datos ordenados?',
+    '¿Por qué filtrar un array desordenado tarda casi cinco veces más que filtrar los mismos datos ordenados?',
   promesa:
     'Sabrás explicar por qué el procesador adivina cada salto, cómo lo hacen los predictores de uno y dos bits, los de historia global, TAGE y los perceptrones, qué guardan el BTB y la pila de direcciones de vuelta y cuánto cuesta un fallo.',
   bloques: ['F'],
@@ -1860,7 +1860,7 @@ const prediccionDeSaltos = planificar({
     {
       id: 'ordenado-o-desordenado',
       compromiso:
-        'Por qué un bucle con un `if` tarda 3,10 ns por elemento con los datos desordenados y 0,30 ns con los mismos datos ordenados en el anfitrión, y por qué la diferencia desaparece cuando el compilador usa un movimiento condicional (0,51 ns en los dos casos).',
+        'Por qué copiar los números grandes de un array cuesta 3,40 ns por número si están desordenados y 0,72 ns si están ordenados en el anfitrión, y por qué en la suma, que es como se suele contar, la diferencia desaparece cuando el compilador quita el salto (0,56 ns en los dos casos).',
     },
     {
       id: 'por-que-adivinar',
@@ -1884,7 +1884,7 @@ const prediccionDeSaltos = planificar({
     {
       id: 'historia-global',
       compromiso:
-        'Cómo los predictores de dos niveles usan el resultado de los últimos saltos como contexto y cómo gshare mezcla esa historia con la dirección del salto mediante un XOR.',
+        'Cómo los predictores de dos niveles usan el resultado de los últimos saltos como contexto y cómo gshare mezcla esa historia con la dirección del salto mediante un XOR, y por qué una tira corta de datos al azar se la aprenden de memoria.',
     },
     {
       id: 'predictores-hibridos',
@@ -1913,12 +1913,12 @@ const prediccionDeSaltos = planificar({
     {
       id: 'saltos-indirectos',
       compromiso:
-        'Por qué cuesta más predecir los saltos indirectos (un `switch` con tabla, una llamada virtual, un puntero a función).',
+        'Por qué cuesta más predecir los saltos indirectos (un `switch` con tabla, una llamada virtual, un puntero a función) y cómo el sitio en el que quedan las funciones puede hacer que un ciclo de cuatro no se aprenda.',
     },
     {
       id: 'coste-de-un-fallo',
       compromiso:
-        'Cuánto cuesta un fallo de predicción, que obliga a vaciar la cadena, y cómo se estima solo con tiempos y sin contadores del procesador: unos 5,6 ns por fallo en el anfitrión.',
+        'Cuánto cuesta un fallo de predicción, que obliga a vaciar la cadena, y cómo se estima solo con tiempos y sin contadores del procesador: unos 16 ciclos por fallo en el anfitrión, y 21 si el dato que decide se lee de la caché.',
     },
     {
       id: 'que-hacer-en-el-codigo',
@@ -1953,10 +1953,12 @@ const prediccionDeSaltos = planificar({
     'agner-fog-2026-microarchitecture',
     'amd-2023-sog-zen4-57647',
     'godbolt-2016-bpu-part1',
+    'godbolt-2016-bpu-part2',
+    'godbolt-2016-bpu-part3',
     'mutlu-eth-2022-lec18-branch-prediction',
     'cmu-15213-2015-06-machine-control',
   ],
-  lecturas: ['godbolt-2016-bpu-part2', 'godbolt-2016-bpu-part3', 'ref-smith-1981-branch-prediction'],
+  lecturas: ['ref-smith-1981-branch-prediction'],
 });
 
 const renombradoDeRegistros = planificar({

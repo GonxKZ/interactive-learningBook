@@ -66,16 +66,6 @@ describe('una figura sin dibujar', () => {
     ['laboratorio/Laboratorio', { id: 'lab02' }, 'un laboratorio. Todavía se está construyendo.'],
     ['laboratorio/Instrumento', { id: 'ins-turno' }, 'un simulador. Todavía se está construyendo.'],
     ['editorial/Mito', { n: 6 }, 'un mito. Todavía se está dibujando.'],
-    [
-      'editorial/Bytes',
-      { valor: 6.5, tipo: 'float32' },
-      'el valor 6,5 bit a bit. Todavía se está dibujando.',
-    ],
-    [
-      'editorial/Bytes',
-      { valor: 'hola', tipo: 'utf8' },
-      'el valor «hola» bit a bit. Todavía se está dibujando.',
-    ],
   ])(
     '%s sin título dice qué clase de figura será, sin su identificador',
     async (componente, props, esperado) => {

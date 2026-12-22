@@ -1,0 +1,44 @@
+{
+  "id": "llamadas-al-sistema/retpolina",
+  "titulo": "La misma llamada, sin defensa y con ella",
+  "archivos": [
+    "llamar.c",
+    "coste.c"
+  ],
+  "pasos": [
+    {
+      "id": "directa",
+      "titulo": "Como sale normalmente",
+      "orden": "gcc -O2 -fcf-protection=none -c llamar.c && objdump -d --no-show-raw-insn llamar.o | tail -n +7",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "call"
+        }
+      }
+    },
+    {
+      "id": "retpolina",
+      "titulo": "Con una retpolina",
+      "orden": "gcc -O2 -fcf-protection=none -mindirect-branch=thunk -c llamar.c && objdump -d --no-show-raw-insn llamar.o | tail -n +7",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pause"
+        }
+      }
+    },
+    {
+      "id": "coste",
+      "titulo": "Lo que tarda cada una",
+      "orden": "gcc -std=gnu23 -O2 -fcf-protection=none coste.c -o normal && gcc -std=gnu23 -O2 -fcf-protection=none -mindirect-branch=thunk coste.c -o defendida && echo \"normal: $(taskset -c 6 ./normal)\" && echo \"con retpolina: $(taskset -c 6 ./defendida)\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con retpolina"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

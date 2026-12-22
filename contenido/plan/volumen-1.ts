@@ -163,8 +163,12 @@ const queEsCalcular = planificar({
     'valvano-2014-ebook-c10-fsm',
     '06-1969-hoare-axiomatic-basis-computer-programming',
     '06-1996-abelson-sussman-sicp-2ed',
+    'dpv-2006-ch01',
+    '06-1967-floyd-assigning-meanings-to-programs',
+    'shaffer-2013-dsa-cpp-3ed',
+    '04-especificacion-2024-wg14-c23-n3220',
   ],
-  lecturas: ['dpv-2006-ch01'],
+  lecturas: [],
   hilos: ['particulas'],
 });
 

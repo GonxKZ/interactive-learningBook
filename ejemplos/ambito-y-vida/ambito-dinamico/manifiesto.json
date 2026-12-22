@@ -1,0 +1,21 @@
+{
+  "id": "ambito-y-vida/ambito-dinamico",
+  "titulo": "Bash busca los nombres en quien llama",
+  "archivos": [
+    "saludo.sh"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "bash saludo.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lee ve: buenas, mundo\nlee ve: hola desde envuelve\nlee ve: buenas, mundo"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

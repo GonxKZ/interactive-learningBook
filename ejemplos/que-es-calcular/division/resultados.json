@@ -1,0 +1,38 @@
+{
+  "id": "que-es-calcular/division",
+  "huella": "cfd57eae9b91583d5d7de715b5b98f4dcc10d21c3aa7437a718f74f35a1bdba6",
+  "huellas": {
+    "manifiesto": "e8fbf531e29bcfe442b8aeabb958bafaea6aba8e1ae2747855ad679f77673850",
+    "archivos": [
+      {
+        "nombre": "division.c",
+        "huella": "6f9201db0731481f76241546fc4d065b33176c8961596f693349d493adc37b40"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:53:40.203Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 division.c -o division && ./division",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "r = 17, q = 0, r + y * q = 17\nr = 12, q = 1, r + y * q = 17\nr = 7, q = 2, r + y * q = 17\nr = 2, q = 3, r + y * q = 17\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 division.c -o division && ./division",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "r = 17, q = 0, r + y * q = 17\nr = 12, q = 1, r + y * q = 17\nr = 7, q = 2, r + y * q = 17\nr = 2, q = 3, r + y * q = 17\n",
+      "errores": ""
+    }
+  ]
+}

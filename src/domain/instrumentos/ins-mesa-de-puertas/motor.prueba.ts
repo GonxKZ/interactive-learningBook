@@ -229,6 +229,21 @@ describe('meter el circuito en una caja', () => {
     expect(estado.tablero.piezas.map(({ id }) => id)).toEqual(['mi-puerta-1', 'mi-puerta-2']);
   });
 
+  it('las cajas iguales se distinguen por su número, sin repetir el nombre', () => {
+    const estado = hacer(
+      con(NAND),
+      cerrar,
+      { tipo: 'coloca', clase: 'nand', en: [8, 2] },
+      { tipo: 'coloca', clase: 'no', en: [8, 4] },
+    );
+    const nombre = (id: string): string | undefined => motor.examinar(estado, id)?.nombre;
+    expect([nombre('mi-puerta-1'), nombre('nand-1'), nombre('no-1')]).toEqual([
+      'Mi puerta 1',
+      'NAND 1',
+      'NO 1',
+    ]);
+  });
+
   it('una avería entra en la caja con su transistor', () => {
     const estado = hacer(con({ ...NAND, averias: { p2: 'abierto' } }), cerrar);
     expect(estado.averias).toEqual({ 'mi-puerta-1/p2': 'abierto' });

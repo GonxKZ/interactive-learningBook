@@ -1,0 +1,29 @@
+{
+  "id": "coste-y-complejidad/orden",
+  "huella": "91394604dfb33e1774325d25e4337480f6eb13883f4fd64b6bbdb107675f009d",
+  "huellas": {
+    "manifiesto": "73b1050b406a86c6caf004d8011b21d812b7d17bcbe5269cfafa25662898a76e",
+    "archivos": [
+      {
+        "nombre": "orden.c",
+        "huella": "8187c99f295e7c39a546d010fbeb25f47d24d9ab0437c96d45c2cef83fd26b3f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:20:48.035Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 orden.c -o orden && ./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  numeros   en orden   barajados   veces\n     4096    1.65 ns     1.76 ns     1.1\n    16384    1.77 ns     2.21 ns     1.2\n    65536    1.84 ns     2.29 ns     1.2\n   262144    1.59 ns     4.30 ns     2.7\n  1048576    1.51 ns    10.89 ns     7.2\n  4194304    1.61 ns    19.01 ns    11.8\n 16777216    2.54 ns    22.57 ns     8.9\n 67108864    1.88 ns    25.75 ns    13.7\n",
+      "errores": ""
+    }
+  ]
+}

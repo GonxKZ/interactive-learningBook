@@ -1,0 +1,21 @@
+{
+  "id": "coste-y-complejidad/tabla",
+  "titulo": "Cuánto tardaría cada cantidad de pasos a mil millones por segundo",
+  "archivos": [
+    "tabla.c"
+  ],
+  "pasos": [
+    {
+      "id": "calcular",
+      "titulo": "Compilar y calcular",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 tabla.c -o tabla -lm && ./tabla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no cabe en un double"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

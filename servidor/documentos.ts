@@ -5,11 +5,11 @@
 import { isUtf8 } from 'node:buffer';
 import { realpath } from 'node:fs/promises';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { sinAvisos } from '#aplicacion/documentos/avisos.ts';
 import { presentacionDe } from '#aplicacion/documentos/documentos.ts';
 import type { ArchivoLocal } from '#dominio/catalogo/recurso.ts';
 import { abrirArchivo } from './archivos.ts';
-import type { ArchivoAbierto } from './archivos.ts';
-import { entregarArchivo } from './entregar.ts';
+import { entregarArchivo, entregarBytes } from './entregar.ts';
 
 export interface DocumentosEnDisco {
   /** La biblioteca. */
@@ -26,12 +26,10 @@ export type EntregarDocumento = (
 ) => Promise<boolean>;
 
 /**
- * El tipo, con su juego de caracteres. Si los bytes de una página son UTF-8 correcto, lo es, diga lo que
- * diga la página: un texto antiguo con tildes no lo cumple por casualidad. Si no, decide lo que declare.
+ * El tipo de una página, con su juego de caracteres. Si sus bytes son UTF-8 correcto, lo es, diga lo que diga
+ * ella: un texto antiguo con tildes no lo cumple por casualidad. Si no, decide lo que declare.
  */
-async function tipoCompleto(tipo: string, { manejador }: ArchivoAbierto): Promise<string> {
-  return tipo === 'text/html' && isUtf8(await manejador.readFile()) ? `${tipo}; charset=utf-8` : tipo;
-}
+const tipoDePagina = (pagina: Buffer): string => (isUtf8(pagina) ? 'text/html; charset=utf-8' : 'text/html');
 
 /** El nombre del archivo, codificado como pide la RFC 8187. */
 function nombreCodificado(ruta: string): string {
@@ -51,12 +49,21 @@ export async function prepararDocumentos({ raiz, archivos }: DocumentosEnDisco):
     if (abierto === null) return false;
     try {
       const { tipo, descarga, politica } = presentacionDe(archivo.formato);
-      await entregarArchivo(peticion, respuesta, 200, abierto, {
-        'content-type': await tipoCompleto(tipo, abierto),
+      const cabeceras = {
+        'content-type': tipo,
         'content-disposition': `${descarga ? 'attachment' : 'inline'}; filename*=UTF-8''${nombreCodificado(ruta)}`,
         'content-security-policy': politica,
         'cache-control': 'private, no-cache',
-      });
+      };
+      if (tipo === 'text/html') {
+        const pagina = await abierto.manejador.readFile();
+        const servida = Buffer.from(sinAvisos(pagina.toString('latin1')), 'latin1');
+        entregarBytes(peticion, respuesta, 200, servida, {
+          ...cabeceras,
+          'content-type': tipoDePagina(pagina),
+          etag: `"${abierto.version}-sin-avisos"`,
+        });
+      } else await entregarArchivo(peticion, respuesta, 200, abierto, cabeceras);
     } finally {
       await abierto.manejador.close();
     }

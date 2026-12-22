@@ -29,7 +29,7 @@ Un documento sale solo si su ruta, tal cual, es la de una obra del catálogo. No
 | Formato | Cómo llega |
 |---|---|
 | PDF | Se abre en el visor del navegador, que pide los trozos que necesita |
-| HTML | Se lee aislado: no ejecuta programas, no envía formularios y no carga nada de fuera. Por eso algunas páginas pierden imágenes o estilos |
+| HTML | Se lee aislado: no ejecuta programas, no envía formularios y no carga nada de fuera. Por eso algunas páginas pierden imágenes o estilos. Las etiquetas con las que Chrome se adelanta a la política (`link`, `iframe` y `frame`) salen apagadas, con una letra cambiada; el archivo del disco no se toca |
 | Texto y código fuente | Como texto |
 | EPUB, presentaciones y comprimidos | Se descargan |
 

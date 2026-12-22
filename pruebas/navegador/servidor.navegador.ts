@@ -18,6 +18,8 @@ const paginaAjena = (tercero: string): string => `<!doctype html><title>Sin toca
 <img src="${tercero}/rastreo.png">
 <script src="${tercero}/programa.js"></script>
 <script>document.title = 'Ha ejecutado un programa'</script>
+<link rel="prerender" href="${tercero}/adelantada">
+<iframe src="${tercero}/marco"></iframe>
 <meta http-equiv="refresh" content="1; url=${tercero}/otra">
 <form action="${tercero}/"><button>Enviar</button></form>`;
 
@@ -32,12 +34,15 @@ let servidor: Servidor;
 /** Otro sitio, con otro origen, que apunta lo que le piden. */
 let tercero: Server;
 let pedidoAlTercero: string[] = [];
+/** Abrir una conexión, sin pedir nada, ya le dice que alguien está leyendo. */
+let conexionesAlTercero = 0;
 /** El tercero, con su otro nombre. */
 let sinProteger = '';
 
 test.beforeEach(async () => {
   const base = test.info().outputPath('servidor');
   pedidoAlTercero = [];
+  conexionesAlTercero = 0;
   tercero = createServer((peticion, respuesta) => {
     const pedido = peticion.url ?? '';
     pedidoAlTercero.push(pedido);
@@ -49,6 +54,9 @@ test.beforeEach(async () => {
     respuesta.end(
       paginaAjena(`http://${peticion.socket.localAddress ?? ''}:${peticion.socket.localPort ?? 0}`),
     );
+  });
+  tercero.on('connection', () => {
+    conexionesAlTercero += 1;
   });
   await new Promise<void>((listo) => tercero.listen(0, '127.0.0.1', listo));
   const direccion = tercero.address();
@@ -95,6 +103,7 @@ test('una página ajena se lee, pero no ejecuta nada ni se conecta a nadie', asy
   expect(page.url()).toBe(`${servidor.origen}/documentos/01_a/pagina.html`);
   expect(await page.locator('#punto').evaluate((punto: HTMLImageElement) => punto.naturalWidth)).toBe(1);
   expect(pedidoAlTercero).toEqual([]);
+  expect(conexionesAlTercero).toBe(0);
 });
 
 test('sin esa protección, la misma página sí llama al tercero', async ({ page }) => {
@@ -102,7 +111,9 @@ test('sin esa protección, la misma página sí llama al tercero', async ({ page
   // interceptarla con Playwright: Chrome no deja que una página así pida nada a esta máquina.
   await page.goto(`${sinProteger}/pagina.html`);
   await page.waitForURL('**/otra');
-  expect(pedidoAlTercero).toEqual(expect.arrayContaining(['/rastreo.png', '/programa.js', '/otra']));
+  expect(pedidoAlTercero).toEqual(
+    expect.arrayContaining(['/rastreo.png', '/programa.js', '/adelantada', '/marco', '/otra']),
+  );
 });
 
 test('una página del libro usa lo suyo y no pide nada fuera', async ({ page }) => {

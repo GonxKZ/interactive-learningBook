@@ -193,12 +193,18 @@ describe('los documentos de la biblioteca', () => {
 
   it('una página ajena llega entera, aislada y con su juego de caracteres', async () => {
     const { cabeceras, cuerpo } = await pedir('/documentos/01_a/papers/pagina.html');
-    expect(cuerpo.toString()).toBe(PAGINA_AJENA);
+    // Todo igual, salvo la etiqueta que avisaría a otro sitio.
+    expect(cuerpo.toString()).toBe(PAGINA_AJENA.replace('rel="preconnect"', '_el="preconnect"'));
+    expect(cabeceras['content-length']).toBe(String(Buffer.byteLength(PAGINA_AJENA)));
+    expect(cabeceras['x-dns-prefetch-control']).toBe('off');
     expect(cabeceras['content-type']).toBe('text/html; charset=utf-8');
     expect(cabeceras['content-security-policy']).toMatch(/^sandbox/u);
     expect(cabeceras['content-security-policy']).not.toContain('allow-scripts');
     const latina = await pedir('/documentos/01_a/papers/latina.html');
     expect(latina.cabeceras['content-type']).toBe('text/html');
+    expect([...latina.cuerpo]).toEqual([0x3c, 0x70, 0x3e, 0xf6]);
+    const { etag = '' } = cabeceras;
+    expect((await pedir('/documentos/01_a/papers/pagina.html', { 'if-none-match': etag })).estado).toBe(304);
   });
 
   it('un nombre con espacios se escribe codificado; un comprimido se descarga', async () => {

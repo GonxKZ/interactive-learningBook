@@ -8,7 +8,8 @@ import type { ArchivoLocal } from '#dominio/catalogo/recurso.ts';
 export const SECRETO = 'NADIE-DEBE-LEER-ESTO';
 
 export const PDF = `%PDF-1.7\n${'0123456789'.repeat(100)}`;
-export const PAGINA_AJENA = '<meta charset="iso-8859-1"><title>Göran</title><script>alert(1)</script>';
+export const PAGINA_AJENA =
+  '<meta charset="iso-8859-1"><title>Göran</title><link rel="preconnect" href="//ejemplo.org"><script>alert(1)</script>';
 export const ESTILO = `body { color: red }\n${'/* relleno */'.repeat(200)}`;
 
 const DOCUMENTOS: Readonly<Record<string, string | Uint8Array>> = {

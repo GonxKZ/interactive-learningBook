@@ -40,7 +40,7 @@ A François Baldassari también le extrañó. Buscó qué función había en la 
 
 <Desarrolla tema="salir-del-reinicio" />
 
-¿Quién lee esos ocho bytes? El propio procesador, y es lo único que hace sin que se lo mande un programa. Al salir del reinicio copia la palabra de la dirección `0x00000000` en el puntero de pila y la de `0x00000004` en el <T id="contador-de-programa">contador de programa</T> <F id="arm-2010-cortex-m4-dgug" en="§2.1.3, p. 2-4" />. A partir de ahí ejecuta instrucciones como siempre.
+¿Quién lee esos ocho bytes? El propio procesador, y al encenderse es lo único que hace por su cuenta. Al salir del reinicio copia la palabra de la dirección `0x00000000` en el puntero de pila y la de `0x00000004` en el <T id="contador-de-programa">contador de programa</T> <F id="arm-2010-cortex-m4-dgug" en="§2.1.3, p. 2-4" />. A partir de ahí ejecuta instrucciones como siempre.
 
 <Secuencia id="sec-del-reinicio-a-main" />
 
@@ -75,7 +75,7 @@ Esas dos palabras son el principio de una lista más larga, la <Define id="tabla
 
 A partir de la palabra 16 van las <T id="interrupcion" adelanto="avisos del hardware que hacen que el procesador deje lo que está haciendo, ejecute otra función y vuelva">interrupciones</T> de los circuitos del chip, en el orden que haya decidido el fabricante. La tabla de un STM32F429 tiene 107 palabras <F id="cpq-2026-bare-metal-guide" en="MCU boot and vector table" />. La nuestra tiene dos.
 
-Nos sirve mientras no pase nada. Si hay un fallo, el procesador irá a buscar la palabra 3, en `0x0800000C`. No le importa que ahí ya no haya tabla. En nuestro programa hay cuatro bytes de las instrucciones de `paso`, `00 0c 00 20`, y leídos como una dirección son `0x20000C00`, un sitio de la SRAM donde hay ruido, y con un 0 al final, que no es Thumb. Es un segundo fallo mientras se atendía el primero, y entonces el Cortex-M4 se rinde. Se queda en un estado que Arm llama *lockup*, en el que no ejecuta nada hasta que alguien lo reinicie <F id="arm-2010-cortex-m4-dgug" en="§2.4.4, p. 2-31" />.
+Nos sirve mientras no pase nada. Si hay un fallo, el procesador irá a buscar la palabra 3, en `0x0800000C`. No le importa que ahí ya no haya tabla. En nuestro programa hay cuatro bytes de las instrucciones de `paso`, `00 0c 00 20`, y leídos como una dirección son `0x20000C00`, un sitio de la SRAM donde hay ruido, y con un 0 al final, que no es Thumb. Es un segundo fallo mientras se atendía el primero, y entonces el Cortex-M4 se rinde. Se queda en un estado que Arm llama *lockup*, en el que no ejecuta nada hasta que alguien lo reinicie o lo pare con un depurador <F id="arm-2010-cortex-m4-dgug" en="§2.4.4, p. 2-31" />.
 
 Por eso la tabla de un programa de verdad lleva todas las palabras, aunque sea para dejar al chip quieto en un sitio conocido.
 
@@ -101,21 +101,23 @@ Qué se escribe dentro de esas funciones, y cómo vuelve el procesador a lo que 
 
 <Desarrolla tema="mover-la-tabla" />
 
-La tabla está en la flash, así que no se puede cambiar mientras el programa corre. A veces hace falta. Muchos aparatos llevan dos programas en la misma flash. El primero es pequeño, comprueba si hay una versión nueva del segundo, la graba y salta a él. Cada programa tiene su tabla, y el procesador solo mira una.
+La tabla está en la flash, y ahí no se cambia una palabra con una asignación. A veces hace falta. Muchos aparatos llevan dos programas en la misma flash. El primero es pequeño, comprueba si hay una versión nueva del segundo, la graba y salta a él. Cada programa tiene su tabla, y el procesador solo mira una.
 
 Dónde está la tabla lo dice un registro del procesador, `VTOR`, que está en `0xE000ED08` y vale 0 al salir del reinicio <F id="arm-2010-cortex-m4-dgug" en="§4.3, tabla 4-12, p. 4-11" />. Por eso la primera lectura es de la dirección 0. Escribir en él cambia la tabla para todas las excepciones que vengan después.
 
 <Codigo ejemplo="arranque-sin-sistema/mover-la-tabla" archivo="mover.c" />
 
-Esta función copia la tabla a la SRAM, cambia la palabra 15 y se la enseña al procesador. Desde entonces el reloj llama a otra función. `alignas(128)` hace falta porque <Epi c="implementacion">la tabla tiene que empezar en un múltiplo de 128 bytes, o de más si tiene más de 32 palabras</Epi> <F id="arm-2010-cortex-m4-dgug" en="§4.3.4, p. 4-16" />. En los siete bits de abajo de `VTOR` no se puede escribir, y con la tabla en otro sitio el procesador leería unas palabras antes de la primera.
+Esta función copia la tabla a la SRAM, cambia la palabra 15 y se la enseña al procesador. Desde entonces el reloj llama a otra función. El `main` del ejemplo la llama después de tres tics.
 
-<Epi c="observacion">Este ejemplo lo hemos compilado y no lo hemos ejecutado, porque el emulador que usamos no atiende excepciones.</Epi>
+<Salida ejemplo="arranque-sin-sistema/mover-la-tabla" paso="chip" />
+
+`alignas(128)` hace falta porque <Epi c="implementacion">la tabla tiene que empezar en un múltiplo de 128 bytes, o de más si tiene más de 32 palabras</Epi> <F id="arm-2010-cortex-m4-dgug" en="§4.3.4, p. 4-16" />. En los siete bits de abajo de `VTOR` no se puede escribir, y con la tabla en otro sitio el procesador leería unas palabras antes de la primera.
 
 ## Una función a la que no llama nadie
 
 <Desarrolla tema="manejador-de-reinicio" />
 
-La palabra 1 lleva al <Define id="manejador-de-reinicio">manejador de reinicio</Define>, la primera función del programa que se ejecuta. En los ejemplos de los fabricantes se suele llamar `Reset_Handler` y a menudo está en ensamblador. No hace falta. Cuando empieza ya tiene lo que necesita una función de C, que es una pila en la que guardar cosas. No recibe argumentos ni devuelve nada, y nadie espera que conserve ningún registro.
+La palabra 1 lleva al <Define id="manejador-de-reinicio">manejador de reinicio</Define>, la primera función del programa que se ejecuta. En los ejemplos de los fabricantes se suele llamar `Reset_Handler` y a menudo está en ensamblador. No hace falta. Cuando empieza ya tiene una pila en la que guardar cosas, que es lo que necesita una función de C mientras no use `float`. De eso hablamos más abajo. No recibe argumentos ni devuelve nada, y nadie espera que conserve ningún registro.
 
 La más corta posible llama a `main` y ya está.
 
@@ -139,7 +141,7 @@ La caja no empieza en las casillas 0, 3, 7 y 9, sino en lo que hubiera. Y `pasos
   </Respuesta>
 </Predice>
 
-La norma de C dice que las variables globales tienen su valor antes de que el programa empiece, y que las que no llevan ninguno valen cero <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.11, párr. 11" />. Añade que cuándo y cómo se hace no es cosa suya <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.2.1, párr. 1" />. En Linux lo hacen el núcleo y el cargador. Aquí tendría que haberlo hecho `arrancar`.
+La norma de C dice que las variables globales tienen su valor antes de que el programa empiece, y que las que no llevan ninguno valen cero <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.11, párr. 11" />. Añade que cuándo y cómo se hace no es cosa suya <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.2.1, párr. 1" />. En Linux lo hace el cargador. Aquí tendría que haberlo hecho `arrancar`.
 
 ## Cuatro montones
 
@@ -194,11 +196,13 @@ Con los dos bucles, los tres encendidos dan lo mismo.
 
 <Salida ejemplo="arranque-sin-sistema/preparar" paso="sin-ceros" />
 
-La caja está bien y el número de pasos es ruido. En el primer encendido, `main` cree que ya ha dado de sobra y calcula la huella de la caja recién puesta, `0xc25`. Es el error más incómodo de los dos, porque depende de lo que hubiera en la SRAM. Al darle al botón de reinicio, la SRAM conserva lo que tenía, `pasos` sigue siendo 10 y el fallo cambia de cara. En la mesa pasa una cosa y por la mañana, después de una noche sin corriente, otra.
+La caja está bien y el número de pasos es ruido. En el primer encendido, `main` cree que ya ha dado de sobra y calcula la huella de la caja recién puesta, `0xc25`.
+
+Es un error incómodo, porque se esconde. La SRAM conserva lo que tenía mientras no se vaya la corriente. Si grabas esta versión justo después de la buena, `pasos` ya vale 10, `main` no da ningún paso y sale `0xc25` cada vez que pulsas el botón de reinicio. A la mañana siguiente, después de una noche sin corriente, sale otra cosa.
 
 <Nota titulo="Estos bucles no los permite la norma">
 
-Para el compilador, `datos_inicio` y `datos_fin` son dos arrays que no tienen nada que ver. <Epi c="norma">Comparar con `<` punteros a dos objetos distintos no tiene comportamiento definido</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.9, párr. 6" />, y nada en C dice que uno esté detrás del otro. Lo dice el enlazador. En la práctica GCC y Clang lo compilan como se espera, y así está escrito en casi todas partes. Quienes mantienen el arranque de Rust para estos chips llegaron a la conclusión de que no era lo bastante seguro y lo reescribieron en ensamblador <F id="rust-2026-embedonomicon" en="Why don’t we initialize .data and .bss using Rust" />.
+Para el compilador, `datos_inicio` y `datos_fin` son dos arrays que no tienen nada que ver. <Epi c="norma">Comparar con `<` punteros a dos objetos distintos no tiene comportamiento definido</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.9, párr. 6" />, y nada en C dice que uno esté detrás del otro. Lo dice el enlazador. En la práctica GCC y Clang lo compilan como se espera, y así está escrito en casi todas partes. Quienes mantienen el arranque de Rust para estos chips tuvieron dudas parecidas con los suyos y los reescribieron en ensamblador <F id="rust-2026-embedonomicon" en="Why don’t we initialize .data and .bss using Rust" />.
 
 Hay otra trampa que ya conoces. Sin `-ffreestanding`, Clang reconoce los dos bucles, los cambia por llamadas y el arranque deja de enlazar.
 
@@ -272,15 +276,19 @@ El arranque copia 32 bytes desde `0x080000E4`. Los ocho primeros son las dos par
 
 Un guion se escribe una vez y se copia durante años, y lo normal es no enterarse de lo que pone. Hay tres sitios donde mirarlo.
 
-El primero es `readelf -S -l`, que ya has visto. Enseña las secciones con sus direcciones y los trozos que se cargan. Si `PhysAddr` de `.data` empieza por `0x2`, falta un `AT`.
+El primero es `readelf -S -l`, que es lo que ya has visto con `--sections` y `--segments`, escrito corto. Enseña las secciones con sus direcciones y los trozos que se cargan. Si `PhysAddr` de `.data` empieza por `0x2`, falta un `AT`. Se nota también en el tamaño de lo que se va a grabar. Entre la flash y la SRAM hay 384 MiB de direcciones, y la herramienta que prepara el archivo rellena el hueco. Con el guion del capítulo sin su `AT`, sale uno de 384 MiB y 32 bytes para un programa que ocupa 260 bytes.
 
 El segundo es el mapa, un archivo que escribe el enlazador si se lo pides con `-Map`.
 
 <Salida ejemplo="arranque-sin-sistema/preparar" paso="mapa" />
 
-Cada línea tiene la VMA, la LMA y el tamaño. Ahí se ve de qué archivo viene cada trozo y dónde han quedado los nombres. Cuando un programa no cabe, es donde se busca quién ocupa tanto.
+Cada línea tiene la VMA, la LMA y el tamaño. Ahí se ve de qué archivo viene cada trozo, y cuando un programa no cabe, es donde se busca quién ocupa tanto. Las funciones salen con una dirección impar, `8000009` en vez de `8000008`, por el 1 de Thumb.
 
-El tercero son los bytes. `objcopy` saca del ejecutable solo lo que se graba, y sale un archivo de 260.
+Hay una línea que engaña. En la de `datos_en_flash`, el `8000104` no es lo que vale el nombre. Es por dónde iba el enlazador al llegar ahí, que es donde la copia acaba. Lo que vale un nombre se pregunta con `nm`.
+
+<Salida ejemplo="arranque-sin-sistema/preparar" paso="la-copia" />
+
+El tercero son los bytes. `objcopy` saca del ejecutable lo que se graba, y sale un archivo de 260.
 
 <Salida ejemplo="arranque-sin-sistema/preparar" paso="imagen" />
 
@@ -326,7 +334,7 @@ El orden lo pone el guion. Clang guarda la función de prioridad 200 en `.init_a
 
 `SORT_BY_INIT_PRIORITY` ordena las que llevan número <F id="06-2026-gnu-ld-linker-manual" en="§3.6.4.2, p. 78" />, y la línea de después añade las que no. Entre dos funciones sin número y de archivos distintos, el orden depende de en qué orden se enlacen los archivos. Un programa que cuente con él se rompe al cambiar el `Makefile`.
 
-Si el arranque no tiene ese tercer bucle, no pasa nada malo a la vista. El programa enlaza, `main` empieza, y los objetos globales de C++ están sin construir. Con el de `libc`, el bucle lo hace una función que se llama `__libc_init_array`, y es a la que llaman los arranques de los fabricantes <F id="brown-2016-discovering-stm32" en="cap. 3, p. 55" />.
+Si el arranque no tiene ese tercer bucle, no pasa nada malo a la vista. El programa enlaza, `main` empieza, y los objetos globales de C++ están sin construir. Los arranques de los fabricantes no lo escriben. Llaman a una función de la biblioteca de C, `__libc_init_array`, que lo lleva dentro <F id="brown-2016-discovering-stm32" en="cap. 3, p. 55" />.
 
 ## Antes de `main` hay más gente
 
@@ -337,6 +345,16 @@ En el arranque que trae un fabricante hay una llamada más, y suele ser a `Syste
 Una parte son los relojes. Un STM32F429 sale del reinicio a 16 MHz y puede ir a 180. Pasar de uno a otro es encender un circuito que multiplica la frecuencia, esperar a que se estabilice y, antes de cambiar, decirle a la flash que espere más ciclos en cada lectura, porque a esa velocidad no da tiempo <F id="cpq-2026-bare-metal-guide" en="Setting up clocks" />. Si se hace en el orden equivocado, el procesador lee instrucciones que no son.
 
 Otra parte son los errores del propio chip. Los fabricantes publican una lista con los que han encontrado después de venderlo y cómo esquivarlos. El arranque de Baldassari cambia un bit de un registro de la flash por el error número 13134 de su chip, y lo hace antes de `main` para que ninguna otra línea del programa tenga que acordarse <F id="memfault-2019-zero-to-main-1" en="Writing a Reset_Handler" />.
+
+Otra parte es la unidad de coma flotante, en los chips que la llevan. <Epi c="norma">Sale apagada del reinicio, y hay que encenderla antes de ejecutar la primera de sus instrucciones</Epi> <F id="arm-2010-cortex-m4-dgug" en="§4.6.6, p. 4-52" />. Son cuatro bits de un registro que se llama `CPACR`.
+
+<Codigo ejemplo="arranque-sin-sistema/coma-flotante" archivo="arranque.c" />
+
+Los bits 20 a 23 dan permiso para usarla. `dsb` espera a que la escritura haya llegado, e `isb` hace que las instrucciones siguientes se vuelvan a leer, ya con la unidad encendida. Con esas dos líneas, un `main` que multiplica 1,5 por sí mismo deja un 2,25. Sin ellas, no llega.
+
+<Salida ejemplo="arranque-sin-sistema/coma-flotante" paso="apagada" />
+
+<Epi c="observacion">Este ejemplo y el de mudar la tabla los sigue un modelo del procesador que hemos escrito con la guía de Arm delante, y que comprueba ese permiso.</Epi> El emulador de los demás ejemplos no lo mira, y en él la versión que no enciende nada da 2,25 igual. Un arranque que ha pasado así todas las pruebas puede pararse en el chip.
 
 Y a veces la SRAM de fuera del chip, si la hay, porque hasta que no se configura no contesta, y entonces hay que hacerlo antes de copiar ahí las variables.
 
@@ -376,15 +394,17 @@ Nada de esto es de C. La tabla, las dos direcciones de `.data` y los dos bucles 
 
 <Salida ejemplo="arranque-sin-sistema/arranque-en-rust" paso="seccion" />
 
-<Epi c="observacion">Está compilado para este ordenador, como el Rust del capítulo anterior, así que la dirección ocupa 8 bytes en vez de 4.</Epi> La sección es la que buscaría el guion.
+<Epi c="observacion">Está compilado para este ordenador, como el Rust del capítulo anterior, así que la dirección ocupa 8 bytes en vez de 4.</Epi>
 
-Los dos bucles son otra historia. El libro los tenía en Rust y los pasó a ensamblador, por lo que has leído en la nota. En la práctica casi nadie los escribe, porque vienen en una biblioteca, `cortex-m-rt`. Trae la tabla, el guion y el arranque, y tú pones el `main`.
+Esta sección se llama `.vectores.reinicio`, y el guion del capítulo no la recogería. Pide `.vectores`, sin asterisco detrás. Tampoco hemos escrito la primera palabra, la de la pila. En el *Embedonomicon* las dos cosas las arregla el guion. Escribe él la dirección de la pila, con `LONG`, y detrás pide por su nombre la sección del vector <F id="rust-2026-embedonomicon" en="Memory layout" />. En Rust solo queda por escribir la segunda palabra.
+
+Los dos bucles son otra historia. El libro los tenía en Rust y los pasó a ensamblador. El principio de `.bss` era una variable de un byte, y llenar la sección entera a partir de ella es salirse de esa variable y escribir encima de todas las demás. Funcionaba, y nada asegura que siga funcionando <F id="rust-2026-embedonomicon" en="Why don’t we initialize .data and .bss using Rust" />. En la práctica casi nadie los escribe, porque vienen en una biblioteca, `cortex-m-rt`. Trae la tabla, el guion y el arranque, y tú pones el `main`.
 
 En 2024 ya no era raro hacerlo así, y el camino de estos chips hasta Rust <Hito id="ms-2024-bare-metal-cortexm-dma-embedded-rust">tiene su sitio en la historia</Hito>. Lo que ocurre entre el botón y `main` no ha cambiado.
 
 ## Ya estamos en `main`
 
-La cuenta entera son 260 bytes. Ocho de tabla, 218 de instrucciones, 2 de relleno para que la caja empiece en un múltiplo de 4 y los 32 de la propia caja. De las instrucciones, 86 son del arranque, que se ejecuta una vez y no vuelve a hacer falta.
+La cuenta entera son 260 bytes. Ocho de tabla, 214 de instrucciones, 32 de la propia caja y 6 de relleno, de dos en dos, para que `main`, `arrancar` y la caja empiecen en un múltiplo de 4. De las instrucciones, 86 son del arranque, que se ejecuta una vez y no vuelve a hacer falta.
 
 Ahora el programa corre en el chip, y nadie lo sabe. Para mirar `huella` hemos tenido que abrir la SRAM desde fuera. Un aparato de verdad enciende una luz, y para eso hay que escribir en la dirección de un periférico, que no es memoria. Allí el compilador puede hacer algo que hasta ahora le hemos dejado hacer sin mirar, que es ahorrarse una escritura que cree que no sirve. De eso trata <C id="registros-del-hardware" />.
 
@@ -486,7 +506,7 @@ Un compañero ha pasado a C++ un programa que funcionaba en C con el `arranque.c
 
 El constructor no se ha ejecutado. El objeto no tiene un valor conocido al compilar, así que va en `.bss`, y el segundo bucle lo pone a cero. Después alguien tendría que recorrer `.init_array`, y ese arranque no lo hace. En el ordenador lo hace la biblioteca de C.
 
-Se confirma con `readelf -S`. Si el archivo compilado tiene una sección `.init_array` y en el ejecutable nadie la nombra desde el arranque, está claro. Con este guion ni siquiera hay sitio para ella, y el enlazador la coloca donde le parece.
+Se confirma con `readelf -S`. Si el archivo compilado tiene una sección `.init_array` y en el ejecutable nadie la nombra desde el arranque, está claro. Con este guion ni siquiera hay sitio para ella, y el enlazador la pone detrás de `.bss`, con la LMA también en la SRAM. Aunque el arranque la recorriera, encontraría ruido.
 
 Lo peor es que puede ir y venir. Con un constructor tan sencillo, Clang calcula el resultado al optimizar y deja el objeto en `.data` con el 3 puesto.
 

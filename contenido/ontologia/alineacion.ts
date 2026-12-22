@@ -36,7 +36,7 @@ export default definirTermino({
       codigo: 'use std::mem::align_of;\nassert_eq!(align_of::<u32>(), 4);',
     },
     cuda: {
-      como: 'Es obligatoria. Una lectura desalineada en la GPU da un error o un valor equivocado, y tipos como `float4` piden múltiplos de 16.',
+      como: 'Los tipos con varios números tienen la suya. `float4` ocupa 16 bytes y pide múltiplos de 16. `float3` ocupa 12 y se conforma con múltiplos de 4.',
     },
   },
   vecinos: [
@@ -57,5 +57,6 @@ export default definirTermino({
     { recurso: 'intel-2026-sdm-vol1', lugar: '§4.1.1' },
     { recurso: 'riscv-2026-isa-spec', lugar: '§2.1.6' },
     { recurso: 'arm-2010-cortex-m4-dgug', lugar: '§3.3.5' },
+    { recurso: '17-2026-nvidia-cuda-programming-guide-13-5', lugar: 'tabla 49' },
   ],
 });

@@ -33,7 +33,7 @@ export default definirTermino({
       codigo: "'\\u00f1'.encode()  # b'\\xc3\\xb1'",
     },
     rust: { como: 'Un `str` es UTF-8 correcto, y `len` cuenta sus bytes.' },
-    cuda: { noExiste: 'En la GPU no hay más texto que bytes.' },
+    cuda: { noExiste: 'No trae nada para leer UTF-8. Un kernel recorre los bytes y los descodifica él.' },
   },
   vecinos: [
     {

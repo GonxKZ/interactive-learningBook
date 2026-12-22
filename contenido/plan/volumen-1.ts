@@ -1399,6 +1399,7 @@ const bytesYTexto = planificar({
     '09-2026-jls27',
     '09-2017-jep-254-compact-strings',
     '16_esp_2026_protobuf_binary_wire_encoding',
+    '06-2026-gcc-using-gnu-compiler-collection',
   ],
 });
 

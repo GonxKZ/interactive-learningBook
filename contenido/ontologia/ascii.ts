@@ -30,7 +30,7 @@ export default definirTermino({
       codigo: "'caf\\u00e9'.encode('ascii')  # UnicodeEncodeError",
     },
     rust: { como: '`char::is_ascii` y toda una familia de métodos con `ascii` en el nombre.' },
-    cuda: { noExiste: 'En la GPU no hay más texto que bytes.' },
+    cuda: { como: 'Un `char` es como el de C++, y `printf` escribe también desde un kernel.' },
   },
   vecinos: [
     {

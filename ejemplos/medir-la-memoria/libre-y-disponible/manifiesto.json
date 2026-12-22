@@ -1,0 +1,32 @@
+{
+  "id": "medir-la-memoria/libre-y-disponible",
+  "titulo": "Leer un archivo grande y mirar la memoria libre",
+  "archivos": [
+    "leer.sh"
+  ],
+  "pasos": [
+    {
+      "id": "preparar",
+      "titulo": "Crear cuatro archivos de 250 MiB en un disco y sacarlos de la memoria",
+      "orden": "stat -f -c %T . && for i in 1 2 3 4; do head -c 250M /dev/urandom > datos$i; done && sync datos? && for d in datos?; do dd of=$d oflag=nocache conv=notrunc count=0 status=none; done && fincore -n datos?",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "ext2/ext3"
+        }
+      }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Leer el archivo y volver a mirar",
+      "orden": "sh leer.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "Después de leer"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -11,10 +11,13 @@ import type { Elemento } from '#dominio/conexiones/conexiones.ts';
 import { capitulosDe } from '#dominio/curriculo/capitulo.ts';
 import { CATEGORIAS_EPISTEMICAS, esCategoriaEpistemica } from '#dominio/epistemologia/categoria.ts';
 import type { CategoriaEpistemica } from '#dominio/epistemologia/categoria.ts';
+import { defectosDeTabla, papelesDe } from '#dominio/explicaciones/tabla.ts';
+import type { TablaExplicada } from '#dominio/explicaciones/tabla.ts';
 import type { Hito } from '#dominio/hipergrafo/hipergrafo.ts';
 import { esperado } from './alcance.ts';
 import type { Alcance } from './alcance.ts';
 import { numeracionDe, posicionDe, responsableDe } from './consultas.ts';
+import { leerTabla } from './papeles.ts';
 import type { Pieza } from './piezas.ts';
 
 type Anotador = (atributo: string, valor: string, problema: string, que: string) => void;
@@ -449,4 +452,31 @@ export function comprobarComparativa(alcance: Alcance, titulo: string, html: str
       'Se esperaba solo la tabla: lo demás va antes o después de <Comparativa>.',
     );
   }
+}
+
+/** `<Comparativa id>`: la explicación existe, casa con la tabla impresa y cita obras de la biblioteca. */
+export function comprobarExplicacion(
+  alcance: Alcance,
+  id: string,
+  html: string,
+  tablas: ReadonlyMap<string, TablaExplicada>,
+): TablaExplicada | null {
+  const anotar = anotador(alcance, 'Comparativa');
+  const tabla = tablas.get(id);
+  if (tabla === undefined) {
+    anotar(
+      'id',
+      id,
+      `no hay ninguna tabla «${id}» en contenido/tablas/`,
+      esperado('el nombre de uno de sus archivos', id, tablas.keys()),
+    );
+    return null;
+  }
+  for (const defecto of defectosDeTabla(tabla, leerTabla(html))) {
+    anotar('id', id, defecto, `Se esperaba que contenido/tablas/${id}.ts dijera lo mismo que la tabla.`);
+  }
+  for (const { fila, celda } of papelesDe(tabla)) {
+    for (const { recurso, lugar } of (celda ?? fila).citas ?? []) citarObra(alcance, recurso, lugar);
+  }
+  return tabla;
 }

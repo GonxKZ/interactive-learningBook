@@ -1,0 +1,38 @@
+{
+  "id": "llamadas-y-pila/argumentos-variables",
+  "huella": "b1a4ef3747ec32020ac888e89884da34e7ae5274b1d40a4c93d7b458efc36a66",
+  "huellas": {
+    "manifiesto": "b9287fe327ebdcb78110ae51da5abca193a559bd2782e10ef58c8273d29d0271",
+    "archivos": [
+      {
+        "nombre": "media.c",
+        "huella": "3d7c8d4bf6c82e886430deab6e1da95a0e0674537339aad60abdc9188f52aeac"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:06:32.659Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "quien-llama",
+      "orden": "gcc -std=c23 -O2 -fcf-protection=none -fno-stack-protector -c media.c -o media.o && llvm-objdump -d --no-show-raw-insn --disassemble-symbols=usa media.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nmedia.o:\tfile format elf64-x86-64\n\nDisassembly of section .text:\n\n0000000000000100 <usa>:\n     100:      \tmovsd\t(%rip), %xmm2           # 0x108 <usa+0x8>\n     108:      \tmovl\t$0x3, %edi\n     10d:      \tmovl\t$0x3, %eax\n     112:      \tmovsd\t(%rip), %xmm1           # 0x11a <usa+0x1a>\n     11a:      \tmovsd\t(%rip), %xmm0           # 0x122 <usa+0x22>\n     122:      \tjmp\t0x0 <media>\n",
+      "errores": ""
+    },
+    {
+      "id": "la-llamada",
+      "orden": "llvm-objdump -d --no-show-raw-insn --disassemble-symbols=media media.o | head -18",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nmedia.o:\tfile format elf64-x86-64\n\nDisassembly of section .text:\n\n0000000000000000 <media>:\n       0:      \tsubq\t$0x30, %rsp\n       4:      \ttestb\t%al, %al\n       6:      \tje\t0x30 <media+0x30>\n       8:      \tmovaps\t%xmm0, -0x58(%rsp)\n       d:      \tmovaps\t%xmm1, -0x48(%rsp)\n      12:      \tmovaps\t%xmm2, -0x38(%rsp)\n      17:      \tmovaps\t%xmm3, -0x28(%rsp)\n      1c:      \tmovaps\t%xmm4, -0x18(%rsp)\n      21:      \tmovaps\t%xmm5, -0x8(%rsp)\n      26:      \tmovaps\t%xmm6, 0x8(%rsp)\n      2b:      \tmovaps\t%xmm7, 0x18(%rsp)\n      30:      \tleaq\t0x38(%rsp), %rax\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "id": "tiempo-real/respuesta",
+  "titulo": "La cuenta del tiempo de respuesta",
+  "archivos": [
+    "respuesta.c"
+  ],
+  "pasos": [
+    {
+      "id": "aparato",
+      "titulo": "El motor, el sensor y la pantalla",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 respuesta.c -o respuesta && ./respuesta 1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "20 -> 30 -> 36 -> 40   cabe en 40"
+        }
+      }
+    },
+    {
+      "id": "radio",
+      "titulo": "Los mismos y una radio",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 respuesta.c -o respuesta && ./respuesta 2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "NO cabe en 100"
+        }
+      }
+    },
+    {
+      "id": "dos",
+      "titulo": "Las dos tareas que usan el 97 %",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 respuesta.c -o respuesta && ./respuesta 3",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "NO cabe en 7"
+        }
+      }
+    },
+    {
+      "id": "ejercicio",
+      "titulo": "Las tres tareas del ejercicio",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 respuesta.c -o respuesta && ./respuesta 4",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cabe en 12"
+        }
+      }
+    },
+    {
+      "id": "particulas",
+      "titulo": "El reparto del ejercicio de las partículas",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 respuesta.c -o respuesta && ./respuesta 5",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cabe en 500"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

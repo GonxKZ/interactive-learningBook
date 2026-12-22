@@ -1,23 +1,25 @@
-Este programa mira el reloj sin parar. Si entre una mirada y la siguiente pasa más de un milisegundo, es que alguien lo ha parado, y entonces escribe cuánto llevaba corriendo y cuánto ha estado sin correr. En <C id="nucleo-y-privilegios" /> hacías lo mismo con el procesador para él solo. Ahora lo comparte con otro proceso que da vueltas a un bucle vacío.
+En <C id="nucleo-y-privilegios" /> dos programas se quitaban el procesador cada 2,8 ms, y ninguno lo había pedido. Este otro escribe cada rato según le pasa. Mira el reloj sin parar. Si entre una mirada y la siguiente ha pasado más de un milisegundo, es que alguien lo ha parado, y apunta cuánto llevaba corriendo y cuánto ha estado sin correr.
 
 <Codigo ejemplo="planificacion/huecos" archivo="huecos.c" region="mira" />
 
-`ahora` da la hora en milisegundos. Antes de esto, el programa se ha atado a un procesador con `sched_setaffinity` y ha hecho un `fork`. El hijo es el del bucle vacío, y hereda la atadura.
+`ahora` da la hora en milisegundos. Antes de esto, el programa se ha atado a un procesador con `sched_setaffinity` y ha creado con `fork` los vecinos que se le hayan pedido. Cada vecino es un bucle vacío y hereda la atadura. Con uno solo sale esto:
 
-<Predice id="cuanto-corre" pregunta="¿Cuánto rato seguido corre cada vez?">
-  <Opcion>Unos microsegundos, para que no se note</Opcion>
-  <Opcion correcta>Unos milisegundos</Opcion>
-  <Opcion>Alrededor de un segundo</Opcion>
+<Salida ejemplo="planificacion/huecos" paso="uno" />
+
+<Predice id="tres-vecinos" pregunta="¿Qué saldrá si los vecinos son tres?">
+  <Opcion>Correrá 1 ms y parará 3, para que todos pasen antes</Opcion>
+  <Opcion correcta>Correrá 3 ms y parará 9</Opcion>
+  <Opcion>Correrá 3 ms y parará 3, porque los otros dos se irán a un procesador libre</Opcion>
   <Respuesta>
 
-<Salida ejemplo="planificacion/huecos" paso="ejecutar" />
+<Salida ejemplo="planificacion/huecos" paso="tres" />
 
-Se turnan unas ciento sesenta veces por segundo. Cada pausa del que escribe es un rato del otro. Si en ese procesador hay más programas con ganas de correr, las pausas salen más largas y más desiguales. Esta ejecución es de un momento tranquilo.
+Cada vecino tiene también sus tres milisegundos, y hay que esperar a los tres. Si además hay otros programas con ganas de correr en ese procesador, las pausas salen más largas y más desiguales. Con la máquina ocupada se han visto de casi 30 ms. Estas dos ejecuciones se han repetido hasta dar con un momento tranquilo.
 
   </Respuesta>
 </Predice>
 
-Ninguno de los dos ha pedido parar ni sabe que el otro existe. Alguien ha decidido que corrieran tres milisegundos y no treinta, y que después le tocara al vecino. En una máquina como esta hay dieciséis procesadores y, con el navegador y el correo abiertos, unos tres mil hilos. Casi todos duermen, pero en cuanto despiertan más de dieciséis hay que elegir.
+Ninguno ha pedido parar ni sabe que los otros existen. Alguien ha decidido que corran tres milisegundos y no treinta, y a quién le toca después. En una máquina como esta hay dieciséis procesadores y, con el navegador y el correo abiertos, unos tres mil hilos. Casi todos duermen, pero en cuanto despiertan más de dieciséis hay que elegir.
 
 La parte del sistema operativo que elige se llama <Define id="planificador">planificador</Define>. Cada vez que un procesador se queda libre, mira qué hilos están listos y pone uno. También puede quitar al que está corriendo aunque no haya terminado, como le pasaba al programa del reloj, y a eso se le llama <Define id="expropiacion">expropiación</Define>. Cómo se quita uno y se pone otro lo viste en <C id="hilos" />. Aquí nos ocupamos de a quién y durante cuánto.
 
@@ -33,7 +35,7 @@ Pulsas una tecla en el editor. Lo que te importa ahora es cuánto tarda en pasar
 
 La tercera medida es la *equidad*, que a cada uno le toque su parte. Si tú y otra persona usáis el mismo servidor, esperas que la mitad sea tuya, aunque ella haya lanzado diez programas y tú uno.
 
-Cada una tira para un lado. Los dos procesos del principio contestan enseguida, porque ninguno pasa más de unos milisegundos sin correr. A cambio, el primero que acabe habrá tardado casi el doble que si hubiera estado solo. Un planificador elige a cuál de las tres medidas hace más caso.
+Cada una tira para un lado. Los cuatro procesos del principio contestan enseguida, porque ninguno pasa más de nueve milisegundos sin correr. A cambio, el primero que acabe habrá tardado casi cuatro veces más que si hubiera estado solo. Un planificador elige a cuál de las tres medidas hace más caso.
 
 Para comparar maneras de repartir nos bastan un procesador y tres trabajos. A pasa una foto a otro formato y necesita 60 ms. B revisa la ortografía de una página y necesita 30. C pinta en la pantalla la letra que acabas de pulsar, y con 6 tiene bastante. Los números son inventados. Lo que importa es que hay uno largo, uno mediano y uno muy corto.
 
@@ -96,7 +98,9 @@ Ya están las cuatro combinaciones de lo que un planificador puede saber y de lo
 
 </Comparativa>
 
-Un sistema de verdad puede quitar el procesador y no sabe lo que dura nada. Le toca la casilla de abajo a la derecha, y dentro de poco verás que se puede hacer algo mejor que turnarse.
+Un sistema de verdad puede quitar el procesador y no sabe lo que dura nada. Le toca la casilla de abajo a la derecha. Es la de xv6. Su planificador, que leíste en <C id="hilos" />, recorre la tabla de procesos y le da el procesador al primero que encuentra listo, durante un tic <F id="03-libro-2025-xv6-riscv-rev5" en="§8.6, pág. 79" />. Para convertirlo en SJF bastaría con recorrer la tabla entera antes de elegir y quedarse con el más corto. El `swtch` que viene después sería el mismo.
+
+Dentro de poco verás que en esa casilla se puede hacer algo mejor que turnarse.
 
 ## Mientras uno espera al disco corre otro
 
@@ -209,7 +213,7 @@ Para encontrar al más atrasado sin mirarlos todos, los guarda en un *árbol roj
 
 <Instrumento id="ins-arbol-de-tiempo-virtual" escena="seis-iguales" />
 
-En la escena, cada una ha corrido 8 ms seguidos, y ese número no está en ninguna regla. CFS parte de un rato en el que quiere que corran todas, 48 ms en el ejemplo, y lo divide entre las que haya. Si llegaran otras cien, tocarían a menos de medio milisegundo y se iría mucho tiempo en cambios, así que hay un mínimo, de unos 6 ms <F id="03-libro-2023-ostep-09-cpu-sched-lottery" en="§9.7" />.
+En la escena, cada una ha corrido 4 ms seguidos, y ese número no está en ninguna regla. CFS parte de un rato en el que quiere que corran todas y lo divide entre las que haya. En su última versión, la de Linux 6.5, eran 24 ms en un ordenador con ocho procesadores o más. Si llegaran otras cien, tocarían a menos de un cuarto de milisegundo y se iría mucho tiempo en cambios, así que nunca daba menos de 3. Los dos números salen de `kernel/sched/fair.c`.
 
 ### Los billetes de Linux se llaman `nice`
 
@@ -221,17 +225,17 @@ La orden `nice -n 5` lanza un programa con cinco puntos más de los que tenga la
 taskset -c 3 ./gira A & nice -n 5 taskset -c 3 ./gira B & wait
 ```
 
-`gira` da vueltas durante cuatro segundos y al final dice cuánto procesador ha gastado, con `clock`.
+`gira` da vueltas hasta que el reloj, que mira en segundos enteros, ha avanzado cuatro. Al final dice cuánto procesador ha gastado, con `clock`.
 
-<Predice id="nice-cinco" pregunta="A tiene nice 0 y B, nice 5, en el mismo procesador. ¿Cómo se reparten los cuatro segundos?">
+<Predice id="nice-cinco" pregunta="A tiene nice 0 y B, nice 5, en el mismo procesador. ¿Cómo se lo reparten?">
   <Opcion>Casi a medias. Cinco puntos de cuarenta son poco</Opcion>
-  <Opcion correcta>Unos tres segundos para A y uno para B</Opcion>
-  <Opcion>Los cuatro para A, porque tiene más prioridad</Opcion>
+  <Opcion correcta>Unas tres partes para A y una para B</Opcion>
+  <Opcion>Todo para A, porque tiene más prioridad</Opcion>
   <Respuesta>
 
 <Salida ejemplo="planificacion/nice" paso="cinco" />
 
-La suma no llega a cuatro porque en ese procesador también corren otros programas de la máquina.
+La suma no llega a cuatro segundos porque `time` no cuenta las fracciones. Si `gira` arranca a mitad de un segundo, ese trozo le vale por uno entero, y dura entre tres segundos y cuatro.
 
   </Respuesta>
 </Predice>
@@ -252,7 +256,7 @@ Falta el problema que dejamos guardado. Un trabajo que ha dormido un buen rato t
 
 <Instrumento id="ins-arbol-de-tiempo-virtual" escena="dormilona" />
 
-La de la izquierda es el cuarto trabajo de `reparto.c`, el que llegaba con el recorrido a cero. CFS hace lo de la derecha. Quien sale perdiendo es el que duerme a menudo y poco rato. Cada vez que vuelve le han puesto el reloj en hora, y lo que se le debía se ha perdido <F id="03-libro-2023-ostep-09-cpu-sched-lottery" en="§9.7" />.
+La de la izquierda es el cuarto trabajo de `reparto.c`, el que llegaba con el recorrido a cero. CFS hacía lo de la derecha, en la función `place_entity`. A la que iba poco atrasada le dejaba su reloj. A la que llevaba mucho rato dormida se lo adelantaba hasta medio rato por detrás de las demás, 12 ms en este caso. Así pasaba pronto, y no podía cobrar de golpe todo lo que había dormido. OSTEP lo cuenta sin ese margen, y entonces sale perdiendo quien duerme a menudo y poco rato <F id="03-libro-2023-ostep-09-cpu-sched-lottery" en="§9.7" />. Con el margen, a ese no le pasa nada.
 
 ## Desde la versión 6.6 cada tarea lleva también un plazo
 
@@ -260,17 +264,17 @@ La de la izquierda es el cuarto trabajo de `reparto.c`, el que llegaba con el re
 
 CFS sabe repartir, y no sabe quién tiene prisa. Un reproductor de música necesita medio milisegundo cada diez. Es poquísimo, pero lo necesita a su hora. Con `nice` se le puede dar más parte, y no es más parte lo que le hace falta.
 
-En la versión 6.6, de 2023, Linux cambió la manera de elegir. La nueva se llama *EEVDF*, por *Earliest Eligible Virtual Deadline First* <F id="03-libro-2023-ostep-09-cpu-sched-lottery" en="pág. 12" />. El manual de Linux sigue nombrando solo CFS, porque describe lo que se puede pedir, y casi nada de eso ha cambiado. Para saber qué hay en una máquina hay que mirar dentro. `/proc/kallsyms` es la lista de funciones del núcleo de Linux que está corriendo, y `/proc/self/sched`, lo que el planificador tiene apuntado del proceso que lo lee.
+En la versión 6.6, de 2023, Linux cambió la manera de elegir. La nueva se llama *EEVDF*, por *Earliest Eligible Virtual Deadline First* <F id="03-libro-2023-ostep-09-cpu-sched-lottery" en="pág. 12" />. El manual de Linux sigue nombrando solo CFS, porque describe lo que se puede pedir, y de eso ha cambiado una sola cosa, que está al final de este apartado. Para saber qué hay en una máquina hay que mirar dentro. `/proc/kallsyms` es la lista de funciones del núcleo de Linux que está corriendo, y `/proc/self/sched`, lo que el planificador tiene apuntado del proceso que lo lee.
 
 <Codigo ejemplo="planificacion/por-dentro" archivo="mira.sh" />
 
 <Salida ejemplo="planificacion/por-dentro" paso="mirar" />
 
-`pick_eevdf` es la función que elige al siguiente. El tiempo virtual y el peso siguen ahí, aunque el peso está multiplicado por 1024. Lo nuevo es `slice`, la *porción*, que es cuánto quiere correr cada vez que le toque. Son 2,8 ms, y ya sabes de dónde salían los ratos del primer programa. El reloj de esta máquina salta cada milisegundo, y Linux lo comprueba en uno de esos saltos.
+`pick_eevdf` es la función que elige al siguiente. El tiempo virtual y el peso siguen ahí, aunque el peso está multiplicado por 1024. Lo nuevo es `slice`, la *porción*, que es cuánto quiere correr cada vez que le toque. Son los 2,8 ms de siempre. Salen de multiplicar 0,7 por 4, y el 4 depende de los procesadores que haya, con un tope de ocho (es 1 más el logaritmo de 8 en base 2). El primer programa decía 3 porque el reloj de esta máquina salta cada milisegundo, y es en uno de esos saltos cuando Linux mira si alguien ha acabado su porción.
 
 Con el peso y la porción se elige en dos pasos.
 
-1. Se mira a quién se le debe tiempo. Es quien va por detrás de la media de los tiempos virtuales, o justo en ella. Los que van por delante ya han recibido más de lo suyo y no pueden salir elegidos.
+1. Se mira a quién se le debe tiempo. Es quien va por detrás de la media de los tiempos virtuales, o justo en ella. En esa media cuenta más quien más pesa. Los que van por delante ya han recibido más de lo suyo y no pueden salir elegidos.
 2. Entre los que quedan, corre el del *plazo* más próximo. El plazo es el tiempo virtual que tendrá cuando haya gastado la porción que ha pedido.
 
 <Instrumento id="ins-arbol-de-tiempo-virtual" escena="porcion-corta" />
@@ -281,7 +285,7 @@ Esto es lo que necesitaba la música. Aquí M despierta cada 10 ms y trabaja med
 
 <Instrumento id="ins-arbol-de-tiempo-virtual" escena="musica" />
 
-La porción se puede pedir desde un programa, y así se comprueba en una máquina de verdad. Este se la cambia a sí mismo con `sched_setattr`. `glibc` no tiene una función para ella en todas las versiones, y por eso se llama con `syscall` y su número. En `a` se rellenan tres campos por su nombre, y los demás quedan a cero.
+Desde la versión 6.12, la porción se puede pedir desde un programa. En una anterior, la llamada no da ningún error y no cambia nada. Este se la cambia a sí mismo con `sched_setattr`. `glibc` no tiene una función para ella en todas las versiones, y por eso se llama con `syscall` y su número. En `a` se rellenan tres campos por su nombre, y los demás quedan a cero.
 
 <Codigo ejemplo="planificacion/porcion" archivo="despierta.c" region="porcion" />
 
@@ -314,7 +318,7 @@ Todo lo anterior trata de repartir. Hay programas a los que un reparto justo no 
 
 <Salida ejemplo="planificacion/tiempo-real" paso="cuales" />
 
-`SCHED_OTHER` es la normal, la de `nice` y EEVDF. `SCHED_BATCH` es casi igual, para trabajos sin nadie delante, y `SCHED_IDLE`, para los que solo deben correr si sobra procesador. Las de tiempo real son las otras tres <F id="03-especificacion-2025-man-man7_sched" en="«Scheduling policies»" />.
+`SCHED_OTHER` es la normal, la de `nice` y EEVDF. `SCHED_BATCH` es casi igual, para trabajos sin nadie delante, y `SCHED_IDLE`, para los que pueden esperar a que sobre procesador. Las de tiempo real son las otras tres <F id="03-especificacion-2025-man-man7_sched" en="«Scheduling policies»" />.
 
 <Comparativa titulo="Qué garantiza cada una">
 
@@ -334,9 +338,11 @@ Un hilo `SCHED_FIFO` con un bucle infinito se queda con su procesador. Es el FIF
 
 <Salida ejemplo="planificacion/tiempo-real" paso="pedirla" />
 
-Y por si a quien tiene permiso se le olvida una espera, se reserva una parte para los demás. De cada segundo, los hilos de tiempo real pueden usar 0,95 <F id="03-especificacion-2025-man-man7_sched" en="«Limiting the CPU usage of real-time and deadline processes»" />. Los dos números están en microsegundos.
+Y por si a quien tiene permiso se le olvida una espera, los hilos normales tienen algo apartado. Si en un procesador llevan un rato sin poder correr, Linux les da 50 ms de cada segundo. Es el `fair_server`, y está en `kernel/sched/deadline.c`. Hasta la versión 6.11 se hacía al revés. A los de tiempo real se los paraba cuando llevaban 0,95 segundos de cada uno, y eso es lo que cuenta todavía el manual <F id="03-especificacion-2025-man-man7_sched" en="«Limiting the CPU usage of real-time and deadline processes»" />. Aquellos dos números siguen en su sitio, en microsegundos:
 
 <Salida ejemplo="planificacion/tiempo-real" paso="reserva" />
+
+Ahora solo ponen un tope a lo que se puede reservar con `SCHED_DEADLINE`.
 
 ## Una cola para ocho procesadores
 
@@ -358,7 +364,7 @@ La lista está en la memoria. Si dos sacaran a la vez podrían llevarse el mismo
 
 <Salida ejemplo="planificacion/cola" paso="medir" />
 
-El que encuentra el cerrojo cerrado espera. Como solo puede sacar uno cada vez, ocho no van más deprisa que uno. Y van más despacio, porque el cerrojo y el contador tienen que viajar de la caché de un procesador a la del siguiente en cada tarea. Con ocho colas, cada procesador tiene la suya en su caché y nadie espera.
+El que encuentra el cerrojo cerrado espera. Como solo puede sacar uno cada vez, ocho no van más deprisa que uno. Y van más despacio, porque el cerrojo y el contador tienen que viajar de la caché de un procesador a la del siguiente en cada tarea. Con ocho colas, cada procesador tiene la suya en su caché y nadie espera a nadie. Aun así, no acaban en la octava parte de tiempo. Medido aparte, cada hilo corre la octava parte de lo que corría uno solo. Lo demás es espera, porque en su procesador hay también otros programas, y no se termina hasta que acaba el último.
 
   </Respuesta>
 </Predice>
@@ -377,9 +383,9 @@ Las colas se desigualan solas. Los hilos acaban, se duermen o crean otros, y cad
 
 <Salida ejemplo="planificacion/reparte" paso="ejecutar" />
 
-Cada línea es un momento en que alguno ha cambiado de sitio, con el procesador de los cuatro. Tardan unos once milisegundos en empezar a moverse, y al final hay dos en el 6 y dos en el 0. En los demás procesadores había otros programas, y por eso no acaba cada uno en el suyo.
+Cada línea es un momento en que alguno ha cambiado de sitio, con el procesador de los cuatro. Tardan unos once milisegundos en empezar a moverse, y al final hay dos en el 6 y dos en el 0. No acaba cada uno en el suyo, y la salida no dice por qué. Puede que los demás procesadores estuvieran ocupados con otros programas.
 
-El padre solo les ha dado permiso. Quien los ha movido es el planificador, y se puede hacer desde los dos lados. El procesador que tiene muchos puede mandar alguno a otro sitio, o el que se queda sin nada puede mirar en las colas de los demás y llevarse uno. A lo segundo se le llama *robo de trabajo* <F id="03-libro-2023-ostep-10-cpu-sched-multi" en="§10.5" />, y <C id="robo-de-trabajo" /> lo construye. Linux hace las dos cosas. Cada pocos milisegundos compara colas, y cuando un procesador se queda sin trabajo busca enseguida <F id="03-paper-2016-lozi-linux-sched-2016" en="§2.2" />.
+El padre solo les ha dado permiso. Quien los ha movido es el planificador, y eso se puede hacer desde los dos lados. El procesador que tiene muchos hilos puede mandar alguno a otro sitio, o el que tiene pocos puede ir a buscarlos. A lo segundo se le llama *robo de trabajo* <F id="03-libro-2023-ostep-10-cpu-sched-multi" en="§10.5" />, y <C id="robo-de-trabajo" /> lo construye. Es lo que hace Linux casi siempre. Cada pocos milisegundos, un procesador compara colas y se lleva hilos de la más cargada, y si se queda sin trabajo busca enseguida <F id="03-paper-2016-lozi-linux-sched-2016" en="§2.2" />.
 
 Mover un hilo cuesta. Sus registros están en la memoria y da igual quién los cargue, pero sus datos se han quedado en la caché del procesador anterior. Este otro programa recorre 512 KiB dos veces seguidas, saltando de una línea a otra sin orden, y después se muda de procesador y vuelve a empezar.
 
@@ -403,14 +409,14 @@ En 2016, Jean-Pierre Lozi y otros cinco investigadores publicaron que en Linux e
 
 | Qué fallaba                                 | Qué se veía                                                                                                                                                                                               |
 | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Se comparaban las medias de cada grupo      | Un hilo que pesaba mucho subía la media de su nodo. Los siete que tenía al lado, parados, se creían tan cargados como los demás y no robaban                                                 |
+| Se comparaban las medias de cada grupo      | Un hilo que pesaba mucho subía la media de su nodo. Los que tenía al lado sin nada que hacer se creían tan cargados como los demás y no robaban                                                 |
 | Los grupos se dibujaban desde el primero    | Vistos desde el procesador 0, dos nodos alejados caían siempre en los mismos grupos. Entre ellos la diferencia era cero, y un programa atado a esos dos corría entero en uno                              |
 | Al despertar se miraba solo cerca           | Un hilo volvía a un procesador ocupado de su mismo nodo, para aprovechar la caché, con otros nodos vacíos                                                                                              |
 | Faltaba una llamada                         | Si se apagaba un procesador y se volvía a encender, los nodos dejaban de equilibrarse entre ellos. La llamada se había perdido al reordenar el código                                                    |
 
 </Comparativa>
 
-Los tres primeros salen de optimizaciones razonables. Mirar la media de un grupo cuesta menos que mirar todos sus procesadores, y despertar cerca aprovecha la caché. Con las cargas para las que se pensaron iban bien.
+Los tres primeros salen de optimizaciones razonables. Comparar grupos en vez de procesadores ahorra mucho trabajo, y la media parecía un buen resumen de cada uno. Despertar cerca aprovecha la caché. Con las cargas para las que se pensaron iban bien.
 
 El cuarto fue el que más daño hizo. Con los nodos sin equilibrar, un programa que se reparte en 64 hilos corría entero en el nodo en el que había empezado, en ocho procesadores de 64.
 
@@ -427,7 +433,7 @@ Con la octava parte de los procesadores se esperaría que tardara ocho veces má
 
 Los demás errores eran más discretos. En trabajos corrientes se perdía entre un 13 y un 24 %.
 
-Con `top` no se habría visto nada. Los huecos de la base de datos duraban unas décimas de segundo, y `top` enseña un resumen de los últimos segundos. Ahí, un procesador que ha estado parado tres décimas parece ocupado. Además el programa acababa y su resultado era correcto, y de un error así no avisa nadie <F id="03-paper-2016-lozi-linux-sched-2016" en="§1" />.
+Con `htop` no se habría visto nada. Los huecos de la base de datos duraban unas décimas de segundo, y lo que `htop` enseña es la media de un rato más largo. En ella, un procesador que ha estado parado tres décimas parece ocupado. Además el programa acababa y su resultado era correcto, y de un error así no avisa nadie <F id="03-paper-2016-lozi-linux-sched-2016" en="§1" />.
 
 Los autores escribieron una comprobación que se parece a los <T id="invariante">invariantes</T> del primer volumen. Una vez por segundo mira si hay algún procesador parado mientras otro tiene hilos esperando, y si los hay vigila durante 100 ms. Si para entonces nadie lo ha arreglado, avisa <F id="03-paper-2016-lozi-linux-sched-2016" en="§4.1" />.
 
@@ -519,7 +525,7 @@ Para medirlo:
 taskset -c 3 ./gira A & nice -n 5 taskset -c 3 ./gira B & nice -n 5 taskset -c 3 ./gira C & wait
 ```
 
-Si no te sale, comprueba dos cosas. Sin `taskset`, cada uno se va a un procesador y los tres gastan casi cuatro segundos. Y si lanzas cada uno desde una terminal distinta, el reparto saldrá a partes iguales. Linux agrupa los procesos por sesión y reparte primero entre grupos <F id="03-especificacion-2025-man-man7_sched" en="«The autogroup feature»" />.
+Si no te sale, comprueba dos cosas. Sin `taskset`, cada uno se va a un procesador y los tres gastan lo mismo. Y si lanzas cada uno desde una terminal distinta, el reparto saldrá a partes iguales. Linux agrupa los procesos por sesión y reparte primero entre grupos <F id="03-especificacion-2025-man-man7_sched" en="«The autogroup feature»" />.
 
 </Solucion>
 
@@ -539,7 +545,7 @@ Separa dos preguntas. Cuánto procesador necesita cada uno, y cuánto puede espe
 
 <Solucion>
 
-La copia va con nice 19 o con `SCHED_IDLE`. Las dos hacen que ceda casi todo cuando alguien más quiera correr, y sin nadie más tiene la máquina entera. La diferencia es que con nice 19 recibe siempre un poco, 15 partes frente a 1024.
+La copia va con nice 19 o con `SCHED_IDLE`. Las dos hacen que ceda casi todo cuando alguien más quiera correr, y sin nadie más tiene la máquina entera. Lo que cambia es cuánto. Con nice 19 pesa 15 frente a los 1024 de un programa normal. Con `SCHED_IDLE` pesa 3, y además suelta el procesador en cuanto despierta alguien que no sea de los suyos.
 
 La compilación puede quedarse como está. Si el portátil se usa para otras cosas mientras compila, nice 5 o 10 hace que se note menos, y no la retrasa cuando está sola.
 

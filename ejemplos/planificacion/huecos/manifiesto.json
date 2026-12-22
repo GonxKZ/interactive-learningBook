@@ -4,9 +4,15 @@
   "archivos": ["huecos.c"],
   "pasos": [
     {
-      "id": "ejecutar",
-      "titulo": "Con otro programa en el mismo procesador",
-      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 huecos.c -o huecos && ./huecos",
+      "id": "uno",
+      "titulo": "Con un vecino en el mismo procesador",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 huecos.c -o huecos && ./huecos 1",
+      "espera": { "clase": "exito", "salida": { "patron": "corro +\\d+,?\\.?\\d* ms y paro" } }
+    },
+    {
+      "id": "tres",
+      "titulo": "Con tres",
+      "orden": "./huecos 3",
       "espera": { "clase": "exito", "salida": { "patron": "corro +\\d+,?\\.?\\d* ms y paro" } }
     }
   ],

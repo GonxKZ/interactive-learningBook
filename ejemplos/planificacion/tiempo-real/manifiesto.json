@@ -17,7 +17,7 @@
     },
     {
       "id": "reserva",
-      "titulo": "Cuánto se les deja gastar",
+      "titulo": "El tope de lo que se puede reservar",
       "orden": "cat /proc/sys/kernel/sched_rt_period_us /proc/sys/kernel/sched_rt_runtime_us",
       "espera": { "clase": "exito", "salida": { "contiene": "1000000" } }
     }

@@ -2,6 +2,7 @@
 #include <sched.h>
 #include <signal.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -11,15 +12,17 @@ static double ahora(void) {
     return t.tv_sec * 1e3 + t.tv_nsec / 1e6;
 }
 
-int main(void) {
+int main(int, char *argv[]) {
     cpu_set_t una;
     CPU_ZERO(&una);
     CPU_SET(3, &una);
     sched_setaffinity(0, sizeof una, &una);
 
-    pid_t vecino = fork();
-    if (vecino == 0)
-        for (;;) ;
+    int vecinos = atoi(argv[1]);
+    pid_t vecino[8];
+    for (int i = 0; i < vecinos; i++)
+        if ((vecino[i] = fork()) == 0)
+            for (;;) ;
 
     sleep(1);
     // region: mira
@@ -34,6 +37,6 @@ int main(void) {
         antes = t;
     }
     // endregion
-    kill(vecino, SIGKILL);
+    for (int i = 0; i < vecinos; i++) kill(vecino[i], SIGKILL);
     return 0;
 }

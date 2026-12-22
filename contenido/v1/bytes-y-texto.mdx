@@ -82,7 +82,7 @@ La otra posibilidad también se usa. Clang sabe compilar para procesadores que n
 
 Ese reparto es la <Define id="endianness">*endianness*</Define> de la máquina, el orden de sus bytes. Es *little-endian* si en la dirección más baja está el byte que menos pesa, y *big-endian* si está el que más. (Los nombres van en inglés porque así los encontrarás en los manuales, y así se dicen al hablar.)
 
-x86 es little-endian <F id="intel-2026-sdm-vol1" en="§1.3.1" />. RISC-V deja elegir, y su manual cuenta que empezaron por little-endian porque era lo que dominaba en el mercado, y que además a quienes diseñan el hardware les resultaba algo más natural <F id="riscv-2026-isa-spec" en="§1.5, pág. 24" />. En el Cortex-M4 lo fija quien fabrica cada chip, y el programa puede preguntarlo en un registro <F id="arm-2010-cortex-m4-dgug" en="§2.2.6" />. Hasta en el modo big-endian lee las instrucciones en little-endian <F id="arm-2010-cortex-m4-dgug" en="pág. 2-10" />.
+x86 es little-endian <F id="intel-2026-sdm-vol1" en="§1.3.1" />. RISC-V deja elegir, y su manual cuenta que empezaron por little-endian porque era lo que dominaba en el mercado, y que además a quienes diseñan el hardware les resultaba algo más natural <F id="riscv-2026-isa-spec" en="§1.5, pág. 24" />. En el Cortex-M4 lo fija quien fabrica cada chip. Hay un registro para preguntarlo <F id="arm-2010-cortex-m4-dgug" en="§2.2.6" />. Hasta en el modo big-endian lee las instrucciones en little-endian <F id="arm-2010-cortex-m4-dgug" en="pág. 2-10" />.
 
 Leer en little-endian es hacer esta suma, donde $b_0$ es el byte de la dirección más baja. Mueve los bytes y mira cuál cuenta más. (En big-endian es la misma con los cuatro en el orden contrario.)
 
@@ -445,7 +445,7 @@ No es un fallo de `ls`. Unicode tiene dos maneras de escribir una «é». Una es
 
 <Salida ejemplo="bytes-y-texto/dos-cafes" paso="comparar" />
 
-La última línea lo arregla. <Define id="normalizacion-unicode">Normalizar</Define> es reescribir un texto eligiendo siempre la misma de las maneras posibles. La forma NFC junta la letra y el acento cuando existe una sola que los lleve, y la NFD los separa. Da igual cuál uses mientras uses la misma en los dos lados de la comparación. Es la conclusión de Cohen con los huevos.
+La última línea lo arregla. <Define id="normalizacion-unicode">Normalizar</Define> es reescribir un texto eligiendo siempre la misma de las maneras posibles. La forma NFC junta la letra y el acento cuando existe una sola que los lleve, y la NFD los separa. Da igual cuál, si es la misma en los dos lados de la comparación. Es la conclusión de Cohen con los huevos.
 
 Pike y Thompson vieron venir este problema en 1993 y lo dejaron para después. En su artículo, en inglés, el párrafo termina con una palabra en español, «Mañana» <F id="pike-thompson-1993-utf8-plan9" en="pág. 3" />.
 

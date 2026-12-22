@@ -7,6 +7,7 @@ import type {
   InstanteObservado,
   MarcoObservado,
   Observacion,
+  RegionObservada,
   VariableObservada,
 } from './observacion.ts';
 
@@ -209,6 +210,25 @@ describe('cada cosa recibe un nombre que dura toda la grabación', () => {
       queGuarda: 'Variables propias de este hilo, declaradas con thread_local',
     });
     expect(primero?.regiones[0]?.datos[0]).toMatchObject({ id: 'hilo-2/intentos', desplazamiento: -4 });
+  });
+
+  it('dos variables estáticas que se llaman igual en dos archivos no comparten identificador', () => {
+    const estatica = (direccion: number) => ({
+      ...dato({ nombre: 'OPERACIONES', direccion, bytes: 24 }),
+      funcion: null,
+      constante: false,
+    });
+    const regiones: readonly RegionObservada[] = [
+      { seccion: '.data', hilo: null, inicio: 100, datos: [estatica(100), estatica(132)] },
+      { seccion: '.bss', hilo: null, inicio: 200, datos: [estatica(200)] },
+    ];
+    const [primero] = componer(observar(instante([puntero(132, 24)], { regiones })));
+    expect(primero?.regiones.flatMap(({ datos }) => datos.map(({ id }) => id))).toEqual([
+      'global/OPERACIONES',
+      'global/OPERACIONES#2',
+      'global/OPERACIONES#3',
+    ]);
+    expect(primero?.hilos[0].pila[0]?.datos[0]?.apuntaA).toBe('global/OPERACIONES#2');
   });
 });
 
@@ -589,6 +609,37 @@ describe('lo que nadie ha escrito todavía está sin inicializar', () => {
       'vivo',
       'sin-inicializar',
     ]);
+  });
+
+  it('los campos de un objeto sin escribir son los de la segunda pasada, y no los que sugiere la basura', () => {
+    // Un std::string enseña su búfer o su capacidad según lo que valga su puntero.
+    const cadena = (base: number, contenido: string, segundo: string, bytes: number): VariableObservada =>
+      variable({
+        nombre: 'nombre',
+        tipo: 'std::string',
+        direccion: base,
+        bytes: 32,
+        valor: '"basura"',
+        contenido: null,
+        partes: [
+          dato({ nombre: '_M_p', direccion: base, bytes: 8, contenido: contenido.repeat(8) }),
+          dato({ nombre: segundo, direccion: base + 16, bytes, contenido: contenido.repeat(bytes) }),
+        ],
+      });
+    const otra = 0x7ffc_0000_1000;
+    const vista = observar(instante([cadena(PILA - 48, '41', '_M_local_buf', 16)]));
+    const rellena = observar(instante([cadena(otra - 48, 'c1', '_M_capacity', 8)], {}, otra));
+    const [nombre] = datosDeMain(vista, rellena);
+    expect(nombre).toMatchObject({ estado: 'sin-inicializar', valor: '', desplazamiento: -48 });
+    expect(nombre?.partes).toMatchObject([
+      { id: 'marco-1/nombre:4._M_p', desplazamiento: -48, estado: 'sin-inicializar', valor: '' },
+      { id: 'marco-1/nombre:4._M_capacity', desplazamiento: -32, bytes: 8, estado: 'sin-inicializar' },
+    ]);
+    expect(compararInstantes(componer(vista, rellena), componer(rellena))).toBeNull();
+
+    // Si alguien ha escrito en él, manda lo que se ve en la primera.
+    const escrita = observar(instante([cadena(otra - 48, '41', '_M_capacity', 8)], {}, otra));
+    expect(datosDeMain(vista, escrita)[0]?.partes[1]?.nombre).toBe('_M_local_buf');
   });
 });
 

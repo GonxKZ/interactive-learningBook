@@ -263,12 +263,37 @@ function crearLetras(zonas: Observacion['zonas']): {
 /** Los bytes de un dato, cada uno en dos cifras. */
 const bytesDe = (contenido: string | null): readonly string[] => contenido?.match(/../gu) ?? [];
 
+const conservaElRelleno = (dato: DatoObservado): boolean =>
+  dato.partes.length === 0 ? segunElRelleno(dato, dato) : dato.partes.every(conservaElRelleno);
+
+/** Un dato como si estuviera en otra dirección, con todas sus partes. */
+const trasladar = (dato: DatoObservado, distancia: number): DatoObservado => ({
+  ...dato,
+  direccion: dato.direccion === null ? null : dato.direccion + distancia,
+  partes: dato.partes.map((parte) => trasladar(parte, distancia)),
+});
+
+/**
+ * Lo que se vio en la primera pasada, salvo que nadie haya escrito en ello y no tenga la misma forma en la
+ * segunda. Qué campos enseña un std::string depende de lo que valga su puntero, y ahí manda la basura.
+ */
+function conSuForma(primero: DatoObservado, segundo: DatoObservado | undefined): DatoObservado {
+  if (segundo === undefined || primero.direccion === null || segundo.direccion === null) return primero;
+  const mismaForma =
+    primero.partes.length === segundo.partes.length &&
+    primero.partes.every(({ nombre }, cual) => nombre === segundo.partes[cual]?.nombre);
+  return mismaForma || !conservaElRelleno(segundo)
+    ? primero
+    : trasladar(segundo, primero.direccion - segundo.direccion);
+}
+
 function crearPieza(
-  visto: DatoObservado,
+  primero: DatoObservado,
   relleno: DatoObservado | undefined,
   { id, nombre, origen }: Pick<Pieza, 'id' | 'nombre' | 'origen'>,
   estaSinInicializar: SinInicializar,
 ): Pieza {
+  const visto = conSuForma(primero, relleno);
   const partes = visto.partes.map((parte, indice) =>
     crearPieza(
       parte,
@@ -393,15 +418,26 @@ export function componerInstantes(
         );
       }),
     );
-    const globales = visto.regiones.map((region) =>
-      region.datos.map((dato) => {
+    const deRegiones = visto.regiones.flatMap((region) => region.datos.map((dato) => ({ region, dato })));
+    // Dos archivos pueden tener cada uno su «static int n».
+    const idsGlobales = sinRepetir(
+      deRegiones.map(({ region, dato }) => {
+        if (dato.constante) return `constante/${letras.nombrar(dato.direccion ?? 0)}`;
         const suya = region.hilo === null ? 'global' : `hilo-${String(region.hilo)}`;
-        const id = dato.constante
-          ? `constante/${letras.nombrar(dato.direccion ?? 0)}`
-          : `${suya}/${dato.funcion === null ? '' : `${funcionLegible(dato.funcion)}.`}${dato.nombre}`;
-        // Lo que está en las secciones del programa tiene valor desde antes de empezar.
-        return crearPieza(dato, undefined, { id, nombre: dato.nombre, origen: region.inicio }, () => false);
+        return `${suya}/${dato.funcion === null ? '' : `${funcionLegible(dato.funcion)}.`}${dato.nombre}`;
       }),
+    );
+    const idGlobal = new Map(deRegiones.map(({ dato }, cual) => [dato, idsGlobales[cual] ?? '']));
+    const globales = visto.regiones.map((region) =>
+      region.datos.map((dato) =>
+        crearPieza(
+          dato,
+          undefined,
+          { id: idGlobal.get(dato) ?? '', nombre: dato.nombre, origen: region.inicio },
+          // Lo que está en las secciones del programa tiene valor desde antes de empezar.
+          () => false,
+        ),
+      ),
     );
     const bloques = visto.bloques.map(({ numero, direccion, estado, contenido }, cual) => {
       if (estado === 'liberado' || contenido === null) return [];

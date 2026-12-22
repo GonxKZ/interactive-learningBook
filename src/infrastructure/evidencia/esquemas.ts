@@ -213,6 +213,7 @@ const desenlace = z.discriminatedUnion('clase', [
   z.strictObject({ clase: z.literal('termina'), codigo: z.int().min(0).max(255) }),
   z.strictObject({ clase: z.literal('muere-por'), senal: algo }),
   z.strictObject({ clase: z.literal('se-corta') }),
+  z.strictObject({ clase: z.literal('se-bloquea') }),
 ]);
 
 export const esquemaDeEjecucion = z.strictObject({

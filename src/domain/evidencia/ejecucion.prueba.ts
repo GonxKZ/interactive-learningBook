@@ -8,6 +8,7 @@ import {
 import type { CarpetaDeEjecucion } from './ejecucion.ts';
 import type {
   ConfiguracionDeEjecucion,
+  DatoEnMemoria,
   Ejecucion,
   InstanteDeEjecucion,
   ManifiestoDeEjemplo,
@@ -265,6 +266,31 @@ describe('lo que impide fiarse de una ejecución guardada', () => {
     ]);
   });
 
+  const conDatos = (...datos: readonly DatoEnMemoria[]): readonly string[] => {
+    const [hilo] = instante(3).hilos;
+    const pila = [{ id: 'marco-1', funcion: 'main', linea: 3, datos }];
+    return con({ instantes: [instante(3), instante(5, { hilos: [{ ...hilo, pila }] })] });
+  };
+  const numero: DatoEnMemoria = {
+    id: 'marco-1/n:4',
+    nombre: 'n',
+    tipo: 'int',
+    desplazamiento: -8,
+    bytes: 4,
+    valor: '1',
+    representacion: '01000000',
+    partes: [],
+    apuntaA: null,
+    estado: 'vivo',
+  };
+
+  it('dos datos con el mismo identificador se confundirían', () => {
+    expect(conDatos(numero, { ...numero, valor: '2' })).toEqual([
+      `en el instante 2, hay dos datos con el identificador «marco-1/n:4»: vuelve a generarlo con ${rehaz}`,
+    ]);
+    expect(conDatos(numero, { ...numero, id: 'marco-1/m:4' })).toEqual([]);
+  });
+
   it('un puntero señala una pieza que no existe en su instante', () => {
     const suelto = {
       id: 'marco-1/p:4',
@@ -278,9 +304,7 @@ describe('lo que impide fiarse de una ejecución guardada', () => {
       apuntaA: 'marco-9/x:4',
       estado: 'vivo' as const,
     };
-    const [hilo] = instante(3).hilos;
-    const pila = [{ id: 'marco-1', funcion: 'main', linea: 3, datos: [suelto] }];
-    expect(con({ instantes: [instante(3), instante(5, { hilos: [{ ...hilo, pila }] })] })).toEqual([
+    expect(conDatos(suelto)).toEqual([
       `en el instante 2, «marco-1/p:4» apunta a «marco-9/x:4», que no existe: vuelve a generarlo con ${rehaz}`,
     ]);
   });

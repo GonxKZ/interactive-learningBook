@@ -139,11 +139,14 @@ export function* datosDeInstante({
   for (const { contenido } of dinamica) yield* bajar(contenido);
 }
 
-/** El primer puntero que señala algo que no está. */
-function punteroSuelto(instante: InstanteDeEjecucion): string | null {
+/** Lo primero que está mal en los nombres de un instante: un dato repetido o un puntero que señala algo que no está. */
+function nombreRoto(instante: InstanteDeEjecucion): string | null {
   const hay = new Set(instante.dinamica.map(({ id }) => id));
   const datos = [...datosDeInstante(instante)];
-  for (const { id } of datos) hay.add(id);
+  for (const { id } of datos) {
+    if (hay.has(id)) return `hay dos datos con el identificador «${id}»`;
+    hay.add(id);
+  }
   // A un texto se le señala por la letra, que no es una pieza: «marco-1/saludo:4[2]».
   const existe = (id: string): boolean => hay.has(id) || hay.has(id.replace(/\[\d+\]$/u, ''));
   const suelto = datos.find(({ apuntaA }) => apuntaA !== null && !existe(apuntaA));
@@ -191,8 +194,8 @@ export function defectosDeEjecucion(carpeta: CarpetaDeEjecucion): readonly strin
     defectos.push(`ejecucion.json guarda ${delator}: ${rehaz}`);
   }
   grabada.instantes.forEach((instante, indice) => {
-    const suelto = punteroSuelto(instante);
-    if (suelto !== null) defectos.push(`en el instante ${String(indice + 1)}, ${suelto}: ${rehaz}`);
+    const roto = nombreRoto(instante);
+    if (roto !== null) defectos.push(`en el instante ${String(indice + 1)}, ${roto}: ${rehaz}`);
   });
   return defectos;
 }

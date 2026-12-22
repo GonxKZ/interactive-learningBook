@@ -9,6 +9,7 @@ import { ajustarNumero, mesaDelBucle } from '#dominio/instrumentos/ins-invariant
 import { dividir } from '#dominio/instrumentos/ins-invariante-en-marcha/texto.ts';
 import { cortarSuelo } from '#dominio/instrumentos/ins-invariante-en-marcha/suelo.ts';
 import type { Corte, Suelo } from '#dominio/instrumentos/ins-invariante-en-marcha/suelo.ts';
+import { Molde } from '../../laboratorio/Molde.tsx';
 import { registrarVista } from '../../laboratorio/vista.ts';
 import type { PropsDeVista } from '../../laboratorio/vista.ts';
 import { primeraALaVista, trozo } from './sitios.ts';
@@ -129,6 +130,8 @@ function Cuentas({ estado: { vueltas }, pieza }: Pick<Props, 'estado' | 'pieza'>
   );
 }
 
+const SIN_SABER = 'todavía no se sabe';
+
 function EnElSuelo(props: Props) {
   const { estado, pieza } = props;
   const lado = estado.fin?.tipo === 'sale' ? estado.fin.respuesta : null;
@@ -139,7 +142,12 @@ function EnElSuelo(props: Props) {
         <Cuentas {...props} />
         <p>
           <span {...pieza('baldosa')}>La baldosa más grande</span>{' '}
-          <b data-valor>{lado === null ? 'todavía no se sabe' : `mide ${lado} cm`}</b>
+          <span className="apilado">
+            <b data-valor>{lado === null ? SIN_SABER : `mide ${lado} cm`}</b>
+            <b className="apilado__moldes" aria-hidden="true">
+              <Molde texto={SIN_SABER} />
+            </b>
+          </span>
         </p>
       </div>
     </div>
@@ -195,11 +203,6 @@ function Vueltas({ estado: { vueltas, actual }, pieza }: Pick<Props, 'estado' | 
         <span {...pieza('invariante')}>invariante</span>
         <span {...pieza('variante')}>tiene que bajar</span>
       </div>
-      {primera > 0 && (
-        <p className="bucle__saltadas">
-          {primera === 1 ? 'y una vuelta antes' : `y ${primera} vueltas antes`}
-        </p>
-      )}
       {vueltas.slice(primera).map(({ antes, mcd, invariante, variante }, lugar) => {
         const numero = primera + lugar + 1;
         return (
@@ -226,6 +229,12 @@ function Vueltas({ estado: { vueltas, actual }, pieza }: Pick<Props, 'estado' | 
         <span data-valor {...pieza('b')}>
           {actual.b}
         </span>
+        {/* En esta fila sobran dos columnas: aquí no le quitan sitio a ninguna vuelta. */}
+        {primera > 0 && (
+          <i className="bucle__saltadas">
+            {primera === 1 ? 'antes hubo otra vuelta' : `antes hubo otras ${primera}`}
+          </i>
+        )}
       </div>
     </div>
   );

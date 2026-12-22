@@ -28,7 +28,7 @@ export function trozo({ ancho, alto }: Pick<Tira, 'ancho' | 'alto'>, pedazo: Tir
 }
 
 /** Las vueltas que caben sin que la tabla crezca más que la página. */
-export const FILAS = 6;
+export const FILAS = 3;
 
 /** La primera vuelta que se lee. Las de antes no caben. */
 export const primeraALaVista = (vueltas: number): number => Math.max(0, vueltas - FILAS);

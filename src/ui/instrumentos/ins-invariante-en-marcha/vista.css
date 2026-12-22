@@ -4,9 +4,17 @@
  */
 @layer componentes {
   .bucle {
+    /* Lo que deja la página, con la tira del tiempo debajo. Si no cabe, se desplaza por dentro. */
+    --pagina: max(var(--alto-de-dibujo, 100rem), min(calc(var(--caja-alto, 100rem) - 7.5rem), 14rem), 6rem);
     display: grid;
-    gap: var(--e3);
+    gap: var(--e2);
     grid-template-columns: minmax(0, 1fr);
+    max-block-size: var(--pagina);
+    margin: -3px;
+    overflow: hidden auto;
+    padding: 3px;
+    scrollbar-width: thin;
+    line-height: 1.4;
   }
 
   .bucle :is(p, pre, figure) {
@@ -21,7 +29,7 @@
     grid-template: auto minmax(0, 1fr) / 1.25rem minmax(0, 1fr);
     gap: 0.25rem;
     /* Un suelo muy alto se encoge a lo ancho para no pasar de la página. */
-    --tope: min(17rem, calc(var(--alto-de-dibujo, 25rem) - 9rem));
+    --tope: clamp(5rem, calc(var(--pagina) - 9rem), 17rem);
     inline-size: min(100%, calc(var(--tope) * var(--ancho) / var(--alto) + 1.5rem));
     margin-inline: auto;
     /* Debajo se escribe la medida de una tira en la que no cabe. */
@@ -100,7 +108,7 @@
     z-index: 1;
     padding: 0 0.25rem;
     background: inherit;
-    font: 0.875rem / 1 var(--letra-codigo);
+    font: clamp(9px, 5.4cqi, 0.875rem) / 1 var(--letra-codigo);
   }
 
   /* La medida va en el primer cuadrado de cada vuelta. */
@@ -206,17 +214,22 @@
 
   /* — Las cuentas y la baldosa ——————————————————————————————————————————— */
 
+  /* Uno debajo del otro donde es estrecho y al lado donde es ancho, haya o no cuentas hechas: nada sube ni baja. */
   .bucle__alPie {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
     gap: var(--e2) var(--e5);
     align-items: end;
-    justify-content: space-between;
+  }
+
+  @container vista (min-width: 26rem) {
+    .bucle__alPie {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
   }
 
   .bucle__cuentas {
-    min-block-size: calc(3 * 1.625rem);
-    font: 1rem / 1.625rem var(--letra-codigo);
+    min-block-size: calc(3 * 1.5em);
+    font: min(1rem, 7cqi) / 1.5 var(--letra-codigo);
   }
 
   .bucle__alPie b {
@@ -229,7 +242,7 @@
     overflow-x: auto;
     border-inline-start: 2px solid var(--linea-firme);
     padding-inline-start: var(--e3);
-    font: 0.9375rem / 1.5 var(--letra-codigo);
+    font: min(0.875rem, calc((100cqi - var(--e3) - 2px) / 12.4)) / 1.375rem var(--letra-codigo);
   }
 
   .bucle__cuerpo {
@@ -243,14 +256,19 @@
   }
 
   .bucle--vigilado .bucle__lado {
-    font-size: 0.6875rem;
+    font-size: clamp(9px, 4.6cqi, 0.6875rem);
   }
 
   /* El código a la izquierda y el suelo a su derecha, y la tabla debajo de los dos. */
-  @container vista (min-width: 28rem) {
+  @container vista (min-width: 26rem) {
     .bucle--vigilado {
       grid-template-columns: max-content minmax(0, 1fr);
       align-items: center;
+    }
+
+    /* Media página de un libro abierto es ancha y baja. */
+    .bucle--vigilado .bucle__plano {
+      --tope: clamp(5.25rem, calc(var(--pagina) - 12.25rem), 9rem);
     }
 
     .bucle--vigilado > :is(.bucle__tabla, .bucle__final) {
@@ -260,7 +278,12 @@
 
   .bucle__tabla {
     display: grid;
-    grid-template-columns: 2rem repeat(2, minmax(min-content, 1fr)) repeat(2, minmax(min-content, 1.5fr));
+    /* La cabecera, tres vueltas y la pareja de ahora. Con menos vueltas mide lo mismo. */
+    grid-template-rows: repeat(5, 1.55em);
+    /* En un papel estrecho la letra encoge con él: si no, las columnas se saldrían por la derecha. */
+    font-size: clamp(9px, 6.2cqi, 1rem);
+    line-height: 1.2;
+    grid-template-columns: 1.5em repeat(2, minmax(min-content, 1fr)) repeat(2, minmax(min-content, 1.5fr));
     background: var(--papel);
     box-shadow:
       0 0 0 1px var(--sombra-leve),
@@ -276,20 +299,20 @@
     grid-template-columns: subgrid;
     align-items: center;
     justify-items: center;
-    min-block-size: 1.625rem;
-    padding-inline: var(--e2);
+    box-sizing: border-box;
+    padding-inline: 0.4em;
     border-block-end: 1px solid var(--linea);
   }
 
   .bucle__cabecera {
     color: var(--tinta-secundaria);
-    font-size: 0.875rem;
-    line-height: 1.2;
+    font-size: 0.875em;
     text-align: center;
+    white-space: nowrap;
   }
 
   .bucle__cabecera > span {
-    font: 0.9375rem / 1.2 var(--letra-prosa);
+    font: 1.05em / 1.2 var(--letra-prosa);
   }
 
   .bucle__vuelta[data-ahora] {
@@ -299,7 +322,7 @@
 
   .bucle__numero {
     color: var(--tinta-secundaria);
-    font-size: 0.8125rem;
+    font-size: 0.8125em;
   }
 
   /* La fila se toca por cualquier sitio, aunque su nombre esté en el margen. */
@@ -320,21 +343,20 @@
 
   .bucle__vigilada {
     display: inline-flex;
-    gap: 0.375rem;
+    gap: 0.3em;
     align-items: center;
     white-space: nowrap;
   }
 
   .bucle__saltadas {
-    grid-column: 1 / -1;
-    padding-inline: var(--e2);
+    grid-column: 4 / -1;
     color: var(--tinta-secundaria);
-    font: italic 0.9375rem / 1.625rem var(--letra-prosa);
+    font: italic 0.875em / 1.2 var(--letra-prosa);
   }
 
   .bucle__marca {
-    inline-size: 1rem;
-    block-size: 1rem;
+    inline-size: 1em;
+    block-size: 1em;
     fill: none;
     stroke: var(--acento);
     stroke-width: 2;
@@ -346,40 +368,27 @@
     stroke: var(--tinta);
   }
 
-  /* En el papel más estrecho, la tabla se aprieta para que quepan las cinco columnas sin tocarse. */
-  @container vista (max-width: 18rem) {
-    .bucle__tabla {
-      grid-template-columns:
-        1.25rem repeat(2, minmax(min-content, 1fr))
-        repeat(2, minmax(min-content, 1.5fr));
-      font-size: 0.8125rem;
-    }
-
-    .bucle__cabecera,
-    .bucle__vuelta {
-      column-gap: 0.375rem;
-      padding-inline: var(--e1);
-    }
-
-    .bucle__cabecera > span {
-      font-size: 0.8125rem;
-    }
-
-    .bucle__vigilada {
-      gap: 0.1875rem;
-    }
-
-    .bucle__marca {
-      inline-size: 0.8125rem;
-      block-size: 0.8125rem;
-    }
-  }
-
   .bucle__final {
     display: flex;
     flex-wrap: wrap;
     gap: 0 0.375rem;
     align-items: center;
+    align-content: start;
+    /* Con el botón no cabe en un renglón. */
+    min-block-size: 2lh;
+  }
+
+  @container vista (min-width: 26rem) {
+    .bucle__final {
+      min-block-size: 1lh;
+    }
+  }
+
+  @media print {
+    .bucle {
+      max-block-size: none;
+      overflow: visible;
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {

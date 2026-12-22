@@ -11,8 +11,8 @@ const delAnillo = (id: string, inversor: 'izquierdo' | 'derecho', clase: 'nMOS' 
   categoria: 'implementacion',
   queEs:
     clase === 'pMOS'
-      ? 'Un transistor que une la salida del inversor con la alimentación cuando a su puerta le llega un 0.'
-      : 'Un transistor que une la salida del inversor con tierra cuando a su puerta le llega un 1.',
+      ? 'Un transistor que une la salida del inversor con la alimentación cuando a su mando le llega un 0.'
+      : 'Un transistor que une la salida del inversor con tierra cuando a su mando le llega un 1.',
   porQue:
     clase === 'pMOS'
       ? 'Repone la carga que se va perdiendo mientras el inversor da un 1. Por él no hace falta refrescar la celda.'
@@ -33,6 +33,7 @@ const lamina: Lamina = {
   omite: [
     'Dibuja una celda. En una caché hay millones, en filas que comparten línea de palabra y columnas que comparten líneas de bit.',
     'No dibuja el tamaño de cada transistor, aunque de su proporción depende que la celda se pueda escribir y no se borre al leerla.',
+    'Antes de leer, las dos líneas de bit se ponen altas y se sueltan. El recorrido empieza cuando eso ya está hecho.',
     'No da el tamaño real de la celda, porque la fuente que se cita no lo dice.',
   ],
   fuentes: [DREPPER, { recurso: 'lee-seshia-2025-embedded-systems-2ed', lugar: '§9.1.1, p. 236' }],
@@ -65,7 +66,7 @@ const lamina: Lamina = {
       nombre: 'Inversor derecho',
       categoria: 'implementacion',
       queEs: 'Da en Q lo contrario de lo que hay en Q̄.',
-      porQue: 'Cierra el anillo. Con uno solo, el circuito oscilaría.',
+      porQue: 'Cierra el anillo. Con uno solo, el cable se quedaría a media tensión y no habría bit.',
       sinElla: 'Q se quedaría al aire y el otro inversor no tendría a quién mirar.',
       capitulo: 'transistores-y-puertas',
     },
@@ -93,7 +94,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Un interruptor entre Q y la línea de bit.',
       porQue:
-        'Es la puerta de entrada y de salida del bit. Con ella cerrada, la celda no se entera de lo que pasa en su columna.',
+        'Por él entra y sale el bit. Mientras está cortado, la celda no se entera de lo que pasa en su columna.',
       sinElla: 'El bit estaría guardado y no habría manera de sacarlo.',
       termino: 'transistor',
       cita: DREPPER,

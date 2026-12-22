@@ -38,7 +38,7 @@ const secuencia: Secuencia = {
       llega: 3,
       texto: 'el 5',
       explicacion:
-        'Tres pasos después, como mucho, la salida del registro enseña lo copiado y el sumador tiene un sumando nuevo.',
+        'Tres pasos después, en las cifras que ya estaban quietas, la salida del registro enseña lo copiado y el sumador tiene un sumando nuevo.',
     },
     {
       id: 'suma-lista',

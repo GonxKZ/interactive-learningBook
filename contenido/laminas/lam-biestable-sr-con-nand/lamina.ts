@@ -60,7 +60,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'La otra NAND, que mira R̄ y Q, y da Q̄.',
       porQue:
-        'Con un solo inversor el anillo no se estaría quieto. Con dos, dar la vuelta devuelve el valor de partida.',
+        'Con un solo inversor el cable se quedaría a media tensión, sin bit. Con dos, dar la vuelta devuelve el valor de partida.',
       sinElla: 'Q no tendría quien la sostuviera al soltar S̄.',
       cifras: [{ nombre: 'Transistores', valor: '4', categoria: 'implementacion', matiz: 'en CMOS' }],
       termino: 'puerta-logica',

@@ -5,6 +5,11 @@
  * separado las hojas, y el paso de una hoja a otra, que lo pone `cliente.ts` en su `transform`. Sin ellos es la
  * página impresa.
  */
+@property --caja-de-rayosx {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
 @layer componentes {
   /* — Forma ——————————————————————————————————————————————————————————————— */
   es-rayosx {
@@ -36,22 +41,31 @@
     position: relative;
     break-inside: avoid;
   }
-  .rx-plano,
+  /* Si el código y el corte no caben en la misma página del libro, el corte va en la siguiente. */
+  .rx-mesa[data-partida] {
+    break-inside: auto;
+  }
+  .rx-plano {
+    transform-origin: 50% 50%;
+    transform-style: preserve-3d;
+  }
+  .rx-fuente,
+  .rx-fondo {
+    break-inside: avoid;
+  }
+  .rx-fondo {
+    position: relative;
+    margin-block-start: var(--hueco);
+    transform-style: preserve-3d;
+  }
   .rx-tiras {
+    /* Lo que mide la página, si la hay. Lo lee `cliente.ts`. */
+    --caja-de-rayosx: var(--caja-alto, 0px);
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--hueco);
     transform-style: preserve-3d;
-  }
-  .rx-plano {
-    transform-origin: 50% 50%;
-  }
-  .rx-fondo {
-    position: relative;
-    transform-style: preserve-3d;
-  }
-  .rx-tiras {
-    position: relative;
     align-content: start;
     min-height: calc(var(--minimo) * var(--renglon));
     transform-origin: 50% 0;

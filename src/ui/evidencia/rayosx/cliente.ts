@@ -81,6 +81,8 @@ class RayosX extends HTMLElement {
   #paginas: readonly Pagina[] = [];
   #elegido = 0;
   #inicial = 0;
+  /** Líneas de cada capa que se imprimen, como mucho. */
+  #tope = TOPE;
   #t = 0;
   #destino = 0;
   #levanta = 0;
@@ -113,6 +115,7 @@ class RayosX extends HTMLElement {
       })),
     }));
     this.#inicial = Number(figura.dataset['inicial']);
+    this.#tope = Number(figura.dataset['tope']);
     this.#elegido = this.#inicial;
     this.classList.add('con-vida');
     for (const trozo of this.querySelectorAll<HTMLElement>('.rx-simbolo[data-primero]')) {
@@ -121,6 +124,7 @@ class RayosX extends HTMLElement {
       trozo.tabIndex = -1;
     }
     this.#senalar();
+    if (this.#pagina > 0) this.#imprimir();
 
     tirador.disabled = false;
     tirador.addEventListener('pointerdown', () => {
@@ -163,8 +167,12 @@ class RayosX extends HTMLElement {
     });
     new ResizeObserver(() => {
       const ancho = this.#fondo?.clientWidth ?? 0;
-      // Sin ancho, la página está oculta: al volver tendrá el suyo. Y sin tocar no hay nada que rehacer.
-      if (ancho === 0 || ancho === this.#ancho || this.#ancho === 0) return;
+      // Sin ancho, la página está oculta: al volver tendrá el suyo.
+      if (ancho === 0 || ancho === this.#ancho) return;
+      if (this.#ancho === 0) {
+        if (this.#pagina > 0) this.#imprimir();
+        return;
+      }
       const [capa] = this.#paginas[this.#destino - 1]?.capas ?? [];
       this.#preparar();
       this.#t = this.#destino = capa === undefined ? 0 : this.#paginaDe(capa);
@@ -182,6 +190,13 @@ class RayosX extends HTMLElement {
   get #tiras(): HTMLElement | null {
     return this.querySelector('.rx-tiras');
   }
+  /** El alto de la página del libro en la que está, o cero si no está en ninguna. */
+  get #pagina(): number {
+    const tiras = this.#tiras;
+    return tiras === null
+      ? 0
+      : Number.parseFloat(getComputedStyle(tiras).getPropertyValue('--caja-de-rayosx'));
+  }
   /** Cuántas hay que pasar para llegar a la primera de una capa. */
   #paginaDe(capa: number): number {
     return this.#paginas.findIndex(({ capas }) => capas.includes(capa)) + 1;
@@ -189,15 +204,29 @@ class RayosX extends HTMLElement {
 
   // — Las hojas ——————————————————————————————————————————————————————————————————————
 
+  /**
+   * El corte de la página impresa, con las líneas de cada capa que quepan en una página del libro, si se lee en una.
+   * Es el que pone el alto: elegir otro trozo no mueve lo de debajo.
+   */
+  #imprimir(): void {
+    const [mesa, tiras] = [this.querySelector<HTMLElement>('.rx-mesa'), this.#tiras];
+    if (mesa === null || tiras === null) return;
+    const pagina = this.#pagina;
+    tiras.style.height = '';
+    for (let tope = this.#tope; tope > 0; tope--) {
+      this.#componer(this.#inicial, tope);
+      if (pagina === 0 || tiras.offsetHeight <= pagina) break;
+    }
+    mesa.toggleAttribute('data-partida', pagina > 0 && mesa.offsetHeight > pagina);
+  }
+
   /** Mide el sitio que hay debajo del código y reparte en él cada capa entera. Solo cuando cambia el ancho. */
   #preparar(): void {
     const [fondo, tiras] = [this.#fondo, this.#tiras];
     const ancho = fondo?.clientWidth ?? 0;
     if (fondo === null || tiras === null || ancho === 0 || ancho === this.#ancho) return;
     this.#ancho = ancho;
-    // El alto es el de la página impresa: elegir otro trozo no mueve lo de debajo.
-    tiras.style.height = '';
-    this.#componer(this.#inicial, TOPE);
+    this.#imprimir();
     this.#alto = tiras.offsetHeight;
     tiras.style.height = `${this.#alto}px`;
     this.#encajar();

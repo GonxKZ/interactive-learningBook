@@ -16,7 +16,7 @@ import { codigoHtml, decirSimbolo } from './pintar.ts';
 import type { RadiografiaPreparada } from './preparar.ts';
 import hojaDeRayosX from './rayosx.css?inline';
 import Renglon from './Renglon.astro';
-import { huecoEntre, recortar, RENGLONES_MINIMOS, tender } from './tira.ts';
+import { huecoEntre, recortar, RENGLONES_MINIMOS, tender, topeQueCabe } from './tira.ts';
 
 interface Props {
   radiografia: RadiografiaPreparada;
@@ -29,25 +29,23 @@ const { radiografia, nombre, ancla, conHoja } = Astro.props;
 const { archivo, codigo, digitos, simbolos, capas, inicial } = radiografia;
 const conEvidencia = reclamarHoja(Astro.locals);
 const elegido = simbolos[inicial];
-const cortes = capas.map(({ lineas }) => recortar(lineas, inicial));
+const tope = topeQueCabe(
+  capas.map(({ lineas }) => lineas),
+  inicial,
+);
+const cortes = capas.map(({ lineas }) => recortar(lineas, inicial, tope));
 const tendidas = tender(cortes.map(({ lugares, quedan }) => ({ encendidos: lugares.length, quedan })));
 const nace = codigo.findIndex(({ numero }) => numero === elegido?.linea);
 const veces = codigo.length - nace;
 const hueco = huecoEntre(
-  capas.map(({ lineas }, i) => {
-    const suyas = (cortes[i]?.lugares ?? []).flatMap((lugar) => lineas[lugar] ?? []);
-    return {
-      textos: suyas.map(({ texto }) => texto.length),
-      notas: suyas.flatMap(({ nota }) => (nota === null ? [] : [nota.length])),
-    };
-  }),
+  capas.map(({ lineas }, i) => (cortes[i]?.lugares ?? []).flatMap((lugar) => lineas[lugar] ?? [])),
 );
 ---
 
 {conEvidencia && <style is:inline set:html={hojaDeEvidencia} />}
 {conHoja && <style is:inline set:html={hojaDeRayosX} />}
 <es-rayosx>
-  <figure class="rayosx" id={ancla} data-rayosx={nombre} data-inicial={inicial} aria-label={`${archivo}, capa por capa`}>
+  <figure class="rayosx" id={ancla} data-rayosx={nombre} data-inicial={inicial} data-tope={tope} aria-label={`${archivo}, capa por capa`}>
     <div class="rx-mesa" style={`--hueco:${hueco}rem;--minimo:${RENGLONES_MINIMOS};--pisos:${capas.length}`}>
       <div class="rx-plano">
         <section class="rx-fuente" data-digitos={digitos}>

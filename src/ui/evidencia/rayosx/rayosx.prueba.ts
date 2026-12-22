@@ -3,7 +3,7 @@ import type { CapaDeRayosX, LineaDeCapa, Tramo } from '#dominio/evidencia/eviden
 import { decirCapa, decirCorte, haciaAbajo, yMas } from './palabras.ts';
 import { codigoHtml, losQueLoContienen } from './pintar.ts';
 import { deQueSale, numerar, repartir, simboloDe, simbolosDe } from './simbolos.ts';
-import { elegirInicial, huecoEntre, recortar, tender } from './tira.ts';
+import { elegirInicial, huecoEntre, recortar, tender, topeQueCabe } from './tira.ts';
 
 const tramo = (linea: number, columna: number, columnaFinal: number, lineaFinal = linea): Tramo => ({
   linea,
@@ -161,8 +161,24 @@ describe('el corte', () => {
   });
 
   it('con pocas líneas las hojas se separan más, y nunca se tocan', () => {
-    expect(huecoEntre([{ textos: [20], notas: [] }])).toBe(2.75);
-    expect(huecoEntre(Array.from({ length: 5 }, () => ({ textos: [40, 40, 40, 40], notas: [200] })))).toBe(1.25);
+    const corta = { texto: 'ret', nota: null };
+    const anotada = { texto: 'ret', nota: 'n'.repeat(200) };
+    expect(huecoEntre([[corta]])).toBe(2.75);
+    expect(huecoEntre(Array.from({ length: 5 }, () => [corta, corta, corta, anotada]))).toBe(1.25);
+  });
+
+  it('el corte cabe en una página: con muchas capas, menos líneas de cada una', () => {
+    const lineas = Array.from({ length: 9 }, () => ({ texto: 'ret', nota: null, enciende: [0] }));
+    const tope = (cuantas: number) =>
+      topeQueCabe(
+        Array.from({ length: cuantas }, () => lineas),
+        0,
+      );
+    expect(tope(1)).toBe(6);
+    // Tres capas son 3 × (1,4 de nombre + 0,83 de hueco + 6 líneas y «3 líneas más») = 27,7: con seis no caben.
+    expect(tope(3)).toBe(5);
+    expect(tope(6)).toBe(1);
+    expect(tope(20)).toBe(1);
   });
 });
 

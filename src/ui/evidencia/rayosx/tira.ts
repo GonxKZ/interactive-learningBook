@@ -82,22 +82,46 @@ export function elegirInicial(
 
 /** Renglones que siempre caben debajo del código: en una capa entera de menos no se puede leer seguido. */
 export const RENGLONES_MINIMOS = 15;
+/** Los que caben en una página del libro abierto en un portátil. */
+const RENGLONES_MAXIMOS = 26;
+/** El hueco entre dos hojas, en rem, cuando hay poco sitio. */
+const HUECO_MINIMO = 1.25;
 const [ANCHO, ANCHO_DE_NOTA] = [48, 56];
 
+interface LineaMedida {
+  readonly texto: string;
+  readonly nota: string | null;
+}
+
 /**
- * El hueco entre dos hojas, en rem. Con pocas líneas se separan más y la figura no se queda coja. Es una cuenta de
- * letras y no una medida: el servidor no sabe a qué ancho se va a leer.
+ * Lo que ocupan las capas del corte, en renglones y sin contar el hueco entre ellas. Es una cuenta de letras y no una
+ * medida: el servidor no sabe a qué ancho se va a leer.
  */
-export function huecoEntre(
-  capas: readonly { readonly textos: readonly number[]; readonly notas: readonly number[] }[],
-): number {
-  const renglones = capas
-    .flatMap(({ textos, notas }) => [
+const renglonesDe = (capas: readonly (readonly LineaMedida[])[]): number =>
+  capas
+    .flatMap((lineas) => [
       1.4,
-      ...textos.map((letras) => Math.ceil(letras / ANCHO)),
-      ...notas.map((letras) => Math.ceil(letras / ANCHO_DE_NOTA)),
+      ...lineas.map(({ texto }) => Math.max(1, Math.ceil(texto.length / ANCHO))),
+      ...lineas.map(({ nota }) => Math.ceil((nota?.length ?? 0) / ANCHO_DE_NOTA)),
     ])
     .reduce((suma, uno) => suma + uno, 0);
-  const sobra = ((RENGLONES_MINIMOS - renglones) * 1.5) / Math.max(1, capas.length);
-  return Math.round(Math.min(2.75, Math.max(1.25, sobra)) * 100) / 100;
+
+/** Cuántas líneas de cada capa se imprimen, como mucho, para que el corte quepa en una página. */
+export function topeQueCabe(
+  capas: readonly (readonly (LineaMedida & { readonly enciende: readonly number[] })[])[],
+  simbolo: number,
+): number {
+  const ocupa = (tope: number): number => {
+    const cortes = capas.map((lineas) => ({ lineas, ...recortar(lineas, simbolo, tope) }));
+    const suyas = cortes.map(({ lineas, lugares }) => lugares.flatMap((lugar) => lineas[lugar] ?? []));
+    const pies = cortes.filter(({ lugares, quedan }) => lugares.length === 0 || quedan > 0).length;
+    return renglonesDe(suyas) + pies + capas.length * (HUECO_MINIMO / 1.5);
+  };
+  return Array.from({ length: TOPE }, (_, i) => TOPE - i).find((tope) => ocupa(tope) <= RENGLONES_MAXIMOS) ?? 1;
+}
+
+/** El hueco entre dos hojas, en rem. Con pocas líneas se separan más y la figura no se queda coja. */
+export function huecoEntre(capas: readonly (readonly LineaMedida[])[]): number {
+  const sobra = ((RENGLONES_MINIMOS - renglonesDe(capas)) * 1.5) / Math.max(1, capas.length);
+  return Math.round(Math.min(2.75, Math.max(HUECO_MINIMO, sobra)) * 100) / 100;
 }

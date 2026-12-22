@@ -161,6 +161,31 @@ test('elegir otro trozo o bajar de capa no mueve lo de debajo', async ({ page })
   }
 });
 
+test('en una página del libro el corte cabe entero, y ninguna hoja se parte', async ({ page }) => {
+  for (const [ancho, alto] of [
+    [516, 676],
+    [340, 675],
+  ] as const) {
+    await abrir(
+      page,
+      1400,
+      `<style>main { --caja-alto: ${alto}px; max-width: none !important; padding: 0 !important; margin: 0 !important; height: ${alto}px; columns: ${ancho}px; column-gap: 80px; column-fill: auto; }</style>`,
+    );
+    for (const una of await page.locator('es-rayosx').all()) {
+      const trozos = await una
+        .locator('.rx-fuente, .rx-fondo, .rx-pie')
+        .evaluateAll((nodos) =>
+          nodos.map((nodo) => ({ que: nodo.className, partes: nodo.getClientRects().length })),
+        );
+      expect(
+        trozos.filter(({ partes }) => partes !== 1),
+        `a ${ancho}`,
+      ).toEqual([]);
+      expect((await una.locator('.rx-fondo').boundingBox())?.height).toBeLessThanOrEqual(alto);
+    }
+  }
+});
+
 test('una figura que se oculta y vuelve a salir mide lo mismo', async ({ page }) => {
   await abrir(page);
   const una = radiografia(page, 'dividir-entre-dos');

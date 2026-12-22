@@ -15,7 +15,9 @@ const PEQUENO = 1n << 20n;
 /** Un número corriente se lee en decimal, y una dirección, en hexadecimal. */
 export function legible(valor: bigint): string {
   const conSigno = BigInt.asIntN(64, valor);
-  return conSigno > -PEQUENO && conSigno < PEQUENO ? enDecimal(valor) : comoDireccion(BigInt.asUintN(64, valor));
+  return conSigno > -PEQUENO && conSigno < PEQUENO
+    ? enDecimal(valor)
+    : comoDireccion(BigInt.asUintN(64, valor));
 }
 
 /** Las cuatro banderas de los saltos, como las cuenta el capítulo. */

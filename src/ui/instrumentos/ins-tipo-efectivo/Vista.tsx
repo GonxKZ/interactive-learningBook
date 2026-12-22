@@ -10,10 +10,10 @@ import './vista.css';
 
 type Props = PropsDeVista<typeof mesaDelTipoEfectivo>;
 
-/** Lo que se escribe con cada tipo al tocar su casilla: el valor del motor y cómo se escribe en C. */
+/** Lo que se escribe con cada tipo al tocar su casilla. El rótulo largo dice por dónde se puede partir. */
 const MUESTRAS: Readonly<Record<Tipo, { readonly valor: number; readonly rotulo: string }>> = {
   int: { valor: 7, rotulo: '7' },
-  unsigned: { valor: 0x3f800000, rotulo: '0x3f800000' },
+  unsigned: { valor: 0x3f800000, rotulo: '0x3f80\u200b0000' },
   float: { valor: 2.5, rotulo: '2.5f' },
   'unsigned-char': { valor: 255, rotulo: '0xff' },
 };
@@ -88,6 +88,7 @@ function Accesos({ estado: { memoria }, actuar, medio }: Props) {
           const leido = acceso?.leido ?? 'sin valor';
           const { valor, rotulo } = MUESTRAS[tipo];
           const nombre = EN_C[tipo];
+          const dicho = rotulo.replace('\u200b', '');
           return (
             <tr key={tipo} data-permitido={permitido ? '' : undefined}>
               <th scope="row">
@@ -107,7 +108,7 @@ function Accesos({ estado: { memoria }, actuar, medio }: Props) {
                 <td>
                   {casilla(
                     { clase: 'escribir', como: tipo, valor },
-                    `Escribir ${rotulo} como ${nombre}`,
+                    `Escribir ${dicho} como ${nombre}`,
                     rotulo,
                   )}
                 </td>
@@ -116,7 +117,7 @@ function Accesos({ estado: { memoria }, actuar, medio }: Props) {
                 <td>
                   {casilla(
                     { clase: 'copiar', desde: tipo, valor },
-                    `Copiar con memcpy un ${nombre} que vale ${rotulo}`,
+                    `Copiar con memcpy un ${nombre} que vale ${dicho}`,
                     rotulo,
                   )}
                 </td>

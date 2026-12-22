@@ -3,6 +3,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--e3);
+    font-family: var(--letra-interfaz);
   }
 
   /* Dos columnas: el programa, y enfrente de cada sentencia lo que sale de ella. */
@@ -37,6 +38,7 @@
   .supone-linea,
   .supone-orden {
     display: grid;
+    box-sizing: border-box;
     align-content: center;
     min-block-size: 2.75rem;
     padding: var(--e1) var(--e2);
@@ -73,6 +75,7 @@
   /* La nota: un papel que se tacha y se queda a la vista, para que se note que hubo algo. */
   .supone-papel {
     display: flex;
+    box-sizing: border-box;
     flex-wrap: wrap;
     align-content: center;
     align-items: baseline;
@@ -111,6 +114,7 @@
 
   .supone-dato {
     display: flex;
+    box-sizing: border-box;
     align-items: center;
     justify-content: space-between;
     gap: var(--e2);

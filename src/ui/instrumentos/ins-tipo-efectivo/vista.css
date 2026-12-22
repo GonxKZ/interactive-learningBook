@@ -4,6 +4,13 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--e3);
+    font-family: var(--letra-interfaz);
+  }
+
+  .efectivo code {
+    padding: 0;
+    background: none;
+    font-size: inherit;
   }
 
   /* El objeto: una tira de papel con cuatro casillas, y su etiqueta atada con un hilo. */
@@ -64,6 +71,7 @@
 
   .efectivo-etiqueta {
     display: grid;
+    box-sizing: border-box;
     align-content: center;
     justify-items: center;
     inline-size: 5.5rem;
@@ -95,13 +103,14 @@
 
   .efectivo-tabla :is(th, td) {
     padding: 0;
-    border-block-start: var(--trazo) solid var(--linea);
+    border: 0;
+    border-block-end: var(--trazo) solid var(--linea);
     text-align: start;
+    vertical-align: middle;
   }
 
   .efectivo-tabla thead th {
     padding-inline-start: var(--e1);
-    border: 0;
     color: var(--tinta-secundaria);
     font-weight: var(--peso-normal);
   }
@@ -117,6 +126,7 @@
 
   .efectivo-casilla {
     display: grid;
+    box-sizing: border-box;
     align-content: center;
     inline-size: 100%;
     min-block-size: 2.75rem;
@@ -128,7 +138,6 @@
     font-family: var(--letra-codigo);
     font-size: inherit;
     line-height: inherit;
-    overflow-wrap: anywhere;
     text-align: start;
     cursor: pointer;
   }
@@ -180,6 +189,7 @@
 
   .efectivo-historia {
     display: grid;
+    flex: none;
     align-content: start;
     min-block-size: 100%;
   }
@@ -191,7 +201,12 @@
 
   .efectivo-acceso {
     display: grid;
-    padding: var(--e1) var(--e2);
+    box-sizing: border-box;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 var(--e2);
+    align-items: center;
+    min-block-size: 1.5rem;
+    padding: 2px var(--e2);
     border-inline-start: var(--trazo-firme) solid var(--linea-firme);
   }
 
@@ -226,6 +241,11 @@
       block-size: auto;
       contain: size;
     }
+
+    .efectivo-acceso {
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: var(--e1);
+    }
   }
 
   /* Con la letra al doble en un teléfono, cada cosa va en su renglón. */
@@ -259,7 +279,7 @@
     }
 
     .efectivo-tabla td + td {
-      border-block-start-style: dashed;
+      border-block-end-style: dashed;
     }
   }
 

@@ -2610,7 +2610,7 @@ const ordenDeLaMemoria = planificar({
     {
       id: 'los-dos-leen-cero',
       compromiso:
-        'Por qué en el anfitrión, en 407 805 de 2 000 000 de rondas de la prueba SB los dos hilos leyeron 0, y por qué con una barrera entre la escritura y la lectura no pasó ninguna vez. El programa usa variables `atomic_int` con `memory_order_relaxed`: cada acceso es atómico y no se pide ningún orden entre ellos.',
+        'Por qué en el anfitrión los dos hilos leyeron 0 en 56 625 de 2 000 000 de rondas de la prueba SB, y por qué con una barrera entre la escritura y la lectura no pasó ninguna vez. El programa usa variables `atomic_int` con `memory_order_relaxed`: cada acceso es atómico y no se pide ningún orden entre ellos.',
     },
     {
       id: 'modelo-de-consistencia',

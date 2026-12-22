@@ -1,0 +1,66 @@
+{
+  "id": "procesos/hola-y-fork",
+  "huella": "0155240cc53c421e0f2eb3911705653e8c14c300f8275fb4212ffb6c1fe91e6a",
+  "huellas": {
+    "manifiesto": "6a428e0a8a330e442f940bff4fb181e3220b83a0b4e55bd828dd0532ef5a8a43",
+    "archivos": [
+      {
+        "nombre": "hola.c",
+        "huella": "7b6f38de259f65b3ba9e10ea7f777ad552e5879ead03299022c090076636b60c"
+      },
+      {
+        "nombre": "vaciar.c",
+        "huella": "d76b21c92285517be76de081f0f0204aadb4a32d098d67fe64e46cb385ef5241"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:51:30.203Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "strace": "strace -- version 6.19"
+  },
+  "pasos": [
+    {
+      "id": "terminal",
+      "orden": "gcc -std=gnu23 -Wall -Wextra hola.c -o hola && script -qec ./hola /dev/null | tr -d '\\r'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola\n",
+      "errores": ""
+    },
+    {
+      "id": "archivo",
+      "orden": "./hola > salida.txt; cat salida.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola\nhola\n",
+      "errores": ""
+    },
+    {
+      "id": "traza-terminal",
+      "orden": "script -qec 'strace -f -q -q -o traza.txt -e signal=none -e trace=write,clone ./hola' /dev/null > salida.txt; cat traza.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8     write(1, \"hola\\n\", 5)             = 5\n8     clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=‹A›) = 9\n",
+      "errores": ""
+    },
+    {
+      "id": "traza-archivo",
+      "orden": "strace -f -q -q -o traza.txt -e signal=none -e trace=write,clone ./hola > salida.txt; cat traza.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6     clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=‹A›) = 7\n7     write(1, \"hola\\n\", 5)             = 5\n6     write(1, \"hola\\n\", 5)             = 5\n",
+      "errores": ""
+    },
+    {
+      "id": "vaciar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra vaciar.c -o vaciar && ./vaciar > salida.txt; cat salida.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola\n",
+      "errores": ""
+    }
+  ]
+}

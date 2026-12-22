@@ -1,0 +1,71 @@
+{
+  "id": "rtos-por-dentro/a-medias",
+  "huella": "fc7a2b3394b22191ea636504b4d227af575551bfb5d62c70f2b0e655a5750032",
+  "huellas": {
+    "manifiesto": "d98ece41c3ff9d1eaa8b141dadbf0bd705029d197a8c36d81444cc33b57f38f4",
+    "archivos": [
+      {
+        "nombre": "turnos.c",
+        "huella": "59494d3ba20f360fd08e9f88ab4f6e5c48265c95e5b51ff2623381759850448e"
+      },
+      {
+        "nombre": "cambiar.s",
+        "huella": "8fdc4a8445242b75b49faa4a92749ec4dbe71aa47e3b4e40e2433e0b6b8f18c5"
+      },
+      {
+        "nombre": "olvida.s",
+        "huella": "cbdf1fc162bc720be50ff60846f50d01d9b227c0cd68ee999928032028a64e52"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:54:33.129Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 turnos.c cambiar.s -o turnos && ./turnos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 1 2 3 4 5 fin\n",
+      "errores": ""
+    },
+    {
+      "id": "olvida-sin-optimizar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 turnos.c olvida.s -o olvida && ./olvida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 1 2 3 4 5 fin\n",
+      "errores": ""
+    },
+    {
+      "id": "olvida-optimizado",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 turnos.c olvida.s -o olvida-o2 && (timeout 1 ./olvida-o2 | head -c 60; echo …)",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 1 3 5 7 9 11 13 15 17 19 21 23 25 27 29 31 33 35 37 39 41 …\n",
+      "errores": ""
+    },
+    {
+      "id": "olvida-clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 turnos.c olvida.s -o olvida-clang && exec ./olvida-clang",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "ensamblador",
+      "orden": "gcc -std=c23 -O2 -c turnos.c && objdump -d -M intel --no-show-raw-insn turnos.o | grep -E '^[0-9a-f]+ <(im)?pares>|[^r]ebx|jne'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <impares>:\n   5:\tmov    ebx,0x1\n  10:\tmov    edx,ebx\n  33:\tadd    ebx,0x2\n0000000000000040 <pares>:\n  45:\txor    ebx,ebx\n  47:\tmov    edx,ebx\n  63:\tadd    ebx,0x2\n  72:\tcmp    ebx,0x6\n  75:\tjne    47 <pares+0x7>\n",
+      "errores": ""
+    }
+  ]
+}

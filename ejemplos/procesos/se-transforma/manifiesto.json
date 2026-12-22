@@ -1,0 +1,14 @@
+{
+  "id": "procesos/se-transforma",
+  "titulo": "Un proceso cambia de programa y conserva su PID",
+  "archivos": ["antes.c", "despues.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar los dos y ejecutar el primero",
+      "orden": "gcc -std=gnu23 -Wall -Wextra antes.c -o antes && gcc -std=gnu23 -Wall -Wextra despues.c -o despues && ./antes",
+      "espera": { "clase": "exito", "salida": { "patron": "antes era el proceso (\\d+), ahora soy el \\1$" } }
+    }
+  ],
+  "determinista": true
+}

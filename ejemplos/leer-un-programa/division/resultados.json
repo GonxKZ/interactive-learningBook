@@ -1,0 +1,29 @@
+{
+  "id": "leer-un-programa/division",
+  "huella": "67af2eb60f75f43ed8153e8d7ac44b31dfc865d4766072ea40aede4758cd71f7",
+  "huellas": {
+    "manifiesto": "b102be1babdd6059f30f96c276dab3bfa037faa02a9c3dad79fec2650400611a",
+    "archivos": [
+      {
+        "nombre": "division.c",
+        "huella": "72f2913197efe591c8ed74a9e6f038a8e556c013b962ce50c62383de95bcdbab"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T04:07:38.778Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 division.c -o division && ./division",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "17 / 4 = 4 y sobran 1\n-17 / 4 = -4 y sobran -1\n17.0 / 4 = 4.250000\n(double)17 / 4 = 4.250000\n(double)(17 / 4) = 4.000000\n(int)4.75 = 4 y (int)-4.75 = -4\n",
+      "errores": ""
+    }
+  ]
+}

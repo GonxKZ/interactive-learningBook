@@ -1,0 +1,70 @@
+{
+  "id": "leer-ensamblador/mayor",
+  "huella": "b44d0d8741e07bbae9349a82b5250202bc94d61955c6182ca5265739cc57e33a",
+  "huellas": {
+    "manifiesto": "aa9aa29b3b888a76de50a72a2bbda9fa20a3e8f757279acbffef668595486fa0",
+    "archivos": [
+      {
+        "nombre": "mayor.c",
+        "huella": "8745cb1bbbdfe18f2188ed8354c63a57e61475ac5ef74396412af80bde26f730"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:47:03.667Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "x86-64",
+      "orden": "clang -std=c23 -O2 -c mayor.c -o x86.o && llvm-objdump -d --no-show-raw-insn x86.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nx86.o:\tfile format elf64-x86-64\n\nDisassembly of section .text:\n\n0000000000000000 <mayor>:\n       0:      \tmovq\t%rsi, %rax\n       3:      \tcmpq\t%rsi, %rdi\n       6:      \tcmovgq\t%rdi, %rax\n       a:      \tretq\n",
+      "errores": ""
+    },
+    {
+      "id": "intel",
+      "orden": "llvm-objdump -d --no-show-raw-insn -M intel x86.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nx86.o:\tfile format elf64-x86-64\n\nDisassembly of section .text:\n\n0000000000000000 <mayor>:\n       0:      \tmov\trax, rsi\n       3:      \tcmp\trdi, rsi\n       6:      \tcmovg\trax, rdi\n       a:      \tret\n",
+      "errores": ""
+    },
+    {
+      "id": "aarch64",
+      "orden": "clang --target=aarch64-linux-gnu -std=c23 -O2 -c mayor.c -o arm.o && llvm-objdump -d --no-show-raw-insn arm.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\narm.o:\tfile format elf64-littleaarch64\n\nDisassembly of section .text:\n\n0000000000000000 <mayor>:\n       0:      \tcmp\tx0, x1\n       4:      \tcsel\tx0, x0, x1, gt\n       8:      \tret\n",
+      "errores": ""
+    },
+    {
+      "id": "riscv",
+      "orden": "clang --target=riscv64-linux-gnu -std=c23 -O2 -c mayor.c -o riscv.o && llvm-objdump -d --no-show-raw-insn riscv.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nriscv.o:\tfile format elf64-littleriscv\n\nDisassembly of section .text:\n\n0000000000000000 <mayor>:\n       0:      \tmax\ta0, a0, a1\n       4:      \tret\n",
+      "errores": ""
+    },
+    {
+      "id": "riscv-gc",
+      "orden": "clang --target=riscv64-linux-gnu -march=rv64gc -std=c23 -O2 -c mayor.c -o riscvgc.o && llvm-objdump -d --no-show-raw-insn riscvgc.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nriscvgc.o:\tfile format elf64-littleriscv\n\nDisassembly of section .text:\n\n0000000000000000 <mayor>:\n       0:      \tblt\ta1, a0, 0x6 <mayor+0x6>\n       4:      \tmv\ta0, a1\n       6:      \tret\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-optimizar",
+      "orden": "clang -std=c23 -O0 -c mayor.c -o x86.o && llvm-objdump -d --no-show-raw-insn x86.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nx86.o:\tfile format elf64-x86-64\n\nDisassembly of section .text:\n\n0000000000000000 <mayor>:\n       0:      \tpushq\t%rbp\n       1:      \tmovq\t%rsp, %rbp\n       4:      \tmovq\t%rdi, -0x8(%rbp)\n       8:      \tmovq\t%rsi, -0x10(%rbp)\n       c:      \tmovq\t-0x8(%rbp), %rax\n      10:      \tcmpq\t-0x10(%rbp), %rax\n      14:      \tjle\t0x20 <mayor+0x20>\n      16:      \tmovq\t-0x8(%rbp), %rax\n      1a:      \tmovq\t%rax, -0x18(%rbp)\n      1e:      \tjmp\t0x28 <mayor+0x28>\n      20:      \tmovq\t-0x10(%rbp), %rax\n      24:      \tmovq\t%rax, -0x18(%rbp)\n      28:      \tmovq\t-0x18(%rbp), %rax\n      2c:      \tpopq\t%rbp\n      2d:      \tretq\n",
+      "errores": ""
+    }
+  ]
+}

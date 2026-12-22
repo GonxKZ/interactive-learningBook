@@ -22,7 +22,7 @@ import type { Termino } from '#dominio/ontologia/termino.ts';
 import { JLS, mitoDePrueba } from './mito.ts';
 import { OBRAS } from './obras.ts';
 
-const C23 = '07-spec-2024-wg14-c23-n3220';
+const C23 = '04-especificacion-2024-wg14-c23-n3220';
 const CPP23 = '07-spec-2023-wg21-cpp23-n4950';
 const MCCARTHY = '05-1979-mccarthy-hopl1-history-of-lisp';
 

@@ -1,0 +1,46 @@
+---
+/** Todas las secuencias del libro, por orden alfabético, y quién habla en cada una. */
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import { aTextoPlano } from '#dominio/texto/marcado.ts';
+import Documento from '#ui/armazon/Documento.astro';
+import volumenesCss from '#ui/armazon/volumenes.css?inline';
+import { abrirLibro } from '#ui/composicion/libro.ts';
+import { Marcado } from '#ui/texto/Marcado.tsx';
+import { enumerar } from '#ui/editorial/cajon/citar.ts';
+
+const secuencias = [...(await abrirLibro()).contenido.secuencias.values()].sort((una, otra) =>
+  una.titulo.localeCompare(otra.titulo, 'es'),
+);
+---
+
+<Documento
+  titulo="Secuencias"
+  descripcion="Los dibujos del libro que cuentan quién le dice qué a quién."
+  estilos={[volumenesCss]}
+>
+  <main id="texto" class="hoja" tabindex="-1">
+    <header class="portadilla">
+      <h1>Secuencias</h1>
+      <p class="resumen">
+        Quién le dice qué a quién, y cuándo. El tiempo baja por la página, y cada flecha y cada espera se
+        puede tocar para leer por qué pasa.
+      </p>
+    </header>
+    <ol class="entradas">
+      {secuencias.map(({ id, titulo, participantes }) => (
+        <li class="entrada">
+          <div>
+            <h2>
+              <a href={direccionDe(`secuencia:${id}`, import.meta.env.BASE_URL)}>
+                <Marcado texto={titulo} />
+              </a>
+            </h2>
+            <p>
+              Entre {enumerar(participantes.map(({ nombre }) => aTextoPlano(nombre, (termino) => termino)))}.
+            </p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </main>
+</Documento>

@@ -1,0 +1,34 @@
+---
+/** Una secuencia a solas: el mismo dibujo que en su capítulo, y los apartados en los que se explica. */
+import { aTextoPlano } from '#dominio/texto/marcado.ts';
+import Documento from '#ui/armazon/Documento.astro';
+import volumenesCss from '#ui/armazon/volumenes.css?inline';
+import { abrirLibro } from '#ui/composicion/libro.ts';
+import DondeSale from '#ui/editorial/DondeSale.astro';
+import Editorial from '#ui/editorial/Editorial.astro';
+import Secuencia from '#ui/editorial/Secuencia.astro';
+
+export async function getStaticPaths() {
+  const { secuencias } = (await abrirLibro()).contenido;
+  return [...secuencias.values()].map(({ id }) => ({ params: { secuencia: id } }));
+}
+
+const { secuencia: id } = Astro.params;
+const libro = await abrirLibro();
+const secuencia = [...libro.contenido.secuencias.values()].find((una) => una.id === id);
+if (secuencia === undefined) throw new Error(`No hay ninguna secuencia «${id}».`);
+const titulo = aTextoPlano(
+  secuencia.titulo,
+  (termino) => libro.contenido.terminos.get(termino)?.nombre ?? termino,
+);
+---
+
+<Documento titulo={titulo} descripcion={`${titulo}, paso a paso.`} estilos={[volumenesCss]}>
+  <main id="texto" class="hoja" tabindex="-1">
+    <h1 class="solo-lectores">{titulo}</h1>
+    <Editorial libro={libro}>
+      <Secuencia id={secuencia.id} />
+      <DondeSale elemento={`secuencia:${secuencia.id}`} />
+    </Editorial>
+  </main>
+</Documento>

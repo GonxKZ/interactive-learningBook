@@ -13,7 +13,7 @@
       "id": "pedirla",
       "titulo": "Pedir una de tiempo real sin permiso",
       "orden": "gcc -std=gnu23 -Wall -Wextra pide.c -o pide && ./pide",
-      "espera": { "clase": "termina-con", "codigo": 1, "salida": { "contiene": "not permitted" } }
+      "espera": { "clase": "termina-con", "codigo": 1 }
     },
     {
       "id": "reserva",

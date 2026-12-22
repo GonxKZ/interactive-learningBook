@@ -97,7 +97,7 @@ Este programa deja ver las épocas. Un hilo escribe 1, 2, 3 y así hasta 20 00
 
 <Codigo ejemplo="coherencia/contadores" archivo="saltos.c" region="escribe-o-mira" />
 
-`_Atomic` y las funciones que empiezan por `atomic_` hacen falta porque aquí un hilo escribe una variable mientras el otro la lee. Con una variable corriente eso sería una <T id="carrera-de-datos" adelanto="dos hilos que tocan el mismo dato sin ponerse de acuerdo, al menos uno para escribir">carrera de datos</T>, y <Epi c="norma">la norma de C no define qué hace un programa que la tiene</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.2.5" />. Con `memory_order_relaxed` se le pide al compilador lo mínimo, y en x86-64 cada una de estas dos funciones acaba en un `mov`, la misma instrucción de una lectura o una escritura normal. De dónde sale ese nombre lo cuenta el capítulo siguiente.
+`_Atomic` y las funciones que empiezan por `atomic_` hacen falta porque aquí un hilo escribe una variable mientras el otro la lee. Con una variable corriente eso sería una <T id="carrera-de-datos" adelanto="dos hilos usan el mismo sitio de la memoria, uno al menos escribe, uno al menos no es atómico y nada ordena los dos accesos">carrera de datos</T>, y <Epi c="norma">la norma de C no define qué hace un programa que la tiene</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.2.5" />. Con `memory_order_relaxed` se le pide al compilador lo mínimo, y en x86-64 cada una de estas dos funciones acaba en un `mov`, la misma instrucción de una lectura o una escritura normal. De dónde sale ese nombre lo cuenta el capítulo siguiente.
 
 <Predice
   id="cuantos-numeros-ve"

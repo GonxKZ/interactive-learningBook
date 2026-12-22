@@ -78,6 +78,30 @@ describe('avanzar', () => {
     ]);
   });
 
+  it('dice qué registro cambia al leer, y ninguno si ya valía eso', () => {
+    expect(motor.describir(avanzar(2, linea(1, 2)), HA_ESCRITO_LOS_DOS)).toBe(
+      'El hilo 2 lee 2 en `x`, que viene de la línea 2 del hilo 1',
+    );
+    expect(motor.reducir(HA_ESCRITO_LOS_DOS, avanzar(2, linea(1, 2))).sucesos).toEqual([
+      {
+        tipo: 'lee',
+        hilo: 2,
+        linea: 1,
+        variable: 'x',
+        valor: 2,
+        fuente: linea(1, 2),
+        registro: 'r1',
+        atrasada: false,
+        sale: false,
+      },
+    ]);
+    const sinRegistro: Programa = {
+      variables: [{ nombre: 'x', atomica: true }],
+      hilos: [[{ tipo: 'sumar', variable: 'x', operando: 1, orden: 'relaxed' }]],
+    };
+    expect(motor.reducir(empezar(sinRegistro), avanzar(1)).sucesos[0]).toMatchObject({ registro: null });
+  });
+
   it('dice en qué orden queda una escritura que no va la última', () => {
     const programa: Programa = {
       variables: [{ nombre: 'x', atomica: true }],

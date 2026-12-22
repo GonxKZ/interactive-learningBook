@@ -9,7 +9,8 @@ import {
   type Paso,
 } from './ejecucion.ts';
 import { explorar } from './exploracion.ts';
-import type { Ejecucion } from './grafo.ts';
+import type { Ejecucion, Evento } from './grafo.ts';
+import type { Regla } from './ordenes.ts';
 import type { Instruccion, Orden, Programa } from './programa.ts';
 
 const atomicas = (...nombres: string[]) => nombres.map((nombre) => ({ nombre, atomica: true }));
@@ -65,6 +66,13 @@ function dar(programa: Programa, pasos: readonly Paso[]): Ejecucion {
 }
 
 const paso = (hilo: number, con: string | null): Paso => ({ hilo, con });
+
+/** El hilo 2 hace su primera línea detrás de lo que haya. */
+function darEnOrden(programa: Programa, regla: Regla, ejecucion: Ejecucion): Ejecucion {
+  const suyo = pasosPosibles(programa, regla, ejecucion).find((dado) => dado.paso.hilo === 2);
+  if (suyo === undefined) throw new Error('el hilo 2 no puede avanzar');
+  return suyo.ejecucion;
+}
 
 describe('qué finales deja ver el modelo de C++', () => {
   it('con órdenes relajados, los dos hilos de SB pueden leer cero; con seq_cst, no', () => {
@@ -223,6 +231,146 @@ describe('qué finales deja ver el modelo de C++', () => {
     });
     expect(finales(conEspera('acquire'))).toEqual(['r1 = 7']);
     expect(finales(conEspera('relaxed'))).toEqual([CARRERA]);
+  });
+});
+
+describe('las vallas también sincronizan', () => {
+  /** La bandera va relajada: solo las vallas pueden ordenar los datos. */
+  const conVallas = (alEscribir: Orden, alLeer: Orden): Programa => ({
+    variables: [
+      { nombre: 'datos', atomica: false },
+      { nombre: 'bandera', atomica: true },
+    ],
+    hilos: [
+      [guardar('datos', 42), { tipo: 'valla', orden: alEscribir }, guardar('bandera', 1, 'relaxed')],
+      [
+        cargar('bandera', 'r1', 'relaxed'),
+        { tipo: 'valla', orden: alLeer },
+        { tipo: 'cargar', variable: 'datos', registro: 'r2', si: { registro: 'r1', igual: 1 } },
+      ],
+    ],
+  });
+
+  it('una de liberación y otra de adquisición publican los datos', () => {
+    for (const alEscribir of ['release', 'acq_rel', 'seq_cst'] as const) {
+      for (const alLeer of ['acquire', 'acq_rel', 'seq_cst'] as const) {
+        expect(finales(conVallas(alEscribir, alLeer))).toEqual(['r1 = 0', 'r1 = 1, r2 = 42']);
+      }
+    }
+  });
+
+  it('si una de las dos va del revés, hay carrera', () => {
+    expect(finales(conVallas('acquire', 'acquire'))).toEqual([CARRERA, 'r1 = 0']);
+    expect(finales(conVallas('release', 'release'))).toEqual([CARRERA, 'r1 = 0']);
+  });
+
+  it('la flecha sale de la valla de liberación, no de la escritura', () => {
+    const programa = conVallas('release', 'acquire');
+    const antes = dar(programa, [
+      paso(1, 'variable-datos/inicial'),
+      paso(1, null),
+      paso(1, 'variable-bandera/inicial'),
+      paso(2, 'hilo-1/linea-3'),
+    ]);
+    expect(antes.hilos[1]?.eventos[0]).toMatchObject({ liberadores: ['hilo-1/linea-2'], sincronizaCon: [] });
+    expect(darPaso(programa, 'cpp', antes, paso(2, null))?.evento.sincronizaCon).toEqual(['hilo-1/linea-2']);
+  });
+});
+
+describe('con quién se sincroniza una lectura', () => {
+  const conSuma = (orden: Orden): Programa => ({
+    variables: atomicas('x'),
+    hilos: [
+      [guardar('x', 1, 'release')],
+      [{ tipo: 'sumar', variable: 'x', operando: 1, orden }],
+      [cargar('x', 'r1', 'acquire')],
+    ],
+  });
+  const flechas = (orden: Orden): readonly string[] | undefined => {
+    const programa = conSuma(orden);
+    const ejecucion = dar(programa, [paso(1, 'variable-x/inicial'), paso(2, 'hilo-1/linea-1')]);
+    return darPaso(programa, 'cpp', ejecucion, paso(3, 'hilo-2/linea-1'))?.evento.sincronizaCon;
+  };
+
+  it('con todas las liberaciones de la secuencia, si ninguna ocurre antes que otra', () => {
+    expect(flechas('relaxed')).toEqual(['hilo-1/linea-1']);
+    expect(flechas('release')?.toSorted()).toEqual(['hilo-1/linea-1', 'hilo-2/linea-1']);
+  });
+
+  it('solo con la última, si las otras ya ocurrían antes', () => {
+    expect(flechas('acq_rel')).toEqual(['hilo-2/linea-1']);
+  });
+
+  it('con nadie si lo leído no lleva ninguna liberación, ni en una máquina', () => {
+    const sucesos = (escritura: Orden, regla: Regla): Evento | undefined => {
+      const programa = sb(escritura, 'acquire');
+      const inicio = iniciarEjecucion(programa);
+      const [primero] = pasosPosibles(programa, regla, inicio);
+      if (primero === undefined) throw new Error('el hilo 1 no puede empezar');
+      return darPaso(programa, regla, darEnOrden(programa, regla, primero.ejecucion), {
+        hilo: 2,
+        con: 'hilo-1/linea-1',
+      })?.evento;
+    };
+    expect(sucesos('relaxed', 'cpp')).toMatchObject({ leido: 1, liberadores: [], sincronizaCon: [] });
+    expect(sucesos('release', 'armv8')).toMatchObject({ leido: 1, liberadores: [], sincronizaCon: [] });
+    expect(sucesos('release', 'cpp')).toMatchObject({ leido: 1, liberadores: ['hilo-1/linea-1'] });
+  });
+});
+
+describe('dónde se queda cada hilo', () => {
+  it('un cerrojo giratorio solo da vueltas mientras lee un 1', () => {
+    expect(
+      finales({
+        variables: [{ nombre: 'x', atomica: true, inicial: 2 }],
+        hilos: [[{ tipo: 'girar', variable: 'x', orden: 'acquire' }]],
+        observar: ['x'],
+      }),
+    ).toEqual(['x = 1']);
+  });
+
+  it('basta con que uno espere para siempre, aunque los demás terminen', () => {
+    expect(
+      finales({
+        variables: atomicas('x', 'y'),
+        hilos: [[{ tipo: 'esperar', variable: 'x', valor: 1, orden: 'relaxed' }], [guardar('y', 1, 'relaxed')]],
+      }),
+    ).toEqual(['se quedan esperando']);
+  });
+
+  it('una escritura no lee, no libera nada si va relajada y no se sincroniza', () => {
+    const programa = sb('relaxed', 'relaxed');
+    const inicio = iniciarEjecucion(programa);
+    expect(inicio.iniciales[0]).toEqual({
+      id: 'variable-x/inicial',
+      hilo: 0,
+      linea: 0,
+      clase: 'escritura',
+      variable: 'x',
+      orden: null,
+      leido: null,
+      escrito: 0,
+      fuente: null,
+      reloj: [0, 0],
+      liberador: null,
+      liberadores: [],
+      sincronizaCon: [],
+    });
+    expect(darPaso(programa, 'cpp', inicio, paso(1, 'variable-x/inicial'))?.evento).toEqual({
+      id: 'hilo-1/linea-1',
+      hilo: 1,
+      linea: 1,
+      clase: 'escritura',
+      variable: 'x',
+      orden: 'relaxed',
+      leido: null,
+      escrito: 1,
+      fuente: null,
+      reloj: [1, 0],
+      liberador: null,
+      liberadores: [],
+      sincronizaCon: [],
+    });
   });
 });
 

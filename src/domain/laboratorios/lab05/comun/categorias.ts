@@ -1012,7 +1012,7 @@ class Juez {
       if (conClase && [[una, otra] as const, [otra, una] as const].some(([a, b]) => esElCasoDudoso(a, b)))
         throw this.limite(
           expresion,
-          'Con un xvalue a un lado y un lvalue con más `const` al otro no hay una sola respuesta. Por el texto de la norma sale un lvalue. GCC y Clang dan un prvalue, y al ejecutarlo GCC mueve y Clang copia.',
+          'Con un xvalue a un lado y un lvalue con más `const` al otro no hay una sola respuesta. La norma da un lvalue desde que se corrigió en 2024. GCC 15 y Clang 21 siguen dando un prvalue, como en C++14, y al ejecutarlo GCC mueve y Clang copia.',
         );
       const aLaOtra = this.haciaLaOtraRama(una, otra, conClase);
       const aLaUna = this.haciaLaOtraRama(otra, una, conClase);
@@ -1990,9 +1990,9 @@ class Juez {
 }
 
 /**
- * `c ? std::move(a) : b`, con `b` constante. Una `const T&` se liga directamente a un xvalue, así que por
- * [expr.cond] ¶4.1 el xvalue pasa a ser un lvalue. Los compiladores siguen la redacción antigua, que pedía
- * ligarla a un lvalue.
+ * `c ? std::move(a) : b`, con `b` constante. En C++26 el xvalue pasa a ser un lvalue ([expr.cond] ¶4.3 con la
+ * incidencia CWG 2865, resuelta en 2024). Con el texto de C++17 a C++23 cada rama se podía convertir en la
+ * otra, y no compilaba. Los compiladores siguen con el de C++14, que pedía ligar la referencia a un lvalue.
  */
 const esElCasoDudoso = (uno: Operando, otro: Operando): boolean =>
   uno.categoria === 'xvalue' &&

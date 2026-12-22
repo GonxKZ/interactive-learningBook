@@ -3,8 +3,7 @@
 #include <stdlib.h>
 #include <sys/mman.h>
 
-#define ENORME (2UL * 1024 * 1024)
-#define GIB (512 * ENORME)
+#define GIB (1UL << 30)
 
 static long tablas(void) {
     FILE *archivo = fopen("/proc/self/status", "r");
@@ -19,11 +18,11 @@ static long tablas(void) {
 
 // region: gib
 static void escribir_un_gib(const char *nombre, int consejo) {
-    char *p = mmap(NULL, GIB + ENORME, PROT_READ | PROT_WRITE,
+    char *p = mmap(NULL, 2 * GIB, PROT_READ | PROT_WRITE,
                    MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (p == MAP_FAILED) exit(1);
     uintptr_t direccion = (uintptr_t)p;
-    p += ((direccion + ENORME - 1) & ~(ENORME - 1)) - direccion;
+    p += ((direccion + GIB - 1) & ~(GIB - 1)) - direccion;     // un múltiplo de 1 GiB
     madvise(p, GIB, consejo);
     long antes = tablas();
     for (size_t i = 0; i < GIB; i += 4096) p[i] = 1;

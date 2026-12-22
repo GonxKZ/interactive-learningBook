@@ -1,0 +1,21 @@
+{
+  "id": "rtos-por-dentro/fragmentacion",
+  "titulo": "Hay memoria de sobra, y no sirve",
+  "archivos": [
+    "trozos.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Dieciséis bloques de 64 bytes",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 trozos.c -o trozos && ./trozos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "e pide 8: no hay sitio"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,39 @@
+{
+  "id": "renombrado-de-registros/comparar",
+  "huella": "ac46322f2f153f49b2957f5e5145901cb785f01cc150682346313b110444906b",
+  "huellas": {
+    "manifiesto": "bcc15c6bc8c722a4488909de4ae5d01b2b2c7c151b3b75cf9f2f95888a543e06",
+    "archivos": [
+      {
+        "nombre": "mayor.c",
+        "huella": "794fb45df866d622ed6c3a2024ffeeb661bb10f4dde50ad9d8f0c9945b64d0a7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:19:22.202Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -O2 -masm=intel -fcf-protection=none -c mayor.c -o mayor.o && objdump -d -M intel --no-show-raw-insn --no-addresses mayor.o | tail -n +7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "<mayor>:\n\txor    eax,eax\n\tcmp    rdi,rsi\n\tsetg   al\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -O2 -c mayor.c -o mayor.o && objdump -d -M intel --no-show-raw-insn --no-addresses mayor.o | tail -n +7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "<mayor>:\n\txor    eax,eax\n\tcmp    rdi,rsi\n\tsetg   al\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

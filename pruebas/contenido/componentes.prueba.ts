@@ -22,11 +22,14 @@ function claseDe(tipo: string): string {
   return /\bstring \| number\b/u.test(tipo) ? 'texto-o-numero' : 'texto';
 }
 
-/** Los atributos que declara un componente. `evidencia` solo la pasan las pruebas. */
+/** Lo que un capítulo no escribe: `evidencia` la pasan las pruebas y `modo`, la página propia de una lámina. */
+const AJENOS_AL_CAPITULO: ReadonlySet<string> = new Set(['evidencia', 'modo']);
+
+/** Los atributos de un componente que un capítulo puede escribir. */
 function declarados(fuente: string): readonly string[] {
   const [, cuerpo = ''] = /^interface Props \{\n(.*?)^\}/msu.exec(fuente) ?? [];
   return [...cuerpo.matchAll(/^ {2}(\w+)(\??): (.+);$/gmu)]
-    .filter(([, nombre]) => nombre !== 'evidencia')
+    .filter(([, nombre = '']) => !AJENOS_AL_CAPITULO.has(nombre))
     .map(([, nombre = '', opcional = '', tipo = '']) => `${nombre}${opcional}: ${claseDe(tipo)}`)
     .sort();
 }

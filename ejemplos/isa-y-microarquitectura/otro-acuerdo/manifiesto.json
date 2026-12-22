@@ -1,0 +1,26 @@
+{
+  "id": "isa-y-microarquitectura/otro-acuerdo",
+  "titulo": "La misma ISA y dos acuerdos distintos sobre los registros",
+  "archivos": ["resta.c", "principal.c"],
+  "pasos": [
+    {
+      "id": "mismo",
+      "titulo": "Los dos archivos con el mismo acuerdo",
+      "orden": "gcc -std=c23 -Wall -Wextra -O1 resta.c principal.c -o resta && ./resta",
+      "espera": { "clase": "exito", "salida": { "contiene": "10 - 3 = 7" } }
+    },
+    {
+      "id": "distinto",
+      "titulo": "resta.c, con el acuerdo de Windows",
+      "orden": "gcc -std=c23 -Wall -Wextra -O1 -mabi=ms -c resta.c && gcc -std=c23 -Wall -Wextra -O1 resta.o principal.c -o resta && for i in 1 2 3; do ./resta; done",
+      "espera": { "clase": "exito", "salida": { "contiene": "10 - 3 =" } }
+    },
+    {
+      "id": "registros",
+      "titulo": "Dónde deja los argumentos uno y dónde los busca el otro",
+      "orden": "objdump -d --no-show-raw-insn --disassemble=main resta | grep -E 'mov +[$]0x(a|3),' ; objdump -d --no-show-raw-insn --disassemble=resta resta | grep -A 4 '<resta>:'",
+      "espera": { "clase": "exito", "salida": { "contiene": "ecx" } }
+    }
+  ],
+  "determinista": false
+}

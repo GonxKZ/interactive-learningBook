@@ -1,6 +1,6 @@
 /**
  * Ejecuta un kernel como lo hace una GPU: los bloques se reparten entre los SM, los hilos de un bloque
- * van en warps de 32 carriles y cada warp emite una sola instrucción para los carriles que están en
+ * van en warps de 32 carriles y cada warp lanza una sola instrucción para los carriles que están en
  * ella.
  *
  * Los carriles de un warp que van juntos forman un grupo. Un salto que no todos toman parte el grupo en
@@ -50,14 +50,14 @@ export interface Warp {
   readonly hilos: number;
   /** Los que ya han acabado el kernel. */
   readonly acabados: number;
-  /** El último es el que emite ahora. */
+  /** El último es el que lanza ahora. */
   readonly grupos: readonly Grupo[];
   readonly citas: readonly Cita[];
   /** Variables de cada carril; `null` hasta que se declaran. */
   readonly variables: readonly (readonly (number | null)[])[];
-  /** Ciclo de su SM en el que puede volver a emitir. */
+  /** Ciclo de su SM en el que puede volver a lanzar. */
   readonly listoEn: number;
-  readonly emitidas: number;
+  readonly lanzadas: number;
   readonly ocupadas: number;
 }
 
@@ -67,17 +67,17 @@ export interface Bloque {
   readonly compartida: readonly (readonly number[])[];
 }
 
-/** Un SM y su reloj. Los ciclos en los que no emite nada son los que pasa esperando a la memoria. */
+/** Un SM y su reloj. Los ciclos en los que no lanza nada son los que pasa esperando a la memoria. */
 export interface Sm {
   readonly ciclo: number;
   readonly vacios: number;
-  /** El último warp que emitió. */
+  /** El último warp que lanzó. */
   readonly ultimo: number | null;
 }
 
-/** Lo que se ha emitido de una instrucción entre todos los warps. */
+/** Lo que se ha lanzado de una instrucción entre todos los warps. */
 export interface Cuenta {
-  readonly emitidas: number;
+  readonly lanzadas: number;
   readonly ocupadas: number;
 }
 
@@ -119,7 +119,7 @@ export const BLOQUES_POR_SM = 2;
 
 export type Ocurrido =
   | {
-      readonly tipo: 'emitida';
+      readonly tipo: 'lanzada';
       readonly warp: number;
       readonly sm: number;
       readonly instruccion: number;
@@ -172,7 +172,7 @@ export function preparar(preparacion: Preparacion): Ejecucion {
         citas: [],
         variables: Array.from({ length: CARRILES }, () => kernel.variables.map(() => null)),
         listoEn: 0,
-        emitidas: 0,
+        lanzadas: 0,
         ocupadas: 0,
       };
     });
@@ -189,7 +189,7 @@ export function preparar(preparacion: Preparacion): Ejecucion {
     sms: Array.from({ length: sms }, () => ({ ciclo: 0, vacios: 0, ultimo: null })),
     global,
     parametros,
-    cuentas: programa.map(() => ({ emitidas: 0, ocupadas: 0 })),
+    cuentas: programa.map(() => ({ lanzadas: 0, ocupadas: 0 })),
     cambios: 0,
     parada: null,
   };
@@ -212,7 +212,7 @@ const puedeSeguir = (ejecucion: Ejecucion, grupo: Grupo): boolean =>
   !grupo.enBarrera && !giraEnVano(ejecucion, grupo);
 
 /**
- * El grupo que emite. Con la pila, siempre el último que se separó. Con planificación por hilo, si ese
+ * El grupo que lanza. Con la pila, siempre el último que se separó. Con planificación por hilo, si ese
  * espera en una barrera o da vueltas en vano, el siguiente que pueda avanzar.
  */
 export function grupoQueToca(ejecucion: Ejecucion, warp: Warp): number | null {
@@ -227,7 +227,7 @@ export function grupoQueToca(ejecucion: Ejecucion, warp: Warp): number | null {
 
 const smDe = (ejecucion: Ejecucion, warp: Warp): number | null => ejecucion.bloques[warp.bloque]?.sm ?? null;
 
-/** Los warps de un SM que tienen algo que emitir, aunque todavía esperen a la memoria. */
+/** Los warps de un SM que tienen algo que lanzar, aunque todavía esperen a la memoria. */
 const conTrabajo = (ejecucion: Ejecucion, sm: number): readonly number[] =>
   ejecucion.warps.flatMap((warp, numero) =>
     smDe(ejecucion, warp) === sm && grupoQueToca(ejecucion, warp) !== null ? [numero] : [],
@@ -244,8 +244,8 @@ export const haAcabado = ({ warps, parada }: Ejecucion): boolean =>
   parada !== null || warps.every((warp) => vivos(warp) === NINGUNO);
 
 /**
- * El warp que emite después: en el SM que va más atrasado, el primero que esté listo, por turno a partir
- * del último que emitió.
+ * El warp que lanza después: en el SM que va más atrasado, el primero que esté listo, por turno a partir
+ * del último que lanzó.
  */
 export function warpQueToca(ejecucion: Ejecucion): number | null {
   if (haAcabado(ejecucion)) return null;
@@ -505,7 +505,7 @@ function separar(
     : { warp: { ...warp, citas: conCambio(warp.citas, libre, nueva) }, cita: libre };
 }
 
-/** Lleva el grupo, o los dos en que se parte, a la instrucción que les toca después de emitir. */
+/** Lleva el grupo, o los dos en que se parte, a la instrucción que les toca después de lanzar. */
 function repartir(
   { programa, planificacion }: Ejecucion,
   warp: Warp,
@@ -589,8 +589,8 @@ const encadenar = (avance: Avance, ...pasos: ((ejecucion: Ejecucion) => Avance)[
     return { ejecucion, ocurrido: [...hasta.ocurrido, ...ocurrido] };
   }, avance);
 
-/** Un warp emite una instrucción. `null` si ahora no puede. */
-export function emitir(ejecucion: Ejecucion, numero: number): Avance | null {
+/** Un warp lanza una instrucción. `null` si ahora no puede. */
+export function lanzar(ejecucion: Ejecucion, numero: number): Avance | null {
   const warp = ejecucion.warps[numero];
   if (warp === undefined || haAcabado(ejecucion)) return null;
   const cual = grupoQueToca(ejecucion, warp);
@@ -617,7 +617,7 @@ export function emitir(ejecucion: Ejecucion, numero: number): Avance | null {
   const carriles = contar(grupo.mascara);
   const ocurrido: Ocurrido[] = [
     {
-      tipo: 'emitida',
+      tipo: 'lanzada',
       warp: numero,
       sm,
       instruccion: grupo.instruccion,
@@ -631,7 +631,7 @@ export function emitir(ejecucion: Ejecucion, numero: number): Avance | null {
     variables: hecho.variables,
     grupos: warp.grupos.filter((_, otro) => otro !== cual),
     listoEn: espera ?? cuando + 1,
-    emitidas: warp.emitidas + 1,
+    lanzadas: warp.lanzadas + 1,
     ocupadas: warp.ocupadas + carriles,
   };
   const despues: Ejecucion = {
@@ -653,7 +653,7 @@ export function emitir(ejecucion: Ejecucion, numero: number): Avance | null {
     }),
     cuentas: ejecucion.cuentas.map((cuenta, cualquiera) =>
       cualquiera === grupo.instruccion
-        ? { emitidas: cuenta.emitidas + 1, ocupadas: cuenta.ocupadas + carriles }
+        ? { lanzadas: cuenta.lanzadas + 1, ocupadas: cuenta.ocupadas + carriles }
         : cuenta,
     ),
   };
@@ -668,8 +668,8 @@ export function emitir(ejecucion: Ejecucion, numero: number): Avance | null {
 /** El ciclo por el que va el SM más adelantado. */
 export const cicloDe = ({ sms }: Ejecucion): number => Math.max(...sms.map(({ ciclo }) => ciclo));
 
-export const emitidasDe = ({ warps }: Ejecucion): number =>
-  warps.reduce((suma, { emitidas }) => suma + emitidas, 0);
+export const lanzadasDe = ({ warps }: Ejecucion): number =>
+  warps.reduce((suma, { lanzadas }) => suma + lanzadas, 0);
 
 export const ocupadasDe = ({ warps }: Ejecucion): number =>
   warps.reduce((suma, { ocupadas }) => suma + ocupadas, 0);

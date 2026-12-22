@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { analizar } from './lenguaje/analizar.ts';
-import { cicloDe, emitidasDe, emitir, haAcabado, ocupadasDe, preparar, warpQueToca } from './maquina.ts';
+import { cicloDe, lanzadasDe, lanzar, haAcabado, ocupadasDe, preparar, warpQueToca } from './maquina.ts';
 import type { Ejecucion, Ocurrido, Preparacion } from './maquina.ts';
 
 const TODOS = 0xffff_ffff;
@@ -28,7 +28,7 @@ function hastaElFinal(inicio: Ejecucion): { final: Ejecucion; ocurrido: readonly
   const ocurrido: Ocurrido[] = [];
   for (let paso = 0; !haAcabado(final); paso += 1) {
     const warp = warpQueToca(final);
-    const avance = warp === null ? null : emitir(final, warp);
+    const avance = warp === null ? null : lanzar(final, warp);
     if (avance === null || paso > 5000) throw new Error('se queda parado sin decir por qué');
     final = avance.ejecucion;
     ocurrido.push(...avance.ocurrido);
@@ -36,10 +36,10 @@ function hastaElFinal(inicio: Ejecucion): { final: Ejecucion; ocurrido: readonly
   return { final, ocurrido };
 }
 
-/** Instrucción y máscara de todo lo emitido, en orden: «2:0000ffff». */
-const emitido = (ocurrido: readonly Ocurrido[]): string[] =>
+/** Instrucción y máscara de todo lo lanzado, en orden: «2:0000ffff». */
+const lanzado = (ocurrido: readonly Ocurrido[]): string[] =>
   ocurrido.flatMap((suceso) =>
-    suceso.tipo === 'emitida'
+    suceso.tipo === 'lanzada'
       ? [`${suceso.instruccion}:${suceso.mascara.toString(16).padStart(8, '0')}`]
       : [],
   );
@@ -50,39 +50,39 @@ const b = ({ final }: { final: Ejecucion }, cuantos = 4): readonly number[] =>
 describe('una condición', () => {
   it('parte el warp, ejecuta primero a los que la cumplen y los junta después', () => {
     const historia = hastaElFinal(lista('if (i < 16) b[i] = 1; else b[i] = 2; b[i] += 5;'));
-    expect(emitido(historia.ocurrido)).toEqual([
+    expect(lanzado(historia.ocurrido)).toEqual([
       '0:ffffffff',
       '1:ffffffff',
       '2:0000ffff',
       '3:ffff0000',
       '4:ffffffff',
     ]);
-    expect(historia.ocurrido.filter(({ tipo }) => tipo !== 'emitida')).toEqual([
+    expect(historia.ocurrido.filter(({ tipo }) => tipo !== 'lanzada')).toEqual([
       { tipo: 'separados', warp: 0, instruccion: 1, si: 0xffff, no: 0xffff_0000, cita: 4 },
       { tipo: 'juntos', warp: 0, instruccion: 4, mascara: TODOS },
       { tipo: 'hilos-acabados', warp: 0, mascara: TODOS },
       { tipo: 'bloque-acabado', bloque: 0, entra: null },
     ]);
     expect((historia.final.global[1] ?? []).slice(14, 18)).toEqual([6, 6, 7, 7]);
-    expect([emitidasDe(historia.final), ocupadasDe(historia.final), cicloDe(historia.final)]).toEqual([
+    expect([lanzadasDe(historia.final), ocupadasDe(historia.final), cicloDe(historia.final)]).toEqual([
       5, 128, 5,
     ]);
     expect(historia.final.cuentas).toEqual(
-      [32, 32, 16, 16, 32].map((ocupadas) => ({ emitidas: 1, ocupadas })),
+      [32, 32, 16, 16, 32].map((ocupadas) => ({ lanzadas: 1, ocupadas })),
     );
   });
 
   it('no parte nada si todos van por el mismo sitio', () => {
     const si = hastaElFinal(lista('if (i >= 0) b[i] = 1; else b[i] = 2;'));
-    expect(emitido(si.ocurrido)).toEqual(['0:ffffffff', '1:ffffffff', '2:ffffffff']);
+    expect(lanzado(si.ocurrido)).toEqual(['0:ffffffff', '1:ffffffff', '2:ffffffff']);
     const no = hastaElFinal(lista('if (i < 0) b[i] = 1; else b[i] = 2;'));
-    expect(emitido(no.ocurrido)).toEqual(['0:ffffffff', '1:ffffffff', '3:ffffffff']);
+    expect(lanzado(no.ocurrido)).toEqual(['0:ffffffff', '1:ffffffff', '3:ffffffff']);
     expect([...si.ocurrido, ...no.ocurrido].some(({ tipo }) => tipo === 'separados')).toBe(false);
   });
 
   it('dentro de otra, junta primero a los de dentro', () => {
     const { ocurrido } = hastaElFinal(lista('if (i < 16) { if (i < 8) b[i] = 1; b[i] += 1; } b[i] += 2;'));
-    expect(emitido(ocurrido).slice(1)).toEqual([
+    expect(lanzado(ocurrido).slice(1)).toEqual([
       '1:ffffffff',
       '2:0000ffff',
       '3:000000ff',
@@ -95,7 +95,7 @@ describe('una condición', () => {
     const { ocurrido, final } = hastaElFinal(
       lista('if (i < 16) { if (i < 8) return; b[i] = 1; } b[i] += 2;'),
     );
-    expect(emitido(ocurrido).slice(1)).toEqual([
+    expect(lanzado(ocurrido).slice(1)).toEqual([
       '1:ffffffff',
       '2:0000ffff',
       '3:000000ff',
@@ -104,14 +104,14 @@ describe('una condición', () => {
     ]);
     expect(final.warps[0]?.acabados).toBe(TODOS);
     const todosFuera = hastaElFinal(lista('if (i < 16) { if (i < 8) return; else return; } b[i] = 2;'));
-    expect(emitido(todosFuera.ocurrido).at(-1)).toBe('5:ffff0000');
+    expect(lanzado(todosFuera.ocurrido).at(-1)).toBe('5:ffff0000');
   });
 });
 
 describe('un bucle', () => {
   it('sigue mientras quede alguien dentro, y todos salen juntos', () => {
     const historia = hastaElFinal(lista('int k = 0; while (k < i % 4) k++; b[i] = k;'));
-    expect(emitido(historia.ocurrido).slice(2)).toEqual([
+    expect(lanzado(historia.ocurrido).slice(2)).toEqual([
       '2:ffffffff',
       '3:eeeeeeee',
       '2:eeeeeeee',
@@ -136,7 +136,7 @@ describe('un bucle', () => {
 
   it('quien sale con `break` espera a la salida', () => {
     const { ocurrido } = hastaElFinal(lista('for (;;) { if (i < 8) break; b[i]++; break; } b[i] += 3;'));
-    expect(emitido(ocurrido).slice(2)).toEqual([
+    expect(lanzado(ocurrido).slice(2)).toEqual([
       '2:ffffffff',
       '3:000000ff',
       '4:ffffff00',
@@ -185,7 +185,7 @@ describe('las instrucciones', () => {
     const { final } = hastaElFinal(lista(cuerpo));
     expect(final.parada).toEqual({ tipo: 'averia', warp: 0, carril, que });
     expect(warpQueToca(final)).toBeNull();
-    expect(emitir(final, 0)).toBeNull();
+    expect(lanzar(final, 0)).toBeNull();
   });
 });
 
@@ -262,7 +262,7 @@ describe('los SM', () => {
   it('reparten los bloques y dejan entrar a otro cuando acaba uno', () => {
     const inicio = lista('b[i] = 1;', { bloques: 5, sms: 2 });
     expect(inicio.bloques.map(({ sm }) => sm)).toEqual([0, 1, 0, 1, null]);
-    expect(emitir(inicio, 4)).toBeNull();
+    expect(lanzar(inicio, 4)).toBeNull();
     const { final, ocurrido } = hastaElFinal(inicio);
     expect(final.bloques.map(({ sm }) => sm)).toEqual([0, 1, 0, 1, 0]);
     const entradas = ocurrido.flatMap((suceso) => (suceso.tipo === 'bloque-acabado' ? [suceso.entra] : []));
@@ -270,14 +270,14 @@ describe('los SM', () => {
     expect(final.sms.map(({ ciclo }) => ciclo)).toEqual([6, 4]);
   });
 
-  it('mientras un warp espera a la memoria, emite otro', () => {
+  it('mientras un warp espera a la memoria, lanza otro', () => {
     const solo = hastaElFinal(lista('i = a[i]; i = a[i];', { latencia: 10 })).final;
     expect([cicloDe(solo), solo.sms[0]?.vacios]).toEqual([13, 10]);
     const cuatro = hastaElFinal(
       lista('i = a[i]; i = a[i];', { latencia: 10, hilosPorBloque: 64, bloques: 2 }),
     );
     expect([cicloDe(cuatro.final), cuatro.final.sms[0]?.vacios]).toEqual([19, 7]);
-    const esperas = cuatro.ocurrido.flatMap((suceso) => (suceso.tipo === 'emitida' ? [suceso.espera] : []));
+    const esperas = cuatro.ocurrido.flatMap((suceso) => (suceso.tipo === 'lanzada' ? [suceso.espera] : []));
     expect(esperas.slice(3, 6)).toEqual([null, 15, 16]);
   });
 

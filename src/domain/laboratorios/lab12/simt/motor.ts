@@ -1,20 +1,21 @@
 /**
  * Motor de la mesa SIMT: un kernel de CUDA, la rejilla que lo ejecuta y la máscara de carriles activos
- * en cada instrucción. Cada paso es una instrucción que emite un warp.
+ * en cada instrucción. Cada paso es una instrucción que lanza un warp.
  */
 import { crearAzar, tirarEntero } from '#dominio/azar/azar.ts';
 import type { Azar } from '#dominio/azar/azar.ts';
 import type { Cifra } from '#dominio/anatomia/anatomia.ts';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { Motor, Narracion, PiezaViva, Transicion } from '#dominio/laboratorios/nucleo/motor.ts';
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { CARRILES } from '../comun/bancos.ts';
-import { decimal, enumerar, mayuscula, nombrarCarriles, plural } from '../comun/texto.ts';
+import { conUnDecimal, enumerar, mayuscula, nombrarCarriles, plural } from '../comun/texto.ts';
 import { analizar } from './lenguaje/analizar.ts';
 import type { ErrorDeKernel, Kernel } from './lenguaje/arbol.ts';
 import {
   cicloDe,
-  emitidasDe,
-  emitir,
+  lanzadasDe,
+  lanzar,
   esperaALaMemoria,
   giraEnVano,
   grupoQueToca,
@@ -56,7 +57,7 @@ export interface EstadoDeSimt {
 }
 
 export type AccionDeSimt =
-  | { readonly tipo: 'emitir'; readonly warp: number }
+  | { readonly tipo: 'lanzar'; readonly warp: number }
   | { readonly tipo: 'terminar' }
   | { readonly tipo: 'repetir' }
   | { readonly tipo: 'ejecutar'; readonly encargo: Encargo };
@@ -69,7 +70,7 @@ interface EnElTexto {
 
 export type SucesoDeSimt =
   | ({
-      readonly tipo: 'emitida';
+      readonly tipo: 'lanzada';
       readonly warp: number;
       readonly sm: number;
       readonly instruccion: number;
@@ -108,7 +109,7 @@ export type SucesoDeSimt =
   | { readonly tipo: 'demasiado-largo' }
   | {
       readonly tipo: 'acabado';
-      readonly emitidas: number;
+      readonly lanzadas: number;
       readonly ocupadas: number;
       readonly ciclos: number;
     }
@@ -117,7 +118,7 @@ export type SucesoDeSimt =
       readonly kernel: string;
       readonly bloques: number;
       readonly hilos: number;
-      /** Instrucciones que había emitido el anterior, y si le quedaba trabajo. */
+      /** Instrucciones que había lanzado el anterior, y si le quedaba trabajo. */
       readonly antes: number;
       readonly aMedias: boolean;
     }
@@ -236,12 +237,12 @@ function contarParada(estado: EstadoDeSimt, parada: Parada): SucesoDeSimt {
 function relatar(estado: EstadoDeSimt, ocurrido: Ocurrido): readonly SucesoDeSimt[] {
   const hilosDe = (warp: number): number => estado.ejecucion.warps[warp]?.hilos ?? NINGUNO;
   switch (ocurrido.tipo) {
-    case 'emitida': {
+    case 'lanzada': {
       const { warp, sm, instruccion, mascara, vacios, espera } = ocurrido;
       const texto = textoDe(estado, instruccion) ?? { linea: 0, codigo: '' };
       return [
         {
-          tipo: 'emitida',
+          tipo: 'lanzada',
           warp,
           sm,
           instruccion,
@@ -280,21 +281,21 @@ const alAcabar = ({ ejecucion }: EstadoDeSimt): readonly SucesoDeSimt[] =>
     ? [
         {
           tipo: 'acabado',
-          emitidas: emitidasDe(ejecucion),
+          lanzadas: lanzadasDe(ejecucion),
           ocupadas: ocupadasDe(ejecucion),
           ciclos: cicloDe(ejecucion),
         },
       ]
     : [];
 
-const YA_ACABO = 'El kernel ya no tiene nada que emitir. Puedes repetirlo o cambiar algo.';
+const YA_ACABO = 'El kernel ya no tiene nada que lanzar. Puedes repetirlo o cambiar algo.';
 
-function emitirUna(estado: EstadoDeSimt, numero: number): Paso {
+function lanzarUna(estado: EstadoDeSimt, numero: number): Paso {
   const { ejecucion } = estado;
   if (haAcabado(ejecucion)) return { estado, sucesos: [{ tipo: 'rechazado', motivo: YA_ACABO }] };
-  const avance = emitir(ejecucion, numero);
+  const avance = lanzar(ejecucion, numero);
   if (avance === null)
-    return { estado, sucesos: [{ tipo: 'rechazado', motivo: porQueNoEmite(estado, numero) }] };
+    return { estado, sucesos: [{ tipo: 'rechazado', motivo: porQueNoLanza(estado, numero) }] };
   const despues = { ...estado, ejecucion: avance.ejecucion };
   return {
     estado: despues,
@@ -302,7 +303,7 @@ function emitirUna(estado: EstadoDeSimt, numero: number): Paso {
   };
 }
 
-function porQueNoEmite({ ejecucion }: EstadoDeSimt, numero: number): string {
+function porQueNoLanza({ ejecucion }: EstadoDeSimt, numero: number): string {
   const warp = ejecucion.warps[numero];
   if (warp === undefined) return `Aquí no hay ningún warp ${numero}.`;
   if (ejecucion.bloques[warp.bloque]?.sm === null) {
@@ -318,7 +319,7 @@ function terminar(estado: EstadoDeSimt): Paso {
   let { ejecucion } = estado;
   let instrucciones = 0;
   for (let warp = warpQueToca(ejecucion); warp !== null && instrucciones < TIRON; instrucciones += 1) {
-    const avance = emitir(ejecucion, warp);
+    const avance = lanzar(ejecucion, warp);
     if (avance === null) break;
     ejecucion = avance.ejecucion;
     warp = warpQueToca(ejecucion);
@@ -341,7 +342,7 @@ function ejecutar(estado: EstadoDeSimt, encargo: Encargo, azar: Azar): Paso {
   const motivo = rechazo(encargo);
   if (motivo !== null) return { estado, sucesos: [{ tipo: 'rechazado', motivo }] };
   const { kernel } = analisis;
-  const antes = emitidasDe(estado.ejecucion);
+  const antes = lanzadasDe(estado.ejecucion);
   return {
     estado: empezar(encargo, kernel, azar, estado.ciclosAnteriores + cicloDe(estado.ejecucion)),
     sucesos: [
@@ -359,8 +360,8 @@ function ejecutar(estado: EstadoDeSimt, encargo: Encargo, azar: Azar): Paso {
 
 function reducir(estado: EstadoDeSimt, accion: AccionDeSimt): Paso {
   switch (accion.tipo) {
-    case 'emitir':
-      return emitirUna(estado, accion.warp);
+    case 'lanzar':
+      return lanzarUna(estado, accion.warp);
     case 'terminar':
       return terminar(estado);
     case 'repetir':
@@ -380,21 +381,23 @@ function paraQuienes(mascara: number, hilos: number): string {
 
 const son = (mascara: number, uno: string, varios: string): string => (contar(mascara) === 1 ? uno : varios);
 
-function contarEmitida(suceso: Extract<SucesoDeSimt, { tipo: 'emitida' }>): Narracion {
+function contarLanzada(suceso: Extract<SucesoDeSimt, { tipo: 'lanzada' }>): Narracion {
   const { warp, sm, instruccion, mascara, hilos, vacios, espera, linea, codigo } = suceso;
   const antes =
-    vacios === 0 ? '' : `El SM ${sm} pasa ${plural(vacios, 'ciclo', 'ciclos')} sin nadie que pueda emitir. `;
+    vacios === 0
+      ? ''
+      : `El SM ${sm} pasa ${plural(vacios, 'ciclo', 'ciclos')} sin nadie que pueda lanzar nada. `;
   const despues = espera === 0 ? '' : ` El dato tarda ${plural(espera, 'ciclo', 'ciclos')} en llegar.`;
   return {
-    texto: `${antes}El warp ${warp} emite la línea ${linea}, \`${codigo}\`, para ${paraQuienes(mascara, hilos)}.${despues}`,
+    texto: `${antes}El warp ${warp} lanza la línea ${linea}, \`${codigo}\`, para ${paraQuienes(mascara, hilos)}.${despues}`,
     piezas: ['contadores', `sm-${sm}`, `warp-${warp}`, `kernel/instruccion-${instruccion}`],
   };
 }
 
 function narrar(suceso: SucesoDeSimt): Narracion {
   switch (suceso.tipo) {
-    case 'emitida':
-      return contarEmitida(suceso);
+    case 'lanzada':
+      return contarLanzada(suceso);
     case 'separados': {
       const si = nombrarCarriles(carrilesDe(suceso.si));
       const no = nombrarCarriles(carrilesDe(suceso.no));
@@ -449,18 +452,17 @@ function narrar(suceso: SucesoDeSimt): Narracion {
         texto: `El kernel se para: el hilo ${suceso.hilo} del bloque ${suceso.bloque} ${suceso.que}.`,
       };
     case 'de-un-tiron':
-      return { texto: `Se emiten seguidas ${plural(suceso.instrucciones, 'instrucción', 'instrucciones')}.` };
+      return { texto: `Se lanzan seguidas ${plural(suceso.instrucciones, 'instrucción', 'instrucciones')}.` };
     case 'demasiado-largo':
       return {
         texto: `Al kernel le queda trabajo después de ${TIRON} instrucciones. Puedes seguir desde aquí.`,
       };
     case 'acabado': {
-      const ranuras = suceso.emitidas * CARRILES;
       return {
         texto:
-          ranuras === 0
+          suceso.lanzadas === 0
             ? 'El kernel no tiene ninguna instrucción.'
-            : `El kernel acaba en ${plural(suceso.ciclos, 'ciclo', 'ciclos')}, con ${plural(suceso.emitidas, 'instrucción emitida', 'instrucciones emitidas')} y ${suceso.ocupadas} de ${ranuras} ranuras ocupadas.`,
+            : `El kernel acaba en ${plural(suceso.ciclos, 'ciclo', 'ciclos')}, con ${plural(suceso.lanzadas, 'instrucción lanzada', 'instrucciones lanzadas')} y ${enRanuras(suceso.ocupadas, suceso.lanzadas)} ranuras ocupadas.`,
       };
     }
     case 'preparado':
@@ -478,13 +480,13 @@ function narrar(suceso: SucesoDeSimt): Narracion {
 function describir(accion: AccionDeSimt, estado: EstadoDeSimt): string {
   const { ejecucion } = estado;
   switch (accion.tipo) {
-    case 'emitir': {
+    case 'lanzar': {
       const warp = ejecucion.warps[accion.warp];
       const grupo = warp?.grupos[grupoQueToca(ejecucion, warp) ?? -1];
       const texto = grupo === undefined ? null : textoDe(estado, grupo.instruccion);
       return texto === null
-        ? `El warp ${accion.warp} no tiene nada que emitir`
-        : `El warp ${accion.warp} emite la línea ${texto.linea}, \`${texto.codigo}\``;
+        ? `El warp ${accion.warp} no tiene nada que lanzar`
+        : `El warp ${accion.warp} lanza la línea ${texto.linea}, \`${texto.codigo}\``;
     }
     case 'terminar':
       return 'El kernel sigue hasta el final';
@@ -502,26 +504,27 @@ function describir(accion: AccionDeSimt, estado: EstadoDeSimt): string {
 
 const cifra = (nombre: string, valor: string): Cifra => ({ nombre, valor, categoria: 'implementacion' });
 
-const enRanuras = (ocupadas: number, emitidas: number): string => `${ocupadas} de ${emitidas * CARRILES}`;
+const enRanuras = (ocupadas: number, lanzadas: number): string =>
+  `${numeroEscrito(ocupadas)} de ${numeroEscrito(lanzadas * CARRILES)}`;
 
 const warpsDeBloque = ({ ejecucion }: EstadoDeSimt, bloque: number): readonly number[] =>
   ejecucion.warps.flatMap((warp, numero) => (warp.bloque === bloque ? [numero] : []));
 
 function examinarContadores({ ejecucion }: EstadoDeSimt): PiezaViva {
-  const [emitidas, ocupadas] = [emitidasDe(ejecucion), ocupadasDe(ejecucion)];
+  const [lanzadas, ocupadas] = [lanzadasDe(ejecucion), ocupadasDe(ejecucion)];
   return {
     id: 'contadores',
     padre: null,
     nombre: 'Contadores',
-    valor: plural(emitidas, 'instrucción emitida', 'instrucciones emitidas'),
+    valor: plural(lanzadas, 'instrucción lanzada', 'instrucciones lanzadas'),
     explicacion:
-      'Cada instrucción que emite un warp ocupa 32 ranuras, una por carril, trabaje o no. Las perdidas son de carriles que iban por otro camino, habían acabado o no tenían hilo.',
+      'Cada instrucción que lanza un warp ocupa 32 ranuras, una por carril, trabaje o no. Las perdidas son de carriles que iban por otro camino, habían acabado o no tenían hilo.',
     cifras: [
-      cifra('Ranuras ocupadas', enRanuras(ocupadas, emitidas)),
-      cifra('Ranuras perdidas', String(emitidas * CARRILES - ocupadas)),
-      ...(emitidas === 0
+      cifra('Ranuras ocupadas', enRanuras(ocupadas, lanzadas)),
+      cifra('Ranuras perdidas', numeroEscrito(lanzadas * CARRILES - ocupadas)),
+      ...(lanzadas === 0
         ? []
-        : [cifra('Aprovechado', `${decimal((100 * ocupadas) / (emitidas * CARRILES), 1)} %`)]),
+        : [cifra('Aprovechado', `${conUnDecimal((100 * ocupadas) / (lanzadas * CARRILES))} %`)]),
     ],
     partes: [],
     relaciones: [],
@@ -542,9 +545,9 @@ function examinarInstruccion(estado: EstadoDeSimt, numero: number): PiezaViva | 
     id: `kernel/instruccion-${numero}`,
     padre: 'kernel',
     nombre: `Línea ${texto.linea}: \`${texto.codigo}\``,
-    valor: cuenta.emitidas === 0 ? 'Sin emitir' : `Emitida ${plural(cuenta.emitidas, 'vez', 'veces')}`,
-    explicacion: `${operacion.tipo === 'salto' ? 'Es una condición: aquí se pueden separar los carriles de un warp.' : 'La ejecutan a la vez los carriles activos del warp que la emite.'}${lee}`,
-    cifras: [cifra('Ranuras ocupadas', enRanuras(cuenta.ocupadas, cuenta.emitidas))],
+    valor: cuenta.lanzadas === 0 ? 'Sin lanzar' : `Lanzada ${plural(cuenta.lanzadas, 'vez', 'veces')}`,
+    explicacion: `${operacion.tipo === 'salto' ? 'Es una condición: aquí se pueden separar los carriles de un warp.' : 'La ejecutan a la vez los carriles activos del warp que la lanza.'}${lee}`,
+    cifras: [cifra('Ranuras ocupadas', enRanuras(cuenta.ocupadas, cuenta.lanzadas))],
     partes: [],
     relaciones:
       cita === null || cita >= estado.ejecucion.programa.length
@@ -570,8 +573,8 @@ function examinarSm(estado: EstadoDeSimt, numero: number): PiezaViva | null {
     ingles: 'streaming multiprocessor',
     valor: `Ciclo ${sm.ciclo}`,
     explicacion:
-      'En cada ciclo elige un warp que esté listo y emite una instrucción suya. Si todos esperan a la memoria, el ciclo se pierde.',
-    cifras: [cifra('Ciclos sin emitir', String(sm.vacios))],
+      'En cada ciclo elige un warp que esté listo y lanza una instrucción suya. Si todos esperan a la memoria, el ciclo se pierde.',
+    cifras: [cifra('Ciclos sin lanzar nada', numeroEscrito(sm.vacios))],
     partes: [],
     relaciones: bloques.map((bloque) => ({
       tipo: 'posee' as const,
@@ -613,7 +616,7 @@ function examinarCompartida(estado: EstadoDeSimt, bloque: number, cual: number):
     id: `bloque-${bloque}/compartida-${cual}`,
     padre: `bloque-${bloque}`,
     nombre: `El vector \`${vector.nombre}\` del bloque ${bloque}`,
-    valor: valores.join(' '),
+    valor: valores.map(numeroEscrito).join(', '),
     explicacion: `Un vector de ${vector.elementos} \`int\` que ven todos los hilos del bloque ${bloque} y nadie más.`,
     partes: [],
     relaciones: [],
@@ -657,14 +660,14 @@ function examinarWarp(estado: EstadoDeSimt, numero: number): PiezaViva | null {
     padre: `bloque-${warp.bloque}`,
     nombre: `Warp ${numero}`,
     valor,
-    explicacion: `Emite una sola instrucción cada vez, y la ejecutan los carriles que están en ella. ${
+    explicacion: `Lanza una sola instrucción cada vez, y la ejecutan los carriles que están en ella. ${
       warp.grupos.length > 1
         ? `Ahora va partido en ${warp.grupos.length} grupos, ${ejecucion.planificacion === 'pila' ? 'y uno no empieza hasta que acaba el otro' : 'y puede cambiar de uno a otro'}.`
         : 'Los demás, si los hay, esperan con la máscara a cero.'
     }`,
     cifras: [
-      cifra('Instrucciones emitidas', String(warp.emitidas)),
-      cifra('Ranuras ocupadas', enRanuras(warp.ocupadas, warp.emitidas)),
+      cifra('Instrucciones lanzadas', numeroEscrito(warp.lanzadas)),
+      cifra('Ranuras ocupadas', enRanuras(warp.ocupadas, warp.lanzadas)),
       ...(espera > 0 && !acabo(warp)
         ? [cifra('Espera a la memoria', plural(espera, 'ciclo', 'ciclos'))]
         : []),
@@ -673,6 +676,9 @@ function examinarWarp(estado: EstadoDeSimt, numero: number): PiezaViva | null {
     relaciones: [],
   };
 }
+
+const valorDe = (variable: number | null | undefined): string =>
+  typeof variable === 'number' ? numeroEscrito(variable) : 'sin valor';
 
 function examinarCarril(estado: EstadoDeSimt, numero: number, carril: number): PiezaViva | null {
   const warp = estado.ejecucion.warps[numero];
@@ -685,11 +691,11 @@ function examinarCarril(estado: EstadoDeSimt, numero: number, carril: number): P
     nombre: `Carril ${carril} del warp ${numero}`,
     valor: situacionDe(estado, warp, carril),
     explicacion: hay
-      ? `Lleva el hilo ${(numero - primero) * CARRILES + carril} del bloque ${warp.bloque}. Tiene sus propias variables, pero no puede emitir por su cuenta.`
+      ? `Lleva el hilo ${(numero - primero) * CARRILES + carril} del bloque ${warp.bloque}. Tiene sus propias variables, pero no puede lanzar nada por su cuenta.`
       : 'El bloque no tiene hilos bastantes para llenar este warp. El carril existe y no hace nada.',
     cifras: hay
       ? estado.kernel.variables.map((nombre, sitio) =>
-          cifra(`\`${nombre}\``, String(warp.variables[carril]?.[sitio] ?? 'sin valor')),
+          cifra(`\`${nombre}\``, valorDe(warp.variables[carril]?.[sitio])),
         )
       : [],
     partes: [],
@@ -722,7 +728,7 @@ function examinarElemento(estado: EstadoDeSimt, cual: number, posicion: number):
     id: `global-${cual}/elemento-${posicion}`,
     padre: `global-${cual}`,
     nombre: `\`${vector.nombre}[${posicion}]\``,
-    valor: String(valor),
+    valor: numeroEscrito(valor),
     explicacion: 'Un `int` de la memoria global.',
     partes: [],
     relaciones: [],
@@ -811,12 +817,12 @@ export const motorDeSimt: MotorDeSimt = {
   reducir,
   siguiente: ({ ejecucion }) => {
     const warp = warpQueToca(ejecucion);
-    return warp === null ? null : { tipo: 'emitir', warp };
+    return warp === null ? null : { tipo: 'lanzar', warp };
   },
   describir,
   reloj: {
     momento: ({ ciclosAnteriores, ejecucion }) => ciclosAnteriores + cicloDe(ejecucion),
-    describir: (ciclo) => `ciclo ${ciclo}`,
+    describir: (ciclo) => `ciclo ${numeroEscrito(ciclo)}`,
   },
   narrar,
   piezas: ({ ejecucion }) => [
@@ -849,12 +855,12 @@ export const motorDeSimt: MotorDeSimt = {
         ),
     },
     {
-      nombre: 'un SM emite como mucho una instrucción por ciclo',
+      nombre: 'un SM lanza como mucho una instrucción por ciclo',
       seCumple: ({ ejecucion }) =>
         ejecucion.sms.every(({ ciclo, vacios }, sm) => {
           const suyas = ejecucion.warps
             .filter(({ bloque }) => ejecucion.bloques[bloque]?.sm === sm)
-            .reduce((suma, { emitidas }) => suma + emitidas, 0);
+            .reduce((suma, { lanzadas }) => suma + lanzadas, 0);
           return suyas + vacios === ciclo;
         }),
     },

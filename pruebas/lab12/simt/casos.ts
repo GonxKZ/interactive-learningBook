@@ -1,15 +1,15 @@
 /**
  * Los kernels que se comparan con la GPU: los de la mesa y cientos escritos al azar, con `if`, bucles,
- * `break`, `continue` y `return` metidos unos en otros.
+ * `break`, `continue`, `return` y atómicos metidos unos en otros.
  */
 import { createHash } from 'node:crypto';
 import { crearAzar, tirarEntero } from '#dominio/azar/azar.ts';
 import { analizar } from '#dominio/laboratorios/lab12/simt/lenguaje/analizar.ts';
-import type { Kernel } from '#dominio/laboratorios/lab12/simt/lenguaje/arbol.ts';
+import type { Kernel, Sentencia } from '#dominio/laboratorios/lab12/simt/lenguaje/arbol.ts';
 import { KERNELS } from '#dominio/laboratorios/lab12/simt/kernels.ts';
 import {
   cicloDe,
-  emitir,
+  lanzar,
   haAcabado,
   preparar,
   warpQueToca,
@@ -19,6 +19,7 @@ import { carrilesDe } from '#dominio/laboratorios/lab12/simt/mascara.ts';
 import { traducir } from '#dominio/laboratorios/lab12/simt/programa.ts';
 
 export const AL_AZAR = 400;
+export const CON_SALIDAS = 120;
 const SEMILLA = 2026;
 
 export interface Caso {
@@ -28,9 +29,18 @@ export interface Caso {
   readonly global: readonly (readonly number[])[];
 }
 
-/** Un kernel al azar que siempre acaba: sus bucles tienen las vueltas contadas. */
-function kernelAlAzar(nombre: string, tirar: (minimo: number, maximo: number) => number): string {
+/**
+ * Un kernel al azar que siempre acaba: sus bucles tienen las vueltas contadas. Los de «salidas» no llevan
+ * bucles, y la mitad de sus `if` acaban en `return`.
+ */
+function kernelAlAzar(
+  nombre: string,
+  clase: 'de todo' | 'salidas',
+  tirar: (minimo: number, maximo: number) => number,
+): string {
+  const deTodo = clase === 'de todo';
   let bucles = 0;
+  const conAtomicos = deTodo && tirar(0, 3) === 0;
   const elegir = (...opciones: readonly string[]): string => opciones[tirar(0, opciones.length - 1)] ?? '';
   const condicion = (): string =>
     elegir(
@@ -49,11 +59,19 @@ function kernelAlAzar(nombre: string, tirar: (minimo: number, maximo: number) =>
       `y = (x + i) % 17;`,
       `x = x % 1000 + y % 100;`,
     );
+  // Cada operación va a sus elementos, y así el resultado no depende de en qué orden lleguen los carriles.
+  const atomico = (): string =>
+    elegir(
+      `atomicAdd(&c[x & 7], i + 1);`,
+      `atomicSub(&c[i & 7], ${tirar(1, 9)});`,
+      `atomicMax(&c[8 + (x & 3)], x);`,
+      `atomicMin(&c[12 + (i & 3)], y);`,
+    );
   const bloque = (hondura: number, enBucle: boolean, margen: string): string =>
     Array.from({ length: tirar(1, 3) }, () => sentencia(hondura, enBucle, margen)).join('\n');
   const sentencia = (hondura: number, enBucle: boolean, margen: string): string => {
     const dentro = `${margen}  `;
-    const cual = hondura === 0 ? 0 : tirar(0, 9);
+    const cual = hondura === 0 ? 0 : tirar(0, deTodo ? 9 : 6);
     if (cual >= 7) {
       bucles += 1;
       const k = `k${bucles}`;
@@ -63,7 +81,7 @@ function kernelAlAzar(nombre: string, tirar: (minimo: number, maximo: number) =>
     }
     if (cual >= 3) {
       const principio = `${margen}if (${condicion()}) {\n${bloque(hondura - 1, enBucle, dentro)}\n`;
-      const salida = tirar(0, 5);
+      const salida = tirar(0, deTodo ? 5 : 1);
       const fuga =
         salida === 0
           ? `${dentro}b[i] = x - y;\n${dentro}return;\n`
@@ -73,9 +91,9 @@ function kernelAlAzar(nombre: string, tirar: (minimo: number, maximo: number) =>
       const sino = tirar(0, 1) === 0 ? '' : ` else {\n${bloque(hondura - 1, enBucle, dentro)}\n${margen}}`;
       return `${principio}${fuga}${margen}}${sino}`;
     }
-    return `${margen}${cambio()}`;
+    return `${margen}${conAtomicos && tirar(0, 2) === 0 ? atomico() : cambio()}`;
   };
-  return `__global__ void ${nombre}(int *a, int *b) {
+  return `__global__ void ${nombre}(int *a, int *b, int *c) {
   int i = threadIdx.x;
   int x = a[i];
   int y = i * 5;
@@ -87,7 +105,7 @@ ${bloque(3, false, '  ')}
 const enteros = (cuantos: number, valor: (posicion: number) => number): number[] =>
   Array.from({ length: cuantos }, (_, posicion) => valor(posicion));
 
-export function casos(alAzar: number = AL_AZAR): readonly Caso[] {
+export function casos(alAzar: number = AL_AZAR, conSalidas: number = CON_SALIDAS): readonly Caso[] {
   let azar = crearAzar(SEMILLA);
   const tirar = (minimo: number, maximo: number): number => {
     const tirada = tirarEntero(azar, minimo, maximo);
@@ -98,15 +116,16 @@ export function casos(alAzar: number = AL_AZAR): readonly Caso[] {
   const datos = (): number[] => enteros(32, () => tirar(0, 15));
   const deLaMesa = Object.entries(KERNELS).map(([nombre, fuente]): Caso => {
     if (nombre === 'numerar') return { nombre, fuente, global: [nada] };
-    if (nombre === 'aviso') return { nombre, fuente, global: [nada, nada] };
+    if (nombre === 'relevo') return { nombre, fuente, global: [nada, nada] };
     if (nombre === 'cadena') return { nombre, fuente, global: [enteros(32, (i) => (i * 7 + 5) % 32), nada] };
     return { nombre, fuente, global: [datos(), nada] };
   });
-  const escritos = enteros(alAzar, (numero) => numero).map((numero): Caso => {
-    const nombre = `azar${numero}`;
-    return { nombre, fuente: kernelAlAzar(nombre, tirar), global: [datos(), nada] };
-  });
-  return [...deLaMesa, ...escritos];
+  const escribir = (cuantos: number, clase: 'de todo' | 'salidas', apellido: string): Caso[] =>
+    Array.from({ length: cuantos }, (_, numero) => {
+      const nombre = `${apellido}${numero}`;
+      return { nombre, fuente: kernelAlAzar(nombre, clase, tirar), global: [datos(), nada, nada] };
+    });
+  return [...deLaMesa, ...escribir(alAzar, 'de todo', 'azar'), ...escribir(conSalidas, 'salidas', 'salidas')];
 }
 
 export function kernelDe({ nombre, fuente }: Pick<Caso, 'nombre' | 'fuente'>): Kernel {
@@ -173,12 +192,12 @@ export function ejecutarModelo(caso: Caso, planificacion: Planificacion): Recorr
   });
   while (!haAcabado(ejecucion)) {
     const warp = warpQueToca(ejecucion);
-    const avance = warp === null ? null : emitir(ejecucion, warp);
+    const avance = warp === null ? null : lanzar(ejecucion, warp);
     if (avance === null) throw new Error(`${caso.nombre} se queda parado sin decir por qué`);
     ejecucion = avance.ejecucion;
     if (cicloDe(ejecucion) > 100_000) throw new Error(`${caso.nombre} no acaba`);
     for (const suceso of avance.ocurrido) {
-      if (suceso.tipo !== 'emitida' || callados.has(suceso.instruccion)) continue;
+      if (suceso.tipo !== 'lanzada' || callados.has(suceso.instruccion)) continue;
       for (const carril of carrilesDe(suceso.mascara)) {
         trazas[carril]?.push(`${suceso.instruccion}:${suceso.mascara.toString(16).padStart(8, '0')}`);
       }
@@ -195,8 +214,23 @@ export const camino = (trazas: readonly (readonly string[])[]): string =>
   trazas.map((traza) => traza.map((apunte) => apunte.split(':')[0]).join(' ')).join('\n');
 
 /** Cuántas vueltas da quien espera a otro hilo depende del reparto de turnos, que no está documentado. */
-export const comparable = ({ nombre }: Caso): boolean => nombre !== 'aviso';
+export const comparable = ({ nombre }: Caso): boolean => nombre !== 'relevo';
+
+/** Si alguna sentencia de dentro de un bucle es de las que se buscan. */
+function hayEnUnBucle(caso: Caso, seBusca: (sentencia: Sentencia) => boolean): boolean {
+  const mirar = (lista: readonly Sentencia[], dentro: boolean): boolean =>
+    lista.some((sentencia) => {
+      if (dentro && seBusca(sentencia)) return true;
+      if (sentencia.tipo === 'bucle') return mirar(sentencia.cuerpo, true);
+      return sentencia.tipo === 'si' && (mirar(sentencia.entonces, dentro) || mirar(sentencia.sino, dentro));
+    });
+  return mirar(kernelDe(caso).cuerpo, false);
+}
 
 /** Si algún carril puede dejar un bucle, o una vuelta, a medias. Ahí nvcc reúne a los carriles a su manera. */
-export const dejaBuclesAMedias = ({ fuente }: Caso): boolean =>
-  /\b(?:for|while)\b/u.test(fuente) && /\b(?:break|continue|return)\b/u.test(fuente);
+export const dejaBuclesAMedias = (caso: Caso): boolean =>
+  hayEnUnBucle(caso, ({ tipo }) => tipo === 'romper' || tipo === 'continuar' || tipo === 'volver');
+
+/** Con un atómico dentro, el planificador no da por hecho que los carriles se junten al salir del bucle. */
+export const llevaAtomicosEnUnBucle = (caso: Caso): boolean =>
+  hayEnUnBucle(caso, (sentencia) => sentencia.tipo === 'evaluar' && sentencia.expresion.tipo === 'atomica');

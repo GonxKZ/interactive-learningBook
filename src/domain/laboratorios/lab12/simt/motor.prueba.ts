@@ -46,42 +46,42 @@ const ejecutar = (cambios: Partial<Encargo>): AccionDeSimt => ({
 });
 
 describe('lo que se cuenta de cada instrucción', () => {
-  it('dice quién la emite, qué línea es y para cuántos carriles', () => {
+  it('dice quién la lanza, qué línea es y para cuántos carriles', () => {
     expect(avanzar(iniciar(), 1).textos).toEqual([
-      'El warp 0 emite la línea 2, `int i = blockIdx.x * blockDim.x + threadIdx.x`, para sus 32 carriles.',
+      'El warp 0 lanza la línea 2, `int i = blockIdx.x * blockDim.x + threadIdx.x`, para sus 32 carriles.',
     ]);
     expect(avanzar(iniciar(), 3).textos).toEqual([
-      'El warp 0 emite la línea 4, `i % 2 == 0`, para sus 32 carriles.',
+      'El warp 0 lanza la línea 4, `i % 2 == 0`, para sus 32 carriles.',
       'No todos van por el mismo sitio: los carriles pares cumplen la condición y los carriles impares, no. Se juntarán en la línea 13.',
     ]);
     expect(avanzar(iniciar(), 4).textos).toEqual([
-      'El warp 0 emite la línea 5, `x = x * 3`, para 16 de sus 32 carriles.',
+      'El warp 0 lanza la línea 5, `x = x * 3`, para 16 de sus 32 carriles.',
     ]);
     expect(avanzar(iniciar(), 9).textos).toEqual([
-      'El warp 0 emite la línea 11, `x = x ^ 9`, para 16 de sus 32 carriles.',
+      'El warp 0 lanza la línea 11, `x = x * 7`, para 16 de sus 32 carriles.',
       'El warp 0 vuelve a ir entero desde la línea 13.',
     ]);
     expect(avanzar(iniciar(), 10).textos).toEqual([
-      'El warp 0 emite la línea 13, `b[i] = x`, para sus 32 carriles.',
+      'El warp 0 lanza la línea 13, `b[i] = x`, para sus 32 carriles.',
       'Los 32 carriles del warp 0 acaban el kernel.',
       'Acaba el bloque 0.',
-      'El kernel acaba en 10 ciclos, con 10 instrucciones emitidas y 224 de 320 ranuras ocupadas.',
+      'El kernel acaba en 10 ciclos, con 10 instrucciones lanzadas y 224 de 320 ranuras ocupadas.',
     ]);
   });
 
   it('un warp a medio llenar habla de hilos, y la espera a la memoria se dice', () => {
     const estado = iniciar({ hilosPorBloque: 8, latencia: 5 });
     expect(avanzar(estado, 2).textos).toEqual([
-      'El warp 0 emite la línea 3, `int x = a[i]`, para sus 8 hilos. El dato tarda 5 ciclos en llegar.',
+      'El warp 0 lanza la línea 3, `int x = a[i]`, para sus 8 hilos. El dato tarda 5 ciclos en llegar.',
     ]);
     expect(avanzar(estado, 3).textos[0]).toBe(
-      'El SM 0 pasa 5 ciclos sin nadie que pueda emitir. El warp 0 emite la línea 4, `i % 2 == 0`, para sus 8 hilos.',
+      'El SM 0 pasa 5 ciclos sin nadie que pueda lanzar nada. El warp 0 lanza la línea 4, `i % 2 == 0`, para sus 8 hilos.',
     );
     expect(avanzar(iniciar({ hilosPorBloque: 8, latencia: 1 }), 3).textos[0]).toMatch(
       /^El SM 0 pasa 1 ciclo sin nadie/u,
     );
     expect(avanzar(estado, 4).textos[0]).toBe(
-      'El warp 0 emite la línea 5, `x = x * 3`, para 4 de sus 8 hilos.',
+      'El warp 0 lanza la línea 5, `x = x * 3`, para 4 de sus 8 hilos.',
     );
   });
 
@@ -91,7 +91,7 @@ describe('lo que se cuenta de cada instrucción', () => {
       'No todos van por el mismo sitio: el carril 3 cumple la condición y 31 carriles, no. Se juntarán en la línea 6.',
     );
     expect(avanzar(iniciar({ fuente: solo }), 4).textos).toEqual([
-      'El warp 0 emite la línea 4, `return;`, para 1 de sus 32 carriles.',
+      'El warp 0 lanza la línea 4, `return;`, para 1 de sus 32 carriles.',
       'El carril 3 del warp 0 acaba el kernel.',
       '31 carriles del warp 0 siguen juntos desde la línea 6.',
     ]);
@@ -117,11 +117,11 @@ describe('lo que se cuenta de cada instrucción', () => {
       'Los 32 carriles del warp 0 esperan en la barrera.',
       'Han llegado todos los hilos del bloque 0, y la barrera los deja seguir.',
     ]);
-    const aviso = { fuente: KERNELS.aviso, datos: 'ceros' } as const;
-    expect(avanzar(iniciar(aviso), 3).textos[1]).toBe(
+    const seEsperan = { fuente: KERNELS.relevo, datos: 'ceros' } as const;
+    expect(avanzar(iniciar(seEsperan), 3).textos[1]).toBe(
       'El carril 0 del warp 0 deja pasar a los demás antes de dar otra vuelta.',
     );
-    expect(avanzar(iniciar({ ...aviso, planificacion: 'pila' }), 9).textos.at(-1)).toBe(
+    expect(avanzar(iniciar({ ...seEsperan, planificacion: 'pila' }), 9).textos.at(-1)).toBe(
       'El kernel no va a acabar nunca. El warp 0 se queda en las líneas 4 y 8. Mientras un grupo da vueltas, los que podrían sacarlo de ahí no reciben su turno.',
     );
     expect(avanzar(iniciar({ fuente: conCuerpo('for (;;) { }') }), 9).textos.at(-1)).toBe(
@@ -133,9 +133,9 @@ describe('lo que se cuenta de cada instrucción', () => {
       'Acaba el bloque 0. En su sitio entra el bloque 2.',
     ]);
     const fuera = iniciar({ fuente: conCuerpo('a[threadIdx.x + 30] = 1;'), hilosPorBloque: 40, bloques: 3 });
-    const roto = reducir(fuera, { tipo: 'emitir', warp: 3 });
+    const roto = reducir(fuera, { tipo: 'lanzar', warp: 3 });
     expect(roto.textos).toEqual([
-      'El warp 3 emite la línea 2, `a[threadIdx.x + 30] = 1`, para sus 8 hilos.',
+      'El warp 3 lanza la línea 2, `a[threadIdx.x + 30] = 1`, para sus 8 hilos.',
       ...roto.textos.slice(1),
     ]);
     const division = iniciar({
@@ -143,23 +143,23 @@ describe('lo que se cuenta de cada instrucción', () => {
       hilosPorBloque: 40,
       bloques: 3,
     });
-    expect(reducir(division, { tipo: 'emitir', warp: 3 }).textos).toEqual([
+    expect(reducir(division, { tipo: 'lanzar', warp: 3 }).textos).toEqual([
       'El kernel se para: el hilo 35 del bloque 1 divide entre cero.',
     ]);
   });
 });
 
 describe('lo que puede hacer el lector', () => {
-  it('elegir qué warp emite, si puede', () => {
+  it('elegir qué warp lanza, si puede', () => {
     const estado = iniciar({ hilosPorBloque: 40, bloques: 3 });
-    expect(reducir(estado, { tipo: 'emitir', warp: 1 }).textos[0]).toContain('El warp 1 emite la línea 2');
+    expect(reducir(estado, { tipo: 'lanzar', warp: 1 }).textos[0]).toContain('El warp 1 lanza la línea 2');
     const negados: [number, string][] = [
       [4, 'El bloque 2 todavía no tiene sitio en ningún SM.'],
       [6, 'Aquí no hay ningún warp 6.'],
       [-1, 'Aquí no hay ningún warp -1.'],
     ];
     for (const [warp, texto] of negados) {
-      const paso = reducir(estado, { tipo: 'emitir', warp });
+      const paso = reducir(estado, { tipo: 'lanzar', warp });
       expect(paso).toEqual({ estado, textos: [texto] });
       expect(paso.estado).toBe(estado);
     }
@@ -167,11 +167,11 @@ describe('lo que puede hacer el lector', () => {
       iniciar({ fuente: conCuerpo('__syncthreads(); a[0] = 1;'), hilosPorBloque: 64 }),
       1,
     );
-    expect(reducir(enBarrera.estado, { tipo: 'emitir', warp: 0 }).textos).toEqual([
+    expect(reducir(enBarrera.estado, { tipo: 'lanzar', warp: 0 }).textos).toEqual([
       'El warp 0 espera en la barrera a los demás hilos de su bloque.',
     ]);
     const mitad = avanzar(iniciar({ fuente: conCuerpo('a[0] = 1;'), hilosPorBloque: 64 }), 1);
-    expect(reducir(mitad.estado, { tipo: 'emitir', warp: 0 }).textos).toEqual([
+    expect(reducir(mitad.estado, { tipo: 'lanzar', warp: 0 }).textos).toEqual([
       'Los hilos del warp 0 ya han acabado.',
     ]);
   });
@@ -179,14 +179,14 @@ describe('lo que puede hacer el lector', () => {
   it('ir hasta el final de un tirón, y repetir sin que el reloj vuelva atrás', () => {
     const final = reducir(iniciar(), terminar);
     expect(final.textos).toEqual([
-      'Se emiten seguidas 10 instrucciones.',
-      'El kernel acaba en 10 ciclos, con 10 instrucciones emitidas y 224 de 320 ranuras ocupadas.',
+      'Se lanzan seguidas 10 instrucciones.',
+      'El kernel acaba en 10 ciclos, con 10 instrucciones lanzadas y 224 de 320 ranuras ocupadas.',
     ]);
     expect(motorDeSimt.siguiente(final.estado)).toBeNull();
-    for (const accion of [terminar, { tipo: 'emitir', warp: 0 } as const]) {
+    for (const accion of [terminar, { tipo: 'lanzar', warp: 0 } as const]) {
       expect(reducir(final.estado, accion)).toEqual({
         estado: final.estado,
-        textos: ['El kernel ya no tiene nada que emitir. Puedes repetirlo o cambiar algo.'],
+        textos: ['El kernel ya no tiene nada que lanzar. Puedes repetirlo o cambiar algo.'],
       });
     }
     const otra = reducir(final.estado, repetir);
@@ -199,10 +199,10 @@ describe('lo que puede hacer el lector', () => {
   it('un kernel que no acaba se corta, y se puede seguir', () => {
     const paso = reducir(iniciar({ fuente: conCuerpo('for (;;) { a[0]++; }') }), terminar);
     expect(paso.textos).toEqual([
-      'Se emiten seguidas 5000 instrucciones.',
+      'Se lanzan seguidas 5000 instrucciones.',
       'Al kernel le queda trabajo después de 5000 instrucciones. Puedes seguir desde aquí.',
     ]);
-    expect(motorDeSimt.siguiente(paso.estado)).toEqual({ tipo: 'emitir', warp: 0 });
+    expect(motorDeSimt.siguiente(paso.estado)).toEqual({ tipo: 'lanzar', warp: 0 });
     const atascado = reducir(iniciar({ fuente: conCuerpo('for (;;) { }') }), terminar);
     expect(atascado.textos[1]).toContain('El kernel no va a acabar nunca.');
     expect(atascado.textos).toHaveLength(2);
@@ -276,10 +276,10 @@ describe('lo que puede hacer el lector', () => {
   it('describe cada acción antes de hacerla', () => {
     const estado = iniciar();
     const describirla = (accion: AccionDeSimt): string => motorDeSimt.describir(accion, estado);
-    expect(describirla({ tipo: 'emitir', warp: 0 })).toBe(
-      'El warp 0 emite la línea 2, `int i = blockIdx.x * blockDim.x + threadIdx.x`',
+    expect(describirla({ tipo: 'lanzar', warp: 0 })).toBe(
+      'El warp 0 lanza la línea 2, `int i = blockIdx.x * blockDim.x + threadIdx.x`',
     );
-    expect(describirla({ tipo: 'emitir', warp: 3 })).toBe('El warp 3 no tiene nada que emitir');
+    expect(describirla({ tipo: 'lanzar', warp: 3 })).toBe('El warp 3 no tiene nada que lanzar');
     expect(describirla(terminar)).toBe('El kernel sigue hasta el final');
     expect(describirla(repetir)).toBe('El mismo kernel empieza otra vez');
     expect(describirla(ejecutar({ fuente: KERNELS.vueltas, bloques: 2 }))).toBe(
@@ -317,7 +317,7 @@ describe('las piezas', () => {
     ]);
     const medio = avanzar(tres, 9).estado;
     expect(examinar(medio, 'sm-0')?.valor).toBe('Ciclo 11');
-    expect(cifrasDe(medio, 'sm-0')).toEqual({ 'Ciclos sin emitir': '2' });
+    expect(cifrasDe(medio, 'sm-0')).toEqual({ 'Ciclos sin lanzar nada': '2' });
     expect(examinar(reducir(tres, terminar).estado, 'bloque-0')?.valor).toBe('Ha acabado');
   });
 
@@ -329,7 +329,7 @@ describe('las piezas', () => {
     expect(examinar(tres, 'warp-4')?.valor).toBe('Espera a que su bloque tenga sitio');
     const leyendo = avanzar(tres, 5).estado;
     expect(cifrasDe(leyendo, 'warp-0')).toEqual({
-      'Instrucciones emitidas': '2',
+      'Instrucciones lanzadas': '2',
       'Ranuras ocupadas': '64 de 64',
       'Espera a la memoria': '5 ciclos',
     });
@@ -358,7 +358,7 @@ describe('las piezas', () => {
       nombre: 'Carril 7 del warp 3',
       valor: 'Le toca, en la línea 2',
       explicacion:
-        'Lleva el hilo 39 del bloque 1. Tiene sus propias variables, pero no puede emitir por su cuenta.',
+        'Lleva el hilo 39 del bloque 1. Tiene sus propias variables, pero no puede lanzar nada por su cuenta.',
       cifras: ['`i`', '`x`'].map((nombre) => ({ nombre, valor: 'sin valor', categoria: 'implementacion' })),
       partes: [],
       relaciones: [],
@@ -374,7 +374,7 @@ describe('las piezas', () => {
     expect(examinar(reducir(tres, terminar).estado, 'warp-0/carril-0')?.valor).toBe('Ha acabado');
   });
 
-  it('una instrucción dice cuántas veces se ha emitido y dónde se juntan sus carriles', () => {
+  it('una instrucción dice cuántas veces se ha lanzado y dónde se juntan sus carriles', () => {
     expect(examinar(tres, 'kernel')).toMatchObject({
       nombre: 'El kernel `pares`',
       valor: '10 instrucciones',
@@ -382,15 +382,15 @@ describe('las piezas', () => {
     expect(examinar(tres, 'kernel')?.partes).toHaveLength(10);
     expect(examinar(tres, 'kernel/instruccion-2')).toMatchObject({
       nombre: 'Línea 4: `i % 2 == 0`',
-      valor: 'Sin emitir',
+      valor: 'Sin lanzar',
       explicacion: 'Es una condición: aquí se pueden separar los carriles de un warp.',
       relaciones: [{ tipo: 'precede', hacia: 'kernel/instruccion-9' }],
     });
     expect(examinar(tres, 'kernel/instruccion-1')?.explicacion).toBe(
-      'La ejecutan a la vez los carriles activos del warp que la emite. Lee de la memoria global, así que el warp tiene que esperar el dato.',
+      'La ejecutan a la vez los carriles activos del warp que la lanza. Lee de la memoria global, así que el warp tiene que esperar el dato.',
     );
     const una = avanzar(iniciar(), 4).estado;
-    expect(examinar(una, 'kernel/instruccion-3')?.valor).toBe('Emitida 1 vez');
+    expect(examinar(una, 'kernel/instruccion-3')?.valor).toBe('Lanzada 1 vez');
     expect(cifrasDe(una, 'kernel/instruccion-3')).toEqual({ 'Ranuras ocupadas': '16 de 32' });
     const alFinal = iniciar({ fuente: conCuerpo('if (threadIdx.x) a[threadIdx.x] = 1;') });
     expect(examinar(alFinal, 'kernel/instruccion-0')?.relaciones).toEqual([]);
@@ -407,7 +407,7 @@ describe('las piezas', () => {
     expect(examinar(suma, 'bloque-0')?.partes).toEqual(['warp-0', 'bloque-0/compartida-0']);
     expect(examinar(suma, 'bloque-0/compartida-0')).toMatchObject({
       nombre: 'El vector `m` del bloque 0',
-      valor: (suma.ejecucion.global[0] ?? []).join(' '),
+      valor: (suma.ejecucion.global[0] ?? []).join(', '),
     });
     // Un `int` suelto es el número de elementos.
     const conNumero = reducir(iniciar({ fuente: conCuerpo('a[threadIdx.x] = n;') }), terminar).estado;
@@ -416,12 +416,24 @@ describe('las piezas', () => {
 
   it('los contadores suman lo de todos los warps', () => {
     const final = reducir(iniciar({ hilosPorBloque: 40 }), terminar).estado;
-    expect(examinar(final, 'contadores')?.valor).toBe('20 instrucciones emitidas');
+    expect(examinar(final, 'contadores')?.valor).toBe('20 instrucciones lanzadas');
     expect(cifrasDe(final, 'contadores')).toEqual({
       'Ranuras ocupadas': '280 de 640',
       'Ranuras perdidas': '360',
       Aprovechado: '43,8 %',
     });
+  });
+
+  it('los números largos se escriben como en el resto del libro', () => {
+    const fuente = conCuerpo('int x = -20001;\nfor (;;) { a[threadIdx.x] = x; x--; }');
+    const { estado, textos } = reducir(iniciar({ fuente, datos: 'ceros' }), terminar);
+    const otra = reducir(reducir(estado, terminar).estado, terminar).estado;
+    expect(textos[0]).toBe('Se lanzan seguidas 5000 instrucciones.');
+    expect(examinar(otra, 'contadores')?.valor).toBe('15\u202F000 instrucciones lanzadas');
+    expect(cifrasDe(otra, 'warp-0')['Ranuras ocupadas']).toBe('480\u202F000 de 480\u202F000');
+    expect(cifrasDe(estado, 'warp-0/carril-0')['`x`']).toMatch(/^−21\u202F\d{3}$/u);
+    expect(examinar(estado, 'global-0/elemento-0')?.valor).toMatch(/^−21\u202F\d{3}$/u);
+    expect(motorDeSimt.reloj?.describir(15_000)).toBe('ciclo 15\u202F000');
   });
 
   it('lo que no existe no se puede examinar', () => {
@@ -472,7 +484,7 @@ describe('los invariantes', () => {
     expect(roto(conWarp(sano, { grupos: uno === undefined ? [] : [uno] }))).toEqual([enUnSitio]);
     expect(roto(conWarp(sano, { acabados: 1 }))).toContain(enUnSitio);
     expect(roto(conWarp(sano, { acabados: 0xffff_ffff, grupos: [] }))).toEqual([enCita]);
-    expect(roto(conWarp(sano, { emitidas: 3 }))).toEqual([porCiclo]);
+    expect(roto(conWarp(sano, { lanzadas: 3 }))).toEqual([porCiclo]);
     const parado = {
       ...sano,
       ejecucion: { ...sano.ejecucion, parada: { tipo: 'bloqueo', warp: 0 } as const },
@@ -484,9 +496,26 @@ describe('los invariantes', () => {
   it('un hilo se queda sin turno con la pila, y nunca con planificación por hilo', () => {
     const turno = motorDeSimt.invariantes[3];
     const acabar = (planificacion: Encargo['planificacion']): EstadoDeSimt =>
-      reducir(iniciar({ fuente: KERNELS.aviso, datos: 'ceros', planificacion }), terminar).estado;
+      reducir(iniciar({ fuente: KERNELS.relevo, datos: 'ceros', planificacion }), terminar).estado;
     expect(turno?.seCumple(acabar('pila'))).toBe(false);
     expect(turno?.seCumple(acabar('por-hilo'))).toBe(true);
+  });
+
+  it('dos ramas que se esperan se paran con la pila, se empiece por la que se empiece', () => {
+    const alReves = conCuerpo(`int i = threadIdx.x;
+if (i != 0) {
+  a[0] = 1;
+  while (a[1] == 0) {}
+} else {
+  while (a[0] == 0) {}
+  a[1] = 1;
+}`);
+    for (const fuente of [KERNELS.relevo, alReves]) {
+      const acabar = (planificacion: Encargo['planificacion']) =>
+        reducir(iniciar({ fuente, datos: 'ceros', planificacion }), terminar).estado.ejecucion.parada;
+      expect(acabar('pila')).toEqual({ tipo: 'bloqueo', warp: 0 });
+      expect(acabar('por-hilo')).toBeNull();
+    }
   });
 });
 
@@ -501,12 +530,13 @@ describe('las escenas de simt', () => {
 
   it.each([
     ['de-la-rejilla-al-hilo', 'Seis', 'le quedan 8 hilos para otro, así que son 6 warps'],
-    ['una-orden-para-treinta-y-dos', 'Tres', 'El warp emite 3'],
+    ['una-orden-para-treinta-y-dos', 'Tres', 'El warp lanza 3'],
     ['pares-e-impares', 'El de pares e impares', '20 instrucciones, con el 70 % de las ranuras ocupadas'],
     ['el-bucle-del-mas-lento', 'Doce, las del más lento', '12 vueltas'],
     ['juntar-a-los-iguales', 'Sí, menos', '96 instrucciones y el 51 %'],
     ['esperarse-unos-a-otros', 'Solo en la que planifica por hilo', 'después de 4 instrucciones'],
-    ['latencia-oculta', 'Lo mismo, o casi', 'ciclos para 68'],
+    ['latencia-oculta', 'Lo mismo, o casi', '417 ciclos para 17 instrucciones'],
+    ['latencia-oculta', 'Lo mismo, o casi', '456 ciclos para 68'],
     ['arbol-de-reduccion', 'Uno', 'En las 5 vueltas suman 16, 8, 4, 2 y 1 carriles: 31 sumas'],
   ])('«%s» se contesta «%s»', (id, opcion, dicho) => {
     const [elegida, explicacion] = respuesta(id);

@@ -11,17 +11,18 @@ const CUADRADOS = `__global__ void cuadrados(int *a, int *b) {
   b[i] = x * x;
 }`;
 
+// Las divisiones hacen falta: si las ramas son cortas, nvcc quita el salto y todos calculan las dos.
 const POR_CARRIL = `__global__ void pares(int *a, int *b) {
   int i = blockIdx.x * blockDim.x + threadIdx.x;
   int x = a[i];
   if (i % 2 == 0) {
     x = x * 3;
+    x = x / (i + 3);
     x = x + 1;
-    x = x * x;
   } else {
     x = x - 5;
+    x = x % (i + 7);
     x = x * 7;
-    x = x ^ 9;
   }
   b[i] = x;
 }`;
@@ -81,15 +82,19 @@ const REDUCIR = `__global__ void sumar(int *a, int *total) {
   }
 }`;
 
-const AVISO = `__global__ void aviso(volatile int *listo, int *dato) {
+// Los dos lados se esperan: con pila no acaba, se empiece por la rama que se empiece.
+const RELEVO = `__global__ void relevo(volatile int *paso, int *dato) {
   int i = threadIdx.x;
   if (i == 0) {
-    while (listo[0] == 0) {
+    while (paso[0] == 0) {
     }
-    dato[0] = 7;
+    paso[1] = 1;
   } else {
-    listo[0] = 1;
+    paso[0] = 1;
+    while (paso[1] == 0) {
+    }
   }
+  dato[i] = 7;
 }`;
 
 const CADENA = `__global__ void cadena(int *siguiente, int *fin) {
@@ -110,7 +115,7 @@ export const KERNELS = {
   collatz: COLLATZ,
   buscar: BUSCAR,
   sumar: REDUCIR,
-  aviso: AVISO,
+  relevo: RELEVO,
   cadena: CADENA,
 } as const;
 

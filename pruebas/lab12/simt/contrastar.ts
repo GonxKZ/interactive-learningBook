@@ -1,15 +1,27 @@
 /**
  * Ejecuta en la GPU los mismos kernels que el modelo y guarda qué carriles estaban activos en cada
- * sentencia, leídos con `__activemask()`, y lo que queda en la memoria.
+ * sentencia, leídos con `__activemask()`, y lo que queda en la memoria. De los kernels de la mesa apunta también
+ * cuántos saltos les deja nvcc, porque un `if` corto lo quita y entonces no separa a nadie.
  *
  *     node pruebas/lab12/simt/contrastar.ts
  */
+import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { KERNELS } from '#dominio/laboratorios/lab12/simt/kernels.ts';
 import { compilar, ejecutar, guardar, herramientas } from '../comun/gpu.ts';
-import { AL_AZAR, camino, casos, comparable, ejecutarModelo, instrumentar, resumir } from './casos.ts';
+import {
+  AL_AZAR,
+  CON_SALIDAS,
+  camino,
+  casos,
+  comparable,
+  ejecutarModelo,
+  instrumentar,
+  resumir,
+} from './casos.ts';
 import type { Caso } from './casos.ts';
 
 const OPCIONES = ['-O3', '-std=c++17', '-arch=sm_89'];
@@ -62,6 +74,31 @@ ${lista
 const versiones = herramientas();
 const lista = casos();
 const carpeta = mkdtempSync(join(tmpdir(), 'simt-'));
+
+/** Los saltos de cada kernel de la mesa, compilado tal cual. El que va a sí mismo cierra el código y no cuenta. */
+function contarSaltos(): Record<string, number> {
+  const archivo = join(carpeta, 'mesa.cu');
+  writeFileSync(archivo, `${Object.values(KERNELS).join('\n')}\nint main() {}\n`);
+  const codigo = execFileSync('cuobjdump', ['-sass', compilar(pathToFileURL(archivo), OPCIONES)], {
+    encoding: 'utf8',
+  });
+  const funciones = codigo.split(/Function : /u).slice(1);
+  return Object.fromEntries(
+    Object.keys(KERNELS).map((nombre) => {
+      const suyo = funciones.find((funcion) => new RegExp(`^_Z\\d+${nombre}P`, 'u').test(funcion));
+      if (suyo === undefined) throw new Error(`cuobjdump no enseña el código de ${nombre}`);
+      const saltos = [
+        ...suyo.matchAll(/\/\*([0-9a-f]{4})\*\/\s+(?:@!?U?P\d\s+)?BRA\s+(?:\S+,\s*)?0x([0-9a-f]+)/gu),
+      ];
+      return [
+        nombre,
+        saltos.filter(
+          ([, desde = '', hasta = '']) => Number.parseInt(desde, 16) !== Number.parseInt(hasta, 16),
+        ).length,
+      ];
+    }),
+  );
+}
 interface Medido {
   readonly nombre: string;
   /** Resúmenes del kernel, de lo que dejó en la memoria, del camino de cada carril y de sus máscaras. */
@@ -117,6 +154,8 @@ await guardar(new URL('./medido.json', import.meta.url), {
   herramientas: versiones,
   opciones: OPCIONES,
   alAzar: AL_AZAR,
+  conSalidas: CON_SALIDAS,
+  saltos: contarSaltos(),
   kernels: medidos,
 });
 process.stderr.write(

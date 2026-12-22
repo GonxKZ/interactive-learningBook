@@ -40,7 +40,7 @@ const encargo: fc.Arbitrary<Encargo> = fc.record({
 });
 
 const accion: fc.Arbitrary<AccionDeSimt> = fc.oneof(
-  { weight: 4, arbitrary: fc.record({ tipo: fc.constant('emitir'), warp: fc.integer({ min: -1, max: 8 }) }) },
+  { weight: 4, arbitrary: fc.record({ tipo: fc.constant('lanzar'), warp: fc.integer({ min: -1, max: 8 }) }) },
   fc.constantFrom<AccionDeSimt>({ tipo: 'terminar' }, { tipo: 'repetir' }),
   fc.record({ tipo: fc.constant('ejecutar'), encargo }),
 );

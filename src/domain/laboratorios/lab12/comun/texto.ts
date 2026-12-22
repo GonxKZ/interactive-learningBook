@@ -1,8 +1,9 @@
 /** Frases que se repiten en las narraciones del laboratorio. */
+import { escritor, numeroEscrito } from '#dominio/texto/numeros.ts';
 import { CARRILES } from './bancos.ts';
 
 export const plural = (cuantos: number, singular: string, varios: string): string =>
-  `${cuantos} ${cuantos === 1 ? singular : varios}`;
+  `${numeroEscrito(cuantos)} ${cuantos === 1 ? singular : varios}`;
 
 /** «0, 1 y 2». */
 export const enumerar = (lista: readonly (number | string)[]): string => {
@@ -11,7 +12,8 @@ export const enumerar = (lista: readonly (number | string)[]): string => {
   return lista.length === 1 ? String(ultimo) : `${lista.slice(0, -1).join(', ')} y ${ultimo}`;
 };
 
-export const decimal = (valor: number, cifras: number): string => valor.toFixed(cifras).replace('.', ',');
+/** Con un decimal siempre, aunque sea cero: «62,0». */
+export const conUnDecimal = escritor({ minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 export const mayuscula = (texto: string): string => texto.charAt(0).toUpperCase() + texto.slice(1);
 

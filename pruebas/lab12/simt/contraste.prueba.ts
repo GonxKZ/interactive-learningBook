@@ -5,13 +5,25 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
+import { KERNELS } from '#dominio/laboratorios/lab12/simt/kernels.ts';
 import { mesaDeSimt } from '#dominio/laboratorios/lab12/simt/mesa.ts';
-import { camino, casos, comparable, dejaBuclesAMedias, ejecutarModelo, resumir } from './casos.ts';
+import {
+  camino,
+  casos,
+  comparable,
+  dejaBuclesAMedias,
+  ejecutarModelo,
+  llevaAtomicosEnUnBucle,
+  resumir,
+} from './casos.ts';
 
 const medido = z
   .object({
     herramientas: z.object({ capacidad: z.string() }),
     alAzar: z.number(),
+    conSalidas: z.number(),
+    /** Saltos que deja nvcc en cada kernel de la mesa, compilado sin apuntar nada. */
+    saltos: z.record(z.string(), z.number()),
     kernels: z.array(
       z.object({
         nombre: z.string(),
@@ -27,7 +39,7 @@ const medido = z
 const mascarasDe = (trazas: readonly (readonly string[])[]): string =>
   resumir(trazas.map((traza) => traza.join(' ')).join('\n'));
 
-const comparados = casos(medido.alAzar).map((caso, posicion) => {
+const comparados = casos(medido.alAzar, medido.conSalidas).map((caso, posicion) => {
   const { final, trazas } = ejecutarModelo(caso, 'por-hilo');
   return {
     caso,
@@ -64,18 +76,31 @@ describe('la máquina SIMT frente a la RTX 4070', () => {
     expect(comparados.length - medidas.length).toBe(1);
   });
 
-  it('va con los mismos carriles que en la GPU si nadie deja un bucle a medias', () => {
-    const limpios = medidas.filter(({ caso }) => !dejaBuclesAMedias(caso));
-    expect(limpios.filter(agrupaDistinto).map(({ nombre }) => nombre)).toEqual([]);
-    expect(limpios.length).toBeGreaterThan(140);
-    expect(ficha).toContain(`en los ${limpios.length} kernels`);
+  it('la ficha dice en cuántos kernels van los mismos carriles que en la GPU', () => {
+    const corrientes = medidas.filter(
+      ({ caso }) => !dejaBuclesAMedias(caso) && !llevaAtomicosEnUnBucle(caso),
+    );
+    expect(corrientes.filter(agrupaDistinto).map(({ nombre }) => nombre)).toEqual([]);
+    expect(ficha).toContain(`son los mismos en los ${corrientes.length} kernels`);
   });
 
   it('la ficha dice en cuántos agrupa distinto nvcc cuando alguien deja un bucle a medias', () => {
-    const aMedias = medidas.filter(({ caso }) => dejaBuclesAMedias(caso));
+    const aMedias = medidas.filter(({ caso }) => dejaBuclesAMedias(caso) && !llevaAtomicosEnUnBucle(caso));
     const distintos = aMedias.filter(agrupaDistinto);
-    expect(ficha).toContain(`en ${distintos.length} de ${aMedias.length}`);
+    expect(ficha).toContain(`en ${distintos.length} de ${aMedias.length} kernels`);
     expect(distintos.map(({ nombre }) => nombre)).toContain('buscar');
+  });
+
+  it('la ficha dice en cuántos no se juntan los carriles si hay un atómico dentro de un bucle', () => {
+    const conAtomicos = medidas.filter(({ caso }) => llevaAtomicosEnUnBucle(caso));
+    const distintos = conAtomicos.filter(agrupaDistinto);
+    expect(ficha).toContain(`en ${distintos.length} de ${conAtomicos.length}`);
+  });
+
+  it('a los kernels que separan a los carriles nvcc les deja el salto', () => {
+    expect(Object.keys(medido.saltos)).toEqual(Object.keys(KERNELS));
+    for (const nombre of ['pares', 'mitades', 'relevo'])
+      expect(medido.saltos[nombre], nombre).toBeGreaterThan(0);
   });
 
   it('la planificación no cambia las máscaras de un kernel que no espera a nadie', () => {

@@ -15,6 +15,7 @@ import type {
   RelacionViva,
   Transicion,
 } from '#dominio/laboratorios/nucleo/motor.ts';
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { CARRILES } from '../comun/bancos.ts';
 import {
   BYTES_POR_LINEA,
@@ -24,7 +25,7 @@ import {
   lineaDelSector,
   sectorDe,
 } from '../comun/sectores.ts';
-import { decimal, enumerar, mayuscula, nombrarCarriles, plural } from '../comun/texto.ts';
+import { conUnDecimal, enumerar, mayuscula, nombrarCarriles, plural } from '../comun/texto.ts';
 import type { LineaPedida } from '../comun/sectores.ts';
 import { BYTES_DEL_MODELO, CAMPOS, peticionesDe, rechazo, rechazoDeWarps } from './lecturas.ts';
 import type { Lectura, Peticion } from './lecturas.ts';
@@ -599,7 +600,7 @@ function examinarCarga(estado: EstadoDeAccesos): PiezaViva {
   const terminada = accionSiguiente(estado) === null;
   const enElBus: Cifra = {
     nombre: 'Lo que ocupa el bus, contando sectores',
-    valor: `${decimal(viajes * CICLOS_POR_SECTOR, 1)} ciclos`,
+    valor: `${conUnDecimal(viajes * CICLOS_POR_SECTOR)} ciclos`,
     categoria: 'implementacion',
     matiz:
       'a 1,04 ciclos de la memoria por sector, medidos en una RTX 4070 Laptop con 32 sectores por warp; con menos de siete, o muy separados, tarda más',
@@ -611,16 +612,16 @@ function examinarCarga(estado: EstadoDeAccesos): PiezaViva {
     valor: resumir(estado.origen),
     explicacion: `Atiende ${nombrarPeticion(peticionActual(estado)).replace(/^el/u, 'al')}. Cada carril pide su dato y la memoria solo sabe traer sectores enteros de 32 bytes.`,
     cifras: [
-      { nombre: 'Sectores pedidos', valor: String(estado.pedidos), categoria: 'implementacion' },
-      { nombre: 'Viajes a la memoria', valor: String(viajes), categoria: 'implementacion' },
-      { nombre: 'Bytes traídos', valor: String(traidos), categoria: 'implementacion' },
-      { nombre: 'Bytes usados', valor: String(usados), categoria: 'implementacion' },
+      { nombre: 'Sectores pedidos', valor: numeroEscrito(estado.pedidos), categoria: 'implementacion' },
+      { nombre: 'Viajes a la memoria', valor: numeroEscrito(viajes), categoria: 'implementacion' },
+      { nombre: 'Bytes traídos', valor: numeroEscrito(traidos), categoria: 'implementacion' },
+      { nombre: 'Bytes usados', valor: numeroEscrito(usados), categoria: 'implementacion' },
       ...(viajes === 0
         ? []
         : [
             {
               nombre: 'Aprovechado',
-              valor: `${decimal((100 * usados) / traidos, 1)} %`,
+              valor: `${conUnDecimal((100 * usados) / traidos)} %`,
               categoria: 'implementacion',
             } satisfies Cifra,
           ]),

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decimal, enumerar, mayuscula, nombrarCarriles, plural } from './texto.ts';
+import { conUnDecimal, enumerar, mayuscula, nombrarCarriles, plural } from './texto.ts';
 
 const seguidos = (desde: number, hasta: number): number[] =>
   Array.from({ length: hasta - desde + 1 }, (_, cual) => desde + cual);
@@ -10,7 +10,8 @@ describe('las frases que comparten las mesas', () => {
       plural(1, 'viaje', 'viajes'),
       plural(0, 'viaje', 'viajes'),
       plural(2, 'viaje', 'viajes'),
-    ]).toEqual(['1 viaje', '0 viajes', '2 viajes']);
+      plural(15_000, 'viaje', 'viajes'),
+    ]).toEqual(['1 viaje', '0 viajes', '2 viajes', '15\u202F000 viajes']);
   });
 
   it('enumeran con comas y una «y»', () => {
@@ -23,9 +24,9 @@ describe('las frases que comparten las mesas', () => {
   });
 
   it('escriben los decimales con coma y empiezan con mayúscula', () => {
-    expect([decimal(12.345, 1), decimal(2, 2), mayuscula('el carril'), mayuscula('')]).toEqual([
+    expect([conUnDecimal(12.345), conUnDecimal(2), mayuscula('el carril'), mayuscula('')]).toEqual([
       '12,3',
-      '2,00',
+      '2,0',
       'El carril',
       '',
     ]);

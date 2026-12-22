@@ -21,7 +21,6 @@ describe('los rótulos de una fórmula', () => {
     (dados) => {
       const reparto = repartirRotulos(dados, ANCHO);
       fc.pre(reparto !== null);
-      if (reparto === null) return;
       const cajas = dados.map((candidato, uno) => {
         const { izquierda = -1, renglon = -1, abajo = false } = reparto.rotulos[uno] ?? {};
         return { candidato, x: candidato.x, izquierda, derecha: izquierda + candidato.ancho, renglon, abajo };
@@ -51,12 +50,10 @@ describe('los rótulos de una fórmula', () => {
     const reparto = repartirRotulos(dados, ANCHO);
     fc.pre(reparto !== null);
     for (const [lado, cuantos] of [
-      [true, reparto?.abajo ?? 0],
-      [false, reparto?.arriba ?? 0],
+      [true, reparto.abajo],
+      [false, reparto.arriba],
     ] as const) {
-      const usados = new Set(
-        (reparto?.rotulos ?? []).filter(({ abajo }) => abajo === lado).map((uno) => uno.renglon),
-      );
+      const usados = new Set(reparto.rotulos.filter(({ abajo }) => abajo === lado).map((uno) => uno.renglon));
       expect(usados.size).toBe(cuantos);
     }
   });

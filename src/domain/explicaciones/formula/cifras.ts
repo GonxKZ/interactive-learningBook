@@ -3,7 +3,7 @@ const SUPERINDICES = ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸'
 
 export const enSuperindice = (exponente: number): string =>
   (exponente < 0 ? '⁻' : '') +
-  [...String(Math.abs(exponente))].map((cifra) => SUPERINDICES[Number(cifra)] ?? '').join('');
+  String(Math.abs(exponente)).replace(/\d/gu, (cifra) => SUPERINDICES[Number(cifra)] ?? '');
 
 /** Con cuatro cifras de verdad se ve lo que cambia sin llenar la línea de decimales. */
 const CIFRAS = 4;

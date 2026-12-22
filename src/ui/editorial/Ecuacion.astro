@@ -65,15 +65,6 @@ const tiras = (ecuacion?.simbolos ?? []).map((simbolo, lugar) => {
 const nombrar = (termino: IdTermino): string =>
   alcance === null ? termino : nombrador(alcance.libro)(termino);
 const plano = (texto: string): string => aTextoPlano(texto, nombrar);
-/** «aciertos, que se lee «a».», en una lista para que ningún salto de línea se vea como un espacio. */
-const titular = ({ nombre, seLee }: { readonly nombre: string; readonly seLee: string }) => [
-  <b>
-    <Marcado texto={nombre} nombrar={nombrar} />
-  </b>,
-  ', que se lee «',
-  <Marcado texto={seLee} nombrar={nombrar} />,
-  '».',
-];
 const numeros = {
   ...Object.fromEntries((ecuacion?.simbolos ?? []).map((uno) => [uno.id, enFormula(uno.inicial)])),
   [RESULTADO]: conUnidad(resultado, ecuacion?.resultado.unidad ?? null),
@@ -118,14 +109,20 @@ const medidas = ecuacion === null ? {} : medidasDe(ecuacion, numeros);
         <p class="ec-lee" data-lee>
           <Marcado texto={ecuacion.seLee} nombrar={nombrar} abre />
         </p>
-        {ecuacion.simbolos.map((simbolo) => (
-          <p id={`${ecuacion.id}-${simbolo.id}`} data-de={simbolo.id}>
-            {titular(simbolo)} <Marcado texto={simbolo.queEs} nombrar={nombrar} abre />
+        {[...ecuacion.simbolos, { ...ecuacion.resultado, id: RESULTADO }].map((uno) => (
+          <p id={`${ecuacion.id}-${uno.id}`} data-de={uno.id}>
+            {/* En una lista: entre dos trozos sueltos, un salto de línea al dar formato se vería como un espacio. */}
+            {[
+              <b>
+                <Marcado texto={uno.nombre} nombrar={nombrar} />
+              </b>,
+              ', que se lee «',
+              <Marcado texto={uno.seLee} nombrar={nombrar} />,
+              '».',
+            ]}{' '}
+            <Marcado texto={uno.queEs} nombrar={nombrar} abre />
           </p>
         ))}
-        <p data-de={RESULTADO}>
-          {titular(ecuacion.resultado)} <Marcado texto={ecuacion.resultado.queEs} nombrar={nombrar} abre />
-        </p>
       </div>
       <ul class="ec-tiras">
         {tiras.map(({ simbolo, curva, parada, ultima }) => (

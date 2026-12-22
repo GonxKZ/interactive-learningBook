@@ -1,0 +1,33 @@
+{
+  "id": "tipo-efectivo-y-aliasing/en-cpp",
+  "huella": "9fb12b8f9192c1326910ac3fa372df066211aab92078b7bf2084d11240d25a3c",
+  "huellas": {
+    "manifiesto": "fc7cce6c0eb020846fd0164ab62c9e21058c1349e1366fde65e6daa27b83aeda",
+    "archivos": [
+      {
+        "nombre": "pareja.cpp",
+        "huella": "a83fd3065a1c2ac1be502f714590dfdc2dc69aaaaeea03c41fb15f1af092bf2c"
+      },
+      {
+        "nombre": "todas.sh",
+        "huella": "671b6dc941536a447f9ab055dce670ede13fc34e50fb0ed61fbd98a4891d91c5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:13:15.582Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "todas",
+      "orden": "bash todas.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++, unsigned: 0\ng++, unsigned char: 0\ng++, std::byte: 0\ng++, signed char: 0\ng++, char8_t: 1\ng++, float: 1\nclang++, unsigned: 0\nclang++, unsigned char: 0\nclang++, std::byte: 0\nclang++, signed char: 0\nclang++, char8_t: 1\nclang++, float: 1\n",
+      "errores": ""
+    }
+  ]
+}

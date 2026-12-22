@@ -275,13 +275,13 @@ Un programa que pide poca memoria no la llena nunca. Un servidor que lleva horas
 
 <Instrumento id="ins-calcular-la-sombra" escena="despues-de-liberar" />
 
-## Tres errores que AddressSanitizer deja pasar
+## Un solo byte de sombra por acceso
 
 <Desarrolla tema="lo-que-asan-no-ve" />
 
-La comprobación hace una pregunta muy corta, si se puede tocar ese byte, y la contesta mirando un solo byte de sombra. Lo que no quepa en esa pregunta se le escapa. No sabe de qué puntero ha salido la dirección, ni si el acceso sigue por el grupo de al lado, ni dónde acaba un miembro de una `struct` y empieza el siguiente. Los autores tienen un apartado en su artículo para lo que no ven <F id="04-paper-2012-serebryany-asan-2012" en="§3.5, pág. 5" />. De los tres casos que ponen ya has visto uno, el del bloque que sale de la cuarentena. Los otros dos se provocan con un programa pequeño, y falta por explicar el de la administradora.
+La comprobación hace una pregunta muy corta, si se puede tocar ese byte, y la contesta mirando un solo byte de sombra. No sabe de qué puntero ha salido la dirección, ni si el acceso sigue por el grupo de al lado, ni dónde acaba un miembro de una `struct` y empieza el siguiente. Vamos a ver qué pasa cuando hace falta saberlo.
 
-### El índice que salta por encima de la zona roja
+### Un índice que se pasa mucho
 
 `salto.c` escribe una `X` en `a[i]`, con el `i` que le des. Antes dice a qué distancia ha quedado el bloque siguiente, y al final escribe lo que hay en él.
 
@@ -319,7 +319,7 @@ El otro caso es un `int` que empieza en el byte 6 de un bloque de 8.
 
 <Salida ejemplo="detectores-de-memoria/a-medias" paso="gcc" />
 
-ASan mira la sombra del byte 6, que es un `00`, y deja pasar los cuatro. Dos de ellos caen en la zona roja, que tiene otro byte de sombra, y ese no lo consulta nadie. Los autores lo sabían en 2012 y lo dejaron así, porque todos los arreglos que probaron hacían más lentos los accesos corrientes. En un `int` colocado en un múltiplo de cuatro no puede pasar, ya que nunca queda a caballo entre dos grupos. Una dirección torcida ya es un error por sí misma, y ese lo ve UBSan:
+ASan mira la sombra del byte 6, que es un `00`, y deja pasar los cuatro. Dos de ellos caen en la zona roja, que tiene otro byte de sombra, y ese no lo consulta nadie. El artículo de 2012 tiene un apartado para lo que ASan no ve, y ahí están este caso, el del índice y el del bloque que sale de la cuarentena <F id="04-paper-2012-serebryany-asan-2012" en="§3.5, pág. 5" />. Este lo dejaron así porque todos los arreglos que probaron hacían más lentos los accesos corrientes. En un `int` colocado en un múltiplo de cuatro no puede pasar, ya que nunca queda a caballo entre dos grupos. Una dirección torcida ya es un error por sí misma, y ese lo ve UBSan:
 
 <Salida ejemplo="detectores-de-memoria/a-medias" paso="con-ubsan" />
 
@@ -402,7 +402,7 @@ UBSan tiene una costumbre que se lleva por delante muchas pruebas automáticas. 
 
 Lo que no está en la lista no lo ve. Y faltan muchas cosas: leer una variable sin valor, usar un bloque liberado, que dos hilos escriban a la vez en el mismo sitio, o llegar a un objeto con un puntero de otro tipo. De las tres primeras se encargan sus compañeros. La cuarta te va a salir al final del capítulo.
 
-## ThreadSanitizer avisa aunque el resultado sea bueno
+## ThreadSanitizer vigila a los hilos
 
 <Desarrolla tema="tsan" />
 
@@ -460,7 +460,7 @@ ASan no habría avisado ninguna vez, y HWASan avisa casi siempre. Las etiquetas 
 
 Linux se vigila a sí mismo con estas mismas ideas. La herramienta se llama KASAN, y al compilar el núcleo se elige uno de sus tres modos <F id="04-especificacion-2025-kdoc-kasan" en="«Overview»" />. El primero usa una sombra como la de ASan. Gasta mucho y se deja para depurar. El segundo pone etiquetas como HWASan, y el tercero se las encarga al procesador, si es uno de Arm con la extensión MTE. Ahí ya no hay instrucciones añadidas, y cuesta tan poco que se puede dejar puesto en los aparatos que se venden.
 
-## El optimizador puede llevarse el error antes
+## El mismo error con tres niveles de optimización
 
 <Desarrolla tema="el-optimizador-borra-el-error" />
 
@@ -612,7 +612,9 @@ El primero es un salto. Los bloques de 24 bytes empiezan cada 48, porque se repa
 
 El segundo es un acceso a medias, por ejemplo cuatro bytes desde `a + 22`. Empieza en el tercer grupo, que es `00`, y acaba en la zona roja.
 
-Cambiar el tamaño mueve el primer hueco y no lo cierra. Con bloques más grandes las zonas rojas crecen y hace falta un índice mayor, pero siempre hay un bloque detrás. El segundo solo aparece si el tamaño es múltiplo de ocho. Con 20 bytes, el último grupo vale `04`, y cualquier acceso que se salga desde él se detecta.
+Cambiar el tamaño los mueve de sitio y no cierra ninguno. Con bloques más grandes las zonas rojas crecen y hace falta un índice mayor, pero siempre hay un bloque detrás.
+
+El segundo engaña un poco. Con bloques de 20 bytes el último grupo vale `04`, y ya no hay manera de salirse por el borde con cuatro bytes sin que avise. Prueba con ocho desde `a + 14`. Empiezan en un `00` y llegan hasta el byte 21, dos más allá del final.
 
 </Solucion>
 

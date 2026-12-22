@@ -212,7 +212,7 @@ Si los dos números son exactos, restar no tiene nada de malo. Sale el resultado
 
 <Instrumento id="ins-cancelacion" escena="goldberg" />
 
-Cambia $c$ por 2,00 y vuelve a hacer la cuenta. Los productos se equivocan más o menos lo mismo, pero ya no se parecen tanto y el error queda tapado. En el laboratorio puedes ver lo mismo con los bits de un `double`.
+Cambia $c$ por 2,00 y vuelve a hacer la cuenta. $b^2$ se guarda con el mismo error de antes, pero ahora el otro producto es bastante menor, la resta deja más cifras en pie y el error queda tapado en la última. En el laboratorio puedes ver lo mismo con los bits de un `double`.
 
 <Laboratorio id="lab01" escena="coma-flotante/restar-casi-iguales" />
 
@@ -372,11 +372,17 @@ Lo mismo que la suma ingenua, que además ya no da 1 087 937.
 
 En el papel, `c = (t - s) - y` con `t = s + y` vale 0. Es lo que diría cualquiera que sepa álgebra, y es lo que ha hecho el compilador: ha sustituido `c` por 0, ha borrado lo que sobraba y ha dejado la suma ingenua. Goldberg lo escribió en 1991, con un optimizador imaginario que «believed floating-point arithmetic obeyed the laws of algebra» y dejaba el algoritmo sin ninguna utilidad <F id="goldberg-1991-floating-point" en="p. 221" />. <Hito id="ms-1991-goldberg-floating-point">Su artículo</Hito> se titula «What Every Computer Scientist Should Know About Floating-Point Arithmetic», lo que todo informático debería saber sobre la coma flotante, y treinta y cinco años después los compiladores siguen dándole la razón.
 
-El otro cambio también tiene explicación. Con permiso para reordenar, GCC reparte la lista entre cuatro sumas parciales y las lleva a la vez, porque el procesador puede hacer cuatro sumas de `float` con una instrucción. Cada parcial es más pequeño, los escalones son otros y el error sale por otro lado. Si además le dejas usar los registros más anchos de este procesador, las parciales son dieciséis y el resultado vuelve a cambiar:
+La suma ingenua también ha cambiado, y se puede averiguar por qué. Con permiso para reordenar, el compilador reparte la lista entre varias sumas parciales y las lleva a la vez, porque el procesador sabe hacer varias sumas de `float` con una instrucción. Este programa hace ese reparto a mano, sin `-ffast-math`:
+
+<Codigo ejemplo="error-numerico/parciales" archivo="parciales.c" />
+
+<Salida ejemplo="error-numerico/parciales" paso="ejecutar" />
+
+Con cuatro parciales sale 975 599,125, los mismos bits que nos daba el compilador. Cada parcial llega solo a la cuarta parte del total, pasa por otros escalones y el error sale por otro lado. Si además le dejamos usar los registros más anchos de este procesador, en los que caben dieciséis `float`, el resultado es el de la última línea:
 
 <Salida ejemplo="error-numerico/sumar-bien" paso="vectores" />
 
-Está más cerca del millón, y no te fíes. Con ocho parciales sale 1 010 791,75, que es peor. Lo que mejora con cada reparto es la cota, porque cada número pasa por menos sumas.
+El error baja en cada fila, de 87 937 a unos 6000, y unas veces es por encima del millón y otras por debajo. La cota también baja, porque con cada reparto los números pasan por menos sumas. Nada asegura, en cambio, que dos filas den lo mismo.
 
 `-ffast-math` rompe otra cosa de la que quizá dependas:
 
@@ -462,7 +468,7 @@ Después de tanto esfuerzo por no perder cifras, hay programas que las tiran. Un
 
 El 1000,5 cabe en binary16 y bfloat16 lo deja en 1000. Con 70 000 pasa lo contrario, porque binary16 se desborda.
 
-Los de ocho bits, FP8, tienen el nombre puesto por sus campos: E4M3 son cuatro de exponente y tres de mantisa. E5M2 tiene infinitos y `NaN` como los formatos grandes. E4M3 no tiene infinitos y usa casi todos esos patrones para llegar hasta 448 <F id="arm-2026-aapcs64" en="§5.2" /> <F id="17-2026-nvidia-ptx-isa-9-5" en="§5.2.3" />.
+Los de ocho bits, FP8, tienen el nombre puesto por sus campos: E4M3 son cuatro de exponente y tres de mantisa. E5M2 tiene infinitos y `NaN` como los formatos grandes. E4M3 no tiene infinitos y usa casi todos esos patrones para llegar hasta 448 <F id="arm-2026-aapcs64" en="§5.2" /> <F id="17-2026-nvidia-ptx-isa-9-5" en="§5.2.3" />. El nombre no basta para saber qué hay dentro: el formato con los mismos campos de las GPU MI300 de AMD lleva otro sesgo y se queda en 240 <F id="17-2024-amd-mi300-cdna3-isa" en="§7.2, tabla 30" />.
 
 Con un número máximo de 448 y siete valores por debajo de la primera ventana, hay que preparar los datos. Los autores de DeepSeek-V3 entrenan con E4M3 y cuentan cómo: parten los datos en grupos pequeños, de 128 elementos o de 128 × 128, y a cada grupo le ponen una escala propia, que lleva su mayor valor al límite del formato. Así, un número muy grande solo estropea a los de su grupo. Las sumas las hacen en un formato más ancho. Con eso, el error de su red frente a la entrenada con bfloat16 se queda por debajo del 0,25 % <F id="17-2024-deepseek-v3-fp8-ptx-codesign" en="§3.3, p. 15 a 17" />.
 

@@ -290,7 +290,7 @@ Vuelve la caja con dos partículas. El programa escribe la dirección y el tama�
   </Respuesta>
 </Predice>
 
-Un objeto que está dentro de otro es un *subobjeto*. Puede ser un miembro, un elemento de un array o, en C++, la clase base de otra <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.2, párr. 2" />. En esa caja hay siete objetos, la caja, las dos partículas y cuatro enteros, y con $n$ partículas serían $1 + 3n$.
+Un objeto que está dentro de otro es un *subobjeto*. Puede ser un miembro, un elemento de un array o, en C++, la <T id="clase-base" adelanto="la clase de la que otra toma sus miembros">clase base</T> de otra <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.2, párr. 2" />. En esa caja hay siete objetos, la caja, las dos partículas y cuatro enteros, y con $n$ partículas serían $1 + 3n$.
 
 Dos objetos vivos pueden compartir dirección cuando uno está dentro del otro, como aquí. En C la comparten también los miembros de una `union`, que empiezan todos en el mismo byte <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.3.2, párr. 18" />, y en C++, los subobjetos que no ocupan ninguno <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.2, párr. 9" />. En C, la norma garantiza además que delante del primer miembro de una `struct` no hay relleno <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.3.2, párr. 17" />, así que la `struct` y ese miembro empiezan siempre juntos. Una dirección sola no dice de qué objeto se habla. Hace falta también el tipo, y eso lo aprovecha <C id="formas-de-llegar-a-un-objeto">Cómo se llega a un objeto</C>.
 

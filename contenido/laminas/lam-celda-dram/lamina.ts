@@ -303,7 +303,8 @@ const lamina: Lamina = {
       tipo: 'necesita',
       desde: 'condensador',
       hacia: 'amplificador',
-      explicacion: 'Cada lectura lo vacía. Sin alguien que lo vuelva a llenar, solo se podría leer una vez.',
+      explicacion:
+        'Cada lectura lo deja a medias. Sin alguien que vuelva a escribirlo, solo se podría leer una vez.',
     },
     {
       tipo: 'necesita',
@@ -417,7 +418,7 @@ const lamina: Lamina = {
         {
           pieza: 'accesos',
           texto:
-            'Con seis transistores por bit se lee sin estropear nada. Con uno hay que vaciar, amplificar y volver a llenar.',
+            'Con seis transistores por bit se lee sin estropear nada. Con uno hay que soltar la carga, amplificar y volver a escribir.',
         },
       ],
     },

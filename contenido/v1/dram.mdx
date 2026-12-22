@@ -55,7 +55,7 @@ Esa pobreza es su mérito, porque ocupa poquísimo. Un chip de 2 gigabits, con t
 
 Las siglas <Define id="dram">DRAM</Define> son las de *dynamic random access memory*, memoria dinámica de acceso aleatorio. Lo de dinámica suena a ventaja y es un aviso. Lo que guardas en ella se mueve solo.
 
-## Leer una celda la vacía
+## Leer una celda la estropea
 
 <Desarrolla tema="leer-descarga" />
 
@@ -142,15 +142,15 @@ Con la alimentación cortada nadie refresca, y la DRAM se vacía. Pero 64 milise
 
 Un chip de 2 gigabits no puede tener un cable para cada una de sus celdas. Las pone en cuadrícula, y elige una como se elige una casilla en un tablero, por su fila y su columna. Con eso también se ahorran patillas, porque la dirección viaja en dos mitades por los mismos cables, primero la de la fila y después la de la columna <F id="drepper-2007-memory" en="§2.1.3, p. 7" />.
 
-En la cuadrícula, la línea de palabra es el cable de una fila. Recorre todas sus celdas y manda en todos sus transistores a la vez. Por eso no existe la orden de leer una celda. Solo se puede *abrir una fila*, y al abrirla se vacían todos sus condensadores, cada uno en su línea de bit. Al final de esas líneas esperan los amplificadores, uno por columna, y toda la hilera junta es el <Define id="bufer-de-fila">búfer de fila</Define>. En cuanto han decidido, la fila entera está allí, copiada y ampliada, y se puede pedir la columna que se quiera.
+En la cuadrícula, la línea de palabra es el cable de una fila. Recorre todas sus celdas y manda en todos sus transistores a la vez. Por eso no existe la orden de leer una celda. Solo se puede *abrir una fila*, y al abrirla todos sus condensadores reparten su carga, cada uno con su línea de bit. Al final de esas líneas esperan los amplificadores, uno por columna, y toda la hilera junta es el <Define id="bufer-de-fila">búfer de fila</Define>. En cuanto han decidido, la fila entera está allí, copiada y ampliada, y se puede pedir la columna que se quiera.
 
-<Predice id="condensadores-por-lectura" pregunta="Tu programa lee un `long`, 8 bytes que no están en ninguna caché. El módulo es de DDR3, con ocho chips. ¿Cuántos condensadores se vacían para dártelo?">
+<Predice id="condensadores-por-lectura" pregunta="Tu programa lee un `long`, 8 bytes que no están en ninguna caché. El módulo es de DDR3, con ocho chips. ¿Cuántos condensadores pierden su valor para dártelo?">
   <Opcion>64, uno por bit</Opcion>
   <Opcion>512, los de una línea de caché</Opcion>
   <Opcion correcta>65 536, los de una fila en los ocho chips</Opcion>
   <Respuesta>
 
-Los ocho chips abren la misma fila a la vez, y entre todos suman 8 KB <F id="kim-mutlu-2014-rowhammer" en="§2.2 y figura 2, p. 2" />, que son 65 536 bits. Todos se vacían y todos se vuelven a llenar. De ahí sale la línea de caché de 64 bytes, y de la línea, tus 8.
+Los ocho chips abren la misma fila a la vez, y entre todos suman 8 KB <F id="kim-mutlu-2014-rowhammer" en="§2.2 y figura 2, p. 2" />, que son 65 536 bits. Todos quedan a medias y todos se vuelven a escribir. De ahí sale la línea de caché de 64 bytes, y de la línea, tus 8.
 
   </Respuesta>
 </Predice>
@@ -237,7 +237,7 @@ Al comprobarlo, el programa se queda con la medida más rápida de cada par y la
 
 La última línea enseña algo que la ficha no dice. De los 128 bancos, el programa no sabe en cuál ha caído cada dirección, porque eso lo decide el controlador de memoria, que reparte los bits de la <T id="direccion-fisica" adelanto="la dirección que de verdad sale hacia los chips de memoria, distinta de la que maneja el programa">dirección física</T> entre canal, rango, banco, fila y columna. Pero si los pares lentos comparten banco, tendrán en común los bits que lo eligen. Hemos mirado los bits 8 y 9. En los pares corrientes coinciden una de cada cuatro veces, como dos monedas al aire. En los lentos coinciden casi siempre.
 
-Para elegir entre 128 bancos hacen falta siete decisiones de sí o no. Hemos encontrado dos, y las demás no las conocemos. AMD publica cómo reparte los suyos. Intel no, y los autores del artículo de 2014 tuvieron que deducirlo con medidas parecidas a esta <F id="kim-mutlu-2014-rowhammer" en="nota 4, p. 3" />. En otra máquina serán otros bits.
+Para elegir entre 128 bancos hacen falta siete decisiones de sí o no. Hemos encontrado dos, y las demás no las conocemos. En 2014, AMD publicaba cómo repartían los suyos sus procesadores. Intel no, y los autores del artículo tuvieron que deducirlo con medidas parecidas a esta <F id="kim-mutlu-2014-rowhammer" en="nota 4, p. 3" />. El de esta máquina es de AMD, y en nuestra biblioteca no está el documento que lo cuenta. En otra máquina serán otros bits.
 
 <Nota titulo="¿No es este el bucle peligroso?">
 
@@ -425,7 +425,7 @@ La conclusión del artículo es que este código ayuda y que no se puede confiar
 
 ## Lo que ya puedes explicar
 
-Leer cien mil veces dos direcciones cambia bits ajenos porque leer abre una fila, abrirla sacude a las vecinas y el refresco no llega a tiempo. Y la memoria principal tarda cien veces más que la primera caché porque su celda es un depósito de unas decenas de miles de electrones al final de un cable largo, que hay que vaciar, amplificar y volver a llenar.
+Leer cien mil veces dos direcciones cambia bits ajenos porque leer abre una fila, abrirla sacude a las vecinas y el refresco no llega a tiempo. Y la memoria principal tarda cien veces más que la primera caché porque su celda es un depósito de unas decenas de miles de electrones al final de un cable largo, cuya carga hay que soltar, amplificar y volver a poner.
 
 Contra esa espera hay poco que hacer. Contra el número de esperas, casi todo. Pedir varias cosas a la vez, recorrer la memoria en orden y no saltar de fila en fila es lo que separa los 0,55 GB/s de los 33,73 en la misma máquina.
 

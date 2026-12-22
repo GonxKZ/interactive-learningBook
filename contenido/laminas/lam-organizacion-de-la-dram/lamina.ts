@@ -469,7 +469,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Las celdas que se abren juntas: 8192 en cada chip, 65 536 entre los ocho.',
       porQue:
-        'Todas cuelgan de la misma línea de palabra. No se puede leer una celda sin vaciar toda su fila.',
+        'Todas cuelgan de la misma línea de palabra. No se puede leer una celda sin tocar toda su fila.',
       familia: { cuantas: 512, seDistinguenPor: 'los 9 bits bajos de la dirección de fila' },
       cifras: [
         {
@@ -602,7 +602,7 @@ const lamina: Lamina = {
       termino: 'bufer-de-fila',
       queEs: 'Los 8192 amplificadores del subarray, uno por columna. Guardan la fila mientras está abierta.',
       porQue:
-        'La fila se ha vaciado al leerla. Alguien tiene que recordar lo que había, y ya que lo recuerda, las siguientes lecturas de esa fila salen de aquí.',
+        'Las celdas se han quedado a medias al leerlas. Alguien tiene que recordar lo que había, y ya que lo recuerda, las siguientes lecturas de esa fila salen de aquí.',
       sinElla: 'Leer una fila la borraría.',
       cifras: [
         {

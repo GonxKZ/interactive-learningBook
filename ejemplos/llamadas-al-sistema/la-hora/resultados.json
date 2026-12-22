@@ -1,0 +1,38 @@
+{
+  "id": "llamadas-al-sistema/la-hora",
+  "huella": "4fa142d94da2b63f8c2174741207ea65d469b3fdb89a751c808cdb0f5cdca525",
+  "huellas": {
+    "manifiesto": "b98e8b924e5d718de58e0ac767fdc72794ab9116a95f409958f07de6b6b29994",
+    "archivos": [
+      {
+        "nombre": "hora.c",
+        "huella": "b078edf61e2a504611a9d83941c3bcb1228654c9e52b0cb956ebc8a0d33b44c7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:16:51.783Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "strace": "strace -- version 6.19"
+  },
+  "pasos": [
+    {
+      "id": "strace",
+      "orden": "gcc -std=gnu23 -O0 hora.c -o hora && strace -o peticiones.txt ./hora && echo \"clock_gettime aparece $(grep -c clock_gettime peticiones.txt) veces\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "clock_gettime aparece 0 veces\n",
+      "errores": ""
+    },
+    {
+      "id": "mapa",
+      "orden": "grep -o '\\[vdso\\]' /proc/self/maps && ldd hora",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[vdso]\n\tlinux-vdso.so.1 (‹A›)\n\tlibc.so.6 => /usr/lib/x86_64-linux-gnu/libc.so.6 (‹B›)\n\t/lib64/ld-linux-x86-64.so.2 (‹A+0x2000›)\n",
+      "errores": ""
+    }
+  ]
+}

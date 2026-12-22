@@ -1,10 +1,10 @@
 # Una struct por dentro
 Dónde cae cada miembro de una struct, qué bytes se quedan vacíos y cuántas caben en una línea de caché.
-+ El tamaño, la alineación y la posición de cada miembro en x86-64, con las reglas del ABI de System V en C y las del ABI de Itanium en C++. Coinciden con GCC 15.2 y con Clang 21.1.8 en 40 000 declaraciones al azar.
++ El tamaño, la alineación y la posición de cada miembro en x86-64, con las reglas del ABI de System V en C y las del ABI de Itanium en C++. Coinciden con GCC 15.2 y con Clang 21.1.8 en 10 000 declaraciones al azar.
 + Structs dentro de structs, arrays, uniones, campos de bits, `alignas`, `packed`, el miembro de array flexible, las clases base y `[[no_unique_address]]`.
 + Qué orden de los miembros ocupa menos, probándolos, y cuántos elementos de un array quedan partidos entre dos líneas de caché.
 - Las funciones virtuales y la herencia virtual de C++. Una clase con una función virtual lleva dentro un puntero de 8 bytes que no se ve en la declaración.
-- Cuatro rincones de `[[no_unique_address]]` en los que GCC y Clang no se ponen de acuerdo. Si una declaración cae en uno, la mesa la rechaza y dice en cuál.
+- Cuatro rincones de `[[no_unique_address]]` en los que GCC y Clang no siempre se ponen de acuerdo. Si una declaración cae en uno, la mesa la rechaza y dice en cuál.
 - Lo que tarda cada acceso. La mesa cuenta los datos partidos entre dos líneas de caché, y lo que cuesta leer uno depende del procesador.
 
 ## los-huecos: Diez bytes de datos
@@ -1098,20 +1098,20 @@ La primera ocupa 8 bytes, porque un miembro corriente ocupa siempre al menos un 
       → describe miembro/valor. Es lo que se coloca en la regla.
 [regla] `Caja` en la memoria: 8 bytes
   Ocupa 8 bytes. De ellos, 3 bytes son de relleno. Se alinea a 4, como el más exigente de sus componentes.
-  Fuente: 07-spec-2026-itanium-cxx-abi, §2.4
+  Fuente: 06-2026-itanium-cxx-abi, §2.4
   · Alineación: 4 bytes
   · Relleno: 3 bytes
   · El mejor orden posible: 8 bytes
     [miembro/etiqueta] `etiqueta`: Byte 0: 1 byte
       Es de tipo `Etiqueta`. Empieza en el primer sitio libre, que ya le vale.
-      Fuente: 07-spec-2026-itanium-cxx-abi, §2.4
+      Fuente: 06-2026-itanium-cxx-abi, §2.4
     [relleno/miembro/valor] Hueco delante de `valor`: Bytes 1 a 3: 3 bytes sin usar
       Aquí no hay ningún dato. `valor` no podía empezar antes, y lo que quede escrito en este hueco no significa nada, aunque `memcmp` lo compare.
-      Fuente: 07-spec-2026-itanium-cxx-abi, §2.4
+      Fuente: 06-2026-itanium-cxx-abi, §2.4
       → precede miembro/valor. Detrás empieza `valor`.
     [miembro/valor] `valor`: Bytes 4 a 7: 4 bytes
       Es de tipo `int`. Tiene que empezar en un múltiplo de 4, y el primero libre queda 3 bytes más allá.
-      Fuente: 07-spec-2026-itanium-cxx-abi, §2.4
+      Fuente: 06-2026-itanium-cxx-abi, §2.4
 [array] Array de 8: 64 bytes, 1 línea de caché
   8 elementos de 8 bytes ocupan 64 bytes. Para leerlos todos hay que traer 1 línea de 64 bytes.
   Fuente: drepper-2007-memory, §6.2.1, p. 51-53
@@ -1150,16 +1150,16 @@ La primera ocupa 8 bytes, porque un miembro corriente ocupa siempre al menos un 
       → describe miembro/valor. Es lo que se coloca en la regla.
 [regla] `Caja` en la memoria: 4 bytes
   Ocupa 4 bytes. No tiene ni un bit de relleno. Se alinea a 4, como el más exigente de sus componentes.
-  Fuente: 07-spec-2026-itanium-cxx-abi, §2.4
+  Fuente: 06-2026-itanium-cxx-abi, §2.4
   · Alineación: 4 bytes
   · Relleno: 0 bytes
   · El mejor orden posible: 4 bytes
     [miembro/etiqueta] `etiqueta`: Byte 0, sin ocupar nada
       Es de tipo `Etiqueta`. No tiene datos, así que comparte el byte 0 con lo que haya allí y no gasta sitio.
-      Fuente: 07-spec-2026-itanium-cxx-abi, §2.4
+      Fuente: 06-2026-itanium-cxx-abi, §2.4
     [miembro/valor] `valor`: Bytes 0 a 3: 4 bytes
       Es de tipo `int`. Empieza en el primer sitio libre, que ya le vale.
-      Fuente: 07-spec-2026-itanium-cxx-abi, §2.4
+      Fuente: 06-2026-itanium-cxx-abi, §2.4
 [array] Array de 8: 32 bytes, 1 línea de caché
   8 elementos de 4 bytes ocupan 32 bytes. Para leerlos todos hay que traer 1 línea de 64 bytes.
   Fuente: drepper-2007-memory, §6.2.1, p. 51-53

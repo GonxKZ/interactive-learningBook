@@ -17,13 +17,12 @@ const { ecuacion: id } = Astro.params;
 const libro = await abrirLibro();
 const ecuacion = [...libro.contenido.ecuaciones.values()].find((una) => una.id === id);
 if (ecuacion === undefined) throw new Error(`No hay ninguna fórmula «${id}».`);
-const titulo = aTextoPlano(
-  ecuacion.titulo,
-  (termino) => libro.contenido.terminos.get(termino)?.nombre ?? termino,
-);
+const plano = (texto: string): string =>
+  aTextoPlano(texto, (termino) => libro.contenido.terminos.get(termino)?.nombre ?? termino);
+const titulo = plano(ecuacion.titulo);
 ---
 
-<Documento titulo={titulo} descripcion={ecuacion.seLee} estilos={[volumenesCss]}>
+<Documento titulo={titulo} descripcion={plano(ecuacion.seLee)} estilos={[volumenesCss]}>
   <main id="texto" class="hoja" tabindex="-1">
     <h1 class="solo-lectores">{titulo}</h1>
     <Editorial libro={libro}>

@@ -98,7 +98,7 @@ const dePrueba = {
 const muchos: Ecuacion = {
   ...dePrueba,
   id: 'ec-prueba-muchos-simbolos',
-  titulo: 'Seis símbolos seguidos',
+  titulo: 'Seis símbolos seguidos y un `fork`',
   tex: 'P = \\alpha \\cdot N \\cdot C \\cdot V^2 \\cdot f',
   simbolos: [
     simbolo('alfa', '\\alpha', 'actividad', {
@@ -108,7 +108,7 @@ const muchos: Ecuacion = {
       inicial: 0.001,
       escala: 'logaritmica',
     }),
-    simbolo('N', 'N', 'número de hilos', { maximo: 100, inicial: 28, escala: 'logaritmica' }),
+    simbolo('N', 'N', 'veces que sale `fork`', { maximo: 100, inicial: 28, escala: 'logaritmica' }),
     simbolo('C', 'C', 'capacidad de un hilo', { unidad: 'fF' }),
     simbolo('V', 'V', 'tensión', { minimo: 0.5, maximo: 3.3, paso: 0.05, inicial: 1, unidad: 'V' }),
     simbolo('f', 'f', 'frecuencia', { unidad: 'GHz' }),

@@ -36,7 +36,9 @@ const ecuaciones = [...(await abrirLibro()).contenido.ecuaciones.values()].sort(
               </a>
             </h2>
             <div class="formula" set:html={dibujarSuelta(ecuacion.tex)} />
-            <p>{ecuacion.seLee}</p>
+            <p>
+              <Marcado texto={ecuacion.seLee} />
+            </p>
           </div>
         </li>
       ))}

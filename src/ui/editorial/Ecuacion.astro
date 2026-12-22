@@ -13,6 +13,7 @@ import { paradaDe } from '#dominio/explicaciones/formula/recorrido.ts';
 import { anclaDe } from '#aplicacion/direcciones.ts';
 import { Marcado } from '#ui/texto/Marcado.tsx';
 import hojaDeFormulas from '#ui/estilo/formulas.css?url';
+import { aTextoPlano } from '#dominio/texto/marcado.ts';
 import { alcanceDe, esperado } from './alcance.ts';
 import { nombrador } from './consultas.ts';
 import { conUnidad, curvaDe, enFormula, junto } from './ecuacion/dibujo.ts';
@@ -63,6 +64,16 @@ const tiras = (ecuacion?.simbolos ?? []).map((simbolo, lugar) => {
 });
 const nombrar = (termino: IdTermino): string =>
   alcance === null ? termino : nombrador(alcance.libro)(termino);
+const plano = (texto: string): string => aTextoPlano(texto, nombrar);
+/** «aciertos, que se lee «a».», en una lista para que ningún salto de línea se vea como un espacio. */
+const titular = ({ nombre, seLee }: { readonly nombre: string; readonly seLee: string }) => [
+  <b>
+    <Marcado texto={nombre} nombrar={nombrar} />
+  </b>,
+  ', que se lee «',
+  <Marcado texto={seLee} nombrar={nombrar} />,
+  '».',
+];
 const numeros = {
   ...Object.fromEntries((ecuacion?.simbolos ?? []).map((uno) => [uno.id, enFormula(uno.inicial)])),
   [RESULTADO]: conUnidad(resultado, ecuacion?.resultado.unidad ?? null),
@@ -105,24 +116,24 @@ const medidas = ecuacion === null ? {} : medidasDe(ecuacion, numeros);
       </div>
       <div class="ec-dicho">
         <p class="ec-lee" data-lee>
-          {ecuacion.seLee}
+          <Marcado texto={ecuacion.seLee} nombrar={nombrar} abre />
         </p>
         {ecuacion.simbolos.map((simbolo) => (
           <p id={`${ecuacion.id}-${simbolo.id}`} data-de={simbolo.id}>
-            <b>{simbolo.nombre}</b>, que se lee «{simbolo.seLee}».{' '}
-            <Marcado texto={simbolo.queEs} nombrar={nombrar} abre />
+            {titular(simbolo)} <Marcado texto={simbolo.queEs} nombrar={nombrar} abre />
           </p>
         ))}
         <p data-de={RESULTADO}>
-          <b>{ecuacion.resultado.nombre}</b>, que se lee «{ecuacion.resultado.seLee}».{' '}
-          <Marcado texto={ecuacion.resultado.queEs} nombrar={nombrar} abre />
+          {titular(ecuacion.resultado)} <Marcado texto={ecuacion.resultado.queEs} nombrar={nombrar} abre />
         </p>
       </div>
       <ul class="ec-tiras">
         {tiras.map(({ simbolo, curva, parada, ultima }) => (
-          <li class="ec-tira" data-simbolo={simbolo.id} data-nombre={simbolo.nombre}>
+          <li class="ec-tira" data-simbolo={simbolo.id} data-nombre={plano(simbolo.nombre)}>
             <span class="ec-letra" aria-hidden="true" set:html={dibujarSimbolo(simbolo.tex)} />
-            <span class="ec-nombre">{simbolo.nombre}</span>
+            <span class="ec-nombre">
+              <Marcado texto={simbolo.nombre} nombrar={nombrar} />
+            </span>
             <span
               class="ec-regla"
               style={`--sitio:${(100 * parada) / Math.max(1, ultima)}%;--altura:${altura}%`}
@@ -139,7 +150,7 @@ const medidas = ecuacion === null ? {} : medidasDe(ecuacion, numeros);
                 value={parada}
                 disabled
                 autocomplete="off"
-                aria-label={simbolo.nombre}
+                aria-label={plano(simbolo.nombre)}
                 aria-describedby={`${ecuacion.id}-${simbolo.id}`}
                 aria-valuetext={conUnidad(simbolo.inicial, simbolo.unidad)}
                 data-mando={simbolo.id}
@@ -151,9 +162,11 @@ const medidas = ecuacion === null ? {} : medidasDe(ecuacion, numeros);
           </li>
         ))}
       </ul>
-      <p class="ec-resultado" data-simbolo={RESULTADO} data-nombre={ecuacion.resultado.nombre}>
+      <p class="ec-resultado" data-simbolo={RESULTADO} data-nombre={plano(ecuacion.resultado.nombre)}>
         <span class="ec-letra" aria-hidden="true" set:html={dibujarSimbolo(ecuacion.resultado.tex)} />
-        <span class="ec-nombre">{ecuacion.resultado.nombre}</span>
+        <span class="ec-nombre">
+          <Marcado texto={ecuacion.resultado.nombre} nombrar={nombrar} />
+        </span>
         <output class="ec-valor" data-salida>
           {numeros[RESULTADO]}
         </output>

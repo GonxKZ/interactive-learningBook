@@ -11,9 +11,9 @@ export function rotular(figura: HTMLElement): void {
   const caja = lamina.getBoundingClientRect();
   const deFormula = formula.getBoundingClientRect();
   const nombres = new Map(
-    [...figura.querySelectorAll<HTMLElement>('[data-nombre]')].map(({ dataset }) => [
-      dataset['simbolo'] ?? '',
-      dataset['nombre'] ?? '',
+    [...figura.querySelectorAll<HTMLElement>('[data-nombre]')].map((fila) => [
+      fila.dataset['simbolo'] ?? '',
+      fila.querySelector('.ec-nombre'),
     ]),
   );
   /** Lo que una línea no puede atravesar: las letras y las rayas de las fracciones. */
@@ -43,7 +43,8 @@ export function rotular(figura: HTMLElement): void {
     const rotulo = document.createElement('span');
     rotulo.className = 'ec-rotulo';
     rotulo.dataset['simbolo'] = simbolo;
-    rotulo.textContent = nombre;
+    // Con sus marcas: un nombre puede llevar código.
+    rotulo.append(...(nombre?.cloneNode(true).childNodes ?? []));
     return rotulo;
   });
   hueco.replaceChildren(...rotulos);

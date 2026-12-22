@@ -18,6 +18,9 @@ const tarea = (nombre: string, nice: number, resto: Partial<Encargo> = {}): Enca
 const deQuien = ({ tareas }: Estado, nombre: string) => tareas.find((una) => una.nombre === nombre);
 const parteDe = (estado: Estado, nombre: string): number =>
   (deQuien(estado, nombre)?.corrido ?? 0) / (estado.ahora || 1);
+const virtualDe = (estado: Estado, nombre: string): number => deQuien(estado, nombre)?.virtual ?? 0;
+/** Lo que puede adelantarse un reloj en un turno, en microsegundos: lo que dura el rato entero de CFS. */
+const UN_TURNO = 48_000;
 const ratosDe = ({ ratos }: Estado, nombre: string): readonly number[] =>
   ratos.filter(({ quien }) => quien === nombre).map(({ desde, hasta }) => hasta - desde);
 const peorEspera = (estado: Estado, nombre: string): number =>
@@ -41,17 +44,17 @@ const amable: Escena = {
   horizonte: 12,
   fotogramas: [0, 1, 2, 12],
   prediccion: {
-    pregunta: '¿Con cuánto procesador se queda A?',
-    opciones: ['El 52 %', 'El 75 %', 'El 95 %'],
+    pregunta: '¿Cuál de los dos relojes irá más adelantado cuando hayan corrido las dos varias veces?',
+    opciones: ['El de A, que corre más rato', 'Irán casi iguales', 'El de B, que avanza más deprisa'],
     segun: 'esta-historia',
     hastaElHorizonte: true,
     correcta: ([{ estado }]) => {
-      const parte = parteDe(estado, 'A');
-      if (parte < 0.6) return 0;
-      return parte < 0.85 ? 1 : 2;
+      const ventaja = virtualDe(estado, 'A') - virtualDe(estado, 'B');
+      if (Math.abs(ventaja) <= UN_TURNO) return 1;
+      return ventaja > 0 ? 0 : 2;
     },
     explicacion: ([{ estado }]) =>
-      `Con el ${enTanto(parteDe(estado, 'A'))}. El peso de nice 0 es 1024 y el de nice 5 es 335, así que A corre algo más del triple. A los dos relojes les pasa el mismo tiempo virtual.`,
+      `El de A marca ${enMs(virtualDe(estado, 'A'))} y el de B, ${enMs(virtualDe(estado, 'B'))}. Corre siempre el más atrasado, así que ninguno se escapa. Para que los dos relojes avancen lo mismo, A se ha llevado el ${enTanto(parteDe(estado, 'A'))} del procesador.`,
   },
 };
 

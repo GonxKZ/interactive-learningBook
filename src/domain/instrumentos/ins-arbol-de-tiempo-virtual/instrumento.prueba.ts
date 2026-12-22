@@ -170,7 +170,7 @@ describe('las piezas', () => {
 
 describe('lo que descubre cada escena', () => {
   it.each([
-    ['amable', 1, 'Con el 75,4 %.'],
+    ['amable', 1, 'A se ha llevado el 75,4 % del procesador.'],
     ['misma-distancia', 1, 'El 75,3 % y el 75,3 %.'],
     [
       'dormilona',
@@ -199,8 +199,17 @@ describe('lo que descubre cada escena', () => {
     }).estado;
 
   it('señalaría otra opción si saliera otra cosa', () => {
-    expect(contestar('amable', conNice(0, 0))).toBe(0);
-    expect(contestar('amable', conNice(0, 19))).toBe(2);
+    const { estado } = enEscena('amable', 12);
+    const adelantar = (quien: string, cuanto: number): Estado => ({
+      ...estado,
+      tareas: estado.tareas.map((una) =>
+        una.nombre === quien ? { ...una, virtual: una.virtual + cuanto } : una,
+      ),
+    });
+    expect(contestar('amable', adelantar('A', 48_001))).toBe(0);
+    expect(contestar('amable', adelantar('A', 48_000))).toBe(1);
+    expect(contestar('amable', adelantar('B', 48_000))).toBe(1);
+    expect(contestar('amable', adelantar('B', 48_001))).toBe(2);
     expect(contestar('misma-distancia', conNice(0, 5), conNice(0, 0))).toBe(0);
     expect(contestar('misma-distancia', conNice(0, 0), conNice(0, 5))).toBe(2);
     expect(contestar('dormilona', enEscena('dormilona', 20, { alDespertar: 'minimo' }).estado)).toBe(0);

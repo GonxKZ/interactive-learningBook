@@ -50,6 +50,46 @@ describe('palabras de un texto', () => {
     expect(palabrasDe('AArch64')[0]?.partes).toEqual(['a', 'arch64']);
   });
 
+  it.each([
+    ['behaviour', 'behavior'],
+    ['colours', 'colors'],
+    ['optimisations', 'optimizations'],
+    ['initialise', 'initialize'],
+    ['virtualisation', 'virtualization'],
+    ['analysed', 'analyzed'],
+    ['modelling', 'modeling'],
+    ['marshalling', 'marshaling'],
+    ['cancelled', 'canceled'],
+    ['defence', 'defense'],
+    ['licences', 'licenses'],
+    ['colouring', 'coloring'],
+    ['behavioural', 'behavioral'],
+    ['neighbourhood', 'neighborhood'],
+    ['unlabelled', 'unlabeled'],
+    ['defenceless', 'defenseless'],
+  ])('«%s», en inglés británico, se lee como el americano «%s»', (britanico, americano) => {
+    expect(formas(britanico)).toEqual([americano]);
+  });
+
+  it.each([
+    'four',
+    'hour',
+    'our',
+    'flour',
+    'rise',
+    'noise',
+    'precisa',
+    'precisely',
+    'lyse',
+    'encourages',
+    'análisis',
+    'calling',
+    'filling',
+    'controllers',
+  ])('«%s» no cambia, aunque acabe parecido', (palabra) => {
+    expect(formas(palabra)).toEqual([plegar(palabra)]);
+  });
+
   it('las siglas en plural no se parten', () => {
     for (const sigla of ['TLBs', 'GPUs', 'CPUs', 'IDEs', 'LLVM']) {
       expect(palabrasDe(sigla)[0]?.partes).toEqual([]);

@@ -301,6 +301,12 @@ const relaciones: readonly Relacion[] = [
     'lee-short',
     'Que quepa en el objeto no cuenta. La lista habla de tipos y no de tamaños.',
   ),
+  pasa('lee-int', 'hueco-similar', 'Es el mismo tipo.'),
+  pasa('lee-const', 'hueco-similar', 'El `const` no cuenta para decidir si dos tipos son similares.'),
+  pasa('lee-unsigned', 'hueco-signo-cpp', 'Solo cambia el signo.'),
+  pasa('lee-bytes', 'hueco-bytes-cpp', '`unsigned char` está en las dos listas.'),
+  detiene('lista-cpp', 'lee-float', 'Tampoco aquí hay sitio para un `float`.'),
+  detiene('lista-cpp', 'lee-short', 'Igual que en C, ser más pequeño no da permiso.'),
   detiene(
     'lista-cpp',
     'lee-caja',

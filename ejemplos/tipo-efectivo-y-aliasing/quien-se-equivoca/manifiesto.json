@@ -6,6 +6,17 @@
   ],
   "pasos": [
     {
+      "id": "clang-o2",
+      "titulo": "Clang con -O2",
+      "orden": "clang -std=c23 -O2 -Wall -Wextra rellenar.c -o rellenar && ./rellenar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5.60519e-45"
+        }
+      }
+    },
+    {
       "id": "niveles",
       "titulo": "Los dos compiladores, en cada nivel",
       "orden": "for c in gcc clang; do for o in -O0 -O1 -O2 -O3 '-O2 -fno-strict-aliasing'; do $c -std=c23 -Wall -Wextra $o rellenar.c -o r && echo \"$c $o: $(./r)\"; done; done",

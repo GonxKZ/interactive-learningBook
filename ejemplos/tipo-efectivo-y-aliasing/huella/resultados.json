@@ -1,8 +1,8 @@
 {
   "id": "tipo-efectivo-y-aliasing/huella",
-  "huella": "74aa7cf12e3c542fe753fe552f3610553bf6fd387d1974856608e375fcc686a9",
+  "huella": "8e35da0ca4e2d344cda22b9b53b87ecd09a4c541da1f8439ef2099c734dc404f",
   "huellas": {
-    "manifiesto": "180922847fecd1d97243a2eeac30e1d40b031a9821075b07f4b69144ae4f6cf4",
+    "manifiesto": "59146c87fc760a418b688c17d8b17b3100054c4ffbe45d2012ff33f6e0d3bc0e",
     "archivos": [
       {
         "nombre": "huella.c",
@@ -11,10 +11,18 @@
       {
         "nombre": "bien.c",
         "huella": "42ec92c3cd0b75f2503817e7bf58dba1439eaa69ceea8193daa8baaacd8b07ab"
+      },
+      {
+        "nombre": "con-chivato.c",
+        "huella": "8ab5c5de8e8e48f6445f79396b8a286b7f79b41497ed65a4c9efc25e68960af7"
+      },
+      {
+        "nombre": "mostrar.c",
+        "huella": "98821df77e1deb1ef01b3db4447f022b80c8260b47adfe8355d616f371371791"
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:01:03.611Z",
+  "ejecutado": "2026-12-22T04:47:00.367Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -52,7 +60,7 @@
       "orden": "gcc -std=c23 -O2 huella.c -o huella && for i in 1 2 3; do LD_LIBRARY_PATH=/usr/lib ./huella; done",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "antes:   43c13a02\ndespués: 43c13a02\nantes:   956c797c\ndespués: 956c797c\nantes:   f94cf0f1\ndespués: f94cf0f1\n",
+      "salida": "antes:   7a9f14aa\ndespués: 7a9f14aa\nantes:   e4e8c6b6\ndespués: e4e8c6b6\nantes:   3ae54a78\ndespués: 3ae54a78\n",
       "errores": ""
     },
     {
@@ -69,6 +77,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "gcc\nantes:   6f400000\ndespués: 6f800000\nclang\nantes:   6f400000\ndespués: 6f800000\n",
+      "errores": ""
+    },
+    {
+      "id": "chivato",
+      "orden": "gcc -std=c23 -O2 con-chivato.c mostrar.c -o chivato && ./chivato",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 0.5 1 1.5 \nantes:   6f400000\n0 0.5 1 2 \ndespués: 6f800000\n",
       "errores": ""
     }
   ]

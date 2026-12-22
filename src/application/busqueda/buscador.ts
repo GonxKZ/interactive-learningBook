@@ -39,3 +39,19 @@ export interface Buscador {
   /** De mejor a peor. Quien llama descarta las respuestas que llegan tarde. */
   readonly buscar: (consulta: Consulta) => Promise<readonly Hallazgo[]>;
 }
+
+export interface Avance {
+  /** Con cuántas partes del índice se está buscando. */
+  readonly partes: number;
+  /** Por qué no están todas, si algo ha fallado. */
+  readonly falta: string | null;
+}
+
+/** El que contesta mientras se escribe. Su índice llega por partes, y busca con las que tenga. */
+export interface BuscadorDeNombres extends Buscador {
+  /**
+   * Avisa cuando hay más nombres entre los que buscar, o cuando no se han podido traer. Devuelve cómo dejar
+   * de escuchar.
+   */
+  readonly alAvanzar: (oyente: (avance: Avance) => void) => () => void;
+}

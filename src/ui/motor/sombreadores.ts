@@ -71,6 +71,7 @@ out vec3 v_rel; out vec3 v_c; out vec3 v_normal; out vec3 v_nl; out float v_fase
 uniform vec4 u_rayo;
 uniform float u_pixel;                 // lo que mide un píxel a distancia 1
 uniform float u_bisel;                 // canto mínimo para que recoja luz, en unidades del nivel
+uniform float u_redondo;               // cuánto se redondean los cantos, de 0 a 1: en la estampa son rectos
 #ifdef PAPEL
 uniform vec4 u_caida;                  // sombra en la página: hacia dónde cae por cada altura, altura de partida y cuánto cuenta lo que asoma
 #endif
@@ -108,7 +109,7 @@ void main(){
       }
       en.y -= max(0., gordo - semi.y); semi = max(semi, vec3(gordo));
     }
-    semi *= presencia; float menor = min(semi.x, min(semi.y, semi.z)); canto = min(max(canto, min(u_bisel, menor * .3)), menor);
+    semi *= presencia; float menor = min(semi.x, min(semi.y, semi.z)); canto = min(max(canto * u_redondo, min(u_bisel, menor * .3)), menor);
     vec3 s = a_signo.xyz; float base = 0.;
     if(u_forma == 8){                // lo que llena un vaso: una columna hasta su nivel
       float pared = i_hechura.y; float alto = max(0., (semi.y * 2. - pared * 1.6) * lleno); if(lleno < .004) falta = true;
@@ -369,20 +370,22 @@ void main(){
   materia += u_dato * luz * .5 * (1. - hueco); materia = aPantalla(neutro(materia));
 
   /* ---- En tinta ---- */
-  float l = clamp((dot(n, u_solDir) + .35) / 1.2, 0., 1.); float tono = (.6 - .56 * l * l * (3. - 2. * l)) * .82 + m2.x * .62 - aclara * .12;
-  float sombra = l > .2 ? 1. - s : 0.; float cruce = 0.; vec2 q; vec2 dim;
+  // Las mismas cuentas que en grabar.ts: al despegarse de la página no puede cambiar ni una línea.
+  float l = clamp((dot(n, u_solDir) + .35) / 1.2, 0., 1.); float tono = clamp((.6 - .56 * l * l * (3. - 2. * l)) * .82 + m2.x * .62 - aclara * .12, 0., 1.);
+  bool apenas = m2.y > 1.5; if(apenas) tono = max(0., tono - .1) * .8;
+  // Las sombras que echan otros se graban solo en lo que mira hacia arriba.
+  float sombra = l > .2 && n.y > .95 ? 1. - s : 0.; float cruce = 0.; vec2 q; vec2 dim;
   if(g_tapa){ vec3 lado = normalize(cross(vec3(0., 1., 0.), n)); q = vec2(dot(g_p - u_nivel.xyz, lado), g_p.y - u_nivel.y); dim = vec2(1e6); tono = .1; sombra = 0.; }
   else if(curva){ q = vec2(v_nl.x, v_c.y); dim = vec2(1e6, v_semi.y * 2.); }
   else if(arriba){ q = v_c.xz; dim = v_semi.xz * 2.; } else if(an.z > an.x){ q = v_c.xy; dim = v_semi.xy * 2.; } else { q = v_c.zy; dim = v_semi.zy * 2.; }
-  vec2 pxs = vec2(porUnidad(q.x), porUnidad(q.y));
-  if(curva) tono += .16 * pow(abs(dot(n, u_vista[0])), 3.);
-  float claro = min(tono, ${TONO_MAXIMO});
-  if(u_oscuro) tono = clamp(.4 - tono * .62, .015, .42) * (1. - .82 * sombra);
-  else { tono += .27 * sombra; cruce = max(0., tono - ${TONO_DE_CRUCE}) * .9 + .12 * sombra; tono = min(tono, ${TONO_MAXIMO}); }
+  vec2 pxs = vec2(porUnidad(q.x), porUnidad(q.y)); bool dePie = m2.y > .5 && !apenas && !arriba && !curva;
+  // La luz se va perdiendo hacia el pie de las paredes.
+  float pie = g_tapa || curva || arriba || dePie ? 0. : .08 * (.5 - q.y / dim.y); float claro = min(tono, ${TONO_MAXIMO}) + pie;
+  if(u_oscuro) tono = smoothstep(.01, .02, tono) * clamp(.4 - claro * .62, .015, .42) * (1. - .82 * sombra);
+  else { tono += .27 * sombra; cruce = max(0., tono - ${TONO_DE_CRUCE}) * .9 + .12 * sombra; tono = min(tono, ${TONO_MAXIMO}) + pie; }
   float tinta = 0.;
   if(g_tapa) tinta = rayas(q, int(m1.y + .5) == 0 ? 3 : int(m1.y + .5), px) * .9;
-  else if(m2.y > 1.5) tinta = u_oscuro ? 0. : rayar(q.y, q.x, pxs.y, max(0., tono - .1) * .8, max(0., claro - .1) * .8);
-  else if(m2.y > .5 && !arriba && !curva) tinta = rayar(q.x, q.y, pxs.x, tono, claro);
+  else if(dePie) tinta = rayar(q.x, q.y, pxs.x, tono, claro);
   else tinta = rayar(q.y, q.x, pxs.y, tono, claro);
   // Una cara de menos de seis puntos cuadrados se queda en papel: una sola línea ya la llenaría.
   vec2 lados = min(dim * pxs, vec2(1e4)) / u_punto;
@@ -556,7 +559,8 @@ void main(){
   if(u_conCorte > .5 && dot(u_corte.xyz, v_rel) + u_corte.w > 0.) discard;
   float cuanto = smoothstep(0., 1., clamp(u_materia * 1.7 - v_fase * .7, 0., 1.)); bool esHueco = v_tinta > ${DEBAJO - 0.5};
   // En la estampa, la serigrafía de un chip y la letra de lo encendido se leen por el hueco que dejan en el rayado.
-  if(esHueco) a = (1. - cuanto) * smoothstep(${HOLGURA_DE_LETRA.toFixed(2)}, ${(HOLGURA_DE_LETRA * 0.7).toFixed(2)}, length(max(abs(v_rotulo) - v_medio, 0.)));
+  // A medio camino, un recuadro de papel sobre la pieza oscura se vería como una mancha: se va en cuanto entra la materia.
+  if(esHueco) a = (1. - smoothstep(0., .35, cuanto)) * smoothstep(${HOLGURA_DE_LETRA.toFixed(2)}, ${(HOLGURA_DE_LETRA * 0.7).toFixed(2)}, length(max(abs(v_rotulo) - v_medio, 0.)));
   if(a < .01) discard;
   vec2 px = 1. / vec2(textureSize(u_suma, 0)); vec2 uv = gl_FragCoord.xy * px; if(tapa(vec3(uv, z), roce)) discard; float libre = 0.; vec2 aqui = mirar(vec3(uv, z), roce);
   for(int i = 0; i < 8; i++){

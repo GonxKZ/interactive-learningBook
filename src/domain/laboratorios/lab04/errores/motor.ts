@@ -7,10 +7,9 @@ import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { haCambiado } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Invariante, Motor, Narracion, Transicion } from '#dominio/laboratorios/nucleo/motor.ts';
 import { numero } from '../comun/textos.ts';
-import { MAYOR_BLOQUE, recorrerLista } from './confiado.ts';
+import { MAYOR_BLOQUE } from './confiado.ts';
 import { vale } from './generaciones.ts';
 import type { Final, Hecho } from './hechos.ts';
-import type { EstadoDeNada } from './nada.ts';
 import { NOMBRES, contarFinal, contarHecho, contarInstruccion, variableDe } from './narrar.ts';
 import type { Falta } from './narrar.ts';
 import { VERDAD_INICIAL, alcance, escribirEnC, guardaPunteroEnLaCuenta, juzgar } from './programa.ts';
@@ -325,19 +324,12 @@ function narrar(suceso: SucesoDeErrores): Narracion {
   }
 }
 
-/** ¿Dice cada lista de libres la verdad: que acaba, y que nada de lo que tiene es de nadie? */
-function listasSanas({ asignador, reparto }: Pick<EstadoDeNada, 'asignador' | 'reparto'>): boolean {
-  return Object.keys(asignador.cabezas).every((mide) => {
-    const { libres, acaba } = recorrerLista(asignador, Number(mide));
-    return acaba === 'bien' && !reparto.some((uno) => uno.vivo && libres.includes(uno.direccion));
-  });
-}
-
-function repartoSano({ memoria }: Puesto): boolean {
-  if (memoria.clase === 'nada') return listasSanas(memoria.estado);
-  if (memoria.clase === 'capacidades') return listasSanas(memoria.estado);
-  return memoria.clase !== 'valores' || !memoria.estado.haRepetido;
-}
+/** Lo que puede dejar mal las listas de un asignador. Desde entonces puede entregar dos veces el mismo sitio. */
+const ESTROPEAN: ReadonlySet<Falta> = new Set<Falta>([
+  'uso-tras-liberar',
+  'doble-liberacion',
+  'fuera-del-bloque',
+]);
 
 function sinSolaparse({ memoria }: Puesto): boolean {
   if (memoria.clase === 'sombra' || memoria.clase === 'generaciones') return true;
@@ -364,10 +356,11 @@ function sombraExacta({ memoria }: Puesto): boolean {
   });
 }
 
-/** Un handle que la tabla acepta lleva al bloque para el que se hizo. */
+/** Un handle que la tabla acepta lleva al bloque para el que se hizo. Si el programa se ha parado, ya no cambia. */
 const handlesFieles = ({ puestos, verdad }: EstadoDeErrores): boolean =>
   puestos.every(
-    ({ memoria }) =>
+    ({ memoria, parado }) =>
+      parado ||
       memoria.clase !== 'generaciones' ||
       Object.entries(memoria.estado.variables).every(
         ([variable, handle]) =>
@@ -380,7 +373,7 @@ const handlesFieles = ({ puestos, verdad }: EstadoDeErrores): boolean =>
 const invariantes: readonly Invariante<EstadoDeErrores>[] = [
   {
     nombre: 'Cada byte tiene un solo dueño',
-    exigible: ({ puestos }) => puestos.every(repartoSano),
+    exigible: ({ faltas }) => !faltas.some(({ falta }) => ESTROPEAN.has(falta)),
     seCumple: ({ puestos }) => puestos.every(sinSolaparse),
   },
   {

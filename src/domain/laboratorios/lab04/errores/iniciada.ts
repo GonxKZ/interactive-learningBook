@@ -30,8 +30,6 @@ export interface EstadoDeIniciada {
   readonly regiones: Readonly<Record<number, Region>>;
   readonly variables: Readonly<Record<string, number>>;
   readonly reparto: readonly Entregado[];
-  /** Algún trozo ha estado dos veces a la vez entre los libres, así que se ha podido entregar a dos. */
-  readonly haRepetido: boolean;
 }
 
 export const INICIADA_VACIA: EstadoDeIniciada = {
@@ -39,7 +37,6 @@ export const INICIADA_VACIA: EstadoDeIniciada = {
   regiones: {},
   variables: {},
   reparto: [],
-  haRepetido: false,
 };
 
 export const direccionDeLugar = ({ clase, numero }: Lugar): number =>
@@ -138,7 +135,6 @@ function liberarBloque(
     estado: {
       ...estado,
       clases: dejar(estado.clases, lugar),
-      haRepetido: estado.haRepetido || estado.clases[clase]?.libres.includes(lugar.numero) === true,
       regiones: poner(estado.regiones, direccion, { vacios: todos(ultimo?.bytes ?? 0, true) }),
       reparto: estado.reparto.map((uno) => (uno === suyo ? { ...uno, vivo: false } : uno)),
     },

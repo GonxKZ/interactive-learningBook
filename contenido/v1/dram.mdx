@@ -310,7 +310,7 @@ El mismo hilo recibe nodos quince veces más deprisa, y los chips son los mismos
 
 Cuando la siguiente dirección depende de la respuesta anterior, solo puede haber una lectura en marcha. Con cuatro listas, el procesador pide el nodo de la segunda sin esperar al de la primera, y los bancos trabajan a la vez. Una lectura dura 116,5 ns y llega un nodo cada 31,1, así que por el camino van $116{,}5 / 31{,}1 \approx 3{,}7$, casi los cuatro. Esa división vale para cualquier cola en la que entra tanto como sale, y te servirá muchas veces. Lo que hay en marcha es lo que dura cada lectura partido por lo que pasa entre dos llegadas.
 
-Con treinta y dos, la misma cuenta da quince, y las listas son treinta y dos. Lo que falla es el 116,5, que es lo que dura una lectura cuando la memoria no tiene otra cosa que hacer. Empieza por lo que sí se sabe. Si llega un nodo cada 7,8 ns y las listas van por turno, cada una recibe el suyo cada $32 \cdot 7{,}8 \approx 250$ ns, más del doble que cuando iba sola. Están haciendo cola, y de una parte se sabe dónde. Cada núcleo de este procesador lleva la cuenta de 24 fallos de caché como mucho <F id="amd-2023-sog-zen4-57647" en="§2.12, p. 40" />, así que ocho de las 32 listas, por lo menos, esperan dentro a que les toque salir. Las demás harán la suya en el controlador o en los bancos, y con esta medida no se puede saber. Cargar más la memoria todavía da más nodos por segundo, pero cada uno llega más tarde.
+Con treinta y dos, la misma cuenta da quince, y las listas son treinta y dos. Lo que falla es el 116,5, que es lo que dura una lectura cuando la memoria no tiene otra cosa que hacer. Empieza por lo que sí se sabe. Si llega un nodo cada 7,8 ns y las listas van por turno, cada una recibe el suyo cada $32 \cdot 7{,}8 \approx 250\ \text{ns}$, más del doble que cuando iba sola. Están haciendo cola, y de una parte se sabe dónde. Cada núcleo de este procesador lleva la cuenta de 24 fallos de caché como mucho <F id="amd-2023-sog-zen4-57647" en="§2.12, p. 40" />, así que ocho de las 32 listas, por lo menos, esperan dentro a que les toque salir. Las demás harán la suya en el controlador o en los bancos, y con esta medida no se puede saber. Cargar más la memoria todavía da más nodos por segundo, pero cada uno llega más tarde.
 
 La última línea lee los mismos 512 MiB en orden, y llega una línea cada 1,9 ns. Ahí se junta todo lo que has visto en este capítulo. Las direcciones se saben de antemano y la <T id="prebusqueda">prebúsqueda</T> las pide antes de tiempo. Están seguidas, así que caen en filas ya abiertas. Y el controlador las ha repartido entre canales y bancos.
 
@@ -459,9 +459,9 @@ La primera lectura cuesta lo mismo en los dos casos.
 
 <Solucion>
 
-En la misma fila, abrir una vez y pedir cuatro columnas son $15 + 4 \cdot 15 = 75$ ns.
+En la misma fila, abrir una vez y pedir cuatro columnas son $15 + 4 \cdot 15 = 75\ \text{ns}$.
 
-Con cuatro filas, la primera cuesta 30 y las otras tres 45 cada una, porque antes hay que cerrar. Son $30 + 3 \cdot 45 = 165$ ns, más del doble.
+Con cuatro filas, la primera cuesta 30 y las otras tres 45 cada una, porque antes hay que cerrar. Son $30 + 3 \cdot 45 = 165\ \text{ns}$, más del doble.
 
 Con el `tRAS` sale peor. La fila tiene que estar abierta 35 ns y solo la habíamos tenido 30, así que hay que esperar otros 5 antes de cada cierre. Hay tres cierres, y el total sube a 180. En la misma fila no cambia nada, porque no se cierra.
 
@@ -535,9 +535,9 @@ Una simulación guarda $10^7$ partículas de 64 bytes cada una y en cada fotogra
 
 <Solucion>
 
-En la lista, cada nodo dice dónde está el siguiente. Son $10^7 \cdot 116{,}5$ ns, más de un segundo. Se come unos setenta fotogramas para dibujar uno.
+En la lista, cada nodo dice dónde está el siguiente. Son $10^7 \cdot 116{,}5\ \text{ns}$, más de un segundo. Se come unos setenta fotogramas para dibujar uno.
 
-En el array, $10^7 \cdot 1{,}9$ ns son 19 milisegundos. Es sesenta veces menos y aun así no cabe, y eso sin haber calculado nada con las partículas. Con dos hilos quizá sí, si el ancho de banda da para los dos.
+En el array, $10^7 \cdot 1{,}9\ \text{ns}$ son 19 milisegundos. Es sesenta veces menos y aun así no cabe, y eso sin haber calculado nada con las partículas. Con dos hilos quizá sí, si el ancho de banda da para los dos.
 
 El siguiente paso está en los datos. Si para mover una partícula solo hacen falta su posición y su velocidad, traer los 64 bytes es malgastar viajes. Guardar juntas todas las posiciones y juntas todas las velocidades llena cada línea de cosas útiles. Lo verás con esta misma simulación en <C id="diseno-orientado-a-datos">Pensar en los datos</C>.
 
@@ -557,7 +557,7 @@ La víctima tiene dos vecinas, pero las dos están en el mismo banco.
 
 <Solucion>
 
-$139\,000 \cdot 50$ ns son 6,95 milisegundos. Las dos vecinas se reparten las aperturas, porque el banco abre una fila cada vez, así que tener dos no permite dar más golpes.
+$139\,000 \cdot 50\ \text{ns}$ son 6,95 milisegundos. Las dos vecinas se reparten las aperturas, porque el banco abre una fila cada vez, así que tener dos no permite dar más golpes.
 
 Los 8,2 milisegundos salen de una medida. Fueron acortando el plazo hasta que el peor de los módulos dejó de fallar <F id="kim-mutlu-2014-rowhammer" en="§6.2, p. 7" />. En sus pruebas abrían la fila cada 55 ns. Con ese ritmo, 139 000 golpes son 7,6 milisegundos, y ya queda cerca. Además no era el mismo módulo. Los 139 000 golpes son del que llaman A23, y el que obligaba a bajar a 8,2 era el A20.
 

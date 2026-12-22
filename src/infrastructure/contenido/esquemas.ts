@@ -125,7 +125,7 @@ export const mito: z.ZodType<Mito> = z.strictObject({
     pregunta: texto,
     opciones: z.tuple([opcionDeMito, opcionDeMito], opcionDeMito),
   }),
-  contraejemplo: z.strictObject({ ejemplo: idEjemplo, paso: texto }),
+  contraejemplo: z.strictObject({ ejemplo: idEjemplo, paso: texto, archivo: opcional(texto) }),
   queHaPasado: texto,
   verdad: texto,
   dondeSeRompe: texto,

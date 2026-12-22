@@ -1,5 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { expect } from 'vitest';
+import { casos } from '#dominio/compartido/_pruebas/casos.ts';
 import { ensamblar } from './ensamblador.ts';
 import { OPERACIONES, bancosDe, codificar, redondeoDe, sintaxisDe, textoDe } from './instrucciones.ts';
 import type { Instruccion, Operacion } from './instrucciones.ts';
@@ -47,7 +48,7 @@ const instruccion: fc.Arbitrary<Instruccion> = fc.constantFrom(...OPERACIONES).c
   });
 });
 
-test.prop([instruccion], { numRuns: 2000 })(
+test.prop([instruccion], { numRuns: casos(2000) })(
   'escribir una instrucción y volver a ensamblarla da la misma',
   (dada) => {
     const ensamblado = ensamblar(textoDe(dada));

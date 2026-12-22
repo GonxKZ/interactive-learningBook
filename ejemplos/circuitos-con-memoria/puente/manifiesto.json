@@ -1,0 +1,14 @@
+{
+  "id": "circuitos-con-memoria/puente",
+  "titulo": "Las puertas de un puente de un solo carril, comparadas con su tabla",
+  "archivos": ["puente.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra puente.c -o puente && ./puente",
+      "espera": { "clase": "exito", "salida": { "contiene": "diferencias con la tabla: 0 de 16" } }
+    }
+  ],
+  "determinista": true
+}

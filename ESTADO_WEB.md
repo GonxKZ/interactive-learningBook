@@ -55,7 +55,7 @@ El texto, las citas, los programas y los ejercicios están completos. Sus figura
 | Buscador: 128 consultas reales de prueba e índice en tres partes | [#29](https://github.com/GonxKZ/interactive-learningBook/pull/29), [#49](https://github.com/GonxKZ/interactive-learningBook/pull/49), [#66](https://github.com/GonxKZ/interactive-learningBook/pull/66) |
 | Revisión automática del estilo y auditoría visual | [#25](https://github.com/GonxKZ/interactive-learningBook/pull/25), [#38](https://github.com/GonxKZ/interactive-learningBook/pull/38) |
 
-Con lo que había el 22 de diciembre a las 07:10, la construcción terminaba con 2087 páginas y no quedaban errores de tipos ni de estilo de código. En cada PR, la integración continua pasa además las pruebas, las de navegador y la mutación de lo que cambia.
+El 22 de diciembre a las 07:10, `main` junto con los PR [#75](https://github.com/GonxKZ/interactive-learningBook/pull/75), [#160](https://github.com/GonxKZ/interactive-learningBook/pull/160), [#174](https://github.com/GonxKZ/interactive-learningBook/pull/174), [#179](https://github.com/GonxKZ/interactive-learningBook/pull/179) y [#181](https://github.com/GonxKZ/interactive-learningBook/pull/181) se construía entero, con 2087 páginas, y pasaban las 1805 pruebas de esa tanda. En cada PR, la integración continua pasa además las pruebas, las de navegador y la mutación de lo que cambia.
 
 ## Cómo se revisa
 

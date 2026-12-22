@@ -1,9 +1,10 @@
 /** Cómo se cuentan las operaciones de las tablas y cada uno de sus pasos. */
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { Narracion } from '#dominio/laboratorios/nucleo/motor.ts';
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { rango } from '../comun/numeros.ts';
 import type { Relato } from '../comun/taller.ts';
-import { cuantas, entero, enumerar, hex, tamano } from '../comun/texto.ts';
+import { cuantas, enumerar, hex, loPedido, tamano } from '../comun/texto.ts';
 import type { Hecho, Paso, Resultado, Sitios } from './hechos.ts';
 import { CAPACIDAD_MAXIMA, CLAVE_MAXIMA, GRUPO, NINGUNO } from './modelo.ts';
 import type { Operacion } from './modelo.ts';
@@ -13,8 +14,8 @@ export const piezaDeClave = (clave: number): IdPieza => `clave-${clave}`;
 export const piezaDeNodo = (direccion: number): IdPieza => `nodos/${direccion.toString(16)}`;
 const casilla = (indice: number): IdPieza => `casillas/${indice}`;
 
-const la = (clave: number): string => `la ${entero(clave)}`;
-const La = (clave: number): string => `La ${entero(clave)}`;
+const la = (clave: number): string => `la ${numeroEscrito(clave)}`;
+const La = (clave: number): string => `La ${numeroEscrito(clave)}`;
 export const etiquetaEn = (etiqueta: number): string => `0x${etiqueta.toString(16).padStart(2, '0')}`;
 
 /** «la casilla 5», «las casillas 5 a 7» o, si da la vuelta, «las casillas 14 a 1». */
@@ -24,7 +25,7 @@ const tramo = (que: Sitios, desde: number, hasta: number): string => {
 };
 
 function nombrar({ tipo, clave }: Operacion): string {
-  return `${tipo} la clave ${entero(clave)}`;
+  return `${tipo} la clave ${loPedido(clave)}`;
 }
 
 function rotular({ hecho }: Paso): string {
@@ -90,7 +91,7 @@ function contarSondeo({
   empieza,
 }: Hecho & { readonly tipo: 'sondea' }): Narracion {
   const donde = empieza
-    ? `A la clave ${entero(clave)} le toca la casilla ${desde}.`
+    ? `A la clave ${numeroEscrito(clave)} le toca la casilla ${desde}.`
     : `Sigue por ${tramo('casillas', desde, hasta)}.`;
   const ve = {
     esta: desde === hasta ? 'Ahí está.' : `Está en la ${hasta}.`,
@@ -120,7 +121,7 @@ function contarGrupo({
   empieza,
 }: Hecho & { readonly tipo: 'mira-grupo' }): Narracion {
   const donde = empieza
-    ? `A la clave ${entero(clave)} le toca el grupo ${grupo}, con la etiqueta ${etiquetaEn(etiqueta)}.`
+    ? `A la clave ${numeroEscrito(clave)} le toca el grupo ${grupo}, con la etiqueta ${etiquetaEn(etiqueta)}.`
     : `Toca el grupo ${grupo}.`;
   const mira = juntos
     ? 'Una instrucción compara la etiqueta con sus dieciséis bytes de control.'
@@ -161,7 +162,7 @@ function contar({ hecho }: Paso): Narracion {
     case 'mira-cubo': {
       const { clave, cubo, nodo } = hecho;
       return {
-        texto: `A la clave ${entero(clave)} le toca el cubo ${cubo}. ${
+        texto: `A la clave ${numeroEscrito(clave)} le toca el cubo ${cubo}. ${
           nodo === NINGUNO ? `No tiene lista: ${la(clave)} no está.` : `Su lista empieza en ${hex(nodo)}.`
         }`,
         piezas: [`cubos/${cubo}`, 'huella'],
@@ -255,7 +256,7 @@ function contar({ hecho }: Paso): Narracion {
       const { clave, casilla: donde, suya, despues } = hecho;
       const sigue = {
         esta: '',
-        otra: ' Queda por mirar otra de las que coinciden.',
+        otra: ' Falta mirar la siguiente que coincide.',
         'otro-grupo': ` Ya no quedan más, pero al grupo no le queda ninguna vacía: ${la(clave)} puede haber ido a otro.`,
         'no-esta': ` Ya no quedan más y al grupo le sobran casillas vacías: ${la(clave)} no está.`,
       }[despues];
@@ -303,13 +304,13 @@ function resolver({ clave }: Operacion, { tipo }: Resultado): string {
     quitada: 'ya no está',
     'no-estaba': 'no estaba',
   };
-  return `La clave ${entero(clave)} ${texto[tipo]}.`;
+  return `La clave ${numeroEscrito(clave)} ${texto[tipo]}.`;
 }
 
 export function explicarMotivo(motivo: Motivo): string {
   switch (motivo) {
     case 'clave-rara':
-      return `Las claves son números enteros de 0 a ${entero(CLAVE_MAXIMA - 1)}.`;
+      return `Las claves son números enteros de 0 a ${numeroEscrito(CLAVE_MAXIMA - 1)}.`;
     case 'no-crece-mas':
       return `La tabla está llena y esta mesa no pasa de ${CAPACIDAD_MAXIMA} casillas.`;
   }

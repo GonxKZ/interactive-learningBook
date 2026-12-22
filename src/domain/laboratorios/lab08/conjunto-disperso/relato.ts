@@ -1,13 +1,14 @@
 /** Cómo se cuentan las operaciones del conjunto y cada uno de sus pasos. */
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { Narracion } from '#dominio/laboratorios/nucleo/motor.ts';
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import type { Relato } from '../comun/taller.ts';
-import { cuantas, entero, enumerar } from '../comun/texto.ts';
+import { cuantas, enumerar, loPedido } from '../comun/texto.ts';
 import { VACIA } from './modelo.ts';
 import type { EstadoDelConjunto, Handle, Operacion, RegionConCasillas } from './modelo.ts';
 import type { Motivo, Paso, Resultado } from './planes.ts';
 
-const conArticulo = (valor: number): string => `el ${entero(valor)}`;
+const conArticulo = (valor: number): string => `el ${loPedido(valor)}`;
 const casilla = (region: RegionConCasillas, indice: number): string => `\`${region}[${indice}]\``;
 const pieza = (region: RegionConCasillas, indice: number): IdPieza => `${region}/${indice}`;
 export const piezaDeElemento = (valor: number): IdPieza => `elemento-${valor}`;
@@ -50,7 +51,9 @@ function nombrar(operacion: Operacion): string {
 }
 
 const tramo = (region: RegionConCasillas, desde: number, hasta: number): string =>
-  desde === hasta ? casilla(region, desde) : `\`${region}\` de la ${entero(desde)} a la ${entero(hasta)}`;
+  desde === hasta
+    ? casilla(region, desde)
+    : `\`${region}\` de la ${numeroEscrito(desde)} a la ${numeroEscrito(hasta)}`;
 
 function rotular({ hecho }: Paso): string {
   switch (hecho.tipo) {
@@ -66,7 +69,7 @@ function rotular({ hecho }: Paso): string {
       return `Lee el último, ${casilla('denso', hecho.posicion)}`;
     case 'tapa-hueco':
       return hecho.valor === hecho.ultimo
-        ? 'Baja `n` y lo deja fuera'
+        ? 'Lo copia encima de sí mismo y baja `n`'
         : `Pone ${conArticulo(hecho.ultimo)} en el hueco`;
     case 'mira-par':
       return `Mira si es par el de ${casilla('denso', hecho.indice)}`;
@@ -106,6 +109,22 @@ function leido(region: RegionConCasillas, lista: readonly number[]): string {
   if (lista.length === 0)
     return region === 'palabras' ? 'No hay ningún bit encendido.' : 'Todas las casillas están vacías.';
   return `${lista.length === 1 ? 'Ahí está' : 'Ahí están'} ${losElementos(lista)}.`;
+}
+
+function queDiceN(n: number, para: 'parar' | 'acabar' | 'empezar'): string {
+  if (para === 'acabar') return 'no quedan más casillas que mirar';
+  if (n === 0) return 'no hay nada que recorrer';
+  return para === 'parar'
+    ? 'es donde hay que parar'
+    : `se empieza por ${casilla('denso', n - 1)}, la última que cuenta`;
+}
+
+function alPonerNACero(antes: number, borrados: boolean): string {
+  if (borrados) return 'La tabla ya no guarda nada.';
+  if (antes === 0) return 'Ya lo estaba: el conjunto no tenía ningún elemento.';
+  return antes === 1
+    ? 'Con esa escritura deja de contar 1 elemento, y nadie lo ha borrado.'
+    : `Con esa escritura dejan de contar ${numeroEscrito(antes)} elementos, y nadie los ha borrado.`;
 }
 
 function contar({ hecho }: Paso): Narracion {
@@ -160,7 +179,9 @@ function contar({ hecho }: Paso): Narracion {
       ];
       if (valor === ultimo)
         return {
-          texto: `${conArticuloInicial(valor)} era el último. Basta con bajar \`n\` a ${n} para que deje de contar.`,
+          texto:
+            `${conArticuloInicial(valor)} era el último, y el programa no lo comprueba: lo copia encima de sí mismo, ` +
+            `vuelve a escribir un ${hueco} en ${casilla('disperso', ultimo)} y baja \`n\` a ${n}.`,
           piezas,
         };
       return {
@@ -178,12 +199,12 @@ function contar({ hecho }: Paso): Narracion {
       };
     }
     case 'pone-n-a-cero':
+      return { texto: `Pone \`n\` a cero. ${alPonerNACero(hecho.antes, hecho.borrados)}`, piezas: ['n'] };
+    case 'lee-n':
       return {
-        texto: `Pone \`n\` a cero. Con esa escritura dejan de contar ${cuantas(hecho.antes, 'elemento', 'elementos')}, y nadie los ha borrado.`,
+        texto: `\`n\` vale ${numeroEscrito(hecho.n)}: ${queDiceN(hecho.n, hecho.para)}.`,
         piezas: ['n'],
       };
-    case 'lee-n':
-      return { texto: `\`n\` vale ${hecho.n}: es donde hay que parar.`, piezas: ['n'] };
     case 'lee-zona': {
       const { region, desde, hasta, elementos } = hecho;
       return {
@@ -216,12 +237,12 @@ function contar({ hecho }: Paso): Narracion {
     }
     case 'mira-sitio': {
       const { n, casillas } = hecho;
-      const ocupadas = `La tabla tiene ${cuantas(n, 'casilla ocupada', 'casillas ocupadas')} de ${entero(casillas)}`;
+      const ocupadas = `La tabla tiene ${cuantas(n, 'casilla ocupada', 'casillas ocupadas')} de ${numeroEscrito(casillas)}`;
       return {
         texto:
           n < casillas - 1
             ? `${ocupadas}. Cabe otro.`
-            : `${ocupadas}. La que queda no se puede llenar: una búsqueda solo sabe parar al dar con una vacía.`,
+            : `${ocupadas}. La que queda no se puede llenar: la búsqueda de uno que no está solo para al dar con una vacía.`,
         piezas: ['n'],
       };
     }
@@ -261,8 +282,9 @@ function contar({ hecho }: Paso): Narracion {
         piezas: [...new Set([pieza('casillas', hecho.casilla), pieza('casillas', hecho.hueco), 'n'])],
       };
     case 'lee-generacion': {
-      const { ranura, generacion, esperada } = hecho;
+      const { ranura, generacion, esperada, destruido } = hecho;
       const piezas = [pieza('generaciones', ranura)];
+      const deQuien = destruido ? 'es de un objeto que ya no existe' : 'ese handle no se ha repartido nunca';
       if (esperada === null)
         return {
           texto: `La ranura ${ranura} va por la generación ${generacion}. El handle nuevo se la lleva apuntada.`,
@@ -272,7 +294,7 @@ function contar({ hecho }: Paso): Narracion {
         texto:
           generacion === esperada
             ? `La ranura ${ranura} va por la generación ${generacion}, la misma que trae el handle.`
-            : `La ranura ${ranura} va por la generación ${generacion} y el handle trae la ${esperada}: es de un objeto que ya no existe.`,
+            : `La ranura ${ranura} va por la generación ${generacion} y el handle trae la ${esperada}: ${deQuien}.`,
         piezas,
       };
     }
@@ -296,8 +318,8 @@ function contar({ hecho }: Paso): Narracion {
   }
 }
 
-const conArticuloInicial = (valor: number): string => `El ${entero(valor)}`;
-const delValor = (valor: number): string => `del ${entero(valor)}`;
+const conArticuloInicial = (valor: number): string => `El ${numeroEscrito(valor)}`;
+const delValor = (valor: number): string => `del ${numeroEscrito(valor)}`;
 
 function resolver(operacion: Operacion, resultado: Resultado): string {
   const quien = 'valor' in operacion ? conArticuloInicial(operacion.valor) : '';
@@ -348,7 +370,7 @@ export function explicarMotivo({ configuracion }: EstadoDelConjunto, motivo: Mot
   const { universo, generacion } = configuracion;
   switch (motivo) {
     case 'fuera-del-universo':
-      return `Aquí solo caben números del 0 al ${entero(universo - 1)}.`;
+      return `Aquí solo caben números del 0 al ${numeroEscrito(universo - 1)}.`;
     case 'solo-con-handles':
       return 'Este conjunto guarda números sueltos: no reparte handles.';
     case 'no-con-handles':

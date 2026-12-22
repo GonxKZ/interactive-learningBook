@@ -102,10 +102,10 @@ describe('abrir la biblioteca de verdad', () => {
   it('reparte las obras en las ocho clases de acceso, con las copias como su original', () => {
     expect(contar(recursos(), (recurso) => recurso.acceso)).toEqual({
       'borrador-de-norma': 62,
-      'copia-autorizada': 895,
-      'documentacion-oficial': 183,
+      'copia-autorizada': 863,
+      'documentacion-oficial': 152,
       'documento-de-origen': 2,
-      'obra-abierta': 463,
+      'obra-abierta': 526,
       'parcialmente-gratuita': 49,
       propuesta: 67,
       'referencia-comercial': 119,
@@ -117,6 +117,43 @@ describe('abrir la biblioteca de verdad', () => {
       expect(original?.copiaDe).toBeNull();
       expect(copia.acceso).toBe(original?.acceso);
     }
+  });
+
+  /** Cómo nombra `licencia` cada una de las que permiten compartir la obra. */
+  const ABIERTAS = new Map([
+    ['Apache-2.0', /\bApache(?: License|-2\.0)/u],
+    ['BSD / ISC', /\bBSD-\d-Clause\b/u],
+    ['CC0 / Public Domain', /\bCC0\b|\bpublic domain\b|dominio público/iu],
+    ['Creative Commons BY', /\bCC BY \d\.\d\b/u],
+    ['Creative Commons BY-NC', /\bCC BY-NC\b|Attribution-NonCommercial/u],
+    ['Creative Commons BY-ND', /\bCC BY-ND \d/u],
+    ['Creative Commons BY-SA', /\bCC BY-SA \d/u],
+    ['GNU GPL / GFDL', /\bGNU\b|\bGPL-/u],
+    ['MIT', /\bMIT License\b|^MIT (?:\(|\/ AMD ROCm)/u],
+    ['MIT / Apache-2.0 Dual', /^MIT \/ Apache-2\.0/u],
+    [
+      'Otra licencia abierta',
+      /^(?:PSF License|MPL-2\.0|Boost Software License|W3C Software and Document License|Open Publication License)|con permiso para copiar y distribuir/u,
+    ],
+  ]);
+  const ES_UNA_LICENCIA_ABIERTA =
+    /^(?:Apache|Boost Software|BSD-|CC0|CC BY|Creative Commons|GNU|GPL-|MIT License|MPL-|Open Publication|PSF|W3C Software)/u;
+
+  it('una obra solo es abierta si su licencia nombra una que lo permita', () => {
+    const originales = recursos().filter((recurso) => recurso.copiaDe === null);
+    const sinNombrarla = originales.filter(
+      ({ acceso, licencia, familiaDeLicencia }) =>
+        acceso === 'obra-abierta' && ABIERTAS.get(familiaDeLicencia)?.test(licencia) !== true,
+    );
+    expect(sinNombrarla.map(({ id, licencia }) => `${id}: ${licencia}`)).toEqual([]);
+  });
+
+  it('una licencia abierta no acaba en una familia que no lo es', () => {
+    const malPuestas = recursos().filter(
+      ({ copiaDe, licencia, familiaDeLicencia }) =>
+        copiaDe === null && ES_UNA_LICENCIA_ABIERTA.test(licencia) && !ABIERTAS.has(familiaDeLicencia),
+    );
+    expect(malPuestas.map(({ id, licencia }) => `${id}: ${licencia}`)).toEqual([]);
   });
 
   it('resuelve los 1.584 prerrequisitos sin perder ninguno', () => {
@@ -140,8 +177,8 @@ describe('abrir la biblioteca de verdad', () => {
     expect(arista('e-239')?.porQue).not.toContain('LLVM');
     expect(arista('e-143')?.porQue).toContain('retrorreferencias');
     expect(biblioteca.correcciones.get('e-123')?.map((c) => c.clase)).toEqual(['contenido']);
-    expect(biblioteca.correcciones.size).toBe(62);
-    expect([...biblioteca.correcciones.values()].flat()).toHaveLength(96);
+    expect(biblioteca.correcciones.size).toBe(442);
+    expect([...biblioteca.correcciones.values()].flat()).toHaveLength(659);
   });
 
   it('no enlaza como suyo el archivo que es de otra obra y dice por qué', () => {
@@ -149,12 +186,13 @@ describe('abrir la biblioteca de verdad', () => {
       '03-paper-2022-didona-iouring-2022',
       '03-paper-2022-weiner-tmo-2022',
       '03-paper-2019-panwar-hawkeye-2019',
+      '17-2008-volkov-demmel-gpus-dense-la-sc08',
     ]) {
       const obra = biblioteca.recursos.get(id);
       expect(obra?.archivo).toBeNull();
-      expect(obra?.url).toMatch(/^https:\/\/doi\.org\/10\.1145\//u);
+      expect(obra?.url).toMatch(/^https:\/\/doi\.org\/10\.1(?:109|145)\//u);
       const archivo = biblioteca.correcciones.get(id)?.find((c) => c.campo === 'archivo');
-      expect(archivo?.motivo).toMatch(/otro artículo/u);
+      expect(archivo?.motivo).toMatch(/otro (?:artículo|trabajo)/u);
       expect(archivo?.decia).toMatch(/\.pdf$/u);
     }
     expect(biblioteca.recursos.get('03-paper-2019-amit-abis-2019')?.titulo).toMatch(/^JumpSwitches/u);

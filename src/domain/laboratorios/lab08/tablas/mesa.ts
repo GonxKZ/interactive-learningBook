@@ -13,7 +13,7 @@ export const mesaDeTablas: MesaDeTablas = {
       'Una tabla con listas enlazadas y tres que guardan las claves en sus propias casillas: con bytes de control, como las de Abseil, con sondeo lineal y con Robin Hood.',
     representa: [
       'Cada lectura y cada escritura del programa equivalente en C++, en el mismo orden y en los mismos bytes.',
-      'Dónde deja el `malloc` de glibc 2.43 los arrays y los nodos, también cuando el montón ya se ha usado.',
+      'Dónde deja el `malloc` de glibc 2.43 los arrays y los nodos, también cuando el montón ya se ha usado. Lo primero que da empieza a 16 bytes del principio de una línea, y se puede cambiar a 0, 32 o 48.',
       'Los bytes de control con siete bits de la huella, la comparación de dieciséis a la vez, las lápidas y el límite de siete octavos.',
       'El crecimiento entero: la tabla nueva, el traslado de cada clave y la devolución de la vieja.',
       'Una caché de un nivel con LRU, la del laboratorio de microarquitectura, por la que pasan todos los accesos.',
@@ -21,7 +21,7 @@ export const mesaDeTablas: MesaDeTablas = {
     omite: [
       'Lo que tarda cada acceso, y lo que el procesador adelanta mientras espera.',
       'Que en Abseil un grupo puede empezar en cualquier casilla. Aquí empiezan de dieciséis en dieciséis, que es como se explican mejor.',
-      'Que Abseil limpia las lápidas en el sitio si la tabla está medio vacía. Aquí se muda a otra del mismo tamaño.',
+      'Que Abseil puede quitar las lápidas sin pedir otra tabla. Aquí se muda a otra del mismo tamaño.',
       'Los accesos del propio asignador, y los de la cabecera de la tabla, que se supone en registros.',
       'Una función hash resistente. La de la mesa mezcla bien, pero quien viera bastantes huellas podría averiguar la semilla. Para eso están funciones como SipHash.',
     ],
@@ -46,7 +46,8 @@ export const mesaDeTablas: MesaDeTablas = {
       },
       {
         recurso: '07-spec-2023-wg21-cpp23-n4950',
-        lugar: '§24.2.8.1: al crecer, las referencias a los elementos de `std::unordered_map` siguen valiendo',
+        lugar:
+          '§24.2.8.1: al crecer, las referencias a los elementos de `std::unordered_map` siguen valiendo',
       },
     ],
   },

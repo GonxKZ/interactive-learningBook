@@ -7,7 +7,7 @@
  */
 import { responderEscena } from '#aplicacion/laboratorio/respuestas.ts';
 import { escenaComparada } from '#dominio/laboratorios/nucleo/historias.ts';
-import type { Escenario, Mesa, PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
+import type { Escenario, Final, Mesa, Motor, PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
 
 /** Las relaciones iguales van juntas: una línea de caché guarda muchas casillas por el mismo motivo. */
 function guionDeRelaciones(relaciones: PiezaViva['relaciones']): readonly string[] {
@@ -23,6 +23,8 @@ function guionDePieza({
   id,
   padre,
   nombre,
+  ingles,
+  termino,
   valor,
   explicacion,
   cifras = [],
@@ -31,6 +33,8 @@ function guionDePieza({
 }: PiezaViva): string {
   return [
     `  ${id}${padre === null ? '' : ` (en ${padre})`} · ${nombre} = ${valor}`,
+    ...(ingles === undefined ? [] : [`      en inglés: ${ingles}`]),
+    ...(termino === undefined ? [] : [`      en el glosario: ${termino}`]),
     `      ${explicacion}`,
     ...cifras.map((cifra) => `      · ${cifra.nombre}: ${cifra.valor}`),
     ...(partes.length === 0 ? [] : [`      partes: ${partes.join(' ')}`]),
@@ -38,37 +42,53 @@ function guionDePieza({
   ].join('\n');
 }
 
+/** Todas las piezas de un estado, también las que están dentro de otras. */
+function todasLasPiezas<Configuracion, Estado, Accion, Suceso>(
+  motor: Motor<Configuracion, Estado, Accion, Suceso>,
+  estado: Estado,
+): readonly PiezaViva[] {
+  const visitar = (id: string): readonly PiezaViva[] => {
+    const pieza = motor.examinar(estado, id);
+    return pieza === null ? [] : [pieza, ...pieza.partes.flatMap(visitar)];
+  };
+  return motor.piezas(estado).flatMap(visitar);
+}
+
 /**
- * Las piezas de los fotogramas de cada escena, con sus dos historias si compara. Las que solo cambian en
- * los números se escriben una vez: el archivo enseña todo lo que se puede leer sin repetirlo mil veces.
+ * Escribe las piezas de un estado y todas las que tienen dentro. Las que solo cambian en los números se
+ * escriben una vez: el archivo enseña todo lo que se puede leer sin repetirlo mil veces.
  */
+function crearVisor<Configuracion, Estado, Accion, Suceso>({
+  motor,
+}: Mesa<Configuracion, Estado, Accion, Suceso>): (estado: Estado) => readonly string[] {
+  const escritas = new Set<string>();
+  return (estado) =>
+    todasLasPiezas(motor, estado).flatMap((pieza) => {
+      const texto = guionDePieza(pieza);
+      const plantilla = texto
+        .replaceAll(/0x[0-9a-f]+|linea-[0-9a-f]+|\d+/gu, '#')
+        .replaceAll(/(?:\S*#\S* )+/gu, '# ');
+      if (escritas.has(plantilla)) return [];
+      escritas.add(plantilla);
+      return [texto];
+    });
+}
+
+/** Las piezas de los fotogramas de cada escena, con sus dos historias si compara. */
 export function guionDePiezas<Configuracion, Estado, Accion, Suceso>(
   mesa: Mesa<Configuracion, Estado, Accion, Suceso>,
 ): string {
-  const { motor, escenarios } = mesa;
-  const escritas = new Set<string>();
-  const lineas: string[] = [];
-  const visitar = (estado: Estado, id: string): void => {
-    const pieza = motor.examinar(estado, id);
-    if (pieza === null) return;
-    const texto = guionDePieza(pieza);
-    const plantilla = texto
-      .replaceAll(/0x[0-9a-f]+|linea-[0-9a-f]+|\d+/gu, '#')
-      .replaceAll(/(?:\S*#\S* )+/gu, '# ');
-    if (!escritas.has(plantilla)) lineas.push(texto);
-    escritas.add(plantilla);
-    for (const parte of pieza.partes) visitar(estado, parte);
-  };
-  for (const escena of escenarios) {
-    const historias = [escena, escenaComparada(escena)].filter((historia) => historia !== null);
-    for (const [orden, historia] of historias.entries()) {
-      for (const fotograma of escena.fotogramas) {
-        lineas.push(`# ${escena.id}, historia ${orden + 1}, paso ${fotograma}`);
-        const estado = estadoTras(mesa, historia, fotograma);
-        for (const id of motor.piezas(estado)) visitar(estado, id);
-      }
-    }
-  }
+  const ver = crearVisor(mesa);
+  const lineas = mesa.escenarios.flatMap((escena) =>
+    [escena, escenaComparada(escena)]
+      .filter((historia) => historia !== null)
+      .flatMap((historia, orden) =>
+        escena.fotogramas.flatMap((fotograma) => [
+          `# ${escena.id}, historia ${orden + 1}, paso ${fotograma}`,
+          ...ver(estadoTras(mesa, historia, fotograma)),
+        ]),
+      ),
+  );
   return `${lineas.join('\n')}\n`;
 }
 
@@ -139,4 +159,86 @@ export function guionDeMesa<Configuracion, Estado, Accion, Suceso>(
       return [...lineas, ''];
     })
     .join('\n');
+}
+
+/** Una historia que no es de ninguna escena: recorre lo que las escenas no llegan a tocar. */
+export interface Ensayo<Configuracion> {
+  readonly nombre: string;
+  readonly configuracion: Configuracion;
+}
+
+const SIN_PRISA = 1000;
+
+/** Lo que se lee en unas historias preparadas y cómo quedan sus piezas al terminar. */
+export function guionDeEnsayos<Configuracion, Estado, Accion, Suceso>(
+  mesa: Mesa<Configuracion, Estado, Accion, Suceso>,
+  ensayos: readonly Ensayo<Configuracion>[],
+): string {
+  const [modelo] = mesa.escenarios;
+  const ver = crearVisor(mesa);
+  return ensayos
+    .flatMap(({ nombre, configuracion }) => {
+      const historia = { ...modelo, preparacion: [], configuracion, horizonte: SIN_PRISA };
+      const final = estadoTras(mesa, historia, SIN_PRISA);
+      return [`# ${nombre}`, ...guionDeHistoria(mesa, historia), ...ver(final), ''];
+    })
+    .join('\n');
+}
+
+/**
+ * Lo que contestaría cada pregunta si las historias acabaran de otra manera: cambiadas de orden, iguales o
+ * sin empezar. La respuesta de una escena sale siempre del motor, y aquí se ve que lo mira de verdad.
+ */
+export function guionDeOtrosFinales<Configuracion, Estado, Accion, Suceso>(
+  mesa: Mesa<Configuracion, Estado, Accion, Suceso>,
+): string {
+  const finalDe = (escena: Escenario<Configuracion, Estado, Accion>, pasos: number): Final<Estado> => ({
+    estado: estadoTras(mesa, escena, pasos),
+    terminada: true,
+  });
+  return mesa.escenarios
+    .flatMap((escena) => {
+      const { id, prediccion, horizonte } = escena;
+      const otra = escenaComparada(escena);
+      if (prediccion?.segun === 'esta-historia') {
+        const final = [finalDe(escena, 0)] as const;
+        return [`# ${id}`, `sin empezar: ${prediccion.correcta(final)}. ${prediccion.explicacion(final)}`];
+      }
+      if (prediccion?.segun !== 'las-dos-historias' || otra === null) return [];
+      const [una, dos] = [finalDe(escena, horizonte), finalDe(otra, horizonte)];
+      const casos = [
+        ['al revés', [dos, una]],
+        ['la primera dos veces', [una, una]],
+        ['la segunda dos veces', [dos, dos]],
+        ['sin empezar', [finalDe(escena, 0), finalDe(otra, 0)]],
+      ] as const;
+      return [
+        `# ${id}`,
+        ...casos.map(
+          ([nombre, finales]) =>
+            `${nombre}: ${prediccion.correcta(finales)}. ${prediccion.explicacion(finales)}`,
+        ),
+      ];
+    })
+    .join('\n');
+}
+
+/** Identificadores que se parecen a los de las piezas y no son de ninguna, pero que el motor acepta. */
+export function idsQueSobran<Configuracion, Estado, Accion, Suceso>(
+  mesa: Mesa<Configuracion, Estado, Accion, Suceso>,
+): readonly string[] {
+  return mesa.escenarios.flatMap((escena) => {
+    const estado = estadoTras(mesa, escena, escena.horizonte);
+    const buenos = new Set(todasLasPiezas(mesa.motor, estado).map(({ id }) => id));
+    return [...buenos]
+      .flatMap((id) => [
+        `x${id}`,
+        `${id}x`,
+        `${id}/`,
+        `${id}/0/0`,
+        id.replace(/(\d+)$/u, '0$1'),
+        id.replace(/\d+$/u, '987654321'),
+      ])
+      .filter((id) => !buenos.has(id) && mesa.motor.examinar(estado, id) !== null);
+  });
 }

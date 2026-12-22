@@ -1,94 +1,94 @@
 # dos-que-se-senalan: Dos arrays que se señalan
 Mete tres números y pregunta por dos. Fíjate en qué casilla se mira primero y en cómo se comprueba lo que dice.
 
-1. Meter el 5: lee `disperso[5]` y `n`
-   Toca meter el 5. [operacion]
-   `disperso[5]` dice 0 y `n` vale 0. La casilla 0 de `denso` no cuenta: el 5 no está. [disperso/5 n]
+1. Meter el 11: lee `disperso[11]` y `n`
+   Toca meter el 11. [operacion]
+   `disperso[11]` dice 0 y `n` vale 0. La casilla 0 de `denso` no cuenta: el 11 no está. [disperso/11 n]
    Las líneas 0x1080 y 0x1000 no estaban en la caché y llegan de la memoria. [memoria/linea-1080 memoria/linea-1000]
-2. Escribe el 5 en `denso[0]` y apunta dónde queda
-   Pone el 5 en `denso[0]`, la primera casilla que no cuenta, y escribe 0 en `disperso[5]` para encontrarlo después. [denso/0 disperso/5]
+2. Escribe el 11 en `denso[0]` y apunta dónde queda
+   Pone el 11 en `denso[0]`, la primera casilla que no cuenta, y escribe 0 en `disperso[11]` para encontrarlo después. [denso/0 disperso/11]
    La línea 0x1040 no estaba en la caché y llega de la memoria. [memoria/linea-1040]
 3. Sube `n` a 1
    Sube `n` a 1. Desde ahora la casilla 0 de `denso` también cuenta. [n]
-   El 5 ya está dentro. Ha costado 1 comparación, 0 saltos de puntero y 3 líneas, con 3 fallos de caché. [operacion]
-4. Meter el 1: lee `disperso[1]` y `n`
-   Toca meter el 1. [operacion]
-   `disperso[1]` dice 0 y `n` vale 1. La casilla 0 de `denso` cuenta, así que hay que ir a mirarla. [disperso/1 n]
-5. Mira si en `denso[0]` está el 1
-   En `denso[0]` está el 5. Lo que decía `disperso[1]` no valía: el 1 no está. [denso/0]
-6. Escribe el 1 en `denso[1]` y apunta dónde queda
-   Pone el 1 en `denso[1]`, la primera casilla que no cuenta, y escribe 1 en `disperso[1]` para encontrarlo después. [denso/1 disperso/1]
+   El 11 ya está dentro. Ha costado 1 comparación, 0 saltos de puntero y 3 líneas, con 3 fallos de caché. [operacion]
+4. Meter el 3: lee `disperso[3]` y `n`
+   Toca meter el 3. [operacion]
+   `disperso[3]` dice 0 y `n` vale 1. La casilla 0 de `denso` cuenta, así que hay que ir a mirarla. [disperso/3 n]
+5. Mira si en `denso[0]` está el 3
+   En `denso[0]` está el 11. Lo que decía `disperso[3]` no valía: el 3 no está. [denso/0]
+6. Escribe el 3 en `denso[1]` y apunta dónde queda
+   Pone el 3 en `denso[1]`, la primera casilla que no cuenta, y escribe 1 en `disperso[3]` para encontrarlo después. [denso/1 disperso/3]
 7. Sube `n` a 2
    Sube `n` a 2. Desde ahora la casilla 1 de `denso` también cuenta. [n]
-   El 1 ya está dentro. Ha costado 2 comparaciones, 1 salto de puntero y 3 líneas que ya estaban en la caché. [operacion]
-8. Meter el 4: lee `disperso[4]` y `n`
-   Toca meter el 4. [operacion]
-   `disperso[4]` dice 0 y `n` vale 2. La casilla 0 de `denso` cuenta, así que hay que ir a mirarla. [disperso/4 n]
-9. Mira si en `denso[0]` está el 4
-   En `denso[0]` está el 5. Lo que decía `disperso[4]` no valía: el 4 no está. [denso/0]
-10. Escribe el 4 en `denso[2]` y apunta dónde queda
-   Pone el 4 en `denso[2]`, la primera casilla que no cuenta, y escribe 2 en `disperso[4]` para encontrarlo después. [denso/2 disperso/4]
+   El 3 ya está dentro. Ha costado 2 comparaciones, 1 salto de puntero y 3 líneas que ya estaban en la caché. [operacion]
+8. Meter el 8: lee `disperso[8]` y `n`
+   Toca meter el 8. [operacion]
+   `disperso[8]` dice 0 y `n` vale 2. La casilla 0 de `denso` cuenta, así que hay que ir a mirarla. [disperso/8 n]
+9. Mira si en `denso[0]` está el 8
+   En `denso[0]` está el 11. Lo que decía `disperso[8]` no valía: el 8 no está. [denso/0]
+10. Escribe el 8 en `denso[2]` y apunta dónde queda
+   Pone el 8 en `denso[2]`, la primera casilla que no cuenta, y escribe 2 en `disperso[8]` para encontrarlo después. [denso/2 disperso/8]
 11. Sube `n` a 3
    Sube `n` a 3. Desde ahora la casilla 2 de `denso` también cuenta. [n]
-   El 4 ya está dentro. Ha costado 2 comparaciones, 1 salto de puntero y 3 líneas que ya estaban en la caché. [operacion]
-12. Preguntar por el 4: lee `disperso[4]` y `n`
-   Toca preguntar por el 4. [operacion]
-   `disperso[4]` dice 2 y `n` vale 3. La casilla 2 de `denso` cuenta, así que hay que ir a mirarla. [disperso/4 n]
-13. Mira si en `denso[2]` está el 4
-   En `denso[2]` está el 4. Las dos casillas se señalan. [denso/2]
-   El 4 está. Ha costado 2 comparaciones, 1 salto de puntero y 3 líneas que ya estaban en la caché. [operacion]
+   El 8 ya está dentro. Ha costado 2 comparaciones, 1 salto de puntero y 3 líneas que ya estaban en la caché. [operacion]
+12. Preguntar por el 8: lee `disperso[8]` y `n`
+   Toca preguntar por el 8. [operacion]
+   `disperso[8]` dice 2 y `n` vale 3. La casilla 2 de `denso` cuenta, así que hay que ir a mirarla. [disperso/8 n]
+13. Mira si en `denso[2]` está el 8
+   En `denso[2]` está el 8. Las dos casillas se señalan. [denso/2]
+   El 8 está. Ha costado 2 comparaciones, 1 salto de puntero y 3 líneas que ya estaban en la caché. [operacion]
 14. Preguntar por el 9: lee `disperso[9]` y `n`
    Toca preguntar por el 9. [operacion]
    `disperso[9]` dice 0 y `n` vale 3. La casilla 0 de `denso` cuenta, así que hay que ir a mirarla. [disperso/9 n]
 15. Mira si en `denso[0]` está el 9
-   En `denso[0]` está el 5. Lo que decía `disperso[9]` no valía: el 9 no está. [denso/0]
+   En `denso[0]` está el 11. Lo que decía `disperso[9]` no valía: el 9 no está. [denso/0]
    El 9 no está. Ha costado 2 comparaciones, 1 salto de puntero y 3 líneas que ya estaban en la caché. [operacion]
 Al final: 3 líneas traídas.
 
-¿Cuántas casillas de los dos arrays hay que leer para saber si está el 4, que ha sido el último en entrar?
+¿Cuántas casillas de los dos arrays hay que leer para saber si está el 8, que ha sido el último en entrar?
 (x) Dos
 ( ) Cuatro: la suya y las tres de `denso`
 ( ) Dieciséis: todas las de `disperso`
-Preguntar por el 4 cuesta 3 lecturas: `disperso[4]`, `n` y la casilla de `denso` que decía la primera. Quien piensa en una lista espera tener que recorrerla. Aquí la posición está apuntada, y da igual cuántos elementos haya.
+Preguntar por el 8 cuesta 3 lecturas: `disperso[8]`, `n` y la casilla de `denso` que decía la primera. Quien piensa en una lista espera tener que recorrerla. Aquí la posición está apuntada, y da igual cuántos elementos haya.
 
-# el-ultimo-tapa-el-hueco: El último tapa el hueco
-Quita el 1, que está en medio, y mira quién se mueve. Después recorre lo que queda.
+# el-ultimo-tapa-el-hueco: Quitar uno de en medio
+Quita el 3 y sigue a los otros cuatro. Después recorre lo que queda.
 
-1. Quitar el 1: lee `disperso[1]` y `n`
-   Toca quitar el 1. [operacion]
-   `disperso[1]` dice 1 y `n` vale 5. La casilla 1 de `denso` cuenta, así que hay que ir a mirarla. [disperso/1 n]
+1. Quitar el 3: lee `disperso[3]` y `n`
+   Toca quitar el 3. [operacion]
+   `disperso[3]` dice 1 y `n` vale 5. La casilla 1 de `denso` cuenta, así que hay que ir a mirarla. [disperso/3 n]
    Las líneas 0x1080 y 0x1000 no estaban en la caché y llegan de la memoria. [memoria/linea-1080 memoria/linea-1000]
-2. Mira si en `denso[1]` está el 1
-   En `denso[1]` está el 1. Las dos casillas se señalan. [denso/1]
+2. Mira si en `denso[1]` está el 3
+   En `denso[1]` está el 3. Las dos casillas se señalan. [denso/1]
    La línea 0x1040 no estaba en la caché y llega de la memoria. [memoria/linea-1040]
 3. Lee el último, `denso[4]`
-   El último de los que cuentan es el 9, en `denso[4]`. [denso/4]
-4. Pone el 9 en el hueco
-   Copia el 9 en `denso[1]`, encima del 1, escribe 1 en `disperso[9]` y baja `n` a 4. Los demás no se han movido. [denso/1 disperso/9 n elemento-1 elemento-9]
-   El 1 ha salido. Ha costado 2 comparaciones, 2 saltos de puntero y 3 líneas, con 3 fallos de caché. [operacion]
+   El último de los que cuentan es el 6, en `denso[4]`. [denso/4]
+4. Pone el 6 en el hueco
+   Copia el 6 en `denso[1]`, encima del 3, escribe 1 en `disperso[6]` y baja `n` a 4. Los demás no se han movido. [denso/1 disperso/6 n elemento-3 elemento-6]
+   El 3 ha salido. Ha costado 2 comparaciones, 2 saltos de puntero y 3 líneas, con 3 fallos de caché. [operacion]
 5. Recorrer todos los elementos: lee `n`
    Toca recorrer todos los elementos. [operacion]
    `n` vale 4: es donde hay que parar. [n]
 6. Lee `denso` de la 0 a la 3
-   Lee `denso` de la 0 a la 3. Todos son elementos: el 5, el 9, el 4 y el 12. [denso/0 denso/1 denso/2 denso/3]
-   Ha visto el 5, el 9, el 4 y el 12. Ha costado 0 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
-7. Quitar el 12: lee `disperso[12]` y `n`
-   Toca quitar el 12. [operacion]
-   `disperso[12]` dice 3 y `n` vale 4. La casilla 3 de `denso` cuenta, así que hay que ir a mirarla. [disperso/12 n]
-8. Mira si en `denso[3]` está el 12
-   En `denso[3]` está el 12. Las dos casillas se señalan. [denso/3]
+   Lee `denso` de la 0 a la 3. Todos son elementos: el 11, el 6, el 8 y el 14. [denso/0 denso/1 denso/2 denso/3]
+   Ha visto el 11, el 6, el 8 y el 14. Ha costado 0 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
+7. Quitar el 14: lee `disperso[14]` y `n`
+   Toca quitar el 14. [operacion]
+   `disperso[14]` dice 3 y `n` vale 4. La casilla 3 de `denso` cuenta, así que hay que ir a mirarla. [disperso/14 n]
+8. Mira si en `denso[3]` está el 14
+   En `denso[3]` está el 14. Las dos casillas se señalan. [denso/3]
 9. Lee el último, `denso[3]`
-   El último de los que cuentan es el 12, en `denso[3]`. [denso/3]
-10. Baja `n` y lo deja fuera
-   El 12 era el último. Basta con bajar `n` a 3 para que deje de contar. [denso/3 disperso/12 n elemento-12]
-   El 12 ha salido. Ha costado 2 comparaciones, 2 saltos de puntero y 3 líneas que ya estaban en la caché. [operacion]
+   El último de los que cuentan es el 14, en `denso[3]`. [denso/3]
+10. Lo copia encima de sí mismo y baja `n`
+   El 14 era el último, y el programa no lo comprueba: lo copia encima de sí mismo, vuelve a escribir un 3 en `disperso[14]` y baja `n` a 3. [denso/3 disperso/14 n elemento-14]
+   El 14 ha salido. Ha costado 2 comparaciones, 2 saltos de puntero y 3 líneas que ya estaban en la caché. [operacion]
 Al final: 3 líneas traídas.
 
 ¿Cuántos de los otros cuatro cambian de casilla cuando sale el segundo de los cinco?
 ( ) Ninguno: queda un hueco
 (x) Uno
 ( ) Los tres que iban detrás
-Al recorrerlo después salen 5, 9, 4 y 12: el 9, que era el último, ocupa el sitio del 1. En un vector ordenado habría que correr a todos los de detrás, y de ahí viene la costumbre. Un conjunto no promete ningún orden, así que se ahorra el trabajo.
+Al recorrerlo después salen 11, 6, 8 y 14: el 6, que era el último, ocupa el sitio del 3. En un vector ordenado habría que correr a todos los de detrás, y de ahí viene la costumbre. Un conjunto no promete ningún orden, así que se ahorra el trabajo.
 
 # quitar-mientras-recorres: Quitar mientras se recorre
 Las dos historias quitan los pares del mismo conjunto. Solo cambia por qué extremo empiezan a recorrerlo.
@@ -112,22 +112,22 @@ Las dos historias quitan los pares del mismo conjunto. Solo cambia por qué extr
 7. Pone el 3 en el hueco
    Copia el 3 en `denso[2]`, encima del 8, escribe 2 en `disperso[3]` y baja `n` a 3. Los demás no se han movido. [denso/2 disperso/3 n elemento-8 elemento-3]
 8. Lee `n`
-   `n` vale 3: es donde hay que parar. [n]
+   `n` vale 3: no quedan más casillas que mirar. [n]
    Ha quitado el 4 y el 8. Se le ha escapado el 12. Ha costado 3 comparaciones, 2 saltos de puntero y 3 líneas, con 3 fallos de caché. [operacion]
 Al final: 3 líneas traídas.
 
 ## Hacia atrás
 1. Quitar los pares recorriendo hacia atrás: lee `n`
    Toca quitar los pares recorriendo hacia atrás. [operacion]
-   `n` vale 5: es donde hay que parar. [n]
+   `n` vale 5: se empieza por `denso[4]`, la última que cuenta. [n]
    La línea 0x1000 no estaba en la caché y llega de la memoria. [memoria/linea-1000]
 2. Mira si es par el de `denso[4]`
    En `denso[4]` está el 12, que es par: se va. [denso/4]
    La línea 0x1040 no estaba en la caché y llega de la memoria. [memoria/linea-1040]
 3. Lee el último, `denso[4]`
    El último de los que cuentan es el 12, en `denso[4]`. [denso/4]
-4. Baja `n` y lo deja fuera
-   El 12 era el último. Basta con bajar `n` a 4 para que deje de contar. [denso/4 disperso/12 n elemento-12]
+4. Lo copia encima de sí mismo y baja `n`
+   El 12 era el último, y el programa no lo comprueba: lo copia encima de sí mismo, vuelve a escribir un 4 en `disperso[12]` y baja `n` a 4. [denso/4 disperso/12 n elemento-12]
    La línea 0x1080 no estaba en la caché y llega de la memoria. [memoria/linea-1080]
 5. Mira si es par el de `denso[3]`
    En `denso[3]` está el 3, que es impar: se queda. [denso/3]
@@ -155,7 +155,7 @@ Al final: 3 líneas traídas.
 ( ) Las dos
 Hacia delante quedan dentro 12, 7 y 3; hacia atrás, 3 y 7. El último tapa el hueco del que sale, y quien va hacia delante pasa a la casilla siguiente sin mirar al recién llegado. Hacia atrás, el que llega ya se había mirado.
 
-# basura-que-no-engana: La basura no engaña
+# basura-que-no-engana: Memoria sin limpiar
 Nadie ha limpiado la memoria: los dos arrays tienen lo que dejó otro programa. Pregunta por el 3, que no ha entrado nunca, y sigue lo que dice su casilla.
 
 1. Preguntar por el 3: lee `disperso[3]` y `n`
@@ -202,8 +202,8 @@ Al final: 3 líneas traídas.
 ( ) Depende de la basura que haya
 Contesta que no está, después de 2 comparaciones. La basura puede señalar una casilla de `denso` que cuenta, pero allí hay un elemento de verdad, el 5, y no el 3. Para engañar tendría que haber entrado el 3.
 
-# recorrer-solo-lo-que-hay: Recorrer solo lo que hay
-Cinco elementos entre 4.096 posibles, guardados de dos maneras. Recórrelos y vacía el conjunto en las dos, y mira cuántas líneas se encienden.
+# recorrer-solo-lo-que-hay: Cinco de 4096
+Cinco elementos entre 4096 posibles, guardados de dos maneras. Recórrelos y vacía el conjunto en las dos, y mira cuántas líneas se encienden.
 
 ## Conjunto disperso
 1. Recorrer todos los elementos: lee `n`
@@ -211,9 +211,9 @@ Cinco elementos entre 4.096 posibles, guardados de dos maneras. Recórrelos y va
    `n` vale 5: es donde hay que parar. [n]
    La línea 0x1000 no estaba en la caché y llega de la memoria. [memoria/linea-1000]
 2. Lee `denso` de la 0 a la 4
-   Lee `denso` de la 0 a la 4. Todos son elementos: el 70, el 4.000, el 900, el 3.100 y el 2.500. [denso/0 denso/1 denso/2 denso/3 denso/4]
+   Lee `denso` de la 0 a la 4. Todos son elementos: el 70, el 4000, el 900, el 3100 y el 2500. [denso/0 denso/1 denso/2 denso/3 denso/4]
    La línea 0x1040 no estaba en la caché y llega de la memoria. [memoria/linea-1040]
-   Ha visto el 70, el 4.000, el 900, el 3.100 y el 2.500. Ha costado 0 comparaciones, 0 saltos de puntero y 2 líneas, con 2 fallos de caché. [operacion]
+   Ha visto el 70, el 4000, el 900, el 3100 y el 2500. Ha costado 0 comparaciones, 0 saltos de puntero y 2 líneas, con 2 fallos de caché. [operacion]
 3. Vaciar el conjunto: pone `n` a cero
    Toca vaciar el conjunto. [operacion]
    Pone `n` a cero. Con esa escritura dejan de contar 5 elementos, y nadie los ha borrado. [n]
@@ -235,18 +235,18 @@ Al final: 2 líneas traídas.
    Lee `palabras` de la 48 a la 63. No hay ningún bit encendido. [palabras/48 palabras/49 palabras/50 palabras/51 palabras/52 palabras/53 palabras/54 palabras/55 palabras/56 palabras/57 palabras/58 palabras/59 palabras/60 palabras/61 palabras/62 palabras/63]
    La línea 0x10c0 no estaba en la caché y llega de la memoria. [memoria/linea-10c0]
 5. Lee `palabras` de la 64 a la 79
-   Lee `palabras` de la 64 a la 79. Ahí está el 2.500. [palabras/64 palabras/65 palabras/66 palabras/67 palabras/68 palabras/69 palabras/70 palabras/71 palabras/72 palabras/73 palabras/74 palabras/75 palabras/76 palabras/77 palabras/78 palabras/79]
+   Lee `palabras` de la 64 a la 79. Ahí está el 2500. [palabras/64 palabras/65 palabras/66 palabras/67 palabras/68 palabras/69 palabras/70 palabras/71 palabras/72 palabras/73 palabras/74 palabras/75 palabras/76 palabras/77 palabras/78 palabras/79]
    La línea 0x1100 no estaba en la caché y llega de la memoria. [memoria/linea-1100]
 6. Lee `palabras` de la 80 a la 95
    Lee `palabras` de la 80 a la 95. No hay ningún bit encendido. [palabras/80 palabras/81 palabras/82 palabras/83 palabras/84 palabras/85 palabras/86 palabras/87 palabras/88 palabras/89 palabras/90 palabras/91 palabras/92 palabras/93 palabras/94 palabras/95]
    La línea 0x1140 no estaba en la caché y llega de la memoria. [memoria/linea-1140]
 7. Lee `palabras` de la 96 a la 111
-   Lee `palabras` de la 96 a la 111. Ahí está el 3.100. [palabras/96 palabras/97 palabras/98 palabras/99 palabras/100 palabras/101 palabras/102 palabras/103 palabras/104 palabras/105 palabras/106 palabras/107 palabras/108 palabras/109 palabras/110 palabras/111]
+   Lee `palabras` de la 96 a la 111. Ahí está el 3100. [palabras/96 palabras/97 palabras/98 palabras/99 palabras/100 palabras/101 palabras/102 palabras/103 palabras/104 palabras/105 palabras/106 palabras/107 palabras/108 palabras/109 palabras/110 palabras/111]
    La línea 0x1180 no estaba en la caché y llega de la memoria. [memoria/linea-1180]
 8. Lee `palabras` de la 112 a la 127
-   Lee `palabras` de la 112 a la 127. Ahí está el 4.000. [palabras/112 palabras/113 palabras/114 palabras/115 palabras/116 palabras/117 palabras/118 palabras/119 palabras/120 palabras/121 palabras/122 palabras/123 palabras/124 palabras/125 palabras/126 palabras/127]
+   Lee `palabras` de la 112 a la 127. Ahí está el 4000. [palabras/112 palabras/113 palabras/114 palabras/115 palabras/116 palabras/117 palabras/118 palabras/119 palabras/120 palabras/121 palabras/122 palabras/123 palabras/124 palabras/125 palabras/126 palabras/127]
    La línea 0x11c0 no estaba en la caché y llega de la memoria. [memoria/linea-11c0]
-   Ha visto el 70, el 900, el 2.500, el 3.100 y el 4.000. Ha costado 0 comparaciones, 0 saltos de puntero y 8 líneas, con 8 fallos de caché. [operacion]
+   Ha visto el 70, el 900, el 2500, el 3100 y el 4000. Ha costado 0 comparaciones, 0 saltos de puntero y 8 líneas, con 8 fallos de caché. [operacion]
 9. Vaciar el conjunto: borra `palabras` de la 0 a la 15
    Toca vaciar el conjunto. [operacion]
    Escribe ceros en `palabras` de la 0 a la 15, hubiera algo o no. [palabras/0 palabras/1 palabras/2 palabras/3 palabras/4 palabras/5 palabras/6 palabras/7 palabras/8 palabras/9 palabras/10 palabras/11 palabras/12 palabras/13 palabras/14 palabras/15]
@@ -271,7 +271,7 @@ Al final: 8 líneas traídas.
 ( ) El mapa de bits, que es más pequeño
 (x) El conjunto disperso
 ( ) Las mismas
-El conjunto disperso toca 2 líneas y el mapa de bits, 8. El mapa tiene que leer un bit por cada valor posible aunque casi todos estén apagados. El conjunto disperso ocupa mucho más, pero lo que se recorre es `denso`, y ahí solo está lo que hay.
+El conjunto disperso toca 2 líneas y el mapa de bits, 8. Al vaciarlo, 1 y 8. El mapa tiene que leer un bit por cada valor posible aunque casi todos estén apagados. El conjunto disperso ocupa mucho más, pero lo que se recorre es `denso`, y ahí solo está lo que hay. Con muchos elementos deja de compensar: a partir de 113, recorrer el mapa toca menos líneas.
 
 # contra-la-tabla-hash: Lo mismo en una tabla hash
 Las mismas preguntas y el mismo recorrido, con el conjunto disperso y con una tabla hash de 64 casillas.
@@ -295,8 +295,8 @@ Las mismas preguntas y el mismo recorrido, con el conjunto disperso y con una ta
    Toca recorrer todos los elementos. [operacion]
    `n` vale 5: es donde hay que parar. [n]
 6. Lee `denso` de la 0 a la 4
-   Lee `denso` de la 0 a la 4. Todos son elementos: el 70, el 4.000, el 900, el 3.100 y el 2.500. [denso/0 denso/1 denso/2 denso/3 denso/4]
-   Ha visto el 70, el 4.000, el 900, el 3.100 y el 2.500. Ha costado 0 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
+   Lee `denso` de la 0 a la 4. Todos son elementos: el 70, el 4000, el 900, el 3100 y el 2500. [denso/0 denso/1 denso/2 denso/3 denso/4]
+   Ha visto el 70, el 4000, el 900, el 3100 y el 2500. Ha costado 0 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
 7. Vaciar el conjunto: pone `n` a cero
    Toca vaciar el conjunto. [operacion]
    Pone `n` a cero. Con esa escritura dejan de contar 5 elementos, y nadie los ha borrado. [n]
@@ -316,7 +316,7 @@ Al final: 3 líneas traídas.
    El 901 no está. Ha costado 1 comparación, 0 saltos de puntero y 1 línea, con 1 fallo de caché. [operacion]
 3. Recorrer todos los elementos: lee `casillas` de la 0 a la 15
    Toca recorrer todos los elementos. [operacion]
-   Lee `casillas` de la 0 a la 15. Ahí están el 2.500, el 4.000 y el 900. [casillas/0 casillas/1 casillas/2 casillas/3 casillas/4 casillas/5 casillas/6 casillas/7 casillas/8 casillas/9 casillas/10 casillas/11 casillas/12 casillas/13 casillas/14 casillas/15]
+   Lee `casillas` de la 0 a la 15. Ahí están el 2500, el 4000 y el 900. [casillas/0 casillas/1 casillas/2 casillas/3 casillas/4 casillas/5 casillas/6 casillas/7 casillas/8 casillas/9 casillas/10 casillas/11 casillas/12 casillas/13 casillas/14 casillas/15]
 4. Lee `casillas` de la 16 a la 31
    Lee `casillas` de la 16 a la 31. Ahí está el 70. [casillas/16 casillas/17 casillas/18 casillas/19 casillas/20 casillas/21 casillas/22 casillas/23 casillas/24 casillas/25 casillas/26 casillas/27 casillas/28 casillas/29 casillas/30 casillas/31]
    La línea 0x1080 no estaba en la caché y llega de la memoria. [memoria/linea-1080]
@@ -324,8 +324,8 @@ Al final: 3 líneas traídas.
    Lee `casillas` de la 32 a la 47. Todas las casillas están vacías. [casillas/32 casillas/33 casillas/34 casillas/35 casillas/36 casillas/37 casillas/38 casillas/39 casillas/40 casillas/41 casillas/42 casillas/43 casillas/44 casillas/45 casillas/46 casillas/47]
    La línea 0x10c0 no estaba en la caché y llega de la memoria. [memoria/linea-10c0]
 6. Lee `casillas` de la 48 a la 63
-   Lee `casillas` de la 48 a la 63. Ahí está el 3.100. [casillas/48 casillas/49 casillas/50 casillas/51 casillas/52 casillas/53 casillas/54 casillas/55 casillas/56 casillas/57 casillas/58 casillas/59 casillas/60 casillas/61 casillas/62 casillas/63]
-   Ha visto el 2.500, el 4.000, el 900, el 70 y el 3.100. Ha costado 0 comparaciones, 0 saltos de puntero y 4 líneas, con 2 fallos de caché. [operacion]
+   Lee `casillas` de la 48 a la 63. Ahí está el 3100. [casillas/48 casillas/49 casillas/50 casillas/51 casillas/52 casillas/53 casillas/54 casillas/55 casillas/56 casillas/57 casillas/58 casillas/59 casillas/60 casillas/61 casillas/62 casillas/63]
+   Ha visto el 2500, el 4000, el 900, el 70 y el 3100. Ha costado 0 comparaciones, 0 saltos de puntero y 4 líneas, con 2 fallos de caché. [operacion]
 7. Vaciar el conjunto: borra `casillas` de la 0 a la 15
    Toca vaciar el conjunto. [operacion]
    Escribe la marca de vacía en `casillas` de la 0 a la 15, hubiera algo o no. [casillas/0 casillas/1 casillas/2 casillas/3 casillas/4 casillas/5 casillas/6 casillas/7 casillas/8 casillas/9 casillas/10 casillas/11 casillas/12 casillas/13 casillas/14 casillas/15]
@@ -336,7 +336,7 @@ Al final: 3 líneas traídas.
 10. Borra `casillas` de la 48 a la 63
    Escribe la marca de vacía en `casillas` de la 48 a la 63, hubiera algo o no. [casillas/48 casillas/49 casillas/50 casillas/51 casillas/52 casillas/53 casillas/54 casillas/55 casillas/56 casillas/57 casillas/58 casillas/59 casillas/60 casillas/61 casillas/62 casillas/63]
 11. Pone `n` a cero
-   Pone `n` a cero. Con esa escritura dejan de contar 5 elementos, y nadie los ha borrado. [n]
+   Pone `n` a cero. La tabla ya no guarda nada. [n]
    La línea 0x1000 no estaba en la caché y llega de la memoria. [memoria/linea-1000]
    El conjunto está vacío. Ha costado 0 comparaciones, 0 saltos de puntero y 5 líneas, con 1 fallo de caché. [operacion]
 Al final: 5 líneas traídas.
@@ -345,7 +345,7 @@ Al final: 5 líneas traídas.
 (x) El conjunto disperso
 ( ) La tabla hash
 ( ) Tocan las mismas
-Preguntar por el 900 toca 3 líneas en el conjunto disperso y 1 en la tabla. Recorrerlo todo, 2 y 4. El conjunto disperso hace un solo salto, pero `disperso`, `n` y `denso` viven en tres líneas distintas. Gana cuando se recorre mucho y se pregunta poco.
+Preguntar por el 900 toca 3 líneas en el conjunto disperso y 1 en la tabla. Recorrerlo todo, 2 y 4. Vaciarlo, 1 y 5. El conjunto disperso hace un solo salto, pero `disperso`, `n` y `denso` viven en tres líneas distintas. La tabla recorre todas sus casillas haya lo que haya, y él, una línea por cada 16 elementos y la de `n`. Con pocos toca menos; a partir de 49, más.
 
 # handles-generacionales: Un handle de un objeto que ya no está
 Se crea un objeto en la ranura 3, se destruye y se crea otro en la misma ranura. Alguien se quedó con el handle del primero y lo usa.
@@ -370,8 +370,8 @@ Se crea un objeto en la ranura 3, se destruye y se crea otro en la misma ranura.
    En `denso[2]` está el 3. Las dos casillas se señalan. [denso/2]
 7. Lee el último, `denso[2]`
    El último de los que cuentan es el 3, en `denso[2]`. [denso/2]
-8. Baja `n` y lo deja fuera
-   El 3 era el último. Basta con bajar `n` a 2 para que deje de contar. [denso/2 disperso/3 n elemento-3]
+8. Lo copia encima de sí mismo y baja `n`
+   El 3 era el último, y el programa no lo comprueba: lo copia encima de sí mismo, vuelve a escribir un 2 en `disperso[3]` y baja `n` a 2. [denso/2 disperso/3 n elemento-3]
 9. Cambia la generación de la ranura 3
    Sube la generación de la ranura 3 de 0 a 1. Los handles que llevaban la 0 dejan de valer. [generaciones/3]
    La ranura 3 queda libre. Ha costado 3 comparaciones, 2 saltos de puntero y 4 líneas que ya estaban en la caché. [operacion]
@@ -404,8 +404,8 @@ Al final: 4 líneas traídas.
    En `denso[2]` está el 3. Las dos casillas se señalan. [denso/2]
 5. Lee el último, `denso[2]`
    El último de los que cuentan es el 3, en `denso[2]`. [denso/2]
-6. Baja `n` y lo deja fuera
-   El 3 era el último. Basta con bajar `n` a 2 para que deje de contar. [denso/2 disperso/3 n elemento-3]
+6. Lo copia encima de sí mismo y baja `n`
+   El 3 era el último, y el programa no lo comprueba: lo copia encima de sí mismo, vuelve a escribir un 2 en `disperso[3]` y baja `n` a 2. [denso/2 disperso/3 n elemento-3]
    La ranura 3 queda libre. Ha costado 2 comparaciones, 2 saltos de puntero y 3 líneas que ya estaban en la caché. [operacion]
 7. Crear un objeto en la ranura 3: pone la ranura 3 entre las vivas
    Toca crear un objeto en la ranura 3. [operacion]
@@ -428,7 +428,7 @@ Al final: 3 líneas traídas.
 ( ) En las dos
 Con generación, el handle viejo no abre nada; sin ella, lo abre. Un índice solo dice qué ranura es. La generación dice además cuál de los objetos que han pasado por ella, y por eso no hace falta avisar a quien guarda handles viejos.
 
-# la-generacion-da-la-vuelta: La generación da la vuelta
+# la-generacion-da-la-vuelta: Una generación de dos bits
 La generación de estos handles tiene solo dos bits. Recicla la misma ranura cuatro veces y prueba con el primer handle que se repartió.
 
 1. Crear un objeto en la ranura 3: lee la generación de la ranura 3
@@ -450,8 +450,8 @@ La generación de estos handles tiene solo dos bits. Recicla la misma ranura cua
    En `denso[0]` está el 3. Las dos casillas se señalan. [denso/0]
 7. Lee el último, `denso[0]`
    El último de los que cuentan es el 3, en `denso[0]`. [denso/0]
-8. Baja `n` y lo deja fuera
-   El 3 era el último. Basta con bajar `n` a 0 para que deje de contar. [denso/0 disperso/3 n elemento-3]
+8. Lo copia encima de sí mismo y baja `n`
+   El 3 era el último, y el programa no lo comprueba: lo copia encima de sí mismo, vuelve a escribir un 0 en `disperso[3]` y baja `n` a 0. [denso/0 disperso/3 n elemento-3]
 9. Cambia la generación de la ranura 3
    Sube la generación de la ranura 3 de 0 a 1. Los handles que llevaban la 0 dejan de valer. [generaciones/3]
    La ranura 3 queda libre. Ha costado 3 comparaciones, 2 saltos de puntero y 4 líneas que ya estaban en la caché. [operacion]
@@ -472,8 +472,8 @@ La generación de estos handles tiene solo dos bits. Recicla la misma ranura cua
    En `denso[0]` está el 3. Las dos casillas se señalan. [denso/0]
 16. Lee el último, `denso[0]`
    El último de los que cuentan es el 3, en `denso[0]`. [denso/0]
-17. Baja `n` y lo deja fuera
-   El 3 era el último. Basta con bajar `n` a 0 para que deje de contar. [denso/0 disperso/3 n elemento-3]
+17. Lo copia encima de sí mismo y baja `n`
+   El 3 era el último, y el programa no lo comprueba: lo copia encima de sí mismo, vuelve a escribir un 0 en `disperso[3]` y baja `n` a 0. [denso/0 disperso/3 n elemento-3]
 18. Cambia la generación de la ranura 3
    Sube la generación de la ranura 3 de 1 a 2. Los handles que llevaban la 1 dejan de valer. [generaciones/3]
    La ranura 3 queda libre. Ha costado 3 comparaciones, 2 saltos de puntero y 4 líneas que ya estaban en la caché. [operacion]
@@ -494,8 +494,8 @@ La generación de estos handles tiene solo dos bits. Recicla la misma ranura cua
    En `denso[0]` está el 3. Las dos casillas se señalan. [denso/0]
 25. Lee el último, `denso[0]`
    El último de los que cuentan es el 3, en `denso[0]`. [denso/0]
-26. Baja `n` y lo deja fuera
-   El 3 era el último. Basta con bajar `n` a 0 para que deje de contar. [denso/0 disperso/3 n elemento-3]
+26. Lo copia encima de sí mismo y baja `n`
+   El 3 era el último, y el programa no lo comprueba: lo copia encima de sí mismo, vuelve a escribir un 0 en `disperso[3]` y baja `n` a 0. [denso/0 disperso/3 n elemento-3]
 27. Cambia la generación de la ranura 3
    Sube la generación de la ranura 3 de 2 a 3. Los handles que llevaban la 2 dejan de valer. [generaciones/3]
    La ranura 3 queda libre. Ha costado 3 comparaciones, 2 saltos de puntero y 4 líneas que ya estaban en la caché. [operacion]
@@ -516,8 +516,8 @@ La generación de estos handles tiene solo dos bits. Recicla la misma ranura cua
    En `denso[0]` está el 3. Las dos casillas se señalan. [denso/0]
 34. Lee el último, `denso[0]`
    El último de los que cuentan es el 3, en `denso[0]`. [denso/0]
-35. Baja `n` y lo deja fuera
-   El 3 era el último. Basta con bajar `n` a 0 para que deje de contar. [denso/0 disperso/3 n elemento-3]
+35. Lo copia encima de sí mismo y baja `n`
+   El 3 era el último, y el programa no lo comprueba: lo copia encima de sí mismo, vuelve a escribir un 0 en `disperso[3]` y baja `n` a 0. [denso/0 disperso/3 n elemento-3]
 36. Cambia la generación de la ranura 3
    La generación de la ranura 3 estaba en 3 y no caben más: vuelve a 0. [generaciones/3]
    La ranura 3 queda libre. Ha costado 3 comparaciones, 2 saltos de puntero y 4 líneas que ya estaban en la caché. [operacion]
@@ -539,7 +539,7 @@ La generación de estos handles tiene solo dos bits. Recicla la misma ranura cua
    El handle abre el objeto que hay ahora en su ranura. Ha costado 3 comparaciones, 1 salto de puntero y 4 líneas que ya estaban en la caché. [operacion]
 Al final: 4 líneas traídas.
 
-¿Qué abre el primer handle después de reciclar la ranura cuatro veces, si con dos bits caben cuatro generaciones?
+¿Qué abre el primer handle después de reciclar la ranura cuatro veces?
 ( ) Nada: su objeto ya no existe
 (x) El objeto que hay ahora en la ranura
 Con 2 bits la cuenta vuelve a empezar cada 4 reciclajes, y el handle abre un objeto que no es el suyo. Más bits lo retrasan y no lo evitan: con ocho pasa a los 256. Algunos programas dejan de usar la ranura cuando se le acaban las generaciones.

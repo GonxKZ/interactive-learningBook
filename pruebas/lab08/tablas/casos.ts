@@ -40,6 +40,8 @@ export function generarCasos(cuantos: number): readonly Caso[] {
         deUnVistazo: tirar(0, 3) > 0,
         bitsDeEtiqueta: tirar(0, 2) === 0 ? tirar(0, 6) : 7,
         montonUsado: tirar(0, 1) === 1,
+        // No cambia ningún desplazamiento: el programa y el motor cuentan desde lo primero que da `malloc`.
+        principio: 16 * (orden % 4),
       }),
       operaciones: Array.from({ length: OPERACIONES_POR_CASO }, (): Operacion => {
         const suerte = tirar(0, 10);

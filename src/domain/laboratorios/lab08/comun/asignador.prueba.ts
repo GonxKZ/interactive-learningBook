@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { CABEN_EN_RECIENTES, MONTON_NUEVO, liberar, listaDe, pedir, trozoDe } from './asignador.ts';
+import {
+  CABEN_EN_RECIENTES,
+  MONTON_NUEVO,
+  liberar,
+  listaDe,
+  pedir,
+  trozoDe,
+  trozosEnUso,
+  direccionEnElMonton,
+  normalizarPrincipio,
+  posicionEnElMonton,
+} from './asignador.ts';
 import type { Monton } from './asignador.ts';
 
 const NODO = 48;
@@ -54,7 +65,8 @@ describe('pedir y liberar', () => {
   it('recién estrenado, pone los trozos uno detrás de otro', () => {
     const { monton, posiciones } = pedirVarios(MONTON_NUEVO, [48, 24, 100]);
     expect(posiciones).toEqual([16, 80, 112]);
-    expect(monton).toMatchObject({ cima: 224, enUso: { 16: 64, 80: 32, 112: 112 } });
+    expect(monton.cima).toBe(224);
+    expect(trozosEnUso(monton)).toEqual({ 16: 64, 80: 32, 112: 112 });
   });
 
   it('los últimos dieciséis liberados vuelven del revés, y los demás del derecho', () => {
@@ -106,7 +118,8 @@ describe('pedir y liberar', () => {
     const { monton } = pedirVarios(MONTON_NUEVO, [1048, 24]);
     const { monton: despues, posicion } = pedir(liberar(monton, 16), 1032);
     expect(posicion).toBe(16);
-    expect(despues).toMatchObject({ enUso: { 16: 1056 }, libres: {} });
+    expect(trozosEnUso(despues)).toMatchObject({ 16: 1056 });
+    expect(despues.libres).toEqual({});
   });
 
   it('liberar lo que nadie ha pedido no hace nada', () => {
@@ -114,5 +127,16 @@ describe('pedir y liberar', () => {
     expect(liberar(monton, 32)).toBe(monton);
     const libre = liberar(monton, 16);
     expect(liberar(libre, 16)).toBe(libre);
+  });
+});
+
+describe('dónde cae el montón', () => {
+  it('lo primero que da `malloc` empieza a 0, 16, 32 o 48 bytes del principio de una línea', () => {
+    expect([-5, 0, 15, 16, 31, 40, 63, 1000].map(normalizarPrincipio)).toEqual([0, 0, 0, 16, 16, 32, 48, 48]);
+    const { posicion } = pedir(MONTON_NUEVO, 40);
+    expect([0, 16, 32, 48].map((principio) => direccionEnElMonton(principio, posicion) % 64)).toEqual([
+      0, 16, 32, 48,
+    ]);
+    expect(posicionEnElMonton(32, direccionEnElMonton(32, 176))).toBe(176);
   });
 });

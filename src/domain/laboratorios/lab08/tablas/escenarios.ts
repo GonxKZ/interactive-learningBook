@@ -1,7 +1,8 @@
 /** Las escenas de la mesa. Los números de las explicaciones salen siempre de los finales. */
 import type { Final } from '#dominio/laboratorios/nucleo/motor.ts';
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { L1D_ZEN4 } from '../comun/geometria.ts';
-import { cuantas, decimal, entero } from '../comun/texto.ts';
+import { cuantas, decimal } from '../comun/texto.ts';
 import { estructura } from './estructura.ts';
 import { CASILLA, GRUPO, claveEn, distancia } from './modelo.ts';
 import type { Operacion } from './modelo.ts';
@@ -17,6 +18,7 @@ const CON_CONTROL: Configuracion = {
   deUnVistazo: true,
   bitsDeEtiqueta: 7,
   montonUsado: false,
+  principio: 16,
   inicial: [],
   programa: [],
   geometria: L1D_ZEN4,
@@ -63,12 +65,13 @@ const dieciseisDeUnVistazo: Escena = {
   fotogramas: [0, 1, 2, 5],
   prediccion: {
     pregunta: '¿Qué se ahorra la que compara los dieciséis bytes con una instrucción?',
-    opciones: ['Comparaciones y líneas de caché', 'Solo comparaciones', 'Solo líneas de caché'],
+    opciones: ['Comparaciones y líneas de caché', 'Solo comparaciones', 'Solo líneas de caché', 'Nada'],
     segun: 'las-dos-historias',
     correcta: ([juntos, sueltos]) => {
       const menosLineas = sumar(juntos, 'lineas') < sumar(sueltos, 'lineas');
       const menosComparaciones = sumar(juntos, 'comparaciones') < sumar(sueltos, 'comparaciones');
-      return menosLineas ? (menosComparaciones ? 0 : 2) : 1;
+      if (menosLineas) return menosComparaciones ? 0 : 2;
+      return menosComparaciones ? 1 : 3;
     },
     explicacion: ([juntos, sueltos]) =>
       `En las tres búsquedas hace ${sumar(juntos, 'comparaciones')} comparaciones frente a ${sumar(sueltos, 'comparaciones')}, y las dos tocan ${cuantas(sumar(juntos, 'lineas'), 'línea', 'líneas')}. ` +
@@ -272,7 +275,7 @@ const todasAlMismoSitio: Escena = {
     correcta: ([conocida]) => enCual(conocida.estado.terminadas[0]?.cuentas.saltos ?? 0, 3, 12),
     explicacion: ([conocida, secreta]) =>
       `Lee ${conocida.estado.terminadas[0]?.cuentas.saltos ?? 0}, porque cada nodo nuevo se cuelga el primero y la 23 fue la primera en entrar. Con otra semilla lee ${secreta.estado.terminadas[0]?.cuentas.saltos ?? 0}. ` +
-      'Las claves son las mismas en las dos. Quien no conoce la semilla no puede calcular a qué cubo irá cada una, y por eso muchas tablas la eligen al azar cada vez que arranca el programa.',
+      'Las claves son las mismas en las dos. Quien no conoce la semilla no puede calcular a qué cubo irá cada una. Por eso conviene elegirla al azar cada vez que arranca el programa.',
   },
 };
 
@@ -311,7 +314,7 @@ const swisstableFrenteALista: Escena = {
     explicacion: ([control, listas]) =>
       `Da ${sumar(control, 'saltos')} y la de listas, ${sumar(listas, 'saltos')}. En líneas son ${sumar(control, 'lineas')} frente a ${sumar(listas, 'lineas')}. ` +
       'La tabla de bytes de control también tiene que esperar, pero una vez: hasta que los ve no sabe qué casilla leer. ' +
-      `En una lista se espera en cada nodo, porque dentro está la dirección del siguiente. En la más larga de las cuatro hay ${Math.max(...listas.estado.terminadas.map(({ cuentas }) => cuentas.saltos))} seguidos, y ninguno se puede adelantar.`,
+      `En una lista se espera en cada nodo, porque dentro está la dirección del siguiente. En la más larga de las cuatro hay ${Math.max(0, ...listas.estado.terminadas.map(({ cuentas }) => cuentas.saltos))} seguidos, y ninguno se puede adelantar.`,
   },
 };
 
@@ -348,7 +351,7 @@ const encadenamientoFrenteASondeo: Escena = {
     correcta: ([lineal, listas]) => compara(sumar(lineal, 'lineas'), sumar(listas, 'lineas')),
     explicacion: ([lineal, listas]) =>
       `La de sondeo lineal toca ${sumar(lineal, 'lineas')} líneas y la de listas, ${sumar(listas, 'lineas')}, aunque la primera compara ${sumar(lineal, 'comparaciones')} claves y la segunda ${sumar(listas, 'comparaciones')}. ` +
-      'En una línea caben ocho casillas seguidas, y mirar la de al lado casi nunca cuesta otro viaje. Contar comparaciones no dice qué tabla es más rápida.',
+      'En una línea caben ocho casillas seguidas, y mirar la de al lado solo cuesta otro viaje una vez de cada ocho. Contar comparaciones no dice qué tabla es más rápida.',
   },
 };
 
@@ -397,7 +400,7 @@ const robinHood: Escena = {
     explicacion: ([lineal, robin]) =>
       `La media es de ${decimal(media(miradas(lineal)))} casillas en una y de ${decimal(media(miradas(robin)))} en la otra: lo que gana una clave lo pierde la que se va. ` +
       `Cambia el reparto. La que peor está pasa de ${Math.max(...miradas(lineal))} casillas a ${Math.max(...miradas(robin))}. ` +
-      `Buscar la 102, que no está, pasa de ${entero(lineal.estado.terminadas[1]?.cuentas.comparaciones ?? 0)} a ${entero(robin.estado.terminadas[1]?.cuentas.comparaciones ?? 0)}, porque basta con ver una clave más cerca de su sitio para saber que no puede estar más allá.`,
+      `Buscar la 102, que no está, pasa de ${numeroEscrito(lineal.estado.terminadas[1]?.cuentas.comparaciones ?? 0)} a ${numeroEscrito(robin.estado.terminadas[1]?.cuentas.comparaciones ?? 0)}, porque basta con ver una clave más cerca de su sitio para saber que no puede estar más allá.`,
   },
 };
 

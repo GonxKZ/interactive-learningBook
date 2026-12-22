@@ -96,6 +96,12 @@ describe('ubicarCamino', () => {
     expect(ubicarCamino('export default otro;', ['id'])).toBe(1);
   });
 
+  test('sin exportación por defecto, se puede pedir una con nombre', () => {
+    const texto = lineas('export const volumen9 = {', "  id: 'x',", '};', 'export const otro = 1;');
+    expect(ubicarCamino(texto, ['id'], 'volumen9')).toBe(2);
+    expect(ubicarCamino(texto, ['id'], 'nadie')).toBeNull();
+  });
+
   test('un nombre que se usa a sí mismo no lo hace dar vueltas', () => {
     expect(ubicarCamino(lineas('const a = b;', 'const b = a;', 'export default a;'), ['x'])).toBe(3);
     expect(ubicarCamino(lineas('const a = { ...a };', 'export default a;'), ['x'])).toBe(1);

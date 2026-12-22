@@ -1,0 +1,41 @@
+{
+  "id": "procesos/lista-y-cuenta",
+  "huella": "35c93fda7ee7bbc8e50bc35fe6d488216657d026d63a870f2da0a0c842abbf7a",
+  "huellas": {
+    "manifiesto": "26ac62555def4b0e821f15965bd35b881e66db20f9027a101bf112a2c7abfb10",
+    "archivos": [
+      {
+        "nombre": "lista.sh",
+        "huella": "ce313ab67c955751c4ad2636284dd912a227a6c37f84e2e2d613a4410db9fff5"
+      },
+      {
+        "nombre": "repite.sh",
+        "huella": "2f0f7ab84f42e4be3e0b6e2f9d7d4f0ebf0298bd541e3a9aa0f24e9499a2c490"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:07:48.355Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "lista",
+      "orden": "bash lista.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lista.txt\n",
+      "errores": ""
+    },
+    {
+      "id": "repite",
+      "orden": "bash repite.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      6 0\n    994 1\n",
+      "errores": ""
+    }
+  ]
+}

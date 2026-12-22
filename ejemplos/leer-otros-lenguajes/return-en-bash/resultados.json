@@ -1,0 +1,29 @@
+{
+  "id": "leer-otros-lenguajes/return-en-bash",
+  "huella": "2695b37d7d6ef741a9ad40287b5c9c91b484987ce6fe351253b5f461b2fea8ea",
+  "huellas": {
+    "manifiesto": "008e4639a5404f8ca5082052a5e19d759832ddba3511d630e7c3fe5c22581710",
+    "archivos": [
+      {
+        "nombre": "con-return.sh",
+        "huella": "5173e8cbe2fab0427350e66d96f5924c44713eca6372d3b1da482046176d7a29"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:10:04.348Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "bash con-return.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de 0 a 3\nde 250 a 4\n",
+      "errores": ""
+    }
+  ]
+}

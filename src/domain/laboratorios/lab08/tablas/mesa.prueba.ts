@@ -1,8 +1,15 @@
 /** El contrato lo comprueba `pruebas/laboratorio`; aquí está lo que se lee en la mesa. */
 import { describe, expect, it } from 'vitest';
-import { guionDeMesa, guionDePiezas } from '../comun/_pruebas/guion.ts';
+import {
+  guionDeEnsayos,
+  guionDeMesa,
+  guionDeOtrosFinales,
+  guionDePiezas,
+  idsQueSobran,
+} from '../comun/_pruebas/guion.ts';
 import type { Final } from '#dominio/laboratorios/nucleo/motor.ts';
 import { escenaComparada } from '#dominio/laboratorios/nucleo/historias.ts';
+import { ensayos } from './_pruebas/ensayos.ts';
 import { mesaDeTablas } from './mesa.ts';
 import type { Configuracion, Estado } from './tipos.ts';
 
@@ -26,6 +33,18 @@ describe('lo que se lee en la mesa', () => {
 
   it('cada pieza cuenta cómo está', async () => {
     await expect(guionDePiezas(mesaDeTablas)).toMatchFileSnapshot('_pruebas/piezas.txt');
+  });
+
+  it('las operaciones que no salen en ninguna escena también se cuentan', async () => {
+    await expect(guionDeEnsayos(mesaDeTablas, ensayos)).toMatchFileSnapshot('_pruebas/ensayos.txt');
+  });
+
+  it('las respuestas cambian si las historias acaban de otra manera', async () => {
+    await expect(guionDeOtrosFinales(mesaDeTablas)).toMatchFileSnapshot('_pruebas/otros-finales.txt');
+  });
+
+  it('solo existen las piezas que se enseñan', () => {
+    expect(idsQueSobran(mesaDeTablas)).toEqual([]);
   });
 });
 

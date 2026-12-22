@@ -2,6 +2,7 @@
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { haCambiado } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Motor, Transicion } from '#dominio/laboratorios/nucleo/motor.ts';
+import type { Ejecucion, Suceso as SucesoDePrograma } from '../comun/programa.ts';
 import { clasificando, estudiarExpresion, ligadurasDe } from './clasificar.ts';
 import { ejecucionDe, ejecutando, instanteEn } from './ejecutar.ts';
 import type { Accion, Configuracion, Estado, Maquina, Suceso } from './modelo.ts';
@@ -30,6 +31,27 @@ function reducir(estado: Estado, accion: Accion): Transicion<Estado, Suceso> {
 }
 
 const sinRepetir = (lista: readonly unknown[]): boolean => new Set(lista).size === lista.length;
+
+/**
+ * ¿Se queda la historia a medias? Si se usa un objeto muerto o una cuenta desborda, la norma no dice cómo sigue el
+ * programa, y si hay algo que la mesa no sabe ejecutar, se para ahí.
+ */
+const seCorta = ({ sucesos, fallo }: Ejecucion): boolean =>
+  fallo !== null || ['indefinido', 'desborda'].includes(sucesos.at(-1)?.clase ?? '');
+
+/** ¿Hay alguna referencia ligada a un temporal al que ninguna le alarga la vida? */
+function dejaColgando(sucesos: readonly SucesoDePrograma[]): boolean {
+  const temporales = new Set(
+    sucesos.flatMap((uno) =>
+      uno.clase === 'nace' && uno.objeto.clase === 'temporal' ? [uno.objeto.numero] : [],
+    ),
+  );
+  const ligaduras = sucesos.flatMap((uno) => (uno.clase === 'liga' ? [uno] : []));
+  return ligaduras.some(
+    ({ objeto }) =>
+      temporales.has(objeto) && !ligaduras.some((otra) => otra.objeto === objeto && otra.alarga),
+  );
+}
 
 export const motorDeCategorias: Motor<Configuracion, Estado, Accion, Suceso> = {
   id: 'lab05/categorias',
@@ -89,19 +111,23 @@ export const motorDeCategorias: Motor<Configuracion, Estado, Accion, Suceso> = {
     },
     {
       nombre: 'cuando el programa acaba no queda ningún objeto vivo',
-      exigible: (estado) => {
-        if (estado.actividad !== 'ejecutar') return true;
-        const { sucesos, fallo } = ejecucionDe(estado);
-        // Si se usa un objeto muerto, o algo no compila, la historia se corta ahí.
-        return fallo === null && sucesos.at(-1)?.clase !== 'indefinido';
-      },
       seCumple: (estado) => {
         if (estado.actividad !== 'ejecutar') return true;
         const ejecucion = ejecucionDe(estado);
-        if (estado.hechos < ejecucion.sucesos.length) return true;
+        if (estado.hechos < ejecucion.sucesos.length || seCorta(ejecucion)) return true;
         const { objetos } = instanteEn(ejecucion, estado.hechos);
         return [...objetos.values()].every(({ vive }) => !vive);
       },
+    },
+    {
+      nombre: 'todo objeto que se usa sigue vivo',
+      // Solo una referencia ligada a un temporal que no vive por ella puede llevar a un objeto muerto.
+      exigible: (estado) => estado.actividad !== 'ejecutar' || !dejaColgando(ejecucionDe(estado).sucesos),
+      seCumple: (estado) =>
+        estado.actividad !== 'ejecutar' ||
+        !ejecucionDe(estado)
+          .sucesos.slice(0, estado.hechos)
+          .some(({ clase }) => clase === 'indefinido'),
     },
   ],
 };

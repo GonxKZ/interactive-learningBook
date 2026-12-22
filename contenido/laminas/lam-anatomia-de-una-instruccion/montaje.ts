@@ -150,7 +150,7 @@ function nombreDelRegistro({ isa }: Fila, id: string, campos: readonly Campo[]):
 }
 
 /** Cada campo se levanta entero. Los de al lado suben a alturas distintas, para que se vea dónde acaba cada uno. */
-const ALTURAS = [2.2, 3.4] as const;
+const ALTURAS = [1.4, 2.2] as const;
 
 function campos(fila: Fila, estado: Estado): readonly Solido[] {
   const lectura = leida(fila, estado);
@@ -178,13 +178,26 @@ function campos(fila: Fila, estado: Estado): readonly Solido[] {
         en: [(izquierda + derecha) / 2, BANDEJA, fila.z + 0.5],
         mide: [derecha - izquierda + 0.94, PEANA, TACO.fondo + 1.2],
         material: papel.material,
-        ...(nombre !== null && trozo === 0
-          ? { impresos: [{ texto: nombre, en: [0, 0.72], cuerpo: 0.62, letra: 'codigo' as const }] }
-          : {}),
       };
+      // En papel: encima del cobre no se lee desde todos los lados.
+      const letrero: readonly Solido[] =
+        nombre === null || trozo > 0
+          ? []
+          : [
+              {
+                id: `${peana.id}-nombre`,
+                ...suyo,
+                forma: 'caja',
+                en: [(izquierda + derecha) / 2, BANDEJA + PEANA, fila.z + 1.22],
+                mide: [2.1, 0.06, 0.8],
+                material: 'papel',
+                impresos: [{ texto: nombre, en: [0, 0], cuerpo: 0.62, letra: 'codigo' }],
+              },
+            ];
       const antes = campo.tramos.slice(0, trozo).reduce((suma, uno) => suma + uno.alto - uno.bajo + 1, 0);
       return [
         peana,
+        ...letrero,
         ...Array.from({ length: alto - bajo + 1 }, (_, lugar): Solido => {
           const vale = campo.bits[antes + lugar] ?? '0';
           return {
@@ -232,6 +245,9 @@ function bandeja(fila: Fila, estado: Estado): readonly Solido[] {
         en: [centro, BANDEJA, fila.z - 1.6],
         mide: [7.8, 0.1, 1],
         material: 'papel',
+        // Sube con el campo que más sube: si no, los bits lo tapan.
+        aparte: [0, ALTURAS[1], -0.3],
+        turno: 0,
         impresos: [
           {
             texto: byte.toString(16).padStart(2, '0'),
@@ -249,6 +265,6 @@ function bandeja(fila: Fila, estado: Estado): readonly Solido[] {
 /** Las tres instrucciones de `s += v[i]`, una encima de otra, con sus campos separados. */
 export const montaje = (estado: Estado): Montaje => ({
   metros: 0.01,
-  pose: { mira: [0, 0, 0.4], distancia: 46, grados: 0, altura: 62 },
+  pose: { mira: [0.1, 0, 0.5], distancia: 62, grados: 0, altura: 62 },
   solidos: FILAS.flatMap((fila) => [...bandeja(fila, estado), ...campos(fila, estado)]),
 });

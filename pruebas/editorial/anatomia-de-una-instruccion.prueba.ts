@@ -61,16 +61,16 @@ describe('el montaje', () => {
     expect(tacos.map(({ impresos }) => impresos?.[0]?.texto).join('')).toBe(bits);
     for (const { luz, impresos } of tacos) expect(luz).toBe(Number(impresos?.[0]?.texto));
   });
-  it('las peanas llevan el nombre del registro, con el cuarto bit de REX', () => {
-    expect(impreso(DE_PARTIDA, 'x86-base-0')).toBe('rdi');
-    expect(impreso(alternar(DE_PARTIDA, 'b'), 'x86-base-0')).toBe('r15');
-    expect(impreso(DE_PARTIDA, 'x86-indice-0')).toBe('rcx');
-    expect(impreso(DE_PARTIDA, 'x86-reg-0')).toBe('rax');
-    expect(impreso(DE_PARTIDA, 'aarch64-rn-0')).toBe('x0');
-    expect(impreso(DE_PARTIDA, 'aarch64-rd-0')).toBe('x9');
-    expect(impreso(DE_PARTIDA, 'riscv-rs1-0')).toBe('a0');
-    expect(impreso(DE_PARTIDA, 'riscv-rd-0')).toBe('a3');
-    expect(impreso(DE_PARTIDA, 'x86-mod-0')).toBeUndefined();
+  it('los campos llevan el nombre de su registro, con el cuarto bit de REX', () => {
+    expect(impreso(DE_PARTIDA, 'x86-base-0-nombre')).toBe('rdi');
+    expect(impreso(alternar(DE_PARTIDA, 'b'), 'x86-base-0-nombre')).toBe('r15');
+    expect(impreso(DE_PARTIDA, 'x86-indice-0-nombre')).toBe('rcx');
+    expect(impreso(DE_PARTIDA, 'x86-reg-0-nombre')).toBe('rax');
+    expect(impreso(DE_PARTIDA, 'aarch64-rn-0-nombre')).toBe('x0');
+    expect(impreso(DE_PARTIDA, 'aarch64-rd-0-nombre')).toBe('x9');
+    expect(impreso(DE_PARTIDA, 'riscv-rs1-0-nombre')).toBe('a0');
+    expect(impreso(DE_PARTIDA, 'riscv-rd-0-nombre')).toBe('a3');
+    expect(solido(DE_PARTIDA, 'x86-mod-0-nombre')).toBeUndefined();
   });
   it('conserva los sólidos al cambiar un bit, para que se muevan y no aparezcan', () => {
     const ids = (estado: Estado): readonly string[] => montaje(estado).solidos.map(({ id }) => id);

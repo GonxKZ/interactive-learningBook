@@ -1,0 +1,62 @@
+{
+  "id": "isa-y-microarquitectura/misma-suma",
+  "huella": "1705ae9cae904b0144531adcd5707adbd81453ca4044f46ffee326335a0e47b7",
+  "huellas": {
+    "manifiesto": "df02c6c8ec4d0ce17bff558872c3b3a61b909e401eb4430ce8b203b0143e143a",
+    "archivos": [
+      {
+        "nombre": "suma.c",
+        "huella": "b3b686b2472906122e203c75ab3ca483abcd798ec6588c2631c14d7b272081db"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:53:02.602Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "x86-64",
+      "orden": "clang -std=c23 -O1 -c suma.c -o x86.o && llvm-objdump -d x86.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nx86.o:\tfile format elf64-x86-64\n\nDisassembly of section .text:\n\n0000000000000000 <suma>:\n       0: 48 85 f6                     \ttestq\t%rsi, %rsi\n       3: 7e 18                        \tjle\t0x1d <suma+0x1d>\n       5: 31 c9                        \txorl\t%ecx, %ecx\n       7: 31 c0                        \txorl\t%eax, %eax\n       9: 0f 1f 80 00 00 00 00         \tnopl\t(%rax)\n      10: 48 03 04 cf                  \taddq\t(%rdi,%rcx,8), %rax\n      14: 48 ff c1                     \tincq\t%rcx\n      17: 48 39 ce                     \tcmpq\t%rcx, %rsi\n      1a: 75 f4                        \tjne\t0x10 <suma+0x10>\n      1c: c3                           \tretq\n      1d: 31 c0                        \txorl\t%eax, %eax\n      1f: c3                           \tretq\n",
+      "errores": ""
+    },
+    {
+      "id": "aarch64",
+      "orden": "clang --target=aarch64-linux-gnu -std=c23 -O1 -c suma.c -o arm.o && llvm-objdump -d arm.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\narm.o:\tfile format elf64-littleaarch64\n\nDisassembly of section .text:\n\n0000000000000000 <suma>:\n       0: f100043f     \tcmp\tx1, #0x1\n       4: 5400010b     \tb.lt\t0x24 <suma+0x24>\n       8: aa1f03e8     \tmov\tx8, xzr\n       c: f8408409     \tldr\tx9, [x0], #0x8\n      10: f1000421     \tsubs\tx1, x1, #0x1\n      14: 8b080128     \tadd\tx8, x9, x8\n      18: 54ffffa1     \tb.ne\t0xc <suma+0xc>\n      1c: aa0803e0     \tmov\tx0, x8\n      20: d65f03c0     \tret\n      24: aa1f03e8     \tmov\tx8, xzr\n      28: aa0803e0     \tmov\tx0, x8\n      2c: d65f03c0     \tret\n",
+      "errores": ""
+    },
+    {
+      "id": "riscv",
+      "orden": "clang --target=riscv64-linux-gnu -march=rv64gc -std=c23 -O1 -c suma.c -o riscv.o && llvm-objdump -d riscv.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nriscv.o:\tfile format elf64-littleriscv\n\nDisassembly of section .text:\n\n0000000000000000 <suma>:\n       0: 4601         \tli\ta2, 0x0\n       2: 00b05963     \tblez\ta1, 0x14 <suma+0x14>\n       6: 058e         \tslli\ta1, a1, 0x3\n       8: 95aa         \tadd\ta1, a1, a0\n       a: 6114         \tld\ta3, 0x0(a0)\n       c: 0521         \taddi\ta0, a0, 0x8\n       e: 9636         \tadd\ta2, a2, a3\n      10: feb51de3     \tbne\ta0, a1, 0xa <suma+0xa>\n      14: 8532         \tmv\ta0, a2\n      16: 8082         \tret\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-comprimir",
+      "orden": "clang --target=riscv64-linux-gnu -march=rv64g -std=c23 -O1 -c suma.c -o riscv4.o && llvm-objdump -d riscv4.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nriscv4.o:\tfile format elf64-littleriscv\n\nDisassembly of section .text:\n\n0000000000000000 <suma>:\n       0: 00000613     \tli\ta2, 0x0\n       4: 00b05e63     \tblez\ta1, 0x20 <suma+0x20>\n       8: 00359593     \tslli\ta1, a1, 0x3\n       c: 00b505b3     \tadd\ta1, a0, a1\n      10: 00053683     \tld\ta3, 0x0(a0)\n      14: 00850513     \taddi\ta0, a0, 0x8\n      18: 00c68633     \tadd\ta2, a3, a2\n      1c: feb51ae3     \tbne\ta0, a1, 0x10 <suma+0x10>\n      20: 00060513     \tmv\ta0, a2\n      24: 00008067     \tret\n",
+      "errores": ""
+    },
+    {
+      "id": "tamanos",
+      "orden": "for f in x86 arm riscv riscv4; do echo \"$f.o: $(llvm-objdump -d --no-show-raw-insn $f.o | grep -c '^ *[0-9a-f]*:') instrucciones, $((16#$(llvm-objdump -h $f.o | awk '$2 == \".text\" { print $3 }'))) bytes\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x86.o: 12 instrucciones, 32 bytes\narm.o: 12 instrucciones, 48 bytes\nriscv.o: 10 instrucciones, 24 bytes\nriscv4.o: 10 instrucciones, 40 bytes\n",
+      "errores": ""
+    }
+  ]
+}

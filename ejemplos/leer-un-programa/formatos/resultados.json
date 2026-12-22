@@ -1,0 +1,29 @@
+{
+  "id": "leer-un-programa/formatos",
+  "huella": "e45fa93c57ddeaa4f0369ecd77792f328eace0e268e7e79d10fc5dc99581ab11",
+  "huellas": {
+    "manifiesto": "d34680d393c40c2330e4505c6dcd21fb0f4ec23f69069f5734502e2173ee2f82",
+    "archivos": [
+      {
+        "nombre": "formatos.c",
+        "huella": "01e8714c0e65d4068a15513013713082130aaaa05022a7001733db8e01a82cba"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:50:38.784Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 formatos.c -o formatos && ./formatos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "%d   escribe -17\n%u   escribe 17\n%x   escribe 3bd5f\n%c   escribe o\n%s   escribe o..o\n%f   escribe 4.250000\n%.2f escribe 4.25\n",
+      "errores": ""
+    }
+  ]
+}

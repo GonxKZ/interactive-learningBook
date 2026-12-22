@@ -1,0 +1,59 @@
+{
+  "id": "rtos-por-dentro/pendsv",
+  "titulo": "El mismo cambio de tarea en un Cortex-M4",
+  "archivos": [
+    "nucleo.c",
+    "cambio.s",
+    "arranque.c",
+    "enlazado.ld",
+    "trazar.py",
+    "traza.txt"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar, enlazar y medir",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -ffreestanding -nostdlib -std=c23 -O1 -Wall -Wextra -fuse-ld=lld -Wl,-T,enlazado.ld nucleo.c cambio.s arranque.c -o nucleo.elf && llvm-size nucleo.elf",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nucleo.elf"
+        }
+      }
+    },
+    {
+      "id": "huella",
+      "titulo": "Comprobar que la traza es de este programa",
+      "orden": "test \"sha256 $(sha256sum nucleo.elf | cut -d' ' -f1)\" = \"$(head -n 1 traza.txt)\" && echo 'la traza guardada es de este ejecutable'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la traza guardada es de este ejecutable"
+        }
+      }
+    },
+    {
+      "id": "cambio",
+      "titulo": "El tercer cambio de tarea, instrucción a instrucción",
+      "orden": "sed -n '/^\\[tic 3\\]/,/^\\[sale de PendSV/p' traza.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "PendSV_Handler:"
+        }
+      }
+    },
+    {
+      "id": "pilas",
+      "titulo": "Las dos pilas después del cambio",
+      "orden": "sed -n '/dormida/,$p' traza.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dormida"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

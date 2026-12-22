@@ -59,6 +59,8 @@ export type Suceso =
   | {
       readonly tipo: 'probado';
       readonly paso: number;
+      /** La caja del lector, para decirle qué tiene que cambiar en ella si quiere ver el fallo. */
+      readonly inicial: Caja;
       readonly examen: Examen;
       readonly cuando: number | null;
     }

@@ -1,17 +1,31 @@
 /** Lo que se cuenta de cada cosa que pasa en la caja, con las piezas a las que les ha pasado. */
 import type { Narracion } from '#dominio/laboratorios/nucleo/motor.ts';
 import { dibujar } from './caja.ts';
-import type { Examen } from './conjeturas.ts';
 import { CONJETURAS } from './conjeturas.ts';
 import type { Suceso } from './estado.ts';
-import { conMillares, enumerar, escribirCuenta, escribirNumero, haciaDonde } from './palabras.ts';
+import {
+  comoPonerla,
+  conMillares,
+  enumerar,
+  escribirCuenta,
+  escribirNumero,
+  haciaDonde,
+} from './palabras.ts';
 import { idDeParticula } from './piezas.ts';
 
 const con = (texto: string, ...piezas: readonly string[]): Narracion => ({ texto, piezas });
 const particulas = (nombres: readonly string[]): readonly string[] => nombres.map(idDeParticula);
 
-/** Lo que ha dado cada uno de los tres pasos de la demostración. */
-export function contarPrueba(paso: number, examen: Examen, cuando: number | null): string {
+/**
+ * Lo que ha dado cada uno de los tres pasos de la demostración. Un fallo se cuenta con lo que hay que hacer para verlo.
+ * Con el dibujo no basta, porque no dice cuál es cada partícula ni hacia dónde va.
+ */
+function contarPrueba({
+  paso,
+  inicial,
+  examen,
+  cuando,
+}: Extract<Suceso, { readonly tipo: 'probado' }>): string {
   if (paso === 1) {
     return examen.valeAlEmpezar
       ? 'Primer paso. En t = 0 la frase es cierta.'
@@ -22,11 +36,10 @@ export function contarPrueba(paso: number, examen: Examen, cuando: number | null
     if (contraejemplo === null) {
       return `Segundo paso. La conserva. Se han mirado los ${conMillares(estados)} estados, y todos los que la cumplen la siguen cumpliendo un paso después.`;
     }
-    const donde =
-      cuando === null
-        ? 'Esta caja no pasa nunca por ese estado, pero la frase no lo sabe.'
-        : `Le pasa a esta misma caja, en t = ${cuando}.`;
-    return `Segundo paso. No la conserva. \`${dibujar(contraejemplo.antes)}\` la cumple y un paso después, en \`${dibujar(contraejemplo.despues)}\`, ya no. ${donde}`;
+    const roto = `\`${dibujar(contraejemplo.despues)}\``;
+    return cuando === null
+      ? `Segundo paso. No la conserva. ${comoPonerla(inicial, contraejemplo.antes)} La frase se cumple, y un paso después, en ${roto}, ya no. La caja que tenías no pasa nunca por ese estado, pero la frase no lo sabe.`
+      : `Segundo paso. No la conserva. Le pasa a esta misma caja. En t = ${cuando - 1} se cumple, y en t = ${cuando}, en ${roto}, ya no.`;
   }
   const { juntaAA } = examen;
   if (juntaAA === null) {
@@ -34,7 +47,7 @@ export function contarPrueba(paso: number, examen: Examen, cuando: number | null
   }
   const [a, ...otras] = juntaAA.particulas;
   const compania = otras.filter(({ x }) => x === a?.x).map(({ nombre }) => nombre);
-  return `Tercer paso. La frase se queda corta. \`${dibujar(juntaAA)}\` la cumple, y en ese estado A está con ${enumerar(compania)} en la casilla ${a?.x ?? 0}.`;
+  return `Tercer paso. La frase se queda corta. ${comoPonerla(inicial, juntaAA)} La frase se cumple, y A está con ${enumerar(compania)} en la casilla ${a?.x ?? 0}.`;
 }
 
 export function narrar(suceso: Suceso): Narracion {
@@ -106,7 +119,7 @@ export function narrar(suceso: Suceso): Narracion {
       return { texto: `Esa frase ya está puesta, y no se ha probado todavía.` };
     case 'probado':
       return con(
-        contarPrueba(suceso.paso, suceso.examen, suceso.cuando),
+        contarPrueba(suceso),
         ['frase/empezar', 'frase/conservar', 'frase/bastar'][suceso.paso - 1] ?? 'frase',
       );
     case 'nada-que-probar':

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { conMillares, enumerar, escribirCuenta, escribirNumero } from './palabras.ts';
+import type { Caja, Sentido } from './caja.ts';
+import { comoPonerla, conMillares, enumerar, escribirCuenta, escribirNumero } from './palabras.ts';
 
 describe('los números de la caja', () => {
   it.each([
@@ -27,5 +28,26 @@ describe('las listas', () => {
     [['A', 'B', 'C', 'D'], 'A, B, C y D'],
   ])('%j', (cosas, escrita) => {
     expect(enumerar(cosas)).toBe(escrita);
+  });
+});
+
+describe('lo que hay que mover para tener otra caja', () => {
+  const caja = (...lugares: readonly (readonly [number, Sentido])[]): Caja => ({
+    ancho: 10,
+    particulas: lugares.map(([x, v], i) => ({ nombre: ['A', 'B', 'C', 'D'][i] ?? '?', x, v })),
+  });
+  const tuya = caja([0, 1], [3, -1], [7, 1]);
+
+  it.each([
+    [caja([0, 1], [2, -1], [7, 1]), 'Pon a B en la 2 y deja las demás como están.'],
+    [caja([0, -1], [3, -1], [7, 1]), 'Pon a A hacia la izquierda y deja las demás como están.'],
+    [
+      caja([0, 1], [2, 1], [6, 1]),
+      'Pon a B en la 2 hacia la derecha y a C en la 6, y deja la otra como está.',
+    ],
+    [caja([1, 1], [2, -1], [6, 1]), 'Pon a A en la 1, a B en la 2 y a C en la 6.'],
+    [tuya, 'Deja la caja como está.'],
+  ])('dice solo lo que cambia', (otra, texto) => {
+    expect(comoPonerla(tuya, otra)).toBe(texto);
   });
 });

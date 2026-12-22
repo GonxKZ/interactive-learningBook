@@ -100,7 +100,9 @@ describe('la procedencia dudosa de PNVI-ae-udi', () => {
   });
 
   it('lo que se decide en una copia vale para las demás', () => {
-    expect(veredictos(`${DUDOSO}s = r + 0\ns = s - 1\n*r = 11`)['pnvi-ae-udi']).toBe('fuera');
+    const dudoso = 'p = &y\na = p\nq = &x\nb = q\nr = a';
+    expect(veredictos(`${dudoso}\ns = r + 0\ns = s - 1`)['pnvi-ae-udi']).toBe('x=1 y=2');
+    expect(veredictos(`${dudoso}\ns = r + 0\ns = s - 1\n*r = 11`)['pnvi-ae-udi']).toBe('fuera');
   });
 });
 

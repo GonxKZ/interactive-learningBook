@@ -280,6 +280,10 @@
   .by-renglon > * {
     grid-area: 1 / 1;
   }
+  /* Va encima de las palabras que se tocan, y vacío no puede quitarles el ratón. */
+  .by-del-bit {
+    pointer-events: none;
+  }
   .by-renglon:has(.by-del-bit:not(:empty)) > .by-pie-de-tira {
     visibility: hidden;
   }
@@ -407,7 +411,7 @@
     width: 100%;
     height: 100%;
     min-height: 1.75rem;
-    padding-inline: var(--e1);
+    padding: 0.1875rem var(--e1);
     text-align: start;
   }
   .by-vecino-valor {
@@ -531,7 +535,10 @@
   }
   .by .by-bit {
     color: var(--tinta-secundaria);
-    border-block-end: 1px solid var(--linea);
+    /* El tinte de un campo no tapa las rayas del papel. */
+    background-clip: padding-box;
+    border-block: 1px solid var(--linea);
+    border-block-start-color: transparent;
     border-inline-start: 1px solid var(--linea);
   }
   .by .by-bit:first-child {

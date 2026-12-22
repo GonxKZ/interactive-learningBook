@@ -85,7 +85,7 @@ static void principal(void) {
     sumidero = primos + mejor;
 }
 #else
-#define N 120000
+#define N 130000
 static char texto[N + 1];
 static const char *const patrones[] = {"en", "la", "que", "ens", "mov"};
 

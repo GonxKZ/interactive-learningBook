@@ -326,6 +326,8 @@ class Analizador {
   private dentroDeAngulos = false;
   /** Se está leyendo el tipo de un molde o de un `sizeof`: sus pasos son parte del de la expresión. */
   private callado = false;
+  /** Se está leyendo el tipo de `S{1, 2}`: detrás no va ningún nombre, van los valores. */
+  private enUnaExpresion = false;
 
   constructor(texto: string, lenguaje: Lenguaje) {
     this.texto = texto;
@@ -538,9 +540,10 @@ class Analizador {
     let parentesis = 0;
     for (let paso = adelante; ; paso += 1) {
       const simbolo = this.mirar(paso);
-      if (simbolo.clase === 'fin' || (simbolo.clase === 'signo' && ['{', ';'].includes(simbolo.texto)))
-        return null;
+      if (simbolo.clase === 'fin') return null;
       if (simbolo.clase !== 'signo') continue;
+      // En `decltype(T{} + 1)` las llaves son parte de la expresión. Sueltas, abren otra cosa.
+      if (simbolo.texto === ';' || (simbolo.texto === '{' && parentesis === 0)) return null;
       if (simbolo.texto === '(' || simbolo.texto === '[') parentesis += 1;
       else if (simbolo.texto === ')' || simbolo.texto === ']') parentesis -= 1;
       else if (parentesis === 0 && simbolo.texto === '<') angulos += 1;
@@ -1542,6 +1545,12 @@ class Analizador {
       !medido.texto.includes('<') &&
       !this.seDeducenSusArgumentos(medido.texto)
     ) {
+      if (this.enUnaExpresion && (this.es('(') || this.es('{')))
+        throw this.fallo(
+          noSeLeeAqui(
+            `Esta mesa no deduce los argumentos de una plantilla en medio de una expresión, como en \`${medido.texto}(3)\`.`,
+          ),
+        );
       throw this.fallo(
         `\`${medido.texto}\` es una plantilla: para usarla como tipo le faltan sus argumentos entre \`<\` y \`>\`, como \`${medido.texto}<int>\`.`,
       );
@@ -2571,7 +2580,7 @@ class Analizador {
   /** `int(3)`, `S{1, 2}`: un tipo seguido de sus argumentos. */
   private construccion(): Expresion {
     const marco = this.abrir();
-    const tipo = this.enSilencio(() => this.idDeTipoSinDeclarador());
+    const tipo = this.enSilencio(() => this.elQueSeConstruye());
     const llaves = this.es('{');
     if (!llaves && !this.es('(')) {
       const nombre = /^std::[\w:]+/u.exec(this.texto.slice(marco.desde).trimStart())?.[0];
@@ -2590,6 +2599,16 @@ class Analizador {
       argumentos,
       llaves,
     }));
+  }
+
+  private elQueSeConstruye(): IdDeTipo {
+    const fuera = this.enUnaExpresion;
+    this.enUnaExpresion = true;
+    try {
+      return this.idDeTipoSinDeclarador();
+    } finally {
+      this.enUnaExpresion = fuera;
+    }
   }
 
   private idDeTipoSinDeclarador(): IdDeTipo {

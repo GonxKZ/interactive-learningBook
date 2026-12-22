@@ -8,7 +8,7 @@ import { impedimentoDe } from './entorno.ts';
 import { desglosar, rellenar } from './huecos.ts';
 import type { Biblioteca, Hueco, Valores } from './huecos.ts';
 import type { Declarado, Lectura } from './significado.ts';
-import { escribirTipo } from './tipos.ts';
+import { ajustarParametro, calificar, escribirTipo } from './tipos.ts';
 import type { Marcador, Prohibicion, Tipo, TipoFuncion } from './tipos.ts';
 import { huecoDe } from './taller.ts';
 import type { Taller } from './taller.ts';
@@ -170,13 +170,17 @@ function deLectura(
   const conHuecos = inventados.en(suyo);
   if (conHuecos.clase !== 'funcion') return null;
   const huecos = [...escritos, ...inventados.huecos];
-  const parametros = conHuecos.parametros.map(({ tipo, paquete }, posicion): ParametroDeMolde => {
+  const parametros = conHuecos.parametros.map(({ tipo, cvPropio, paquete }, posicion): ParametroDeMolde => {
     const leido = capa.parametros[posicion];
     const escrito = leido === undefined ? undefined : nodos[leido.nodo];
+    // Con `using Tres = T[3]`, un parámetro `Tres<T>` también se queda en un puntero, y si es `const`, lo son
+    // sus elementos ([dcl.fct] ¶5).
+    const suyo = taller.canonico(calificar(tipo, cvPropio), huecos);
+    const conAlias = suyo.clase === 'array' ? suyo : null;
     return {
       nombre: leido?.nombre ?? null,
-      tipo: taller.canonico(tipo, huecos),
-      comoArray: leido?.lectura.tipo?.clase === 'array' ? leido.lectura.tipo : null,
+      tipo: ajustarParametro(suyo).tipo,
+      comoArray: leido?.lectura.tipo?.clase === 'array' ? leido.lectura.tipo : conAlias,
       paquete,
       conOmision: escrito?.regla === 'parametro' && escrito.porDefecto !== null,
     };

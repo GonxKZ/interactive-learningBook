@@ -125,10 +125,16 @@ function comprobar({ caso, respuesta: { tipo } }: Pick<Juzgado, 'caso' | 'respue
   return `${caso.linea} static_assert(__is_same(${caso.que === 'clase' ? `std::remove_cv_t<${suyo}>` : suyo}, ${tipo}));`;
 }
 
+/** Una línea con lo que hay declarado antes. */
+interface Suelta {
+  readonly cabecera: string;
+  readonly linea: string;
+}
+
 /** Las líneas escogidas, cada una en su espacio de nombres para que no choquen. */
 async function lasEscogidas(
   archivo: string,
-): Promise<{ readonly dudas: number; readonly distintas: readonly string[] }> {
+): Promise<{ readonly dudas: readonly Suelta[]; readonly distintas: readonly string[] }> {
   const { clang, gcc } = COMPILADORES.cpp;
   const inicio = [
     '#include <array>',
@@ -159,7 +165,9 @@ async function lasEscogidas(
           ];
     });
   });
-  const dudas = juzgadas.filter(({ respuesta }) => respuesta.clase === 'limite').length;
+  const dudas = juzgadas.flatMap(({ caso: { cabecera, linea }, respuesta }) =>
+    respuesta.clase === 'limite' ? [{ cabecera: cabecera.join('\n'), linea }] : [],
+  );
   return { dudas, distintas };
 }
 
@@ -186,7 +194,7 @@ try {
   const muestra: { cabecera: string; linea: string; tipo: string | null }[] = [];
   const escogidas = await lasEscogidas(join(carpeta, 'escogidas.cpp'));
   process.stdout.write(
-    `${LINEAS.length} escogidas, ${escogidas.dudas} fuera de la mesa, ${escogidas.distintas.length} distintas\n${escogidas.distintas.map((una) => `\n${una}\n`).join('')}`,
+    `${LINEAS.length} escogidas, ${escogidas.dudas.length} fuera de la mesa, ${escogidas.distintas.length} distintas\n${escogidas.distintas.map((una) => `\n${una}\n`).join('')}`,
   );
   const { clang, gcc } = COMPILADORES.cpp;
   for (let desde = 0; desde < Number(pedidos); desde += POR_ARCHIVO) {
@@ -287,6 +295,7 @@ try {
       ...cifras,
       escogidas: LINEAS.length,
       diferencias: 0,
+      sinSaber: escogidas.dudas,
       muestra,
     };
     await writeFile(new URL('./contraste.json', import.meta.url), `${JSON.stringify(salida, null, 1)}\n`);

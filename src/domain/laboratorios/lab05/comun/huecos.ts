@@ -6,7 +6,7 @@
  * el tipo se vuelve a construir capa a capa, y por eso `T&&` con `T = int&` da `int&`, y `T*` con
  * `T = int&` no da nada.
  */
-import { calificar, cvDe, escribirTipo, esVoid, fundamental, sinCv, unirCv } from './tipos.ts';
+import { calificar, cvDe, escribirTipo, esVoid, fundamental, sinCv } from './tipos.ts';
 import { ajustarParametro, arrayDe, funcionQue, miembroDe, punteroA, referenciaA } from './tipos.ts';
 import type { Construido, ParametroDeTipo, Prohibicion, Tipo } from './tipos.ts';
 
@@ -232,8 +232,7 @@ class Relleno {
     const tipo = this.tipo(parametro.tipo);
     if (esVoid(tipo))
       throw imposible('No hay parámetros de tipo `void`: no habría nada que recibir.', '[dcl.fct] ¶4');
-    const ajustado = ajustarParametro(tipo, parametro.paquete);
-    return [{ ...ajustado, cvPropio: unirCv(ajustado.cvPropio, parametro.cvPropio) }];
+    return [ajustarParametro(calificar(tipo, parametro.cvPropio), parametro.paquete)];
   }
 
   /** Un parámetro por cada elemento del paquete que nombra, o `null` si aún no se sabe cuántos hay. */
@@ -262,6 +261,7 @@ class Relleno {
   private limite(texto: string): number | string {
     const valor = this.valores.get(texto);
     if (valor?.clase === 'numero') return valor.numero;
+    if (valor?.clase === 'tipo' && valor.tipo.clase === 'parametro') return valor.tipo.nombre;
     if (!nombraAlguno(texto, new Set(this.valores.keys()))) return texto;
     const calculado = this.biblioteca.leerArgumento(this.enTexto(texto));
     return calculado?.clase === 'numero' ? calculado.numero : texto;
@@ -309,9 +309,15 @@ class Relleno {
 
   /** Cambia los nombres de los huecos por lo que valen dentro de un texto que aquí no se desmonta. */
   private enTexto(texto: string): string {
-    return texto.replace(/[\p{L}_][\p{L}\p{N}_]*/gu, (palabra) => {
+    return texto.replace(/([\p{L}_][\p{L}\p{N}_]*)(::)?/gu, (todo, palabra: string, dentro?: string) => {
       const valor = this.valores.get(palabra);
-      return valor === undefined || valor.clase === 'lista' ? palabra : escribirValor(valor);
+      if (valor === undefined || valor.clase === 'lista') return todo;
+      // Lo que hay dentro de `const S` es lo que hay dentro de `S`, y `const S::tipo` sería otra cosa.
+      const suyo =
+        dentro === undefined || valor.clase !== 'tipo'
+          ? valor
+          : ({ clase: 'tipo', tipo: sinCv(valor.tipo) } as const);
+      return `${escribirValor(suyo)}${dentro ?? ''}`;
     });
   }
 }
@@ -366,6 +372,33 @@ export function transformar(nombre: string, leerArgumento: LeerArgumento): Tipo 
   const valor = leerArgumento(partes.argumentos[0] ?? '');
   return valor?.clase === 'tipo' ? transformacion(valor.tipo) : null;
 }
+
+const CONTENEDORES = /^std::(?:vector|array|set|optional|initializer_list|span)$/u;
+
+/**
+ * `std::vector<int>::value_type` y `std::iterator_traits<int *>::value_type`, o `null` si el nombre no es de
+ * estos. Del segundo solo se sabe con punteros ([iterator.traits] ¶5): un iterador que es una clase dice lo suyo.
+ */
+export function elementoDe(nombre: string, leerArgumento: LeerArgumento): Tipo | null {
+  if (/^std::string(?:_view)?::value_type$/u.test(nombre)) return fundamental('char');
+  const partes = desglosar(nombre);
+  if (partes?.resto !== '::value_type') return null;
+  const valor = leerArgumento(partes.argumentos[0] ?? '');
+  if (valor?.clase !== 'tipo') return null;
+  const { tipo } = valor;
+  if (partes.plantilla === 'std::iterator_traits')
+    return tipo.clase === 'puntero' && puedeSerElemento(sinCv(tipo.a)) ? sinCv(tipo.a) : null;
+  if (!CONTENEDORES.test(partes.plantilla)) return null;
+  const suyo = partes.plantilla === 'std::span' ? sinCv(tipo) : tipo;
+  return puedeSerElemento(suyo) && cvDe(suyo).length === 0 ? suyo : null;
+}
+
+/** Lo que se puede guardar en un contenedor. De una referencia, un array o una clase sin definir no se dice nada. */
+const puedeSerElemento = (tipo: Tipo): boolean =>
+  (tipo.clase === 'fundamental' && !esVoid(tipo)) ||
+  tipo.clase === 'puntero' ||
+  tipo.clase === 'miembro' ||
+  (tipo.clase === 'nombrado' && tipo.completo);
 
 /** ¿Es un nombre que esconde sus argumentos, y del que por tanto no se deduce nada? */
 export const escondeSusArgumentos = (nombre: string): boolean =>

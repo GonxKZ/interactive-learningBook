@@ -54,6 +54,7 @@ import {
   unirCv,
 } from './tipos.ts';
 import type { Construido, Cv, Limite, Nombrado, ParametroDeTipo, Tipo } from './tipos.ts';
+import { huecosDe } from './huecos.ts';
 
 export interface ErrorDeSignificado extends ErrorDeAnalisis {
   /** Párrafo de la norma que lo prohíbe, o `null` si es un error de escritura. */
@@ -1210,9 +1211,18 @@ class Lector {
     const conocido = this.buscar(dentro.nombre);
     if (conocido?.clase !== 'valor' || conocido.tipo === null || marcadorDe(conocido.tipo) !== null)
       return opaco;
+    // `decltype(x)` con `T x` depende de `T`, y no es lo mismo que escribir `T` ([temp.type] ¶4).
+    if (this.nombraUnHueco(conocido.tipo)) return opaco;
     if (!entreParentesis || escrito.startsWith('typeof')) return conocido.tipo;
     const referencia = referenciaA(conocido.tipo, 'lvalue', this.lenguaje);
     return referencia.ok ? referencia.tipo : opaco;
+  }
+
+  private nombraUnHueco(tipo: Tipo): boolean {
+    const huecos = this.ambitos.flatMap((ambito) =>
+      [...ambito].flatMap(([nombre, { clase }]) => (clase === 'parametro' ? [nombre] : [])),
+    );
+    return huecosDe(tipo, new Set(huecos)).size > 0;
   }
 
   // ─── Declaradores ───────────────────────────────────────────────────────────────────────────

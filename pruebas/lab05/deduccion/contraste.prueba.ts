@@ -16,6 +16,8 @@ const contraste = z
     leidos: z.number(),
     escogidas: z.number(),
     diferencias: z.literal(0),
+    /** Las escogidas que la mesa no sabe contestar. */
+    sinSaber: z.array(z.object({ cabecera: z.string(), linea: z.string() })),
     muestra: z.array(z.object({ cabecera: z.string(), linea: z.string(), tipo: z.string().nullable() })),
   })
   .parse(JSON.parse(readFileSync(new URL('./contraste.json', import.meta.url), 'utf8')));
@@ -29,6 +31,14 @@ describe('el contraste con Clang y GCC', () => {
       return mesa === tipo ? [] : [{ cabecera, linea, mesa, tipo }];
     });
     expect(distintas).toEqual([]);
+  });
+
+  it('de lo que no sabe, dice que no lo sabe', () => {
+    const contestadas = contraste.sinSaber.filter(
+      ({ cabecera, linea }) => contestar({ cabecera: cabecera.split('\n'), linea }, false).clase !== 'limite',
+    );
+    expect(contestadas).toEqual([]);
+    expect(contraste.sinSaber.length).toBeGreaterThan(100);
   });
 
   it('se compararon bastantes de cada clase, y todas las escogidas a mano', () => {

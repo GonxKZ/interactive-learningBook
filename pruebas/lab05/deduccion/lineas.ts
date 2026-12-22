@@ -1233,6 +1233,128 @@ const DE_CLASES: readonly (readonly [string, readonly string[]])[] = [
   ['template <class T> T f(T x);', ['f(f(3));', 'auto x = f(3);']],
 ];
 
+/** Lo que queda de un tipo cuando no se sabe todo de él: miembros de una clase, alias y `decltype`. */
+const DE_LO_QUE_NO_SE_SABE: readonly (readonly [string, readonly string[]])[] = [
+  ['template <class T> typename T::value_type f(T x);', ['f(v);', 'f(cuatro);', 'f(i);']],
+  ['template <class T> typename T::value_type & f(const T &x);', ['f(v);', 'f(vc);']],
+  ['template <class T> std::vector<typename T::value_type> f(T &x);', ['f(v);', 'f(i);']],
+  ['template <class T> typename std::vector<T>::value_type f(T x);', ['f(i);', 'f(s);', 'f<int &>(i);']],
+  ['template <class T> typename std::vector<T>::size_type f(T x);', ['f(i);']],
+  [
+    'template <class T> typename std::iterator_traits<T>::value_type f(T x);',
+    ['f(p);', 'f(pc);', 'f(i);', 'f(a);'],
+  ],
+  [
+    'struct Con { using tipo = int; using tres = int[3]; using fun = int(double); struct Hija { int z; }; enum En { uno }; int m; }; extern Con con; extern const Con ccon; template <class T> typename T::tipo & f(T &x);',
+    ['f(con);', 'f(ccon);', 'f(s);'],
+  ],
+  [
+    'struct Con { using tipo = int; using tres = int[3]; using fun = int(double); struct Hija { int z; }; enum En { uno }; int m; }; extern Con con; extern const Con ccon; template <class T> typename T::Hija f(T x);',
+    ['f(con);', 'f(s);'],
+  ],
+  [
+    'struct Con { using tipo = int; using tres = int[3]; using fun = int(double); struct Hija { int z; }; enum En { uno }; int m; }; extern Con con; extern const Con ccon; template <class T> typename T::Hija * f(T &x);',
+    ['f(ccon);'],
+  ],
+  [
+    'struct Con { using tipo = int; using tres = int[3]; using fun = int(double); struct Hija { int z; }; enum En { uno }; int m; }; extern Con con; extern const Con ccon; template <class T> typename T::En f(T x);',
+    ['f(con);'],
+  ],
+  [
+    'struct Con { using tipo = int; using tres = int[3]; using fun = int(double); struct Hija { int z; }; enum En { uno }; int m; }; extern Con con; extern const Con ccon; template <class T> typename T::m f(T x);',
+    ['f(con);'],
+  ],
+  [
+    'struct Con { using tipo = int; using tres = int[3]; using fun = int(double); struct Hija { int z; }; enum En { uno }; int m; }; extern Con con; extern const Con ccon; template <class T> Dice<T> f(T x, typename T::tres y);',
+    ['f(con, p);', 'f(con, a);', 'f(con, 3);'],
+  ],
+  [
+    'struct Con { using tipo = int; using tres = int[3]; using fun = int(double); struct Hija { int z; }; enum En { uno }; int m; }; extern Con con; extern const Con ccon; template <class T> Dice<T> f(T x, const typename T::tres y);',
+    ['f(con, ca);'],
+  ],
+  [
+    'struct Con { using tipo = int; using tres = int[3]; using fun = int(double); struct Hija { int z; }; enum En { uno }; int m; }; extern Con con; extern const Con ccon; template <class T> Dice<T> f(T x, typename T::fun y);',
+    ['f(con, g);', 'f(con, h);'],
+  ],
+  [
+    'template <class T> struct Lleva { struct Den { T z; }; using otro = Den; enum En { e1 }; }; extern Lleva<int> lle; template <class T> typename T::Den f(T x);',
+    ['f(lle);'],
+  ],
+  [
+    'template <class T> struct Lleva { struct Den { T z; }; using otro = Den; enum En { e1 }; }; extern Lleva<int> lle; template <class T> typename T::otro f(T x);',
+    ['f(lle);'],
+  ],
+  [
+    'template <class T> struct Lleva { struct Den { T z; }; using otro = Den; enum En { e1 }; }; extern Lleva<int> lle; template <class T> typename T::En f(T x);',
+    ['f(lle);'],
+  ],
+  [
+    'template <class T> struct Lleva { struct Den { T z; }; using otro = Den; enum En { e1 }; }; extern Lleva<int> lle; template <class T> typename T::nada f(T x);',
+    ['f(lle);'],
+  ],
+  [
+    'template <class T> using Ar = T[3]; template <class T> void f(Ar<T> x);',
+    ['f(a);', 'f(p);', 'f(pc);', 'f(i);'],
+  ],
+  [
+    'template <class T> using Ar = T[3]; template <class T> void f(const Ar<T> x);',
+    ['f(p);', 'f(pc);', 'f(ca);'],
+  ],
+  ['template <class T> using Ar = T[3]; template <class T> void f(Ar<T> *x);', ['f(m);', 'f(p);']],
+  [
+    'template <class T> using Ar = T[3]; template <class T> void f(T x); template <class T> int f(Ar<T> x);',
+    ['f(p);', 'f(i);'],
+  ],
+  [
+    'template <class T, int N> using Ar = T[N]; template <class T, int N> void f(const Ar<T, N> &x);',
+    ['f(a);', 'f("ab");', 'f({1, 2});', 'f(p);'],
+  ],
+  ['template <class T> using Fu = int(T); template <class T> void f(Fu<T> x);', ['f(g);', 'f(i);']],
+  [
+    'struct Con { using tipo = int; using tres = int[3]; using fun = int(double); struct Hija { int z; }; enum En { uno }; int m; }; extern Con con; extern const Con ccon; template <class T> using Nada = void; template <class T> Nada<typename T::tipo> f(T x);',
+    ['f(con);', 'f(s);', 'f(i);', 'f(v);'],
+  ],
+  [
+    'template <class T> using Nada = void; template <class T> void f(Nada<int> *x, T y);',
+    ['f(p, i);', 'f(nullptr, i);'],
+  ],
+  ['template <class T> using Nada = void; template <class T> Nada<T *> f(T &x);', ['f(i);', 'f<int &>(i);']],
+  [
+    'template <class T, class U> using Pri = T; template <class T, class U> void f(Pri<T, U> x, U y);',
+    ['f(i, 2.5);'],
+  ],
+  [
+    'template <class T, class U> using Pri = T *; template <class T> void f(Pri<T, int> x);',
+    ['f(p);', 'f(i);'],
+  ],
+  [
+    'template <class T> struct Caja { template <class I> Caja(I, I); }; template <class I> Caja(I, I) -> Caja<typename std::iterator_traits<I>::value_type>;',
+    ['Caja c(p, p);', 'Caja c(pc, pc);', 'Caja c(i, i);', 'Caja c(p, i);'],
+  ],
+  [
+    'template <class T> struct Caja { template <class C> Caja(const C &); }; template <class C> Caja(const C &) -> Caja<typename C::value_type>;',
+    ['Caja c(v);', 'Caja c(i);'],
+  ],
+  [
+    'template <class T> struct Caja { Caja(T); };',
+    ['Caja c = Caja(3);', 'auto x = Caja(3);', 'Caja c = Caja{3};'],
+  ],
+  ['template <class T> void f(T x, decltype(sizeof(T)) y);', ['f(i, 3);', 'f(i, p);']],
+  ['template <class T> void f(T x, decltype(x) y);', ['f(i, 3);', 'f(i, 2.5);', 'f(p, i);', 'f(s, s);']],
+  ['template <class T> void f(T x, const decltype(x) &y);', ['f(i, 2.5);', 'f(i, s);']],
+  ['template <class T> void f(T x, decltype((x)) y);', ['f(i, i);', 'f(i, 3);', 'f(i, ci);']],
+  ['template <class T> void f(T x, decltype(*x) y);', ['f(p, i);', 'f(p, 3);', 'f(i, i);']],
+  ['template <class T> void f(const T x, decltype(x) *y);', ['f(i, p);', 'f(i, pc);']],
+  ['template <class T> void f(T x, std::vector<decltype(x)> y);', ['f(i, v);', 'f(d, v);']],
+  [
+    'template <class T, class U> void f(T x, U y, decltype(x + y) z);',
+    ['f(i, d, 3);', 'f(p, i, p);', 'f(p, i, i);'],
+  ],
+  ['template <class T> std::vector<decltype(T{} + 1)> f(T x);', ['f(i);', 'f(d);']],
+  ['template <class T> auto f(T x) -> std::vector<decltype(x + 1)>;', ['f(i);', 'f(s);']],
+  ['template <class T> auto f(const T x) -> decltype((x));', ['f(i);', 'f(s);']],
+];
+
 const queEs = (linea: string): Caso['que'] =>
   /^(?:const )?[A-Z]\w* c\b/u.test(linea) ? 'clase' : /\bauto\b/u.test(linea) ? 'variable' : 'llamada';
 
@@ -1259,6 +1381,7 @@ export const LINEAS: readonly Caso[] = [
   ...DE_LA_REVISION.flatMap(deUnGrupo),
   ...DE_LOS_BORDES.flatMap(deUnGrupo),
   ...DE_CLASES.flatMap(deUnGrupo),
+  ...DE_LO_QUE_NO_SE_SABE.flatMap(deUnGrupo),
 ];
 
 /** Una línea suelta con lo que necesita, para probarla aparte. */

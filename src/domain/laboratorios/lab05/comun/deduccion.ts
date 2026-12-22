@@ -22,6 +22,7 @@ import { escribirParametro, ponerEnLosParametros } from './moldes.ts';
 import type { Molde, ParametroDeMolde } from './moldes.ts';
 import { dondeChoca, enPaquete, respuestasDe, sinConvertirElementos, superponer } from './superponer.ts';
 import type { CapaPuesta } from './superponer.ts';
+import { loQueNoSeSabe } from './taller.ts';
 import type { Pedido, Taller } from './taller.ts';
 import { calificar, cvDe, escribirTipo, esVoid, mismoTipo, sinCv } from './tipos.ts';
 import type { Tipo, TipoFuncion } from './tipos.ts';
@@ -438,6 +439,13 @@ export function deducir(molde: Molde, { argumentos, escritos }: Llamada, taller:
   if (alargados === null) return { ...nada, rellenos: puestos, fallo: noSeMezclan(principio) };
   // Un paquete que no va el último no se deduce: se queda como está, y los demás se corren ([temp.deduct.type] ¶5.7).
   const parametros = alargados.filter(({ paquete }, cual) => !paquete || cual === alargados.length - 1);
+  const cerrado = parametros.map(({ tipo }) => taller.aliasSinDeshacer(tipo)).find((uno) => uno !== null);
+  if (cerrado !== undefined)
+    return {
+      ...nada,
+      rellenos: puestos,
+      fallo: fallo('limite', `Esta mesa no sabe qué se deduce a través de \`${cerrado}\`.`),
+    };
   const abiertos = molde.huecos.filter(({ nombre }) => !dados.has(nombre));
   const emparejador = new Emparejador(abiertos, taller);
   const parejas: Pareja[] = [];
@@ -755,7 +763,13 @@ function rematar(sinRematar: Deduccion, argumentos: readonly Argumento[], taller
   const { molde } = sinRematar;
   const valores = valoresDe(sinRematar);
   const condiciones: Condicion[] = [];
-  const biblioteca = bibliotecaDe(molde.huecos, taller);
+  const deMemoria = bibliotecaDe(molde.huecos, taller);
+  // En `f(T x, decltype(x) y)`, para saber qué es `y` hay que saber antes qué es `x`.
+  const declarados = losQueSeSaben(molde, valores, deMemoria);
+  const biblioteca: Biblioteca = {
+    ...deMemoria,
+    calcular: (texto) => taller.loQueEs(texto, valores, declarados),
+  };
   const deFuncion = ponerEnLosParametros(molde.parametros, valores, biblioteca);
   for (const exigencia of molde.exigencias) {
     const { analisis } = taller;
@@ -804,8 +818,34 @@ function rematar(sinRematar: Deduccion, argumentos: readonly Argumento[], taller
   const devuelve = loQueDevuelve(relleno.tipo, molde, valores, taller);
   if (devuelve?.clase === 'fallo') return { ...conCondiciones, fallo: devuelve.fallo };
   const tipo: TipoFuncion = devuelve === null ? relleno.tipo : { ...relleno.tipo, devuelve: devuelve.tipo };
-  return ligar({ ...conCondiciones, tipo }, tipo, argumentos, taller);
+  const oscuro = tipo.parametros.map((uno) => loQueNoSeSabe(uno.tipo)).find((uno) => uno !== null);
+  if (oscuro !== undefined) return { ...conCondiciones, fallo: noSeSabeQueEs(oscuro) };
+  const ligada = ligar({ ...conCondiciones, tipo }, tipo, argumentos, taller);
+  // Si lo que devuelve no existe, la plantilla se descarta, así que tampoco se puede dar por buena.
+  const sale = ligada.fallo === null && tipo.devuelve !== null ? loQueNoSeSabe(tipo.devuelve) : null;
+  return sale === null ? ligada : { ...conCondiciones, fallo: noSeSabeQueEs(sale) };
 }
+
+const noSeSabeQueEs = (escrito: string): FalloDeDeduccion =>
+  fallo('limite', `Esta mesa no sabe qué tipo es \`${escrito}\`.`);
+
+/** Los parámetros con nombre de los que ya se sabe el tipo, con el `const` que se les ponga. */
+const losQueSeSaben = (
+  { parametros, tipo }: Molde,
+  valores: Valores,
+  biblioteca: Biblioteca,
+): readonly Pedido[] =>
+  tipo.clase !== 'funcion'
+    ? []
+    : tipo.parametros.flatMap((uno, cual) => {
+        const nombre = parametros[cual]?.nombre ?? null;
+        if (nombre === null || uno.paquete) return [];
+        const suyo = rellenar({ ...tipo, devuelve: null, parametros: [uno] }, valores, biblioteca);
+        const [listo] = suyo.ok && suyo.tipo.clase === 'funcion' ? suyo.tipo.parametros : [];
+        return listo === undefined || loQueNoSeSabe(listo.tipo) !== null
+          ? []
+          : [{ nombre, tipo: calificar(listo.tipo, listo.cvPropio) }];
+      });
 
 /** Los parámetros a los que se puede nombrar en un `requires` de detrás, o `null` si alguno es un paquete con nombre. */
 function conSuNombre(parametros: readonly ParametroDeMolde[], molde: Molde): readonly Pedido[] | null {
@@ -879,9 +919,11 @@ function loQueDevuelve(
   if (devuelve?.clase !== 'expresion') return null;
   const expresion = /^decltype\((.*)\)$/su.exec(devuelve.texto)?.[1];
   if (expresion === undefined) return null;
-  const nombres = parametros.flatMap(({ tipo }, posicion) => {
+  const nombres = parametros.flatMap(({ tipo, cvPropio }, posicion) => {
     const nombre = molde.parametros[posicion]?.nombre ?? null;
-    return nombre === null || molde.parametros[posicion]?.paquete === true ? [] : [{ nombre, tipo }];
+    return nombre === null || molde.parametros[posicion]?.paquete === true
+      ? []
+      : [{ nombre, tipo: calificar(tipo, cvPropio) }];
   });
   const { juicio, fallo: suyo } = taller.tasar(valores, nombres, expresion);
   if (juicio === null)

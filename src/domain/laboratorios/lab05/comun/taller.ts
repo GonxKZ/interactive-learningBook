@@ -14,7 +14,7 @@ import { noSeLee } from './consejos.ts';
 import { entornoDe } from './entorno.ts';
 import type { Entorno } from './entorno.ts';
 import type { FalloDeExpresion, Juicio } from './categorias.ts';
-import { desglosar, rellenar, transformar } from './huecos.ts';
+import { desglosar, elementoDe, huecosDe, rellenar, transformar } from './huecos.ts';
 import type { Biblioteca, Hueco, LeerArgumento, Valor, Valores } from './huecos.ts';
 import { entender } from './significado.ts';
 import type { Declarado, Significado } from './significado.ts';
@@ -79,11 +79,32 @@ const huecosDeEstos = (valores: Valores): readonly Hueco[] =>
     porDefecto: null,
   }));
 
-/** ¿Queda por dentro algún `typename C::tipo` del que no se sabe qué es? */
+/** Lo que queda sin saber en un tipo: un `typename C::tipo` o un `decltype(x)`. `null` si se sabe todo. */
+export const loQueNoSeSabe = (tipo: Tipo): string | null =>
+  sinResolver(tipo) ? elOscuro(escribirTipo(tipo)) : null;
+
+/** De `Caja<typename S::tipo> *`, solo `typename S::tipo`. */
+function elOscuro(texto: string): string {
+  const [empieza] = /\b(?:typename |decltype\()/u.exec(texto) ?? [];
+  if (empieza === undefined) return texto;
+  const [abren, cierran] = empieza === 'typename ' ? ['<([', '>)]'] : ['(', ')'];
+  const desde = texto.indexOf(empieza);
+  let dentro = 0;
+  for (let hasta = desde + 'typename '.length - 1; hasta < texto.length; hasta += 1) {
+    const letra = texto[hasta] ?? '';
+    if (abren.includes(letra)) dentro += 1;
+    else if (cierran.includes(letra)) dentro -= 1;
+    if (dentro < 0 || (dentro === 0 && hasta > desde + empieza.length && ' ,&*'.includes(letra)))
+      return texto.slice(desde, hasta);
+    if (dentro === 0 && letra === ')') return texto.slice(desde, hasta + 1);
+  }
+  return texto.slice(desde);
+}
+
 function sinResolver(tipo: Tipo): boolean {
   switch (tipo.clase) {
     case 'nombrado':
-      return tipo.nombre.startsWith('typename ');
+      return /\b(?:typename |decltype\()/u.test(tipo.nombre);
     case 'puntero':
     case 'referencia':
     case 'miembro':
@@ -95,13 +116,20 @@ function sinResolver(tipo: Tipo): boolean {
         tipo.parametros.some((uno) => sinResolver(uno.tipo)) ||
         (tipo.devuelve !== null && sinResolver(tipo.devuelve))
       );
+    case 'expresion':
+      return true;
     case 'fundamental':
     case 'marcador':
     case 'parametro':
-    case 'expresion':
       return false;
   }
 }
+
+/** ¿Hay en ese valor algún hueco sin llenar, o algo que aquí no se sabe si existe? */
+const estaAbierto = (valor: Valor, huecos: ReadonlySet<string>): boolean =>
+  valor.clase === 'tipo'
+    ? huecosDe(valor.tipo, huecos).size > 0 || sinResolver(valor.tipo)
+    : valor.clase === 'lista' && valor.valores.some((uno) => estaAbierto(uno, huecos));
 
 export class Taller implements Biblioteca {
   readonly analisis: Analisis;
@@ -137,6 +165,16 @@ export class Taller implements Biblioteca {
       this.lecturas.set(clave, leido);
       return leido;
     };
+  }
+
+  /** Lo mismo, y de un hueco que es un número se da su nombre: `T[N]` con `N` sin llenar sigue siendo `T[N]`. */
+  private leerConNumeros(huecos: readonly Hueco[]): LeerArgumento {
+    const leer = this.leerCon(huecos);
+    const numeros = new Set(huecos.flatMap(({ nombre, forma }) => (forma === 'valor' ? [nombre] : [])));
+    return (texto) =>
+      numeros.has(texto)
+        ? { clase: 'tipo', tipo: { clase: 'parametro', nombre: texto, deClase: false, cv: [] } }
+        : leer(texto);
   }
 
   private leer(texto: string, delante: string): Valor | null {
@@ -183,24 +221,24 @@ export class Taller implements Biblioteca {
    * El tipo que hay detrás de un nombre con argumentos: un alias de la biblioteca, una plantilla de alias del
    * lector o el alias que una clase guarda dentro. `null` si el nombre ya es el tipo, o si no se sabe.
    */
-  readonly resolver = (nombre: string): Construido | null => this.resolverCon(nombre, this.leerArgumento);
+  readonly resolver = (nombre: string): Construido | null => this.resolverCon(nombre, []);
 
   /**
    * Un alias del lector se deshace aunque sus argumentos sean todavía huecos: `Lejos<T>` y `const T *` son el
    * mismo tipo ([temp.alias] ¶2). Con lo que hay dentro de una clase no se puede: puede haber otra versión de
    * la clase para algún `T`.
    */
-  private resolverCon(nombre: string, leer: LeerArgumento): Construido | null {
-    const directo = transformar(nombre, this.leerArgumento);
-    if (directo !== null) return { ok: true, tipo: directo };
+  private resolverCon(nombre: string, huecos: readonly Hueco[]): Construido | null {
     const suyo = nombre.replace(/^typename /u, '');
+    const directo = transformar(nombre, this.leerArgumento) ?? elementoDe(suyo, this.leerArgumento);
+    if (directo !== null) return { ok: true, tipo: directo };
     const partes = desglosar(suyo);
     const declarados = this.significado.declarados.filter(({ que }) => que === 'alias');
     if (partes?.resto === '') {
       const alias = declarados.find(
         (uno) => uno.ruta === '' && uno.nombre === partes.plantilla && uno.enPlantilla,
       );
-      return alias === undefined ? null : this.conSusArgumentos(alias, alias.nodo, partes.argumentos, leer);
+      return alias === undefined ? null : this.conSusArgumentos(alias, alias.nodo, partes.argumentos, huecos);
     }
     const [, clase, miembro] = /^(.*)::(\w+)$/su.exec(suyo) ?? [];
     if (clase === undefined || miembro === undefined) return null;
@@ -208,21 +246,33 @@ export class Taller implements Biblioteca {
     const alias = declarados.find((uno) => uno.ruta === `${plantilla}::` && uno.nombre === miembro);
     if (alias !== undefined) {
       const { padres } = this.analisis;
+      // `using otro = Hija;` dentro de `Caja<T>`: es la `Hija` de esa `Caja`, y de esa no se sabe nada.
+      const { tipo } = alias.lectura;
+      if (plantilla !== clase && tipo !== null && escribirTipo(tipo).includes(`${plantilla}::`)) return null;
       return this.conSusArgumentos(
         alias,
         padres[alias.sentencia] ?? null,
         desglosar(clase)?.argumentos ?? [],
-        this.leerArgumento,
+        [],
       );
     }
-    return this.noEsta(clase, plantilla, miembro);
+    return this.claseDeDentro(suyo, plantilla, miembro) ?? this.noEsta(clase, plantilla, miembro);
+  }
+
+  /** `Con::Hija`, con `Hija` escrita dentro de `Con`. De la de una plantilla, `Caja<int>::Hija`, no se sabe nada. */
+  private claseDeDentro(escrita: string, plantilla: string, miembro: string): Construido | null {
+    const leida = this.leerArgumento(escrita);
+    if (leida?.clase !== 'tipo' || leida.tipo.clase !== 'nombrado') return null;
+    if (leida.tipo.clave !== null) return { ok: true, tipo: leida.tipo };
+    if (!this.hayDentro(plantilla, miembro)) return null;
+    return { ok: true, tipo: { ...leida.tipo, nombre: `typename ${escrita}` } };
   }
 
   private conSusArgumentos(
     { lectura: { tipo } }: Declarado,
     desde: string | null,
     argumentos: readonly string[],
-    leer: LeerArgumento,
+    huecos: readonly Hueco[],
   ): Construido | null {
     if (tipo === null) return null;
     const { nodos, padres, texto } = this.analisis;
@@ -232,9 +282,16 @@ export class Taller implements Biblioteca {
       const valores = this.repartir(
         nodo.parametros.map((uno) => huecoDe(uno, texto, true)),
         argumentos,
-        leer,
+        huecos.length === 0 ? this.leerArgumento : this.leerConNumeros(huecos),
       );
-      return valores === null ? null : rellenar(tipo, valores, this);
+      if (valores === null) return null;
+      // Con `using Nada = void`, `Nada<typename T::tipo>` tampoco existe si a `T` le falta ese `tipo`: no se
+      // puede deshacer hasta saber qué es `T` ([temp.alias] ¶2).
+      const usados = huecosDe(tipo, new Set(valores.keys()));
+      const abiertos = new Set(huecos.map((hueco) => hueco.nombre));
+      if ([...valores].some(([cual, valor]) => !usados.has(cual) && estaAbierto(valor, abiertos)))
+        return null;
+      return rellenar(tipo, valores, this);
     }
     return { ok: true, tipo };
   }
@@ -293,6 +350,35 @@ export class Taller implements Biblioteca {
     return porDefecto === null ? null : this.valorDe(porDefecto, valores);
   }
 
+  /** Un alias del lector que no se ha podido deshacer, dentro de un tipo. A través de él no se deduce nada. */
+  aliasSinDeshacer(tipo: Tipo): string | null {
+    const escrito = escribirTipo(tipo);
+    const suyos = this.significado.declarados.filter(
+      ({ que, ruta, enPlantilla }) => que === 'alias' && ruta === '' && enPlantilla,
+    );
+    return suyos.find(({ nombre }) => new RegExp(`\\b${nombre}<`, 'u').test(escrito))?.nombre ?? null;
+  }
+
+  /** ¿Se escribe dentro de `Caja` una clase o un `enum` con ese nombre? */
+  private hayDentro(clase: string, nombre: string): boolean {
+    const { padres, nodos } = this.analisis;
+    const define = (id: string, cual: string): boolean => {
+      const nodo = nodos[id];
+      return (
+        nodo?.regla === 'especificador' &&
+        nodo.clase === 'nombre' &&
+        nodo.clave !== null &&
+        nodo.nombre === cual
+      );
+    };
+    const dentroDe = (id: string): boolean => {
+      for (let actual = padres[id] ?? null; actual !== null; actual = padres[actual] ?? null)
+        if (define(actual, clase)) return true;
+      return false;
+    };
+    return Object.keys(nodos).some((id) => define(id, nombre) && dentroDe(id));
+  }
+
   /** De lo que se sabe todo, se puede decir que algo no está. */
   private noEsta(clase: string, plantilla: string, miembro: string): Construido | null {
     const no = (mensaje: string): Construido => ({
@@ -315,7 +401,7 @@ export class Taller implements Biblioteca {
     const leerArgumento = this.leerCon(huecos);
     const suyo = rellenar(tipo, new Map(), {
       leerArgumento,
-      resolver: (nombre) => this.resolverCon(nombre, leerArgumento),
+      resolver: (nombre) => this.resolverCon(nombre, huecos),
     });
     return suyo.ok ? suyo.tipo : tipo;
   }
@@ -367,7 +453,7 @@ export class Taller implements Biblioteca {
   }
 
   /** `decltype(x)`, con `x` declarada. */
-  private loQueEs(texto: string, valores: Valores, nombres: readonly Pedido[]): Tipo | null {
+  loQueEs(texto: string, valores: Valores, nombres: readonly Pedido[]): Tipo | null {
     const dentro = /^decltype\((.*)\)$/su.exec(texto)?.[1];
     const juicio = dentro === undefined ? null : this.tasar(valores, nombres, dentro).juicio;
     return juicio === null ? null : decltypeDe(juicio).sinParentesis;

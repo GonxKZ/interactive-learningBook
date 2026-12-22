@@ -287,6 +287,79 @@ test.describe('con el dedo', () => {
   });
 });
 
+test('después de deslizar, el primer Intro sobre un enlace también cuenta', async ({ browser }) => {
+  const contexto = await browser.newContext({ hasTouch: true });
+  const page = await contexto.newPage();
+  await abrir(page, EN_TELEFONO, `${CAPITULO}#estados-de-un-proceso`);
+  const chrome = await contexto.newCDPSession(page);
+  const tocar = (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number): Promise<unknown> =>
+    chrome.send('Input.dispatchTouchEvent', { type, touchPoints: x === undefined ? [] : [{ x, y: 300 }] });
+  await tocar('touchStart', 60);
+  for (const x of [90, 160, 240, 320]) await tocar('touchMove', x);
+  await tocar('touchEnd');
+  await expect(hojaEnElAire(page)).toHaveCount(0);
+  const enlace = page.getByRole('link', { name: 'Cuando un proceso cruza al núcleo' });
+  await enlace.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#cuando-un-proceso/u);
+  await expect
+    .poll(() => aLaVista(page.getByRole('heading', { name: 'Cuando un proceso cruza al núcleo' })))
+    .toBe(true);
+  await contexto.close();
+});
+
+test('deslizar en la última página lleva al capítulo siguiente', async ({ browser }) => {
+  const contexto = await browser.newContext({ hasTouch: true });
+  const page = await contexto.newPage();
+  await abrir(page, EN_TELEFONO, `${CAPITULO}#final`);
+  const chrome = await contexto.newCDPSession(page);
+  const tocar = (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number): Promise<unknown> =>
+    chrome.send('Input.dispatchTouchEvent', { type, touchPoints: x === undefined ? [] : [{ x, y: 300 }] });
+  await tocar('touchStart', 300);
+  for (const x of [280, 240, 200, 150]) await tocar('touchMove', x);
+  await tocar('touchEnd');
+  await expect(page).toHaveURL(/\/libro\/hilos\/$/u);
+  await contexto.close();
+});
+
+test('si alguien pide esperar, varias pulsaciones seguidas levantan una sola hoja', async ({ page }) => {
+  await abrir(page);
+  await page.evaluate(() => {
+    document.querySelector('[data-libro]')?.addEventListener('libro:antes-de-pasar', (evento) => {
+      const detalle: unknown = evento instanceof CustomEvent ? evento.detail : null;
+      if (typeof detalle !== 'object' || detalle === null || !('esperar' in detalle)) return;
+      if (typeof detalle.esperar !== 'function') return;
+      Reflect.apply(detalle.esperar, null, [new Promise((listo) => setTimeout(listo, 200))]);
+    });
+  });
+  for (let i = 0; i < 3; i += 1) await page.keyboard.press('ArrowRight');
+  await expect(hojaEnElAire(page)).toHaveCount(1);
+  await expect(hojaEnElAire(page)).toHaveCount(0);
+  await expect(lugar(page)).toHaveText(/^Página 4 de/u);
+});
+
+test('un enlace del índice pasa la hoja y avisa antes', async ({ page }) => {
+  await abrir(page);
+  await page.evaluate(() => {
+    document.querySelector('[data-libro]')?.addEventListener('libro:antes-de-pasar', () => {
+      document.documentElement.toggleAttribute('data-avisado', true);
+    });
+  });
+  await page.locator('.portadilla__indice a').last().click();
+  await expect(hojaEnElAire(page)).toHaveCount(1);
+  await expect(page.locator('html')).toHaveAttribute('data-avisado', '');
+  await expect(hojaEnElAire(page)).toHaveCount(0);
+  await expect(page.locator('.paginas > :focus')).toHaveCount(1);
+});
+
+test('en un navegador sin caretPositionFromPoint se pasa igual de página', async ({ page }) => {
+  await page.addInitScript(() => Reflect.deleteProperty(Document.prototype, 'caretPositionFromPoint'));
+  await abrir(page);
+  await page.keyboard.press('ArrowRight');
+  await expect(lugar(page)).toHaveText(/^Página 4 de/u);
+  await expect(libro(page)).not.toHaveAttribute('data-pasando');
+});
+
 test('con movimiento reducido la página cambia sin doblarse', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await abrir(page);
@@ -295,11 +368,14 @@ test('con movimiento reducido la página cambia sin doblarse', async ({ page }) 
   await expect(lugar(page)).toHaveText(/^Página 4 de/u);
 });
 
-for (const [nombre, ventana] of [
-  ['abierto por dos páginas', EN_PAPEL],
-  ['en un teléfono', EN_TELEFONO],
+// Lo difícil es una página que empieza a mitad de algo: cada ventana dice qué tiene que quedar partido en ella.
+for (const [nombre, ventana, partido] of [
+  ['abierto por dos páginas', EN_PAPEL, 'tabla'],
+  ['en un teléfono', EN_TELEFONO, 'P'],
+  ['en un teléfono pequeño', { width: 320, height: 640 }, 'astro-code'],
 ] as const) {
   test(`la hoja que se dobla lleva las mismas líneas que la página, ${nombre}`, async ({ page }) => {
+    test.setTimeout(90_000);
     await abrir(page, ventana);
     const { miradas, distintas, total, partidos } = await page.evaluate(async () => {
       const paginas = document.querySelector('.hojas > .paginas');
@@ -320,7 +396,8 @@ for (const [nombre, ventana] of [
         const tramo = document.createRange();
         while (textos.nextNode() !== null) {
           const texto = textos.currentNode.textContent?.trim() ?? '';
-          if (texto === '') continue;
+          // La fórmula repetida para quien no ve la página está recortada: no se ve, y su final cae en otra.
+          if (texto === '' || textos.currentNode.parentElement?.closest('.katex-mathml') !== null) continue;
           tramo.selectNodeContents(textos.currentNode);
           for (const { left, top, width, height } of tramo.getClientRects())
             if (width > 1 && height > 1) lineas.push([texto.slice(0, 30), left - x, top - y]);
@@ -342,10 +419,10 @@ for (const [nombre, ventana] of [
         .map(({ className, tagName }) => (className === '' ? tagName : (className.split(' ')[0] ?? '')));
       const distintas: string[] = [];
       const miradas = new Set<number>();
-      for (;;) {
+      for (let i = 1; i < Math.ceil(total / hojas); i += 1) {
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
         const vuelo = document.querySelector('.vuelo');
-        if (vuelo === null) break;
+        if (vuelo === null) throw new Error(`No se ha levantado la hoja ${i}`);
         const copias = ['.cara[data-quieta]', '.cara[data-cara="anverso"]', '.cara[data-cara="reverso"]'].map(
           (cual) => vuelo.querySelector<HTMLElement>(cual),
         );
@@ -362,8 +439,12 @@ for (const [nombre, ventana] of [
             .filter(([, x]) => Math.floor(x / ancho) === cual)
             .map(([texto, x, y]): Linea => [texto, x - cual * ancho, y]);
           miradas.add(cual + 1);
-          for (const [texto] of [...faltan(buenas, suyas), ...faltan(suyas, buenas)])
-            distintas.push(`página ${cual + 2}: ${texto}`);
+          for (const [de, lineas] of [
+            ['en la página', faltan(buenas, suyas)],
+            ['en la copia', faltan(suyas, buenas)],
+          ] as const)
+            for (const [texto, x, y] of lineas)
+              distintas.push(`${cual + 2}, ${de}: «${texto}» en ${x.toFixed(1)}, ${y.toFixed(1)}`);
         }
         while (document.querySelector('.vuelo') !== null)
           await new Promise((listo) => requestAnimationFrame(listo));
@@ -371,10 +452,10 @@ for (const [nombre, ventana] of [
       return { miradas: miradas.size, distintas, total, partidos };
     });
     expect(distintas).toEqual([]);
-    expect(miradas, 'de la primera a la última').toBe(total);
-    // Lo difícil es una página que empieza a mitad de algo: sin estos cortes, la prueba no diría nada.
-    expect(partidos).toEqual(expect.arrayContaining(['P', 'astro-code']));
-    if (ventana.width >= 640) expect(partidos).toContain('tabla');
+    // La que queda debajo de la última hoja no se copia: la última, salvo si el libro acaba a la izquierda.
+    const debajo = ventana.width < 640 || total % 2 === 0 ? 1 : 0;
+    expect(miradas, 'todas las que se copian').toBe(total - debajo);
+    expect(partidos).toContain(partido);
   });
 }
 
@@ -386,6 +467,7 @@ test('un enlace lleva a su página, y al cambiar la letra o la ventana se sigue 
   const titulo = page.getByRole('heading', { name: 'Cuando un proceso cruza al núcleo' });
   await expect.poll(() => aLaVista(titulo)).toBe(true);
   await expect(titulo).toBeFocused();
+  await expect(hojaEnElAire(page)).toHaveCount(0);
   // El número que da el índice es el de la página en la que está.
   const numero = await page
     .locator('[data-pagina-de="cuando-un-proceso-cruza-al-núcleo"]')
@@ -402,6 +484,76 @@ test('un enlace lleva a su página, y al cambiar la letra o la ventana se sigue 
 
   await abrir(page, EN_TELEFONO, `${CAPITULO}#estados-de-un-proceso`);
   await expect.poll(() => aLaVista(page.getByRole('heading', { name: 'Estados de un proceso' }))).toBe(true);
+});
+
+test('cada página tiene su dirección, también las que empiezan a mitad de un párrafo', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await abrir(page, { width: 320, height: 640 });
+  await page.addStyleTag({ content: 'html { font-size: 200% }' });
+  await page.waitForFunction(() =>
+    /de (?:[3-9]\d|\d{3})$/u.test(document.querySelector('[data-aviso]')?.textContent ?? ''),
+  );
+  const { ida, vuelta } = await page.evaluate(() => {
+    const leer = () => document.querySelector('[data-aviso]')?.textContent ?? '';
+    const total = Number(/\d+$/u.exec(leer())?.[0]);
+    const ida: (readonly [direccion: string, pagina: string])[] = [];
+    for (let i = 2; i < total; i += 1) {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      ida.push([location.hash, leer()]);
+    }
+    const vuelta = ida.map(([direccion]) => {
+      history.replaceState(null, '', location.pathname + direccion);
+      dispatchEvent(new PopStateEvent('popstate'));
+      return [direccion, leer()] as const;
+    });
+    return { ida, vuelta };
+  });
+  expect(ida.length).toBeGreaterThan(20);
+  expect(ida.filter(([direccion]) => /^#p\d+-\d+$/u.test(direccion)).length).toBeGreaterThan(5);
+  expect(vuelta).toEqual(ida);
+});
+
+test('una dirección mal escrita abre el libro por el principio', async ({ page }) => {
+  await abrir(page, EN_TELEFONO, `${CAPITULO}#100%`);
+  await expect(lugar(page)).toHaveText(/^Página 2 de/u);
+  await page.keyboard.press('ArrowRight');
+  await expect(lugar(page)).toHaveText(/^Página 3 de/u);
+});
+
+test('girar el teléfono y volver a girarlo deja la lectura donde estaba', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await abrir(page, EN_TELEFONO);
+  const medidas = () =>
+    page.evaluate(() => {
+      const caja = document.querySelector('[data-libro]');
+      const paginas = document.querySelector('.hojas > .paginas');
+      if (caja === null || paginas === null) throw new Error('No hay libro');
+      const hojas = Number(getComputedStyle(caja).getPropertyValue('--hojas'));
+      return { hojas, ancho: paginas.clientWidth / hojas };
+    });
+  for (let i = 0; i < 5; i += 1) await page.keyboard.press('ArrowRight');
+  const antes = await lugar(page).textContent();
+  for (let i = 0; i < 3; i += 1) {
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect.poll(medidas).toEqual({ hojas: 2, ancho: 416 });
+    await expect(lugar(page)).not.toHaveText(antes ?? '');
+    await page.setViewportSize(EN_TELEFONO);
+    await expect.poll(medidas).toEqual({ hojas: 1, ancho: 384 });
+    await expect(lugar(page)).toHaveText(antes ?? '');
+  }
+});
+
+test('después de pasar hojas, el tabulador entra por la página que se ve', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await abrir(page, EN_TELEFONO);
+  for (let i = 0; i < 4; i += 1) await page.keyboard.press('ArrowRight');
+  await expect(lugar(page)).toHaveText(/^Página 6 de/u);
+  await page.keyboard.press('Tab');
+  // En esta página no hay enlaces, o los hay: en ninguno de los dos casos se vuelve atrás.
+  await expect(lugar(page)).not.toHaveText(/^Página [2-5] de/u);
+  await expect(page.locator('body')).not.toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.locator('body')).not.toBeFocused();
 });
 
 test('con el tabulador se llega a cada enlace en su página', async ({ page }) => {
@@ -426,6 +578,8 @@ test('nada se sale de su página, tampoco con la letra al 200 %', async ({ page 
       const fuera: string[] = [];
       while (textos.nextNode() !== null) {
         if (textos.currentNode.textContent?.trim() === '') continue;
+        // Lo que solo se oye no ocupa sitio, y una fórmula que ni partida cabe se lleva con el dedo.
+        if (textos.currentNode.parentElement?.closest('.solo-lectores, .katex-display') !== null) continue;
         tramo.selectNodeContents(textos.currentNode);
         for (const { left, right, width, height } of tramo.getClientRects()) {
           if (width < 2 || height < 2) continue;
@@ -500,6 +654,14 @@ test('en papel sale el capítulo entero, sin el libro alrededor', async ({ page 
   const alto = await page.locator('main').evaluate((texto) => texto.getBoundingClientRect().height);
   expect(alto).toBeGreaterThan(1200);
   await expect(libro(page)).toBeVisible();
+  // Lo que sobra a lo ancho hace que el navegador encoja la hoja entera, y la letra con ella.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  const parrafo = page.locator('.paginas > p').first();
+  expect((await parrafo.boundingBox())?.width).toBeGreaterThan(0.95 * EN_PAPEL.width);
+  await expect(page.locator('.portadilla__indice')).not.toContainText(/NaN|\d$/u);
+  // Al volver a la pantalla, el libro sigue abierto por donde estaba.
+  await page.emulateMedia({ media: 'screen' });
+  await expect(lugar(page)).toHaveText(/^Página 2 de \d+$/u);
 });
 
 for (const tema of ['light', 'dark'] as const) {

@@ -9,6 +9,8 @@ export type EnEstrecho = 'cabe' | 'fichas';
 
 /** Lo que cabe a lo ancho en un teléfono de 320 px, en letras del tamaño de una tabla. */
 const LETRAS = 34;
+/** Lo que cabe en una página ancha con la letra que llevan las tablas. */
+const LETRAS_EN_ANCHO = 70;
 /** El aire que separa una columna de la siguiente. */
 const AIRE = 2;
 
@@ -33,6 +35,14 @@ export function loMasLargo(celda: readonly TrozoDeCelda[]): number {
 
 /** `anchos` es, columna a columna, lo más largo que no se parte. */
 export function enEstrecho(anchos: readonly number[]): EnEstrecho {
-  const total = anchos.reduce((suma, ancho) => suma + ancho + AIRE, 0);
-  return anchos.length < 3 && total <= LETRAS ? 'cabe' : 'fichas';
+  return anchos.length < 3 && letrasDe(anchos) <= LETRAS ? 'cabe' : 'fichas';
+}
+
+/** Si ni en una página ancha cabe con la letra de las demás. */
+export function esAncha(anchos: readonly number[]): boolean {
+  return letrasDe(anchos) > LETRAS_EN_ANCHO;
+}
+
+function letrasDe(anchos: readonly number[]): number {
+  return anchos.reduce((suma, ancho) => suma + ancho + AIRE, 0);
 }

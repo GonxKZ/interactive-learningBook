@@ -78,7 +78,13 @@ export function seguirElPuntero(
       if (llevando) como(timeStamp);
       puesto = null;
     };
-  donde.addEventListener('pointerup', acabar(soltar));
+  donde.addEventListener('pointerup', (evento) => {
+    acabar(soltar)(evento);
+    // Tras arrastrar con el dedo no llega ningún clic: el que venga después es otro, como el de un Intro.
+    setTimeout(() => {
+      llevando = false;
+    });
+  });
   donde.addEventListener('pointercancel', acabar(dejar));
   // Un segundo dedo, caiga donde caiga, es para ampliar.
   window.addEventListener('pointerdown', ({ isPrimary }) => {

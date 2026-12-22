@@ -5,7 +5,7 @@
 import type { Element, ElementContent, Root } from 'hast';
 import type {} from 'remark-mdx';
 import { visit } from 'unist-util-visit';
-import { enEstrecho, loMasLargo } from '#dominio/texto/tablas.ts';
+import { enEstrecho, esAncha, loMasLargo } from '#dominio/texto/tablas.ts';
 import type { TrozoDeCelda } from '#dominio/texto/tablas.ts';
 
 const hijas = (de: Element, ...etiquetas: readonly string[]): readonly Element[] =>
@@ -41,6 +41,7 @@ function apuntar(tabla: Element): void {
     ),
   );
   tabla.properties['dataEstrecha'] = enEstrecho(anchos);
+  if (esAncha(anchos)) tabla.properties['dataAncha'] = '';
   for (const fila of filas)
     fila.forEach((celda, columna) => {
       if (columna > 0) celda.properties['dataColumna'] = nombres[columna] ?? '';

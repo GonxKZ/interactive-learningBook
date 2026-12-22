@@ -18,7 +18,7 @@ A la vez hay cosas que no se pueden perder: que se lea sin JavaScript, que un le
 
 **El texto se justifica solo si el navegador sabe partir palabras.** Chrome trae aparte el diccionario de sílabas del español y a veces no lo tiene. Sin él, al justificar quedan ríos blancos entre las palabras. La página lo prueba con una palabra antes de dibujar el texto: si se parte, justifica; si no, deja el margen derecho irregular.
 
-**La dirección no depende del tamaño de la página.** `#p12` es el bloque 12 del texto y `#estados-de-un-proceso` un apartado. Los dos valen igual en un teléfono y en una pantalla grande, donde las páginas son otras.
+**La dirección no depende del tamaño de la página.** `#p12` es el bloque 12 del texto, `#p12-340` la letra 340 de ese bloque, para la página que empieza a mitad de él, y `#estados-de-un-proceso` un apartado. Los tres valen igual en un teléfono y en una pantalla grande, donde las páginas son otras.
 
 ## Alternativas descartadas
 

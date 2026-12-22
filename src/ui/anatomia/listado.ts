@@ -1,0 +1,119 @@
+/**
+ * El programa de una disección, en HTML: cada pieza es un trozo que se toca, y dentro van las suyas.
+ *
+ * Cada línea va en su bloque, para que la que no cabe siga debajo con su sangría. Una pieza de líneas enteras las
+ * lleva dentro, y también su llave, que así mide lo que ocupan. La que empieza o acaba a mitad de una línea se escribe
+ * en varios trozos, uno por línea.
+ *
+ * Se escribe a mano y no con componentes: dentro de `<pre>` cada espacio cuenta, y así ninguno se cuela
+ * entre dos etiquetas. Lleva los colores del código del libro.
+ */
+import type { Trozo } from '#dominio/anatomia/trocear.ts';
+import type { LineaColoreada, TrozoColoreado } from '../evidencia/codigo/colorear.ts';
+import { escapar, trozosHtml } from '../evidencia/codigo/html.ts';
+
+type Pieza = Extract<Trozo, { clase: 'pieza' }>;
+
+interface Mancha extends TrozoColoreado {
+  readonly desde: number;
+}
+
+/** Donde una línea se puede partir. No sale en ningún programa: se cambia por `<wbr>` al escribir. */
+const SE_PARTE = '\u200B';
+
+/** Las líneas coloreadas, seguidas y con la posición de cada mancha de color en el texto entero. */
+function manchasDe(lineas: readonly LineaColoreada[]): readonly Mancha[] {
+  let desde = 0;
+  return lineas.flatMap((linea) => {
+    const suyas = [...linea, { texto: '\n', clase: null }].map((trozo) => {
+      const mancha = { ...trozo, desde };
+      desde += trozo.texto.length;
+      return mancha;
+    });
+    return suyas;
+  });
+}
+
+const blancosDe = (texto: string): number => /^[ \t]*/u.exec(texto)?.[0].length ?? 0;
+
+export function listadoHtml(trozos: readonly Trozo[], lineas: readonly LineaColoreada[]): string {
+  const manchas = manchasDe(lineas);
+  const texto = manchas.map((mancha) => mancha.texto).join('');
+  const principioDe = (lugar: number): number => texto.slice(0, lugar).lastIndexOf('\n') + 1;
+  const finDe = (lugar: number): number => {
+    const salto = texto.indexOf('\n', lugar);
+    return salto === -1 ? texto.length : salto + 1;
+  };
+
+  /** Una línea se parte detrás de un espacio y en ningún otro sitio: `->` y `!=` no se separan nunca. */
+  const conCortes = (visto: string): string => visto.replace(/[ \t]+/gu, `$&${SE_PARTE}`);
+  const pintar = (desde: number, hasta: number): string =>
+    trozosHtml(
+      manchas.flatMap(({ texto: suyo, clase, desde: inicio }) => {
+        const visto = suyo.slice(Math.max(0, desde - inicio), Math.max(0, hasta - inicio));
+        return visto === '' ? [] : [{ texto: conCortes(visto), clase }];
+      }),
+    ).replaceAll(SE_PARTE, '<wbr>');
+
+  const atributosDe = ({ id, repetida, dentro }: Pieza, sigue = false): string =>
+    [
+      `class="trozo" data-pieza="${escapar(id)}"`,
+      ...(repetida || sigue ? ['data-repetida'] : []),
+      ...(sigue ? ['data-sigue'] : []),
+      ...(dentro.some(({ clase }) => clase === 'pieza') ? ['data-con-partes'] : []),
+    ].join(' ');
+
+  /** Lo que hay entre dos sitios de una misma línea, sin su sangría. */
+  const enLaLinea = (dentro: readonly Trozo[], desde: number, hasta: number): string => {
+    let html = '';
+    let contado = desde;
+    for (const trozo of dentro) {
+      const sigue = trozo.desde < principioDe(desde);
+      const suyo = Math.max(desde, trozo.desde);
+      const fin = Math.min(hasta, trozo.hasta);
+      if (trozo.clase === 'texto' || suyo >= fin || texto.slice(suyo, fin) === '\n') continue;
+      html += `${pintar(contado, suyo)}<span ${atributosDe(trozo, sigue)}><span>${enLaLinea(trozo.dentro, suyo, fin)}</span></span>`;
+      contado = fin;
+    }
+    return html + pintar(contado, hasta);
+  };
+
+  const lineasSueltas = (dentro: readonly Trozo[], desde: number, hasta: number): string => {
+    let html = '';
+    for (let inicio = desde; inicio < hasta; inicio = finDe(inicio)) {
+      const fin = Math.min(hasta, finDe(inicio));
+      const letra = inicio + blancosDe(texto.slice(inicio, fin));
+      const blancos = texto.slice(inicio, letra);
+      const [estilo, sangria] =
+        blancos === ''
+          ? ['', '']
+          : [
+              ` style="--sangria:${String(blancos.replaceAll('\t', '    ').length)}"`,
+              `<span class="sangria">${blancos}</span>`,
+            ];
+      html += `<span class="renglon"${estilo}>${sangria}${enLaLinea(dentro, letra, fin)}</span>`;
+    }
+    return html;
+  };
+
+  /** Líneas enteras. `nivel` es cuántas llaves las rodean. */
+  const enLineas = (dentro: readonly Trozo[], desde: number, hasta: number, nivel: number): string => {
+    let html = '';
+    let contado = desde;
+    for (const trozo of dentro) {
+      if (trozo.clase === 'texto' || trozo.renglones === null) continue;
+      const [inicio, fin] = [principioDe(trozo.desde), Math.min(hasta, finDe(trozo.hasta))];
+      html += [
+        lineasSueltas(dentro, contado, inicio),
+        `<span ${atributosDe(trozo)} data-renglones>`,
+        `<span>${enLineas(trozo.dentro, inicio, fin, nivel + 1)}</span>`,
+        `<i class="llave" data-pieza="${escapar(trozo.id)}" style="--nivel:${String(nivel)}" aria-hidden="true"></i>`,
+        '</span>',
+      ].join('');
+      contado = fin;
+    }
+    return html + lineasSueltas(dentro, contado, hasta);
+  };
+
+  return enLineas(trozos, 0, trozos.at(-1)?.hasta ?? 0, 0);
+}

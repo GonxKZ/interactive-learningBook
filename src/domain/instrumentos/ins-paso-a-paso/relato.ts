@@ -1,6 +1,7 @@
 import { frase } from '../ins-decodificador/frases.ts';
 import { contarX86 } from '../ins-decodificador/x86-escribir.ts';
 import { registro64 } from '../ins-decodificador/x86-nombres.ts';
+import type { Ancho } from '../ins-decodificador/x86-tipos.ts';
 import type { Banderas } from './cuentas.ts';
 import type { Cambio, Final, Paso } from './maquina.ts';
 import { comoDireccion, deHex, enDecimal } from './numeros.ts';
@@ -14,7 +15,7 @@ const PEQUENO = 1n << 20n;
 /** Un número corriente se lee en decimal, y una dirección, en hexadecimal. */
 export function legible(valor: bigint): string {
   const conSigno = BigInt.asIntN(64, valor);
-  return conSigno > -PEQUENO && conSigno < PEQUENO ? enDecimal(valor) : comoDireccion(valor);
+  return conSigno > -PEQUENO && conSigno < PEQUENO ? enDecimal(valor) : comoDireccion(BigInt.asUintN(64, valor));
 }
 
 /** Las cuatro banderas de los saltos, como las cuenta el capítulo. */
@@ -50,10 +51,18 @@ export function deFinal(final: Final): string {
 const numeroDe = (bytes: readonly number[]): bigint =>
   bytes.reduce((suma, byte, lugar) => suma + (BigInt(byte) << BigInt(8 * lugar)), 0n);
 
-function deCambio(cambio: Cambio, programa: Programa): string {
+/** Al escribir 1 o 2 bytes, lo que había por encima se queda. En hexadecimal se ve qué parte ha cambiado. */
+function deRegistro(cifrasDeAntes: string, cifrasDeAhora: string, ancho: Ancho): string {
+  const [antes, ahora] = [deHex(cifrasDeAntes), deHex(cifrasDeAhora)];
+  const queda = ancho < 4 && antes >> BigInt(8 * ancho) !== 0n;
+  const escribir = queda ? comoDireccion : legible;
+  return `pasa de ${escribir(antes)} a ${escribir(ahora)}`;
+}
+
+function deCambio(cambio: Cambio, programa: Programa, ancho: Ancho): string {
   switch (cambio.tipo) {
     case 'registro':
-      return `\`${registro64(cambio.numero)}\` pasa de ${legible(deHex(cambio.antes))} a ${legible(deHex(cambio.ahora))}.`;
+      return `\`${registro64(cambio.numero)}\` ${deRegistro(cambio.antes, cambio.ahora, ancho)}.`;
     case 'banderas':
       return deBanderas(cambio.antes, cambio.ahora);
     case 'memoria':
@@ -80,5 +89,7 @@ function deCambio(cambio: Cambio, programa: Programa): string {
 /** Primero qué hace la instrucción y después qué ha cambiado. `siguiente` es la dirección de la que va detrás. */
 export function relatar({ instruccion, cambios }: Paso, programa: Programa, siguiente: bigint): string {
   const que = instruccion === null ? '' : frase(contarX86(instruccion, siguiente));
-  return [que, ...cambios.map((cambio) => deCambio(cambio, programa))].filter((una) => una !== '').join(' ');
+  return [que, ...cambios.map((cambio) => deCambio(cambio, programa, instruccion?.ancho ?? 8))]
+    .filter((una) => una !== '')
+    .join(' ');
 }

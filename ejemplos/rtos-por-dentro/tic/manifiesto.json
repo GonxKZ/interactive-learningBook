@@ -1,0 +1,33 @@
+{
+  "id": "rtos-por-dentro/tic",
+  "titulo": "Una interrupción periódica le quita el procesador a quien no lo suelta",
+  "archivos": [
+    "tic.c",
+    "cambiar.s"
+  ],
+  "pasos": [
+    {
+      "id": "con-tic",
+      "titulo": "Con un tic cada milisegundo, tres veces",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 tic.c cambiar.s -o tic && for i in 1 2 3; do ./tic; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^la tarea 1 ha dado [1-9]\\d* vueltas$"
+        }
+      }
+    },
+    {
+      "id": "sin-tic",
+      "titulo": "Sin tic, un segundo después",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 -DMICROS=0 tic.c cambiar.s -o sin-tic && timeout 1 ./sin-tic; echo \"código de salida de timeout: $?\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "código de salida de timeout: 124"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

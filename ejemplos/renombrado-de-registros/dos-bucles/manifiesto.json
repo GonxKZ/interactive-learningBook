@@ -1,0 +1,17 @@
+{
+  "id": "renombrado-de-registros/dos-bucles",
+  "titulo": "La misma multiplicación sobre el mismo registro, tres veces más rápida",
+  "archivos": ["bucles.s", "medir.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ensamblar, compilar y medir",
+      "orden": "gcc -std=gnu23 -Wall -O2 medir.c bucles.s -o medir && ./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": { "patron": "^encadenado: .* (2\\.9|3\\.0|3\\.1) ciclos\\ndesde cero: .* (1\\.0|1\\.1) ciclos$" }
+      }
+    }
+  ],
+  "determinista": false
+}

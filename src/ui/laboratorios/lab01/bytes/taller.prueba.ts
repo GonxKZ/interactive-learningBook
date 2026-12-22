@@ -1,0 +1,126 @@
+import { fc, test } from '@fast-check/vitest';
+import { describe, expect, it } from 'vitest';
+import { LARGO } from '#dominio/laboratorios/lab01/bytes/estado.ts';
+import type { Linea } from '#dominio/laboratorios/lab01/bytes/estado.ts';
+import { bytesDe, TIPOS } from '#dominio/laboratorios/lab01/bytes/tipos.ts';
+import { configurar, final, historia, unNumero } from './_pruebas/historia.ts';
+import { ALTO, alturaDe, casillasALaVista, colocarTaller, comoLoVeC, hiloDe, lotesDe } from './taller.ts';
+
+const lee = (nombre: string, en: number, como: 'memcpy' | 'puntero' = 'memcpy'): Linea => ({
+  clase: 'lee',
+  nombre,
+  tipo: 'uint32_t',
+  en,
+  como,
+});
+
+describe('el taller', () => {
+  it('la que se guarda va encima, sobre sus casillas, y las que se leen, debajo y sin pisarse', () => {
+    const { variables } = colocarTaller(
+      final(configurar('little', ...unNumero(1), lee('y', 1), lee('z', 1))),
+    );
+    expect(variables.map(({ nombre, encima, columna, fila }) => [nombre, encima, columna, fila])).toEqual([
+      ['x', true, 1, 0],
+      ['y', false, 1, 0],
+      ['z', false, 5, 0],
+    ]);
+  });
+
+  it('sin variables encima, la tira empieza arriba del todo', () => {
+    const taller = colocarTaller(
+      final(configurar('little', { clase: 'copia', en: 0, bytes: [1, 2, 3, 4] }, lee('n', 0))),
+    );
+    expect(taller.tira).toBe(0);
+    expect(taller.alto).toBeCloseTo(taller.suelo + ALTO.hilos + ALTO.rotulo + ALTO.ficha);
+  });
+
+  test.prop([
+    fc.array(fc.record({ tipo: fc.constantFrom(...TIPOS), sitio: fc.nat({ max: 15 }) }), {
+      minLength: 1,
+      maxLength: 8,
+    }),
+  ])('ninguna variable pisa a otra ni se sale de la tira', (cuales) => {
+    const lineas = cuales.map(({ tipo, sitio }, cual): Linea => ({
+      clase: 'lee',
+      nombre: `v${String(cual)}`,
+      tipo,
+      en: Math.min(sitio, LARGO - bytesDe(tipo)),
+      como: 'memcpy',
+    }));
+    const taller = colocarTaller(final(configurar('little', ...lineas)));
+    const ocupadas = taller.variables.flatMap(({ columna, ancho, fila }) =>
+      Array.from({ length: ancho }, (_, lugar) => `${String(fila)}:${String(columna + lugar)}`),
+    );
+    expect(new Set(ocupadas).size).toBe(ocupadas.length);
+    for (const una of taller.variables) {
+      expect(una.columna).toBeGreaterThanOrEqual(0);
+      expect(una.columna + una.ancho).toBeLessThanOrEqual(LARGO);
+      expect(alturaDe(taller, una) + ALTO.rotulo + ALTO.ficha).toBeLessThanOrEqual(taller.alto + 1e-9);
+    }
+  });
+});
+
+describe('los hilos', () => {
+  const hilosDe = (orden: 'little' | 'big'): readonly string[] => {
+    const taller = colocarTaller(final(configurar(orden, ...unNumero(0))));
+    const [x] = taller.variables;
+    if (x === undefined) throw new Error('Falta la variable');
+    return [3, 2, 1, 0].map((peso) => hiloDe(taller, x, peso, orden === 'big' ? 3 - peso : peso));
+  };
+  const puntas = (hilo: string): readonly (string | undefined)[] => {
+    const numeros = hilo.split(/[MC ]/u).filter(Boolean);
+    return [numeros[0], numeros.at(-2)];
+  };
+
+  it('en una big-endian caen rectos', () => {
+    for (const hilo of hilosDe('big')) {
+      const [sale, llega] = puntas(hilo);
+      expect(sale).toBe(llega);
+    }
+  });
+
+  it('en una little-endian el primero va al último, y el último al primero', () => {
+    expect(hilosDe('little').map(puntas)).toEqual([
+      ['0.5', '3.5'],
+      ['1.5', '2.5'],
+      ['2.5', '1.5'],
+      ['3.5', '0.5'],
+    ]);
+  });
+});
+
+describe('la tira', () => {
+  it('lo que se escribió de una vez va junto, y lo que no ha escrito nadie, suelto', () => {
+    const { memoria } = final(
+      configurar('little', ...unNumero(1), { clase: 'copia', en: 5, bytes: [0x48, 0x4f] }),
+    );
+    expect(lotesDe(memoria).slice(0, 8)).toEqual([null, 0, 0, 0, 0, 1, 1, null]);
+  });
+
+  it('se ven las casillas de la línea que toca y, si no usa ninguna, las de la última que las usó', () => {
+    const pasos = historia(configurar('little', ...unNumero(8), lee('y', 2)));
+    const vistas = pasos.map(({ estado }) => casillasALaVista(estado).join('-'));
+    expect(vistas).toEqual(['8-12', '8-12', '8-12', '8-12', '8-12', '2-6', '2-6', '2-6', '2-6', '2-6']);
+  });
+});
+
+describe('lo que dice C', () => {
+  it('nada hasta que se toca la tira, y basta una línea mala para todo el programa', () => {
+    const con = (como: 'memcpy' | 'puntero') => configurar('little', ...unNumero(1), lee('y', 1, como));
+    expect(comoLoVeC(historia(con('memcpy'))[0]?.estado ?? final(con('memcpy')))).toBe('por-ver');
+    expect(comoLoVeC(final(con('memcpy')))).toBe('definido');
+    expect(comoLoVeC(final(con('puntero')))).toBe('indefinido');
+  });
+
+  it('leer trozos de otro número no queda claro', () => {
+    const lineas: readonly Linea[] = [
+      { clase: 'declara', nombre: 'x', tipo: 'uint32_t', texto: '1' },
+      { clase: 'guarda', nombre: 'x', en: 0, como: 'puntero' },
+      { clase: 'guarda', nombre: 'x', en: 4, como: 'puntero' },
+      { clase: 'guarda', nombre: 'x', en: 2, como: 'memcpy' },
+    ];
+    const estado = final(configurar('little', ...lineas));
+    expect(comoLoVeC({ ...estado, reglas: ['su-tipo', 'a-caballo'] })).toBe('dudoso');
+    expect(comoLoVeC({ ...estado, reglas: ['otro-tipo', 'a-caballo'] })).toBe('indefinido');
+  });
+});

@@ -1,8 +1,9 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
+import { numeroEscrito } from '../texto/numeros.ts';
 import { pieza, vinculo } from './_pruebas/nucleo.ts';
 import { indexarAnatomia } from './anatomia.ts';
-import type { Anatomia } from './anatomia.ts';
+import type { Anatomia, Cifra, Pieza } from './anatomia.ts';
 import { defectosDeRelato, destinosDe, partir, relatoDe } from './relato.ts';
 
 describe('partir', () => {
@@ -135,6 +136,31 @@ describe('relatoDe', () => {
         { titulo: 'Si faltara', parrafos: ['Habría que parar.'] },
       ],
     });
+  });
+
+  it('entre las cifras dice lo que ocupa y lo que cabe dentro', () => {
+    const cifras: readonly Cifra[] = [{ nombre: 'Ancho', valor: '6', categoria: 'implementacion' }];
+    const cabida = [
+      { cuantos: 4096, de: 'conjuntos' },
+      { cuantos: 8, de: 'vías' },
+    ];
+    const enCifras = (datos: Partial<Pieza>) => {
+      const sola = pieza('sola', null, datos);
+      const { apartados } = relatoDe(sola, indexarAnatomia({ ...anatomia, piezas: [sola], relaciones: [] }));
+      return apartados.find(({ titulo }) => titulo === 'En cifras')?.parrafos;
+    };
+    expect(
+      enCifras({ cifras, cabida, ocupa: { regla: 'bits de la dirección', desde: 6, hasta: 11 } }),
+    ).toEqual([
+      'Bits de la dirección: 6 a 11.',
+      `Dentro caben: ${numeroEscrito(4096)} conjuntos × 8 vías.`,
+      'Ancho: 6.',
+    ]);
+    expect(enCifras({ ocupa: { regla: 'bits', desde: 0, hasta: 0 } })).toEqual(['Bits: 0.']);
+    expect(enCifras({ ocupa: { regla: 'direcciones', desde: '0x0', hasta: '0xffff' } })).toEqual([
+      'Direcciones: 0x0 a 0xffff.',
+    ]);
+    expect(enCifras({})).toBeUndefined();
   });
 
   it('se calla los apartados de los que no sabe nada', () => {

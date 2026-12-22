@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { contestar, estadosDeEscena } from './_pruebas/escena.ts';
 import { mesaDelPlanificador } from './instrumento.ts';
-import type { Estado } from './planificador.ts';
+import type { Configuracion, Estado } from './planificador.ts';
 
 const { motor } = mesaDelPlanificador;
 
@@ -48,6 +48,39 @@ describe('las escenas cuentan lo que dice el capítulo', () => {
       ),
     }))[0].at(-1);
     expect(saturada?.tareas[2]?.corrido).toBe(0);
+  });
+});
+
+/** Cuentas del capítulo que no salen en ninguna escena. */
+describe('lo que el capítulo afirma fuera de las escenas', () => {
+  const simular = (configuracion: Configuracion, hasta: number): Estado => {
+    let estado = motor.iniciar(configuracion);
+    while (estado.ahora < hasta) estado = motor.reducir(estado, { tipo: 'seguir' }).estado;
+    return estado;
+  };
+  const MOTOR = { nombre: 'motor', prioridad: 2, ritmo: { periodo: 5, trabajo: 1 } };
+  const corta = (nombre: string) => ({ nombre, prioridad: 1, ritmo: { periodo: 60, trabajo: 3 } });
+
+  it.each([
+    [1, 3],
+    [4, 12],
+  ])('en un superbucle, con %i funciones de 3 ms el motor llega a esperar %i ms', (cuantas, espera) => {
+    const tareas = [MOTOR, ...Array.from({ length: cuantas }, (_, i) => corta(`corta ${i + 1}`))];
+    const final = simular({ politica: 'superbucle', turnos: true, tic: 1, tareas }, 600);
+    expect(final.tareas[0]?.peorEspera).toBe(espera);
+  });
+
+  // Una unidad son 100 µs: el tic es de 1 ms y la urgente trabaja 200 µs cada 10 ms.
+  const iguales = ['a', 'b', 'c'].map((nombre) => ({ nombre, prioridad: 1, ritmo: null }));
+  const urgente = { nombre: 'urgente', prioridad: 2, ritmo: { periodo: 100, trabajo: 2 } };
+  it.each([
+    ['con turnos y sin la urgente', true, iguales, 1000],
+    ['con turnos y con la urgente', true, [...iguales, urgente], 1100],
+    ['sin turnos y sin la urgente', false, iguales, 1],
+    ['sin turnos y con la urgente', false, [...iguales, urgente], 200],
+  ])('cambios de tarea en un segundo, %s', (_, turnos, tareas, cambios) => {
+    const configuracion = { politica: 'expropiativa', turnos, tic: 10, tareas } as const;
+    expect(simular(configuracion, 10_000).cambios).toBe(cambios);
   });
 });
 

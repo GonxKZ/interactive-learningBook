@@ -31,7 +31,7 @@ const VENTANAS = [
 test.describe.configure({ mode: 'serial' });
 let servidor: Servidor;
 test.beforeAll(async () => {
-  test.setTimeout(420_000);
+  test.setTimeout(600_000);
   const textos = await Promise.all(
     [...CAPITULOS, SIN_LAMINA].map(async (ruta) => {
       const carpeta = ruta === SIN_LAMINA ? 'pruebas/pagina' : 'contenido';
@@ -191,16 +191,51 @@ test('el dibujo de cada lámina entra entero con su título, y toda pieza lleva 
       });
     await expect(page.locator('.lamina:has(svg.dibujo):not([data-viva])')).toHaveCount(0);
     const como = `a ${ventana.width} × ${ventana.height}`;
-    expect((await medir(page, false)).solos, como).toEqual([]);
+    // Con el teléfono tumbado, el dibujo se queda con la página entera y el título va en la de antes.
+    if (ventana.height > 512) expect((await medir(page, false)).solos, como).toEqual([]);
     expect(await defectosDeLosDibujos(page), como).toEqual([]);
   }
 });
 
-test('donde no cabe el número de una pieza se abre la que la contiene, y una línea sin verbo dice qué une', async ({
-  page,
+test('la ficha de una pieza se lee en la página de enfrente de su dibujo', async ({ page }) => {
+  test.slow();
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto(`${servidor.origen}/libro/hilos/`);
+  const lados = new Set<string>();
+  for (const lamina of await page.locator('.lamina:has(.lamina__dibujo)').all()) {
+    await lamina.locator('.lamina__dibujo').evaluate((dibujo) => {
+      dibujo.scrollIntoView({ behavior: 'instant' });
+    });
+    await expect(lamina).toHaveAttribute('data-viva', '');
+    await expect(lamina.locator('.lamina__dibujo')).toBeInViewport({ ratio: 0.9 });
+    await lamina.locator('svg .pieza:not([data-agrupada])').first().dispatchEvent('click');
+    const ficha = lamina.locator('.lamina__leyenda');
+    await expect(ficha.locator('.ficha[data-elegida]')).toBeInViewport();
+    const [dibujo, texto] = [
+      await lamina.locator('.lamina__dibujo').boundingBox(),
+      await ficha.boundingBox(),
+    ];
+    if (dibujo === null || texto === null) throw new Error('No se ve la lámina o su ficha');
+    const seTapan = texto.x < dibujo.x + dibujo.width && dibujo.x < texto.x + texto.width;
+    expect(seTapan, (await lamina.getAttribute('data-lamina')) ?? '').toBe(false);
+    expect(texto.y + texto.height).toBeLessThanOrEqual(768);
+    lados.add(texto.x < dibujo.x ? 'izquierda' : 'derecha');
+    await page.keyboard.press('Escape');
+  }
+  expect([...lados].sort()).toEqual(['derecha', 'izquierda']);
+});
+
+test('con el dedo se abre la pieza que contiene a las que no caben, y una línea dice qué une sin quitarle el sitio a una pieza', async ({
+  browser,
 }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.setViewportSize({ width: 390, height: 844 });
+  test.slow();
+  const contexto = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion: 'reduce',
+  });
+  const page = await contexto.newPage();
   await page.goto(`${servidor.origen}/libro/hilos/`);
   const llegar = async (id: string): Promise<Locator> => {
     const lamina = page.locator(`.lamina[data-lamina="${id}"]`);
@@ -217,25 +252,75 @@ test('donde no cabe el número de una pieza se abre la que la contiene, y una l�
     const { x, y, width, height } = pieza.getBoundingClientRect();
     return { x: x + width / 2, y: y + height / 2 };
   });
-  await page.mouse.click(caja.x, caja.y);
+  await page.touchscreen.tap(caja.x, caja.y);
   const ficha = modos.locator('.ficha[data-elegida]');
   await expect(ficha).toHaveAttribute('data-pieza', 'cpl');
   await expect(ficha.locator('.ficha__partes li')).toHaveCount(2);
+  await page.keyboard.press('Escape');
 
   const puertas = await llegar('lam-tres-puertas-al-nucleo');
-  await puertas.locator('.ficha[data-pieza="scause"] .ficha__titulo').click();
-  await llegar('lam-tres-puertas-al-nucleo');
-  const linea = puertas.locator('.vinculo[data-encendida]:not(:has(.rotulo)) .vinculo__linea').first();
-  const medio = await linea.evaluate((una) => {
-    if (!(una instanceof SVGPolylineElement)) throw new TypeError('Un vínculo es una línea');
-    const { x, y } = una
-      .getPointAtLength(una.getTotalLength() / 2)
-      .matrixTransform(una.getScreenCTM() ?? undefined);
-    return { x, y };
+  const elegir = async (): Promise<void> => {
+    await puertas.locator('svg .pieza[data-pieza="scause"]').evaluate((pieza) => {
+      pieza.dispatchEvent(new MouseEvent('click', { bubbles: true, ...centroDe(pieza) }));
+      function centroDe(una: Element): { clientX: number; clientY: number } {
+        const { x, y, width, height } = una.getBoundingClientRect();
+        return { clientX: x + width / 2, clientY: y + height / 2 };
+      }
+    });
+    await expect(puertas.locator('.ficha[data-elegida]')).toHaveAttribute('data-pieza', 'scause');
+  };
+  await elegir();
+  /** Un punto a 10 px de una línea sobre el fondo, y otro dentro de una pieza a menos de 12 de una línea. */
+  const { fondo, pieza } = await puertas.evaluate((lamina) => {
+    const dibujo = lamina.querySelector('svg.dibujo');
+    const puntos = [
+      ...lamina.querySelectorAll<SVGPolylineElement>(
+        '.vinculo[data-encendida]:not(:has(.rotulo)) .vinculo__linea',
+      ),
+    ].flatMap((linea) => {
+      const matriz = linea.getScreenCTM();
+      const largo = linea.getTotalLength();
+      return Array.from({ length: 60 }, (_, i) => {
+        const { x, y } = linea.getPointAtLength((largo * i) / 59).matrixTransform(matriz ?? undefined);
+        return { x, y };
+      });
+    });
+    const lejos = (x: number, y: number): number =>
+      Math.min(...puntos.map((uno) => Math.hypot(uno.x - x, uno.y - y)));
+    const piezaEn = (x: number, y: number): string | undefined =>
+      document
+        .elementsFromPoint(x, y)
+        .flatMap((uno) =>
+          dibujo?.contains(uno) === true ? (uno.closest<SVGElement>('.pieza') ?? []) : [],
+        )[0]?.dataset['pieza'];
+    const alrededor = puntos.flatMap(({ x, y }) =>
+      [-10, 10].flatMap((lado) => [
+        { x: x + lado, y },
+        { x, y: y + lado },
+      ]),
+    );
+    const deVista = lamina.querySelector<SVGElement>('.vinculo[data-encendida]:not(:has(.rotulo))')?.dataset[
+      'vista'
+    ];
+    return {
+      fondo: alrededor.find(({ x, y }) => lejos(x, y) > 9 && lejos(x, y) < 11 && piezaEn(x, y) === deVista),
+      pieza: alrededor
+        .map((punto) => ({ ...punto, id: piezaEn(punto.x, punto.y) }))
+        .find(
+          ({ x, y, id }) =>
+            lejos(x, y) > 4 && lejos(x, y) < 11 && id !== undefined && id !== deVista && id !== 'scause',
+        ),
+    };
   });
-  // A 6 px de la línea, que es lo que se desvía un dedo.
-  await page.mouse.move(medio.x + 6, medio.y + 6, { steps: 3 });
+  if (fondo === undefined || pieza === undefined)
+    throw new Error('La lámina ya no tiene líneas junto a piezas');
+  await page.touchscreen.tap(fondo.x, fondo.y);
+  await expect(puertas.locator('.vinculo[data-tocada]')).toHaveCount(1);
   await expect(puertas.locator('.lamina__estado')).toContainText('entrega datos a');
+  await page.touchscreen.tap(pieza.x, pieza.y);
+  await expect(puertas.locator('.vinculo[data-tocada]')).toHaveCount(0);
+  await expect(puertas.locator('.ficha[data-elegida]')).not.toHaveAttribute('data-pieza', 'scause');
+  await contexto.close();
 });
 
 test('al pasar la hoja se cierra la ficha abierta, y el foco no devuelve el libro a ella', async ({

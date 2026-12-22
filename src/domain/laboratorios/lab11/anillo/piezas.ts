@@ -1,7 +1,7 @@
 /** Lo que se puede señalar en la mesa: el círculo y sus puntos, los servidores y cada copia de cada foto. */
 import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import { recordarJuntoA } from '../comun/memoria.ts';
-import { cuantos, hexadecimal32, numero, porcentaje } from '../comun/texto.ts';
+import { cuantos, enumerar, hexadecimal32, numero, porcentaje } from '../comun/texto.ts';
 import {
   buscarServidor,
   cargaDe,
@@ -77,7 +77,7 @@ function examinarPunto(estado: EstadoDeAnillo, circulo: Circulo, indice: number,
     nombre: `Punto ${nombreDePunto(servidor, cual)}`,
     ingles: 'virtual node',
     valor: hexadecimal32(posicion),
-    explicacion: `Está donde dice el MD5 de \`${nombreDePunto(servidor, cual)}\`. Suyo es el tramo que va desde el punto anterior hasta aquí.`,
+    explicacion: `Son los cuatro primeros bytes del MD5 de \`${nombreDePunto(servidor, cual)}\`, leídos del último al primero. Suyo es el tramo que va desde el punto anterior hasta aquí.`,
     categoria: 'implementacion',
     termino: 'nodo-virtual',
     capitulo: 'repartir-datos',
@@ -102,14 +102,14 @@ function examinarPunto(estado: EstadoDeAnillo, circulo: Circulo, indice: number,
 const COMO_ESTA: Readonly<Record<Servidor['situacion'], string>> = {
   dentro: 'Está en el grupo y contesta por las fotos que le tocan.',
   retirandose: 'Ya no recibe fotos nuevas. Se apagará cuando haya entregado las que tiene.',
-  fuera: 'Se retiró después de entregar todo lo que tenía.',
+  fuera: 'Se retiró después de entregar todo lo que cabía en los demás.',
   caido: 'Se cayó y no contesta. Lo que tenía dentro no se puede leer.',
 };
 
-function valorDeServidor({ situacion }: Servidor, carga: number): string {
+function valorDeServidor({ situacion }: Servidor, carga: number, copias: number): string {
   if (situacion === 'fuera') return 'apagado';
   if (situacion === 'caido') return 'caído';
-  return cuantos(carga, 'foto');
+  return cuantos(carga, copias === 1 ? 'foto' : 'copia');
 }
 
 function examinarServidor(estado: EstadoDeAnillo, servidor: Servidor): PiezaViva {
@@ -138,7 +138,7 @@ function examinarServidor(estado: EstadoDeAnillo, servidor: Servidor): PiezaViva
     id: idDeServidor(id),
     padre: null,
     nombre: NOMBRES[id],
-    valor: valorDeServidor(servidor, carga),
+    valor: valorDeServidor(servidor, carga, estado.copias),
     explicacion: COMO_ESTA[situacion],
     categoria: 'ilustracion',
     cifras: situacion === 'dentro' ? [deberia, ...(estado.reparto === 'circulo' ? enElCirculo : [])] : [],
@@ -154,10 +154,14 @@ function porQueEstaAhi(estado: EstadoDeAnillo, foto: number, quien: IdServidor):
   }
   const posicion = posicionDeFoto(foto);
   if (estado.reparto === 'resto') {
-    const cuantosHay = dentro(estado).length;
-    return `El MD5 de \`${nombreDeFoto(foto)}\` da ${numero(posicion)}. Entre ${cuantosHay} servidores, el resto es ${posicion % cuantosHay}, y ese número manda en el reparto.`;
+    const lista = dentro(estado).map(({ id }) => id);
+    const resto = posicion % lista.length;
+    const primero = lista[resto] ?? quien;
+    const suya =
+      primero === quien ? '' : ` Esta copia va en ${NOMBRES[quien]}, que viene después en la lista.`;
+    return `El MD5 de \`${nombreDeFoto(foto)}\` da ${numero(posicion)}. Al dividirlo entre ${lista.length} queda un resto de ${resto}. Los servidores se cuentan desde cero, ${enumerar(lista.map((id) => NOMBRES[id]))}, y el ${resto} es ${NOMBRES[primero]}.${suya}`;
   }
-  return `El MD5 de \`${nombreDeFoto(foto)}\` la pone en ${hexadecimal32(posicion)}. Avanzando desde ahí se llega a un punto de ${NOMBRES[quien]}.`;
+  return `Los cuatro primeros bytes del MD5 de \`${nombreDeFoto(foto)}\`, leídos del último al primero, la ponen en ${hexadecimal32(posicion)}. Avanzando desde ahí se llega a un punto de ${NOMBRES[quien]}.`;
 }
 
 function relacionesDeCopia(
@@ -245,22 +249,30 @@ function examinarMudanza(estado: EstadoDeAnillo): PiezaViva | null {
   const servidor = buscarServidor(estado, mudanza.servidor);
   const faltan = servidor === undefined ? 0 : servidor.puntos - servidor.colocados;
   const porPuntos = mudanza.causa === 'entrar' && mudanza.turnos.length === 0;
-  const verbo = { entrar: 'entra', retirar: 'se retira', caer: 'se ha caído' }[mudanza.causa];
+  const caidos = mudanza.caidas.map((caida) => caida.servidor);
+  const quePasa = [
+    ...(mudanza.causa === 'caer'
+      ? []
+      : [`${NOMBRES[mudanza.servidor]} ${mudanza.causa === 'entrar' ? 'entra' : 'se retira'}`]),
+    ...(caidos.length === 0
+      ? []
+      : [
+          `${enumerar(caidos.map((id) => NOMBRES[id]))} ${caidos.length === 1 ? 'se ha caído' : 'se han caído'}`,
+        ]),
+  ];
   return {
     id: 'mudanza',
     padre: null,
     nombre: 'La mudanza en marcha',
-    valor: `${NOMBRES[mudanza.servidor]} ${verbo}. ${porPuntos ? `Por colocar: ${cuantos(faltan, 'punto')}` : `Por mover lo suyo: ${cuantos(mudanza.turnos.length, 'servidor', 'servidores')}`}`,
+    valor: `${enumerar(quePasa)}. ${porPuntos ? `Por colocar: ${cuantos(faltan, 'punto')}` : `Por mover lo suyo: ${cuantos(mudanza.turnos.length, 'servidor', 'servidores')}`}`,
     explicacion: 'Mientras dura, algunas fotos siguen donde estaban aunque ya les toque otro servidor.',
     categoria: 'ilustracion',
     partes: [],
-    relaciones: [
-      {
-        tipo: 'espera',
-        hacia: idDeServidor(mudanza.servidor),
-        explicacion: 'Es el servidor que ha obligado a mover las fotos.',
-      },
-    ],
+    relaciones: [...new Set([mudanza.servidor, ...caidos])].map((id) => ({
+      tipo: 'espera',
+      hacia: idDeServidor(id),
+      explicacion: 'Es un servidor que ha obligado a mover fotos.',
+    })),
   };
 }
 

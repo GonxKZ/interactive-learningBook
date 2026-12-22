@@ -3,7 +3,7 @@
  * en el círculo ordenado, mide la distancia de cada foto a todos los puntos.
  */
 import type { Invariante } from '#dominio/laboratorios/nucleo/motor.ts';
-import { dentro, estaPerdida, perdidas, posicionDeFoto } from './estado.ts';
+import { dentro, estaPerdida, posicionDeFoto } from './estado.ts';
 import type { EstadoDeAnillo } from './estado.ts';
 import { VUELTA, circuloDe } from './reparto.ts';
 import type { Circulo, IdServidor } from './reparto.ts';
@@ -58,8 +58,8 @@ export const copiasEnMaquinasDistintas = ({ guarda }: EstadoDeAnillo): boolean =
     return new Set(estan).size === estan.length;
   });
 
-export const nadaSePierde = (estado: EstadoDeAnillo): boolean =>
-  estado.caidasALaVez >= estado.copias || perdidas(estado) === 0;
+export const nadaSePierdeAntesDeTiempo = ({ perdidasAntesDeTiempo }: EstadoDeAnillo): boolean =>
+  perdidasAntesDeTiempo === 0;
 
 export const invariantesDeAnillo: readonly Invariante<EstadoDeAnillo>[] = [
   {
@@ -77,8 +77,8 @@ export const invariantesDeAnillo: readonly Invariante<EstadoDeAnillo>[] = [
     exigible: ({ saltarRepetidos }) => saltarRepetidos,
   },
   {
-    nombre: 'no se pierde ninguna foto si caen a la vez menos máquinas que copias hay',
-    seCumple: nadaSePierde,
+    nombre: 'no se pierde ninguna foto si caen a la vez menos máquinas que copias había de ella',
+    seCumple: nadaSePierdeAntesDeTiempo,
     exigible: ({ saltarRepetidos }) => saltarRepetidos,
   },
 ];

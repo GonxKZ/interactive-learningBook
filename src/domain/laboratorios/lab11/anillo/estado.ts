@@ -60,9 +60,24 @@ export interface Servidor {
  */
 export type Huecos = readonly (IdServidor | null)[];
 
+/** Un hueco de una foto: qué foto y cuál de sus copias. */
+export interface Hueco {
+  readonly foto: number;
+  readonly hueco: number;
+}
+
+/** Una máquina que se ha caído durante esta mudanza, con los huecos que dejó vacíos. */
+export interface Caida {
+  readonly servidor: IdServidor;
+  readonly huecos: readonly Hueco[];
+}
+
 export interface Mudanza {
   readonly causa: Cambio['tipo'];
+  /** El que entra o se retira, o el primero que se cayó. */
   readonly servidor: IdServidor;
+  /** Una caída puede llegar encima de cualquier otra cosa, también de otra caída. */
+  readonly caidas: readonly Caida[];
   /** Los servidores que faltan por mover lo suyo, en orden. Vacío mientras se colocan puntos. */
   readonly turnos: readonly IdServidor[];
 }
@@ -83,8 +98,10 @@ export interface EstadoDeAnillo {
   readonly copiadasSinMotivo: number;
   /** Máquinas caídas desde la última vez que todas las copias estaban en su sitio. */
   readonly caidasSinReparar: number;
-  /** El mayor número de máquinas que han estado caídas a la vez sin reparar. */
-  readonly caidasALaVez: number;
+  /** Cuántas copias había de la foto que menos tenía, esa última vez. Hacen falta esas caídas para perderla. */
+  readonly copiasSeguras: number;
+  /** Fotos perdidas con menos caídas que copias seguras había. */
+  readonly perdidasAntesDeTiempo: number;
 }
 
 export const nombreDeFoto = (indice: number): string => `foto-${indice + 1}`;
@@ -123,11 +140,11 @@ export function lesTocaA(estado: EstadoDeAnillo, indice: number): readonly IdSer
 }
 
 /** Lo que hay que copiar para que un hueco de una foto acabe donde le toca. */
-export interface Traslado {
-  readonly foto: number;
-  readonly hueco: number;
-  /** Quién la suelta; `null` si el hueco estaba vacío porque su máquina se cayó o nunca existió. */
+export interface Traslado extends Hueco {
+  /** Quién la suelta; `null` si el hueco estaba vacío, y entonces la da otra máquina que tenga copia. */
   readonly de: IdServidor | null;
+  /** Si el hueco está vacío porque su máquina se ha caído en esta mudanza, qué máquina era. */
+  readonly tenia: IdServidor | null;
   readonly a: IdServidor;
 }
 
@@ -139,13 +156,26 @@ function tachar(lista: IdServidor[], buscado: IdServidor): boolean {
   return true;
 }
 
+const claveDeHueco = ({ foto, hueco }: Hueco): string => `${foto}/${hueco}`;
+
+/** De quién era cada hueco que ha vaciado una caída. Si se ha vaciado dos veces, vale la última. */
+const quienTenia: (caidas: readonly Caida[]) => ReadonlyMap<string, IdServidor> = recordarJuntoA(
+  (caidas: readonly Caida[]) =>
+    new Map(caidas.flatMap(({ servidor, huecos }) => huecos.map((uno) => [claveDeHueco(uno), servidor]))),
+);
+
 function trasladosDe(estado: EstadoDeAnillo, foto: number, huecos: Huecos): readonly Traslado[] {
   if (huecos.every((id) => id === null)) return [];
   const faltan = [...lesTocaA(estado, foto)];
   const sobran = huecos.flatMap((id, hueco) => (id !== null && tachar(faltan, id) ? [] : [hueco]));
   return faltan.flatMap((a, orden) => {
     const hueco = sobran[orden];
-    return hueco === undefined ? [] : [{ foto, hueco, de: huecos[hueco] ?? null, a }];
+    if (hueco === undefined) return [];
+    const de = huecos[hueco] ?? null;
+    const caidas = estado.mudanza?.caidas;
+    const tenia =
+      de !== null || caidas === undefined ? null : quienTenia(caidas).get(claveDeHueco({ foto, hueco }));
+    return [{ foto, hueco, de, tenia: tenia ?? null, a }];
   });
 }
 
@@ -170,14 +200,45 @@ export const estaPerdida = (huecos: Huecos): boolean => huecos.every((id) => id 
 
 export const perdidas = ({ guarda }: EstadoDeAnillo): number => guarda.filter(estaPerdida).length;
 
-/** Lo que le tocaría a cada servidor si el reparto fuera perfecto, contando lo que pesa cada uno. */
+/** Las copias que hay de la foto que menos tiene, sin contar las perdidas. 0 si no queda ninguna foto. */
+export function copiasDeLaQueMenosTiene(guarda: readonly Huecos[]): number {
+  const cuantas = guarda
+    .filter((huecos) => !estaPerdida(huecos))
+    .map((huecos) => huecos.filter((id) => id !== null).length);
+  return cuantas.length === 0 ? 0 : Math.min(...cuantas);
+}
+
+/**
+ * La probabilidad de que un servidor esté entre los `copias` primeros que se encuentra una foto. Avanzar por
+ * un círculo de puntos echados al azar es como sacarlos de una bolsa: el primero es suyo con la probabilidad
+ * que le dan sus puntos, y si es de otro, se quitan todos los de ese y se vuelve a sacar.
+ */
+function probabilidadDeSalir(suyos: number, otros: readonly number[], copias: number): number {
+  if (copias === 0) return 0;
+  const total = otros.reduce((suma, puntos) => suma + puntos, suyos);
+  return otros.reduce(
+    (suma, puntos, cual) =>
+      suma + (puntos / total) * probabilidadDeSalir(suyos, otros.toSpliced(cual, 1), copias - 1),
+    suyos / total,
+  );
+}
+
+/**
+ * Las copias que le tocarían a un servidor si los puntos se repartieran con la suerte justa, contando lo que
+ * pesa cada uno. Con varias copias no van en proporción a los puntos, porque nadie guarda dos veces la misma
+ * foto: un servidor con el doble de puntos lleva menos del doble.
+ */
 export function cargaJusta(estado: EstadoDeAnillo, id: IdServidor): number {
   const vivos = dentro(estado);
   const servidor = vivos.find((otro) => otro.id === id);
   if (servidor === undefined) return 0;
-  const guardadas = [...cargas(estado).values()].reduce((suma, carga) => suma + carga, 0);
-  if (estado.reparto === 'resto') return guardadas / vivos.length;
-  return (guardadas * servidor.puntos) / vivos.reduce((suma, { puntos }) => suma + puntos, 0);
+  const { copias, reparto, saltarRepetidos } = estado;
+  const fotos = estado.guarda.length - perdidas(estado);
+  if (reparto === 'resto') return (fotos * Math.min(copias, vivos.length)) / vivos.length;
+  const otros = vivos.filter((otro) => otro !== servidor).map(({ puntos }) => puntos);
+  if (saltarRepetidos) return fotos * probabilidadDeSalir(servidor.puntos, otros, copias);
+  const total = otros.reduce((suma, puntos) => suma + puntos, servidor.puntos);
+  return (fotos * Math.min(copias, total) * servidor.puntos) / total;
 }
 
 export interface Desequilibrio {

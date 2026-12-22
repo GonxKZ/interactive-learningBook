@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { escenariosDeAnillo } from './escenarios.ts';
 import {
   cargaDe,
+  cargaJusta,
   dentro,
   elMasCargado,
   estaPerdida,
@@ -10,7 +11,7 @@ import {
   perdidas,
 } from './estado.ts';
 import type { ConfiguracionDeAnillo, EstadoDeAnillo, ServidorInicial } from './estado.ts';
-import { cadaFotoEnSuSitio, copiasEnMaquinasDistintas, nadaSePierde } from './invariantes.ts';
+import { cadaFotoEnSuSitio, copiasEnMaquinasDistintas, nadaSePierdeAntesDeTiempo } from './invariantes.ts';
 import { motorDeAnillo } from './motor.ts';
 import type { AccionDeAnillo, SucesoDeAnillo } from './motor.ts';
 import type { IdServidor } from './reparto.ts';
@@ -79,7 +80,7 @@ describe('al empezar', () => {
   it('cada foto está en su servidor y nadie ha movido nada', () => {
     const { estado } = hacer({});
     expect(Object.values(cargas(estado)).reduce((a, b) => a + b, 0)).toBe(200);
-    expect(estado).toMatchObject({ mudanza: null, copiadas: 0, copiadasSinMotivo: 0, caidasALaVez: 0 });
+    expect(estado).toMatchObject({ mudanza: null, copiadas: 0, copiadasSinMotivo: 0, copiasSeguras: 1 });
     expect(cadaFotoEnSuSitio(estado)).toBe(true);
   });
 
@@ -166,7 +167,9 @@ describe('entra un servidor', () => {
 describe('se retira un servidor', () => {
   it('conserva sus fotos hasta que las entrega, y se apaga vacío', () => {
     const { estado, sucesos } = hacer({}, retirar('soria'));
-    expect(sucesos).toEqual([{ tipo: 'se-retira', servidor: 'soria', unaPorFoto: true, copias: 62 }]);
+    expect(sucesos).toEqual([
+      { tipo: 'se-retira', servidor: 'soria', unaPorFoto: true, copias: 62, entregara: 62 },
+    ]);
     expect(cargaDe(estado, 'soria')).toBe(62);
     expect(estado.servidores[2]).toMatchObject({ situacion: 'retirandose', colocados: 0 });
     const { estado: final } = hastaElFinal(estado);
@@ -177,11 +180,52 @@ describe('se retira un servidor', () => {
     expect(final.copiadasSinMotivo).toBe(0);
   });
 
-  it('si no quedan servidores para todas las copias, las que sobran desaparecen con él', () => {
-    const { estado } = hacer({ copias: 2, servidores: iguales(4, 'cadiz', 'lugo') }, retirar('lugo'));
-    expect(estado.mudanza).toBeNull();
-    expect(cargas(estado)).toEqual({ cadiz: 200 });
-    expect(cargaDe(estado, 'lugo')).toBe(0);
+  it('si no quedan servidores para todas las copias, avisa de que las que sobran se borran con él', () => {
+    const tres = { copias: 3, servidores: iguales(8, 'cadiz', 'lugo', 'soria') };
+    const { estado, sucesos, textos } = hacer(tres, retirar('soria'));
+    expect(estado).toMatchObject({ mudanza: null, copiadas: 0, copiasSeguras: 2 });
+    expect(cargas(estado)).toEqual({ cadiz: 200, lugo: 200 });
+    expect(cargaDe(estado, 'soria')).toBe(0);
+    expect(sucesos).toMatchObject([
+      { tipo: 'se-retira', copias: 200, entregara: 0 },
+      { tipo: 'termina', quedan: 2, pedidas: 3, total: 2 },
+    ]);
+    expect(textos).toEqual([
+      'Soria avisa de que se va. Nadie puede recoger sus 200 copias: los que quedan ya tienen una de cada foto.',
+      'Soria se apaga, y con él se borran las 200 copias que nadie ha podido recoger. Con 2 servidores solo caben 2 copias de cada foto, y se piden 3.',
+    ]);
+    const [, final] = sucesos;
+    expect(final === undefined ? [] : narrar(final).piezas).toHaveLength(200);
+  });
+
+  it('con una foto sola se cuenta en singular', () => {
+    const una = { copias: 2, fotos: 1, servidores: iguales(8, 'cadiz', 'lugo') };
+    expect(hacer(una, retirar('lugo')).textos).toEqual([
+      'Lugo avisa de que se va. Nadie puede recoger su única copia: los que quedan ya tienen una de cada foto.',
+      'Lugo se apaga, y con él se borra la copia que nadie ha podido recoger. Con 1 servidor solo cabe una copia de cada foto, y se piden 2.',
+    ]);
+    const vacio = { fotos: 0, servidores: iguales(8, 'cadiz', 'lugo') };
+    expect(hacer(vacio, retirar('lugo')).textos).toEqual([
+      'Lugo avisa de que se va. No guarda nada, así que no tiene nada que entregar.',
+      'Lugo se apaga con el disco vacío.',
+    ]);
+  });
+
+  it('sin saltarse los repetidos puede entregar una parte y borrar el resto', () => {
+    const { textos } = hacer(
+      {
+        copias: 3,
+        saltarRepetidos: false,
+        servidores: [
+          { id: 'cadiz', puntos: 2 },
+          { id: 'lugo', puntos: 8 },
+        ],
+      },
+      retirar('lugo'),
+    );
+    expect(textos[0]).toMatch(
+      /^Lugo avisa de que se va\. Antes de apagarse entregará \d+ de sus \d+ copias\. Las demás no caben en ningún otro sitio\.$/u,
+    );
   });
 });
 
@@ -191,7 +235,7 @@ describe('se cae un servidor', () => {
     expect(perdidas(estado)).toBe(62);
     expect(sucesos[0]).toMatchObject({ tipo: 'se-cae', copias: 62 });
     expect(estado.mudanza).toBeNull();
-    expect(nadaSePierde(estado)).toBe(true);
+    expect(nadaSePierdeAntesDeTiempo(estado)).toBe(true);
   });
 
   it('con tres, los demás rehacen las que faltan', () => {
@@ -199,35 +243,184 @@ describe('se cae un servidor', () => {
     expect(perdidas(partida)).toBe(0);
     expect(partida.caidasSinReparar).toBe(1);
     const { estado } = hastaElFinal(partida);
-    expect(estado.caidasSinReparar).toBe(0);
-    expect(estado.caidasALaVez).toBe(1);
+    expect(estado).toMatchObject({ caidasSinReparar: 0, copiasSeguras: 3 });
     expect(cargas(estado)).toEqual({ cadiz: 200, lugo: 200, teruel: 200 });
   });
 
   it('dos caídas antes de reparar la primera pueden con dos copias', () => {
     const { estado } = hacer({ copias: 2 }, caer('soria'), caer('cadiz'));
-    expect(estado.caidasALaVez).toBe(2);
+    expect(estado).toMatchObject({ caidasSinReparar: 2, copiasSeguras: 2 });
     expect(perdidas(estado)).toBeGreaterThan(0);
-    expect(nadaSePierde(estado)).toBe(true);
-    expect(nadaSePierde({ ...estado, caidasALaVez: 1 })).toBe(false);
+    expect(nadaSePierdeAntesDeTiempo(estado)).toBe(true);
   });
 
   it('dos caídas separadas por una reparación no pierden nada', () => {
     const { estado } = hacer({ copias: 2 }, caer('soria'), TERMINAR, caer('cadiz'), TERMINAR);
-    expect(estado.caidasALaVez).toBe(1);
     expect(perdidas(estado)).toBe(0);
+    expect(estado.copiasSeguras).toBe(2);
+  });
+
+  it('la garantía se vigila en cada caída, también después de haber perdido fotos', () => {
+    const { estado } = hacer(
+      { copias: 2 },
+      caer('soria'),
+      caer('cadiz'),
+      TERMINAR,
+      entrar('zamora'),
+      TERMINAR,
+    );
+    const quedaban = perdidas(estado);
+    const repetida = estado.guarda.map((huecos) =>
+      estaPerdida(huecos) ? huecos : (['lugo', null] as const),
+    );
+    const estropeado = reducir({ ...estado, guarda: repetida }, caer('lugo')).estado;
+    expect(estropeado.perdidasAntesDeTiempo).toBe(200 - quedaban);
+    expect(nadaSePierdeAntesDeTiempo(estropeado)).toBe(false);
+    expect(nadaSePierdeAntesDeTiempo(reducir(estado, caer('lugo')).estado)).toBe(true);
+  });
+
+  it('con menos servidores que copias aguanta tantas caídas como copias había de verdad', () => {
+    const { estado } = hacer(
+      { copias: 3, servidores: iguales(8, 'cadiz', 'lugo') },
+      caer('lugo'),
+      entrar('soria'),
+      caer('cadiz'),
+    );
+    // Había una copia de cada foto, y la segunda máquina se ha caído antes de tener la suya.
+    expect(perdidas(estado)).toBe(200);
+    expect(nadaSePierdeAntesDeTiempo(estado)).toBe(true);
   });
 
   it('sin saltarse los puntos repetidos, una sola caída pierde fotos', () => {
     const { estado } = hacer({ copias: 2, saltarRepetidos: false }, caer('lugo'));
     expect(copiasEnMaquinasDistintas(estado)).toBe(false);
     expect(perdidas(estado)).toBeGreaterThan(0);
+    expect(nadaSePierdeAntesDeTiempo(estado)).toBe(false);
     expect(estado.guarda.filter(estaPerdida)).toHaveLength(perdidas(estado));
   });
 
   it('una foto perdida no vuelve aunque lleguen más servidores', () => {
     const { estado } = hacer({}, caer('soria'), entrar('zamora'), TERMINAR);
     expect(perdidas(estado)).toBe(62);
+  });
+});
+
+describe('una caída encima de otra cosa', () => {
+  const tresCopias = { copias: 3, servidores: iguales(8, 'cadiz', 'lugo', 'soria', 'teruel', 'zamora') };
+
+  it('de dos caídas seguidas se sabe de quién era cada copia', () => {
+    const partida = hacer(tresCopias).estado;
+    const [deSoria, deLugo] = [cargaDe(partida, 'soria'), cargaDe(partida, 'lugo')];
+    const { estado, sucesos, textos } = hacer(
+      tresCopias,
+      caer('soria'),
+      caer('lugo'),
+      SEGUIR,
+      SEGUIR,
+      SEGUIR,
+    );
+    expect([deSoria, deLugo]).toEqual([142, 96]);
+    expect(estado.mudanza).toBeNull();
+    const rehechas = sucesos.flatMap((suceso) => (suceso.tipo === 'recibe' ? suceso.traslados : []));
+    expect(rehechas.filter(({ tenia }) => tenia === 'soria')).toHaveLength(deSoria);
+    expect(rehechas.filter(({ tenia }) => tenia === 'lugo')).toHaveLength(deLugo);
+    expect(textos[2]).toMatch(
+      /^Cádiz se queda con 94 copias: 52 que tenía Lugo y 42 que tenía Soria, sacadas de las máquinas que siguen en pie\.$/u,
+    );
+    expect(textos.at(-1)).toBe('Ya están rehechas todas las copias que se podían rehacer.');
+    const aMedias = hacer(tresCopias, caer('soria'), caer('lugo')).estado;
+    expect(describir(SEGUIR, aMedias)).toBe('Cádiz rehace copias que tenían Lugo y Soria');
+    expect(examinar(aMedias, 'mudanza')).toMatchObject({
+      valor: 'Soria y Lugo se han caído. Por mover lo suyo: 3 servidores',
+      relaciones: [{ hacia: 'servidor-soria' }, { hacia: 'servidor-lugo' }],
+    });
+  });
+
+  it('si se cae el que se estaba yendo, se salva lo que ya había entregado', () => {
+    const antes = cargaDe(hacer({}).estado, 'soria');
+    const { estado, textos } = hacer({}, retirar('soria'), SEGUIR, caer('soria'));
+    expect(antes).toBe(62);
+    expect(estado.copiadas).toBe(41);
+    expect(perdidas(estado)).toBe(21);
+    expect(estado).toMatchObject({ mudanza: null, copiadasSinMotivo: 0 });
+    expect(textos.slice(2)).toEqual([
+      'Soria se cae con 21 fotos dentro. No había copia en ningún otro sitio: se han perdido.',
+      'No hay nada que rehacer, porque de cada foto solo había una copia.',
+    ]);
+    expect(estado.servidores[2]).toMatchObject({ situacion: 'caido' });
+    expect(cadaFotoEnSuSitio(estado)).toBe(true);
+  });
+
+  it('si se cae otro mientras uno se va, el que se va entrega y los demás rehacen', () => {
+    const dos = { copias: 2, servidores: tresCopias.servidores };
+    const partida = hacer(dos, retirar('cadiz'), caer('lugo')).estado;
+    expect(partida.mudanza).toMatchObject({ causa: 'retirar', servidor: 'cadiz' });
+    expect(examinar(partida, 'mudanza')?.valor).toMatch(/^Cádiz se retira y Lugo se ha caído\. /u);
+    const paso = reducir(partida, SEGUIR);
+    expect(paso.sucesos.map((suceso) => narrar(suceso).texto)[0]).toMatch(
+      /^Soria se queda con \d+ copias: \d+ que le entrega Cádiz y \d+ que tenía Lugo\.$/u,
+    );
+    const { estado } = hastaElFinal(partida);
+    expect(estado).toMatchObject({ mudanza: null, copiadasSinMotivo: 0, copiasSeguras: 2 });
+    expect(estado.servidores.map(({ situacion }) => situacion)).toEqual([
+      'fuera',
+      'caido',
+      'dentro',
+      'dentro',
+      'dentro',
+    ]);
+    expect(perdidas(estado)).toBe(0);
+    expect(cadaFotoEnSuSitio(estado)).toBe(true);
+  });
+
+  it('si se cae otro mientras uno entra, primero se rehace lo caído y luego acaba de entrar', () => {
+    const { estado, textos } = hacer(
+      { copias: 2, ritmo: 'punto' },
+      entrar('zamora'),
+      SEGUIR,
+      SEGUIR,
+      caer('soria'),
+    );
+    expect(estado.mudanza).toMatchObject({ causa: 'entrar', servidor: 'zamora' });
+    expect(examinar(estado, 'mudanza')?.valor).toMatch(
+      /^Zamora entra y Soria se ha caído\. Por mover lo suyo: /u,
+    );
+    expect(textos.at(-1)).toMatch(/^Soria se cae con \d+ copias dentro\. De cada una hay otra/u);
+    const { estado: final, pasos } = hastaElFinal(estado);
+    expect(final.servidores.at(-1)).toMatchObject({ situacion: 'dentro', colocados: 8 });
+    expect(pasos).toBe((estado.mudanza?.turnos.length ?? 0) + 6);
+    expect(final).toMatchObject({ copiadasSinMotivo: 0, copiasSeguras: 2 });
+    expect(perdidas(final)).toBe(0);
+    expect(cadaFotoEnSuSitio(final)).toBe(true);
+  });
+
+  it('el que entra servidor a servidor recoge a la vez lo que le pasan y lo que se ha perdido', () => {
+    const partida = hacer({ copias: 2 }, entrar('zamora'), caer('soria')).estado;
+    const { sucesos } = hacer({ copias: 2 }, entrar('zamora'), caer('soria'), TERMINAR);
+    expect(sucesos.at(-1)).toMatchObject({ tipo: 'termina', causa: 'entrar', quedan: 2 });
+    let estado = partida;
+    const textos: string[] = [];
+    while (estado.mudanza !== null) {
+      const paso = reducir(estado, SEGUIR);
+      ({ estado } = paso);
+      textos.push(...paso.sucesos.map((suceso) => narrar(suceso).texto));
+    }
+    expect(textos.at(-2)).toMatch(
+      /^Zamora se queda con \d+ copias: \d+ que le pasan .+ y \d+ que tenía Soria\.$/u,
+    );
+    expect(textos.at(-1)).toBe('Zamora ya tiene lo suyo y la mudanza ha terminado.');
+    expect(cadaFotoEnSuSitio(estado)).toBe(true);
+  });
+
+  it('si se cae el que estaba entrando, se lleva lo que ya le habían pasado', () => {
+    const { estado, textos } = hacer({}, entrar('zamora'), SEGUIR, caer('zamora'));
+    expect(perdidas(estado)).toBe(3);
+    expect(textos.at(-2)).toMatch(/^Zamora se cae con 3 fotos dentro\./u);
+    expect(estado).toMatchObject({ mudanza: null });
+    expect(hacer({}, entrar('zamora'), caer('zamora')).textos.slice(1)).toEqual([
+      'Zamora se cae con el disco vacío.',
+      'No hay nada que rehacer, porque de cada foto solo había una copia.',
+    ]);
   });
 });
 
@@ -238,12 +431,17 @@ describe('lo que no procede no cambia nada y dice por qué', () => {
     [
       'hay-mudanza',
       [entrar('zamora'), retirar('soria')],
-      'Antes hay que acabar la mudanza de Zamora: aquí los cambios van de uno en uno.',
+      'Antes hay que acabar la mudanza de Zamora. Mientras dura nadie puede entrar ni retirarse, aunque sí caerse.',
     ],
     [
       'hay-mudanza',
-      [entrar('zamora'), caer('soria')],
-      'Antes hay que acabar la mudanza de Zamora: aquí los cambios van de uno en uno.',
+      [caer('soria'), entrar('zamora')],
+      'Antes hay que acabar la mudanza de Soria. Mientras dura nadie puede entrar ni retirarse, aunque sí caerse.',
+    ],
+    [
+      'no-esta-dentro',
+      [retirar('soria'), caer('zamora')],
+      'Zamora no está en el grupo, así que no puede irse ni caerse.',
     ],
     [
       'no-hay-mudanza',
@@ -355,7 +553,7 @@ describe('cómo se cuenta', () => {
   it('una caída con copias y sin ellas', () => {
     expect(hacer({}, caer('soria')).textos).toEqual([
       'Soria se cae con 62 fotos dentro. No había copia en ningún otro sitio: se han perdido.',
-      'Ya están rehechas todas las copias que se podían rehacer.',
+      'No hay nada que rehacer, porque de cada foto solo había una copia.',
     ]);
     const conCopias = hacer({ copias: 2 }, caer('soria'), SEGUIR);
     expect(conCopias.textos[0]).toMatch(
@@ -442,6 +640,10 @@ describe('las piezas', () => {
     expect(examinar(hacer({}).estado, 'perdidas')).toBeNull();
   });
 
+  it('un servidor cuenta copias cuando hay más de una de cada foto', () => {
+    expect(examinar(hacer({ copias: 2 }).estado, 'servidor-soria')?.valor).toMatch(/^\d+ copias$/u);
+  });
+
   it('un servidor dice lo que guarda, lo que le tocaría y cuánto círculo es suyo', () => {
     const { estado } = hacer({}, entrar('zamora'));
     expect(examinar(estado, 'servidor-soria')).toMatchObject({
@@ -483,7 +685,13 @@ describe('las piezas', () => {
     expect(examinar(estado, 'division')?.valor).toBe('entre 4');
     expect(examinar(estado, 'circulo')).toBeNull();
     expect(examinar(estado, 'foto-1')?.relaciones[0]).toMatchObject({ tipo: 'necesita', hacia: 'division' });
-    expect(examinar(estado, 'foto-1')?.explicacion).toMatch(/Entre 4 servidores, el resto es [0-3],/u);
+    expect(examinar(estado, 'foto-1')?.explicacion).toMatch(
+      /queda un resto de ([0-3])\. Los servidores se cuentan desde cero, Cádiz, Lugo, Soria y Teruel, y el \1 es (Cádiz|Lugo|Soria|Teruel)\.$/u,
+    );
+    const dos = hacer({ reparto: 'resto', copias: 2 }).estado;
+    expect(examinar(dos, 'foto-1-bis')?.explicacion).toMatch(
+      / Esta copia va en (Cádiz|Lugo|Soria|Teruel), que viene después en la lista\.$/u,
+    );
   });
 
   it('la mudanza dice cuánto falta', () => {
@@ -526,6 +734,35 @@ describe('las cuentas de reparto', () => {
     const teruel = examinar(estado, 'servidor-teruel');
     expect(teruel?.cifras?.[0]?.valor).toBe('80,0');
     expect(elMasCargado(estado)?.veces).toBeGreaterThan(1);
+  });
+
+  it('con varias copias no van en proporción a los puntos, porque nadie guarda dos veces la misma', () => {
+    const leTocarian = (copias: number, pesos: readonly number[], saltarRepetidos = true): number => {
+      const [primero = 1, ...otros] = pesos;
+      const ids = ['lugo', 'soria', 'teruel', 'zamora'] as const;
+      const servidores = otros.map((puntos, orden) => ({ id: ids[orden] ?? 'lugo', puntos }));
+      const configuracion = { ...base, copias, saltarRepetidos };
+      return cargaJusta(
+        iniciar({ ...configuracion, servidores: [{ id: 'cadiz', puntos: primero }, ...servidores] }),
+        'cadiz',
+      );
+    };
+    // A mano: 2/5 + 3 · 1/5 · 1/2 = 7/10 de las 200.
+    expect(leTocarian(2, [160, 80, 80, 80])).toBeCloseTo(140, 9);
+    expect(leTocarian(3, [160, 80, 80])).toBeCloseTo(200, 9);
+    expect(leTocarian(2, [160, 80])).toBeCloseTo(200, 9);
+    expect(leTocarian(1, [160, 80, 80, 80])).toBeCloseTo(80, 9);
+    expect(leTocarian(3, [8, 8, 8, 8, 8])).toBeCloseTo(120, 9);
+    expect(leTocarian(2, [160, 80, 80, 80], false)).toBeCloseTo(160, 9);
+    expect(leTocarian(3, [1, 1], false)).toBeCloseTo(200, 9);
+    const resto = iniciar({ ...base, reparto: 'resto', copias: 3, servidores: iguales(1, 'cadiz', 'lugo') });
+    expect(cargaJusta(resto, 'cadiz')).toBe(200);
+    expect(cargaJusta(resto, 'zamora')).toBe(0);
+  });
+
+  it('las fotos perdidas ya no le tocan a nadie', () => {
+    const { estado } = hacer({}, caer('soria'));
+    expect(cargaJusta(estado, 'lugo')).toBeCloseTo(138 / 3, 9);
   });
 
   it('sin fotos no hay nadie cargado de más', () => {

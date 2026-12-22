@@ -98,7 +98,7 @@ export type PorQueEspera =
   | 'cerrado'
   /** Corre algo tan urgente como ella, o más. */
   | 'menos-urgente'
-  /** Han pedido paso a la vez y la otra va delante. */
+  /** El procesador se acaba de poner con otra que va delante. */
   | 'otra-antes'
   /** Es su propio manejador el que está sin terminar. */
   | 'ya-corre'
@@ -355,9 +355,9 @@ const enCadena = (inicial: Paso, pasos: readonly ((estado: Estado) => Paso)[]): 
     return { estado: paso.estado, sucesos: [...sucesos, ...paso.sucesos] };
   }, inicial);
 
-function porQueEspera(estado: Estado, fuente: number, acabaDeEmpezar: boolean): PorQueEspera {
+function porQueEspera(estado: Estado, fuente: number, acabaDeElegir: boolean): PorQueEspera {
   if (estado.activas.some((activa) => activa.fuente === fuente)) return 'ya-corre';
-  if (acabaDeEmpezar) return 'otra-antes';
+  if (acabaDeElegir) return 'otra-antes';
   if (estado.fase.tipo !== 'corre') return 'ocupado';
   return estado.activas.length === 0 ? 'cerrado' : 'menos-urgente';
 }
@@ -379,7 +379,7 @@ function resolver(antes: Estado, llegadas: Paso): Paso {
       porque: porQueEspera(
         estado,
         este.fuente,
-        sucesos.some(({ tipo }) => tipo === 'apila'),
+        sucesos.some(({ tipo }) => tipo === 'apila' || tipo === 'encadena'),
       ),
     }));
   const estanCerradas = cerradas(estado);

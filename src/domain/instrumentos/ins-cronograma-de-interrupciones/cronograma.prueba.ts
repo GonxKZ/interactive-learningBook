@@ -145,6 +145,27 @@ describe('dos interrupciones', () => {
       porque: 'otra-antes',
     });
   });
+
+  it.each([
+    ['al acabar un manejador, si las dos llegan entonces', 8, 'encadena'],
+    ['al acabar de desapilar, si la otra esperaba desde antes', 12, 'apila'],
+  ] as const)('%s, la menos urgente espera a la que va delante', (_, tercera, pasaA) => {
+    const { sucesos } = correr(
+      conFuentes([
+        fuente('A', { primera: 1 }),
+        fuente('B', { prioridad: 2, primera: tercera === 8 ? 8 : 9 }),
+        fuente('C', { prioridad: 3, primera: tercera }),
+      ]),
+    );
+    const suya = sucesos.findIndex((suceso) => suceso.tipo === 'pide' && suceso.quien.nombre === 'C');
+    const delInstante = sucesos.slice(suya + 1, suya + 4);
+    expect(tipos(delInstante)).toContain(pasaA);
+    expect(delInstante).toContainEqual({
+      tipo: 'espera',
+      quien: { fuente: 2, nombre: 'C' },
+      porque: 'otra-antes',
+    });
+  });
 });
 
 describe('con las interrupciones cerradas', () => {

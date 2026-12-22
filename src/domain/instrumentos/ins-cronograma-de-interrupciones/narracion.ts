@@ -12,7 +12,7 @@ const conArticulo = (de: Quien | null): string =>
 const POR_QUE_ESPERA = {
   cerrado: 'Las interrupciones están cerradas, así que se queda apuntada.',
   'menos-urgente': 'No es más urgente que el manejador que corre, así que se queda apuntada.',
-  'otra-antes': 'Han pedido paso a la vez y la otra va delante, así que esta se queda apuntada.',
+  'otra-antes': 'Hay otra que va delante, así que esta se queda apuntada.',
   'ya-corre':
     'Su manejador está sin terminar con la petición anterior. Esta se queda apuntada y entrará cuando acabe.',
   ocupado: 'El procesador está a medio cambiar, así que se queda apuntada.',

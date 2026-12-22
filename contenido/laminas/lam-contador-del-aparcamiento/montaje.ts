@@ -30,9 +30,13 @@ export interface Estado {
   readonly sale: boolean;
   /** La mitad de una guarda que el lector ha quitado, si ha quitado alguna. */
   readonly quitada: Mitad | null;
+  /** Si acaba de abrir. Es cuando se sigue la flecha del inicio. */
+  readonly abriendo?: true;
+  /** La guarda que todavía no se ha mirado en este instante. Sus solapas siguen bajadas. */
+  readonly porMirar?: (typeof MITADES)[number]['guarda'];
 }
 
-export const INICIAL: Estado = { coches: 0, entra: false, sale: false, quitada: null };
+export const REPOSO: Estado = { coches: 0, entra: false, sale: false, quitada: null };
 
 const seCumple = (estado: Estado, { id, camara, pide }: (typeof MITADES)[number]): boolean =>
   id === estado.quitada || estado[camara] === pide;
@@ -296,7 +300,7 @@ function barrera({ id, en, titulo, textos, flechas, aparte }: Sitio, estado: Est
     },
     ...mitades.flatMap((mitad, lado): readonly Solido[] => {
       if (mitad.id === estado.quitada) return [];
-      const cierta = seCumple(estado, mitad);
+      const cierta = id !== estado.porMirar && seCumple(estado, mitad);
       const solapa: Solido = {
         id: mitad.id,
         pieza: mitad.id,
@@ -342,9 +346,9 @@ export function montaje(estado: Estado): Montaje {
   const seguidas = seSigue(estado);
   return {
     metros: 0.01,
-    pose: { mira: [-1.4, 5, 0], distancia: 69, grados: -14, altura: 24 },
+    pose: { mira: [-0.9, 5.5, 0], distancia: 75, grados: -14, altura: 24 },
     solidos: [
-      ...flecha(INICIO, false, [-2.4, 0, 0]),
+      ...flecha(INICIO, estado.abriendo === true, [-2.4, 0, 0]),
       ...estados.flatMap((n) => peldano(n, n === estado.coches)),
       ...BARRERAS.flatMap((una) => [
         ...una.flechas.flatMap((suya) => flecha(suya, seguidas.includes(suya.id), una.aparte)),
@@ -352,4 +356,25 @@ export function montaje(estado: Estado): Montaje {
       ]),
     ],
   };
+}
+
+/** Lo que recuerda el letrero y lo que ven las cámaras en cada instante de la mañana. */
+const MANANA: readonly Estado[] = [
+  { ...REPOSO, abriendo: true },
+  { ...REPOSO, entra: true },
+  { ...REPOSO, coches: 1, entra: true },
+  // El mismo instante en dos pasos: primero se mira la guarda de la entrada y después la de la salida.
+  { ...REPOSO, coches: 2, entra: true, sale: true, porMirar: 'guarda-de-salida' },
+  { ...REPOSO, coches: 2, entra: true, sale: true },
+  { ...REPOSO, coches: 2, sale: true },
+  { ...REPOSO, coches: 1 },
+  { ...REPOSO, coches: 1, entra: true },
+];
+
+/** En qué estado está el dibujo en cada paso del recorrido. */
+export function estadoDelPaso(recorrido: string, paso: number): Estado {
+  const estado = recorrido === 'la-manana-del-letrero' ? MANANA[paso] : undefined;
+  if (estado === undefined)
+    throw new RangeError(`El montaje no conoce el paso ${String(paso + 1)} de «${recorrido}»`);
+  return estado;
 }

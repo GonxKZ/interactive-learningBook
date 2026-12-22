@@ -2,7 +2,8 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import lamina from '#contenido/laminas/lam-contador-del-aparcamiento/lamina.ts';
 import {
-  INICIAL,
+  estadoDelPaso,
+  REPOSO,
   montaje,
   PLAZAS,
   seSigue,
@@ -24,9 +25,27 @@ const estado: fc.Arbitrary<Estado> = fc.record({
 });
 
 /** El fallo con el que empieza el capítulo: a la guarda de entrada le falta mirar la salida. */
-const conElFallo = { ...INICIAL, entra: true, sale: true, quitada: 'guarda-de-entrada/y-no-sale' } as const;
+const conElFallo = { ...REPOSO, entra: true, sale: true, quitada: 'guarda-de-entrada/y-no-sale' } as const;
 
 describe('qué flecha se sigue', () => {
+  it('en la mañana del letrero se sigue la flecha que se cuenta, y ninguna otra', () => {
+    const pasos = lamina.recorridos.find(({ id }) => id === 'la-manana-del-letrero')?.pasos ?? [];
+    expect(pasos).toHaveLength(8);
+    for (const [i, { pieza }] of pasos.entries()) {
+      const seguidas = seSigue(estadoDelPaso('la-manana-del-letrero', i));
+      expect(seguidas).toEqual(/^(?:sube|baja)-/u.test(pieza) ? [pieza] : []);
+    }
+  });
+
+  it('en cada paso cambia algo de lo que se dibuja, y un paso que no existe es un error', () => {
+    const dibujos = Array.from({ length: 8 }, (_, i) =>
+      JSON.stringify(montaje(estadoDelPaso('la-manana-del-letrero', i))),
+    );
+    for (const [i, dibujo] of dibujos.entries()) expect(dibujo).not.toBe(dibujos[i - 1]);
+    expect(() => estadoDelPaso('la-manana-del-letrero', 8)).toThrow('no conoce el paso 9');
+    expect(() => estadoDelPaso('otro', 0)).toThrow('«otro»');
+  });
+
   it('con las guardas enteras, el número cambia lo mismo que los coches', () => {
     fc.assert(
       fc.property(estado, (uno) => {
@@ -63,7 +82,7 @@ describe('qué flecha se sigue', () => {
   });
 
   it('sin «entra un coche», el letrero sube con la puerta vacía', () => {
-    expect(seSigue({ ...INICIAL, quitada: 'guarda-de-entrada/entra' })).toEqual(['sube-0']);
+    expect(seSigue({ ...REPOSO, quitada: 'guarda-de-entrada/entra' })).toEqual(['sube-0']);
   });
 });
 
@@ -85,7 +104,7 @@ describe('el dibujo', () => {
   });
 
   it('en cada peldaño hay tantos coches como dice su letrero', () => {
-    const { solidos } = montaje(INICIAL);
+    const { solidos } = montaje(REPOSO);
     for (const n of [0, 1, 2, 3]) {
       expect(solidos.filter(({ id }) => id.startsWith(`coche-${n}-`))).toHaveLength(n);
       const letrero = solidos.find(({ id }) => id === `letrero-${n}`);
@@ -94,7 +113,7 @@ describe('el dibujo', () => {
   });
 
   it('cabe entero, y las letras en su papel', () => {
-    cabeEnSuDibujo(montaje(INICIAL));
-    losTextosCaben(montaje(INICIAL));
+    cabeEnSuDibujo(montaje(REPOSO));
+    losTextosCaben(montaje(REPOSO));
   });
 });

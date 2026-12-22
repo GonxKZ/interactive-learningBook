@@ -1,0 +1,45 @@
+{
+  "id": "formas-de-llegar-a-un-objeto/identidad",
+  "titulo": "La misma partícula y una igual, en Python",
+  "archivos": [
+    "identidad.py",
+    "numero.py",
+    "nada.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "python3 identidad.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "p == r: False"
+        }
+      }
+    },
+    {
+      "id": "numero",
+      "titulo": "El número de cada objeto",
+      "orden": "python3 numero.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "salen menos de 20 números: True"
+        }
+      }
+    },
+    {
+      "id": "nada",
+      "titulo": "Un NaN consigo mismo",
+      "orden": "python3 nada.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nada is nada: True\nnada == nada: False"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

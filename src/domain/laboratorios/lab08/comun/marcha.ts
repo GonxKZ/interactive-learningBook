@@ -6,6 +6,7 @@
  * memoria después. Lo demás es igual en todas y está aquí: qué toca ahora, la caché por la que pasan
  * los accesos, las cuentas y lo que se cuenta al lector.
  */
+import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { crearCache, recorrer } from '#dominio/laboratorios/lab02/comun/cache.ts';
 import type {
   ConfiguracionDeCache,
@@ -89,7 +90,8 @@ export type Accion<Operacion> =
 
 export type Suceso<Operacion, Paso, Resultado> =
   | { readonly tipo: 'empieza'; readonly operacion: Operacion }
-  | { readonly tipo: 'paso'; readonly paso: Paso }
+  /** `sinCambio` son las piezas del paso que al acabar la acción están igual que al empezarla. */
+  | { readonly tipo: 'paso'; readonly paso: Paso; readonly sinCambio?: readonly IdPieza[] }
   /** Direcciones de las líneas que el paso ha tenido que traer de la memoria. */
   | { readonly tipo: 'trae'; readonly lineas: readonly number[] }
   | {

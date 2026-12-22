@@ -230,6 +230,8 @@ probarAccionesDelLector(mesaDelTurno, fc.record({ hilo: fc.integer({ min: -1, ma
 
 Incluye acciones que no proceden (un hilo que no existe, un valor fuera de rango): `reducir` tiene que aceptarlas.
 
+Se prueban cien historias, o las que diga la mesa en `historias`. Si las pides con `CASOS=1000 pnpm pruebas <archivo>`, son mil en todas, y es lo que hace la CI con las propiedades que cambian en un PR.
+
 ### Cómo se lee un fallo
 
 ```text

@@ -1,6 +1,7 @@
 import { registrarVista } from '../../vista.ts';
 import type { PropsDeVista } from '../../vista.ts';
 import { mesaDeAjustes } from './mesa.ts';
+import type { Configuracion } from './mesa.ts';
 
 function Vista({ estado, pieza }: PropsDeVista<typeof mesaDeAjustes>) {
   return (
@@ -33,7 +34,10 @@ export default registrarVista(mesaDeAjustes, {
         { valor: 'doble', rotulo: 'El doble cada vez' },
       ],
       leer: ({ ritmo }) => ritmo,
-      poner: (configuracion, ritmo) => ({ ...configuracion, ritmo: ritmo === 'doble' ? 'doble' : 'simple' }),
+      poner: (configuracion, ritmo): Configuracion => ({
+        ...configuracion,
+        ritmo: ritmo === 'doble' ? 'doble' : 'simple',
+      }),
     },
     {
       clase: 'activar',

@@ -8,6 +8,7 @@ import type { Banco } from '../../../pruebas/editorial/banco.ts';
 import { libroDePrueba } from '../../../pruebas/editorial/libro.ts';
 import { evidenciaDePrueba } from '../../../pruebas/visores/evidencia.ts';
 import type { IdEjemplo } from '#dominio/compartido/identificadores.ts';
+import { mito } from '#dominio/conexiones/_pruebas/datos.ts';
 
 let banco: Banco;
 beforeAll(async () => {
@@ -18,6 +19,12 @@ afterAll(async () => {
 });
 
 const evidencia = evidenciaDePrueba();
+
+const NULO = mito({ id: 6, contraejemplo: { ejemplo: 'muestras/violacion', paso: 'ejecutar' } });
+const libro = {
+  ...libroDePrueba,
+  contenido: { ...libroDePrueba.contenido, mitos: new Map([[NULO.id, NULO]]) },
+};
 
 interface Listado {
   readonly ejemplo: IdEjemplo;
@@ -35,7 +42,7 @@ async function dibujar(listado: Listado, despues = '', antes = ''): Promise<stri
   const escrito = `<Codigo ejemplo="${ejemplo}" archivo="${archivo}"${resalta === undefined ? '' : ` resalta="${resalta}"`} />`;
   const locals = {};
   await banco.abrirAlcance(locals, '/libro/prueba/', {
-    libro: libroDePrueba,
+    libro,
     fuente: { archivo: 'contenido/v2/prueba.mdx', texto: [antes, escrito, despues].join('\n\n') },
   });
   const html = await banco.dibujar('/src/ui/evidencia/Codigo.astro', {
@@ -75,6 +82,11 @@ describe('el pie de un listado', () => {
     expect(pie).toContain('Compilar:');
     const otra = predice('muestras/lista', 'ejecutar');
     expect(pieDe(await dibujar(nulo, otra, predice(nulo.ejemplo, 'ejecutar')))).toBe(pie);
+  });
+
+  it('un mito que lo usa de contraejemplo también pregunta por él', async () => {
+    expect(pieDe(await dibujar(nulo, '<Mito n={6} />'))).toMatch(/^Orden: gcc -std=c23 -Wall -O0 nulo\.c/u);
+    expect(pieDe(await dibujar(nulo, '<Mito n={7} />'))).toContain('Compilar:');
   });
 
   it('con sinDesenlace calla aunque no se vea ninguna pregunta', async () => {

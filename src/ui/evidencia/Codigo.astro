@@ -52,7 +52,7 @@ if (fuente !== null) {
   base = identificador(pagina, `codigo-${nombre}-${peticion.archivo}-${peticion.region ?? ''}`);
   const alcance = alcanceDe(pagina);
   const preguntas = preguntasPendientes(alcance?.fuente?.texto ?? '', peticion, (mito) =>
-    esIdMito(mito) ? (alcance?.libro.mitos.get(mito)?.contraejemplo ?? null) : null,
+    esIdMito(mito) ? (alcance?.libro.contenido.mitos.get(mito)?.contraejemplo ?? null) : null,
   );
   const callando = sinDesenlace || preguntas.length > 0 ? preguntas : undefined;
   const preparado = prepararCodigo(fuente, { ...peticion, callando });

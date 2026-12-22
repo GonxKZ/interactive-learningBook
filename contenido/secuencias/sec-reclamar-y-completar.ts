@@ -1,0 +1,131 @@
+import type { Secuencia } from '#dominio/explicaciones/secuencia.ts';
+
+const secuencia: Secuencia = {
+  id: 'sec-reclamar-y-completar',
+  titulo: 'Una letra atendida por el PLIC',
+  unidadDeTiempo: null,
+  participantes: [
+    {
+      id: 'puerto',
+      nombre: 'Puerto serie',
+      queEs: 'La fuente. Mantiene su cable encendido mientras tenga una letra sin leer.',
+      termino: 'periferico',
+    },
+    {
+      id: 'pasarela',
+      nombre: 'Pasarela',
+      queEs: 'La puerta de esa fuente. Convierte el cable en peticiones y las deja pasar de una en una.',
+    },
+    {
+      id: 'plic',
+      nombre: 'PLIC',
+      queEs: 'Apunta las pendientes y elige la de más prioridad.',
+      termino: 'controlador-de-interrupciones',
+    },
+    {
+      id: 'manejador',
+      nombre: 'Manejador',
+      queEs: '`al_llegar_una_externa`, que corre en el núcleo.',
+      termino: 'manejador-de-interrupcion',
+    },
+  ],
+  intercambios: [
+    {
+      id: 'sube-el-cable',
+      de: 'puerto',
+      a: 'pasarela',
+      sale: 1,
+      llega: 1,
+      texto: 'ha llegado una letra',
+      explicacion: 'El puerto enciende su cable y lo deja encendido hasta que alguien lea la letra.',
+    },
+    {
+      id: 'peticion',
+      de: 'pasarela',
+      a: 'plic',
+      sale: 2,
+      llega: 2,
+      texto: 'petición',
+      explicacion:
+        'Pasa una y la pasarela se cierra. Aunque el cable siga encendido, no pedirá otra hasta que le digan que esta está completa.',
+    },
+    {
+      id: 'aviso',
+      de: 'plic',
+      a: 'manejador',
+      sale: 3,
+      llega: 3.5,
+      texto: 'hay una externa',
+      explicacion: 'Un solo cable, el mismo para todas las fuentes. No dice cuál ha sido.',
+    },
+    {
+      id: 'reclama',
+      de: 'manejador',
+      a: 'plic',
+      sale: 4.5,
+      llega: 4.5,
+      texto: 'lee RECLAMAR',
+      explicacion: 'Pregunta quién ha sido. La lectura quita además la petición de las pendientes.',
+    },
+    {
+      id: 'numero',
+      de: 'plic',
+      a: 'manejador',
+      sale: 5,
+      llega: 5,
+      texto: 'su número',
+      explicacion: 'El de la fuente pendiente de más prioridad, o un 0 si no queda ninguna.',
+    },
+    {
+      id: 'lee-la-letra',
+      de: 'manejador',
+      a: 'puerto',
+      sale: 6,
+      llega: 6,
+      texto: 'recoge la letra',
+      explicacion: 'Al leerla, el puerto apaga su cable.',
+    },
+    {
+      id: 'completa',
+      de: 'manejador',
+      a: 'plic',
+      sale: 7.5,
+      llega: 7.5,
+      texto: 'escribe el número',
+      explicacion: 'Dice que ha terminado con esa fuente.',
+    },
+    {
+      id: 'reabre',
+      de: 'plic',
+      a: 'pasarela',
+      sale: 8,
+      llega: 8,
+      texto: 'completada',
+      explicacion:
+        'La pasarela vuelve a mirar el cable. Si está encendido, porque ha llegado otra letra, pide otra vez.',
+    },
+  ],
+  actividades: [
+    {
+      id: 'pasarela-cerrada',
+      de: 'pasarela',
+      desde: 2,
+      hasta: 8,
+      texto: 'cerrada',
+      explicacion: 'De aquí no sale otra petición. Sin la escritura final se queda así para siempre.',
+      espera: true,
+    },
+    {
+      id: 'atiende',
+      de: 'manejador',
+      desde: 3.5,
+      hasta: 7.5,
+      texto: 'atiende',
+      explicacion: 'Pregunta, llama a la función de esa fuente y completa.',
+      espera: false,
+    },
+  ],
+  citas: [{ recurso: 'riscv-2023-plic-spec', lugar: '§1.2, §1.5, §8 y §9' }],
+};
+
+export default secuencia;

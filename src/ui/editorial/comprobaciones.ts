@@ -290,11 +290,22 @@ export interface Prediccion {
   readonly sobra: string;
   /** Qué opción acierta; `null` si depende de una salida que no se tiene. */
   readonly aciertos: readonly boolean[] | null;
+  /** Lo que escribió el programa, para enseñarlo junto a lo que esperaban las opciones. */
+  readonly salida: string | null;
+}
+
+/** Lo más largo que se enseña de una salida dentro de un error. */
+const LARGO_DE_MUESTRA = 300;
+
+/** Una salida en una sola línea, con «⏎» donde cambia de línea. */
+function muestra(salida: string): string {
+  const enLinea = salida.trimEnd().replaceAll('\n', ' ⏎ ');
+  return enLinea.length <= LARGO_DE_MUESTRA ? enLinea : `${enLinea.slice(0, LARGO_DE_MUESTRA)}…`;
 }
 
 /** `<Predice>`: un id único en la página, al menos dos opciones, una respuesta y alguna opción que acierta. */
 export function comprobarPrediccion(alcance: Alcance, prediccion: Prediccion): void {
-  const { id, ejemplo, paso, piezas, sobra, aciertos } = prediccion;
+  const { id, ejemplo, paso, piezas, sobra, aciertos, salida } = prediccion;
   const anotar = (problema: string, que: string) => {
     anotador(alcance, 'Predice')('id', id, problema, que);
   };
@@ -349,9 +360,12 @@ export function comprobarPrediccion(alcance: Alcance, prediccion: Prediccion): v
     );
   } else if (aciertos !== null && !aciertos.includes(true)) {
     if (conSalida && ejemplo !== undefined && paso !== undefined) {
+      const esperadas = opciones.flatMap((opcion) =>
+        opcion.salida === undefined ? [] : [`«${muestra(opcion.salida)}»`],
+      );
       anotar(
-        `ninguna salida de las opciones aparece en lo que escribió el paso «${paso}» de «${ejemplo}»`,
-        'Se esperaba la salida de la opción que acierta, copiada de lo que escribe el programa.',
+        `ninguna opción acierta. Esperan ${esperadas.join(', ')}, y el paso «${paso}» de «${ejemplo}» ${salida === null || salida === '' ? 'no escribió nada' : `escribió «${muestra(salida)}»`}`,
+        'Se esperaba en una opción una salida copiada de lo que escribe el programa.',
       );
     } else {
       anotar('ninguna opción lleva correcta', 'Se esperaba correcta en la opción que acierta.');
@@ -360,8 +374,9 @@ export function comprobarPrediccion(alcance: Alcance, prediccion: Prediccion): v
 }
 
 /**
- * Lo que escribió un paso de un ejemplo, según los resultados guardados. Sin resultados en la página,
- * `null`: no se sabe, y no es un error. Un ejemplo o un paso que no existen, sí.
+ * Lo que escribió un paso de un ejemplo, según los resultados guardados: la salida normal y detrás la de
+ * errores, que es por donde hablan los detectores de memoria. Son las dos que enseña `<Salida>`. Sin
+ * resultados en la página, `null`: no se sabe, y no es un error. Un ejemplo o un paso que no existen, sí.
  */
 export async function salidaDelPaso(
   alcance: Alcance,
@@ -394,7 +409,10 @@ export async function salidaDelPaso(
     );
     return null;
   }
-  return resultado.salida;
+  const { salida, errores } = resultado;
+  // Si la primera no acaba en salto, su última línea y la que sigue se leerían como una sola.
+  const juntas = salida === '' || errores === '' || salida.endsWith('\n');
+  return juntas ? salida + errores : `${salida}\n${errores}`;
 }
 
 /** `<Comparativa>`: rodea una tabla, solo una y nada más. */

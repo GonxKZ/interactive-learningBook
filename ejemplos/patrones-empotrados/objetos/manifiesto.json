@@ -1,0 +1,47 @@
+{
+  "id": "patrones-empotrados/objetos",
+  "titulo": "Objetos que solo se hablan por eventos",
+  "archivos": [
+    "marco.h",
+    "marco.c",
+    "boton.c",
+    "larga.c",
+    "particulas.c"
+  ],
+  "pasos": [
+    {
+      "id": "boton",
+      "titulo": "Un botón que rebota",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 boton.c marco.c -o boton && ./boton",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el cable ha cambiado 12 veces"
+        }
+      }
+    },
+    {
+      "id": "larga",
+      "titulo": "Pulsaciones cortas y largas",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 larga.c marco.c -o larga && ./larga",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pulsación larga"
+        }
+      }
+    },
+    {
+      "id": "particulas",
+      "titulo": "Las partículas en tres objetos",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 particulas.c marco.c -o particulas && ./particulas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "al final"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

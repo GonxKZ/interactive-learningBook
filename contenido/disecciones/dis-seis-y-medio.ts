@@ -79,7 +79,7 @@ const diseccion: Diseccion = {
       categoria: 'norma',
       queEs: 'Las 23 cifras binarias que van detrás de la coma del significando.',
       porQue:
-        'Dicen en qué punto de la ventana está el número. Con 23 bits, cada ventana se divide en 8 388 608 pasos iguales.',
+        'Dicen en qué punto de la ventana está el número. Con 23 bits, cada ventana se divide en 8 388 608 pasos iguales.',
       sinElla: 'Solo se podrían guardar potencias de dos.',
       detalle: [
         'Cada cifra vale la mitad que la anterior, empezando por un medio. Aquí hay un medio y un octavo, que suman 0,625.',

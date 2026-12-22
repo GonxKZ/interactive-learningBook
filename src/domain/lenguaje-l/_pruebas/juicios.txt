@@ -1,0 +1,381 @@
+entra en estructura Punto { x: Num, y: Num }
+  sí [registro] estructura Punto { x: Num, y: Num }
+      sí: `x` es `Num`
+      sí: `y` es `Num`
+      sí: ningún campo se repite
+      sí: no había otro tipo `Punto`
+entra en estructura Par { a: Punto, f: fn(Ent) -> Ent }
+  sí [registro] estructura Par { a: Punto, f: fn(Ent) -> Ent }
+      sí: `a` es `Punto`
+      sí: `f` es `fn(Ent) -> Ent`
+      sí: ningún campo se repite
+      sí: no había otro tipo `Par`
+entra en sea MAX: Ent = 9;
+entra en 9
+  sí [entero] 9: Ent
+  MAX: Ent
+  sí [ligadura] sea MAX: Ent = 9;
+      sí: `9` es `Ent`
+entra en fn aplica(f: fn(Ent) -> Ent, n: Ent) -> Ent { devuelve f(n);
+  f: fn(Ent) -> Ent
+  n: Ent
+entra en devuelve f(n);
+entra en f(n)
+entra en f
+  sí [nombre] f: fn(Ent) -> Ent
+      sí: `f` se declaró `fn(Ent) -> Ent`
+entra en n
+  sí [nombre] n: Ent
+      sí: `n` se declaró `Ent`
+  sí [llamada] f(n): Ent
+      sí: `f` es `fn(Ent) -> Ent`
+      sí: `n` es `Ent`
+      sí: hay un argumento por parámetro
+  sí [devolucion] devuelve f(n);
+      sí: la función devuelve `Ent`
+      sí: `f(n)` es `Ent`
+  sí [funcion] fn aplica(f: fn(Ent) -> Ent, n: Ent) -> Ent { devuelve f(n);: fn(fn(Ent) -> Ent, Ent) -> Ent
+      sí: todos los caminos devuelven `Ent`
+  aplica: fn(fn(Ent) -> Ent, Ent) -> Ent
+entra en fn nada() { devuelve; }
+entra en devuelve;
+  sí [devolucion] devuelve;
+      sí: la función no devuelve nada
+  sí [funcion] fn nada() { devuelve; }: fn()
+      sí: no promete devolver nada
+  nada: fn()
+entra en fn sigue(n: Ent) -> Bool { si n > 3 y n != MAX { devuelve ci
+  n: Ent
+entra en si n > 3 y n != MAX { devuelve cierto; } sino si no (n == 4)
+entra en n > 3 y n != MAX
+entra en n > 3
+entra en n
+  sí [nombre] n: Ent
+      sí: `n` se declaró `Ent`
+entra en 3
+  sí [entero] 3: Ent
+  sí [orden] n > 3: Bool
+      sí: `n` es `Ent`
+      sí: `3` es `Ent`
+      sí: los dos lados son del mismo tipo
+entra en n != MAX
+entra en n
+  sí [nombre] n: Ent
+      sí: `n` se declaró `Ent`
+entra en MAX
+  sí [nombre] MAX: Ent
+      sí: `MAX` se declaró `Ent`
+  sí [igualdad] n != MAX: Bool
+      sí: `n` es `Ent`
+      sí: `MAX` es `Ent`
+      sí: los dos lados son del mismo tipo
+  sí [logica] n > 3 y n != MAX: Bool
+      sí: `n > 3` es `Bool`
+      sí: `n != MAX` es `Bool`
+entra en devuelve cierto;
+entra en cierto
+  sí [bool] cierto: Bool
+  sí [devolucion] devuelve cierto;
+      sí: la función devuelve `Bool`
+      sí: `cierto` es `Bool`
+entra en si no (n == 4) { devuelve falso; } sino { nada(); }
+entra en no (n == 4)
+entra en (n == 4)
+entra en n
+  sí [nombre] n: Ent
+      sí: `n` se declaró `Ent`
+entra en 4
+  sí [entero] 4: Ent
+  sí [igualdad] (n == 4): Bool
+      sí: `n` es `Ent`
+      sí: `4` es `Ent`
+      sí: los dos lados son del mismo tipo
+  sí [negacion] no (n == 4): Bool
+      sí: `(n == 4)` es `Bool`
+entra en devuelve falso;
+entra en falso
+  sí [bool] falso: Bool
+  sí [devolucion] devuelve falso;
+      sí: la función devuelve `Bool`
+      sí: `falso` es `Bool`
+entra en nada()
+entra en nada
+  sí [nombre] nada: fn()
+      sí: `nada` se declaró `fn()`
+  sí [llamada] nada(): Nada
+      sí: `nada` es `fn()`
+      sí: hay un argumento por parámetro
+  sí [condicion] si no (n == 4) { devuelve falso; } sino { nada(); }
+      sí: `no (n == 4)` es `Bool`
+  sí [condicion] si n > 3 y n != MAX { devuelve cierto; } sino si no (n == 4)
+      sí: `n > 3 y n != MAX` es `Bool`
+entra en devuelve "a" ++ "b" == "ab" o falso;
+entra en "a" ++ "b" == "ab" o falso
+entra en "a" ++ "b" == "ab"
+entra en "a" ++ "b"
+entra en "a"
+  sí [texto] "a": Texto
+entra en "b"
+  sí [texto] "b": Texto
+  sí [union] "a" ++ "b": Texto
+      sí: `"a"` es `Texto`
+      sí: `"b"` es `Texto`
+entra en "ab"
+  sí [texto] "ab": Texto
+  sí [igualdad] "a" ++ "b" == "ab": Bool
+      sí: `"a" ++ "b"` es `Texto`
+      sí: `"ab"` es `Texto`
+      sí: los dos lados son del mismo tipo
+entra en falso
+  sí [bool] falso: Bool
+  sí [logica] "a" ++ "b" == "ab" o falso: Bool
+      sí: `"a" ++ "b" == "ab"` es `Bool`
+      sí: `falso` es `Bool`
+  sí [devolucion] devuelve "a" ++ "b" == "ab" o falso;
+      sí: la función devuelve `Bool`
+      sí: `"a" ++ "b" == "ab" o falso` es `Bool`
+  sí [funcion] fn sigue(n: Ent) -> Bool { si n > 3 y n != MAX { devuelve ci: fn(Ent) -> Bool
+      sí: todos los caminos devuelven `Bool`
+  sigue: fn(Ent) -> Bool
+entra en fn principal() { var p = Punto { y: 1.0, x: -2.0 }; p = p co
+entra en var p = Punto { y: 1.0, x: -2.0 };
+entra en Punto { y: 1.0, x: -2.0 }
+entra en 1.0
+  sí [real] 1.0: Num
+entra en -2.0
+entra en 2.0
+  sí [real] 2.0: Num
+  sí [signo] -2.0: Num
+      sí: `2.0` es `Num`
+  sí [estructura] Punto { y: 1.0, x: -2.0 }: Punto
+      sí: `1.0` es `Num`
+      sí: `-2.0` es `Num`
+      sí: están todos los campos
+  p: Punto
+  sí [variable] var p = Punto { y: 1.0, x: -2.0 };
+      sí: `Punto { y: 1.0, x: -2.0 }` es `Punto`
+      sí: `Punto` no guarda funciones
+entra en p = p con { x: p.x * 2.0 };
+entra en p con { x: p.x * 2.0 }
+entra en p
+  sí [nombre] p: Punto
+      sí: `p` se declaró `Punto`
+entra en p.x * 2.0
+entra en p.x
+entra en p
+  sí [nombre] p: Punto
+      sí: `p` se declaró `Punto`
+  sí [campo] p.x: Num
+      sí: `p` es `Punto`
+      sí: su campo `x` es `Num`
+entra en 2.0
+  sí [real] 2.0: Num
+  sí [aritmetica] p.x * 2.0: Num
+      sí: `p.x` es `Num`
+      sí: `2.0` es `Num`
+      sí: los dos lados son del mismo tipo
+  sí [copia] p con { x: p.x * 2.0 }: Punto
+      sí: `p` es `Punto`
+      sí: `p.x * 2.0` es `Num`
+  sí [asignacion] p = p con { x: p.x * 2.0 };
+      sí: `p` es `Punto`
+      sí: `p con { x: p.x * 2.0 }` es `Punto`
+entra en sea g = fn(n: Ent) -> Ent { devuelve n + 1; };
+entra en fn(n: Ent) -> Ent { devuelve n + 1; }
+  n: Ent
+entra en devuelve n + 1;
+entra en n + 1
+entra en n
+  sí [nombre] n: Ent
+      sí: `n` se declaró `Ent`
+entra en 1
+  sí [entero] 1: Ent
+  sí [aritmetica] n + 1: Ent
+      sí: `n` es `Ent`
+      sí: `1` es `Ent`
+      sí: los dos lados son del mismo tipo
+  sí [devolucion] devuelve n + 1;
+      sí: la función devuelve `Ent`
+      sí: `n + 1` es `Ent`
+  sí [funcion] fn(n: Ent) -> Ent { devuelve n + 1; }: fn(Ent) -> Ent
+      sí: todos los caminos devuelven `Ent`
+  g: fn(Ent) -> Ent
+  sí [ligadura] sea g = fn(n: Ent) -> Ent { devuelve n + 1; };
+      sí: `fn(n: Ent) -> Ent { devuelve n …` es `fn(Ent) -> Ent`
+entra en para i en 0..aplica(g, 3) { escribe(texto(min(i, 2)) ++ text
+entra en 0
+  sí [entero] 0: Ent
+entra en aplica(g, 3)
+entra en aplica
+  sí [nombre] aplica: fn(fn(Ent) -> Ent, Ent) -> Ent
+      sí: `aplica` se declaró `fn(fn(Ent) -> Ent, Ent) -> Ent`
+entra en g
+  sí [nombre] g: fn(Ent) -> Ent
+      sí: `g` se declaró `fn(Ent) -> Ent`
+entra en 3
+  sí [entero] 3: Ent
+  sí [llamada] aplica(g, 3): Ent
+      sí: `aplica` es `fn(fn(Ent) -> Ent, Ent) -> Ent`
+      sí: `g` es `fn(Ent) -> Ent`
+      sí: `3` es `Ent`
+      sí: hay un argumento por parámetro
+  i: Ent
+entra en escribe(texto(min(i, 2)) ++ texto(raiz(p.x)))
+entra en escribe
+  sí [nombre] escribe: fn(Texto)
+      sí: `escribe` se declaró `fn(Texto)`
+entra en texto(min(i, 2)) ++ texto(raiz(p.x))
+entra en texto(min(i, 2))
+entra en min(i, 2)
+entra en i
+  sí [nombre] i: Ent
+      sí: `i` se declaró `Ent`
+entra en 2
+  sí [entero] 2: Ent
+  sí [sobrecarga] min(i, 2): Ent
+      sí: `i` es `Ent`
+      sí: `2` es `Ent`
+      sí: la versión para `Ent` es `min_e`
+  sí [sobrecarga] texto(min(i, 2)): Texto
+      sí: `min(i, 2)` es `Ent`
+      sí: la versión para `Ent` es `texto_e`
+entra en texto(raiz(p.x))
+entra en raiz(p.x)
+entra en raiz
+  sí [nombre] raiz: fn(Num) -> Num
+      sí: `raiz` se declaró `fn(Num) -> Num`
+entra en p.x
+entra en p
+  sí [nombre] p: Punto
+      sí: `p` se declaró `Punto`
+  sí [campo] p.x: Num
+      sí: `p` es `Punto`
+      sí: su campo `x` es `Num`
+  sí [llamada] raiz(p.x): Num
+      sí: `raiz` es `fn(Num) -> Num`
+      sí: `p.x` es `Num`
+      sí: hay un argumento por parámetro
+  sí [sobrecarga] texto(raiz(p.x)): Texto
+      sí: `raiz(p.x)` es `Num`
+      sí: la versión para `Num` es `texto_n`
+  sí [union] texto(min(i, 2)) ++ texto(raiz(p.x)): Texto
+      sí: `texto(min(i, 2))` es `Texto`
+      sí: `texto(raiz(p.x))` es `Texto`
+  sí [llamada] escribe(texto(min(i, 2)) ++ texto(raiz(p.x))): Nada
+      sí: `escribe` es `fn(Texto)`
+      sí: `texto(min(i, 2)) ++ texto(raiz(…` es `Texto`
+      sí: hay un argumento por parámetro
+  sí [bucle] para i en 0..aplica(g, 3) { escribe(texto(min(i, 2)) ++ text
+      sí: `0` es `Ent`
+      sí: `aplica(g, 3)` es `Ent`
+entra en sea justo = 1111111 + 2222222 + 3333333 + 4444;
+entra en 1111111 + 2222222 + 3333333 + 4444
+entra en 1111111 + 2222222 + 3333333
+entra en 1111111 + 2222222
+entra en 1111111
+  sí [entero] 1111111: Ent
+entra en 2222222
+  sí [entero] 2222222: Ent
+  sí [aritmetica] 1111111 + 2222222: Ent
+      sí: `1111111` es `Ent`
+      sí: `2222222` es `Ent`
+      sí: los dos lados son del mismo tipo
+entra en 3333333
+  sí [entero] 3333333: Ent
+  sí [aritmetica] 1111111 + 2222222 + 3333333: Ent
+      sí: `1111111 + 2222222` es `Ent`
+      sí: `3333333` es `Ent`
+      sí: los dos lados son del mismo tipo
+entra en 4444
+  sí [entero] 4444: Ent
+  sí [aritmetica] 1111111 + 2222222 + 3333333 + 4444: Ent
+      sí: `1111111 + 2222222 + 3333333` es `Ent`
+      sí: `4444` es `Ent`
+      sí: los dos lados son del mismo tipo
+  justo: Ent
+  sí [ligadura] sea justo = 1111111 + 2222222 + 3333333 + 4444;
+      sí: `1111111 + 2222222 + 3333333 + 4…` es `Ent`
+entra en sea largo = 1111111 + 2222222 + 3333333 + 44444;
+entra en 1111111 + 2222222 + 3333333 + 44444
+entra en 1111111 + 2222222 + 3333333
+entra en 1111111 + 2222222
+entra en 1111111
+  sí [entero] 1111111: Ent
+entra en 2222222
+  sí [entero] 2222222: Ent
+  sí [aritmetica] 1111111 + 2222222: Ent
+      sí: `1111111` es `Ent`
+      sí: `2222222` es `Ent`
+      sí: los dos lados son del mismo tipo
+entra en 3333333
+  sí [entero] 3333333: Ent
+  sí [aritmetica] 1111111 + 2222222 + 3333333: Ent
+      sí: `1111111 + 2222222` es `Ent`
+      sí: `3333333` es `Ent`
+      sí: los dos lados son del mismo tipo
+entra en 44444
+  sí [entero] 44444: Ent
+  sí [aritmetica] 1111111 + 2222222 + 3333333 + 44444: Ent
+      sí: `1111111 + 2222222 + 3333333` es `Ent`
+      sí: `44444` es `Ent`
+      sí: los dos lados son del mismo tipo
+  largo: Ent
+  sí [ligadura] sea largo = 1111111 + 2222222 + 3333333 + 44444;
+      sí: `1111111 + 2222222 + 3333333 + 4…` es `Ent`
+entra en sea par = Par { a: p, f: g };
+entra en Par { a: p, f: g }
+entra en p
+  sí [nombre] p: Punto
+      sí: `p` se declaró `Punto`
+entra en g
+  sí [nombre] g: fn(Ent) -> Ent
+      sí: `g` se declaró `fn(Ent) -> Ent`
+  sí [estructura] Par { a: p, f: g }: Par
+      sí: `p` es `Punto`
+      sí: `g` es `fn(Ent) -> Ent`
+      sí: están todos los campos
+  par: Par
+  sí [ligadura] sea par = Par { a: p, f: g };
+      sí: `Par { a: p, f: g }` es `Par`
+  sí [funcion] fn principal() { var p = Punto { y: 1.0, x: -2.0 }; p = p co: fn()
+      sí: no promete devolver nada
+  principal: fn()
+entra en regla cae(p: Particula, dt: Num) -> Particula { devuelve p c
+  p: Particula
+  dt: Num
+entra en devuelve p con { vy: p.vy - 9.8 * dt };
+entra en p con { vy: p.vy - 9.8 * dt }
+entra en p
+  sí [nombre] p: Particula
+      sí: `p` se declaró `Particula`
+entra en p.vy - 9.8 * dt
+entra en p.vy
+entra en p
+  sí [nombre] p: Particula
+      sí: `p` se declaró `Particula`
+  sí [campo] p.vy: Num
+      sí: `p` es `Particula`
+      sí: su campo `vy` es `Num`
+entra en 9.8 * dt
+entra en 9.8
+  sí [real] 9.8: Num
+entra en dt
+  sí [nombre] dt: Num
+      sí: `dt` se declaró `Num`
+  sí [aritmetica] 9.8 * dt: Num
+      sí: `9.8` es `Num`
+      sí: `dt` es `Num`
+      sí: los dos lados son del mismo tipo
+  sí [aritmetica] p.vy - 9.8 * dt: Num
+      sí: `p.vy` es `Num`
+      sí: `9.8 * dt` es `Num`
+      sí: los dos lados son del mismo tipo
+  sí [copia] p con { vy: p.vy - 9.8 * dt }: Particula
+      sí: `p` es `Particula`
+      sí: `p.vy - 9.8 * dt` es `Num`
+  sí [devolucion] devuelve p con { vy: p.vy - 9.8 * dt };
+      sí: la función devuelve `Particula`
+      sí: `p con { vy: p.vy - 9.8 * dt }` es `Particula`
+  sí [funcion] regla cae(p: Particula, dt: Num) -> Particula { devuelve p c: fn(Particula, Num) -> Particula
+      sí: todos los caminos devuelven `Particula`
+  cae: fn(Particula, Num) -> Particula

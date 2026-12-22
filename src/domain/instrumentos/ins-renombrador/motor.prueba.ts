@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { motor, porQueEspera, terminado } from './motor.ts';
 import type { Accion, Configuracion, Estado } from './motor.ts';
+import type { Instruccion } from './programas.ts';
 import {
   desdeCero,
   encadenado,
@@ -389,5 +390,45 @@ describe('los invariantes notan un estado estropeado', () => {
     expect(
       seCumplen({ ...acabado, registros: acabado.registros.map(() => ({ valor: 1, listo: true })) })[2],
     ).toBe(false);
+  });
+});
+
+describe('con un solo multiplicador, quitar esperas puede salir caro', () => {
+  const pone = (dato: number): Instruccion => ({
+    texto: `mov rax, ${dato}`,
+    operacion: 'pone',
+    destino: 'rax',
+    lee: [],
+    dato,
+  });
+  const cuadrado = (nombre: string): Instruccion => ({
+    texto: `imul ${nombre}, ${nombre}`,
+    operacion: 'multiplica',
+    destino: nombre,
+    lee: [nombre, nombre],
+    dato: 0,
+  });
+  const programa = [pone(3), pone(7), cuadrado('rax'), cuadrado('rcx'), cuadrado('rcx')];
+  const valores = [
+    ['rax', 1],
+    ['rcx', 2],
+  ] as const;
+
+  /** En qué ciclo empieza cada una, y en cuál acaba todo. */
+  const cuando = (renombra: boolean): readonly [readonly number[], number] => {
+    const estados = historia({ programa, valores, fisicos: 12, renombra, leeAntes: true });
+    const empieza = programa.map(
+      (_, lugar) =>
+        estados.find(({ instrucciones }) => instrucciones[lugar]?.fase === 'en-marcha')?.ciclo ?? 0,
+    );
+    return [empieza, estados.at(-1)?.ciclo ?? 0];
+  };
+
+  test('sin renombrar, la cuarta coge el multiplicador porque la tercera llega tarde', () => {
+    expect(cuando(false)).toEqual([[1, 2, 3, 2, 5], 9]);
+  });
+
+  test('al renombrar, la tercera llega a la vez, pasa por ser más antigua y se tarda uno más', () => {
+    expect(cuando(true)).toEqual([[1, 1, 2, 3, 6], 10]);
   });
 });

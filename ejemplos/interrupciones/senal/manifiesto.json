@@ -1,0 +1,57 @@
+{
+  "id": "interrupciones/senal",
+  "titulo": "Una señal de Linux que hace de interrupción",
+  "archivos": [
+    "sumas.c",
+    "donde.c",
+    "seccion.c",
+    "atomico.c"
+  ],
+  "pasos": [
+    {
+      "id": "perder",
+      "titulo": "Dos que suman en la misma variable",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fcf-protection=none sumas.c -o sumas && ./sumas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sumas perdidas"
+        }
+      }
+    },
+    {
+      "id": "donde",
+      "titulo": "En qué instrucción pilla cada aviso al programa",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fcf-protection=none donde.c -o donde && ./donde && objdump -d --no-show-raw-insn --disassemble=sumar donde | sed -n '/<sumar>:/,/ret/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a punto de ejecutar"
+        }
+      }
+    },
+    {
+      "id": "seccion",
+      "titulo": "Con la señal bloqueada durante la suma",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fcf-protection=none seccion.c -o seccion && ./seccion",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sumas perdidas:       0"
+        }
+      }
+    },
+    {
+      "id": "atomico",
+      "titulo": "Con una suma atómica",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fcf-protection=none atomico.c -o atomico && ./atomico",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sumas perdidas:       0"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

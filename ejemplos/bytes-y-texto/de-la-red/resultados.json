@@ -1,0 +1,50 @@
+{
+  "id": "bytes-y-texto/de-la-red",
+  "huella": "449b2e8776392f9b1da96aded8a062b2ee441c188b0366030483b1d2f7c7fcef",
+  "huellas": {
+    "manifiesto": "4d61cd37fb107e8a9486b7eba37eabe7d800f2e68f296a12f27d8c17bcbedaf6",
+    "archivos": [
+      {
+        "nombre": "leer.c",
+        "huella": "87519fcef413e802541579aec9f21d5f46783cd04c42d001c0083aeafb5ba9df"
+      },
+      {
+        "nombre": "probar.c",
+        "huella": "8bed78f6f181604931969c50f0f9068c790b91b93f8016de2ce3ed1e1ff07e72"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:18:47.521Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -fsanitize=undefined leer.c probar.c -o leer && ./leer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "640\n4294967295\n",
+      "errores": ""
+    },
+    {
+      "id": "x86",
+      "orden": "gcc -std=c23 -O2 -S -fno-asynchronous-unwind-tables -fcf-protection=none -o - leer.c | grep -v \"^[[:space:]]*\\\\.\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "leer_de_la_red:\n\tmovl\t(%rdi), %eax\n\tbswap\t%eax\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "s390x",
+      "orden": "clang -std=c23 -O2 -ffreestanding --target=s390x-linux-gnu -S -o - leer.c | grep -v '^[[:space:]]*[.#]' | sed 's/[[:space:]]*#.*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "leer_de_la_red:\n\tllgf\t%r2, 0(%r2)\n\tbr\t%r14\n",
+      "errores": ""
+    }
+  ]
+}

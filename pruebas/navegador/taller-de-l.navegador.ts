@@ -21,8 +21,10 @@ let cache = '';
 let direccion = '';
 let html = '';
 
+const taller = (pagina: Page): Locator => pagina.locator('estratos-taller').first();
+
 test.describe.configure({ mode: 'serial' });
-test.beforeAll(async () => {
+test.beforeAll(async ({ browser }) => {
   test.setTimeout(180_000);
   const banco = await abrirBanco();
   const dibujo = await banco.dibujar('/src/ui/lenguaje-l/taller/Taller.muestra.astro');
@@ -55,13 +57,18 @@ test.beforeAll(async () => {
   });
   await servidor.listen();
   direccion = `${servidor.resolvedUrls?.local[0] ?? ''}muestra`;
+
+  // La primera vez hay que traducir todos los módulos, y con la máquina ocupada tarda más que una prueba.
+  const pagina = await browser.newPage();
+  await pagina.goto(direccion);
+  await expect(taller(pagina)).toHaveAttribute('data-vivo', '', { timeout: 150_000 });
+  await pagina.close();
 });
 test.afterAll(async () => {
   await servidor?.close();
   await rm(cache, { recursive: true, force: true });
 });
 
-const taller = (pagina: Page): Locator => pagina.locator('estratos-taller').first();
 async function abrir(pagina: Page, ancho = 1280): Promise<string[]> {
   const fallos: string[] = [];
   pagina.on('pageerror', (error) => fallos.push(error.message));
@@ -136,11 +143,61 @@ test('en el árbol se elige otro trozo con el teclado, y una etapa se abre a tod
   await taller(page).locator('.tl-trozo').press('Enter');
   await expect(elegido).toHaveText('p.vy - G * dt');
 
+  // Abierta, cada línea dice al lado lo que hace, y se pasa de hoja si no caben todas.
+  await taller(page).getByRole('button', { name: 'Viento' }).click();
   const titulo = taller(page).getByRole('button', { name: 'x86-64' });
   await titulo.press('Enter');
   await expect(taller(page).locator('.tl-tira')).toHaveCount(1);
+  const lineas = taller(page).locator('.tl-tira .tl-linea');
+  await expect(lineas).toHaveCount(12);
+  await expect(lineas.first()).toContainText('Trae el dato de memoria');
+  await taller(page).getByRole('button', { name: 'Líneas siguientes' }).press('Enter');
+  await expect(taller(page).locator('.tl-tira .tl-folio')).toContainText('13–23 de 23');
   await titulo.press('Enter');
   await expect(taller(page).locator('.tl-tira')).toHaveCount(6);
+});
+
+test('el listado se pasa por renglones enteros', async ({ page }) => {
+  await abrir(page);
+  const ventana = taller(page).locator('.tl-ventana');
+  await taller(page).getByRole('button', { name: 'Renglones siguientes' }).click();
+  await expect(taller(page).locator('.tl-listado .tl-folio')).toContainText('de 30');
+  const cortados = (): Promise<number> =>
+    ventana.evaluate((nodo) => {
+      const { top, bottom } = nodo.getBoundingClientRect();
+      return Array.from(nodo.querySelectorAll('.tl-renglon'), (fila) => fila.getBoundingClientRect()).filter(
+        (fila) =>
+          (fila.top < top - 1 && fila.bottom > top + 1) ||
+          (fila.top < bottom - 1 && fila.bottom > bottom + 1),
+      ).length;
+    });
+  await expect.poll(cortados).toBe(0);
+  // Una rueda de ratón lo deja donde cae, y se cuadra al soltarla.
+  await ventana.hover();
+  await page.mouse.wheel(0, -37);
+  await expect.poll(cortados).toBe(0);
+});
+
+test('la caja es cuadrada también en una pantalla de móvil', async ({ browser }) => {
+  // 150 píxeles al doble son 300, lo que mide de ancho un lienzo que nadie ha tocado.
+  const contexto = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: 320, height: 800 } });
+  const pagina = await contexto.newPage();
+  await pagina.goto(direccion);
+  await expect(taller(pagina)).toHaveAttribute('data-vivo', '');
+  const estaCuadrada = (): Promise<boolean> =>
+    taller(pagina)
+      .locator('canvas')
+      .evaluate(
+        (nodo) =>
+          nodo instanceof HTMLCanvasElement &&
+          nodo.width === nodo.height &&
+          Math.abs(nodo.width - 2 * nodo.clientWidth) <= 1,
+      );
+  for (const ancho of [320, 390, 700]) {
+    await pagina.setViewportSize({ width: ancho, height: 800 });
+    await expect.poll(estaCuadrada, `a ${ancho} px`).toBe(true);
+  }
+  await contexto.close();
 });
 
 test('una regla que falla dice cuántas partículas se han quedado quietas y por qué', async ({ page }) => {

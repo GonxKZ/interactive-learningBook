@@ -1,0 +1,65 @@
+{
+  "id": "reemplazo-de-paginas/ida-y-vuelta",
+  "huella": "8995828f165ac9237bd8ee9195679a536a6261a50949c8bfc320631fbb2d47a9",
+  "huellas": {
+    "manifiesto": "76cb1cb4825e29744e4f0daadeb5818225058773f1f68195b55ed7f73de3cf73",
+    "archivos": [
+      {
+        "nombre": "recorrer.c",
+        "huella": "b5d63bff6f1bc908dc6500c5a5f37356a631ca155500d9992730dd5b17e0e151"
+      },
+      {
+        "nombre": "simular.c",
+        "huella": "7d5528bde650cb255911a44681904ad18ffb1fb5c78583cdc087b73d0ada1f31"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:57:10.841Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "preparar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 recorrer.c -o recorrer && stat -f -c %T . && head -c 144M /dev/urandom > datos && sync datos && dd of=datos oflag=nocache conv=notrunc count=0 status=none && fincore -n datos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ext2/ext3\n   0B 0  144M datos\n",
+      "errores": ""
+    },
+    {
+      "id": "siempre-igual",
+      "orden": "./recorrer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vuelta 1: 36864 fallos mayores\nvuelta 2: 36864 fallos mayores\nvuelta 3: 36864 fallos mayores\nvuelta 4: 36864 fallos mayores\n",
+      "errores": ""
+    },
+    {
+      "id": "olvidar",
+      "orden": "dd of=datos oflag=nocache conv=notrunc count=0 status=none && fincore -n datos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   0B 0  144M datos\n",
+      "errores": ""
+    },
+    {
+      "id": "ida-y-vuelta",
+      "orden": "./recorrer ida-y-vuelta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vuelta 1: 36864 fallos mayores\nvuelta 2:  5824 fallos mayores\nvuelta 3: 30355 fallos mayores\nvuelta 4:  6073 fallos mayores\n",
+      "errores": ""
+    },
+    {
+      "id": "simular",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 simular.c -o simular && ./simular",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "LRU:  36864  5720  5720  5720 fallos\nFIFO: 36864  5720 31144  5720 fallos\n",
+      "errores": ""
+    }
+  ]
+}

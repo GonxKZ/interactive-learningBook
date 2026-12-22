@@ -1,0 +1,14 @@
+{
+  "id": "datos-y-operaciones/cuatrocientas",
+  "titulo": "Cuatrocientas conexiones a medio mensaje",
+  "archivos": ["cuatrocientas.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cuatrocientos hilos esperando la siguiente letra",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 -pthread cuatrocientas.c -o cuatrocientas && ./cuatrocientas",
+      "espera": { "clase": "exito", "salida": { "contiene": "24 bytes por conexión" } }
+    }
+  ],
+  "determinista": false
+}

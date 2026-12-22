@@ -1,0 +1,28 @@
+{
+  "id": "tipo-efectivo-y-aliasing/permitidos",
+  "huella": "897cd67931b71a880c222dcb18096e97d57938198fd8635969caafd252173cf5",
+  "huellas": {
+    "manifiesto": "603a501334ee6cf8dd2d96a8b415ab69c4a7d1d3fd5228d12e74ed90eb623c79",
+    "archivos": [
+      {
+        "nombre": "permitidos.c",
+        "huella": "ac12eebce2f9c8cbea246bd923673a80f9dcbe3d1d767ef3e9bb9fcc1e6c54c7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:59:53.834Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra -O2 permitidos.c -o p && echo \"$c\" && ./p; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc\nunsigned: 2\ndentro de la struct: 2\nclang\nunsigned: 2\ndentro de la struct: 2\n",
+      "errores": ""
+    }
+  ]
+}

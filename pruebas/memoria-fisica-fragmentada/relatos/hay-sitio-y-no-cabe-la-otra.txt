@@ -1,0 +1,221 @@
+mmmmmmmmmmmmmmmm mmmmmmmmmmmmmmmm mmmmmmmmmmmmmmmm ................ ................ ................
+— El proceso escribe en la página 0 de la región A
+  Fallo de página. El sistema entrega el bloque 3 entero, 16 marcos, a la región A. (proceso, memoria, region-0, bloque-3, marco-48, marco-49, marco-50, marco-51, marco-52, marco-53, marco-54, marco-55, marco-56, marco-57, marco-58, marco-59, marco-60, marco-61, marco-62, marco-63, tuya-0-0, tuya-0-1, tuya-0-2, tuya-0-3, tuya-0-4, tuya-0-5, tuya-0-6, tuya-0-7, tuya-0-8, tuya-0-9, tuya-0-10, tuya-0-11, tuya-0-12, tuya-0-13, tuya-0-14, tuya-0-15)
+— El proceso escribe en la página 1 de la región A
+  La página 1 de la región A ya tiene marco, así que no hay fallo. (proceso, region-0, tuya-0-1)
+— El proceso escribe en la página 2 de la región A
+  La página 2 de la región A ya tiene marco, así que no hay fallo. (proceso, region-0, tuya-0-2)
+— El proceso escribe en la página 3 de la región A
+  La página 3 de la región A ya tiene marco, así que no hay fallo. (proceso, region-0, tuya-0-3)
+— El proceso escribe en la página 4 de la región A
+  La página 4 de la región A ya tiene marco, así que no hay fallo. (proceso, region-0, tuya-0-4)
+— El proceso escribe en la página 5 de la región A
+  La página 5 de la región A ya tiene marco, así que no hay fallo. (proceso, region-0, tuya-0-5)
+— El proceso escribe en la página 6 de la región A
+  La página 6 de la región A ya tiene marco, así que no hay fallo. (proceso, region-0, tuya-0-6)
+— El proceso escribe en la página 7 de la región A
+  La página 7 de la región A ya tiene marco, así que no hay fallo. (proceso, region-0, tuya-0-7)
+— El proceso escribe en la página 8 de la región A
+  La página 8 de la región A ya tiene marco, así que no hay fallo. (proceso, region-0, tuya-0-8)
+— El proceso escribe en la página 9 de la región A
+  La página 9 de la región A ya tiene marco, así que no hay fallo. (proceso, region-0, tuya-0-9)
+— El proceso escribe en la página 10 de la región A
+  La página 10 de la región A ya tiene marco, así que no hay fallo. (proceso, region-0, tuya-0-10)
+— El proceso escribe en la página 11 de la región A
+  La página 11 de la región A ya tiene marco, así que no hay fallo. (proceso, region-0, tuya-0-11)
+— El proceso escribe en la página 12 de la región A
+  La página 12 de la región A ya tiene marco, así que no hay fallo. (proceso, region-0, tuya-0-12)
+— El proceso escribe en la página 13 de la región A
+  La página 13 de la región A ya tiene marco, así que no hay fallo. (proceso, region-0, tuya-0-13)
+— El proceso escribe en la página 14 de la región A
+  La página 14 de la región A ya tiene marco, así que no hay fallo. (proceso, region-0, tuya-0-14)
+— El proceso escribe en la página 15 de la región A
+  La página 15 de la región A ya tiene marco, así que no hay fallo. (proceso, region-0, tuya-0-15)
+mmmmmmmmmmmmmmmm mmmmmmmmmmmmmmmm mmmmmmmmmmmmmmmm tttttttttttttttt ................ ................
+
+[proceso] El proceso que miramos · 16 marcos, 16 páginas usadas · Va escribiendo en sus páginas. Los marcos que tiene son su memoria residente, los haya usado o no. · Marcos que tiene: 16; Páginas que ha tocado: 16; Fallos de página: 1
+  [region-0] Región A · una página enorme, 16 de 16 usadas · Una sola entrada en la tabla y una sola traducción en la TLB para todas.
+    → apunta bloque-3: Con una sola entrada.
+    → posee tuya-0-0: Es una de las páginas que ocupan memoria.
+    → posee tuya-0-1: Es una de las páginas que ocupan memoria.
+    → posee tuya-0-2: Es una de las páginas que ocupan memoria.
+    → posee tuya-0-3: Es una de las páginas que ocupan memoria.
+    → posee tuya-0-4: Es una de las páginas que ocupan memoria.
+    → posee tuya-0-5: Es una de las páginas que ocupan memoria.
+    → posee tuya-0-6: Es una de las páginas que ocupan memoria.
+    → posee tuya-0-7: Es una de las páginas que ocupan memoria.
+    → posee tuya-0-8: Es una de las páginas que ocupan memoria.
+    → posee tuya-0-9: Es una de las páginas que ocupan memoria.
+    → posee tuya-0-10: Es una de las páginas que ocupan memoria.
+    → posee tuya-0-11: Es una de las páginas que ocupan memoria.
+    → posee tuya-0-12: Es una de las páginas que ocupan memoria.
+    → posee tuya-0-13: Es una de las páginas que ocupan memoria.
+    → posee tuya-0-14: Es una de las páginas que ocupan memoria.
+    → posee tuya-0-15: Es una de las páginas que ocupan memoria.
+[memoria] La memoria física · 32 marcos libres, 2 bloques enteros · Una fila de marcos. Para una página pequeña vale cualquiera que esté libre. Para una enorme hace falta un bloque entero. · Marcos libres: 32; Bloques libres enteros: 2; Páginas copiadas: 0
+  [bloque-0] Bloque 0 · 0 libres de 16 · Aquí no cabe una página enorme mientras quede un solo marco ocupado. Si hay huecos en otros bloques, compactar puede vaciarlo.
+    [marco-0] Marco 0 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-1] Página 1 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-1] Marco 1 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-2] Página 2 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-2] Marco 2 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-3] Página 3 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-3] Marco 3 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-4] Página 4 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-4] Marco 4 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-5] Página 5 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-5] Marco 5 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-6] Página 6 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-6] Marco 6 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-7] Página 7 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-7] Marco 7 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-8] Página 8 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-8] Marco 8 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-9] Página 9 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-9] Marco 9 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-10] Página 10 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-10] Marco 10 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-11] Página 11 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-11] Marco 11 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-12] Página 12 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-12] Marco 12 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-13] Página 13 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-13] Marco 13 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-14] Página 14 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-14] Marco 14 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-15] Página 15 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-15] Marco 15 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-16] Página 16 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+  [bloque-1] Bloque 1 · 0 libres de 16 · Aquí no cabe una página enorme mientras quede un solo marco ocupado. Si hay huecos en otros bloques, compactar puede vaciarlo.
+    [marco-16] Marco 16 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-17] Página 17 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-17] Marco 17 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-18] Página 18 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-18] Marco 18 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-19] Página 19 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-19] Marco 19 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-20] Página 20 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-20] Marco 20 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-21] Página 21 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-21] Marco 21 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-22] Página 22 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-22] Marco 22 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-23] Página 23 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-23] Marco 23 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-24] Página 24 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-24] Marco 24 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-25] Página 25 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-25] Marco 25 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-26] Página 26 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-26] Marco 26 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-27] Página 27 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-27] Marco 27 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-28] Página 28 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-28] Marco 28 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-29] Página 29 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-29] Marco 29 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-30] Página 30 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-30] Marco 30 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-31] Página 31 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-31] Marco 31 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-32] Página 32 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+  [bloque-2] Bloque 2 · 0 libres de 16 · Aquí no cabe una página enorme mientras quede un solo marco ocupado. Si hay huecos en otros bloques, compactar puede vaciarlo.
+    [marco-32] Marco 32 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-33] Página 33 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-33] Marco 33 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-34] Página 34 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-34] Marco 34 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-35] Página 35 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-35] Marco 35 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-36] Página 36 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-36] Marco 36 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-37] Página 37 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-37] Marco 37 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-38] Página 38 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-38] Marco 38 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-39] Página 39 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-39] Marco 39 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-40] Página 40 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-40] Marco 40 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-41] Página 41 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-41] Marco 41 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-42] Página 42 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-42] Marco 42 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-43] Página 43 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-43] Marco 43 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-44] Página 44 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-44] Marco 44 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-45] Página 45 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-45] Marco 45 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-46] Página 46 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-46] Marco 46 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-47] Página 47 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+    [marco-47] Marco 47 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [otro-48] Página 48 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
+  [bloque-3] Bloque 3 · una página enorme de la región A · Lo ocupa una sola página.
+    [marco-48] Marco 48 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-0] Página 0 de la región A · usada · El proceso ha escrito en ella.
+    [marco-49] Marco 49 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-1] Página 1 de la región A · usada · El proceso ha escrito en ella.
+    [marco-50] Marco 50 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-2] Página 2 de la región A · usada · El proceso ha escrito en ella.
+    [marco-51] Marco 51 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-3] Página 3 de la región A · usada · El proceso ha escrito en ella.
+    [marco-52] Marco 52 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-4] Página 4 de la región A · usada · El proceso ha escrito en ella.
+    [marco-53] Marco 53 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-5] Página 5 de la región A · usada · El proceso ha escrito en ella.
+    [marco-54] Marco 54 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-6] Página 6 de la región A · usada · El proceso ha escrito en ella.
+    [marco-55] Marco 55 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-7] Página 7 de la región A · usada · El proceso ha escrito en ella.
+    [marco-56] Marco 56 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-8] Página 8 de la región A · usada · El proceso ha escrito en ella.
+    [marco-57] Marco 57 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-9] Página 9 de la región A · usada · El proceso ha escrito en ella.
+    [marco-58] Marco 58 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-10] Página 10 de la región A · usada · El proceso ha escrito en ella.
+    [marco-59] Marco 59 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-11] Página 11 de la región A · usada · El proceso ha escrito en ella.
+    [marco-60] Marco 60 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-12] Página 12 de la región A · usada · El proceso ha escrito en ella.
+    [marco-61] Marco 61 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-13] Página 13 de la región A · usada · El proceso ha escrito en ella.
+    [marco-62] Marco 62 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-14] Página 14 de la región A · usada · El proceso ha escrito en ella.
+    [marco-63] Marco 63 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-15] Página 15 de la región A · usada · El proceso ha escrito en ella.
+  [bloque-4] Bloque 4 · libre entero · Aquí cabe una página enorme.
+    [marco-64] Marco 64 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-65] Marco 65 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-66] Marco 66 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-67] Marco 67 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-68] Marco 68 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-69] Marco 69 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-70] Marco 70 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-71] Marco 71 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-72] Marco 72 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-73] Marco 73 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-74] Marco 74 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-75] Marco 75 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-76] Marco 76 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-77] Marco 77 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-78] Marco 78 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-79] Marco 79 · libre · Un trozo de memoria física que no usa nadie.
+  [bloque-5] Bloque 5 · libre entero · Aquí cabe una página enorme.
+    [marco-80] Marco 80 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-81] Marco 81 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-82] Marco 82 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-83] Marco 83 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-84] Marco 84 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-85] Marco 85 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-86] Marco 86 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-87] Marco 87 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-88] Marco 88 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-89] Marco 89 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-90] Marco 90 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-91] Marco 91 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-92] Marco 92 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-93] Marco 93 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-94] Marco 94 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-95] Marco 95 · libre · Un trozo de memoria física que no usa nadie.

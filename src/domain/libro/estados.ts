@@ -41,13 +41,14 @@ const esMontaje = (algo: unknown): algo is Montaje =>
 const EN_REPOSO = [
   'INICIAL',
   'EN_REPOSO',
+  'EN_CALMA',
   'AL_ARRANCAR',
   'ENCENDIDA',
   'VACIA',
   'GUARDA_UN_CERO',
   'GUARDA_UN_UNO',
 ] as const;
-const TABLAS = ['PASOS', 'RECORRIDOS'] as const;
+const TABLAS = ['PASOS', 'RECORRIDOS', 'HISTORIAS'] as const;
 /** Sin nada señalado: el reposo de los mapas, que solo dicen qué se señala. */
 const SIN_SENALAR: Modulo = { ordenador: null, chip: null, direccion: null };
 

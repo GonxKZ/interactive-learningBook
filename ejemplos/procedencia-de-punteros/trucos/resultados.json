@@ -1,0 +1,52 @@
+{
+  "id": "procedencia-de-punteros/trucos",
+  "huella": "a12f6ca4280dd14bdfa45ac7c3890147d8550f45236fb26eb61967cd8ccfadeb",
+  "huellas": {
+    "manifiesto": "9237e84ec7ca55df6b577aa1cae8cdb1d66471c3235dcf8db6abf57204f06a9f",
+    "archivos": [
+      {
+        "nombre": "lista-xor.c",
+        "huella": "a7bbf8ca47cfb6ead2781f2eb085a2dc8f70dd828cd8eeacec94ac5228dd6ea1"
+      },
+      {
+        "nombre": "marca.c",
+        "huella": "be03592842117a1e394b4b51900d1406bf5ee18d00fe7bc3f5bdc5d60fd5289f"
+      },
+      {
+        "nombre": "bytes.c",
+        "huella": "eba17a0bd423152fadf7977f16269deda5dbff860f40da5be221b8cb31c76e63"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:27:32.492Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "lista-xor",
+      "orden": "for f in lista-xor; do for c in gcc clang; do for o in -O0 -O2; do $c -std=c23 $o -w $f.c -o p && echo \"$f.c, $c $o: $(./p)\"; done; done; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lista-xor.c, gcc -O0: 10 20 30 40 \nlista-xor.c, gcc -O2: 10 20 30 40 \nlista-xor.c, clang -O0: 10 20 30 40 \nlista-xor.c, clang -O2: 10 20 30 40 \n",
+      "errores": ""
+    },
+    {
+      "id": "marca",
+      "orden": "for f in marca; do for c in gcc clang; do for o in -O0 -O2; do $c -std=c23 $o -w $f.c -o p && echo \"$f.c, $c $o: $(./p)\"; done; done; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "marca.c, gcc -O0: marcado=1 x=11\nmarca.c, gcc -O2: marcado=1 x=11\nmarca.c, clang -O0: marcado=1 x=11\nmarca.c, clang -O2: marcado=1 x=11\n",
+      "errores": ""
+    },
+    {
+      "id": "bytes",
+      "orden": "for f in bytes; do for c in gcc clang; do for o in -O0 -O2; do $c -std=c23 $o -w $f.c -o p && echo \"$f.c, $c $o: $(./p)\"; done; done; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bytes.c, gcc -O0: 11\nbytes.c, gcc -O2: 11\nbytes.c, clang -O0: 11\nbytes.c, clang -O2: 11\n",
+      "errores": ""
+    }
+  ]
+}

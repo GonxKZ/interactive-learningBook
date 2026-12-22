@@ -190,16 +190,21 @@
     text-decoration: none;
   }
 
-  /* La trama del volumen, de lado a lado de la hoja: es lo que se ve del capítulo con el libro cerrado. */
+  /*
+   * La trama del volumen, de lado a lado de la hoja: es lo que se ve del capítulo con el libro cerrado. Ocupa
+   * lo que le deja el texto, hasta un tope: con la ventana baja, la portadilla no pasa a otra página.
+   */
   .portadilla__trama {
-    block-size: clamp(2.5rem, 0.17 * var(--alto-hoja), 11rem);
+    flex: 1 0 1.5rem;
+    max-block-size: clamp(2.5rem, 0.17 * var(--alto-hoja), 11rem);
     margin: var(--renglon) calc(-1 * var(--blanco)) 0;
   }
 
   .portadilla__testigo {
     display: grid;
+    flex: 1 0 4rem;
     grid-auto-rows: 1fr;
-    block-size: clamp(6rem, 0.42 * var(--alto-hoja), 26rem);
+    max-block-size: clamp(6rem, 0.42 * var(--alto-hoja), 26rem);
     margin: var(--renglon) calc(-1 * var(--blanco)) calc(var(--renglon) * 1.5);
   }
 
@@ -348,7 +353,7 @@
 
   @media (max-width: 39.99rem) {
     .portadilla__trama {
-      block-size: 24svh;
+      max-block-size: 24svh;
     }
 
     .portadilla__numero {
@@ -469,6 +474,15 @@
       break-after: auto;
     }
 
+    /* Aquí no hay alto que repartir. */
+    .portadilla__trama {
+      flex-basis: 5rem;
+    }
+
+    .portadilla__testigo {
+      flex-basis: 14rem;
+    }
+
     .guion {
       break-after: page;
     }
@@ -528,6 +542,11 @@
       .ed-comparativa-titulo,
       .ed-comparativa-diferencias
     ) {
+    break-after: avoid;
+  }
+
+  .paginas .lamina__cabecera {
+    break-inside: avoid;
     break-after: avoid;
   }
 
@@ -620,6 +639,62 @@
   /* Ella solo se pone al lado de párrafos. Lo que no puede estrecharse empieza debajo. */
   .paginas > :is(h2, h3, h4, pre, figure, .codigo, .salida, .tabla, ed-predice, ed-comparativa, blockquote) {
     clear: both;
+  }
+
+  /*
+   * Una solapa cerrada va entera en una página. Solo tapa el principio de lo que guarda, porque una respuesta
+   * larga dejaría páginas llenas de papel: el resto sale debajo al levantarla. El rótulo y ese principio van
+   * juntos también abierta, y así empieza en el mismo sitio y la página que se lee no se mueve.
+   */
+  @media not print {
+    .paginas .ed-solapa:is(:not([open]), [data-corta]) {
+      break-inside: avoid;
+    }
+
+    .paginas .ed-solapa:not([open]) .ed-tramo {
+      box-sizing: border-box;
+      max-block-size: calc(var(--caja-alto) - 3.5rem);
+    }
+
+    .paginas .ed-solapa:not([open]) .ed-tramo:nth-child(n + 2) {
+      display: none;
+    }
+
+    /* Con más debajo, el papel acaba en el primer tramo, y ahí lleva la esquina doblada. */
+    .paginas .ed-tramo:first-child:not(:last-child) .ed-pliegue:not(:has(.ed-pliegue))::before {
+      clip-path: polygon(
+        0 0,
+        100% 0,
+        100% calc(100% - var(--esquina)),
+        calc(100% - var(--esquina)) 100%,
+        0 100%
+      );
+    }
+
+    .paginas .ed-solapa:not([open]) .ed-tramo:first-child:not(:last-child) .ed-hoja::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0 auto;
+      inline-size: var(--esquina);
+      block-size: var(--esquina);
+      background: linear-gradient(
+        135deg,
+        color-mix(in oklch, var(--papel-de-solapa), var(--tinta) 4%),
+        color-mix(in oklch, var(--papel-de-solapa), var(--tinta) 22%) 50%
+      );
+      clip-path: polygon(0 0, 100% 0, 0 100%);
+    }
+
+    /* Lo que no cabía bajo el papel aparece mientras se levanta. */
+    @media (prefers-reduced-motion: no-preference) {
+      .paginas .ed-tramo:nth-child(n + 2) {
+        transition: opacity var(--levantar);
+
+        @starting-style {
+          opacity: 0;
+        }
+      }
+    }
   }
 
   /* Una pregunta de libro: sus respuestas son a), b) y c), y se responde señalando una. */
@@ -723,6 +798,11 @@
     background: none;
     color: var(--acento);
     font: italic 0.94em var(--letra-prosa);
+  }
+
+  /* En una línea de texto, un botón no puede pedir que la tabla vaya con él. */
+  .paginas .ed-comparativa-diferencias:not([hidden]) {
+    display: block;
   }
 
   .paginas .ed-comparativa-diferencias[aria-pressed='true'] {

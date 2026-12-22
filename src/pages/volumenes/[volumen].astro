@@ -4,6 +4,7 @@ import { fichaDeVolumen } from '#aplicacion/lectura/volumenes.ts';
 import Documento from '#ui/armazon/Documento.astro';
 import Libro from '#ui/armazon/Libro.astro';
 import { abrirLibro } from '#ui/composicion/libro.ts';
+import { Marcado } from '#ui/texto/Marcado.tsx';
 import { titularHtml } from '#ui/texto/titular.ts';
 
 export async function getStaticPaths() {
@@ -61,8 +62,12 @@ const [nombre = ficha.titulo, trae = ''] = ficha.titulo.split(/:\s*/u, 2);
                 <Fragment set:html={titularHtml(capitulo.titulo)} />
               )}
             </h2>
-            <p class="temario__pregunta" set:html={titularHtml(capitulo.pregunta)} />
-            <p class="temario__promesa" set:html={titularHtml(capitulo.promesa)} />
+            <p class="temario__pregunta">
+              <Marcado texto={capitulo.pregunta} />
+            </p>
+            <p class="temario__promesa">
+              <Marcado texto={capitulo.promesa} />
+            </p>
           </div>
         </li>
       ))}

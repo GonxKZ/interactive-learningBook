@@ -1,0 +1,25 @@
+{"id":"rx-instruccion-privilegiada-en-usuario","huella":"e6bf10f97227d8d6db83a55abed4037e6a613cea569502ce98da5d8df3598720","huellas":{"manifiesto":"f742adb741b4978a6f04cb2b4169242263751a334904bb8aa311595e4697890b","archivos":[{"nombre":"apagar.c","huella":"1dfd9e7c8365a6e32cd9597ec63f3db0409dee99caa4dd34f4743324f451786f"}]},"generado":"2026-12-22T06:18:44.300Z","herramientas":{"gcc":"gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic","objdump":"GNU objdump (GNU Binutils for Ubuntu) 2.46"},"capas":[
+{"id":"x86-o2","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O2","gramatica":"asm","procedencia":{"clase":"generada","orden":"gcc -std=gnu23 -O2 -S -o - apagar.c"},"lineas":[
+{"texto":"apagar:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":18}]},
+{"texto":"\tendbr64","origenes":[{"linea":1,"columna":19,"lineaFinal":1,"columnaFinal":20}]},
+{"texto":"\tcli","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":19}]},
+{"texto":"\tret","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":2}]},
+{"texto":"","origenes":[]},
+{"texto":"sumar:","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":24}]},
+{"texto":"\tendbr64","origenes":[{"linea":5,"columna":25,"lineaFinal":5,"columnaFinal":26}]},
+{"texto":"\taddl\t$1, (%rdi)","origenes":[{"linea":6,"columna":5,"lineaFinal":6,"columnaFinal":17}]},
+{"texto":"\tret","origenes":[{"linea":7,"columna":1,"lineaFinal":7,"columnaFinal":2}]}
+]},
+{"id":"bytes-o2","profundidad":"bytes","variante":"x86-64 · GCC 15.2 · -O2","gramatica":"asm","procedencia":{"clase":"generada","orden":"gcc -std=gnu23 -O2 -c -o apagar.o apagar.c && objdump -drw apagar.o"},"lineas":[
+{"texto":"0000000000000000 <apagar>:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":18}]},
+{"texto":"   0:\tf3 0f 1e fa          \tendbr64","origenes":[{"linea":1,"columna":19,"lineaFinal":1,"columnaFinal":20}]},
+{"texto":"   4:\tfa                   \tcli","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":19}]},
+{"texto":"   5:\tc3                   \tret","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":2}]},
+{"texto":"   6:\t66 2e 0f 1f 84 00 00 00 00 00 \tcs nopw 0x0(%rax,%rax,1)","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"0000000000000010 <sumar>:","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":24}]},
+{"texto":"  10:\tf3 0f 1e fa          \tendbr64","origenes":[{"linea":5,"columna":25,"lineaFinal":5,"columnaFinal":26}]},
+{"texto":"  14:\t83 07 01             \taddl   $0x1,(%rdi)","origenes":[{"linea":6,"columna":5,"lineaFinal":6,"columnaFinal":17}]},
+{"texto":"  17:\tc3                   \tret","origenes":[{"linea":7,"columna":1,"lineaFinal":7,"columnaFinal":2}]}
+]}
+]}

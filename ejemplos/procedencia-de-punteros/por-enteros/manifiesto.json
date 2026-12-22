@@ -1,0 +1,33 @@
+{
+  "id": "procedencia-de-punteros/por-enteros",
+  "titulo": "La misma dirección, dando un rodeo por un entero",
+  "archivos": [
+    "por-enteros.c",
+    "al-reves.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc-o2",
+      "titulo": "GCC con -O2",
+      "orden": "gcc -std=c23 -O2 por-enteros.c -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "y=2 *p=11"
+        }
+      }
+    },
+    {
+      "id": "niveles",
+      "titulo": "Los dos programas, con dos compiladores y dos niveles",
+      "orden": "for f in por-enteros al-reves; do for c in gcc clang; do for o in -O0 -O2; do $c -std=c23 $o -w $f.c -o p && echo \"$f.c, $c $o: $(./p)\"; done; done; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "por-enteros.c, gcc -O2: y=2 *p=11"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

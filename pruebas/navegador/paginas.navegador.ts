@@ -1,0 +1,226 @@
+/**
+ * Tres capítulos del libro, página a página: lo que está cerrado va entero en una, abrirlo no mueve la hoja
+ * que se lee, un título no se queda sin lo que titula y la dirección de cada página vuelve a ella.
+ */
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { VOLUMENES } from '#dominio/compartido/identificadores.ts';
+import { servirCarpeta } from '#herramientas/auditoria/navegador/servidor.ts';
+import type { Servidor } from '#herramientas/auditoria/navegador/servidor.ts';
+import { construir } from '../construccion/construir.ts';
+
+const RAIZ = new URL('../../', import.meta.url);
+const CAPITULOS = ['v1/dram', 'v2/ambito-y-vida', 'v2/memoria-virtual'] as const;
+/** Uno de prueba, porque todos los del libro llevan alguna lámina. */
+const SIN_LAMINA = 'v2/procesos';
+const VENTANAS = [
+  { width: 1366, height: 768, abrir: true },
+  { width: 390, height: 844, abrir: true },
+  { width: 1024, height: 768, abrir: false },
+  { width: 844, height: 390, abrir: false },
+] as const;
+
+test.describe.configure({ mode: 'serial' });
+let servidor: Servidor;
+test.beforeAll(async () => {
+  test.setTimeout(240_000);
+  const textos = await Promise.all(
+    [...CAPITULOS, SIN_LAMINA].map(async (ruta) => {
+      const carpeta = ruta === SIN_LAMINA ? 'pruebas/pagina' : 'contenido';
+      return [`${ruta}.mdx`, await readFile(new URL(`${carpeta}/${ruta}.mdx`, RAIZ), 'utf8')] as const;
+    }),
+  );
+  const { bien, avisos } = await construir('paginas', Object.fromEntries(textos));
+  expect(bien, avisos).toBe(true);
+  servidor = await servirCarpeta(fileURLToPath(new URL('.cache/construccion/paginas/dist/', RAIZ)));
+});
+test.afterAll(() => servidor.cerrar());
+
+interface Medida {
+  /** La portadilla y lo cerrado, si ocupan más de una página. */
+  readonly partidas: readonly string[];
+  /** Los títulos que se quedan en una página con su tabla en la siguiente. */
+  readonly solos: readonly string[];
+  /** Los rótulos que cambian de sitio al abrir lo que nombran. */
+  readonly movidas: readonly string[];
+}
+
+const medir = (page: Page, abrir: boolean): Promise<Medida> =>
+  page.evaluate(async (abrir) => {
+    const paginas = document.querySelector<HTMLElement>('.hojas > .paginas');
+    const libro = document.querySelector('[data-libro]');
+    if (paginas === null || libro === null) throw new Error('No hay libro');
+    const ancho = paginas.clientWidth / Number(getComputedStyle(libro).getPropertyValue('--hojas'));
+    const hojasDe = (cosa: Element): readonly number[] => {
+      const origen = paginas.getBoundingClientRect().left - paginas.scrollLeft;
+      const cajas = [...cosa.getClientRects()].filter(({ height }) => height > 1);
+      return [...new Set(cajas.map(({ left, width }) => Math.floor((left + width / 2 - origen) / ancho)))];
+    };
+    const nombre = (cosa: Element): string =>
+      `${cosa.textContent.trim().replace(/\s+/gu, ' ').slice(0, 40)} (${hojasDe(cosa).join(', ')})`;
+    const quieta = (): Promise<unknown> =>
+      new Promise((listo) => requestAnimationFrame(() => requestAnimationFrame(listo)));
+
+    const enteras = [...paginas.querySelectorAll('.portadilla')];
+    const cerradas = [...paginas.querySelectorAll('details:not([open])')].filter(
+      (cosa) => hojasDe(cosa).length > 0,
+    );
+    const partidas = [...enteras, ...cerradas].filter((cosa) => hojasDe(cosa).length > 1).map(nombre);
+    const solos = [...paginas.querySelectorAll('.ed-comparativa-marco')].flatMap((marco) => {
+      const titulo = marco.parentElement?.querySelector('.ed-comparativa-titulo') ?? marco;
+      return hojasDe(titulo)[0] === hojasDe(marco)[0] ? [] : [nombre(titulo)];
+    });
+    const movidas: string[] = [];
+    for (const cosa of abrir ? cerradas : []) {
+      const rotulo = cosa.querySelector('summary');
+      if (rotulo === null) continue;
+      const sitio = (): string =>
+        `${String(hojasDe(rotulo)[0])}:${String(Math.round(rotulo.getBoundingClientRect().top))}`;
+      const antes = sitio();
+      cosa.toggleAttribute('open', true);
+      await quieta();
+      if (sitio() !== antes) movidas.push(`${nombre(cosa)}: de ${antes} a ${sitio()}`);
+      cosa.toggleAttribute('open', false);
+      await quieta();
+    }
+    return { partidas, solos, movidas };
+  }, abrir);
+
+test('las portadas del índice y de cada volumen caben en su página', async ({ page }) => {
+  for (const ventana of VENTANAS) {
+    await page.setViewportSize(ventana);
+    for (const ruta of ['/volumenes/', ...VOLUMENES.map((numero) => `/volumenes/${numero}/`)]) {
+      await page.goto(servidor.origen + ruta);
+      await page.evaluate(() => document.fonts.ready);
+      const { partidas } = await medir(page, false);
+      expect(partidas, `${ruta} a ${ventana.width} × ${ventana.height}`).toEqual([]);
+    }
+  }
+});
+
+test('al pasar la hoja se cierra la ficha abierta, y el foco no devuelve el libro a ella', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto(`${servidor.origen}/libro/dram/`);
+  const lugar = page.locator('[data-aviso]');
+  const palabra = page.locator('.paginas a.ed-t').first();
+  await expect(async () => {
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('[data-libro]')).not.toHaveAttribute('data-pasando');
+    await expect(palabra).toBeInViewport({ timeout: 100 });
+  }).toPass();
+  await palabra.click();
+  const ficha = page.locator('[data-ed-panel]');
+  await expect(ficha).toBeVisible();
+  await palabra.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(ficha).toBeHidden();
+  await expect(page.locator('.vuelo')).toHaveCount(0);
+  const despues = (await lugar.textContent()) ?? '';
+  await page.keyboard.press('Escape');
+  await expect(palabra).not.toBeInViewport();
+  await expect(lugar).toHaveText(despues);
+});
+
+/** Pasa todas las hojas con la flecha y tres hacia atrás. Dice en cuál se para o cuál se mueve sola. */
+const recorrer = (page: Page): Promise<{ readonly hojas: number; readonly fallos: readonly string[] }> =>
+  page.evaluate(async () => {
+    const paginas = document.querySelector('.hojas > .paginas');
+    if (paginas === null) throw new Error('No hay libro');
+    const quieta = async (): Promise<void> => {
+      for (let i = 0; i < 4; i += 1) await new Promise(requestAnimationFrame);
+    };
+    const pulsar = async (key: string): Promise<number> => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      const alMomento = paginas.scrollLeft;
+      await quieta();
+      if (Math.abs(paginas.scrollLeft - alMomento) > 1) fallos.push(`la hoja ${hojas} se mueve sola`);
+      return paginas.scrollLeft;
+    };
+    const fallos: string[] = [];
+    let hojas = 1;
+    let antes = paginas.scrollLeft;
+    while (antes < paginas.scrollWidth - paginas.clientWidth - 5 && fallos.length === 0) {
+      const ahora = await pulsar('ArrowRight');
+      hojas += 1;
+      if (ahora <= antes) fallos.push(`no pasa a la hoja ${hojas}`);
+      if (document.documentElement.scrollWidth > innerWidth) fallos.push(`algo se sale en la hoja ${hojas}`);
+      antes = ahora;
+    }
+    for (let i = 0; i < 3 && fallos.length === 0; i += 1) {
+      const ahora = await pulsar('ArrowLeft');
+      if (ahora >= antes) fallos.push(`no vuelve desde la hoja ${hojas - i}`);
+      antes = ahora;
+    }
+    return { hojas, fallos };
+  });
+
+for (const ruta of [...CAPITULOS, SIN_LAMINA]) {
+  test(`${ruta}: se pasan todas sus hojas, y ninguna se queda clavada ni se mueve sola`, async ({ page }) => {
+    test.setTimeout(180_000);
+    const errores: string[] = [];
+    page.on('pageerror', ({ message }) => errores.push(message));
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const ventana of [
+      { width: 1366, height: 768 },
+      { width: 1440, height: 900 },
+      { width: 390, height: 844 },
+    ]) {
+      await page.setViewportSize(ventana);
+      await page.goto(`${servidor.origen}/libro/${ruta.slice(3)}/`);
+      await page.evaluate(() => document.fonts.ready);
+      const { hojas, fallos } = await recorrer(page);
+      expect(fallos, `a ${ventana.width} × ${ventana.height}`).toEqual([]);
+      expect(hojas).toBeGreaterThan(3);
+    }
+    expect(errores).toEqual([]);
+  });
+}
+
+for (const ruta of CAPITULOS) {
+  const direccion = `/libro/${ruta.slice(3)}/`;
+
+  test(`${ruta}: nada cerrado cae en dos páginas, y abrirlo no mueve la hoja`, async ({ page }) => {
+    test.setTimeout(240_000);
+    for (const ventana of VENTANAS) {
+      await page.setViewportSize(ventana);
+      await page.goto(servidor.origen + direccion);
+      await page.evaluate(() => document.fonts.ready);
+      expect(await medir(page, ventana.abrir), `a ${ventana.width} × ${ventana.height}`).toEqual({
+        partidas: [],
+        solos: [],
+        movidas: [],
+      });
+    }
+  });
+
+  test(`${ruta}: la dirección de cada página vuelve a ella`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(servidor.origen + direccion);
+    await page.waitForFunction(() =>
+      /de \d{2,}$/u.test(document.querySelector('[data-aviso]')?.textContent ?? ''),
+    );
+    const { ida, vuelta } = await page.evaluate(() => {
+      const leer = () => document.querySelector('[data-aviso]')?.textContent ?? '';
+      const total = Number(/\d+$/u.exec(leer())?.[0]);
+      const ida: (readonly [direccion: string, pagina: string])[] = [];
+      for (let i = 2; i < total; i += 1) {
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+        ida.push([location.hash, leer()]);
+      }
+      const vuelta = ida.map(([suya]) => {
+        history.replaceState(null, '', location.pathname + suya);
+        dispatchEvent(new PopStateEvent('popstate'));
+        return [suya, leer()] as const;
+      });
+      return { ida, vuelta };
+    });
+    expect(ida.length).toBeGreaterThan(40);
+    expect(vuelta).toEqual(ida);
+  });
+}

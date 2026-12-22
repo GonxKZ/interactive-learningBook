@@ -1,0 +1,45 @@
+{
+  "id": "procedencia-de-punteros/secreto",
+  "titulo": "Una variable que nadie ha enseñado",
+  "archivos": [
+    "adivina.c",
+    "expuesta.c",
+    "ajena.c"
+  ],
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "titulo": "Sin optimizar, donde las separan cuatro bytes hacia un lado",
+      "orden": "for c in gcc clang; do $c -std=c23 -O0 -DDISTANCIA=4 adivina.c ajena.c -o p && echo \"$c -O0: $(./p)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "secreto=99"
+        }
+      }
+    },
+    {
+      "id": "optimizado",
+      "titulo": "Con -O2, donde las separarían hacia el otro",
+      "orden": "for c in gcc clang; do $c -std=c23 -O2 -DDISTANCIA=-4 adivina.c ajena.c -o p && echo \"$c -O2: $(./p)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "secreto=5"
+        }
+      }
+    },
+    {
+      "id": "expuesta",
+      "titulo": "Preguntando antes por la dirección",
+      "orden": "while read c o d; do $c -std=c23 $o -DDISTANCIA=$d expuesta.c ajena.c -o p && echo \"$c $o: $(./p)\"; done <<< $'gcc -O0 -4\\ngcc -O2 -4\\nclang -O0 4\\nclang -O2 -4'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "gcc -O2: secreto=5"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

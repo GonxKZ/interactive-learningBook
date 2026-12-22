@@ -125,6 +125,14 @@ Simulaciones que controla el lector. Un laboratorio es un sistema completo y se 
 <Instrumento id="ins-texto-y-tiempo" escena="ocultar" />
 ```
 
+### `<CajaDeParticulas titulo version? cuantas? pasos? seguida?>`
+
+La caja de partículas del libro y, enfrente, dónde está cada byte de la que se sigue. El lector la mueve con una manivela, coge una partícula, le cambia un bit o cambia de versión. Todas sus propiedades están en [su guía](particulas.md#la-caja-que-se-ve).
+
+```mdx
+<CajaDeParticulas titulo="Sesenta y cuatro partículas, y los bytes de una" pasos={1} seguida={37} />
+```
+
 ### `<Secuencia id>`
 
 Quién le dice qué a quién y cuándo: hilos, núcleos o máquinas. Los datos están en `contenido/secuencias/<id>.ts`.

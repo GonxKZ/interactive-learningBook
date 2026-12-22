@@ -6,12 +6,14 @@
  * y dice cómo arreglarlo; nunca se muestra un resultado viejo.
  */
 import type { EjemploComprobado, Evidencia } from '#aplicacion/libro/libro.ts';
-import type { IdEjemplo } from '#dominio/compartido/identificadores.ts';
+import type { IdEjemplo, IdRayosX } from '#dominio/compartido/identificadores.ts';
 import { defectosDeEjemplo } from '#dominio/evidencia/defectos.ts';
 import { conComentarios, defectosDeEjecucion } from '#dominio/evidencia/ejecucion.ts';
-import type { Ejecucion } from '#dominio/evidencia/evidencia.ts';
+import type { Ejecucion, RayosX } from '#dominio/evidencia/evidencia.ts';
+import { defectosDeRadiografia, radiografia } from '#dominio/evidencia/radiografia.ts';
 import { leerEjemplo, nombresDeEstaMaquina } from './carpetas.ts';
 import { leerEjecucion } from './ejecuciones.ts';
+import { leerRayosX } from './rayosx.ts';
 
 export interface OpcionesDeEvidencia {
   /** Carpeta raíz del repositorio. Por omisión, la carpeta desde la que se ejecuta. */
@@ -59,10 +61,20 @@ export function abrirEvidencia(opciones: OpcionesDeEvidencia = {}): Evidencia {
     return conComentarios(grabada.valor, manifiesto, fuentes);
   };
 
+  const rayosX = async (id: IdRayosX): Promise<RayosX> => {
+    const que = `La radiografía «${id}»`;
+    const lectura = await leerRayosX(raiz, id, nombres);
+    if (!lectura.bien) throw new EvidenciaInservible(que, lectura.defectos);
+    const defectos = defectosDeRadiografia(lectura.carpeta);
+    const completa = radiografia(lectura.carpeta);
+    if (defectos.length > 0 || completa === null) throw new EvidenciaInservible(que, defectos);
+    return completa;
+  };
+
   return {
     ejemplo,
     ejecucion,
-    rayosX: (id) => todaviaNo(`Los rayos X «${id}»`, 'rayosx'),
+    rayosX,
     medicion: (id) => todaviaNo(`La medición de «${id}»`, 'mediciones'),
   };
 }

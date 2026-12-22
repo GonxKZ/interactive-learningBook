@@ -42,7 +42,7 @@ Si todo va bien, aparece `resultados.json` en la carpeta. Léelo: es exactamente
 <Salida ejemplo="memoria-virtual/copia-en-escritura" paso="ejecutar" />
 ```
 
-Los diez ejemplos de `ejemplos/_modelos/` sirven de plantilla: hay uno por lenguaje y por cada forma de fallar, y dos que se siguen paso a paso.
+Los once ejemplos de `ejemplos/_modelos/` sirven de plantilla: hay uno por lenguaje y por cada forma de fallar, y dos que se siguen paso a paso.
 
 ## Qué escribo para conseguir esto
 
@@ -59,7 +59,7 @@ Los diez ejemplos de `ejemplos/_modelos/` sirven de plantilla: hay uno por lengu
 | El programa avanzando, con su memoria | la clave `ejecucion` ([paso a paso](#paso-a-paso)) | `<Ejecucion id="…" />` | `lista-enlazada`, `objeto-que-se-mueve` |
 | Cómo baja una construcción hasta la máquina | una carpeta `rayosx/rx-nombre/` ([rayos X](#rayos-x)) | `<RayosX id="rx-nombre" />` | |
 
-Para las siete primeras filas, después basta con `pnpm ejemplos <capítulo>/<nombre>` y subir la carpeta con lo que haya generado. Para seguir el programa paso a paso, además, `pnpm ejecuciones <capítulo>/<nombre>`. Los rayos X ya tienen formato y `pnpm evidencia:comprobar` lo revisa, así que puedes escribirlos ahora. La orden que los genera, `pnpm rayosx`, llega en la próxima entrega.
+Para las siete primeras filas, después basta con `pnpm ejemplos <capítulo>/<nombre>` y subir la carpeta con lo que haya generado. Para seguir el programa paso a paso, además, `pnpm ejecuciones <capítulo>/<nombre>`. Los rayos X van aparte, con `pnpm rayosx rx-<nombre>`.
 
 ## El manifiesto
 
@@ -105,7 +105,7 @@ Valgrind escribe un resumen también cuando no encuentra nada, así que de él c
 
 Lo que escribe un programa no va a una terminal, sino a una tubería, y la biblioteca de C lo guarda en un búfer hasta que se llena o el programa termina bien. Si lo mata una señal, lo que quedaba en el búfer se pierde: el `printf` de justo antes del fallo no aparece en `resultados.json`, aunque en tu terminal sí lo veas. Si el capítulo lo necesita, escríbelo en los errores con `fprintf(stderr, …)` o llama a `fflush(stdout)` antes.
 
-Los mensajes salen en inglés: los pasos se ejecutan con `LANG=C.UTF-8`, que es lo que verá la mayoría de los lectores y lo que encontrarán si lo buscan. GCC escribe algunos nombres entre comillas tipográficas, ‘así’. Elige un trozo del mensaje sin comillas, o cópialo de `resultados.json`.
+Los mensajes salen en inglés: los pasos se ejecutan con `LANG=C.UTF-8`, que es lo que verá la mayoría de los lectores y lo que encontrarán si lo buscan. GCC escribe algunos nombres entre comillas tipográficas, como `‘int’`. Elige un trozo del mensaje sin comillas, o cópialo de `resultados.json`.
 
 ## Dónde se ejecuta
 
@@ -117,6 +117,33 @@ Cada ejecución empieza en una copia nueva de los archivos declarados, montada e
 - ve las mismas herramientas del sistema que tú, en el mismo orden. Rust y Node, si los instalaste en tu carpeta personal, se montan aparte;
 - tiene como mucho 120 s de reloj, 2.048 MiB de memoria (contando lo que escriba en `/tmp`), 512 procesos, archivos de 256 MiB y 1 MiB de salida por canal. Lo que se pase se corta y el paso falla, sin guardar nada;
 - si usa la tarjeta gráfica (un `.cu`, o `nvcc`, `compute-sanitizer` o `nvidia-smi` en una orden), espera su turno en `/tmp/estratos-gpu.lock`. La espera no cuenta en el límite.
+
+## Programas para una placa que no tienes
+
+Un programa sin sistema operativo no se puede lanzar con `./programa`. Los de Cortex-M4 se siguen con `cortexm`, que ejecuta un guion de Python y le da un procesador al que preguntar: qué instrucción toca, qué hay en cada registro, qué se ha escrito y dónde. Cada instrucción la ejecuta [Unicorn](https://www.unicorn-engine.org/), que lleva dentro el código de QEMU.
+
+Se instala una vez, y sirve para todas las copias del repositorio que tengas:
+
+```sh
+herramientas/evidencia/cortexm/cortexm --instalar
+```
+
+La versión está fijada en `herramientas/evidencia/cortexm/requisitos.txt` con la huella de cada paquete, y se guarda en `~/.cache/estratos`. Si no lo tienes y un ejemplo lo pide, `pnpm ejemplos` te lo dice antes de ejecutar nada.
+
+En el manifiesto se usa como cualquier otro programa. El guion y el archivo de enlazado son archivos del ejemplo:
+
+```json
+{ "id": "seguir", "titulo": "Seguirlo instrucción a instrucción", "orden": "cortexm seguir.py programa.elf",
+  "espera": { "clase": "exito", "salida": { "contiene": "al llegar a main: latidos = 0x3" } } }
+```
+
+`_modelos/arranque-en-cortex-m4` es un ejemplo entero, y lo que sabe hacer el procesador está al principio de `cortexm.py`. Para probar un guion fuera de `pnpm ejemplos`, llama a `herramientas/evidencia/cortexm/cortexm` con los mismos argumentos.
+
+Al contar un resultado, di quién ha hecho cada parte. Unicorn ejecuta las instrucciones. El arranque, SysTick, el NVIC y la entrada y la salida de las interrupciones los pone `cortexm.py`, que es un modelo nuestro escrito siguiendo la guía de Arm: enseña la parte de la guía que está en la lista de su cabecera, y no demuestra cómo se porta un chip. Tampoco hay tiempo, porque se cuentan instrucciones y no ciclos.
+
+Esa lista dice también qué pasa con lo que falta. Si el programa hace algo que en el chip es un fallo, se para con `ErrorDelPrograma`. Si llega a algo que el chip sabe hacer y el arnés no, como la MPU o el contador de ciclos, se para con `LimiteDelArnes`. Y hay cosas que siguen como si nada: que un programa funcione aquí no quiere decir que funcione en la placa.
+
+Tres tropiezos conocidos. Una interrupción que pides con `cpu.pedir()` se queda esperando si el programa no la ha permitido en `NVIC_ISER`, como en la placa. Con `-O1`, si `main` está en el mismo archivo que el arranque, Clang la mete dentro y nadie salta a ella: ponlas en archivos distintos. Y la memoria empieza llena de ruido, como en una placa: si el arranque no pone a cero `.bss`, se nota.
 
 ## Dos ejecuciones, y qué se guarda
 
@@ -235,7 +262,7 @@ Solo avanza un hilo cada vez, y los turnos son de una línea, así que la grabac
 
 ## Rayos X
 
-Unos rayos X enseñan una construcción a varias profundidades: el código, el árbol del compilador, la representación intermedia, el ensamblador y los bytes. Al señalar un trozo del código se ilumina lo que sale de él en cada capa, porque cada línea de cada capa guarda el tramo de código del que procede según la información de depuración del propio compilador.
+Unos rayos X enseñan una construcción a varias profundidades: el código, el árbol del compilador, la representación intermedia, el ensamblador y los bytes. Al señalar un trozo del código se ilumina lo que sale de él en cada capa, porque cada línea de cada capa guarda el trozo de código del que sale. Ese dato lo da el propio compilador en su información de depuración.
 
 Viven en su propia carpeta, `rayosx/rx-<nombre>/`, con un solo archivo de código y su manifiesto:
 
@@ -248,7 +275,7 @@ Viven en su propia carpeta, `rayosx/rx-<nombre>/`, con un solo archivo de códig
     { "id": "arbol", "genera": "arbol-clang" },
     { "id": "ir-o0", "genera": "llvm-ir", "opciones": "-O0" },
     { "id": "x86-o2", "genera": "ensamblador", "opciones": "-O2" },
-    { "id": "riscv-o2", "genera": "ensamblador", "compilador": "clang", "arquitectura": "riscv64", "opciones": "-O2" },
+    { "id": "riscv-o2", "genera": "ensamblador", "arquitectura": "riscv64", "opciones": "-O2" },
     { "id": "bytes-o2", "genera": "codigo-maquina", "opciones": "-O2" }
   ],
   "notas": [
@@ -257,7 +284,9 @@ Viven en su propia carpeta, `rayosx/rx-<nombre>/`, con un solo archivo de códig
 }
 ```
 
-`pnpm rayosx`, que genera `capas.json`, llega en una entrega posterior. El formato está fijado, y hasta entonces `pnpm evidencia:comprobar` revisa el manifiesto, la carpeta y que cada trozo de código aparezca una sola vez.
+Con `pnpm rayosx rx-suma` se genera `capas.json`, que se sube con lo demás. Mientras no esté, `pnpm evidencia:comprobar` avisa sin fallar y la página dice que está en obras. Hoy sabe hacer las capas de C y de C++; las de Rust, Java, Python y CUDA tienen el formato fijado y llegan después.
+
+Si una nota no encuentra su línea, la orden falla y te enseña las líneas que hay, pero deja escrito `capas.json`: corriges la nota y no hace falta volver a compilar. Cambiar un texto tampoco obliga a generar nada.
 
 | Campo | Qué es |
 |---|---|
@@ -275,9 +304,9 @@ Cada capa generada:
 |---|---|
 | `id` | Nombre estable. Con él la eligen el capítulo (`<RayosX id="rx-suma" capas={["x86-o2"]} />`) y las notas. `fuente` está reservado para la capa del propio código. |
 | `genera` | Qué capa (tabla siguiente). |
-| `compilador` | Solo en C y C++: `gcc`, que es el de omisión, o `clang`. El árbol, el LLVM IR y la disposición solo los da Clang. |
+| `compilador` | Solo en C y C++: `gcc`, que es el de omisión, o `clang`. El árbol, el LLVM IR, la disposición y todo lo que no es para x86-64 solo lo da Clang, y ahí no hace falta decirlo. |
 | `arquitectura` | `x86-64`, que es la de omisión, `aarch64` o `riscv64`. Solo cuenta en el LLVM IR, el ensamblador, el código máquina y la disposición. |
-| `opciones` | Lo que se añade a la orden: `-O2`, `-std=c++23 -O2 -march=x86-64-v3`. La información de depuración la pide la herramienta. |
+| `opciones` | Lo que se añade a la orden: `-O2`, `-std=c++23 -O2 -march=x86-64-v3`. Ni `-g`, ni `-S`, ni `-c`, ni `-o`: eso lo pone la herramienta según la capa. |
 
 | `genera` | Profundidad | Lenguajes |
 |---|---|---|
@@ -294,7 +323,24 @@ Cada capa generada:
 
 Cada capa explicada lleva `id`, `explica` (`gramatica`, `semantica` o `maquina`), `variante` (qué documento y qué parte), `categoria` (`norma`, `implementacion`, `abi`, `observacion` o `ilustracion`), `cita` (`{ "recurso": "<id del catálogo>", "lugar": "§6.5" }`) y `lineas`. Cada línea tiene su `texto` y, si quieres, `en`, el trozo del código del que habla, y `sigueEn`, los elementos por los que seguir leyendo: `termino:entero`, `seccion:…`.
 
-Una nota tampoco guarda números de línea: cambian con cada versión del compilador. Encuentra su línea así: de las que proceden del trozo `de`, la única que contiene `contiene`. En la capa `fuente`, `contiene` es el propio trozo de código. Si un compilador nuevo deja la nota sin línea, o con dos, la nota deja de valer y la comprobación lo dice; entonces lee la capa nueva y decide si la explicación sigue siendo cierta. Los trozos de código (`de`, `en`) se copian tal cual y tienen que aparecer una sola vez en el archivo. Si no, alárgalos.
+### De dónde sale cada línea
+
+La herramienta compila dos veces. Lo que se enseña es lo que escribe el compilador con tus opciones y nada más, para que quien copie la orden vea lo mismo. La segunda vez le pide además la información de depuración, que dice de qué línea y de qué columna sale cada instrucción. Si las dos veces no sale el mismo código, si los bytes del listado no son los del objeto o si el listado y el objeto dicen sitios distintos, la orden falla: no se enseña una correspondencia dudosa.
+
+El compilador señala un punto, como la línea 11, columna 11, donde está el `+=`. Con el árbol de Clang se busca la expresión más pequeña que lo contiene, `s += v[i]`, y ese es el origen. Conviene saber cuatro cosas antes de escribir una nota:
+
+- Si una función se ha integrado en otra, sus instrucciones tienen dos orígenes: la expresión de dentro y la llamada.
+- De un `for`, un `if` o una llave, el origen es solo esa palabra o esa llave.
+- Una instrucción no siempre sale de donde esperas. En `int saldo = 100;`, Clang con `-O2` no atribuye el 100 a la declaración, sino a la función entera. Mira la capa antes de decir en `de` de dónde sale algo, o no pongas `de`.
+- Hay líneas sin origen: las etiquetas de los saltos, los textos y los números que el compilador guarda aparte, y el relleno entre funciones.
+
+El ensamblador de x86 sale en la sintaxis de AT&T, que es la del libro. Si una capa tiene que ir en la de Intel, pon `-masm=intel` en sus `opciones`.
+
+Para AArch64 y RISC-V no hay biblioteca de C instalada, así que `#include <stdio.h>` falla. Declara tú la función que uses (`int puts(const char *);`), o pon `-ffreestanding` si te basta con las cabeceras del compilador, como `<stdint.h>` o `<stdatomic.h>`.
+
+### Las notas
+
+Una nota tampoco guarda números de línea: cambian con cada versión del compilador. Encuentra su línea así: de las que salen del trozo `de`, la única que contiene `contiene`. Los tabuladores del compilador cuentan como un espacio, así que se escribe `"movl $7, (%rsp)"`. En la capa `fuente`, `contiene` es el propio trozo de código. Si un compilador nuevo deja la nota sin línea, o con dos, la nota deja de valer y la comprobación lo dice; entonces lee la capa nueva y decide si la explicación sigue siendo cierta. Los trozos de código (`de`, `en`) se copian tal cual y tienen que aparecer una sola vez en el archivo. Si no, alárgalos.
 
 ## Los modelos
 
@@ -308,6 +354,7 @@ Una nota tampoco guarda números de línea: cambian con cada versión del compil
 | `_modelos/precision-en-typescript` | TypeScript con Node | `exito` con `contiene` |
 | `_modelos/suma-en-la-gpu` | CUDA | `exito` en la tarjeta gráfica |
 | `_modelos/trampa-en-llvm` | LLVM IR | `muere-por` `SIGILL` |
+| `_modelos/arranque-en-cortex-m4` | C sin sistema operativo | `exito` con `contiene`, seguido con `cortexm` |
 | `_modelos/lista-enlazada` | C | una `ejecucion` con `malloc`, punteros y `free` |
 | `_modelos/objeto-que-se-mueve` | C++ | una `ejecucion` con constructores, un movimiento y destructores |
 
@@ -319,11 +366,15 @@ Una nota tampoco guarda números de línea: cambian con cada versión del compil
 | `solo a veces` | El resultado depende del azar. Haz el ejemplo más robusto o cambia lo que esperas por algo que se cumpla siempre. |
 | `dice que el ejemplo es determinista, pero…` | Si el cambio es del programa (hilos, tiempos, `rand`), pon `"determinista": false`. Si es una dirección que no se ha reconocido, imprímela con `%p`. Si es el tiempo que tardó la herramienta, como «Finished … in 0.16s» de cargo o «Configuring done (0.3s)» de CMake, haz que calle (`cargo run -q`, `cmake -S . -B build > /dev/null`) y deja el ejemplo como determinista. |
 | `se cortó porque tardó más de…` | Sube `limites.segundos` solo si el ejemplo de verdad lo necesita. |
+| `usa «cortexm»… y aquí no está instalado` | Instálalo con la orden que da el mensaje ([programas para una placa](#programas-para-una-placa-que-no-tienes)). |
 | `está en la carpeta, pero el manifiesto no lo nombra` | Suele ser un ejecutable que compilaste a mano. Bórralo. |
 | `guardaría una ruta de esta máquina` | El programa escribe una ruta que la limpieza no conoce. Haz que escriba rutas relativas. |
 | `el depurador no se ha parado en ninguna línea` | Falta `-g` en `preparar`, o el programa no pasa por las `funciones` o la `region` que pides. |
 | `el programa pasa de 500 instantes` | Nadie va a recorrer quinientos. Baja las vueltas de los bucles, mira solo una parte con `funciones` o `region`, o di con `instantes` dónde se corta. |
 | `con el depurador escribe…, y sin él…` | El programa se comporta de otra manera cuando lo siguen. Suele depender del tiempo o del orden de los hilos: pon `"determinista": false`. |
+| `la nota de «…» no encuentra su línea` | Detrás vienen las líneas que sí salen de ese trozo. O el compilador ha hecho otra cosa, y entonces cambia la explicación, o lo ha atribuido a otra parte del código, y entonces cambia `de`. |
+| `la nota de «…» puede ser de 2 líneas` | Copia más de la línea en `contiene`: `addq (%rdi)` en vez de `addq`. |
+| `genera otro código al pedirle información de depuración` | Es muy raro. Avisa a quien lleva esta herramienta con el archivo y las opciones. |
 | `alárgalo hasta que solo aparezca una` | Un trozo de código de una nota o de un comentario sale en varios sitios. Copia un poco más de la línea. |
 
 Un aviso que no es de esta herramienta, pero que vas a ver al pasar `pnpm verificar` antes de subir los ejemplos: si las pruebas de navegador fallan todas a la vez con `Socket path too long`, tu `TMPDIR` es demasiado largo. Chrome crea un socket dentro de esa carpeta y Linux no admite rutas de socket de más de 107 caracteres. Pásalo con el temporal por omisión: `env -u TMPDIR pnpm verificar`.

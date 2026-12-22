@@ -1,0 +1,45 @@
+{
+  "id": "procedencia-de-punteros/trucos",
+  "titulo": "Tres trucos con direcciones",
+  "archivos": [
+    "lista-xor.c",
+    "marca.c",
+    "bytes.c"
+  ],
+  "pasos": [
+    {
+      "id": "lista-xor",
+      "titulo": "Con dos compiladores y dos niveles",
+      "orden": "for f in lista-xor; do for c in gcc clang; do for o in -O0 -O2; do $c -std=c23 $o -w $f.c -o p && echo \"$f.c, $c $o: $(./p)\"; done; done; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "clang -O2: 10 20 30 40"
+        }
+      }
+    },
+    {
+      "id": "marca",
+      "titulo": "Con dos compiladores y dos niveles",
+      "orden": "for f in marca; do for c in gcc clang; do for o in -O0 -O2; do $c -std=c23 $o -w $f.c -o p && echo \"$f.c, $c $o: $(./p)\"; done; done; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "clang -O2: marcado=1 x=11"
+        }
+      }
+    },
+    {
+      "id": "bytes",
+      "titulo": "Con dos compiladores y dos niveles",
+      "orden": "for f in bytes; do for c in gcc clang; do for o in -O0 -O2; do $c -std=c23 $o -w $f.c -o p && echo \"$f.c, $c $o: $(./p)\"; done; done; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "clang -O2: 11"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

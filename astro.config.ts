@@ -21,7 +21,7 @@ export default defineConfig({
   markdown: {
     processor: unified({
       remarkPlugins: [remarkMath],
-      rehypePlugins: [rehypeHeadingIds, cifrasSinPartir, tablasEstrechas, renglones, formulas],
+      rehypePlugins: [rehypeHeadingIds, tablasEstrechas, cifrasSinPartir, renglones, formulas],
       // Convertiría el `--` de `--frozen-lockfile` en una raya. Las comillas ya se escriben bien a mano.
       smartypants: false,
     }),

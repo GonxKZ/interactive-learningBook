@@ -1,0 +1,32 @@
+{
+  "id": "procedencia-de-punteros/ida-y-vuelta",
+  "titulo": "Un puntero que pasa por un entero y vuelve",
+  "archivos": [
+    "vuelta.c"
+  ],
+  "pasos": [
+    {
+      "id": "llvm",
+      "titulo": "Lo que queda en LLVM con -O2",
+      "orden": "clang -std=c23 -O2 -S -emit-llvm vuelta.c -o - | grep -A2 '^define' | sed 's/ local_unnamed_addr #0//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ret ptr %0"
+        }
+      }
+    },
+    {
+      "id": "gcc",
+      "titulo": "Lo que escribe GCC con -O2",
+      "orden": "gcc -std=c23 -O2 -c vuelta.c && objdump -d -M intel --no-show-raw-insn vuelta.o | tail -n +7",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mov    rax,rdi"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

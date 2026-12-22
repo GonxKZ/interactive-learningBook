@@ -2,7 +2,7 @@ import { definirTermino } from '#dominio/ontologia/termino.ts';
 
 export default definirTermino({
   id: 'bit-banding',
-  nombre: '*bit-banding*',
+  nombre: 'bit-banding',
   ingles: 'bit-banding',
   variantes: ['bit-band', 'bit banding'],
   necesidad:

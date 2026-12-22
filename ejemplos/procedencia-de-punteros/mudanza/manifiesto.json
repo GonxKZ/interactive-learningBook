@@ -1,0 +1,41 @@
+{
+  "id": "procedencia-de-punteros/mudanza",
+  "titulo": "Un array que crece sin moverse",
+  "archivos": [
+    "crece.c"
+  ],
+  "pasos": [
+    {
+      "id": "clang-o2",
+      "titulo": "Clang con -O2",
+      "orden": "clang -std=c23 -O2 crece.c -o crece && ./crece",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "primera: 5, notas[0]: 9"
+        }
+      }
+    },
+    {
+      "id": "niveles",
+      "titulo": "Con dos compiladores y dos niveles",
+      "orden": "for c in gcc clang; do for o in -O0 -O2; do $c -std=c23 $o -w crece.c -o p && echo \"crece.c, $c $o: $(./p)\"; done; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "crece.c, clang -O2: primera: 5, notas[0]: 9"
+        }
+      }
+    },
+    {
+      "id": "aviso",
+      "titulo": "GCC con -Wall",
+      "orden": "gcc -std=c23 -O2 -Wall -c crece.c",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "may be used after"
+      }
+    }
+  ],
+  "determinista": true
+}

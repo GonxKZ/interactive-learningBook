@@ -1,0 +1,65 @@
+{
+  "id": "tiempo-real/pathfinder",
+  "huella": "8a08146776fe25e5ab001f98abeb6e0ddc80eded8ac729a750af0d6143ec4704",
+  "huellas": {
+    "manifiesto": "2163c106ed3bd3779f8ed022797e5f5800aa457d85a81f14911fc523f9201c11",
+    "archivos": [
+      {
+        "nombre": "marte.c",
+        "huella": "b38c1a4bcc340e8c927ced9a388723cecc20d980988e122bf79f8b6d11d5649f"
+      },
+      {
+        "nombre": "bolsillo.c",
+        "huella": "b0d13e938285cb4cb0129671d1977f902f91ce956fbd16d4191d2e3334fd925f"
+      },
+      {
+        "nombre": "bolsillo.h",
+        "huella": "d940441cc9b416ed1adffce0dfd3516ba9697819acb33c74749ec73385394be1"
+      },
+      {
+        "nombre": "cambiar.s",
+        "huella": "8fdc4a8445242b75b49faa4a92749ec4dbe71aa47e3b4e40e2433e0b6b8f18c5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T06:52:38.564Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "poca-carga",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 marte.c bolsillo.c cambiar.s -o marte && ./marte 3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tic 8: bc_dist ha repartido los datos\ntic       0123456789012345\nbc_sched  #...........#...\nbc_dist   ...#xxx#.......#\nmedias    ..#.##..........\nmeteo     .#....#.........\n",
+      "errores": ""
+    },
+    {
+      "id": "mucha-carga",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 marte.c bolsillo.c cambiar.s -o marte && ./marte 10",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tic 12: bc_dist no ha terminado. Se reinicia el ordenador\n\ntic       0123456789012345\nbc_sched  #...............\nbc_dist   ...#xxxxxxxx....\nmedias    ..#.########....\nmeteo     .#..............\n",
+      "errores": ""
+    },
+    {
+      "id": "herencia",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -DHERENCIA marte.c bolsillo.c cambiar.s -o marte && ./marte 10",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tic 6: bc_dist ha repartido los datos\ntic       0123456789012345\nbc_sched  #...........#...\nbc_dist   ...#x#.........#\nmedias    ..#...######.##.\nmeteo     .#..#...........\n",
+      "errores": ""
+    },
+    {
+      "id": "techo",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -DTECHO marte.c bolsillo.c cambiar.s -o marte && ./marte 10",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tic 5: bc_dist ha repartido los datos\ntic       0123456789012345\nbc_sched  #...........#...\nbc_dist   ...##..........#\nmedias    .....#######.##.\nmeteo     .##.............\n",
+      "errores": ""
+    }
+  ]
+}

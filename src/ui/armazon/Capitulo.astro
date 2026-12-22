@@ -15,7 +15,9 @@ import katexTamano2 from 'katex/dist/fonts/KaTeX_Size2-Regular.woff2?url';
 import { direccionDe } from '#aplicacion/direcciones.ts';
 import type { FichaDeCapitulo, Vecino } from '#aplicacion/lectura/capitulo.ts';
 import { direccionDeVolumen, ROMANOS } from '#aplicacion/lectura/volumenes.ts';
-import { sinMarcas, titularHtml } from '#ui/texto/titular.ts';
+import { aTextoPlano } from '#dominio/texto/marcado.ts';
+import { Marcado } from '#ui/texto/Marcado.tsx';
+import { titularHtml } from '#ui/texto/titular.ts';
 import Documento from './Documento.astro';
 import { letrasDeKatex } from './formulas.ts';
 import type { LetraDeKatex } from './formulas.ts';
@@ -66,7 +68,7 @@ const detallado = indice.reduce((suma, { dentro }) => suma + 1 + dentro.length, 
 
 <Documento
   titulo={ficha.titulo}
-  descripcion={sinMarcas(ficha.pregunta)}
+  descripcion={aTextoPlano(ficha.pregunta, String)}
   volumen={volumen}
   capitulo={ficha.id}
   letras={letras}
@@ -90,7 +92,11 @@ const detallado = indice.reduce((suma, { dentro }) => suma + 1 + dentro.length, 
         </p>
       )}
       <h1 set:html={titularHtml(ficha.titulo)} />
-      {ficha.pregunta !== '' && <p class="portadilla__pregunta" set:html={titularHtml(ficha.pregunta)} />}
+      {ficha.pregunta !== '' && (
+        <p class="portadilla__pregunta">
+          <Marcado texto={ficha.pregunta} />
+        </p>
+      )}
       <Otros
         clase="portadilla__antes"
         entrada="Si llegas directamente aquí, conviene leer antes"
@@ -99,7 +105,11 @@ const detallado = indice.reduce((suma, { dentro }) => suma + 1 + dentro.length, 
     </header>
     {(ficha.promesa !== '' || indice.length > 1) && (
       <section class="guion" aria-label="Qué hay en este capítulo">
-        {ficha.promesa !== '' && <p class="guion__promesa" set:html={titularHtml(ficha.promesa)} />}
+        {ficha.promesa !== '' && (
+          <p class="guion__promesa">
+            <Marcado texto={ficha.promesa} />
+          </p>
+        )}
         {indice.length > 1 && (
           <nav class="portadilla__indice" aria-label="En este capítulo">
             <ol>

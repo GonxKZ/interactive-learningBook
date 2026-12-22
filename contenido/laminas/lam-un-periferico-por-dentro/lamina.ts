@@ -9,8 +9,12 @@ const lamina: Lamina = {
   pregunta: '¿Qué recorre un número desde que el procesador lo escribe hasta que se enciende la luz?',
   omite: [
     'Dibuja por dentro una sola pata, la 8. Las otras quince del puerto son iguales.',
-    'No dibuja las resistencias internas que tiran de una entrada hacia arriba o hacia abajo, ni las funciones alternativas con las que una pata pasa a manejarla otro periférico.',
+    'No dibuja las resistencias internas que tiran de una entrada hacia arriba o hacia abajo, ni las funciones alternativas con las que una pata pasa a manejarla otro periférico. Si se elige una, los dos transistores se quedan sin conducir.',
+    'En `IDR` solo se sabe el nivel de las patas que maneja el puerto. Las demás dependen de lo que haya conectado fuera, y sus casillas se quedan a media luz.',
+    'De cada registro se dibujan los bits que se usan. `IDR`, `ODR` y `BRR` tienen 16 y `LCKR`, 17. Los que faltan hasta 32 están reservados.',
+    'El cerrojo de `LCKR` se ve y no se puede echar. En el chip, los bits de las patas elegidas dejarían de cambiar en `CRL` y `CRH`.',
     'El camino por dentro del bloque es un esquema, no el circuito de ST. Tampoco se ve que entre el procesador y el puerto hay un puente entre dos buses.',
+    'El tamaño de la placa y dónde cae cada bloque en el silicio son ilustración. El encapsulado tiene las medidas que da ST en la hoja de características del STM32F100xB, y la PC8 está donde dice su tabla 4, en la pata 39.',
   ],
   fuentes: [brown('p. 41 a 45, 57 y 61 a 67'), valvano('§6.2 y §6.3')],
   piezas: [
@@ -45,6 +49,7 @@ const lamina: Lamina = {
       porQue:
         'Un cable propio entre el procesador y cada registro del chip serían miles. Con uno compartido basta con decir a quién va cada cosa.',
       sinElla: 'El procesador no puede llegar a ningún periférico ni a la memoria.',
+      detalle: ['La casilla suelta de su izquierda se enciende cuando el acceso es una escritura.'],
     },
     {
       id: 'linea-de-direccion',
@@ -117,6 +122,9 @@ const lamina: Lamina = {
       queEs: 'El registro con un bit por periférico. El del puerto C es el 4.',
       porQue: 'El programa tiene que poder elegir qué enciende.',
       sinElla: 'No hay manera de dar reloj al puerto C, y las escrituras en él no hacen nada.',
+      detalle: [
+        'De sus 32 bits, 15 son de algún periférico. Por eso `led.c` lo lee antes de escribirlo: para no quitarle el reloj a otro.',
+      ],
       cifras: [
         { nombre: 'Dirección', valor: '0x40021018', categoria: 'implementacion', matiz: 'en el STM32F100' },
       ],
@@ -179,13 +187,15 @@ const lamina: Lamina = {
       nombre: 'IDR',
       ingles: 'input data register',
       categoria: 'implementacion',
-      queEs: 'Lo que hay ahora mismo en las 16 patas. Solo se lee.',
+      queEs: 'El nivel que tenían las 16 patas en el último flanco del reloj del puerto. Solo se lee.',
       porQue: 'Para saber si alguien ha pulsado un botón hay que poder mirar el cable.',
+      sinElla: 'El programa podría mover las patas y no se enteraría de lo que pasa fuera.',
       cifras: [
         { nombre: 'Dirección', valor: '0x40011008', categoria: 'implementacion', matiz: 'en el puerto C' },
       ],
       detalle: [
         'Escribir aquí no hace nada. El compilador de C solo avisa si el registro se declara `const volatile`.',
+        'Se usan los 16 bits de abajo. Los otros 16 están reservados.',
       ],
       cita: brown('p. 42 y 65'),
     },
@@ -204,6 +214,7 @@ const lamina: Lamina = {
       ],
       detalle: [
         'Se puede leer y escribir entero. Para cambiar una sola pata hay que leerlo, modificar un bit y escribirlo de vuelta, y mientras tanto otro puede haber cambiado otra.',
+        'Se usan los 16 bits de abajo. Los otros 16 están reservados.',
       ],
       cita: brown('p. 42 y 65'),
     },
@@ -216,11 +227,14 @@ const lamina: Lamina = {
       queEs:
         'El registro que sube o baja patas sueltas. Un 1 en los 16 bits bajos sube la pata, y en los 16 altos la baja.',
       porQue: 'Cambiar un bit de ODR son tres pasos, y otra parte del programa puede colarse por medio.',
+      sinElla:
+        'Habría que leer ODR, cambiar un bit y escribirlo, y lo que otro cambiara entretanto se perdería.',
       cifras: [
         { nombre: 'Dirección', valor: '0x40011010', categoria: 'implementacion', matiz: 'en el puerto C' },
       ],
       detalle: [
         'Los bits a 0 quieren decir «deja esta pata como esté». Por eso no hace falta leer nada antes.',
+        'Si se pide a la vez subir y bajar la misma pata, gana subirla.',
       ],
       cita: brown('p. 45 y 65'),
     },
@@ -232,7 +246,9 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Hace la mitad del trabajo de BSRR, porque solo baja patas.',
       porQue:
-        'Para apagar la pata 8 se escribe el mismo número que para encenderla, sin desplazarlo 16 lugares.',
+        'Por comodidad. Para apagar la pata 8 se escribe aquí el mismo número que la enciende en BSRR, sin desplazarlo 16 lugares.',
+      sinElla: 'Las patas se bajarían con los 16 bits altos de BSRR, que hacen lo mismo.',
+      detalle: ['Se usan los 16 bits de abajo. Los otros 16 están reservados.'],
       cifras: [
         { nombre: 'Dirección', valor: '0x40011014', categoria: 'implementacion', matiz: 'en el puerto C' },
       ],
@@ -245,9 +261,13 @@ const lamina: Lamina = {
       ingles: 'lock register',
       categoria: 'implementacion',
       queEs:
-        'Un cerrojo para la configuración de las patas, que se echa con una secuencia especial de escrituras.',
+        'Un cerrojo para la configuración, con un bit por pata. Cada uno congela los cuatro bits de su pata en CRL o en CRH hasta el siguiente reinicio.',
       porQue:
         'Un programa con un error podría convertir en salida una pata que tiene otro chip empujando y provocar un cortocircuito.',
+      sinElla: 'Cualquier escritura equivocada en CRL o en CRH cambiaría para qué sirve una pata.',
+      detalle: [
+        'Se echa escribiendo 1, 0 y 1 en el bit 16, sin tocar los de abajo, y leyéndolo después. Es difícil que un programa lo haga por error.',
+      ],
       cita: brown('p. 42'),
     },
     {
@@ -260,7 +280,7 @@ const lamina: Lamina = {
       porQue: 'Un biestable no puede dar la corriente que pide una luz. Hace falta algo más grande detrás.',
       sinElla: 'El bit cambia dentro del chip y fuera no se nota.',
       detalle: [
-        'En una salida *push-pull* conduce siempre uno de los dos. En una de drenador abierto solo está el de abajo, y para subir la pata hace falta una resistencia fuera.',
+        'En una salida *push-pull* conduce uno u otro. En una de drenador abierto solo está el de abajo, y para subir la pata hace falta una resistencia fuera.',
       ],
       cita: brown('p. 63, tabla 4.2'),
     },
@@ -272,6 +292,7 @@ const lamina: Lamina = {
       categoria: 'ilustracion',
       queEs: 'El circuito que mira la tensión de la pata y dice si es un 0 o un 1.',
       porQue: 'Por el cable entra una tensión cualquiera, y dentro del chip solo hay ceros y unos.',
+      sinElla: 'IDR no tendría de dónde copiar, y el programa estaría a ciegas.',
       cita: valvano('§6.2, fig. 6.5'),
     },
     {
@@ -280,8 +301,9 @@ const lamina: Lamina = {
       nombre: 'Pata PC8',
       ingles: 'pin',
       categoria: 'implementacion',
-      queEs: 'El trozo de metal que sale del chip y se suelda a la placa.',
-      porQue: 'Es por donde se sale del chip.',
+      queEs: 'El trozo de metal que sale del chip y se suelda a la placa. De las 64 que hay, es la 39.',
+      porQue:
+        'Los contactos del silicio son diminutos y frágiles. El metal los lleva hasta un tamaño que se puede soldar.',
       sinElla: 'No hay por dónde sacar la corriente.',
       cita: brown('p. 67'),
     },
@@ -292,8 +314,54 @@ const lamina: Lamina = {
       ingles: 'LED',
       categoria: 'implementacion',
       queEs: 'Un diodo que da luz cuando lo atraviesa corriente, con una resistencia que la limita.',
-      porQue: 'Es la manera más barata de saber que un programa sin pantalla está vivo.',
+      porQue: 'Un programa sin pantalla necesita alguna manera de enseñar que está vivo.',
+      sinElla: 'El bit cambiaría igual, la pata subiría igual y nadie vería nada.',
       cita: brown('p. 67'),
+    },
+    {
+      id: 'placa',
+      padre: null,
+      nombre: 'Placa',
+      ingles: 'printed circuit board',
+      categoria: 'ilustracion',
+      queEs: 'Una lámina aislante con pistas de cobre, donde están soldados el chip y la luz.',
+      porQue: 'El chip y la luz tienen que estar sujetos y unidos por un cable, y las pistas son ese cable.',
+      sinElla: 'Habría que soldar un hilo de cada pata a cada cosa.',
+    },
+    {
+      id: 'encapsulado',
+      padre: null,
+      nombre: 'Encapsulado',
+      ingles: 'package',
+      categoria: 'implementacion',
+      queEs: 'La resina que envuelve el silicio, con 64 patas de metal, 16 por lado.',
+      porQue: 'El silicio se rompe con facilidad y no se puede soldar tal cual a una placa.',
+      sinElla: 'No habría por dónde agarrar el chip.',
+      cifras: [
+        {
+          nombre: 'Lado',
+          valor: '10 mm',
+          categoria: 'implementacion',
+          matiz: 'el LQFP64, según la hoja de características',
+        },
+        {
+          nombre: 'De una pata a la siguiente',
+          valor: '0,5 mm',
+          categoria: 'implementacion',
+          matiz: 'el LQFP64, según la hoja de características',
+        },
+      ],
+    },
+    {
+      id: 'silicio',
+      padre: null,
+      nombre: 'Silicio',
+      ingles: 'die',
+      categoria: 'ilustracion',
+      queEs: 'El cristal donde están hechos el procesador, los buses y los periféricos.',
+      porQue:
+        'Todo lo que hay en él se fabrica a la vez, así que añadir un periférico no es añadir otro chip.',
+      sinElla: 'No hay circuito. Lo demás solo lo sujeta y lo conecta.',
     },
   ],
   relaciones: [
@@ -352,6 +420,12 @@ const lamina: Lamina = {
       explicacion: 'Sin flancos, sus biestables no copian nada.',
     },
     {
+      tipo: 'necesita',
+      desde: 'idr',
+      hacia: 'reloj-del-puerto',
+      explicacion: 'Mira las patas en cada flanco. Con el reloj cortado, leerlo da 0.',
+    },
+    {
       tipo: 'transforma',
       desde: 'bsrr',
       hacia: 'odr',
@@ -379,7 +453,7 @@ const lamina: Lamina = {
       tipo: 'protege',
       desde: 'lckr',
       hacia: 'configuracion',
-      explicacion: 'Con el cerrojo echado, no se puede cambiar.',
+      explicacion: 'Con el cerrojo echado, los cuatro bits de las patas elegidas no cambian.',
     },
     {
       tipo: 'alimenta',
@@ -412,6 +486,15 @@ const lamina: Lamina = {
       explicacion: 'Enseña el nivel que tiene la pata, lo haya puesto el chip o alguien de fuera.',
     },
     { tipo: 'necesita', desde: 'luz', hacia: 'pata', explicacion: 'Sin corriente no hay luz.' },
+    { tipo: 'protege', desde: 'encapsulado', hacia: 'silicio', explicacion: 'Lo envuelve en resina.' },
+    { tipo: 'posee', desde: 'encapsulado', hacia: 'pata', explicacion: 'Es una de sus 64.' },
+    { tipo: 'posee', desde: 'silicio', hacia: 'puerto-c', explicacion: 'Está hecho en el mismo cristal.' },
+    {
+      tipo: 'posee',
+      desde: 'placa',
+      hacia: 'luz',
+      explicacion: 'La lleva soldada, unida al chip por una pista.',
+    },
   ],
   recorridos: [
     {
@@ -423,7 +506,10 @@ const lamina: Lamina = {
           texto: 'Ejecuta una instrucción `str` con el número 256 y la dirección `0x40011010`.',
         },
         { pieza: 'linea-de-direccion', texto: 'La dirección sale por el bus.' },
-        { pieza: 'decodificador', texto: 'Empieza por `0x400110`, así que es para el puerto C.' },
+        {
+          pieza: 'decodificador',
+          texto: 'Está entre `0x40011000` y `0x400113FF`, así que es para el puerto C.',
+        },
         {
           pieza: 'bsrr',
           texto: 'Los bits de abajo, `0x10`, eligen este registro. Le llega un 1 en el bit 8.',
@@ -444,8 +530,12 @@ const lamina: Lamina = {
       pasos: [
         { pieza: 'pata', texto: 'En el cable hay una tensión, la ponga quien la ponga.' },
         { pieza: 'etapa-de-entrada', texto: 'Se convierte en un 0 o en un 1.' },
-        { pieza: 'idr', texto: 'Queda en el bit 8, que se renueva solo.' },
-        { pieza: 'linea-de-dato', texto: 'Cuando el programa lee `IDR`, los 16 bits salen por el bus.' },
+        { pieza: 'idr', texto: 'Queda en el bit 8, que se renueva en cada flanco del reloj.' },
+        {
+          pieza: 'linea-de-dato',
+          texto:
+            'Cuando el programa lee `IDR`, salen 32 bits por el bus. Los de las patas son los 16 de abajo.',
+        },
         {
           pieza: 'procesador',
           texto: 'Llegan a un registro del procesador, y ahí se quedan aunque la pata cambie.',
@@ -461,8 +551,11 @@ const lamina: Lamina = {
           pieza: 'procesador',
           texto: 'Pone a 1 el bit 8 de su copia. En ese momento, otra parte del programa enciende la verde.',
         },
-        { pieza: 'odr', texto: 'El programa escribe su copia, que tiene un 0 en el bit 9.' },
-        { pieza: 'etapa-de-salida', texto: 'La azul se enciende y la verde se apaga.' },
+        { pieza: 'linea-de-dato', texto: 'El programa escribe su copia, que tiene un 0 en el bit 9.' },
+        {
+          pieza: 'odr',
+          texto: 'El bit 8 queda a 1 y el 9 vuelve a 0. La azul se enciende y la verde se apaga.',
+        },
       ],
     },
   ],

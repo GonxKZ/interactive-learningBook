@@ -1,0 +1,44 @@
+{
+  "id": "medir-la-memoria/la-cuenta-del-grupo",
+  "titulo": "Un grupo con 256 MiB de máximo",
+  "archivos": [
+    "llenar.c",
+    "grupo.sh"
+  ],
+  "pasos": [
+    {
+      "id": "preparar",
+      "titulo": "Crear un archivo de 250 MiB en un disco y sacarlo de la memoria",
+      "orden": "stat -f -c %T . && head -c 250M /dev/urandom > datos && sync datos && dd of=datos oflag=nocache conv=notrunc count=0 status=none && fincore -n datos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "ext2/ext3"
+        }
+      }
+    },
+    {
+      "id": "compilar",
+      "titulo": "Compilar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra llenar.c -o llenar",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar con un máximo de 256 MiB",
+      "orden": "GRUPO=$(sh grupo.sh) ./llenar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "tras soltar los 64 MiB"
+        }
+      },
+      "limites": {
+        "memoriaMiB": 256
+      }
+    }
+  ],
+  "determinista": false
+}

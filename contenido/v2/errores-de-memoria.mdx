@@ -109,9 +109,9 @@ Caerse, por lo menos, avisa. Vuelve ahora al bloque de `lema` que se quedó en l
   ejemplo="errores-de-memoria/lejos"
   paso="veinticinco"
 >
-  <Opcion salida="tu saldo: 1000 monedas">`tu saldo: 1000 monedas`, porque nadie ha vuelto a escribir en `saldo`</Opcion>
+  <Opcion salida="tu saldo: 1000 monedas">`tu saldo: 1000 monedas`</Opcion>
   <Opcion salida="tu saldo: a del reino.">`tu saldo: a del reino.`</Opcion>
-  <Opcion salida="invalid">Nada, porque el programa aborta en `malloc(100)`</Opcion>
+  <Opcion salida="invalid">Nada. Aborta en `malloc(100)`</Opcion>
   <Respuesta>
   `malloc(100)` necesita un bloque de 112 bytes, busca en su lista y encuentra el de `lema`, que en realidad mide 32. La copia del aviso, que cabe de sobra en los cien bytes pedidos, sale por el final del bloque, pasa por encima de la cabecera de `saldo` y acaba dentro de `saldo`.
 
@@ -165,15 +165,15 @@ El montón no es el único sitio con vecinos. Este bucle recorre un array de die
   ejemplo="errores-de-memoria/una-casilla-de-mas"
   paso="clang-o0"
 >
-  <Opcion salida="11 vueltas">`11 vueltas`, porque `i` va de 0 a 10</Opcion>
-  <Opcion salida="stack smashing detected">Nada, porque aborta al escribir en `casillas[10]`</Opcion>
+  <Opcion salida="11 vueltas">`11 vueltas`</Opcion>
+  <Opcion salida="stack smashing detected">Nada. Aborta al escribir en `casillas[10]`</Opcion>
   <Opcion salida="1000 vueltas y sigue">`1000 vueltas y sigue`</Opcion>
   <Respuesta>
   `casillas[10]` cae justo encima de `i`. Al llegar a 10, el bucle escribe un cero en la casilla que no existe, `i` vuelve a valer 0 y la cuenta empieza otra vez.
   </Respuesta>
 </Predice>
 
-El ensamblador que ha escrito Clang lo confirma. El array empieza 48 bytes por debajo de `rbp`, y diez enteros de cuatro bytes ocupan 40, así que `casillas[10]` está 8 bytes por debajo de `rbp`. Ahí vive `i`.
+El ensamblador que ha escrito Clang explica por qué ese bucle no acaba nunca. El array empieza 48 bytes por debajo de `rbp`, y diez enteros de cuatro bytes ocupan 40, así que `casillas[10]` está 8 bytes por debajo de `rbp`. Ahí vive `i`, y ponerla a cero es empezar otra vez.
 
 <Salida ejemplo="errores-de-memoria/una-casilla-de-mas" paso="donde-esta-cada-una" />
 
@@ -258,9 +258,9 @@ Volvamos a la simulación de partículas. Unas nacen, otras mueren, y hay una c�
   ejemplo="errores-de-memoria/camara"
   paso="ejecutar"
 >
-  <Opcion salida={'sigo a la 7, en (10, 20)\nsigo a la 7'}>`sigo a la 7, en (10, 20)`, lo último que se supo de ella</Opcion>
+  <Opcion salida={'sigo a la 7, en (10, 20)\nsigo a la 7'}>`sigo a la 7, en (10, 20)`</Opcion>
   <Opcion salida="sigo a la 8, en (300, 400)">`sigo a la 8, en (300, 400)`</Opcion>
-  <Opcion salida="Segmentation fault">Nada, porque el programa muere al leer memoria liberada</Opcion>
+  <Opcion salida="Segmentation fault">Nada. El programa muere al leer memoria liberada</Opcion>
   <Respuesta>
   `free` deja el bloque de la 7 el primero de la lista de bloques libres de ese tamaño, y el `malloc` de la 8 pide lo mismo, así que se lleva justo ese. La dirección que guarda la cámara es ahora la de la 8.
 
@@ -268,7 +268,7 @@ Volvamos a la simulación de partículas. Unas nacen, otras mueren, y hay una c�
   </Respuesta>
 </Predice>
 
-Mira también la última línea. La cámara ha puesto a 0 la `x` de su partícula y quien ha saltado al borde de la pantalla es la 8, que no tiene nada que ver con la cámara. Quien investigue por qué la 8 da saltos leerá el código que mueve la 8 y no encontrará nada.
+La última línea del programa todavía es peor. La cámara pone a 0 la `x` de su partícula y quien salta al borde de la pantalla es la 8, que no tiene nada que ver con la cámara. Quien investigue por qué la 8 da saltos leerá el código que mueve la 8 y no encontrará nada.
 
 Sigue los punteros paso a paso. Cuando nazca la 8, compara la dirección que devuelve `malloc` con la que guarda `seguida`.
 
@@ -306,9 +306,9 @@ La 7 tiene masa 2 y va a 3 metros por segundo, así que su energía es $2 \cdot 
   ejemplo="errores-de-memoria/misma-direccion"
   paso="por-direccion"
 >
-  <Opcion salida="la 8 tiene 100 J">100 J, porque es otra partícula y hay que hacer la cuenta</Opcion>
-  <Opcion salida="la 8 tiene 9 J">9 J, los de la 7</Opcion>
-  <Opcion salida="la 8 tiene 0 J">0 J, porque su bloque todavía no tiene nada</Opcion>
+  <Opcion salida="la 8 tiene 100 J">100 J</Opcion>
+  <Opcion salida="la 8 tiene 9 J">9 J</Opcion>
+  <Opcion salida="la 8 tiene 0 J">0 J</Opcion>
   <Respuesta>
   La 8 ha nacido en el bloque de la 7, así que `p == ultima` es cierto y `energia` contesta con lo que tenía guardado.
 
@@ -316,7 +316,7 @@ La 7 tiene masa 2 y va a 3 metros por segundo, así que su energía es $2 \cdot 
   </Respuesta>
 </Predice>
 
-Aquí nadie ha leído memoria liberada, ni ha escrito donde no debía. `ultima` está colgante, pero el programa no la usa para llegar a ninguna parte y solo compara su valor con otro. La comparación dice la verdad, las dos direcciones son iguales. Lo falso era la idea de que una dirección identifica a un objeto para siempre. Lo identifica mientras vive.
+El programa contesta con la energía de la 7, y nadie ha leído memoria liberada ni ha escrito donde no debía. `ultima` está colgante, pero el programa no la usa para llegar a ninguna parte y solo compara su valor con otro. La comparación dice la verdad, las dos direcciones son iguales. Lo falso era la idea de que una dirección identifica a un objeto para siempre. Lo identifica mientras vive.
 
 Se llama <Define id="problema-aba">problema ABA</Define> por la forma que tiene desde fuera. Miras y hay un valor A, dejas de mirar, cambia a B, vuelve a A, y cuando miras otra vez das por hecho que no ha pasado nada. El caso clásico es de varios hilos que comparten una pila sin cerrojos, y Drepper lo dibuja paso a paso <F id="drepper-2007-memory" en="pág. 90" />. Se cuenta en <C id="sin-cerrojos">Estructuras sin cerrojos</C>. El nuestro tiene un solo hilo, y lo único que hace falta es un `malloc` que reutilice direcciones.
 
@@ -396,7 +396,7 @@ Un `bool` vale `true` o `false`, así que una de las dos frases tiene que salir.
   </Respuesta>
 </Predice>
 
-<Epi c="norma">Leer una variable local sin inicializar, si nadie ha tomado su dirección, es comportamiento indefinido</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.2.1, párr. 2" />. Clang razona a partir de ahí. Un programa correcto nunca llega a ese `if`, y como `main` llega siempre, es que a `main` no la llama nadie. Una función a la que nadie llama no necesita instrucciones. El código de arranque la llama de todas formas, y el procesador ejecuta lo que encuentra en esa dirección, que en este archivo es `_fini`, un trozo de código de cierre que el enlazador pone en todos los programas de C:
+<Epi c="norma">Leer una variable local sin inicializar, si nadie ha tomado su dirección, es comportamiento indefinido</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.2.1, párr. 2" />. Clang razona a partir de ahí, y su programa no escribe nada y termina con el código 232. Un programa correcto nunca llega a ese `if`, y como `main` llega siempre, es que a `main` no la llama nadie. Una función a la que nadie llama no necesita instrucciones. El código de arranque la llama de todas formas, y el procesador ejecuta lo que encuentra en esa dirección, que en este archivo es `_fini`, un trozo de código de cierre que el enlazador pone en todos los programas de C:
 
 <Salida ejemplo="errores-de-memoria/luz" paso="simbolos" />
 

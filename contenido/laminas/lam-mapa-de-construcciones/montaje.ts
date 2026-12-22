@@ -17,8 +17,8 @@ export const LINEAS = {
   4: ['define'],
   6: ['tipo-nuevo'],
   12: ['prototipo'],
-  17: ['tipo', 'declarador', 'inicial', 'constante'],
-  23: ['repetir', 'tipo', 'declarador', 'inicial', 'expresion', 'operador', 'constante', 'bloque'],
+  17: ['tipo', 'declarador', 'inicial', 'operador', 'constante'],
+  23: ['repetir', 'tipo', 'declarador', 'inicial', 'operador', 'constante', 'bloque'],
   25: ['llamada', 'constante'],
   27: ['operador', 'llamada', 'puntero', 'acceso'],
   35: ['operador', 'acceso', 'constante'],
@@ -122,11 +122,16 @@ export function montaje({ linea }: Estado): Montaje {
   return {
     metros: 0.01,
     pose: {
-      mira: [0, 1, fuera.fondo * 0.06],
-      distancia: Math.max(fuera.ancho, fuera.fondo) * 2.05,
+      mira: [0.5, 1, fuera.fondo * 0.09],
+      distancia: Math.max(fuera.ancho, fuera.fondo) * 2.16,
       grados: -12,
       altura: 52,
     },
     solidos: CAJAS.map((caja) => bandeja(caja, encendidas, fuera)),
   };
 }
+
+/** En qué estado está el dibujo en cada paso de los recorridos de la lámina. */
+export const estadoDelPaso = (recorrido: string): Estado => ({
+  linea: recorrido === 'linea-23' ? 23 : 27,
+});

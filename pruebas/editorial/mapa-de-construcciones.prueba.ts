@@ -1,7 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import lamina from '#contenido/laminas/lam-mapa-de-construcciones/lamina.ts';
-import { CAJAS, LINEAS, montaje } from '#contenido/laminas/lam-mapa-de-construcciones/montaje.ts';
+import {
+  CAJAS,
+  estadoDelPaso,
+  LINEAS,
+  montaje,
+} from '#contenido/laminas/lam-mapa-de-construcciones/montaje.ts';
 
 const programa = readFileSync(
   new URL('../../ejemplos/leer-un-programa/particulas/particulas.c', import.meta.url),
@@ -62,6 +67,7 @@ describe('las líneas que se pueden encender', () => {
       acceso: /\]|->|\.\w/u,
       puntero: /&\w|\*\w/u,
       inicial: / = /u,
+      operador: /[-+*/%<>?]|==|&&|!=/u,
       llamada: /\b(?!for|while|if|switch|return)\w+\(/u,
     };
     for (const [linea, construcciones] of Object.entries(LINEAS)) {
@@ -78,5 +84,11 @@ describe('las líneas que se pueden encender', () => {
       .solidos.filter(({ luz }) => luz === 1)
       .map(({ id }) => id);
     expect(encendidas.toSorted()).toEqual([...LINEAS[27]].toSorted());
+  });
+});
+
+describe('los recorridos', () => {
+  it('cada uno enciende la línea de la que habla', () => {
+    for (const { id } of lamina.recorridos) expect(`linea-${String(estadoDelPaso(id).linea)}`).toBe(id);
   });
 });

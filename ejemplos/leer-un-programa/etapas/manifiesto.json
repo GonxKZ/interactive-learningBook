@@ -28,13 +28,24 @@
       }
     },
     {
-      "id": "relleno",
-      "titulo": "Cuántos bytes del ejecutable no son ceros",
-      "orden": "gcc -std=c23 -O0 particulas.c -o particulas && wc -c < particulas && tr -d '\\0' < particulas | wc -c",
+      "id": "trozos",
+      "titulo": "Qué bytes del ejecutable ocupa cada uno de los trozos que se cargan",
+      "orden": "gcc -std=c23 -O0 particulas.c -o particulas && readelf -lW particulas | grep LOAD",
       "espera": {
         "clase": "exito",
         "salida": {
-          "patron": "^\\d+\\n\\d+$"
+          "contiene": "R E"
+        }
+      }
+    },
+    {
+      "id": "sitios",
+      "titulo": "Dónde están la lista de huecos, la parada y el arranque",
+      "orden": "gcc -std=c23 -O0 -E particulas.c -o particulas.i && gcc -std=c23 -O0 -S particulas.i -o particulas.s && gcc -c particulas.s -o particulas.o && gcc particulas.o -o particulas && readelf -SW particulas.o | grep -F ' .rela.text' && readelf -SW particulas | grep -E ' \\.(plt|text) '",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": ".rela.text"
         }
       }
     },

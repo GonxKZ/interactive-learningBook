@@ -162,10 +162,11 @@ const lamina: Lamina = {
     {
       id: 'objeto/nota',
       padre: 'objeto',
-      nombre: 'La nota del hueco',
+      nombre: 'La lista de huecos',
       ingles: 'relocation',
       categoria: 'abi',
-      queEs: 'Una línea aparte que dice «en ese hueco va la distancia hasta `printf`».',
+      queEs:
+        'Dieciocho líneas, una por hueco. La de esta llamada dice «en ese hueco va la distancia hasta `printf`».',
       porQue: 'Sin ella no se distinguiría un hueco de cuatro ceros de verdad.',
       sinElla: 'El hueco se quedaría a cero, y la llamada saltaría a la instrucción de al lado.',
     },
@@ -194,10 +195,11 @@ const lamina: Lamina = {
       cifras: [
         bytes('16\u202F104'),
         {
-          nombre: 'Bytes que no son cero',
-          valor: '3390',
+          nombre: 'Relleno',
+          valor: '8027 bytes, casi la mitad',
           categoria: 'observacion',
-          matiz: 'el resto es relleno para que cada parte empiece donde le conviene al sistema',
+          matiz:
+            'ceros entre un trozo y el siguiente, para que cada uno empiece donde le conviene al sistema',
         },
       ],
     },
@@ -376,7 +378,7 @@ const lamina: Lamina = {
             'El compilador comprueba la llamada y la traduce. Al final salta a algo que se llama `printf`.',
         },
         { pieza: 'objeto/hueco', texto: 'El ensamblador escribe `e8` y deja cuatro bytes vacíos.' },
-        { pieza: 'objeto/nota', texto: 'Al lado apunta qué va en ese hueco.' },
+        { pieza: 'objeto/nota', texto: 'En una lista aparte apunta qué va en ese hueco.' },
         { pieza: 'ejecutable/llamada', texto: 'El enlazador lo rellena con una distancia.' },
         {
           pieza: 'ejecutable/parada',
@@ -399,7 +401,7 @@ const lamina: Lamina = {
         {
           pieza: 'ejecutable',
           texto:
-            'El ejecutable vuelve a crecer, hasta 16\u202F104. De ellos, 12\u202F714 son ceros de relleno.',
+            'El ejecutable vuelve a crecer, hasta 16\u202F104. Casi la mitad, 8027 bytes, es relleno entre un trozo y el siguiente.',
         },
       ],
     },

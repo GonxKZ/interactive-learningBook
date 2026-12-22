@@ -28,6 +28,8 @@ interface Trozo {
   readonly desde: number;
   readonly hasta: number;
   readonly tono: number;
+  /** Los que caen en el mismo sitio se reparten el ancho de la hoja. */
+  readonly lado?: 1 | -1;
 }
 
 interface Archivo {
@@ -35,7 +37,11 @@ interface Archivo {
   readonly nombre: string;
   readonly bytes: number;
   /** Dónde está la llamada y qué se lee ahí. */
-  readonly llamada: { readonly pieza: string; readonly en: number; readonly texto: string };
+  readonly llamada: {
+    readonly pieza: string;
+    readonly en: number;
+    readonly texto: string;
+  };
   readonly trozos: readonly Trozo[];
 }
 
@@ -74,8 +80,22 @@ export const ARCHIVOS: readonly Archivo[] = [
     bytes: 16_104,
     llamada: { pieza: 'ejecutable/llamada', en: 0x1207, texto: 'e8 64 fe ff ff' },
     trozos: [
-      { id: 'parada', pieza: 'ejecutable/parada', desde: 0x1020, hasta: 0x1080, tono: -0.6 },
-      { id: 'arranque', pieza: 'ejecutable/arranque', desde: 0x1080, hasta: 0x10b0, tono: 0.6 },
+      {
+        id: 'parada',
+        pieza: 'ejecutable/parada',
+        desde: 0x1020,
+        hasta: 0x1080,
+        tono: -0.6,
+        lado: 1,
+      },
+      {
+        id: 'arranque',
+        pieza: 'ejecutable/arranque',
+        desde: 0x1080,
+        hasta: 0x10b0,
+        tono: 0.6,
+        lado: -1,
+      },
     ],
   },
 ];
@@ -89,6 +109,17 @@ const PROGRAMAS = [
 
 const xDe = (lugar: number): number => (lugar - (ARCHIVOS.length - 1) / 2) * ENTRE_HOJAS - 2;
 const zDe = (byte: number): number => FRENTE - byte / BYTES_POR_UNIDAD;
+/** La tira empieza en su byte y sigue hacia el fondo, como todo lo que hay en la hoja. */
+const FONDO_DE_LA_TIRA = 0.9;
+const zDeLaTira = (byte: number): number => zDe(byte) - FONDO_DE_LA_TIRA / 2;
+/** Lo que suben las tiras al separarse. Los hilos suben lo mismo, y así no se sueltan. */
+const SUBE_LA_TIRA: V3 = [0, 3.4, 0];
+/** Dónde está cada arco. El último se corre a la izquierda para no tapar la tira del ejecutable. */
+const xDelArco = (lugar: number): number =>
+  (xDe(lugar) + xDe(lugar + 1)) / 2 - (lugar === PROGRAMAS.length - 1 ? 0.7 : 0);
+const Z_DEL_ARCO = 2.4;
+/** La biblioteca sube con la parada: las une un hilo. */
+const SUBE_LA_PARADA: V3 = [0, 2, 0];
 const turnoDe = (lugar: number): number => lugar / (ARCHIVOS.length + 1);
 
 /** Un trozo de menos de medio centímetro no se podría coger: se le da ese fondo y sobresale por los lados. */
@@ -122,28 +153,31 @@ function hoja({ pieza, nombre, bytes, llamada, trozos }: Archivo, lugar: number)
       aparte: [0, 0.6, 1],
       turno,
     },
-    ...trozos.map((trozo, i): Solido => ({
+    ...trozos.map((trozo): Solido => ({
       id: `trozo-${trozo.id}`,
       pieza: trozo.pieza,
       forma: 'caja',
-      en: [x, 0.12, (zDe(trozo.desde) + zDe(trozo.hasta)) / 2],
-      mide: [ANCHO - 0.4, 0.1, Math.max(FONDO_QUE_SE_COGE, (trozo.hasta - trozo.desde) / BYTES_POR_UNIDAD)],
+      en: [x + (trozo.lado ?? 0) * 1.2, 0.12, (zDe(trozo.desde) + zDe(trozo.hasta)) / 2],
+      mide: [
+        trozo.lado === undefined ? ANCHO - 0.4 : 2.2,
+        0.1,
+        Math.max(FONDO_QUE_SE_COGE, (trozo.hasta - trozo.desde) / BYTES_POR_UNIDAD),
+      ],
       material: 'papel',
       tono: trozo.tono,
-      // La parada y el arranque están pegados: cada uno sale hacia un lado.
-      aparte: [trozo.id === 'arranque' ? -2.5 : 0, 2 + i * 0.6, 0],
+      aparte: trozo.id === 'parada' ? SUBE_LA_PARADA : [0, 2, 0],
       turno: turno + 0.05,
     })),
     {
       id: `llamada-${pieza}`,
       pieza: llamada.pieza,
       forma: 'caja',
-      en: [x, 0.24, zDe(llamada.en)],
-      mide: [ANCHO + 0.6, 0.14, 0.9],
+      en: [x, 0.24, zDeLaTira(llamada.en)],
+      mide: [ANCHO + 0.6, 0.14, FONDO_DE_LA_TIRA],
       material: 'dato',
       luz: 1,
       impresos: [{ texto: llamada.texto, en: [0, 0], cuerpo: 0.6, letra: 'codigo' }],
-      aparte: [0, 3.4, 0],
+      aparte: SUBE_LA_TIRA,
       turno: turno + 0.1,
     },
   ];
@@ -153,8 +187,13 @@ const SALE: V3 = [0, 0, 6];
 
 /** Dos patas y un dintel de cartón. El papel entra por la izquierda y sale por la derecha. */
 function arco({ pieza, rotulo }: (typeof PROGRAMAS)[number], lugar: number): readonly Solido[] {
-  const x = (xDe(lugar) + xDe(lugar + 1)) / 2;
-  const comun = { pieza, material: 'carton', aparte: SALE, turno: turnoDe(lugar) + 0.12 } as const;
+  const x = xDelArco(lugar);
+  const comun = {
+    pieza,
+    material: 'carton',
+    aparte: SALE,
+    turno: turnoDe(lugar) + 0.12,
+  } as const;
   const pata = (lado: 1 | -1): Solido => ({
     ...comun,
     id: `${pieza}-pata-${lado === 1 ? 'delante' : 'detras'}`,
@@ -187,24 +226,31 @@ function arco({ pieza, rotulo }: (typeof PROGRAMAS)[number], lugar: number): rea
   ];
 }
 
-/** El camino de la llamada, de una hoja a la siguiente, por debajo del arco. */
+/** El camino de la llamada, de una hoja a la siguiente, por el hueco del arco. */
 function camino(lugar: number): readonly Solido[] {
   const [de, a] = [ARCHIVOS[lugar], ARCHIVOS[lugar + 1]];
   if (de === undefined || a === undefined) return [];
-  return [
-    {
-      id: `camino-${String(lugar)}`,
-      pieza: a.llamada.pieza,
-      forma: 'hilo',
-      en: [xDe(lugar) + ANCHO / 2 + 0.3, 0.34, zDe(de.llamada.en)],
-      hasta: [xDe(lugar + 1) - ANCHO / 2 - 0.3, 0.34, zDe(a.llamada.en)],
-      radio: 0.07,
-      arco: 0.4,
-      material: 'dato',
-      luz: 0.8,
-      turno: turnoDe(lugar + 1),
-    },
+  const [y, x] = [0.34, xDelArco(lugar)];
+  // Va hasta el arco, lo cruza por el medio y sigue. En línea recta atravesaría una pata.
+  const puntos: readonly V3[] = [
+    [xDe(lugar) + ANCHO / 2 + 0.3, y, zDeLaTira(de.llamada.en)],
+    [x - 1.1, y, Z_DEL_ARCO],
+    [x + 1.1, y, Z_DEL_ARCO],
+    [xDe(lugar + 1) - ANCHO / 2 - 0.3, y, zDeLaTira(a.llamada.en)],
   ];
+  return puntos.slice(1).map((hasta, i): Solido => ({
+    id: `camino-${String(lugar)}-${String(i)}`,
+    pieza: a.llamada.pieza,
+    forma: 'hilo',
+    en: puntos[i] ?? hasta,
+    hasta,
+    radio: 0.07,
+    arco: 0,
+    material: 'dato',
+    luz: 0.8,
+    aparte: SUBE_LA_TIRA,
+    turno: turnoDe(lugar + 1) + 0.1,
+  }));
 }
 
 const X_DE_LA_BIBLIOTECA = xDe(ARCHIVOS.length - 1) + 8;
@@ -223,7 +269,7 @@ function biblioteca(enMarcha: boolean): readonly Solido[] {
       { texto: 'libc.so.6', en: [0, -0.6], cuerpo: 0.8, letra: 'codigo' },
       { texto: 'printf', en: [0, 1], cuerpo: 0.7, letra: 'codigo', tinta: 'acento' },
     ],
-    aparte: [3, 0, 0],
+    aparte: SUBE_LA_PARADA,
     turno: 0.95,
   };
   if (!enMarcha) return [tomo];
@@ -233,12 +279,13 @@ function biblioteca(enMarcha: boolean): readonly Solido[] {
       id: 'salto-a-la-biblioteca',
       pieza: 'ejecutable/parada',
       forma: 'hilo',
-      en: [xDe(ARCHIVOS.length - 1) + ANCHO / 2, 0.3, zDe(0x1070)],
+      en: [xDe(ARCHIVOS.length - 1) + ANCHO / 2 - 0.2, 0.3, zDe(0x1070)],
       hasta: [X_DE_LA_BIBLIOTECA - 2.2, 2.4, 0.5],
       radio: 0.09,
       arco: 1.6,
       material: 'dato',
       luz: 1,
+      aparte: SUBE_LA_PARADA,
       turno: 0.95,
     },
   ];
@@ -248,7 +295,7 @@ export function montaje({ hechas }: Estado): Montaje {
   const hojas = Math.min(ARCHIVOS.length, hechas + 1);
   return {
     metros: 0.01,
-    pose: { mira: [2, 0, -3], distancia: 75, grados: -8, altura: 44 },
+    pose: { mira: [1.8, 0, -3], distancia: 84, grados: -8, altura: 44 },
     solidos: [
       ...ARCHIVOS.slice(0, hojas).flatMap(hoja),
       ...PROGRAMAS.flatMap(arco),
@@ -257,3 +304,13 @@ export function montaje({ hechas }: Estado): Montaje {
     ],
   };
 }
+
+const HECHAS: Readonly<Record<string, readonly Estado['hechas'][]>> = {
+  'una-llamada': [0, 1, 1, 2, 3, 3, 4, 5, 5],
+  'los-archivos': [0, 1, 2, 3, 4],
+};
+
+/** En qué estado está el dibujo en cada paso de los recorridos: cada hoja aparece cuando se cuenta. */
+export const estadoDelPaso = (recorrido: string, paso: number): Estado => ({
+  hechas: HECHAS[recorrido]?.[paso] ?? INICIAL.hechas,
+});

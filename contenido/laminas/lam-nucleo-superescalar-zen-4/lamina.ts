@@ -242,13 +242,20 @@ const lamina: Lamina = {
       nombre: 'ALU0',
       categoria: 'implementacion',
       queEs: 'Suma, resta y compara como las otras tres. Además divide y resuelve saltos.',
-      porQue: 'El único divisor de enteros está aquí, y dos divisiones seguidas apenas se solapan.',
+      porQue:
+        'El único divisor de enteros está aquí, y una división no puede empezar hasta varios ciclos después de la anterior.',
       cifras: [
         {
           nombre: 'Dividir',
           valor: '8 ciclos y uno más por cada 9 bits del cociente',
           categoria: 'implementacion',
           cita: amd('§2.10.2, pág. 33'),
+        },
+        {
+          nombre: 'Empezar otra división',
+          valor: '6 ciclos después con 32 bits; con 64, de 7 a 12',
+          categoria: 'implementacion',
+          cita: { recurso: 'agner-fog-2025-instruction-tables', lugar: '«AMD Zen 4», pág. 127' },
         },
       ],
       cita: amd('§2.10.2, pág. 33'),

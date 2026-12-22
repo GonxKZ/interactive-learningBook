@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { guionDeLaMesa } from '../comun/_pruebas/guion.ts';
 import type { Operacion } from '../comun/camino.ts';
 import {
@@ -14,6 +14,9 @@ import { mesaDeFlotante } from './mesa.ts';
 import { motorDeFlotante as motor } from './motor.ts';
 import { lugarEnElHueco } from './piezas.ts';
 import { avanzar, bitsDe } from './programa.ts';
+
+// Las que recorren todas las escenas pasan de diez segundos en una máquina ocupada.
+vi.setConfig({ testTimeout: 60_000 });
 
 const cuenta = (operacion: Operacion, en = 's', a = 'a', b = 'b'): Linea => ({
   clase: 'cuenta',

@@ -1,0 +1,22 @@
+{
+  "id": "del-archivo-al-proceso/umbral",
+  "titulo": "Pedir y liberar 1 MiB tres veces",
+  "archivos": [
+    "umbral.c",
+    "donde.h"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Dónde cae cada vez",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 umbral.c -o umbral && setarch -R ./umbral",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vuelta 3"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

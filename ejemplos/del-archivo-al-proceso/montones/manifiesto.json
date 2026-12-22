@@ -1,0 +1,22 @@
+{
+  "id": "del-archivo-al-proceso/montones",
+  "titulo": "Tres peticiones de memoria caen en tres regiones",
+  "archivos": [
+    "montones.c",
+    "donde.h"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Pedir mucho, pedir poco y pedir desde otro hilo",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 montones.c -o montones && setarch -R ./montones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[heap]"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

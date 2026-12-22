@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import lamina, { PROCESOS } from '#contenido/laminas/lam-cuatro-procesos-cien-megas/lamina.ts';
 import {
   CUENTAS_DEL_PADRE,
-  INICIAL,
+  REPOSO,
   KB_POR_UNIDAD,
   estadoDelPaso,
   montaje,
@@ -51,19 +51,19 @@ describe.each(ESTADOS)('con $vivos procesos vivos', (estado) => {
 
 describe('las cantidades', () => {
   it('con los cuatro vivos están todas las piezas de la lámina', () => {
-    const levantadas = new Set(montaje(INICIAL).solidos.map(({ pieza }) => pieza));
+    const levantadas = new Set(montaje(REPOSO).solidos.map(({ pieza }) => pieza));
     expect([...levantadas].sort()).toEqual(lamina.piezas.map(({ id }) => id).sort());
   });
 
   it('la tabla tiene sus 25 600 marcos, contando el que se enseña aparte', () => {
-    expect(cuantasCopias(solido(INICIAL, 'marcos'))).toBe(25_600);
-    expect(solido(INICIAL, 'marcos').copias?.menos).toBeDefined();
+    expect(cuantasCopias(solido(REPOSO, 'marcos'))).toBe(25_600);
+    expect(solido(REPOSO, 'marcos').copias?.menos).toBeDefined();
   });
 
   it('cada proceso tiene 50 tablas y 12 páginas propias', () => {
     for (const { id } of PROCESOS) {
-      expect(cuantasCopias(solido(INICIAL, `${id}-tablas`))).toBe(50);
-      expect(cuantasCopias(solido(INICIAL, `${id}-propias`))).toBe(12);
+      expect(cuantasCopias(solido(REPOSO, `${id}-tablas`))).toBe(50);
+      expect(cuantasCopias(solido(REPOSO, `${id}-propias`))).toBe(12);
     }
   });
 });
@@ -76,8 +76,22 @@ describe('el recorrido', () => {
     ]);
   });
 
-  it('en el otro recorrido siguen los cuatro', () => {
-    expect(estadoDelPaso('que-cuenta-cada-una', 5)).toEqual(INICIAL);
+  it('en el otro siguen los cuatro, y se encienden la página que se sigue y las cuentas en las que suma', () => {
+    const pasos = lamina.recorridos.find(({ id }) => id === 'que-cuenta-cada-una')?.pasos ?? [];
+    const encendidos = pasos.map((_, paso) => {
+      const { solidos } = montaje(estadoDelPaso('que-cuenta-cada-una', paso));
+      expect(solidos).toHaveLength(montaje(REPOSO).solidos.length);
+      return solidos.flatMap(({ id, luz = 0 }) => (luz > 0 ? [id] : []));
+    });
+    const marco = ['marco-de-fuera', 'padre-hilo', 'hijo-3-hilo', 'hijo-2-hilo', 'hijo-1-hilo'];
+    expect(encendidos).toEqual([
+      marco,
+      [...marco, 'columna-residente'],
+      [...marco, 'columna-proporcional'],
+      marco,
+      [...marco, 'columna-grupo'],
+      ['padre-propias', 'columna-residente', 'columna-proporcional', 'columna-unica', 'columna-grupo'],
+    ]);
   });
 
   it('lo que no cambia es el mismo sólido', () => {

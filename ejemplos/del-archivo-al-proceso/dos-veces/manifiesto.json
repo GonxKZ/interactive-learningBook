@@ -1,0 +1,22 @@
+{
+  "id": "del-archivo-al-proceso/dos-veces",
+  "titulo": "El mismo trozo del archivo en dos páginas",
+  "archivos": [
+    "dos.c",
+    "donde.h"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Leer el siete en sus dos direcciones",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 dos.c -o dos && setarch -R ./dos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "otra vale 7"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -5,6 +5,8 @@
  * estaciones de multiplicar y 10 a 12 para las de sumar. El bus llega a todo lo que pone o recoge valores, y cada uno
  * viaja por él al lado de una chapa con su número.
  */
+import { suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Impreso, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import lamina from './lamina.ts';
 
@@ -14,7 +16,13 @@ export interface Estado {
   readonly paso: number | null;
 }
 
-export const INICIAL: Estado = { recorrido: 'la-suma-adelanta-a-la-division', paso: null };
+export const REPOSO: Estado = { recorrido: 'la-suma-adelanta-a-la-division', paso: null };
+
+/** Cada paso de los recorridos de la lámina, contado desde 0. */
+export const estadoDelPaso = ((recorrido, paso) => ({
+  recorrido: suRecorrido(['la-suma-adelanta-a-la-division'], recorrido),
+  paso,
+})) satisfies EstadoDelPaso<Estado>;
 
 /** Los pasos en los que cambia algo de sitio. */
 const PASO = {

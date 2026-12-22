@@ -86,7 +86,7 @@ export const mesaDePlanificabilidad: Mesa<Configuracion, Estado, Accion, Suceso>
   escenarios: [
     {
       id: 'justas',
-      titulo: 'Más allá de la cota',
+      titulo: 'Tres tareas que piden más que su cota',
       invitacion:
         'El motor, el sensor y la pantalla piden el 98,6 % del procesador, y la cota para tres tareas es del 78,0 %. Avanza hasta el 40 y mira quién le quita tiempo a la pantalla.',
       configuracion: { regla: 'rm', tareas: [MOTOR, SENSOR, tarea('pantalla', 20, 40)] },

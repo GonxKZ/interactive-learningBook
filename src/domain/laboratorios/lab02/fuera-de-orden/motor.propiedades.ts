@@ -11,4 +11,6 @@ probarAccionesDelLector(
     { tipo: 'retirar-una' },
     { tipo: 'ejecutar-todo' },
   ),
+  // Cada paso examina cientos de piezas, y son las mismas acciones que ya mezcla el piloto automático.
+  { historias: 40 },
 );

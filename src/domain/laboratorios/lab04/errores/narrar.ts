@@ -1,13 +1,22 @@
 /** Las frases con las que la mesa `errores` cuenta lo que pasa. */
 import { cantidad, enumerar, hexadecimal, numero } from '../comun/textos.ts';
+import { BYTES_DE_UNA_CAPACIDAD } from './capacidades.ts';
 import { CASILLA } from './generaciones.ts';
 import type { Aviso, Final, Hecho, Vecino } from './hechos.ts';
 import { escribirEnC } from './programa.ts';
-import type { Falta, Instruccion } from './programa.ts';
+import type { Falta as FaltaEnC, Instruccion } from './programa.ts';
 import type { Memoria } from './protecciones.ts';
 import { DESPLAZAMIENTO, LIBERADA, direccionDeSombra } from './sombra.ts';
 
 export type Clase = Memoria['clase'];
+
+/** Lo que hace mal el programa: según C o según la máquina en la que se ejecuta. */
+export type Falta =
+  | FaltaEnC
+  /** Usa lo que devolvió un `malloc` que no encontró sitio. */
+  | 'malloc-sin-mirar'
+  /** Guarda un puntero donde solo cabe uno de 8 bytes. */
+  | 'puntero-de-8';
 
 export const NOMBRES: Readonly<Record<Clase, string>> = {
   nada: 'Sin protección',
@@ -33,8 +42,11 @@ export const FALTAS_EN_CORTO: Readonly<Record<Falta, string>> = {
   'doble-liberacion': 'Doble liberación',
   'fuera-del-bloque': 'Se sale del bloque',
   'sin-inicializar': 'Lee lo que nadie ha escrito',
-  fuga: 'Fuga',
+  fuga: 'Está bien para C. Es una fuga',
   'puntero-nulo': 'Usa un puntero nulo',
+  'puntero-caducado': 'Usa un puntero que ya no vale',
+  'malloc-sin-mirar': 'No mira si `malloc` ha fallado',
+  'puntero-de-8': 'Da por hecho que un puntero mide 8 bytes',
 };
 
 const FALTAS: Readonly<Record<Falta, (variable: string) => string>> = {
@@ -44,9 +56,15 @@ const FALTAS: Readonly<Record<Falta, (variable: string) => string>> = {
     `El bloque de \`${variable}\` ya estaba liberado: es una doble liberación.`,
   'fuera-del-bloque': (variable) => `Se sale del bloque de \`${variable}\`: es un acceso fuera de límites.`,
   'sin-inicializar': (variable) =>
-    `Decide con bytes de \`${variable}\` en los que nadie ha escrito: es una lectura sin inicializar.`,
+    `Decide con bytes de \`${variable}\` a los que no ha dado ningún valor: es una lectura sin inicializar.`,
   fuga: () => 'Quedan bloques vivos a los que ya no llega ningún puntero: es una fuga.',
   'puntero-nulo': (variable) => `\`${variable}\` es \`NULL\` y no lleva a ningún bloque.`,
+  'puntero-caducado': (variable) =>
+    `El bloque de \`${variable}\` ya no existe, y para C su dirección tampoco vale: copiarla ya es comportamiento indefinido. Aquí no pasa nada, y ninguna protección lo mira.`,
+  'malloc-sin-mirar': (variable) =>
+    `\`${variable}\` vale \`NULL\` donde no había sitio para su bloque, y el programa no ha mirado qué le devolvió \`malloc\`.`,
+  'puntero-de-8': (variable) =>
+    `Da por hecho que un puntero mide 8 bytes, y C no lo promete. En CHERI mide 16, y el bloque de \`${variable}\` se queda corto.`,
 };
 
 /** La variable cuyo bloque usa una instrucción. */
@@ -74,7 +92,11 @@ export function variableDe(instruccion: Instruccion): string {
 export function contarInstruccion(instruccion: Instruccion, falta: Falta | null): string {
   const linea = `Se ejecuta \`${escribirEnC(instruccion)}\`.`;
   if (falta === null) return linea;
-  return `${linea} ${FALTAS[falta](variableDe(instruccion))}`;
+  const suya =
+    falta === 'puntero-caducado' && instruccion.tipo === 'enlazar'
+      ? instruccion.variable
+      : variableDe(instruccion);
+  return `${linea} ${FALTAS[falta](suya)}`;
 }
 
 function contarVecino(vecino: Vecino, haciendo: 'pisa' | 'lee'): string {
@@ -108,6 +130,15 @@ function contarEntrega(clase: Clase, hecho: Extract<Hecho, { tipo: 'entrega' }>)
   }
   const ultimo = antesDe.at(-1);
   return juntar(recibe, ultimo === undefined ? '' : `Ahí estuvo antes ${elBloque(ultimo)}.`);
+}
+
+function contarBarrido({ anuladas, copiasEn }: Extract<Hecho, { tipo: 'barrido' }>): string {
+  const copias = [...new Set(copiasEn)].map((bloque) => {
+    const suyas = copiasEn.filter((otro) => otro === bloque).length;
+    return `${suyas === 1 ? 'a la copia guardada' : `a las ${suyas} copias guardadas`} en ${elBloque(bloque)}`;
+  });
+  const quienes = [`a ${enumerar(anuladas.map((una) => `\`${una}\``))}`, ...copias];
+  return `Barre la memoria y le quita la etiqueta ${quienes.join(', y también ')}. Lo liberado ya se puede entregar.`;
 }
 
 /** Lo que ha pasado en la memoria de una protección, que hasta ahora se ha negado `negativas` veces. */
@@ -152,9 +183,7 @@ export function contarHecho(clase: Clase, hecho: Hecho, negativas: number): stri
     case 'retira-el-hueco':
       return `Su contador no tiene más números, así que el hueco ${numero(hecho.hueco)} no se vuelve a entregar.`;
     case 'barrido':
-      return hecho.anuladas.length === 0
-        ? 'Barre la memoria en busca de capacidades que lleven a la cuarentena y no encuentra ninguna. Lo liberado ya se puede entregar.'
-        : `Barre la memoria y le quita la etiqueta a ${enumerar(hecho.anuladas.map((una) => `\`${una}\``))}. Lo liberado ya se puede entregar.`;
+      return contarBarrido(hecho);
     case 'acaba':
       return negativas === 0
         ? 'El programa acaba y nadie ha avisado de nada.'
@@ -163,22 +192,20 @@ export function contarHecho(clase: Clase, hecho: Hecho, negativas: number): stri
 }
 
 function contarFugas({ directas, indirectas }: Extract<Aviso, { por: 'fugas' }>): string {
-  const lista = (cuales: readonly string[]): string => enumerar(cuales.map((uno) => uno));
   const sueltas =
     directas.length === 0
       ? ''
-      : `A ${directas.length === 1 ? `el bloque ${lista(directas)}` : `los bloques ${lista(directas)}`} no apunta nadie: es una fuga directa.`.replace(
-          'A el',
-          'Al',
-        );
+      : directas.length === 1
+        ? `Al bloque ${enumerar(directas)} no apunta ningún otro: es una fuga directa.`
+        : `A los bloques ${enumerar(directas)} no apunta ningún otro: son fugas directas.`;
   const enlazadas =
     indirectas.length === 0
       ? ''
-      : `${directas.length === 0 ? 'A' : 'Y a'} ${indirectas.length === 1 ? 'uno' : numero(indirectas.length)} solo ${indirectas.length === 1 ? 'le' : 'les'} apuntan bloques que también se han perdido (${lista(indirectas)}): son fugas indirectas.`;
+      : `${directas.length === 0 ? 'A' : 'Y a'} ${indirectas.length === 1 ? 'uno' : numero(indirectas.length)} solo ${indirectas.length === 1 ? 'le' : 'les'} apuntan bloques que también se han perdido (${enumerar(indirectas)}): ${indirectas.length === 1 ? 'es una fuga indirecta' : 'son fugas indirectas'}.`;
   return juntar('Al acabar, LeakSanitizer sigue los punteros desde las variables.', sueltas, enlazadas);
 }
 
-function contarAviso(aviso: Aviso): string {
+function contarAviso(aviso: Aviso, clase: Clase): string {
   switch (aviso.por) {
     case 'zona-roja':
       return `Antes de tocar \`${hexadecimal(aviso.direccion)}\` mira su sombra, en \`${hexadecimal(direccionDeSombra(aviso.direccion))}\`: es zona roja (\`${enHexadecimal(aviso.sombra)}\`). Para el programa y lo llama \`heap-buffer-overflow\`.`;
@@ -193,9 +220,11 @@ function contarAviso(aviso: Aviso): string {
     case 'sin-valor':
       return `${aviso.bytes.length === 1 ? `El byte ${numero(aviso.bytes[0] ?? 0)} no tiene` : `${cantidad(aviso.bytes.length, 'byte', 'bytes')} no tienen`} ningún valor, y de ${aviso.bytes.length === 1 ? 'él' : 'ellos'} depende la decisión. Para el programa y lo llama \`use-of-uninitialized-value\`.`;
     case 'limites':
-      return `El procesador compara el byte ${numero(aviso.desde)} con los límites que lleva el puntero, ve que cae fuera y no hace el acceso. El programa se para con una excepción.`;
+      return `El procesador compara el byte ${numero(aviso.desde)} con los límites que lleva el puntero, ve que cae fuera y no hace el acceso.${aviso.bytes === BYTES_DE_UNA_CAPACIDAD ? ' Aquí un puntero mide 16 bytes.' : ''} El programa se para con una excepción.`;
     case 'sin-etiqueta':
       return 'La capacidad no tiene etiqueta, y el procesador no deja usarla. El programa se para con una excepción.';
+    case 'no-existe':
+      return `Esa dirección no existe, y el sistema operativo se lo hace saber al programa. ${NOMBRES[clase]} recoge la señal, dice en qué línea ha sido y lo llama \`SEGV\`.`;
   }
 }
 
@@ -208,14 +237,14 @@ const NEGATIVAS: Readonly<Record<Extract<Final, { clase: 'niega' }>['porque'], s
 };
 
 /** Cómo ha acabado la instrucción, si ha acabado mal. */
-export function contarFinal(final: Final): string {
+export function contarFinal(final: Final, clase: Clase): string {
   switch (final.clase) {
     case 'sigue':
       return '';
     case 'niega':
       return NEGATIVAS[final.porque];
     case 'avisa':
-      return contarAviso(final.aviso);
+      return contarAviso(final.aviso, clase);
     case 'muere':
       return 'Esa dirección no existe. Nadie lo comprueba, y el sistema operativo mata el programa.';
   }

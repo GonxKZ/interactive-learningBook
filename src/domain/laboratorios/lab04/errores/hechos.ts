@@ -60,7 +60,13 @@ export type Hecho =
     }
   | { readonly tipo: 'cambia-de-generacion'; readonly hueco: number; readonly generacion: number }
   | { readonly tipo: 'retira-el-hueco'; readonly hueco: number }
-  | { readonly tipo: 'barrido'; readonly bloques: readonly string[]; readonly anuladas: readonly string[] }
+  | {
+      readonly tipo: 'barrido';
+      readonly bloques: readonly string[];
+      /** Las variables que llevaban a lo liberado, y los bloques en los que había una copia guardada. */
+      readonly anuladas: readonly string[];
+      readonly copiasEn: readonly string[];
+    }
   | { readonly tipo: 'acaba' };
 
 /** El aviso con el que una protección para el programa. */
@@ -72,7 +78,9 @@ export type Aviso =
   | { readonly por: 'fugas'; readonly directas: readonly string[]; readonly indirectas: readonly string[] }
   | { readonly por: 'sin-valor'; readonly bytes: readonly number[] }
   | { readonly por: 'limites'; readonly desde: number; readonly bytes: number }
-  | { readonly por: 'sin-etiqueta' };
+  | { readonly por: 'sin-etiqueta' }
+  /** Toca una dirección que no existe, y el sanitizador recoge la señal del sistema operativo. */
+  | { readonly por: 'no-existe'; readonly direccion: number };
 
 export type Final =
   | { readonly clase: 'sigue' }

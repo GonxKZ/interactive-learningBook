@@ -106,16 +106,7 @@ static void decir_sombra(const char *puntero, size_t bytes) {
 #endif
 #ifdef CON_MSAN
 #include <sanitizer/msan_interface.h>
-#include <signal.h>
-static void no_existe(int aviso) {
-  (void)aviso;
-  decir(" !no-existe");
-  _exit(0);
-}
-static void al_morir(void) {
-  decir(" !use-of-uninitialized-value");
-  _exit(0);
-}
+extern void __sanitizer_set_report_fd(void *);
 #endif
 
 static uint64_t leer(const char *sitio, int ancho) {
@@ -134,15 +125,16 @@ static void escribir(char *sitio, int ancho, uint64_t valor) {
   }
 }
 static char *tocar(char *puntero, long desde, size_t bytes) {
+#ifdef CONFIADO
   if (puntero == NULL) {
     decir(" !nulo");
     _exit(0);
   }
-#ifdef CONFIADO
   return (char *)en(direccion(puntero) + (uint64_t)desde, bytes);
 #else
+  /* Un puntero nulo se usa tal cual: también se quiere saber qué dice de él cada sanitizador. */
   (void)bytes;
-  return puntero + desde;
+  return (char *)((uintptr_t)puntero + (uintptr_t)desde);
 #endif
 }
 
@@ -211,7 +203,7 @@ static void ejecutar(char *linea) {
         if (queda) __asm__ volatile("" ::: "memory");
         queda = (uint32_t)(queda + (clase == 'K' ? 1 : (uint32_t)-1));
         escribir(cuenta, 4, queda);
-        if (queda == 0) liberar(variables[una - 'a']);
+        if (clase == 'L' && queda == 0) liberar(variables[una - 'a']);
         decir(" ok");
         break;
       }
@@ -251,9 +243,7 @@ int main(void) {
       salida = tubo[1];
       dup2(open("/dev/null", O_WRONLY), 2);
 #ifdef CON_MSAN
-      __msan_set_death_callback(al_morir);
-      signal(SIGSEGV, no_existe);
-      signal(SIGBUS, no_existe);
+      __sanitizer_set_report_fd((void *)(uintptr_t)salida);
 #endif
       ejecutar(linea);
       _exit(0);
@@ -265,9 +255,16 @@ int main(void) {
     recibido[total] = 0;
     close(tubo[0]);
     waitpid(hijo, NULL, 0);
+    /* MemorySanitizer escribe su informe detrás de lo que ya había en la línea. */
+    const char *visto = strstr(recibido, "MemorySanitizer: SEGV") ? " !SEGV"
+                        : strstr(recibido, "use-of-uninitialized-value") ? " !use-of-uninitialized-value" : "";
+    if (*visto) {
+      char *informe = strstr(recibido, "=="), *senal = strstr(recibido, "MemorySanitizer:");
+      *(senal < informe ? senal : informe) = 0;
+    }
     /* Del informe de fugas solo interesa cuánto se ha perdido y cómo. */
     char *resto = NULL, *primera = strtok_r(recibido, "\n", &resto);
-    printf("%s", primera == NULL ? "" : primera);
+    printf("%s%s", primera == NULL ? "" : primera, visto);
     for (char *otra = strtok_r(NULL, "\n", &resto); otra != NULL; otra = strtok_r(NULL, "\n", &resto)) {
       unsigned long bytes = 0, bloques = 0;
       if (sscanf(otra, "Direct leak of %lu byte(s) in %lu", &bytes, &bloques) == 2) printf(" directa:%lu/%lu", bytes, bloques);

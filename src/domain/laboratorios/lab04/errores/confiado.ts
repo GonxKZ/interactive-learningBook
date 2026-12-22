@@ -9,11 +9,16 @@ import { ceros, leerEntero, ponerBytes, trocear } from './bytes.ts';
 import type { Bytes } from './bytes.ts';
 
 export const TERRENO = 256;
+/** Lo que mide la cabecera, y también el múltiplo en el que caen los datos. */
 export const CABECERA = 8;
+/** Lo que ocupa un enlace de la lista de libres. */
+const ENLACE = 8;
 /** El mayor tamaño con lista propia. Es también lo más que se puede pedir en esta mesa. */
 export const MAYOR_BLOQUE = 96;
 
 export interface Confiado {
+  /** `CABECERA`, o más si lo que se guarda dentro tiene que ir más alineado. */
+  readonly cabecera: number;
   readonly memoria: Bytes;
   /** Primer byte sin repartir. */
   readonly cima: number;
@@ -35,16 +40,23 @@ export interface Corte {
   readonly mide: number;
 }
 
-export const CONFIADO_VACIO: Confiado = { memoria: ceros(TERRENO), cima: 0, cabezas: {}, cortes: [] };
+export const confiadoVacio = (cabecera = CABECERA): Confiado => ({
+  cabecera,
+  memoria: ceros(TERRENO),
+  cima: 0,
+  cabezas: {},
+  cortes: [],
+});
 
 /** ¿Está ese trozo entero en el terreno? Si no, el proceso de verdad moriría o pisaría algo de otro. */
 export const cabeEn = (desde: number, bytes: number): boolean => desde >= 0 && desde + bytes <= TERRENO;
 
-const NULO = ceros(CABECERA);
+const NULO = ceros(ENLACE);
 const cabezaDe = ({ cabezas }: Confiado, mide: number): Bytes => cabezas[mide] ?? NULO;
-const direccionEn = (enlace: Bytes): number => leerEntero(enlace, 0, CABECERA);
+const direccionEn = (enlace: Bytes): number => leerEntero(enlace, 0, ENLACE);
 
-export const redondearA8 = (bytes: number): number => Math.ceil(bytes / 8) * 8;
+/** Lo que mide el trozo que se corta para un bloque. */
+export const redondear = (bytes: number, a: number): number => Math.ceil(bytes / a) * a;
 
 export type Pedido =
   | { readonly clase: 'nuevo' | 'reutilizado'; readonly direccion: number; readonly estado: Confiado }
@@ -53,26 +65,26 @@ export type Pedido =
   | { readonly clase: 'fuera'; readonly direccion: number };
 
 export function pedir(estado: Confiado, bytes: number): Pedido {
-  const { memoria, cima, cabezas } = estado;
-  const mide = redondearA8(bytes);
+  const { cabecera, memoria, cima, cabezas } = estado;
+  const mide = redondear(bytes, cabecera);
   const libre = direccionEn(cabezaDe(estado, mide));
   if (libre !== 0) {
-    if (!cabeEn(libre, CABECERA)) return { clase: 'fuera', direccion: libre };
-    const siguiente = memoria.slice(libre, libre + CABECERA);
+    if (!cabeEn(libre, ENLACE)) return { clase: 'fuera', direccion: libre };
+    const siguiente = memoria.slice(libre, libre + ENLACE);
     return {
       clase: 'reutilizado',
       direccion: libre,
       estado: { ...estado, cabezas: { ...cabezas, [mide]: siguiente } },
     };
   }
-  const direccion = cima + CABECERA;
-  if (!cabeEn(cima, CABECERA + mide)) return { clase: 'sin-sitio' };
+  const direccion = cima + cabecera;
+  if (!cabeEn(cima, cabecera + mide)) return { clase: 'sin-sitio' };
   return {
     clase: 'nuevo',
     direccion,
     estado: {
       ...estado,
-      memoria: ponerBytes(memoria, cima, trocear(mide, CABECERA)),
+      memoria: ponerBytes(memoria, cima, trocear(mide, cabecera)),
       cima: direccion + mide,
       cortes: [...estado.cortes, { direccion, mide }],
     },
@@ -87,18 +99,18 @@ export type Liberado =
   | { readonly clase: 'fuera'; readonly direccion: number };
 
 export function liberar(estado: Confiado, direccion: number): Liberado {
-  const { memoria, cabezas } = estado;
-  const cabecera = direccion - CABECERA;
-  if (!cabeEn(cabecera, CABECERA)) return { clase: 'fuera', direccion: cabecera };
-  const mide = leerEntero(memoria, cabecera, CABECERA);
-  if (mide === 0 || mide > MAYOR_BLOQUE || mide % 8 !== 0) return { clase: 'perdido' };
+  const { cabecera, memoria, cabezas } = estado;
+  const delante = direccion - cabecera;
+  if (!cabeEn(delante, cabecera)) return { clase: 'fuera', direccion: delante };
+  const mide = leerEntero(memoria, delante, cabecera);
+  if (mide === 0 || mide > MAYOR_BLOQUE || mide % cabecera !== 0) return { clase: 'perdido' };
   return {
     clase: 'a-la-lista',
     mide,
     estado: {
       ...estado,
       memoria: ponerBytes(memoria, direccion, cabezaDe(estado, mide)),
-      cabezas: { ...cabezas, [mide]: trocear(direccion, CABECERA) },
+      cabezas: { ...cabezas, [mide]: trocear(direccion, ENLACE) },
     },
   };
 }
@@ -111,10 +123,10 @@ export function recorrerLista(
   const libres: number[] = [];
   let actual = direccionEn(cabezaDe(estado, mide));
   while (actual !== 0) {
-    if (!cabeEn(actual, CABECERA)) return { libres, acaba: 'fuera' };
+    if (!cabeEn(actual, ENLACE)) return { libres, acaba: 'fuera' };
     if (libres.includes(actual)) return { libres, acaba: 'en-bucle' };
     libres.push(actual);
-    actual = leerEntero(estado.memoria, actual, CABECERA);
+    actual = leerEntero(estado.memoria, actual, ENLACE);
   }
   return { libres, acaba: 'bien' };
 }

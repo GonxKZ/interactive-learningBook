@@ -126,7 +126,7 @@ try {
     let suyas = 0;
     esperadas.forEach((esperada, indice) => {
       const real = reales[indice] ?? '';
-      for (const [aviso] of real.matchAll(/![a-z-]+|\b(?:in)?directa(?=:)/gu)) {
+      for (const [aviso] of real.matchAll(/![A-Za-z-]+|\b(?:in)?directa(?=:)/gu)) {
         avisos[`${nombre} ${aviso}`] = (avisos[`${nombre} ${aviso}`] ?? 0) + 1;
       }
       if (real === esperada) return;

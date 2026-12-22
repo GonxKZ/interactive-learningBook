@@ -46,7 +46,8 @@ describe('la mesa errores frente a los sanitizadores', () => {
       'asan-gcc indirecta',
       'asan-sin-cuarentena !bad-free',
       'msan !use-of-uninitialized-value',
-      'msan !no-existe',
+      'msan !SEGV',
+      'asan-gcc !null-deref',
       'confiado !terreno',
     ]) {
       expect([aviso, (contraste.avisos[aviso] ?? 0) >= 5]).toEqual([aviso, true]);

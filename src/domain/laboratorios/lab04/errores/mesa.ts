@@ -27,6 +27,8 @@ const ficha: FichaDeMesa = {
   omite: [
     'Lo que hace un compilador cuando un programa tiene comportamiento indefinido. Aquí cada línea se ejecuta tal como está escrita; uno de verdad puede dar por hecho que el error no ocurre y quitar código.',
     'Las comprobaciones de los asignadores de verdad. El de glibc, por ejemplo, detecta algunas dobles liberaciones y para el programa.',
+    'Un acceso sin alinear que se sale solo a medias. A AddressSanitizer se le escapan algunos, y esta mesa no deja escribirlos.',
+    'Que LeakSanitizer también mira la pila y los registros. Una dirección vieja que se haya quedado ahí puede esconder una fuga. Y si la variable es de `main`, al acabar ya no existe, y su bloque cuenta como perdido.',
     'La pila y las variables globales, que AddressSanitizer también vigila. Tampoco se ve la memoria que el proceso ya ha pedido cuando empieza `main`, que ocupa el primer trozo de alguna región.',
     'El tamaño exacto con el que CHERI puede guardar unos límites: los de un bloque muy grande se redondean.',
   ],

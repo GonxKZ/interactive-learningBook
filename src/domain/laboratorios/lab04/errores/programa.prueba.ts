@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { VERDAD_INICIAL, alcance, escribirEnC, juzgar, perdidos } from './programa.ts';
+import {
+  VERDAD_INICIAL,
+  alcance,
+  escribirEnC,
+  guardaPunteroEnLaCuenta,
+  juzgar,
+  perdidos,
+} from './programa.ts';
 import type { Falta, Instruccion, Verdad } from './programa.ts';
 
 const pide = (variable: string, bytes = 16): Instruccion => ({ tipo: 'pedir', variable, bytes });
@@ -83,11 +90,35 @@ describe('lo que hace mal un programa', () => {
     expect(ultima(pide('a'), olvida('a'), libera('a'))).toBeNull();
   });
 
-  it('una falta no cambia nada de lo que hay', () => {
+  it('leer mal no cambia nada de lo que hay', () => {
     const { verdad } = seguir(pide('a'));
-    for (const mala of [escribe('a', 16), lee('a', 0), texto('a', 'demasiado largo para él')]) {
-      expect(juzgar(verdad, mala).verdad).toBe(verdad);
-    }
+    for (const mala of [lee('a', 16), lee('a', 0)]) expect(juzgar(verdad, mala).verdad).toBe(verdad);
+  });
+
+  it('de una escritura que se sale, lo que cae dentro queda escrito', () => {
+    const valores = (...programa: readonly Instruccion[]) => seguir(...programa).verdad.bloques[0]?.valores;
+    expect(valores(pide('a', 3), texto('a', 'Anabel'))).toEqual([65, 110, 97]);
+    expect(valores(pide('a', 6), escribe('a', 4, 4, 0x0102_0304))).toEqual([null, null, null, null, 4, 3]);
+    expect(valores(pide('a', 10), enlaza('a', 8, 'a'))?.map((valor) => valor !== null)).toEqual([
+      ...Array.from({ length: 8 }, () => false),
+      true,
+      true,
+    ]);
+    expect(valores(pide('a', 2), escribe('a', 2), escribe('a', -1))).toEqual([null, null]);
+    expect(ultima(pide('a', 8), texto('a', 'estratos'), lee('a', 7))).toBeNull();
+    expect(ultima(pide('a', 14), escribe('a', 12, 4), lee('a', 11))).toBe('sin-inicializar');
+  });
+
+  it('un puntero a un bloque liberado ya no se puede ni copiar, aunque la copia se haga', () => {
+    const copia: Instruccion = { tipo: 'copiar', de: 'a', a: 'b' };
+    const { verdad, faltas } = seguir(pide('a'), libera('a'), copia);
+    expect(faltas).toEqual([null, null, 'puntero-caducado']);
+    expect(verdad.variables).toEqual({ a: 'a1', b: 'a1' });
+    expect(ultima(pide('a'), pide('c'), libera('a'), enlaza('c', 0, 'a'))).toBe('puntero-caducado');
+    expect(ultima(pide('a'), pide('c'), libera('a'), enlaza('a', 0, 'c'))).toBe('uso-tras-liberar');
+    expect(ultima(pide('a'), pide('c'), libera('a'), enlaza('c', 16, 'a'))).toBe('fuera-del-bloque');
+    expect(ultima(pide('a'), pide('b'), libera('a'), pide('a'), copia)).toBeNull();
+    expect(ultima(pide('a'), libera('a'), olvida('a'), copia)).toBeNull();
   });
 });
 
@@ -113,7 +144,17 @@ describe('las fugas', () => {
 
   it('guardar `NULL` no sujeta nada', () => {
     const { verdad } = seguir(pide('a'), pide('b'), olvida('b'), enlaza('a', 0, 'b'));
-    expect(verdad.bloques.map(({ punteros }) => punteros)).toEqual([[], []]);
+    expect(verdad.bloques.map(({ punteros }) => punteros)).toEqual([[{ desde: 0, hacia: null }], []]);
+    expect(perdidos(verdad)).toEqual(['b2']);
+  });
+
+  it('un puntero partido por el final del bloque tampoco, y uno que cae fuera ni se apunta', () => {
+    const { verdad } = seguir(pide('a', 12), pide('b'), enlaza('a', 8, 'b'), olvida('b'));
+    expect(verdad.bloques[0]?.punteros).toEqual([{ desde: 8, hacia: null }]);
+    expect(perdidos(verdad)).toEqual(['b2']);
+    for (const desde of [-8, 16]) {
+      expect(seguir(pide('a'), enlaza('a', desde, 'a')).verdad.bloques[0]?.punteros).toEqual([]);
+    }
   });
 
   it('dos bloques que se apuntan entre sí se pierden juntos', () => {
@@ -138,6 +179,24 @@ describe('la cuenta de punteros', () => {
   it('pasa de un byte al siguiente', () => {
     const { verdad } = seguir(...cuentaA(255), { tipo: 'tomar', variable: 'a' });
     expect(verdad.bloques[0]?.valores.slice(0, 5)).toEqual([0, 1, 0, 0, null]);
+  });
+
+  it('tomar una cuenta que está al máximo la deja a cero, y tampoco libera', () => {
+    const { verdad, faltas } = seguir(...cuentaA(2 ** 32 - 1), { tipo: 'tomar', variable: 'a' });
+    expect(verdad.bloques[0]).toMatchObject({ vivo: true });
+    expect(verdad.bloques[0]?.valores.slice(0, 4)).toEqual([0, 0, 0, 0]);
+    expect(faltas.at(-1)).toBeNull();
+  });
+
+  it('un puntero en los 4 primeros bytes no es una cuenta, lleve a donde lleve', () => {
+    const guarda = (...programa: readonly Instruccion[]) =>
+      guardaPunteroEnLaCuenta(seguir(...programa).verdad, 'a');
+    expect(guarda(pide('a'), enlaza('a', 0, 'a'))).toBe(true);
+    expect(guarda(pide('a'), pide('b'), olvida('b'), enlaza('a', 0, 'b'))).toBe(true);
+    expect(guarda(pide('a', 5), enlaza('a', 0, 'a'))).toBe(true);
+    expect(guarda(pide('a'), enlaza('a', 8, 'a'))).toBe(false);
+    expect(guarda(pide('a'), enlaza('a', 0, 'a'), escribe('a', 0, 4))).toBe(false);
+    expect(guarda(pide('a'), enlaza('a', 0, 'a'), olvida('a'))).toBe(false);
   });
 
   it('soltar una cuenta que ya está a cero da la vuelta y no libera nada', () => {

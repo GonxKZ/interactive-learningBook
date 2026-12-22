@@ -8,7 +8,7 @@ import { INICIADA_VACIA, ejecutarConValores } from './iniciada.ts';
 import type { EstadoDeIniciada } from './iniciada.ts';
 import { NADA_VACIO, ejecutarSinNada } from './nada.ts';
 import type { EstadoDeNada } from './nada.ts';
-import { escribirCuenta, leerCuenta, siguienteCuenta } from './programa.ts';
+import { escribirCuenta, leerCuenta, seLiberaCon, siguienteCuenta } from './programa.ts';
 import type { Cuenta, Instruccion, Sencilla } from './programa.ts';
 import { ejecutarConSombra, sombraVacia } from './sombra.ts';
 import type { EstadoDeSombra } from './sombra.ts';
@@ -79,7 +79,7 @@ function ejecutarSencilla(memoria: Memoria, instruccion: Sencilla, quien: Quien)
   }
 }
 
-/** `tomar` y `soltar` leen la cuenta, la cambian y, si queda a cero, liberan el bloque. */
+/** `tomar` y `soltar` leen la cuenta y la cambian. Si `soltar` la deja a cero, libera el bloque. */
 function llevarLaCuenta(memoria: Memoria, instruccion: Cuenta, quien: Quien): Resultado<Memoria> {
   const leida = ejecutarSencilla(memoria, leerCuenta(instruccion), quien);
   const [lectura] = leida.hechos;
@@ -88,7 +88,7 @@ function llevarLaCuenta(memoria: Memoria, instruccion: Cuenta, quien: Quien): Re
   const ahora = siguienteCuenta(instruccion, lectura.valor);
   const escrita = ejecutarSencilla(memoria, escribirCuenta(instruccion, ahora), quien);
   const cuenta: Hecho = { tipo: 'cuenta', variable, antes: lectura.valor, ahora, de: lectura.de };
-  if (ahora > 0) return { ...escrita, hechos: [cuenta] };
+  if (!seLiberaCon(instruccion, ahora)) return { ...escrita, hechos: [cuenta] };
   const liberada = ejecutarSencilla(escrita.estado, { tipo: 'liberar', variable }, quien);
   return { ...liberada, hechos: [cuenta, ...liberada.hechos] };
 }

@@ -160,7 +160,26 @@ describe('lo que lee el lector', () => {
       ['no cabe en la casilla', TABLA, pide('a', 40)],
       ['salirse con una capacidad', CHERI, pide('a'), escribe('a', 16)],
       ['una capacidad anulada', REVOCA, pide('a'), pide('b'), libera('a'), libera('b'), libera('a')],
-      ['un barrido sin nada que anular', REVOCA, pide('a', 32), copia('b', 'a'), olvida('a'), libera('b')],
+      [
+        'un barrido que encuentra una copia guardada',
+        REVOCA,
+        pide('a', 32),
+        pide('b', 32),
+        enlaza('a', 0, 'b'),
+        libera('b'),
+      ],
+      [
+        'y otro que encuentra dos en el mismo sitio',
+        REVOCA,
+        pide('a', 32),
+        pide('b', 32),
+        enlaza('a', 0, 'b'),
+        enlaza('a', 8, 'b'),
+        libera('b'),
+      ],
+      ['copiar un puntero que ya no vale', ASAN, pide('a'), libera('a'), copia('b', 'a')],
+      ['guardarlo en otro bloque', ASAN, pide('a'), pide('c'), libera('a'), enlaza('c', 0, 'a')],
+      ['un puntero de 16 bytes', CHERI, pide('a'), enlaza('a', 8, 'a')],
       ['acabar bien', NADA, pide('a'), libera('a'), ACABA],
     ];
     const lineas = casos.flatMap(([nombre, eleccion, ...programa]) => {
@@ -222,6 +241,30 @@ describe('el recorrido', () => {
     expect(alAcabar(pide('a'), libera('a'))[1]).toContain('nadie ha avisado de nada');
   });
 
+  it('no mirar si `malloc` ha fallado es un error del programa, y se ve donde no queda sitio', () => {
+    const llena = [pide('a', 96), pide('b', 96), pide('c', 96)];
+    const faltas = (eleccion: EleccionDeProteccion, ...programa: readonly Instruccion[]) =>
+      alFinal([eleccion], ...programa).faltas;
+    const sinMirar = [{ linea: 4, falta: 'malloc-sin-mirar' }];
+    expect(faltas(NADA, ...llena, escribe('c'))).toEqual(sinMirar);
+    expect(faltas(CHERI, ...llena, escribe('c'))).toEqual(sinMirar);
+    expect(faltas(ASAN, ...llena, escribe('c'))).toEqual([]);
+    expect(faltas(NADA, ...llena, libera('c'))).toEqual([]);
+    expect(faltas(TABLA, pide('a', 40), escribe('a'))).toEqual([{ linea: 2, falta: 'malloc-sin-mirar' }]);
+    expect(faltas(TABLA, pide('a', 40), pide('a', 40))).toEqual([]);
+    expect(faltas(NADA, pide('a'), olvida('a'), escribe('a'))).toEqual([{ linea: 3, falta: 'puntero-nulo' }]);
+  });
+
+  it('dar por hecho que un puntero mide 8 bytes también, y se ve en CHERI', () => {
+    const dos = [pide('a'), enlaza('a', 0, 'a'), enlaza('a', 8, 'a')];
+    expect(alFinal([NADA, CHERI], ...dos).faltas).toEqual([{ linea: 3, falta: 'puntero-de-8' }]);
+    expect(alFinal([NADA, ASAN, MSAN, TABLA], ...dos).faltas).toEqual([]);
+    expect(alFinal([CHERI], pide('a', 32), ...dos.slice(1)).faltas).toEqual([]);
+    expect(alFinal([CHERI], pide('a', 8), enlaza('a', 8, 'a')).faltas).toEqual([
+      { linea: 2, falta: 'fuera-del-bloque' },
+    ]);
+  });
+
   it('puede empezar con líneas ya hechas', () => {
     const programa = [pide('a'), libera('a'), lee('a')];
     const { hechas, faltas } = iniciar({ ...con([NADA], ...programa), yaHechas: 2 });
@@ -245,6 +288,18 @@ describe('lo que puede hacer el lector', () => {
     expect(sucesos).toHaveLength(3);
     expect(describir(AVANZA, estado)).toBe('Ejecutar `free(a);`');
     expect(describir(mete(libera('a')), estado)).toBe('Ejecutar `free(a);`');
+  });
+
+  it.each<[string, readonly Instruccion[]]>([
+    ['entero', [pide('a')]],
+    ['a medias', [pide('a', 5)]],
+  ])('no lleva la cuenta de un bloque que empieza por un puntero %s', (_, antes) => {
+    const { estado } = jugar(con([NADA], ...antes, enlaza('a', 0, 'a')));
+    for (const una of [toma('a'), suelta('a')]) {
+      expect(describir(mete(una), estado)).toBe(
+        'El bloque de `a` no lleva ninguna cuenta: en sus 4 primeros bytes hay parte de un puntero',
+      );
+    }
   });
 
   it('con todo parado o terminado ya no puede meter nada', () => {
@@ -437,5 +492,25 @@ describe('las escenas', () => {
     ]);
     expect(examinar(estado, 'programa/4')).toBeNull();
     expect(examinar(estado, 'nadie')).toBeNull();
+  });
+
+  it('en CHERI, un puntero guardado se ve en sus dos mitades, con etiqueta o sin ella', () => {
+    const guarda = [pide('a', 32), pide('b', 32), enlaza('a', 8, 'b')];
+    const mitades = (...programa: readonly Instruccion[]) => {
+      const estado = alFinal([REVOCA], ...programa);
+      return [8, 16, 24].map((byte) => examinar(estado, `capacidades/trozo/16/${byte}`)?.explicacion);
+    };
+    const puntero = (mitad: string, etiqueta: string) =>
+      `Es la ${mitad} mitad de un puntero guardado, que aquí mide 16 bytes. Su etiqueta va aparte, y ${etiqueta}.`;
+    expect(mitades(...guarda)).toEqual([
+      'Datos del programa.',
+      puntero('primera', 'la tiene'),
+      puntero('segunda', 'la tiene'),
+    ]);
+    expect(mitades(...guarda, libera('b'))).toEqual([
+      'Datos del programa.',
+      puntero('primera', 'se la han quitado'),
+      puntero('segunda', 'se la han quitado'),
+    ]);
   });
 });

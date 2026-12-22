@@ -39,7 +39,7 @@ test.skipIf(archivoDeMedidas === undefined)(
       expect(informe).not.toContain('no se puede leer');
       const medidas = { capitulos: CAPITULOS, palabras, procesadores: availableParallelism(), ms };
       if (archivoDeMedidas !== undefined) await writeFile(archivoDeMedidas, `${JSON.stringify(medidas)}\n`);
-      console.log(medidas);
+      process.stdout.write(`${JSON.stringify(medidas)}\n`);
       expect(ms).toBeLessThan(LIMITE_MS);
     } finally {
       await rm(libro, { recursive: true, force: true });

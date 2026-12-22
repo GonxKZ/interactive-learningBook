@@ -36,7 +36,7 @@ describe('abrirAnalizadores', () => {
   test('un MDX ilegible es un defecto de su capítulo y no tumba el hilo', async () => {
     const { analizar } = (abiertos = abrirAnalizadores(2));
     const [roto, sano] = await Promise.all([analizar('roto', '<Nota>\n'), analizar('sano', '## Uno\n')]);
-    expect(roto?.legible).toBe(false);
-    expect(sano?.legible).toBe(true);
+    expect(roto.legible).toBe(false);
+    expect(sano.legible).toBe(true);
   });
 });

@@ -27,7 +27,7 @@ interface Pendiente extends Encargo {
 }
 
 export interface Analizadores {
-  readonly analizar: Analizador;
+  readonly analizar: (...capitulo: Parameters<Analizador>) => Promise<Entrega>;
   readonly cerrar: () => Promise<void>;
 }
 

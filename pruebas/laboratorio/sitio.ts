@@ -10,7 +10,7 @@ import { createViteServer } from 'vitest/node';
 import { abrirBanco } from '../editorial/banco.ts';
 
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
-const HOJAS = ['src/ui/estilo/tokens.css', 'src/ui/laboratorio/banco.css'];
+const HOJAS = ['src/ui/estilo/tokens.css', 'src/ui/libro/papel/papel.css', 'src/ui/laboratorio/banco.css'];
 const PAGINA = `
   body { margin: 0; background: var(--papel); color: var(--tinta); font: 1.125rem / 1.6 var(--letra-prosa); }
   main { box-sizing: border-box; max-inline-size: 60rem; margin: auto; padding: 1rem; }

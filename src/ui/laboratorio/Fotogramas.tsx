@@ -6,6 +6,7 @@ import { crearExaminador } from '#aplicacion/laboratorio/examen.ts';
 import { crearReproductor, instantes, momentoDe } from '#aplicacion/laboratorio/reproductor.ts';
 import type { Reproduccion } from '#aplicacion/laboratorio/reproductor.ts';
 import type { Mesa } from '#dominio/laboratorios/nucleo/motor.ts';
+import { Aspa } from '../libro/papel/Casilla.tsx';
 import { Marcado } from '../texto/Marcado.tsx';
 import type { RespuestaDeEscena } from './Apuesta.tsx';
 import { repartir, SIN_ATENCION } from './atributos.ts';
@@ -46,10 +47,13 @@ function DeEscena<Configuracion, Estado, Accion, Suceso>({
             <Marcado texto={prediccion.pregunta} />
           </p>
           {prediccion.hastaElHorizonte === true && <p>{hastaElHorizonte(escena.horizonte)}</p>}
-          <ul>
+          <ul className="banco-apuesta__opciones">
             {prediccion.opciones.map((opcion) => (
-              <li key={opcion}>
-                <Marcado texto={opcion} />
+              <li key={opcion} className="casilla">
+                <Aspa />
+                <span>
+                  <Marcado texto={opcion} />
+                </span>
               </li>
             ))}
           </ul>

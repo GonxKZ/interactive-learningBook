@@ -115,13 +115,16 @@ function montarToma(lienzo: Lienzo, antes: Medida, despues: Medida, viajes: read
   const cajas = (medida: Medida) => new Map([...medida].map(([id, { caja }]) => [id, caja]));
   const padreDe = (id: string): string | null =>
     despues.get(id)?.elemento.parentElement?.closest('[data-pieza]')?.getAttribute('data-pieza') ?? null;
-  const movidas = [...saltosDe(cajas(antes), cajas(despues), padreDe)].flatMap(([id, salto]) => {
+  // Lo que se mueve pasa por encima de lo quieto, y lo que va más lejos, por encima de lo que apenas se aparta.
+  const porRecorrido = [...saltosDe(cajas(antes), cajas(despues), padreDe)].sort(
+    ([, uno], [, otro]) => Math.hypot(uno.x, uno.y) - Math.hypot(otro.x, otro.y),
+  );
+  const movidas = porRecorrido.flatMap(([id, salto], lugar) => {
     const elemento = despues.get(id)?.elemento;
     if (elemento === undefined) return [];
-    // Lo que se mueve pasa por encima de lo que está quieto.
     const suelta = elemento instanceof HTMLElement && getComputedStyle(elemento).position === 'static';
     if (suelta) elemento.style.position = 'relative';
-    elemento.style.zIndex = '1';
+    elemento.style.zIndex = String(lugar + 1);
     return [{ elemento, salto, escala: escalaDe(elemento), suelta }];
   });
   const nuevas = [...despues].flatMap(([id, { elemento }]) => {
@@ -166,8 +169,10 @@ function montarToma(lienzo: Lienzo, antes: Medida, despues: Medida, viajes: read
       }
       for (const elemento of nuevas) elemento.style.opacity = String(t);
       for (const texto of textos) {
-        const toca = t >= texto.llega ? texto.despues : texto.antes;
+        const falta = t < texto.llega;
+        const toca = falta ? texto.antes : texto.despues;
         if (texto.nodo.data !== toca) texto.nodo.data = toca;
+        texto.nodo.parentElement?.toggleAttribute('data-en-camino', falta);
       }
       for (const { dato, tramo, camino } of datos) {
         const parte = parteDelTramo(tramo, t);
@@ -184,6 +189,7 @@ function montarToma(lienzo: Lienzo, antes: Medida, despues: Medida, viajes: read
         if (suelta) elemento.style.position = '';
       }
       for (const elemento of nuevas) elemento.style.opacity = '';
+      for (const { nodo } of textos) nodo.parentElement?.removeAttribute('data-en-camino');
       for (const { dato } of datos) dato.remove();
     },
   };
@@ -214,9 +220,16 @@ export class Pelicula {
     this.#seguir();
   }
 
-  /** El dedo manda: el dibujo se queda en ese punto, aunque sea a medio paso. */
+  /**
+   * El dedo manda: el dibujo se queda en ese punto, aunque sea a medio paso. Si va tan deprisa que se salta
+   * pasos, el dibujo lo persigue y pasa por todos.
+   */
   arrastrar(posicion: number): void {
-    this.#cabezal.fijar(prefiereMenosMovimiento() ? Math.round(posicion) : posicion);
+    const ahora = performance.now();
+    const alLado = this.#cabezal.quieto(ahora) && Math.abs(posicion - this.#cabezal.en(ahora)) < 1;
+    if (prefiereMenosMovimiento()) this.#cabezal.fijar(Math.round(posicion));
+    else if (alLado) this.#cabezal.fijar(posicion);
+    else this.#cabezal.perseguir(posicion, ahora);
     this.#seguir();
   }
 

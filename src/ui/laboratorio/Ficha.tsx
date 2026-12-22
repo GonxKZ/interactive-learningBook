@@ -1,4 +1,5 @@
-/** La ficha de una pieza en marcha: qué es, cuánto vale, de qué se compone, con qué se relaciona y por qué está así. */
+/** La nota de una pieza en marcha: qué es, cuánto vale, por qué está así, de qué se compone y con qué se relaciona. */
+import type { ReactNode, Ref } from 'react';
 import { direccionDe } from '#aplicacion/direcciones.ts';
 import type { Examinador, VinculoVivo } from '#aplicacion/laboratorio/examen.ts';
 import { historiaDePieza } from '#aplicacion/laboratorio/examen.ts';
@@ -8,7 +9,12 @@ import type { Matiz } from '#dominio/anatomia/relacion.ts';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { FICHAS_EPISTEMICAS } from '#dominio/epistemologia/categoria.ts';
 import type { Motor } from '#dominio/laboratorios/nucleo/motor.ts';
+import { Nota } from '../libro/papel/Nota.tsx';
 import { Marcado } from '../texto/Marcado.tsx';
+
+/** Lo que cabe en una cara sin que la nota tape media lámina. */
+const PARTES_POR_CARA = 6;
+const RELACIONES_POR_CARA = 3;
 
 interface Props<Configuracion, Estado, Accion, Suceso> {
   readonly id: IdPieza;
@@ -26,12 +32,20 @@ interface Props<Configuracion, Estado, Accion, Suceso> {
   readonly alSenalar: (id: IdPieza | null) => void;
   readonly alIr: (paso: number) => void;
   readonly alCerrar: () => void;
+  readonly ref: Ref<HTMLDivElement>;
 }
 
-/** «apunta a», «es apuntado por» o el nombre propio que tenga ese vínculo en la disciplina. */
+/** «Apunta a», «Es apuntado por» o el nombre propio que tenga ese vínculo en la disciplina. */
 function verbo({ sentido, relacion }: VinculoVivo, matices: readonly Matiz[]): string {
   const lectura = matices.find(({ id }) => id === relacion.matiz) ?? LECTURAS[relacion.tipo];
-  return sentido === 'sale' ? lectura.directa : lectura.inversa;
+  const escrito = sentido === 'sale' ? lectura.directa : lectura.inversa;
+  return `${escrito.charAt(0).toLocaleUpperCase('es')}${escrito.slice(1)}`;
+}
+
+function enGrupos<Uno>(todos: readonly Uno[], cuantos: number): readonly (readonly Uno[])[] {
+  return Array.from({ length: Math.ceil(todos.length / cuantos) }, (_, grupo) =>
+    todos.slice(grupo * cuantos, (grupo + 1) * cuantos),
+  );
 }
 
 export function Ficha<Configuracion, Estado, Accion, Suceso>({
@@ -48,19 +62,21 @@ export function Ficha<Configuracion, Estado, Accion, Suceso>({
   alSenalar,
   alIr,
   alCerrar,
+  ref,
 }: Props<Configuracion, Estado, Accion, Suceso>) {
   const pieza = examinador.examinar(estado, id);
   if (pieza === null) {
     return (
-      <div className="banco-ficha">
-        <div className="banco-ficha__cabeza">
-          <p className="banco-ficha__nombre">Ahora no existe</p>
-          <button type="button" className="banco-boton banco-boton--discreto" onClick={alCerrar}>
-            Cerrar
-          </button>
-        </div>
-        <p>La pieza que habías elegido no está en este paso de la historia.</p>
-      </div>
+      <Nota
+        ref={ref}
+        alQuitar={alCerrar}
+        caras={[
+          <div key="no-esta" className="ficha">
+            <p className="ficha__nombre">Ahora no existe</p>
+            <p>La pieza que habías elegido no está en este paso de la historia.</p>
+          </div>,
+        ]}
+      />
     );
   }
   const otra = enLaOtra === null ? null : examinador.examinar(enLaOtra.estado, id);
@@ -69,11 +85,12 @@ export function Ficha<Configuracion, Estado, Accion, Suceso>({
   const padre = pieza.padre === null ? null : examinador.examinar(estado, pieza.padre);
   const historia = historiaDePieza(motor, pista, id, paso);
   const ultimo = historia.at(-1);
+  const cifras = pieza.cifras ?? [];
 
   const enlace = (hacia: IdPieza, nombre: string) => (
     <button
       type="button"
-      className="banco-enlace"
+      className="toque"
       onClick={() => {
         alElegir(hacia);
       }}
@@ -88,69 +105,112 @@ export function Ficha<Configuracion, Estado, Accion, Suceso>({
     </button>
   );
 
-  return (
-    <div className="banco-ficha">
-      <div className="banco-ficha__cabeza">
-        <p className="banco-ficha__nombre">
-          <Marcado texto={pieza.nombre} />
-          {pieza.ingles !== undefined && (
-            <span className="banco-ficha__ingles" lang="en">
-              {pieza.ingles}
-            </span>
-          )}
-        </p>
-        <button type="button" className="banco-boton banco-boton--discreto" onClick={alCerrar}>
-          Cerrar
-        </button>
-      </div>
-      <p className="banco-ficha__valor">
-        <Marcado texto={pieza.valor} />
-      </p>
-      {enLaOtra !== null && (
-        <p className="banco-ficha__otra">
-          En «{enLaOtra.rotulo}»: {otra === null ? 'no existe ahora' : <Marcado texto={otra.valor} />}
-        </p>
+  const nombre = (
+    <p className="ficha__nombre">
+      <Marcado texto={pieza.nombre} />
+      {pieza.ingles !== undefined && (
+        <span className="ficha__ingles" lang="en">
+          {pieza.ingles}
+        </span>
       )}
-      <p>
-        <Marcado texto={pieza.explicacion} />
-      </p>
-      {pieza.categoria !== undefined && (
-        <p className="banco-ficha__clase">
-          <span data-linea={pieza.categoria}>{FICHAS_EPISTEMICAS[pieza.categoria].etiqueta}</span>
+    </p>
+  );
+  const cara = (clave: string, contenido: ReactNode) => (
+    <div key={clave} className="ficha">
+      {nombre}
+      {contenido}
+    </div>
+  );
+
+  const caras = [
+    cara(
+      'que-es',
+      <>
+        <p className="ficha__valor">
+          <Marcado texto={pieza.valor} />
         </p>
-      )}
-      {pieza.cifras !== undefined && pieza.cifras.length > 0 && (
-        <dl className="banco-ficha__cifras">
-          {pieza.cifras.map((cifra) => (
-            <div key={cifra.nombre}>
-              <dt>{cifra.nombre}</dt>
-              <dd>
-                {cifra.valor}
-                {cifra.matiz !== undefined && <span> {cifra.matiz}</span>}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )}
-      {padre !== null && <p>Es parte de {enlace(padre.id, padre.nombre)}.</p>}
-      {partes.length > 0 && (
+        {enLaOtra !== null && (
+          <p className="ficha__menor">
+            En «{enLaOtra.rotulo}»: {otra === null ? 'no existe ahora' : <Marcado texto={otra.valor} />}
+          </p>
+        )}
+        <p>
+          <Marcado texto={pieza.explicacion} />
+        </p>
+        {ultimo === undefined ? (
+          <p>Está así desde el principio de la escena.</p>
+        ) : (
+          <p>
+            La dejó así el{' '}
+            <button
+              type="button"
+              className="toque"
+              onClick={() => {
+                alIr(ultimo.paso);
+              }}
+            >
+              paso {ultimo.paso}
+            </button>
+            {ultimo.propio && ', que decidiste tú'}: <Marcado texto={ultimo.textos.join(' ')} />
+          </p>
+        )}
+        {historia.length > 1 && (
+          <p className="ficha__menor">En la tira, las huellas grandes son los pasos que la cambian.</p>
+        )}
+      </>,
+    ),
+    ...(pieza.categoria === undefined && cifras.length === 0
+      ? []
+      : [
+          cara(
+            'cifras',
+            <>
+              {pieza.categoria !== undefined && (
+                <p className="ficha__menor">
+                  <span data-linea={pieza.categoria}>{FICHAS_EPISTEMICAS[pieza.categoria].etiqueta}</span>
+                </p>
+              )}
+              {cifras.length > 0 && (
+                <dl className="ficha__cifras">
+                  {cifras.map((cifra) => (
+                    <div key={cifra.nombre}>
+                      <dt>{cifra.nombre}</dt>
+                      <dd>
+                        {cifra.valor}
+                        {cifra.matiz !== undefined && <span> {cifra.matiz}</span>}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </>,
+          ),
+        ]),
+    ...enGrupos(partes, PARTES_POR_CARA).map((grupo, lugar) =>
+      cara(
+        `partes-${lugar}`,
         <>
-          <p className="banco-ficha__rotulo">Sus partes</p>
-          <ul className="banco-ficha__lista">
-            {partes.map((parte) => (
+          <p className="ficha__menor">De qué se compone</p>
+          <ul className="ficha__lista">
+            {grupo.map((parte) => (
               <li key={parte.id}>
                 {enlace(parte.id, parte.nombre)} <Marcado texto={parte.valor} />
               </li>
             ))}
           </ul>
-        </>
-      )}
-      {vinculos.length > 0 && (
-        <>
-          <p className="banco-ficha__rotulo">Con qué se relaciona</p>
-          <ul className="banco-ficha__lista">
-            {vinculos.map((vinculo, lugar) => (
-              <li key={lugar} data-encendida={vinculo.otra === resaltada ? '' : undefined}>
+        </>,
+      ),
+    ),
+    ...enGrupos(vinculos, RELACIONES_POR_CARA).map((grupo, lugar) =>
+      cara(
+        `relaciones-${lugar}`,
+        <ul className="ficha__lista">
+          {grupo.map((vinculo) => (
+            <li
+              key={`${vinculo.sentido} ${vinculo.otra} ${vinculo.relacion.tipo} ${vinculo.relacion.matiz ?? ''}`}
+              data-encendida={vinculo.otra === resaltada ? '' : undefined}
+            >
+              <span className="ficha__quien">
                 {verbo(vinculo, matices)}{' '}
                 {vinculo.relacion.enLamina !== undefined ? (
                   <a
@@ -164,52 +224,15 @@ export function Ficha<Configuracion, Estado, Accion, Suceso>({
                 ) : (
                   enlace(vinculo.otra, vinculo.nombre ?? vinculo.otra)
                 )}
-                . <Marcado texto={vinculo.relacion.explicacion} />
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      <p className="banco-ficha__rotulo">Qué paso la dejó así</p>
-      {ultimo === undefined ? (
-        <p>Está así desde el principio de la escena.</p>
-      ) : (
-        <>
-          <p>
-            <button
-              type="button"
-              className="banco-enlace"
-              onClick={() => {
-                alIr(ultimo.paso);
-              }}
-            >
-              Paso {ultimo.paso}
-            </button>
-            {ultimo.propio && ' (lo decidiste tú)'}. <Marcado texto={ultimo.textos.join(' ')} />
-          </p>
-          {historia.length > 1 && (
-            <details>
-              <summary>Los {historia.length} pasos que la han cambiado</summary>
-              <ol className="banco-ficha__lista">
-                {historia.map((origen) => (
-                  <li key={origen.paso}>
-                    <button
-                      type="button"
-                      className="banco-enlace"
-                      onClick={() => {
-                        alIr(origen.paso);
-                      }}
-                    >
-                      Paso {origen.paso}
-                    </button>
-                    . <Marcado texto={origen.accion} />
-                  </li>
-                ))}
-              </ol>
-            </details>
-          )}
-        </>
-      )}
-    </div>
-  );
+              </span>{' '}
+              <Marcado texto={vinculo.relacion.explicacion} />
+            </li>
+          ))}
+        </ul>,
+      ),
+    ),
+    ...(padre === null ? [] : [cara('padre', <p>Es parte de {enlace(padre.id, padre.nombre)}</p>)]),
+  ];
+
+  return <Nota ref={ref} caras={caras} alQuitar={alCerrar} />;
 }

@@ -1,6 +1,6 @@
 /**
- * El banco de las simulaciones en Chrome: lo que se ve entre un paso y el siguiente, el dedo en la línea de
- * tiempo, el teclado, y lo que queda sin JavaScript y en papel.
+ * Las láminas que funcionan, en Chrome: lo que se ve entre un paso y el siguiente, el dedo en la tira del tiempo,
+ * el teclado, y lo que queda sin JavaScript y en papel.
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
@@ -41,10 +41,10 @@ async function abrir(pagina: Page, ancho = 1024): Promise<string[]> {
   return errores;
 }
 
-/** Lleva el ratón por la línea de tiempo pasando por esos puntos, que van de 0 a 1. */
+/** Lleva el ratón por la tira del tiempo pasando por esos puntos, que van de 0 a 1. */
 async function mover(pagina: Page, donde: Locator, ...puntos: readonly number[]): Promise<void> {
-  const caja = await donde.locator('.banco-tiempo').boundingBox();
-  if (caja === null) throw new Error('La línea de tiempo no se ve');
+  const caja = await donde.locator('.tira__cuerpo').boundingBox();
+  if (caja === null) throw new Error('La tira no se ve');
   for (const punto of puntos) {
     await pagina.mouse.move(caja.x + caja.width * punto, caja.y + caja.height / 2, { steps: 3 });
   }
@@ -52,7 +52,7 @@ async function mover(pagina: Page, donde: Locator, ...puntos: readonly number[])
 
 /** Lo mismo con el botón apretado desde el primer punto. No lo suelta. */
 async function arrastrar(pagina: Page, donde: Locator, desde: number, hasta: number): Promise<void> {
-  await donde.locator('.banco-tiempo').scrollIntoViewIfNeeded();
+  await donde.locator('.tira__cuerpo').scrollIntoViewIfNeeded();
   await mover(pagina, donde, desde);
   await pagina.mouse.down();
   await mover(pagina, donde, hasta);
@@ -97,6 +97,12 @@ test('a medio paso el dato va de camino, y el valor no cambia hasta que llega', 
   // En la otra historia, el cerrojo va de la memoria al hilo por encima de lo que cruza.
   const cerrojo = pieza(comparado.locator('.banco__historia').first(), 'cerrojo');
   expect(await cerrojo.evaluate(({ style }: HTMLElement) => style.translate)).not.toBe('');
+  const loQueSeVeEnSuCentro = await cerrojo.evaluate((elemento) => {
+    const { x, y, width, height } = elemento.getBoundingClientRect();
+    const encima = document.elementFromPoint(x + width / 2, y + height / 2);
+    return encima?.closest('[data-pieza]')?.getAttribute('data-pieza') ?? null;
+  });
+  expect(loQueSeVeEnSuCentro).toBe('cerrojo');
 
   await page.mouse.up();
   await quieto(comparado);
@@ -118,19 +124,37 @@ test('al volver con el dedo por el mismo sitio se ve lo mismo', async ({ page })
   await expect(comparado.locator('.banco__paso')).toHaveText('Paso 0 de 10');
 });
 
+/** Un toque en la tira, sin tirar de ella: lleva hasta ese paso. */
+async function tocarLaTira(pagina: Page, donde: Locator, punto: number): Promise<void> {
+  await donde.locator('.tira__cuerpo').scrollIntoViewIfNeeded();
+  await mover(pagina, donde, punto);
+  await pagina.mouse.down();
+  await pagina.mouse.up();
+}
+
 test('cambiar un ajuste con un dato a medio camino no deja escrito un valor de antes', async ({ page }) => {
   await abrir(page);
   const libre = banco(page, 2);
   await boton(libre, 'Como tú quieras').click();
-  await libre.getByLabel('Con cerrojo').uncheck();
+  await libre.getByText('Con cerrojo', { exact: true }).click();
   const copia = pieza(libre, 'hilo-1/copia').locator('[data-valor]');
   await expect(copia).toHaveText('–');
-  await boton(libre, 'Adelante').click();
+  await tocarLaTira(page, libre, 0.1);
   await expect(libre.locator('.banco-dato')).toBeVisible();
-  await libre.getByLabel('Con cerrojo').check();
+  await libre.getByText('Con cerrojo', { exact: true }).click();
   await quieto(libre);
   await expect(copia).toHaveText('–');
   await expect(libre.locator('.banco__paso')).toHaveText('Paso 0 de 10');
+});
+
+test('la hoja del banco no pisa la de cada dibujo', async ({ page }) => {
+  await abrir(page);
+  const uno = banco(page, 0);
+  const estilo = (donde: Locator, propiedad: string) =>
+    donde.evaluate((elemento, cual) => getComputedStyle(elemento).getPropertyValue(cual), propiedad);
+  expect(await estilo(pieza(uno, 'cuenta'), 'border-top-width')).toBe('1px');
+  expect(await estilo(pieza(uno, 'cuenta'), 'padding-left')).not.toBe('0px');
+  expect(await estilo(uno.locator('.muestra-hilo__programa').first(), 'list-style-type')).toBe('decimal');
 });
 
 test('con movimiento reducido cada paso se ve entero, sin trayecto', async ({ page }) => {
@@ -143,7 +167,80 @@ test('con movimiento reducido cada paso se ve entero, sin trayecto', async ({ pa
   await page.mouse.up();
 });
 
-test('la línea de tiempo se maneja con el teclado y cuenta dónde se ha parado', async ({ page }) => {
+test('tirar deprisa pasa por los pasos de en medio en vez de saltárselos', async ({ page }) => {
+  await abrir(page);
+  const comparado = banco(page, 1);
+  const cuenta = pieza(comparado.locator('.banco__historia').first(), 'cuenta').locator('[data-valor]');
+  await cuenta.evaluate((elemento) => {
+    const vistos = [elemento.textContent];
+    new MutationObserver(() => {
+      if (vistos.at(-1) !== elemento.textContent) vistos.push(elemento.textContent);
+      elemento.setAttribute('data-vistos', vistos.join(' '));
+    }).observe(elemento, { characterData: true, childList: true, subtree: true });
+  });
+  await arrastrar(page, comparado, 0, 1);
+  await expect(cuenta).toHaveText('2');
+  await expect(cuenta).toHaveAttribute('data-vistos', '0 1 2');
+  await page.mouse.up();
+});
+
+test('cada mitad de la lengüeta da un paso hacia su lado', async ({ page }) => {
+  await abrir(page);
+  const comparado = banco(page, 1);
+  const lengueta = comparado.locator('.tira__lengueta');
+  await lengueta.scrollIntoViewIfNeeded();
+  const tocar = async (parte: number) => {
+    const caja = await lengueta.boundingBox();
+    if (caja === null) throw new Error('La lengüeta no se ve');
+    await page.mouse.click(caja.x + caja.width * parte, caja.y + caja.height / 2);
+    await quieto(comparado);
+  };
+  await tocar(0.85);
+  await expect(comparado.locator('.banco__paso')).toHaveText('Paso 1 de 10');
+  await tocar(0.85);
+  await expect(comparado.locator('.banco__paso')).toHaveText('Paso 2 de 10');
+  await tocar(0.15);
+  await expect(comparado.locator('.banco__paso')).toHaveText('Paso 1 de 10');
+});
+
+test('la rueda pone en marcha la historia, y al acabar la vuelve a contar', async ({ page }) => {
+  await abrir(page);
+  const comparado = banco(page, 1);
+  for (const siguiente of ['al doble', 'por cuatro', 'por ocho']) {
+    await comparado.getByRole('button', { name: new RegExp(`Cambiar a ${siguiente}`, 'u') }).click();
+  }
+  await boton(comparado, 'Poner en marcha').click();
+  await expect(boton(comparado, 'Parar')).toBeVisible();
+  await expect(comparado.locator('.banco__paso')).toHaveText('Paso 10 de 10');
+  await expect(boton(comparado, 'Verlo otra vez')).toBeVisible();
+});
+
+test('la respuesta está debajo de una solapa que no mueve la página', async ({ page }) => {
+  await abrir(page);
+  const uno = banco(page, 0);
+  const debajo = uno.locator('.solapa__debajo');
+  const antes = await uno.boundingBox();
+  await expect(debajo).toHaveAttribute('inert', '');
+  await boton(uno, 'No, siempre acaba en 2').click();
+  await uno.getByRole('button', { name: /levanta la solapa/u }).click();
+  await expect(debajo).not.toHaveAttribute('inert', '');
+  await expect(debajo).toContainText('No es esa: acierta «Sí».');
+  expect((await uno.boundingBox())?.height).toBe(antes?.height);
+});
+
+test('la lámina mide lo mismo en toda la historia', async ({ page }) => {
+  await abrir(page, 548);
+  const uno = banco(page, 0);
+  const alto = (await uno.boundingBox())?.height;
+  await boton(uno, 'Prefiero mirar sin apostar').click();
+  for (const paso of [1, 2, 3, 4, 5, 6]) {
+    await tocarLaTira(page, uno, paso / 6);
+    await expect(uno.locator('.banco__paso')).toHaveText(`Paso ${paso} de 6`);
+    expect((await uno.boundingBox())?.height).toBe(alto);
+  }
+});
+
+test('la tira se maneja con el teclado y cuenta dónde se ha parado', async ({ page }) => {
   await abrir(page);
   const comparado = banco(page, 1);
   await comparado.getByRole('slider').focus();
@@ -165,20 +262,48 @@ test('las piezas se recorren con el teclado y Intro abre su ficha', async ({ pag
     recorrido.push(await page.evaluate(() => document.activeElement?.getAttribute('data-pieza') ?? ''));
   }
   expect(recorrido).toEqual(['hilo-1', 'hilo-1/copia', 'cuenta', 'hilo-2', 'hilo-2/copia']);
+  // La vista puede escuchar el clic de una pieza, y con el teclado tiene que llegarle igual que con el dedo.
+  await pieza(uno, 'hilo-2/copia').evaluate((elemento) => {
+    elemento.addEventListener('click', () => {
+      elemento.setAttribute('data-tocada', '');
+    });
+  });
   await page.keyboard.press('Enter');
-  await expect(uno.locator('.banco-ficha')).toContainText('La copia del hilo 2');
+  await expect(pieza(uno, 'hilo-2/copia')).toHaveAttribute('data-tocada', '');
+  await expect(uno.locator('.nota')).toContainText('La copia del hilo 2');
   await page.keyboard.press('Escape');
-  await expect(uno.locator('.banco-ficha')).toHaveCount(0);
+  await expect(uno.locator('.nota')).toHaveCount(0);
 });
 
-test('abrir una ficha no mueve los mandos', async ({ page }) => {
+test('la nota no mueve la lámina ni tapa su pieza, y se quita tirando de la cinta', async ({ page }) => {
+  await abrir(page, 548);
+  const uno = banco(page, 0);
+  await boton(uno, 'Prefiero mirar sin apostar').click();
+  const antes = await uno.boundingBox();
+  for (const id of ['hilo-1/copia', 'cuenta', 'hilo-2/copia']) {
+    await pieza(uno, id).click();
+    const nota = uno.locator('.nota');
+    await expect(nota).toBeVisible();
+    await nota.evaluate((elemento) => Promise.all(elemento.getAnimations().map(({ finished }) => finished)));
+    expect(await uno.boundingBox()).toEqual(antes);
+    const [suya, papel] = await Promise.all([pieza(uno, id).boundingBox(), nota.boundingBox()]);
+    if (suya === null || papel === null) throw new Error('Falta la pieza o su nota');
+    expect(suya.y + suya.height <= papel.y || papel.y + papel.height <= suya.y).toBe(true);
+    await boton(uno, 'Quitar la nota').click();
+    await expect(nota).toHaveCount(0);
+  }
+});
+
+test('lo que no cabe en una cara de la nota sigue a la vuelta', async ({ page }) => {
   await abrir(page);
   const uno = banco(page, 0);
   await boton(uno, 'Prefiero mirar sin apostar').click();
-  const antes = await boton(uno, 'Adelante').boundingBox();
   await pieza(uno, 'cuenta').click();
-  await expect(uno.locator('.banco-ficha')).toBeVisible();
-  expect(await boton(uno, 'Adelante').boundingBox()).toEqual(antes);
+  await expect(uno.getByText('Está en la memoria que comparten los dos hilos.')).toBeVisible();
+  await boton(uno, 'Sigue a la vuelta').click();
+  await expect(uno.getByText('Está en la memoria que comparten los dos hilos.')).toBeHidden();
+  await boton(uno, 'La copia del hilo 1').click();
+  await expect(uno.locator('.nota')).toContainText('El registro donde el hilo hace la suma.');
 });
 
 for (const ancho of ANCHOS) {
@@ -189,10 +314,14 @@ for (const ancho of ANCHOS) {
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
     ).toBe(0);
+    // Un dedo necesita 24 píxeles por lo menos (WCAG 2.5.8). Las palabras que se tocan van dentro de una frase.
     const pequenos = await page
-      .locator('.banco-boton')
-      .evaluateAll((botones) =>
-        botones.filter((uno) => uno.getBoundingClientRect().height < 44).map((uno) => uno.textContent),
+      .locator('.banco-marco :is(button:not(.toque), .lengueta, .tira__lengueta)')
+      .evaluateAll((partes) =>
+        partes
+          .map((parte) => ({ clase: parte.className, caja: parte.getBoundingClientRect() }))
+          .filter(({ caja }) => caja.width > 0 && Math.min(caja.width, caja.height) < 24)
+          .map(({ clase }) => clase),
       );
     expect(pequenos).toEqual([]);
   });
@@ -209,7 +338,7 @@ for (const tema of ['light', 'dark'] as const) {
   });
 }
 
-test('sin JavaScript y en papel quedan los fotogramas, y no los mandos', async ({ browser, page }) => {
+test('sin JavaScript y en papel quedan los fotogramas, y nada que tocar', async ({ browser, page }) => {
   const sinGuiones = await browser.newContext({ javaScriptEnabled: false });
   const quieta = await sinGuiones.newPage();
   await quieta.goto(sitio?.url ?? '');
@@ -221,5 +350,5 @@ test('sin JavaScript y en papel quedan los fotogramas, y no los mandos', async (
   await expect(page.locator('.banco-fotograma').first()).toBeHidden();
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('.banco-fotograma').first()).toBeVisible();
-  await expect(page.locator('.banco-mandos').first()).toBeHidden();
+  await expect(page.locator('.tira').first()).toBeHidden();
 });

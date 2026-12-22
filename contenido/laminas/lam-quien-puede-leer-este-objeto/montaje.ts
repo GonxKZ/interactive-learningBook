@@ -6,6 +6,9 @@
  * ventana por cada clase de tipo que admite, y cada expresión es una tarjeta atada a la dirección del objeto. El
  * hilo de las que caben cruza su ventana. El de las que no se acaba en el cartón.
  *
+ * El objeto va sobre un zócalo y asoma por encima de la hoja. Lo que tiene un hilo atado no se mueve al separar
+ * las piezas, y así ningún hilo se queda en el aire.
+ *
  * Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Una unidad es un centímetro de papel. En una
  * hoja puesta de pie, lo que en su plano está en z = −3 queda a tres unidades del suelo.
  */
@@ -39,11 +42,12 @@ interface Ventana {
   readonly x: number;
 }
 
-const ALTO_DE_LISTA = 9;
+const ALTO_DE_LISTA = 5.6;
 const ANCHO_DE_LISTA = 22;
-const ALTURA_DE_VENTANA = 3;
+const ALTURA_DE_VENTANA = 2.4;
 const ANCHO_DE_VENTANA = 3.2;
 const FONDO_DEL_OBJETO = -7;
+const ALTO_DEL_ZOCALO = 2.8;
 const FILA_DE_TARJETAS = 8;
 
 /** Las ventanas de cada hoja, de izquierda a derecha y en el orden en que las da la norma. */
@@ -105,7 +109,7 @@ const OBJETO = [
     pieza: 'objeto',
     forma: 'caja',
     en: [0, 0, FONDO_DEL_OBJETO],
-    mide: [11, 0.3, 3.4],
+    mide: [11, ALTO_DEL_ZOCALO, 3.4],
     material: 'carton',
     turno: 0,
   },
@@ -113,7 +117,7 @@ const OBJETO = [
     id: `byte-${String(indice)}`,
     pieza: 'byte',
     forma: 'caja' as const,
-    en: [-3.9 + indice * 2.6, 0.3, FONDO_DEL_OBJETO] as const,
+    en: [-3.9 + indice * 2.6, ALTO_DEL_ZOCALO, FONDO_DEL_OBJETO] as const,
     mide: [2.3, 0.7, 2.3] as const,
     material: 'papel' as const,
     luz: unos(byte) / 8,
@@ -128,7 +132,7 @@ const ETIQUETA = [
     id: 'etiqueta',
     pieza: 'tipo-efectivo',
     forma: 'hoja',
-    en: [8.6, 2.4, FONDO_DEL_OBJETO],
+    en: [8.8, ALTO_DEL_ZOCALO, FONDO_DEL_OBJETO],
     giro: [90, 0, 0],
     hoja: {
       contorno: [
@@ -143,15 +147,14 @@ const ETIQUETA = [
       impresos: [{ texto: 'int', en: [0, -0.95], cuerpo: 1.2, tinta: 'tinta' }],
     },
     material: 'papel',
-    aparte: [1.5, 2.4, 0],
     turno: 0.3,
   },
   {
     id: 'hilo-de-la-etiqueta',
     pieza: 'tipo-efectivo',
     forma: 'hilo',
-    en: [8.6, 4.7, FONDO_DEL_OBJETO],
-    hasta: [5.5, 0.3, FONDO_DEL_OBJETO],
+    en: [8.8, ALTO_DEL_ZOCALO + 2.3, FONDO_DEL_OBJETO],
+    hasta: [5.4, ALTO_DEL_ZOCALO, FONDO_DEL_OBJETO],
     radio: 0.05,
     arco: 0.8,
     material: 'papel',
@@ -180,7 +183,7 @@ function lista(norma: Norma, dePie: boolean, abierta: string | null) {
         impresos: [
           {
             texto: norma === 'c' ? 'C23, §6.5.1' : 'C++23, §7.2.1',
-            en: [0, -ALTO_DE_LISTA + 1] as const,
+            en: [0, -ALTO_DE_LISTA + 0.95] as const,
             cuerpo: 0.8,
           },
         ],
@@ -188,7 +191,6 @@ function lista(norma: Norma, dePie: boolean, abierta: string | null) {
       grosor: 0.12,
       material: 'carton' as const,
       tono: norma === 'c' ? 0 : -0.35,
-      aparte: [0, 0, norma === 'c' ? 3 : -2.5] as const,
       turno: norma === 'c' ? 0.45 : 1,
     },
     ...ventanas.map(({ id, rotulo, x }) => ({
@@ -202,7 +204,7 @@ function lista(norma: Norma, dePie: boolean, abierta: string | null) {
         impresos: [{ texto: rotulo, en: [0, 1.3] as const, cuerpo: rotulo.length > 12 ? 0.36 : 0.6 }],
       },
       material: 'papel' as const,
-      aparte: [0, 1.2, norma === 'c' ? 4.5 : -1] as const,
+      aparte: [0, 0.8, 2.6] as const,
       turno: norma === 'c' ? 0.6 : 1,
     })),
   ];
@@ -220,7 +222,7 @@ export function caminoDe(lector: Lector, norma: Norma): readonly [Punto, Punto, 
   const salida: Punto = [x, 1.5, FILA_DE_TARJETAS];
   const ventana = VENTANAS[norma].find(({ id }) => id === PASO[lector][norma]);
   if (ventana === undefined) return [salida, [x, 1.5, 0.6]];
-  return [salida, [ventana.x, ALTURA_DE_VENTANA, 0], [0, 1.4, FONDO_DEL_OBJETO]];
+  return [salida, [ventana.x, ALTURA_DE_VENTANA, 0], [0, ALTO_DEL_ZOCALO + 1.1, FONDO_DEL_OBJETO]];
 }
 
 /** Dónde está la tarjeta cuando ha recorrido esa parte de su camino, con el mismo tiempo para cada tramo. */
@@ -251,7 +253,6 @@ function tarjetas({ norma, lector, llegada }: Estado) {
         },
         material: 'papel' as const,
         tono: PASO[id][norma] === null ? -0.5 : 0.2,
-        aparte: [0, 0, 3] as const,
         turno: 0.8,
       },
       ...resto.map((hasta, tramo) => ({
@@ -275,7 +276,7 @@ export function montaje(estado: Estado) {
   const abierta = estado.lector === null ? null : PASO[estado.lector][estado.norma];
   return {
     metros: 0.01,
-    pose: { mira: [0, 2, -1] as const, distancia: 44, grados: -24, altura: 30 },
+    pose: { mira: [0, 2, 0] as const, distancia: 44, grados: -24, altura: 34 },
     solidos: [
       ...OBJETO,
       ...ETIQUETA,

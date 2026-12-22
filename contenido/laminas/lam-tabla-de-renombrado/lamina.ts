@@ -73,7 +73,7 @@ const lamina: Lamina = {
           valor: '6',
           categoria: 'implementacion',
           matiz: 'en Zen 4',
-          cita: { recurso: 'agner-fog-2026-microarchitecture', lugar: '§24.13, pág. 251' },
+          cita: amd('§2.9.8, pág. 31'),
         },
       ],
       termino: 'renombrado-de-registros',

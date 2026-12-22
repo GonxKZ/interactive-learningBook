@@ -10,7 +10,7 @@ export default definirTermino({
   definicion:
     'Relación entre dos instrucciones que escriben en el mismo registro o en la misma dirección. Si la primera termina después, el valor que queda no es el de la última del programa.',
   frontera:
-    'En una máquina que hace las instrucciones de una en una no se nota. Aparece cuando varias están en marcha a la vez y tardan tiempos distintos. Como la antidependencia, depende solo del nombre y se quita con el renombrado.',
+    'En una máquina que hace las instrucciones de una en una no se nota. Aparece cuando varias están en marcha a la vez y tardan tiempos distintos. Como la antidependencia, depende solo del nombre. Entre registros la quita el renombrado. En la memoria, donde el sitio lo elige el programa, el núcleo hace que las escrituras salgan en orden.',
   falsosAmigos: [
     {
       palabra: 'salida',

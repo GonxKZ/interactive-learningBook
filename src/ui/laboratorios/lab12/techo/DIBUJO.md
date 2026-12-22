@@ -54,9 +54,9 @@ Con teclado: flechas a los lados para seguir la historia; tabulador para ir de p
 
 ## Medidas
 
-| | 1.440 px (doble página) | 320 px (una página) |
+| | 1440 px (doble página) | 320 px (una página) |
 |---|---|---|
-| Lámina | 1.232 × 640 | 288 × 470 |
+| Lámina | 1232 × 640 | 288 × 470 |
 | Tejado | 600 × 600: cuadros de 48, y 72 de margen para las escalas | 288 × 284: cuadros de 22, y 42 de margen |
 | GPU abierta | 560 × 400 | 288 × 96, con los tubos en horizontal |
 | Tubo de la memoria, de la L2 y de la L1 | 4, 26 y 168 | 1,5, 10 y 63 |

@@ -5,7 +5,7 @@
  * aparece crece donde está. Cada número va con su resorte, así que se puede cambiar de idea a mitad de camino.
  */
 import { evaluar, crearResorte } from '#dominio/fisica/resorte.ts';
-import { cuaternion, girar, por, suma } from '#dominio/montaje/algebra.ts';
+import { cuaternion, girar, limitar, por, resta, suma } from '#dominio/montaje/algebra.ts';
 import { anchoDeLetra } from '#dominio/montaje/camara.ts';
 import { apartado, turnosDe } from '#dominio/montaje/despiece.ts';
 import { dicenLoMismo } from '#dominio/montaje/igual.ts';
@@ -94,6 +94,8 @@ interface Propio {
   puntos: WebGLBuffer | null;
   letreros: readonly Letrero[];
   mallaPropia: MallaEnGpu | null;
+  /** Lo que ocupa una hoja ya doblada, o los puntos de una nube. */
+  ocupa: readonly [desde: V3, hasta: V3] | null;
 }
 
 export interface Grupo {
@@ -493,37 +495,37 @@ export class NivelVivo {
     let hasta: V3 = [v(SEMI), v(SEMI + 1) * 2, v(SEMI + 2)];
     if (solido.forma === 'hilo') {
       const [x, y, z] = [v(SEMI), v(SEMI + 1), v(SEMI + 2)];
-      desde = [Math.min(0, x), Math.min(0, y), Math.min(0, z)];
-      hasta = [Math.max(0, x), Math.max(0, y) + v(CANTO), Math.max(0, z)];
-    } else if (solido.forma === 'hoja') {
-      const xs = solido.hoja.contorno.map(([x]) => x);
-      const zs = solido.hoja.contorno.map(([, z]) => z);
-      desde = [Math.min(...xs), 0, Math.min(...zs)];
-      hasta = [Math.max(...xs), solido.grosor ?? 0, Math.max(...zs)];
-    } else if (solido.forma === 'nube') {
-      const p = solido.puntos;
-      const lejos = [0, 1, 2].map((k) => {
-        let [minimo, maximo] = [Infinity, -Infinity];
-        for (let i = k; i < p.length; i += 4 * 16) {
-          minimo = Math.min(minimo, p[i] ?? 0);
-          maximo = Math.max(maximo, p[i] ?? 0);
-        }
-        return [minimo, maximo] as const;
-      });
-      desde = [lejos[0]?.[0] ?? 0, lejos[1]?.[0] ?? 0, lejos[2]?.[0] ?? 0];
-      hasta = [lejos[0]?.[1] ?? 0, lejos[1]?.[1] ?? 0, lejos[2]?.[1] ?? 0];
+      const [r, arco] = [v(PARED), v(CANTO)];
+      // Donde el arco llega más arriba, o más abajo si cuelga: no siempre es en su centro.
+      const t = arco === 0 ? 0 : limitar(0.5 + y / (8 * arco), 0, 1);
+      const cima = y * t + 4 * arco * t * (1 - t);
+      desde = [Math.min(0, x) - r, Math.min(0, y, cima) - r, Math.min(0, z) - r];
+      hasta = [Math.max(0, x) + r, Math.max(0, y, cima) + r, Math.max(0, z) + r];
+    } else if (solido.forma === 'hoja' || solido.forma === 'nube') {
+      const [a, b] = vivo.propio?.ocupa ?? NADA;
+      // Los puntos de una nube se dan por su centro.
+      const r = solido.forma === 'nube' ? v(SEMI) : 0;
+      [desde, hasta] = [resta(a, [r, r, r]), suma(b, [r, r, r])];
     }
     const { copias } = solido;
-    if (copias !== undefined) {
-      const resto = (k: 0 | 1 | 2): number => (copias.cuantas[k] - 1) * copias.paso[k];
-      hasta = suma(hasta, [resto(0), resto(1), resto(2)]);
-    }
+    // Cada copia gira en su sitio, y la retícula no gira con ella.
+    const resto = (k: 0 | 1 | 2): number =>
+      copias === undefined ? 0 : (copias.cuantas[k] - 1) * copias.paso[k];
     const q = cuaternion([v(GIRO), v(GIRO + 1), v(GIRO + 2)]);
+    const una = [0, 1, 2, 3, 4, 5, 6, 7].map((i) =>
+      girar([(i & 1 ? hasta : desde)[0], (i & 2 ? hasta : desde)[1], (i & 4 ? hasta : desde)[2]], q),
+    );
+    if (copias === undefined) return una.map((p) => suma(en, p));
+    const lados = ([0, 1, 2] as const).map((k) => {
+      const suyos = una.map((p) => p[k]);
+      return [
+        Math.min(...suyos) + Math.min(0, resto(k)),
+        Math.max(...suyos) + Math.max(0, resto(k)),
+      ] as const;
+    });
+    const [x = [0, 0], y = [0, 0], z = [0, 0]] = lados;
     return [0, 1, 2, 3, 4, 5, 6, 7].map((i) =>
-      suma(
-        en,
-        girar([(i & 1 ? hasta : desde)[0], (i & 2 ? hasta : desde)[1], (i & 4 ? hasta : desde)[2]], q),
-      ),
+      suma(en, [x[i & 1 ? 1 : 0], y[i & 2 ? 1 : 0], z[i & 4 ? 1 : 0]]),
     );
   }
 
@@ -660,6 +662,7 @@ export class NivelVivo {
       puntos: null,
       letreros: [],
       mallaPropia: null,
+      ocupa: null,
     };
     if (solido.forma === 'hoja') {
       const malla = mallaDeHoja(solido.hoja, solido.grosor ?? 0);
@@ -670,6 +673,7 @@ export class NivelVivo {
         cuantos: subida.cuantos,
         letreros: malla.letreros ?? [],
         mallaPropia: subida,
+        ocupa: loQueOcupa(malla.vertices, 7),
       };
     }
     const nombre = solido.forma === 'nube' ? 'esferaLejos' : solido.forma;
@@ -701,6 +705,7 @@ export class NivelVivo {
         propio.edicion = edicion;
         gl.bindBuffer(gl.ARRAY_BUFFER, propio.puntos);
         gl.bufferData(gl.ARRAY_BUFFER, solido.puntos, gl.DYNAMIC_DRAW);
+        propio.ocupa = loQueOcupa(solido.puntos, 4);
       }
     } else if (solido.forma === 'hoja' && !mismaHoja(antes, solido)) {
       const malla = mallaDeHoja(solido.hoja, solido.grosor ?? 0);
@@ -714,6 +719,7 @@ export class NivelVivo {
       propio.cuantos = subida.cuantos;
       propio.mallaPropia = subida;
       propio.letreros = malla.letreros ?? [];
+      propio.ocupa = loQueOcupa(malla.vertices, 7);
       this.letrasSucias = true;
     }
     const { copias } = solido;
@@ -797,6 +803,26 @@ export class NivelVivo {
     grupo.sucio = true;
     grupo.recolocar = true;
   }
+}
+
+const NADA: readonly [V3, V3] = [
+  [0, 0, 0],
+  [0, 0, 0],
+];
+
+/** Entre qué esquinas caben los puntos de una lista en la que cada uno empieza por su x, su y y su z. */
+function loQueOcupa(numeros: Float32Array, porPunto: number): readonly [V3, V3] | null {
+  if (numeros.length < porPunto) return null;
+  const [desde, hasta]: [[number, number, number], [number, number, number]] = [
+    [Infinity, Infinity, Infinity],
+    [-Infinity, -Infinity, -Infinity],
+  ];
+  for (let i = 0; i < numeros.length; i += porPunto)
+    for (const k of [0, 1, 2] as const) {
+      desde[k] = Math.min(desde[k], numeros[i + k] ?? 0);
+      hasta[k] = Math.max(hasta[k], numeros[i + k] ?? 0);
+    }
+  return [desde, hasta];
 }
 
 /** Lo que hay desde el texto hasta cada borde de la cara de arriba. En una cara redonda, hasta el cuadrado de dentro. */

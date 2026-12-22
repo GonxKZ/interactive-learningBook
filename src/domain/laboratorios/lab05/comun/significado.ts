@@ -18,12 +18,14 @@ import type {
   Expresion,
   IdDeTipo,
   IdNodo,
+  Nodo,
   NodoBase,
   Parametro,
   ParametroDePlantilla,
   Sentencia,
   ValorDeReferencia,
 } from './arbol.ts';
+import { hijosDe } from './arbol.ts';
 import { SINONIMOS_DE_LA_BIBLIOTECA } from './biblioteca.ts';
 import type { ErrorDeAnalisis, Lenguaje } from './lexico.ts';
 import {
@@ -138,6 +140,8 @@ export interface Declarado {
 
 export interface Significado {
   readonly declarados: readonly Declarado[];
+  /** Los tipos escritos dentro de una expresión, por su nodo: el de `static_cast<int&&>(x)`. */
+  readonly tipos: ReadonlyMap<IdNodo, Tipo | null>;
   readonly errores: readonly ErrorDeSignificado[];
 }
 
@@ -211,6 +215,7 @@ const REFERENCIA_A_REFERENCIA: Construido = {
 
 class Lector {
   readonly declarados: Declarado[] = [];
+  readonly tipos = new Map<IdNodo, Tipo | null>();
   readonly errores: ErrorDeSignificado[] = [];
   private readonly analisis: Analisis;
   private readonly lenguaje: Lenguaje;
@@ -284,11 +289,19 @@ class Lector {
         this.ambitos.pop();
         return;
       }
-      case 'concepto':
       case 'expresion':
+        this.tiposDentroDe(sentencia, contexto);
+        return;
+      case 'concepto':
       case 'etiqueta':
         return;
     }
+  }
+
+  /** Lee los tipos que hay escritos dentro de una expresión, donde se ven los nombres de este punto. */
+  private tiposDentroDe(nodo: Nodo, contexto: Contexto): void {
+    if (nodo.regla === 'id-de-tipo') this.tipos.set(nodo.id, this.idDeTipo(nodo, contexto).tipo);
+    else for (const hijo of hijosDe(nodo)) this.tiposDentroDe(hijo, contexto);
   }
 
   private parametroDePlantilla(parametro: ParametroDePlantilla, deClase: boolean, contexto: Contexto): void {
@@ -350,6 +363,7 @@ class Lector {
       contexto,
     );
     this.anotar(nombre, que, lectura, completo.id, sentencia, contexto, palabras);
+    if (completo.inicializador !== null) this.tiposDentroDe(completo.inicializador, contexto);
   }
 
   /** Un constructor o un destructor: no llevan tipo delante, y su nombre es el de la clase. */
@@ -1084,5 +1098,5 @@ export function entender(analisis: Analisis): Significado {
     lector.sentencia(sentencia, { enClase: null, enPlantilla: false });
   const deSintaxis = analisis.errores.map((error) => ({ ...error, regla: null }));
   const errores = [...deSintaxis, ...lector.errores].sort((a, b) => a.desde - b.desde || a.hasta - b.hasta);
-  return { declarados: lector.declarados, errores };
+  return { declarados: lector.declarados, tipos: lector.tipos, errores };
 }

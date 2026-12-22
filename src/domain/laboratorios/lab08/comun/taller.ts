@@ -8,7 +8,7 @@
 import type { IdMotor, IdPieza } from '#dominio/compartido/identificadores.ts';
 import { haCambiado } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Invariante, Motor, Narracion, PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
-import { iniciarMarcha, quedaAlgo, reducirMarcha } from './marcha.ts';
+import { cacheEntera, iniciarMarcha, quedaAlgo, reducirMarcha } from './marcha.ts';
 import type { Accion, Estructura, Marcha, PasoMedido, Suceso } from './marcha.ts';
 import type { Cuentas } from './memoria.ts';
 import { PIEZAS_COMUNES, examinarComun, piezaDeLinea } from './piezas.ts';
@@ -218,7 +218,13 @@ export function crearMotor<Configuracion, Datos, Operacion, Paso extends PasoMed
     narrar: (suceso) => narrarSuceso(relato, suceso),
     piezas: (marcha) => ['operacion', ...anatomia.piezas(marcha), ...PIEZAS_COMUNES],
     examinar,
-    invariantes,
+    invariantes: [
+      ...invariantes,
+      {
+        nombre: 'cada conjunto de la caché sabe en qué orden se han usado sus líneas y no repite ninguna',
+        seCumple: ({ cache }) => cacheEntera(cache),
+      },
+    ],
   };
 }
 

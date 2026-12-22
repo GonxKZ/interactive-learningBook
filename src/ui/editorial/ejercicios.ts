@@ -25,10 +25,9 @@ export function esClaseDeEjercicio(tipo: string): tipo is ClaseDeEjercicio {
   return Object.hasOwn(TIPOS_DE_EJERCICIO, tipo);
 }
 
-/** «Una pista», o «Pista 2 de 3»: el lector sabe cuánta ayuda le queda sin leerla. */
-export function ordenDePista(lugar: number, cuantas: number): string {
-  return cuantas === 1 ? 'Una pista' : `Pista ${lugar + 1} de ${cuantas}`;
-}
+/** Lo que se lee en la lengüeta de una pista. Si hay varias, llevan número: van de menos a más ayuda. */
+export const rotuloDePista = (lugar: number, cuantas: number): string =>
+  cuantas === 1 ? 'Pista' : `Pista ${lugar + 1}`;
 
 export interface EjercicioEscrito extends Separado {
   readonly id: string;

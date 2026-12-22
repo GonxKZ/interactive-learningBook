@@ -195,7 +195,7 @@ const plazosIguales: EscenaDeRaft = {
     explicacion: ([iguales, sorteados]) => {
       const van = Math.max(...iguales.estado.servidores.map(({ mandato }) => mandato));
       const gana = sorteados.estado.historia.lideres[0];
-      return `Van ${cuantos(van, 'elección', 'elecciones')} y siguen sin líder: cada uno se vota a sí mismo y no queda nadie que decida. Con el plazo sorteado, el primero que se presenta pide el voto antes de que los otros se cansen${gana === undefined ? '' : `, y en el mandato ${gana.mandato} gana ${nombres(gana.quienes)}`}. Un poco de azar resuelve lo que ninguna regla fija resolvía.`;
+      return `Van ${cuantos(van, 'elección', 'elecciones')} y siguen sin líder: cada uno se vota a sí mismo y no queda nadie que decida. Con el plazo sorteado, el primero que se presenta pide el voto antes de que los otros se cansen${gana === undefined ? '' : `, y en el mandato ${gana.mandato} gana ${nombres(gana.quienes)}`}. Los autores de Raft probaron antes a poner un orden de preferencia entre los candidatos. Lo dejaron porque cada arreglo traía casos difíciles nuevos, y el sorteo se entiende mejor.`;
     },
   },
 };
@@ -242,7 +242,8 @@ const partidoEnDos: EscenaDeRaft = {
 const FIGURA_7: readonly Partida[] = [
   alFrente('s1', 8, [1, 1, 1, 4, 4, 5, 5, 6, 6, 6]),
   partida('s2', 8, [1, 1, 1, 4], 's1'),
-  partida('s3', 8, [1, 1, 1, 4, 4, 5, 5, 6, 6, 6, 7, 7], 's1'),
+  // No le votó: su última entrada es del mandato 7, y la de S1, del 6.
+  partida('s3', 8, [1, 1, 1, 4, 4, 5, 5, 6, 6, 6, 7, 7]),
   partida('s4', 8, [1, 1, 1, 4, 4, 4, 4], 's1'),
   partida('s5', 8, [1, 1, 1, 2, 2, 2, 3, 3, 3, 3, 3], 's1'),
 ];
@@ -394,7 +395,7 @@ const laFigura8: EscenaDeRaft = {
         choque === undefined
           ? ''
           : ` ${nombre(choque.servidor)} aplica otra cosa en la posición ${choque.posicion}, y dos letreros que tendrían que ser iguales ya no lo son.`;
-      return `S5 gana el mandato 5 con los votos de S2, S3 y S4, porque su última entrada es del mandato 3 y las de ellos son del 2. Después les hace borrar B a S2 y a S3.${dice} Por eso un líder solo cuenta copias de lo que ha apuntado él en su mandato. Cuando una suya llega a la mayoría, arrastra a todas las de antes. En la historia que espera, el grupo acaba con «${leer(esperando.estado.historia.confirmadas.map(({ orden }) => orden))}» y nadie se contradice.`;
+      return `S5 gana el mandato 5 con los votos de S2, S3 y S4, porque su última entrada es del mandato 3 y las de ellos son del 1 o del 2. Después les hace borrar B a S2 y a S3.${dice} Por eso un líder solo cuenta copias de lo que ha apuntado él en su mandato. Cuando una suya llega a la mayoría, arrastra a todas las de antes. En la historia que espera, el grupo acaba con «${leer(esperando.estado.historia.confirmadas.map(({ orden }) => orden))}» y nadie se contradice.`;
     },
   },
 };
@@ -471,7 +472,7 @@ const vuelveConPrisa: EscenaDeRaft = {
     },
     explicacion: ([{ estado }]) => {
       const manda = lideres(estado)[0];
-      return `S5 volvió con un mandato más alto que el de los demás, y al que ve un mandato mayor le toca hacerse seguidor. ${manda === undefined ? 'El grupo todavía no ha elegido a otro.' : `Hubo que votar otra vez, y ahora manda ${nombre(manda.id)} en el mandato ${manda.mandato}.`} No se pierde nada, pero durante un momento nadie atiende a los clientes. Muchas implementaciones lo evitan con una pregunta previa, sin subir el mandato: «si me presentara, ¿me votarías?».`;
+      return `S5 volvió con un mandato más alto que el de los demás, y al que ve un mandato mayor le toca hacerse seguidor. ${manda === undefined ? 'El grupo todavía no ha elegido a otro.' : `Hubo que votar otra vez, y ahora manda ${nombre(manda.id)} en el mandato ${manda.mandato}.`} No se pierde nada, pero durante un momento nadie atiende a los clientes. El artículo propone un remedio que aquí no está puesto: no hacer caso de quien pide el voto si hace menos de un plazo mínimo que se ha oído al líder.`;
     },
   },
 };
@@ -599,7 +600,14 @@ const libre: EscenaDeRaft = {
     ...conReloj,
     ...mandaS1(),
     perdida: 0.03,
-    guion: [a(30, pedir('s1')), a(140, pedir('s1')), a(200, apagar('s1')), a(700, encender('s1'))],
+    guion: [
+      a(30, pedir('s1')),
+      a(140, pedir('s1')),
+      a(200, apagar('s1')),
+      a(700, encender('s1')),
+      // Hasta que el líder nuevo no apunte una orden suya, no puede dar por confirmada la última de S1.
+      a(900, pedir('s2')),
+    ],
   },
   horizonte: 80,
   fotogramas: [0],

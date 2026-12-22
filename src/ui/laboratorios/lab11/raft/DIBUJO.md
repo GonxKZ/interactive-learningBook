@@ -21,10 +21,10 @@ Ningún servidor de Raft tiene cuerpo: es un acuerdo entre programas. Por eso to
 | `s1-voto` | Una papeleta con el nombre de a quién votó, clavada en el fondo del cajón | `papel` |
 | `s1-entrada-3` | Una ficha de la tira del registro. Lleva la letra grande y el mandato pequeño | `papel`, con la trama de su mandato |
 | `s1-plazo` | Una mecha de papel en el borde del letrero que se acorta con el tiempo | `papel` |
-| `s1-cuenta-s2` | Una regla de papel que el líder tiene por cada uno, con dos muescas: hasta dónde coinciden y con cuál probará | `papel` |
-| `cable-s1-s2` | Un hilo. Cortado, cuelgan los dos cabos | `hilo` |
+| `s1-cuenta-s2` | Una regla de papel que el líder tiene por cada uno, con dos muescas: hasta dónde le ha confirmado que coinciden y desde cuál le mandará. Dice lo que el líder cree, aunque el otro haya vuelto con el cajón vacío | `papel` |
+| `cable-s1-s2` | Un hilo. Cortado, cuelgan los dos cabos. Una nota que sale por él llega al cabo y cae, y quien la mandó no se inmuta | `hilo` |
 | `mensaje-s1-s2-3` | Una nota doblada que corre por el hilo. El pliegue dice qué es: esquina doblada, petición de voto; sobre, entradas; triángulo, respuesta | `papel` |
-| `cliente` | Un taco de comandas al pie de la página. La comanda contestada lleva un taladro | `papel` |
+| `cliente` | Un taco de comandas al pie de la página. La comanda contestada lleva un taladro, y lo conserva aunque su orden se pierda: queda una comanda taladrada con una letra que ya no está en ninguna tira | `papel` |
 
 El mandato se distingue por la trama de la ficha y por el número, nunca solo por el tono.
 
@@ -39,7 +39,8 @@ El mandato se distingue por la trama de la ficha y por el número, nunca solo po
    se separan, se ve el escalón.
 4. La papeleta. «Votó a S3 en el mandato 2. No puede votar a otro hasta que empiece el siguiente.»
 5. Si es líder, sus cuatro reglas se colocan sobre las tiras de los demás. Al recibir un no, la muesca retrocede
-   una posición delante del lector.
+   una posición delante del lector. Si el no es de alguien que ya le había confirmado esa posición, la muesca no se
+   mueve, y la tira de debajo se ve vacía.
 6. La nota abierta. Tocar una en vuelo la detiene y la despliega: mandato, posición anterior, entradas,
    confirmado. Cada campo señala la pieza de la que salió.
 
@@ -49,7 +50,7 @@ El mandato se distingue por la trama de la ficha y por el número, nunca solo po
   Sacarla del hilo: `perder`. Rasgarla en dos: `duplicar`.
 - Pasar el dedo de través sobre un hilo: `cortar`. Juntar los cabos: `reparar`. Dibujar una raya que separe unos
   letreros de otros: `partir`.
-- Tumbar un letrero: `apagar`. Levantarlo: `encender`. Si antes se le vacía el cajón, vuelve con el disco vacío.
+- Tumbar un letrero: `apagar`. Las notas que iban hacia él caen al llegar. Levantarlo: `encender`. Si antes se le vacía el cajón, vuelve con el disco vacío.
 - Consumir la mecha con el dedo: `adelantar`.
 - Arrancar una comanda del taco y llevarla a un letrero: `pedir`. Si no es el líder, se la devuelve.
 - La hoja de las reglas es una solapa en el margen con las nueve impresas. Tachar una con el lápiz la quita y

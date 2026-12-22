@@ -1,0 +1,76 @@
+{
+  "id": "sistemas-de-archivos/dos-nombres",
+  "huella": "f0cf5231bbfef28fade859136ebc00cbd19ae4570f60ca3d00c4a6763c953e89",
+  "huellas": {
+    "manifiesto": "5118c5fb81e36bc5cb6d960adbf99f2d2c67679e9376ff0d50a3e85311ed17c9",
+    "archivos": [
+      {
+        "nombre": "nota.txt",
+        "huella": "133ee989293f92736301280c6f14c89d521200c17dcdcecca30cd20705332d44"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:55:00.290Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ln",
+      "orden": "ln nota.txt copia.txt; stat -c '%n: inodo %i, nombres %h' nota.txt copia.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nota.txt: inodo 145573, nombres 2\ncopia.txt: inodo 145573, nombres 2\n",
+      "errores": ""
+    },
+    {
+      "id": "escribir",
+      "orden": "echo adios >> copia.txt; cat nota.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola\nadios\n",
+      "errores": ""
+    },
+    {
+      "id": "rm",
+      "orden": "rm nota.txt; cat copia.txt; stat -c '%n: inodo %i, nombres %h' copia.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola\nadios\ncopia.txt: inodo 145573, nombres 1\n",
+      "errores": ""
+    },
+    {
+      "id": "simbolico",
+      "orden": "ln -s copia.txt atajo; stat -c '%n: inodo %i, %s bytes, %F' copia.txt atajo; cat atajo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "copia.txt: inodo 145573, 11 bytes, regular file\natajo: inodo 146926, 9 bytes, symbolic link\nhola\nadios\n",
+      "errores": ""
+    },
+    {
+      "id": "colgante",
+      "orden": "rm copia.txt; ls atajo; cat atajo",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "atajo\n",
+      "errores": "cat: atajo: No such file or directory\n"
+    },
+    {
+      "id": "directorio",
+      "orden": "mkdir cajon; ln cajon armario",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "ln: cajon: hard link not allowed for directory\n"
+    },
+    {
+      "id": "otro-sistema",
+      "orden": "echo hola > nueva.txt; ln nueva.txt /dev/shm/nueva.txt",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "ln: failed to create hard link 'nueva.txt' => '/dev/shm/nueva.txt': Invalid cross-device link\n"
+    }
+  ]
+}

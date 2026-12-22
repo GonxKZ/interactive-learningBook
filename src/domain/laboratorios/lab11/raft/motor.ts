@@ -35,12 +35,14 @@ import {
 } from './estado.ts';
 import type { ConfiguracionDeRaft, EstadoDeRaft, MensajeDeRaft } from './estado.ts';
 import { invariantesDeRaft } from './invariantes.ts';
+import { numero } from '../comun/texto.ts';
 import { describirAccion, narrarSuceso } from './narracion.ts';
 import { examinarPieza, piezasDeRaft } from './piezas.ts';
 import {
   apagar,
   apuntar,
   atender,
+  cuantosHacenFalta,
   encender,
   entradasPara,
   entradasParaTodos,
@@ -48,7 +50,7 @@ import {
   ultimaPosicion,
 } from './reglas.ts';
 import type { Envio, IdServidor, Servidor } from './reglas.ts';
-import type { MensajeContado, MotivoDeRechazo, ResultadoDeCopia, SucesoDeRaft } from './sucesos.ts';
+import type { MensajeContado, MotivoDeRechazo, NoLlega, ResultadoDeCopia, SucesoDeRaft } from './sucesos.ts';
 
 interface Transicion {
   readonly estado: EstadoDeRaft;
@@ -64,21 +66,33 @@ const rechazar = (
   sucesos: [{ tipo: 'no-procede', motivo, servidor }],
 });
 
-/** Pone de camino lo que un servidor quiere mandar. Sin reloj, lo que va a una máquina apagada no sale. */
+/**
+ * Pone de camino lo que un servidor quiere mandar. Lo que va por un cable cortado se pierde nada más salir, y sin
+ * reloj también lo que va a una máquina apagada: así no hay que entregarlo para que no pase nada.
+ */
 function mandar(
   estado: EstadoDeRaft,
   de: IdServidor,
   envios: readonly Envio[],
-): { readonly estado: EstadoDeRaft; readonly mensajes: readonly MensajeDeRaft[] } {
+): {
+  readonly estado: EstadoDeRaft;
+  readonly mensajes: readonly MensajeDeRaft[];
+  readonly noLlegan: readonly NoLlega[];
+} {
   const mensajes: MensajeDeRaft[] = [];
+  const noLlegan: NoLlega[] = [];
   let { red } = estado;
   for (const { a, carga } of envios) {
-    if (!hayReloj(estado) && buscarServidor(estado, a)?.encendido !== true) continue;
+    if (!hayReloj(estado) && buscarServidor(estado, a)?.encendido !== true) {
+      noLlegan.push({ a, carga, porque: 'esta-apagado' });
+      continue;
+    }
     const salida = enviar(red, { de, a, carga }, estado.ahora, condicionesDeRed(estado));
     ({ red } = salida);
-    if (salida.mensaje !== null) mensajes.push(salida.mensaje);
+    if (salida.mensaje === null) noLlegan.push({ a, carga, porque: 'cable-cortado' });
+    else mensajes.push(salida.mensaje);
   }
-  return { estado: { ...estado, red }, mensajes };
+  return { estado: { ...estado, red }, mensajes, noLlegan };
 }
 
 const resumen = ({ id, de, a, carga }: MensajeDeRaft) => ({ id, de, a, carga });
@@ -88,16 +102,16 @@ function vencer(estado: EstadoDeRaft, servidor: Servidor, adelantado: boolean): 
   if (servidor.papel === 'lider') {
     const vence = hayReloj(estado) ? estado.ahora + estado.escena.latido : SIN_HORA;
     const con = conServidor(estado, { ...servidor, vence });
-    const { estado: siguiente, mensajes } = mandar(con, servidor.id, entradasParaTodos(servidor));
+    const { estado: siguiente, mensajes, noLlegan } = mandar(con, servidor.id, entradasParaTodos(servidor));
     return {
       estado: siguiente,
-      sucesos: [{ tipo: 'late', lider: servidor.id, adelantado, mensajes: mensajes.map(resumen) }],
+      sucesos: [{ tipo: 'late', lider: servidor.id, adelantado, mensajes: mensajes.map(resumen), noLlegan }],
     };
   }
   const { servidor: candidato, envios, gana } = presentarse(servidor, condicionesDe(estado));
   const listo = gana && hayReloj(estado) ? { ...candidato, vence: estado.ahora } : candidato;
   const con = conServidor(estado, gana ? listo : conPlazo(candidato, estado.escena, estado.ahora));
-  const { estado: siguiente, mensajes } = mandar(con, servidor.id, envios);
+  const { estado: siguiente, mensajes, noLlegan } = mandar(con, servidor.id, envios);
   return {
     estado: siguiente,
     sucesos: [
@@ -109,6 +123,7 @@ function vencer(estado: EstadoDeRaft, servidor: Servidor, adelantado: boolean): 
         adelantado,
         gana,
         mensajes: mensajes.map(resumen),
+        noLlegan,
       },
     ],
   };
@@ -127,7 +142,11 @@ function entregar(estado: EstadoDeRaft, mensaje: MensajeDeRaft): Transicion {
     if (gana) return { ...reaccion.servidor, vence: hayReloj(sinEl) ? sinEl.ahora : SIN_HORA };
     return reaccion.rearma ? conPlazo(reaccion.servidor, sinEl.escena, sinEl.ahora) : reaccion.servidor;
   })();
-  const { estado: siguiente, mensajes } = mandar(conServidor(sinEl, conSuPlazo), mensaje.a, reaccion.envios);
+  const {
+    estado: siguiente,
+    mensajes,
+    noLlegan,
+  } = mandar(conServidor(sinEl, conSuPlazo), mensaje.a, reaccion.envios);
   return {
     estado: siguiente,
     sucesos: [
@@ -139,6 +158,7 @@ function entregar(estado: EstadoDeRaft, mensaje: MensajeDeRaft): Transicion {
         mandatoAnterior: destino.mandato,
         mandato: reaccion.servidor.mandato,
         contesta: mensajes[0]?.id ?? null,
+        noLlegan,
       },
     ],
   };
@@ -163,7 +183,11 @@ function pedir(estado: EstadoDeRaft, id: IdServidor): Transicion {
   const porRondas = estado.escena.grano === 'ronda';
   const vence = hayReloj(estado) ? estado.ahora + estado.escena.latido : SIN_HORA;
   const con = conServidor({ ...estado, ordenes: orden + 1 }, { ...conEntrada, vence });
-  const { estado: siguiente, mensajes } = mandar(con, id, porRondas ? [] : entradasParaTodos(conEntrada));
+  const {
+    estado: siguiente,
+    mensajes,
+    noLlegan,
+  } = mandar(con, id, porRondas ? [] : entradasParaTodos(conEntrada));
   return {
     estado: siguiente,
     sucesos: [
@@ -175,6 +199,7 @@ function pedir(estado: EstadoDeRaft, id: IdServidor): Transicion {
         mandato: servidor.mandato,
         aplicadas,
         mensajes: mensajes.map(resumen),
+        noLlegan,
       },
     ],
   };
@@ -293,6 +318,7 @@ function convocar(estado: EstadoDeRaft, id: IdServidor, pedidos: readonly IdServ
     grupoDe(estado).filter((otro) => pedidos.includes(otro)),
   );
   const depuestos = new Set<IdServidor>();
+  const retirados = new Set<IdServidor>();
   let siguiente = estado;
   for (let intentos = 1; ; intentos += 1) {
     const antes = buscarServidor(siguiente, id) ?? aspirante;
@@ -309,6 +335,7 @@ function convocar(estado: EstadoDeRaft, id: IdServidor, pedidos: readonly IdServ
       if (votante === undefined) continue;
       const reaccion = atender(votante, id, carga, condiciones);
       if (reaccion.deja === 'lider') depuestos.add(a);
+      if (reaccion.deja === 'candidato') retirados.add(a);
       if (reaccion.efecto.tipo === 'vota') votan.push(a);
       if (reaccion.efecto.tipo === 'niega-el-voto') niegan.push({ de: a, motivo: reaccion.efecto.motivo });
       siguiente = conServidor(siguiente, reaccion.servidor);
@@ -319,7 +346,7 @@ function convocar(estado: EstadoDeRaft, id: IdServidor, pedidos: readonly IdServ
       siguiente = conServidor(siguiente, atender(quien, de, envio.carga, condiciones).servidor);
     }
     const gana = solo || buscarServidor(siguiente, id)?.papel === 'lider';
-    const podria = alcanza.length + 1 >= mayoria(estado);
+    const podria = alcanza.length + 1 >= cuantosHacenFalta(condiciones);
     const leFaltaMandato = niegan.some(({ motivo }) => motivo !== 'registro-atrasado');
     if (gana || !podria || !leFaltaMandato || intentos === INTENTOS) {
       return {
@@ -333,9 +360,10 @@ function convocar(estado: EstadoDeRaft, id: IdServidor, pedidos: readonly IdServ
             votan,
             niegan,
             callan: grupoDe(estado).filter((otro) => otro !== id && !alcanza.includes(otro)),
-            necesita: mayoria(estado),
+            necesita: cuantosHacenFalta(condiciones),
             gana,
             depuestos: [...depuestos].toSorted(),
+            retirados: [...retirados].toSorted(),
           },
         ],
       };
@@ -364,7 +392,7 @@ function copiar(estado: EstadoDeRaft, de: IdServidor, a: IdServidor): Transicion
       const suyas = vuelta?.efecto.tipo === 'sabe-que-coincide' ? vuelta.efecto.aplicadas : [];
       return {
         tipo: 'guarda',
-        coinciden: vuelta?.efecto.tipo === 'sabe-que-coincide' ? vuelta.efecto.posicion : 0,
+        coinciden: envio.carga.posicionAnterior + envio.carga.entradas.length,
         borradas: efecto.borradas,
         nuevas: efecto.nuevas,
         enElSeguidor: efecto.aplicadas,
@@ -386,7 +414,9 @@ function copiar(estado: EstadoDeRaft, de: IdServidor, a: IdServidor): Transicion
         mandato: lider.mandato,
         entradas: envio.carga.entradas,
         resultado,
-        depone: reaccion.deja === 'lider',
+        deja: reaccion.deja,
+        eraDelMismo: seguidor.mandato === lider.mandato,
+        seRetiraPor: vuelta?.deja === 'lider' ? vuelta.servidor.mandato : null,
       },
     ],
   };
@@ -415,7 +445,8 @@ function proximo(estado: EstadoDeRaft): Proximo | null {
 /** Los latidos que llegan sin novedad y sus respuestas no merecen un paso cada uno. */
 function esRutina(suceso: SucesoDeRaft, estado: EstadoDeRaft): boolean {
   if (suceso.tipo === 'no-hay-nadie') return true;
-  if (suceso.tipo !== 'llega' || suceso.deja === 'lider') return false;
+  if (suceso.tipo !== 'llega' || suceso.deja === 'lider' || suceso.deja === 'candidato') return false;
+  if (suceso.mandato !== suceso.mandatoAnterior) return false;
   const { efecto } = suceso;
   if (efecto.tipo === 'llega-tarde') return true;
   if (efecto.tipo === 'guarda') {
@@ -445,6 +476,7 @@ function seguir(estado: EstadoDeRaft): Transicion {
   if (!hayReloj(estado)) return rechazar(estado, 'no-hay-reloj');
   let actual = estado;
   const atendidos = new Set<IdServidor>();
+  const repetidos = new Set<IdServidor>();
   const callados = new Set<IdServidor>();
   for (let hecho = 0; hecho < TRAMO; hecho += 1) {
     const que = proximo(actual);
@@ -465,15 +497,26 @@ function seguir(estado: EstadoDeRaft): Transicion {
     const interesantes = paso.sucesos.filter((suceso) => !esRutina(suceso, paso.estado));
     if (interesantes.length > 0) {
       const rutina: readonly SucesoDeRaft[] =
-        atendidos.size + callados.size === 0
+        atendidos.size + repetidos.size + callados.size === 0
           ? []
-          : [{ tipo: 'rutina', atendidos: [...atendidos].toSorted(), callados: [...callados].toSorted() }];
+          : [
+              {
+                tipo: 'rutina',
+                atendidos: [...atendidos].toSorted(),
+                repetidos: [...repetidos].toSorted(),
+                callados: [...callados].toSorted(),
+              },
+            ];
       const contados = interesantes.map((suceso) => marcarFugaces(suceso, estado, paso.estado));
       return { estado: actual, sucesos: [...rutina, ...contados] };
     }
     for (const suceso of paso.sucesos) {
       if (suceso.tipo === 'no-hay-nadie') callados.add(suceso.mensaje.a);
-      if (suceso.tipo === 'llega' && suceso.efecto.tipo === 'guarda') atendidos.add(suceso.mensaje.a);
+      if (suceso.tipo === 'llega' && suceso.efecto.tipo === 'guarda') {
+        const { a, carga } = suceso.mensaje;
+        const traia = carga.tipo === 'entradas' && carga.entradas.length > 0;
+        (traia ? repetidos : atendidos).add(a);
+      }
     }
   }
   return actual === estado
@@ -490,7 +533,15 @@ function conMensaje(
   return mensaje === undefined ? rechazar(estado, 'no-esta-de-camino') : hacer(mensaje);
 }
 
+/** A quién nombra una acción que no tendría sentido con alguien que no está en el grupo. */
+function nombrados(accion: AccionDeRaft): readonly IdServidor[] {
+  if ('servidor' in accion) return [accion.servidor];
+  return 'de' in accion ? [accion.de, accion.a] : [];
+}
+
 function aplicar(estado: EstadoDeRaft, accion: AccionDeRaft): Transicion {
+  const ausente = nombrados(accion).find((id) => buscarServidor(estado, id) === undefined);
+  if (ausente !== undefined) return rechazar(estado, 'no-esta', ausente);
   switch (accion.tipo) {
     case 'seguir':
       return seguir(estado);
@@ -655,7 +706,7 @@ export const motorDeRaft: Motor<ConfiguracionDeRaft, EstadoDeRaft, AccionDeRaft,
   describir: (accion, estado) => describirAccion(accion, estado, reducir),
   reloj: {
     momento: ({ ahora }) => ahora,
-    describir: (momento) => (momento === SIN_HORA ? 'sin reloj' : `${momento} ms`),
+    describir: (momento) => (momento === SIN_HORA ? 'sin reloj' : `${numero(momento)} ms`),
   },
   narrar: narrarSuceso,
   piezas: piezasDeRaft,

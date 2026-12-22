@@ -1,9 +1,20 @@
 /** Lo que se puede señalar en la mesa: servidores, discos, registros, letreros, plazos, cables y mensajes. */
 import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import { cableDe, cablesDe } from '../comun/red.ts';
-import { cuantos } from '../comun/texto.ts';
-import { buscarServidor, grupoDe, hayReloj, leer, letraDe, mayoria } from './estado.ts';
+import { cuantos, enumerar, numero } from '../comun/texto.ts';
+import {
+  buscarServidor,
+  condicionesDe,
+  continua,
+  grupoDe,
+  hayReloj,
+  leer,
+  letraDe,
+  lideres,
+  mayoria,
+} from './estado.ts';
 import type { EstadoDeRaft, MensajeDeRaft } from './estado.ts';
+import { faltan } from './invariantes.ts';
 import {
   idDeCable,
   idDeEntrada,
@@ -14,14 +25,14 @@ import {
   numeroDeMensaje,
   queEs,
 } from './narracion.ts';
-import { GRUPO } from './reglas.ts';
-import type { Carga, Cuenta, IdServidor, Servidor } from './reglas.ts';
+import { GRUPO, cuantosHacenFalta } from './reglas.ts';
+import type { Carga, Cuenta, Entrada, IdServidor, Servidor } from './reglas.ts';
 
 const PAPELES = { seguidor: 'seguidor', candidato: 'candidato', lider: 'líder' } as const;
 
 const EXPLICA = {
   seguidor: 'Contesta a lo que le piden. Si pasa demasiado tiempo sin noticias de un líder, se presenta.',
-  candidato: 'Ha pedido el voto a los demás y espera a tener la mayoría.',
+  candidato: 'Ha pedido el voto a los demás y espera a tener los que hacen falta.',
   lider: 'Apunta las órdenes de los clientes y se encarga de que los demás copien su registro.',
 } as const;
 
@@ -56,7 +67,7 @@ function examinarServidor(estado: EstadoDeRaft, servidor: Servidor): PiezaViva {
         ? [
             {
               nombre: 'Votos',
-              valor: `${votos.length} de ${mayoria(estado)}`,
+              valor: `${votos.length} de ${cuantosHacenFalta(condicionesDe(estado))}`,
               categoria: 'norma',
             },
           ]
@@ -71,14 +82,28 @@ function examinarServidor(estado: EstadoDeRaft, servidor: Servidor): PiezaViva {
   };
 }
 
-const examinarDisco = ({ id, mandato, registro }: Servidor): PiezaViva => ({
+/** Lo que promete el disco, según las reglas que haya puestas. */
+function queGuarda({ escena: { quitadas } }: EstadoDeRaft): string {
+  const sinVoto = quitadas.includes('guardar-el-voto');
+  const sinRegistro = quitadas.includes('guardar-el-registro');
+  if (sinVoto && sinRegistro) {
+    return 'Tendría que escribir aquí el mandato, su voto y el registro antes de contestar a nadie. Faltan esas reglas, y si se apaga lo olvida todo.';
+  }
+  if (sinVoto) {
+    return 'Aquí escribe el registro antes de contestar a nadie. Falta la regla de guardar el mandato y el voto, y si se apaga los olvida.';
+  }
+  return sinRegistro
+    ? 'Aquí escribe el mandato y su voto antes de contestar a nadie. Falta la regla de guardar el registro, y si se apaga lo olvida.'
+    : 'Aquí escribe el mandato, su voto y el registro antes de contestar a nadie. Es lo único que conserva si se apaga.';
+}
+
+const examinarDisco = (estado: EstadoDeRaft, { id, mandato, registro }: Servidor): PiezaViva => ({
   id: `${id}-disco`,
   padre: id,
   nombre: `Disco de ${nombre(id)}`,
   ingles: 'persistent state',
   valor: `mandato ${mandato}, ${cuantos(registro.length, 'entrada')}`,
-  explicacion:
-    'Aquí escribe el mandato, su voto y el registro antes de contestar a nadie. Es lo único que conserva si se apaga.',
+  explicacion: queGuarda(estado),
   categoria: 'norma',
   termino: 'registro-replicado',
   capitulo: 'raft',
@@ -86,7 +111,10 @@ const examinarDisco = ({ id, mandato, registro }: Servidor): PiezaViva => ({
   relaciones: [],
 });
 
-const examinarVoto = ({ id, voto, mandato }: Servidor): PiezaViva => ({
+const examinarVoto = (
+  { escena: { quitadas } }: EstadoDeRaft,
+  { id, voto, mandato }: Servidor,
+): PiezaViva => ({
   id: `${id}-voto`,
   padre: `${id}-disco`,
   nombre: `Voto de ${nombre(id)}`,
@@ -95,7 +123,7 @@ const examinarVoto = ({ id, voto, mandato }: Servidor): PiezaViva => ({
   explicacion:
     voto === null
       ? `En el mandato ${mandato} todavía no ha votado a nadie.`
-      : `Es su voto del mandato ${mandato}. No puede votar a otro hasta que empiece el siguiente.`,
+      : `Es su voto del mandato ${mandato}. ${quitadas.includes('un-voto-por-mandato') ? 'Falta la regla de votar una sola vez, así que todavía puede votar a otro.' : 'No puede votar a otro hasta que empiece el siguiente.'}`,
   categoria: 'norma',
   termino: 'mandato',
   capitulo: 'raft',
@@ -105,6 +133,32 @@ const examinarVoto = ({ id, voto, mandato }: Servidor): PiezaViva => ({
       ? []
       : [{ tipo: 'apunta', hacia: voto, explicacion: `Votó a ${nombre(voto)}.` }],
 });
+
+/** Qué sabe un servidor de una de sus entradas, y qué ha hecho con ella. */
+function queSabeDeElla(
+  estado: EstadoDeRaft,
+  { id, encendido, confirmado, letrero }: Servidor,
+  posicion: number,
+  { orden, mandato }: Entrada,
+  copias: number,
+): string {
+  if (encendido && posicion <= confirmado) {
+    const aplicada = letrero[posicion - 1];
+    return aplicada === undefined || aplicada === orden
+      ? 'Sabe que está confirmada, y ya la ha aplicado.'
+      : `${nombre(id)} ya había aplicado ${letraDe(aplicada)} en esta posición cuando le hicieron escribir ${letraDe(orden)} encima. Lo aplicado no se deshace, y su letrero sigue diciendo ${letraDe(aplicada)}.`;
+  }
+  const [lider] = lideres(estado);
+  const esDeAntes =
+    lider !== undefined &&
+    lider.mandato > mandato &&
+    lider.confirmado < posicion &&
+    lider.registro[posicion - 1]?.orden === orden &&
+    !estado.escena.quitadas.includes('contar-solo-lo-de-su-mandato');
+  return esDeAntes && copias >= mayoria(estado)
+    ? `La tiene la mayoría, pero es de un mandato anterior. ${nombre(lider.id)} no puede darla por confirmada hasta que lo esté alguna que haya apuntado él.`
+    : 'No sabe si está confirmada, así que todavía no la aplica.';
+}
 
 function examinarEntrada(estado: EstadoDeRaft, servidor: Servidor, posicion: number): PiezaViva | null {
   const entrada = servidor.registro[posicion - 1];
@@ -132,9 +186,7 @@ function examinarEntrada(estado: EstadoDeRaft, servidor: Servidor, posicion: num
     nombre: `Posición ${posicion} del registro de ${nombre(id)}`,
     ingles: 'log entry',
     valor: `${letraDe(entrada.orden)}, mandato ${entrada.mandato}`,
-    explicacion: sabe
-      ? 'Sabe que está confirmada, y ya la ha aplicado.'
-      : 'No sabe si está confirmada, así que todavía no la aplica.',
+    explicacion: queSabeDeElla(estado, servidor, posicion, entrada, laTienen.length),
     categoria: 'norma',
     termino: 'registro-replicado',
     capitulo: 'raft',
@@ -165,44 +217,72 @@ const examinarLetrero = ({ id, letrero }: Servidor): PiezaViva => ({
   relaciones: [],
 });
 
-const examinarPlazo = ({ ahora }: EstadoDeRaft, { id, papel, vence }: Servidor): PiezaViva => ({
+const examinarPlazo = (
+  { ahora, escena: { plazo } }: EstadoDeRaft,
+  { id, papel, vence }: Servidor,
+): PiezaViva => ({
   id: `${id}-plazo`,
   padre: id,
   nombre: papel === 'lider' ? `Próximo latido de ${nombre(id)}` : `Plazo de ${nombre(id)}`,
   ingles: papel === 'lider' ? 'heartbeat interval' : 'election timeout',
-  valor: `vence en el ms ${vence}`,
+  valor: `vence en el ms ${numero(vence)}`,
   explicacion:
     papel === 'lider'
       ? 'Cuando venza, mandará otro latido para que nadie se presente.'
-      : 'Si vence sin que llegue un latido o dé su voto a alguien, se presentará. Cada vez que empieza de nuevo, su duración se sortea.',
+      : `Si vence sin que llegue un latido o dé su voto a alguien, se presentará. ${plazo.minimo === plazo.maximo ? `Cada vez que empieza de nuevo dura lo mismo: ${numero(plazo.minimo)} ms.` : 'Cada vez que empieza de nuevo, su duración se sortea.'}`,
   categoria: 'norma',
   termino: 'eleccion-de-lider',
   capitulo: 'raft',
-  cifras: [{ nombre: 'Le quedan', valor: `${Math.max(0, vence - ahora)} ms`, categoria: 'ilustracion' }],
+  cifras: [
+    { nombre: 'Le quedan', valor: `${numero(Math.max(0, vence - ahora))} ms`, categoria: 'ilustracion' },
+  ],
   partes: [],
   relaciones: [],
 });
 
-const examinarCuenta = (
+/** La cuenta es lo que el líder cree, y puede no ser verdad: solo se fía de lo que el otro le contestó. */
+function queCreeDe(
+  estado: EstadoDeRaft,
   { id, registro }: Servidor,
   { id: otro, siguiente, coincide }: Cuenta,
-): PiezaViva => ({
-  id: idDeCuenta(id, otro),
-  padre: id,
-  nombre: `Lo que ${nombre(id)} sabe de ${nombre(otro)}`,
-  ingles: 'nextIndex, matchIndex',
-  valor: `iguales hasta la ${coincide}, probará con la ${siguiente}`,
-  explicacion:
-    coincide === registro.length
-      ? `${nombre(otro)} tiene todo el registro de ${nombre(id)}.`
-      : `Si ${nombre(otro)} rechaza lo que le manda, probará con una posición menos.`,
-  categoria: 'norma',
-  capitulo: 'raft',
-  partes: [],
-  relaciones: [
-    { tipo: 'controla', hacia: otro, explicacion: `Decide qué le manda ${nombre(id)} la próxima vez.` },
-  ],
-});
+): string {
+  const [yo, suNombre] = [nombre(id), nombre(otro)];
+  // De lo confirmado no retrocede. Si ya va por la siguiente, un rechazo no le hace probar con otra.
+  const sigueBuscando = siguiente > coincide + 1;
+  if (coincide === 0) {
+    return sigueBuscando
+      ? `${suNombre} todavía no le ha confirmado nada. Si no le casa lo que le manda, ${yo} probará con una posición menos.`
+      : `${suNombre} todavía no le ha confirmado nada, y ${yo} le mandará el registro desde el principio.`;
+  }
+  const suyo = buscarServidor(estado, otro)?.registro ?? [];
+  if (!continua(suyo, registro.slice(0, coincide))) {
+    return `${suNombre} se lo confirmó, pero ya no lo tiene. ${yo} no puede saberlo, y mientras siga mandando no se lo volverá a mandar.`;
+  }
+  if (coincide === registro.length)
+    return `${suNombre} le ha confirmado que tiene todo el registro de ${yo}.`;
+  return sigueBuscando
+    ? `Si a ${suNombre} no le casa lo que le manda, ${yo} probará con una posición menos.`
+    : `Hasta la ${coincide} ya se lo ha confirmado, y de ahí no retrocede. Le falta por confirmar desde la ${siguiente}.`;
+}
+
+const examinarCuenta = (estado: EstadoDeRaft, servidor: Servidor, cuenta: Cuenta): PiezaViva => {
+  const { id } = servidor;
+  const { id: otro, siguiente, coincide } = cuenta;
+  return {
+    id: idDeCuenta(id, otro),
+    padre: id,
+    nombre: `Lo que ${nombre(id)} tiene apuntado de ${nombre(otro)}`,
+    ingles: 'nextIndex, matchIndex',
+    valor: `${coincide === 0 ? 'nada confirmado' : `iguales hasta la ${coincide}`}, le mandará desde la ${siguiente}`,
+    explicacion: queCreeDe(estado, servidor, cuenta),
+    categoria: 'norma',
+    capitulo: 'raft',
+    partes: [],
+    relaciones: [
+      { tipo: 'controla', hacia: otro, explicacion: `Decide qué le manda ${nombre(id)} la próxima vez.` },
+    ],
+  };
+};
 
 function queLleva(carga: Carga): string {
   switch (carga.tipo) {
@@ -217,18 +297,22 @@ function queLleva(carga: Carga): string {
     case 'entradas': {
       const lleva =
         carga.entradas.length === 0
-          ? 'No lleva ninguna entrada: solo dice que el líder sigue ahí.'
+          ? 'No lleva ninguna entrada: es para que se sepa que el líder sigue ahí.'
           : `Lleva ${letras(carga.entradas)}.`;
       const detras =
         carga.posicionAnterior === 0
           ? 'Va desde el principio del registro.'
           : `Va detrás de la posición ${carga.posicionAnterior}, que en el líder es del mandato ${carga.mandatoAnterior}.`;
-      return `${lleva} ${detras}`;
+      const confirmado =
+        carga.confirmado === 0
+          ? 'Dice que todavía no hay nada confirmado.'
+          : `Dice que está confirmado hasta la posición ${carga.confirmado}.`;
+      return `${lleva} ${detras} ${confirmado}`;
     }
     case 'acuse':
       return carga.aceptadas
         ? `Dice que los dos registros son iguales hasta la posición ${carga.posicion}.`
-        : `Dice que no: va por el mandato ${carga.mandato} y no le casa la posición ${carga.posicion}.`;
+        : `Es un no a lo que iba detrás de la posición ${carga.posicion}. Quien contesta va por el mandato ${carga.mandato}.`;
   }
 }
 
@@ -253,8 +337,8 @@ const examinarMensaje = (
   capitulo: 'raft',
   cifras: hayReloj(estado)
     ? [
-        { nombre: 'Salió', valor: `${salida} ms`, categoria: 'ilustracion' },
-        { nombre: 'Llegará', valor: `${llegada} ms`, categoria: 'ilustracion' },
+        { nombre: 'Salió', valor: `${numero(salida)} ms`, categoria: 'ilustracion' },
+        { nombre: 'Tendría que llegar', valor: `${numero(llegada)} ms`, categoria: 'ilustracion' },
       ]
     : [],
   partes: [],
@@ -284,18 +368,45 @@ function examinarCable(estado: EstadoDeRaft, cable: string): PiezaViva {
   };
 }
 
-function examinarCliente({ ordenes, historia }: EstadoDeRaft): PiezaViva {
-  const contestadas = historia.confirmadas;
+/** Lo que se les ha dicho a los clientes y, si no se ha cumplido, qué ha pasado con ello. */
+function queLesHanDicho(estado: EstadoDeRaft): string {
+  const { contestadas, confirmadas, choques } = estado.historia;
+  const lista = (ordenes: readonly number[]): string => enumerar(ordenes.map(letraDe));
+  const una = contestadas.length === 1;
+  const quedan = new Set(estado.servidores.flatMap(({ registro }) => registro.map(({ orden }) => orden)));
+  const sinRastro = contestadas.filter((orden) => !quedan.has(orden));
+  const promesa = (() => {
+    if (choques.length + sinRastro.length > 0) return '';
+    return faltan(estado).length === 0
+      ? `: pase lo que pase, ya no se ${una ? 'puede' : 'pueden'} perder`
+      : `, y con todas las reglas y los discos en su sitio ya no se ${una ? 'podría' : 'podrían'} perder`;
+  })();
+  const frases: string[] = [
+    contestadas.length === 0
+      ? 'Todavía no les han dicho que ninguna de sus órdenes esté confirmada'
+      : `Les han dicho que ${lista(contestadas)} ${una ? 'está confirmada' : 'están confirmadas'}${promesa}`,
+  ];
+  for (const posicion of [...new Set(choques.map((choque) => choque.posicion))].toSorted((x, y) => x - y)) {
+    const primera = confirmadas[posicion - 1]?.orden;
+    const otras = choques.filter((choque) => choque.posicion === posicion).map(({ orden }) => orden);
+    const aplicadas = [...new Set(primera === undefined ? otras : [primera, ...otras])];
+    frases.push(`En la posición ${posicion} se han aplicado ${lista(aplicadas)}, y solo puede quedar una`);
+  }
+  if (sinRastro.length > 0) {
+    frases.push(`De ${lista(sinRastro)} ya no queda nada en ningún registro`);
+  }
+  return `${frases.join('. ')}.`;
+}
+
+function examinarCliente(estado: EstadoDeRaft): PiezaViva {
+  const { ordenes, historia } = estado;
   return {
     id: 'cliente',
     padre: null,
     nombre: 'Los clientes',
     ingles: 'clients',
-    valor: `${cuantos(ordenes, 'orden', 'órdenes')}, ${cuantos(contestadas.length, 'confirmada')}`,
-    explicacion:
-      contestadas.length === 0
-        ? 'Todavía no les han dicho que ninguna de sus órdenes esté confirmada.'
-        : `Les han dicho que ${letras(contestadas)} ${contestadas.length === 1 ? 'está confirmada' : 'están confirmadas'}: pase lo que pase, ya no se puede perder.`,
+    valor: `${cuantos(ordenes, 'orden', 'órdenes')}, ${cuantos(historia.contestadas.length, 'contestada')}`,
+    explicacion: queLesHanDicho(estado),
     categoria: 'norma',
     capitulo: 'raft',
     partes: [],
@@ -331,15 +442,15 @@ export function examinarPieza(estado: EstadoDeRaft, id: string): PiezaViva | nul
   if (posicion !== undefined) return examinarEntrada(estado, servidor, Number(posicion));
   if (otro !== undefined) {
     const cuenta = servidor.cuentas.find((una) => una.id === otro);
-    return cuenta === undefined ? null : examinarCuenta(servidor, cuenta);
+    return cuenta === undefined ? null : examinarCuenta(estado, servidor, cuenta);
   }
   switch (apartado) {
     case undefined:
       return examinarServidor(estado, servidor);
     case 'disco':
-      return examinarDisco(servidor);
+      return examinarDisco(estado, servidor);
     case 'voto':
-      return examinarVoto(servidor);
+      return examinarVoto(estado, servidor);
     case 'letrero':
       return servidor.encendido ? examinarLetrero(servidor) : null;
     case 'plazo':

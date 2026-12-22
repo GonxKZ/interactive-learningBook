@@ -79,6 +79,11 @@ export interface Historia {
   /** Quién ha ganado cada mandato, por orden. */
   readonly lideres: readonly { readonly mandato: number; readonly quienes: readonly IdServidor[] }[];
   readonly confirmadas: readonly Confirmada[];
+  /**
+   * Las órdenes por las que un cliente ha recibido un sí, en el orden en que se lo han dado. Solo contesta el líder
+   * que la apuntó: si la confirma otro después, a quien la pidió ya no le espera nadie.
+   */
+  readonly contestadas: readonly number[];
   /** Las veces que un servidor ha aplicado, en una posición, algo distinto de lo que ya había aplicado otro. */
   readonly choques: readonly {
     readonly servidor: IdServidor;
@@ -173,9 +178,13 @@ function conVictoria(historia: Historia, { id, mandato }: Servidor): Historia {
 function conAplicadas(historia: Historia, antes: Servidor, ahora: Servidor): Historia {
   const confirmadas = [...historia.confirmadas];
   const choques = [...historia.choques];
+  const contestadas = [...historia.contestadas];
   ahora.letrero.slice(antes.letrero.length).forEach((orden, indice) => {
     const posicion = antes.letrero.length + indice + 1;
     const primera = confirmadas[posicion - 1];
+    if (ahora.papel === 'lider' && ahora.registro[posicion - 1]?.mandato === ahora.mandato) {
+      contestadas.push(orden);
+    }
     if (primera === undefined) {
       const mandato = ahora.registro[posicion - 1]?.mandato ?? ahora.mandato;
       confirmadas.push({ mandato, orden, en: ahora.mandato });
@@ -184,7 +193,7 @@ function conAplicadas(historia: Historia, antes: Servidor, ahora: Servidor): His
       if (!repetido) choques.push({ servidor: ahora.id, posicion, orden });
     }
   });
-  return { ...historia, confirmadas, choques };
+  return { ...historia, confirmadas, contestadas, choques };
 }
 
 /** Cambia un servidor y apunta en la historia lo que haya que recordar de ese cambio. */
@@ -233,6 +242,7 @@ export function iniciar(configuracion: ConfiguracionDeRaft): EstadoDeRaft {
     return conPlazo(servidor, escena, 0);
   });
   const masLargo = servidores.toSorted((uno, otro) => otro.confirmado - uno.confirmado)[0];
+  const yaConfirmadas = masLargo?.registro.slice(0, masLargo.confirmado) ?? [];
   const estado: EstadoDeRaft = {
     escena,
     ahora: reloj ? 0 : SIN_HORA,
@@ -244,10 +254,8 @@ export function iniciar(configuracion: ConfiguracionDeRaft): EstadoDeRaft {
     discosVacios: 0,
     historia: {
       lideres: [],
-      confirmadas: (masLargo?.registro.slice(0, masLargo.confirmado) ?? []).map((entrada) => ({
-        ...entrada,
-        en: entrada.mandato,
-      })),
+      confirmadas: yaConfirmadas.map((entrada) => ({ ...entrada, en: entrada.mandato })),
+      contestadas: yaConfirmadas.map(({ orden }) => orden),
       choques: [],
       borro: null,
     },

@@ -1,13 +1,21 @@
 import type { Disco } from './acciones.ts';
 import type { MensajeDeRaft } from './estado.ts';
-import type { Efecto, Entrada, IdServidor, MotivoDeNegativa, Papel } from './reglas.ts';
+import type { Carga, Efecto, Entrada, IdServidor, MotivoDeNegativa, Papel } from './reglas.ts';
 
 export interface MensajeContado extends Pick<MensajeDeRaft, 'id' | 'de' | 'a' | 'carga'> {
   /** Si ha salido y ha desaparecido en el mismo paso: no llega a haber una pieza que señalar. */
   readonly fugaz?: true;
 }
 
+/** Un mensaje que sale y se pierde en el mismo instante. Quien lo manda no se entera. */
+export interface NoLlega {
+  readonly a: IdServidor;
+  readonly carga: Carga;
+  readonly porque: 'cable-cortado' | 'esta-apagado';
+}
+
 export type MotivoDeRechazo =
+  | 'no-esta'
   | 'esta-apagado'
   | 'esta-encendido'
   | 'no-es-lider'
@@ -26,7 +34,7 @@ export type MotivoDeRechazo =
 export type ResultadoDeCopia =
   | {
       readonly tipo: 'guarda';
-      /** Hasta qué posición sabe ahora el líder que los dos registros son iguales. */
+      /** Hasta qué posición son iguales los dos registros después de esto. */
       readonly coinciden: number;
       readonly borradas: readonly Entrada[];
       readonly nuevas: readonly Entrada[];
@@ -52,23 +60,26 @@ export type SucesoDeRaft =
       readonly adelantado: boolean;
       readonly gana: boolean;
       readonly mensajes: readonly MensajeContado[];
+      readonly noLlegan: readonly NoLlega[];
     }
   | {
       readonly tipo: 'late';
       readonly lider: IdServidor;
       readonly adelantado: boolean;
       readonly mensajes: readonly MensajeContado[];
+      readonly noLlegan: readonly NoLlega[];
     }
   | {
       readonly tipo: 'llega';
       readonly mensaje: MensajeContado;
       readonly efecto: Efecto;
-      /** Qué era quien lo recibe, si al ver un mandato mayor ha pasado a seguidor. */
+      /** Qué era quien lo recibe, si al verlo ha pasado a seguidor. */
       readonly deja: Papel | null;
       readonly mandatoAnterior: number;
       readonly mandato: number;
       /** El mensaje con el que contesta. */
       readonly contesta: string | null;
+      readonly noLlegan: readonly NoLlega[];
     }
   | { readonly tipo: 'no-hay-nadie'; readonly mensaje: MensajeContado }
   | { readonly tipo: 'se-pierde'; readonly mensaje: MensajeContado; readonly aposta: boolean }
@@ -82,6 +93,7 @@ export type SucesoDeRaft =
       readonly mandato: number;
       readonly aplicadas: readonly Entrada[];
       readonly mensajes: readonly MensajeContado[];
+      readonly noLlegan: readonly NoLlega[];
     }
   | {
       readonly tipo: 'se-apaga';
@@ -129,6 +141,8 @@ export type SucesoDeRaft =
       readonly gana: boolean;
       /** Los líderes de antes que se han enterado de que ya no lo son. */
       readonly depuestos: readonly IdServidor[];
+      /** Los que también eran candidatos y dejan de serlo. */
+      readonly retirados: readonly IdServidor[];
     }
   | {
       readonly tipo: 'copia';
@@ -137,13 +151,19 @@ export type SucesoDeRaft =
       readonly mandato: number;
       readonly entradas: readonly Entrada[];
       readonly resultado: ResultadoDeCopia;
-      /** Si el que la recibe se creía líder. */
-      readonly depone: boolean;
+      /** Qué era quien la recibe, si al verla ha pasado a seguidor. */
+      readonly deja: Papel | null;
+      /** El seguidor ya iba por el mandato de quien le manda. */
+      readonly eraDelMismo: boolean;
+      /** El mandato que ve el líder en la respuesta, si por él deja de serlo. */
+      readonly seRetiraPor: number | null;
     }
   /** Los latidos sin novedad que han llegado desde el paso anterior. */
   | {
       readonly tipo: 'rutina';
       readonly atendidos: readonly IdServidor[];
+      /** A quienes les han llegado otra vez entradas que ya tenían. */
+      readonly repetidos: readonly IdServidor[];
       readonly callados: readonly IdServidor[];
     }
   | { readonly tipo: 'silencio' }

@@ -142,13 +142,20 @@ export type Efecto =
       readonly aplicadas: readonly Entrada[];
     }
   | { readonly tipo: 'retrocede'; readonly con: IdServidor; readonly siguiente: number }
+  | {
+      readonly tipo: 'desoye-el-rechazo';
+      readonly con: IdServidor;
+      /** Hasta dónde le había dicho ya que coinciden. `null` si es que ya ha retrocedido por otro rechazo. */
+      readonly coincide: number | null;
+      readonly siguiente: number;
+    }
   | { readonly tipo: 'llega-tarde'; readonly de: IdServidor };
 
 export interface Reaccion {
   readonly servidor: Servidor;
   readonly envios: readonly Envio[];
   readonly efecto: Efecto;
-  /** Si ha visto un mandato mayor que el suyo: qué era hasta entonces. */
+  /** Qué era hasta ahora, si ha visto un mandato mayor o si en el suyo hay otro líder. */
   readonly deja: Papel | null;
   /** Si tiene que volver a poner en marcha su plazo. */
   readonly rearma: boolean;
@@ -162,7 +169,8 @@ export interface Condiciones {
 /** Más de la mitad de todos los servidores, también de los que están apagados. */
 export const mayoriaDe = (cuantos: number): number => Math.floor(cuantos / 2) + 1;
 
-const cuantosHacenFalta = ({ grupo, quitadas }: Condiciones): number =>
+/** Los votos que hacen falta para ganar y las copias que hacen falta para confirmar. */
+export const cuantosHacenFalta = ({ grupo, quitadas }: Condiciones): number =>
   quitadas.includes('esperar-a-la-mayoria') ? Math.floor(grupo.length / 2) : mayoriaDe(grupo.length);
 
 export const ultimaPosicion = ({ registro }: Pick<Servidor, 'registro'>): number => registro.length;
@@ -449,10 +457,20 @@ function atenderAcuse(
     cuentas: servidor.cuentas.map((una) => (una.id === de ? nueva : una)),
   });
   if (!aceptadas) {
-    // Un rechazo repetido o que llega tarde no hace retroceder lo que ya se sabe que coincide.
     const siguiente = Math.max(cuenta.coincide + 1, Math.min(cuenta.siguiente, posicion));
-    const con = siguiente === cuenta.siguiente ? servidor : conCuenta({ ...cuenta, siguiente });
-    const otraVez = con === servidor ? null : entradasPara(con, de);
+    if (siguiente === cuenta.siguiente) {
+      // Un rechazo repetido o que llega tarde no hace retroceder lo que ya se sabe que coincide. Tampoco el de
+      // quien ha perdido su disco: el líder no puede distinguirlos.
+      const coincide = posicion <= cuenta.coincide ? cuenta.coincide : null;
+      return {
+        servidor,
+        envios: [],
+        efecto: { tipo: 'desoye-el-rechazo', con: de, coincide, siguiente },
+        rearma: false,
+      };
+    }
+    const con = conCuenta({ ...cuenta, siguiente });
+    const otraVez = entradasPara(con, de);
     return {
       servidor: con,
       envios: otraVez === null ? [] : [otraVez],
@@ -501,7 +519,9 @@ export function atender(
 ): Reaccion {
   // «Si una petición o una respuesta trae un mandato T mayor que el suyo, pone el suyo a T y pasa a seguidor.»
   if (carga.mandato <= servidor.mandato) {
-    return { ...atenderSegunElTipo(servidor, de, carga, condiciones), deja: null };
+    const atendido = atenderSegunElTipo(servidor, de, carga, condiciones);
+    const seRetira = servidor.papel !== 'seguidor' && atendido.servidor.papel === 'seguidor';
+    return { ...atendido, deja: seRetira ? servidor.papel : null };
   }
   const alDia = conMandato(servidor, carga.mandato);
   const atendido = atenderSegunElTipo(alDia, de, carga, condiciones);

@@ -77,7 +77,7 @@ const conMensajes = <Nodo extends string, Carga>(
 const horaDeLlegada = ({ semilla, viaje }: CondicionesDeRed, id: string, ahora: number): number =>
   viaje === null ? SIN_HORA : ahora + sortearEntero(semilla, `viaje ${id}`, viaje.minimo, viaje.maximo);
 
-/** Pone un mensaje de camino. Si el cable está cortado no llega a salir, y `mensaje` es `null`. */
+/** Pone un mensaje de camino. Si el cable está cortado se pierde nada más salir, y `mensaje` es `null`. */
 export function enviar<Nodo extends string, Carga>(
   red: Red<Nodo, Carga>,
   { de, a, carga }: Pick<Mensaje<Nodo, Carga>, 'de' | 'a' | 'carga'>,

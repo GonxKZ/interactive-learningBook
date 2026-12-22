@@ -3,10 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { caminoMasCorto } from '#dominio/laboratorios/nucleo/historias.ts';
 import { SIN_HORA } from '../comun/red.ts';
 import { configuracion, contado, deTres, el, hacer, lider, seguidor, seguirHasta } from './_pruebas/apoyo.ts';
+import type { Recorrido } from './_pruebas/apoyo.ts';
 import type { AccionDeRaft } from './acciones.ts';
 import { comienzoSin, escenariosDeRaft } from './escenarios.ts';
 import { iniciar, leer, letraDe } from './estado.ts';
-import type { EstadoDeRaft } from './estado.ts';
+import type { ConfiguracionDeRaft, EstadoDeRaft } from './estado.ts';
 import { COINCIDEN, COMPLETO, IGUALES, SOLO_ANADE, UN_LIDER } from './invariantes.ts';
 import { motorDeRaft } from './motor.ts';
 import { REGLAS } from './reglas.ts';
@@ -32,6 +33,7 @@ describe('iniciar', () => {
     expect(estado.historia).toEqual({
       lideres: [{ mandato: 1, quienes: ['s1'] }],
       confirmadas: [{ mandato: 1, orden: 0, en: 1 }],
+      contestadas: [0],
       choques: [],
       borro: null,
     });
@@ -227,18 +229,49 @@ describe('cables', () => {
     );
   });
 
-  it('partir la red deja a cada lado hablando solo consigo mismo', () => {
+  it('con la red partida, un líder sigue mandando a todos y no sabe a quién no le llega', () => {
     const partida = hacer(configuracion(), { tipo: 'partir', lado: ['s1', 's2'] });
     expect(partida.estado.red.cortados).toEqual(['s1-s3', 's1-s4', 's1-s5', 's2-s3', 's2-s4', 's2-s5']);
     expect(contado(partida)).toBe('La red se parte en dos: S1 y S2 a un lado y S3, S4 y S5 al otro.');
     const latido = hacer(partida.estado, seguir);
-    expect(contado(latido)).toBe('S1 manda su latido a S2.');
+    expect(contado(latido)).toBe(
+      'S1 manda su latido a S2, S3, S4 y S5. A S3, S4 y S5 no les llega, porque los cables están cortados. S1 no puede saberlo.',
+    );
+    expect(latido.estado.red.mensajes.map(({ id }) => id)).toEqual(['s1-s2-1']);
+    expect(latido.sucesos).toMatchObject([
+      {
+        noLlegan: ['s3', 's4', 's5'].map((a) => ({
+          a,
+          porque: 'cable-cortado',
+          carga: { tipo: 'entradas' },
+        })),
+      },
+    ]);
     expect(contado(hacer(partida.estado, { tipo: 'reparar-todo' }))).toBe('Se arreglan todos los cables.');
   });
 
   it('un líder solo sigue intentándolo', () => {
     const solo = hacer(deTres(), { tipo: 'partir', lado: ['s1'] }, seguir);
-    expect(contado(solo)).toBe('A S1 le toca mandar un latido y no hay nadie al otro lado.');
+    expect(contado(solo)).toBe(
+      'S1 manda su latido a S2 y S3. No le llega a ninguno, porque los cables están cortados. S1 no puede saberlo.',
+    );
+    const conOrden = hacer(solo.estado, { tipo: 'pedir', servidor: 's1' });
+    expect(contado(conOrden)).toBe(
+      'Un cliente pide B. S1 la apunta en la posición 2 de su registro y la manda a S2 y S3. No le llega a ninguno, porque los cables están cortados. S1 no puede saberlo.',
+    );
+    expect(contado(hacer(conOrden.estado, { tipo: 'adelantar', servidor: 's1' }))).toBe(
+      'El reloj de S1 se adelanta. S1 manda su latido a S2 y S3. Con él va lo que puede que les falte: para S2 y S3, B. No le llega a ninguno, porque los cables están cortados. S1 no puede saberlo.',
+    );
+  });
+
+  it('un candidato aislado pide el voto a todos, y uno al que le falta un cable, también', () => {
+    const adelantar: AccionDeRaft = { tipo: 'adelantar', servidor: 's2' };
+    expect(contado(hacer(deTres(), { tipo: 'cortar', uno: 's2', otro: 's3' }, adelantar))).toContain(
+      'Pide el voto a S1 y S3. A S3 no le llega, porque el cable está cortado. S2 no puede saberlo.',
+    );
+    expect(contado(hacer(deTres(), { tipo: 'partir', lado: ['s2'] }, adelantar))).toContain(
+      'Pide el voto a S1 y S3. No le llega a ninguno,',
+    );
   });
 
   it('nadie tiene un cable consigo mismo', () => {
@@ -288,7 +321,8 @@ describe('apagar y encender', () => {
       [{ tipo: 'apagar', servidor: 's2' }, 'S2 está apagado y no puede hacer nada.'],
       [{ tipo: 'reiniciar', servidor: 's2', disco: 'intacto' }, 'S2 está apagado y no puede hacer nada.'],
       [{ tipo: 'encender', servidor: 's3', disco: 'intacto' }, 'S3 ya está encendido.'],
-      [{ tipo: 'encender', servidor: 's5', disco: 'intacto' }, 'S5 ya está encendido.'],
+      [{ tipo: 'encender', servidor: 's5', disco: 'intacto' }, 'En esta escena no hay ningún S5.'],
+      [{ tipo: 'copiar', de: 's1', a: 's4' }, 'En esta escena no hay ningún S4.'],
       [{ tipo: 'pedir', servidor: 's2' }, 'S2 está apagado y no puede hacer nada.'],
       [{ tipo: 'pedir', servidor: 's3' }, 'S3 no es el líder, y solo el líder apunta órdenes nuevas.'],
       [{ tipo: 'adelantar', servidor: 's2' }, 'S2 está apagado y no puede hacer nada.'],
@@ -356,18 +390,26 @@ describe('sin reloj, mensaje a mensaje', () => {
 
   it('no hay plazos que correr ni que retrasar', () => {
     const inicio = hacer(partida, { tipo: 'adelantar', servidor: 's1' }).estado;
-    const texto = 'En esta escena no hay reloj: los mensajes llegan cuando los entregas.';
+    const texto = 'En esta escena no hay reloj, y nada ocurre por sí solo.';
     expect(contado(hacer(inicio, seguir))).toBe(texto);
     expect(contado(hacer(inicio, { tipo: 'retrasar', mensaje: 's1-s2-1', ms: 5 }))).toBe(texto);
   });
 
-  it('lo que va a una máquina apagada no llega a salir', () => {
+  it('lo que va a una máquina apagada se pierde nada más salir', () => {
+    const latido = hacer(partida, { tipo: 'apagar', servidor: 's2' }, { tipo: 'adelantar', servidor: 's1' });
+    expect(latido.estado.red.mensajes.map(({ id }) => id)).toEqual(['s1-s3-1']);
+    expect(contado(latido)).toContain('A S2 no le llega, porque está apagado. S1 no puede saberlo.');
+  });
+
+  it('tampoco le llega la respuesta a quien se ha apagado mientras tanto', () => {
     const { estado } = hacer(
       partida,
-      { tipo: 'apagar', servidor: 's2' },
       { tipo: 'adelantar', servidor: 's1' },
+      { tipo: 'apagar', servidor: 's1' },
     );
-    expect(estado.red.mensajes.map(({ id }) => id)).toEqual(['s1-s3-1']);
+    const llega = hacer(estado, { tipo: 'entregar', mensaje: 's1-s2-1' });
+    expect(contado(llega)).toMatch(/ A S1 no le llega (el voto|la respuesta), porque está apagado\.$/u);
+    expect(llega.estado.red.mensajes.map(({ id }) => id)).toEqual(['s1-s3-1']);
   });
 });
 
@@ -397,7 +439,72 @@ describe('sin reloj, por rondas', () => {
     expect(el(estado, 's1')).toMatchObject({ mandato: 3, papel: 'lider' });
     const tercero = hacer(estado, { tipo: 'convocar', servidor: 's3', alcanza: ['s2'] });
     expect(tercero.sucesos).toMatchObject([{ tipo: 'eleccion', mandato: 4, intentos: 2, gana: true }]);
-    expect(contado(tercero)).toContain('S3 se presenta 2 veces, hasta que su mandato es el más alto: el 4.');
+    expect(contado(tercero)).toContain(
+      'S3 se presenta 2 veces, hasta pasar del mandato de todos los que le oyen: llega al 4.',
+    );
+  });
+
+  it('un líder viejo al que nadie rechaza se entera por la respuesta, y no lo vuelve a intentar', () => {
+    const viejo = (registro: readonly number[]): Recorrido =>
+      hacer(
+        deTres({
+          grano: 'ronda',
+          quitadas: ['rechazar-al-lider-viejo'],
+          servidores: [lider('s1', 1, [1, 1]), seguidor('s2', 2, registro), lider('s3', 2, [1])],
+        }),
+        { tipo: 'copiar', de: 's1', a: 's2' },
+      );
+    const loGuarda = viejo([1, 1]);
+    expect(contado(loGuarda)).toMatch(
+      /S1 ve en la respuesta que S2 va por el mandato 2, y deja de ser líder\.$/u,
+    );
+    expect(motorDeRaft.narrar(loGuarda.sucesos[0] ?? { tipo: 'silencio' }).piezas).toContain('s1');
+    const noCasa = contado(viejo([]));
+    expect(noCasa).toContain('S2 lo rechaza: no tiene nada en la posición 2.');
+    expect(noCasa).toMatch(/S1 ve en la respuesta que S2 va por el mandato 2, y deja de ser líder\.$/u);
+    expect(noCasa).not.toContain('probará');
+  });
+
+  it('un candidato que pierde retira su candidatura al votar a otro o al ver al líder', () => {
+    const dosPiden = hacer(
+      deTres({ grano: 'ronda', servidores: [seguidor('s1'), seguidor('s2'), seguidor('s3')] }),
+      { tipo: 'convocar', servidor: 's2', alcanza: [] },
+      { tipo: 'convocar', servidor: 's1', alcanza: ['s3'] },
+      { tipo: 'convocar', servidor: 's3', alcanza: ['s1', 's2'] },
+    );
+    expect(el(dosPiden.estado, 's2').papel).toBe('seguidor');
+    expect(contado(dosPiden)).toMatch(/S1 deja de ser líder\. S2 retira su candidatura\.$/u);
+    expect(motorDeRaft.narrar(dosPiden.sucesos[0] ?? { tipo: 'silencio' }).piezas).toEqual(
+      expect.arrayContaining(['s1', 's2', 's3']),
+    );
+    const otraVez = hacer(
+      deTres({ grano: 'ronda', servidores: [seguidor('s1'), seguidor('s2'), seguidor('s3')] }),
+      { tipo: 'convocar', servidor: 's2', alcanza: [] },
+      { tipo: 'convocar', servidor: 's1', alcanza: ['s3'] },
+      { tipo: 'copiar', de: 's1', a: 's2' },
+    );
+    expect(contado(otraVez)).toContain('S2 ve que el mandato 2 ya tiene líder, y retira su candidatura.');
+  });
+
+  it('con dos líderes en el mismo mandato, el que recibe algo del otro deja de serlo y se dice', () => {
+    const dos = (grano: 'ronda' | 'mensaje'): ConfiguracionDeRaft =>
+      deTres({
+        grano,
+        quitadas: ['esperar-a-la-mayoria'],
+        servidores: [lider('s1', 2, [1]), seguidor('s2', 2, [1]), lider('s3', 2, [1])],
+      });
+    const ve = 'S3 ve que no es el único líder del mandato 2, y deja de serlo.';
+    const ronda = hacer(dos('ronda'), { tipo: 'copiar', de: 's1', a: 's3' });
+    expect(contado(ronda)).toBe(
+      `S1 manda un latido a S3. ${ve} Los dos registros coinciden hasta la posición 1.`,
+    );
+    const mensaje = hacer(
+      dos('mensaje'),
+      { tipo: 'adelantar', servidor: 's1' },
+      { tipo: 'entregar', mensaje: 's1-s3-1' },
+    );
+    expect(contado(mensaje)).toContain(ve);
+    expect([ronda, mensaje].map(({ estado }) => el(estado, 's3').papel)).toEqual(['seguidor', 'seguidor']);
   });
 
   it('no insiste si le falta gente o si le falta registro', () => {
@@ -600,5 +707,20 @@ describe('quitar una regla', () => {
       (_, orden) => hacer(escena.configuracion, ...acciones.slice(0, orden + 1)).estado,
     );
     expect(trasCada.map(rotas)).toEqual([[], [], [COMPLETO], [COMPLETO], [COMPLETO, IGUALES]]);
+  });
+});
+
+describe('un líder con el registro vacío', () => {
+  it('no tiene nada que comparar con lo que le contestan', () => {
+    const servidores = [lider('s1', 1, []), seguidor('s2', 1, []), seguidor('s3', 1, [])];
+    const contestado = hacer(
+      deTres({ grano: 'mensaje', servidores, confirmadas: 0 }),
+      { tipo: 'adelantar', servidor: 's1' },
+      { tipo: 'entregar', mensaje: 's1-s2-1' },
+      { tipo: 'entregar', mensaje: 's2-s1-1' },
+    );
+    expect(contado(contestado)).toBe(
+      'S1 recibe la respuesta de S2. Como en su propio registro no hay nada, tampoco hay nada que comparar.',
+    );
   });
 });

@@ -1,0 +1,21 @@
+{
+  "id": "bytes-y-texto/paginas",
+  "titulo": "El byte e9 leído con cinco juegos de caracteres",
+  "archivos": [
+    "paginas.sh"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Leer el mismo byte de cinco maneras",
+      "orden": "bash paginas.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "CP437       Θ"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

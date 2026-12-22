@@ -525,7 +525,7 @@ function examinarInstruccion(estado: EstadoDeSimt, numero: number): PiezaViva | 
     id: `kernel/instruccion-${numero}`,
     padre: 'kernel',
     nombre: `Línea ${texto.linea}: \`${texto.codigo}\``,
-    valor: plural(cuenta.emitidas, 'vez emitida', 'veces emitida'),
+    valor: cuenta.emitidas === 0 ? 'Sin emitir' : `Emitida ${plural(cuenta.emitidas, 'vez', 'veces')}`,
     explicacion: `${operacion.tipo === 'salto' ? 'Es una condición: aquí se pueden separar los carriles de un warp.' : 'La ejecutan a la vez los carriles activos del warp que la emite.'}${lee}`,
     cifras: [cifra('Ranuras ocupadas', enRanuras(cuenta.ocupadas, cuenta.emitidas))],
     partes: [],
@@ -642,7 +642,7 @@ function examinarWarp(estado: EstadoDeSimt, numero: number): PiezaViva | null {
     valor,
     explicacion: `Emite una sola instrucción cada vez, y la ejecutan los carriles que están en ella. ${
       warp.grupos.length > 1
-        ? `Ahora va partido en ${warp.grupos.length} grupos, que se turnan.`
+        ? `Ahora va partido en ${warp.grupos.length} grupos, ${ejecucion.planificacion === 'pila' ? 'y uno no empieza hasta que acaba el otro' : 'y puede cambiar de uno a otro'}.`
         : 'Los demás, si los hay, esperan con la máscara a cero.'
     }`,
     cifras: [
@@ -672,7 +672,7 @@ function examinarCarril(estado: EstadoDeSimt, numero: number, carril: number): P
       : 'El bloque no tiene hilos bastantes para llenar este warp. El carril existe y no hace nada.',
     cifras: hay
       ? estado.kernel.variables.map((nombre, sitio) =>
-          cifra(`\`${nombre}\``, String(warp.variables[carril]?.[sitio] ?? 0)),
+          cifra(`\`${nombre}\``, String(warp.variables[carril]?.[sitio] ?? 'sin valor')),
         )
       : [],
     partes: [],

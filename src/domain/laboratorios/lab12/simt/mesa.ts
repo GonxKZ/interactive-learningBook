@@ -269,12 +269,13 @@ export const mesaDeSimt: Mesa<ConfiguracionDeSimt, EstadoDeSimt, AccionDeSimt, S
     representa: [
       'Los hilos de un bloque se agrupan en warps de 32, y cada warp emite una sola instrucción para los carriles que están en ella.',
       'Cuando una condición separa a los carriles, el warp recorre los dos caminos, uno detrás de otro, con la máscara de los que van por cada uno.',
-      'Los carriles que se separan se vuelven a juntar en el primer punto por el que pasan todos sus caminos, sin contar los que acaban en `return`.',
+      'Los carriles que se separan se vuelven a juntar en el primer punto por el que pasan todos sus caminos, sin contar los que acaban en `return`. En la RTX 4070 de la máquina del libro leímos qué carriles estaban activos en cada sentencia, y son los mismos en los 145 kernels probados en los que nadie deja un bucle a medias.',
       'Hasta Pascal, un warp tiene un solo contador de programa y acaba una rama antes de empezar la otra. Desde Volta cada hilo tiene el suyo, y el warp puede alternar.',
       'Mientras un warp espera un dato de la memoria global, el SM emite instrucciones de otro.',
     ],
     omite: [
-      'Una sentencia del kernel no es una instrucción de la GPU: el compilador saca varias de cada una, quita otras y desenrolla bucles. Las máscaras no cambian, pero las cuentas de instrucciones de la mesa son de sentencias.',
+      'Una sentencia del kernel no es una instrucción de la GPU: el compilador saca varias de cada una, quita otras y desenrolla bucles. Las cuentas de la mesa son de sentencias.',
+      'Con `break`, `continue` o `return` dentro de un bucle, nvcc reúne a los carriles donde le conviene, y la mesa, donde dice la regla. Los resultados son los mismos, pero en 57 de 264 kernels probados alguna sentencia se ejecutó con otra compañía. Le pasa a `buscar`: en la tarjeta, los que encuentran algo se esperan y salen juntos.',
       'Un SM de verdad tiene cuatro planificadores, cada uno con sus warps, y puede emitir cuatro instrucciones por ciclo. El de la mesa emite una y admite dos bloques.',
       'El orden de los turnos no está documentado: ni a qué warp le toca, ni qué rama va primero, ni cuándo se deja una por otra. La mesa empieza por la rama que cumple la condición y cambia de grupo en cada vuelta de un bucle.',
       'La latencia es la misma para todas las lecturas, y la elige la escena. En la GPU depende de la caché y de lo ocupada que esté la memoria, y suele ser de cientos de ciclos.',

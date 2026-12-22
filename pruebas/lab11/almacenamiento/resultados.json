@@ -5,13 +5,13 @@
       "motor": "arbol",
       "operaciones": 1000000,
       "cortes": 96378,
-      "aMedias": 1297,
+      "aMedias": 4990,
       "fallos": []
     },
     {
       "motor": "niveles",
       "operaciones": 1000000,
-      "cortes": 146383,
+      "cortes": 146377,
       "aMedias": 0,
       "fallos": []
     },
@@ -39,8 +39,8 @@
     {
       "regla": "guardar-la-pagina-entera",
       "motor": "arbol",
-      "historia": 1,
-      "fallo": "guarda 23 claves y se habían confirmado 25"
+      "historia": 0,
+      "fallo": "guarda 19 claves y se habían confirmado 22"
     },
     {
       "regla": "estrenar-antes-de-tirar",

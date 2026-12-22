@@ -1,7 +1,7 @@
 /**
  * Los dos motores de `lab11/almacenamiento` contra el modelo más simple que hay: un `Map` con lo último que
  * se confirmó de cada clave. Las historias mezclan escrituras, borrados y consultas con cortes de luz en
- * cualquier momento, también a mitad de escribir una página.
+ * cualquier momento, también a mitad de escribir una página. De paso se comprueban las garantías de la mesa.
  */
 import { crearAzar, tirarEntero } from '#dominio/azar/azar.ts';
 import type { Medidas, Operacion, Regla } from '#dominio/laboratorios/lab11/almacenamiento/comun.ts';
@@ -108,6 +108,12 @@ export function recorrer(
   const modelo = new Map<number, number>();
   let estado = motorDeAlmacen.iniciar(configuracionDe(motor, [], quitadas));
   let [cortes, aMedias] = [0, 0];
+  const garantias = (): string | null => {
+    const rota = motorDeAlmacen.invariantes.find(
+      ({ seCumple, exigible }) => (exigible?.(estado) ?? true) && !seCumple(estado),
+    );
+    return rota === undefined ? null : `no se cumple que ${rota.nombre}`;
+  };
   const hacer = (accion: AccionDeAlmacen): string | null => {
     const { estado: siguiente, sucesos } = motorDeAlmacen.reducir(estado, accion);
     estado = siguiente;
@@ -119,7 +125,8 @@ export function recorrer(
       const fallo = contrastar(modelo, suceso);
       if (fallo !== null) return fallo;
     }
-    return null;
+    // Mirarlas todas en cada paso tarda demasiado. Las tablas de un nivel solo cambian al estrenar otras.
+    return sucesos.some(({ tipo }) => tipo === 'estrena') ? garantias() : null;
   };
   const revisar = (): string | null => {
     const hay = contenido(estado);
@@ -127,7 +134,7 @@ export function recorrer(
       return `guarda ${hay.length} claves y se habían confirmado ${modelo.size}`;
     }
     const otra = hay.find(({ clave, version }) => modelo.get(clave) !== version);
-    if (otra === undefined) return null;
+    if (otra === undefined) return garantias();
     return `guarda la versión ${otra.version} de la clave ${otra.clave} y se había confirmado la ${modelo.get(otra.clave) ?? 'de nadie'}`;
   };
   for (let hechas = 0; hechas < cuantas; hechas += 1) {
@@ -144,7 +151,10 @@ export function recorrer(
         fallo = hacer({ tipo: 'escribir-pagina', pagina: sorteo(1, 20) });
         continue;
       }
-      fallo = hacer({ tipo: 'cortar-la-luz', aMedias: sorteo(1, 2) === 1 }) ?? hacer({ tipo: 'encender' });
+      fallo = hacer({ tipo: 'cortar-la-luz', aMedias: sorteo(1, 2) === 1 });
+      // Si no se estaba escribiendo ninguna página, no hay ninguna que romper: es un corte como los demás.
+      if (estado.luz) fallo = hacer({ tipo: 'cortar-la-luz', aMedias: false });
+      fallo ??= hacer({ tipo: 'encender' });
       while (fallo === null && estado.tarea?.tipo === 'recupera') fallo = hacer({ tipo: 'seguir' });
       fallo ??= revisar();
     }

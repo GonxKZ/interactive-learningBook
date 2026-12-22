@@ -92,7 +92,7 @@ const datos = z
   .parse(JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'resultados.json'), 'utf8')));
 
 describe('con la luz yéndose, frente a un Map', () => {
-  it('ningún motor perdió nada confirmado ni devolvió nada viejo en un millón de operaciones', () => {
+  it('ningún motor perdió nada confirmado, devolvió nada viejo ni faltó a sus garantías en un millón de operaciones', () => {
     expect(datos.conCortes.map(({ motor }) => motor)).toEqual([...MOTORES]);
     for (const { operaciones, cortes, fallos } of datos.conCortes) {
       expect(operaciones).toBeGreaterThanOrEqual(1_000_000);

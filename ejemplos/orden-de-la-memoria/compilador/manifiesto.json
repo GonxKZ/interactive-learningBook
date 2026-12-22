@@ -1,0 +1,67 @@
+{
+  "id": "orden-de-la-memoria/compilador",
+  "titulo": "Lo que escribe el compilador",
+  "archivos": [
+    "publicar.c",
+    "aviso.c",
+    "barrera.c"
+  ],
+  "pasos": [
+    {
+      "id": "publicar-gcc",
+      "titulo": "GCC, con variables corrientes",
+      "orden": "gcc -fcf-protection=none -fno-asynchronous-unwind-tables -std=c23 -O2 -S -o - publicar.c | sed '/^total:/,$d' | grep -Ev '^[[:space:]]*(\\.[a-z]|#|/|$)'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "jmp"
+        }
+      }
+    },
+    {
+      "id": "publicar-clang",
+      "titulo": "Clang, con variables corrientes",
+      "orden": "clang -fno-asynchronous-unwind-tables -std=c23 -O2 -S -o - publicar.c | sed '/^total:/,$d' | grep -Ev '^[[:space:]]*([.#/]|$)' | sed 's/ *#.*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "esperar:\n\tretq"
+        }
+      }
+    },
+    {
+      "id": "aviso-x86",
+      "titulo": "El aviso en x86-64",
+      "orden": "clang --target=x86_64-linux-gnu -ffreestanding -fno-asynchronous-unwind-tables -std=c23 -O2 -S -o - aviso.c | grep -Ev '^[[:space:]]*([.#/]|$)' | sed 's/ *#.*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "movl"
+        }
+      }
+    },
+    {
+      "id": "aviso-arm",
+      "titulo": "El aviso en AArch64",
+      "orden": "clang --target=aarch64-linux-gnu -ffreestanding -fno-asynchronous-unwind-tables -std=c23 -O2 -S -o - aviso.c | grep -Ev '^[[:space:]]*([.#/]|$)' | sed 's/ *\\/\\/.*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dmb"
+        }
+      }
+    },
+    {
+      "id": "aviso-riscv",
+      "titulo": "El aviso en RISC-V",
+      "orden": "clang --target=riscv64-linux-gnu -ffreestanding -fno-asynchronous-unwind-tables -std=c23 -O2 -S -o - aviso.c | grep -Ev '^[[:space:]]*([.#/]|$)' | sed 's/ *#.*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fence"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

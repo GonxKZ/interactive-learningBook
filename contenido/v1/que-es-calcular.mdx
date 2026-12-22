@@ -7,7 +7,7 @@ Hazla avanzar unos cuantos pasos y sigue a A, la que empieza junto a la pared de
 En el primer paso, C y D ya caen en la misma casilla. En el segundo, A y B se cruzan sin llegar a estar juntas, porque A pasa de la casilla 1 a la 2 mientras B pasa de la 2 a la 1.
 
 <Predice id="a-con-quien" pregunta="Si dejas la caja en marcha todo el tiempo que quieras, ¿coincidirá A en una casilla con alguna de las otras tres?">
-  <Opcion>Sí, tarde o temprano, porque todas van y vienen por la misma caja</Opcion>
+  <Opcion>Sí, tarde o temprano</Opcion>
   <Opcion correcta>No, nunca</Opcion>
   <Opcion>No se puede saber sin dejarla en marcha para siempre</Opcion>
   <Respuesta>Nunca, ni en mil pasos ni en un billón. Y se sabe sin dar esos pasos, con un lápiz y un razonamiento de tres líneas. Lo harás tú al final del capítulo.</Respuesta>
@@ -15,7 +15,7 @@ En el primer paso, C y D ya caen en la misma casilla. En el segundo, A y B se cr
 
 Ahora coge A, ponla en otra casilla y empieza de nuevo. Desde unas casillas se junta con las otras tres antes del décimo paso. Desde otras no se junta con ninguna. Apunta cuáles son unas y cuáles son otras, porque te van a hacer falta.
 
-Mirar un rato no contesta la pregunta de antes. Si en cien pasos A no se ha juntado con nadie, sabes qué ha pasado en esos cien y no sabes nada del siguiente. Harían falta todos los pasos, y no se acaban.
+Mirar un rato no contesta la pregunta de antes. Si en cien pasos A no se ha juntado con nadie, has visto esos cien y el siguiente no. Sin una razón que valga para todos, solo puedes sospechar que tampoco se juntará.
 
 A un programa, que es una receta escrita para que la siga una máquina, le ocurre lo mismo. Uno que suma dos números puede acertar con todas las parejas que le des esta tarde y fallar con la primera que le dé otro. Parejas hay demasiadas para darle todas. Lo que queda es buscar un razonamiento que las abarque de una vez, y Tony Hoare propuso en 1969 unas reglas para hacerlo con programas <F id="06-1969-hoare-axiomatic-basis-computer-programming" en="§1, p. 576, y §5, p. 579" />. Al final del capítulo habrás usado esa forma de razonar con un programa y con A.
 
@@ -220,11 +220,11 @@ La diferencia está en el momento. Este es el letrero de la mañana del principi
 
 El de Moore copia siempre el estado al empezar. El de Mealy mira además lo que pasa, y con las dos cosas ya puede dar el número del final. Por eso la columna de Moore es la de Mealy bajada una fila. El letrero de Moore va siempre un instante por detrás del aparcamiento, y el de Mealy se pone al día en el acto. Solo enseñan lo mismo cuando el número no cambia, en los instantes 3 y 5.
 
-De ahí que Lee y Seshia digan que toda máquina de Moore se puede convertir en una de Mealy equivalente, y que al revés solo sale una «casi equivalente», que da cada salida un instante más tarde.
+De ahí que Lee y Seshia digan que toda máquina de Moore se puede convertir en una de Mealy equivalente, y que al revés solo sale una «casi equivalente», que da cada salida un instante más tarde <F id="lee-seshia-2025-embedded-systems-2ed" en="§3.3.3, recuadro «Moore Machines and Mealy Machines», p. 58" />.
 
 Jonathan Valvano, en su curso de microcontroladores, dice sin reservas que las dos clases se pueden convertir una en otra <F id="valvano-2014-ebook-c10-fsm" en="§10.4" />. No se contradicen. Si solo te importa qué salidas da la máquina y en qué orden, son equivalentes. Si te importa también cuándo, la de Moore llega tarde.
 
-Para elegir, piensa en quién espera la salida. El cartel lo lee alguien desde la calle, un instante de retraso no se nota y conviene que no parpadee cada vez que una cámara ve algo, así que le va bien una máquina de Moore. La barrera tiene un coche delante y tiene que responder ya, y para eso hace falta una de Mealy. Lee y Seshia prefieren las de Mealy, entre otras cosas, porque suelen necesitar menos estados para hacer lo mismo. Volverás a elegir entre las dos en <C id="patrones-empotrados">Programas empotrados que no se enredan</C>.
+Para elegir, piensa en quién espera la salida. El cartel lo lee alguien desde la calle, un instante de retraso no se nota y conviene que no parpadee cada vez que una cámara ve algo, así que le va bien una máquina de Moore. La barrera tiene un coche delante y tiene que responder ya, y para eso hace falta una de Mealy. Lee y Seshia prefieren las de Mealy, entre otras cosas, porque suelen necesitar menos estados para hacer lo mismo <F id="lee-seshia-2025-embedded-systems-2ed" en="§3.3.3, recuadro «Moore Machines and Mealy Machines», p. 58" />. Volverás a elegir entre las dos en <C id="patrones-empotrados">Programas empotrados que no se enredan</C>.
 
 ## Una burbuja que lleva la cuenta
 
@@ -242,7 +242,7 @@ El dibujo ha encogido, pero los estados siguen siendo los mismos. Para saber qu�
 
 <Ecuacion id="ec-estados-de-una-maquina-extendida" />
 
-En el aparcamiento de quinientas plazas, $n$ es 1, $m$ es 1 y $p$ es 501, y salen 501 estados, los mismos que con el dibujo grande. Que un estado exista no quiere decir que se llegue a él. El semáforo de peatones que dibujan Lee y Seshia tiene cuatro burbujas y un contador de segundos con 61 valores, así que tiene 244 estados. Pero mientras está en ámbar el contador solo pasa por seis valores, y los estados a los que de verdad se puede llegar son 189 <F id="lee-seshia-2025-embedded-systems-2ed" en="§3.4, ejemplo 3.12, p. 64" />. Con las partículas la diferencia será mucho mayor.
+En el aparcamiento de quinientas plazas, $n$ es 1, $m$ es 1 y $p$ es 501, y salen 501 estados, los mismos que con el dibujo grande. Que un estado exista no quiere decir que se llegue a él. El semáforo de peatones que dibujan Lee y Seshia tiene 244 estados, y hay 55 en los que no va a estar nunca. Son los que juntan la luz ámbar con una cuenta de segundos más larga de lo que dura el ámbar <F id="lee-seshia-2025-embedded-systems-2ed" en="§3.4, ejemplo 3.12, p. 64" />. Con las partículas la diferencia será mucho mayor.
 
 La variable permite otra cosa que las burbujas no podían. Quita de la guarda la condición `c < 500` y nada le pone tope a `c`, así que la máquina deja de tener un número finito de estados <F id="lee-seshia-2025-embedded-systems-2ed" en="§3.4, ejemplo 3.11, p. 63" />. Una sola burbuja y una flecha describen una máquina infinita. Acuérdate de esto cuando llegues a <C id="lo-indecidible">Lo que ninguna máquina puede decidir</C>, porque de ahí salen las preguntas que no tienen respuesta.
 
@@ -270,7 +270,7 @@ Ninguno de los tres pasos ha usado que los números fueran 1071 y 462. Cámbialo
 
 Al buscar un invariante se cometen dos errores. Uno es escribir lo que se consigue al final, por ejemplo «`b` vale 0», que es falso en todas las vueltas menos en la salida. El otro es quedarse corto. «`a` y `b` son números enteros» es cierto en cada vuelta, pero en el tercer paso no sale de ahí ningún resultado. Los apuntes de Cornell avisan de que este es un error corriente y aconsejan empezar por el tercer paso para detectarlo pronto <F id="cornell-cs2112-2021-loop-invariants" en="«Using loop invariants to show code is correct»" />.
 
-Pon ahora los números que quieras y ejecuta el bucle vuelta a vuelta. Después cambia lo que hace el cuerpo. El instrumento repite los tres pasos en cada vuelta y te dice cuál se ha roto.
+Pon ahora los números que quieras y ejecuta el bucle vuelta a vuelta. Después cambia lo que hace el cuerpo. En cada vuelta se repiten los tres pasos y se ve cuál se ha roto.
 
 <Instrumento id="ins-invariante-en-marcha" escena="tres-vueltas" />
 
@@ -284,7 +284,7 @@ En Euclides, lo que falta es corto. En cada vuelta, `b` se cambia por el resto d
 
 Esa es la forma de demostrar la <Define id="terminacion">terminación</Define> de un bucle. Se busca una cantidad entera que baje en cada vuelta y que tenga un suelo por debajo del cual no pueda pasar. En inglés la llaman *loop variant*, y aquí, variante <F id="cornell-cs2112-2021-loop-invariants" en="«Using loop invariants to show code is correct»" />. Es también la manera de Robert Floyd, que en 1967 describía esa cantidad como algo que «no puede disminuir indefinidamente» <F id="06-1967-floyd-assigning-meanings-to-programs" en="introducción, p. 19" />.
 
-Para ver qué pasa cuando esa cantidad falta, cambia un poco la receta. En vez de dividir, resta. Mientras los dos números sean distintos, quítale el menor al mayor, y cuando sean iguales, ese número es la respuesta. En el suelo sería cortar los cuadrados de uno en uno. Con 1071 y 462 da 21 en 11 vueltas, ocho más que antes. Con otra pareja de números pasa algo distinto.
+Ahora cambia un poco la receta. En vez de dividir, resta. Mientras los dos números sean distintos, quítale el menor al mayor, y cuando sean iguales, ese número es la respuesta. En el suelo sería cortar los cuadrados de uno en uno. Con 1071 y 462 da 21 en 11 vueltas, ocho más que antes. Prueba ahora con otra pareja.
 
 <Predice id="cinco-y-cero" pregunta="¿Qué hace la receta de las restas si empieza con 5 y 0?" ejemplo="que-es-calcular/restas" paso="gcc">
   <Opcion salida="a = 5, b = 5">Acaba con 5 y 5, y la respuesta es 5</Opcion>
@@ -338,10 +338,10 @@ Las reglas de Hoare solo sirven para la primera mitad, y él mismo lo avisa <F i
 Se ve en el ejemplo que él mismo eligió, un programa que divide `x` entre `y` a base de restas. Empieza con `r` igual a `x` y con `q` igual a 0. Mientras `r` sea mayor o igual que `y`, le quita `y` y le suma 1 a `q`. Al acabar, `q` es el cociente y `r`, el resto. Hoare demuestra, línea por línea, que `x = r + y · q` y que `y` ya no cabe en `r`, y lo hace sin poner ninguna precondición <F id="06-1969-hoare-axiomatic-basis-computer-programming" en="§3.5, p. 578, y tabla III, p. 579" />.
 
 <Predice id="hoare-y-el-cero" pregunta="¿Qué pasa con el programa de Hoare si `y` vale 0?">
-  <Opcion>Da un cociente equivocado, así que la demostración tenía un error</Opcion>
-  <Opcion correcta>No acaba nunca, y la demostración sigue siendo correcta</Opcion>
+  <Opcion>Da un cociente equivocado</Opcion>
+  <Opcion correcta>No acaba nunca</Opcion>
   <Opcion>Acaba enseguida, con `q` igual a 0</Opcion>
-  <Respuesta>En `r` siempre cabe un 0, y quitárselo lo deja igual, así que el bucle no se para. La demostración solo prometía algo para cuando el programa acabara, y con un 0 en `y` no acaba. No ha mentido.</Respuesta>
+  <Respuesta>No acaba. En `r` siempre cabe un 0, y quitárselo lo deja igual, así que el bucle no se para. La demostración sigue siendo buena, porque solo prometía algo para cuando el programa acabara, y con un 0 en `y` no acaba. No ha mentido.</Respuesta>
 </Predice>
 
 Lleva la idea al extremo. Un bucle que no hace nada y no acaba nunca tiene corrección parcial para cualquier especificación que se te ocurra, porque jamás da un resultado malo. Por eso, si alguien te asegura que ha demostrado que su programa es correcto, pregúntale cuál de las dos mitades ha demostrado. La forma de razonar de Floyd y de Hoare vuelve, ya con todas sus reglas, en <C id="semantica-formal">Decir exactamente qué hace un programa</C>.
@@ -368,7 +368,7 @@ Compárala con otra receta recursiva, la de las potencias de 2. La potencia 0 va
 
 <Secuencia id="sec-potencia-recursiva" />
 
-Aplica la prueba de la nota a las dos. Si paras el mcd a medias, te basta con apuntar la pareja de números. Si paras la potencia a medias, tienes que apuntar además cuántas multiplicaciones están esperando. Harold Abelson y Gerald Sussman llaman a lo primero proceso iterativo, porque su estado cabe en un número fijo de cantidades, y a lo segundo proceso recursivo, porque arrastra una cadena de operaciones pendientes que alguien tiene que recordar <F id="06-1996-abelson-sussman-sicp-2ed" en="§1.2.1, pp. 44 y 45" />. La receta de Euclides es recursiva y su proceso es iterativo. Las dos palabras hablan de cosas distintas, de cómo está escrita la receta y de cómo se desarrolla la cuenta. Dónde apunta un ordenador lo que está esperando lo cuenta <C id="llamadas-y-pila">Llamar y volver</C>.
+Aplica la prueba de la nota a las dos. La del mcd ocupa siempre lo mismo, dos números, la dejes donde la dejes. La de la potencia engorda en cada paso, porque hay que apuntar cuántas multiplicaciones se han quedado esperando. Harold Abelson y Gerald Sussman llaman a lo primero proceso iterativo y a lo segundo, proceso recursivo <F id="06-1996-abelson-sussman-sicp-2ed" en="§1.2.1, pp. 44 y 45" />. Con esos nombres, la receta de Euclides es recursiva y su proceso, iterativo. No hay contradicción. La receta se llama así por cómo está escrita, y el proceso, por lo que crece la nota al seguirla. Dónde apunta un ordenador lo que está esperando lo cuenta <C id="llamadas-y-pila">Llamar y volver</C>.
 
 La potencia se puede calcular también con un estado fijo. Lleva dos números, el resultado hasta ahora y las multiplicaciones que faltan, y empieza con (1, 3). En cada vuelta dobla el primero y quítale 1 al segundo, y pasarás por (2, 2), (4, 1) y (8, 0). El primero por 2 elevado al segundo vale 8 en los cuatro pares. Ya sabes cómo se llama eso.
 
@@ -376,7 +376,7 @@ La potencia se puede calcular también con un estado fijo. Lleva dos números, e
 
 <Desarrolla tema="funcion-frente-a-asignacion" />
 
-En matemáticas, `mcd(1071, 462)` y 21 son lo mismo. Donde ponga uno puedes escribir el otro y no cambia nada. Es lo que has hecho al razonar sobre la receta recursiva, cambiar igual por igual. Con un programa se puede hacer lo mismo mientras no le dé nunca un valor nuevo a una variable. Entonces, con los mismos datos da siempre el mismo resultado, y lo que calcula es una función en el sentido matemático <F id="06-1996-abelson-sussman-sicp-2ed" en="§3.1.3, pp. 311 y 312" />. Programar así se llama programación funcional, y poder cambiar igual por igual, <T id="transparencia-referencial" adelanto="la propiedad de una expresión que se puede cambiar por su valor sin que el programa haga nada distinto">transparencia referencial</T> <F id="06-1996-abelson-sussman-sicp-2ed" en="§3.1.3, p. 315" />.
+En matemáticas, `mcd(1071, 462)` y 21 son lo mismo. Donde ponga uno puedes escribir el otro y no cambia nada. Es lo que has hecho al razonar sobre la receta recursiva, cambiar igual por igual. ¿Se podría hacer dentro de un programa, y poner 21 donde antes ponía `mcd(1071, 462)`? Con la receta recursiva, sí. De ella solo sale un número, y el de hoy es el de mañana. Con una que pregunte la hora, no, porque mañana contestará otra cosa. Tampoco con una que, mientras calcula, vaya anotando algo que luego mira otra, porque al quitarla te llevas la anotación. Cuando el cambio no se nota se dice que hay <T id="transparencia-referencial" adelanto="la propiedad de una expresión que se puede cambiar por su valor sin que el programa haga nada distinto">transparencia referencial</T> <F id="06-1996-abelson-sussman-sicp-2ed" en="§3.1.3, p. 315" />, y escribir solo recetas que la tengan, sin cambiarle nunca el valor a una variable, es la programación funcional <F id="06-1996-abelson-sussman-sicp-2ed" en="§3.1.3, p. 312" />.
 
 El bucle de Euclides no es así. Su línea `a = b;` no afirma que las dos sean iguales. Ordena que, a partir de ese momento, `a` valga lo que ahora vale `b`. Es una <T id="asignacion" adelanto="la orden que le da a una variable un valor nuevo y borra el que tenía">asignación</T>. En la primera vuelta, `a` vale 1071 antes de esa línea y 462 después, así que `a` ya no es otra forma de escribir un número. Es el nombre de un sitio en el que se guarda un número, y ese número cambia.
 
@@ -445,18 +445,18 @@ Mira la hoja por columnas. La posición de A es 0, 1, 2, 3, 4… Una vez par, ot
 
 A empieza en la 0, que es par. B, C y D empiezan en la 3, la 7 y la 9, que son impares. Después de un paso, A está en una casilla impar y las otras tres en casillas pares. Después de otro, al revés. Siempre están en bandos contrarios, y ninguna casilla es par e impar a la vez. Así que A no se junta nunca con ninguna.
 
-Eso no quita que se crucen. Sigue a A por la hoja. Entre t = 1 y t = 2 se cruza con B, entre t = 4 y t = 5 con D y entre t = 5 y t = 6 con C. Las tres veces, las dos se cambian la casilla y en ningún instante coinciden. Es lo que les pasa a dos que vienen de frente cuando entre ellas hay un número par de casillas, o ninguna. Si queda una en medio, caen las dos en ella.
+Eso no quita que se crucen. Sigue a A por la hoja. Entre t = 1 y t = 2 se cruza con B, entre t = 4 y t = 5 con D y entre t = 5 y t = 6 con C. Las tres veces, las dos se cambian la casilla y en ningún instante coinciden. Es lo que les pasa a dos que vienen de frente cuando entre ellas hay un número par de casillas, contando el cero. Si el número es impar, caen las dos en la de en medio.
 
 Esas son las tres líneas que faltaban. Cuando cambiaste a A de casilla, las que la juntaban con las demás eran la 1, la 3, la 5, la 7 y la 9.
 
 Ponlo en la forma de antes. El invariante es «A está en una casilla par y las otras tres en impares, o al revés». Vale al empezar, cada paso lo conserva y de él sale lo que querías. ¿Y no se podía tomar como invariante la frase que se quería demostrar, sin dar el rodeo de los pares y los impares?
 
 <Predice id="el-invariante-corto" pregunta="Toma como invariante «A no comparte casilla con ninguna otra». ¿Cuál de los tres pasos de la demostración falla?">
-  <Opcion>El primero, porque no vale al empezar</Opcion>
-  <Opcion correcta>El segundo, porque hay estados que lo cumplen y dejan de cumplirlo en el paso siguiente</Opcion>
-  <Opcion>El tercero, porque de él no sale lo que se quería demostrar</Opcion>
-  <Opcion>Ninguno, vale igual</Opcion>
-  <Respuesta>Pon a A en la casilla 2 yendo a la derecha y a B en la 4 yendo a la izquierda. No comparten casilla. Un paso después están las dos en la 3. La frase se cumplía y el paso no la ha conservado.</Respuesta>
+  <Opcion>El primero</Opcion>
+  <Opcion correcta>El segundo</Opcion>
+  <Opcion>El tercero</Opcion>
+  <Opcion>Ninguno</Opcion>
+  <Respuesta>El segundo. Pon a A en la casilla 2 yendo a la derecha y a B en la 4 yendo a la izquierda. No comparten casilla. Un paso después están las dos en la 3. La frase se cumplía y el paso no la ha conservado.</Respuesta>
 </Predice>
 
 En esta caja ese estado no aparece nunca, pero la frase corta no lo sabe. Es cierta en todos los instantes y aun así no se sostiene sola. Para demostrar lo que quieres tienes que demostrar algo que diga más, y encontrar ese algo es la parte difícil de casi todas las demostraciones de programas. Aquí puedes proponer las tuyas. Cada una se prueba con los 160 000 estados posibles de la caja y, si no se conserva, sale uno que la cumple y la pierde en el paso siguiente.
@@ -547,7 +547,7 @@ El invariante solo pide que la pareja conserve sus divisores comunes. Piensa en 
 
 <Solucion>
 
-Lo más corto es intercambiarlos. La pareja (1071, 462) pasa a (462, 1071) y vuelve a (1071, 462), siempre con el mismo máximo común divisor. El instrumento da por bueno el segundo paso y avisa de que `b` no baja. También vale dejar los números como están, o cambiar `b` por `a + b`, con lo que `b` crece sin parar.
+Lo más corto es intercambiarlos. La pareja (1071, 462) pasa a (462, 1071) y vuelve a (1071, 462), siempre con el mismo máximo común divisor. Verás que el segundo paso aguanta y que `b` no baja. También vale dejar los números como están, o cambiar `b` por `a + b`, con lo que `b` crece sin parar.
 
 Es un bucle con corrección parcial y sin corrección total. Si acabara, daría el resultado bueno. El error frecuente es darse por satisfecho con el invariante y no buscar la variante.
 

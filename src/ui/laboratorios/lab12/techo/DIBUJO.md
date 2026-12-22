@@ -33,9 +33,9 @@ Copiar un arreglo no hace ninguna operación y no cabe en el papel. Su alfiler v
 
 ### El camino de los datos
 
-Los tres tubos tienen el ancho proporcional a sus bytes por segundo, y es una proporción de verdad: el de la L1 mide 42 veces lo que el de la memoria. En la lámina el de la memoria queda en 4 y el de la L1 en 168. Por ellos van los datos, que son la luz. El caudal que se ve es el medido: un tubo que trabaja el 28 % del tiempo lleva el 28 % de su sección encendida.
+Los tres tubos tienen el ancho proporcional a sus bytes por segundo, y es una proporción de verdad: el de la L1 mide 45 veces lo que el de la memoria. En la lámina el de la memoria queda en 4 y el de la L1 en 180. Con teselas de 16 la L1 se lee de 4 en 4 bytes y da la mitad: su tubo se estrecha a 92, y su cartulina baja un cuadro. Por ellos van los datos, que son la luz. El caudal que se ve es el medido: un tubo que trabaja el 28 % del tiempo lleva el 28 % de su sección encendida.
 
-Las unidades se encienden en la misma proporción. En la primera escena, con el producto escalar, se enciende una de cada trescientas.
+Las unidades se encienden en la misma proporción. En la primera escena, con el producto escalar, se enciende una de cada trescientas setenta.
 
 ## Qué se puede tocar
 
@@ -59,7 +59,7 @@ Con teclado: flechas a los lados para seguir la historia; tabulador para ir de p
 | Lámina | 1232 × 640 | 288 × 470 |
 | Tejado | 600 × 600: cuadros de 48, y 72 de margen para las escalas | 288 × 284: cuadros de 22, y 42 de margen |
 | GPU abierta | 560 × 400 | 288 × 96, con los tubos en horizontal |
-| Tubo de la memoria, de la L2 y de la L1 | 4, 26 y 168 | 1,5, 10 y 63 |
+| Tubo de la memoria, de la L2 y de la L1 | 4, 26 y 180 | 1,5, 10 y 67 |
 | Tarjeta del programa | 560 × 176, código de 13 | 288 × 74, sin el código, que sale al tocarla |
 | Lengüeta | 96 × 44 | 56 × 44; si hay más de tres, se pliegan en dos filas |
 | Cabeza del alfiler | 14 de diámetro; las sombras, 6 | 12 y 5 |
@@ -67,7 +67,7 @@ Con teclado: flechas a los lados para seguir la historia; tabulador para ir de p
 | Números de las escalas | 13, uno en cada cuadro | 12, uno cada dos cuadros |
 | Rótulos | 15, fuera del papel milimetrado | 14, uno cada vez, debajo del tejado |
 
-Dos alfileres pueden caer casi en el mismo sitio: con 256 FMA, los datos en la L2 y en la L1 dan el 99 % y el 100 % del mismo techo. Si están a menos de 18, el nuevo se clava en su sitio y el otro enseña su número en una banderita al lado. Los sitios no se retocan nunca.
+Dos alfileres pueden caer casi en el mismo sitio: con 256 FMA, los datos en la L2 y en la L1 dan el 95 % y el 96 % del mismo techo. Si están a menos de 18, el nuevo se clava en su sitio y el otro enseña su número en una banderita al lado. Los sitios no se retocan nunca.
 
 ## Cómo se mueve
 
@@ -87,7 +87,7 @@ Cada uno tiene su prueba en `src/domain/laboratorios/lab12/techo/` o en `pruebas
 4. Contra la L1, con teselas que caben muchas veces en la L2.
 5. Cerca de una esquina, donde nadie llega al techo.
 6. Datos que caben en la L1, en la L2 o solo en la memoria.
-7. Teselas de 16, que no llegan a su techo por la espera, y de 128 en cuadro, que tampoco.
+7. Teselas de 16, que chocan con una L1 que da la mitad, y de 128 en cuadro, que se quedan lejos de su techo.
 8. Un cambio que mueve el techo más bajo, uno que lo cambia por otro y uno que no lo mueve.
 9. Un mando que ese programa no usa, uno que ya estaba así y un valor que no se ha medido.
 10. Correr dos veces lo mismo, y volver a un programa que ya había corrido.
@@ -96,3 +96,5 @@ Cada uno tiene su prueba en `src/domain/laboratorios/lab12/techo/` o en `pruebas
 ## Lo que se dice debajo
 
 El pie de la lámina dice en qué tarjeta se midió, a qué reloj se dan las cifras y el enlace a la medida.
+
+Cada cifra lleva al lado si está medida o calculada, con el sello de su categoría: medido es lo que tardó el programa y lo que da cada parte, y calculado, las operaciones, los bytes y los GB/s que salen de ellos.

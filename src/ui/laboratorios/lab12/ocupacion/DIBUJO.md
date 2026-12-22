@@ -50,9 +50,9 @@ Con teclado: tabulador para ir de pieza en pieza en el orden de `piezas(estado)`
 
 ## Medidas
 
-| | 1.440 px (doble página) | 320 px (una página) |
+| | 1440 px (doble página) | 320 px (una página) |
 |---|---|---|
-| Lámina | 1.232 × 640 | 288 × 560 |
+| Lámina | 1232 × 640 | 288 × 560 |
 | Armario | 560 × 400, cuatro cuerpos de 132 | 288 × 232, cuatro cuerpos de 68 |
 | Cajón | 32 × 24, en 16 filas de 4 | 16 × 14, en 16 filas de 4 |
 | Warp de 2 cajones (512 registros) | 64 × 24, con el número a 12 | 32 × 14, con el número a 10 |
@@ -70,7 +70,7 @@ La trama es la que distingue los doce bloques, y el número va siempre escrito: 
 
 ## Cómo se mueve
 
-Un ciclo tarda 240 ms: la bolita sale del cajón, pasa el lomo y se imprime en la tira. Hasta que acabe un bloque, 600 ms, dure lo que dure, con el papel corriendo. Hasta el final, 1.200 ms. Lo que cambia de un programa a otro es la altura a la que queda la tira en la regla. Al salir un bloque sus cajones se cierran, y el que entra los abre después: se ve que no pueden estar los dos.
+Un ciclo tarda 240 ms: la bolita sale del cajón, pasa el lomo y se imprime en la tira. Hasta que acabe un bloque, 600 ms, dure lo que dure, con el papel corriendo. Hasta el final, 1200 ms. Lo que cambia de un programa a otro es la altura a la que queda la tira en la regla. Al salir un bloque sus cajones se cierran, y el que entra los abre después: se ve que no pueden estar los dos.
 
 Con movimiento reducido no corre nada: aparece la tira con sus últimos cuadros y el armario como ha quedado.
 

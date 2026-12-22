@@ -17,6 +17,7 @@ export const ficha: FichaDeMesa = {
     'Pone una página en cada fallo. Un núcleo de verdad puede poner varias de una vez, o usar páginas de 2 MiB.',
     'Nunca se acaban los marcos. Hay dos por página, que es lo más que pueden gastar dos procesos.',
     '«Copiar todo al dividirse» no lo hace ningún Linux. Está para comparar.',
+    'Si el padre solo ha leído, Linux no copia sus entradas y el hijo falla al leer. Aquí se copian siempre.',
   ],
   fuentes: [
     { recurso: '03-libro-2025-xv6-riscv-rev5', lugar: '§5.1 y §5.3' },

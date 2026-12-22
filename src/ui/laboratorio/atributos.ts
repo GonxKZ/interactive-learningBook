@@ -4,6 +4,7 @@
  */
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
+import { analizarMarcado } from '#dominio/texto/marcado.ts';
 import type { Examinador } from '#aplicacion/laboratorio/examen.ts';
 import type { Instante } from '#aplicacion/laboratorio/reproductor.ts';
 import type { AtributosDePieza, AtributosDeRelacion } from './vista.ts';
@@ -29,10 +30,9 @@ const papelDe = (viva: PiezaViva | null): 'button' | 'group' =>
 
 /** Quita las marcas del texto de los datos: el lector de pantalla lee el nombre, no los acentos graves. */
 export const sinMarcas = (texto: string): string =>
-  texto
-    .replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/gu, '$1')
-    .replace(/(?<!\\)[`*]/gu, '')
-    .replace(/\\(?=[`*[\\])/gu, '');
+  analizarMarcado(texto)
+    .fragmentos.map((uno) => (uno.clase === 'termino' ? (uno.texto ?? uno.id) : uno.texto))
+    .join('');
 
 export function repartir<Configuracion, Estado, Accion, Suceso>(
   examinador: Examinador<Estado>,

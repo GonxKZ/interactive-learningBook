@@ -185,17 +185,23 @@ describe('desplazar y rotar, como lo hace un Zen 4', () => {
   });
 
   it('más de una posición deja OF indefinida y CF con el último bit que sale', () => {
+    expect(ejecutar('shl', 8, 0x81n, 7n, APAGADAS).banderas).toEqual(banderas(0, 'indefinida', 1, 0));
+    expect(ejecutar('shr', 8, 0xc1n, 7n, APAGADAS).banderas).toEqual(banderas(1, 'indefinida', 0, 0));
+    expect(ejecutar('shl', 64, 2n, 63n, APAGADAS).banderas).toEqual(banderas(1, 'indefinida', 0, 1));
+  });
+
+  it('SHL y SHR dejan CF sin definir si se sacan todos los bits, o más, y SAR no', () => {
     expect(ejecutar('shl', 8, 0x81n, 8n, APAGADAS)).toMatchObject({
       resultado: 0n,
-      banderas: banderas(1, 'indefinida', 0, 1),
+      banderas: banderas('indefinida', 'indefinida', 0, 1),
     });
-    expect(ejecutar('shl', 8, 0x81n, 9n, ENCENDIDAS)).toMatchObject({
+    expect(ejecutar('shl', 16, 0x81n, 17n, ENCENDIDAS)).toMatchObject({
       resultado: 0n,
-      banderas: banderas(0, 'indefinida', 0, 1),
+      banderas: banderas('indefinida', 'indefinida', 0, 1),
     });
     expect(ejecutar('shr', 8, 0x81n, 8n, APAGADAS)).toMatchObject({
       resultado: 0n,
-      banderas: banderas(1, 'indefinida', 0, 1),
+      banderas: banderas('indefinida', 'indefinida', 0, 1),
     });
     expect(ejecutar('sar', 8, 0x81n, 9n, APAGADAS)).toMatchObject({
       resultado: 0xffn,

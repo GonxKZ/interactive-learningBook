@@ -1,0 +1,35 @@
+{
+  "que": "Guardar y leer números en una tira de bytes, en el procesador, con GCC y con los detectores de Clang, frente al motor de lab01/bytes",
+  "orden": "nice -n 10 node pruebas/lab01/bytes/contrastar.ts",
+  "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "procesador": "AMD Ryzen 9 8945HS w/ Radeon 780M Graphics",
+  "semilla": "20261222",
+  "patronesDeRed": 100000,
+  "mover": {
+    "casos": 32768,
+    "diferencias": 0,
+    "huella": "0c7bfdbb554317b7d0cb37cd468048b3b1196cd77c0d6c1e7d7e497107cdb34f"
+  },
+  "red": {
+    "casos": 100006,
+    "diferencias": 0,
+    "huella": "ab43e9e376126dde5ab33e22e0e6520d6ff1cb1f64e799cf3743f3a09a8f2b82"
+  },
+  "permisos": {
+    "casos": 17742,
+    "diferencias": 0,
+    "huella": "996e5902a62199e02475b749ee9a69e503e0b1848f5bc63502115d4fbc75ab1b",
+    "sinDetector": 434
+  },
+  "alias": [
+    {
+      "compilador": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+      "sale": "1 0"
+    },
+    {
+      "compilador": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+      "sale": "1 0"
+    }
+  ]
+}

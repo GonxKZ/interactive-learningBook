@@ -1,0 +1,50 @@
+{
+  "id": "rx-el-optimizador-esconde-la-carrera",
+  "titulo": "Una suma compartida, sin optimizar y optimizada",
+  "archivo": "cuenta.c",
+  "capas": [
+    { "id": "x86-o0", "genera": "ensamblador", "opciones": "-std=gnu23 -O0" },
+    { "id": "ir-o2", "genera": "llvm-ir", "opciones": "-std=gnu23 -O2" },
+    { "id": "x86-o2", "genera": "ensamblador", "opciones": "-std=gnu23 -O2" },
+    { "id": "bytes-o2", "genera": "codigo-maquina", "opciones": "-std=gnu23 -O2" }
+  ],
+  "explicadas": [
+    {
+      "id": "norma",
+      "explica": "semantica",
+      "variante": "C23 · 5.1.2.5, párrafos 4 y 35",
+      "categoria": "norma",
+      "cita": { "recurso": "04-especificacion-2024-wg14-c23-n3220", "lugar": "§5.1.2.5, párrs. 4 y 35" },
+      "lineas": [
+        {
+          "en": "contador++;",
+          "texto": "Dos hilos cambian el mismo sitio de la memoria sin que nada diga cuál va antes. Eso es una carrera de datos, y la norma no le da ningún significado al programa entero."
+        },
+        {
+          "en": "contador++;",
+          "texto": "El compilador puede suponer que no ocurre. Desde ese punto de vista nadie más mira el contador durante el bucle, y diez millones de sumas de uno son una suma de diez millones."
+        }
+      ]
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86-o0",
+      "de": "contador++;",
+      "contiene": "contador(%rip), %eax",
+      "texto": "La primera de tres. El contador se copia a un registro, y desde aquí hasta que se guarde puede cambiar sin que este hilo lo sepa."
+    },
+    {
+      "capa": "x86-o0",
+      "de": "contador++;",
+      "contiene": "%eax, contador(%rip)",
+      "texto": "La tercera. Escribe lo que tenga en el registro, valga lo que valga ahora el contador."
+    },
+    {
+      "capa": "x86-o2",
+      "de": "contador++;",
+      "contiene": "$10000000, contador(%rip)",
+      "texto": "Ya no hay bucle. Una instrucción sola que lee, suma y escribe. Lo hace en tres pasos por dentro, y otro procesador puede colarse, pero ahora ocurre una vez y no diez millones."
+    }
+  ]
+}

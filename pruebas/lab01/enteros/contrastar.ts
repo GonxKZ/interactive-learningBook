@@ -14,6 +14,10 @@
  *   compara el tipo y el valor de cada expresión, lo que queda al guardarla y qué casos son
  *   comportamiento indefinido.
  *
+ * Y comprueba lo que la mesa escribe en C, que es lo que un lector va a copiar: que cada expresión compila sin
+ * extensiones, con el tipo y el valor que se dicen, y que la manera de rotar (`rotar.c`) hace lo mismo que ROL y
+ * ROR, sin comportamiento indefinido y con una sola instrucción.
+ *
  * Si todo coincide, escribe `maquina.json` y `lenguaje.json` con una huella de cada grupo de casos, y la
  * integración continua comprueba el motor contra esas huellas sin compilador. Con `--ampliado N`
  * repite las dos comparaciones con N casos al azar por grupo y otras semillas; esos no se guardan, solo
@@ -26,6 +30,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
+import { OPERACIONES_DE_ENTEROS } from '#dominio/laboratorios/lab01/enteros/cuenta.ts';
 import {
   cuentaEfectiva,
   ejecutar,
@@ -33,8 +38,11 @@ import {
   type Ejecucion,
   type NombreDeBandera,
 } from '#dominio/laboratorios/lab01/enteros/maquina.ts';
+import { veredictoEnC, type VeredictoC } from '#dominio/laboratorios/lab01/enteros/veredicto.ts';
 import {
+  ANCHURAS,
   banderasDe,
+  fronteras,
   gruposDeLenguaje,
   gruposDeMaquina,
   indiceDeTipo,
@@ -68,6 +76,9 @@ function indefinidasSegunIntel({ instruccion, anchura, b }: CasoDeMaquina): read
       return ['cf', 'of', 'sf', 'zf'];
     case 'shl':
     case 'shr':
+      // Con tantas posiciones como bits, o más, tampoco CF (vol. 2B, SAL/SAR/SHL/SHR).
+      if (cuentaEfectiva(anchura, b) >= anchura) return ['cf', 'of'];
+      return cuentaEfectiva(anchura, b) > 1 ? ['of'] : [];
     case 'sar':
     case 'rol':
     case 'ror':
@@ -292,6 +303,81 @@ function guardar(
   writeFileSync(join(AQUI, archivo), `${JSON.stringify(informe, null, 2)}\n`);
 }
 
+/** Una expresión por cada operación, anchura, tipos y pareja de valores de los extremos, si da algún valor. */
+function expresionesDeLaMesa(): ReadonlyMap<string, VeredictoC> {
+  const expresiones = new Map<string, VeredictoC>();
+  for (const operacion of OPERACIONES_DE_ENTEROS)
+    for (const anchura of ANCHURAS)
+      for (const hasta of ANCHURAS) {
+        const cambia = operacion === 'movsx' || operacion === 'movzx' || operacion === 'truncar';
+        const posible =
+          operacion === 'truncar' ? hasta < anchura : cambia ? hasta > anchura : hasta === anchura;
+        if (!posible) continue;
+        for (const signoA of ['con-signo', 'sin-signo'] as const)
+          for (const signoB of ['con-signo', 'sin-signo'] as const)
+            for (const a of fronteras(anchura))
+              for (const b of [0n, 1n, 7n, ...fronteras(anchura).slice(5, 10)]) {
+                const veredicto = veredictoEnC({
+                  operacion,
+                  anchura,
+                  anchuraResultado: hasta,
+                  a,
+                  b,
+                  signoA,
+                  signoB,
+                });
+                if (veredicto.valor !== null) expresiones.set(veredicto.expresion, veredicto);
+              }
+      }
+  return expresiones;
+}
+
+/** El compilador hace las cuentas: si una no compila, o no tiene ese tipo o ese valor, se para aquí. */
+function comprobarExpresiones(carpeta: string): void {
+  const expresiones = expresionesDeLaMesa();
+  const lineas = [...expresiones].map(([expresion, { tipo, valor }]) => {
+    const patron = `0x${BigInt.asUintN(64, valor ?? 0n).toString(16)}UL`;
+    return `static_assert(_Generic((${expresion}), ${tipo ?? 'void *'}: 1, default: 0) && (unsigned long)(${expresion}) == ${patron});`;
+  });
+  const archivo = join(carpeta, 'expresiones.c');
+  writeFileSync(archivo, `${lineas.join('\n')}\n`);
+  for (const compilador of ['gcc', 'clang'])
+    execFileSync(compilador, ['-std=c23', '-pedantic-errors', '-fsyntax-only', archivo], {
+      stdio: 'inherit',
+    });
+  process.stdout.write(
+    `expresiones: ${expresiones.size} compiladas con GCC y con Clang, todas con su tipo y su valor\n`,
+  );
+}
+
+/** `rotar.c`: los valores, contra la CPU, y las instrucciones que escribe cada compilador. */
+function comprobarRotaciones(carpeta: string): void {
+  const fuente = join(AQUI, 'rotar.c');
+  for (const compilador of ['gcc', 'clang']) {
+    const programa = join(carpeta, `rotar-${compilador}`);
+    const opciones = ['-std=c23', '-O1', '-Wall', '-Wextra', '-Werror'];
+    const conUbsan = ['-fsanitize=undefined', '-fno-sanitize-recover=all'];
+    execFileSync(compilador, [...opciones, ...conUbsan, '-o', programa, fuente]);
+    const [casos] = execFileSync(programa, { encoding: 'utf8' }).trim().split(' ');
+    const ensamblador = execFileSync(compilador, ['-std=c23', '-O2', '-S', '-o', '-', fuente], {
+      encoding: 'utf8',
+    });
+    for (const [nombre, instruccion] of [
+      ['izquierda', 'rol'],
+      ['derecha', 'ror'],
+    ] as const)
+      for (const anchura of ANCHURAS) {
+        const cuerpo = new RegExp(`^${nombre}${anchura}:[^]*?\\bret`, 'mu').exec(ensamblador)?.[0] ?? '';
+        const mueven = cuerpo.match(/^\s+(?:ro[lr]|s[ha][lr]|or|and|neg)[bwlq]?\s/gmu) ?? [];
+        if (mueven.length !== 1 || !mueven[0].includes(instruccion))
+          throw new Error(`${compilador} no saca una sola ${instruccion} en ${nombre}${anchura}:\n${cuerpo}`);
+      }
+    process.stdout.write(
+      `rotar con ${compilador}: ${casos ?? '?'} casos, 0 diferencias, una instrucción cada función\n`,
+    );
+  }
+}
+
 function principal(): void {
   const { values } = parseArgs({
     options: { muestras: { type: 'string', default: '10000' }, ampliado: { type: 'string', default: '0' } },
@@ -300,6 +386,8 @@ function principal(): void {
   const ampliado = Number(values.ampliado);
   const carpeta = mkdtempSync(join(tmpdir(), 'estratos-lab01-'));
   try {
+    comprobarExpresiones(carpeta);
+    comprobarRotaciones(carpeta);
     const maquina = join(carpeta, 'maquina');
     execFileSync('gcc', [
       '-std=c23',

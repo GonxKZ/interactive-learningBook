@@ -1,19 +1,12 @@
 {
   "que": "Instrucciones de enteros de x86-64 ejecutadas en la CPU frente al motor de lab01/enteros",
-  "orden": "nice -n 10 node pruebas/lab01/enteros/contrastar.ts --muestras 1000 --ampliado 20000",
+  "orden": "nice -n 10 node pruebas/lab01/enteros/contrastar.ts --muestras 1000",
   "compilador": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
   "procesador": "AMD Ryzen 9 8945HS w/ Radeon 780M Graphics",
   "semilla": "20261216",
   "muestras": 1000,
   "casos": 1095166,
   "diferencias": 0,
-  "ampliado": {
-    "primeraSemilla": "12162026",
-    "casosPorTanda": 20000,
-    "muestras": 20000,
-    "casos": 1140000,
-    "diferencias": 0
-  },
   "grupos": [
     {
       "instruccion": "add",
@@ -356,14 +349,14 @@
       "anchura": 8,
       "hasta": 8,
       "casos": 65536,
-      "huella": "082e31df090ced05fbbdcaf5a561aa9a53fb003e00c25273b7351d757b2692a6"
+      "huella": "940eea5cac78b4eab955d9ba6c5c56aede6ae98e3fe3d3b2ff95876cab0acd2a"
     },
     {
       "instruccion": "shl",
       "anchura": 16,
       "hasta": 16,
       "casos": 1490,
-      "huella": "ea3cdb8d2b448a7c2251335f9b7ba784e17661a19e6c18eeedcf69c41e043df1"
+      "huella": "6de9794c417f5d9b74e511ef0bb29bdf77255f9ab6c0e82c45f549e471bdacd3"
     },
     {
       "instruccion": "shl",
@@ -384,14 +377,14 @@
       "anchura": 8,
       "hasta": 8,
       "casos": 65536,
-      "huella": "2b4099e737f858f7730ac1393659c6b4ef4a4209e8fc95c026bcc06a58e04d17"
+      "huella": "46a5c01127fa3ad9bca794aa84dd9ca00c3beb3170a7e7a1846d2230fe50ba2b"
     },
     {
       "instruccion": "shr",
       "anchura": 16,
       "hasta": 16,
       "casos": 1490,
-      "huella": "9732809e6435dfbe31a55d6fab5a1964c2aa8c25db60f47d6f3a8a67a8230bea"
+      "huella": "c774836677013204503f547a17a01c5242bbcbebbad3a5e48951f5df9ba3a1d8"
     },
     {
       "instruccion": "shr",

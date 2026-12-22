@@ -4,9 +4,9 @@ Un registro que se lee con signo y sin él a la vez, mientras el procesador oper
 Representa
   Veinte operaciones con registros de 8, 16, 32 y 64 bits. Todas las parejas de 8 bits y más de un millón de casos de las demás dan los mismos bits y las mismas banderas que un Ryzen 9 8945HS.
   Las cuatro banderas que un programa consulta después de una cuenta: acarreo (CF), desbordamiento (OF), signo (SF) y cero (ZF).
-  Lo que dice C23 de la misma cuenta con los tipos de Linux en x86-64: conversiones, valor y comportamiento indefinido, comprobado con GCC 15.2, Clang 21 y UBSan.
+  Lo que dice C23 de la misma cuenta con los tipos de Linux en x86-64: conversiones, valor y comportamiento indefinido, comprobado con GCC 15.2, Clang 21 y UBSan, el detector de comportamiento indefinido que traen los dos.
 Omite
-  Cómo lo hace el circuito y lo que tarda. Aquí las columnas van de una en una. Un Zen 4 suma en un ciclo, multiplica en tres y divide 64 bits en entre 10 y 18, así que saca varios bits del cociente en cada uno.
+  Cómo lo hace el circuito y lo que tarda. Aquí las columnas van de una en una. Un Zen 4 suma en un ciclo, tiene la mitad baja de un producto en tres y divide 64 bits en entre 10 y 18, así que saca varios bits del cociente en cada uno.
   Las banderas de paridad (PF) y de acarreo auxiliar (AF), que no hacen falta para comparar números.
   Dividir un número del doble de bits que el divisor, que es lo que admite DIV. Aquí A siempre se ensancha antes, como hacen los compiladores con dos operandos del mismo tipo.
   Los números de 128 bits, los `_BitInt` de C23 y la suma que recoge el acarreo de otra (ADC), con la que se suman números más largos que un registro.
@@ -51,7 +51,7 @@ Historia: 127 + 1
         apunta → rueda/aguja. Estos bits dicen en qué marca de la rueda está la aguja.
       [resultado/bit-0] Bit 0 del resultado: sin calcular. Pesa 1, con signo o sin él. La cuenta no ha llegado todavía hasta aquí.
       [resultado/bit-7] Bit 7 del resultado: sin calcular. Es el más alto. Sin signo pesa 128; con signo, −128. La cuenta no ha llegado todavía hasta aquí.
-    [rueda] La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado y restar, girar hacia el otro. Cada marca tiene dos números, uno sin signo y otro con signo.
+    [rueda] La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
       [rueda/aguja] Aguja: 0x7F. Señala la marca 127, con signo o sin él. Cada bit encendido del segundo sumando la mueve una potencia de dos.
           Sin signo: 127
           En complemento a dos: 127
@@ -142,7 +142,7 @@ Al lado: 255 + 1
         apunta → rueda/aguja. Estos bits dicen en qué marca de la rueda está la aguja.
       [resultado/bit-0] Bit 0 del resultado: sin calcular. Pesa 1, con signo o sin él. La cuenta no ha llegado todavía hasta aquí.
       [resultado/bit-7] Bit 7 del resultado: sin calcular. Es el más alto. Sin signo pesa 128; con signo, −128. La cuenta no ha llegado todavía hasta aquí.
-    [rueda] La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado y restar, girar hacia el otro. Cada marca tiene dos números, uno sin signo y otro con signo.
+    [rueda] La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
       [rueda/aguja] Aguja: 0xFF. Señala la marca 255 sin signo y −1 con signo. Cada bit encendido del segundo sumando la mueve una potencia de dos.
           Sin signo: 255
           En complemento a dos: −1
@@ -214,7 +214,7 @@ Un programa pregunta si −1 es menor que 0. En una historia el cero está escri
   ( ) Que sí en los dos: −1 es menor que 0
   (sí) Que no con `0u` y que sí con `0`
   ( ) Con `0u` no se sabe, porque mezclar los dos tipos es comportamiento indefinido
-Al mezclar un `int` con un `unsigned int`, C convierte los dos en `unsigned int`. Los bits de −1 leídos sin signo son 4 294 967 295, que no es menor que 0, y la comparación vale 0. Entre dos `int` vale 1. La resta y las banderas son iguales en las dos historias; lo que cambia es la bandera que mira el compilador.
+Al mezclar un `int` con un `unsigned int`, C convierte los dos en `unsigned int`. Los bits de −1 leídos sin signo son 4 294 967 295, que no es menor que 0, y la comparación vale 0. Entre dos `int` vale 1. La resta y las banderas son iguales en las dos historias. Lo que cambia es en cuáles se fija el programa: en SF y OF si hay signo, y en CF si no.
 
 Historia: -1 < 0u
   Fotograma 0
@@ -242,7 +242,7 @@ Historia: -1 < 0u
         apunta → rueda/aguja. Estos bits dicen en qué marca de la rueda está la aguja.
       [resultado/bit-0] Bit 0 del resultado: sin calcular. Pesa 1, con signo o sin él. La cuenta no ha llegado todavía hasta aquí.
       [resultado/bit-7] Bit 7 del resultado: sin calcular. Pesa 128, con signo o sin él. La cuenta no ha llegado todavía hasta aquí.
-    [rueda] La rueda de los números: 2³² marcas. Con 32 bits hay 2³² patrones. Puestos en círculo, sumar es girar hacia un lado y restar, girar hacia el otro. Cada marca tiene dos números, uno sin signo y otro con signo.
+    [rueda] La rueda de los números: 2³² marcas. Con 32 bits hay 2³² patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
       [rueda/aguja] Aguja: 0xFFFF FFFF. Señala la marca 4 294 967 295 sin signo y −1 con signo. Cada bit encendido del segundo sumando la mueve una potencia de dos.
           Sin signo: 4 294 967 295
           En complemento a dos: −1
@@ -369,7 +369,7 @@ Al lado: -1 < 0
         apunta → rueda/aguja. Estos bits dicen en qué marca de la rueda está la aguja.
       [resultado/bit-0] Bit 0 del resultado: sin calcular. Pesa 1, con signo o sin él. La cuenta no ha llegado todavía hasta aquí.
       [resultado/bit-7] Bit 7 del resultado: sin calcular. Pesa 128, con signo o sin él. La cuenta no ha llegado todavía hasta aquí.
-    [rueda] La rueda de los números: 2³² marcas. Con 32 bits hay 2³² patrones. Puestos en círculo, sumar es girar hacia un lado y restar, girar hacia el otro. Cada marca tiene dos números, uno sin signo y otro con signo.
+    [rueda] La rueda de los números: 2³² marcas. Con 32 bits hay 2³² patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
       [rueda/aguja] Aguja: 0xFFFF FFFF. Señala la marca 4 294 967 295 sin signo y −1 con signo. Cada bit encendido del segundo sumando la mueve una potencia de dos.
           Sin signo: 4 294 967 295
           En complemento a dos: −1
@@ -477,7 +477,7 @@ Resta 3 − 5 con 8 bits. El procesador no sabe restar: le da la vuelta a los bi
   ( ) Un 0, porque sin signo no hay nada más pequeño
   ( ) Un 2: se pierde el signo y queda la diferencia
   (sí) Los bits `0xFE`, que son 254 o −2 según quién los lea
-Desde el 3, la aguja retrocede cinco marcas, pasa por el 0 y se para en `0xFE`. Sin signo ahí pone 254 y con signo, −2. El procesador no se queda en 0 ni se detiene; solo deja encendido el acarreo (CF = 1) para quien quiera enterarse.
+Restar 5 es retroceder cinco marcas, y el procesador llega al mismo sitio por el otro lado. Avanza las 251 que le faltan al 5 para dar la vuelta entera, y se para en `0xFE`. Sin signo ahí pone 254 y con signo, −2. Por el camino la aguja no ha cruzado el 0. En una resta eso quiere decir que ha habido que pedir prestado, y el acarreo queda encendido (CF = 1) para quien quiera enterarse.
 
 Historia
   Fotograma 0
@@ -505,7 +505,7 @@ Historia
         apunta → rueda/aguja. Estos bits dicen en qué marca de la rueda está la aguja.
       [resultado/bit-0] Bit 0 del resultado: sin calcular. Pesa 1, con signo o sin él. La cuenta no ha llegado todavía hasta aquí.
       [resultado/bit-7] Bit 7 del resultado: sin calcular. Es el más alto. Sin signo pesa 128; con signo, −128. La cuenta no ha llegado todavía hasta aquí.
-    [rueda] La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado y restar, girar hacia el otro. Cada marca tiene dos números, uno sin signo y otro con signo.
+    [rueda] La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
       [rueda/aguja] Aguja: 0x03. Señala la marca 3, con signo o sin él. Cada bit encendido del segundo sumando la mueve una potencia de dos.
           Sin signo: 3
           En complemento a dos: 3
@@ -608,14 +608,12 @@ Historia: MOVSX
         apunta → rueda/aguja. Estos bits dicen en qué marca de la rueda está la aguja.
       [resultado/bit-0] Bit 0 del resultado: sin calcular. Pesa 1, con signo o sin él. La cuenta no ha llegado todavía hasta aquí.
       [resultado/bit-7] Bit 7 del resultado: sin calcular. Pesa 128, con signo o sin él. La cuenta no ha llegado todavía hasta aquí.
-    [rueda] La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado y restar, girar hacia el otro. Cada marca tiene dos números, uno sin signo y otro con signo.
+    [rueda] La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
       [rueda/aguja] Aguja: 0xFB. Señala la marca 251 sin signo y −5 con signo.
           Sin signo: 251
           En complemento a dos: −5
       [rueda/costura-sin-signo] Costura sin signo: no cuenta aquí. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo.
-          controla → banderas/cf. Lo que pasa en esta costura decide la bandera de acarreo.
       [rueda/costura-con-signo] Costura con signo: no cuenta aquí. En complemento a dos, después de 127 viene −128. Está en el lado contrario de la rueda que la otra.
-          controla → banderas/of. Si la cuenta acaba al otro lado, se enciende la de desbordamiento.
     [banderas] Banderas: CF = 0, OF = 0, SF = 0, ZF = 0. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
       [banderas/cf] Acarreo (CF): 0. Sigue como estaba antes de empezar. Se decide al terminar la cuenta.
       [banderas/of] Desbordamiento (OF): 0. Sigue como estaba antes de empezar. Se decide al terminar la cuenta.
@@ -636,18 +634,16 @@ Historia: MOVSX
         apunta → rueda/aguja. Estos bits dicen en qué marca de la rueda está la aguja.
       [resultado/bit-0] Bit 0 del resultado: 1. Pesa 1, con signo o sin él.
       [resultado/bit-7] Bit 7 del resultado: 1. Pesa 128, con signo o sin él.
-    [rueda] La rueda de los números: 2³² marcas. Con 32 bits hay 2³² patrones. Puestos en círculo, sumar es girar hacia un lado y restar, girar hacia el otro. Cada marca tiene dos números, uno sin signo y otro con signo.
+    [rueda] La rueda de los números: 2³² marcas. Con 32 bits hay 2³² patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
       [rueda/aguja] Aguja: 0xFFFF FFFB. Señala la marca 4 294 967 291 sin signo y −5 con signo.
           Sin signo: 4 294 967 291
           En complemento a dos: −5
       [rueda/costura-sin-signo] Costura sin signo: no cuenta aquí. Sin signo, después de 4 294 967 295 viene 0. Aquí se rompe el orden de los números sin signo.
-          controla → banderas/cf. Lo que pasa en esta costura decide la bandera de acarreo.
       [rueda/costura-con-signo] Costura con signo: no cuenta aquí. En complemento a dos, después de 2 147 483 647 viene −2 147 483 648. Está en el lado contrario de la rueda que la otra.
-          controla → banderas/of. Si la cuenta acaba al otro lado, se enciende la de desbordamiento.
-      [banderas/cf] Acarreo (CF): 0. MOVSX no toca las banderas.
-      [banderas/of] Desbordamiento (OF): 0. MOVSX no toca las banderas.
-      [banderas/sf] Signo (SF): 0. MOVSX no toca las banderas.
-      [banderas/zf] Cero (ZF): 0. MOVSX no toca las banderas.
+      [banderas/cf] Acarreo (CF): 0. MOVSX no toca esta bandera. Sigue como estaba.
+      [banderas/of] Desbordamiento (OF): 0. MOVSX no toca esta bandera. Sigue como estaba.
+      [banderas/sf] Signo (SF): 0. MOVSX no toca esta bandera. Sigue como estaba.
+      [banderas/zf] Cero (ZF): 0. MOVSX no toca esta bandera. Sigue como estaba.
     [lenguaje] Lo que dice C: Definida: vale −5 y es un int. `(int)(signed char)-5`. El valor cabe en `int` y no cambia (§6.3.1.3 ¶1).
         describe → resultado. El procesador siempre deja unos bits. El lenguaje dice si un programa puede contar con ellos.
 
@@ -667,14 +663,12 @@ Al lado: MOVZX
         apunta → rueda/aguja. Estos bits dicen en qué marca de la rueda está la aguja.
       [resultado/bit-0] Bit 0 del resultado: sin calcular. Pesa 1, con signo o sin él. La cuenta no ha llegado todavía hasta aquí.
       [resultado/bit-7] Bit 7 del resultado: sin calcular. Pesa 128, con signo o sin él. La cuenta no ha llegado todavía hasta aquí.
-    [rueda] La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado y restar, girar hacia el otro. Cada marca tiene dos números, uno sin signo y otro con signo.
+    [rueda] La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
       [rueda/aguja] Aguja: 0xFB. Señala la marca 251 sin signo y −5 con signo.
           Sin signo: 251
           En complemento a dos: −5
       [rueda/costura-sin-signo] Costura sin signo: no cuenta aquí. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo.
-          controla → banderas/cf. Lo que pasa en esta costura decide la bandera de acarreo.
       [rueda/costura-con-signo] Costura con signo: no cuenta aquí. En complemento a dos, después de 127 viene −128. Está en el lado contrario de la rueda que la otra.
-          controla → banderas/of. Si la cuenta acaba al otro lado, se enciende la de desbordamiento.
     [banderas] Banderas: CF = 0, OF = 0, SF = 0, ZF = 0. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
       [banderas/cf] Acarreo (CF): 0. Sigue como estaba antes de empezar. Se decide al terminar la cuenta.
       [banderas/of] Desbordamiento (OF): 0. Sigue como estaba antes de empezar. Se decide al terminar la cuenta.
@@ -695,18 +689,16 @@ Al lado: MOVZX
         apunta → rueda/aguja. Estos bits dicen en qué marca de la rueda está la aguja.
       [resultado/bit-0] Bit 0 del resultado: 1. Pesa 1, con signo o sin él.
       [resultado/bit-7] Bit 7 del resultado: 1. Pesa 128, con signo o sin él.
-    [rueda] La rueda de los números: 2³² marcas. Con 32 bits hay 2³² patrones. Puestos en círculo, sumar es girar hacia un lado y restar, girar hacia el otro. Cada marca tiene dos números, uno sin signo y otro con signo.
+    [rueda] La rueda de los números: 2³² marcas. Con 32 bits hay 2³² patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
       [rueda/aguja] Aguja: 0x0000 00FB. Señala la marca 251, con signo o sin él.
           Sin signo: 251
           En complemento a dos: 251
       [rueda/costura-sin-signo] Costura sin signo: no cuenta aquí. Sin signo, después de 4 294 967 295 viene 0. Aquí se rompe el orden de los números sin signo.
-          controla → banderas/cf. Lo que pasa en esta costura decide la bandera de acarreo.
       [rueda/costura-con-signo] Costura con signo: no cuenta aquí. En complemento a dos, después de 2 147 483 647 viene −2 147 483 648. Está en el lado contrario de la rueda que la otra.
-          controla → banderas/of. Si la cuenta acaba al otro lado, se enciende la de desbordamiento.
-      [banderas/cf] Acarreo (CF): 0. MOVZX no toca las banderas.
-      [banderas/of] Desbordamiento (OF): 0. MOVZX no toca las banderas.
-      [banderas/sf] Signo (SF): 0. MOVZX no toca las banderas.
-      [banderas/zf] Cero (ZF): 0. MOVZX no toca las banderas.
+      [banderas/cf] Acarreo (CF): 0. MOVZX no toca esta bandera. Sigue como estaba.
+      [banderas/of] Desbordamiento (OF): 0. MOVZX no toca esta bandera. Sigue como estaba.
+      [banderas/sf] Signo (SF): 0. MOVZX no toca esta bandera. Sigue como estaba.
+      [banderas/zf] Cero (ZF): 0. MOVZX no toca esta bandera. Sigue como estaba.
     [lenguaje] Lo que dice C: Definida: vale 251 y es un unsigned int. `(unsigned int)(unsigned char)251`. El valor cabe en `unsigned int` y no cambia (§6.3.1.3 ¶1).
         describe → resultado. El procesador siempre deja unos bits. El lenguaje dice si un programa puede contar con ellos.
 
@@ -747,14 +739,14 @@ Historia: 240 × 254 con MUL
     [otra-mitad] Mitad alta del producto: sin calcular. Un producto puede necesitar el doble de bits que sus factores. Los que no caben en el resultado van a este otro registro.
       [otra-mitad/bit-0] Bit 0 de la mitad alta: sin calcular. Pesa 1, con signo o sin él. La cuenta no ha llegado todavía hasta aquí.
       [otra-mitad/bit-7] Bit 7 de la mitad alta: sin calcular. Es el más alto. Sin signo pesa 128; con signo, −128. La cuenta no ha llegado todavía hasta aquí.
-    [rueda] La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado y restar, girar hacia el otro. Cada marca tiene dos números, uno sin signo y otro con signo.
+    [rueda] La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
       [rueda/aguja] Aguja: 0x00. Señala la marca 0, con signo o sin él. Lleva 0 vueltas completas, y ese número es la mitad alta del producto.
           Sin signo: 0
           En complemento a dos: 0
       [rueda/costura-sin-signo] Costura sin signo: sin cruzar. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo.
-          controla → banderas/cf. Lo que pasa en esta costura decide la bandera de acarreo.
+          controla → banderas/cf. Si la aguja cruza esta costura, el producto no cabe en la mitad baja y se encienden las dos.
+          controla → banderas/of. Si la aguja cruza esta costura, el producto no cabe en la mitad baja y se encienden las dos.
       [rueda/costura-con-signo] Costura con signo: no cuenta aquí. En complemento a dos, después de 127 viene −128. Está en el lado contrario de la rueda que la otra.
-          controla → banderas/of. Si la cuenta acaba al otro lado, se enciende la de desbordamiento.
     [banderas] Banderas: CF = 0, OF = 0, SF = 0, ZF = 0. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
       [banderas/cf] Acarreo (CF): 0. Sigue como estaba antes de empezar. Se decide al terminar la cuenta.
       [banderas/of] Desbordamiento (OF): 0. Sigue como estaba antes de empezar. Se decide al terminar la cuenta.
@@ -778,7 +770,8 @@ Historia: 240 × 254 con MUL
           Sin signo: 224
           En complemento a dos: −32
       [rueda/costura-sin-signo] Costura sin signo: cruzada. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo.
-          controla → banderas/cf. Lo que pasa en esta costura decide la bandera de acarreo.
+          controla → banderas/cf. Si la aguja cruza esta costura, el producto no cabe en la mitad baja y se encienden las dos.
+          controla → banderas/of. Si la aguja cruza esta costura, el producto no cabe en la mitad baja y se encienden las dos.
   3. Sumar A desplazada 2 posiciones
      El bit 2 de B es 1: se suma A desplazada 2 posiciones, `0x03C0`. Van `0x05A0`.
   4. Sumar A desplazada 3 posiciones
@@ -801,7 +794,8 @@ Historia: 240 × 254 con MUL
           Sin signo: 32
           En complemento a dos: 32
       [rueda/costura-sin-signo] Costura sin signo: cruzada 118 veces. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo.
-          controla → banderas/cf. Lo que pasa en esta costura decide la bandera de acarreo.
+          controla → banderas/cf. Si la aguja cruza esta costura, el producto no cabe en la mitad baja y se encienden las dos.
+          controla → banderas/of. Si la aguja cruza esta costura, el producto no cabe en la mitad baja y se encienden las dos.
   8. Sumar A desplazada 7 posiciones
      El bit 7 de B es 1: se suma A desplazada 7 posiciones, `0x7800`. Van `0xEE20`.
      El producto es 60 960. En la mitad baja queda `0x20` y en la alta, `0xEE`. CF y OF se encienden las dos, porque 60 960 no cabe en la mitad baja.
@@ -824,10 +818,11 @@ Historia: 240 × 254 con MUL
           Sin signo: 32
           En complemento a dos: 32
       [rueda/costura-sin-signo] Costura sin signo: cruzada 238 veces. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo.
-          controla → banderas/cf. Lo que pasa en esta costura decide la bandera de acarreo.
+          controla → banderas/cf. Si la aguja cruza esta costura, el producto no cabe en la mitad baja y se encienden las dos.
+          controla → banderas/of. Si la aguja cruza esta costura, el producto no cabe en la mitad baja y se encienden las dos.
     [banderas] Banderas: CF = 1, OF = 1, SF = ?, ZF = ?. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
-      [banderas/cf] Acarreo (CF): 1. Leído sin signo, el resultado no cabía.
-      [banderas/of] Desbordamiento (OF): 1. Leído con signo, el resultado no cabía.
+      [banderas/cf] Acarreo (CF): 1. El producto no cabe en la mitad baja. CF y OF se encienden las dos a la vez.
+      [banderas/of] Desbordamiento (OF): 1. El producto no cabe en la mitad baja. CF y OF se encienden las dos a la vez.
       [banderas/sf] Signo (SF): sin definir. Después de MUL, el manual de Intel no promete nada sobre esta bandera. Puede valer cualquier cosa.
       [banderas/zf] Cero (ZF): sin definir. Después de MUL, el manual de Intel no promete nada sobre esta bandera. Puede valer cualquier cosa.
     [lenguaje] Lo que dice C: Definida: vale 60 960 y es un int. `(unsigned char)240 * (unsigned char)254`. Antes de operar, C convierte los dos operandos en `int`. La cuenta da 60 960, que cabe en `int`.
@@ -861,14 +856,14 @@ Al lado: −16 × −2 con IMUL
     [otra-mitad] Mitad alta del producto: sin calcular. Un producto puede necesitar el doble de bits que sus factores. Los que no caben en el resultado van a este otro registro.
       [otra-mitad/bit-0] Bit 0 de la mitad alta: sin calcular. Pesa 1, con signo o sin él. La cuenta no ha llegado todavía hasta aquí.
       [otra-mitad/bit-7] Bit 7 de la mitad alta: sin calcular. Es el más alto. Sin signo pesa 128; con signo, −128. La cuenta no ha llegado todavía hasta aquí.
-    [rueda] La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado y restar, girar hacia el otro. Cada marca tiene dos números, uno sin signo y otro con signo.
+    [rueda] La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
       [rueda/aguja] Aguja: 0x00. Señala la marca 0, con signo o sin él. Lleva 0 vueltas completas, y ese número es la mitad alta del producto.
           Sin signo: 0
           En complemento a dos: 0
       [rueda/costura-sin-signo] Costura sin signo: sin cruzar. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo.
-          controla → banderas/cf. Lo que pasa en esta costura decide la bandera de acarreo.
       [rueda/costura-con-signo] Costura con signo: sin cruzar. En complemento a dos, después de 127 viene −128. Está en el lado contrario de la rueda que la otra.
-          controla → banderas/of. Si la cuenta acaba al otro lado, se enciende la de desbordamiento.
+          controla → banderas/cf. Si la aguja cruza esta costura, el producto no cabe en la mitad baja y se encienden las dos.
+          controla → banderas/of. Si la aguja cruza esta costura, el producto no cabe en la mitad baja y se encienden las dos.
     [banderas] Banderas: CF = 0, OF = 0, SF = 0, ZF = 0. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
       [banderas/cf] Acarreo (CF): 0. Sigue como estaba antes de empezar. Se decide al terminar la cuenta.
       [banderas/of] Desbordamiento (OF): 0. Sigue como estaba antes de empezar. Se decide al terminar la cuenta.
@@ -888,11 +883,10 @@ Al lado: −16 × −2 con IMUL
     [resultado] Resultado: ···· ··00. Aquí van apareciendo los bits del resultado. Un punto es un bit que todavía no se sabe.
         apunta → rueda/aguja. Estos bits dicen en qué marca de la rueda está la aguja.
       [resultado/bit-0] Bit 0 del resultado: 0. Pesa 1, con signo o sin él.
-      [rueda/aguja] Aguja: 0xE0. Señala la marca 224 sin signo y −32 con signo. Lleva una vuelta completa, y ese número es la mitad alta del producto.
+      [rueda/aguja] Aguja: 0xE0. Señala la marca 224 sin signo y −32 con signo. Ha retrocedido 32 marcas desde el 0, y la mitad alta del producto es −1: la vuelta que está a medias cuenta como entera.
           Sin signo: 224
           En complemento a dos: −32
       [rueda/costura-sin-signo] Costura sin signo: cruzada. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo.
-          controla → banderas/cf. Lo que pasa en esta costura decide la bandera de acarreo.
   3. Sumar A desplazada 2 posiciones
      El bit 2 de B es 1: se suma A desplazada 2 posiciones, `0xFFC0`. Van `0xFFA0`.
   4. Sumar A desplazada 3 posiciones
@@ -911,13 +905,13 @@ Al lado: −16 × −2 con IMUL
       [cuenta/producto] Producto: 0xF820. La suma de las copias que ya han entrado, con 16 bits para que quepa entera.
     [resultado] Resultado: ·010 0000. Aquí van apareciendo los bits del resultado. Un punto es un bit que todavía no se sabe.
         apunta → rueda/aguja. Estos bits dicen en qué marca de la rueda está la aguja.
-      [rueda/aguja] Aguja: 0x20. Señala la marca 32, con signo o sin él. Lleva −8 vueltas completas, y ese número es la mitad alta del producto.
+      [rueda/aguja] Aguja: 0x20. Señala la marca 32, con signo o sin él. Ha retrocedido 7 vueltas completas y 224 marcas desde el 0, y la mitad alta del producto es −8: la vuelta que está a medias cuenta como entera.
           Sin signo: 32
           En complemento a dos: 32
       [rueda/costura-sin-signo] Costura sin signo: cruzada 8 veces. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo.
-          controla → banderas/cf. Lo que pasa en esta costura decide la bandera de acarreo.
       [rueda/costura-con-signo] Costura con signo: cruzada. En complemento a dos, después de 127 viene −128. Está en el lado contrario de la rueda que la otra.
-          controla → banderas/of. Si la cuenta acaba al otro lado, se enciende la de desbordamiento.
+          controla → banderas/cf. Si la aguja cruza esta costura, el producto no cabe en la mitad baja y se encienden las dos.
+          controla → banderas/of. Si la aguja cruza esta costura, el producto no cabe en la mitad baja y se encienden las dos.
   8. Restar A desplazada 7 posiciones
      El bit 7 de B es el de signo y pesa −2⁷, así que esta copia de A (`0xF800`) se resta. Van `0x0020`.
      El producto es 32. En la mitad baja queda `0x20` y en la alta, `0x00`. CF y OF quedan apagadas, porque 32 cabe en la mitad baja.
@@ -940,12 +934,12 @@ Al lado: −16 × −2 con IMUL
           Sin signo: 32
           En complemento a dos: 32
       [rueda/costura-sin-signo] Costura sin signo: sin cruzar. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo.
-          controla → banderas/cf. Lo que pasa en esta costura decide la bandera de acarreo.
       [rueda/costura-con-signo] Costura con signo: sin cruzar. En complemento a dos, después de 127 viene −128. Está en el lado contrario de la rueda que la otra.
-          controla → banderas/of. Si la cuenta acaba al otro lado, se enciende la de desbordamiento.
+          controla → banderas/cf. Si la aguja cruza esta costura, el producto no cabe en la mitad baja y se encienden las dos.
+          controla → banderas/of. Si la aguja cruza esta costura, el producto no cabe en la mitad baja y se encienden las dos.
     [banderas] Banderas: CF = 0, OF = 0, SF = ?, ZF = ?. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
-      [banderas/cf] Acarreo (CF): 0. Leído sin signo, el resultado cabe.
-      [banderas/of] Desbordamiento (OF): 0. Leído con signo, el resultado cabe.
+      [banderas/cf] Acarreo (CF): 0. El producto cabe entero en la mitad baja. CF y OF se apagan las dos a la vez.
+      [banderas/of] Desbordamiento (OF): 0. El producto cabe entero en la mitad baja. CF y OF se apagan las dos a la vez.
       [banderas/sf] Signo (SF): sin definir. Después de IMUL, el manual de Intel no promete nada sobre esta bandera. Puede valer cualquier cosa.
       [banderas/zf] Cero (ZF): sin definir. Después de IMUL, el manual de Intel no promete nada sobre esta bandera. Puede valer cualquier cosa.
     [lenguaje] Lo que dice C: Definida: vale 32 y es un int. `(signed char)-16 * (signed char)-2`. Antes de operar, C convierte los dos operandos en `int`. La cuenta da 32, que cabe en `int`.
@@ -958,7 +952,7 @@ Mover los bits una posición a la derecha es dividir entre dos, o eso se dice. P
   ( ) −3 las dos
   ( ) −4 las dos
   (sí) −3 la división y −4 el desplazamiento
-−7 entre 2 es −3,5 y hay que redondear. La división se acerca al cero y da −3, con −1 de resto. El desplazamiento tira el bit que sobra, que siempre vale 1 o nada, y por eso baja: da −4. Con números positivos coinciden, y de ahí viene la costumbre. Un compilador que cambia la división por un desplazamiento tiene que sumar antes 1 a los negativos.
+−7 entre 2 es −3,5 y hay que redondear. La división se acerca al cero y da −3, con −1 de resto. Al desplazar se pierde el bit de las unidades. Ese bit suma 1 o no suma nada, así que quitarlo nunca hace subir el número: da −4. Con números positivos coinciden, y de ahí viene la costumbre. Un compilador que cambia la división por un desplazamiento tiene que sumar antes 1 a los negativos.
 
 Historia: -7 / 2
   Fotograma 0
@@ -989,14 +983,12 @@ Historia: -7 / 2
     [otra-mitad] Resto: sin calcular. Lo que sobra de la división. El procesador lo calcula a la vez que el cociente y lo deja en otro registro.
       [otra-mitad/bit-0] Bit 0 del resto: sin calcular. Pesa 1, con signo o sin él. La cuenta no ha llegado todavía hasta aquí.
       [otra-mitad/bit-7] Bit 7 del resto: sin calcular. Es el más alto. Sin signo pesa 128; con signo, −128. La cuenta no ha llegado todavía hasta aquí.
-    [rueda] La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado y restar, girar hacia el otro. Cada marca tiene dos números, uno sin signo y otro con signo.
+    [rueda] La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
       [rueda/aguja] Aguja: 0x00. Señala la marca 0, con signo o sin él.
           Sin signo: 0
           En complemento a dos: 0
       [rueda/costura-sin-signo] Costura sin signo: no cuenta aquí. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo.
-          controla → banderas/cf. Lo que pasa en esta costura decide la bandera de acarreo.
       [rueda/costura-con-signo] Costura con signo: no cuenta aquí. En complemento a dos, después de 127 viene −128. Está en el lado contrario de la rueda que la otra.
-          controla → banderas/of. Si la cuenta acaba al otro lado, se enciende la de desbordamiento.
     [banderas] Banderas: CF = 0, OF = 0, SF = 0, ZF = 0. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
       [banderas/cf] Acarreo (CF): 0. Sigue como estaba antes de empezar. Se decide al terminar la cuenta.
       [banderas/of] Desbordamiento (OF): 0. Sigue como estaba antes de empezar. Se decide al terminar la cuenta.
@@ -1080,14 +1072,12 @@ Al lado: -7 >> 1
         apunta → rueda/aguja. Estos bits dicen en qué marca de la rueda está la aguja.
       [resultado/bit-0] Bit 0 del resultado: sin calcular. Pesa 1, con signo o sin él. La cuenta no ha llegado todavía hasta aquí.
       [resultado/bit-7] Bit 7 del resultado: sin calcular. Es el más alto. Sin signo pesa 128; con signo, −128. La cuenta no ha llegado todavía hasta aquí.
-    [rueda] La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado y restar, girar hacia el otro. Cada marca tiene dos números, uno sin signo y otro con signo.
+    [rueda] La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
       [rueda/aguja] Aguja: 0xF9. Señala la marca 249 sin signo y −7 con signo.
           Sin signo: 249
           En complemento a dos: −7
       [rueda/costura-sin-signo] Costura sin signo: no cuenta aquí. Sin signo, después de 255 viene 0. Aquí se rompe el orden de los números sin signo.
-          controla → banderas/cf. Lo que pasa en esta costura decide la bandera de acarreo.
       [rueda/costura-con-signo] Costura con signo: no cuenta aquí. En complemento a dos, después de 127 viene −128. Está en el lado contrario de la rueda que la otra.
-          controla → banderas/of. Si la cuenta acaba al otro lado, se enciende la de desbordamiento.
     [banderas] Banderas: CF = 0, OF = 0, SF = 0, ZF = 0. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
       [banderas/cf] Acarreo (CF): 0. Sigue como estaba antes de empezar. Se decide al terminar la cuenta.
       [banderas/of] Desbordamiento (OF): 0. Sigue como estaba antes de empezar. Se decide al terminar la cuenta.
@@ -1114,7 +1104,7 @@ Al lado: -7 >> 1
           En complemento a dos: −4
     [banderas] Banderas: CF = 1, OF = 0, SF = 1, ZF = 0. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
       [banderas/cf] Acarreo (CF): 1. Guarda el último bit que ha salido por el extremo.
-      [banderas/of] Desbordamiento (OF): 0. Leído con signo, el resultado cabe.
+      [banderas/of] Desbordamiento (OF): 0. El bit más alto sigue siendo el mismo después de mover los bits una posición.
       [banderas/sf] Signo (SF): 1. El bit más alto del resultado es 1. Leído con signo, es negativo.
       [banderas/zf] Cero (ZF): 0. Algún bit del resultado es 1.
     [lenguaje] Lo que dice C: La decide el compilador: vale −4 en GCC y es un int. `(signed char)-7 >> (signed char)1`. Antes de operar, C convierte `signed char` en `int`. Qué bits entran al desplazar a la derecha un número negativo lo decide cada compilador (§6.5.8 ¶5). GCC copia el bit de signo y da −4.
@@ -1148,7 +1138,7 @@ Historia: El menor int
         apunta → rueda/aguja. Estos bits dicen en qué marca de la rueda está la aguja.
       [resultado/bit-0] Bit 0 del resultado: sin calcular. Pesa 1, con signo o sin él. La cuenta no ha llegado todavía hasta aquí.
       [resultado/bit-7] Bit 7 del resultado: sin calcular. Pesa 128, con signo o sin él. La cuenta no ha llegado todavía hasta aquí.
-    [rueda] La rueda de los números: 2³² marcas. Con 32 bits hay 2³² patrones. Puestos en círculo, sumar es girar hacia un lado y restar, girar hacia el otro. Cada marca tiene dos números, uno sin signo y otro con signo.
+    [rueda] La rueda de los números: 2³² marcas. Con 32 bits hay 2³² patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
       [rueda/aguja] Aguja: 0x0000 0000. Señala la marca 0, con signo o sin él. Cada bit encendido del segundo sumando la mueve una potencia de dos.
           Sin signo: 0
           En complemento a dos: 0
@@ -1284,7 +1274,7 @@ Al lado: El menor signed char
         apunta → rueda/aguja. Estos bits dicen en qué marca de la rueda está la aguja.
       [resultado/bit-0] Bit 0 del resultado: sin calcular. Pesa 1, con signo o sin él. La cuenta no ha llegado todavía hasta aquí.
       [resultado/bit-7] Bit 7 del resultado: sin calcular. Es el más alto. Sin signo pesa 128; con signo, −128. La cuenta no ha llegado todavía hasta aquí.
-    [rueda] La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado y restar, girar hacia el otro. Cada marca tiene dos números, uno sin signo y otro con signo.
+    [rueda] La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
       [rueda/aguja] Aguja: 0x00. Señala la marca 0, con signo o sin él. Cada bit encendido del segundo sumando la mueve una potencia de dos.
           Sin signo: 0
           En complemento a dos: 0
@@ -1358,7 +1348,7 @@ Historia
         apunta → rueda/aguja. Estos bits dicen en qué marca de la rueda está la aguja.
       [resultado/bit-0] Bit 0 del resultado: sin calcular. Pesa 1, con signo o sin él. La cuenta no ha llegado todavía hasta aquí.
       [resultado/bit-7] Bit 7 del resultado: sin calcular. Es el más alto. Sin signo pesa 128; con signo, −128. La cuenta no ha llegado todavía hasta aquí.
-    [rueda] La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado y restar, girar hacia el otro. Cada marca tiene dos números, uno sin signo y otro con signo.
+    [rueda] La rueda de los números: 2⁸ marcas. Con 8 bits hay 2⁸ patrones. Puestos en círculo, sumar es girar hacia un lado. Restar es girar hacia el otro, o seguir hacia el mismo hasta dar casi la vuelta. Cada marca tiene dos números, uno sin signo y otro con signo.
       [rueda/aguja] Aguja: 0x05. Señala la marca 5, con signo o sin él. Cada bit encendido del segundo sumando la mueve una potencia de dos.
           Sin signo: 5
           En complemento a dos: 5

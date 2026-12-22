@@ -37,8 +37,8 @@ Historia: Little-endian
           alimenta → memoria. Escribe 4 bytes en la tira.
     [var-x] Variable x: sin valor todavía. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-x/byte-3] Byte 3 de x: sin llegar. Es el más importante: se multiplica por 2²⁴.
-      [var-x/byte-2] Byte 2 de x: sin llegar. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
-      [var-x/byte-1] Byte 1 de x: sin llegar. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-x/byte-2] Byte 2 de x: sin llegar. Está en medio: se multiplica por 2¹⁶.
+      [var-x/byte-1] Byte 1 de x: sin llegar. Está en medio: se multiplica por 2⁸.
       [var-x/byte-0] Byte 0 de x: sin llegar. Es el menos importante: se multiplica por 2⁰.
     [memoria] Tira de memoria: 16 bytes desde `0x1000`. Cada byte tiene su dirección, y la siguiente es una más. La memoria no sabe qué bytes van juntos ni de qué tipo son.
       [memoria/byte-0] Byte 0: `0x00` en `0x1000`. Está a cero desde que se pidió la memoria.
@@ -159,8 +159,8 @@ Historia: Little-endian
           alimenta → memoria. Escribe 4 bytes en la tira.
     [var-x] Variable x: `0x0123 4567`, que como `uint32_t` vale 19 088 743. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-x/byte-3] Byte 3 de x: `0x01`. Es el más importante: se multiplica por 2²⁴.
-      [var-x/byte-2] Byte 2 de x: `0x23`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
-      [var-x/byte-1] Byte 1 de x: `0x45`. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-x/byte-2] Byte 2 de x: `0x23`. Está en medio: se multiplica por 2¹⁶.
+      [var-x/byte-1] Byte 1 de x: `0x45`. Está en medio: se multiplica por 2⁸.
       [var-x/byte-0] Byte 0 de x: `0x67`. Es el menos importante: se multiplica por 2⁰.
   2. Guardar el byte 1 de 4 de `x`
      En `0x1000` se escribe `0x67`, el menos importante de `x`.
@@ -227,9 +227,9 @@ Historia: Little-endian
           alimenta → memoria. Escribe 4 bytes en la tira.
       [var-x/byte-3] Byte 3 de x: `0x01`. Es el más importante: se multiplica por 2²⁴.
           equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
-      [var-x/byte-2] Byte 2 de x: `0x23`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+      [var-x/byte-2] Byte 2 de x: `0x23`. Está en medio: se multiplica por 2¹⁶.
           equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
-      [var-x/byte-1] Byte 1 de x: `0x45`. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-x/byte-1] Byte 1 de x: `0x45`. Está en medio: se multiplica por 2⁸.
           equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
       [memoria/byte-1] Byte 1: `0x45` en `0x1001`. Es parte de un `uint32_t` que empieza en `0x1000`.
           En decimal: 69
@@ -290,8 +290,8 @@ Al lado: Big-endian
           alimenta → memoria. Escribe 4 bytes en la tira.
     [var-x] Variable x: sin valor todavía. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-x/byte-3] Byte 3 de x: sin llegar. Es el más importante: se multiplica por 2²⁴.
-      [var-x/byte-2] Byte 2 de x: sin llegar. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
-      [var-x/byte-1] Byte 1 de x: sin llegar. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-x/byte-2] Byte 2 de x: sin llegar. Está en medio: se multiplica por 2¹⁶.
+      [var-x/byte-1] Byte 1 de x: sin llegar. Está en medio: se multiplica por 2⁸.
       [var-x/byte-0] Byte 0 de x: sin llegar. Es el menos importante: se multiplica por 2⁰.
     [memoria] Tira de memoria: 16 bytes desde `0x1000`. Cada byte tiene su dirección, y la siguiente es una más. La memoria no sabe qué bytes van juntos ni de qué tipo son.
       [memoria/byte-0] Byte 0: `0x00` en `0x1000`. Está a cero desde que se pidió la memoria.
@@ -412,8 +412,8 @@ Al lado: Big-endian
           alimenta → memoria. Escribe 4 bytes en la tira.
     [var-x] Variable x: `0x0123 4567`, que como `uint32_t` vale 19 088 743. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-x/byte-3] Byte 3 de x: `0x01`. Es el más importante: se multiplica por 2²⁴.
-      [var-x/byte-2] Byte 2 de x: `0x23`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
-      [var-x/byte-1] Byte 1 de x: `0x45`. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-x/byte-2] Byte 2 de x: `0x23`. Está en medio: se multiplica por 2¹⁶.
+      [var-x/byte-1] Byte 1 de x: `0x45`. Está en medio: se multiplica por 2⁸.
       [var-x/byte-0] Byte 0 de x: `0x67`. Es el menos importante: se multiplica por 2⁰.
   2. Guardar el byte 1 de 4 de `x`
      En `0x1000` se escribe `0x01`, el más importante de `x`.
@@ -476,9 +476,9 @@ Al lado: Big-endian
       [programa/linea-2] Línea 2: `memcpy(p, &x, sizeof x);`: hecha. Copia en la tira los bytes de una variable, en el orden de la máquina.
           describe → var-x. Lee los bytes de `x`.
           alimenta → memoria. Escribe 4 bytes en la tira.
-      [var-x/byte-2] Byte 2 de x: `0x23`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+      [var-x/byte-2] Byte 2 de x: `0x23`. Está en medio: se multiplica por 2¹⁶.
           equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
-      [var-x/byte-1] Byte 1 de x: `0x45`. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-x/byte-1] Byte 1 de x: `0x45`. Está en medio: se multiplica por 2⁸.
           equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
       [var-x/byte-0] Byte 0 de x: `0x67`. Es el menos importante: se multiplica por 2⁰.
           equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
@@ -736,6 +736,18 @@ Historia: Sin htons
      En `0x1003` hay `0x00`. En esta cuenta es el menos importante de `recibido`.
      `recibido` es `0x5000`, y como `uint16_t` vale 20 480.
      C lo define siempre, porque los bytes se leen de uno en uno, y cualquier objeto se puede leer así.
+  Fotograma 5
+    [programa] Programa: terminado. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-3] Línea 3: `uint16_t recibido = p[2] << 8 | p[3];`: hecha. Forma un número con unos bytes de la tira.
+          alimenta → var-recibido. Da valor a `recibido`.
+          describe → memoria. Lee 2 bytes de la tira.
+    [var-recibido] Variable recibido: `0x5000`, que como `uint16_t` vale 20 480. Un `uint16_t`, de 2 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-recibido/byte-1] Byte 1 de recibido: `0x50`. Es el más importante: se multiplica por 2⁸.
+          equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
+      [var-recibido/byte-0] Byte 0 de recibido: `0x00`. Es el menos importante: se multiplica por 2⁰.
+          equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
+    [norma] Lo que dice C: línea 3: definido. Cualquier objeto se puede leer byte a byte, con `unsigned char`.
+        describe → programa/linea-3. Se refiere a esta línea.
 
 Al lado: Con htons
   Fotograma 0
@@ -899,25 +911,19 @@ Al lado: Con htons
      C lo define siempre. `memcpy` copia los bytes de uno en uno, y no le importa ni de qué tipo son ni si la dirección es múltiplo de algo.
   5. Leer el byte 1 de 2 de `recibido`
      En `0x1002` hay `0x00`. En esta cuenta es el más importante de `recibido`.
-  6. Leer el byte 2 de 2 de `recibido`
-     En `0x1003` hay `0x50`. En esta cuenta es el menos importante de `recibido`.
-     `recibido` es `0x0050`, y como `uint16_t` vale 80.
-     C lo define siempre, porque los bytes se leen de uno en uno, y cualquier objeto se puede leer así.
-  Fotograma 6
-    [programa] Programa: terminado. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+  Fotograma 5
+    [programa] Programa: en la línea 4. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
       [programa/linea-3] Línea 3: `memcpy(p + 2, &puerto, sizeof puerto);`: hecha. Copia en la tira los bytes de una variable, en el orden de la máquina.
           describe → var-puerto. Lee los bytes de `puerto`.
           alimenta → memoria. Escribe 2 bytes en la tira.
-      [programa/linea-4] Línea 4: `uint16_t recibido = p[2] << 8 | p[3];`: hecha. Forma un número con unos bytes de la tira.
+      [programa/linea-4] Línea 4: `uint16_t recibido = p[2] << 8 | p[3];`: 1 de 2 bytes. Forma un número con unos bytes de la tira.
           alimenta → var-recibido. Da valor a `recibido`.
           describe → memoria. Lee 2 bytes de la tira.
       [var-puerto/byte-1] Byte 1 de puerto: `0x50`. Es el más importante: se multiplica por 2⁸.
           equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
-    [var-recibido] Variable recibido: `0x0050`, que como `uint16_t` vale 80. Un `uint16_t`, de 2 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+    [var-recibido] Variable recibido: han llegado 1 de sus 2 bytes. Un `uint16_t`, de 2 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-recibido/byte-1] Byte 1 de recibido: `0x00`. Es el más importante: se multiplica por 2⁸.
           equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
-      [var-recibido/byte-0] Byte 0 de recibido: `0x50`. Es el menos importante: se multiplica por 2⁰.
-          equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
       [memoria/byte-3] Byte 3: `0x50` en `0x1003`. Es parte de un `uint16_t` que empieza en `0x1002`.
           En decimal: 80
           En binario: 0101 0000
@@ -938,8 +944,8 @@ Al lado: Con htons
           En little-endian: 1 342 177 280
           En big-endian: 343 597 383 680
           describe → memoria/byte-0. Empieza en este byte.
-      [lecturas/float] Como float: 8 589 935 000. Junta 4 bytes, con el primero como el menos importante.
-          En little-endian: 8 589 935 000
+      [lecturas/float] Como float: 8 589 934 592. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 8 589 934 592
           En big-endian: 1,12 × 10⁻⁴³
           describe → memoria/byte-0. Empieza en este byte.
       [lecturas/double] Como double: 6,631236847 × 10⁻³¹⁵. Junta 8 bytes, con el primero como el menos importante.
@@ -948,8 +954,12 @@ Al lado: Con htons
           describe → memoria/byte-0. Empieza en este byte.
       [lecturas/texto] Como texto: `...P....`. Cada byte es un carácter ASCII. Los que no se pueden imprimir se ven como un punto. En un texto no hay orden que elegir, porque cada letra es un byte.
           describe → memoria/byte-0. Empieza en este byte.
-    [norma] Lo que dice C: línea 4: definido. Cualquier objeto se puede leer byte a byte, con `unsigned char`.
-        describe → programa/linea-4. Se refiere a esta línea.
+    [norma] Lo que dice C: línea 3: definido. `memcpy` copia los bytes sin mirar de qué tipo son ni dónde empiezan.
+        describe → programa/linea-3. Se refiere a esta línea.
+  6. Leer el byte 2 de 2 de `recibido`
+     En `0x1003` hay `0x50`. En esta cuenta es el menos importante de `recibido`.
+     `recibido` es `0x0050`, y como `uint16_t` vale 80.
+     C lo define siempre, porque los bytes se leen de uno en uno, y cualquier objeto se puede leer así.
 
 # Leer sin mirar qué máquina es (sin-mirar-la-maquina)
 Ha llegado un número de cuatro bytes en el orden de la red: `00 00 01 BB`, que es 443. El programa lo lee de dos maneras, copiando los bytes en `copiado` y sumando cada byte en su sitio en `armado`. Es el mismo programa en las dos máquinas.
@@ -974,13 +984,13 @@ Historia: Little-endian
           describe → memoria. Lee 4 bytes de la tira.
     [var-copiado] Variable copiado: sin valor todavía. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-copiado/byte-3] Byte 3 de copiado: sin llegar. Es el más importante: se multiplica por 2²⁴.
-      [var-copiado/byte-2] Byte 2 de copiado: sin llegar. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
-      [var-copiado/byte-1] Byte 1 de copiado: sin llegar. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-copiado/byte-2] Byte 2 de copiado: sin llegar. Está en medio: se multiplica por 2¹⁶.
+      [var-copiado/byte-1] Byte 1 de copiado: sin llegar. Está en medio: se multiplica por 2⁸.
       [var-copiado/byte-0] Byte 0 de copiado: sin llegar. Es el menos importante: se multiplica por 2⁰.
     [var-armado] Variable armado: sin valor todavía. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-armado/byte-3] Byte 3 de armado: sin llegar. Es el más importante: se multiplica por 2²⁴.
-      [var-armado/byte-2] Byte 2 de armado: sin llegar. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
-      [var-armado/byte-1] Byte 1 de armado: sin llegar. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-armado/byte-2] Byte 2 de armado: sin llegar. Está en medio: se multiplica por 2¹⁶.
+      [var-armado/byte-1] Byte 1 de armado: sin llegar. Está en medio: se multiplica por 2⁸.
       [var-armado/byte-0] Byte 0 de armado: sin llegar. Es el menos importante: se multiplica por 2⁰.
     [memoria] Tira de memoria: 16 bytes desde `0x1000`. Cada byte tiene su dirección, y la siguiente es una más. La memoria no sabe qué bytes van juntos ni de qué tipo son.
       [memoria/byte-0] Byte 0: `0x00` en `0x1000`. Está a cero desde que se pidió la memoria.
@@ -1168,9 +1178,9 @@ Historia: Little-endian
     [var-copiado] Variable copiado: `0xBB01 0000`, que como `uint32_t` vale 3 137 404 928. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-copiado/byte-3] Byte 3 de copiado: `0xBB`. Es el más importante: se multiplica por 2²⁴.
           equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
-      [var-copiado/byte-2] Byte 2 de copiado: `0x01`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+      [var-copiado/byte-2] Byte 2 de copiado: `0x01`. Está en medio: se multiplica por 2¹⁶.
           equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
-      [var-copiado/byte-1] Byte 1 de copiado: `0x00`. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-copiado/byte-1] Byte 1 de copiado: `0x00`. Está en medio: se multiplica por 2⁸.
           equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
       [var-copiado/byte-0] Byte 0 de copiado: `0x00`. Es el menos importante: se multiplica por 2⁰.
           equivale → memoria/byte-0. En la tira es el de la dirección `0x1000`.
@@ -1194,9 +1204,9 @@ Historia: Little-endian
     [var-armado] Variable armado: `0x0000 01BB`, que como `uint32_t` vale 443. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-armado/byte-3] Byte 3 de armado: `0x00`. Es el más importante: se multiplica por 2²⁴.
           equivale → memoria/byte-0. En la tira es el de la dirección `0x1000`.
-      [var-armado/byte-2] Byte 2 de armado: `0x00`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+      [var-armado/byte-2] Byte 2 de armado: `0x00`. Está en medio: se multiplica por 2¹⁶.
           equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
-      [var-armado/byte-1] Byte 1 de armado: `0x01`. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-armado/byte-1] Byte 1 de armado: `0x01`. Está en medio: se multiplica por 2⁸.
           equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
       [var-armado/byte-0] Byte 0 de armado: `0xBB`. Es el menos importante: se multiplica por 2⁰.
           equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
@@ -1216,13 +1226,13 @@ Al lado: Big-endian
           describe → memoria. Lee 4 bytes de la tira.
     [var-copiado] Variable copiado: sin valor todavía. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-copiado/byte-3] Byte 3 de copiado: sin llegar. Es el más importante: se multiplica por 2²⁴.
-      [var-copiado/byte-2] Byte 2 de copiado: sin llegar. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
-      [var-copiado/byte-1] Byte 1 de copiado: sin llegar. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-copiado/byte-2] Byte 2 de copiado: sin llegar. Está en medio: se multiplica por 2¹⁶.
+      [var-copiado/byte-1] Byte 1 de copiado: sin llegar. Está en medio: se multiplica por 2⁸.
       [var-copiado/byte-0] Byte 0 de copiado: sin llegar. Es el menos importante: se multiplica por 2⁰.
     [var-armado] Variable armado: sin valor todavía. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-armado/byte-3] Byte 3 de armado: sin llegar. Es el más importante: se multiplica por 2²⁴.
-      [var-armado/byte-2] Byte 2 de armado: sin llegar. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
-      [var-armado/byte-1] Byte 1 de armado: sin llegar. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-armado/byte-2] Byte 2 de armado: sin llegar. Está en medio: se multiplica por 2¹⁶.
+      [var-armado/byte-1] Byte 1 de armado: sin llegar. Está en medio: se multiplica por 2⁸.
       [var-armado/byte-0] Byte 0 de armado: sin llegar. Es el menos importante: se multiplica por 2⁰.
     [memoria] Tira de memoria: 16 bytes desde `0x1000`. Cada byte tiene su dirección, y la siguiente es una más. La memoria no sabe qué bytes van juntos ni de qué tipo son.
       [memoria/byte-0] Byte 0: `0x00` en `0x1000`. Está a cero desde que se pidió la memoria.
@@ -1410,9 +1420,9 @@ Al lado: Big-endian
     [var-copiado] Variable copiado: `0x0000 01BB`, que como `uint32_t` vale 443. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-copiado/byte-3] Byte 3 de copiado: `0x00`. Es el más importante: se multiplica por 2²⁴.
           equivale → memoria/byte-0. En la tira es el de la dirección `0x1000`.
-      [var-copiado/byte-2] Byte 2 de copiado: `0x00`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+      [var-copiado/byte-2] Byte 2 de copiado: `0x00`. Está en medio: se multiplica por 2¹⁶.
           equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
-      [var-copiado/byte-1] Byte 1 de copiado: `0x01`. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-copiado/byte-1] Byte 1 de copiado: `0x01`. Está en medio: se multiplica por 2⁸.
           equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
       [var-copiado/byte-0] Byte 0 de copiado: `0xBB`. Es el menos importante: se multiplica por 2⁰.
           equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
@@ -1436,9 +1446,9 @@ Al lado: Big-endian
     [var-armado] Variable armado: `0x0000 01BB`, que como `uint32_t` vale 443. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-armado/byte-3] Byte 3 de armado: `0x00`. Es el más importante: se multiplica por 2²⁴.
           equivale → memoria/byte-0. En la tira es el de la dirección `0x1000`.
-      [var-armado/byte-2] Byte 2 de armado: `0x00`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+      [var-armado/byte-2] Byte 2 de armado: `0x00`. Está en medio: se multiplica por 2¹⁶.
           equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
-      [var-armado/byte-1] Byte 1 de armado: `0x01`. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-armado/byte-1] Byte 1 de armado: `0x01`. Está en medio: se multiplica por 2⁸.
           equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
       [var-armado/byte-0] Byte 0 de armado: `0xBB`. Es el menos importante: se multiplica por 2⁰.
           equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
@@ -1467,13 +1477,13 @@ Historia: Con memcpy
           describe → memoria. Lee 4 bytes de la tira.
     [var-n] Variable n: sin valor todavía. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-n/byte-3] Byte 3 de n: sin llegar. Es el más importante: se multiplica por 2²⁴.
-      [var-n/byte-2] Byte 2 de n: sin llegar. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
-      [var-n/byte-1] Byte 1 de n: sin llegar. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-n/byte-2] Byte 2 de n: sin llegar. Está en medio: se multiplica por 2¹⁶.
+      [var-n/byte-1] Byte 1 de n: sin llegar. Está en medio: se multiplica por 2⁸.
       [var-n/byte-0] Byte 0 de n: sin llegar. Es el menos importante: se multiplica por 2⁰.
     [var-f] Variable f: sin valor todavía. Un `float`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-f/byte-3] Byte 3 de f: sin llegar. Es el más importante: se multiplica por 2²⁴.
-      [var-f/byte-2] Byte 2 de f: sin llegar. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
-      [var-f/byte-1] Byte 1 de f: sin llegar. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-f/byte-2] Byte 2 de f: sin llegar. Está en medio: se multiplica por 2¹⁶.
+      [var-f/byte-1] Byte 1 de f: sin llegar. Está en medio: se multiplica por 2⁸.
       [var-f/byte-0] Byte 0 de f: sin llegar. Es el menos importante: se multiplica por 2⁰.
     [memoria] Tira de memoria: 16 bytes desde `0x1000`. Cada byte tiene su dirección, y la siguiente es una más. La memoria no sabe qué bytes van juntos ni de qué tipo son.
       [memoria/byte-0] Byte 0: `0x00` en `0x1000`. Está a cero desde que se pidió la memoria.
@@ -1675,9 +1685,9 @@ Historia: Con memcpy
     [var-n] Variable n: `0x414C 4F48`, que como `uint32_t` vale 1 095 520 072. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-n/byte-3] Byte 3 de n: `0x41`. Es el más importante: se multiplica por 2²⁴.
           equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
-      [var-n/byte-2] Byte 2 de n: `0x4C`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+      [var-n/byte-2] Byte 2 de n: `0x4C`. Está en medio: se multiplica por 2¹⁶.
           equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
-      [var-n/byte-1] Byte 1 de n: `0x4F`. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-n/byte-1] Byte 1 de n: `0x4F`. Está en medio: se multiplica por 2⁸.
           equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
       [var-n/byte-0] Byte 0 de n: `0x48`. Es el menos importante: se multiplica por 2⁰.
           equivale → memoria/byte-0. En la tira es el de la dirección `0x1000`.
@@ -1701,9 +1711,9 @@ Historia: Con memcpy
     [var-f] Variable f: `0x414C 4F48`, que como `float` vale 12,769356. Un `float`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-f/byte-3] Byte 3 de f: `0x41`. Es el más importante: se multiplica por 2²⁴.
           equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
-      [var-f/byte-2] Byte 2 de f: `0x4C`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+      [var-f/byte-2] Byte 2 de f: `0x4C`. Está en medio: se multiplica por 2¹⁶.
           equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
-      [var-f/byte-1] Byte 1 de f: `0x4F`. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-f/byte-1] Byte 1 de f: `0x4F`. Está en medio: se multiplica por 2⁸.
           equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
       [var-f/byte-0] Byte 0 de f: `0x48`. Es el menos importante: se multiplica por 2⁰.
           equivale → memoria/byte-0. En la tira es el de la dirección `0x1000`.
@@ -1723,13 +1733,13 @@ Al lado: Con punteros
           describe → memoria. Lee 4 bytes de la tira.
     [var-n] Variable n: sin valor todavía. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-n/byte-3] Byte 3 de n: sin llegar. Es el más importante: se multiplica por 2²⁴.
-      [var-n/byte-2] Byte 2 de n: sin llegar. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
-      [var-n/byte-1] Byte 1 de n: sin llegar. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-n/byte-2] Byte 2 de n: sin llegar. Está en medio: se multiplica por 2¹⁶.
+      [var-n/byte-1] Byte 1 de n: sin llegar. Está en medio: se multiplica por 2⁸.
       [var-n/byte-0] Byte 0 de n: sin llegar. Es el menos importante: se multiplica por 2⁰.
     [var-f] Variable f: sin valor todavía. Un `float`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-f/byte-3] Byte 3 de f: sin llegar. Es el más importante: se multiplica por 2²⁴.
-      [var-f/byte-2] Byte 2 de f: sin llegar. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
-      [var-f/byte-1] Byte 1 de f: sin llegar. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-f/byte-2] Byte 2 de f: sin llegar. Está en medio: se multiplica por 2¹⁶.
+      [var-f/byte-1] Byte 1 de f: sin llegar. Está en medio: se multiplica por 2⁸.
       [var-f/byte-0] Byte 0 de f: sin llegar. Es el menos importante: se multiplica por 2⁰.
     [memoria] Tira de memoria: 16 bytes desde `0x1000`. Cada byte tiene su dirección, y la siguiente es una más. La memoria no sabe qué bytes van juntos ni de qué tipo son.
       [memoria/byte-0] Byte 0: `0x00` en `0x1000`. Está a cero desde que se pidió la memoria.
@@ -1931,9 +1941,9 @@ Al lado: Con punteros
     [var-n] Variable n: `0x414C 4F48`, que como `uint32_t` vale 1 095 520 072. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-n/byte-3] Byte 3 de n: `0x41`. Es el más importante: se multiplica por 2²⁴.
           equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
-      [var-n/byte-2] Byte 2 de n: `0x4C`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+      [var-n/byte-2] Byte 2 de n: `0x4C`. Está en medio: se multiplica por 2¹⁶.
           equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
-      [var-n/byte-1] Byte 1 de n: `0x4F`. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-n/byte-1] Byte 1 de n: `0x4F`. Está en medio: se multiplica por 2⁸.
           equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
       [var-n/byte-0] Byte 0 de n: `0x48`. Es el menos importante: se multiplica por 2⁰.
           equivale → memoria/byte-0. En la tira es el de la dirección `0x1000`.
@@ -1957,9 +1967,9 @@ Al lado: Con punteros
     [var-f] Variable f: `0x414C 4F48`, que como `float` vale 12,769356. Un `float`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-f/byte-3] Byte 3 de f: `0x41`. Es el más importante: se multiplica por 2²⁴.
           equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
-      [var-f/byte-2] Byte 2 de f: `0x4C`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+      [var-f/byte-2] Byte 2 de f: `0x4C`. Está en medio: se multiplica por 2¹⁶.
           equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
-      [var-f/byte-1] Byte 1 de f: `0x4F`. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-f/byte-1] Byte 1 de f: `0x4F`. Está en medio: se multiplica por 2⁸.
           equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
       [var-f/byte-0] Byte 0 de f: `0x48`. Es el menos importante: se multiplica por 2⁰.
           equivale → memoria/byte-0. En la tira es el de la dirección `0x1000`.
@@ -1988,13 +1998,13 @@ Historia: Con un puntero
           describe → memoria. Lee 4 bytes de la tira.
     [var-x] Variable x: sin valor todavía. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-x/byte-3] Byte 3 de x: sin llegar. Es el más importante: se multiplica por 2²⁴.
-      [var-x/byte-2] Byte 2 de x: sin llegar. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
-      [var-x/byte-1] Byte 1 de x: sin llegar. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-x/byte-2] Byte 2 de x: sin llegar. Está en medio: se multiplica por 2¹⁶.
+      [var-x/byte-1] Byte 1 de x: sin llegar. Está en medio: se multiplica por 2⁸.
       [var-x/byte-0] Byte 0 de x: sin llegar. Es el menos importante: se multiplica por 2⁰.
     [var-y] Variable y: sin valor todavía. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-y/byte-3] Byte 3 de y: sin llegar. Es el más importante: se multiplica por 2²⁴.
-      [var-y/byte-2] Byte 2 de y: sin llegar. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
-      [var-y/byte-1] Byte 1 de y: sin llegar. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-y/byte-2] Byte 2 de y: sin llegar. Está en medio: se multiplica por 2¹⁶.
+      [var-y/byte-1] Byte 1 de y: sin llegar. Está en medio: se multiplica por 2⁸.
       [var-y/byte-0] Byte 0 de y: sin llegar. Es el menos importante: se multiplica por 2⁰.
     [memoria] Tira de memoria: 16 bytes desde `0x1000`. Cada byte tiene su dirección, y la siguiente es una más. La memoria no sabe qué bytes van juntos ni de qué tipo son.
       [memoria/byte-0] Byte 0: `0x00` en `0x1000`. Está a cero desde que se pidió la memoria.
@@ -2128,9 +2138,9 @@ Historia: Con un puntero
     [var-x] Variable x: `0x1122 3344`, que como `uint32_t` vale 287 454 020. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-x/byte-3] Byte 3 de x: `0x11`. Es el más importante: se multiplica por 2²⁴.
           equivale → memoria/byte-4. En la tira es el de la dirección `0x1004`.
-      [var-x/byte-2] Byte 2 de x: `0x22`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+      [var-x/byte-2] Byte 2 de x: `0x22`. Está en medio: se multiplica por 2¹⁶.
           equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
-      [var-x/byte-1] Byte 1 de x: `0x33`. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-x/byte-1] Byte 1 de x: `0x33`. Está en medio: se multiplica por 2⁸.
           equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
       [var-x/byte-0] Byte 0 de x: `0x44`. Es el menos importante: se multiplica por 2⁰.
           equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
@@ -2204,9 +2214,9 @@ Historia: Con un puntero
     [var-y] Variable y: `0x1122 3344`, que como `uint32_t` vale 287 454 020. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-y/byte-3] Byte 3 de y: `0x11`. Es el más importante: se multiplica por 2²⁴.
           equivale → memoria/byte-4. En la tira es el de la dirección `0x1004`.
-      [var-y/byte-2] Byte 2 de y: `0x22`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+      [var-y/byte-2] Byte 2 de y: `0x22`. Está en medio: se multiplica por 2¹⁶.
           equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
-      [var-y/byte-1] Byte 1 de y: `0x33`. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-y/byte-1] Byte 1 de y: `0x33`. Está en medio: se multiplica por 2⁸.
           equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
       [var-y/byte-0] Byte 0 de y: `0x44`. Es el menos importante: se multiplica por 2⁰.
           equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
@@ -2226,13 +2236,13 @@ Al lado: Con memcpy
           describe → memoria. Lee 4 bytes de la tira.
     [var-x] Variable x: sin valor todavía. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-x/byte-3] Byte 3 de x: sin llegar. Es el más importante: se multiplica por 2²⁴.
-      [var-x/byte-2] Byte 2 de x: sin llegar. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
-      [var-x/byte-1] Byte 1 de x: sin llegar. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-x/byte-2] Byte 2 de x: sin llegar. Está en medio: se multiplica por 2¹⁶.
+      [var-x/byte-1] Byte 1 de x: sin llegar. Está en medio: se multiplica por 2⁸.
       [var-x/byte-0] Byte 0 de x: sin llegar. Es el menos importante: se multiplica por 2⁰.
     [var-y] Variable y: sin valor todavía. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-y/byte-3] Byte 3 de y: sin llegar. Es el más importante: se multiplica por 2²⁴.
-      [var-y/byte-2] Byte 2 de y: sin llegar. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
-      [var-y/byte-1] Byte 1 de y: sin llegar. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-y/byte-2] Byte 2 de y: sin llegar. Está en medio: se multiplica por 2¹⁶.
+      [var-y/byte-1] Byte 1 de y: sin llegar. Está en medio: se multiplica por 2⁸.
       [var-y/byte-0] Byte 0 de y: sin llegar. Es el menos importante: se multiplica por 2⁰.
     [memoria] Tira de memoria: 16 bytes desde `0x1000`. Cada byte tiene su dirección, y la siguiente es una más. La memoria no sabe qué bytes van juntos ni de qué tipo son.
       [memoria/byte-0] Byte 0: `0x00` en `0x1000`. Está a cero desde que se pidió la memoria.
@@ -2366,9 +2376,9 @@ Al lado: Con memcpy
     [var-x] Variable x: `0x1122 3344`, que como `uint32_t` vale 287 454 020. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-x/byte-3] Byte 3 de x: `0x11`. Es el más importante: se multiplica por 2²⁴.
           equivale → memoria/byte-4. En la tira es el de la dirección `0x1004`.
-      [var-x/byte-2] Byte 2 de x: `0x22`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+      [var-x/byte-2] Byte 2 de x: `0x22`. Está en medio: se multiplica por 2¹⁶.
           equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
-      [var-x/byte-1] Byte 1 de x: `0x33`. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-x/byte-1] Byte 1 de x: `0x33`. Está en medio: se multiplica por 2⁸.
           equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
       [var-x/byte-0] Byte 0 de x: `0x44`. Es el menos importante: se multiplica por 2⁰.
           equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
@@ -2442,9 +2452,9 @@ Al lado: Con memcpy
     [var-y] Variable y: `0x1122 3344`, que como `uint32_t` vale 287 454 020. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-y/byte-3] Byte 3 de y: `0x11`. Es el más importante: se multiplica por 2²⁴.
           equivale → memoria/byte-4. En la tira es el de la dirección `0x1004`.
-      [var-y/byte-2] Byte 2 de y: `0x22`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+      [var-y/byte-2] Byte 2 de y: `0x22`. Está en medio: se multiplica por 2¹⁶.
           equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
-      [var-y/byte-1] Byte 1 de y: `0x33`. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-y/byte-1] Byte 1 de y: `0x33`. Está en medio: se multiplica por 2⁸.
           equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
       [var-y/byte-0] Byte 0 de y: `0x44`. Es el menos importante: se multiplica por 2⁰.
           equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
@@ -2467,13 +2477,13 @@ Historia
           describe → memoria. Lee 4 bytes de la tira.
     [var-x] Variable x: sin valor todavía. Un `float`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-x/byte-3] Byte 3 de x: sin llegar. Es el más importante: se multiplica por 2²⁴.
-      [var-x/byte-2] Byte 2 de x: sin llegar. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
-      [var-x/byte-1] Byte 1 de x: sin llegar. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-x/byte-2] Byte 2 de x: sin llegar. Está en medio: se multiplica por 2¹⁶.
+      [var-x/byte-1] Byte 1 de x: sin llegar. Está en medio: se multiplica por 2⁸.
       [var-x/byte-0] Byte 0 de x: sin llegar. Es el menos importante: se multiplica por 2⁰.
     [var-y] Variable y: sin valor todavía. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-y/byte-3] Byte 3 de y: sin llegar. Es el más importante: se multiplica por 2²⁴.
-      [var-y/byte-2] Byte 2 de y: sin llegar. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
-      [var-y/byte-1] Byte 1 de y: sin llegar. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-y/byte-2] Byte 2 de y: sin llegar. Está en medio: se multiplica por 2¹⁶.
+      [var-y/byte-1] Byte 1 de y: sin llegar. Está en medio: se multiplica por 2⁸.
       [var-y/byte-0] Byte 0 de y: sin llegar. Es el menos importante: se multiplica por 2⁰.
     [memoria] Tira de memoria: 16 bytes desde `0x1000`. Cada byte tiene su dirección, y la siguiente es una más. La memoria no sabe qué bytes van juntos ni de qué tipo son.
       [memoria/byte-0] Byte 0: `0x00` en `0x1000`. Está a cero desde que se pidió la memoria.
@@ -2617,18 +2627,18 @@ Historia
     [var-x] Variable x: `0x3F80 0000`, que como `float` vale 1. Un `float`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-x/byte-3] Byte 3 de x: `0x3F`. Es el más importante: se multiplica por 2²⁴.
           equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
-      [var-x/byte-2] Byte 2 de x: `0x80`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+      [var-x/byte-2] Byte 2 de x: `0x80`. Está en medio: se multiplica por 2¹⁶.
           equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
-      [var-x/byte-1] Byte 1 de x: `0x00`. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-x/byte-1] Byte 1 de x: `0x00`. Está en medio: se multiplica por 2⁸.
           equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
       [var-x/byte-0] Byte 0 de x: `0x00`. Es el menos importante: se multiplica por 2⁰.
           equivale → memoria/byte-0. En la tira es el de la dirección `0x1000`.
     [var-y] Variable y: `0x3F80 0000`, que como `uint32_t` vale 1 065 353 216. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
       [var-y/byte-3] Byte 3 de y: `0x3F`. Es el más importante: se multiplica por 2²⁴.
           equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
-      [var-y/byte-2] Byte 2 de y: `0x80`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+      [var-y/byte-2] Byte 2 de y: `0x80`. Está en medio: se multiplica por 2¹⁶.
           equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
-      [var-y/byte-1] Byte 1 de y: `0x00`. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-y/byte-1] Byte 1 de y: `0x00`. Está en medio: se multiplica por 2⁸.
           equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
       [var-y/byte-0] Byte 0 de y: `0x00`. Es el menos importante: se multiplica por 2⁰.
           equivale → memoria/byte-0. En la tira es el de la dirección `0x1000`.

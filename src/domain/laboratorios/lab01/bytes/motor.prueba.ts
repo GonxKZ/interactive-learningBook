@@ -162,7 +162,7 @@ describe('lo que dice C de leer con un puntero', () => {
   const huellas = (tipo: Tipo | 'texto', desde: number, cuantos: number): readonly Huella[] =>
     Array.from({ length: cuantos }, () => ({ tipo, desde }));
 
-  it('los seis casos', () => {
+  it('cada caso', () => {
     expect(reglaAlLeer('uint32_t', 0x1000, 0, huellas('uint32_t', 0, 4))).toBe('su-tipo');
     expect(reglaAlLeer('int32_t', 0x1000, 0, huellas('uint32_t', 0, 4))).toBe('su-tipo');
     expect(reglaAlLeer('float', 0x1000, 0, huellas('uint32_t', 0, 4))).toBe('otro-tipo');
@@ -177,13 +177,19 @@ describe('lo que dice C de leer con un puntero', () => {
     expect(
       reglaAlLeer('uint32_t', 0x1000, 0, [...huellas('uint16_t', 0, 2), ...huellas('uint16_t', 2, 2)]),
     ).toBe('otro-tipo');
-    expect(reglaAlLeer('uint16_t', 0x1000, 0, [{ tipo: 'uint16_t', desde: 0 }, null])).toBe('otro-tipo');
-    expect(reglaAlLeer('uint32_t', 0x1004, 4, huellas('uint32_t', 0, 4))).toBe('otro-tipo');
+    expect(reglaAlLeer('uint32_t', 0x1000, 0, [null, null, ...huellas('uint16_t', 2, 2)])).toBe('otro-tipo');
   });
 
-  it('las dos últimas son las indefinidas', () => {
-    const todas = ['copia', 'byte-a-byte', 'su-tipo', 'sin-tipo', 'desalineado', 'otro-tipo'] as const;
-    expect(todas.map(estaDefinido)).toEqual([true, true, true, true, false, false]);
+  it('un trozo de un número del mismo tipo que empieza en otro sitio no está claro', () => {
+    expect(reglaAlLeer('uint16_t', 0x1000, 0, [null, { tipo: 'uint16_t', desde: 1 }])).toBe('a-caballo');
+    expect(reglaAlLeer('int16_t', 0x1002, 2, [{ tipo: 'uint16_t', desde: 1 }, null])).toBe('a-caballo');
+    expect(reglaAlLeer('uint32_t', 0x1004, 4, huellas('uint32_t', 2, 4))).toBe('a-caballo');
+  });
+
+  it('las tres últimas no prometen nada', () => {
+    const firmes = ['copia', 'byte-a-byte', 'su-tipo', 'sin-tipo'] as const;
+    const sueltas = ['desalineado', 'otro-tipo', 'a-caballo'] as const;
+    expect([...firmes, ...sueltas].map(estaDefinido)).toEqual([true, true, true, true, false, false, false]);
   });
 
   it('cada regla se cuenta, con lo que había y con la dirección', () => {

@@ -1,0 +1,17 @@
+{
+  "id": "renombrado-de-registros/solo-un-trozo",
+  "titulo": "Escribir ocho bits de un registro obliga a esperar a los otros cincuenta y seis",
+  "archivos": ["trozo.s", "medir.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ensamblar, compilar y medir",
+      "orden": "gcc -std=gnu23 -Wall -O2 medir.c trozo.s -o medir && ./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": { "patron": "^escribe al: +(4\\.9|5\\.\\d) ciclos por multiplicación\\nescribe eax: +1\\.\\d ciclos por multiplicación$" }
+      }
+    }
+  ],
+  "determinista": false
+}

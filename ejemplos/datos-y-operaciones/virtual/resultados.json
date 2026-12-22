@@ -1,0 +1,51 @@
+{
+  "id": "datos-y-operaciones/virtual",
+  "huella": "586ffa400575d047d9adb1d03615d89f3f6796eae4c3f76165a7c003e9af30c6",
+  "huellas": {
+    "manifiesto": "3109b772c5732c710ae1eee81b17a82b65e1da0ea13e2c99658537469677429d",
+    "archivos": [
+      {
+        "nombre": "figuras.cpp",
+        "huella": "a22280525bfab3d1a0c0b1ec94fafd76fc100e129b5e18e2bbb0c549280cffbe"
+      },
+      {
+        "nombre": "informar.cpp",
+        "huella": "aeb7447647cdacf345f87e54a2f1171b2790596751c69ac9bed3bf12cef6d7e1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:03:07.866Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra figuras.cpp -o figuras && ./figuras",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "área 3.14, ocupa 16 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "tablas",
+      "orden": "g++ -std=c++23 figuras.cpp -o figuras && nm -C figuras | grep vtable | grep -v cxxabi | cut -c18-",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "V vtable for Figura\nV vtable for Circulo\n",
+      "errores": ""
+    },
+    {
+      "id": "llamada",
+      "orden": "g++ -std=c++23 -O2 -c informar.cpp && objdump -d -C -M intel --no-show-raw-insn informar.o | grep -B3 'call *QWORD'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   4:\tsub    rsp,0x18\n   8:\tmov    rax,QWORD PTR [rdi]\n   b:\tmov    QWORD PTR [rsp+0x8],rdi\n  10:\tcall   QWORD PTR [rax]\n  12:\tmov    rdi,QWORD PTR [rsp+0x8]\n  17:\tmovsd  QWORD PTR [rsp],xmm0\n  1c:\tmov    rax,QWORD PTR [rdi]\n  1f:\tcall   QWORD PTR [rax+0x8]\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+---
+import PrecargaDeLetra from '#ui/estilo/PrecargaDeLetra.astro';
+import '#ui/estilo/tokens.css';
+import Lamina from '#ui/anatomia/Lamina.astro';
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import { datosDeLamina, idsDeLaminas, laminasQueLlevanA } from '#ui/anatomia/registro.ts';
+
+export function getStaticPaths() {
+  return idsDeLaminas().map((id) => ({ params: { id } }));
+}
+
+const { id = '' } = Astro.params;
+const lamina = datosDeLamina(id);
+const raiz = import.meta.env.BASE_URL;
+const madres = laminasQueLlevanA(id);
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <PrecargaDeLetra />
+    <title>{lamina.titulo} · Láminas de Estratos</title>
+    <meta name="description" content={lamina.pregunta} />
+  </head>
+  <body>
+    <main class="pagina">
+      <nav class="pagina__camino" aria-label="Dónde estás">
+        <a href={`${raiz}laminas/`}>Todas las láminas</a>
+        {madres.map(({ lamina: madre, pieza }) => (
+          <a href={direccionDe(`pieza:${madre.id}#${pieza.id}`, raiz)} data-desde={madre.id}>
+            {madre.titulo}: {pieza.nombre}
+          </a>
+        ))}
+      </nav>
+      <Lamina id={id} modo="pagina" />
+    </main>
+  </body>
+</html>
+
+<script>
+  // Quien llega acercándose a una pieza de otra lámina vuelve a esa pieza, aunque se pueda llegar desde varias.
+  const desde = new URLSearchParams(location.search).get('desde');
+  const vueltas = [...document.querySelectorAll<HTMLElement>('.pagina__camino [data-desde]')];
+  if (vueltas.some((vuelta) => vuelta.dataset['desde'] === desde)) {
+    for (const vuelta of vueltas) vuelta.hidden = vuelta.dataset['desde'] !== desde;
+  }
+</script>
+
+<style>
+  :global(body) {
+    margin: 0;
+    background: var(--papel);
+    color: var(--tinta);
+  }
+
+  .pagina {
+    max-inline-size: 90rem;
+    margin-inline: auto;
+    padding: var(--e4) clamp(var(--e3), 3vw, var(--e6)) var(--e8);
+  }
+
+  .pagina__camino {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e1) var(--e4);
+    font-family: var(--letra-interfaz);
+    font-size: var(--cuerpo-interfaz);
+  }
+
+  .pagina__camino a {
+    color: var(--acento);
+  }
+</style>

@@ -1,0 +1,33 @@
+{
+  "id": "renombrado-de-registros/quien-escribe-el-acarreo",
+  "huella": "ca76ee125eb47d0c8fe61a7cdcdba11fb61dbcf73c0a67b14de777d885b8e1be",
+  "huellas": {
+    "manifiesto": "b3e366070e2866305e3cfb61d415c185c724c04dedefee8a3e55094b488fed61",
+    "archivos": [
+      {
+        "nombre": "acarreo.s",
+        "huella": "d3e1b2df7b92ede4a3425fabe2a02bc651aff9fb8c4a0398152b22b2a17f69e2"
+      },
+      {
+        "nombre": "medir.c",
+        "huella": "0a83fa86cc9b6d459ebcd53c1ab1af00f257b4a87f7b8a50edc38136531a1b42"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:19:23.166Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O2 medir.c acarreo.s -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuenta con sub: 4.0 ciclos por vuelta\ncuenta con dec: 16.0 ciclos por vuelta\n",
+      "errores": ""
+    }
+  ]
+}

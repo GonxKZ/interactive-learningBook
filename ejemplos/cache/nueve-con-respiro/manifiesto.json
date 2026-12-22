@@ -1,0 +1,33 @@
+{
+  "id": "cache/nueve-con-respiro",
+  "titulo": "El recargo de los nueve vecinos desaparece si se les da tiempo",
+  "archivos": [
+    "respiro.c",
+    "resumen.awk"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Medir con cero a seis pasos de respiro entre vecino y vecino",
+      "orden": "gcc -Wall -Wextra -O2 respiro.c -o respiro && ./respiro | tee medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^6 16( \\d+\\.\\d\\d){15}$"
+        }
+      }
+    },
+    {
+      "id": "resumen",
+      "titulo": "Lo que cuesta el vecino, sin contar el respiro",
+      "orden": "awk -f resumen.awk medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +6 "
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -109,7 +109,13 @@ export class DiseccionViva extends HTMLElement {
       trozo.setAttribute('aria-selected', 'false');
       // Su nombre y su código: quien maneja la página por voz dice lo que ve escrito.
       const nombre = nota?.querySelector('[data-nombre]')?.textContent.trim() ?? '';
-      const codigo = trozo.textContent.trim().replace(/\s+/gu, ' ');
+      // La que empieza o acaba a mitad de una línea está escrita en varios trozos.
+      const sigue = this.#marcasDe(trozo.dataset['pieza'] ?? '').filter(({ dataset }) => 'sigue' in dataset);
+      const codigo = [trozo, ...sigue]
+        .map(({ textContent }) => textContent)
+        .join(' ')
+        .trim()
+        .replace(/\s+/gu, ' ');
       trozo.setAttribute('aria-label', nombre.includes(codigo) ? nombre : `${nombre}: ${codigo}`);
       const queEs = nota?.querySelector('[data-que-es]')?.id;
       if (queEs !== undefined && queEs !== '') trozo.setAttribute('aria-describedby', queEs);
@@ -389,7 +395,7 @@ export class DiseccionViva extends HTMLElement {
       ArrowDown: this.#orden[lugar + 1],
       ArrowUp: this.#orden[Math.max(0, lugar - 1)],
       ArrowLeft: this.#trozoDe(alrededor(trozo)?.dataset['pieza'] ?? ''),
-      ArrowRight: trozo.querySelector<HTMLElement>('.trozo:not([data-repetida])'),
+      ArrowRight: this.#orden.find((uno) => alrededor(uno)?.dataset['pieza'] === trozo.dataset['pieza']),
       Home: this.#orden[0],
       End: this.#orden.at(-1),
     };

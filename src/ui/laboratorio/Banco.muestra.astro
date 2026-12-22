@@ -9,3 +9,11 @@ import Mesa from './Mesa.astro';
   <Mesa mesa="ins-muestra" escena="con-y-sin" />
   <Mesa mesa="ins-muestra" escena="elige-el-orden" escenas={['elige-el-orden', 'con-y-sin', 'libre']} />
 </section>
+
+<style>
+  /* Con la letra al doble, «simulaciones» no cabe entera en un teléfono estrecho. */
+  h2 {
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+</style>

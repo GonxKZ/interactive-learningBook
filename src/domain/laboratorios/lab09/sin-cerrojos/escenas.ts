@@ -70,7 +70,7 @@ const uno = ([{ estado }]: readonly [Final<Estado>, ...Final<Estado>[]]): Estado
 export const escenas: readonly [Escena, ...Escena[]] = [
   {
     id: 'el-que-llega-tarde-repite',
-    titulo: 'El que llega tarde repite',
+    titulo: 'Dos hilos meten a la vez',
     invitacion:
       'Dos hilos meten un nodo a la vez, y después el primero saca dos. Mira qué encuentra al cambiar la cabeza.',
     configuracion: dosMeten,
@@ -98,7 +98,7 @@ export const escenas: readonly [Escena, ...Escena[]] = [
   },
   {
     id: 'cola-michael-scott',
-    titulo: 'Quien lo ve, lo arregla',
+    titulo: 'Un nodo y dos cambios',
     invitacion:
       'Meter en la cola son dos cambios: enlazar el nodo y mover el final. Para al hilo 1 entre los dos y sigue con el otro.',
     configuracion: {
@@ -129,9 +129,9 @@ export const escenas: readonly [Escena, ...Escena[]] = [
   },
   {
     id: 'leer-lo-borrado',
-    titulo: 'Leer lo que otro ha borrado',
+    titulo: 'Dos hilos sacan a la vez',
     invitacion:
-      'Los dos hilos sacan, y cada uno libera su nodo en cuanto lo tiene. Busca cómo hacer que uno lea memoria que ya no es suya.',
+      'Los dos hilos sacan, y cada uno libera su nodo en cuanto lo tiene. Para al hilo 1 en cada paso y mira cómo está el nodo que ha apuntado.',
     configuracion: {
       estructura: 'pila',
       recuperacion: 'inmediata',
@@ -155,9 +155,9 @@ export const escenas: readonly [Escena, ...Escena[]] = [
   },
   {
     id: 'todo-parece-igual',
-    titulo: 'Todo parece igual',
+    titulo: 'Parado justo antes del CAS',
     invitacion:
-      'El hilo 1 se para justo antes de su CAS. Deja que los otros saquen dos nodos y metan uno, y fíjate en qué dirección le dan.',
+      'El hilo 1 ya sabe qué quiere poner en la cabeza. Deja que los otros saquen dos nodos y metan uno, y fíjate en qué dirección le dan.',
     configuracion: volverConLaMisma('inmediata'),
     horizonte: 20,
     fotogramas: [0, 2, 10, 12, 13],

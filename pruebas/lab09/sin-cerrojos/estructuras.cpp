@@ -1,7 +1,7 @@
 // Las estructuras de la mesa `lab09/sin-cerrojos` en C++, para comprobarlas con hilos y con `malloc` de verdad.
 //
 //   ./estructuras pila|cola|publicado inmediata|contador|peligro|epocas|rcu HILOS OPERACIONES
-//   ./estructuras historia     la de «Todo parece igual», paso a paso y con la memoria que da `malloc`
+//   ./estructuras historia     la de `todo-parece-igual`, paso a paso y con la memoria que da `malloc`
 //
 // Los pasos son los de la mesa y van en el mismo orden. Los atómicos son todos `seq_cst`, y no hay vallas,
 // porque ThreadSanitizer no las entiende. El valor de un nodo también es atómico: con `contador`, la cola lo
@@ -328,7 +328,7 @@ static int probarPublicado(long operaciones) {
   return 0;
 }
 
-/** La historia de «Todo parece igual», con un hilo de verdad para cada uno y `new` y `delete` de verdad. */
+/** La historia de `todo-parece-igual`, con un hilo de verdad para cada uno y `new` y `delete` de verdad. */
 static int contarHistoria() {
   hilos = 3;
   std::atomic<Puntero> cabeza{0};

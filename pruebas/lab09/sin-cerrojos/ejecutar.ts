@@ -5,7 +5,7 @@
  *   node pruebas/lab09/sin-cerrojos/ejecutar.ts [--operaciones 4000000] [--hilos 4]
  *
  * Con cada manera de esperar no se pierde ni se repite nada, y ni AddressSanitizer ni ThreadSanitizer avisan.
- * Liberando en el acto, AddressSanitizer tiene que avisar. La historia de «Todo parece igual» se repite con la
+ * Liberando en el acto, AddressSanitizer tiene que avisar. La historia de `todo-parece-igual` se repite con la
  * memoria que da `malloc`, sin nada preparado. Y el código que enseña la mesa, línea a línea, se compila y se
  * ejecuta también (`generar.ts`).
  *

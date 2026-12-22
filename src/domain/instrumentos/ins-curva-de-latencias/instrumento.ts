@@ -60,7 +60,7 @@ export const mesaDeLaCurva: Mesa<Configuracion, Estado, Accion, Suceso> = {
       fotogramas: [0, 5, ENTERA],
       prediccion: {
         segun: 'esta-historia',
-        pregunta: 'La mitad de una lista de 64 KiB cabe en la L1. ¿Cuánto costará un salto en ella?',
+        pregunta: '¿Cuánto costará un salto en una lista de 64 KiB, si en la L1 cabe la mitad?',
         opciones: [
           'Unos 9 ciclos, a medio camino entre las dos cachés',
           '4 ciclos, porque la L1 se queda con las líneas más usadas',
@@ -82,7 +82,7 @@ export const mesaDeLaCurva: Mesa<Configuracion, Estado, Accion, Suceso> = {
       fotogramas: [0, 8, ENTERA],
       prediccion: {
         segun: 'las-dos-historias',
-        pregunta: 'En la TLB caben 72 traducciones. ¿Con qué lista empiezan a separarse las dos curvas?',
+        pregunta: '¿Con qué lista empiezan a separarse las dos curvas, si en la TLB caben 72 traducciones?',
         opciones: ['Con la de 64 KiB', 'Con la de 512 KiB', 'Con la de 4 MiB'],
         correcta: ([una, otra]) => [64, 512, 4096].indexOf(seSeparan(una.estado, otra.estado)),
         explicacion: ([una, otra]) =>

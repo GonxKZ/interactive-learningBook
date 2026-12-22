@@ -33,6 +33,6 @@ export function tramosDeTerminos(texto: string, terminos: ReadonlySet<string>): 
   }));
 }
 
-/** Si el tramo cae dentro de alguno de los términos encontrados. */
-export const dentroDeTermino = (tramo: Tramo, terminos: readonly Tramo[]): boolean =>
-  terminos.some((termino) => termino.inicio <= tramo.inicio && tramo.fin <= termino.fin);
+/** Si el tramo cae entero dentro de alguno de los otros. */
+export const dentroDeAlguno = (tramo: Tramo, otros: readonly Tramo[]): boolean =>
+  otros.some((otro) => otro.inicio <= tramo.inicio && tramo.fin <= otro.fin);

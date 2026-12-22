@@ -5,12 +5,13 @@
  */
 import { citar, coincidencias, reglaPorBloque, seLeeDeCorrido } from './buscar.ts';
 import type { ClaseDeBloque } from './documento.ts';
+import { expresion } from './expresiones.ts';
 import type { Tramo } from './lectura.ts';
 import type { BloqueLeido, Marca, Regla } from './regla.ts';
 
 const CON_PROSA: readonly ClaseDeBloque[] = ['parrafo', 'elemento', 'dato', 'celda'];
 
-/** Lo que se encuentra en los bloques con prosa de un texto que se lee de corrido, en su orden. */
+/** Lo que se encuentra en los bloques con prosa de un texto que se lee de corrido. */
 function enElDocumento(
   bloques: readonly BloqueLeido[],
   buscar: (bloque: BloqueLeido) => readonly Tramo[],
@@ -18,9 +19,7 @@ function enElDocumento(
   if (!seLeeDeCorrido(bloques)) return [];
   return bloques
     .filter((bloque) => CON_PROSA.includes(bloque.bloque.clase))
-    .flatMap((bloque) =>
-      [...buscar(bloque)].sort((a, b) => a.inicio - b.inicio).map((tramo) => ({ bloque, tramo })),
-    );
+    .flatMap((bloque) => buscar(bloque).map((tramo) => ({ bloque, tramo })));
 }
 
 const ARTICULO = '(?:(?:un|una|el|la|los|las)\\s+)?';
@@ -75,8 +74,9 @@ const NO_SON_GERUNDIOS: ReadonlySet<string> = new Set([
   'remiendo',
   'sumando',
 ]);
-const GERUNDIO_TRAS_SER =
-  /(?<![\p{L}\p{N}])(?<!(?<!\p{L})qué\s+)(?:es|son|era|eran|fue|fueron|será|serán|sería|serían)\s+(?:(?:el|la|los|las|un|una|unos|unas|su|sus)\s+\p{L}+|nadie|alguien|algo|nada)\s+(\p{L}+(?:ando|iendo|yendo|ándo|iéndo|yéndo)(?:se|lo|la|los|las|le|les|me|te|nos)*)(?![\p{L}\p{N}])/giu;
+const GERUNDIO_TRAS_SER = expresion([
+  '(?<!(?<!\\p{L})qué )(?:es|son|era|eran|fue|fueron|será|serán|sería|serían) (?:(?:el|la|los|las|un|una|unos|unas|su|sus) \\p{L}+|nadie|alguien|algo|nada) (\\p{L}+(?:ando|iendo|yendo|ándo|iéndo|yéndo)(?:se|lo|la|los|las|le|les|me|te|nos)*)',
+]);
 
 export const gerundioComoAdjetivo: Regla = reglaPorBloque(
   {
@@ -103,8 +103,14 @@ export const gerundioComoAdjetivo: Regla = reglaPorBloque(
   CON_PROSA,
 );
 
-const MULETILLAS =
-  /(?<![\p{L}\p{N}])(?:y\s+nada\s+más|y\s+a\s+ning(?:ún|una)\s+otr[oa]s?|y\s+a\s+nadie\s+más|(?:ni|sin)\s+(?:un|una)\s+sol[oa]|cualquier\s+\p{L}+(?:\s+\p{L}+)?\s+de\s+cualquier)(?![\p{L}\p{N}])/giu;
+const MULETILLAS = expresion([
+  'y nada más',
+  'y a ningún otro',
+  'y a ninguna otra',
+  'y a nadie más',
+  '(ni|sin) (un solo|una sola)',
+  'cualquier \\p{L}+( \\p{L}+)? de cualquier',
+]);
 const MINIMO_DE_MULETILLAS = 3;
 
 export const muletillaDeEnfasis: Regla = {

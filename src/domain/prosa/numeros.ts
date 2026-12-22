@@ -120,10 +120,7 @@ export const numeros = reglaPorBloque(
     arreglo:
       'Cuatro cifras van juntas: 1840. Cinco o más, en grupos de tres con el espacio fino irrompible U+202F: 16\u202f384. Los decimales, con coma: 2,5. Lo que imprime un programa va como código y se queda como salió.',
   },
-  (bloque) =>
-    [...conPuntos(bloque), ...conEspacios(bloque), ...seguidas(bloque), ...decimales(bloque)].sort(
-      (a, b) => a.inicio - b.inicio,
-    ),
+  (bloque) => [...conPuntos(bloque), ...conEspacios(bloque), ...seguidas(bloque), ...decimales(bloque)],
 );
 
 export const NUMEROS = [numeros] as const;

@@ -4,10 +4,11 @@
  */
 import { coincidencias } from './buscar.ts';
 import type { ClaseDeBloque } from './documento.ts';
+import { expresion } from './expresiones.ts';
 import { palabras } from './frases.ts';
 import type { Tramo } from './lectura.ts';
 import type { BloqueLeido, Contexto, Marca, Regla } from './regla.ts';
-import { dentroDeTermino, tramosDeTerminos } from './terminos.ts';
+import { dentroDeAlguno, tramosDeTerminos } from './terminos.ts';
 
 const CORTA = 8;
 const LARGA = 20;
@@ -22,7 +23,7 @@ interface FraseMedida {
 /** Las palabras de cada frase de un párrafo, sin el código ni los nombres de la ontología. */
 function medidas(bloque: BloqueLeido, contexto: Contexto): FraseMedida[] {
   const terminos = tramosDeTerminos(bloque.voz, contexto.terminos);
-  const cuentan = palabras(bloque.voz).filter((palabra) => !dentroDeTermino(palabra, terminos));
+  const cuentan = palabras(bloque.voz).filter((palabra) => !dentroDeAlguno(palabra, terminos));
   return bloque.frases.map((frase) => ({
     bloque,
     frase,
@@ -68,7 +69,7 @@ export const ritmoDeMetronomo: Regla = {
   },
 };
 
-const CONECTORES = /(?<![\p{L}\p{N}])(?:porque|así\s+que|por\s+eso)(?![\p{L}\p{N}])/giu;
+const CONECTORES = expresion(['porque', 'así que', 'por eso']);
 const MINIMO_DE_DOS_PUNTOS = 5;
 /**
  * Por cada mil palabras. De veintisiete textos de personas solo uno pasa de nueve (el manual más denso, con

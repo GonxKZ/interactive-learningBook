@@ -8,6 +8,92 @@ const regla = unaPalabraParaDosCosas;
 const fragmentosYMensajes = (...bloques: readonly (string | BloqueDePrueba)[]): string[][] =>
   hallazgosDe(regla, ...bloques).map(({ fragmento, mensaje }) => [fragmento.replace(/\s+/gu, ' '), mensaje]);
 
+/** Cada texto, él solo, hace saltar la regla una vez y en ese fragmento. */
+function detecta(casos: readonly (readonly [texto: string, fragmento: string])[]): void {
+  for (const [texto, fragmento] of casos) expect(fragmentosDe(regla, texto), texto).toEqual([fragmento]);
+}
+function calla(textos: readonly string[]): void {
+  for (const texto of textos) expect(fragmentosDe(regla, texto), texto).toEqual([]);
+}
+
+describe('las palabras que tienen un solo sentido', () => {
+  it('devolver, con cualquiera de sus formas y de los sitios adonde va la memoria', () => {
+    detecta([
+      ['Hay que devolver memoria al sistema.', 'devolver memoria al sistema'],
+      ['Devuelve toda la memoria a la lista.', 'Devuelve toda la memoria a la lista'],
+      ['Devolvió su memoria al núcleo.', 'Devolvió su memoria al núcleo'],
+      ['Queda devuelta la memoria al montón.', 'devuelta la memoria al montón'],
+      ['Está devuelto esa memoria al asignador.', 'devuelto esa memoria al asignador'],
+    ]);
+  });
+
+  it('pedir y devolver solo cuenta si el párrafo habla de memoria', () => {
+    for (const memoria of [
+      'memoria',
+      'malloc',
+      'calloc',
+      'realloc',
+      'free',
+      'montón',
+      'un bloque',
+      'dos trozos',
+    ]) {
+      detecta([[`Pide y devuelve. Es cosa de ${memoria}.`, 'Pide y devuelve']]);
+    }
+    calla(['Pide y devuelve. Es cosa de números.', 'Pide uno, dos, tres, cuatro y devuelve memoria.']);
+  });
+
+  it('montón, si lo que se cuenta no es memoria o si es la estructura de datos', () => {
+    const cosas =
+      'años casos código cosas datos detalles ejemplos errores gente líneas llamadas maneras nombres opciones problemas reglas sitios tiempo trabajo veces';
+    detecta(cosas.split(' ').map((cosa) => [`Hay un montón de ${cosa}.`, `un montón de ${cosa}`]));
+    detecta(
+      ['binario', 'binomial', 'de Fibonacci', 'mínimo', 'de mínimos', 'máximo', 'de máximos'].map((clase) => [
+        `Usa un montón ${clase} aquí.`,
+        `montón ${clase}`,
+      ]),
+    );
+    detecta([
+      ['Los montones binomiales se juntan.', 'montones binomiales'],
+      ['Está en la zona del montículo.', 'zona del montículo'],
+      ['Está en la región del montículo.', 'región del montículo'],
+      ['Es un montículo de memoria.', 'montículo de memoria'],
+    ]);
+  });
+
+  it('reservar memoria, un bloque o un trozo', () => {
+    detecta([
+      ['Reservar más memoria no ayuda.', 'Reservar más memoria'],
+      ['Reservó toda la memoria.', 'Reservó toda la memoria'],
+      ['Reserva dos veces: reserva los bloques dinámicos.', 'reserva los bloques dinámicos'],
+      ['Reservando un trozo de memoria.', 'Reservando un trozo de memoria'],
+    ]);
+    calla(['Reserva un bloque de direcciones.', 'Reserva un trozo.']);
+  });
+
+  it('enlace, cuando es el trabajo del enlazador', () => {
+    detecta([
+      ...['fase', 'etapa', 'paso', 'tiempo', 'momento', 'proceso', 'error', 'errores', 'orden'].map(
+        (nombre): [string, string] => [`Es ${nombre} de enlace.`, `${nombre} de enlace`],
+      ),
+      ...['hasta el', 'durante el', 'tras el', 'antes del', 'después del'].map((cuando): [string, string] => [
+        `Ocurre ${cuando} enlace.`,
+        `${cuando} enlace`,
+      ]),
+      ...['estático', 'dinámico', 'perezoso', 'incremental'].map((clase): [string, string] => [
+        `Hace un enlace ${clase}.`,
+        `enlace ${clase}`,
+      ]),
+    ]);
+    calla([
+      'Va antes del enlace interno.',
+      'Va después del enlace de módulo.',
+      'Una biblioteca de enlace dinámico.',
+      'El enlace de control es el enlace dinámico del marco de llamada.',
+    ]);
+  });
+});
+
 describe('una palabra para dos cosas', () => {
   it('es un aviso', () => {
     expect(hallazgosDe(regla, 'Pide y devuelve memoria.').map(({ gravedad }) => gravedad)).toEqual(['aviso']);
@@ -121,11 +207,50 @@ describe('una palabra para dos cosas', () => {
         'La asignación compuesta no pide memoria.',
       ),
     ).toEqual([]);
+    for (const pista of [
+      'el operador',
+      'los operadores',
+      'una sentencia',
+      'los constructores',
+      'las copias',
+      'el movimiento',
+      'las compuestas',
+      'una expresión',
+      'las expresiones',
+      'la variable',
+      'un lvalue',
+    ]) {
+      calla([`Entre malloc y ${pista}, la asignación gana.`]);
+    }
+    calla(['Con `p = malloc(4)`, la asignación guarda la dirección.']);
+  });
+
+  it('mira cada frase por separado', () => {
+    detecta([
+      ['Otra cosa va delante. Cada asignación recorre la lista del asignador.', 'asignación'],
+      ['Usa el montón. Cada asignación llama a free.', 'asignación'],
+      ['Copia la variable. Cada asignación usa calloc y realloc.', 'asignación'],
+    ]);
+    calla([
+      'Usa malloc y free. La asignación viene luego.',
+      'Llama a mmap. Reserva una mesa.',
+      'La asignación estática y la asignación automática no usan el montón.',
+    ]);
   });
 
   it('con mmap se reservan direcciones, dicho con su complemento', () => {
     expect(fragmentosYMensajes('Con PROT_NONE, mmap reserva un gigabyte.')).toEqual([
       ['reserva', 'Lo que hace mmap sin memoria detrás es reservar direcciones: dilo con su complemento.'],
+    ]);
+    detecta([
+      ['Con mmap reservamos un gigabyte.', 'reservamos'],
+      ['Con MAP_NORESERVE lo reservado no cuenta.', 'reservado'],
+    ]);
+    calla([
+      'mmap reserva un gigabyte de direcciones.',
+      'mmap reserva el espacio de direcciones.',
+      'mmap reserva sitio.',
+      'La función reserva un gigabyte.',
     ]);
   });
 
@@ -142,6 +267,33 @@ describe('una palabra para dos cosas', () => {
       ['bloque de memoria', mensaje],
       ['bloques libres', mensaje],
     ]);
+    for (const llaves of [
+      'un bloque de código',
+      'los bloques interiores',
+      'el bloque exterior',
+      'dos bloques anidados',
+      'un bloque corriente',
+      'el bloque de la función',
+      'el bloque del if',
+      'el bloque del for',
+      'el bloque del while',
+      'el bloque del do',
+      'el bloque del switch',
+      'el bloque del bucle',
+      'el ámbito de bloque',
+      'el bloque que abre `begin`',
+      'cada bloque entre llaves',
+    ]) {
+      expect(fragmentosDe(regla, `Mira ${llaves}.`, 'Queda un bloque dinámico.'), llaves).toEqual([
+        'bloque dinámico',
+      ]);
+    }
+    for (const memoria of ['libre', 'ocupado', 'liberado', 'de memoria']) {
+      expect(fragmentosDe(regla, 'Es un bloque de código.', `Queda un bloque ${memoria}.`)).toEqual([
+        `bloque ${memoria}`,
+      ]);
+    }
+    calla(['Cierra la llave. Luego, el bloque libre se junta.']);
     expect(
       fragmentosDe(
         regla,
@@ -203,6 +355,21 @@ describe('una palabra para dos cosas', () => {
       ),
     ).toEqual([]);
     expect(fragmentosDe(regla, dato('Pasa a modo núcleo.'))).toEqual([]);
+    detecta(
+      [
+        'modo de núcleo',
+        'espacio del núcleo',
+        'memoria del núcleo',
+        'pila del núcleo',
+        'hilos del núcleo',
+        'módulo del núcleo',
+        'llamadas al núcleo',
+        'código de núcleo',
+      ].map((nombre) => [`Mira: ${nombre}.`, nombre]),
+    );
+    for (const entero of ['de un sistema operativo', 'de Linux', 'de Windows', 'de FreeBSD', 'de Unix']) {
+      calla([`El núcleo ${entero} manda. Pasa a modo núcleo.`]);
+    }
     expect(fragmentosDe(regla, 'Pasa a modo núcleo.', 'El núcleo del sistema operativo decide.')).toEqual([
       'modo núcleo',
     ]);
@@ -258,9 +425,24 @@ describe('una palabra para dos cosas', () => {
       'La segmentación divide el cauce en etapas.',
       'La memoria física se divide en trozos iguales, los *marcos*, y cada uno guarda una página.',
       'A eso lo llamamos **segmentación**.',
+      'La paginación reparte cada marco.',
+      'El marco nativo de la máquina virtual.',
+      'La segmentación de un ELF.',
+      'La segmentación de ELF.',
+      'La segmentación del cauce.',
+      'Da errores de segmentación.',
     ]) {
       expect(fragmentosDe(regla, texto), texto).toEqual([]);
     }
+  });
+
+  it('lo que se dice en otra frase o en otra cursiva no presenta la palabra', () => {
+    detecta([
+      ['La paginación es otra cosa. La segmentación reparte.', 'segmentación'],
+      ['La segmentación reparte. La paginación es otra cosa.', 'segmentación'],
+      ['La *pila* crece y el marco se queda.', 'marco'],
+      ['El marco se queda y la *pila* crece.', 'marco'],
+    ]);
   });
 
   it('un marco que no es de memoria no necesita complemento, y no cuenta como el primero', () => {
@@ -268,7 +450,8 @@ describe('una palabra para dos cosas', () => {
       fragmentosDe(
         regla,
         'Dentro del marco del proyecto, es un marco teórico.',
-        'Es un marco de trabajo para pruebas.',
+        'Son marcos conceptuales, un marco ideológico, uno legal y un marco general.',
+        'Es un marco de trabajo para pruebas y un marco de referencia.',
         'Se guarda en el marco.',
         'Y sale del marco.',
       ),
@@ -287,7 +470,15 @@ describe('una palabra para dos cosas', () => {
       ['C', 'Aquí C nombra una opción y también el lenguaje. Ponle otro nombre a la opción.'],
       ['C', 'Aquí C nombra una opción y también el lenguaje. Ponle otro nombre a la opción.'],
     ]);
+    for (const nombre of ['diseño', 'opción', 'caso', 'variante', 'apartado', 'respuesta']) {
+      detecta([[`En lenguaje C, mira ${nombre} C.`, 'C']]);
+    }
+    expect(fragmentosDe(regla, 'Está en C.', 'C) El estado lo crea quien llama.', 'La opción C++.')).toEqual([
+      'C',
+    ]);
+    calla(['Está escrito en C. La C es una letra.', 'La opción C gana.']);
     expect(fragmentosDe(regla, elemento('C. El estado lo crea quien llama.'), 'Usa C++ o C#.')).toEqual([]);
+    expect(fragmentosDe(regla, elemento('C. El estado lo crea quien llama.'), 'Escrito en C++.')).toEqual([]);
     expect(fragmentosDe(regla, 'Está escrito en C.', 'La versión C ocupa más.', 'Es un programa C.')).toEqual(
       [],
     );

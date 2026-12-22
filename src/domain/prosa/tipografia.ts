@@ -7,6 +7,7 @@ import type { ClaseDeBloque } from './documento.ts';
 import { palabras } from './frases.ts';
 import { citas, tapar, type Tramo } from './lectura.ts';
 import type { BloqueLeido, Marca, Regla } from './regla.ts';
+import { dentroDeAlguno } from './terminos.ts';
 
 /** Una raya sola, o un inciso entre dos rayas de la misma frase. */
 const RAYA = /[—―](?:[^—―\n.?!]{0,200}[—―])?/gu;
@@ -380,10 +381,14 @@ function distanciaAlAnterior(palabras: number): string {
 
 /** Los puntos y coma que separan una enumeración cuyos puntos ya llevan comas: «CA, aritmética; CC, control; …». */
 function enumera(bloque: BloqueLeido, posicion: number): boolean {
-  const frase = bloque.frases.find(({ inicio, fin }) => inicio <= posicion && posicion < fin);
-  if (frase === undefined) return false;
-  const texto = bloque.voz.slice(frase.inicio, frase.fin);
-  return texto.split(';').length > 2 && texto.includes(',') && texto.indexOf(';') < posicion - frase.inicio;
+  const signo = { inicio: posicion, fin: posicion + 1 };
+  return bloque.frases
+    .filter((frase) => dentroDeAlguno(signo, [frase]))
+    .some(({ inicio, fin }) => {
+      // El primero de la frase no se calla: se mide desde el de la frase anterior.
+      const hayOtroDelante = bloque.voz.slice(inicio, posicion).includes(';');
+      return hayOtroDelante && bloque.voz.slice(inicio, fin).includes(',');
+    });
 }
 
 export const puntoYComa: Regla = {

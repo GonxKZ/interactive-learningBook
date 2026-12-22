@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dentroDeTermino, tramosDeTerminos } from './terminos.ts';
+import { dentroDeAlguno, tramosDeTerminos } from './terminos.ts';
 
 describe('términos de la ontología', () => {
   it('encuentra los términos enteros, sin distinguir mayúsculas y con cualquier blanco en medio', () => {
@@ -19,9 +19,9 @@ describe('términos de la ontología', () => {
 
   it('dice si un tramo cae dentro de un término', () => {
     const terminos = [{ inicio: 4, fin: 10 }];
-    expect(dentroDeTermino({ inicio: 4, fin: 10 }, terminos)).toBe(true);
-    expect(dentroDeTermino({ inicio: 5, fin: 7 }, terminos)).toBe(true);
-    expect(dentroDeTermino({ inicio: 3, fin: 7 }, terminos)).toBe(false);
-    expect(dentroDeTermino({ inicio: 8, fin: 11 }, terminos)).toBe(false);
+    expect(dentroDeAlguno({ inicio: 4, fin: 10 }, terminos)).toBe(true);
+    expect(dentroDeAlguno({ inicio: 5, fin: 7 }, terminos)).toBe(true);
+    expect(dentroDeAlguno({ inicio: 3, fin: 7 }, terminos)).toBe(false);
+    expect(dentroDeAlguno({ inicio: 8, fin: 11 }, terminos)).toBe(false);
   });
 });

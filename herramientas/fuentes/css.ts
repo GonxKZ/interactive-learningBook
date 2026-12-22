@@ -51,9 +51,9 @@ const metricasCss = ({ ascendente, descendente, separacion }: MetricasVerticales
 ];
 
 /**
- * `font-display: optional`: si la letra no ha llegado en el primer instante, la página se queda con el
- * respaldo hasta la siguiente visita y nada salta al cargar. Las métricas van fijadas para que la línea
- * base caiga igual en todos los sistemas, lean estos la tabla que lean.
+ * `font-display: swap`: si la letra no ha llegado en el primer instante, el texto se lee con el respaldo y
+ * cambia cuando llega. El respaldo ocupa lo mismo, así que al cambiar no se mueve nada. Las métricas van
+ * fijadas para que la línea base caiga igual en todos los sistemas, lean estos la tabla que lean.
  */
 export function reglaDeCara(cara: CaraWeb): string {
   const rasgos =
@@ -66,7 +66,7 @@ export function reglaDeCara(cara: CaraWeb): string {
     `  src: url(${citar(cara.archivo)}) format('woff2');`,
     `  font-weight: ${pesoCss(cara.peso)};`,
     `  font-style: ${cara.estilo};`,
-    '  font-display: optional;',
+    '  font-display: swap;',
     `  unicode-range: ${cara.rango};`,
     ...rasgos,
     ...metricasCss(cara.metricas),

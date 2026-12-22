@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { libroDePrueba } from '../../../pruebas/editorial/libro.ts';
-import { apariciones, posicionDe, responsableDe } from './consultas.ts';
+import { apariciones, nombrador, posicionDe, responsableDe } from './consultas.ts';
 
 const { plan } = libroDePrueba.contenido;
 
@@ -20,6 +20,19 @@ describe('quién se encarga de cada cosa', () => {
   });
 });
 
+describe('cómo se llama un término', () => {
+  const nombrar = nombrador(libroDePrueba);
+
+  it('por su ficha y, si aún no la tiene, por su identificador', () => {
+    expect(nombrar('vida-util')).toBe('vida útil');
+    expect(nombrar('marco-de-llamada')).toBe('marco de llamada');
+  });
+
+  it('uno que ningún capítulo se compromete a construir es un error', () => {
+    expect(() => nombrar('nadie')).toThrow('Los datos enlazan con «nadie», que no es ningún término.');
+  });
+});
+
 describe('dónde aparece algo en el libro', () => {
   it('los apartados que lo enlazan, en orden de lectura', () => {
     expect(apariciones(libroDePrueba, 'termino:objeto')).toEqual([
@@ -29,7 +42,7 @@ describe('dónde aparece algo en el libro', () => {
   });
 
   it('una obra aparece también en los capítulos que la tienen entre sus fuentes, sin repetir capítulo', () => {
-    const lugares = apariciones(libroDePrueba, 'recurso:07-spec-2024-wg14-c23-n3220');
+    const lugares = apariciones(libroDePrueba, 'recurso:04-especificacion-2024-wg14-c23-n3220');
     expect(lugares.slice(0, 4)).toEqual([
       'capitulo:coma-flotante',
       'capitulo:llamadas-y-pila',

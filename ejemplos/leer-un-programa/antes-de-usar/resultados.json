@@ -1,0 +1,50 @@
+{
+  "id": "leer-un-programa/antes-de-usar",
+  "huella": "feb2d9f7d3d9f42877a9ffa2730e59d048a93b4d56490b31ff842c6047b3676e",
+  "huellas": {
+    "manifiesto": "ca177b9b60f08bfc5ef71272e458c299e425f1eca1f1631898eade9b5ac268bb",
+    "archivos": [
+      {
+        "nombre": "sin-declarar.c",
+        "huella": "618e5bf6e0994039eb9fb9cf4149db9f7f3687a280ef0b1224de9dea72f063af"
+      },
+      {
+        "nombre": "declarada.c",
+        "huella": "bd57f67ff29f78083f1395c1287b3e1792aecfe8fa390fff0936d6b8612994ea"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T04:07:37.857Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 sin-declarar.c -o doble",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sin-declarar.c: In function ‘main’:\nsin-declarar.c:5:18: error: implicit declaration of function ‘doble’ [-Wimplicit-function-declaration]\n    5 |   printf(\"%d\\n\", doble(21));\n      |                  ^~~~~\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O0 sin-declarar.c -o doble",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sin-declarar.c:5:18: error: use of undeclared identifier 'doble'\n    5 |   printf(\"%d\\n\", doble(21));\n      |                  ^~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "declarada",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 declarada.c -o doble && ./doble",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "42\n",
+      "errores": ""
+    }
+  ]
+}

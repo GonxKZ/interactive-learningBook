@@ -1,0 +1,20 @@
+{
+  "id": "enteros/tamanos",
+  "titulo": "Cuántos bits tiene cada tipo según la plataforma",
+  "archivos": ["tamanos.sh", "tamanos.c"],
+  "pasos": [
+    {
+      "id": "plataformas",
+      "titulo": "Preguntar a Clang por siete plataformas",
+      "orden": "bash tamanos.sh",
+      "espera": { "clase": "exito", "salida": { "contiene": "x86_64-pc-windows-msvc      16    32    32        64       64" } }
+    },
+    {
+      "id": "aqui",
+      "titulo": "En esta máquina",
+      "orden": "gcc -std=c23 -Wall -Wextra tamanos.c -o tamanos && ./tamanos",
+      "espera": { "clase": "exito", "salida": { "contiene": "un byte tiene 8 bits" } }
+    }
+  ],
+  "determinista": true
+}

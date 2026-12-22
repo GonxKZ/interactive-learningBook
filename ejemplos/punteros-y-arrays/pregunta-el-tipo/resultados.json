@@ -1,0 +1,41 @@
+{
+  "id": "punteros-y-arrays/pregunta-el-tipo",
+  "huella": "be4a65dc004994b6baaa13626198a184b10b1babd95cbc7da7c37b20d4a0feaa",
+  "huellas": {
+    "manifiesto": "4b19446fe540f36f867e2cc14c1e59038b2db70b1f17241116b79e3a78f9423f",
+    "archivos": [
+      {
+        "nombre": "tipos.c",
+        "huella": "9555ffad6d60a8484ea2f03cde43f84959623b0cb566fe7d445eebc859c39f7c"
+      },
+      {
+        "nombre": "suma-cero.c",
+        "huella": "38f0ed460ac931e7a4294cb3bf8f655a7c99ba730301cf00875da5bb1450da1c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:38:50.634Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "suma-cero",
+      "orden": "gcc -std=c23 -Wall -Wextra suma-cero.c -o suma-cero && ./suma-cero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sizeof a:       40\nsizeof (a + 0): 8\nsizeof a[0]:    4\n",
+      "errores": ""
+    },
+    {
+      "id": "compilar",
+      "orden": "gcc -std=c23 -fno-diagnostics-show-caret -c tipos.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "tipos.c: In function ‘main’:\ntipos.c:4:14: error: initialization of ‘char *’ from incompatible pointer type ‘int *’ [-Wincompatible-pointer-types]\ntipos.c:5:14: error: initialization of ‘char *’ from incompatible pointer type ‘int *’ [-Wincompatible-pointer-types]\ntipos.c:6:14: error: initialization of ‘char *’ from incompatible pointer type ‘int *’ [-Wincompatible-pointer-types]\ntipos.c:7:14: error: initialization of ‘char *’ from incompatible pointer type ‘int (*)[10]’ [-Wincompatible-pointer-types]\ntipos.c:8:14: error: initialization of ‘char *’ from incompatible pointer type ‘int (*)[10]’ [-Wincompatible-pointer-types]\n"
+    }
+  ]
+}

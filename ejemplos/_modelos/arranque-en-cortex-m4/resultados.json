@@ -1,0 +1,50 @@
+{
+  "id": "_modelos/arranque-en-cortex-m4",
+  "huella": "90137ca51b75f7fce5df3d5584eb8bdfb78951de2b52de33fb7bedf9efa89f1e",
+  "huellas": {
+    "manifiesto": "7ee178788cf34251c7e0ffe7285b65aa4b4dcd93d02f9505b6717657ca05c39d",
+    "archivos": [
+      {
+        "nombre": "main.c",
+        "huella": "80b6c8bfcff8e9d07d889499c571b15d26c5ff081db7b18752b75a3fe17bc4e6"
+      },
+      {
+        "nombre": "arranque.c",
+        "huella": "4744278484d763efaa8ac5dcc656f4ae8ab7331bdb69525ee9ed154437d4bafe"
+      },
+      {
+        "nombre": "enlazado.ld",
+        "huella": "f3d66d67a18a66ba4597f955b7031c270eb63e760f624c8bfc6f93b549a7dcba"
+      },
+      {
+        "nombre": "seguir.py",
+        "huella": "32b9747209537ee8494dd8834ef737e24a15098356b4b0fc7ac9bdb80999c209"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T08:51:30.695Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "cortexm": "cortexm f712a22ceed9 (unicorn 2.1.4, capstone 5.0.9)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "enlazar",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -O1 -ffreestanding -nostdlib -Wall -Wextra -fuse-ld=lld -Wl,-T,enlazado.ld main.c arranque.c -o programa.elf",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "seguir",
+      "orden": "cortexm seguir.py programa.elf",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al encender: latidos = 0x2265b1f5, encendido = 0x91b7584a\n  1  08000024  movw r0, #4\n  2  08000028  movw r1, #0\n  3  0800002c  movt r0, #0x2000\n  4  08000030  movt r1, #0x2000\n  5  08000034  cmp r1, r0\n  6  08000036  bhs #0x8000052\n  7  08000038  movw r2, #0x90\n  8  0800003c  movt r2, #0x800\n  9  08000040  subs r1, #4\n 10  08000042  subs r2, #4\n 11  08000044  ldr r3, [r2, #4]!\n 12  08000048  str r3, [r1, #4]!\n     [20000000] <- 0x3\n 13  0800004c  adds r3, r1, #4\n 14  0800004e  cmp r3, r0\n 15  08000050  blo #0x8000044\n 16  08000052  movw r0, #8\n 17  08000056  movw r1, #4\n 18  0800005a  movt r0, #0x2000\n 19  0800005e  movt r1, #0x2000\n 20  08000062  cmp r1, r0\n 21  08000064  bhs #0x8000076\n 22  08000066  subs r1, #4\n 23  08000068  movs r2, #0\n 24  0800006a  nop \n 25  0800006c  str r2, [r1, #4]!\n     [20000004] <- 0x0\n 26  08000070  adds r3, r1, #4\n 27  08000072  cmp r3, r0\n 28  08000074  blo #0x800006c\n 29  08000076  bl #0x8000008\nal llegar a main: latidos = 0x3, encendido = 0x0\n 30  08000008  movw r0, #0\n 31  0800000c  movt r0, #0x2000\n 32  08000010  ldr r0, [r0]\n 33  08000012  movw r1, #4\n 34  08000016  adds r0, #1\n 35  08000018  movt r1, #0x2000\n 36  0800001c  str r0, [r1]\n     [20000004] <- 0x4\n 37  0800001e  nop \nocho instrucciones después: latidos = 0x3, encendido = 0x4\n",
+      "errores": ""
+    }
+  ]
+}

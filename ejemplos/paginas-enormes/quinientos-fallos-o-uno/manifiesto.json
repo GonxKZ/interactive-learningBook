@@ -1,0 +1,32 @@
+{
+  "id": "paginas-enormes/quinientos-fallos-o-uno",
+  "titulo": "Escribir 2 MiB con 512 fallos de página o con uno",
+  "archivos": [
+    "fallos.c"
+  ],
+  "pasos": [
+    {
+      "id": "modo",
+      "titulo": "Mirar qué modo tiene esta máquina",
+      "orden": "cat /sys/kernel/mm/transparent_hugepage/enabled",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[madvise]"
+        }
+      }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=gnu23 -O2 -Wall -Wextra fallos.c -o fallos && ./fallos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 fallos, AnonHugePages 2048 kB"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

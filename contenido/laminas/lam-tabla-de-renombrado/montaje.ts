@@ -69,7 +69,7 @@ const LA_TABLA: readonly Solido[] = [
   })),
 ];
 
-const BANCO = { x: 9, z: -9, columnas: 28, filas: 8, paso: 0.95 };
+const BANCO = { x: 10, z: -9, columnas: 28, filas: 8, paso: 0.95 };
 /** Los registros que el recorrido nombra están los primeros del banco. */
 const sitioDelRegistro = (cual: number): readonly [x: number, z: number] => [
   BANCO.x + ((cual % BANCO.columnas) - (BANCO.columnas - 1) / 2) * BANCO.paso,
@@ -106,7 +106,21 @@ const COLA: V3 = [5, 0, 3];
 const RETIRO: V3 = [16, 0, 11.5];
 const LIBRES: V3 = [3, 0, 11.5];
 
+/** Entre la tabla y el banco, el sitio donde espera el registro que `rax` acaba de dejar. */
+const ESPERA: V3 = [xDeLaChapa + 4.2, 0, zDeFila(0)];
+const FONDO_DE_LA_ESPERA = 0.15;
+
 const LO_DEMAS: readonly Solido[] = [
+  {
+    id: 'espera-del-viejo',
+    pieza: 'registro-viejo',
+    forma: 'caja',
+    en: ESPERA,
+    mide: [2.6, FONDO_DE_LA_ESPERA, 2.6],
+    material: 'carton',
+    aparte: [0, 1.6, 0],
+    turno: 0.35,
+  },
   {
     id: 'colas',
     pieza: 'cola',
@@ -185,7 +199,7 @@ function chapas(ahora: number): readonly Solido[] {
       : chapa(
           5,
           apuntado ? 'registro-viejo' : 'fila-rax',
-          apuntado ? [xDeLaChapa + 4.2, 0, zDeFila(0)] : enRax,
+          apuntado ? [ESPERA[0], FONDO_DE_LA_ESPERA, ESPERA[2]] : enRax,
         ),
     apuntado
       ? chapa(6, 'fila-rax', enRax, 0.6)

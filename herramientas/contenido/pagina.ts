@@ -40,6 +40,7 @@ import {
 } from '#ui/editorial/comprobaciones.ts';
 import { nombrador } from '#ui/editorial/consultas.ts';
 import { prepararEcuacion } from '#ui/editorial/ecuacion/preparar.ts';
+import { prepararSecuencia } from '#ui/editorial/secuencia/preparar.ts';
 import { comprobarEjercicio } from '#ui/editorial/ejercicios.ts';
 import { dejarPieza, enBloque, recogerPiezas, separarPiezas } from '#ui/editorial/piezas.ts';
 import { temasFueraDeSitio } from '#ui/editorial/rematar.ts';
@@ -159,6 +160,10 @@ export const DIBUJANTES: Readonly<Record<string, Dibujante>> = {
   },
   Ecuacion: ({ atributos, alcance }) => {
     prepararEcuacion(alcance, texto(atributos, 'id'));
+    return '<figure></figure>';
+  },
+  Secuencia: ({ atributos, alcance }) => {
+    prepararSecuencia(alcance, texto(atributos, 'id'));
     return '<figure></figure>';
   },
   Comparativa: ({ atributos, alcance, dentro }) => {

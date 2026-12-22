@@ -34,7 +34,7 @@ static long tocada(const char *p) {
     return kb;
 }
 
-// #region insistir
+// region: insistir
 static volatile long suma;
 
 static void insistir(const char *p, double segundos) {
@@ -49,7 +49,7 @@ static void insistir(const char *p, double segundos) {
     printf("%6.4f s, %8ld lecturas de cada página: tocada %3ld kB de %d\n", segundos, vueltas,
            tocada(p), PAGINAS * PAGINA / 1024);
 }
-// #endregion insistir
+// endregion: insistir
 
 int main() {
     // Una página de más a cada lado, sin permisos, para que la región no se junte con otra.

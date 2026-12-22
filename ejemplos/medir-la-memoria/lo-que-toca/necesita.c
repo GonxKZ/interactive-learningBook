@@ -5,7 +5,7 @@
 
 enum { MIB = 1024 * 1024, PAGINA = 4096 };
 
-// #region mirar
+// region: mirar
 static void mirar(const char *cuando) {
     long rss = 0, tocada = 0;
     char linea[256];
@@ -18,18 +18,18 @@ static void mirar(const char *cuando) {
     fclose(cuenta);
     printf("%-28s residente %6ld kB   tocada %6ld kB\n", cuando, rss, tocada);
 }
-// #endregion mirar
+// endregion: mirar
 
-// #region olvidar
+// region: olvidar
 static void olvidar() {
     FILE *orden = fopen("/proc/self/clear_refs", "w");
     if (orden == nullptr) return;
     fputs("1", orden);
     fclose(orden);
 }
-// #endregion olvidar
+// endregion: olvidar
 
-// #region usar
+// region: usar
 int main() {
     char *datos = mmap(nullptr, 200 * MIB, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (datos == MAP_FAILED) return 1;
@@ -44,4 +44,4 @@ int main() {
     mirar("tras leer 20 MiB");
     return suma == 20 * MIB / PAGINA ? 0 : 1;
 }
-// #endregion usar
+// endregion: usar

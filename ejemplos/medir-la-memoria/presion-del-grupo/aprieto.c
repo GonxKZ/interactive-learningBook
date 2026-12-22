@@ -13,7 +13,7 @@ static double segundos() {
     return (double)t.tv_sec + (double)t.tv_nsec / 1e9;
 }
 
-// #region esperado
+// region: esperado
 static double esperado() {
     char ruta[512];
     long micros = 0;
@@ -24,9 +24,9 @@ static double esperado() {
     fclose(presion);
     return (double)micros / 1e6;
 }
-// #endregion esperado
+// endregion: esperado
 
-// #region leer
+// region: leer
 static long leer_al_azar(const char *datos, int mib) {
     long suma = 0, paginas = mib * 256L;
     for (long i = 0; i < paginas; i++) suma += datos[i * PAGINA];  // que esté ya en la memoria
@@ -39,7 +39,7 @@ static long leer_al_azar(const char *datos, int mib) {
            100 * espera / dura);
     return suma;
 }
-// #endregion leer
+// endregion: leer
 
 int main() {
     int archivo = open("datos", O_RDONLY);

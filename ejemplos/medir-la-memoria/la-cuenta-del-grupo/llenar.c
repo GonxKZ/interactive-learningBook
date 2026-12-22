@@ -7,7 +7,7 @@
 
 enum { MIB = 1024 * 1024 };
 
-// #region campo
+// region: campo
 static long campo(const char *archivo, const char *formato) {
     char ruta[512], linea[256];
     long valor = 0;
@@ -25,9 +25,9 @@ static void fila(const char *cuando) {
            campo("memory.stat", "anon %ld") / MIB, campo("memory.stat", "file %ld") / MIB,
            campo("memory.events", "max %ld"));
 }
-// #endregion campo
+// endregion: campo
 
-// #region leer
+// region: leer
 static void leer(long mib) {
     static char trozo[MIB];
     int datos = open("datos", O_RDONLY);
@@ -35,9 +35,9 @@ static void leer(long mib) {
         if (read(datos, trozo, MIB) <= 0) break;
     close(datos);
 }
-// #endregion leer
+// endregion: leer
 
-// #region pasos
+// region: pasos
 int main() {
     printf("máximo del grupo: %ld MiB\n\n", campo("memory.max", "%ld") / MIB);
     printf("                          total  programas  archivos  choques con\n");
@@ -58,4 +58,4 @@ int main() {
     munmap(propia, 64 * MIB);
     fila("tras soltar los 64 MiB");
 }
-// #endregion pasos
+// endregion: pasos

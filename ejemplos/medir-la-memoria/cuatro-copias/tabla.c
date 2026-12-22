@@ -5,7 +5,7 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
-// #region gastado
+// region: gastado
 static long gastado() {
     long bytes = 0;
     FILE *cuenta = fopen(getenv("CUENTA"), "r");
@@ -13,9 +13,9 @@ static long gastado() {
     fclose(cuenta);
     return bytes;
 }
-// #endregion gastado
+// endregion: gastado
 
-// #region copias
+// region: copias
 enum { MIB = 1024 * 1024 };
 
 int main() {
@@ -36,4 +36,4 @@ int main() {
     printf("Entre los cuatro gastan %ld MiB más que al empezar\n", entre_todos / MIB);
     while (wait(nullptr) > 0);
 }
-// #endregion copias
+// endregion: copias

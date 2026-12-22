@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <unistd.h>
 
-// #region olvidar
+// region: olvidar
 static bool olvidar(int pid) {
     char ruta[64];
     snprintf(ruta, sizeof ruta, "/proc/%d/clear_refs", pid);
@@ -11,9 +11,9 @@ static bool olvidar(int pid) {
     fputs("1", orden);
     return fclose(orden) == 0;
 }
-// #endregion olvidar
+// endregion: olvidar
 
-// #region tocada
+// region: tocada
 static long tocada(int pid) {
     char ruta[64], linea[256];
     long kb = -1;
@@ -25,9 +25,9 @@ static long tocada(int pid) {
     fclose(cuenta);
     return kb;
 }
-// #endregion tocada
+// endregion: tocada
 
-// #region vigilar
+// region: vigilar
 int main(int argc, char *argv[]) {
     if (argc != 2) return 1;
     int pid = atoi(argv[1]);
@@ -39,4 +39,4 @@ int main(int argc, char *argv[]) {
         printf("segundo %d: %4ld MiB\n", s, kb / 1024);
     }
 }
-// #endregion vigilar
+// endregion: vigilar

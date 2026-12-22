@@ -305,6 +305,7 @@
   }
 
   caja-de-particulas .principio {
+    gap: 0 var(--e1);
     margin-block-start: var(--e2);
     color: var(--tinta-secundaria);
     font-size: var(--cuerpo-nota);

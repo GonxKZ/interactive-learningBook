@@ -86,6 +86,46 @@ describe('la hoja del capítulo', () => {
     expect(seCruzan(cajaDelCapitulo, una)).toEqual([]);
   });
 
+  it('en la hoja hay tres reuniones, y A no está en ninguna', () => {
+    const reuniones = filas(cajaDelCapitulo, 10).flatMap((caja, t) =>
+      juntas(caja).map(({ casilla, nombres }) => [t, casilla, nombres.join('')]),
+    );
+    expect(reuniones).toEqual([
+      [1, 8, 'CD'],
+      [6, 3, 'BD'],
+      [7, 4, 'BC'],
+    ]);
+  });
+
+  it('A se cruza con las otras tres, con cada una en su momento', () => {
+    const hoja = filas(cajaDelCapitulo, 10);
+    const cruces = hoja.slice(1).flatMap((despues, t) =>
+      seCruzan(hoja[t] ?? despues, despues)
+        .filter(([una]) => una === 'A')
+        .map(([, otra]) => [t, t + 1, otra]),
+    );
+    expect(cruces).toEqual([
+      [1, 2, 'B'],
+      [4, 5, 'D'],
+      [5, 6, 'C'],
+    ]);
+  });
+
+  it('en la hoja rebotan C al salir de t = 2 y B al salir de t = 3, y nadie más', () => {
+    const hoja = filas(cajaDelCapitulo, 10);
+    const rebotes = hoja
+      .slice(1)
+      .flatMap((despues, t) =>
+        despues.particulas
+          .filter(({ v }, i) => v !== hoja[t]?.particulas[i]?.v)
+          .map(({ nombre, x }) => [t, nombre, x]),
+      );
+    expect(rebotes).toEqual([
+      [2, 'C', 8],
+      [3, 'B', 1],
+    ]);
+  });
+
   it('ir una detrás de otra no es cruzarse', () => {
     const fila: Caja = { ancho: 10, particulas: [p('A', 1, 1), p('B', 2, 1), p('C', 3, 1)] };
     expect(seCruzan(fila, darPaso(fila, true))).toEqual([]);

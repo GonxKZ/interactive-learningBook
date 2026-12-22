@@ -26,7 +26,7 @@ export type Trozo =
   | { readonly clase: 'cita'; readonly obra: string; readonly lugar: string };
 
 const MARCA =
-  /\[(?<palabras>[^\]]+)\]\((?<caso>caso:)?(?<id>[^)]+)\)|\{(?<obra>\w+) (?<lugar>[^}]+)\}|\*(?<ingles>[^*]+)\*/gu;
+  /\[(?<palabras>[^\]]+)\]\((?<caso>caso:)?(?<id>[^)]+)\)|\{(?<obra>[\w-]+) (?<lugar>[^}]+)\}|\*(?<ingles>[^*]+)\*/gu;
 
 export function partir(parrafo: string): readonly Trozo[] {
   const trozos: Trozo[] = [];

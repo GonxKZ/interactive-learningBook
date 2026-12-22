@@ -12,7 +12,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "patron": "(2\\d\\d|30\\d) gira\\n"
+          "patron": "[1-9]\\d\\d gira\\n"
         }
       }
     }

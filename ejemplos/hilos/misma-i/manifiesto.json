@@ -1,32 +1,19 @@
 {
   "id": "hilos/misma-i",
-  "titulo": "Cuatro hilos y una sola i",
-  "archivos": [
-    "mal.c",
-    "bien.c"
-  ],
+  "titulo": "Cuatro hilos que preguntan qué número tienen",
+  "archivos": ["cuatro.c", "numeros.c"],
   "pasos": [
     {
-      "id": "mal",
-      "titulo": "Pasando la dirección de i",
-      "orden": "gcc -std=gnu23 -Wall -Wextra mal.c -o mal && ./mal",
-      "espera": {
-        "clase": "exito",
-        "salida": {
-          "patron": "soy el hilo \\d"
-        }
-      }
+      "id": "cuatro",
+      "titulo": "Lo que dice ser cada hilo",
+      "orden": "gcc -std=gnu23 -Wall -Wextra cuatro.c -o cuatro && ./cuatro",
+      "espera": { "clase": "exito", "salida": { "patron": "soy el hilo \\d" } }
     },
     {
-      "id": "bien",
+      "id": "numeros",
       "titulo": "Con un número para cada uno",
-      "orden": "gcc -std=gnu23 -Wall -Wextra bien.c -o bien && ./bien",
-      "espera": {
-        "clase": "exito",
-        "salida": {
-          "patron": "hilo 0[\\s\\S]*|hilo 3[\\s\\S]*"
-        }
-      }
+      "orden": "gcc -std=gnu23 -Wall -Wextra numeros.c -o numeros && ./numeros",
+      "espera": { "clase": "exito", "salida": { "patron": "hilo 0[\\s\\S]*|hilo 3[\\s\\S]*" } }
     }
   ],
   "determinista": false

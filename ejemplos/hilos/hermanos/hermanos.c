@@ -27,7 +27,7 @@ static void fija(int procesador) {
 }
 
 // region: trabajos
-/* Cuatro cuentas que no dependen unas de otras. El multiplicador del núcleo no descansa. */
+/* Cuatro cuentas que no dependen unas de otras. */
 static void cuatro_a_la_vez(int vueltas) {
     uint64_t a = 3, b = 5, d = 7, f = 9;
     for (int i = 0; i < vueltas; i++) {
@@ -39,7 +39,7 @@ static void cuatro_a_la_vez(int vueltas) {
     resto = a ^ b ^ d ^ f;
 }
 
-/* Cada multiplicación espera a la anterior. El multiplicador pasa libre dos ciclos de cada tres. */
+/* Cada multiplicación espera a la anterior. */
 static void una_detras_de_otra(int vueltas) {
     uint64_t a = 3;
     for (int i = 0; i < vueltas; i++) a *= 0x9E3779B97F4A7C15u;

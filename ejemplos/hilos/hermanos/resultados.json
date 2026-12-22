@@ -1,16 +1,16 @@
 {
   "id": "hilos/hermanos",
-  "huella": "1895c28f2c83895cbb075d7266a0b81e3bc9913560afa2f8db6cfc759fbe7c3d",
+  "huella": "ab4fe39edeec9718a77e696fe043f089a844e4c983e7573eca4c04eb00355d20",
   "huellas": {
     "manifiesto": "ebc731a728db9bf845f63f6a90018bea2b6ecad05a0a3804ef267c5ea4634937",
     "archivos": [
       {
         "nombre": "hermanos.c",
-        "huella": "b03fc26cda27e05922202e9b16ec944aa2749650a281e696e51cf20800cec032"
+        "huella": "98907794455363a7d33dc88514fdf3b663d42a3578dc6acff7098956ca9ab6b0"
       }
     ]
   },
-  "ejecutado": "2026-12-22T04:11:25.972Z",
+  "ejecutado": "2026-12-22T05:40:47.835Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -22,7 +22,7 @@
       "orden": "gcc -std=gnu23 -Wall -Wextra -O2 hermanos.c -o hermanos && ./hermanos",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "ns por vuelta          él solo   otro núcleo  mismo núcleo\ncuatro a la vez           2.89          2.87          5.29\nuna detrás de otra       2.15          2.15          2.15\n",
+      "salida": "ns por vuelta          él solo   otro núcleo  mismo núcleo\ncuatro a la vez           2.89          2.89          5.56\nuna detrás de otra       2.15          2.15          2.15\n",
       "errores": ""
     }
   ]

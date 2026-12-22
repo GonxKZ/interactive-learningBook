@@ -10,7 +10,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-22T04:07:04.362Z",
+  "ejecutado": "2026-12-22T05:40:29.335Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -22,7 +22,7 @@
       "orden": "gcc -std=gnu23 -Wall -Wextra gira.c -o gira && (./gira & sleep 1.7; ps -o pid,pcpu,comm -C gira; echo; ps -L -o pid,lwp,pcpu,comm -C gira; wait)",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "    PID %CPU COMMAND\n     10  267 gira\n\n    PID     LWP %CPU COMMAND\n     10      10  0.0 gira\n     10      12 78.8 gira\n     10      13 96.5 gira\n     10      14 90.2 gira\n",
+      "salida": "    PID %CPU COMMAND\n     10  224 gira\n\n    PID     LWP %CPU COMMAND\n     10      10  0.0 gira\n     10      12 82.2 gira\n     10      13 76.5 gira\n     10      14 64.5 gira\n",
       "errores": ""
     }
   ]

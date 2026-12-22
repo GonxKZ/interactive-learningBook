@@ -1,13 +1,19 @@
 {
   "id": "hilos/con-fork",
   "titulo": "Llamar a fork y a exec con varios hilos",
-  "archivos": ["tres.c"],
+  "archivos": ["tres.c", "principal.c"],
   "pasos": [
     {
       "id": "ejecutar",
       "titulo": "Cuántos hilos quedan después de cada llamada",
       "orden": "gcc -std=gnu23 -Wall -Wextra tres.c -o tres && ./tres",
       "espera": { "clase": "exito", "salida": { "contiene": "después de exec: 1 hilo" } }
+    },
+    {
+      "id": "principal",
+      "titulo": "El hilo principal se va y queda otro",
+      "orden": "gcc -std=gnu23 -Wall -Wextra principal.c -o principal && ./principal",
+      "espera": { "clase": "exito", "salida": { "contiene": "zombie" } }
     }
   ],
   "determinista": true

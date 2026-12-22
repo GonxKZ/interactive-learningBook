@@ -1,16 +1,16 @@
 {
   "id": "hilos/pilas",
-  "huella": "560d6db3cc0ddc1d9faf7a10845367cc624cebbbc2547fee2707551c9e41c763",
+  "huella": "214abdc8d8089b8cad957b03d9036d84875ec63983b2ec57c26d4104672f6f41",
   "huellas": {
     "manifiesto": "ac28192e82feaf65313f5c69527849116eabba618a900aabc3f6d40a11202864",
     "archivos": [
       {
         "nombre": "pilas.c",
-        "huella": "49145ccec62691fbc874835bfa144aa1116059b9308aa5f96da400baaf7bd787"
+        "huella": "96a568859182341b8e02535a1e89e8068f0c3b72642c61089cbc689d737d2e4e"
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:49:39.118Z",
+  "ejecutado": "2026-12-22T05:40:19.331Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

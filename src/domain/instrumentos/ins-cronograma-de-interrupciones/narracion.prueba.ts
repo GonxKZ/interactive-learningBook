@@ -51,7 +51,7 @@ const CASOS: readonly (readonly [Suceso, string, readonly string[]])[] = [
   ],
   [
     { tipo: 'espera', quien: A, porque: 'otra-antes' },
-    'Han pedido paso a la vez y la otra va delante, así que esta se queda apuntada.',
+    'Hay otra que va delante, así que esta se queda apuntada.',
     ['controlador/fuente-0'],
   ],
   [

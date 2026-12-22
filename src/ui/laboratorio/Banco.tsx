@@ -27,6 +27,7 @@ import { Ajustes } from './Ajustes.tsx';
 import { Apuesta } from './Apuesta.tsx';
 import type { RespuestaDeEscena } from './Apuesta.tsx';
 import { sinMarcas } from './atributos.ts';
+import { seDesliza } from './desliza.ts';
 import { Ficha } from './Ficha.tsx';
 import { Apilado, Invariantes, Recado, Relatos } from './Leyenda.tsx';
 import { Lienzos, useEfectoDeDibujo } from './Lienzos.tsx';
@@ -426,6 +427,13 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
       data-dos={comparada ? '' : undefined}
       ref={lamina}
       onKeyDown={alTeclear}
+      onPointerDown={(evento) => {
+        if (evento.pointerType !== 'mouse' && seDesliza(evento.target, 'ancho')) evento.stopPropagation();
+      }}
+      onWheel={(evento) => {
+        const lado = Math.abs(evento.deltaX) > Math.abs(evento.deltaY) ? 'ancho' : 'alto';
+        if (!evento.ctrlKey && seDesliza(evento.target, lado)) evento.stopPropagation();
+      }}
     >
       <div className="banco__cabeza">
         <p className="banco__titulo" id={titulo}>

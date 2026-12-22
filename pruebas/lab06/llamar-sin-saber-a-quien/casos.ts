@@ -9,6 +9,12 @@ export const SEMILLA = 4427;
 /** Cuántas listas distintas se prueban de cada variante. */
 export const LISTAS = 25;
 
+/**
+ * Con menos de 4 GB de montón, HotSpot guarda las direcciones enteras en cuatro bytes. Con 8 las parte por
+ * ocho, que es lo que hace en casi cualquier máquina de hoy y lo que enseña la mesa.
+ */
+export const MONTON_DE_JAVA = '-Xmx8g';
+
 export const FAMILIAS: readonly Familia[] = ['forma', 'forma-y-nombrado', 'nombrado-y-forma'];
 export const MODOS: readonly Modo[] = [
   { lenguaje: 'c', llamada: 'tabla' },

@@ -10,7 +10,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { casosDe, MODOS, SEMILLA, VARIANTES } from './casos.ts';
+import { casosDe, MODOS, MONTON_DE_JAVA, SEMILLA, VARIANTES } from './casos.ts';
 import type { Variante } from './casos.ts';
 import { distancias, escribirLinea, huellaDe, imagenDe, NUMERO_DE_TIPO, situar } from './imagen.ts';
 import type { Caso, Imagen } from './imagen.ts';
@@ -191,6 +191,7 @@ async function medirJava(
   const salida = await preguntar(
     'java',
     [
+      MONTON_DE_JAVA,
       '-XX:+UnlockExperimentalVMOptions',
       '-XX:+EnableJVMCI',
       ...jvmci,

@@ -1,0 +1,53 @@
+{
+  "id": "rtos-por-dentro/manejador-que-espera",
+  "huella": "b4e2383c4501933056c76c302864c90289b350c56bd6a7b9c1c04bbc4522778d",
+  "huellas": {
+    "manifiesto": "332f52b35111fd3fcc97fc758c0a4b4e2712120b767a5c9086f480aaaac20fd7",
+    "archivos": [
+      {
+        "nombre": "mal.c",
+        "huella": "5362b1afd42e20d761ae8bbd0d991f293451c101f1786cc2c974eb4275f2eb92"
+      },
+      {
+        "nombre": "bien.c",
+        "huella": "2881b40356696fa3ee303ec9b025e93844437e9fc0d6514c00aa1d7cde9ffce4"
+      },
+      {
+        "nombre": "bolsillo.h",
+        "huella": "003b8c4062b0432271ed54da5362537b0ce39475540d03b12a5cfd0aec2addbc"
+      },
+      {
+        "nombre": "bolsillo.c",
+        "huella": "5697a78b10ccd9dbd815a5b573d0d437a3626821f4c7c0fa5b708334f503f478"
+      },
+      {
+        "nombre": "cambiar.s",
+        "huella": "8fdc4a8445242b75b49faa4a92749ec4dbe71aa47e3b4e40e2433e0b6b8f18c5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:02:54.377Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "mal",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 mal.c bolsillo.c cambiar.s -o mal && ./mal",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 0  motor: un paso\n 1  motor: un paso\n 2  motor: un paso\n 2      manejador: empieza la conversión\n 6      manejador: dato listo\n 7  motor: un paso\n 8  motor: un paso\n",
+      "errores": ""
+    },
+    {
+      "id": "bien",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 bien.c bolsillo.c cambiar.s -o bien && ./bien",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 0  motor: un paso\n 1  motor: un paso\n 2  motor: un paso\n 2      manejador: dejo el aviso y me voy\n 2      lectora: aviso 'c', empieza la conversión\n 3  motor: un paso\n 4  motor: un paso\n 5  motor: un paso\n 6  motor: un paso\n 6      lectora: dato listo\n 7  motor: un paso\n 8  motor: un paso\n",
+      "errores": ""
+    }
+  ]
+}

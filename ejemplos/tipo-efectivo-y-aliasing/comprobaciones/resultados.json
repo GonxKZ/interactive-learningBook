@@ -1,0 +1,54 @@
+{
+  "id": "tipo-efectivo-y-aliasing/comprobaciones",
+  "huella": "a232f6870803b7bbebba840da1f38f911cf6c1030b7e3b72a14e53ea290c9de6",
+  "huellas": {
+    "manifiesto": "004795af4fed28fa9a8b757991d07262de813959973dbbce4bfa8bbc7228b28c",
+    "archivos": [
+      {
+        "nombre": "comprobaciones.c",
+        "huella": "1ce065cf8f4191a7d8472a5eec7535f3096d81922bc73db691b9b72168ff8860"
+      },
+      {
+        "nombre": "bien.c",
+        "huella": "d906ccc7f2f7e5d8f592b0291924341a0ff85110c4f7c8b59404553edffcbd83"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "dc964f1e863197f980c29ab3fea1d4cc4f3dab737c261eaf57384864a0113b4d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:59:49.331Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "resultados",
+      "orden": "for c in gcc clang; do for o in -O0 -O2; do $c -std=c23 -Wno-tautological-compare $o comprobaciones.c principal.c -o p && echo \"$c $o\" && ./p; done; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc -O0\n¿hay siguiente a INT_MAX? 1\n¿caben 18446744073709551608 bytes en 16? 0\ngcc -O2\n¿hay siguiente a INT_MAX? 1\n¿caben 18446744073709551608 bytes en 16? 0\nclang -O0\n¿hay siguiente a INT_MAX? 0\n¿caben 18446744073709551608 bytes en 16? 0\nclang -O2\n¿hay siguiente a INT_MAX? 1\n¿caben 18446744073709551608 bytes en 16? 1\n",
+      "errores": ""
+    },
+    {
+      "id": "ensamblador",
+      "orden": "clang -std=c23 -Wno-tautological-compare -O2 -c comprobaciones.c && objdump -d -M intel --no-show-raw-insn comprobaciones.o | tail -n +7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <hay_siguiente>:\n   0:\tmov    eax,0x1\n   5:\tret\n   6:\tcs nop WORD PTR [rax+rax*1+0x0]\n\n0000000000000010 <abrir>:\n  10:\tmov    eax,DWORD PTR [rdi]\n  12:\tret\n  13:\tdata16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]\n\n0000000000000020 <cabe>:\n  20:\tadd    rdi,rdx\n  23:\txor    eax,eax\n  25:\tcmp    rdi,rsi\n  28:\tsetbe  al\n  2b:\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "bien",
+      "orden": "for c in gcc clang; do for o in -O0 -O2; do $c -std=c23 -Wall -Wextra $o bien.c principal.c -o p && echo \"$c $o\" && ./p; done; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc -O0\n¿hay siguiente a INT_MAX? 0\n¿caben 18446744073709551608 bytes en 16? 0\ngcc -O2\n¿hay siguiente a INT_MAX? 0\n¿caben 18446744073709551608 bytes en 16? 0\nclang -O0\n¿hay siguiente a INT_MAX? 0\n¿caben 18446744073709551608 bytes en 16? 0\nclang -O2\n¿hay siguiente a INT_MAX? 0\n¿caben 18446744073709551608 bytes en 16? 0\n",
+      "errores": ""
+    }
+  ]
+}

@@ -38,7 +38,7 @@ const conPunto = (frase: string): string => (/[.!?…]$/u.test(frase) ? frase : 
 /** Una tira larga ocupa varias páginas: cada pocos hitos se vuelven a escribir los años. */
 const CADA = 4;
 const conAnios = (lugar: number, filas: number): boolean =>
-  lugar > 0 && lugar % CADA === 0 && filas - lugar >= 2;
+  lugar > 0 && lugar % CADA === 0 && filas - lugar >= 3;
 /** Donde no caben todos los años se quedan el primero, el último y, si son cinco, el de en medio. */
 const sobra = (lugar: number, cuantos: number): boolean =>
   lugar > 0 && lugar < cuantos - 1 && !(cuantos === 5 && lugar === 2);
@@ -79,9 +79,16 @@ const momentosUsados = new Set(
               <p class="ed-crono-titulo">
                 <Hito id={fila.hito.id}>{fila.hito.titulo}</Hito>
               </p>
-              {fila.causas.map(({ vinculo, hito, porQue }) => (
+              {fila.causas.map(({ vinculo, hito, porQue, respuesta }) => (
                 <p class="ed-crono-causa" data-vinculos={vinculo}>
-                  Sale de <Hito id={hito.id}>{hito.titulo}</Hito>. {conPunto(porQue)}
+                  Sale de <Hito id={hito.id}>{hito.titulo}</Hito>.{' '}
+                  {respuesta === null ? (
+                    conPunto(porQue)
+                  ) : (
+                    <>
+                      <b>Problema.</b> {conPunto(porQue)} <b>Respuesta.</b> {conPunto(respuesta)}
+                    </>
+                  )}
                 </p>
               ))}
             </div>

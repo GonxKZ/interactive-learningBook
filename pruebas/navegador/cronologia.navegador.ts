@@ -129,6 +129,7 @@ test('al tocar un hilo se marcan él y por qué ocurrió, y se quedan marcados',
 test('en un teléfono no hay hilos, y cada hito sigue diciendo de qué sale', async ({ page }) => {
   await abrir(page, 390);
   await expect(page.locator('.ed-crono-hilos').first()).toBeHidden();
+  await expect(page.locator('.ed-crono-clave-hilo').first()).toBeHidden();
   await expect(page.locator('.ed-crono-causa').first()).toBeVisible();
 });
 

@@ -78,7 +78,7 @@ describe('componer una cronología', () => {
     expect(filas.map(({ causas }) => causas)).toEqual([
       [],
       [],
-      [{ vinculo: 'e-19601980', hito: a, porQue: 'Porque sí' }],
+      [{ vinculo: 'e-19601980', hito: a, porQue: 'Porque sí', respuesta: null }],
     ]);
   });
 
@@ -91,6 +91,14 @@ describe('componer una cronología', () => {
     const { filas } = componerCronologia([a, b, c], historia([a, b, c], vinculos));
     expect(filas.flatMap(({ causas }) => causas.map(({ vinculo }) => vinculo))).toEqual(['e-19701980']);
     expect(filas[0]?.hilos).toEqual([]);
+  });
+
+  it('separa el problema de lo que lo resolvió', () => {
+    const vinculo = { ...causa(a, b), porQue: 'Pausas largas -> GC incremental' };
+    const { filas } = componerCronologia([a, b], historia([a, b], [vinculo]));
+    expect(filas[1]?.causas).toEqual([
+      { vinculo: 'e-19601970', hito: a, porQue: 'Pausas largas', respuesta: 'GC incremental' },
+    ]);
   });
 
   it('dos hilos que salen del mismo hito bajan juntos, y el trozo común es de los dos', () => {

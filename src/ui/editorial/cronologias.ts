@@ -32,7 +32,9 @@ export interface Hilo {
 export interface Causa {
   readonly vinculo: string;
   readonly hito: Hito;
+  /** Por qué, en una frase. Si el vínculo va de un problema a su respuesta, el problema. */
   readonly porQue: string;
+  readonly respuesta: string | null;
 }
 export interface Fila {
   readonly hito: Hito;
@@ -95,7 +97,7 @@ export function componerCronologia(pedidos: readonly Hito[], historia: HistoriaI
       const causa = lugares.get(origen.id);
       if (causa === undefined || causa >= efecto || vistas.has(origen.id)) return [];
       vistas.add(origen.id);
-      return [{ causa, efecto, vinculo: arista.id, hito: origen, porQue: arista.porQue }];
+      return [{ causa, efecto, vinculo: arista.id, hito: origen, ...enPartes(arista.porQue) }];
     });
   });
   const filas = fechados.map(({ hito, fechas }, lugar): Fila => {
@@ -117,7 +119,7 @@ export function componerCronologia(pedidos: readonly Hito[], historia: HistoriaI
       hilos: juntar(hilos),
       causas: causas
         .filter(({ efecto }) => efecto === lugar)
-        .map(({ vinculo, hito: causa, porQue }) => ({ vinculo, hito: causa, porQue })),
+        .map(({ vinculo, hito: causa, porQue, respuesta }) => ({ vinculo, hito: causa, porQue, respuesta })),
     };
   });
 
@@ -133,6 +135,12 @@ export function componerCronologia(pedidos: readonly Hito[], historia: HistoriaI
       hitos: demas.filter((otro) => otro.anio === anio),
     })),
   };
+}
+
+/** En el grafo, un problema y lo que lo resolvió van seguidos: «Pausas largas -> GC incremental». */
+function enPartes(escrito: string): Pick<Causa, 'porQue' | 'respuesta'> {
+  const [porQue = escrito, ...respuesta] = escrito.split(/\s+->\s+/u);
+  return { porQue, respuesta: respuesta.length === 0 ? null : respuesta.join(' → ') };
 }
 
 /** Dos hilos que salen del mismo hito bajan por el mismo sitio: se dibuja uno, que es de los dos. */

@@ -1,0 +1,14 @@
+/**
+ * Con qué se lee el Markdown del libro. Lo usan el sitio y `pnpm contenido:comprobar`, para que la orden
+ * vea cada capítulo igual que su página. Un complemento nuevo se añade aquí, y no en `astro.config.ts`.
+ */
+import type { UnifiedProcessorOptions } from '@astrojs/markdown-remark';
+import remarkMath from 'remark-math';
+import { formulas } from './formulas.ts';
+
+export const MARKDOWN = {
+  remarkPlugins: [remarkMath],
+  rehypePlugins: [formulas],
+  // Convertiría el `--` de `--frozen-lockfile` en una raya. Las comillas ya se escriben bien a mano.
+  smartypants: false,
+} satisfies UnifiedProcessorOptions;

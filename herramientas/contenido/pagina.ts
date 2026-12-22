@@ -1,8 +1,8 @@
 /**
  * Dice, sin construir el sitio, lo que detendría la página de un capítulo.
  *
- * Recorre el capítulo como lo dibuja la página: con el mismo procesador de MDX, el mismo complemento
- * de las fórmulas y, en cada componente, las mismas funciones con las que él se comprueba. No dibuja nada
+ * Recorre el capítulo como lo dibuja la página: con el mismo procesador de MDX, los mismos
+ * complementos y, en cada componente, las mismas funciones con las que él se comprueba. No dibuja nada
  * que se vaya a ver: de cada pieza deja solo las etiquetas que esas funciones miran.
  *
  * Lo que ya ha dicho la lectura del libro no se repite. Que ningún componente se quede fuera lo vigila
@@ -11,10 +11,8 @@
 import { unified } from '@astrojs/markdown-remark';
 import type { ElementContent, Root, RootContent } from 'hast';
 import remarkFrontmatter from 'remark-frontmatter';
-import remarkMath from 'remark-math';
 // Sus tipos añaden al árbol los componentes de MDX.
 import type {} from 'remark-mdx';
-import { VFile } from 'vfile';
 import type { Biblioteca, EjemploComprobado, Evidencia, Libro } from '#aplicacion/libro/libro.ts';
 import type { IdEjemplo } from '#dominio/compartido/identificadores.ts';
 import type { ValorDeAtributo } from '#dominio/conexiones/capitulo.ts';
@@ -44,7 +42,7 @@ import { dejarPieza, enBloque, recogerPiezas, separarPiezas } from '#ui/editoria
 import { temasFueraDeSitio } from '#ui/editorial/rematar.ts';
 import { comprobarLeyenda, elegirTrozo, idDeEjemplo } from '#ui/evidencia/codigo/preparar.ts';
 import { elegirPaso } from '#ui/evidencia/salida/preparar.ts';
-import { formulas } from '../../integraciones/formulas.ts';
+import { MARKDOWN } from '../../integraciones/markdown.ts';
 
 type Atributos = Readonly<Record<string, ValorDeAtributo>>;
 
@@ -181,22 +179,38 @@ export const DIBUJANTES: Readonly<Record<string, Dibujante>> = {
   },
 };
 
+interface Analizado {
+  readonly arbol: Root;
+  /** Lo que ha detenido a un complemento, como una fórmula mal escrita. El árbol se queda como estaba. */
+  readonly fallo: unknown;
+}
+
 /** Analiza el MDX como la página, y se queda con el árbol en lugar de compilarlo. */
-async function abrirProcesador(): Promise<(capitulo: CapituloLeido) => Promise<Root>> {
-  let leido: Root | null = null;
-  const quedarseConElArbol = () => (arbol: Root) => {
-    leido = { type: 'root', children: arbol.children };
-    arbol.children = [];
+async function abrirProcesador(): Promise<(capitulo: CapituloLeido) => Promise<Analizado>> {
+  const arboles: Root[] = [];
+  const guardarlo = () => (entero: Root) => {
+    arboles.push(entero);
+  };
+  const llevarselo = () => (entero: Root) => {
+    arboles.push({ type: 'root', children: entero.children });
+    entero.children = [];
   };
   const procesador = await unified({
-    remarkPlugins: [remarkFrontmatter, remarkMath],
-    rehypePlugins: [quedarseConElArbol],
-    smartypants: false,
+    ...MARKDOWN,
+    remarkPlugins: [remarkFrontmatter, ...MARKDOWN.remarkPlugins],
+    rehypePlugins: [guardarlo, ...MARKDOWN.rehypePlugins, llevarselo],
   }).createMdxRenderer?.({ syntaxHighlight: false }, { optimize: false });
   return async ({ fuente, archivo }) => {
-    await procesador?.process(fuente, archivo, {});
-    if (leido === null) throw new Error('El procesador de MDX no ha entregado el árbol');
-    return leido;
+    let fallo: unknown = null;
+    try {
+      await procesador?.process(fuente, archivo, {});
+    } catch (error) {
+      fallo = error;
+    }
+    // Sin árbol no hay nada que revisar, y callarlo daría por bueno el capítulo.
+    const arbol = arboles.splice(0).at(-1);
+    if (arbol === undefined) throw new Error(`No se ha podido analizar ${archivo}`, { cause: fallo });
+    return { arbol, fallo };
   };
 }
 
@@ -318,11 +332,10 @@ export async function revisarPaginas({
   const enElPlan = new Set(capitulosDe(lectura.contenido.plan).map(({ id }) => id));
   const guardada = sinRepetir(evidencia);
   const analizar = await abrirProcesador();
-  const dibujarFormulas = formulas();
   const hallazgos: Hallazgo[] = [];
 
   for (const capitulo of lectura.capitulos) {
-    const { id, archivo, legible, fuente } = capitulo;
+    const { id, archivo, legible } = capitulo;
     if (!legible || !enElPlan.has(id) || elegidos?.has(id) === false) continue;
     // Un consejo no cuenta: donde la página se detiene hace falta el error.
     const suyos = yaDicho.filter((uno) => uno.archivo === archivo && uno.clase !== 'repasar');
@@ -337,18 +350,12 @@ export async function revisarPaginas({
       if (!repetido)
         hallazgos.push({ clase: 'error', capitulo: id, archivo, linea, que, arreglo, falta: null });
     };
-    const arbol = await analizar(capitulo);
-    try {
-      dibujarFormulas(arbol, new VFile(fuente));
-    } catch (error) {
-      const linea =
-        typeof error === 'object' && error !== null && 'line' in error && typeof error.line === 'number'
-          ? error.line
-          : null;
+    const { arbol, fallo } = await analizar(capitulo);
+    if (typeof fallo === 'object' && fallo !== null) {
+      const linea = 'line' in fallo && typeof fallo.line === 'number' ? fallo.line : null;
       // Un titular con una fórmula ya lo dice la lectura.
       if (!suyos.some((uno) => uno.linea === linea && uno.que.includes('lleva una fórmula'))) {
-        const motivo =
-          typeof error === 'object' && error !== null && 'reason' in error ? error.reason : error;
+        const motivo = 'reason' in fallo ? fallo.reason : fallo;
         anotar(linea, String(motivo), 'Corrige esa fórmula o esos dólares', null);
       }
     }

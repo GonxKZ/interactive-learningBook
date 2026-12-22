@@ -1,0 +1,39 @@
+{
+  "id": "nucleo-y-privilegios/apagar",
+  "titulo": "Un programa intenta apagar las interrupciones del portátil",
+  "archivos": [
+    "apagar.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O0 apagar.c -o apagar && ./apagar",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "bytes",
+      "titulo": "La instrucción, dentro del ejecutable",
+      "orden": "objdump -d --disassemble=main apagar | grep -B 1 -A 1 -w cli",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fa"
+        }
+      }
+    },
+    {
+      "id": "strace",
+      "titulo": "Lo que ve strace",
+      "orden": "strace -e trace=write ./apagar",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    }
+  ],
+  "determinista": true
+}

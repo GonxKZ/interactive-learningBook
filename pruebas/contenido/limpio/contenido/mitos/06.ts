@@ -20,7 +20,7 @@ export default {
       },
     ],
   },
-  contraejemplo: { ejemplo: 'ambito/colgante', paso: 'detectar' },
+  contraejemplo: { ejemplo: 'ambito/colgante', paso: 'detectar', archivo: 'colgante.c' },
   queHaPasado: 'La variable murió al volver de la función.',
   verdad: 'Un nombre designa un objeto durante su [[pila|vida]].',
   dondeSeRompe: 'Al devolver la dirección de una variable local.',

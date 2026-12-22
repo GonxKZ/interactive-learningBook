@@ -38,7 +38,7 @@ const conPunto = (frase: string): string => (/[.!?…]$/u.test(frase) ? frase : 
 /** Una tira larga ocupa varias páginas: cada pocos hitos se vuelven a escribir los años. */
 const CADA = 4;
 const conAnios = (lugar: number, filas: number): boolean =>
-  lugar > 0 && lugar % CADA === 0 && filas - lugar >= 2;
+  lugar > 0 && lugar % CADA === 0 && filas - lugar >= 3;
 /** Donde no caben todos los años se quedan el primero, el último y, si son cinco, el de en medio. */
 const sobra = (lugar: number, cuantos: number): boolean =>
   lugar > 0 && lugar < cuantos - 1 && !(cuantos === 5 && lugar === 2);

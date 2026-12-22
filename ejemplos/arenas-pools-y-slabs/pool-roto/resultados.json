@@ -1,0 +1,29 @@
+{
+  "id": "arenas-pools-y-slabs/pool-roto",
+  "huella": "e4671ca28f1c7d65a3e718eba770a9c9661ecf7ab104be229d0865597e8f31ec",
+  "huellas": {
+    "manifiesto": "61b92f8ac45d313f8073be94eb814582cb50cbb7c8fbb45d9ab860244109cb62",
+    "archivos": [
+      {
+        "nombre": "roto.c",
+        "huella": "7fc93a245155994a62564db80ec9cdb96907763691744df4482daa9c09982569"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T07:09:47.489Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra roto.c -o roto && ./roto",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "petición 1: casilla 0\n",
+      "errores": ""
+    }
+  ]
+}

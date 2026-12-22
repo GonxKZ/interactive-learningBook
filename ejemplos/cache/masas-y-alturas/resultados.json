@@ -1,0 +1,33 @@
+{
+  "id": "cache/masas-y-alturas",
+  "huella": "300ce59ff5c4bce37469fcee7b8b6607f59342604ec64e7d78bb124717080b57",
+  "huellas": {
+    "manifiesto": "e02ef18fc966800c1ef18c62a3fe08c4b83296b8f7c7b2f0eb798a4a3d61f02b",
+    "archivos": [
+      {
+        "nombre": "sumar.c",
+        "huella": "46ad529986eac7cd673ea3e8f9c690fed59aede4ee3b2811fa788697fb78e1f4"
+      },
+      {
+        "nombre": "fallos.awk",
+        "huella": "566e7b0706707c4906e12c0d4738adc77912b27a615192b8e5a28b3eaa3b4087"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T07:17:35.447Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "gcc -Wall -Wextra -O1 sumar.c -o sumar && for v in 1 2; do valgrind --tool=callgrind --cache-sim=yes --callgrind-out-file=/dev/null --D1=32768,$v,64 --toggle-collect=sumar ./sumar 2>&1 | awk -v vias=$v -f fallos.awk; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 hueco por conjunto: 16385 lecturas, 16385 fallos\n2 huecos por conjunto: 16385 lecturas, 1025 fallos\n",
+      "errores": ""
+    }
+  ]
+}

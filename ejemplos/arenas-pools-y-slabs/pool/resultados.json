@@ -1,0 +1,29 @@
+{
+  "id": "arenas-pools-y-slabs/pool",
+  "huella": "29cd40cd80a00e53e9674fb532fe8b620e51ddf295664dcfc4f5e94f79abeda2",
+  "huellas": {
+    "manifiesto": "c102c37f87b54d740edbb6f1d85152de512deec240222d09558cf0c6344dedd4",
+    "archivos": [
+      {
+        "nombre": "pool.c",
+        "huella": "247c717e6ad4c2f2b122c2ad915ba6498520fff31a8a111457d5f63ac6043141"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:13:00.316Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra pool.c -o pool && ./pool",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al empezar     libre -> 0 -> 1 -> 2 -> 3 -> fin\ntres pedidas   libre -> 3 -> fin\nliberada a     libre -> 0 -> 3 -> fin\nliberada c     libre -> 2 -> 0 -> 3 -> fin\nd cae en la casilla 2\nb liberada dos veces: e en la 1, f en la 1\n",
+      "errores": ""
+    }
+  ]
+}

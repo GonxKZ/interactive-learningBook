@@ -652,6 +652,8 @@ export class Motor implements Pintor {
       const { u } = programa;
       comun(programa);
       gl.uniformMatrix4fv(u('u_vp'), false, fija);
+      const { ancho, alto } = this.caja;
+      gl.uniform4f(u('u_legible'), ancho, alto, escena.letraMinima, escena.enMarcha);
       gl.uniform1i(u('u_suma'), 5);
       gl.uniform1i(u('u_fondo'), 4);
       gl.uniform1i(u('u_marca'), 6);

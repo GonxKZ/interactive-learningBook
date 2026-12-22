@@ -1,0 +1,30 @@
+---
+/** Las obras que el libro cita y no están descargadas, contadas aparte de la biblioteca. */
+import { cuantasObras } from '#aplicacion/biblioteca/nombres.ts';
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import type { Recurso } from '#dominio/catalogo/recurso.ts';
+
+interface Props {
+  readonly obras: readonly Recurso[];
+}
+const { obras } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+{obras.length > 0 && (
+  <section class="ficha__seccion" aria-labelledby="anadidas" data-anadidas>
+    <h2 id="anadidas">Fuera de la biblioteca</h2>
+    <p>
+      El libro cita además {cuantasObras(obras.length)} que no{' '}
+      {obras.length === 1 ? 'está descargada' : 'están descargadas'}. Se consultan en su sitio.
+    </p>
+    <ul class="ficha__lista">
+      {obras.map(({ id, titulo, anio }) => (
+        <li>
+          <a href={direccionDe(`recurso:${id}`, base)}>{titulo}</a>{' '}
+          <span class="ficha__lista-anios">({anio})</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

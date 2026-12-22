@@ -4,8 +4,9 @@ import { explorar } from '#aplicacion/biblioteca/explorar.ts';
 import { FILTRO_INICIAL } from '#aplicacion/biblioteca/filtro.ts';
 import { indexar } from '#aplicacion/biblioteca/indice.ts';
 import { cuantasObras } from '#aplicacion/biblioteca/nombres.ts';
-import { carpetasPublicables } from '#aplicacion/biblioteca/paginas.ts';
+import { carpetasPublicables, obrasAnadidas } from '#aplicacion/biblioteca/paginas.ts';
 import { abrirBiblioteca } from '#infra/biblioteca/biblioteca.ts';
+import Anadidas from '#ui/biblioteca/Anadidas.astro';
 import Explorador from '#ui/biblioteca/Explorador.astro';
 import '#ui/biblioteca/biblioteca.css';
 import PrecargaDeLetra from '#ui/estilo/PrecargaDeLetra.astro';
@@ -52,6 +53,7 @@ const urlCatalogo = `${base}biblioteca/catalogo.json`;
         carpetas={carpetas}
         urlCatalogo={urlCatalogo}
       />
+      <Anadidas obras={obrasAnadidas(biblioteca)} />
     </main>
   </body>
 </html>

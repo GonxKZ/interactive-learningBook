@@ -6,6 +6,7 @@
  * La misma ficha sirve para la página de la obra en la biblioteca: no depende de dónde se muestre.
  */
 import { FICHAS_DE_ACCESO } from '#dominio/catalogo/recurso.ts';
+import { avisoDeAnadida } from '#ui/biblioteca/avisos.ts';
 import { Marcado } from '#ui/texto/Marcado.tsx';
 import type { Acceso, TipoDeRecurso } from '#dominio/catalogo/recurso.ts';
 import { alcanceObligatorio } from '../alcance.ts';
@@ -85,6 +86,7 @@ const cita = citaDe(obra);
     <p class="ed-cajon-acceso-etiqueta">{acceso.etiqueta}</p>
     <p>{acceso.explicacion}</p>
     <p class="ed-cajon-licencia">Licencia: {obra.licencia}</p>
+    {obra.anadida !== undefined && <p data-anadida>{avisoDeAnadida(obra.anadida)}</p>}
   </div>
   <h3 class="ed-ficha-subtitulo">Por qué importa</h3>
   <p>

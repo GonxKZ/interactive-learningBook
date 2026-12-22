@@ -1,9 +1,10 @@
 ---
 import { cifra } from '#aplicacion/biblioteca/nombres.ts';
-import { obrasPublicables, prepararObra } from '#aplicacion/biblioteca/paginas.ts';
+import { obrasAnadidas, obrasPublicables, prepararObra } from '#aplicacion/biblioteca/paginas.ts';
 import type { PaginaDeObra } from '#aplicacion/biblioteca/paginas.ts';
 import { direccionDe } from '#aplicacion/direcciones.ts';
 import { abrirBiblioteca } from '#infra/biblioteca/biblioteca.ts';
+import { avisoDeAnadida } from '#ui/biblioteca/avisos.ts';
 import { enlaceDeHito, enlaceDeRuta, enlaceDeTema } from '#ui/biblioteca/enlaces.ts';
 import '#ui/biblioteca/biblioteca.css';
 import PrecargaDeLetra from '#ui/estilo/PrecargaDeLetra.astro';
@@ -13,7 +14,7 @@ import { Marcado } from '#ui/texto/Marcado.tsx';
 export async function getStaticPaths() {
   const biblioteca = await abrirBiblioteca();
   const base = import.meta.env.BASE_URL;
-  return obrasPublicables(biblioteca).flatMap((recurso) => {
+  return [...obrasPublicables(biblioteca), ...obrasAnadidas(biblioteca)].flatMap((recurso) => {
     const pagina = prepararObra(biblioteca, recurso.id, { base });
     return pagina === null ? [] : [{ params: { obra: recurso.id }, props: { pagina } }];
   });
@@ -73,6 +74,12 @@ const detallesDeArchivo = [
           <p class="ficha__aviso-comercial" data-aviso-comercial>
             Obra comercial con derechos reservados. No se guarda ni se abre ninguna copia local; solo se
             ofrece la referencia oficial para localizarla.
+          </p>
+        )}
+
+        {recurso.anadida !== undefined && (
+          <p class="ficha__aviso-anadida" data-anadida>
+            {avisoDeAnadida(recurso.anadida)}
           </p>
         )}
 
@@ -138,9 +145,9 @@ const detallesDeArchivo = [
         </section>
 
         <section class="ficha__seccion">
-          <h2>Datos de archivo</h2>
+          <h2>{recurso.anadida === undefined ? 'Datos de archivo' : 'Datos de la obra'}</h2>
           <dl class="ficha__datos">
-            <dt>Carpeta</dt>
+            <dt>{recurso.anadida === undefined ? 'Carpeta' : 'Obras de la misma materia'}</dt>
             <dd>
               <a class="ficha__carpeta-enlace" href={direccionDe(`carpeta:${pagina.carpeta.id}`, base)}>
                 {pagina.carpeta.titulo}

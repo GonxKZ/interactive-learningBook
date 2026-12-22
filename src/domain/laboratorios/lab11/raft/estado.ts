@@ -268,10 +268,13 @@ export function iniciar(configuracion: ConfiguracionDeRaft): EstadoDeRaft {
     }, estado);
 }
 
-/** Las letras de las órdenes: A, B, C… Z, AA, AB… */
+/** Las letras con las que se nombran las órdenes. Falta la Y, porque «X y Y» se lee mal. */
+const LETRAS = 'ABCDEFGHIJKLMNOPQRSTUVWXZ';
+
+/** «A» para la primera orden, «Z» para la que hace veinticinco y «AA» para la siguiente. */
 export function letraDe(orden: number): string {
-  const resto = String.fromCharCode(65 + (orden % 26));
-  return orden < 26 ? resto : `${letraDe(Math.floor(orden / 26) - 1)}${resto}`;
+  const resto = LETRAS.charAt(orden % LETRAS.length);
+  return orden < LETRAS.length ? resto : `${letraDe(Math.floor(orden / LETRAS.length) - 1)}${resto}`;
 }
 
 export const leer = (ordenes: readonly number[]): string => ordenes.map(letraDe).join('');

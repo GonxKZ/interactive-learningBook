@@ -63,9 +63,10 @@ describe('iniciar', () => {
     expect(el(estado, 's1').letrero).toEqual([]);
   });
 
-  it('las letras siguen después de la Z', () => {
-    expect([0, 25, 26, 27, 51, 52, 701, 702].map(letraDe)).toEqual([
+  it('las letras siguen después de la Z, y no hay Y para no decir «X y Y»', () => {
+    expect([0, 23, 24, 25, 26, 49, 50, 649, 650].map(letraDe)).toEqual([
       'A',
+      'X',
       'Z',
       'AA',
       'AB',

@@ -143,6 +143,18 @@ P4 se compila con `-fno-tree-vectorize`. Al quitar los saltos, GCC empieza a jun
 
 Lo que comparten está en `comun.hpp` (constantes, partida, volcado y reloj), `rejilla.hpp`, `columnas.hpp`, `avx512.hpp` y `en-paralelo.hpp`. Con `medir` como último argumento, cada programa escribe diez tiempos en nanosegundos por partícula y paso. Las diez tandas empiezan en la misma partida.
 
+## La versión de GPU
+
+`ejemplos/particulas/gpu/particulas.cu` da a cada partícula un hilo de CUDA. Cada paso tiene cinco fases: calcular la celda, ordenar por celda, reunir los datos en ese orden, buscar dónde empieza cada celda y, en la última, sumar fuerzas y mover. El orden de las vecinas es el de la CPU porque el radix sort de CUB es estable, igual que el reparto.
+
+Compilada con `--fmad=false` escribe los mismos bits que P1. Hacen falta dos cosas. La primera es que no se junten el producto y la suma. La segunda, que se conserven los números denormales, los que están pegados al cero, y eso lo hace `nvcc` si no se le pide `-ftz=true` ni `-use_fast_math`. Con las dos basta, porque los kernels solo suman, restan, multiplican y comparan, y la norma IEEE 754 fija el resultado de esas operaciones hasta el último bit.
+
+La segunda no la vigila la huella de la tabla. En las partidas normales no aparece ningún denormal, así que con `-ftz=true` sigue saliendo la misma. Quien revisó esta versión preparó noventa partidas extremas, contra la pared, fuera de la caja, muy rápidas o pegadas al cero, y con esa opción cambiaban treinta y cinco.
+
+Sin `--fmad=false`, la multiplicación y la suma se juntan en una instrucción que redondea una vez. Con 16 384 partículas y la semilla 2026, en el primer paso ya cambian 11 918, y en el paso 100 han cambiado todas. La huella de 4096 partículas sale `0d29c14e…`, la misma que da GCC con `-ffp-contract=fast -march=znver4`. Lo que va detrás de `-Xcompiler` es para la parte que corre en el procesador, que solo prepara la partida, y no cambia ningún bit.
+
+`comun.hpp` es una copia de la de CPU, y una prueba comprueba que siguen siendo iguales.
+
 ## Partículas con clase
 
 `#dominio/particulas/clases.ts` y `ejemplos/particulas/con-clase/particulas.cpp` dan a cada partícula una clase. Todas suman las fuerzas igual y se mueven con cuatro números propios, que son fracciones exactas en `float`:

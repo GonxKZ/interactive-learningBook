@@ -589,7 +589,7 @@ Un número pequeño del formato de 8 bits se divide entre dos seis veces. Al lad
   ( ) Su sesentaicuatroava parte exacta, en los dos
   (sí) Con subnormales, un número que ya no es el exacto, y sin ellos, un 0
   ( ) Un 0 en los dos
-Mientras el exponente puede bajar, dividir entre dos no toca la fracción y la cuenta es exacta. Cuando ya no puede, son los bits los que se corren a la derecha, y el que se cae por el borde obliga a redondear. Al final queda un solo bit a 1, que vale 0,002, y tendría que haber 0,0015869140625. Otra división más y da 0. Sin subnormales, `x` pasa a 0 en cuanto se acaba el exponente.
+Mientras el exponente puede bajar, dividir entre dos no toca la fracción y la cuenta es exacta. Cuando ya no puede, son los bits los que se corren a la derecha, y el que se cae por el borde obliga a redondear. Al final queda un solo bit a 1, que vale 0,001953125, y tendría que haber 0,0015869140625. Otra división más y da 0. Sin subnormales, `x` pasa a 0 en cuanto se acaba el exponente.
 
 Historia: Con subnormales
   Fotograma 0
@@ -618,7 +618,7 @@ Historia: Con subnormales
           describe → var-x. Lee el número que guarda `x`.
           describe → var-2. Lee el número que guarda `2`.
           alimenta → var-x. Guarda en `x` el resultado.
-    [var-x] Variable x: 0,1 = `0x1D`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-x] Variable x: 0,1015625 = `0x1D`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se escribió: 0,1015625
         Se guarda exactamente: 0,1015625
         Sin redondear nunca: 0,1015625
@@ -665,9 +665,9 @@ Historia: Con subnormales
         Menor subnormal: 0,001953125
         Del 1 al siguiente: 0,125
   1. Ejecutar `x = x / 2`
-     Tras `x = x / 2`, `x` vale 0,05, lo mismo que sin redondear.
+     Tras `x = x / 2`, `x` vale 0,05078125, lo mismo que sin redondear.
   2. Ejecutar `x = x / 2`
-     Tras `x = x / 2`, `x` vale 0,025, lo mismo que sin redondear.
+     Tras `x = x / 2`, `x` vale 0,025390625, lo mismo que sin redondear.
   Fotograma 2
       [programa/linea-1] Línea 1: `x = x / 2`: hecha. Hace la cuenta exacta, la redondea a un número del formato y guarda ese número.
           describe → var-x. Lee el número que guarda `x`.
@@ -681,7 +681,7 @@ Historia: Con subnormales
           describe → var-x. Lee el número que guarda `x`.
           describe → var-2. Lee el número que guarda `2`.
           alimenta → var-x. Guarda en `x` el resultado.
-    [var-x] Variable x: 0,025 = `0x0D`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-x] Variable x: 0,025390625 = `0x0D`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se guarda exactamente: 0,025390625
         Sin redondear nunca: 0,025390625
         Error acumulado: 0
@@ -693,14 +693,14 @@ Historia: Con subnormales
         alimenta → programa/linea-5. La línea `x = x / 2` la usa.
         alimenta → programa/linea-6. La línea `x = x / 2` la usa.
       [var-x/exponente] Exponente: `0001`. Pone 1. Se le quitan 7 y queda −6: el número se multiplica por 2⁻⁶.
-    [regla] Regla: cae justo en 0,025. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
-      [regla/abajo] Marca de abajo: 0,025. El mayor número del formato que no pasa del resultado exacto.
+    [regla] Regla: cae justo en 0,025390625. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
+      [regla/abajo] Marca de abajo: 0,025390625. El mayor número del formato que no pasa del resultado exacto.
       [regla/exacto] Resultado exacto: 0,025390625. Lo que daría la cuenta con infinitas cifras. Si no cae en una marca, no se puede guardar.
-      [regla/arriba] Marca de arriba: 0,025. El menor número del formato que no se queda corto.
-      [regla/elegido] Número que se queda: 0,025. Se redondea al más cercano, y en un empate al par. Lo que se pierde en esta cuenta es la distancia hasta el exacto.
+      [regla/arriba] Marca de arriba: 0,025390625. El menor número del formato que no se queda corto.
+      [regla/elegido] Número que se queda: 0,025390625. Se redondea al más cercano, y en un empate al par. Lo que se pierde en esta cuenta es la distancia hasta el exacto.
           Se ha movido: 0
   3. Ejecutar `x = x / 2`
-     Tras `x = x / 2`, `x` vale 0,012. Sin redondear nunca sería 0,0126953125, así que lleva 0,0009765625 de menos.
+     Tras `x = x / 2`, `x` vale 0,01171875. Sin redondear nunca sería 0,0126953125, así que lleva 0,0009765625 de menos.
   Fotograma 3
       [programa/linea-3] Línea 3: `x = x / 2`: hecha. Hace la cuenta exacta, la redondea a un número del formato y guarda ese número.
           describe → var-x. Lee el número que guarda `x`.
@@ -710,7 +710,7 @@ Historia: Con subnormales
           describe → var-x. Lee el número que guarda `x`.
           describe → var-2. Lee el número que guarda `2`.
           alimenta → var-x. Guarda en `x` el resultado.
-    [var-x] Variable x: 0,012 = `0x06`. Es un subnormal: está tan cerca del cero que ya no puede llevar un 1 delante, y tiene menos cifras.
+    [var-x] Variable x: 0,01171875 = `0x06`. Es un subnormal: está tan cerca del cero que ya no puede llevar un 1 delante, y tiene menos cifras.
         Se guarda exactamente: 0,01171875
         Sin redondear nunca: 0,0126953125
         Error acumulado: −0,0009765625
@@ -723,22 +723,22 @@ Historia: Con subnormales
         alimenta → programa/linea-6. La línea `x = x / 2` la usa.
       [var-x/exponente] Exponente: `0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻⁶.
       [var-x/fraccion] Fracción: `110`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,110 en binario.
-    [regla] Regla: cae entre 0,012 y 0,014. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
+    [regla] Regla: cae entre 0,01171875 y 0,013671875. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
         Ancho del hueco: 0,001953125
-      [regla/abajo] Marca de abajo: 0,012. El mayor número del formato que no pasa del resultado exacto.
+      [regla/abajo] Marca de abajo: 0,01171875. El mayor número del formato que no pasa del resultado exacto.
       [regla/exacto] Resultado exacto: 0,0126953125. Lo que daría la cuenta con infinitas cifras. Si no cae en una marca, no se puede guardar.
-      [regla/arriba] Marca de arriba: 0,014. El menor número del formato que no se queda corto.
-      [regla/elegido] Número que se queda: 0,012. Se redondea al más cercano, y en un empate al par. Lo que se pierde en esta cuenta es la distancia hasta el exacto.
+      [regla/arriba] Marca de arriba: 0,013671875. El menor número del formato que no se queda corto.
+      [regla/elegido] Número que se queda: 0,01171875. Se redondea al más cercano, y en un empate al par. Lo que se pierde en esta cuenta es la distancia hasta el exacto.
           Se ha movido: −0,0009765625
     [avisos] Avisos: se queda corto, inexacta. El procesador apunta aquí lo que ha pasado y sigue. Se quedan encendidos hasta que el programa los apaga. En C se leen con `fetestexcept`.
       [avisos/se-queda-corto] Se queda corto: encendido. Un resultado estaba más cerca del cero que el menor número normal y, además, no era exacto.
       [avisos/inexacta] Inexacta: encendido. Algún resultado se ha tenido que redondear. Es lo normal en casi todas las cuentas.
   4. Ejecutar `x = x / 2`
-     Tras `x = x / 2`, `x` vale 0,006. Sin redondear nunca sería 0,00634765625, así que lleva 0,00048828125 de menos.
+     Tras `x = x / 2`, `x` vale 0,005859375. Sin redondear nunca sería 0,00634765625, así que lleva 0,00048828125 de menos.
   5. Ejecutar `x = x / 2`
-     Tras `x = x / 2`, `x` vale 0,004. Sin redondear nunca sería 0,003173828125, así que lleva 0,000732421875 de más.
+     Tras `x = x / 2`, `x` vale 0,00390625. Sin redondear nunca sería 0,003173828125, así que lleva 0,000732421875 de más.
   6. Ejecutar `x = x / 2`
-     Tras `x = x / 2`, `x` vale 0,002. Sin redondear nunca sería 0,0015869140625, así que lleva 0,0003662109375 de más.
+     Tras `x = x / 2`, `x` vale 0,001953125. Sin redondear nunca sería 0,0015869140625, así que lleva 0,0003662109375 de más.
   Fotograma 6
     [programa] Programa: terminado. Las líneas se ejecutan de arriba abajo, y cada resultado se redondea antes de usarlo en la siguiente.
       [programa/linea-4] Línea 4: `x = x / 2`: hecha. Hace la cuenta exacta, la redondea a un número del formato y guarda ese número.
@@ -753,7 +753,7 @@ Historia: Con subnormales
           describe → var-x. Lee el número que guarda `x`.
           describe → var-2. Lee el número que guarda `2`.
           alimenta → var-x. Guarda en `x` el resultado.
-    [var-x] Variable x: 0,002 = `0x01`. Es un subnormal: está tan cerca del cero que ya no puede llevar un 1 delante, y tiene menos cifras.
+    [var-x] Variable x: 0,001953125 = `0x01`. Es un subnormal: está tan cerca del cero que ya no puede llevar un 1 delante, y tiene menos cifras.
         Se guarda exactamente: 0,001953125
         Sin redondear nunca: 0,0015869140625
         Error acumulado: 0,0003662109375
@@ -765,11 +765,11 @@ Historia: Con subnormales
         alimenta → programa/linea-5. La línea `x = x / 2` la usa.
         alimenta → programa/linea-6. La línea `x = x / 2` la usa.
       [var-x/fraccion] Fracción: `001`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,001 en binario.
-    [regla] Regla: cae justo en 0,002. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
-      [regla/abajo] Marca de abajo: 0,002. El mayor número del formato que no pasa del resultado exacto.
+    [regla] Regla: cae justo en 0,001953125. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
+      [regla/abajo] Marca de abajo: 0,001953125. El mayor número del formato que no pasa del resultado exacto.
       [regla/exacto] Resultado exacto: 0,001953125. Lo que daría la cuenta con infinitas cifras. Si no cae en una marca, no se puede guardar.
-      [regla/arriba] Marca de arriba: 0,002. El menor número del formato que no se queda corto.
-      [regla/elegido] Número que se queda: 0,002. Se redondea al más cercano, y en un empate al par. Lo que se pierde en esta cuenta es la distancia hasta el exacto.
+      [regla/arriba] Marca de arriba: 0,001953125. El menor número del formato que no se queda corto.
+      [regla/elegido] Número que se queda: 0,001953125. Se redondea al más cercano, y en un empate al par. Lo que se pierde en esta cuenta es la distancia hasta el exacto.
           Se ha movido: 0
 
 Al lado: Sin subnormales
@@ -799,7 +799,7 @@ Al lado: Sin subnormales
           describe → var-x. Lee el número que guarda `x`.
           describe → var-2. Lee el número que guarda `2`.
           alimenta → var-x. Guarda en `x` el resultado.
-    [var-x] Variable x: 0,1 = `0x1D`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-x] Variable x: 0,1015625 = `0x1D`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se escribió: 0,1015625
         Se guarda exactamente: 0,1015625
         Sin redondear nunca: 0,1015625
@@ -846,9 +846,9 @@ Al lado: Sin subnormales
         Menor subnormal: 0,001953125
         Del 1 al siguiente: 0,125
   1. Ejecutar `x = x / 2`
-     Tras `x = x / 2`, `x` vale 0,05, lo mismo que sin redondear.
+     Tras `x = x / 2`, `x` vale 0,05078125, lo mismo que sin redondear.
   2. Ejecutar `x = x / 2`
-     Tras `x = x / 2`, `x` vale 0,025, lo mismo que sin redondear.
+     Tras `x = x / 2`, `x` vale 0,025390625, lo mismo que sin redondear.
   Fotograma 2
       [programa/linea-1] Línea 1: `x = x / 2`: hecha. Hace la cuenta exacta, la redondea a un número del formato y guarda ese número.
           describe → var-x. Lee el número que guarda `x`.
@@ -862,7 +862,7 @@ Al lado: Sin subnormales
           describe → var-x. Lee el número que guarda `x`.
           describe → var-2. Lee el número que guarda `2`.
           alimenta → var-x. Guarda en `x` el resultado.
-    [var-x] Variable x: 0,025 = `0x0D`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
+    [var-x] Variable x: 0,025390625 = `0x0D`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.
         Se guarda exactamente: 0,025390625
         Sin redondear nunca: 0,025390625
         Error acumulado: 0
@@ -874,11 +874,11 @@ Al lado: Sin subnormales
         alimenta → programa/linea-5. La línea `x = x / 2` la usa.
         alimenta → programa/linea-6. La línea `x = x / 2` la usa.
       [var-x/exponente] Exponente: `0001`. Pone 1. Se le quitan 7 y queda −6: el número se multiplica por 2⁻⁶.
-    [regla] Regla: cae justo en 0,025. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
-      [regla/abajo] Marca de abajo: 0,025. El mayor número del formato que no pasa del resultado exacto.
+    [regla] Regla: cae justo en 0,025390625. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
+      [regla/abajo] Marca de abajo: 0,025390625. El mayor número del formato que no pasa del resultado exacto.
       [regla/exacto] Resultado exacto: 0,025390625. Lo que daría la cuenta con infinitas cifras. Si no cae en una marca, no se puede guardar.
-      [regla/arriba] Marca de arriba: 0,025. El menor número del formato que no se queda corto.
-      [regla/elegido] Número que se queda: 0,025. Se redondea al más cercano, y en un empate al par. Lo que se pierde en esta cuenta es la distancia hasta el exacto.
+      [regla/arriba] Marca de arriba: 0,025390625. El menor número del formato que no se queda corto.
+      [regla/elegido] Número que se queda: 0,025390625. Se redondea al más cercano, y en un empate al par. Lo que se pierde en esta cuenta es la distancia hasta el exacto.
           Se ha movido: 0
   3. Ejecutar `x = x / 2`
      Tras `x = x / 2`, `x` vale 0. Sin redondear nunca sería 0,0126953125, así que lleva 0,0126953125 de menos.
@@ -904,11 +904,11 @@ Al lado: Sin subnormales
         alimenta → programa/linea-6. La línea `x = x / 2` la usa.
       [var-x/exponente] Exponente: `0000`. Todos los bits a 0: es cero o un subnormal, y el número se multiplica por 2⁻⁶.
       [var-x/fraccion] Fracción: `000`. Las cifras de detrás de la coma. Con un 0 delante, porque no es normal forman el significando, que es 0,000 en binario.
-    [regla] Regla: cae entre 0 y 0,016. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
+    [regla] Regla: cae entre 0 y 0,015625. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.
         Ancho del hueco: 0,015625
       [regla/abajo] Marca de abajo: 0. El mayor número del formato que no pasa del resultado exacto.
       [regla/exacto] Resultado exacto: 0,0126953125. Lo que daría la cuenta con infinitas cifras. Si no cae en una marca, no se puede guardar.
-      [regla/arriba] Marca de arriba: 0,016. El menor número del formato que no se queda corto.
+      [regla/arriba] Marca de arriba: 0,015625. El menor número del formato que no se queda corto.
       [regla/elegido] Número que se queda: 0. Se redondea al más cercano, y en un empate al par. Lo que se pierde en esta cuenta es la distancia hasta el exacto.
           Se ha movido: −0,0126953125
     [avisos] Avisos: se queda corto, inexacta. El procesador apunta aquí lo que ha pasado y sigue. Se quedan encendidos hasta que el programa los apaga. En C se leen con `fetestexcept`.
@@ -3365,115 +3365,115 @@ Historia
         Menor subnormal: 0,001953125
         Del 1 al siguiente: 0,125
   1. Pasar al patrón siguiente de `x`
-     `0x01` es 0,002.
+     `0x01` es 0,001953125.
   2. Pasar al patrón siguiente de `x`
-     `0x02` es 0,004.
+     `0x02` es 0,00390625.
   3. Pasar al patrón siguiente de `x`
-     `0x03` es 0,006.
+     `0x03` es 0,005859375.
   4. Pasar al patrón siguiente de `x`
-     `0x04` es 0,008.
+     `0x04` es 0,0078125.
   5. Pasar al patrón siguiente de `x`
-     `0x05` es 0,01.
+     `0x05` es 0,009765625.
   6. Pasar al patrón siguiente de `x`
-     `0x06` es 0,012.
+     `0x06` es 0,01171875.
   7. Pasar al patrón siguiente de `x`
-     `0x07` es 0,014.
+     `0x07` es 0,013671875.
   8. Pasar al patrón siguiente de `x`
-     `0x08` es 0,016.
+     `0x08` es 0,015625.
   9. Pasar al patrón siguiente de `x`
-     `0x09` es 0,018.
+     `0x09` es 0,017578125.
   10. Pasar al patrón siguiente de `x`
-     `0x0A` es 0,02.
+     `0x0A` es 0,01953125.
   11. Pasar al patrón siguiente de `x`
-     `0x0B` es 0,021.
+     `0x0B` es 0,021484375.
   12. Pasar al patrón siguiente de `x`
-     `0x0C` es 0,023.
+     `0x0C` es 0,0234375.
   13. Pasar al patrón siguiente de `x`
-     `0x0D` es 0,025.
+     `0x0D` es 0,025390625.
   14. Pasar al patrón siguiente de `x`
-     `0x0E` es 0,027.
+     `0x0E` es 0,02734375.
   15. Pasar al patrón siguiente de `x`
-     `0x0F` es 0,03.
+     `0x0F` es 0,029296875.
   16. Pasar al patrón siguiente de `x`
-     `0x10` es 0,031.
+     `0x10` es 0,03125.
   17. Pasar al patrón siguiente de `x`
-     `0x11` es 0,035.
+     `0x11` es 0,03515625.
   18. Pasar al patrón siguiente de `x`
-     `0x12` es 0,04.
+     `0x12` es 0,0390625.
   19. Pasar al patrón siguiente de `x`
-     `0x13` es 0,043.
+     `0x13` es 0,04296875.
   20. Pasar al patrón siguiente de `x`
-     `0x14` es 0,047.
+     `0x14` es 0,046875.
   21. Pasar al patrón siguiente de `x`
-     `0x15` es 0,05.
+     `0x15` es 0,05078125.
   22. Pasar al patrón siguiente de `x`
-     `0x16` es 0,055.
+     `0x16` es 0,0546875.
   23. Pasar al patrón siguiente de `x`
-     `0x17` es 0,06.
+     `0x17` es 0,05859375.
   24. Pasar al patrón siguiente de `x`
-     `0x18` es 0,062.
+     `0x18` es 0,0625.
   25. Pasar al patrón siguiente de `x`
-     `0x19` es 0,07.
+     `0x19` es 0,0703125.
   26. Pasar al patrón siguiente de `x`
-     `0x1A` es 0,08.
+     `0x1A` es 0,078125.
   27. Pasar al patrón siguiente de `x`
-     `0x1B` es 0,086.
+     `0x1B` es 0,0859375.
   28. Pasar al patrón siguiente de `x`
-     `0x1C` es 0,09.
+     `0x1C` es 0,09375.
   29. Pasar al patrón siguiente de `x`
-     `0x1D` es 0,1.
+     `0x1D` es 0,1015625.
   30. Pasar al patrón siguiente de `x`
-     `0x1E` es 0,11.
+     `0x1E` es 0,109375.
   31. Pasar al patrón siguiente de `x`
-     `0x1F` es 0,12.
+     `0x1F` es 0,1171875.
   32. Pasar al patrón siguiente de `x`
-     `0x20` es 0,13.
+     `0x20` es 0,125.
   33. Pasar al patrón siguiente de `x`
-     `0x21` es 0,14.
+     `0x21` es 0,140625.
   34. Pasar al patrón siguiente de `x`
-     `0x22` es 0,16.
+     `0x22` es 0,15625.
   35. Pasar al patrón siguiente de `x`
-     `0x23` es 0,17.
+     `0x23` es 0,171875.
   36. Pasar al patrón siguiente de `x`
-     `0x24` es 0,19.
+     `0x24` es 0,1875.
   37. Pasar al patrón siguiente de `x`
-     `0x25` es 0,2.
+     `0x25` es 0,203125.
   38. Pasar al patrón siguiente de `x`
-     `0x26` es 0,22.
+     `0x26` es 0,21875.
   39. Pasar al patrón siguiente de `x`
-     `0x27` es 0,23.
+     `0x27` es 0,234375.
   40. Pasar al patrón siguiente de `x`
      `0x28` es 0,25.
   41. Pasar al patrón siguiente de `x`
-     `0x29` es 0,28.
+     `0x29` es 0,28125.
   42. Pasar al patrón siguiente de `x`
-     `0x2A` es 0,3.
+     `0x2A` es 0,3125.
   43. Pasar al patrón siguiente de `x`
-     `0x2B` es 0,34.
+     `0x2B` es 0,34375.
   44. Pasar al patrón siguiente de `x`
-     `0x2C` es 0,38.
+     `0x2C` es 0,375.
   45. Pasar al patrón siguiente de `x`
-     `0x2D` es 0,4.
+     `0x2D` es 0,40625.
   46. Pasar al patrón siguiente de `x`
-     `0x2E` es 0,44.
+     `0x2E` es 0,4375.
   47. Pasar al patrón siguiente de `x`
-     `0x2F` es 0,47.
+     `0x2F` es 0,46875.
   48. Pasar al patrón siguiente de `x`
      `0x30` es 0,5.
   49. Pasar al patrón siguiente de `x`
-     `0x31` es 0,56.
+     `0x31` es 0,5625.
   50. Pasar al patrón siguiente de `x`
-     `0x32` es 0,6.
+     `0x32` es 0,625.
   51. Pasar al patrón siguiente de `x`
-     `0x33` es 0,7.
+     `0x33` es 0,6875.
   52. Pasar al patrón siguiente de `x`
      `0x34` es 0,75.
   53. Pasar al patrón siguiente de `x`
-     `0x35` es 0,8.
+     `0x35` es 0,8125.
   54. Pasar al patrón siguiente de `x`
-     `0x36` es 0,9.
+     `0x36` es 0,875.
   55. Pasar al patrón siguiente de `x`
-     `0x37` es 0,94.
+     `0x37` es 0,9375.
   56. Pasar al patrón siguiente de `x`
      `0x38` es 1.
   Fotograma 56
@@ -3491,35 +3491,35 @@ Historia
       [censo/entre-cero-y-uno] Entre 0 y 1: 55. Todas las ventanas de exponente negativo, y los subnormales.
       [censo/de-uno-a-dos] Desde 1 hasta 2: 1. Una sola ventana. En cada una hay los mismos números: tantos como fracciones distintas.
   57. Pasar al patrón siguiente de `x`
-     `0x39` es 1,1.
+     `0x39` es 1,125.
   58. Pasar al patrón siguiente de `x`
-     `0x3A` es 1,2.
+     `0x3A` es 1,25.
   59. Pasar al patrón siguiente de `x`
-     `0x3B` es 1,4.
+     `0x3B` es 1,375.
   60. Pasar al patrón siguiente de `x`
      `0x3C` es 1,5.
   61. Pasar al patrón siguiente de `x`
-     `0x3D` es 1,6.
+     `0x3D` es 1,625.
   62. Pasar al patrón siguiente de `x`
-     `0x3E` es 1,8.
+     `0x3E` es 1,75.
   63. Pasar al patrón siguiente de `x`
-     `0x3F` es 1,9.
+     `0x3F` es 1,875.
   64. Pasar al patrón siguiente de `x`
      `0x40` es 2.
   65. Pasar al patrón siguiente de `x`
-     `0x41` es 2,2.
+     `0x41` es 2,25.
   66. Pasar al patrón siguiente de `x`
      `0x42` es 2,5.
   67. Pasar al patrón siguiente de `x`
-     `0x43` es 2,8.
+     `0x43` es 2,75.
   68. Pasar al patrón siguiente de `x`
      `0x44` es 3.
   69. Pasar al patrón siguiente de `x`
-     `0x45` es 3,2.
+     `0x45` es 3,25.
   70. Pasar al patrón siguiente de `x`
      `0x46` es 3,5.
   71. Pasar al patrón siguiente de `x`
-     `0x47` es 3,8.
+     `0x47` es 3,75.
   72. Pasar al patrón siguiente de `x`
      `0x48` es 4.
   73. Pasar al patrón siguiente de `x`
@@ -3577,7 +3577,7 @@ Historia
   99. Pasar al patrón siguiente de `x`
      `0x63` es 44.
   100. Pasar al patrón siguiente de `x`
-     `0x64` es 50.
+     `0x64` es 48.
   101. Pasar al patrón siguiente de `x`
      `0x65` es 52.
   102. Pasar al patrón siguiente de `x`
@@ -3587,33 +3587,33 @@ Historia
   104. Pasar al patrón siguiente de `x`
      `0x68` es 64.
   105. Pasar al patrón siguiente de `x`
-     `0x69` es 70.
+     `0x69` es 72.
   106. Pasar al patrón siguiente de `x`
      `0x6A` es 80.
   107. Pasar al patrón siguiente de `x`
-     `0x6B` es 90.
+     `0x6B` es 88.
   108. Pasar al patrón siguiente de `x`
-     `0x6C` es 100.
+     `0x6C` es 96.
   109. Pasar al patrón siguiente de `x`
      `0x6D` es 104.
   110. Pasar al patrón siguiente de `x`
-     `0x6E` es 110.
+     `0x6E` es 112.
   111. Pasar al patrón siguiente de `x`
      `0x6F` es 120.
   112. Pasar al patrón siguiente de `x`
-     `0x70` es 130.
+     `0x70` es 128.
   113. Pasar al patrón siguiente de `x`
-     `0x71` es 140.
+     `0x71` es 144.
   114. Pasar al patrón siguiente de `x`
      `0x72` es 160.
   115. Pasar al patrón siguiente de `x`
-     `0x73` es 180.
+     `0x73` es 176.
   116. Pasar al patrón siguiente de `x`
-     `0x74` es 200.
+     `0x74` es 192.
   117. Pasar al patrón siguiente de `x`
-     `0x75` es 210.
+     `0x75` es 208.
   118. Pasar al patrón siguiente de `x`
-     `0x76` es 220.
+     `0x76` es 224.
   119. Pasar al patrón siguiente de `x`
      `0x77` es 240.
   Fotograma 119
@@ -3649,147 +3649,147 @@ Historia
   128. Pasar al patrón siguiente de `x`
      `0x80` es −0.
   129. Pasar al patrón siguiente de `x`
-     `0x81` es −0,002.
+     `0x81` es −0,001953125.
   130. Pasar al patrón siguiente de `x`
-     `0x82` es −0,004.
+     `0x82` es −0,00390625.
   131. Pasar al patrón siguiente de `x`
-     `0x83` es −0,006.
+     `0x83` es −0,005859375.
   132. Pasar al patrón siguiente de `x`
-     `0x84` es −0,008.
+     `0x84` es −0,0078125.
   133. Pasar al patrón siguiente de `x`
-     `0x85` es −0,01.
+     `0x85` es −0,009765625.
   134. Pasar al patrón siguiente de `x`
-     `0x86` es −0,012.
+     `0x86` es −0,01171875.
   135. Pasar al patrón siguiente de `x`
-     `0x87` es −0,014.
+     `0x87` es −0,013671875.
   136. Pasar al patrón siguiente de `x`
-     `0x88` es −0,016.
+     `0x88` es −0,015625.
   137. Pasar al patrón siguiente de `x`
-     `0x89` es −0,018.
+     `0x89` es −0,017578125.
   138. Pasar al patrón siguiente de `x`
-     `0x8A` es −0,02.
+     `0x8A` es −0,01953125.
   139. Pasar al patrón siguiente de `x`
-     `0x8B` es −0,021.
+     `0x8B` es −0,021484375.
   140. Pasar al patrón siguiente de `x`
-     `0x8C` es −0,023.
+     `0x8C` es −0,0234375.
   141. Pasar al patrón siguiente de `x`
-     `0x8D` es −0,025.
+     `0x8D` es −0,025390625.
   142. Pasar al patrón siguiente de `x`
-     `0x8E` es −0,027.
+     `0x8E` es −0,02734375.
   143. Pasar al patrón siguiente de `x`
-     `0x8F` es −0,03.
+     `0x8F` es −0,029296875.
   144. Pasar al patrón siguiente de `x`
-     `0x90` es −0,031.
+     `0x90` es −0,03125.
   145. Pasar al patrón siguiente de `x`
-     `0x91` es −0,035.
+     `0x91` es −0,03515625.
   146. Pasar al patrón siguiente de `x`
-     `0x92` es −0,04.
+     `0x92` es −0,0390625.
   147. Pasar al patrón siguiente de `x`
-     `0x93` es −0,043.
+     `0x93` es −0,04296875.
   148. Pasar al patrón siguiente de `x`
-     `0x94` es −0,047.
+     `0x94` es −0,046875.
   149. Pasar al patrón siguiente de `x`
-     `0x95` es −0,05.
+     `0x95` es −0,05078125.
   150. Pasar al patrón siguiente de `x`
-     `0x96` es −0,055.
+     `0x96` es −0,0546875.
   151. Pasar al patrón siguiente de `x`
-     `0x97` es −0,06.
+     `0x97` es −0,05859375.
   152. Pasar al patrón siguiente de `x`
-     `0x98` es −0,062.
+     `0x98` es −0,0625.
   153. Pasar al patrón siguiente de `x`
-     `0x99` es −0,07.
+     `0x99` es −0,0703125.
   154. Pasar al patrón siguiente de `x`
-     `0x9A` es −0,08.
+     `0x9A` es −0,078125.
   155. Pasar al patrón siguiente de `x`
-     `0x9B` es −0,086.
+     `0x9B` es −0,0859375.
   156. Pasar al patrón siguiente de `x`
-     `0x9C` es −0,09.
+     `0x9C` es −0,09375.
   157. Pasar al patrón siguiente de `x`
-     `0x9D` es −0,1.
+     `0x9D` es −0,1015625.
   158. Pasar al patrón siguiente de `x`
-     `0x9E` es −0,11.
+     `0x9E` es −0,109375.
   159. Pasar al patrón siguiente de `x`
-     `0x9F` es −0,12.
+     `0x9F` es −0,1171875.
   160. Pasar al patrón siguiente de `x`
-     `0xA0` es −0,13.
+     `0xA0` es −0,125.
   161. Pasar al patrón siguiente de `x`
-     `0xA1` es −0,14.
+     `0xA1` es −0,140625.
   162. Pasar al patrón siguiente de `x`
-     `0xA2` es −0,16.
+     `0xA2` es −0,15625.
   163. Pasar al patrón siguiente de `x`
-     `0xA3` es −0,17.
+     `0xA3` es −0,171875.
   164. Pasar al patrón siguiente de `x`
-     `0xA4` es −0,19.
+     `0xA4` es −0,1875.
   165. Pasar al patrón siguiente de `x`
-     `0xA5` es −0,2.
+     `0xA5` es −0,203125.
   166. Pasar al patrón siguiente de `x`
-     `0xA6` es −0,22.
+     `0xA6` es −0,21875.
   167. Pasar al patrón siguiente de `x`
-     `0xA7` es −0,23.
+     `0xA7` es −0,234375.
   168. Pasar al patrón siguiente de `x`
      `0xA8` es −0,25.
   169. Pasar al patrón siguiente de `x`
-     `0xA9` es −0,28.
+     `0xA9` es −0,28125.
   170. Pasar al patrón siguiente de `x`
-     `0xAA` es −0,3.
+     `0xAA` es −0,3125.
   171. Pasar al patrón siguiente de `x`
-     `0xAB` es −0,34.
+     `0xAB` es −0,34375.
   172. Pasar al patrón siguiente de `x`
-     `0xAC` es −0,38.
+     `0xAC` es −0,375.
   173. Pasar al patrón siguiente de `x`
-     `0xAD` es −0,4.
+     `0xAD` es −0,40625.
   174. Pasar al patrón siguiente de `x`
-     `0xAE` es −0,44.
+     `0xAE` es −0,4375.
   175. Pasar al patrón siguiente de `x`
-     `0xAF` es −0,47.
+     `0xAF` es −0,46875.
   176. Pasar al patrón siguiente de `x`
      `0xB0` es −0,5.
   177. Pasar al patrón siguiente de `x`
-     `0xB1` es −0,56.
+     `0xB1` es −0,5625.
   178. Pasar al patrón siguiente de `x`
-     `0xB2` es −0,6.
+     `0xB2` es −0,625.
   179. Pasar al patrón siguiente de `x`
-     `0xB3` es −0,7.
+     `0xB3` es −0,6875.
   180. Pasar al patrón siguiente de `x`
      `0xB4` es −0,75.
   181. Pasar al patrón siguiente de `x`
-     `0xB5` es −0,8.
+     `0xB5` es −0,8125.
   182. Pasar al patrón siguiente de `x`
-     `0xB6` es −0,9.
+     `0xB6` es −0,875.
   183. Pasar al patrón siguiente de `x`
-     `0xB7` es −0,94.
+     `0xB7` es −0,9375.
   184. Pasar al patrón siguiente de `x`
      `0xB8` es −1.
   185. Pasar al patrón siguiente de `x`
-     `0xB9` es −1,1.
+     `0xB9` es −1,125.
   186. Pasar al patrón siguiente de `x`
-     `0xBA` es −1,2.
+     `0xBA` es −1,25.
   187. Pasar al patrón siguiente de `x`
-     `0xBB` es −1,4.
+     `0xBB` es −1,375.
   188. Pasar al patrón siguiente de `x`
      `0xBC` es −1,5.
   189. Pasar al patrón siguiente de `x`
-     `0xBD` es −1,6.
+     `0xBD` es −1,625.
   190. Pasar al patrón siguiente de `x`
-     `0xBE` es −1,8.
+     `0xBE` es −1,75.
   191. Pasar al patrón siguiente de `x`
-     `0xBF` es −1,9.
+     `0xBF` es −1,875.
   192. Pasar al patrón siguiente de `x`
      `0xC0` es −2.
   193. Pasar al patrón siguiente de `x`
-     `0xC1` es −2,2.
+     `0xC1` es −2,25.
   194. Pasar al patrón siguiente de `x`
      `0xC2` es −2,5.
   195. Pasar al patrón siguiente de `x`
-     `0xC3` es −2,8.
+     `0xC3` es −2,75.
   196. Pasar al patrón siguiente de `x`
      `0xC4` es −3.
   197. Pasar al patrón siguiente de `x`
-     `0xC5` es −3,2.
+     `0xC5` es −3,25.
   198. Pasar al patrón siguiente de `x`
      `0xC6` es −3,5.
   199. Pasar al patrón siguiente de `x`
-     `0xC7` es −3,8.
+     `0xC7` es −3,75.
   200. Pasar al patrón siguiente de `x`
      `0xC8` es −4.
   201. Pasar al patrón siguiente de `x`
@@ -3847,7 +3847,7 @@ Historia
   227. Pasar al patrón siguiente de `x`
      `0xE3` es −44.
   228. Pasar al patrón siguiente de `x`
-     `0xE4` es −50.
+     `0xE4` es −48.
   229. Pasar al patrón siguiente de `x`
      `0xE5` es −52.
   230. Pasar al patrón siguiente de `x`
@@ -3857,33 +3857,33 @@ Historia
   232. Pasar al patrón siguiente de `x`
      `0xE8` es −64.
   233. Pasar al patrón siguiente de `x`
-     `0xE9` es −70.
+     `0xE9` es −72.
   234. Pasar al patrón siguiente de `x`
      `0xEA` es −80.
   235. Pasar al patrón siguiente de `x`
-     `0xEB` es −90.
+     `0xEB` es −88.
   236. Pasar al patrón siguiente de `x`
-     `0xEC` es −100.
+     `0xEC` es −96.
   237. Pasar al patrón siguiente de `x`
      `0xED` es −104.
   238. Pasar al patrón siguiente de `x`
-     `0xEE` es −110.
+     `0xEE` es −112.
   239. Pasar al patrón siguiente de `x`
      `0xEF` es −120.
   240. Pasar al patrón siguiente de `x`
-     `0xF0` es −130.
+     `0xF0` es −128.
   241. Pasar al patrón siguiente de `x`
-     `0xF1` es −140.
+     `0xF1` es −144.
   242. Pasar al patrón siguiente de `x`
      `0xF2` es −160.
   243. Pasar al patrón siguiente de `x`
-     `0xF3` es −180.
+     `0xF3` es −176.
   244. Pasar al patrón siguiente de `x`
-     `0xF4` es −200.
+     `0xF4` es −192.
   245. Pasar al patrón siguiente de `x`
-     `0xF5` es −210.
+     `0xF5` es −208.
   246. Pasar al patrón siguiente de `x`
-     `0xF6` es −220.
+     `0xF6` es −224.
   247. Pasar al patrón siguiente de `x`
      `0xF7` es −240.
   248. Pasar al patrón siguiente de `x`

@@ -80,7 +80,7 @@ describe('el decimal más corto', () => {
     const [entera = '', decimales = ''] = numero.split(',');
     const cifras = `${entera}${decimales}`.replace(/^0+/u, '');
     const exponente = escala + (entera === '0' ? cifras.length - decimales.length : entera.length) - 1;
-    const [primera = '', resto = ''] = [cifras.slice(0, 1), cifras.slice(1).replace(/0+$/u, '')];
+    const [primera, resto] = [cifras.slice(0, 1), cifras.slice(1).replace(/0+$/u, '')];
     return `${signo}${primera}${resto === '' ? '' : `.${resto}`}e${exponente}`;
   };
 

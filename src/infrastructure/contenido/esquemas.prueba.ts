@@ -1,0 +1,42 @@
+import { expect, test } from 'vitest';
+import type { Pieza } from '#dominio/anatomia/anatomia.ts';
+import { lamina } from './esquemas.ts';
+
+const con = (campos: Partial<Pieza>) => ({
+  id: 'lam-cache',
+  titulo: 'Una caché',
+  pregunta: '¿Dónde está cada línea?',
+  omite: ['Los tiempos.'],
+  fuentes: [{ recurso: 'r-1', lugar: 'p. 1' }],
+  piezas: [
+    { id: 'l1', padre: null, nombre: 'L1', categoria: 'implementacion', queEs: 'q', porQue: 'p', ...campos },
+  ],
+  relaciones: [],
+  recorridos: [],
+});
+
+test('una pieza puede decir cuánto cabe en ella y qué trozo ocupa', () => {
+  const datos = con({
+    cabida: [
+      { cuantos: 64, de: 'conjuntos' },
+      { cuantos: 8, de: 'vías' },
+    ],
+    ocupa: { regla: 'bits de la dirección', desde: 6, hasta: 11 },
+  });
+  expect(lamina.parse(datos)).toEqual(datos);
+  const enHexadecimal = con({ ocupa: { regla: 'direcciones', desde: '0x0', hasta: '0xffff' } });
+  expect(lamina.parse(enHexadecimal)).toEqual(enHexadecimal);
+});
+
+test.each([
+  ['una cabida sin nada', { cabida: [] }],
+  ['una cabida sin nombre', { cabida: [{ cuantos: 8 }] }],
+  ['un sitio en decimal y entre comillas', { ocupa: { regla: 'bits', desde: '6', hasta: 11 } }],
+  ['un trozo sin final', { ocupa: { regla: 'bits', desde: 6 } }],
+  ['un campo que no existe', { capacidad: 8 }],
+])('rechaza %s', (_, campos) => {
+  const datos = con({});
+  const [pieza] = datos.piezas;
+  expect(lamina.safeParse(datos).success).toBe(true);
+  expect(lamina.safeParse({ ...datos, piezas: [{ ...pieza, ...campos }] }).success).toBe(false);
+});

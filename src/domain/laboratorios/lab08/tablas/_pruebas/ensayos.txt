@@ -22,7 +22,7 @@
    En 0x10060 está la 2, que no es la que se busca. La lista acaba aquí: la 5 no está. [nodos/10060]
    La línea 0x10040 no estaba en la caché y llega de la memoria. [memoria/linea-10040]
 8. Pide una tabla de 8 cubos
-   Con 4 claves en 4 cubos la tabla está llena. Pide otra de 8, que ocupa 64 bytes, y la deja vacía. [tabla vieja]
+   Con 4 claves en 4 cubos la tabla está llena. Pide otra de 8, que ocupa 64 bytes, y la deja vacía. [tabla cubos vieja]
    La línea 0x100c0 no estaba en la caché y llega de la memoria. [memoria/linea-100c0]
 9. Vacía los cubos 0 a 3 de la tabla vieja
    Cuelga de los cubos nuevos los nodos que había en los cubos 0 a 3: la 1, la 3, la 2 y la 4. Los nodos no se mueven, solo cambia quién los señala. [nodos/10040 nodos/10080 nodos/10060 nodos/100a0]
@@ -681,7 +681,7 @@ Al final: 3 líneas traídas.
    Toca poner la clave 30. [operacion]
    A la clave 30 le toca la casilla 5. Está vacía: la 30 no puede estar más allá. [casillas/5 huella]
 23. Pide una tabla de 16 casillas
-   Las lápidas han gastado el sitio: solo hay 2 claves en 16 casillas. Pide otra tabla igual, de 128 bytes, y la deja vacía. [tabla vieja]
+   Las lápidas han gastado el sitio: solo hay 2 claves en 16 casillas. Pide otra tabla igual, de 128 bytes, y la deja vacía. [tabla casillas vieja]
    Las líneas 0x100c0 y 0x10100 no estaban en la caché y llegan de la memoria. [memoria/linea-100c0 memoria/linea-10100]
 24. Vacía las casillas 0 a 7 de la tabla vieja
    Copia en la tabla nueva las claves que había en las casillas 0 a 7: la 11 y la 12. A cada una le vuelve a tocar un sitio según su huella. [clave-11 clave-12]
@@ -1115,7 +1115,7 @@ Al final: 3 líneas traídas.
    Toca poner la clave 50. [operacion]
    A la clave 50 le toca el grupo 0, con la etiqueta 0x46. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Ninguno coincide y al grupo le quedan casillas vacías: la 50 no está. [grupos/0 huella]
 57. Pide una tabla de 32 casillas
-   Con 14 claves en 16 casillas la tabla está llena. Pide otra de 32, que ocupa 288 bytes, y la deja vacía. [tabla vieja]
+   Con 14 claves en 16 casillas la tabla está llena. Pide otra de 32, que ocupa 288 bytes, y la deja vacía. [tabla casillas vieja control]
    La línea 0x100c0 no estaba en la caché y llega de la memoria. [memoria/linea-100c0]
 58. Vacía las casillas 0 a 15 de la tabla vieja
    Copia en la tabla nueva las claves que había en las casillas 0 a 15: la 40, la 41, la 42, la 43, la 44, la 45, la 46, la 47, la 48, la 10, la 11, la 12, la 13 y la 49. A cada una le vuelve a tocar un sitio según su huella. [clave-40 clave-41 clave-42 clave-43 clave-44 clave-45 clave-46 clave-47 clave-48 clave-10 clave-11 clave-12 clave-13 clave-49]

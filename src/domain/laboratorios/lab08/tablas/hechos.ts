@@ -110,6 +110,7 @@ export type Hecho =
       readonly capacidad: number;
       readonly bytes: number;
       readonly n: number;
+      readonly conControl: boolean;
     }
   | {
       readonly tipo: 'muda';

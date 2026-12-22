@@ -7,6 +7,7 @@ import {
   guionDePiezas,
   idsQueSobran,
 } from '../comun/_pruebas/guion.ts';
+import { revisarRecorrido } from '#aplicacion/laboratorio/revision.ts';
 import type { Final } from '#dominio/laboratorios/nucleo/motor.ts';
 import { escenaComparada } from '#dominio/laboratorios/nucleo/historias.ts';
 import { ensayos } from './_pruebas/ensayos.ts';
@@ -45,6 +46,30 @@ describe('lo que se lee en la mesa', () => {
 
   it('solo existen las piezas que se enseñan', () => {
     expect(idsQueSobran(mesaDeTablas)).toEqual([]);
+  });
+});
+
+describe('las operaciones hechas de una vez', () => {
+  // Dos historias por escena como mucho: con el doble de números salen todas.
+  const historias = mesaDeTablas.escenarios.flatMap((_, orden) => [2 * orden, 2 * orden + 1]);
+
+  it.each(historias)('la historia %i se cuenta igual de bien', (historia) => {
+    const deUnaVez = Array.from({ length: 40 }, () => ({
+      tipo: 'propia' as const,
+      accion: { tipo: 'terminar' as const },
+    }));
+    expect(revisarRecorrido(mesaDeTablas, historia, deUnaVez)).toEqual([]);
+  });
+
+  // En unas historias la clave cabe y en otras la tabla tiene que crecer.
+  it.each(historias)('poner otra clave en la historia %i también', (historia) => {
+    const decisiones = [
+      { tipo: 'pedir' as const, operacion: { tipo: 'poner' as const, clave: 0 } },
+      { tipo: 'terminar' as const },
+      { tipo: 'pedir' as const, operacion: { tipo: 'poner' as const, clave: 3 } },
+      { tipo: 'terminar' as const },
+    ].map((accion) => ({ tipo: 'propia' as const, accion }));
+    expect(revisarRecorrido(mesaDeTablas, historia, decisiones)).toEqual([]);
   });
 });
 

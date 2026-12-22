@@ -266,13 +266,13 @@ function contar({ hecho }: Paso): Narracion {
       };
     }
     case 'pide-tabla': {
-      const { que, antes, capacidad, bytes, n } = hecho;
+      const { que, antes, capacidad, bytes, n, conControl } = hecho;
       return {
         texto:
           capacidad === antes
             ? `Las lápidas han gastado el sitio: solo hay ${cuantas(n, 'clave', 'claves')} en ${antes} casillas. Pide otra tabla igual, de ${tamano(bytes)}, y la deja vacía.`
             : `Con ${cuantas(n, 'clave', 'claves')} en ${antes} ${que} la tabla está llena. Pide otra de ${capacidad}, que ocupa ${tamano(bytes)}, y la deja vacía.`,
-        piezas: ['tabla', 'vieja'],
+        piezas: ['tabla', que, 'vieja', ...(conControl ? ['control'] : [])],
       };
     }
     case 'muda':

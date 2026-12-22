@@ -40,7 +40,7 @@ export function crecer(g: GrabadoraDeTabla, forma: Forma, { tanda, limpiar, muda
   const tabla = tablaEn(forma, capacidad, reservar(g, forma, bytes));
   limpiar(g, tabla);
   g.ponerCabecera({ tabla, vieja, libres: maximoDe(forma, capacidad) });
-  g.paso({ tipo: 'pide-tabla', que, antes, capacidad, bytes, n });
+  g.paso({ tipo: 'pide-tabla', que, antes, capacidad, bytes, n, conControl: tabla.control !== null });
   for (let desde = 0; desde < antes; desde += tanda) {
     const hasta = Math.min(antes, desde + tanda);
     const claves = mudar(g, vieja, tabla, desde, hasta);

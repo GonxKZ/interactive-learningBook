@@ -46,13 +46,19 @@ export const VISTOS: Readonly<Record<Fallo, Readonly<Partial<Record<Detector, st
   'uso-tras-liberar': {
     memcheck: 'El bloque está apuntado como liberado.',
     asan: 'Su sombra es `fd` y sigue en cuarentena.',
+    tsan: 'Al liberarlo apunta que el bloque ha dejado de existir.',
   },
-  'uso-mucho-despues': {},
+  'uso-mucho-despues': {
+    memcheck:
+      'El bloque sigue en su cola, porque para hacer sitio suelta primero los de un millón de bytes o más.',
+  },
   'libera-dos-veces': {
     memcheck: 'Su `free` mira si el bloque está vivo.',
     asan: 'Su `free` mira si el bloque está vivo.',
   },
-  'uso-tras-volver': {},
+  'uso-tras-volver': {
+    asan: 'Guarda las variables de la función en otro sitio y lo marca al volver.',
+  },
   'lee-sin-escribir': {
     memcheck: 'Un salto depende de bits a los que nadie ha dado valor.',
     msan: 'Un salto depende de bits a los que nadie ha dado valor.',

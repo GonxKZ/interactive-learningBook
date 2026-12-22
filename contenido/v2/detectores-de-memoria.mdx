@@ -42,7 +42,7 @@ Escribir en `apodo[3]` y escribir en `apodo[24]` son para la máquina la misma i
 
 Hay que poner entonces una pregunta delante de cada lectura y de cada escritura: ¿se puede tocar esto? Y se va a hacer tantas veces que cada instrucción de más se nota. Hay dos maneras de ponerla.
 
-La primera no necesita el código fuente. Valgrind toma el programa ya compilado, lo traduce a trozos mientras se ejecuta y mete las comprobaciones entre sus instrucciones <F id="04-paper-2007-nethercote-valgrind-2007" en="§1, pág. 1" />. Vale para cualquier ejecutable, esté escrito en el lenguaje que esté, y vigila también las bibliotecas que usa. A cambio va despacio. Sus autores hablaban en 2005 de programas entre 20 y 30 veces más lentos <F id="04-paper-2005-seward-memcheck-2005" en="pág. 1" />.
+La primera no necesita el código fuente. Valgrind toma el programa ya compilado, lo traduce a trozos mientras se ejecuta y mete las comprobaciones entre sus instrucciones <F id="04-paper-2007-nethercote-valgrind-2007" en="§1, pág. 1" />. Le da igual en qué lenguaje estuviera escrito, y vigila también las bibliotecas que usa. A cambio va despacio. Sus autores hablaban en 2005 de programas entre 20 y 30 veces más lentos <F id="04-paper-2005-seward-memcheck-2005" en="pág. 1" />.
 
 La segunda es que las ponga el compilador, que ya está escribiendo las instrucciones. A las comprobaciones que añade se les llama <Define id="sanitizador">sanitizador</Define>, y se piden con `-fsanitize=`. Hay que recompilar, y lo que no se recompile se queda sin vigilar. A cambio, las comprobaciones son instrucciones del propio programa y no hay que traducir nada mientras corre, así que va mucho más deprisa.
 
@@ -169,7 +169,7 @@ El último caso es el de quien guarda una tabla en una variable global y no se m
 
 AddressSanitizer leía un byte de otra parte antes de cada escritura. Esa otra parte es la <Define id="memoria-sombra">memoria sombra</Define>, en inglés *shadow memory*, una zona del propio proceso en la que se apunta qué se puede tocar del resto. La idea es más antigua y Memcheck tiene la suya. Lo que <Hito id="ms-2012-asan-dynamic-memory-detection">Serebryany y sus compañeros de Google</Hito> publicaron en 2012 es una manera de que ocupe poco y se encuentre enseguida <F id="04-paper-2012-serebryany-asan-2012" en="§3.1, pág. 3" />.
 
-Se apoya en que `malloc` siempre da direcciones que son múltiplos de ocho. Si divides la memoria en grupos de ocho bytes, un grupo solo puede estar de nueve maneras: se pueden tocar los ocho, o los siete primeros, o los seis primeros, y así hasta ninguno. Nueve casos caben de sobra en un byte.
+Apuntar byte a byte costaría tanta memoria como la del programa. Mira dónde hace falta. El bloque de `apodo` mide 24 bytes. Hasta el 23 se puede tocar todo y desde el 24 no se puede tocar nada, así que solo hay que saber dónde está esa frontera. Como `malloc` da siempre múltiplos de 16, si partes el bloque en grupos de ocho, la frontera de `apodo` cae justo entre dos. La de uno de 13 bytes caería dentro del segundo, y para contarlo basta con el número de bytes que quedan a este lado, cinco. Con un byte de sombra por cada grupo de ocho sobra.
 
 <Comparativa titulo="Lo que dice un byte de sombra">
 
@@ -213,7 +213,7 @@ Los `fa` que rodean al bloque son <Define id="zona-roja">zonas rojas</Define>, *
 
 <Lamina id="lam-memoria-sombra-de-asan" />
 
-Con la sombra ya se entiende la comprobación. Primero se mira si el byte es 0, que es lo que pasa casi siempre, y en ese caso no hay nada más que hacer. Si no lo es, hay que ver hasta qué byte del grupo llega el acceso y compararlo con el número <F id="04-paper-2012-serebryany-asan-2012" en="§3.2, pág. 4" />:
+Con la sombra ya se entiende la comprobación. Supón que en aquel bloque de 13 alguien lee un `int` que empieza en el byte 10. Está en el segundo grupo, el que tiene un `05`, y dentro de él ocupa del 2 al 5. Haría falta que se pudieran tocar seis, y solo se pueden cinco. Con un `00` no habría ni que echar la cuenta, y es lo que pasa casi siempre. En C se escribiría así <F id="04-paper-2012-serebryany-asan-2012" en="§3.2, pág. 4" />:
 
 ```c
 k = *sombra;
@@ -337,7 +337,7 @@ Hay quien sí lo ve, y ni siquiera es un detector. `_FORTIFY_SOURCE` hace que el
 
 <Desarrolla tema="msan" />
 
-Un bloque recién pedido tiene la sombra a `00`, y ASan deja leer en él lo que haya. Encontrar lecturas de memoria sin valor es el trabajo de Memcheck, y MemorySanitizer hace lo mismo desde el compilador. Solo está en Clang. Su sombra ocupa tanto como la memoria del programa, un bit por cada bit <F id="04-paper-2015-stepanov-msan-2015" en="pág. 2" />, y también deja copiar y sumar sin protestar hasta que el valor decide algo. Sus autores midieron programas 2,5 veces más lentos y con el doble de memoria <F id="04-paper-2015-stepanov-msan-2015" en="pág. 1" />.
+Un bloque recién pedido tiene la sombra a `00`, y ASan deja leer en él lo que haya. Encontrar lecturas de memoria sin valor es el trabajo de Memcheck, y MemorySanitizer hace lo mismo desde el compilador. Solo está en Clang. Su sombra ocupa tanto como la memoria del programa, un bit por cada bit <F id="04-paper-2015-stepanov-msan-2015" en="pág. 2" />, y también deja copiar y sumar sin protestar hasta que el valor decide algo. Con una diferencia: si se lo das a una función o una función lo devuelve, avisa en ese momento <F id="04-especificacion-2025-clang-msan" en="«Introduction»" />. Sus autores midieron programas 2,5 veces más lentos y con el doble de memoria <F id="04-paper-2015-stepanov-msan-2015" en="pág. 1" />.
 
 Sacar las comprobaciones del compilador tiene una consecuencia que con ASan apenas se nota. Aquí `rellenar` está en otro archivo.
 
@@ -430,7 +430,7 @@ Tres de las cinco dan 2000, que es lo correcto. Un error que solo se ve a ratos 
 
 TSan no mira el resultado. Mira si dos hilos distintos han tocado la misma memoria, uno al menos para escribir, sin que nada obligue a uno a ir antes que el otro. El informe trae los dos accesos, cada uno con su hilo y su línea. En este, el hilo T1 ya había terminado cuando T2 leyó la variable, y le da igual. Que uno acabara antes fue suerte, y otro día no lo será.
 
-De los que pone el compilador es el más caro. El manual de Clang habla de programas entre 5 y 15 veces más lentos y entre 5 y 10 veces más memoria <F id="06-2026-clang-thread-sanitizer" en="«Introduction»" />. Y necesita que las pruebas usen hilos de verdad, porque de dos accesos que no han ocurrido no puede decir nada.
+Es caro. El manual de Clang habla de programas entre 5 y 15 veces más lentos y entre 5 y 10 veces más memoria <F id="06-2026-clang-thread-sanitizer" en="«Introduction»" />. Y necesita que las pruebas usen hilos de verdad, porque de dos accesos que no han ocurrido no puede decir nada.
 
 ## La etiqueta puede viajar en el puntero
 
@@ -440,9 +440,9 @@ El salto de un bloque a otro y la cuarentena vacía tienen la misma raíz. La so
 
 Sitio hay. Una dirección ocupa 64 bits y los programas de hoy no los llenan. En AArch64, el procesador puede ignorar los ocho bits de más arriba, de modo que un puntero con cualquier cosa escrita en ellos sigue llevando al mismo sitio. A un puntero que aprovecha esos bits para llevar otro dato se le llama <Define id="puntero-etiquetado">puntero etiquetado</Define>, *tagged pointer*.
 
-HWASan, el AddressSanitizer con ayuda del hardware, funciona así <F id="04-especificacion-2025-clang-hwasan" en="«Algorithm»" />. A cada bloque le toca al azar una etiqueta de ocho bits. Se escribe en la parte alta del puntero que devuelve `malloc` y también en la sombra, una por cada 16 bytes. Antes de cada acceso se comparan las dos. Al liberar, la memoria recibe otra etiqueta, y los punteros viejos se quedan con la que tenían. No hacen falta zonas rojas ni cuarentena.
+Vuelve a la nota que se leía 300 MB después. Imagina que `malloc` saca un número al azar, `2a`, y lo apunta en dos sitios: en los bits de arriba del puntero y en la sombra de la nota. Cada vez que alguien use el puntero, se comparan. Cuando la nota se libera, su sombra pasa a decir `91`, y el puntero viejo sigue con su `2a` por mucha memoria que se pida después. Eso es HWASan, el AddressSanitizer con ayuda del hardware, que guarda un byte de sombra por cada 16 de memoria <F id="04-especificacion-2025-clang-hwasan" en="«Algorithm»" />. No necesita zonas rojas ni cuarentena.
 
-En un x86-64 corriente no se puede ejecutar, porque su procesador no ignora esos bits. Intel tiene una función parecida, LAM, que todavía está en pocos equipos. Pero la idea se entiende con un programa que ponga y quite las etiquetas a mano.
+Este programa hace las dos comparaciones a mano.
 
 <Codigo ejemplo="detectores-de-memoria/etiquetas" archivo="etiquetas.c" />
 
@@ -452,17 +452,13 @@ En un x86-64 corriente no se puede ejecutar, porque su procesador no ignora esos
 
 Con ocho bits hay 256 etiquetas. Si se reparten al azar, más o menos una de cada 256 veces el bloque equivocado tendrá la misma, y el error pasará sin ruido. A cambio detecta un salto a cualquier distancia y un uso tras liberar de hace una semana.
 
-El núcleo de Linux usa estas mismas ideas para vigilarse a sí mismo. Se llama KASAN y hay que elegir una de tres maneras al compilarlo <F id="04-especificacion-2025-kdoc-kasan" en="«Overview»" />.
+Los procesadores x86-64 no ignoran los bits de arriba, salvo los pocos que tienen una extensión de Intel, LAM. Clang se las arregla con la tabla de páginas. Coloca la misma memoria en varias direcciones a la vez, y la etiqueta es cuál de ellas usas <F id="04-especificacion-2025-clang-hwasan" en="«Introduction» y «Supported architectures»" />. Está a medias y solo vigila el montón, pero con la nota nos basta. La hemos leído cuarenta veces, siempre con los 300 MB por medio.
 
-<Comparativa titulo="Los tres modos de KASAN">
+<Salida ejemplo="detectores-de-memoria/etiquetas-de-verdad" />
 
-| Modo | Cómo vigila | Dónde se puede usar | Para qué |
-|---|---|---|---|
-| Genérico | Con sombra, como ASan | En x86-64, arm64 y varias más | Depurar, con mucha memoria de sobra |
-| Etiquetas en software | Como HWASan | Solo en arm64 | Probar en aparatos con poca memoria |
-| Etiquetas en hardware | Las compara el procesador | En arm64 con la extensión MTE | Dejarlo puesto en los aparatos de los usuarios |
+ASan no habría avisado ninguna vez, y HWASan avisa casi siempre. Las etiquetas que han salido van del 1 al 7, de modo que aquí solo tienen tres bits, y las veces que calla son las que a la memoria le ha tocado la misma que llevaba el puntero. (Este programa mira él mismo la primera letra. HWASan no vigila lo que lee `printf`, y con el `nota.c` de antes no dice nada.)
 
-</Comparativa>
+Linux se vigila a sí mismo con estas mismas ideas. La herramienta se llama KASAN, y al compilar el núcleo se elige uno de sus tres modos <F id="04-especificacion-2025-kdoc-kasan" en="«Overview»" />. El primero usa una sombra como la de ASan. Gasta mucho y se deja para depurar. El segundo pone etiquetas como HWASan, y el tercero se las encarga al procesador, si es uno de Arm con la extensión MTE. Ahí ya no hay instrucciones añadidas, y cuesta tan poco que se puede dejar puesto en los aparatos que se venden.
 
 ## El optimizador puede llevarse el error antes
 
@@ -536,7 +532,7 @@ Sería cómodo encenderlos todos a la vez. Le hemos pedido a cada compilador tod
 
 UBSan va con cualquiera, porque solo añade comparaciones. Los otros tres no se pueden mezclar, ya que cada uno quiere poner su propia sombra y su propio `malloc`. (Donde pone `falta`, GCC no tiene MemorySanitizer.)
 
-Así que hacen falta varios ejecutables. Un reparto que cuesta poco es pasar las pruebas en cada cambio con ASan y UBSan juntos y con el código de salida puesto para que fallen, y cada noche, otra vez con TSan las que usan hilos. MemorySanitizer merece un ejecutable propio si puedes recompilar todas las bibliotecas. Si no puedes, Memcheck sobre el ejecutable normal encuentra lo mismo y solo pide paciencia.
+Así que hacen falta varios ejecutables. Un reparto que cuesta poco es pasar las pruebas en cada cambio con ASan y UBSan juntos y con el código de salida puesto para que fallen, y cada noche, otra vez con TSan las que usan hilos. MemorySanitizer merece un ejecutable propio si puedes recompilar todas las bibliotecas. Si no puedes, Memcheck busca lo mismo en el ejecutable normal y solo pide paciencia.
 
 ## En verde no quiere decir correcto
 
@@ -546,7 +542,15 @@ Hemos provocado catorce errores, uno por uno, delante de seis detectores. Cada c
 
 <Lamina id="lam-que-ve-cada-detector" />
 
-PENDIENTE-MATRIZ
+Tres de los catorce no los ve ninguno. El índice que cae en otro bloque y el miembro de al lado ya los conoces. El tercero es el de la energía del capítulo anterior, el que tomaba una partícula por otra porque había nacido en su sitio. Nadie toca ahí un byte que no deba, y los seis callan.
+
+Otros cinco los ve uno solo, y cada vez es uno distinto. Si quitas de tus pruebas cualquiera de los seis menos MemorySanitizer, se te escapa algo de esta lista. (Lo que ve MemorySanitizer aquí lo ve también Memcheck, más despacio y sin recompilar.)
+
+Hay una casilla que no esperábamos. La cola de Memcheck es más corta que la de ASan, de 20 millones de bytes, y aun así avisa del uso después de 400 MB. Para hacer sitio suelta primero los bloques de un millón de bytes o más <F id="04-especificacion-2025-valgrind-mc-manual" en="§4.3, «--freelist-big-blocks»" />, y el de 24 sigue esperando. Si los que pasan en medio miden un byte menos, la cola los trata a todos igual. Memcheck avisa también, pero acusa a otro.
+
+<Salida ejemplo="detectores-de-memoria/matriz" paso="a-quien-culpa" />
+
+En el segundo caso el bloque de 24 salió de la cola, uno de los grandes se quedó con su sitio y también se liberó. Memcheck ve una dirección que no tiene dueño y nombra al último que tuvo.
 
 <Mito n={20} />
 

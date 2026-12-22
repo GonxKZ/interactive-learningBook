@@ -1,0 +1,33 @@
+{
+  "id": "detectores-de-memoria/etiquetas-de-verdad",
+  "huella": "f5ce5040e6684ad429f05891ada61dd3ccbd5d5a9a2bf511d8e49c65dd7e293b",
+  "huellas": {
+    "manifiesto": "da18041183b2b84d465ba9debb125f8a01e782107537065ad419d772a033ede1",
+    "archivos": [
+      {
+        "nombre": "nota.c",
+        "huella": "922aee65fa28e1c8ff5990a1b3557f9644ad415663c2a072f9912e9fd19979c0"
+      },
+      {
+        "nombre": "cuarenta.sh",
+        "huella": "4e873ea4b679f29bb0f69e4ace3e84b5a60d67e406ec495994a57fb9d7904525"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T07:45:21.054Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cuarenta",
+      "orden": "clang -std=c23 -g -fsanitize=hwaddress -fsanitize-hwaddress-experimental-aliasing nota.c -o nota && sh cuarenta.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "avisa 37 veces de 40\netiquetas del puntero: 01 02 03 04 05 06 07\n",
+      "errores": ""
+    }
+  ]
+}

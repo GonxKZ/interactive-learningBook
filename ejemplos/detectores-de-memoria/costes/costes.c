@@ -16,8 +16,13 @@ int main() {
     double antes = milisegundos();
     unsigned x = 1;
     for (int i = 0; i < VUELTAS; i++)
-        x = tabla[x % CASILLAS] + i;
-    double leer = milisegundos() - antes;
+        x = tabla[x % CASILLAS] + i;       // cada lectura dice cuál es la siguiente
+    double en_cadena = milisegundos() - antes;
+
+    antes = milisegundos();
+    for (int i = 0; i < VUELTAS; i++)
+        x += tabla[i % CASILLAS];          // ninguna espera a la anterior
+    double seguidas = milisegundos() - antes;
 
     antes = milisegundos();
     for (int i = 0; i < VUELTAS; i++) {
@@ -28,7 +33,7 @@ int main() {
     }
     double pedir = milisegundos() - antes;
 
-    printf("%.2f %.2f\n", leer, pedir);
+    printf("%.3f %.3f %.3f\n", en_cadena, seguidas, pedir);
     free(tabla);
     return x == 42;
 }

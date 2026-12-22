@@ -8,7 +8,7 @@
   "pasos": [
     {
       "id": "medir",
-      "titulo": "Leer un millón de casillas y pedir un millón de bloques",
+      "titulo": "Leer un millón de casillas de dos maneras y pedir un millón de bloques",
       "orden": "sh medir.sh",
       "espera": {
         "clase": "exito",

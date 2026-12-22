@@ -13,11 +13,22 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "fuera-del-bloque"
+          "patron": "^misma-direccion( +-){6} *$"
         }
       },
       "limites": {
         "segundos": 600
+      }
+    },
+    {
+      "id": "a-quien-culpa",
+      "titulo": "A qué bloque acusa Memcheck, según lo que midan los que pasan en medio",
+      "orden": "for n in 1000000 999999; do sed \"s/1 << 20/$n/\" errores.c >otro.c; gcc -std=c23 -g -O0 -w -pthread otro.c -o otro; echo \"con bloques de $n bytes\"; valgrind ./otro uso-mucho-despues 2>&1 | grep -o 'is 0 bytes.*'; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^is 0 bytes inside a block of size 24 free'd$"
+        }
       }
     }
   ],

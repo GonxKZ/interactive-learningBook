@@ -69,7 +69,7 @@ const DE_LOS_ERRORES: Readonly<Record<Fallo, Ficha>> = {
   },
   'uso-mucho-despues': {
     queEs: 'Lo mismo, después de pedir y liberar 400 MB.',
-    porQue: 'El bloque ha salido de la cola en la que esperaba y ya es de otro.',
+    porQue: 'En esos 400 MB, la cola en la que esperan los bloques liberados se ha tenido que vaciar.',
     termino: 'uso-tras-liberar',
   },
   'libera-dos-veces': {
@@ -186,11 +186,10 @@ const lamina: Lamina = {
   recorridos: [
     {
       id: 'los-que-pasan',
-      titulo: 'Los que llegan delante',
+      titulo: 'Los que no ve nadie',
       pasos: [
         { pieza: 'fuera-y-muy-lejos', texto: 'Cae en memoria buena, la de otro.' },
         { pieza: 'fuera-del-campo', texto: 'No llega a salir de su `struct`.' },
-        { pieza: 'uso-mucho-despues', texto: 'Llega cuando ya nadie se acuerda del bloque viejo.' },
         { pieza: 'misma-direccion', texto: 'Ni siquiera toca la memoria.' },
       ],
     },
@@ -198,6 +197,8 @@ const lamina: Lamina = {
       id: 'los-de-uno-solo',
       titulo: 'Los que dependen de una sola hoja',
       pasos: [
+        { pieza: 'uso-mucho-despues', texto: 'Si quitas Memcheck, pasa.' },
+        { pieza: 'uso-tras-volver', texto: 'Si quitas ASan, pasa.' },
         { pieza: 'se-pasa-del-maximo', texto: 'Si quitas UBSan, pasa.' },
         { pieza: 'carrera', texto: 'Si quitas TSan, pasa.' },
         { pieza: 'otro-tipo', texto: 'Si quitas TypeSanitizer, pasa. Con GCC no lo tienes.' },

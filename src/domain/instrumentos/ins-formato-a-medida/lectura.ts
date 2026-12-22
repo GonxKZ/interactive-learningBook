@@ -50,6 +50,8 @@ export interface Estado {
   readonly modo: Modo;
   /** El número escrito, exacto («13/2»). Es `null` si no se pudo leer o si los bits no son un número. */
   readonly exacto: string | null;
+  /** Si el número escrito es el −0. Como fracción exacta no se distingue del 0. */
+  readonly menosCero: boolean;
   readonly fase: Fase;
   readonly vecinos: Vecinos | null;
   readonly resultado: Guardado | null;
@@ -63,6 +65,12 @@ export function valorEscrito(texto: string): string | null {
   const valor = deTexto(texto);
   return valor === null ? null : clave(valor);
 }
+
+export const esCero = (exacto: string | null): boolean => exacto === clave(CERO);
+
+/** El número escrito, como se lee. */
+export const escritoDe = ({ exacto, menosCero }: Pick<Estado, 'exacto' | 'menosCero'>): string | null =>
+  exacto === null ? null : menosCero ? '−0' : decimal(deClave(exacto));
 
 export const haLlegadoA = ({ fase }: Pick<Estado, 'fase'>, otra: Fase): boolean =>
   FASES.indexOf(fase) >= FASES.indexOf(otra);
@@ -88,9 +96,12 @@ export const guardar = (formato: Formato, negativo: boolean, orden: bigint, empa
   bits: bitsDe(formato, negativo, orden),
 });
 
-export function calcularGuardado(formato: Formato, exacto: Racional, modo: Modo): Guardado {
+export function calcularGuardado(
+  { formato, modo, menosCero }: Pick<Estado, 'formato' | 'modo' | 'menosCero'>,
+  exacto: Racional,
+): Guardado {
   const { negativo, orden, empate } = redondear(formato, exacto, modo);
-  return guardar(formato, negativo, orden, empate);
+  return guardar(formato, negativo || menosCero, orden, empate);
 }
 
 export interface Zona {

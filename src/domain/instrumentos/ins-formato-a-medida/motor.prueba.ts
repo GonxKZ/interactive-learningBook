@@ -107,6 +107,44 @@ describe('de un número a sus bits', () => {
     expect(textos[4]).toBe('El cero se guarda con el exponente y la fracción a cero, `0000` y `000`.');
   });
 
+  it('en mitad del hueco se guarda el 0, y no lo decide el último bit', () => {
+    const sin = (escrito: string): string | undefined => historia({ valor: escrito, subnormales: false })[3];
+    expect(sin('1/128')).toBe('Está a la misma distancia de los dos. Aquí se guarda el 0.');
+    expect(sin('-1/128')).toBe('Está a la misma distancia de los dos. Aquí se guarda el −0.');
+    expect(sin('0,0079')).toBe('El más cercano es 0,015625. El otro está más lejos.');
+    expect(sin('0,0166015625')).toBe(
+      'Está a la misma distancia de los dos. Gana el 0,015625, porque su último bit es un 0.',
+    );
+    expect(historia({ valor: '1/1024' })[3]).toBe(
+      'Está a la misma distancia de los dos. Gana el 0, porque su último bit es un 0.',
+    );
+  });
+
+  it('el −0 conserva su signo de principio a fin', () => {
+    for (const escrito of ['-0', '−0', ' -0,0']) {
+      expect(historia({ valor: escrito })).toEqual([
+        '−0 no está en ninguna ventana. Tiene un patrón de bits para él.',
+        'No hay ningún paso que contar.',
+        '−0 es uno de los números del formato y no hay que elegir.',
+        'Se guarda −0, sin error.',
+        'El cero se guarda con el exponente y la fracción a cero, `0000` y `000`.',
+      ]);
+    }
+    const guardado = final({ valor: '-0' });
+    expect(bits(guardado)).toBe('1 0000 000');
+    expect(valor(guardado, 'numero')).toBe('−0');
+    expect(valor(hacer({ valor: '-0' }, AVANZAR, AVANZAR, AVANZAR), 'vecino-de-abajo')).toBe('−0');
+  });
+
+  it('el signo del cero se puede cambiar, y solo lo tiene el cero', () => {
+    const cambiar: Accion = { tipo: 'bit', campo: 'signo', lugar: 0 };
+    expect(valor(final({ valor: '0' }, cambiar), 'numero')).toBe('−0');
+    expect(valor(final({ valor: '-0' }, cambiar), 'numero')).toBe('0');
+    expect(valor(final({ valor: '6,5' }, cambiar), 'numero')).toBe('−6,5');
+    expect(valor(hacer({ valor: '-6,5' }), 'numero')).toBe('−6,5');
+    expect(valor(hacer({ valor: '1-0' }), 'numero')).toBe('no es un número');
+  });
+
   it('si pasa del mayor acaba en infinito', () => {
     expect(historia({ valor: '250' })).toEqual([
       '250 está en la ventana que va de 128 a 256, así que su exponente es 7.',

@@ -1,0 +1,1593 @@
+{
+  "herramientas": [
+    "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "javac 21.0.13.1",
+    "Version 6.0.3",
+    "Python 3.14.4"
+  ],
+  "mensajes": [
+    "caso.cpp: In instantiation of 'T mayor(T, T) [with T = Carta]':\ncaso.cpp:31:30:   required from here\n   31 |     std::printf(\"%d\\n\", mayor(Carta{7}, Carta{9}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:26:7: error: 'struct Carta' has no member named 'mostrar'\n   26 |     a.mostrar();\n      |     ~~^~~~~~~",
+    "caso.cpp: In instantiation of 'T mayor(T, T) [with T = Carta]':\ncaso.cpp:31:30:   required from here\n   31 |     std::printf(\"%d\\n\", mayor(Carta{7}, Carta{7}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:26:7: error: 'struct Carta' has no member named 'mostrar'\n   26 |     a.mostrar();\n      |     ~~^~~~~~~",
+    "caso.cpp: In instantiation of 'T mayor(T, T) [with T = Punto]':\ncaso.cpp:31:30:   required from here\n   31 |     std::printf(\"%d\\n\", mayor(Punto{7}, Punto{9}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:24:11: error: no match for 'operator>' (operand types are 'Punto' and 'Punto')\n   24 |     if (a > b) return a;\n      |         ~~^~~\ncaso.cpp:25:11: error: no match for 'operator>' (operand types are 'Punto' and 'Punto')\n   25 |     if (b > a) return b;\n      |         ~~^~~\ncaso.cpp:26:7: error: 'struct Punto' has no member named 'mostrar'\n   26 |     a.mostrar();\n      |     ~~^~~~~~~",
+    "caso.cpp: In instantiation of 'T mayor(T, T) [with T = Punto]':\ncaso.cpp:31:30:   required from here\n   31 |     std::printf(\"%d\\n\", mayor(Punto{7}, Punto{7}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:24:11: error: no match for 'operator>' (operand types are 'Punto' and 'Punto')\n   24 |     if (a > b) return a;\n      |         ~~^~~\ncaso.cpp:25:11: error: no match for 'operator>' (operand types are 'Punto' and 'Punto')\n   25 |     if (b > a) return b;\n      |         ~~^~~\ncaso.cpp:26:7: error: 'struct Punto' has no member named 'mostrar'\n   26 |     a.mostrar();\n      |     ~~^~~~~~~",
+    "caso.cpp: In instantiation of 'T mayor(T, T) [with T = Carta]':\ncaso.cpp:36:30:   required from here\n   36 |     std::printf(\"%d\\n\", mayor(Carta{7}, Carta{9}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:31:7: error: 'struct Carta' has no member named 'mostrar'\n   31 |     a.mostrar();\n      |     ~~^~~~~~~",
+    "caso.cpp: In instantiation of 'T mayor(T, T) [with T = Carta]':\ncaso.cpp:36:30:   required from here\n   36 |     std::printf(\"%d\\n\", mayor(Carta{7}, Carta{7}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:31:7: error: 'struct Carta' has no member named 'mostrar'\n   31 |     a.mostrar();\n      |     ~~^~~~~~~",
+    "caso.cpp: In instantiation of 'T mayor(T, T) [with T = Punto]':\ncaso.cpp:36:30:   required from here\n   36 |     std::printf(\"%d\\n\", mayor(Punto{7}, Punto{9}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:29:11: error: no match for 'operator>' (operand types are 'Punto' and 'Punto')\n   29 |     if (a > b) return a;\n      |         ~~^~~\ncaso.cpp:30:11: error: no match for 'operator>' (operand types are 'Punto' and 'Punto')\n   30 |     if (b > a) return b;\n      |         ~~^~~\ncaso.cpp:31:7: error: 'struct Punto' has no member named 'mostrar'\n   31 |     a.mostrar();\n      |     ~~^~~~~~~",
+    "caso.cpp: In instantiation of 'T mayor(T, T) [with T = Punto]':\ncaso.cpp:36:30:   required from here\n   36 |     std::printf(\"%d\\n\", mayor(Punto{7}, Punto{7}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:29:11: error: no match for 'operator>' (operand types are 'Punto' and 'Punto')\n   29 |     if (a > b) return a;\n      |         ~~^~~\ncaso.cpp:30:11: error: no match for 'operator>' (operand types are 'Punto' and 'Punto')\n   30 |     if (b > a) return b;\n      |         ~~^~~\ncaso.cpp:31:7: error: 'struct Punto' has no member named 'mostrar'\n   31 |     a.mostrar();\n      |     ~~^~~~~~~",
+    "caso.cpp: In function 'int main()':\ncaso.cpp:36:30: error: no matching function for call to 'mayor(Punto, Punto)'\n   36 |     std::printf(\"%d\\n\", mayor(Punto{7}, Punto{9}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:36:30: note: there is 1 candidate\ncaso.cpp:28:3: note: candidate 1: 'template<class T>  requires  Comparable<T> T mayor(T, T)'\n   28 | T mayor(T a, T b) {\n      |   ^~~~~\ncaso.cpp:28:3: note: template argument deduction/substitution failed:\ncaso.cpp:28:3: note: constraints not satisfied\ncaso.cpp: In substitution of 'template<class T>  requires  Comparable<T> T mayor(T, T) [with T = Punto]':\ncaso.cpp:36:30:   required from here\n   36 |     std::printf(\"%d\\n\", mayor(Punto{7}, Punto{9}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:23:9:   required for the satisfaction of 'Comparable<T>' [with T = Punto]\ncaso.cpp:23:22:   in requirements with 'const T a', 'const T b' [with T = Punto]\ncaso.cpp:23:59: note: the required expression '(a > b)' is invalid\n   23 | concept Comparable = requires(const T a, const T b) { { a > b } -> std::convertible_to<bool>; };\n      |                                                         ~~^~~\ncc1plus: note: set '-fconcepts-diagnostics-depth=' to at least 2 for more detail",
+    "caso.cpp: In function 'int main()':\ncaso.cpp:36:30: error: no matching function for call to 'mayor(Punto, Punto)'\n   36 |     std::printf(\"%d\\n\", mayor(Punto{7}, Punto{7}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:36:30: note: there is 1 candidate\ncaso.cpp:28:3: note: candidate 1: 'template<class T>  requires  Comparable<T> T mayor(T, T)'\n   28 | T mayor(T a, T b) {\n      |   ^~~~~\ncaso.cpp:28:3: note: template argument deduction/substitution failed:\ncaso.cpp:28:3: note: constraints not satisfied\ncaso.cpp: In substitution of 'template<class T>  requires  Comparable<T> T mayor(T, T) [with T = Punto]':\ncaso.cpp:36:30:   required from here\n   36 |     std::printf(\"%d\\n\", mayor(Punto{7}, Punto{7}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:23:9:   required for the satisfaction of 'Comparable<T>' [with T = Punto]\ncaso.cpp:23:22:   in requirements with 'const T a', 'const T b' [with T = Punto]\ncaso.cpp:23:59: note: the required expression '(a > b)' is invalid\n   23 | concept Comparable = requires(const T a, const T b) { { a > b } -> std::convertible_to<bool>; };\n      |                                                         ~~^~~\ncc1plus: note: set '-fconcepts-diagnostics-depth=' to at least 2 for more detail",
+    "caso.cpp: In function 'int main()':\ncaso.cpp:36:30: error: no matching function for call to 'mayor(Carta, Carta)'\n   36 |     std::printf(\"%d\\n\", mayor(Carta{7}, Carta{9}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:36:30: note: there is 1 candidate\ncaso.cpp:28:3: note: candidate 1: 'template<class T>  requires  Mostrable<T> T mayor(T, T)'\n   28 | T mayor(T a, T b) {\n      |   ^~~~~\ncaso.cpp:28:3: note: template argument deduction/substitution failed:\ncaso.cpp:28:3: note: constraints not satisfied\ncaso.cpp: In substitution of 'template<class T>  requires  Mostrable<T> T mayor(T, T) [with T = Carta]':\ncaso.cpp:36:30:   required from here\n   36 |     std::printf(\"%d\\n\", mayor(Carta{7}, Carta{9}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:25:9:   required for the satisfaction of 'Mostrable<T>' [with T = Carta]\ncaso.cpp:25:21:   in requirements with 'const T a' [with T = Carta]\ncaso.cpp:25:52: note: the required expression 'a.mostrar()' is invalid\n   25 | concept Mostrable = requires(const T a) { a.mostrar(); };\n      |                                           ~~~~~~~~~^~\ncc1plus: note: set '-fconcepts-diagnostics-depth=' to at least 2 for more detail",
+    "caso.cpp: In function 'int main()':\ncaso.cpp:36:30: error: no matching function for call to 'mayor(Carta, Carta)'\n   36 |     std::printf(\"%d\\n\", mayor(Carta{7}, Carta{7}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:36:30: note: there is 1 candidate\ncaso.cpp:28:3: note: candidate 1: 'template<class T>  requires  Mostrable<T> T mayor(T, T)'\n   28 | T mayor(T a, T b) {\n      |   ^~~~~\ncaso.cpp:28:3: note: template argument deduction/substitution failed:\ncaso.cpp:28:3: note: constraints not satisfied\ncaso.cpp: In substitution of 'template<class T>  requires  Mostrable<T> T mayor(T, T) [with T = Carta]':\ncaso.cpp:36:30:   required from here\n   36 |     std::printf(\"%d\\n\", mayor(Carta{7}, Carta{7}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:25:9:   required for the satisfaction of 'Mostrable<T>' [with T = Carta]\ncaso.cpp:25:21:   in requirements with 'const T a' [with T = Carta]\ncaso.cpp:25:52: note: the required expression 'a.mostrar()' is invalid\n   25 | concept Mostrable = requires(const T a) { a.mostrar(); };\n      |                                           ~~~~~~~~~^~\ncc1plus: note: set '-fconcepts-diagnostics-depth=' to at least 2 for more detail",
+    "caso.cpp: In function 'int main()':\ncaso.cpp:36:30: error: no matching function for call to 'mayor(Punto, Punto)'\n   36 |     std::printf(\"%d\\n\", mayor(Punto{7}, Punto{9}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:36:30: note: there is 1 candidate\ncaso.cpp:28:3: note: candidate 1: 'template<class T>  requires  Mostrable<T> T mayor(T, T)'\n   28 | T mayor(T a, T b) {\n      |   ^~~~~\ncaso.cpp:28:3: note: template argument deduction/substitution failed:\ncaso.cpp:28:3: note: constraints not satisfied\ncaso.cpp: In substitution of 'template<class T>  requires  Mostrable<T> T mayor(T, T) [with T = Punto]':\ncaso.cpp:36:30:   required from here\n   36 |     std::printf(\"%d\\n\", mayor(Punto{7}, Punto{9}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:25:9:   required for the satisfaction of 'Mostrable<T>' [with T = Punto]\ncaso.cpp:25:21:   in requirements with 'const T a' [with T = Punto]\ncaso.cpp:25:52: note: the required expression 'a.mostrar()' is invalid\n   25 | concept Mostrable = requires(const T a) { a.mostrar(); };\n      |                                           ~~~~~~~~~^~\ncc1plus: note: set '-fconcepts-diagnostics-depth=' to at least 2 for more detail",
+    "caso.cpp: In function 'int main()':\ncaso.cpp:36:30: error: no matching function for call to 'mayor(Punto, Punto)'\n   36 |     std::printf(\"%d\\n\", mayor(Punto{7}, Punto{7}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:36:30: note: there is 1 candidate\ncaso.cpp:28:3: note: candidate 1: 'template<class T>  requires  Mostrable<T> T mayor(T, T)'\n   28 | T mayor(T a, T b) {\n      |   ^~~~~\ncaso.cpp:28:3: note: template argument deduction/substitution failed:\ncaso.cpp:28:3: note: constraints not satisfied\ncaso.cpp: In substitution of 'template<class T>  requires  Mostrable<T> T mayor(T, T) [with T = Punto]':\ncaso.cpp:36:30:   required from here\n   36 |     std::printf(\"%d\\n\", mayor(Punto{7}, Punto{7}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:25:9:   required for the satisfaction of 'Mostrable<T>' [with T = Punto]\ncaso.cpp:25:21:   in requirements with 'const T a' [with T = Punto]\ncaso.cpp:25:52: note: the required expression 'a.mostrar()' is invalid\n   25 | concept Mostrable = requires(const T a) { a.mostrar(); };\n      |                                           ~~~~~~~~~^~\ncc1plus: note: set '-fconcepts-diagnostics-depth=' to at least 2 for more detail",
+    "caso.cpp: In function 'int main()':\ncaso.cpp:36:30: error: no matching function for call to 'mayor(Carta, Carta)'\n   36 |     std::printf(\"%d\\n\", mayor(Carta{7}, Carta{9}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:36:30: note: there is 1 candidate\ncaso.cpp:28:3: note: candidate 1: 'template<class T>  requires (Comparable<T>) && (Mostrable<T>) T mayor(T, T)'\n   28 | T mayor(T a, T b) {\n      |   ^~~~~\ncaso.cpp:28:3: note: template argument deduction/substitution failed:\ncaso.cpp:28:3: note: constraints not satisfied\ncaso.cpp: In substitution of 'template<class T>  requires (Comparable<T>) && (Mostrable<T>) T mayor(T, T) [with T = Carta]':\ncaso.cpp:36:30:   required from here\n   36 |     std::printf(\"%d\\n\", mayor(Carta{7}, Carta{9}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:25:9:   required for the satisfaction of 'Mostrable<T>' [with T = Carta]\ncaso.cpp:25:21:   in requirements with 'const T a' [with T = Carta]\ncaso.cpp:25:52: note: the required expression 'a.mostrar()' is invalid\n   25 | concept Mostrable = requires(const T a) { a.mostrar(); };\n      |                                           ~~~~~~~~~^~\ncc1plus: note: set '-fconcepts-diagnostics-depth=' to at least 2 for more detail",
+    "caso.cpp: In function 'int main()':\ncaso.cpp:36:30: error: no matching function for call to 'mayor(Carta, Carta)'\n   36 |     std::printf(\"%d\\n\", mayor(Carta{7}, Carta{7}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:36:30: note: there is 1 candidate\ncaso.cpp:28:3: note: candidate 1: 'template<class T>  requires (Comparable<T>) && (Mostrable<T>) T mayor(T, T)'\n   28 | T mayor(T a, T b) {\n      |   ^~~~~\ncaso.cpp:28:3: note: template argument deduction/substitution failed:\ncaso.cpp:28:3: note: constraints not satisfied\ncaso.cpp: In substitution of 'template<class T>  requires (Comparable<T>) && (Mostrable<T>) T mayor(T, T) [with T = Carta]':\ncaso.cpp:36:30:   required from here\n   36 |     std::printf(\"%d\\n\", mayor(Carta{7}, Carta{7}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:25:9:   required for the satisfaction of 'Mostrable<T>' [with T = Carta]\ncaso.cpp:25:21:   in requirements with 'const T a' [with T = Carta]\ncaso.cpp:25:52: note: the required expression 'a.mostrar()' is invalid\n   25 | concept Mostrable = requires(const T a) { a.mostrar(); };\n      |                                           ~~~~~~~~~^~\ncc1plus: note: set '-fconcepts-diagnostics-depth=' to at least 2 for more detail",
+    "caso.cpp: In function 'int main()':\ncaso.cpp:36:30: error: no matching function for call to 'mayor(Punto, Punto)'\n   36 |     std::printf(\"%d\\n\", mayor(Punto{7}, Punto{9}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:36:30: note: there is 1 candidate\ncaso.cpp:28:3: note: candidate 1: 'template<class T>  requires (Comparable<T>) && (Mostrable<T>) T mayor(T, T)'\n   28 | T mayor(T a, T b) {\n      |   ^~~~~\ncaso.cpp:28:3: note: template argument deduction/substitution failed:\ncaso.cpp:28:3: note: constraints not satisfied\ncaso.cpp: In substitution of 'template<class T>  requires (Comparable<T>) && (Mostrable<T>) T mayor(T, T) [with T = Punto]':\ncaso.cpp:36:30:   required from here\n   36 |     std::printf(\"%d\\n\", mayor(Punto{7}, Punto{9}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:23:9:   required for the satisfaction of 'Comparable<T>' [with T = Punto]\ncaso.cpp:23:22:   in requirements with 'const T a', 'const T b' [with T = Punto]\ncaso.cpp:23:59: note: the required expression '(a > b)' is invalid\n   23 | concept Comparable = requires(const T a, const T b) { { a > b } -> std::convertible_to<bool>; };\n      |                                                         ~~^~~\ncc1plus: note: set '-fconcepts-diagnostics-depth=' to at least 2 for more detail",
+    "caso.cpp: In function 'int main()':\ncaso.cpp:36:30: error: no matching function for call to 'mayor(Punto, Punto)'\n   36 |     std::printf(\"%d\\n\", mayor(Punto{7}, Punto{7}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:36:30: note: there is 1 candidate\ncaso.cpp:28:3: note: candidate 1: 'template<class T>  requires (Comparable<T>) && (Mostrable<T>) T mayor(T, T)'\n   28 | T mayor(T a, T b) {\n      |   ^~~~~\ncaso.cpp:28:3: note: template argument deduction/substitution failed:\ncaso.cpp:28:3: note: constraints not satisfied\ncaso.cpp: In substitution of 'template<class T>  requires (Comparable<T>) && (Mostrable<T>) T mayor(T, T) [with T = Punto]':\ncaso.cpp:36:30:   required from here\n   36 |     std::printf(\"%d\\n\", mayor(Punto{7}, Punto{7}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:23:9:   required for the satisfaction of 'Comparable<T>' [with T = Punto]\ncaso.cpp:23:22:   in requirements with 'const T a', 'const T b' [with T = Punto]\ncaso.cpp:23:59: note: the required expression '(a > b)' is invalid\n   23 | concept Comparable = requires(const T a, const T b) { { a > b } -> std::convertible_to<bool>; };\n      |                                                         ~~^~~\ncc1plus: note: set '-fconcepts-diagnostics-depth=' to at least 2 for more detail",
+    "error[E0369]: binary operation `>` cannot be applied to type `T`\n  --> caso.rs:19:10\n   |\n19 |     if a > b { return a; }\n   |        - ^ - T\n   |        |\n   |        T\n   |\nhelp: consider restricting type parameter `T` with trait `PartialOrd`\n   |\n18 | fn mayor<T: std::cmp::PartialOrd>(a: T, b: T) -> T {\n   |           ++++++++++++++++++++++\n\nerror[E0369]: binary operation `>` cannot be applied to type `T`\n  --> caso.rs:20:10\n   |\n20 |     if b > a { return b; }\n   |        - ^ - T\n   |        |\n   |        T\n   |\nhelp: consider restricting type parameter `T` with trait `PartialOrd`\n   |\n18 | fn mayor<T: std::cmp::PartialOrd>(a: T, b: T) -> T {\n   |           ++++++++++++++++++++++\n\nerror[E0599]: no method named `mostrar` found for type parameter `T` in the current scope\n  --> caso.rs:21:7\n   |\n18 | fn mayor<T>(a: T, b: T) -> T {\n   |          - method `mostrar` not found for this type parameter\n...\n21 |     a.mostrar();\n   |       ^^^^^^^ method not found in `T`\n   |\n   = help: items from traits can only be used if the type parameter is bounded by the trait\nhelp: the following trait defines an item `mostrar`, perhaps you need to restrict type parameter `T` with it:\n   |\n18 | fn mayor<T: Mostrable>(a: T, b: T) -> T {\n   |           +++++++++++\n\nerror: aborting due to 3 previous errors\n\nSome errors have detailed explanations: E0369, E0599.\nFor more information about an error, try `rustc --explain E0369`.",
+    "error[E0599]: no method named `mostrar` found for type parameter `T` in the current scope\n  --> caso.rs:21:7\n   |\n18 | fn mayor<T: PartialOrd>(a: T, b: T) -> T {\n   |          - method `mostrar` not found for this type parameter\n...\n21 |     a.mostrar();\n   |       ^^^^^^^ method not found in `T`\n   |\n   = help: items from traits can only be used if the type parameter is bounded by the trait\nhelp: the following trait defines an item `mostrar`, perhaps you need to restrict type parameter `T` with it:\n   |\n18 | fn mayor<T: PartialOrd + Mostrable>(a: T, b: T) -> T {\n   |                        +++++++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0599`.",
+    "error[E0369]: binary operation `>` cannot be applied to type `T`\n  --> caso.rs:19:10\n   |\n19 |     if a > b { return a; }\n   |        - ^ - T\n   |        |\n   |        T\n   |\nhelp: consider further restricting type parameter `T` with trait `PartialOrd`\n   |\n18 | fn mayor<T: Mostrable + std::cmp::PartialOrd>(a: T, b: T) -> T {\n   |                       ++++++++++++++++++++++\n\nerror[E0369]: binary operation `>` cannot be applied to type `T`\n  --> caso.rs:20:10\n   |\n20 |     if b > a { return b; }\n   |        - ^ - T\n   |        |\n   |        T\n   |\nhelp: consider further restricting type parameter `T` with trait `PartialOrd`\n   |\n18 | fn mayor<T: Mostrable + std::cmp::PartialOrd>(a: T, b: T) -> T {\n   |                       ++++++++++++++++++++++\n\nerror: aborting due to 2 previous errors\n\nFor more information about this error, try `rustc --explain E0369`.",
+    "error[E0277]: the trait bound `Sello: Mostrable` is not satisfied\n  --> caso.rs:26:20\n   |\n26 |     println!(\"{}\", mayor(Sello { n: 7 }, Sello { n: 9 }).n);\n   |                    ^^^^^ unsatisfied trait bound\n   |\nhelp: the trait `Mostrable` is not implemented for `Sello`\n  --> caso.rs:10:1\n   |\n10 | struct Sello { n: i32 }\n   | ^^^^^^^^^^^^\nhelp: the trait `Mostrable` is implemented for `Moneda`\n  --> caso.rs:7:1\n   |\n 7 | impl Mostrable for Moneda { fn mostrar(&self) { println!(\"{}\", self.n); } }\n   | ^^^^^^^^^^^^^^^^^^^^^^^^^\nnote: required by a bound in `mayor`\n  --> caso.rs:18:26\n   |\n18 | fn mayor<T: PartialOrd + Mostrable>(a: T, b: T) -> T {\n   |                          ^^^^^^^^^ required by this bound in `mayor`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0277`.",
+    "error[E0277]: the trait bound `Sello: Mostrable` is not satisfied\n  --> caso.rs:26:20\n   |\n26 |     println!(\"{}\", mayor(Sello { n: 7 }, Sello { n: 7 }).n);\n   |                    ^^^^^ unsatisfied trait bound\n   |\nhelp: the trait `Mostrable` is not implemented for `Sello`\n  --> caso.rs:10:1\n   |\n10 | struct Sello { n: i32 }\n   | ^^^^^^^^^^^^\nhelp: the trait `Mostrable` is implemented for `Moneda`\n  --> caso.rs:7:1\n   |\n 7 | impl Mostrable for Moneda { fn mostrar(&self) { println!(\"{}\", self.n); } }\n   | ^^^^^^^^^^^^^^^^^^^^^^^^^\nnote: required by a bound in `mayor`\n  --> caso.rs:18:26\n   |\n18 | fn mayor<T: PartialOrd + Mostrable>(a: T, b: T) -> T {\n   |                          ^^^^^^^^^ required by this bound in `mayor`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0277`.",
+    "error[E0277]: the trait bound `Carta: Mostrable` is not satisfied\n  --> caso.rs:26:20\n   |\n26 |     println!(\"{}\", mayor(Carta { n: 7 }, Carta { n: 9 }).n);\n   |                    ^^^^^ unsatisfied trait bound\n   |\nhelp: the trait `Mostrable` is not implemented for `Carta`\n  --> caso.rs:14:1\n   |\n14 | struct Carta { n: i32 }\n   | ^^^^^^^^^^^^\nhelp: the trait `Mostrable` is implemented for `Moneda`\n  --> caso.rs:7:1\n   |\n 7 | impl Mostrable for Moneda { fn mostrar(&self) { println!(\"{}\", self.n); } }\n   | ^^^^^^^^^^^^^^^^^^^^^^^^^\nnote: required by a bound in `mayor`\n  --> caso.rs:18:26\n   |\n18 | fn mayor<T: PartialOrd + Mostrable>(a: T, b: T) -> T {\n   |                          ^^^^^^^^^ required by this bound in `mayor`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0277`.",
+    "error[E0277]: the trait bound `Carta: Mostrable` is not satisfied\n  --> caso.rs:26:20\n   |\n26 |     println!(\"{}\", mayor(Carta { n: 7 }, Carta { n: 7 }).n);\n   |                    ^^^^^ unsatisfied trait bound\n   |\nhelp: the trait `Mostrable` is not implemented for `Carta`\n  --> caso.rs:14:1\n   |\n14 | struct Carta { n: i32 }\n   | ^^^^^^^^^^^^\nhelp: the trait `Mostrable` is implemented for `Moneda`\n  --> caso.rs:7:1\n   |\n 7 | impl Mostrable for Moneda { fn mostrar(&self) { println!(\"{}\", self.n); } }\n   | ^^^^^^^^^^^^^^^^^^^^^^^^^\nnote: required by a bound in `mayor`\n  --> caso.rs:18:26\n   |\n18 | fn mayor<T: PartialOrd + Mostrable>(a: T, b: T) -> T {\n   |                          ^^^^^^^^^ required by this bound in `mayor`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0277`.",
+    "error[E0277]: can't compare `Punto` with `Punto`\n  --> caso.rs:26:20\n   |\n26 |     println!(\"{}\", mayor(Punto { n: 7 }, Punto { n: 9 }).n);\n   |                    ^^^^^ no implementation for `Punto < Punto` and `Punto > Punto`\n   |\n   = help: the trait `PartialOrd` is not implemented for `Punto`\nnote: required by a bound in `mayor`\n  --> caso.rs:18:13\n   |\n18 | fn mayor<T: PartialOrd + Mostrable>(a: T, b: T) -> T {\n   |             ^^^^^^^^^^ required by this bound in `mayor`\nhelp: consider annotating `Punto` with `#[derive(PartialOrd)]`\n   |\n16 + #[derive(PartialOrd)]\n17 | struct Punto { n: i32 }\n   |\n\nerror[E0277]: the trait bound `Punto: Mostrable` is not satisfied\n  --> caso.rs:26:20\n   |\n26 |     println!(\"{}\", mayor(Punto { n: 7 }, Punto { n: 9 }).n);\n   |                    ^^^^^ unsatisfied trait bound\n   |\nhelp: the trait `Mostrable` is not implemented for `Punto`\n  --> caso.rs:16:1\n   |\n16 | struct Punto { n: i32 }\n   | ^^^^^^^^^^^^\nhelp: the trait `Mostrable` is implemented for `Moneda`\n  --> caso.rs:7:1\n   |\n 7 | impl Mostrable for Moneda { fn mostrar(&self) { println!(\"{}\", self.n); } }\n   | ^^^^^^^^^^^^^^^^^^^^^^^^^\nnote: required by a bound in `mayor`\n  --> caso.rs:18:26\n   |\n18 | fn mayor<T: PartialOrd + Mostrable>(a: T, b: T) -> T {\n   |                          ^^^^^^^^^ required by this bound in `mayor`\n\nerror: aborting due to 2 previous errors\n\nFor more information about this error, try `rustc --explain E0277`.",
+    "error[E0277]: can't compare `Punto` with `Punto`\n  --> caso.rs:26:20\n   |\n26 |     println!(\"{}\", mayor(Punto { n: 7 }, Punto { n: 7 }).n);\n   |                    ^^^^^ no implementation for `Punto < Punto` and `Punto > Punto`\n   |\n   = help: the trait `PartialOrd` is not implemented for `Punto`\nnote: required by a bound in `mayor`\n  --> caso.rs:18:13\n   |\n18 | fn mayor<T: PartialOrd + Mostrable>(a: T, b: T) -> T {\n   |             ^^^^^^^^^^ required by this bound in `mayor`\nhelp: consider annotating `Punto` with `#[derive(PartialOrd)]`\n   |\n16 + #[derive(PartialOrd)]\n17 | struct Punto { n: i32 }\n   |\n\nerror[E0277]: the trait bound `Punto: Mostrable` is not satisfied\n  --> caso.rs:26:20\n   |\n26 |     println!(\"{}\", mayor(Punto { n: 7 }, Punto { n: 7 }).n);\n   |                    ^^^^^ unsatisfied trait bound\n   |\nhelp: the trait `Mostrable` is not implemented for `Punto`\n  --> caso.rs:16:1\n   |\n16 | struct Punto { n: i32 }\n   | ^^^^^^^^^^^^\nhelp: the trait `Mostrable` is implemented for `Moneda`\n  --> caso.rs:7:1\n   |\n 7 | impl Mostrable for Moneda { fn mostrar(&self) { println!(\"{}\", self.n); } }\n   | ^^^^^^^^^^^^^^^^^^^^^^^^^\nnote: required by a bound in `mayor`\n  --> caso.rs:18:26\n   |\n18 | fn mayor<T: PartialOrd + Mostrable>(a: T, b: T) -> T {\n   |                          ^^^^^^^^^ required by this bound in `mayor`\n\nerror: aborting due to 2 previous errors\n\nFor more information about this error, try `rustc --explain E0277`.",
+    "Caso.java:18: error: cannot find symbol\n    if (a.compareTo(b) > 0) return a;\n         ^\n  symbol:   method compareTo(T)\n  location: variable a of type T\n  where T is a type-variable:\n    T extends Object declared in method <T>mayor(T,T)\nCaso.java:19: error: cannot find symbol\n    if (b.compareTo(a) > 0) return b;\n         ^\n  symbol:   method compareTo(T)\n  location: variable b of type T\n  where T is a type-variable:\n    T extends Object declared in method <T>mayor(T,T)\nCaso.java:20: error: cannot find symbol\n    a.mostrar();\n     ^\n  symbol:   method mostrar()\n  location: variable a of type T\n  where T is a type-variable:\n    T extends Object declared in method <T>mayor(T,T)\n3 errors",
+    "Caso.java:20: error: cannot find symbol\n    a.mostrar();\n     ^\n  symbol:   method mostrar()\n  location: variable a of type T\n  where T is a type-variable:\n    T extends Comparable<T> declared in method <T>mayor(T,T)\n1 error",
+    "Caso.java:18: error: cannot find symbol\n    if (a.compareTo(b) > 0) return a;\n         ^\n  symbol:   method compareTo(T)\n  location: variable a of type T\n  where T is a type-variable:\n    T extends Mostrable declared in method <T>mayor(T,T)\nCaso.java:19: error: cannot find symbol\n    if (b.compareTo(a) > 0) return b;\n         ^\n  symbol:   method compareTo(T)\n  location: variable b of type T\n  where T is a type-variable:\n    T extends Mostrable declared in method <T>mayor(T,T)\n2 errors",
+    "Caso.java:25: error: method mayor in class Caso cannot be applied to given types;\n    System.out.println(mayor(new Sello(7), new Sello(9)).n());\n                       ^\n  required: T,T\n  found:    Sello,Sello\n  reason: inference variable T has incompatible bounds\n    upper bounds: Object,Comparable<T>,Mostrable\n    lower bounds: Sello\n  where T is a type-variable:\n    T extends Comparable<T>,Mostrable declared in method <T>mayor(T,T)\n1 error",
+    "Caso.java:25: error: method mayor in class Caso cannot be applied to given types;\n    System.out.println(mayor(new Sello(7), new Sello(7)).n());\n                       ^\n  required: T,T\n  found:    Sello,Sello\n  reason: inference variable T has incompatible bounds\n    upper bounds: Object,Comparable<T>,Mostrable\n    lower bounds: Sello\n  where T is a type-variable:\n    T extends Comparable<T>,Mostrable declared in method <T>mayor(T,T)\n1 error",
+    "Caso.java:25: error: method mayor in class Caso cannot be applied to given types;\n    System.out.println(mayor(new Carta(7), new Carta(9)).n());\n                       ^\n  required: T,T\n  found:    Carta,Carta\n  reason: inference variable T has incompatible bounds\n    upper bounds: Object,Comparable<T>,Mostrable\n    lower bounds: Carta\n  where T is a type-variable:\n    T extends Comparable<T>,Mostrable declared in method <T>mayor(T,T)\n1 error",
+    "Caso.java:25: error: method mayor in class Caso cannot be applied to given types;\n    System.out.println(mayor(new Carta(7), new Carta(7)).n());\n                       ^\n  required: T,T\n  found:    Carta,Carta\n  reason: inference variable T has incompatible bounds\n    upper bounds: Object,Comparable<T>,Mostrable\n    lower bounds: Carta\n  where T is a type-variable:\n    T extends Comparable<T>,Mostrable declared in method <T>mayor(T,T)\n1 error",
+    "Caso.java:25: error: method mayor in class Caso cannot be applied to given types;\n    System.out.println(mayor(new Punto(7), new Punto(9)).n());\n                       ^\n  required: T,T\n  found:    Punto,Punto\n  reason: inference variable T has incompatible bounds\n    upper bounds: Object,Comparable<T>,Mostrable\n    lower bounds: Punto\n  where T is a type-variable:\n    T extends Comparable<T>,Mostrable declared in method <T>mayor(T,T)\n1 error",
+    "Caso.java:25: error: method mayor in class Caso cannot be applied to given types;\n    System.out.println(mayor(new Punto(7), new Punto(7)).n());\n                       ^\n  required: T,T\n  found:    Punto,Punto\n  reason: inference variable T has incompatible bounds\n    upper bounds: Object,Comparable<T>,Mostrable\n    lower bounds: Punto\n  where T is a type-variable:\n    T extends Comparable<T>,Mostrable declared in method <T>mayor(T,T)\n1 error",
+    "caso.ts(27,11): error TS2339: Property 'comparar' does not exist on type 'T'.\ncaso.ts(28,11): error TS2339: Property 'comparar' does not exist on type 'T'.\ncaso.ts(29,7): error TS2339: Property 'mostrar' does not exist on type 'T'.",
+    "caso.ts(29,7): error TS2339: Property 'mostrar' does not exist on type 'T'.",
+    "caso.ts(27,11): error TS2339: Property 'comparar' does not exist on type 'T'.\ncaso.ts(28,11): error TS2339: Property 'comparar' does not exist on type 'T'.",
+    "caso.ts(33,19): error TS2345: Argument of type 'Carta' is not assignable to parameter of type 'Comparable<Carta> & Mostrable'.\n  Property 'mostrar' is missing in type 'Carta' but required in type 'Mostrable'.\ncaso.ts(33,47): error TS2339: Property 'n' does not exist on type 'Comparable<Carta> & Mostrable'.",
+    "caso.ts(33,19): error TS2345: Argument of type 'Punto' is not assignable to parameter of type 'Comparable<Punto> & Mostrable'.\n  Property 'comparar' is missing in type 'Punto' but required in type 'Comparable<Punto>'.\ncaso.ts(33,47): error TS2339: Property 'n' does not exist on type 'Comparable<Punto> & Mostrable'.",
+    "Traceback (most recent call last):\n  File \"caso.py\", line 27, in <module>\n    print(mayor(Carta(7), Carta(7)).n)\n          ~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"caso.py\", line 24, in mayor\n    a.mostrar()\n    ^^^^^^^^^\nAttributeError: 'Carta' object has no attribute 'mostrar'",
+    "Traceback (most recent call last):\n  File \"caso.py\", line 27, in <module>\n    print(mayor(Punto(7), Punto(9)).n)\n          ~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"caso.py\", line 22, in mayor\n    if a > b: return a\n       ^^^^^\nTypeError: '>' not supported between instances of 'Punto' and 'Punto'",
+    "Traceback (most recent call last):\n  File \"caso.py\", line 27, in <module>\n    print(mayor(Punto(7), Punto(7)).n)\n          ~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"caso.py\", line 22, in mayor\n    if a > b: return a\n       ^^^^^\nTypeError: '>' not supported between instances of 'Punto' and 'Punto'"
+  ],
+  "casos": [
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "9\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "7\n7\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "9\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "7\n7\n"
+    },
+    {
+      "momento": "usar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error: 'struct Carta' has no member named 'mostrar'",
+      "largo": 7,
+      "entero": 0,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error: 'struct Carta' has no member named 'mostrar'",
+      "largo": 7,
+      "entero": 1,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["if (a > b) return a;", "if (b > a) return b;", "a.mostrar();"],
+      "mensaje": "error: no match for 'operator>' (operand types are 'Punto' and 'Punto')",
+      "largo": 13,
+      "entero": 2,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["if (a > b) return a;", "if (b > a) return b;", "a.mostrar();"],
+      "mensaje": "error: no match for 'operator>' (operand types are 'Punto' and 'Punto')",
+      "largo": 13,
+      "entero": 3,
+      "salida": ""
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "9\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "7\n7\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "9\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "7\n7\n"
+    },
+    {
+      "momento": "usar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error: 'struct Carta' has no member named 'mostrar'",
+      "largo": 7,
+      "entero": 0,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error: 'struct Carta' has no member named 'mostrar'",
+      "largo": 7,
+      "entero": 1,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["if (a > b) return a;", "if (b > a) return b;", "a.mostrar();"],
+      "mensaje": "error: no match for 'operator>' (operand types are 'Punto' and 'Punto')",
+      "largo": 13,
+      "entero": 2,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["if (a > b) return a;", "if (b > a) return b;", "a.mostrar();"],
+      "mensaje": "error: no match for 'operator>' (operand types are 'Punto' and 'Punto')",
+      "largo": 13,
+      "entero": 3,
+      "salida": ""
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "9\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "7\n7\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "9\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "7\n7\n"
+    },
+    {
+      "momento": "usar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error: 'struct Carta' has no member named 'mostrar'",
+      "largo": 7,
+      "entero": 0,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error: 'struct Carta' has no member named 'mostrar'",
+      "largo": 7,
+      "entero": 1,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["if (a > b) return a;", "if (b > a) return b;", "a.mostrar();"],
+      "mensaje": "error: no match for 'operator>' (operand types are 'Punto' and 'Punto')",
+      "largo": 13,
+      "entero": 2,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["if (a > b) return a;", "if (b > a) return b;", "a.mostrar();"],
+      "mensaje": "error: no match for 'operator>' (operand types are 'Punto' and 'Punto')",
+      "largo": 13,
+      "entero": 3,
+      "salida": ""
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "9\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "7\n7\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "9\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "7\n7\n"
+    },
+    {
+      "momento": "usar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error: 'struct Carta' has no member named 'mostrar'",
+      "largo": 7,
+      "entero": 0,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error: 'struct Carta' has no member named 'mostrar'",
+      "largo": 7,
+      "entero": 1,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["if (a > b) return a;", "if (b > a) return b;", "a.mostrar();"],
+      "mensaje": "error: no match for 'operator>' (operand types are 'Punto' and 'Punto')",
+      "largo": 13,
+      "entero": 2,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["if (a > b) return a;", "if (b > a) return b;", "a.mostrar();"],
+      "mensaje": "error: no match for 'operator>' (operand types are 'Punto' and 'Punto')",
+      "largo": 13,
+      "entero": 3,
+      "salida": ""
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "9\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "7\n7\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "9\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "7\n7\n"
+    },
+    {
+      "momento": "usar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error: 'struct Carta' has no member named 'mostrar'",
+      "largo": 7,
+      "entero": 4,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error: 'struct Carta' has no member named 'mostrar'",
+      "largo": 7,
+      "entero": 5,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["if (a > b) return a;", "if (b > a) return b;", "a.mostrar();"],
+      "mensaje": "error: no match for 'operator>' (operand types are 'Punto' and 'Punto')",
+      "largo": 13,
+      "entero": 6,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["if (a > b) return a;", "if (b > a) return b;", "a.mostrar();"],
+      "mensaje": "error: no match for 'operator>' (operand types are 'Punto' and 'Punto')",
+      "largo": 13,
+      "entero": 7,
+      "salida": ""
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "9\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "7\n7\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "9\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "7\n7\n"
+    },
+    {
+      "momento": "usar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error: 'struct Carta' has no member named 'mostrar'",
+      "largo": 7,
+      "entero": 4,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error: 'struct Carta' has no member named 'mostrar'",
+      "largo": 7,
+      "entero": 5,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["std::printf(\"%d\\n\", mayor(Punto{7}, Punto{9}).n);"],
+      "mensaje": "error: no matching function for call to 'mayor(Punto, Punto)' … the required expression '(a > b)' is invalid",
+      "largo": 20,
+      "entero": 8,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["std::printf(\"%d\\n\", mayor(Punto{7}, Punto{7}).n);"],
+      "mensaje": "error: no matching function for call to 'mayor(Punto, Punto)' … the required expression '(a > b)' is invalid",
+      "largo": 20,
+      "entero": 9,
+      "salida": ""
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "9\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "7\n7\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "9\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "7\n7\n"
+    },
+    {
+      "momento": "usar",
+      "senala": ["std::printf(\"%d\\n\", mayor(Carta{7}, Carta{9}).n);"],
+      "mensaje": "error: no matching function for call to 'mayor(Carta, Carta)' … the required expression 'a.mostrar()' is invalid",
+      "largo": 20,
+      "entero": 10,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["std::printf(\"%d\\n\", mayor(Carta{7}, Carta{7}).n);"],
+      "mensaje": "error: no matching function for call to 'mayor(Carta, Carta)' … the required expression 'a.mostrar()' is invalid",
+      "largo": 20,
+      "entero": 11,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["std::printf(\"%d\\n\", mayor(Punto{7}, Punto{9}).n);"],
+      "mensaje": "error: no matching function for call to 'mayor(Punto, Punto)' … the required expression 'a.mostrar()' is invalid",
+      "largo": 20,
+      "entero": 12,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["std::printf(\"%d\\n\", mayor(Punto{7}, Punto{7}).n);"],
+      "mensaje": "error: no matching function for call to 'mayor(Punto, Punto)' … the required expression 'a.mostrar()' is invalid",
+      "largo": 20,
+      "entero": 13,
+      "salida": ""
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "9\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "7\n7\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "9\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "7\n7\n"
+    },
+    {
+      "momento": "usar",
+      "senala": ["std::printf(\"%d\\n\", mayor(Carta{7}, Carta{9}).n);"],
+      "mensaje": "error: no matching function for call to 'mayor(Carta, Carta)' … the required expression 'a.mostrar()' is invalid",
+      "largo": 20,
+      "entero": 14,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["std::printf(\"%d\\n\", mayor(Carta{7}, Carta{7}).n);"],
+      "mensaje": "error: no matching function for call to 'mayor(Carta, Carta)' … the required expression 'a.mostrar()' is invalid",
+      "largo": 20,
+      "entero": 15,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["std::printf(\"%d\\n\", mayor(Punto{7}, Punto{9}).n);"],
+      "mensaje": "error: no matching function for call to 'mayor(Punto, Punto)' … the required expression '(a > b)' is invalid",
+      "largo": 20,
+      "entero": 16,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["std::printf(\"%d\\n\", mayor(Punto{7}, Punto{7}).n);"],
+      "mensaje": "error: no matching function for call to 'mayor(Punto, Punto)' … the required expression '(a > b)' is invalid",
+      "largo": 20,
+      "entero": 17,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if a > b { return a; }", "if b > a { return b; }", "a.mostrar();"],
+      "mensaje": "error[E0369]: binary operation `>` cannot be applied to type `T`",
+      "largo": 45,
+      "entero": 18,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if a > b { return a; }", "if b > a { return b; }", "a.mostrar();"],
+      "mensaje": "error[E0369]: binary operation `>` cannot be applied to type `T`",
+      "largo": 45,
+      "entero": 18,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if a > b { return a; }", "if b > a { return b; }", "a.mostrar();"],
+      "mensaje": "error[E0369]: binary operation `>` cannot be applied to type `T`",
+      "largo": 45,
+      "entero": 18,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if a > b { return a; }", "if b > a { return b; }", "a.mostrar();"],
+      "mensaje": "error[E0369]: binary operation `>` cannot be applied to type `T`",
+      "largo": 45,
+      "entero": 18,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if a > b { return a; }", "if b > a { return b; }", "a.mostrar();"],
+      "mensaje": "error[E0369]: binary operation `>` cannot be applied to type `T`",
+      "largo": 45,
+      "entero": 18,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if a > b { return a; }", "if b > a { return b; }", "a.mostrar();"],
+      "mensaje": "error[E0369]: binary operation `>` cannot be applied to type `T`",
+      "largo": 45,
+      "entero": 18,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if a > b { return a; }", "if b > a { return b; }", "a.mostrar();"],
+      "mensaje": "error[E0369]: binary operation `>` cannot be applied to type `T`",
+      "largo": 45,
+      "entero": 18,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if a > b { return a; }", "if b > a { return b; }", "a.mostrar();"],
+      "mensaje": "error[E0369]: binary operation `>` cannot be applied to type `T`",
+      "largo": 45,
+      "entero": 18,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error[E0599]: no method named `mostrar` found for type parameter `T` in the current scope",
+      "largo": 18,
+      "entero": 19,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error[E0599]: no method named `mostrar` found for type parameter `T` in the current scope",
+      "largo": 18,
+      "entero": 19,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error[E0599]: no method named `mostrar` found for type parameter `T` in the current scope",
+      "largo": 18,
+      "entero": 19,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error[E0599]: no method named `mostrar` found for type parameter `T` in the current scope",
+      "largo": 18,
+      "entero": 19,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error[E0599]: no method named `mostrar` found for type parameter `T` in the current scope",
+      "largo": 18,
+      "entero": 19,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error[E0599]: no method named `mostrar` found for type parameter `T` in the current scope",
+      "largo": 18,
+      "entero": 19,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error[E0599]: no method named `mostrar` found for type parameter `T` in the current scope",
+      "largo": 18,
+      "entero": 19,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error[E0599]: no method named `mostrar` found for type parameter `T` in the current scope",
+      "largo": 18,
+      "entero": 19,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if a > b { return a; }", "if b > a { return b; }"],
+      "mensaje": "error[E0369]: binary operation `>` cannot be applied to type `T`",
+      "largo": 29,
+      "entero": 20,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if a > b { return a; }", "if b > a { return b; }"],
+      "mensaje": "error[E0369]: binary operation `>` cannot be applied to type `T`",
+      "largo": 29,
+      "entero": 20,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if a > b { return a; }", "if b > a { return b; }"],
+      "mensaje": "error[E0369]: binary operation `>` cannot be applied to type `T`",
+      "largo": 29,
+      "entero": 20,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if a > b { return a; }", "if b > a { return b; }"],
+      "mensaje": "error[E0369]: binary operation `>` cannot be applied to type `T`",
+      "largo": 29,
+      "entero": 20,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if a > b { return a; }", "if b > a { return b; }"],
+      "mensaje": "error[E0369]: binary operation `>` cannot be applied to type `T`",
+      "largo": 29,
+      "entero": 20,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if a > b { return a; }", "if b > a { return b; }"],
+      "mensaje": "error[E0369]: binary operation `>` cannot be applied to type `T`",
+      "largo": 29,
+      "entero": 20,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if a > b { return a; }", "if b > a { return b; }"],
+      "mensaje": "error[E0369]: binary operation `>` cannot be applied to type `T`",
+      "largo": 29,
+      "entero": 20,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if a > b { return a; }", "if b > a { return b; }"],
+      "mensaje": "error[E0369]: binary operation `>` cannot be applied to type `T`",
+      "largo": 29,
+      "entero": 20,
+      "salida": ""
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "9\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "7\n7\n"
+    },
+    {
+      "momento": "usar",
+      "senala": ["println!(\"{}\", mayor(Sello { n: 7 }, Sello { n: 9 }).n);"],
+      "mensaje": "error[E0277]: the trait bound `Sello: Mostrable` is not satisfied",
+      "largo": 25,
+      "entero": 21,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["println!(\"{}\", mayor(Sello { n: 7 }, Sello { n: 7 }).n);"],
+      "mensaje": "error[E0277]: the trait bound `Sello: Mostrable` is not satisfied",
+      "largo": 25,
+      "entero": 22,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["println!(\"{}\", mayor(Carta { n: 7 }, Carta { n: 9 }).n);"],
+      "mensaje": "error[E0277]: the trait bound `Carta: Mostrable` is not satisfied",
+      "largo": 25,
+      "entero": 23,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["println!(\"{}\", mayor(Carta { n: 7 }, Carta { n: 7 }).n);"],
+      "mensaje": "error[E0277]: the trait bound `Carta: Mostrable` is not satisfied",
+      "largo": 25,
+      "entero": 24,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["println!(\"{}\", mayor(Punto { n: 7 }, Punto { n: 9 }).n);"],
+      "mensaje": "error[E0277]: can't compare `Punto` with `Punto`",
+      "largo": 43,
+      "entero": 25,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["println!(\"{}\", mayor(Punto { n: 7 }, Punto { n: 7 }).n);"],
+      "mensaje": "error[E0277]: can't compare `Punto` with `Punto`",
+      "largo": 43,
+      "entero": 26,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if (a.compareTo(b) > 0) return a;", "if (b.compareTo(a) > 0) return b;", "a.mostrar();"],
+      "mensaje": "error: cannot find symbol … symbol: method compareTo(T)",
+      "largo": 22,
+      "entero": 27,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if (a.compareTo(b) > 0) return a;", "if (b.compareTo(a) > 0) return b;", "a.mostrar();"],
+      "mensaje": "error: cannot find symbol … symbol: method compareTo(T)",
+      "largo": 22,
+      "entero": 27,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if (a.compareTo(b) > 0) return a;", "if (b.compareTo(a) > 0) return b;", "a.mostrar();"],
+      "mensaje": "error: cannot find symbol … symbol: method compareTo(T)",
+      "largo": 22,
+      "entero": 27,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if (a.compareTo(b) > 0) return a;", "if (b.compareTo(a) > 0) return b;", "a.mostrar();"],
+      "mensaje": "error: cannot find symbol … symbol: method compareTo(T)",
+      "largo": 22,
+      "entero": 27,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if (a.compareTo(b) > 0) return a;", "if (b.compareTo(a) > 0) return b;", "a.mostrar();"],
+      "mensaje": "error: cannot find symbol … symbol: method compareTo(T)",
+      "largo": 22,
+      "entero": 27,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if (a.compareTo(b) > 0) return a;", "if (b.compareTo(a) > 0) return b;", "a.mostrar();"],
+      "mensaje": "error: cannot find symbol … symbol: method compareTo(T)",
+      "largo": 22,
+      "entero": 27,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if (a.compareTo(b) > 0) return a;", "if (b.compareTo(a) > 0) return b;", "a.mostrar();"],
+      "mensaje": "error: cannot find symbol … symbol: method compareTo(T)",
+      "largo": 22,
+      "entero": 27,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if (a.compareTo(b) > 0) return a;", "if (b.compareTo(a) > 0) return b;", "a.mostrar();"],
+      "mensaje": "error: cannot find symbol … symbol: method compareTo(T)",
+      "largo": 22,
+      "entero": 27,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error: cannot find symbol … symbol: method mostrar()",
+      "largo": 8,
+      "entero": 28,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error: cannot find symbol … symbol: method mostrar()",
+      "largo": 8,
+      "entero": 28,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error: cannot find symbol … symbol: method mostrar()",
+      "largo": 8,
+      "entero": 28,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error: cannot find symbol … symbol: method mostrar()",
+      "largo": 8,
+      "entero": 28,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error: cannot find symbol … symbol: method mostrar()",
+      "largo": 8,
+      "entero": 28,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error: cannot find symbol … symbol: method mostrar()",
+      "largo": 8,
+      "entero": 28,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error: cannot find symbol … symbol: method mostrar()",
+      "largo": 8,
+      "entero": 28,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error: cannot find symbol … symbol: method mostrar()",
+      "largo": 8,
+      "entero": 28,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if (a.compareTo(b) > 0) return a;", "if (b.compareTo(a) > 0) return b;"],
+      "mensaje": "error: cannot find symbol … symbol: method compareTo(T)",
+      "largo": 15,
+      "entero": 29,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if (a.compareTo(b) > 0) return a;", "if (b.compareTo(a) > 0) return b;"],
+      "mensaje": "error: cannot find symbol … symbol: method compareTo(T)",
+      "largo": 15,
+      "entero": 29,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if (a.compareTo(b) > 0) return a;", "if (b.compareTo(a) > 0) return b;"],
+      "mensaje": "error: cannot find symbol … symbol: method compareTo(T)",
+      "largo": 15,
+      "entero": 29,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if (a.compareTo(b) > 0) return a;", "if (b.compareTo(a) > 0) return b;"],
+      "mensaje": "error: cannot find symbol … symbol: method compareTo(T)",
+      "largo": 15,
+      "entero": 29,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if (a.compareTo(b) > 0) return a;", "if (b.compareTo(a) > 0) return b;"],
+      "mensaje": "error: cannot find symbol … symbol: method compareTo(T)",
+      "largo": 15,
+      "entero": 29,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if (a.compareTo(b) > 0) return a;", "if (b.compareTo(a) > 0) return b;"],
+      "mensaje": "error: cannot find symbol … symbol: method compareTo(T)",
+      "largo": 15,
+      "entero": 29,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if (a.compareTo(b) > 0) return a;", "if (b.compareTo(a) > 0) return b;"],
+      "mensaje": "error: cannot find symbol … symbol: method compareTo(T)",
+      "largo": 15,
+      "entero": 29,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if (a.compareTo(b) > 0) return a;", "if (b.compareTo(a) > 0) return b;"],
+      "mensaje": "error: cannot find symbol … symbol: method compareTo(T)",
+      "largo": 15,
+      "entero": 29,
+      "salida": ""
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "9\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "7\n7\n"
+    },
+    {
+      "momento": "usar",
+      "senala": ["System.out.println(mayor(new Sello(7), new Sello(9)).n());"],
+      "mensaje": "error: method mayor in class Caso cannot be applied to given types; … reason: inference variable T has incompatible bounds",
+      "largo": 11,
+      "entero": 30,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["System.out.println(mayor(new Sello(7), new Sello(7)).n());"],
+      "mensaje": "error: method mayor in class Caso cannot be applied to given types; … reason: inference variable T has incompatible bounds",
+      "largo": 11,
+      "entero": 31,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["System.out.println(mayor(new Carta(7), new Carta(9)).n());"],
+      "mensaje": "error: method mayor in class Caso cannot be applied to given types; … reason: inference variable T has incompatible bounds",
+      "largo": 11,
+      "entero": 32,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["System.out.println(mayor(new Carta(7), new Carta(7)).n());"],
+      "mensaje": "error: method mayor in class Caso cannot be applied to given types; … reason: inference variable T has incompatible bounds",
+      "largo": 11,
+      "entero": 33,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["System.out.println(mayor(new Punto(7), new Punto(9)).n());"],
+      "mensaje": "error: method mayor in class Caso cannot be applied to given types; … reason: inference variable T has incompatible bounds",
+      "largo": 11,
+      "entero": 34,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["System.out.println(mayor(new Punto(7), new Punto(7)).n());"],
+      "mensaje": "error: method mayor in class Caso cannot be applied to given types; … reason: inference variable T has incompatible bounds",
+      "largo": 11,
+      "entero": 35,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if (a.comparar(b) > 0) return a;", "if (b.comparar(a) > 0) return b;", "a.mostrar();"],
+      "mensaje": "error TS2339: Property 'comparar' does not exist on type 'T'.",
+      "largo": 3,
+      "entero": 36,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if (a.comparar(b) > 0) return a;", "if (b.comparar(a) > 0) return b;", "a.mostrar();"],
+      "mensaje": "error TS2339: Property 'comparar' does not exist on type 'T'.",
+      "largo": 3,
+      "entero": 36,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if (a.comparar(b) > 0) return a;", "if (b.comparar(a) > 0) return b;", "a.mostrar();"],
+      "mensaje": "error TS2339: Property 'comparar' does not exist on type 'T'.",
+      "largo": 3,
+      "entero": 36,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if (a.comparar(b) > 0) return a;", "if (b.comparar(a) > 0) return b;", "a.mostrar();"],
+      "mensaje": "error TS2339: Property 'comparar' does not exist on type 'T'.",
+      "largo": 3,
+      "entero": 36,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if (a.comparar(b) > 0) return a;", "if (b.comparar(a) > 0) return b;", "a.mostrar();"],
+      "mensaje": "error TS2339: Property 'comparar' does not exist on type 'T'.",
+      "largo": 3,
+      "entero": 36,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if (a.comparar(b) > 0) return a;", "if (b.comparar(a) > 0) return b;", "a.mostrar();"],
+      "mensaje": "error TS2339: Property 'comparar' does not exist on type 'T'.",
+      "largo": 3,
+      "entero": 36,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if (a.comparar(b) > 0) return a;", "if (b.comparar(a) > 0) return b;", "a.mostrar();"],
+      "mensaje": "error TS2339: Property 'comparar' does not exist on type 'T'.",
+      "largo": 3,
+      "entero": 36,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if (a.comparar(b) > 0) return a;", "if (b.comparar(a) > 0) return b;", "a.mostrar();"],
+      "mensaje": "error TS2339: Property 'comparar' does not exist on type 'T'.",
+      "largo": 3,
+      "entero": 36,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error TS2339: Property 'mostrar' does not exist on type 'T'.",
+      "largo": 1,
+      "entero": 37,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error TS2339: Property 'mostrar' does not exist on type 'T'.",
+      "largo": 1,
+      "entero": 37,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error TS2339: Property 'mostrar' does not exist on type 'T'.",
+      "largo": 1,
+      "entero": 37,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error TS2339: Property 'mostrar' does not exist on type 'T'.",
+      "largo": 1,
+      "entero": 37,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error TS2339: Property 'mostrar' does not exist on type 'T'.",
+      "largo": 1,
+      "entero": 37,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error TS2339: Property 'mostrar' does not exist on type 'T'.",
+      "largo": 1,
+      "entero": 37,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error TS2339: Property 'mostrar' does not exist on type 'T'.",
+      "largo": 1,
+      "entero": 37,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["a.mostrar();"],
+      "mensaje": "error TS2339: Property 'mostrar' does not exist on type 'T'.",
+      "largo": 1,
+      "entero": 37,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if (a.comparar(b) > 0) return a;", "if (b.comparar(a) > 0) return b;"],
+      "mensaje": "error TS2339: Property 'comparar' does not exist on type 'T'.",
+      "largo": 2,
+      "entero": 38,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if (a.comparar(b) > 0) return a;", "if (b.comparar(a) > 0) return b;"],
+      "mensaje": "error TS2339: Property 'comparar' does not exist on type 'T'.",
+      "largo": 2,
+      "entero": 38,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if (a.comparar(b) > 0) return a;", "if (b.comparar(a) > 0) return b;"],
+      "mensaje": "error TS2339: Property 'comparar' does not exist on type 'T'.",
+      "largo": 2,
+      "entero": 38,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if (a.comparar(b) > 0) return a;", "if (b.comparar(a) > 0) return b;"],
+      "mensaje": "error TS2339: Property 'comparar' does not exist on type 'T'.",
+      "largo": 2,
+      "entero": 38,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if (a.comparar(b) > 0) return a;", "if (b.comparar(a) > 0) return b;"],
+      "mensaje": "error TS2339: Property 'comparar' does not exist on type 'T'.",
+      "largo": 2,
+      "entero": 38,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if (a.comparar(b) > 0) return a;", "if (b.comparar(a) > 0) return b;"],
+      "mensaje": "error TS2339: Property 'comparar' does not exist on type 'T'.",
+      "largo": 2,
+      "entero": 38,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if (a.comparar(b) > 0) return a;", "if (b.comparar(a) > 0) return b;"],
+      "mensaje": "error TS2339: Property 'comparar' does not exist on type 'T'.",
+      "largo": 2,
+      "entero": 38,
+      "salida": ""
+    },
+    {
+      "momento": "compilar",
+      "senala": ["if (a.comparar(b) > 0) return a;", "if (b.comparar(a) > 0) return b;"],
+      "mensaje": "error TS2339: Property 'comparar' does not exist on type 'T'.",
+      "largo": 2,
+      "entero": 38,
+      "salida": ""
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "9\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "7\n7\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "9\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "7\n7\n"
+    },
+    {
+      "momento": "usar",
+      "senala": ["console.log(mayor(new Carta(7), new Carta(9)).n);"],
+      "mensaje": "error TS2345: Argument of type 'Carta' is not assignable to parameter of type 'Comparable<Carta> & Mostrable'.",
+      "largo": 3,
+      "entero": 39,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["console.log(mayor(new Carta(7), new Carta(7)).n);"],
+      "mensaje": "error TS2345: Argument of type 'Carta' is not assignable to parameter of type 'Comparable<Carta> & Mostrable'.",
+      "largo": 3,
+      "entero": 39,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["console.log(mayor(new Punto(7), new Punto(9)).n);"],
+      "mensaje": "error TS2345: Argument of type 'Punto' is not assignable to parameter of type 'Comparable<Punto> & Mostrable'.",
+      "largo": 3,
+      "entero": 40,
+      "salida": ""
+    },
+    {
+      "momento": "usar",
+      "senala": ["console.log(mayor(new Punto(7), new Punto(7)).n);"],
+      "mensaje": "error TS2345: Argument of type 'Punto' is not assignable to parameter of type 'Comparable<Punto> & Mostrable'.",
+      "largo": 3,
+      "entero": 40,
+      "salida": ""
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "9\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "7\n7\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "9\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "7\n7\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "9\n"
+    },
+    {
+      "momento": "ejecutar",
+      "senala": ["a.mostrar()"],
+      "mensaje": "AttributeError: 'Carta' object has no attribute 'mostrar'",
+      "largo": 8,
+      "entero": 41,
+      "salida": ""
+    },
+    {
+      "momento": "ejecutar",
+      "senala": ["if a > b: return a"],
+      "mensaje": "TypeError: '>' not supported between instances of 'Punto' and 'Punto'",
+      "largo": 8,
+      "entero": 42,
+      "salida": ""
+    },
+    {
+      "momento": "ejecutar",
+      "senala": ["if a > b: return a"],
+      "mensaje": "TypeError: '>' not supported between instances of 'Punto' and 'Punto'",
+      "largo": 8,
+      "entero": 43,
+      "salida": ""
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "9\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "7\n7\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "9\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "7\n7\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "9\n"
+    },
+    {
+      "momento": "ejecutar",
+      "senala": ["a.mostrar()"],
+      "mensaje": "AttributeError: 'Carta' object has no attribute 'mostrar'",
+      "largo": 8,
+      "entero": 41,
+      "salida": ""
+    },
+    {
+      "momento": "ejecutar",
+      "senala": ["if a > b: return a"],
+      "mensaje": "TypeError: '>' not supported between instances of 'Punto' and 'Punto'",
+      "largo": 8,
+      "entero": 42,
+      "salida": ""
+    },
+    {
+      "momento": "ejecutar",
+      "senala": ["if a > b: return a"],
+      "mensaje": "TypeError: '>' not supported between instances of 'Punto' and 'Punto'",
+      "largo": 8,
+      "entero": 43,
+      "salida": ""
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "9\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "7\n7\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "9\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "7\n7\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "9\n"
+    },
+    {
+      "momento": "ejecutar",
+      "senala": ["a.mostrar()"],
+      "mensaje": "AttributeError: 'Carta' object has no attribute 'mostrar'",
+      "largo": 8,
+      "entero": 41,
+      "salida": ""
+    },
+    {
+      "momento": "ejecutar",
+      "senala": ["if a > b: return a"],
+      "mensaje": "TypeError: '>' not supported between instances of 'Punto' and 'Punto'",
+      "largo": 8,
+      "entero": 42,
+      "salida": ""
+    },
+    {
+      "momento": "ejecutar",
+      "senala": ["if a > b: return a"],
+      "mensaje": "TypeError: '>' not supported between instances of 'Punto' and 'Punto'",
+      "largo": 8,
+      "entero": 43,
+      "salida": ""
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "9\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "7\n7\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "9\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "7\n7\n"
+    },
+    {
+      "momento": null,
+      "senala": [],
+      "mensaje": "",
+      "largo": 0,
+      "entero": null,
+      "salida": "9\n"
+    },
+    {
+      "momento": "ejecutar",
+      "senala": ["a.mostrar()"],
+      "mensaje": "AttributeError: 'Carta' object has no attribute 'mostrar'",
+      "largo": 8,
+      "entero": 41,
+      "salida": ""
+    },
+    {
+      "momento": "ejecutar",
+      "senala": ["if a > b: return a"],
+      "mensaje": "TypeError: '>' not supported between instances of 'Punto' and 'Punto'",
+      "largo": 8,
+      "entero": 42,
+      "salida": ""
+    },
+    {
+      "momento": "ejecutar",
+      "senala": ["if a > b: return a"],
+      "mensaje": "TypeError: '>' not supported between instances of 'Punto' and 'Punto'",
+      "largo": 8,
+      "entero": 43,
+      "salida": ""
+    }
+  ]
+}

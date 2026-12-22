@@ -139,7 +139,7 @@ describe('lo que no se puede guardar detiene la construcción', () => {
     ],
     [
       { bytes: 'c0', tipo: 'uint8' },
-      '<Bytes bytes="c0">: los bytes sueltos son para los textos, y uint8 no lo es. Se esperaba `bytes` con utf8 o utf16, o bien `valor`.',
+      '<Bytes bytes="c0">: los bytes sueltos son para los textos, y el tipo uint8 no lo es. Se esperaba `bytes` con utf8 o utf16, o bien `valor`.',
     ],
     [
       { bytes: 'c0', valor: 'a', tipo: 'utf8' },

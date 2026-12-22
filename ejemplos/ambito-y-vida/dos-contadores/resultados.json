@@ -1,0 +1,29 @@
+{
+  "id": "ambito-y-vida/dos-contadores",
+  "huella": "054cf7fd258ae6bbcec56e2b8ec4c4a04f1ca243fbf5c330871c64aa15ebaad0",
+  "huellas": {
+    "manifiesto": "40567209082edf9b886421197da9a3b3465304b73c0fae166126c5f8ac152237",
+    "archivos": [
+      {
+        "nombre": "pulsar.c",
+        "huella": "ef6e35bed21d8e78ad0334d0c359f0563e27eb90fc308756bddcb942890d8e3a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T04:24:40.561Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra pulsar.c -o pulsar && ./pulsar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "este hilo: 1, en total: 1\neste hilo: 2, en total: 2\neste hilo: 1, en total: 3\n",
+      "errores": ""
+    }
+  ]
+}

@@ -88,7 +88,7 @@ Una ampliación en el margen que se puede saltar sin perder el hilo.
 Una ilustración hecha de piezas que se exploran una a una. Con `pieza` se abre con esa pieza elegida; con `recorrido`, contando ese proceso. Qué tiene que llevar dentro lo explica el [ADR 0012](../../adr/0012-laminas-hechas-de-piezas.md).
 
 ```mdx
-<Lamina id="lam-cpu" pieza="tlb" />
+<Lamina id="lam-linea-de-cache" pieza="indice" />
 ```
 
 ### `<Diseccion id>`
@@ -241,6 +241,8 @@ El reto completo de uno de los 21 mitos. Los datos están en `contenido/mitos/`.
 ### `<Ejercicio id titulo tipo>`, `<Pista>` y `<Solucion>`
 
 `tipo`: `lapiz`, `instrumento`, `codigo` o `diseno`. `id` es único en el capítulo. Deja una línea en blanco alrededor de cada bloque: sin ella, MDX mete unos dentro de otros y el resultado no es HTML válido.
+
+Primero va el enunciado, después las pistas que hagan falta y al final una sola solución. Cada pista aparece al abrir la anterior, así que ordénalas de la más vaga a la más concreta. Entre las pistas y la solución el lector tiene una caja para escribir su respuesta, y después de leer la solución dice si le había salido. Las dos cosas se guardan en su navegador con el `id`: si lo cambias, se pierden. Al imprimir salen solo las que el lector tenga abiertas, para que la solución no se lea debajo de la pregunta.
 
 ```mdx
 <Ejercicio id="cuantas-copias" titulo="¿Cuántas copias hacen falta?" tipo="lapiz">

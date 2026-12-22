@@ -1,0 +1,21 @@
+{
+  "id": "ambito-y-vida/nombres-en-python",
+  "titulo": "En Python un bucle no cierra ámbito y del borra el nombre",
+  "archivos": [
+    "nombres.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "python3 nombres.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "NameError: name 'a' is not defined"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

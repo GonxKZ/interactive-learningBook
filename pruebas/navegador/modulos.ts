@@ -14,12 +14,16 @@ const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
 const ORIGEN = 'http://libro.prueba/';
 
 /** Los alias de `package.json` (`#dominio/*` → `./src/domain/*`), como los entiende el navegador. */
-const imports = Object.fromEntries(
-  Object.entries(paquete.imports).map(([alias, ruta]) => [
-    alias.replace('*', ''),
-    ruta.replace(/^\.|\*$/gu, ''),
-  ]),
-);
+const imports = {
+  ...Object.fromEntries(
+    Object.entries(paquete.imports).map(([alias, ruta]) => [
+      alias.replace('*', ''),
+      ruta.replace(/^\.|\*$/gu, ''),
+    ]),
+  ),
+  // Lo único de npm que usa el libro en el navegador sin empaquetar: el almacén de progreso.
+  idb: '/node_modules/idb/build/index.js',
+};
 
 export async function abrirConModulos(pagina: Page, cuerpo: string): Promise<void> {
   await pagina.route(`${ORIGEN}**`, async (peticion) => {
@@ -31,6 +35,8 @@ export async function abrirConModulos(pagina: Page, cuerpo: string): Promise<voi
     } else if (/^\/src\/.+\.ts$/u.test(pathname)) {
       const fuente = await readFile(join(RAIZ, pathname), 'utf8');
       await peticion.fulfill({ contentType: 'text/javascript', body: stripTypeScriptTypes(fuente) });
+    } else if (/^\/node_modules\/idb\/build\/[\w-]+\.js$/u.test(pathname)) {
+      await peticion.fulfill({ contentType: 'text/javascript', body: await readFile(join(RAIZ, pathname)) });
     } else {
       await peticion.fulfill({ status: 404 });
     }

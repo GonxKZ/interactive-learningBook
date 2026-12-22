@@ -1,0 +1,21 @@
+import { describe, expect, it } from 'vitest';
+import { bitsDeFloat, camposDeFloat, hexDeFloat } from './binario32.ts';
+
+describe('un float por dentro', () => {
+  it.each([
+    ['cero', 0, 0x0000_0000, '00000000'],
+    ['cero negativo, que solo se distingue por los bits', -0, 0x8000_0000, '80000000'],
+    ['uno', 1, 0x3f80_0000, '3f800000'],
+    ['menos uno y medio', -1.5, 0xbfc0_0000, 'bfc00000'],
+    ['un décimo, redondeado al float más cercano', 0.1, 0x3dcc_cccd, '3dcccccd'],
+  ])('%s', (_, valor, bits, hex) => {
+    expect(bitsDeFloat(valor)).toBe(bits);
+    expect(hexDeFloat(valor)).toBe(hex);
+  });
+
+  it('se reparte en signo, exponente y fracción', () => {
+    expect(camposDeFloat(-1.5)).toEqual({ signo: 1, exponente: 127, fraccion: 0x40_0000 });
+    expect(camposDeFloat(2 ** -7)).toEqual({ signo: 0, exponente: 120, fraccion: 0 });
+    expect(camposDeFloat(0.1)).toEqual({ signo: 0, exponente: 123, fraccion: 0x4c_cccd });
+  });
+});

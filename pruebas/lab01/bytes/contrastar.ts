@@ -7,10 +7,11 @@
  * - **Mover números.** `tira.c` guarda cada tipo en cada sitio y lee con cada tipo desde cada sitio. En
  *   little-endian lo hace el procesador, y en big-endian, GCC con `scalar_storage_order`.
  * - **La red.** `htons`, `htonl` y `htobe64`, y las tres instrucciones de dar la vuelta a los bytes.
- * - **Lo que C permite.** `permisos.c` lee a través de punteros todo lo que se puede haber escrito.
+ * - **Lo que C permite.** `permisos.c` lee a través de punteros todo lo que se puede haber escrito, copiado de
+ *   una variable o con otro puntero.
  *   TypeSanitizer dice si el tipo no era ese, y UBSan, si la dirección no era múltiplo del tamaño. El primero
- *   no apunta lo que se escribe con un tipo de caracteres (`uint8_t`, `int8_t` o un texto): leer eso con otro
- *   tipo no se puede comprobar así, y se cuenta aparte.
+ *   no apunta lo que se copia de una variable de caracteres (`uint8_t`, `int8_t` o un texto): leer eso con
+ *   otro tipo no se puede comprobar así, y se cuenta aparte.
  * - **El compilador.** `alias.c` tiene que dar 1 con punteros y 0 con `memcpy`, que es lo que cuenta la
  *   escena «Leer con otros ojos».
  *
@@ -23,9 +24,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { huella, procesador, version } from '../comun/herramientas.ts';
 import {
+  copiadoComoCaracteres,
   entradaDeMovimiento,
   entradaDePermiso,
-  escritoComoCaracteres,
   movimientoEnElMotor,
   movimientos,
   patronesDeRed,
@@ -116,7 +117,7 @@ function principal(): void {
     );
     // De los trozos de un número del mismo tipo, la norma no dice nada claro, y TypeSanitizer no protesta.
     const delMotor = reglas.map((regla) => /^(?:desalineado|otro-tipo)/u.exec(regla)?.[0] ?? 'nada');
-    const seVe = leer.map((permiso, i) => delMotor[i] !== 'otro-tipo' || !escritoComoCaracteres(permiso));
+    const seVe = leer.map((permiso, i) => delMotor[i] !== 'otro-tipo' || !copiadoComoCaracteres(permiso));
     const losQueSeVen = (lista: readonly string[]): readonly string[] => lista.filter((_, i) => seVe[i]);
     const sinDetector = seVe.filter((ve) => !ve).length;
     process.stdout.write(`permisos: ${sinDetector} casos que TypeSanitizer no puede ver\n`);

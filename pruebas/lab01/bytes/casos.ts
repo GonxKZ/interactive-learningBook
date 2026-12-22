@@ -3,6 +3,7 @@
  * que solo vuelve a calcular el motor.
  */
 import type {
+  Acceso,
   ConfiguracionDeBytes,
   EstadoDeBytes,
   Linea,
@@ -99,6 +100,8 @@ export const ESCRITOS: readonly Escrito[] = [...TIPOS, 'texto', 'nada'];
 
 export interface Permiso {
   readonly escrito: Escrito;
+  /** Copiado de una variable de ese tipo, o escrito con un puntero. */
+  readonly como: Acceso;
   readonly en: number;
   readonly lee: Tipo;
   readonly desde: number;
@@ -109,28 +112,37 @@ function sitiosDeLoEscrito(escrito: Escrito): readonly number[] {
   return escrito === 'texto' ? Array.from({ length: LARGO - 3 }, (_, en) => en) : sitios(escrito);
 }
 
-/** Todo lo que se puede haber escrito, en cada sitio, leído con cada tipo en cada sitio. */
-export function* permisos(): Generator<Permiso> {
-  for (const escrito of ESCRITOS)
-    for (const en of sitiosDeLoEscrito(escrito))
-      for (const lee of TIPOS) for (const desde of sitios(lee)) yield { escrito, en, lee, desde };
+/** Con un puntero solo se escribe donde está permitido, para que el detector juzgue la lectura y no la escritura. */
+function sePuedeEscribir(escrito: Escrito, en: number, como: Acceso): boolean {
+  if (como === 'memcpy') return true;
+  return escrito !== 'texto' && escrito !== 'nada' && en % bytesDe(escrito) === 0;
 }
 
-export const entradaDePermiso = ({ escrito, en, lee, desde }: Permiso): string =>
-  [ESCRITOS.indexOf(escrito), en, TIPOS.indexOf(lee), desde].join(' ');
+/** Todo lo que se puede haber escrito, en cada sitio y de las dos maneras, leído con cada tipo en cada sitio. */
+export function* permisos(): Generator<Permiso> {
+  for (const como of ['memcpy', 'puntero'] as const)
+    for (const escrito of ESCRITOS)
+      for (const en of sitiosDeLoEscrito(escrito)) {
+        if (!sePuedeEscribir(escrito, en, como)) continue;
+        for (const lee of TIPOS) for (const desde of sitios(lee)) yield { escrito, como, en, lee, desde };
+      }
+}
 
-/** Lo que se escribe con un tipo de caracteres no deja rastro en TypeSanitizer. */
-export const escritoComoCaracteres = ({ escrito }: Permiso): boolean =>
-  escrito === 'texto' || escrito === 'uint8_t' || escrito === 'int8_t';
+export const entradaDePermiso = ({ escrito, como, en, lee, desde }: Permiso): string =>
+  [ESCRITOS.indexOf(escrito), como === 'puntero' ? 1 : 0, en, TIPOS.indexOf(lee), desde].join(' ');
+
+/** Lo que se copia de una variable de caracteres tiene tipo, pero TypeSanitizer no lo apunta. */
+export const copiadoComoCaracteres = ({ escrito, como }: Permiso): boolean =>
+  como === 'memcpy' && (escrito === 'texto' || escrito === 'uint8_t' || escrito === 'int8_t');
 
 /** Qué regla aplica el motor a esa lectura con un puntero. */
-export function reglaEnElMotor({ escrito, en, lee, desde }: Permiso): string {
+export function reglaEnElMotor({ escrito, como, en, lee, desde }: Permiso): string {
   const antes: readonly Linea[] =
     escrito === 'nada'
       ? []
       : escrito === 'texto'
         ? [{ clase: 'copia', en, bytes: [0x48, 0x4f, 0x4c, 0x41] }]
-        : [declara(escrito, 1n), { clase: 'guarda', nombre: 'x', en, como: 'memcpy' }];
+        : [declara(escrito, 1n), { clase: 'guarda', nombre: 'x', en, como }];
   const { reglas } = ejecutar('little', ...antes, {
     clase: 'lee',
     nombre: 'y',

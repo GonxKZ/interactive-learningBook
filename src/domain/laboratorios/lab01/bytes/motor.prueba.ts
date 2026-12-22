@@ -3,7 +3,14 @@ import { guionDeLaMesa } from '../comun/_pruebas/guion.ts';
 import type { Acceso, AccionDeBytes, AMano, EstadoDeBytes, Linea, Orden } from './estado.ts';
 import { mesaDeBytes } from './mesa.ts';
 import { motorDeBytes as motor } from './motor.ts';
-import { estaDefinido, reglaAlLeer, tipoQueHabia, type Huella } from './norma.ts';
+import {
+  estaDefinido,
+  huellaAlEscribir,
+  reglaAlEscribir,
+  reglaAlLeer,
+  tipoQueHabia,
+  type Huella,
+} from './norma.ts';
 import { darLaVuelta, juntar, pesoDelLugar } from './programa.ts';
 import {
   bytesDe,
@@ -199,6 +206,17 @@ describe('lo que dice C de leer con un puntero', () => {
     expect(tipoQueHabia('uint32_t', 0, [null])).toBeNull();
   });
 
+  it('un puntero de caracteres escribe en cualquier sitio, y no da un tipo', () => {
+    expect(reglaAlEscribir('int8_t', 0x1003)).toBe('byte-a-byte');
+    expect(reglaAlEscribir('uint16_t', 0x1002)).toBe('su-tipo');
+    expect(reglaAlEscribir('uint16_t', 0x1003)).toBe('desalineado');
+    const antes: Huella = { tipo: 'float', desde: 4 };
+    expect(huellaAlEscribir('uint8_t', 5, true, antes)).toBe(antes);
+    expect(huellaAlEscribir('uint8_t', 5, true, null)).toBeNull();
+    expect(huellaAlEscribir('uint8_t', 5, false, antes)).toEqual({ tipo: 'uint8_t', desde: 5 });
+    expect(huellaAlEscribir('uint16_t', 4, true, antes)).toEqual({ tipo: 'uint16_t', desde: 4 });
+  });
+
   it('las tres últimas no prometen nada', () => {
     const firmes = ['copia', 'byte-a-byte', 'su-tipo', 'sin-tipo'] as const;
     const sueltas = ['desalineado', 'otro-tipo', 'a-caballo'] as const;
@@ -224,6 +242,16 @@ describe('lo que dice C de leer con un puntero', () => {
     expect(final(copia(0, 72, 79, 76, 65), lee('float', 0, 'puntero'))).toContain(
       'Ahí se había escrito un texto, un array de `char`, y no se puede leer con `float` a través de un puntero.',
     );
+    const u8 = x('uint8_t', '7');
+    expect(final(u8, guarda(1, 'puntero'))).toBe(
+      'C lo define siempre, porque un byte se puede escribir suelto en cualquier sitio. Escribirlo así no le da un tipo a la memoria.',
+    );
+    expect(final(u8, guarda(1, 'puntero'), lee('uint16_t', 0, 'puntero'))).toContain(
+      'nadie le ha dado un tipo todavía, y se puede leer como `uint16_t`',
+    );
+    expect(final(u8, guarda(1), lee('uint16_t', 0, 'puntero'))).toContain(
+      'Ahí se había escrito un `uint8_t`, y no se puede leer con `uint16_t`',
+    );
     // Con dos tipos en los mismos bytes se nombra el que estorba, aunque no sea el primero.
     const u16: Linea = { clase: 'declara', nombre: 'z', tipo: 'uint16_t', texto: '1' };
     const encima: Linea = { clase: 'guarda', nombre: 'z', en: 2, como: 'memcpy' };
@@ -234,7 +262,7 @@ describe('lo que dice C de leer con un puntero', () => {
       'C no lo deja claro. Ahí hay trozos de un `int32_t` que empieza en otra dirección',
     );
     expect(final(lee('uint32_t', 0, 'puntero'))).toContain(
-      'memoria pedida con `calloc` en la que nadie ha escrito todavía',
+      'C lo define: es memoria pedida con `calloc`, nadie le ha dado un tipo todavía, y se puede leer como `uint32_t`.',
     );
     expect(final(u32, guarda(0), lee('uint32_t', 0))).toContain('`memcpy` copia los bytes de uno en uno');
     expect(final(u32, guarda(0), lee('uint32_t', 0, 'primero-el-mas'))).toContain(

@@ -211,7 +211,7 @@ function examinarByte(estado: EstadoDeBytes, id: IdPieza): PiezaViva | null {
   }
   const escrito =
     huella === null
-      ? 'Está a cero desde que se pidió la memoria.'
+      ? 'Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.'
       : huella.tipo === 'texto'
         ? `Se copió como parte de un texto que empieza en ${direccionEscrita(estado.direccion + huella.desde)}.`
         : `Es parte de un \`${huella.tipo}\` que empieza en ${direccionEscrita(estado.direccion + huella.desde)}.`;
@@ -309,9 +309,9 @@ const maquina = ({ orden }: EstadoDeBytes): PiezaViva =>
 
 const EXPLICACION_DE_REGLA: Readonly<Record<Regla, string>> = {
   copia: '`memcpy` copia los bytes sin mirar de qué tipo son ni dónde empiezan.',
-  'byte-a-byte': 'Cualquier objeto se puede leer byte a byte, con `unsigned char`.',
+  'byte-a-byte': 'Cualquier objeto se puede leer y escribir byte a byte, con `unsigned char`.',
   'su-tipo': 'Se usa el tipo con el que se escribió, y la dirección es múltiplo de su tamaño.',
-  'sin-tipo': 'Nadie había escrito ahí todavía, y esa memoria no tiene un tipo declarado.',
+  'sin-tipo': 'Nadie ha dado un tipo a esos bytes, y la memoria que entrega `calloc` no lo trae puesto.',
   desalineado: 'El puntero apunta a una dirección que no es múltiplo del tamaño de su tipo (§6.3.2.3 ¶7).',
   'otro-tipo': 'Los bytes se escribieron con un tipo y se leen con otro (§6.5.1 ¶7).',
   'a-caballo':

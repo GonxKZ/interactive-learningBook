@@ -10,7 +10,14 @@ import {
   type Orden,
   type VariableDeBytes,
 } from './estado.ts';
-import { reglaAlEscribir, reglaAlLeer, tipoQueHabia, type Huella, type Regla } from './norma.ts';
+import {
+  huellaAlEscribir,
+  reglaAlEscribir,
+  reglaAlLeer,
+  tipoQueHabia,
+  type Huella,
+  type Regla,
+} from './norma.ts';
 import { bitsDe, bytesDe, patronEscrito, type Tipo } from './tipos.ts';
 
 type LineaDe<Clase extends Linea['clase']> = Extract<Linea, { clase: Clase }>;
@@ -151,10 +158,9 @@ function guardarByte(estado: EstadoDeBytes, linea: LineaDe<'guarda'>, variable: 
   const peso = pesoDelLugar(estado.orden, de, lugar);
   const valor = byteDe(patron, peso);
   const direccion = estado.direccion + linea.en;
-  const despues = {
-    ...estado,
-    memoria: conByte(estado, linea.en + lugar, valor, { tipo, desde: linea.en }),
-  };
+  const antes = estado.memoria[linea.en + lugar]?.huella ?? null;
+  const huella = huellaAlEscribir(tipo, linea.en, linea.como === 'puntero', antes);
+  const despues = { ...estado, memoria: conByte(estado, linea.en + lugar, valor, huella) };
   const regla: Regla = linea.como === 'memcpy' ? 'copia' : reglaAlEscribir(tipo, direccion);
   return cerrar(
     despues,

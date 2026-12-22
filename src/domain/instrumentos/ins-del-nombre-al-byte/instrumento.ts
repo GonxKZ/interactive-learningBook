@@ -7,7 +7,8 @@ import { registrar } from '../../laboratorios/nucleo/motor.ts';
 import type { Escenario, FichaDeMesa, Finales, Invariante } from '../../laboratorios/nucleo/motor.ts';
 import { byteDelDisco } from '../comun-discos/disco.ts';
 import { INODO_RAIZ, bloquesDelInodo } from '../comun-discos/ext2.ts';
-import { cuenta, enTexto } from '../comun-discos/numeros.ts';
+import { numeroEscrito } from '../../texto/numeros.ts';
+import { cuenta } from '../comun-discos/numeros.ts';
 import { iniciar, reducir, siguiente } from './camino.ts';
 import type { Accion, Configuracion, Estado, Suceso } from './camino.ts';
 import { examinar, letra, piezas } from './piezas.ts';
@@ -17,7 +18,7 @@ const ID = 'ins-del-nombre-al-byte';
 function averiguado(suceso: Extract<Suceso, { delDisco: boolean }>): string {
   switch (suceso.tipo) {
     case 'monta':
-      return `El superbloque dice que los bloques son de ${enTexto(suceso.bytesPorBloque)} bytes y los inodos de ${enTexto(suceso.bytesPorInodo)}.`;
+      return `El superbloque dice que los bloques son de ${numeroEscrito(suceso.bytesPorBloque)} bytes y los inodos de ${numeroEscrito(suceso.bytesPorInodo)}.`;
     case 'situa-tabla':
       return `El descriptor dice que la tabla de inodos empieza en el bloque ${suceso.tabla}.`;
     case 'abre-inodo':
@@ -36,7 +37,7 @@ function averiguado(suceso: Extract<Suceso, { delDisco: boolean }>): string {
     }
     case 'llega': {
       const vista = letra(suceso.byte);
-      const donde = `El primer byte está en la posición ${enTexto(suceso.posicion)}`;
+      const donde = `El primer byte está en la posición ${numeroEscrito(suceso.posicion)}`;
       return vista === null ? `${donde} y vale ${suceso.byte}.` : `${donde} y es la letra «${vista}».`;
     }
   }

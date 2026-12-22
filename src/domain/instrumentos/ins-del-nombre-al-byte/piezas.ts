@@ -25,7 +25,8 @@ import {
   sitioDelInodo,
 } from '../comun-discos/ext2.ts';
 import type { Inodo, Papel } from '../comun-discos/ext2.ts';
-import { cuenta, enTexto } from '../comun-discos/numeros.ts';
+import { numeroEscrito } from '../../texto/numeros.ts';
+import { cuenta } from '../comun-discos/numeros.ts';
 import { bloqueNecesario } from './camino.ts';
 import type { Estado } from './camino.ts';
 
@@ -74,7 +75,7 @@ function queBusca(estado: Estado): string {
     switch (desenlace.clase) {
       case 'encontrado': {
         const vista = letra(desenlace.byte);
-        const posicion = enTexto(desenlace.posicion);
+        const posicion = numeroEscrito(desenlace.posicion);
         return vista === null
           ? `Ha llegado al byte ${desenlace.byte}, en la posición ${posicion}`
           : `Ha llegado a «${vista}», en el byte ${posicion}`;
@@ -105,7 +106,7 @@ function nucleo(estado: Estado): PiezaViva {
   const bloque = bloqueNecesario(estado);
   const cifra = (nombre: string, valor: number): Cifra => ({
     nombre,
-    valor: enTexto(valor),
+    valor: numeroEscrito(valor),
     categoria: 'observacion',
   });
   return {
@@ -149,14 +150,14 @@ function partesDelSuperbloque(disco: NombreDeDisco): readonly PiezaViva[] {
       id: `${padre}/bytes-por-bloque`,
       padre,
       nombre: 'Bytes por bloque',
-      valor: enTexto(datos.bytesPorBloque),
+      valor: numeroEscrito(datos.bytesPorBloque),
       explicacion: 'Sin este dato no se sabe dónde empieza ningún otro bloque.',
     }),
     hoja({
       id: `${padre}/bytes-por-inodo`,
       padre,
       nombre: 'Bytes por inodo',
-      valor: enTexto(datos.bytesPorInodo),
+      valor: numeroEscrito(datos.bytesPorInodo),
       explicacion: 'Con él se calcula en qué byte de la tabla empieza cada inodo.',
     }),
     hoja({
@@ -260,14 +261,14 @@ function partesDelInodo(inodo: Inodo): readonly PiezaViva[] {
       id: `${padre}/nombres`,
       padre,
       nombre: 'Cuántos nombres tiene',
-      valor: enTexto(nombres),
+      valor: numeroEscrito(nombres),
       explicacion: 'En cuántas entradas de directorio aparece este número de inodo.',
     }),
     hoja({
       id: `${padre}/fecha`,
       padre,
       nombre: 'Última modificación',
-      valor: `${enTexto(modificado)} segundos desde 1970`,
+      valor: `${numeroEscrito(modificado)} segundos desde 1970`,
       explicacion: 'Lo que enseña ls como fecha del archivo.',
     }),
   ];
@@ -323,7 +324,7 @@ function inodoVivo(disco: NombreDeDisco, numero: number): PiezaViva {
     cifras: [
       {
         nombre: 'empieza en el byte',
-        valor: enTexto(sitioDelInodo(disco, numero)),
+        valor: numeroEscrito(sitioDelInodo(disco, numero)),
         categoria: 'observacion',
       },
     ],
@@ -344,7 +345,7 @@ function entradasVivas(disco: NombreDeDisco, bloque: number): readonly PiezaViva
         padre,
         nombre: `Entrada \`${nombre}\``,
         valor: `Inodo ${inodo}`,
-        explicacion: `Un nombre de ${cuenta(nombre.length, 'byte', 'bytes')} y un número de inodo. La entrada siguiente está ${enTexto(ocupa)} bytes más allá.`,
+        explicacion: `Un nombre de ${cuenta(nombre.length, 'byte', 'bytes')} y un número de inodo. La entrada siguiente está ${numeroEscrito(ocupa)} bytes más allá.`,
         relaciones: [
           { tipo: 'apunta', hacia: `inodo-${inodo}`, explicacion: 'Guarda su número, y nada más de él.' },
         ],
@@ -462,7 +463,7 @@ function bloqueFijo(disco: NombreDeDisco, bloque: number, partes: readonly Pieza
   const papel = papelDelBloque(disco, bloque);
   const posicion = bloque * BYTES_DE_UN_BLOQUE;
   const cifras: Cifra[] = [
-    { nombre: 'empieza en el byte', valor: enTexto(posicion), categoria: 'observacion' },
+    { nombre: 'empieza en el byte', valor: numeroEscrito(posicion), categoria: 'observacion' },
   ];
   if (papel.clase === 'datos' && inodoDelDisco(disco, papel.inodo).tipo === 'archivo') {
     const principio = textoDelDisco(disco, posicion, PRIMEROS_BYTES);

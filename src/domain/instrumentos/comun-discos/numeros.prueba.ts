@@ -1,15 +1,5 @@
 import { expect, test } from 'vitest';
-import { cuenta, enTexto, tamano } from './numeros.ts';
-
-test.each([
-  [0, '0'],
-  [4096, '4096'],
-  [16_384, '16\u202F384'],
-  [262_144, '262\u202F144'],
-  [1_048_576, '1\u202F048\u202F576'],
-])('%i se escribe %s', (numero, escrito) => {
-  expect(enTexto(numero)).toBe(escrito);
-});
+import { cuenta, tamano } from './numeros.ts';
 
 test.each([
   [0, '0 bytes'],

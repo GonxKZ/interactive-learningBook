@@ -1,7 +1,7 @@
 /**
  * Todo lo que se puede señalar en la mesa: hilos, interruptores, resistencias, cajas y la tabla.
  *
- * El identificador de una pieza es la ruta por la que se llega a ella («m1/n3/p1»), y el de un hilo, la
+ * El identificador de una pieza es la ruta por la que se llega a ella («m1/nand-3/p1»), y el de un hilo, la
  * del terminal que le da nombre («m1/s»). No chocan porque dentro de una caja ninguna pieza se llama como
  * un puerto. Un hilo vive en el nivel en el que está cableado: el que sale de `m1` está fuera de `m1`.
  */
@@ -64,7 +64,7 @@ function indiceDe(red: Red): Indice {
   return indice;
 }
 
-/** El tablero que hay dentro de una ruta: «» es la mesa, y «m1/n3», la caja n3 de la caja m1. */
+/** El tablero que hay dentro de una ruta: «» es la mesa, y «m1/nand-3», la tercera NAND de la caja m1. */
 function tableroEn(estado: Estado, ruta: string): Tablero | null {
   const cajon = cajonDe(estado.cajas);
   let tablero: Tablero | null = estado.tablero;
@@ -96,7 +96,7 @@ const padreDe = (ruta: string): string | null => {
   return corte === -1 ? null : ruta.slice(0, corte);
 };
 
-/** «n3 de m1»: primero lo que se señala y luego dónde está. */
+/** «nand-3 de m1»: primero lo que se señala y luego dónde está. */
 const conSuSitio = (ruta: string): string => {
   const padre = padreDe(ruta);
   return padre === null ? ruta : `${ruta.slice(padre.length + 1)} de ${padre}`;
@@ -120,13 +120,25 @@ function rotuloDeHilo(red: Red, nodo: Nodo): string {
   return indiceDe(red).terminales.get(nodo) === 1 ? `Extremo suelto ${nodo}` : `Hilo ${nodo}`;
 }
 
+/** ¿Conduce hasta aquí algún interruptor desde un hilo con tensión, aunque ya no llegue a mover este? */
+function tiranDeLejos({ lecturas, averias, ...estado }: Estado, nodo: Nodo): boolean {
+  return redDe(estado).interruptores.some((pieza) => {
+    const { arriba, abajo } = pieza;
+    if (arriba !== nodo && abajo !== nodo) return false;
+    const otro = lecturas[arriba === nodo ? abajo : arriba];
+    return otro?.estado === 'alimentado' && comoEsta(pieza, lecturas, averias) === 'conduce';
+  });
+}
+
 function explicarHilo(estado: Estado, nodo: Nodo, lectura: Lectura | undefined): string {
   const { vdd, vil, vih } = TENSIONES;
   if (nodo === VDD) return `El lado de la pila que está a ${voltios(vdd)}. De aquí salen todos los unos.`;
   if (nodo === GND) return 'El lado de la pila que se toma como 0 V. Aquí acaban todos los ceros.';
   if (estado.tablero.entradas.includes(nodo)) return 'Lo que hay aquí lo decide quien usa el circuito.';
   if (lectura?.estado === 'en-corto')
-    return 'Llegan a la vez la alimentación y tierra. Pasa corriente sin parar y la tensión queda en algún punto intermedio que este modelo no calcula.';
+    return 'Llegan a la vez la alimentación y tierra. Pasa corriente sin parar, y la tensión queda en algún punto intermedio que este modelo no calcula. En un circuito de verdad se acerca al lado que tira con más fuerza.';
+  if (lectura?.estado === 'al-aire' && tiranDeLejos(estado, nodo))
+    return 'Los transistores que llegan hasta aquí conducen a medias y ya no tienen fuerza para moverlo, ni hacia arriba ni hacia abajo. Nadie tira de él y no pasa corriente.';
   if (lectura?.estado === 'al-aire')
     return lectura.mv === null
       ? 'No está unido ni a la alimentación ni a tierra, así que puede valer cualquier cosa.'

@@ -5,7 +5,7 @@
  * encima de lo que deja pasar, así que pasa un 0 entero y un 1 recortado; con el pMOS ocurre al revés. Los
  * contactos de un relé no recortan nada, y una resistencia pierde contra cualquier interruptor que conduzca.
  * Un punto al que no llega ni la alimentación ni tierra se queda
- * con la carga que tuviera. Un punto al que llegan las dos está en corto, y su tensión no se sabe.
+ * con la carga que tuviera. Un punto del que tiran las dos está en corto, y su tensión no se sabe.
  *
  * En cada paso, todos los interruptores miran las tensiones del paso anterior y todos los nodos que se
  * tocan llegan a la vez a su nuevo valor. Un paso es, por tanto, lo que tarda una puerta lógica, y el
@@ -15,7 +15,8 @@ import { GND, VDD, type Interruptor, type Nodo, type Red } from './red.ts';
 
 /**
  * En milivoltios. La alimentación y los dos límites de lectura son los del microcontrolador TM4C123; el
- * umbral es del modelo, una cifra redonda que cuadra con ellos.
+ * umbral es del modelo, una cifra redonda. Entre un umbral y otro conducen los dos transistores de un
+ * inversor, y esa franja es más ancha que la que el fabricante deja sin prometer.
  */
 export const TENSIONES = { vdd: 3300, umbral: 700, vil: 1300, vih: 2000 } as const;
 
@@ -220,11 +221,25 @@ const alcanceDe = (
   quizaBajo: alcanzar(conexiones, fuentes, 'bajo', true),
 });
 
+/**
+ * Desde arriba solo se puede subir hasta `sube`, y desde abajo solo bajar hasta `baja`, que está más alto.
+ * Entre las dos no tira nadie: el hilo se queda donde estuviera.
+ */
+const sinQuienTire = (sube: number, baja: number, antes: number | null): Lectura => ({
+  mv: antes === null ? null : Math.min(baja, Math.max(sube, antes)),
+  estado: 'al-aire',
+});
+
 /** Lo que hay en un nodo según quién llega a él; `null` si no llega nadie, ni seguro ni quizá. */
-function leer(nodo: Nodo, { alto, bajo, quizaAlto, quizaBajo }: Alcance): Lectura | null {
+function leer(
+  nodo: Nodo,
+  { alto, bajo, quizaAlto, quizaBajo }: Alcance,
+  antes: number | null,
+): Lectura | null {
   const desdeArriba = alto.get(nodo);
   const desdeAbajo = bajo.get(nodo);
-  if (desdeArriba !== undefined && desdeAbajo !== undefined) return EN_CORTO;
+  if (desdeArriba !== undefined && desdeAbajo !== undefined)
+    return desdeArriba > desdeAbajo ? EN_CORTO : sinQuienTire(desdeArriba, desdeAbajo, antes);
   if (desdeArriba !== undefined)
     return quizaBajo.has(nodo) ? EN_DUDA : { mv: desdeArriba, estado: 'alimentado' };
   if (desdeAbajo !== undefined)
@@ -245,8 +260,11 @@ export function avanzar(red: Red, entradas: Entradas, lecturas: Lecturas, averia
       if (fija !== undefined) return [nodo, { mv: fija, estado: 'alimentado' }];
       return [
         nodo,
-        leer(nodo, deInterruptores) ??
-          leer(nodo, deCualquiera) ?? { mv: cargaDe(nodo, todas, lecturas), estado: 'al-aire' },
+        leer(nodo, deInterruptores, lecturas[nodo]?.mv ?? null) ??
+          leer(nodo, deCualquiera, lecturas[nodo]?.mv ?? null) ?? {
+            mv: cargaDe(nodo, todas, lecturas),
+            estado: 'al-aire',
+          },
       ];
     }),
   );
@@ -254,15 +272,15 @@ export function avanzar(red: Red, entradas: Entradas, lecturas: Lecturas, averia
 
 /**
  * ¿Hay ahora mismo un camino de la alimentación a tierra? Entonces pasa corriente sin parar, aunque nada
- * cambie. Cuentan las resistencias y los interruptores que conducen.
+ * cambie. Cuentan las resistencias y los interruptores que conducen, y solo si por algún punto llega más
+ * tensión desde arriba que desde abajo: sin esa diferencia no se mueve carga.
  */
 export function gastaEnReposo(red: Red, lecturas: Lecturas, averias: Averias = {}): boolean {
   const conexiones = conResistencias(red, conexionesDe(red, lecturas, averias));
-  const alcanzados = new Set<Nodo>([VDD]);
-  for (const nodo of alcanzados) {
-    for (const { hacia, paso } of conexiones.get(nodo) ?? []) if (paso !== 'quiza') alcanzados.add(hacia);
-  }
-  return alcanzados.has(GND);
+  const fuentes = fuentesDe(red, {});
+  const alto = alcanzar(conexiones, fuentes, 'alto', false);
+  const bajo = alcanzar(conexiones, fuentes, 'bajo', false);
+  return red.nodos.some((nodo) => (alto.get(nodo) ?? -1) > (bajo.get(nodo) ?? TENSIONES.vdd));
 }
 
 export const mismaLectura = (una: Lectura | undefined, otra: Lectura | undefined): boolean =>

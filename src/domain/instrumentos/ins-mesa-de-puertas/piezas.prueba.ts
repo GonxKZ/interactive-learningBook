@@ -69,6 +69,17 @@ describe('lo que dice un hilo', () => {
     expect(explicacion(corto, 's')).toMatch(/^Llegan a la vez la alimentación y tierra/u);
   });
 
+  it('si los transistores conducen a medias y no lo mueven, lo cuenta', () => {
+    const tercera = quieta(BIBLIOTECA['y-al-reves'].tablero, { entradas: { a: 1, b: 1 } });
+    const sinFuerza = hacer(
+      { ...tercera, lecturas: { ...tercera.lecturas, s: { mv: 1500, estado: 'alimentado' } } },
+      { tipo: 'entrada', entrada: 'a', mv: 1900 },
+      { tipo: 'asienta' },
+    );
+    expect(sinFuerza.lecturas['s']).toEqual({ mv: 1500, estado: 'al-aire' });
+    expect(explicacion(sinFuerza, 's')).toMatch(/^Los transistores que llegan hasta aquí conducen a medias/u);
+  });
+
   it('al aire distingue si guarda una carga o si puede valer cualquier cosa', () => {
     const rota = { averias: { p1: 'abierto' } } as const;
     const recienEncendida = quieta(nand.tablero, { ...rota, entradas: { a: 0, b: 1 } });

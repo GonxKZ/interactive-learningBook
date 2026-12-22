@@ -1,0 +1,90 @@
+{
+  "id": "tipo-efectivo-y-aliasing/huella",
+  "titulo": "La huella que no se entera de nada",
+  "archivos": [
+    "huella.c",
+    "bien.c",
+    "con-chivato.c",
+    "mostrar.c"
+  ],
+  "pasos": [
+    {
+      "id": "o0",
+      "titulo": "GCC sin optimizar",
+      "orden": "gcc -std=c23 -O0 huella.c -o huella && ./huella",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "después: 6f800000"
+        }
+      }
+    },
+    {
+      "id": "clang-o2",
+      "titulo": "Clang con -O2",
+      "orden": "clang -std=c23 -O2 huella.c -o huella && ./huella",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "después: 6f800000"
+        }
+      }
+    },
+    {
+      "id": "gcc-o2",
+      "titulo": "GCC con -O2",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra huella.c -o huella && ./huella",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "antes:"
+        }
+      }
+    },
+    {
+      "id": "gcc-o2-entorno",
+      "titulo": "El mismo ejecutable, tres veces, con una variable de entorno que no mira",
+      "orden": "gcc -std=c23 -O2 huella.c -o huella && for i in 1 2 3; do LD_LIBRARY_PATH=/usr/lib ./huella; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "antes:"
+        }
+      }
+    },
+    {
+      "id": "ensamblador-gcc",
+      "titulo": "Lo que GCC escribe para main con -O2",
+      "orden": "gcc -std=c23 -O2 -c huella.c && objdump -d -M intel --no-show-raw-insn --disassemble=main huella.o | sed -n '/<main>:/,/call/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mov    ecx,DWORD PTR [rax-0x4]"
+        }
+      }
+    },
+    {
+      "id": "bien",
+      "titulo": "La versión con memcpy",
+      "orden": "for c in gcc clang; do $c -std=c23 -O2 -Wall -Wextra bien.c -o bien && echo \"$c\" && ./bien; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "después: 6f800000"
+        }
+      }
+    },
+    {
+      "id": "chivato",
+      "titulo": "El mismo error, con una función que enseña el estado",
+      "orden": "gcc -std=c23 -O2 con-chivato.c mostrar.c -o chivato && ./chivato",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "después: 6f800000"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

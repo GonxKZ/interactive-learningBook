@@ -340,10 +340,13 @@ describe('examinar', () => {
       tablero: BIBLIOTECA['sumador-completo'].tablero,
       entradas: { a: 1, b: 0, c: 1 },
     });
-    expect(motor.examinar(suma, 'm1/n3/p1')).toMatchObject({ padre: 'm1/n3', nombre: 'pMOS p1 de m1/n3' });
-    expect(motor.examinar(suma, 'm1/n3')).toMatchObject({ padre: 'm1', nombre: 'NAND n3 de m1' });
+    expect(motor.examinar(suma, 'm1/nand-3/p1')).toMatchObject({
+      padre: 'm1/nand-3',
+      nombre: 'pMOS p1 de m1/nand-3',
+    });
+    expect(motor.examinar(suma, 'm1/nand-3')).toMatchObject({ padre: 'm1', nombre: 'NAND 3 de m1' });
     expect(motor.examinar(suma, 'm1')?.cifras?.map(({ valor: cuanto }) => cuanto)).toEqual(['16']);
-    expect(motor.examinar(suma, 'm1/n2/s')).toMatchObject({ padre: 'm1' });
+    expect(motor.examinar(suma, 'm1/nand-2/s')).toMatchObject({ padre: 'm1' });
   });
 
   it('un nivel recortado se distingue de uno entero', () => {

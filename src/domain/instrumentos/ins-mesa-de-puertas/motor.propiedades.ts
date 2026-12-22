@@ -44,7 +44,7 @@ probarAccionesDelLector(
     }),
     fc.record({
       tipo: fc.constant('averia'),
-      interruptor: fc.constantFrom('n1', 'p1', 'm1/n1/p1', 'nadie'),
+      interruptor: fc.constantFrom('n1', 'p1', 'm1/nand-1/p1', 'nadie'),
       averia: fc.constantFrom('abierto', 'cerrado', null),
     }),
   ),

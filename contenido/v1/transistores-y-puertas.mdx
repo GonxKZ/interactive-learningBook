@@ -16,7 +16,7 @@ Con tres ideas de electricidad basta para lo que sigue.
 
 La primera es la tensión, que se mide en voltios y siempre es una diferencia entre dos puntos. Una pila mantiene una entre sus dos lados. Se elige uno, se le llama tierra y se dice que está a 0 V, y las tensiones de los demás puntos se cuentan desde él. Al otro lado se le llama aquí alimentación.
 
-La segunda es la corriente, que es carga eléctrica en movimiento. Si hay un camino que conduce desde la alimentación hasta tierra, circula. Si el camino está cortado en algún punto, no circula nada. Un circuito cerrado es el que tiene el camino completo, y uno abierto, el que lo tiene cortado, justo al contrario que las puertas de una casa. Lo que se opone al paso de la corriente es la resistencia. Al atravesarla, la corriente la calienta, y así es como luce el filamento de una bombilla.
+La segunda es la corriente, que es carga eléctrica en movimiento. Si hay un camino que conduce desde la alimentación hasta tierra, circula. Si el camino está cortado en algún punto, no circula nada. Se cuenta como si fuera del lado alto al bajo. En un cable lo que se mueve son electrones, que van al contrario, y para lo que sigue da igual. Un circuito cerrado es el que tiene el camino completo, y uno abierto, el que lo tiene cortado, justo al contrario que las puertas de una casa. Lo que se opone al paso de la corriente es la resistencia. Al atravesarla, la corriente la calienta, y así es como luce el filamento de una bombilla.
 
 La tercera es el condensador. Son dos trozos de metal muy juntos que no se tocan. Si unes uno a la alimentación y el otro a tierra, se van cargando hasta que la tensión entre ellos es la de la pila. Si después cortas el cable, la carga se queda ahí, porque no tiene por dónde irse. Cuánta carga cabe por cada voltio es su capacidad, y se mide en faradios.
 
@@ -102,7 +102,7 @@ Diez niveles repartidos en 3,3 V quedan a 0,37 V uno de otro, así que la mitad 
 
 Con dos zonas bien separadas, una tensión se puede leer como un bit. Dentro de un chip no hay más que eso. Un hilo que está a 3,1 V tiene un 1, y si dentro de un rato está a 0,2 V, tiene un 0.
 
-Nada en esa idea obliga a que sea una tensión. En el artículo de 1948 en el que da nombre al bit, <T id="bit">Shannon</T> pone como ejemplo «un dispositivo con dos posiciones estables, como un relé o un circuito biestable», que puede guardar uno, y añade que con N dispositivos se guardan N bits porque hay $2^N$ estados posibles <F id="shannon-1948-mathematical-theory-communication" en="p. 1" />. Valen los dos sentidos en que se puede imantar un punto de un disco, o un condensador cargado y otro vacío. Lo que hace falta es que se puedan distinguir y que el ruido no baste para pasar de uno a otro.
+Nada en esa idea obliga a que sea una tensión. En el artículo de 1948 en el que estrena la palabra <T id="bit">bit</T>, que según él se le ocurrió a John Tukey, Shannon pone como ejemplo «un dispositivo con dos posiciones estables, como un relé o un circuito biestable», que puede guardar uno, y añade que con N dispositivos se guardan N bits porque hay $2^N$ estados posibles <F id="shannon-1948-mathematical-theory-communication" en="p. 1" />. Valen los dos sentidos en que se puede imantar un punto de un disco, o un condensador cargado y otro vacío. Lo que hace falta es que se puedan distinguir y que el ruido no baste para pasar de uno a otro.
 
 Un hilo suelto cumple mal lo de «estables». Mientras algo lo una a la alimentación o a tierra, su valor está sujeto. Si se corta el camino, se queda con la carga que tenía, como el condensador, y la va perdiendo. Se dice entonces que está **al aire**. Al final del capítulo, uno de estos hilos va a hacer una faena.
 
@@ -143,6 +143,8 @@ Con un 1 en la entrada, el nMOS de abajo conduce y une la salida con tierra, mie
 
 <Instrumento id="ins-mesa-de-puertas" escena="inversor" />
 
+A media tensión, la mesa dice «en corto». Entre 0,7 y 2,6 V conducen los dos transistores a la vez, tiran de la salida hacia lados contrarios y pasa corriente. La mesa no calcula cuál puede más. En un inversor de verdad puede más el que está más lejos de su umbral, y por eso con 1,2 V, que el fabricante promete leer como un 0, la salida sigue cerca de 3,3 V.
+
 La entrada no toca la salida en ningún sitio. Decide qué transistor conduce, y la tensión que aparece al otro lado viene fresca de la alimentación o de tierra. Por eso borraban el ruido los circuitos del cable.
 
 Quizá pienses que sobra una pieza. Para bajar la salida a 0 hace falta el nMOS, pero para subirla bastaría una resistencia unida a la alimentación, que tire con poca fuerza y pierda en cuanto el nMOS conduzca. Funciona, y la tabla sale igual. Compara los dos.
@@ -151,7 +153,7 @@ Quizá pienses que sobra una pieza. Para bajar la salida a 0 hace falta el nMOS,
 
 Con la resistencia hay corriente circulando todo el tiempo que la salida está a 0, aunque nadie toque nada. En un aparato con un puñado de puertas da igual. Un chip actual tiene miles de millones, y en cada momento muchas estarían así.
 
-La forma de construir con las dos clases de transistor a la vez se llama <Define id="cmos">CMOS</Define>, y la C es de *complementary*. Los de arriba y los de abajo están puestos de manera que, con ceros y unos en las entradas, unos conducen cuando los otros están cortados, y en reposo no queda ningún camino entre la alimentación y tierra <F id="valvano-2014-ebook-c04-digital-logic" en="§4.2" />. Con la entrada a media tensión ya has visto que sí queda. Otro motivo para que nadie quiera estar en la zona prohibida.
+La forma de construir con las dos clases de transistor a la vez se llama <Define id="cmos">CMOS</Define>, y la C es de *complementary*. Los de arriba y los de abajo están puestos de manera que, con ceros y unos en las entradas, unos conducen cuando los otros están cortados <F id="valvano-2014-ebook-c04-digital-logic" en="§4.2" />, y en reposo no queda ningún camino entre la alimentación y tierra. Con la entrada a media tensión ya has visto que sí queda. Otro motivo para que nadie quiera estar en la zona prohibida.
 
 ## Un montaje que parece obvio estropea los unos
 
@@ -165,7 +167,7 @@ La tabla sale bien. Mira otra vez los voltios. Donde tendría que haber 3,3 V ha
 
 <Instrumento id="ins-mesa-de-puertas" escena="tres-del-reves" />
 
-El culpable es el umbral. Un nMOS conduce mientras su mando esté 0,7 V por encima de su extremo más bajo. Si está cargando la salida desde la alimentación, el extremo más bajo es la propia salida, que va subiendo. Con el mando a 3,3 V, al llegar a 2,6 V la diferencia ya no basta y el transistor se corta él solo. El nMOS deja pasar los ceros enteros y recorta los unos, y el pMOS, al revés. La segunda puerta recibe 2,6 V en un mando y no puede pasar de 1,9 V, que es zona prohibida.
+El culpable es el umbral. Un nMOS conduce mientras su mando esté 0,7 V por encima de su extremo más bajo. Si está cargando la salida desde la alimentación, el extremo más bajo es la propia salida, que va subiendo. Con el mando a 3,3 V, al llegar a 2,6 V la diferencia ya no basta y el transistor se corta él solo. El nMOS deja pasar los ceros enteros y recorta los unos, y el pMOS, al revés. La segunda puerta recibe 2,6 V en un mando y no puede pasar de 1,9 V, que es zona prohibida. Con 1,9 V en el mando, los de la tercera conducen tan poco que ni suben la salida hasta un 1 ni la bajan hasta un 0.
 
 La regla que sale de aquí ordena todo lo que viene. Los pMOS van arriba, porque son los que saben subir la salida del todo, y los nMOS, abajo. Pero entonces el 1 en las entradas hace conducir a los de abajo y baja la salida. O sea que un grupo de pMOS arriba y otro de nMOS abajo solo puede hacer funciones negadas. Lo que se puede construir con cuatro transistores es la Y negada, que se llama NAND, de *not and*. Mira cómo se monta, y párala cuando quieras para seguir tú.
 
@@ -178,6 +180,15 @@ Si cambias serie por paralelo en las dos mitades sale la NOR, la O negada, con o
 <Instrumento id="ins-mesa-de-puertas" escena="nor" />
 
 Un circuito como estos, con sus entradas, su salida y una tabla fija, es una <Define id="puerta-logica">puerta lógica</Define>. La Y que buscabas existe, pero se hace negando una NAND con un inversor, y cuesta seis transistores en vez de cuatro <F id="valvano-2014-ebook-c04-digital-logic" en="§4.2" />. Con la O pasa lo mismo a partir de la NOR. Por eso los chips se piensan en puertas que niegan, y sobre todo en NAND <F id="dive-into-systems-2020-c5-gates" en="§5.3" />.
+
+Estas son las tablas de las dos, y al lado la de la O exclusiva de la escalera, que todavía no sabes hacer con transistores:
+
+| `a` | `b` | NAND | NOR | XOR |
+| --- | --- | ---- | --- | --- |
+| 0   | 0   | 1    | 1   | 0   |
+| 0   | 1   | 1    | 0   | 1   |
+| 1   | 0   | 1    | 0   | 1   |
+| 1   | 1   | 0    | 0   | 0   |
 
 ## Una puerta terminada se mete en una caja
 
@@ -264,7 +275,7 @@ GCC llega a lo mismo, con una instrucción más al principio (`endbr64`) que no 
 
 <Salida ejemplo="transistores-y-puertas/xor-con-nand" paso="gcc" />
 
-<Epi c="observacion">Es lo que hacen GCC 15.2 y Clang 21.1.</Epi> Los dos reconocen que la expresión tiene la misma tabla que una O exclusiva y la cambian.
+<Epi c="observacion">Es lo que hacen GCC 15.2 y Clang 21.1.</Epi> Los dos se dan cuenta de que la expresión es una O exclusiva y la cambian por ella.
 
   </Respuesta>
 </Predice>
@@ -319,13 +330,13 @@ Multiplica por el número de hilos y por las veces que cambian en un segundo, y 
 
 Pon la actividad a 1, que es suponer que todos los hilos suben y bajan en cada ciclo. Con 28 000 millones de hilos de 1 fF, a 1 V y a 4 GHz, salen 112 000 W, lo que gastan unas cincuenta estufas de las grandes, dentro de un solo chip <Epi c="ilustracion">(otra vez con cifras redondas)</Epi>. Si no arde es porque la inmensa mayoría de los hilos no cambia en un ciclo dado. Un circuito CMOS que está quieto casi no gasta, y buena parte del diseño de un chip consiste en que lo que no se usa no se mueva.
 
-La tensión va al cuadrado, y por eso durante décadas se bajó todo lo que se pudo. Pero al acercar la alimentación al umbral, los transistores cortados ya no cortan del todo. Pasa una corriente pequeña a la que se llama **fuga**, que se gasta aunque no cambie nada, y que hacia 2010 ya impedía bajar más la tensión <F id="17-2025-eijkhout-intro-hpc-vol1" en="§1.7.1.2" />. Lo que vino después, chips con varios procesadores en lugar de uno más rápido, se cuenta en <C id="segmentacion">La cadena de montaje</C>.
+La tensión va al cuadrado, y por eso durante décadas se bajó todo lo que se pudo. El límite lo pone el umbral. Cuando la alimentación se le acerca, el transistor que conduce se queda sin empuje y todo va más lento, así que hubo que bajar el umbral a la vez. Y con un umbral muy bajo, un transistor cortado ya no corta del todo. Deja pasar una corriente pequeña a la que se llama **fuga**, que se gasta aunque no cambie nada, y que hacia 2010 ya impedía bajar más la tensión <F id="17-2025-eijkhout-intro-hpc-vol1" en="§1.7.1.2" />. Lo que vino después, chips con varios procesadores en lugar de uno más rápido, se cuenta en <C id="segmentacion">La cadena de montaje</C>.
 
 ## Cuántos transistores caben en un chip
 
 <Desarrolla tema="ley-de-moore" />
 
-Gordon Moore, uno de los fundadores de Intel, hizo a mediados de los años sesenta la observación que lleva su nombre. El manual actual de los procesadores de Intel la recoge así: el número de transistores que caben en un trozo de silicio «se duplicaría cada 18 meses durante los próximos años» <F id="intel-2026-sdm-vol1" en="§2.3, p. 2-20" />. Es la <Define id="ley-de-moore">ley de Moore</Define>, y el mismo manual dice que se ha seguido cumpliendo.
+Gordon Moore, uno de los fundadores de Intel, hizo a mediados de los años sesenta la observación que lleva su nombre. El manual actual de los procesadores de Intel la recoge así: el número de transistores que caben en un trozo de silicio «se duplicaría cada 18 meses durante los próximos años» <F id="intel-2026-sdm-vol1" en="§2.3, p. 2-20" />. Es la <Define id="ley-de-moore">ley de Moore</Define>, y el mismo manual añade que se ha cumplido «durante las últimas tres décadas y media». Contando desde los sesenta, esa frase se escribió hacia el año 2000 y nadie la ha tocado.
 
 Unas páginas después, ese manual trae una tabla con los transistores de sus procesadores. El 8086, de 1978, tenía 29 000. El Core i7-2600K, de 2011, 995 millones <F id="intel-2026-sdm-vol1" en="§2.3, tablas 2-1 a 2-3" />. Con el año y el número de cada uno se puede calcular cuánto tardaron de verdad en duplicarse.
 

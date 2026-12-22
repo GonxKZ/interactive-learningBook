@@ -22,6 +22,8 @@ export const mesaDePuertas: Mesa<Configuracion, Estado, Accion, Suceso> = {
       'La carga de un hilo suelto no se pierde. En un transistor de verdad se escapa con el tiempo.',
       'Cuando se juntan dos hilos sueltos con cargas distintas, el modelo dice que no se sabe qué queda; en un chip depende de la capacidad de cada uno.',
       'El umbral de 0,7 V es una cifra redonda elegida para este modelo.',
+      'Cuando tiran de un hilo hacia los dos lados, no calcula quién gana y dice «en corto». En un inversor de verdad puede más el transistor que está más lejos de su umbral. Con 1,2 V en la entrada, la salida se queda cerca de 3,3 V, y mientras tanto pasa corriente.',
+      'Una resistencia pierde del todo contra un transistor que conduce. En un circuito de verdad se reparten la tensión, y la salida se queda un poco por encima de 0 V.',
     ],
     fuentes: [
       {

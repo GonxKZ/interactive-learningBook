@@ -136,14 +136,23 @@ export const BIBLIOTECA = {
   xor: caja(
     'xor',
     'O exclusiva',
-    tablero('a b → s', { n1: ['nand', 2, 2], n2: ['nand', 4, 1], n3: ['nand', 4, 3], n4: ['nand', 6, 2] }, [
-      'a n1/a n2/a',
-      'b n1/b n3/b',
-      'n1/s n2/b n3/a',
-      'n2/s n4/a',
-      'n3/s n4/b',
-      's n4/s',
-    ]),
+    tablero(
+      'a b → s',
+      {
+        'nand-1': ['nand', 2, 2],
+        'nand-2': ['nand', 4, 1],
+        'nand-3': ['nand', 4, 3],
+        'nand-4': ['nand', 6, 2],
+      },
+      [
+        'a nand-1/a nand-2/a',
+        'b nand-1/b nand-3/b',
+        'nand-1/s nand-2/b nand-3/a',
+        'nand-2/s nand-4/a',
+        'nand-3/s nand-4/b',
+        's nand-4/s',
+      ],
+    ),
   ),
   /** La O exclusiva con una toma en su primera puerta, que ya había calculado el acarreo negado. */
   mitad: caja(
@@ -151,8 +160,20 @@ export const BIBLIOTECA = {
     'Media suma',
     tablero(
       'a b → s sin-acarreo',
-      { n1: ['nand', 2, 2], n2: ['nand', 4, 1], n3: ['nand', 4, 3], n4: ['nand', 6, 2] },
-      ['a n1/a n2/a', 'b n1/b n3/b', 'n1/s n2/b n3/a sin-acarreo', 'n2/s n4/a', 'n3/s n4/b', 's n4/s'],
+      {
+        'nand-1': ['nand', 2, 2],
+        'nand-2': ['nand', 4, 1],
+        'nand-3': ['nand', 4, 3],
+        'nand-4': ['nand', 6, 2],
+      },
+      [
+        'a nand-1/a nand-2/a',
+        'b nand-1/b nand-3/b',
+        'nand-1/s nand-2/b nand-3/a sin-acarreo',
+        'nand-2/s nand-4/a',
+        'nand-3/s nand-4/b',
+        's nand-4/s',
+      ],
     ),
   ),
   semisumador: caja(

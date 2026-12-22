@@ -29,7 +29,7 @@ describe('abrirHastaPuertas', () => {
     const red = abrirHastaPuertas(BIBLIOTECA['sumador-completo'].tablero, cajon);
     expect(red.puertas).toHaveLength(9);
     expect(red.puertas[0]).toEqual({
-      ruta: 'm1/n1',
+      ruta: 'm1/nand-1',
       clase: 'nand',
       entradas: ['a', 'b'],
       salida: 'm1/sin-acarreo',
@@ -156,8 +156,10 @@ describe('el tiempo en puertas', () => {
 describe('ordenar', () => {
   it('pone cada puerta detrás de las que la alimentan y cuenta cuántas lleva delante', () => {
     const { puertas, nivel } = enOrden(BIBLIOTECA.xor.tablero);
-    expect(puertas.map(({ ruta }) => ruta)).toEqual(['n1', 'n2', 'n3', 'n4']);
-    expect(['a', 'n1/s', 'n2/s', 'n3/s', 's'].map((nodo) => nivel[nodo])).toEqual([0, 1, 2, 2, 3]);
+    expect(puertas.map(({ ruta }) => ruta)).toEqual(['nand-1', 'nand-2', 'nand-3', 'nand-4']);
+    expect(['a', 'nand-1/s', 'nand-2/s', 'nand-3/s', 's'].map((nodo) => nivel[nodo])).toEqual([
+      0, 1, 2, 2, 3,
+    ]);
   });
 
   it('el camino más largo de una cascada de n bits tiene 2n + 4 puertas', () => {

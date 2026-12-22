@@ -85,6 +85,16 @@ const transistor = ({ id, nombre, lado, con, queEs, porQue, sinElla }: Clase): r
   },
 ];
 
+/** Por dónde pasa la carga: al subir la salida llega de la alimentación, y al bajarla se va a tierra. */
+const CAMINOS = [
+  ['alimentacion', 'pmos/fuente', 'De aquí sale la tensión de un 1 entero.'],
+  ['pmos/fuente', 'pmos/drenador', 'Los une el canal, y solo mientras lo haya.'],
+  ['pmos/drenador', 'salida', 'Sube la salida hasta la alimentación.'],
+  ['salida', 'nmos/drenador', 'La carga que había en la salida se va por aquí cuando toca un 0.'],
+  ['nmos/drenador', 'nmos/fuente', 'Cruza el canal, y solo mientras lo haya.'],
+  ['nmos/fuente', 'tierra', 'Aquí acaba, y la salida se queda a 0 V.'],
+] as const;
+
 const lamina: Lamina = {
   id: 'lam-inversor-cmos',
   titulo: 'Un inversor CMOS',
@@ -161,6 +171,15 @@ const lamina: Lamina = {
       sinElla: 'La salida podría subir a 1, pero no tendría por dónde descargarse.',
     },
   ],
+  matices: [
+    {
+      id: 'lleva-corriente',
+      verbo: 'alimenta',
+      directa: 'lleva corriente a',
+      inversa: 'recibe corriente de',
+      queSignifica: 'Por ahí pasa la carga cuando el camino está cerrado.',
+    },
+  ],
   relaciones: [
     {
       tipo: 'controla',
@@ -187,32 +206,14 @@ const lamina: Lamina = {
         hacia: `${clase}/mando`,
         explicacion: 'Impide que su carga se escape hacia el silicio.',
       },
-      {
-        tipo: 'alimenta' as const,
-        desde: `${clase}/fuente`,
-        hacia: `${clase}/drenador`,
-        explicacion: 'La une con él el canal, y solo mientras lo haya.',
-      },
-      {
-        tipo: 'alimenta' as const,
-        desde: `${clase}/drenador`,
-        hacia: 'salida',
-        explicacion:
-          clase === 'pmos' ? 'Sube la salida hasta la alimentación.' : 'Baja la salida hasta tierra.',
-      },
     ]),
-    {
-      tipo: 'alimenta',
-      desde: 'alimentacion',
-      hacia: 'pmos/fuente',
-      explicacion: 'De aquí sale la tensión de un 1 entero.',
-    },
-    {
-      tipo: 'alimenta',
-      desde: 'tierra',
-      hacia: 'nmos/fuente',
-      explicacion: 'De aquí sale la tensión de un 0 entero.',
-    },
+    ...CAMINOS.map(([desde, hacia, explicacion]) => ({
+      tipo: 'alimenta' as const,
+      matiz: 'lleva-corriente',
+      desde,
+      hacia,
+      explicacion,
+    })),
     {
       tipo: 'compite',
       desde: 'pmos',

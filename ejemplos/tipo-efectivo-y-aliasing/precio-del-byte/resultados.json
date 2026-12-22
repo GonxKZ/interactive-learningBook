@@ -1,0 +1,46 @@
+{
+  "id": "tipo-efectivo-y-aliasing/precio-del-byte",
+  "huella": "c25eba384f0da81a838e52274813b032cee883a88cb8bad8016f0f77be024b93",
+  "huellas": {
+    "manifiesto": "1df774d54b840112b98cf4caa25df2f1133db4c66600a9a2f8282c15ec9e75e9",
+    "archivos": [
+      {
+        "nombre": "lienzo.h",
+        "huella": "2857875a2d1a21f3817082a5eb3813c1cb494a0fd3f610d0aeadfb8be6d9c7f8"
+      },
+      {
+        "nombre": "lienzo.c",
+        "huella": "a62511800c909b37e9af0d505a5bf5cb9eba1653feb0c61a7947b01f01f7bf26"
+      },
+      {
+        "nombre": "medir.c",
+        "huella": "79f932679ff3901b4eca26f342bf44c4201618912f738fdb52bba3f5ee4f240b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:04:51.320Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "ensamblador",
+      "orden": "gcc -std=c23 -O2 -c lienzo.c && objdump -d -M intel --no-show-raw-insn -r lienzo.o | tail -n +7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <pintar>:\n   0:\tendbr64\n   4:\tmov    eax,DWORD PTR [rdi+0x8]\n   7:\ttest   eax,eax\n   9:\tjle    20 <pintar+0x20>\n   b:\txor    eax,eax\n   d:\tnop    DWORD PTR [rax]\n  10:\tmov    rdx,QWORD PTR [rdi]\n  13:\tmov    BYTE PTR [rdx+rax*1],sil\n  17:\tadd    rax,0x1\n  1b:\tcmp    DWORD PTR [rdi+0x8],eax\n  1e:\tjg     10 <pintar+0x10>\n  20:\tret\n  21:\tnop    DWORD PTR [rax+0x0]\n  25:\tdata16 cs nop WORD PTR [rax+rax*1+0x0]\n\n0000000000000030 <pintar_con_copia>:\n  30:\tendbr64\n  34:\tmov    edx,DWORD PTR [rdi+0x8]\n  37:\ttest   edx,edx\n  39:\tjle    50 <pintar_con_copia+0x20>\n  3b:\tmov    rdi,QWORD PTR [rdi]\n  3e:\tmovzx  esi,sil\n  42:\tjmp    47 <pintar_con_copia+0x17>\n\t\t\t43: R_X86_64_PLT32\tmemset-0x4\n  47:\tnop    WORD PTR [rax+rax*1+0x0]\n  50:\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "medir",
+      "orden": "for c in gcc clang; do $c -std=c23 -O2 lienzo.c medir.c -o m && echo \"$c\" && ./m; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc\npintar            0.435 ns por byte\npintar_con_copia  0.009 ns por byte\nclang\npintar            0.473 ns por byte\npintar_con_copia  0.009 ns por byte\n",
+      "errores": ""
+    }
+  ]
+}

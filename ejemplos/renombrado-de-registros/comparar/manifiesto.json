@@ -1,0 +1,20 @@
+{
+  "id": "renombrado-de-registros/comparar",
+  "titulo": "Lo que GCC y Clang ponen antes de escribir en al",
+  "archivos": ["mayor.c"],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "El ensamblador de GCC",
+      "orden": "gcc -std=c23 -O2 -masm=intel -fcf-protection=none -c mayor.c -o mayor.o && objdump -d -M intel --no-show-raw-insn --no-addresses mayor.o | tail -n +7",
+      "espera": { "clase": "exito", "salida": { "patron": "xor\\s+eax,eax\\s+cmp\\s+rdi,rsi\\s+setg\\s+al" } }
+    },
+    {
+      "id": "clang",
+      "titulo": "El ensamblador de Clang",
+      "orden": "clang -std=c23 -O2 -c mayor.c -o mayor.o && objdump -d -M intel --no-show-raw-insn --no-addresses mayor.o | tail -n +7",
+      "espera": { "clase": "exito", "salida": { "patron": "xor\\s+eax,eax\\s+cmp\\s+rdi,rsi\\s+setg\\s+al" } }
+    }
+  ],
+  "determinista": true
+}

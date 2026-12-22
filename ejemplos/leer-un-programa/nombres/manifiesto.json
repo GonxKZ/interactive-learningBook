@@ -1,0 +1,20 @@
+{
+  "id": "leer-un-programa/nombres",
+  "titulo": "Un nombre de POSIX compilado como C23 estricto",
+  "archivos": ["sin-posix.c", "con-posix.c"],
+  "pasos": [
+    {
+      "id": "sin-posix",
+      "titulo": "Sin pedir los nombres de POSIX",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 sin-posix.c -o reloj",
+      "espera": { "clase": "no-compila", "diagnostico": "implicit declaration of function" }
+    },
+    {
+      "id": "con-posix",
+      "titulo": "Pidiéndolos antes de los #include",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 con-posix.c -o reloj && ./reloj",
+      "espera": { "clase": "exito", "salida": { "contiene": "clock_gettime devolvio 0" } }
+    }
+  ],
+  "determinista": true
+}

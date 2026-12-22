@@ -107,9 +107,9 @@ const lamina: Lamina = {
       porQue: 'Una línea pedida a tiempo ya ha llegado cuando el programa la necesita.',
       sinElla: 'Una lista en orden costaría en cada nodo un viaje entero.',
       detalle: [
-        'El *stream* sigue líneas consecutivas, hacia delante o hacia atrás.',
-        'El *stride* recuerda, para cada instrucción, a qué distancia estaba su acceso anterior.',
-        'El *region* aprende qué otras líneas cercanas se suelen tocar después de una.',
+        'A una lista en orden le basta el *stream*, que reconoce las líneas seguidas.',
+        'Con saltos más largos, siempre iguales, el que puede acertar es el *stride*.',
+        'Con una lista barajada no acierta ninguno de los tres.',
       ],
       termino: 'prebusqueda',
       cita: amd('§2.12.1, p. 41'),

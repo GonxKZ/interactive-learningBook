@@ -1,0 +1,41 @@
+{
+  "id": "rtos-por-dentro/de-bolsillo",
+  "huella": "79d33564b69f2158a2bd3af6a62c08a23c5533e63f637698ff6751f0b7589d3b",
+  "huellas": {
+    "manifiesto": "dd55338cf839b95d03561875bd994b1235707a81f6530b42082c263caa64d794",
+    "archivos": [
+      {
+        "nombre": "aparato.c",
+        "huella": "b1b8c0393425fecb03c65e2c50891915c0925373b3f7c04ccec2cd3475baa750"
+      },
+      {
+        "nombre": "bolsillo.h",
+        "huella": "2c64dc7f415e69767f78389dad9c7d0700f43927b4c61ef11bbe9ed571efb976"
+      },
+      {
+        "nombre": "bolsillo.c",
+        "huella": "e08e36ea40798a98a7768995326c656273dba2a6a4f0baacab9a0832a700137b"
+      },
+      {
+        "nombre": "cambiar.s",
+        "huella": "8fdc4a8445242b75b49faa4a92749ec4dbe71aa47e3b4e40e2433e0b6b8f18c5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:02:52.333Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 aparato.c bolsillo.c cambiar.s -o aparato && ./aparato",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 0  sensor: lectura 1\n 0  LED encendido\n 2  LED apagado\n 5  sensor: lectura 2\n 5  LED encendido\n 7  LED apagado\n10  sensor: lectura 3\n10  LED encendido\n12  LED apagado\n",
+      "errores": ""
+    }
+  ]
+}

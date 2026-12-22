@@ -119,18 +119,18 @@ describe('<Define>', () => {
 describe('<F>', () => {
   it('cita una obra por un lugar exacto y la página lleva su ficha', () => {
     const alcance = enCapitulo();
-    expect(citarObra(alcance, '07-spec-2024-wg14-c23-n3220', '§6.2.4')?.titulo).toMatch(
+    expect(citarObra(alcance, '04-especificacion-2024-wg14-c23-n3220', '§6.2.4')?.titulo).toMatch(
       /^ISO\/IEC 9899:2024/u,
     );
-    expect(alcance.pendientes()).toEqual(['recurso:07-spec-2024-wg14-c23-n3220']);
+    expect(alcance.pendientes()).toEqual(['recurso:04-especificacion-2024-wg14-c23-n3220']);
     expect(alcance.informe()).toBeNull();
   });
 
   it('sin lugar, o con una obra que no existe, se señala', () => {
     const alcance = enCapitulo();
-    expect(citarObra(alcance, '07-spec-2024-wg14-c23-n322', ' ')).toBeNull();
+    expect(citarObra(alcance, '04-especificacion-2024-wg14-c23-n322', ' ')).toBeNull();
     expect(problemas(alcance)).toEqual([
-      '<F id="07-spec-2024-wg14-c23-n322">: no hay ninguna obra «07-spec-2024-wg14-c23-n322» en la biblioteca. Se esperaba el identificador de una obra del catálogo. El más parecido es «07-spec-2024-wg14-c23-n3220».',
+      '<F id="04-especificacion-2024-wg14-c23-n322">: no hay ninguna obra «04-especificacion-2024-wg14-c23-n322» en la biblioteca. Se esperaba el identificador de una obra del catálogo. El más parecido es «04-especificacion-2024-wg14-c23-n3220».',
       '<F en=" ">: no dice en qué lugar de la obra. Se esperaba el lugar exacto: «§6.2.4», «pág. 37», «cap. 3».',
     ]);
   });

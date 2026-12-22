@@ -476,7 +476,7 @@ Con las puertas libres, A puede aterrizar en cualquier rutina del núcleo. ¿Hay
 <Solucion>
 
 1. No se puede. Si A ejecuta algo prohibido, el núcleo entra y lo cierra. Si no hace nada, entra el reloj.
-2. Sin reloj, basta con el bucle vacío. Sin los dos modos, A ejecuta `cli` y después el bucle, porque nadie le niega la instrucción. Con las puertas libres, A salta a la rutina con la que el propio núcleo apaga las interrupciones, vuelve y se queda en su bucle. En los tres casos lo que pierde el núcleo es lo mismo, la seguridad de que volverá a ejecutarse.
+2. Sin reloj, basta con el bucle vacío. Sin los dos modos, A ejecuta `cli` y después el bucle, porque nadie le niega la instrucción. Con las puertas libres, A salta a la rutina con la que el propio núcleo apaga las interrupciones, vuelve y se queda en su bucle. En este tablero la vuelta no toca las interrupciones. En x86-64, `iret` las repondría como estaban <F id="intel-2026-sdm-vol3a" en="§7.12.1.3, pág. 7-18" />, y A necesitaría encadenar más de una rutina. En los tres casos lo que pierde el núcleo es lo mismo, la seguridad de que volverá a ejecutarse.
 3. Cambiando la política a «siempre A». El núcleo recupera el procesador a cada tic y se lo devuelve a A. Los mecanismos funcionan, y B no corre.
 
 </Solucion>

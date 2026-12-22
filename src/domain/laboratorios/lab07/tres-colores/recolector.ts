@@ -60,11 +60,14 @@ const pintar = (objetos: readonly Objeto[], ids: readonly string[], color: Color
 const blanquear = (objetos: readonly Objeto[]): readonly Objeto[] =>
   objetos.map((objeto) => (objeto.color === 'blanco' ? objeto : { ...objeto, color: 'blanco' }));
 
-/** Pinta de gris los blancos de una lista de direcciones y los pone a la cola. */
+/**
+ * Pinta de gris los blancos de una lista de direcciones y los pone a la cola. En `celdas` va lo que cuesta:
+ * leer el color de cada uno y escribirlo si cambia.
+ */
 export function sombrear(
   estado: Estado,
   direcciones: readonly (number | null)[],
-): { readonly estado: Estado; readonly pintados: readonly string[] } {
+): { readonly estado: Estado; readonly pintados: readonly string[]; readonly celdas: number } {
   const pintados = [
     ...new Set(
       direcciones.flatMap((dir) => {
@@ -73,13 +76,15 @@ export function sombrear(
       }),
     ),
   ];
-  if (pintados.length === 0) return { estado, pintados };
+  const mirados = direcciones.filter((dir) => objetoEn(estado, dir) !== undefined).length;
+  if (pintados.length === 0) return { estado, pintados, celdas: mirados };
   return {
     estado: con(
       { ...estado, objetos: pintar(estado.objetos, pintados, 'gris') },
       { grises: [...estado.recolector.grises, ...pintados] },
     ),
     pintados,
+    celdas: mirados + pintados.length,
   };
 }
 
@@ -169,11 +174,15 @@ function asentar(estado: Estado, sucesos: readonly Suceso[]): Paso {
 // ---------------------------------------------------------------------------------------- Marcar
 
 function empezarAMarcar(estado: Estado, empieza: Suceso): Paso {
-  const { estado: pintado, pintados } = sombrear(
+  const {
+    estado: pintado,
+    pintados,
+    celdas,
+  } = sombrear(
     empezarFase(estado, 'marcado'),
     estado.raices.map(({ dir }) => dir),
   );
-  const trabajado = trabajar(pintado, estado.raices.length);
+  const trabajado = trabajar(pintado, estado.raices.length + celdas);
   const seguido =
     esConcurrente(estado.ajustes) && estado.programa.espera === null ? reanudar(trabajado) : trabajado;
   return asentar(seguido, [empieza, { tipo: 'pinta-raices', pintados }]);
@@ -184,8 +193,9 @@ function escanear(estado: Estado): Paso {
   const objeto = estado.objetos.find((uno) => uno.id === id);
   if (objeto === undefined) return repasar(estado);
   const negro = con({ ...estado, objetos: pintar(estado.objetos, [objeto.id], 'negro') }, { grises });
-  const { estado: pintado, pintados } = sombrear(negro, objeto.campos);
-  return asentar(trabajar(pintado, 1 + objeto.campos.length), [
+  const { estado: pintado, pintados, celdas } = sombrear(negro, objeto.campos);
+  // Lee la cabecera y los campos, mira el color de los hijos y escribe el suyo.
+  return asentar(trabajar(pintado, 2 + objeto.campos.length + celdas), [
     { tipo: 'escanea', objeto: objeto.id, pintados },
   ]);
 }
@@ -197,12 +207,16 @@ function escanear(estado: Estado): Paso {
  */
 function repasar(estado: Estado): Paso {
   const parado = con(pausar(estado), { fase: 'remate' });
-  if (estado.ajustes.barrera === 'borrado') return asentar(trabajar(parado, 1), [{ tipo: 'remata' }]);
-  const { estado: pintado, pintados } = sombrear(
+  if (estado.ajustes.barrera === 'borrado') return asentar(parado, [{ tipo: 'remata' }]);
+  const {
+    estado: pintado,
+    pintados,
+    celdas,
+  } = sombrear(
     parado,
     estado.raices.map(({ dir }) => dir),
   );
-  return asentar(trabajar(pintado, estado.raices.length), [{ tipo: 'repasa-raices', pintados }]);
+  return asentar(trabajar(pintado, estado.raices.length + celdas), [{ tipo: 'repasa-raices', pintados }]);
 }
 
 // --------------------------------------------------------------------------- Barrer y compactar
@@ -230,8 +244,9 @@ const sucesoDeLiberar = ({ id, dir, tamano }: Objeto, enUso: boolean): Suceso =>
   enUso,
 });
 
+/** Lee la cabecera y escribe en ella: el color blanco si el objeto se queda, o que ahí empieza un hueco. */
 function barrer(estado: Estado, objeto: Objeto): Paso {
-  const visto = con(trabajar(estado, 1), { cursor: finDe(objeto) });
+  const visto = con(trabajar(estado, 2), { cursor: finDe(objeto) });
   if (objeto.color !== 'blanco') {
     return asentar({ ...visto, objetos: pintar(visto.objetos, [objeto.id], 'blanco') }, [
       { tipo: 'blanquea', objeto: objeto.id },
@@ -251,7 +266,7 @@ function darDestino(estado: Estado, objeto: Objeto): Paso {
   return asentar(
     con(
       {
-        ...visto,
+        ...trabajar(visto, 1),
         objetos: cambiar(visto.objetos, [objeto.id], (uno) => ({ ...uno, destino: libre })),
       },
       { libre: libre + objeto.tamano },
@@ -263,14 +278,19 @@ function darDestino(estado: Estado, objeto: Objeto): Paso {
 /** El sitio al que se mudará lo que hay en una dirección; la misma si allí no queda nada. */
 const mudanza = (estado: Estado, dir: number | null): number | null => objetoEn(estado, dir)?.destino ?? dir;
 
+const cuantosApuntan = (direcciones: readonly (number | null)[]): number =>
+  direcciones.filter((dir) => dir !== null).length;
+
 function corregirRaices(estado: Estado): Paso {
   const raices = estado.raices.map((raiz) => ({ ...raiz, dir: mudanza(estado, raiz.dir) }));
   const cambiadas = raices.flatMap(({ nombre, dir }, lugar) =>
     dir === estado.raices[lugar]?.dir ? [] : [nombre],
   );
-  const corregido = trabajar({ ...estado, raices }, raices.length);
+  // Lee cada raíz, lee en su objeto a dónde irá y escribe las que cambian.
+  const apuntan = cuantosApuntan(raices.map(({ dir }) => dir));
+  const corregido = trabajar({ ...estado, raices }, raices.length + apuntan + cambiadas.length);
   return asentar(empezarFase(corregido, 'compactar-punteros'), [
-    { tipo: 'corrige-raices', raices: cambiadas },
+    { tipo: 'corrige-raices', raices: cambiadas, apuntan: apuntan > 0 },
   ]);
 }
 
@@ -281,7 +301,8 @@ function corregirPunteros(estado: Estado, objeto: Objeto): Paso {
     ...estado,
     objetos: cambiar(estado.objetos, [objeto.id], (uno) => ({ ...uno, campos })),
   };
-  return asentar(con(trabajar(corregido, 1 + campos.length), { cursor: finDe(objeto) }), [
+  const celdas = 1 + campos.length + cuantosApuntan(campos) + cambiados.length;
+  return asentar(con(trabajar(corregido, celdas), { cursor: finDe(objeto) }), [
     { tipo: 'corrige', objeto: objeto.id, campos: cambiados },
   ]);
 }
@@ -298,7 +319,8 @@ function mover(estado: Estado, objeto: Objeto): Paso {
       color: 'blanco',
     })),
   };
-  return asentar(con(trabajar(movido, seMueve ? objeto.tamano : 1), { cursor: finDe(objeto) }), [
+  // Mudarse es leer y escribir cada celda. Quien se queda solo pierde el color.
+  return asentar(con(trabajar(movido, seMueve ? 2 * objeto.tamano : 2), { cursor: finDe(objeto) }), [
     seMueve
       ? { tipo: 'mueve', objeto: objeto.id, desde: objeto.dir, hacia }
       : { tipo: 'se-queda', objeto: objeto.id, dir: hacia },
@@ -338,7 +360,8 @@ function copiar(
         objetos: porDireccion([...estado.objetos.filter((uno) => uno !== objeto), copiado]),
         reenvios: [...estado.reenvios, { id, dir: objeto.dir, tamano, hacia: dir }],
       },
-      tamano,
+      // Leer y escribir cada celda, y dejar en el sitio viejo la dirección nueva.
+      2 * tamano + 1,
     ),
     {
       grises: [...estado.recolector.grises, id],
@@ -367,7 +390,7 @@ function salvar(
   const reenvio = reenvioEn(estado, dir);
   if (reenvio !== undefined) {
     return {
-      estado,
+      estado: trabajar(estado, 1),
       dir: reenvio.hacia,
       sucesos: [{ tipo: 'reenvia', objeto: reenvio.id, hacia: reenvio.hacia }],
     };
@@ -393,8 +416,9 @@ function salvarCampos(
     sucesos.push(...salvado.sucesos);
     return salvado.dir;
   });
+  const cambiados = corregidos.filter((dir, campo) => dir !== campos[campo]).length;
   const objetos = cambiar(actual.objetos, [id], (uno) => ({ ...uno, campos: corregidos }));
-  return de({ ...actual, objetos }, ...sucesos);
+  return de(trabajar({ ...actual, objetos }, cambiados), ...sucesos);
 }
 
 function salvarRaiz(estado: Estado): Paso {
@@ -410,7 +434,10 @@ function salvarRaiz(estado: Estado): Paso {
       : { tipo: 'raiz-vieja', raiz: raiz.nombre, objeto: quien.id };
   return asentar(
     con(
-      { ...salvado, raices: salvado.raices.map((una) => (una === raiz ? { ...una, dir } : una)) },
+      {
+        ...trabajar(salvado, dir === raiz.dir ? 0 : 1),
+        raices: salvado.raices.map((una) => (una === raiz ? { ...una, dir } : una)),
+      },
       { cursor: cursor + 1 },
     ),
     primero === undefined ? [nada] : sucesos,
@@ -447,8 +474,8 @@ function ensuciarPorPromocion(estado: Estado, id: string): Estado {
     const tarjeta = tarjetaDe(estado, celdaDelCampo(objeto, campo));
     return tarjeta !== null && dir !== null && esJoven(estado, dir) ? [tarjeta] : [];
   });
-  if (suyas.length === 0) return estado;
-  return { ...estado, tarjetas: estado.tarjetas.map((sucia, numero) => sucia || suyas.includes(numero)) };
+  const tarjetas = estado.tarjetas.map((sucia, numero) => sucia || suyas.includes(numero));
+  return trabajar({ ...estado, tarjetas }, new Set(suyas).size);
 }
 
 /** Repasa los campos que caen en una tarjeta sucia: son los punteros de viejo a joven que hay que seguir. */
@@ -476,21 +503,21 @@ function repasarTarjeta(estado: Estado, tarjeta: number): Paso {
         ...actual,
         tarjetas: actual.tarjetas.map((sucia, numero) => (numero === tarjeta ? sigueSucia : sucia)),
       },
-      leidas,
+      sigueSucia ? leidas : leidas + 1,
     ),
     { cursor: tarjeta + 1 },
   );
   return asentar(repasada, [...sucesos, { tipo: 'tarjeta', tarjeta, sigueSucia }]);
 }
 
-/** Lo que queda en el espacio de origen no lo ha salvado nadie. Se vacía de una vez, sin mirarlo. */
+/** Lo que queda en el espacio de origen no lo ha salvado nadie. Se vacía de una vez, sin tocar ni una celda. */
 function vaciar(estado: Estado): Paso {
   const vivos = alcanzables(estado);
   const perdidos = estado.objetos.filter(({ dir }) => esDeOrigen(estado, dir));
   const enUso = perdidos.filter(({ id }) => vivos.has(id)).map(({ id }) => id);
   const joven = estado.ajustes.algoritmo === 'generacional';
   const vaciado: Estado = {
-    ...liberar(trabajar(estado, 1), perdidos, vivos),
+    ...liberar(estado, perdidos, vivos),
     reenvios: [],
     ...(joven
       ? { supervivientes: estado.supervivientes === 0 ? 1 : 0 }

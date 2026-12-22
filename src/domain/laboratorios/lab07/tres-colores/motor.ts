@@ -16,7 +16,7 @@ import {
 import { examinar, piezas } from './piezas.ts';
 import { avanzarPrograma, ejecutarDelLector, haTerminado, impedimento } from './programa.ts';
 import { avanzarRecolector, momento } from './recolector.ts';
-import { describir, narrar } from './textos.ts';
+import { celdasTocadas, describir, narrar } from './textos.ts';
 import type {
   Accion,
   Ajustes,
@@ -192,7 +192,7 @@ function ajustar(estado: Estado, ajustes: Ajustes | Motivo, suceso: Suceso): Pas
 const marca = (algoritmo: Algoritmo): boolean =>
   algoritmo === 'marcar-y-barrer' || algoritmo === 'marcar-y-compactar';
 
-function reducir(estado: Estado, accion: Accion): Paso {
+function actuar(estado: Estado, accion: Accion): Paso {
   const { ajustes } = estado;
   const { algoritmo, generaciones } = ajustes;
   const soloAlMarcar: Motivo | null = marca(algoritmo) ? null : { tipo: 'solo-al-marcar', algoritmo };
@@ -232,6 +232,14 @@ function reducir(estado: Estado, accion: Accion): Paso {
       return ajustar(estado, nuevos, { tipo: 'cambia-compactacion', activa });
     }
   }
+}
+
+/** Las elecciones solo dicen por qué turno va el piloto. Cuando ya no hay nada que elegir no distinguen nada. */
+function reducir(estado: Estado, accion: Accion): Paso {
+  const paso = actuar(estado, accion);
+  return paso.estado.elecciones === 0 || alternativas(paso.estado).length > 0
+    ? paso
+    : { ...paso, estado: { ...paso.estado, elecciones: 0 } };
 }
 
 // --------------------------------------------------------------------------- Lo que se cumple siempre
@@ -313,7 +321,7 @@ export const motorDeTresColores: Motor<Configuracion, Estado, Accion, Suceso> = 
   describir,
   reloj: {
     momento,
-    describir: (celdas) => (celdas === 1 ? '1 celda tocada' : `${celdas} celdas tocadas`),
+    describir: celdasTocadas,
   },
   narrar,
   piezas,

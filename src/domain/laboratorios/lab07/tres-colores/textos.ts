@@ -20,6 +20,8 @@ const contar = (cuantos: number, uno: string, varios: string): string =>
 export const enCeldas = (cuantas: number): string => contar(cuantas, 'celda', 'celdas');
 export const enObjetos = (cuantos: number): string => contar(cuantos, 'objeto', 'objetos');
 
+export const celdasTocadas = (cuantas: number): string => contar(cuantas, 'celda tocada', 'celdas tocadas');
+
 const codigo = (texto: string): string => `\`${texto}\``;
 
 /** «`a`», «`a` y `b`», «`a`, `b` y `c`». */
@@ -27,7 +29,8 @@ export function enumerar(nombres: readonly string[]): string {
   const citados = nombres.map(codigo);
   const ultimo = citados.at(-1);
   if (ultimo === undefined) return 'ninguno';
-  return citados.length === 1 ? ultimo : `${citados.slice(0, -1).join(', ')} y ${ultimo}`;
+  const enlace = /^[iy]\d*$/u.test(nombres.at(-1) ?? '') ? 'e' : 'y';
+  return citados.length === 1 ? ultimo : `${citados.slice(0, -1).join(', ')} ${enlace} ${ultimo}`;
 }
 
 export function escribirInstruccion(instruccion: Instruccion): string {
@@ -246,7 +249,8 @@ function narrarVaciado({ joven, liberados, enUso, celdas }: Extract<Suceso, { ti
 }
 
 function narrarFinDelMarcado({ blancos, enUso }: Extract<Suceso, { tipo: 'fin-del-marcado' }>): Narracion {
-  if (blancos.length === 0) return solo('No quedan grises, y tampoco blancos: no hay basura.');
+  if (blancos.length === 0)
+    return solo('No quedan grises, y tampoco blancos: este ciclo no va a liberar nada.');
   const sentencia = `No quedan grises. Lo que sigue blanco (${enumerar(blancos)}) es basura para el recolector.`;
   return solo(
     enUso.length === 0
@@ -303,9 +307,11 @@ export function narrar(suceso: Suceso): Narracion {
       return narrarPrograma(suceso);
     case 'pide-recoleccion':
       return solo(
-        suceso.porFaltaDeSitio
-          ? 'Pide una recolección para volver a intentarlo cuando acabe.'
-          : 'El programa pide una recolección.',
+        !suceso.porFaltaDeSitio
+          ? 'El programa pide una recolección.'
+          : suceso.reintenta
+            ? 'Pide una recolección para volver a intentarlo cuando acabe.'
+            : 'Pide una recolección. Cuando acabe, prueba otra vez.',
       );
     case 'ya-recolecta':
       return solo('Ya hay una recolección en marcha.');
@@ -318,7 +324,7 @@ export function narrar(suceso: Suceso): Narracion {
     case 'enlaza':
       return narrarEnlace(suceso);
     case 'usa':
-      return solo(`El programa lee ${codigo(suceso.objeto)}, que sigue en su sitio.`);
+      return solo(`El programa lee ${codigo(suceso.objeto)} en la celda ${suceso.dir}.`);
     case 'usa-liberado':
       return solo(
         `El programa va a leer ${codigo(suceso.objeto)} y ahí ya no hay nada suyo: el recolector lo liberó mientras lo estaba usando. El programa se detiene.`,
@@ -342,7 +348,7 @@ export function narrar(suceso: Suceso): Narracion {
       );
     case 'esconde':
       return solo(
-        `Ningún objeto gris lleva ya a ${enumerar(suceso.objetos)}. El programa todavía llega, pero el recolector no lo va a encontrar.`,
+        `Ningún objeto gris lleva ya a ${enumerar(suceso.objetos)}, y el programa todavía llega. Si no guarda otro puntero en una variable o en un objeto que falte por mirar, el recolector ${suceso.objetos.length === 1 ? 'lo' : 'los'} borrará.`,
         suceso.objetos.map(deObjeto),
       );
     case 'tarjeta-sucia':
@@ -405,17 +411,20 @@ export function narrar(suceso: Suceso): Narracion {
         [deObjeto(suceso.objeto)],
       );
     case 'corrige-raices':
+      if (!suceso.apuntan) return solo('Ninguna raíz apunta a nada: no hay ninguna que corregir.');
       return suceso.raices.length === 0
         ? solo('Las raíces apuntan a objetos que no se van a mover.')
         : solo(
-            `El recolector cambia ${enumerar(suceso.raices)} para que lleve a donde va a estar cada objeto.`,
+            suceso.raices.length === 1
+              ? `El recolector cambia ${enumerar(suceso.raices)} para que lleve a donde va a estar su objeto.`
+              : `El recolector cambia ${enumerar(suceso.raices)} para que lleven a donde va a estar cada objeto.`,
             suceso.raices.map((raiz) => `raiz-${raiz}`),
           );
     case 'corrige':
       return suceso.campos.length === 0
         ? solo(`Los punteros de ${codigo(suceso.objeto)} llevan a objetos que no se van a mover.`)
         : solo(
-            `El recolector corrige ${enumerar(suceso.campos.map((campo) => `${suceso.objeto}.${nombreDeCampo(campo)}`))} para que lleve al sitio nuevo.`,
+            `El recolector corrige ${enumerar(suceso.campos.map((campo) => `${suceso.objeto}.${nombreDeCampo(campo)}`))} para que ${suceso.campos.length === 1 ? 'lleve' : 'lleven'} al sitio nuevo.`,
             suceso.campos.map((campo) => deCampo(suceso.objeto, campo)),
           );
     case 'mueve':

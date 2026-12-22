@@ -136,11 +136,7 @@ const registroDe = (franja: Franja, registro: string): IdPieza => `${franja.id}/
 const puestoEnSuLista = ({ mundo }: Franja, visita: Visita): number =>
   mundo.visitas.filter(({ bucle }) => bucle === visita.bucle).indexOf(visita) + 1;
 
-function leer(
-  franja: Franja,
-  visita: Visita,
-  orden: Extract<Orden, { tipo: 'leer' }>,
-): Resultado {
+function leer(franja: Franja, visita: Visita, orden: Extract<Orden, { tipo: 'leer' }>): Resultado {
   const leidas = orden.lecturas.map((lectura) => {
     const palabra = palabraEn(franja.mundo, direccionDeLectura(franja, visita, lectura));
     const valor = enteroDeOctetos(palabra?.octetos ?? []) * (lectura.escala ?? 1) + (lectura.suma ?? 0);

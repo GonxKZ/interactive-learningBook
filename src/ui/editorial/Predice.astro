@@ -14,10 +14,11 @@ import type { IdEjemplo } from '#dominio/compartido/identificadores.ts';
 import type { Elemento } from '#dominio/conexiones/conexiones.ts';
 import { Marcado } from '#ui/texto/Marcado.tsx';
 import { alcanceDe } from './alcance.ts';
-import { aciertos, recogerPiezas } from './apuestas.ts';
+import { aciertos } from './apuestas.ts';
 import { enumerar } from './cajon/citar.ts';
 import { comprobarPrediccion, salidaDelPaso } from './comprobaciones.ts';
 import { nombrador } from './consultas.ts';
+import { recogerPiezas } from './piezas.ts';
 
 interface Props {
   id: string;

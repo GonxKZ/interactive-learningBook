@@ -1,0 +1,14 @@
+{
+  "id": "nucleo-y-privilegios/en-silencio",
+  "titulo": "El mismo intento, con una instrucción que no se queja",
+  "archivos": ["silencio.c", "banderas.s"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -O0 silencio.c banderas.s -o silencio && ./silencio",
+      "espera": { "clase": "exito", "salida": { "contiene": "no ha protestado nadie" } }
+    }
+  ],
+  "determinista": true
+}

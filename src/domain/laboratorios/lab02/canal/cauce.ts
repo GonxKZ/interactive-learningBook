@@ -14,7 +14,7 @@
 import { DIRECCION_DEL_CODIGO } from '../comun/riscv/ensamblador.ts';
 import { bancosDe, claseDe, destinoDe } from '../comun/riscv/instrucciones.ts';
 import type { Instruccion, Registro } from '../comun/riscv/instrucciones.ts';
-import { paradaAlLlegar } from '../comun/riscv/maquina.ts';
+import { CAUSA_DEL_FALLO, paradaAlLlegar } from '../comun/riscv/maquina.ts';
 import type { Parada } from '../comun/riscv/maquina.ts';
 import { escribir, falloDeAcceso, leer, palabraDe, recordarPalabra } from '../comun/riscv/memoria.ts';
 import type { Memoria } from '../comun/riscv/memoria.ts';
@@ -175,11 +175,6 @@ function destinoDelSalto({ efecto, parada }: InstruccionEnVuelo): number | null 
   if (efecto.tipo === 'salto') return efecto.destino;
   return efecto.tipo === 'bifurcacion' && efecto.tomada ? efecto.destino : null;
 }
-
-const CAUSA_DEL_FALLO = {
-  carga: { desalineado: 'carga-desalineada', fuera: 'carga-fuera-de-memoria' },
-  almacenamiento: { desalineado: 'almacenamiento-desalineado', fuera: 'almacenamiento-fuera-de-memoria' },
-} as const;
 
 /** Lee o escribe la memoria de datos, o apunta el fallo si la dirección no vale. */
 function pasarPorMemoria(

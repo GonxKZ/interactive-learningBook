@@ -1,0 +1,14 @@
+{
+  "id": "leer-otros-lenguajes/cout",
+  "titulo": "Escribir con std::cout",
+  "archivos": ["cout.cpp"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra cout.cpp -o salida && ./salida",
+      "espera": {"clase": "exito", "salida": {"contiene": "12\n4"}}
+    }
+  ],
+  "determinista": true
+}

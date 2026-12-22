@@ -1,0 +1,30 @@
+{
+  "id": "enteros/huecos-libres",
+  "titulo": "Una partícula de más y una resta guardada sin signo",
+  "archivos": [
+    "huecos.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra huecos.c -o huecos && ./huecos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ocupados 301, borraría 18446744073709551615"
+        }
+      }
+    },
+    {
+      "id": "avisar",
+      "titulo": "Con `-Wsign-conversion`",
+      "orden": "gcc -std=c23 -Wall -Wextra -Wsign-conversion -c huecos.c",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wsign-conversion]"
+      }
+    }
+  ],
+  "determinista": true
+}

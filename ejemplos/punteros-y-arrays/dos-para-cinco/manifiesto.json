@@ -1,0 +1,26 @@
+{
+  "id": "punteros-y-arrays/dos-para-cinco",
+  "titulo": "El tamaño escrito en un parámetro no obliga a quien llama, salvo con static",
+  "archivos": ["con-numero.c", "con-static.c"],
+  "pasos": [
+    {
+      "id": "con-numero",
+      "titulo": "Con el tamaño entre corchetes, Clang no dice nada",
+      "orden": "clang -std=c23 -Wall -Wextra -c con-numero.c && echo 'compila sin un aviso'",
+      "espera": { "clase": "exito", "salida": { "contiene": "compila sin un aviso" } }
+    },
+    {
+      "id": "con-static",
+      "titulo": "Con static, avisa",
+      "orden": "clang -std=c23 -Wall -Wextra -c con-static.c",
+      "espera": { "clase": "avisa", "diagnostico": "array argument is too small" }
+    },
+    {
+      "id": "gcc",
+      "titulo": "GCC mira también dentro de la función y avisa en los dos casos",
+      "orden": "gcc -std=c23 -Wall -Wextra -c con-numero.c",
+      "espera": { "clase": "avisa", "diagnostico": "[-Wstringop-overflow=]" }
+    }
+  ],
+  "determinista": true
+}

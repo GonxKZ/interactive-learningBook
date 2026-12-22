@@ -32,7 +32,7 @@ describe.each(['en-orden', 'x86'] as const)('con la memoria %s', (memoria) => {
     (_, algoritmo, suya) => {
       const inicial = iniciarMaquina(algoritmo);
       const tabla = buscar(algoritmo, memoria);
-      const respuesta = referencia.recorrer(suya, memoria === 'x86');
+      const respuesta = referencia.recorrer(suya, memoria === 'x86' ? referencia.CABEN : 0);
       expect(respuesta).not.toBeNull();
       expect(tabla?.faltan(inicial, 'atasco') !== null).toBe(respuesta?.seAtasca);
       if (esDeUnoEnUno(algoritmo)) {

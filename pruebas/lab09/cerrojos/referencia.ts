@@ -244,8 +244,15 @@ interface Situacion {
   readonly quedan: number[];
 }
 
+/**
+ * Escrituras que caben en un búfer. Sin tope, en Dekker y en Peterson con `acq_rel` un hilo puede entrar y
+ * salir sin vaciarlo nunca, y los estados no se acaban. El de un procesador también se llena, y entonces el
+ * hilo espera a que salga la más antigua. En los demás algoritmos, a partir de dos no cambia nada.
+ */
+export const CABEN = 4;
+
 /** Lo que pasa si un hilo da un paso, o `null` si no puede. */
-function dar({ hilos }: Referencia, antes: Situacion, hilo: number, conBufer: boolean): Situacion | null {
+function dar({ hilos }: Referencia, antes: Situacion, hilo: number, caben: number): Situacion | null {
   const paso = hilos[hilo]?.[antes.pasos[hilo] ?? 0];
   const bufer = antes.buferes[hilo] ?? [];
   const duerme = antes.dormidos.some(([quien]) => quien === hilo);
@@ -257,7 +264,7 @@ function dar({ hilos }: Referencia, antes: Situacion, hilo: number, conBufer: bo
     {
       leer: (lugar) => bufer.findLast(([donde]) => donde === lugar)?.[1] ?? memoria[lugar] ?? 0,
       escribir: (lugar, valor, fuerte = false) => {
-        if (conBufer && !fuerte) ahora.buferes[hilo]?.push([lugar, valor]);
+        if (caben > 0 && !fuerte) ahora.buferes[hilo]?.push([lugar, valor]);
         else memoria[lugar] = valor;
       },
       cambiar: (lugar, nuevo) => {
@@ -273,6 +280,7 @@ function dar({ hilos }: Referencia, antes: Situacion, hilo: number, conBufer: bo
     },
     ahora.propias[hilo] ?? [],
   );
+  if ((ahora.buferes[hilo]?.length ?? 0) > caben) return null;
   ahora.pasos[hilo] = destino;
   if (destino === 0 && (antes.pasos[hilo] ?? 0) === (hilos[hilo]?.length ?? 0) - 1) {
     ahora.quedan[hilo] = (ahora.quedan[hilo] ?? 0) - 1;
@@ -287,8 +295,8 @@ export interface Respuesta {
   readonly seAtasca: boolean;
 }
 
-/** Recorre todos los estados. Con más de `maximo`, no contesta. */
-export function recorrer(algoritmo: Referencia, conBufer: boolean, maximo = 400_000): Respuesta | null {
+/** Recorre todos los estados. Con más de `maximo`, no contesta. Con `caben` a 0 no hay búferes. */
+export function recorrer(algoritmo: Referencia, caben: number, maximo = 50_000): Respuesta | null {
   const { hilos, inicio, vueltas = -1 } = algoritmo;
   const primera: Situacion = {
     pasos: hilos.map(() => 0),
@@ -317,7 +325,7 @@ export function recorrer(algoritmo: Referencia, conBufer: boolean, maximo = 400_
                 buferes: antes.buferes.map((uno, orden) => (orden === hilo ? resto : uno)),
               },
             ];
-      const avanzada = dar(algoritmo, antes, hilo, conBufer);
+      const avanzada = dar(algoritmo, antes, hilo, caben);
       return avanzada === null ? vaciada : [...vaciada, avanzada];
     });
     for (const llegada of llegadas.map(normalizar)) {

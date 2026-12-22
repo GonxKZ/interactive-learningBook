@@ -49,17 +49,16 @@ function siAcabara(
   segunda: Final<EstadoDeAnillo> = primera,
 ): { readonly opcion: number; readonly explicacion: string } {
   const { prediccion } = escena(id);
-  switch (prediccion?.segun) {
-    case 'esta-historia':
-      return { opcion: prediccion.correcta([primera]), explicacion: prediccion.explicacion([primera]) };
-    case 'las-dos-historias':
-      return {
-        opcion: prediccion.correcta([primera, segunda]),
-        explicacion: prediccion.explicacion([primera, segunda]),
-      };
-    default:
-      throw new Error(`«${id}» no pregunta por una historia ni por dos`);
+  if (prediccion?.segun === 'esta-historia') {
+    return { opcion: prediccion.correcta([primera]), explicacion: prediccion.explicacion([primera]) };
   }
+  if (prediccion?.segun === 'las-dos-historias') {
+    return {
+      opcion: prediccion.correcta([primera, segunda]),
+      explicacion: prediccion.explicacion([primera, segunda]),
+    };
+  }
+  throw new Error(`«${id}» no pregunta por una historia ni por dos`);
 }
 
 const suFinal = (id: string): Final<EstadoDeAnillo> => finalDe(escena(id).configuracion);

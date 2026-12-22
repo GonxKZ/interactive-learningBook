@@ -1,11 +1,11 @@
 /** Lo que se levanta del papel en «Tres colas, una encima de otra, y un solo procesador». */
 import { describe, expect, it } from 'vitest';
 import lamina from '#contenido/laminas/lam-colas-de-mlfq/lamina.ts';
-import { INICIAL, montaje } from '#contenido/laminas/lam-colas-de-mlfq/montaje.ts';
+import { REPOSO, montaje } from '#contenido/laminas/lam-colas-de-mlfq/montaje.ts';
 import type { Estado } from '#contenido/laminas/lam-colas-de-mlfq/montaje.ts';
 
 const ESTADOS: readonly Estado[] = [
-  INICIAL,
+  REPOSO,
   ...lamina.recorridos.flatMap(({ id, pasos }) => pasos.map((_, paso): Estado => ({ recorrido: id, paso }))),
 ];
 const solido = (estado: Estado, id: string) => montaje(estado).solidos.find((uno) => uno.id === id);

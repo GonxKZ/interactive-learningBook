@@ -177,6 +177,66 @@ describe('el tipo de cada nombre', () => {
     expect(tipos('void f(int n) { }\nint n = 3; int a[n];', 'c').at(-1)).toBe('variable a: int[n]');
   });
 
+  it.each([
+    ['3 | 4', 7],
+    ['6 ^ 3', 5],
+    ['6 & 3', 2],
+    ['2147483647 & 5', 5],
+    ['(0 & 3) + 1', 1],
+    ['1 << 4', 16],
+    ['1 << 30', 1073741824],
+    ['40 >> 2', 10],
+    ['40 >> 0', 40],
+    ['1 + (1 < 2)', 2],
+    ['1 + (2 < 2)', 1],
+    ['1 + (3 > 2)', 2],
+    ['1 + (2 > 2)', 1],
+    ['1 + (2 <= 2)', 2],
+    ['1 + (3 <= 2)', 1],
+    ['1 + (2 >= 2)', 2],
+    ['1 + (1 >= 2)', 1],
+    ['1 + (2 == 2)', 2],
+    ['1 + (2 == 3)', 1],
+    ['1 + (2 != 3)', 2],
+    ['1 + (2 != 2)', 1],
+    ['1 + (2 && 3)', 2],
+    ['1 + (2 && 0)', 1],
+    ['1 + (0 && 3)', 1],
+    ['1 + (0 || 3)', 2],
+    ['1 + (3 || 0)', 2],
+    ['1 + (0 || 0)', 1],
+    ['1 + !0', 2],
+    ['1 + !5', 1],
+    ['+4', 4],
+    ['1 + true', 2],
+    ['1 + false', 1],
+    ['1 ? 2 : 3', 2],
+    ['0 ? 2 : 3', 3],
+    ["'A'", 65],
+    ["u8'A'", 65],
+    ['0XF', 15],
+    ['0B11', 3],
+    ["1'0", 10],
+    ['10uLL', 10],
+  ])('en `int a[%s]` hay %i elementos, como dicen GCC y Clang', (escrito, cuantos) => {
+    expect(tipos(`int a[${escrito}];`)).toEqual([`variable a: int[${cuantos}]`]);
+  });
+
+  it.each([
+    '1 << 31',
+    '8 >> 32',
+    '~0 + 3',
+    '7 / 0',
+    '7 % 0',
+    '2147483648 & 5',
+    '5 & 2147483648',
+    'n ? 2 : 3',
+  ])('no se inventa cuánto vale `%s`', (escrito) => {
+    expect(errores(`int n = 1; int a[${escrito}];`)).toEqual([
+      expect.stringContaining(`\`${escrito}\` no es una constante que se conozca aquí`),
+    ]);
+  });
+
   it('una clase definida después de anunciarla ya sirve para declarar objetos', () => {
     expect(tipos('struct S; extern S a; struct S { int n; }; S b; struct Q; Q *q;')).toEqual([
       'variable a: S',

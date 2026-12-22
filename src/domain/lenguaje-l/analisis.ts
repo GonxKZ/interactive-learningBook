@@ -5,7 +5,9 @@ import type { Programa } from './ast.ts';
 import { comprobarTipos, type TiposComprobados } from './comprobador.ts';
 import type { ErrorDeL } from './errores.ts';
 import type { Ficha } from './fichas.ts';
+import { demasiadoLargo } from './errores-de-lexico.ts';
 import { partirEnFichas } from './lexico.ts';
+import { PRINCIPIO, bytesDeTexto, tramoVacio } from './posicion.ts';
 import { resolverNombres, type NombresResueltos } from './resolutor.ts';
 import { analizarSintaxis } from './sintactico.ts';
 
@@ -44,7 +46,16 @@ function sinRebotes(deLexico: readonly ErrorDeL[], deSintaxis: readonly ErrorDeL
   return deSintaxis.filter(({ tramo }) => !lineas.has(tramo.inicio.linea));
 }
 
+/** Cada byte de un programa da menos de tres de código, así que ningún salto pasa de los 65 535 que caben. */
+export const BYTES_MAXIMOS = 25_000;
+
 export function analizar(fuente: string): Analisis {
+  const bytes = bytesDeTexto(fuente);
+  // Un texto enorme no se mira: no hay programa que sacar de él, y un editor se quedaría parado.
+  if (bytes > BYTES_MAXIMOS) {
+    const errores = [demasiadoLargo(bytes, BYTES_MAXIMOS, tramoVacio(PRINCIPIO))];
+    return { ...analizar(''), errores, nombres: null, tipos: null, comprobado: null };
+  }
   const { texto, fichas, errores: deLexico } = partirEnFichas(fuente);
   const { programa, errores: deSintaxis } = analizarSintaxis({ texto, fichas });
   if (deLexico.length + deSintaxis.length > 0) {

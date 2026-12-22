@@ -1,5 +1,6 @@
 /** Los errores del analizador léxico. */
 import { cambiar, codigo, errorEn, type ErrorDeL } from './errores.ts';
+import { numeroEscrito } from './numeros.ts';
 import type { Tramo } from './posicion.ts';
 
 const error = errorEn('lexico');
@@ -141,6 +142,16 @@ export const corchete = (caracteres: string, tramo: Tramo): ErrorDeL =>
     mensaje: `L no usa corchetes, y aquí hay ${codigo(caracteres)}.`,
     motivo: 'En otros lenguajes sirven para las listas y los arrays. L no tiene ni unas ni otros.',
     sugerencia: 'Si querías agrupar una operación, usa paréntesis.',
+    tramo,
+  });
+
+export const demasiadoLargo = (bytes: number, maximo: number, tramo: Tramo): ErrorDeL =>
+  error({
+    codigo: 'demasiado-largo',
+    mensaje: `El programa ocupa ${numeroEscrito(bytes)} bytes y L admite ${numeroEscrito(maximo)}.`,
+    motivo:
+      'La máquina virtual guarda en 16 bits la distancia de cada salto. Con este tamaño máximo no hay ninguno que no quepa.',
+    sugerencia: 'Quita lo que no uses o repártelo en varios programas.',
     tramo,
   });
 

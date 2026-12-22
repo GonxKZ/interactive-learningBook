@@ -1004,6 +1004,12 @@ Escribe `regla r(p: Particula, dt: Num) -> Particula { … }`.
 Quien mueve las partículas llama a todas las reglas igual: les da una `Particula` y el tiempo que pasa, y espera otra `Particula`.
 Escribe `regla r(p: Particula, dt: Num) -> Particula { … }`.
 
+(demasiado-largo) Error de léxico en la línea 1, columna 1. El programa ocupa 25 002 bytes y L admite 25 000.
+1 | 
+    ^
+La máquina virtual guarda en 16 bits la distancia de cada salto. Con este tamaño máximo no hay ninguno que no quepa.
+Quita lo que no uses o repártelo en varios programas.
+
 (firma-de-principal) Error de tipos en la línea 1, columna 4. `principal` no recibe ni devuelve nada.
 1 | fn principal(a: Ent) {}
        ^^^^^^^^^

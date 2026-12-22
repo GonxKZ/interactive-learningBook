@@ -214,6 +214,7 @@ export const CATALOGO: readonly CasoDeError[] = [
   ),
   caso('firma-de-regla', 'regla r(p: Particula, dt: Num) -> Num { devuelve dt; }'),
   caso('firma-de-regla', 'regla r(p: Particula, dt: Num, z: Num) -> Particula { devuelve p; }'),
+  caso('demasiado-largo', `# ${'x'.repeat(25_000)}`),
   caso('firma-de-principal', 'fn principal(a: Ent) {}'),
   caso('firma-de-principal', 'fn principal() -> Ent { devuelve 1; }'),
 ];

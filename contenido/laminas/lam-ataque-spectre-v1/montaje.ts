@@ -237,7 +237,7 @@ function secreto(ahora: number): readonly Solido[] {
     pieza: 'secreto',
     forma: 'caja',
     en: [sitioDelSecreto, SUELO, ATRAS + 1.6],
-    mide: [FICHA * 1.3, 1, 2.2],
+    mide: [FICHA * 1.1, 1, 2.2],
     material: 'dato',
     luz: 0.6,
     aparte: [0, 3, 0],

@@ -10,6 +10,45 @@ function frases(texto: string, lenguaje: Lenguaje = 'cpp'): string[] {
   return entender(analisis).declarados.map((declarado) => textoDe(fraseDe(declarado, analisis)));
 }
 
+describe('lo que un alias no deja ver', () => {
+  it.each([
+    // Un alias que esconde el puntero en el que se convierte un parámetro
+    [
+      'typedef int A[3]; void f(const A x);',
+      '`f` es una función que recibe un `const A`, que como parámetro pasa a ser un puntero a `const int`, y no devuelve nada',
+    ],
+    [
+      'typedef int A[3][4]; void f(int, A);',
+      '`f` es una función que recibe un `int` y un `A`, que como parámetro pasa a ser un puntero a `int[4]`, y no devuelve nada',
+    ],
+    [
+      'typedef int F(int); F *f(F, F *);',
+      '`f` es una función que recibe un `F`, que como parámetro pasa a ser un puntero a esa función, y un puntero a `F`, y devuelve un puntero a `F`',
+    ],
+    ['typedef int A[3]; void f(A *x);', '`f` es una función que recibe un puntero a `A` y no devuelve nada'],
+    ['typedef int A[3]; extern A x;', '`x` es un `A`'],
+    // Dos referencias que se juntan por un alias
+    [
+      'using R = int&; extern R&& r;',
+      '`r` es una referencia a rvalue (`&&`) a `R`, y como `R` ya es una referencia (`&`), las dos se quedan en una: `int &`',
+    ],
+    [
+      'using R = int&&; extern R&& r;',
+      '`r` es una referencia a rvalue (`&&`) a `R`, y como `R` ya es una referencia (`&&`), las dos se quedan en una: `int &&`',
+    ],
+    [
+      'using R = int&&; void f(const R&, int);',
+      '`f` es una función que recibe una referencia (`&`) a `const R`, y como `R` ya es una referencia (`&&`), las dos se quedan en una: `int &`, y un `int`, y no devuelve nada',
+    ],
+    [
+      'using R = int&; extern const R r;',
+      '`r` es un `const R`, y ese `const` no hace nada, porque `R` es una referencia',
+    ],
+  ])('%s', (texto, frase) => {
+    expect(frases(texto).at(-1)).toBe(frase);
+  });
+});
+
 describe('la frase de una declaración', () => {
   it.each([
     ['int x;', '`x` es un `int`'],
@@ -23,8 +62,59 @@ describe('la frase de una declaración', () => {
       '`f` es una función que recibe un `int` y los argumentos que se quieran (`...`), y no devuelve nada',
     ],
     ['using F = int();', '`F` nombra el tipo función que no recibe nada y devuelve un `int`'],
+    ['typedef int A[3];', '`A` nombra el tipo array de 3 `int`'],
+    ['extern int a[1];', '`a` es un array de 1 `int`'],
+    ['extern int* a[1];', '`a` es un array de 1 puntero a `int`'],
+    ['extern int a[1][3];', '`a` es un array de 1 array de 3 `int`'],
+    ['extern int* volatile* p[2];', '`p` es un array de 2 punteros a punteros volátiles a `int`'],
+    ['void (*t[3])();', '`t` es un array de 3 punteros a funciones que no reciben nada y no devuelven nada'],
+    ['auto f() -> void;', '`f` es una función que no recibe nada y no devuelve nada'],
+    ['auto f(int) -> int*;', '`f` es una función que recibe un `int` y devuelve un puntero a `int`'],
+    ['const auto&& x = 1;', '`x` es una referencia a rvalue (`&&`) a algo de tipo deducido (`const auto`)'],
+    [
+      'template <class T> void f(const T&&);',
+      '`f` es una función que recibe una referencia a rvalue (`&&`) a `const T` y no devuelve nada',
+    ],
+    [
+      'void f(int, void g(int), int);',
+      '`f` es una función que recibe un `int`, un puntero (escrito como función) a una función que recibe un `int` y no devuelve nada, y un `int`, y no devuelve nada',
+    ],
   ])('%s', (texto, frase) => {
     expect(frases(texto)).toEqual([frase]);
+  });
+
+  it('un alias de `void` se dice con su nombre', () => {
+    expect(frases('using V = void; V f();').at(-1)).toBe(
+      '`f` es una función que no recibe nada y devuelve un `V`',
+    );
+  });
+
+  it.each([
+    ['constexpr int n = 1;', '`n` es un `int`, y `n` es constante por ser `constexpr`'],
+    ['constexpr int b[2] = {1, 2};', '`b` es un array de 2 `int`, y `b` es constante por ser `constexpr`'],
+    ['constexpr const int b[2] = {1, 2};', '`b` es un array de 2 `const int`'],
+    ['constexpr int* p = nullptr;', '`p` es un puntero a `int`, y `p` es constante por ser `constexpr`'],
+    ['constexpr int* const p = nullptr;', '`p` es un puntero constante a `int`'],
+  ])('dice que `constexpr` hace constante lo que no lo lleva escrito: %s', (texto, frase) => {
+    expect(frases(texto)).toEqual([frase]);
+  });
+
+  it('en plural concuerda todo lo que promete una función', () => {
+    const de = (firma: string) =>
+      frases(`struct S; extern int (S::*h[2])() ${firma};`)[0]?.split('que no reciben nada')[1];
+    expect(de('const && noexcept')).toBe(
+      ', no modifican su objeto (`const`), solo se llaman sobre un rvalue (`&&`), prometen no lanzar excepciones (`noexcept`) y devuelven un `int`',
+    );
+    expect(de('volatile noexcept(sizeof(int) == 4)')).toBe(
+      ', admiten objetos `volatile`, no lanzan excepciones si se cumple su `noexcept(sizeof(int) == 4)` y devuelven un `int`',
+    );
+  });
+
+  it('lo que promete un constructor va al final', () => {
+    expect(frases('struct S { S(const S&) noexcept; S(int, int) noexcept; };')).toEqual([
+      '`S` es un constructor que recibe una referencia (`&`) a `const S` y promete no lanzar excepciones (`noexcept`)',
+      '`S` es un constructor que recibe un `int` y un `int`, y promete no lanzar excepciones (`noexcept`)',
+    ]);
   });
 
   it('cuenta lo que hace cada miembro de una clase', () => {
@@ -64,6 +154,16 @@ describe('la frase de una declaración', () => {
         "\`h\` es una función que no recibe nada y devuelve algo de tipo deducido (\`decltype(auto)\`)",
       ]
     `);
+  });
+
+  it('los calificadores de C concuerdan', () => {
+    expect(
+      frases('extern int *restrict *_Atomic p[2]; extern int *restrict q; extern int *_Atomic r;', 'c'),
+    ).toEqual([
+      '`p` es un array de 2 punteros atómicos a punteros `restrict` a `int`',
+      '`q` es un puntero `restrict` a `int`',
+      '`r` es un puntero atómico a `int`',
+    ]);
   });
 
   it('cuenta lo que solo existe en C', () => {

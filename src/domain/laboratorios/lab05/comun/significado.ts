@@ -11,7 +11,9 @@
 import type { Analisis } from './analizador.ts';
 import { esPaquete, nombreDe } from './analizador.ts';
 import type {
+  ClaveDeClase,
   Declarador,
+  DeclaradorArray,
   DeclaradorCompleto,
   DeclaradorFuncion,
   Enumerador,
@@ -25,20 +27,25 @@ import type {
   Sentencia,
   ValorDeReferencia,
 } from './arbol.ts';
-import { SINONIMOS_DE_LA_BIBLIOTECA } from './biblioteca.ts';
+import { nombreDeLaBiblioteca, SINONIMOS_DE_LA_BIBLIOTECA } from './biblioteca.ts';
+import { contarElementos } from './inicializar.ts';
+import type { Datos } from './inicializar.ts';
 import type { ErrorDeAnalisis, Lenguaje } from './lexico.ts';
 import {
   ajustarParametro,
   arrayDe,
+  bytesDe,
   calificar,
   cvDe,
   esDeMiembro,
+  escribirTipo,
   esVoid,
   fundamental,
   funcionQue,
   miembroDe,
   punteroA,
   referenciaA,
+  seDecideAlEjecutar,
   sinCv,
   SIN_CV,
   unirCv,
@@ -75,6 +82,8 @@ export interface CapaArray extends CapaBase {
   readonly limite: Limite;
   /** Los calificadores que en C van dentro del corchete de un parámetro: `int a[const 5]`. */
   readonly cv: Cv;
+  /** Con un tamaño que C decide al ejecutar, la variable `const` que en C++ sí habría valido. */
+  readonly noBasta: string | null;
 }
 
 export interface CapaFuncion extends CapaBase {
@@ -138,18 +147,38 @@ export interface Declarado {
   readonly ruta: string;
   /** Palabras que hablan del nombre y no del tipo: `static`, `inline`, `constexpr`… */
   readonly sueltas: readonly string[];
+  /** Los bits que ocupa, si es un campo de bits; como se escribieron, si no se pueden calcular. */
+  readonly bits: number | string | null;
+}
+
+/** Por qué no se puede escribir en un objeto entero de una clase aunque no sea `const`. */
+export interface Candado {
+  /** El miembro que lo impide, con su camino: `dentro.k`. Vacío si es la clase entera. */
+  readonly miembro: string;
+  readonly causa: 'const' | 'referencia' | 'operador';
+  /** Un miembro en el que sí se puede escribir, si la clase tiene alguno. */
+  readonly libre: string | null;
 }
 
 export interface Significado {
   readonly declarados: readonly Declarado[];
   readonly errores: readonly ErrorDeSignificado[];
+  /** Las clases que al final del texto están definidas. */
+  readonly completas: ReadonlySet<string>;
+  readonly candados: ReadonlyMap<string, Candado>;
 }
 
 type Conocido =
   | { readonly clase: 'alias'; readonly tipo: Tipo | null }
   | { readonly clase: 'clase'; readonly tipo: Nombrado }
   | { readonly clase: 'parametro'; readonly tipo: Tipo }
-  | { readonly clase: 'valor'; readonly tipo: Tipo | null; readonly valor: number | null }
+  | {
+      readonly clase: 'valor';
+      readonly tipo: Tipo | null;
+      readonly valor: number | null;
+      /** Vale siempre lo mismo y se sabe al compilar. En C, una variable `const` no basta (§6.6 ¶7). */
+      readonly constante: boolean;
+    }
   /** Un parámetro de plantilla que es un valor: `int N`. No se sabe cuánto vale. */
   | { readonly clase: 'abierto' };
 
@@ -161,7 +190,11 @@ interface Contexto {
   readonly enPlantilla: boolean;
   /** La sentencia no declara más que una clase: `struct S;`. */
   readonly anuncia: boolean;
+  /** Dentro de la lista de parámetros de una función, donde C admite `[*]`. */
+  readonly enParametros: boolean;
 }
+
+const FUERA: Contexto = { enClase: null, ruta: '', enPlantilla: false, anuncia: false, enParametros: false };
 
 /** Combinaciones de palabras que forman un tipo fundamental, con el nombre que les da Clang. */
 const COMBINACIONES: Readonly<Record<string, string>> = {
@@ -223,7 +256,13 @@ class Lector {
   private readonly analisis: Analisis;
   private readonly lenguaje: Lenguaje;
   private readonly ambitos: Map<string, Conocido>[] = [new Map<string, Conocido>()];
-  private readonly completas = new Set<string>();
+  readonly completas = new Set<string>();
+  readonly candados = new Map<string, Candado>();
+  private readonly datos = new Map<string, Datos>();
+  /** Las estructuras de C que acaban en un array sin tamaño. */
+  private readonly conCola = new Set<string>();
+  /** Las clases que se están definiendo ahora mismo, de fuera hacia dentro. */
+  private readonly abiertas: string[] = [];
   /** Clases sin constructor propio y con algún dato sin valor: un objeto `const` suyo hay que inicializarlo. */
   private readonly sinValorInicial = new Set<string>();
 
@@ -263,7 +302,8 @@ class Lector {
   private declarar(nombre: string, conocido: Conocido, contexto: Contexto): void {
     if (nombre === contexto.enClase) return;
     this.ambitos.at(-1)?.set(nombre, conocido);
-    if (contexto.enClase !== null) this.ambitos.at(-2)?.set(`${contexto.enClase}::${nombre}`, conocido);
+    if (contexto.enClase !== null && this.lenguaje === 'cpp')
+      this.ambitos.at(-2)?.set(`${contexto.enClase}::${nombre}`, conocido);
   }
 
   // ─── Sentencias ─────────────────────────────────────────────────────────────────────────────
@@ -322,8 +362,9 @@ class Lector {
     sentencia: IdNodo,
     { enPlantilla, ruta }: Contexto,
     sueltas: readonly string[],
+    bits: number | string | null = null,
   ): void {
-    this.declarados.push({ nombre, que, lectura, nodo, sentencia, enPlantilla, ruta, sueltas });
+    this.declarados.push({ nombre, que, lectura, nodo, sentencia, enPlantilla, ruta, sueltas, bits });
   }
 
   private declaradorCompleto(
@@ -351,6 +392,9 @@ class Lector {
         ? { ...conLimite, tipo: calificar(conLimite.tipo, ['const']) }
         : conLimite;
     const { tipo } = lectura;
+    const bits = tipo === null || completo.bits === null ? null : this.bits(completo.bits, tipo, nombre);
+    // Un campo de bits sin nombre solo deja un hueco: no declara nada.
+    if (completo.declarador.forma === 'hueco') return;
     let que: ClaseDeDeclarado = enClase ? 'miembro' : 'variable';
     if (esTypedef) que = 'alias';
     else if (especial !== null) que = especial;
@@ -358,12 +402,64 @@ class Lector {
     if (tipo !== null && this.errores.length === anterior) {
       this.comprobar(tipo, que, completo, palabras, nombre);
     }
-    const constante = tipo !== null && cvDe(tipo).includes('const');
-    if (!amiga) {
+    const constante =
+      this.lenguaje === 'c' ? palabras.includes('constexpr') : tipo !== null && cvDe(tipo).includes('const');
+    // En C, un miembro no tapa a los nombres de fuera: tiene los suyos (§6.2.3 ¶1).
+    if (!amiga && !(this.lenguaje === 'c' && contexto.enClase !== null)) {
       const valor = constante ? this.valorDelInicializador(completo) : null;
-      this.declarar(nombre, esTypedef ? { clase: 'alias', tipo } : { clase: 'valor', tipo, valor }, contexto);
+      const conocido: Conocido = esTypedef
+        ? { clase: 'alias', tipo }
+        : { clase: 'valor', tipo, valor, constante };
+      this.declarar(nombre, conocido, contexto);
     }
-    this.anotar(nombre, que, lectura, completo.id, sentencia, contexto, palabras);
+    this.anotar(nombre, que, lectura, completo.id, sentencia, contexto, palabras, bits);
+  }
+
+  /** Los bits de un campo de bits: un número que cabe en su tipo, y el tipo tiene que ser entero. */
+  private bits(expresion: Expresion, tipo: Tipo, nombre: string): number | string {
+    const escrito = this.analisis.texto.slice(expresion.desde, expresion.hasta);
+    const cuantos = this.evaluar(expresion);
+    const enC = this.lenguaje === 'c';
+    const deEnteros =
+      (tipo.clase === 'fundamental' && !/void|float|double/u.test(tipo.nombre)) ||
+      (tipo.clase === 'nombrado' && (tipo.clave === 'enum' || tipo.clave === null)) ||
+      tipo.clase === 'parametro' ||
+      tipo.clase === 'expresion';
+    if (!deEnteros) {
+      this.error(
+        'Un campo de bits guarda un entero o un `enum`, y de ningún otro tipo se puede coger un trozo.',
+        enC ? '§6.7.3.2 ¶5' : '[class.bit] ¶1',
+        expresion,
+      );
+      return cuantos ?? escrito;
+    }
+    if (!enC && nombre === '' && cvDe(tipo).length > 0)
+      this.error(
+        `Un campo de bits sin nombre solo deja sitio: nadie lo lee ni lo cambia, y en C++ no puede llevar \`${cvDe(tipo).join(' ')}\`.`,
+        '[class.bit] ¶2',
+        expresion,
+      );
+    if (cuantos === null) return escrito;
+    const ancho = tipo.clase === 'fundamental' ? anchoDe(tipo.nombre) : null;
+    if (cuantos < 0)
+      this.error(
+        'No se pueden ocupar menos de cero bits.',
+        enC ? '§6.7.3.2 ¶4' : '[class.bit] ¶1',
+        expresion,
+      );
+    else if (cuantos === 0 && nombre !== '')
+      this.error(
+        'Con 0 bits el campo no puede llevar nombre: solo sirve para que el siguiente empiece en otro sitio.',
+        enC ? '§6.7.3.2 ¶4' : '[class.bit] ¶2',
+        expresion,
+      );
+    else if (enC && ancho !== null && cuantos > ancho)
+      this.error(
+        `Pide ${cuantos} bits y un \`${escribirTipo(tipo, '', { lenguaje: 'c' })}\` tiene ${ancho}.`,
+        '§6.7.3.2 ¶4',
+        expresion,
+      );
+    return cuantos;
   }
 
   /** Un constructor o un destructor: son funciones que no llevan tipo delante. */
@@ -380,11 +476,32 @@ class Lector {
   private conLimiteDelInicializador(lectura: Lectura, { inicializador }: DeclaradorCompleto): Lectura {
     const { tipo } = lectura;
     if (tipo?.clase !== 'array' || tipo.limite !== null || inicializador === null) return lectura;
-    const [valor] = inicializador.valores;
+    const { valores, forma } = inicializador;
+    const [primero] = valores;
+    const deLlaves = forma !== 'parentesis' && primero?.clase === 'llaves' ? primero.elementos : null;
+    if (deLlaves?.length === 0) {
+      this.error(
+        'Unas llaves vacías no tienen nada que contar, y el array tampoco dice cuántos elementos tiene.',
+        this.lenguaje === 'c' ? '§6.7.11 ¶4' : '[dcl.init.aggr] ¶10',
+        inicializador,
+      );
+      return { ...lectura, tipo: null };
+    }
     let cuantos: number | null = null;
-    if (valor?.clase === 'llaves' && valor.elementos.length > 0) cuantos = valor.elementos.length;
-    if (valor?.clase === 'literal' && valor.forma === 'cadena') cuantos = largoDeCadena(valor.texto) + 1;
+    if (deLlaves !== null || primero?.clase === 'literal')
+      cuantos = contarElementos(tipo.de, deLlaves ?? valores, {
+        evaluar: (expresion) => this.evaluar(expresion),
+        tipoDe: (expresion) => this.tipoDe(expresion),
+        datosDe: (clase) => this.datos.get(clase) ?? this.datosDeLaBiblioteca(clase),
+      });
     return cuantos === null ? lectura : { ...lectura, tipo: { ...tipo, limite: cuantos } };
+  }
+
+  /** Las clases de la biblioteca se construyen con un valor cada una, menos `std::array`, que es un agregado. */
+  private datosDeLaBiblioteca(clase: string): Datos | null {
+    const nombre = clase.replace(/<.*/su, '');
+    const conocida = nombre !== 'std::array' && nombreDeLaBiblioteca(nombre, this.lenguaje) !== null;
+    return conocida ? { tipos: [], esUnion: false, esAgregado: false } : null;
   }
 
   private valorDelInicializador({ inicializador }: DeclaradorCompleto): number | null {
@@ -413,6 +530,7 @@ class Lector {
       }
       return;
     }
+    if (this.lenguaje === 'c' && !this.existeEnC(tipo, que, completo, palabras, nombre)) return;
     const cv = { variable: 'una variable', miembro: 'un miembro' };
     if (tipo.clase === 'funcion') {
       const suelta = que === 'funcion' || palabras.includes('static');
@@ -426,6 +544,14 @@ class Lector {
       return;
     }
     if (que !== 'variable' && que !== 'miembro') return;
+    // Un dato `static` se define fuera de la clase: dentro solo se anuncia ([class.static.data] ¶3).
+    const deTodos =
+      que === 'miembro' &&
+      palabras.includes('static') &&
+      !palabras.includes('inline') &&
+      !palabras.includes('constexpr') &&
+      completo.inicializador === null;
+    if (deTodos && !esVoid(tipo)) return;
     const anuncia = palabras.includes(ALMACENAMIENTO_QUE_ANUNCIA) && completo.inicializador === null;
     // En C, `extern void x;` vale: anuncia algo de lo que no se sabe el tipo. Nadie lo usa.
     if (anuncia && this.lenguaje === 'c') return;
@@ -455,10 +581,12 @@ class Lector {
       return;
     }
     if (anuncia) return;
-    const incompleto = sinCompletar(tipo);
+    const incompleto = this.sinCompletar(tipo);
     if (incompleto !== null) {
       this.error(
-        `\`${incompleto}\` solo está anunciado: sin su definición no se sabe cuánto ocupa \`${nombre}\`.`,
+        que === 'miembro' && this.abiertas.includes(incompleto)
+          ? `Un \`${incompleto}\` no cabe dentro de otro \`${incompleto}\`, porque llevaría otro dentro, y ese otro, sin acabar nunca. Lo que cabe es un puntero: \`${incompleto} *${nombre};\`.`
+          : `\`${incompleto}\` solo está anunciado: sin su definición no se sabe cuánto ocupa \`${nombre}\`.`,
         this.lenguaje === 'c' ? '§6.7.1' : que === 'miembro' ? '[class.mem.general] ¶16' : '[basic.def] ¶5',
         sitio,
       );
@@ -482,7 +610,7 @@ class Lector {
     } else if (tipo.clase === 'array' && tipo.limite === null && this.lenguaje === 'cpp') {
       this.error(
         `Falta el tamaño de \`${nombre}\`: no lo pone entre los corchetes ni hay inicializador del que contarlo.`,
-        '[dcl.array] ¶6',
+        '[dcl.array] ¶7',
         sitio,
       );
     } else if (this.lenguaje === 'cpp' && cvDe(tipo).includes('const') && !this.naceConValor(tipo)) {
@@ -492,6 +620,102 @@ class Lector {
         sitio,
       );
     }
+  }
+
+  /** Lo que C no tiene, aunque C++ sí, y lo que solo pasa en C: los tamaños que se deciden al ejecutar. */
+  private existeEnC(
+    tipo: Tipo,
+    que: ClaseDeDeclarado,
+    completo: DeclaradorCompleto,
+    palabras: readonly string[],
+    nombre: string,
+  ): boolean {
+    const sitio = nombreDe(completo.declarador) ?? completo;
+    const anterior = this.errores.length;
+    if (que === 'metodo') {
+      this.error(
+        `Una estructura de C no tiene funciones dentro. Sí puede guardar un puntero a una: \`int (*${nombre})(void);\`.`,
+        '§6.7.3.2 ¶3',
+        sitio,
+      );
+    } else if (que === 'miembro' && palabras.length > 0) {
+      this.error(`En C un miembro no lleva \`${palabras.join(' ')}\`.`, '§6.7.3.2 ¶1', sitio);
+    } else if (que === 'miembro' && completo.inicializador !== null) {
+      this.error(
+        'En C los miembros no llevan valor inicial. Se le da a la variable: `struct S s = {3};`.',
+        '§6.7.3.2 ¶1',
+        completo.inicializador,
+      );
+    } else if (que === 'miembro' && tipo.clase === 'nombrado' && this.conCola.has(tipo.nombre)) {
+      this.error(
+        `\`${tipo.nombre}\` acaba en un array sin tamaño, y no puede ser un miembro de otra estructura.`,
+        '§6.7.3.2 ¶3',
+        sitio,
+      );
+    } else if (marcadorDe(tipo) !== null && tipo.clase !== 'marcador') {
+      this.error(
+        'En C, con `auto` se escribe el nombre a secas: sin `*`, sin corchetes y sin paréntesis de función.',
+        '§6.7.10 ¶2',
+        sitio,
+      );
+    } else if (tipo.clase === 'marcador' && completo.inicializador?.valores[0]?.clase === 'llaves') {
+      this.error(
+        'Con `auto`, detrás del `=` va un valor. De unas llaves no se saca ningún tipo.',
+        '§6.7.10 ¶2',
+        completo.inicializador,
+      );
+    }
+    if (this.errores.length > anterior) return false;
+    return this.puedeVariar(tipo, que, completo, palabras, nombre);
+  }
+
+  /** Un tamaño que se decide al ejecutar solo vale para una variable de dentro de una función (§6.7.7.3 ¶2). */
+  private puedeVariar(
+    tipo: Tipo,
+    que: ClaseDeDeclarado,
+    completo: DeclaradorCompleto,
+    palabras: readonly string[],
+    nombre: string,
+  ): boolean {
+    const tamano = tamanoVariable(tipo);
+    if (tamano === null) return true;
+    const sitio = nombreDe(completo.declarador) ?? completo;
+    const alEjecutar = `el tamaño \`${tamano}\` no se sabe hasta que el programa llega aquí`;
+    const esArray = tipo.clase === 'array' && suTamanoVaria(tipo);
+    const deSiempre =
+      palabras.includes('constexpr') ||
+      (esArray && (palabras.includes('static') || palabras.includes('thread_local')));
+    if (que === 'miembro') {
+      this.error(
+        `\`${nombre}\` ocupa siempre lo mismo dentro de su estructura, y ${alEjecutar}.`,
+        '§6.7.3.2 ¶11',
+        sitio,
+      );
+    } else if (que === 'funcion' || palabras.includes('extern')) {
+      this.error(`\`${nombre}\` se puede usar desde otros archivos, y ${alEjecutar}.`, '§6.7.7.3 ¶2', sitio);
+    } else if (deSiempre) {
+      this.error(
+        `Lo que es \`static\` o \`constexpr\` tiene su sitio antes de que el programa empiece, y ${alEjecutar}.`,
+        palabras.includes('constexpr') ? '§6.7.2 ¶5' : '§6.7.7.3 ¶2',
+        sitio,
+      );
+    } else if (esArray && completo.inicializador !== null) {
+      const [valor] = completo.inicializador.valores;
+      if (valor?.clase === 'llaves' && valor.elementos.length === 0) return true;
+      this.error(
+        `A un array de tamaño variable solo se le pueden dar unas llaves vacías: ${alEjecutar}, y no se sabe cuántos valores le caben.`,
+        '§6.7.11 ¶4',
+        completo.inicializador,
+      );
+    } else return true;
+    return false;
+  }
+
+  /** La clase que falta por definir para saber cuánto ocupa el tipo, o `null` si no falta ninguna. */
+  private sinCompletar(tipo: Tipo): string | null {
+    if (tipo.clase === 'array') return this.sinCompletar(tipo.de);
+    const { clase } = tipo;
+    return clase === 'nombrado' && !tipo.completo && !this.completas.has(tipo.nombre) ? tipo.nombre : null;
   }
 
   /** ¿Tiene su clase un constructor que le dé valor cuando nadie se lo da? De las que no se conocen, se supone. */
@@ -549,7 +773,22 @@ class Lector {
       return { tipo: null, escrito: prefijo + palabras.join(' '), alias: null, nodos };
     }
     this.comprobarCalificadores(fundamental(nombre), cv, especificadores);
+    this.comprobarBits(nombre, especificadores);
     return { tipo: fundamental(nombre, cv), escrito: prefijo + nombre, alias: null, nodos };
+  }
+
+  /** Con signo hace falta un bit para él y otro para el número. */
+  private comprobarBits(nombre: string, especificadores: readonly Especificador[]): void {
+    const escritos = /_BitInt\((\d+)\)/u.exec(nombre)?.[1];
+    const minimo = nombre.startsWith('unsigned') ? 1 : 2;
+    if (escritos === undefined || Number(escritos) >= minimo) return;
+    this.error(
+      minimo === 2
+        ? 'Un `_BitInt` con signo tiene al menos 2 bits: uno es para el signo.'
+        : 'Un entero tiene al menos 1 bit.',
+      '§6.7.3.1 ¶4',
+      { desde: especificadores[0]?.desde ?? 0, hasta: especificadores.at(-1)?.hasta ?? 0 },
+    );
   }
 
   /** En C, `restrict` es solo para punteros a objetos, y una función no se puede calificar. */
@@ -628,7 +867,7 @@ class Lector {
 
   /** `struct S`, con su definición o sin ella. */
   private clase(
-    { nombre, clave, miembros, enumeradores, conAmbito }: Extract<Especificador, { clase: 'nombre' }>,
+    { nombre, clave, bases, miembros, enumeradores, conAmbito }: Extract<Especificador, { clase: 'nombre' }>,
     contexto: Contexto,
   ): { tipo: Tipo; escrito: string } {
     const llamada = nombre === '' ? '(sin nombre)' : nombre;
@@ -641,26 +880,124 @@ class Lector {
     // se define dentro de otra es como si estuviera fuera.
     const deDentro = miembros !== null || enumeradores !== null || contexto.anuncia;
     const completo = this.lenguaje === 'cpp' && deDentro ? contexto.ruta + llamada : conClave;
-    const completa = miembros !== null || clave === 'enum' || this.completas.has(completo);
-    if (completa) this.completas.add(completo);
-    const tipo: Nombrado = { clase: 'nombrado', nombre: completo, clave, completo: completa, cv: SIN_CV };
+    // Mientras se leen sus miembros, la clase aún no está completa ([class.mem.general] ¶6; en C, §6.7.3.2 ¶10).
+    const yaCompleta = miembros === null && (clave === 'enum' || this.completas.has(completo));
+    const tipo: Nombrado = { clase: 'nombrado', nombre: completo, clave, completo: yaCompleta, cv: SIN_CV };
     if (nombre !== '') {
-      if (anterior?.clase === 'clase' && anterior.tipo.nombre === completo) this.completar(conClave, tipo);
+      if (anterior?.clase === 'clase' && anterior.tipo.nombre === completo) this.completar(tipo);
       else if (deDentro) this.declarar(conClave, { clase: 'clase', tipo }, contexto);
       else this.ambitos[0]?.set(conClave, { clase: 'clase', tipo });
     }
     if (enumeradores !== null && !conAmbito) this.enumeradores(enumeradores, tipo, contexto);
-    if (miembros !== null) {
-      this.ambitos.push(new Map<string, Conocido>());
-      const antes = this.declarados.length;
-      for (const miembro of miembros)
-        this.sentencia(miembro, { ...contexto, enClase: nombre, ruta: `${completo}::`, anuncia: false });
-      if (dejaDatosSinValor(miembros, this.declarados.slice(antes))) this.sinValorInicial.add(completo);
-      // Desde fuera, lo de dentro se nombra con la clase delante: `S::T::tipo`.
-      const suyos = this.ambitos.pop() ?? new Map<string, Conocido>();
-      for (const [suyo, conocido] of suyos) this.ambitos.at(-1)?.set(`${nombre}::${suyo}`, conocido);
+    if (miembros === null) return { tipo, escrito: conClave };
+    if (this.lenguaje === 'cpp') this.ambitos.push(new Map<string, Conocido>());
+    this.abiertas.push(completo);
+    const antes = this.declarados.length;
+    for (const miembro of miembros)
+      this.sentencia(miembro, { ...contexto, enClase: nombre, ruta: `${completo}::`, anuncia: false });
+    this.abiertas.pop();
+    const suyas = this.declarados.slice(antes).filter(({ ruta }) => ruta === `${completo}::`);
+    if (dejaDatosSinValor(miembros, suyas)) this.sinValorInicial.add(completo);
+    this.guardarDatos(completo, clave ?? 'struct', bases, miembros, suyas);
+    // Desde fuera, lo de dentro se nombra con la clase delante: `S::T::tipo`.
+    const interiores =
+      (this.lenguaje === 'cpp' ? this.ambitos.pop() : undefined) ?? new Map<string, Conocido>();
+    for (const [suyo, conocido] of interiores) this.ambitos.at(-1)?.set(`${nombre}::${suyo}`, conocido);
+    const acabado: Nombrado = { ...tipo, completo: true };
+    this.completas.add(completo);
+    this.completar(acabado);
+    return { tipo: acabado, escrito: conClave };
+  }
+
+  /** Lo que habrá que saber de la clase cuando se use: sus datos, y si algo impide escribir en ella entera. */
+  private guardarDatos(
+    completo: string,
+    clave: ClaveDeClase,
+    bases: readonly string[],
+    miembros: readonly Sentencia[],
+    declarados: readonly Declarado[],
+  ): void {
+    const datos = declarados.filter(({ que, sueltas }) => que === 'miembro' && !sueltas.includes('static'));
+    const deFuera = clave === 'class' ? 'private' : 'public';
+    let acceso = deFuera;
+    let ocultos = false;
+    for (const miembro of miembros) {
+      if (miembro.clase === 'etiqueta') acceso = /^\w+/u.exec(miembro.palabra)?.[0] ?? acceso;
+      else if (acceso !== 'public' && datos.some(({ sentencia }) => sentencia === miembro.id)) ocultos = true;
     }
-    return { tipo, escrito: conClave };
+    const conFunciones = declarados.some(
+      ({ que, sueltas }) => que === 'constructor' || sueltas.includes('virtual'),
+    );
+    const sinNombre = miembros.some(
+      (uno) =>
+        uno.clase === 'declaracion' &&
+        uno.declaradores.length === 0 &&
+        uno.especificadores.some((suyo) => suyo.clase === 'nombre' && suyo.nombre === ''),
+    );
+    this.datos.set(completo, {
+      // De una estructura sin nombre metida dentro, o de una clase base, no se siguen los datos.
+      tipos: sinNombre || bases.length > 0 ? [null] : datos.map(({ lectura }) => lectura.tipo),
+      esUnion: clave === 'union',
+      esAgregado: !ocultos && !conFunciones,
+    });
+    if (this.lenguaje === 'c') this.comprobarCola(completo, clave, datos);
+    const candado = this.candadoDe(bases, miembros, declarados, datos);
+    if (candado !== null) this.candados.set(completo, candado);
+  }
+
+  /** En C, solo el último miembro puede ser un array sin tamaño, y tiene que llevar otro delante (§6.7.3.2 ¶3). */
+  private comprobarCola(completo: string, clave: ClaveDeClase, datos: readonly Declarado[]): void {
+    for (const [posicion, { nombre, lectura, nodo }] of datos.entries()) {
+      const { tipo } = lectura;
+      if (tipo?.clase === 'array' && tipo.limite === null) {
+        const ultimo = posicion === datos.length - 1;
+        if (ultimo && posicion > 0 && clave !== 'union') this.conCola.add(completo);
+        else
+          this.error(
+            clave === 'union' || !ultimo
+              ? `\`${nombre}\` no dice cuántos elementos tiene, y eso solo se le deja al último miembro de una estructura: detrás de él no se sabría dónde empieza otro.`
+              : `\`${nombre}\` no dice cuántos elementos tiene, y así la estructura no tendría ningún tamaño: hace falta otro miembro delante.`,
+            '§6.7.3.2 ¶3',
+            this.analisis.nodos[nodo] ?? { desde: 0, hasta: 0 },
+          );
+      }
+    }
+  }
+
+  /** Qué impide dar un valor nuevo a un objeto entero (§6.3.2.1 ¶1; en C++, [class.copy.assign] ¶2 y ¶7). */
+  private candadoDe(
+    bases: readonly string[],
+    miembros: readonly Sentencia[],
+    declarados: readonly Declarado[],
+    datos: readonly Declarado[],
+  ): Candado | null {
+    const completos = miembros.flatMap((uno) => (uno.clase === 'declaracion' ? uno.declaradores : []));
+    const asignaciones = declarados.filter(
+      ({ que, nombre }) => que === 'metodo' && /^operator\s*=$/u.test(nombre),
+    );
+    const libre =
+      datos.find(({ lectura: { tipo } }) => {
+        const suelto = tipo?.clase === 'fundamental' || tipo?.clase === 'puntero';
+        return suelto && !tipo.cv.includes('const');
+      })?.nombre ?? null;
+    const borrada = ({ nodo }: Declarado) =>
+      completos.find(({ id }) => id === nodo)?.definicion?.forma === 'delete';
+    if (asignaciones.some((una) => !borrada(una))) return null;
+    // Quien escribe el movimiento y no la asignación se queda sin ella ([class.copy.assign] ¶2).
+    const soloSeMueve = declarados.some(
+      ({ que, lectura }) => que === 'constructor' && esDeMovimiento(lectura.tipo),
+    );
+    if (asignaciones.length > 0 || soloSeMueve) return { miembro: '', causa: 'operador', libre };
+    for (const { nombre, lectura } of datos) {
+      const { tipo } = lectura;
+      if (tipo?.clase === 'referencia') return { miembro: nombre, causa: 'referencia', libre };
+      if (tipo !== null && cvDe(tipo).includes('const')) return { miembro: nombre, causa: 'const', libre };
+      const dentro = tipo === null ? undefined : this.candados.get(claseDe(tipo) ?? '');
+      if (dentro !== undefined)
+        return { ...dentro, miembro: [nombre, dentro.miembro].filter((uno) => uno !== '').join('.'), libre };
+    }
+    const heredado = bases.map((base) => this.candados.get(base)).find((uno) => uno !== undefined);
+    return heredado === undefined ? null : { ...heredado, libre: libre ?? heredado.libre };
   }
 
   /** Cada nombre vale lo que diga su `=`, o uno más que el anterior ([dcl.enum] ¶2). */
@@ -668,14 +1005,18 @@ class Lector {
     let siguiente: number | null = 0;
     for (const { nombre, valor } of lista) {
       if (valor !== null) siguiente = this.evaluar(valor);
-      this.declarar(nombre, { clase: 'valor', tipo, valor: siguiente }, contexto);
+      this.declarar(nombre, { clase: 'valor', tipo, valor: siguiente, constante: true }, contexto);
       if (siguiente !== null) siguiente += 1;
     }
   }
 
-  private completar(nombre: string, tipo: Nombrado): void {
+  /** La clase ya está definida: lo que se sabe de ella cambia en todos los sitios donde se nombra. */
+  private completar(tipo: Nombrado): void {
     for (const ambito of this.ambitos) {
-      if (ambito.get(nombre)?.clase === 'clase') ambito.set(nombre, { clase: 'clase', tipo });
+      for (const [clave, conocido] of ambito) {
+        if (conocido.clase === 'clase' && conocido.tipo.nombre === tipo.nombre)
+          ambito.set(clave, { clase: 'clase', tipo });
+      }
     }
   }
 
@@ -731,7 +1072,13 @@ class Lector {
     return this.lectura(id.declarador, this.base(id.especificadores, contexto), id.id, contexto);
   }
 
-  private lectura(declarador: Declarador, base: Base, nodo: IdNodo, contexto: Contexto): Lectura {
+  private lectura(
+    declarador: Declarador,
+    base: Base,
+    nodo: IdNodo,
+    contexto: Contexto,
+    esParametro = false,
+  ): Lectura {
     // La cadena del árbol va de fuera hacia dentro: la capa pegada al nombre es la última.
     const deFueraADentro: { capa: Capa; declarador: Declarador }[] = [];
     let actual = declarador;
@@ -740,9 +1087,26 @@ class Lector {
       if (capa !== null) deFueraADentro.push({ capa, declarador: actual });
       actual = actual.dentro;
     }
+    if (this.lenguaje === 'c') {
+      const cercana = deFueraADentro.at(-1)?.declarador;
+      for (const { declarador: suyo } of deFueraADentro) {
+        if (suyo.forma === 'array' && !(esParametro && suyo === cercana)) this.sinPalabrasDentro(suyo);
+        if (suyo.forma === 'array' && suyo.variable && !contexto.enParametros) this.sinAsterisco(suyo);
+      }
+    }
     let { tipo } = base;
     const esEspecial = base.tipo === null && base.nodos.length === 0;
     let anterior: Capa | null = null;
+    // Una estructura que acaba en un array sin tamaño no se puede repetir (§6.7.3.2 ¶3).
+    const cola = deFueraADentro[0];
+    if (tipo?.clase === 'nombrado' && this.conCola.has(tipo.nombre) && cola?.capa.clase === 'array') {
+      this.error(
+        `\`${tipo.nombre}\` acaba en un array sin tamaño, y así no se puede poner uno detrás de otro.`,
+        '§6.7.3.2 ¶3',
+        this.sitioDe(cola.declarador),
+      );
+      return { capas: deFueraADentro.map(({ capa }) => capa).reverse(), base, tipo: null, nodo };
+    }
     for (const { capa, declarador: suyo } of deFueraADentro) {
       if (tipo === null && !(esEspecial && capa.clase === 'funcion')) break;
       const construido: Construido =
@@ -759,6 +1123,28 @@ class Lector {
     }
     if (tipo !== null) tipo = this.sinDecltypeAutoMezclado(tipo, declarador);
     return { capas: deFueraADentro.map(({ capa }) => capa).reverse(), base, tipo, nodo };
+  }
+
+  /** `[static 3]` y `[const 3]` hablan del puntero en el que se convierte un parámetro (§6.7.7.3 ¶1). */
+  private sinPalabrasDentro(array: DeclaradorArray): void {
+    if (!array.estatico && array.calificadores.length === 0) return;
+    const cual = array.estatico ? 'static' : (array.calificadores[0] ?? '');
+    const promete = array.estatico
+      ? 'Ahí promete que quien llame dará al menos esos elementos.'
+      : 'Ahí califica al puntero en el que se convierte el parámetro.';
+    this.error(
+      `\`${cual}\` entre los corchetes solo vale en un parámetro, y solo en el corchete más cercano al nombre. ${promete}`,
+      '§6.7.7.3 ¶1',
+      this.sitioDe(array),
+    );
+  }
+
+  private sinAsterisco(array: DeclaradorArray): void {
+    this.error(
+      '`[*]` dice que el tamaño se decidirá al ejecutar y no dice cuál es. Solo vale en los parámetros de una función que se anuncia.',
+      '§6.7.7.3 ¶4',
+      this.sitioDe(array),
+    );
   }
 
   /** `decltype(auto)` va solo: ni `*`, ni `&`, ni `const` ([dcl.type.auto.deduct] ¶4). */
@@ -790,8 +1176,9 @@ class Lector {
       case 'array':
         return {
           clase: 'array',
-          limite: declarador.variable ? '*' : this.limite(declarador.limite),
+          limite: declarador.variable ? { variable: '*' } : this.limite(declarador.limite),
           cv: unirCv(declarador.calificadores, SIN_CV),
+          noBasta: declarador.limite === null ? null : this.constanteQueNoBasta(declarador.limite),
           nodo,
         };
       case 'funcion':
@@ -801,7 +1188,8 @@ class Lector {
 
   private capaDeFuncion(funcion: DeclaradorFuncion, contexto: Contexto): CapaFuncion {
     this.ambitos.push(new Map<string, Conocido>());
-    const leidos = funcion.parametros.map((parametro) => this.parametro(parametro, contexto));
+    const dentro = { ...contexto, enParametros: true };
+    const leidos = funcion.parametros.map((parametro) => this.parametro(parametro, dentro));
     // Un único parámetro `void` sin nombre, aunque venga de un alias, es no recibir nada ([dcl.fct] ¶4).
     const [unico] = leidos;
     const soloVoid =
@@ -864,11 +1252,20 @@ class Lector {
 
   private parametro(parametro: Parametro, contexto: Contexto): ParametroLeido {
     const base = this.base(parametro.especificadores, contexto);
-    const lectura = this.lectura(parametro.declarador, base, parametro.id, contexto);
+    const lectura = this.lectura(parametro.declarador, base, parametro.id, contexto, true);
     const nombre = nombreDe(parametro.declarador);
+    for (const uno of parametro.especificadores) {
+      if (uno.clase !== 'almacenamiento' && uno.clase !== 'suelto') continue;
+      if (this.lenguaje === 'c' && uno.palabra === 'register') continue;
+      this.error(
+        `\`${uno.palabra}\` no va en un parámetro: es una variable de la función, que nace en cada llamada.`,
+        this.lenguaje === 'c' ? '§6.7.7.4 ¶2' : '[dcl.stc] ¶4',
+        uno,
+      );
+    }
     if (nombre !== null) {
       const tipo = lectura.tipo === null ? null : tipoDentro(lectura.tipo);
-      this.ambitos.at(-1)?.set(nombre.nombre, { clase: 'valor', tipo, valor: null });
+      this.ambitos.at(-1)?.set(nombre.nombre, { clase: 'valor', tipo, valor: null, constante: false });
     }
     if (lectura.tipo?.clase === 'marcador' && lectura.tipo.forma === 'decltype(auto)') {
       this.error(
@@ -889,7 +1286,7 @@ class Lector {
   private aplicar(capa: Capa, tipo: Tipo | null): Construido {
     if (capa.clase === 'funcion') return this.aplicarFuncion(capa, tipo);
     // Solo un constructor llega sin tipo, y su única capa es la de función.
-    const de = tipo ?? fundamental('void');
+    const de = this.alDia(tipo ?? fundamental('void'));
     switch (capa.clase) {
       case 'puntero':
         return punteroA(de, capa.cv, this.lenguaje);
@@ -900,6 +1297,12 @@ class Lector {
       case 'array':
         return arrayDe(de, capa.limite, this.lenguaje);
     }
+  }
+
+  /** El tipo que se guardó cuando la clase solo estaba anunciada, si desde entonces se ha definido. */
+  private alDia(tipo: Tipo): Tipo {
+    const definida = tipo.clase === 'nombrado' && !tipo.completo && this.completas.has(tipo.nombre);
+    return definida ? { ...tipo, completo: true } : tipo;
   }
 
   private aplicarFuncion(capa: CapaFuncion, tipo: Tipo | null): Construido {
@@ -950,10 +1353,20 @@ class Lector {
 
   private limite(expresion: Expresion | null): Limite {
     if (expresion === null) return null;
-    const valor = this.evaluar(expresion);
-    if (valor !== null) return valor;
     const escrito = this.analisis.texto.slice(expresion.desde, expresion.hasta);
-    if (this.lenguaje === 'cpp' && !this.quedaAbierta(expresion)) {
+    if (this.noEsEntero(expresion)) {
+      this.error(
+        `Un array tiene un número entero de elementos, y \`${escrito}\` no es un entero.`,
+        this.lenguaje === 'c' ? '§6.7.7.3 ¶1' : '[dcl.array] ¶1',
+        expresion,
+      );
+      return escrito;
+    }
+    const abierta = this.quedaAbierta(expresion);
+    const valor = abierta ? null : this.evaluar(expresion);
+    if (valor !== null) return valor;
+    if (this.lenguaje === 'c' && this.seSabeAlEjecutar(expresion)) return { variable: escrito };
+    if (this.lenguaje === 'cpp' && !abierta) {
       this.error(
         `El tamaño de un array se fija al compilar, y \`${escrito}\` no es una constante que se conozca aquí.`,
         '[dcl.array] ¶1',
@@ -961,6 +1374,93 @@ class Lector {
       );
     }
     return escrito;
+  }
+
+  private noEsEntero(expresion: Expresion): boolean {
+    if (expresion.clase === 'parentesis') return this.noEsEntero(expresion.dentro);
+    if (expresion.clase === 'literal') return ['real', 'cadena', 'nulo'].includes(expresion.forma);
+    const tipo = this.tipoDe(expresion);
+    if (tipo === null) return false;
+    return tipo.clase === 'puntero' || (tipo.clase === 'fundamental' && /float|double/u.test(tipo.nombre));
+  }
+
+  /**
+   * En C, ¿usa el tamaño algo que no se sabe hasta ejecutar el programa? Una variable lo es aunque sea `const`
+   * (§6.6 ¶7 y ¶8). De un nombre que nadie ha declarado, que puede ser una macro, no se dice nada.
+   */
+  private seSabeAlEjecutar(expresion: Expresion): boolean {
+    switch (expresion.clase) {
+      case 'nombre': {
+        const conocido = this.buscar(expresion.nombre);
+        return conocido?.clase === 'valor' && !conocido.constante;
+      }
+      case 'llamada':
+      case 'sufija':
+      case 'indice':
+      case 'acceso':
+        return true;
+      case 'parentesis':
+        return this.seSabeAlEjecutar(expresion.dentro);
+      case 'molde':
+        return this.seSabeAlEjecutar(expresion.operando);
+      case 'unaria':
+        return !expresion.operador.includes('of') && this.seSabeAlEjecutar(expresion.operando);
+      case 'binaria':
+        return this.seSabeAlEjecutar(expresion.izquierda) || this.seSabeAlEjecutar(expresion.derecha);
+      case 'condicional':
+        return [expresion.condicion, expresion.siEs, expresion.siNo].some((una) =>
+          this.seSabeAlEjecutar(una),
+        );
+      case 'literal':
+      case 'llaves':
+      case 'designada':
+      case 'de-tipo':
+      case 'construccion':
+      case 'opaca':
+        return false;
+    }
+  }
+
+  /** La variable `const` por la que un tamaño que en C++ sería constante en C no lo es. */
+  private constanteQueNoBasta(expresion: Expresion): string | null {
+    if (this.lenguaje === 'cpp') return null;
+    if (expresion.clase === 'parentesis') return this.constanteQueNoBasta(expresion.dentro);
+    if (expresion.clase === 'binaria')
+      return this.constanteQueNoBasta(expresion.izquierda) ?? this.constanteQueNoBasta(expresion.derecha);
+    if (expresion.clase !== 'nombre') return null;
+    const conocido = this.buscar(expresion.nombre);
+    if (conocido?.clase !== 'valor' || conocido.constante || conocido.tipo === null) return null;
+    return cvDe(conocido.tipo).includes('const') ? expresion.nombre : null;
+  }
+
+  /** El tipo de una expresión de las que se siguen sin calcular nada: un nombre, uno de sus elementos o `*p`. */
+  private tipoDe(expresion: Expresion): Tipo | null {
+    if (expresion.clase === 'parentesis') return this.tipoDe(expresion.dentro);
+    if (expresion.clase === 'nombre') {
+      const conocido = this.buscar(expresion.nombre);
+      if (conocido?.clase !== 'valor' || conocido.tipo === null) return null;
+      return conocido.tipo.clase === 'referencia' ? conocido.tipo.a : conocido.tipo;
+    }
+    const llega =
+      expresion.clase === 'indice'
+        ? expresion.array
+        : expresion.clase === 'unaria' && expresion.operador === '*'
+          ? expresion.operando
+          : null;
+    const desde = llega === null ? null : this.tipoDe(llega);
+    if (desde?.clase === 'array') return desde.de;
+    return desde?.clase === 'puntero' ? desde.a : null;
+  }
+
+  /** Un tipo escrito dentro de una expresión. Sus errores no son de esta declaración. */
+  private tipoEscrito(id: IdDeTipo): Tipo | null {
+    const errores = this.errores.length;
+    const declarados = this.declarados.length;
+    const { tipo } = this.idDeTipo(id, FUERA);
+    const vale = this.errores.length === errores;
+    this.errores.length = errores;
+    this.declarados.length = declarados;
+    return vale ? tipo : null;
   }
 
   /** ¿Depende de un parámetro de plantilla, o es algo que aquí no se calcula pero podría ser constante? */
@@ -971,21 +1471,26 @@ class Lector {
       case 'parentesis':
         return this.quedaAbierta(expresion.dentro);
       case 'unaria':
-        return expresion.operador === 'sizeof...' || this.quedaAbierta(expresion.operando);
+        if (expresion.operador === 'sizeof...') return true;
+        return expresion.operador === 'sizeof'
+          ? this.evaluar(expresion) === null
+          : this.quedaAbierta(expresion.operando);
       case 'binaria':
         return this.quedaAbierta(expresion.izquierda) || this.quedaAbierta(expresion.derecha);
       case 'condicional':
         return [expresion.condicion, expresion.siEs, expresion.siNo].some((una) => this.quedaAbierta(una));
       case 'literal':
         return false;
+      case 'de-tipo':
+      case 'molde':
+        return this.evaluar(expresion) === null;
       case 'sufija':
       case 'llamada':
       case 'indice':
       case 'acceso':
       case 'llaves':
-      case 'de-tipo':
+      case 'designada':
       case 'construccion':
-      case 'molde':
       case 'opaca':
         return true;
     }
@@ -1003,6 +1508,10 @@ class Lector {
         return conocido?.clase === 'valor' ? conocido.valor : null;
       }
       case 'unaria': {
+        if (expresion.operador === 'sizeof') {
+          const tipo = this.tipoDe(expresion.operando);
+          return tipo === null ? null : bytesDe(tipo);
+        }
         const valor = this.evaluar(expresion.operando);
         if (valor === null) return null;
         if (expresion.operador === '-') return -valor;
@@ -1024,11 +1533,26 @@ class Lector {
       case 'indice':
       case 'acceso':
       case 'llaves':
-      case 'de-tipo':
+      case 'designada':
       case 'construccion':
-      case 'molde':
       case 'opaca':
         return null;
+      case 'de-tipo': {
+        const tipo = this.tipoEscrito(expresion.tipo);
+        if (tipo === null) return null;
+        if (expresion.operador === 'sizeof') return bytesDe(tipo);
+        // En x86-64, `alignof` da lo mismo que `sizeof` en todo lo que no es un array ni una clase.
+        const conAlineacion = ['alignof', '_Alignof'].includes(expresion.operador) && tipo.clase !== 'array';
+        return conAlineacion ? bytesDe(tipo) : null;
+      }
+      case 'molde': {
+        const valor = this.evaluar(expresion.operando);
+        const tipo = this.tipoEscrito(expresion.tipo);
+        // A otro entero de cuatro bytes o más, un número que cabe en un `int` llega igual.
+        const cabeEnEl =
+          tipo?.clase === 'fundamental' && !/float|double/u.test(tipo.nombre) && (bytesDe(tipo) ?? 0) >= 4;
+        return valor !== null && cabe(valor) && cabeEnEl ? valor : null;
+      }
     }
   }
 }
@@ -1111,29 +1635,6 @@ export function valorDeLiteral(texto: string, forma: string): number | null {
   return /^0\d/u.test(cifras) ? Number.parseInt(cifras, 8) : Number(cifras);
 }
 
-/**
- * Elementos que ocupa una cadena literal, sin el cero del final: en `"..."` y `u8"..."`, bytes en UTF-8;
- * en `u"..."`, unidades de 16 bits; en `U"..."` y `L"..."`, caracteres. Un escape cuenta como uno.
- */
-export function largoDeCadena(texto: string): number {
-  const prefijo = /^(?:u8|u|U|L)?/u.exec(texto)?.[0] ?? '';
-  let largo = 0;
-  for (const [, dentro = ''] of texto.matchAll(/"((?:\\.|[^"\\])*)"/gu)) {
-    for (const [caracter] of dentro.matchAll(/\\(?:[0-7]{1,3}|x[\da-fA-F]+|.)|./gu)) {
-      largo += caracter.startsWith('\\') ? 1 : unidadesDe(caracter.codePointAt(0) ?? 0, prefijo);
-    }
-  }
-  return largo;
-}
-
-function unidadesDe(punto: number, prefijo: string): number {
-  if (prefijo === 'U' || prefijo === 'L') return 1;
-  if (prefijo === 'u') return punto > 0xffff ? 2 : 1;
-  if (punto < 0x80) return 1;
-  if (punto < 0x800) return 2;
-  return punto > 0xffff ? 4 : 3;
-}
-
 /** Si en el tipo queda un `auto` por deducir, cuál. No mira dentro de las funciones. */
 export function marcadorDe(tipo: Tipo): 'auto' | 'decltype(auto)' | null {
   switch (tipo.clase) {
@@ -1153,6 +1654,22 @@ export function marcadorDe(tipo: Tipo): 'auto' | 'decltype(auto)' | null {
     case 'expresion':
       return null;
   }
+}
+
+/** El nombre de la clase de un dato, aunque sea un array de ella. */
+function claseDe(tipo: Tipo): string | null {
+  if (tipo.clase === 'array') return claseDe(tipo.de);
+  return tipo.clase === 'nombrado' ? tipo.nombre : null;
+}
+
+/** ¿Es un constructor que recibe una referencia a rvalue de una clase? Solo se le pregunta a los constructores. */
+function esDeMovimiento(tipo: Tipo | null): boolean {
+  const [primero] = tipo?.clase === 'funcion' ? tipo.parametros : [];
+  return (
+    primero?.tipo.clase === 'referencia' &&
+    primero.tipo.valor === 'rvalue' &&
+    primero.tipo.a.clase === 'nombrado'
+  );
 }
 
 const declaraClase = (sentencia: Sentencia): boolean =>
@@ -1176,18 +1693,45 @@ function dejaDatosSinValor(miembros: readonly Sentencia[], declarados: readonly 
   return !conConstructor && sinValor;
 }
 
-/** La clase que falta por definir para saber cuánto ocupa el tipo, o `null` si no falta ninguna. */
-function sinCompletar(tipo: Tipo): string | null {
-  if (tipo.clase === 'array') return sinCompletar(tipo.de);
-  return tipo.clase === 'nombrado' && !tipo.completo ? tipo.nombre : null;
+/** ¿Se decide al ejecutar el tamaño del array entero, por él o por sus elementos (§6.7.7.3 ¶4)? */
+const suTamanoVaria = (tipo: Tipo): boolean =>
+  tipo.clase === 'array' && (seDecideAlEjecutar(tipo.limite) || suTamanoVaria(tipo.de));
+
+/** El tamaño que se decide al ejecutar, si el tipo lleva alguno. Los de los parámetros no cuentan. */
+function tamanoVariable(tipo: Tipo): string | null {
+  switch (tipo.clase) {
+    case 'array':
+      return seDecideAlEjecutar(tipo.limite) ? tipo.limite.variable : tamanoVariable(tipo.de);
+    case 'puntero':
+    case 'referencia':
+    case 'miembro':
+      return tamanoVariable(tipo.a);
+    case 'funcion':
+      return tipo.devuelve === null ? null : tamanoVariable(tipo.devuelve);
+    case 'fundamental':
+    case 'nombrado':
+    case 'parametro':
+    case 'marcador':
+    case 'expresion':
+      return null;
+  }
+}
+
+/** Cuántos bits de valor y de signo tiene un entero en x86-64, o `null` si no se sabe. Un `bool` tiene uno. */
+function anchoDe(nombre: string): number | null {
+  if (nombre === 'bool') return 1;
+  const conBits = /_BitInt\((\d+)\)/u.exec(nombre)?.[1];
+  if (conBits !== undefined) return Number(conBits);
+  const bytes = bytesDe(fundamental(nombre));
+  return bytes === null ? null : bytes * 8;
 }
 
 /** Lo que declara un texto ya analizado. Nunca lanza: lo que la norma prohíbe va a `errores`. */
 export function entender(analisis: Analisis): Significado {
   const lector = new Lector(analisis);
-  for (const sentencia of analisis.sentencias)
-    lector.sentencia(sentencia, { enClase: null, ruta: '', enPlantilla: false, anuncia: false });
+  for (const sentencia of analisis.sentencias) lector.sentencia(sentencia, FUERA);
   const deSintaxis = analisis.errores.map((error) => ({ ...error, regla: null }));
   const errores = [...deSintaxis, ...lector.errores].sort((a, b) => a.desde - b.desde || a.hasta - b.hasta);
-  return { declarados: lector.declarados, errores };
+  const { declarados, completas, candados } = lector;
+  return { declarados, errores, completas, candados };
 }

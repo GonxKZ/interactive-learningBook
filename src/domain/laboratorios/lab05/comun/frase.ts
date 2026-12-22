@@ -16,8 +16,8 @@ import type {
   Lectura,
   ParametroLeido,
 } from './significado.ts';
-import { cvDe, esVoid } from './tipos.ts';
-import type { Cv } from './tipos.ts';
+import { cvDe, escribirTipo, esVoid, seDecideAlEjecutar } from './tipos.ts';
+import type { Cv, Tipo } from './tipos.ts';
 
 export interface Fragmento {
   readonly texto: string;
@@ -45,8 +45,13 @@ const ADJETIVOS: Readonly<Record<string, readonly [string, string]>> = {
   _Atomic: ['atómico', 'atómicos'],
 };
 
-const adjetivos = (cv: Cv, plural: boolean): string =>
-  cv.length === 0 ? '' : ` ${cv.map((cual) => ADJETIVOS[cual]?.[plural ? 1 : 0] ?? cual).join(' y ')}`;
+/** Cada uno con un espacio delante: ` constante`, ` constante, volátil y `restrict``. */
+function adjetivos(cv: Cv, plural: boolean): string {
+  const todos = cv.map((cual) => ADJETIVOS[cual]?.[plural ? 1 : 0] ?? cual);
+  const ultimo = todos.pop();
+  if (ultimo === undefined) return '';
+  return todos.length === 0 ? ` ${ultimo}` : ` ${todos.join(', ')} y ${ultimo}`;
+}
 
 /** En qué paso ocurre cada cosa sobre cada nodo. */
 function indicePasos({ pasos }: Analisis): (clase: ClaseDePaso, nodo: IdNodo) => number {
@@ -66,7 +71,11 @@ const PASO_DE_CAPA = {
   funcion: 'cierra-parametros',
 } as const satisfies Record<Capa['clase'], ClaseDePaso>;
 
-const llevaFuncion = ({ capas }: Lectura): boolean => capas.some(({ clase }) => clase === 'funcion');
+/** Lo que dice de un tipo lo lleva una frase con comas: hace falta otra para separarla de la siguiente. */
+const llevaComas = ({ capas, base }: Lectura): boolean =>
+  capas.some(({ clase }) => clase === 'funcion') ||
+  base.alias?.clase === 'referencia' ||
+  (capas.length === 0 && (base.alias?.clase === 'array' || base.alias?.clase === 'funcion'));
 
 class Redactor {
   readonly fragmentos: Fragmento[] = [];
@@ -101,7 +110,8 @@ class Redactor {
     const capa = lectura.capas[desde];
     this.entrar(desde + 1);
     if (capa === undefined) {
-      this.base(lectura, hueco);
+      this.base(lectura, hueco, desde);
+      if (que === 'parametro' && desde === 0) this.ajuste(lectura);
       return;
     }
     const { nodo } = capa;
@@ -152,16 +162,22 @@ class Redactor {
           return;
         }
         this.decir(
-          `${un('array', 'arrays')} ${cuantos(capa, desde === 0 && lectura.tipo?.clase === 'array' && lectura.tipo.limite !== null)}`,
+          `${un('array', 'arrays')} ${cuantos(capa, desde === 0 && this.conValorInicial(lectura))}`,
           nodo,
           paso,
         );
-        seguir('preposicion', capa.limite !== 1);
+        // «Un array de 1 puntero», y no «de 1 un puntero».
+        seguir(capa.limite === 1 ? 'nada' : 'preposicion', capa.limite !== 1);
         return;
       case 'funcion':
         this.funcion(lectura, desde, capa, hueco, que);
         return;
     }
+  }
+
+  private conValorInicial({ nodo }: Lectura): boolean {
+    const completo = this.analisis.nodos[nodo];
+    return completo?.regla === 'declarador-completo' && completo.inicializador !== null;
   }
 
   /** Los corchetes de un parámetro, como se escribieron: `[static 3]`. */
@@ -215,11 +231,11 @@ class Redactor {
     if (cuantosRecibe === 0) this.decir(verbo('no recibe nada', 'no reciben nada'), nodo, cierra);
     else {
       this.decir(verbo('recibe ', 'reciben '), nodo, abre);
-      const conFuncion = parametros.map(({ lectura: suya }) => llevaFuncion(suya));
+      const conComas = parametros.map(({ lectura: suya }) => llevaComas(suya));
       parametros.forEach(({ lectura: suya, paquete, esObjeto, nodo: suyo }, posicion) => {
         if (posicion > 0) {
           const ultimo = posicion === cuantosRecibe - 1;
-          const separa = ultimo ? (conFuncion[posicion - 1] === true ? ', y ' : ' y ') : ', ';
+          const separa = ultimo ? (conComas[posicion - 1] === true ? ', y ' : ' y ') : ', ';
           this.decir(separa, nodo, cierra);
           this.adelantar(suyo);
         }
@@ -231,16 +247,20 @@ class Redactor {
         });
       });
       if (variadica) {
-        const antes = parametros.length === 0 ? '' : conFuncion.at(-1) === true ? ', y ' : ' y ';
+        const antes = parametros.length === 0 ? '' : conComas.at(-1) === true ? ', y ' : ' y ';
         this.decir(`${antes}los argumentos que se quieran (\`...\`)`, nodo, cierra);
       }
     }
 
     const clausulas = clausulasDe(capa, plural);
-    for (const clausula of clausulas) this.decir(`, ${clausula}`, nodo, cierra);
-    if (que === 'constructor' && desde === 0) return;
+    const enredada = cuantosRecibe > 1 || parametros.some(({ lectura: suya }) => llevaComas(suya));
+    const acabaAqui = que === 'constructor' && desde === 0;
+    for (const [posicion, clausula] of clausulas.entries()) {
+      const ultima = acabaAqui && posicion === clausulas.length - 1;
+      this.decir(`${!ultima ? ', ' : enredada ? ', y ' : ' y '}${clausula}`, nodo, cierra);
+    }
+    if (acabaAqui) return;
 
-    const enredada = cuantosRecibe > 1 || parametros.some(({ lectura: suya }) => llevaFuncion(suya));
     const y = clausulas.length === 0 && enredada ? ', y ' : ' y ';
     const devuelve = capa.retornoFinal ?? lectura;
     const siguiente = capa.retornoFinal === null ? desde + 1 : 0;
@@ -278,7 +298,43 @@ class Redactor {
     }
   }
 
-  private base({ base, nodo }: Lectura, { tras, plural }: Hueco): void {
+  /** Un alias de array o de función, como parámetro, es un puntero, y en lo escrito no se ve ([dcl.fct] ¶5). */
+  private ajuste({ base, nodo }: Lectura): void {
+    const { alias, tipo } = base;
+    if (tipo === null || (alias?.clase !== 'array' && alias?.clase !== 'funcion')) return;
+    const a = tipo.clase === 'array' ? `\`${this.escribir(tipo.de)}\`` : 'esa función';
+    this.decir(`, que como parámetro pasa a ser un puntero a ${a}`, nodo, 'fin-de-declarador');
+  }
+
+  private escribir(tipo: Tipo): string {
+    return escribirTipo(tipo, '', { lenguaje: this.analisis.lenguaje });
+  }
+
+  /** Lo que pasa cuando el alias ya era una referencia: dos se juntan en una, y un `const` no hace nada. */
+  private sobreReferencia({ capas, base, nodo }: Lectura, desde: number): void {
+    const { alias, tipo } = base;
+    if (alias?.clase !== 'referencia' || tipo?.clase !== 'referencia') return;
+    const [, puestos = '', nombre = ''] = /^((?:(?:const|volatile) )*)(.*)$/su.exec(base.escrito) ?? [];
+    const capa = capas[desde - 1];
+    const signo = (valor: string) => (valor === 'rvalue' ? '&&' : '&');
+    if (capa?.clase === 'referencia') {
+      const junta = capa.valor === 'rvalue' ? tipo.valor : 'lvalue';
+      this.decir(
+        `, y como \`${nombre}\` ya es una referencia (\`${signo(alias.valor)}\`), las dos se quedan en una: \`${this.escribir({ ...tipo, valor: junta })}\``,
+        nodo,
+        'fin-de-declarador',
+      );
+    } else if (puestos !== '') {
+      this.decir(
+        `, y ese \`${puestos.trim()}\` no hace nada, porque \`${nombre}\` es una referencia`,
+        nodo,
+        'fin-de-declarador',
+      );
+    }
+  }
+
+  private base(lectura: Lectura, { tras, plural }: Hueco, desde: number): void {
+    const { base, nodo } = lectura;
     const paso = 'fin-de-declarador';
     if (base.tipo?.clase === 'marcador') {
       this.decir(`algo de tipo deducido (\`${base.escrito}\`)`, nodo, paso);
@@ -286,13 +342,15 @@ class Redactor {
     }
     const articulo = tras === 'verbo' && !plural ? 'un ' : '';
     this.decir(`${articulo}\`${base.escrito}\``, nodo, paso);
+    this.sobreReferencia(lectura, desde);
   }
 }
 
 /** Cuántos elementos tiene. `contado` dice si el tamaño ha salido de su valor inicial ([dcl.array] ¶7). */
 function cuantos({ limite }: CapaArray, contado: boolean): string {
   if (limite === null) return `(${contado ? 'tan largo como su valor inicial' : 'sin decir de cuántos'}) de `;
-  if (limite === '*') return 'de tamaño variable (`[*]`) de ';
+  if (seDecideAlEjecutar(limite))
+    return `de tamaño variable (\`${limite.variable === '*' ? '[*]' : limite.variable}\`) de `;
   return typeof limite === 'number' ? `de ${limite} ` : `de \`${limite}\` `;
 }
 
@@ -325,7 +383,7 @@ const empezar = (redactor: Redactor, nombre: string, nodo: IdNodo, que: ClaseDeD
 
 /** La frase de un nombre declarado, en trozos. */
 export function fraseDe(
-  { nombre, que, lectura, sueltas }: Declarado,
+  { nombre, que, lectura, sueltas, bits, nodo: propio }: Declarado,
   analisis: Analisis,
 ): readonly Fragmento[] {
   const redactor = new Redactor(analisis);
@@ -339,6 +397,18 @@ export function fraseDe(
   const nodo = nodoDelNombre?.id ?? lectura.nodo;
   empezar(redactor, nombre, nodo, que);
   redactor.resto(lectura, 0, que === 'alias' ? TRAS_NADA : TRAS_VERBO, que);
+  if (bits !== null) {
+    const cuantos = typeof bits === 'number' ? String(bits) : `\`${bits}\``;
+    redactor.decir(` que ocupa ${cuantos} ${bits === 1 ? 'bit' : 'bits'}`, propio, 'bits');
+  }
+  const noBasta = lectura.capas.map((capa) => (capa.clase === 'array' ? capa.noBasta : null)).find(Boolean);
+  if (noBasta !== undefined && noBasta !== null) {
+    redactor.decir(
+      `. \`${noBasta}\` es \`const\`, y para C eso no basta: el tamaño solo sería fijo con \`constexpr\``,
+      lectura.nodo,
+      'fin-de-declarador',
+    );
+  }
   // El `const` que pone `constexpr` no está escrito en ninguna capa.
   if (sueltas.includes('constexpr') && ['variable', 'miembro'].includes(que) && !esConstante(lectura)) {
     redactor.decir(`, y \`${nombre}\` es constante por ser \`constexpr\``, lectura.nodo, 'fin-de-declarador');

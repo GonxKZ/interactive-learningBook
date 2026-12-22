@@ -1,0 +1,29 @@
+{
+  "id": "procesos/huerfano",
+  "huella": "57e5c330de8f382b0559bb7b74cf756edf9ca3f21be3887173aaf27767dffaa7",
+  "huellas": {
+    "manifiesto": "837d794efda63843b9cb96b49df9af98e617f558f2cf6a026c18485b7085fbe8",
+    "archivos": [
+      {
+        "nombre": "huerfano.c",
+        "huella": "575ab606120c65511c9a689bc85811de60728e88915c3531fab327022330b5b8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:51:30.601Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra huerfano.c -o huerfano && { ./huerfano | cat; }",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mi padre era el 9 y ahora es el 1\n",
+      "errores": ""
+    }
+  ]
+}

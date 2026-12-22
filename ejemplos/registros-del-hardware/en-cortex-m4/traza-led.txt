@@ -1,0 +1,15 @@
+== led.elf: cada instrucción de main, y lo que sale por el bus
+08000008  movw   r0, #0x1018
+0800000c  movt   r0, #0x4002
+08000010  ldr    r1, [r0]              lee 0x40021018 y da 0x00000000
+08000012  mov.w  r2, #0x100
+08000016  orr    r1, r1, #0x10
+0800001a  str    r1, [r0]              escribe 0x00000010 en 0x40021018
+0800001c  movw   r1, #0x1004
+08000020  movw   r0, #0x4411
+08000024  movt   r1, #0x4001
+08000028  movt   r0, #0x4444
+0800002c  str    r0, [r1]              escribe 0x44444411 en 0x40011004
+0800002e  movs   r0, #0
+08000030  str    r2, [r1, #0xc]        escribe 0x00000100 en 0x40011010
+08000032  bx     lr

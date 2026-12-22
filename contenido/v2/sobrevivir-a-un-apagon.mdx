@@ -1,0 +1,508 @@
+Estás escribiendo, guardas y se va la luz. Cuando vuelve, abres el archivo con algo de miedo. Puede estar como lo acababas de dejar, puede estar como estaba ayer y puede tener dentro una cosa que tú no has escrito.
+
+Para saber de qué depende habría que cortar la corriente muchas veces, cada una en un momento distinto, y mirar qué queda. Con tu ordenador no conviene. Con un disco de mentira sale gratis. Un disco cabe en un archivo, y un corte de luz deja un disco al que solo le ha llegado una parte de lo que se iba a escribir. Así que hacemos dos copias del mismo disco, una de antes y otra de después de guardar, y fabricamos el corte pasando de la segunda a la primera los bloques que nos dé la gana.
+
+En el disco de antes hay una nota de un bloque, con 512 líneas que dicen `antiguo`. En el de después le hemos añadido otro bloque, con 512 líneas que dicen `moderno`. `cmp -l` escribe una línea por cada byte que cambia de un archivo a otro, y contándolas por bloques sale esto:
+
+<Salida ejemplo="sobrevivir-a-un-apagon/tres-escrituras" paso="que-cambia" />
+
+La primera columna es cuántos bytes han cambiado y la segunda, en qué bloque. En el 12 está el texto nuevo. En el 4 está el inodo de la nota, con tres bytes distintos: uno del tamaño, uno del número del bloque nuevo y uno de la cuenta de lo que ocupa. En el 2, el mapa de bloques libres ha perdido un hueco. El 0 y el 1 llevan apuntado cuántos quedan libres, y como eso se puede volver a contar, aquí irán siempre con el mapa. Quedan tres cosas que escribir, el mapa, el inodo y los datos.
+
+Hemos puesto además una trampa. Antes de todo esto, alguien guardó en ese disco una carta con una clave y la borró. Estaba en el bloque 12.
+
+<Predice
+  id="mapa-e-inodo"
+  pregunta="La luz se va cuando ya han llegado el mapa y el inodo, y los datos todavía no. `e2fsck` es el programa que revisa el disco al encender. ¿Qué dice y qué hay en la nota?"
+  ejemplo="sobrevivir-a-un-apagon/tres-escrituras"
+  paso="cortes"
+>
+  <Opcion salida="mapa+inodo           con errores antiguo">
+    Que hay un error. La nota sigue como estaba
+  </Opcion>
+  <Opcion salida="mapa+inodo           limpio      antiguo,clave Ana: 4821">
+    Que todo está bien. En la nota sale la carta de otra persona
+  </Opcion>
+  <Opcion salida="mapa+inodo           limpio      antiguo,ceros">
+    Que todo está bien. La nota tiene un bloque de ceros al final
+  </Opcion>
+  <Respuesta>
+
+Estas son las ocho combinaciones. La última columna es lo que se lee en la nota, con las líneas repetidas juntas:
+
+<Salida ejemplo="sobrevivir-a-un-apagon/tres-escrituras" paso="cortes" />
+
+`e2fsck` da por limpios cuatro discos. En tres de ellos la nota está como antes o como tiene que quedar. En el otro, el penúltimo, lleva dentro la clave de Ana, y el programa que revisa discos no encuentra nada que objetar.
+
+  </Respuesta>
+</Predice>
+
+## Tres escrituras y ocho maneras de quedarse a medias
+
+<Desarrolla tema="el-apagon" />
+
+El disco tiene una memoria propia donde va dejando lo que le mandan, y lo pasa al plato o a la flash en el orden que más le conviene. Un SSD escribe además varias cosas a la vez, así que ni siquiera hay un orden. Cuando se va la luz, lo que estaba en esa memoria desaparece. Con tres escrituras pendientes puede haber llegado cualquier subconjunto, y son ocho.
+
+Los datos solos no molestan a nadie. Están escritos en un bloque que el mapa da por libre y que ningún inodo menciona, así que para el sistema no ha pasado nada.
+
+Si llega solo el mapa, el bloque 12 figura como ocupado y no es de ningún archivo. Es un **bloque perdido**. No se puede leer ni volver a usar, y con los años se nota en el espacio libre.
+
+Si llega solo el inodo, dos partes del disco se llevan la contraria. El inodo dice que el bloque 12 es de la nota y el mapa dice que está libre. Es la peor de las contradicciones, porque el sistema se fía del mapa para repartir. Cuando otro archivo necesite un bloque le puede tocar el 12, y habrá dos archivos escribiendo en el mismo sitio. En una máquina con varios usuarios es además un agujero de seguridad, porque uno podrá leer y cambiar lo que escriba el otro <F id="03-libro-2025-xv6-riscv-rev5" en="§10.4, p. 92" />.
+
+Con el mapa y el inodo y sin los datos no hay contradicción ninguna, y acabas de ver lo que pasa. Lo que hay dentro de un bloque no lo apunta nadie más, así que nadie se da cuenta.
+
+Prueba tú. Deja que lleguen las escrituras que quieras, corta y enciende:
+
+<Instrumento id="ins-corte-de-luz-en-el-diario" escena="sin-diario" />
+
+A los datos sobre los datos, como el mapa, los inodos y los directorios, se les llama **metadatos**. Un disco en el que los metadatos no se contradicen es **coherente**.
+
+Lo que querríamos es pasar de un estado coherente al siguiente de golpe, sin nada en medio. Eso se llama hacerlo de forma **atómica**, y el disco solo lo promete para un sector, que son 512 bytes: o se escribe entero o no se escribe <F id="03-libro-2023-ostep-42-file-journaling" en="§42.3, pp. 10-11" />. Aquí hacen falta tres bloques en tres sitios. El resto del capítulo va de fabricar un cambio grande que no se pueda partir con piezas que solo son de 512 bytes.
+
+## `fsck` lee todos los inodos para encontrar un bit
+
+<Desarrolla tema="fsck" />
+
+La primera respuesta fue dejar que pasara y arreglarlo después. Si el disco no se había apagado bien, antes de usarlo se ejecutaba `fsck`, que lee todos los metadatos, vuelve a calcular lo que se puede calcular y lo compara con lo que hay escrito. El de ext2 y sus descendientes se llama `e2fsck`. Con `-n` solo mira, y con `-f` revisa aunque el disco diga que está bien. Esto es lo que contesta con el disco al que solo le ha llegado el inodo:
+
+<Salida ejemplo="sobrevivir-a-un-apagon/tres-escrituras" paso="quejas-del-inodo" />
+
+Cada *Pass* es una vuelta. En la primera lee todos los inodos y va anotando qué bloques dice cada uno que son suyos. En la segunda y la tercera recorre los directorios y comprueba que se llega a todos desde la raíz. En la cuarta cuenta cuántos nombres tiene cada archivo. Con lo que ha reunido construye su propio mapa de bloques, y en la quinta lo compara con el del disco. `+12` quiere decir que en el del disco falta el 12.
+
+El mapa y el inodo dicen cosas distintas y hay que elegir. `fsck` se fía del inodo, porque de él se puede deducir el mapa y al revés no <F id="03-libro-2023-ostep-42-file-journaling" en="§42.2, pp. 5-6" />. Con `-y` contesta que sí a cada arreglo:
+
+<Salida ejemplo="sobrevivir-a-un-apagon/tres-escrituras" paso="reparar" />
+
+El disco ha quedado coherente y la clave de Ana sigue en la nota. Reparar, para `fsck`, es quitar las contradicciones. No puede devolverte lo que no llegó, ni sabe que esa carta no es tuya.
+
+Tiene otro problema, y es lo que tarda. Vamos a estropear un solo bit del mapa en discos de tamaños distintos, y a sumar lo que lee `e2fsck` hasta encontrarlo. `ffb` busca un bloque libre y `setb` lo marca como ocupado. `strace` escribe cada llamada al sistema que hace un programa, y con `-e trace=pread64` nos quedamos con las lecturas:
+
+<Codigo ejemplo="sobrevivir-a-un-apagon/revisar-entero" archivo="medir.sh" />
+
+<Predice
+  id="leer-para-un-bit"
+  pregunta="En el disco de 32 MiB lee unos 2 MiB. ¿Cuánto leerá en el de 256 MiB, también con un bit estropeado?"
+  ejemplo="sobrevivir-a-un-apagon/revisar-entero"
+  paso="ejecutar"
+>
+  <Opcion salida="ext2 de 256 MiB con 65536 inodos: 1 error, 2094 KiB leídos">Lo mismo, porque el error también es un solo bit</Opcion>
+  <Opcion salida="ext2 de 256 MiB con 65536 inodos: 1 error, 4150 KiB leídos">El doble</Opcion>
+  <Opcion salida="ext2 de 256 MiB con 65536 inodos: 1 error, 16482 KiB leídos">Unas ocho veces más</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="sobrevivir-a-un-apagon/revisar-entero" paso="ejecutar" />
+
+Cada vez que se dobla el disco se dobla lo que hay que leer, aunque los cuatro están vacíos. Ese bit solo se puede juzgar sabiendo qué bloques son de alguien, y eso está repartido entre todos los inodos.
+
+  </Respuesta>
+</Predice>
+
+Lo que cuenta es cuántos inodos hay. Las tablas de inodos se reservan al dar formato y ocupan lo mismo llenas que vacías. Si al mismo disco de 256 MiB le ponemos los inodos del de 32, la revisión cuesta casi lo mismo que en el de 32:
+
+<Salida ejemplo="sobrevivir-a-un-apagon/revisar-entero" paso="inodos" />
+
+La segunda línea es la de un ext4, que es lo que tendrás en casa si usas Linux. Con los mismos inodos que el ext2 de antes, lee 48 veces menos. <Epi c="implementacion">ext4 apunta hasta dónde se ha usado cada trozo de la tabla</Epi> y `e2fsck` se salta el resto. En un disco vacío es casi todo, y en uno lleno no hay nada que saltarse.
+
+En los discos grandes de verdad la revisión puede durar muchos minutos o varias horas <F id="03-libro-2023-ostep-42-file-journaling" en="§42.2, p. 6" />, y todo por tres bloques que se estaban escribiendo cuando se fue la luz. Los autores de OSTEP lo comparan con perder las llaves en el dormitorio y registrar la casa entera empezando por el sótano. Lo que hace falta es que el disco recuerde qué se estaba haciendo.
+
+## Guardar encima pasa por un archivo vacío
+
+<Desarrolla tema="guardar-renombrando" />
+
+Antes de volver al disco, sube un piso. Un programa que guarda un archivo tiene el mismo problema, y para verlo no hace falta ni un apagón. Basta con que el proceso muera a mitad de camino.
+
+Este programa guarda `diario.txt` de dos maneras. La primera abre el archivo y escribe encima, que es lo que uno haría sin pensarlo. La segunda escribe en otro, `diario.tmp`, y al acabar le cambia el nombre con `rename`. Entre llamada y llamada, `hecho` descuenta uno y, si toca, acaba el proceso ahí mismo:
+
+<Codigo ejemplo="sobrevivir-a-un-apagon/morir-al-guardar" archivo="guardar.c" />
+
+<Predice
+  id="morir-tras-abrir"
+  pregunta="En `diario.txt` pone `el de antes`. El programa lo abre para escribir encima y muere justo después de `open`, sin haber escrito nada. ¿Qué hay en el archivo?"
+  ejemplo="sobrevivir-a-un-apagon/morir-al-guardar"
+  paso="ejecutar"
+>
+  <Opcion salida="encima, muere tras 1: [el de antes]">`el de antes`, porque no ha escrito nada</Opcion>
+  <Opcion salida="encima, muere tras 1: []">Nada. Está vacío</Opcion>
+  <Opcion salida="encima, muere tras 1: [texto nuevo]">`texto nuevo`</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="sobrevivir-a-un-apagon/morir-al-guardar" paso="ejecutar" />
+
+`O_TRUNC` vacía el archivo al abrirlo. Desde ese momento, y hasta el último `write`, la versión antigua ya no está y la nueva todavía no.
+
+  </Respuesta>
+</Predice>
+
+Con la segunda manera, el archivo es el de antes en los cuatro primeros cortes y el nuevo en el quinto. `rename` cambia una entrada de directorio, la que decía `diario.txt`, para que lleve al inodo recién escrito. Quien mire verá el antiguo o el nuevo. El trabajo largo se hace en un archivo que no mira nadie, y el cambio que ven los demás programas es uno solo.
+
+También sirve a quien esté leyendo. En este programa un proceso guarda 50 000 veces un documento de 4096 bytes y otro lo lee sin parar, primero guardando encima y luego renombrando:
+
+<Salida ejemplo="sobrevivir-a-un-apagon/leer-mientras-se-guarda" paso="encima" />
+
+<Salida ejemplo="sobrevivir-a-un-apagon/leer-mientras-se-guarda" paso="renombrando" />
+
+Las cifras cambian cada vez que se ejecuta. Los dos ceros de la segunda, no. Un lector que ha abierto el documento antiguo lo termina de leer entero aunque se lo cambien a mitad, porque lo que tiene abierto es el inodo, y ese sigue ahí hasta que él lo suelte.
+
+Eso vale mientras el sistema está en marcha. Con un corte de luz, `rename` vuelve a ser varias escrituras. Hay que cambiar el directorio, borrar el inodo antiguo y dejar libres sus bloques. Hemos hecho con él lo mismo que con la nota del principio, en un ext2 donde los dos archivos ya estaban enteros en el disco. El de después lo hemos fabricado con `debugfs`, cambiando lo mismo que cambia `rename`. Después de cada corte, `e2fsck` repara lo que encuentra:
+
+<Salida ejemplo="sobrevivir-a-un-apagon/renombrar-a-medias" paso="cortes" />
+
+En dos de los ocho casos no queda ningún `diario.txt`. Llegó el inodo borrado y el directorio seguía llevando a él, así que `e2fsck` quitó un nombre que no servía. El texto nuevo está entero, con el nombre de paso, y ningún programa va a buscarlo ahí. En casi todos los sistemas de hoy esto no ocurre, y un corte deja uno de los dos nombres <F id="03-libro-2023-ostep-39-file-intro" en="§39.8, p. 13" />. El mérito es de otra pieza que junta esas escrituras, y llegaremos a ella dentro de dos apartados.
+
+Muchos programas guardan así. `sed -i` cambia un texto dentro de un archivo, y con `strace` se ve cómo lo deja guardado:
+
+<Salida ejemplo="sobrevivir-a-un-apagon/lo-que-hace-sed" paso="ejecutar" />
+
+Tiene un precio que quizá hayas pagado alguna vez. El archivo que queda es otro inodo, así que si el antiguo tenía un segundo nombre con `ln`, ese nombre se queda con el contenido viejo. Si el nombre era un enlace simbólico, se sustituye el enlace, y el archivo al que llevaba se queda como estaba. Y los permisos y el dueño hay que copiarlos a mano.
+
+Mira ahora la última línea de la salida. Es el resultado de contar cuántas veces ha llamado `sed` a `fsync`.
+
+## `write` vuelve antes de que el disco se entere
+
+<Desarrolla tema="fsync" />
+
+Cuando `write` te devuelve que ha escrito, lo que ha hecho es copiar tus bytes a la <T id="cache-de-paginas">caché de páginas</T>. El núcleo los llevará al disco cuando le venga bien, dentro de 5 o de 30 segundos <F id="03-libro-2023-ostep-39-file-intro" en="§39.7, p. 12" />. Entre tanto, si el que muere es tu proceso no se pierde nada, porque la caché es del núcleo. Por eso el experimento anterior salía tan limpio. Si se va la luz, se pierde la caché entera.
+
+Cerrar el archivo no cambia nada de esto. `close` suelta el descriptor y vuelve, con los bytes todavía en la memoria. Con `fprintf` hay una parada más, el búfer de la biblioteca, que está en la memoria de tu proceso y muere con él. `fflush` lo pasa al núcleo, `fclose` hace lo mismo y cierra, y ninguno de los dos toca el disco.
+
+La llamada para no quedarse con la duda es `fsync`. Recibe un descriptor y no vuelve hasta que todo lo pendiente de ese archivo está en el disco. También está `fdatasync`, que hace lo mismo sin esperar a lo que no hace falta para volver a leer los datos, como la fecha. `fsync` cuesta lo suyo, y este programa lo mide. Escribe 200 líneas de cien bytes en un archivo del SSD de un portátil, llamando a `fsync` nunca, después de cada línea, cada diez o cada cien:
+
+<Codigo ejemplo="sobrevivir-a-un-apagon/lo-que-cuesta-fsync" archivo="guardar.c" />
+
+<Predice id="precio-de-fsync" pregunta="Sin `fsync`, cada línea cuesta unos 3,5 microsegundos. ¿Cuánto cuesta si se llama después de cada una?">
+  <Opcion>Alrededor del doble</Opcion>
+  <Opcion>Unas diez veces más</Opcion>
+  <Opcion correcta>Cerca de ochocientas veces más</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="sobrevivir-a-un-apagon/lo-que-cuesta-fsync" paso="ejecutar" />
+
+<Epi c="observacion">Cada `fsync` ha costado casi tres milésimas de segundo</Epi>, da igual que haya una línea pendiente o cien. Por eso repartirlo entre cien líneas lo deja en unos 35 microsegundos por línea.
+
+  </Respuesta>
+</Predice>
+
+Lo que `fsync` promete es menos de lo que parece. Promete lo que hay dentro del archivo, y el nombre no está dentro del archivo. Está en el directorio. Si acabas de crear `diario.txt`, lo has escrito y has llamado a `fsync`, sus bytes están a salvo y puede que ningún nombre lleve hasta ellos. Hay que llamar a `fsync` también con el directorio, que para eso se puede abrir como un archivo más <F id="03-libro-2023-ostep-39-file-intro" en="§39.7, p. 12" />.
+
+Con todo junto, guardar en Linux queda así. `openat` y `renameat` son `open` y `rename` a partir de una carpeta ya abierta, de modo que el archivo de paso, el definitivo y el último `fsync` van a la misma:
+
+<Codigo ejemplo="sobrevivir-a-un-apagon/guardar-bien" archivo="guardar.c" region="guardar" />
+
+<Salida ejemplo="sobrevivir-a-un-apagon/guardar-bien" paso="ejecutar" />
+
+Cada `fsync` está por un motivo distinto, y se ve quitándolos.
+
+Sin el primero, `rename` puede adelantar a los datos. El núcleo no ha prometido escribir las cosas en el orden en que tú las hiciste. Si el directorio llega al disco y el contenido no, al encender hay un `diario.txt` con el nombre bueno y nada dentro, y el antiguo ya no tiene nombre. Es lo que se arriesga `sed -i`. Hay sistemas que se han cansado de ver esto. <Epi c="implementacion">Si ya había un archivo con ese nombre, ext4 manda los datos nuevos al disco antes de confirmar el cambio, y hace lo mismo al cerrar un archivo que se vació con `O_TRUNC`</Epi>. Es un favor de ese sistema, que se puede desactivar, y con un nombre que no existía no lo hace.
+
+Sin el segundo, el peligro es otro. El archivo estará entero, pero quizá sea el antiguo, aunque tu programa ya haya dicho «guardado». Para un editor de texto puede valer. Para un banco que acaba de aceptar un pago, no.
+
+`write` puede escribir menos de lo que le has pedido, y `fsync` y `close` pueden fallar. Por eso la función mira lo que devuelve cada una antes de cambiar el nombre. Un `fsync` que falla quiere decir que no sabes qué hay en el disco, y entonces no hay que renombrar. Tampoco sirve llamarlo otra vez. Linux avisa del error una sola vez a cada descriptor, y la siguiente llamada devuelve cero, como si todo hubiera ido bien <F id="03-especificacion-2025-kdoc-vfs" en="«Handling errors during writeback»" />. Hay que escribir los datos de nuevo, desde el principio.
+
+Antes de llevarte la función a un programa tuyo, mira tres cosas:
+
+- El archivo de paso tiene que estar en el mismo sistema de archivos que el definitivo. Si lo pones en `/tmp`, que suele ser otro, `rename` falla con el error `EXDEV`.
+- `guardando.tmp` es un nombre fijo. Si dos procesos guardan a la vez, uno vacía lo que está escribiendo el otro. `mkstemp` crea un archivo con un nombre que no usa nadie, y es lo que ha hecho `sed` con `./sedkpUpRo`.
+- Si lo que falla es el último `fsync`, el nombre ya ha cambiado. La función devuelve `false` y quiere decir que puede que esté guardado y puede que no.
+
+## Apuntar lo que se va a hacer antes de hacerlo
+
+<Desarrolla tema="registro-por-diario" />
+
+Vuelve al disco. El programa se libra del problema escribiendo en otro sitio y haciendo un cambio final que no se puede partir. El sistema de archivos puede hacer algo parecido. Reserva una zona del disco y, antes de tocar el mapa, el inodo o lo que sea, escribe en ella cómo van a quedar. Cuando está todo, añade un bloque que lo confirma. Solo entonces escribe cada cosa en su sitio. Esto se llama <Define id="registro-por-diario">registro por diario</Define>, y la zona, el **diario**. La idea viene de las bases de datos, y el primer sistema de archivos que la usó fue Cedar, en 1987 <F id="03-libro-2023-ostep-42-file-journaling" en="§42.3, p. 7" />.
+
+ext3 es un ext2 con diario, así que podemos fabricar uno y mirarlo. Tiene la misma nota y hay que añadirle el mismo bloque, que en este disco es el 1037. Hemos escrito el cambio en el diario con `debugfs`, sin tocar nada más. Su orden `logdump` lo enseña:
+
+<Salida ejemplo="sobrevivir-a-un-apagon/un-diario-de-verdad" paso="diario" />
+
+El bloque 1 del diario es la lista de lo que viene (*descriptor block*). Dice que en el 2 hay una copia de cómo tiene que quedar el bloque 0 del disco, en el 3 una del bloque 1, y así hasta la del 1037. El bloque 7 es la confirmación (*commit block*). Estos son los doce primeros bytes de la lista y los de la confirmación. Tócalos:
+
+<Diseccion id="dis-dos-bloques-del-diario" />
+
+Vamos a cortar la luz en cada punto. En el disco de mentira el diario empieza en el bloque 10, así que la lista cae en el 11 y la confirmación en el 17. Después de cada corte se enciende, que aquí es ejecutar `e2fsck` y dejar que repase el diario, y se mira la nota:
+
+<Predice
+  id="cortes-en-el-diario"
+  pregunta="Hay doce sitios donde cortar. ¿En cuántos queda la nota mezclada, a medias o con algo que no es suyo?"
+  ejemplo="sobrevivir-a-un-apagon/un-diario-de-verdad"
+  paso="cortes"
+>
+  <Opcion salida="antiguo,moderno  corte tras el bloque 17, confirmación">En ninguno</Opcion>
+  <Opcion>En los cinco en que las copias están a medias</Opcion>
+  <Opcion>En los que caen mientras se escribe en su sitio</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="sobrevivir-a-un-apagon/un-diario-de-verdad" paso="cortes" />
+
+Hasta el bloque 16 hay cosas en el diario y ninguna confirmación. Se descartan, y los bloques de siempre están intactos porque nadie los había tocado. Con el 17 el cambio vale, y a partir de ahí da igual dónde se corte.
+
+  </Respuesta>
+</Predice>
+
+Un solo bloque separa «no ha ocurrido» de «ha ocurrido», y ese sí se puede escribir de forma atómica, porque lo que importa de él cabe en un sector. Aquí está también lo que faltaba para que `rename` no se quedara a medias. En un disco con diario, el directorio, el inodo antiguo y el mapa van en el mismo cambio, y se confirman juntos o no se confirma ninguno.
+
+Durante la segunda mitad el disco sí se queda a medias, con unos bloques cambiados y otros no. No importa, porque en el diario está todo lo necesario para acabar. Al encender se copia cada bloque a su sitio otra vez, haya llegado antes o no, y si se vuelve a ir la luz durante el repaso se empieza de nuevo. Escribir dos veces lo mismo en el mismo sitio deja lo mismo. Y ya no hay que revisar el disco entero, porque basta con leer el diario.
+
+<Instrumento id="ins-corte-de-luz-en-el-diario" escena="con-diario" />
+
+### El disco no sabe que hay un orden
+
+Todo esto se apoya en que la confirmación llegue después que las copias, y ya hemos dicho que el disco cambia el orden a su gusto. Peor aún, contesta «escrito» en cuanto tiene las cosas en su memoria. El sistema tiene que pedirle expresamente que vacíe esa memoria y esperar a que lo haga. Esa petición es una **barrera**, y hacen falta dos, una antes de la confirmación y otra después. Sin ellas pasa esto:
+
+<Instrumento id="ins-corte-de-luz-en-el-diario" escena="sin-esperas" />
+
+En nuestro disco de mentira hemos dejado que llegue la confirmación y se pierda la copia de los datos. El sistema ve una lista y una confirmación con el mismo número y se las cree:
+
+<Salida ejemplo="sobrevivir-a-un-apagon/un-diario-de-verdad" paso="desorden" />
+
+En el primero ha copiado un bloque de ceros a la nota. En el segundo, el diario lleva una **suma de comprobación**, un número que se calcula con todos los bytes de las copias y que sale distinto si cambia alguno. Al repasar se vuelve a calcular, no coincide y el cambio se descarta. Con la suma se puede quitar la primera barrera <F id="03-libro-2023-ostep-42-file-journaling" en="§42.3, p. 10" />. <Epi c="implementacion">ext4 lleva la suma y aun así espera, salvo que se le pida lo contrario al montarlo con `journal_async_commit`</Epi>, y uno de los ejercicios enseña por qué:
+
+<Instrumento id="ins-corte-de-luz-en-el-diario" escena="con-suma" />
+
+Las barreras dependen de que el aparato sea sincero. Se han encontrado discos que contestan que han vaciado la memoria sin haberlo hecho, porque así salen más rápidos en las comparativas <F id="03-libro-2023-ostep-42-file-journaling" en="§42.3, p. 9" />. Contra eso el sistema de archivos no puede hacer nada, y `fsync` tampoco.
+
+### Un diario que da vueltas
+
+Si cada archivo que se crea pagara dos barreras, guardar mil archivos sería eterno. Lo que se hace es juntar en un solo cambio todo lo que ocurre durante unos segundos, cinco en ext3, y confirmarlo de una vez. Un bloque del mapa que ha cambiado cien veces se apunta una <F id="03-libro-2023-ostep-42-file-journaling" en="§42.3, pp. 11-12" />. Es lo mismo que has medido con `fsync` cada cien líneas.
+
+El diario tiene un tamaño fijo, y cuando se llega al final se vuelve al principio. Un cambio se puede borrar de él cuando todo lo que decía ya está en su sitio de verdad, y no en la memoria del disco. Eso pide otra barrera más, antes de reaprovechar el hueco.
+
+De aquí sale un malentendido corriente. El diario no evita que pierdas lo último que has escrito. Si la luz se va a los tres segundos de guardar, ese cambio estaba en la memoria esperando compañía, y el disco volverá como estaba antes, perfectamente coherente y sin tu texto. Para no perderlo está `fsync`, que obliga a confirmar en ese momento.
+
+## El diario de casi todos los discos no guarda lo que escribes
+
+<Desarrolla tema="diario-de-metadatos" />
+
+Con lo que hemos visto, todo se escribe dos veces. Copiar una película de 4 GB escribiría 8, a la mitad de la velocidad que da el disco. Los metadatos son poca cosa y los datos son casi todo, de modo que la salida es apuntar solo los metadatos y escribir los datos una vez, directamente en su sitio.
+
+Falta decidir cuándo. Este es el mismo ext3 con un diario en el que no están los datos. En el bloque 1037, que es el que va a estrenar la nota, hemos dejado la carta de Ana:
+
+<Predice
+  id="datos-despues"
+  pregunta="El mapa y el inodo están en el diario, confirmados. Los datos no se habían escrito todavía cuando se va la luz. ¿Qué hay en la nota al encender?"
+  ejemplo="sobrevivir-a-un-apagon/un-diario-de-verdad"
+  paso="metadatos"
+>
+  <Opcion salida="confirmado sin haber escrito los datos: antiguo">La nota de antes, porque el diario lo arregla</Opcion>
+  <Opcion salida="confirmado sin haber escrito los datos: antiguo,clave Ana: 4821">
+    La nota de antes y la carta de Ana
+  </Opcion>
+  <Opcion salida="confirmado sin haber escrito los datos: antiguo,ceros">La nota de antes y un bloque de ceros</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="sobrevivir-a-un-apagon/un-diario-de-verdad" paso="metadatos" />
+
+El diario ha funcionado. Ha repetido lo que tenía confirmado y el disco es coherente. Es el mismo final que sin diario, porque de los datos no sabía nada.
+
+  </Respuesta>
+</Predice>
+
+Las otras dos líneas dan la solución. Si los datos se escriben en su sitio antes de confirmar, no hay ningún corte malo. Mientras no llega la confirmación, el inodo antiguo no menciona ese bloque y da igual lo que contenga. Cuando llega, los datos ya están. La regla vale para casi cualquier estructura que tenga que sobrevivir a un corte: primero lo señalado y después lo que señala <F id="03-libro-2023-ostep-42-file-journaling" en="§42.3, p. 14" />.
+
+<Instrumento id="ins-corte-de-luz-en-el-diario" escena="solo-metadatos" />
+
+Es lo que hace ext4 si no le dices otra cosa, y se llama **modo ordenado**. Tiene otros dos. En uno los datos también van al diario. En el otro, los datos llegan cuando llegan:
+
+<Instrumento id="ins-corte-de-luz-en-el-diario" escena="sin-orden" />
+
+Los tres dejan los metadatos coherentes, y solo se distinguen en lo que puede aparecer dentro de tus archivos <F id="03-libro-2023-ostep-42-file-journaling" en="§42.3, p. 15" />. El modo ordenado tampoco cubre un caso que quizá ya se te haya ocurrido. Si en vez de alargar la nota cambias un bloque que ya era suyo, no hay metadatos que confirmar. Los datos nuevos van encima de los viejos, y un corte puede dejar unos bloques cambiados y otros no. Quien quiera que varios bloques de un archivo cambien a la vez tiene que montar su propio diario, y es lo que hacen las bases de datos, como verás en <C id="motor-de-almacenamiento">Páginas, buffer pool y B+-Tree en disco</C>.
+
+### Repetir lo que ya no vale
+
+Repetir un cambio que ya estaba hecho no estropea nada, porque la copia y lo que hay en el sitio son iguales. Eso se cumple mientras el bloque siga siendo de quien era. El diario de los metadatos deja un hueco por el que no se cumple. Guarda copias de los directorios, y de lo que hay dentro de los archivos no guarda nada. Un bloque que fue de un directorio y ahora es de un archivo tiene en el diario una copia antigua, y nada detrás que la corrija.
+
+Imagina que le pasa al bloque de la carpeta `notas`. La borras, el bloque se lo queda una foto, y el cambio en el que se creó la nota sigue en el diario, confirmado. Se va la luz. Al encender, el sistema copia la lista de nombres de `notas` en mitad de la foto. ext3 lo evita con un apunte más, que dice qué bloques del diario ya no hay que copiar <F id="03-libro-2023-ostep-42-file-journaling" en="§42.3, pp. 15-16" />.
+
+## Escribir siempre en un sitio nuevo
+
+<Desarrolla tema="no-sobrescribir" />
+
+El diario existe porque se escribe encima. A principios de los noventa, Mendel Rosenblum y John Ousterhout, en Berkeley, propusieron dejar de hacerlo <F id="03-libro-2023-ostep-43-file-lfs" en="p. 1" />. Su sistema se llama LFS, de *log-structured file system*, y para él el disco entero es un diario. Todo lo que cambia, sean datos, inodos o directorios, se junta en la memoria y se escribe de una vez, en segmentos de unos megabytes, donde haya sitio libre <F id="03-libro-2023-ostep-43-file-lfs" en="§43.1-43.2, pp. 2-4" />. Las versiones antiguas se quedan donde estaban.
+
+Lo hicieron por velocidad. En un disco que gira, colocarse cuesta lo mismo para escribir un bloque que para escribir mil, y juntando bastante se aprovecha casi todo el tiempo. Cuánto es bastante sale de esta cuenta:
+
+<Ecuacion id="ec-cuanto-juntar-antes-de-escribir" />
+
+De propina, los cortes de luz se vuelven menos temibles, porque lo antiguo no se toca. Pero aparece una dificultad que FFS no tenía. Los inodos ya no están en una tabla fija, sino repartidos por todo el disco, y cambian de sitio cada vez que se escriben. La fórmula que llevaba del número 13 al sector 38 deja de servir. LFS pone en medio un **mapa de inodos**, que dice dónde está la última versión de cada uno, y lo va escribiendo también, por partes, junto a lo demás. Así, cuando un inodo se muda, el directorio no se entera, porque sigue diciendo «inodo 13» <F id="03-libro-2023-ostep-43-file-lfs" en="§43.5 y §43.8, pp. 5-8" />.
+
+Falta encontrar el mapa al encender, y para eso tiene que haber algo en un sitio que no cambie. Es lo que LFS quería evitar. Si en ese sitio se escribe encima y la luz se va a la mitad, se pierde lo de antes y lo de ahora. `guardar` tenía el mismo problema y lo resolvió con un segundo archivo. Aquí hay dos sitios fijos y se escribe una vez en cada uno, de manera que siempre queda otro sin tocar. Para saber si uno está entero basta con poner la misma marca al empezar y al acabar, que en LFS es la hora <F id="03-libro-2023-ostep-43-file-lfs" en="§43.12, p. 12" />. Si no coinciden, no vale. La segunda marca hace de confirmación, como el último bloque del diario.
+
+El precio se paga más tarde. Las versiones viejas ocupan sitio, y hay que ir recogiéndolas para tener dónde escribir. LFS lee unos cuantos segmentos, se queda con lo que sigue vivo, lo escribe junto en otro lado y libera los originales. Si esto te suena, es porque ya se lo has visto hacer a un SSD. La flash no se deja sobrescribir, y el controlador escribe siempre en la página siguiente, lleva un mapa y recoge lo viejo. Uno llegó por elección y el otro porque no le quedaba más remedio <F id="03-libro-2023-ostep-44-file-ssd" en="§44.7, p. 8" />.
+
+De ahí viene una familia de sistemas de archivos que hoy se usan mucho, como ZFS y btrfs. No escriben encima, y cuando está todo listo cambian un solo puntero, el de arriba del todo <F id="03-libro-2023-ostep-42-file-journaling" en="§42.4, p. 17" />. Como lo antiguo se queda, guardar una foto del disco entero en un momento dado sale casi gratis. Basta con no recogerlo.
+
+## Un disco coherente puede tener mal los datos
+
+<Desarrolla tema="de-extremo-a-extremo" />
+
+Supón que todo ha ido bien. El programa guarda con sus dos `fsync`, el sistema de archivos tiene diario y el disco no miente. Meses después, un bit del disco cambia solo. Aquí lo cambiamos nosotros, en un ext4 recién hecho. El guion busca dónde está el `1` de `1000 euros` y lo convierte en un `9`, que en ASCII se distingue en un solo bit. `sha256sum` calcula una huella de los bytes que recibe, y de ella enseñamos las primeras cifras:
+
+<Codigo ejemplo="sobrevivir-a-un-apagon/un-bit" archivo="estropear.sh" />
+
+<Predice
+  id="un-bit-de-nueve"
+  pregunta="`e2fsck` revisa el disco entero, con ese bit cambiado. ¿Qué dice?"
+  ejemplo="sobrevivir-a-un-apagon/un-bit"
+  paso="ejecutar"
+>
+  <Opcion salida="e2fsck termina con 0">Que está todo bien</Opcion>
+  <Opcion salida="e2fsck termina con 4">Que hay un error en `saldo.txt`</Opcion>
+  <Opcion salida="e2fsck termina con 1">Que había un error y lo ha corregido</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="sobrevivir-a-un-apagon/un-bit" paso="ejecutar" />
+
+ext4 no sabe qué debería poner en `saldo.txt`. Solo guarda sumas de sus metadatos. La huella sí ha cambiado, y se nota porque habíamos apuntado la de antes.
+
+  </Respuesta>
+</Predice>
+
+<Epi c="implementacion">ZFS y btrfs guardan una suma de cada bloque de datos y la comprueban al leerlo</Epi>, así que habrían dado un error con este bit. Es mucho, y sigue sin cubrirlo todo. La suma se calcula cuando los bytes llegan al sistema de archivos, y si ya venían mal, lo que queda guardado es una suma correcta de unos datos equivocados.
+
+Con `saldo.txt` se ve qué haría falta. Que eran 1000 euros solo lo sabía el programa que lo escribió. Si calcula la huella él, antes de guardar, y quien lo lee la vuelve a calcular, las dos saldrán distintas sin que importe dónde se estropeó. Pudo ser en la caché, en la memoria del disco, en la capa de traducción de un SSD o en una copia de seguridad de hace dos años. Una suma puesta a mitad de camino no puede prometer tanto, porque solo responde del tramo que cubre.
+
+A eso se le llama el argumento **de extremo a extremo**. Lo escribieron en 1984 Jerome Saltzer, David Reed y David Clark, que habían visto una máquina del MIT cambiar bytes de sitio en su propia memoria, justo entre dos cables que sí llevaban suma <F id="03-paper-1984-saltzer-end2end-1984" en="«A too-real example», pp. 3-4" />. Las comprobaciones de en medio encuentran el fallo antes y ahorran repetir el viaje entero. La de los extremos hace falta igual <F id="03-paper-1984-saltzer-end2end-1984" en="«End-to-end caretaking», pp. 2-3" />.
+
+Una copia de seguridad que nadie ha probado a restaurar es un caso corriente. Que terminara sin errores dice algo del programa que la hizo. Que los archivos se abren y sus huellas coinciden dice algo de tus archivos.
+
+Por la misma razón, un programa que guarda cosas importantes no se fía de que `write` haya vuelto. Guarda una suma junto a cada dato y la comprueba al leerlo. Lo vas a hacer tú en uno de los ejercicios.
+
+## Ejercicios
+
+<Ejercicio id="que-habia-llegado" titulo="¿Qué había llegado?" tipo="lapiz">
+
+Un sistema de archivos sin diario estaba **creando** un archivo vacío cuando se fue la luz. Crear un archivo vacío cambia tres cosas: el mapa de inodos, que marca uno como ocupado, el propio inodo, que se rellena, y el directorio, que gana una entrada.
+
+Al revisarlo, `fsck` encuentra un inodo relleno y marcado como ocupado, al que no lleva ningún nombre. ¿Cuáles de las tres escrituras llegaron? ¿Qué haría `fsck` con él? ¿Qué combinación es la peligrosa?
+
+<Pista>
+
+En la peligrosa, algo señala a una cosa que todavía no está. Repasa la regla de escribir primero lo señalado.
+
+</Pista>
+
+<Solucion>
+
+Llegaron el mapa y el inodo, y faltó el directorio. Es el equivalente del bloque perdido. Nadie puede llegar al archivo, y no hace daño a nada. Como está vacío, `fsck` lo borra, porque no hay nada que salvar. Si tuviera algo dentro lo pondría en `lost+found`, con su número por nombre, ya que no sabe cómo se llamaba:
+
+<Salida ejemplo="sobrevivir-a-un-apagon/inodo-sin-nombre" paso="ejecutar" />
+
+La peligrosa es que llegue el directorio sin el inodo. Habría un nombre que lleva a una ficha sin rellenar, con lo que hubiera dejado su dueño anterior. Podría ser la ficha de un archivo borrado, con sus permisos y sus bloques.
+
+Escribiendo por orden primero el inodo, después el mapa y al final el directorio, un corte en cualquier punto deja como mucho un inodo perdido.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-suma-no-basta" titulo="Una suma que no basta" tipo="instrumento">
+
+La suma permitía ahorrarse la primera barrera cuando los datos iban al diario. Esta escena hace lo mismo con el modo ordenado, en el que los datos van a su sitio y en el diario solo están el mapa y el inodo. Encuentra un corte que deje la carta de Ana dentro de la nota. Cuenta cuántas escrituras necesitas.
+
+<Instrumento id="ins-corte-de-luz-en-el-diario" escena="libre" />
+
+<Pista>
+
+La suma se calcula con las copias que hay en el diario. ¿Qué no está en el diario?
+
+</Pista>
+
+<Solucion>
+
+Hacen falta cuatro. Deja que lleguen la lista, la copia del mapa, la copia del inodo y la confirmación, y corta antes de que lleguen los datos.
+
+La suma cuadra, porque todo lo que cubre ha llegado. El sistema repite el cambio y el inodo pasa a señalar un bloque que no se había escrito. En el modo ordenado la primera barrera protege a los datos, y ninguna suma del diario puede hacerlo por ella.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tres-milisegundos" titulo="Pedidos por segundo" tipo="lapiz">
+
+Una tienda apunta cada pedido en un archivo y no contesta al cliente hasta que `fsync` vuelve. En ese disco, `fsync` tarda 3 ms haya lo que haya pendiente, y todo lo demás es despreciable.
+
+¿Cuántos pedidos por segundo puede aceptar de uno en uno? ¿Cuántos si mientras un `fsync` está en marcha va juntando los que llegan y los confirma todos con el siguiente? Supón que llegan 5000 por segundo. ¿Cuánto espera cada cliente en el peor caso?
+
+<Pista>
+
+En el segundo caso, cuenta cuántos pedidos llegan durante los 3 ms que dura un `fsync`.
+
+</Pista>
+
+<Solucion>
+
+De uno en uno, 1000 / 3 = 333 pedidos por segundo.
+
+Juntándolos, durante cada `fsync` llegan 5000 · 0,003 = 15 pedidos, y el siguiente los confirma a la vez. El número de `fsync` por segundo sigue siendo 333, y ahora caben los 5000. Si llegaran más, los grupos serían mayores.
+
+El que peor lo pasa es el que llega justo cuando acaba de empezar un `fsync`. Espera a que termine ese y a que se haga el suyo, unos 6 ms. Es el doble que antes para él, y a cambio la tienda atiende quince veces más. Las bases de datos lo llaman confirmar en grupo, y es la misma cuenta que hace el diario de ext3 cada cinco segundos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="registro-con-suma" titulo="Un registro que sabe hasta dónde llegó" tipo="codigo">
+
+Escribe un registro de apuntes que se pueda cortar en cualquier byte. Cada apunte se añade al final con esta forma: cuatro bytes con lo que mide el texto, cuatro con una suma del texto y el texto. Haz una función que lea el registro desde el principio y diga cuántos apuntes han llegado enteros y en qué byte acaba el último. Después comprueba que acierta cortándolo en cada uno de sus bytes. Cuando funcione, piensa dónde hay que poner el primer apunte que se añada después de un corte.
+
+Para la suma vale cualquiera en la que cada byte influya en el resultado. Esta se llama FNV-1a, y `^` cambia los bits de un número donde el otro tiene unos:
+
+<Codigo ejemplo="sobrevivir-a-un-apagon/registro-con-suma" archivo="registro.c" region="suma" />
+
+<Pista>
+
+Antes de fiarte de la longitud, comprueba que lo que dice cabe en lo que queda. Y piensa qué lee tu función si el final del archivo son ceros.
+
+</Pista>
+
+<Solucion>
+
+Añadir es escribir las tres cosas seguidas:
+
+<Codigo ejemplo="sobrevivir-a-un-apagon/registro-con-suma" archivo="registro.c" region="anotar" />
+
+Al recuperar se avanza de apunte en apunte y se para en el primero que no cuadre. Lo que venga detrás ya no se puede interpretar, porque no se sabe dónde empieza:
+
+<Codigo ejemplo="sobrevivir-a-un-apagon/registro-con-suma" archivo="registro.c" region="recuperar" />
+
+El programa entero corta en cada byte, prueba también a dejar ceros en lo que no llegó y cambia después cada bit del registro, uno cada vez. Al final corta el tercer apunte por la mitad y añade dos más, primero detrás de lo que quedó y luego en su sitio:
+
+<Salida ejemplo="sobrevivir-a-un-apagon/registro-con-suma" paso="ejecutar" />
+
+Los dos apuntes añadidos detrás del trozo roto están en el archivo, enteros, y no se vuelven a leer nunca. El programa habrá dicho que los ha guardado, con su `fsync` y todo. Por eso `recuperar` devuelve el byte donde acaba lo bueno. Al arrancar hay que cortar ahí el archivo con `ftruncate`, llamar a `fsync` y solo entonces añadir.
+
+Aquí la confirmación y los datos viajan juntos, y la suma hace de confirmación. Con esta suma sobraría rechazar la longitud cero, porque la de un texto vacío no da cero. Con otras sí da cero, y entonces ocho ceros seguidos parecerían un apunte vacío y correcto.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="app-de-notas" titulo="Una aplicación que guarda sola" tipo="diseno">
+
+Una aplicación de notas para el móvil guarda sola mientras se escribe. Ahora mismo, dos segundos después de cada pulsación, abre el archivo de la nota con `O_TRUNC` y la escribe entera. Llegan quejas de notas que aparecen vacías cuando el teléfono se queda sin batería.
+
+Explica por qué pasa. Propón cómo guardar, di qué pierde como mucho quien se quede sin batería y qué cuesta tu solución. No vale perder nunca una nota entera.
+
+<Pista>
+
+Hay dos preguntas distintas. Que lo que quede sea una versión completa, y que esa versión sea la última.
+
+</Pista>
+
+<Solucion>
+
+`O_TRUNC` vacía el archivo, y el contenido nuevo puede tardar bastante en llegar al disco. Si la batería se acaba entre una cosa y la otra, queda una nota de cero bytes. ext4 procura mandar el contenido al cerrar el archivo, y eso acorta el peligro sin quitarlo.
+
+La reparación mínima es escribir en un archivo aparte, `fsync` y `rename`. Con eso siempre queda una versión completa. Sin el `fsync` del directorio puede ser la anterior, y aquí se puede aceptar, porque equivale a perder unos segundos de escritura. Conviene decidirlo a sabiendas y decirlo.
+
+Cada guardado cuesta al menos un `fsync`, unos milisegundos, y reescribir la nota entera, y en la flash eso es desgaste y batería. Se puede guardar menos a menudo mientras se escribe y siempre al cambiar de aplicación. Si las notas son largas, sale mejor ir añadiendo los cambios a un registro con sumas, como el del ejercicio anterior, y reescribir la nota completa de vez en cuando.
+
+En los dos casos se pierde como mucho lo escrito desde el último guardado, y nunca lo anterior.
+
+</Solucion>
+
+</Ejercicio>
+
+## Lo que todavía puede salir mal
+
+Con un diario, un disco que no miente y un programa que llama a `fsync` donde debe, un corte de luz no se lleva nada de lo que el programa había dado por guardado. Se pierde lo que estuviera a medias. Falta el caso en que el disco no vuelve a encenderse. Entonces hacen falta copias en otros discos y en otras máquinas, y hay que averiguar cuál de ellas tiene lo último que se escribió.
+
+Antes de llegar ahí hay que subir otra vez al código. En <C id="datos-y-operaciones">Datos y operaciones</C> vuelve la tabla de funciones con la que el núcleo leía igual un disco que `/proc`, y esta vez la escribes tú.

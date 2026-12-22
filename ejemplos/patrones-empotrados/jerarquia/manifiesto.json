@@ -1,0 +1,46 @@
+{
+  "id": "patrones-empotrados/jerarquia",
+  "titulo": "Un estado que contiene a otros",
+  "archivos": [
+    "motor.h",
+    "motor.c",
+    "semaforo.c",
+    "bombilla.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Qué se hace en cada cambio",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 semaforo.c motor.c -o semaforo && ./semaforo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "acaba en rojo"
+        }
+      }
+    },
+    {
+      "id": "de-golpe",
+      "titulo": "Un evento atendido en mitad de otro",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 bombilla.c motor.c -o bombilla && ./bombilla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "está en rojo"
+        }
+      }
+    },
+    {
+      "id": "por-cola",
+      "titulo": "El mismo evento, por una cola",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -DCOLA bombilla.c motor.c -o bombilla && ./bombilla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "está en averiado"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

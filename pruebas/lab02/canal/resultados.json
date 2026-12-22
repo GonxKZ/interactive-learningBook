@@ -1,0 +1,50 @@
+{
+  "orden": "node pruebas/lab02/canal/contrastar.ts",
+  "contra": "pruebas/lab02/riscv/interprete-independiente.ts",
+  "semilla": 20261221,
+  "casos": 2400,
+  "combinacionesDelCauce": 48,
+  "instrucciones": 259351,
+  "ciclos": 869640,
+  "distintos": [],
+  "cuadros": [
+    {
+      "fuente": "02-bakhvalov-2024-perf-book-2ed, fig. 3.1, pág. 39",
+      "describe": "Cinco instrucciones que no dependen unas de otras",
+      "celdas": 25,
+      "diferencias": []
+    },
+    {
+      "fuente": "lee-seshia-2025-embedded-systems-2ed, fig. 8.3, pág. 222",
+      "describe": "Cinco instrucciones, visto por recursos: memoria de instrucciones, banco, ALU, datos y banco",
+      "celdas": 25,
+      "diferencias": []
+    },
+    {
+      "fuente": "lee-seshia-2025-embedded-systems-2ed, fig. 8.4, pág. 223",
+      "describe": "B lee un registro que escribe A, sin atajos: tres huecos",
+      "celdas": 24,
+      "diferencias": [],
+      "nota": "La figura busca B en el ciclo 5. En el motor B se busca en el 2 y espera en ID. Lee el banco en el mismo ciclo, el 6, y desde ahí todo coincide."
+    },
+    {
+      "fuente": "lee-seshia-2025-embedded-systems-2ed, §8.2.2, pág. 222",
+      "describe": "La misma dependencia cuando el banco entrega el valor en el ciclo en que se escribe: dos huecos",
+      "celdas": 5,
+      "diferencias": []
+    },
+    {
+      "fuente": "lee-seshia-2025-embedded-systems-2ed, §8.2.2, pág. 223",
+      "describe": "Un salto que cambia el contador de programa desde MEM, con las dos siguientes ya en EX y en ID: el destino entra un ciclo después",
+      "celdas": 4,
+      "diferencias": []
+    },
+    {
+      "fuente": "02-bakhvalov-2024-perf-book-2ed, fig. 3.4a, pág. 45",
+      "describe": "Un salto decidido en EXE: la primera instrucción del destino se busca en el ciclo 4",
+      "celdas": 15,
+      "diferencias": [],
+      "nota": "La figura deja vacías las filas de las instrucciones que se tiran."
+    }
+  ]
+}

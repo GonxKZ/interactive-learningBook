@@ -1,0 +1,44 @@
+{
+  "id": "bytes-y-texto/de-la-red",
+  "titulo": "Leer un entero en orden de red sin preguntar qué máquina es esta",
+  "archivos": [
+    "leer.c",
+    "probar.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -fsanitize=undefined leer.c probar.c -o leer && ./leer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "640\n4294967295"
+        }
+      }
+    },
+    {
+      "id": "x86",
+      "titulo": "Lo que queda en x86-64 con GCC y -O2",
+      "orden": "gcc -std=c23 -O2 -S -fno-asynchronous-unwind-tables -fcf-protection=none -o - leer.c | grep -v \"^[[:space:]]*\\\\.\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bswap"
+        }
+      }
+    },
+    {
+      "id": "s390x",
+      "titulo": "Lo que queda en un IBM Z con Clang y -O2",
+      "orden": "clang -std=c23 -O2 -ffreestanding --target=s390x-linux-gnu -S -o - leer.c | grep -v '^[[:space:]]*[.#]' | sed 's/[[:space:]]*#.*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "llgf"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

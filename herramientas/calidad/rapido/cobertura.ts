@@ -3,9 +3,9 @@
  * que dejaron guardada las que no hace falta repetir. Convertirla y exigir los umbrales lo sigue haciendo
  * el proveedor de Vitest.
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import v8 from '@vitest/coverage-v8';
 import { V8CoverageProvider } from '@vitest/coverage-v8/dist/provider.js';
 import { z } from 'zod';
@@ -20,8 +20,14 @@ export const esquemaDeEncargo = z.object({
 
 const esquemaDeCobertura = z.looseObject({ result: z.array(z.looseObject({ url: z.string() })) });
 
-export const archivoDeCobertura = (carpeta: string, prueba: string): string =>
-  join(carpeta, `${resumir([prueba])}.json`);
+export const archivoDeCobertura = (carpeta: string, clave: string): string =>
+  join(carpeta, `${resumir([clave])}.json`);
+
+/** El archivo que se escribe cuando ya no queda ninguna prueba: lo que se lea después es para medirlas. */
+export const archivoDeAcabadas = (carpeta: string): string => join(carpeta, 'acabadas');
+
+const leer = (archivo: string): z.infer<typeof esquemaDeCobertura> =>
+  esquemaDeCobertura.parse(JSON.parse(readFileSync(archivo, 'utf8')));
 
 class CoberturaConMemoria extends V8CoverageProvider {
   readonly #encargo = esquemaDeEncargo.parse(
@@ -29,14 +35,17 @@ class CoberturaConMemoria extends V8CoverageProvider {
   );
   readonly #ejecutadas = new Set<string>();
 
+  /** Se guarda con rutas relativas, para que sirva también en otro árbol de trabajo. */
   override onAfterSuiteRun(informe: Parameters<V8CoverageProvider['onAfterSuiteRun']>[0]): void {
     super.onAfterSuiteRun(informe);
     if (typeof informe.coverage !== 'string') return;
-    const { result, ...resto } = esquemaDeCobertura.parse(JSON.parse(readFileSync(informe.coverage, 'utf8')));
-    const suyos = result.filter(({ url }) => url.startsWith('file:') && this.isIncluded(fileURLToPath(url)));
-    mkdirSync(this.#encargo.carpeta, { recursive: true });
+    const raiz = this.ctx.config.root;
+    const { result, ...resto } = leer(informe.coverage);
+    const suyos = result
+      .filter(({ url }) => url.startsWith('file:') && this.isIncluded(fileURLToPath(url)))
+      .map((modulo) => ({ ...modulo, url: relative(raiz, fileURLToPath(modulo.url)) }));
     for (const archivo of informe.testFiles) {
-      const prueba = relative(this.ctx.config.root, join(this.ctx.config.root, archivo));
+      const prueba = relative(raiz, resolve(raiz, archivo));
       this.#ejecutadas.add(prueba);
       writeFileSync(
         archivoDeCobertura(this.#encargo.carpeta, prueba),
@@ -48,9 +57,18 @@ class CoberturaConMemoria extends V8CoverageProvider {
   override async generateCoverage(
     contexto: Parameters<V8CoverageProvider['generateCoverage']>[0],
   ): ReturnType<V8CoverageProvider['generateCoverage']> {
-    for (const { prueba, archivo } of this.#encargo.guardadas) {
+    const { carpeta, guardadas } = this.#encargo;
+    writeFileSync(archivoDeAcabadas(carpeta), '');
+    for (const { prueba, archivo } of guardadas) {
       if (this.#ejecutadas.has(prueba)) continue;
-      super.onAfterSuiteRun({ coverage: archivo, environment: 'ssr', projectName: '', testFiles: [prueba] });
+      const { result, ...resto } = leer(archivo);
+      const aqui = result.map((modulo) => ({
+        ...modulo,
+        url: pathToFileURL(resolve(this.ctx.config.root, modulo.url)).href,
+      }));
+      const coverage = archivoDeCobertura(carpeta, `guardada ${prueba}`);
+      writeFileSync(coverage, JSON.stringify({ ...resto, result: aqui }));
+      super.onAfterSuiteRun({ coverage, environment: 'ssr', projectName: '', testFiles: [prueba] });
     }
     return super.generateCoverage({ ...contexto, allTestsRun: true });
   }

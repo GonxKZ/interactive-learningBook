@@ -18,7 +18,8 @@ export const VARIABLE = 'ESTRATOS_TESTIGO';
 export const VARIABLE_SIN_HIJOS = 'ESTRATOS_TESTIGO_SIN_HIJOS';
 
 /** Lo instalado: si cambia, cambia el archivo de versiones, que ya cuenta en todas las comprobaciones. */
-const INSTALADO = /\/node_modules(?:\/|$)/u;
+/** Lo busca también en mayúsculas: así averigua TypeScript si el disco las distingue. */
+const INSTALADO = /\/node_modules(?:\/|$)/iu;
 
 const CANALES: readonly (readonly [string, Clase])[] = [
   ['node:permission-model:child', 'programa'],

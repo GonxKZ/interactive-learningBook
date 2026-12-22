@@ -13,9 +13,10 @@ describe('de qué depende lo que hizo un proceso', () => {
         ['lee', '/casa/libro/src/hoja.css'],
         ['lee', '/casa/libro/no-existe.json'],
         ['lee', '/casa/libro'],
-        ['lee', '/casa/biblioteca/catalogo.json'],
+        ['lee', '/casa/biblioteca/package.json'],
+        ['lee', '/casa/catalogo.json'],
       ),
-    ).toEqual(['src/hoja.css', 'no-existe.json', '', '/casa/biblioteca/catalogo.json']);
+    ).toEqual(['src/hoja.css', 'no-existe.json', '', '/casa/biblioteca/package.json', '/casa/catalogo.json']);
   });
 
   it('no de lo del sistema, los temporales, las carpetas de encima ni lo que genera Astro', () => {
@@ -27,6 +28,8 @@ describe('de qué depende lo que hizo un proceso', () => {
         ['lee', '/casa'],
         ['lee', '/'],
         ['lee', '/casa/libro/.astro/types.d.ts'],
+        ['lee', '/casa/package.json'],
+        ['lee', '/pnpm-workspace.yaml'],
         ['lee', '/casa/libro/.cache/algo'],
       ),
     ).toEqual([]);

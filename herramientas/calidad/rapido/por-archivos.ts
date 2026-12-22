@@ -18,7 +18,7 @@ export function formato(proyecto: Proyecto, memoria: Memoria): Tarea {
     .map((ruta) => [ruta, claveDeFormato(proyecto, ruta)] as const)
     .filter(([, clave]) => !memoria.vale(clave));
   return {
-    nombre: 'formato',
+    nombre: 'formato:comprobar',
     detalle: contar(pendientes.length, 'archivo', 'archivos'),
     hecha: pendientes.length === 0,
     hacer: async () => {
@@ -52,7 +52,7 @@ const esquemaDeEslint = z.array(
 export function estilo(proyecto: Proyecto, memoria: Memoria): Tarea {
   const pendientes = [...clavesDeEstilo(proyecto)].filter(([, clave]) => !memoria.vale(clave));
   return {
-    nombre: 'estilo',
+    nombre: 'lint',
     detalle: contar(pendientes.length, 'archivo', 'archivos'),
     hecha: pendientes.length === 0,
     hacer: async () => {

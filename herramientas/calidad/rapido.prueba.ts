@@ -1,0 +1,62 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import paquete from '../../package.json' with { type: 'json' };
+import { formatearDuracion } from './rapido.ts';
+import { FILAS } from './rapido/pasos.ts';
+
+const guiones = new Map<string, string>(Object.entries(paquete.scripts));
+
+/** Los guiones que acaba ejecutando otro, si solo llama a otros con `pnpm`. */
+function desplegar(guion: string): readonly string[] {
+  const llamados = (guiones.get(guion) ?? '')
+    .split(' && ')
+    .map((orden) => /^pnpm (?:run )?(\S+)$/u.exec(orden)?.[1])
+    .filter((nombre) => nombre !== undefined && guiones.has(nombre));
+  return llamados.length === 0 ? [guion] : llamados.flatMap((nombre) => desplegar(nombre ?? ''));
+}
+
+describe('hace todo lo que hace la comprobación entera', () => {
+  it('los pasos de `pnpm verificar` y la construcción del libro', () => {
+    expect([...FILAS.flat()].sort()).toEqual([...desplegar('verificar'), 'build'].sort());
+  });
+
+  // Si esta falla, cambia también cómo lo hace `pnpm rapido`: lanza las herramientas sin pasar por aquí.
+  it('con las mismas órdenes', () => {
+    expect(Object.fromEntries(FILAS.flat().map((paso) => [paso, guiones.get(paso)]))).toEqual({
+      guardia: 'node herramientas/repo/guardia-publicacion.ts',
+      'formato:comprobar': 'prettier --check .',
+      'tipos:dominio': 'tsc --noEmit -p tsconfig.dominio.json',
+      'tipos:app': 'tsc --noEmit -p tsconfig.json',
+      'tipos:astro': 'astro check --minimumFailingSeverity warning',
+      lint: 'eslint . --max-warnings 0',
+      'pruebas:cobertura': 'vitest run --coverage',
+      'pruebas:construccion': 'vitest run --config vitest.construccion.config.ts',
+      build: 'astro build && node herramientas/busqueda/indexar.ts',
+      navegador: 'NODE_OPTIONS=--disable-warning=ExperimentalWarning playwright test',
+    });
+  });
+
+  it('y la CI no comprueba nada más, salvo lo que solo tiene sentido allí', () => {
+    const flujo = readFileSync(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8');
+    const ordenes = [...flujo.matchAll(/\brun: (.+)$/gmu)].map(([, orden = '']) => orden);
+    const conocidas = new Set(FILAS.flat().map((paso) => `pnpm ${paso}`));
+    expect(ordenes.filter((orden) => !conocidas.has(orden) && orden !== 'pnpm tipos')).toEqual([
+      // El nombre de la rama y los mensajes: aquí los miran los ganchos de git.
+      expect.stringContaining('verificar-rama.ts'),
+      expect.stringContaining('verificar-mensajes.ts'),
+      // Los tiempos, que en una máquina ocupada no dicen nada.
+      expect.stringContaining('partes-de-mutacion.ts'),
+      expect.stringContaining('pruebas/explorador/medidas.prueba.ts'),
+      // La mutación, que tarda minutos.
+      expect.stringContaining('herramientas/calidad/mutacion.ts'),
+    ]);
+  });
+});
+
+it.each([
+  [999, '999 ms'],
+  [1000, '1,0 s'],
+  [12_345, '12,3 s'],
+])('%i ms se escribe «%s»', (ms, texto) => {
+  expect(formatearDuracion(ms)).toBe(texto);
+});

@@ -11,7 +11,7 @@ import { huellaDe, huellaDeGrupo, resumir } from './arbol.ts';
 import type { Arbol } from './arbol.ts';
 import { cierre, crearGrafo, leerAlias } from './grafo.ts';
 import type { Grafo } from './grafo.ts';
-import { INTERFAZ } from './lecturas.ts';
+import { INTERFAZ, NOMBRES } from './lecturas.ts';
 
 const CODIGO = /\.(?:ts|tsx|mts|cts|js|jsx|mjs|cjs|astro)$/u;
 const TYPESCRIPT = /\.(?:ts|tsx|mts|cts)$/u;
@@ -28,7 +28,7 @@ const FUERA_DEL_SITIO = /^(?:docs\/(?!guias\/componentes\/)|\.github\/|\.githook
 const PARA_TODOS = /\.d\.(?:[^/]+\.)?[cm]?ts$/u;
 const AMPLIA_LO_GLOBAL = /^\s*(?:export\s+)?declare\s+(?:global|module)\b/mu;
 /** Con esto, lo que carga un módulo depende de qué archivos haya, y no solo de lo que diga. */
-const BUSCA_ARCHIVOS = /\bimport\.meta\.glob\b/u;
+const BUSCA_ARCHIVOS = /\bimport\.meta\.glob\s*[(<]/u;
 
 /** Variables que cambian lo que hace una prueba. Las de cada sesión no cuentan. */
 const VARIABLE = /\bprocess\.env(?:\.|\[\s*['"])([A-Z][A-Z0-9_]*)/gu;
@@ -42,6 +42,8 @@ export interface Proyecto {
   readonly entorno: string;
   /** Las rutas que se dibujan, con todo lo que importan y todo lo que no es código. */
   readonly interfaz: ReadonlySet<string>;
+  /** Huellas ya calculadas: cientos de pruebas leen los mismos archivos. */
+  readonly medidas: Map<string, string>;
 }
 
 function variablesDe(textos: Iterable<string>): readonly string[] {
@@ -77,7 +79,7 @@ export function leerProyecto(arbol: Arbol, imports: Readonly<Record<string, stri
       rutas.filter((ruta) => ruta.startsWith(carpeta)),
     ),
   ]);
-  return { arbol, grafo, textos, entorno, interfaz };
+  return { arbol, grafo, textos, entorno, interfaz, medidas: new Map() };
 }
 
 const rutasDe = ({ arbol }: Proyecto): readonly string[] => [...arbol.huellas.keys()];
@@ -198,8 +200,17 @@ export const claveDeSincronia = (proyecto: Proyecto): string =>
 
 /** La huella de una entrada de una traza, también de las que valen por muchas. */
 export function huellaDeEntrada(proyecto: Proyecto, ruta: string): string {
-  if (ruta === INTERFAZ) return huellaDeGrupo(proyecto.arbol, proyecto.interfaz);
-  return huellaDe(proyecto.arbol, ruta);
+  const { arbol, interfaz, medidas } = proyecto;
+  const yaMedida = medidas.get(ruta);
+  if (yaMedida !== undefined) return yaMedida;
+  const huella =
+    ruta === INTERFAZ
+      ? huellaDeGrupo(arbol, interfaz)
+      : ruta === NOMBRES
+        ? resumir(arbol.huellas.keys())
+        : huellaDe(arbol, ruta);
+  medidas.set(ruta, huella);
+  return huella;
 }
 
 export const buscaArchivos = (proyecto: Proyecto, rutas: Iterable<string>): boolean =>

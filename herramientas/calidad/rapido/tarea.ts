@@ -4,13 +4,14 @@ import { join, resolve } from 'node:path';
 import { TODO, tocadoDesde } from './arbol.ts';
 import { ejecutar, LUGAR, RAIZ, TEMPORAL, vigilancia } from './ejecutar.ts';
 import type { Salida } from './ejecutar.ts';
-import { INTERFAZ, leerDiario, leidasEn } from './lecturas.ts';
+import { INTERFAZ, leerDiario, leidasEn, NOMBRES } from './lecturas.ts';
 import type { Memoria, Traza } from './memoria.ts';
+import type { Paso } from './pasos.ts';
 import { huellaDeEntrada } from './proyecto.ts';
 import type { Proyecto } from './proyecto.ts';
 
 export interface Tarea {
-  readonly nombre: string;
+  readonly nombre: Paso;
   /** Cuánto hay que repetir. */
   readonly detalle: string;
   /** Nada que repetir. */
@@ -53,7 +54,7 @@ export function trazar(
   const pares: [string, string][] = [];
   for (const ruta of [...new Set(entradas)].sort()) {
     const enLaFoto =
-      ruta === TODO || ruta === INTERFAZ || huellas.has(ruta) || carpetas.has(ruta === '' ? '.' : ruta);
+      [TODO, INTERFAZ, NOMBRES].includes(ruta) || huellas.has(ruta) || carpetas.has(ruta === '' ? '.' : ruta);
     if (!enLaFoto && tocadoDesde(resolve(RAIZ, ruta), desde)) return null;
     pares.push([ruta, huellaDeEntrada(proyecto, ruta)]);
   }
@@ -72,7 +73,7 @@ export interface Orden {
 export function deUna(
   proyecto: Proyecto,
   memoria: Memoria,
-  nombre: string,
+  nombre: Paso,
   clave: string,
   ordenes: readonly Orden[],
 ): Tarea {
@@ -81,7 +82,7 @@ export function deUna(
     detalle: 'todo',
     hecha: trazaQueVale(proyecto, memoria, nombre, clave) !== null,
     hacer: async () => {
-      const diario = join(TEMPORAL, `diario-de-${nombre.replace(':', '-')}.jsonl`);
+      const diario = join(TEMPORAL, `diario-de-${nombre.replaceAll(':', '-')}.jsonl`);
       writeFileSync(diario, '');
       const desde = Date.now();
       const textos: string[] = [];

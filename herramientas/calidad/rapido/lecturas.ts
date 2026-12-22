@@ -2,7 +2,7 @@
  * De lo que anotó `testigo.ts` mientras corría una prueba, qué cosas pudieron influir en el resultado. Si
  * no se puede saber, la respuesta es «cualquiera», y la prueba se repite en cuanto cambie algo.
  */
-import { basename, relative, sep } from 'node:path';
+import { basename, dirname, relative, sep } from 'node:path';
 import { z } from 'zod';
 import { TODO } from './arbol.ts';
 
@@ -32,8 +32,13 @@ const DEL_SISTEMA = /^\/(?:proc|sys|dev|usr|lib|lib64|bin|sbin|etc|run|opt|var|t
 /** Lo que se genera a partir del resto. Lo de `dist` y `coverage` sí cuenta: lo escribe otra orden. */
 const DERIVADO = /^\.(?:cache|astro)(?:\/|$)/u;
 
+/** Vite y Astro buscan estos en todas las carpetas de encima. No son del proyecto, y en la CI no están. */
+const DE_OTRO_PROYECTO = /^(?:(?:package|deno|lerna)\.jsonc?|pnpm-workspace\.yaml)$/u;
+
 /** Todo lo que se dibuja: lo que pudo leer un compilador que no avisa de lo que lee. */
 export const INTERFAZ = '*interfaz';
+/** Qué archivos hay, sin mirar lo que dicen: de eso depende lo que encuentra `import.meta.glob`. */
+export const NOMBRES = '*nombres';
 
 const dentroDe = (ruta: string, carpeta: string): boolean =>
   ruta === carpeta || ruta.startsWith(carpeta.endsWith(sep) ? carpeta : `${carpeta}${sep}`);
@@ -56,6 +61,7 @@ function ubicar(recurso: string, { raiz, ajenas }: Lugar): string | null {
   }
   // Las carpetas en las que está el proyecto existen siempre. Buscar en ellas no es leerlas.
   if (dentroDe(raiz, recurso)) return null;
+  if (DE_OTRO_PROYECTO.test(basename(recurso)) && dentroDe(raiz, dirname(recurso))) return null;
   return DEL_SISTEMA.test(recurso) || ajenas.some((carpeta) => dentroDe(recurso, carpeta)) ? null : recurso;
 }
 

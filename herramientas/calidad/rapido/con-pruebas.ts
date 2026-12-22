@@ -11,17 +11,16 @@ import {
 import { dirname, join, relative } from 'node:path';
 import { z } from 'zod';
 import { TODO } from './arbol.ts';
-import { archivoDeCobertura } from './cobertura.ts';
+import { archivoDeAcabadas, archivoDeCobertura } from './cobertura.ts';
 import { ejecutar, LUGAR, PLAYWRIGHT, RAIZ, TEMPORAL, vigilancia, VITEST } from './ejecutar.ts';
 import { esquemaDeInforme } from './informe.ts';
-import { entradasDe, leerDiario, leidasEn } from './lecturas.ts';
+import { entradasDe, leerDiario, leidasEn, NOMBRES } from './lecturas.ts';
 import type { Anotacion } from './lecturas.ts';
 import { claveDeTraza } from './memoria.ts';
 import type { Memoria, Traza } from './memoria.ts';
 import {
   buscaArchivos,
   claveDeCobertura,
-  conCobertura,
   configuracionDeNavegador,
   configuracionDeVitest,
   pruebasDeNavegador,
@@ -84,32 +83,44 @@ function leerDiarios(carpeta: string): ReadonlyMap<string, readonly Anotacion[]>
   return diarios;
 }
 
+/** Lo que deja una ejecución de Vitest. */
+interface Rastro {
+  /** Una carpeta con el diario de cada archivo de pruebas. */
+  readonly diarios: string;
+  /** El diario del proceso que las reparte. */
+  readonly principal: string;
+  /** Una carpeta con la cobertura de cada una. */
+  readonly nuevas: string;
+  readonly desde: number;
+}
+
 /** De qué depende cada una de las que han pasado. Falta la que no dejó dicho todo lo que hizo. */
 function trazarPasadas(
   proyecto: Proyecto,
   configuracion: string,
   pasan: readonly string[],
-  {
-    diarios,
-    principal,
-    desde,
-  }: { readonly diarios: string; readonly principal: string; readonly desde: number },
+  { diarios, principal, nuevas, desde }: Rastro,
 ): readonly Pasada[] {
   const modulos = modulosCargados(desde);
   const anotado = leerDiarios(diarios);
   // El proceso que reparte las pruebas también lee: los módulos, que ya se sabe de quién son, y a veces lo
   // que un módulo incluye por su cuenta. Eso último se apunta a todas.
   const deAlguna = new Set([...modulos.values()].flat());
-  const deTodas = [...leidasEn(leerDiario(readFileSync(principal, 'utf8')), LUGAR)].filter(
+  const diarioPrincipal = leerDiario(readFileSync(principal, 'utf8'));
+  const acabadas = archivoDeAcabadas(nuevas);
+  const mientras = diarioPrincipal.slice(
+    0,
+    diarioPrincipal.findIndex(([clase, recurso]) => clase === 'escribe' && recurso === acabadas),
+  );
+  const deTodas = [...leidasEn(mientras, LUGAR)].filter(
     (ruta) => !deAlguna.has(ruta) && !proyecto.arbol.carpetas.has(ruta === '' ? '.' : ruta),
   );
   return pasan.flatMap((prueba) => {
     const suyos = modulos.get(prueba);
     const diario = anotado.get(prueba);
     if (suyos === undefined || diario === undefined) return [];
-    const entradas = buscaArchivos(proyecto, suyos)
-      ? [TODO]
-      : [prueba, ...suyos, ...deTodas, ...entradasDe(diario, LUGAR)];
+    const encontradas = buscaArchivos(proyecto, suyos) ? [NOMBRES] : [];
+    const entradas = [prueba, ...suyos, ...encontradas, ...deTodas, ...entradasDe(diario, LUGAR)];
     const traza = trazar(proyecto, configuracion, entradas.includes(TODO) ? [TODO] : entradas, desde);
     return traza === null ? [] : [{ prueba, traza }];
   });
@@ -117,8 +128,6 @@ function trazarPasadas(
 
 export function pruebas(proyecto: Proyecto, memoria: Memoria): Tarea {
   const configuracion = configuracionDeVitest(proyecto);
-  const archivoDe = ({ prueba, traza }: Pasada): string =>
-    archivoDeCobertura(join(TEMPORAL, 'coberturas', claveDeTraza(prueba, traza)), prueba);
   const todas = pruebasDeVitest(proyecto);
   const validas = todas.flatMap((prueba) => {
     const traza = trazaQueVale(proyecto, memoria, prueba, configuracion);
@@ -130,10 +139,8 @@ export function pruebas(proyecto: Proyecto, memoria: Memoria): Tarea {
       pasadas.map(({ prueba, traza }) => claveDeTraza(prueba, traza)),
     );
   const cubierta = validas.length === todas.length && memoria.vale(cobertura(validas));
-  // Una prueba pudo pasar en otro árbol de trabajo. Si ejecuta código cuya cobertura se mide, aquí falta.
-  const completas = validas.filter(
-    (pasada) => !Object.keys(pasada.traza.entradas).some(conCobertura) || existsSync(archivoDe(pasada)),
-  );
+  const guardada = ({ prueba, traza }: Pasada): string => memoria.cobertura(prueba, traza);
+  const completas = validas.filter((pasada) => existsSync(guardada(pasada)));
   const listas = new Set((cubierta ? validas : completas).map(({ prueba }) => prueba));
   const pendientes = todas.filter((prueba) => !listas.has(prueba));
 
@@ -149,9 +156,7 @@ export function pruebas(proyecto: Proyecto, memoria: Memoria): Tarea {
     const principal = join(TEMPORAL, 'diario-de-vitest.jsonl');
     rmSync(informe, { force: true });
     writeFileSync(principal, '');
-    const guardadas = completas
-      .map((pasada) => ({ prueba: pasada.prueba, archivo: archivoDe(pasada) }))
-      .filter(({ archivo }) => existsSync(archivo));
+    const guardadas = completas.map((pasada) => ({ prueba: pasada.prueba, archivo: guardada(pasada) }));
     writeFileSync(encargo, JSON.stringify({ carpeta: nuevas, guardadas }));
     // Si solo hay que volver a juntar la cobertura, hace falta alguna prueba para que Vitest arranque.
     const elegidas = pendientes.length > 0 ? pendientes : todas.slice(0, 1);
@@ -176,17 +181,16 @@ export function pruebas(proyecto: Proyecto, memoria: Memoria): Tarea {
     const { pasan, erroresSueltos } = esquemaDeInforme.parse(JSON.parse(readFileSync(informe, 'utf8')));
     if (erroresSueltos > 0) return { bien: false, texto, anotar: nada };
 
-    const trazas = trazarPasadas(proyecto, configuracion, pasan, { diarios, principal, desde });
+    const trazas = trazarPasadas(proyecto, configuracion, pasan, { diarios, principal, nuevas, desde });
     return {
       bien,
       texto,
       anotar: (memoriaDeAhora) => {
         for (const pasada of trazas) {
           memoriaDeAhora.anotarTraza(pasada.prueba, pasada.traza);
-          const nueva = archivoDeCobertura(nuevas, pasada.prueba);
-          if (!existsSync(nueva)) continue;
-          mkdirSync(dirname(archivoDe(pasada)), { recursive: true });
-          copyFileSync(nueva, archivoDe(pasada));
+          const destino = memoriaDeAhora.cobertura(pasada.prueba, pasada.traza);
+          mkdirSync(dirname(destino), { recursive: true });
+          copyFileSync(archivoDeCobertura(nuevas, pasada.prueba), destino);
         }
         const ultimas = new Map([...completas, ...trazas].map((pasada) => [pasada.prueba, pasada]));
         if (bien && ultimas.size === todas.length) memoriaDeAhora.anotar(cobertura([...ultimas.values()]));
@@ -194,7 +198,7 @@ export function pruebas(proyecto: Proyecto, memoria: Memoria): Tarea {
     };
   };
   return {
-    nombre: 'pruebas',
+    nombre: 'pruebas:cobertura',
     detalle:
       pendientes.length > 0
         ? `${pendientes.length} de ${contar(todas.length, 'archivo', 'archivos')}`
@@ -211,7 +215,10 @@ export function navegador(proyecto: Proyecto, memoria: Memoria): Tarea {
   );
   /** Una página abierta con `file:` la lee Chrome, y de Chrome no se sabe qué lee. */
   const abreDelDisco = (rutas: ReadonlySet<string>): boolean =>
-    [...rutas].some((ruta) => /\bfile:\/\//u.test(proyecto.textos.get(ruta) ?? ''));
+    [...rutas].some(
+      (ruta) =>
+        /^(?:pruebas|herramientas)\//u.test(ruta) && /\bfile:\/\//u.test(proyecto.textos.get(ruta) ?? ''),
+    );
 
   const hacer = async (): Promise<Resultado> => {
     const textos: string[] = [];

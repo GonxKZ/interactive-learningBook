@@ -20,6 +20,8 @@ import { navegador, pruebas } from './rapido/con-pruebas.ts';
 import { ASTRO, ejecutar, PRETTIER, RAIZ, TEMPORAL, TSC, VITEST } from './rapido/ejecutar.ts';
 import { abrirMemoria } from './rapido/memoria.ts';
 import type { Memoria } from './rapido/memoria.ts';
+import { FILAS } from './rapido/pasos.ts';
+import type { Paso } from './rapido/pasos.ts';
 import { estilo, formato } from './rapido/por-archivos.ts';
 import {
   claveDeAstro,
@@ -47,52 +49,42 @@ const compilar = (configuracion: string, apuntes: string): Orden => ({
 
 const esDelNucleo = (ruta: string): boolean => /^src\/(?:domain|application)\//u.test(ruta);
 
-/**
- * Dos filas a la vez. Lo que escribe en `.astro` va seguido, y el navegador al final, cuando la otra fila
- * suele haber terminado: algunas de sus pruebas miran cómo se mueve algo.
- */
-function planificar(proyecto: Proyecto, memoria: Memoria): readonly (readonly Tarea[])[] {
-  const entera = (nombre: string, clave: string, ...ordenes: readonly Orden[]): Tarea =>
+function planificar(proyecto: Proyecto, memoria: Memoria): Readonly<Record<Paso, Tarea>> {
+  const entera = (nombre: Paso, clave: string, ...ordenes: readonly Orden[]): Tarea =>
     deUna(proyecto, memoria, nombre, clave, ordenes);
-  return [
-    [
-      entera('guardia', resumir([proyecto.entorno, proyecto.arbol.todo]), {
-        argumentos: ['herramientas/repo/guardia-publicacion.ts'],
-      }),
-      formato(proyecto, memoria),
-      entera(
-        'tipos:dominio',
-        claveDeTipos(proyecto, esDelNucleo),
-        compilar('tsconfig.dominio.json', 'dominio.tsbuildinfo'),
-      ),
-      entera(
-        'tipos:app',
-        claveDeTipos(proyecto, () => true),
-        compilar('tsconfig.json', 'app.tsbuildinfo'),
-      ),
-      estilo(proyecto, memoria),
-    ],
-    [
-      pruebas(proyecto, memoria),
-      entera('tipos:astro', claveDeAstro(proyecto), {
-        argumentos: [ASTRO, 'check', '--noSync', '--minimumFailingSeverity', 'warning'],
-      }),
-      // Lo mismo que `pnpm build`, en otra carpeta para no pisar el sitio que alguien esté mirando.
-      entera(
-        'libro',
-        claveDelSitio(proyecto),
-        { argumentos: [ASTRO, 'build', '--force', '--outDir', '.cache/rapido/libro/dist'] },
-        {
-          argumentos: [join(RAIZ, 'herramientas/busqueda/indexar.ts')],
-          carpeta: join(TEMPORAL, 'libro'),
-        },
-      ),
-      entera('construccion', claveDeConstruccion(proyecto), {
-        argumentos: [VITEST, 'run', '--allowOnly=false', '--config=vitest.construccion.config.ts'],
-      }),
-      navegador(proyecto, memoria),
-    ],
-  ];
+  return {
+    guardia: entera('guardia', resumir([proyecto.entorno, proyecto.arbol.todo]), {
+      argumentos: ['herramientas/repo/guardia-publicacion.ts'],
+    }),
+    'formato:comprobar': formato(proyecto, memoria),
+    'tipos:dominio': entera(
+      'tipos:dominio',
+      claveDeTipos(proyecto, esDelNucleo),
+      compilar('tsconfig.dominio.json', 'dominio.tsbuildinfo'),
+    ),
+    'tipos:app': entera(
+      'tipos:app',
+      claveDeTipos(proyecto, () => true),
+      compilar('tsconfig.json', 'app.tsbuildinfo'),
+    ),
+    // La sincronización ya está hecha, y a la vez que ESLint no se puede repetir.
+    'tipos:astro': entera('tipos:astro', claveDeAstro(proyecto), {
+      argumentos: [ASTRO, 'check', '--noSync', '--minimumFailingSeverity', 'warning'],
+    }),
+    lint: estilo(proyecto, memoria),
+    'pruebas:cobertura': pruebas(proyecto, memoria),
+    // En otra carpeta, para no pisar el sitio que alguien esté mirando.
+    build: entera(
+      'build',
+      claveDelSitio(proyecto),
+      { argumentos: [ASTRO, 'build', '--force', '--outDir', '.cache/rapido/libro/dist'] },
+      { argumentos: [join(RAIZ, 'herramientas/busqueda/indexar.ts')], carpeta: join(TEMPORAL, 'libro') },
+    ),
+    'pruebas:construccion': entera('pruebas:construccion', claveDeConstruccion(proyecto), {
+      argumentos: [VITEST, 'run', '--allowOnly=false', '--config=vitest.construccion.config.ts'],
+    }),
+    navegador: navegador(proyecto, memoria),
+  };
 }
 
 /** Los tipos del contenido los genera Astro, y los leen `tsc`, `astro check` y ESLint. */
@@ -179,14 +171,23 @@ async function principal(): Promise<boolean> {
   const memoria = opciones['sin-memoria'] ? { ...guardada, vale: () => false, trazas: () => [] } : guardada;
   const desde = Date.now();
   const proyecto = leer();
-  const filas = planificar(proyecto, memoria);
+  const tareas = planificar(proyecto, memoria);
   if (opciones.plan) {
-    for (const { nombre, detalle, hecha } of filas.flat()) {
+    for (const { nombre, detalle, hecha } of Object.values(tareas)) {
       console.log(hecha ? `· ${nombre}: nada` : `→ ${nombre}: ${detalle}`);
     }
     return true;
   }
-  const resultados = await Promise.all(filas.map((fila) => recorrer(proyecto, desde, memoria, fila)));
+  const resultados = await Promise.all(
+    FILAS.map((fila) =>
+      recorrer(
+        proyecto,
+        desde,
+        memoria,
+        fila.map((paso) => tareas[paso]),
+      ),
+    ),
+  );
   const bien = resultados.every((resultado) => resultado);
   memoria.podar();
   const tiempo = formatearDuracion(performance.now() - inicio);

@@ -39,6 +39,8 @@ export interface Memoria {
   /** Las trazas de una prueba, de la más reciente a la más antigua. */
   readonly trazas: (prueba: string) => readonly Traza[];
   readonly anotarTraza: (prueba: string, traza: Traza) => void;
+  /** Dónde está, o dónde hay que dejar, la cobertura que midió una prueba esa vez. */
+  readonly cobertura: (prueba: string, traza: Traza) => string;
   /** Borra lo que nadie ha usado en unos días. Como mucho, una vez al día. */
   readonly podar: () => void;
 }
@@ -111,6 +113,10 @@ export function abrirMemoria(carpeta: string): Memoria {
       const suya = carpetaDeTrazas(prueba);
       escribir(join(suya, `${claveDeTraza(prueba, traza)}.json`), JSON.stringify(traza));
       for (const { ruta } of archivosDe(suya).slice(TRAZAS_POR_PRUEBA)) rmSync(ruta, { force: true });
+    },
+    cobertura: (prueba, traza) => {
+      const clave = claveDeTraza(prueba, traza);
+      return join(carpeta, 'coberturas', clave.slice(0, 2), `${clave}.json`);
     },
     podar: () => {
       const marca = join(carpeta, 'podada');

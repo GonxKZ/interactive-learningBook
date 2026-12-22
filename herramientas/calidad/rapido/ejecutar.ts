@@ -22,7 +22,11 @@ export const PLAYWRIGHT = programa('@playwright/test/cli.js');
 /** Dónde se mira al decidir si algo que leyó un proceso puede influir en el resultado. */
 export const LUGAR = {
   raiz: RAIZ,
-  ajenas: [tmpdir(), dirname(dirname(NODE)), join(homedir(), '.cache'), join(homedir(), '.config')],
+  ajenas: [
+    tmpdir(),
+    dirname(dirname(NODE)),
+    ...['.cache', '.config', '.local'].map((carpeta) => join(homedir(), carpeta)),
+  ],
 };
 
 export interface Salida {

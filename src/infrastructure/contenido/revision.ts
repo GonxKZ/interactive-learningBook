@@ -12,7 +12,7 @@ import type { Biblioteca } from '#aplicacion/libro/libro.ts';
 import { defectosDeAnatomia } from '#dominio/anatomia/defectos.ts';
 import { defectosDeLaminas } from '#dominio/anatomia/lamina.ts';
 import { esIdInstrumento, esIdLaboratorio } from '#dominio/compartido/identificadores.ts';
-import type { IdCapitulo } from '#dominio/compartido/identificadores.ts';
+import type { IdCapitulo, IdTermino } from '#dominio/compartido/identificadores.ts';
 import { claseDe } from '#dominio/conexiones/conexiones.ts';
 import type { Elemento } from '#dominio/conexiones/conexiones.ts';
 import { SENTIDOS, sentidoDe } from '#dominio/conexiones/sentidos.ts';
@@ -20,6 +20,8 @@ import type { Sentido } from '#dominio/conexiones/sentidos.ts';
 import { capitulosDe } from '#dominio/curriculo/capitulo.ts';
 import { crearJuez, duenos } from '#dominio/curriculo/destinos.ts';
 import { dependencias, revisarLectura } from '#dominio/curriculo/lectura.ts';
+import { crearVocabulario } from '#dominio/curriculo/vocabulario.ts';
+import type { NombresDeTermino } from '#dominio/curriculo/vocabulario.ts';
 import { defectosDeTerminos } from '#dominio/ontologia/vecindario.ts';
 import type { CapituloLeido, Lectura } from './contenido.ts';
 import { crearLocalizador, lineaQueNombra } from './localizador.ts';
@@ -30,8 +32,9 @@ export interface Hallazgo {
    * `error`: un hilo suelto, que hay que atar para publicar el capítulo.
    * `por-hacer`: algo del propio capítulo que puede llegar en otra entrega.
    * `en-espera`: algo que tiene que hacer otro.
+   * `repasar`: un consejo. Quizá el lector no conozca una palabra, y eso solo lo sabe quien escribe.
    */
-  readonly clase: 'error' | 'por-hacer' | 'en-espera';
+  readonly clase: 'error' | 'por-hacer' | 'en-espera' | 'repasar';
   /** De qué capítulo es; `null` si no es de ninguno, como el plan de un volumen o un laboratorio. */
   readonly capitulo: IdCapitulo | null;
   readonly archivo: string;
@@ -285,6 +288,15 @@ function terminosIncompletos({
   });
 }
 
+/** Cómo se puede escribir un término. De uno sin ficha solo se sabe su identificador, que va sin tildes. */
+function nombresDe(id: IdTermino, { terminos }: Lectura['contenido']): NombresDeTermino {
+  const ficha = terminos.get(id);
+  return {
+    id,
+    nombres: ficha === undefined ? [id.replaceAll('-', ' ')] : [ficha.nombre, ...ficha.variantes],
+  };
+}
+
 /** Por archivo y, dentro de él, por línea. */
 export const porSitio = (uno: Hallazgo, otro: Hallazgo): number =>
   uno.archivo === otro.archivo ? (uno.linea ?? 0) - (otro.linea ?? 0) : uno.archivo < otro.archivo ? -1 : 1;
@@ -301,12 +313,16 @@ export function revisarContenido(lectura: Lectura, { recursos }: Pick<Biblioteca
   // De un capítulo que no se puede leer ya se dice por qué. Para los demás cuenta como uno sin escribir: si
   // no, cada término que construye saldría como un hueco en todos los que lo usan.
   const legibles = capitulos.filter(({ legible }) => legible);
-  const textos = legibles.map((capitulo) => ({ capitulo, ...situarTexto(capitulo, original) }));
+  const buscar = crearVocabulario(
+    capitulosDe(contenido.plan).flatMap(({ terminos }) => terminos.map((id) => nombresDe(id, contenido))),
+  );
+  const textos = legibles.map((capitulo) => ({ capitulo, ...situarTexto(capitulo, original, buscar) }));
   const leida = revisarLectura(
     contenido.plan,
     textos.map(({ texto }) => texto),
   );
 
+  const deQuien = duenos(contenido.plan);
   const hallazgos: Hallazgo[] = [
     ...defectos.map(({ archivo, linea, que, arreglo }) => ({
       ...error(linea, que, arreglo),
@@ -322,11 +338,25 @@ export function revisarContenido(lectura: Lectura, { recursos }: Pick<Biblioteca
       ...uno,
       capitulo: capituloDe(uno.archivo),
     })),
-    ...textos.flatMap(({ capitulo, lineaDe }) =>
+    ...textos.flatMap(({ capitulo, texto, lineaDe }) =>
       [
         ...leida.huecos
           .filter((hueco) => hueco.capitulo === capitulo.id)
-          .map(({ que, arreglo, donde }) => error(lineaDe(donde), que, arreglo)),
+          .flatMap(({ que, arreglo, donde }): SinCapitulo[] => {
+            const linea = lineaDe(donde);
+            const uso = donde.en === 'uso' ? texto.usos[donde.indice] : undefined;
+            if (uso?.clase !== 'nombra') return [error(linea, que, arreglo)];
+            const { termino, palabra } = uso;
+            const responsable = deQuien.get(`termino:${termino ?? ''}`);
+            // Un capítulo puede nombrar en su introducción lo que él mismo va a construir.
+            if (termino === null || responsable === undefined || responsable === capitulo.id) return [];
+            const consejo = error(
+              linea,
+              `«${palabra}» va sin enlazar y lo explica más adelante ${responsable}`,
+              `<T id="${termino}" adelanto="…">${palabra}</T>`,
+            );
+            return [{ ...consejo, clase: 'repasar' }];
+          }),
         ...escenasPerdidas(capitulo, registro),
         ...sinSalida(capitulo),
       ].map((uno) => ({ ...uno, archivo: capitulo.archivo, capitulo: capitulo.id })),

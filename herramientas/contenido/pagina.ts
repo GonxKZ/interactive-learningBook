@@ -350,7 +350,8 @@ export async function revisarPaginas({
   for (const capitulo of lectura.capitulos) {
     const { id, archivo, legible, fuente } = capitulo;
     if (!legible || !enElPlan.has(id) || elegidos?.has(id) === false) continue;
-    const suyos = yaDicho.filter((uno) => uno.archivo === archivo);
+    // Un consejo no cuenta: donde la página se detiene hace falta el error.
+    const suyos = yaDicho.filter((uno) => uno.archivo === archivo && uno.clase !== 'repasar');
     const dichos = new Set<string>();
     const anotar: Anotar = (linea, que, arreglo, valor) => {
       // Como la página, lo mismo se dice una vez, donde aparece primero.

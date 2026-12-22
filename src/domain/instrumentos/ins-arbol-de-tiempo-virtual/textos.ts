@@ -3,7 +3,7 @@ import { escritor, numeroEscrito } from '#dominio/texto/numeros.ts';
 import { leToca, listas, PESO_DE_CERO } from './maquina.ts';
 import type { Accion, Configuracion, Eleccion, Estado, Rato, Suceso } from './maquina.ts';
 
-const conUno = escritor({ maximumFractionDigits: 1 });
+export const conUno = escritor({ maximumFractionDigits: 1 });
 const conDos = escritor({ maximumFractionDigits: 2 });
 const conTres = escritor({ maximumFractionDigits: 3 });
 
@@ -33,9 +33,10 @@ function porQueEnCfs({ cuando, candidatas }: Eleccion): string {
   const [segunda] = otras;
   if (iguales.length > 0)
     return `A los ${justo(cuando)}, ${nombres([primera, ...iguales])} empataban a ${enMs(primera.virtual)} de tiempo virtual. Entró ${primera.nombre}, la de más a la izquierda.`;
-  const detras =
-    segunda === undefined ? '' : ` La siguiente era ${segunda.nombre}, con ${enMs(segunda.virtual)}.`;
-  return `A los ${justo(cuando)}, ${primera.nombre} era la que menos tiempo virtual llevaba, ${enMs(primera.virtual)}.${detras}`;
+  if (segunda === undefined) return '';
+  // Si se llevan tan poco que redondeados parecen iguales, enteros.
+  const escribir = enMs(primera.virtual) === enMs(segunda.virtual) ? justo : enMs;
+  return `A los ${justo(cuando)}, ${primera.nombre} era la que menos tiempo virtual llevaba, ${escribir(primera.virtual)}. La siguiente era ${segunda.nombre}, con ${escribir(segunda.virtual)}.`;
 }
 
 function porQueEnEevdf(quien: string, { cuando, media, candidatas }: Eleccion): string {

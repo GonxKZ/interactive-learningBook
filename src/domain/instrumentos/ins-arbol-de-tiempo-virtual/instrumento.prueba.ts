@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { responderEscena } from '#aplicacion/laboratorio/respuestas.ts';
 import { mesaDelTiempoVirtual } from './instrumento.ts';
+import { porQueFue } from './textos.ts';
 import type { Accion, Configuracion, Encargo, Estado } from './maquina.ts';
 
 const { motor, escenarios } = mesaDelTiempoVirtual;
@@ -100,9 +101,14 @@ describe('las piezas', () => {
 
   it('solo hay sitio para dormir si alguien duerme', () => {
     const de = (id: string) => motor.piezas(motor.iniciar(escena(id).configuracion));
-    expect(de('amable')).toEqual(['procesador', 'arbol', 'media']);
-    expect(de('dormilona')).toEqual(['procesador', 'arbol', 'durmiendo', 'media']);
-    expect(motor.piezas(enEscena('dormilona', 12).estado)).toEqual(['procesador', 'arbol', 'media']);
+    expect(de('amable')).toEqual(['procesador', 'arbol', 'relojes', 'media']);
+    expect(de('dormilona')).toEqual(['procesador', 'arbol', 'durmiendo', 'relojes', 'media']);
+    expect(motor.piezas(enEscena('dormilona', 12).estado)).toEqual([
+      'procesador',
+      'arbol',
+      'relojes',
+      'media',
+    ]);
     expect(motor.piezas(enEscena('musica', 6).estado)).toContain('durmiendo');
   });
 
@@ -134,6 +140,90 @@ describe('las piezas', () => {
     );
     expect(ver(estado, 'procesador')).toContain('| Hasta los 1 ms ha sido de C |');
     expect(ver(estado, 'media')).toContain('| 0,33 ms |');
+  });
+
+  it('cada rato dice por qué fue de esa, con CFS', () => {
+    expect(ver(enEscena('seis-iguales', 1).estado, 'procesador')).toContain('| procesador/desde-0 |');
+    expect(ver(enEscena('seis-iguales', 1).estado, 'procesador/desde-0')).toBe(
+      'Corre A | procesador | de 0 ms a 4 ms | A los 0 ms, A, B, C, D, E y F empataban a 0 ms de tiempo virtual. Entró A, la de más a la izquierda. |  | posee tarea-a: Era quien tenía el procesador. compite tarea-b: También quería correr, y se quedó esperando. compite tarea-c: También quería correr, y se quedó esperando. compite tarea-d: También quería correr, y se quedó esperando. compite tarea-e: También quería correr, y se quedó esperando. compite tarea-f: También quería correr, y se quedó esperando.',
+    );
+    const { estado } = enEscena('amable', 3);
+    expect(
+      estado.ratos.map((rato) => motor.examinar(estado, `procesador/desde-${rato.desde}`)?.explicacion),
+    ).toEqual([
+      'A los 0 ms, A y B empataban a 0 ms de tiempo virtual. Entró A, la de más a la izquierda.',
+      'A los 18,084 ms, B era la que menos tiempo virtual llevaba, 0 ms. La siguiente era A, con 18,08 ms.',
+      'A los 24 ms, A y B empataban a 18,08 ms de tiempo virtual. Entró A, la de más a la izquierda.',
+    ]);
+    expect(ver(estado, 'procesador/desde-1')).toBe('no existe');
+  });
+
+  it('si redondeados parecen iguales, los escribe enteros', () => {
+    const eleccion = {
+      cuando: 9000,
+      media: 0,
+      candidatas: [
+        { nombre: 'A', virtual: 5001, plazo: 0, puede: true },
+        { nombre: 'B', virtual: 5002, plazo: 0, puede: true },
+      ],
+    };
+    const rato = { quien: 'A', desde: 9000, hasta: 9500, avanza: 500, elecciones: [eleccion] };
+    expect(porQueFue('cfs', rato)).toBe(
+      'A los 9 ms, A era la que menos tiempo virtual llevaba, 5,001 ms. La siguiente era B, con 5,002 ms.',
+    );
+  });
+
+  it('y con EEVDF, quién tenía que esperar y qué plazos había', () => {
+    const { estado } = enEscena('porcion-corta', 4);
+    expect(
+      estado.ratos.map((rato) => motor.examinar(estado, `procesador/desde-${rato.desde}`)?.explicacion),
+    ).toEqual([
+      'A los 0 ms, la media iba por 0 ms, y no la pasaba ninguna. El plazo más próximo era el de C, 1 ms. El de A era 3 ms.',
+      'A los 1 ms, la media iba por 0,33 ms, y C tenía que esperar, porque la pasaba. A y B tenían el mismo plazo, 3 ms. Entró A, la de más a la izquierda.',
+      'A los 4 ms, la media iba por 1,33 ms, y A tenía que esperar, porque la pasaba. El plazo más próximo era el de C, 2 ms. El de B era 3 ms.',
+      'A los 5 ms, la media iba por 1,67 ms, y C y A tenían que esperar, porque la pasaban. Solo quedaba B.',
+    ]);
+  });
+
+  it('un rato sin nadie, o con una sola', () => {
+    const configuracion = {
+      ...escena('amable').configuracion,
+      tareas: [{ nombre: 'A', nice: 0, porcion: 1, despierta: 5 }],
+    };
+    const parado = motor.reducir(motor.iniciar(configuracion), SIGUE).estado;
+    expect(ver(parado, 'procesador/desde-0')).toBe(
+      'Parado | procesador | de 0 ms a 5 ms | Dormían todas, y no había a quién poner. |  | ',
+    );
+    const corre = motor.reducir(parado, SIGUE).estado;
+    expect(ver(corre, 'procesador/desde-5000')).toContain('| A los 5 ms era la única despierta. |');
+  });
+
+  it('si sigue la misma, cuenta la última vez que se miró', () => {
+    const { estado } = enEscena('dormilona', 24);
+    const deB = estado.ratos.find(({ quien }) => quien === 'B');
+    expect(motor.examinar(estado, `procesador/desde-${String(deB?.desde)}`)?.explicacion).toMatch(
+      /^A los 200 ms, B era la que menos tiempo virtual llevaba, 0 ms\. La siguiente era A, con 200 ms\. Se volvió a mirar \d+ veces más, y siguió ella\. A los /u,
+    );
+  });
+
+  it('los relojes dicen a qué velocidad van y qué no han corrido', () => {
+    const { estado } = enEscena('amable', 2);
+    expect(ver(estado, 'relojes')).toBe(
+      'Los relojes | - | Van 24 ms de verdad | Cada uno mide el tiempo virtual de una tarea. Solo avanza mientras corre, y con 1024 de peso va a la hora. | relojes/de-a relojes/de-b | ',
+    );
+    expect(ver(estado, 'relojes/de-a')).toContain(
+      '| Con nice 0, va a la hora. Ha corrido 18,08 ms de verdad. |',
+    );
+    expect(ver(estado, 'relojes/de-b')).toBe(
+      'El reloj de B | relojes | 18,08 ms | Con nice 5, va 3,1 veces más deprisa. Ha corrido 5,92 ms de verdad. |  | describe tarea-b: Es lo que se mira para ordenarla en el árbol.',
+    );
+    expect(ver(enEscena('misma-distancia', 1).estado, 'relojes/de-a')).toContain(
+      'Con nice −10, va 9,3 veces más despacio.',
+    );
+    const margen = enEscena('dormilona', 12, { alDespertar: 'con-margen' }).estado;
+    expect(ver(margen, 'relojes/de-b')).toContain(
+      'Al despertar se lo adelantaron 188 ms, que no ha corrido.',
+    );
   });
 
   it('cada tarea enseña su nice y lo que ha corrido, sin redondear', () => {
@@ -226,21 +316,31 @@ describe('lo que descubre cada escena', () => {
 });
 
 describe('lo que se cumple siempre', () => {
-  const [equilibrado, hayAQuien, suma] = motor.invariantes;
+  const [equilibrado, losJustos, hayAQuien, suma] = motor.invariantes;
   const { estado } = enEscena('libre', 30);
 
-  it('en un estado cualquiera se cumplen las tres', () => {
+  it('en un estado cualquiera se cumplen las cuatro', () => {
     for (const invariante of motor.invariantes) expect(invariante.seCumple(estado)).toBe(true);
-    expect(equilibrado?.seCumple({ ...estado, tareas: [] })).toBe(true);
+    expect(equilibrado?.seCumple({ ...estado, arbol: null })).toBe(true);
     expect(hayAQuien?.seCumple({ ...estado, tareas: [] })).toBe(true);
+  });
+
+  it('en el árbol no sobra ni falta nadie', () => {
+    expect(losJustos?.seCumple({ ...estado, arbol: null })).toBe(false);
+    expect(losJustos?.seCumple({ ...estado, tareas: estado.tareas.slice(1) })).toBe(false);
+    const cambiadas = estado.tareas.map((una, lugar) => (lugar === 0 ? { ...una, nombre: 'Z' } : una));
+    expect(losJustos?.seCumple({ ...estado, tareas: cambiadas })).toBe(false);
   });
 
   it('la suma se rompe si a una le falta tiempo', () => {
     const mal = { ...estado, tareas: estado.tareas.map((una) => ({ ...una, corrido: una.corrido + 1 })) };
     expect(suma?.seCumple(mal)).toBe(false);
     const parado = enEscena('dormilona', 1).estado;
-    expect(suma?.seCumple({ ...parado, ratos: [{ quien: null, desde: 0, hasta: 9 }, ...parado.ratos] })).toBe(
-      true,
-    );
+    expect(
+      suma?.seCumple({
+        ...parado,
+        ratos: [{ quien: null, desde: 0, hasta: 9, avanza: 0, elecciones: [] }, ...parado.ratos],
+      }),
+    ).toBe(true);
   });
 });

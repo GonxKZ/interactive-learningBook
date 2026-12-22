@@ -349,6 +349,9 @@ describe('dónde se declara un símbolo', () => {
     const { delSimbolo } = origenesDe(CODIGO, [anonima, ...arbol]);
     for (const etiqueta of ['.L2', '.LC0', '.Lpcrel_hi0', '.text', ''])
       expect(delSimbolo(etiqueta)).toBeNull();
+    // Ni una unión estática sin nombre, con lo que el archivo no declara.
+    const union = nodo('VarDecl', 'static long veces', { simbolo: '', nombra: 'estatica' });
+    expect(origenesDe(CODIGO, [union, ...arbol]).delSimbolo('printf')).toBeNull();
   });
 
   describe('un constructor', () => {

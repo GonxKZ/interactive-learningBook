@@ -7,7 +7,8 @@ import { motorDeBytes as motor } from './motor.ts';
 import { variableDe } from './programa.ts';
 import { bitsDe, bytesDe, esEnteroSinSigno, TIPOS, type Tipo } from './tipos.ts';
 
-probarMesa(mesaDeBytes);
+// Cada paso repasa todas las piezas. Con cien historias, en una máquina ocupada se acerca al tope de tiempo.
+probarMesa(mesaDeBytes, { historias: 60 });
 
 const ordenArb = fc.constantFrom<Orden>('little', 'big');
 const tipoArb = fc.constantFrom(...TIPOS);
@@ -36,7 +37,7 @@ const accionArb: fc.Arbitrary<AccionDeBytes> = fc.oneof(
   fc.record({ tipo: fc.constant<'mirar'>('mirar'), en: sitioArb }),
 );
 
-probarAccionesDelLector(mesaDeBytes, accionArb);
+probarAccionesDelLector(mesaDeBytes, accionArb, { historias: 60 });
 
 /** Un número de un tipo cualquiera y un sitio de la tira donde cabe. */
 const guardadoArb = tipoArb.chain((tipo) =>

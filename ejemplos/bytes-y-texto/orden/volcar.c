@@ -3,7 +3,7 @@
 #include <string.h>
 
 int main(void) {
-    uint32_t numero = 0x01234567;
+    uint32_t numero = 0x12ab34cd;
     unsigned char bytes[4];
 
     memcpy(bytes, &numero, 4);

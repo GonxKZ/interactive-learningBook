@@ -1,16 +1,16 @@
 {
   "id": "bytes-y-texto/orden",
-  "huella": "cb8a1d4c5b4fffb5dc78e59adc94702fed41d2e5769209accf6125ab5185ca61",
+  "huella": "e14cbb17afb027a123656c8c52e1aa68d864749423637e41ca3b020417db7be6",
   "huellas": {
     "manifiesto": "df808b46b2f5bd2badadcc675b2da0ed827466a2f034e5f2f9dffb95fdd9e2d6",
     "archivos": [
       {
         "nombre": "volcar.c",
-        "huella": "b2315eb27aa34741b2c0fbd528f88b6fc6cc0d0f5f323e0653abf3c6654d9352"
+        "huella": "d004ec125dffe7594f7bbce938221e63e2fab3bbf859606d5ea03ed94feec6e9"
       },
       {
         "nombre": "numero.c",
-        "huella": "6ccfeaaff7150bb1b6ee6b04485e9b39fe83c8341e92d44fea84648562f43404"
+        "huella": "3986c2a215eb62ab48497fdb672ad7457d728a88b549189894025f229a21a5ae"
       },
       {
         "nombre": "ordenes.sh",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-22T00:18:58.604Z",
+  "ejecutado": "2026-12-22T05:16:24.942Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -31,7 +31,7 @@
       "orden": "gcc -std=c23 -Wall -Wextra volcar.c -o volcar && ./volcar",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "67 45 23 01 \n",
+      "salida": "cd 34 ab 12 \n",
       "errores": ""
     },
     {
@@ -39,7 +39,7 @@
       "orden": "bash ordenes.sh",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "x86_64     67452301\naarch64    67452301\nriscv64    67452301\npowerpc64  01234567\ns390x      01234567\n",
+      "salida": "x86_64     cd34ab12\naarch64    cd34ab12\nriscv64    cd34ab12\npowerpc64  12ab34cd\ns390x      12ab34cd\n",
       "errores": ""
     }
   ]

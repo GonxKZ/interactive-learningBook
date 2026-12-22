@@ -14,7 +14,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "01234567"
+          "contiene": "12ab34cd"
         }
       }
     },

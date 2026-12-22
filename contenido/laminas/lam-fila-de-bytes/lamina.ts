@@ -53,7 +53,7 @@ const lamina: Lamina = {
       sinElla: 'Con los cuatro bytes delante no se sabría si el número es 19 088 743 o 1 732 584 193.',
       detalle: [
         'Solo cambia los números que ocupan más de un byte. El texto y los `char` se quedan donde estaban.',
-        'Tampoco toca los bits de dentro de cada byte. `67` se sigue escribiendo `67` en los dos órdenes.',
+        'Tampoco toca los bits de dentro de cada byte. `cd` se sigue escribiendo `cd` en los dos órdenes.',
       ],
       cifras: [
         {
@@ -89,7 +89,7 @@ const lamina: Lamina = {
       nombre: 'uint32_t',
       ingles: 'unsigned 32-bit integer',
       categoria: 'norma',
-      queEs: 'El número `0x01234567`, que son 19 088 743. Ocupa cuatro casillas seguidas.',
+      queEs: 'El número `0x12ab34cd`, que son 313 210 061. Ocupa cuatro casillas seguidas.',
       porQue: 'Con un solo byte no se pasa de 255.',
       sinElla: 'Habría que guardar cada byte del número por separado y juntarlos a mano al leer.',
       cifras: [
@@ -108,54 +108,54 @@ const lamina: Lamina = {
     {
       id: 'pesa-1',
       padre: 'entero',
-      nombre: '67',
+      nombre: 'cd',
       ingles: 'least significant byte',
       categoria: 'norma',
-      queEs: 'El byte de las unidades. Son 103, y cuentan de una en una.',
+      queEs: 'El byte de las unidades. Son 205, y cuentan de una en una.',
       porQue: 'En toda escritura por posiciones hay una cifra que cuenta unidades.',
       cifras: [
         { nombre: 'Peso', valor: '1', categoria: 'norma' },
-        { nombre: 'Aporta', valor: '103', categoria: 'norma' },
+        { nombre: 'Aporta', valor: '205', categoria: 'norma' },
         { nombre: 'Dirección', valor: '1000 o 1003', categoria: 'implementacion', matiz: 'según el orden' },
       ],
     },
     {
       id: 'pesa-256',
       padre: 'entero',
-      nombre: '45',
+      nombre: '34',
       categoria: 'norma',
-      queEs: 'El segundo byte empezando por abajo. Son 69 grupos de 256.',
+      queEs: 'El segundo byte empezando por abajo. Son 52 grupos de 256.',
       porQue: 'Cuando las unidades llegan a 256 ya no caben en su byte, y se cuentan en el siguiente.',
       cifras: [
         { nombre: 'Peso', valor: '256', categoria: 'norma' },
-        { nombre: 'Aporta', valor: '17 664', categoria: 'norma' },
+        { nombre: 'Aporta', valor: '13 312', categoria: 'norma' },
         { nombre: 'Dirección', valor: '1001 o 1002', categoria: 'implementacion', matiz: 'según el orden' },
       ],
     },
     {
       id: 'pesa-65536',
       padre: 'entero',
-      nombre: '23',
+      nombre: 'ab',
       categoria: 'norma',
-      queEs: 'El tercero empezando por abajo. Son 35 grupos de 65 536.',
+      queEs: 'El tercero empezando por abajo. Son 171 grupos de 65 536.',
       porQue: 'Cada byte pesa 256 veces más que el anterior, porque un byte tiene 256 valores.',
       cifras: [
         { nombre: 'Peso', valor: '65 536', categoria: 'norma' },
-        { nombre: 'Aporta', valor: '2 293 760', categoria: 'norma' },
+        { nombre: 'Aporta', valor: '11 206 656', categoria: 'norma' },
         { nombre: 'Dirección', valor: '1002 o 1001', categoria: 'implementacion', matiz: 'según el orden' },
       ],
     },
     {
       id: 'pesa-mas',
       padre: 'entero',
-      nombre: '01',
+      nombre: '12',
       ingles: 'most significant byte',
       categoria: 'norma',
-      queEs: 'El byte que más pesa. Es un 1, y aporta él solo más de 16 millones.',
+      queEs: 'El byte que más pesa. Son 18 grupos de 16 777 216, casi todo el número.',
       porQue: 'Es la primera pareja de cifras cuando escribes el número en hexadecimal.',
       cifras: [
         { nombre: 'Peso', valor: '16 777 216', categoria: 'norma' },
-        { nombre: 'Aporta', valor: '16 777 216', categoria: 'norma' },
+        { nombre: 'Aporta', valor: '301 989 888', categoria: 'norma' },
         { nombre: 'Dirección', valor: '1003 o 1000', categoria: 'implementacion', matiz: 'según el orden' },
       ],
     },
@@ -398,7 +398,7 @@ const lamina: Lamina = {
       tipo: 'controla',
       desde: 'orden',
       hacia: 'entero',
-      explicacion: 'Decide si en la 1000 va el `67` o el `01`.',
+      explicacion: 'Decide si en la 1000 va el `cd` o el `12`.',
     },
     {
       tipo: 'controla',
@@ -514,7 +514,7 @@ const lamina: Lamina = {
         {
           pieza: 'entero',
           texto:
-            'El programa guarda `0x01234567`. Son cuatro bytes, `01`, `23`, `45` y `67`, y cuatro casillas.',
+            'El programa guarda `0x12ab34cd`. Son cuatro bytes, `12`, `ab`, `34` y `cd`, y cuatro casillas.',
         },
         {
           pieza: 'orden',
@@ -522,17 +522,17 @@ const lamina: Lamina = {
         },
         {
           pieza: 'pesa-1',
-          texto: 'El `67` cuenta unidades, así que va a la 1000. En una máquina big-endian iría a la 1003.',
+          texto: 'El `cd` cuenta unidades, así que va a la 1000. En una máquina big-endian iría a la 1003.',
         },
         {
           pieza: 'pesa-256',
-          texto: 'Al `45` le toca la 1001. Sus dos cifras no se separan ni se dan la vuelta.',
+          texto: 'Al `34` le toca la 1001. Sus dos cifras no se separan ni se dan la vuelta.',
         },
-        { pieza: 'pesa-65536', texto: 'El `23` va a la 1002, y al cambiar de orden, a la 1001.' },
+        { pieza: 'pesa-65536', texto: 'El `ab` va a la 1002, y al cambiar de orden, a la 1001.' },
         {
           pieza: 'pesa-mas',
           texto:
-            'El `01` queda en la 1003. Si alguien lee estos cuatro bytes al revés, contará 1 unidad y 103 grupos de 16 777 216.',
+            'El `12` queda en la 1003. Si alguien lee estos cuatro bytes al revés, contará 18 unidades y 205 grupos de 16 777 216.',
         },
         {
           pieza: 'texto',

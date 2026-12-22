@@ -54,7 +54,7 @@ Para sacar un entero de «hola», la máquina ha tenido que decidir algo que el 
 
 <Desarrolla tema="orden-de-los-bytes" />
 
-Un entero de cuatro bytes tiene uno que pesa mucho y otro que pesa poco. En `0x01234567`, el `01` cuenta grupos de 16 777 216 y el `67` cuenta unidades. La memoria ofrece cuatro casillas seguidas y hay que decidir qué byte va en la primera, la de dirección más baja.
+Un entero de cuatro bytes tiene uno que pesa mucho y otro que pesa poco. En `0x12ab34cd`, el `12` cuenta grupos de 16 777 216 y el `cd` cuenta unidades. La memoria ofrece cuatro casillas seguidas y hay que decidir qué byte va en la primera, la de dirección más baja.
 
 <Codigo ejemplo="bytes-y-texto/orden" archivo="volcar.c" resalta="6,9" />
 
@@ -64,9 +64,9 @@ Un entero de cuatro bytes tiene uno que pesa mucho y otro que pesa poco. En `0x0
   ejemplo="bytes-y-texto/orden"
   paso="ejecutar"
 >
-  <Opcion salida="01 23 45 67">`01 23 45 67`</Opcion>
-  <Opcion salida="67 45 23 01">`67 45 23 01`</Opcion>
-  <Opcion salida="76 54 32 10">`76 54 32 10`</Opcion>
+  <Opcion salida="12 ab 34 cd">`12 ab 34 cd`</Opcion>
+  <Opcion salida="cd 34 ab 12">`cd 34 ab 12`</Opcion>
+  <Opcion salida="dc 43 ba 21">`dc 43 ba 21`</Opcion>
   <Respuesta>
 
 El de las unidades va el primero. Cada byte conserva sus dos cifras en orden, y lo que se invierte es la fila de bytes.

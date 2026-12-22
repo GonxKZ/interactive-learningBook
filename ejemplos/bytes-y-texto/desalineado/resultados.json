@@ -1,12 +1,12 @@
 {
   "id": "bytes-y-texto/desalineado",
-  "huella": "a2c69d9000b2c5f824b9b2063bbd618d5a83d8a69b83dc955d998afe22bbcad1",
+  "huella": "0e947d06f3f397439402b31e77ebf346b59fb01940cf8f09dea72f2ebc376517",
   "huellas": {
     "manifiesto": "0835c22c73d0976825b6afae7e3f81ffa36e5c9765fb12b05bdec301c6e29f01",
     "archivos": [
       {
         "nombre": "trampa.c",
-        "huella": "ad74e009c64e1ba95ca9082ab1d63a7e41c285bd67a85275707bf55275f22869"
+        "huella": "613564b2ce1205fd7c57b7bdebaae2d9974f68b74cb4fdf783ea3f1efa3aa77f"
       },
       {
         "nombre": "copiar.c",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-22T00:18:48.451Z",
+  "ejecutado": "2026-12-22T05:16:32.355Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
@@ -32,7 +32,7 @@
       "orden": "gcc -std=c23 -Wall -Wextra trampa.c -o trampa && ./trampa",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "01234567\n",
+      "salida": "12ab34cd\n",
       "errores": ""
     },
     {
@@ -41,7 +41,7 @@
       "codigoDeSalida": 1,
       "senal": null,
       "salida": "",
-      "errores": "trampa.c:7:22: runtime error: load of misaligned address ‹A› for type 'uint32_t' (aka 'unsigned int'), which requires 4 byte alignment\n‹A›: note: pointer points here\n 7f 00 00  07 67 45 23 01 00 00 00  80 b6 ca 21 ff 7f 00 00  01 a6 c2 00 29 79 00 00  80 99 c1 f6 6b\n              ^ \nSUMMARY: UndefinedBehaviorSanitizer: undefined-behavior trampa.c:7:22 \n"
+      "errores": "trampa.c:7:22: runtime error: load of misaligned address ‹A› for type 'uint32_t' (aka 'unsigned int'), which requires 4 byte alignment\n‹A›: note: pointer points here\n 7f 00 00  07 cd 34 ab 12 00 00 00  50 bc ba b2 ff 7f 00 00  01 a6 e2 02 5a 75 00 00  80 e9 02 8c d5\n              ^ \nSUMMARY: UndefinedBehaviorSanitizer: undefined-behavior trampa.c:7:22 \n"
     },
     {
       "id": "riscv",

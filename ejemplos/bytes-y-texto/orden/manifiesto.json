@@ -14,7 +14,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "67 45 23 01"
+          "contiene": "cd 34 ab 12"
         }
       }
     },
@@ -25,7 +25,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "s390x      01234567"
+          "contiene": "s390x      12ab34cd"
         }
       }
     }

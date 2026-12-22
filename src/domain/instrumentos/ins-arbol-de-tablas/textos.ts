@@ -1,20 +1,13 @@
 /** Todo lo que dice el instrumento. */
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { LINEAS, PAGINA, RAIZ, encimaDe, esCantidad, esPagina, lineaDe, primeraPaginaDe } from './arbol.ts';
 import type { Piso, Tabla } from './arbol.ts';
 import type { Accion, Estado, Motivo, Orden, Suceso } from './estado.ts';
 
-const ESPACIO_FINO = '\u202F';
-
 export const SIGLAS: Readonly<Record<Piso, string>> = { 0: 'PT', 1: 'PD', 2: 'PDPT', 3: 'PML4' };
 
-/** Con espacio fino a partir de cinco cifras: 4096, 16 384. */
-export function numero(valor: number): string {
-  const cifras = String(valor);
-  return cifras.length < 5 ? cifras : cifras.replace(/\B(?=(\d{3})+$)/gu, ESPACIO_FINO);
-}
-
 export const cuantas = (cantidad: number, una: string, varias: string): string =>
-  `${numero(cantidad)} ${cantidad === 1 ? una : varias}`;
+  `${numeroEscrito(cantidad)} ${cantidad === 1 ? una : varias}`;
 
 export const direccion = (pagina: number): string => `\`0x${(pagina * PAGINA).toString(16)}\``;
 
@@ -37,7 +30,7 @@ export function tamano(paginas: number): string {
     cantidad /= 1024;
     unidad += 1;
   }
-  const escrita = `${numero(Math.round(cantidad))} ${UNIDADES[unidad] ?? 'KiB'}`;
+  const escrita = `${numeroEscrito(Math.round(cantidad))} ${UNIDADES[unidad] ?? 'KiB'}`;
   return exacta ? escrita : `unos ${escrita}`;
 }
 
@@ -55,7 +48,7 @@ function describirVarias({
   if (!esCantidad(salto)) return 'Poner páginas con una separación que no vale';
   if (entran === 1) return ponerUna(desde);
   if (![desde, desde + (entran - 1) * salto].every(esPagina)) return 'Poner páginas que no existen';
-  return `Poner ${numero(entran)} páginas${salto === 1 ? ' seguidas' : `, ${separadas(salto)}`}`;
+  return `Poner ${numeroEscrito(entran)} páginas${salto === 1 ? ' seguidas' : `, ${separadas(salto)}`}`;
 }
 
 function describirOrden(orden: Orden): string {
@@ -119,8 +112,8 @@ const creadas = (nuevas: number): string =>
 function lasQueEntran({ desde, cuantas: entran, salto }: Extract<Suceso, { tipo: 'puestas' }>): string {
   if (entran === 1) return `Entra la página ${direccion(desde)}.`;
   return salto === 1
-    ? `Entran ${numero(entran)} páginas seguidas a partir de ${direccion(desde)}.`
-    : `Entran ${numero(entran)} páginas a partir de ${direccion(desde)}, ${separadas(salto)}.`;
+    ? `Entran ${numeroEscrito(entran)} páginas seguidas a partir de ${direccion(desde)}.`
+    : `Entran ${numeroEscrito(entran)} páginas a partir de ${direccion(desde)}, ${separadas(salto)}.`;
 }
 
 export function contar(suceso: Suceso): string {

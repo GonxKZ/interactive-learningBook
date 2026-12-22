@@ -1,0 +1,165 @@
+LIBRE
+Escribe tus propias peticiones, cambia la política y los marcos, suspende procesos o pide tú una página. Prueba a encontrar otra lista en la que FIFO empeore al darle un marco más.
+
+
+1. El proceso A pide la página 1 para escribir en ella (0 ns)
+  La página 1 de A no está en memoria: fallo de página. El marco 0 está libre. [cuentas, proceso-a/peticion-1]
+2. Trae la página 1 de A al marco 0 (10 ms)
+  La página 1 de A llega del disco al marco 0 y se escribe en ella. [memoria/marco-0, cuentas, disco, proceso-a/peticion-1]
+3. El proceso A pide la página 2 (10 ms)
+  La página 2 de A no está en memoria: fallo de página. El marco 1 está libre. [cuentas, proceso-a/peticion-2]
+4. Trae la página 2 de A al marco 1 (20 ms)
+  La página 2 de A llega del disco al marco 1. [memoria/marco-1, cuentas, disco, proceso-a/peticion-2]
+5. El proceso B pide la página 1 (20 ms)
+  La página 1 de B no está en memoria: fallo de página. El marco 2 está libre. [cuentas, proceso-b/peticion-1]
+6. Trae la página 1 de B al marco 2 (30 ms)
+  La página 1 de B llega del disco al marco 2. [memoria/marco-2, cuentas, disco, proceso-b/peticion-1]
+7. El proceso B pide la página 4 para escribir en ella (30 ms)
+  La página 4 de B no está en memoria: fallo de página. El marco 3 está libre. [cuentas, proceso-b/peticion-2]
+8. Trae la página 4 de B al marco 3 (40 ms)
+  La página 4 de B llega del disco al marco 3 y se escribe en ella. [memoria/marco-3, cuentas, disco, proceso-b/peticion-2]
+— así está todo en el paso 8 —
+  politica · Política de reemplazo: Al azar
+    Echa una página cualquiera, elegida al azar.
+    controla → memoria: Decide qué página sale de la memoria cuando no queda ningún marco libre.
+    (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.4)
+  memoria · Memoria principal: 4 de 4 marcos ocupados
+    Tiene 4 marcos de página, y cada uno guarda una página entera. Cuando están todos ocupados, traer una página obliga a echar otra.
+    memoria/marco-0 · Marco 0: Página 1 de A
+      Guarda la página 1 de A, que llegó en la petición 1 y se usó por última vez en la 1. Está sucia: si sale, antes hay que escribirla en el disco.
+      Bit de uso: 1
+      Bit de modificada: 1
+      Llegó en la petición: 1
+      Se usó por última vez en la petición: 1
+      memoria/marco-0/bit-de-uso · Bit de uso del marco 0: 1
+        El procesador lo enciende cada vez que se usa la página y nunca lo apaga. Solo lo apaga el sistema operativo, y así sabe después si la página se ha vuelto a usar.
+        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.8)
+      memoria/marco-0/bit-de-modificada · Bit de modificada del marco 0: 1
+        Alguien ha escrito en la página desde que llegó, así que el disco tiene una copia vieja.
+        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.9)
+    memoria/marco-1 · Marco 1: Página 2 de A
+      Guarda la página 2 de A, que llegó en la petición 2 y se usó por última vez en la 2. Está limpia: el disco tiene una copia igual y puede salir sin escribir nada.
+      Bit de uso: 1
+      Bit de modificada: 0
+      Llegó en la petición: 2
+      Se usó por última vez en la petición: 2
+      copia → disco/a-2: Lo que guarda es copia de lo que tiene el disco para esta página.
+      memoria/marco-1/bit-de-uso · Bit de uso del marco 1: 1
+        El procesador lo enciende cada vez que se usa la página y nunca lo apaga. Solo lo apaga el sistema operativo, y así sabe después si la página se ha vuelto a usar.
+        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.8)
+      memoria/marco-1/bit-de-modificada · Bit de modificada del marco 1: 0
+        Nadie ha escrito en la página desde que llegó. El procesador lo encenderá con la primera escritura.
+        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.9)
+    memoria/marco-2 · Marco 2: Página 1 de B
+      Guarda la página 1 de B, que llegó en la petición 3 y se usó por última vez en la 3. Está limpia: el disco tiene una copia igual y puede salir sin escribir nada.
+      Bit de uso: 1
+      Bit de modificada: 0
+      Llegó en la petición: 3
+      Se usó por última vez en la petición: 3
+      copia → disco/b-1: Lo que guarda es copia de lo que tiene el disco para esta página.
+      memoria/marco-2/bit-de-uso · Bit de uso del marco 2: 1
+        El procesador lo enciende cada vez que se usa la página y nunca lo apaga. Solo lo apaga el sistema operativo, y así sabe después si la página se ha vuelto a usar.
+        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.8)
+      memoria/marco-2/bit-de-modificada · Bit de modificada del marco 2: 0
+        Nadie ha escrito en la página desde que llegó. El procesador lo encenderá con la primera escritura.
+        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.9)
+    memoria/marco-3 · Marco 3: Página 4 de B
+      Guarda la página 4 de B, que llegó en la petición 4 y se usó por última vez en la 4. Está sucia: si sale, antes hay que escribirla en el disco.
+      Bit de uso: 1
+      Bit de modificada: 1
+      Llegó en la petición: 4
+      Se usó por última vez en la petición: 4
+      memoria/marco-3/bit-de-uso · Bit de uso del marco 3: 1
+        El procesador lo enciende cada vez que se usa la página y nunca lo apaga. Solo lo apaga el sistema operativo, y así sabe después si la página se ha vuelto a usar.
+        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.8)
+      memoria/marco-3/bit-de-modificada · Bit de modificada del marco 3: 1
+        Alguien ha escrito en la página desde que llegó, así que el disco tiene una copia vieja.
+        (03-libro-2023-ostep-22-vm-beyondphys-policy, §22.9)
+  disco · Disco: 4 lecturas y 0 escrituras
+    Guarda las páginas que no están en memoria. Leer o escribir en él una página cuesta 10 ms, y un acceso a memoria, 100 ns.
+    Leer o escribir una página: 10 ms
+    disco/a-1 · Copia de la página 1 de A: Le falta 1 escritura
+      Lo último que se ha escrito en la página solo está en el marco 0. Llegará aquí cuando la página salga de él.
+    disco/a-2 · Copia de la página 2 de A: Al día
+      Tiene todo lo que se ha escrito en la página.
+    disco/a-3 · Copia de la página 3 de A: Al día
+      Tiene todo lo que se ha escrito en la página.
+    disco/b-1 · Copia de la página 1 de B: Al día
+      Tiene todo lo que se ha escrito en la página.
+    disco/b-2 · Copia de la página 2 de B: Al día
+      Tiene todo lo que se ha escrito en la página.
+    disco/b-4 · Copia de la página 4 de B: Le falta 1 escritura
+      Lo último que se ha escrito en la página solo está en el marco 3. Llegará aquí cuando la página salga de él.
+  proceso-a · Proceso A: Le toca, 2 de 4 peticiones
+    Las próximas páginas que pedirá son la 3 y la 1.
+    posee → memoria/marco-0: Su página 1 está en este marco.
+    posee → memoria/marco-1: Su página 2 está en este marco.
+    proceso-a/conjunto-de-trabajo · Conjunto de trabajo de A: 2 páginas: 1 y 2
+      Las páginas distintas que A ha pedido en sus últimas 4 peticiones. Denning lo definió en 1968 como lo mínimo que un proceso necesita en memoria para avanzar sin fallos innecesarios.
+      Tamaño: 2
+      (03-paper-1968-denning-ws-1968, pp. 324 y 326)
+    proceso-a/peticion-1 · Petición 1 de A: Página 1, para escribir: fallo
+      Ahora mismo la página 1 está en el marco 0: pedirla sería un acierto.
+      necesita → memoria/marco-0: La página está en este marco.
+    proceso-a/peticion-2 · Petición 2 de A: Página 2: fallo
+      Ahora mismo la página 2 está en el marco 1: pedirla sería un acierto.
+      necesita → memoria/marco-1: La página está en este marco.
+    proceso-a/peticion-3 · Petición 3 de A: Página 3: pendiente
+      Ahora mismo la página 3 no está en la memoria: pedirla sería un fallo.
+      necesita → disco/a-3: La página solo está en el disco.
+    proceso-a/peticion-4 · Petición 4 de A: Página 1: pendiente
+      Ahora mismo la página 1 está en el marco 0: pedirla sería un acierto.
+      necesita → memoria/marco-0: La página está en este marco.
+  proceso-b · Proceso B: Esperando, 2 de 4 peticiones
+    Las próximas páginas que pedirá son la 2 y la 1.
+    posee → memoria/marco-2: Su página 1 está en este marco.
+    posee → memoria/marco-3: Su página 4 está en este marco.
+    proceso-b/conjunto-de-trabajo · Conjunto de trabajo de B: 2 páginas: 1 y 4
+      Las páginas distintas que B ha pedido en sus últimas 4 peticiones. Denning lo definió en 1968 como lo mínimo que un proceso necesita en memoria para avanzar sin fallos innecesarios.
+      Tamaño: 2
+      (03-paper-1968-denning-ws-1968, pp. 324 y 326)
+    proceso-b/peticion-1 · Petición 1 de B: Página 1: fallo
+      Ahora mismo la página 1 está en el marco 2: pedirla sería un acierto.
+      necesita → memoria/marco-2: La página está en este marco.
+    proceso-b/peticion-2 · Petición 2 de B: Página 4, para escribir: fallo
+      Ahora mismo la página 4 está en el marco 3: pedirla sería un acierto.
+      necesita → memoria/marco-3: La página está en este marco.
+    proceso-b/peticion-3 · Petición 3 de B: Página 2: pendiente
+      Ahora mismo la página 2 no está en la memoria: pedirla sería un fallo.
+      necesita → disco/b-2: La página solo está en el disco.
+    proceso-b/peticion-4 · Petición 4 de B: Página 1: pendiente
+      Ahora mismo la página 1 está en el marco 2: pedirla sería un acierto.
+      necesita → memoria/marco-2: La página está en este marco.
+  cuentas · Cuentas: 4 fallos en 4 peticiones
+    Un acierto cuesta un acceso a memoria. En un fallo, además, hay que leer la página si está en el disco y guardar la que sale si está sucia. Hasta ahora, casi todo el tiempo se ha ido en esperar al disco.
+    Peticiones atendidas: 4
+    Aciertos: 0
+    Fallos de página: 4
+    Lecturas del disco: 4
+    Escrituras en el disco: 0
+    Tiempo total: 40 ms
+    Tiempo esperando al disco: 40 ms
+    Marcos ocupados de media: 2,5
+9. El proceso A pide la página 3 (40 ms)
+  La página 3 de A no está en memoria: fallo de página. No queda ningún marco libre, así que otra página tiene que salir. [cuentas, proceso-a/peticion-3]
+10. Elige qué página sale (50 ms)
+  Sale la página 1 de A, del marco 0, elegida al azar. [memoria/marco-0]
+  La página 1 de A está sucia: se escribe en el disco antes de dejar libre el marco 0. [memoria/marco-0, disco/a-1, disco, cuentas]
+11. Trae la página 3 de A al marco 0 (60 ms)
+  La página 3 de A llega del disco al marco 0. [memoria/marco-0, cuentas, disco, proceso-a/peticion-3]
+12. El proceso A pide la página 1 (60 ms)
+  La página 1 de A no está en memoria: fallo de página. No queda ningún marco libre, así que otra página tiene que salir. [cuentas, proceso-a/peticion-4]
+13. Elige qué página sale (60 ms)
+  Sale la página 3 de A, del marco 0, elegida al azar. [memoria/marco-0]
+  La página 3 de A está limpia: el disco ya tiene una copia igual, así que el marco 0 queda libre sin escribir nada. [memoria/marco-0]
+14. Trae la página 1 de A al marco 0 (70 ms)
+  La página 1 de A llega del disco al marco 0. [memoria/marco-0, cuentas, disco, proceso-a/peticion-4]
+15. El proceso B pide la página 2 (70 ms)
+  La página 2 de B no está en memoria: fallo de página. No queda ningún marco libre, así que otra página tiene que salir. [cuentas, proceso-b/peticion-3]
+16. Elige qué página sale (80 ms)
+  Sale la página 4 de B, del marco 3, elegida al azar. [memoria/marco-3]
+  La página 4 de B está sucia: se escribe en el disco antes de dejar libre el marco 3. [memoria/marco-3, disco/b-4, disco, cuentas]
+17. Trae la página 2 de B al marco 3 (90 ms)
+  La página 2 de B llega del disco al marco 3. [memoria/marco-3, cuentas, disco, proceso-b/peticion-3]
+18. El proceso B pide la página 1 (90 ms)
+  La página 1 de B está en el marco 2: acierto. [memoria/marco-2, cuentas, proceso-b/peticion-4]

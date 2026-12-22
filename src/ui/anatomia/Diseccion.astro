@@ -65,7 +65,8 @@ const conHoja = diseccion !== undefined && reclamarHoja(Astro.locals);
 {ponerEstilos && <style is:inline set:html={diseccionCss}></style>}
 {diseccion === undefined || indice === null ? (
   <EnObras
-    frase="Aquí irá un programa para tocar pieza a pieza, que todavía se está preparando."
+    que="un programa para tocar pieza a pieza"
+    falta="Todavía se está preparando"
     data-diseccion={id}
   />
 ) : (

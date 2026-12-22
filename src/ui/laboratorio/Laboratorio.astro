@@ -1,5 +1,6 @@
 ---
 import EnObras from '#ui/texto/EnObras.astro';
+import { tituloDeLaMesa } from './titulo.ts';
 
 interface Props {
   id: string;
@@ -9,7 +10,10 @@ const { id, escena } = Astro.props;
 ---
 
 <EnObras
-  frase="Aquí irá un laboratorio que todavía se está construyendo."
+  que="un laboratorio"
+  falta="Todavía se está construyendo"
+  elemento={`laboratorio:${id}`}
+  titulo={tituloDeLaMesa(Astro.locals, id, escena)}
   data-laboratorio={id}
   data-escena={escena}
 />

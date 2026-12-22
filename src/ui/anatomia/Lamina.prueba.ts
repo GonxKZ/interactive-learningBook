@@ -43,7 +43,7 @@ describe('<Lamina>', () => {
     const { html, informe } = await enCapitulo({ id: 'lam-por-hacer', pieza: 'la-que-sea' });
     expect(informe).toBeNull();
     expect(html).toMatch(/<figure[^>]* data-en-obras[^>]* data-lamina="lam-por-hacer"/u);
-    expect(html).toContain('Aquí irá una lámina que todavía se está dibujando.');
+    expect(html).toContain('Aquí irá una lámina. Todavía se está dibujando.');
     expect(html).not.toMatch(/<script|anatomia-viva|lamina__/u);
   });
 

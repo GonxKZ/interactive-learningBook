@@ -9,7 +9,9 @@ const { id, capas } = Astro.props;
 ---
 
 <EnObras
-  frase="Aquí irá el mismo programa visto por dentro, hasta las instrucciones que ejecuta la máquina."
+  que="el programa por dentro"
+  falta="Todavía se está preparando"
+  elemento={`rayosx:${id}`}
   data-rayosx={id}
   data-capas={capas?.join(' ')}
 />

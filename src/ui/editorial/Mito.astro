@@ -1,8 +1,10 @@
 ---
+import EnObras from '#ui/texto/EnObras.astro';
+
 interface Props {
   n: number;
 }
 const { n } = Astro.props;
 ---
 
-<section data-mito={n}></section>
+<EnObras que="un mito" falta="Todavía se está dibujando" elemento={`mito:${n}`} data-mito={n} />

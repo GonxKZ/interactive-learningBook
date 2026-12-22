@@ -10,7 +10,9 @@ const { id, desde, hasta } = Astro.props;
 ---
 
 <EnObras
-  frase="Aquí irá este programa, para seguirlo línea a línea."
+  que="el programa paso a paso"
+  falta="Todavía se está preparando"
+  elemento={`ejemplo:${id}`}
   data-ejecucion={id}
   data-desde={desde}
   data-hasta={hasta}

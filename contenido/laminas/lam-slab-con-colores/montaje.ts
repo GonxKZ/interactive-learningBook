@@ -5,6 +5,8 @@
  * así que los slabs y la caché miden lo mismo de lado a lado, y cada línea cae en el conjunto que tiene justo
  * delante. Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Cada unidad es un centímetro de papel.
  */
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 export const BYTES_DE_SLAB = 4096;
@@ -24,9 +26,23 @@ export interface Estado {
   readonly leidos: number;
   /** Si los slabs se turnan entre los dos colores o empiezan todos en el byte 0. */
   readonly repartidos: boolean;
+  /** Por dónde va la dirección del objeto que se libera, del segundo slab a la lista. `null` si no se libera nada. */
+  readonly libera?: 'objeto' | 'pagina' | 'ficha' | 'lista' | null;
 }
 
-export const INICIAL: Estado = { leidos: 4, repartidos: true };
+export const REPOSO: Estado = { leidos: 4, repartidos: true };
+
+/** De qué slabs se ha leído ya, o por dónde va lo que se libera, al llegar a cada paso. */
+const PASOS = {
+  'dos-primeros-objetos': ([0, 0, 1, 1, 1, 2] as const).map((leidos) => ({ ...REPOSO, leidos })),
+  'liberar-sin-buscar': (['objeto', 'pagina', 'ficha', 'lista'] as const).map((libera) => ({
+    ...REPOSO,
+    leidos: 0,
+    libera,
+  })),
+} as const satisfies Readonly<Record<string, readonly Estado[]>>;
+export const estadoDelPaso = ((recorrido, paso) =>
+  suPaso<Estado>(PASOS[suRecorrido(PASOS, recorrido)], paso)) satisfies EstadoDelPaso<Estado>;
 
 const esCorrido = (slab: number): boolean => slab % 2 === 1;
 
@@ -66,7 +82,12 @@ function trozo(
   };
 }
 
-function solidosDelSlab(slab: number, { leidos, repartidos }: Estado): readonly Solido[] {
+/** El slab del que se libera un objeto, y cuál de los diecinueve que siguen al primero. */
+const DE_DONDE_LIBERA = 1;
+const CUAL_LIBERA = 11;
+
+function solidosDelSlab(slab: number, { leidos, repartidos, libera }: Estado): readonly Solido[] {
+  const enEste = slab === DE_DONDE_LIBERA ? libera : null;
   const pieza = esCorrido(slab) ? 'slab-corrido' : 'slab-recto';
   const corrido = lineaDe(slab, repartidos) * LINEA;
   const finDeObjetos = corrido + OBJETOS * BYTES_DE_OBJETO;
@@ -79,6 +100,7 @@ function solidosDelSlab(slab: number, { leidos, repartidos }: Estado): readonly 
       en: [0, 0, sitioDe(slab)],
       mide: [CONJUNTOS, ALTO_DE_TABLA, FONDO_DE_SLAB],
       material: 'carton',
+      luz: enEste === 'pagina' ? 1 : 0,
       turno: 0,
     },
     {
@@ -97,7 +119,14 @@ function solidosDelSlab(slab: number, { leidos, repartidos }: Estado): readonly 
       pieza: `${pieza}/objetos`,
       en: [primero.en[0] + enUnidades(BYTES_DE_OBJETO), ALTO_DE_TABLA, sitioDe(slab)],
       material: 'papel',
-      copias: { cuantas: [OBJETOS - 1, 1, 1], paso: [enUnidades(BYTES_DE_OBJETO), 0, 0] },
+      copias: {
+        cuantas: [OBJETOS - 1, 1, 1],
+        paso: [enUnidades(BYTES_DE_OBJETO), 0, 0],
+        luces: Uint8Array.from({ length: OBJETOS - 1 }, (_, copia) =>
+          enEste === 'objeto' && copia === CUAL_LIBERA ? 255 : 0,
+        ),
+        edicion: enEste === 'objeto' ? 1 : 0,
+      },
       aparte: [0, 2.5, 0],
       turno: 0.4,
     },
@@ -107,6 +136,7 @@ function solidosDelSlab(slab: number, { leidos, repartidos }: Estado): readonly 
       pieza: `${pieza}/ficha`,
       material: 'papel',
       tono: -0.5,
+      luz: enEste === 'ficha' ? 1 : 0,
       aparte: [2.5, 0, 0],
       turno: 0.6,
     },
@@ -133,7 +163,7 @@ const SITIO_DE_LA_L1 = 10;
 const CELDA: V3 = [0.8, 0.5, 0.8];
 
 /** La tarjeta de la caché de objetos, a la izquierda, con un hilo a cada slab de su lista. */
-const LISTA: readonly Solido[] = [
+const lista = ({ libera }: Estado): readonly Solido[] => [
   {
     id: 'cache-de-objetos',
     pieza: 'cache-de-objetos',
@@ -141,6 +171,7 @@ const LISTA: readonly Solido[] = [
     en: [IZQUIERDA - 7, 0, sitioDe(1.5)],
     mide: [6, 0.4, 7],
     material: 'carton',
+    luz: libera === 'lista' ? 1 : 0,
     turno: 0,
   },
   ...Array.from({ length: SLABS }, (_, slab): Solido => ({
@@ -152,6 +183,7 @@ const LISTA: readonly Solido[] = [
     radio: 0.06,
     arco: 0.25,
     material: 'papel',
+    luz: libera === 'lista' && slab === DE_DONDE_LIBERA ? 1 : 0,
     turno: 0,
   })),
 ];
@@ -210,7 +242,7 @@ export const montaje = (estado: Estado): Montaje => ({
   metros: 0.01,
   pose: { mira: [0, 0, 1], distancia: 96, grados: -22, altura: 46 },
   solidos: [
-    ...LISTA,
+    ...lista(estado),
     ...Array.from({ length: SLABS }, (_, slab) => solidosDelSlab(slab, estado)).flat(),
     REGLA,
     TAPA_DE_LA_L1,

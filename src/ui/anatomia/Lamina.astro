@@ -46,7 +46,7 @@ const estilos = compuesta?.estampa?.estilos ?? '';
 {primeraEnPagina && <style is:inline set:html={estilosBase}></style>}
 {estilos !== '' && <style is:inline set:html={estilos}></style>}
 {compuesta === null ? (
-  <EnObras frase="Aquí irá una lámina que todavía se está dibujando." data-lamina={id} />
+  <EnObras que="una lámina" falta="Todavía se está dibujando" data-lamina={id} />
 ) : (
   <>
     <anatomia-viva

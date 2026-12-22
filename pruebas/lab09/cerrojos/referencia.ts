@@ -6,7 +6,7 @@
  * cambian la respuesta: si pueden entrar dos y si puede llegar un momento en el que ya no entre nadie.
  */
 
-/** Lo que un paso puede hacer con la memoria compartida. Cada paso la toca una vez como mucho. */
+/** Lo que un paso puede hacer con la memoria compartida. */
 interface Vista {
   readonly leer: (lugar: string) => number;
   /** Con `fuerte`, no se queda en el búfer. */
@@ -221,6 +221,35 @@ const conCerrojos = (ordenes: readonly (readonly [string, string])[]): Referenci
     escribe(primero, 0, 0, true),
   ]),
 });
+
+/**
+ * Uno espera en una variable de condición a que `listo` valga 1, y el otro lo pone y avisa. Cada uno lo hace una
+ * vez, porque `listo` no vuelve a 0.
+ */
+export const esperarAviso = (avisaConCerrojo: boolean): Referencia => {
+  const coger = (a: number, si: number): Paso =>
+    atomica((memoria) => (memoria.cambiar('m', () => 1) === 0 ? a : si));
+  const espera: readonly Paso[] = [
+    coger(1, 0),
+    lee((memoria) => (memoria.leer('listo') === 0 ? 2 : 4)),
+    atomica((memoria) => {
+      memoria.escribir('m', 0, true);
+      memoria.dormir('cv');
+      return 3;
+    }),
+    coger(1, 3),
+    escribe('m', 0, 0, true),
+  ];
+  const avisa: readonly Paso[] = avisaConCerrojo
+    ? [
+        coger(1, 0),
+        escribe('listo', 1, 2, false),
+        atomica((memoria) => (memoria.despertar('cv'), 3)),
+        escribe('m', 0, 0, true),
+      ]
+    : [escribe('listo', 1, 1, false), atomica((memoria) => (memoria.despertar('cv'), 0))];
+  return { inicio: { m: 0, listo: 0 }, vueltas: 1, hilos: [espera, avisa] };
+};
 
 export const dosCerrojos = (mismoOrden: boolean): Referencia =>
   conCerrojos([['a', 'b'], mismoOrden ? ['a', 'b'] : ['b', 'a']]);

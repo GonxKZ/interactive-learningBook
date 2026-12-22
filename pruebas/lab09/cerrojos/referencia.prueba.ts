@@ -19,6 +19,8 @@ const PAREJAS: readonly (readonly [Algoritmo, referencia.Referencia])[] = [
   [mesa.conTurno(3), referencia.conTurno],
   [mesa.mcs(3), referencia.mcs(3)],
   [mesa.mutexConFutex(3), referencia.mutexConFutex(3)],
+  [mesa.esperarAviso(false), referencia.esperarAviso(false)],
+  [mesa.esperarAviso(true), referencia.esperarAviso(true)],
   [mesa.dosCerrojos(false), referencia.dosCerrojos(false)],
   [mesa.dosCerrojos(true), referencia.dosCerrojos(true)],
   [mesa.filosofos(4, false), referencia.filosofos(4, false)],

@@ -1,0 +1,34 @@
+{
+  "id": "sobrevivir-a-un-apagon/morir-al-guardar",
+  "huella": "471f24b84215236075ae4d349d4451cc677026129c871247bb959aae4420be04",
+  "huellas": {
+    "manifiesto": "7dff9f7b9290868a62254491660ac5e792cb6aade4061b11faba3b67cc77df87",
+    "archivos": [
+      {
+        "nombre": "guardar.c",
+        "huella": "5fd127352625c8ee57cfacacfb6fd63c29052787c2f6acaa112a527cd0caface"
+      },
+      {
+        "nombre": "probar.sh",
+        "huella": "36d64251a13e30bd9cd97eda6a167eab1c9c52b4626e27471f284ad2a885cb14"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:38:27.767Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -Wno-unused-result -O2 guardar.c -o guardar && bash probar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "encima, muere tras 1: []\nencima, muere tras 2: [texto ]\nencima, muere tras 3: [texto nuevo]\nencima, muere tras 4: [texto nuevo]\nencima, muere tras 5: [texto nuevo]\nrenombrando, muere tras 1: [el de antes]\nrenombrando, muere tras 2: [el de antes]\nrenombrando, muere tras 3: [el de antes]\nrenombrando, muere tras 4: [el de antes]\nrenombrando, muere tras 5: [texto nuevo]\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 /**
  * Lo que dice C23 de las mismas cuentas (N3220), con los tipos de x86-64 en Linux (LP64: `int` de
- * 32 bits y `long` de 64, tabla 3.1 del psABI) y las decisiones que GCC documenta para lo que el
+ * 32 bits y `long` de 64, figura 3.1 del psABI) y las decisiones que GCC documenta para lo que el
  * estándar deja a la implementación (manual de GCC, §4.5).
  *
  * El motor no traduce C a instrucciones: calcula el valor de la expresión según el estándar y dice si

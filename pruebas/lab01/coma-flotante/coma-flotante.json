@@ -8,6 +8,68 @@
   "muestras": 2000,
   "casos": 1451776,
   "diferencias": 0,
+  "comparaciones": {
+    "casos": 87136,
+    "diferencias": 0,
+    "grupos": [
+      {
+        "quien": "procesador",
+        "formato": "binary16",
+        "subnormales": true,
+        "casos": 3600,
+        "diferencias": 0,
+        "huella": "ed12d185ca2c673a3c0e911abf526cd446e7a3bfc4f8845ca11d0217bcd9ce17"
+      },
+      {
+        "quien": "procesador",
+        "formato": "binary32",
+        "subnormales": true,
+        "casos": 3600,
+        "diferencias": 0,
+        "huella": "f9747f4a0348f9c7ce4d15c40a3d7517de7d22d22f6e5a2e4e5c80e3cfb7c213"
+      },
+      {
+        "quien": "procesador",
+        "formato": "binary64",
+        "subnormales": true,
+        "casos": 3600,
+        "diferencias": 0,
+        "huella": "23236d1ba1a0fa43c476e46c05371796ca443d9ad35a96e809d0ff3664ce560d"
+      },
+      {
+        "quien": "procesador",
+        "formato": "binary32",
+        "subnormales": false,
+        "casos": 3600,
+        "diferencias": 0,
+        "huella": "7847b69bd77ba83fae6e99ae74a696a7f45d99d837c00a52ef55e247bd5eb520"
+      },
+      {
+        "quien": "procesador",
+        "formato": "binary64",
+        "subnormales": false,
+        "casos": 3600,
+        "diferencias": 0,
+        "huella": "beae4af42dcdedce3003819543372d3c1138e7e7c5779beb52dce5d207a23109"
+      },
+      {
+        "quien": "apfloat",
+        "formato": "ocho-bits",
+        "subnormales": true,
+        "casos": 65536,
+        "diferencias": 0,
+        "huella": "a9c24a6272582e02fed5873e049c19ba766e18b3e67694797eb2af8d1c948ba2"
+      },
+      {
+        "quien": "apfloat",
+        "formato": "bfloat16",
+        "subnormales": true,
+        "casos": 3600,
+        "diferencias": 0,
+        "huella": "f80181a1e35673fc6fd87510b245859890172e86fa0e37b3db1136eeabb2b9f3"
+      }
+    ]
+  },
   "decimales": {
     "casos": 46000,
     "diferencias": 0

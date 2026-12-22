@@ -147,8 +147,24 @@ describe('el motor de la mesa `enteros`', () => {
     const paso: AccionDeEnteros = { tipo: 'paso' };
     const texto = (anchura: AnchuraC, b: bigint): string =>
       narracion(motor.iniciar(con('shl', 1n, b, anchura)), paso);
-    expect(texto(64, 64n)).toContain('los seis bits de abajo de B, así que no se mueve nada');
-    expect(texto(32, 32n)).toContain('los cinco bits de abajo de B, así que no se mueve nada');
+    expect(texto(64, 64n)).toContain(
+      'En B hay un 64, pero el procesador solo mira sus seis bits de abajo, que valen 0. No se mueve nada.',
+    );
+    expect(texto(32, 32n)).toContain(
+      'En B hay un 32, pero el procesador solo mira sus cinco bits de abajo, que valen 0. No se mueve nada.',
+    );
+    expect(texto(32, 0n)).toContain('En B hay un 0. No se mueve nada.');
+  });
+
+  it('si B pide más posiciones de las que se mueven, lo dice al empezar y no lo repite', () => {
+    const recorte = 'En B hay un 34, pero el procesador solo mira sus cinco bits de abajo, que valen 2.';
+    const inicio = motor.iniciar(con('shl', 1n, 34n, 32));
+    expect(motor.examinar(inicio, 'cuenta')?.explicacion).toContain(recorte);
+    expect(narracion(inicio, { tipo: 'paso' })).toContain(`${recorte} Posición 1 de 2`);
+    expect(narracion(hacer(inicio, { tipo: 'paso' }), { tipo: 'paso' })).not.toContain('En B hay');
+    const entera = motor.iniciar(con('shl', 1n, 34n, 64));
+    expect(motor.examinar(entera, 'cuenta')?.explicacion).not.toContain('En B hay');
+    expect(narracion(entera, { tipo: 'paso' })).not.toContain('En B hay');
   });
 
   it('dice antes de darlo qué paso toca al dividir y al desplazar', () => {
@@ -215,6 +231,31 @@ describe('lo que dice C', () => {
     expect(explicacion(con('add', 0xffn, 1n, 8, 'con-signo'))).not.toContain(aviso);
   });
 
+  it('al ensanchar usa el tipo que tiene A, y avisa si la instrucción lo lee de otra manera', () => {
+    const { veredicto } = motor.iniciar(con('movsx', 0xfbn, 0n, 8, 'sin-signo'));
+    expect(veredicto).toMatchObject({ expresion: '(unsigned int)(unsigned char)251', valor: 251n });
+    expect(veredicto.explicacion).toContain('MOVSX lee estos bits con signo y los tipos de C, al revés');
+    expect(explicacion(con('movzx', 0xfbn, 0n))).toContain('MOVZX lee estos bits sin signo');
+    expect(explicacion(con('movsx', 0xfbn, 0n))).not.toContain('Ojo');
+    expect(explicacion(con('movsx', 0x7bn, 0n, 8, 'sin-signo'))).not.toContain('Ojo');
+    expect(explicacion(con('truncar', 0xfffbn, 0n, 16, 'sin-signo'))).not.toContain('Ojo');
+  });
+
+  it('las constantes que no caben en `long` se escriben de manera que C las admita', () => {
+    const expresion = (a: bigint, b: bigint, signo: Signo): string =>
+      motor.iniciar(con('add', a, b, 64, signo)).veredicto.expresion;
+    const minimo = 1n << 63n;
+    expect(expresion(mascara(64), minimo - 1n, 'sin-signo')).toBe(
+      '(unsigned long)18446744073709551615UL + (unsigned long)9223372036854775807',
+    );
+    expect(expresion(minimo, minimo + 1n, 'con-signo')).toBe(
+      '(long)(-9223372036854775807 - 1) + (long)-9223372036854775807',
+    );
+    expect(expresion(minimo, 1n, 'sin-signo')).toBe(
+      '(unsigned long)9223372036854775808UL + (unsigned long)1',
+    );
+  });
+
   it('no enseña el veredicto hasta que la cuenta termina', () => {
     const inicio = motor.iniciar(con('add', 1n, 1n));
     expect(motor.examinar(inicio, 'lenguaje')?.valor).toBe('por ver');
@@ -238,6 +279,47 @@ describe('la rueda', () => {
       vueltas: -1n,
       cruzadaConSigno: false,
     });
+  });
+
+  const aguja = (operacion: OperacionDeEnteros, a: bigint, b: bigint): string =>
+    motor.examinar(terminar(con(operacion, a, b)), 'rueda/aguja')?.explicacion ?? '';
+
+  it('cuenta las vueltas de un producto positivo, y lo que retrocede uno negativo', () => {
+    expect(aguja('mul', 0xf0n, 2n)).toContain('Lleva una vuelta completa, y ese número es la mitad alta');
+    expect(aguja('mul', 0xf0n, 0xfen)).toContain('Lleva 238 vueltas completas, y ese número');
+    expect(aguja('imul', 0xf0n, 0xfen)).toContain('Lleva 0 vueltas completas, y ese número');
+    // −16 × 2 = −32, 16 × −32 = −512, 16 × −16 = −256, −1 × 1 = −1 y 16 × −33 = −528.
+    const aMedias = 'la vuelta que está a medias cuenta como entera.';
+    expect(aguja('imul', 0xf0n, 2n)).toContain(
+      `Ha retrocedido 32 marcas desde el 0, y la mitad alta del producto es −1: ${aMedias}`,
+    );
+    expect(aguja('imul', 16n, 0xe0n)).toContain(
+      'Ha retrocedido 2 vueltas completas desde el 0, y la mitad alta del producto es −2.',
+    );
+    expect(aguja('imul', 16n, 0xf0n)).toContain('Ha retrocedido una vuelta completa desde el 0, y la mitad');
+    expect(aguja('imul', 0xffn, 1n)).toContain('Ha retrocedido 1 marca desde el 0');
+    expect(aguja('imul', 16n, 0xdfn)).toContain(
+      `Ha retrocedido 2 vueltas completas y 16 marcas desde el 0, y la mitad alta del producto es −3: ${aMedias}`,
+    );
+    expect(aguja('add', 1n, 1n)).not.toContain('Lleva');
+  });
+
+  it('cada costura señala a las banderas que decide, y a ninguna si no decide nada', () => {
+    const decide = (operacion: OperacionDeEnteros, costura: string): readonly string[] =>
+      (motor.examinar(terminar(con(operacion, 0x81n, 3n)), costura)?.relaciones ?? []).map(
+        ({ hacia }) => hacia,
+      );
+    const deCada = (operacion: OperacionDeEnteros): readonly (readonly string[])[] => [
+      decide(operacion, 'rueda/costura-sin-signo'),
+      decide(operacion, 'rueda/costura-con-signo'),
+    ];
+    const [cf, of] = ['banderas/cf', 'banderas/of'];
+    for (const operacion of ['add', 'sub', 'cmp', 'neg'] as const)
+      expect(deCada(operacion), operacion).toEqual([[cf], [of]]);
+    expect(deCada('mul')).toEqual([[cf, of], []]);
+    expect(deCada('imul')).toEqual([[], [cf, of]]);
+    for (const operacion of ['div', 'idiv', 'shl', 'ror', 'and', 'not', 'movsx'] as const)
+      expect(deCada(operacion), operacion).toEqual([[], []]);
   });
 
   it('al ensanchar, la rueda se hace más grande', () => {

@@ -14,10 +14,10 @@ export const fichaDeEnteros: FichaDeMesa = {
   representa: [
     'Veinte operaciones con registros de 8, 16, 32 y 64 bits. Todas las parejas de 8 bits y más de un millón de casos de las demás dan los mismos bits y las mismas banderas que un Ryzen 9 8945HS.',
     'Las cuatro banderas que un programa consulta después de una cuenta: acarreo (CF), desbordamiento (OF), signo (SF) y cero (ZF).',
-    'Lo que dice C23 de la misma cuenta con los tipos de Linux en x86-64: conversiones, valor y comportamiento indefinido, comprobado con GCC 15.2, Clang 21 y UBSan.',
+    'Lo que dice C23 de la misma cuenta con los tipos de Linux en x86-64: conversiones, valor y comportamiento indefinido, comprobado con GCC 15.2, Clang 21 y UBSan, el detector de comportamiento indefinido que traen los dos.',
   ],
   omite: [
-    'Cómo lo hace el circuito y lo que tarda. Aquí las columnas van de una en una. Un Zen 4 suma en un ciclo, multiplica en tres y divide 64 bits en entre 10 y 18, así que saca varios bits del cociente en cada uno.',
+    'Cómo lo hace el circuito y lo que tarda. Aquí las columnas van de una en una. Un Zen 4 suma en un ciclo, tiene la mitad baja de un producto en tres y divide 64 bits en entre 10 y 18, así que saca varios bits del cociente en cada uno.',
     'Las banderas de paridad (PF) y de acarreo auxiliar (AF), que no hacen falta para comparar números.',
     'Dividir un número del doble de bits que el divisor, que es lo que admite DIV. Aquí A siempre se ensancha antes, como hacen los compiladores con dos operandos del mismo tipo.',
     'Los números de 128 bits, los `_BitInt` de C23 y la suma que recoge el acarreo de otra (ADC), con la que se suman números más largos que un registro.',
@@ -120,7 +120,7 @@ const menosUnoFrenteACero: EscenarioDeEnteros = {
     },
     explicacion: ([mezcla, iguales]) => {
       const { a, veredicto } = mezcla.estado;
-      return `Al mezclar un \`int\` con un \`unsigned int\`, C convierte los dos en \`unsigned int\`. Los bits de −1 leídos sin signo son ${decimal(a)}, que no es menor que 0, y la comparación vale ${sinSigno(veredicto.valor)}. Entre dos \`int\` vale ${sinSigno(iguales.estado.veredicto.valor)}. La resta y las banderas son iguales en las dos historias; lo que cambia es la bandera que mira el compilador.`;
+      return `Al mezclar un \`int\` con un \`unsigned int\`, C convierte los dos en \`unsigned int\`. Los bits de −1 leídos sin signo son ${decimal(a)}, que no es menor que 0, y la comparación vale ${sinSigno(veredicto.valor)}. Entre dos \`int\` vale ${sinSigno(iguales.estado.veredicto.valor)}. La resta y las banderas son iguales en las dos historias. Lo que cambia es en cuáles se fija el programa: en SF y OF si hay signo, y en CF si no.`;
     },
   },
 };
@@ -145,7 +145,7 @@ const restarEsGirar: EscenarioDeEnteros = {
       laQueSeCumple(resultadoDe(estado) === 0n, resultadoDe(estado) === 2n, resultadoDe(estado) === 0xfen),
     explicacion: ([{ estado }]) => {
       const queda = resultadoDe(estado);
-      return `Desde el 3, la aguja retrocede cinco marcas, pasa por el 0 y se para en ${bits(queda, 8)}. Sin signo ahí pone ${sinSigno(queda)} y con signo, ${conSigno(queda, 8)}. El procesador no se queda en 0 ni se detiene; solo deja encendido el acarreo (CF = ${String(estado.banderas.cf)}) para quien quiera enterarse.`;
+      return `Restar 5 es retroceder cinco marcas, y el procesador llega al mismo sitio por el otro lado. Avanza las 251 que le faltan al 5 para dar la vuelta entera, y se para en ${bits(queda, 8)}. Sin signo ahí pone ${sinSigno(queda)} y con signo, ${conSigno(queda, 8)}. Por el camino la aguja no ha cruzado el 0. En una resta eso quiere decir que ha habido que pedir prestado, y el acarreo queda encendido (CF = ${String(estado.banderas.cf)}) para quien quiera enterarse.`;
     },
   },
 };
@@ -241,7 +241,7 @@ const dividirNoEsDesplazar: EscenarioDeEnteros = {
     },
     explicacion: ([division, desplazamiento]) => {
       const [p, s] = [division.estado.final, desplazamiento.estado.final];
-      return `−7 entre 2 es −3,5 y hay que redondear. La división se acerca al cero y da ${conSigno(p?.resultado ?? null, 8)}, con ${conSigno(p?.otraMitad ?? null, 8)} de resto. El desplazamiento tira el bit que sobra, que siempre vale 1 o nada, y por eso baja: da ${conSigno(s?.resultado ?? null, 8)}. Con números positivos coinciden, y de ahí viene la costumbre. Un compilador que cambia la división por un desplazamiento tiene que sumar antes 1 a los negativos.`;
+      return `−7 entre 2 es −3,5 y hay que redondear. La división se acerca al cero y da ${conSigno(p?.resultado ?? null, 8)}, con ${conSigno(p?.otraMitad ?? null, 8)} de resto. Al desplazar se pierde el bit de las unidades. Ese bit suma 1 o no suma nada, así que quitarlo nunca hace subir el número: da ${conSigno(s?.resultado ?? null, 8)}. Con números positivos coinciden, y de ahí viene la costumbre. Un compilador que cambia la división por un desplazamiento tiene que sumar antes 1 a los negativos.`;
     },
   },
 };

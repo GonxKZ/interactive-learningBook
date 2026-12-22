@@ -58,6 +58,9 @@ export type Cuenta =
   | {
       readonly clase: 'desplazar';
       readonly como: Giro;
+      /** Lo que hay en B, sin recortar. */
+      readonly pedidas: bigint;
+      /** Las que se mueven de verdad: el procesador solo mira los bits de abajo de B. */
       readonly total: number;
       readonly hechas: number;
       readonly patron: bigint;
@@ -109,12 +112,13 @@ export type Movimiento =
   | {
       readonly tipo: 'desplazar';
       readonly como: Giro;
+      readonly pedidas: bigint;
       readonly hechas: number;
       readonly total: number;
       readonly sale: 0 | 1;
       readonly patron: bigint;
     }
-  | { readonly tipo: 'no-mover'; readonly como: Giro }
+  | { readonly tipo: 'no-mover'; readonly como: Giro; readonly pedidas: bigint }
   | { readonly tipo: 'directa'; readonly operacion: OperacionDirecta };
 
 export interface Final {
@@ -212,6 +216,7 @@ export function empezar({ operacion, anchura, a, b, hasta = anchura }: Entrada):
       return {
         clase: 'desplazar',
         como: operacion,
+        pedidas: b,
         total: cuentaEfectiva(anchura, b),
         hechas: 0,
         patron: a,
@@ -337,14 +342,15 @@ function rotarUna(anchura: number, valor: bigint, como: 'rol' | 'ror'): { valor:
 }
 
 function avanzarGiro(cuenta: Cuenta & { readonly clase: 'desplazar' }, anchura: AnchuraC): Paso {
-  const { como, total, patron } = cuenta;
-  if (total === 0) return { cuenta, movimiento: { tipo: 'no-mover', como }, final: soloResultado(patron) };
+  const { como, pedidas, total, patron } = cuenta;
+  if (total === 0)
+    return { cuenta, movimiento: { tipo: 'no-mover', como, pedidas }, final: soloResultado(patron) };
   const { valor, sale } =
     como === 'rol' || como === 'ror' ? rotarUna(anchura, patron, como) : desplazarUna(anchura, patron, como);
   const hechas = cuenta.hechas + 1;
   return {
     cuenta: { ...cuenta, hechas, patron: valor, salido: sale },
-    movimiento: { tipo: 'desplazar', como, hechas, total, sale, patron: valor },
+    movimiento: { tipo: 'desplazar', como, pedidas, hechas, total, sale, patron: valor },
     final: hechas === total ? soloResultado(valor) : null,
   };
 }

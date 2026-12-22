@@ -22,7 +22,7 @@ describe('el montaje de los caminos de un byte', () => {
 
   it('hay un estado por cada paso que cuenta la lámina', () => {
     expect(Object.fromEntries(Object.entries(PASOS).map(([id, pasos]) => [id, pasos.length]))).toEqual(
-      Object.fromEntries((lamina.recorridos ?? []).map(({ id, pasos }) => [id, pasos.length])),
+      Object.fromEntries(lamina.recorridos.map(({ id, pasos }) => [id, pasos.length])),
     );
   });
 

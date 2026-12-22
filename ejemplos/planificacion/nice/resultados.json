@@ -1,0 +1,53 @@
+{
+  "id": "planificacion/nice",
+  "huella": "52ac21b6b2071a55037bdca82235dfadbb4a2ab2c4e6704b9f456614c45e75c8",
+  "huellas": {
+    "manifiesto": "9d266de156005e3744d31d1f29e98e0650beae259a0a535c90f8aa730e5c3c84",
+    "archivos": [
+      {
+        "nombre": "gira.c",
+        "huella": "49d5ed4763119a69674510404eb6eef60a14c5b1be1a80a8f4fd0db743fa239e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:42:48.383Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 gira.c -o gira",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "iguales",
+      "orden": "taskset -c 3 ./gira A & taskset -c 3 ./gira B & wait",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "A: 1.67 s de procesador\nB: 1.66 s de procesador\n",
+      "errores": ""
+    },
+    {
+      "id": "cinco",
+      "orden": "taskset -c 3 ./gira A & nice -n 5 taskset -c 3 ./gira B & wait",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "B: 0.89 s de procesador\nA: 2.72 s de procesador\n",
+      "errores": ""
+    },
+    {
+      "id": "diez",
+      "orden": "taskset -c 3 ./gira A & nice -n 10 taskset -c 3 ./gira B & wait",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "B: 0.35 s de procesador\nA: 3.11 s de procesador\n",
+      "errores": ""
+    }
+  ]
+}

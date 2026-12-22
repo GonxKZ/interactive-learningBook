@@ -11,11 +11,12 @@ pnpm contenido:comprobar                          # el libro entero
 
 ## Qué te dice
 
-Divide lo que encuentra en tres partes, según quién tiene que hacer algo.
+Divide lo que encuentra en cuatro partes, según quién tiene que hacer algo.
 
 1. **Hilos sueltos.** Los atas tú. Cada uno lleva el archivo, la línea, lo que pasa y cómo se arregla. Con uno solo, la orden falla y la construcción del sitio se detiene.
 2. **Por hacer en este capítulo.** Láminas, instrumentos y rayos X tuyos que ya están en el texto y cuyo archivo falta. Puedes entregar el texto sin ellos.
-3. **Lo harán otros.** Términos, apartados y laboratorios que nombras y que otra persona no ha escrito todavía. No tienes que tocar nada: el aviso desaparece cuando lleguen.
+3. **Para que lo mires tú.** Términos que has escrito sin enlazar y que el libro explica más adelante. Es un consejo, y nunca impide entregar.
+4. **Lo harán otros.** Términos, apartados y laboratorios que nombras y que otra persona no ha escrito todavía. No tienes que tocar nada: el aviso desaparece cuando lleguen.
 
 ```text
 contenido/v1/cache.mdx:3
@@ -51,6 +52,23 @@ Suele ser una errata, y la herramienta te propone el nombre bueno. Si es un tér
 Antes:   <T id="direccion">dirección</T>
 Después: <T id="direccion-de-memoria">dirección</T>
 ```
+
+### «x» va sin enlazar y lo explica más adelante otro capítulo
+
+Has escrito el término como una palabra corriente. Si el lector lo necesita ahí, adelántalo: el aviso trae la marca lista para copiar.
+
+```mdx
+Antes:   Cada proceso tiene su espacio de direcciones.
+Después: Cada proceso tiene su <T id="espacio-de-direcciones" adelanto="las direcciones que puede usar, que son solo suyas">espacio de direcciones</T>.
+```
+
+A veces la frase coincide y no es el término: «esa línea no crea un tipo nuevo». Díselo en cualquier sitio del capítulo, con comas si son varios. El comentario no se publica.
+
+```mdx
+{/* sin enlazar: tipo nuevo, sin esperas */}
+```
+
+Solo busca términos de dos palabras o más, y no mira titulares, citas ni código. Los de una sola palabra («valor», «vista») se confunden con palabras corrientes, así que esos los miras tú.
 
 ### Adelanta «x», que el lector ya conoce
 
@@ -248,6 +266,6 @@ En desarrollo, el servidor pasa la misma comprobación cada vez que guardas y la
 
 ## Lo que no mira
 
-No sabe si una palabra técnica que has escrito sin enlazar necesita explicación, si una cifra lleva su cita ni si lo que dices es verdad. Eso lo lees tú.
+No ve los términos de una sola palabra ni las siglas que escribes sin enlazar. Tampoco sabe si una cifra lleva su cita ni si lo que dices es verdad. Eso lo lees tú.
 
 Si un aviso no tiene razón, cuéntalo con su línea. Se corrige la herramienta, y el texto se queda como está.

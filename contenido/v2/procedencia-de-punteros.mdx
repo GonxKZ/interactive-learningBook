@@ -1,0 +1,511 @@
+Hay dos variables, `y` con un 2 y `x` con un 1. `p` apunta justo detrás de `x`, `q` apunta a `y`, y si resulta que los dos punteros guardan los mismos ocho bytes, el programa escribe un 11 por `p`.
+
+<Codigo ejemplo="procedencia-de-punteros/vecinos" archivo="vecinos.c" resalta="7-10" />
+
+<Predice
+  id="escribir-por-uno-leer-por-otro"
+  pregunta="Compilado con GCC y `-O2`, `memcmp` dice que los bytes son iguales y se entra en el `if`. ¿Qué imprime?"
+  ejemplo="procedencia-de-punteros/vecinos"
+  paso="gcc-o2"
+>
+  <Opcion salida="y=11 *p=11 *q=11">y=11 *p=11 *q=11</Opcion>
+  <Opcion salida="y=2 *p=11 *q=2">y=2 *p=11 *q=2</Opcion>
+  <Opcion salida="y=2 *p=2 *q=2">y=2 *p=2 *q=2</Opcion>
+  <Respuesta>
+
+  Por `p` se lee el 11 que se acaba de escribir y por `q` se sigue leyendo el 2.
+
+  <Salida ejemplo="procedencia-de-punteros/vecinos" paso="gcc-o2" />
+
+  </Respuesta>
+</Predice>
+
+## La misma dirección, dos valores
+
+<Desarrolla tema="mismos-bytes-distinto-puntero" />
+
+`&x + 1` es una dirección legítima. C deja apuntar una posición más allá del final de un array, y una variable suelta cuenta como un array de un elemento <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.7, párrs. 8 y 9" />. Se puede calcular y se puede comparar. Lo que la norma prohíbe, en la última frase de ese párrafo, es usarla con `*`. Así que `*p = 11` es <T id="comportamiento-indefinido" adelanto="lo que la norma deja sin definir, de modo que el compilador puede suponer que no ocurre">comportamiento indefinido</T>, y lo es aunque en esa dirección haya un `int` de verdad que se llama `y`.
+
+El programa comprueba con `memcmp` que las dos direcciones coinciden, y la comprobación no miente. Lo que falla es la conclusión de que, como coinciden, da igual usar una que otra.
+
+El caso solo se ve si el compilador coloca las dos variables en ese orden y sin hueco. GCC las pone así con `-O2`. En `al-reves.c` se declaran primero `x` y luego `y`.
+
+<Salida ejemplo="procedencia-de-punteros/vecinos" paso="niveles" />
+
+En las tres líneas que terminan en `11 11 11` se ha cometido el mismo error y no se nota. Que un programa así salga bien depende de quién lo compile y de cómo coloque las cosas.
+
+### El 2 está escrito en la instrucción
+
+Clang hace lo mismo en cuanto se le da una ocasión más sencilla. Esta función escribe un 2 en `y`, un 11 en `x[i]` y devuelve `y`.
+
+<RayosX id="rx-mismos-bytes-distinto-puntero" />
+
+`x` tiene un solo elemento. Si `i` vale 1 y `y` está justo detrás, el 11 cae en `y`. Con `-O2`, esto es lo que pasa al llamar a `f` con la distancia que separa las dos variables:
+
+<Salida ejemplo="procedencia-de-punteros/indice" paso="clang-o2" />
+
+En la memoria hay un 11 y la función ha devuelto 2. El compilador ha visto dos direcciones que salen de variables distintas, una de `y` y otra de `x`, y ha dado por hecho que lo escrito por la segunda no toca la primera. No ha necesitado saber cuánto vale `i`. Con la misma función escrita para una tarjeta gráfica, `nvcc` hace lo mismo.
+
+<Salida ejemplo="procedencia-de-punteros/indice" paso="gpu" />
+
+El 2 se guarda en `%r1`, y `%r1` es lo que se devuelve. Entre medias no hay ninguna lectura, que en ese lenguaje sería un `ld.global`.
+
+Sin ese supuesto, después de cada `x[i] = …` habría que volver a leer todas las variables del programa cuya dirección conozca alguien. Cada bucle que rellena un array lo pagaría en cada vuelta.
+
+## Lo que un puntero lleva además de la dirección
+
+<Desarrolla tema="que-es-la-procedencia" />
+
+A cada puntero le corresponde un objeto del que ha salido. `&x + 1` ha salido de `x`, y sigue siendo de `x` por mucho que se le sume. A eso lo llamamos <Define id="procedencia">procedencia</Define>, en inglés *provenance*: la memoria de la que viene un puntero y la única a la que tiene permiso para acceder. Un puntero son, entonces, dos cosas, una dirección que dice dónde y una procedencia que dice de quién.
+
+<Lamina id="lam-direccion-y-procedencia" />
+
+Una taquilla de estación tiene un número y una llave. Dos personas pueden llevar apuntado el 27, una porque es su taquilla y otra porque ha contado una más desde la 26. El número es el mismo. La llave la tiene la primera.
+
+La dirección ocupa ocho bytes. <Epi c="implementacion">La procedencia no ocupa ninguno en un x86-64</Epi>, y por eso `memcmp` no la ve. Vive en las reglas del lenguaje y en los apuntes del compilador mientras traduce. Cuando el programa corre ya no queda nada de ella, salvo sus consecuencias, como el `mov eax, 2` de antes.
+
+No hay que confundirla con el <T id="tipo-efectivo">tipo efectivo</T>, que dice con qué tipos se puede mirar un objeto (<C id="tipo-efectivo-y-aliasing">Qué puede apuntar a qué</C>). Aquí todo es `int`. Quitar la suposición de los tipos no cambia el resultado, y quitar uno de los análisis de punteros de GCC, `-ftree-pta`, tampoco, porque el compilador sabe de dónde sale cada puntero por más de un camino.
+
+<Salida ejemplo="procedencia-de-punteros/vecinos" paso="opciones" />
+
+### Un bloque nuevo en el mismo sitio
+
+La procedencia también distingue objetos que han vivido en la misma dirección en momentos distintos. `realloc` cambia el tamaño de un bloque de `malloc`, y puede hacerlo sin moverlo.
+
+<Codigo ejemplo="procedencia-de-punteros/mudanza" archivo="mudanza.c" />
+
+<Predice
+  id="el-bloque-que-no-se-mueve"
+  pregunta="`realloc` devuelve la misma dirección y `p == q` es cierto. Compilado con Clang y `-O2`, ¿qué imprime?"
+  ejemplo="procedencia-de-punteros/mudanza"
+  paso="clang-o2"
+>
+  <Opcion salida="2 2">2 2</Opcion>
+  <Opcion salida="1 2">1 2</Opcion>
+  <Opcion salida="1 1">1 1</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="procedencia-de-punteros/mudanza" paso="clang-o2" />
+
+  Con GCC, y con Clang sin optimizar, salen dos doses.
+
+  </Respuesta>
+</Predice>
+
+`realloc` libera el bloque viejo y devuelve uno nuevo, aunque sea en el mismo lugar <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.24.3.7, párr. 2" />. `p` se ha quedado con la procedencia de un bloque que ya no existe. Preguntar `p == q` no se la devuelve. GCC avisa con `-Wall` de que `p` se usa después de `realloc`, y Clang calla. Es un <T id="puntero-colgante" adelanto="un puntero que guarda la dirección de un objeto que ya no existe">puntero colgante</T>, y el resto de la familia está en <C id="errores-de-memoria">Catálogo de errores de memoria</C>.
+
+## Una respuesta de 2004 que nadie pasó a limpio
+
+<Desarrolla tema="reconocida-sin-definir" />
+
+Nada de esto lo han inventado los compiladores a escondidas. Alguien preguntó al comité de C, en el informe de defecto número 260, si dos objetos con los mismos bits tienen por qué comportarse igual. La respuesta habla de los bits de un valor en general, y dice que una implementación puede llevar la cuenta del origen de unos bits y «tratar punteros de orígenes distintos como distintos aunque sean idénticos bit a bit» <F id="04-paper-2022-wg14-n3005" en="A.2" />. La discusión es de 2004 <F id="04-especificacion-2024-wg14-ts6010-n3231" en="§1" />.
+
+Con eso, la idea quedaba reconocida. Lo que no hizo nadie fue escribir las reglas en la norma. <Epi c="norma">En el texto de C23, veinte años después, la palabra *provenance* no aparece ni una vez.</Epi> Los compiladores llevaban tiempo apoyándose en ella para decidir si dos punteros pueden llevar al mismo sitio, lo que se llama <T id="aliasing">aliasing</T>, y cada equipo había resuelto los casos dudosos por su cuenta.
+
+Uno de esos casos es preguntar si dos punteros son iguales.
+
+<Codigo ejemplo="procedencia-de-punteros/iguales" archivo="iguales.c" resalta="9" />
+
+<Salida ejemplo="procedencia-de-punteros/iguales" paso="niveles" />
+
+Mira la segunda línea. Con GCC y `-O2`, los bytes son iguales y `p == q` da 0. C23 dice lo contrario. Dos punteros son iguales, entre otros casos, cuando uno apunta al final de un array y el otro al principio de otro que está justo a continuación <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.10, párr. 7" />. Aquí no hay ningún comportamiento indefinido al que agarrarse, porque nadie usa `p` para llegar a la memoria. <Epi c="observacion">GCC 15.2 no cumple esa frase, y Clang 21 sí.</Epi> C++ lo deja abierto y dice que el resultado no está especificado <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.10, párr. 3" />.
+
+## Una memoria hecha de bloques sueltos
+
+<Desarrolla tema="bloques-y-desplazamientos" />
+
+Para saber qué permite una regla hay que escribirla entera, y quienes primero lo necesitaron fueron los que querían demostrar que un compilador es correcto. En 2008, Xavier Leroy y Sandrine Blazy publicaron el modelo de memoria de CompCert, un compilador de C que viene con una demostración, comprobada por ordenador, de que no cambia lo que hacen los programas <F id="04-paper-2008-leroy-compcert-2008" en="§3" />.
+
+En ese modelo no hay una fila de bytes numerados. Hay bloques separados, uno por cada variable y por cada `malloc`, y un puntero es una pareja: qué bloque y cuántos bytes desde su principio. Sumar cambia el segundo número y nunca el primero.
+
+| Puntero | En una memoria plana | En CompCert |
+|---|---|---|
+| `&x` | `0x1000` | (bloque de `x`, 0) |
+| `&x + 1` | `0x1004` | (bloque de `x`, 4) |
+| `&y` | `0x1004` | (bloque de `y`, 0) |
+
+Las dos últimas filas son la misma dirección y dos punteros diferentes. No hay ninguna cuenta que lleve de un bloque a otro, así que lo escrito en uno no puede cambiar otro, y esa es una de las propiedades que enuncian los autores. Quitar una lectura, como hacía Clang con `y`, queda justificado de una vez para todos los programas.
+
+El precio está en lo que el modelo no sabe hacer. Si cada bloque está en su propio mundo, no tiene sentido preguntar cuántos bytes separan `x` de `y`, ni guardar una dirección en un entero para mirarle los bits. Y hay mucho código en C que hace justo eso.
+
+## Cuando la dirección se convierte en un número
+
+<Desarrolla tema="punteros-y-enteros" />
+
+`uintptr_t` es un tipo entero en el que cabe una dirección. Con él, un programa puede redondear una dirección, usarla para elegir un cajón de una tabla o esconder una marca en un bit que siempre vale cero. También puede inventarse una.
+
+La función `ajena` está en otro archivo y escribe un 99 en la dirección que le den. `main` le da una que calcula a partir de `vecina`, y `DISTANCIA` es un número que le pasamos al compilar.
+
+<Codigo ejemplo="procedencia-de-punteros/secreto" archivo="adivina.c" />
+
+<Salida ejemplo="procedencia-de-punteros/secreto" paso="sin-optimizar" />
+
+Con la distancia justa, `ajena` ha acertado con el sitio de `secreto` sin que nadie se lo haya dicho. En una memoria plana eso está permitido, y tiene una consecuencia muy cara: después de llamar a una función que no se ve, el compilador ya no podría fiarse de ninguna variable local. Jeehoon Kang y otros abren con este problema su artículo de 2015 <F id="04-paper-2015-kang-intptrcast-2015" en="§1" />. Los compiladores no se resignan. Con `-O2`, los dos dan por seguro que nadie más conoce `secreto`, que ni siquiera llega a estar en la memoria.
+
+<Salida ejemplo="procedencia-de-punteros/secreto" paso="optimizado" />
+
+Kang y los demás propusieron un término medio. Los bloques nacen sin dirección, como los de CompCert, y viven así mientras nadie la pregunte. En el momento en que un puntero se convierte en entero, su bloque recibe una y desde entonces se puede llegar a él con cuentas <F id="04-paper-2015-kang-intptrcast-2015" en="§3" />. La mayoría de las variables no pasan nunca por ahí, y para ellas valen todas las optimizaciones. Lo que cambia con ellos es que convertir un puntero en entero deja de ser una operación que solo mira. Le hace algo a la memoria de la que viene.
+
+## Lo que creen quienes escriben C
+
+<Desarrolla tema="lo-que-cree-cada-uno" />
+
+Con la norma callada, un grupo de la Universidad de Cambridge fue a preguntar en 2015. Kayvan Memarian, Peter Sewell y otros reunieron casos dudosos, escribieron programas de prueba, los pasaron por varios compiladores y recogieron 323 respuestas a un cuestionario de quince preguntas <F id="04-paper-2016-memarian-pldi-2016" en="§1" />.
+
+Una de las preguntas era si se puede comparar con `<` la posición de dos objetos que se han pedido por separado. <Epi c="norma">Para la norma es comportamiento indefinido</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.9, párr. 6" />. De los que respondieron, 191, el 60 %, dijo que funciona. El 9 % dijo que no. Y 101 personas conocían código de verdad que lo hace. Los autores citan el que ordena los cerrojos por su dirección para pedirlos siempre igual <F id="04-paper-2016-memarian-pldi-2016" en="§2.1, pregunta 25" />.
+
+Ahí se ve el tamaño del problema. Hay cosas que la norma prohíbe, que los programadores usan y que los compiladores respetan. Hay otras, como nuestro primer programa, en las que la norma y los compiladores están de acuerdo y el que se sorprende es quien programa. Y en medio quedan preguntas sin dueño. En aquellas pruebas, GCC decía que dos punteros con los mismos bytes eran distintos o iguales según estuvieran sus variables en el mismo archivo o en dos.
+
+El mismo grupo escribió después las reglas posibles con todo detalle, las convirtió en un programa que ejecuta C siguiéndolas y las llevó al comité.
+
+## ¿Los números se acuerdan de dónde vienen?
+
+<Desarrolla tema="dos-familias-de-modelos" />
+
+La pregunta que divide las propuestas se hace con una variante del primer programa. La dirección da un rodeo por un entero antes de volver a ser un puntero.
+
+<Codigo ejemplo="procedencia-de-punteros/por-enteros" archivo="por-enteros.c" resalta="7-11" />
+
+`a` y `b` son enteros iguales. ¿Queda en `a` algo de `x`? Hay dos maneras de contestar, con sus siglas en inglés.
+
+En la primera, llamada PVI, la procedencia viaja por los enteros. `a` es un número que recuerda haber salido de `x`. Al sumarle 4 lo sigue recordando, y al juntar dos números de orígenes distintos se pierde el recuerdo. El puntero que sale de `a` es de `x`, y `*p = 11` sigue estando mal.
+
+En la segunda familia, PNVI, los enteros son enteros y nada más. Cuando uno se convierte en puntero, hay que mirar qué objeto hay en esa dirección y darle su procedencia. En `0x1004` está `y`, así que `p` es un puntero a `y` y el programa está bien.
+
+Prueba los dos con otros programas. En cada paso puedes ver qué sabe cada modelo de cada nombre y en qué renglón deja de haber reglas.
+
+<Instrumento id="ins-cuatro-modelos-de-procedencia" />
+
+Las dos familias se estudiaron en serio <F id="04-paper-2019-memarian-popl-2019" en="§2" />. La primera encaja con lo que dice el manual de GCC, que advierte de que no se pueden usar enteros para esquivar las reglas de la aritmética de punteros, y con lo que hace.
+
+<Salida ejemplo="procedencia-de-punteros/por-enteros" paso="gcc-o2" />
+
+Pero obliga a todas las operaciones con enteros a cargar con una cuenta que casi nunca importa. Y rompe costumbres que un compilador da por seguras. `(a ^ b) ^ b` y `a ^ (b ^ b)` valen lo mismo, y con PVI la primera acaba recordando a `b` y la segunda no recuerda a nadie. En 2018, algunos desarrolladores de GCC dijeron a los autores que resultados como ese 2 les parecían errores antiguos de la última parte del compilador <F id="04-paper-2022-wg14-n3005" en="A.3" />.
+
+## Convertir un puntero en entero lo enseña
+
+<Desarrolla tema="pnvi-ae-udi" />
+
+PNVI a secas tiene un agujero. Si basta con acertar la dirección, `adivina.c` volvería a valer y ninguna variable local estaría a salvo. La versión que salió de las discusiones con el comité se llama PNVI-ae-udi, y las letras se leen por partes. Las cuatro primeras dicen que la procedencia no viaja por los enteros. «ae» viene de *address exposed*, dirección expuesta.
+
+<Epi c="norma">Un puntero que se convierte en entero expone la memoria de la que viene</Epi> <F id="04-especificacion-2024-wg14-ts6010-n3231" en="§6.3.2.3" />. Desde ese momento, y para siempre, esa memoria está en la lista de las que alguien puede encontrar con un número. En el camino de vuelta, el entero se convierte en un puntero con la procedencia de la memoria expuesta que haya en esa dirección. Si allí no hay ninguna, el puntero sale sin procedencia y no sirve para acceder a nada.
+
+Es la idea de Kang con otras palabras. `secreto` no estaba en la lista, luego `ajena` no podía llegar a ella y los compiladores hacían bien en no contar con el 99. Para que la norma lo admita hay que enseñarla:
+
+<Codigo ejemplo="procedencia-de-punteros/secreto" archivo="expuesta.c" compara="adivina.c" />
+
+`(uintptr_t)&secreto` la expone, y el `if` se asegura de que la dirección es la suya. Según el modelo, si se llega a llamar a `ajena`, tiene que salir un 99.
+
+<Salida ejemplo="procedencia-de-punteros/secreto" paso="expuesta" />
+
+<Epi c="observacion">Clang 21 imprime 99 y GCC 15.2, con `-O2`, imprime 5.</Epi> El programa está definido según el modelo y GCC no lo sigue. Esa conversión no guarda su resultado en ningún sitio, solo lo compara, y GCC no la ha contado como una manera de enseñar la variable.
+
+Además de la conversión, exponen la memoria otras maneras de sacar la dirección a la luz <F id="04-especificacion-2024-wg14-ts6010-n3231" en="§6.2.6.1, párrs. 4 y 5" />. Una es leer los bytes de un puntero uno a uno, aunque sea para copiarlo a mano. Otra, imprimirlo con `%p` o escribirlo en un archivo con `fwrite`.
+
+`memcpy` no expone si copia el puntero entero. Tampoco expone pasárselo a una función o guardarlo en otra variable de tipo puntero.
+
+La copia a mano tiene su miga. Si un puntero es una dirección y una procedencia, ¿qué hay en su tercer byte? Un número entre 0 y 255 no basta, porque al juntar los ocho otra vez el puntero tiene que servir. Ralf Jung, que ha escrito varios de los textos en los que se apoya este capítulo, propuso en 2018 que un byte de la memoria pueda ser también «el trozo número tres de tal puntero» <F id="04-guia_curso-2018-ralfj-ptr1" en="From Pointers to Bytes" />. La TS lo resuelve por el camino de la exposición. Leer un trozo enseña la memoria, y el puntero que se monta con los trozos la encuentra.
+
+## El final de uno y el principio del otro
+
+<Desarrolla tema="uno-mas-alla-y-el-vecino" />
+
+Faltan las tres últimas letras, «udi», de *user disambiguation*. Están por un caso que ya conoces. El puntero que está justo al final de `x` tiene la dirección en la que empieza `y`. Si los dos se han expuesto y alguien convierte `0x1004` en puntero, ¿de quién es?
+
+Si se decide que de `y`, porque la dirección cae dentro de `y`, se estropea algo tan inofensivo como guardar `&x + 1` en un entero y recuperarlo. Muchos bucles llevan un puntero al final del array y retroceden desde él. Si se decide que de `x`, se estropea a los que buscaban `y`.
+
+<Epi c="norma">El modelo no elige. Deja la respuesta en el aire hasta que el programa haga algo que solo tenga sentido con uno de los dos</Epi> <F id="04-especificacion-2024-wg14-ts6010-n3231" en="§6.3.2.3" />.
+
+| Lo que haces con `r` | De quién era |
+|---|---|
+| `r == q`, `r + 0` o volver a convertirlo en entero | Sigue sin decidirse |
+| `r - 1` o `r[-1]` | De `x`, el que termina ahí |
+| `*r` o `r + 1` | De `y`, el que empieza ahí |
+
+Una vez decidido, vale para todas las copias de ese puntero y para siempre. Escribir por `*r` y luego restarle 1 para llegar a `x` es comportamiento indefinido, porque ninguna de las dos respuestas sirve para las dos cosas. Puedes verlo en este mismo instrumento, con el programa ya escrito.
+
+<Instrumento id="ins-cuatro-modelos-de-procedencia" escena="el-final-y-el-principio" />
+
+El trabajo de decidir se lo lleva quien razona sobre el programa. Al compilador le basta con saber que hay dos respuestas posibles y no apostar por una.
+
+## Lo que está decidido y lo que no
+
+<Desarrolla tema="la-ts-6010" />
+
+El modelo está escrito en un documento de ISO, la <Hito id="ms-2024-c-pointer-provenance-ts6010">TS 6010</Hito>. TS son las siglas de especificación técnica, un texto que se publica para que se pruebe antes de llevarlo a una norma. La propuesta se fue corrigiendo en documentos del comité, entre ellos el N2676, de marzo de 2021 <F id="04-paper-2021-wg14-n2676" en="portada" />, y el N3005, de 2022. Aquí citamos el borrador N3231, del 18 de marzo de 2024, que es el que se puede leer sin pagar. ISO publicó la primera edición en mayo de 2025, y no hemos podido comparar los dos textos.
+
+Tres definiciones sostienen lo demás <F id="04-especificacion-2024-wg14-ts6010-n3231" en="§3.17, §3.20 y §6.2.5, párr. 20" />.
+
+La *instancia de almacenamiento* es la memoria que se reserva de una vez para una variable, o la que da una llamada a `malloc`. Es lo que en este capítulo venimos llamando «de quién es».
+
+La *procedencia* es lo que un valor de puntero tiene asociado en la máquina abstracta, la identidad de una de esas instancias o nada.
+
+Un puntero es *válido* si tiene procedencia, si esa instancia sigue viva y si la dirección cae dentro de ella o justo al final.
+
+<Comparativa titulo="Qué dice cada texto">
+
+| | C23 | TS 6010, borrador de 2024 |
+|---|---|---|
+| Nombra la procedencia | No | Sí, y la define |
+| Convertir un puntero en entero | Lo define cada implementación | Da la dirección y expone la memoria |
+| Convertir un entero en puntero | Lo define cada implementación | Da la procedencia de una memoria viva y expuesta, si la hay |
+| `*p` con la dirección de un vecino | Comportamiento indefinido | Comportamiento indefinido |
+| `p == q` con esa misma dirección | Iguales | Iguales |
+| `uintptr_t` | Puede no existir | Obligatorio |
+
+</Comparativa>
+
+<Epi c="norma">La TS 6010 no forma parte de C23.</Epi> Está escrita como una lista de cambios sobre el C de 2018, y un compilador de C23 no tiene que hacerle caso.
+
+El borrador dice también qué falta. Los comités de C y de C++ habían aprobado la dirección general «a falta de experiencia de implementación», o sea, de que algún compilador la siga y cuente cómo le ha ido. En este capítulo has visto a GCC apartarse de ella tres veces, en `iguales.c`, en `por-enteros.c` y en `expuesta.c`.
+
+Y deja una cuestión fuera a propósito, la de los trozos de un objeto. En `struct { int a[2]; int b; } s;`, ¿puede un puntero que sale de `s.a` llegar a `s.b`? Para la TS, los dos están en la misma instancia y tienen la misma procedencia. Lo que se pueda hacer dentro de ella lo siguen decidiendo las reglas antiguas, y sobre eso no hay acuerdo escrito.
+
+## Tres cambios inofensivos
+
+<Desarrolla tema="optimizaciones-que-chocan" />
+
+Un modelo así no solo sirve para reñir a quien programa. Los compiladores también se contradicen a sí mismos cuando no tienen las reglas escritas. Ralf Jung lo enseñó en 2020 con un programa que imprime 10 o no imprime nada <F id="04-guia_curso-2020-ralfj-ptr2" en="How 3 (seemingly) correct optimizations can be incorrect when used together" />. Este es el suyo, pasado a dos variables globales para que GCC las ponga juntas.
+
+<Codigo ejemplo="procedencia-de-punteros/tres-pasos" archivo="original.c" />
+
+`q` se escribe por una dirección que ha salido de `q`, así que el programa está bien con cualquiera de los modelos. Vamos a optimizarlo a mano. Dentro del `if`, `iq` e `ip` son dos enteros iguales, de modo que se puede poner uno donde pone el otro.
+
+<Codigo ejemplo="procedencia-de-punteros/tres-pasos" archivo="cambia-iq.c" compara="original.c" />
+
+<Predice id="un-entero-por-otro-igual" pregunta="El original, con GCC y `-O2`, imprime 10. ¿Y este, que solo cambia un entero por otro que vale lo mismo?">
+  <Opcion>10</Opcion>
+  <Opcion correcta>0</Opcion>
+  <Opcion>No imprime nada</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="procedencia-de-punteros/tres-pasos" paso="gcc-o2" />
+
+  La primera línea es el original y la segunda, este.
+
+  </Respuesta>
+</Predice>
+
+La tercera versión da el paso siguiente. `(char *)(uintptr_t)(p + 1)` convierte un puntero en entero y lo vuelve a convertir en puntero, y parece que se puede dejar en `p + 1`.
+
+<Codigo ejemplo="procedencia-de-punteros/tres-pasos" archivo="sin-ida-y-vuelta.c" compara="cambia-iq.c" />
+
+Ahora el 10 se escribe por un puntero que sale de `p`. Eso no puede tocar `q`, donde lo último que se guardó fue un 0, y el tercer cambio es imprimir ese 0 sin leer nada. Cada cambio parece correcto por separado, y al final de la cadena el programa hace algo que el original no podía hacer. Uno de los tres tiene que estar mal.
+
+El culpable cambia con el modelo. Si los enteros llevan procedencia, falla el primero, porque `ip` e `iq` no son intercambiables aunque sean iguales. Si no la llevan, falla el segundo. Ir y volver no deja el puntero como estaba, puesto que a la vuelta la dirección podría ser de `q`. Jung prefiere lo segundo, y la TS 6010 también. Los enteros se siguen comportando como enteros, y las que pierden una optimización son las conversiones, que aparecen mucho menos.
+
+## Lo que LLVM quita y no debería
+
+<Desarrolla tema="procedencia-en-llvm" />
+
+Detrás de la cadena de Jung hay un fallo apuntado de verdad, el número 34548 de LLVM <F id="04-guia_curso-2020-ralfj-ptr2" en="How can we fix this?" />, que es la parte de Clang que transforma el programa antes de generar las instrucciones. En 2018, Juneyoung Lee y otros propusieron cómo arreglarlo sin tirar las optimizaciones <F id="04-paper-2018-lee-llvm-mem-2018" en="§§2 a 4" />.
+
+Su modelo tiene dos clases de punteros. Los *lógicos* salen de una variable o de `malloc` y se quedan en su bloque, como en CompCert. Los *físicos* salen de convertir un entero, y pueden llegar a cualquier bloque cuya dirección se haya sacado. Un puntero lógico no se puede cambiar por uno físico solo porque sean iguales, y a partir de ahí se repasa qué transformaciones siguen valiendo.
+
+Lo probaron cambiando LLVM. La primera versión, que solo quitaba lo incorrecto, hacía los programas de SPEC CPU 2017 un 0,2 % más lentos de media. La peor pérdida fue del 1,75 % <F id="04-paper-2018-lee-llvm-mem-2018" en="§6.2" />. Recuperar casi todo lo perdido les costó cambiar menos de 1700 líneas.
+
+Con esos números uno pensaría que está arreglado. Esta función solo va y vuelve:
+
+<Codigo ejemplo="procedencia-de-punteros/ida-y-vuelta" archivo="vuelta.c" />
+
+<Salida ejemplo="procedencia-de-punteros/ida-y-vuelta" paso="llvm" />
+
+<Epi c="observacion">Clang 21 la deja en `ret ptr %0`, devolver lo que ha recibido.</Epi> Es el segundo de los tres cambios. La TS 6010 avisa en una nota de que la ida y vuelta puede dejar el puntero igual y de que, aun así, expone la memoria <F id="04-especificacion-2024-wg14-ts6010-n3231" en="nota 25" />. Aquí las conversiones han desaparecido, y con ellas lo que hayan expuesto. Hace falta un programa rebuscado para que se note, como el de Jung, y la optimización sigue puesta.
+
+## Rust lo ha dejado por escrito
+
+<Desarrolla tema="rust-tiene-procedencia" />
+
+El truco del vecino también se puede montar en Rust, con `unsafe`, que es donde se permite escribir por punteros crudos.
+
+<Codigo ejemplo="procedencia-de-punteros/rust" archivo="vecinos.rs" />
+
+<Salida ejemplo="procedencia-de-punteros/rust" paso="vecinos" />
+
+Diez sin optimizar y 42 optimizado. `wrapping_add` deja calcular la dirección que sea, y no da permiso para usarla.
+
+La diferencia con C es que ahí ya no hay debate sobre si la procedencia existe. La RFC 3559, el documento con el que el proyecto lo decidió, se titula «Rust has provenance» y dice que un puntero tiene dos componentes, la dirección y la procedencia, y que un entero no la tiene <F id="10-2023-rfc-3559-rust-has-provenance" en="Summary" />. No detalla qué puede hacer cada puntero, y sobre las conversiones de enteros a punteros dice que siguen pendientes.
+
+De ahí salen dos maneras de trabajar con direcciones. La que se recomienda se llama procedencia estricta y consiste en no quedarse nunca con el número a solas. Para poner una marca en el bit más bajo se parte de un puntero y se cambia su dirección sin soltarlo.
+
+<Codigo ejemplo="procedencia-de-punteros/rust" archivo="marca.rs" llamadas={['p.map_addr', 'marcado.addr()', 'marcado.map_addr']}>
+  1. `map_addr` cambia la dirección y conserva la procedencia. No hay ningún momento en que quede un entero suelto.
+  2. `addr` devuelve la dirección como número y no expone nada. Ese número sirve para mirarlo y no para volver.
+  3. Se quita la marca igual que se puso, y el resultado sigue siendo un puntero a `x`.
+</Codigo>
+
+La otra es para cuando no queda más remedio. `expose_provenance` da el número y expone, y `with_exposed_provenance` vuelve a hacer un puntero. Son las conversiones de la TS 6010 con el nombre puesto, y `p as usize` hace lo mismo que la primera <F id="10-2026-rust-std-ptr-provenance" en="Exposed Provenance" />.
+
+<Codigo ejemplo="procedencia-de-punteros/rust" archivo="expuesta.rs" />
+
+Que haya dos nombres enseña una cosa que en C cuesta ver. Si `(uintptr_t)p` expone la memoria, esa conversión tiene un efecto aunque nadie use el resultado, y el compilador no debería borrarla como quien borra una suma que sobra <F id="04-guia_curso-2022-ralfj-ptr3" en="Casts have a side-effect" />. Con `addr` no hay efecto y se puede borrar. Quien programa dice cuál de las dos quería.
+
+## Un puntero que lleva la llave encima
+
+<Desarrolla tema="procedencia-en-el-hardware" />
+
+Queda una posibilidad que hasta ahora hemos dado por perdida, que la procedencia sí esté en el puntero cuando el programa corre. Es lo que hace CHERI, una ampliación de los procesadores en la que trabajan SRI International y la Universidad de Cambridge. Un puntero mide allí 128 bits, y además de la dirección lleva escritos el principio y el final de la memoria que puede tocar y los permisos que tiene. Aparte hay un bit más, la etiqueta, que no está en ninguna dirección que el programa pueda escribir <F id="04-paper-2019-cheriabi-asplos-2019" en="§2" />.
+
+El procesador comprueba los límites en cada acceso. Con nuestro primer programa, `p` llevaría los límites de `x`, y `*p = 11` pararía el programa en el acto. Si alguien fabrica un puntero escribiendo sus 128 bits a mano, la etiqueta se borra y ya no sirve. A partir de un puntero se puede hacer otro con menos memoria o menos permisos. Al revés, no.
+
+No tenemos una máquina con CHERI, así que lo de este apartado está leído y no ejecutado. Donde sí podemos mirar es en un programa que tendría problemas con ella. Muchos <T id="asignador">asignadores</T> guardan los datos de un grupo de bloques en la cabecera de su página, y la encuentran quitándole a la dirección del bloque los doce bits de abajo.
+
+<Codigo ejemplo="procedencia-de-punteros/pagina" archivo="pagina.c" resalta="30-32" />
+
+<Salida ejemplo="procedencia-de-punteros/pagina" paso="niveles" />
+
+En C, con la TS 6010 en la mano, está bien. La página entera se pidió con una sola llamada a `aligned_alloc`, los bloques y la cabecera tienen la misma procedencia, y la conversión de `pagina_de` la expone. En CHERI, un asignador que se precie devolvería cada bloque con los límites recortados a su tamaño, para que quien lo pide no pueda salirse. Pero entonces, cuando vuelve para liberarlo, ese puntero ya no alcanza la cabecera.
+
+snmalloc, un asignador de Microsoft que funciona en CHERI, lo cuenta en su documentación <F id="04-especificacion-2025-snmalloc-strict-provenance" en="Strict Provenance" />. Dentro del asignador, los punteros llevan en su tipo qué alcance tienen, y pasar uno con más alcance a quien no debe es un error de compilación. Los datos de cada bloque se buscan partiendo de un puntero propio, que nunca se ha recortado, y del que ha traído el usuario solo se usa la dirección. Es la procedencia estricta de Rust aplicada en C++.
+
+## Esconder cosas en una dirección
+
+<Desarrolla tema="trucos-con-punteros" />
+
+Con los modelos delante ya se puede contestar a los trucos de siempre. El más conocido es la lista doblemente enlazada que gasta un solo enlace por nodo. En vez de guardar la dirección del anterior y la del siguiente, guarda el XOR de las dos, y al recorrerla se le quita la que ya se conoce.
+
+<Codigo ejemplo="procedencia-de-punteros/trucos" archivo="lista-xor.c" resalta="16-19, 23-29" />
+
+Funciona con todos los compiladores que hemos probado. ¿Está definido? El número del que sale cada puntero es una mezcla de dos direcciones, y no tiene sentido preguntar de cuál de las dos viene. Si los enteros no llevan procedencia, da igual. Todos los nodos se han expuesto al calcular los enlaces, y la dirección que sale es la de uno de ellos. Si la llevan, el XOR de dos orígenes distintos la pierde, y al recuperar el siguiente queda la del anterior. El primer salto sale bien, porque el primer nodo no tiene anterior. El segundo ya llevaría a un nodo con la procedencia de otro <F id="04-paper-2019-memarian-popl-2019" en="§2" />.
+
+<Comparativa titulo="Cuatro trucos y qué opina cada modelo">
+
+| | La dirección lo es todo | PVI | PNVI-ae-udi |
+|---|---|---|---|
+| Una marca en el bit bajo | Definido | Definido | Definido |
+| Quitar los bits bajos para hallar la cabecera de la página | Definido | Definido | Definido |
+| Lista con el XOR de dos direcciones | Definido | Indefinido | Definido |
+| Escribir en el vecino por `&x + 1` | Definido | Indefinido | Indefinido |
+
+</Comparativa>
+
+La primera columna lo permite todo, y es la que tiene en la cabeza quien ha aprendido C mirando ensamblador. También es la única de las tres con la que un compilador no puede quitar casi ninguna lectura.
+
+Para los tuyos, el orden de las preguntas es el del capítulo. De qué memoria ha salido este puntero. Si sigue viva. Si la dirección cae dentro. Y, cuando ha habido un entero por medio, si alguien había expuesto esa memoria antes.
+
+### Quién te avisa
+
+GCC avisa del primer programa al compilarlo con `-O2 -Wall`, porque ve que se escribe fuera de `x`.
+
+<Salida ejemplo="procedencia-de-punteros/vecinos" paso="aviso" />
+
+Clang no dice nada. Con `-fsanitize=undefined`, el detector de GCC también lo encuentra, ya con el programa en marcha:
+
+<Salida ejemplo="procedencia-de-punteros/vecinos" paso="detectar" />
+
+AddressSanitizer deja un hueco vigilado alrededor de cada variable, y con ese hueco `x` e `y` dejan de ser vecinas. El programa contesta que no lo son y no hay nada que detectar.
+
+<Salida ejemplo="procedencia-de-punteros/vecinos" paso="separados" />
+
+Un programa que solo falla cuando dos variables se tocan puede pasar todas las pruebas con ese detector puesto.
+
+## Ejercicios
+
+<Ejercicio id="cinco-programas" titulo="Cinco programas con PNVI-ae-udi" tipo="lapiz">
+
+`int x = 1, y = 2;` están seguidas, primero `x`. En cada programa, `p`, `q` y `r` son `int *`, y `a`, `b` y `c` son `uintptr_t`. Di si la última línea está definida y qué queda en `x` y en `y`.
+
+1. `p = &x + 1; q = &y; *p = 11;`
+2. `p = &x + 1; a = (uintptr_t)p; r = (int *)a; *r = 11;`
+3. `p = &x + 1; a = (uintptr_t)p; b = (uintptr_t)&y; r = (int *)a; *r = 11;`
+4. `p = &x + 1; a = (uintptr_t)p; b = (uintptr_t)&y; r = (int *)a; r = r - 1; *r = 11;`
+5. `a = (uintptr_t)&x; b = (uintptr_t)&y; c = a ^ b; r = (int *)(c ^ a); *r = 11;`
+
+<Pista>
+
+Lleva una lista de lo que se ha expuesto. En el 2 y en el 3 la única diferencia es quién está en ella.
+
+</Pista>
+
+<Solucion>
+
+En el 1 no está definida. No ha habido enteros, `p` viene de `x` y su dirección está al final.
+
+En el 2, tampoco. Se ha expuesto `x` y nadie ha expuesto `y`. La dirección es el final de `x`, así que `r` es de `x`, y al final no se puede escribir.
+
+El 3 está definido y deja `x` en 1 e `y` en 11. Ahora las dos están expuestas, `r` puede ser de cualquiera y el `*r` decide que es de `y`.
+
+El 4 también está definido y deja `x` en 11 e `y` en 2. La resta decide que `r` era de `x`.
+
+En el 5 las dos están expuestas, `c ^ a` vale lo mismo que `b` y sale un puntero que puede ser de las dos. La escritura elige `y`, que queda en 11.
+
+El fallo más corriente es dar por bueno el 2 porque «hay un `int` ahí». El quinto está ya escrito en el instrumento, con el puntero final decidido por la escritura. Los otros cuatro caben en él renglón a renglón.
+
+<Instrumento id="ins-cuatro-modelos-de-procedencia" escena="xor" />
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-renglon-que-lo-cambia" titulo="El renglón que lo cambia todo" tipo="instrumento">
+
+Escribe un programa en el que PVI y PNVI-ae-udi no estén de acuerdo. Después añade un solo renglón, en el sitio que quieras, que haga que PNVI-ae-udi cambie de opinión sin tocar los demás.
+
+<Instrumento id="ins-cuatro-modelos-de-procedencia" escena="libre" />
+
+<Pista>
+
+PNVI-ae-udi es el único de los cuatro que se fija en qué se ha convertido en entero. Busca un renglón que convierta algo y no use el resultado.
+
+</Pista>
+
+<Solucion>
+
+Parte de `p = &x`, `p = p + 1`, `a = p`, `r = a`, `*r = 11`. PVI lo rechaza porque el número recuerda a `x`, y PNVI-ae-udi, porque nadie ha expuesto `y`. Los dos lo dan por malo.
+
+Añade `q = &y` y `b = q` antes de `r = a`. Son dos renglones. Si `q = &y` ya estaba en el programa, basta con `b = q`. PNVI-ae-udi lo acepta y PVI sigue sin aceptarlo. `b` no vuelve a aparecer, y sin embargo cuenta. Por eso un compilador que siga la TS 6010 no puede borrar esa conversión como si sobrara.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-opcion-lo-arregla" titulo="A ver qué opción lo arregla" tipo="codigo">
+
+Un compañero ha visto el `y=2 *p=11 *q=2` y propone compilar todo el proyecto con `-fno-strict-aliasing`. Otro dice que mejor `-fno-tree-pta`. Compila `vecinos.c` y `por-enteros.c` con GCC, con `-O2` y cada una de las dos opciones. Luego propón un cambio en el código que lo arregle de verdad.
+
+<Pista>
+
+Antes de probar, di qué supone el compilador con cada opción apagada. Una habla de tipos y la otra de uno de los análisis con los que sigue a los punteros.
+
+</Pista>
+
+<Solucion>
+
+No lo arregla ninguna. Los cuatro resultados son iguales que sin ellas. La primera opción no tiene nada que hacer, porque todos los accesos son de `int`. La segunda apaga un análisis y quedan otros. Aunque hubiera funcionado, dejaría el programa pendiente de una opción y de una versión del compilador.
+
+El arreglo es no llegar a `y` por un puntero de `x`. Si lo que quieres es que las dos variables estén seguidas y se puedan recorrer, decláralas como lo que son:
+
+```c
+int datos[2] = {1, 2};
+int *p = &datos[0] + 1;
+```
+
+Ahora `p` es un puntero al segundo elemento, con la procedencia del array entero, y nadie tiene que suponer nada.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cabecera-con-punteros-recortados" titulo="La cabecera, cuando el puntero no alcanza" tipo="diseno">
+
+Quieres que el asignador de `pagina.c` devuelva bloques recortados, de modo que con el puntero de un bloque no se pueda llegar a otro ni a la cabecera, y que funcione en CHERI. Di qué cambiarías en `pedir`, en `pagina_de` y en los datos que guarda el asignador, y qué cuesta cada decisión.
+
+<Pista>
+
+El asignador recibió en su día un puntero a la página entera. No tiene por qué haberlo soltado.
+
+</Pista>
+
+<Solucion>
+
+`pedir` recorta el puntero justo antes de devolverlo. Todo lo de dentro sigue trabajando con el de la página.
+
+`pagina_de` ya no puede fabricar el puntero a partir del que le traen. Del bloque se queda solo con la dirección, calcula el número de página y busca en una tabla propia el puntero que guardó al crearla. Si la dirección no está en la tabla, el usuario ha liberado algo que no era suyo, y de paso eso queda detectado.
+
+Lo que cuesta es la tabla. Ocupa memoria, hay que consultarla en cada `free` y hay que protegerla si hay varios hilos. A cambio, un error en el programa que usa el asignador no puede estropear la cabecera. Es lo que hace snmalloc, que busca los datos de cada bloque desde punteros que no salen nunca del asignador.
+
+Con procedencia estricta queda además un programa que no convierte enteros en punteros en ningún sitio, y al que ninguno de los modelos del capítulo pone pegas.
+
+</Solucion>
+
+</Ejercicio>

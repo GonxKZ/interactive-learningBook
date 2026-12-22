@@ -5,7 +5,7 @@ const portada: Laboratorio = {
   titulo: 'Leer y escribir cualquier declaración',
   resumen:
     'Un analizador de C y C++ que se puede ver trabajar: del texto al árbol, del árbol a la frase en español, y de la frase otra vez al código.',
-  mesas: ['declaraciones'],
+  mesas: ['declaraciones', 'categorias'],
 };
 
 export default portada;

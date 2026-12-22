@@ -37,6 +37,15 @@ describe('los cortes de renglón que se evitan al construir', () => {
     );
   });
 
+  it('una opción va entera, y una dirección o una ruta se puede partir', () => {
+    expect(pasar('<p>Compila con -O2 lo de https://example.org/x86-64 en /opt/x86-64.</p>')).toBe(
+      '<p>Compila con <span.entero>-O2</> lo de https://example.org/x86-64 en /opt/x86-64.</>',
+    );
+    expect(pasar('<h2>Qué hace -O2 en C++-17</h2>')).toBe(
+      '<h2>Qué hace <span.entero>-O2</> en <span.entero>C++-17</></>',
+    );
+  });
+
   it('en un título no cambia ni una letra: solo se aparta lo que va junto', () => {
     expect(pasar('<h2>El cambio en un Cortex-M4, instrucción a instrucción</h2>')).toBe(
       '<h2>El cambio en un <span.entero>Cortex-M4</>, instrucción a instrucción</>',

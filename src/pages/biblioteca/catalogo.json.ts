@@ -4,12 +4,11 @@
  * filas iniciales.
  */
 import type { APIRoute } from 'astro';
-import { abrirBiblioteca } from '#infra/biblioteca/biblioteca.ts';
-import { catalogoYMapa } from './_libro.ts';
+import { abrirMapa } from './_mapa.ts';
 
 export const GET: APIRoute = async () => {
-  const { catalogo } = await catalogoYMapa(await abrirBiblioteca());
-  return new Response(JSON.stringify(catalogo), {
+  const { mapa } = await abrirMapa();
+  return new Response(JSON.stringify(mapa.indice.catalogo), {
     headers: { 'content-type': 'application/json; charset=utf-8' },
   });
 };

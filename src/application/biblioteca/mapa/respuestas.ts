@@ -50,6 +50,13 @@ export interface Respuestas {
   readonly sucesiones: readonly Sucesion[];
 }
 
+const esIdArista = (valor: string): valor is IdArista => valor.startsWith('e-');
+
+/** Los textos de `datos/textos/respuestas.json`, por el identificador del vínculo que cuentan. */
+export function leerRespuestas(textos: Readonly<Record<string, string>>): ReadonlyMap<IdArista, string> {
+  return new Map(Object.entries(textos).flatMap(([id, porQue]) => (esIdArista(id) ? [[id, porQue]] : [])));
+}
+
 export interface EntradaDeRespuestas {
   readonly hipergrafo: Hipergrafo;
   readonly plan: readonly PlanDeVolumen[];

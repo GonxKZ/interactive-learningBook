@@ -23,7 +23,7 @@ export const fichaDeBytes: FichaDeMesa = {
     'La dirección es inventada, aunque es múltiplo de 16, como las que da `calloc` en x86-64 con Linux.',
     'Lo que cuesta leer en una dirección que no es múltiplo del tamaño, que depende de cada procesador.',
     'Los órdenes que mezclaban los dos, como el de la PDP-11.',
-    'El caso en que un programa escribe bytes sueltos encima de un número ya guardado: la mesa conserva el tipo que tenía.',
+    'Qué tipo tiene un número después de escribir bytes sueltos encima con un puntero de caracteres. La norma no lo aclara, y la mesa conserva el que tenía.',
   ],
   fuentes: [
     { recurso: 'cohen-1980-ien137-holy-wars', lugar: 'el texto entero' },

@@ -14,7 +14,7 @@ export type Huella = { readonly tipo: Tipo | 'texto'; readonly desde: number } |
 export type Regla =
   /** Copiar bytes no mira de qué tipo son. */
   | 'copia'
-  /** Se leen de uno en uno, como caracteres. */
+  /** Se leen o se escriben de uno en uno, como caracteres. */
   | 'byte-a-byte'
   /** Se leen con el tipo con el que se escribieron, o con el mismo cambiando el signo. */
   | 'su-tipo'
@@ -56,6 +56,15 @@ export function tipoQueHabia(tipo: Tipo, en: number, huellas: readonly Huella[])
   return cual?.tipo ?? null;
 }
 
-/** Escribir le da su tipo a esos bytes, así que solo importa la alineación. */
-export const reglaAlEscribir = (tipo: Tipo, direccion: number): Regla =>
-  estaAlineado(direccion, tipo) ? 'su-tipo' : 'desalineado';
+/** Escribir con un puntero les da su tipo a esos bytes, así que solo importa la alineación. */
+export function reglaAlEscribir(tipo: Tipo, direccion: number): Regla {
+  if (esDeCaracteres(tipo)) return 'byte-a-byte';
+  return estaAlineado(direccion, tipo) ? 'su-tipo' : 'desalineado';
+}
+
+/**
+ * La huella que deja lo que se escribe. Copiado de una variable, el tipo de la variable. Con un puntero, el del
+ * puntero, salvo que sea de caracteres: ese no da ningún tipo, y se queda la huella que hubiera.
+ */
+export const huellaAlEscribir = (tipo: Tipo, desde: number, conPuntero: boolean, antes: Huella): Huella =>
+  conPuntero && esDeCaracteres(tipo) ? antes : { tipo, desde };

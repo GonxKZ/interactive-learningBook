@@ -102,13 +102,15 @@ function contarNorma({ regla, con, direccion, lee, habia }: HechoDeBytes & { tip
     case 'copia':
       return 'C lo define siempre. `memcpy` copia los bytes de uno en uno, y no le importa ni de qué tipo son ni si la dirección es múltiplo de algo.';
     case 'byte-a-byte':
-      return 'C lo define siempre, porque los bytes se leen de uno en uno, y cualquier objeto se puede leer así.';
+      return lee
+        ? 'C lo define siempre, porque los bytes se leen de uno en uno, y cualquier objeto se puede leer así.'
+        : 'C lo define siempre, porque un byte se puede escribir suelto en cualquier sitio. Escribirlo así no le da un tipo a la memoria.';
     case 'su-tipo':
       return lee
         ? `C lo define: ahí se había escrito ${TIPO_QUE_HABIA(habia)}, y con ${tipo} se puede leer.`
         : `C lo define, porque ${direccionEscrita(direccion)} es múltiplo de ${con === null ? 1 : bytesDe(con)}. Desde ahora esos bytes son un ${tipo}.`;
     case 'sin-tipo':
-      return `C lo define: es memoria pedida con \`calloc\` en la que nadie ha escrito todavía, y se puede leer como ${tipo}.`;
+      return `C lo define: es memoria pedida con \`calloc\`, nadie le ha dado un tipo todavía, y se puede leer como ${tipo}.`;
     case 'desalineado':
       return `Para C es comportamiento indefinido. Un puntero a ${tipo} tiene que apuntar a un múltiplo de ${con === null ? 1 : bytesDe(con)}, y ${direccionEscrita(direccion)} no lo es. x86-64 lo hace igual, pero el compilador puede dar por hecho que esto no pasa.`;
     case 'otro-tipo':

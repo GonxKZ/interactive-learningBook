@@ -43,8 +43,24 @@ describe('el motor de los bancos', () => {
     ]);
     expect(narrar(aplicar(casi, servir), servir)).toEqual([
       'En la pasada 32, el banco 0 entrega la palabra 992 al carril 31.',
-      'La petición queda servida en 32 pasadas. El banco más pedido tenía 32 palabras distintas.',
+      'La petición queda servida en 32 pasadas. El banco 0 tenía 32 palabras distintas que entregar.',
     ]);
+  });
+
+  it('nombra al banco que hace esperar, aunque otro tenga más carriles', () => {
+    // 29 carriles piden la palabra 0, y los tres últimos, tres palabras del banco 1.
+    const estado = aplicar(
+      paso(0),
+      { tipo: 'pintar', carril: 29, palabra: 1 },
+      { tipo: 'pintar', carril: 30, palabra: 33 },
+      { tipo: 'pintar', carril: 31, palabra: 65 },
+    );
+    expect(narrar(estado, { tipo: 'servir-todas' }).at(-1)).toBe(
+      'La petición queda servida en 3 pasadas. El banco 1 tenía 3 palabras distintas que entregar.',
+    );
+    expect(narrar(paso(2), { tipo: 'servir-todas' }).at(-1)).toBe(
+      'La petición queda servida en 2 pasadas. 16 bancos tenían 2 palabras distintas cada uno.',
+    );
   });
 
   it('una palabra que piden todos sale una vez y llega a todos a la vez', () => {
@@ -72,11 +88,56 @@ describe('el motor de los bancos', () => {
     expect(columna.palabras).toEqual(Array.from({ length: 32 }, (_, k) => 33 * k));
     expect([columna.servidas, columna.pasadas]).toEqual([0, 2]);
     expect(motorDeBancos.reloj?.momento(aplicar(columna, servir))).toBe(3);
-    expect(motorDeBancos.reloj?.describir(1)).toBe('1 pasada');
-    expect(motorDeBancos.reloj?.describir(3)).toBe('3 pasadas');
+    expect(motorDeBancos.reloj?.describir(1)).toBe('1 pasada en total');
+    expect(motorDeBancos.reloj?.describir(3)).toBe('3 pasadas en total');
     expect(narrar(servida, { tipo: 'elegir', patron: { tipo: 'columna', columna: 0, relleno: 1 } })).toEqual([
-      'Ahora cada carril lee su fila en la columna 0 de una matriz de 32 columnas con 1 de relleno.',
+      'Ahora cada carril lee su fila en la columna 0 de una matriz de 32 columnas con 1 de relleno. Es otra petición y empieza de cero: los 32 carriles esperan su palabra.',
     ]);
+  });
+
+  it('si había algo servido, señala también a los carriles que lo pierden', () => {
+    const amedias = aplicar(paso(2), servir);
+    const { estado, sucesos } = motorDeBancos.reducir(amedias, { tipo: 'pintar', carril: 31, palabra: 7 });
+    expect(sucesos.map((suceso) => motorDeBancos.narrar(suceso))).toEqual([
+      {
+        texto:
+          'El carril 31 pide ahora la palabra 7, que está en el banco 7. Es otra petición y empieza de cero: los 32 carriles esperan su palabra.',
+        piezas: [
+          'carril-31',
+          'banco-7/palabra-7',
+          ...Array.from({ length: 16 }, (_, k) => `carril-${k}`),
+          'pasadas',
+        ],
+      },
+    ]);
+    expect(examinar(amedias, 'carril-0')?.valor).toBe('Tiene la palabra 0 del banco 0');
+    expect(examinar(estado, 'carril-0')?.valor).toBe('Espera la palabra 0 del banco 0');
+    const [nueva] = motorDeBancos.reducir(amedias, {
+      tipo: 'elegir',
+      patron: { tipo: 'paso', paso: 0, inicio: 0 },
+    }).sucesos;
+    const piezas = nueva === undefined ? [] : (motorDeBancos.narrar(nueva).piezas ?? []);
+    // El carril 0 pide lo mismo que antes, pero ya lo tenía. No sale dos veces ninguno.
+    expect([...piezas].sort()).toEqual(
+      [...Array.from({ length: 32 }, (_, k) => `carril-${k}`), 'pasadas'].sort(),
+    );
+  });
+
+  it('elegir el patrón que ya estaba no toca nada', () => {
+    const amedias = aplicar(paso(2, 1), servir);
+    for (const accion of [
+      { tipo: 'elegir', patron: { tipo: 'paso', paso: 2, inicio: 1 } },
+      { tipo: 'elegir', patron: { inicio: 1, paso: 2, tipo: 'paso' } },
+    ] as const) {
+      expect(motorDeBancos.reducir(amedias, accion).estado).toBe(amedias);
+      expect(narrar(amedias, accion)).toEqual(['Los carriles ya piden justo eso.']);
+    }
+    expect(narrar(amedias, { tipo: 'elegir', patron: { tipo: 'paso', paso: 2, inicio: 0 } })).not.toEqual([
+      'Los carriles ya piden justo eso.',
+    ]);
+    // Con índices de 5 bits el relleno no mueve ninguna palabra, pero el patrón es otro.
+    const bits = iniciar({ tipo: 'bits-al-reves', bits: 5, relleno: 0 });
+    expect(aplicar(bits, { tipo: 'rellenar', relleno: 1 }).origen).toMatchObject({ relleno: 1 });
   });
 
   it('cuenta cada patrón con sus palabras', () => {
@@ -85,6 +146,9 @@ describe('el motor de los bancos', () => {
       'Ahora el carril k pide la palabra 1 + 3·k.',
     ]);
     expect(textos({ tipo: 'paso', paso: 2, inicio: 0 })).toEqual(['Ahora el carril k pide la palabra 2·k.']);
+    expect(textos({ tipo: 'paso', paso: 1, inicio: 4 })).toEqual([
+      'Ahora el carril k pide la palabra 4 + k.',
+    ]);
     expect(textos({ tipo: 'paso', paso: 0, inicio: 7 })).toEqual([
       'Ahora los 32 carriles piden la palabra 7.',
     ]);
@@ -132,6 +196,11 @@ describe('el motor de los bancos', () => {
     expect(narrar(sinFilas, { tipo: 'rellenar', relleno: 1 })).toEqual([
       'Este patrón no tiene filas, así que no hay dónde poner relleno.',
     ]);
+    const barajada = iniciar({ tipo: 'columna-barajada', columna: 0 });
+    expect(motorDeBancos.reducir(barajada, { tipo: 'rellenar', relleno: 1 }).estado).toBe(barajada);
+    expect(narrar(barajada, { tipo: 'rellenar', relleno: 1 })).toEqual([
+      'Esta matriz ya reparte la columna por los 32 bancos al barajar sus filas, y no necesita relleno.',
+    ]);
   });
 
   it('deja pintar la palabra de un carril', () => {
@@ -150,6 +219,13 @@ describe('el motor de los bancos', () => {
     expect(narrar(paso(1), { tipo: 'pintar', carril: 1.5, palabra: 1 })).toEqual([
       'Los carriles van del 0 al 31.',
     ]);
+    for (const palabra of [-1, 2.5]) {
+      expect(narrar(paso(1), { tipo: 'pintar', carril: 1, palabra })).toEqual([
+        'La memoria del modelo tiene las palabras 0 a 2047.',
+      ]);
+    }
+    expect(aplicar(paso(1), { tipo: 'pintar', carril: 1, palabra: 0 }).palabras[1]).toBe(0);
+    expect(aplicar(paso(1), { tipo: 'pintar', carril: 1, palabra: 2047 }).palabras[1]).toBe(2047);
   });
 
   it('pintar la palabra que un carril ya pide no empieza otra petición', () => {
@@ -212,11 +288,16 @@ describe('el motor de los bancos', () => {
     expect(
       motorDeBancos.describir({ tipo: 'elegir', patron: { tipo: 'columna-barajada', columna: 2 } }, estado),
     ).toBe('Los carriles pasan a leer la columna 2 de una matriz con las filas barajadas');
-    expect(motorDeBancos.describir({ tipo: 'rellenar', relleno: 1 }, estado)).toBe(
-      'Cada fila pasa a llevar 1 palabra de relleno',
-    );
-    expect(motorDeBancos.describir({ tipo: 'rellenar', relleno: 2 }, estado)).toBe(
-      'Cada fila pasa a llevar 2 palabras de relleno',
+    const rellenar = (relleno: number, patron: Patron): string =>
+      motorDeBancos.describir({ tipo: 'rellenar', relleno }, iniciar(patron));
+    const columna = { tipo: 'columna', columna: 0, relleno: 0 } as const;
+    expect(rellenar(1, columna)).toBe('Cada fila pasa a llevar 1 palabra de relleno');
+    expect(rellenar(2, columna)).toBe('Cada fila pasa a llevar 2 palabras de relleno');
+    const bits = { tipo: 'bits-al-reves', bits: 10, relleno: 0 } as const;
+    expect(rellenar(0, bits)).toBe('Los datos pasan a ir seguidos, sin palabras libres');
+    expect(rellenar(1, bits)).toBe('Detrás de cada 32 datos queda 1 palabra libre');
+    expect(rellenar(1, { tipo: 'paso', paso: 2, inicio: 0 })).toBe(
+      'El relleno no cambia nada en esta petición',
     );
     expect(motorDeBancos.describir({ tipo: 'pintar', carril: 4, palabra: 9 }, estado)).toBe(
       'El carril 4 pasa a pedir la palabra 9',
@@ -232,11 +313,22 @@ describe('el motor de los bancos', () => {
       padre: 'warp',
       nombre: 'Carril 16',
       valor: 'Espera la palabra 32 del banco 0',
+      explicacion: 'Espera su palabra: el banco 0 tiene que entregar antes 1 palabra.',
       relaciones: [
         { tipo: 'necesita', hacia: 'banco-0/palabra-32' },
         { tipo: 'espera', hacia: 'banco-0/palabra-0' },
       ],
     });
+    expect(examinar(estado, 'carril-0')).toMatchObject({
+      explicacion: 'Su palabra sale en la próxima pasada.',
+      relaciones: [{ tipo: 'necesita' }],
+    });
+    // Con paso 32 los carriles van uno detrás de otro: la cola se acorta en cada pasada.
+    const enCola = aplicar(paso(32), servir, servir);
+    expect(examinar(enCola, 'carril-7')?.explicacion).toBe(
+      'Espera su palabra: el banco 0 tiene que entregar antes 5 palabras.',
+    );
+    expect(examinar(enCola, 'carril-2')?.explicacion).toBe('Su palabra sale en la próxima pasada.');
     expect(examinar(aplicar(estado, servir), 'carril-16')?.relaciones).toEqual([
       expect.objectContaining({ tipo: 'necesita', hacia: 'banco-0/palabra-32' }),
     ]);
@@ -244,8 +336,9 @@ describe('el motor de los bancos', () => {
       valor: 'Tiene la palabra 32 del banco 0',
       explicacion: 'Ya tiene su palabra: le llegó en la pasada 2.',
     });
-    expect(examinar(estado, 'carril-32')).toBeNull();
-    expect(examinar(estado, 'carril-x')).toBeNull();
+    for (const id of ['carril-32', 'carril-x', 'carril-01', 'carril-1x', 'xcarril-1', 'carril-1/palabra-2']) {
+      expect(examinar(estado, id), id).toBeNull();
+    }
   });
 
   it('cada banco enseña su cola de palabras y las que compiten por él', () => {
@@ -255,7 +348,26 @@ describe('el motor de los bancos', () => {
       valor: '0 de 2 palabras entregadas',
       partes: ['banco-0/palabra-0', 'banco-0/palabra-32'],
     });
-    expect(examinar(estado, 'banco-1')?.valor).toBe('Nadie le pide nada');
+    expect(examinar(estado, 'banco-0')?.explicacion).toBe(
+      'Le piden 2 palabras distintas y solo entrega una por pasada, así que necesita 2 pasadas.',
+    );
+    expect(examinar(estado, 'banco-1')).toMatchObject({
+      valor: 'Nadie le pide nada',
+      explicacion: 'Ningún carril pide una palabra de este banco en esta instrucción.',
+      partes: [],
+    });
+    const unaSola = aplicar(estado, { tipo: 'pintar', carril: 0, palabra: 1 });
+    expect(examinar(unaSola, 'banco-1')).toMatchObject({
+      valor: 'Tiene 1 palabra que entregar',
+      explicacion: 'Le piden una sola palabra, así que la entrega en la primera pasada.',
+    });
+    expect(examinar(aplicar(unaSola, servir), 'banco-1')?.valor).toBe('Su palabra ya ha salido');
+    expect(examinar(estado, 'banco-0/palabra-0')?.explicacion).toBe(
+      'La pide el carril 0. Ocupa los bytes 0 a 3 de la memoria compartida.',
+    );
+    expect(examinar(aplicar(paso(1), servir), 'banco-9/palabra-9')?.explicacion).toBe(
+      'La pide el carril 9. Ocupa los bytes 36 a 39 de la memoria compartida.',
+    );
     expect(examinar(estado, 'banco-0/palabra-32')).toMatchObject({
       padre: 'banco-0',
       valor: 'Sale en la pasada 2',
@@ -269,7 +381,8 @@ describe('el motor de los bancos', () => {
     });
     expect(examinar(estado, 'banco-0/palabra-1')).toBeNull();
     expect(examinar(estado, 'banco-1/palabra-0')).toBeNull();
-    expect(examinar(estado, 'banco-32')).toBeNull();
+    for (const id of ['banco-32', 'banco-0/palabra-32x', 'banco-0/palabra-032', 'pasada-1/palabra-0'])
+      expect(examinar(estado, id), id).toBeNull();
     const servida = aplicar(estado, servir);
     expect(examinar(servida, 'banco-0/palabra-0')?.valor).toBe('Entregada en la pasada 1');
     expect(examinar(servida, 'banco-0')?.valor).toBe('1 de 2 palabras entregadas');
@@ -282,6 +395,11 @@ describe('el motor de los bancos', () => {
     const dos = aplicar(estado, servir, servir);
     expect(examinar(dos, 'pasadas')?.partes).toEqual(['pasada-1', 'pasada-2']);
     expect(examinar(dos, 'pasada-2')).toMatchObject({ padre: 'pasadas', valor: '8 bancos, 8 carriles' });
+    expect(examinar(dos, 'pasada-1')?.relaciones).toEqual([
+      expect.objectContaining({ tipo: 'precede', hacia: 'pasada-2' }),
+    ]);
+    expect(examinar(dos, 'pasada-2')?.relaciones).toEqual([]);
+    expect(examinar(aplicar(paso(32), servir), 'pasada-1')?.valor).toBe('1 banco, 1 carril');
     expect(examinar(dos, 'pasada-3')).toBeNull();
   });
 
@@ -296,9 +414,14 @@ describe('el motor de los bancos', () => {
     expect(cifras(aplicar(estado, { tipo: 'servir-todas' }))).toEqual([
       ['Pasadas hechas', '8'],
       ['Carriles servidos', '32 de 32'],
-      ['Ciclos en la RTX 4070', '8'],
+      ['Ciclos que ocupa la memoria', '8'],
     ]);
-    expect(cifras(aplicar(paso(1), servir))?.at(-1)).toEqual(['Ciclos en la RTX 4070', '2']);
+    // Es una cuenta, también para una petición que nadie ha medido.
+    const terminada = examinar(aplicar(paso(1), servir), 'peticion');
+    expect(terminada?.relaciones).toEqual([expect.objectContaining({ tipo: 'describe', hacia: 'warp' })]);
+    expect(terminada?.cifras?.at(-1)?.categoria).toBe('implementacion');
+    expect(terminada?.cifras?.at(-1)?.matiz).toContain('16 warps');
+    expect(cifras(aplicar(paso(1), servir))?.at(-1)).toEqual(['Ciclos que ocupa la memoria', '2']);
   });
 
   it('la petición dice de dónde salen sus direcciones', () => {
@@ -342,6 +465,33 @@ describe('el motor de los bancos', () => {
     }
     expect(estado.recibida[5]).toBe(estado.recibida[0]);
   });
+
+  it('cada invariante nota el estado que la rompe', () => {
+    const rotas = (estado: EstadoDeBancos): string[] =>
+      motorDeBancos.invariantes.filter(({ seCumple }) => !seCumple(estado)).map(({ nombre }) => nombre);
+    const unaPorPasada = 'cada banco entrega como mucho una palabra en cada pasada';
+    const aLaVez = 'los carriles que piden la misma palabra la reciben en la misma pasada';
+    const llenas = 'ninguna pasada se queda sin entregar nada';
+    const justas = 'hacen falta tantas pasadas como palabras distintas entrega el banco que más tiene';
+    const dos = aplicar(paso(2), servir, servir);
+    expect(rotas(dos)).toEqual([]);
+    const recibir = (estado: EstadoDeBancos, carril: number, pasada: number | null): EstadoDeBancos => ({
+      ...estado,
+      recibida: estado.recibida.map((suya, otro) => (otro === carril ? pasada : suya)),
+    });
+    // El carril 16 recibe la palabra 32 en la misma pasada en la que el banco 0 entregó la 0.
+    expect(rotas(recibir(dos, 16, 1))).toEqual([unaPorPasada]);
+    // Dos carriles que comparten palabra la reciben en pasadas distintas.
+    const compartida = aplicar(paso(2), { tipo: 'pintar', carril: 1, palabra: 0 }, servir, servir);
+    expect(rotas(recibir(compartida, 1, 2))).toContain(aLaVez);
+    expect(rotas({ ...dos, servidas: 3 })).toEqual([llenas, justas]);
+    // Todos servidos con una pasada menos de las que hacen falta.
+    expect(rotas({ ...dos, servidas: 1, recibida: dos.recibida.map(() => 1) })).toEqual([
+      unaPorPasada,
+      justas,
+    ]);
+    expect(rotas(aplicar(paso(2), servir))).toEqual([]);
+  });
 });
 
 describe('las escenas de los bancos', () => {
@@ -370,7 +520,7 @@ describe('las escenas de los bancos', () => {
     expect(respuesta('todos-a-la-misma')).toBe('La del mismo banco con palabras distintas');
     expect(respuesta('una-columna-de-mas')).toBe('Todas menos una');
     expect(respuesta('sin-gastar-memoria')).toBe('Una');
-    expect(respuesta('el-paso-que-lo-estropea')).toBe('El paso 2');
+    expect(respuesta('el-paso-que-lo-estropea')).toBe('El paso 4');
     expect(respuesta('bits-al-reves')).toBe('Treinta y dos');
   });
 });

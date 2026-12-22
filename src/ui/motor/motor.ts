@@ -143,6 +143,8 @@ export class Motor implements Pintor {
   /** La última que se ha dibujado: su tabla de piezas es la que está en la tarjeta. */
   private ultima: Escena | null = null;
   private estilo = '';
+  /** La posición que la ilustración llevaba escrita antes de colgarle el lienzo. */
+  private posicionDeAntes = '';
   private readonly cercania: IntersectionObserver;
   private lienzos: Lienzos | null = null;
   private ambiente: Ambiente;
@@ -223,13 +225,17 @@ export class Motor implements Pintor {
     this.agendar();
   }
 
-  /** Levanta un montaje de esta ilustración. Si había otra levantada, la suelta. */
+  /**
+   * Levanta un montaje de esta ilustración. Si había otra levantada, se retira y se avisa a su dueño. Si el montaje está
+   * mal escrito, la que había se queda como estaba.
+   */
   montar(figura: HTMLElement, montaje: Montaje, opciones: OpcionesDeEscena = {}): Escena {
-    if (this.escena !== null) this.soltar(this.escena);
     const escena = new Escena(this, figura, montaje, opciones);
+    this.escena?.perder();
     this.escena = escena;
     this.detenida = false;
     this.ambiente = crearAmbiente(figura);
+    this.posicionDeAntes = figura.style.position;
     if (getComputedStyle(figura).position === 'static') figura.style.position = 'relative';
     this.situarLienzo(escena);
     figura.append(this.lienzo);
@@ -247,6 +253,7 @@ export class Motor implements Pintor {
     if (this.escena !== escena) return;
     this.reajuste.unobserve(escena.figura);
     this.lienzo.remove();
+    escena.figura.style.position = this.posicionDeAntes;
     this.escena = null;
     this.detenida = false;
   }
@@ -261,9 +268,8 @@ export class Motor implements Pintor {
     this.reajuste.disconnect();
     this.cercania.disconnect();
     cancelAnimationFrame(this.pendiente);
-    if (escena !== null) this.soltar(escena);
     if (motorDeLaPagina === this) motorDeLaPagina = queda;
-    escena?.alPerder?.();
+    escena?.perder();
   }
 
   pedir(): void {

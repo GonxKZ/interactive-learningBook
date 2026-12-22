@@ -258,6 +258,8 @@ Si el manifiesto dice `"determinista": true`, todo lo demás tiene que ser igual
 
 ### Python y Java
 
+Se pueden grabar, pero el visor todavía no sabe enseñarlos. Hasta que lo sepa, no pongas `<Ejecucion>` en un capítulo con un ejemplo en Python o en Java.
+
 En estos lenguajes una variable no es un trozo de memoria: es un nombre que lleva a un objeto, y el lenguaje no dice dónde está ni cuánto ocupa. La grabación tiene el mismo formato que las demás, con estas diferencias:
 
 - cada objeto es un bloque de la memoria dinámica, y cada variable que lleva a él lo señala con `apuntaA`. Los tamaños y los desplazamientos valen 0, y no hay `representacion`;

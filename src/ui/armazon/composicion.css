@@ -617,6 +617,27 @@
     break-after: avoid;
   }
 
+  /*
+   * El dibujo de una lámina va con su título y entra entero en la página: aquí no se desliza nada. Dentro de su
+   * rejilla, Chrome no hace caso de «no te separes de lo que sigue», así que lo que no se parte es la lámina. Si
+   * no cabe, la lista de piezas sigue en la página de al lado.
+   */
+  .paginas > anatomia-viva:has(.lamina__dibujo) {
+    break-inside: avoid;
+  }
+
+  .paginas .lamina__dibujo {
+    --ancho-minimo: 0px !important;
+    overflow: visible;
+  }
+
+  .paginas .lamina__dibujo > .dibujo {
+    /* Lo que queda en la página debajo del título. */
+    --ancho-en-pantalla: min(100cqi, calc((var(--caja-alto) - 11rem) * var(--proporcion)));
+    inline-size: var(--ancho-en-pantalla);
+    margin-inline: auto;
+  }
+
   .paginas .lamina__cabecera {
     break-inside: avoid;
     break-after: avoid;

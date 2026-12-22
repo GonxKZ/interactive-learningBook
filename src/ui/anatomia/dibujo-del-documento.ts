@@ -44,7 +44,7 @@ export function dibujarEnElDocumento({ sitio, indice, movido }: ContextoDeDibujo
     svg === null ? 1 : (svg.getBoundingClientRect().width / Number(svg.dataset['ancho'])) * escala;
 
   /**
-   * Esconde los nombres que a esta escala medirían menos de `LETRA_MINIMA`. Con la cámara quieta, también
+   * Esconde los nombres que a esta escala medirían menos de `LETRA_MINIMA` y deja su número. Con la cámara quieta, también
    * los de fuera de la pieza abierta que el borde del dibujo corta por la mitad.
    */
   const esconderLoQueNoSeLee = (escala?: number, quieta = true): void => {
@@ -54,14 +54,20 @@ export function dibujarEnElDocumento({ sitio, indice, movido }: ContextoDeDibujo
     // De lado corta el borde del sitio, por donde el dibujo se desliza; de alto, el del dibujo.
     const x = cajaDeElemento(sitio).x + sitio.clientLeft;
     const marco = ampliar({ ...cajaDeElemento(svg), x, ancho: sitio.clientWidth }, 0.5);
+    const anchoDelDibujo = porUnidad * Number(svg.dataset['ancho']);
+    for (const pieza of svg.querySelectorAll('[data-cabe-desde]'))
+      pieza.toggleAttribute('data-agrupada', anchoDelDibujo < Number(pieza.getAttribute('data-cabe-desde')));
     for (const rotulo of svg.querySelectorAll('[data-cuerpo]')) {
       const pequeno = Number(rotulo.getAttribute('data-cuerpo')) * porUnidad < LETRA_MINIMA - 0.005;
-      const cortado =
+      const cortado = (algo: Element): boolean =>
         quieta &&
-        vista?.contains(rotulo) === false &&
-        rotulo.closest('.vinculo') === null &&
-        !contiene(marco, cajaDeElemento(rotulo));
-      rotulo.toggleAttribute('data-ilegible', pequeno || cortado);
+        vista?.contains(algo) === false &&
+        algo.closest('.vinculo') === null &&
+        !contiene(marco, cajaDeElemento(algo));
+      rotulo.toggleAttribute('data-ilegible', pequeno || cortado(rotulo));
+      const numero = rotulo.nextElementSibling;
+      if (numero?.matches('.numero-solo') === true)
+        numero.toggleAttribute('data-se-lee', pequeno && !cortado(numero));
     }
   };
 
@@ -105,8 +111,11 @@ export function dibujarEnElDocumento({ sitio, indice, movido }: ContextoDeDibujo
       return vinculo === undefined ? null : Number(vinculo.dataset['relacion']);
     },
     // Sin SVG, el texto es el propio dibujo y se lee siempre.
-    seLee: (pieza) =>
-      svg?.querySelector(`.rotulo--nombre[data-para="${CSS.escape(pieza)}"]:not([data-ilegible])`) !== null,
+    seLee: (pieza) => {
+      const suya = `"${CSS.escape(pieza)}"`;
+      const seVe = `.rotulo--nombre[data-para=${suya}]:not([data-ilegible]), .numero-solo[data-numero-de=${suya}][data-se-lee]`;
+      return svg?.querySelector(seVe) !== null;
+    },
     rotulos: () => {
       // Lo que no es un dibujo lo coloca el navegador, que no monta un texto encima de otro.
       if (svg === null) return [];

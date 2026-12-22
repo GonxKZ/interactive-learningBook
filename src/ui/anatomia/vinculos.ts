@@ -11,8 +11,8 @@ import { indexarAnatomia } from '#dominio/anatomia/anatomia.ts';
 import type { Anatomia } from '#dominio/anatomia/anatomia.ts';
 import { extremoVisible } from '#dominio/anatomia/exploracion.ts';
 import type { Extremo } from '#dominio/anatomia/exploracion.ts';
-import { contiene, seSolapan } from '#dominio/anatomia/geometria.ts';
-import type { Caja } from '#dominio/anatomia/geometria.ts';
+import { ampliar, contiene, seSolapan } from '#dominio/anatomia/geometria.ts';
+import type { Caja, Punto } from '#dominio/anatomia/geometria.ts';
 import { LECTURAS } from '#dominio/anatomia/relacion.ts';
 import type { Relacion } from '#dominio/anatomia/relacion.ts';
 import { colocarVerbo, puntasDe, trazarCamino } from '#dominio/anatomia/trazado.ts';
@@ -31,6 +31,8 @@ export interface VinculosTrazados {
 
 /** Distancia mínima entre una línea y lo que esquiva, a la escala de las piezas que se ven. */
 const HOLGURA = 4;
+/** Lo que se aparta un verbo de las líneas que se encienden con la suya. */
+const AIRE_DE_LA_LINEA = 2;
 const PESO_DEL_VERBO = 400;
 
 /** Formas y rótulos de la escena con su caja, estén donde estén. */
@@ -112,6 +114,30 @@ function vistasDe(escena: Escena, dibujadas: ReadonlyMap<IdPieza, PiezaEnEscena>
   return vistas;
 }
 
+interface Trazado {
+  readonly relacion: Relacion;
+  /** Su posición en `anatomia.relaciones`. */
+  readonly numero: number;
+  readonly camino: readonly Punto[];
+}
+
+/** Se encienden juntos los vínculos de la pieza que se mira. */
+const seVenALaVez = (una: Relacion, otra: Relacion): boolean =>
+  [una.desde, una.hacia].some((id) => id === otra.desde || id === otra.hacia);
+
+/** Cada tramo de una línea, con el aire que se le deja a cada lado: una caja sin grueso no la pisa nadie. */
+const tramosDe = (camino: readonly Punto[], aire: number): readonly Caja[] =>
+  camino.slice(1).map((b, i) => {
+    const a = camino[i] ?? b;
+    const linea = {
+      x: Math.min(a.x, b.x),
+      y: Math.min(a.y, b.y),
+      ancho: Math.abs(b.x - a.x),
+      alto: Math.abs(b.y - a.y),
+    };
+    return ampliar(linea, aire);
+  });
+
 export function trazarVinculos(escena: Escena, anatomia: Anatomia): VinculosTrazados {
   const indice = indexarAnatomia(anatomia);
   const dibujadas = new Map(piezasDe(escena.elementos).map((pieza) => [pieza.id, pieza]));
@@ -137,7 +163,7 @@ export function trazarVinculos(escena: Escena, anatomia: Anatomia): VinculosTraz
       ),
     ];
     const ocupados: Segmento[] = [];
-    const verbosPuestos: Caja[] = [];
+    const trazados: Trazado[] = [];
     const cuerpo = Math.max(11, Math.round(cuerpoPorNivel(vista.nivel) * 0.8)) * vista.escala;
     const { ascendente, descendente } = alturasDe({ letra: 'interfaz', peso: PESO_DEL_VERBO });
 
@@ -171,6 +197,12 @@ export function trazarVinculos(escena: Escena, anatomia: Anatomia): VinculosTraz
         const [p, q] = [camino[i - 1], camino[i]];
         if (p !== undefined && q !== undefined) ocupados.push({ a: p, b: q });
       }
+      trazados.push({ relacion, numero, camino });
+    });
+
+    // Los verbos, cuando ya están todas las líneas: así ninguno se escribe encima de otra que se ve a la vez.
+    const verbosPuestos: Caja[] = [];
+    for (const { relacion, numero, camino } of trazados) {
       const texto = verboDe(relacion, anatomia);
       const medida = {
         ancho:
@@ -178,7 +210,10 @@ export function trazarVinculos(escena: Escena, anatomia: Anatomia): VinculosTraz
           2 * AIRE_DEL_VERBO * cuerpo,
         alto: (ascendente + descendente) * cuerpo,
       };
-      const caja = colocarVerbo(camino, medida, [...obstaculos, ...verbosPuestos], vista.marco);
+      const lineas = trazados
+        .filter((otro) => otro.relacion !== relacion && seVenALaVez(otro.relacion, relacion))
+        .flatMap((otro) => tramosDe(otro.camino, AIRE_DE_LA_LINEA * vista.escala));
+      const caja = colocarVerbo(camino, medida, [...obstaculos, ...verbosPuestos, ...lineas], vista.marco);
       if (caja !== null) verbosPuestos.push(caja);
       const { inicio, fin } = puntasDe(relacion.tipo);
       vinculos.push({
@@ -192,7 +227,7 @@ export function trazarVinculos(escena: Escena, anatomia: Anatomia): VinculosTraz
         fin,
         verbo: caja === null ? null : rotuloDelVerbo(texto, cuerpo, caja),
       });
-    });
+    }
   }
   return { vinculos, problemas };
 }

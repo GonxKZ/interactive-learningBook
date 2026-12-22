@@ -1,7 +1,9 @@
 /**
  * Tres capítulos del libro, página a página: lo que está cerrado va entero en una, abrirlo no mueve la hoja
- * que se lee, un título no se queda sin lo que titula y la dirección de cada página vuelve a ella.
+ * que se lee, un título no se queda sin lo que titula y la dirección de cada página vuelve a ella. Otro lleva
+ * todas las láminas de su carpeta, cada una a una altura distinta de la hoja.
  */
+import { readdirSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
@@ -15,6 +17,10 @@ const RAIZ = new URL('../../', import.meta.url);
 const CAPITULOS = ['v1/dram', 'v2/ambito-y-vida', 'v2/memoria-virtual'] as const;
 /** Uno de prueba, porque todos los del libro llevan alguna lámina. */
 const SIN_LAMINA = 'v2/procesos';
+const LAMINAS = readdirSync(fileURLToPath(new URL('contenido/laminas', RAIZ))).filter((id) =>
+  id.startsWith('lam-'),
+);
+const PARRAFO = 'Un párrafo del capítulo, para que cada lámina empiece a una altura distinta de la hoja. ';
 const VENTANAS = [
   { width: 1366, height: 768, abrir: true },
   { width: 390, height: 844, abrir: true },
@@ -25,14 +31,20 @@ const VENTANAS = [
 test.describe.configure({ mode: 'serial' });
 let servidor: Servidor;
 test.beforeAll(async () => {
-  test.setTimeout(240_000);
+  test.setTimeout(420_000);
   const textos = await Promise.all(
     [...CAPITULOS, SIN_LAMINA].map(async (ruta) => {
       const carpeta = ruta === SIN_LAMINA ? 'pruebas/pagina' : 'contenido';
       return [`${ruta}.mdx`, await readFile(new URL(`${carpeta}/${ruta}.mdx`, RAIZ), 'utf8')] as const;
     }),
   );
-  const { bien, avisos } = await construir('paginas', Object.fromEntries(textos));
+  const conTodas = LAMINAS.map(
+    (id, cual) => `${PARRAFO.repeat(1 + ((cual * 5) % 9))}\n\n<Lamina id="${id}" />\n`,
+  );
+  const { bien, avisos } = await construir('paginas', {
+    ...Object.fromEntries(textos),
+    'v2/hilos.mdx': conTodas.join('\n'),
+  });
   expect(bien, avisos).toBe(true);
   servidor = await servirCarpeta(fileURLToPath(new URL('.cache/construccion/paginas/dist/', RAIZ)));
 });
@@ -41,7 +53,7 @@ test.afterAll(() => servidor.cerrar());
 interface Medida {
   /** La portadilla y lo cerrado, si ocupan más de una página. */
   readonly partidas: readonly string[];
-  /** Los títulos que se quedan en una página con su tabla en la siguiente. */
+  /** Los títulos que se quedan en una página con su tabla o su dibujo en la siguiente. */
   readonly solos: readonly string[];
   /** Los rótulos que cambian de sitio al abrir lo que nombran. */
   readonly movidas: readonly string[];
@@ -68,9 +80,11 @@ const medir = (page: Page, abrir: boolean): Promise<Medida> =>
       (cosa) => hojasDe(cosa).length > 0,
     );
     const partidas = [...enteras, ...cerradas].filter((cosa) => hojasDe(cosa).length > 1).map(nombre);
-    const solos = [...paginas.querySelectorAll('.ed-comparativa-marco')].flatMap((marco) => {
-      const titulo = marco.parentElement?.querySelector('.ed-comparativa-titulo') ?? marco;
-      return hojasDe(titulo)[0] === hojasDe(marco)[0] ? [] : [nombre(titulo)];
+    const solos = [
+      ...paginas.querySelectorAll('.ed-comparativa-marco, .lamina__plancha, .lamina__sin-dibujo'),
+    ].flatMap((cosa) => {
+      const titulo = cosa.parentElement?.querySelector('.ed-comparativa-titulo, .lamina__cabecera') ?? cosa;
+      return hojasDe(titulo).at(-1) === hojasDe(cosa)[0] ? [] : [nombre(titulo)];
     });
     const movidas: string[] = [];
     for (const cosa of abrir ? cerradas : []) {
@@ -104,6 +118,31 @@ test('las portadas del índice y de cada volumen caben en su página', async ({ 
       const { partidas } = await medir(page, false);
       expect(partidas, `${ruta} a ${ventana.width} × ${ventana.height}`).toEqual([]);
     }
+  }
+});
+
+test('ninguna lámina deja su título solo ni pierde un trozo del dibujo', async ({ page }) => {
+  test.setTimeout(120_000);
+  for (const ventana of [...VENTANAS, { width: 1440, height: 900 }]) {
+    await page.setViewportSize(ventana);
+    await page.goto(`${servidor.origen}/libro/hilos/`);
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator('.lamina')).toHaveCount(LAMINAS.length);
+    const como = `a ${ventana.width} × ${ventana.height}`;
+    expect((await medir(page, false)).solos, como).toEqual([]);
+    const cortadas = await page.evaluate(() => {
+      const paginas = document.querySelector('.hojas > .paginas');
+      if (paginas === null) return ['No hay libro'];
+      const { paddingBottom } = getComputedStyle(paginas);
+      const suelo = paginas.getBoundingClientRect().bottom - Number.parseFloat(paddingBottom);
+      return [...paginas.querySelectorAll<HTMLElement>('.lamina')]
+        .filter((lamina) => {
+          const dibujo = lamina.querySelector('.lamina__dibujo');
+          return dibujo !== null && dibujo.getBoundingClientRect().bottom > suelo + 1;
+        })
+        .map(({ dataset }) => dataset['lamina']);
+    });
+    expect(cortadas, como).toEqual([]);
   }
 });
 

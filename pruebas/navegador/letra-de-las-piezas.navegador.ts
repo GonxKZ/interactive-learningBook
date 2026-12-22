@@ -49,11 +49,13 @@ const pagina = (tokens: string): string => `
     const piezas = ${JSON.stringify(PIEZAS)};
     const tintas = ${JSON.stringify(TINTAS)};
     const sitio = (i) => (i - 1) * 0.76;
-    const montaje = (texto, { tapado, giro }) => ({
+    // En el grabado, cada pieza con una luz de las que se usan. El dato va siempre encendido del todo.
+    const montaje = (texto, { tapado, giro, luces }) => ({
       metros: 1e-3, pose,
       solidos: [
-        ...piezas.map(({ id, material, tono, luz, x, z }) => ({
-          id, pieza: id, forma: 'caja', en: [x, 0, z], giro: [giro, 0, 0], mide: [3.2, 0.6, 2.4], material, tono, luz,
+        ...piezas.map(({ id, material, tono, luz, x, z }, i) => ({
+          id, pieza: id, forma: 'caja', en: [x, 0, z], giro: [giro, 0, 0], mide: [3.2, 0.6, 2.4], material, tono,
+          luz: luces === undefined ? luz : luces[i % luces.length],
           impresos: texto === '' ? [] : tintas.map((tinta, i) => ({ texto, en: [0, sitio(i)], cuerpo: 0.72, tinta })),
         })),
         // Fuera de la imagen, entre la luz y las piezas.
@@ -172,6 +174,8 @@ interface Como {
   readonly tapado: boolean;
   /** Grados que se inclina la cara hacia quien mira. */
   readonly giro: number;
+  /** Las luces que se reparten las piezas, si no llevan la suya. */
+  readonly luces?: readonly number[];
 }
 declare global {
   interface Window {
@@ -239,6 +243,28 @@ for (const tema of ['light', 'dark'] as const)
       expect(medidas).toHaveLength(PIEZAS.length * TINTAS.length);
       expect(mal).toEqual([]);
     });
+
+// Las que lleva alguna pieza en las láminas. Levantar una no cambia el color de su letra: es la misma que en la estampa.
+const LUCES = [0, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.7, 0.75, 0.8, 0.85, 1];
+for (const tema of ['light', 'dark'] as const)
+  test(`se lee en el grabado con cualquier luz, en ${tema === 'light' ? 'claro' : 'oscuro'}`, async ({
+    page,
+  }) => {
+    await abrir(page, tema);
+    const medidas = await page.evaluate(
+      (luces) => window.medir({ tapado: false, giro: 0, luces }, { materia: 0 }, []),
+      LUCES,
+    );
+    const carpeta = process.env['CAPTURA'];
+    if (carpeta !== undefined) await page.screenshot({ path: `${carpeta}/${tema}-grabado.png` });
+    expect(medidas).toHaveLength(PIEZAS.length * TINTAS.length);
+    const mal = medidas.flatMap(({ quien, contraste, impresa, debajo }, i) => {
+      const luz = String(LUCES[Math.floor(i / TINTAS.length) % LUCES.length]);
+      const cifras = [contraste, impresa, debajo].map((x) => x.toFixed(3)).join(', ');
+      return contraste < CONTRASTE ? [`${quien}, con luz ${luz}: ${cifras}`] : [];
+    });
+    expect(mal).toEqual([]);
+  });
 
 // A la distancia más grande, entre una hoja y la siguiente no llega a haber ni un píxel.
 for (const distancia of [14, 45, 140])

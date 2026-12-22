@@ -1,0 +1,21 @@
+{
+  "id": "coma-flotante/mas-corto",
+  "titulo": "El texto más corto que lleva al mismo número",
+  "archivos": [
+    "corto.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 corto.c -o corto && ./corto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0.30000000000000004 (cifras: 17)"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

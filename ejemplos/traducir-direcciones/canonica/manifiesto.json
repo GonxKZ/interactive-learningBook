@@ -1,0 +1,21 @@
+{
+  "id": "traducir-direcciones/canonica",
+  "titulo": "Qué direcciones son canónicas con 48 y con 57 bits",
+  "archivos": [
+    "canonica.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra canonica.c -o canonica && ./canonica",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con 48: sí"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

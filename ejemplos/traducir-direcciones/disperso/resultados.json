@@ -1,0 +1,29 @@
+{
+  "id": "traducir-direcciones/disperso",
+  "huella": "f2844d46af7db98a61d63c11fcb68306e44df37929e8c8ff630f63792a14d753",
+  "huellas": {
+    "manifiesto": "0b7c458888317dc824f7586fa122e2e3eebad79e8261c2d8359d49e525b50af3",
+    "archivos": [
+      {
+        "nombre": "disperso.c",
+        "huella": "fe41fdf5557ddb6c0ef016fa39b1f8557cf1f57459a9e2bb68e753f1f905a871"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:55:23.625Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra disperso.c -o disperso && setarch -R ./disperso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "juntas     16384 páginas, 128 KiB de tablas\nseparadas  16384 páginas, 65664 KiB de tablas\n",
+      "errores": ""
+    }
+  ]
+}

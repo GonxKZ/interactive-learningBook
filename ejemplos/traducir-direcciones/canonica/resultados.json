@@ -1,0 +1,29 @@
+{
+  "id": "traducir-direcciones/canonica",
+  "huella": "d9f8776ee783f2c6f5b5ad9b53a9c8564985217bd13172d119ca57b0a468072d",
+  "huellas": {
+    "manifiesto": "b47f69097dbea1d6cfe41bf237c84ea681ed0f8dac3c9fde1779827b64097f2c",
+    "archivos": [
+      {
+        "nombre": "canonica.c",
+        "huella": "9a642065b7df4b4fa3ea04983ce632a62a66d7032f433085b69e72f94ae4f270"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:55:29.727Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra canonica.c -o canonica && ./canonica",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00007fffffffffff  con 48: sí  con 57: sí\n0000800000000000  con 48: no  con 57: sí\nffff7fffffffffff  con 48: no  con 57: sí\nffff800000000000  con 48: sí  con 57: sí\n00ffffffffffffff  con 48: no  con 57: sí\n0100000000000000  con 48: no  con 57: no\n",
+      "errores": ""
+    }
+  ]
+}

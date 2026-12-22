@@ -355,11 +355,13 @@ La primera línea acierta cinco cifras y la segunda, todas las que se ven. Al re
 
 <Lamina id="lam-un-redondeo-o-dos" recorrido="con-y-sin-fma" />
 
-La FMA arregla también la ecuación que se había quedado a medias, porque $b^2 - 4ac$ es un producto y una resta:
+La FMA arregla también la ecuación que se había quedado a medias. En $b^2 - 4ac$ hay dos productos. El segundo cabía justo en un `float`, así que basta con no redondear el primero:
 
 <Codigo ejemplo="error-numerico/discriminante" archivo="discriminante.c" />
 
 <Salida ejemplo="error-numerico/discriminante" paso="ejecutar" />
+
+Con otros coeficientes, $4ac$ también se redondea, y hace falta otra FMA que averigüe cuánto ha perdido.
 
 En una operación suelta, la FMA da siempre el `float` más cercano al resultado exacto, así que nunca queda peor que con dos redondeos. Aun así, Kahan la llamaba «a Mixed Blessing», una bendición a medias <F id="kahan-1997-ieee754-status" en="p. 5" />. Uno de los motivos se ve calculando un número menos él mismo:
 

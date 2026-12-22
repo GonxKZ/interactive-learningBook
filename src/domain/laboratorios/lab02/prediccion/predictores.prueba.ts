@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ajustar, aprender, apostar, contadorEn, empezar } from './predictores.ts';
+import { ajustar, aprender, apostar, contadorEn, empezar, ultimos } from './predictores.ts';
 import type {
   Apuesta,
   ConfiguracionDelPredictor,
@@ -357,6 +357,48 @@ describe('los saltos con el destino en un registro', () => {
     expect(recuerdos.pila).toEqual(dentro.pila);
     expect(apostar(predictor, recuerdos, INDIRECTO, 0).destino).toBe(0x1000);
   });
+
+  it('cada salto recuerda su destino, y todos se dan por tomados', () => {
+    const predictor = con('dos-bits', { pila: 0 });
+    const indirecto = (pc: number): Sitio => ({ pc, clase: 'indirecto', texto: 'jr t0' });
+    const ir = (recuerdos: Recuerdos, pc: number, destino: number): Recuerdos => {
+      const apuesta = apostar(predictor, recuerdos, indirecto(pc), destino);
+      expect(apuesta.tomado).toBe(true);
+      return aprender(predictor, recuerdos, indirecto(pc), saltoDe(true, destino), apuesta).recuerdos;
+    };
+    const dos = ir(ir(empezar(predictor), 0x1080, 0x1100), 0x1050, 0x1200);
+    // Se guardan por dirección, no por orden de llegada.
+    expect(dos.destinos).toEqual([
+      { pc: 0x1050, destino: 0x1200 },
+      { pc: 0x1080, destino: 0x1100 },
+    ]);
+    for (const [pc, destino] of [
+      [0x1050, 0x1200],
+      [0x1080, 0x1100],
+    ] as const)
+      expect(apostar(predictor, dos, indirecto(pc), 0)).toMatchObject({
+        tomado: true,
+        destino,
+        quien: 'ultimo-destino',
+      });
+    let muchos = empezar(predictor);
+    for (let i = 0; i < 70; i += 1) muchos = ir(muchos, 0x1000 + 4 * i, 0x1000);
+    expect(muchos.destinos).toHaveLength(64);
+  });
+
+  it('de una llamada se sabe todo antes de que ocurra', () => {
+    const predictor = con('dos-bits');
+    expect(apostar(predictor, empezar(predictor), LLAMADA, 0x1040)).toMatchObject({
+      tomado: true,
+      destino: 0x1040,
+      quien: 'regla',
+    });
+  });
+});
+
+it('los 32 últimos resultados se leen como un número sin signo', () => {
+  expect(ultimos(0x80000001, 32)).toBe(0x80000001);
+  expect(ultimos(0x80000001, 3)).toBe(1);
 });
 
 describe('los tamaños que se pueden construir', () => {
@@ -367,7 +409,7 @@ describe('los tamaños que se pueden construir', () => {
         contadores: 100,
         bitsDeHistoria: 40,
         entradasPorTabla: 3,
-        historias: [0, 5.5, 99],
+        historias: [0, 5.5, 99, 1, 2, 3, 4, 5, 6],
         bitsDeEtiqueta: 1,
         pila: -2,
         empiezanEn: 9,
@@ -376,7 +418,7 @@ describe('los tamaños que se pueden construir', () => {
       contadores: 64,
       bitsDeHistoria: 32,
       entradasPorTabla: 2,
-      historias: [1, 5, 32],
+      historias: [1, 5, 32, 1, 2, 3, 4, 5],
       bitsDeEtiqueta: 2,
       pila: 0,
       empiezanEn: 3,

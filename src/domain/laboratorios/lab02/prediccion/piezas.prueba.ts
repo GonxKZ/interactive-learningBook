@@ -104,6 +104,27 @@ describe('un salto', () => {
     ]);
   });
 
+  it('no hay más saltos que los que han pasado y el que toca', () => {
+    const existe = (estado: EstadoDePrediccion, id: string) =>
+      motorDePrediccion.examinar(estado, id) !== null;
+    const enMedio = tras(configurar('SSN'), SALTO);
+    expect(['salto-0', 'salto-1', 'salto-2', 'salto-3'].map((id) => existe(enMedio, id))).toEqual([
+      false,
+      true,
+      true,
+      false,
+    ]);
+    const alFinal = tras(configurar('SSN'), varios(3));
+    expect(
+      ['salto-3', 'salto-4', 'x-salto-1', 'salto-1-x', 'salto-1/2', 'nada'].map((id) => existe(alFinal, id)),
+    ).toEqual([true, false, false, false, false, false]);
+  });
+
+  it('los últimos destinos se leen en fila', () => {
+    const dos = configurar(programa('li a0, 0x100c', 'jr a0', 'nop', 'li a1, 0x1018', 'jr a1', 'nop', 'nop'));
+    expect(ver(tras(dos, varios(2)), 'destinos').valor).toMatch(/^0x\w+ fue a 0x\w+, 0x\w+ fue a 0x\w+$/u);
+  });
+
   it('una vuelta se falla cuando nadie sabe adónde va', () => {
     const sinPila = tras(configurar(PILA, { pila: 0 }), varios(4));
     expect(ver(sinPila, 'salto-3')).toMatchObject({ valor: 'Va a 0x1010, fallado', nombre: 'Salto 3: ret' });
@@ -129,6 +150,7 @@ describe('un salto', () => {
       `Salto de 0x1010: beqz zero, fin. Compara dos registros y salta o sigue según lo que salga. El predictor no mira los registros. Reconoce el salto por su dirección y con ella busca lo que ha aprendido.`,
       `Salto de 0x1014: ret. Vuelve de una función a la dirección que guardó la llamada. ${adonde}`,
     ]);
+    expect(cifras(ver(iniciar(configurar('S')), 'sitio-0'))).toEqual([]);
     expect(cifras(ver(tras(configurar('S'), SALTO), 'sitio-0'))).toEqual([
       'Veces que se ha tomado: 1 (ilustracion)',
     ]);

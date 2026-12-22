@@ -80,6 +80,17 @@ function loQueTapa(papel: Caja, otra: Caja): number {
   return ancho > 0.5 && alto > 0.5 ? ancho * alto : 0;
 }
 
+/** El dibujo ha llegado a ese paso. Sin esperarlo, «quieto» puede ser que aún no ha empezado a moverse. */
+const enLaMarca = (donde: Locator, paso: number) =>
+  expect
+    .poll(() =>
+      donde
+        .locator('.banco__dibujo')
+        .first()
+        .evaluate((dibujo) => getComputedStyle(dibujo).getPropertyValue('--paso')),
+    )
+    .toBe(String(paso));
+
 test('arranca sobre lo pintado al construir, sin errores ni avisos', async ({ page }) => {
   const errores = await abrir(page);
   await expect(banco(page, 1).locator('.banco__paso')).toHaveText('Paso 0 de 10');
@@ -461,6 +472,8 @@ test('la nota sigue sin tapar su pieza cuando la pieza cambia de sitio', async (
   const nota = comparado.locator('.nota');
   for (const paso of [1, 5, 6, 10]) {
     await tocarLaTira(page, comparado, paso / 10);
+    await expect(comparado.getByRole('slider')).toHaveValue(String(paso));
+    await enLaMarca(comparado, paso);
     await quieto(comparado);
     const [suya, papel] = await Promise.all([cerrojo.boundingBox(), nota.boundingBox()]);
     if (suya === null || papel === null) throw new Error('Falta la pieza o su nota');

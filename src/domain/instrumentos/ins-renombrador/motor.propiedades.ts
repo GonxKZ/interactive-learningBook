@@ -2,7 +2,7 @@ import { fc, test } from '@fast-check/vitest';
 import { expect } from 'vitest';
 import { probarAccionesDelLector } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
 import { mesaDelRenombrador } from './instrumento.ts';
-import { enOrden, motor, terminado } from './motor.ts';
+import { enOrden, motor, porQueEspera, terminado } from './motor.ts';
 import type { Accion, Estado } from './motor.ts';
 import type { Instruccion } from './programas.ts';
 
@@ -34,7 +34,12 @@ const instruccion: fc.Arbitrary<Instruccion> = fc.oneof(
   }),
 );
 
-function hastaElFinal(programa: readonly Instruccion[], fisicos: number, renombra: boolean): Estado {
+function hastaElFinal(
+  programa: readonly Instruccion[],
+  fisicos: number,
+  renombra: boolean,
+  alPasarUnCiclo: (estado: Estado) => void = () => undefined,
+): Estado {
   let estado = motor.iniciar({
     programa,
     valores: [
@@ -50,6 +55,7 @@ function hastaElFinal(programa: readonly Instruccion[], fisicos: number, renombr
     const accion = motor.siguiente(estado);
     if (accion === null) return estado;
     estado = motor.reducir(estado, accion).estado;
+    if (accion.tipo === 'ciclo') alPasarUnCiclo(estado);
   }
   return estado;
 }
@@ -68,8 +74,30 @@ test.prop([programas, fc.integer({ min: 4, max: 20 }), fc.boolean()])(
   },
 );
 
-test.prop([programas])('renombrar con registros de sobra nunca tarda más', (programa) => {
-  const con = hastaElFinal(programa, 40, true);
-  const sin = hastaElFinal(programa, 40, false);
-  expect(con.ciclo).toBeLessThanOrEqual(sin.ciclo);
-});
+/** Lo encontró la CI. Sin renombrado, la tercera se retrasa y la cuarta coge antes el multiplicador. */
+const TARDA_MAS_AL_RENOMBRAR: readonly Instruccion[] = [
+  { texto: 'mov a memoria', operacion: 'guarda', destino: null, lee: ['rdx', 'rax'], dato: 0 },
+  { texto: 'suma', operacion: 'suma', destino: 'rdx', lee: ['rax', 'rax'], dato: 0 },
+  { texto: 'imul', operacion: 'multiplica', destino: 'rdx', lee: ['rax', 'rax'], dato: 0 },
+  { texto: 'imul', operacion: 'multiplica', destino: 'rcx', lee: ['rax', 'rax'], dato: 0 },
+  { texto: 'mov a memoria', operacion: 'guarda', destino: null, lee: ['rax', 'rcx'], dato: 0 },
+];
+
+/**
+ * Quitar las esperas por el nombre adelanta a todas, y también a la que llega antes al multiplicador y se lo
+ * quita a otra con más trabajo detrás. Por eso no se puede prometer que renombrar nunca tarde más. Si ninguna
+ * hace cola, sí.
+ */
+test.prop([programas], { examples: [[TARDA_MAS_AL_RENOMBRAR]] })(
+  'con registros de sobra, renombrar solo puede costar los ciclos en los que alguien hizo cola en el multiplicador',
+  (programa) => {
+    let conCola = 0;
+    const con = hastaElFinal(programa, 40, true, (estado) => {
+      const lista = ({ fase }: Estado['instrucciones'][number], lugar: number): boolean =>
+        fase === 'espera' && porQueEspera(estado, lugar).length === 0;
+      if (estado.instrucciones.some(lista)) conCola++;
+    });
+    const sin = hastaElFinal(programa, 40, false);
+    expect(con.ciclo).toBeLessThanOrEqual(sin.ciclo + conCola);
+  },
+);

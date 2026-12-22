@@ -221,7 +221,7 @@ describe('una hoja', () => {
 
 it('los puntos sueltos no se graban: son lo que se mueve', () => {
   expect(
-    cuerposDe({ ...comun, forma: 'nube', en: [0, 0, 0], puntos: new Float32Array(4), tamano: 1 }),
+    cuerposDe({ ...comun, forma: 'nube', en: [0, 0, 0], puntos: new Float32Array(4), diametro: 1 }),
   ).toEqual([]);
 });
 

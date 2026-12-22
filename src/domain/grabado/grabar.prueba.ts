@@ -16,8 +16,8 @@ const montaje = (solidos: readonly Solido[], desde: Pose = pose): Montaje => ({
 const estampar = (solidos: readonly Solido[], desde?: Pose) =>
   grabar(montaje(solidos, desde), { ancho: ANCHO, alto: ALTO, titulo: 'Una prueba' });
 
-type Caja = Extract<Solido, { forma: 'caja' }>;
-const caja = (id: string, en: V3, mide: V3, mas: Partial<Omit<Caja, 'forma'>> = {}): Caja => ({
+type Ajustes = Partial<Pick<Solido, 'material' | 'luz' | 'copias' | 'impresos'>>;
+const caja = (id: string, en: V3, mide: V3, mas: Ajustes = {}): Solido => ({
   id,
   pieza: id,
   forma: 'caja',

@@ -7,11 +7,16 @@ import { fileURLToPath } from 'node:url';
 import { abrirBanco } from './banco.ts';
 
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
-const HOJAS = ['src/ui/estilo/tokens.css', 'src/ui/editorial/editorial.css'];
+const HOJAS = [
+  'src/ui/estilo/tokens.css',
+  'src/ui/editorial/editorial.css',
+  'src/ui/editorial/bytes/bytes.css',
+];
 const MODULOS = [
   '#ui/editorial/cliente/visor.ts',
   '#ui/editorial/cliente/predice.ts',
   '#ui/editorial/cliente/comparativa.ts',
+  '#ui/editorial/cliente/bytes.ts',
 ];
 
 /** Lo que hace en la muestra la página de lectura, que todavía no existe en esta rama. */

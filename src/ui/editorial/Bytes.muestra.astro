@@ -1,0 +1,21 @@
+---
+/** Un valor de cada clase, con los casos que más estiran el dibujo: 64 bits, NaN, texto y un carácter roto. */
+import { libroDePrueba } from '../../../pruebas/editorial/libro.ts';
+import Bytes from './Bytes.astro';
+import Editorial from './Editorial.astro';
+---
+
+<section class="muestra-editorial" aria-labelledby="muestra-bytes">
+  <h2 id="muestra-bytes">Un valor, bit a bit</h2>
+  <Editorial libro={libroDePrueba} capitulo="coma-flotante">
+    <Bytes valor="0,1" tipo="float32" editable />
+    <Bytes valor={-2} tipo="int8" editable />
+    <Bytes valor={1024} tipo="uint16" orden="big" />
+    <Bytes valor="año 😀" tipo="utf8" editable />
+    <Bytes valor="€😀" tipo="utf16" />
+    <Bytes valor="18.446.744.073.709.551.615" tipo="uint64" />
+    <Bytes valor={0.1} tipo="float64" editable />
+    <Bytes valor="NaN" tipo="bfloat16" />
+    <Bytes valor="1e-45" tipo="float32" />
+  </Editorial>
+</section>

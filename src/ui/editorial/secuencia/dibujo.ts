@@ -81,3 +81,10 @@ export function defectosDe({ participantes, intercambios, actividades }: Secuenc
   }
   return defectos;
 }
+
+/** Un trozo que se queda como está (código, un enlace a un término o algo ya escapado) o un corchete suelto. */
+const CORCHETES = /`[^`]*`|\[\[[^[\]]*\]\]|\\.|[[\]]/gu;
+
+/** En un rótulo, el corchete de «palabra[0]» es un corchete y no una marca a medio escribir. */
+export const conCorchetes = (texto: string): string =>
+  texto.replace(CORCHETES, (trozo) => (trozo === '[' || trozo === ']' ? `\\${trozo}` : trozo));

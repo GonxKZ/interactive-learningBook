@@ -4,7 +4,7 @@ import { abrirBanco } from '../../../../pruebas/editorial/banco.ts';
 import type { Banco } from '../../../../pruebas/editorial/banco.ts';
 import { libroDeSecuencias, secuenciasDePrueba } from '../../../../pruebas/editorial/secuencias.ts';
 import type { Secuencia } from '#dominio/explicaciones/secuencia.ts';
-import { defectosDe, recuadroDe } from './dibujo.ts';
+import { defectosDe, recuadroDe, conCorchetes } from './dibujo.ts';
 
 let banco: Banco;
 beforeAll(async () => {
@@ -170,5 +170,17 @@ describe('el recuadro de una flecha', () => {
       'left:calc(10% + 6px);width:calc(10% + -3px)',
     );
     expect(recuadroDe({ ...trozo, ...barras, x1: 20, desde: 0.25 })).toContain('left:calc(20% + 3px)');
+  });
+});
+
+describe('conCorchetes', () => {
+  it.each([
+    ['grande[500000] = 1', 'grande\\[500000\\] = 1'],
+    ['`v[1]` y v[0]', '`v[1]` y v\\[0\\]'],
+    ['[[tlb]] y [[tlb|la TLB]]', '[[tlb]] y [[tlb|la TLB]]'],
+    ['ya escapado, \\[0\\]', 'ya escapado, \\[0\\]'],
+    ['un aviso', 'un aviso'],
+  ])('«%s»', (escrito, marcado) => {
+    expect(conCorchetes(escrito)).toBe(marcado);
   });
 });

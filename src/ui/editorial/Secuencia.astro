@@ -15,7 +15,7 @@ import { Marcado } from '#ui/texto/Marcado.tsx';
 import { alcanceDe, esperado } from './alcance.ts';
 import { nombrador } from './consultas.ts';
 import F from './en-linea/F.astro';
-import { cruzDe, defectosDe, MEDIDAS, recuadroDe } from './secuencia/dibujo.ts';
+import { conCorchetes, cruzDe, defectosDe, MEDIDAS, recuadroDe } from './secuencia/dibujo.ts';
 
 interface Props {
   id: string;
@@ -50,9 +50,8 @@ const tramos = (secuencia === null ? [] : tramosDe(bandasDe(secuencia, MEDIDAS),
       bandas.flatMap(({ escrito, hueco }) => [...escrito, ...hueco]).map(({ paso }) => paso),
     );
     // Lo que viene de la página anterior se toca también aquí, así que aquí se explica otra vez.
-    const vienen = [...pasos.values()].filter(
-      (paso) => dibujados.has(paso.dato.id) && !empiezan.includes(paso),
-    );
+    const deAqui = new Set(empiezan.map(({ dato }) => dato.id));
+    const vienen = [...pasos.values()].filter(({ dato }) => dibujados.has(dato.id) && !deAqui.has(dato.id));
     return { bandas, explicados: [...vienen, ...empiezan], vienen: new Set(vienen) };
   },
 );
@@ -215,7 +214,7 @@ const nombreDe = (participante: string): string =>
                                 disabled
                               >
                                 <span class="sec-numero">{paso.numero}</span>{' '}
-                                <Marcado texto={paso.dato.texto} nombrar={nombrar} />
+                                <Marcado texto={conCorchetes(paso.dato.texto)} nombrar={nombrar} />
                               </button>
                             </div>
                           );
@@ -242,7 +241,7 @@ const nombreDe = (participante: string): string =>
                       ? [' a ', <Marcado texto={nombreDe(paso.dato.a)} nombrar={nombrar} />]
                       : []),
                     paso.clase === 'intercambio' && paso.dato.llega === null ? ' (no llega): ' : ': ',
-                    <Marcado texto={paso.dato.texto} nombrar={nombrar} />,
+                    <Marcado texto={conCorchetes(paso.dato.texto)} nombrar={nombrar} />,
                     '.',
                   ]}
                 </b>{' '}

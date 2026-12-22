@@ -1,0 +1,20 @@
+{
+  "id": "punteros-y-arrays/pasos",
+  "titulo": "Sumar 1 a un puntero avanza un elemento, y restar dos cuenta elementos",
+  "archivos": ["pasos.c", "restar.c"],
+  "pasos": [
+    {
+      "id": "pasos",
+      "titulo": "Bytes que avanza cada puntero al sumarle 1",
+      "orden": "gcc -std=c23 -Wall -Wextra pasos.c -o pasos && ./pasos",
+      "espera": { "clase": "exito", "salida": { "contiene": "struct particula: 8" } }
+    },
+    {
+      "id": "restar",
+      "titulo": "La distancia entre dos punteros",
+      "orden": "gcc -std=c23 -Wall -Wextra restar.c -o restar && ./restar",
+      "espera": { "clase": "exito", "salida": { "contiene": "q - p = 5, p - q = -5" } }
+    }
+  ],
+  "determinista": true
+}

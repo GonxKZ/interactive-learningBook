@@ -1,0 +1,29 @@
+{
+  "id": "programa-almacenado/maquina",
+  "huella": "3f8a653a5f1c121d05988105a13ddbf941c9a33d53a1c7de2ce6327c0c41503c",
+  "huellas": {
+    "manifiesto": "6b30746e7a34e9a0620ea800d8551f959b29cc76a1418fa47f373ed60cf48672",
+    "archivos": [
+      {
+        "nombre": "maquina.c",
+        "huella": "00e4f7eea6bb7cceec6ae47ebd11f244343b03ad802c2232f070d8fe88530d81"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:43:39.040Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra maquina.c -o maquina && ./maquina",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suma: 15\ncelda 0: 0x1F\n43 órdenes y 31 datos cruzaron el tubo\n",
+      "errores": ""
+    }
+  ]
+}

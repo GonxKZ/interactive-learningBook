@@ -106,7 +106,7 @@ function Programa({ calle: { prefijo, carril, preparado }, pieza }: Omit<DeCalle
   const actual = carril.empezados === 0 ? -1 : (preparado.pasos[carril.empezados - 1]?.linea ?? -1);
   const ventana = useALaVista(String(actual));
   return (
-    <div className="cache-codigo" ref={ventana} {...pieza(`${prefijo}programa`)}>
+    <div className="cache-codigo banco__desliza" ref={ventana} {...pieza(`${prefijo}programa`)}>
       {preparado.codigo.map(({ texto }, linea) => (
         <code
           key={linea}
@@ -401,7 +401,7 @@ function Nivel({ nivel, ...calle }: DeCalle & { readonly nivel: NivelDibujado })
         )}
       </p>
       {plano !== null && <PlanoDeLaCache plano={plano} />}
-      <div className="cache-ventana" ref={ventana}>
+      <div className="cache-ventana banco__desliza" ref={ventana}>
         {conjuntos.map((conjunto) => (
           <Conjunto
             key={conjunto.conjunto}
@@ -518,7 +518,11 @@ function Memoria({ relevo, ...calle }: DeCalle & { readonly relevo: string | nul
           ))}
         </p>
       )}
-      <div className="cache-ventana" ref={ventana} data-bloques={forma === 'mapa' ? bloques.length : 1}>
+      <div
+        className="cache-ventana banco__desliza"
+        ref={ventana}
+        data-bloques={forma === 'mapa' ? bloques.length : 1}
+      >
         {bloques.map(({ nombre, lineas }) => (
           <div key={nombre} className="cache-bloque">
             {lineas.map((linea) => (
@@ -635,7 +639,7 @@ function Vista({ estado, anterior, sucesos, pieza, medio }: Props) {
   return (
     <div className="cache" data-varias="" data-medio={medio}>
       <Carrera calles={calles} pieza={pieza} />
-      <div className="cache-calles">{dibujadas}</div>
+      <div className="cache-calles banco__desliza">{dibujadas}</div>
     </div>
   );
 }

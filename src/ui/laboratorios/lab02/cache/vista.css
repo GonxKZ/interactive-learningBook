@@ -15,6 +15,12 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* El filo de lo que se toca va por dentro, y dónde sigue lo dice la línea quebrada. */
+  .cache .banco__desliza {
+    --contorno: 0px;
+    background: none;
+  }
+
   .cache-calle {
     --canto: max(18px, min(1.5rem, 6cqi));
     --puesto: max(22px, min(2.25rem, 9cqi));

@@ -1,0 +1,72 @@
+{
+  "id": "errores-de-memoria/misma-direccion",
+  "titulo": "Una caché que reconoce las partículas por su dirección",
+  "archivos": [
+    "energia.c",
+    "generacion.c"
+  ],
+  "pasos": [
+    {
+      "id": "por-direccion",
+      "titulo": "Reconocerlas por la dirección",
+      "orden": "gcc -std=c23 -Wall -Wextra energia.c -o energia && ./energia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la 8 tiene 9 J"
+        }
+      }
+    },
+    {
+      "id": "por-generacion",
+      "titulo": "Reconocerlas por la dirección y la generación",
+      "orden": "gcc -std=c23 -Wall -Wextra generacion.c -o generacion && ./generacion",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la 8 tiene 100 J"
+        }
+      }
+    },
+    {
+      "id": "con-detector",
+      "titulo": "El programa con el fallo, vigilado por AddressSanitizer",
+      "orden": "gcc -std=c23 -g -fsanitize=address energia.c -o vigilado && ./vigilado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la 8 tiene 100 J"
+        }
+      }
+    },
+    {
+      "id": "analizador",
+      "titulo": "Las clases de aviso que da el analizador de GCC",
+      "orden": "gcc -std=c23 -Wall -Wextra -fanalyzer -c energia.c -o analizado.o 2>&1 | grep -o 'Wanalyzer-[a-z-]*' | sort -u; true",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Wanalyzer-possible-null-dereference"
+        }
+      }
+    }
+  ],
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "c",
+    "preparar": "gcc -std=c23 -g -O0 energia.c -o energia",
+    "programa": "./energia",
+    "comentarios": [
+      {
+        "en": "free(a);",
+        "archivo": "energia.c",
+        "texto": "La 7 desaparece y la variable `ultima` sigue guardando su dirección."
+      },
+      {
+        "en": "if (p == ultima)",
+        "archivo": "energia.c",
+        "texto": "Se comparan dos direcciones. En la segunda llamada son iguales y las partículas no lo son."
+      }
+    ]
+  }
+}

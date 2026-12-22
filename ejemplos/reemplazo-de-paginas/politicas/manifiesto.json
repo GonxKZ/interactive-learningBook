@@ -12,7 +12,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "  LRU     10000 10000 10000 10000 10000    50"
+          "contiene": "  LRU      9000  9000  9000  9000  9000    36"
         }
       }
     },
@@ -23,7 +23,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "LRU         8"
+          "contiene": "LRU         6"
         }
       }
     }

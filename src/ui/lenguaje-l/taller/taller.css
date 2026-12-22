@@ -674,7 +674,9 @@
       border-block-end: var(--trazo) dotted var(--linea-firme);
     }
   }
-  .tl-faltan--estrecho {
+  .tl-faltan--estrecho,
+  .tl-faltan--papel,
+  .tl li[data-cabe='papel'] {
     display: none;
   }
 
@@ -816,8 +818,8 @@
       font-size: 0.68rem;
       line-height: 1rem;
     }
-    .tl-recorrido:not([data-abierta]) .tl-lineas li:nth-child(n + 3):not(.tl-faltan--estrecho),
-    .tl-recorrido:not([data-abierta]) .tl-fichas li:nth-child(n + 13):not(.tl-faltan--estrecho) {
+    .tl li[data-cabe='ancho'],
+    .tl-faltan--ancho {
       display: none;
     }
     .tl-faltan--estrecho {
@@ -851,6 +853,20 @@
     }
     .tl .tl-aguja {
       animation: none;
+    }
+  }
+
+  /* Donde no se puede abrir una etapa, se lee entera. */
+  @media print, (scripting: none) {
+    .tl li[data-cabe] {
+      display: list-item;
+    }
+    .tl-faltan--ancho,
+    .tl-faltan--estrecho {
+      display: none;
+    }
+    .tl-faltan--papel {
+      display: block;
     }
   }
 

@@ -22,6 +22,8 @@ export const TITULOS: Readonly<Record<NombreDeHoja, string>> = {
 const EN_TIRA = { ancho: 5, estrecho: 2 } as const;
 const EN_FICHAS = { ancho: 24, estrecho: 12 } as const;
 /** Cuántas caben en una página cuando la etapa está abierta. Las líneas llevan al lado lo que hacen. */
+/** Las que se imprimen en papel, y las que se leen sin JavaScript, donde no se puede abrir la etapa. */
+const EN_PAPEL = 24;
 const POR_PAGINA = { fichas: 100, lineas: 12 } as const;
 const MEDIDAS = { cerrada: { hojas: 7, pisos: 3 }, abierta: { hojas: 9, pisos: 7 } } as const;
 
@@ -163,7 +165,13 @@ function Tira(props: PropsDeTira): ReactElement {
   const { renglones, dentroDe } = useMemo(() => extraer(programa, cual, elegido), [programa, cual, elegido]);
   const contenedor = dentroDe === null ? undefined : programa.arbol.get(dentroDe);
   return (
-    <section className="tl-tira" data-hoja={cual} data-ajena={dentroDe !== null} aria-labelledby={titulo}>
+    <div
+      className="tl-tira"
+      role="group"
+      data-hoja={cual}
+      data-ajena={dentroDe !== null}
+      aria-labelledby={titulo}
+    >
       <h3 className="tl-titulo" id={titulo}>
         <button
           type="button"
@@ -189,7 +197,7 @@ function Tira(props: PropsDeTira): ReactElement {
           <Lineas key={`${elegido}-${abierta}`} {...props} renglones={renglones} />
         )}
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -203,7 +211,9 @@ function Lineas({
   const [pagina, setPagina] = useState(0);
   const sonFichas = cual === 'fichas';
   const { ancho, estrecho } = sonFichas ? EN_FICHAS : EN_TIRA;
-  const caben = !abierta ? ancho : sonFichas ? POR_PAGINA.fichas : POR_PAGINA.lineas;
+  const caben = !abierta ? EN_PAPEL : sonFichas ? POR_PAGINA.fichas : POR_PAGINA.lineas;
+  const dondeCabe = (lugar: number): 'siempre' | 'ancho' | 'papel' =>
+    abierta || lugar < estrecho ? 'siempre' : lugar < ancho ? 'ancho' : 'papel';
   const primera = pagina * caben;
   const senalar = (renglon: Renglon | null) => (): void => {
     hacer({ tipo: 'senalar', renglon });
@@ -211,8 +221,8 @@ function Lineas({
   return (
     <>
       <ol className={sonFichas ? 'tl-fichas' : 'tl-lineas'} start={primera + 1}>
-        {renglones.slice(primera, primera + caben).map((renglon) => (
-          <li key={renglon.id}>
+        {renglones.slice(primera, primera + caben).map((renglon, lugar) => (
+          <li key={renglon.id} data-cabe={dondeCabe(lugar)}>
             <button
               type="button"
               className="tl-linea"
@@ -237,6 +247,7 @@ function Lineas({
           <>
             <Faltan clase="ancho" cuantas={renglones.length - ancho} cual={cual} hacer={hacer} />
             <Faltan clase="estrecho" cuantas={renglones.length - estrecho} cual={cual} hacer={hacer} />
+            <Faltan clase="papel" cuantas={renglones.length - EN_PAPEL} cual={cual} hacer={hacer} />
           </>
         )}
       </ol>
@@ -255,14 +266,14 @@ function Lineas({
   );
 }
 
-/** Cuántas líneas no caben. En un teléfono caben menos, y la hoja de estilos elige cuál de las dos se lee. */
+/** Cuántas líneas no caben. Depende de dónde se lea, y la hoja de estilos elige cuál de las tres se ve. */
 function Faltan({
   clase,
   cuantas,
   cual,
   hacer,
 }: Pick<PropsDeTira, 'cual' | 'hacer'> & {
-  readonly clase: 'ancho' | 'estrecho';
+  readonly clase: 'ancho' | 'estrecho' | 'papel';
   readonly cuantas: number;
 }): ReactElement | null {
   if (cuantas <= 0) return null;

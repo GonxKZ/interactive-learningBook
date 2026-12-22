@@ -35,7 +35,9 @@ static Tarea *elegir(void) {
     for (int i = 0; i < TAREAS; i++) {
         Tarea *t = &tareas[i];
         if (t->despierta > ahora || t->espera != NULL) continue;
-        if (mejor == NULL || t->prioridad > mejor->prioridad) mejor = t;
+        // En un empate sigue la que estaba corriendo.
+        bool sigue = mejor != NULL && t == actual && t->prioridad == mejor->prioridad;
+        if (mejor == NULL || t->prioridad > mejor->prioridad || sigue) mejor = t;
     }
     return mejor;
 }

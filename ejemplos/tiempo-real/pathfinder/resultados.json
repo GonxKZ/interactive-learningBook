@@ -1,6 +1,6 @@
 {
   "id": "tiempo-real/pathfinder",
-  "huella": "8fade8ddbae1623579aff7dd79e72c141d526c972a6502a4605453792eebbb97",
+  "huella": "8a08146776fe25e5ab001f98abeb6e0ddc80eded8ac729a750af0d6143ec4704",
   "huellas": {
     "manifiesto": "2163c106ed3bd3779f8ed022797e5f5800aa457d85a81f14911fc523f9201c11",
     "archivos": [
@@ -10,7 +10,7 @@
       },
       {
         "nombre": "bolsillo.c",
-        "huella": "70e928d71a0430eea98fc27357a6ba13fc7336fce2280d6969ca663fe580150c"
+        "huella": "b0d13e938285cb4cb0129671d1977f902f91ce956fbd16d4191d2e3334fd925f"
       },
       {
         "nombre": "bolsillo.h",
@@ -22,7 +22,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-22T05:53:50.204Z",
+  "ejecutado": "2026-12-22T06:52:38.564Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

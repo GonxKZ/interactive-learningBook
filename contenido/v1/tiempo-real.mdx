@@ -357,7 +357,7 @@ No hay ninguna `x`. `meteo` hace sus dos tics seguidos, porque en el 2 las media
 
 </Comparativa>
 
-La penúltima fila es un <T id="interbloqueo" adelanto="dos tareas que esperan cada una lo que tiene la otra, y ninguna puede seguir">interbloqueo</T>. Con herencia, una tarea toma `a`, otra más urgente la interrumpe, toma `b` y pide `a`, y la primera pide `b`. Subir prioridades no arregla nada, porque ninguna de las dos puede avanzar. Con el techo, la segunda no llega a entrar mientras la primera tenga `a`.
+La penúltima fila es un <T id="interbloqueo" adelanto="dos tareas que esperan cada una lo que tiene la otra, y ninguna puede seguir">interbloqueo</T>. Con herencia, una tarea toma `a`, otra más urgente la interrumpe, toma `b` y pide `a`, y la primera pide `b`. Subir prioridades no arregla nada, porque ninguna de las dos puede avanzar. Con el techo, la segunda no llega a entrar mientras la primera tenga `a`, porque las dos tienen la misma prioridad y en un empate sigue la que estaba corriendo.
 
 Los dos protocolos los describieron Lui Sha, Ragunathan Rajkumar y John Lehoczky en un artículo de 1990 <F id="ref-sha-rajkumar-lehoczky-1990-pip" en="ficha" />. Su protocolo de techo es más fino que el nuestro. No sube la prioridad al tomar el mutex. Deja tomar uno solo a quien tenga más prioridad que el techo de todos los que tengan tomados las demás <F id="lee-seshia-2025-embedded-systems-2ed" en="§12.4.3, p. 358 y 359 del PDF" />. El que hemos programado es la versión sencilla, que consigue casi lo mismo y es la que ofrece POSIX.
 
@@ -437,7 +437,7 @@ La mitad de los despertares llegan con menos de 0,1 ms de retraso, y con eso cua
 El planificador de un sistema de propósito general reparte el procesador para que avancen todos, y nuestro programa era uno más. Linux tiene otras tres cosas que ofrecer, y ya las entiendes <F id="03-especificacion-2025-man-man7_sched" en="«Scheduling policies» y «Real-time features in the mainline Linux kernel»" />:
 
 - `SCHED_FIFO` reparte por prioridades fijas y pasa por delante de los programas corrientes, a los que Linux guarda por defecto un 5 % del tiempo. Es casi lo que haría nuestro RTOS.
-- `SCHED_DEADLINE` es EDF. A cada <T id="hilo" adelanto="cada una de las tareas en marcha de un programa, con su propia pila">hilo</T> le das su $C$, su $D$ y su $T$, y Linux hace la suma antes de aceptarlo. Si pasa de lo que hay, lo rechaza con el error `EBUSY`. Con un procesador, que lo acepte es una garantía. Con varios, el propio manual avisa de que la suma no basta.
+- `SCHED_DEADLINE` es EDF. A cada <T id="hilo" adelanto="cada una de las tareas en marcha de un programa, con su propia pila">hilo</T> le das su $C$, su $D$ y su $T$, y Linux hace la suma antes de aceptarlo. Si pasa de lo que hay, lo rechaza con el error `EBUSY`. Con un procesador y el plazo al final del periodo, que lo acepte es una garantía. Con plazos más cortos o con varios procesadores, no. El propio manual avisa de que la suma puede no bastar.
 - `PREEMPT_RT` es una opción que se elige al construir el propio Linux, sin parches desde la versión 6.12. Con ella, dice el manual, Linux pasa a ser «a regular real-time operating system», y las dos anteriores tienen el menor retraso posible en el peor caso. El que ha hecho estas medidas no la lleva.
 
 Para pedir cualquiera de las dos primeras hace falta un permiso que en este ordenador no tengo (`ulimit -r` contesta 0), así que no puedo enseñarte cuánto mejora la tabla. Y aunque la tuviera, de dónde sale cada $C$ seguiría siendo cosa tuya.

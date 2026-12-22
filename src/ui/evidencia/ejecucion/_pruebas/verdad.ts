@@ -1,5 +1,6 @@
 /**
- * Un C diminuto que se ejecuta de verdad y apunta de dónde sale cada valor mientras lo calcula.
+ * Un C diminuto, con las referencias de C++, que se ejecuta de verdad y apunta de dónde sale cada valor mientras lo
+ * calcula.
  *
  * Sirve de vara de medir: los programas se hacen al azar, con números pequeños para que casi todo coincida con
  * casi todo, y lo que afirme el visor tiene que ser lo que pasó. Se para donde se para GDB: en cada línea, al
@@ -11,13 +12,16 @@ import type { Fuente } from '../expresiones.ts';
 import { dato, instante, marco } from './fabrica.ts';
 
 export const VARIABLES = ['a', 'b', 'c', 'i'] as const;
+/** Los tipos entre los que C convierte sin avisar, y con ellos cambia lo que da una cuenta. */
+export type Tipo = 'int' | 'unsigned int' | 'float' | 'double';
 export const PUNTEROS = ['p', 'q'] as const;
 type Variable = (typeof VARIABLES)[number];
 type Puntero = (typeof PUNTEROS)[number];
-export type Sitio = { t: 'var'; n: Variable } | { t: 'casilla'; e: Expr } | { t: 'sigue'; p: Puntero };
+export type Sitio =
+  { t: 'var'; n: Variable } | { t: 'refe' } | { t: 'casilla'; e: Expr } | { t: 'sigue'; p: Puntero };
 
 export type Expr =
-  | { t: 'num'; n: number }
+  | { t: 'num'; n: number; tipo?: Tipo }
   | Sitio
   | { t: 'op'; op: string; a: Expr; b: Expr }
   | { t: 'elige'; c: Expr; a: Expr; b: Expr }
@@ -46,7 +50,24 @@ export interface Bucle {
 
 export type Renglon = { t: 'ordenes'; ordenes: Orden[] } | Bucle;
 
-type Valor = number | string;
+/** Un número con su tipo, o una dirección. */
+interface Numero {
+  readonly n: number;
+  readonly tipo: Tipo;
+}
+type Valor = Numero | string;
+interface Calculado {
+  readonly valor: Numero;
+  readonly fuentes: Fuente[];
+}
+
+/** Qué tipo tiene cada variable y a cuál se refiere `r`. Sin decirlo, todas son `int` y no hay referencia. */
+export interface Tipos {
+  readonly b?: Tipo;
+  readonly c?: Tipo;
+  readonly r?: 'a' | 'b' | 'c';
+}
+
 type Procedencia = { fuentes: Fuente[] } | { direccion: string };
 
 export interface Impreso {
@@ -65,7 +86,7 @@ export interface Paso {
 class Fuera extends Error {}
 
 /** Todo lo que hay en la pila de `main`, en orden. */
-const SITIOS: readonly string[] = [...VARIABLES, 'v[0]', 'v[1]', 'v[2]', ...PUNTEROS];
+const SITIOS: readonly string[] = [...VARIABLES, 'v[0]', 'v[1]', 'v[2]', ...PUNTEROS, 'r'];
 
 const id = (nombre: string): string => `m:${nombre}`;
 const FUNCION = 'int f(int n) { return (n + 1) % 3; }';
@@ -75,6 +96,7 @@ export class Programa {
   readonly pasos: Paso[] = [];
   readonly lineas: string[] = [FUNCION];
   readonly #memoria = new Map<string, Valor>();
+  readonly #tipos: Tipos;
   readonly #alReves: boolean;
   /** Lo que se escribe no se ve hasta que hay un salto de línea, como en un terminal. */
   readonly #conBufer: boolean;
@@ -92,15 +114,24 @@ export class Programa {
   constructor(
     renglones: readonly Renglon[],
     valores: readonly number[],
-    { alReves, conBufer }: { readonly alReves: boolean; readonly conBufer: boolean },
+    {
+      alReves,
+      conBufer,
+      tipos = {},
+    }: { readonly alReves: boolean; readonly conBufer: boolean; readonly tipos?: Tipos },
   ) {
+    this.#tipos = tipos;
     this.#alReves = alReves;
     this.#conBufer = conBufer;
     ['a', 'b', 'c', 'v[0]', 'v[1]', 'v[2]'].forEach((nombre, k) =>
-      this.#memoria.set(id(nombre), valores[k] ?? 0),
+      this.#memoria.set(
+        id(nombre),
+        convertir({ n: valores[k] ?? 0, tipo: 'double' }, this.#tipoDe(id(nombre))),
+      ),
     );
     this.#memoria.set(id('p'), id('a'));
-    this.#memoria.set(id('q'), id('b'));
+    this.#memoria.set(id('q'), id(this.#tipoDe(id('b')) === 'int' ? 'b' : 'v[2]'));
+    if (tipos.r !== undefined) this.#memoria.set(id('r'), id(tipos.r));
     const escritos = renglones.map((renglon) => this.#escribir(renglon));
     this.lineas.push('fin();');
     try {
@@ -120,6 +151,29 @@ export class Programa {
   /** Lo que enseña fast-check cuando algo falla. */
   [fc.toStringMethod](): string {
     return `\n${this.texto}\n`;
+  }
+
+  #tipoDe(en: string): Tipo {
+    const { b = 'int', c = 'int' } = this.#tipos;
+    return en === id('b') ? b : en === id('c') ? c : 'int';
+  }
+
+  /** El tipo de una expresión, que C sabe sin ejecutarla. */
+  #tipo(e: Expr): Tipo {
+    switch (e.t) {
+      case 'num':
+        return e.tipo ?? 'int';
+      case 'var':
+        return this.#tipoDe(id(e.n));
+      case 'refe':
+        return this.#tipoDe(id(this.#tipos.r ?? 'a'));
+      case 'op':
+        return DA_LOGICO.has(e.op) ? 'int' : comun(this.#tipo(e.a), this.#tipo(e.b));
+      case 'elige':
+        return comun(this.#tipo(e.a), this.#tipo(e.b));
+      default:
+        return 'int';
+    }
   }
 
   // — Escribir el programa ————————————————————————————————————————————————————————————————
@@ -177,8 +231,9 @@ export class Programa {
           });
           return salto ? `${linea} << '\\n'` : linea;
         }
-        const hueco = ancho === 0 ? '%d' : `%${ancho}d`;
-        const formato = textos.map((texto, k) => texto + (k < es.length ? hueco : '')).join('');
+        const hueco = (e: Expr | undefined): string =>
+          e === undefined ? '' : `%${ancho === 0 ? '' : ancho}${LETRA[this.#tipo(e)]}`;
+        const formato = textos.map((texto, k) => texto + hueco(es[k])).join('');
         let linea = `${antes}printf("${formato}${salto ? '\\n' : ''}"`;
         for (const e of es) linea = this.#expr(e, `${linea}, `);
         return `${linea})`;
@@ -190,7 +245,9 @@ export class Programa {
     switch (e.t) {
       case 'num':
         this.#lugares.set(e, antes.length);
-        return `${antes}${e.n}`;
+        return antes + escrito(e);
+      case 'refe':
+        return `${antes}r`;
       case 'var':
         return antes + e.n;
       case 'casilla':
@@ -223,6 +280,7 @@ export class Programa {
         partes: [0, 1, 2].map((k) => this.#dato(`v[${k}]`, `[${k}]`)),
       }),
       ...PUNTEROS.map((nombre) => this.#dato(nombre)),
+      ...(this.#tipos.r === undefined ? [] : [this.#dato('r')]),
     ];
     const pila = [marco('m', 'main', suyos, this.#linea)];
     if (dentro !== undefined) {
@@ -263,11 +321,14 @@ export class Programa {
     const valor = this.#memoria.get(id(nombre));
     const lugar = SITIOS.indexOf(nombre);
     const desplazamiento = lugar * 4 + Math.max(0, lugar - SITIOS.indexOf('p')) * 4;
-    const comun = { nombre: corto, tipo: typeof valor === 'string' ? 'int *' : 'int', desplazamiento };
-    if (valor === undefined) return dato(id(nombre), { ...comun, estado: 'sin-inicializar' });
+    const suyo = this.#tipoDe(id(nombre));
+    const tipo =
+      nombre === 'r' ? `${this.#tipo({ t: 'refe' })} &` : typeof valor === 'string' ? 'int *' : suyo;
+    const comunes = { nombre: corto, tipo, desplazamiento };
+    if (valor === undefined) return dato(id(nombre), { ...comunes, estado: 'sin-inicializar' });
     return typeof valor === 'string'
-      ? dato(id(nombre), { ...comun, bytes: 8, valor: `‹${valor}›`, apuntaA: valor })
-      : dato(id(nombre), { ...comun, valor: String(valor) });
+      ? dato(id(nombre), { ...comunes, bytes: 8, valor: `‹${valor}›`, apuntaA: valor })
+      : dato(id(nombre), { ...comunes, bytes: suyo === 'double' ? 8 : 4, valor: comoGdb(valor) });
   }
 
   // — Ejecutarlo —————————————————————————————————————————————————————————————————————————
@@ -283,7 +344,7 @@ export class Programa {
     this.#ejecutar({ t: 'pon', en: { t: 'var', n: 'i' }, op: '=', e: renglon.desde });
     for (;;) {
       const cuenta = this.#memoria.get(id('i'));
-      if (typeof cuenta !== 'number' || cuenta >= renglon.tope) break;
+      if (cuenta === undefined || typeof cuenta === 'string' || cuenta.n >= renglon.tope) break;
       renglon.cuerpo.forEach((orden, k) => {
         if (renglon.enUna === 'no') this.#parar(linea + 1 + k);
         if (renglon.enUna === 'cada-cuerpo' && k === 0) this.#parar(linea);
@@ -301,28 +362,30 @@ export class Programa {
   #vueltas = 0;
 
   #guardar(en: string, valor: Valor, de: Procedencia): void {
-    this.#memoria.set(en, valor);
+    this.#memoria.set(en, typeof valor === 'string' ? valor : convertir(valor, this.#tipoDe(en)));
     this.#escrito.set(en, de);
   }
 
   #sitio(sitio: Sitio): { en: string; camino: Fuente[] } {
     if (sitio.t === 'var') return { en: id(sitio.n), camino: [] };
-    if (sitio.t === 'sigue') {
-      const en = this.#memoria.get(id(sitio.p));
+    if (sitio.t === 'sigue' || sitio.t === 'refe') {
+      const por = id(sitio.t === 'refe' ? 'r' : sitio.p);
+      const en = this.#memoria.get(por);
       if (typeof en !== 'string') throw new Fuera();
-      return { en, camino: [{ clase: 'dato', id: id(sitio.p), camino: true }] };
+      return { en, camino: [{ clase: 'dato', id: por, camino: true }] };
     }
-    const { valor, fuentes } = this.#calcular(sitio.e);
-    if (valor < 0 || valor > 2) throw new Fuera();
+    const { valor: cual, fuentes } = this.#calcular(sitio.e);
+    const { n: valor } = cual;
+    if (ES_REAL.has(cual.tipo) || valor < 0 || valor > 2) throw new Fuera();
     const camino = fuentes.flatMap((fuente) =>
       fuente.clase === 'dato' ? [{ ...fuente, camino: true }] : [],
     );
     return { en: id(`v[${valor}]`), camino };
   }
 
-  #leer({ en, camino }: { en: string; camino: Fuente[] }): { valor: number; fuentes: Fuente[] } {
+  #leer({ en, camino }: { en: string; camino: Fuente[] }): Calculado {
     const valor = this.#memoria.get(en);
-    if (typeof valor !== 'number') throw new Fuera();
+    if (valor === undefined || typeof valor === 'string') throw new Fuera();
     return { valor, fuentes: [...camino, { clase: 'dato', id: en, camino: false }] };
   }
 
@@ -343,6 +406,8 @@ export class Programa {
       case 'apunta': {
         if (orden.e.t === 'dir') {
           const { en } = this.#sitio(orden.e.de);
+          // Un `int *` no puede señalar a un `double`.
+          if (this.#tipoDe(en) !== 'int') throw new Fuera();
           this.#guardar(id(orden.n), en, { direccion: en });
           return;
         }
@@ -355,11 +420,11 @@ export class Programa {
       case 'suma': {
         const sitio = this.#sitio(orden.en);
         const { valor, fuentes } = this.#leer(sitio);
-        this.#guardar(sitio.en, valor + (orden.op === '++' ? 1 : -1), { fuentes });
+        this.#guardar(sitio.en, masUno(valor, orden.op), { fuentes });
         return;
       }
       case 'si':
-        if (this.#calcular(orden.c).valor !== 0) this.#ejecutar(orden.a);
+        if (this.#calcular(orden.c).valor.n !== 0) this.#ejecutar(orden.a);
         else if (orden.b !== null) this.#ejecutar(orden.b);
         return;
       case 'imprime':
@@ -381,7 +446,7 @@ export class Programa {
         const e = es[k];
         if (e === undefined) return;
         const { valor, fuentes } = this.#calcular(e);
-        poner(String(valor), fuentes);
+        poner(comoPrintf(valor), fuentes);
       });
       if (salto) this.#salida += '\n';
       return;
@@ -392,36 +457,40 @@ export class Programa {
     textos.forEach((texto, k) => {
       this.#salida += texto;
       const calculado = valores.get(k);
-      if (calculado !== undefined) poner(String(calculado.valor).padStart(ancho), calculado.fuentes);
+      if (calculado !== undefined) poner(comoPrintf(calculado.valor).padStart(ancho), calculado.fuentes);
     });
     if (salto) this.#salida += '\n';
   }
 
-  #calcular(e: Expr): { valor: number; fuentes: Fuente[] } {
+  #calcular(e: Expr): Calculado {
     switch (e.t) {
       case 'num': {
         const desde = this.#lugares.get(e) ?? 0;
-        const texto = String(e.n);
-        return { valor: e.n, fuentes: [{ clase: 'literal', texto, desde, hasta: desde + texto.length }] };
+        const texto = escrito(e);
+        const valor = convertir({ n: e.n, tipo: 'double' }, e.tipo ?? 'int');
+        return { valor, fuentes: [{ clase: 'literal', texto, desde, hasta: desde + texto.length }] };
       }
       case 'var':
+      case 'refe':
       case 'casilla':
       case 'sigue':
         return this.#leer(this.#sitio(e));
       case 'cuenta': {
         const { valor, fuentes } = this.#leer({ en: id(e.n), camino: [] });
-        this.#guardar(id(e.n), valor + (e.op === '++' ? 1 : -1), { fuentes });
+        this.#guardar(id(e.n), masUno(valor, e.op), { fuentes });
         return { valor, fuentes };
       }
-      case 'elige':
-        return this.#calcular(e.c).valor === 0 ? this.#calcular(e.b) : this.#calcular(e.a);
+      case 'elige': {
+        const { valor, fuentes } = this.#calcular(this.#calcular(e.c).valor.n === 0 ? e.b : e.a);
+        return { valor: convertir(valor, this.#tipo(e)), fuentes };
+      }
       case 'op': {
         if (e.op === '&&' || e.op === '||') {
           const a = this.#calcular(e.a);
-          if ((a.valor !== 0) === (e.op === '||'))
-            return { valor: a.valor === 0 ? 0 : 1, fuentes: a.fuentes };
+          if ((a.valor.n !== 0) === (e.op === '||'))
+            return { valor: logico(a.valor.n !== 0), fuentes: a.fuentes };
           const b = this.#calcular(e.b);
-          return { valor: b.valor === 0 ? 0 : 1, fuentes: [...a.fuentes, ...b.fuentes] };
+          return { valor: logico(b.valor.n !== 0), fuentes: [...a.fuentes, ...b.fuentes] };
         }
         const b = this.#alReves ? this.#calcular(e.b) : null;
         const a = this.#calcular(e.a);
@@ -429,7 +498,8 @@ export class Programa {
         return { valor: operar(e.op, a.valor, otro.valor), fuentes: [...a.fuentes, ...otro.fuentes] };
       }
       case 'llama': {
-        const { valor: n, fuentes } = this.#calcular(e.a);
+        const { valor: argumento, fuentes } = this.#calcular(e.a);
+        const { n } = convertir(argumento, 'int');
         this.#llamadas++;
         this.#escrito.set(`f${this.#llamadas}:n`, { fuentes });
         this.#parar(1, n);
@@ -446,27 +516,85 @@ export class Programa {
           literal('3', FUNCION.indexOf('3')),
         ];
         this.#parar(this.#linea, undefined, { valor, fuentes: de });
-        return { valor, fuentes: [{ clase: 'devuelto' }] };
+        return { valor: { n: valor, tipo: 'int' }, fuentes: [{ clase: 'devuelto' }] };
       }
     }
   }
 }
 
-function operar(op: string, a: number, b: number): number {
+const DA_LOGICO = new Set(['<', '==', '&&', '||']);
+const ES_REAL = new Set<Tipo>(['float', 'double']);
+const LETRA: Readonly<Record<Tipo, string>> = { int: 'd', 'unsigned int': 'u', float: 'g', double: 'g' };
+const SUFIJO: Readonly<Record<Tipo, string>> = { int: '', 'unsigned int': 'u', float: 'f', double: '' };
+
+/** Un número como se escribe en el código: `2`, `2u`, `0.5`, `2.0f`. */
+function escrito({ n, tipo = 'int' }: Expr & { t: 'num' }): string {
+  return `${ES_REAL.has(tipo) && Number.isInteger(n) ? `${n}.0` : n}${SUFIJO[tipo]}`;
+}
+
+/** Con las cifras justas para que se pueda volver a leer, que es lo que escribe GDB. */
+function comoGdb({ n, tipo }: Numero): string {
+  if (!ES_REAL.has(tipo)) return String(n);
+  return cifras(n, tipo === 'float' ? 9 : 17);
+}
+
+/** Con `%d`, `%u` o `%g`. Un número que `%g` escribiría con exponente se deja fuera. */
+function comoPrintf({ n, tipo }: Numero): string {
+  if (!ES_REAL.has(tipo)) return String(n);
+  if (n !== 0 && (Math.abs(n) < 0.001 || Math.abs(n) >= 100_000)) throw new Fuera();
+  return cifras(n, 6);
+}
+
+const cifras = (n: number, cuantas: number): string => {
+  const texto = n.toPrecision(cuantas);
+  return texto.includes('.') && !texto.includes('e') ? texto.replace(/\.?0+$/u, '') : texto;
+};
+
+const logico = (cierto: boolean): Numero => ({ n: cierto ? 1 : 0, tipo: 'int' });
+const masUno = ({ n, tipo }: Numero, op: '++' | '--'): Numero =>
+  convertir({ n: op === '++' ? n + 1 : n - 1, tipo: 'double' }, tipo);
+
+/** El tipo al que C lleva los dos lados de una cuenta. */
+function comun(a: Tipo, b: Tipo): Tipo {
+  const deMasAMenos: readonly Tipo[] = ['double', 'float', 'unsigned int', 'int'];
+  return deMasAMenos.find((tipo) => tipo === a || tipo === b) ?? 'int';
+}
+
+/** Lo que C guarda en ese tipo. Lo que C no define, se deja fuera. */
+function convertir({ n }: Numero, tipo: Tipo): Numero {
+  if (!Number.isFinite(n)) throw new Fuera();
+  if (tipo === 'double') return { n, tipo };
+  if (tipo === 'float') return { n: Math.fround(n), tipo };
+  const entero = Math.trunc(n) + 0;
+  if (tipo === 'int') {
+    if (entero > 2 ** 31 - 1 || entero < -(2 ** 31)) throw new Fuera();
+    return { n: entero, tipo };
+  }
+  if (!Number.isSafeInteger(entero) || (entero < 0 && entero !== n)) throw new Fuera();
+  return { n: entero >>> 0, tipo };
+}
+
+function operar(op: string, uno: Numero, otro: Numero): Numero {
+  const tipo = comun(uno.tipo, otro.tipo);
+  const [{ n: a }, { n: b }] = [convertir(uno, tipo), convertir(otro, tipo)];
+  const cuenta = (n: number): Numero => convertir({ n, tipo: 'double' }, tipo);
   switch (op) {
     case '+':
-      return a + b;
+      return cuenta(a + b);
     case '-':
-      return a - b;
+      return cuenta(a - b);
     case '*':
-      return a * b;
-    case '%':
+      return cuenta(a * b);
+    case '/':
       if (b === 0) throw new Fuera();
-      return a % b;
+      return cuenta(ES_REAL.has(tipo) ? a / b : Math.trunc(a / b));
+    case '%':
+      if (b === 0 || ES_REAL.has(tipo)) throw new Fuera();
+      return cuenta(a % b);
     case '<':
-      return a < b ? 1 : 0;
+      return logico(a < b);
     case '==':
-      return a === b ? 1 : 0;
+      return logico(a === b);
     default:
       throw new Error(`No sé hacer ${op}`);
   }

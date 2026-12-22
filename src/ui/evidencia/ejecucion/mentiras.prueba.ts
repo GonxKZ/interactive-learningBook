@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { dato, instante, marco } from './_pruebas/fabrica.ts';
 import type { Contenido } from './_pruebas/fabrica.ts';
+import { GRABADAS, paradasDe } from './_pruebas/grabadas.ts';
 import { Historia } from './cambios.ts';
 import type { Origen } from './cambios.ts';
 import type { Fuente } from './expresiones.ts';
@@ -327,14 +328,14 @@ describe('lo que se lee antes y lo que se lee después', () => {
     });
   });
 
-  it('sin signo, restar no baja de cero', () => {
+  it('sin signo, restar no baja de cero: da la vuelta', () => {
     const datos = (x: number) => [
       entero('x', x),
       dato('u', { valor: '0', tipo: 'unsigned int' }),
       entero('a', 1),
       entero('b', 1),
     ];
-    expect(origenes('x = u - 1 < 0 ? a : b;', datos(0), datos(1))).toEqual({ x: 'linea' });
+    expect(origenes('x = u - 1 < 0 ? a : b;', datos(0), datos(1))).toEqual({ x: 'b' });
   });
 
   it('un número que no cabe se recorta al guardarlo, así que no se descarta', () => {
@@ -463,5 +464,125 @@ describe('lo que sale por pantalla', () => {
     // Si el primer 1 aún no se ha visto, sale ahora: no se sabe cuál es cuál.
     expect(impresos(flujo, [a], '11\n', vuelta)).toEqual([]);
     expect(impresos('printf("%d %d\\n", mayor(a, 0), mayor(1, a));', [a], '1 1\n', vuelta)).toEqual([]);
+  });
+});
+
+describe('programas grabados con GDB', () => {
+  /** `marco-1/i:5` es la `i`. */
+  const nombre = (id: string): string => id.slice(id.indexOf('/') + 1).replace(/:\d+/u, '');
+
+  it.each<readonly [keyof typeof GRABADAS, readonly string[]]>([
+    [
+      // Un paréntesis con comas y una macro pueden escribir: con uno en medio no se sigue la línea.
+      'comas',
+      ["3: a ← '0', b ← '0', c ← '2'", '4: i ← linea', '4: a ← linea, b ← linea, i ← linea'],
+    ],
+    [
+      'macros',
+      [
+        "5: a ← '0', b ← '4', c ← '4'",
+        '6: i ← linea',
+        '6: a ← linea, i ← linea',
+        "7: a ← '0'",
+        '8: a ← linea',
+      ],
+    ],
+    [
+      // `bits & 2` es 2, y en un `bool` queda 1. El paso pudo empezar detrás de esa cuenta, así que `x` no se sabe.
+      'logico',
+      ["3: hay ← 'false'", "4: x ← '0', b ← '4', c ← '4', bits ← '6'", "5: i ← '0'", '5: x ← linea, i ← i'],
+    ],
+    [
+      'flotante',
+      [
+        "3: f ← '0.1f'",
+        "4: b ← '4', c ← '4', x ← '0'",
+        "5: i ← '0'",
+        '5: x ← linea, i ← i',
+        "6: x ← '0'",
+        '7: x ← b',
+      ],
+    ],
+    [
+      'referencia',
+      [
+        "10: a ← '0'",
+        "11: r ← linea, b ← '4', c ← '4'",
+        "3: x ← '9'",
+        "4: i ← '0'",
+        '4: x ← linea, i ← i',
+        "5: i ← '0'",
+        "5: x ← b '1', i ← i",
+        "6: i ← '0'",
+        '6: x ← b, i ← i',
+        "12: hay ← 'false'",
+        '13: visto ← linea',
+        "14: n ← '1', m ← '1', y ← '0'",
+        "15: i ← '0'",
+        '15: y ← m, i ← i',
+      ],
+    ],
+    [
+      'sinsigno',
+      [
+        "3: a ← '1', b ← '4', c ← '4', x ← '0'",
+        "4: i ← '0'",
+        '4: x ← linea, i ← i',
+        "5: x ← '0'",
+        '6: x ← c',
+        "7: grande ← '3000000000u'",
+        "8: x ← '0'",
+        "9: i ← '0'",
+        '9: x ← linea, i ← i',
+        "10: x ← '0'",
+        '11: x ← c',
+      ],
+    ],
+    [
+      'precio',
+      [
+        "3: cambio ← '0.1f'",
+        "4: barato ← '4.5', caro ← '7.25', precio ← '0'",
+        "5: i ← '0'",
+        '5: precio ← barato, i ← i',
+        "7: total ← '3000000000u'",
+        "8: precio ← '0'",
+        "9: i ← '0'",
+        '9: precio ← barato, i ← i',
+        "11: deuda ← '1'",
+        "12: precio ← '0'",
+        "13: i ← '0'",
+        '13: precio ← barato, i ← i',
+      ],
+    ],
+    [
+      'refdoble',
+      [
+        "10: urgente ← '0'",
+        "11: urgente ← linea, normal ← '4.5', rapido ← '7.25'",
+        "3: precio ← '0'",
+        "4: i ← '0'",
+        '4: precio ← normal, i ← i',
+        "6: i ← '0'",
+        '6: i ← i',
+      ],
+    ],
+    [
+      // La `i` de la línea 5 ya se ve al acabar la 4, y no es la suya.
+      'unpaso',
+      ["3: suma ← '0'", "4: suma ← i '5'", "5: i ← '0'", '5: v[0] ← i'],
+    ],
+  ])('%s: de dónde sale cada valor', (cual, esperado) => {
+    const { codigo, paradas } = GRABADAS[cual];
+    const h = new Historia(paradasDe({ paradas }), new Map([['p.c', codigo]]));
+    const dicho = paradas.slice(1).flatMap((_, paso) => {
+      const { linea, escrituras } = h.cambios(paso);
+      const suyas = escrituras.map(
+        ({ id, origen }) =>
+          `${nombre(id)} ← ${enCorto(origen).replaceAll(/marco-\d+\/([^ :]+):\d+/gu, '$1')}`,
+      );
+      return suyas.length === 0 ? [] : [`${linea?.numero ?? 0}: ${suyas.join(', ')}`];
+    });
+    expect(dicho).toEqual(esperado);
   });
 });

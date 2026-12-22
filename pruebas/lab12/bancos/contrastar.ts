@@ -7,11 +7,9 @@
  * Mide cuántos ciclos tarda una carga de memoria compartida de un warp con cada patrón de `casos.ts`.
  * `contraste.prueba.ts` compara después cada medida con las pasadas del modelo sin necesitar la GPU.
  */
-import { writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { format, resolveConfig } from 'prettier';
 import type { Medicion } from '#dominio/evidencia/evidencia.ts';
-import { compilar, ejecutar, entorno, herramientas, huella } from '../comun/gpu.ts';
+import { compilar, ejecutar, entorno, guardar, herramientas, huella } from '../comun/gpu.ts';
 import { AL_AZAR, SEMILLA, casos, huellaDeLosCasos } from './casos.ts';
 
 const FUENTE = new URL('./bancos.cu', import.meta.url);
@@ -21,13 +19,6 @@ const AISLAMIENTO =
 
 const { values } = parseArgs({ options: { azar: { type: 'string', default: String(AL_AZAR) } } });
 const alAzar = Number(values.azar);
-
-/** Guarda en JSON con el formato del repositorio, para que volver a medir no cambie más que los datos. */
-const guardar = async (nombre: string, datos: unknown): Promise<void> => {
-  const destino = new URL(nombre, import.meta.url);
-  const configuracion = (await resolveConfig(destino)) ?? {};
-  writeFileSync(destino, await format(JSON.stringify(datos), { ...configuracion, parser: 'json' }));
-};
 
 const lista = casos(alAzar);
 const versiones = herramientas();
@@ -57,7 +48,7 @@ const ciclos = lista.map((caso, posicion): [number, ...number[]] => {
 
 const fuente = huella(FUENTE);
 const medio = entorno(versiones, OPCIONES.join(' '), AISLAMIENTO);
-await guardar('./medido.json', {
+await guardar(new URL('./medido.json', import.meta.url), {
   programa: 'bancos.cu',
   huella: fuente,
   herramientas: versiones,
@@ -89,7 +80,7 @@ const medicion: Medicion = {
     'Los ciclos son del reloj del SM, que cambia de frecuencia con la carga y la temperatura: se cuentan ciclos, no nanosegundos.',
   ],
 };
-await guardar('./medidas.json', medicion);
+await guardar(new URL('./medidas.json', import.meta.url), medicion);
 process.stdout.write(
   `Guardados ${lista.length} patrones en medido.json y la curva por paso en medidas.json.\n`,
 );

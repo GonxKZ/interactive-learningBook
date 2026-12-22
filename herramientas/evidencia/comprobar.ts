@@ -3,8 +3,8 @@
  *
  * Comprueba sin ejecutar nada que toda la evidencia del repositorio está al día: que cada resultado es
  * de las fuentes que hay ahora, que encaja con su esquema, que sigue cumpliendo lo que espera su
- * manifiesto y que no delata la máquina en la que se generó. De los rayos X mira, por ahora, el
- * manifiesto y los trozos de código que señala. No necesita compiladores.
+ * manifiesto y que no delata la máquina en la que se generó. De los rayos X mira también que cada nota
+ * encuentre su línea. No necesita compiladores.
  */
 import { revisarEjemplos } from '#infra/evidencia/carpetas.ts';
 import { revisarEjecuciones } from '#infra/evidencia/ejecuciones.ts';

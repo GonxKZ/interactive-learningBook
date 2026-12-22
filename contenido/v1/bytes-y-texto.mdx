@@ -291,7 +291,7 @@ Fíjate en lo que Unicode no dice. U+00F1 es un número, el 241, y no cuenta cu�
 
 <Desarrolla tema="utf-8-byte-a-byte" />
 
-Lo más sencillo habría sido dar cuatro bytes a cada carácter y acabar. Pero eso multiplica por cuatro cualquier texto en inglés, vuelve a meter el problema del orden de los bytes y llena los textos de bytes a cero, que en C marcan dónde termina una cadena. Los programas de Unix de 1992 no estaban preparados para nada de eso.
+Lo más sencillo habría sido dar cuatro bytes a cada carácter y acabar. Esa receta existe y se llama UTF-32, pero multiplica por cuatro cualquier texto en inglés, vuelve a meter el problema del orden de los bytes y llena los textos de bytes a cero, que en C marcan dónde termina una cadena. Los programas de Unix de 1992 no estaban preparados para nada de eso.
 
 <Define id="utf-8">UTF-8</Define> usa los bytes que hagan falta. Los números pequeños van en uno, y los demás en dos, tres o cuatro. Las equis son los sitios donde van los bits del punto de código <F id="yergeau-2003-rfc3629-utf8" en="§3" />:
 
@@ -352,7 +352,7 @@ Hoy la norma da la autoría a Thompson, con los criterios de Pike <F id="yergeau
 
 <Desarrolla tema="secuencias-invalidas" />
 
-No toda fila de bytes es UTF-8. Un byte de continuación suelto no lo es, ni un primer byte al que le falten los demás, como el `e9` de un texto en Latin-1. Hay un caso menos evidente. El punto pesa 46, `2e`, y cabe en un byte. Nada impide meter esos mismos bits en la plantilla de dos, rellenando con ceros: `11000000 10101110`, `c0 ae`. Es una forma demasiado larga de escribir un punto, y la norma la prohíbe. Para cada carácter solo vale la más corta <F id="yergeau-2003-rfc3629-utf8" en="§3" />.
+No toda fila de bytes es UTF-8. Un byte de continuación suelto no lo es, ni un primer byte al que le falten los demás, como el `e9` de un texto en Latin-1. Hay un caso menos evidente. El punto pesa 46, `2e`, y cabe en un byte. Nada impide meter esos mismos bits en la plantilla de dos, rellenando con ceros: `11000000 10101110`, `c0 ae`. Es una forma demasiado larga de escribir un punto, y la norma la prohíbe. Para cada carácter solo vale la más corta <F id="yergeau-2003-rfc3629-utf8" en="§3" />. En la plantilla de cuatro caben además números que pasan de U+10FFFF, y tampoco valen, porque la lista se acaba ahí <F id="yergeau-2003-rfc3629-utf8" en="§4" />.
 
 Parece una manía hasta que hay un control de seguridad de por medio. Este programa recibe el nombre de un archivo y se niega si contiene `..`, que en una ruta significa subir a la carpeta de arriba. Luego descodifica el nombre y lo usa:
 
@@ -387,7 +387,7 @@ En el laboratorio hay una colección de secuencias prohibidas. Intenta adivinar 
 
 <Desarrolla tema="utf-16-y-bom" />
 
-Java es de los años en que Unicode iba a caber en 16 bits, y su tipo `char` mide eso. JavaScript hizo lo mismo. Cuando hubo más de 65 536 caracteres hizo falta un apaño que no rompiera lo escrito. Es UTF-16. Los puntos de código hasta U+FFFF siguen en una unidad y los demás van en dos, que se llaman *par sustituto*. Para que no se confundan con nada, Unicode reservó 2048 números que no son de ningún carácter, de U+D800 a U+DFFF <F id="09-2026-jls27" en="§3.1" />.
+Java es de los años en que Unicode iba a caber en 16 bits, y su tipo `char` mide eso. JavaScript hizo lo mismo. Cuando hubo más de 65 536 caracteres hizo falta un apaño que no rompiera lo escrito. Es UTF-16. Los puntos de código hasta U+FFFF siguen en una unidad y los demás van en dos, que se llaman *par sustituto*. Para que no se confundan con nada, Unicode reservó 2048 números que no son de ningún carácter, de U+D800 a U+DFFF <F id="09-2026-jls27" en="§3.1" />. En UTF-8 están prohibidos, aunque quepan en la plantilla de tres bytes <F id="yergeau-2003-rfc3629-utf8" en="§3" />.
 
 La cara sonriente es U+1F600. Se le resta `0x10000` y queda `0xf600`, que en veinte bits es `0000111101 1000000000`. Los diez primeros se suman a `0xd800` y dan `d83d`. Los otros diez, a `0xdc00`, y dan `de00`. Aquí está detrás de una «a», guardada en los dos órdenes y con una marca delante:
 
@@ -395,7 +395,7 @@ La cara sonriente es U+1F600. Se le resta `0x10000` y queda `0xf600`, que en vei
 
 <Salida ejemplo="bytes-y-texto/sustitutos" paso="ejecutar" />
 
-Las unidades son de dos bytes, así que reaparece la pregunta del huevo. La marca es el punto de código U+FEFF puesto al principio del texto, y se llama *marca de orden de bytes* o BOM. Quien lee dos bytes y encuentra `fe ff` sabe que el texto está en big-endian. Si encuentra `ff fe`, está en little-endian, porque U+FFFE no es ningún carácter y no puede ser otra cosa <F id="pike-thompson-1993-utf8-plan9" en="pág. 2" />.
+Las unidades son de dos bytes, así que reaparece la pregunta del huevo. La marca es el punto de código U+FEFF puesto al principio del texto, y se llama *marca de orden de bytes* o BOM. Quien lee dos bytes y encuentra `fe ff` sabe que el texto está en big-endian. Si encuentra `ff fe`, está en little-endian, porque leído al revés sería U+FFFE, que no es ningún carácter <F id="pike-thompson-1993-utf8-plan9" en="pág. 2" />.
 
 En UTF-8 no hay nada que marcar, porque sus unidades son bytes. Aun así, algunos programas ponen la marca al principio, donde se ve como `ef bb bf`, para avisar de que aquello es UTF-8. Un programa que no la espera la toma por parte del texto, y la primera línea de un archivo deja de ser igual a lo que ves en pantalla <F id="yergeau-2003-rfc3629-utf8" en="§6" />.
 
@@ -467,7 +467,7 @@ El archivo ha pasado de cinco bytes a siete. Ahora es un texto UTF-8 correcto qu
 
 <Salida ejemplo="bytes-y-texto/cafe" paso="romper-dos-veces" />
 
-Cuando veas una «Ã» o una «Â» donde debería haber una sola letra con tilde, sospecha de esto. En las letras con acento del español, el primer byte en UTF-8 es siempre `c3`, y `c3` en Latin-1 es «Ã».
+Cuando veas una «Ã» o una «Â» donde debería haber una sola letra con tilde, sospecha de esto. En las letras con acento del español, y en la eñe, el primer byte en UTF-8 es siempre `c3`, y `c3` en Latin-1 es «Ã». En «¿» y «¡» es `c2`, que da la «Â».
 
 Se deshace andando el camino hacia atrás. Se pasa el texto roto a Latin-1, con lo que la «Ã» y el «©» vuelven a ser `c3` y `a9`, y esos dos bytes se leen como UTF-8. Una vez por cada vez que se rompió:
 

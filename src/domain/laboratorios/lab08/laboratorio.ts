@@ -7,6 +7,7 @@ const portada: Laboratorio = {
   resumen:
     'La misma operación vista a la vez en el dibujo de los libros y en la memoria, con las líneas de 64 bytes que se van encendiendo.',
   mesas: ['conjunto-disperso'],
+  previstas: ['tablas', 'arboles', 'intervalos', 'secuencias', 'disposiciones'],
 };
 
 export default portada;

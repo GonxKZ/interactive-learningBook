@@ -43,7 +43,7 @@ Si cambia el bit 6: Tabla en el marco 0x1003 (0x1003047)
 
 Si cambia el bit 7: Tiene encendido un bit que tiene que estar a cero (0x1003087)
 tabla-1002/linea-418/bit-d · Bit D, de modificada, en la línea 418 del marco 0x1002: 0
-  Bit 6. Nadie ha escrito en la página.
+  Bit 6. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
 tabla-1002/linea-418/bit-ps · Bit PS, de página grande, en la línea 418 del marco 0x1002: 1
   Bit 7. El recorrido acaba aquí: la línea lleva a una página grande.
 tabla-1002/linea-418/bit-g · Bit G, de global, en la línea 418 del marco 0x1002: 0
@@ -172,28 +172,28 @@ Si cambia el bit 47: Tabla en el marco 0x800001003 (0x800001003007)
 
 Si cambia el bit 48: Tiene encendido un bit que tiene que estar a cero (0x1000001003007)
 tabla-1002/linea-418/bit-d · Bit D, de modificada, en la línea 418 del marco 0x1002: 0
-  Bit 6. Nadie ha escrito en la página.
+  Bit 6. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
 tabla-1002/linea-418/bit-g · Bit G, de global, en la línea 418 del marco 0x1002: 0
   Bit 8. La traducción es de un solo proceso.
   La línea 418 de la PD tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe #PF con el código 0xf. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 49: Tiene encendido un bit que tiene que estar a cero (0x2000001003007)
 tabla-1002/linea-418/bit-d · Bit D, de modificada, en la línea 418 del marco 0x1002: 0
-  Bit 6. Nadie ha escrito en la página.
+  Bit 6. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
 tabla-1002/linea-418/bit-g · Bit G, de global, en la línea 418 del marco 0x1002: 0
   Bit 8. La traducción es de un solo proceso.
   La línea 418 de la PD tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe #PF con el código 0xf. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 50: Tiene encendido un bit que tiene que estar a cero (0x4000001003007)
 tabla-1002/linea-418/bit-d · Bit D, de modificada, en la línea 418 del marco 0x1002: 0
-  Bit 6. Nadie ha escrito en la página.
+  Bit 6. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
 tabla-1002/linea-418/bit-g · Bit G, de global, en la línea 418 del marco 0x1002: 0
   Bit 8. La traducción es de un solo proceso.
   La línea 418 de la PD tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe #PF con el código 0xf. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 
 Si cambia el bit 51: Tiene encendido un bit que tiene que estar a cero (0x8000001003007)
 tabla-1002/linea-418/bit-d · Bit D, de modificada, en la línea 418 del marco 0x1002: 0
-  Bit 6. Nadie ha escrito en la página.
+  Bit 6. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
 tabla-1002/linea-418/bit-g · Bit G, de global, en la línea 418 del marco 0x1002: 0
   Bit 8. La traducción es de un solo proceso.
   La línea 418 de la PD tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe #PF con el código 0xf. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
@@ -246,7 +246,7 @@ tabla-1003/linea-359/bit-us · Bit U/S, de usuario, en la línea 359 del marco 0
 tabla-1003/linea-359/bit-a · Bit A, de acceso, en la línea 359 del marco 0x1003: 0
   Bit 5. Nadie ha pasado por aquí desde que se apagó.
 tabla-1003/linea-359/bit-d · Bit D, de modificada, en la línea 359 del marco 0x1003: 0
-  Bit 6. Nadie ha escrito en la página.
+  Bit 6. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
 tabla-1003/linea-359/bit-g · Bit G, de global, en la línea 359 del marco 0x1003: 0
   Bit 8. La traducción es de un solo proceso.
 tabla-1003/linea-359/bit-xd · Bit XD, de no ejecutar, en la línea 359 del marco 0x1003: 1
@@ -280,7 +280,7 @@ tabla-1003/linea-359/bit-a · Bit A, de acceso, en la línea 359 del marco 0x100
 
 Si cambia el bit 6: Página en el marco 0xabc, para leer y escribir (0x8000000000abc047)
 tabla-1003/linea-359/bit-d · Bit D, de modificada, en la línea 359 del marco 0x1003: 1
-  Bit 6. Se ha escrito en la página.
+  Bit 6. Se ha escrito en la página pasando por esta línea.
   El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
 
 Si cambia el bit 7: Página en el marco 0xabc, para leer y escribir (0x8000000000abc087)

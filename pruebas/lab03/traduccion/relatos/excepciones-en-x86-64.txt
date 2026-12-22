@@ -126,7 +126,7 @@ nucleo-0 · Núcleo 0: Corre el proceso A
     apunta → tabla-1000: Aquí empiezan todos los recorridos.
     (intel-2026-sdm-vol3a, §5.5.4)
   nucleo-0/tlb-1 · TLB pequeña: 2 de 4 entradas
-    Guarda las últimas traducciones que ha usado este núcleo. Si la página está aquí, no hay que leer ninguna tabla.
+    Guarda las últimas traducciones que ha usado este núcleo. Si la página está aquí, no hay que leer ninguna tabla, salvo para apuntar en ella la primera escritura.
     traduce → nucleo-0: Le dice en qué marco está cada página que recuerda.
     (intel-2026-sdm-vol3a, §5.10.2)
     nucleo-0/tlb-1/pagina-2000000000-30-7 · Página 0x2000000000: Marco 0x40000
@@ -199,7 +199,7 @@ tabla-1001 · PDPT: En el marco 0x1001, con 2 líneas escritas de 512
     tabla-1001/linea-128/bit-a · Bit A, de acceso, en la línea 128 del marco 0x1001: 1
       Bit 5. El procesador ha pasado por esta línea.
     tabla-1001/linea-128/bit-d · Bit D, de modificada, en la línea 128 del marco 0x1001: 0
-      Bit 6. Nadie ha escrito en la página.
+      Bit 6. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
     tabla-1001/linea-128/bit-ps · Bit PS, de página grande, en la línea 128 del marco 0x1001: 1
       Bit 7. El recorrido acaba aquí: la línea lleva a una página grande.
     tabla-1001/linea-128/bit-g · Bit G, de global, en la línea 128 del marco 0x1001: 0
@@ -239,7 +239,7 @@ tabla-1003 · PT: En el marco 0x1003, con 4 líneas escritas de 512
     tabla-1003/linea-359/bit-a · Bit A, de acceso, en la línea 359 del marco 0x1003: 1
       Bit 5. El procesador ha pasado por esta línea.
     tabla-1003/linea-359/bit-d · Bit D, de modificada, en la línea 359 del marco 0x1003: 1
-      Bit 6. Se ha escrito en la página.
+      Bit 6. Se ha escrito en la página pasando por esta línea.
     tabla-1003/linea-359/bit-g · Bit G, de global, en la línea 359 del marco 0x1003: 0
       Bit 8. La traducción es de un solo proceso.
     tabla-1003/linea-359/bit-xd · Bit XD, de no ejecutar, en la línea 359 del marco 0x1003: 1
@@ -256,7 +256,7 @@ tabla-1003 · PT: En el marco 0x1003, con 4 líneas escritas de 512
     tabla-1003/linea-360/bit-a · Bit A, de acceso, en la línea 360 del marco 0x1003: 0
       Bit 5. Nadie ha pasado por aquí desde que se apagó.
     tabla-1003/linea-360/bit-d · Bit D, de modificada, en la línea 360 del marco 0x1003: 0
-      Bit 6. Nadie ha escrito en la página.
+      Bit 6. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
     tabla-1003/linea-360/bit-g · Bit G, de global, en la línea 360 del marco 0x1003: 0
       Bit 8. La traducción es de un solo proceso.
     tabla-1003/linea-360/bit-xd · Bit XD, de no ejecutar, en la línea 360 del marco 0x1003: 1
@@ -273,7 +273,7 @@ tabla-1003 · PT: En el marco 0x1003, con 4 líneas escritas de 512
     tabla-1003/linea-361/bit-a · Bit A, de acceso, en la línea 361 del marco 0x1003: 1
       Bit 5. El procesador ha pasado por esta línea.
     tabla-1003/linea-361/bit-d · Bit D, de modificada, en la línea 361 del marco 0x1003: 1
-      Bit 6. Se ha escrito en la página.
+      Bit 6. Se ha escrito en la página pasando por esta línea.
     tabla-1003/linea-361/bit-g · Bit G, de global, en la línea 361 del marco 0x1003: 0
       Bit 8. La traducción es de un solo proceso.
     tabla-1003/linea-361/bit-xd · Bit XD, de no ejecutar, en la línea 361 del marco 0x1003: 1
@@ -290,7 +290,7 @@ tabla-1003 · PT: En el marco 0x1003, con 4 líneas escritas de 512
     tabla-1003/linea-362/bit-a · Bit A, de acceso, en la línea 362 del marco 0x1003: 1
       Bit 5. El procesador ha pasado por esta línea.
     tabla-1003/linea-362/bit-d · Bit D, de modificada, en la línea 362 del marco 0x1003: 0
-      Bit 6. Nadie ha escrito en la página.
+      Bit 6. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
     tabla-1003/linea-362/bit-g · Bit G, de global, en la línea 362 del marco 0x1003: 0
       Bit 8. La traducción es de un solo proceso.
     tabla-1003/linea-362/bit-xd · Bit XD, de no ejecutar, en la línea 362 del marco 0x1003: 0

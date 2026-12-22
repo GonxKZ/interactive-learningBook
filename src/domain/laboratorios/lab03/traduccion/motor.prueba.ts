@@ -433,3 +433,56 @@ describe('lo que hace el lector', () => {
     expect(hacer(inicio, { tipo: 'orden-entera', nucleo: 0 })).toEqual(hastaElFinal(inicio));
   });
 });
+
+describe('lo que se le dice al lector cuando toca las tablas', () => {
+  const contar = (estado: EstadoDeTraduccion, orden: Orden): string => {
+    const pedido = motor.reducir(estado, { tipo: 'mandar', orden });
+    const hecho = motor.reducir(pedido.estado, { tipo: 'orden-entera', nucleo: 0 });
+    return [...pedido.sucesos, ...hecho.sucesos].map((suceso) => motor.narrar(suceso).texto).join(' ');
+  };
+  const MARCO = 0xa;
+  const OTRA = 0x1000n;
+  const compartido = [proceso('A', 1, [pagina(X, MARCO)]), proceso('B', 2, [pagina(OTRA, MARCO)])];
+
+  it('al quitar una página que también es de otro, el marco sigue siendo suyo', () => {
+    const dicho = contar(partir(compartido, []), { tipo: 'quitar', nucleo: 0, direccion: X });
+    expect(dicho).toContain(`El marco ${hex(MARCO)} sigue siendo de B`);
+    expect(dicho).not.toContain('queda libre');
+  });
+  it('al quitar la última, el marco queda libre', () => {
+    const dicho = contar(partir(SOLO_X, []), { tipo: 'quitar', nucleo: 0, direccion: X });
+    expect(dicho).toContain('queda libre y se puede dar a otro');
+  });
+
+  it.each([
+    ['con el permiso recién dado', true, 'aunque las tablas ya lo permiten'],
+    ['si las tablas tampoco dejan', false, 'y la TLB ya lo sabía'],
+  ])('una escritura que para la TLB, %s', (_, seDa, dice) => {
+    const leida = hastaElFinal(
+      partir([proceso('A', 1, [pagina(X, 0xabc, { escribir: false })])], [acceder(X)]),
+    );
+    const ultima = leida.hechos.at(-1);
+    expect(ultima?.fallo).toBeNull();
+    const cambiada = seDa
+      ? hacer(leida, { tipo: 'cambiar-bit-de-linea', marco: 0x1003, linea: 325, bit: 1 })
+      : leida;
+    expect(contar(cambiada, acceder(X, { clase: 'escribir' }))).toContain(dice);
+  });
+});
+
+describe('un fallo de página y las tablas intermedias', () => {
+  it('solo olvida las del camino de esa dirección, y su vecina sigue costando una línea', () => {
+    const LEJOS = 0x5600_0000_0000n;
+    const final = hastaElFinal(
+      partir(
+        [proceso('A', 1, [pagina(X, 0xa), pagina(X + 4096n, 0xb)])],
+        [acceder(X), acceder(LEJOS), acceder(X + 4096n)],
+      ),
+    );
+    expect(final.hechos.map(({ lecturas, fallo }) => [lecturas, fallo?.motivo])).toEqual([
+      [4, undefined],
+      [1, 'ausente'],
+      [1, undefined],
+    ]);
+  });
+});

@@ -27,6 +27,7 @@ import {
 import {
   apuntar,
   borrarPagina,
+  borrarPorFallo,
   borrarTodo,
   buscarEnTlb,
   buscarNivel,
@@ -126,6 +127,7 @@ function fallar(
   tarea: TareaDeAcceso,
   fallo: Fallo,
   culpable: LineaLeida | null = null,
+  yaSePermite = false,
 ): Paso {
   const { orden } = tarea;
   const { nucleo: indice, direccion, clase, modo } = orden;
@@ -133,7 +135,7 @@ function fallar(
   const proceso = estado.nucleos[indice]?.proceso ?? '';
   const olvida = arquitectura.identificador === 'PCID' && fallo.motivo !== 'no-canonica';
   const sinRecuerdos = cambiarNucleo(estado, indice, (nucleo) =>
-    olvida ? borrarPagina(nucleo, direccion, identificadorDe(estado, proceso)) : nucleo,
+    olvida ? borrarPorFallo(arquitectura, nucleo, direccion, identificadorDe(estado, proceso)) : nucleo,
   );
   const contado = contar(conTarea(sinRecuerdos, indice, null), { excepciones: 1 });
   return {
@@ -151,6 +153,7 @@ function fallar(
             : { ...culpable, nombre: arquitectura.niveles[culpable.nivel]?.nombre ?? '' },
         recibe: queRecibeElSistema(arquitectura.id, { clase, modo }, fallo, reglasDe(estado)),
         olvida,
+        yaSePermite,
       },
     ],
   };
@@ -220,7 +223,9 @@ function mirarTlb(estado: EstadoDeTraduccion, tarea: TareaDeAcceso, cual: 1 | 2)
   }
   if (!permite(entrada.permisos, orden, reglas)) {
     const nivel = arquitecturaDe(estado).niveles.findIndex(({ pagina }) => pagina === entrada.bits);
-    return fallar(estado, tarea, { motivo: 'permiso', nivel });
+    const { final } = recorrer(estado, nucleo?.proceso ?? '', direccion);
+    const yaSePermite = final.clase === 'pagina' && permite(final.permisos, orden, reglas);
+    return fallar(estado, tarea, { motivo: 'permiso', nivel }, null, yaSePermite);
   }
   if (clase === 'escribir' && !entrada.modificada) {
     return {
@@ -555,13 +560,12 @@ function seguirRetirada(estado: EstadoDeTraduccion, tarea: TareaDeRetirada): Pas
   }
   if (estaEsperando(estado, indice)) return noProcede(estado, 'esperando');
   const suelto = estado.marcos[marco];
+  const quedan = suelto?.de.filter((nombre) => nombre !== proceso) ?? [];
   const marcos =
-    suelto === undefined
-      ? estado.marcos
-      : { ...estado.marcos, [marco]: { ...suelto, de: suelto.de.filter((nombre) => nombre !== proceso) } };
+    suelto === undefined ? estado.marcos : { ...estado.marcos, [marco]: { ...suelto, de: quedan } };
   return {
     estado: conTarea({ ...estado, marcos }, indice, null),
-    sucesos: [{ tipo: 'suelta', nucleo: indice, marco, avisando: avisar && demas.length > 0 }],
+    sucesos: [{ tipo: 'suelta', nucleo: indice, marco, avisando: avisar && demas.length > 0, quedan }],
   };
 }
 

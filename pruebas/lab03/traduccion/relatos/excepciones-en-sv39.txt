@@ -108,7 +108,7 @@ nucleo-0 · Núcleo 0: Corre el proceso A
     apunta → tabla-1000: Aquí empiezan todos los recorridos.
     (03-especificacion-2021-riscv-priv, §4.3.2 y §4.4)
   nucleo-0/tlb-1 · TLB pequeña: 4 de 4 entradas
-    Guarda las últimas traducciones que ha usado este núcleo. Si la página está aquí, no hay que leer ninguna tabla.
+    Guarda las últimas traducciones que ha usado este núcleo. Si la página está aquí, no hay que leer ninguna tabla, salvo para apuntar en ella la primera escritura.
     traduce → nucleo-0: Le dice en qué marco está cada página que recuerda.
     (intel-2026-sdm-vol3a, §5.10.2)
     nucleo-0/tlb-1/pagina-2000000000-30-7 · Página 0x2000000000: Marco 0x40000
@@ -178,9 +178,9 @@ tabla-1000 · Tabla de nivel 2 de A: En el marco 0x1000, con 2 líneas escritas 
     tabla-1000/linea-128/bit-g · Bit G, de global, en la línea 128 del marco 0x1000: 0
       Bit 5. La traducción es de un solo proceso.
     tabla-1000/linea-128/bit-a · Bit A, de acceso, en la línea 128 del marco 0x1000: 1
-      Bit 6. La página se ha usado.
+      Bit 6. Se ha usado la página pasando por esta línea.
     tabla-1000/linea-128/bit-d · Bit D, de modificada, en la línea 128 del marco 0x1000: 0
-      Bit 7. Nadie ha escrito en la página.
+      Bit 7. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
 tabla-1001 · Tabla de nivel 1: En el marco 0x1001, con 1 línea escrita de 512
   Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 2 MiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
   (03-especificacion-2021-riscv-priv, §4.3.2 y §4.4)
@@ -214,9 +214,9 @@ tabla-1002 · Tabla de nivel 0: En el marco 0x1002, con 4 líneas escritas de 51
     tabla-1002/linea-359/bit-g · Bit G, de global, en la línea 359 del marco 0x1002: 0
       Bit 5. La traducción es de un solo proceso.
     tabla-1002/linea-359/bit-a · Bit A, de acceso, en la línea 359 del marco 0x1002: 1
-      Bit 6. La página se ha usado.
+      Bit 6. Se ha usado la página pasando por esta línea.
     tabla-1002/linea-359/bit-d · Bit D, de modificada, en la línea 359 del marco 0x1002: 1
-      Bit 7. Se ha escrito en la página.
+      Bit 7. Se ha escrito en la página pasando por esta línea.
   tabla-1002/linea-360 · Línea 360 del marco 0x1002: Página en el marco 0xabd, para leer (0x2af413)
     Son 64 bits en la dirección física 0x1002b40, y valen para 4 KiB de direcciones.
     apunta → ram/marco-abd: Es la página que se buscaba.
@@ -233,9 +233,9 @@ tabla-1002 · Tabla de nivel 0: En el marco 0x1002, con 4 líneas escritas de 51
     tabla-1002/linea-360/bit-g · Bit G, de global, en la línea 360 del marco 0x1002: 0
       Bit 5. La traducción es de un solo proceso.
     tabla-1002/linea-360/bit-a · Bit A, de acceso, en la línea 360 del marco 0x1002: 0
-      Bit 6. Nadie ha usado la página desde que se apagó.
+      Bit 6. El procesador no lo ha encendido desde que se apagó.
     tabla-1002/linea-360/bit-d · Bit D, de modificada, en la línea 360 del marco 0x1002: 0
-      Bit 7. Nadie ha escrito en la página.
+      Bit 7. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
   tabla-1002/linea-361 · Línea 361 del marco 0x1002: Página en el marco 0xabe, para leer y escribir, solo el sistema operativo (0x2af8c7)
     Son 64 bits en la dirección física 0x1002b48, y valen para 4 KiB de direcciones.
     apunta → ram/marco-abe: Es la página que se buscaba.
@@ -252,9 +252,9 @@ tabla-1002 · Tabla de nivel 0: En el marco 0x1002, con 4 líneas escritas de 51
     tabla-1002/linea-361/bit-g · Bit G, de global, en la línea 361 del marco 0x1002: 0
       Bit 5. La traducción es de un solo proceso.
     tabla-1002/linea-361/bit-a · Bit A, de acceso, en la línea 361 del marco 0x1002: 1
-      Bit 6. La página se ha usado.
+      Bit 6. Se ha usado la página pasando por esta línea.
     tabla-1002/linea-361/bit-d · Bit D, de modificada, en la línea 361 del marco 0x1002: 1
-      Bit 7. Se ha escrito en la página.
+      Bit 7. Se ha escrito en la página pasando por esta línea.
   tabla-1002/linea-362 · Línea 362 del marco 0x1002: Página en el marco 0xabf, para leer y ejecutar (0x2afc5b)
     Son 64 bits en la dirección física 0x1002b50, y valen para 4 KiB de direcciones.
     apunta → ram/marco-abf: Es la página que se buscaba.
@@ -271,9 +271,9 @@ tabla-1002 · Tabla de nivel 0: En el marco 0x1002, con 4 líneas escritas de 51
     tabla-1002/linea-362/bit-g · Bit G, de global, en la línea 362 del marco 0x1002: 0
       Bit 5. La traducción es de un solo proceso.
     tabla-1002/linea-362/bit-a · Bit A, de acceso, en la línea 362 del marco 0x1002: 1
-      Bit 6. La página se ha usado.
+      Bit 6. Se ha usado la página pasando por esta línea.
     tabla-1002/linea-362/bit-d · Bit D, de modificada, en la línea 362 del marco 0x1002: 0
-      Bit 7. Nadie ha escrito en la página.
+      Bit 7. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
 ram · Marcos con datos: 5 marcos, 0 libres
   La parte de la RAM donde están las páginas de los procesos. Las tablas también están en la RAM, en otros marcos.
   ram/marco-abc · Marco 0xabc: «x = 42», de A

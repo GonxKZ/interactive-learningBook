@@ -1,0 +1,21 @@
+{
+  "id": "hilos/compartir",
+  "titulo": "Lo que cambia un hilo y ve otro",
+  "archivos": [
+    "compartir.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra compartir.c -o compartir && ./compartir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "main está en /tmp"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

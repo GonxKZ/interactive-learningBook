@@ -18,4 +18,17 @@ describe('las piezas de la mesa', () => {
       expect(new Set(bits).size).toBe(bits.length);
     },
   );
+
+  it('el bit D de una línea no dice que nadie haya escrito, si se ha escrito por la de otro proceso', () => {
+    const escena = escenarios.find(({ id }) => id === 'compartir-un-marco');
+    if (escena === undefined) throw new Error('falta la escena');
+    let estado = motor.iniciar(escena.configuracion);
+    for (let accion = motor.siguiente(estado); accion !== null; accion = motor.siguiente(estado)) {
+      estado = motor.reducir(estado, accion).estado;
+    }
+    const deB = motor.examinar(estado, 'tabla-1007/linea-2/bit-d');
+    expect(estado.hechos.at(-1)?.contenido).toBe('adiós');
+    expect(deB?.explicacion).toMatch(/no se entera de lo que se escribe por otra línea/iu);
+    expect(deB?.explicacion).not.toMatch(/nadie ha escrito/iu);
+  });
 });

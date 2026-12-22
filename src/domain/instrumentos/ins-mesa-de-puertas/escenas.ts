@@ -335,6 +335,7 @@ export const escenarios: readonly [Escena, ...Escena[]] = [
     invitacion:
       'Mueve las palancas hasta que salga un 0, y busca con qué tensión deja la salida de leerse como un 1.',
     configuracion: con(BIBLIOTECA.nand.tablero, { filas: [] }),
+    preparacion: [{ tipo: 'asienta' }],
     horizonte: 4,
     fotogramas: [0],
   },

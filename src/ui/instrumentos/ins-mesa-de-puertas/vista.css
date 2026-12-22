@@ -181,6 +181,10 @@
     animation: puertas-corre 0.5s linear 9;
   }
 
+  .puertas__corre[data-vacio] {
+    stroke: var(--lleno);
+  }
+
   .puertas__corre[data-atras] {
     animation-direction: reverse;
   }
@@ -402,10 +406,6 @@
     font-size: calc(var(--letra) * 1.4px);
   }
 
-  .puertas .puertas__aun {
-    text-anchor: end;
-  }
-
   .puertas .puertas__voltios {
     font-size: calc(var(--letra) * 1px);
   }
@@ -602,6 +602,7 @@
 
     .puertas:not([data-abierta='lupa']) > .puertas__tabla > .puertas__cabecera > span:is([data-sale]) {
       block-size: auto;
+      inline-size: auto;
       border: 0;
     }
 

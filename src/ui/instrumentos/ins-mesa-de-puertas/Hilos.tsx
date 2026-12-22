@@ -95,10 +95,12 @@ interface PropsDeCorriente {
   readonly ahora: number;
   readonly antes: number;
   readonly alFinal: number;
+  /** Por un tubo sin llenar, los puntos van en tinta: en papel no se verían. */
+  readonly vacio: boolean;
 }
 
 /** Lo que corre por un tramo. Lo de antes sigue hasta que cambia lo último, y entonces empieza lo nuevo. */
-function Corriente({ puntos, ahora, antes, alFinal }: PropsDeCorriente) {
+function Corriente({ puntos, ahora, antes, alFinal, vacio }: PropsDeCorriente) {
   const sentidos =
     antes === ahora
       ? [{ sentido: ahora, cuando: undefined }]
@@ -111,7 +113,12 @@ function Corriente({ puntos, ahora, antes, alFinal }: PropsDeCorriente) {
     .filter(({ sentido }) => sentido !== 0)
     .map(({ sentido, cuando }) => (
       <g key={cuando ?? 'siempre'} className="puertas__corriente" data-cuando={cuando} style={cambia}>
-        <path className="puertas__corre" data-atras={sentido < 0 ? '' : undefined} d={trazo(puntos)} />
+        <path
+          className="puertas__corre"
+          data-atras={sentido < 0 ? '' : undefined}
+          data-vacio={vacio ? '' : undefined}
+          d={trazo(puntos)}
+        />
         {puntos.length > 3 && <Flecha puntos={puntos} haciaAtras={sentido < 0} />}
       </g>
     ));
@@ -187,6 +194,7 @@ function Hilo({ mirada, ruta, hilo, pieza, letrero, conCifra }: PropsDeHilo) {
           ahora={pasa?.[lugar] ?? 0}
           antes={pasaba?.[lugar] ?? 0}
           alFinal={mirada.alFinal}
+          vacio={(aspecto.lleno ?? 0) < 0.3}
         />
       ))}
       {sueltas.map(({ terminal, en: [x, y] }) => (
@@ -227,14 +235,17 @@ function Letrero({
   const [x, y] = puerto.en;
   const como = lectura?.estado ?? 'al-aire';
   const pendiente = mirada.pendientes.has(nodo);
+  // Mientras no se asiente, lo que importa saber es que ese valor es provisional.
   const debajo =
     como === 'en-corto'
       ? 'en corto'
-      : mv !== null
-        ? voltios(mv)
-        : como === 'al-aire'
+      : mv === null
+        ? como === 'al-aire'
           ? 'al aire'
-          : 'no se sabe';
+          : 'por ver'
+        : pendiente
+          ? 'aún'
+          : voltios(mv);
   const dx = { izquierda: -25, derecha: 25, arriba: 0, abajo: 0 }[puerto.lado];
   const dy = { izquierda: 0, derecha: 0, arriba: -29, abajo: 29 }[puerto.lado];
   return (
@@ -248,12 +259,7 @@ function Letrero({
       <text className="puertas__nombre" y={-17} {...(puerto.nombre.length > 6 && APRETADO)}>
         {puerto.nombre}
       </text>
-      {pendiente && (
-        <text className="puertas__aun" x={0} y={1}>
-          aún
-        </text>
-      )}
-      <text className="puertas__leido" x={pendiente ? 10 : 0} y={1} data-valor>
+      <text className="puertas__leido" y={1} data-valor>
         {cifra(bitEn(mirada, nodo))}
       </text>
       <text className="puertas__voltios" y={19}>

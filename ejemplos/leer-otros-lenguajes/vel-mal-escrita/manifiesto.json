@@ -1,0 +1,26 @@
+{
+  "id": "leer-otros-lenguajes/vel-mal-escrita",
+  "titulo": "Un campo mal escrito en Python, en Java y en Rust",
+  "archivos": ["acelerar.py", "Acelerar.java", "acelerar.rs"],
+  "pasos": [
+    {
+      "id": "python",
+      "titulo": "En Python",
+      "orden": "python3 acelerar.py",
+      "espera": {"clase": "exito", "salida": {"contiene": "paso 3: x = 9"}}
+    },
+    {
+      "id": "java",
+      "titulo": "En Java",
+      "orden": "javac Acelerar.java",
+      "espera": {"clase": "no-compila", "diagnostico": "cannot find symbol"}
+    },
+    {
+      "id": "rust",
+      "titulo": "En Rust",
+      "orden": "rustc --edition 2024 acelerar.rs",
+      "espera": {"clase": "no-compila", "diagnostico": "no field `vel` on type `Particula`"}
+    }
+  ],
+  "determinista": true
+}

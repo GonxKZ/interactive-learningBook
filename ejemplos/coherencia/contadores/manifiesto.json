@@ -1,0 +1,129 @@
+{
+  "id": "coherencia/contadores",
+  "titulo": "Contadores que se estorban sin compartir nada",
+  "archivos": [
+    "dos-contadores.c",
+    "frontera.c",
+    "saltos.c",
+    "saltos-primera.c",
+    "viaje.c",
+    "coste.c",
+    "perdidas.c",
+    "ocho.c",
+    "medir.h"
+  ],
+  "pasos": [
+    {
+      "id": "dos-contadores",
+      "titulo": "Dos hilos, cada uno con su contador",
+      "orden": "gcc -std=c23 -Wall -O2 dos-contadores.c -o dos-contadores -pthread && ./dos-contadores",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "van más despacio en las casillas 0 y 1"
+        }
+      }
+    },
+    {
+      "id": "frontera",
+      "titulo": "Cinco parejas de casillas",
+      "orden": "gcc -std=c23 -Wall -O2 frontera.c -o frontera -pthread && ./frontera",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "casillas 7 y 8: no se estorban"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "saltos",
+      "titulo": "Uno escribe números seguidos y otro mira",
+      "orden": "gcc -std=c23 -Wall -O2 saltos.c -o saltos -pthread && ./saltos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ha ido hacia atrás 0 veces"
+        }
+      }
+    },
+    {
+      "id": "saltos-primera",
+      "titulo": "La primera versión del programa anterior",
+      "orden": "gcc -std=c23 -Wall -O2 saltos-primera.c -o saltos-primera -pthread && ./saltos-primera",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ha ido hacia atrás 0 veces"
+        }
+      }
+    },
+    {
+      "id": "direcciones",
+      "titulo": "Dónde ha dejado cada variable el enlazador",
+      "orden": "nm saltos-primera | grep -E ' (n|ultimo|retrocesos|vistos|contador)(\\.[0-9]+)?$' | sort",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ultimo"
+        }
+      }
+    },
+    {
+      "id": "viaje",
+      "titulo": "Lo que tarda en llegar un dato de un núcleo a otro",
+      "orden": "gcc -std=c23 -Wall -O2 viaje.c -o viaje -pthread && ./viaje",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^\\d+ ns entre que uno escribe y el otro contesta$"
+        }
+      }
+    },
+    {
+      "id": "perdidas",
+      "titulo": "Dos hilos suman en el mismo contador",
+      "orden": "gcc -std=c23 -Wall -O2 perdidas.c -o perdidas -pthread && ./perdidas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^leer y luego escribir: faltan \\d+ de cada 100\\natomic_fetch_add: no falta ninguna$"
+        }
+      }
+    },
+    {
+      "id": "coste",
+      "titulo": "Sumas normales y atómicas con 1, 2, 4 y 8 hilos",
+      "orden": "gcc -std=c23 -Wall -O2 coste.c -o coste -pthread && ./coste",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^8 hilos +[\\d.]+ +[\\d.]+ +[\\d.]+$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "ocho",
+      "titulo": "Un contador por hilo, juntos o en líneas distintas",
+      "orden": "gcc -std=c23 -Wall -O2 ocho.c -o ocho -pthread && ./ocho",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^8 hilos +[\\d.]+ +[\\d.]+$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

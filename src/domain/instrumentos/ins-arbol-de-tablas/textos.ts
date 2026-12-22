@@ -26,7 +26,8 @@ export function tamano(paginas: number): string {
     unidad += 1;
   }
   const exacta = cantidad < 10_000;
-  while (!exacta && cantidad >= 1024 && unidad < UNIDADES.length - 1) {
+  // Con cuatro cifras, y no con una, para no decir «unos 1 GiB» de lo que mide casi uno y medio.
+  while (cantidad >= 10_000 && unidad < UNIDADES.length - 1) {
     cantidad /= 1024;
     unidad += 1;
   }

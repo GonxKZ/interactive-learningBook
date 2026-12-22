@@ -55,9 +55,11 @@ export function montar(figura: HTMLElement, ecuacion: Ecuacion): void {
       for (const hueco of figura.querySelectorAll(`[data-vale="${id}"] .ec-vale`))
         hueco.textContent = enFormula(valor);
     });
-    const dicho = conUnidad(resultado, ecuacion.resultado.unidad);
-    for (const hueco of figura.querySelectorAll(`[data-vale="${RESULTADO}"] .ec-vale, [data-salida]`))
-      hueco.textContent = dicho;
+    const { unidad } = ecuacion.resultado;
+    for (const hueco of figura.querySelectorAll(`[data-vale="${RESULTADO}"] .ec-vale`))
+      hueco.textContent = conUnidad(resultado, unidad);
+    const salida = figura.querySelector('[data-salida]');
+    if (salida !== null) salida.textContent = junto(resultado, unidad);
   };
 
   const poner = (id: string, parada: number) => {

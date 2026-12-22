@@ -272,14 +272,21 @@
   }
 
   /* Lo que va escrito alrededor. */
-  /* Lo que se dice del bit señalado ocupa el sitio de lo que mide la tira: nada se mueve al leerlo. */
+  /*
+   * Lo que se dice del bit señalado ocupa el sitio de lo que mide la tira. Detrás, sin verse, va la explicación más larga,
+   * con unas letras de sobra: nada se mueve al leer.
+   */
   .by-renglon {
     display: grid;
-    min-height: 3lh;
     margin-block-start: var(--e1);
   }
-  .by-renglon > * {
+  .by-renglon > *,
+  .by-renglon::after {
     grid-area: 1 / 1;
+  }
+  .by-renglon::after {
+    content: attr(data-mas-larga) ' mmmmm';
+    visibility: hidden;
   }
   /* Va encima de las palabras que se tocan, y vacío no puede quitarles el ratón. */
   .by-del-bit {
@@ -295,6 +302,9 @@
     text-decoration: underline dotted;
     text-decoration-thickness: 2px;
     text-underline-offset: 0.25em;
+  }
+  .by-exponente {
+    font-family: var(--letra-codigo);
   }
   .by .by-nota {
     margin-block-start: var(--e3);
@@ -430,9 +440,6 @@
 
   /* Con la letra muy grande no caben uno al lado del otro: el carácter va encima de sus bytes. */
   @container by (width < 15rem) {
-    .by-renglon {
-      min-height: 7lh;
-    }
     .by-caracter {
       grid-template-columns: auto;
     }
@@ -457,9 +464,6 @@
     .by-tira {
       --por-fila: 16;
       --bytes: 2;
-    }
-    .by-renglon {
-      min-height: 2lh;
     }
     .by[data-anchura='8'] .by-tira,
     .by[data-anchura='16'] .by-tira:has(> .by-mitad),
@@ -505,7 +509,8 @@
   }
   @media print {
     .by-lenguetas > li:has([aria-pressed='false']),
-    .by-pliegue {
+    .by-pliegue,
+    .by-renglon::after {
       display: none;
     }
     .by-bit::before {

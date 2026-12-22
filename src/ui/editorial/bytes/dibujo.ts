@@ -29,6 +29,19 @@ export interface Estado {
 
 const escapar = (texto: string) => texto.replace(/[&<>"]/gu, (signo) => `&#${String(signo.charCodeAt(0))};`);
 
+/** Un número que no cabe en un renglón se parte entre dos grupos de cifras, y no en medio de uno. */
+const conCortes = (html: string): string => html.replace(/\u202F/gu, '\u202F<wbr>');
+
+/** El valor, grande, encima de la tira. */
+export const valorGrande = (texto: string): string => conCortes(escapar(texto));
+
+/**
+ * Un texto con los exponentes en la letra del código. La de los rótulos solo trae «⁻¹²³», y en 10⁻¹⁷ el 7 saldría de otra
+ * letra y a otra altura.
+ */
+export const conExponentes = (texto: string): string =>
+  escapar(texto).replace(/[⁻⁰¹²³⁴-⁹]+/gu, '<span class="by-exponente">$&</span>');
+
 export const hexadecimalDe = ({ bits, anchura }: Patron): string =>
   bits.toString(16).padStart(anchura / 4, '0');
 
@@ -116,7 +129,7 @@ export function cuenta({ tipo }: Estado, lectura: Lectura): string {
     terminos[0]?.texto === total
       ? ''
       : `<li class="by-total"><span class="by-union">=</span><span class="by-texto">${total}</span></li>`;
-  return `${partes.join('')}${resultado}`;
+  return conCortes(`${partes.join('')}${resultado}`);
 }
 
 const NOMBRES_DE_MARCA = {

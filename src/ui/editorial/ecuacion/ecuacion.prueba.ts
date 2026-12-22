@@ -4,7 +4,7 @@ import { abrirBanco } from '../../../../pruebas/editorial/banco.ts';
 import type { Banco } from '../../../../pruebas/editorial/banco.ts';
 import { ecuacionesDePrueba, libroDeFormulas } from '../../../../pruebas/editorial/ecuaciones.ts';
 import type { Ecuacion } from '#dominio/explicaciones/ecuacion.ts';
-import { conUnidad, curvaDe, enFormula } from './dibujo.ts';
+import { conUnidad, curvaDe, enFormula, junto } from './dibujo.ts';
 
 let banco: Banco;
 beforeAll(async () => {
@@ -134,6 +134,9 @@ describe('lo que se vuelve a escribir al mover un símbolo', () => {
   it('un valor lleva su unidad sin separarse de ella, y dentro de la fórmula, paréntesis si hacen falta', () => {
     expect(conUnidad(1.5, 'ciclos')).toBe('1,5\u00a0ciclos');
     expect(conUnidad(1.5, null)).toBe('1,5');
+    expect(conUnidad(NaN, 'ciclos')).toBe('no se puede calcular');
+    // Junto a la tira se puede partir por la unidad y entre dos grupos de cifras, y por ningún sitio más.
+    expect(junto(65536, 'B')).toBe('65\u202F\u200B536 B');
     expect([enFormula(2), enFormula(-2)]).toEqual(['2', '(−2)']);
     expect(enFormula(1.5e-9)).toMatch(/^\(1,5.×.+\)$/u);
   });

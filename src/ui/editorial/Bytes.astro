@@ -13,6 +13,7 @@ import { bienEscrito, leerPatron, patronDe, patronDeBytes } from '#dominio/expli
 import { alcanceDe, esperado } from './alcance.ts';
 import {
   bytesSueltos,
+  conExponentes,
   cuenta,
   lenguetas,
   nota,
@@ -20,9 +21,11 @@ import {
   tira,
   titulo,
   valorEditable,
+  valorGrande,
   vecinos,
 } from './bytes/dibujo.ts';
 import { escritoDe } from './bytes/escrito.ts';
+import { explicacionMasLarga } from './bytes/sitio.ts';
 
 interface Props {
   /** El número o el texto que se guarda. */
@@ -125,13 +128,13 @@ const lectura = estado === null ? null : leerPatron(estado.tipo, estado.patron);
           <p
             class="by-valor"
             data-valor
-            set:text={
+            set:html={valorGrande(
               estado.escrito === null
                 ? bytesSueltos(estado.patron)
                 : esTexto(estado.tipo)
                   ? estado.escrito
-                  : bienEscrito(estado.escrito)
-            }
+                  : bienEscrito(estado.escrito),
+            )}
           />
         )}
         <ul
@@ -143,12 +146,12 @@ const lectura = estado === null ? null : leerPatron(estado.tipo, estado.patron);
       </div>
       <p class="by-error" role="alert" data-error></p>
       <div class="by-tira" role="group" aria-label="Los bits" data-tira set:html={tira(estado, lectura)} />
-      <div class="by-renglon">
+      <div class="by-renglon" data-mas-larga={explicacionMasLarga(estado)}>
         <p class="by-pie-de-tira" data-pie set:html={pie(estado)} />
         <p class="by-del-bit" role="status" data-del-bit></p>
       </div>
       <ul class="by-cuenta" data-cuenta set:html={cuenta(estado, lectura)} />
-      <p class="by-nota" data-nota set:text={nota(estado, lectura)} />
+      <p class="by-nota" data-nota set:html={conExponentes(nota(estado, lectura))} />
       <div class="by-vecinos" data-vecinos set:html={vecinos(estado)} />
     </figure>
   </ed-bytes>

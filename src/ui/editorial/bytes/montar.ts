@@ -21,6 +21,7 @@ import type { Lectura, Patron } from '#dominio/explicaciones/bytes/valores.ts';
 import {
   bitDe,
   campoDe,
+  conExponentes,
   cuenta,
   direccion,
   hexadecimalDe,
@@ -29,6 +30,7 @@ import {
   tira,
   titulo,
   valorEditable,
+  valorGrande,
   valorVisible,
   vecinos,
   nota,
@@ -108,10 +110,11 @@ export function montar(figura: HTMLElement): void {
 
   const contar = () => {
     const donde = hueco('nota');
-    if (donde !== null) donde.textContent = nota(estado, lectura);
+    if (donde !== null) donde.innerHTML = conExponentes(nota(estado, lectura));
     const delBit = hueco('del-bit');
     if (delBit !== null)
-      delBit.textContent = elegido === null ? '' : explicarBit(estado.tipo, estado.patron, elegido);
+      delBit.innerHTML =
+        elegido === null ? '' : conExponentes(explicarBit(estado.tipo, estado.patron, elegido));
     iluminar(elegido === null ? 0n : 1n << BigInt(elegido));
   };
 
@@ -188,7 +191,7 @@ export function montar(figura: HTMLElement): void {
     if (casilla !== null) casilla.value = valorEditable(estado.tipo, lectura);
     else {
       const valor = hueco('valor');
-      if (valor !== null) valor.textContent = valorVisible(estado.tipo, lectura);
+      if (valor !== null) valor.innerHTML = valorGrande(valorVisible(estado.tipo, lectura));
     }
   };
 

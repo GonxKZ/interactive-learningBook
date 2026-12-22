@@ -7,9 +7,13 @@ import type { Escala, Perfil } from '#dominio/explicaciones/formula/perfil.ts';
 export const conUnidad = (numero: number, unidad: string | null): string =>
   unidad === null || Number.isNaN(numero) ? enCifras(numero) : `${enCifras(numero)}\u00a0${unidad}`;
 
-/** Al lado de una tira hay poco sitio: si no caben los dos, la unidad baja de renglón. */
-export const junto = (numero: number, unidad: string | null): string =>
-  conUnidad(numero, unidad).replace('\u00a0', ' ');
+/**
+ * Al lado de una tira hay poco sitio: si no caben los dos, la unidad baja de renglón, y un número largo se parte entre dos
+ * grupos de cifras.
+ */
+export const partible = (escrito: string): string =>
+  escrito.replace('\u00a0', ' ').replace(/\u202F/gu, '\u202F\u200B');
+export const junto = (numero: number, unidad: string | null): string => partible(conUnidad(numero, unidad));
 
 /** Un valor dentro de la fórmula: los negativos y las potencias de diez van entre paréntesis. */
 export function enFormula(numero: number): string {

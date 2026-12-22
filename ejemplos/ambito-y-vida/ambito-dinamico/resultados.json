@@ -1,0 +1,29 @@
+{
+  "id": "ambito-y-vida/ambito-dinamico",
+  "huella": "f183826b3d0fe40dfd5978aa92c3292fae85f3d4eb5f0e437337f99c321293cb",
+  "huellas": {
+    "manifiesto": "763b162d18f2eaf1bbaf76c4711041b6484d6356f3317bc3e4644fa69f568db5",
+    "archivos": [
+      {
+        "nombre": "saludo.sh",
+        "huella": "c7cc617d7e8f00a396dbdca7de215d95c4f5032970ebffacbdef9bcf6dc257a0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T04:24:38.840Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "bash saludo.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lee ve: buenas, mundo\nlee ve: hola desde envuelve\nlee ve: buenas, mundo\n",
+      "errores": ""
+    }
+  ]
+}

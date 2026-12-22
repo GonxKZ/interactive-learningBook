@@ -1,0 +1,54 @@
+{
+  "id": "que-es-calcular/euclides",
+  "huella": "85b488896bac2d623f1cd4f27fdf46d9e18cbdd23887b79929dbab0dbe40ccee",
+  "huellas": {
+    "manifiesto": "1e7ab54c777ccf9ace93fe9a9d092a7228d30d374bef2f6c9d012f1a7034cc4f",
+    "archivos": [
+      {
+        "nombre": "euclides.c",
+        "huella": "d6f9e31d883b578471d5e11caf66d6c836dfa34fba48fd0f6056c1385c9851ea"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:48:07.805Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 euclides.c -o euclides && ./euclides",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a = 1071, b = 462\na = 462, b = 147\na = 147, b = 21\na = 21, b = 0\nmcd: 21\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 euclides.c -o euclides && ./euclides",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a = 1071, b = 462\na = 462, b = 147\na = 147, b = 21\na = 21, b = 0\nmcd: 21\n",
+      "errores": ""
+    },
+    {
+      "id": "al-reves",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 euclides.c -o euclides && ./euclides 462 1071",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a = 462, b = 1071\na = 1071, b = 462\na = 462, b = 147\na = 147, b = 21\na = 21, b = 0\nmcd: 21\n",
+      "errores": ""
+    },
+    {
+      "id": "negativos",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 euclides.c -o euclides && ./euclides 12 -18",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a = 12, b = -18\na = -18, b = 12\na = 12, b = -6\na = -6, b = 0\nmcd: -6\n",
+      "errores": ""
+    }
+  ]
+}

@@ -59,10 +59,14 @@ describe('el mapa de lo decidible', () => {
     expect(() => estadoDelPaso('otro', 0)).toThrow('«otro»');
   });
 
-  it('hay un hilo por cada pregunta que se convierte en otra', () => {
-    expect(montaje(REPOSO).solidos.filter(({ forma }) => forma === 'hilo')).toHaveLength(
-      lamina.relaciones.filter(({ tipo }) => tipo === 'transforma').length,
-    );
+  it('hay una flecha por cada pregunta que se convierte en otra, y ninguna cambia de terreno', () => {
+    const cambios = lamina.relaciones.filter(({ tipo }) => tipo === 'transforma');
+    const { solidos } = montaje(REPOSO);
+    expect(solidos.filter(({ forma }) => forma === 'hilo')).toHaveLength(cambios.length);
+    expect(solidos.filter(({ id }) => id.startsWith('punta-'))).toHaveLength(cambios.length);
+    // Si se pudiera pasar de la parada a una decidible, la parada también lo sería.
+    const terreno = new Map(PREGUNTAS.map((una) => [una.id, una.terreno]));
+    for (const { desde, hacia } of cambios) expect(terreno.get(desde)).toBe(terreno.get(hacia));
   });
 
   it('cabe entero, y las letras en su papel', () => {

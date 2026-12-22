@@ -3,8 +3,8 @@
  * cada cartel lleva dos solapas, «sí» y «no». Una solapa levantada quiere decir que hay un programa que confirma esa
  * respuesta siempre que sea la buena. Con las dos levantadas, la pregunta es decidible.
  *
- * Los hilos van de cada pregunta a la que se saca de ella cambiando el programa. Al elegir una respuesta se
- * encienden las solapas que la confirman.
+ * Las flechas van de cada pregunta a la que se saca de ella cambiando el programa. Quien contestara la segunda
+ * contestaría la primera. Al elegir una respuesta se encienden las solapas que la confirman.
  *
  * Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Una unidad es un centímetro de papel.
  */
@@ -205,40 +205,49 @@ function cartel({ id, terreno, renglones, seConfirma }: Pregunta, { respuesta }:
   ];
 }
 
-/** El borde de arriba de un cartel, que está un poco echado hacia atrás, o su pie. */
-const sitioDe = (id: string, donde: 'borde' | 'pie'): V3 | null => {
+/** El borde de arriba de un cartel, que está un poco echado hacia atrás. */
+const bordeDe = (id: string): V3 | null => {
   const pregunta = PREGUNTAS.find((una) => una.id === id);
   if (pregunta === undefined) return null;
   const { alto, z } = BANCAL[pregunta.terreno];
   const total = CARTEL.alto + SOLAPA.alto + 0.4;
-  return donde === 'pie'
-    ? [X[id] ?? 0, alto + CARTEL.pata, z - 1.2]
-    : [X[id] ?? 0, alto + CARTEL.pata + total, z - 1.4 - total * Math.cos((84 * Math.PI) / 180)];
+  return [X[id] ?? 0, alto + CARTEL.pata + total, z - 1.4 - total * Math.cos((84 * Math.PI) / 180)];
 };
 
 const bancalDe = (id: string): number =>
   TERRENOS.findIndex((terreno) => PREGUNTAS.some((una) => una.id === id && una.terreno === terreno));
 
-/** Un hilo por cada pregunta que se convierte en otra. Los da la lámina. */
-const HILOS: readonly Solido[] = lamina.relaciones
+/** Una flecha por cada pregunta que se convierte en otra. Las da la lámina, y todas se quedan en su bancal. */
+const FLECHAS: readonly Solido[] = lamina.relaciones
   .filter(({ tipo }) => tipo === 'transforma')
   .flatMap(({ desde, hacia }, i): readonly Solido[] => {
-    // A un cartel del bancal de arriba se llega por el pie, para no pasar por delante de su pregunta.
-    const sube = bancalDe(hacia) < bancalDe(desde);
-    const [en, hasta] = [sitioDe(desde, 'borde'), sitioDe(hacia, sube ? 'pie' : 'borde')];
+    const [en, hasta] = [bordeDe(desde), bordeDe(hacia)];
     if (en === null || hasta === null) return [];
+    const arco = 0.8 + i * 0.3;
+    const comun = {
+      material: 'papel',
+      tono: -0.6,
+      aparte: seAparta(bancalDe(desde), SUBE_EL_CARTEL),
+      turno: 0.5,
+    } as const;
     return [
+      { ...comun, id: `cambio-${i}`, forma: 'hilo', en, hasta, arco, radio: 0.08 },
       {
-        id: `cambio-${i}`,
-        forma: 'hilo',
-        en,
-        hasta,
-        arco: sube ? 0.4 : 0.8 + i * 0.3,
-        radio: 0.08,
-        material: 'papel',
-        tono: -0.6,
-        aparte: seAparta(bancalDe(desde), SUBE_EL_CARTEL),
-        turno: 0.5,
+        ...comun,
+        id: `punta-${i}`,
+        forma: 'hoja',
+        en: hasta,
+        // Sigue la dirección con la que llega el hilo.
+        giro: [90, 0, (Math.atan2(hasta[1] - en[1] - 4 * arco, hasta[0] - en[0]) * 180) / Math.PI],
+        hoja: {
+          contorno: [
+            [0.2, 0],
+            [-1.3, 0.6],
+            [-0.9, 0],
+            [-1.3, -0.6],
+          ],
+        },
+        grosor: 0.1,
       },
     ];
   });
@@ -248,7 +257,7 @@ const BANCALES = TERRENOS.flatMap(bancal);
 export const montaje = (estado: Estado): Montaje => ({
   metros: 0.01,
   pose: { mira: [1, 5, 1.5], distancia: 90, grados: -12, altura: 33 },
-  solidos: [...BANCALES, ...PREGUNTAS.flatMap((una) => cartel(una, estado)), ...HILOS],
+  solidos: [...BANCALES, ...PREGUNTAS.flatMap((una) => cartel(una, estado)), ...FLECHAS],
 });
 
 const RESPUESTAS: Readonly<Record<string, readonly Estado['respuesta'][]>> = {

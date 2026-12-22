@@ -1,0 +1,57 @@
+{
+  "id": "sobrevivir-a-un-apagon/tres-escrituras",
+  "huella": "1a6c364e08f4ee932c893ed0a75e0f648a20f39a1de52ac74c37bf5864a5ba30",
+  "huellas": {
+    "manifiesto": "f7dc8bef2bcf0df8682bc34469f728c2c9556dea9cefa1b058bd32df170b7770",
+    "archivos": [
+      {
+        "nombre": "fabricar.sh",
+        "huella": "0f6d67343873c5aee94bb691d65eecc45ab0c740b98c9c71b7f3c0fc39736a4e"
+      },
+      {
+        "nombre": "cortes.sh",
+        "huella": "aac14623a3264e223cebb7394a1442a8f3211fe525f520150ee06f33e3fba7fa"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T06:52:58.529Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "que-cambia",
+      "orden": "bash fabricar.sh && cmp -l antes.img despues.img | awk '{ print int(($1 - 1) / 4096) }' | sort -n | uniq -c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      1 0\n      1 1\n      1 2\n      3 4\n   3840 12\n",
+      "errores": ""
+    },
+    {
+      "id": "cortes",
+      "orden": "bash cortes.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "llegan al disco      e2fsck      nota.txt\nnada                 limpio      antiguo\ndatos                limpio      antiguo\nmapa                 con errores antiguo\ninodo                con errores antiguo,clave Ana: 4821\nmapa+datos           con errores antiguo\ninodo+datos          con errores antiguo,moderno\nmapa+inodo           limpio      antiguo,clave Ana: 4821\nmapa+inodo+datos     limpio      antiguo,moderno\n",
+      "errores": ""
+    },
+    {
+      "id": "quejas-del-inodo",
+      "orden": "cat quejas-inodo.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "e2fsck 1.47.2 (1-Jan-2025)\nPass 1: Checking inodes, blocks, and sizes\nPass 2: Checking directory structure\nPass 3: Checking directory connectivity\nPass 4: Checking reference counts\nPass 5: Checking group summary information\nBlock bitmap differences:  +12\nFix? no\n\n\ndisco.img: ********** WARNING: Filesystem still has errors **********\n\ndisco.img: 13/16 files (0.0% non-contiguous), 12/64 blocks\n",
+      "errores": ""
+    },
+    {
+      "id": "reparar",
+      "orden": "cp antes.img disco.img; dd if=despues.img of=disco.img bs=4096 skip=4 seek=4 count=1 conv=notrunc status=none; e2fsck -fy disco.img; debugfs -R 'cat /apuntes/nota.txt' disco.img 2> /dev/null | uniq",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Pass 1: Checking inodes, blocks, and sizes\nPass 2: Checking directory structure\nPass 3: Checking directory connectivity\nPass 4: Checking reference counts\nPass 5: Checking group summary information\nBlock bitmap differences:  +12\nFix? yes\n\nFree blocks count wrong for group #0 (52, counted=51).\nFix? yes\n\nFree blocks count wrong (52, counted=51).\nFix? yes\n\n\ndisco.img: ***** FILE SYSTEM WAS MODIFIED *****\ndisco.img: 13/16 files (0.0% non-contiguous), 13/64 blocks\nantiguo\nclave Ana: 4821\n",
+      "errores": "e2fsck 1.47.2 (1-Jan-2025)\n"
+    }
+  ]
+}

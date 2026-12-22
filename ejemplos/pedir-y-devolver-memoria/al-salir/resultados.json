@@ -1,0 +1,41 @@
+{
+  "id": "pedir-y-devolver-memoria/al-salir",
+  "huella": "6ff9d215e9ca0302441be9817aa0dfe28a2a82e69d3ff8bacb850bc22c291f91",
+  "huellas": {
+    "manifiesto": "c5b2929713d62d9ac0063de0831a2fa15e4d0225e88ddd27970b13d913e05617",
+    "archivos": [
+      {
+        "nombre": "con-cleanup.c",
+        "huella": "f1d4e81f1132175e8f3986e849de51fbec364981ce9bf2266aca86f205fa09c2"
+      },
+      {
+        "nombre": "con-defer.c",
+        "huella": "15931e0240fe3258baf27b3e2b6d71415e21f2f122d3204d76ab6c488e3aa177"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:07:55.644Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cleanup",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -fsanitize=address con-cleanup.c -o con-cleanup && ./con-cleanup",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "caben\nse libera\nno caben\nse libera\n",
+      "errores": ""
+    },
+    {
+      "id": "defer",
+      "orden": "gcc -std=c23 -c con-defer.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "con-defer.c: In function ‘main’:\ncon-defer.c:9:3: error: unknown type name ‘_Defer’\n    9 |   _Defer free(notas);\n      |   ^~~~~~\ncon-defer.c:9:3: error: parameter names (without types) in function declaration [-Wdeclaration-missing-parameter-type]\ncon-defer.c:9:10: error: conflicting types for ‘free’; have ‘int()’\n    9 |   _Defer free(notas);\n      |          ^~~~\nIn file included from con-defer.c:2:\n/usr/include/stdlib.h:691:13: note: previous declaration of ‘free’ with type ‘void(void *)’\n  691 | extern void free (void *__ptr) __THROW;\n      |             ^~~~\n"
+    }
+  ]
+}

@@ -35,7 +35,7 @@ Y esto si le decimos que son de x86-64:
 
 (Clang escribe los números de Arm como `d2800540`, con el byte de más peso delante, y los de x86-64 uno a uno, tal como están en la memoria: `40 05 80 d2`. Son los mismos, y el motivo de que se vean del revés está en <C id="bytes-y-texto">El orden de los bytes y el texto</C>.)
 
-El Ryzen sumó 195 613 312, que es `0xba8d280`, a uno de sus registros. Después sumó 1 a otro. Y en la tercera instrucción intentó escribir en la dirección de memoria número 195 613 312, en la que este programa no tiene nada. <Epi c="observacion">El depurador lo encuentra parado justo ahí, con ese número en el registro.</Epi>
+El Ryzen sumó 195 613 312, que es `0xba8d280`, a uno de sus registros. Después sumó 1 a otro (con `adc`, que suma además el acarreo, y aquí no lo había). Y en la tercera instrucción intentó escribir en la dirección de memoria número 195 613 312, en la que este programa no tiene nada. <Epi c="observacion">El depurador lo encuentra parado justo ahí, con ese número en el registro.</Epi>
 
 Ningún byte llevaba escrito de qué máquina era. El significado lo pone quien lee, y cada familia de procesadores lee con un reglamento distinto.
 
@@ -78,7 +78,7 @@ Esto último cambia de una a otra más de lo que parece. Divide un entero entre 
 
 Fíjate en lo que falta en la lista. La ficha de la suma, `ADD`, ocupa dos páginas en el manual de Intel. Dice qué hace con cada operando, qué pasa con las banderas y qué excepciones puede levantar <F id="intel-2025-sdm-vol2a" en="ADD, págs. 3-14 y 3-15" />. Cuánto tarda no lo pone en ningún lado. Una ISA dice qué resultado va a salir, y no cuándo.
 
-Ese silencio es a propósito. El manual de RISC-V pide que se lea como la interfaz que ve el software en una gran variedad de procesadores, y no como el diseño de ninguno en concreto <F id="riscv-2026-isa-spec" en="cap. 1, pág. 17" />. Si prometiera que una suma tarda un ciclo, nadie podría fabricar un RISC-V barato que tardase cuatro, ni uno caro que hiciese ocho a la vez.
+Ese silencio es a propósito, y el manual de RISC-V avisa de él en su primer capítulo <F id="riscv-2026-isa-spec" en="cap. 1, pág. 17" />. Si prometiera que una suma tarda un ciclo, nadie podría fabricar un RISC-V barato que tardase cuatro, ni uno caro que hiciese ocho a la vez.
 
 A cambio, lo prometido se cumple durante décadas. Intel dice que el código creado para sus procesadores de 1978 se sigue ejecutando en los últimos <F id="intel-2026-sdm-vol1" en="§2.1" />.
 
@@ -86,7 +86,7 @@ A cambio, lo prometido se cumple durante décadas. Intel dice que el código cre
 
 <Desarrolla tema="microarquitectura" />
 
-El manual es el mismo para este Ryzen y para un Intel de hace quince años, y los dos arrancan el mismo Linux. Abiertos, no se parecen. Tienen distinto número de unidades para sumar, distintas cachés, otra manera de adivinar por dónde seguirá el programa.
+Un Intel de hace quince años entiende casi las mismas instrucciones que este Ryzen, y los dos arrancan el mismo Linux. Cada fabricante publica su manual, y los dos manuales describen la misma ISA con pocas diferencias. (Los 64 bits los añadió AMD, y por eso Linux la llama `amd64`. Intel los adoptó después y la llama Intel 64 <F id="intel-2026-sdm-vol1" en="§2.1.7" />.) Abiertos, los dos procesadores no se parecen. Tienen distinto número de unidades para sumar, distintas cachés, otra manera de adivinar por dónde seguirá el programa.
 
 La forma en que un procesador concreto cumple su ISA se llama <Define id="microarquitectura">microarquitectura</Define>. Son decisiones de ingeniería que el programa no puede ver en sus resultados y que solo se notan en el tiempo que tarda y en lo que gasta. Los fabricantes les ponen nombre propio, y la de este Ryzen se llama Zen 4.
 
@@ -151,7 +151,7 @@ Los números de los registros van en un orden que no es el del alfabeto y que ha
 
 <Lamina id="lam-anatomia-de-una-instruccion" pieza="modrm" />
 
-Mira los campos de los registros. Tienen tres bits, y con tres bits se cuentan ocho. Los procesadores de Intel tuvieron ocho registros hasta que hubo que pasar a 64 bits y se quiso llegar a dieciséis. No quedaba sitio en ModR/M ni en SIB, así que el cuarto bit de cada número de registro tuvo que irse a otro lado. Eso son R, X y B. Si pones a 1 el bit B de nuestro REX, los bytes pasan a ser `49 03 04 cf` y la base deja de ser `rdi`, el 7, para ser `r15`, el 15.
+Mira los campos de los registros. Tienen tres bits, y con tres bits se cuentan ocho. Los x86 tuvieron ocho registros hasta que AMD los pasó a 64 bits y quiso llegar a dieciséis. No quedaba sitio en ModR/M ni en SIB, así que el cuarto bit de cada número de registro tuvo que irse a otro lado. Eso son R, X y B. Si pones a 1 el bit B de nuestro REX, los bytes pasan a ser `49 03 04 cf` y la base deja de ser `rdi`, el 7, para ser `r15`, el 15.
 
 Tampoco quedaba sitio para un prefijo nuevo. <Epi c="norma">Los dieciséis valores que ocupa REX, de `40` a `4f`, eran ya instrucciones que sumaban o restaban 1 a un registro, y en el modo de 64 bits dejaron de existir para que REX pudiera ocupar su lugar</Epi> <F id="intel-2025-sdm-vol2a" en="§2.2.1.2" />.
 
@@ -215,11 +215,11 @@ RISC-V está en medio. Su repertorio básico también usa cuatro bytes, y llega 
 
 `rd` es el registro de destino y `rs1` y `rs2`, los dos de los que se leen los datos (la *s* es de *source*). Los funct completan el código de operación, y el inmediato es una constante escrita dentro de la propia instrucción.
 
-Baja la vista por la columna de `rs1`. En los tres formatos que lo tienen está en los bits 19 a 15. El procesador puede mandar esos cinco bits al <T id="banco-de-registros">banco de registros</T> en cuanto llegan, antes de saber si la instrucción es una suma o una lectura. Si luego resulta que era una `lui`, que no lee ningún registro, tira lo leído y no ha perdido nada. Los autores explican que elegir el registro suele estar en el <T id="camino-critico">camino crítico</T>, el que marca la velocidad del reloj, y que por eso prefirieron mover los bits de los inmediatos <F id="riscv-2026-isa-spec" en="§2.1.2" />. Mira cómo ha quedado el de la fila S, partido en dos para no estorbar. Los saltos usan dos variantes más, B y J, que barajan los bits del inmediato y dejan los otros campos donde estaban <F id="riscv-2026-isa-spec" en="§2.1.3" />.
+Baja la vista por la columna de `rs1`. En los tres formatos que lo tienen está en los bits 19 a 15. El procesador puede mandar esos cinco bits al <T id="banco-de-registros">banco de registros</T> en cuanto llegan, antes de saber si la instrucción es una suma o una lectura. Si luego resulta que era una `lui`, que no lee ningún registro, tira lo leído y no ha perdido nada. Es un adelanto que se nota, porque esa lectura suele caer en el <T id="camino-critico">camino crítico</T>, el que marca la velocidad del reloj <F id="riscv-2026-isa-spec" en="§2.1.2" />. El desorden se lo quedan los inmediatos: el de la fila S está partido en dos para que `rs1` y `rs2` no se muevan. Los saltos usan dos variantes más, B y J, que barajan los bits del inmediato y dejan los otros campos donde estaban <F id="riscv-2026-isa-spec" en="§2.1.3" />.
 
 <Instrumento id="ins-decodificador" escena="campos-fijos" />
 
-Y luego están las instrucciones de dos bytes. La extensión C, de *compressed*, da una versión corta a las más corrientes: cuando la constante es pequeña, cuando el destino es también uno de los operandos, cuando los registros están entre los ocho más usados <F id="riscv-2026-isa-spec" en="§7.1" />. Nuestro `ld a3, 0(a0)` tiene las dos formas, `00053683` con cuatro bytes y `6114` con dos.
+Y luego están las instrucciones de dos bytes. La extensión C, de *compressed*, da una versión corta a las más corrientes. Nuestro `ld a3, 0(a0)` tiene las dos formas, `00053683` con cuatro bytes y `6114` con dos. En la corta solo hay tres bits para cada registro, que dan para elegir entre ocho, y `a0` y `a3` están entre los elegidos <F id="riscv-2026-isa-spec" en="§7.1" />. Con la dirección en `t0`, que no lo está, harían falta los cuatro bytes.
 
 Con dos longitudes parece que vuelve el problema de x86-64, y apenas se nota. <Epi c="norma">Todas las instrucciones de cuatro bytes acaban en `11` y las de dos bytes, en `00`, `01` o `10`</Epi> <F id="riscv-2026-isa-spec" en="§1.5" />. Mirando dos bits, los primeros que llegan, ya se sabe cuánto mide. En x86-64 pueden hacer falta los prefijos, el código de operación, el ModR/M y el SIB.
 
@@ -254,7 +254,7 @@ En la columna de bytes de x86-64 hay instrucciones de 1, 2, 3, 4 y 7 bytes. La d
 
 El bucle también cambia. x86-64 lee de la memoria y suma en una sola instrucción, `addq`. Las otras dos cargan primero el número en un registro y lo suman después. AArch64 aprovecha la carga para adelantar la dirección ocho bytes, que es lo que hace el `#0x8` de `ldr x9, [x0], #0x8`.
 
-Que el código de RISC-V sea el más corto choca con lo que uno esperaría de un repertorio tan simple, y ya les pasó a sus autores. Cuentan que las versiones comprimidas de las ISA sencillas daban código bastante más pequeño que el de x86, y que eso sorprendió a quienes creían que la longitud variable tenía que ganar <F id="riscv-2026-isa-spec" en="§7.1, pág. 157" />. Una función de seis líneas no demuestra nada en general, claro. Para saber cómo son de largas las instrucciones de x86-64 hace falta un programa grande.
+Que gane RISC-V choca con lo que uno esperaría de un repertorio tan simple. Una función de seis líneas no demuestra nada en general, claro, aunque con otras ISA sencillas y comprimidas ya se había visto lo mismo <F id="riscv-2026-isa-spec" en="§7.1, pág. 157" />. Para saber cómo son de largas las instrucciones de x86-64 hace falta un programa grande.
 
 <Predice id="longitud-mas-comun" pregunta="`objdump` lee las 251 204 instrucciones de x86-64 que hay en el ejecutable de Bash. ¿Cuál es la longitud más corriente?">
   <Opcion>1 byte</Opcion>
@@ -287,11 +287,11 @@ Hay instrucciones de todas las longitudes entre 1 y 12 bytes, y la única de 12 
 
 </Comparativa>
 
-Las cifras vienen de los tres documentos oficiales <F id="intel-2026-sdm-vol1" en="§7.2" /> <F id="arm-2026-aapcs64" en="§6.1.1" /> <F id="riscv-2026-isa-spec" en="§2.1.1" />. Tener más registros ahorra viajes a la memoria, pero cada bit que se gasta en nombrarlos falta para otra cosa. Una instrucción de RISC-V que suma dos registros y deja el resultado en un tercero dedica 15 de sus 32 bits a decir cuáles son. Sus autores hicieron la cuenta para instrucciones de 16 bits y no salía. Aunque hubiera solo 16 registros, nombrar tres se lleva 12 bits, y con los cuatro que quedan no se codifica una ISA entera <F id="riscv-2026-isa-spec" en="§2.1.1" />.
+Las cifras vienen de los tres documentos oficiales <F id="intel-2026-sdm-vol1" en="§7.2" /> <F id="arm-2026-aapcs64" en="§6.1.1" /> <F id="riscv-2026-isa-spec" en="§2.1.1" />. Tener más registros ahorra viajes a la memoria, pero cada bit que se gasta en nombrarlos falta para otra cosa. Una instrucción de RISC-V que suma dos registros y deja el resultado en un tercero dedica 15 de sus 32 bits a decir cuáles son. En las de dos bytes no hay sitio para eso. `c.add` nombra solo dos registros, y uno de ellos es a la vez el destino <F id="riscv-2026-isa-spec" en="§7.1" />.
 
 El `x0` de RISC-V vale siempre 0. Se puede escribir en él y lo escrito desaparece. Parece desperdiciar un registro y lo que hace es ahorrar instrucciones. Copiar `a2` en `a0` es sumarle cero, `addi a0, a2, 0`. Poner un 5 en un registro es sumárselo a `x0`. No hacer nada es `addi x0, x0, 0`. Con una sola suma tienes tres instrucciones menos en el manual <F id="riscv-2026-isa-spec" en="§2.1.4" />.
 
-La última fila separa dos formas de decidir. En x86-64 y casi siempre en AArch64, comparar y saltar son dos instrucciones, y se hablan por medio de unos bits que nadie nombra. `cmpq %rcx, %rsi` resta los dos registros, tira el resultado y anota en las banderas si ha dado cero, si ha salido negativo y dos cosas más. Después `jne` mira la bandera de cero y salta si no está puesta. RISC-V no tiene banderas. `bne a0, a1, destino` compara los dos registros y salta si son distintos, todo en la misma instrucción.
+La última fila separa dos formas de decidir. En x86-64 y casi siempre en AArch64, comparar y saltar son dos instrucciones, y se hablan por medio de unos bits que nadie nombra. `cmpq %rcx, %rsi` resta los dos registros, tira el resultado y anota en las banderas si ha dado cero, si ha salido negativo y otras cuatro cosas <F id="intel-2026-sdm-vol1" en="§3.4.3.1" />. Después `jne` mira la bandera de cero y salta si no está puesta. RISC-V no tiene banderas. `bne a0, a1, destino` compara los dos registros y salta si son distintos, todo en la misma instrucción.
 
 Las banderas ahorran bits, porque el salto no tiene que decir qué compara. A cambio son un registro más, que casi todas las instrucciones aritméticas de x86-64 cambian sin que nadie se lo pida, y un procesador que quiera hacer varias a la vez tiene que llevar la cuenta de cuál fue la última en tocarlo.
 
@@ -299,63 +299,50 @@ Las banderas ahorran bits, porque el salto no tiene que decir qué compara. A ca
 
 <Desarrolla tema="risc-frente-a-cisc" />
 
-En 1980, uno de los ordenadores que vendía DEC era el VAX-11/780. Su repertorio tenía instrucciones para casi todo, y una de ellas, `INDEX`, calculaba la dirección de un elemento de un array y de paso comprobaba que el índice no se saliera. David Patterson, de Berkeley, y David Ditzel, de los laboratorios Bell, la cambiaron por cuatro sencillas (comparar, saltar, sumar y multiplicar) que hacían lo mismo. La máquina fue un 45 % más rápida. Si además se sabía que el array empezaba en cero, un 60 % <F id="patterson-ditzel-1980-case-for-risc" en="págs. 27-28" />.
-
-Era raro que un fabricante pusiera en su procesador una instrucción más lenta que no usarla, y <Hito id="ms-1980-patterson-risc">el artículo que escribieron</Hito> va de cómo se había llegado a eso.
-
-La explicación empieza por cómo se construían. En una máquina como el VAX, cada instrucción la ejecutaba un pequeño programa guardado dentro del procesador, en una memoria muy rápida llamada memoria de control. A ese programa se le llama <Define id="microcodigo">microcódigo</Define>. Inventar una instrucción nueva era escribir unas líneas más, y como esas memorias se fabricaban en tamaños que son potencias de dos, muchas veces sobraba sitio y salía gratis <F id="patterson-ditzel-1980-case-for-risc" en="pág. 26" />. Había además razones para querer más. La memoria principal era cara y lenta, así que cuanto más hiciera cada instrucción, mejor. Y una lista larga vendía: según ellos, el número de instrucciones se usaba para anunciar una máquina, sirvieran o no <F id="patterson-ditzel-1980-case-for-risc" en="pág. 26" />. La memoria de control de los ordenadores de DEC pasó de 256 palabras en el PDP-11/40 a 5120 en el VAX <F id="patterson-ditzel-1980-case-for-risc" en="pág. 25" />.
-
-La cuenta llegaba por otro lado. Diseñar el PDP-1 y empezar a entregarlo había costado seis meses. Para una máquina como el VAX hacían falta por lo menos tres años. Y como el microcódigo es un programa, tenía errores de programa. En el VAX se habían puesto ya más de 50 parches, y se sabía porque DEC era de las que lo contaban. Los autores añadían que pocos creían que se hubiera encontrado el último fallo <F id="patterson-ditzel-1980-case-for-risc" en="pág. 28" />.
-
-Lo que remataba el argumento era que casi nadie usaba todo aquello. Cada vez más programas salían de un compilador, y un compilador rara vez encuentra la ocasión de usar una instrucción muy particular. En un compilador del IBM 360, diez instrucciones sumaban el 80 % de las ejecutadas <F id="patterson-ditzel-1980-case-for-risc" en="pág. 27" />.
-
-Esa medida se puede repetir hoy con el mismo Bash de antes, contando nombres:
-
-<Salida ejemplo="isa-y-microarquitectura/medir-bash" paso="nombres" />
-
-De los cientos que hay en el manual, Bash usa 142, y con diez se escribe el 74 % del programa. (La cuenta de 1980 era sobre instrucciones ejecutadas y esta es sobre las que hay en el archivo, así que se parecen pero no son lo mismo.)
-
-La propuesta de Patterson y Ditzel fue podar. Dejar fuera del repertorio lo que se pudiera hacer con instrucciones más sencillas sin perder velocidad, y gastar el espacio que quedase libre en el chip en algo que ayuda a todos los programas, como una caché o transistores más rápidos <F id="patterson-ditzel-1980-case-for-risc" en="págs. 29 y 31" />. Lo llamaron *reduced instruction set computer*, <Define id="risc">RISC</Define>, y a lo que había, *complex instruction set computer*, <Define id="cisc">CISC</Define>. AArch64 y RISC-V vienen de ahí, y la segunda lo lleva en el nombre, porque es la quinta de las que se diseñaron en Berkeley <F id="riscv-2026-isa-spec" en="cap. 1, pág. 17" />. x86-64 viene del otro lado.
-
-¿Seguirá pasando lo del `INDEX`? x86-64 tiene una instrucción, `enter`, que prepara la zona de memoria donde trabaja una función (la verás en <C id="llamadas-y-pila">Llamar y volver</C>). Lo mismo se consigue con dos corrientes:
+x86-64 tiene una instrucción, `enter`, que prepara la zona de memoria donde trabaja una función (la verás en <C id="llamadas-y-pila">Llamar y volver</C>). Lo mismo se consigue con dos corrientes:
 
 <Codigo ejemplo="isa-y-microarquitectura/una-o-dos" archivo="entrar.s" region="una" />
 
 <Codigo ejemplo="isa-y-microarquitectura/una-o-dos" archivo="entrar.s" region="dos" />
 
 <Predice id="enter-o-push" pregunta="Cada versión va seguida de `leave`, que deshace lo hecho. ¿Qué pareja tarda menos en este Ryzen?">
-  <Opcion>La de `enter`, que es una instrucción menos</Opcion>
-  <Opcion>Tardan lo mismo, porque hacen lo mismo</Opcion>
+  <Opcion>La de `enter`</Opcion>
+  <Opcion>Tardan lo mismo</Opcion>
   <Opcion correcta>La de `push` y `mov`, y tarda menos de la mitad</Opcion>
   <Respuesta>
 
-Seis ciclos con las dos corrientes, casi veinte con `enter`. Los compiladores lo saben, y en todo Bash no sale ni una vez.
+Seis ciclos con las dos corrientes, casi veinte con `enter`, que hace lo mismo con una instrucción menos.
 
 <Salida ejemplo="isa-y-microarquitectura/una-o-dos" paso="ejecutar" />
 
   </Respuesta>
 </Predice>
 
-`enter` sigue ahí porque puede quedar algún programa antiguo que la use, y quitarla rompería la promesa.
+Que una instrucción hecha a propósito pierda contra dos de uso general parece un descuido, y es una historia vieja. David Patterson, de Berkeley, y David Ditzel, de los laboratorios Bell, publicaron en 1980 <Hito id="ms-1980-patterson-risc">un artículo</Hito> con un caso igual. En un VAX-11/780, un ordenador de DEC, calcular la dirección de un elemento de un array con cuatro instrucciones sencillas era un 45 % más rápido que con `INDEX`, que lo hacía todo ella sola <F id="patterson-ditzel-1980-case-for-risc" en="págs. 27-28" />.
+
+Una instrucción como `INDEX` no era un circuito capaz de hacerlo todo de golpe. Dentro del procesador había una memoria con programas diminutos, uno por instrucción, y ejecutarla era ir dando sus pasos. A esos programas se les llama <Define id="microcodigo">microcódigo</Define>. Con ese sistema, ampliar la ISA es escribir otro programa, y esa facilidad se nota en el tamaño: la memoria del VAX tenía 5120 palabras, veinte veces las 256 de un PDP-11/40, de la misma casa <F id="patterson-ditzel-1980-case-for-risc" en="pág. 25" />.
+
+Lo barato es añadirla. Después hay que contar con ella, porque de una ISA casi nada sale. `enter` sigue ahí por si queda algún programa antiguo que la use, y quien diseñe hoy un x86 tiene que hacerle sitio, probarla y corregirla si falla. En el VAX, esa factura eran por lo menos tres años hasta poder entregarlo y más de cincuenta parches en el microcódigo <F id="patterson-ditzel-1980-case-for-risc" en="pág. 28" />.
+
+¿Y cuántas instrucciones se usan de verdad? Se puede mirar en el mismo Bash de antes, contando nombres:
+
+<Salida ejemplo="isa-y-microarquitectura/medir-bash" paso="nombres" />
+
+De los cientos que hay en el manual, Bash usa 142, y con diez se escribe el 74 % del programa. `enter` no sale ni una vez. El artículo de 1980 trae un caso parecido: en los programas de un compilador para el IBM 360, diez instrucciones eran el 80 % de las que se ejecutaban <F id="patterson-ditzel-1980-case-for-risc" en="pág. 27" />. (No son la misma cuenta. La nuestra es sobre las instrucciones que hay en el archivo, se ejecuten o no.)
+
+Patterson y Ditzel propusieron quedarse con las que hacen falta y resolver lo demás con varias. A una máquina así la llamaron *reduced instruction set computer*, <Define id="risc">RISC</Define>, y a las otras, *complex instruction set computer*, <Define id="cisc">CISC</Define>. Las dos que has visto al lado de x86-64 vienen de ahí. Por eso en `suma` tenían que cargar el número y sumarlo después, en dos instrucciones. RISC-V lo lleva en el nombre, porque es la quinta de las que se diseñaron en Berkeley <F id="riscv-2026-isa-spec" en="cap. 1, pág. 17" />. x86-64 viene del otro lado.
 
 ## Un x86 traduce antes de ejecutar
 
 <Desarrolla tema="microoperaciones" />
 
-El repertorio de x86-64 es justo lo que Patterson y Ditzel desaconsejaban, y los x86 siguen estando entre los procesadores más rápidos que se pueden comprar. Lo consiguen con una traducción. Lo primero que hace un Zen 4 con cada instrucción es convertirla en una o varias operaciones propias, y lo que recorre el resto de la máquina son esas operaciones.
+El repertorio de x86-64 es de los que Patterson y Ditzel querían podar, y los x86 siguen estando entre los procesadores más rápidos que se pueden comprar. Lo consiguen con una traducción. Lo primero que hace un Zen 4 con cada instrucción es convertirla en una o varias operaciones propias, y lo que recorre el resto de la máquina son esas operaciones.
 
-Cada una de ellas es una <Define id="microoperacion">microoperación</Define>, en inglés *micro-op* o *µop*. Cada fabricante afina el nombre a su gusto. AMD distingue dos tamaños: el procesador lleva la cuenta en *macro ops*, y cada una contiene una o dos *micro ops*, que son lo que de verdad hace una unidad de cálculo o de memoria. <Epi c="implementacion">Una instrucción corriente sale en una o dos macro ops, y si necesita más de dos se encarga una rutina de microcódigo</Epi> <F id="amd-2023-sog-zen4-57647" en="§2.3, pág. 14" />.
+Cada una de ellas es una <Define id="microoperacion">microoperación</Define>, en inglés *micro-op* o *µop*. Cada fabricante afina el nombre a su gusto. AMD distingue dos tamaños: el procesador lleva la cuenta en *macro ops*, y cada una contiene una o dos *micro ops*, que son lo que de verdad hace una unidad de cálculo o de memoria.
 
-| Instrucción | Macro ops | Micro ops |
-|---|---|---|
-| Sumar dos registros | 1 | 1, la suma |
-| Sumar a un registro algo de la memoria | 1 | 2, leer y sumar |
-| Sumar un registro a algo que está en la memoria | 2 | 2, leer y escribir, y sumar |
-| Copiar un bloque de memoria (`rep movs`) | muchas | muchas, con microcódigo |
+En el `suma` de x86-64, `addq %rcx, %rax` sería una macro op con una sola micro op dentro, la suma. La que hay, `addq (%rdi,%rcx,8), %rax`, tiene que leer y sumar. Son dos micro ops, y cabrían en una macro op si la dirección saliera de un solo registro. Como usa `rdi` y `rcx`, <Epi c="implementacion">Zen 4 gasta dos macro ops</Epi>. Es el máximo para una instrucción corriente. `rep movsb`, que copia un bloque de memoria entero, necesita muchas más, y de ella se encarga una rutina de microcódigo <F id="amd-2023-sog-zen4-57647" en="§2.3, pág. 14" />.
 
-Nuestra `addq (%rdi,%rcx,8), %rax` parece de la segunda fila, y no lo es. La guía avisa de que una suma con memoria gasta una macro op más cuando la dirección se calcula con dos registros <F id="amd-2023-sog-zen4-57647" en="§2.3, pág. 14" />. Aquí la dirección usa `rdi` y `rcx`, así que son dos.
-
-Cómo son esas operaciones por dentro no se publica entero, pero la propia AMD explica en qué se inspiran: codificación de longitud fija, campos regulares y un juego grande de registros <F id="amd-2023-sog-zen4-57647" en="§2.3, pág. 14" />. Es lo que pedían Patterson y Ditzel, metido dentro de la ISA que ellos ponían de ejemplo de lo contrario.
+AMD no publica cómo son esas operaciones por dentro. Sí dice que miden todas lo mismo y que sus campos son regulares <F id="amd-2023-sog-zen4-57647" en="§2.3, pág. 14" />, y eso es lo que hacía tan fácil de leer la tabla de RISC-V. Lo que pedían Patterson y Ditzel ha acabado dentro de la ISA a la que ponían pegas.
 
 Traducir en cada ciclo cuesta, y en un bucle se traduciría lo mismo una y otra vez. Por eso Zen 4 guarda lo ya traducido en una memoria aparte, la caché de operaciones. Caben unas 6900, y cuando el código está ahí, el decodificador ni se usa <F id="amd-2023-sog-zen4-57647" en="§2.9.1, págs. 26-27" />. Con un cronómetro se ve perfectamente dónde se acaba. Este bloque son dos `mov` escritos una y otra vez, uno detrás de otro y sin ningún salto. `.rept` le dice al ensamblador cuántas veces repetir lo que hay hasta `.endr`:
 
@@ -373,7 +360,7 @@ Mientras el bloque cabe, salen casi seis instrucciones por ciclo. Seis es el má
 
 Ya hay con qué explicar los dos bloques de ocho instrucciones. Un `mov` entre registros es una macro op, un `cmp` es otra y un `je`, otra. Ocho macro ops, a seis por ciclo, son 1,33 ciclos, y eso es lo que tardaba el segundo bloque.
 
-En el primero cada `je` iba pegado a su `cmp`, y casi siempre que un programa compara es para saltar. Los decodificadores buscan esa pareja. <Epi c="implementacion">Cuando un salto condicional viene justo detrás de un `cmp`, un `test`, una suma o una resta, Zen 4 los junta en una sola macro op, salvo en algunas formas que usan la memoria</Epi> <F id="amd-2023-sog-zen4-57647" en="§2.9.3, pág. 28" />. A esto se le llama fusión. Las dos parejas del primer bloque se quedan en dos macro ops, que con los cuatro `mov` hacen seis. A seis por ciclo, un ciclo.
+En el primero cada `je` iba pegado a su `cmp`, y casi siempre que un programa compara es para saltar. Los decodificadores buscan esa pareja. <Epi c="implementacion">Cuando un salto condicional viene justo detrás de un `cmp`, un `test` o una cuenta sencilla (`add`, `sub`, `inc`, `dec`, `and`, `or` y `xor`), Zen 4 los junta en una sola macro op, salvo en algunas formas que usan la memoria</Epi> <F id="amd-2023-sog-zen4-57647" en="§2.9.3, págs. 28-29" />. A esto se le llama fusión. Las dos parejas del primer bloque se quedan en dos macro ops, que con los cuatro `mov` hacen seis. A seis por ciclo, un ciclo.
 
 Se ahorra en todo el camino que queda por delante, porque cada macro op ocupa sitio en las tablas internas hasta que termina, y una pareja fusionada ocupa el de una. La condición es que vayan pegadas. Por eso los compiladores dejan la comparación junto a su salto aunque haya otro orden igual de correcto. En los bucles de `suma` puedes comprobarlo: `cmpq %rcx, %rsi` y `jne` van seguidos.
 
@@ -385,15 +372,13 @@ Una ISA puede traer la fusión ya hecha. El `bne` de RISC-V, que compara y salta
 
 El microcódigo no se quedó en el VAX. Con él ejecuta un Zen 4 las instrucciones más complicadas, y tiene la misma ventaja y el mismo problema que en 1980: es un programa, así que puede tener errores y se puede cambiar.
 
-IBM ya lo aprovechaba. Casi todos los modelos de la familia 360 llevaban el microcódigo en una memoria de solo lectura, donde un error se queda para siempre. En los de la 370 se cargaba desde un disquete, y arreglar un fallo consistía en mandar a los clientes un disquete nuevo <F id="patterson-ditzel-1980-case-for-risc" en="pág. 28" />.
-
-Hoy se hace lo mismo sin disquete. Si el sistema operativo tiene un microcódigo más nuevo que el que encuentra puesto, lo carga en cuanto arranca. Un x86 deja preguntar qué revisión tiene puesta <F id="intel-2026-sdm-vol1" en="§21.1.8" />, y Linux la escribe en un archivo que puedes leer:
+Para cambiarlo hace falta que la memoria donde está se pueda escribir. En los IBM 370 el microcódigo venía en un disquete, y un arreglo era otro disquete <F id="patterson-ditzel-1980-case-for-risc" en="pág. 28" />. Hoy lo trae el sistema operativo. Si tiene un microcódigo más nuevo que el que encuentra puesto, lo carga en cuanto arranca. Un x86 deja preguntar qué revisión tiene puesta <F id="intel-2026-sdm-vol1" en="§21.1.8" />, y Linux la escribe en un archivo que puedes leer:
 
 <Salida ejemplo="isa-y-microarquitectura/que-tiene" paso="microcodigo" />
 
 <Epi c="observacion">El 21 de diciembre de 2026, el registro de arranque de este ordenador decía que Linux había encontrado la revisión `0x0a705206` y la había cambiado por la `0x0a705208`.</Epi> En los dos arranques anteriores, el 9 y el 15, había hecho exactamente lo mismo, porque el cambio se pierde al apagar y hay que repetirlo.
 
-No todo tiene arreglo así. Lo que está hecho con <T id="puerta-logica">puertas</T> y no pasa por el microcódigo se queda como salió de la fábrica. Y un parche también puede quitar. En los primeros Alder Lake, unos procesadores de Intel, había quien encendía unas instrucciones vectoriales que el chip llevaba dentro y que Intel no daba por buenas. Con las revisiones siguientes del microcódigo dejó de poderse <F id="agner-fog-2026-microarchitecture" en="cap. 13, pág. 173" />.
+No todo tiene arreglo así. Lo que está hecho con <T id="puerta-logica">puertas</T> y no pasa por el microcódigo se queda como salió de la fábrica. Y un parche también puede quitar. Los Alder Lake de Intel llevan dentro unas instrucciones vectoriales que al principio se podían encender, y una revisión del microcódigo cerró esa puerta <F id="agner-fog-2026-microarchitecture" en="cap. 13, pág. 173" />.
 
 ## Preguntar antes de usar una instrucción nueva
 
@@ -536,7 +521,7 @@ Empieza por la suma. Con ocho registros y tres operandos ya se han ido nueve bit
 
 <Solucion>
 
-No hay una sola buena. Una razonable tiene 8 registros, con el código de operación en los 4 bits altos (16 operaciones) y tres campos de 3 bits siempre en el mismo sitio, `rd`, `rs1` y `rs2`. Sobran 3 bits, que en la suma no se usan. En las lecturas y escrituras, `rs2` y los 3 bits sobrantes se juntan en un desplazamiento de 6. Cargar una constante no necesita `rs1` ni `rs2` y puede usar 9 bits. El salto condicional gasta 6 bits en los registros y le quedan 6 para la distancia, así que solo alcanza unas 30 instrucciones hacia delante o hacia atrás, y para ir más lejos hay que saltar por encima de un salto largo.
+No hay una sola buena. Una razonable tiene 8 registros, con el código de operación en los 4 bits altos (16 operaciones) y tres campos de 3 bits siempre en el mismo sitio, `rd`, `rs1` y `rs2`. Sobran 3 bits, que en la suma no se usan. En las lecturas y escrituras, `rs2` y los 3 bits sobrantes se juntan en un desplazamiento de 6. Eso tiene un precio: en una escritura, el registro con el dato tiene que ir en el sitio de `rd`, y ese campo, que en las demás es el destino, ahí se lee. RISC-V lo evita partiendo el desplazamiento, y aquí no hay bits para tanto. Cargar una constante no necesita `rs1` ni `rs2` y puede usar 9 bits. El salto condicional gasta 6 bits en los registros y le quedan 6 para la distancia, así que solo alcanza unas 30 instrucciones hacia delante o hacia atrás, y para ir más lejos hay que saltar por encima de un salto largo.
 
 Otra respuesta buena cambia los tres operandos por dos (`rd = rd + rs`) y gasta los bits que ahorra en tener 16 registros. Es lo que hace x86, y obliga a copiar un registro cuando no quieres perder el valor que tenía.
 

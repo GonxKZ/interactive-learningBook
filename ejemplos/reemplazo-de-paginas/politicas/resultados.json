@@ -1,0 +1,37 @@
+{
+  "id": "reemplazo-de-paginas/politicas",
+  "huella": "ac0a98eb794c98be545216d6831690817e6d9292771a982c0a8ee093f6b7ebfc",
+  "huellas": {
+    "manifiesto": "ed3d7663ee17e2d5498fcdc3ea4ffe5bf6326349a789de53ec64e265b20d7bad",
+    "archivos": [
+      {
+        "nombre": "politicas.c",
+        "huella": "cbdf67400262bc0964b4409b7ac4f0ea5360f9310892efc61db2f9cd5722d42a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T07:39:48.068Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 politicas.c -o politicas && ./politicas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Buscar en un índice de 73 páginas, 9000 peticiones\n  marcos      4     8    16    32    64    73\n  óptima   4423  3103  1941   999   178    73\n  FIFO     6905  5393  3998  2438   509    73\n  LRU      5565  4731  3424  1971   467    73\n  azar     6710  5308  3928  2398   523    73\nDar vueltas a 36 páginas, 9000 peticiones\n  marcos      8    16    24    32    35    36\n  óptima   7204  5156  3108  1060   292    36\n  FIFO     9000  9000  9000  9000  9000    36\n  LRU      9000  9000  9000  9000  9000    36\n  azar     8917  7721  5317  1979   538    36\n",
+      "errores": ""
+    },
+    {
+      "id": "ejercicio",
+      "orden": "./politicas ejercicio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 2 3 1 4 1 3 5 3 4, con 3 marcos, 10 peticiones\n  marcos      3\n  óptima      5\n  FIFO        8\n  LRU         6\n  azar        6\n",
+      "errores": ""
+    }
+  ]
+}

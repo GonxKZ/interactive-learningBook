@@ -1,0 +1,22 @@
+{
+  "id": "medir-la-memoria/cada-segundo",
+  "titulo": "Vigilar lo que toca otro programa",
+  "archivos": [
+    "fases.c",
+    "vigilar.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar los dos y vigilar uno con el otro",
+      "orden": "gcc -std=gnu23 -Wall -Wextra fases.c -o fases && gcc -std=gnu23 -Wall -Wextra vigilar.c -o vigilar && (./fases & exec ./vigilar $!)",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "segundo 7: +3\\d MiB"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

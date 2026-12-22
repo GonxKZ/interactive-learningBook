@@ -1,0 +1,37 @@
+{
+  "id": "procesos/pendiente",
+  "huella": "5717fe3e1201feeaa996cdaa8d30cd73c15a53feedd87b63bfb65ba7ea9f07b0",
+  "huellas": {
+    "manifiesto": "a726990085a1c8b2b00b2488e29779d2090d8989798c6fb57f39c3664a8ab6cc",
+    "archivos": [
+      {
+        "nombre": "pendiente.c",
+        "huella": "dd3ed5b44b71427bf1fd93f539d959bf6bb2f71e9d818cfc1359d3a4fb986489"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:21:54.480Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "terminal",
+      "orden": "gcc -std=gnu23 -Wall -Wextra pendiente.c -o pendiente && script -qec ./pendiente /dev/null | tr -d '\\r'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola\nquedan 0 bytes sin escribir\n",
+      "errores": ""
+    },
+    {
+      "id": "archivo",
+      "orden": "./pendiente 2>&1 > salida.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "quedan 5 bytes sin escribir\n",
+      "errores": ""
+    }
+  ]
+}

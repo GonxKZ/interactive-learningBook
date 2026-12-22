@@ -1,0 +1,27 @@
+{
+  "id": "archivos-en-memoria/mas-alla-del-final",
+  "titulo": "Proyectar más de lo que mide el archivo",
+  "archivos": [
+    "final.c"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra final.c -o final",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "./final",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGBUS"
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,38 @@
+{
+  "id": "registros-del-hardware/mal-puesto",
+  "huella": "8c2a3830026366f89b1d0456eb849a340f9ba9a58fe7c21df6c9751ebd7231a3",
+  "huellas": {
+    "manifiesto": "bacf8ba49ded00277f6738eda6ee5dd42a619f33b525e62508969bdaf032a0e7",
+    "archivos": [
+      {
+        "nombre": "tirar-un-byte.c",
+        "huella": "3248b2fd044191ec23ddaf4928574a8c423589e05444c4f37968eb09fce37401"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:57:24.253Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O2 -c tirar-un-byte.c -o tirar.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "tirar-un-byte.c:7:5: warning: expression result unused [-Wunused-value]\n    7 |     *dato_mal;\n      |     ^~~~~~~~~\n1 warning generated.\n"
+    },
+    {
+      "id": "ensamblador",
+      "orden": "llvm-objdump -d --no-show-raw-insn tirar.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\ntirar.o:\tfile format elf32-littlearm\n\nDisassembly of section .text:\n\n00000000 <tirar_mal>:\n       0:      \tmovw\tr0, #0x0\n       4:      \tmovt\tr0, #0x0\n       8:      \tldr\tr0, [r0]\n       a:      \tbx\tlr\n\n0000000c <tirar_bien>:\n       c:      \tmovw\tr0, #0x0\n      10:      \tmovt\tr0, #0x0\n      14:      \tldr\tr0, [r0]\n      16:      \tldr\tr0, [r0]\n      18:      \tbx\tlr\n",
+      "errores": ""
+    }
+  ]
+}

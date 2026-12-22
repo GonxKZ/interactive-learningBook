@@ -31,8 +31,10 @@ const donde =
       ? `líneas ${primera} a ${ultima}`
       : null;
 const resaltadas = codigo.lineas.filter(({ resaltada }) => resaltada).map(({ numero }) => numero);
-const lista = (numeros: readonly number[]): string =>
-  numeros.length === 1 ? String(numeros[0]) : `${numeros.slice(0, -1).join(', ')} y ${numeros.at(-1)}`;
+const queSeResalta =
+  resaltadas.length === 1
+    ? `Se resalta la línea ${resaltadas.join('')}.`
+    : `Se resaltan las líneas ${resaltadas.slice(0, -1).join(', ')} y ${resaltadas.at(-1)}.`;
 const conLlamadas = codigo.lineas.some(({ llamada }) => llamada !== null);
 const html = codigo.lineas
   .map((linea) =>
@@ -43,10 +45,12 @@ const html = codigo.lineas
   )
   .join('');
 const nombre = `Código de ${codigo.archivo}${donde === null ? '' : `, ${donde}`}`;
-const datosDe = ({ herramientas, espera }: (typeof codigo.pasos)[number]): string | null => {
-  const partes = [...herramientas, ...(espera === 'funciona' ? [] : [espera])];
-  return partes.length === 0 ? null : `(${enumeracionHtml(partes, '; ')})`;
-};
+const entreParentesis = (partes: readonly string[]): string | null =>
+  partes.length === 0 ? null : `(${enumeracionHtml(partes, '; ')})`;
+const datosDe = ({ herramientas, espera }: (typeof codigo.pasos)[number]): string | null =>
+  entreParentesis([...herramientas, ...(espera === 'funciona' ? [] : [espera])]);
+const { compila } = codigo;
+const conQue = compila === null ? null : entreParentesis(compila.herramientas);
 ---
 
 {conHoja && <style is:inline set:html={hojaDeEvidencia} />}
@@ -63,7 +67,7 @@ const datosDe = ({ herramientas, espera }: (typeof codigo.pasos)[number]): strin
   <figcaption class="codigo-cabecera">
     <span class="codigo-archivo">{codigo.archivo}</span>
     {donde !== null && <span class="codigo-donde">{donde}</span>}
-    {resaltadas.length > 0 && <span class="solo-lector">Se resaltan las líneas {lista(resaltadas)}.</span>}
+    {resaltadas.length > 0 && <span class="solo-lector">{queSeResalta}</span>}
   </figcaption>
   <button
     type="button"
@@ -78,17 +82,26 @@ const datosDe = ({ herramientas, espera }: (typeof codigo.pasos)[number]): strin
   </div>
   {typeof leyenda === 'string' && <div class="codigo-llamadas" set:html={leyenda} />}
   <footer class="evidencia-pie">
-    <ul>
-      {codigo.pasos.map((paso) => (
-        <li>
-          <span class="paso-titulo">
-            <Marcado texto={`${paso.titulo}:`} />
-          </span>
-          <code set:html={ordenHtml(paso.orden)} />
-          {datosDe(paso) !== null && <span class="paso-datos" set:html={datosDe(paso)} />}
-        </li>
-      ))}
-    </ul>
+    {codigo.pasos.length > 0 && (
+      <ul>
+        {codigo.pasos.map((paso) => (
+          <li>
+            <span class="paso-titulo">
+              <Marcado texto={`${paso.titulo}:`} />
+            </span>
+            <code set:html={ordenHtml(paso.orden)} />
+            {datosDe(paso) !== null && <span class="paso-datos" set:html={datosDe(paso)} />}
+          </li>
+        ))}
+      </ul>
+    )}
+    {compila !== null && (
+      <p>
+        <span class="paso-titulo">Orden:</span>
+        <code set:html={ordenHtml(compila.orden)} />
+        {conQue !== null && <span class="paso-datos" set:html={conQue} />}
+      </p>
+    )}
     <p>Comprobado el {codigo.fecha}.</p>
   </footer>
   <template id={`${base}-texto`}>{codigo.texto}</template>

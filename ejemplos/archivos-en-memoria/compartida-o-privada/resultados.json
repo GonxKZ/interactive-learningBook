@@ -1,0 +1,42 @@
+{
+  "id": "archivos-en-memoria/compartida-o-privada",
+  "huella": "3c4ac79531e1a7d19229ee8950378e463dccbd6f6af50a92b3fb7d24c037b096",
+  "huellas": {
+    "manifiesto": "fea7c8198915c329b48a395f2e73b61510bebdd25a7c233b0c1d2dcce0f8e702",
+    "archivos": [
+      {
+        "nombre": "dos.c",
+        "huella": "edb8cf6e049ee402d943944a6a297a902565a71de922341912de4d8a37d752e0"
+      },
+      {
+        "nombre": "escribir.c",
+        "huella": "ec2bc8c25a4602d253cff631c83deb1ab9cfd450e7f1b710300a53987a78670d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:09:58.700Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra dos.c -o dos && ./dos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tras comun[0]:   comun C.....  privada C.....\ntras privada[2]: comun C.....  privada C.P...\ntras comun[4]:   comun C...C.  privada C.P...\nen el archivo:   C...C.\n",
+      "errores": ""
+    },
+    {
+      "id": "instrucciones",
+      "orden": "gcc -std=gnu23 -O2 -c escribir.c && objdump -d --no-show-raw-insn -M intel escribir.o | tail -n +7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <en_la_comun>:\n   0:\tendbr64\n   4:\tmov    BYTE PTR [rdi],0x43\n   7:\tret\n   8:\tnop    DWORD PTR [rax+rax*1+0x0]\n\n0000000000000010 <en_la_privada>:\n  10:\tendbr64\n  14:\tmov    BYTE PTR [rdi],0x43\n  17:\tret\n",
+      "errores": ""
+    }
+  ]
+}

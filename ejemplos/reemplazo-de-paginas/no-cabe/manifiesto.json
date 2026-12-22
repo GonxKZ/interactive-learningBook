@@ -1,0 +1,62 @@
+{
+  "id": "reemplazo-de-paginas/no-cabe",
+  "titulo": "Recorrer un archivo que cabe en la memoria y otro que no",
+  "archivos": [
+    "vueltas.c"
+  ],
+  "pasos": [
+    {
+      "id": "preparar",
+      "titulo": "Compilar y crear un archivo de 144 MiB en un disco",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 vueltas.c -o vueltas && stat -f -c %T . && head -c 144M /dev/urandom > datos && sync datos && dd of=datos oflag=nocache conv=notrunc count=0 status=none && fincore -n datos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ext2/ext3"
+        }
+      }
+    },
+    {
+      "id": "cabe",
+      "titulo": "Tres vueltas a 96 MiB con un límite de 128 MiB",
+      "orden": "./vueltas 96",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vuelta 3:"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 128
+      }
+    },
+    {
+      "id": "olvidar",
+      "titulo": "Sacar el archivo de la memoria",
+      "orden": "dd of=datos oflag=nocache conv=notrunc count=0 status=none && fincore -n datos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "  0B 0"
+        }
+      }
+    },
+    {
+      "id": "no-cabe",
+      "titulo": "Tres vueltas a 144 MiB con un límite de 128 MiB",
+      "orden": "./vueltas 144",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vuelta 3:"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 128
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -6,6 +6,7 @@
  * que prohíben el uso comercial y, al final, las que dependen del permiso de alguien.
  */
 import type { Nivel, TipoDeRecurso } from '#dominio/catalogo/recurso.ts';
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import type { Condicion, Faceta, Filtro, Orden } from './filtro.ts';
 
 export const NOMBRE_DE_TIPO: Readonly<Record<TipoDeRecurso, string>> = {
@@ -72,17 +73,8 @@ export function nombreDeRuta(titulo: string): string {
   return titulo.replace(/^Ruta\s+\d+\s*[—–:-]\s*/u, '');
 }
 
-/** El espacio fino que no deja partir la cifra al final de una línea. */
-const ESPACIO_FINO = '\u202F';
-
-/**
- * Un recuento como manda la RAE: hasta cuatro cifras, juntas (1840); desde cinco, en grupos de tres
- * separados por un espacio fino (16 384). Nunca con punto.
- */
-export function cifra(cuantas: number): string {
-  const cifras = String(cuantas);
-  return cifras.length <= 4 ? cifras : cifras.replace(/\B(?=(?:\d{3})+$)/gu, ESPACIO_FINO);
-}
+/** Un recuento, con la misma letra que los demás números del libro. */
+export const cifra = numeroEscrito;
 
 export function cuantasObras(cuantas: number): string {
   if (cuantas === 0) return 'Ninguna obra';

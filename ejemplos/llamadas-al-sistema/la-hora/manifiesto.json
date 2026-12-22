@@ -26,6 +26,17 @@
           "contiene": "[vdso]"
         }
       }
+    },
+    {
+      "id": "funciones",
+      "titulo": "Las funciones que trae el vDSO de este núcleo",
+      "orden": "grep -a -o '__vdso_[a-z_]*' /usr/lib/modules/$(uname -r)/vdso/vdso64.so | sort -u",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "__vdso_getrandom"
+        }
+      }
     }
   ],
   "determinista": true

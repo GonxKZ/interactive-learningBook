@@ -1,0 +1,18 @@
+{
+  "id": "ejecuciones/enredo",
+  "huella": "7a5e2defd15df85e646e0c319fa4edcb91ab383b9e5dbc7c1d242627f1b543ec",
+  "ejecutado": "2026-12-21T22:59:54.495Z",
+  "herramientas": {
+    "gcc": "15.2.0"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -O0 enredo.c -o enredo && ./enredo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 5 6 19 \n",
+      "errores": ""
+    }
+  ]
+}

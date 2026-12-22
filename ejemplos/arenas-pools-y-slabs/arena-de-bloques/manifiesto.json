@@ -1,0 +1,21 @@
+{
+  "id": "arenas-pools-y-slabs/arena-de-bloques",
+  "titulo": "Una arena que encadena bloques",
+  "archivos": [
+    "arena.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Mil peticiones, vaciar y volver a empezar",
+      "orden": "gcc -std=c23 -Wall -Wextra arena.c -o arena && ./arena",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10 bloques en uso de 10"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

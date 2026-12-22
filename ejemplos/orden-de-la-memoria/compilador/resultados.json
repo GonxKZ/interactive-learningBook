@@ -1,0 +1,70 @@
+{
+  "id": "orden-de-la-memoria/compilador",
+  "huella": "382b3209c26ff02a574171487eddc98b5d2ebab2dc53e213c9954587ea686b58",
+  "huellas": {
+    "manifiesto": "3fc4c351250304864ca3a3fddb03bed4d2e8e842fd2535d497832ae4b898b654",
+    "archivos": [
+      {
+        "nombre": "publicar.c",
+        "huella": "bd6f40f0dffc555ebd5ddec6c0b50b7a47889b9713f4a09496a56bb83fe15b01"
+      },
+      {
+        "nombre": "aviso.c",
+        "huella": "f849ad1b505c5b3b267c286c56b6e94270ec8d72ca134fd03a4d112af9e1bc88"
+      },
+      {
+        "nombre": "barrera.c",
+        "huella": "3b0d3726af51c6bc235d12555f420ea1894db98a54be96e97eedcc2b0878f8fe"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:06:02.310Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "publicar-gcc",
+      "orden": "gcc -fcf-protection=none -fno-asynchronous-unwind-tables -std=c23 -O2 -S -o - publicar.c | sed '/^total:/,$d' | grep -Ev '^[[:space:]]*(\\.[a-z]|#|/|$)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "publicar:\n\tmovl\t$1, listo(%rip)\n\tmovl\ttotal(%rip), %eax\n\taddl\t$1, %eax\n\tmovl\t%eax, dato(%rip)\n\tret\nesperar:\n\tmovl\tlisto(%rip), %eax\n\ttestl\t%eax, %eax\n\tje\t.L5\n\tret\n.L5:\n\tjmp\t.L5\n",
+      "errores": ""
+    },
+    {
+      "id": "publicar-clang",
+      "orden": "clang -fno-asynchronous-unwind-tables -std=c23 -O2 -S -o - publicar.c | sed '/^total:/,$d' | grep -Ev '^[[:space:]]*([.#/]|$)' | sed 's/ *#.*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "publicar:\n\tmovl\ttotal(%rip), %eax\n\tincl\t%eax\n\tmovl\t%eax, dato(%rip)\n\tmovl\t$1, listo(%rip)\n\tretq\nesperar:\n\tretq\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso-x86",
+      "orden": "clang --target=x86_64-linux-gnu -ffreestanding -fno-asynchronous-unwind-tables -std=c23 -O2 -S -o - aviso.c | grep -Ev '^[[:space:]]*([.#/]|$)' | sed 's/ *#.*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "preparar:\n\tmovl\t$42, (%rdi)\n\tmovl\t$1, (%rsi)\n\tretq\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso-arm",
+      "orden": "clang --target=aarch64-linux-gnu -ffreestanding -fno-asynchronous-unwind-tables -std=c23 -O2 -S -o - aviso.c | grep -Ev '^[[:space:]]*([.#/]|$)' | sed 's/ *\\/\\/.*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "preparar:\n\tmov\tw8, #42\n\tstr\tw8, [x0]\n\tmov\tw8, #1\n\tdmb\tish\n\tstr\tw8, [x1]\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso-riscv",
+      "orden": "clang --target=riscv64-linux-gnu -ffreestanding -fno-asynchronous-unwind-tables -std=c23 -O2 -S -o - aviso.c | grep -Ev '^[[:space:]]*([.#/]|$)' | sed 's/ *#.*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "preparar:\n\tli\ta2, 42\n\tsw\ta2, 0(a0)\n\tli\ta0, 1\n\tfence\trw, w\n\tsw\ta0, 0(a1)\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

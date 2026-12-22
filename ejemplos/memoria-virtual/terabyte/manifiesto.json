@@ -1,0 +1,14 @@
+{
+  "id": "memoria-virtual/terabyte",
+  "titulo": "Un terabyte de direcciones con ocho kilobytes de RAM",
+  "archivos": ["terabyte.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra terabyte.c -o terabyte && ./terabyte",
+      "espera": { "clase": "exito", "salida": { "contiene": "RAM nueva: 8 KiB" } }
+    }
+  ],
+  "determinista": true
+}

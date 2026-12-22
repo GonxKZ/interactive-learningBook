@@ -1,0 +1,57 @@
+{
+  "id": "pedir-y-devolver-memoria/sin-tocar",
+  "huella": "0b65b17e6847644ffc80447d292d77f916c0e5d6bc2202996ffbe4b6598a10f2",
+  "huellas": {
+    "manifiesto": "aa32d4429fba6b733e96c6dc15a3636c95894740ac98d1fd7f985d2804f0f508",
+    "archivos": [
+      {
+        "nombre": "cuanta.c",
+        "huella": "59fb8aca9dd5e41e1e86756903ed843a2fb129ad69b609a961e3dabee735e36d"
+      },
+      {
+        "nombre": "de-una-vez.c",
+        "huella": "2e488a3457a9707762f6ebe87e19cd2e3cf7d32a9cd110f65f0b501b8dc2d08e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:11:12.374Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "maquina",
+      "orden": "awk '/MemTotal/ { printf \"%d GiB\\n\", $2 / 1048576 }' /proc/meminfo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "30 GiB\n",
+      "errores": ""
+    },
+    {
+      "id": "contar",
+      "orden": "gcc -std=c23 -Wall -Wextra cuanta.c -o cuanta && ./cuanta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "127 TiB\n",
+      "errores": ""
+    },
+    {
+      "id": "de-una-vez",
+      "orden": "gcc -std=c23 -Wall -Wextra de-una-vez.c -o de-una-vez && ./de-una-vez",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 TiB de una vez: no\n",
+      "errores": ""
+    },
+    {
+      "id": "con-limite",
+      "orden": "(ulimit -v 1000000; ./cuanta)",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 TiB\n",
+      "errores": ""
+    }
+  ]
+}

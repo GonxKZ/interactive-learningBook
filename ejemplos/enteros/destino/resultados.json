@@ -1,0 +1,38 @@
+{
+  "id": "enteros/destino",
+  "huella": "2154f46625e98de6d569dbc7876d9b4b2ad7d5a3f7cd80bf67e240a7040d3c58",
+  "huellas": {
+    "manifiesto": "08e690def6e0d6556306ba1bcfadec76360bf37d02226431c5ec7dd5b6f70bef",
+    "archivos": [
+      {
+        "nombre": "destino.c",
+        "huella": "fc7d75791e3b0e7dbf1ad05b2de04670d29eafbf65ef7acbd8b562d92c6496a5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:54:15.414Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -Werror destino.c -o destino && ./destino",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "primera: 755359744 bytes\nsegunda: 48000000000 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra -Werror destino.c -o destino && ./destino",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "primera: 755359744 bytes\nsegunda: 48000000000 bytes\n",
+      "errores": ""
+    }
+  ]
+}

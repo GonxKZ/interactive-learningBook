@@ -1,0 +1,29 @@
+{
+  "id": "coma-flotante/orden",
+  "huella": "fede11c47ac4c19089267b39708027d9cb4aaedc7605b43226f42edac5c973f4",
+  "huellas": {
+    "manifiesto": "2d64b78517a548a88e3bcaa0ba6adb9b00b9ff331c09417099779dd09213dd11",
+    "archivos": [
+      {
+        "nombre": "orden.c",
+        "huella": "ce78327cd6180fd043500c527f7bd26da51b08242fb751440322413a2c07bfdb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:57:13.721Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 orden.c -o orden && ./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 0\n0000000000000001 4.94066e-324\n01a56e1fc2f8f359 1e-300\n3fb999999999999a 0.1\n3fe0000000000000 0.5\n3ff0000000000000 1\n3ff8000000000000 1.5\n4000000000000000 2\n7e37e43c8800759c 1e+300\n7ff0000000000000 inf\nparejas que discrepan: 0\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "rx-escribir-en-solo-lectura",
+  "titulo": "Una escritura prohibida que compila como las demás",
+  "archivo": "fija.c",
+  "capas": [
+    { "id": "arbol", "genera": "arbol-clang", "opciones": "-std=c23" },
+    { "id": "ir-o0", "genera": "llvm-ir", "opciones": "-std=c23 -O0" },
+    { "id": "x86-o0", "genera": "ensamblador", "opciones": "-std=c23 -O0 -fcf-protection=none" },
+    { "id": "bytes-o0", "genera": "codigo-maquina", "opciones": "-std=c23 -O0 -fcf-protection=none" }
+  ],
+  "explicadas": [
+    {
+      "id": "recorrido",
+      "explica": "maquina",
+      "variante": "Lo que hace el procesador con esa escritura",
+      "categoria": "implementacion",
+      "cita": { "recurso": "intel-2026-sdm-vol3a", "lugar": "§5.6.1 y §5.7" },
+      "lineas": [
+        { "texto": "Parte la dirección de fija en cuatro líneas y un byte, y baja por las tablas.", "en": "p[0] = 'H';" },
+        {
+          "texto": "En la entrada de la página, el bit de escritura está a cero.",
+          "en": "p[0] = 'H';"
+        },
+        {
+          "texto": "No escribe. Apunta la dirección en CR2 y lanza la excepción 14.",
+          "en": "p[0] = 'H';"
+        }
+      ]
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86-o0",
+      "de": "p[0] = 'H';",
+      "contiene": "72",
+      "texto": "72 es el código de `H`. La instrucción es la misma que si `fija` se pudiera cambiar."
+    }
+  ]
+}

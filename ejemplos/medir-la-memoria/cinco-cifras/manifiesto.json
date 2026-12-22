@@ -1,0 +1,41 @@
+{
+  "id": "medir-la-memoria/cinco-cifras",
+  "titulo": "Un programa y cinco cifras",
+  "archivos": [
+    "cifras.c",
+    "grupo.sh"
+  ],
+  "pasos": [
+    {
+      "id": "preparar",
+      "titulo": "Crear un archivo de 100 MiB en un disco y sacarlo de la memoria",
+      "orden": "stat -f -c %T . && head -c 100M /dev/urandom > datos && sync datos && dd of=datos oflag=nocache conv=notrunc count=0 status=none && fincore -n datos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "ext2/ext3"
+        }
+      }
+    },
+    {
+      "id": "compilar",
+      "titulo": "Compilar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra cifras.c -o cifras",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "CUENTA=$(sh grupo.sh)/memory.current ./cifras",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "cifras"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

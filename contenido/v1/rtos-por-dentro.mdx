@@ -124,12 +124,12 @@ Se arregla fabricando a mano la pila que tendría si la hubiera llamado:
 
 `sitio + PALABRAS` es la dirección que hay justo detrás del array, y como la pila crece hacia abajo, `*--cima = …` retrocede una palabra y escribe en ella. Desde arriba van un cero, la dirección de la función (el molde `(uint64_t)` la convierte en un número para poder guardarla) y seis ceros. Cuando alguien cambie a esta pila, los seis `pop` se llevarán los ceros y el `ret` sacará la dirección de la función y saltará a ella. La función empezará por su primera línea, convencida de que la han llamado.
 
-FreeRTOS, el sistema que nos va a acompañar en este capítulo, hace lo mismo. Prepara la pila de cada tarea nueva para que parezca que ya estaba corriendo y la interrumpieron, y así el código que cambia de tarea no necesita un caso especial para las que empiezan <F id="16_lib_2012_aosa_v2_freertos" en="§3.4, «Task Setup»" />.
+Gracias a esa pila, `cambiar` se queda en sus quince instrucciones y no pregunta si la que entra es nueva. FreeRTOS, el sistema que nos va a acompañar en este capítulo, usa el mismo truco <F id="16_lib_2012_aosa_v2_freertos" en="§3.4, «Task Setup»" />.
 
 Una función con su pila propia y su turno es una <T id="tarea" adelanto="una función con su propia pila, que se puede dejar a medias y retomar después">tarea</T>. Dos consecuencias salen directamente de cómo ha nacido:
 
-- No puede terminar. El cero que hay encima de su dirección ocupa el lugar en el que una función corriente tendría a dónde volver. Si `impares` ejecutara `return`, saltaría a la dirección 0. Por eso el cuerpo de una tarea es un bucle sin fin, y la guía de FreeRTOS prohíbe que contenga un `return` <F id="barry-2024-mastering-freertos" en="§4.2, p. 49" />. Cuando una tarea sobra, pide que la borren.
-- El mismo código sirve para varias tareas. Cada una tiene su pila, así que tiene su copia de las variables automáticas. Las `static`, en cambio, las comparten todas <F id="barry-2024-mastering-freertos" en="§4.2, p. 49" />.
+- No puede terminar. El cero que hay encima de su dirección ocupa el lugar en el que una función corriente tendría a dónde volver. Si `impares` ejecutara `return`, saltaría a la dirección 0. Por eso su bucle no tiene salida, y `pares`, que sí la tiene, acaba cambiando a la pila de `main`. En FreeRTOS está prohibido volver <F id="barry-2024-mastering-freertos" en="§4.2, p. 49" />, y la que ha acabado su trabajo se borra a sí misma con `vTaskDelete`.
+- Dos tareas pueden ser la misma función. En un ejercicio del final harás tres así. Cada una lleva su propia cuenta porque la variable está en su pila. Si la declaras `static`, sale de ahí y pasa a haber una sola cuenta para todas <F id="barry-2024-mastering-freertos" en="§4.2, p. 50" />.
 
 <Nota titulo="Tarea, hilo, proceso">
 
@@ -188,7 +188,7 @@ Una tarea que no tiene nada que hacer durante un rato llama a `dormir`. Apunta e
 
 El primer número de cada línea es el momento. Fíjate en `led`: enciende, espera, apaga, espera y vuelta a empezar, escrito en ese orden. En un superbucle habría que cortarla por los dos `dormir` y anotar en una variable por qué lado del corte vas. Aquí ese dato está en su pila, sin que nadie lo haya apuntado.
 
-Un programa que reparte el procesador entre tareas según su urgencia, y que cuesta un tiempo que se puede acotar, es un <Define id="rtos">sistema operativo de tiempo real</Define>, casi siempre RTOS por sus siglas en inglés. (Lo de «tiempo real» se gana en el capítulo siguiente. Quiere decir «a tiempo», y no «deprisa».) El nuestro cabe en una pantalla. FreeRTOS, que Richard Barry empezó hacia 2003 <F id="barry-2024-mastering-freertos" en="§1.1.1, p. 19" />, no es tan distinto: en 2012 lo imprescindible eran tres archivos de C, algo menos de 9000 líneas contando comentarios, y ocupaba menos de 10 kB <F id="16_lib_2012_aosa_v2_freertos" en="§3.2" />. Quien lo contaba entonces, Christopher Svec, señaló las nueve líneas que hacen lo que nuestro `elegir` y dijo que las demás están ahí para que esas nueve basten <F id="16_lib_2012_aosa_v2_freertos" en="§3.3" />.
+Un programa que reparte el procesador entre tareas según su urgencia, y que cuesta un tiempo que se puede acotar, es un <Define id="rtos">sistema operativo de tiempo real</Define>, casi siempre RTOS por sus siglas en inglés. (Lo de «tiempo real» se gana en el capítulo siguiente. Quiere decir «a tiempo», y no «deprisa».) El nuestro cabe en una pantalla. FreeRTOS, que Richard Barry empezó hacia 2003 <F id="barry-2024-mastering-freertos" en="§1.1.1, p. 19" />, no es tan distinto: en 2012 lo imprescindible eran tres archivos de C, algo menos de 9000 líneas contando comentarios, y ocupaba menos de 10 kB <F id="16_lib_2012_aosa_v2_freertos" en="§3.2" />. Christopher Svec, que lo desmontó entonces, llama «el corazón absoluto de FreeRTOS» a nueve de esas líneas <F id="16_lib_2012_aosa_v2_freertos" en="§3.3" />. Hacen lo que nuestro `elegir`.
 
 ### Lista, en ejecución, bloqueada y suspendida
 
@@ -198,15 +198,15 @@ En cada momento, una tarea de FreeRTOS está en uno de cuatro estados <F id="bar
 
 <Lamina id="lam-estados-de-una-tarea" />
 
-*En ejecución* está la que tiene el procesador, y con un solo núcleo hay una como mucho. *Lista* está la que podría correr y no corre porque hay otra delante. De ese estado se sale cuando el planificador la elige, y se vuelve a él cuando se la quita de en medio otra más urgente.
+La `led` de `aparato.c` pasa casi toda su vida *bloqueada*. Ha llamado a `dormir`, y hasta la hora que tiene en su ficha `elegir` se la salta. En FreeRTOS también puede bloquearse una tarea hasta que llegue algo, como un dato o el turno para usar la pantalla, y la espera admite un plazo por si ese algo no llega.
 
-*Bloqueada* está la que espera algo, y mientras espera no gasta ni un ciclo. Puede esperar a que pase un tiempo, como nuestro `dormir`, o a que ocurra algo: que llegue un dato, que se libere un recurso. También puede esperar las dos cosas a la vez, y entonces la despierta la primera que llegue («dame un dato, pero no espero más de 10 ms»). Cuando llega lo que esperaba pasa a lista, nunca directamente a en ejecución. Que haya llegado lo que esperabas no quiere decir que seas la más urgente.
+Cuando le toca despertar, `led` no corre todavía. Pasa a *lista*, y ahí sigue mientras haya otra con más prioridad que también pueda. Fíjate en el momento 5 de la salida, en el que despiertan las dos y el sensor escribe antes. La elegida está *en ejecución*. Si el chip tiene un solo núcleo, en ese estado no hay nunca más de una.
 
-*Suspendida* está la que alguien ha apartado con `vTaskSuspend()`, corriera, esperara turno o estuviera bloqueada. Ningún dato ni ningún plazo la despiertan, solo `vTaskResume()` o su versión para interrupciones, y la guía avisa de que la mayoría de los programas no la usan.
+El cuarto estado no hace falta en nuestro aparato. *Suspendida* está la tarea que alguien ha apartado con `vTaskSuspend()`, y no la despiertan ni un dato ni un plazo. Sigue así hasta que otra la reclame con `vTaskResume()`, o un manejador con la versión para interrupciones. La guía dice que la mayoría de los programas no la usan.
 
 Ninguna tarea lleva anotado su estado. FreeRTOS tiene una lista enlazada para las que están listas en cada prioridad, otra para las que esperan un momento y otra para las suspendidas, y el estado de una tarea es la lista en la que está <F id="16_lib_2012_aosa_v2_freertos" en="§3.4" />. Cambiarla de estado es sacarla de una y meterla en otra.
 
-Pueden estar todas bloqueadas a la vez, y el procesador tiene que ejecutar algo. Por eso hay siempre una tarea más, la *inactiva*, con la prioridad más baja y sin nada que esperar. En `aparato.c` es la que hace avanzar el tiempo, porque ahí no hay reloj. En FreeRTOS la crea el propio sistema al arrancar <F id="barry-2024-mastering-freertos" en="§4.8, p. 75" />, y es el lugar natural para dormir el chip y ahorrar batería.
+En el momento 1, `led` y `sensor` duermen, y `elegir` tiene que dar con alguna. Encuentra una que `main` no ha creado, la *inactiva*. La pone `arrancar` con la prioridad más baja, no duerme nunca y, como en este programa no hay reloj, es la que hace avanzar el tiempo. FreeRTOS también trae la suya <F id="barry-2024-mastering-freertos" en="§4.8, p. 75" />, y muchos aparatos aprovechan que solo corre cuando nadie tiene trabajo para dormir el chip ahí y ahorrar batería.
 
 ## La tarea que no suelta el procesador
 
@@ -222,7 +222,7 @@ Todo lo anterior funciona porque las tareas son educadas. Mira esta:
 
 El código 124 es el que devuelve `timeout` cuando tiene que cortar él. A esto se le llama reparto *cooperativo*, y le basta una tarea con un bucle largo para dejar sin sitio a todas las demás.
 
-El mismo problema tenía en Eindhoven el grupo de Edsger Dijkstra, seis personas a media jornada, cuando hacían el sistema THE para un ordenador holandés con 32K palabras de memoria. En 1968 Dijkstra explicaba que en la capa de más abajo, la que reparte el procesador, atendían la interrupción de un reloj, puesta allí para que ningún proceso monopolizara la máquina, y que esa misma capa llevaba una regla de prioridades para responder deprisa a lo que lo necesitara <F id="16_pap_1968_dijkstra_the_multiprogramming_system_ewd196" en="«System hierarchy», p. 5 del manuscrito" />.
+El mismo problema tenía en Eindhoven el grupo de Edsger Dijkstra, seis personas a media jornada, cuando hacían el sistema THE para un ordenador holandés con 32K palabras de memoria. Le pusieron un reloj que interrumpe, y en 1968 Dijkstra daba el motivo, «impedir que un proceso monopolice la potencia de cálculo». THE ya tenía también prioridades <F id="16_pap_1968_dijkstra_the_multiprogramming_system_ewd196" en="«System hierarchy», p. 5 del manuscrito" />.
 
 La pieza que falta ya la conoces de <C id="interrupciones">Que el hardware te avise</C>. Un temporizador interrumpe cada cierto tiempo, y su manejador cambia de tarea. En Linux, el papel de la interrupción lo hace una <T id="senal" adelanto="un aviso que el sistema operativo entrega a un programa interrumpiéndolo entre dos instrucciones para ejecutar una función suya">señal</T>, como entonces:
 
@@ -248,13 +248,13 @@ La regla de FreeRTOS tiene dos partes, y con su configuración habitual se aplic
 
 Entre tareas de distinta prioridad corre siempre la lista de más prioridad. No espera al tic: en cuanto una tarea más urgente pasa a lista, porque otra le ha mandado un dato, le quita el procesador a la que corría. (Si quien la despierta es el manejador de una interrupción, hay que pedir el cambio. Lo verás más abajo.) Eso es <T id="expropiacion" adelanto="quitarle el procesador a quien lo tiene, sin que lo ceda, para dárselo a otro">expropiar</T>. Entre tareas de la misma prioridad, el procesador va por turnos y el turno dura un tic.
 
-En FreeRTOS la tarea de prioridad 3 es más urgente que la de prioridad 1. Vienes de las interrupciones de un Cortex-M, donde es al revés y manda el número más bajo. Barry le dedica un apartado porque se olvida con facilidad <F id="barry-2024-mastering-freertos" en="§7.8.1, p. 196" />. Las dos escalas tampoco se mezclan. Cualquier interrupción para a cualquier tarea que no las haya cerrado, por urgente que sea, porque a un manejador lo pone en marcha el hardware y a una tarea, el planificador <F id="barry-2024-mastering-freertos" en="§7.8, p. 194" />.
+En FreeRTOS la tarea de prioridad 3 es más urgente que la de prioridad 1. Vienes de las interrupciones de un Cortex-M, donde es al revés y manda el número más bajo. Barry le dedica un apartado porque se olvida con facilidad <F id="barry-2024-mastering-freertos" en="§7.8.1, p. 196" />. Las dos escalas tampoco se mezclan. Cuando llega una letra por el puerto serie, el procesador salta al manejador sin preguntar al planificador, y la tarea que corría se queda a medias aunque sea la más urgente de todas <F id="barry-2024-mastering-freertos" en="§7.8, p. 194" />. Lo único que puede hacer para evitarlo es cerrar las interrupciones.
 
 La segunda parte de la regla, la de los turnos, se puede apagar (`configUSE_TIME_SLICING`). Prueba las dos formas con tres tareas idénticas que nunca se bloquean:
 
 <Instrumento id="ins-planificador-de-juguete" escena="turnos" />
 
-Con turnos hay un cambio por tic, y las tres avanzan a la par. Sin turnos no hay ninguno. La que entró primero no se bloquea nunca, así que sigue, y las otras dos no llegan a correr. Barry avisa de que apagar los turnos es cosa de quien sabe lo que hace <F id="barry-2024-mastering-freertos" en="§4.12.4, p. 93" />, y de otra cosa que se suele dar por hecha: los turnos no reparten el tiempo a partes iguales. Si una tarea se bloquea a mitad de su tic, la siguiente entra y gasta su turno en lo que quedaba <F id="barry-2024-mastering-freertos" en="§4.12.2, p. 89" />.
+Con turnos hay un cambio por tic, y las tres avanzan a la par. Sin turnos no hay ninguno. La que entró primero no se bloquea nunca, así que sigue, y las otras dos no llegan a correr. La guía deja lo de apagar los turnos para quien tenga experiencia <F id="barry-2024-mastering-freertos" en="§4.12.4, p. 93" />. Que aquí las tres avancen lo mismo se debe a que ninguna se bloquea. Si la primera se durmiera a mitad de su tic, la segunda gastaría su turno en la mitad que queda. Ir por turnos no asegura el mismo tiempo a todas <F id="barry-2024-mastering-freertos" en="§4.12.2, p. 89" />.
 
 La primera parte no se puede apagar, y tiene un filo:
 
@@ -310,7 +310,7 @@ Unicorn ejecuta cada instrucción tal como está en el binario. De la entrada y 
 
 </Nota>
 
-El manejador de FreeRTOS para Cortex-M4 tiene esta forma, con dos añadidos <F id="memfault-2020-cortex-m-rtos-context-switch" en="«Context Switching»" />. Antes de llamar a la función que elige, sube el nivel de interrupción para que ningún manejador que use FreeRTOS toque las listas mientras se leen. Y si la tarea ha usado la unidad de coma flotante, hay que guardar también sus registros. El procesador aparta dieciocho palabras más <F id="valvano-2014-ebook-c12-interrupts" en="§12.1" /> y el manejador guarda otras dieciséis, así que la misma tarea pasa a necesitar el triple de sitio para un cambio. Chris Coleman, que recorre este código con el depurador, avisa de que ha visto muchas pilas desbordarse justo ahí, en cuanto una tarea ejecuta su primera instrucción de coma flotante.
+El manejador de FreeRTOS para Cortex-M4 tiene esta forma, con dos añadidos <F id="memfault-2020-cortex-m-rtos-context-switch" en="«Context Switching»" />. Antes de llamar a la función que elige, sube el nivel de interrupción para que ningún manejador que use FreeRTOS toque las listas mientras se leen. Y si la tarea ha usado la unidad de coma flotante, hay que guardar también sus registros. El procesador aparta dieciocho palabras más <F id="valvano-2014-ebook-c12-interrupts" en="§12.1" /> y el manejador guarda otras dieciséis, así que la misma tarea pasa a necesitar el triple de sitio para un cambio. Una tarea que iba justa de pila se sale de ella el día que alguien le añade una multiplicación de `float`. Chris Coleman, que recorre este código con el depurador, dice que ha visto muchos casos.
 
 ## Las tareas se hablan por colas
 
@@ -318,11 +318,13 @@ El manejador de FreeRTOS para Cortex-M4 tiene esta forma, con dos añadidos <F i
 
 Aquí todas las tareas ven la misma memoria, así que podrían pasarse datos en variables globales. Ya sabes cómo acaba eso: el tic puede caer entre la lectura y la escritura de una suma, igual que caía la interrupción en <C id="interrupciones">Que el hardware te avise</C>. Y aunque el dato llegara entero, la tarea que lo espera tendría que preguntar por él una y otra vez.
 
-Una *cola* resuelve las dos cosas. Tiene un número fijo de huecos del mismo tamaño. Quien envía copia su dato en el primero libre, y quien recibe saca el más antiguo <F id="barry-2024-mastering-freertos" en="§5.2.1, p. 97 a 99" />. Como el RTOS sabe quién está mirando la cola, la tarea que la encuentra vacía puede bloquearse hasta que haya algo, con un tiempo máximo si quiere, y la que la encuentra llena, hasta que haya hueco. El dato se copia entero, byte a byte. Por eso puedes enviar una variable local y volver de la función en la línea siguiente, que lo que viaja ya no es tuyo. Si el dato es grande, se envía su dirección, y entonces sí hay que ponerse de acuerdo en quién lo libera.
+Una *cola* resuelve las dos cosas. Es un array de huecos iguales, y el tamaño y el número de huecos se deciden al crearla <F id="barry-2024-mastering-freertos" en="§5.2.1, p. 97 a 99" />. Pon que una tarea lee un puerto serie y otra escribe en la pantalla. Si llegan cuatro letras mientras la pantalla está con otra cosa, las cuatro se quedan en la cola, y saldrán en el orden en que entraron. Si la pantalla va más deprisa y la encuentra vacía, se bloquea. El RTOS sabe quién espera en cada cola, así que la siguiente letra la despierta. Con la cola llena, la que espera es la del puerto serie.
+
+En el hueco queda una copia. Después de enviar una letra, la tarea puede usar esa misma variable para la siguiente. Copiar una letra no cuesta casi nada. Copiar una imagen de 4 KiB, sí. Para la imagen se envía su dirección, y entonces las dos tareas tienen que ponerse de acuerdo en quién la libera y cuándo.
 
 A veces no hay dato que pasar, solo el hecho de que algo ha ocurrido. Para eso está el <T id="semaforo" adelanto="un contador que una tarea sube para avisar y otra baja para darse por enterada, y que hace esperar a quien intenta bajarlo cuando está a cero">semáforo</T>. Una tarea lo da y otra lo toma, y si no hay nada que tomar, se bloquea.
 
-Y a veces lo que hay es un recurso para uno solo, como una pantalla o un puerto serie. Ahí se usa un <T id="mutex" adelanto="una ficha única que hay que tener para usar un recurso y que se devuelve al acabar">mutex</T>, una ficha que hay que tener para tocar el recurso. En qué se diferencia de un semáforo se ve en lo que pasa después de tomarlo. El mutex se devuelve siempre, y lo devuelve quien lo tomó. El semáforo con el que se avisa se consume <F id="barry-2024-mastering-freertos" en="§8.3, p. 205" />. En FreeRTOS los tres son el mismo código, el de la cola, y un semáforo es una cola de huecos sin nada dentro <F id="16_lib_2012_aosa_v2_freertos" en="§3.6, «Semaphores and Mutexes»" />.
+Y a veces lo que hay es un recurso para una sola. Si dos tareas escriben a la vez en la pantalla, sale media hora mezclada con media temperatura. Para eso está el <T id="mutex" adelanto="un permiso único para usar un recurso, que una tarea toma antes de usarlo y suelta al acabar">mutex</T>. La que va a escribir lo toma, escribe su línea entera y lo suelta, y la otra espera mientras tanto <F id="barry-2024-mastering-freertos" en="§8.3, p. 205" />. Con un semáforo, una tarea da y otra toma. Con un mutex, la misma que toma tiene que soltar, y si se le olvida, en esa pantalla no vuelve a escribir nadie. Por dentro se parecen más. FreeRTOS hace los dos con el código de la cola, y un semáforo es una cola cuyos huecos no guardan ningún dato <F id="16_lib_2012_aosa_v2_freertos" en="§3.6, «Semaphores and Mutexes»" />.
 
 Cómo se construyen sin que se rompan ellos mismos lo cuentan <C id="exclusion-mutua">Uno cada vez</C> y <C id="esperar-y-avisar">Esperar y avisar</C>. El mutex trae un problema de prioridades que en 1997 hizo reiniciarse a una sonda en Marte, y es la historia con la que empieza el capítulo siguiente.
 
@@ -358,9 +360,9 @@ La interrupción (otra vez una señal de Linux, que aquí provocamos con `raise`
 
 El motor ha perdido los pasos 3, 4, 5 y 6 por una espera que no era suya. En otro momento le habría tocado a otra tarea, y con la inactiva habría sido peor, porque dormir a la que nunca puede dormirse deja al planificador sin nadie a quien elegir.
 
-Por eso FreeRTOS tiene dos versiones de muchas de sus funciones. La que es para manejadores acaba en `FromISR` (*from interrupt service routine*). `xQueueSendToBackFromISR` hace lo mismo que `xQueueSendToBack` salvo esperar. Si no hay hueco, vuelve diciendo que no ha podido. La guía lo pone como norma: desde un manejador no se llama a ninguna función de FreeRTOS que no lleve `FromISR` en el nombre <F id="barry-2024-mastering-freertos" en="§7.2.1, p. 158" />.
+Con FreeRTOS, el despiste se ve en el nombre. `xQueueSendToBack` puede esperar a que haya hueco y es para tareas. Dentro de un manejador hay que llamar a `xQueueSendToBackFromISR` (*from interrupt service routine*), que no espera: si no hay hueco, vuelve diciendo que no ha podido. Toda función de FreeRTOS que veas en un manejador tiene que acabar en `FromISR` <F id="barry-2024-mastering-freertos" en="§7.2.1, p. 158" />.
 
-Y no vale cualquier manejador. ¿Te acuerdas del nivel que sube FreeRTOS antes de leer sus listas? Lo fija `configMAX_SYSCALL_INTERRUPT_PRIORITY`. Los manejadores que están por encima no se detienen ni en ese momento, y a cambio no pueden llamar a ninguna de sus funciones, tampoco a las `FromISR`, porque podrían encontrarse las listas a medio cambiar <F id="barry-2024-mastering-freertos" en="§7.8, p. 194 a 196" />. Ahí se pone lo que no admite ni ese retraso, como el control de un motor.
+Y no vale cualquier manejador. ¿Te acuerdas del nivel que sube FreeRTOS antes de leer sus listas? Lo fija `configMAX_SYSCALL_INTERRUPT_PRIORITY`. Los manejadores que están por encima no se detienen ni en ese momento, y a cambio no pueden llamar a ninguna de sus funciones, tampoco a las `FromISR`, porque podrían encontrarse las listas a medio cambiar <F id="barry-2024-mastering-freertos" en="§7.8, p. 194 a 196" />. Uno de esos puede leer un sensor a su hora exacta y dejar el dato en una variable. Para despertar a una tarea tiene que pasarle el encargo a otro manejador menos urgente.
 
 En el RTOS de bolsillo, la versión para manejadores es la primera función de este trozo:
 
@@ -390,9 +392,9 @@ Entre mirar que `hay` vale cero y apuntarse en `en_espera` cabe una interrupció
 
 <Desarrolla tema="memoria-de-un-rtos" />
 
-Cada tarea necesita una ficha y una pila, y cada cola, sus huecos. En nuestros programas todo eso son arrays `static`, con su tamaño escrito en el código y su sitio decidido por el enlazador. FreeRTOS admite esa forma, y su guía da tres razones para usarla: tarda siempre lo mismo, no hay peticiones que puedan fallar y no hay fragmentación <F id="barry-2024-mastering-freertos" en="§3.1.3, p. 33" />.
+Cada tarea necesita una ficha y una pila, y cada cola, sus huecos. En nuestros programas todo eso son arrays `static`, con su tamaño escrito en el código y su sitio decidido por el enlazador. Si no caben en la memoria del chip, te lo dice el enlazador en tu mesa, antes de grabar nada. FreeRTOS admite también esa forma <F id="barry-2024-mastering-freertos" en="§3.1.3, p. 33" />. La otra es ir pidiendo memoria mientras el programa corre y soltarla después.
 
-La tercera se ve mejor que se cuenta. Este programa reparte 1 KiB en dieciséis bloques de 64 bytes. Cada letra es un bloque ocupado y cada punto, uno libre:
+Vamos a probarla. Este programa reparte 1 KiB en dieciséis bloques de 64 bytes. Cada letra es un bloque ocupado y cada punto, uno libre:
 
 <Codigo ejemplo="rtos-por-dentro/fragmentacion" archivo="trozos.c" region="main" />
 

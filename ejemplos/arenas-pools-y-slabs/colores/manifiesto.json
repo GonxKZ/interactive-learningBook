@@ -1,0 +1,33 @@
+{
+  "id": "arenas-pools-y-slabs/colores",
+  "titulo": "El primer objeto de cada slab, con y sin color",
+  "archivos": [
+    "colores.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Leer el primer objeto de cada slab",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 colores.c -o colores && ./colores",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^32 slabs"
+        }
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "ejecutar",
+    "pregunta": "¿Cuánto tarda en leerse el primer objeto de cada slab?",
+    "magnitud": "tiempo por lectura",
+    "unidad": "ns",
+    "variable": "número de slabs",
+    "amenazas": [
+      "La máquina estaba compartida con otros programas. Se guarda la mejor de muchas repeticiones, que es la que menos estorbos tuvo.",
+      "Cada lectura espera a la anterior. En un programa corriente, el procesador puede tapar parte de esa espera haciendo otras cosas.",
+      "El desplazamiento es de una línea entera por color. Los colores de Bonwick avanzaban de 8 en 8 bytes."
+    ]
+  }
+}

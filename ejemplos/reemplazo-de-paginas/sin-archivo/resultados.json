@@ -1,0 +1,29 @@
+{
+  "id": "reemplazo-de-paginas/sin-archivo",
+  "huella": "9dd8632a7fe9825e58e5ab916713984af0b1d3be3b0b8910a19f880cb9d24ca9",
+  "huellas": {
+    "manifiesto": "1298456bde44681941da14e89810eb9c3edbe1d811bcfa01ecf3cc754db1191e",
+    "archivos": [
+      {
+        "nombre": "anonimas.c",
+        "huella": "c31f82a864c06b619b0389f17aa685a70fdf6da08e2a1f97883ddc1fb94ac0f5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:08:38.816Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sobra",
+      "orden": "gcc -std=gnu23 -Wall -Wextra anonimas.c -o anonimas && ./anonimas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "32768 páginas\nvuelta 1: 0 fallos mayores\nvuelta 2: 0 fallos mayores\nvuelta 3: 0 fallos mayores\n",
+      "errores": ""
+    }
+  ]
+}

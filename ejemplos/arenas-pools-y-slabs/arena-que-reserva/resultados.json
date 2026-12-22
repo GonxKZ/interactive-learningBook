@@ -1,0 +1,29 @@
+{
+  "id": "arenas-pools-y-slabs/arena-que-reserva",
+  "huella": "04015074056d7533c6cf2cae6f09dd9f021ad36c2ee43139bc0f489bfb89f7cb",
+  "huellas": {
+    "manifiesto": "ededda90ce417e2228233abd39ca6fff6f63fa689ca17998e6b4c06e502c82d4",
+    "archivos": [
+      {
+        "nombre": "arena.c",
+        "huella": "070a23ae27702d24716aed5f9f4cd25137bb5533491cb60c89cc87015d831d00"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:12:49.027Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra arena.c -o arena && ./arena",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                 avance   comprometido    residente\nrecién reservada                     0          0 KiB        0 KiB\ncien objetos de 1000 bytes       100800        128 KiB      100 KiB\n50 MiB pedidos, sin tocar      52529600      51328 KiB      100 KiB\nlos 50 MiB, tocados            52529600      51328 KiB    51296 KiB\nvaciada                               0      51328 KiB    51296 KiB\ncon las páginas entregadas           0      51328 KiB        0 KiB\n",
+      "errores": ""
+    }
+  ]
+}

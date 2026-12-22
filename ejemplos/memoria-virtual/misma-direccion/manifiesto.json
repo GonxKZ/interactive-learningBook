@@ -1,0 +1,19 @@
+{
+  "id": "memoria-virtual/misma-direccion",
+  "titulo": "Una dirección, dos procesos y dos valores",
+  "archivos": ["misma.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra misma.c -o misma && ./misma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^hijo:  &x = (\\S+), x = 2\\npadre: &x = \\1, x = 1$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

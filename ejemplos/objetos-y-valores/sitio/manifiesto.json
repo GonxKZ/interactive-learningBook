@@ -1,0 +1,14 @@
+{
+  "id": "objetos-y-valores/sitio",
+  "titulo": "Dos partículas, una detrás de otra, en los mismos bytes",
+  "archivos": ["sitio.cpp"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra sitio.cpp -o sitio && ./sitio",
+      "espera": {"clase": "exito", "salida": {"contiene": "está en el mismo sitio: true"}}
+    }
+  ],
+  "determinista": true
+}

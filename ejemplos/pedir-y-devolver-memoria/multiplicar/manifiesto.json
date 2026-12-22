@@ -1,0 +1,32 @@
+{
+  "id": "pedir-y-devolver-memoria/multiplicar",
+  "titulo": "Una multiplicación que da la vuelta",
+  "archivos": [
+    "multiplicar.c"
+  ],
+  "pasos": [
+    {
+      "id": "cinco",
+      "titulo": "Con un `n` normal",
+      "orden": "gcc -std=c23 -Wall -Wextra multiplicar.c -o multiplicar && ./multiplicar 5",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "calloc: da memoria"
+        }
+      }
+    },
+    {
+      "id": "enorme",
+      "titulo": "Con un `n` elegido para hacer daño",
+      "orden": "./multiplicar 2305843009213693954",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "n * 8 = 16"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

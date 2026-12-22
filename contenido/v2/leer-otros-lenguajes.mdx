@@ -1,0 +1,755 @@
+Escribe `x = 0` en un archivo de C y compílalo. No llegas lejos, porque el compilador pregunta quién es `x`, que nadie ha declarado. Hay lenguajes que aceptan esa misma línea tal cual, y cada uno entiende una cosa distinta. Uno es Bash, el programa que lee lo que escribes en la terminal de casi cualquier Linux, y que también ejecuta archivos enteros:
+
+<Codigo ejemplo="leer-otros-lenguajes/x-igual-a-cero" archivo="cero.sh" />
+
+`echo` escribe en la pantalla lo que lleva detrás, y `$x` quiere decir «lo que vale `x`».
+
+<Predice
+  id="cero-en-bash"
+  pregunta="¿Qué pasa al ejecutar estas dos líneas con Bash?"
+  ejemplo="leer-otros-lenguajes/x-igual-a-cero"
+  paso="bash"
+>
+  <Opcion salida="x vale: 0">Escribe `x vale: 0`</Opcion>
+  <Opcion salida="syntax error">Señala un error en la primera línea y no ejecuta la segunda</Opcion>
+  <Opcion salida={'x vale: \n'}>Se queja de la primera línea, sigue con la segunda y escribe `x vale:` sin nada detrás</Opcion>
+  <Respuesta>
+  Bash toma la primera palabra de cada línea por el nombre de una orden, y lo que va detrás, separado por espacios, por sus argumentos. Ha buscado un programa llamado `x` para darle `=` y `0` y, como no lo ha encontrado, se ha quejado y ha pasado a la línea siguiente. Sin espacios, `x=0` sí da valor a la variable.
+
+  <Salida ejemplo="leer-otros-lenguajes/x-igual-a-cero" paso="bash" />
+
+  </Respuesta>
+</Predice>
+
+Python crea la variable en ese momento, con el valor 0, y sigue. Java y Rust se niegan a compilar, como C, y Rust propone además el arreglo, `let x = 0;`. TypeScript contesta dos cosas distintas según a quién le preguntes, y las verás en su apartado.
+
+Los signos son casi los mismos en todas partes y el significado cambia. Lo que sí se repite de un lenguaje a otro son las preguntas que hay que hacerle, y de eso va este capítulo.
+
+## Las preguntas que se le hacen a un lenguaje nuevo
+
+<Desarrolla tema="programa-de-partida" />
+
+En <C id="leer-un-programa">Leer un programa en C</C> moviste cuatro partículas dentro de una caja con paredes. Aquí queda una sola, sin paredes, que avanza tres veces de 3 en 3.
+
+<Codigo ejemplo="leer-otros-lenguajes/particula" archivo="particula.c" />
+
+<Salida ejemplo="leer-otros-lenguajes/particula" paso="c" />
+
+`struct particula` junta en un tipo la posición `x` y la velocidad `v`. `mover` recibe la dirección de una partícula y le suma la velocidad a la posición. `&p` es esa dirección, el `for` da tres vueltas, `printf` escribe un entero donde pone cada `%d`, y las llaves dicen dónde empieza y dónde acaba cada cosa.
+
+Ese párrafo contesta a cinco preguntas, que son las que le vas a hacer a cada lenguaje:
+
+1. ¿Cómo se declara una variable?
+2. ¿Cómo se declara una función?
+3. ¿Qué marca dónde empieza y dónde acaba un bloque?
+4. ¿Cómo se imprime?
+5. ¿Por dónde empieza a ejecutarse?
+
+En C, una variable se declara con el tipo delante del nombre (`int paso`), una función igual, más los paréntesis y el cuerpo, los bloques van entre llaves, se imprime con `printf` y se empieza por `main`.
+
+El mismo cálculo está escrito en otros seis lenguajes. Esta orden ejecuta los siete programas uno detrás de otro, ordena con `sort` todo lo que escriben y cuenta las líneas repetidas con `uniq -c`. La barra `|`, que ya conoces de <C id="procesos">Un programa en marcha</C>, le pasa a cada orden lo que escribe la anterior.
+
+<Salida ejemplo="leer-otros-lenguajes/particula" paso="todas" />
+
+Cada línea sale siete veces, una por lenguaje. Elige uno que no hayas visto nunca y hazlo avanzar al lado del de C:
+
+<Instrumento id="ins-lo-que-no-se-escribe" escena="al-lado-de-c" />
+
+Los dos programas van siempre por el mismo punto del cálculo. Busca en el nuevo la línea que crea la partícula, la que decide si hay otra vuelta y la que imprime. Seguro que has sabido leer más de la mitad, y lo que no hayas entendido tiene su explicación en los apartados que siguen.
+
+## En C++ la función vive dentro del tipo
+
+<Desarrolla tema="cpp-funciones-dentro-del-tipo" />
+
+C++ nació de C y conserva casi toda su sintaxis, así que es el que menos sorpresas da.
+
+<Codigo ejemplo="leer-otros-lenguajes/particula" archivo="particula.cpp" resalta="7-9, 15, 16" />
+
+`mover` ha cambiado de lugar. Está dentro de las llaves de `struct Particula`, debajo de los dos enteros, y una función declarada ahí se llama poniendo delante el objeto con el que trabaja, `p.mover()`, con el mismo punto con el que se lee un campo. Muchos lenguajes la llaman <T id="metodo" adelanto="una función que se declara dentro de un tipo y se llama sobre un objeto de ese tipo">método</T>, y la norma de C++, función miembro.
+
+Dentro de `mover` ya no hay `p->`. `x` y `v` a secas son los campos de la partícula que iba delante del punto. Su dirección sigue llegando a la función, porque de algún modo hay que saber qué partícula mover, pero la pone el compilador, y dentro se llama `this` <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.2, párr. 1" />. Escribir `x = x + v` es lo mismo que escribir `this->x = this->x + this->v`.
+
+El tipo se usa sin repetir la palabra `struct`, porque en C++ declarar `struct Particula` ya convierte `Particula` en el nombre de un tipo <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.1, párr. 1" />. Así, `Particula p{0, 3};` se lee como `int n{5};`, con el tipo, el nombre y el valor inicial, que aquí son dos porque hay dos campos. Se reparten en el orden en que están declarados. El `= {0, 3}` de C también vale en C++, y te encontrarás las dos formas.
+
+`std::println`, que llega con `#include <print>`, hace el trabajo de `printf`. Cada `{}` del texto se cambia por el argumento que le toca, y no hay que decir si es un entero o un `double` porque el compilador ya conoce el tipo de cada argumento. Con `printf` podías equivocarte de letra en el `%d` y sacar un número sin sentido, y aquí no hay letra. Al terminar salta de línea, así que tampoco hace falta `\n`.
+
+`std::println` es de 2023, y casi todos los programas de C++ que te encuentres imprimen de otra manera, con `std::cout` y `<<`:
+
+<Codigo ejemplo="leer-otros-lenguajes/cout" archivo="cout.cpp" />
+
+`cout` es la salida del programa, y `<<` le manda lo que tenga a la derecha. Como el resultado vuelve a ser `cout`, se pueden poner varios seguidos. `using namespace std;` permite usar los nombres de la biblioteca sin escribir `std::` delante <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.8.4, párr. 2" />, y por eso ahí pone `cout` a secas. En C, `1 << 2` es otra cosa, el 1 con sus bits corridos dos lugares hacia la izquierda.
+
+<Predice
+  id="dos-usos-de-cout"
+  pregunta="La primera línea escribe `x = 3`. ¿Qué escriben las otras dos?"
+  ejemplo="leer-otros-lenguajes/cout"
+  paso="ejecutar"
+>
+  <Opcion salida={'x = 3\n12\n12'}>`12` y `12`</Opcion>
+  <Opcion salida={'x = 3\n12\n4'}>`12` y `4`</Opcion>
+  <Opcion salida={'x = 3\n4\n4'}>`4` y `4`</Opcion>
+  <Respuesta>
+  Sin paréntesis, `cout << 1` da otra vez `cout`, que recibe el 2, y salen las dos cifras pegadas. Con ellos, el `<<` del medio tiene un entero a cada lado, y entonces C++ hace lo que haría C <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.7" />.
+
+  <Salida ejemplo="leer-otros-lenguajes/cout" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+`main` es el mismo y sigue siendo el principio. Si llega a su última llave sin `return`, devuelve 0, igual que en C <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.2.3.4" />.
+
+### Una clase puede hacer algo al nacer y al morir
+
+<Desarrolla tema="cpp-clase-que-nace-y-muere" />
+
+Con la `struct` de antes, cualquiera puede escribir `p.x = 1000` o declarar `Particula p;` y dejarla sin posición ni velocidad. C++ deja que el propio tipo decida cómo se crean sus objetos, qué se puede tocar desde fuera y qué se hace al final. Lee el programa buscando lo que reconoces. `std::string` es el tipo de los textos en la biblioteca de C++.
+
+<Codigo ejemplo="leer-otros-lenguajes/nace-y-muere" archivo="nace.cpp" />
+
+La función `~Particula` escribe «muere», y en `main` no la llama nadie.
+
+<Predice
+  id="cuando-muere"
+  pregunta="¿En qué momento aparece «muere p1»?"
+  ejemplo="leer-otros-lenguajes/nace-y-muere"
+  paso="ejecutar"
+>
+  <Opcion salida={'x = 3\nfin'}>En ninguno, porque nadie llama a `~Particula`</Opcion>
+  <Opcion salida={'fin\nmuere p1'}>Al final del todo, después de «fin»</Opcion>
+  <Opcion salida={'muere p1\nfin'}>Antes de «fin»</Opcion>
+  <Respuesta>
+  `p1` nace dentro de las llaves sueltas de `main`, y al llegar a la llave que cierra ese bloque el programa la destruye. La llamada a `~Particula` la ha puesto el compilador.
+
+  <Salida ejemplo="leer-otros-lenguajes/nace-y-muere" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+La función que se llama igual que el tipo, `Particula(std::string nombre, int v)`, es el <T id="constructor" adelanto="la función que pone en marcha un objeto recién creado">constructor</T>. Se ejecuta cuando nace un objeto y no declara qué devuelve, porque su trabajo es dejarlo listo. Los dos puntos que lleva detrás abren la lista de inicialización, y en ella `nombre_{nombre}` pone en el campo `nombre_` el valor del parámetro `nombre`. El guion bajo no significa nada para C++. Es una costumbre para distinguir el campo del parámetro. `x_` no está en la lista porque su declaración ya trae un valor, `int x_ = 0;`, que se usa cuando el constructor no da otro <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.9.3, párr. 9 y 10" />.
+
+`~Particula()` es el <T id="destructor" adelanto="la función que un objeto ejecuta al morir">destructor</T>. En un objeto declarado dentro de un bloque, como `p1`, se ejecuta al salir del bloque <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.4.7, párr. 14" />. Las llaves sueltas de `main` están ahí para que el bloque acabe antes de «fin» y el orden se vea.
+
+`public:` y `private:` separan lo que se puede usar desde fuera de lo que no. En `main` puedes escribir `p1.mover()`, pero `p1.x_ = 1000` no compila. Para declarar un tipo sirven las dos palabras, `struct`, que ya estaba en C, y `class`, y solo se diferencian en esto. Lo que declaras en una `class` es privado mientras no digas otra cosa, y lo que declaras en una `struct` es público <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.8.1, párr. 3" />.
+
+Queda el `const` de `int x() const`. Va detrás de los paréntesis y promete que `x()` no cambia la partícula. Toca la clase por partes para ver a quién se refiere cada signo:
+
+<Diseccion id="dis-clase-en-cpp" />
+
+### Los dos puntos dobles y los ángulos
+
+<Desarrolla tema="cpp-nombres-y-angulos" />
+
+A quien viene de C le asustan sobre todo los signos de C++, `::`, `<…>`, un `&` pegado a un tipo o unos corchetes sin ningún array cerca. Este programa los junta todos en veinte líneas. Calcula la posición media de un recorrido.
+
+<Codigo ejemplo="leer-otros-lenguajes/media" archivo="media.cpp" />
+
+`namespace sim { … }` abre un <T id="espacio-de-nombres" adelanto="un grupo con nombre en el que se declaran otras cosas, para que no choquen con las de otro grupo">espacio de nombres</T>. Desde fuera, lo que se declara dentro se nombra con el grupo delante, `sim::media` <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.8.1, párr. 1" />, y así esta `media` no choca con la de otra biblioteca. Llevas viendo uno desde el primer programa, porque la biblioteca de C++ declara casi todos sus nombres dentro de `std` <F id="07-spec-2023-wg21-cpp23-n4950" en="§16.4.2.2, párr. 2" />. Los `::` se leen «de dentro de».
+
+`std::vector` es un array que puede crecer. Su nombre no dice de qué son los elementos, y ese hueco se rellena entre ángulos. `std::vector<int>` es un vector de enteros y `std::vector<double>`, uno de números con decimales. El vector está escrito una sola vez, como <T id="plantilla" adelanto="una declaración con huecos, casi siempre tipos, que se rellenan al usarla">plantilla</T>, y el compilador hace la versión que pides. Cuando veas unos ángulos pegados a un nombre, pregúntate qué hueco están rellenando.
+
+### Un parámetro que no se copia y una función sin nombre
+
+<Desarrolla tema="cpp-referencias-auto-y-lambda" />
+
+`media` recibe `const std::vector<int>& valores`. En C, `&` delante de una variable daba su dirección. Aquí va en una declaración, detrás de un tipo, y hace que `valores` sea una <T id="referencia" adelanto="en C++, otro nombre para un objeto que ya existe">referencia</T>, otro nombre para el vector de quien llama <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.4.3, párr. 1" />. Sin ese `&`, cada llamada copiaría el vector entero, igual que C copia los argumentos. Con él no hay copia. Y como la función podría estropear un vector que no es suyo, el `const` promete que no lo va a cambiar.
+
+`for (int valor : valores)` pasa por todos los elementos, del primero al último. En cada vuelta, `valor` es una copia del que toca. No hay índice, y por tanto tampoco una condición en la que pasarse de largo.
+
+En `main`, `auto` le deja al compilador escribir el tipo, que deduce de lo que hay a la derecha del `=` <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.2.9.6.1, párr. 4" />. Lo que hay a la derecha es una <T id="expresion-lambda" adelanto="una función sin nombre, escrita en el mismo lugar en que se necesita">expresión lambda</T>, `[](int cuantos, double m) { … }`, o sea, una función sin nombre con sus parámetros y su cuerpo. Se reconoce por los corchetes, entre los que se apuntan las variables de fuera que quiera usar (esta no usa ninguna). Guardada en `informar`, se llama como cualquier otra función. Aquí `auto` no es pereza, porque el tipo de una lambda no tiene un nombre que puedas escribir <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.5.2, párr. 1" />.
+
+### `static_cast` convierte, `new` pide memoria y `delete` la libera
+
+<Desarrolla tema="cpp-new-delete-y-molde" />
+
+Falta la línea que divide. El recorrido tiene cuatro posiciones, que suman 18, y `valores.size()` dice cuántas son.
+
+<Predice
+  id="sin-molde"
+  pregunta="Cambia `static_cast<double>(suma)` por `suma` a secas y compila con `-Wall -Wextra`. ¿Qué sale?"
+  ejemplo="leer-otros-lenguajes/media"
+  paso="sin-molde"
+>
+  <Opcion salida="media 4.5">4,5, porque la función devuelve un `double`</Opcion>
+  <Opcion salida={'media 4\n'}>4, y el compilador no dice nada</Opcion>
+  <Opcion salida="warning">4, con un aviso del compilador</Opcion>
+  <Respuesta>
+  `suma` y `valores.size()` son enteros, y la división entre enteros tira los decimales. Que la función devuelva un `double` no lo arregla, porque la conversión se hace después de dividir, cuando ya no queda ningún decimal que salvar.
+
+  <Salida ejemplo="leer-otros-lenguajes/media" paso="sin-molde" />
+
+  </Respuesta>
+</Predice>
+
+`static_cast<double>(suma)` es la conversión `(double)suma` de C escrita de otra forma, con el tipo de destino entre ángulos <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.1.9, párr. 1" />. En cuanto un lado de la división es `double`, el otro se convierte también y salen los decimales.
+
+Si se te olvida, no esperes que te avisen. Aquí se dividen dos `int` y el resultado se guarda en un `double`:
+
+<Codigo ejemplo="leer-otros-lenguajes/division" archivo="enteros.cpp" region="division" />
+
+<Epi c="observacion">GCC 15.2 lo compila sin una queja, incluso pidiéndole los avisos sobre conversiones con `-Wconversion` y `-Wsign-conversion`</Epi>, y el programa escribe `media 4`. Un 4 cabe perfectamente en un `double`, y para el compilador ahí acaba la historia.
+
+En `media` hay además otro motivo para poner el molde. `suma` es un `int` y `valores.size()` da un entero sin signo, <Epi c="implementacion">que en esta máquina es de 64 bits</Epi>, y cuando se mezclan los dos, el `int` se convierte en uno sin signo <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.4, párr. 1" />. Si la partícula se hubiera ido hacia el otro lado y la suma fuera −18, la división a secas ni siquiera se acercaría:
+
+<Codigo ejemplo="leer-otros-lenguajes/division" archivo="negativas.cpp" region="division" />
+
+<Salida ejemplo="leer-otros-lenguajes/division" paso="negativas" />
+
+Las reglas de estas mezclas están en <C id="conversiones">Conversiones y moldes</C>.
+
+La última pareja de palabras sirve para un objeto que tiene que durar más que el bloque en el que nace.
+
+<Codigo ejemplo="leer-otros-lenguajes/a-mano" archivo="a-mano.cpp" />
+
+`new Particula{0, 3}` pide memoria para una partícula, la construye ahí y da un puntero a ella <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.2.8, párr. 1 y 11" />. Por eso `p` se declara `Particula*` y se usa con `->`. Ninguna llave destruye ese objeto. Lo hace `delete p`, que ejecuta el destructor y después libera la memoria <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.2.9, párr. 6 y 7" />. `nullptr` es el puntero nulo que ya usaste en C, y dárselo a `p` evita que siga señalando a una partícula que no existe.
+
+<Salida ejemplo="leer-otros-lenguajes/a-mano" paso="con-delete" />
+
+Si te olvidas del `delete`, el programa compila sin avisos y escribe solo «fin». La partícula no muere y su memoria no se libera mientras el programa siga en marcha.
+
+<Salida ejemplo="leer-otros-lenguajes/a-mano" paso="sin-delete" />
+
+En el C++ que se escribe hoy hay pocos `delete`, porque unos tipos de la biblioteca lo llaman desde su destructor. Los conocerás en <C id="punteros-inteligentes">Punteros inteligentes</C>.
+
+## En Java todo va dentro de una clase
+
+<Desarrolla tema="java" />
+
+<Codigo ejemplo="leer-otros-lenguajes/particula" archivo="Principal.java" />
+
+Con lo que ya sabes de C++, de la primera clase solo extraña el constructor. Dentro de `Particula(int x, int v)` hay dos `x`, el parámetro y el campo, y el nombre a secas es el del parámetro. `this.x` es el campo de la partícula que está naciendo. En `mover` no hay ninguna otra `x`, y basta con `x = x + v`. Los campos no llevan `private`, para que `main` pueda leer `p.x`.
+
+A la quinta pregunta, por dónde empieza, Java contesta con una línea entera. Tócala palabra a palabra:
+
+<Diseccion id="dis-main-de-java" />
+
+En Java no hay funciones sueltas, y por eso `main` está dentro de `Principal` aunque no trabaje con ningún objeto `Principal`. Que se pueda llamar sin tener ninguno lo dice `static`. El archivo se llama `Principal.java` porque el compilador exige que coincida con su clase pública.
+
+<Nota titulo="Desde Java 25 se puede escribir menos">
+
+`public`, `static` y el parámetro eran obligatorios en `main` hasta Java 24. Desde Java 25 la especificación admite también `void main()` <F id="09-2026-jls27" en="§12.1.4" />. Los programas de este libro usan la forma larga, que funciona en todas las versiones y es la que está en casi todo el código que hay escrito.
+
+</Nota>
+
+`new Particula(0, 3)` crea el objeto y ejecuta su constructor, como en C++, pero no hay `delete` en ninguna parte. Cuando el programa ya no puede llegar a un objeto, su memoria la recupera el <T id="recoleccion-de-basura" adelanto="el trabajo de encontrar los objetos a los que el programa ya no puede llegar y recuperar su memoria">recolector de basura</T>, que trabaja mientras tu programa corre.
+
+En `System.out.println("paso " + paso + ": x = " + p.x)` no hay formato. El signo `+` suma números, pero si uno de los dos lados es un texto convierte el otro en texto y los une <F id="09-2026-jls27" en="§15.18.1" />.
+
+## En Python la sangría hace el trabajo de las llaves
+
+<Desarrolla tema="python" />
+
+<Codigo ejemplo="leer-otros-lenguajes/particula" archivo="particula.py" />
+
+No hay llaves, ni punto y coma, ni un tipo escrito. Un bloque empieza detrás de una línea acabada en dos puntos y dura mientras las líneas sigan metidas hacia dentro. Si solo lleva una sentencia, puede ir en la misma línea, como en `if x < 0: return` <F id="06-2026-python-full-grammar-specification" en="regla block" />. La sangría, que en C era una ayuda para quien lee, aquí forma parte del programa, así que sacar una línea hacia la izquierda la saca del bloque.
+
+`def` declara una función. `mover(self)` lleva entre los paréntesis lo que C++ y Java dejan sin escribir. Al llamar a `p.mover()`, la partícula de delante del punto llega como primer argumento, y la costumbre es llamarlo `self` <F id="09-2026-python-glossary" en="«method»" />. Dentro no se puede abreviar, así que el campo es siempre `self.x`.
+
+`__init__`, con dos guiones bajos a cada lado, se ejecuta al crear una partícula <F id="09-2015-downey-think-python-2nd-edition" en="§17.5" />. `Particula(0, 3)` pasa dos argumentos y `__init__` declara tres parámetros, porque también aquí el primero, `self`, lo pone Python. No hace falta `new`. Y busca dónde se declaran los campos: en ningún lugar. `self.x = x` crea el campo `x` al darle valor, igual que `x = 0` creaba la variable.
+
+`range(1, 4)` da 1, 2 y 3, porque se para antes de llegar al segundo número. En `f"paso {paso}: x = {p.x}"`, la `f` de delante hace que lo que va entre llaves se calcule y se cambie por su valor.
+
+En otros programas sí verás tipos. `x: int` dice que se espera un entero, y `-> None`, que la función no devuelve nada. Son *anotaciones*, escritas para quien lee y para los programas que revisan el código, y Python no las comprueba al ejecutar <F id="09-2026-python-glossary" en="«type hint»" />. Esta clase pide dos enteros y le dan dos textos:
+
+<Codigo ejemplo="leer-otros-lenguajes/anotaciones" archivo="anotada.py" />
+
+<Salida ejemplo="leer-otros-lenguajes/anotaciones" paso="ejecutar" />
+
+El `+` ha pegado un texto detrás del otro y nadie ha protestado. Para que alguien lo haga hay que pasar antes un programa que revise los tipos.
+
+No hay `main`. Python ejecuta el archivo de arriba abajo, y para él `class Particula:` es una instrucción más, la que crea la clase. Por eso la clase va antes de la línea que la usa.
+
+<Nota titulo="La línea que verás al final de muchos programas">
+
+Es `if __name__ == "__main__":`. Añade `print(__name__)` a `particula.py`, arráncalo y escribirá `__main__`. Tráelo después desde otro archivo con `import particula`, y escribirá `particula`. Esa variable le dice al archivo si lo has arrancado tú o si lo ha pedido otro <F id="09-2015-downey-think-python-2nd-edition" en="§14.9" />. A quien lo pide el bucle de prueba le estorba, y si está colgado de ese `if` se lleva la clase sola.
+
+</Nota>
+
+Que los campos se creen al darles valor es cómodo, hasta que escribes uno mal. Aquí alguien quiere que la partícula vaya más deprisa y escribe `p.vel = 10`, pero el campo se llama `v`:
+
+<Codigo ejemplo="leer-otros-lenguajes/vel-mal-escrita" archivo="acelerar.py" resalta="11, 15" />
+
+La última línea, `vars(p)`, da los campos que tiene la partícula en ese momento.
+
+<Predice
+  id="acelerar"
+  pregunta="La partícula nace con velocidad 3. ¿Qué pasa al moverla tres veces?"
+  ejemplo="leer-otros-lenguajes/vel-mal-escrita"
+  paso="python"
+>
+  <Opcion salida="AttributeError">Python se para, porque una `Particula` no tiene `vel`</Opcion>
+  <Opcion salida="paso 3: x = 30">Las posiciones son 10, 20 y 30</Opcion>
+  <Opcion salida="paso 3: x = 9">Las posiciones son 3, 6 y 9, como si no hubieras escrito nada</Opcion>
+  <Respuesta>
+  `p.vel = 10` ha creado un campo nuevo que nadie lee, y `vars(p)` enseña los tres. `mover` sigue sumando `v`, que vale 3. No hay ningún error que señalar, porque para Python has pedido algo perfectamente legal.
+
+  <Salida ejemplo="leer-otros-lenguajes/vel-mal-escrita" paso="python" />
+
+  </Respuesta>
+</Predice>
+
+En Java los campos se declaran en la clase, y la misma errata no pasa de la compilación:
+
+<Salida ejemplo="leer-otros-lenguajes/vel-mal-escrita" paso="java" />
+
+## Rust pide que se diga quién va a cambiar qué
+
+<Desarrolla tema="rust" />
+
+<Codigo ejemplo="leer-otros-lenguajes/particula" archivo="particula.rs" />
+
+`fn` declara una función y `let`, una variable. El tipo va detrás del nombre, después de dos puntos, y `i32` es un entero con signo de 32 bits, lo que mide un `int` en esta máquina. En `let mut p` no hay ningún tipo porque el compilador lo deduce, mientras que en los parámetros es obligatorio escribirlo <F id="10-2026-the-rust-programming-language-print" en="§3.3, «Parameters»" />.
+
+El tipo está partido en dos trozos. `struct Particula` lleva los campos, separados por comas, e `impl Particula` (de *implementation*) lleva las funciones. No hay constructor. `Particula { x: 0, v: 3 }` nombra cada campo y le da su valor, y si te dejas uno, no compila.
+
+`mover(&mut self)` escribe el primer parámetro, como Python, y añade algo que los demás callan, qué va a hacer con él. Se entiende mejor empezando por `informar`, que está suelta y lo lleva todo a la vista. Su parámetro es `p: &Particula` y quien la llama escribe `&p`. Ese `&` crea una referencia, un puntero que Rust vigila. La partícula sigue siendo de la variable `p`, y por eso a pasarla así lo llama *prestar* <F id="10-2026-the-rust-programming-language-print" en="§4.2" />. Prestada con `&` se puede mirar y nada más, que es lo que `informar` necesita. `mover` tiene que escribir en ella y lo pide con `&mut`. Si estuviera suelta, su parámetro sería `p: &mut Particula`. Dentro del `impl` el tipo ya se sabe, y basta con `&mut self` <F id="10-2026-the-rust-programming-language-print" en="§5.3, «Method Syntax»" />.
+
+El `mut` de `let mut p` es otro permiso, y sin él una variable de Rust conserva para siempre el primer valor que se le dio <F id="10-2026-the-rust-programming-language-print" en="§3.1" />. Va al revés que C, donde lo que se marca es lo que no va a cambiar, con `const`.
+
+Para escribir está `println!`, con sus `{}` como los de C++. La exclamación avisa de que es una <T id="macro" adelanto="algo que el compilador cambia por código antes de traducir el programa">macro</T> <F id="10-2026-the-rust-programming-language-print" en="§1.2, «The Anatomy of a Rust Program»" />, y en este programa se usa como cualquier función. En `for paso in 1..=3`, el `=` del rango incluye el último número. `1..3` se pararía en el 2, igual que `range(1, 3)`.
+
+`main` es el principio, como en C, sin nada que devolver.
+
+## Cómo dice cada lenguaje que no ha encontrado nada
+
+<Desarrolla tema="buscar-y-no-encontrar" />
+
+En <C id="leer-un-programa">Leer un programa en C</C> hay una función `buscar` que recorre la caja mirando qué partícula está en una casilla. Al volver tiene que decir cuál es, y en C lo natural es devolver su dirección, o `nullptr` si en esa casilla no hay nadie. Es una función pequeña que obliga a un lenguaje a enseñar mucho, porque hay que recorrer una lista, comparar y decir «aquí no hay nadie». En Java:
+
+<Codigo ejemplo="leer-otros-lenguajes/buscar" archivo="Buscar.java" region="buscar" />
+
+`Particula[]` es un array de partículas y `for (Particula p : caja)` lo recorre entero, como el `for` de C++. `buscar` lleva `static` porque no trabaja con ningún objeto que vaya delante de un punto. Cuando no encuentra nada devuelve `null`, y quien la llama tiene que preguntar antes de usar el resultado:
+
+<Codigo ejemplo="leer-otros-lenguajes/buscar" archivo="Buscar.java" region="usar" />
+
+`{ new …, … }` crea el array con su contenido, y `new int[] { 3, 5 }` hace otro con las dos casillas que se van a buscar. En la 3 hay una partícula y en la 5 no. El mismo programa en Python:
+
+<Codigo ejemplo="leer-otros-lenguajes/buscar" archivo="buscar.py" region="buscar" />
+
+Los corchetes hacen una lista. `None` es la manera de Python de decir que no hay nada, y `p is not None` pregunta si lo que ha llegado es otra cosa. (`is` y `==` no preguntan lo mismo, y la diferencia se ve en <C id="formas-de-llegar-a-un-objeto">Cómo se llega a un objeto</C>.) Si no se cumple el `if`, se hace lo que cuelga del `else`, también con dos puntos y sangría.
+
+En Rust, lo más interesante está en la primera línea:
+
+<Codigo ejemplo="leer-otros-lenguajes/buscar" archivo="buscar.rs" region="buscar" />
+
+<Diseccion id="dis-firma-en-rust" />
+
+El resultado es un `Option<&Particula>`, que solo puede ser una de dos cosas, `Some(p)` con la partícula dentro o `None`. El `None` del final va sin `return` y sin punto y coma, porque en Rust una función devuelve el valor de su última expresión <F id="10-2026-the-rust-programming-language-print" en="§3.3, «Functions with Return Values»" />. Para sacar la partícula hay que abrir el resultado, y eso hace `match`:
+
+<Codigo ejemplo="leer-otros-lenguajes/buscar" archivo="buscar.rs" region="usar" />
+
+`match` compara con cada caso y ejecuta lo que hay detrás de la flecha `=>` del que encaja. En `Some(p)`, además, le pone el nombre `p` a lo que venía dentro. El compilador comprueba que no falte ninguno <F id="10-2026-the-rust-programming-language-print" en="§6.2, «Matches Are Exhaustive»" />.
+
+Los tres programas escriben lo mismo mientras no quites la comprobación, que es lo primero que se olvida cuando hay prisa.
+
+<Predice id="sin-comprobar" pregunta="Los tres programas llaman a `buscar` con la casilla 5, que está vacía, y leen `p.v` sin comprobar nada. ¿En cuáles te enteras antes de ejecutar?">
+  <Opcion>En los tres</Opcion>
+  <Opcion>En Java y en Rust, que tienen tipos y se compilan</Opcion>
+  <Opcion correcta>Solo en Rust</Opcion>
+  <Respuesta>
+  Para el compilador de Java, `buscar` devuelve una `Particula` y una `Particula` tiene campo `v`. Que pueda venir `null` no consta. En Rust sí, porque `Option<&Particula>` es otro tipo y no tiene ningún campo `v`. El programa de Java compila, encuentra la partícula de la casilla 3 y se para en la 5:
+
+  <Salida ejemplo="leer-otros-lenguajes/sin-comprobar" paso="java" />
+
+  </Respuesta>
+</Predice>
+
+Lo que escribe Java al pararse es una <T id="excepcion" adelanto="un aviso de error que interrumpe el programa y sube por las llamadas hasta que alguien lo atiende">excepción</T>, que interrumpe el programa y dice en qué línea ha sido. La lanza al leer un campo a través de `null` <F id="09-2026-jls27" en="§15.11.1" />. Python hace lo mismo con otro nombre:
+
+<Salida ejemplo="leer-otros-lenguajes/sin-comprobar" paso="python" />
+
+Y Rust no llega a hacer el ejecutable:
+
+<Salida ejemplo="leer-otros-lenguajes/sin-comprobar" paso="rust" />
+
+La ayuda propone `p.unwrap()`, que abre el `Option` sin mirar y para el programa si dentro había `None`. Compila, y te deja donde estaban Java y Python.
+
+En C, el programa equivalente lee a través de un puntero nulo, algo que la norma deja sin definir. <Epi c="observacion">Compilado aquí con GCC 15.2, encuentra la casilla 3 y muere en la 5 por una violación de segmento</Epi>, sin decir en qué línea.
+
+## TypeScript escribe tipos que se borran antes de ejecutar
+
+<Desarrolla tema="typescript" />
+
+<Codigo ejemplo="leer-otros-lenguajes/particula" archivo="particula.ts" />
+
+Es JavaScript, el lenguaje de las páginas web, con tipos detrás de los nombres. `number` vale para casi todos los números, con decimales o sin ellos, y es un `double` de los de C, así que los enteros muy grandes dejan de ser exactos (<C id="coma-flotante">Números con coma</C>). La función `mover` va dentro de la clase sin ninguna palabra delante, el constructor se llama `constructor`, y para los campos hay que escribir siempre `this.x`. La clase se usa con `new`, como en Java.
+
+`const` declara un nombre que no se va a dar a otra cosa y `let`, uno que sí puede cambiar, como el `paso` del bucle. En `const informar = (paso: number, p: Particula): void => { … }` hay una función sin nombre guardada en una constante, una *función flecha*, que se llama así por el `=>` que separa los parámetros del cuerpo y que llegó a JavaScript en 2015 <F id="05-2020-wirfsbrock-eich-hopl4-javascript-first-20-years" en="§21.3.5" />. El texto va entre comillas invertidas, y cada `${…}` se calcula y se cambia por su valor. No hay `main`. El archivo se ejecuta de arriba abajo, como en Python. Si en otro programa ves ángulos, como en `primera<Particula>(caja)`, son el hueco para un tipo que ya conoces de C++ <F id="08-guide-2026-typescript-handbook-generics" en="«Hello World of Generics»" />.
+
+Node, el programa que ejecuta esto, no mira los tipos. <Epi c="observacion">La versión 24.21, que es la de estas pruebas, los cambia por espacios antes de empezar</Epi>, y lo que queda es JavaScript corriente:
+
+<Salida ejemplo="leer-otros-lenguajes/lo-que-no-se-escribe" paso="typescript" />
+
+Hay unas pocas cosas de TypeScript que no se pueden borrar sin más. La que más verás es `enum`, una lista de nombres que, si no dices otra cosa, llevan un número cada uno. El programa los necesita mientras corre:
+
+<Codigo ejemplo="leer-otros-lenguajes/enum" archivo="color.ts" />
+
+Node 24.21 se niega a ejecutarlo:
+
+<Salida ejemplo="leer-otros-lenguajes/enum" paso="node" />
+
+Hay que traducirlo antes a JavaScript con otro programa, `tsc`, y ejecutar lo que escribe. Entonces sale `el azul es el 1`, porque se empieza a contar por 0.
+
+Ese mismo `tsc` es el que comprueba los tipos. Para eso lee el archivo entero y no necesita ejecutar nada. Node y `tsc` son dos programas distintos y no siempre se ponen de acuerdo, y por eso `x = 0` tenía dos respuestas. `tsc` dice que nadie ha declarado `x`:
+
+<Salida ejemplo="leer-otros-lenguajes/x-igual-a-cero" paso="tsc" />
+
+<Epi c="observacion">Node 24.21 lo ejecuta tal cual y escribe `0`.</Epi> En el JavaScript original, dar valor a un nombre sin declarar creaba una variable visible en todo el programa <F id="05-2020-wirfsbrock-eich-hopl4-javascript-first-20-years" en="§3.1" />. Desde 2009 hay un modo estricto que lo prohíbe <F id="05-2020-wirfsbrock-eich-hopl4-javascript-first-20-years" en="fig. 1 y §20.1.1" />, pero hay que activarlo, y un archivo suelto como este no lo activa. <Epi c="observacion">Basta con añadirle una línea `export {};` para que Node lo trate como un módulo, y entonces se para con un `ReferenceError`.</Epi> En un proyecto de verdad, `tsc` se pasa antes de ejecutar para que nadie dependa de eso.
+
+## En Bash casi todo es una orden
+
+<Desarrolla tema="bash" />
+
+<Codigo ejemplo="leer-otros-lenguajes/particula" archivo="particula.sh" />
+
+La primera línea, `#!/usr/bin/env bash`, dice qué programa tiene que leer el resto. Solo cuenta cuando ejecutas el archivo por su nombre, porque el núcleo del sistema operativo mira esos dos primeros caracteres, `#!`, y arranca lo que va detrás. Para Bash, que la lee después, es un comentario, como todo lo que empieza por `#`.
+
+`x=0` y `v=3` dan valor a dos variables, sin espacios alrededor del igual por lo que ya sabes. Una variable de Bash guarda texto si no pides otra cosa, también cuando el texto es `3`. Para leerla se pone `$` delante.
+
+Los paréntesis de `mover()` están siempre vacíos. Los argumentos se escriben detrás del nombre al llamarla, separados por espacios como los de cualquier orden, y dentro se leen por su posición, `$1` y `$2`. `local` hace que esa `x` sea de la función. Las cuentas van entre `$((` y `))`, porque fuera de ahí `x + v` sería una orden llamada `x`.
+
+En `mover` no hay ningún `return`, y eso que Bash tiene uno. Alguien ha probado a usarlo, y lee el resultado en `$?`, que es donde lo deja la última orden ejecutada:
+
+<Codigo ejemplo="leer-otros-lenguajes/return-en-bash" archivo="con-return.sh" />
+
+<Predice
+  id="return-en-bash"
+  pregunta="La primera llamada escribe `de 0 a 3`. ¿Qué escribe la segunda, que tendría que llegar a la casilla 260?"
+  ejemplo="leer-otros-lenguajes/return-en-bash"
+  paso="ejecutar"
+>
+  <Opcion salida="de 250 a 260">`de 250 a 260`</Opcion>
+  <Opcion salida="de 250 a 255">`de 250 a 255`, porque no cabe más</Opcion>
+  <Opcion salida="de 250 a 4">`de 250 a 4`</Opcion>
+  <Respuesta>
+  `return` da el <T id="codigo-de-salida">código de salida</T>, el número con el que una orden dice si ha ido bien, y ese número tiene 8 bits. De 260 quedan los ocho de abajo, que son un 4.
+  </Respuesta>
+</Predice>
+
+Con números pequeños el programa funciona, así que nadie lo nota hasta que la partícula llega lejos. Para entregar un resultado, una función de Bash lo escribe con `echo`, y `$( … )` recoge lo que iba a salir por la pantalla y lo deja en su lugar:
+
+<Diseccion id="dis-sustitucion-en-bash" />
+
+`for paso in 1 2 3; do … done` recorre las palabras que hay detrás de `in`. Los bloques no tienen un signo común. Un bucle va de `do` a `done` y un `if`, de `then` a `fi`, que es `if` al revés.
+
+## Lo que ocurre sin estar escrito
+
+<Desarrolla tema="lo-que-no-se-escribe" />
+
+Ya sabes leer lo que hay en las siete versiones. Falta lo que no se ve, y es donde más se equivoca quien llega de otro lenguaje, porque busca en el texto algo que el lenguaje hace por su cuenta. Vuelve al instrumento y enciende lo que está sin escribir. Aparece en otro color, en el punto exacto en que ocurre:
+
+<Instrumento id="ins-lo-que-no-se-escribe" escena="lo-que-falta" />
+
+Nada de eso es una manera de hablar, y se puede comprobar. En Python y en Rust, el objeto que llega a `mover` se puede escribir entre los paréntesis, y el programa hace lo mismo. Así queda el bucle de cada uno:
+
+<Codigo ejemplo="leer-otros-lenguajes/lo-que-no-se-escribe" archivo="explicita.py" region="bucle" />
+
+<Codigo ejemplo="leer-otros-lenguajes/lo-que-no-se-escribe" archivo="explicita.rs" region="bucle" />
+
+En Rust, además, hay un `&mut p` que nadie había escrito. `mover` pide la partícula prestada para cambiarla, y con el punto el préstamo lo hace Rust <F id="10-2026-the-rust-programming-language-print" en="§5.3, «Where’s the -> Operator?»" />. Para llamar a `informar`, que va sin punto, el `&` de `&p` lo tuviste que escribir tú.
+
+En C++ y en Java el objeto es `this`, y el compilador lo pone delante de cada campo. Ya has visto las otras dos llamadas de C++ que no aparecen en el texto, la del destructor al cerrar un bloque y la que hace `delete` antes de liberar la memoria. En Java, el `+` convierte cada número en un texto antes de unirlos. En TypeScript se borran los tipos, como acabas de leer.
+
+Bash es el que más esconde. Para recoger lo que escribe `mover`, cada `$( … )` crea un <T id="proceso">proceso</T> hijo, y `strace` los puede contar. Aquí anota en un archivo cada llamada al sistema `clone`, que es la que crea procesos, mientras el programa corre. La última línea es la cuenta:
+
+<Salida ejemplo="leer-otros-lenguajes/lo-que-no-se-escribe" paso="bash" />
+
+Tres pasos, tres procesos, para hacer tres sumas. Crear un proceso cuesta mucho más que sumar, y por eso un bucle de Bash con un `$( … )` dentro va tan despacio. Hay otra consecuencia. La función trabaja en el hijo, así que nada de lo que cambie en sus variables llega al padre. Lo único que vuelve es el texto.
+
+## Quita una pieza y lee lo que te contestan
+
+<Desarrolla tema="lo-que-contesta-el-compilador" />
+
+La forma más rápida de saber para qué sirve una pieza es quitarla. Estos cuatro programas son los de antes con un solo cambio en cada uno:
+
+- en Rust, `let p` donde ponía `let mut p`;
+- en Python, el cuerpo del `for` pegado al margen;
+- en C++, `const Particula p{0, 3};`;
+- en Bash, `x = 0` con espacios.
+
+<Predice id="cual-termina" pregunta="Uno de los cuatro mueve la partícula y escribe los tres pasos como si nada. ¿Cuál?">
+  <Opcion>El de Rust</Opcion>
+  <Opcion>El de Python</Opcion>
+  <Opcion>El de C++</Opcion>
+  <Opcion correcta>El de Bash</Opcion>
+  <Respuesta>
+  Se queja de `x`, como al principio del capítulo, y sigue. Y acierta por casualidad. La `x` que no llegó a crearse se lee como un texto vacío, y dentro de `$(( … ))` un texto vacío vale 0.
+
+  <Salida ejemplo="leer-otros-lenguajes/falta-una-pieza" paso="bash" />
+
+  </Respuesta>
+</Predice>
+
+Los que se niegan mandan un mensaje, y todos traen lo mismo que los del compilador de C, el archivo, la línea, el trozo señalado y la causa. Cambia el orden y poco más. Cuando un mensaje de un lenguaje nuevo te parezca indescifrable, busca primero esas cuatro cosas. Rust dice qué pasa, dónde y cómo arreglarlo:
+
+<Salida ejemplo="leer-otros-lenguajes/falta-una-pieza" paso="rust" />
+
+`mover` pide la partícula con `&mut self`, para cambiarla, y `p` no ha dado permiso. C++ protesta por la misma razón con otras palabras. `this` apunta a un objeto `const` y `mover` no lleva `const` detrás de los paréntesis, así que no ha prometido dejarlo como está. A esa promesa la llama *qualifiers*, calificadores:
+
+<Salida ejemplo="leer-otros-lenguajes/falta-una-pieza" paso="cpp" />
+
+Python se da cuenta antes de ejecutar la primera línea, porque la sangría es parte de su gramática:
+
+<Salida ejemplo="leer-otros-lenguajes/falta-una-pieza" paso="python" />
+
+## Dónde se cuenta entera cada construcción
+
+<Desarrolla tema="tabla-de-construcciones" />
+
+Aquí está todo lo que has leído, con el capítulo que lo explica a fondo. Vuelve a esta tabla cuando un programa traiga algo que no reconozcas.
+
+<Comparativa titulo="Qué es esto y dónde se explica">
+
+| Se escribe | Lenguaje | Qué hace | Capítulo |
+|---|---|---|---|
+| `class`, `public:`, `private:` | C++ | Declara un tipo y qué se puede usar desde fuera | <C id="clases">Una clase y su invariante</C> |
+| `T(…) : campo{…}` y `~T()` | C++ | Lo que se hace al nacer y al morir un objeto | <C id="construir-y-destruir">Construir y destruir</C> |
+| `namespace`, `::` | C++ | Agrupa nombres y entra en el grupo | <C id="simbolos-y-contexto">El contexto manda</C> |
+| `std::vector<int>` | C++ | Rellena el hueco de una plantilla | <C id="parametrizar">Parametrizar lo que estaba fijo</C> |
+| `T&` en una declaración | C++ | Otro nombre para un objeto | <C id="referencias">Referencias</C> |
+| `auto` | C++ | El compilador escribe el tipo | <C id="deduccion-con-auto">Lo que deducen auto y decltype</C> |
+| `[](…) { … }` | C++ | Una función sin nombre | <C id="paquetes-y-lambdas">Paquetes y lambdas</C> |
+| `static_cast<T>(…)` | C++ | Una conversión pedida por escrito | <C id="conversiones">Conversiones y moldes</C> |
+| `new`, `delete` | C++ | Crea y destruye un objeto que no depende de un bloque | <C id="construir-y-destruir">Construir y destruir</C> |
+| `std::cout <<` | C++ | Manda a la salida lo que hay a la derecha | <C id="operadores">Operadores para tus tipos</C> |
+| `std::println` | C++ | Escribe un texto con huecos `{}` | <C id="de-cpp20-a-cpp23">Lo que trajeron C++20 y C++23</C> |
+| `public static void main` | Java | Por dónde empieza el programa | <C id="jvm">La máquina virtual de Java</C> |
+| `new T(…)`, `this` | Java | Crea un objeto; el objeto con el que se trabaja | <C id="objetos-en-java">Qué hay dentro de un objeto de Java</C> |
+| `+` con un texto | Java | Convierte en texto y une | <C id="cadenas-en-java">Las cadenas de Java</C> |
+| La sangría y los dos puntos | Python | Marcan los bloques | <C id="criterios-de-diseno-de-lenguajes">Cómo se juzga un lenguaje</C> |
+| `x = 0`, `self.x = x` | Python | Crean el nombre al darle valor | <C id="nombres-en-python">En Python las variables son nombres</C> |
+| `None`, `is` | Python | El objeto que indica «nada» y la pregunta «¿es el mismo?» | <C id="formas-de-llegar-a-un-objeto">Cómo se llega a un objeto</C> |
+| `let`, `let mut` | Rust | Una variable que no cambia y otra que sí | <C id="propiedad-en-rust">En Rust cada valor tiene un dueño</C> |
+| `&x`, `&mut x`, `&self` | Rust | Prestar para mirar o para cambiar | <C id="prestamos">Prestar un valor sin entregarlo</C> |
+| `impl`, `Option<T>` | Rust | Funciones de un tipo; un valor o ninguno | <C id="rasgos-en-rust">Rasgos y genéricos en Rust</C> |
+| `x: number` | TypeScript | Un tipo que se borra antes de ejecutar | <C id="genericos-comparados">Genéricos en otros lenguajes</C> |
+| `local`, `$x` | Bash | Una variable de la función; leer una variable | <C id="ambito-y-vida">Cuatro preguntas sobre un nombre</C> |
+| `$( … )` | Bash | Recoge lo que escribe una orden, en otro proceso | <C id="procesos">Un programa en marcha</C> |
+
+</Comparativa>
+
+## El mismo signo con otro significado
+
+<Desarrolla tema="falsos-amigos" />
+
+Los errores más tontos al cambiar de lenguaje vienen de lo que creías saber, porque un signo desconocido te hace mirar y uno conocido no.
+
+<Comparativa titulo="Signos que se escriben igual">
+
+| Signo | Lenguaje | Qué quiere decir |
+|---|---|---|
+| `&` delante de un nombre | C y C++ | La dirección de ese objeto |
+| `&` detrás de un tipo | C++ | Lo que se declara es otro nombre de un objeto |
+| `&` delante de un nombre | Rust | Un préstamo |
+| `&` detrás de una orden | Bash | Lanza la orden y no espera a que acabe |
+| `const` | C++ | El objeto no se cambia a través de ese nombre |
+| `const` | TypeScript | El nombre no pasa a otra cosa, aunque el objeto cambie |
+| `new` | C++ | Da un puntero, y alguien tiene que escribir `delete` |
+| `new` | Java | Da una referencia, y del final se ocupa el recolector |
+| `let` | Rust | Una variable que no cambia, salvo con `mut` |
+| `let` | TypeScript | Una variable que puede cambiar |
+| `<<` | C++ | Corre los bits de un entero, y con `cout` delante, escribe |
+| `:` | C++ | Entre otras cosas, abre la lista de inicialización, cierra `public` y separa las dos mitades de `for (… : …)` |
+| `:` | Python | Acaba la primera línea de un bloque, y separa un nombre de su anotación |
+| `:` | Rust y TypeScript | Separa un nombre de su tipo |
+
+</Comparativa>
+
+Faltan usos más raros. `:` también parte la condición `? :` y va detrás de cada `case`, en C++ precede a la clase base (`class Bola : public Particula`) y en Python corta un trozo de una lista (`caja[1:3]`).
+
+Con las palabras pasa igual. Este capítulo ha usado *referencia* al hablar de C++, de Java y de Rust, y cada vez quería decir una cosa:
+
+<Comparativa titulo="Tres cosas que se llaman referencia">
+
+| Lenguaje | Se escribe | Qué es | ¿Puede pasar a otro objeto? |
+|---|---|---|---|
+| C++ | `Particula& q = p;` | Otro nombre de un objeto | No |
+| Java | `Particula q = p;` | Un valor que lleva a un objeto, o `null` | Sí, con `q = otra` |
+| Rust | `let q = &p;` | Un puntero que el compilador vigila | Solo si se declara con `mut` |
+
+</Comparativa>
+
+Lo de `const` lo tienes delante desde hace rato. En la versión de TypeScript la partícula se declara con `const p` y aun así se mueve, porque lo fijo es a qué se refiere `p`. La de C++ con `const` no llegó a compilar.
+
+Falta el signo más engañoso, el `=`. Estas tres líneas están escritas en C, C++, Java, Python y Rust, con los adornos de cada uno. Hay una partícula `p` con `x` a 0, se hace `otra = p` y después `otra.x = 100`. Las de Java, por ejemplo:
+
+<Codigo ejemplo="leer-otros-lenguajes/la-misma-asignacion" archivo="Copia.java" region="copia" />
+
+<Predice
+  id="otra-igual-a-p"
+  pregunta="¿Qué escribe la versión de Java?"
+  ejemplo="leer-otros-lenguajes/la-misma-asignacion"
+  paso="java"
+>
+  <Opcion salida="p.x = 0, otra.x = 100">`p.x = 0, otra.x = 100`</Opcion>
+  <Opcion salida="p.x = 100, otra.x = 100">`p.x = 100, otra.x = 100`</Opcion>
+  <Opcion salida="p.x = 0, otra.x = 0">`p.x = 0, otra.x = 0`</Opcion>
+  <Respuesta>
+  Hay una sola partícula. Después de `otra = p`, los dos nombres llevan a ella, y lo que se cambia por uno se ve por el otro.
+  </Respuesta>
+</Predice>
+
+En C++, el programa equivalente se lee casi igual y hace otra cosa:
+
+<Codigo ejemplo="leer-otros-lenguajes/la-misma-asignacion" archivo="copia.cpp" region="copia" />
+
+<Salida ejemplo="leer-otros-lenguajes/la-misma-asignacion" paso="cpp" />
+
+C hace lo mismo que C++, una copia con sus propios campos. Python, lo mismo que Java. Y Rust ni copia ni comparte. Después de `let mut otra = p;` la partícula es de `otra`, y no deja volver a usar `p`:
+
+<Salida ejemplo="leer-otros-lenguajes/la-misma-asignacion" paso="rust" />
+
+Ese mensaje da la razón del rechazo, que `Particula` no es `Copy`. Los tipos `Copy` son los que Rust duplica al asignarlos, y los enteros están entre ellos <F id="10-2026-the-rust-programming-language-print" en="§4.1, «Stack-Only Data: Copy»" />. Una `struct` pequeña también puede serlo si se pide en su declaración. Con la línea `#[derive(Clone, Copy)]`, el mismo programa compila y acaba habiendo dos partículas:
+
+<Codigo ejemplo="leer-otros-lenguajes/copiar-un-entero" archivo="copiable.rs" resalta="1" />
+
+<Salida ejemplo="leer-otros-lenguajes/copiar-un-entero" paso="rust" />
+
+En Java pasa algo parecido. Lo que se comparte son los objetos, y un `int` no lo es. Si `p` vale 0 y escribes `int otra = p;`, `otra` tiene su propio número, y al ponerla a 100 el de `p` no se mueve <F id="09-2026-jls27" en="§4.12.1" />.
+
+<Salida ejemplo="leer-otros-lenguajes/copiar-un-entero" paso="java" />
+
+Lo que queda después de `otra = p`, según el lenguaje y según qué sea `p`:
+
+<Comparativa titulo="Cuántos hay después de la asignación">
+
+| Lenguaje | Si `p` es un entero | Si `p` es una partícula |
+|---|---|---|
+| C y C++ | Dos enteros | Dos partículas |
+| Java | Dos enteros | Una, con dos nombres |
+| TypeScript | Dos números | Una, con dos nombres |
+| Python | Uno, con dos nombres, y no se nota porque un entero no se puede cambiar | Una, con dos nombres |
+| Rust | Dos enteros | Una, y `p` ya no sirve. Con `Copy`, dos |
+
+</Comparativa>
+
+En Bash no hay partículas que repartir. `otra=$p` copia el texto.
+
+Sabes leer esa línea en todos estos lenguajes, y con eso no basta para saber cuántas partículas hay. La respuesta está en la memoria y no en el texto. Qué hay ahí cuando un programa dice que tiene una partícula, y qué guarda exactamente una variable, se cuenta en <C id="objetos-y-valores">Qué hay en la memoria</C>.
+
+## Ejercicios
+
+<Ejercicio id="leer-ruby" titulo="Un lenguaje que no te han enseñado" tipo="lapiz">
+
+Esta es la partícula en Ruby, que no ha salido en el capítulo.
+
+<Codigo ejemplo="leer-otros-lenguajes/en-ruby" archivo="particula.rb" />
+
+Contesta a las cinco preguntas, di dónde está el constructor y qué crees que hacen `@x` y `attr_reader :x`.
+
+<Pista>
+
+Mira qué palabra aparece tantas veces como bloques hay. Y compara `@x` con lo que harías en Python.
+
+</Pista>
+
+<Solucion>
+
+Las variables se crean al darles valor, como en Python (`p = …`). Las funciones se declaran con `def`. Los bloques empiezan en `class`, `def` o `do` y acaban en `end`, y la sangría vuelve a ser cortesía. Se imprime con `puts`, y dentro del texto `#{…}` hace lo que `{…}` en Python. No hay `main`, así que el archivo se ejecuta de arriba abajo.
+
+El constructor es `initialize`, que se ejecuta al escribir `Particula.new(0, 3)`. `@x` es el campo `x` del objeto, lo que en Python sería `self.x`. Desde fuera un campo no se puede leer, y `attr_reader :x` crea una función `x` que lo devuelve, así que `p.x` es una llamada sin paréntesis. `1..3` incluye el 3, porque salen tres pasos.
+
+El error más probable es suponer que `1..3` se para en el 2, por parecido con Rust. En un lenguaje nuevo, un rango hay que comprobarlo siempre.
+
+<Salida ejemplo="leer-otros-lenguajes/en-ruby" paso="ejecutar" />
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="sumar-textos" titulo="Doce o tres" tipo="lapiz">
+
+En Java, ¿qué escriben `System.out.println("" + 1 + 2);` y `System.out.println(1 + 2 + "");`? ¿Y qué hace Python con `print("paso " + 1)`?
+
+<Pista>
+
+El `+` se hace de izquierda a derecha. En cada uno, mira si alguno de los dos lados es ya un texto.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="leer-otros-lenguajes/sumar-textos" archivo="Textos.java" />
+
+<Salida ejemplo="leer-otros-lenguajes/sumar-textos" paso="java" />
+
+En la primera, `"" + 1` tiene un texto a la izquierda y da el texto `1`. Con él, `+ 2` vuelve a unir y sale `12`. En la segunda, `1 + 2` son dos números y suman 3, que después se une a un texto vacío. Los paréntesis arreglan la confusión, `"" + (1 + 2)`.
+
+Python no convierte por su cuenta y se para:
+
+<Salida ejemplo="leer-otros-lenguajes/sumar-textos" paso="python" />
+
+Por eso en Python se escribe `f"paso {paso}"` o `"paso " + str(paso)`.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuantas-cosas-calladas" titulo="Quién calla más" tipo="instrumento">
+
+En la escena «lo que falta» del instrumento, cuenta en cada lenguaje cuántas cosas ocurren sin estar escritas durante una sola vuelta del bucle. ¿Cuál es el que más calla? ¿Y el que menos?
+
+<Pista>
+
+Avanza hasta el principio de la segunda vuelta y ve apuntando lo que aparece en el otro color hasta el principio de la tercera.
+
+</Pista>
+
+<Solucion>
+
+C no calla nada en esa vuelta, porque lo que hace está en el texto, `&p` incluido. Python, Rust y TypeScript callan una cosa, que el objeto llega a `mover` sin verse entre los paréntesis (en Rust, además, prestado para cambiarlo). Los tipos de TypeScript no cuentan aquí, porque se borraron antes de la primera vuelta. En C++ son dos, el objeto y el `this->` que falta delante de `x` y de `v`. Java y Bash empatan a tres. Java calla lo mismo que C++ y convierte los números en texto. Bash crea un proceso, lee los textos como números para sumarlos y, al final, espera al proceso y recoge lo que ha escrito.
+
+Callar mucho no es un defecto por sí mismo. El proceso de más de Bash no importa en un programa que da tres vueltas y sí en uno que da un millón.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="frenar" titulo="Una función que cambia lo que recibe" tipo="codigo">
+
+Escribe en Python, en Java y en Rust una función suelta `frenar`, sin ponerla dentro de `Particula`, que reciba una partícula y le quite 1 a la velocidad. Llámala con una partícula de velocidad 3 y comprueba que después vale 2.
+
+<Pista>
+
+En Java no hay funciones sueltas de verdad: ponla con `static` en la clase de `main`. En Rust, piensa qué permiso tiene que pedir y qué tiene que escribir quien la llama.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="leer-otros-lenguajes/frenar" archivo="frenar.py" region="frenar" />
+
+<Codigo ejemplo="leer-otros-lenguajes/frenar" archivo="Frenar.java" region="frenar" />
+
+<Codigo ejemplo="leer-otros-lenguajes/frenar" archivo="frenar.rs" region="frenar" />
+
+Las tres dejan la velocidad en 2:
+
+<Salida ejemplo="leer-otros-lenguajes/frenar" paso="rust" />
+
+En Python y en Java no se ve en la llamada que `frenar(p)` vaya a cambiar la partícula. En Rust lo dicen los dos lados, `p: &mut Particula` en la función y `frenar(&mut p)` en quien la llama. El error más probable es escribir `frenar(p)` en Rust. Compilaría solo si la función pidiera `p: Particula`, y entonces se quedaría con la partícula, como en el último apartado.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-no-se-olvide" titulo="Que nadie se olvide de comprobar" tipo="diseno">
+
+Vas a escribir `buscar` para un equipo de diez personas, y la casilla puede estar vacía. En Rust el tipo obliga a comprobarlo. Diseña algo parecido para Java y para C, y di qué parte del problema queda sin resolver en cada uno.
+
+<Pista>
+
+Quien llama tiene que recibir algo que no pueda usar como partícula sin abrirlo antes. Busca `java.util.Optional`. En C, piensa en qué devuelve la función y dónde deja la partícula.
+
+</Pista>
+
+<Solucion>
+
+En Java, `buscar` puede devolver un `Optional<Particula>`, un objeto que contiene una partícula o ninguna. Quien lo recibe no puede escribir `.v` directamente, porque un `Optional` no tiene ese campo, y tiene que sacarla con `orElse(…)`, con `ifPresent(…)` o con `get()`. Queda sin resolver que `get()` lanza una excepción si no había nada, igual que `unwrap()` en Rust, y que nada impide a un compañero devolver `null` en lugar del `Optional`.
+
+En C, la función puede devolver un `bool` que diga si ha encontrado algo y dejar la partícula en la dirección que recibe, `bool buscar(const struct particula caja[], int n, int x, struct particula *hallada)`. Así la respuesta «no hay» está en el resultado y no en un puntero que se puede usar sin mirar. Con `[[nodiscard]]` delante, el compilador avisa a quien no use el `bool`. Queda sin resolver que alguien lo guarde en una variable y no lo mire, y entonces leería en `hallada` lo que hubiera antes.
+
+La idea es la misma en los tres lenguajes, que «no hay» deje de parecerse a «aquí la tienes». Rust la hace cumplir en todas las llamadas. En Java y en C depende de que nadie se la salte.
+
+</Solucion>
+
+</Ejercicio>

@@ -16,6 +16,7 @@
 | `resalta` | Opcional. Líneas que se resaltan, contadas desde la primera del trozo: `"2"`, `"1-3, 5"`. |
 | `llamadas` | Opcional. Una llamada numerada por línea: su número en el trozo o un texto que solo aparece en ella, `{[3, 'malloc(sizeof']}`. Su explicación va dentro, en una lista numerada con tantos puntos como llamadas. |
 | `compara` | Opcional. Otro archivo del mismo ejemplo: se enseña este con lo que cambia respecto a aquel, línea a línea y palabra a palabra. La región, si se pide, se toma en los dos. No se combina con `resalta` ni con `llamadas`. |
+| `sinDesenlace` | Opcional. El pie no dice qué pasa al ejecutar el programa. Hace falta cuando la pregunta está escrita en el texto o en una escena; si es un `<Predice>` o un `<Mito>` que viene después, no hay que ponerla. |
 
 ```mdx
 <Codigo ejemplo="ambito-y-vida/generador" archivo="recuerda.c" compara="olvida.c" region="siguiente" />
@@ -32,6 +33,8 @@ Qué ve el lector:
 - El código coloreado al construir, con sus números de línea reales. Las líneas largas no se parten: se desplazan dentro de su marco, que oscurece el borde mientras queda algo por ver, y el número de línea se queda quieto.
 - Debajo, cada paso del manifiesto que nombra el archivo, con su orden exacta, las versiones de las herramientas, lo que se esperaba si no era que funcionase, y la fecha de la comprobación.
 - Un botón para copiar el código tal como se enseña, sin números ni marcas.
+
+Si más abajo en el capítulo hay un `<Predice>` o un `<Mito>` sobre ese ejemplo, el pie se queda con el archivo y la orden que lo compila, y no dice nada de lo que pasa. Cuenta la predicción que nombra el ejemplo y también la que solo lo enseña en su respuesta. Si la pregunta es qué dirá el compilador, tampoco se resaltan las líneas de las que se queja. El componente no puede callar lo que escribe el autor, así que mira que no conteste un comentario del código, el nombre de un ejecutable o la lista de `llamadas`.
 
 Lo que detiene la construcción, entre otras cosas: un ejemplo o un archivo que no existe, una región que no existe o que está mal cerrada, una línea de `resalta` fuera del trozo, una llamada cuyo texto aparece en dos líneas o en ninguna, dos llamadas en la misma línea, una lista con distinto número de puntos que de llamadas, un resultado cuya huella no coincide con las fuentes.
 

@@ -1,0 +1,23 @@
+{
+  "id": "ejecuciones/marcos",
+  "titulo": "Punteros que van de un marco a otro de la pila",
+  "archivos": ["marcos.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -O0 marcos.c -o marcos && ./marcos",
+      "espera": { "clase": "exito", "salida": { "contiene": "x=8 y=3 total=66" } }
+    }
+  ],
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "c",
+    "preparar": "gcc -std=c23 -Wall -Wextra -g -O0 marcos.c -o marcos",
+    "programa": "./marcos",
+    "comentarios": [
+      { "en": "int auxiliar = *a;", "texto": "a y b no son x e y: son sus direcciones. Lo que cambie a través de ellos cambia en el marco de main." },
+      { "en": "for (int i = 0; i < cuantos; i++) total += numeros[i];", "texto": "numeros es un puntero al primer elemento del arreglo de main: no se ha copiado nada." }
+    ]
+  }
+}

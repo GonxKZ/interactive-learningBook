@@ -1,0 +1,21 @@
+{
+  "id": "archivos-en-memoria/cuantas-en-memoria",
+  "titulo": "Cuántas páginas de cada archivo están en memoria",
+  "archivos": [
+    "cuantas.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Probar con un archivo olvidado, el mismo tras leer un byte y otro vacío",
+      "orden": "gcc -std=gnu23 -Wall -Wextra cuantas.c -o cuantas && head -c 100000 /dev/urandom > datos && sync datos && dd of=datos oflag=nocache conv=notrunc count=0 status=none && ./cuantas datos && head -c 1 datos > uno && ./cuantas datos && true > nada && ./cuantas nada 2>&1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "datos: 0 de 25 páginas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

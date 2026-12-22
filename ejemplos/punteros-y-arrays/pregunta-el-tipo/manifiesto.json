@@ -1,0 +1,20 @@
+{
+  "id": "punteros-y-arrays/pregunta-el-tipo",
+  "titulo": "El compilador dice el tipo de cada expresión al negarse a convertirla",
+  "archivos": ["tipos.c", "suma-cero.c"],
+  "pasos": [
+    {
+      "id": "suma-cero",
+      "titulo": "Sumar 0 basta para que deje de ser un array",
+      "orden": "gcc -std=c23 -Wall -Wextra suma-cero.c -o suma-cero && ./suma-cero",
+      "espera": { "clase": "exito", "salida": { "contiene": "sizeof (a + 0): 8" } }
+    },
+    {
+      "id": "compilar",
+      "titulo": "Compilar pidiendo mensajes de una línea",
+      "orden": "gcc -std=c23 -fno-diagnostics-show-caret -c tipos.c",
+      "espera": { "clase": "no-compila", "diagnostico": "int (*)[10]" }
+    }
+  ],
+  "determinista": true
+}

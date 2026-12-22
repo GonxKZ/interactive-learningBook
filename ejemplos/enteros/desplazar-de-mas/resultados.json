@@ -1,0 +1,37 @@
+{
+  "id": "enteros/desplazar-de-mas",
+  "huella": "91bbe9b3078ecd7aaabd9b5d2fc6308667d48b893f8a094ae1cbf083f0676199",
+  "huellas": {
+    "manifiesto": "47531b54bb3d8c0bd14a904b261dd8d7665e00f68ebf51d1d07a1288dd6d4514",
+    "archivos": [
+      {
+        "nombre": "de_mas.c",
+        "huella": "b162932a0bfaa96054e4f8ec295f91fd4a342a3f006c81c7e494abf72e50323b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:50:24.572Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 de_mas.c -o de_mas && ./de_mas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0\n1\n",
+      "errores": ""
+    },
+    {
+      "id": "vigilar",
+      "orden": "gcc -std=c23 -O2 -fsanitize=undefined de_mas.c -o de_mas && ./de_mas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0\n1\n",
+      "errores": "de_mas.c:6:23: runtime error: shift exponent 32 is too large for 32-bit type 'unsigned int'\nde_mas.c:7:23: runtime error: shift exponent 32 is too large for 32-bit type 'unsigned int'\n"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "ejecuciones/arbol",
+  "titulo": "Un árbol de búsqueda que crece por sus huecos",
+  "archivos": [
+    "arbol.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -O0 arbol.c -o arbol && ./arbol",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10 20 30 40 50 60"
+        }
+      }
+    }
+  ],
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "c",
+    "preparar": "gcc -std=c23 -Wall -Wextra -g -O0 arbol.c -o arbol",
+    "programa": "./arbol",
+    "comentarios": [
+      {
+        "en": "&(*raiz)->mayor;",
+        "texto": "`raiz` no apunta a un nodo: apunta al puntero que habrá que cambiar."
+      },
+      {
+        "en": "*raiz = calloc",
+        "texto": "El hueco al que apunta `raiz` pasa a apuntar al nodo nuevo. Da igual si era `arbol` o la rama de otro nodo."
+      }
+    ]
+  }
+}

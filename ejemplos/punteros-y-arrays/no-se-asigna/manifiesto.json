@@ -1,0 +1,20 @@
+{
+  "id": "punteros-y-arrays/no-se-asigna",
+  "titulo": "Un array no se copia con un igual, salvo que vaya dentro de una struct",
+  "archivos": ["asigna.c", "con-struct.c"],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Intentar copiarlo y moverlo",
+      "orden": "gcc -std=c23 -c asigna.c",
+      "espera": { "clase": "no-compila", "diagnostico": "assignment to expression with array type" }
+    },
+    {
+      "id": "con-struct",
+      "titulo": "Dentro de una struct",
+      "orden": "gcc -std=c23 -Wall -Wextra con-struct.c -o con-struct && ./con-struct",
+      "espera": { "clase": "exito", "salida": { "contiene": "en main:   1" } }
+    }
+  ],
+  "determinista": true
+}

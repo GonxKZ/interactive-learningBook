@@ -1,0 +1,18 @@
+{
+  "id": "ejecuciones/marcos",
+  "huella": "b2c682d41931265612374d7e420cd4da5f03ebb7aafa919a56ab99b5c605090a",
+  "ejecutado": "2026-12-21T22:59:55.559Z",
+  "herramientas": {
+    "gcc": "15.2.0"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -O0 marcos.c -o marcos && ./marcos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x=8 y=3 total=66\n",
+      "errores": ""
+    }
+  ]
+}

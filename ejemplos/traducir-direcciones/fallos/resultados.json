@@ -1,0 +1,29 @@
+{
+  "id": "traducir-direcciones/fallos",
+  "huella": "0faacc07810ffdf8a45b32c2a9766dfa71850984da40c89464d94e509b259d75",
+  "huellas": {
+    "manifiesto": "4345df6e3eae702a200161736406abccade7cd3a284b661efd479ef2fd5a69ee",
+    "archivos": [
+      {
+        "nombre": "fallos.c",
+        "huella": "70f9f5f40ad7da5cb3eb639cdcba8a5cd748d9cfe9eda1f2bc5ecc26481d64e7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:58:23.054Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra fallos.c -o fallos && ./fallos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "leer donde no hay nada:       excepción 14, código 00100, SEGV_MAPERR\nescribir donde no hay nada:   excepción 14, código 00110, SEGV_MAPERR\nescribir en una constante:    excepción 14, código 00110, SEGV_ACCERR\nleerla y luego escribir:      excepción 14, código 00111, SEGV_ACCERR\nejecutar un dato:             excepción 14, código 10101, SEGV_ACCERR\nleer entre las dos mitades:   excepción 13, código 00000, SI_KERNEL\n",
+      "errores": ""
+    }
+  ]
+}

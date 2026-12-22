@@ -1,0 +1,21 @@
+{
+  "id": "bytes-y-texto/barra",
+  "titulo": "Buscar una barra invertida dentro de un texto japonés",
+  "archivos": [
+    "barra.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Buscar el byte de la barra invertida",
+      "orden": "python3 barra.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "shift_jis 83 5c ¿hay una barra? sí"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

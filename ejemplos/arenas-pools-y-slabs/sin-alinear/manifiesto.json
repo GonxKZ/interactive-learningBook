@@ -1,0 +1,74 @@
+{
+  "id": "arenas-pools-y-slabs/sin-alinear",
+  "titulo": "Una arena que no alinea",
+  "archivos": [
+    "letras.c",
+    "color.c"
+  ],
+  "pasos": [
+    {
+      "id": "letras",
+      "titulo": "Un double en el byte 5",
+      "orden": "gcc -std=gnu23 -Wall -Wextra letras.c -o letras && ./letras",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "peso está en el byte 5"
+        }
+      }
+    },
+    {
+      "id": "letras-ubsan",
+      "titulo": "El mismo programa con UBSan",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -g -fsanitize=undefined letras.c -o letras && ./letras",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "undefined",
+        "aviso": "misaligned address"
+      }
+    },
+    {
+      "id": "color-o0",
+      "titulo": "Un color de 16 bytes, sin optimizar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O0 color.c -o color && ./color",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a 1.0"
+        }
+      }
+    },
+    {
+      "id": "color-o2",
+      "titulo": "El mismo programa, optimizado",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 color.c -o color && ./color",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "color-clang",
+      "titulo": "Con Clang, también optimizado",
+      "orden": "clang -std=gnu23 -Wall -Wextra -O2 color.c -o color && ./color",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a 1.0"
+        }
+      }
+    },
+    {
+      "id": "movaps",
+      "titulo": "La instrucción que falla",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 color.c -o color && objdump -d -M intel --no-show-raw-insn --disassemble=main color | grep movaps",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "movaps"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

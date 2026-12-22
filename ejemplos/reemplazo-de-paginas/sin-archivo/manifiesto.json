@@ -1,0 +1,21 @@
+{
+  "id": "reemplazo-de-paginas/sin-archivo",
+  "titulo": "Escribir tres veces en 128 MiB que no vienen de ningún archivo",
+  "archivos": [
+    "anonimas.c"
+  ],
+  "pasos": [
+    {
+      "id": "sobra",
+      "titulo": "Con memoria de sobra",
+      "orden": "gcc -std=gnu23 -Wall -Wextra anonimas.c -o anonimas && ./anonimas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vuelta 3: 0 fallos mayores"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -92,7 +92,7 @@ Compilar y ejecutar son dos momentos distintos, y conviene no mezclarlos, porque
   </Respuesta>
 </Predice>
 
-<Epi c="observacion">El archivo `particulas` ocupa 16 104 <T id="byte" adelanto="la unidad en que se cuenta la memoria, con sitio para 256 valores distintos">bytes</T> en esta máquina</Epi>, varias veces más que el texto. También pasa al revés. Si cambias una línea del código fuente y no vuelves a compilar, el ejecutable sigue haciendo lo de antes, y todo el que programa ha perdido alguna vez media hora por eso.
+<Epi c="observacion">El archivo `particulas` ocupa 16 104 <T id="byte" adelanto="la unidad en que se cuenta la memoria, con sitio para 256 valores distintos">bytes</T> en esta máquina</Epi>, varias veces más que el texto. También pasa al revés. Si cambias una línea del código fuente y no vuelves a compilar, el ejecutable sigue haciendo lo de antes, y todo el que programa ha perdido alguna vez media hora por eso.
 
 <Lamina id="lam-del-texto-al-programa" />
 
@@ -701,7 +701,7 @@ Un aviso no es un error pequeño. Los del `if (x = 0)`, el `%d` y el `break` era
 
 Las opciones de la orden se dividen en dos grupos. Unas cambian lo que el compilador te dice, y otras, las instrucciones que escribe.
 
-`-Wall` suena a «todos los avisos» y no lo es. Activa los que, según el manual, señalan construcciones que algunos consideran dudosas y que son fáciles de evitar <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.9, `-Wall`" />. `-Wextra` añade unos cuantos más, como el del `break`. «Un programa en C debería compilar limpio, sin avisos», pide Jens Gustedt en su libro <F id="04-libro-2024-modern-c" en="§1.2, *takeaway* 3" />. La razón es práctica. Si aceptas convivir con veinte avisos que conoces, el que importa será el veintiuno y no lo verás.
+`-Wall` suena a «todos los avisos» y no lo es. El manual dice que activa los que señalan «construcciones que algunos usuarios consideran cuestionables y que son fáciles de evitar» <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.9, `-Wall`" />. `-Wextra` añade unos cuantos más, como el del `break`. «Un programa en C debería compilar limpio, sin avisos», pide Jens Gustedt en su libro <F id="04-libro-2024-modern-c" en="§1.2, *takeaway* 3" />. La razón es práctica. Si aceptas convivir con veinte avisos que conoces, el que importa será el veintiuno y no lo verás.
 
 `-O` es de optimizar, y el número de detrás es el <Define id="nivel-de-optimizacion">nivel de optimización</Define>. Con `-O0`, que es lo que GCC hace si no le dices nada, cada sentencia se traduce por su cuenta y las variables están en memoria todo el rato, así que se puede ir siguiendo el programa línea a línea <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.12, `-O0`" />. Con `-O2` el compilador dedica tiempo a buscar la manera de hacer lo mismo con menos trabajo. En nuestro programa se nota así, contando las instrucciones de `paso` y las que tocan la pila:
 
@@ -784,9 +784,9 @@ Por eso el programa de las diez vueltas termina en un estado que no se ve en nin
 | A | 8 | 0 · 31 + 8 | 8 |
 | B | 7 | 8 · 31 + 7 | 255 |
 | C | 1 | 255 · 31 + 1 | 7906 |
-| D | 1 | 7906 · 31 + 1 | 245 087 |
+| D | 1 | 7906 · 31 + 1 | 245 087 |
 
-Y 245 087 en hexadecimal se escribe `3bd5f`, lo que imprimió la máquina. Es un truco conocido. Cuando escribes 8711 estás haciendo lo mismo con 10 en lugar de 31, y dos números con cifras distintas son números distintos. Como las posiciones van de 0 a 9 y no llegan a 31, cada una es una «cifra», así que dos finales distintos no pueden dar la misma huella. Con siete partículas o más, el número puede dejar de caber en un `unsigned` y ya no se podría asegurar. La huella tampoco mira las velocidades, y por eso el instrumento enseña las dos cosas.
+Y 245 087 en hexadecimal se escribe `3bd5f`, lo que imprimió la máquina. Es un truco conocido. Cuando escribes 8711 estás haciendo lo mismo con 10 en lugar de 31, y dos números con cifras distintas son números distintos. Como las posiciones van de 0 a 9 y no llegan a 31, cada una es una «cifra», así que dos finales distintos no pueden dar la misma huella. Con siete partículas o más, el número puede dejar de caber en un `unsigned` y ya no se podría asegurar. La huella tampoco mira las velocidades, y por eso el instrumento enseña las dos cosas.
 
 ## Dónde se desmonta cada cosa
 

@@ -1,0 +1,43 @@
+{
+  "id": "leer-otros-lenguajes/sumar-textos",
+  "huella": "a19a8f5685f370460c3e2ac73e89113dcaf62771ae522dcb38a254173963c7eb",
+  "huellas": {
+    "manifiesto": "81d951f3f05a041c13875cd26c385c19312f6c1f18548a1816680845a52b8caa",
+    "archivos": [
+      {
+        "nombre": "Textos.java",
+        "huella": "2c151258c3dad349098457c87e63c99b5b2812ee08deabc98c39dbc89174ad44"
+      },
+      {
+        "nombre": "textos.py",
+        "huella": "7a961a6387666edc7188ab1ea2e90a4369c19da89769ae6e81d372b3520f694a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:54:09.294Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "java",
+      "orden": "javac Textos.java && java Textos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "12\n3\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 textos.py",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Traceback (most recent call last):\n  File \"textos.py\", line 1, in <module>\n    print(\"paso \" + 1)\n          ~~~~~~~~^~~\nTypeError: can only concatenate str (not \"int\") to str\n"
+    }
+  ]
+}

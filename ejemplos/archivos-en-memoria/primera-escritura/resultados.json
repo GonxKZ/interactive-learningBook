@@ -1,0 +1,37 @@
+{
+  "id": "archivos-en-memoria/primera-escritura",
+  "huella": "8b8d2868009fc8a3a28ce6963adf3c5bda5498bec060d78518edc78323509282",
+  "huellas": {
+    "manifiesto": "981ebbb0895267e4fea474d97066052bd7f0320113222636bf7cb580a34be26e",
+    "archivos": [
+      {
+        "nombre": "permiso.c",
+        "huella": "f54bc6614250695ccb26370f475807c29901f0e6d7cada0309f21267083fa151"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:47:20.011Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "en-ext4",
+      "orden": "gcc -std=gnu23 -Wall -Wextra permiso.c -o permiso && ./permiso nota",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "leer               63 fallos (suma 0)\nescribir         1000 fallos\nescribir            0 fallos\ntras msync       1000 fallos\n",
+      "errores": ""
+    },
+    {
+      "id": "en-tmpfs",
+      "orden": "stat -f -c %T /dev/shm && ./permiso /dev/shm/nota",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tmpfs\nleer               63 fallos (suma 0)\nescribir            0 fallos\nescribir            0 fallos\ntras msync          0 fallos\n",
+      "errores": ""
+    }
+  ]
+}

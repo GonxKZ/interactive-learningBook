@@ -1,0 +1,29 @@
+{
+  "id": "coma-flotante/campos",
+  "huella": "9da482a00e9d8640ff7272e1bda3a6c54797c7befc9a34aea5bf3ff4a23d3a16",
+  "huellas": {
+    "manifiesto": "eb26bc4fcf63095119f2f23a6fb79019112ae8d07acd38fe14ed11f61e6bbef7",
+    "archivos": [
+      {
+        "nombre": "campos.c",
+        "huella": "816385dec0e7bb571711ac63c09d8a0ca3495b9f1504c3f7cf583cc7ac133a6d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:57:10.152Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 campos.c -o campos && ./campos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6.500000 se guarda como 40d00000\nsigno 0, exponente 129, fraccion 5242880\n1.625000 doblado 2 veces es 6.500000\n",
+      "errores": ""
+    }
+  ]
+}

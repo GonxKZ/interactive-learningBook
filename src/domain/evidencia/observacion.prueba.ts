@@ -416,6 +416,20 @@ describe('a qué apunta cada puntero', () => {
         ?.apuntaA;
     expect(destino([liberado])).toBe('bloque-1');
     expect(destino([liberado, nuevo])).toBe('bloque-2');
+    // Si el segundo también se libera, el puntero se queda en él: no vuelve al que hubo antes.
+    expect(destino([liberado, bloque({ numero: 2, estado: 'liberado' })])).toBe('bloque-2');
+  });
+
+  it('entre dos bloques liberados manda el último, aunque el primero fuera más grande', () => {
+    const bloques = [
+      bloque({ bytes: 64, estado: 'liberado' }),
+      bloque({ numero: 2, bytes: 16, estado: 'liberado' }),
+    ];
+    const destino = (a: number) =>
+      componer(observar(instante([puntero(a, 64)], { bloques })))[0]?.hilos[0].pila[0]?.datos[0]?.apuntaA;
+    expect(destino(MONTON)).toBe('bloque-2');
+    // Donde el segundo ya no llega, solo estuvo el primero.
+    expect(destino(MONTON + 32)).toBe('bloque-1');
   });
 
   it('una variable que aún no ha nacido no es el destino de nadie, aunque su sitio sea el mismo', () => {

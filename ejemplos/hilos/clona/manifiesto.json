@@ -1,0 +1,21 @@
+{
+  "id": "hilos/clona",
+  "titulo": "Tres maneras de llamar a clone",
+  "archivos": [
+    "clona.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra clona.c -o clona && ./clona",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el mismo proceso"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

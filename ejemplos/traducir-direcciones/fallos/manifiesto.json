@@ -1,0 +1,21 @@
+{
+  "id": "traducir-direcciones/fallos",
+  "titulo": "Seis maneras de fallar y lo que el procesador dice de cada una",
+  "archivos": [
+    "fallos.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra fallos.c -o fallos && ./fallos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "excepción 13"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

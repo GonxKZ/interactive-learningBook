@@ -1,0 +1,53 @@
+{
+  "id": "reemplazo-de-paginas/no-cabe",
+  "huella": "147caf08d91fe10f07dd552afd29d29fa80e9fc7e33596b13816c8bb060aed57",
+  "huellas": {
+    "manifiesto": "2229ad1e361d19ae9488626f732612a11af4f06bbb3b85c422749237f047b1ff",
+    "archivos": [
+      {
+        "nombre": "vueltas.c",
+        "huella": "7389572aa327f8656071dadb7e19ba2ba6999fa4cb18ff48d68daef653b32edf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:35:30.446Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "preparar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 vueltas.c -o vueltas && stat -f -c %T . && head -c 144M /dev/urandom > datos && sync datos && dd of=datos oflag=nocache conv=notrunc count=0 status=none && fincore -n datos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ext2/ext3\n1008K 252  144M datos\n",
+      "errores": ""
+    },
+    {
+      "id": "cabe",
+      "orden": "./vueltas 96",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "96 MiB, 24576 páginas\nvuelta 1:  523.0 ms, 24324 fallos mayores\nvuelta 2:    0.4 ms,     0 fallos mayores\nvuelta 3:    0.4 ms,     0 fallos mayores\n",
+      "errores": ""
+    },
+    {
+      "id": "olvidar",
+      "orden": "dd of=datos oflag=nocache conv=notrunc count=0 status=none && fincore -n datos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   0B 0  144M datos\n",
+      "errores": ""
+    },
+    {
+      "id": "no-cabe",
+      "orden": "./vueltas 144",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "144 MiB, 36864 páginas\nvuelta 1:  889.1 ms, 36864 fallos mayores\nvuelta 2: 1511.9 ms, 36417 fallos mayores\nvuelta 3: 1269.7 ms, 36804 fallos mayores\n",
+      "errores": ""
+    }
+  ]
+}

@@ -2,8 +2,12 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { ManifiestoDeEjemplo, ResultadoDeEjemplo } from '#dominio/evidencia/evidencia.ts';
-import { buscarEjemplos, leerEjemplo } from './carpetas.ts';
+import type {
+  EstadoDeLaMaquina,
+  ManifiestoDeEjemplo,
+  ResultadoDeEjemplo,
+} from '#dominio/evidencia/evidencia.ts';
+import { buscarEjemplos, leerEjemplo, medidasEnAhorro } from './carpetas.ts';
 import { abrirEvidencia, EvidenciaInservible } from './evidencia.ts';
 
 const manifiesto: ManifiestoDeEjemplo = {
@@ -30,7 +34,7 @@ const escribirJson = (ruta: string, valor: unknown): Promise<void> =>
   escribir(ruta, `${JSON.stringify(valor, null, 2)}\n`);
 
 /** Lo que dejaría «pnpm ejemplos» después de ejecutar el ejemplo tal como está ahora en disco. */
-async function sellar(): Promise<void> {
+async function sellar(estado?: EstadoDeLaMaquina): Promise<void> {
   const lectura = await leerEjemplo(raiz, 'prueba/hola', []);
   if (!lectura.bien || lectura.carpeta.huella === null) throw new Error('el ejemplo de prueba está mal');
   const resultado: ResultadoDeEjemplo = {
@@ -39,6 +43,7 @@ async function sellar(): Promise<void> {
     huellas: lectura.carpeta.huella.fuentes,
     ejecutado: '2026-12-16T03:00:00.000Z',
     herramientas: { gcc: '15.2.0' },
+    ...(estado === undefined ? {} : { estado }),
     pasos: [
       {
         id: 'gcc',
@@ -153,6 +158,39 @@ describe('abrir la evidencia de un ejemplo', () => {
   it('lo que aún no se genera lo dice', async () => {
     expect(await fallo(evidencia().rayosX('rx-suma'))).toContain('«pnpm rayosx»');
     expect(await fallo(evidencia().medicion('prueba/hola'))).toContain('«pnpm mediciones»');
+  });
+});
+
+describe('avisar de lo que se midió en ahorro de energía', () => {
+  const estado = {
+    perfil: 'low-power',
+    megahercios: 1397,
+    megaherciosPermitidos: 4001,
+    turbo: true,
+    carga: 2,
+  };
+
+  it('dice cuál es y cómo se repite, y el ejemplo sigue valiendo', async () => {
+    await sellar(estado);
+    expect(await medidasEnAhorro(raiz)).toEqual([
+      'ejemplos/prueba/hola: se ejecutó en ahorro de energía («low-power», a 1397 MHz como mucho). Si enseña tiempos, repítelo con el perfil normal: «pnpm ejemplos prueba/hola --forzar»',
+    ]);
+    await expect(evidencia().ejemplo('prueba/hola')).resolves.toMatchObject({ resultado: { estado } });
+  });
+
+  it('sin saber la frecuencia, no la dice', async () => {
+    await sellar({ ...estado, perfil: 'quiet', megahercios: null });
+    expect((await medidasEnAhorro(raiz))[0]).toContain('ahorro de energía («quiet»). Si');
+  });
+
+  it('calla con otro perfil, sin perfil, sin estado y sin resultado', async () => {
+    expect(await medidasEnAhorro(raiz)).toEqual([]);
+    for (const perfil of ['balanced', 'performance', null]) {
+      await sellar({ ...estado, perfil });
+      expect(await medidasEnAhorro(raiz)).toEqual([]);
+    }
+    await rm(join(raiz, 'ejemplos/prueba/hola/resultados.json'));
+    expect(await medidasEnAhorro(raiz)).toEqual([]);
   });
 });
 

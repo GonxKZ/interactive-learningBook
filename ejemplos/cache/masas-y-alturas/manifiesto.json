@@ -1,0 +1,26 @@
+{
+  "id": "cache/masas-y-alturas",
+  "titulo": "Dos arrays separados justo lo que mide la caché",
+  "archivos": [
+    "sumar.c",
+    "fallos.awk"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Contar los fallos con uno y con dos huecos por conjunto",
+      "orden": "gcc -Wall -Wextra -O1 sumar.c -o sumar && for v in 1 2; do valgrind --tool=callgrind --cache-sim=yes --callgrind-out-file=/dev/null --D1=32768,$v,64 --toggle-collect=sumar ./sumar 2>&1 | awk -v vias=$v -f fallos.awk; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^1 hueco por conjunto: \\d+ lecturas, \\d+ fallos$"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,37 @@
+{
+  "id": "reemplazo-de-paginas/presion",
+  "huella": "57a01163db2069d7cd585cdd556fe4326b980c3db26bd4c80269fedebd307d53",
+  "huellas": {
+    "manifiesto": "aaa39b814adf94beed3b1a18427f2311cf3dfbbf34870c4f106596733f1dfe9b",
+    "archivos": [
+      {
+        "nombre": "presion.c",
+        "huella": "aef722f82110a29bd9a546e40740926604d33ee148382548b055399369201774"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:49:21.821Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "mirar",
+      "orden": "cat /proc/pressure/memory",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "some avg10=0.00 avg60=1.09 avg300=2.04 total=63436848\nfull avg10=0.00 avg60=0.17 avg300=0.38 total=17431296\n",
+      "errores": ""
+    },
+    {
+      "id": "medir",
+      "orden": "gcc -std=gnu23 -Wall -Wextra presion.c -o presion && ./presion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en 6 segundos, alguno parado 0 ms y todos parados 0 ms\n",
+      "errores": ""
+    }
+  ]
+}

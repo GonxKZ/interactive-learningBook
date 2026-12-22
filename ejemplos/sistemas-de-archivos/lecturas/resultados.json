@@ -1,0 +1,29 @@
+{
+  "id": "sistemas-de-archivos/lecturas",
+  "huella": "7a86315885b012614f70d200b86d441c33ca815cf1462b6fb75a2d3cab8ab74b",
+  "huellas": {
+    "manifiesto": "e838de9a66f0d3f45b8f584d1fe0ed439456d21b6dd460dd7017ddfe9313cab4",
+    "archivos": [
+      {
+        "nombre": "lecturas.c",
+        "huella": "03b5afedc558a6354731cf22b81db9d4959ea182d81d1e552c1447d9051bb6bc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:59:31.265Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 lecturas.c -o lecturas && ./lecturas $(find /usr/lib -type f -size +100M | sort | head -n 1)",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al azar, de 4 KiB: 2192 ms   seguido, de 4 KiB:  775 ms   seguido, de 1 MiB:  55 ms\nal azar, de 4 KiB: 1931 ms   seguido, de 4 KiB:  301 ms   seguido, de 1 MiB:  48 ms\nal azar, de 4 KiB: 1909 ms   seguido, de 4 KiB: 1049 ms   seguido, de 1 MiB:  49 ms\n",
+      "errores": ""
+    }
+  ]
+}

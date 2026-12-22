@@ -1,6 +1,6 @@
 {
   "id": "asignador-por-dentro/asignador",
-  "huella": "211179de3ee53d7235de3a39373c3563b6b1d34dd35263860833b6a2ccd905a0",
+  "huella": "f8f0e939643642baae27331c267b4dbbdd56fe1609bcf024fd2b7936d1e97011",
   "huellas": {
     "manifiesto": "e29683db1e73cda58a12e6d895f4f2c062f9d3feec0032edceac1b26598644c4",
     "archivos": [
@@ -10,7 +10,7 @@
       },
       {
         "nombre": "asignador.c",
-        "huella": "d40b2495fbeb2c2767a7cff6f51f69ebd884954d763ee6198e3e0c4c3c2b8770"
+        "huella": "87241ac7f91e300ef443513777c724f0706fc85cbb99e8dba9dda26d44c6b91b"
       },
       {
         "nombre": "usar.c",
@@ -34,7 +34,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-22T00:11:31.908Z",
+  "ejecutado": "2026-12-22T06:42:52.587Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

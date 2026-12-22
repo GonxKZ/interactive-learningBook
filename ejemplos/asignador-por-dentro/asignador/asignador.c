@@ -1,4 +1,5 @@
 #include "asignador.h"
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/mman.h>
@@ -71,6 +72,7 @@ static struct bloque *buscar(size_t hace_falta) {
 
 // region: pedir
 void *pedir(size_t bytes) {
+    if (bytes > PTRDIFF_MAX) return nullptr; // si no, la suma de abajo daría la vuelta
     size_t hace_falta = (bytes + 8 + 15) & ~(size_t)15;
     if (hace_falta < MINIMO) hace_falta = MINIMO;
     struct bloque *b = buscar(hace_falta);

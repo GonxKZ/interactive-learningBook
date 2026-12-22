@@ -18,7 +18,7 @@ const ficha: FichaDeMesa = {
     'El orden en que cada programa toca sus datos. Se compila el mismo código que se lee en pantalla, se graban sus accesos con Valgrind y salen los mismos.',
   ],
   omite: [
-    `El núcleo del modelo espera cada dato antes de pedir el siguiente. Uno de verdad pide varios a la vez y se adelanta a los recorridos regulares. En un Pentium 4, Drepper midió unos ${lista.enOrden} ciclos por nodo en una lista que no cabía en la caché, porque sus nodos iban seguidos.`,
+    `El núcleo del modelo espera a que acabe cada acceso antes de empezar el siguiente. Uno de verdad pide varios datos a la vez, se adelanta a los recorridos regulares y no espera a sus escrituras, que deja apuntadas en un búfer. En un Pentium 4, Drepper midió unos ${lista.enOrden} ciclos por nodo en una lista que no cabía en la caché, porque sus nodos iban seguidos.`,
     `Los ciclos son una suma de latencias fijas: ${latencias.l1} en la L1d, ${latencias.l2} en la L2 y ${latencias.memoria} en la memoria. Son las que Intel daba para un Pentium M, y en otro procesador serán otras. Las líneas que bajan a la memoria no cuestan tiempo, y no se cuenta la traducción de direcciones ni lo que hacen otros núcleos.`,
     'Las cachés de casi todas las escenas son de juguete, para seguir las cuentas a ojo. En `ocho-que-se-estorban` la L1d tiene su tamaño real y la L2 está recortada de 1 MiB a 64 KiB, donde las nueve líneas caben igual.',
     'AMD no publica qué política de reemplazo usan la L1d y la L2 de Zen 4. Aquí es LRU, y por eso algún conflicto real puede ser más suave o más duro que el del modelo.',

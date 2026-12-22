@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { responderEscena } from '#aplicacion/laboratorio/respuestas.ts';
 import { contarHistoria, transcribir } from '../comun/_pruebas/transcribir.ts';
 import { escenariosDeCache, tramo } from './escenarios.ts';
 import { motorDeCache } from './motor.ts';
@@ -21,11 +22,14 @@ describe.each(escenariosDeCache)('la escena $id', (escena) => {
 
 describe('lo que descubre cada escena', () => {
   const cuentas = (configuracion: ConfiguracionDeMesa, horizonte: number) =>
-    contarHistoria(motorDeCache, configuracion, horizonte).final.estado.carriles.map(({ marcas, cache }) => ({
-      fallos: marcas.filter((marca) => marca !== 'acierto').length,
-      lineas: cache.cuentas.lineasDeMemoria,
-      escrituras: cache.cuentas.escriturasEnMemoria,
-    }));
+    contarHistoria(motorDeCache, configuracion, horizonte).final.estado.carriles.map(
+      ({ marcas, cache, ciclos }) => ({
+        ciclos,
+        fallos: marcas.filter((marca) => marca !== 'acierto').length,
+        lineas: cache.cuentas.lineasDeMemoria,
+        escrituras: cache.cuentas.escriturasEnMemoria,
+      }),
+    );
   const deLaEscena = (id: string) => {
     const escena = escenariosDeCache.find((una) => una.id === id);
     if (escena === undefined) throw new Error(`No hay ninguna escena «${id}»`);
@@ -49,10 +53,19 @@ describe('lo que descubre cada escena', () => {
 
   it('de ocho escrituras diferidas llega una a la memoria, y directas todas', () => {
     expect(deLaEscena('escribir-sin-prisa').map(({ escrituras }) => escrituras)).toEqual([1, 8]);
+    const [diferida, directa] = deLaEscena('escribir-sin-prisa').map(({ ciclos }) => ciclos);
+    expect(directa).toBe(diferida);
   });
 
   it('por bloques trae ocho veces menos líneas', () => {
     expect(deLaEscena('por-bloques').map(({ lineas }) => lineas)).toEqual([584, 72]);
+  });
+
+  it('cada tesela falla 8 o 7 veces, y la explicación lo cuenta', () => {
+    const escena = escenariosDeCache.find(({ id }) => id === 'transponer-a-teselas');
+    const respuesta = escena === undefined ? null : responderEscena(motorDeCache, escena);
+    const explicacion = respuesta !== null && 'explicacion' in respuesta ? respuesta.explicacion : '';
+    expect(explicacion).toMatch(/con teselas 30\..*La primera falla 8 veces\..*falla 7 en vez de 4\./u);
   });
 
   it('una lista falla en cada nodo y un array en cada línea', () => {

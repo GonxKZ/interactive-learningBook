@@ -9,7 +9,7 @@ Sigue la dirección «un libro animado», como `lab02/cache`, y comparte con ell
 Con eso los cinco estados se leen en el papel sin saber qué letra tienen. Son tres cosas que se ven:
 
 - el **lápiz**, si la copia es la única;
-- la **esquina doblada**, si la memoria puede estar atrasada (la misma señal que la línea sucia de `lab02/cache`);
+- la **esquina doblada**, si esta copia responde de que la memoria esté atrasada (la misma señal que la línea sucia de `lab02/cache`);
 - la **lengüeta levantada**, si es esta copia la que contesta cuando alguien la pide.
 
 | Estado | Lápiz | Esquina doblada | Lengüeta levantada | Hoja |

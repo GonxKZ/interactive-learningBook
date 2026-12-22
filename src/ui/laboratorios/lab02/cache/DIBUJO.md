@@ -35,7 +35,7 @@ La unidad es lo que ocupa un byte a lo ancho. Una línea de 64 bytes mide 64 × 
 - Vía `v` del conjunto `c`: `en: [v × 84, 0, c × 10]`. Todas las vías de un conjunto están en el mismo estante, una al lado de otra.
 - Segundo nivel: la misma losa 26 unidades más atrás y 6 más abajo. La memoria, 60 más atrás y a la altura del suelo.
 - Dirección: a 22 de altura, delante de la losa, con un bit cada 5 unidades.
-- Pose del grabado: `grados: -24, altura: 46`. Mira al centro de la losa, y la distancia sale del ancho que ocupa.
+- Pose del grabado: `grados: 24, altura: 46`. La luz de la página viene de arriba a la izquierda, y con grados negativos las caras de delante quedan a oscuras. Mira al centro de la losa, y la distancia sale del ancho que ocupa.
 - Una caché de más de 16 conjuntos se pinta con `copias` (una sola losa con todos sus huecos) y encima van solo los conjuntos que existen como pieza.
 
 ## Los cuatro momentos

@@ -127,7 +127,7 @@ describe('la tabla', () => {
       'O: La usa | Pide GetM y pasa a M | Manda PutO con la línea | La manda a quien la pide | La manda a quien la pide y pasa a I',
       'E: La usa | La usa y pasa a M | Manda PutE | La manda a quien la pide y a la memoria y pasa a S | La manda a quien la pide y pasa a I',
       'S: La usa | Pide GetM y pasa a M | La tira | Nada | Pasa a I',
-      'I: Pide GetS y pasa a S, o a E si nadie más la tiene | Pide GetM y pasa a M | Nada | Nada | Nada',
+      'I: Pide GetS y pasa a S, o a E si la memoria dice que es la única | Pide GetM y pasa a M | Nada | Nada | Nada',
     ]);
     expect(escrita('msi').at(-1)).toBe('I: Pide GetS y pasa a S | Pide GetM y pasa a M | Nada | Nada | Nada');
   });

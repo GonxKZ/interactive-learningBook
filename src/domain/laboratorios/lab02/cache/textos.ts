@@ -1,6 +1,6 @@
 /** Las frases de la mesa `lab02/cache`: qué va a pasar, qué ha pasado y por qué. */
 import { numeroEscrito } from '#dominio/texto/numeros.ts';
-import { bitsDe, conjuntosDe, partirDireccion } from '../comun/cache.ts';
+import { bitsDe, conjuntosDe, partirDireccion, ubicar } from '../comun/cache.ts';
 import type { ClaseDeFallo, Nivel, Procedencia, SucesoDeCache } from '../comun/cache.ts';
 import { contar, enumerar, hexadecimal } from '../comun/palabras.ts';
 import { datosPorLinea } from './datos.ts';
@@ -25,12 +25,24 @@ export const NOMBRE_DE_MARCA: Readonly<Record<Marca, string>> = {
 };
 
 const PORQUE_DEL_FALLO: Readonly<Record<ClaseDeFallo, string>> = {
-  'primera-vez': 'Fallo obligatorio: es la primera vez que alguien pide esa línea.',
+  'primera-vez': 'Fallo obligatorio: esa línea no ha estado nunca aquí.',
   capacidad:
     'Fallo de capacidad: estuvo aquí, pero desde entonces han pasado más líneas de las que caben, y habría salido aunque pudiera ponerse en cualquier hueco.',
   conflicto:
     'Fallo de conflicto: estuvo aquí y la echó otra de su mismo conjunto. Si pudiera ponerse en cualquier hueco, seguiría dentro.',
   inclusion: 'Fallo de inclusión: estuvo aquí, y salió porque la echó un nivel de más abajo.',
+};
+
+/**
+ * La caché con la que se decide la clase echa siempre la que lleva más sin usarse. Si la de verdad elige de
+ * otra manera, la culpa de un fallo puede ser de esa elección aunque no haya conjuntos.
+ */
+const PORQUE_SIN_LRU: Readonly<Record<ClaseDeFallo, string>> = {
+  ...PORQUE_DEL_FALLO,
+  capacidad:
+    'Fallo de capacidad: estuvo aquí, pero desde entonces han pasado más líneas de las que caben. También habría salido de una caché sin conjuntos que echara siempre la que lleva más tiempo sin usarse.',
+  conflicto:
+    'Fallo de conflicto: estuvo aquí y salió antes de tiempo. En una caché sin conjuntos que echara siempre la que lleva más tiempo sin usarse, seguiría dentro.',
 };
 
 export const codigo = (texto: string): string => `\`${texto}\``;
@@ -130,7 +142,8 @@ function contarConsulta(
       : `La línea ${linea} baja a la ${nombre}, que tiene una copia atrasada en la vía ${via}.`;
   }
   if (via !== null) return `Está: la vía ${via} ${de(donde)} guarda la línea ${linea}. Acierto.`;
-  const porque = clase === null ? 'Es un fallo.' : PORQUE_DEL_FALLO[clase];
+  const porques = configurado.cache.niveles[nivel]?.reemplazo === 'lru' ? PORQUE_DEL_FALLO : PORQUE_SIN_LRU;
+  const porque = clase === null ? 'Es un fallo.' : porques[clase];
   return `En ${donde} no está la línea ${linea}. ${porque}`;
 }
 
@@ -157,15 +170,16 @@ function contarEleccion(
 function contarExpulsion(
   configurado: CarrilConfigurado,
   { nivel, linea, sucia }: Extract<SucesoDeCache, { tipo: 'expulsion' }>,
+  { cache }: EstadoDeCarril,
 ): string {
   const { niveles } = configurado.cache;
   const debajo = niveles[nivel + 1];
   const bajaEntera = debajo !== undefined && 'inclusion' in debajo && debajo.inclusion === 'exclusiva';
   const sale = `La línea ${linea} sale de la ${nombreDelNivel(configurado, nivel)}`;
   if (sucia) return `${sale} sucia: tiene escrituras que aún no están en la memoria y no se pueden perder.`;
-  return bajaEntera
-    ? `${sale}. La ${debajo.nombre} se queda con ella, por si vuelve a hacer falta.`
-    : `${sale}. Nadie ha escrito en ella, así que basta con olvidarla: la memoria tiene lo mismo.`;
+  if (bajaEntera) return `${sale}. La ${debajo.nombre} se queda con ella, por si vuelve a hacer falta.`;
+  const quien = ubicar(configurado.cache, cache, nivel + 1, linea) === null ? 'memoria' : nivel + 1;
+  return `${sale}. Basta con olvidarla, porque ${nombreDelSitio(configurado, quien)} tiene lo mismo.`;
 }
 
 function contarRelleno(
@@ -214,7 +228,7 @@ function contarEnvio(
       return `La ${nombre} no trae la línea ${linea} para escribir en ella: la escritura sigue de largo hacia ${destino}.`;
     case 'expulsion':
       return hacia === 'memoria'
-        ? `La línea ${linea} llega a la memoria, que hasta ahora tenía los valores viejos.`
+        ? `La línea ${linea} llega a la memoria con lo que se había escrito en ella.`
         : `La línea ${linea} baja a ${destino} con lo que se había escrito en ella.`;
   }
 }
@@ -255,7 +269,7 @@ export function contarMovimiento(
     case 'eleccion':
       return contarEleccion(configurado, movimiento);
     case 'expulsion':
-      return contarExpulsion(configurado, movimiento);
+      return contarExpulsion(configurado, movimiento, despues);
     case 'invalidacion': {
       const { nivel, linea, por } = movimiento;
       return `La ${nombreDelNivel(configurado, por)} va a echar la línea ${linea}, y la ${nombreDelNivel(configurado, nivel)} tiene que soltarla antes: no puede guardar nada que no esté también en la ${nombreDelNivel(configurado, por)}.`;

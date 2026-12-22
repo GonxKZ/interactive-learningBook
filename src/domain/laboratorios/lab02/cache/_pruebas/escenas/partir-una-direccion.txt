@@ -14,7 +14,7 @@ Historia (30 pasos)
 1. El núcleo lee `a[3]`
    El núcleo pide `a[3]`, en la dirección `0x018`. Es el byte 24 de la línea 0, y esa línea solo puede estar en el conjunto 0.
 2. La L1d busca la línea 0
-   En el conjunto 0 de la L1d no está la línea 0. Fallo obligatorio: es la primera vez que alguien pide esa línea.
+   En el conjunto 0 de la L1d no está la línea 0. Fallo obligatorio: esa línea no ha estado nunca aquí.
 3. La L1d elige una vía
    En el conjunto 0 de la L1d está libre la vía 0, y ahí irá la línea.
 4. La línea 0 entra en la L1d
@@ -30,7 +30,7 @@ Historia (30 pasos)
 9. El núcleo lee `a[35]`
    El núcleo pide `a[35]`, en la dirección `0x118`. Es el byte 24 de la línea 4, y esa línea solo puede estar en el conjunto 0.
 10. La L1d busca la línea 4
-   En el conjunto 0 de la L1d no está la línea 4. Fallo obligatorio: es la primera vez que alguien pide esa línea.
+   En el conjunto 0 de la L1d no está la línea 4. Fallo obligatorio: esa línea no ha estado nunca aquí.
 11. La L1d elige una vía
    En el conjunto 0 de la L1d está libre la vía 1, y ahí irá la línea.
 12. La línea 4 entra en la L1d
@@ -40,7 +40,7 @@ Historia (30 pasos)
 14. El núcleo lee `a[10]`
    El núcleo pide `a[10]`, en la dirección `0x050`. Es el byte 16 de la línea 1, y esa línea solo puede estar en el conjunto 1.
 15. La L1d busca la línea 1
-   En el conjunto 1 de la L1d no está la línea 1. Fallo obligatorio: es la primera vez que alguien pide esa línea.
+   En el conjunto 1 de la L1d no está la línea 1. Fallo obligatorio: esa línea no ha estado nunca aquí.
 16. La L1d elige una vía
    En el conjunto 1 de la L1d está libre la vía 0, y ahí irá la línea.
 17. La línea 1 entra en la L1d
@@ -50,11 +50,11 @@ Historia (30 pasos)
 19. El núcleo lee `a[66]`
    El núcleo pide `a[66]`, en la dirección `0x210`. Es el byte 16 de la línea 8, y esa línea solo puede estar en el conjunto 0.
 20. La L1d busca la línea 8
-   En el conjunto 0 de la L1d no está la línea 8. Fallo obligatorio: es la primera vez que alguien pide esa línea.
+   En el conjunto 0 de la L1d no está la línea 8. Fallo obligatorio: esa línea no ha estado nunca aquí.
 21. La L1d elige una vía
    En el conjunto 0 de la L1d no queda sitio. Le toca salir a la vía 0, la que lleva más tiempo sin usarse.
 22. La línea 0 sale de la L1d
-   La línea 0 sale de la L1d. Nadie ha escrito en ella, así que basta con olvidarla: la memoria tiene lo mismo.
+   La línea 0 sale de la L1d. Basta con olvidarla, porque la memoria tiene lo mismo.
 23. La línea 8 entra en la L1d
    Llega de la memoria la línea 8 entera, 64 bytes, a la vía 0 de la L1d: de `a[64]` a `a[71]`.
 24. El núcleo recibe el dato
@@ -66,7 +66,7 @@ Historia (30 pasos)
 27. La L1d elige una vía
    En el conjunto 0 de la L1d no queda sitio. Le toca salir a la vía 1, la que lleva más tiempo sin usarse.
 28. La línea 4 sale de la L1d
-   La línea 4 sale de la L1d. Nadie ha escrito en ella, así que basta con olvidarla: la memoria tiene lo mismo.
+   La línea 4 sale de la L1d. Basta con olvidarla, porque la memoria tiene lo mismo.
 29. La línea 0 entra en la L1d
    Llega de la memoria la línea 0 entera, 64 bytes, a la vía 1 de la L1d: de `a[0]` a `a[7]`.
 30. El núcleo recibe el dato

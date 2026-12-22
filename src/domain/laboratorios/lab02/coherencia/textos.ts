@@ -3,6 +3,7 @@ import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { contar, enumerar } from '../comun/palabras.ts';
 import { copiaDe, enMemoria, lineaDe } from './protocolo.ts';
 import type { Efecto } from './protocolo.ts';
+import { TABLAS } from './tabla.ts';
 import type { EstadoDeCopia } from './tabla.ts';
 import type { Configuracion, Lugar, Operacion, Sistema, Transaccion } from './tipos.ts';
 
@@ -94,7 +95,10 @@ export function describirEntrega({ protocolo }: Configuracion, { mensajes }: Sis
   const { clase, de, para } = primero;
   const laMemoria = protocolo === 'directorio' ? 'el directorio' : 'la memoria';
   const quien = de === 'memoria' ? 'del directorio' : `del núcleo ${de}`;
-  const tambien = resto.length === 0 ? '' : ` y ${contar(resto.length, 'mensaje')} más`;
+  const tambien =
+    resto.length === 0
+      ? ''
+      : `, y ${resto.length === 1 ? 'otro mensaje' : `otros ${contar(resto.length, 'mensaje')}`}`;
   if (clase === 'Datos')
     return `Llega ${alLugar(para[0] ?? 'memoria')} la línea que manda ${de === 'memoria' ? laMemoria : `el núcleo ${de}`}${tambien}`;
   return resto.length === 0 ? `Llega el ${clase} ${quien}` : `Llegan el ${clase} ${quien}${tambien}`;
@@ -221,7 +225,7 @@ function contarUso(
   if (operacion.tipo === 'echar') {
     return estaba === 'I'
       ? `El núcleo ${nucleo} no tiene ninguna copia de la línea ${linea} que valga, así que no hay nada que echar.`
-      : `El núcleo ${nucleo} echa la línea ${linea}, que tenía en ${estaba}. No avisa a nadie, porque la memoria ya tiene lo mismo.`;
+      : `El núcleo ${nucleo} echa la línea ${linea}, que tenía en ${estaba}. No avisa a nadie, porque de una línea en S no responde esta caché.`;
   }
   const hace = `El núcleo ${nucleo} ${queHace(configuracion, operacion, dato?.valor ?? 0)}.`;
   if (operacion.tipo === 'leer')
@@ -229,6 +233,16 @@ function contarUso(
   return estaba === queda
     ? `${hace} Tiene la línea ${linea} en ${estaba}, y no necesita avisar a nadie.`
     : `${hace} Tenía la línea ${linea} en ${estaba} y sabe que nadie más la tiene, así que la pasa a ${queda} sin decir nada.`;
+}
+
+/** Si quien pide la línea para leer es el único que la va a tener, en un protocolo con el estado E. */
+function leeEstandoSola({ protocolo }: Configuracion, { enCurso, copias }: Sistema): boolean {
+  if (enCurso?.operacion.tipo !== 'leer') return false;
+  const { nucleo, linea } = enCurso;
+  return (
+    TABLAS[protocolo].I.leer.siEstaSola !== undefined &&
+    copias.every((suyas, cual) => cual === nucleo || (suyas[linea]?.estado ?? 'I') === 'I')
+  );
 }
 
 /** Lo que ha pasado en un paso, en el orden en que se entiende mejor. */
@@ -256,10 +270,15 @@ export function contarPaso(
       case 'contesta-la-memoria':
         if (efecto.exclusiva)
           return ['No la tiene nadie. Contesta la memoria, y dice que es la única copia.'];
+        if (efecto.yaLaTiene)
+          return [`Contesta la memoria, que manda la línea aunque el ${quien} ya la tenga.`];
         return [
-          efecto.yaLaTiene
-            ? `Contesta la memoria, que manda la línea aunque el ${quien} ya la tenga.`
-            : 'Contesta la memoria, que está al día.',
+          'Contesta la memoria, que está al día.',
+          ...(leeEstandoSola(configuracion, antes)
+            ? [
+                'La había repartido para leer y nadie le dice cuándo se echa una copia en S, así que no puede asegurar que esta sea la única.',
+              ]
+            : []),
         ];
       case 'mira-el-directorio':
         return [contarDirectorio(efecto, linea)];

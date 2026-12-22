@@ -65,7 +65,7 @@ Con directorio (23 pasos)
    El directorio mira lo que tiene apuntado de la línea 0: responde de ella el núcleo 0. Le reenvía la petición para que se la mande al 1.
 6. Llega el Fwd-GetS del directorio
    El núcleo 0 la tenía en E: la manda al núcleo 1 y a la memoria, y la suya pasa a S.
-7. Llega al núcleo 1 la línea que manda el núcleo 0 y 1 mensaje más
+7. Llega al núcleo 1 la línea que manda el núcleo 0, y otro mensaje
    La memoria también la recibe, y ya tenía lo mismo. Al núcleo 1 le llega la línea 0, y la guarda en S. Lee `x`, que vale 0.
 8. El núcleo 2 lee `c`
    El núcleo 2 quiere leer `c`. No tiene la línea 1. Pide GetS al directorio.
@@ -83,7 +83,7 @@ Con directorio (23 pasos)
    El núcleo 0 quiere escribir 1 en `x`. Tiene la línea 0 en S, que deja leer y no escribir. Pide GetM al directorio.
 15. Llega el GetM del núcleo 0
    El directorio mira lo que tiene apuntado de la línea 0: la tienen para leer los núcleos 0 y 1. Se la manda al 0, le dice que espere 1 acuse y avisa al núcleo 1 para que tire su copia.
-16. Llega al núcleo 0 la línea que manda el directorio y 1 mensaje más
+16. Llega al núcleo 0 la línea que manda el directorio, y otro mensaje
    El núcleo 1 tira su copia, que estaba en S, y se lo dice al 0. Al núcleo 0 le llega la línea 0, pero todavía no puede escribir en ella: le falta un acuse.
 17. Llega el Inv-Ack del núcleo 1
    Llega el acuse que faltaba. El núcleo 0 ya puede escribir: su copia de la línea 0 pasa a M. Escribe 1 en `x`.
@@ -93,7 +93,7 @@ Con directorio (23 pasos)
    El directorio mira lo que tiene apuntado de la línea 0: responde de ella el núcleo 0. Le reenvía la petición para que se la mande al 1.
 20. Llega el Fwd-GetS del directorio
    El núcleo 0 la tenía en M: la manda al núcleo 1 y a la memoria, y la suya pasa a S.
-21. Llega al núcleo 1 la línea que manda el núcleo 0 y 1 mensaje más
+21. Llega al núcleo 1 la línea que manda el núcleo 0, y otro mensaje
    La memoria la guarda y vuelve a estar al día. Al núcleo 1 le llega la línea 0, y la guarda en S. Lee `x`, que vale 1.
 22. El núcleo 2 suma 1 a `c`
    El núcleo 2 suma 1 a `c`, que pasa a valer 1. Tenía la línea 1 en E y sabe que nadie más la tiene, así que la pasa a M sin decir nada.

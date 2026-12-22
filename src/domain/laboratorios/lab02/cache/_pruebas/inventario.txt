@@ -54,7 +54,7 @@ nivel-1
   Guarda copias de las líneas que se han usado hace poco. Están repartidas en 2 conjuntos de 1 vía, y cada línea de la memoria solo puede ir a uno.
   · Consultas: 5
   · Fallos: 5
-  · Lo que tarda en contestar: 4 ciclos (En Zen 4)
+  · Lo que tarda en contestar: 4 ciclos (De ejemplo)
   → alimenta nucleo: Entrega el dato en 4 ciclos si lo tiene.
 
 nivel-1/conjunto-0
@@ -168,7 +168,7 @@ nivel-2
   Guarda copias de las líneas que se han usado hace poco. Están repartidas en 2 conjuntos de 2 vías, y cada línea de la memoria solo puede ir a uno.
   · Consultas: 5
   · Fallos: 4
-  · Lo que tarda en contestar: 14 ciclos (En Zen 4)
+  · Lo que tarda en contestar: 14 ciclos (En un Pentium M, según Intel)
   → alimenta nivel-1: Entrega la línea en 14 ciclos si la tiene.
 
 nivel-2/conjunto-0
@@ -377,7 +377,7 @@ nivel-2/copia-3/dato-31
 
 gemela
   La misma caché sin conjuntos: 2 de 2 líneas
-  Recibe las mismas peticiones y le caben las mismas líneas, pero cada una puede ir a cualquier hueco. Si aquí habría sido un acierto y en la de verdad es un fallo, la culpa es del reparto en conjuntos.
+  Recibe las mismas peticiones y le caben las mismas líneas, pero cada una puede ir a cualquier hueco, y sale siempre la que lleva más tiempo sin usarse. Si aquí habría sido un acierto y en la de verdad es un fallo, la culpa es del reparto en conjuntos.
   → describe nivel-1: Con ella se decide de qué clase es cada fallo.
 
 gemela/linea-0
@@ -440,7 +440,7 @@ nivel-1/copia-0/dato-7
 memoria
   Memoria: 4 líneas con datos del programa
   Aquí están todos los datos. La caché la ve partida en líneas de 64 bytes, y nunca trae menos de una.
-  · Lo que tarda en contestar: 100 ciclos (En un Pentium M, según Intel)
+  · Lo que tarda en contestar: 100 ciclos (De ejemplo)
   · Líneas que ha entregado: 4
   · Escrituras que ha recibido: 0
   → alimenta nivel-2: Entrega líneas enteras a quien no las tiene.

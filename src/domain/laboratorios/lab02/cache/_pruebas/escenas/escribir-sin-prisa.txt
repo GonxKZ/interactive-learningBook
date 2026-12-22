@@ -7,7 +7,7 @@ El programa guarda el total en cada vuelta. Compara lo que vale `total` en la ca
   (x) Una
   ( ) Ocho
 
-Llega una sola, al final, porque `c` necesitaba el sitio de `total`. Hasta ese momento la memoria decía que el total era 0. Con escritura directa llegan 8, una por vuelta: la memoria está siempre al día y, a cambio, cada escritura ocupa el camino hasta ella.
+Llega una sola, al final, porque `c` necesitaba el sitio de `total`. Hasta ese momento la memoria decía que el total era 0. Con escritura directa llegan 8, una por vuelta: la memoria está siempre al día y, a cambio, cada escritura ocupa el camino hasta ella. Este reloj no lo cobra, y por eso los dos acaban a la vez.
 
 Escritura diferida (26 pasos)
 1. El núcleo lee `a[0]`

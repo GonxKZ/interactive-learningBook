@@ -120,7 +120,9 @@ const piezas: readonly Pieza[] = [
     ingles: 'R/W',
     queEs: 'Aquí, un 1. Se puede escribir.',
     porQue: 'Con un cero, la página se puede compartir sin miedo a que alguien la cambie.',
-    detalle: ['No hay un bit para leer. Si la página está y el modo es el que toca, se puede leer.'],
+    detalle: [
+      'No hay un bit para leer. Si la página está y el modo es el que toca, se puede leer, salvo que el programa haya cerrado la clave de los bits 59 a 62.',
+    ],
   }),
   enX86({
     id: 'presente',

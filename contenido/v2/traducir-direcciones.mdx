@@ -40,7 +40,7 @@ Prueba a poner páginas y mira qué tablas aparecen.
 
 <Instrumento id="ins-arbol-de-tablas" escena="una-sola-pagina" />
 
-La primera página sale cara. Necesita una tabla en cada piso, cuatro en total, 16 KiB de apuntes para 4 KiB de datos. La segunda, si está al lado, no cuesta nada, porque su línea cae en una tabla que ya existe. Una tabla del último piso da para 512 páginas seguidas, que son 2 MiB.
+La primera página sale cara. Necesita una tabla en cada piso, cuatro en total, 16 KiB de apuntes para 4 KiB de datos. La segunda, si está al lado, casi nunca cuesta nada, porque su línea cae en una tabla que ya existe. Solo hace falta otra cuando entre las dos hay una frontera de 2 MiB. Una tabla del último piso da para 512 páginas seguidas, que son 2 MiB.
 
 Ahora se puede hacer la cuenta del principio. Con las páginas juntas, 16 384 entre 512 son 32 tablas del último piso, y 32 × 4 KiB son los 128 KiB que salieron. Con 2 MiB entre una y otra, cada página cae en una tabla distinta y la ocupa ella sola. Son 16 384 tablas, 64 MiB. Para apuntar dónde están esas tablas hacen falta 32 del piso de encima, otros 128 KiB. Sumado, 65 664 KiB, lo que dijo Linux.
 
@@ -193,7 +193,7 @@ Cuando un bit dice que no, o cuando falta una tabla a medio camino, el procesado
 - Bit 2. A uno, el procesador estaba en modo usuario.
 - Bit 4. A uno, se quería ejecutar.
 
-El 3 y los de más arriba son para casos que no veremos aquí. Un programa puede leer ese código si atiende la <T id="senal">señal</T> `SIGSEGV`, porque Linux le pasa una copia de los registros tal como estaban. Esto hace `atender`. `REG_TRAPNO` es el número de la excepción y `REG_ERR`, el código.
+El 3 y los que pasan del 4 son para casos que no veremos aquí. Un programa puede leer ese código si atiende la <T id="senal">señal</T> `SIGSEGV`, porque Linux le pasa una copia de los registros tal como estaban. Esto hace `atender`. `REG_TRAPNO` es el número de la excepción y `REG_ERR`, el código.
 
 <Codigo ejemplo="traducir-direcciones/fallos" archivo="fallos.c" region="atender" />
 
@@ -234,7 +234,7 @@ Con esa regla solo hay direcciones en dos sitios:
 
 En medio quedan las que no cumplen la regla, que son casi todas. De cada 65 536 números de 64 bits, uno es una dirección canónica. Ahí está el sitio que no podía usar nadie en el mapa del capítulo anterior, y Linux aprovecha el corte. La mitad baja es del programa y la alta, suya <F id="03-especificacion-2025-kdoc-x86_64_mm_memory_map" en="§30.2.1" />.
 
-Usar una dirección que no es canónica da una *excepción de protección general*, la 13, antes de leer ninguna tabla <F id="intel-2026-sdm-vol3a" en="§4.5.1" />. No escribe la dirección en CR2, y Linux no puede decirle al programa cuál era. Si alguna vez ves un `SIGSEGV` en el que el depurador dice que la dirección era un 0 y en tu código no hay ningún puntero nulo, mira si alguno tiene basura en los 16 bits de arriba.
+Usar una dirección que no es canónica da una *excepción de protección general*, la 13, antes de leer ninguna tabla. Si se llega a ella con el puntero de pila es la 12, el *fallo de pila* <F id="intel-2026-sdm-vol3a" en="§4.5.1" />. No escribe la dirección en CR2, y Linux no puede decirle al programa cuál era. Si alguna vez ves un `SIGSEGV` en el que el depurador dice que la dirección era un 0 y en tu código no hay ningún puntero nulo, mira si alguno tiene basura en los 16 bits de arriba.
 
 <Nota titulo="Guardar cosas en esos bits de todos modos">
 
@@ -248,7 +248,7 @@ Hay programas que lo hacen, sobre todo intérpretes y recolectores, porque 16 bi
 
 Con 48 bits se nombran 256 TiB, y parecía suficiente para mucho tiempo. En 2005, cuando Linux pasó de tres tablas a cuatro, sus usuarios de x86-64 dejaron de estar limitados a 512 GiB y tuvieron 128 TiB. LWN, el semanario que sigue el desarrollo de Linux, escribió que eso les duraría «a little while», un ratito <F id="03-guia_curso-2005-lwn-4level" en="últimos párrafos" />. Doce años después ya se vendían servidores con 64 TiB de RAM <F id="03-especificacion-2025-kdoc-x86_64_5level_paging" en="§30.3.1" />, que es toda la que se podía usar con cuatro tablas en Linux.
 
-La respuesta fue poner otra tabla delante, la PML5, elegida por los bits 48 a 56. Linux la aceptó en marzo de 2017, en la versión 4.11, sin que casi nadie levantara una ceja <F id="03-guia_curso-2017-lwn-5level" en="primer párrafo" />. Son 9 bits más, 57 en total, y dan para 128 PiB. Lo demás no cambia. La regla de los bits de arriba tampoco, solo que ahora tienen que ser iguales al 56 <F id="03-especificacion-2017-intel-5level-wp" en="§2.3 y §2.4" />.
+La respuesta fue poner otra tabla delante, la PML5, elegida por los bits 48 a 56. Linux le hizo sitio en marzo de 2017, en la versión 4.11, cuando todavía no había ningún procesador que la tuviera, y casi nadie levantó una ceja <F id="03-guia_curso-2017-lwn-5level" en="primer párrafo y apartado sobre la P4D" />. Son 9 bits más, 57 en total, y dan para 128 PiB. Lo demás no cambia. La regla de los bits de arriba tampoco, solo que ahora tienen que ser iguales al 56 <F id="03-especificacion-2017-intel-5level-wp" en="§2.3 y §2.4" />.
 
 <Laboratorio id="lab03" escena="traduccion/cinco-niveles" />
 
@@ -284,7 +284,7 @@ Los dos nombres en mayúsculas son `#define`. En <C id="procesos">Un programa en
 
 `PXSHIFT(level)` dice cuántos bits hay por debajo de los que buscamos, 12 para la última tabla, 21 para la de en medio y 30 para la primera. `PX` los tira desplazando hacia la derecha, y con `& 0x1FF`, que son nueve unos, se queda con los nueve que interesan. Es la división entre 512 y su resto, escritos con bits.
 
-`PTE2PA` hace dos desplazamientos en sentidos contrarios. En una entrada de RISC-V el número de marco empieza en el bit 10, dos más abajo que en x86-64. El primero tira los diez bits de permisos y el segundo hace sitio para los doce del desplazamiento. Con x86-64 basta con borrar los de abajo. Si usas esa receta aquí, te sale una dirección cuatro veces menor que la buena.
+`PTE2PA` hace dos desplazamientos en sentidos contrarios. En una entrada de RISC-V el número de marco empieza en el bit 10, dos más abajo que en x86-64. El primero tira los diez bits de permisos y el segundo hace sitio para los doce del desplazamiento. Con x86-64 basta con borrar los de abajo. Si usas esa receta aquí, te sale una dirección unas cuatro veces menor que la buena, y ni siquiera la cuarta parte exacta, porque con los permisos se borran dos bits del número de marco.
 
 <Salida ejemplo="traducir-direcciones/sv39" paso="ejecutar" />
 
@@ -318,7 +318,7 @@ En Sv39, una entrada con los bits de leer, escribir y ejecutar a cero no prohíb
 
 <Desarrolla tema="aarch64" />
 
-En x86-64 hay un árbol por proceso, y la mitad alta, la del sistema operativo, está copiada en todos. AArch64, la arquitectura de los móviles y de los Mac de hoy, la separa. Tiene dos registros raíz. Si los bits de arriba de la dirección son todos ceros, la MMU empieza en TTBR0. Si son todos unos, en TTBR1. Y si hay de los dos, falla <F id="03-especificacion-2019-arm-mmu-guide-2020" en="§3, p. 6" />.
+En x86-64 hay un árbol por proceso, y la mitad alta, la del sistema operativo, está copiada en todos. AArch64, la arquitectura de los móviles y de los Mac de hoy, la separa. Tiene dos registros raíz. Si los bits de arriba de la dirección son todos ceros, la MMU empieza en TTBR0. Si son todos unos, en TTBR1. Y si hay de los dos, falla, salvo que el sistema operativo haya pedido que no se miren los ocho de arriba del todo <F id="03-especificacion-2019-arm-mmu-guide-2020" en="§3, p. 6" />.
 
 Así, el sistema operativo pone su árbol en TTBR1 una vez y lo deja quieto. Al cambiar de proceso solo cambia TTBR0.
 
@@ -352,7 +352,7 @@ Linux corre en máquinas con dos, tres, cuatro y cinco tablas, y sus autores no 
 
 Una tabla *plegada* es una que no existe en esa máquina. El código pasa por ella igualmente, y al compilar para esa arquitectura ese paso se queda en nada. Devuelve la misma entrada que ha recibido. Quien escribe código para todas las máquinas tiene que recorrer los cinco pisos siempre, y así, cuando llegó el quinto, lo que ya estaba bien escrito siguió funcionando <F id="03-especificacion-2025-linux-page-tables" en="«Page Table Folding»" />.
 
-Los nombres cuentan la historia. Cuando nació Linux había una sola tabla, de 1024 entradas, que cubría 4 MiB, justo lo que tenía el primer ordenador de Linus Torvalds. Al llegar la segunda, PTE dejó de ser el nombre de una entrada y pasó a ser el de la última tabla entera, aunque sus siglas digan *page table entry*. La PUD se añadió para el cuarto piso y la P4D para el quinto, y entonces decidieron poner un número, porque se estaban quedando sin adjetivos <F id="03-especificacion-2025-linux-page-tables" en="«Page Tables»" />.
+Los nombres cuentan la historia. Cuando nació Linux había una sola tabla, de 1024 entradas, que cubría 4 MiB, justo lo que tenía el primer ordenador de Linus Torvalds. Al llegar la segunda, PTE dejó de ser el nombre de una entrada y pasó a ser el de la última tabla entera, aunque sus siglas digan *page table entry*. La PUD se añadió para el cuarto piso y la P4D para el quinto, y ahí se cansaron de inventar nombres y pusieron un número <F id="03-especificacion-2025-linux-page-tables" en="«Page Tables»" />.
 
 Ahora se entiende `VmPTE`, el campo que hemos mirado dos veces. Lleva el nombre de la última tabla y, como has visto en nuestra cuenta, suma también las de encima.
 
@@ -368,9 +368,9 @@ Con uno preparado de antemano. Linux pone toda la RAM de la máquina, de la prim
 
 El `walk` de xv6 hace lo mismo sin que se note. Mete en `pagetable` una dirección física sacada de una entrada y la usa como si fuera un puntero corriente. Funciona porque en xv6 el núcleo tiene la RAM puesta en las mismas direcciones que en los chips <F id="03-libro-2025-xv6-riscv-rev5" en="§3.3" />, así que en su caso no hay nada que sumar.
 
-¿Y las tablas de la propia proyección directa? Alguien tuvo que escribirlas cuando la paginación aún estaba apagada. Lo verás en <C id="arranque-sin-sistema">Del botón de encendido a main</C>.
+¿Y las tablas de la propia proyección directa? Un x86-64 no puede entrar en el modo de 64 bits sin paginación <F id="intel-2026-sdm-vol3a" en="§2.2" />, así que alguien tuvo que escribir antes unas primeras tablas, pequeñas, con la paginación apagada. Con esas puestas, el núcleo escribe las que faltan. Lo verás en <C id="arranque-sin-sistema">Del botón de encendido a main</C>.
 
-Queda un cabo suelto. Si el procesador se guarda copias de las traducciones y el núcleo cambia una entrada, la copia se queda vieja. En la mesa anterior no se notaba. Cómo se avisa, y qué pasa cuando hay varios núcleos del procesador usando las mismas tablas, es de <C id="tlb">Una caché para las traducciones</C>.
+Queda un cabo suelto. Si el procesador se guarda copias de las traducciones y el núcleo cambia una entrada, la copia se queda vieja. Cómo se avisa, y qué pasa cuando hay varios núcleos del procesador usando las mismas tablas, es de <C id="tlb">Una caché para las traducciones</C>.
 
 ## Diez lecturas para una
 
@@ -482,7 +482,7 @@ Olvidar el bit 47 es el fallo típico. Si solo se comprueban los 16 de arriba, `
 
 <Ejercicio id="un-indice-disperso" titulo="Un índice que ocupa más que los datos" tipo="diseno">
 
-Una base de datos guarda 262 144 bloques de 4 KiB, en total 1 GiB. Para encontrar el bloque de un cliente sin buscar, a quien lo escribió se le ocurrió pedir un terabyte de direcciones y poner el bloque del cliente `n` en la posición `n` × 4 KiB. Los números de cliente están repartidos al azar entre 0 y 268 millones. El programa es rapidísimo de escribir y gasta el doble de RAM de lo previsto. ¿De dónde sale el gasto? Propón un cambio y di qué se pierde con él.
+Una base de datos guarda 262 144 bloques de 4 KiB, en total 1 GiB. Para encontrar el bloque de un cliente sin buscar, a quien lo escribió se le ocurrió pedir un terabyte de direcciones y poner el bloque del cliente `n` en la posición `n` × 4 KiB. Los números de cliente están repartidos al azar entre 0 y 268 millones. El programa es rapidísimo de escribir y gasta casi el doble de RAM de lo previsto. ¿De dónde sale el gasto? Propón un cambio y di qué se pierde con él.
 
 <Pista>
 
@@ -496,7 +496,7 @@ El terabyte tiene 524 288 tramos de 2 MiB, y hay la mitad de bloques. Casi tod
 
 La idea de usar la MMU como índice es buena cuando los números van juntos. Con números dispersos hay que juntar los datos y buscar por otro lado. Los bloques se guardan seguidos, en 1 GiB sin huecos, y una tabla hash dice en qué puesto está cada cliente. Con 16 bytes por cliente son unos 4 MiB, y las tablas de páginas bajan a 2 MiB. Se pierde la sencillez y se paga una búsqueda más en cada consulta.
 
-Páginas más grandes no arreglan este caso. Con páginas de 2 MiB desaparece el último piso, pero cada bloque suelto obliga a tener 2 MiB de RAM detrás, 512 GiB en total.
+Páginas más grandes no arreglan este caso. Con páginas de 2 MiB desaparece el último piso, pero cada tramo con algún bloque obliga a tener 2 MiB de RAM detrás. Con los 206 000 de antes son unos 403 GiB.
 
 </Solucion>
 

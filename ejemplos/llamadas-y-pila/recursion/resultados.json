@@ -1,0 +1,54 @@
+{
+  "id": "llamadas-y-pila/recursion",
+  "huella": "cce0b46ec86fc721025335569719c2164d1638d59f11f8881b0eda1c4fcdd560",
+  "huellas": {
+    "manifiesto": "5be83961f54c46ed73e3585cfc8ebd49889174d210433233946e8ac6e24e3030",
+    "archivos": [
+      {
+        "nombre": "baja.c",
+        "huella": "6ea18cbe21ab6127cfe3bd2b04fd6395d3bc510b279634a6aea497b1364dc1d2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:09:29.726Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "limite",
+      "orden": "ulimit -S -s",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8192\n",
+      "errores": ""
+    },
+    {
+      "id": "marco",
+      "orden": "gcc -std=c23 -O1 -Wall -Wextra -fcf-protection=none -fno-stack-protector baja.c -o baja && llvm-objdump -d --no-show-raw-insn --disassemble-symbols=baja baja",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nbaja:\tfile format elf64-x86-64\n\nDisassembly of section .text:\n\n0000000000001149 <baja>:\n    1149:      \tsubq\t$0x58, %rsp\n    114d:      \tmovq\t%rdi, %rax\n    1150:      \tmovb\t$0x1, (%rsp)\n    1154:      \ttestq\t%rdi, %rdi\n    1157:      \tjne\t0x115e <baja+0x15>\n    1159:      \taddq\t$0x58, %rsp\n    115d:      \tretq\n    115e:      \tleaq\t-0x1(%rdi), %rdi\n    1162:      \tcallq\t0x1149 <baja>\n    1167:      \tmovq\t%rax, %rdx\n    116a:      \tmovzbl\t(%rsp), %eax\n    116e:      \tmovsbq\t%al, %rax\n    1172:      \taddq\t%rdx, %rax\n    1175:      \tjmp\t0x1159 <baja+0x10>\n",
+      "errores": ""
+    },
+    {
+      "id": "caben",
+      "orden": "./baja 80000",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "80000 llamadas, ida y vuelta\n",
+      "errores": ""
+    },
+    {
+      "id": "no-caben",
+      "orden": "./baja 90000",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    }
+  ]
+}

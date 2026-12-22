@@ -1,0 +1,44 @@
+{
+  "id": "punteros-y-arrays/solapadas",
+  "titulo": "Copiar encima de lo que se está copiando",
+  "archivos": [
+    "copiar.c",
+    "main.c"
+  ],
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "titulo": "GCC sin optimizar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 main.c copiar.c -o copiar && ./copiar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "memmove: aabcdefghijklmnopqrstvwxyz"
+        }
+      }
+    },
+    {
+      "id": "optimizado",
+      "titulo": "GCC con -O2",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 main.c copiar.c -o copiar && ./copiar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "memmove: aabcdefghijklmnopqrstvwxyz"
+        }
+      }
+    },
+    {
+      "id": "ensamblador",
+      "titulo": "En qué ha convertido GCC el bucle con -O2",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables copiar.c -o - | grep -vE '^[[:space:]]+[.]|^[.]LF'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "jmp\tmemcpy"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

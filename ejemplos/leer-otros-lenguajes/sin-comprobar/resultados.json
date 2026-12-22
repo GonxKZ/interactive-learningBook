@@ -1,0 +1,69 @@
+{
+  "id": "leer-otros-lenguajes/sin-comprobar",
+  "huella": "12d9b22a786c9f392146f33115c74c80737eb54c9953a0244583876a53f5803e",
+  "huellas": {
+    "manifiesto": "e432298a0788084c4f820dd2ea3456cdfce4e55734fc20db041452fe8fd5973c",
+    "archivos": [
+      {
+        "nombre": "SinComprobar.java",
+        "huella": "94b7d30fe60cca330fdcbc9f34784dee54c62317abebd444b68d15179c4da5c9"
+      },
+      {
+        "nombre": "sin-comprobar.py",
+        "huella": "83038c26cf717e0e0922542c909eb5f9c37f3204e5ffc7e61da6d726250a2820"
+      },
+      {
+        "nombre": "sin-comprobar.rs",
+        "huella": "a74a8ff6886ff6a078eca4f3f0446d04f0dd5b07fe68f03baf4f3b1c2d272ca3"
+      },
+      {
+        "nombre": "sin-comprobar.c",
+        "huella": "34cc815f92349a9032440312d95a32cb9c4dc2c144faa2bc54816e0111e711de"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:52:52.779Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "java",
+      "orden": "javac -g SinComprobar.java && java SinComprobar",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "en la casilla 3: v = -1\n",
+      "errores": "Exception in thread \"main\" java.lang.NullPointerException: Cannot read field \"v\" because \"p\" is null\n\tat SinComprobar.main(SinComprobar.java:25)\n"
+    },
+    {
+      "id": "python",
+      "orden": "python3 sin-comprobar.py",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "en la casilla 3: v = -1\n",
+      "errores": "Traceback (most recent call last):\n  File \"sin-comprobar.py\", line 17, in <module>\n    print(f\"en la casilla {casilla}: v = {p.v}\")\n                                          ^^^\nAttributeError: 'NoneType' object has no attribute 'v'\n"
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 sin-comprobar.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0609]: no field `v` on type `Option<&Particula>`\n  --> sin-comprobar.rs:19:57\n   |\n19 |         println!(\"en la casilla {}: v = {}\", casilla, p.v);\n   |                                                         ^ unknown field\n   |\nhelp: one of the expressions' fields has a field of the same name\n   |\n19 |         println!(\"en la casilla {}: v = {}\", casilla, p.unwrap().v);\n   |                                                         +++++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0609`.\n"
+    },
+    {
+      "id": "c",
+      "orden": "gcc -std=c23 -Wall -Wextra sin-comprobar.c -o sin-comprobar && ./sin-comprobar",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": "en la casilla 3: v = -1\n"
+    }
+  ]
+}

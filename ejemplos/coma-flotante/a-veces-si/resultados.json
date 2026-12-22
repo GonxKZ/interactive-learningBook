@@ -1,0 +1,29 @@
+{
+  "id": "coma-flotante/a-veces-si",
+  "huella": "14b7801c3fb5a444eabe4185da5acb6ccffd76bfda2270afe7ce8759f773aed4",
+  "huellas": {
+    "manifiesto": "d2376db3cbf41fb835068b796ba17241986dad896831678040a92cf5d77ff60f",
+    "archivos": [
+      {
+        "nombre": "igualdades.c",
+        "huella": "ebe097e41ad3efcefeed3cc1f7aefd0a8f076a28c713aa1ecb4df0b6ec94dfae"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:57:09.821Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 igualdades.c -o igualdades && ./igualdades",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0.1 + 0.2 == 0.3   0\n0.1 + 0.3 == 0.4   1\n0.1 + 0.7 == 0.8   0\n0.5 + 0.25 == 0.75 1\nse cumplen 2\n",
+      "errores": ""
+    }
+  ]
+}

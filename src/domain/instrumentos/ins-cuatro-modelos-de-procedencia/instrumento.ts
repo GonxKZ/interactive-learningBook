@@ -53,7 +53,7 @@ const escenarios: readonly [
     configuracion: programa(`${POR_ENTEROS}\nr = r - 1`),
     horizonte: 8,
     prediccion: {
-      pregunta: 'Después de escribir por `r`, ¿deja PNVI-ae-udi restarle uno para llegar a `x`?',
+      pregunta: '¿Deja PNVI-ae-udi restarle uno a `r`, para llegar a `x`, después de haber escrito por él?',
       opciones: ['Sí', 'No'],
       segun: 'esta-historia',
       correcta: ([{ estado }]) => (estado.modelos['pnvi-ae-udi'].falta === null ? 0 : 1),

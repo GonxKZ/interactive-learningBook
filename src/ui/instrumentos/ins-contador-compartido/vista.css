@@ -5,14 +5,27 @@
    */
   .cnt {
     --parte: clamp(0, var(--paso, var(--este-paso)) - var(--este-paso) + 1, 1);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    position: relative;
     max-inline-size: 38em;
     margin-inline: auto;
     font-size: min(4.6cqi, clamp(0.625rem, 0.44rem + 1.5cqi, 1rem));
     line-height: 1.2;
     font-family: var(--letra-interfaz);
     font-variant-numeric: tabular-nums;
+  }
+
+  .cnt-lamina {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Lo de antes tapa a lo nuevo hasta que llega lo que viaja. Con el paso acabado no se ve nunca. */
+  .cnt-lamina--antes {
+    position: absolute;
+    inset: 0;
+    background: var(--papel-elevado);
+    opacity: clamp(0, (var(--hasta) + 0.05 - var(--parte)) * 25, 1);
+    pointer-events: none;
   }
 
   .cnt :is(p, ol) {

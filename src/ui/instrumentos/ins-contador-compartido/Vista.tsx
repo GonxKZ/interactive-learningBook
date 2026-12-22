@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { mesaDelContador } from '#dominio/instrumentos/ins-contador-compartido/instrumento.ts';
 import type { Configuracion } from '#dominio/instrumentos/ins-contador-compartido/instrumento.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
-import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
+import type { AtributosDePieza, AtributosDeRelacion, PropsDeVista } from '#ui/laboratorio/vista.ts';
 import {
   cableDe,
   centroDe,
@@ -16,6 +16,13 @@ import {
 import type { Hilo } from './geometria.ts';
 
 type Props = PropsDeVista<typeof mesaDelContador>;
+/** Lo que hace tocable cada cosa, o nada si se está enseñando lo de antes. */
+interface Manos {
+  readonly pieza: (id: string) => Partial<AtributosDePieza>;
+  readonly relacion: (desde: string, hacia: string) => Partial<AtributosDeRelacion>;
+  /** La marca de un número que espera a que le llegue el nuevo. */
+  readonly dato: { readonly 'data-valor'?: '' };
+}
 type Medidas = CSSProperties & Readonly<Record<`--${string}`, number | string>>;
 
 /** Las medidas que la hoja de estilos necesita saber de una pieza. */
@@ -31,7 +38,12 @@ const Vueltas = ({ hechas, vueltas }: { readonly hechas: number; readonly vuelta
 );
 
 /** Lo que lleva un hilo en su registro: de qué valor salió y cuánto vale ahora. */
-function Registro({ estado, hilo, pieza }: Pick<Props, 'estado' | 'pieza'> & { readonly hilo: Hilo }) {
+function Registro({
+  estado,
+  hilo,
+  pieza,
+  dato,
+}: Pick<Props, 'estado'> & Pick<Manos, 'pieza' | 'dato'> & { readonly hilo: Hilo }) {
   const { registro } = hilo;
   return (
     <div
@@ -43,7 +55,7 @@ function Registro({ estado, hilo, pieza }: Pick<Props, 'estado' | 'pieza'> & { r
       <span className="cnt-registro__que">
         {registro === null ? 'registro' : `leyó ${conMillares(registro.leido)}`}
       </span>
-      <b data-valor>{registro === null ? '–' : conMillares(registro.valor)}</b>
+      <b {...dato}>{registro === null ? '–' : conMillares(registro.valor)}</b>
     </div>
   );
 }
@@ -59,9 +71,11 @@ function UnHilo({
   configuracion,
   hilo,
   pieza,
-}: Pick<Props, 'estado' | 'configuracion' | 'pieza'> & {
-  readonly hilo: Hilo;
-}) {
+  dato,
+}: Pick<Props, 'estado' | 'configuracion'> &
+  Pick<Manos, 'pieza' | 'dato'> & {
+    readonly hilo: Hilo;
+  }) {
   const { numero, hechas } = hilo;
   const instruccion = INSTRUCCION[configuracion.instruccion];
   const acabado = hechas >= estado.vueltas;
@@ -84,13 +98,13 @@ function UnHilo({
           ))}
         </ol>
       </div>
-      <Registro estado={estado} hilo={hilo} pieza={pieza} />
+      <Registro estado={estado} hilo={hilo} pieza={pieza} dato={dato} />
     </div>
   );
 }
 
 /** Los hilos llegan al contador por aquí. El que lleva una copia tiene su cable encendido. */
-function Cables({ estado, relacion }: Pick<Props, 'estado' | 'relacion'>) {
+function Cables({ estado, relacion }: Pick<Props, 'estado'> & Pick<Manos, 'relacion'>) {
   const { hilos } = estado;
   const rivales = rivalesDe(estado);
   const [unicos] = rivales;
@@ -107,7 +121,7 @@ function Cables({ estado, relacion }: Pick<Props, 'estado' | 'relacion'>) {
             d={cableDe(hilo.numero, hilos.length)}
             data-copia={hilo.registro === null ? undefined : ''}
             data-viejo={estaViejo(estado, hilo) ? '' : undefined}
-            {...relacion(`hilo-${hilo.numero}/registro`, 'contador')}
+            {...(hilo.registro === null ? {} : relacion(`hilo-${hilo.numero}/registro`, 'contador'))}
           />
         ))}
       </svg>
@@ -132,7 +146,12 @@ function Cables({ estado, relacion }: Pick<Props, 'estado' | 'relacion'>) {
 /** A partir de aquí las casillas de la regla ya no se distinguen. */
 const CASILLAS_COMO_MUCHO = 24;
 
-function Contador({ estado, sucesos, pieza }: Pick<Props, 'estado' | 'sucesos' | 'pieza'>) {
+function Contador({
+  estado,
+  sucesos,
+  pieza,
+  dato,
+}: Pick<Props, 'estado' | 'sucesos'> & Pick<Manos, 'pieza' | 'dato'>) {
   const { contador, cuanto } = estado;
   const { sumado, perdido, total } = cuentasDe(estado);
   const casillas = total / cuanto;
@@ -140,7 +159,7 @@ function Contador({ estado, sucesos, pieza }: Pick<Props, 'estado' | 'sucesos' |
   return (
     <div className="cnt-contador" {...pieza('contador')}>
       <p className="cnt-cifra">
-        <span>contador</span> <b data-valor>{conMillares(contador)}</b>
+        <span>contador</span> <b {...dato}>{conMillares(contador)}</b>
       </p>
       <div
         className="cnt-regla"
@@ -169,16 +188,62 @@ function Contador({ estado, sucesos, pieza }: Pick<Props, 'estado' | 'sucesos' |
   );
 }
 
-function Vista({ estado, configuracion, sucesos, paso, pieza, relacion }: Props) {
+function Lamina({
+  estado,
+  configuracion,
+  sucesos,
+  pieza,
+  relacion,
+  dato,
+}: Pick<Props, 'estado' | 'configuracion' | 'sucesos'> & Manos) {
   return (
-    <div className="cnt" style={con({ '--este-paso': paso, '--hilos': estado.hilos.length })}>
+    <>
       <div className="cnt-hilos">
         {estado.hilos.map((hilo) => (
-          <UnHilo key={hilo.numero} estado={estado} configuracion={configuracion} hilo={hilo} pieza={pieza} />
+          <UnHilo
+            key={hilo.numero}
+            estado={estado}
+            configuracion={configuracion}
+            hilo={hilo}
+            pieza={pieza}
+            dato={dato}
+          />
         ))}
       </div>
       <Cables estado={estado} relacion={relacion} />
-      <Contador estado={estado} sucesos={sucesos} pieza={pieza} />
+      <Contador estado={estado} sucesos={sucesos} pieza={pieza} dato={dato} />
+    </>
+  );
+}
+
+const SIN_TOCAR: Manos = { pieza: () => ({}), relacion: () => ({}), dato: {} };
+/** Cuándo se da el cambio: al llegar el número que viaja o, si el hilo solo suma en su registro, a la mitad. */
+const AL_LLEGAR = 0.9;
+const A_MEDIAS = 0.5;
+
+function Vista({ estado, anterior, configuracion, sucesos, paso, medio, pieza, relacion }: Props) {
+  const hasta = viajesDe(sucesos).length > 0 ? AL_LLEGAR : A_MEDIAS;
+  return (
+    <div
+      className="cnt"
+      style={con({ '--este-paso': paso, '--hilos': estado.hilos.length, '--hasta': hasta })}
+    >
+      <div className="cnt-lamina">
+        <Lamina
+          estado={estado}
+          configuracion={configuracion}
+          sucesos={sucesos}
+          pieza={pieza}
+          relacion={relacion}
+          dato={{ 'data-valor': '' }}
+        />
+      </div>
+      {/* Mientras el número va de camino, cada uno sigue teniendo lo suyo. */}
+      {anterior !== null && medio === 'pantalla' && (
+        <div className="cnt-lamina cnt-lamina--antes" aria-hidden>
+          <Lamina estado={anterior} configuracion={configuracion} sucesos={[]} {...SIN_TOCAR} />
+        </div>
+      )}
     </div>
   );
 }

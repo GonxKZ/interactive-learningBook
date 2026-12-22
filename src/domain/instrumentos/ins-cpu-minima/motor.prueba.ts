@@ -371,6 +371,18 @@ describe('a mano', () => {
     expect(motor.describir(accion, motor.iniciar(vacia))).toBe(descripcion);
   });
 
+  it('la suma de dos números cabe en cuatro ciclos si se lee el 3 mientras el 5 pasa al acumulador', () => {
+    const lee = { memoria: 'lee', dato: true } as const;
+    const { estado } = dar({ memoria: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 3], aMano: true }, [
+      mano({ direccion: 10, ...lee }),
+      mano({ direccion: 11, ...lee, alu: 'pasa' }),
+      mano({ alu: 'suma' }),
+      mano({ direccion: 12, memoria: 'escribe' }),
+    ]);
+    expect(estado.maquina.memoria[12]).toBe(8);
+    expect(estado.maquina.ciclo).toBe(4);
+  });
+
   it('el guion se gasta solo si el lector hace lo que tocaba', () => {
     const [primero, segundo] = [mano({ contador: 'sube' }), mano({ alu: 'pasa' })];
     if (primero.tipo !== 'a-mano' || segundo.tipo !== 'a-mano') throw new Error('no son mandos');
@@ -383,7 +395,7 @@ describe('a mano', () => {
 
 describe('las escenas contestan lo que cuenta el capítulo', () => {
   it.each([
-    ['dos-numeros', '12'],
+    ['dos-numeros', '5'],
     ['sumar-una-lista', 'LOAD 15'],
     ['sin-el-cero', 'Se escribe encima de su propio programa y no se para'],
   ])('%s: %s', (id, esperada) => {
@@ -402,6 +414,21 @@ describe('las escenas contestan lo que cuenta el capítulo', () => {
       ({ estado } = motor.reducir(estado, accion));
     expect(estado.maquina.memoria[12]).toBe(8);
     expect(estado.maquina.ciclo).toBe(5);
+  });
+
+  it('sin el cero, después de 92 órdenes está igual que después de 100, así que no se para nunca', () => {
+    const escena = mesaDeLaCpuMinima.escenarios.find(({ id }) => id === 'sin-el-cero');
+    const trasOrdenes = (cuantas: number): unknown => {
+      const { maquina } = dar(
+        escena?.configuracion ?? SUMA,
+        Array.from({ length: cuantas }, () => orden),
+      ).estado;
+      const { memoria, contador, acumulador, fase, viajes } = maquina;
+      expect(viajes.ordenes).toBe(cuantas);
+      return { memoria, contador, acumulador, fase };
+    };
+    expect(trasOrdenes(92)).toEqual(trasOrdenes(100));
+    expect(trasOrdenes(91)).not.toEqual(trasOrdenes(99));
   });
 
   it('siete por tres da veintiuno', () => {

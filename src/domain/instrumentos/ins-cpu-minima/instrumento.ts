@@ -15,6 +15,7 @@ const traer = (celda: number): Mandos => ({
 
 const PRIMERA_ORDEN = ['LOAD 10', 'LOAD 15', 'HALT', 'ADD 15'] as const;
 const primeraOrden = ({ maquina }: Estado): string => desensamblar(maquina.memoria[0] ?? 0);
+const sinMemoria = ({ maquina: { ciclo, viajes } }: Estado): number => ciclo - viajes.ordenes - viajes.datos;
 
 export const mesaDeLaCpuMinima: Mesa<Configuracion, Estado, Accion, Suceso> = {
   ficha: {
@@ -66,11 +67,11 @@ export const mesaDeLaCpuMinima: Mesa<Configuracion, Estado, Accion, Suceso> = {
       horizonte: 40,
       prediccion: {
         segun: 'esta-historia',
-        pregunta: '¿Cuántos ciclos de reloj tarda este programa de cuatro órdenes?',
-        opciones: ['4', '8', '12', '16'],
-        correcta: ([{ estado }]) => ['4', '8', '12', '16'].indexOf(String(estado.maquina.ciclo)),
+        pregunta: '¿En cuántos de sus doce ciclos no se usa la memoria?',
+        opciones: ['2', '3', '5', '7'],
+        correcta: ([{ estado }]) => ['2', '3', '5', '7'].indexOf(String(sinMemoria(estado))),
         explicacion: ([{ estado }]) =>
-          `Tarda ${estado.maquina.ciclo}. Cada orden gasta un ciclo en traerla de la memoria, otro en traer su dato y otro en hacer lo que dice, y las que no necesitan dato gastan ese ciclo igual.`,
+          `En ${sinMemoria(estado)}. La memoria trabaja en los cuatro ciclos de buscar, en los dos que traen un dato y en el que guarda el resultado. De los demás, en dos trabaja la ALU y en tres nadie hace nada.`,
       },
       fotogramas: [0, 1, 2, 3],
     },
@@ -124,7 +125,7 @@ export const mesaDeLaCpuMinima: Mesa<Configuracion, Estado, Accion, Suceso> = {
           return sinCero.estado.maquina.motivo === 'codigo' ? 1 : 0;
         },
         explicacion: ([sinCero, conCero]) =>
-          `Con el cero acaba en ${conCero.estado.maquina.ciclo} ciclos. Sin él, la orden de la celda 0 pasa de LOAD 15 a STORE 0, porque 31 más 1 son 32. Desde ahí el programa va guardando números encima de sus órdenes, y después de ${sinCero.estado.maquina.ciclo} ciclos en la celda 0 hay ${primeraOrden(sinCero.estado)}.`,
+          `Con el cero acaba en ${conCero.estado.maquina.ciclo} ciclos. Sin él, la orden de la celda 0 pasa de LOAD 15 a STORE 0, porque 31 más 1 son 32. Desde ahí el programa va guardando números encima de sus órdenes, y después de ${sinCero.estado.maquina.ciclo} ciclos en la celda 0 hay ${primeraOrden(sinCero.estado)}. No se parará nunca: desde la orden 92 da vueltas a las mismas ocho, y cada vuelta la deja exactamente como estaba.`,
       },
       fotogramas: [0, 141, 180],
     },

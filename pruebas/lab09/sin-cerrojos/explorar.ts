@@ -7,11 +7,13 @@
  * Con las que esperan, y con el contador, no puede fallar nada. Liberando en el acto tiene que haber de todo:
  * hilos que leen memoria liberada, nodos que se pierden y resultados que no se explican.
  *
- * Deja el resumen en `resultados/exploracion.json`, que las pruebas comparan con lo que se espera.
+ * Deja el resumen en `resultados/exploracion.json`, que las pruebas comparan con lo que se espera. Se guarda
+ * después de cada combinación. Con `--solo` se rehace una y se conservan las demás.
  */
-import { writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { nodoEn, operacionDe } from '#dominio/laboratorios/lab09/sin-cerrojos/maquina.ts';
+import { z } from 'zod';
+import { avanzar, nodoEn, operacionDe, recoger } from '#dominio/laboratorios/lab09/sin-cerrojos/maquina.ts';
 import { motor } from '#dominio/laboratorios/lab09/sin-cerrojos/motor.ts';
 import type {
   Accion,
@@ -20,7 +22,6 @@ import type {
   Estado,
   Operacion,
   Puntero,
-  Recuperacion,
 } from '#dominio/laboratorios/lab09/sin-cerrojos/tipos.ts';
 
 const { values } = parseArgs({
@@ -29,6 +30,9 @@ const { values } = parseArgs({
 const LIMITE = Number(values.limite);
 
 const alternativas = (estado: Estado): readonly Accion[] => motor.alternativas?.(estado) ?? [];
+/** El mismo paso que da `motor.reducir`, sin preparar lo que se cuenta: aquí se dan millones y no se lee ninguno. */
+const dar = (estado: Estado, accion: Accion): Estado =>
+  (accion.tipo === 'recoger' ? recoger(estado) : avanzar(estado, accion.hilo))?.estado ?? estado;
 
 const SACAR: Operacion = { tipo: 'sacar' };
 const LEER: Operacion = { tipo: 'leer' };
@@ -182,16 +186,17 @@ function claveDe(estado: Estado, casos: readonly Caso[]): number {
   return resumir(`${partes.join(' ')}|${casos.map(claveDeCaso).sort().join(' ')}|${rotura?.hilo ?? ''}`);
 }
 
-interface Recorrido {
-  readonly estructura: Configuracion['estructura'];
-  readonly recuperacion: Recuperacion;
-  readonly estados: number;
-  readonly finales: number;
+const recorrido = z.object({
+  estructura: z.enum(['pila', 'cola', 'publicado']),
+  recuperacion: z.enum(['nunca', 'contador', 'peligro', 'epocas', 'rcu', 'inmediata']),
+  estados: z.number(),
+  finales: z.number(),
   /** Si se han mirado todos. */
-  readonly enteros: boolean;
+  enteros: z.boolean(),
   /** Estados en los que falla cada comprobación. */
-  readonly fallos: Readonly<Record<string, number>>;
-}
+  fallos: z.record(z.string(), z.number()),
+});
+type Recorrido = z.infer<typeof recorrido>;
 
 const [LINEALIZABLE, ...LAS_DEMAS] = motor.invariantes;
 
@@ -231,7 +236,7 @@ function recorrer(configuracion: Configuracion): Recorrido {
     }
     if (estados + pendientes.length >= LIMITE) break;
     for (const accion of acciones) {
-      const { estado: siguiente } = motor.reducir(estado, accion);
+      const siguiente = dar(estado, accion);
       const quedan = despuesDe(estado, casos, accion, siguiente);
       if (esNuevo(siguiente, quedan)) pendientes.push([siguiente, quedan]);
     }
@@ -240,21 +245,30 @@ function recorrer(configuracion: Configuracion): Recorrido {
   return { estructura, recuperacion, estados, finales, enteros: pendientes.length === 0, fallos };
 }
 
-const recorridos: Recorrido[] = [];
-for (const estructura of ['pila', 'cola', 'publicado'] as const) {
-  for (const recuperacion of ['nunca', 'contador', 'peligro', 'epocas', 'rcu', 'inmediata'] as const) {
+const ARCHIVO = new URL('resultados/exploracion.json', import.meta.url);
+const nombreDe = ({ estructura, recuperacion }: Pick<Recorrido, 'estructura' | 'recuperacion'>): string =>
+  `${estructura}-${recuperacion}`;
+
+const COMBINACIONES = recorrido.shape.estructura.options.flatMap((estructura) =>
+  recorrido.shape.recuperacion.options
     // El objeto publicado se cambia con `exchange`, que no compara nada: un contador no pinta nada ahí.
-    if (estructura === 'publicado' && recuperacion === 'contador') continue;
-    if (values.solo !== '' && values.solo !== `${estructura}-${recuperacion}`) continue;
-    const recorrido = recorrer({ ...PROGRAMAS[estructura], estructura, recuperacion, turnos: [] });
-    process.stdout.write(`${JSON.stringify(recorrido)}\n`);
-    recorridos.push(recorrido);
-    // Se guarda después de cada una: si se corta, lo hecho queda.
-    if (values.solo === '') {
-      writeFileSync(
-        new URL('resultados/exploracion.json', import.meta.url),
-        `${JSON.stringify({ limite: LIMITE, recorridos }, null, 2)}\n`,
-      );
-    }
-  }
+    .filter((recuperacion) => estructura !== 'publicado' || recuperacion !== 'contador')
+    .map((recuperacion) => ({ estructura, recuperacion })),
+);
+
+/** Guarda un recorrido en su sitio, sin tocar los demás. */
+function guardar(hecho: Recorrido): void {
+  const antes = existsSync(ARCHIVO)
+    ? z.object({ recorridos: z.array(recorrido) }).parse(JSON.parse(readFileSync(ARCHIVO, 'utf8'))).recorridos
+    : [];
+  const porNombre = new Map([...antes, hecho].map((uno) => [nombreDe(uno), uno]));
+  const recorridos = COMBINACIONES.flatMap((una) => porNombre.get(nombreDe(una)) ?? []);
+  writeFileSync(ARCHIVO, `${JSON.stringify({ limite: LIMITE, recorridos }, null, 2)}\n`);
+}
+
+for (const combinacion of COMBINACIONES) {
+  if (values.solo !== '' && values.solo !== nombreDe(combinacion)) continue;
+  const hecho = recorrer({ ...PROGRAMAS[combinacion.estructura], ...combinacion, turnos: [] });
+  process.stdout.write(`${JSON.stringify(hecho)}\n`);
+  guardar(hecho);
 }

@@ -1,0 +1,75 @@
+{
+  "id": "rx-el-compilador-supone-que-no",
+  "titulo": "La lectura que el compilador se ahorra",
+  "archivo": "supone.c",
+  "capas": [
+    { "id": "arbol", "genera": "arbol-clang", "opciones": "-std=c23" },
+    { "id": "ir-o2", "genera": "llvm-ir", "compilador": "clang", "opciones": "-std=c23 -O2" },
+    { "id": "x86-o0", "genera": "ensamblador", "compilador": "clang", "opciones": "-std=c23 -O0" },
+    { "id": "x86-o2", "genera": "ensamblador", "compilador": "clang", "opciones": "-std=c23 -O2" },
+    { "id": "bytes-o2", "genera": "codigo-maquina", "compilador": "clang", "opciones": "-std=c23 -O2" }
+  ],
+  "explicadas": [
+    {
+      "id": "regla",
+      "explica": "semantica",
+      "variante": "C23, la lista de tipos con los que se puede acceder a un objeto",
+      "categoria": "norma",
+      "cita": { "recurso": "04-especificacion-2024-wg14-c23-n3220", "lugar": "§6.5.1, párr. 7" },
+      "lineas": [
+        {
+          "texto": "Accede como `int`. Si el programa es correcto, aquí hay un objeto al que se puede llegar como `int`.",
+          "en": "*entero = 1;"
+        },
+        {
+          "texto": "Accede como `float`. Si el programa es correcto, aquí hay un objeto al que se puede llegar como `float`, y un `int` no lo es.",
+          "en": "*real = 0.0f;",
+          "sigueEn": ["termino:aliasing-estricto"]
+        },
+        {
+          "texto": "Vuelve a acceder como `int` al primer objeto. Entre medias nadie ha podido cambiarlo sin saltarse la regla.",
+          "en": "return *entero;",
+          "sigueEn": ["termino:tipo-efectivo"]
+        }
+      ]
+    }
+  ],
+  "notas": [
+    {
+      "capa": "ir-o2",
+      "de": "*entero = 1;",
+      "contiene": "store i32 1",
+      "texto": "`!tbaa` es la etiqueta con el tipo del acceso. Esta lleva a la ficha de `int`."
+    },
+    {
+      "capa": "ir-o2",
+      "de": "*real = 0.0f;",
+      "contiene": "store float",
+      "texto": "La misma etiqueta, con otro número, que lleva a la ficha de `float`. Con las dos delante, el optimizador puede descartar que caigan en el mismo sitio."
+    },
+    {
+      "capa": "ir-o2",
+      "de": "return *entero;",
+      "contiene": "ret i32 1",
+      "texto": "Ya no queda ninguna lectura. Lo que se devuelve es la constante."
+    },
+    {
+      "capa": "x86-o0",
+      "de": "return *entero;",
+      "contiene": "dword ptr [rax]",
+      "texto": "Esta es la lectura que falta en la versión optimizada."
+    },
+    {
+      "capa": "x86-o2",
+      "de": "return *entero;",
+      "contiene": "eax, 1",
+      "texto": "El 1 está escrito dentro de la instrucción. Da igual lo que haya en la memoria."
+    },
+    {
+      "capa": "bytes-o2",
+      "de": "return *entero;",
+      "contiene": "b8 01 00 00 00",
+      "texto": "Los cuatro bytes de detrás de `b8` son el 1 que va a devolver, decidido al compilar."
+    }
+  ]
+}

@@ -27,10 +27,10 @@ main:
     subq  $8, %rsp
     movl  $3, %edi
     movl  $4, %esi
-    call  suma_de_cuadrados
+    call  dos_cuadrados
     addq  $8, %rsp
     ret
-suma_de_cuadrados:
+dos_cuadrados:
     pushq %rbp
     pushq %rbx
     subq  $8, %rsp
@@ -118,12 +118,12 @@ saluda:
     movq  -8(%rbp), %rax
     subq  %fs:40, %rax        # ¿sigue igual?
     je    intacto
-    call  canario_roto
+    call  aborta
 intacto:
     leave
     ret
 ${LEE}
-canario_roto:
+aborta:
     movl  $134, %edi
     movl  $60, %eax
     syscall

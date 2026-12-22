@@ -103,7 +103,7 @@ const conInmediato = (valor: bigint, ancho: Ancho): Forma['inmediato'] => ({
   bytes: ancho === 8 ? 4 : ancho,
 });
 const forma = (...partes: readonly Partial<Forma>[]): Leido<Forma> => ({
-  valor: Object.assign({}, VACIA, ...partes),
+  valor: partes.reduce<Forma>((junta, parte) => ({ ...junta, ...parte }), VACIA),
 });
 
 type DeModrm = EnRegistro | MemoriaEscrita;

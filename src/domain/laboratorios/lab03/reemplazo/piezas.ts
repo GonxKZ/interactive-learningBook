@@ -141,6 +141,7 @@ function marcoDeMemoria(estado: EstadoDeReemplazo, indice: number): PiezaViva | 
           },
         ]
       : [];
+  const cuentan = bitsQueCuentan(estado);
   const cifras: Cifra[] = [
     cifra('Bit de uso', bit(marco.uso)),
     cifra('Bit de modificada', bit(marco.sucia)),
@@ -154,8 +155,31 @@ function marcoDeMemoria(estado: EstadoDeReemplazo, indice: number): PiezaViva | 
     `Marco ${indice}`,
     `Página ${marco.pagina}${variosProcesos(estado) ? ` de ${marco.proceso}` : ''}`,
     `Guarda ${pagina}, que llegó en la petición ${numeroEscrito(marco.cargadaEn)} y se usó por última vez en la ${numeroEscrito(marco.usadaEn)}. ${estadoDeLaPagina}`,
-    { cifras, relaciones, partes: [idDeUso(indice), idDeModificada(indice)] },
+    {
+      cifras,
+      relaciones,
+      partes: [
+        ...(cuentan.uso ? [idDeUso(indice)] : []),
+        ...(cuentan.modificada ? [idDeModificada(indice)] : []),
+      ],
+    },
   );
+}
+
+/** De los dos bits de cada marco, los que cuentan: el de uso si alguien lo mira y el de modificada si alguien escribe. */
+function bitsQueCuentan({ configuracion, atendidas, enCurso }: EstadoDeReemplazo): {
+  readonly uso: boolean;
+  readonly modificada: boolean;
+} {
+  const pedidas = [
+    ...configuracion.programas.flatMap(({ peticiones }) => peticiones),
+    ...atendidas,
+    ...(enCurso === null ? [] : [enCurso.peticion]),
+  ];
+  return {
+    uso: esReloj(configuracion.politica),
+    modificada: pedidas.some(({ escritura }) => escritura === true),
+  };
 }
 
 function bitDeMarco(
@@ -164,7 +188,9 @@ function bitDeMarco(
   cual: 'bit-de-uso' | 'bit-de-modificada',
 ): PiezaViva | null {
   const marco = estado.marcos[indice];
-  if (marco === undefined || marco === null) return null;
+  const cuentan = bitsQueCuentan(estado);
+  const cuenta = cual === 'bit-de-uso' ? cuentan.uso : cuentan.modificada;
+  if (marco === undefined || marco === null || !cuenta) return null;
   if (cual === 'bit-de-uso') {
     return pieza(
       idDeUso(indice),
@@ -241,7 +267,11 @@ function disco(estado: EstadoDeReemplazo): PiezaViva {
 }
 
 /** Todas las páginas de las que se ha hablado: las que piden los programas y las que ha pedido el lector. */
-function paginasConocidas({ configuracion, atendidas, enCurso }: EstadoDeReemplazo): readonly Pagina[] {
+export function paginasConocidas({
+  configuracion,
+  atendidas,
+  enCurso,
+}: EstadoDeReemplazo): readonly Pagina[] {
   const paginas = [
     ...configuracion.programas.flatMap(({ proceso, peticiones }) =>
       peticiones.map(({ pagina }) => ({ proceso, pagina })),
@@ -381,7 +411,7 @@ function procesoVivo(estado: EstadoDeReemplazo, indice: number): PiezaViva | nul
     `${siguen}${deMas === 0 ? '' : ` Además ha hecho ${unaOVarias(deMas, 'petición', 'peticiones')} que no ${deMas === 1 ? 'estaba' : 'estaban'} en su programa.`}`,
     {
       partes: [
-        idDeConjunto(nombre),
+        ...(cuentaElConjunto(estado) ? [idDeConjunto(nombre)] : []),
         ...programa.peticiones.map((_, posicion) => idDePeticion(nombre, posicion + 1)),
       ],
       relaciones,
@@ -432,9 +462,13 @@ function peticionDelPrograma(estado: EstadoDeReemplazo, indice: number, orden: n
   );
 }
 
+/** Lo mira la política que lleva su nombre. Y con varios procesos dice si caben todos a la vez. */
+const cuentaElConjunto = (estado: EstadoDeReemplazo): boolean =>
+  estado.configuracion.politica === 'conjunto-de-trabajo' || variosProcesos(estado);
+
 function conjuntoDeTrabajo(estado: EstadoDeReemplazo, nombre: string): PiezaViva | null {
   const proceso = estado.procesos.find((uno) => uno.nombre === nombre);
-  if (proceso === undefined) return null;
+  if (proceso === undefined || !cuentaElConjunto(estado)) return null;
   const paginas = [...new Set(proceso.recientes.slice(-estado.ventana))].sort((una, otra) => una - otra);
   const valor =
     paginas.length === 0

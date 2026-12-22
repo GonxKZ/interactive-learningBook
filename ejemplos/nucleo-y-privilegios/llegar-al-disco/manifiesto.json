@@ -1,0 +1,28 @@
+{
+  "id": "nucleo-y-privilegios/llegar-al-disco",
+  "titulo": "Dos caminos hacia el disco, cerrados por dos vigilantes distintos",
+  "archivos": [
+    "puerto.c",
+    "archivo.c"
+  ],
+  "pasos": [
+    {
+      "id": "puerto",
+      "titulo": "Con la instrucción que habla con los dispositivos",
+      "orden": "gcc -std=gnu23 -O0 puerto.c -o puerto && ./puerto",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "archivo",
+      "titulo": "Pidiéndoselo al sistema",
+      "orden": "gcc -std=c23 -O0 archivo.c -o archivo && ./archivo",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ],
+  "determinista": true
+}

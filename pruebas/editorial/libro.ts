@@ -229,6 +229,7 @@ export function crearLibroDePrueba(modo: Biblioteca['modo'] = 'completa'): Libro
     ecuaciones: new Map(),
     secuencias: new Map(),
     laboratorios: new Map(),
+    mesas: new Map(),
     incrustados: new Map(),
     conexiones: indexarConexiones(elementos(), CONEXIONES),
   };

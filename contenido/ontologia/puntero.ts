@@ -57,7 +57,7 @@ export default definirTermino({
     {
       termino: 'tipo',
       vinculo: 'presupone',
-      explicacion: 'El suyo dice cuántos bytes hay que leer al seguirlo, y cómo.',
+      explicacion: 'Si el suyo dice qué hay allí, dice también cuántos bytes hay que leer al seguirlo, y cómo.',
     },
     {
       termino: 'referencia',

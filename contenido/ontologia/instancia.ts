@@ -62,5 +62,6 @@ export default definirTermino({
     { recurso: '09-2026-jls27', lugar: '§4.3.1 y §12.5' },
     { recurso: '04-especificacion-2024-wg14-c23-n3220', lugar: '§6.2.4, párr. 6' },
     { recurso: '07-spec-2023-wg21-cpp23-n4950', lugar: '§6.7.2, párr. 1' },
+    { recurso: '17-2026-nvidia-cuda-programming-guide-13-5', lugar: '§4.21.2' },
   ],
 });

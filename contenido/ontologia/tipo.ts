@@ -34,7 +34,7 @@ export default definirTermino({
       como: 'Lo tiene el objeto, no el nombre: el mismo nombre puede referirse primero a un `int` y luego a una lista. El tipo de un objeto es, a su vez, un objeto.',
     },
     rust: {
-      como: 'Lo tienen las variables, los elementos del programa y los valores. Define cómo se interpreta la memoria que guarda el valor y qué se puede hacer con él, y ahí entra quién es su dueño.',
+      como: 'Lo tienen las variables, los elementos del programa y los valores. Define cómo se interpreta la memoria que guarda el valor y qué se puede hacer con él.',
     },
     cuda: {
       como: 'Los de C++, más algunos propios, como `dim3`, con el que se da el tamaño de una rejilla de hilos.',

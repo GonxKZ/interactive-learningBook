@@ -21,6 +21,7 @@ import {
   tira,
   titulo,
   valorEditable,
+  valorGrande,
   vecinos,
 } from './bytes/dibujo.ts';
 import { escritoDe } from './bytes/escrito.ts';
@@ -127,13 +128,13 @@ const lectura = estado === null ? null : leerPatron(estado.tipo, estado.patron);
           <p
             class="by-valor"
             data-valor
-            set:text={
+            set:html={valorGrande(
               estado.escrito === null
                 ? bytesSueltos(estado.patron)
                 : esTexto(estado.tipo)
                   ? estado.escrito
-                  : bienEscrito(estado.escrito)
-            }
+                  : bienEscrito(estado.escrito),
+            )}
           />
         )}
         <ul

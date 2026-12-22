@@ -75,12 +75,14 @@ const mascara = (estado: Estado): PiezaViva => ({
 });
 
 const comoEsta = (estado: Estado, fuente: number, { pendienteDesde }: FuenteViva): string => {
-  if (pendienteDesde !== null) return `espera desde el instante ${pendienteDesde}`;
   const lugar = estado.activas.findIndex((activa) => activa.fuente === fuente);
-  if (lugar === -1) return 'tranquila';
-  return lugar === estado.activas.length - 1 && estado.fase.tipo === 'corre'
-    ? 'corre su manejador'
-    : 'su manejador está a medias';
+  if (lugar === -1)
+    return pendienteDesde === null ? 'tranquila' : `espera desde el instante ${pendienteDesde}`;
+  const corre = lugar === estado.activas.length - 1 && estado.fase.tipo === 'corre';
+  const manejador = corre ? 'corre su manejador' : 'su manejador está a medias';
+  return pendienteDesde === null
+    ? manejador
+    : `${manejador}, y hay otra petición apuntada desde el instante ${pendienteDesde}`;
 };
 
 function fuente(estado: Estado, lugar: number): PiezaViva | null {
@@ -110,7 +112,8 @@ function fuente(estado: Estado, lugar: number): PiezaViva | null {
       ...rivales.map((otra) => ({
         tipo: 'compite' as const,
         hacia: `controlador/fuente-${otra}`,
-        explicacion: 'Las dos esperan. Entra primero la de número de prioridad más bajo.',
+        explicacion:
+          'Las dos esperan. Entra primero la de número de prioridad más bajo y, si es el mismo, la que está antes en la lista.',
       })),
     ],
   };

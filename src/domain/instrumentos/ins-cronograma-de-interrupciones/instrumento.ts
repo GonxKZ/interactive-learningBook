@@ -4,6 +4,7 @@ import { haCambiado, registrar } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Mesa, Motor, Transicion } from '#dominio/laboratorios/nucleo/motor.ts';
 import {
   APILAR,
+  cerradas,
   DESAPILAR,
   ENCADENAR,
   iniciar,
@@ -70,7 +71,7 @@ const motor: Motor<Configuracion, Estado, Accion, Ocurrido> = {
     {
       nombre: 'nadie espera mientras corre algo menos urgente',
       seCumple: (estado) => estado.fase.tipo !== 'corre' || laQueToca(estado) === null,
-      exigible: ({ seccion }) => seccion === null,
+      exigible: (estado) => !cerradas(estado),
     },
     {
       nombre: 'el procesador no tiene ratos sin apuntar',
@@ -127,7 +128,10 @@ export const mesaDelCronograma: Mesa<Configuracion, Estado, Accion, Ocurrido> = 
     omite: [
       `Las unidades no son ciclos. Apilar y desapilar cuestan aquí ${APILAR} y ${DESAPILAR}, y encadenar, ${ENCADENAR}. En un chip depende del núcleo y de lo que tarde su memoria.`,
       'Un manejador que tarda siempre lo mismo. Los de verdad tienen ramas y a veces bucles.',
-      'Mientras desapila, este procesador termina. Un Cortex-M4 puede dejarlo si llega otra petición.',
+      'Que muchos periféricos no avisan una vez, sino que mantienen la señal hasta que se les atiende. Si el manejador no la quita, al salir vuelve a entrar.',
+      'Mientras desapila, este procesador termina, y después apila otra vez si hay alguien esperando. No hemos encontrado en la guía de Arm qué hace ahí un Cortex-M4.',
+      'La coma flotante. Si el programa la estaba usando, un Cortex-M4 guarda también sus registros y el marco pasa de 8 palabras a 26.',
+      'El otro cierre del Cortex-M4, `BASEPRI`, que solo deja fuera a las que no son más urgentes que un nivel dado.',
       'La subprioridad, que ordena a dos que esperan sin que una interrumpa a la otra.',
     ],
     fuentes: [

@@ -40,12 +40,27 @@ const CASOS: readonly (readonly [Suceso, string, readonly string[]])[] = [
     ['pila', 'procesador', 'programa'],
   ],
   [
-    { tipo: 'empieza', quien: A, espera: 1, adelantaA: null },
+    { tipo: 'empieza', quien: A, espera: 1, adelantaA: null, durante: 'apila' },
     'Empieza el manejador de «Botón», 1 unidad después de que lo pidiera.',
     ['procesador', 'controlador/fuente-0'],
   ],
   [
-    { tipo: 'empieza', quien: A, espera: 2, adelantaA: B },
+    { tipo: 'empieza', quien: A, espera: 1, adelantaA: B, durante: 'encadena' },
+    'Empieza el manejador de «Botón», 1 unidad después de que lo pidiera. Se cuela por delante de «Reloj», que iba a entrar y sigue esperando.',
+    ['procesador', 'controlador/fuente-0'],
+  ],
+  [
+    { tipo: 'espera', quien: A, porque: 'otra-antes' },
+    'Han pedido paso a la vez y la otra va delante, así que esta se queda apuntada.',
+    ['controlador/fuente-0'],
+  ],
+  [
+    { tipo: 'espera', quien: A, porque: 'ya-corre' },
+    'Su manejador está sin terminar con la petición anterior. Esta se queda apuntada y entrará cuando acabe.',
+    ['controlador/fuente-0'],
+  ],
+  [
+    { tipo: 'empieza', quien: A, espera: 2, adelantaA: B, durante: 'apila' },
     'Empieza el manejador de «Botón», 2 unidades después de que lo pidiera. Aprovecha el apilado que se había empezado para «Reloj», que sigue esperando.',
     ['procesador', 'controlador/fuente-0'],
   ],

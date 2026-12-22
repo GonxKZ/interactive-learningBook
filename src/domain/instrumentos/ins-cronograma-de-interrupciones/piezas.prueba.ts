@@ -119,6 +119,13 @@ describe('las fuentes', () => {
     expect(conQuien(tras(1))).toEqual([]);
   });
 
+  it('pueden estar corriendo y esperando a la vez', () => {
+    const { estado } = correr(conFuentes([fuente('A', { primera: 1, cada: 7, dura: 10 })]), 3);
+    expect(valores(estado, 'controlador/fuente-0')).toEqual([
+      'corre su manejador, y hay otra petición apuntada desde el instante 8',
+    ]);
+  });
+
   it('cuentan lo que se ha perdido', () => {
     const cerrado = { seccion: { desde: 1, dura: 30 } };
     const perdiendo = (cada: number, pasos: number) =>

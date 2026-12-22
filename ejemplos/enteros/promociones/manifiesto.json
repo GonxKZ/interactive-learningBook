@@ -1,7 +1,7 @@
 {
   "id": "enteros/promociones",
   "titulo": "C ensancha antes de calcular",
-  "archivos": ["promociones.c"],
+  "archivos": ["promociones.c", "aviso.c"],
   "pasos": [
     {
       "id": "ejecutar",
@@ -14,6 +14,12 @@
       "titulo": "Con Clang",
       "orden": "clang -std=c23 -Wall promociones.c -o promociones && ./promociones",
       "espera": { "clase": "exito", "salida": { "contiene": "a + 1 = 256\na = 0" } }
+    },
+    {
+      "id": "aviso",
+      "titulo": "Preguntar si la suma ha dado la vuelta",
+      "orden": "gcc -std=c23 -Wall -Wextra aviso.c -o aviso && ./aviso",
+      "espera": { "clase": "exito", "salida": { "contiene": "a + b < a: no avisa\nsuma < a:  avisa" } }
     }
   ],
   "determinista": true

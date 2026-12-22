@@ -508,7 +508,7 @@ Cuando el número de bits importa, `<stdint.h>` tiene nombres que lo dicen. `int
 
 Falta `size_t`, el tipo de lo que da `sizeof`. No tiene signo y puede guardar el tamaño de cualquier objeto. Aquí son 64 bits y se escribe con `%zu`.
 
-Usa los de anchura exacta en lo que sale del programa, como un archivo o un mensaje de red, y en cuentas que dependan de dar la vuelta. Para contar cosas dentro del programa, `int` vale mientras quepan con holgura, y para tamaños y posiciones de un array grande, `size_t`.
+Usa los de anchura exacta en lo que sale del programa, como un archivo o un mensaje de red. Si una cuenta depende de dar la vuelta, `uint32_t` o `uint64_t`. Los que llevan signo no la garantizan, y los más estrechos tienen una trampa que verás enseguida. Para contar cosas dentro del programa, `int` vale mientras quepan con holgura, y para tamaños y posiciones de un array grande, `size_t`.
 
 ## Lo que hace C antes de operar
 
@@ -537,6 +537,10 @@ Antes de sumar, C convierte `a` en `int`, donde 256 cabe de sobra. Los ocho bits
 </Predice>
 
 <Epi c="norma">C no hace cuentas con enteros más estrechos que `int`</Epi>. Si todos los valores del tipo caben en un `int`, convierte cada operando en `int` antes de operar, y si no, en `unsigned int` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.1.1, párr. 2" />. Es la *promoción entera*. Alcanza a `char`, a `short` y a `uint8_t`. (El `unsigned _BitInt(4)` de antes está exento, y por eso daba la vuelta.) También explica que `~b` no sea `11110000`. Invierte los 32 bits del `int` en que se ha convertido `b`, y los 24 de arriba salen a 1. Para quedarte con ocho, escribe `(uint8_t)~b`.
+
+La promoción estropea también la comprobación de los números sin signo si la escribes de un tirón, porque con dos `uint8_t` que valen 200 y 100, `a + b < a` compara 300 con 200. No avisa. Guarda la suma en un `uint8_t`, que se queda en 44, y `suma < a` vuelve a acertar:
+
+<Salida ejemplo="enteros/promociones" paso="aviso" />
 
 Después, si los dos operandos no son del mismo tipo, C los lleva a uno común <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.1.8" />:
 

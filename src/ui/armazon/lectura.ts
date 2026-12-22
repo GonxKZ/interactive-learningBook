@@ -5,6 +5,8 @@
  * página se guarda como va en la dirección (`p40-412`), que vale igual con otra letra o en otra pantalla.
  */
 import { esNombreDeApartado } from '#aplicacion/direcciones.ts';
+import { dondeCae, situar } from '#aplicacion/lectura/cinta.ts';
+import type { Posicion } from '#aplicacion/lectura/cinta.ts';
 import { apartadosLeidos, retomar, seguirLeyendo, vistaDe } from '#aplicacion/lectura/leido.ts';
 import type { Titulo, Tramo, Vista } from '#aplicacion/lectura/leido.ts';
 import { leerSitio } from '#aplicacion/lectura/sitio.ts';
@@ -27,7 +29,12 @@ export function recordarLectura(libro: HTMLElement): void {
 
   /** Lo que lleva la dirección, o null antes de la primera página. */
   let sitio: string | null = null;
+  /** A dónde lleva la cinta. */
   let guardado: string | null = null;
+  /** Lo que dice el almacén. Puede llegar antes de que el libro sepa dónde cae cada bloque. */
+  let recordada: Posicion | null = null;
+  /** Se ha entrado por un enlace a un apartado: puede que solo se venga a consultar algo. */
+  let deConsulta = false;
   let bloques: readonly Bloque[] = [];
   let vista: Vista = { asoma: 0, empieza: 0, acaba: -1 };
   let tramo: Tramo | null = null;
@@ -42,16 +49,29 @@ export function recordarLectura(libro: HTMLElement): void {
     if (guardado !== null) cinta.setAttribute('href', `#${guardado}`);
   }
 
+  function saberDondeIba(): void {
+    if (recordada === null || bloques.length === 0) return;
+    // Si ya se ha pasado alguna hoja, manda la de ahora.
+    guardado ??= dondeCae(recordada, titulosDe(bloques), bloques.length);
+    recordada = null;
+  }
+
+  /** Una consulta no mueve la cinta hacia atrás, y hacia delante solo si se queda a leer un apartado entero. */
+  function esSoloUnaConsulta(bloque: number): boolean {
+    if (!deConsulta || guardado === null) return false;
+    return leidos.size === 0 || bloque <= (leerSitio(guardado)?.bloque ?? 0);
+  }
+
   function guardarSitio(nuevo: string): void {
     const bloque = leerSitio(nuevo)?.bloque;
     const texto = bloques.findIndex(({ elemento }) => !elemento.matches('.portadilla, .guion'));
     // La portadilla y el índice no son un sitio al que volver.
-    if (bloque === undefined || bloque <= texto) return;
+    if (bloque === undefined || bloque <= texto || esSoloUnaConsulta(bloque)) return;
     guardado = nuevo;
     void progreso.guardar({
       clase: 'posicion',
       elemento: `capitulo:${capitulo ?? ''}`,
-      apartado: nuevo,
+      ...situar(nuevo, titulosDe(bloques)),
       cuando: Date.now(),
     });
   }
@@ -82,10 +102,17 @@ export function recordarLectura(libro: HTMLElement): void {
     const nuevo = location.hash.slice(1);
     ({ bloques } = detail);
     vista = vistaDe(bloques, detail.paginas);
+    saberDondeIba();
     // Se ha vuelto a componer la misma página: la letra, la ventana o algo que se ha abierto.
     if (nuevo === sitio) return;
     if (!mirada) tramo = null;
-    if (sitio !== null) guardarSitio(nuevo);
+    if (sitio === null) deConsulta = nuevo !== '' && leerSitio(nuevo) === null;
+    // Quien viene a consultar algo puede tener la cinta en otro sitio: antes de moverla hay que saberlo.
+    else if (deConsulta)
+      void sabido.then(() => {
+        guardarSitio(nuevo);
+      });
+    else guardarSitio(nuevo);
     sitio = nuevo;
     mirada = false;
     colgarCinta();
@@ -96,13 +123,13 @@ export function recordarLectura(libro: HTMLElement): void {
     libro.querySelector<HTMLElement>('.paginas')?.focus({ preventScroll: true });
   });
 
-  void progreso.todas().then((marcas) => {
+  const sabido = progreso.todas().then((marcas) => {
     const suya = marcas.find(
       (marca) => marca.clase === 'posicion' && marca.elemento === `capitulo:${capitulo}`,
     );
     if (suya?.clase !== 'posicion') return;
-    // Si ya se ha pasado alguna hoja, manda la de ahora.
-    guardado ??= suya.apartado;
+    recordada = suya;
+    saberDondeIba();
     if (suya.apartado === sitio && tramo === null) tramo = retomar(titulosDe(bloques), vista);
     colgarCinta();
   });

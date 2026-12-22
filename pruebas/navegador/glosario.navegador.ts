@@ -127,6 +127,68 @@ test('en las páginas, cada palabra se lee entera y sin que ninguna se parta ent
   }
 });
 
+/** Los colores distintos de una tira de un píxel de ancho, de arriba abajo, y dónde empieza cada uno. */
+async function coloresDe(pagina: Page, tira: { x: number; y: number; alto: number }) {
+  const foto = await pagina.screenshot({ clip: { x: tira.x, y: tira.y, width: 1, height: tira.alto } });
+  return pagina.evaluate(async (base64) => {
+    const imagen = await createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob());
+    const lienzo = new OffscreenCanvas(imagen.width, imagen.height).getContext('2d');
+    if (lienzo === null) throw new Error('Sin lienzo');
+    lienzo.drawImage(imagen, 0, 0);
+    const { data } = lienzo.getImageData(0, 0, 1, imagen.height);
+    const puntos = Array.from({ length: imagen.height }, (_, y) => data.slice(4 * y, 4 * y + 3).join(' '));
+    return puntos.filter((punto, y) => punto !== puntos[y - 1]);
+  }, foto.toString('base64'));
+}
+
+test('un estrato que sigue en la página siguiente llega hasta el borde de abajo, y el último acaba en una línea', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  for (const ancho of [390, 1366]) {
+    await abrir(page, ancho);
+    let miradas = 0;
+    let suelos = 0;
+    for (let hoja = 0; hoja < 40 && suelos === 0; hoja += 1) {
+      await page.keyboard.press('ArrowRight');
+      // Lo último de cada página abierta, si es un trozo de estrato, y si el estrato se acaba en él.
+      const trozos = await page.evaluate(() => {
+        const hojas = document.querySelector('.hojas')?.getBoundingClientRect();
+        if (hojas === undefined) throw new Error('No hay libro');
+        const estratos = [...document.querySelectorAll('.glo-estrato')];
+        const todos = estratos.flatMap((estrato, i) => {
+          const suyos = [...estrato.getClientRects()];
+          return suyos.map((caja, j) => ({
+            x: Math.round(caja.left + 12),
+            abajo: caja.bottom,
+            ultimo: i === estratos.length - 1 && j === suyos.length - 1,
+          }));
+        });
+        const abiertos = todos.filter(({ x }) => x > hojas.left && x < hojas.right);
+        return Map.groupBy(abiertos, ({ x }) => x)
+          .values()
+          .map((columna) => columna.toSorted((a, b) => b.abajo - a.abajo)[0])
+          .filter((trozo) => trozo !== undefined)
+          .map((trozo) => ({ ...trozo, hasta: hojas.bottom }))
+          .toArray();
+      });
+      for (const { x, abajo, hasta, ultimo } of trozos) {
+        const y = Math.floor(abajo) - 6;
+        // La esquina de la hoja está levantada: se mira hasta un poco antes.
+        const colores = await coloresDe(page, { x, y, alto: Math.floor(hasta) - 42 - y });
+        miradas += 1;
+        if (ultimo) suelos += 1;
+        // Tierra, línea y papel; o solo tierra.
+        const distintos = new Set(colores).size;
+        if (ultimo) expect(distintos, `el suelo, a ${String(ancho)} px`).toBeGreaterThan(1);
+        else expect(colores, `hoja ${String(hoja)}, a ${String(ancho)} px`).toHaveLength(1);
+      }
+    }
+    expect(suelos, `a ${String(ancho)} px`).toBe(1);
+    expect(miradas).toBeGreaterThan(3);
+  }
+});
+
 test('al tocar una sale su lámina, con las que hay que saber antes, y el libro no se mueve', async ({
   page,
 }) => {

@@ -26,16 +26,48 @@
     width: 1.75rem;
     height: 0.9rem;
   }
-  .glo-estrato {
+  /*
+   * Cada trozo de estrato lleva su propio margen, y sigue hasta el borde de abajo de la hoja. Eso queda fuera de
+   * la caja del texto: lo pinta su sombra, repetida a pasos más cortos que el trozo más bajo que puede salir. Llega
+   * de sobra, porque el título del siguiente puede haber saltado de página y dejar un hueco. La hoja lo recorta.
+   */
+  .glo-estrato,
+  glo-estratos::after {
+    --paso: calc(1.5 * var(--renglon));
+
     margin-inline: calc(-1 * var(--blanco));
+    box-shadow:
+      0 var(--paso) var(--tierra),
+      0 calc(2 * var(--paso)) var(--tierra),
+      0 calc(3 * var(--paso)) var(--tierra),
+      0 calc(4 * var(--paso)) var(--tierra),
+      0 calc(5 * var(--paso)) var(--tierra),
+      0 calc(6 * var(--paso)) var(--tierra),
+      0 calc(7 * var(--paso)) var(--tierra),
+      0 calc(8 * var(--paso)) var(--tierra);
+  }
+  .glo-estrato {
     padding: calc(var(--renglon) / 2) var(--blanco) calc(var(--renglon) * 0.75);
+    box-decoration-break: clone;
+  }
+  /* El suelo: donde acaba el último estrato, una línea, y debajo vuelve a haber papel. */
+  glo-estratos::after {
+    content: '';
+    display: block;
+    box-sizing: border-box;
+    block-size: var(--paso);
+    margin-block-start: calc(-1 * var(--paso));
+    pointer-events: none;
   }
   .glo-estrato h2,
   .glo-capa h2 {
     margin: 0;
     font: 600 0.76em / var(--renglon) var(--letra-interfaz);
   }
+  /* La línea de arriba va en el título: en el estrato saldría también en cada página en la que sigue. */
   .glo-estrato h2 {
+    margin: calc(var(--renglon) / -2) calc(-1 * var(--blanco)) 0;
+    padding: calc(var(--renglon) / 2) var(--blanco) 0;
     break-after: avoid;
   }
   .glo-estrato h2 span {
@@ -283,10 +315,17 @@
     color: var(--tinta-secundaria);
   }
   :is(.glo-estrato, .glo-capa) {
-    background: color-mix(in oklab, var(--papel), var(--papel-hundido) calc(var(--hondura, 0) * 100%));
+    --tierra: color-mix(in oklab, var(--papel), var(--papel-hundido) calc(var(--hondura, 0) * 100%));
+
+    background: var(--tierra);
+  }
+  .glo-estrato h2,
+  .glo-capa {
     border-block-start: var(--trazo) solid var(--linea);
   }
-  .glo-estrato:last-of-type {
+  glo-estratos::after {
+    --tierra: var(--papel);
+
     border-block-end: var(--trazo-firme) solid var(--linea-firme);
   }
   :is(.glo-estrato, .glo-capa) a {
@@ -328,6 +367,14 @@
   .glo-camino a {
     color: var(--tinta);
     text-decoration-color: var(--acento);
+  }
+
+  /* En papel las hojas son otras. */
+  @media print {
+    .glo-estrato,
+    glo-estratos::after {
+      box-shadow: none;
+    }
   }
 }
 

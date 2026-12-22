@@ -1,0 +1,481 @@
+/*
+ * Hacia abajo, las líneas del programa; hacia la derecha, el tiempo. Cada cosa se coloca en la fila de su línea y a
+ * tantas columnas como pasos han pasado. `--paso` llega hasta el punto exacto de la historia, y todo lo que crece
+ * crece con él: por eso se puede parar a medio paso o volver atrás.
+ */
+@layer componentes {
+  .tyt {
+    --tab: 2ch;
+    --cola: 0.875rem;
+    --letra: 0.75rem / 1rem var(--letra-codigo);
+    --ancho-de-ambito: 0.875rem;
+    --alto-de-barra: 0.9375rem;
+    /* Del pie de la fila al trazo de la ejecución, y a la barra que va encima. */
+    --trazo-a: 2px;
+    --barra-a: 5px;
+    --fila-de-ejes: 1.625rem;
+    --fila-viva: minmax(1.25rem, auto);
+    --fila-con-barra: minmax(2.25rem, auto);
+    --fila-extra: 1.25rem;
+    --fila-andamio: minmax(1rem, auto);
+    --fila-vacia: 0.375rem;
+    /* La columna que se está llenando, contando la que hay antes de empezar. */
+    --ahora: (var(--paso, 0) + 1);
+    /* Con poco ancho, el tiempo va al pie de cada renglón. */
+    --pistas: [margen] calc(var(--franjas) * var(--ancho-de-ambito)) [numero] auto [texto tiempo]
+      minmax(0, 1fr) [cola] var(--cola) [fin];
+    --acaba-la-linea: cola;
+    --se-ve-el-futuro: none;
+
+    display: grid;
+    gap: var(--e2);
+    grid-template-columns: minmax(0, 1fr);
+    color: var(--tinta);
+    font: var(--letra);
+  }
+
+  @container vista (min-width: 28rem) {
+    .tyt {
+      --tab: 4ch;
+      --cola: 1.25rem;
+      --letra: 0.8125rem / 1.125rem var(--letra-codigo);
+      --fila-viva: minmax(1.375rem, auto);
+      --fila-andamio: minmax(1.125rem, auto);
+      --fila-vacia: 0.5rem;
+    }
+
+    /* Si los renglones son cortos, el tiempo cabe a su derecha. */
+    .tyt:not([data-largo]) {
+      --fila-viva: minmax(1.5rem, auto);
+      --fila-con-barra: minmax(1.5rem, auto);
+      --fila-extra: 1.375rem;
+      --pistas: [margen] calc(var(--franjas) * var(--ancho-de-ambito)) [numero] auto [texto] max-content
+        [tiempo] minmax(0, 1fr) [cola] var(--cola) [fin];
+      --acaba-la-linea: tiempo;
+      --se-ve-el-futuro: block;
+    }
+  }
+
+  @container vista (min-width: 42rem) {
+    .tyt[data-largo] {
+      --fila-con-barra: minmax(1.5rem, auto);
+      --fila-extra: 1.375rem;
+      --pistas: [margen] calc(var(--franjas) * var(--ancho-de-ambito)) [numero] auto [texto] max-content
+        [tiempo] minmax(0, 1fr) [cola] var(--cola) [fin];
+      --acaba-la-linea: tiempo;
+      --se-ve-el-futuro: block;
+    }
+  }
+
+  .tyt :is(p, dl, dd) {
+    margin: 0;
+  }
+
+  .tyt__plano {
+    display: grid;
+    grid-template-columns: var(--pistas);
+  }
+
+  /* Los bloques que aún no se han pedido guardan su sitio. */
+  .tyt[data-clase='parentesis'] .tyt__plano {
+    align-content: start;
+    min-block-size: 20rem;
+  }
+
+  /* — Los ejes ————————————————————————————————————————————————————————— */
+
+  .tyt__eje,
+  .tyt__regla {
+    grid-row: 1;
+    color: var(--tinta-secundaria);
+    font: italic var(--cuerpo-nota) / 1 var(--letra-prosa);
+  }
+
+  .tyt__eje {
+    grid-column: texto / cola;
+    justify-self: start;
+    padding-inline-start: 1.5ch;
+  }
+
+  .tyt__regla {
+    position: relative;
+    grid-column: tiempo / cola;
+    text-align: end;
+  }
+
+  .tyt__regla > span {
+    position: absolute;
+    inset-block-end: 0.125rem;
+    inset-inline-start: calc(100% * (var(--a) + 1) / var(--columnas));
+    translate: -50% 0;
+    color: var(--tinta-tenue);
+    font: var(--cuerpo-rotulo) / 1 var(--letra-interfaz);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* — El texto ————————————————————————————————————————————————————————— */
+
+  .tyt__linea {
+    display: grid;
+    grid-column: numero / var(--acaba-la-linea);
+    grid-template-columns: subgrid;
+    align-items: start;
+  }
+
+  .tyt__numero {
+    justify-self: end;
+    min-inline-size: 2.25ch;
+    margin-inline-end: 0.5ch;
+    padding-inline: 0.25ch;
+    color: var(--tinta-tenue);
+    text-align: end;
+  }
+
+  .tyt__linea > code {
+    padding-inline: calc(var(--sangria) * var(--tab) + 1.5ch) 1ch;
+    font: inherit;
+    text-indent: -1.5ch;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .tyt__linea [data-clase='clave'] {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .tyt__linea :is([data-clase='cadena'], [data-clase='directiva']),
+  .tyt__linea[data-clase='andamio'] {
+    color: var(--tinta-secundaria);
+  }
+
+  /* Un nombre lleva a algo: se subraya como lo que se puede tocar en el resto del libro. */
+  .tyt__linea code > [data-pieza] {
+    text-decoration: underline dotted 1px var(--linea-firme);
+    text-underline-offset: 0.2em;
+  }
+
+  /* El número de la línea en la que está la ejecución va en negativo; el de la que espera, recuadrado. */
+  .tyt__linea[data-espera] > .tyt__numero {
+    box-shadow: inset 0 0 0 1px var(--linea-firme);
+    color: var(--tinta);
+  }
+
+  .tyt__linea[data-ahora] > .tyt__numero {
+    background: var(--tinta);
+    box-shadow: none;
+    color: var(--papel-elevado);
+  }
+
+  .tyt__linea[data-error] > code {
+    text-decoration: underline wavy 1.5px var(--tinta);
+    text-underline-offset: 0.3em;
+  }
+
+  /* — El ámbito de cada nombre —————————————————————————————————————————— */
+
+  .tyt__ambito,
+  .tyt__hueco {
+    grid-column: margen / numero;
+    inline-size: calc(var(--ancho-de-ambito) - 0.1875rem);
+    margin-inline-start: calc(var(--columna) * var(--ancho-de-ambito));
+  }
+
+  /* Un corchete a lápiz, con el nombre dentro. */
+  .tyt__ambito {
+    position: relative;
+    overflow: clip;
+    margin-block: 1px 3px;
+    border: solid var(--linea-firme);
+    border-width: 1px 0 1px 1.5px;
+    background: var(--papel-hundido);
+    color: var(--tinta-secundaria);
+    line-height: 0.6875rem;
+  }
+
+  .tyt__ambito > span {
+    position: absolute;
+    inset-block-start: 0.1875rem;
+    inset-inline-start: 0;
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+  }
+
+  .tyt__hueco {
+    background:
+      repeating-linear-gradient(135deg, var(--linea-firme) 0 1px, transparent 1px 4px), var(--papel-elevado);
+  }
+
+  /* — El tiempo ————————————————————————————————————————————————————————— */
+
+  .tyt__futuro,
+  .tyt__ahora {
+    grid-row: 2 / -1;
+    grid-column: tiempo / cola;
+    margin-inline-start: calc(100% * var(--ahora) / var(--columnas));
+    pointer-events: none;
+  }
+
+  /* Rayado en fino, como la parte de la tira de la que aún no se ha tirado. */
+  .tyt__futuro {
+    display: var(--se-ve-el-futuro);
+    background: repeating-linear-gradient(135deg, var(--linea) 0 0.75px, transparent 0.75px 6px);
+    opacity: 0.6;
+  }
+
+  .tyt__ahora {
+    justify-self: start;
+    inline-size: 0;
+    border-inline-start: 1px solid var(--linea-firme);
+  }
+
+  /* Desde aquí la norma no dice qué ocurre: el papel está roto. */
+  .tyt:is([data-final='indefinido'], [data-final='indeterminado']) .tyt__ahora {
+    inline-size: 0.5rem;
+    border: 0;
+    background: conic-gradient(from 45deg at 0 50%, var(--tinta) 0 90deg, transparent 0) 0 0 / 0.375rem
+      0.75rem repeat-y;
+  }
+
+  .tyt__llamada {
+    grid-column: tiempo / cola;
+    inline-size: calc(100% * min(var(--w), var(--ahora) - var(--a)) / var(--columnas));
+    margin-inline-start: calc(100% * var(--a) / var(--columnas));
+    border-inline-start: 1px solid var(--linea-firme);
+    background: var(--papel-hundido);
+  }
+
+  /* La línea quebrada: un trazo al pie del renglón que se ejecuta y otro de ese renglón al siguiente. */
+  .tyt__tramo,
+  .tyt__salto {
+    grid-column: tiempo / cola;
+    margin-inline-start: calc(100% * var(--a) / var(--columnas));
+    pointer-events: none;
+    /* Qué parte de su paso ha pasado. En el primer tercio cambia de renglón; en el resto, avanza. */
+    --va: calc(var(--ahora) - var(--a));
+  }
+
+  .tyt__tramo {
+    align-self: end;
+    block-size: 2px;
+    inline-size: calc(100% * min(1, var(--va)) / var(--columnas) + 1px);
+    margin-block-end: var(--trazo-a);
+    background: var(--tinta);
+    opacity: calc((var(--va) - 0.2) * 20);
+  }
+
+  .tyt__salto {
+    justify-self: start;
+    inline-size: 1.5px;
+    background: var(--tinta);
+    transform: translateY(calc(-1 * var(--trazo-a))) scaleY(clamp(0, var(--va) * 4, 1));
+    transform-origin: 50% 0;
+  }
+
+  .tyt__salto[data-sube] {
+    transform-origin: 50% 100%;
+  }
+
+  /* — Los objetos ——————————————————————————————————————————————————————— */
+
+  .tyt__barra {
+    position: relative;
+    grid-column: tiempo / cola;
+    align-self: end;
+    block-size: var(--alto-de-barra);
+    inline-size: calc(100% * var(--w) / var(--columnas));
+    margin-block-end: var(--barra-a);
+    margin-inline-start: calc(100% * var(--a) / var(--columnas));
+    line-height: var(--alto-de-barra);
+  }
+
+  .tyt__sitio,
+  .tyt__vida,
+  .tyt__perdida,
+  .tyt__valor {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(100% * var(--d) / var(--w));
+    inline-size: calc(100% * clamp(0, var(--ahora) - var(--en), var(--dura)) / var(--w));
+  }
+
+  .tyt__barra > .tyt__sitio {
+    border: 1px solid var(--linea-firme);
+  }
+
+  /* Lo que sigue existiendo no tiene cierre por la derecha. */
+  .tyt__barra[data-abierta] > .tyt__sitio {
+    border-inline-end: 0;
+  }
+
+  .tyt__barra[data-dentro] > .tyt__sitio {
+    border-style: dotted;
+  }
+
+  .tyt__vida {
+    background: var(--acento-suave);
+    box-shadow: inset 0 0 0 1px var(--acento);
+  }
+
+  .tyt__barra[data-abierta] > .tyt__vida {
+    clip-path: inset(0 0 0 0);
+  }
+
+  .tyt__perdida {
+    background: repeating-linear-gradient(135deg, var(--tinta) 0 1px, transparent 1px 4px);
+  }
+
+  /* El valor anterior acaba donde empieza el nuevo; el último tiene todo el futuro para escribirse. */
+  .tyt__valor {
+    overflow: clip;
+    padding-inline-start: 0.25rem;
+    border-inline-start: 1px solid var(--acento);
+    font-size: 0.75rem;
+    white-space: nowrap;
+    opacity: calc((var(--ahora) - var(--en) - 0.9) * 20);
+  }
+
+  .tyt__sitio + .tyt__valor,
+  .tyt__vida + .tyt__valor {
+    border-inline-start-color: transparent;
+  }
+
+  .tyt__valor[data-ultimo] {
+    overflow: visible;
+  }
+
+  .tyt__valor > b {
+    color: var(--tinta-secundaria);
+    font-weight: var(--peso-normal);
+  }
+
+  .tyt__valor[data-ultimo] > b {
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* La flecha sale del extremo del puntero y vuelve al presente a la altura de lo que señala. */
+  .tyt__flecha {
+    position: relative;
+    grid-column: tiempo / fin;
+    inline-size: calc(0.5rem + var(--orden) * 0.25rem);
+    margin-inline-start: calc((100% - var(--cola)) * var(--ahora) / var(--columnas));
+    border: 1.5px solid var(--tinta);
+    border-inline-start: 0;
+    border-start-end-radius: 0.375rem;
+    border-end-end-radius: 0.375rem;
+    transform: translateY(calc(-1 * (var(--barra-a) + var(--alto-de-barra) / 2)));
+  }
+
+  .tyt__flecha::before {
+    content: '';
+    position: absolute;
+    inset-block-end: -0.3125rem;
+    inset-inline-start: -1px;
+    inline-size: 0.4375rem;
+    block-size: 0.5rem;
+    background: var(--tinta);
+    clip-path: polygon(0 50%, 100% 0, 100% 100%);
+  }
+
+  .tyt__flecha[data-sube]::before {
+    inset-block: -0.3125rem auto;
+  }
+
+  .tyt__flecha[data-colgante] {
+    border-style: dashed;
+  }
+
+  /* Un poco más de sitio para el dedo que el ancho del trazo. */
+  .tyt__flecha::after {
+    content: '';
+    position: absolute;
+    inset: 0 -0.625rem 0 -0.25rem;
+  }
+
+  /* — Lo que sale del programa ——————————————————————————————————————————— */
+
+  .tyt__salida,
+  .tyt__diagnostico {
+    padding-block-start: var(--e2);
+    border-block-start: 1px solid var(--linea);
+  }
+
+  .tyt__salida {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5ch;
+  }
+
+  .tyt__salida-rotulo {
+    color: var(--tinta-secundaria);
+    font: italic var(--cuerpo-nota) / 1.25 var(--letra-prosa);
+  }
+
+  .tyt__salida [data-falta] {
+    visibility: hidden;
+  }
+
+  .tyt__salida b {
+    font-weight: var(--peso-fuerte);
+    opacity: calc((var(--ahora) - var(--en) - 0.9) * 20);
+  }
+
+  .tyt__diagnostico {
+    display: grid;
+    gap: 0 1ch;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .tyt__diagnostico > dt {
+    color: var(--tinta-secundaria);
+    font: italic var(--cuerpo-nota) / 1.25 var(--letra-prosa);
+  }
+
+  .tyt__diagnostico > dd {
+    overflow-wrap: anywhere;
+  }
+
+  /* — El sitio en la memoria ————————————————————————————————————————————— */
+
+  .tyt__memoria {
+    position: relative;
+    block-size: 1.75rem;
+    margin-block-end: 1.375rem;
+    background: var(--papel-hundido);
+    box-shadow: inset 0 0 0 1px var(--linea);
+  }
+
+  .tyt__trozo,
+  .tyt__libre {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(100% * var(--desde) / var(--caben));
+    inline-size: calc(100% * var(--bytes) / var(--caben));
+  }
+
+  .tyt__trozo {
+    display: grid;
+    grid-auto-flow: column;
+    gap: 1ch;
+    place-content: center;
+    background: var(--acento-suave);
+    box-shadow: inset 0 0 0 1px var(--acento);
+  }
+
+  .tyt__libre {
+    background: repeating-linear-gradient(135deg, var(--linea-firme) 0 1px, transparent 1px 5px);
+    box-shadow: inset 0 0 0 1px var(--linea-firme);
+  }
+
+  .tyt__marca {
+    position: absolute;
+    inset-block: -0.25rem -1.25rem;
+    inset-inline-start: calc(100% * var(--desde) / var(--caben));
+    display: grid;
+    align-items: end;
+    padding-inline: 0.25rem;
+    border-inline-start: 2px solid var(--tinta);
+    color: var(--tinta-secundaria);
+    font: italic var(--cuerpo-nota) / 1 var(--letra-prosa);
+  }
+}

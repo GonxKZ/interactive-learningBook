@@ -1,0 +1,158 @@
+/**
+ * El visor de texto y tiempo en Chrome: que las barras crecen con el dedo, que cada nombre enciende su objeto y que
+ * las seis escenas caben, del teléfono a la pantalla grande.
+ */
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
+import { servirMuestra } from '../laboratorio/sitio.ts';
+import type { Sitio } from '../laboratorio/sitio.ts';
+
+test.describe.configure({ mode: 'default' });
+let sitio: Sitio | null = null;
+test.beforeAll(async () => {
+  test.setTimeout(120_000);
+  sitio = await servirMuestra('/src/ui/instrumentos/ins-texto-y-tiempo/Vista.muestra.astro');
+});
+test.afterAll(async () => {
+  await sitio?.cerrar();
+});
+
+const ESCENAS = ['dos-llamadas', 'recuerda', 'parentesis', 'solar', 'colgante-y-fuga', 'libre'] as const;
+type Escena = (typeof ESCENAS)[number];
+
+const escena = (pagina: Page, cual: Escena) => pagina.locator('estratos-banco').nth(ESCENAS.indexOf(cual));
+const pieza = (donde: Locator, id: string) => donde.locator(`[data-pieza="${id}"]`);
+
+async function abrir(pagina: Page, cuales: readonly Escena[], ancho = 548): Promise<string[]> {
+  const errores: string[] = [];
+  pagina.on('pageerror', ({ message }) => errores.push(message));
+  pagina.on('console', (mensaje) => {
+    if (mensaje.type() === 'error' || mensaje.type() === 'warning') errores.push(mensaje.text());
+  });
+  await pagina.setViewportSize({ width: ancho, height: 900 });
+  await pagina.goto(sitio?.url ?? '');
+  for (const cual of cuales) {
+    const una = escena(pagina, cual);
+    await una.scrollIntoViewIfNeeded();
+    await expect(una).toHaveAttribute('data-viva', '', { timeout: 30_000 });
+    const mirar = una.getByRole('button', { name: 'Prefiero mirar sin apostar' });
+    if (await mirar.isVisible()) await mirar.click();
+  }
+  return errores;
+}
+
+/** Va a un paso tecleando en la tira. */
+async function irAl(donde: Locator, paso: number): Promise<void> {
+  const tira = donde.getByRole('slider', { name: 'La tira del tiempo' });
+  await tira.focus();
+  await tira.press('Home');
+  for (let dados = 0; dados < paso; dados += 1) await tira.press('ArrowRight');
+  await expect(tira).toHaveValue(String(paso));
+  await expect
+    .poll(async () =>
+      donde
+        .locator('.banco__dibujo')
+        .first()
+        .evaluate((dibujo) => getComputedStyle(dibujo).getPropertyValue('--paso')),
+    )
+    .toBe(String(paso));
+}
+
+const anchoDe = async (donde: Locator): Promise<number> => (await donde.boundingBox())?.width ?? 0;
+
+test('las barras crecen con el tiempo, también a medio paso', async ({ page }) => {
+  const errores = await abrir(page, ['dos-llamadas']);
+  const una = escena(page, 'dos-llamadas');
+  await irAl(una, 4);
+  const sitioDeX = pieza(una, 'objeto-1').locator('.tyt__sitio');
+  const antes = await anchoDe(sitioDeX);
+  await irAl(una, 5);
+  const despues = await anchoDe(sitioDeX);
+  expect(despues).toBeGreaterThan(antes + 5);
+
+  const tira = una.locator('.tira__cuerpo');
+  const caja = await tira.boundingBox();
+  if (caja === null) throw new Error('La tira no se ve');
+  const enElPaso = (paso: number) => [caja.x + (caja.width * paso) / 15, caja.y + caja.height / 2] as const;
+  await page.mouse.move(...enElPaso(5));
+  await page.mouse.down();
+  await page.mouse.move(...enElPaso(4.5), { steps: 6 });
+  await expect.poll(async () => anchoDe(sitioDeX)).toBeLessThan(despues - 2);
+  expect(await anchoDe(sitioDeX)).toBeGreaterThan(antes + 2);
+  await page.mouse.up();
+  expect(errores).toEqual([]);
+});
+
+test('señalar un nombre en el texto enciende el objeto de esa llamada', async ({ page }) => {
+  await abrir(page, ['dos-llamadas']);
+  const una = escena(page, 'dos-llamadas');
+  const uso = pieza(una, 'uso/contar/1/0');
+  for (const [paso, objeto] of [
+    [5, 'objeto-1'],
+    [11, 'objeto-2'],
+  ] as const) {
+    await irAl(una, paso);
+    await uso.hover();
+    await expect(pieza(una, objeto)).toHaveAttribute('data-vecina', '');
+    await page.mouse.move(0, 0);
+  }
+});
+
+test('la flecha del puntero colgante llega hasta el presente y allí no hay barra', async ({ page }) => {
+  await abrir(page, ['colgante-y-fuga']);
+  const una = escena(page, 'colgante-y-fuga');
+  await irAl(una, 7);
+  const flecha = una.locator('.tyt__flecha');
+  await expect(flecha).toHaveAttribute('data-colgante', '');
+  await expect(flecha).toHaveAttribute('aria-label', /lleva a donde estuvo x/u);
+  const [punta, muerta] = [await flecha.boundingBox(), await pieza(una, 'objeto-1').first().boundingBox()];
+  expect(punta?.x ?? 0).toBeGreaterThan((muerta?.x ?? 0) + (muerta?.width ?? 0));
+});
+
+test('en los paréntesis el lector pide y devuelve, y el hueco se ve', async ({ page }) => {
+  await abrir(page, ['parentesis']);
+  const una = escena(page, 'parentesis');
+  for (const accion of [/Se piden 24 bytes para a/u, /Se piden 16 bytes para b/u, /Se libera a/u])
+    await una.getByRole('button', { name: accion }).click();
+  await expect(una.locator('.tyt__libre')).toHaveAttribute('aria-label', /24 bytes libres/u);
+  await una.getByRole('button', { name: /Se piden 8 bytes para c/u }).click();
+  await expect(una.locator('.tyt__libre')).toHaveAttribute('aria-label', /16 bytes libres/u);
+});
+
+for (const ancho of [320, 390, 768, 1024, 1440, 1920]) {
+  test(`a ${ancho} píxeles caben las seis escenas y ningún renglón se corta`, async ({ page }) => {
+    await abrir(page, ESCENAS, ancho);
+    for (const cual of ESCENAS) {
+      const dibujos = escena(page, cual).locator('.banco__dibujo');
+      const alto = async () =>
+        dibujos.evaluateAll((todos) => todos.map((uno) => Math.round(uno.getBoundingClientRect().height)));
+      const alPrincipio = await alto();
+      const tira = escena(page, cual).getByRole('slider', { name: 'La tira del tiempo' });
+      await tira.focus();
+      await tira.press('End');
+      expect(await alto(), cual).toEqual(alPrincipio);
+      const cortados = await dibujos.evaluateAll((todos) =>
+        todos.flatMap((uno) =>
+          [...uno.querySelectorAll('.tyt__linea > code, .tyt__plano, .tyt__salida, .tyt__memoria')]
+            .filter((parte) => parte.scrollWidth > parte.clientWidth + 1)
+            .map((parte) => parte.textContent),
+        ),
+      );
+      expect(cortados, cual).toEqual([]);
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+    ).toBe(0);
+  });
+}
+
+for (const tema of ['light', 'dark'] as const) {
+  test(`es accesible con el tema ${tema === 'light' ? 'claro' : 'oscuro'}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: tema });
+    await abrir(page, ESCENAS);
+    await irAl(escena(page, 'dos-llamadas'), 5);
+    const { violations } = await new AxeBuilder({ page }).include('main').analyze();
+    expect(violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)])).toEqual([]);
+  });
+}

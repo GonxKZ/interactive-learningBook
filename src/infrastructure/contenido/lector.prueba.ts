@@ -205,6 +205,17 @@ describe('defectos de forma', () => {
     ]);
   });
 
+  test('una lista puede mezclar números y textos, pero no lo que haya que ejecutar', () => {
+    const { apariciones } = leerCapitulo(
+      'cap',
+      "<Codigo llamadas={[3, 'malloc(']} />\n\n<Codigo llamadas={[3, uno]} />\n",
+    );
+    expect(apariciones.map(({ atributos }) => atributos)).toEqual([
+      { llamadas: [3, 'malloc('] },
+      { llamadas: null },
+    ]);
+  });
+
   test('un titular dentro de un componente, de una cita o de una lista', () => {
     expect(defectosDe('<Nota>\n\n## Dentro\n\n</Nota>\n\n> ## Citado\n\n- ### En lista\n')).toEqual([
       '3: El titular «Dentro» está dentro de <Nota> y no abre apartado · Sácalo fuera o escríbelo en negrita',
@@ -240,5 +251,45 @@ describe('defectos de forma', () => {
     expect(defectosDe('<h2>Suelto</h2>\n')).toEqual([
       '1: El titular está escrito como <h2> y no tendrá dirección · Escríbelo con ##',
     ]);
+  });
+});
+
+describe('lo que ocupa cada tema', () => {
+  test('cuenta las palabras de la prosa desde <Desarrolla> hasta el siguiente apartado', () => {
+    const fuente = [
+      '## Uno',
+      '',
+      '<Desarrolla tema="medir" />',
+      '',
+      'Medir el `tiempo` cuesta: <T id="ciclo">ciclos</T> y más.',
+      '',
+      '```c',
+      'int x = 1;',
+      '```',
+      '',
+      '$$',
+      'a + b',
+      '$$',
+      '',
+      '#### Un detalle sin apartado',
+      '',
+      '- Dos palabras $x$.',
+      '',
+      '## Dos',
+      '',
+      '<Desarrolla tema="contar" />',
+      '',
+      '> Una dos-tres <Nota>cuatro</Nota>.',
+      '',
+      '<Desarrolla tema={variable} />',
+    ].join('\n');
+    expect(leerCapitulo('cap', fuente).desarrollos).toEqual([
+      { tema: 'medir', palabras: 9, linea: 3 },
+      { tema: 'contar', palabras: 3, linea: 21 },
+    ]);
+  });
+
+  test('un capítulo que no se puede leer no desarrolla nada', () => {
+    expect(leerCapitulo('cap', '<Desarrolla tema="x"').desarrollos).toEqual([]);
   });
 });

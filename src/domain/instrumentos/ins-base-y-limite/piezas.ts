@@ -3,7 +3,7 @@ import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor
 import type { Acceso, Estado } from './estado.ts';
 import { ESPACIO, KIB, MEMORIA, PAGINA, SISTEMA, TRAMOS, cuentas, huecos, tramosDe } from './reparto.ts';
 import type { NombreDeTramo, Programa, Tramo, Zona } from './reparto.ts';
-import { cuantos, enMayuscula, kib, numero, permisos, tramo } from './textos.ts';
+import { cuantos, deTramo, enMayuscula, kib, numero, permisos, tramo } from './textos.ts';
 
 const deHasta = (base: number, tamano: number): string => `de ${numero(base / KIB)} a ${kib(base + tamano)}`;
 
@@ -240,8 +240,8 @@ function examinarZona(zona: Zona): PiezaViva {
       valor: `marco ${numero(base / PAGINA)}`,
       explicacion:
         sobra === 0
-          ? `Es una parte de ${tramo(nombre)} y llena su marco.`
-          : `Es una parte de ${tramo(nombre)} y no llena su marco, porque el tramo se acaba antes.`,
+          ? `Es una parte ${deTramo(nombre)} y llena su marco.`
+          : `Es una parte ${deTramo(nombre)} y no llena su marco, porque el tramo se acaba antes.`,
       cifras,
       relaciones,
     });

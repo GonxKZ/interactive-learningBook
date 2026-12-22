@@ -27,7 +27,7 @@ export const tramo = (nombre: Zona['tramo']): string => {
   }
 };
 
-const deTramo = (nombre: Zona['tramo']): string =>
+export const deTramo = (nombre: Zona['tramo']): string =>
   tramo(nombre).replace(/^el /u, 'del ').replace(/^la /u, 'de la ');
 
 export const enMayuscula = (texto: string): string => texto.charAt(0).toUpperCase() + texto.slice(1);

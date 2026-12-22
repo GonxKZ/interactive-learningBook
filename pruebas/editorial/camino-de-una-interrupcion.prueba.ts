@@ -5,8 +5,9 @@ import {
   avisar,
   EN_CALMA,
   entrar,
+  estadoDelPaso,
   HISTORIAS,
-  INICIAL,
+  REPOSO,
   laQueToca,
   loQueSeVe,
   montaje,
@@ -120,7 +121,7 @@ describe('lo que se ve en cada paso', () => {
       'bandera, cable, pendiente',
       'bandera, cable, pendiente',
       'bandera, cable, pendiente, pide paso',
-      'bandera, cable, pendiente, pide paso',
+      'bandera, cable, pendiente, pide paso, nadie corre',
       'bandera, cable, pendiente, 1 marco, nadie corre',
       'bandera, cable, pendiente, 1 marco, casilla 53, nadie corre',
       `bandera, cable, pendiente, ${entera}, nadie corre`,
@@ -153,6 +154,13 @@ describe('lo que se ve en cada paso', () => {
       'bandera, cable, pendiente, pide paso',
       'bandera, cable, 1 marco, casilla 53, lr',
     ]);
+  });
+
+  it('cada paso de la lámina tiene su estado, y uno que no existe es un error', () => {
+    for (const { id, pasos } of lamina.recorridos)
+      for (const paso of pasos.keys()) expect(estadoDelPaso(id, paso)).toBe(historia(id)[paso]);
+    expect(() => estadoDelPaso('una-sola', 13)).toThrow('no tiene el paso 13');
+    expect(() => estadoDelPaso('otro', 0)).toThrow('de «otro»');
   });
 
   it('una petición que no ha salido del periférico no apaga la que ya estaba pendiente', () => {
@@ -191,7 +199,7 @@ describe('el montaje', () => {
   });
 
   it.each([
-    ['en reposo', INICIAL],
+    ['en reposo', REPOSO],
     ['con un marco', conLetra],
     ['con dos marcos', anidados],
   ])('cabe entero en 4 × 3 %s, cerrado y abierto', (_, momento) => {
@@ -234,9 +242,9 @@ describe('el montaje', () => {
   it('entre estados solo aparecen y desaparecen las palabras de la pila y el hilo de la casilla que se lee', () => {
     const fijas = (estado: Momento) => nombres(estado).filter((id) => !/^marco-\d|^de-la-tabla/u.test(id));
     for (const estados of Object.values(HISTORIAS))
-      for (const estado of estados) expect(fijas(estado)).toEqual(nombres(INICIAL));
+      for (const estado of estados) expect(fijas(estado)).toEqual(nombres(REPOSO));
     const palabras = (estado: Momento) => nombres(estado).filter((id) => /^marco-\d/u.test(id)).length;
-    expect([INICIAL, conLetra, anidados].map(palabras)).toEqual([0, 8, 16]);
+    expect([REPOSO, conLetra, anidados].map(palabras)).toEqual([0, 8, 16]);
   });
 
   it('enciende la casilla del número de cada interrupción', () => {

@@ -30,9 +30,10 @@ export interface EstadoDelCamino {
 /**
  * Hasta dónde ha llegado un aviso o una entrada que se cuenta en varios pasos. Las reglas la dan hecha de una vez, y el
  * dibujo enseña solo lo que ya se ha contado: la bandera, el cable y el bit pendiente, sin pedir paso todavía; o el
- * marco, la casilla que se lee y el número que queda en LR, con el manejador sin empezar.
+ * marco, la casilla que se lee y el número que queda en LR, con el manejador sin empezar. En `parado`, la petición ha
+ * llegado y lo que corría se detiene.
  */
-export type Parte = 'bandera' | 'cable' | 'apuntada' | 'marco' | 'casilla' | 'lr';
+export type Parte = 'parado' | 'bandera' | 'cable' | 'apuntada' | 'marco' | 'casilla' | 'lr';
 
 export interface Momento extends EstadoDelCamino {
   readonly parte?: Parte;
@@ -105,6 +106,7 @@ export function salir(estado: EstadoDelCamino): EstadoDelCamino {
 
 type Paso = (estado: EstadoDelCamino) => Momento;
 const igual: Paso = (estado) => estado;
+const parar: Paso = (estado) => hasta(estado, 'parado');
 const puerta = (primask: 0 | 1): Paso => {
   return (estado) => ({ ...estado, primask });
 };
@@ -133,7 +135,8 @@ const contar = (pasos: readonly Paso[], desde = EN_CALMA): readonly Momento[] =>
 export const HISTORIAS: Readonly<Record<string, readonly Momento[]>> = {
   'una-sola': contar([
     ...porPartes(llega('letra'), ['bandera', 'cable', 'apuntada', 'apuntada']),
-    ...[igual, igual],
+    igual,
+    parar,
     ...porPartes(entrar, ['marco', 'casilla', 'lr']),
     atender,
     igual,
@@ -160,7 +163,14 @@ export const HISTORIAS: Readonly<Record<string, readonly Momento[]>> = {
 };
 
 /** El montaje cuando nadie ha pedido nada. */
-export const INICIAL: Momento = EN_CALMA;
+export const REPOSO: Momento = EN_CALMA;
+
+/** Cómo está en el paso `paso`, contado desde 0, de un recorrido de la lámina. */
+export function estadoDelPaso(recorrido: string, paso: number): Momento {
+  const momento = HISTORIAS[recorrido]?.[paso];
+  if (momento === undefined) throw new RangeError(`El camino no tiene el paso ${paso} de «${recorrido}»`);
+  return momento;
+}
 
 /** Lo que enseña el dibujo en un momento, quitando lo que todavía no se ha contado. */
 interface Visto {
@@ -193,6 +203,8 @@ export function loQueSeVe({ parte, ...estado }: Momento): Visto {
   };
   if (parte === undefined) return entero;
   switch (parte) {
+    case 'parado':
+      return { ...entero, corre: false };
     case 'bandera':
       return { ...entero, salen: banderas.slice(0, -1), pendientes: sinLaUltima, pide: false };
     case 'cable':
@@ -512,7 +524,8 @@ function hiloAlManejador(visto: Visto): readonly Solido[] {
       pieza: leida === 'letra' ? 'casilla' : 'tabla',
       forma: 'hilo',
       en: [xDeLaCasilla(casillaDe(leida)), SUELO + CARTON + 0.3, -11.1],
-      hasta: [x, y + GROSOR_DE_HOJA, z],
+      // Con el botón, a la izquierda de la hoja, para no pasar por encima de las prioridades.
+      hasta: [x - (leida === 'boton' ? 2.9 : 0), y + GROSOR_DE_HOJA, z],
       radio: 0.05,
       arco: 3,
       material: 'papel',
